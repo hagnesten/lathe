@@ -20,6 +20,7 @@
 #include "workshop/views/references/references.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/settings/settings.h"
+#include "workshop/views/sharing/sharing.h"
 #include "workshop/views/ship/ship.h"
 #include "workshop/views/shortcuts/shortcuts.h"
 #include "workshop/views/states/states.h"
@@ -54,7 +55,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::TURNED, "turned", "Turned Sprites", gui::glyph::PICTURE, view_home::MIDDLE, views_turned },
 	{ dock_view::INTERFACE, "interface", "Interface", gui::glyph::BOX, view_home::MIDDLE, views_interface },
 	{ dock_view::MIXER, "mixer", "Mixer", gui::glyph::SOUND, view_home::MIDDLE, views_mixer },
-	{ dock_view::NETWORK, "network", "Network", gui::glyph::SPHERE, view_home::BELOW, views_network }
+	{ dock_view::NETWORK, "network", "Network", gui::glyph::SPHERE, view_home::BELOW, views_network },
+	{ dock_view::SHARING, "sharing", "Sharing", gui::glyph::EYE, view_home::BELOW, views_sharing }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

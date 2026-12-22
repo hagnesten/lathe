@@ -22,6 +22,8 @@ namespace tests {
 
 	void journal_undoes_and_redoes_every_change ( check& report );
 
+	void journal_undoing_a_destroy_brings_back_the_links_to_it ( check& report );
+
 	void journal_groups_a_drag_into_one_step ( check& report );
 
 	void journal_tracks_the_saved_point ( check& report );

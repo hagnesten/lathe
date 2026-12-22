@@ -206,6 +206,7 @@
 #include "tests/shadow_edges_tests/shadow_edges_tests.h"
 #include "tests/shapes_tests/shapes_tests.h"
 #include "tests/shared_pose_tests/shared_pose_tests.h"
+#include "tests/sharing_tests/sharing_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/shell_hierarchy_tests/shell_hierarchy_tests.h"
 #include "tests/shell_inspector_tests/shell_inspector_tests.h"
@@ -485,6 +486,7 @@ void tests::areas_add ( suite& into ) {
 	shadow_edges_tests ( into );
 	shapes_tests ( into );
 	shared_pose_tests ( into );
+	sharing_tests ( into );
 	shell_tests ( into );
 	shell_hierarchy_tests ( into );
 	shell_inspector_tests ( into );

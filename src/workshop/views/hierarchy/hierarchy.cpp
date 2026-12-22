@@ -1,4 +1,6 @@
 #include "workshop/views/hierarchy/hierarchy.h"
+#include "workshop/views/sharing/sharing.h"
+#include "gui/widgets/floating/floating.h"
 #include "workshop/choosing/choosing.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -296,8 +298,13 @@ void workshop::views_hierarchy_pick ( shell& made, world::entity one, const stoc
 	}
 
 	bool hovered = ui.nodes [ before ].hovered && clicked != TREE_FOLDED;
+	stock::text others = views_sharing_choosers ( made, id );
 
 	gui::grow ( ui, before, 1.0f );
+
+	if ( !others.empty ( ) )
+		gui::tip ( ui, gui::label ( ui, others.get ( ), gui::tone::TEXT_DIM ), "Selected by" );
+
 	views_hierarchy_marks ( made, row, id );
 	gui::end ( ui );
 

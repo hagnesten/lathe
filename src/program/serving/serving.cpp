@@ -3,8 +3,10 @@
 #include "program/doing/doing.h"
 #include "workshop/mcp/mcp.h"
 #include "workshop/networking/networking.h"
+#include "workshop/sharing/orders/orders.h"
 #include "os/process/console/console.h"
 #include "os/files/files/files.h"
+#include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/writer/writer.h"
 
@@ -38,6 +40,20 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 
 	doing_controls ( state, *play );
 
+	workshop::share_session sharing;
+	const char* invite = option_value ( arguments, "--join" );
+
+	state.at.sharing = &sharing;
+
+	if ( invite && !serving_join ( state, invite ) ) {
+
+		stock::destroy ( play );
+		doing_close ( state );
+
+		return 1;
+
+	}
+
 	workshop::mcp_server server;
 	stock::list < char > pending;
 	char* chunk = static_cast < char* > ( stock::allocate ( SERVING_CHUNK, stock::memory_tag::EDITOR ) );
@@ -45,6 +61,15 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 	workshop::mcp_start ( server, state.registry, state.at );
 
 	while ( true ) {
+
+		if ( sharing.state != workshop::share_state::OFF ) {
+
+			serving_share ( sharing );
+
+			if ( !os::console_wait ( SERVING_SHARE_WAIT ) )
+				continue;
+
+		}
 
 		int64_t got = os::console_read ( chunk, SERVING_CHUNK );
 
@@ -90,7 +115,9 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 
 					note.add ( line.fine ? ": " : ": refused, " ).add ( line.result ).letter ( '\n' );
 
-					if ( !doing_save ( state, why ) )
+					serving_tell ( sharing, line );
+
+					if ( !invite && !doing_save ( state, why ) )
 						note.add ( "lathe: " ).add ( why ).letter ( '\n' );
 
 					os::console_error ( note.get ( ), note.size ( ) );
@@ -118,12 +145,53 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 	}
 
 	stock::release ( chunk );
+	workshop::sharing_stop ( sharing, workshop::share_refusal::NONE, os::clock_now ( ) );
 	workshop::networking_end ( network );
 	stock::destroy ( play );
 	state.at.play = nullptr;
 	state.at.network = nullptr;
+	state.at.sharing = nullptr;
 	doing_close ( state );
 
 	return 0;
+
+}
+
+bool program::serving_join ( doing_state& state, const char* invite ) {
+
+	workshop::action_result done = workshop::actions_command ( state.registry, state.at, stock::writer ( ).add ( "share_join name=Agent invitation=" ).add ( workshop::actions_quoted ( stock::text ( invite ) ) ).take ( ).get ( ) );
+	stock::text said = stock::writer ( ).add ( "lathe: " ).add ( done.message ).letter ( '\n' ).take ( );
+
+	os::console_error ( said.get ( ), said.size ( ) );
+
+	return done.fine;
+
+}
+
+void program::serving_share ( workshop::share_session& sharing ) {
+
+	workshop::share_state before = sharing.state;
+
+	workshop::sharing_update ( sharing, os::clock_now ( ) );
+
+	if ( sharing.state == before )
+		return;
+
+	stock::text said = stock::writer ( ).add ( "lathe: " ).add ( sharing.problem.empty ( ) ? workshop::orders_state ( sharing ) : sharing.problem.get ( ) ).letter ( '\n' ).take ( );
+
+	os::console_error ( said.get ( ), said.size ( ) );
+
+}
+
+void program::serving_tell ( workshop::share_session& sharing, const workshop::activity_line& line ) {
+
+	workshop::share_activity made;
+
+	made.actor = line.actor;
+	made.tool = line.tool;
+	made.summary = line.summary;
+	made.result = line.result;
+	made.fine = line.fine;
+	workshop::sharing_tell ( sharing, made );
 
 }

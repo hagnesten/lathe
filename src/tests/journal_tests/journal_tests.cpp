@@ -86,6 +86,28 @@ void tests::journal_undoes_and_redoes_every_change ( check& report ) {
 
 }
 
+void tests::journal_undoing_a_destroy_brings_back_the_links_to_it ( check& report ) {
+
+	journal_bench bench;
+
+	journal_bench_start ( bench );
+
+	uint64_t aimed = workshop::journal_create ( bench.doc );
+	uint64_t aiming = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, aiming, "aim.target", stock::writer ( ).letter ( '@' ).natural ( aimed ).take ( ).get ( ) );
+
+	stock::text before = journal_text ( bench );
+
+	report.expect ( workshop::journal_destroy ( bench.doc, aimed ), "an entity that another one aims at is destroyed" );
+
+	stock::text after = journal_text ( bench );
+
+	report.expect ( workshop::journal_undo ( bench.doc ) && journal_text ( bench ) == before, "undoing it gives the other its target back" );
+	report.expect ( workshop::journal_redo ( bench.doc ) && journal_text ( bench ) == after, "and doing it again takes both away" );
+
+}
+
 void tests::journal_groups_a_drag_into_one_step ( check& report ) {
 
 	journal_bench bench;
@@ -191,6 +213,7 @@ void tests::journal_refuses_bad_changes ( check& report ) {
 void tests::journal_tests ( suite& into ) {
 
 	into.add ( "journal_undoes_and_redoes_every_change", journal_undoes_and_redoes_every_change );
+	into.add ( "journal_undoing_a_destroy_brings_back_the_links_to_it", journal_undoing_a_destroy_brings_back_the_links_to_it );
 	into.add ( "journal_groups_a_drag_into_one_step", journal_groups_a_drag_into_one_step );
 	into.add ( "journal_tracks_the_saved_point", journal_tracks_the_saved_point );
 	into.add ( "journal_refuses_bad_changes", journal_refuses_bad_changes );

@@ -966,6 +966,7 @@ SOURCES = \
 	src/tests/shadow_edges_tests/shadow_edges_tests.cpp \
 	src/tests/shapes_tests/shapes_tests.cpp \
 	src/tests/shared_pose_tests/shared_pose_tests.cpp \
+	src/tests/sharing_tests/sharing_tests.cpp \
 	src/tests/shell_hierarchy_tests/shell_hierarchy_tests.cpp \
 	src/tests/shell_inspector_tests/shell_inspector_tests.cpp \
 	src/tests/shell_scene_tests/shell_scene_tests.cpp \
@@ -1085,6 +1086,7 @@ SOURCES = \
 	src/workshop/machining/machining.cpp \
 	src/workshop/making/making.cpp \
 	src/workshop/mcp/mcp.cpp \
+	src/workshop/merging/merging.cpp \
 	src/workshop/mixing/mixing.cpp \
 	src/workshop/motioning/motioning.cpp \
 	src/workshop/naming/naming.cpp \
@@ -1108,6 +1110,9 @@ SOURCES = \
 	src/workshop/rigging/rigging.cpp \
 	src/workshop/scripting/scripting.cpp \
 	src/workshop/selecting/selecting.cpp \
+	src/workshop/sharing/orders/orders.cpp \
+	src/workshop/sharing/session/session.cpp \
+	src/workshop/sharing/words/words.cpp \
 	src/workshop/sheets/sheets.cpp \
 	src/workshop/shell/shell.cpp \
 	src/workshop/shelving/shelving.cpp \
@@ -1163,6 +1168,7 @@ SOURCES = \
 	src/workshop/views/references/references.cpp \
 	src/workshop/views/scene/scene.cpp \
 	src/workshop/views/settings/settings.cpp \
+	src/workshop/views/sharing/sharing.cpp \
 	src/workshop/views/ship/ship.cpp \
 	src/workshop/views/shortcuts/shortcuts.cpp \
 	src/workshop/views/space/space.cpp \
@@ -2166,6 +2172,7 @@ HEADERS = \
 	src/tests/shadow_edges_tests/shadow_edges_tests.h \
 	src/tests/shapes_tests/shapes_tests.h \
 	src/tests/shared_pose_tests/shared_pose_tests.h \
+	src/tests/sharing_tests/sharing_tests.h \
 	src/tests/shell_hierarchy_tests/shell_hierarchy_tests.h \
 	src/tests/shell_inspector_tests/shell_inspector_tests.h \
 	src/tests/shell_scene_tests/shell_scene_tests.h \
@@ -2286,6 +2293,7 @@ HEADERS = \
 	src/workshop/machining/machining.h \
 	src/workshop/making/making.h \
 	src/workshop/mcp/mcp.h \
+	src/workshop/merging/merging.h \
 	src/workshop/mixing/mixing.h \
 	src/workshop/motioning/motioning.h \
 	src/workshop/naming/naming.h \
@@ -2309,6 +2317,9 @@ HEADERS = \
 	src/workshop/rigging/rigging.h \
 	src/workshop/scripting/scripting.h \
 	src/workshop/selecting/selecting.h \
+	src/workshop/sharing/orders/orders.h \
+	src/workshop/sharing/session/session.h \
+	src/workshop/sharing/words/words.h \
 	src/workshop/sheets/sheets.h \
 	src/workshop/shell/shell.h \
 	src/workshop/shelving/shelving.h \
@@ -2364,6 +2375,7 @@ HEADERS = \
 	src/workshop/views/references/references.h \
 	src/workshop/views/scene/scene.h \
 	src/workshop/views/settings/settings.h \
+	src/workshop/views/sharing/sharing.h \
 	src/workshop/views/ship/ship.h \
 	src/workshop/views/shortcuts/shortcuts.h \
 	src/workshop/views/space/space.h \

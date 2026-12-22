@@ -934,6 +934,7 @@
     <ClCompile Include="src\tests\shadow_edges_tests\shadow_edges_tests.cpp" />
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp" />
     <ClCompile Include="src\tests\shared_pose_tests\shared_pose_tests.cpp" />
+    <ClCompile Include="src\tests\sharing_tests\sharing_tests.cpp" />
     <ClCompile Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.cpp" />
     <ClCompile Include="src\tests\shell_inspector_tests\shell_inspector_tests.cpp" />
     <ClCompile Include="src\tests\shell_scene_tests\shell_scene_tests.cpp" />
@@ -1053,6 +1054,7 @@
     <ClCompile Include="src\workshop\machining\machining.cpp" />
     <ClCompile Include="src\workshop\making\making.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
+    <ClCompile Include="src\workshop\merging\merging.cpp" />
     <ClCompile Include="src\workshop\mixing\mixing.cpp" />
     <ClCompile Include="src\workshop\motioning\motioning.cpp" />
     <ClCompile Include="src\workshop\naming\naming.cpp" />
@@ -1076,6 +1078,9 @@
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
     <ClCompile Include="src\workshop\scripting\scripting.cpp" />
     <ClCompile Include="src\workshop\selecting\selecting.cpp" />
+    <ClCompile Include="src\workshop\sharing\orders\orders.cpp" />
+    <ClCompile Include="src\workshop\sharing\session\session.cpp" />
+    <ClCompile Include="src\workshop\sharing\words\words.cpp" />
     <ClCompile Include="src\workshop\sheets\sheets.cpp" />
     <ClCompile Include="src\workshop\shell\shell.cpp" />
     <ClCompile Include="src\workshop\shelving\shelving.cpp" />
@@ -1131,6 +1136,7 @@
     <ClCompile Include="src\workshop\views\references\references.cpp" />
     <ClCompile Include="src\workshop\views\scene\scene.cpp" />
     <ClCompile Include="src\workshop\views\settings\settings.cpp" />
+    <ClCompile Include="src\workshop\views\sharing\sharing.cpp" />
     <ClCompile Include="src\workshop\views\ship\ship.cpp" />
     <ClCompile Include="src\workshop\views\shortcuts\shortcuts.cpp" />
     <ClCompile Include="src\workshop\views\space\space.cpp" />
@@ -2120,6 +2126,7 @@
     <ClInclude Include="src\tests\shadow_edges_tests\shadow_edges_tests.h" />
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h" />
     <ClInclude Include="src\tests\shared_pose_tests\shared_pose_tests.h" />
+    <ClInclude Include="src\tests\sharing_tests\sharing_tests.h" />
     <ClInclude Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.h" />
     <ClInclude Include="src\tests\shell_inspector_tests\shell_inspector_tests.h" />
     <ClInclude Include="src\tests\shell_scene_tests\shell_scene_tests.h" />
@@ -2240,6 +2247,7 @@
     <ClInclude Include="src\workshop\machining\machining.h" />
     <ClInclude Include="src\workshop\making\making.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
+    <ClInclude Include="src\workshop\merging\merging.h" />
     <ClInclude Include="src\workshop\mixing\mixing.h" />
     <ClInclude Include="src\workshop\motioning\motioning.h" />
     <ClInclude Include="src\workshop\naming\naming.h" />
@@ -2263,6 +2271,9 @@
     <ClInclude Include="src\workshop\rigging\rigging.h" />
     <ClInclude Include="src\workshop\scripting\scripting.h" />
     <ClInclude Include="src\workshop\selecting\selecting.h" />
+    <ClInclude Include="src\workshop\sharing\orders\orders.h" />
+    <ClInclude Include="src\workshop\sharing\session\session.h" />
+    <ClInclude Include="src\workshop\sharing\words\words.h" />
     <ClInclude Include="src\workshop\sheets\sheets.h" />
     <ClInclude Include="src\workshop\shell\shell.h" />
     <ClInclude Include="src\workshop\shelving\shelving.h" />
@@ -2318,6 +2329,7 @@
     <ClInclude Include="src\workshop\views\references\references.h" />
     <ClInclude Include="src\workshop\views\scene\scene.h" />
     <ClInclude Include="src\workshop\views\settings\settings.h" />
+    <ClInclude Include="src\workshop\views\sharing\sharing.h" />
     <ClInclude Include="src\workshop\views\ship\ship.h" />
     <ClInclude Include="src\workshop\views\shortcuts\shortcuts.h" />
     <ClInclude Include="src\workshop\views\space\space.h" />

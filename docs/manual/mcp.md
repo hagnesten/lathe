@@ -17,6 +17,8 @@ claude mcp add lathe -- C:/path/to/lathe/build/release/windows/lathe.com --mcp -
 
 Any MCP client that starts a program and talks over standard input and output works the same way.
 
+With `--join <invitation>` it works in a scene that an open editor shares, and its changes show there as they are made; see [sharing.md](sharing.md#ai-tools-in-a-shared-scene).
+
 ## What it answers
 
 | Method | Does |

@@ -20,6 +20,7 @@
 #include "world/scenes/scenes.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
+#include "workshop/sharing/orders/orders.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/keying/keying.h"
 #include "gui/widgets/field/field.h"
@@ -38,6 +39,7 @@
 #include "gui/layout/layout.h"
 #include "gui/paint/paint.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
 #include "os/time/clock/clock.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/paths/paths.h"
@@ -62,6 +64,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	made.play.host.output.online_ask = shell_online_asked;
 	at.play = &made.play;
 	at.network = &made.network;
+	at.sharing = &made.sharing;
 	at.modules = &made.modules;
 	at.layout = &made.layout;
 	at.zoom = &made.zoom;
@@ -119,6 +122,46 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 
 }
 
+void workshop::shell_sharing ( shell& made ) {
+
+	share_session& of = made.sharing;
+	share_state before = of.state;
+
+	of.mine.space = made.scene.space;
+	of.mine.chosen.clear ( );
+
+	if ( made.scene.space ) {
+
+		stock::bytes_copy ( of.mine.at, made.scene.orbit.pivot, sizeof ( of.mine.at ) );
+		of.mine.yaw = made.scene.orbit.yaw;
+		of.mine.pitch = made.scene.orbit.pitch;
+		of.mine.reach = made.scene.orbit.distance;
+
+	} else {
+
+		of.mine.at [ 0 ] = made.scene.camera.x;
+		of.mine.at [ 1 ] = made.scene.camera.y;
+		of.mine.reach = static_cast < float > ( made.scene.camera.scale );
+
+	}
+
+	if ( made.selected )
+		of.mine.chosen.push ( made.selected );
+
+	for ( uint64_t one : made.chosen )
+		if ( one != made.selected && of.mine.chosen.count ( ) < SHARING_CHOSEN_MOST )
+			of.mine.chosen.push ( one );
+
+	sharing_update ( of, os::clock_now ( ) );
+
+	if ( of.state != before )
+		shell_say ( made, of.problem.empty ( ) ? orders_state ( of ) : of.problem.get ( ) );
+
+	if ( made.selected && made.doc && of.state == share_state::OPEN && !journal_entity ( *made.doc, made.selected ).valid ( ) )
+		made.selected = 0;
+
+}
+
 void workshop::shell_frame ( shell& made, float width, float height, const gui::pointer_state& pointer ) {
 
 	tools::mark_scope shelling ( "shell", tools::mark_group::EDITOR );
@@ -126,6 +169,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	ui.icons = made.icons;
 	shell_theme_apply ( made );
+	shell_sharing ( made );
 
 	if ( made.play.playing != made.was_playing ) {
 

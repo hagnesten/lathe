@@ -1,4 +1,5 @@
 #include "os/process/console/console.h"
+#include "os/time/clock/clock.h"
 #include "os/windows/kernel/kernel.h"
 #include "os/linux/kernel/kernel.h"
 
@@ -57,6 +58,29 @@ int64_t os::console_read ( char* into, int64_t room ) {
 
 }
 
+bool os::console_wait ( int64_t nanoseconds ) {
+
+	void* in = GetStdHandle ( WIN32_STD_INPUT );
+
+	if ( !in || GetFileType ( in ) != WIN32_FILE_TYPE_PIPE )
+		return true;
+
+	for ( int64_t until = clock_now ( ) + nanoseconds; ; ) {
+
+		uint32_t waiting = 0;
+
+		if ( !PeekNamedPipe ( in, nullptr, 0, nullptr, &waiting, nullptr ) || waiting > 0 )
+			return true;
+
+		if ( clock_now ( ) >= until )
+			return false;
+
+		clock_rest ( CONSOLE_PIPE_STEP );
+
+	}
+
+}
+
 void os::console_error ( const char* text, int64_t size ) {
 
 	void* out = GetStdHandle ( WIN32_STD_ERROR );
@@ -99,6 +123,20 @@ int64_t os::console_read ( char* into, int64_t room ) {
 		got = linux_call ( LINUX_CALL_READ, LINUX_STDIN, into, room > 0x40000000 ? 0x40000000ll : room );
 
 	return got > 0 ? got : 0;
+
+}
+
+bool os::console_wait ( int64_t nanoseconds ) {
+
+	linux_poll in;
+	linux_time most;
+
+	in.file = LINUX_STDIN;
+	in.wanted = LINUX_POLL_IN;
+	most.seconds = nanoseconds / 1000000000ll;
+	most.nanoseconds = nanoseconds % 1000000000ll;
+
+	return linux_call ( LINUX_CALL_PPOLL, &in, 1, &most, nullptr, 8 ) != 0;
 
 }
 

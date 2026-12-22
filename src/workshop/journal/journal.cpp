@@ -1,4 +1,7 @@
 #include "workshop/journal/journal.h"
+#include "workshop/merging/merging.h"
+#include "animation/skeletal/shelf/shelf.h"
+#include "os/files/files/files.h"
 #include "world/records/records.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -40,6 +43,13 @@ bool workshop::journal_end ( document& doc ) {
 
 	while ( doc.steps.count ( ) > doc.at )
 		doc.steps.pop ( );
+
+	for ( journal_step& one : doc.steps )
+		if ( one.own && one.state == journal_state::TAKEN_BACK )
+			one.state = journal_state::PAST;
+
+	if ( doc.shared )
+		doc.sent.push ( doc.pending );
 
 	if ( doc.saved > doc.at )
 		doc.saved = JOURNAL_LOST;
@@ -134,6 +144,8 @@ bool workshop::journal_destroy ( document& doc, uint64_t id ) {
 
 	if ( own )
 		journal_begin ( doc, "Destroy entity", "" );
+
+	journal_unlink ( doc, one, doc.pending.ops );
 
 	journal_apply ( doc, op, true );
 	doc.pending.ops.push ( stock::move ( op ) );
@@ -352,6 +364,9 @@ bool workshop::journal_file ( document& doc, const char* path, const stock::text
 
 bool workshop::journal_undo ( document& doc ) {
 
+	if ( doc.shared )
+		return journal_turn ( doc, false );
+
 	if ( doc.open || doc.at <= 0 )
 		return false;
 
@@ -367,6 +382,9 @@ bool workshop::journal_undo ( document& doc ) {
 }
 
 bool workshop::journal_redo ( document& doc ) {
+
+	if ( doc.shared )
+		return journal_turn ( doc, true );
 
 	if ( doc.open || doc.at >= doc.steps.count ( ) )
 		return false;
@@ -449,6 +467,164 @@ bool workshop::journal_apply ( document& doc, const journal_op& op, bool forward
 
 }
 
+int32_t workshop::journal_turned ( const document& doc, bool forward ) {
+
+	journal_state wanted = forward ? journal_state::TAKEN_BACK : journal_state::DONE;
+	int32_t found = JOURNAL_LOST;
+
+	for ( int32_t i = 0; i < doc.steps.count ( ); i++ ) {
+
+		const journal_step& one = doc.steps [ i ];
+
+		if ( !one.own || one.turning || one.state != wanted )
+			continue;
+
+		found = i;
+
+		if ( forward )
+			break;
+
+	}
+
+	return found;
+
+}
+
+bool workshop::journal_turn ( document& doc, bool forward ) {
+
+	int32_t index = journal_turned ( doc, forward );
+
+	if ( doc.open || index == JOURNAL_LOST )
+		return false;
+
+	journal_step made;
+	const journal_step& step = doc.steps [ index ];
+
+	made.title = stock::writer ( ).add ( forward ? "Redo " : "Undo " ).add ( step.title ).take ( );
+	made.actor = step.actor;
+	made.turning = true;
+
+	for ( int32_t i = 0; i < step.ops.count ( ); i++ ) {
+
+		journal_op op = step.ops [ forward ? i : step.ops.count ( ) - 1 - i ];
+
+		if ( !forward ) {
+
+			stock::text before = op.after;
+
+			op.after = op.before;
+			op.before = before;
+
+		}
+
+		made.ops.push ( stock::move ( op ) );
+
+	}
+
+	doc.steps [ index ].state = forward ? journal_state::DONE : journal_state::TAKEN_BACK;
+
+	if ( !journal_rebase ( doc, made, true ) )
+		return journal_fail ( doc, "others have changed what that step changed, so it is left as it is" );
+
+	doc.sent.push ( made );
+	doc.steps.push ( stock::move ( made ) );
+	doc.at = doc.steps.count ( );
+
+	return true;
+
+}
+
+bool workshop::journal_rebase ( document& doc, journal_step& step, bool careful ) {
+
+	stock::list < journal_op > kept;
+
+	for ( journal_op& op : step.ops ) {
+
+		stock::text now = journal_now ( doc, op );
+
+		op.after = op.write ? merging_file ( op.before, op.after, now ) : merging_values ( op.before, op.after, now, careful );
+		op.before = now;
+
+		if ( op.after == op.before || !journal_allowed ( doc, op ) )
+			continue;
+
+		if ( !op.write && op.type.empty ( ) && op.after.empty ( ) )
+			journal_unlink ( doc, journal_entity ( doc, op.id ), kept );
+
+		if ( !journal_apply ( doc, op, true ) ) {
+
+			journal_apply ( doc, op, false );
+
+			continue;
+
+		}
+
+		if ( !op.write )
+			op.after = journal_now ( doc, op );
+
+		kept.push ( stock::move ( op ) );
+
+	}
+
+	step.ops = stock::move ( kept );
+
+	return !step.ops.empty ( );
+
+}
+
+bool workshop::journal_allowed ( const document& doc, const journal_op& op ) {
+
+	const world::world& in = *doc.in;
+	world::entity one = journal_entity ( doc, op.id );
+	const world::entity* children = nullptr;
+	stock::lines_document lines;
+	stock::text parent = in.types.types [ in.types.parent ].name;
+
+	if ( op.write )
+		return true;
+
+	if ( op.after.empty ( ) )
+		return !op.type.empty ( ) || world::hierarchy_children ( in, one, children ) == 0;
+
+	if ( !op.type.empty ( ) && !( op.type == parent ) )
+		return true;
+
+	if ( !stock::lines_read ( op.after.get ( ), op.after.size ( ), lines ) )
+		return false;
+
+	for ( int32_t line = 0; line < stock::lines_count ( lines ); line++ ) {
+
+		const stock::lines_token* path = stock::lines_token_at ( lines, line, 1 );
+		const stock::lines_token* target = stock::lines_token_at ( lines, line, 2 );
+
+		if ( !path || !target || target->kind != stock::lines_kind::REFERENCE || !stock::text ( stock::lines_letters ( lines, path ), path->text_size ).starts ( parent.get ( ) ) )
+			continue;
+
+		world::entity holder = journal_entity ( doc, target->reference );
+
+		if ( !holder.valid ( ) || ( one.valid ( ) && ( holder == one || world::hierarchy_descends ( in, holder, one ) ) ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+stock::text workshop::journal_now ( const document& doc, const journal_op& op ) {
+
+	if ( !op.write )
+		return journal_capture ( *doc.in, journal_entity ( doc, op.id ), op.type.empty ( ) ? TYPES_NONE : journal_type ( doc, op.type.get ( ) ) );
+
+	stock::list < uint8_t > bytes;
+
+	if ( os::file_load ( animation::shelf_full ( op.file.get ( ) ), bytes ) != os::file_error::NONE )
+		return stock::text ( );
+
+	return stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+}
+
 bool workshop::journal_dirty ( const document& doc ) {
 
 	return doc.at != doc.saved;
@@ -480,6 +656,82 @@ void workshop::journal_merge ( journal_step& step ) {
 	}
 
 	step.ops = stock::move ( merged );
+
+}
+
+void workshop::journal_unlink ( document& doc, world::entity target, stock::list < journal_op >& out ) {
+
+	world::world& in = *doc.in;
+
+	for ( int32_t type = 0; type < in.types.types.count ( ); type++ ) {
+
+		const world::type_record& record = in.types.types [ type ];
+
+		if ( !world::scene_saved ( in, type ) || type == in.types.parent || record.fields.empty ( ) )
+			continue;
+
+		for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+			world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+			const uint8_t* cell = one.valid ( ) && one != target && world::scene_of ( in, one ) == doc.scene ? world::world_read ( in, one, type ) : nullptr;
+			stock::list < int32_t > found;
+
+			if ( !cell || !journal_links ( in, record, cell, target, found, 0 ) )
+				continue;
+
+			journal_op op;
+
+			op.id = world::scene_key ( in, one );
+			op.type = record.name;
+			op.before = journal_capture ( in, one, type );
+
+			uint8_t* changed = world::world_write ( in, one, type );
+
+			for ( int32_t offset : found )
+				stock::bytes_zero ( changed + offset, sizeof ( world::entity ) );
+
+			op.after = journal_capture ( in, one, type );
+			out.push ( stock::move ( op ) );
+
+		}
+
+	}
+
+}
+
+bool workshop::journal_links ( const world::world& in, const world::type_record& record, const uint8_t* cell, world::entity target, stock::list < int32_t >& out, int32_t base ) {
+
+	for ( const world::field_record& field : record.fields ) {
+
+		const world::type_record* nested = field.kind == world::field_kind::RECORD ? world::types_at ( in.types, field.record ) : nullptr;
+		int32_t width = nested ? nested->size : static_cast < int32_t > ( sizeof ( world::entity ) );
+
+		if ( !nested && field.kind != world::field_kind::ENTITY )
+			continue;
+
+		for ( int32_t i = 0; i < field.count; i++ ) {
+
+			int32_t offset = base + field.offset + i * width;
+			world::entity link;
+
+			if ( nested ) {
+
+				journal_links ( in, *nested, cell, target, out, offset );
+
+				continue;
+
+			}
+
+			stock::bytes_copy ( &link, cell + offset, sizeof ( link ) );
+
+			if ( link == target )
+				out.push ( offset );
+
+		}
+
+	}
+
+	return !out.empty ( );
 
 }
 

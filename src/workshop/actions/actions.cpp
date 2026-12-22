@@ -2,6 +2,7 @@
 #include "workshop/shipping/shipping.h"
 #include "workshop/playing/playing.h"
 #include "workshop/networking/networking.h"
+#include "workshop/sharing/orders/orders.h"
 #include "workshop/shooting/shooting.h"
 #include "workshop/templating/templating.h"
 #include "workshop/placing/placing.h"
@@ -405,6 +406,14 @@ bool workshop::actions_needs_met ( const action_definition& one, const action_co
 	if ( ( one.needs & ACTION_NEEDS_DOCUMENT ) && !at.doc ) {
 
 		why = stock::text ( "this needs an open scene" );
+
+		return false;
+
+	}
+
+	if ( one.journaled && ( one.needs & ACTION_NEEDS_DOCUMENT ) && at.sharing && !sharing_editable ( *at.sharing ) ) {
+
+		why = stock::text ( "the host has not let you change this scene" );
 
 		return false;
 
@@ -859,6 +868,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	actions_rows ( registry, rows );
 	playing_register ( registry );
 	networking_register ( registry );
+	orders_register ( registry );
 	shooting_register ( registry );
 	keeping_register ( registry );
 	takes_register ( registry );

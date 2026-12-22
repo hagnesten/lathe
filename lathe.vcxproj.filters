@@ -3181,6 +3181,9 @@
     <Filter Include="src\tests\shared_pose_tests">
       <UniqueIdentifier>{BB21CD6B-F987-08E3-863A-02DB6EAC8813}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\sharing_tests">
+      <UniqueIdentifier>{5F1618D2-67AC-670C-08CE-9A467AFC5ADB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\shell_hierarchy_tests">
       <UniqueIdentifier>{88225B54-375D-11B2-AFF9-9AC0DE7C1817}</UniqueIdentifier>
     </Filter>
@@ -3550,6 +3553,9 @@
     <Filter Include="src\workshop\mcp">
       <UniqueIdentifier>{00B71280-93F0-B4F1-4ECF-CCA1B8BFE14A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\merging">
+      <UniqueIdentifier>{ECCC01F0-AA05-7954-323C-01D06669B9B8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\mixing">
       <UniqueIdentifier>{528F007F-2412-8929-6FEC-0BE0CBE835D0}</UniqueIdentifier>
     </Filter>
@@ -3618,6 +3624,18 @@
     </Filter>
     <Filter Include="src\workshop\selecting">
       <UniqueIdentifier>{2B6DCD0D-17C9-2D82-03AF-8D9C3D3D08EE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\sharing">
+      <UniqueIdentifier>{979ED798-EC7A-DC2B-24EF-535DD3E4C22C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\sharing\orders">
+      <UniqueIdentifier>{40105AD4-BAF4-AC7C-C78B-30923011507E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\sharing\session">
+      <UniqueIdentifier>{21E010B7-E576-5089-855E-A866E2C2B079}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\sharing\words">
+      <UniqueIdentifier>{A678341F-7C6A-36FA-EE7E-E661250584ED}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\sheets">
       <UniqueIdentifier>{A8C7E3FF-1A92-C6E5-191C-E3D7AE1BF821}</UniqueIdentifier>
@@ -3786,6 +3804,9 @@
     </Filter>
     <Filter Include="src\workshop\views\settings">
       <UniqueIdentifier>{119FEEB8-1A6E-D314-34EE-311117B3EB40}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\sharing">
+      <UniqueIdentifier>{47E9F75B-F99F-4BF6-11D5-876532520E74}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\ship">
       <UniqueIdentifier>{BAA9DCA3-1176-F6B8-E516-D09D24A81039}</UniqueIdentifier>
@@ -6681,6 +6702,9 @@
     <ClCompile Include="src\tests\shared_pose_tests\shared_pose_tests.cpp">
       <Filter>src\tests\shared_pose_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\sharing_tests\sharing_tests.cpp">
+      <Filter>src\tests\sharing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.cpp">
       <Filter>src\tests\shell_hierarchy_tests</Filter>
     </ClCompile>
@@ -7038,6 +7062,9 @@
     <ClCompile Include="src\workshop\mcp\mcp.cpp">
       <Filter>src\workshop\mcp</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\merging\merging.cpp">
+      <Filter>src\workshop\merging</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\mixing\mixing.cpp">
       <Filter>src\workshop\mixing</Filter>
     </ClCompile>
@@ -7106,6 +7133,15 @@
     </ClCompile>
     <ClCompile Include="src\workshop\selecting\selecting.cpp">
       <Filter>src\workshop\selecting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\sharing\orders\orders.cpp">
+      <Filter>src\workshop\sharing\orders</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\sharing\session\session.cpp">
+      <Filter>src\workshop\sharing\session</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\sharing\words\words.cpp">
+      <Filter>src\workshop\sharing\words</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\sheets\sheets.cpp">
       <Filter>src\workshop\sheets</Filter>
@@ -7271,6 +7307,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\settings\settings.cpp">
       <Filter>src\workshop\views\settings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\sharing\sharing.cpp">
+      <Filter>src\workshop\views\sharing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\ship\ship.cpp">
       <Filter>src\workshop\views\ship</Filter>
@@ -10235,6 +10274,9 @@
     <ClInclude Include="src\tests\shared_pose_tests\shared_pose_tests.h">
       <Filter>src\tests\shared_pose_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\sharing_tests\sharing_tests.h">
+      <Filter>src\tests\sharing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.h">
       <Filter>src\tests\shell_hierarchy_tests</Filter>
     </ClInclude>
@@ -10595,6 +10637,9 @@
     <ClInclude Include="src\workshop\mcp\mcp.h">
       <Filter>src\workshop\mcp</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\merging\merging.h">
+      <Filter>src\workshop\merging</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\mixing\mixing.h">
       <Filter>src\workshop\mixing</Filter>
     </ClInclude>
@@ -10663,6 +10708,15 @@
     </ClInclude>
     <ClInclude Include="src\workshop\selecting\selecting.h">
       <Filter>src\workshop\selecting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\sharing\orders\orders.h">
+      <Filter>src\workshop\sharing\orders</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\sharing\session\session.h">
+      <Filter>src\workshop\sharing\session</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\sharing\words\words.h">
+      <Filter>src\workshop\sharing\words</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\sheets\sheets.h">
       <Filter>src\workshop\sheets</Filter>
@@ -10828,6 +10882,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\settings\settings.h">
       <Filter>src\workshop\views\settings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\sharing\sharing.h">
+      <Filter>src\workshop\views\sharing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\ship\ship.h">
       <Filter>src\workshop\views\ship</Filter>

@@ -15,6 +15,7 @@
 #include "workshop/keyframes/keyframes.h"
 #include "play/session/session.h"
 #include "workshop/networking/networking.h"
+#include "workshop/sharing/session/session.h"
 #include "code/live/screen/screen.h"
 #include "code/reflect/problems/problems.h"
 #include "code/build/checking/checking.h"
@@ -459,6 +460,10 @@ namespace workshop {
 		play::play_state play;
 		bool was_playing = false;
 		network_play network;
+		share_session sharing;
+		stock::text sharing_name;
+		stock::text sharing_typed;
+		int64_t sharing_seen = 0;
 		game_tile tiles [ PROJECT_PLAYERS_MOST ];
 		code::live_screen screen;
 		graphics::scene_keep space_kept;
@@ -525,6 +530,8 @@ namespace workshop {
 	void shell_online_asked ( void* given, const lathe::online_request& request );
 
 	void shell_start ( shell& made, document* doc, const action_registry& registry, action_context& at, const fonts::face* font, bool dark );
+
+	void shell_sharing ( shell& made );
 
 	void shell_frame ( shell& made, float width, float height, const gui::pointer_state& pointer );
 

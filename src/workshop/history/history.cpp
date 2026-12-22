@@ -36,6 +36,14 @@ bool workshop::history_go ( action_context& at, const action_values& given, acti
 	int64_t wanted = 0;
 	const char* said = given.get ( "step" );
 
+	if ( at.doc->shared ) {
+
+		out.message = stock::text ( "in a shared scene only your own steps can be undone, one at a time" );
+
+		return false;
+
+	}
+
 	if ( !said || !stock::scan_number ( said, stock::length ( said ), wanted ).fine || wanted < 0 || wanted > at.doc->steps.count ( ) ) {
 
 		out.message = stock::writer ( ).add ( "the history has steps 0 to " ).number ( at.doc->steps.count ( ) ).take ( );

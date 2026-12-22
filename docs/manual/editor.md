@@ -1,6 +1,6 @@
 # The editor
 
-Lathe's editor (`src/workshop`): its window and views, the actions behind every button, the journal behind undo, and the MCP server ([mcp.md](mcp.md)).
+Lathe's editor (`src/workshop`): its window and views, the actions behind every button, the journal behind undo, and the MCP server ([mcp.md](mcp.md)). Several editors on one scene are in [sharing.md](sharing.md).
 
 ## The editor window
 

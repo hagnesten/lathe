@@ -23,11 +23,22 @@ namespace workshop {
 
 	};
 
+	enum class journal_state : uint8_t {
+
+		DONE,
+		TAKEN_BACK,
+		PAST
+
+	};
+
 	struct journal_step {
 
 		stock::text title;
 		stock::text actor;
 		stock::list < journal_op > ops;
+		journal_state state = journal_state::DONE;
+		bool turning = false;
+		bool own = true;
 
 	};
 
@@ -43,6 +54,8 @@ namespace workshop {
 		bool open = false;
 		journal_step pending;
 		stock::text problem;
+		bool shared = false;
+		stock::list < journal_step > sent;
 
 	};
 
@@ -80,11 +93,25 @@ namespace workshop {
 
 	bool journal_apply ( document& doc, const journal_op& op, bool forward );
 
+	int32_t journal_turned ( const document& doc, bool forward );
+
+	bool journal_turn ( document& doc, bool forward );
+
+	bool journal_rebase ( document& doc, journal_step& step, bool careful );
+
+	bool journal_allowed ( const document& doc, const journal_op& op );
+
+	stock::text journal_now ( const document& doc, const journal_op& op );
+
 	bool journal_dirty ( const document& doc );
 
 	void journal_saved ( document& doc );
 
 	void journal_merge ( journal_step& step );
+
+	void journal_unlink ( document& doc, world::entity target, stock::list < journal_op >& out );
+
+	bool journal_links ( const world::world& in, const world::type_record& record, const uint8_t* cell, world::entity target, stock::list < int32_t >& out, int32_t base );
 
 	bool journal_fail ( document& doc, const char* what );
 

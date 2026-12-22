@@ -4,6 +4,7 @@
 
 #if defined ( _WIN32 )
 
+#define WIN32_FILE_TYPE_PIPE 3u
 #define WIN32_STD_INPUT 0xFFFFFFF6u
 #define WIN32_STD_OUTPUT 0xFFFFFFF5u
 #define WIN32_STD_ERROR 0xFFFFFFF4u
@@ -120,6 +121,10 @@ extern "C" {
 	__declspec ( dllimport ) void* __stdcall GetStdHandle ( uint32_t which );
 
 	__declspec ( dllimport ) int32_t __stdcall WriteFile ( void* file, const void* data, uint32_t size, uint32_t* written, void* overlapped );
+
+	__declspec ( dllimport ) int32_t __stdcall PeekNamedPipe ( void* pipe, void* data, uint32_t size, uint32_t* read, uint32_t* waiting, uint32_t* left );
+
+	__declspec ( dllimport ) uint32_t __stdcall GetFileType ( void* file );
 
 	__declspec ( dllimport ) int32_t __stdcall ReadFile ( void* file, void* data, uint32_t size, uint32_t* read, void* overlapped );
 
