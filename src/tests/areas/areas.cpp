@@ -117,6 +117,7 @@
 #include "tests/lines_tests/lines_tests.h"
 #include "tests/lineup_tests/lineup_tests.h"
 #include "tests/links_tests/links_tests.h"
+#include "tests/linux_object_tests/linux_object_tests.h"
 #include "tests/linux_program_tests/linux_program_tests.h"
 #include "tests/list_tests/list_tests.h"
 #include "tests/live_tests/live_tests.h"
@@ -406,6 +407,7 @@ void tests::areas_add ( suite& into ) {
 	lines_tests ( into );
 	lineup_tests ( into );
 	links_tests ( into );
+	linux_object_tests ( into );
 	linux_program_tests ( into );
 	list_tests ( into );
 	live_tests ( into );

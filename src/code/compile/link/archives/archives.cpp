@@ -1,5 +1,5 @@
 #include "code/compile/link/archives/archives.h"
-#include "code/compile/link/coff/coff.h"
+#include "code/compile/link/objects/objects.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
 
@@ -263,7 +263,7 @@ bool code::archive_index_members ( archive_file& out, stock::writer& why ) {
 		coff_object object;
 		stock::writer ignored;
 
-		if ( !coff_read ( bytes, member.size, member.name.get ( ), object, ignored ) )
+		if ( !objects_read ( bytes, member.size, member.name.get ( ), object, ignored ) )
 			continue;
 
 		for ( const coff_symbol& one : object.symbols )

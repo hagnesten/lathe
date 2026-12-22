@@ -70,7 +70,7 @@ namespace code {
 
 	bool command_is_source ( const stock::text& path );
 
-	stock::text command_object_name ( const stock::text& source, const stock::text& output, bool single );
+	stock::text command_object_name ( const command_options& options, const stock::text& source, bool single );
 
 	stock::text command_output_name ( const command_options& options );
 

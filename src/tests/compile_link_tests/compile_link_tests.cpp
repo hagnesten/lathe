@@ -551,12 +551,12 @@ void tests::link_imports_from_system_libraries ( check& report ) {
 
 }
 
-bool tests::link_compile_with_clang ( const code::toolset& tools, const stock::text& root, const char* letters, stock::text& object_path, check& report ) {
+bool tests::link_compile_with_clang ( const code::toolset& tools, const stock::text& root, const char* letters, stock::text& object_path, check& report, os::system_kind system ) {
 
 	stock::text source_path = stock::path_join ( root, "made.cpp" );
 	os::process clang;
 	os::spawn_settings settings;
-	const char* arguments [ 10 ] = { "--target=x86_64-pc-windows-msvc", "-c", "-O2", "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-stack-protector", "-nostdinc", "-o" };
+	const char* arguments [ 10 ] = { system == os::system_kind::LINUX ? "--target=x86_64-linux-gnu" : "--target=x86_64-pc-windows-msvc", "-c", "-O2", "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-stack-protector", "-nostdinc", "-o" };
 
 	object_path = stock::path_join ( root, "made.obj" );
 	os::file_replace ( source_path, letters, stock::length ( letters ) );

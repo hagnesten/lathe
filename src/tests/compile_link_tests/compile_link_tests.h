@@ -33,7 +33,7 @@ namespace tests {
 
 	void link_imports_from_system_libraries ( check& report );
 
-	bool link_compile_with_clang ( const code::toolset& tools, const stock::text& root, const char* letters, stock::text& object_path, check& report );
+	bool link_compile_with_clang ( const code::toolset& tools, const stock::text& root, const char* letters, stock::text& object_path, check& report, os::system_kind system = os::system_kind::WINDOWS );
 
 	void link_reads_clang_objects_and_lld_reads_ours ( check& report );
 

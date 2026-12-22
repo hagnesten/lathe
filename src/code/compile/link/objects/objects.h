@@ -16,6 +16,8 @@ namespace code {
 
 	int32_t objects_section_symbol ( coff_object& out, int32_t section );
 
+	bool objects_read ( const uint8_t* bytes, int64_t size, const char* path, coff_object& out, stock::writer& why );
+	void objects_write ( const coff_object& from, stock::list < uint8_t >& out );
 	void objects_export_directive ( const stock::text& name, bool data, stock::writer& out );
 
 }

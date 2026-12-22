@@ -9,7 +9,7 @@
 #include "code/compile/link/coff/coff.h"
 
 #define UNITS_COMPILER_NAME "lathe-cc"
-#define UNITS_COMPILER_VERSION 2
+#define UNITS_COMPILER_VERSION 3
 
 namespace code {
 

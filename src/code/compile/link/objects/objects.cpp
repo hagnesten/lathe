@@ -1,4 +1,5 @@
 #include "code/compile/link/objects/objects.h"
+#include "code/compile/link/elf_object/elf_object.h"
 #include "stock/memory/bytes/bytes.h"
 
 int32_t code::objects_section_symbol ( coff_object& out, int32_t section ) {
@@ -8,6 +9,21 @@ int32_t code::objects_section_symbol ( coff_object& out, int32_t section ) {
 	out.symbols [ made ].definition = true;
 
 	return made;
+
+}
+
+bool code::objects_read ( const uint8_t* bytes, int64_t size, const char* path, coff_object& out, stock::writer& why ) {
+
+	return elf_object_is ( bytes, size ) ? elf_object_read ( bytes, size, path, out, why ) : coff_read ( bytes, size, path, out, why );
+
+}
+
+void code::objects_write ( const coff_object& from, stock::list < uint8_t >& out ) {
+
+	if ( from.system == os::system_kind::LINUX )
+		elf_object_write ( from, out );
+	else
+		coff_write ( from, out );
 
 }
 
@@ -103,6 +119,7 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 	out = coff_object ( );
 	out.path = stock::text ( source ? source : "" );
+	out.system = module.system;
 	out.machine = COFF_MACHINE_AMD64;
 	mine.fill ( module.symbols.count ( ), -1 );
 	code_of.fill ( module.symbols.count ( ), -1 );

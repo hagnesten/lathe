@@ -2,6 +2,7 @@
 #include "code/compile/units/units.h"
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/link/linker/linker.h"
+#include "code/compile/link/objects/objects.h"
 #include "code/compile/start/start.h"
 #include "code/compile/link/system/system.h"
 #include "jobs/loops/loops.h"
@@ -15,9 +16,8 @@ const char* code::command_usage ( ) {
 	return "usage: lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target " COMMAND_TARGET "|" COMMAND_TARGET_LINUX "]\n"
 		"                [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]\n"
 		"                [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23] [@file]\n"
-		"  .cpp and .c files are compiled; .obj, .o and .lib files are linked with them.\n"
-		"  Without -c the result is linked into an executable, or a shared library with --dll.\n"
-		"  For Linux only source files are taken.\n";
+		"  .cpp and .c files are compiled; objects and libraries are linked with them.\n"
+		"  Without -c the result is linked into an executable, or a shared library with --dll.\n";
 
 }
 
@@ -142,7 +142,7 @@ bool code::command_names_apart ( const command_options& options, stock::writer& 
 
 	for ( const stock::text& source : options.sources ) {
 
-		stock::text name = link_lower ( command_object_name ( source, options.output, false ) );
+		stock::text name = link_lower ( command_object_name ( options, source, false ) );
 		int32_t same = names.find ( name );
 
 		if ( same >= 0 ) {
@@ -333,14 +333,6 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 	}
 
-	if ( out.system == os::system_kind::LINUX && ( out.compile_only || !out.objects.empty ( ) || !out.libraries.empty ( ) ) ) {
-
-		why.add ( "-c, -l and object files are only for Windows yet; a program or library for Linux is made from its sources in one command" );
-
-		return false;
-
-	}
-
 	if ( out.compile_only && out.sources.count ( ) > 1 && !out.output.empty ( ) ) {
 
 		why.add ( "-o with -c names one object, but " ).number ( out.sources.count ( ) ).add ( " files were given" );
@@ -353,12 +345,12 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 }
 
-stock::text code::command_object_name ( const stock::text& source, const stock::text& output, bool single ) {
+stock::text code::command_object_name ( const command_options& options, const stock::text& source, bool single ) {
 
-	if ( single && !output.empty ( ) )
-		return output;
+	if ( single && !options.output.empty ( ) )
+		return options.output;
 
-	return stock::writer ( ).add ( stock::path_stem ( source ) ).add ( ".obj" ).take ( );
+	return stock::writer ( ).add ( stock::path_stem ( source ) ).add ( options.system == os::system_kind::LINUX ? ".o" : ".obj" ).take ( );
 
 }
 
@@ -401,9 +393,9 @@ void code::command_compile ( const command_options& options, const stock::text& 
 		return;
 
 	stock::list < uint8_t > bytes;
-	stock::text name = command_object_name ( source, options.output, options.sources.count ( ) == 1 );
+	stock::text name = command_object_name ( options, source, options.sources.count ( ) == 1 );
 
-	coff_write ( out.object, bytes );
+	objects_write ( out.object, bytes );
 	out.object = coff_object ( );
 
 	if ( os::file_replace ( name, bytes ) != os::file_error::NONE ) {
@@ -512,7 +504,7 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 
 		coff_object object;
 
-		if ( !coff_read ( bytes.data ( ), bytes.count ( ), path.get ( ), object, why ) ) {
+		if ( !objects_read ( bytes.data ( ), bytes.count ( ), path.get ( ), object, why ) ) {
 
 			report.add ( problem_level::ERROR, path.get ( ), 0, 0, why );
 			fine = false;

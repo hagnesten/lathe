@@ -1,6 +1,7 @@
 #include "code/build/inhouse/inhouse.h"
 #include "code/compile/units/units.h"
 #include "code/compile/link/linker/linker.h"
+#include "code/compile/link/objects/objects.h"
 #include "os/files/files/files.h"
 #include "stock/strings/writer/writer.h"
 
@@ -85,7 +86,7 @@ bool code::inhouse_compile ( const build_request& asked, build_unit& unit, build
 	stock::list < uint8_t > bytes;
 	stock::writer depends;
 
-	coff_write ( object, bytes );
+	objects_write ( object, bytes );
 	units_depends ( unit.object, files, depends );
 
 	if ( os::file_replace ( unit.object, bytes ) != os::file_error::NONE || os::file_replace ( unit.depends, depends.get ( ), depends.size ( ) ) != os::file_error::NONE ) {

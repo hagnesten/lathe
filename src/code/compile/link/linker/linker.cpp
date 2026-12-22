@@ -3,6 +3,7 @@
 #include "code/compile/link/elf_image/elf_image.h"
 #include "code/compile/link/image/image.h"
 #include "code/compile/link/map/map.h"
+#include "code/compile/link/objects/objects.h"
 #include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/essentials/basics/basics.h"
@@ -134,7 +135,7 @@ bool code::link_add_file ( link_state& s, const stock::text& path ) {
 	coff_object object;
 	stock::writer why;
 
-	if ( !coff_read ( bytes.data ( ), bytes.count ( ), path.get ( ), object, why ) ) {
+	if ( !objects_read ( bytes.data ( ), bytes.count ( ), path.get ( ), object, why ) ) {
 
 		link_problem ( s, stock::writer ( ).add ( path ).add ( ": " ).add ( why.get ( ), why.size ( ) ) );
 
@@ -177,7 +178,7 @@ bool code::link_find_library ( link_state& s, const stock::text& name, stock::te
 	stock::text wanted = name;
 
 	if ( stock::path_extension ( wanted ).empty ( ) )
-		wanted = stock::writer ( ).add ( name ).add ( ".lib" ).take ( );
+		wanted = s.options.system == os::system_kind::LINUX ? stock::writer ( ).add ( "lib" ).add ( name ).add ( ".a" ).take ( ) : stock::writer ( ).add ( name ).add ( ".lib" ).take ( );
 
 	if ( os::file_exists ( wanted ) && !os::file_is_folder ( wanted ) ) {
 
@@ -214,6 +215,13 @@ bool code::link_add_object ( link_state& s, coff_object&& object, const stock::t
 
 		link_problem ( s, stock::writer ( ).add ( from ).add ( " is not an x86-64 object" ) );
 
+		return false;
+
+	}
+
+	if ( object.system != s.options.system ) {
+
+		link_problem ( s, stock::writer ( ).add ( from ).add ( object.system == os::system_kind::LINUX ? " is an object for Linux" : " is an object for Windows" ).add ( ", not for the system this is linked for" ) );
 		return false;
 
 	}
@@ -683,7 +691,7 @@ bool code::link_load_member ( link_state& s, int32_t archive, int32_t member ) {
 
 	coff_object object;
 
-	if ( !coff_read ( bytes, one.size, named.get ( ), object, why ) ) {
+	if ( !objects_read ( bytes, one.size, named.get ( ), object, why ) ) {
 
 		link_problem ( s, stock::writer ( ).add ( named ).add ( ": " ).add ( why.get ( ), why.size ( ) ) );
 

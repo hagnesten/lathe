@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "stock/strings/writer/writer.h"
+#include "os/process/machine/machine.h"
 
 #define COFF_MACHINE_UNKNOWN 0x0000
 #define COFF_MACHINE_AMD64 0x8664
@@ -105,6 +106,7 @@ namespace code {
 	struct coff_object {
 
 		stock::text path;
+		os::system_kind system = os::system_kind::WINDOWS;
 		uint16_t machine = COFF_MACHINE_AMD64;
 		stock::list < coff_section > sections;
 		stock::list < coff_symbol > symbols;

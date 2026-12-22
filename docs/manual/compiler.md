@@ -53,6 +53,7 @@ The code lives in `src/code/compile`:
 | `link/memory` | Loading a unit's code into executable memory, for tests and tools |
 | `link/objects` | A unit's machine code and data as a COFF object: sections, symbols, relocations, COMDATs and unwind data |
 | `link/coff`, `link/archives` | Reading and writing COFF objects (regular and big), reading archives and short import entries |
+| `link/elf_object` | Reading and writing the objects of Linux |
 | `link/linker`, `link/layout`, `link/image` | Symbol resolution, sections laid out, relocations applied, imports, exports, exception and relocation directories, the PE file |
 | `link/inspect` | Reading a PE image back, for tests and checks |
 | `link/map` | The addresses of an image's symbols |
@@ -69,11 +70,11 @@ lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target x86_64-pc-wi
          [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23] [@file]
 ```
 
-Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is linked: COFF objects from Lathe or from clang and MSVC, and archives (`.lib`). Without `-c` the result is linked into an executable, or into a shared library with `--dll`.
+Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is linked: objects from Lathe or from clang and MSVC (COFF for Windows, ELF for Linux), and archives (`.lib`, `.a`). Without `-c` the result is linked into an executable, or into a shared library with `--dll`.
 
 | Option | Meaning |
 | --- | --- |
-| `-o file` | The output. Without it an executable or DLL is named after the first input (with no ending for Linux), and `-c` writes `<stem>.obj` in the current folder |
+| `-o file` | The output. Without it an executable or DLL is named after the first input (with no ending for Linux), and `-c` writes `<stem>.obj`, or `<stem>.o` for Linux, in the current folder |
 | `-c` | Compile only; one object per source. `-o` then names the object and needs a single source |
 | `-std=c++20`, `c++23`, `c++26` | The version of the language headers are told (`__cplusplus`), C++20 without it. The compiler takes everything it knows in every version |
 | `-O0` to `-O3` | Accepted and recorded. Every level runs the same passes today (SSA, folding, the identities, dead code); the stages ahead add the rest |
@@ -86,7 +87,7 @@ Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is 
 | `--windows` | An executable for the Windows subsystem instead of the console |
 | `--stack bytes` | The stack the main thread reserves; 1 MB without it |
 | `--map file` | Write the address, name and object of every symbol of the image, sorted by address |
-| `-L folder`, `-l name` | Library folders and libraries (`-lkernel32` finds `kernel32.lib`). The library folders of the Visual Studio tools and of the Windows SDK (`um`, `ucrt`) are searched after the given ones |
+| `-L folder`, `-l name` | Library folders and libraries (`-lkernel32` finds `kernel32.lib`, and for Linux `-lparts` finds `libparts.a`). The library folders of the Visual Studio tools and of the Windows SDK (`um`, `ucrt`) are searched after the given ones |
 | `--jobs count` | How many files are compiled at once, 1 to 64; every processor is used without it. The output and the order of the errors do not depend on it |
 | `--ir` | Print each function's IR as the front end wrote it |
 | `@file` | More arguments from a file, separated by spaces or lines; double quotes keep spaces |
@@ -121,10 +122,11 @@ Errors come back as `file:line:column: error: message`, the exit code is 0 when 
 | `__int128` | By address, returned in `xmm0` | In two registers, returned in `rax:rdx` |
 | Arguments after `...` | In order in memory, `va_list` a pointer | Registers saved on entry, `va_list` a record of 24 bytes |
 
-Calls into and out of code built by clang agree on both systems. Names are spelled as on Windows, so a program for Linux is made from all its sources in one command, with no objects or libraries, and without the headers of a C library.
+Calls into and out of code built by clang agree on both systems. C++ names, class layouts and virtual tables are the ones of Windows on both systems, so on Linux code from another compiler is reached through `extern "C"` functions and data. The headers of a C library are not used there.
+
 ## The linker
 
-`code::link_image ( objects, options, out, report )` links COFF objects already in memory; `code::link_files` reads them from files. Both search the libraries the options and the objects name.
+`code::link_image ( objects, options, out, report )` links objects already in memory; `code::link_files` reads them from files. An object for one system is refused in an image for the other. Both search the libraries the options and the objects name.
 
 | Input | Accepted |
 | --- | --- |
@@ -157,9 +159,22 @@ The same sections become an ELF file that the system's loader (`/lib64/ld-linux-
 | Absolute addresses | One relative relocation each, applied by the loader, which then makes the read-only data read-only |
 | Thread variables | A thread segment with the largest alignment asked for; code reaches them from the thread pointer |
 | Start | The program's own `_start`, or code Lathe adds: it runs the initializers of globals, calls `main` with the arguments and the environment, runs what `atexit` registered in reverse and ends the process |
-| Libraries | `--dll` makes a shared library: `__declspec ( dllexport )` functions and data are listed with a hash table to find them by. Globals start when it is loaded and end when it is let go. C++ names are the ones Lathe uses on Windows, so export `extern "C"` functions to be found from code built by another compiler |
+| Libraries | `--dll` makes a shared library: `__declspec ( dllexport )` functions and data are listed with a hash table to find them by. Globals start when it is loaded and end when it is let go. Export `extern "C"` functions to be found from code built by another compiler |
 
-There are no section headers, symbols or unwind tables yet. The system decides the size of the stack, so `--stack` and `--windows` change nothing there. `thread_local` variables in a library are refused, as on Windows.
+Objects for Linux are x86-64 ELF files that Lathe's linker, `ld` and `lld` all read. A program linked from objects has the same bytes as one made from its sources in one command.
+
+| In an object from another compiler | What the linker does |
+| --- | --- |
+| Section groups | One copy of each group is kept |
+| Weak definitions, weak references | A full definition wins over a weak one; a weak reference nothing defines is null |
+| `R_X86_64_64`, `PC32`, `PLT32` | Applied as they are |
+| `GOTPCREL` and its short forms | The address goes through an 8-byte slot of its own |
+| `GOTTPOFF`, `TPOFF32` | The thread variable's offset is written into the instruction |
+| `.init_array` | Runs with the initializers of globals, numbered ones first |
+| `.eh_frame`, notes and debug information | Left out |
+| Any other relocation, or a function chosen at start | An error; `-fPIE` objects need none of them |
+
+Programs and libraries have no section headers, symbols or unwind tables yet. The system decides the size of the stack, so `--stack` and `--windows` change nothing there. `thread_local` variables in a library are refused, as on Windows.
 
 What is refused, with an error naming the file: objects for another machine, objects built for link-time code generation (`/GL`), damaged section, symbol and relocation tables, symbols defined twice outside COMDATs, undefined symbols (with the object that used them), exports of undefined symbols, relocations that do not reach their target, relocation kinds not in the table, and images over 2 GB. The first 50 errors are reported.
 
@@ -172,7 +187,7 @@ lathe build <module> <files...> --compiler lathe [--release]
 lathe ship --project game.project --compiler lathe
 ```
 
-A project records the choice on its own line, `compiler lathe`; `lathe ship --project`, the editor's Ship and the editor's live module all build with it. Each unit is compiled in the Lathe process with the SDK folder and the module's folders as include folders and `LATHE_MODULE=1` defined; the object (`.o`, COFF), its dependency list (`.o.d`) and its stamp (`.o.stamp`) sit where clang's would, so up-to-date checks work the same and switching compilers builds everything again. The module is linked as a DLL, or a shared library on Linux, with no entry and no default libraries. The objects are COFF on Linux too: they are only for the next build. clang and lld are not needed for this path; no PDB is written yet.
+A project records the choice on its own line, `compiler lathe`; `lathe ship --project`, the editor's Ship and the editor's live module all build with it. Each unit is compiled in the Lathe process with the SDK folder and the module's folders as include folders and `LATHE_MODULE=1` defined; the object (`.o`), its dependency list (`.o.d`) and its stamp (`.o.stamp`) sit where clang's would, so up-to-date checks work the same and switching compilers builds everything again. The module is linked as a DLL, or a shared library on Linux, with no entry and no default libraries. clang and lld are not needed for this path; no PDB is written yet.
 
 ## Names
 

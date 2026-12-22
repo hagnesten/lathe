@@ -147,18 +147,20 @@ void tests::compile_command_keeps_objects_apart ( check& report ) {
 	given.push ( stock::text ( "--target=x86_64-windows" ) );
 	given.push ( stock::text ( "-c" ) );
 	report.expect ( !code::command_parse ( given, 0, options, why ) && stock::text ( why.get ( ) ) == "one/part.cpp and two/Part.cpp would both be written to part.obj", "but not written as two objects" );
+	why.clear ( );
+	given.push ( stock::text ( "--target=x86_64-linux" ) );
+	report.expect ( !code::command_parse ( given, 0, options, why ) && stock::text ( why.get ( ) ) == "one/part.cpp and two/Part.cpp would both be written to part.o", "objects for Linux end in .o" );
 
 }
 
 void tests::compile_command_refuses_wrong_options ( check& report ) {
 
-	const char* cases [ 11 ] [ 3 ] = {
+	const char* cases [ 10 ] [ 3 ] = {
 		{ "--stack", "8k", "--stack needs a number of bytes, not 8k" },
 		{ "--stack", "0", "--stack needs a number of bytes, not 0" },
 		{ "a.cpp", "-o", "-o needs a value after it" },
 		{ "a.cpp", "--fast", "unknown option --fast" },
 		{ "a.cpp", "--target=mips", "the target mips is not one Lathe's compiler writes yet; it writes x86_64-pc-windows-msvc and x86_64-linux-gnu" },
-		{ "a.obj", "--target=x86_64-linux", "-c, -l and object files are only for Windows yet; a program or library for Linux is made from its sources in one command" },
 		{ "a.cpp", "-std=c++17", "-std= takes c++20, c++23 or c++26, not c++17" },
 		{ "a.cpp", "@no such file", "cannot read the options in no such file" },
 		{ "--jobs", "0", "--jobs needs a number from 1 to 64, not 0" },
