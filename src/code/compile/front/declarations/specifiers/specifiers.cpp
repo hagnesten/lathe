@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/specifiers/specifiers.h"
+#include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/builtin_types/builtin_types.h"
 #include "code/compile/front/declarations/classes/classes.h"
 #include "code/compile/front/declarations/enums/enums.h"
@@ -49,6 +50,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 	bool saw_int = false;
 	keyword base = KEYWORD_COUNT;
 	bool named = false;
+	int32_t constraint = 0;
 
 	out.place = t.at;
 
@@ -243,6 +245,17 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 		if ( any )
 			break;
 
+		int32_t constrained = word >= KEYWORD_FINAL ? abbreviated_constrained ( t ) : -1;
+
+		if ( constrained >= 0 ) {
+
+			constraint = t.at;
+			t.at = constrained;
+
+			continue;
+
+		}
+
 		if ( word >= KEYWORD_FINAL || builtin_types_named ( t ) || qualify_decltype_head ( t ) ) {
 
 			int32_t type = 0;
@@ -302,6 +315,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 			type_entry shape;
 
 			shape.kind = type_kind::AUTO;
+			shape.length = constraint;
 			out.type = types_intern ( t.types, shape, nullptr, nullptr );
 
 		} else if ( kind != type_kind::NONE ) {

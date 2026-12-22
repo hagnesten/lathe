@@ -118,6 +118,40 @@ void tests::constraints_drop_types_that_cannot_be_formed ( check& report ) {
 
 }
 
+void tests::functions_with_auto_parameters_are_templates ( check& report ) {
+
+	language_runs ( R"(
+		template < class... t > int sum ( t... v ) { return ( 0 + ... + v ); }
+		int all ( auto first, auto... rest ) { return sum ( rest... ) * 10 + first; } int scaled ( const auto& a, int b ) { return a * b; } int later ( auto x ); int early = 0; int asks ( ) { return later ( 7 ); } int later ( auto x ) { return x + 1; }
+		struct tool { template < class t > int operator ( ) ( t a, auto b ) { return sizeof ( t ) * 10 + sizeof ( b ); } int next ( auto z ) const; static auto same ( auto x ) { return x; } tool ( auto x ) : v ( x ) { } int v; friend int join ( tool a, auto b ) { return a.v + b; } };
+		int tool::next ( auto z ) const { return z + v; }
+		template < class t > struct box { int f ( auto x ) { return sizeof ( t ) * 10 + x; } int g ( auto* p, t k ); auto h ( auto x ) -> decltype ( x + 1.0 ) { return x; } }; template < class t > int box < t >::g ( auto* p, t k ) { return *p + k; }
+		int failed ( ) {
+			tool one ( 5 ); box < int > wide; box < char > thin; int four = 4; int ( *chosen ) ( int ) = later;
+			if ( all ( 1, 2, 3 ) != 51 || all ( 5 ) != 5 || scaled ( 2, 3 ) != 6 || asks ( ) != 8 || later < char > ( 1 ) != 2 || chosen ( 2 ) != 3 ) return 1;
+			if ( one ( 1, static_cast < char > ( 2 ) ) != 41 || one.next ( 3 ) != 8 || tool::same ( 2 ) != 2 || join ( one, 5 ) != 10 ) return 2;
+			return wide.f ( 1 ) == 41 && thin.f ( 2 ) == 12 && wide.g ( &four, 3 ) == 7 && sizeof ( wide.h ( 1 ) ) == 8 ? 0 : 3;
+		}
+	)", "[dcl.fct] a parameter written with auto makes a template, in functions, members, constructors and friends", report );
+
+}
+
+void tests::constraints_check_what_auto_stands_for ( check& report ) {
+
+	language_runs ( R"(
+		namespace about { template < class t > concept small = sizeof ( t ) <= 4; } using about::small; template < class t, class u > concept same = __is_same ( t, u );
+		int size ( small auto x ) { return 1; } int size ( auto x ) { return 2; } int ints ( same < int > auto... x ) { return sizeof... ( x ); } int ints ( ... ) { return -1; } small auto half ( int x ) { return x / 2; }
+		int failed ( ) {
+			small auto a = 5; const same < int > auto& r = a; about::small auto b = 'c'; int total = 0; int many [ ] = { 1, 2, 3 }; for ( small auto c : many ) total += c;
+			if ( small auto h = half ( 9 ); h != 4 || r != 5 || b != 'c' || total != 6 ) return 1;
+			return size ( 1 ) == 1 && size ( 2.0 ) == 2 && ints ( 1, 2 ) == 2 && ints ( 1, 2.0 ) == -1 ? 0 : 2;
+		}
+	)", "[dcl.spec.auto] a constraint before auto is checked for parameters, variables, loops and results", report );
+	conform_refused ( "template < class t > concept small = sizeof ( t ) <= 4;\nsmall auto x = 5.0;\n", "this value is double, which does not meet small", 2, 1, report );
+	conform_refused ( "template < class t > concept small = sizeof ( t ) <= 4;\nsmall auto f ( double x ) { return x; }\nint main ( ) { return f ( 1.0 ) > 0; }\n", "this value is double, which does not meet small", 2, 1, report );
+
+}
+
 void tests::constraints_refuse_what_they_exclude ( check& report ) {
 
 	conform_refused ( "template < class t > concept small = sizeof ( t ) <= 4;\ntemplate < small t > struct box { };\nbox < double > x;\n", "the arguments of box do not meet its constraints", 3, 1, report );
@@ -132,6 +166,8 @@ void tests::constraint_tests ( suite& into ) {
 	into.add ( "constraints_choose_member_functions", constraints_choose_member_functions );
 	into.add ( "constraints_read_each_condition_alone", constraints_read_each_condition_alone );
 	into.add ( "constraints_drop_types_that_cannot_be_formed", constraints_drop_types_that_cannot_be_formed );
+	into.add ( "functions_with_auto_parameters_are_templates", functions_with_auto_parameters_are_templates );
+	into.add ( "constraints_check_what_auto_stands_for", constraints_check_what_auto_stands_for );
 	into.add ( "constraints_refuse_what_they_exclude", constraints_refuse_what_they_exclude );
 
 }

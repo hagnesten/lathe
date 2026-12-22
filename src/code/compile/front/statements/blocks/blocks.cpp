@@ -1,4 +1,5 @@
 #include "code/compile/front/statements/blocks/blocks.h"
+#include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/spaces/spaces.h"
 #include "code/compile/front/declarations/units/units.h"
@@ -219,6 +220,9 @@ bool code::statements_starts_declaration ( translation& t ) {
 
 	if ( one.kind == token_kind::NAME && one.name >= 0 && one.name < KEYWORD_FINAL )
 		return qualify_starts_type ( t );
+
+	if ( abbreviated_constrained ( t ) >= 0 )
+		return true;
 
 	int32_t start = t.at;
 	int32_t type = 0;

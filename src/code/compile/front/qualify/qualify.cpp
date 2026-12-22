@@ -1,4 +1,5 @@
 #include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/builtin_types/builtin_types.h"
 #include "code/compile/front/expressions/type_of/type_of.h"
 #include "code/compile/front/reader/reader.h"
@@ -497,6 +498,9 @@ bool code::qualify_starts_type ( translation& t ) {
 		}
 
 	}
+
+	if ( abbreviated_constrained ( t ) >= 0 )
+		return true;
 
 	int32_t start = t.at;
 	int32_t type = 0;

@@ -77,6 +77,7 @@ SOURCES = \
 	src/code/compile/back/machine/machine.cpp \
 	src/code/compile/back/select/select.cpp \
 	src/code/compile/command/command.cpp \
+	src/code/compile/front/abbreviated/abbreviated.cpp \
 	src/code/compile/front/aggregates/aggregates.cpp \
 	src/code/compile/front/bases/bases.cpp \
 	src/code/compile/front/bitfields/bitfields.cpp \
@@ -1070,6 +1071,7 @@ HEADERS = \
 	src/code/compile/back/machine/machine.h \
 	src/code/compile/back/select/select.h \
 	src/code/compile/command/command.h \
+	src/code/compile/front/abbreviated/abbreviated.h \
 	src/code/compile/front/aggregates/aggregates.h \
 	src/code/compile/front/bases/bases.h \
 	src/code/compile/front/bitfields/bitfields.h \

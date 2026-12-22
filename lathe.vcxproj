@@ -71,6 +71,7 @@
     <ClCompile Include="src\code\compile\back\machine\machine.cpp" />
     <ClCompile Include="src\code\compile\back\select\select.cpp" />
     <ClCompile Include="src\code\compile\command\command.cpp" />
+    <ClCompile Include="src\code\compile\front\abbreviated\abbreviated.cpp" />
     <ClCompile Include="src\code\compile\front\aggregates\aggregates.cpp" />
     <ClCompile Include="src\code\compile\front\bases\bases.cpp" />
     <ClCompile Include="src\code\compile\front\bitfields\bitfields.cpp" />
@@ -1038,6 +1039,7 @@
     <ClInclude Include="src\code\compile\back\machine\machine.h" />
     <ClInclude Include="src\code\compile\back\select\select.h" />
     <ClInclude Include="src\code\compile\command\command.h" />
+    <ClInclude Include="src\code\compile\front\abbreviated\abbreviated.h" />
     <ClInclude Include="src\code\compile\front\aggregates\aggregates.h" />
     <ClInclude Include="src\code\compile\front\bases\bases.h" />
     <ClInclude Include="src\code\compile\front\bitfields\bitfields.h" />

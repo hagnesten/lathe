@@ -360,6 +360,22 @@ bool code::concepts_function_holds ( translation& t, int32_t function_index ) {
 
 }
 
+bool code::concepts_type_holds ( translation& t, int32_t type ) {
+
+	int32_t concept_index = concepts_find ( t, t.at, t.at );
+
+	if ( concept_index < 0 )
+		return false;
+
+	stock::list < template_argument > given;
+	stock::list < template_argument > whole;
+
+	given.emplace ( ).type = type;
+
+	return ( !read_mark ( t, "<" ) || templates_argument_list ( t, given ) ) && templates_normalize ( t, concept_index, given, whole, t.at ) && concepts_satisfied ( t, concept_index, whole.data ( ), whole.count ( ), t.at );
+
+}
+
 bool code::concepts_requirement ( translation& t, int32_t end ) {
 
 	int32_t failures = t.quiet_failures;
@@ -401,37 +417,7 @@ bool code::concepts_requirement ( translation& t, int32_t end ) {
 
 		if ( holds && read_take_mark ( t, "->" ) ) {
 
-			int32_t concept_index = concepts_find ( t, t.at, t.at );
-
-			if ( concept_index < 0 ) {
-
-				holds = false;
-
-			} else {
-
-				stock::list < template_argument > checked;
-				template_argument first;
-
-				first.kind = argument_kind::TYPE;
-				first.type = expressions_value_type ( t, value );
-				checked.push ( first );
-
-				if ( read_mark ( t, "<" ) ) {
-
-					stock::list < template_argument > extra;
-
-					holds = templates_argument_list ( t, extra );
-
-					for ( const template_argument& one : extra )
-						checked.push ( one );
-
-				}
-
-				stock::list < template_argument > whole;
-
-				holds = holds && t.at == end && templates_normalize ( t, concept_index, checked, whole, t.at ) && concepts_satisfied ( t, concept_index, whole.data ( ), whole.count ( ), t.at );
-
-			}
+			holds = concepts_type_holds ( t, expressions_value_type ( t, value ) );
 
 		}
 

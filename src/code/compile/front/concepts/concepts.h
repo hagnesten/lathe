@@ -28,6 +28,8 @@ namespace code {
 
 	operand concepts_requires ( translation& t );
 
+	bool concepts_type_holds ( translation& t, int32_t type );
+
 	bool concepts_requirement ( translation& t, int32_t end );
 
 }

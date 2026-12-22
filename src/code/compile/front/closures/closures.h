@@ -10,6 +10,7 @@ namespace code {
 
 	bool closures_is_exact ( const translation& t, int32_t type );
 	int32_t closures_deduce ( translation& t, int32_t pattern, const operand& value );
+	void closures_constrain ( translation& t, int32_t pattern, int32_t type );
 
 	void closures_precapture ( translation& t, int32_t first, int32_t end, int32_t capture_default, stock::list < int32_t >& explicit_captures, bool& needs_this );
 

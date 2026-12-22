@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/units/units.h"
+#include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/declarations/callables/callables.h"
 #include "code/compile/front/declarations/members/members.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
@@ -113,6 +114,17 @@ void code::declarations_one ( translation& t, bool member ) {
 			t.records [ holder ].access = read_is ( t, KEYWORD_PUBLIC ) ? ENTITIES_PUBLIC : read_is ( t, KEYWORD_PROTECTED ) ? ENTITIES_PROTECTED : ENTITIES_PRIVATE;
 
 		t.at += 2;
+		read_leave ( t );
+
+		return;
+
+	}
+
+	stock::list < template_parameter > invented;
+
+	if ( t.instantiating < 0 && abbreviated_ahead ( t, invented ) ) {
+
+		templated_function ( t, invented, { } );
 		read_leave ( t );
 
 		return;

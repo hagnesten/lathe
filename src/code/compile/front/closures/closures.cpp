@@ -1,4 +1,5 @@
 #include "code/compile/front/closures/closures.h"
+#include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -100,7 +101,40 @@ int32_t code::closures_deduce ( translation& t, int32_t pattern, const operand& 
 	if ( !deduction_argument ( t, closures_replace_auto ( t, pattern, types_param ( t.types, 0, false ) ), value, bound, known ) || !known [ 0 ] )
 		return 0;
 
+	closures_constrain ( t, pattern, bound [ 0 ].type );
+
 	return closures_replace_auto ( t, pattern, bound [ 0 ].type );
+
+}
+
+void code::closures_constrain ( translation& t, int32_t pattern, int32_t type ) {
+
+	int32_t walk = pattern;
+
+	while ( types_kind ( t.types, walk ) != type_kind::AUTO )
+		walk = types_at ( t.types, walk ).base;
+
+	int32_t place = static_cast < int32_t > ( types_at ( t.types, walk ).length );
+	int32_t at = t.at;
+
+	if ( place == 0 )
+		return;
+
+	t.at = place;
+
+	bool holds = concepts_type_holds ( t, type );
+
+	t.at = at;
+
+	if ( holds )
+		return;
+
+	stock::writer message;
+
+	message.add ( "this value is " );
+	scopes_write_type ( t, type, message );
+	message.add ( ", which does not meet " ).add ( t.tokens [ place ].letters, t.tokens [ place ].size );
+	read_problem ( t, place, message );
 
 }
 

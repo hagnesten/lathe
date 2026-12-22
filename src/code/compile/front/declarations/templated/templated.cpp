@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/templated/templated.h"
+#include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/declarations/callables/callables.h"
@@ -77,10 +78,16 @@ void code::templated_declaration ( translation& t ) {
 		templated_class ( t, parameters, needs );
 	else if ( read_is ( t, KEYWORD_USING ) )
 		templated_alias ( t, parameters, needs );
-	else if ( guides_named ( t ) >= 0 )
-		guides_add ( t, parameters, needs );
-	else
-		templated_function ( t, parameters, needs );
+	else {
+
+		abbreviated_ahead ( t, parameters );
+
+		if ( guides_named ( t ) >= 0 )
+			guides_add ( t, parameters, needs );
+		else
+			templated_function ( t, parameters, needs );
+
+	}
 
 }
 

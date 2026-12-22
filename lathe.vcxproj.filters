@@ -163,6 +163,9 @@
     <Filter Include="src\code\compile\front">
       <UniqueIdentifier>{6E89C7E8-9FB8-3AF7-06F2-F029F6006DFB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\abbreviated">
+      <UniqueIdentifier>{FF76F53B-9014-7247-6DCE-3B78DC5C7348}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\aggregates">
       <UniqueIdentifier>{FC32AC1A-0411-BC9C-4F7F-01E6B97D15CC}</UniqueIdentifier>
     </Filter>
@@ -3516,6 +3519,9 @@
     <ClCompile Include="src\code\compile\command\command.cpp">
       <Filter>src\code\compile\command</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\abbreviated\abbreviated.cpp">
+      <Filter>src\code\compile\front\abbreviated</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\aggregates\aggregates.cpp">
       <Filter>src\code\compile\front\aggregates</Filter>
     </ClCompile>
@@ -6412,6 +6418,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\command\command.h">
       <Filter>src\code\compile\command</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\abbreviated\abbreviated.h">
+      <Filter>src\code\compile\front\abbreviated</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\aggregates\aggregates.h">
       <Filter>src\code\compile\front\aggregates</Filter>
