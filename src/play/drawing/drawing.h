@@ -152,9 +152,11 @@ namespace play {
 
 	int32_t drawing_rank ( const drawing_item& item );
 
-	bool drawing_lights_2d ( world::world& in, const drawing_frame& frame, float* ambient, stock::list < graphics::flat_light >& out, stock::list < float >& points );
+	bool drawing_lights_2d ( world::world& in, const drawing_frame& frame, lineup_state& kept, graphics::flat_lighting& out );
 
-	void drawing_points ( const drawing_frame& frame, const stock::list < double >& world_points, stock::list < float >& out );
+	graphics::flat_light drawing_light_2d ( const world::world& in, world::entity one, const drawing_frame& frame, const lathe::light_2d& lamp );
+
+	void drawing_point ( const drawing_frame& frame, double x, double y, stock::list < float >& out );
 
 	void drawing_post_read ( const world::world& in, const lathe::post_3d& from, graphics::post_settings& out );
 

@@ -51,26 +51,35 @@ A `light_2d` lights everything the engine draws in 2D: shapes, sprites and tile 
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `kind` | point | `point` shines from the entity's place; `global` lights everything evenly, and global lights add up |
+| `kind` | point | `point` shines all around its entity; `spot` shines in a cone along its entity's right; `area` shines from a whole box, for windows, signs and lava; `sun` shines everywhere along its entity's right; `global` lights everything evenly, and global lights add up |
 | `color` | warm white | the light's color |
 | `intensity` | 1 | multiplies the color |
-| `radius` | 4 | how far a point light reaches, in units, times the entity's scale; it is full at its middle, half at half the radius and gone at the radius, along a smooth curve |
+| `radius` | 4 | how far the light reaches, in units, times the entity's scale; it is full at the light, half at half the radius and gone at the radius, along a smooth curve. For an area light it counts from the nearest side of the box; for a sun it is how long its shadows are |
 | `shadows` | off | whether solid tile maps and 2D colliders cast shadows from this light |
 | `height` | 1 | how far above the picture the light stands, in units times the entity's scale; it only matters for sprites with `normals` |
+| `soft` | 0 | how large the light itself is, as a radius in units times the entity's scale; the larger, the softer the edges of its shadows |
+| `cone` | 60 | a spot light's full angle, in degrees |
+| `inner` | 40 | the angle inside the cone at full strength, in degrees |
+| `size` | 2, 0.5 | an area light's box, in units times the entity's scale |
+| `picture` | none | a picture in the game's folder that shapes the light in place of the smooth curve, such as a window's bars or a headlight; it covers the square the radius reaches, turns with the entity, and its color and alpha multiply the light. A sun has none |
 
-The light is gathered in a picture of its own the size of the view: cleared to the sum of the global lights, then each point light added as a soft spot. That picture multiplies what the engine drew, so pixel art keeps its own pixels and only grows darker or brighter by the light, and lights that overlap add. Game code draws after the engine, so text and other overlays it paints are not lit. A point light's color times its intensity counts up to 1 in each channel; for a brighter spot put two lights together.
+The inspector shows only the fields the chosen kind uses. The scene view outlines the selected light: a circle at a point light's radius, a spot's cone with its fully lit part inside, an area light's box and how far it reaches past it, a sun as arrows as long as its shadows, and the square a `picture` covers.
 
-With `shadows` on, the light reaches only what it can see. The casters are every solid `tile_map_2d`, as the boxes its tiles merge into, and every `collider_2d` that is not a sensor: a box, a circle as an octagon, a capsule as its box. The light's lit area is found on the processor each frame by casting a ray toward each end of every caster edge within its reach, and a hair either side of it; the nearest hits, in angle order, outline what it lights. The light is drawn as a fan over that outline, with the same smooth falloff, so shadows are sharp-edged and fall straight away from the light. Each caster within the light's reach is lit on its own face too, so walls and floors catch the light instead of standing black against it. A light inside a caster, such as a lamp the hero carries, is not shut in by it.
+![A dark room lit by a window's picture, a spot light with soft shadows behind a ball and crates, a lantern between two posts and a long pink area light](../media/lights-2d-kinds.png)
+
+The light is gathered in a picture of its own the size of the view: cleared to the sum of the global lights, then each light added. That picture multiplies what the engine drew, so pixel art keeps its own pixels and only grows darker or brighter by the light, and lights that overlap add. All the light on a pixel together counts up to 2 in each channel, so a bright lamp can draw a sprite up to twice as bright as its picture. Game code draws after the engine, so text and other overlays it paints are not lit.
+
+With `shadows` on, the light reaches only what it can see. The casters are every solid `tile_map_2d`, as the boxes its tiles merge into, and every `collider_2d` that is not a sensor: a box, a circle as 16 sides, a capsule with round ends. Each lit pixel looks toward the light past the caster edges that lie its way, and is shaded by the part of the light they hide. With `soft` at 0 shadows have sharp edges; above it they are sharp where they touch their caster and widen away from it. A caster is lit on its own face, so walls and floors catch the light instead of standing black against it, and a light inside a caster, such as a lamp the hero carries, is not shut in by it.
 
 #### Normals
 
 A sprite whose `normals` names a normal picture is lit by the way each of its pixels faces. The normal picture is laid out like the sprite's picture, cell for cell on a sheet, and holds a direction per pixel: red from left (0) to right (255), green from down (0) to up (255), blue from flat on the screen (0) to facing out of it (255), the usual layout of normal maps in tools that draw with y up. Its alpha marks where the sprite is: pixels less than half opaque are left to whatever is behind.
 
-When any sprite drawn under a light layer has normals, the layer first draws the normals of every sprite on the screen, in the order the sprites are drawn, into a picture of its own; sprites without normals mark their pixels as flat. Each point light then multiplies its falloff by how much a pixel faces it: the direction from the pixel to the light, the light `height` above the picture, against the pixel's normal, never below zero. A pixel marked flat gets the falloff alone, as before, so shapes, tiles and plain sprites look the same with or without normal sprites beside them. The normals turn and mirror with the sprite: a sprite turned half round or flipped left to right is lit on the side that now faces the light. Global lights are not turned.
+When any sprite drawn under a light layer has normals, the layer first draws the normals of every sprite on the screen, in the order the sprites are drawn, into a picture of its own; sprites without normals mark their pixels as flat. Each light then multiplies its falloff by how much a pixel faces it: the direction from the pixel to the light, the light `height` above the picture, against the pixel's normal, never below zero. A pixel marked flat gets the falloff alone, as before, so shapes, tiles and plain sprites look the same with or without normal sprites beside them. The normals turn and mirror with the sprite: a sprite turned half round or flipped left to right is lit on the side that now faces the light. Global lights are not turned.
 
 A low `height` lights mostly the faces turned toward the light across the screen, for hard rim light; a high one lights faces turned out of the screen too, for softer, rounder light.
 
-`<samples>/ledge/project/night.scene` is Ledge at night with a dim blue global light and four lamps that cast shadows. The picture above is `lathe --editor --project <samples>/ledge/project/ledge.project --scene <samples>/ledge/project/night.scene --view game --play-ticks 30 --shot docs/media/lights-2d.png --size 1920x1080 --reference`.
+`<samples>/ledge/project/night.scene` is Ledge at night with a dim blue global light and four lamps that cast shadows. The picture above is `lathe --editor --project <samples>/ledge/project/ledge.project --scene <samples>/ledge/project/night.scene --view game --play-ticks 30 --shot docs/media/lights-2d.png --size 1920x1080 --reference`. The room is `<samples>/lamps/project/lamps.scene`, taken the same way after two ticks into `lights-2d-kinds.png`.
 
 ## Solids and 3D cameras
 

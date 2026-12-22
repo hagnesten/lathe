@@ -8,7 +8,7 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::shape_2d_kind > [ ] = { "box", "circle" };
 
 	template < >
-	inline constexpr const char* rows_words < lathe::light_2d_kind > [ ] = { "point", "global" };
+	inline constexpr const char* rows_words < lathe::light_2d_kind > [ ] = { "point", "global", "spot", "area", "sun" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::object_2d_shape > [ ] = { "rectangle", "ellipse", "point", "polygon", "polyline", "tile", "text" };
@@ -85,10 +85,15 @@ namespace world {
 		ROWS_FIELD ( lathe::light_2d, kind, .names = rows_names < lathe::light_2d_kind > ( ) ),
 		ROWS_FIELD ( lathe::light_2d, color, .color = true ),
 		ROWS_FIELD ( lathe::light_2d, intensity ),
-		ROWS_FIELD ( lathe::light_2d, radius ),
-		ROWS_FIELD ( lathe::light_2d, shadows ),
+		ROWS_FIELD ( lathe::light_2d, radius, .tip = "How far the light reaches, in units; for a sun, how long its shadows are", .shown_for = ~( 1u << lathe::LIGHT_2D_GLOBAL ) ),
+		ROWS_FIELD ( lathe::light_2d, shadows, .tip = "Whether solid tile maps and 2D colliders cast shadows from this light", .shown_for = ~( 1u << lathe::LIGHT_2D_GLOBAL ) ),
 		ROWS_FIELD ( lathe::light_2d, spare, .spare = true ),
-		ROWS_FIELD ( lathe::light_2d, height, .tip = "How far above the picture the light stands; it matters for sprites with normals" )
+		ROWS_FIELD ( lathe::light_2d, height, .tip = "How far above the picture the light stands; it matters for sprites with normals", .shown_for = ~( 1u << lathe::LIGHT_2D_GLOBAL ) ),
+		ROWS_FIELD ( lathe::light_2d, soft, .tip = "The radius of the light itself, in units; larger makes softer shadow edges", .shown_for = 1u << lathe::LIGHT_2D_POINT | 1u << lathe::LIGHT_2D_SPOT | 1u << lathe::LIGHT_2D_SUN ),
+		ROWS_FIELD ( lathe::light_2d, cone, .least = 1.0, .most = 360.0, .tip = "Degrees across a spot's whole cone", .shown_for = 1u << lathe::LIGHT_2D_SPOT ),
+		ROWS_FIELD ( lathe::light_2d, inner, .least = 0.0, .most = 359.0, .tip = "Degrees across the part of a spot that is fully lit", .shown_for = 1u << lathe::LIGHT_2D_SPOT ),
+		ROWS_FIELD ( lathe::light_2d, size, .tip = "Width and height of an area light, in units", .shown_for = 1u << lathe::LIGHT_2D_AREA ),
+		ROWS_FIELD ( lathe::light_2d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "A picture that shapes the light", .shown_for = 1u << lathe::LIGHT_2D_POINT | 1u << lathe::LIGHT_2D_SPOT | 1u << lathe::LIGHT_2D_AREA )
 
 	};
 

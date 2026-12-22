@@ -1,130 +1,42 @@
 #include "play/shadowing/shadowing.h"
+#include "play/bodies/bodies.h"
 #include "play/outlining/outlining.h"
 #include "play/tiling/tiling.h"
-#include "play/drawing/drawing.h"
-#include "play/bodies/bodies.h"
 #include "world/queries/queries.h"
 #include "world/types/types.h"
-#include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
-#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 
-void play::shadowing_edges ( world::world& in, stock::list < shadow_edge >& out ) {
+void play::shadowing_outlines ( world::world& in, const drawing_frame& frame, stock::list < float >& points, stock::list < int32_t >& counts ) {
 
-	out.clear ( );
+	points.clear ( );
+	counts.clear ( );
 
-	int32_t caster = 0;
-	stock::list < tiling_rect > rects;
-	const int32_t kinds [ 2 ] = { in.types.tile_map_2d, in.types.collider_2d };
+	world::query_walk maps;
+	world::query_walk colliders;
+	world::query_chunk chunk;
 
-	for ( int32_t k = 0; k < 2; k++ ) {
+	while ( world::query_each ( in, in.types.tile_map_2d, maps, chunk ) )
+		for ( int32_t r = 0; r < chunk.count; r++ )
+			shadowing_tiles ( in, chunk.ids [ r ], drawing_place ( in, chunk.ids [ r ] ), frame, points, counts );
 
-		if ( kinds [ k ] < 0 )
-			continue;
+	while ( world::query_each ( in, in.types.collider_2d, colliders, chunk ) ) {
 
-		world::query all;
-		world::query_walk walk;
-		world::query_chunk chunk;
+		for ( int32_t r = 0; r < chunk.count && counts.count ( ) < SHADOWING_CASTERS_MOST; r++ ) {
 
-		world::query_add ( all, kinds [ k ], world::query_access::READ );
+			world::placed_transform placed = drawing_place ( in, chunk.ids [ r ] );
+			stock::vector2 corners [ SHADOWING_ROUND_SIDES ];
+			physics::shape form;
 
-		while ( world::query_next ( in, all, walk, chunk ) ) {
+			bodies_shape_2d ( world::world_read ( in, chunk.ids [ r ], in.types.collider_2d ), placed.scale, form );
 
-			for ( int32_t r = 0; r < chunk.count && out.count ( ) < SHADOWING_EDGES_MOST; r++ ) {
+			if ( form.sensor )
+				continue;
 
-				world::entity one = chunk.ids [ r ];
-				world::placed_transform placed = drawing_place ( in, one );
-
-				if ( k == 0 ) {
-
-					tiling_map map;
-
-					if ( !tiling_read ( in, one, map ) || !map.solid )
-						continue;
-
-					tiling_solid_rects ( map, rects );
-
-					for ( const tiling_rect& rect : rects ) {
-
-						const double corners [ 4 ] [ 2 ] = { { 0.0, 0.0 }, { 1.0, 0.0 }, { 1.0, 1.0 }, { 0.0, 1.0 } };
-						double xs [ 4 ] = { };
-						double ys [ 4 ] = { };
-
-						for ( int32_t c = 0; c < 4; c++ )
-							tiling_cell_center ( map, placed, rect.x + corners [ c ] [ 0 ] * rect.width, rect.y + corners [ c ] [ 1 ] * rect.height, xs [ c ], ys [ c ] );
-
-						shadowing_shape ( xs, ys, 4, caster++, out );
-
-					}
-
-					continue;
-
-				}
-
-				if ( outlining_used ( in, one ) ) {
-
-					shadowing_outline ( in, one, placed, caster, out );
-
-					continue;
-
-				}
-
-				physics::shape form;
-
-				bodies_shape_2d ( world::world_read ( in, one, in.types.collider_2d ), placed.scale, form );
-
-				if ( form.sensor )
-					continue;
-
-				double turn = static_cast < double > ( drawing_turn ( placed.rotation ) );
-				double c = stock::cos ( turn );
-				double s = stock::sin ( turn );
-				double xs [ SHADOWING_ROUND_SIDES ] = { };
-				double ys [ SHADOWING_ROUND_SIDES ] = { };
-				int32_t sides = 4;
-
-				if ( form.kind == physics::shape_kind::SPHERE ) {
-
-					sides = SHADOWING_ROUND_SIDES;
-
-					for ( int32_t i = 0; i < sides; i++ ) {
-
-						double angle = 2.0 * stock::pi * static_cast < double > ( i ) / static_cast < double > ( sides );
-
-						xs [ i ] = form.offset.position.x + form.radius * stock::cos ( angle );
-						ys [ i ] = form.offset.position.y + form.radius * stock::sin ( angle );
-
-					}
-
-				} else {
-
-					double half_x = form.kind == physics::shape_kind::CAPSULE ? form.radius : form.half.x;
-					double half_y = form.kind == physics::shape_kind::CAPSULE ? form.half_height + form.radius : form.half.y;
-					const double signs [ 4 ] [ 2 ] = { { -1.0, -1.0 }, { 1.0, -1.0 }, { 1.0, 1.0 }, { -1.0, 1.0 } };
-
-					for ( int32_t i = 0; i < 4; i++ ) {
-
-						xs [ i ] = form.offset.position.x + signs [ i ] [ 0 ] * half_x;
-						ys [ i ] = form.offset.position.y + signs [ i ] [ 1 ] * half_y;
-
-					}
-
-				}
-
-				for ( int32_t i = 0; i < sides; i++ ) {
-
-					double lx = xs [ i ];
-					double ly = ys [ i ];
-
-					xs [ i ] = placed.position.x + lx * c - ly * s;
-					ys [ i ] = placed.position.y + lx * s + ly * c;
-
-				}
-
-				shadowing_shape ( xs, ys, sides, caster++, out );
-
-			}
+			if ( outlining_used ( in, chunk.ids [ r ] ) )
+				shadowing_drawn ( in, chunk.ids [ r ], placed, frame, points, counts );
+			else
+				shadowing_corners ( placed, frame, corners, shadowing_form ( form, corners ), points, counts );
 
 		}
 
@@ -132,196 +44,104 @@ void play::shadowing_edges ( world::world& in, stock::list < shadow_edge >& out 
 
 }
 
-void play::shadowing_outline ( const world::world& in, world::entity one, const world::placed_transform& placed, int32_t& caster, stock::list < shadow_edge >& out ) {
+void play::shadowing_tiles ( const world::world& in, world::entity one, const world::placed_transform& placed, const drawing_frame& frame, stock::list < float >& points, stock::list < int32_t >& counts ) {
 
-	const uint8_t* collider = world::world_read ( in, one, in.types.collider_2d );
-	stock::list < stock::vector2 > points;
+	const double corners [ 4 ] [ 2 ] = { { 0.0, 0.0 }, { 1.0, 0.0 }, { 1.0, 1.0 }, { 0.0, 1.0 } };
+	stock::list < tiling_rect > rects;
+	tiling_map map;
+
+	if ( !tiling_read ( in, one, map ) || !map.solid )
+		return;
+
+	tiling_solid_rects ( map, rects );
+
+	for ( int32_t i = 0; i < rects.count ( ) && counts.count ( ) < SHADOWING_CASTERS_MOST; i++ ) {
+
+		for ( const double* corner : corners ) {
+
+			double x = 0.0;
+			double y = 0.0;
+
+			tiling_cell_center ( map, placed, rects [ i ].x + corner [ 0 ] * rects [ i ].width, rects [ i ].y + corner [ 1 ] * rects [ i ].height, x, y );
+			drawing_point ( frame, x, y, points );
+
+		}
+
+		counts.push ( 4 );
+
+	}
+
+}
+
+void play::shadowing_drawn ( const world::world& in, world::entity one, const world::placed_transform& placed, const drawing_frame& frame, stock::list < float >& points, stock::list < int32_t >& counts ) {
+
+	stock::list < stock::vector2 > outline;
+	stock::list < stock::vector2 > corners;
 	stock::list < physics::outline_loop > loops;
-	double turn = static_cast < double > ( drawing_turn ( placed.rotation ) );
-	double c = stock::cos ( turn );
-	double s = stock::sin ( turn );
 	bool closed = true;
 
-	if ( collider [ __builtin_offsetof ( lathe::collider_2d, sensor ) ] != 0 || !outlining_points ( in, one, placed.scale, points, closed ) )
+	if ( !outlining_points ( in, one, placed.scale, outline, closed ) )
 		return;
 
 	if ( closed )
-		physics::outlines_split ( points, loops );
-
-	for ( int32_t i = 0; !closed && i + 1 < points.count ( ); i++ ) {
-
-		physics::outline_loop& made = loops.emplace ( );
-
-		made.corners.push ( i );
-		made.corners.push ( i + 1 );
-
-	}
+		physics::outlines_split ( outline, loops );
 
 	for ( const physics::outline_loop& loop : loops ) {
 
-		double xs [ LATHE_OUTLINE_POINTS ] = { };
-		double ys [ LATHE_OUTLINE_POINTS ] = { };
+		corners.clear ( );
 
-		for ( int32_t i = 0; i < loop.corners.count ( ); i++ ) {
+		for ( int32_t corner : loop.corners )
+			corners.push ( outline [ corner ] );
 
-			stock::vector2 point = points [ loop.corners [ i ] ];
-
-			xs [ i ] = placed.position.x + point.x * c - point.y * s;
-			ys [ i ] = placed.position.y + point.x * s + point.y * c;
-
-		}
-
-		shadowing_shape ( xs, ys, loop.corners.count ( ), caster++, out );
+		shadowing_corners ( placed, frame, corners.data ( ), corners.count ( ), points, counts );
 
 	}
+
+	for ( int32_t i = 0; !closed && i + 1 < outline.count ( ); i++ )
+		shadowing_corners ( placed, frame, &outline [ i ], 2, points, counts );
 
 }
 
-void play::shadowing_shape ( const double* xs, const double* ys, int32_t count, int32_t caster, stock::list < shadow_edge >& out ) {
+void play::shadowing_corners ( const world::placed_transform& placed, const drawing_frame& frame, const stock::vector2* corners, int32_t count, stock::list < float >& points, stock::list < int32_t >& counts ) {
 
-	for ( int32_t i = 0; i < count; i++ ) {
+	float turn = drawing_turn ( placed.rotation );
+	float c = stock::cos ( turn );
+	float s = stock::sin ( turn );
 
-		shadow_edge made;
+	for ( int32_t i = 0; i < count; i++ )
+		drawing_point ( frame, placed.position.x + corners [ i ].x * c - corners [ i ].y * s, placed.position.y + corners [ i ].x * s + corners [ i ].y * c, points );
 
-		made.ax = xs [ i ];
-		made.ay = ys [ i ];
-		made.bx = xs [ ( i + 1 ) % count ];
-		made.by = ys [ ( i + 1 ) % count ];
-		made.caster = caster;
-		out.push ( made );
-
-	}
+	counts.push ( count );
 
 }
 
-bool play::shadowing_holds ( const stock::list < shadow_edge >& edges, int32_t caster, double x, double y ) {
+int32_t play::shadowing_form ( const physics::shape& form, stock::vector2* out ) {
 
-	int32_t sign = 0;
-	bool any = false;
+	const stock::vector2 middle = { form.offset.position.x, form.offset.position.y };
 
-	for ( const shadow_edge& edge : edges ) {
+	if ( form.kind == physics::shape_kind::BOX ) {
 
-		if ( edge.caster != caster )
-			continue;
+		const stock::vector2 half = { form.half.x, form.half.y };
 
-		double cross = ( edge.bx - edge.ax ) * ( y - edge.ay ) - ( edge.by - edge.ay ) * ( x - edge.ax );
-		int32_t side = cross > 0.0 ? 1 : cross < 0.0 ? -1 : 0;
+		out [ 0 ] = middle - half;
+		out [ 1 ] = middle + stock::vector2 { half.x, -half.y };
+		out [ 2 ] = middle + half;
+		out [ 3 ] = middle + stock::vector2 { -half.x, half.y };
 
-		any = true;
-
-		if ( side == 0 )
-			continue;
-
-		if ( sign == 0 )
-			sign = side;
-		else if ( side != sign )
-			return false;
+		return 4;
 
 	}
 
-	return any;
+	float straight = form.kind == physics::shape_kind::CAPSULE ? form.half_height : 0.0f;
 
-}
+	for ( int32_t i = 0; i < SHADOWING_ROUND_SIDES; i++ ) {
 
-double play::shadowing_reach ( double cx, double cy, double dx, double dy, const shadow_edge& edge ) {
+		float angle = 2.0f * stock::pi_float * ( static_cast < float > ( i ) + 0.5f ) / static_cast < float > ( SHADOWING_ROUND_SIDES );
 
-	double ex = edge.bx - edge.ax;
-	double ey = edge.by - edge.ay;
-	double denominator = dx * ey - dy * ex;
-
-	if ( stock::abs ( denominator ) < 1e-12 )
-		return -1.0;
-
-	double t = ( ( edge.ax - cx ) * ey - ( edge.ay - cy ) * ex ) / denominator;
-	double u = ( ( edge.ax - cx ) * dy - ( edge.ay - cy ) * dx ) / denominator;
-
-	if ( t < 0.0 || u < 0.0 || u > 1.0 )
-		return -1.0;
-
-	return t;
-
-}
-
-void play::shadowing_polygon ( double cx, double cy, double radius, const stock::list < shadow_edge >& edges, stock::list < double >& out ) {
-
-	out.clear ( );
-
-	double reach = radius * SHADOWING_MARGIN;
-	stock::list < shadow_edge > near;
-	stock::list < int32_t > skipped;
-	stock::list < double > angles;
-	const double xs [ 4 ] = { cx - reach, cx + reach, cx + reach, cx - reach };
-	const double ys [ 4 ] = { cy - reach, cy - reach, cy + reach, cy + reach };
-
-	shadowing_shape ( xs, ys, 4, -1, near );
-
-	for ( const shadow_edge& edge : edges ) {
-
-		if ( stock::max ( edge.ax, edge.bx ) < cx - reach || stock::min ( edge.ax, edge.bx ) > cx + reach || stock::max ( edge.ay, edge.by ) < cy - reach || stock::min ( edge.ay, edge.by ) > cy + reach )
-			continue;
-
-		if ( skipped.find ( edge.caster ) >= 0 )
-			continue;
-
-		if ( shadowing_holds ( edges, edge.caster, cx, cy ) ) {
-
-			skipped.push ( edge.caster );
-
-			continue;
-
-		}
-
-		near.push ( edge );
+		out [ i ] = middle + stock::vector2 { form.radius * stock::cos ( angle ), form.radius * stock::sin ( angle ) + ( i < SHADOWING_ROUND_SIDES / 2 ? straight : -straight ) };
 
 	}
 
-	for ( const shadow_edge& edge : near ) {
-
-		const double ends [ 2 ] [ 2 ] = { { edge.ax, edge.ay }, { edge.bx, edge.by } };
-
-		for ( int32_t e = 0; e < 2; e++ ) {
-
-			double angle = stock::atan2 ( ends [ e ] [ 1 ] - cy, ends [ e ] [ 0 ] - cx );
-
-			angles.push ( angle - SHADOWING_NUDGE );
-			angles.push ( angle );
-			angles.push ( angle + SHADOWING_NUDGE );
-
-		}
-
-	}
-
-	stock::sort_stable ( angles, [ ] ( double a, double b ) {
-
-		return a < b;
-
-	} );
-
-	for ( double angle : angles ) {
-
-		double dx = stock::cos ( angle );
-		double dy = stock::sin ( angle );
-		double best = reach * 2.0;
-
-		for ( const shadow_edge& edge : near ) {
-
-			double t = shadowing_reach ( cx, cy, dx, dy, edge );
-
-			if ( t >= 0.0 && t < best )
-				best = t;
-
-		}
-
-		double px = cx + dx * best;
-		double py = cy + dy * best;
-		int32_t count = out.count ( );
-
-		if ( count >= 2 && stock::abs ( out [ count - 2 ] - px ) < 1e-9 && stock::abs ( out [ count - 1 ] - py ) < 1e-9 )
-			continue;
-
-		out.push ( px );
-		out.push ( py );
-
-	}
+	return SHADOWING_ROUND_SIDES;
 
 }

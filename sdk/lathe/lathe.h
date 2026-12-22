@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 41u
+#define LATHE_SDK_VERSION 100u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -546,7 +546,10 @@ namespace lathe {
 	enum light_2d_kind : uint32_t {
 
 		LIGHT_2D_POINT = 0,
-		LIGHT_2D_GLOBAL = 1
+		LIGHT_2D_GLOBAL = 1,
+		LIGHT_2D_SPOT = 2,
+		LIGHT_2D_AREA = 3,
+		LIGHT_2D_SUN = 4
 
 	};
 
@@ -559,6 +562,11 @@ namespace lathe {
 		bool shadows = false;
 		bool spare [ 3 ] = { };
 		float height = 1.0f;
+		float soft = 0.0f;
+		float cone = 60.0f;
+		float inner = 40.0f;
+		vector2 size = { 2.0f, 0.5f };
+		text picture;
 
 	};
 

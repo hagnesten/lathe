@@ -18,6 +18,7 @@
 #include "graphics/steadying/steadying.h"
 #include "graphics/grading/grading.h"
 #include "graphics/lighting/lighting.h"
+#include "graphics/beams/beams.h"
 #include "graphics/fans/fans.h"
 #include "graphics/readying/readying.h"
 
@@ -137,20 +138,16 @@ namespace graphics {
 		behind_drawer behind;
 		post_drawer post;
 		gpu::format format = gpu::format::RGBA8_UNORM;
-		sprite_drawer glow;
+		beam_drawer beams;
+		sprite_drawer normal_sprites;
 		sprite_drawer multiply;
-		fan_drawer fans;
+		fan_drawer solids;
 		bool lights_tried = false;
 		bool lights_ready = false;
 		fan_drawer skins;
 		fan_drawer skins_crisp;
 		bool skins_tried = false;
 		bool skins_ready = false;
-		sprite_drawer normal_sprites;
-		sprite_drawer lit_glow;
-		fan_drawer lit_fans;
-		bool normals_tried = false;
-		bool normals_ready = false;
 		stock::list < sprite > normal_pending;
 		bool normal_any = false;
 		stock::list < canvas_run > runs;
@@ -226,11 +223,9 @@ namespace graphics {
 
 	void canvas_normal_note ( canvas& paint, const sprite& placed, const char* normals, const float* window );
 
-	bool canvas_normals_start ( canvas& paint );
+	bool canvas_lights_start ( canvas& paint );
 
 	bool canvas_skins_start ( canvas& paint );
-
-	bool canvas_lights_start ( canvas& paint );
 
 	bool canvas_scenes_start ( canvas& paint, int32_t samples );
 
@@ -264,7 +259,11 @@ namespace graphics {
 
 	bool canvas_scenes_render ( canvas& paint, gpu::commands list );
 
-	bool canvas_lights ( canvas& paint, const float* ambient, const flat_light* lights, int32_t count, const float* points, int32_t point_count, float x, float y, float width, float height );
+	bool canvas_lights ( canvas& paint, const flat_lighting& lighting, float x, float y, float width, float height );
+
+	void canvas_casters ( canvas& paint, const flat_lighting& lighting, float x, float y );
+
+	bool canvas_surface ( canvas& paint, gpu::commands list, const light_layer& layer );
 
 	bool canvas_lights_render ( canvas& paint, gpu::commands list );
 

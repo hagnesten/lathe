@@ -579,6 +579,9 @@ Entity, 2D object (`entity_create_2d kind=... [x= y= picture= parent=@...]`) mak
 | `sprite` | A `sprite_2d`, showing `picture` when one is given |
 | `tile_map` | A `tile_map_2d` sixteen tiles square, cut from `picture` when one is given, ready for the brush |
 | `light` | A warm point `light_2d` reaching four units |
+| `spot_light` | A spot `light_2d` shining straight down, with shadows |
+| `area_light` | An area `light_2d` two units wide, for windows, signs and lava |
+| `sun` | A sun `light_2d` slanting down to the right, with shadows |
 | `global_light` | A dim global `light_2d`, so the scene is lit evenly before lamps are added |
 | `camera` | A `camera_2d` ten units high |
 

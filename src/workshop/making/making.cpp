@@ -51,13 +51,13 @@ void workshop::making_register ( action_registry& registry ) {
 		{
 			.name = "entity_create_2d",
 			.title = "Create 2D object",
-			.description = "Makes a named entity for a 2D scene where asked: a box or a circle shape, a sprite, a tile map sixteen tiles square, a warm point light, a dim global light or a 2D camera. It is selected and is one step.",
+			.description = "Makes a named entity for a 2D scene where asked: a box or a circle shape, a sprite, a tile map sixteen tiles square, a warm point light, a spot light shining down, an area light, a sun, a dim global light or a 2D camera. It is selected and is one step.",
 			.menu = "Entity/2D object",
-			.keywords = "box circle shape sprite picture tile tilemap map light lamp global ambient camera 2d flat add new",
+			.keywords = "box circle shape sprite picture tile tilemap map light lamp spot area sun global ambient camera 2d flat add new",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = making_flat,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a box or circle shape, a sprite, a tile map, a point light, a global light or a 2D camera", .required = true, .choices = "box circle sprite tile_map light global_light camera" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a box or circle shape, a sprite, a tile map, a point, spot, area, sun or global light, or a 2D camera", .required = true, .choices = "box circle sprite tile_map light spot_light area_light sun global_light camera" },
 				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
 				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "0" },
 				{ .name = "picture", .tip = "For a sprite or a tile map, a picture in the game's folder, relative to it" },
@@ -78,6 +78,9 @@ workshop::making_starter workshop::making_flat_starter ( const char* kind ) {
 		{ "sprite", "\"Sprite\"", { { "sprite_2d.color", "1 1 1 1" } }, "sprite_2d.picture" },
 		{ "tile_map", "\"Tile map\"", { { "tile_map_2d.width", "16" } }, "tile_map_2d.picture" },
 		{ "light", "\"Light\"", { { "light_2d.kind", "0" } } },
+		{ "spot_light", "\"Spot light\"", { { "rotation.value", "0 0 -0.7071068 0.7071068" }, { "light_2d.kind", "2" }, { "light_2d.radius", "6" }, { "light_2d.shadows", "true" } } },
+		{ "area_light", "\"Area light\"", { { "light_2d.kind", "3" }, { "light_2d.radius", "3" } } },
+		{ "sun", "\"Sun\"", { { "rotation.value", "0 0 -0.5 0.8660254" }, { "light_2d.kind", "4" }, { "light_2d.color", "1 0.95 0.86 1" }, { "light_2d.shadows", "true" } } },
 		{ "global_light", "\"Global light\"", { { "light_2d.kind", "1" }, { "light_2d.color", "0.4 0.42 0.5 1" } } },
 		{ "camera", "\"Camera\"", { { "camera_2d.height", "10" } } }
 	};

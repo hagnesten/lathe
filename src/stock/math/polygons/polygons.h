@@ -23,6 +23,8 @@ namespace stock {
 
 	polygon_box polygon_bounds ( const vector2* points, int32_t count );
 
+	bool polygon_holds ( const vector2* points, int32_t count, vector2 at );
+
 	bool polygon_is_box ( const vector2* points, int32_t count, float slack, polygon_box& out );
 
 	bool polygon_span ( const vector2* points, int32_t count, float x, float& low, float& high );

@@ -1336,6 +1336,9 @@
     <Filter Include="src\graphics\batches">
       <UniqueIdentifier>{A813B45A-E37B-7449-3171-42363109B84B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\beams">
+      <UniqueIdentifier>{A799D36E-AC96-F02D-58D3-FBD3C120125A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\behind">
       <UniqueIdentifier>{3FFCF635-261F-1F05-DD07-39CA31169A26}</UniqueIdentifier>
     </Filter>
@@ -6055,6 +6058,9 @@
     <Filter Include="src\workshop\views\joints">
       <UniqueIdentifier>{53F5A4C1-FD2E-FD9D-D26C-BF7670598B9F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\lamps">
+      <UniqueIdentifier>{6803C6A2-4269-F3B1-DC31-CF2FB833458F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\layers">
       <UniqueIdentifier>{3F3B84BE-CD67-548E-2F98-0E3D23494AD5}</UniqueIdentifier>
     </Filter>
@@ -7499,6 +7505,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\batches\batches.cpp">
       <Filter>src\graphics\batches</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\beams\beams.cpp">
+      <Filter>src\graphics\beams</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\behind\behind.cpp">
       <Filter>src\graphics\behind</Filter>
@@ -11769,6 +11778,9 @@
     <ClCompile Include="src\workshop\views\joints\joints.cpp">
       <Filter>src\workshop\views\joints</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\lamps\lamps.cpp">
+      <Filter>src\workshop\views\lamps</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\layers\layers.cpp">
       <Filter>src\workshop\views\layers</Filter>
     </ClCompile>
@@ -13195,6 +13207,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\batches\batches.h">
       <Filter>src\graphics\batches</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\beams\beams.h">
+      <Filter>src\graphics\beams</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\behind\behind.h">
       <Filter>src\graphics\behind</Filter>
@@ -17581,6 +17596,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\joints\joints.h">
       <Filter>src\workshop\views\joints</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\lamps\lamps.h">
+      <Filter>src\workshop\views\lamps</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\layers\layers.h">
       <Filter>src\workshop\views\layers</Filter>

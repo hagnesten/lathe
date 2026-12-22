@@ -167,16 +167,15 @@ void play::drawing_shapes ( world::system_context& context ) {
 	}
 
 	stock::list < lathe::shape > ropes;
+	graphics::flat_lighting lighting;
 
 	rope_looks_flat ( in, frame, ropes );
 
 	for ( int32_t i = 0; output->shape && i < ropes.count ( ); i++ )
 		output->shape ( output->given, ropes [ i ] );
 
-	float ambient [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
-
-	if ( output->lights && drawing_lights_2d ( in, frame, ambient, kept.glows, kept.outline ) )
-		output->lights ( output->given, ambient, kept.glows.data ( ), kept.glows.count ( ), kept.outline.data ( ), kept.outline.count ( ) / 2, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
+	if ( output->lights && drawing_lights_2d ( in, frame, kept, lighting ) )
+		output->lights ( output->given, lighting, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
 
 }
 
@@ -202,26 +201,18 @@ bool play::drawing_lit_2d ( world::world& in ) {
 
 }
 
-void play::drawing_points ( const drawing_frame& frame, const stock::list < double >& world_points, stock::list < float >& out ) {
+void play::drawing_point ( const drawing_frame& frame, double x, double y, stock::list < float >& out ) {
 
-	for ( int32_t p = 0; p + 1 < world_points.count ( ); p += 2 ) {
-
-		out.push ( frame.left + frame.width * 0.5f + static_cast < float > ( ( world_points [ p ] - frame.x ) * frame.scale ) );
-		out.push ( frame.top + frame.height * 0.5f - static_cast < float > ( ( world_points [ p + 1 ] - frame.y ) * frame.scale ) );
-
-	}
+	out.push ( frame.left + frame.width * 0.5f + static_cast < float > ( ( x - frame.x ) * frame.scale ) );
+	out.push ( frame.top + frame.height * 0.5f - static_cast < float > ( ( y - frame.y ) * frame.scale ) );
 
 }
 
-bool play::drawing_lights_2d ( world::world& in, const drawing_frame& frame, float* ambient, stock::list < graphics::flat_light >& out, stock::list < float >& points ) {
+bool play::drawing_lights_2d ( world::world& in, const drawing_frame& frame, lineup_state& kept, graphics::flat_lighting& out ) {
 
-	out.clear ( );
-	points.clear ( );
+	kept.glows.clear ( );
 
-	stock::list < shadow_edge > edges;
-	stock::list < double > polygon;
-	bool gathered = false;
-
+	bool shadowed = false;
 	world::query_walk walk;
 	world::query_chunk chunk;
 	bool any = false;
@@ -230,107 +221,86 @@ bool play::drawing_lights_2d ( world::world& in, const drawing_frame& frame, flo
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
-			const uint8_t* cell = world::world_read ( in, chunk.ids [ r ], in.types.light_2d );
-			uint32_t kind = 0;
-			float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
-			float intensity = 1.0f;
-			float radius = 0.0f;
-			float height = 0.0f;
+			lathe::light_2d lamp;
 
-			stock::bytes_copy ( &kind, cell, 4 );
-			stock::bytes_copy ( color, cell + 4, 16 );
-			stock::bytes_copy ( &intensity, cell + 20, 4 );
-			stock::bytes_copy ( &radius, cell + 24, 4 );
-			stock::bytes_copy ( &height, cell + 32, 4 );
+			stock::bytes_copy ( &lamp, world::world_read ( in, chunk.ids [ r ], in.types.light_2d ), sizeof ( lamp ) );
 			any = true;
 
-			if ( kind == TYPES_LIGHT_2D_GLOBAL ) {
+			if ( lamp.kind == lathe::LIGHT_2D_GLOBAL ) {
 
-				for ( int32_t c = 0; c < 3; c++ )
-					ambient [ c ] += color [ c ] * intensity;
+				out.ambient [ 0 ] += lamp.color.x * lamp.intensity;
+				out.ambient [ 1 ] += lamp.color.y * lamp.intensity;
+				out.ambient [ 2 ] += lamp.color.z * lamp.intensity;
 
 				continue;
 
 			}
 
-			world::placed_transform placed = drawing_place ( in, chunk.ids [ r ] );
-			graphics::flat_light made;
-			float grow = stock::max ( stock::abs ( placed.scale.x ), stock::abs ( placed.scale.y ) );
-
-			made.center [ 0 ] = frame.left + frame.width * 0.5f + static_cast < float > ( ( placed.position.x - frame.x ) * frame.scale );
-			made.center [ 1 ] = frame.top + frame.height * 0.5f - static_cast < float > ( ( placed.position.y - frame.y ) * frame.scale );
-			made.radius = radius * grow * frame.scale;
-			made.height = stock::max ( height, 0.0f ) * grow * frame.scale;
-
-			for ( int32_t c = 0; c < 3; c++ )
-				made.color [ c ] = color [ c ] * intensity;
-
-			if ( !( made.radius > 0.0f ) )
-				continue;
-
-			if ( cell [ 28 ] != 0 ) {
-
-				if ( !gathered ) {
-
-					shadowing_edges ( in, edges );
-					gathered = true;
-
-				}
-
-				shadowing_polygon ( placed.position.x, placed.position.y, static_cast < double > ( radius * grow ), edges, polygon );
-				made.first = points.count ( ) / 2;
-				made.count = polygon.count ( ) / 2;
-				drawing_points ( frame, polygon, points );
-
-				double reach = static_cast < double > ( radius * grow );
-
-				for ( int32_t e = 0; e < edges.count ( ); ) {
-
-					int32_t caster = edges [ e ].caster;
-					int32_t end = e;
-					double low_x = edges [ e ].ax;
-					double high_x = edges [ e ].ax;
-					double low_y = edges [ e ].ay;
-					double high_y = edges [ e ].ay;
-
-					polygon.clear ( );
-
-					while ( end < edges.count ( ) && edges [ end ].caster == caster ) {
-
-						polygon.push ( edges [ end ].ax );
-						polygon.push ( edges [ end ].ay );
-						low_x = stock::min ( low_x, edges [ end ].ax );
-						high_x = stock::max ( high_x, edges [ end ].ax );
-						low_y = stock::min ( low_y, edges [ end ].ay );
-						high_y = stock::max ( high_y, edges [ end ].ay );
-						end++;
-
-					}
-
-					e = end;
-
-					if ( high_x < placed.position.x - reach || low_x > placed.position.x + reach || high_y < placed.position.y - reach || low_y > placed.position.y + reach )
-						continue;
-
-					graphics::flat_light lit = made;
-
-					lit.first = points.count ( ) / 2;
-					lit.count = polygon.count ( ) / 2;
-					lit.convex = true;
-					drawing_points ( frame, polygon, points );
-					out.push ( lit );
-
-				}
-
-			}
-
-			out.push ( made );
+			kept.glows.push ( drawing_light_2d ( in, chunk.ids [ r ], frame, lamp ) );
+			shadowed = shadowed || lamp.shadows;
 
 		}
 
 	}
 
+	if ( shadowed )
+		shadowing_outlines ( in, frame, kept.outline, kept.casters );
+
+	out.lights = kept.glows.data ( );
+	out.light_count = kept.glows.count ( );
+	out.points = kept.outline.data ( );
+	out.casters = kept.casters.data ( );
+	out.caster_count = shadowed ? kept.casters.count ( ) : 0;
+
 	return any;
+
+}
+
+graphics::flat_light play::drawing_light_2d ( const world::world& in, world::entity one, const drawing_frame& frame, const lathe::light_2d& lamp ) {
+
+	world::placed_transform placed = drawing_place ( in, one );
+	graphics::flat_light made;
+	world::store_handle picture;
+	float grow = stock::max ( stock::abs ( placed.scale.x ), stock::abs ( placed.scale.y ) ) * frame.scale;
+	float turn = drawing_turn ( placed.rotation );
+	float outer = stock::clamp ( lamp.cone, 1.0f, 360.0f );
+	float inner = stock::clamp ( lamp.inner, 0.0f, outer - 1.0f );
+
+	switch ( lamp.kind ) {
+
+		case lathe::LIGHT_2D_SPOT: made.kind = graphics::flat_light_kind::SPOT; break;
+		case lathe::LIGHT_2D_AREA: made.kind = graphics::flat_light_kind::AREA; break;
+		case lathe::LIGHT_2D_SUN: made.kind = graphics::flat_light_kind::SUN; break;
+		default: break;
+
+	}
+
+	made.center [ 0 ] = frame.left + frame.width * 0.5f + static_cast < float > ( ( placed.position.x - frame.x ) * frame.scale );
+	made.center [ 1 ] = frame.top + frame.height * 0.5f - static_cast < float > ( ( placed.position.y - frame.y ) * frame.scale );
+	made.direction [ 0 ] = stock::cos ( turn );
+	made.direction [ 1 ] = -stock::sin ( turn );
+	made.radius = lamp.radius * grow;
+	made.height = stock::max ( lamp.height, 0.0f ) * grow;
+	made.soft = stock::max ( lamp.soft, 0.0f ) * grow;
+	made.outer = stock::cos ( outer * stock::pi_float / 360.0f );
+	made.inner = stock::cos ( inner * stock::pi_float / 360.0f );
+	made.shadows = lamp.shadows;
+	made.color [ 0 ] = lamp.color.x * lamp.intensity;
+	made.color [ 1 ] = lamp.color.y * lamp.intensity;
+	made.color [ 2 ] = lamp.color.z * lamp.intensity;
+	stock::bytes_copy ( &picture, &lamp.picture, 8 );
+
+	if ( made.kind == graphics::flat_light_kind::AREA ) {
+
+		made.half [ 0 ] = stock::abs ( lamp.size.x ) * 0.5f * grow;
+		made.half [ 1 ] = stock::abs ( lamp.size.y ) * 0.5f * grow;
+
+	}
+
+	if ( made.kind != graphics::flat_light_kind::SUN )
+		made.picture = world::store_text ( in.data, picture );
+
+	return made;
 
 }
 

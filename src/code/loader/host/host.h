@@ -107,7 +107,7 @@ namespace code {
 		bool ( *parts ) ( world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
 		bool ( *parts_seen ) ( void* rewinder, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
 		int32_t ( *probe_seen ) ( void* rewinder, world::world& in, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most ) = nullptr;
-		void ( *lights ) ( void* given, const float* ambient, const graphics::flat_light* lights, int32_t count, const float* points, int32_t point_count, float width, float height ) = nullptr;
+		void ( *lights ) ( void* given, const graphics::flat_lighting& lighting, float width, float height ) = nullptr;
 		void ( *mesh ) ( void* given, const module_mesh& one ) = nullptr;
 		void* stage = nullptr;
 		bool ( *ui_add ) ( void* stage, const lathe::ui_item& item, lathe::ui_result& out ) = nullptr;

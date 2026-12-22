@@ -110,6 +110,7 @@ namespace play {
 		stock::list < float > bent_corners;
 		stock::list < graphics::flat_light > glows;
 		stock::list < float > outline;
+		stock::list < int32_t > casters;
 
 	};
 

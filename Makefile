@@ -415,6 +415,7 @@ SOURCES = \
 	src/gpu/vulkan/table/table.cpp \
 	src/gpu/vulkan/timing/timing.cpp \
 	src/graphics/batches/batches.cpp \
+	src/graphics/beams/beams.cpp \
 	src/graphics/behind/behind.cpp \
 	src/graphics/canvas/canvas.cpp \
 	src/graphics/encoding/encoding.cpp \
@@ -1864,6 +1865,7 @@ SOURCES = \
 	src/workshop/views/inspector/inspector.cpp \
 	src/workshop/views/interface/interface.cpp \
 	src/workshop/views/joints/joints.cpp \
+	src/workshop/views/lamps/lamps.cpp \
 	src/workshop/views/layers/layers.cpp \
 	src/workshop/views/leaving/leaving.cpp \
 	src/workshop/views/leftovers/leftovers.cpp \
@@ -2341,6 +2343,7 @@ HEADERS = \
 	src/gpu/vulkan/vulkan_device/vulkan_device.h \
 	src/gpu/vulkan_api/vulkan_api.h \
 	src/graphics/batches/batches.h \
+	src/graphics/beams/beams.h \
 	src/graphics/behind/behind.h \
 	src/graphics/canvas/canvas.h \
 	src/graphics/encoding/encoding.h \
@@ -3816,6 +3819,7 @@ HEADERS = \
 	src/workshop/views/inspector/inspector.h \
 	src/workshop/views/interface/interface.h \
 	src/workshop/views/joints/joints.h \
+	src/workshop/views/lamps/lamps.h \
 	src/workshop/views/layers/layers.h \
 	src/workshop/views/leaving/leaving.h \
 	src/workshop/views/leftovers/leftovers.h \

@@ -115,6 +115,24 @@ stock::polygon_box stock::polygon_bounds ( const vector2* points, int32_t count 
 
 }
 
+bool stock::polygon_holds ( const vector2* points, int32_t count, vector2 at ) {
+
+	bool inside = false;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		vector2 a = points [ i ];
+		vector2 b = points [ ( i + 1 ) % count ];
+
+		if ( ( a.y > at.y ) != ( b.y > at.y ) && at.x < a.x + ( b.x - a.x ) * ( ( at.y - a.y ) / ( b.y - a.y ) ) )
+			inside = !inside;
+
+	}
+
+	return inside;
+
+}
+
 bool stock::polygon_is_box ( const vector2* points, int32_t count, float slack, polygon_box& out ) {
 
 	if ( !points || count < 4 )

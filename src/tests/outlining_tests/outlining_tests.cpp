@@ -2,6 +2,7 @@
 #include "physics/geometry/outlines/outlines.h"
 #include "play/bodies/bodies.h"
 #include "play/shadowing/shadowing.h"
+#include "stock/math/polygons/polygons.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -175,23 +176,35 @@ void tests::outlining_casts_shadows ( check& report ) {
 
 	bodies_bench bench;
 	const lathe::vector2 corner [ 6 ] = { { 0.0f, 0.0f }, { 2.0f, 0.0f }, { 2.0f, 1.0f }, { 1.0f, 1.0f }, { 1.0f, 2.0f }, { 0.0f, 2.0f } };
-	stock::list < play::shadow_edge > edges;
+	const lathe::vector2 ground [ 3 ] = { { -4.0f, 0.0f }, { 0.0f, 0.0f }, { 4.0f, 1.0f } };
+	stock::list < float > points;
+	stock::list < int32_t > counts;
+	play::drawing_frame frame;
 
+	frame.x = 10.0;
 	bodies_bench_start ( bench );
-	outlining_add ( bench.game, 10.0, 0.0, corner, 6, true, false );
-	play::shadowing_edges ( bench.game, edges );
 
+	world::entity drawn = outlining_add ( bench.game, 10.0, 0.0, corner, 6, true, false );
+
+	play::shadowing_outlines ( bench.game, frame, points, counts );
+
+	const stock::vector2* from = reinterpret_cast < const stock::vector2* > ( points.data ( ) );
 	bool inside = false;
 	bool notch = false;
 
-	for ( const play::shadow_edge& edge : edges ) {
+	for ( int32_t count : counts ) {
 
-		inside = inside || play::shadowing_holds ( edges, edge.caster, 10.5, 1.5 );
-		notch = notch || play::shadowing_holds ( edges, edge.caster, 11.5, 1.5 );
+		inside = inside || stock::polygon_holds ( from, count, { 0.5f, -1.5f } );
+		notch = notch || stock::polygon_holds ( from, count, { 1.5f, -1.5f } );
+		from += count;
 
 	}
 
 	report.expect ( inside && !notch, "a corner casts a shadow from where it is solid and not from its notch" );
+	world::world_destroy ( bench.game, drawn );
+	outlining_add ( bench.game, 10.0, 0.0, ground, 3, false, false );
+	play::shadowing_outlines ( bench.game, frame, points, counts );
+	report.expect ( counts.count ( ) == 2 && counts [ 0 ] == 2 && counts [ 1 ] == 2 && points [ 0 ] == -4.0f && points [ 7 ] == -1.0f, "and a line of ground casts one from each of its pieces" );
 
 }
 

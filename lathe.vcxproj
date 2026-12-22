@@ -409,6 +409,7 @@
     <ClCompile Include="src\gpu\vulkan\table\table.cpp" />
     <ClCompile Include="src\gpu\vulkan\timing\timing.cpp" />
     <ClCompile Include="src\graphics\batches\batches.cpp" />
+    <ClCompile Include="src\graphics\beams\beams.cpp" />
     <ClCompile Include="src\graphics\behind\behind.cpp" />
     <ClCompile Include="src\graphics\canvas\canvas.cpp" />
     <ClCompile Include="src\graphics\encoding\encoding.cpp" />
@@ -1832,6 +1833,7 @@
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
     <ClCompile Include="src\workshop\views\interface\interface.cpp" />
     <ClCompile Include="src\workshop\views\joints\joints.cpp" />
+    <ClCompile Include="src\workshop\views\lamps\lamps.cpp" />
     <ClCompile Include="src\workshop\views\layers\layers.cpp" />
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp" />
     <ClCompile Include="src\workshop\views\leftovers\leftovers.cpp" />
@@ -2309,6 +2311,7 @@
     <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h" />
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h" />
     <ClInclude Include="src\graphics\batches\batches.h" />
+    <ClInclude Include="src\graphics\beams\beams.h" />
     <ClInclude Include="src\graphics\behind\behind.h" />
     <ClInclude Include="src\graphics\canvas\canvas.h" />
     <ClInclude Include="src\graphics\encoding\encoding.h" />
@@ -3771,6 +3774,7 @@
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />
     <ClInclude Include="src\workshop\views\interface\interface.h" />
     <ClInclude Include="src\workshop\views\joints\joints.h" />
+    <ClInclude Include="src\workshop\views\lamps\lamps.h" />
     <ClInclude Include="src\workshop\views\layers\layers.h" />
     <ClInclude Include="src\workshop\views\leaving\leaving.h" />
     <ClInclude Include="src\workshop\views\leftovers\leftovers.h" />

@@ -521,15 +521,15 @@ void tests::tiling_entity_menu_makes_2d_objects ( check& report ) {
 	journal_bench bench;
 	workshop::action_registry registry;
 	workshop::action_context at;
-	const char* kinds [ 7 ] = { "box", "circle", "sprite", "tile_map", "light", "global_light", "camera" };
-	world::entity made [ 7 ];
+	const char* kinds [ 10 ] = { "box", "circle", "sprite", "tile_map", "light", "global_light", "camera", "spot_light", "area_light", "sun" };
+	world::entity made [ 10 ];
 	bool fine = true;
 
 	journal_bench_start ( bench );
 	workshop::actions_builtin ( registry );
 	at.doc = &bench.doc;
 
-	for ( int32_t k = 0; k < 7; k++ ) {
+	for ( int32_t k = 0; k < 10; k++ ) {
 
 		int32_t steps = bench.doc.at;
 		workshop::action_result one = workshop::actions_command ( registry, at, stock::writer ( ).add ( "entity_create_2d x=2 y=-3 kind=" ).add ( kinds [ k ] ).get ( ) );
@@ -556,6 +556,18 @@ void tests::tiling_entity_menu_makes_2d_objects ( check& report ) {
 
 	report.expect ( place [ 0 ] == 2.0 && place [ 1 ] == -3.0 && world::world_has ( bench.game, made [ 0 ], bench.game.types.shape_2d ) && shape == 1, "where asked, a box and a circle as shapes" );
 	report.expect ( world::world_has ( bench.game, made [ 2 ], bench.game.types.sprite_2d ) && wide == 16 && glow == TYPES_LIGHT_2D_POINT && sky == TYPES_LIGHT_2D_GLOBAL && world::world_has ( bench.game, made [ 6 ], bench.game.types.camera_2d ), "a sprite, a tile map sixteen tiles square, a point and a global light, and a camera" );
+
+	const uint32_t lamps [ 3 ] = { lathe::LIGHT_2D_SPOT, lathe::LIGHT_2D_AREA, lathe::LIGHT_2D_SUN };
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		uint32_t kind = 9;
+
+		stock::bytes_copy ( &kind, world::world_read ( bench.game, made [ 7 + k ], bench.game.types.light_2d ), 4 );
+		report.expect ( kind == lamps [ k ], stock::writer ( ).add ( kinds [ 7 + k ] ).add ( " makes that kind of 2D light" ).get ( ) );
+
+	}
+
 	report.expect ( !workshop::actions_command ( registry, at, "entity_create_2d kind=sprite picture=art/hero.png" ).fine && !workshop::actions_command ( registry, at, "entity_create_2d kind=tree" ).fine, "a picture without an open project, or a kind it does not know, is refused" );
 
 	const workshop::action_definition* maker = workshop::actions_find ( registry, "entity_create_2d" );
