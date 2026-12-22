@@ -290,6 +290,60 @@ void game::warn ( lathe::sounds out, lathe::query < const bomb > bombs ) {
 
 A frame that has passed is played at once. `when` in a `sound_request` does the same for a gain, an effect, a mute, a layer or the end of the music. A game that keeps time with its music draws from `beat` and `bar`, or from `frame`, rather than from its own clock.
 
+### What the player hears now
+
+The mixer works ahead: a frame is mixed, waits in the system's queue, and is heard some milliseconds later, a quarter of a second later on some wireless headphones. `look` says what is being heard at this moment:
+
+| Field of `sound_facts` | What it is |
+| --- | --- |
+| `heard` | The frame of the sound clock that is heard now, moving evenly between the device's buffers |
+| `beat_heard` | The beat of the score that is heard now. Draw notes and lights from this one |
+| `latency.system` | How late the system says its sound is, in seconds, measured while it plays |
+| `latency.sound`, `latency.input` | What the player's own setup adds, as the game set them with `latency_set ( sound, input )`. Both start at 0 |
+
+A press is judged against `beat_pressed ( seconds_ago )`, the beat that was heard when the key went down. `seconds_ago` is the part of the tick since then ([sub-tick input](simulation.md#sub-tick-input)).
+
+What a headset or a screen adds, the system does not know, but the player's hands do. `latency_test ( )` clicks 90 times a minute (or at the pace given, from 20 to 240) and the game calls `latency_tap ( seconds_ago )` at every press. `look ( ).latency` then has:
+
+| Field | What it is |
+| --- | --- |
+| `testing`, `click`, `since` | Whether a test runs, the number of the click just heard, and the seconds since it |
+| `taps` | How many taps count, up to the last 64 |
+| `offset` | How late they are, the middle one, so a few bad taps change nothing |
+| `spread` | How far they usually stray from it. Above about 0.03, ask the player to go on |
+
+Run it twice. With `latency_test ( true )` it makes no sound; flash something on the screen while `since` is small, and the offset is the delay of the screen and the controller. With sound, the offset is that of the headphones and the controller:
+
+```
+void game::finish_test ( lathe::sounds out, calibration& kept ) {
+
+	lathe::latency_facts found = out.look ( ).latency;
+
+	if ( found.taps < 16 || found.spread > 0.03f )
+		return;
+
+	if ( kept.seen ) {
+
+		out.latency_set ( found.offset - kept.input, kept.input );
+		out.latency_end ( );
+
+	} else {
+
+		kept.input = found.offset;
+		kept.seen = true;
+		out.latency_test ( );
+
+	}
+
+}
+```
+
+The two numbers belong to the player's devices, so keep them with the game's options and set them when it starts.
+
+### Ticks from the sound
+
+A computer has two clocks, its own and the sound device's, and they drift apart by some milliseconds a minute. A game played to music can take its time from the sound: Tick by the sound on the Project page of the Settings view, or `project_set field=by_sound value=on`. Ticks keep their step and their number; only when they run follows the device. Without a sound device they follow the computer's clock as before.
+
 ## Listening to a bus
 
 Game code can hear what a bus plays, to draw bars that move with the music or to flash on a drum hit. `sounds.listen ( "music" )` gives the bus as it is now, after its effects and level; without a name it gives the whole mix after the limiter.

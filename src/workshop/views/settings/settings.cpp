@@ -326,6 +326,12 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 		wanted = stock::text ( game.time.moments.on ? "project_set field=sub_tick value=off" : "project_set field=sub_tick value=on" );
 
 	gui::end ( ui );
+	views_settings_row ( made, "by sound row", "Tick by the sound", "Keep time with the sound device" );
+
+	if ( gui::check ( ui, "by sound", game.time.by_sound ) )
+		wanted = stock::text ( game.time.by_sound ? "project_set field=by_sound value=off" : "project_set field=by_sound value=on" );
+
+	gui::end ( ui );
 	views_settings_text ( made, "changes row", "Changes a tick", "Most input changes one tick keeps, 1 to 32", stock::text ( changes.get ( ) ), "changes", false, wanted );
 	gui::label ( ui, "Network", gui::tone::TEXT );
 

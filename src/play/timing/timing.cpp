@@ -20,7 +20,7 @@ bool play::timing_default ( const timing& with ) {
 
 	timing plain;
 
-	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most;
+	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.by_sound == plain.by_sound && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most;
 
 }
 
@@ -79,6 +79,14 @@ void play::timing_write ( const timing& with, stock::lines_writer& out ) {
 		stock::lines_integer ( out, with.moments.on ? 1 : 0 );
 		stock::lines_word ( out, "changes" );
 		stock::lines_integer ( out, with.moments.most );
+
+		if ( with.by_sound ) {
+
+			stock::lines_word ( out, "by_sound" );
+			stock::lines_integer ( out, 1 );
+
+		}
+
 		stock::lines_end ( out );
 
 	}
@@ -298,13 +306,17 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 			out.moments.on = value->integer == 1;
 
+		} else if ( stock::lines_word_is ( document, line, at, "by_sound" ) && whole && ( value->integer == 0 || value->integer == 1 ) ) {
+
+			out.by_sound = value->integer == 1;
+
 		} else if ( stock::lines_word_is ( document, line, at, "changes" ) && whole ) {
 
 			out.moments.most = static_cast < int32_t > ( value->integer );
 
 		} else {
 
-			why = stock::text ( "simulation knows rate, catch_up and changes as whole numbers, speed, and smooth and sub_tick as 0 or 1" );
+			why = stock::text ( "simulation knows rate, catch_up and changes as whole numbers, speed, and smooth, sub_tick and by_sound as 0 or 1" );
 
 			return false;
 
@@ -318,7 +330,7 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 bool play::timing_field ( const stock::text& field ) {
 
-	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "changes";
+	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes";
 
 }
 
@@ -329,7 +341,7 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 	double real = 0.0;
 	bool counted = stock::scan_number ( value.get ( ), value.size ( ), whole ).fine;
 
-	if ( field == "smooth" || field == "sub_tick" ) {
+	if ( field == "smooth" || field == "sub_tick" || field == "by_sound" ) {
 
 		if ( !( value == "on" ) && !( value == "off" ) ) {
 
@@ -339,7 +351,7 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 		}
 
-		( field == "smooth" ? into.smooth : into.moments.on ) = value == "on";
+		( field == "smooth" ? into.smooth : field == "by_sound" ? into.by_sound : into.moments.on ) = value == "on";
 
 		return true;
 
@@ -377,7 +389,7 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 	} else {
 
-		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick and changes" );
+		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound and changes" );
 
 		return false;
 

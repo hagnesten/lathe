@@ -187,7 +187,7 @@ bool program::running_step ( running_turn& of, int64_t now ) {
 	if ( steered.controlled )
 		play::interface_steer ( steered.stage, steered.controls, steered.steering, of.held, static_cast < double > ( now - of.began ) / 1e9 );
 
-	of.waiting = state.online.playing ? 0 : of.waiting + now - of.previous;
+	of.waiting = state.online.playing ? 0 : of.waiting + play::hearing_elapsed ( state.play.hearing, state.play.time.by_sound, now - of.previous );
 	of.previous = now;
 
 	if ( of.steady && !state.online.playing )

@@ -79,6 +79,8 @@ namespace play {
 
 	bool conductor_align ( const char* named, sound::score_align& out );
 
+	sound::score_place conductor_find ( const conductor& state, const sound::mixer& mixer, int64_t frame );
+
 	conductor_place conductor_look ( const conductor& state, const sound::mixer& mixer );
 
 	void conductor_follow ( conductor& state, sound::mixer& mixer, const stock::text& root, stock::text& why );

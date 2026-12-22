@@ -1709,7 +1709,11 @@ namespace lathe {
 		HIT,
 		TUNE,
 		VALUE,
-		HEADPHONES
+		HEADPHONES,
+		LATENCY_TEST,
+		LATENCY_TAP,
+		LATENCY_END,
+		LATENCY_SET
 
 	};
 
@@ -1731,6 +1735,20 @@ namespace lathe {
 
 	};
 
+	struct latency_facts {
+
+		float system = 0.0f;
+		float sound = 0.0f;
+		float input = 0.0f;
+		bool testing = false;
+		int32_t click = -1;
+		float since = 0.0f;
+		int32_t taps = 0;
+		float offset = 0.0f;
+		float spread = 0.0f;
+
+	};
+
 	struct sound_facts {
 
 		int64_t frame = 0;
@@ -1741,10 +1759,19 @@ namespace lathe {
 		char part [ 32 ] = { };
 		int64_t next_beat = 0;
 		int64_t next_bar = 0;
+		int64_t heard = 0;
+		double beat_heard = 0.0;
+		latency_facts latency;
 
 		int64_t after ( double seconds ) const {
 
 			return frame + static_cast < int64_t > ( seconds * sample_rate );
+
+		}
+
+		double beat_pressed ( double seconds_ago = 0.0 ) const {
+
+			return beat_heard - ( static_cast < double > ( latency.input ) + seconds_ago ) * static_cast < double > ( tempo ) / 60.0;
 
 		}
 
@@ -3046,6 +3073,47 @@ namespace lathe {
 
 			made.act = sound_act::HEADPHONES;
 			made.value = on ? 1.0f : 0.0f;
+			ask ( made );
+
+		}
+
+		void latency_test ( bool silent = false, float clicks_a_minute = 90.0f ) const {
+
+			sound_request made;
+
+			made.act = sound_act::LATENCY_TEST;
+			made.setting = silent ? "silent" : nullptr;
+			made.value = clicks_a_minute;
+			ask ( made );
+
+		}
+
+		void latency_tap ( float seconds_ago = 0.0f ) const {
+
+			sound_request made;
+
+			made.act = sound_act::LATENCY_TAP;
+			made.seconds = seconds_ago;
+			ask ( made );
+
+		}
+
+		void latency_end ( ) const {
+
+			sound_request made;
+
+			made.act = sound_act::LATENCY_END;
+			ask ( made );
+
+		}
+
+		void latency_set ( float sound, float input ) const {
+
+			sound_request made;
+
+			made.act = sound_act::LATENCY_SET;
+			made.value = sound;
+			made.seconds = input;
 			ask ( made );
 
 		}

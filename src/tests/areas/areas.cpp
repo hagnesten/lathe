@@ -109,6 +109,7 @@
 #include "tests/keying_tests/keying_tests.h"
 #include "tests/keysyms_tests/keysyms_tests.h"
 #include "tests/language_tests/language_tests.h"
+#include "tests/latency_tests/latency_tests.h"
 #include "tests/layering_tests/layering_tests.h"
 #include "tests/layouts_tests/layouts_tests.h"
 #include "tests/ldtk_tests/ldtk_tests.h"
@@ -404,6 +405,7 @@ void tests::areas_add ( suite& into ) {
 	keying_tests ( into );
 	keysyms_tests ( into );
 	language_tests ( into );
+	latency_tests ( into );
 	layering_tests ( into );
 	layouts_tests ( into );
 	ldtk_tests ( into );

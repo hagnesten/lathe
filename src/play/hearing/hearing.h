@@ -6,6 +6,7 @@
 #include "play/conductor/conductor.h"
 #include "play/control/control.h"
 #include "play/microphone/microphone.h"
+#include "play/latency/latency.h"
 #include "play/music/music.h"
 #include "play/overhearing/overhearing.h"
 #include "play/blocks/blocks.h"
@@ -160,6 +161,7 @@ namespace play {
 		const stock::list < code::module_block >* coded = nullptr;
 		microphone input;
 		control_desk control;
+		latency_state late;
 		sound_log log;
 		sound_shelf shelf;
 		stock::list < hearing_loose > loose;
@@ -229,6 +231,10 @@ namespace play {
 	void hearing_tick ( hearing_state& state, world::world& in, double seconds );
 
 	void hearing_pass ( hearing_state& state, double seconds );
+
+	void hearing_keep_time ( hearing_state& state );
+
+	int64_t hearing_elapsed ( hearing_state& state, bool by_sound, int64_t clock );
 
 	bool hearing_mixer_load ( hearing_state& state );
 

@@ -527,6 +527,7 @@
     <ClCompile Include="src\play\hearing\hearing.cpp" />
     <ClCompile Include="src\play\hitting\hitting.cpp" />
     <ClCompile Include="src\play\interface\interface.cpp" />
+    <ClCompile Include="src\play\latency\latency.cpp" />
     <ClCompile Include="src\play\lineup\lineup.cpp" />
     <ClCompile Include="src\play\microphone\microphone.cpp" />
     <ClCompile Include="src\play\morphs\morphs.cpp" />
@@ -851,6 +852,7 @@
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp" />
     <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp" />
     <ClCompile Include="src\tests\language_tests\language_tests.cpp" />
+    <ClCompile Include="src\tests\latency_tests\latency_tests.cpp" />
     <ClCompile Include="src\tests\layering_tests\layering_tests.cpp" />
     <ClCompile Include="src\tests\layouts_tests\layouts_tests.cpp" />
     <ClCompile Include="src\tests\ldtk_tests\ldtk_tests.cpp" />
@@ -1731,6 +1733,7 @@
     <ClInclude Include="src\play\hearing\hearing.h" />
     <ClInclude Include="src\play\hitting\hitting.h" />
     <ClInclude Include="src\play\interface\interface.h" />
+    <ClInclude Include="src\play\latency\latency.h" />
     <ClInclude Include="src\play\lineup\lineup.h" />
     <ClInclude Include="src\play\microphone\microphone.h" />
     <ClInclude Include="src\play\morphs\morphs.h" />
@@ -2069,6 +2072,7 @@
     <ClInclude Include="src\tests\keying_tests\keying_tests.h" />
     <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h" />
     <ClInclude Include="src\tests\language_tests\language_tests.h" />
+    <ClInclude Include="src\tests\latency_tests\latency_tests.h" />
     <ClInclude Include="src\tests\layering_tests\layering_tests.h" />
     <ClInclude Include="src\tests\layouts_tests\layouts_tests.h" />
     <ClInclude Include="src\tests\ldtk_tests\ldtk_tests.h" />

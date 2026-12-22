@@ -1828,6 +1828,9 @@
     <Filter Include="src\play\interface">
       <UniqueIdentifier>{06C0F4EC-360C-5C10-F686-D031EBFAD0DE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\latency">
+      <UniqueIdentifier>{F22968C1-E19C-A897-D990-CC7BB64087C2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\lineup">
       <UniqueIdentifier>{AE941E2D-1161-DE04-2024-1F28BA4BA2B9}</UniqueIdentifier>
     </Filter>
@@ -2946,6 +2949,9 @@
     </Filter>
     <Filter Include="src\tests\language_tests">
       <UniqueIdentifier>{743EF7B2-AD1C-A819-6A85-A6C921B1EFB7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\latency_tests">
+      <UniqueIdentifier>{D6FEDE51-379B-5486-C53B-F0C03EA3E942}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\layering_tests">
       <UniqueIdentifier>{864E841E-997C-CC8F-B6AF-C7F9F4669DDF}</UniqueIdentifier>
@@ -5577,6 +5583,9 @@
     <ClCompile Include="src\play\interface\interface.cpp">
       <Filter>src\play\interface</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\latency\latency.cpp">
+      <Filter>src\play\latency</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\lineup\lineup.cpp">
       <Filter>src\play\lineup</Filter>
     </ClCompile>
@@ -6548,6 +6557,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\language_tests\language_tests.cpp">
       <Filter>src\tests\language_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\latency_tests\latency_tests.cpp">
+      <Filter>src\tests\latency_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\layering_tests\layering_tests.cpp">
       <Filter>src\tests\layering_tests</Filter>
@@ -9185,6 +9197,9 @@
     <ClInclude Include="src\play\interface\interface.h">
       <Filter>src\play\interface</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\latency\latency.h">
+      <Filter>src\play\latency</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\lineup\lineup.h">
       <Filter>src\play\lineup</Filter>
     </ClInclude>
@@ -10198,6 +10213,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\language_tests\language_tests.h">
       <Filter>src\tests\language_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\latency_tests\latency_tests.h">
+      <Filter>src\tests\latency_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\layering_tests\layering_tests.h">
       <Filter>src\tests\layering_tests</Filter>

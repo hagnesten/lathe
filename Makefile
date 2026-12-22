@@ -559,6 +559,7 @@ SOURCES = \
 	src/play/hearing/hearing.cpp \
 	src/play/hitting/hitting.cpp \
 	src/play/interface/interface.cpp \
+	src/play/latency/latency.cpp \
 	src/play/lineup/lineup.cpp \
 	src/play/microphone/microphone.cpp \
 	src/play/morphs/morphs.cpp \
@@ -883,6 +884,7 @@ SOURCES = \
 	src/tests/keying_tests/keying_tests.cpp \
 	src/tests/keysyms_tests/keysyms_tests.cpp \
 	src/tests/language_tests/language_tests.cpp \
+	src/tests/latency_tests/latency_tests.cpp \
 	src/tests/layering_tests/layering_tests.cpp \
 	src/tests/layouts_tests/layouts_tests.cpp \
 	src/tests/ldtk_tests/ldtk_tests.cpp \
@@ -1777,6 +1779,7 @@ HEADERS = \
 	src/play/hearing/hearing.h \
 	src/play/hitting/hitting.h \
 	src/play/interface/interface.h \
+	src/play/latency/latency.h \
 	src/play/lineup/lineup.h \
 	src/play/microphone/microphone.h \
 	src/play/morphs/morphs.h \
@@ -2115,6 +2118,7 @@ HEADERS = \
 	src/tests/keying_tests/keying_tests.h \
 	src/tests/keysyms_tests/keysyms_tests.h \
 	src/tests/language_tests/language_tests.h \
+	src/tests/latency_tests/latency_tests.h \
 	src/tests/layering_tests/layering_tests.h \
 	src/tests/layouts_tests/layouts_tests.h \
 	src/tests/ldtk_tests/ldtk_tests.h \

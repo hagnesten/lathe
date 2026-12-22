@@ -15,6 +15,7 @@ The tick rate is how many ticks run each second, from 1 to 1000; 60 by default. 
 | `speed` | 1 | How fast play runs against the clock, from 0.01 to 100. 0.5 is half speed. The step stays the same, so slow motion plays the same game, tick for tick |
 | `smooth` | on | Draw between the last two ticks ([below](#drawing-between-ticks)) |
 | `sub_tick` | on | Keep the moment inside the tick at which input changed ([below](#sub-tick-input)) |
+| `by_sound` | off | Take the time from the sound device, for games played to music ([sound.md](sound.md#ticks-from-the-sound)) |
 | `changes` | 16 | The most input changes one tick keeps, from 1 to 32 |
 
 Change them on the Project page of the Settings view (`settings_show page=project`; the picture above is `lathe --editor --project <file> --act "settings_show page=project" --shot docs/media/settings-project.png --size 1920x1080`), or with `project_set field=tick_rate value=128` from the console, `lathe do` or MCP. They are kept in the project file as one line, written only when something differs from the defaults:

@@ -332,6 +332,9 @@ void tests::score_plays_from_game_code ( check& report ) {
 
 	report.expect ( facts.frame == HEARING_TESTS_FRAMES * 4 && facts.sample_rate == HEARING_RATE && stock::equal ( facts.part, "calm" ) && facts.bar == 0 && facts.tempo == 240.0f, "and sees where it is" );
 	report.close ( facts.beat, static_cast < double > ( HEARING_TESTS_FRAMES * 4 - SCORE_TESTS_LEAD ) / 12000.0, 1e-9, "down to the part of a beat" );
+	state.late.sound = 0.25f;
+	play::hearing_keep_time ( state );
+	report.close ( play::hearing_look ( state ).beat_heard, facts.beat - 1.0, 1e-4, "a player whose headphones are a quarter of a second late hears the beat before" );
 	report.same ( facts.next_beat, SCORE_TESTS_LEAD + 24000, "the next beat is a frame of the sound clock" );
 	report.same ( facts.after ( 0.5 ), facts.frame + 24000, "half a second on is 24000 frames" );
 	ask.act = lathe::sound_act::HIT;

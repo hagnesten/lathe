@@ -254,6 +254,17 @@ bool play::conductor_align ( const char* named, sound::score_align& out ) {
 
 }
 
+sound::score_place play::conductor_find ( const conductor& state, const sound::mixer& mixer, int64_t frame ) {
+
+	double along = static_cast < double > ( stock::max ( frame - state.now.from, static_cast < int64_t > ( 0 ) ) );
+
+	if ( state.now.looping )
+		along -= stock::floor ( along / state.now.frames ) * state.now.frames;
+
+	return sound::score_find_place ( state.made.parts [ state.now.part ], along / mixer.settings.sample_rate );
+
+}
+
 play::conductor_place play::conductor_look ( const conductor& state, const sound::mixer& mixer ) {
 
 	conductor_place out;
@@ -261,14 +272,8 @@ play::conductor_place play::conductor_look ( const conductor& state, const sound
 	if ( state.now.part == CONDUCTOR_NONE )
 		return out;
 
-	const sound::score_part& part = state.made.parts [ state.now.part ];
-	double along = static_cast < double > ( stock::max ( mixer.now ( ) - state.now.from, static_cast < int64_t > ( 0 ) ) );
-
-	if ( state.now.looping )
-		along -= stock::floor ( along / state.now.frames ) * state.now.frames;
-
-	out.part = part.name.get ( );
-	out.at = sound::score_find_place ( part, along / mixer.settings.sample_rate );
+	out.part = state.made.parts [ state.now.part ].name.get ( );
+	out.at = conductor_find ( state, mixer, mixer.now ( ) );
 	out.next_beat = conductor_when ( state, mixer, sound::score_align::BEAT );
 	out.next_bar = conductor_when ( state, mixer, sound::score_align::BAR );
 

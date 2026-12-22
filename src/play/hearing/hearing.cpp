@@ -261,6 +261,7 @@ void play::hearing_stop ( hearing_state& state ) {
 	state.owed = 0.0;
 	state.noting = false;
 	state.noted.clear ( );
+	latency_stop ( state.late );
 	state.listeners.clear ( );
 	state.between.ready = false;
 	state.ways.all.clear ( );
@@ -272,6 +273,8 @@ void play::hearing_stop ( hearing_state& state ) {
 void play::hearing_fill ( void* given, float* frames, int32_t frame_count, int32_t channels ) {
 
 	hearing_state& state = *static_cast < hearing_state* > ( given );
+
+	latency_filled ( state.late, os::clock_now ( ), state.mixer.now ( ), state.mixer.settings.sample_rate );
 
 	if ( channels == state.out.channels )
 		state.out.fill ( frames, frame_count );
@@ -288,7 +291,45 @@ void play::hearing_tick ( hearing_state& state, world::world& in, double seconds
 	state.drawn = false;
 	hearing_follow_output ( state );
 	hearing_pass ( state, seconds );
+	hearing_keep_time ( state );
 	log_follow ( state );
+
+}
+
+void play::hearing_keep_time ( hearing_state& state ) {
+
+	if ( !state.mixer.started ( ) )
+		return;
+
+	double mixed = static_cast < double > ( state.mixer.now ( ) ) / state.mixer.settings.sample_rate;
+
+	if ( state.stream ) {
+
+		int64_t now = os::clock_now ( );
+
+		state.late.system = static_cast < double > ( os::sound_latency ( state.stream ) ) / static_cast < double > ( LATENCY_SECOND );
+		latency_follow ( state.late, now, latency_reach ( state.late, now, mixed ) );
+
+	} else {
+
+		state.late.system = 0.0;
+		state.late.heard = mixed;
+		state.late.looked = 0;
+
+	}
+
+	latency_clicks ( state.late, state.mixer );
+
+}
+
+int64_t play::hearing_elapsed ( hearing_state& state, bool by_sound, int64_t clock ) {
+
+	if ( !by_sound || !state.stream )
+		return clock;
+
+	hearing_keep_time ( state );
+
+	return stock::min ( latency_spend ( state.late ), clock * 2 );
 
 }
 
@@ -954,6 +995,8 @@ lathe::sound_facts play::hearing_look ( const hearing_state& state ) {
 	out.sample_rate = state.mixer.settings.sample_rate;
 	out.next_beat = out.frame;
 	out.next_bar = out.frame;
+	out.heard = latency_frame ( state.late, out.sample_rate );
+	out.latency = latency_look ( state.late );
 
 	if ( !place.part )
 		return out;
@@ -961,6 +1004,7 @@ lathe::sound_facts play::hearing_look ( const hearing_state& state ) {
 	out.bar = place.at.bar;
 	out.beat = place.at.beat;
 	out.tempo = place.at.tempo;
+	out.beat_heard = conductor_find ( state.band, state.mixer, out.heard ).beat;
 	out.next_beat = place.next_beat;
 	out.next_bar = place.next_bar;
 
@@ -1131,6 +1175,24 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 		case lathe::sound_act::HEADPHONES:
 
 			return state.mixer.set_headphones ( one.value != 0.0f );
+
+		case lathe::sound_act::LATENCY_TEST:
+
+			return latency_begin ( state.late, state.mixer, one.setting != nullptr, one.value );
+
+		case lathe::sound_act::LATENCY_TAP:
+
+			return latency_tap ( state.late, one.seconds );
+
+		case lathe::sound_act::LATENCY_END:
+
+			state.late.test.on = false;
+
+			return true;
+
+		case lathe::sound_act::LATENCY_SET:
+
+			return latency_set ( state.late, one.value, one.seconds );
 
 		case lathe::sound_act::VALUE:
 
