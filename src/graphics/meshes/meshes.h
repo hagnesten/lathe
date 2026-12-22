@@ -22,6 +22,7 @@
 #include "graphics/skinning/skinning.h"
 #include "graphics/reliefs/reliefs.h"
 #include "graphics/materials/materials.h"
+#include "graphics/fogs/fogs.h"
 #include "graphics/liquids/liquids.h"
 #include "graphics/overlaps/overlaps.h"
 #include "graphics/packs/packs.h"
@@ -39,7 +40,7 @@
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 4096
 #define MESH_LAMP_BYTES 96
-#define MESH_LIGHT_HEAD_BYTES 720
+#define MESH_LIGHT_HEAD_BYTES 768
 #define MESH_LIGHT_SETUP 16
 #define MESH_LIGHT_RING_KNOBS 17
 #define MESH_LIGHT_SH 24
@@ -53,6 +54,7 @@
 #define MESH_LIGHT_GRID 36
 #define MESH_LIGHT_NEARBY 38
 #define MESH_LIGHT_MIRROR 40
+#define MESH_LIGHT_FOG 45
 #define MESH_OUTPUT_LIT 0
 #define MESH_OUTPUT_ALBEDO 1
 #define MESH_OUTPUT_NORMAL 2
@@ -79,10 +81,11 @@
 #define MESH_LAMP_TILE_SIZE 512
 #define MESH_LAMP_TILES 16
 #define MESH_LAMP_TILES_ACROSS 4
-#define MESH_LAMP_MATRICES_AT 45
-#define MESH_LAMPS_AT 109
+#define MESH_LAMP_MATRICES_AT 48
+#define MESH_LAMPS_AT 112
 #define MESH_LAYERS_ALL 0xffffu
 #define MESH_LAMP_REAL 65536.0f
+#define MESH_ITEM_ADDS 131072.0f
 #define MESH_LAMP_POINT 0
 #define MESH_LAMP_SPOT 1
 #define MESH_LAMP_PANEL 2
@@ -298,6 +301,7 @@ namespace graphics {
 		float sky_intensity = 1.0f;
 		stock::name sky_picture;
 		stock::list < mesh_lamp > lamps;
+		fog_state fog;
 		int32_t output = MESH_OUTPUT_LIT;
 		float output_axis [ 4 ] = { 0.0f, 0.0f, -1.0f, 0.0f };
 		float output_scale = 1.0f;
@@ -387,6 +391,7 @@ namespace graphics {
 		gpu::shader sky_pixel;
 		gpu::bind_layout sky_layouts [ 4 ];
 		sampled_pipeline sky_pipeline;
+		sampled_pipeline fog_pipeline;
 		gpu::sampler sky_filter;
 		int32_t sky_binding = 0;
 		int32_t sky_rough_binding = 0;
@@ -586,6 +591,8 @@ namespace graphics {
 	gpu::texture meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain );
 
 	float meshes_layers ( uint32_t mask );
+
+	float meshes_lit ( const mesh_item& item );
 
 	void meshes_lamp_write ( const mesh_lamp& lamp, float* out );
 

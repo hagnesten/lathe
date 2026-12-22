@@ -2767,6 +2767,18 @@ namespace lathe {
 
 	};
 
+	struct fog_3d {
+
+		vector4 color = { 0.7f, 0.76f, 0.82f, 1.0f };
+		float density = 0.02f;
+		float halves = 10.0f;
+		float start = 0.0f;
+		float most = 1.0f;
+		float sun = 0.0f;
+		float focus = 8.0f;
+
+	};
+
 	struct finish_3d {
 
 		text paint;

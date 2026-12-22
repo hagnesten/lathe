@@ -272,6 +272,7 @@ namespace world {
 		int32_t shared_value = TYPES_NONE;
 		int32_t liquid_3d = TYPES_NONE;
 		int32_t wind_3d = TYPES_NONE;
+		int32_t fog_3d = TYPES_NONE;
 		int32_t lit_3d = TYPES_NONE;
 		int32_t finish_3d = TYPES_NONE;
 		int32_t sky_3d = TYPES_NONE;

@@ -209,6 +209,19 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::fog_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::fog_3d, color, .color = true, .tip = "What far things fade into" ),
+		ROWS_FIELD ( lathe::fog_3d, density, .least = 0.0, .most = 10.0, .tip = "How much of the view a meter of fog takes at the entity's height" ),
+		ROWS_FIELD ( lathe::fog_3d, halves, .least = 0.0, .most = 10000.0, .tip = "Meters up until the fog is half as thick; 0 is the same at every height" ),
+		ROWS_FIELD ( lathe::fog_3d, start, .least = 0.0, .tip = "Meters from the camera that stay clear" ),
+		ROWS_FIELD ( lathe::fog_3d, most, .least = 0.0, .most = 1.0, .tip = "How much of a far thing the fog may hide" ),
+		ROWS_FIELD ( lathe::fog_3d, sun, .least = 0.0, .most = 10.0, .tip = "How brightly the fog glows toward the sun" ),
+		ROWS_FIELD ( lathe::fog_3d, focus, .least = 1.0, .most = 1000.0, .tip = "How close to the sun that glow stays; higher is narrower" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::finish_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::finish_3d, paint, .asset = TYPES_ASSET_MATERIAL, .tip = "The material painted over the one the mesh or model has" ),

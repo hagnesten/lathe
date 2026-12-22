@@ -440,7 +440,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 lobe = mesh_answer ( sqrt ( 1.0 - clamp ( dot ( n, seen ), 0.0, 1.0 ) ), 34.0 + rough * 32.0 );\n"
 	"\tuint2 cell = mesh_lamp_cell ( from.world );\n"
 	"\tfor ( uint i = 0u; i < cell.y; i++ ) {\n"
-	"\t\tuint k = 109u + mesh_lamp_listed ( cell.x + i ) * 6u;\n"
+	"\t\tuint k = 112u + mesh_lamp_listed ( cell.x + i ) * 6u;\n"
 	"\t\tfloat4 place = mesh_lamps [ k ];\n"
 	"\t\tfloat4 tint = mesh_lamps [ k + 1u ];\n"
 	"\t\tfloat4 aim = mesh_lamps [ k + 2u ];\n"
@@ -467,7 +467,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\tif ( edge.z > 1.5 )\n"
 	"\t\t\t\tface = size.x >= size.y && size.x >= size.z ? ( away.x > 0 ? 0u : 1u ) : ( size.y >= size.z ? ( away.y > 0 ? 2u : 3u ) : ( away.z > 0 ? 4u : 5u ) );\n"
 	"\t\t\tuint tile = uint ( edge.y ) + face;\n"
-	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ 45u + tile * 4u ], mesh_lamps [ 46u + tile * 4u ], mesh_lamps [ 47u + tile * 4u ], mesh_lamps [ 48u + tile * 4u ] );\n"
+	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ 48u + tile * 4u ], mesh_lamps [ 49u + tile * 4u ], mesh_lamps [ 50u + tile * 4u ], mesh_lamps [ 51u + tile * 4u ] );\n"
 	"\t\t\tfloat4 by_lamp = caster * float4 ( probe, 1 );\n"
 	"\t\t\tfloat2 tile_uv = float2 ( by_lamp.x / by_lamp.w * 0.5 + 0.5, 0.5 - by_lamp.y / by_lamp.w * 0.5 );\n"
 	"\t\t\tfloat2 corner = float2 ( float ( tile & 3u ), float ( tile >> 2u ) ) * 0.25;\n"
@@ -499,7 +499,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t}\n"
 	"\t}\n"
 	"\tcolor += glow;\n"
-	"\treturn float4 ( color, base.a );\n"
+	"\treturn float4 ( fog_over ( color, from.world, mesh_material.glass.w > 1.5 || lit >= 131072u ), base.a );\n"
 	"}\n"
 	"\n"
 	"pixel float4 mesh_pixel ( mesh_to_pixel from ) {\n"
@@ -940,7 +940,7 @@ graphics::mesh_instance graphics::meshes_instance ( const mesh_item& from ) {
 	made.surface [ 1 ] = from.rough;
 	made.surface [ 2 ] = 1.0f;
 	made.surface [ 3 ] = meshes_cut ( from, from.cutout );
-	made.lit [ 0 ] = meshes_layers ( from.layers );
+	made.lit [ 0 ] = meshes_lit ( from );
 	liquids_fill ( from, low, high, made );
 
 	return made;
@@ -1756,7 +1756,7 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 			mesh_instance placed = meshes_instance ( items [ i ] );
 
 			wind_place ( drawer, items [ i ], file.low [ 1 ], file.high [ 1 ], placed );
-			skinning_instance ( placed.model, look.color, look.surface, look.glow, items [ i ].own, meshes_layers ( items [ i ].layers ), first, into + static_cast < int64_t > ( written ) * SKINNING_INSTANCE_BYTES );
+			skinning_instance ( placed.model, look.color, look.surface, look.glow, items [ i ].own, meshes_lit ( items [ i ] ), first, into + static_cast < int64_t > ( written ) * SKINNING_INSTANCE_BYTES );
 			fine = fine && gpu::bind_set_use ( list, 2, look.set ) && gpu::draw_indexed ( list, part.index_count, 1, part.first_index, 0, written );
 			written++;
 			drawer.draws++;
@@ -2051,6 +2051,12 @@ float graphics::meshes_layers ( uint32_t mask ) {
 
 }
 
+float graphics::meshes_lit ( const mesh_item& item ) {
+
+	return meshes_layers ( item.layers ) + ( item.material.empty ( ) && item.blend == MESH_BLEND_ADD ? MESH_ITEM_ADDS : 0.0f );
+
+}
+
 void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 
 	for ( int32_t i = 0; i < 3; i++ ) {
@@ -2096,7 +2102,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	shade::result pixel_code;
 	stock::writer source;
 
-	source.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mirrors_source ).add ( mesh_shader_source ).add ( liquids_plain_source );
+	source.add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( mesh_shader_source ).add ( liquids_plain_source );
 
 	if ( !shaders_compile ( source.get ( ), "mesh_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "mesh_pixel", pixel_code, drawer.problem ) )
 		return false;
@@ -2259,13 +2265,13 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 	}
 
-	return finishes_begin ( drawer, gpu::format::RGBA8_SRGB ) && shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth ) && skies_begin ( drawer, on, color, depth ) && meshes_samples ( drawer, samples );
+	return finishes_begin ( drawer, gpu::format::RGBA8_SRGB ) && shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth ) && skies_begin ( drawer, on, color, depth ) && fogs_begin ( drawer, on, color, depth ) && meshes_samples ( drawer, samples );
 
 }
 
 bool graphics::meshes_samples ( mesh_drawer& drawer, int32_t samples ) {
 
-	sampled_pipeline* all [ 13 ] = { &drawer.opaque, &drawer.glass [ 0 ], &drawer.glass [ 1 ], &drawer.shine [ 0 ], &drawer.shine [ 1 ], &drawer.lines, &drawer.sky_pipeline, &drawer.skinned.mesh, &drawer.skinned.glass [ 0 ], &drawer.skinned.glass [ 1 ], &drawer.skinned.shine [ 0 ], &drawer.skinned.shine [ 1 ], &drawer.standing.mesh };
+	sampled_pipeline* all [ 14 ] = { &drawer.opaque, &drawer.glass [ 0 ], &drawer.glass [ 1 ], &drawer.shine [ 0 ], &drawer.shine [ 1 ], &drawer.lines, &drawer.sky_pipeline, &drawer.fog_pipeline, &drawer.skinned.mesh, &drawer.skinned.glass [ 0 ], &drawer.skinned.glass [ 1 ], &drawer.skinned.shine [ 0 ], &drawer.skinned.shine [ 1 ], &drawer.standing.mesh };
 
 	if ( drawer.samples == samples )
 		return true;
@@ -2305,6 +2311,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	sampling_drop ( drawer.on, drawer.lines );
 	gpu::pipeline_destroy ( drawer.on, drawer.shadow_pipeline );
 	sampling_drop ( drawer.on, drawer.sky_pipeline );
+	fogs_end ( drawer );
 	gpu::shader_destroy ( drawer.on, drawer.sky_vertex );
 	gpu::shader_destroy ( drawer.on, drawer.sky_pixel );
 	gpu::bind_set_destroy ( drawer.on, drawer.panorama_set );
@@ -2453,6 +2460,9 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	}
 
+	if ( light.fog.density > 0.0f && light.output == MESH_OUTPUT_LIT && !drawer.surfacing && !fogs_draw_sky ( drawer, list, light, view_projection, eye ) )
+		return false;
+
 	if ( count <= 0 && !standing )
 		return true;
 
@@ -2509,6 +2519,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 	if ( drawer.mirror.before )
 		mirrors_head ( drawer.mirror, light.origin, head + MESH_LIGHT_MIRROR * 4 );
 
+	fogs_head ( light, head + MESH_LIGHT_FOG * 4 );
 	stock::bytes_copy ( lamp_into, head, MESH_LIGHT_HEAD_BYTES );
 	stock::bytes_copy ( lamp_into + MESH_LAMP_MATRICES_AT * 16, light.lamp_matrices, MESH_LAMP_TILES * 64 );
 

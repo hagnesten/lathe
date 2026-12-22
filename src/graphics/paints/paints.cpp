@@ -228,7 +228,7 @@ bool graphics::paints_compile ( const stock::text& root, const stock::text& code
 	else
 		source.add ( layering_plain_source );
 
-	source.add ( wind_source ).add ( panels_shader_source ).add ( lobes_full_source ).add ( mirrors_source ).add ( mesh_shader_source ).add ( liquid ? liquids_source : liquids_plain_source );
+	source.add ( wind_source ).add ( panels_shader_source ).add ( lobes_full_source ).add ( mirrors_source ).add ( fogs_share_source ).add ( fogs_source ).add ( mesh_shader_source ).add ( liquid ? liquids_source : liquids_plain_source );
 	asked.file = "built-in.shade";
 	asked.source = source.get ( );
 	asked.entry = "mesh_pixel";

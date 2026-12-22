@@ -341,6 +341,22 @@ The sky is drawn first in each 3D view, from each pixel's direction: from the ho
 
 How strongly a surface reflects, by angle and roughness, comes from a table worked out once, and light that bounces more than once inside a rough surface is kept rather than lost: a white ball in an even sky of the same brightness cannot be told from the sky behind it, metal or not. Without a `sky_3d` a soft gray sky lights the scene as before. Both the scene view and the Game view show the sky.
 
+### Fog
+
+Add a `fog_3d` to an entity, or choose Entity, 3D object, fog, and far things fade into it. The fog is as thick as `density` says at the entity's height and thins above it, so raising the entity raises the fog. With several, the one with the smallest stable id is used.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `color` | pale blue gray | what far things fade into |
+| `density` | 0.02 | how thick it is at the entity's height: a view of 1 / `density` meters loses 63% of what is behind it |
+| `halves` | 10 | meters up until it is half as thick; 0 makes it the same at every height |
+| `start` | 0 | meters from the camera that stay clear |
+| `most` | 1 | how much of a far thing it may hide |
+| `sun` | 0 | how brightly it glows toward the sun, in the sun light's color |
+| `focus` | 8 | how close to the sun that glow stays; higher is narrower |
+
+The thickness is added up along the whole way from the camera to each point, so a valley fills while the hills above stay clear. The sky and the background are covered the same way: fully at the horizon, and less the higher you look when `halves` is above 0. See-through materials, sprites in the scene and particles are covered at their own distance, and light that is added is only dimmed. Lamps do not light the fog.
+
 ### Colors and light
 
 A color in a component, a picture or the color picker is an sRGB color, the way screens and paint programs store it. Before anything is lit in 3D it is turned into linear light, where two lamps add up to the light of both and half the light is half the number, and the finishing pass turns the result back into sRGB for the screen. So a surface in full white light shows the color you picked, and one that gets half the light shows as about 73% of full brightness, not 50%, as in a photograph. `intensity` is an amount of light and is used as it is.

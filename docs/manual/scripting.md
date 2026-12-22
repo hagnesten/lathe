@@ -33,6 +33,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `lens_3d` | The lens of a 3D camera: `bend`, `wide`, `fringe`; see [play.md](play.md#lens) |
 | `shared_value` | A number or color materials follow by its `name`: `value`; see [materials.md](materials.md#values-shared-by-the-whole-scene) |
 | `wind_3d` | The wind that moves materials with `sway` or `flutter`, blowing where its entity faces: `strength`, `gusts`, `pace`; see [materials.md](materials.md#wind) |
+| `fog_3d` | Fog over a 3D scene: `color`, `density`, `halves`, `start`, `most`, `sun`, `focus`; see [play.md](play.md#fog) |
 | `liquid_3d` | A liquid held by a closed mesh or model: `fill`, `sway`, `pace`, `damping`, `top`; see [materials.md](materials.md#liquids) |
 | `finish_3d` | The paint, wear and stickers of one item: `paint`, `wear`, `seed`, `detail`, `sticker_1` to `sticker_4` and their places; see [materials.md](materials.md#finishes) |
 | `material_3d` | The material a mesh or model wears: `file`, a `.material` file in the game's folder, and `own`, four numbers for its code; see [materials.md](materials.md) |

@@ -1233,6 +1233,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 	out.origin [ 1 ] = origin.y;
 	out.origin [ 2 ] = origin.z;
 	drawing_sky_read ( in, shown, out );
+	drawing_fog_read ( in, out.fog );
 
 	if ( in.types.light_3d < 0 )
 		return;
@@ -1385,6 +1386,41 @@ void play::drawing_wind_read ( world::world& in, graphics::wind_state& out ) {
 
 }
 
+void play::drawing_fog_read ( world::world& in, graphics::fog_state& out ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+	uint64_t best = ~0ull;
+
+	out = graphics::fog_state ( );
+
+	while ( in.types.fog_3d >= 0 && world::query_each ( in, in.types.fog_3d, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			world::entity one = chunk.ids [ r ];
+			uint64_t key = world::scene_key ( in, one );
+			lathe::fog_3d fog;
+
+			if ( key >= best )
+				continue;
+
+			world::cells_read ( in, one, in.types.fog_3d, fog );
+			drawing_sky_color ( fog.color, 1.0f, out.color );
+			out.height = drawing_place ( in, one ).position.y;
+			out.density = stock::clamp ( fog.density, 0.0f, 10.0f );
+			out.thinning = fog.halves > 0.0f ? stock::ln_two_float / stock::max ( fog.halves, 0.01f ) : 0.0f;
+			out.start = stock::max ( fog.start, 0.0f );
+			out.most = stock::clamp ( fog.most, 0.0f, 1.0f );
+			out.sun = stock::clamp ( fog.sun, 0.0f, 10.0f );
+			out.focus = stock::clamp ( fog.focus, 1.0f, 1000.0f );
+			best = key;
+
+		}
+
+	}
+
+}
 void play::drawing_sky_read ( world::world& in, float shown, graphics::mesh_light& out ) {
 
 	out.sky = false;

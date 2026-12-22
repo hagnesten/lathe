@@ -446,6 +446,7 @@
     <ClCompile Include="src\graphics\exposure\exposure.cpp" />
     <ClCompile Include="src\graphics\fans\fans.cpp" />
     <ClCompile Include="src\graphics\finishes\finishes.cpp" />
+    <ClCompile Include="src\graphics\fogs\fogs.cpp" />
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
     <ClCompile Include="src\graphics\grading\grading.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
@@ -1387,6 +1388,7 @@
     <ClCompile Include="src\tests\flow_tests\flow_tests.cpp" />
     <ClCompile Include="src\tests\flowing_tests\flowing_tests.cpp" />
     <ClCompile Include="src\tests\flying_tests\flying_tests.cpp" />
+    <ClCompile Include="src\tests\fogs_tests\fogs_tests.cpp" />
     <ClCompile Include="src\tests\following_tests\following_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
     <ClCompile Include="src\tests\font_finding_tests\font_finding_tests.cpp" />
@@ -2492,6 +2494,7 @@
     <ClInclude Include="src\graphics\exposure\exposure.h" />
     <ClInclude Include="src\graphics\fans\fans.h" />
     <ClInclude Include="src\graphics\finishes\finishes.h" />
+    <ClInclude Include="src\graphics\fogs\fogs.h" />
     <ClInclude Include="src\graphics\glyphs\glyphs.h" />
     <ClInclude Include="src\graphics\grading\grading.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
@@ -3469,6 +3472,7 @@
     <ClInclude Include="src\tests\flow_tests\flow_tests.h" />
     <ClInclude Include="src\tests\flowing_tests\flowing_tests.h" />
     <ClInclude Include="src\tests\flying_tests\flying_tests.h" />
+    <ClInclude Include="src\tests\fogs_tests\fogs_tests.h" />
     <ClInclude Include="src\tests\following_tests\following_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\font_finding_tests\font_finding_tests.h" />
