@@ -8,6 +8,26 @@
 #include "os/window/window_peer/window_peer.h"
 #include "os/process/environment/environment.h"
 
+bool tests::runner_wants ( const stock::text& only, const stock::text& name ) {
+
+	int32_t from = 0;
+
+	for ( int32_t i = 0; i <= only.size ( ); i++ ) {
+
+		if ( i < only.size ( ) && only [ i ] != ',' )
+			continue;
+
+		if ( i > from && name.find ( only.part ( from, i - from ).get ( ) ) >= 0 )
+			return true;
+
+		from = i + 1;
+
+	}
+
+	return only.empty ( );
+
+}
+
 int32_t tests::run_all ( const char* only ) {
 
 	int32_t ran = 0;
@@ -29,7 +49,7 @@ int32_t tests::run_all ( const char* only ) {
 
 		for ( const entry& each : all.entries ) {
 
-			if ( only && only [ 0 ] && stock::text ( each.name ).find ( only ) < 0 )
+			if ( !runner_wants ( stock::text ( only ), stock::text ( each.name ) ) )
 				continue;
 
 			stock::writer line;
