@@ -864,13 +864,12 @@ A grip is a small square on one of the character's joints that sets controls whe
 
 A drag is one undo step. While the Animation view is recording it keys the controls it moved instead, so a character is posed and keyed by its hips, hands and head without touching a number. The Rig view lists the grips at the side, where each one's joint, controls, travel and offset can be changed. A rig can have 64.
 
+### Rig actions
+
 Every change is one undo step, and undoing writes the file back byte for byte:
 
 | Action | What it does |
 | --- | --- |
-| `rig_grip_add path= name= joint= x= y= z= travel= offset=` | Puts a grip on a joint |
-| `rig_grip_set path= grip= name= joint= x= y= z= travel= offset=` | Changes a grip; `x=none` takes the control off an axis, what is left out stays |
-| `rig_grip_remove path= grip=` | Removes a grip; the controls it set stay |
 | `rig_create_3d path= id=@N` | Writes an empty rig file and gives a character a `rig_3d` that uses it. Giving it is one step; the file stays |
 | `rig_control_add path= name= value= least= most=` | Adds a control |
 | `rig_control_set path= control= name= value= least= most=` | Renames a control or changes its start and range; what is left out stays |
@@ -878,6 +877,9 @@ Every change is one undo step, and undoing writes the file back byte for byte:
 | `rig_node_add path= kind= name= joint= source= x= y=` | Adds a node at the end |
 | `rig_node_set path= node= name= joint= source= input= value= x= y=` | Renames or moves a node, gives it another joint, or sets one of its inputs; what is left out stays |
 | `rig_node_remove path= node=` | Removes a node; inputs that read it go back to what they start with |
+| `rig_grip_add path= name= joint= x= y= z= travel= offset=` | Puts a grip on a joint |
+| `rig_grip_set path= grip= name= joint= x= y= z= travel= offset=` | Changes a grip; `x=none` takes the control off an axis, what is left out stays |
+| `rig_grip_remove path= grip=` | Removes a grip; the controls it set stay |
 | `rig_set id=@N name= value=` | Sets a control of one character, or hands it back to the rig without `value` |
 
 ## Tying joints

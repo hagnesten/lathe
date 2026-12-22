@@ -8,6 +8,7 @@
 #include "workshop/journal/journal.h"
 #include "workshop/views/grips/grips.h"
 #include "workshop/views/space/space.h"
+#include "graphics/canvas/canvas.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "animation/skeletal/wiring/wiring.h"
 #include "play/characters/characters.h"
@@ -157,6 +158,8 @@ void tests::grips_drag_controls_in_the_scene_view ( check& report ) {
 	double lower [ 3 ] = { };
 	float from [ 2 ] = { };
 	float to [ 2 ] = { };
+	graphics::canvas paint;
+	int32_t painted = 0;
 
 	for ( const gui::node& each : shell.ui.nodes )
 		if ( each.kind == gui::node_kind::VIEWPORT && each.draw == workshop::views_space_draw )
@@ -178,6 +181,14 @@ void tests::grips_drag_controls_in_the_scene_view ( check& report ) {
 	lower [ 2 ] = center [ 2 ];
 	workshop::handling_screen ( view, center, from [ 0 ], from [ 1 ] );
 	workshop::handling_screen ( view, lower, to [ 0 ], to [ 1 ] );
+	graphics::canvas_begin ( paint, static_cast < int32_t > ( shell.ui.width ), static_cast < int32_t > ( shell.ui.height ) );
+	workshop::views_grips_draw ( shell, in, view, paint );
+
+	for ( const graphics::shape& each : paint.shapes.requests )
+		if ( each.size [ 0 ] == GRIPS_SIDE && stock::abs ( each.center [ 0 ] - from [ 0 ] ) <= 1.0f && stock::abs ( each.center [ 1 ] - from [ 1 ] ) <= 1.0f )
+			painted++;
+
+	report.expect ( painted == 1, "the grip is painted on its joint" );
 	machining_pointer ( shell, from [ 0 ], from [ 1 ], false, false );
 	report.expect ( shell.scene.grip_hot == 0, "the grip lights up under the pointer" );
 	wiring_drag ( shell, from, to );

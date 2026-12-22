@@ -236,7 +236,7 @@ void workshop::views_grips_draw ( const shell& made, const world::world& in, con
 		float sx = 0.0f;
 		float sy = 0.0f;
 
-		if ( !views_grips_center ( in, one, *rig, g, center ) || !handling_screen ( view, center, sx, sy ) || !gui::input_hits ( { .x = sx, .y = sy }, view.x, view.y, view.width, view.height ) )
+		if ( !views_grips_center ( in, one, *rig, g, center ) || !handling_screen ( view, center, sx, sy ) || !gui::input_hits ( { .x = sx, .y = sy, .inside = true }, view.x, view.y, view.width, view.height ) )
 			continue;
 
 		float left = stock::round ( sx - GRIPS_SIDE * 0.5f );
