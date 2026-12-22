@@ -3955,6 +3955,12 @@
     <Filter Include="src\tests\vorbis_tests">
       <UniqueIdentifier>{4EF319CB-813A-7815-A0B0-A144789146D4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\vp8_tests">
+      <UniqueIdentifier>{6AE02217-3425-1CD4-3E02-FB3BDDDC3988}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\vp8_tools">
+      <UniqueIdentifier>{9BD5369C-5ADF-10A4-914B-EBC29926CC91}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\watching_tests">
       <UniqueIdentifier>{533B53C5-AA93-DC14-6EC7-946676892814}</UniqueIdentifier>
     </Filter>
@@ -4026,6 +4032,27 @@
     </Filter>
     <Filter Include="src\tools\profiler\summary">
       <UniqueIdentifier>{EF755D11-67B6-E885-AFF7-94FD240F34D2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\video">
+      <UniqueIdentifier>{0655BD4C-661E-3F72-2E9E-E0E4E4229BD1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\video\coins">
+      <UniqueIdentifier>{F5F07041-4E4C-1433-6738-64C11861F31C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\video\motion">
+      <UniqueIdentifier>{0BD1A065-5884-AF94-94B4-53FFB712B435}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\video\planes">
+      <UniqueIdentifier>{80F19596-37DB-62C6-ED13-7038D0888156}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\video\tokens">
+      <UniqueIdentifier>{E40916C5-FA31-8BF4-90B7-E8BA9720F4F6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\video\vp8_writing">
+      <UniqueIdentifier>{7A413528-3B2D-DF13-650A-76911644D109}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\video\waves">
+      <UniqueIdentifier>{0E40D200-0ED8-9DE0-98EF-CA34FC5E8670}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop">
       <UniqueIdentifier>{0813B812-E54D-9252-389F-B1C48A02C01F}</UniqueIdentifier>
@@ -8157,6 +8184,12 @@
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp">
       <Filter>src\tests\vorbis_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\vp8_tests\vp8_tests.cpp">
+      <Filter>src\tests\vp8_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\vp8_tools\vp8_tools.cpp">
+      <Filter>src\tests\vp8_tools</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\watching_tests\watching_tests.cpp">
       <Filter>src\tests\watching_tests</Filter>
     </ClCompile>
@@ -8222,6 +8255,24 @@
     </ClCompile>
     <ClCompile Include="src\tools\profiler\summary\summary.cpp">
       <Filter>src\tools\profiler\summary</Filter>
+    </ClCompile>
+    <ClCompile Include="src\video\coins\coins.cpp">
+      <Filter>src\video\coins</Filter>
+    </ClCompile>
+    <ClCompile Include="src\video\motion\motion.cpp">
+      <Filter>src\video\motion</Filter>
+    </ClCompile>
+    <ClCompile Include="src\video\planes\planes.cpp">
+      <Filter>src\video\planes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\video\tokens\tokens.cpp">
+      <Filter>src\video\tokens</Filter>
+    </ClCompile>
+    <ClCompile Include="src\video\vp8_writing\vp8_writing.cpp">
+      <Filter>src\video\vp8_writing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\video\waves\waves.cpp">
+      <Filter>src\video\waves</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\actions\actions.cpp">
       <Filter>src\workshop\actions</Filter>
@@ -12410,6 +12461,12 @@
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h">
       <Filter>src\tests\vorbis_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\vp8_tests\vp8_tests.h">
+      <Filter>src\tests\vp8_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\vp8_tools\vp8_tools.h">
+      <Filter>src\tests\vp8_tools</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\watching_tests\watching_tests.h">
       <Filter>src\tests\watching_tests</Filter>
     </ClInclude>
@@ -12475,6 +12532,24 @@
     </ClInclude>
     <ClInclude Include="src\tools\profiler\summary\summary.h">
       <Filter>src\tools\profiler\summary</Filter>
+    </ClInclude>
+    <ClInclude Include="src\video\coins\coins.h">
+      <Filter>src\video\coins</Filter>
+    </ClInclude>
+    <ClInclude Include="src\video\motion\motion.h">
+      <Filter>src\video\motion</Filter>
+    </ClInclude>
+    <ClInclude Include="src\video\planes\planes.h">
+      <Filter>src\video\planes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\video\tokens\tokens.h">
+      <Filter>src\video\tokens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\video\vp8_writing\vp8_writing.h">
+      <Filter>src\video\vp8_writing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\video\waves\waves.h">
+      <Filter>src\video\waves</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\actions\actions.h">
       <Filter>src\workshop\actions</Filter>

@@ -1176,6 +1176,8 @@
     <ClCompile Include="src\tests\variants_tests\variants_tests.cpp" />
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp" />
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
+    <ClCompile Include="src\tests\vp8_tests\vp8_tests.cpp" />
+    <ClCompile Include="src\tests\vp8_tools\vp8_tools.cpp" />
     <ClCompile Include="src\tests\watching_tests\watching_tests.cpp" />
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp" />
     <ClCompile Include="src\tests\weave_tests\weave_tests.cpp" />
@@ -1198,6 +1200,12 @@
     <ClCompile Include="src\tools\profiler\marks\marks.cpp" />
     <ClCompile Include="src\tools\profiler\saving\saving.cpp" />
     <ClCompile Include="src\tools\profiler\summary\summary.cpp" />
+    <ClCompile Include="src\video\coins\coins.cpp" />
+    <ClCompile Include="src\video\motion\motion.cpp" />
+    <ClCompile Include="src\video\planes\planes.cpp" />
+    <ClCompile Include="src\video\tokens\tokens.cpp" />
+    <ClCompile Include="src\video\vp8_writing\vp8_writing.cpp" />
+    <ClCompile Include="src\video\waves\waves.cpp" />
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\arranging\arranging.cpp" />
     <ClCompile Include="src\workshop\assisting\assisting.cpp" />
@@ -2595,6 +2603,8 @@
     <ClInclude Include="src\tests\variants_tests\variants_tests.h" />
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h" />
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />
+    <ClInclude Include="src\tests\vp8_tests\vp8_tests.h" />
+    <ClInclude Include="src\tests\vp8_tools\vp8_tools.h" />
     <ClInclude Include="src\tests\watching_tests\watching_tests.h" />
     <ClInclude Include="src\tests\wav_tests\wav_tests.h" />
     <ClInclude Include="src\tests\weave_tests\weave_tests.h" />
@@ -2617,6 +2627,12 @@
     <ClInclude Include="src\tools\profiler\marks\marks.h" />
     <ClInclude Include="src\tools\profiler\saving\saving.h" />
     <ClInclude Include="src\tools\profiler\summary\summary.h" />
+    <ClInclude Include="src\video\coins\coins.h" />
+    <ClInclude Include="src\video\motion\motion.h" />
+    <ClInclude Include="src\video\planes\planes.h" />
+    <ClInclude Include="src\video\tokens\tokens.h" />
+    <ClInclude Include="src\video\vp8_writing\vp8_writing.h" />
+    <ClInclude Include="src\video\waves\waves.h" />
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\arranging\arranging.h" />
     <ClInclude Include="src\workshop\assisting\assisting.h" />

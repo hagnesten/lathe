@@ -1208,6 +1208,8 @@ SOURCES = \
 	src/tests/variants_tests/variants_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
+	src/tests/vp8_tests/vp8_tests.cpp \
+	src/tests/vp8_tools/vp8_tools.cpp \
 	src/tests/watching_tests/watching_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
 	src/tests/weave_tests/weave_tests.cpp \
@@ -1230,6 +1232,12 @@ SOURCES = \
 	src/tools/profiler/marks/marks.cpp \
 	src/tools/profiler/saving/saving.cpp \
 	src/tools/profiler/summary/summary.cpp \
+	src/video/coins/coins.cpp \
+	src/video/motion/motion.cpp \
+	src/video/planes/planes.cpp \
+	src/video/tokens/tokens.cpp \
+	src/video/vp8_writing/vp8_writing.cpp \
+	src/video/waves/waves.cpp \
 	src/workshop/actions/actions.cpp \
 	src/workshop/arranging/arranging.cpp \
 	src/workshop/assisting/assisting.cpp \
@@ -2640,6 +2648,8 @@ HEADERS = \
 	src/tests/variants_tests/variants_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \
+	src/tests/vp8_tests/vp8_tests.h \
+	src/tests/vp8_tools/vp8_tools.h \
 	src/tests/watching_tests/watching_tests.h \
 	src/tests/wav_tests/wav_tests.h \
 	src/tests/weave_tests/weave_tests.h \
@@ -2662,6 +2672,12 @@ HEADERS = \
 	src/tools/profiler/marks/marks.h \
 	src/tools/profiler/saving/saving.h \
 	src/tools/profiler/summary/summary.h \
+	src/video/coins/coins.h \
+	src/video/motion/motion.h \
+	src/video/planes/planes.h \
+	src/video/tokens/tokens.h \
+	src/video/vp8_writing/vp8_writing.h \
+	src/video/waves/waves.h \
 	src/workshop/actions/actions.h \
 	src/workshop/arranging/arranging.h \
 	src/workshop/assisting/assisting.h \
