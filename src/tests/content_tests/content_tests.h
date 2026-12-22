@@ -15,6 +15,8 @@ namespace tests {
 
 	void content_view_browses_the_game_folder ( check& report );
 
+	void content_double_click_watches_a_recording ( check& report );
+
 	void content_finder_finds_actions_entities_and_files ( check& report );
 
 	void content_tests ( suite& into );

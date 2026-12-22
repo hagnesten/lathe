@@ -229,7 +229,7 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 		return action_line ( "code_edit" ).text ( "file", path ).take ( );
 
 	if ( kind == listing_kind::REPLAY )
-		return stock::text ( "play_watch path=" );
+		return action_line ( "play_watch" ).text ( "path", path ).take ( );
 
 	if ( kind == listing_kind::MODEL )
 		return action_line ( "entity_create_model" ).text ( "path", path ).take ( );

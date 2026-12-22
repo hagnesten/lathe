@@ -48,6 +48,7 @@ void tests::content_lists_folders_first_with_kinds ( check& report ) {
 	report.expect ( workshop::listing_read ( game, found, why ) && found.count ( ) == 4 && found [ 0 ].name == "art" && found [ 3 ].name == "sounds" && found [ 0 ].kind == workshop::listing_kind::FOLDER, "folders come first, by name, and names starting with a dot are left out" );
 	report.expect ( workshop::listing_read ( stock::path_join ( game, "project" ), found, why ) && found.count ( ) == 2 && found [ 0 ].kind == workshop::listing_kind::PROJECT && found [ 1 ].kind == workshop::listing_kind::SCENE && found [ 1 ].size == 14, "files carry their kind and size" );
 	report.expect ( workshop::listing_kind_of ( stock::text ( "rules.h" ), false ) == workshop::listing_kind::CODE && workshop::listing_kind_of ( stock::text ( "hero.png" ), false ) == workshop::listing_kind::PICTURE && workshop::listing_kind_of ( stock::text ( "SKY.HDR" ), false ) == workshop::listing_kind::PICTURE && workshop::listing_kind_of ( stock::text ( "run.replay" ), false ) == workshop::listing_kind::REPLAY && workshop::listing_kind_of ( stock::text ( "notes.txt" ), false ) == workshop::listing_kind::OTHER, "a file's kind comes from its ending" );
+	report.expect ( workshop::views_content_open_line ( stock::text ( "tapes/last run.replay" ) ) == "play_watch path=\"tapes/last run.replay\"", "opening a recording watches that recording" );
 	report.expect ( stock::text ( workshop::listing_kind_name ( workshop::listing_kind::OTHER ) ) == "file" && stock::text ( workshop::listing_kind_name ( workshop::listing_kind::SCENE ) ) == "scene", "and each kind has a name" );
 	report.expect ( stock::path_holds ( game, stock::path_join ( game, "art" ) ) && stock::path_holds ( game, game ) && !stock::path_holds ( game, root ) && !stock::path_holds ( game, stock::text ( stock::writer ( ).add ( game ).add ( "Two" ).get ( ) ) ), "a folder is inside the game only below it, not beside it" );
 	report.expect ( !workshop::listing_read ( stock::path_join ( game, "gone" ), found, why ) && !why.empty ( ), "a folder that is not there is refused" );
@@ -215,6 +216,67 @@ void tests::content_view_browses_the_game_folder ( check& report ) {
 
 }
 
+void tests::content_double_click_watches_a_recording ( check& report ) {
+
+	stock::text root;
+	stock::text project_file;
+	stock::text why;
+	workshop::project opened;
+
+	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	stock::text tape = stock::path_normalize ( stock::path_join ( root, "Bench/a b.replay" ) );
+	stock::text save = workshop::action_line ( "play_record_save" ).text ( "out", tape ).take ( );
+	stock::text watch = workshop::action_line ( "play_watch" ).text ( "path", tape ).take ( );
+	const char* steps [ 6 ] = { "play_start paused=true", "play_record", "play_step ticks=5", save.get ( ), "play_stop", "view_show view=content" };
+
+	shell_bench_start ( bench );
+	bench.at.game = &opened;
+	workshop::journal_add ( bench.doc, workshop::journal_create ( bench.doc ), "position" );
+	shell_bench_open ( bench );
+
+	for ( const char* step : steps ) {
+
+		workshop::shell_act ( made, step );
+		report.expect ( !made.status_wrong, made.log.back ( ).get ( ) );
+
+	}
+
+	for ( int32_t frame = 0; frame <= CONTENT_REFRESH; frame++ )
+		shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	assets_settle ( made );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	gui::node tile;
+
+	for ( const gui::node& one : made.ui.nodes )
+		if ( one.kind == gui::node_kind::TEXT && one.words.starts ( "a b." ) && one.parent != NODES_NONE && made.ui.nodes [ one.parent ].kind == gui::node_kind::TILE )
+			tile = made.ui.nodes [ one.parent ];
+
+	if ( !report.expect ( tile.kind == gui::node_kind::TILE, "the Content view shows a tile for the recording" ) )
+		return;
+
+	gui::pointer_state twice;
+
+	twice.x = tile.x + tile.width * 0.5f;
+	twice.y = tile.y + tile.height * 0.5f;
+	twice.inside = true;
+	shell_frame_point ( made, twice.x, twice.y, false );
+	shell_frame_point ( made, twice.x, twice.y, false );
+	twice.down = true;
+	twice.twice = true;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, twice );
+	shell_frame_point ( made, twice.x, twice.y, false );
+	report.expect ( made.play.watch.on && made.play.playing && made.log.back ( ).starts ( watch.get ( ) ), made.log.back ( ).get ( ) );
+	workshop::shell_act ( made, "play_stop" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::content_finder_finds_actions_entities_and_files ( check& report ) {
 
 	stock::text root;
@@ -306,6 +368,7 @@ void tests::content_tests ( suite& into ) {
 	into.add ( "content_actions_list_and_show", content_actions_list_and_show );
 	into.add ( "content_actions_take_folders_from_the_game", content_actions_take_folders_from_the_game );
 	into.add ( "content_view_browses_the_game_folder", content_view_browses_the_game_folder );
+	into.add ( "content_double_click_watches_a_recording", content_double_click_watches_a_recording );
 	into.add ( "content_finder_finds_actions_entities_and_files", content_finder_finds_actions_entities_and_files );
 
 }
