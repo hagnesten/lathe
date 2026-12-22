@@ -24,6 +24,8 @@ namespace match {
 		stock::text host_password;
 		uint8_t identity [ PACKETS_KEY_BYTES ] = { };
 		input::press_rules presses;
+		stock::text root;
+		net::level_pack level;
 
 	};
 

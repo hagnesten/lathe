@@ -71,6 +71,37 @@ void os::folder_sort ( stock::list < folder_entry >& entries ) {
 
 }
 
+bool os::folder_ready ( const stock::text& folder ) {
+
+	stock::list < stock::text > missing;
+	stock::text walk = folder;
+
+	while ( !walk.empty ( ) && !file_is_folder ( walk ) ) {
+
+		missing.push ( walk );
+
+		stock::text parent = stock::path_parent ( walk );
+
+		if ( parent == walk )
+			break;
+
+		walk = parent;
+
+	}
+
+	for ( int32_t i = missing.count ( ) - 1; i >= 0; i-- ) {
+
+		file_error made = folder_create ( missing [ i ] );
+
+		if ( made != file_error::NONE && !file_is_folder ( missing [ i ] ) )
+			return false;
+
+	}
+
+	return file_is_folder ( folder );
+
+}
+
 void os::folder_sink ( stock::list < folder_entry >& entries, int32_t from, int32_t count ) {
 
 	for ( ;; ) {

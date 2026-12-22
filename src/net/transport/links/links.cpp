@@ -13,10 +13,12 @@ void net::link_begin ( link& of, int64_t now, const link_settings& settings ) {
 	of.newest_number = 0;
 	of.received = received_window ( );
 	of.ack_pending = true;
+	of.unacked = 0;
 	of.records.clear ( );
 	of.records.resize ( ACKS_RECORDS );
 	of.rtt = rtt_state ( );
 	pace_start ( of.pace, settings.rate_start, now );
+	of.rate_most = 0;
 	reliable_start ( of.reliable_out );
 	reliable_start ( of.reliable_in );
 	of.sequenced_out = sequenced_sender ( );
@@ -197,6 +199,7 @@ void net::link_build ( link& of, int64_t now, bool messages, stock::list < uint8
 	record.size = out.count ( );
 	of.next_number++;
 	of.ack_pending = false;
+	of.unacked = 0;
 
 }
 
@@ -344,6 +347,7 @@ bool net::link_read ( link& of, const uint8_t* bytes, int32_t size, int64_t now,
 		of.newest_number = number;
 
 	of.ack_pending = of.ack_pending || !views.empty ( );
+	of.unacked++;
 	link_acks ( of, header.ack, header.ack_bits, now );
 
 	for ( const message_view& view : views ) {
@@ -428,7 +432,7 @@ void net::link_resolve ( link& of, int64_t now, const link_settings& settings ) 
 
 	}
 
-	pace_judge ( of.pace, now, rtt_value ( of.rtt ), settings.rate_least, settings.rate_most );
+	pace_judge ( of.pace, now, rtt_value ( of.rtt ), settings.rate_least, of.rate_most > 0 ? of.rate_most : settings.rate_most );
 
 	if ( now - of.rates.from >= LINKS_RATE_WINDOW ) {
 
@@ -525,6 +529,7 @@ const char* net::link_end_name ( link_end reason ) {
 		case link_end::WRONG_SERVER: return "the server does not have the expected key";
 		case link_end::WRONG_PASSWORD: return "the password is wrong";
 		case link_end::REMOVED: return "the server removed this player";
+		case link_end::OTHER_LEVEL: return "the server plays another level";
 		default: return "still open";
 
 	}

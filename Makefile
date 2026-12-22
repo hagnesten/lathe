@@ -317,6 +317,7 @@ SOURCES = \
 	src/match/feeding/feeding.cpp \
 	src/match/hosted/hosted.cpp \
 	src/match/joined/joined.cpp \
+	src/match/levels/levels.cpp \
 	src/match/metering/metering.cpp \
 	src/match/online/online.cpp \
 	src/models/fbx/ascii/ascii.cpp \
@@ -360,8 +361,10 @@ SOURCES = \
 	src/net/replication/states/states.cpp \
 	src/net/sessions/client_side/client_side.cpp \
 	src/net/sessions/delaying/delaying.cpp \
+	src/net/sessions/fetching/fetching.cpp \
 	src/net/sessions/habits/habits.cpp \
 	src/net/sessions/heirs/heirs.cpp \
+	src/net/sessions/levels/levels.cpp \
 	src/net/sessions/rights/rights.cpp \
 	src/net/sessions/rules/rules.cpp \
 	src/net/sessions/seating/seating.cpp \
@@ -731,6 +734,7 @@ SOURCES = \
 	src/tests/layouts_tests/layouts_tests.cpp \
 	src/tests/ldtk_tests/ldtk_tests.cpp \
 	src/tests/ledge_tests/ledge_tests.cpp \
+	src/tests/level_tests/level_tests.cpp \
 	src/tests/lighting_tests/lighting_tests.cpp \
 	src/tests/limbs_tests/limbs_tests.cpp \
 	src/tests/lines_tests/lines_tests.cpp \
@@ -1322,6 +1326,7 @@ HEADERS = \
 	src/match/feeding/feeding.h \
 	src/match/hosted/hosted.h \
 	src/match/joined/joined.h \
+	src/match/levels/levels.h \
 	src/match/metering/metering.h \
 	src/match/online/online.h \
 	src/models/fbx/ascii/ascii.h \
@@ -1366,8 +1371,10 @@ HEADERS = \
 	src/net/replication/states/states.h \
 	src/net/sessions/client_side/client_side.h \
 	src/net/sessions/delaying/delaying.h \
+	src/net/sessions/fetching/fetching.h \
 	src/net/sessions/habits/habits.h \
 	src/net/sessions/heirs/heirs.h \
+	src/net/sessions/levels/levels.h \
 	src/net/sessions/rights/rights.h \
 	src/net/sessions/rules/rules.h \
 	src/net/sessions/seating/seating.h \
@@ -1754,6 +1761,7 @@ HEADERS = \
 	src/tests/layouts_tests/layouts_tests.h \
 	src/tests/ldtk_tests/ldtk_tests.h \
 	src/tests/ledge_tests/ledge_tests.h \
+	src/tests/level_tests/level_tests.h \
 	src/tests/lighting_tests/lighting_tests.h \
 	src/tests/limbs_tests/limbs_tests.h \
 	src/tests/lines_tests/lines_tests.h \

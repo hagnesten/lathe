@@ -14,7 +14,8 @@ constinit const net::rule_setting net::rules_settings [ RULES_COUNT ] = {
 	{ "drawn_behind_most", "Drawn behind most", "Most milliseconds others are drawn behind for a player with an uneven connection", 0.0, 1000.0, true, &session_rules::furthest },
 	{ "rewind_most", "Rewind", "Most milliseconds a shot puts others back, 0 to never", 0.0, 1000.0, true, &session_rules::rewind },
 	{ "send_distance", "Send distance", "Meters around a player that are sent, 0 for all", 0.0, 1000000.0, false, &session_rules::distance },
-	{ "client_rate", "Client rate", "Most kilobytes a second a client is sent", 8.0, 100000.0, true, &session_rules::rate }
+	{ "client_rate", "Client rate", "Most kilobytes a second a client is sent", 8.0, 100000.0, true, &session_rules::rate },
+	{ "level_rate", "Level rate", "Most kilobytes a second a joining player is sent of a level it does not have", 8.0, 100000.0, true, &session_rules::level_rate }
 };
 
 const net::rule_setting* net::rules_find ( const char* field ) {
@@ -114,6 +115,7 @@ bool net::rules_read ( const stock::lines_document& document, int32_t line, sess
 		return true;
 
 	}
+
 	for ( int32_t at = 1; at < stock::lines_tokens ( document, line ); at += 2 ) {
 
 		const stock::lines_token* value = stock::lines_token_at ( document, line, at + 1 );
@@ -153,6 +155,7 @@ void net::rules_serve ( const session_rules& with, server_settings& out ) {
 	out.link.rate_most = static_cast < int32_t > ( with.rate * 1000.0 );
 	out.link.rate_start = stock::min ( out.link.rate_start, out.link.rate_most );
 	out.link.rate_least = stock::min ( out.link.rate_least, out.link.rate_most );
+	out.level_rate = static_cast < int32_t > ( with.level_rate * 1000.0 );
 	out.hand_over = with.hand_over > 0.0;
 	out.snapshot_every = static_cast < int32_t > ( with.every );
 	out.relevance = static_cast < float > ( with.distance );

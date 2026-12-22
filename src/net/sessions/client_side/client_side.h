@@ -11,6 +11,7 @@
 #include "net/sessions/seating/seating.h"
 #include "net/sessions/rights/rights.h"
 #include "net/sessions/heirs/heirs.h"
+#include "net/sessions/levels/levels.h"
 #include "net/replication/mirror/mirror.h"
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
@@ -88,6 +89,7 @@ namespace net {
 		rights_held rights;
 		heir_keeping heir;
 		next_host next;
+		level_pack level;
 		double step = 0.0;
 		int32_t snapshot_every = 1;
 		input::moment_rules moments;

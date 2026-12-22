@@ -91,6 +91,8 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	state.play.remembering = false;
 	state.online.given = &state;
 	state.online.dress = player_dress;
+	state.online.load = player_scene;
+	state.online.game.root = state.folder;
 	state.online.alone = &state.play;
 	state.online.game.modules.clear ( );
 	state.online.game.modules.push ( state.module.entry );
@@ -144,6 +146,39 @@ bool ship::player_load ( const stock::text& folder, const stock::text& name, sto
 	why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
 
 	return false;
+
+}
+
+bool ship::player_scene ( void* given, const stock::text& scene, stock::list < uint8_t >& world, stock::text& why ) {
+
+	const player_state& state = *static_cast < const player_state* > ( given );
+	world::world authored;
+	world::schedule plan;
+	code::module_host host;
+	world::scene_set set;
+	stock::list < uint8_t > bytes;
+	stock::text problem;
+
+	world::world_start ( authored );
+	code::module_host_start ( host, authored, plan );
+
+	bool fine = code::module_register ( host, state.module.entry, why ) && player_load ( state.folder, scene, bytes, why );
+
+	if ( fine ) {
+
+		world::scenes_start ( set, 1 );
+		fine = world::scenes_load ( authored, set, scene.get ( ), reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), problem ) != SCENE_NONE;
+
+		if ( fine )
+			world::binary_write ( authored, world );
+		else
+			why = stock::writer ( ).add ( scene ).add ( ", " ).add ( problem ).take ( );
+
+	}
+
+	code::module_host_stop ( host );
+
+	return fine;
 
 }
 

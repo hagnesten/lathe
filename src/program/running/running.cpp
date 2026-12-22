@@ -66,7 +66,13 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 	} else if ( state->game.server || option_given ( arguments, "--serve" ) ) {
 
-		result = dedicated_serve ( arguments, state->game.name, state->online.game );
+		net::level_pack level;
+		const char* named = option_value ( arguments, "--level" );
+
+		if ( ( named && !match::level_make ( state->folder, stock::text ( named ), level, why ) ) || !match::online_level ( state->online, level ) )
+			dedicated_fail ( "the level cannot be served", why.empty ( ) ? state->online.problem : why );
+		else
+			result = dedicated_serve ( arguments, state->game.name, state->online.going );
 
 	} else if ( running_online ( *state, arguments, why ) ) {
 
@@ -101,6 +107,7 @@ bool program::running_online ( ship::player_state& state, const stock::list < st
 	wish.password = stock::text ( option_value ( arguments, "--password" ) );
 	wish.port = at.port;
 	wish.only_here = !os::address_is_every ( at );
+	wish.level = stock::text ( option_value ( arguments, "--level" ) );
 	state.online.metered = option_given ( arguments, "--meter" );
 
 	const char* port = option_value ( arguments, "--feed" );

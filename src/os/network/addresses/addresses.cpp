@@ -458,6 +458,12 @@ os::net_address os::address_loopback ( address_family family, uint16_t port ) {
 
 }
 
+os::net_address os::address_toward ( const net_address& peer ) {
+
+	return address_is_loopback ( peer ) ? address_loopback ( peer.family, 0 ) : address_every ( peer.family, 0 );
+
+}
+
 os::net_address os::address_moved ( const net_address& from, uint16_t port ) {
 
 	net_address made = from;

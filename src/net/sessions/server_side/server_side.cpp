@@ -5,6 +5,8 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/ciphers/sealing/sealing.h"
+#include "stock/strings/paths/paths.h"
+#include "os/files/files/files.h"
 
 bool net::server_side_open ( server_side& of, world::world& in, world::schedule& plan, const server_settings& settings, const os::net_address* at, wire_hub* hub, stock::text& why ) {
 
@@ -34,7 +36,7 @@ bool net::server_side_open ( server_side& of, world::world& in, world::schedule&
 	int32_t places = stock::max ( settings.players, 1 ) + stock::max ( settings.watchers, 0 );
 	link_settings linking = settings.link;
 
-	linking.links_most = places + SEATING_LINKS_SPARE;
+	linking.links_most = places + SEATING_LINKS_SPARE + ( settings.level.files.empty ( ) ? 0 : LEVELS_FETCHERS_MOST );
 
 	if ( !( hub ? endpoint_open_hub ( of.link, linking, *hub, why ) : endpoint_open_socket ( of.link, linking, *at, why ) ) )
 		return false;
@@ -179,6 +181,8 @@ void net::server_side_doors ( server_side& of, int64_t now ) {
 				server_side_message ( of, of.doors [ at ].seat, got.bytes );
 			else if ( of.doors [ at ].state == door_state::WAITING )
 				server_side_ask ( of, at, got.bytes, now );
+			else if ( of.doors [ at ].state == door_state::FETCHING )
+				server_side_piece ( of, at, got.bytes, now );
 
 		}
 
@@ -247,6 +251,14 @@ void net::server_side_ask ( server_side& of, int32_t at, const stock::list < uin
 
 	}
 
+	if ( given.fetching || !stock::bytes_equal ( given.level, of.settings.level.hash, SHA256_SIZE ) ) {
+
+		server_side_offer ( of, at, given.fetching, now );
+
+		return;
+
+	}
+
 	int32_t slot = known >= 0 ? known : server_side_seat ( of, given.watching );
 
 	if ( slot >= 0 ) {
@@ -260,6 +272,66 @@ void net::server_side_ask ( server_side& of, int32_t at, const stock::list < uin
 
 	one.why = link_end::DENIED_FULL;
 	one.due = now;
+
+}
+
+void net::server_side_offer ( server_side& of, int32_t at, bool fetching, int64_t now ) {
+
+	door& one = of.doors [ at ];
+	int32_t fetchers = 0;
+
+	for ( const door& other : of.doors )
+		fetchers += other.state == door_state::FETCHING ? 1 : 0;
+
+	if ( fetching && ( fetchers >= LEVELS_FETCHERS_MOST || of.settings.level.files.empty ( ) ) ) {
+
+		one.why = link_end::DENIED_FULL;
+		one.due = now;
+
+		return;
+
+	}
+
+	of.scratch.clear ( );
+	levels_write ( of.settings.level, of.scratch );
+	endpoint_send ( of.link, at, channel::RELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
+	one.state = fetching ? door_state::FETCHING : door_state::TOLD;
+	one.due = now + SEATING_PATIENCE;
+
+	if ( fetching )
+		endpoint_rate ( of.link, at, of.settings.level_rate );
+
+}
+
+void net::server_side_piece ( server_side& of, int32_t at, const stock::list < uint8_t >& bytes, int64_t now ) {
+
+	door& one = of.doors [ at ];
+	const reliable_sender& waiting = endpoint_link ( of.link, at )->reliable_out;
+	stock::pack_reader reader ( bytes.data ( ), bytes.count ( ) );
+	uint8_t piece [ LEVELS_PIECE ];
+	level_place where;
+	os::file from;
+	int64_t got = 0;
+
+	if ( !levels_ask_read ( reader, of.settings.level, where ) || waiting.backlog.count ( ) - waiting.backlog_read > CHANNELS_WINDOW ) {
+
+		one = door ( );
+		endpoint_disconnect ( of.link, at, now );
+
+		return;
+
+	}
+
+	int32_t size = levels_piece_size ( of.settings.level, where );
+
+	if ( from.open ( stock::path_join ( of.settings.root, of.settings.level.files [ where.file ].path ), os::file_mode::READ ) != os::file_error::NONE || from.read_at ( where.at, piece, size, got ) != os::file_error::NONE || got != size )
+		return;
+
+	of.scratch.clear ( );
+	levels_piece_write ( where, piece, size, of.scratch );
+	endpoint_send ( of.link, at, channel::RELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
+	of.level_sent += size;
+	one.due = now + SEATING_PATIENCE;
 
 }
 

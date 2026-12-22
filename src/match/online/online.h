@@ -9,6 +9,8 @@
 #include "match/hosted/hosted.h"
 #include "match/joined/joined.h"
 #include "match/metering/metering.h"
+#include "match/levels/levels.h"
+#include "net/sessions/fetching/fetching.h"
 
 #define ONLINE_HEIR_WAIT 3000000000ll
 
@@ -22,6 +24,7 @@ namespace match {
 		stock::text password;
 		int32_t port = LATHE_ONLINE_PORT;
 		bool only_here = false;
+		stock::text level;
 
 	};
 
@@ -31,6 +34,12 @@ namespace match {
 		play::play_state* alone = nullptr;
 		void* given = nullptr;
 		void ( *dress ) ( void* given, play::play_state& play ) = nullptr;
+		bool ( *load ) ( void* given, const stock::text& scene, stock::list < uint8_t >& world, stock::text& why ) = nullptr;
+		match_game going;
+		net::level_fetch* fetch = nullptr;
+		net::level_pack offered;
+		stock::list < int32_t > missing;
+		bool tried_level = false;
 		hosted* served = nullptr;
 		joined* player = nullptr;
 		joined* before = nullptr;
@@ -63,6 +72,14 @@ namespace match {
 	bool online_host ( online& of, const os::net_address& at, int64_t now );
 
 	bool online_join ( online& of, const join_wish& wish, int64_t now );
+
+	bool online_level ( online& of, const net::level_pack& level );
+
+	bool online_offered ( online& of, int64_t now );
+
+	void online_fetch ( online& of, int64_t now );
+
+	void online_fetching ( online& of, int64_t now );
 
 	bool online_connect ( online& of, int64_t now );
 

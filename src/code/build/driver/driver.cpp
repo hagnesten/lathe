@@ -47,7 +47,7 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 
 	}
 
-	if ( !build_make_folder ( asked.folder ) ) {
+	if ( !os::folder_ready ( asked.folder ) ) {
 
 		out.report.add ( problem_level::ERROR, asked.folder.get ( ), 0, 0, "cannot make the build folder" );
 
@@ -565,37 +565,6 @@ bool code::build_gather_folder ( const stock::text& folder, build_request& into 
 	into.includes.push ( folder );
 
 	return true;
-
-}
-
-bool code::build_make_folder ( const stock::text& folder ) {
-
-	stock::list < stock::text > missing;
-	stock::text walk = folder;
-
-	while ( !walk.empty ( ) && !os::file_is_folder ( walk ) ) {
-
-		missing.push ( walk );
-
-		stock::text parent = stock::path_parent ( walk );
-
-		if ( parent == walk )
-			break;
-
-		walk = parent;
-
-	}
-
-	for ( int32_t i = missing.count ( ) - 1; i >= 0; i-- ) {
-
-		os::file_error made = os::folder_create ( missing [ i ] );
-
-		if ( made != os::file_error::NONE && !os::file_is_folder ( missing [ i ] ) )
-			return false;
-
-	}
-
-	return os::file_is_folder ( folder );
 
 }
 

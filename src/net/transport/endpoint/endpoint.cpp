@@ -257,6 +257,14 @@ void net::endpoint_take ( endpoint& of, const uint8_t* bytes, int32_t size, cons
 	of.counters.malformed += one.counters.malformed - malformed;
 	of.counters.forged += one.counters.forged - forged;
 
+	if ( one.state == link_state::CONNECTED && one.ack_pending && one.unacked >= ACKS_BITS / 2 ) {
+
+		link_build ( one, now, false, of.scratch );
+		endpoint_put ( of, one.peer, of.scratch.data ( ), of.scratch.count ( ), now );
+		link_note_sent ( one, now, of.scratch.count ( ) );
+
+	}
+
 	if ( one.state == link_state::ENDED && one.ended == link_end::DISCONNECTED ) {
 
 		one.state = link_state::CONNECTED;
@@ -720,6 +728,12 @@ bool net::endpoint_draw ( endpoint& of, void* into, int32_t size ) {
 	}
 
 	return true;
+
+}
+
+void net::endpoint_rate ( endpoint& of, int32_t index, int32_t most ) {
+
+	of.links [ index ].rate_most = most;
 
 }
 

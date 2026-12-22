@@ -1,5 +1,6 @@
 #include "ship/bundle/bundle.h"
 #include "ship/player/player.h"
+#include "match/levels/levels.h"
 #include "code/build/driver/driver.h"
 #include "models/loading/loading.h"
 #include "maps/loading/loading.h"
@@ -59,7 +60,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	}
 
-	if ( !os::file_is_folder ( asked.out ) && !code::build_make_folder ( asked.out ) )
+	if ( !os::folder_ready ( asked.out ) )
 		return ship_fail ( result, "cannot make the folder ", asked.out );
 
 	game_manifest game;
@@ -129,7 +130,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	}
 
-	if ( !ship_files ( asked, scene_text, result ) )
+	if ( !ship_files ( asked, scene_text, result ) || !ship_levels ( asked, result ) )
 		return false;
 
 	stock::lines_writer written;
@@ -199,6 +200,38 @@ void ship::ship_scene_files ( const stock::text& scene, stock::list < stock::tex
 
 }
 
+bool ship::ship_levels ( const ship_request& asked, ship_result& result ) {
+
+	stock::list < os::folder_entry > entries;
+	stock::text levels = stock::path_join ( asked.content, stock::text ( BUNDLE_LEVELS ) );
+
+	if ( asked.content.empty ( ) || !os::file_is_folder ( levels ) )
+		return true;
+
+	if ( os::folder_list ( levels, entries ) != os::file_error::NONE )
+		return ship_fail ( result, "cannot read the folder ", levels );
+
+	for ( const os::folder_entry& one : entries ) {
+
+		net::level_pack level;
+		stock::text why;
+
+		if ( !one.folder )
+			continue;
+
+		if ( !match::level_make ( asked.content, one.name, level, why ) )
+			return ship_fail ( result, "a level cannot be shipped: ", why );
+
+		for ( const net::level_file& file : level.files )
+			if ( !os::folder_ready ( stock::path_parent ( stock::path_join ( asked.out, file.path ) ) ) || !ship_copy ( stock::path_join ( asked.content, file.path ), asked.out, file.path, result ) )
+				return ship_fail ( result, "cannot ship the level's file ", file.path );
+
+	}
+
+	return true;
+
+}
+
 bool ship::ship_style ( const ship_request& asked, game_manifest& game, ship_result& result ) {
 
 	stock::list < uint8_t > bytes;
@@ -230,7 +263,7 @@ bool ship::ship_style ( const ship_request& asked, game_manifest& game, ship_res
 		if ( !os::file_exists ( from ) )
 			return ship_fail ( result, "the style sheet names a font that is not there: ", from );
 
-		if ( !os::file_is_folder ( folder ) && !code::build_make_folder ( folder ) )
+		if ( !os::folder_ready ( folder ) )
 			return ship_fail ( result, "cannot make the folder ", folder );
 
 		if ( !ship_copy ( from, asked.out, font.path, result ) )
@@ -252,7 +285,7 @@ bool ship::ship_strings ( const ship_request& asked, game_manifest& game, ship_r
 	if ( os::folder_list ( asked.strings, found ) != os::file_error::NONE )
 		return ship_fail ( result, "there is no string table folder ", asked.strings );
 
-	if ( !os::file_is_folder ( folder ) && !code::build_make_folder ( folder ) )
+	if ( !os::folder_ready ( folder ) )
 		return ship_fail ( result, "cannot make the folder ", folder );
 
 	for ( const os::folder_entry& entry : found ) {
@@ -306,7 +339,7 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 
 		}
 
-		if ( !os::file_is_folder ( folder ) && !code::build_make_folder ( folder ) )
+		if ( !os::folder_ready ( folder ) )
 			return ship_fail ( result, "cannot make the folder ", folder );
 
 		if ( !ship_copy ( from, asked.out, relative, result ) )
@@ -328,7 +361,7 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 
 			stock::text place = stock::path_parent ( stock::path_join ( asked.out, near ) );
 
-			if ( ( !os::file_is_folder ( place ) && !code::build_make_folder ( place ) ) || !ship_copy ( stock::path_join ( asked.content, near ), asked.out, near, result ) )
+			if ( !os::folder_ready ( place ) || !ship_copy ( stock::path_join ( asked.content, near ), asked.out, near, result ) )
 				return ship_fail ( result, model ? "cannot ship the file the model needs: " : "cannot ship the file it needs: ", near );
 
 		}

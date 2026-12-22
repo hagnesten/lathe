@@ -1270,7 +1270,8 @@ namespace lathe {
 		NETWORK_END_STRANGER = 6,
 		NETWORK_END_FAILED = 7,
 		NETWORK_END_PASSWORD = 8,
-		NETWORK_END_REMOVED = 9
+		NETWORK_END_REMOVED = 9,
+		NETWORK_END_LEVEL = 10
 
 	};
 
@@ -1289,6 +1290,9 @@ namespace lathe {
 		bool watching = false;
 		bool spare [ 2 ] = { };
 		uint32_t ended = NETWORK_END_NONE;
+		int64_t level_files = 0;
+		int64_t level_bytes = 0;
+		int64_t level_got = 0;
 
 	};
 
@@ -1396,7 +1400,8 @@ namespace lathe {
 		WATCH,
 		LEAVE,
 		STEADY,
-		METER
+		METER,
+		FETCH
 
 	};
 
@@ -1409,6 +1414,7 @@ namespace lathe {
 		bool only_here = false;
 		int32_t delay = 0;
 		bool shown = false;
+		const char* level = nullptr;
 
 	};
 
@@ -2351,11 +2357,12 @@ namespace lathe {
 
 		context* at = nullptr;
 
-		void host ( int32_t port = LATHE_ONLINE_PORT, bool only_here = false, const char* password = nullptr ) const {
+		void host ( int32_t port = LATHE_ONLINE_PORT, bool only_here = false, const char* password = nullptr, const char* level = nullptr ) const {
 
 			online_request made;
 
 			made.act = online_act::HOST;
+			made.level = level;
 			made.port = port;
 			made.only_here = only_here;
 			made.password = password;
@@ -2381,6 +2388,15 @@ namespace lathe {
 			made.act = online_act::WATCH;
 			made.address = address;
 			made.password = password;
+			ask ( made );
+
+		}
+
+		void fetch ( ) const {
+
+			online_request made;
+
+			made.act = online_act::FETCH;
 			ask ( made );
 
 		}

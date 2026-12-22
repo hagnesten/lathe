@@ -7,11 +7,13 @@ void net::seating_write ( const join_message& given, stock::pack_writer& out ) {
 	out.u8 ( MESSAGES_JOIN );
 	out.flag ( given.watching );
 	out.flag ( given.returning );
+	out.flag ( given.fetching );
 
 	if ( given.returning )
 		out.raw ( given.ticket, SEATING_TICKET_BYTES );
 
 	out.raw ( given.proof, SHA256_SIZE );
+	out.raw ( given.level, SHA256_SIZE );
 	out.finish ( );
 
 }
@@ -23,11 +25,12 @@ bool net::seating_read ( stock::pack_reader& in, join_message& out ) {
 
 	out.watching = in.flag ( );
 	out.returning = in.flag ( );
+	out.fetching = in.flag ( );
 
 	if ( out.returning && !in.raw ( out.ticket, SEATING_TICKET_BYTES ) )
 		return false;
 
-	return in.raw ( out.proof, SHA256_SIZE ) && !in.failed;
+	return in.raw ( out.proof, SHA256_SIZE ) && in.raw ( out.level, SHA256_SIZE );
 
 }
 

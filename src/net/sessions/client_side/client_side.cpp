@@ -16,9 +16,7 @@ bool net::client_side_open ( client_side& of, world::world& in, world::schedule&
 	of.open = false;
 	of.welcomed = false;
 
-	os::net_address here = os::address_is_loopback ( server ) ? os::address_loopback ( server.family, 0 ) : os::address_every ( server.family, 0 );
-
-	if ( !( hub ? endpoint_open_hub ( of.link, settings.link, *hub, why ) : endpoint_open_socket ( of.link, settings.link, here, why ) ) )
+	if ( !( hub ? endpoint_open_hub ( of.link, settings.link, *hub, why ) : endpoint_open_socket ( of.link, settings.link, os::address_toward ( server ), why ) ) )
 		return false;
 
 	if ( settings.simulate )
@@ -266,6 +264,16 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 	}
 
+	if ( bytes [ 0 ] == MESSAGES_LEVEL && !of.welcomed ) {
+
+		of.ended = levels_read ( reader, of.level ) ? link_end::OTHER_LEVEL : link_end::DISCONNECTED;
+		of.problem = stock::text ( link_end_name ( of.ended ) );
+		endpoint_disconnect ( of.link, 0, now );
+
+		return;
+
+	}
+
 	if ( bytes [ 0 ] == MESSAGES_REFUSED ) {
 		if ( seating_refuse_read ( reader, of.ended ) ) {
 
@@ -334,14 +342,12 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 void net::client_side_heir ( client_side& of, stock::pack_reader& in ) {
 
-	const os::net_address& server = endpoint_link ( of.link, 0 )->peer;
-	os::net_address here = os::address_is_loopback ( server ) ? os::address_loopback ( server.family, 0 ) : os::address_every ( server.family, 0 );
 	heir_door made;
 
 	if ( !of.settings.may_host || !heirs_copy_read ( in, of.heir.copy ) || os::udp_is_open ( of.heir.place ) )
 		return;
 
-	if ( !endpoint_draw ( of.link, of.heir.secret, PACKETS_KEY_BYTES ) || os::udp_open ( of.heir.place, here ) != os::socket_error::NONE || os::udp_local ( of.heir.place, of.heir.at ) != os::socket_error::NONE )
+	if ( !endpoint_draw ( of.link, of.heir.secret, PACKETS_KEY_BYTES ) || os::udp_open ( of.heir.place, os::address_toward ( endpoint_link ( of.link, 0 )->peer ) ) != os::socket_error::NONE || os::udp_local ( of.heir.place, of.heir.at ) != os::socket_error::NONE )
 		return;
 
 	made.port = of.heir.at.port;

@@ -38,7 +38,8 @@ namespace net {
 		DENIED_VERSION,
 		WRONG_SERVER,
 		WRONG_PASSWORD,
-		REMOVED
+		REMOVED,
+		OTHER_LEVEL
 
 	};
 
@@ -119,9 +120,11 @@ namespace net {
 		uint64_t newest_number = 0;
 		received_window received;
 		bool ack_pending = false;
+		int32_t unacked = 0;
 		stock::list < sent_record > records;
 		rtt_state rtt;
 		pace_state pace;
+		int32_t rate_most = 0;
 		reliable_sender reliable_out;
 		reliable_receiver reliable_in;
 		sequenced_sender sequenced_out;

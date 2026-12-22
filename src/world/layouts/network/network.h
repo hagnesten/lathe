@@ -46,7 +46,10 @@ namespace world {
 		ROWS_FIELD ( lathe::network, joining ),
 		ROWS_FIELD ( lathe::network, watching ),
 		ROWS_FIELD ( lathe::network, spare, .spare = true ),
-		ROWS_FIELD ( lathe::network, ended )
+		ROWS_FIELD ( lathe::network, ended ),
+		ROWS_FIELD ( lathe::network, level_files ),
+		ROWS_FIELD ( lathe::network, level_bytes ),
+		ROWS_FIELD ( lathe::network, level_got )
 
 	};
 

@@ -86,6 +86,9 @@ void net::ticking_network ( world::world& in, const network_facts& facts ) {
 	cell [ 40 ] = facts.joining ? 1 : 0;
 	cell [ 41 ] = facts.watching ? 1 : 0;
 	stock::bytes_copy ( cell + 44, &facts.ended, 4 );
+	stock::bytes_copy ( cell + 48, &facts.level_files, 8 );
+	stock::bytes_copy ( cell + 56, &facts.level_bytes, 8 );
+	stock::bytes_copy ( cell + 64, &facts.level_got, 8 );
 
 }
 

@@ -27,6 +27,8 @@ bool match::hosted_open ( hosted& of, const match_game& game, const net::sim_set
 	net::rules_serve ( game.rules, serving );
 	serving.password = game.password;
 	serving.host_password = game.host_password;
+	serving.root = game.root;
+	serving.level = game.level;
 	stock::bytes_copy ( serving.link.identity, game.identity, PACKETS_KEY_BYTES );
 	serving.simulate = hosted_simulated ( conditions );
 	serving.conditions = conditions;

@@ -52,6 +52,7 @@ void match::online_hear ( void* given, const lathe::online_request& one ) {
 	wish.password = stock::text ( one.password ? one.password : "" );
 	wish.port = one.port;
 	wish.only_here = one.only_here;
+	wish.level = stock::text ( one.level ? one.level : "" );
 
 }
 
@@ -61,9 +62,10 @@ bool match::online_host ( online& of, const os::net_address& at, int64_t now ) {
 
 	online_leave ( of, lathe::NETWORK_END_LEFT, now );
 	of.served = stock::create < hosted > ( stock::memory_tag::NET );
-	own.password = of.game.password;
+	own.password = of.going.password;
+	stock::bytes_copy ( own.asked.level, of.going.level.hash, SHA256_SIZE );
 
-	if ( hosted_open ( *of.served, of.game, net::sim_settings ( ), &at, nullptr, of.problem ) ) {
+	if ( hosted_open ( *of.served, of.going, net::sim_settings ( ), &at, nullptr, of.problem ) ) {
 
 		own.server = hosted_door ( *of.served );
 
@@ -80,7 +82,7 @@ bool match::online_host ( online& of, const os::net_address& at, int64_t now ) {
 
 bool match::online_join ( online& of, const join_wish& wish, int64_t now ) {
 
-	if ( of.player )
+	if ( of.player || of.fetch )
 		online_leave ( of, lathe::NETWORK_END_LEFT, now );
 
 	of.problem = stock::text ( );
@@ -101,6 +103,115 @@ bool match::online_join ( online& of, const join_wish& wish, int64_t now ) {
 
 }
 
+bool match::online_level ( online& of, const net::level_pack& level ) {
+
+	of.going = of.game;
+	of.going.level = level;
+
+	return level.files.empty ( ) || ( of.load && of.load ( of.given, net::levels_scene ( level.name ), of.going.world, of.problem ) );
+
+}
+
+bool match::online_offered ( online& of, int64_t now ) {
+
+	net::client_side& session = of.player->session;
+
+	if ( session.ended != net::link_end::OTHER_LEVEL )
+		return false;
+
+	of.offered = stock::move ( session.level );
+	of.missing.clear ( );
+
+	bool fits = level_check ( of.game.root, of.offered, of.missing, of.problem );
+	bool asks = fits && ( of.tried_level || of.playing || !of.missing.empty ( ) );
+
+	of.tried_level = true;
+
+	if ( !fits )
+		of.missing.clear ( );
+
+	if ( !fits || asks || !online_level ( of, of.offered ) ) {
+
+		online_leave ( of, asks ? lathe::NETWORK_END_LEVEL : lathe::NETWORK_END_FAILED, now );
+
+		return true;
+
+	}
+
+	joined_close ( *of.player, now );
+	stock::destroy ( of.player );
+	of.player = nullptr;
+	stock::bytes_copy ( of.door.asked.level, of.offered.hash, SHA256_SIZE );
+
+	if ( !online_connect ( of, now ) )
+		online_leave ( of, lathe::NETWORK_END_FAILED, now );
+
+	return true;
+
+}
+
+void match::online_fetch ( online& of, int64_t now ) {
+
+	if ( of.offered.files.empty ( ) || of.player || of.fetch )
+		return;
+
+	net::link_settings linking;
+
+	stock::bytes_copy ( linking.server_key, of.door.key, PACKETS_KEY_BYTES );
+	of.fetch = stock::create < net::level_fetch > ( stock::memory_tag::NET );
+	of.fetch->wanted = of.offered;
+	of.fetch->missing = of.missing;
+	of.fetch->password = of.door.password;
+	of.fetch->root = of.game.root;
+	of.ended = lathe::NETWORK_END_NONE;
+
+	if ( level_mark ( of.game.root, of.offered.name ) )
+		net::fetching_open ( *of.fetch, linking, of.door.server, nullptr, now );
+	else
+		net::fetching_fail ( *of.fetch, stock::text ( "the game's levels folder cannot be written to" ) );
+
+}
+
+void match::online_fetching ( online& of, int64_t now ) {
+
+	net::level_fetch& from = *of.fetch;
+
+	net::fetching_update ( from, now );
+
+	if ( from.state == net::fetch_state::FAILED ) {
+
+		of.problem = from.problem;
+		online_leave ( of, from.ended == net::link_end::NONE ? lathe::NETWORK_END_FAILED : online_end_of ( from.ended ), now );
+
+		return;
+
+	}
+
+	online_tell ( of );
+
+	if ( from.state != net::fetch_state::DONE )
+		return;
+
+	join_wish door = of.door;
+
+	stock::destroy ( of.fetch );
+	of.fetch = nullptr;
+	of.missing.clear ( );
+	stock::bytes_copy ( door.asked.level, of.offered.hash, SHA256_SIZE );
+
+	if ( online_level ( of, of.offered ) ) {
+
+		online_join ( of, door, now );
+
+		return;
+
+	}
+
+	of.ended = lathe::NETWORK_END_FAILED;
+	online_tell ( of );
+
+}
+
 bool match::online_connect ( online& of, int64_t now ) {
 
 	of.player = stock::create < joined > ( stock::memory_tag::NET );
@@ -118,7 +229,7 @@ bool match::online_connect ( online& of, int64_t now ) {
 
 	online_listen ( of, own );
 
-	if ( !joined_open ( *of.player, of.game, net::sim_settings ( ), of.door, nullptr, now, of.problem ) )
+	if ( !joined_open ( *of.player, of.going, net::sim_settings ( ), of.door, nullptr, now, of.problem ) )
 		return false;
 
 	of.player->session.settings.delay_chosen = of.steady;
@@ -180,7 +291,7 @@ void match::online_wait ( online& of, int64_t now ) {
 bool match::online_take_over ( online& of, bool left, int64_t now ) {
 
 	net::heir_keeping& kept = of.before->session.heir;
-	match_game going = of.game;
+	match_game going = of.going;
 	os::net_address at = kept.at;
 
 	net::heirs_world ( kept.copy, going.world );
@@ -205,7 +316,7 @@ void match::online_leave ( online& of, lathe::network_end why, int64_t now ) {
 
 	bool played = of.playing;
 
-	if ( !of.player && !of.served && !of.before )
+	if ( !of.player && !of.served && !of.before && !of.fetch )
 		return;
 
 	online_drop ( of, now );
@@ -229,6 +340,9 @@ void match::online_update ( online& of, int64_t now, const input::device_frame* 
 
 	}
 
+	if ( of.fetch )
+		online_fetching ( of, now );
+
 	if ( !of.player )
 		return;
 
@@ -243,7 +357,7 @@ void match::online_update ( online& of, int64_t now, const input::device_frame* 
 
 	if ( online_over ( of, why ) ) {
 
-		if ( online_return ( of, why, now ) )
+		if ( online_offered ( of, now ) || online_return ( of, why, now ) )
 			return;
 
 		if ( of.player && of.problem.empty ( ) )
@@ -286,6 +400,14 @@ void match::online_grant ( online& of, int64_t now ) {
 
 	}
 
+	if ( wish.act == lathe::online_act::FETCH ) {
+
+		online_fetch ( of, now );
+
+		return;
+
+	}
+
 	bool hosting = wish.act == lathe::online_act::HOST;
 	bool fine = hosting ? wish.port >= 0 && wish.port <= 65535 : os::address_parse ( wish.address.get ( ), at );
 
@@ -299,10 +421,25 @@ void match::online_grant ( online& of, int64_t now ) {
 
 	}
 
+	net::level_pack level;
+
+	of.missing.clear ( );
+	of.offered = net::level_pack ( );
+	of.tried_level = false;
+
+	if ( ( !wish.level.empty ( ) && !level_make ( of.game.root, wish.level, level, of.problem ) ) || !online_level ( of, level ) ) {
+
+		of.ended = lathe::NETWORK_END_FAILED;
+		online_tell ( of );
+
+		return;
+
+	}
+
 	if ( hosting ) {
 
 		at.port = static_cast < uint16_t > ( wish.port );
-		of.game.password = wish.password;
+		of.going.password = wish.password;
 		online_host ( of, at, now );
 
 		return;
@@ -343,8 +480,14 @@ void match::online_tell ( online& of ) {
 	if ( of.playing || !of.alone->in )
 		return;
 
-	facts.joining = of.player != nullptr;
+	facts.joining = of.player || of.fetch;
 	facts.ended = of.ended;
+	facts.level_files = of.missing.count ( );
+
+	for ( int32_t one : of.missing )
+		facts.level_bytes += of.offered.files [ one ].size;
+
+	facts.level_got = of.fetch ? net::fetching_got ( *of.fetch ) : 0;
 	net::ticking_network ( *of.alone->in, facts );
 
 }
@@ -413,6 +556,14 @@ void match::online_drop ( online& of, int64_t now ) {
 	if ( of.before )
 		stock::destroy ( of.before );
 
+	if ( of.fetch ) {
+
+		net::endpoint_close ( of.fetch->link, now );
+		stock::destroy ( of.fetch );
+
+	}
+
+	of.fetch = nullptr;
 	of.player = nullptr;
 	of.before = nullptr;
 	of.served = nullptr;
@@ -445,6 +596,9 @@ lathe::network_end match::online_end_of ( net::link_end why ) {
 
 		case net::link_end::REMOVED:
 			return lathe::NETWORK_END_REMOVED;
+
+		case net::link_end::OTHER_LEVEL:
+			return lathe::NETWORK_END_LEVEL;
 
 		case net::link_end::WRONG_SERVER:
 			return lathe::NETWORK_END_STRANGER;

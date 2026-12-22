@@ -12,6 +12,7 @@
 #include "net/sessions/rights/rights.h"
 #include "net/sessions/delaying/delaying.h"
 #include "net/sessions/heirs/heirs.h"
+#include "net/sessions/levels/levels.h"
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
@@ -35,6 +36,9 @@ namespace net {
 		int64_t held = 0;
 		stock::text password;
 		stock::text host_password;
+		stock::text root;
+		level_pack level;
+		int32_t level_rate = 0;
 		int32_t snapshot_every = 1;
 		bool hand_over = false;
 		float relevance = 0.0f;
@@ -92,6 +96,7 @@ namespace net {
 		stock::list < odd_timing > odd;
 		uint8_t host_ticket [ SEATING_TICKET_BYTES ] = { };
 		bool host_expected = false;
+		int64_t level_sent = 0;
 		int32_t host_slot = HEIRS_NOBODY;
 		heir_sending heir;
 		stock::list < door > doors;
@@ -122,6 +127,10 @@ namespace net {
 	void server_side_doors ( server_side& of, int64_t now );
 
 	void server_side_ask ( server_side& of, int32_t at, const stock::list < uint8_t >& bytes, int64_t now );
+
+	void server_side_offer ( server_side& of, int32_t at, bool fetching, int64_t now );
+
+	void server_side_piece ( server_side& of, int32_t at, const stock::list < uint8_t >& bytes, int64_t now );
 
 	int32_t server_side_seat ( const server_side& of, bool watching );
 

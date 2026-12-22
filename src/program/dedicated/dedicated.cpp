@@ -5,6 +5,10 @@
 #include "os/process/stopping/stopping.h"
 #include "os/time/clock/clock.h"
 #include "world/binary/binary.h"
+#include "workshop/hub/hub.h"
+#include "match/levels/levels.h"
+#include "code/build/driver/driver.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
@@ -38,7 +42,7 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 
 	if ( !option_value ( arguments, "--project" ) ) {
 
-		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--feed port] [--ticks n]" ) );
+		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--ticks n]" ) );
 
 		return 1;
 
@@ -46,8 +50,14 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 
 	doing_state state;
 	stock::writer opened;
+	stock::text scene ( option_value ( arguments, "--scene" ) );
+	stock::text level ( option_value ( arguments, "--level" ) );
+	stock::text root = workshop::hub_place ( code::build_absolute ( stock::text ( option_value ( arguments, "--project" ) ) ), stock::text ( ) );
 
-	if ( !doing_project ( state, arguments, option_value ( arguments, "--scene" ), "server", opened ) ) {
+	if ( !level.empty ( ) )
+		scene = stock::path_join ( root, net::levels_scene ( level ) );
+
+	if ( !doing_project ( state, arguments, scene.empty ( ) ? nullptr : scene.get ( ), "server", opened ) ) {
 
 		os::console_error ( opened.get ( ), opened.size ( ) );
 		doing_close ( state );
@@ -67,7 +77,15 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 	game.time = state.opened.time;
 	game.rules = state.opened.online;
 
-	int32_t code = dedicated_serve ( arguments, state.opened.name, game );
+	game.root = root;
+
+	stock::text why;
+	int32_t code = 1;
+
+	if ( level.empty ( ) || match::level_make ( root, level, game.level, why ) )
+		code = dedicated_serve ( arguments, state.opened.name, game );
+	else
+		dedicated_fail ( "the level cannot be served", why );
 
 	doing_close ( state );
 
@@ -123,6 +141,10 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 		stock::writer said;
 
 		said.add ( "lathe: serving " ).add ( name.empty ( ) ? "the game" : name.get ( ) ).add ( " on " ).add ( os::address_print ( net::endpoint_address ( made->server.link ) ) );
+
+		if ( !game.level.name.empty ( ) )
+			said.add ( ", level " ).add ( game.level.name ).letter ( ',' );
+
 		said.add ( " at " ).fixed ( 1.0 / made->server.step, 2 ).add ( " ticks a second for up to " ).number ( made->server.settings.players ).add ( " players\n" );
 		os::console_write ( said.get ( ), said.size ( ) );
 		code = dedicated_loop ( *made, feed, option_number ( arguments, "--ticks", 0 ) );

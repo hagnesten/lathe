@@ -12,6 +12,7 @@
 #define BUNDLE_MODEL_FIELD "model_3d.path"
 #define BUNDLE_STRINGS "strings"
 #define BUNDLE_SERVER "-server"
+#define BUNDLE_LEVELS "levels"
 
 namespace ship {
 
@@ -62,6 +63,8 @@ namespace ship {
 	void ship_scene_files ( const stock::text& scene, stock::list < stock::text >& out );
 
 	bool ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result );
+
+	bool ship_levels ( const ship_request& asked, ship_result& result );
 
 	bool ship_style ( const ship_request& asked, game_manifest& game, ship_result& result );
 

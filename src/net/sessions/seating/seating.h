@@ -22,6 +22,7 @@ namespace net {
 		WAITING,
 		REFUSED,
 		TOLD,
+		FETCHING,
 		SEATED
 
 	};
@@ -41,6 +42,8 @@ namespace net {
 		bool returning = false;
 		uint8_t ticket [ SEATING_TICKET_BYTES ] = { };
 		uint8_t proof [ SHA256_SIZE ] = { };
+		bool fetching = false;
+		uint8_t level [ SHA256_SIZE ] = { };
 
 	};
 

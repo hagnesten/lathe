@@ -43,6 +43,8 @@ namespace os {
 
 	net_address address_loopback ( address_family family, uint16_t port );
 
+	net_address address_toward ( const net_address& peer );
+
 	net_address address_moved ( const net_address& from, uint16_t port );
 
 	net_address address_every ( address_family family, uint16_t port );

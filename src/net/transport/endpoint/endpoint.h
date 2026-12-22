@@ -119,6 +119,8 @@ namespace net {
 
 	bool endpoint_draw ( endpoint& of, void* into, int32_t size );
 
+	void endpoint_rate ( endpoint& of, int32_t index, int32_t most );
+
 	const link* endpoint_link ( const endpoint& of, int32_t index );
 
 	os::net_address endpoint_address ( const endpoint& of );

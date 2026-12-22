@@ -21,6 +21,8 @@ namespace os {
 
 	file_error folder_create ( const stock::text& path );
 
+	bool folder_ready ( const stock::text& folder );
+
 	file_error folder_remove ( const stock::text& path );
 
 	file_error folder_remove_tree ( const stock::text& path );

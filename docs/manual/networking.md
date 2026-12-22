@@ -287,13 +287,14 @@ The Settings view's project page has them under Network, `project_set field=... 
 | `rewind_most` | 300 | how many milliseconds back a shot can put others, 0 to 1000. A shooter needs the round trip plus the time others are drawn behind; past this, shots miss moving targets. A lower cap favors the players shot at, who are hit less often after reaching cover; 0 never puts anyone back |
 | `send_distance` | 0 | meters around a player's own entity that the player is sent, 0 for everything; `net_entity.distance` overrides it for one entity |
 | `client_rate` | 128 | the most kilobytes a second each client is sent, 8 to 100000. The server slows below it by itself when packets are lost |
+| `level_rate` | 4000 | the most kilobytes a second a joining player is sent of a [level](#levels-a-player-does-not-have) it does not have, 8 to 100000 |
 
 ## Servers
 
 A dedicated server runs a project's game with no window:
 
 ```
-lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--feed port] [--ticks n] [--scene file]
+lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--ticks n] [--scene file]
 ```
 
 It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players, the size of its last snapshot and how much of its time the ticks take; past 100% it cannot keep its tick rate.
@@ -340,6 +341,7 @@ The game that asked goes on running while `network.joining` is set, so a menu st
 | `NETWORK_END_VERSION` | has other types or another version than this one |
 | `NETWORK_END_STRANGER` | was not the server it was expected to be |
 | `NETWORK_END_REMOVED` | removed this player |
+| `NETWORK_END_LEVEL` | plays a [level](#levels-a-player-does-not-have) this game lacks files of |
 | `NETWORK_END_FAILED` | could not start: a bad address or port, or one in use. The console has the reason |
 
 ### The connection meter
@@ -397,6 +399,24 @@ A player's game sends what that player's computer has been told, so hidden enemi
 When a player's connection is lost rather than left, the server keeps their slot for `seat_held` seconds. It sends the event `lathe::net_away` with `away` set, gives their entity an input with nothing pressed, and leaves the rest to the game: a round-based shooter may let the body stand, another may hand it to a bot. Their own game shows the last thing it had with `network.joining` set, and tries again until it is back or the time is over. Back in time, they get the same slot, and `net_away` comes with `away` clear. After that time, or when a player leaves on purpose, the slot is free and `net_peer` says so.
 
 A slot is kept by a random number of 16 bytes the server gives each player when they join. It is lost with the program, so a player who restarts the game joins as a new one.
+
+### Levels a player does not have
+
+A level is a folder under `levels` in the game's folder, with a scene of the same name in it: `levels/arena/arena.scene`. Everything only that level uses lies in its folder; what the scene names elsewhere has to be part of the game. `online.host ( port, only_here, password, "arena" )` plays it, and so do `--host --level arena` and `--serve --level arena` of a shipped game and `lathe serve --level arena`. Shipping copies every level.
+
+A server names its level by a SHA-256 hash of its files. A player who has the same files joins as always. One who lacks some comes back with `network.ended` at `NETWORK_END_LEVEL`, and `level_files` and `level_bytes` say how many files are missing and how large they are together. Nothing is sent until the game, having asked the player, calls `online.fetch ( )`:
+
+```
+if ( net.ended == lathe::NETWORK_END_LEVEL && agreed )
+	online.fetch ( );
+```
+
+While the files come in `network.joining` is true and `level_got` counts the bytes. Then the game joins by itself. `online.leave ( )` stops it; files that were complete are kept.
+
+- The client checks each file against its hash before it writes it, and writes only inside the level's own folder. Names that lead elsewhere are refused with the whole level.
+- Only scenes, pictures, models, sounds, fonts and maps are taken, never code: a level can use what the game's own code offers and nothing else.
+- A level that came with the game is never changed. When the server's differs from it, joining fails and says so.
+- At most four players fetch at once, each at `level_rate`. A level holds up to 1024 files, 256 MB each and 2 GB together.
 
 ### When the host leaves
 

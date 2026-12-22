@@ -23,6 +23,9 @@ namespace net {
 		bool joining = false;
 		bool watching = false;
 		uint32_t ended = 0;
+		int64_t level_files = 0;
+		int64_t level_bytes = 0;
+		int64_t level_got = 0;
 
 	};
 
