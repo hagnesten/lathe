@@ -90,7 +90,7 @@ A module exports one function, `int32_t lathe_module ( lathe::registry* into )`.
 
 A component the engine provides is declared once:
 
-1. The struct, with its defaults, in `sdk/lathe/lathe.h` (or `src/world/layouts/own/own.h` when games do not see it).
+1. The struct, with its defaults, in `sdk/lathe/lathe.h` (or `src/world/layouts/own/own.h` when games do not see it). Where the compiler would leave a gap, name it with a `spare` member that starts at zero, so no byte holds what happened to be on the stack.
 2. One row for each member in its family's header under `src/world/layouts`, in the members' order: `ROWS_FIELD ( lathe::sound_3d, pitch, .least = 0.05, .most = 8.0, .tip = "Playback speed; 2 is an octave up" )`. After the member come only the marks it needs: `.names` for the choices of an enum, `.color`, `.asset`, `.replicate`, `.step` for the precision it is sent with, `.least` and `.most` for limits the engine keeps, `.tip` for the inspector, `.shown_for` for a field that matters only for some values of the first one (one bit a value), and `.spare` for a member that only fills space.
 3. An id in `type_registry` (`src/world/types/types.h`) and a line in `src/world/layouts/listing/listing.cpp`, at the end, since the order gives the types their ids.
 

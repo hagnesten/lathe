@@ -37,7 +37,8 @@ namespace world {
 		ROWS_FIELD ( lathe::ik_2d, iterations, .least = 0.0, .most = 64.0, .tip = "For ccd, the most rounds over the chain" ),
 		ROWS_FIELD ( lathe::ik_2d, weight, .least = 0.0, .most = 1.0, .tip = "How much of the solution is used" ),
 		ROWS_FIELD ( lathe::ik_2d, order, .tip = "Lower orders are solved first" ),
-		ROWS_FIELD ( lathe::ik_2d, flip, .tip = "Which side a two-bone limb bends to" )
+		ROWS_FIELD ( lathe::ik_2d, flip, .tip = "Which side a two-bone limb bends to" ),
+		ROWS_FIELD ( lathe::ik_2d, spare, .spare = true )
 
 	};
 
@@ -63,7 +64,8 @@ namespace world {
 		ROWS_FIELD ( lathe::animator_2d, next_time ),
 		ROWS_FIELD ( lathe::animator_2d, fade ),
 		ROWS_FIELD ( lathe::animator_2d, faded ),
-		ROWS_FIELD ( lathe::animator_2d, playing )
+		ROWS_FIELD ( lathe::animator_2d, playing ),
+		ROWS_FIELD ( lathe::animator_2d, spare, .spare = true )
 
 	};
 

@@ -11,6 +11,7 @@ namespace world {
 		ROWS_FIELD ( lathe::flatten_3d, step, .tip = "How far one turn goes, in degrees" ),
 		ROWS_FIELD ( lathe::flatten_3d, layers, .tip = "A mask of the collider layers that count" ),
 		ROWS_FIELD ( lathe::flatten_3d, meshes, .tip = "Whether a mesh with no collider counts as a solid of its shape" ),
+		ROWS_FIELD ( lathe::flatten_3d, spare, .spare = true ),
 		ROWS_FIELD ( lathe::flatten_3d, height, .tip = "Meters shown top to bottom, with no perspective; 0 keeps the camera's own lens" ),
 		ROWS_FIELD ( lathe::flatten_3d, ease, .tip = "Seconds the camera takes to swing round" ),
 		ROWS_FIELD ( lathe::flatten_3d, follow, .tip = "An entity the camera keeps in the middle of the view" ),
@@ -29,7 +30,8 @@ namespace world {
 
 		ROWS_FIELD ( lathe::plane_3d, across ),
 		ROWS_FIELD ( lathe::plane_3d, up ),
-		ROWS_FIELD ( lathe::plane_3d, spin )
+		ROWS_FIELD ( lathe::plane_3d, spin ),
+		ROWS_FIELD ( lathe::plane_3d, spare, .spare = true )
 
 	};
 
@@ -44,6 +46,7 @@ namespace world {
 		ROWS_FIELD ( lathe::handover_2d, flattened ),
 		ROWS_FIELD ( lathe::handover_2d, side ),
 		ROWS_FIELD ( lathe::handover_2d, normal ),
+		ROWS_FIELD ( lathe::handover_2d, spare, .spare = true ),
 		ROWS_FIELD ( lathe::handover_2d, depth )
 
 	};
@@ -55,7 +58,8 @@ namespace world {
 		ROWS_FIELD ( lathe::flat_3d, layers, .least = 2.0, .most = 32.0, .tip = "How many slices make the thickness or the relief" ),
 		ROWS_FIELD ( lathe::flat_3d, relief, .asset = TYPES_ASSET_PICTURE, .tip = "A height map that raises the art toward its front" ),
 		ROWS_FIELD ( lathe::flat_3d, cutout, .least = 0.0, .most = 1.0, .tip = "Parts of the picture less opaque than this are cut away" ),
-		ROWS_FIELD ( lathe::flat_3d, shadows )
+		ROWS_FIELD ( lathe::flat_3d, shadows ),
+		ROWS_FIELD ( lathe::flat_3d, spare, .spare = true )
 
 	};
 

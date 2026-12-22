@@ -57,7 +57,8 @@ namespace world {
 	inline constexpr field_row rows_fields < lathe::net_peer > [ ] = {
 
 		ROWS_FIELD ( lathe::net_peer, slot ),
-		ROWS_FIELD ( lathe::net_peer, joined )
+		ROWS_FIELD ( lathe::net_peer, joined ),
+		ROWS_FIELD ( lathe::net_peer, spare, .spare = true )
 
 	};
 

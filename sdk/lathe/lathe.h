@@ -316,6 +316,7 @@ namespace lathe {
 		double step = 0.0;
 		int64_t number = 0;
 		int32_t rate = 60;
+		uint32_t spare = 0;
 
 	};
 
@@ -350,6 +351,7 @@ namespace lathe {
 		int32_t width = 0;
 		int32_t height = 0;
 		float blend = 0.0f;
+		uint32_t spare = 0;
 		double time = 0.0;
 
 	};
@@ -423,6 +425,7 @@ namespace lathe {
 		bool flip_x = false;
 		bool flip_y = false;
 		bool smooth = false;
+		bool spare = false;
 		text normals;
 
 	};
@@ -441,6 +444,7 @@ namespace lathe {
 		float intensity = 1.0f;
 		float radius = 4.0f;
 		bool shadows = false;
+		bool spare [ 3 ] = { };
 		float height = 1.0f;
 
 	};
@@ -453,6 +457,7 @@ namespace lathe {
 		float time = 0.0f;
 		bool loop = true;
 		bool playing = true;
+		bool spare [ 2 ] = { };
 
 	};
 
@@ -486,6 +491,7 @@ namespace lathe {
 		uint32_t blend = PARTICLES_3D_ADD;
 		uint32_t most = 500;
 		bool playing = true;
+		bool padding [ 3 ] = { };
 		gradient color_over_life;
 		uint32_t spare = 0;
 
@@ -519,6 +525,7 @@ namespace lathe {
 		float start = 0.0f;
 		bool loop = true;
 		bool playing = true;
+		bool spare [ 2 ] = { };
 
 	};
 
@@ -701,6 +708,7 @@ namespace lathe {
 		uint32_t height = 16;
 		bool smooth = false;
 		bool solid = false;
+		bool spare [ 2 ] = { };
 		uint32_t layer = 0;
 
 	};
@@ -711,6 +719,7 @@ namespace lathe {
 		float step = 90.0f;
 		uint32_t layers = 0xFFFFFFFFu;
 		bool meshes = true;
+		bool spare [ 3 ] = { };
 		float height = 10.0f;
 		float ease = 0.3f;
 		entity follow;
@@ -729,6 +738,7 @@ namespace lathe {
 		vector3 across = { 1.0f, 0.0f, 0.0f };
 		vector3 up = { 0.0f, 1.0f, 0.0f };
 		bool spin = true;
+		bool spare [ 3 ] = { };
 
 	};
 
@@ -742,6 +752,7 @@ namespace lathe {
 		bool flattened = false;
 		float side = 0.0f;
 		vector3 normal = { 0.0f, 0.0f, 1.0f };
+		uint32_t spare = 0;
 		double depth = 0.0;
 
 	};
@@ -753,6 +764,7 @@ namespace lathe {
 		text relief;
 		float cutout = 0.5f;
 		bool shadows = true;
+		bool spare [ 3 ] = { };
 
 	};
 
@@ -802,6 +814,7 @@ namespace lathe {
 		vector3 target;
 		bool going = false;
 		bool face = true;
+		bool spare [ 2 ] = { };
 		float speed = 3.5f;
 		float acceleration = 8.0f;
 		float radius = 0.4f;
@@ -822,6 +835,7 @@ namespace lathe {
 		vector3 size = { 1.0f, 1.0f, 1.0f };
 		float cost = 2.0f;
 		bool blocked = false;
+		bool spare [ 3 ] = { };
 
 	};
 
@@ -830,6 +844,7 @@ namespace lathe {
 		vector3 end = { 0.0f, 0.0f, 2.0f };
 		float cost = 1.0f;
 		bool both_ways = true;
+		bool spare [ 3 ] = { };
 
 	};
 
@@ -891,6 +906,7 @@ namespace lathe {
 		float weight = 1.0f;
 		int32_t order = 0;
 		bool flip = false;
+		bool spare [ 3 ] = { };
 
 	};
 
@@ -901,7 +917,7 @@ namespace lathe {
 		float length = 1.0f;
 		float rate = 30.0f;
 		bool loop = true;
-		uint32_t spare = 0;
+		bool spare [ 7 ] = { };
 
 	};
 
@@ -915,6 +931,7 @@ namespace lathe {
 		float fade = 0.25f;
 		float faded = 0.0f;
 		bool playing = true;
+		bool spare [ 3 ] = { };
 
 	};
 
@@ -1354,6 +1371,7 @@ namespace lathe {
 
 		int32_t slot = -1;
 		bool joined = false;
+		bool spare [ 3 ] = { };
 
 	};
 

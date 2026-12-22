@@ -9,7 +9,8 @@ namespace world {
 
 		ROWS_FIELD ( lathe::tick, step ),
 		ROWS_FIELD ( lathe::tick, number ),
-		ROWS_FIELD ( lathe::tick, rate )
+		ROWS_FIELD ( lathe::tick, rate ),
+		ROWS_FIELD ( lathe::tick, spare, .spare = true )
 
 	};
 
@@ -36,6 +37,7 @@ namespace world {
 		ROWS_FIELD ( lathe::view, width ),
 		ROWS_FIELD ( lathe::view, height ),
 		ROWS_FIELD ( lathe::view, blend ),
+		ROWS_FIELD ( lathe::view, spare, .spare = true ),
 		ROWS_FIELD ( lathe::view, time )
 
 	};

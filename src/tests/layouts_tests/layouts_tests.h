@@ -13,6 +13,8 @@ namespace tests {
 
 	void layouts_reach_the_registry ( check& report );
 
+	void layouts_name_every_byte ( check& report );
+
 	void layouts_reach_the_model ( check& report );
 
 	void layouts_start_inside_their_ranges ( check& report );

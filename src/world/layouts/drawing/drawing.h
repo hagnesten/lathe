@@ -73,7 +73,8 @@ namespace world {
 		ROWS_FIELD ( lathe::animation_3d, speed, .tip = "2 plays twice as fast" ),
 		ROWS_FIELD ( lathe::animation_3d, start ),
 		ROWS_FIELD ( lathe::animation_3d, loop ),
-		ROWS_FIELD ( lathe::animation_3d, playing )
+		ROWS_FIELD ( lathe::animation_3d, playing ),
+		ROWS_FIELD ( lathe::animation_3d, spare, .spare = true )
 
 	};
 
@@ -136,6 +137,7 @@ namespace world {
 		ROWS_FIELD ( lathe::particles_3d, blend, .names = rows_names < lathe::particles_3d_blend > ( ), .tip = "Add glows over what is behind, alpha covers it" ),
 		ROWS_FIELD ( lathe::particles_3d, most, .least = 0.0, .most = 4096.0, .tip = "The most alive at once; the oldest go first" ),
 		ROWS_FIELD ( lathe::particles_3d, playing ),
+		ROWS_FIELD ( lathe::particles_3d, padding, .spare = true ),
 		ROWS_FIELD ( lathe::particles_3d, color_over_life, .tip = "Multiplies the color from birth, at the left, to death, at the right" ),
 		ROWS_FIELD ( lathe::particles_3d, spare, .spare = true )
 

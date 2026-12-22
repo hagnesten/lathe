@@ -43,6 +43,7 @@ namespace world {
 		ROWS_FIELD ( lathe::sprite_2d, flip_x ),
 		ROWS_FIELD ( lathe::sprite_2d, flip_y ),
 		ROWS_FIELD ( lathe::sprite_2d, smooth ),
+		ROWS_FIELD ( lathe::sprite_2d, spare, .spare = true ),
 		ROWS_FIELD ( lathe::sprite_2d, normals, .asset = TYPES_ASSET_PICTURE, .tip = "A normal map, so 2D lights shape the picture" )
 
 	};
@@ -55,7 +56,8 @@ namespace world {
 		ROWS_FIELD ( lathe::flipbook, rate ),
 		ROWS_FIELD ( lathe::flipbook, time ),
 		ROWS_FIELD ( lathe::flipbook, loop ),
-		ROWS_FIELD ( lathe::flipbook, playing )
+		ROWS_FIELD ( lathe::flipbook, playing ),
+		ROWS_FIELD ( lathe::flipbook, spare, .spare = true )
 
 	};
 
@@ -72,6 +74,7 @@ namespace world {
 		ROWS_FIELD ( lathe::tile_map_2d, height, .tip = "Tiles down the map" ),
 		ROWS_FIELD ( lathe::tile_map_2d, smooth ),
 		ROWS_FIELD ( lathe::tile_map_2d, solid ),
+		ROWS_FIELD ( lathe::tile_map_2d, spare, .spare = true ),
 		ROWS_FIELD ( lathe::tile_map_2d, layer )
 
 	};
@@ -84,6 +87,7 @@ namespace world {
 		ROWS_FIELD ( lathe::light_2d, intensity ),
 		ROWS_FIELD ( lathe::light_2d, radius ),
 		ROWS_FIELD ( lathe::light_2d, shadows ),
+		ROWS_FIELD ( lathe::light_2d, spare, .spare = true ),
 		ROWS_FIELD ( lathe::light_2d, height, .tip = "How far above the picture the light stands; it matters for sprites with normals" )
 
 	};
