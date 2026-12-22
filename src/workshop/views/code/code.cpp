@@ -514,73 +514,8 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 
 	}
 
-	if ( key == "Left" || key == "Right" ) {
-
-		int32_t way = key == "Left" ? -1 : 1;
-		text_spot from;
-		text_spot to;
-
-		made.code.suggesting = false;
-		writing_range ( doc, from, to );
-
-		if ( !shift && !control && writing_selected ( doc ) )
-			writing_move ( doc, way < 0 ? from : to, false );
-		else
-			writing_move ( doc, writing_step ( doc, doc.caret, way, control ), shift );
-
-		doc.want_visual = -1;
-
+	if ( views_code_travel ( made, doc, key, control, shift, page ) )
 		return true;
-
-	}
-
-	if ( key == "Up" || key == "Down" ) {
-
-		int32_t way = key == "Up" ? -1 : 1;
-
-		if ( made.code.suggesting && !shift && !made.code.suggested.empty ( ) ) {
-
-			made.code.pick = ( made.code.pick + way + made.code.suggested.count ( ) ) % made.code.suggested.count ( );
-
-			return true;
-
-		}
-
-		writing_move ( doc, writing_vertical ( doc, way ), shift );
-
-		return true;
-
-	}
-
-	if ( key == "Page Up" || key == "Page Down" ) {
-
-		made.code.suggesting = false;
-		writing_move ( doc, writing_vertical ( doc, key == "Page Up" ? -page : page ), shift );
-
-		return true;
-
-	}
-
-	if ( key == "Home" || key == "End" ) {
-
-		text_spot to = doc.caret;
-		const stock::text& here = doc.lines [ doc.caret.line ];
-
-		made.code.suggesting = false;
-
-		if ( control )
-			to = key == "Home" ? text_spot ( ) : text_spot { doc.lines.count ( ) - 1, doc.lines.back ( ).size ( ) };
-		else if ( key == "End" )
-			to.column = here.size ( );
-		else
-			to.column = doc.caret.column == writing_indent_of ( here ) ? 0 : writing_indent_of ( here );
-
-		writing_move ( doc, to, shift );
-		doc.want_visual = -1;
-
-		return true;
-
-	}
 
 	if ( key == "Backspace" || key == "Delete" ) {
 
@@ -674,6 +609,80 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 	}
 
 	return true;
+
+}
+
+bool workshop::views_code_travel ( shell& made, text_document& doc, const stock::text& key, bool control, bool shift, int32_t page ) {
+
+	if ( key == "Left" || key == "Right" ) {
+
+		int32_t way = key == "Left" ? -1 : 1;
+		text_spot from;
+		text_spot to;
+
+		made.code.suggesting = false;
+		writing_range ( doc, from, to );
+
+		if ( !shift && !control && writing_selected ( doc ) )
+			writing_move ( doc, way < 0 ? from : to, false );
+		else
+			writing_move ( doc, writing_step ( doc, doc.caret, way, control ), shift );
+
+		doc.want_visual = -1;
+
+		return true;
+
+	}
+
+	if ( key == "Up" || key == "Down" ) {
+
+		int32_t way = key == "Up" ? -1 : 1;
+
+		if ( made.code.suggesting && !shift && !made.code.suggested.empty ( ) ) {
+
+			made.code.pick = ( made.code.pick + way + made.code.suggested.count ( ) ) % made.code.suggested.count ( );
+
+			return true;
+
+		}
+
+		writing_move ( doc, writing_vertical ( doc, way ), shift );
+
+		return true;
+
+	}
+
+	if ( key == "Page Up" || key == "Page Down" ) {
+
+		made.code.suggesting = false;
+		writing_move ( doc, writing_vertical ( doc, key == "Page Up" ? -page : page ), shift );
+
+		return true;
+
+	}
+
+	if ( key == "Home" || key == "End" ) {
+
+		text_spot to = doc.caret;
+		const stock::text& here = doc.lines [ doc.caret.line ];
+
+		made.code.suggesting = false;
+
+		if ( control )
+			to = key == "Home" ? text_spot ( ) : text_spot { doc.lines.count ( ) - 1, doc.lines.back ( ).size ( ) };
+		else if ( key == "End" )
+			to.column = here.size ( );
+		else
+			to.column = doc.caret.column == writing_indent_of ( here ) ? 0 : writing_indent_of ( here );
+
+		writing_move ( doc, to, shift );
+		doc.want_visual = -1;
+
+		return true;
+
+	}
+
+	return false;
 
 }
 

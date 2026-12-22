@@ -77,6 +77,8 @@ namespace workshop {
 
 	bool views_code_command ( shell& made, text_document& doc, const stock::text& chord, float height );
 
+	bool views_code_travel ( shell& made, text_document& doc, const stock::text& key, bool control, bool shift, int32_t page );
+
 	void views_code_typed ( shell& made, text_document& doc, const stock::text& typed );
 
 	void views_code_metrics ( const shell& made, float& advance, float& line );
