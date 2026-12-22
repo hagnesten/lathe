@@ -118,7 +118,6 @@ void workshop::views_ship_part ( shell& made, const content::game_part& part, in
 	gui::context& ui = made.ui;
 	stock::text typed;
 	bool fresh = part.name.empty ( );
-	stock::text was = fresh ? stock::text ( ) : stock::writer ( ).add ( " was=" ).add ( part.name ).take ( );
 	int32_t row = gui::row ( ui, "part", made.look.space, 0.0f, index );
 
 	gui::align ( ui, row, gui::node_align::CENTER );
@@ -127,7 +126,7 @@ void workshop::views_ship_part ( shell& made, const content::game_part& part, in
 	int32_t folder = ui.nodes.count ( );
 
 	if ( gui::field_kept ( gui::text_field ( ui, "part folder", part.folder.get ( ), typed ) ) && !typed.empty ( ) && !( typed == part.folder ) )
-		wanted = stock::writer ( ).add ( "part_set folder=" ).add ( actions_quoted ( typed ) ).add ( was ).take ( );
+		wanted = fresh ? action_line ( "part_set" ).text ( "folder", typed ).take ( ) : action_line ( "part_set" ).text ( "folder", typed ).text ( "was", part.name ).take ( );
 
 	gui::field_hint ( ui, folder, "Add a folder that ships in a pack of its own" );
 	gui::tip ( ui, folder, fresh ? "Players can get this folder's pack later, or play without it" : stock::writer ( ).add ( "Ships as " PARTS_FOLDER "/" ).add ( part.name ).add ( BILLET_ENDING ).get ( ) );
@@ -143,7 +142,7 @@ void workshop::views_ship_part ( shell& made, const content::game_part& part, in
 	int32_t away = ui.nodes.count ( );
 
 	if ( !fresh && shell_icon_tool ( made, "Ship these files with the rest of the game again", "part_drop", gui::glyph::CLOSE, gui::tone::NONE ) )
-		wanted = stock::writer ( ).add ( "part_drop name=" ).add ( part.name ).take ( );
+		wanted = action_line ( "part_drop" ).text ( "name", part.name ).take ( );
 
 	if ( !fresh ) {
 
@@ -155,6 +154,7 @@ void workshop::views_ship_part ( shell& made, const content::game_part& part, in
 	gui::end ( ui );
 
 }
+
 void workshop::views_ship_line ( shell& made, const char* name, const char* value, gui::tone ink, bool path, int32_t index ) {
 
 	gui::context& ui = made.ui;

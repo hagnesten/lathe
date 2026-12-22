@@ -680,7 +680,7 @@ void program::editing_rule_browse ( const doing_state& state, workshop::shell& m
 		return;
 
 	if ( stock::path_relative_to ( stock::path_normalize ( picked ), home, relative ) )
-		workshop::shell_act ( made, stock::writer ( ).add ( line ).add ( workshop::actions_quoted ( relative ) ).get ( ) );
+		workshop::shell_act ( made, stock::writer ( ).add ( line ).add ( " with=" ).add ( workshop::actions_quoted ( relative ) ).get ( ) );
 	else
 		workshop::shell_say ( made, "pick a folder inside the one the rule is in" );
 

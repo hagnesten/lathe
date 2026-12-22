@@ -194,7 +194,7 @@ void workshop::views_importing_rows ( shell& made, stock::text& wanted ) {
 			gui::grow ( ui, control, 1.0f );
 
 			if ( gui::field_kept ( how ) && !( typed == one.value ) )
-				wanted = stock::writer ( ).add ( "import_set name=" ).add ( one.rule->name ).add ( " value=" ).add ( actions_quoted ( typed ) ).add ( place ).take ( );
+				wanted = views_importing_line ( made, action_line ( "import_set" ).text ( "name", one.rule->name ).text ( "value", typed ) );
 
 		} else {
 
@@ -299,7 +299,7 @@ void workshop::views_importing_rules ( shell& made, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	tuning_state& tuning = made.tuning;
-	stock::text folder = stock::writer ( ).add ( " folder=" ).add ( actions_quoted ( stock::path_parent ( tuning.path ) ) ).take ( );
+	stock::text folder = stock::path_parent ( tuning.path );
 	int32_t title = gui::label ( ui, "Rules for files by name", gui::tone::TEXT_DIM );
 	stock::text typed;
 
@@ -325,12 +325,12 @@ void workshop::views_importing_rules ( shell& made, stock::text& wanted ) {
 		gui::align ( ui, row, gui::node_align::CENTER );
 
 		if ( views_importing_ruled ( made, i, rule ) )
-			wanted = stock::writer ( ).add ( "import_rule match=" ).add ( actions_quoted ( rule.match ) ).add ( " does=" ).add ( rule.word ).add ( " with=" ).add ( actions_quoted ( rule.value ) ).add ( " place=" ).number ( i + 1 ).add ( folder ).take ( );
+			wanted = action_line ( "import_rule" ).text ( "match", rule.match ).text ( "does", rule.word ).text ( "with", rule.value ).number ( "place", i + 1 ).text ( "folder", folder ).take ( );
 
 		int32_t away = ui.nodes.count ( );
 
 		if ( shell_icon_tool ( made, "Take this rule away", "import_rule_drop", gui::glyph::CLOSE, gui::tone::NONE ) )
-			wanted = stock::writer ( ).add ( "import_rule_drop place=" ).number ( i + 1 ).add ( folder ).take ( );
+			wanted = action_line ( "import_rule_drop" ).number ( "place", i + 1 ).text ( "folder", folder ).take ( );
 
 		ui.nodes [ away ].want_width = made.look.control_height;
 		ui.nodes [ away ].want_height = made.look.control_height;
@@ -349,7 +349,7 @@ void workshop::views_importing_rules ( shell& made, stock::text& wanted ) {
 	tuning.ruling = stock::text ( );
 
 	if ( !typed.empty ( ) )
-		wanted = stock::writer ( ).add ( "import_rule does=rename match=" ).add ( actions_quoted ( typed ) ).add ( " with=" ).add ( actions_quoted ( content::ruling_stars ( typed ) == 1 ? stock::text ( "*" ) : content::ruling_stars ( typed ) == 0 ? typed : stock::path_name ( tuning.path ) ) ).add ( folder ).take ( );
+		wanted = action_line ( "import_rule" ).text ( "does", "rename" ).text ( "match", typed ).text ( "with", content::ruling_stars ( typed ) == 1 ? stock::text ( "*" ) : content::ruling_stars ( typed ) == 0 ? typed : stock::path_name ( tuning.path ) ).text ( "folder", folder ).take ( );
 
 }
 
@@ -454,7 +454,7 @@ bool workshop::views_importing_ruled ( shell& made, int32_t place, content::impo
 	int32_t browse = ui.nodes.count ( );
 
 	if ( shell_icon_tool ( made, "Pick the folder", "import_rule", gui::glyph::FOLDER, gui::tone::NONE ) )
-		made.tuning.browse = stock::writer ( ).add ( "import_rule does=folder match=" ).add ( actions_quoted ( rule.match ) ).add ( " place=" ).number ( place + 1 ).add ( " folder=" ).add ( actions_quoted ( stock::path_parent ( made.tuning.path ) ) ).add ( " with=" ).take ( );
+		made.tuning.browse = action_line ( "import_rule" ).text ( "does", "folder" ).text ( "match", rule.match ).number ( "place", place + 1 ).text ( "folder", stock::path_parent ( made.tuning.path ) ).take ( );
 
 	gui::size ( ui, browse, made.look.control_height, made.look.control_height );
 
@@ -517,7 +517,7 @@ void workshop::views_importing_notes ( shell& made, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	tuning_state& tuning = made.tuning;
-	stock::text start = stock::writer ( ).add ( "content_note files=" ).add ( actions_quoted ( tuning.path ) ).add ( " name=" ).take ( );
+	action_line start = action_line ( "content_note" ).text ( "files", tuning.path );
 
 	ui.nodes [ gui::label ( ui, "Notes", gui::tone::TEXT_DIM ) ].want_height = made.look.control_height;
 
@@ -536,7 +536,7 @@ void workshop::views_importing_notes ( shell& made, stock::text& wanted ) {
 		int32_t field = ui.nodes.count ( );
 
 		if ( gui::field_kept ( gui::text_field ( ui, "note", one.value.get ( ), typed ) ) && !( typed == one.value ) )
-			wanted = stock::writer ( ).add ( start ).add ( actions_quoted ( one.name ) ).add ( " value=" ).add ( actions_quoted ( typed ) ).take ( );
+			wanted = action_line ( start ).text ( "name", one.name ).text ( "value", typed ).take ( );
 
 		gui::grow ( ui, field, 1.0f );
 		ui.nodes [ field ].tip = one.value;
@@ -544,7 +544,7 @@ void workshop::views_importing_notes ( shell& made, stock::text& wanted ) {
 		int32_t away = ui.nodes.count ( );
 
 		if ( shell_icon_tool ( made, "Take this note away", "content_note", gui::glyph::CLOSE, gui::tone::NONE ) )
-			wanted = stock::writer ( ).add ( start ).add ( actions_quoted ( one.name ) ).take ( );
+			wanted = action_line ( start ).text ( "name", one.name ).take ( );
 
 		ui.nodes [ away ].want_width = made.look.control_height;
 		ui.nodes [ away ].want_height = made.look.control_height;
@@ -566,7 +566,7 @@ void workshop::views_importing_notes ( shell& made, stock::text& wanted ) {
 
 	if ( remarks_split ( typed, asked ) ) {
 
-		wanted = stock::writer ( ).add ( start ).add ( actions_quoted ( asked.name ) ).add ( " value=" ).add ( actions_quoted ( asked.value ) ).take ( );
+		wanted = action_line ( start ).text ( "name", asked.name ).text ( "value", asked.value ).take ( );
 		tuning.noting = stock::text ( );
 
 	} else if ( !typed.empty ( ) ) {
@@ -613,7 +613,7 @@ void workshop::views_importing_instead ( shell& made, const stock::text& lost, s
 		views_content_mark ( tuning.others [ i ], listing_kind_of ( tuning.others [ i ], false ), shape, color );
 
 		if ( gui::selectable ( ui, tuning.others [ i ].get ( ), false, IMPORTING_LINKS_MOST + i ) )
-			wanted = stock::writer ( ).add ( "content_replace file=" ).add ( actions_quoted ( lost.empty ( ) ? querying_relative ( browsing_root ( *made.at->game ), tuning.path ) : lost ) ).add ( " with=" ).add ( actions_quoted ( tuning.others [ i ] ) ).take ( );
+			wanted = action_line ( "content_replace" ).text ( "file", lost.empty ( ) ? querying_relative ( browsing_root ( *made.at->game ), tuning.path ) : lost ).text ( "with", tuning.others [ i ] ).take ( );
 
 		gui::with_icon ( ui, row, shape );
 		gui::keep_end ( ui, row );
@@ -642,7 +642,7 @@ void workshop::views_importing_export ( shell& made ) {
 		int32_t button = ui.nodes.count ( );
 
 		if ( gui::button ( ui, titles [ k ] ) )
-			shell_act ( made, stock::writer ( ).add ( "model_export path=" ).add ( actions_quoted ( querying_relative ( browsing_root ( *made.at->game ), made.tuning.path ) ) ).add ( " as=" ).add ( kinds [ k ] ).take ( ).get ( ) );
+			shell_act ( made, action_line ( "model_export" ).text ( "path", querying_relative ( browsing_root ( *made.at->game ), made.tuning.path ) ).text ( "as", kinds [ k ] ) );
 
 		gui::tip ( ui, button, tips [ k ] );
 

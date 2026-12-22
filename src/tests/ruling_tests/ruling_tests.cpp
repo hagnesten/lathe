@@ -258,7 +258,7 @@ void tests::rules_change_with_undo_and_show ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_click ( made, gui::node_kind::BUTTON, "Pick the folder" );
-	report.expect ( made.tuning.browse.starts ( "import_rule does=folder match=\"T_*\" place=1 folder=" ) && made.tuning.browse.ends ( " with=" ), made.tuning.browse.get ( ) );
+	report.expect ( made.tuning.browse.starts ( "import_rule does=\"folder\" match=\"T_*\" place=1 folder=" ), made.tuning.browse.get ( ) );
 
 	for ( int32_t i = 0; i < 4; i++ )
 		workshop::actions_command ( registry, at, "import_rule_drop folder=art place=1" );
