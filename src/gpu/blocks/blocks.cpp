@@ -14,6 +14,7 @@ gpu::format gpu::blocks_format ( image::block_kind kind, bool srgb ) {
 		case image::block_kind::FINE: return srgb ? format::BC7_SRGB : format::BC7_UNORM;
 		case image::block_kind::HALVES: return srgb ? format::ETC2_SRGB : format::ETC2_UNORM;
 		case image::block_kind::HALVES_ALPHA: return srgb ? format::ETC2_ALPHA_SRGB : format::ETC2_ALPHA_UNORM;
+		case image::block_kind::SQUARES: return srgb ? format::ASTC_4X4_SRGB : format::ASTC_4X4_UNORM;
 		default: return format::UNDEFINED;
 
 	}

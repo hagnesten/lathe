@@ -7,7 +7,7 @@
 
 #define BLOCK_PACKING_SIDE 256
 #define BLOCK_PACKING_CARD_SHARE 0.03f
-#define BLOCK_PACKING_CARD_KINDS 8
+#define BLOCK_PACKING_CARD_KINDS 9
 
 namespace tests {
 
@@ -40,6 +40,10 @@ namespace tests {
 	void block_packing_halves_write_what_they_measured ( check& report );
 
 	void block_packing_halves_keep_pictures ( check& report );
+
+	void block_packing_squares_write_what_they_measured ( check& report );
+
+	void block_packing_squares_keep_pictures ( check& report );
 
 	void block_packing_match_on_the_graphics_card ( check& report );
 

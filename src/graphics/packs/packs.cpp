@@ -31,9 +31,9 @@ bool graphics::packs_care_read ( const stock::text& name, pack_care& out ) {
 
 }
 
-stock::text graphics::packs_key ( const stock::list < uint8_t >& source, bool shown, models::material_packing how, bool halves ) {
+stock::text graphics::packs_key ( const stock::list < uint8_t >& source, bool shown, models::material_packing how, pack_blocks blocks ) {
 
-	uint64_t seed = PACKS_VERSION * 16u + ( halves ? 8u : 0u ) + static_cast < uint64_t > ( how ) * 2u + ( shown ? 1u : 0u );
+	uint64_t seed = PACKS_VERSION * 32u + static_cast < uint64_t > ( blocks ) * 8u + static_cast < uint64_t > ( how ) * 2u + ( shown ? 1u : 0u );
 
 	return stock::text ( stock::writer ( ).hex ( stock::hash_bytes ( source.data ( ), source.count ( ), seed ), 16 ).hex ( stock::hash_bytes ( source.data ( ), source.count ( ), ~seed ), 16 ).get ( ) );
 
@@ -74,7 +74,24 @@ bool graphics::packs_levels ( const image::picture& plain, stock::list < image::
 
 }
 
-image::block_kind graphics::packs_kind ( const image::picture& plain, models::material_packing how, bool halves ) {
+graphics::pack_blocks graphics::packs_blocks ( const gpu::features& can, models::material_packing how ) {
+
+	if ( can.compression_bc )
+		return pack_blocks::PAIRS;
+
+	if ( can.compression_astc && ( how == models::material_packing::FINE || !can.compression_etc2 ) )
+		return pack_blocks::SQUARES;
+
+	return can.compression_etc2 ? pack_blocks::HALVES : pack_blocks::COUNT;
+
+}
+
+image::block_kind graphics::packs_kind ( const image::picture& plain, models::material_packing how, pack_blocks blocks ) {
+
+	bool halves = blocks == pack_blocks::HALVES;
+
+	if ( blocks == pack_blocks::SQUARES )
+		return image::block_kind::SQUARES;
 
 	if ( how == models::material_packing::FINE && !halves )
 		return image::block_kind::FINE;
@@ -209,7 +226,7 @@ bool graphics::packs_find ( const pack_crew& crew, const stock::text& key, packe
 
 }
 
-void graphics::packs_ask ( pack_crew& crew, const stock::text& key, const stock::list < uint8_t >& source, bool shown, models::material_packing how, bool halves ) {
+void graphics::packs_ask ( pack_crew& crew, const stock::text& key, const stock::list < uint8_t >& source, bool shown, models::material_packing how, pack_blocks blocks ) {
 
 	os::lock_hold held ( crew.guard );
 
@@ -223,7 +240,7 @@ void graphics::packs_ask ( pack_crew& crew, const stock::text& key, const stock:
 	made->source.add ( source.data ( ), source.count ( ) );
 	made->shown = shown;
 	made->how = how;
-	made->halves = halves;
+	made->blocks = blocks;
 	crew.jobs.push ( made );
 	crew.left++;
 	crew.work.wake_all ( );
@@ -296,7 +313,7 @@ graphics::pack_job* graphics::packs_take ( pack_crew& crew, pack_band& band ) {
 void graphics::packs_begin ( pack_crew& crew, pack_job& job ) {
 
 	image::picture plain;
-	bool fine = packs_open ( job.source, job.shown, plain ) && packs_levels ( plain, job.levels ) && packs_ready ( job.levels, packs_kind ( plain, job.how, job.halves ), crew.care, job.made );
+	bool fine = packs_open ( job.source, job.shown, plain ) && packs_levels ( plain, job.levels ) && packs_ready ( job.levels, packs_kind ( plain, job.how, job.blocks ), crew.care, job.made );
 
 	crew.guard.take ( );
 	job.step = fine ? pack_step::PACKING : pack_step::FAILED;

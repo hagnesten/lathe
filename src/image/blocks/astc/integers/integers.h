@@ -3,6 +3,8 @@
 #include "stock/essentials/integers/integers.h"
 
 #define ASTC_VALUES_MOST 64
+#define ASTC_WEIGHT_RANGES 12
+#define ASTC_COLOR_RANGES 17
 
 namespace image {
 
@@ -23,6 +25,10 @@ namespace image {
 		uint32_t take ( int32_t count );
 
 	};
+
+	extern const astc_range astc_weight_ranges [ ASTC_WEIGHT_RANGES ];
+
+	extern const astc_range astc_color_ranges [ ASTC_COLOR_RANGES ];
 
 	int32_t astc_integers_bits ( const astc_range& range, int32_t count );
 

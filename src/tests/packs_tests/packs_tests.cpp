@@ -236,6 +236,23 @@ void tests::packs_files_hold_every_size ( check& report ) {
 
 }
 
+void tests::packs_choose_blocks_a_card_reads ( check& report ) {
+
+	const models::material_packing fine = models::material_packing::FINE;
+	const models::material_packing small = models::material_packing::SMALL;
+	gpu::features can;
+
+	report.expect ( graphics::packs_blocks ( can, fine ) == graphics::pack_blocks::COUNT, "a card that reads no blocks gets none" );
+	can.compression_astc = true;
+	report.expect ( graphics::packs_blocks ( can, fine ) == graphics::pack_blocks::SQUARES && graphics::packs_blocks ( can, small ) == graphics::pack_blocks::SQUARES, "one with ASTC alone gets it for everything" );
+	can.compression_etc2 = true;
+	report.expect ( graphics::packs_blocks ( can, fine ) == graphics::pack_blocks::SQUARES && graphics::packs_blocks ( can, small ) == graphics::pack_blocks::HALVES, "one with ETC2 too gets that where pictures are to be small" );
+	can.compression_astc = false;
+	report.expect ( graphics::packs_blocks ( can, fine ) == graphics::pack_blocks::HALVES, "and without ASTC for the fine ones too" );
+	can.compression_bc = true;
+	report.expect ( graphics::packs_blocks ( can, fine ) == graphics::pack_blocks::PAIRS, "BC goes before both" );
+
+}
 void tests::packs_crew_makes_the_same_files ( check& report ) {
 
 	packs_case one;
@@ -380,6 +397,7 @@ void tests::packs_keep_the_numbers_of_bumps ( check& report ) {
 void tests::packs_tests ( suite& into ) {
 
 	into.add ( "packs_files_hold_every_size", packs_files_hold_every_size );
+	into.add ( "packs_choose_blocks_a_card_reads", packs_choose_blocks_a_card_reads );
 	into.add ( "packs_crew_makes_the_same_files", packs_crew_makes_the_same_files );
 	into.add ( "packs_pictures_change_places_when_ready", packs_pictures_change_places_when_ready );
 	into.add ( "packs_pictures_match_on_the_graphics_card", packs_pictures_match_on_the_graphics_card );

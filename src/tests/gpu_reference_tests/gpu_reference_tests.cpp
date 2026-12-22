@@ -403,7 +403,7 @@ void tests::reference_device_opens_without_hardware ( check& report ) {
 	report.expect ( !gpu::device_features ( on ).surfaces, "and no windows to present to" );
 	report.expect ( gpu::format_usable ( on, gpu::format::RGBA8_SRGB, GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COLOR_TARGET ), "sRGB color targets are usable" );
 	report.expect ( gpu::format_usable ( on, gpu::format::BC7_UNORM, GPU_TEXTURE_SAMPLED ) && !gpu::format_usable ( on, gpu::format::BC7_UNORM, GPU_TEXTURE_COLOR_TARGET ), "packed blocks can be read, but not drawn into" );
-	report.expect ( !gpu::format_usable ( on, gpu::format::ASTC_4X4_UNORM, GPU_TEXTURE_SAMPLED ), "and block kinds without a reader are refused" );
+	report.expect ( gpu::format_usable ( on, gpu::format::ASTC_4X4_UNORM, GPU_TEXTURE_SAMPLED ) && !gpu::format_usable ( on, gpu::format::ASTC_8X8_UNORM, GPU_TEXTURE_SAMPLED ), "and block kinds without a reader are refused" );
 	gpu::device_close ( on );
 
 }

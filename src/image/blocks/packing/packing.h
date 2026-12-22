@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "image/picture/picture.h"
+#include "image/blocks/astc/squares/squares.h"
 #include "image/blocks/modes/modes.h"
 
 namespace image {
@@ -19,6 +20,7 @@ namespace image {
 		FINE,
 		HALVES,
 		HALVES_ALPHA,
+		SQUARES,
 		COUNT
 
 	};
@@ -29,7 +31,7 @@ namespace image {
 
 	bool packing_is_bright ( block_kind kind );
 
-	void packing_block ( const picture& from, block_kind kind, effort care, int32_t x, int32_t y, uint8_t* out );
+	void packing_block ( const picture& from, block_kind kind, effort care, const square_shapes& shapes, int32_t x, int32_t y, uint8_t* out );
 
 	void packing_rows ( const picture& from, block_kind kind, effort care, int32_t first, int32_t count, uint8_t* out );
 

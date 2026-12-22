@@ -539,6 +539,7 @@ SOURCES = \
 	src/image/blending/blending.cpp \
 	src/image/blocks/astc/ends/ends.cpp \
 	src/image/blocks/astc/integers/integers.cpp \
+	src/image/blocks/astc/squares/squares.cpp \
 	src/image/blocks/astc/texels/texels.cpp \
 	src/image/blocks/bc6/bc6.cpp \
 	src/image/blocks/bc7/bc7.cpp \
@@ -2610,6 +2611,7 @@ HEADERS = \
 	src/image/blending/blending.h \
 	src/image/blocks/astc/ends/ends.h \
 	src/image/blocks/astc/integers/integers.h \
+	src/image/blocks/astc/squares/squares.h \
 	src/image/blocks/astc/texels/texels.h \
 	src/image/blocks/bc6/bc6.h \
 	src/image/blocks/bc7/bc7.h \

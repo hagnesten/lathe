@@ -1738,6 +1738,9 @@
     <Filter Include="src\image\blocks\astc\integers">
       <UniqueIdentifier>{BE4C3E4D-0281-1DE2-CB38-BBDFA8F3035A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\blocks\astc\squares">
+      <UniqueIdentifier>{A2D725F2-D70C-AAD2-9A15-170DD590CAF2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\blocks\astc\texels">
       <UniqueIdentifier>{1B240355-3CE7-0D84-FC43-D0244CBAB49C}</UniqueIdentifier>
     </Filter>
@@ -8304,6 +8307,9 @@
     <ClCompile Include="src\image\blocks\astc\integers\integers.cpp">
       <Filter>src\image\blocks\astc\integers</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\blocks\astc\squares\squares.cpp">
+      <Filter>src\image\blocks\astc\squares</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\blocks\astc\texels\texels.cpp">
       <Filter>src\image\blocks\astc\texels</Filter>
     </ClCompile>
@@ -14428,6 +14434,9 @@
     </ClInclude>
     <ClInclude Include="src\image\blocks\astc\integers\integers.h">
       <Filter>src\image\blocks\astc\integers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\astc\squares\squares.h">
+      <Filter>src\image\blocks\astc\squares</Filter>
     </ClInclude>
     <ClInclude Include="src\image\blocks\astc\texels\texels.h">
       <Filter>src\image\blocks\astc\texels</Filter>

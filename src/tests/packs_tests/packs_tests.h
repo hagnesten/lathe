@@ -37,6 +37,8 @@ namespace tests {
 
 	void packs_files_hold_every_size ( check& report );
 
+	void packs_choose_blocks_a_card_reads ( check& report );
+
 	void packs_crew_makes_the_same_files ( check& report );
 
 	void packs_pictures_change_places_when_ready ( check& report );

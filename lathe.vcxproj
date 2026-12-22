@@ -533,6 +533,7 @@
     <ClCompile Include="src\image\blending\blending.cpp" />
     <ClCompile Include="src\image\blocks\astc\ends\ends.cpp" />
     <ClCompile Include="src\image\blocks\astc\integers\integers.cpp" />
+    <ClCompile Include="src\image\blocks\astc\squares\squares.cpp" />
     <ClCompile Include="src\image\blocks\astc\texels\texels.cpp" />
     <ClCompile Include="src\image\blocks\bc6\bc6.cpp" />
     <ClCompile Include="src\image\blocks\bc7\bc7.cpp" />
@@ -2576,6 +2577,7 @@
     <ClInclude Include="src\image\blending\blending.h" />
     <ClInclude Include="src\image\blocks\astc\ends\ends.h" />
     <ClInclude Include="src\image\blocks\astc\integers\integers.h" />
+    <ClInclude Include="src\image\blocks\astc\squares\squares.h" />
     <ClInclude Include="src\image\blocks\astc\texels\texels.h" />
     <ClInclude Include="src\image\blocks\bc6\bc6.h" />
     <ClInclude Include="src\image\blocks\bc7\bc7.h" />

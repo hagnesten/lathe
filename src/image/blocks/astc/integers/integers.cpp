@@ -1,6 +1,21 @@
 #include "image/blocks/astc/integers/integers.h"
 #include "stock/essentials/basics/basics.h"
 
+constinit const image::astc_range image::astc_weight_ranges [ ASTC_WEIGHT_RANGES ] = {
+
+	{ 1, false, false }, { 0, true, false }, { 2, false, false }, { 0, false, true }, { 1, true, false }, { 3, false, false },
+	{ 1, false, true }, { 2, true, false }, { 4, false, false }, { 2, false, true }, { 3, true, false }, { 5, false, false }
+
+};
+
+constinit const image::astc_range image::astc_color_ranges [ ASTC_COLOR_RANGES ] = {
+
+	{ 8, false, false }, { 6, true, false }, { 5, false, true }, { 7, false, false }, { 5, true, false }, { 4, false, true },
+	{ 6, false, false }, { 4, true, false }, { 3, false, true }, { 5, false, false }, { 3, true, false }, { 2, false, true },
+	{ 4, false, false }, { 2, true, false }, { 1, false, true }, { 3, false, false }, { 1, true, false }
+
+};
+
 uint32_t image::astc_source::take ( int32_t count ) {
 
 	uint32_t value = 0;

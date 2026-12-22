@@ -1,4 +1,5 @@
 #include "image/blocks/packing/packing.h"
+#include "image/blocks/astc/texels/texels.h"
 #include "image/blocks/bc6/bc6.h"
 #include "image/blocks/bc7/bc7.h"
 #include "image/blocks/bright/bright.h"
@@ -27,7 +28,7 @@ bool image::packing_is_bright ( block_kind kind ) {
 
 }
 
-void image::packing_block ( const picture& from, block_kind kind, effort care, int32_t x, int32_t y, uint8_t* out ) {
+void image::packing_block ( const picture& from, block_kind kind, effort care, const square_shapes& shapes, int32_t x, int32_t y, uint8_t* out ) {
 
 	uint8_t shown [ BLOCK_PIXELS * 4 ];
 	uint16_t light [ BLOCK_PIXELS * 4 ];
@@ -75,6 +76,7 @@ void image::packing_block ( const picture& from, block_kind kind, effort care, i
 		case block_kind::BRIGHT: bright_encode ( light, false, care, out ); break;
 		case block_kind::BRIGHT_BELOW: bright_encode ( light, true, care, out ); break;
 		case block_kind::FINE: modes_encode ( shown, care, out ); break;
+		case block_kind::SQUARES: squares_encode ( shown, shapes, care, out ); break;
 		default: pairs_color_encode ( shown, kind == block_kind::COLOR_CUT, out ); break;
 
 	}
@@ -85,10 +87,11 @@ void image::packing_rows ( const picture& from, block_kind kind, effort care, in
 
 	int32_t across = ( from.width + 3 ) / 4;
 	int32_t size = packing_block_bytes ( kind );
+	square_shapes shapes ( kind == block_kind::SQUARES );
 
 	for ( int32_t y = first; y < first + count; y++ )
 		for ( int32_t x = 0; x < across; x++ )
-			packing_block ( from, kind, care, x * 4, y * 4, out + ( static_cast < int64_t > ( y ) * across + x ) * size );
+			packing_block ( from, kind, care, shapes, x * 4, y * 4, out + ( static_cast < int64_t > ( y ) * across + x ) * size );
 
 }
 
@@ -139,6 +142,7 @@ void image::packing_unblock ( const uint8_t* from, block_kind kind, uint16_t* rg
 		case block_kind::HALVES: etc_colors ( from, false, rgba ); break;
 		case block_kind::ONE: bc3_ramp ( from, 0, rgba ); break;
 		case block_kind::FINE: bc7_block ( from, rgba ); break;
+		case block_kind::SQUARES: astc_block ( from, 4, 4, astc_finish::LINEAR, rgba ); break;
 		default: bc1_colors ( from, true, rgba ); break;
 
 	}

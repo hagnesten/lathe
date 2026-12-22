@@ -1833,16 +1833,15 @@ gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list,
 	image::picture read;
 	packed_picture packed;
 	stock::text key;
-	const gpu::features& can = gpu::device_features ( drawer.on );
-	bool halves = !can.compression_bc && can.compression_etc2;
+	pack_blocks blocks = packs_blocks ( gpu::device_features ( drawer.on ), how );
 
 	packing = stock::text ( );
 
 	if ( image.bytes.empty ( ) )
 		return gpu::texture ( );
 
-	if ( drawer.packs && drawer.packs->care != pack_care::PLAIN && how != models::material_packing::PLAIN && ( can.compression_bc || halves ) )
-		key = packs_key ( image.bytes, shown, how, halves );
+	if ( drawer.packs && drawer.packs->care != pack_care::PLAIN && how != models::material_packing::PLAIN && blocks != pack_blocks::COUNT )
+		key = packs_key ( image.bytes, shown, how, blocks );
 
 	if ( !key.empty ( ) && packs_find ( *drawer.packs, key, packed ) )
 		return meshes_picture_packed ( drawer, list, packed );
@@ -1854,7 +1853,7 @@ gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list,
 
 	if ( made.value && !key.empty ( ) && drawer.packs->count > 0 ) {
 
-		packs_ask ( *drawer.packs, key, image.bytes, shown, how, halves );
+		packs_ask ( *drawer.packs, key, image.bytes, shown, how, blocks );
 		packing = stock::move ( key );
 		drawer.packs_seen = -1;
 

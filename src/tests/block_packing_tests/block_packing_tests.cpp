@@ -35,6 +35,7 @@ image::surface_kind tests::block_packing_surface ( image::block_kind kind ) {
 		case image::block_kind::FINE: return image::surface_kind::BC7;
 		case image::block_kind::HALVES: return image::surface_kind::ETC;
 		case image::block_kind::HALVES_ALPHA: return image::surface_kind::ETC_ALPHA;
+		case image::block_kind::SQUARES: return image::surface_kind::ASTC;
 		default: return image::surface_kind::BC1;
 
 	}
@@ -397,7 +398,7 @@ float tests::block_packing_room ( image::block_kind kind, const uint8_t* block, 
 	if ( image::packing_is_bright ( kind ) )
 		return 0.0f;
 
-	if ( kind == image::block_kind::FINE || kind == image::block_kind::HALVES || kind == image::block_kind::HALVES_ALPHA )
+	if ( kind == image::block_kind::FINE || kind == image::block_kind::HALVES || kind == image::block_kind::HALVES_ALPHA || kind == image::block_kind::SQUARES )
 		return 0.01f;
 
 	bool single = kind == image::block_kind::TWO || ( kind == image::block_kind::COLOR_ALPHA && channel == 3 );
@@ -503,10 +504,98 @@ bool tests::block_packing_on_device ( check& report, gpu::device on, gpu::format
 
 }
 
+void tests::block_packing_squares_write_what_they_measured ( check& report ) {
+
+	stock::random_state random = stock::random_seeded ( 23 );
+	image::square_shapes shapes ( true );
+	int32_t wrong = 0;
+	int32_t tried = 0;
+	int32_t off = 0;
+
+	for ( int32_t f = 0; f < SQUARES_FORMS; f++ ) {
+
+		const image::square_form& form = image::square_forms [ f ];
+
+		for ( int32_t turn = 0; turn < 60; turn++ ) {
+
+			uint8_t rgba [ 64 ];
+			uint8_t out [ 16 ];
+			uint16_t back [ 64 ];
+			image::square_block block;
+			int32_t shape = static_cast < int32_t > ( stock::random_below ( random, SQUARES_SHAPES ) );
+			float error = 0.0f;
+
+			while ( form.parts == 2 && ( shapes.halves [ shape ] == 0 || shapes.halves [ shape ] == 0xffff ) )
+				shape = static_cast < int32_t > ( stock::random_below ( random, SQUARES_SHAPES ) );
+
+			for ( int32_t i = 0; i < 64; i++ )
+				rgba [ i ] = static_cast < uint8_t > ( i % 4 == 3 && form.channels == 3 ? 255 : stock::random_below ( random, 256 ) );
+
+			block.error = stock::float_infinity;
+			image::squares_try ( rgba, shapes, form, shape, turn % form.channels, block );
+
+			float measured = block.error;
+
+			image::squares_write ( block, out );
+			image::packing_unblock ( out, image::block_kind::SQUARES, back );
+
+			for ( int32_t i = 0; i < 64; i++ )
+				error += static_cast < float > ( ( back [ i ] - rgba [ i ] ) * ( back [ i ] - rgba [ i ] ) );
+
+			tried++;
+			wrong += stock::abs ( error - measured ) > measured * 0.0001f;
+
+		}
+
+	}
+
+	report.expect ( tried == SQUARES_FORMS * 60 && wrong == 0, stock::writer ( ).number ( wrong ).add ( " of " ).number ( tried ).add ( " random blocks in 16 forms are read back with another error than was measured" ).take ( ).get ( ) );
+
+	for ( int32_t turn = 0; turn < 300; turn++ ) {
+
+		uint8_t rgba [ 64 ];
+		uint8_t out [ 16 ];
+		uint16_t back [ 64 ];
+
+		for ( int32_t i = 0; i < 64; i++ )
+			rgba [ i ] = i < 4 ? static_cast < uint8_t > ( stock::random_below ( random, 256 ) ) : rgba [ i - 4 ];
+
+		image::squares_encode ( rgba, shapes, image::effort::QUICK, out );
+		image::packing_unblock ( out, image::block_kind::SQUARES, back );
+
+		for ( int32_t i = 0; i < 64; i++ )
+			off += back [ i ] != rgba [ i ];
+
+	}
+
+	report.same ( off, 0, "300 flat colors, see-through or not, are exact" );
+
+}
+
+void tests::block_packing_squares_keep_pictures ( check& report ) {
+
+	image::picture solid;
+	image::picture clear;
+	double errors [ 3 ];
+
+	block_packing_scene ( solid, false );
+	block_packing_scene ( clear, true );
+
+	for ( int32_t e = 0; e < 3; e++ )
+		errors [ e ] = block_packing_packed_apart ( solid, image::block_kind::SQUARES, static_cast < image::effort > ( e ), 4 );
+
+	double fine = block_packing_packed_apart ( solid, image::block_kind::FINE, image::effort::GOOD, 4 );
+	double through = block_packing_packed_apart ( clear, image::block_kind::SQUARES, image::effort::GOOD, 4 );
+	double paired = block_packing_packed_apart ( clear, image::block_kind::COLOR_ALPHA, image::effort::GOOD, 4 );
+
+	report.expect ( errors [ 1 ] <= errors [ 0 ] && errors [ 2 ] <= errors [ 1 ] && errors [ 1 ] < fine * 2.0, stock::writer ( ).add ( "squared errors fall with care: " ).fixed ( errors [ 0 ], 2 ).add ( ", " ).fixed ( errors [ 1 ], 2 ).add ( ", " ).fixed ( errors [ 2 ], 2 ).add ( ", where BC7 in the same room gives " ).fixed ( fine, 2 ).take ( ).get ( ) );
+	report.expect ( through < paired, stock::writer ( ).add ( "and with a see-through slope " ).fixed ( through, 2 ).add ( ", under paired blocks' " ).fixed ( paired, 2 ).take ( ).get ( ) );
+
+}
 void tests::block_packing_match_on_the_graphics_card ( check& report ) {
 
-	const image::block_kind kinds [ BLOCK_PACKING_CARD_KINDS ] = { image::block_kind::COLOR, image::block_kind::COLOR_ALPHA, image::block_kind::TWO, image::block_kind::BRIGHT, image::block_kind::BRIGHT_BELOW, image::block_kind::FINE, image::block_kind::HALVES, image::block_kind::HALVES_ALPHA };
-	const gpu::format formats [ BLOCK_PACKING_CARD_KINDS ] = { gpu::format::BC1_UNORM, gpu::format::BC3_UNORM, gpu::format::BC5_UNORM, gpu::format::BC6H_UFLOAT, gpu::format::BC6H_SFLOAT, gpu::format::BC7_UNORM, gpu::format::ETC2_UNORM, gpu::format::ETC2_ALPHA_UNORM };
+	const image::block_kind kinds [ BLOCK_PACKING_CARD_KINDS ] = { image::block_kind::COLOR, image::block_kind::COLOR_ALPHA, image::block_kind::TWO, image::block_kind::BRIGHT, image::block_kind::BRIGHT_BELOW, image::block_kind::FINE, image::block_kind::HALVES, image::block_kind::HALVES_ALPHA, image::block_kind::SQUARES };
+	const gpu::format formats [ BLOCK_PACKING_CARD_KINDS ] = { gpu::format::BC1_UNORM, gpu::format::BC3_UNORM, gpu::format::BC5_UNORM, gpu::format::BC6H_UFLOAT, gpu::format::BC6H_SFLOAT, gpu::format::BC7_UNORM, gpu::format::ETC2_UNORM, gpu::format::ETC2_ALPHA_UNORM, gpu::format::ASTC_4X4_UNORM };
 	gpu_session session;
 
 	if ( !gpu_begin ( "block_packing_match_on_the_graphics_card", report, session ) )
@@ -563,6 +652,8 @@ void tests::block_packing_tests ( suite& into ) {
 	into.add ( "block_packing_cut_edges_stay_clear", block_packing_cut_edges_stay_clear );
 	into.add ( "block_packing_halves_write_what_they_measured", block_packing_halves_write_what_they_measured );
 	into.add ( "block_packing_halves_keep_pictures", block_packing_halves_keep_pictures );
+	into.add ( "block_packing_squares_write_what_they_measured", block_packing_squares_write_what_they_measured );
+	into.add ( "block_packing_squares_keep_pictures", block_packing_squares_keep_pictures );
 	into.add ( "block_packing_match_on_the_graphics_card", block_packing_match_on_the_graphics_card );
 
 }

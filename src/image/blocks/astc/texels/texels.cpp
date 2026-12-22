@@ -7,13 +7,6 @@
 
 bool image::astc_grid_read ( uint32_t code, astc_grid& out ) {
 
-	constexpr astc_range ranges [ 12 ] = {
-
-		{ 1, false, false }, { 0, true, false }, { 2, false, false }, { 0, false, true }, { 1, true, false }, { 3, false, false },
-		{ 1, false, true }, { 2, true, false }, { 4, false, false }, { 2, false, true }, { 3, true, false }, { 5, false, false }
-
-	};
-
 	int32_t a = static_cast < int32_t > ( ( code >> 5 ) & 3 );
 	int32_t b = static_cast < int32_t > ( ( code >> 7 ) & 3 );
 	uint32_t range = ( code >> 4 ) & 1;
@@ -87,7 +80,7 @@ bool image::astc_grid_read ( uint32_t code, astc_grid& out ) {
 	if ( range < 2 )
 		return false;
 
-	out.range = ranges [ range - 2 + ( fine ? 6 : 0 ) ];
+	out.range = astc_weight_ranges [ range - 2 + ( fine ? 6 : 0 ) ];
 	out.planes = two ? 2 : 1;
 
 	return true;
@@ -244,14 +237,6 @@ bool image::astc_one_color ( const uint8_t* block, int32_t texels, astc_finish f
 
 bool image::astc_read ( const uint8_t* block, int32_t width, int32_t height, astc_finish finish, uint16_t* rgba ) {
 
-	constexpr astc_range ranges [ 17 ] = {
-
-		{ 8, false, false }, { 6, true, false }, { 5, false, true }, { 7, false, false }, { 5, true, false }, { 4, false, true },
-		{ 6, false, false }, { 4, true, false }, { 3, false, true }, { 5, false, false }, { 3, true, false }, { 2, false, true },
-		{ 4, false, false }, { 2, true, false }, { 1, false, true }, { 3, false, false }, { 1, true, false }
-
-	};
-
 	block_bits bits ( block );
 	uint32_t code = bits.take ( 11 );
 	astc_grid grid;
@@ -319,7 +304,7 @@ bool image::astc_read ( const uint8_t* block, int32_t width, int32_t height, ast
 
 	const astc_range* range = nullptr;
 
-	for ( const astc_range& one : ranges )
+	for ( const astc_range& one : astc_color_ranges )
 		if ( !range && astc_integers_bits ( one, color_count ) <= source.end - source.at )
 			range = &one;
 
