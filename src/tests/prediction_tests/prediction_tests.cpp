@@ -344,6 +344,34 @@ lathe::input tests::prediction_shot ( prediction_bench& bench, const net::pose_s
 
 }
 
+int32_t tests::prediction_five_shots ( prediction_bench& bench, world::entity at ) {
+
+	lathe::input idle;
+	uint32_t net = net::ids_net ( bench.authority.replicas.ids, at );
+	int32_t fired = 0;
+
+	for ( int32_t round = 0; round < 5; round++ ) {
+
+		for ( int32_t t = 0; t < 20; t++ )
+			prediction_step ( bench, idle );
+
+		net::pose_sample seen;
+
+		if ( !net::interpolator_sample ( bench.player.poses, net, bench.player.view_time, seen ) )
+			continue;
+
+		prediction_step ( bench, prediction_shot ( bench, seen ) );
+		fired++;
+
+	}
+
+	for ( int32_t t = 0; t < PREDICTION_RATE; t++ )
+		prediction_step ( bench, idle );
+
+	return fired;
+
+}
+
 void tests::inputs_carry_repeats_and_views ( check& report ) {
 
 	net::input_ring ring;
@@ -602,26 +630,7 @@ void tests::lag_compensation_lands_the_hit_the_client_saw ( check& report ) {
 	for ( int32_t t = 0; t < PREDICTION_RATE * 2; t++ )
 		prediction_step ( bench, idle );
 
-	uint32_t net = net::ids_net ( bench.authority.replicas.ids, runner );
-	int32_t fired = 0;
-
-	for ( int32_t round = 0; round < 5; round++ ) {
-
-		for ( int32_t t = 0; t < 20; t++ )
-			prediction_step ( bench, idle );
-
-		net::pose_sample seen;
-
-		if ( !net::interpolator_sample ( bench.player.poses, net, bench.player.view_time, seen ) )
-			continue;
-
-		prediction_step ( bench, prediction_shot ( bench, seen ) );
-		fired++;
-
-	}
-
-	for ( int32_t t = 0; t < PREDICTION_RATE; t++ )
-		prediction_step ( bench, idle );
+	int32_t fired = prediction_five_shots ( bench, runner );
 
 	int32_t shots = 0;
 	int32_t hits = 0;
@@ -655,26 +664,7 @@ void tests::lag_compensation_refuses_views_older_than_the_history ( check& repor
 	for ( int32_t t = 0; t < PREDICTION_RATE * 2; t++ )
 		prediction_step ( bench, idle );
 
-	uint32_t net = net::ids_net ( bench.authority.replicas.ids, runner );
-	int32_t fired = 0;
-
-	for ( int32_t round = 0; round < 5; round++ ) {
-
-		for ( int32_t t = 0; t < 20; t++ )
-			prediction_step ( bench, idle );
-
-		net::pose_sample seen;
-
-		if ( !net::interpolator_sample ( bench.player.poses, net, bench.player.view_time, seen ) )
-			continue;
-
-		prediction_step ( bench, prediction_shot ( bench, seen ) );
-		fired++;
-
-	}
-
-	for ( int32_t t = 0; t < PREDICTION_RATE; t++ )
-		prediction_step ( bench, idle );
+	int32_t fired = prediction_five_shots ( bench, runner );
 
 	int32_t shots = 0;
 	int32_t hits = 0;
@@ -684,6 +674,111 @@ void tests::lag_compensation_refuses_views_older_than_the_history ( check& repor
 	report.expect ( shots == fired && fired == 5, "the five shots reached the server" );
 	report.same ( hits, 0, "but a view older than the 300 ms kept is not rewound to, so shots at where the target no longer is miss" );
 	report.expect ( bench.authority.history.clamped >= fired, "each one was held to the oldest moment kept" );
+
+}
+
+int32_t tests::prediction_stalls ( prediction_bench& bench, double seconds ) {
+
+	int32_t stalls = 0;
+
+	for ( int32_t t = 0; t < static_cast < int32_t > ( seconds * PREDICTION_RATE ); t++ ) {
+
+		prediction_step ( bench, lathe::input ( ) );
+		stalls += bench.player.view_time + 1.0 > static_cast < double > ( bench.player.snapshot_tick ) + 0.1 ? 1 : 0;
+
+	}
+
+	return stalls;
+
+}
+
+void tests::arrivals_cover_all_but_one_gap_in_two_hundred ( check& report ) {
+
+	net::arrivals seen;
+
+	report.same ( net::arrivals_cover ( seen ), 0, "nothing has arrived, so there is nothing to cover" );
+
+	for ( int32_t i = 0; i < 600; i++ )
+		net::arrivals_take ( seen, 1, 0.0 );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		net::arrivals_take ( seen, 4, 0.0 );
+
+	report.same ( net::arrivals_cover ( seen ), 1, "3 gaps of 4 ticks among 603 are fewer than one in 200" );
+	net::arrivals_take ( seen, 4, 0.0 );
+	report.same ( net::arrivals_cover ( seen ), 4, "4 among 604 are more, so 4 ticks are covered" );
+
+	for ( int32_t i = 0; i < 64 * 60; i++ )
+		net::arrivals_take ( seen, 1, 1.0 / 64.0 );
+
+	report.same ( net::arrivals_cover ( seen ), 1, "and a minute without another forgets them" );
+
+}
+
+void tests::an_uneven_connection_is_drawn_later_and_stalls_less ( check& report ) {
+
+	net::sim_settings rough;
+	int32_t stalls [ 2 ] = { };
+
+	rough.delay = 40000000ll;
+	rough.loss = 0.05f;
+	rough.seed = 808;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		prediction_bench bench;
+
+		if ( !report.expect ( prediction_open ( bench, &rough, 2.0 ), "a server and a client connect" ) )
+			return;
+
+		bench.player.settings.delay_most = i * 0.15;
+		prediction_stalls ( bench, 10.0 );
+		stalls [ i ] = prediction_stalls ( bench, 20.0 );
+		report.expect ( i == 0 ? bench.player.behind == 2.0 : bench.player.behind == 3.0, stock::writer ( ).add ( i == 0 ? "held to the project's 2 snapshots, others are drawn that far behind: " : "left to follow the connection, they are drawn a snapshot later, which covers one lost: " ).fixed ( bench.player.behind, 2 ).add ( " ticks" ).get ( ) );
+
+	}
+
+	report.expect ( stalls [ 0 ] > 40 && stalls [ 1 ] < 15, stock::writer ( ).add ( "with one packet in twenty lost, others stand still for " ).number ( stalls [ 1 ] ).add ( " ticks of 1280 instead of " ).number ( stalls [ 0 ] ).get ( ) );
+
+}
+
+void tests::a_chosen_delay_is_kept_and_shots_answer_it ( check& report ) {
+
+	prediction_bench bench;
+	net::sim_settings rough;
+
+	rough.delay = 30000000ll;
+	rough.jitter = 5000000ll;
+	rough.seed = 909;
+
+	if ( !report.expect ( prediction_open ( bench, &rough, 2.0 ), "a server and a client connect" ) )
+		return;
+
+	world::entity runner = prediction_target ( bench, -6.0, 12.0, 8.0f, 6.0f );
+
+	bench.player.settings.delay_most = 0.15;
+	bench.player.settings.delay_chosen = 0.1;
+	prediction_stalls ( bench, 4.0 );
+
+	const uint8_t* told = world::resource_read ( bench.client, bench.client.types.network );
+
+	report.expect ( told && stock::abs ( reinterpret_cast < const lathe::network* > ( told )->delay - 0.1f ) < 0.0001f, "a player who chose 100 ms sees others 100 ms behind the newest snapshot, and the game is told so" );
+
+	int32_t fired = prediction_five_shots ( bench, runner );
+	int32_t shots = 0;
+	int32_t hits = 0;
+	int32_t plain = 0;
+
+	prediction_tally ( bench, shots, hits, plain );
+	report.expect ( fired == 5 && hits == fired, stock::writer ( ).add ( "shots at a target running 8 m/s hit where that player saw it: " ).number ( hits ).add ( " of " ).number ( fired ).get ( ) );
+
+	bench.player.settings.delay_chosen = 1.0;
+	prediction_stalls ( bench, 4.0 );
+	report.expect ( stock::abs ( bench.player.behind - 0.15 * PREDICTION_RATE ) < 0.0001, "a choice past the project's 150 ms is held to it" );
+
+	bench.player.settings.delay_chosen = 0.001;
+	prediction_stalls ( bench, 4.0 );
+	report.expect ( bench.player.behind == 2.0, "and one below its two snapshots to those" );
 
 }
 
@@ -807,6 +902,9 @@ void tests::prediction_tests ( suite& into ) {
 	into.add ( "a_lost_snapshot_does_not_stop_others", a_lost_snapshot_does_not_stop_others );
 	into.add ( "lag_compensation_lands_the_hit_the_client_saw", lag_compensation_lands_the_hit_the_client_saw );
 	into.add ( "lag_compensation_refuses_views_older_than_the_history", lag_compensation_refuses_views_older_than_the_history );
+	into.add ( "arrivals_cover_all_but_one_gap_in_two_hundred", arrivals_cover_all_but_one_gap_in_two_hundred );
+	into.add ( "an_uneven_connection_is_drawn_later_and_stalls_less", an_uneven_connection_is_drawn_later_and_stalls_less );
+	into.add ( "a_chosen_delay_is_kept_and_shots_answer_it", a_chosen_delay_is_kept_and_shots_answer_it );
 	into.add ( "corrections_fade_without_a_jump", corrections_fade_without_a_jump );
 	into.add ( "server_holds_a_view_from_the_future_to_its_present", server_holds_a_view_from_the_future_to_its_present );
 	into.add ( "client_refuses_a_server_with_other_game_code", client_refuses_a_server_with_other_game_code );

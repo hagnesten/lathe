@@ -12,6 +12,7 @@
 #include "net/replication/mirror/mirror.h"
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
+#include "net/prediction/arrivals/arrivals.h"
 #include "net/prediction/interpolator/interpolator.h"
 #include "net/prediction/rewinding/rewinding.h"
 #include "input/moments/moments.h"
@@ -20,6 +21,7 @@
 #define CLIENT_SIDE_RESYNC 16
 #define CLIENT_SIDE_TICKS_MOST 4
 #define CLIENT_SIDE_CATCH 0.1
+#define CLIENT_SIDE_EASE 0.05
 
 namespace net {
 
@@ -29,6 +31,8 @@ namespace net {
 		sim_settings conditions;
 		bool simulate = false;
 		double delay = 2.0;
+		double delay_most = 0.0;
+		double delay_chosen = 0.0;
 		int32_t repeat = 4;
 		int32_t lead = 2;
 		float snap = 1.0f;
@@ -84,6 +88,8 @@ namespace net {
 		int64_t tick = 0;
 		int64_t next_at = 0;
 		int64_t sampled_to = 0;
+		arrivals arriving;
+		double behind = 0.0;
 		double view_time = 0.0;
 		double seen_time = 0.0;
 		int64_t snapshot_tick = 0;
@@ -127,6 +133,8 @@ namespace net {
 	void client_side_snapshot ( client_side& of );
 
 	bool client_side_tick ( client_side& of, const lathe::input& local );
+
+	double client_side_wanted ( const client_side& of );
 
 	void client_side_give ( client_side& of, world::entity who, const lathe::input& given );
 

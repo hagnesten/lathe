@@ -186,6 +186,8 @@ The client runs the game's systems on its own world every tick, so its own entit
 
 Other entities are drawn between the two snapshots around a moment about two snapshots behind the newest one, so they move smoothly through late and lost packets. Positions are blended straight and rotations by the shortest way. The tick itself always uses the newest state.
 
+The two snapshots are the project's `drawn_behind`. A client whose snapshots arrive unevenly draws the others later than that: far enough that no more than one snapshot in 200 comes too late, going by the last 10 seconds or so, and never more than `drawn_behind_most` milliseconds. It moves there and back at a twentieth of a tick each tick, so nobody is seen to jump. A player can also choose the delay with [`steady`](#hosting-and-joining-from-the-game). `network.delay` says how far behind they are drawn now, in seconds. Each command carries the moment its player saw, so lag compensation answers to whichever delay was in use; the delay and the trip to the server together have to fit in `rewind_most`.
+
 ### Lag compensation
 
 The server keeps the poses, for 300 ms unless the project says otherwise ([below](#network-settings)), of every replicated entity that has a `collider_3d`. A ray cast in game code on behalf of a player,
@@ -207,6 +209,7 @@ The Settings view's project page has them under Network, `project_set field=... 
 | `seat_held` | 60 | seconds the slot of a player whose [connection was lost](#losing-the-connection) is kept, 0 to 3600 |
 | `snapshot_every` | 1 | ticks between the snapshots each client is sent, 1 to 64. More saves bandwidth and draws others later |
 | `drawn_behind` | 2 | how many snapshots behind the newest the other players are drawn, 0 to 16. Fewer shows them sooner; a late or lost packet then shows as a stop |
+| `drawn_behind_most` | 150 | the most milliseconds others are drawn behind for a player with an [uneven connection](#interpolation) or who asked for it, 0 to 1000; 0 always keeps to `drawn_behind` |
 | `rewind_most` | 300 | how many milliseconds back a shot can put others, 0 to 1000. A shooter needs the round trip plus the time others are drawn behind; past this, shots miss moving targets. A lower cap favors the players shot at, who are hit less often after reaching cover; 0 never puts anyone back |
 | `send_distance` | 0 | meters around a player's own entity that the player is sent, 0 for everything; `net_entity.distance` overrides it for one entity |
 | `client_rate` | 128 | the most kilobytes a second each client is sent, 8 to 100000. The server slows below it by itself when packets are lost |
@@ -246,6 +249,7 @@ void game::party ( lathe::ui out, lathe::online party, const lathe::network& net
 | `host ( port, only_here, password )` | Starts a server in this program and joins it as its first player. The port is 27015 unless given, and 0 takes a free one. `only_here` listens on `127.0.0.1` alone; without it the system's firewall may ask whether to allow the game |
 | `join ( address, password )` | Joins a server at an IPv4 or IPv6 address, with `:port` when it is not 27015. Host names are not looked up |
 | `watch ( address, password )` | Joins as a watcher: it is sent the whole game, has no slot and plays no part. The project's `server_watchers` is how many a server takes |
+| `steady ( milliseconds )` | Draws the other players that far behind the newest snapshot, for a player who wants smoother play over a bad connection, held between the project's `drawn_behind` and `drawn_behind_most`. 0, which it starts with, goes by the connection. It lasts until the program ends; keep the player's choice with the game's other settings |
 | `leave ( )` | Leaves the game. Whoever hosts it ends it for everyone |
 
 The game that asked goes on running while `network.joining` is set, so a menu stays alive. When the first snapshot has arrived, a world of the online game takes its place, made from the same scene and code. When the online game ends for any reason, the scene starts again offline, and `network.ended` says why:

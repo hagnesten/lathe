@@ -32,6 +32,7 @@ namespace net {
 		stock::table < uint32_t, int32_t > index;
 		stock::list < interpolated > entities;
 		stock::list < int32_t > free_rows;
+		int32_t kept = INTERPOLATOR_SAMPLES;
 
 	};
 

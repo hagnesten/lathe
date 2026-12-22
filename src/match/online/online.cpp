@@ -4,6 +4,7 @@
 #include "os/time/clock/clock.h"
 #include "world/resources/resources.h"
 #include "stock/memory/allocator/allocator.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -22,7 +23,20 @@ void match::online_listen ( online& of, play::play_state& play ) {
 
 void match::online_hear ( void* given, const lathe::online_request& one ) {
 
-	online_wish& wish = static_cast < online* > ( given )->wish;
+	online& of = *static_cast < online* > ( given );
+
+	if ( one.act == lathe::online_act::STEADY ) {
+
+		of.steady = stock::max ( one.delay, 0 ) / 1000.0;
+
+		if ( of.player )
+			of.player->session.settings.delay_chosen = of.steady;
+
+		return;
+
+	}
+
+	online_wish& wish = of.wish;
 
 	wish.asked = true;
 	wish.act = one.act;
@@ -95,7 +109,12 @@ bool match::online_connect ( online& of, int64_t now ) {
 
 	online_listen ( of, own );
 
-	return joined_open ( *of.player, of.game, net::sim_settings ( ), of.door, nullptr, now, of.problem );
+	if ( !joined_open ( *of.player, of.game, net::sim_settings ( ), of.door, nullptr, now, of.problem ) )
+		return false;
+
+	of.player->session.settings.delay_chosen = of.steady;
+
+	return true;
 
 }
 

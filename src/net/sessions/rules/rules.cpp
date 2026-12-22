@@ -9,6 +9,7 @@ constinit const net::rule_setting net::rules_settings [ RULES_COUNT ] = {
 	{ "seat_held", "Seat held", "Seconds the place of a player whose connection was lost is kept", 0.0, 3600.0, true, &session_rules::held },
 	{ "snapshot_every", "Snapshot every", "Ticks between the snapshots a client is sent", 1.0, 64.0, true, &session_rules::every },
 	{ "drawn_behind", "Drawn behind", "Snapshots other players are drawn behind the newest", 0.0, 16.0, false, &session_rules::behind },
+	{ "drawn_behind_most", "Drawn behind most", "Most milliseconds others are drawn behind for a player with an uneven connection", 0.0, 1000.0, true, &session_rules::furthest },
 	{ "rewind_most", "Rewind", "Most milliseconds a shot puts others back, 0 to never", 0.0, 1000.0, true, &session_rules::rewind },
 	{ "send_distance", "Send distance", "Meters around a player that are sent, 0 for all", 0.0, 1000000.0, false, &session_rules::distance },
 	{ "client_rate", "Client rate", "Most kilobytes a second a client is sent", 8.0, 100000.0, true, &session_rules::rate }
@@ -127,5 +128,6 @@ void net::rules_serve ( const session_rules& with, server_settings& out ) {
 void net::rules_join ( const session_rules& with, client_settings& out ) {
 
 	out.delay = with.behind;
+	out.delay_most = with.furthest / 1000.0;
 
 }

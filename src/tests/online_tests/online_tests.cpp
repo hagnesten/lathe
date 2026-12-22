@@ -177,6 +177,11 @@ void tests::a_player_hosts_another_joins_and_both_come_back ( check& report ) {
 	double place [ 3 ] = { };
 
 	prediction_place ( *guest.game.player->play->in, net::ids_local ( guest.game.player->session.replicas.ids, walker ), place );
+	asking.act = lathe::online_act::STEADY;
+	asking.delay = 80;
+	match::online_hear ( &guest.game, asking );
+	online_steps ( both, 2, now, 500 );
+	report.expect ( stock::abs ( guest.game.player->session.behind / PREDICTION_RATE - 0.08 ) < 0.0001, "a visitor who asks for 80 ms sees the others that far behind" );
 	report.expect ( stock::abs ( place [ 2 ] ) > 5.0, stock::writer ( ).add ( "and the host's player walking: " ).fixed ( place [ 2 ], 2 ).add ( " m" ).get ( ) );
 	asking.act = lathe::online_act::LEAVE;
 	match::online_hear ( &host.game, asking );

@@ -49,6 +49,10 @@ namespace tests {
 
 	lathe::input prediction_shot ( prediction_bench& bench, const net::pose_sample& seen );
 
+	int32_t prediction_five_shots ( prediction_bench& bench, world::entity at );
+
+	int32_t prediction_stalls ( prediction_bench& bench, double seconds );
+
 	void inputs_carry_repeats_and_views ( check& report );
 
 	void predicted_player_tracks_the_server ( check& report );
@@ -60,6 +64,12 @@ namespace tests {
 	void lag_compensation_lands_the_hit_the_client_saw ( check& report );
 
 	void lag_compensation_refuses_views_older_than_the_history ( check& report );
+
+	void arrivals_cover_all_but_one_gap_in_two_hundred ( check& report );
+
+	void an_uneven_connection_is_drawn_later_and_stalls_less ( check& report );
+
+	void a_chosen_delay_is_kept_and_shots_answer_it ( check& report );
 
 	void corrections_fade_without_a_jump ( check& report );
 

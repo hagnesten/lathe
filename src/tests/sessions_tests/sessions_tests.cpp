@@ -121,12 +121,12 @@ void tests::network_settings_are_kept_checked_and_used ( check& report ) {
 
 	net::rules_write ( rules, plain );
 	report.same ( plain.out.size ( ), 0, "a project with the settings it started with has no network line" );
-	report.expect ( net::rules_set ( rules, "rewind_most", "120", why ) && net::rules_set ( rules, "drawn_behind", "1.5", why ) && net::rules_set ( rules, "server_players", "64", why ) && net::rules_set ( rules, "client_rate", "20", why ) && net::rules_set ( rules, "snapshot_every", "2", why ) && net::rules_set ( rules, "send_distance", "80", why ), "each is set by name" );
+	report.expect ( net::rules_set ( rules, "rewind_most", "120", why ) && net::rules_set ( rules, "drawn_behind", "1.5", why ) && net::rules_set ( rules, "drawn_behind_most", "90", why ) && net::rules_set ( rules, "server_players", "64", why ) && net::rules_set ( rules, "client_rate", "20", why ) && net::rules_set ( rules, "snapshot_every", "2", why ) && net::rules_set ( rules, "send_distance", "80", why ), "each is set by name" );
 	net::rules_write ( rules, written );
 	report.expect ( stock::lines_read ( written.out.get ( ), written.out.size ( ), document ) && net::rules_read ( document, 0, read, why ) && read.rewind == 120.0 && read.behind == 1.5 && read.players == 64.0 && read.rate == 20.0 && read.every == 2.0 && read.distance == 80.0, "and read back from the project's line" );
 	net::rules_serve ( read, serving );
 	net::rules_join ( read, joining );
-	report.expect ( serving.players == 64 && serving.history == 120000000ll && serving.snapshot_every == 2 && serving.relevance == 80.0f && joining.delay == 1.5, "a server and its clients run by them" );
+	report.expect ( serving.players == 64 && serving.history == 120000000ll && serving.snapshot_every == 2 && serving.relevance == 80.0f && joining.delay == 1.5 && joining.delay_most == 0.09, "a server and its clients run by them" );
 	report.expect ( serving.link.rate_most == 20000 && serving.link.rate_start == 20000, "and a client never starts above its most bytes a second" );
 
 	const char* refused [ 5 ] [ 2 ] = { { "rewind_most", "-1" }, { "rewind_most", "10.5" }, { "server_players", "0" }, { "drawn_behind", "two" }, { "client_rate", "1" } };

@@ -342,6 +342,7 @@ SOURCES = \
 	src/navigation/finding/paths/paths.cpp \
 	src/navigation/meshes/mesh/mesh.cpp \
 	src/navigation/meshes/queries/queries.cpp \
+	src/net/prediction/arrivals/arrivals.cpp \
 	src/net/prediction/inputs/inputs.cpp \
 	src/net/prediction/interpolator/interpolator.cpp \
 	src/net/prediction/rewinding/rewinding.cpp \
@@ -1332,6 +1333,7 @@ HEADERS = \
 	src/navigation/finding/paths/paths.h \
 	src/navigation/meshes/mesh/mesh.h \
 	src/navigation/meshes/queries/queries.h \
+	src/net/prediction/arrivals/arrivals.h \
 	src/net/prediction/inputs/inputs.h \
 	src/net/prediction/interpolator/interpolator.h \
 	src/net/prediction/rewinding/rewinding.h \

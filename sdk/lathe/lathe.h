@@ -1375,7 +1375,8 @@ namespace lathe {
 		HOST,
 		JOIN,
 		WATCH,
-		LEAVE
+		LEAVE,
+		STEADY
 
 	};
 
@@ -1386,6 +1387,7 @@ namespace lathe {
 		const char* password = nullptr;
 		int32_t port = LATHE_ONLINE_PORT;
 		bool only_here = false;
+		int32_t delay = 0;
 
 	};
 
@@ -2345,6 +2347,16 @@ namespace lathe {
 		void leave ( ) const {
 
 			ask ( online_request ( ) );
+
+		}
+
+		void steady ( int32_t milliseconds = 0 ) const {
+
+			online_request made;
+
+			made.act = online_act::STEADY;
+			made.delay = milliseconds;
+			ask ( made );
 
 		}
 

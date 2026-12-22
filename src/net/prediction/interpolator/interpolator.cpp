@@ -86,7 +86,7 @@ void net::interpolator_feed ( interpolator& of, uint32_t net, const pose_sample&
 
 	samples.insert ( place, one );
 
-	if ( samples.count ( ) > INTERPOLATOR_SAMPLES )
+	if ( samples.count ( ) > of.kept )
 		samples.remove ( 0 );
 
 }
@@ -108,21 +108,22 @@ bool net::interpolator_sample ( const interpolator& of, uint32_t net, double tim
 
 	}
 
-	for ( int32_t i = 1; i < samples.count ( ); i++ ) {
+	if ( time > static_cast < double > ( samples.back ( ).tick ) ) {
 
-		if ( time > static_cast < double > ( samples [ i ].tick ) )
-			continue;
-
-		double span = static_cast < double > ( samples [ i ].tick - samples [ i - 1 ].tick );
-		double part = span > 0.0 ? ( time - static_cast < double > ( samples [ i - 1 ].tick ) ) / span : 1.0;
-
-		interpolator_blend ( samples [ i - 1 ], samples [ i ], part, out );
+		out = samples.back ( );
 
 		return true;
 
 	}
 
-	out = samples.back ( );
+	int32_t after = samples.count ( ) - 1;
+
+	while ( time <= static_cast < double > ( samples [ after - 1 ].tick ) )
+		after--;
+
+	double span = static_cast < double > ( samples [ after ].tick - samples [ after - 1 ].tick );
+
+	interpolator_blend ( samples [ after - 1 ], samples [ after ], ( time - static_cast < double > ( samples [ after - 1 ].tick ) ) / span, out );
 
 	return true;
 

@@ -31,6 +31,7 @@ namespace match {
 		joined* player = nullptr;
 		joined* before = nullptr;
 		join_wish door;
+		double steady = 0.0;
 		int64_t give_up = 0;
 		bool playing = false;
 		lathe::network_end ended = lathe::NETWORK_END_NONE;

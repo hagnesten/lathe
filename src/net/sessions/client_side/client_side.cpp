@@ -224,7 +224,9 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 		of.tick = static_cast < int64_t > ( tick ) + ahead + of.settings.lead;
 		of.snapshot_tick = static_cast < int64_t > ( tick );
-		of.view_time = static_cast < double > ( tick ) - of.settings.delay * every;
+		of.behind = client_side_wanted ( of );
+		of.view_time = static_cast < double > ( tick ) - of.behind;
+		of.poses.kept = stock::max ( INTERPOLATOR_SAMPLES, static_cast < int32_t > ( of.settings.delay_most / step / every ) + INTERPOLATOR_SAMPLES / 2 );
 		of.welcomed = true;
 		of.next_at = now;
 		of.sampled_to = 0;
@@ -310,6 +312,7 @@ void net::client_side_snapshot ( client_side& of ) {
 	int64_t tick = of.replicas.server_tick;
 	int64_t before = of.snapshot_tick;
 
+	arrivals_take ( of.arriving, of.snapshot_age, of.step );
 	of.snapshot_tick = tick;
 	of.snapshot_age = 0;
 	of.events.guesses.told_tick = tick;
@@ -403,7 +406,7 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 	facts.role = TYPES_NET_CLIENT;
 	facts.server_tick = of.snapshot_tick;
 	facts.rtt = server ? static_cast < float > ( static_cast < double > ( rtt_value ( server->rtt ) ) / 1.0e9 ) : 0.0f;
-	facts.delay = static_cast < float > ( of.settings.delay * of.snapshot_every * of.step );
+	facts.delay = static_cast < float > ( of.behind * of.step );
 	facts.corrections = static_cast < uint32_t > ( of.corrections );
 	facts.guesses = of.events.guesses.made;
 	facts.wrong_guesses = of.events.guesses.wrong;
@@ -434,7 +437,9 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 
 	of.snapshot_age++;
 
-	double target = static_cast < double > ( of.snapshot_tick + of.snapshot_age ) - of.settings.delay * of.snapshot_every;
+	of.behind += stock::clamp ( client_side_wanted ( of ) - of.behind, -CLIENT_SIDE_EASE, CLIENT_SIDE_EASE );
+
+	double target = static_cast < double > ( of.snapshot_tick + of.snapshot_age ) - of.behind;
 
 	of.view_time += 1.0;
 
@@ -449,6 +454,15 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 		of.offset [ i ] *= left;
 
 	return true;
+
+}
+
+double net::client_side_wanted ( const client_side& of ) {
+
+	double least = of.settings.delay * of.snapshot_every;
+	double wanted = of.settings.delay_chosen > 0.0 ? of.settings.delay_chosen / of.step : arrivals_cover ( of.arriving ) + 1.0;
+
+	return stock::clamp ( wanted, least, stock::max ( least, of.settings.delay_most / of.step ) );
 
 }
 
