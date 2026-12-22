@@ -165,7 +165,7 @@ With `-g` the objects hold CodeView (`.debug$S` and `.debug$T`), which `link.exe
 | Other objects | The CodeView of MSVC and clang is taken in with their own types and lines. Objects whose types are in a file of their own (`/Zi`) keep their functions and lines without types |
 | Identity | The PDB's identity is the SHA-256 of what it holds, so the same link gives the same two files |
 
-The code is the same with and without `-g` from `-O1` on. A PDB holds no checksums of the source files, so a debugger does not notice a source that changed after the build.
+The code is the same with and without `-g` from `-O1` on. Each source file is listed with the SHA-256 of its bytes, by which a debugger tells whether it changed after the build.
 
 ### Programs for Linux
 

@@ -5,13 +5,20 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/signatures/signatures.h"
 #include "code/compile/front/types/types.h"
+#include "stock/memory/bytes/bytes.h"
 
 int32_t code::facts_file ( facts_gathering& g, int32_t file ) {
 
 	if ( g.file_of [ file ] < 0 ) {
 
+		const expand_file& from = g.t->source.files [ file ];
+
 		g.file_of [ file ] = g.out->files.count ( );
-		g.out->files.push ( expand_file_path ( g.t->source, file ) );
+
+		fact_file& made = g.out->files.emplace ( );
+
+		made.path = from.path;
+		stock::bytes_copy ( made.digest, from.digest, SHA256_SIZE );
 
 	}
 

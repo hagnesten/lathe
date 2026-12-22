@@ -105,6 +105,7 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 	into.names = &names;
 	into.report = &report;
 	into.made.tag = stock::memory_tag::CODE;
+	into.digests = settings.digests;
 
 	if ( names.entries.empty ( ) )
 		names_start ( names );
@@ -216,6 +217,9 @@ int32_t code::expand_add_file ( expander& into, const stock::text& path, const c
 	made.folder = path.find_last ( '/' ) >= 0 ? stock::path_parent ( path ) : stock::text ( );
 	made.source.name = path;
 	source_splice ( letters, size > 0 ? size : 0, made.source );
+
+	if ( into.digests )
+		stock::sha256_of ( letters, size, made.digest );
 
 	return into.files.count ( ) - 1;
 

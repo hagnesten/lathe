@@ -5,6 +5,7 @@
 #include "stock/memory/arena/arena.h"
 #include "stock/strings/text/text.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/codecs/sha/sha.h"
 #include "code/reflect/problems/problems.h"
 #include "code/reflect/tokens/tokens.h"
 #include "code/reflect/source/source.h"
@@ -64,6 +65,7 @@ namespace code {
 		source_file source;
 		int32_t found_in = -1;
 		bool once = false;
+		uint8_t digest [ SHA256_SIZE ] = { };
 
 	};
 
@@ -116,6 +118,7 @@ namespace code {
 		const char* language = LANGUAGE_CPP_20;
 		os::system_kind system = os::system_kind::WINDOWS;
 		bool predefined = true;
+		bool digests = false;
 
 	};
 
@@ -145,6 +148,7 @@ namespace code {
 		int32_t last_line = 0;
 		int64_t produced = 0;
 		bool stopped = false;
+		bool digests = false;
 
 	};
 

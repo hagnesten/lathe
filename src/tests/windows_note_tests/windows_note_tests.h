@@ -56,6 +56,7 @@ namespace tests {
 		int32_t ( *line_of ) ( void*, uint64_t, uint32_t*, noted_line* ) = nullptr;
 		int32_t ( *address_of ) ( void*, const char*, const char*, uint32_t, int32_t*, noted_line* ) = nullptr;
 		int32_t ( *enter ) ( void*, noted_frame*, void* ) = nullptr;
+		int32_t ( *digest_of ) ( void*, uint64_t, const char*, uint32_t*, uint8_t*, uint32_t, uint32_t* ) = nullptr;
 		int32_t ( *each ) ( void*, uint64_t, const char*, int32_t ( * ) ( noted_symbol*, uint32_t, void* ), void* ) = nullptr;
 
 	};
@@ -78,6 +79,8 @@ namespace tests {
 	int32_t windows_note_local ( noted_symbol* one, uint32_t size, void* given );
 
 	void windows_note_look ( void* one, void* given );
+
+	void windows_notes_know_their_sources ( check& report );
 
 	void windows_notes_map_code_to_lines ( check& report );
 

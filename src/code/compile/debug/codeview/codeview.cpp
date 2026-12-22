@@ -854,14 +854,16 @@ void code::codeview_files ( codeview_writing& w, stock::list < uint8_t >& names,
 
 	names.push ( 0 );
 
-	for ( const stock::text& one : w.facts->files ) {
+	for ( const fact_file& one : w.facts->files ) {
 
-		stock::text path = codeview_path ( w.facts->folder, one );
+		stock::text path = codeview_path ( w.facts->folder, one.path );
 
 		w.file_at.push ( static_cast < uint32_t > ( files.count ( ) ) );
 		coff_push32 ( files, static_cast < uint32_t > ( names.count ( ) ) );
-		coff_push32 ( files, 0 );
-
+		files.push ( SHA256_SIZE );
+		files.push ( CODEVIEW_SHA256 );
+		files.add ( one.digest, SHA256_SIZE );
+		coff_push_zeros ( files, -files.count ( ) & 3 );
 		names.add ( reinterpret_cast < const uint8_t* > ( path.get ( ) ), path.size ( ) + 1 );
 
 	}
@@ -871,7 +873,7 @@ void code::codeview_files ( codeview_writing& w, stock::list < uint8_t >& names,
 void code::codeview_unit ( codeview_writing& w, int32_t section ) {
 
 	stock::list < uint8_t > build;
-	uint32_t said [ 5 ] = { codeview_text_id ( w, w.facts->folder ), codeview_text_id ( w, stock::text ( CODEVIEW_COMMAND ) ), codeview_text_id ( w, w.facts->files [ 0 ] ), codeview_text_id ( w, stock::text ( ) ), codeview_text_id ( w, stock::text ( ) ) };
+	uint32_t said [ 5 ] = { codeview_text_id ( w, w.facts->folder ), codeview_text_id ( w, stock::text ( CODEVIEW_COMMAND ) ), codeview_text_id ( w, w.facts->files [ 0 ].path ), codeview_text_id ( w, stock::text ( ) ), codeview_text_id ( w, stock::text ( ) ) };
 
 	codeview_begin ( build, CODEVIEW_BUILD );
 	coff_push16 ( build, 5 );

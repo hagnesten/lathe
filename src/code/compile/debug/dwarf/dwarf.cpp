@@ -544,7 +544,7 @@ void code::dwarf_unit ( dwarf_writing& w ) {
 	dwarf_open ( w, DWARF_TAG_UNIT, true );
 	dwarf_name ( w, DWARF_MADE_BY, DWARF_PRODUCER );
 	dwarf_number ( w, DWARF_LANGUAGE, DWARF_CPP_14 );
-	dwarf_name ( w, DWARF_NAME, facts.files [ 0 ] );
+	dwarf_name ( w, DWARF_NAME, facts.files [ 0 ].path );
 	dwarf_name ( w, DWARF_FOLDER, facts.folder );
 	dwarf_within ( w, DWARF_LINES, lines );
 	dwarf_part ( w, DWARF_START, DWARF_FORM_ADDRESS );
@@ -674,9 +674,9 @@ void code::dwarf_lines ( dwarf_writing& w ) {
 	out.bytes.push ( DWARF_FORM_NATURAL );
 	dwarf_natural ( out.bytes, static_cast < uint64_t > ( w.facts->files.count ( ) ) );
 
-	for ( const stock::text& one : w.facts->files ) {
+	for ( const fact_file& one : w.facts->files ) {
 
-		dwarf_text ( out.bytes, one.get ( ) );
+		dwarf_text ( out.bytes, one.path.get ( ) );
 		out.bytes.push ( 0 );
 
 	}

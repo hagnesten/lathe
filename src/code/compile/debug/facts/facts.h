@@ -87,6 +87,13 @@ namespace code {
 
 	};
 
+	struct fact_file {
+
+		stock::text path;
+		uint8_t digest [ SHA256_SIZE ] = { };
+
+	};
+
 	struct fact_space {
 
 		stock::text name;
@@ -150,7 +157,7 @@ namespace code {
 	struct unit_facts {
 
 		stock::text folder;
-		stock::list < stock::text > files;
+		stock::list < fact_file > files;
 		stock::list < fact_space > spaces;
 		stock::list < fact_type > types;
 		stock::list < fact_function > functions;

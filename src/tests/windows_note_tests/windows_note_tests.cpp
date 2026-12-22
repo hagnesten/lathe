@@ -3,6 +3,7 @@
 #include "tests/files_tests/files_tests.h"
 #include "code/compile/command/command.h"
 #include "code/compile/link/linker/linker.h"
+#include "code/compile/debug/codeview/codeview.h"
 #include "code/compile/units/units.h"
 #include "os/files/files/files.h"
 #include "os/process/library/library.h"
@@ -73,7 +74,7 @@ void tests::windows_notes_map_code_to_lines ( check& report ) {
 
 			at += 8 + ( ( size + 3 ) & ~3 );
 
-			if ( code::coff_get32 ( part ) != 0xF2 )
+			if ( code::coff_get32 ( part ) != CODEVIEW_LINES )
 				continue;
 
 			found++;
@@ -95,6 +96,27 @@ void tests::windows_notes_map_code_to_lines ( check& report ) {
 	}
 
 	report.same ( found, 1, "one function has lines" );
+
+}
+
+void tests::windows_notes_know_their_sources ( check& report ) {
+
+	const char* letters = "int first ( ) {\r\n	return 1; \\\r\n}\r\n";
+	uint8_t digest [ SHA256_SIZE ];
+	code::coff_object made;
+	int32_t found = 0;
+
+	if ( !windows_note_compile ( letters, true, false, made, report ) )
+		return;
+
+	stock::sha256_of ( letters, stock::length ( letters ), digest );
+
+	for ( const code::coff_section& one : made.sections )
+		for ( int32_t at = 4; one.name == ".debug$S" && at + 8 <= one.bytes.count ( ); at += 8 + ( ( static_cast < int32_t > ( code::coff_get32 ( one.bytes.data ( ) + at + 4 ) ) + 3 ) & ~3 ) )
+			if ( code::coff_get32 ( one.bytes.data ( ) + at ) == CODEVIEW_FILES )
+				found += one.bytes [ at + 12 ] == SHA256_SIZE && one.bytes [ at + 13 ] == CODEVIEW_SHA256 && stock::bytes_equal ( one.bytes.data ( ) + at + 14, digest, SHA256_SIZE ) ? 1 : 0;
+
+	report.same ( found, 1, "the unit carries the SHA-256 of its file as it is on disk" );
 
 }
 
@@ -206,10 +228,10 @@ void tests::windows_notes_survive_damage ( check& report ) {
 
 bool tests::windows_note_reader ( void* library, noted_reader& out ) {
 
-	const char* names [ 10 ] = { "SymInitialize", "SymCleanup", "SymLoadModuleEx", "SymFromAddr", "SymFromName", "SymGetTypeFromName", "SymGetLineFromAddr64", "SymGetLineFromName64", "SymSetContext", "SymEnumSymbols" };
-	void* found [ 10 ];
+	const char* names [ 11 ] = { "SymInitialize", "SymCleanup", "SymLoadModuleEx", "SymFromAddr", "SymFromName", "SymGetTypeFromName", "SymGetLineFromAddr64", "SymGetLineFromName64", "SymSetContext", "SymGetSourceFileChecksum", "SymEnumSymbols" };
+	void* found [ 11 ];
 
-	for ( int32_t i = 0; i < 10; i++ ) {
+	for ( int32_t i = 0; i < 11; i++ ) {
 
 		found [ i ] = os::library_find ( library, names [ i ] );
 
@@ -344,6 +366,10 @@ void tests::windows_notes_lead_a_debugger ( check& report ) {
 		noted_symbol shape;
 		noted_line line;
 		noted_look look;
+		uint8_t wanted [ SHA256_SIZE ];
+		uint8_t digest [ SHA256_SIZE ] = { };
+		uint32_t kind = 0;
+		uint32_t written = 0;
 
 		look.reader = &reader;
 		look.report = &report;
@@ -353,6 +379,8 @@ void tests::windows_notes_lead_a_debugger ( check& report ) {
 		report.expect ( reader.line_of ( process, at, &past, &line ) && line.line == 19, "the function starts at line 19" );
 		report.expect ( reader.from_name ( process, "shop::paint", &paint ) && *reinterpret_cast < const int32_t* > ( static_cast < uintptr_t > ( paint.address ) ) == 6, "a variable in a namespace is found where it is" );
 		report.expect ( reader.type_from_name ( process, base, "shop::shape", &shape ) && shape.bytes == 24, "a class is found by its name" );
+		stock::sha256_of ( letters, stock::length ( letters ), wanted );
+		report.expect ( reader.digest_of ( process, base, line.file, &kind, digest, SHA256_SIZE, &written ) && kind == CODEVIEW_SHA256 && written == SHA256_SIZE && stock::bytes_equal ( digest, wanted, SHA256_SIZE ), "the reader knows the source file by its SHA-256" );
 		report.same ( run ( windows_note_look, &look ), 126, "0 + 20 + 40 + 60 and blue" );
 		report.same ( look.looks, 1, "the program stops once" );
 		reader.stop ( process );
@@ -368,6 +396,7 @@ void tests::windows_notes_lead_a_debugger ( check& report ) {
 void tests::windows_note_tests ( suite& into ) {
 
 	into.add ( "windows_notes_map_code_to_lines", windows_notes_map_code_to_lines );
+	into.add ( "windows_notes_know_their_sources", windows_notes_know_their_sources );
 	into.add ( "windows_notes_leave_the_code_alone", windows_notes_leave_the_code_alone );
 	into.add ( "windows_notes_belong_to_their_image", windows_notes_belong_to_their_image );
 	into.add ( "windows_notes_survive_damage", windows_notes_survive_damage );
