@@ -25,6 +25,7 @@ namespace tests {
 		int32_t target = TYPES_NONE;
 		int32_t tally = TYPES_NONE;
 		world::entity avatar;
+		uint64_t seed = 0;
 		stock::list < stock::list < double > > positions;
 
 	};
@@ -36,6 +37,8 @@ namespace tests {
 	void prediction_targets ( world::system_context& context );
 
 	void prediction_fire ( world::system_context& context );
+
+	void prediction_hides ( world::system_context& context );
 
 	bool prediction_open ( prediction_bench& bench, const net::sim_settings* rough, double delay );
 
@@ -74,6 +77,8 @@ namespace tests {
 	void corrections_fade_without_a_jump ( check& report );
 
 	void server_holds_a_view_from_the_future_to_its_present ( check& report );
+
+	void a_client_draws_from_the_seed_the_server_started_with ( check& report );
 
 	void client_refuses_a_server_with_other_game_code ( check& report );
 

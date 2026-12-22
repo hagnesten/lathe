@@ -11,6 +11,7 @@
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/strings/writer/writer.h"
 #include "os/process/console/console.h"
+#include "world/cells/cells.h"
 
 void tests::prediction_types ( world::world& in ) {
 
@@ -186,6 +187,14 @@ void tests::prediction_fire ( world::system_context& context ) {
 
 }
 
+void tests::prediction_hides ( world::system_context& context ) {
+
+	const uint64_t secret = 99;
+
+	stock::bytes_copy ( world::resource_write ( *context.in, context.in->types.random_settings ), &secret, 8 );
+
+}
+
 bool tests::prediction_open ( prediction_bench& bench, const net::sim_settings* rough, double delay ) {
 
 	world::world_start ( bench.server );
@@ -195,6 +204,9 @@ bool tests::prediction_open ( prediction_bench& bench, const net::sim_settings* 
 	bench.runner = world::types_find ( bench.server.types, "test::runner" );
 	bench.target = world::types_find ( bench.server.types, "test::target" );
 	bench.tally = world::types_find ( bench.server.types, "test::tally" );
+
+	if ( bench.seed != 0 )
+		stock::bytes_copy ( world::resource_add ( bench.server, bench.server.types.random_settings ), &bench.seed, 8 );
 
 	double step = 1.0 / PREDICTION_RATE;
 
@@ -849,6 +861,29 @@ void tests::server_holds_a_view_from_the_future_to_its_present ( check& report )
 
 }
 
+void tests::a_client_draws_from_the_seed_the_server_started_with ( check& report ) {
+
+	prediction_bench bench;
+	world::system_record hides;
+	lathe::random_settings server;
+	lathe::random_settings client;
+
+	hides.name = stock::text ( "test_hides" );
+	hides.run = prediction_hides;
+	hides.module = -1;
+	world::schedule_add ( bench.server_plan, hides );
+	bench.seed = 0xFEDCBA9876543210ull;
+
+	if ( !report.expect ( prediction_open ( bench, nullptr, 2.0 ), "a client connects" ) )
+		return;
+
+	world::cells_resource ( bench.server, bench.server.types.random_settings, server );
+	world::cells_resource ( bench.client, bench.client.types.random_settings, client );
+	report.expect ( client.seed == bench.seed, "it takes over the seed the server's game started with" );
+	report.expect ( server.seed == 99, "and is not told the one a system of the server set since" );
+
+}
+
 void tests::client_refuses_a_server_with_other_game_code ( check& report ) {
 
 	prediction_bench bench;
@@ -907,6 +942,7 @@ void tests::prediction_tests ( suite& into ) {
 	into.add ( "a_chosen_delay_is_kept_and_shots_answer_it", a_chosen_delay_is_kept_and_shots_answer_it );
 	into.add ( "corrections_fade_without_a_jump", corrections_fade_without_a_jump );
 	into.add ( "server_holds_a_view_from_the_future_to_its_present", server_holds_a_view_from_the_future_to_its_present );
+	into.add ( "a_client_draws_from_the_seed_the_server_started_with", a_client_draws_from_the_seed_the_server_started_with );
 	into.add ( "client_refuses_a_server_with_other_game_code", client_refuses_a_server_with_other_game_code );
 
 }

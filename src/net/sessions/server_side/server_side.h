@@ -117,6 +117,7 @@ namespace net {
 		server_settings settings;
 		int64_t tick = 0;
 		double step = 0.0;
+		lathe::random_settings random;
 		bool open = false;
 		stock::pack_writer scratch;
 		stock::text problem;

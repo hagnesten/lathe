@@ -9,6 +9,7 @@
 #include "stock/ciphers/curve25519/curve25519.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/exponential/exponential.h"
+#include "world/cells/cells.h"
 
 bool net::client_side_open ( client_side& of, world::world& in, world::schedule& plan, const client_settings& settings, const os::net_address& server, wire_hub* hub, int64_t now, stock::text& why ) {
 
@@ -191,6 +192,7 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 		uint64_t hash = reader.u64 ( );
 		double step = reader.f64 ( );
+		uint64_t seed = reader.u64 ( );
 		uint64_t tick = reader.varint ( );
 		uint64_t slot = reader.varint ( );
 		uint64_t every = reader.varint ( );
@@ -246,6 +248,20 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 		if ( cell )
 			stock::bytes_copy ( cell, &step, 8 );
+
+		lathe::random_settings random;
+
+		world::cells_resource ( *of.in, of.in->types.random_settings, random );
+
+		if ( random.seed != seed ) {
+
+			random.seed = seed;
+			cell = world::resource_add ( *of.in, of.in->types.random_settings );
+
+			if ( cell )
+				stock::bytes_copy ( cell, &random, sizeof ( random ) );
+
+		}
 
 		return;
 

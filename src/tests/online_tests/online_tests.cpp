@@ -5,6 +5,7 @@
 #include "program/relaying/relaying.h"
 #include "ship/meter/meter.h"
 #include "play/delays/delays.h"
+#include "world/cells/cells.h"
 #include "world/commands/commands.h"
 #include "world/events/events.h"
 #include "world/queries/queries.h"
@@ -624,6 +625,40 @@ bool tests::online_three ( check& report, online_bench* const* three, int64_t& n
 
 }
 
+void tests::players_draw_from_the_seed_of_the_game_they_join ( check& report ) {
+
+	online_bench host;
+	online_bench guest;
+	online_bench* both [ 2 ] = { &host, &guest };
+	int64_t now = 1000000000ll;
+	lathe::random_settings seeds [ 4 ];
+
+	host.game.game.time.seed = TIMING_SEED_NEW;
+	guest.game.game.time.seed = TIMING_SEED_NEW;
+
+	if ( !host.open ( report ) || !guest.open ( report ) )
+		return;
+
+	world::cells_resource ( *guest.alone.in, guest.alone.in->types.random_settings, seeds [ 0 ] );
+	host.host ( both, 2, now, nullptr );
+	guest.ask ( lathe::online_act::JOIN, host.door ( ), nullptr );
+	online_steps ( both, 2, now, 200 );
+
+	if ( !report.expect ( host.game.playing && guest.game.playing, "two players are in a game whose project asks for a new seed at every start" ) )
+		return;
+
+	world::world& server = *host.game.served->play.in;
+	world::world& here = *host.game.player->play->in;
+	world::world& there = *guest.game.player->play->in;
+
+	world::cells_resource ( server, server.types.random_settings, seeds [ 1 ] );
+	world::cells_resource ( here, here.types.random_settings, seeds [ 2 ] );
+	world::cells_resource ( there, there.types.random_settings, seeds [ 3 ] );
+	report.expect ( seeds [ 0 ].seed != TIMING_SEED && seeds [ 1 ].seed != TIMING_SEED && seeds [ 0 ].seed != seeds [ 1 ].seed, "each game started with a seed of its own" );
+	report.expect ( seeds [ 2 ].seed == seeds [ 1 ].seed && seeds [ 3 ].seed == seeds [ 1 ].seed, "and both players took over the server's" );
+
+}
+
 void tests::a_game_goes_on_when_its_host_leaves ( check& report ) {
 
 	online_bench host;
@@ -1145,6 +1180,7 @@ void tests::online_tests ( suite& into ) {
 	into.add ( "a_password_and_a_full_server_turn_people_away", a_password_and_a_full_server_turn_people_away );
 	into.add ( "watchers_see_the_game_without_playing", watchers_see_the_game_without_playing );
 	into.add ( "watchers_are_kept_behind_the_players", watchers_are_kept_behind_the_players );
+	into.add ( "players_draw_from_the_seed_of_the_game_they_join", players_draw_from_the_seed_of_the_game_they_join );
 	into.add ( "a_game_goes_on_when_its_host_leaves", a_game_goes_on_when_its_host_leaves );
 	into.add ( "a_game_goes_on_when_its_host_is_lost", a_game_goes_on_when_its_host_is_lost );
 	into.add ( "a_damaged_copy_for_the_next_host_is_refused", a_damaged_copy_for_the_next_host_is_refused );

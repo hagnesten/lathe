@@ -59,6 +59,8 @@ namespace tests {
 
 	bool online_three ( check& report, online_bench* const* three, int64_t& now );
 
+	void players_draw_from_the_seed_of_the_game_they_join ( check& report );
+
 	void a_game_goes_on_when_its_host_leaves ( check& report );
 
 	void a_game_goes_on_when_its_host_is_lost ( check& report );

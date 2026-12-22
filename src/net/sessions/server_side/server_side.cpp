@@ -7,6 +7,7 @@
 #include "stock/ciphers/sealing/sealing.h"
 #include "stock/strings/paths/paths.h"
 #include "os/files/files/files.h"
+#include "world/cells/cells.h"
 
 bool net::server_side_open ( server_side& of, world::world& in, world::schedule& plan, const server_settings& settings, const os::net_address* at, wire_hub* hub, stock::text& why ) {
 
@@ -15,6 +16,8 @@ bool net::server_side_open ( server_side& of, world::world& in, world::schedule&
 	of.settings = settings;
 	of.tick = 0;
 	of.step = ticking_step ( in );
+	of.random = lathe::random_settings ( );
+	world::cells_resource ( in, in.types.random_settings, of.random );
 	of.open = false;
 
 	if ( !( of.step > 0.0 ) ) {
@@ -1092,6 +1095,7 @@ void net::server_side_welcome ( server_side& of, int32_t slot ) {
 	message.u8 ( MESSAGES_WELCOME );
 	message.u64 ( of.replicas.catalog.hash );
 	message.f64 ( of.step );
+	message.u64 ( of.random.seed );
 	message.varint ( static_cast < uint64_t > ( server_side_late ( of, slot ) ? of.delayed.tick : of.tick ) );
 	message.varint ( static_cast < uint64_t > ( slot ) );
 	message.varint ( static_cast < uint64_t > ( of.settings.snapshot_every > 0 ? of.settings.snapshot_every : 1 ) );

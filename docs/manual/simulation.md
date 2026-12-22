@@ -221,9 +221,9 @@ Starting the same stream twice in one tick gives the same numbers twice, so keep
 
 The seed is the project's `seed` setting ([above](#tick-rate)), 1 unless it is changed. With a number, every start of the game draws the same numbers, which is what a test or a daily challenge wants; with `new`, each start draws others. Play puts it in the `random_settings` resource, where a system can read it, to show or save it, or set another one. A world that already holds `random_settings` keeps its own, and a recording keeps the seed it was made with.
 
-A networked game that predicts random numbers needs a number here for now: with `new`, the server and each player draw a seed of their own. A networked entity's stream follows from its network id, so a client with the server's seed predicts the server's numbers for it. A game that must keep them from players, such as a card game, draws on the server under a seed it does not send.
+In a networked game the server's seed holds: a client that joins takes over the one the server's game started with, also when the project says `new`. A networked entity's stream follows from its network id, so the client predicts the server's numbers for it. A game that must keep them from players, such as a card game, has a system on the server set another seed once the game runs: that one is never sent.
 
-The tests `systems_draw_from_streams_of_their_own`, `random_streams_come_back_with_the_tick`, `networked_entities_draw_alike_on_every_machine`, `game_code_draws_the_engine_numbers`, `generator_gives_systems_random_numbers` and `timing_seed_is_kept_and_reaches_the_game` cover them.
+The tests `systems_draw_from_streams_of_their_own`, `random_streams_come_back_with_the_tick`, `networked_entities_draw_alike_on_every_machine`, `a_client_draws_from_the_seed_the_server_started_with`, `game_code_draws_the_engine_numbers`, `generator_gives_systems_random_numbers` and `timing_seed_is_kept_and_reaches_the_game` cover them.
 
 ## Systems at their own rate
 
