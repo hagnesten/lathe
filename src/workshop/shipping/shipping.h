@@ -39,4 +39,6 @@ namespace workshop {
 
 	bool shipping_game ( action_context& at, const action_values& given, action_result& out );
 
+	void shipping_register ( action_registry& registry );
+
 }

@@ -9,6 +9,26 @@
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
+void workshop::shipping_register ( action_registry& registry ) {
+
+	actions_row ( registry, {
+		.name = "game_ship",
+		.title = "Ship game",
+		.description = "Builds the open project's game code optimized and writes a folder that runs the game on its own, with the scene as it is now.",
+		.menu = "Game/Ship",
+		.keywords = "build export package release bundle",
+		.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+		.journaled = false,
+		.run = shipping_game,
+		.arguments = {
+			{ .name = "out", .tip = "The folder to ship into; build/ship/<name> beside Lathe when left out" },
+			{ .name = "server", .kind = argument_kind::TRUTH, .tip = "true ships a dedicated server instead: a program for a terminal, without the pictures, sounds and fonts, into build/ship/<name>-server", .fallback = "false" },
+			{ .name = "since", .tip = "The folder of an earlier ship; the new folder then holds its packs and a patch with what changed" }
+		}
+	} );
+
+}
+
 void workshop::shipping_note ( ship_report& out, const ship::ship_result& made, const stock::text& folder, double seconds ) {
 
 	out = ship_report ( );

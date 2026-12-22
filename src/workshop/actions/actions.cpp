@@ -711,71 +711,137 @@ uint64_t workshop::actions_id ( const char* value ) {
 
 void workshop::actions_builtin ( action_registry& registry ) {
 
-	stock::text why;
-
-	auto add = [ & ] ( const char* name, const char* title, const char* description, const char* menu, const char* shortcut, const char* keywords, uint32_t needs, bool journaled, action_run run, stock::list < action_argument > arguments ) {
-
-		action_definition made;
-
-		made.name = stock::text ( name );
-		made.title = stock::text ( title );
-		made.description = stock::text ( description );
-		made.menu = stock::text ( menu );
-		made.shortcut = stock::text ( shortcut );
-		made.keywords = stock::text ( keywords );
-		made.needs = needs;
-		made.journaled = journaled;
-		made.run = run;
-		made.arguments = stock::move ( arguments );
-		actions_register ( registry, made, why );
-
+	const argument_row id = { .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity, as @id", .required = true };
+	const argument_row type = { .name = "type", .tip = "The component's type name", .required = true };
+	const action_row rows [ ] = {
+		{
+			.name = "entity_create",
+			.title = "Create entity",
+			.description = "Creates an entity in the open scene, optionally under a parent, and returns its id.",
+			.menu = "Entity/Create",
+			.shortcut = "Ctrl+Shift+N",
+			.keywords = "new add spawn",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = actions_entity_create,
+			.arguments = { { .name = "parent", .kind = argument_kind::ENTITY, .tip = "The entity to create it under, as @id; none for the top", .fallback = "none" } }
+		},
+		{
+			.name = "entity_destroy",
+			.title = "Destroy entity",
+			.description = "Destroys an entity that has no children.",
+			.menu = "Entity/Destroy",
+			.shortcut = "Delete",
+			.keywords = "delete remove",
+			.many = "selection_destroy",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = actions_entity_destroy,
+			.arguments = { id }
+		},
+		{
+			.name = "entity_move",
+			.title = "Move entity",
+			.description = "Moves an entity under another, or to the top of the scene.",
+			.menu = "Entity/Move",
+			.keywords = "parent reparent hierarchy",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = actions_entity_move,
+			.arguments = {
+				id,
+				{ .name = "parent", .kind = argument_kind::ENTITY, .tip = "The new parent, as @id; none for the top", .fallback = "none" },
+				{ .name = "order", .kind = argument_kind::WHOLE, .tip = "Its place among the parent's children", .fallback = "0", .least = 0.0 },
+				{ .name = "keep", .kind = argument_kind::TRUTH, .tip = "true keeps it where it stands in the world, changing its own position, turn and size to suit the new parent; false keeps its own values, so it moves with the parent", .fallback = "true" }
+			}
+		},
+		{
+			.name = "entity_rename",
+			.title = "Rename entity",
+			.description = "Names an entity, adding its name component if it has none.",
+			.menu = "Entity/Rename",
+			.keywords = "name title label call",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = actions_entity_rename,
+			.arguments = { id, { .name = "name", .tip = "Its new name", .required = true } }
+		},
+		{
+			.name = "component_add",
+			.title = "Add component",
+			.description = "Adds a component with its default values.",
+			.menu = "Component/Add",
+			.keywords = "attach",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = actions_component_add,
+			.arguments = { id, type }
+		},
+		{
+			.name = "component_remove",
+			.title = "Remove component",
+			.description = "Removes a component from an entity.",
+			.menu = "Component/Remove",
+			.keywords = "detach delete",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = actions_component_remove,
+			.arguments = { id, type }
+		},
+		{
+			.name = "component_json",
+			.title = "Read component as JSON",
+			.description = "Returns a component's values as a JSON object.",
+			.menu = "Component/Read as JSON",
+			.keywords = "export copy text",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = actions_component_json,
+			.arguments = { id, type }
+		},
+		{
+			.name = "component_fill",
+			.title = "Fill component from JSON",
+			.description = "Sets a component's fields from a JSON object, adding the component if needed. Nothing changes if any value does not fit.",
+			.menu = "Component/Fill from JSON",
+			.keywords = "import paste values",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = actions_component_fill,
+			.arguments = { id, type, { .name = "json", .tip = "The values as a JSON object of field names; fields left out keep theirs", .required = true } }
+		},
+		{
+			.name = "field_set",
+			.title = "Set field",
+			.description = "Sets one field of a component, adding the component if needed.",
+			.menu = "Component/Set field",
+			.keywords = "value property change",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = actions_field_set,
+			.arguments = {
+				id,
+				{ .name = "field", .tip = "The field, as type.field", .required = true },
+				{ .name = "values", .tip = "The value or values, written as in scene files", .required = true }
+			}
+		},
+		{
+			.name = "edit_undo",
+			.title = "Undo",
+			.description = "Undoes the last step.",
+			.menu = "Edit/Undo",
+			.shortcut = "Ctrl+Z",
+			.keywords = "back revert",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = actions_edit_undo
+		},
+		{
+			.name = "edit_redo",
+			.title = "Redo",
+			.description = "Redoes the last undone step.",
+			.menu = "Edit/Redo",
+			.shortcut = "Ctrl+Y",
+			.keywords = "again forward",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = actions_edit_redo
+		}
 	};
 
-	stock::list < action_argument > create;
-	stock::list < action_argument > destroy;
-	stock::list < action_argument > move;
-	stock::list < action_argument > component;
-	stock::list < action_argument > field;
-
-	create.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to create it under, as @id; none for the top", false, "none" ) );
-	destroy.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
-	move.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
-	move.push ( actions_argument ( "parent", argument_kind::ENTITY, "The new parent, as @id; none for the top", false, "none" ) );
-	move.push ( actions_argument ( "order", argument_kind::WHOLE, "Its place among the parent's children", false, "0" ) );
-	move [ 2 ].least = 0.0;
-	move.push ( actions_argument ( "keep", argument_kind::TRUTH, "true keeps it where it stands in the world, changing its own position, turn and size to suit the new parent; false keeps its own values, so it moves with the parent", false, "true" ) );
-	component.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
-	component.push ( actions_argument ( "type", argument_kind::TEXT, "The component's type name", true, nullptr ) );
-	field.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
-	field.push ( actions_argument ( "field", argument_kind::TEXT, "The field, as type.field", true, nullptr ) );
-	field.push ( actions_argument ( "values", argument_kind::TEXT, "The value or values, written as in scene files", true, nullptr ) );
-
-	stock::list < action_argument > fill = component;
-
-	fill.push ( actions_argument ( "json", argument_kind::TEXT, "The values as a JSON object of field names; fields left out keep theirs", true, nullptr ) );
-
-	stock::list < action_argument > rename;
-
-	rename.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
-	rename.push ( actions_argument ( "name", argument_kind::TEXT, "Its new name", true, nullptr ) );
-
-	add ( "entity_create", "Create entity", "Creates an entity in the open scene, optionally under a parent, and returns its id.", "Entity/Create", "Ctrl+Shift+N", "new add spawn", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_entity_create, stock::move ( create ) );
-	add ( "entity_destroy", "Destroy entity", "Destroys an entity that has no children.", "Entity/Destroy", "Delete", "delete remove", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_entity_destroy, stock::move ( destroy ) );
-	add ( "entity_move", "Move entity", "Moves an entity under another, or to the top of the scene.", "Entity/Move", "", "parent reparent hierarchy", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_entity_move, stock::move ( move ) );
-	add ( "entity_rename", "Rename entity", "Names an entity, adding its name component if it has none.", "Entity/Rename", "", "name title label call", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_entity_rename, stock::move ( rename ) );
-	add ( "component_add", "Add component", "Adds a component with its default values.", "Component/Add", "", "attach", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_component_add, component );
-	add ( "component_remove", "Remove component", "Removes a component from an entity.", "Component/Remove", "", "detach delete", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_component_remove, component );
-	add ( "component_json", "Read component as JSON", "Returns a component's values as a JSON object.", "Component/Read as JSON", "", "export copy text", ACTION_NEEDS_DOCUMENT, false, actions_component_json, stock::move ( component ) );
-	add ( "component_fill", "Fill component from JSON", "Sets a component's fields from a JSON object, adding the component if needed. Nothing changes if any value does not fit.", "Component/Fill from JSON", "", "import paste values", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_component_fill, stock::move ( fill ) );
-	add ( "field_set", "Set field", "Sets one field of a component, adding the component if needed.", "Component/Set field", "", "value property change", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_field_set, stock::move ( field ) );
-	add ( "edit_undo", "Undo", "Undoes the last step.", "Edit/Undo", "Ctrl+Z", "back revert", ACTION_NEEDS_DOCUMENT, false, actions_edit_undo, stock::list < action_argument > ( ) );
-	add ( "edit_redo", "Redo", "Redoes the last undone step.", "Edit/Redo", "Ctrl+Y", "again forward", ACTION_NEEDS_DOCUMENT, false, actions_edit_redo, stock::list < action_argument > ( ) );
-
-	stock::list < action_argument > ship;
-
-	ship.push ( actions_argument ( "out", argument_kind::TEXT, "The folder to ship into; build/ship/<name> beside Lathe when left out", false, "" ) );
-	ship.push ( actions_argument ( "server", argument_kind::TRUTH, "true ships a dedicated server instead: a program for a terminal, without the pictures, sounds and fonts, into build/ship/<name>-server", false, "false" ) );
-	ship.push ( actions_argument ( "since", argument_kind::TEXT, "The folder of an earlier ship; the new folder then holds its packs and a patch with what changed", false, "" ) );
+	actions_rows ( registry, rows );
 	playing_register ( registry );
 	networking_register ( registry );
 	shooting_register ( registry );
@@ -785,7 +851,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	placing_register ( registry );
 	labeling_register ( registry );
 	selecting_register ( registry );
-	add ( "game_ship", "Ship game", "Builds the open project's game code optimized and writes a folder that runs the game on its own, with the scene as it is now.", "Game/Ship", "", "build export package release bundle", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT, false, shipping_game, stock::move ( ship ) );
+	shipping_register ( registry );
 	arranging_register ( registry );
 	browsing_register ( registry );
 	imports_register ( registry );

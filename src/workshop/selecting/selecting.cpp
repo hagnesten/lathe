@@ -10,73 +10,72 @@
 
 void workshop::selecting_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
+	const argument_row type = { .name = "type", .tip = "The component", .required = true };
+	const action_row rows [ ] = {
+		{
+			.name = "selection_set",
+			.title = "Select entities",
+			.description = "Selects one or more entities at once, the last as the one the inspector and handles show; none clears the selection.",
+			.keywords = "select pick choose many several multiple",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = selecting_set,
+			.arguments = { { .name = "ids", .tip = "The entities, as @id split by spaces or commas; empty for none" } }
+		},
+		{
+			.name = "selection_destroy",
+			.title = "Destroy selected entities",
+			.description = "Destroys every selected entity as one step, children before their parents. An entity with a child that is not selected is refused before anything is destroyed.",
+			.menu = "Entity/Destroy selected",
+			.keywords = "delete remove many several all selected",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_SELECTION,
+			.run = selecting_destroy
+		},
+		{
+			.name = "selection_group",
+			.title = "Group selected entities",
+			.description = "Makes an entity in the middle of the selected ones and moves them under it, each staying where it stands, as one step. The group goes under the selected ones' parent when they share one, and is selected.",
+			.menu = "Entity/Group",
+			.shortcut = "Ctrl+G",
+			.keywords = "group parent folder empty organize gather",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_SELECTION,
+			.run = selecting_group,
+			.arguments = { { .name = "name", .tip = "The group's name", .fallback = "Group" } }
+		},
+		{
+			.name = "selection_field_set",
+			.title = "Set field on selected",
+			.description = "Sets one field on every selected entity as one step, adding its component where it is missing. With part=, only that part of a vector or color changes, each entity keeping its other parts.",
+			.keywords = "set field value many several all selected multi edit",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_SELECTION,
+			.run = selecting_field,
+			.arguments = {
+				{ .name = "field", .tip = "The field, as type.field", .required = true },
+				{ .name = "values", .tip = "The field's values as in scene files, or the one part's value", .required = true },
+				{ .name = "part", .kind = argument_kind::WHOLE, .tip = "Which part to set, counted from nought; left out, the whole field", .fallback = "-1", .least = -1.0 }
+			}
+		},
+		{
+			.name = "selection_component_add",
+			.title = "Add component to selected",
+			.description = "Adds a component to every selected entity that does not have it, as one step.",
+			.keywords = "add component many several all selected",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_SELECTION,
+			.run = selecting_add,
+			.arguments = { type }
+		},
+		{
+			.name = "selection_component_remove",
+			.title = "Remove component from selected",
+			.description = "Removes a component from every selected entity that has it, as one step.",
+			.keywords = "remove component many several all selected",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_SELECTION,
+			.run = selecting_remove,
+			.arguments = { type }
+		}
+	};
 
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_DOCUMENT;
-	made.name = stock::text ( "selection_set" );
-	made.title = stock::text ( "Select entities" );
-	made.description = stock::text ( "Selects one or more entities at once, the last as the one the inspector and handles show; none clears the selection." );
-	made.keywords = stock::text ( "select pick choose many several multiple" );
-	made.arguments.push ( actions_argument ( "ids", argument_kind::TEXT, "The entities, as @id split by spaces or commas; empty for none", false, "" ) );
-	made.run = selecting_set;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.journaled = true;
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_SELECTION;
-	made.name = stock::text ( "selection_destroy" );
-	made.title = stock::text ( "Destroy selected entities" );
-	made.description = stock::text ( "Destroys every selected entity as one step, children before their parents. An entity with a child that is not selected is refused before anything is destroyed." );
-	made.menu = stock::text ( "Entity/Destroy selected" );
-	made.keywords = stock::text ( "delete remove many several all selected" );
-	made.run = selecting_destroy;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "selection_group" );
-	made.title = stock::text ( "Group selected entities" );
-	made.description = stock::text ( "Makes an entity in the middle of the selected ones and moves them under it, each staying where it stands, as one step. The group goes under the selected ones' parent when they share one, and is selected." );
-	made.menu = stock::text ( "Entity/Group" );
-	made.shortcut = stock::text ( "Ctrl+G" );
-	made.keywords = stock::text ( "group parent folder empty organize gather" );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The group's name", false, "Group" ) );
-	made.run = selecting_group;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.shortcut = stock::text ( );
-	made.menu = stock::text ( );
-	made.name = stock::text ( "selection_field_set" );
-	made.title = stock::text ( "Set field on selected" );
-	made.description = stock::text ( "Sets one field on every selected entity as one step, adding its component where it is missing. With part=, only that part of a vector or color changes, each entity keeping its other parts." );
-	made.keywords = stock::text ( "set field value many several all selected multi edit" );
-	made.arguments.push ( actions_argument ( "field", argument_kind::TEXT, "The field, as type.field", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "values", argument_kind::TEXT, "The field's values as in scene files, or the one part's value", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "part", argument_kind::WHOLE, "Which part to set, counted from nought; left out, the whole field", false, "-1" ) );
-	made.arguments [ 2 ].least = -1.0;
-	made.run = selecting_field;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "selection_component_add" );
-	made.title = stock::text ( "Add component to selected" );
-	made.description = stock::text ( "Adds a component to every selected entity that does not have it, as one step." );
-	made.keywords = stock::text ( "add component many several all selected" );
-	made.arguments.push ( actions_argument ( "type", argument_kind::TEXT, "The component", true, nullptr ) );
-	made.run = selecting_add;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "selection_component_remove" );
-	made.title = stock::text ( "Remove component from selected" );
-	made.description = stock::text ( "Removes a component from every selected entity that has it, as one step." );
-	made.keywords = stock::text ( "remove component many several all selected" );
-	made.run = selecting_remove;
-	actions_register ( registry, made, why );
-
-	for ( action_definition& one : registry.actions )
-		if ( one.name == "entity_destroy" )
-			one.many = stock::text ( "selection_destroy" );
+	actions_rows ( registry, rows );
 
 }
 
