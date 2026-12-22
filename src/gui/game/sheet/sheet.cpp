@@ -16,9 +16,7 @@ bool gui::sheet_read ( const char* letters, int32_t size, sheet& out, stock::tex
 
 	}
 
-	const stock::lines_token* version = stock::lines_token_at ( document, 0, 2 );
-
-	if ( stock::lines_count ( document ) < 1 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "style" ) || !version || version->kind != stock::lines_kind::NUMBER || version->number != static_cast < double > ( SHEET_VERSION ) ) {
+	if ( !stock::lines_heads ( document, "style" ) || stock::lines_version ( document ) != SHEET_VERSION ) {
 
 		why = stock::text ( "line 1: a style sheet starts with lathe style 1" );
 

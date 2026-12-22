@@ -151,9 +151,7 @@ bool content::turned_parse ( const char* letters, int32_t size, turned_sheet& ou
 
 	}
 
-	const stock::lines_token* version = stock::lines_token_at ( read, 0, 2 );
-
-	if ( stock::lines_count ( read ) == 0 || stock::lines_tokens ( read, 0 ) != 3 || !stock::lines_word_is ( read, 0, 0, "lathe" ) || !stock::lines_word_is ( read, 0, 1, "turned" ) || !version || version->kind != stock::lines_kind::NUMBER || version->integer != 1 ) {
+	if ( !stock::lines_heads ( read, "turned" ) || stock::lines_version ( read ) != 1 ) {
 
 		why = stock::text ( "it does not start with lathe turned 1" );
 

@@ -436,7 +436,7 @@ bool world::scene_read_with ( world& into, const char* letters, int32_t size, ui
 	else if ( scene != SCENE_NONE )
 		scene_index ( into, reader.loaded );
 
-	if ( stock::lines_count ( document ) == 0 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "scene" ) || !stock::lines_token_at ( document, 0, 2 ) || stock::lines_token_at ( document, 0, 2 )->integer != SCENE_VERSION ) {
+	if ( !stock::lines_heads ( document, "scene" ) || stock::lines_version ( document ) != SCENE_VERSION ) {
 
 		why = stock::text ( "a scene starts with the line: lathe scene 1" );
 

@@ -87,9 +87,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 	}
 
-	const stock::lines_token* version = stock::lines_token_at ( document, 0, 2 );
-
-	if ( stock::lines_count ( document ) < 1 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "game" ) ) {
+	if ( !stock::lines_heads ( document, "game" ) ) {
 
 		why = stock::text ( "line 1: not a Lathe game" );
 
@@ -97,7 +95,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 	}
 
-	if ( !version || version->kind != stock::lines_kind::NUMBER || version->integer != MANIFEST_VERSION ) {
+	if ( stock::lines_version ( document ) != MANIFEST_VERSION ) {
 
 		why = stock::text ( "line 1: a game of another version" );
 

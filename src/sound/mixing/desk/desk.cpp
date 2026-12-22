@@ -28,7 +28,7 @@ bool sound::desk_read ( const char* letters, int32_t size, desk& out, stock::tex
 
 	}
 
-	if ( stock::lines_count ( document ) < 1 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "mixer" ) ) {
+	if ( !stock::lines_heads ( document, "mixer" ) ) {
 
 		why = stock::text ( "line 1: not a Lathe mixer" );
 
@@ -36,9 +36,7 @@ bool sound::desk_read ( const char* letters, int32_t size, desk& out, stock::tex
 
 	}
 
-	const stock::lines_token* version = stock::lines_token_at ( document, 0, 2 );
-
-	if ( !version || version->kind != stock::lines_kind::NUMBER || version->integer != DESK_VERSION || stock::lines_tokens ( document, 0 ) != 3 ) {
+	if ( stock::lines_version ( document ) != DESK_VERSION ) {
 
 		why = stock::text ( "line 1: a mixer of another version" );
 

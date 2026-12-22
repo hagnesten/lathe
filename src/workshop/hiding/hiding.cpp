@@ -96,7 +96,7 @@ void workshop::hiding_read ( const stock::text& folder, hiding_state& out ) {
 	if ( folder.empty ( ) || os::file_load ( stock::path_join ( folder, HIDING_FILE ), bytes ) != os::file_error::NONE || !stock::lines_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), document ) )
 		return;
 
-	if ( stock::lines_count ( document ) < 1 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "view" ) )
+	if ( !stock::lines_heads ( document, "view" ) )
 		return;
 
 	for ( int32_t line = 1; line < stock::lines_count ( document ); line++ ) {

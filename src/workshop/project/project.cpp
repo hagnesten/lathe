@@ -102,9 +102,7 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 
 	}
 
-	const stock::lines_token* version = stock::lines_token_at ( document, 0, 2 );
-
-	if ( stock::lines_count ( document ) < 1 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "project" ) ) {
+	if ( !stock::lines_heads ( document, "project" ) ) {
 
 		why = stock::text ( "line 1: not a Lathe project" );
 
@@ -112,7 +110,7 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 
 	}
 
-	if ( !version || version->kind != stock::lines_kind::NUMBER || version->integer != PROJECT_VERSION ) {
+	if ( stock::lines_version ( document ) != PROJECT_VERSION ) {
 
 		why = stock::text ( "line 1: a project of another version" );
 

@@ -33,9 +33,7 @@ bool content::defaults_parse ( const char* letters, int32_t size, stock::list < 
 	if ( !stock::lines_read ( letters, size, read ) || stock::lines_count ( read ) == 0 )
 		return false;
 
-	const stock::lines_token* version = stock::lines_token_at ( read, 0, 2 );
-
-	if ( !stock::lines_word_is ( read, 0, 0, "lathe" ) || !stock::lines_word_is ( read, 0, 1, "defaults" ) || !version || version->kind != stock::lines_kind::NUMBER || version->integer != 1 )
+	if ( !stock::lines_heads ( read, "defaults" ) || stock::lines_version ( read ) != 1 )
 		return false;
 
 	for ( int32_t line = 1; line < stock::lines_count ( read ); line++ ) {

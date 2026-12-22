@@ -495,6 +495,20 @@ bool stock::lines_word_is ( const lines_document& document, int32_t line, int32_
 
 }
 
+bool stock::lines_heads ( const lines_document& document, const char* kind ) {
+
+	return lines_word_is ( document, 0, 0, "lathe" ) && lines_word_is ( document, 0, 1, kind );
+
+}
+
+int64_t stock::lines_version ( const lines_document& document ) {
+
+	const lines_token* version = lines_token_at ( document, 0, 2 );
+
+	return version && version->kind == lines_kind::NUMBER && version->whole && lines_tokens ( document, 0 ) == 3 ? version->integer : 0;
+
+}
+
 void stock::lines_space ( lines_writer& to ) {
 
 	if ( to.started )

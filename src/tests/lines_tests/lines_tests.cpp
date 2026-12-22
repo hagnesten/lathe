@@ -153,11 +153,32 @@ void tests::lines_survive_damaged_input ( check& report ) {
 
 }
 
+void tests::lines_know_a_file_by_its_first_line ( check& report ) {
+
+	const char* wrong [ 6 ] = { "lathe project", "lathe project 1.5", "lathe project one", "lathe project \"3\"", "lathe project 3 4", "" };
+	stock::lines_document document;
+
+	stock::lines_read ( "# mine\nlathe project 3\n", 23, document );
+	report.expect ( stock::lines_heads ( document, "project" ) && !stock::lines_heads ( document, "scene" ), "a file names its kind on its first line of facts" );
+	report.same ( stock::lines_version ( document ), 3, "with its version after it" );
+
+	for ( const char* letters : wrong ) {
+
+		stock::lines_read ( letters, stock::length ( letters ), document );
+		report.same ( stock::lines_version ( document ), 0, letters );
+
+	}
+
+	report.expect ( !stock::lines_heads ( document, "project" ), "an empty file is of no kind" );
+
+}
+
 void tests::lines_tests ( suite& into ) {
 
 	into.add ( "lines_read_words_numbers_text_and_references", lines_read_words_numbers_text_and_references );
 	into.add ( "lines_refuse_broken_lines", lines_refuse_broken_lines );
 	into.add ( "lines_write_and_read_back", lines_write_and_read_back );
 	into.add ( "lines_survive_damaged_input", lines_survive_damaged_input );
+	into.add ( "lines_know_a_file_by_its_first_line", lines_know_a_file_by_its_first_line );
 
 }

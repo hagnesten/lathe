@@ -520,9 +520,7 @@ bool workshop::dock_read ( const char* letters, int32_t size, dock_layout& out, 
 
 	}
 
-	const stock::lines_token* version = stock::lines_token_at ( document, 0, 2 );
-
-	if ( stock::lines_count ( document ) < 3 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "workspace" ) || !version || !version->whole || version->integer != 1 ) {
+	if ( stock::lines_count ( document ) < 3 || !stock::lines_heads ( document, "workspace" ) || stock::lines_version ( document ) != 1 ) {
 
 		why = stock::text ( "not a lathe workspace 1 file" );
 

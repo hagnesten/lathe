@@ -14,9 +14,7 @@ bool gui::strings_read ( const char* letters, int32_t size, language_table& out,
 
 	}
 
-	const stock::lines_token* version = stock::lines_token_at ( document, 0, 2 );
-
-	if ( stock::lines_count ( document ) < 1 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "strings" ) || !version || version->kind != stock::lines_kind::NUMBER || version->number != static_cast < double > ( STRINGS_VERSION ) ) {
+	if ( !stock::lines_heads ( document, "strings" ) || stock::lines_version ( document ) != STRINGS_VERSION ) {
 
 		why = stock::text ( "line 1: a string table starts with lathe strings 1" );
 

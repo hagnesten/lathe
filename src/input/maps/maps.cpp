@@ -22,7 +22,7 @@ bool input::maps_read ( const char* letters, int32_t size, action_map& out, stoc
 	reader.document = &document;
 	reader.into = &out;
 
-	if ( stock::lines_count ( document ) < 1 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "actions" ) ) {
+	if ( !stock::lines_heads ( document, "actions" ) ) {
 
 		why = stock::text ( "line 1: not a Lathe action map" );
 
@@ -30,9 +30,7 @@ bool input::maps_read ( const char* letters, int32_t size, action_map& out, stoc
 
 	}
 
-	const stock::lines_token* version = stock::lines_token_at ( document, 0, 2 );
-
-	if ( !version || version->kind != stock::lines_kind::NUMBER || version->integer != MAPS_VERSION ) {
+	if ( stock::lines_version ( document ) != MAPS_VERSION ) {
 
 		why = stock::text ( "line 1: an action map of another version" );
 

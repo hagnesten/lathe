@@ -96,7 +96,7 @@ void workshop::labeling_read ( const stock::text& project_folder, stock::list < 
 	if ( os::file_load ( stock::path_join ( project_folder, LABELING_FILE ), bytes ) != os::file_error::NONE || !stock::lines_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), document ) )
 		return;
 
-	if ( stock::lines_count ( document ) < 1 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "labels" ) )
+	if ( !stock::lines_heads ( document, "labels" ) )
 		return;
 
 	for ( int32_t line = 1; line < stock::lines_count ( document ); line++ ) {
@@ -252,7 +252,7 @@ void workshop::searching_read ( const stock::text& project_folder, stock::list <
 	if ( os::file_load ( stock::path_join ( project_folder, LABELING_SEARCHES ), bytes ) != os::file_error::NONE || !stock::lines_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), document ) )
 		return;
 
-	if ( stock::lines_count ( document ) < 1 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "searches" ) )
+	if ( !stock::lines_heads ( document, "searches" ) )
 		return;
 
 	for ( int32_t line = 1; line < stock::lines_count ( document ); line++ ) {

@@ -271,7 +271,7 @@ int32_t workshop::keying_load ( action_registry& registry, const stock::text& pa
 	if ( os::file_load ( path, bytes ) != os::file_error::NONE || !stock::lines_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), document ) )
 		return 0;
 
-	if ( stock::lines_count ( document ) < 1 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "shortcuts" ) )
+	if ( !stock::lines_heads ( document, "shortcuts" ) )
 		return 0;
 
 	for ( int32_t line = 1; line < stock::lines_count ( document ); line++ ) {

@@ -14,6 +14,8 @@ namespace tests {
 
 	void lines_survive_damaged_input ( check& report );
 
+	void lines_know_a_file_by_its_first_line ( check& report );
+
 	void lines_tests ( suite& into );
 
 }
