@@ -43,6 +43,8 @@ namespace tests {
 
 	void lex_wide_and_unicode_strings_hold_their_units ( check& report );
 
+	void stmt_for_conditions_end_every_time ( check& report );
+
 	void stmt_conditions_declare_and_start ( check& report );
 
 	void over_postfix_increment_takes_an_int ( check& report );

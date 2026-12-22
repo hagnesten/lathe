@@ -223,6 +223,7 @@ void code::statements_for ( translation& t ) {
 	int32_t body = lower_block ( t );
 	int32_t step = lower_block ( t );
 	int32_t exit = lower_block ( t );
+	int32_t whole = t.current;
 	int32_t known = 1;
 
 	lower_jump ( t, head );
@@ -234,12 +235,17 @@ void code::statements_for ( translation& t ) {
 
 		lower_at ( t, place );
 
-		operand condition = expressions_parse ( t );
+		int32_t mark = cleanup_mark ( t );
+		operand condition = statements_condition_value ( t, false );
 		int32_t value = -1;
 
 		known = -1;
 
-		if ( convert_condition ( t, condition, place, value, known ) && known < 0 )
+		bool fine = convert_condition ( t, condition, place, value, known );
+
+		cleanup_flush ( t, mark, place );
+
+		if ( fine && known < 0 )
 			lower_branch ( t, value, body, exit );
 
 	}
@@ -273,10 +279,18 @@ void code::statements_for ( translation& t ) {
 		read_problem ( t, t.at, "expected ) after the step of for" );
 
 	t.at = after;
+
+	if ( t.current != whole )
+		cleanup_leave_scope ( t, t.current, false, t.at );
+
 	lower_jump ( t, head );
 	t.discard = discard;
 	lower_enter ( t, exit );
-	cleanup_leave_scope ( t, t.current, true, t.at );
+
+	if ( t.current != whole )
+		cleanup_leave_scope ( t, t.current, true, t.at );
+
+	cleanup_leave_scope ( t, whole, true, t.at );
 	t.current = saved;
 
 }

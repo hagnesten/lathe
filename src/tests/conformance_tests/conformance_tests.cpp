@@ -257,6 +257,33 @@ void tests::lex_wide_and_unicode_strings_hold_their_units ( check& report ) {
 
 }
 
+void tests::stmt_for_conditions_end_every_time ( check& report ) {
+
+	const char* letters =
+		"int alive = 0; int ended = 0;\n"
+		"struct held { int n; held ( int v ) : n ( v ) { alive++; } held ( const held& ) = delete; ~held ( ) { alive--; ended = ended * 10 + n; } explicit operator bool ( ) const { return n < 4; } };\n"
+		"bool low ( const held& one, int top ) { return one.n < top; }\n"
+		"int temporaries ( int top ) { ended = 0; for ( int i = 1; low ( held ( i ), top ); i++ ) if ( i == 7 ) break; return ended * 10 + alive; }\n"
+		"int declared ( int from ) { ended = 0; int steps = 0; for ( int i = from; held one = held ( i ); i++, steps += one.n * 100000 ) if ( i == 2 ) continue; return steps + ended * 10 + alive; }\n"
+		"int left ( int from ) { ended = 0; for ( held whole ( 9 ); held one { from }; from++ ) if ( from == 2 ) break; return ended * 10 + alive; }\n"
+		"int counted ( int from ) { int sum = 0; for ( ; int n = from; from-- ) sum = sum * 10 + n; return sum; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "temporaries(int)" ) ) ( 4 ), 12340, "[class.temporary] a temporary in the condition of for ends with every test, the last one included" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "declared(int)" ) ) ( 1 ), 612340, "[stmt.for] a variable declared in the condition lives through the step and ends before the next test" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "left(int)" ) ) ( 1 ), 1290, "break ends it, and then the variable of the first part" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "counted(int)" ) ) ( 3 ), 321, "a number declared in the condition is the condition" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::stmt_conditions_declare_and_start ( check& report ) {
 
 	const char* letters =
@@ -1993,6 +2020,7 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "namespace_nameless_members_have_internal_linkage", namespace_nameless_members_have_internal_linkage );
 	into.add ( "lex_hex_floats_round_correctly", lex_hex_floats_round_correctly );
 	into.add ( "lex_wide_and_unicode_strings_hold_their_units", lex_wide_and_unicode_strings_hold_their_units );
+	into.add ( "stmt_for_conditions_end_every_time", stmt_for_conditions_end_every_time );
 	into.add ( "stmt_conditions_declare_and_start", stmt_conditions_declare_and_start );
 	into.add ( "over_postfix_increment_takes_an_int", over_postfix_increment_takes_an_int );
 	into.add ( "class_ctor_builds_objects", class_ctor_builds_objects );
