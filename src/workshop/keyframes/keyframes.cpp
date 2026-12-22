@@ -14,132 +14,176 @@
 
 void workshop::keyframes_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
-	action_argument clip = actions_argument ( "id", argument_kind::ENTITY, "The clip: an entity with a clip_2d, as @id", true, nullptr );
-	action_argument target = actions_argument ( "target", argument_kind::ENTITY, "The entity the keys move, as @id: a bone or sprite under the clip's animated entity, or that entity itself", true, nullptr );
-	action_argument channel = actions_argument ( "channel", argument_kind::CHOICE, "What the key sets: x, y, angle, scale_x, scale_y, picture, alpha, frame or event", true, nullptr );
-	action_argument curve = actions_argument ( "curve", argument_kind::CHOICE, "How the value goes on to the next key: linear, step or bezier; a key already there keeps its own when left out, a new one is linear", false, "" );
-	action_argument times = actions_argument ( "times", argument_kind::TEXT, "The times of the keys in seconds, separated by spaces", true, nullptr );
-
-	for ( uint32_t c = 0; c < CHANNELS_COUNT; c++ )
-		channel.choices.push ( stock::text ( animation::channels_name ( c ) ) );
-
-	for ( uint32_t c = 0; c < CLIPS_CURVES; c++ )
-		curve.choices.push ( stock::text ( keyframes_curve_name ( c ) ) );
-
-	auto add = [ & ] ( const char* name, const char* title, const char* description, const char* menu, const char* keywords, uint32_t needs, bool journaled, action_run run ) {
-
-		made.name = stock::text ( name );
-		made.title = stock::text ( title );
-		made.description = stock::text ( description );
-		made.menu = stock::text ( menu );
-		made.keywords = stock::text ( keywords );
-		made.needs = needs;
-		made.journaled = journaled;
-		made.run = run;
-		actions_register ( registry, made, why );
-		made.arguments.clear ( );
-
+	const char* channels = "x y angle scale_x scale_y picture alpha frame event";
+	const char* curves = "linear step bezier";
+	const uint32_t editing = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
+	const argument_row clip = { .name = "id", .kind = argument_kind::ENTITY, .tip = "The clip: an entity with a clip_2d, as @id", .required = true };
+	const argument_row target = { .name = "target", .kind = argument_kind::ENTITY, .tip = "The entity the keys move, as @id: a bone or sprite under the clip's animated entity, or that entity itself", .required = true };
+	const argument_row any_target = { .name = "target", .kind = argument_kind::ENTITY, .tip = "Only keys moving this entity, as @id; none for every entity", .fallback = "none" };
+	const argument_row any_channel = { .name = "channel", .kind = argument_kind::CHOICE, .tip = "Only keys of this channel; every channel when left out", .choices = channels };
+	const argument_row time = { .name = "time", .kind = argument_kind::NUMBER, .tip = "Seconds into the clip", .required = true, .least = 0.0 };
+	const argument_row times = { .name = "times", .tip = "The times of the keys in seconds, separated by spaces", .required = true };
+	const action_row rows [ ] = {
+		{
+			.name = "animation_clip_create",
+			.title = "Create clip",
+			.description = "Makes an animation clip under an entity, giving the entity an animator_2d that plays it when it has none. It is one step.",
+			.menu = "Entity/Animation clip",
+			.keywords = "animation clip new create keyframes timeline",
+			.needs = editing,
+			.run = keyframes_clip_create,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to animate, as @id; it gets an animator_2d if it has none", .required = true },
+				{ .name = "name", .tip = "The clip's name", .fallback = KEYFRAMES_NAME },
+				{ .name = "length", .kind = argument_kind::NUMBER, .tip = "How long the clip is, in seconds", .fallback = "1", .least = 0.001, .most = 3600.0 },
+				{ .name = "rate", .kind = argument_kind::WHOLE, .tip = "Frames a second the keys snap to", .fallback = "30", .least = 1.0, .most = 240.0 },
+				{ .name = "loop", .kind = argument_kind::TRUTH, .tip = "Whether it starts over at its end", .fallback = "true" }
+			}
+		},
+		{
+			.name = "animation_edit",
+			.title = "Edit clip",
+			.description = "Shows a clip in the Animation view, its playhead at the start.",
+			.keywords = "animation clip open edit dopesheet",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = keyframes_edit,
+			.arguments = { clip }
+		},
+		{
+			.name = "animation_time",
+			.title = "Move playhead",
+			.description = "Moves the Animation view's playhead, snapped to the clip's frames, and poses the scene there.",
+			.keywords = "animation playhead scrub time frame seek",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = keyframes_time,
+			.arguments = { time }
+		},
+		{
+			.name = "animation_play",
+			.title = "Play clip",
+			.description = "Plays the clip shown in the Animation view in the scene, without playing the game, or pauses it.",
+			.menu = "Play/Play clip",
+			.keywords = "animation preview play pause clip",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = keyframes_play,
+			.arguments = { { .name = "playing", .kind = argument_kind::TRUTH, .tip = "true plays the clip in the Animation view, false pauses it; left out it switches" } }
+		},
+		{
+			.name = "animation_record",
+			.title = "Record keys",
+			.description = "While recording, moving, turning or sizing an entity in the scene view writes keys for it at the playhead.",
+			.menu = "Edit/Record keys",
+			.keywords = "animation record keys auto key",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = keyframes_record,
+			.arguments = { { .name = "recording", .kind = argument_kind::TRUTH, .tip = "true records, false stops; left out it switches" } }
+		},
+		{
+			.name = "animation_curves",
+			.title = "Show curves",
+			.description = "Shows or hides the curve view under the Animation view's keys, showing one entity's channel when given.",
+			.keywords = "animation curves graph editor tangents values",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = keyframes_curves,
+			.arguments = {
+				{ .name = "shown", .kind = argument_kind::TRUTH, .tip = "true shows the curve view, false hides it; left out it switches" },
+				{ .name = "target", .kind = argument_kind::ENTITY, .tip = "The entity whose channel the curve view shows, as @id", .fallback = "none" },
+				{ .name = "channel", .kind = argument_kind::CHOICE, .tip = "The channel the curve view shows", .choices = channels }
+			}
+		},
+		{
+			.name = "animation_key",
+			.title = "Key",
+			.description = "Writes keys for an entity's channels as they are now, at a time in a clip. It is one step.",
+			.menu = "Edit/Key",
+			.shortcut = "K",
+			.keywords = "animation key keyframe set record pose",
+			.needs = editing,
+			.run = keyframes_key,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to key, as @id: a bone or sprite under the clip's animated entity, or that entity itself", .required = true },
+				{ .name = "clip", .kind = argument_kind::ENTITY, .tip = "The clip, as @id; the one the Animation view shows when none", .fallback = "none" },
+				{ .name = "channels", .tip = "all, place, turn or size, or channel names separated by spaces", .fallback = "all" },
+				{ .name = "time", .kind = argument_kind::NUMBER, .tip = "Seconds into the clip; the Animation view's playhead when left out" }
+			}
+		},
+		{
+			.name = "animation_key_set",
+			.title = "Set key",
+			.description = "Writes one key with a value at a time in a clip. It is one step.",
+			.keywords = "animation key keyframe value set",
+			.needs = editing,
+			.run = keyframes_key_set,
+			.arguments = {
+				clip,
+				target,
+				{ .name = "channel", .kind = argument_kind::CHOICE, .tip = "What the key sets: x, y, angle, scale_x, scale_y, picture, alpha, frame or event", .required = true, .choices = channels },
+				time,
+				{ .name = "value", .tip = "The value: a number, or for picture the picture's path and for event its name", .required = true },
+				{ .name = "curve", .kind = argument_kind::CHOICE, .tip = "How the value goes on to the next key: linear, step or bezier; a key already there keeps its own when left out, a new one is linear", .choices = curves }
+			}
+		},
+		{
+			.name = "animation_key_delete",
+			.title = "Delete keys",
+			.description = "Deletes the keys at some times in a clip, of one entity or channel when given. It is one step.",
+			.keywords = "animation key keyframe delete remove",
+			.needs = editing,
+			.run = keyframes_key_delete,
+			.arguments = { clip, times, any_target, any_channel }
+		},
+		{
+			.name = "animation_keys_move",
+			.title = "Move keys",
+			.description = "Moves the keys at some times in a clip later or earlier, snapped to its frames. It is one step.",
+			.keywords = "animation key keyframe move shift retime",
+			.needs = editing,
+			.run = keyframes_keys_move,
+			.arguments = {
+				clip,
+				times,
+				{ .name = "by", .kind = argument_kind::NUMBER, .tip = "Seconds to move them, later when above zero", .required = true },
+				any_target,
+				any_channel
+			}
+		},
+		{
+			.name = "animation_curve",
+			.title = "Set curve",
+			.description = "Sets how the value goes from keys to the next ones: in a straight line, holding until the next key, or along a bezier curve. It is one step.",
+			.keywords = "animation curve ease bezier linear step tangent interpolation",
+			.needs = editing,
+			.run = keyframes_curve_set,
+			.arguments = {
+				clip,
+				times,
+				any_target,
+				any_channel,
+				{ .name = "curve", .kind = argument_kind::CHOICE, .tip = "How the value goes on to the next key: linear, step or bezier", .required = true, .choices = curves },
+				{ .name = "handles", .tip = "For bezier, the two handles as four numbers, x1 y1 x2 y2, each x from 0 to 1 of the way to the next key and each y of the change", .fallback = "0.333 0 0.667 1" }
+			}
+		},
+		{
+			.name = "animation_event",
+			.title = "Add event",
+			.description = "Puts an event on a frame of a clip: game code reading animation_event_2d hears it when the clip plays past it. It is one step.",
+			.keywords = "animation event frame notify footstep callback",
+			.needs = editing,
+			.run = keyframes_event,
+			.arguments = {
+				clip,
+				time,
+				{ .name = "name", .tip = "The event's name, sent to game code as its key", .required = true }
+			}
+		}
 	};
 
-	action_argument length = actions_argument ( "length", argument_kind::NUMBER, "How long the clip is, in seconds", false, "1" );
-	action_argument rate = actions_argument ( "rate", argument_kind::WHOLE, "Frames a second the keys snap to", false, "30" );
-
-	length.least = 0.001;
-	length.most = 3600.0;
-	rate.least = 1.0;
-	rate.most = 240.0;
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity to animate, as @id; it gets an animator_2d if it has none", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The clip's name", false, KEYFRAMES_NAME ) );
-	made.arguments.push ( length );
-	made.arguments.push ( rate );
-	made.arguments.push ( actions_argument ( "loop", argument_kind::TRUTH, "Whether it starts over at its end", false, "true" ) );
-	add ( "animation_clip_create", "Create clip", "Makes an animation clip under an entity, giving the entity an animator_2d that plays it when it has none. It is one step.", "Entity/Animation clip", "animation clip new create keyframes timeline", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, keyframes_clip_create );
-
-	made.arguments.push ( clip );
-	add ( "animation_edit", "Edit clip", "Shows a clip in the Animation view, its playhead at the start.", "", "animation clip open edit dopesheet", ACTION_NEEDS_WINDOW, false, keyframes_edit );
-
-	action_argument at_time = actions_argument ( "time", argument_kind::NUMBER, "Seconds into the clip", true, nullptr );
-
-	at_time.least = 0.0;
-	made.arguments.push ( at_time );
-	add ( "animation_time", "Move playhead", "Moves the Animation view's playhead, snapped to the clip's frames, and poses the scene there.", "", "animation playhead scrub time frame seek", ACTION_NEEDS_WINDOW, false, keyframes_time );
-
-	made.arguments.push ( actions_argument ( "playing", argument_kind::TRUTH, "true plays the clip in the Animation view, false pauses it; left out it switches", false, "" ) );
-	add ( "animation_play", "Play clip", "Plays the clip shown in the Animation view in the scene, without playing the game, or pauses it.", "Play/Play clip", "animation preview play pause clip", ACTION_NEEDS_WINDOW, false, keyframes_play );
-
-	made.arguments.push ( actions_argument ( "recording", argument_kind::TRUTH, "true records, false stops; left out it switches", false, "" ) );
-	add ( "animation_record", "Record keys", "While recording, moving, turning or sizing an entity in the scene view writes keys for it at the playhead.", "Edit/Record keys", "animation record keys auto key", ACTION_NEEDS_WINDOW, false, keyframes_record );
-
-	action_argument shown_target = target;
-	action_argument shown_channel = channel;
-
-	shown_target.required = false;
-	shown_target.fallback = stock::text ( "none" );
-	shown_target.tip = stock::text ( "The entity whose channel the curve view shows, as @id" );
-	shown_channel.required = false;
-	shown_channel.fallback = stock::text ( );
-	shown_channel.tip = stock::text ( "The channel the curve view shows" );
-	made.arguments.push ( actions_argument ( "shown", argument_kind::TRUTH, "true shows the curve view, false hides it; left out it switches", false, "" ) );
-	made.arguments.push ( shown_target );
-	made.arguments.push ( shown_channel );
-	add ( "animation_curves", "Show curves", "Shows or hides the curve view under the Animation view's keys, showing one entity's channel when given.", "", "animation curves graph editor tangents values", ACTION_NEEDS_WINDOW, false, keyframes_curves );
-
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity to key, as @id: a bone or sprite under the clip's animated entity, or that entity itself", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "clip", argument_kind::ENTITY, "The clip, as @id; the one the Animation view shows when none", false, "none" ) );
-	made.arguments.push ( actions_argument ( "channels", argument_kind::TEXT, "all, place, turn or size, or channel names separated by spaces", false, "all" ) );
-	made.arguments.push ( actions_argument ( "time", argument_kind::NUMBER, "Seconds into the clip; the Animation view's playhead when left out", false, "" ) );
-	made.shortcut = stock::text ( "K" );
-	add ( "animation_key", "Key", "Writes keys for an entity's channels as they are now, at a time in a clip. It is one step.", "Edit/Key", "animation key keyframe set record pose", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, keyframes_key );
-	made.shortcut = stock::text ( );
-
-	made.arguments.push ( clip );
-	made.arguments.push ( target );
-	made.arguments.push ( channel );
-	made.arguments.push ( at_time );
-	made.arguments.push ( actions_argument ( "value", argument_kind::TEXT, "The value: a number, or for picture the picture's path and for event its name", true, nullptr ) );
-	made.arguments.push ( curve );
-	add ( "animation_key_set", "Set key", "Writes one key with a value at a time in a clip. It is one step.", "", "animation key keyframe value set", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, keyframes_key_set );
-
-	action_argument any_target = target;
-	action_argument any_channel = channel;
-
-	any_target.required = false;
-	any_target.fallback = stock::text ( "none" );
-	any_target.tip = stock::text ( "Only keys moving this entity, as @id; none for every entity" );
-	any_channel.required = false;
-	any_channel.fallback = stock::text ( );
-	any_channel.tip = stock::text ( "Only keys of this channel; every channel when left out" );
-	made.arguments.push ( clip );
-	made.arguments.push ( times );
-	made.arguments.push ( any_target );
-	made.arguments.push ( any_channel );
-	add ( "animation_key_delete", "Delete keys", "Deletes the keys at some times in a clip, of one entity or channel when given. It is one step.", "", "animation key keyframe delete remove", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, keyframes_key_delete );
-
-	made.arguments.push ( clip );
-	made.arguments.push ( times );
-	made.arguments.push ( actions_argument ( "by", argument_kind::NUMBER, "Seconds to move them, later when above zero", true, nullptr ) );
-	made.arguments.push ( any_target );
-	made.arguments.push ( any_channel );
-	add ( "animation_keys_move", "Move keys", "Moves the keys at some times in a clip later or earlier, snapped to its frames. It is one step.", "", "animation key keyframe move shift retime", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, keyframes_keys_move );
-
-	action_argument curve_needed = curve;
-
-	curve_needed.required = true;
-	curve_needed.fallback = stock::text ( );
-	made.arguments.push ( clip );
-	made.arguments.push ( times );
-	made.arguments.push ( any_target );
-	made.arguments.push ( any_channel );
-	made.arguments.push ( curve_needed );
-	made.arguments.push ( actions_argument ( "handles", argument_kind::TEXT, "For bezier, the two handles as four numbers, x1 y1 x2 y2, each x from 0 to 1 of the way to the next key and each y of the change", false, "0.333 0 0.667 1" ) );
-	add ( "animation_curve", "Set curve", "Sets how the value goes from keys to the next ones: in a straight line, holding until the next key, or along a bezier curve. It is one step.", "", "animation curve ease bezier linear step tangent interpolation", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, keyframes_curve_set );
-
-	made.arguments.push ( clip );
-	made.arguments.push ( at_time );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The event's name, sent to game code as its key", true, nullptr ) );
-	add ( "animation_event", "Add event", "Puts an event on a frame of a clip: game code reading animation_event_2d hears it when the clip plays past it. It is one step.", "", "animation event frame notify footstep callback", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, keyframes_event );
+	actions_rows ( registry, rows );
 
 }
 
