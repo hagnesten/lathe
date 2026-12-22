@@ -90,7 +90,9 @@ namespace net {
 
 	void rewind_note ( const rewind_history& of, const world::world& in, double when, bool hit, const lathe::hit& found, const stock::list < rewind_saved >& saved, shot& out );
 
-	bool rewind_cast ( rewind_history& of, world::world& in, double when, world::entity shooter, const float* from, const float* direction, float distance, uint32_t layers, lathe::hit& out, shot* noted = nullptr );
+	int32_t rewind_probe ( rewind_history& of, world::world& in, double when, world::entity shooter, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most, shot* noted );
+
+	bool rewind_cast ( rewind_history& of, world::world& in, double when, world::entity shooter, const float* from, const float* direction, float distance, uint32_t layers, lathe::hit& out );
 
 	void rewind_figures_take ( rewind_history& of, const publisher& from );
 

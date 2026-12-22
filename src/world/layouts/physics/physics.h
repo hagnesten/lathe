@@ -59,7 +59,8 @@ namespace world {
 		ROWS_FIELD ( lathe::collider_3d, bounce, .tip = "Two colliders bounce with the larger bounce" ),
 		ROWS_FIELD ( lathe::collider_3d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
 		ROWS_FIELD ( lathe::collider_3d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" ),
-		ROWS_FIELD ( lathe::collider_3d, spare, .spare = true )
+		ROWS_FIELD ( lathe::collider_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::collider_3d, surface )
 
 	};
 
@@ -93,7 +94,8 @@ namespace world {
 		ROWS_FIELD ( lathe::collider_2d, bounce, .tip = "Two colliders bounce with the larger bounce" ),
 		ROWS_FIELD ( lathe::collider_2d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
 		ROWS_FIELD ( lathe::collider_2d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" ),
-		ROWS_FIELD ( lathe::collider_2d, spare, .spare = true )
+		ROWS_FIELD ( lathe::collider_2d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::collider_2d, surface )
 
 	};
 

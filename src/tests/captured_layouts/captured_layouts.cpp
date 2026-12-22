@@ -195,7 +195,7 @@ rigid_body_3d component tick size 52 align 4 layout 9e4f0d0855865740 defaults 4f
 	can_sleep boolean at 48 count 1
 	asleep boolean at 49 count 1
 	lock_rotation boolean at 50 count 1
-collider_3d component tick size 52 align 4 layout 202c4f08fe94cd46 defaults fe05a163c72e518f
+collider_3d component tick size 64 align 8 layout 85b5a22438071f72 defaults e625a6325e8a5197 handles
 	shape uint32 at 0 count 1 "box" "sphere" "capsule" "cylinder" "cone"
 	size vector3 at 4 count 1
 	radius float32 at 16 count 1
@@ -205,6 +205,7 @@ collider_3d component tick size 52 align 4 layout 202c4f08fe94cd46 defaults fe05
 	bounce float32 at 40 count 1
 	layer uint32 at 44 count 1
 	sensor boolean at 48 count 1
+	surface text at 56 count 1
 rigid_body_2d component tick size 40 align 4 layout 663a82de3d58d26a defaults db94ab20a76422c7
 	kind uint32 at 0 count 1 "dynamic" "kinematic" "static"
 	mass float32 at 4 count 1
@@ -217,7 +218,7 @@ rigid_body_2d component tick size 40 align 4 layout 663a82de3d58d26a defaults db
 	can_sleep boolean at 36 count 1
 	asleep boolean at 37 count 1
 	lock_rotation boolean at 38 count 1
-collider_2d component tick size 44 align 4 layout 7fbc33fe9084a809 defaults 52d6027b1c35ebad
+collider_2d component tick size 56 align 8 layout 70b8474a58c545d9 defaults 27cfabd23eb514a0 handles
 	shape uint32 at 0 count 1 "box" "circle" "capsule"
 	size vector2 at 4 count 1
 	radius float32 at 12 count 1
@@ -227,6 +228,7 @@ collider_2d component tick size 44 align 4 layout 7fbc33fe9084a809 defaults 52d6
 	bounce float32 at 32 count 1
 	layer uint32 at 36 count 1
 	sensor boolean at 40 count 1
+	surface text at 48 count 1
 collision_3d event tick size 56 align 8 layout 2513122fd5496597 defaults c8a1a42fb41166f2
 	a entity at 0 count 1
 	b entity at 8 count 1

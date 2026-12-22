@@ -1,4 +1,5 @@
 #include "tests/guessing_tests/guessing_tests.h"
+#include "play/probing/probing.h"
 #include "world/commands/commands.h"
 #include "world/events/events.h"
 #include "world/queries/queries.h"
@@ -92,9 +93,12 @@ void tests::guessing_fire ( world::system_context& context ) {
 			const double* place = reinterpret_cast < const double* > ( chunk.arrays [ 2 ] ) + static_cast < int64_t > ( r ) * 3;
 			const float from [ 3 ] = { static_cast < float > ( place [ 0 ] ), static_cast < float > ( place [ 1 ] ) + 1.0f, static_cast < float > ( place [ 2 ] ) };
 			const float toward [ 3 ] = { stock::sin ( given.aim.x ), 0.0f, stock::cos ( given.aim.x ) };
+			lathe::probe line = play::probing_line ( from, toward, 100.0f, 0xFFFFFFFFu, world::entity ( ) );
 			lathe::hit hit;
 
-			if ( ( given.pressed & 1u ) == 0 || !( side.client ? net::client_side_ray_given : net::server_side_ray_given ) ( side.session, in, chunk.ids [ r ], from, toward, 100.0f, 0xFFFFFFFFu, world::entity ( ), 0.0f, hit ) )
+			stock::bytes_copy ( &line.seer, &chunk.ids [ r ], 8 );
+
+			if ( ( given.pressed & 1u ) == 0 || ( side.client ? net::client_side_probe : net::server_side_probe ) ( side.session, in, line, &hit, nullptr, 1 ) == 0 )
 				continue;
 
 			guessing_strike strike;

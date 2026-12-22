@@ -311,7 +311,7 @@ The server keeps the poses, for 300 ms unless the project says otherwise ([below
 rays.cast_3d_seen_by ( shooter, eye, aim, 100.0f, found );
 ```
 
-first puts those entities back where that player saw them when they fired (the tick and fraction carried by the command, plus the fraction of the tick given as the last argument, usually the fire event's `fraction`, blended between the two kept ticks around it), casts, and puts them back. The shooter itself is never moved. A player whose view is older than the kept history is held to the oldest pose kept, so a shot at where a target no longer is misses. On a client, a cast for its own player is against the others as that player sees them; offline it is an ordinary ray cast at the present.
+first puts those entities back where that player saw them when they fired (the tick and fraction carried by the command, plus the fraction of the tick given as the last argument, usually the fire event's `fraction`, blended between the two kept ticks around it), casts, and puts them back. The shooter itself is never moved. A player whose view is older than the kept history is held to the oldest pose kept, so a shot at where a target no longer is misses. On a client, a cast for its own player is against the others as that player sees them; offline it is an ordinary ray cast at the present. `through_3d` with a seer, and any probe with one, rewind the same way ([physics.md](physics.md#lines-through-walls)).
 
 To tell a hit on the head from one on the arm, cast against the capsules around a character's bones instead ([animation.md](animation.md)):
 

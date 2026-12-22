@@ -837,7 +837,8 @@ namespace lathe {
 		float bounce = 0.0f;
 		uint32_t layer = 0;
 		bool sensor = false;
-		bool spare [ 3 ] = { };
+		bool spare [ 7 ] = { };
+		text surface;
 
 	};
 
@@ -869,7 +870,8 @@ namespace lathe {
 		float bounce = 0.0f;
 		uint32_t layer = 0;
 		bool sensor = false;
-		bool spare [ 3 ] = { };
+		bool spare [ 7 ] = { };
+		text surface;
 
 	};
 
@@ -2155,6 +2157,7 @@ namespace lathe {
 		vector3 point;
 		vector3 normal;
 		float distance = 0.0f;
+		uint32_t surface = 0;
 
 	};
 
@@ -2181,6 +2184,54 @@ namespace lathe {
 		bool is ( const char* name ) const {
 
 			return bone != 0 && bone == event_key ( name );
+
+		}
+
+	};
+
+	enum probe_kind : uint32_t {
+
+		PROBE_RAY,
+		PROBE_SWEEP,
+		PROBE_TOUCHING,
+		PROBE_NEAREST,
+		PROBE_THROUGH
+
+	};
+
+	struct probe {
+
+		uint32_t kind = PROBE_RAY;
+		bool flat = false;
+		bool sensors = false;
+		uint32_t layers = 0xFFFFFFFFu;
+		vector3 from;
+		vector3 direction;
+		float distance = 0.0f;
+		collider_3d shape;
+		quaternion turn;
+		entity ignore;
+		entity seer;
+		float moment = 0.0f;
+
+	};
+
+	struct passage {
+
+		entity what;
+		vector3 enter;
+		vector3 enter_normal;
+		vector3 leave;
+		vector3 leave_normal;
+		float from = 0.0f;
+		float to = 0.0f;
+		uint32_t surface = 0;
+		bool starts_inside = false;
+		bool ends_inside = false;
+
+		float thickness ( ) const {
+
+			return to - from;
 
 		}
 
@@ -2918,8 +2969,6 @@ namespace lathe {
 		float ( *sine ) ( float value ) = nullptr;
 		float ( *cosine ) ( float value ) = nullptr;
 		float ( *arc_tangent ) ( float y, float x ) = nullptr;
-		bool ( *ray_cast ) ( context* at, bool flat, const float* from, const float* direction, float distance, uint32_t layers, const entity* ignore, hit* out ) = nullptr;
-		bool ( *ray_cast_seen ) ( context* at, const entity* seer, const float* from, const float* direction, float distance, uint32_t layers, const entity* ignore, float moment, hit* out ) = nullptr;
 		bool ( *ui_add ) ( context* at, const ui_item* item, ui_result* out ) = nullptr;
 		void ( *ui_set ) ( context* at, ui_property what, const float* values, int32_t count ) = nullptr;
 		bool ( *ui_press ) ( context* at, const char* action ) = nullptr;
@@ -2945,6 +2994,8 @@ namespace lathe {
 		int32_t ( *block_add ) ( registry* into, const block_info* info ) = nullptr;
 		int32_t ( *osc_ask ) ( context* at, const osc_request* request ) = nullptr;
 		void ( *report_say ) ( context* at, report_level level, const char* words, const report_value* given, int32_t count ) = nullptr;
+		int32_t ( *probe_find ) ( context* at, const probe* what, hit* hits, passage* passages, int32_t most ) = nullptr;
+		void ( *probe_many ) ( context* at, const probe* list, int32_t count, hit* hits ) = nullptr;
 
 	};
 
@@ -4376,37 +4427,200 @@ namespace lathe {
 
 	};
 
+	inline probe probe_flat ( const collider_2d& shape, vector2 from, float angle ) {
+
+		probe made;
+
+		made.flat = true;
+		made.from = { from.x, from.y, 0.0f };
+		made.turn = { 0.0f, 0.0f, sin ( angle * 0.5f ), cos ( angle * 0.5f ) };
+		made.shape.shape = shape.shape;
+		made.shape.size = { shape.size.x, shape.size.y, 1.0f };
+		made.shape.radius = shape.radius;
+		made.shape.height = shape.height;
+		made.shape.center = { shape.center.x, shape.center.y, 0.0f };
+
+		return made;
+
+	}
+
 	struct rays {
 
 		context* at = nullptr;
 
 		bool cast_2d ( vector2 from, vector2 direction, float distance, hit& out, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ) ) const {
 
-			const float start [ 3 ] = { from.x, from.y, 0.0f };
-			const float toward [ 3 ] = { direction.x, direction.y, 0.0f };
+			probe what;
 
-			return at->calls->ray_cast && at->calls->ray_cast ( at, true, start, toward, distance, layers, &ignore, &out );
+			what.flat = true;
+			what.from = { from.x, from.y, 0.0f };
+			what.direction = { direction.x, direction.y, 0.0f };
+			what.distance = distance;
+			what.layers = layers;
+			what.ignore = ignore;
+
+			return find ( what, &out, 1 ) > 0;
 
 		}
 
 		bool cast_3d ( vector3 from, vector3 direction, float distance, hit& out, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ) ) const {
 
-			const float start [ 3 ] = { from.x, from.y, from.z };
-			const float toward [ 3 ] = { direction.x, direction.y, direction.z };
-
-			return at->calls->ray_cast && at->calls->ray_cast ( at, false, start, toward, distance, layers, &ignore, &out );
+			return cast_3d_seen_by ( entity ( ), from, direction, distance, out, layers, ignore );
 
 		}
 
 		bool cast_3d_seen_by ( entity seer, vector3 from, vector3 direction, float distance, hit& out, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ), float moment = 0.0f ) const {
 
-			const float start [ 3 ] = { from.x, from.y, from.z };
-			const float toward [ 3 ] = { direction.x, direction.y, direction.z };
+			probe what;
 
-			if ( !at->calls->ray_cast_seen )
-				return cast_3d ( from, direction, distance, out, layers, ignore.valid ( ) ? ignore : seer );
+			what.from = from;
+			what.direction = direction;
+			what.distance = distance;
+			what.layers = layers;
+			what.ignore = ignore;
+			what.seer = seer;
+			what.moment = moment;
 
-			return at->calls->ray_cast_seen ( at, &seer, start, toward, distance, layers, &ignore, moment, &out );
+			return find ( what, &out, 1 ) > 0;
+
+		}
+
+		int32_t find ( const probe& what, hit* hits, int32_t most ) const {
+
+			return at->calls->probe_find ? at->calls->probe_find ( at, &what, hits, nullptr, most ) : 0;
+
+		}
+
+		int32_t through ( const probe& what, passage* passages, int32_t most ) const {
+
+			return at->calls->probe_find ? at->calls->probe_find ( at, &what, nullptr, passages, most ) : 0;
+
+		}
+
+		void many ( const probe* list, int32_t count, hit* hits ) const {
+
+			if ( at->calls->probe_many )
+				at->calls->probe_many ( at, list, count, hits );
+
+		}
+
+		bool sweep_3d ( const collider_3d& shape, vector3 from, quaternion turn, vector3 direction, float distance, hit& out, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ) ) const {
+
+			probe what;
+
+			what.kind = PROBE_SWEEP;
+			what.shape = shape;
+			what.from = from;
+			what.turn = turn;
+			what.direction = direction;
+			what.distance = distance;
+			what.layers = layers;
+			what.ignore = ignore;
+
+			return find ( what, &out, 1 ) > 0;
+
+		}
+
+		bool sweep_2d ( const collider_2d& shape, vector2 from, float angle, vector2 direction, float distance, hit& out, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ) ) const {
+
+			probe what = probe_flat ( shape, from, angle );
+
+			what.kind = PROBE_SWEEP;
+			what.direction = { direction.x, direction.y, 0.0f };
+			what.distance = distance;
+			what.layers = layers;
+			what.ignore = ignore;
+
+			return find ( what, &out, 1 ) > 0;
+
+		}
+
+		int32_t touching_3d ( const collider_3d& shape, vector3 from, quaternion turn, hit* hits, int32_t most, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ) ) const {
+
+			probe what;
+
+			what.kind = PROBE_TOUCHING;
+			what.shape = shape;
+			what.from = from;
+			what.turn = turn;
+			what.layers = layers;
+			what.ignore = ignore;
+
+			return find ( what, hits, most );
+
+		}
+
+		int32_t touching_2d ( const collider_2d& shape, vector2 from, float angle, hit* hits, int32_t most, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ) ) const {
+
+			probe what = probe_flat ( shape, from, angle );
+
+			what.kind = PROBE_TOUCHING;
+			what.layers = layers;
+			what.ignore = ignore;
+
+			return find ( what, hits, most );
+
+		}
+
+		bool nearest_3d ( vector3 from, float distance, hit& out, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ) ) const {
+
+			probe what;
+
+			what.kind = PROBE_NEAREST;
+			what.from = from;
+			what.distance = distance;
+			what.layers = layers;
+			what.ignore = ignore;
+
+			return find ( what, &out, 1 ) > 0;
+
+		}
+
+		bool nearest_2d ( vector2 from, float distance, hit& out, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ) ) const {
+
+			probe what;
+
+			what.kind = PROBE_NEAREST;
+			what.flat = true;
+			what.from = { from.x, from.y, 0.0f };
+			what.distance = distance;
+			what.layers = layers;
+			what.ignore = ignore;
+
+			return find ( what, &out, 1 ) > 0;
+
+		}
+
+		int32_t through_3d ( vector3 from, vector3 direction, float distance, passage* passages, int32_t most, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ), entity seer = entity ( ), float moment = 0.0f ) const {
+
+			probe what;
+
+			what.kind = PROBE_THROUGH;
+			what.from = from;
+			what.direction = direction;
+			what.distance = distance;
+			what.layers = layers;
+			what.ignore = ignore;
+			what.seer = seer;
+			what.moment = moment;
+
+			return through ( what, passages, most );
+
+		}
+
+		int32_t through_2d ( vector2 from, vector2 direction, float distance, passage* passages, int32_t most, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ) ) const {
+
+			probe what;
+
+			what.kind = PROBE_THROUGH;
+			what.flat = true;
+			what.from = { from.x, from.y, 0.0f };
+			what.direction = { direction.x, direction.y, 0.0f };
+			what.distance = distance;
+			what.layers = layers;
+			what.ignore = ignore;
+
+			return through ( what, passages, most );
 
 		}
 

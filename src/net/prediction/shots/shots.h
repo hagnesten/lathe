@@ -68,6 +68,8 @@ namespace net {
 
 	};
 
+	bool shots_wants ( const shot_log& log, const lathe::probe& what );
+
 	shot shots_start ( int64_t tick, int32_t slot, float moment, const float* from, const float* direction, float distance, uint32_t layers );
 
 	void shots_near ( shot& one, const world::world& in, world::entity who );

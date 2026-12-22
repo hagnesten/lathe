@@ -2353,6 +2353,9 @@
     <Filter Include="src\play\posture">
       <UniqueIdentifier>{FCBC6438-5C09-6375-C89C-4C59F2004FF4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\probing">
+      <UniqueIdentifier>{A21064EB-6BA2-F093-6C5A-3C3B13359351}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\ragdolling">
       <UniqueIdentifier>{9BB9A5CC-285B-1484-D3E3-13A2EBDBAB5E}</UniqueIdentifier>
     </Filter>
@@ -3915,6 +3918,9 @@
     </Filter>
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\probing_tests">
+      <UniqueIdentifier>{D2FD608B-1A9F-1989-AFEE-02734E1723EB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\problem_tests">
       <UniqueIdentifier>{E4D031AA-A404-B26A-C522-8D08A09D628E}</UniqueIdentifier>
@@ -7095,6 +7101,9 @@
     <ClCompile Include="src\play\posture\posture.cpp">
       <Filter>src\play\posture</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\probing\probing.cpp">
+      <Filter>src\play\probing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp">
       <Filter>src\play\ragdolling</Filter>
     </ClCompile>
@@ -8498,6 +8507,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\probing_tests\probing_tests.cpp">
+      <Filter>src\tests\probing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\problem_tests\problem_tests.cpp">
       <Filter>src\tests\problem_tests</Filter>
@@ -11687,6 +11699,9 @@
     <ClInclude Include="src\play\posture\posture.h">
       <Filter>src\play\posture</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\probing\probing.h">
+      <Filter>src\play\probing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\ragdolling\ragdolling.h">
       <Filter>src\play\ragdolling</Filter>
     </ClInclude>
@@ -13135,6 +13150,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\probing_tests\probing_tests.h">
+      <Filter>src\tests\probing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\problem_tests\problem_tests.h">
       <Filter>src\tests\problem_tests</Filter>

@@ -2,6 +2,12 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 
+bool net::shots_wants ( const shot_log& log, const lathe::probe& what ) {
+
+	return log.on && ( what.kind == lathe::PROBE_RAY || what.kind == lathe::PROBE_THROUGH );
+
+}
+
 net::shot net::shots_start ( int64_t tick, int32_t slot, float moment, const float* from, const float* direction, float distance, uint32_t layers ) {
 
 	shot made;

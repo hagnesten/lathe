@@ -155,3 +155,52 @@ bool physics::queries_closest ( const space& in, stock::vector3 point, float rea
 	return out.hit;
 
 }
+
+int32_t physics::queries_through ( const space& in, stock::vector3 from, stock::vector3 to, const query_filter& filter, stock::list < query_passage >& out ) {
+
+	stock::list < int32_t > found;
+	stock::vector3 way = to - from;
+
+	out.clear ( );
+	tree_ray ( in.broad, from, way, 1.0f, found );
+
+	for ( int32_t index : found ) {
+
+		if ( !queries_accepts ( in, index, filter ) )
+			continue;
+
+		const body& one = in.bodies [ index ];
+		const hull* solid = space_hull_of ( in, one.collider );
+		pose at = bodies_shape_pose ( one );
+		ray_hit enter;
+		ray_hit leave;
+		bool enters = casting_ray ( one.collider, solid, at, from, way, enter );
+
+		if ( !enters && !casting_closest ( one.collider, solid, at, from ).inside )
+			continue;
+
+		bool leaves = casting_ray ( one.collider, solid, at, to, -way, leave );
+		query_passage& made = out.emplace ( );
+
+		made.body = index;
+		made.key = one.key;
+		made.enters = enters;
+		made.enter = enters ? enter.fraction : 0.0f;
+		made.enter_point = enters ? enter.point : from;
+		made.enter_normal = enter.normal;
+		made.leaves = leaves;
+		made.leave = leaves ? stock::max ( 1.0f - leave.fraction, made.enter ) : 1.0f;
+		made.leave_point = leaves ? leave.point : to;
+		made.leave_normal = leave.normal;
+
+	}
+
+	stock::sort_stable ( out, [ ] ( const query_passage& x, const query_passage& y ) {
+
+		return x.enter < y.enter || ( x.enter == y.enter && x.key < y.key );
+
+	} );
+
+	return out.count ( );
+
+}

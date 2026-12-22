@@ -1,7 +1,7 @@
 #include "net/sessions/server_side/server_side.h"
 #include "net/sessions/ticking/ticking.h"
 #include "net/replication/messages/messages.h"
-#include "play/bodies/bodies.h"
+#include "play/probing/probing.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/ciphers/sealing/sealing.h"
@@ -1156,20 +1156,13 @@ bool net::server_side_seen ( server_side& of, world::entity seer, float moment, 
 
 bool net::server_side_ray ( server_side& of, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) {
 
-	world::entity skip = ignore.valid ( ) ? ignore : seer;
-	int32_t owner = -1;
-	double when = 0.0;
-	bool limited = false;
+	lathe::probe what = play::probing_line ( from, direction, distance, layers, ignore );
 
-	if ( !server_side_seen ( of, seer, moment, owner, when, limited ) )
-		return play::bodies_ray ( *of.in, false, from, direction, distance, layers, skip, out );
+	what.moment = moment;
+	stock::bytes_copy ( &what.seer, &seer, 8 );
+	out = lathe::hit ( );
 
-	shot fired = shots_start ( of.tick, owner, moment, from, direction, distance, layers );
-	bool hit = rewind_cast ( of.history, *of.in, when, skip, from, direction, distance, layers, out, of.shots.on ? &fired : nullptr );
-
-	server_side_fired ( of, fired, limited );
-
-	return hit;
+	return server_side_probe ( &of, *of.in, what, &out, nullptr, 1 ) > 0;
 
 }
 
@@ -1211,14 +1204,29 @@ bool net::server_side_parts_given ( void* given, world::world& in, const lathe::
 	return of && of->in == &in ? server_side_parts ( *of, ray, out ) : play::hitting_parts ( in, ray, out );
 
 }
-bool net::server_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) {
+
+int32_t net::server_side_probe ( void* given, world::world& in, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most ) {
 
 	server_side* of = static_cast < server_side* > ( given );
+	world::entity seer;
+	int32_t owner = -1;
+	double when = 0.0;
+	bool limited = false;
 
-	if ( !of || of->in != &in )
-		return play::bodies_ray ( in, false, from, direction, distance, layers, ignore.valid ( ) ? ignore : seer, out );
+	stock::bytes_copy ( &seer, &what.seer, 8 );
 
-	return server_side_ray ( *of, seer, from, direction, distance, layers, ignore, moment, out );
+	if ( !of || of->in != &in || !server_side_seen ( *of, seer, what.moment, owner, when, limited ) )
+		return play::probing_run ( in, what, hits, passages, most );
+
+	if ( !shots_wants ( of->shots, what ) )
+		return rewind_probe ( of->history, in, when, play::probing_ignored ( what ), what, hits, passages, most, nullptr );
+
+	shot fired = shots_start ( of->tick, owner, what.moment, &what.from.x, &what.direction.x, what.distance, what.layers );
+	int32_t found = rewind_probe ( of->history, in, when, play::probing_ignored ( what ), what, hits, passages, most, &fired );
+
+	server_side_fired ( *of, fired, limited );
+
+	return found;
 
 }
 

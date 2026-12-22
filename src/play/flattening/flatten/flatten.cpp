@@ -593,54 +593,20 @@ void play::flatten_save ( world::world& in, world::entity level, const physics::
 
 }
 
-bool play::flatten_ray ( world::world& in, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out ) {
+bool play::flatten_space ( world::world& in, physics::space& space, stock::list < world::entity >& owners ) {
 
-	world::entity level = flatten_find ( in );
 	lathe::flatten_3d settings;
-	stock::vector3 start = { from [ 0 ], from [ 1 ], 0.0f };
-	stock::vector3 toward = { direction [ 0 ], direction [ 1 ], 0.0f };
-	float length = stock::length ( toward );
-
-	out = lathe::hit ( );
-
-	if ( !( length > 0.0f ) || !( distance > 0.0f ) || !flatten_read ( in, level, settings ) )
-		return false;
-
 	flat_shapes sources;
-	physics::space space;
-	stock::list < world::entity > owners;
 	int32_t count = 0;
+
+	if ( !flatten_read ( in, flatten_find ( in ), settings ) )
+		return false;
 
 	silhouettes_project ( in, silhouettes_view ( settings.turn ), settings.layers, settings.meshes, sources );
 
-	if ( !flatten_build ( in, settings, sources, space, owners, count ) )
-		return false;
-
-	physics::query_filter filter;
-	physics::query_hit found;
-
-	filter.layers = layers;
-
-	for ( int32_t i = 0; ignore.valid ( ) && i < count && filter.skip == SPACE_NONE; i++ )
-		if ( owners [ i ] == ignore )
-			filter.skip = i;
-
-	stock::vector3 reach = toward * ( distance / length );
-
-	if ( !physics::queries_ray ( space, start, start + reach, filter, found ) || !found.hit || found.body < 0 || found.body >= owners.count ( ) )
-		return false;
-
-	world::entity what = owners [ found.body ];
-
-	stock::bytes_copy ( &out.what, &what, 8 );
-	out.point = { found.point.x, found.point.y, 0.0f };
-	out.normal = { found.normal.x, found.normal.y, 0.0f };
-	out.distance = found.fraction * distance;
-
-	return true;
+	return flatten_build ( in, settings, sources, space, owners, count );
 
 }
-
 double play::flatten_pivot_depth ( const world::world& in, world::entity one, const lathe::flatten_3d& settings, const flat_view& view ) {
 
 	world::entity follow;

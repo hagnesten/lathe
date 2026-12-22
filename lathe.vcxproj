@@ -688,6 +688,7 @@
     <ClCompile Include="src\play\photometry\photometry.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\posture\posture.cpp" />
+    <ClCompile Include="src\play\probing\probing.cpp" />
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp" />
     <ClCompile Include="src\play\readying\readying.cpp" />
     <ClCompile Include="src\play\recording\recording.cpp" />
@@ -1156,6 +1157,7 @@
     <ClCompile Include="src\tests\pressing_tests\pressing_tests.cpp" />
     <ClCompile Include="src\tests\previewing_tests\previewing_tests.cpp" />
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp" />
+    <ClCompile Include="src\tests\probing_tests\probing_tests.cpp" />
     <ClCompile Include="src\tests\problem_tests\problem_tests.cpp" />
     <ClCompile Include="src\tests\profiler_files_tests\profiler_files_tests.cpp" />
     <ClCompile Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.cpp" />
@@ -2220,6 +2222,7 @@
     <ClInclude Include="src\play\photometry\photometry.h" />
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\posture\posture.h" />
+    <ClInclude Include="src\play\probing\probing.h" />
     <ClInclude Include="src\play\ragdolling\ragdolling.h" />
     <ClInclude Include="src\play\readying\readying.h" />
     <ClInclude Include="src\play\recording\recording.h" />
@@ -2703,6 +2706,7 @@
     <ClInclude Include="src\tests\pressing_tests\pressing_tests.h" />
     <ClInclude Include="src\tests\previewing_tests\previewing_tests.h" />
     <ClInclude Include="src\tests\printing_tests\printing_tests.h" />
+    <ClInclude Include="src\tests\probing_tests\probing_tests.h" />
     <ClInclude Include="src\tests\problem_tests\problem_tests.h" />
     <ClInclude Include="src\tests\profiler_files_tests\profiler_files_tests.h" />
     <ClInclude Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.h" />

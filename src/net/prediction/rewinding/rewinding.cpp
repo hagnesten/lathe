@@ -1,7 +1,7 @@
 #include "net/prediction/rewinding/rewinding.h"
 #include "play/animating/animating.h"
-#include "play/bodies/bodies.h"
 #include "play/characters/characters.h"
+#include "play/probing/probing.h"
 #include "world/cells/cells.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/queries/queries.h"
@@ -266,21 +266,21 @@ void net::rewind_note ( const rewind_history& of, const world::world& in, double
 
 }
 
-bool net::rewind_cast ( rewind_history& of, world::world& in, double when, world::entity shooter, const float* from, const float* direction, float distance, uint32_t layers, lathe::hit& out, shot* noted ) {
+int32_t net::rewind_probe ( rewind_history& of, world::world& in, double when, world::entity shooter, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most, shot* noted ) {
 
 	stock::list < rewind_saved > saved;
 
 	of.casts++;
 	rewind_apply ( of, in, when, shooter, saved );
 
-	bool hit = play::bodies_ray ( in, false, from, direction, distance, layers, shooter, out );
+	int32_t found = play::probing_run ( in, what, hits, passages, most );
 
 	if ( noted )
-		rewind_note ( of, in, when, hit, out, saved, *noted );
+		rewind_note ( of, in, when, found > 0, play::probing_first ( found, hits, passages ), saved, *noted );
 
 	rewind_restore ( in, saved );
 
-	return hit;
+	return found;
 
 }
 
@@ -368,5 +368,13 @@ bool net::rewind_parts ( rewind_history& of, world::world& in, double when, doub
 	rewind_restore ( in, saved );
 
 	return hit;
+
+}
+
+bool net::rewind_cast ( rewind_history& of, world::world& in, double when, world::entity shooter, const float* from, const float* direction, float distance, uint32_t layers, lathe::hit& out ) {
+
+	out = lathe::hit ( );
+
+	return rewind_probe ( of, in, when, shooter, play::probing_line ( from, direction, distance, layers, shooter ), &out, nullptr, 1, nullptr ) > 0;
 
 }

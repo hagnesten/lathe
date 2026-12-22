@@ -25,6 +25,7 @@ Two built-in components make an entity take part, each editable in the inspector
 | | `friction`, `bounce` | 0.6, 0 | two colliders rub with the square root of the product of their frictions and bounce with the larger bounce |
 | | `layer` | 0 | 0 to 31, filtered by the settings below |
 | | `sensor` | off | a sensor reports what enters and leaves it and pushes nothing |
+| | `surface` | empty | a name for what it is made of, such as `steel`; queries give it as `lathe::event_key ( "steel" )` |
 
 Collider sizes are multiplied by the entity's world scale, so a `collider_3d` with the defaults fits a `mesh_3d` of any shape and size. A collider with no rigid body is static: the ground, walls and other scenery need nothing else. A rigid body with no collider falls through everything.
 
@@ -208,7 +209,53 @@ void game::jump ( lathe::query < const lathe::position_2d&, lathe::rigid_body_2d
 }
 ```
 
-`cast_2d ( from, direction, distance, out, layers, ignore )` and `cast_3d` take the start, a direction of any length, how far to look, a hit to fill, the layers the ray meets (all by default) and an entity to pass through, such as the one casting. They return whether anything was met; the hit holds the entity (`what`, a tile map's own entity for its tiles), the `point`, the surface's `normal` and the `distance` along the ray. Sensors are passed over. A ray sees the world as it is when it is cast, including what the system casting it has just written, and gives the same answer in a replay or after a rewind. All rays of a tick share one search tree, so casting thousands is cheap; it is cheapest in a system that does not write transforms, bodies or colliders between its rays. A system taking `lathe::rays` reads transforms, bodies, colliders and tile maps, which the schedule orders it by.
+`cast_2d ( from, direction, distance, out, layers, ignore )` and `cast_3d` take the start, a direction of any length, how far to look, a hit to fill, the layers the ray meets (all by default) and an entity to pass through, such as the one casting. They return whether anything was met; the hit holds the entity (`what`, a tile map's own entity for its tiles), the `point`, the surface's `normal`, the `distance` along the ray and the `surface` kind. Sensors are passed over. A ray sees the world as it is when it is cast, including what the system casting it has just written, and gives the same answer in a replay or after a rewind. All rays of a tick share one search tree, so casting thousands is cheap; it is cheapest in a system that does not write transforms, bodies or colliders between its rays. A system taking `lathe::rays` reads transforms, bodies, colliders and tile maps, which the schedule orders it by.
+
+## Sweeps, overlaps and nearest points
+
+`lathe::rays` asks the same world with whole shapes. Each call has a 2D twin that takes a `collider_2d`, `vector2` places and an angle in radians.
+
+| Call | Answer |
+| --- | --- |
+| `sweep_3d ( shape, from, turn, direction, distance, out, layers, ignore )` | The first thing a shape touches as it moves, with how far it got in `distance`. A shape that starts out touching something stops at 0 |
+| `touching_3d ( shape, from, turn, hits, most, layers, ignore )` | How many entities the shape overlaps. The first `most` are written to `hits`, each entity once, with `what` and `surface` only |
+| `nearest_3d ( from, distance, out, layers, ignore )` | The nearest point on any collider within `distance`. From inside a collider the distance is 0 |
+
+The `shape` is a collider like the component: its `shape`, `size`, `radius`, `height` and `center` count, not scaled by any entity.
+
+## Lines through walls
+
+`through_3d ( from, direction, distance, passages, most, layers, ignore, seer, moment )` and `through_2d` follow a line through everything on it instead of stopping at the first surface. They return how many colliders it crosses and write the nearest `most` as `lathe::passage`, in the order the line enters them:
+
+| Field | Meaning |
+| --- | --- |
+| `what` | The entity |
+| `enter`, `enter_normal` | Where the line goes in, and that surface's outward normal |
+| `leave`, `leave_normal` | Where it comes out |
+| `from`, `to` | The same two places as distances along the line; `thickness ( )` is the difference |
+| `surface` | The collider's surface kind |
+| `starts_inside`, `ends_inside` | The line begins or ends within the collider, so that side has no normal |
+
+A bullet that loses force in what it passes:
+
+```
+lathe::passage walls [ 8 ];
+int32_t crossed = sight.through_3d ( eye, aim, 100.0f, walls, 8, 0xFFFFFFFFu, shooter );
+float force = 1.0f;
+
+for ( int32_t i = 0; i < crossed && i < 8 && force > 0.0f; i++ ) {
+
+	hurt ( walls [ i ].what, force );
+	force -= walls [ i ].thickness ( ) * ( walls [ i ].surface == lathe::event_key ( "steel" ) ? 20.0f : 4.0f );
+
+}
+```
+
+With a `seer`, a server answers for the world as that player saw it, like `cast_3d_seen_by` ([networking.md](networking.md)).
+
+## Many questions at once
+
+`many ( list, count, hits )` answers an array of `lathe::probe` on all worker threads and writes one hit for each, in the same order. A hit that met nothing has no `what`. A probe has a `kind` (`PROBE_RAY`, `PROBE_SWEEP`, `PROBE_TOUCHING`, `PROBE_NEAREST`), `flat` for the 2D world, `sensors` to meet sensors as well, and the values of the calls above: `from`, `direction`, `distance`, `shape`, `turn`, `layers`, `ignore`, `seer` and `moment`. The answers are the same as asking one at a time. Probes with a `seer` on a server are answered one by one. `find` and `through` take a single probe.
 
 ## Settings and layers
 
@@ -228,4 +275,4 @@ Entity, Walker (`walker_add id=@...`) makes the selected entity a walker; with n
 
 ## Not yet
 
-Shape casts, overlaps and closest points are not yet SDK calls. Convex hulls from model points, triangle meshes, height fields, compound bodies and time of impact for very fast bodies come later.
+Convex hulls from model points, triangle meshes, height fields, compound bodies and time of impact for very fast bodies come later.

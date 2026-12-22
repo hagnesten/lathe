@@ -52,9 +52,9 @@ bool match::hosted_open ( hosted& of, const match_game& game, const net::sim_set
 	of.next_at = 0;
 	of.server.jobs = of.play.crew;
 	of.play.host.output.rewinder = &of.server;
-	of.play.host.output.ray_seen = net::server_side_ray_given;
 	of.play.host.output.parts_seen = net::server_side_parts_given;
 	of.play.host.output.seat_ask = net::server_side_seat_ask;
+	of.play.host.output.probe_seen = net::server_side_probe;
 
 	return true;
 
@@ -180,9 +180,9 @@ void match::hosted_close ( hosted& of, int64_t now ) {
 	net::server_side_close ( of.server, now );
 	of.server.jobs = nullptr;
 	of.play.host.output.rewinder = nullptr;
-	of.play.host.output.ray_seen = nullptr;
 	of.play.host.output.parts_seen = nullptr;
 	of.play.host.output.seat_ask = nullptr;
+	of.play.host.output.probe_seen = nullptr;
 	play::play_stop ( of.play );
 
 }

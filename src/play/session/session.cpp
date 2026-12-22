@@ -4,6 +4,7 @@
 #include "play/control/control.h"
 #include "play/hitting/hitting.h"
 #include "play/moving/moving.h"
+#include "play/probing/probing.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
 #include "play/navigating/navigating.h"
@@ -93,7 +94,6 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	moving_add ( state.plan, &state.in->types );
 	flatten_add ( state.plan, &state.in->types );
 	navigating_add ( state.plan, &state.in->types );
-	state.host.output.ray = bodies_ray;
 	state.host.output.parts = hitting_parts;
 	state.host.output.desk = &state;
 	state.host.output.web_ask = asking_hear;
@@ -101,6 +101,8 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.mark = recording_mark;
 	state.host.output.teller = &state.telling;
 	state.host.output.report = telling_hear;
+	state.host.output.probe = probing_run;
+	state.host.output.probe_many = probing_many;
 	timing_apply ( state.time, state.plan );
 
 	if ( !world::binary_read ( *state.in, bytes, size, why ) || !world::schedule_build ( state.plan ) ) {

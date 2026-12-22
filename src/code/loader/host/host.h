@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "jobs/pool/pool.h"
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
 #include "world/queries/queries.h"
@@ -94,11 +95,12 @@ namespace code {
 		void ( *sheaf ) ( void* given, const graphics::sprite_sheaf& from, const float* affine, const graphics::sheaf_run* runs, int32_t count ) = nullptr;
 		void* listener = nullptr;
 		void ( *sound ) ( void* listener, const char* name, float volume, float pitch ) = nullptr;
-		bool ( *ray ) ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out ) = nullptr;
+		int32_t ( *probe ) ( world::world& in, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most ) = nullptr;
+		void ( *probe_many ) ( world::world& in, const lathe::probe* list, int32_t count, lathe::hit* hits, jobs::pool* workers ) = nullptr;
 		void* rewinder = nullptr;
-		bool ( *ray_seen ) ( void* rewinder, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) = nullptr;
 		bool ( *parts ) ( world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
 		bool ( *parts_seen ) ( void* rewinder, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
+		int32_t ( *probe_seen ) ( void* rewinder, world::world& in, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most ) = nullptr;
 		void ( *lights ) ( void* given, const float* ambient, const graphics::flat_light* lights, int32_t count, const float* points, int32_t point_count, float width, float height ) = nullptr;
 		void ( *mesh ) ( void* given, const module_mesh& one ) = nullptr;
 		void* stage = nullptr;
@@ -279,9 +281,9 @@ namespace code {
 
 	float module_arc_tangent ( float y, float x );
 
-	bool module_ray_cast ( lathe::context* at, bool flat, const float* from, const float* direction, float distance, uint32_t layers, const lathe::entity* ignore, lathe::hit* out );
+	int32_t module_probe_find ( lathe::context* at, const lathe::probe* what, lathe::hit* hits, lathe::passage* passages, int32_t most );
 
-	bool module_ray_cast_seen ( lathe::context* at, const lathe::entity* seer, const float* from, const float* direction, float distance, uint32_t layers, const lathe::entity* ignore, float moment, lathe::hit* out );
+	void module_probe_many ( lathe::context* at, const lathe::probe* list, int32_t count, lathe::hit* hits );
 
 	void module_random_start ( lathe::context* at, const lathe::entity* one, lathe::random_stream* out );
 

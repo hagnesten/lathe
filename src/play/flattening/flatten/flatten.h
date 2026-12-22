@@ -60,7 +60,7 @@ namespace play {
 
 	void flatten_save ( world::world& in, world::entity level, const physics::space& from, bool forget );
 
-	bool flatten_ray ( world::world& in, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out );
+	bool flatten_space ( world::world& in, physics::space& space, stock::list < world::entity >& owners );
 
 	bool flatten_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
 

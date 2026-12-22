@@ -221,7 +221,7 @@ namespace net {
 
 	bool server_side_parts_given ( void* given, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out );
 
-	bool server_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out );
+	int32_t server_side_probe ( void* given, world::world& in, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most );
 
 	int32_t server_side_clients ( const server_side& of );
 

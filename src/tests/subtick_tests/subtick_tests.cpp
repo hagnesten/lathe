@@ -467,6 +467,15 @@ void tests::lag_compensation_rewinds_to_the_fraction ( check& report ) {
 	report.expect ( !net::rewind_cast ( history, in, 10.0, shooter, from, toward, 30.0f, 0xFFFFFFFFu, found ), "the same shot at the tick's start misses it" );
 	report.expect ( !play::bodies_ray ( in, false, from, toward, 30.0f, 0xFFFFFFFFu, shooter, found ), "and so does one at the present" );
 
+	lathe::probe line;
+	lathe::passage crossed;
+
+	line.kind = lathe::PROBE_THROUGH;
+	line.from = { 1.98f, 1.0f, -10.0f };
+	line.direction = { 0.0f, 0.0f, 1.0f };
+	line.distance = 30.0f;
+	report.expect ( net::rewind_probe ( history, in, 10.37, shooter, line, nullptr, &crossed, 1, nullptr ) == 1 && stock::abs ( crossed.from - 9.5f ) < 1.0e-3f && stock::abs ( crossed.thickness ( ) - 1.0f ) < 1.0e-3f, "a line through the target at that moment gives its thickness there" );
+
 	double now [ 3 ] = { };
 
 	stock::bytes_copy ( now, world::world_read ( in, target, in.types.position ), 24 );

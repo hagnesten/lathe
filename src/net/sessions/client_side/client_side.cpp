@@ -3,7 +3,7 @@
 #include "net/replication/lending/lending.h"
 #include "net/replication/messages/messages.h"
 #include "play/animating/animating.h"
-#include "play/bodies/bodies.h"
+#include "play/probing/probing.h"
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/ciphers/curve25519/curve25519.h"
@@ -948,24 +948,29 @@ bool net::client_side_parts_given ( void* given, world::world& in, const lathe::
 
 }
 
-bool net::client_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) {
+int32_t net::client_side_probe ( void* given, world::world& in, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most ) {
 
 	client_side* of = static_cast < client_side* > ( given );
-	world::entity skip = ignore.valid ( ) ? ignore : seer;
+	world::entity seer;
+
+	stock::bytes_copy ( &seer, &what.seer, 8 );
 
 	if ( !of || of->in != &in || !( seer == of->owned ) )
-		return play::bodies_ray ( in, false, from, direction, distance, layers, skip, out );
+		return play::probing_run ( in, what, hits, passages, most );
 
-	client_side_others ( *of, of->seen_time + stock::clamp ( static_cast < double > ( moment ), 0.0, 1.0 ) );
+	client_side_others ( *of, of->seen_time + stock::clamp ( static_cast < double > ( what.moment ), 0.0, 1.0 ) );
 
-	bool hit = play::bodies_ray ( in, false, from, direction, distance, layers, skip, out );
+	int32_t found = play::probing_run ( in, what, hits, passages, most );
 
-	client_side_noted ( *of, moment, from, direction, distance, layers, hit, out );
+	if ( shots_wants ( of->shots, what ) )
+		client_side_noted ( *of, what.moment, &what.from.x, &what.direction.x, what.distance, what.layers, found > 0, play::probing_first ( found, hits, passages ) );
+
 	client_side_view_end ( *of );
 
-	return hit;
+	return found;
 
 }
+
 bool net::client_side_seat_ask ( void* given, const lathe::seat_request& one ) {
 
 	const client_side& of = *static_cast < const client_side* > ( given );
@@ -978,7 +983,6 @@ void net::client_side_ask ( client_side& of, const shot& ruled ) {
 
 	const input_command* command = inputs_at ( of.commands, ruled.tick );
 	double kept = of.seen_time;
-	lathe::hit ignored;
 
 	if ( !command || ruled.slot != of.slot || !of.owned.valid ( ) || shots_match ( of.shots, ruled ) )
 		return;
@@ -1001,7 +1005,12 @@ void net::client_side_ask ( client_side& of, const shot& ruled ) {
 
 	} else {
 
-		client_side_ray_given ( &of, *of.in, of.owned, ruled.from, ruled.direction, ruled.distance, ruled.layers, world::entity ( ), ruled.moment, ignored );
+		lathe::probe what = play::probing_line ( ruled.from, ruled.direction, ruled.distance, ruled.layers, world::entity ( ) );
+		lathe::hit ignored;
+
+		what.moment = ruled.moment;
+		stock::bytes_copy ( &what.seer, &of.owned, 8 );
+		client_side_probe ( &of, *of.in, what, &ignored, nullptr, 1 );
 
 	}
 

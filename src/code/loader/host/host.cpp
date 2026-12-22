@@ -46,9 +46,9 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.sine = module_sine;
 	host.calls.cosine = module_cosine;
 	host.calls.arc_tangent = module_arc_tangent;
-	host.calls.ray_cast = module_ray_cast;
-	host.calls.ray_cast_seen = module_ray_cast_seen;
 	host.calls.ray_cast_parts = module_ray_cast_parts;
+	host.calls.probe_find = module_probe_find;
+	host.calls.probe_many = module_probe_many;
 	host.calls.ui_add = module_ui_add;
 	host.calls.ui_set = module_ui_set;
 	host.calls.ui_press = module_ui_press;
@@ -573,49 +573,34 @@ void code::module_draw_pop ( lathe::context* at ) {
 
 }
 
-bool code::module_ray_cast ( lathe::context* at, bool flat, const float* from, const float* direction, float distance, uint32_t layers, const lathe::entity* ignore, lathe::hit* out ) {
+int32_t code::module_probe_find ( lathe::context* at, const lathe::probe* what, lathe::hit* hits, lathe::passage* passages, int32_t most ) {
 
 	module_bridge* bridge = module_bridge_of ( at );
 	module_output* output = module_output_of ( at );
-	world::entity skip;
 
-	if ( !out || !from || !direction || !bridge || !bridge->system || !bridge->system->in || !output || !output->ray )
-		return false;
+	if ( !what || !bridge || !bridge->system || !bridge->system->in || !output || !output->probe )
+		return 0;
 
-	*out = lathe::hit ( );
+	if ( what->seer.valid ( ) && output->probe_seen )
+		return output->probe_seen ( output->rewinder, *bridge->system->in, *what, hits, passages, most );
 
-	if ( ignore )
-		stock::bytes_copy ( &skip, ignore, 8 );
-
-	return output->ray ( *bridge->system->in, flat, from, direction, distance, layers, skip, *out );
+	return output->probe ( *bridge->system->in, *what, hits, passages, most );
 
 }
 
-bool code::module_ray_cast_seen ( lathe::context* at, const lathe::entity* seer, const float* from, const float* direction, float distance, uint32_t layers, const lathe::entity* ignore, float moment, lathe::hit* out ) {
+void code::module_probe_many ( lathe::context* at, const lathe::probe* list, int32_t count, lathe::hit* hits ) {
 
 	module_bridge* bridge = module_bridge_of ( at );
 	module_output* output = module_output_of ( at );
-	world::entity who;
-	world::entity skip;
 
-	if ( !out || !from || !direction || !bridge || !bridge->system || !bridge->system->in || !output )
-		return false;
+	if ( !list || !hits || !bridge || !bridge->system || !bridge->system->in || !output || !output->probe_many )
+		return;
 
-	*out = lathe::hit ( );
+	output->probe_many ( *bridge->system->in, list, count, hits, bridge->system->workers );
 
-	if ( seer )
-		stock::bytes_copy ( &who, seer, 8 );
-
-	if ( ignore )
-		stock::bytes_copy ( &skip, ignore, 8 );
-
-	if ( output->ray_seen )
-		return output->ray_seen ( output->rewinder, *bridge->system->in, who, from, direction, distance, layers, skip, moment, *out );
-
-	if ( !output->ray )
-		return false;
-
-	return output->ray ( *bridge->system->in, false, from, direction, distance, layers, skip.valid ( ) ? skip : who, *out );
+	for ( int32_t i = 0; output->probe_seen && i < count; i++ )
+		if ( list [ i ].seer.valid ( ) && output->probe_seen ( output->rewinder, *bridge->system->in, list [ i ], &hits [ i ], nullptr, 1 ) == 0 )
+			hits [ i ] = lathe::hit ( );
 
 }
 

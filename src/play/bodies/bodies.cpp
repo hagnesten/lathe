@@ -1,5 +1,6 @@
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/probing/probing.h"
 #include "play/sharing/sharing.h"
 #include "play/settling/settling.h"
 #include "play/jointing/jointing.h"
@@ -340,41 +341,19 @@ void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* wo
 
 bool play::bodies_ray ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out ) {
 
-	stock::vector3 start = { from [ 0 ], from [ 1 ], flat ? 0.0f : from [ 2 ] };
-	stock::vector3 toward = { direction [ 0 ], direction [ 1 ], flat ? 0.0f : direction [ 2 ] };
-	float length = stock::length ( toward );
+	lathe::probe what;
 
+	what.flat = flat;
+	what.from = { from [ 0 ], from [ 1 ], from [ 2 ] };
+	what.direction = { direction [ 0 ], direction [ 1 ], direction [ 2 ] };
+	what.distance = distance;
+	what.layers = layers;
+	stock::bytes_copy ( &what.ignore, &ignore, 8 );
 	out = lathe::hit ( );
 
-	if ( flat && flatten_find ( in ).valid ( ) )
-		return flatten_ray ( in, from, direction, distance, layers, ignore, out );
-
-	if ( !( length > 0.0f ) || !( distance > 0.0f ) )
-		return false;
-
-	shared_reading shared ( in, flat );
-	physics::query_filter filter;
-	physics::query_hit found;
-
-	filter.layers = layers;
-	filter.skip = sharing_find ( shared.of, ignore );
-
-	stock::vector3 reach = toward * ( distance / length );
-
-	if ( !physics::queries_ray ( shared.of.space, start, start + reach, filter, found ) )
-		return false;
-
-	world::entity what = shared.of.owners [ found.body ];
-
-	stock::bytes_copy ( &out.what, &what, 8 );
-	out.point = { found.point.x, found.point.y, flat ? 0.0f : found.point.z };
-	out.normal = { found.normal.x, found.normal.y, flat ? 0.0f : found.normal.z };
-	out.distance = found.fraction * distance;
-
-	return true;
+	return probing_run ( in, what, &out, nullptr, 1 ) > 0;
 
 }
-
 void play::bodies_tiles ( world::world& in, physics::space& space, stock::list < world::entity >& owners ) {
 
 	if ( in.types.tile_map_2d < 0 )

@@ -30,6 +30,20 @@ namespace physics {
 
 	};
 
+	struct query_passage {
+
+		int32_t body = SPACE_NONE;
+		uint64_t key = 0;
+		bool enters = false;
+		bool leaves = false;
+		float enter = 0.0f;
+		float leave = 0.0f;
+		stock::vector3 enter_point;
+		stock::vector3 enter_normal;
+		stock::vector3 leave_point;
+		stock::vector3 leave_normal;
+
+	};
 	bool queries_accepts ( const space& in, int32_t index, const query_filter& filter );
 
 	bool queries_better ( const query_hit& found, float fraction, uint64_t key );
@@ -41,5 +55,7 @@ namespace physics {
 	int32_t queries_overlap ( const space& in, const shape& probe, const hull* probe_hull, const pose& at, const query_filter& filter, stock::list < int32_t >& out );
 
 	bool queries_closest ( const space& in, stock::vector3 point, float reach, const query_filter& filter, query_hit& out );
+
+	int32_t queries_through ( const space& in, stock::vector3 from, stock::vector3 to, const query_filter& filter, stock::list < query_passage >& out );
 
 }

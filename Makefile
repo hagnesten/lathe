@@ -720,6 +720,7 @@ SOURCES = \
 	src/play/photometry/photometry.cpp \
 	src/play/picture/picture.cpp \
 	src/play/posture/posture.cpp \
+	src/play/probing/probing.cpp \
 	src/play/ragdolling/ragdolling.cpp \
 	src/play/readying/readying.cpp \
 	src/play/recording/recording.cpp \
@@ -1188,6 +1189,7 @@ SOURCES = \
 	src/tests/pressing_tests/pressing_tests.cpp \
 	src/tests/previewing_tests/previewing_tests.cpp \
 	src/tests/printing_tests/printing_tests.cpp \
+	src/tests/probing_tests/probing_tests.cpp \
 	src/tests/problem_tests/problem_tests.cpp \
 	src/tests/profiler_files_tests/profiler_files_tests.cpp \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.cpp \
@@ -2265,6 +2267,7 @@ HEADERS = \
 	src/play/photometry/photometry.h \
 	src/play/picture/picture.h \
 	src/play/posture/posture.h \
+	src/play/probing/probing.h \
 	src/play/ragdolling/ragdolling.h \
 	src/play/readying/readying.h \
 	src/play/recording/recording.h \
@@ -2748,6 +2751,7 @@ HEADERS = \
 	src/tests/pressing_tests/pressing_tests.h \
 	src/tests/previewing_tests/previewing_tests.h \
 	src/tests/printing_tests/printing_tests.h \
+	src/tests/probing_tests/probing_tests.h \
 	src/tests/problem_tests/problem_tests.h \
 	src/tests/profiler_files_tests/profiler_files_tests.h \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.h \
