@@ -363,7 +363,7 @@ bool graphics::turning_pass ( mesh_drawer& drawer, const turning_request& asked,
 				item.loop = true;
 				gpu::viewport_set ( list, static_cast < float > ( k * asked.cell ), static_cast < float > ( r * asked.cell ), static_cast < float > ( asked.cell ), static_cast < float > ( asked.cell ) );
 				gpu::scissor_set ( list, k * asked.cell, r * asked.cell, asked.cell, asked.cell );
-				fine = meshes_draw ( drawer, list, view_projection, eye, light, &item, 1 );
+				fine = meshes_draw ( drawer, list, view_projection, eye, static_cast < float > ( asked.cell ), light, nullptr, &item, 1 );
 
 			}
 

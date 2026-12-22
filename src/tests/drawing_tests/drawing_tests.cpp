@@ -372,13 +372,13 @@ void tests::drawing_scene_record ( void* given, const graphics::scene_view& view
 	drawing_seen& seen = *static_cast < drawing_seen* > ( given );
 
 	seen.scenes++;
-	seen.items = view.items.count ( );
+	seen.items = view.items.count ( ) + graphics::batches_count ( *view.standing );
 	seen.width = width;
 	stock::bytes_copy ( seen.view_projection, view.view_projection, 64 );
 	stock::bytes_copy ( seen.clear, view.clear, 16 );
 
-	if ( !view.items.empty ( ) )
-		stock::bytes_copy ( seen.first_model, view.items [ 0 ].model, 64 );
+	for ( int32_t i = 0; seen.items > 0 && i < 3; i++ )
+		seen.first_place [ i ] = static_cast < float > ( view.standing->blocks [ 0 ].spots [ 0 ].place [ i ] - view.light.origin [ i ] );
 
 }
 
@@ -422,14 +422,12 @@ void tests::drawing_places_meshes_for_a_camera ( check& report ) {
 		return;
 
 	stock::matrix4 both;
-	stock::matrix4 model;
 
 	stock::bytes_copy ( &both, seen.view_projection, 64 );
-	stock::bytes_copy ( &model, seen.first_model, 64 );
 
-	stock::vector4 middle = both * stock::vector4 { model.columns [ 3 ].x, model.columns [ 3 ].y, model.columns [ 3 ].z, 1.0f };
+	stock::vector4 middle = both * stock::vector4 { seen.first_place [ 0 ], seen.first_place [ 1 ], seen.first_place [ 2 ], 1.0f };
 
-	report.expect ( drawing_near ( model.columns [ 3 ].x, 0.0f ) && drawing_near ( model.columns [ 3 ].z, -5.0f ), "meshes are placed relative to the camera, so far-off worlds keep their precision" );
+	report.expect ( drawing_near ( seen.first_place [ 0 ], 0.0f ) && drawing_near ( seen.first_place [ 2 ], -5.0f ), "meshes are placed relative to the camera, so far-off worlds keep their precision" );
 	report.expect ( middle.w > 0.0f && drawing_near ( middle.x / middle.w, 0.0f ) && drawing_near ( middle.y / middle.w, 0.0f ) && middle.z / middle.w > 0.0f && middle.z / middle.w < 1.0f, "a mesh straight ahead lands in the middle of the view, inside the depth range" );
 	report.expect ( drawing_near ( seen.clear [ 0 ], 0.2f ) && drawing_near ( seen.clear [ 2 ], 0.4f ), "the camera's background clears the view" );
 

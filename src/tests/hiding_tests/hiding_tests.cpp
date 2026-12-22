@@ -4,6 +4,7 @@
 #include "workshop/views/scene/scene.h"
 #include "workshop/project/project.h"
 #include "play/drawing/drawing.h"
+#include "play/solids/solids.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -130,8 +131,7 @@ void tests::hiding_scene_views_skip_hidden_and_locked ( check& report ) {
 
 	world::world solids;
 	workshop::hiding_state state;
-	stock::list < graphics::mesh_item > items;
-	stock::vector3d origin;
+	graphics::solid_batch standing;
 
 	world::world_start ( solids );
 
@@ -140,17 +140,16 @@ void tests::hiding_scene_views_skip_hidden_and_locked ( check& report ) {
 
 	world::world_add ( solids, first, solids.types.mesh_3d );
 	world::world_add ( solids, second, solids.types.mesh_3d );
-	play::drawing_meshes_gather ( solids, origin, items );
+	play::solids_gather ( solids, standing );
 
-	int32_t all = items.count ( );
+	int32_t all = graphics::batches_count ( standing );
 
 	state.hidden.push ( world::scene_key ( solids, first ) );
 	solids.shown = workshop::hiding_shown;
 	solids.shown_given = &state;
-	items.clear ( );
-	play::drawing_meshes_gather ( solids, origin, items );
+	play::solids_gather ( solids, standing );
 	solids.shown = nullptr;
-	report.expect ( all == 2 && items.count ( ) == 1, "the 3D scene view's solids skip what is hidden, through the world's drawing filter" );
+	report.expect ( all == 2 && graphics::batches_count ( standing ) == 1, "the 3D scene view's solids skip what is hidden, through the world's drawing filter" );
 
 }
 

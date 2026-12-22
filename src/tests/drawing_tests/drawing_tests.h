@@ -12,7 +12,7 @@ namespace tests {
 		int32_t items = 0;
 		float width = 0.0f;
 		float view_projection [ 16 ] = { };
-		float first_model [ 16 ] = { };
+		float first_place [ 3 ] = { };
 		float clear [ 4 ] = { };
 		stock::list < code::module_picture > pictures;
 		stock::list < stock::text > picture_paths;

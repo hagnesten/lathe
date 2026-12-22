@@ -22,13 +22,13 @@ void tests::meshes_solids_are_closed_and_unit_sized ( check& report ) {
 
 	graphics::solids_build ( made );
 
-	bool contiguous = made.ranges [ 0 ].first_index == 0;
+	bool contiguous = made.ranges [ 0 ] [ 0 ].first_index == 0;
 	bool inside = true;
 	bool unit = true;
 	bool whole = made.indices.count ( ) % 3 == 0;
 
 	for ( int32_t i = 1; i < SOLIDS_COUNT; i++ )
-		contiguous = contiguous && made.ranges [ i ].first_index == made.ranges [ i - 1 ].first_index + made.ranges [ i - 1 ].index_count && made.ranges [ i ].index_count > 0;
+		contiguous = contiguous && made.ranges [ 0 ] [ i ].first_index == made.ranges [ 0 ] [ i - 1 ].first_index + made.ranges [ 0 ] [ i - 1 ].index_count && made.ranges [ 0 ] [ i ].index_count > 0;
 
 	for ( const graphics::solid_point& one : made.points ) {
 
@@ -44,8 +44,9 @@ void tests::meshes_solids_are_closed_and_unit_sized ( check& report ) {
 	for ( uint32_t index : made.indices )
 		whole = whole && index < static_cast < uint32_t > ( made.points.count ( ) );
 
-	report.expect ( made.ranges [ 0 ].index_count == 36 && made.ranges [ 2 ].index_count == 6, "a cube is six faces of two triangles and a plane is one face" );
-	report.expect ( made.ranges [ 1 ].index_count == SOLIDS_RINGS * SOLIDS_SEGMENTS * 6, "a sphere has two triangles for every ring and segment" );
+	report.expect ( made.ranges [ 0 ] [ 0 ].index_count == 36 && made.ranges [ 0 ] [ 2 ].index_count == 6, "a cube is six faces of two triangles and a plane is one face" );
+	report.expect ( made.ranges [ 0 ] [ 1 ].index_count == 16 * 32 * 6 && made.ranges [ 1 ] [ 1 ].index_count == 8 * 16 * 6 && made.ranges [ 2 ] [ 1 ].index_count == 4 * 8 * 6, "a sphere has two triangles for every ring and segment, and half as many of each at every coarser level" );
+	report.expect ( made.ranges [ 2 ] [ 0 ].first_index == made.ranges [ 0 ] [ 0 ].first_index && made.ranges [ 2 ] [ 0 ].index_count == 36, "a cube has no coarser level and keeps its own" );
 	report.expect ( contiguous && whole, "the solids lie one after another and every index names a point" );
 	report.expect ( inside && unit, "every solid fits a unit cube about the origin with normals of length one" );
 

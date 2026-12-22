@@ -4,6 +4,8 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
 
+constinit stock::atomic < uint64_t > world::table_serial;
+
 uint64_t world::table_signature ( const int32_t* types, int32_t count ) {
 
 	return stock::hash_bytes ( types, static_cast < int64_t > ( count ) * 4, 0x7461626C65ull );
@@ -108,10 +110,19 @@ int32_t world::table_chunk_make ( table& into, uint64_t tick ) {
 		return -1;
 
 	made.memory = reinterpret_cast < uint8_t* > ( ( reinterpret_cast < uintptr_t > ( made.block ) + 63 ) & ~static_cast < uintptr_t > ( 63 ) );
+	made.serial = table_serial.add ( 1 );
 	made.written.fill ( into.columns.count ( ), tick );
+	made.edits.fill ( into.columns.count ( ), 0u );
 	into.chunks.push ( stock::move ( made ) );
 
 	return into.chunks.count ( ) - 1;
+
+}
+
+void world::table_mark ( table_chunk& place, int32_t column, uint64_t tick ) {
+
+	place.written [ column ] = tick;
+	place.edits [ column ]++;
 
 }
 
@@ -152,7 +163,7 @@ bool world::table_push ( const type_registry& registry, table& into, entity whic
 		const type_record* record = types_at ( registry, column.type );
 
 		stock::bytes_copy ( place.memory + column.offset + static_cast < int64_t > ( column.size ) * row, record->defaults.data ( ), column.size );
-		place.written [ c ] = tick;
+		table_mark ( place, c, tick );
 
 	}
 
@@ -182,6 +193,9 @@ world::entity world::table_remove ( table& from, uint64_t tick, int32_t chunk, i
 				stock::bytes_copy ( place.memory + column.offset + static_cast < int64_t > ( column.size ) * row, place.memory + column.offset + static_cast < int64_t > ( column.size ) * last, column.size );
 
 	}
+
+	for ( uint32_t& edits : place.edits )
+		edits++;
 
 	place.rows--;
 	from.rows--;

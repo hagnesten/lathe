@@ -1,0 +1,166 @@
+#include "play/solids/solids.h"
+#include "world/links/smoothing/smoothing.h"
+#include "sdk/lathe/lathe.h"
+#include "stock/math/quaternions/quaternions.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/math/vectors/vectors.h"
+#include "stock/memory/bytes/bytes.h"
+
+int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
+
+	kept.used = 0;
+
+	if ( in.types.mesh_3d < 0 )
+		return 0;
+
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+	solids_parents parents = solids_parents_read ( in );
+	int32_t filled = 0;
+
+	world::query_add ( all, in.types.mesh_3d, world::query_access::READ );
+
+	if ( in.types.model_3d >= 0 )
+		world::query_add ( all, in.types.model_3d, world::query_access::WITHOUT );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		const world::table& rows = in.tables [ chunk.table_index ];
+		const world::table_chunk& place = rows.chunks [ chunk.chunk ];
+		bool child = world::table_column_of ( rows, in.types.parent ) != TABLE_NO_COLUMN;
+		bool flat = world::table_column_of ( rows, in.types.position_2d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.rotation_2d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.scale_2d ) != TABLE_NO_COLUMN;
+		uint32_t stamp = place.edits [ world::table_column_of ( rows, in.types.mesh_3d ) ];
+		bool recent = false;
+
+		if ( child ) {
+
+			stamp += parents.stamp;
+			recent = parents.recent;
+
+		} else {
+
+			solids_placed ( in, rows, place, stamp, recent );
+
+		}
+
+		if ( kept.used == kept.blocks.count ( ) )
+			kept.blocks.push ( graphics::solid_block ( ) );
+
+		graphics::solid_block& block = kept.blocks [ kept.used++ ];
+		bool moving = in.smooth && recent;
+
+		if ( !in.shown && !moving && !block.moving && block.source == place.serial && block.stamp == stamp )
+			continue;
+
+		solids_fill ( in, chunk, !child && !flat, block );
+		block.source = in.shown ? 0 : place.serial;
+		block.stamp = stamp;
+		block.moving = moving;
+		filled++;
+
+	}
+
+	return filled;
+
+}
+
+void play::solids_placed ( const world::world& in, const world::table& rows, const world::table_chunk& place, uint32_t& stamp, bool& recent ) {
+
+	const int32_t types [ 7 ] = { in.types.position, in.types.rotation, in.types.scale, in.types.position_2d, in.types.rotation_2d, in.types.scale_2d, in.types.parent };
+
+	for ( int32_t type : types ) {
+
+		int32_t column = world::table_column_of ( rows, type );
+
+		if ( column == TABLE_NO_COLUMN )
+			continue;
+
+		stamp += place.edits [ column ];
+		recent = recent || place.written [ column ] + 1 >= in.tick;
+
+	}
+
+}
+
+play::solids_parents play::solids_parents_read ( const world::world& in ) {
+
+	solids_parents made;
+
+	for ( const world::table& rows : in.tables )
+		for ( const world::table_chunk& place : rows.chunks )
+			solids_placed ( in, rows, place, made.stamp, made.recent );
+
+	return made;
+
+}
+
+world::placed_transform play::solids_place ( const world::world& in, const world::table& rows, const world::query_chunk& chunk, int32_t row ) {
+
+	world::placed_transform made;
+	int32_t position = world::table_column_of ( rows, in.types.position );
+	int32_t rotation = world::table_column_of ( rows, in.types.rotation );
+	int32_t scale = world::table_column_of ( rows, in.types.scale );
+	world::entity one = chunk.ids [ row ];
+
+	if ( position != TABLE_NO_COLUMN )
+		stock::bytes_copy ( &made.position, world::table_cell ( rows, chunk.chunk, row, position ), 24 );
+
+	if ( rotation != TABLE_NO_COLUMN ) {
+
+		stock::bytes_copy ( &made.rotation, world::table_cell ( rows, chunk.chunk, row, rotation ), 16 );
+		made.rotation = stock::normalize ( made.rotation );
+
+	}
+
+	if ( scale != TABLE_NO_COLUMN )
+		stock::bytes_copy ( &made.scale, world::table_cell ( rows, chunk.chunk, row, scale ), 12 );
+
+	return in.smooth ? world::smoothing_from ( in, one, made ) : made;
+
+}
+
+void play::solids_fill ( const world::world& in, const world::query_chunk& chunk, bool plain, graphics::solid_block& out ) {
+
+	const world::table& rows = in.tables [ chunk.table_index ];
+	const lathe::mesh_3d* meshes = reinterpret_cast < const lathe::mesh_3d* > ( chunk.arrays [ 0 ] );
+
+	out.spots.clear ( );
+	out.looks.clear ( );
+	out.spots.reserve ( rows.capacity );
+	out.looks.reserve ( rows.capacity );
+
+	for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+		if ( !world::world_shown ( in, chunk.ids [ r ] ) )
+			continue;
+
+		world::placed_transform placed = plain ? solids_place ( in, rows, chunk, r ) : world::smoothing_place ( in, chunk.ids [ r ] );
+		stock::matrix3 turned = stock::rotation_matrix ( placed.rotation );
+		graphics::solid_spot spot;
+		graphics::solid_look look;
+		const float scale [ 3 ] = { placed.scale.x, placed.scale.y, placed.scale.z };
+
+		spot.place [ 0 ] = placed.position.x;
+		spot.place [ 1 ] = placed.position.y;
+		spot.place [ 2 ] = placed.position.z;
+		spot.radius = stock::length ( placed.scale ) * 0.5f;
+		spot.shape = meshes [ r ].shape < SOLIDS_COUNT ? static_cast < graphics::solid > ( meshes [ r ].shape ) : graphics::solid::CUBE;
+
+		for ( int32_t c = 0; c < 3; c++ ) {
+
+			stock::vector3 side = turned.columns [ c ] * scale [ c ];
+
+			stock::bytes_copy ( look.turn + c * 3, &side, 12 );
+
+		}
+
+		stock::bytes_copy ( look.color, &meshes [ r ].color, 16 );
+		look.metal = meshes [ r ].metal;
+		look.rough = meshes [ r ].rough;
+		out.spots.push ( spot );
+		out.looks.push ( look );
+
+	}
+
+}

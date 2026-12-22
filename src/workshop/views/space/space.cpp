@@ -9,6 +9,7 @@
 #include "workshop/overlaying/overlaying.h"
 #include "workshop/figures/figures.h"
 #include "play/drawing/drawing.h"
+#include "play/solids/solids.h"
 #include "play/bodies/bodies.h"
 #include "play/flattening/flatten/flatten.h"
 #include "world/lines/lines.h"
@@ -482,10 +483,12 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 		stock::vector3 ahead = { static_cast < float > ( made.orbit.pivot [ 0 ] - eye [ 0 ] ), static_cast < float > ( made.orbit.pivot [ 1 ] - eye [ 1 ] ), static_cast < float > ( made.orbit.pivot [ 2 ] - eye [ 2 ] ) };
 
-		open.shown = hiding_shown;
+		open.shown = made.hiding.hidden.empty ( ) && made.hiding.hidden_layers.empty ( ) ? nullptr : hiding_shown;
 		open.shown_given = &made.hiding;
 		play::drawing_light ( open, origin, view.light );
-		play::drawing_meshes_gather ( open, origin, view.items );
+		play::solids_gather ( open, made.standing );
+		view.standing = &made.standing;
+		play::drawing_files_gather ( open, origin, view.items );
 		play::drawing_sprites_gather ( open, origin, ahead, view.items );
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, view.items );
 		open.shown = nullptr;

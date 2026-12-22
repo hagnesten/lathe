@@ -13,6 +13,7 @@ namespace tests {
 
 		world::world game;
 		stock::text root;
+		graphics::solid_batch standing;
 		graphics::scene_view view;
 		stock::vector3d eye;
 

@@ -99,7 +99,12 @@ world::placed_transform world::smoothing_mix ( const placed_transform& from, con
 
 world::placed_transform world::smoothing_place ( const world& in, entity one ) {
 
-	placed_transform now = transforms_world ( in, one );
+	return smoothing_from ( in, one, transforms_world ( in, one ) );
+
+}
+
+world::placed_transform world::smoothing_from ( const world& in, entity one, const placed_transform& now ) {
+
 	const smoothing* smooth = in.smooth;
 
 	if ( !smooth || smooth->blend >= 1.0f || static_cast < int32_t > ( one.index ) >= smooth->before.count ( ) )

@@ -5,7 +5,7 @@
 
 #define SOLIDS_COUNT 6
 #define SOLIDS_SEGMENTS 32
-#define SOLIDS_RINGS 16
+#define SOLIDS_LEVELS 3
 #define SOLIDS_POINT_BYTES 48
 
 namespace graphics {
@@ -41,21 +41,27 @@ namespace graphics {
 
 		stock::list < solid_point > points;
 		stock::list < uint32_t > indices;
-		solid_range ranges [ SOLIDS_COUNT ];
+		solid_range ranges [ SOLIDS_LEVELS ] [ SOLIDS_COUNT ];
 
 	};
 
 	void solids_build ( solid_set& out );
 
+	bool solids_round ( solid shape );
+
+	int32_t solids_segments ( int32_t level );
+
+	float solids_flatness ( int32_t level );
+
 	void solids_cube ( solid_set& out );
 
-	void solids_sphere ( solid_set& out );
+	void solids_sphere ( solid_set& out, int32_t segments );
 
 	void solids_plane ( solid_set& out );
 
-	void solids_cylinder ( solid_set& out );
+	void solids_cylinder ( solid_set& out, int32_t segments );
 
-	void solids_cone ( solid_set& out );
+	void solids_cone ( solid_set& out, int32_t segments );
 
 	void solids_card ( solid_set& out );
 

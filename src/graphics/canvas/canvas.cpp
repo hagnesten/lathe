@@ -797,7 +797,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		gpu::pass_desc pass;
 		mesh_light light = request.view.light;
 
-		fine = meshes_shadow_pass ( paint.meshes, list, light, request.view.items.data ( ), request.view.items.count ( ) ) && meshes_lamp_shadow_pass ( paint.meshes, list, light, request.view.items.data ( ), request.view.items.count ( ) );
+		fine = meshes_shadow_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && meshes_lamp_shadow_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) );
 
 		if ( !fine )
 			break;
@@ -820,7 +820,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) );
 		gpu::scissor_set ( list, 0, 0, target.width, target.height );
-		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, light, request.view.items.data ( ), request.view.items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.lines.data ( ), request.view.lines.count ( ) );
+		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, static_cast < float > ( target.height ), light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.lines.data ( ), request.view.lines.count ( ) );
 		gpu::pass_end ( list );
 
 		bool glowing = request.view.post.bloom > 0.0f;
@@ -849,7 +849,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) );
 		gpu::scissor_set ( list, 0, 0, target.width, target.height );
-		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, request.view.over_light, request.view.over_items.data ( ), request.view.over_items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.over_lines.data ( ), request.view.over_lines.count ( ) );
+		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, static_cast < float > ( target.height ), request.view.over_light, nullptr, request.view.over_items.data ( ), request.view.over_items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.over_lines.data ( ), request.view.over_lines.count ( ) );
 		gpu::pass_end ( list );
 		fine = fine && post_over ( paint.post, list, target.light, target.color, target.width, target.height );
 

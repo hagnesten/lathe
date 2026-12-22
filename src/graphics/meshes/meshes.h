@@ -8,6 +8,7 @@
 #include "gpu/device/device.h"
 #include "graphics/instances/instances.h"
 #include "graphics/solids/solids.h"
+#include "graphics/batches/batches.h"
 #include "graphics/skinning/skinning.h"
 #include "graphics/reliefs/reliefs.h"
 #include "models/model/model.h"
@@ -70,6 +71,8 @@
 #define MESH_POINT_FLOATS 12
 
 namespace graphics {
+
+	static_assert ( sizeof ( solid_instance ) == MESH_INSTANCE_BYTES, "a batch's instances match the mesh shader's" );
 
 	extern const char* const mesh_shader_source;
 
@@ -268,6 +271,7 @@ namespace graphics {
 		bool filled = false;
 		solid_set solids;
 		instance_memory instances;
+		solid_picks picks;
 		instance_memory lamp_memory;
 		stock::list < mesh_lamp_set > lamp_sets;
 		stock::list < mesh_model_slot > files;
@@ -312,7 +316,13 @@ namespace graphics {
 
 	bool meshes_fill ( mesh_drawer& drawer, gpu::commands list );
 
-	bool meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light, const mesh_item* items, int32_t count );
+	bool meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
+
+	bool meshes_draw_solids ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only );
+
+	bool meshes_draw_ranges ( mesh_drawer& drawer, gpu::commands list, int32_t level, const int32_t* firsts, const int32_t* counts );
+
+	bool meshes_draw_batch ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, const double* origin, const solid_batch& standing );
 
 	bool meshes_lines_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth );
 
@@ -326,15 +336,15 @@ namespace graphics {
 
 	float meshes_ring_depth ( const mesh_light& light, int32_t ring );
 
-	bool meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const mesh_item* items, int32_t count );
+	bool meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
 
 	void meshes_lamp_tiles ( mesh_light& light );
 
 	void meshes_lamp_matrix ( const mesh_lamp& lamp, int32_t face, float* out );
 
-	bool meshes_lamp_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const mesh_item* items, int32_t count );
+	bool meshes_lamp_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
 
-	bool meshes_shadow_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, gpu::buffer casters, int64_t offset, const int32_t* firsts, const int32_t* counts, const mesh_item* items, int32_t count );
+	bool meshes_shadow_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count );
 
 	int32_t meshes_instances_write ( mesh_drawer& drawer, const mesh_item* items, int32_t count, bool casters_only, int32_t* firsts, int32_t* counts, int64_t& offset );
 

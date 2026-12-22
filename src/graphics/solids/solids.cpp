@@ -8,18 +8,56 @@ void graphics::solids_build ( solid_set& out ) {
 	out.points.clear ( );
 	out.indices.clear ( );
 
-	void ( *makers [ SOLIDS_COUNT ] ) ( solid_set& ) = { solids_cube, solids_sphere, solids_plane, solids_cylinder, solids_cone, solids_card };
+	void ( *makers [ SOLIDS_COUNT ] ) ( solid_set& ) = { solids_cube, nullptr, solids_plane, nullptr, nullptr, solids_card };
+	void ( *round_makers [ SOLIDS_COUNT ] ) ( solid_set&, int32_t ) = { nullptr, solids_sphere, nullptr, solids_cylinder, solids_cone, nullptr };
 
-	for ( int32_t i = 0; i < SOLIDS_COUNT; i++ ) {
+	for ( int32_t level = 0; level < SOLIDS_LEVELS; level++ ) {
 
-		out.ranges [ i ].first_index = out.indices.count ( );
-		makers [ i ] ( out );
-		out.ranges [ i ].index_count = out.indices.count ( ) - out.ranges [ i ].first_index;
+		for ( int32_t i = 0; i < SOLIDS_COUNT; i++ ) {
+
+			bool round = solids_round ( static_cast < solid > ( i ) );
+			solid_range& range = out.ranges [ level ] [ i ];
+
+			if ( level > 0 && !round ) {
+
+				range = out.ranges [ 0 ] [ i ];
+
+				continue;
+
+			}
+
+			range.first_index = out.indices.count ( );
+
+			if ( round )
+				round_makers [ i ] ( out, solids_segments ( level ) );
+			else
+				makers [ i ] ( out );
+
+			range.index_count = out.indices.count ( ) - range.first_index;
+
+		}
 
 	}
 
 }
 
+bool graphics::solids_round ( solid shape ) {
+
+	return shape == solid::SPHERE || shape == solid::CYLINDER || shape == solid::CONE;
+
+}
+
+int32_t graphics::solids_segments ( int32_t level ) {
+
+	return SOLIDS_SEGMENTS >> level;
+
+}
+
+float graphics::solids_flatness ( int32_t level ) {
+
+	return 1.0f - stock::cos ( stock::pi_float / static_cast < float > ( solids_segments ( level ) ) );
+
+}
 uint32_t graphics::solids_point ( solid_set& out, float x, float y, float z, float nx, float ny, float nz ) {
 
 	solid_point made;
@@ -91,17 +129,18 @@ void graphics::solids_cube ( solid_set& out ) {
 
 }
 
-void graphics::solids_sphere ( solid_set& out ) {
+void graphics::solids_sphere ( solid_set& out, int32_t segments ) {
 
+	int32_t rings = segments / 2;
 	uint32_t first = static_cast < uint32_t > ( out.points.count ( ) );
 
-	for ( int32_t r = 0; r <= SOLIDS_RINGS; r++ ) {
+	for ( int32_t r = 0; r <= rings; r++ ) {
 
-		float theta = stock::pi_float * static_cast < float > ( r ) / static_cast < float > ( SOLIDS_RINGS );
+		float theta = stock::pi_float * static_cast < float > ( r ) / static_cast < float > ( rings );
 
-		for ( int32_t s = 0; s <= SOLIDS_SEGMENTS; s++ ) {
+		for ( int32_t s = 0; s <= segments; s++ ) {
 
-			float phi = stock::pi_float * 2.0f * static_cast < float > ( s ) / static_cast < float > ( SOLIDS_SEGMENTS );
+			float phi = stock::pi_float * 2.0f * static_cast < float > ( s ) / static_cast < float > ( segments );
 			float nx = stock::sin ( theta ) * stock::cos ( phi );
 			float ny = stock::cos ( theta );
 			float nz = stock::sin ( theta ) * stock::sin ( phi );
@@ -112,12 +151,12 @@ void graphics::solids_sphere ( solid_set& out ) {
 
 	}
 
-	for ( int32_t r = 0; r < SOLIDS_RINGS; r++ ) {
+	for ( int32_t r = 0; r < rings; r++ ) {
 
-		for ( int32_t s = 0; s < SOLIDS_SEGMENTS; s++ ) {
+		for ( int32_t s = 0; s < segments; s++ ) {
 
-			uint32_t a = first + static_cast < uint32_t > ( r * ( SOLIDS_SEGMENTS + 1 ) + s );
-			uint32_t b = a + SOLIDS_SEGMENTS + 1;
+			uint32_t a = first + static_cast < uint32_t > ( r * ( segments + 1 ) + s );
+			uint32_t b = a + segments + 1;
 
 			solids_triangle ( out, a, a + 1, b );
 			solids_triangle ( out, a + 1, b + 1, b );
@@ -150,13 +189,13 @@ void graphics::solids_card ( solid_set& out ) {
 
 }
 
-void graphics::solids_cylinder ( solid_set& out ) {
+void graphics::solids_cylinder ( solid_set& out, int32_t segments ) {
 
 	uint32_t first = static_cast < uint32_t > ( out.points.count ( ) );
 
-	for ( int32_t s = 0; s <= SOLIDS_SEGMENTS; s++ ) {
+	for ( int32_t s = 0; s <= segments; s++ ) {
 
-		float phi = stock::pi_float * 2.0f * static_cast < float > ( s ) / static_cast < float > ( SOLIDS_SEGMENTS );
+		float phi = stock::pi_float * 2.0f * static_cast < float > ( s ) / static_cast < float > ( segments );
 		float c = stock::cos ( phi );
 		float n = stock::sin ( phi );
 
@@ -165,7 +204,7 @@ void graphics::solids_cylinder ( solid_set& out ) {
 
 	}
 
-	for ( int32_t s = 0; s < SOLIDS_SEGMENTS; s++ ) {
+	for ( int32_t s = 0; s < segments; s++ ) {
 
 		uint32_t a = first + static_cast < uint32_t > ( s * 2 );
 
@@ -181,15 +220,15 @@ void graphics::solids_cylinder ( solid_set& out ) {
 		uint32_t middle = solids_point ( out, 0.0f, y, 0.0f, 0.0f, ny, 0.0f );
 		uint32_t rim = static_cast < uint32_t > ( out.points.count ( ) );
 
-		for ( int32_t s = 0; s <= SOLIDS_SEGMENTS; s++ ) {
+		for ( int32_t s = 0; s <= segments; s++ ) {
 
-			float phi = stock::pi_float * 2.0f * static_cast < float > ( s ) / static_cast < float > ( SOLIDS_SEGMENTS );
+			float phi = stock::pi_float * 2.0f * static_cast < float > ( s ) / static_cast < float > ( segments );
 
 			solids_point ( out, stock::cos ( phi ) * 0.5f, y, stock::sin ( phi ) * 0.5f, 0.0f, ny, 0.0f );
 
 		}
 
-		for ( int32_t s = 0; s < SOLIDS_SEGMENTS; s++ ) {
+		for ( int32_t s = 0; s < segments; s++ ) {
 
 			uint32_t at = rim + static_cast < uint32_t > ( s );
 
@@ -204,14 +243,14 @@ void graphics::solids_cylinder ( solid_set& out ) {
 
 }
 
-void graphics::solids_cone ( solid_set& out ) {
+void graphics::solids_cone ( solid_set& out, int32_t segments ) {
 
 	float slope = 1.0f / stock::sqrt ( 1.25f );
 	uint32_t first = static_cast < uint32_t > ( out.points.count ( ) );
 
-	for ( int32_t s = 0; s <= SOLIDS_SEGMENTS; s++ ) {
+	for ( int32_t s = 0; s <= segments; s++ ) {
 
-		float phi = stock::pi_float * 2.0f * static_cast < float > ( s ) / static_cast < float > ( SOLIDS_SEGMENTS );
+		float phi = stock::pi_float * 2.0f * static_cast < float > ( s ) / static_cast < float > ( segments );
 		float c = stock::cos ( phi );
 		float n = stock::sin ( phi );
 
@@ -220,7 +259,7 @@ void graphics::solids_cone ( solid_set& out ) {
 
 	}
 
-	for ( int32_t s = 0; s < SOLIDS_SEGMENTS; s++ ) {
+	for ( int32_t s = 0; s < segments; s++ ) {
 
 		uint32_t a = first + static_cast < uint32_t > ( s * 2 );
 
@@ -231,15 +270,15 @@ void graphics::solids_cone ( solid_set& out ) {
 	uint32_t middle = solids_point ( out, 0.0f, -0.5f, 0.0f, 0.0f, -1.0f, 0.0f );
 	uint32_t rim = static_cast < uint32_t > ( out.points.count ( ) );
 
-	for ( int32_t s = 0; s <= SOLIDS_SEGMENTS; s++ ) {
+	for ( int32_t s = 0; s <= segments; s++ ) {
 
-		float phi = stock::pi_float * 2.0f * static_cast < float > ( s ) / static_cast < float > ( SOLIDS_SEGMENTS );
+		float phi = stock::pi_float * 2.0f * static_cast < float > ( s ) / static_cast < float > ( segments );
 
 		solids_point ( out, stock::cos ( phi ) * 0.5f, -0.5f, stock::sin ( phi ) * 0.5f, 0.0f, -1.0f, 0.0f );
 
 	}
 
-	for ( int32_t s = 0; s < SOLIDS_SEGMENTS; s++ )
+	for ( int32_t s = 0; s < segments; s++ )
 		solids_triangle ( out, middle, rim + static_cast < uint32_t > ( s ), rim + static_cast < uint32_t > ( s ) + 1 );
 
 }

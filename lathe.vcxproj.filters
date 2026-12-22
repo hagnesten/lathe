@@ -694,6 +694,9 @@
     <Filter Include="src\graphics">
       <UniqueIdentifier>{2766B97C-6672-4550-36A4-93D8C7D9A300}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\batches">
+      <UniqueIdentifier>{A813B45A-E37B-7449-3171-42363109B84B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\canvas">
       <UniqueIdentifier>{FE159A6C-7DA2-06E3-1C56-A574AE51095C}</UniqueIdentifier>
     </Filter>
@@ -1650,6 +1653,9 @@
     </Filter>
     <Filter Include="src\play\shadowing">
       <UniqueIdentifier>{6D567412-D504-4F75-D9E5-8087ED00E017}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\solids">
+      <UniqueIdentifier>{EC66C5C3-FEF2-D370-3AFB-31CF024F535A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\stepping">
       <UniqueIdentifier>{0251765D-348B-AE0D-835E-7DAFB922C0F0}</UniqueIdentifier>
@@ -2763,6 +2769,9 @@
     </Filter>
     <Filter Include="src\tests\sockets_tests">
       <UniqueIdentifier>{5FBCB629-B574-B9A6-B791-A5C4CD555FF2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\solids_tests">
+      <UniqueIdentifier>{EB1DB93C-2D0F-726F-F707-1DD8797F35B7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\solver_tests">
       <UniqueIdentifier>{F8BC6B5C-DC9A-425D-8106-C9DD20865012}</UniqueIdentifier>
@@ -3993,6 +4002,9 @@
     <ClCompile Include="src\gpu\vulkan\timing\timing.cpp">
       <Filter>src\gpu\vulkan\timing</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\batches\batches.cpp">
+      <Filter>src\graphics\batches</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\canvas\canvas.cpp">
       <Filter>src\graphics\canvas</Filter>
     </ClCompile>
@@ -4757,6 +4769,9 @@
     </ClCompile>
     <ClCompile Include="src\play\shadowing\shadowing.cpp">
       <Filter>src\play\shadowing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\solids\solids.cpp">
+      <Filter>src\play\solids</Filter>
     </ClCompile>
     <ClCompile Include="src\play\stepping\stepping.cpp">
       <Filter>src\play\stepping</Filter>
@@ -5753,6 +5768,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\sockets_tests\sockets_tests.cpp">
       <Filter>src\tests\sockets_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\solids_tests\solids_tests.cpp">
+      <Filter>src\tests\solids_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\solver_tests\solver_tests.cpp">
       <Filter>src\tests\solver_tests</Filter>
@@ -6938,6 +6956,9 @@
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h">
       <Filter>src\gpu\vulkan_api</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\batches\batches.h">
+      <Filter>src\graphics\batches</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\canvas\canvas.h">
       <Filter>src\graphics\canvas</Filter>
     </ClInclude>
@@ -7759,6 +7780,9 @@
     </ClInclude>
     <ClInclude Include="src\play\shadowing\shadowing.h">
       <Filter>src\play\shadowing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\solids\solids.h">
+      <Filter>src\play\solids</Filter>
     </ClInclude>
     <ClInclude Include="src\play\stepping\stepping.h">
       <Filter>src\play\stepping</Filter>
@@ -8797,6 +8821,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\sockets_tests\sockets_tests.h">
       <Filter>src\tests\sockets_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\solids_tests\solids_tests.h">
+      <Filter>src\tests\solids_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\solver_tests\solver_tests.h">
       <Filter>src\tests\solver_tests</Filter>

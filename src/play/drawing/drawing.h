@@ -107,9 +107,7 @@ namespace play {
 
 	bool drawing_find_eye ( world::world& in, drawing_eye& out );
 
-	void drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_view& out );
-
-	void drawing_meshes_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out );
+	void drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::solid_batch& standing, graphics::scene_view& out );
 
 	void drawing_item_place ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& item );
 

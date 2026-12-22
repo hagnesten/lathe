@@ -116,7 +116,7 @@ bool tests::flats_draw ( check& report, flats_scene& scene, stock::list < uint8_
 
 	scene.eye = eye.place;
 	scene.view = graphics::scene_view ( );
-	play::drawing_scene_view ( scene.game, eye, 1.0f, scene.view );
+	play::drawing_scene_view ( scene.game, eye, 1.0f, scene.standing, scene.view );
 
 	gpu::device on = reference_device_open ( report );
 	stock::text why;

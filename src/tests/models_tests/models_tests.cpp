@@ -495,7 +495,7 @@ void tests::models_play_clips ( check& report ) {
 	stock::list < graphics::mesh_item > items;
 	stock::vector3d origin = { 0.0, 0.0, 0.0 };
 
-	play::drawing_meshes_gather ( game, origin, items );
+	play::drawing_files_gather ( game, origin, items );
 
 	if ( !report.expect ( items.count ( ) == 1 && items [ 0 ].animated && items [ 0 ].clip == "Slide" && stock::abs ( items [ 0 ].clip_time - 1.25f ) < 0.001f && items [ 0 ].loop, "the drawer gathers the model with its clip, at its start plus its time" ) )
 		return;
@@ -999,7 +999,7 @@ void tests::models_place_and_ship_from_files ( check& report ) {
 		stock::list < graphics::mesh_item > items;
 		stock::vector3d origin = { 0.0, 0.0, 0.0 };
 
-		play::drawing_meshes_gather ( bench.game, origin, items );
+		play::drawing_files_gather ( bench.game, origin, items );
 		report.expect ( items.count ( ) == 1 && items [ 0 ].file == "art/crate.glb", "the drawer gathers it with its file" );
 
 	}

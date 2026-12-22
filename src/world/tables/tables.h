@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "stock/threading/atomic/atomic.h"
 #include "world/types/types.h"
 #include "world/entities/entities.h"
 
@@ -23,9 +24,13 @@ namespace world {
 		void* block = nullptr;
 		uint8_t* memory = nullptr;
 		int32_t rows = 0;
+		uint64_t serial = 0;
 		stock::list < uint64_t > written;
+		stock::list < uint32_t > edits;
 
 	};
+
+	extern stock::atomic < uint64_t > table_serial;
 
 	struct table {
 
@@ -49,6 +54,8 @@ namespace world {
 	int32_t table_column_of ( const table& of, int32_t type );
 
 	int32_t table_chunk_make ( table& into, uint64_t tick );
+
+	void table_mark ( table_chunk& place, int32_t column, uint64_t tick );
 
 	bool table_push ( const type_registry& registry, table& into, entity which, uint64_t tick, int32_t& chunk, int32_t& row );
 

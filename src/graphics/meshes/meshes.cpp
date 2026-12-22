@@ -606,25 +606,94 @@ int32_t graphics::meshes_instances_write ( mesh_drawer& drawer, const mesh_item*
 
 }
 
-bool graphics::meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const mesh_item* items, int32_t count ) {
+bool graphics::meshes_draw_ranges ( mesh_drawer& drawer, gpu::commands list, int32_t level, const int32_t* firsts, const int32_t* counts ) {
+
+	bool fine = true;
+
+	for ( int32_t shape = 0; fine && shape < SOLIDS_COUNT; shape++ ) {
+
+		const solid_range& range = drawer.solids.ranges [ level ] [ shape ];
+
+		if ( counts [ shape ] == 0 )
+			continue;
+
+		fine = gpu::draw_indexed ( list, range.index_count, counts [ shape ], range.first_index, 0, firsts [ shape ] );
+		drawer.draws++;
+
+	}
+
+	return fine;
+
+}
+
+bool graphics::meshes_draw_solids ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only ) {
+
+	int32_t firsts [ SOLIDS_COUNT ] = { };
+	int32_t counts [ SOLIDS_COUNT ] = { };
+	int64_t offset = 0;
+
+	if ( count <= 0 )
+		return true;
+
+	return meshes_instances_write ( drawer, items, count, casters_only, firsts, counts, offset ) >= 0 && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && meshes_draw_ranges ( drawer, list, 0, firsts, counts );
+
+}
+
+bool graphics::meshes_draw_batch ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, const double* origin, const solid_batch& standing ) {
+
+	solid_cut cut;
+	int64_t offset = 0;
+
+	batches_cut ( matrix, eye, pixels_high, cut );
+	batches_pick ( standing, origin, cut, drawer.picks );
+
+	if ( drawer.picks.total == 0 )
+		return true;
+
+	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( drawer.picks.total ) * MESH_INSTANCE_BYTES, offset );
+
+	if ( !into )
+		return false;
+
+	batches_write ( standing, origin, drawer.picks, into );
+
+	bool fine = gpu::vertices_set ( list, 1, drawer.instances.buffer, offset );
+	int32_t written = 0;
+
+	for ( int32_t level = 0; fine && level < SOLIDS_LEVELS; level++ ) {
+
+		int32_t firsts [ SOLIDS_COUNT ] = { };
+		int32_t counts [ SOLIDS_COUNT ] = { };
+
+		for ( int32_t shape = 0; shape < SOLIDS_COUNT; shape++ ) {
+
+			firsts [ shape ] = written;
+			counts [ shape ] = drawer.picks.found [ level ] [ shape ].count ( );
+			written += counts [ shape ];
+
+		}
+
+		fine = meshes_draw_ranges ( drawer, list, level, firsts, counts );
+
+	}
+
+	return fine;
+
+}
+
+bool graphics::meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
 	tools::mark_scope marked ( "sun shadow", tools::mark_group::PASS );
 
 	light.shadow_ready = false;
 
-	if ( !light.sun_shadows || count <= 0 || !drawer.shadow_pipeline.value )
+	if ( !light.sun_shadows || ( count <= 0 && !standing ) || !drawer.shadow_pipeline.value )
 		return true;
 
-	int32_t firsts [ SOLIDS_COUNT ] = { };
-	int32_t counts [ SOLIDS_COUNT ] = { };
-	int64_t offset = 0;
 	gpu::pass_desc pass;
 
 	for ( int32_t c = 0; c < light.rings; c++ )
 		meshes_shadow_matrix ( light, c, light.shadow_matrices [ c ] );
-
-	if ( meshes_instances_write ( drawer, items, count, true, firsts, counts, offset ) < 0 )
-		return false;
 
 	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, drawer.shadow_color );
 	pass.color_count = 1;
@@ -638,7 +707,6 @@ bool graphics::meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mes
 		return false;
 
 	bool fine = true;
-	gpu::buffer casters = drawer.instances.buffer;
 
 	for ( int32_t c = 0; fine && c < light.rings; c++ ) {
 
@@ -647,7 +715,7 @@ bool graphics::meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mes
 
 		gpu::viewport_set ( list, static_cast < float > ( left ), static_cast < float > ( top ), static_cast < float > ( MESH_RING_SIZE ), static_cast < float > ( MESH_RING_SIZE ) );
 		gpu::scissor_set ( list, left, top, MESH_RING_SIZE, MESH_RING_SIZE );
-		fine = meshes_shadow_casters ( drawer, list, light.shadow_matrices [ c ], nullptr, casters, offset, firsts, counts, items, count );
+		fine = meshes_shadow_casters ( drawer, list, light.shadow_matrices [ c ], nullptr, static_cast < float > ( MESH_RING_SIZE ), light.origin, standing, items, count );
 
 	}
 
@@ -658,7 +726,7 @@ bool graphics::meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mes
 
 }
 
-bool graphics::meshes_shadow_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, gpu::buffer casters, int64_t offset, const int32_t* firsts, const int32_t* counts, const mesh_item* items, int32_t count ) {
+bool graphics::meshes_shadow_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
 	float data [ MESH_SHADOW_DRAW_DATA / 4 ] = { };
 	gpu::bind_set plain = meshes_shadow_material ( drawer, drawer.white );
@@ -668,17 +736,12 @@ bool graphics::meshes_shadow_casters ( mesh_drawer& drawer, gpu::commands list, 
 	if ( eye )
 		stock::bytes_copy ( data + 16, eye, 16 );
 
-	bool fine = plain.value && gpu::pipeline_set ( list, drawer.shadow_pipeline ) && gpu::draw_data ( list, data, MESH_SHADOW_DRAW_DATA ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, casters, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
+	bool fine = plain.value && gpu::pipeline_set ( list, drawer.shadow_pipeline ) && gpu::draw_data ( list, data, MESH_SHADOW_DRAW_DATA ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
-	for ( int32_t shape = 0; fine && shape < SOLIDS_COUNT; shape++ ) {
+	fine = fine && meshes_draw_solids ( drawer, list, items, count, true );
 
-		if ( counts [ shape ] == 0 )
-			continue;
-
-		fine = gpu::draw_indexed ( list, drawer.solids.ranges [ shape ].index_count, counts [ shape ], drawer.solids.ranges [ shape ].first_index, 0, firsts [ shape ] );
-		drawer.draws++;
-
-	}
+	if ( fine && standing )
+		fine = meshes_draw_batch ( drawer, list, matrix, data + 16, pixels_high, origin, *standing );
 
 	return fine && meshes_draw_files ( drawer, list, items, count, true ) && meshes_draw_pictures ( drawer, list, items, count, true ) && reliefs_shadow ( drawer, list, data, items, count ) && meshes_draw_skinned ( drawer, list, data, MESH_SHADOW_DRAW_DATA, gpu::bind_set ( ), items, count, true );
 
@@ -805,7 +868,7 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 
 	int64_t offset = 0;
 	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( wanted ) * MESH_INSTANCE_BYTES, offset );
-	const solid_range& card = drawer.solids.ranges [ static_cast < int32_t > ( solid::CARD ) ];
+	const solid_range& card = drawer.solids.ranges [ 0 ] [ static_cast < int32_t > ( solid::CARD ) ];
 	int32_t written = 0;
 	bool fine = into != nullptr && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
@@ -902,23 +965,17 @@ void graphics::meshes_lamp_matrix ( const mesh_lamp& lamp, int32_t face, float* 
 
 }
 
-bool graphics::meshes_lamp_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const mesh_item* items, int32_t count ) {
+bool graphics::meshes_lamp_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
 	tools::mark_scope marked ( "lamp shadows", tools::mark_group::PASS );
 
 	light.lamp_shadows_ready = false;
 	meshes_lamp_tiles ( light );
 
-	if ( light.lamp_tiles == 0 || count <= 0 || !drawer.shadow_pipeline.value || !drawer.lamp_shadow_color.value )
+	if ( light.lamp_tiles == 0 || ( count <= 0 && !standing ) || !drawer.shadow_pipeline.value || !drawer.lamp_shadow_color.value )
 		return true;
 
-	int32_t firsts [ SOLIDS_COUNT ] = { };
-	int32_t counts [ SOLIDS_COUNT ] = { };
-	int64_t offset = 0;
 	gpu::pass_desc pass;
-
-	if ( meshes_instances_write ( drawer, items, count, true, firsts, counts, offset ) < 0 )
-		return false;
 
 	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, drawer.lamp_shadow_color );
 	pass.colors [ 0 ].clear.real [ 0 ] = MESH_LAMP_FAR_CLEAR;
@@ -933,7 +990,6 @@ bool graphics::meshes_lamp_shadow_pass ( mesh_drawer& drawer, gpu::commands list
 		return false;
 
 	bool fine = true;
-	gpu::buffer casters = drawer.instances.buffer;
 
 	for ( int32_t i = 0; fine && i < light.lamp_count; i++ ) {
 
@@ -948,7 +1004,7 @@ bool graphics::meshes_lamp_shadow_pass ( mesh_drawer& drawer, gpu::commands list
 
 			gpu::viewport_set ( list, static_cast < float > ( left ), static_cast < float > ( top ), static_cast < float > ( MESH_LAMP_TILE_SIZE ), static_cast < float > ( MESH_LAMP_TILE_SIZE ) );
 			gpu::scissor_set ( list, left, top, MESH_LAMP_TILE_SIZE, MESH_LAMP_TILE_SIZE );
-			fine = meshes_shadow_casters ( drawer, list, light.lamp_matrices [ tile ], eye, casters, offset, firsts, counts, items, count );
+			fine = meshes_shadow_casters ( drawer, list, light.lamp_matrices [ tile ], eye, static_cast < float > ( MESH_LAMP_TILE_SIZE ), light.origin, standing, items, count );
 
 		}
 
@@ -2283,7 +2339,7 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 
 }
 
-bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light, const mesh_item* items, int32_t count ) {
+bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
 	bool panorama = meshes_sky_ready ( drawer, light );
 	float turn = light.sky_turn * stock::pi_float / 180.0f;
@@ -2309,15 +2365,8 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	}
 
-	if ( count <= 0 )
+	if ( count <= 0 && !standing )
 		return true;
-
-	int64_t offset = 0;
-	int32_t firsts [ SOLIDS_COUNT ] = { };
-	int32_t counts [ SOLIDS_COUNT ] = { };
-
-	if ( meshes_instances_write ( drawer, items, count, false, firsts, counts, offset ) < 0 )
-		return false;
 
 	float constants [ MESH_DRAW_DATA / 4 ] = { };
 	float head [ MESH_LIGHT_HEAD_BYTES / 4 ] = { };
@@ -2373,17 +2422,12 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	const gpu::texture blank [ MESH_MATERIAL_PICTURES ] = { drawer.white, drawer.flat, drawer.white, drawer.white, drawer.white };
 	gpu::bind_set plain = meshes_material_set ( drawer, blank );
-	bool fine = lamp_set.value && plain.value && gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamp_set ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
+	bool fine = lamp_set.value && plain.value && gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamp_set ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
-	for ( int32_t shape = 0; fine && shape < SOLIDS_COUNT; shape++ ) {
+	fine = fine && meshes_draw_solids ( drawer, list, items, count, false );
 
-		if ( counts [ shape ] == 0 )
-			continue;
-
-		fine = gpu::draw_indexed ( list, drawer.solids.ranges [ shape ].index_count, counts [ shape ], drawer.solids.ranges [ shape ].first_index, 0, firsts [ shape ] );
-		drawer.draws++;
-
-	}
+	if ( fine && standing )
+		fine = meshes_draw_batch ( drawer, list, view_projection, eye, pixels_high, light.origin, *standing );
 
 	return fine && meshes_draw_files ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && reliefs_draw ( drawer, list, constants, lamp_set, items, count ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamp_set, items, count, false ) && meshes_draw_blended ( drawer, list, constants, lamp_set, eye, items, count );
 
@@ -2468,7 +2512,7 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 
 			const gpu::texture pictures [ MESH_MATERIAL_PICTURES ] = { picture, drawer.flat, drawer.white, drawer.white, drawer.white };
 			gpu::bind_set look = meshes_material_set ( drawer, pictures );
-			const solid_range& range = drawer.solids.ranges [ static_cast < int32_t > ( first.shape ) ];
+			const solid_range& range = drawer.solids.ranges [ 0 ] [ static_cast < int32_t > ( first.shape ) ];
 
 			fine = look.value && gpu::pipeline_set ( list, first.blend == MESH_BLEND_ADD ? drawer.shine : drawer.glass ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::bind_set_use ( list, 2, look ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, instances, offset ) && gpu::indices_set ( list, drawer.indices, 0, true ) && gpu::draw_indexed ( list, range.index_count, until - from, range.first_index, 0, from );
 			drawer.draws++;

@@ -16,6 +16,7 @@ namespace code {
 		const fonts::face* font = nullptr;
 		uint32_t face = SCREEN_FACE;
 		gui::stage* stage = nullptr;
+		graphics::solid_batch standing;
 
 	};
 

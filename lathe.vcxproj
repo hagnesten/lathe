@@ -221,6 +221,7 @@
     <ClCompile Include="src\gpu\vulkan\surfaces\surfaces.cpp" />
     <ClCompile Include="src\gpu\vulkan\table\table.cpp" />
     <ClCompile Include="src\gpu\vulkan\timing\timing.cpp" />
+    <ClCompile Include="src\graphics\batches\batches.cpp" />
     <ClCompile Include="src\graphics\canvas\canvas.cpp" />
     <ClCompile Include="src\graphics\encoding\encoding.cpp" />
     <ClCompile Include="src\graphics\fans\fans.cpp" />
@@ -476,6 +477,7 @@
     <ClCompile Include="src\play\recording\recording.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
     <ClCompile Include="src\play\shadowing\shadowing.cpp" />
+    <ClCompile Include="src\play\solids\solids.cpp" />
     <ClCompile Include="src\play\stepping\stepping.cpp" />
     <ClCompile Include="src\play\swaying\swaying.cpp" />
     <ClCompile Include="src\play\taping\taping.cpp" />
@@ -808,6 +810,7 @@
     <ClCompile Include="src\tests\smoothing_tests\smoothing_tests.cpp" />
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp" />
     <ClCompile Include="src\tests\sockets_tests\sockets_tests.cpp" />
+    <ClCompile Include="src\tests\solids_tests\solids_tests.cpp" />
     <ClCompile Include="src\tests\solver_tests\solver_tests.cpp" />
     <ClCompile Include="src\tests\sound_links_tests\sound_links_tests.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
@@ -1204,6 +1207,7 @@
     <ClInclude Include="src\gpu\vulkan\timing\timing.h" />
     <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h" />
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h" />
+    <ClInclude Include="src\graphics\batches\batches.h" />
     <ClInclude Include="src\graphics\canvas\canvas.h" />
     <ClInclude Include="src\graphics\encoding\encoding.h" />
     <ClInclude Include="src\graphics\fans\fans.h" />
@@ -1478,6 +1482,7 @@
     <ClInclude Include="src\play\recording\recording.h" />
     <ClInclude Include="src\play\session\session.h" />
     <ClInclude Include="src\play\shadowing\shadowing.h" />
+    <ClInclude Include="src\play\solids\solids.h" />
     <ClInclude Include="src\play\stepping\stepping.h" />
     <ClInclude Include="src\play\swaying\swaying.h" />
     <ClInclude Include="src\play\taping\taping.h" />
@@ -1824,6 +1829,7 @@
     <ClInclude Include="src\tests\smoothing_tests\smoothing_tests.h" />
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h" />
     <ClInclude Include="src\tests\sockets_tests\sockets_tests.h" />
+    <ClInclude Include="src\tests\solids_tests\solids_tests.h" />
     <ClInclude Include="src\tests\solver_tests\solver_tests.h" />
     <ClInclude Include="src\tests\sound_links_tests\sound_links_tests.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />

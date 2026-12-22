@@ -1,0 +1,297 @@
+#include "tests/solids_tests/solids_tests.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "play/solids/solids.h"
+#include "graphics/batches/batches.h"
+#include "graphics/offscreen/offscreen.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "world/links/smoothing/smoothing.h"
+#include "sdk/lathe/lathe.h"
+#include "stock/math/matrices/matrices.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/math/transforms/transforms.h"
+#include "stock/math/trigonometry/trigonometry.h"
+#include "stock/memory/allocator/allocator.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
+
+void tests::solids_place ( world::world& in, world::entity one, double x, double y, double z ) {
+
+	const double place [ 3 ] = { x, y, z };
+
+	stock::bytes_copy ( world::world_write ( in, one, in.types.position ), place, 24 );
+
+}
+
+void tests::solids_field ( world::world& in, stock::list < world::entity >& made ) {
+
+	world::world_start ( in );
+
+	for ( int32_t i = 0; i < SOLIDS_TEST_COUNT; i++ ) {
+
+		const int32_t types [ 2 ] = { in.types.position, in.types.mesh_3d };
+		world::entity one = world::world_create_with ( in, types, 2 );
+		uint32_t shape = static_cast < uint32_t > ( i % 5 );
+
+		solids_place ( in, one, i % 40 - 20.0, 0.0, -( i / 40 ) - 4.0 );
+		stock::bytes_copy ( world::world_write ( in, one, in.types.mesh_3d ), &shape, 4 );
+		made.push ( one );
+
+	}
+
+}
+
+void tests::solids_gather_only_what_changed ( check& report ) {
+
+	world::world game;
+	stock::list < world::entity > made;
+	graphics::solid_batch kept;
+
+	solids_field ( game, made );
+
+	int32_t first = play::solids_gather ( game, kept );
+	int64_t blocks = stock::memory_blocks ( );
+	int32_t still = play::solids_gather ( game, kept );
+	int64_t after = stock::memory_blocks ( );
+
+	report.expect ( first > 1 && first == kept.used && graphics::batches_count ( kept ) == SOLIDS_TEST_COUNT, "the first gather reads every block of the world's meshes" );
+	report.expect ( still == 0 && blocks == after, "when nothing changed the next one reads none and keeps the same memory" );
+
+	solids_place ( game, made [ 0 ], 7.0, 8.0, 9.0 );
+	report.same ( play::solids_gather ( game, kept ), 1, "moving one mesh reads its block alone, in the same tick too" );
+	report.expect ( kept.blocks [ 0 ].spots [ 0 ].place [ 0 ] == 7.0 && kept.blocks [ 0 ].spots [ 0 ].place [ 2 ] == 9.0, "and its new place is kept" );
+
+	world::world_destroy ( game, made.back ( ) );
+	report.expect ( play::solids_gather ( game, kept ) == 1 && graphics::batches_count ( kept ) == SOLIDS_TEST_COUNT - 1, "a mesh that is gone leaves the list" );
+
+	world::world_add ( game, made [ 0 ], game.types.model_3d );
+	play::solids_gather ( game, kept );
+	report.same ( graphics::batches_count ( kept ), SOLIDS_TEST_COUNT - 2, "and one that draws a model file instead leaves it too" );
+
+}
+
+void tests::solids_follow_parents_and_blending ( check& report ) {
+
+	world::world game;
+	world::smoothing smooth;
+	graphics::solid_batch kept;
+
+	world::world_start ( game );
+
+	const int32_t types [ 2 ] = { game.types.position, game.types.mesh_3d };
+	world::entity parent = world::world_create_with ( game, types, 1 );
+	world::entity child = world::world_create_with ( game, types, 2 );
+
+	solids_place ( game, child, 1.0, 0.0, 0.0 );
+	world::hierarchy_set_parent ( game, child, parent, 0 );
+	play::solids_gather ( game, kept );
+	solids_place ( game, parent, 10.0, 0.0, 0.0 );
+	play::solids_gather ( game, kept );
+	report.expect ( graphics::batches_count ( kept ) == 1 && kept.blocks [ 0 ].spots [ 0 ].place [ 0 ] == 11.0, "a mesh follows its parent though its own place was not written" );
+
+	world::smoothing_capture ( smooth, game );
+	game.tick++;
+	solids_place ( game, parent, 20.0, 0.0, 0.0 );
+	game.tick++;
+	smooth.blend = 0.25f;
+	game.smooth = &smooth;
+	play::solids_gather ( game, kept );
+	report.expect ( stock::abs ( kept.blocks [ 0 ].spots [ 0 ].place [ 0 ] - 13.5 ) < 0.001, "between two ticks it stands between its two places" );
+	smooth.blend = 0.5f;
+	play::solids_gather ( game, kept );
+	report.expect ( stock::abs ( kept.blocks [ 0 ].spots [ 0 ].place [ 0 ] - 16.0 ) < 0.001, "and moves on with every frame" );
+	game.smooth = nullptr;
+	play::solids_gather ( game, kept );
+	report.expect ( kept.blocks [ 0 ].spots [ 0 ].place [ 0 ] == 21.0 && play::solids_gather ( game, kept ) == 0, "until it settles where it belongs and is read no more" );
+
+}
+
+void tests::solids_view ( graphics::scene_view& view ) {
+
+	stock::matrix4 look = stock::look_at ( { 0.0f, 3.0f, 3.0f }, { 0.0f, 0.0f, -6.0f }, { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	view.eye [ 1 ] = 3.0f;
+	view.eye [ 2 ] = 3.0f;
+	view.light.sun_shadows = true;
+
+}
+
+void tests::solids_cuts_never_lose_what_shows ( check& report ) {
+
+	world::world game;
+	stock::list < world::entity > made;
+	graphics::solid_batch kept;
+	graphics::solid_cut cut;
+	graphics::solid_picks picks;
+	graphics::scene_view view;
+	const double origin [ 3 ] = { };
+
+	solids_field ( game, made );
+	play::solids_gather ( game, kept );
+	solids_view ( view );
+	graphics::batches_cut ( view.view_projection, view.eye, SOLIDS_TEST_SIZE, cut );
+	graphics::batches_pick ( kept, origin, cut, picks );
+
+	stock::list < bool > picked;
+	stock::matrix4 both;
+	int32_t showing = 0;
+	int32_t lost = 0;
+
+	picked.fill ( kept.used * kept.blocks [ 0 ].spots.count ( ), false );
+	stock::bytes_copy ( &both, view.view_projection, 64 );
+
+	for ( const auto& level : picks.found )
+		for ( const stock::list < graphics::solid_pick >& shape : level )
+			for ( const graphics::solid_pick& pick : shape )
+				picked [ pick.block * kept.blocks [ 0 ].spots.count ( ) + pick.row ] = true;
+
+	for ( int32_t b = 0; b < kept.used; b++ ) {
+
+		for ( int32_t r = 0; r < kept.blocks [ b ].spots.count ( ); r++ ) {
+
+			const double* place = kept.blocks [ b ].spots [ r ].place;
+			bool shows = false;
+
+			for ( int32_t corner = 0; corner < 9; corner++ ) {
+
+				float reach = corner == 8 ? 0.0f : 0.5f;
+				stock::vector4 at = both * stock::vector4 { static_cast < float > ( place [ 0 ] ) + ( corner & 1 ? reach : -reach ), static_cast < float > ( place [ 1 ] ) + ( corner & 2 ? reach : -reach ), static_cast < float > ( place [ 2 ] ) + ( corner & 4 ? reach : -reach ), 1.0f };
+
+				shows = shows || ( stock::abs ( at.x ) <= at.w && stock::abs ( at.y ) <= at.w && at.z >= 0.0f && at.z <= at.w );
+
+			}
+
+			showing += shows ? 1 : 0;
+			lost += shows && !picked [ b * kept.blocks [ 0 ].spots.count ( ) + r ] ? 1 : 0;
+
+		}
+
+	}
+
+	stock::writer said;
+
+	said.add ( "of " ).number ( SOLIDS_TEST_COUNT ).add ( " meshes " ).number ( showing ).add ( " have a corner in view and " ).number ( picks.total ).add ( " are drawn, none of the first left out" );
+	report.expect ( showing > 100 && lost == 0 && picks.total >= showing && picks.total < showing + showing / 4, said.get ( ) );
+
+}
+
+void tests::solids_levels_keep_the_outline_within_a_quarter_pixel ( check& report ) {
+
+	graphics::solid_cut cut;
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 2.0f, 1.0f, 0.1f, 1000.0f );
+	const float eye [ 3 ] = { };
+	float matrix [ 16 ] = { };
+	bool kept = true;
+	int32_t before = 0;
+
+	stock::bytes_copy ( matrix, &lens, 64 );
+	graphics::batches_cut ( matrix, eye, 1000.0f, cut );
+
+	for ( float away = 1.0f; away < 900.0f; away *= 1.1f ) {
+
+		int32_t level = graphics::batches_level ( cut, graphics::solid::SPHERE, 0.5f, away );
+		float segments = level == 0 ? 32.0f : level == 1 ? 16.0f : 8.0f;
+		float gap = 0.5f * ( 1.0f - stock::cos ( stock::pi_float / segments ) );
+		float pixels = gap * 500.0f / stock::max ( away - 0.5f, 0.001f );
+
+		kept = kept && level >= before && ( level == 0 || pixels <= 0.2501f );
+		before = level;
+
+	}
+
+	report.expect ( kept && before == 2, "a sphere loses segments with distance, never moving its outline more than a quarter of a pixel, and ends at eight" );
+	report.same ( graphics::batches_level ( cut, graphics::solid::CUBE, 0.5f, 900.0f ), 0, "a cube always keeps its corners" );
+
+}
+
+bool tests::solids_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	return graphics::canvas_scene ( paint, *static_cast < const graphics::scene_view* > ( given ), 0.0f, 0.0f, SOLIDS_TEST_SIZE, SOLIDS_TEST_SIZE );
+
+}
+
+bool tests::solids_draw ( check& report, const graphics::scene_view& view, stock::list < uint8_t >& pixels ) {
+
+	gpu::device on = reference_device_open ( report );
+	stock::text why;
+
+	if ( !gpu::device_valid ( on ) )
+		return false;
+
+	bool drawn = graphics::offscreen_draw ( on, SOLIDS_TEST_SIZE, SOLIDS_TEST_SIZE, nullptr, solids_fill, const_cast < graphics::scene_view* > ( &view ), pixels, why );
+
+	gpu::device_close ( on );
+
+	return report.expect ( drawn && pixels.count ( ) == SOLIDS_TEST_SIZE * SOLIDS_TEST_SIZE * 4, why.empty ( ) ? "the field is drawn on the reference renderer" : why.get ( ) );
+
+}
+
+void tests::solids_kept_draw_the_same_picture ( check& report ) {
+
+	world::world game;
+	stock::list < world::entity > made;
+	graphics::solid_batch kept;
+	graphics::scene_view cut;
+	graphics::scene_view whole;
+	stock::list < uint8_t > cut_pixels;
+	stock::list < uint8_t > whole_pixels;
+
+	solids_field ( game, made );
+	play::solids_gather ( game, kept );
+	solids_view ( cut );
+	solids_view ( whole );
+	cut.standing = &kept;
+
+	for ( int32_t b = 0; b < kept.used; b++ ) {
+
+		for ( int32_t r = 0; r < kept.blocks [ b ].spots.count ( ); r++ ) {
+
+			const graphics::solid_spot& spot = kept.blocks [ b ].spots [ r ];
+			graphics::mesh_item item;
+
+			item.shape = spot.shape;
+
+			for ( int32_t i = 0; i < 3; i++ )
+				item.model [ 12 + i ] = static_cast < float > ( spot.place [ i ] );
+
+			whole.items.push ( item );
+
+		}
+
+	}
+
+	if ( !solids_draw ( report, cut, cut_pixels ) || !solids_draw ( report, whole, whole_pixels ) )
+		return;
+
+	int32_t apart = 0;
+	int32_t worst = 0;
+	int32_t lit = 0;
+
+	for ( int32_t i = 0; i < cut_pixels.count ( ); i++ ) {
+
+		int32_t off = stock::abs ( static_cast < int32_t > ( cut_pixels [ i ] ) - static_cast < int32_t > ( whole_pixels [ i ] ) );
+
+		apart += off > 8 ? 1 : 0;
+		worst = stock::max ( worst, off );
+		lit += i % 4 != 3 && whole_pixels [ i ] > 40 ? 1 : 0;
+
+	}
+
+	stock::writer said;
+
+	said.add ( "culled and with fewer segments far away, the field looks the same as drawn whole: " ).number ( apart ).add ( " of " ).number ( cut_pixels.count ( ) ).add ( " values differ by more than 8, the worst by " ).number ( worst );
+	report.expect ( lit > 1250 && apart * 200 < cut_pixels.count ( ), said.get ( ) );
+
+}
+
+void tests::solids_tests ( suite& into ) {
+
+	into.add ( "solids_gather_only_what_changed", solids_gather_only_what_changed );
+	into.add ( "solids_follow_parents_and_blending", solids_follow_parents_and_blending );
+	into.add ( "solids_cuts_never_lose_what_shows", solids_cuts_never_lose_what_shows );
+	into.add ( "solids_levels_keep_the_outline_within_a_quarter_pixel", solids_levels_keep_the_outline_within_a_quarter_pixel );
+	into.add ( "solids_kept_draw_the_same_picture", solids_kept_draw_the_same_picture );
+
+}

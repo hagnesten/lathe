@@ -100,7 +100,7 @@ bool world::query_next ( world& in, query& of, query_walk& walk, query_chunk& ou
 				out.arrays [ t ] = place.memory + rows.columns [ column ].offset;
 
 			if ( term.access == query_access::WRITE )
-				place.written [ column ] = in.tick;
+				table_mark ( place, column, in.tick );
 
 		}
 

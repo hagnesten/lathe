@@ -1,5 +1,6 @@
 #include "play/drawing/drawing.h"
 #include "world/cells/cells.h"
+#include "play/solids/solids.h"
 #include "play/animating/animating.h"
 #include "play/characters/characters.h"
 #include "play/morphs/morphs.h"
@@ -579,8 +580,9 @@ void play::drawing_meshes ( world::system_context& context ) {
 		return;
 
 	graphics::scene_view view;
+	graphics::solid_batch passing;
 
-	drawing_scene_view ( in, eye, static_cast < float > ( facts.width ) / static_cast < float > ( facts.height ), view );
+	drawing_scene_view ( in, eye, static_cast < float > ( facts.width ) / static_cast < float > ( facts.height ), output->standing ? *output->standing : passing, view );
 	output->scene ( output->given, view, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
 
 }
@@ -670,7 +672,7 @@ void play::drawing_eye_matrix ( const drawing_eye& eye, float aspect, float* vie
 
 }
 
-void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_view& out ) {
+void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::solid_batch& standing, graphics::scene_view& out ) {
 
 	drawing_eye_matrix ( eye, aspect, out.view_projection );
 
@@ -682,51 +684,12 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 
 	out.post = eye.post;
 	drawing_light ( in, eye.place, out.light );
-	drawing_meshes_gather ( in, eye.place, out.items );
+	solids_gather ( in, standing );
+	out.standing = &standing;
+	out.items.clear ( );
+	drawing_files_gather ( in, eye.place, out.items );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, out.items );
-
-}
-
-void play::drawing_meshes_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out ) {
-
-	out.clear ( );
-
-	if ( in.types.mesh_3d < 0 )
-		return;
-
-	world::query all;
-	world::query_walk walk;
-	world::query_chunk chunk;
-
-	world::query_add ( all, in.types.mesh_3d, world::query_access::READ );
-
-	while ( world::query_next ( in, all, walk, chunk ) ) {
-
-		for ( int32_t r = 0; r < chunk.count; r++ ) {
-
-			world::entity one = chunk.ids [ r ];
-
-			if ( !world::world_shown ( in, one ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) ) )
-				continue;
-
-			const uint8_t* cell = world::world_read ( in, one, in.types.mesh_3d );
-			graphics::mesh_item item;
-			uint32_t shape = 0;
-
-			stock::bytes_copy ( &shape, cell, 4 );
-			stock::bytes_copy ( item.color, cell + 4, 16 );
-			stock::bytes_copy ( &item.metal, cell + 20, 4 );
-			stock::bytes_copy ( &item.rough, cell + 24, 4 );
-			drawing_item_place ( in, one, origin, item );
-			item.shape = shape < SOLIDS_COUNT ? static_cast < graphics::solid > ( shape ) : graphics::solid::CUBE;
-			out.push ( item );
-
-		}
-
-	}
-
-	drawing_files_gather ( in, origin, out );
 
 }
 

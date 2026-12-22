@@ -33,6 +33,8 @@ namespace world {
 
 	placed_transform smoothing_mix ( const placed_transform& from, const placed_transform& to, float blend );
 
+	placed_transform smoothing_from ( const world& in, entity one, const placed_transform& now );
+
 	placed_transform smoothing_place ( const world& in, entity one );
 
 }

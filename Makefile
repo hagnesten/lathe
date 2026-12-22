@@ -227,6 +227,7 @@ SOURCES = \
 	src/gpu/vulkan/surfaces/surfaces.cpp \
 	src/gpu/vulkan/table/table.cpp \
 	src/gpu/vulkan/timing/timing.cpp \
+	src/graphics/batches/batches.cpp \
 	src/graphics/canvas/canvas.cpp \
 	src/graphics/encoding/encoding.cpp \
 	src/graphics/fans/fans.cpp \
@@ -508,6 +509,7 @@ SOURCES = \
 	src/play/recording/recording.cpp \
 	src/play/session/session.cpp \
 	src/play/shadowing/shadowing.cpp \
+	src/play/solids/solids.cpp \
 	src/play/stepping/stepping.cpp \
 	src/play/swaying/swaying.cpp \
 	src/play/taping/taping.cpp \
@@ -840,6 +842,7 @@ SOURCES = \
 	src/tests/smoothing_tests/smoothing_tests.cpp \
 	src/tests/snapshots_tests/snapshots_tests.cpp \
 	src/tests/sockets_tests/sockets_tests.cpp \
+	src/tests/solids_tests/solids_tests.cpp \
 	src/tests/solver_tests/solver_tests.cpp \
 	src/tests/sound_links_tests/sound_links_tests.cpp \
 	src/tests/sound_tests/sound_tests.cpp \
@@ -1236,6 +1239,7 @@ HEADERS = \
 	src/gpu/vulkan/timing/timing.h \
 	src/gpu/vulkan/vulkan_device/vulkan_device.h \
 	src/gpu/vulkan_api/vulkan_api.h \
+	src/graphics/batches/batches.h \
 	src/graphics/canvas/canvas.h \
 	src/graphics/encoding/encoding.h \
 	src/graphics/fans/fans.h \
@@ -1524,6 +1528,7 @@ HEADERS = \
 	src/play/recording/recording.h \
 	src/play/session/session.h \
 	src/play/shadowing/shadowing.h \
+	src/play/solids/solids.h \
 	src/play/stepping/stepping.h \
 	src/play/swaying/swaying.h \
 	src/play/taping/taping.h \
@@ -1870,6 +1875,7 @@ HEADERS = \
 	src/tests/smoothing_tests/smoothing_tests.h \
 	src/tests/snapshots_tests/snapshots_tests.h \
 	src/tests/sockets_tests/sockets_tests.h \
+	src/tests/solids_tests/solids_tests.h \
 	src/tests/solver_tests/solver_tests.h \
 	src/tests/sound_links_tests/sound_links_tests.h \
 	src/tests/sound_tests/sound_tests.h \

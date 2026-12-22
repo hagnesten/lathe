@@ -319,7 +319,7 @@ uint8_t* world::world_write ( world& in, entity which, int32_t type ) {
 	if ( column == TABLE_NO_COLUMN || at.columns [ column ].size == 0 )
 		return nullptr;
 
-	at.chunks [ slot->chunk ].written [ column ] = in.tick;
+	table_mark ( at.chunks [ slot->chunk ], column, in.tick );
 
 	return table_cell ( at, slot->chunk, slot->row, column );
 
