@@ -1626,36 +1626,8 @@ workshop::code_tone workshop::coloring_word ( code_reading& reading, int32_t at,
 	if ( coloring_mark ( reading, next, "::" ) )
 		return ( kind & COLORING_NAME_ENUM ) ? code_tone::ENUM : ( kind & COLORING_NAME_TYPE ) ? code_tone::TYPE : code_tone::NAMESPACE;
 
-	if ( coloring_mark ( reading, previous, "::" ) ) {
-
-		int32_t owner = coloring_previous ( reading, previous );
-		uint32_t owned = owner >= 0 && reading.tokens [ owner ].kind == code_token_kind::WORD ? coloring_kind_of ( reading, coloring_text ( reading, owner ) ) : 0u;
-		int32_t after = coloring_next ( reading, next );
-
-		if ( owned & COLORING_NAME_ENUM )
-			return code_tone::ENUM;
-
-		if ( kind & COLORING_NAME_TYPE )
-			return code_tone::TYPE;
-
-		if ( kind & COLORING_NAME_ENUM )
-			return code_tone::ENUM;
-
-		if ( coloring_mark ( reading, next, "(" ) || ( kind & COLORING_NAME_FUNCTION ) )
-			return code_tone::FUNCTION;
-
-		if ( kind & COLORING_NAME_VALUE )
-			return code_tone::ENUM;
-
-		if ( coloring_template_after ( reading, at ) || ( next >= 0 && reading.tokens [ next ].kind == code_token_kind::WORD && !coloring_keyword ( coloring_text ( reading, next ).get ( ), coloring_text ( reading, next ).size ( ) ) ) )
-			return code_tone::TYPE;
-
-		if ( ( coloring_mark ( reading, next, "&" ) || coloring_mark ( reading, next, "*" ) || coloring_mark ( reading, next, "&&" ) ) && after >= 0 && reading.tokens [ after ].kind == code_token_kind::WORD && coloring_declarator ( reading, after, 1 ) )
-			return code_tone::TYPE;
-
-		return code_tone::GLOBAL;
-
-	}
+	if ( coloring_mark ( reading, previous, "::" ) )
+		return coloring_word_inside ( reading, at, kind );
 
 	int32_t local = coloring_local ( locals, text );
 
@@ -1738,6 +1710,38 @@ workshop::code_tone workshop::coloring_word ( code_reading& reading, int32_t at,
 	}
 
 	return code_tone::PLAIN;
+
+}
+
+workshop::code_tone workshop::coloring_word_inside ( const code_reading& reading, int32_t at, uint32_t kind ) {
+
+	int32_t next = coloring_next ( reading, at );
+	int32_t owner = coloring_previous ( reading, coloring_previous ( reading, at ) );
+	uint32_t owned = owner >= 0 && reading.tokens [ owner ].kind == code_token_kind::WORD ? coloring_kind_of ( reading, coloring_text ( reading, owner ) ) : 0u;
+	int32_t after = coloring_next ( reading, next );
+
+	if ( owned & COLORING_NAME_ENUM )
+		return code_tone::ENUM;
+
+	if ( kind & COLORING_NAME_TYPE )
+		return code_tone::TYPE;
+
+	if ( kind & COLORING_NAME_ENUM )
+		return code_tone::ENUM;
+
+	if ( coloring_mark ( reading, next, "(" ) || ( kind & COLORING_NAME_FUNCTION ) )
+		return code_tone::FUNCTION;
+
+	if ( kind & COLORING_NAME_VALUE )
+		return code_tone::ENUM;
+
+	if ( coloring_template_after ( reading, at ) || ( next >= 0 && reading.tokens [ next ].kind == code_token_kind::WORD && !coloring_keyword ( coloring_text ( reading, next ).get ( ), coloring_text ( reading, next ).size ( ) ) ) )
+		return code_tone::TYPE;
+
+	if ( ( coloring_mark ( reading, next, "&" ) || coloring_mark ( reading, next, "*" ) || coloring_mark ( reading, next, "&&" ) ) && after >= 0 && reading.tokens [ after ].kind == code_token_kind::WORD && coloring_declarator ( reading, after, 1 ) )
+		return code_tone::TYPE;
+
+	return code_tone::GLOBAL;
 
 }
 

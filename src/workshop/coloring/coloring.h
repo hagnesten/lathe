@@ -211,6 +211,8 @@ namespace workshop {
 
 	code_tone coloring_word ( code_reading& reading, int32_t at, stock::list < code_local >& locals, const stock::list < code_frame >& frames );
 
+	code_tone coloring_word_inside ( const code_reading& reading, int32_t at, uint32_t kind );
+
 	bool coloring_declarator ( const code_reading& reading, int32_t at, int32_t strength );
 
 	int32_t coloring_type_before ( const code_reading& reading, int32_t at, const stock::list < code_local >* locals );
