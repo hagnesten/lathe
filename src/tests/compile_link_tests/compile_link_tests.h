@@ -24,6 +24,10 @@ namespace tests {
 
 	void link_makes_a_program_that_runs ( check& report );
 
+	void link_keeps_same_named_types_apart ( check& report );
+
+	void link_runs ( check& report, const stock::list < code::coff_object >& objects, const char* name, int32_t expected, const char* what );
+
 	void link_imports_from_system_libraries ( check& report );
 
 	void link_reads_clang_objects_and_lld_reads_ours ( check& report );

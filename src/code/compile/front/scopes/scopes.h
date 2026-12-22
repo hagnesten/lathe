@@ -29,7 +29,6 @@ namespace code {
 
 	int32_t scopes_enclosing_namespace ( const translation& t, int32_t scope );
 
-	bool scopes_internal ( const translation& t, int32_t scope );
 
 	int32_t scopes_record_of ( const translation& t, int32_t scope );
 

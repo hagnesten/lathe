@@ -5,6 +5,7 @@
 #include "code/compile/front/declarations/spaces/spaces.h"
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 #include "code/compile/front/declarations/units/units.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
@@ -118,6 +119,7 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 		made.is_union = is_union;
 		made.is_class = is_class;
 		made.place = place;
+		made.ordinal = linkage_ordinal ( t, holder, place );
 		made.type = types_record ( t.types, index );
 
 		int32_t members = scopes_add ( t, scope_kind::RECORD, holder, name, index );
@@ -244,6 +246,7 @@ int32_t code::declarations_lambda_record ( translation& t ) {
 	made.is_lambda = true;
 	made.defining = true;
 	made.place = t.at;
+	made.ordinal = linkage_ordinal ( t, t.current, t.at );
 	made.type = types_record ( t.types, index );
 	t.records [ index ].members = scopes_add ( t, scope_kind::RECORD, t.current, t.records [ index ].name, index );
 

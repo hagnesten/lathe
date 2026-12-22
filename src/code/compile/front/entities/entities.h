@@ -183,6 +183,7 @@ namespace code {
 		bool provided_constructor = false;
 		bool leads_zero = false;
 		bool ends_zero = false;
+		bool internal = false;
 		stock::list < int32_t > fields;
 		stock::list < int32_t > placed;
 		stock::list < int32_t > aliases;
@@ -226,6 +227,7 @@ namespace code {
 		int32_t call_operator = -1;
 		int32_t generic = -1;
 		int32_t place = 0;
+		int32_t ordinal = 0;
 
 	};
 
@@ -240,6 +242,7 @@ namespace code {
 		bool fixed = false;
 		bool complete = false;
 		int32_t place = 0;
+		int32_t ordinal = 0;
 
 	};
 

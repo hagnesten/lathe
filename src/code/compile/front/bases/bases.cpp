@@ -1,4 +1,5 @@
 #include "code/compile/front/bases/bases.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/mangle/mangle.h"
@@ -115,7 +116,7 @@ int32_t code::bases_vbtable ( translation& t, int32_t record_index, int32_t k ) 
 	int32_t holder = t.records [ record_index ].vbptr_classes [ k ];
 	const stock::list < int32_t > order = t.records [ holder ].vbtable_order;
 	stock::list < int64_t > entries;
-	bool internal = scopes_internal ( t, t.records [ record_index ].scope );
+	bool internal = linkage_internal_record ( t, record_index );
 
 	scopes_write_type ( t, t.records [ record_index ].type, shown );
 	shown.add ( "::(vbtable at " ).number ( location ).letter ( ')' );

@@ -1,5 +1,6 @@
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/declarations/members/members.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/outside/outside.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/reader/reader.h"
@@ -69,6 +70,7 @@ int32_t code::instances_class ( translation& t, int32_t template_index, const te
 	made.template_index = template_index;
 	made.arguments_first = types_store_arguments ( t.types, arguments, count );
 	made.arguments_count = count;
+	made.internal = linkage_internal_arguments ( t, arguments, count );
 	made.place = place;
 	made.type = types_record ( t.types, index );
 	stock::lookup_set ( t.instances, static_cast < uint64_t > ( key ), index );
@@ -238,11 +240,11 @@ int32_t code::instances_variable ( translation& t, int32_t template_index, const
 		scopes_write_arguments ( t, arguments, count, spelled );
 		spelled.letter ( '>' );
 
-		bool internal = scopes_internal ( t, scope );
+		bool internal = given.is_static || linkage_internal_scope ( t, scope ) || linkage_internal_type ( t, type ) || linkage_internal_arguments ( t, arguments, count );
 		stock::writer linked;
 
 		if ( internal )
-			linked.add ( spelled.get ( ), spelled.size ( ) );
+			linked.add ( spelled.get ( ), spelled.size ( ) ).letter ( '@' ).number ( t.strings++ );
 		else
 			mangle_variable_template ( t, template_index, arguments, count, type, linked );
 

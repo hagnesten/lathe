@@ -2,6 +2,7 @@
 #include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/instances/instances.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/outside/outside.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -1170,6 +1171,7 @@ int32_t code::templates_specialize_record ( translation& t, int32_t template_ind
 	made.template_index = template_index;
 	made.arguments_first = types_store_arguments ( t.types, arguments.data ( ), arguments.count ( ) );
 	made.arguments_count = arguments.count ( );
+	made.internal = linkage_internal_arguments ( t, arguments.data ( ), arguments.count ( ) );
 	made.place = place;
 	made.type = types_record ( t.types, index );
 

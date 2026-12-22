@@ -1,6 +1,7 @@
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/guides/guides.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -1006,7 +1007,7 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 	int64_t offset = t.records [ record_index ].table_offsets [ k ];
 	stock::list < int32_t > entries = t.records [ record_index ].table_slots;
 	stock::list < int64_t > adjusts = t.records [ record_index ].table_adjusts;
-	bool internal = scopes_internal ( t, t.records [ record_index ].scope );
+	bool internal = linkage_internal_record ( t, record_index );
 
 	t.records [ record_index ].table_symbols [ k ] = symbol;
 	t.module.symbols [ symbol ].defined = true;
@@ -1059,7 +1060,7 @@ int32_t code::dynamic_thunk ( translation& t, int32_t target, int64_t adjust ) {
 	calls_mangle ( t, target, shown );
 	shown.add ( "(this-" ).number ( adjust ).letter ( ')' );
 
-	if ( t.functions [ target ].flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) )
+	if ( t.functions [ target ].flags & FUNCTION_INTERNAL )
 		name.add ( shown.get ( ), shown.size ( ) );
 	else
 		mangle_thunk ( t, target, adjust, name );
@@ -1160,7 +1161,7 @@ int32_t code::dynamic_deleting ( translation& t, int32_t record_index ) {
 	made.context = t.records [ record_index ].members;
 	made.record = record_index;
 	made.type = type;
-	made.flags = FUNCTION_INLINE | ( scopes_internal ( t, t.records [ record_index ].scope ) ? FUNCTION_INTERNAL : 0u );
+	made.flags = FUNCTION_INLINE | ( linkage_internal_record ( t, record_index ) ? FUNCTION_INTERNAL : 0u );
 	made.place = t.records [ record_index ].place;
 	made.made = function_made::DELETING;
 	t.records [ record_index ].deleting = index;

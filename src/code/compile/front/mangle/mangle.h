@@ -36,7 +36,11 @@ namespace code {
 
 	bool mangle_operator ( const translation& t, int32_t name, stock::writer& out );
 
+	void mangle_unit ( const translation& t, mangle_state& state, stock::writer& out );
+
 	void mangle_scope ( translation& t, mangle_state& state, int32_t scope, stock::writer& out );
+
+	void mangle_type_name ( translation& t, mangle_state& state, int32_t name, int32_t scope, int32_t place, int32_t ordinal, bool is_lambda, stock::writer& out );
 
 	void mangle_record_name ( translation& t, mangle_state& state, int32_t record_index, stock::writer& out );
 

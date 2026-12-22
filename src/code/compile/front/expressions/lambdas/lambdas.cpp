@@ -5,6 +5,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/primary/primary.h"
 #include "code/compile/front/expressions/unary/unary.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/initialize/initialize.h"
@@ -201,7 +202,7 @@ code::operand code::expressions_lambda ( translation& t ) {
 	made.context = t.current;
 	made.record = record_index;
 	made.type = types_function ( t.types, result != 0 ? result : types_auto ( t.types ), parameters.data ( ), parameters.count ( ), false );
-	made.flags = FUNCTION_LAMBDA | FUNCTION_CONST | FUNCTION_INTERNAL | FUNCTION_DEFINED;
+	made.flags = FUNCTION_LAMBDA | FUNCTION_CONST | FUNCTION_INLINE | FUNCTION_DEFINED | ( linkage_internal_record ( t, record_index ) ? FUNCTION_INTERNAL : 0u );
 	made.body_first = t.at;
 	made.parameter_names = named.parameter_names;
 	made.defaults_first = named.defaults_first;

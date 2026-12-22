@@ -4,6 +4,7 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/reader/reader.h"
@@ -209,7 +210,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	bool has_initializer = read_mark ( t, "=" ) || read_mark ( t, "{" ) || read_mark ( t, "(" );
 	bool defining = has_initializer || !given.is_extern;
-	bool internal = ( ( given.is_static || ( types_is_const ( t.types, type ) && !given.is_extern && !given.is_inline ) ) && !given.is_extern_c && named.scope < 0 && !given.is_member ) || ( !given.is_extern_c && scopes_internal ( t, scope ) );
+	bool internal = ( ( given.is_static || ( types_is_const ( t.types, type ) && !given.is_extern && !given.is_inline ) ) && !given.is_extern_c && named.scope < 0 && !given.is_member ) || ( !given.is_extern_c && ( linkage_internal_scope ( t, scope ) || linkage_internal_type ( t, type ) ) );
 	int32_t index = existing;
 
 	if ( index < 0 ) {
@@ -266,7 +267,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		}
 
 		t.module.symbols [ symbol ].local = internal;
-		t.module.symbols [ symbol ].shared = !internal && ( given.is_inline || ( given.is_member && !given.is_extern ) );
+		t.module.symbols [ symbol ].shared = !internal && ( given.is_inline || ( given.is_member && ( !given.is_extern || scopes_templated ( t, scopes_record_of ( t, scope ) ) ) ) );
 
 		if ( given.is_thread_local )
 			t.module.symbols [ symbol ].kind = ir_symbol_kind::THREAD;

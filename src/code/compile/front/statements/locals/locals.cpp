@@ -6,6 +6,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/unary/unary.h"
 #include "code/compile/front/guides/guides.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/statements/bindings/bindings.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
@@ -195,6 +196,9 @@ void code::statements_declaration ( translation& t ) {
 		if ( given.is_typedef ) {
 
 			int32_t made = scopes_declare ( t, t.current, named.name, symbol_kind::TYPE );
+
+			if ( given.defined_type )
+				linkage_name_type ( t, named.type, named.name );
 
 			t.symbols [ made ].type = named.type;
 

@@ -1,4 +1,5 @@
 #include "code/compile/front/rtti/rtti.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -96,7 +97,7 @@ int32_t code::rtti_descriptor ( translation& t, int32_t type ) {
 	stock::writer name;
 	stock::writer shown;
 	bool fresh = false;
-	bool internal = types_is_record ( t.types, plain ) && scopes_internal ( t, t.records [ types_at ( t.types, plain ).entity ].scope );
+	bool internal = linkage_internal_type ( t, plain );
 
 	mangle_descriptor_name ( t, plain, inner );
 	name.add ( "??_R0" ).add ( inner.get ( ), inner.size ( ) ).add ( "@8" );
@@ -177,7 +178,7 @@ int32_t code::rtti_hierarchy ( translation& t, int32_t record_index ) {
 	stock::writer name;
 	stock::writer shown;
 	bool fresh = false;
-	bool internal = scopes_internal ( t, t.records [ record_index ].scope );
+	bool internal = linkage_internal_record ( t, record_index );
 
 	mangle_class ( t, record_index, type_name );
 	name.add ( "??_R3" ).add ( type_name.get ( ), type_name.size ( ) ).letter ( '8' );
@@ -270,7 +271,7 @@ int32_t code::rtti_base ( translation& t, const rtti_class& one, int32_t holder 
 	stock::writer name;
 	stock::writer shown;
 	bool fresh = false;
-	bool internal = scopes_internal ( t, t.records [ one.record ].scope );
+	bool internal = linkage_internal_record ( t, one.record );
 
 	mangle_class ( t, one.record, type_name );
 	name.add ( "??_R1" );
@@ -309,7 +310,7 @@ int32_t code::rtti_locator ( translation& t, int32_t record_index, int32_t k ) {
 	stock::writer name;
 	stock::writer shown;
 	bool fresh = false;
-	bool internal = scopes_internal ( t, t.records [ record_index ].scope );
+	bool internal = linkage_internal_record ( t, record_index );
 	int64_t offset = k >= 0 ? t.records [ record_index ].table_offsets [ k ] : t.records [ record_index ].vfptr;
 
 	mangle_table ( t, record_index, offset, "??_R4", '6', name );

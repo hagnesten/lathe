@@ -2,6 +2,7 @@
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
@@ -81,6 +82,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 	made.underlying = underlying;
 	made.place = place;
 	made.type = types_enum ( t.types, index );
+	made.ordinal = linkage_ordinal ( t, t.current, place );
 
 	int32_t members = scopes_add ( t, scope_kind::ENUM, t.current, name, -1 );
 

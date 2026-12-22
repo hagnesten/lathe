@@ -404,6 +404,68 @@ void tests::link_makes_a_program_that_runs ( check& report ) {
 
 }
 
+void tests::link_keeps_same_named_types_apart ( check& report ) {
+
+	const char* shared =
+		"template < class type > struct counter {\n\tstatic int total;\n\tint add ( type one ) {\n\t\ttotal += one.value ( );\n\t\treturn total;\n\t}\n};\n"
+		"template < class type > int counter < type >::total = 0;\n"
+		"template < class type > int stored = type::number;\n"
+		"template < class call > __declspec ( noinline ) int ask ( call one ) {\n\tstatic int asked;\n\tasked++;\n\treturn one ( ) * 10 + asked;\n}\n"
+		"template < class type > struct shape {\n\tvirtual int sides ( ) {\n\t\treturn type::number;\n\t}\n};\n"
+		"struct five {\n\tint value ( ) {\n\t\treturn 5;\n\t}\n};\n"
+		"inline int together ( ) {\n\tstruct local {\n\t\tint value ( ) {\n\t\t\treturn 3;\n\t\t}\n\t};\n\tcounter < local > one;\n\tauto step = [ ] {\n\t\tstatic int steps;\n\t\treturn ++steps;\n\t};\n\treturn one.add ( local { } ) * 10 + step ( );\n}\n"
+		"typedef struct {\n\tint value;\n} plain;\n"
+		"int read ( plain* one );\n"
+		"namespace {\n\tstruct hidden {\n\t\tstatic constexpr int number = NUMBER;\n\t\tint value ( ) {\n\t\t\treturn NUMBER;\n\t\t}\n\t};\n}\n"
+		"static int inside ( ) {\n\tstruct local {\n\t\tint value ( ) {\n\t\t\treturn NUMBER * 2;\n\t\t}\n\t};\n\tcounter < local > one;\n\treturn one.add ( local { } );\n}\n"
+		"void NAME ( int* out ) {\n\tcounter < hidden > one;\n\tshape < hidden > solid;\n\tshape < hidden >* held = &solid;\n"
+		"\tout [ 0 ] = one.add ( hidden { } );\n\tout [ 1 ] = inside ( );\n\tout [ 2 ] = ask ( [ ] { return NUMBER; } );\n\tout [ 3 ] = held->sides ( );\n\tout [ 4 ] = stored < hidden >;\n"
+		"\tout [ 5 ] = together ( );\n\tcounter < five > both;\n\tout [ 6 ] = both.add ( five { } );\n}\n";
+	const char* rest =
+		"int read ( plain* one ) {\n\treturn one->value;\n}\n"
+		"void first ( int* out );\n"
+		"int main ( ) {\n\tint out [ 28 ];\n\tint right [ 28 ] = { 1, 2, 11, 1, 1, 31, 5, 2, 4, 21, 2, 2, 62, 10, 2, 4, 12, 1, 1, 93, 15, 4, 8, 22, 2, 2, 124, 20 };\n\tplain one = { 7 };\n"
+		"\tfirst ( out );\n\tsecond ( out + 7 );\n\tfirst ( out + 14 );\n\tsecond ( out + 21 );\n\n\tfor ( int i = 0; i < 28; i++ )\n\t\tif ( out [ i ] != right [ i ] )\n\t\t\treturn i + 1;\n\n\treturn read ( &one ) == 7 ? 100 : 99;\n}\n";
+	stock::writer first;
+	stock::writer second;
+	stock::list < code::coff_object > objects;
+
+	first.add ( "#define NUMBER 1\n#define NAME first\n" ).add ( shared ).add ( "int use ( plain* one ) {\n\treturn read ( one );\n}\n" );
+	second.add ( "#define NUMBER 2\n#define NAME second\n" ).add ( shared ).add ( rest );
+
+	if ( link_compile ( first.get ( ), "first.cpp", objects.emplace ( ), report ) && link_compile ( second.get ( ), "second.cpp", objects.emplace ( ), report ) )
+		link_runs ( report, objects, "apart.exe", 100, "types that only share a name keep their own code, tables and variables, and types two files really share have one of each" );
+
+}
+
+void tests::link_runs ( check& report, const stock::list < code::coff_object >& objects, const char* name, int32_t expected, const char* what ) {
+
+	code::link_options options;
+	code::problems problems;
+	code::coff_object start;
+	stock::list < uint8_t > image;
+	stock::text root;
+
+	options.kind = code::link_kind::EXECUTABLE;
+	options.output = stock::text ( name );
+
+	if ( !report.expect ( code::start_make ( options, start, problems ), link_problems_text ( problems ).get ( ) ) || !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
+		return;
+
+	if ( !link_windows ( report ) || !report.expect ( os::folder_temp_make ( "lathe-link", root ) == os::file_error::NONE, "a temporary folder" ) )
+		return;
+
+	os::process child;
+	os::spawn_settings settings;
+
+	settings.program = stock::path_join ( root, name );
+
+	if ( report.expect ( link_write ( settings.program, image ) && child.start ( settings ) && child.wait ( 30000000000ll ), "the program runs and ends" ) )
+		report.same ( child.exit_code ( ), expected, what );
+
+	os::folder_remove_tree ( root );
+
+}
 void tests::link_imports_from_system_libraries ( check& report ) {
 
 	if ( !link_windows ( report ) )
@@ -895,6 +957,7 @@ void tests::compile_link_tests ( suite& into ) {
 	into.add ( "archives_read_members_and_import_entries", archives_read_members_and_import_entries );
 	into.add ( "link_makes_a_dll_the_system_loads", link_makes_a_dll_the_system_loads );
 	into.add ( "link_makes_a_program_that_runs", link_makes_a_program_that_runs );
+	into.add ( "link_keeps_same_named_types_apart", link_keeps_same_named_types_apart );
 	into.add ( "link_imports_from_system_libraries", link_imports_from_system_libraries );
 	into.add ( "link_reads_clang_objects_and_lld_reads_ours", link_reads_clang_objects_and_lld_reads_ours );
 	into.add ( "link_joins_clang_cpp_by_msvc_names", link_joins_clang_cpp_by_msvc_names );

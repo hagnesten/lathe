@@ -1,6 +1,8 @@
 #include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/declarations/special/special.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "stock/codecs/hex/hex.h"
 
 void code::mangle_number ( int64_t value, stock::writer& out ) {
 
@@ -101,6 +103,17 @@ bool code::mangle_operator ( const translation& t, int32_t name, stock::writer& 
 
 }
 
+void code::mangle_unit ( const translation& t, mangle_state& state, stock::writer& out ) {
+
+	const stock::text& path = t.source.files [ t.source.main_file ].path;
+	uint32_t key = static_cast < uint32_t > ( ir_name_key ( path.get ( ), path.size ( ) ) );
+	stock::writer made;
+
+	made.add ( "?A0x" ).add ( stock::hex_write ( &key, 4 ).get ( ) );
+	mangle_piece ( state, made.get ( ), made.size ( ), out );
+
+}
+
 void code::mangle_scope ( translation& t, mangle_state& state, int32_t scope, stock::writer& out ) {
 
 	for ( int32_t walk = scope; walk > ENTITIES_GLOBAL_SCOPE; walk = t.scopes [ walk ].parent ) {
@@ -111,26 +124,57 @@ void code::mangle_scope ( translation& t, mangle_state& state, int32_t scope, st
 
 			mangle_record_name ( t, state, one.entity, out );
 
+		} else if ( one.internal ) {
+
+			mangle_unit ( t, state, out );
+
 		} else if ( one.kind == scope_kind::NAMESPACE && one.name >= 0 ) {
 
 			mangle_piece ( state, names_letters ( t.names, one.name ), names_size ( t.names, one.name ), out );
 
-		} else if ( one.kind == scope_kind::NAMESPACE ) {
 
-			mangle_piece ( state, "?A0x4c617468", 12, out );
 
 		} else if ( one.kind == scope_kind::PARAMETERS || one.kind == scope_kind::BLOCK ) {
 
-			stock::writer local;
+			const ir_symbol& holder = t.module.symbols [ t.functions [ linkage_function ( t, walk ) ].symbol ];
 
-			local.add ( "?local" ).number ( walk );
-			mangle_piece ( state, local.get ( ), local.size ( ), out );
+			if ( holder.local )
+				mangle_unit ( t, state, out );
+
+			out.add ( "?1?" ).add ( holder.name.get ( ), holder.name.size ( ) ).letter ( '@' );
+
+			return;
 
 		}
 
 	}
 
 	out.letter ( '@' );
+
+}
+
+void code::mangle_type_name ( translation& t, mangle_state& state, int32_t name, int32_t scope, int32_t place, int32_t ordinal, bool is_lambda, stock::writer& out ) {
+
+	int32_t function_index = linkage_function ( t, scope );
+	const code::scope& holder = t.scopes [ scope ];
+	int32_t start = function_index >= 0 ? t.functions [ function_index ].body_first : holder.kind == scope_kind::RECORD ? t.records [ holder.entity ].place : 0;
+	stock::writer made;
+
+	if ( is_lambda || name < 0 )
+		made.add ( is_lambda ? "<lambda_" : "<unnamed-type-" ).number ( place - start );
+	else
+		made.add ( names_letters ( t.names, name ), names_size ( t.names, name ) );
+
+	if ( function_index >= 0 && !is_lambda && name >= 0 )
+		made.letter ( '.' ).number ( place - start );
+
+	if ( ordinal > 0 )
+		made.letter ( '.' ).number ( ordinal );
+
+	if ( is_lambda || name < 0 )
+		made.letter ( '>' );
+
+	mangle_piece ( state, made.get ( ), made.size ( ), out );
 
 }
 
@@ -149,18 +193,7 @@ void code::mangle_record_name ( translation& t, mangle_state& state, int32_t rec
 
 	}
 
-	if ( one.is_lambda || one.name < 0 ) {
-
-		stock::writer made;
-
-		made.add ( one.is_lambda ? "<lambda_" : "<unnamed-type-" ).number ( record_index ).letter ( '>' );
-		mangle_piece ( state, made.get ( ), made.size ( ), out );
-
-		return;
-
-	}
-
-	mangle_piece ( state, names_letters ( t.names, one.name ), names_size ( t.names, one.name ), out );
+	mangle_type_name ( t, state, one.name, one.scope, one.place, one.ordinal, one.is_lambda, out );
 
 }
 
@@ -404,18 +437,7 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 
 			out.add ( "W4" );
 
-			if ( holder.name >= 0 ) {
-
-				mangle_piece ( state, names_letters ( t.names, holder.name ), names_size ( t.names, holder.name ), out );
-
-			} else {
-
-				stock::writer made;
-
-				made.add ( "<unnamed-enum-" ).number ( one.entity ).letter ( '>' );
-				mangle_piece ( state, made.get ( ), made.size ( ), out );
-
-			}
+			mangle_type_name ( t, state, holder.name, scope, holder.place, holder.ordinal, false, out );
 
 			mangle_scope ( t, state, scope, out );
 

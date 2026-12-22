@@ -2,6 +2,7 @@
 #include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -419,7 +420,7 @@ int32_t code::calls_vtable ( translation& t, int32_t record_index ) {
 	}
 
 	stock::list < int32_t > slots = t.records [ record_index ].slots;
-	bool internal = scopes_internal ( t, t.records [ record_index ].scope );
+	bool internal = linkage_internal_record ( t, record_index );
 
 	t.records [ record_index ].vtable = symbol;
 	t.module.symbols [ symbol ].defined = true;
@@ -823,7 +824,7 @@ void code::calls_link_name ( translation& t, int32_t function_index, stock::writ
 
 	}
 
-	if ( ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) ) || one.made == function_made::STATIC_DESTROY || one.made == function_made::GLOBAL_START ) {
+	if ( ( one.flags & FUNCTION_INTERNAL ) || one.made == function_made::STATIC_DESTROY || one.made == function_made::GLOBAL_START ) {
 
 		calls_mangle ( t, function_index, out );
 
@@ -898,11 +899,11 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index ) {
 	calls_link_name ( t, function_index, name );
 
 	const function& one = t.functions [ function_index ];
-	int32_t symbol = ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) ) ? -1 : ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
+	int32_t symbol = ( one.flags & FUNCTION_INTERNAL ) ? -1 : ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
 
 	if ( symbol < 0 ) {
 
-		if ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) ) {
+		if ( one.flags & FUNCTION_INTERNAL ) {
 
 			name.add ( "@" ).number ( t.strings );
 			shown.add ( "@" ).number ( t.strings++ );
@@ -921,7 +922,7 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index ) {
 
 	ir_symbol& made = t.module.symbols [ symbol ];
 
-	made.local = ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) ) != 0;
+	made.local = ( one.flags & FUNCTION_INTERNAL ) != 0;
 	made.shared = ( one.flags & FUNCTION_INLINE ) != 0 && !made.local;
 	made.firm = made.firm || !t.soft;
 	made.exported = ( one.flags & FUNCTION_EXPORT ) != 0;

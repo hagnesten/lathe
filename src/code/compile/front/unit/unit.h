@@ -217,6 +217,7 @@ namespace code {
 		stock::list < template_entry > templates;
 		stock::lookup instances;
 		stock::lookup strings_seen;
+		stock::lookup local_types;
 		int32_t current = 0;
 		ir_module module;
 		stock::list < emission > emissions;

@@ -4,6 +4,7 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/declarations/templated/templated.h"
 #include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -118,8 +119,15 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.marks.flags & READ_NO_BUILTIN )
 		flags |= FUNCTION_NO_BUILTIN;
 
-	if ( ( given.is_static && record < 0 ) || ( !given.is_extern_c && scopes_internal ( t, record >= 0 ? t.records [ record ].scope : named.scope >= 0 ? named.scope : t.current ) ) )
+	if ( ( given.is_static && record < 0 ) || ( !given.is_extern_c && ( linkage_internal_scope ( t, record >= 0 ? t.records [ record ].members : scope ) || linkage_internal_type ( t, named.type ) ) ) )
 		flags |= FUNCTION_INTERNAL;
+
+	if ( instantiating && linkage_internal_arguments ( t, t.types.arguments.data ( ) + t.instantiating_first, t.instantiating_count ) )
+		flags |= FUNCTION_INTERNAL;
+
+	if ( specializing && linkage_internal_arguments ( t, named.arguments.data ( ), named.arguments.count ( ) ) )
+		flags |= FUNCTION_INTERNAL;
+
 
 	if ( ( given.is_static || dynamic_is_allocation ( t, named.name ) ) && record >= 0 )
 		flags |= FUNCTION_STATIC;

@@ -8,6 +8,7 @@
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/guides/guides.h"
+#include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/declarations/templated/templated.h"
@@ -230,6 +231,10 @@ void code::declarations_one ( translation& t, bool member ) {
 		if ( given.is_typedef ) {
 
 			int32_t made = scopes_declare ( t, t.current, named.name, symbol_kind::TYPE );
+
+			if ( given.defined_type )
+				linkage_name_type ( t, named.type, named.name );
+
 
 			t.symbols [ made ].type = named.type;
 
