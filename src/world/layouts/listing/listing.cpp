@@ -4,6 +4,8 @@
 #include "world/layouts/hearing/hearing.h"
 #include "world/layouts/physics/physics.h"
 #include "world/layouts/navigation/navigation.h"
+#include "world/layouts/animation_2d/animation_2d.h"
+#include "world/layouts/network/network.h"
 
 constinit const world::type_row world::listing_rows [ ] = {
 
@@ -33,7 +35,17 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::nav_mesh_3d, nav_mesh_3d ),
 	ROWS_TYPE ( lathe::nav_agent_3d, nav_agent_3d ),
 	ROWS_TYPE ( lathe::nav_area_3d, nav_area_3d ),
-	ROWS_TYPE ( lathe::nav_link_3d, nav_link_3d )
+	ROWS_TYPE ( lathe::nav_link_3d, nav_link_3d ),
+	ROWS_TYPE ( lathe::bone_2d, bone_2d ),
+	ROWS_TYPE ( lathe::skin_2d, skin_2d ),
+	ROWS_TYPE ( lathe::ik_2d, ik_2d ),
+	ROWS_TYPE ( lathe::clip_2d, clip_2d ),
+	ROWS_TYPE ( lathe::animator_2d, animator_2d ),
+	ROWS_TYPE ( lathe::animation_event_2d, animation_event_2d, .role = type_role::EVENT ),
+	ROWS_TYPE ( lathe::net_entity, net_entity, .replicated = true ),
+	ROWS_TYPE ( lathe::net_input, net_input ),
+	ROWS_TYPE ( lathe::network, network, .role = type_role::RESOURCE ),
+	ROWS_TYPE ( lathe::net_peer, net_peer, .role = type_role::EVENT )
 
 };
 

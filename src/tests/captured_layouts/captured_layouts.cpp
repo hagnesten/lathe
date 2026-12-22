@@ -372,7 +372,7 @@ network resource tick size 32 align 8 layout fac682ccd265cadc defaults 1680215e0
 	delay float32 at 20 count 1
 	clients int32 at 24 count 1
 	corrections uint32 at 28 count 1
-net_peer event tick size 8 align 4 layout b90db1f973cc8540 defaults 73897decaa459fa1
+net_peer event tick size 8 align 4 layout b90db1f973cc8540 defaults decde6756aa8056d
 	slot int32 at 0 count 1
 	joined boolean at 4 count 1
 skeleton_3d component tick size 40 align 8 layout e582f6138ce086be defaults 4176772a685f5854 handles

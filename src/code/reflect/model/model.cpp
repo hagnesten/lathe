@@ -613,6 +613,27 @@ void code::model_builtins ( model& into ) {
 
 	into.types.push ( stock::move ( gradient ) );
 
+	model_type moment;
+	const char* moment_fields [ 4 ] = { "action", "down", "fraction", "look" };
+
+	moment.name = stock::text ( "lathe::input_event" );
+	moment.register_name = stock::text ( "input_event" );
+	moment.role = model_role::VALUE;
+	moment.builtin = true;
+
+	for ( int32_t f = 0; f < 4; f++ ) {
+
+		model_field field;
+
+		field.name = stock::text ( moment_fields [ f ] );
+		field.kind = f < 2 ? model_kind::UINT32 : f == 2 ? model_kind::FLOAT32 : model_kind::RECORD;
+		field.record = f == 3 ? 0 : MODEL_NONE;
+		moment.fields.push ( stock::move ( field ) );
+
+	}
+
+	into.types.push ( stock::move ( moment ) );
+
 	const char* components [ 6 ] = { "position", "rotation", "scale", "position_2d", "rotation_2d", "scale_2d" };
 	const int32_t records [ 6 ] = { 5, 3, 1, 4, -1, 0 };
 
@@ -686,8 +707,6 @@ void code::model_builtins ( model& into ) {
 	}
 
 	model_builtins_listed ( into );
-	model_builtins_animation ( into );
-	model_builtins_network ( into );
 	model_builtins_skeletal ( into );
 	model_builtins_mixing ( into );
 
@@ -773,91 +792,9 @@ void code::model_builtins_mixing ( model& into ) {
 
 }
 
-void code::model_builtins_animation ( model& into ) {
-
-	const char* names [ 6 ] = { "bone_2d", "skin_2d", "ik_2d", "clip_2d", "animator_2d", "animation_event_2d" };
-	const char* members [ 6 ] [ 8 ] = {
-		{ "length", "rest_position", "rest_angle", "rest_scale", "", "", "", "" },
-		{ "bones", "weights", "binds", "columns", "rows", "", "", "" },
-		{ "target", "kind", "chain", "iterations", "weight", "order", "flip", "" },
-		{ "tracks", "names", "length", "rate", "loop", "", "", "" },
-		{ "clip", "next", "time", "speed", "next_time", "fade", "faded", "playing" },
-		{ "who", "clip", "key", "time", "", "", "", "" }
-	};
-	const char* shapes [ 6 ] = { "fvfv", "Exxuu", "euuufib", "xtffb", "eefffffb", "eeuf" };
-
-	for ( int32_t t = 0; t < 6; t++ ) {
-
-		model_type made;
-
-		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
-		made.register_name = stock::text ( names [ t ] );
-		made.role = t == 5 ? model_role::EVENT : model_role::COMPONENT;
-		made.builtin = true;
-
-		for ( int32_t f = 0; f < 8 && members [ t ] [ f ] [ 0 ]; f++ ) {
-
-			model_field field;
-			char kind = shapes [ t ] [ f ];
-
-			field.name = stock::text ( members [ t ] [ f ] );
-			field.kind = kind == 'f' ? model_kind::FLOAT32 : kind == 'i' ? model_kind::INT32 : kind == 'u' ? model_kind::UINT32 : kind == 'b' ? model_kind::BOOLEAN : kind == 't' ? model_kind::TEXT : kind == 'x' ? model_kind::BUFFER : kind == 'e' || kind == 'E' ? model_kind::ENTITY : model_kind::RECORD;
-			field.count = kind == 'E' ? MODEL_SKIN_BONES : 1;
-			field.record = kind == 'v' ? 0 : MODEL_NONE;
-			made.fields.push ( stock::move ( field ) );
-
-		}
-
-		into.types.push ( stock::move ( made ) );
-
-	}
-
-}
-
-void code::model_builtins_network ( model& into ) {
-
-	const char* names [ 5 ] = { "input_event", "net_entity", "net_input", "network", "net_peer" };
-	const char* members [ 5 ] [ 7 ] = {
-		{ "action", "down", "fraction", "look", "", "", "" },
-		{ "id", "owner", "priority", "distance", "", "", "" },
-		{ "move", "look", "buttons", "pressed", "event_count", "events", "" },
-		{ "slot", "role", "server_tick", "rtt", "delay", "clients", "corrections" },
-		{ "slot", "joined", "", "", "", "", "" }
-	};
-	const char* shapes [ 5 ] = { "uufw","uiff", "wwuuuE", "iulffiu", "ib" };
-
-	for ( int32_t t = 0; t < 5; t++ ) {
-
-		model_type made;
-
-		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
-		made.register_name = stock::text ( names [ t ] );
-		made.role = t == 0 ? model_role::VALUE : t == 3 ? model_role::RESOURCE : t == 4 ? model_role::EVENT : model_role::COMPONENT;
-		made.replicated = t == 1;
-		made.builtin = true;
-
-		for ( int32_t f = 0; f < 7 && members [ t ] [ f ] [ 0 ]; f++ ) {
-
-			model_field field;
-			char letter = shapes [ t ] [ f ];
-
-			field.name = stock::text ( members [ t ] [ f ] );
-			field.kind = letter == 'u' ? model_kind::UINT32 : letter == 'i' ? model_kind::INT32 : letter == 'f' ? model_kind::FLOAT32 : letter == 'l' ? model_kind::INT64 : letter == 'b' ? model_kind::BOOLEAN : model_kind::RECORD;
-			field.record = letter == 'w' ? 0 : letter == 'E' ? model_find_type ( into, stock::text ( "lathe::input_event" ), stock::text ( ) ) : MODEL_NONE;
-			field.count = letter == 'E' ? LATHE_INPUT_EVENTS : 1;
-			made.fields.push ( stock::move ( field ) );
-
-		}
-
-		into.types.push ( stock::move ( made ) );
-
-	}
-
-}
-
 void code::model_builtins_listed ( model& into ) {
 
-	const world::type_slot values [ 7 ] = { &world::type_registry::vector2, &world::type_registry::vector3, &world::type_registry::vector4, &world::type_registry::quaternion, &world::type_registry::vector2d, &world::type_registry::vector3d, &world::type_registry::gradient };
+	const world::type_slot values [ 8 ] = { &world::type_registry::vector2, &world::type_registry::vector3, &world::type_registry::vector4, &world::type_registry::quaternion, &world::type_registry::vector2d, &world::type_registry::vector3d, &world::type_registry::gradient, &world::type_registry::input_event };
 
 	for ( int32_t t = 0; t < world::listing_count; t++ ) {
 
@@ -888,7 +825,7 @@ void code::model_builtins_listed ( model& into ) {
 			field.kind = static_cast < model_kind > ( listed.shape.kind );
 			field.count = listed.shape.count;
 
-			for ( int32_t v = 0; v < 7; v++ )
+			for ( int32_t v = 0; v < 8; v++ )
 				if ( listed.shape.record == values [ v ] )
 					field.record = v;
 

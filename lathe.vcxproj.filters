@@ -2965,6 +2965,9 @@
     <Filter Include="src\world\layouts">
       <UniqueIdentifier>{DE38CF71-A7AA-DE3A-F8ED-827DE958C5B9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\layouts\animation_2d">
+      <UniqueIdentifier>{6DF8BB4D-50E4-F89B-84A0-EB97B5AF48CD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\layouts\drawing">
       <UniqueIdentifier>{9EFCCF95-C4F7-C4C0-EF82-60634BFE439C}</UniqueIdentifier>
     </Filter>
@@ -2979,6 +2982,9 @@
     </Filter>
     <Filter Include="src\world\layouts\navigation">
       <UniqueIdentifier>{19375463-F3BA-B3B2-30B3-8A2A7DFEE0B1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\layouts\network">
+      <UniqueIdentifier>{16E5A17D-CB94-4382-F407-613F593E6BB7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\layouts\own">
       <UniqueIdentifier>{B3962033-A840-20BB-7758-59AA6D24814F}</UniqueIdentifier>
@@ -8273,6 +8279,9 @@
     <ClInclude Include="src\world\events\events.h">
       <Filter>src\world\events</Filter>
     </ClInclude>
+    <ClInclude Include="src\world\layouts\animation_2d\animation_2d.h">
+      <Filter>src\world\layouts\animation_2d</Filter>
+    </ClInclude>
     <ClInclude Include="src\world\layouts\drawing\drawing.h">
       <Filter>src\world\layouts\drawing</Filter>
     </ClInclude>
@@ -8287,6 +8296,9 @@
     </ClInclude>
     <ClInclude Include="src\world\layouts\navigation\navigation.h">
       <Filter>src\world\layouts\navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\network\network.h">
+      <Filter>src\world\layouts\network</Filter>
     </ClInclude>
     <ClInclude Include="src\world\layouts\own\own.h">
       <Filter>src\world\layouts\own</Filter>

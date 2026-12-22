@@ -379,8 +379,6 @@ void world::types_builtin ( type_registry& registry ) {
 	types_add ( registry, stock::move ( moment ), registry.input_event, why );
 	types_builtin_components ( registry );
 	types_builtin_listed ( registry );
-	types_builtin_animation ( registry );
-	types_builtin_network ( registry );
 	types_builtin_skeletal ( registry );
 	types_builtin_mixing ( registry );
 
@@ -484,203 +482,6 @@ void world::types_builtin_mixing ( type_registry& registry ) {
 	types_put_float ( deep.defaults, 12, 1.0f );
 	types_put_float ( deep.defaults, 16, 0.5f );
 	types_add ( registry, stock::move ( deep ), registry.depth_3d, why );
-
-}
-
-void world::types_builtin_network ( type_registry& registry ) {
-
-	stock::text why;
-	type_record entity;
-
-	entity.name = stock::text ( "net_entity" );
-	entity.size = TYPES_NET_ENTITY_SIZE;
-	entity.align = 4;
-	entity.replicated = true;
-	entity.fields.push ( field_make ( "id", field_kind::UINT32, 0 ) );
-	entity.fields.push ( field_make ( "owner", field_kind::INT32, 4 ) );
-	entity.fields.push ( field_make ( "priority", field_kind::FLOAT32, 8 ) );
-	entity.fields.push ( field_make ( "distance", field_kind::FLOAT32, 12 ) );
-	entity.fields [ 2 ].replicate = TYPES_REPLICATE_OFF;
-	entity.fields [ 3 ].replicate = TYPES_REPLICATE_OFF;
-	entity.defaults.fill ( TYPES_NET_ENTITY_SIZE, 0 );
-	entity.defaults [ 4 ] = 0xFF;
-	entity.defaults [ 5 ] = 0xFF;
-	entity.defaults [ 6 ] = 0xFF;
-	entity.defaults [ 7 ] = 0xFF;
-	types_put_float ( entity.defaults, 8, 1.0f );
-	types_add ( registry, stock::move ( entity ), registry.net_entity, why );
-
-	type_record input;
-
-	input.name = stock::text ( "net_input" );
-	input.size = TYPES_NET_INPUT_SIZE;
-	input.align = 4;
-	input.fields.push ( field_make ( "move", field_kind::RECORD, 0, 1, registry.vector2 ) );
-	input.fields.push ( field_make ( "look", field_kind::RECORD, 8, 1, registry.vector2 ) );
-	input.fields.push ( field_make ( "buttons", field_kind::UINT32, 16 ) );
-	input.fields.push ( field_make ( "pressed", field_kind::UINT32, 20 ) );
-	input.fields.push ( field_make ( "event_count", field_kind::UINT32, 24 ) );
-	input.fields.push ( field_make ( "events", field_kind::RECORD, 28, TYPES_INPUT_EVENTS, registry.input_event ) );
-	types_add ( registry, stock::move ( input ), registry.net_input, why );
-
-	type_record network;
-
-	network.name = stock::text ( "network" );
-	network.role = type_role::RESOURCE;
-	network.size = TYPES_NETWORK_SIZE;
-	network.align = 8;
-	network.fields.push ( field_make ( "slot", field_kind::INT32, 0 ) );
-	network.fields.push ( field_make ( "role", field_kind::UINT32, 4 ) );
-	network.fields.push ( field_make ( "server_tick", field_kind::INT64, 8 ) );
-	network.fields.push ( field_make ( "rtt", field_kind::FLOAT32, 16 ) );
-	network.fields.push ( field_make ( "delay", field_kind::FLOAT32, 20 ) );
-	network.fields.push ( field_make ( "clients", field_kind::INT32, 24 ) );
-	network.fields.push ( field_make ( "corrections", field_kind::UINT32, 28 ) );
-	network.defaults.fill ( TYPES_NETWORK_SIZE, 0 );
-	network.defaults [ 0 ] = 0xFF;
-	network.defaults [ 1 ] = 0xFF;
-	network.defaults [ 2 ] = 0xFF;
-	network.defaults [ 3 ] = 0xFF;
-	types_add ( registry, stock::move ( network ), registry.network, why );
-
-	type_record peer;
-
-	peer.name = stock::text ( "net_peer" );
-	peer.role = type_role::EVENT;
-	peer.size = TYPES_NET_PEER_SIZE;
-	peer.align = 4;
-	peer.fields.push ( field_make ( "slot", field_kind::INT32, 0 ) );
-	peer.fields.push ( field_make ( "joined", field_kind::BOOLEAN, 4 ) );
-	types_add ( registry, stock::move ( peer ), registry.net_peer, why );
-
-	const int32_t moving [ 6 ] = { registry.position, registry.rotation, registry.scale, registry.position_2d, registry.rotation_2d, registry.scale_2d };
-	const float steps [ 6 ] = { 0.001f, 0.0f, 0.0f, 0.001f, 0.0001f, 0.0f };
-
-	for ( int32_t i = 0; i < 6; i++ ) {
-
-		if ( moving [ i ] < 0 )
-			continue;
-
-		type_record& record = registry.types [ moving [ i ] ];
-
-		record.replicated = true;
-
-		for ( field_record& field : record.fields )
-			field.step = steps [ i ];
-
-	}
-
-}
-
-void world::types_builtin_animation ( type_registry& registry ) {
-
-	stock::text why;
-	uint32_t single = 1;
-	type_record bone;
-
-	bone.name = stock::text ( "bone_2d" );
-	bone.clock = type_clock::TICK;
-	bone.size = TYPES_BONE_2D_SIZE;
-	bone.align = 4;
-	bone.fields.push ( field_make ( "length", field_kind::FLOAT32, 0 ) );
-	bone.fields.push ( field_make ( "rest_position", field_kind::RECORD, 4, 1, registry.vector2 ) );
-	bone.fields.push ( field_make ( "rest_angle", field_kind::FLOAT32, 12 ) );
-	bone.fields.push ( field_make ( "rest_scale", field_kind::RECORD, 16, 1, registry.vector2 ) );
-	bone.defaults.fill ( TYPES_BONE_2D_SIZE, 0 );
-	types_put_float ( bone.defaults, 0, 1.0f );
-	types_put_float ( bone.defaults, 16, 1.0f );
-	types_put_float ( bone.defaults, 20, 1.0f );
-	types_add ( registry, stock::move ( bone ), registry.bone_2d, why );
-
-	type_record skin;
-
-	skin.name = stock::text ( "skin_2d" );
-	skin.clock = type_clock::TICK;
-	skin.size = TYPES_SKIN_2D_SIZE;
-	skin.align = 8;
-	skin.fields.push ( field_make ( "bones", field_kind::ENTITY, 0, TYPES_SKIN_BONES ) );
-	skin.fields.push ( field_make ( "weights", field_kind::BUFFER, 64 ) );
-	skin.fields.push ( field_make ( "binds", field_kind::BUFFER, 72 ) );
-	skin.fields.push ( field_make ( "columns", field_kind::UINT32, 80 ) );
-	skin.fields.push ( field_make ( "rows", field_kind::UINT32, 84 ) );
-	skin.defaults.fill ( TYPES_SKIN_2D_SIZE, 0 );
-	stock::bytes_copy ( skin.defaults.data ( ) + 80, &single, 4 );
-	stock::bytes_copy ( skin.defaults.data ( ) + 84, &single, 4 );
-	types_add ( registry, stock::move ( skin ), registry.skin_2d, why );
-
-	type_record reach;
-	uint32_t chain = 2;
-	uint32_t rounds = 10;
-
-	reach.name = stock::text ( "ik_2d" );
-	reach.clock = type_clock::TICK;
-	reach.size = TYPES_IK_2D_SIZE;
-	reach.align = 8;
-	reach.fields.push ( field_make ( "target", field_kind::ENTITY, 0 ) );
-	reach.fields.push ( field_make ( "kind", field_kind::UINT32, 8 ) );
-	reach.fields.back ( ).names.push ( stock::text ( "two_bone" ) );
-	reach.fields.back ( ).names.push ( stock::text ( "ccd" ) );
-	reach.fields.push ( field_make ( "chain", field_kind::UINT32, 12 ) );
-	reach.fields.push ( field_make ( "iterations", field_kind::UINT32, 16 ) );
-	reach.fields.push ( field_make ( "weight", field_kind::FLOAT32, 20 ) );
-	reach.fields.push ( field_make ( "order", field_kind::INT32, 24 ) );
-	reach.fields.push ( field_make ( "flip", field_kind::BOOLEAN, 28 ) );
-	reach.defaults.fill ( TYPES_IK_2D_SIZE, 0 );
-	stock::bytes_copy ( reach.defaults.data ( ) + 12, &chain, 4 );
-	stock::bytes_copy ( reach.defaults.data ( ) + 16, &rounds, 4 );
-	types_put_float ( reach.defaults, 20, 1.0f );
-	types_add ( registry, stock::move ( reach ), registry.ik_2d, why );
-
-	type_record clip;
-
-	clip.name = stock::text ( "clip_2d" );
-	clip.clock = type_clock::TICK;
-	clip.size = TYPES_CLIP_2D_SIZE;
-	clip.align = 8;
-	clip.fields.push ( field_make ( "tracks", field_kind::BUFFER, 0 ) );
-	clip.fields.push ( field_make ( "names", field_kind::TEXT, 8 ) );
-	clip.fields.push ( field_make ( "length", field_kind::FLOAT32, 16 ) );
-	clip.fields.push ( field_make ( "rate", field_kind::FLOAT32, 20 ) );
-	clip.fields.push ( field_make ( "loop", field_kind::BOOLEAN, 24 ) );
-	clip.defaults.fill ( TYPES_CLIP_2D_SIZE, 0 );
-	types_put_float ( clip.defaults, 16, 1.0f );
-	types_put_float ( clip.defaults, 20, 30.0f );
-	clip.defaults [ 24 ] = 1;
-	types_add ( registry, stock::move ( clip ), registry.clip_2d, why );
-
-	type_record animator;
-
-	animator.name = stock::text ( "animator_2d" );
-	animator.clock = type_clock::TICK;
-	animator.size = TYPES_ANIMATOR_2D_SIZE;
-	animator.align = 8;
-	animator.fields.push ( field_make ( "clip", field_kind::ENTITY, 0 ) );
-	animator.fields.push ( field_make ( "next", field_kind::ENTITY, 8 ) );
-	animator.fields.push ( field_make ( "time", field_kind::FLOAT32, 16 ) );
-	animator.fields.push ( field_make ( "speed", field_kind::FLOAT32, 20 ) );
-	animator.fields.push ( field_make ( "next_time", field_kind::FLOAT32, 24 ) );
-	animator.fields.push ( field_make ( "fade", field_kind::FLOAT32, 28 ) );
-	animator.fields.push ( field_make ( "faded", field_kind::FLOAT32, 32 ) );
-	animator.fields.push ( field_make ( "playing", field_kind::BOOLEAN, 36 ) );
-	animator.defaults.fill ( TYPES_ANIMATOR_2D_SIZE, 0 );
-	types_put_float ( animator.defaults, 20, 1.0f );
-	types_put_float ( animator.defaults, 28, 0.25f );
-	animator.defaults [ 36 ] = 1;
-	types_add ( registry, stock::move ( animator ), registry.animator_2d, why );
-
-	type_record heard;
-
-	heard.name = stock::text ( "animation_event_2d" );
-	heard.role = type_role::EVENT;
-	heard.clock = type_clock::TICK;
-	heard.size = TYPES_ANIMATION_EVENT_2D_SIZE;
-	heard.align = 8;
-	heard.fields.push ( field_make ( "who", field_kind::ENTITY, 0 ) );
-	heard.fields.push ( field_make ( "clip", field_kind::ENTITY, 8 ) );
-	heard.fields.push ( field_make ( "key", field_kind::UINT32, 16 ) );
-	heard.fields.push ( field_make ( "time", field_kind::FLOAT32, 20 ) );
-	heard.defaults.fill ( TYPES_ANIMATION_EVENT_2D_SIZE, 0 );
-	types_add ( registry, stock::move ( heard ), registry.animation_event_2d, why );
 
 }
 
@@ -993,6 +794,18 @@ void world::types_builtin_components ( type_registry& registry ) {
 
 	name.fields.push ( field_make ( "value", field_kind::TEXT, 0 ) );
 	types_add ( registry, stock::move ( name ), registry.name, why );
+
+	const int32_t moving [ 6 ] = { registry.position, registry.rotation, registry.scale, registry.position_2d, registry.rotation_2d, registry.scale_2d };
+	const float steps [ 6 ] = { 0.001f, 0.0f, 0.0f, 0.001f, 0.0001f, 0.0f };
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+
+		type_record& record = registry.types [ moving [ i ] ];
+
+		record.replicated = true;
+		record.fields [ 0 ].step = steps [ i ];
+
+	}
 
 }
 

@@ -1818,11 +1818,13 @@ HEADERS = \
 	src/world/commands/commands.h \
 	src/world/entities/entities.h \
 	src/world/events/events.h \
+	src/world/layouts/animation_2d/animation_2d.h \
 	src/world/layouts/drawing/drawing.h \
 	src/world/layouts/drawing_2d/drawing_2d.h \
 	src/world/layouts/hearing/hearing.h \
 	src/world/layouts/listing/listing.h \
 	src/world/layouts/navigation/navigation.h \
+	src/world/layouts/network/network.h \
 	src/world/layouts/own/own.h \
 	src/world/layouts/physics/physics.h \
 	src/world/layouts/rows/rows.h \
