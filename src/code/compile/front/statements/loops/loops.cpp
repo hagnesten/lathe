@@ -298,6 +298,15 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 	}
 
 	const type_entry shape = types_at ( t.types, types_unqualified ( t.types, range.type ) );
+
+	if ( shape.kind == type_kind::RECORD && !scopes_complete ( t, range.type, place ) ) {
+
+		statements_one ( t );
+
+		return;
+
+	}
+
 	int32_t begin_variable = -1;
 	int32_t end_variable = -1;
 	bool pointers = false;
@@ -314,9 +323,6 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 	} else if ( shape.kind == type_kind::RECORD ) {
 
 		operand object = convert_address ( t, range );
-
-		if ( !range.lvalue && range.kind == operand_kind::ADDRESS )
-			object.lvalue = true;
 
 		object.lvalue = true;
 

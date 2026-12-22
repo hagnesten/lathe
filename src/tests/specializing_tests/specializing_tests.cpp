@@ -106,11 +106,15 @@ void tests::class_instances_wait_until_they_are_needed ( check& report ) {
 		template < class type > struct node { node* next; later < node >* owner; type value; };
 		template <> struct node < char > { int value; };
 		later < int > made ( int value ) { return { value }; }
+		template < class type > struct walked { type kept [ 3 ]; const type* begin ( ) const { return kept; } const type* end ( ) const { return kept + 3; } };
+		int summed ( const walked < int >* from ) { int sum = 0; for ( int one : *from ) sum += one; return sum; }
 		int failed ( ) {
 			node < int > last { nullptr, nullptr, 3 };
 			node < int > first { &last, nullptr, 4 };
 			held = nullptr;
 			if ( made ( 21 ).twice ( ) != 42 || never != nullptr ) return 1;
+			walked < int > steps { { 5, 6, 8 } };
+			if ( summed ( &steps ) != 19 ) return 3;
 			return first.next->value + first.value == 7 && sizeof ( node < char > ) == 4 ? 0 : 2;
 		}
 	)", "[temp.inst] an instance is completed only where its size or members are needed", report );
