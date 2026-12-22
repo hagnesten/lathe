@@ -978,6 +978,7 @@
     <ClCompile Include="src\workshop\bookmarking\bookmarking.cpp" />
     <ClCompile Include="src\workshop\browsing\browsing.cpp" />
     <ClCompile Include="src\workshop\building\building.cpp" />
+    <ClCompile Include="src\workshop\calling\calling.cpp" />
     <ClCompile Include="src\workshop\choices\choices.cpp" />
     <ClCompile Include="src\workshop\choosing\choosing.cpp" />
     <ClCompile Include="src\workshop\coloring\coloring.cpp" />
@@ -2123,6 +2124,7 @@
     <ClInclude Include="src\workshop\browsing\browsing.h" />
     <ClInclude Include="src\workshop\brushes\brushes.h" />
     <ClInclude Include="src\workshop\building\building.h" />
+    <ClInclude Include="src\workshop\calling\calling.h" />
     <ClInclude Include="src\workshop\choices\choices.h" />
     <ClInclude Include="src\workshop\choosing\choosing.h" />
     <ClInclude Include="src\workshop\coloring\coloring.h" />

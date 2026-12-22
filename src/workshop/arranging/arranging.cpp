@@ -190,20 +190,21 @@ void workshop::arranging_register ( action_registry& registry ) {
 			.journaled = false,
 			.run = arranging_theme,
 			.arguments = { { .name = "theme", .kind = argument_kind::CHOICE, .tip = "system follows Windows' light or dark setting", .required = true, .choices = "system dark light" } }
+		},
+		{
+			.name = "component_show",
+			.title = "Show in inspector",
+			.description = "Opens one component of the selected entity in the inspector and folds its others away.",
+			.menu = "Component/Show in inspector",
+			.keywords = "fold collapse expand section inspector",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_component,
+			.arguments = { { .name = "type", .tip = "The component's type name", .required = true } }
 		}
 	};
 
 	actions_rows ( registry, rows );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "type", argument_kind::TEXT, "The component's type name", true, nullptr ) );
-	made.name = stock::text ( "component_show" );
-	made.title = stock::text ( "Show in inspector" );
-	made.description = stock::text ( "Opens one component of the selected entity in the inspector and folds its others away." );
-	made.menu = stock::text ( "Component/Show in inspector" );
-	made.keywords = stock::text ( "fold collapse expand section inspector" );
-	made.run = arranging_component;
-	actions_register ( registry, made, why );
 
 }
 

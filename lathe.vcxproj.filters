@@ -3322,6 +3322,9 @@
     <Filter Include="src\workshop\building">
       <UniqueIdentifier>{5AD9D315-2DD6-79E2-0103-DA751F4E5987}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\calling">
+      <UniqueIdentifier>{B5089069-1E92-B0D1-0D71-85E95B6EC041}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\choices">
       <UniqueIdentifier>{FC857791-5749-601F-475A-5E45FEE7B5C2}</UniqueIdentifier>
     </Filter>
@@ -6680,6 +6683,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\building\building.cpp">
       <Filter>src\workshop\building</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\calling\calling.cpp">
+      <Filter>src\workshop\calling</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\choices\choices.cpp">
       <Filter>src\workshop\choices</Filter>
@@ -10111,6 +10117,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\building\building.h">
       <Filter>src\workshop\building</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\calling\calling.h">
+      <Filter>src\workshop\calling</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\choices\choices.h">
       <Filter>src\workshop\choices</Filter>
