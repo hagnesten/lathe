@@ -1,5 +1,6 @@
 #include "tests/generator_tests/generator_tests.h"
 #include "code/reflect/emit/emit.h"
+#include "world/layouts/listing/listing.h"
 #include "stock/strings/writer/writer.h"
 
 const char* tests::generator_header ( ) {
@@ -89,7 +90,12 @@ void tests::generator_model_reads_a_module ( check& report ) {
 	int32_t pair = code::model_find_type ( made, stock::text ( "game::lane_pair" ), stock::text ( ) );
 	int32_t vector3 = code::model_find_type ( made, stock::text ( "lathe::vector3" ), stock::text ( "game" ) );
 
-	report.same ( made.types.count ( ), 76, "seventy built-in types and six of the module's" );
+	int32_t shown = 0;
+
+	for ( int32_t i = 0; i < world::listing_count; i++ )
+		shown += world::listing_rows [ i ].options.inner ? 0 : 1;
+
+	report.same ( made.types.count ( ), shown + 6, "every built-in type game code can name and six of the module's" );
 
 	if ( !report.expect ( mover >= 0 && pair >= 0 && vector3 >= 0, "types are found by their short name inside their namespace" ) )
 		return;
