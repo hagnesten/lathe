@@ -195,6 +195,16 @@ void tests::prediction_hides ( world::system_context& context ) {
 
 }
 
+void tests::prediction_holds ( world::system_context& context ) {
+
+	const prediction_bench& bench = *static_cast < const prediction_bench* > ( context.record->given );
+	const double held [ 3 ] = { 3.0, 0.0, 0.0 };
+
+	if ( bench.avatar.valid ( ) )
+		stock::bytes_copy ( world::world_write ( *context.in, bench.avatar, context.in->types.position ), held, 24 );
+
+}
+
 bool tests::prediction_open ( prediction_bench& bench, const net::sim_settings* rough, double delay ) {
 
 	world::world_start ( bench.server );
@@ -676,6 +686,41 @@ void tests::predicted_player_tracks_the_server ( check& report ) {
 
 }
 
+void tests::a_player_the_server_holds_in_place_stays_there ( check& report ) {
+
+	prediction_bench bench;
+	world::system_record held;
+	lathe::input given;
+	double farthest = 0.0;
+
+	held.name = stock::text ( "test_holds" );
+	held.run = prediction_holds;
+	held.given = &bench;
+	held.when = world::phase::AFTER_TICK;
+	held.module = -1;
+	world::schedule_add ( bench.server_plan, held );
+
+	if ( !report.expect ( prediction_open ( bench, nullptr, 2.0 ), "the player joins" ) )
+		return;
+
+	given.move.x = 1.0f;
+
+	for ( int32_t i = 0; i < PREDICTION_RATE * 3; i++ ) {
+
+		double seen [ 3 ] = { };
+
+		prediction_step ( bench, given );
+		prediction_place ( bench.client, net::client_side_owned ( bench.player ), seen );
+		farthest = i < PREDICTION_RATE ? 0.0 : stock::max ( farthest, stock::abs ( seen [ 0 ] - 3.0 ) );
+
+	}
+
+	double ahead = static_cast < double > ( bench.player.tick - bench.player.snapshot_tick ) * PREDICTION_SPEED / PREDICTION_RATE;
+
+	report.expect ( farthest > 0.0 && farthest <= ahead + 0.01, stock::writer ( ).add ( "a player who walks against a server that holds them is never drawn further off than the ticks they are ahead: " ).fixed ( farthest, 3 ).add ( " of " ).fixed ( ahead, 3 ).add ( " m" ).get ( ) );
+
+}
+
 void tests::interpolation_draws_others_at_a_delay ( check& report ) {
 
 	prediction_bench bench;
@@ -1112,6 +1157,7 @@ void tests::prediction_tests ( suite& into ) {
 	into.add ( "late_presses_go_into_the_next_tick", late_presses_go_into_the_next_tick );
 	into.add ( "a_late_shot_is_judged_when_it_was_fired", a_late_shot_is_judged_when_it_was_fired );
 	into.add ( "predicted_player_tracks_the_server", predicted_player_tracks_the_server );
+	into.add ( "a_player_the_server_holds_in_place_stays_there", a_player_the_server_holds_in_place_stays_there );
 	into.add ( "interpolation_draws_others_at_a_delay", interpolation_draws_others_at_a_delay );
 	into.add ( "a_lost_snapshot_does_not_stop_others", a_lost_snapshot_does_not_stop_others );
 	into.add ( "lag_compensation_lands_the_hit_the_client_saw", lag_compensation_lands_the_hit_the_client_saw );

@@ -64,9 +64,13 @@ namespace tests {
 
 	void a_late_shot_is_judged_when_it_was_fired ( check& report );
 
+	void prediction_holds ( world::system_context& context );
+
 	void inputs_carry_repeats_and_views ( check& report );
 
 	void predicted_player_tracks_the_server ( check& report );
+
+	void a_player_the_server_holds_in_place_stays_there ( check& report );
 
 	void interpolation_draws_others_at_a_delay ( check& report );
 

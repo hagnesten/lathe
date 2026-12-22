@@ -48,6 +48,7 @@ namespace net {
 		int64_t server_tick = 0;
 		uint32_t input_ack = 0;
 		float server_load = 0.0f;
+		bool own_left = false;
 		bool told_all = false;
 		uint16_t answers = 0;
 		bool apply = true;

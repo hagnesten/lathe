@@ -431,6 +431,7 @@ int32_t net::publisher_write ( publisher& of, int32_t slot, int64_t server_tick,
 		out.u16 ( seen.answers );
 
 	int32_t count_at = out.bytes.count ( );
+	uint32_t facts = 0;
 
 	out.u16 ( 0 );
 	of.order.clear ( );
@@ -482,6 +483,9 @@ int32_t net::publisher_write ( publisher& of, int32_t slot, int64_t server_tick,
 
 	for ( int32_t row : of.order ) {
 
+		if ( record.included.count ( ) == MESSAGES_INCLUDED_MOST )
+			break;
+
 		viewer_entity& known = seen.entities [ row ];
 		published& one = of.entities [ row ];
 		const published_state* base = known.baseline != 0 && of.snapshot - known.baseline <= PUBLISHER_BASELINE_MOST ? publisher_state_at ( one, known.baseline ) : nullptr;
@@ -506,10 +510,18 @@ int32_t net::publisher_write ( publisher& of, int32_t slot, int64_t server_tick,
 	}
 
 	out.finish ( );
-	uint32_t told = static_cast < uint32_t > ( record.included.count ( ) ) | ( record.included.count ( ) == of.order.count ( ) ? MESSAGES_TOLD_ALL : 0u );
 
-	out.bytes [ count_at ] = static_cast < uint8_t > ( told );
-	out.bytes [ count_at + 1 ] = static_cast < uint8_t > ( told >> 8 );
+	for ( int32_t row : of.order )
+		if ( of.entities [ row ].owner == slot && seen.entities [ row ].waiting > 0.0 )
+			facts |= MESSAGES_OWN_LEFT;
+
+	if ( record.included.count ( ) == of.order.count ( ) )
+		facts |= MESSAGES_TOLD_ALL;
+
+	uint32_t counted = facts << MESSAGES_FACTS_AT | static_cast < uint32_t > ( record.included.count ( ) );
+
+	out.bytes [ count_at ] = static_cast < uint8_t > ( counted );
+	out.bytes [ count_at + 1 ] = static_cast < uint8_t > ( counted >> 8 );
 	seen.last_bytes = out.bytes.count ( );
 	seen.last_entities = record.included.count ( );
 	seen.last_waiting = of.order.count ( ) - record.included.count ( );

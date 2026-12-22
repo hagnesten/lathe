@@ -58,8 +58,9 @@ bool net::mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, 
 	uint64_t acked = reader.varint ( );
 	float load = static_cast < float > ( reader.u8 ( ) ) / MESSAGES_LOAD_ONE;
 	uint32_t answers = of.catalog.guessing ? reader.u16 ( ) : 0;
-	uint32_t told = reader.u16 ( );
-	uint32_t count = told & ~MESSAGES_TOLD_ALL;
+	uint32_t counted = reader.u16 ( );
+	uint32_t facts = counted >> MESSAGES_FACTS_AT;
+	uint32_t count = counted & MESSAGES_INCLUDED_MOST;
 
 	if ( reader.failed || snapshot == 0 || snapshot > 0xFFFFFFFFull || acked > 0xFFFFFFFFull ) {
 
@@ -132,7 +133,8 @@ bool net::mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, 
 		of.input_ack = static_cast < uint32_t > ( acked );
 		of.answers = static_cast < uint16_t > ( answers );
 		of.server_load = load;
-		of.told_all = ( told & MESSAGES_TOLD_ALL ) != 0;
+		of.own_left = ( facts & MESSAGES_OWN_LEFT ) != 0;
+		of.told_all = ( facts & MESSAGES_TOLD_ALL ) != 0;
 
 	}
 

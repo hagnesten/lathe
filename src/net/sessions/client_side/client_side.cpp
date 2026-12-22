@@ -519,24 +519,19 @@ void net::client_side_keep ( client_side& of, world::entity owned, int64_t tick 
 
 void net::client_side_answer ( client_side& of, int64_t tick ) {
 
+	const mirrored* own = of.owned.valid ( ) ? mirror_find ( of.replicas, of.owned_net, false ) : nullptr;
+
+	if ( !own )
+		return;
+
 	const predicted& kept = of.history [ static_cast < int32_t > ( tick % CLIENT_SIDE_PREDICTED ) ];
-	entity_state truth;
+	const entity_state* told = !of.replicas.own_left || own->newest == of.replicas.newest ? mirror_state_of ( *own, own->newest ) : nullptr;
 
-	for ( const decoded& one : of.replicas.scratch ) {
-
-		if ( !of.owned.valid ( ) || one.net != of.owned_net )
-			continue;
-
-		client_side_reconcile ( of, tick, one.state );
-
+	if ( !told && ( of.ahead.bodies.empty ( ) || kept.tick != tick ) )
 		return;
 
-	}
+	entity_state truth = told ? *told : kept.state;
 
-	if ( !of.owned.valid ( ) || of.ahead.bodies.empty ( ) || kept.tick != tick )
-		return;
-
-	truth = kept.state;
 	client_side_reconcile ( of, tick, truth );
 
 }
