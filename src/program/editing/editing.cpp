@@ -41,6 +41,9 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/keying/keying.h"
 #include "workshop/naming/naming.h"
+#include "workshop/parcels/parcels.h"
+#include "content/parcels/parcels.h"
+#include "workshop/querying/querying.h"
 #include "workshop/emblem/emblem.h"
 #include "workshop/views/output/output.h"
 #include "workshop/views/content/content.h"
@@ -571,6 +574,20 @@ bool program::editing_pick_inside ( const doing_state& state, workshop::shell& m
 	workshop::shell_say ( made, "pick a file inside the game's folder" );
 
 	return false;
+
+}
+
+void program::editing_export_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	stock::text root = workshop::browsing_root ( state.opened );
+	stock::text folder = stock::path_join ( root, PARCELS_FOLDER );
+
+	made.export_asked = false;
+
+	if ( os::dialog_supported ( ) && ( !shown || !os::dialog_pick_folder ( shown, "Pick the folder to export to", os::file_is_folder ( folder ) ? folder : root, folder ) ) )
+		return;
+
+	workshop::shell_act ( made, stock::writer ( ).add ( "content_export files=" ).add ( workshop::actions_quoted ( workshop::querying_relative ( root, made.content.picked ) ) ).add ( " to=" ).add ( workshop::actions_quoted ( content::parcels_name ( folder, made.content.picked ) ) ).get ( ) );
 
 }
 
@@ -1618,10 +1635,13 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			made.import_asked = false;
 
-			if ( shown && feed.empty ( ) && os::dialog_pick ( shown, "Import files", made.content.folder, "Everything Lathe imports", content::kinds_patterns ( ).get ( ), true, picked ) )
+			if ( shown && feed.empty ( ) && os::dialog_pick ( shown, "Import files", made.content.folder, "Everything Lathe imports", stock::writer ( ).add ( content::kinds_patterns ( ) ).add ( ";*" PARCELS_ENDING ).get ( ), true, picked ) )
 				workshop::shell_dropped ( made, picked );
 
 		}
+
+		if ( made.export_asked && feed.empty ( ) )
+			editing_export_browse ( state, made, shown );
 
 		if ( made.script_asked ) {
 

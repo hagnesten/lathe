@@ -15,6 +15,36 @@
 
 namespace content {
 
+	struct asset_database;
+
+	enum class import_clash : uint8_t {
+
+		STOP,
+		KEEP,
+		TAKE
+
+	};
+
+	enum class import_left : uint8_t {
+
+		NONE,
+		SAME,
+		KEPT,
+		CLASH,
+		CODE,
+		WAITING
+
+	};
+
+	struct import_site {
+
+		stock::text root;
+		const asset_database* base = nullptr;
+		import_clash clash = import_clash::STOP;
+		bool code = false;
+
+	};
+
 	struct import_result {
 
 		stock::text from;
@@ -24,6 +54,8 @@ namespace content {
 		bool fine = false;
 		bool folder = false;
 		bool waiting = false;
+		bool packed = false;
+		import_left left = import_left::NONE;
 		stock::text why;
 
 	};
@@ -42,7 +74,7 @@ namespace content {
 
 	};
 
-	int32_t importing_files ( const stock::list < stock::text >& files, const stock::text& folder, stock::list < import_result >& out, import_progress* seen = nullptr );
+	int32_t importing_files ( const stock::list < stock::text >& files, const stock::text& folder, stock::list < import_result >& out, import_progress* seen = nullptr, const import_site* site = nullptr );
 
 	void importing_one ( import_plan& plan, const stock::text& from, const stock::text& folder, int32_t depth );
 

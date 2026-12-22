@@ -35,6 +35,8 @@ namespace workshop {
 
 	stock::text views_content_folders ( shell& made );
 
+	void views_content_parcel ( shell& made, const stock::text& root );
+
 	void views_content_details ( shell& made, bool searching, int32_t found );
 
 	void views_content_pick ( shell& made, const stock::text& path, listing_kind kind );

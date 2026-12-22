@@ -107,6 +107,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.takes = &made.takes;
 	at.scene_asked = &made.new_scene.asked;
 	at.import_asked = &made.import_asked;
+	at.parcel = &made.parcel;
 	at.script_asked = &made.script_asked;
 	at.intake = &made.intake;
 	at.checks = &made.checks;
@@ -371,6 +372,7 @@ bool workshop::shell_leave_project ( shell& made ) {
 	play::hearing_stop ( made.trying.hearing );
 	shell_capture ( made, false );
 	content::intake_drop ( made.intake );
+	made.parcel = parcel_clash ( );
 	content::checking_drop ( made.checks );
 
 	for ( rehearsal& kept : made.rehearsals )
@@ -2042,6 +2044,7 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 
 	if ( !changes.empty ( ) ) {
 
+		parcels_clash_of ( run.brought, made.parcel );
 		made.content.read_at = SHELL_NEVER;
 		made.content.tree_at = SHELL_NEVER;
 
@@ -2174,6 +2177,7 @@ void workshop::shell_brought ( shell& made ) {
 		if ( done.fine && end > 0 )
 			made.content.picked = done.value.part ( 0, end );
 
+		parcels_clash_of ( run.brought, made.parcel );
 		made.content.read_at = SHELL_NEVER;
 		made.content.tree_at = SHELL_NEVER;
 

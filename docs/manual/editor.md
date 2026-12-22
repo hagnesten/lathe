@@ -229,11 +229,28 @@ A scene file starts with a line for each file it uses, holding the id beside the
 
 | Action | Does |
 | --- | --- |
-| `content_import files=paths [folder=path]` | Copies files and folders into a folder of the game, the one the Content view shows when left out, else the game's folder, and writes their asset files. The value has a line for each file brought in: its new path, its kind and its id, separated by tabs. A file that is missing or cannot be copied is named in the message. Needs an open project |
+| `content_import files=paths [folder=path] [clash=stop] [code=false]` | Copies files and folders into a folder of the game, the one the Content view shows when left out, else the game's folder, and writes their asset files. The value has a line for each file brought in: its new path, its kind and its id, separated by tabs. A file that is missing or cannot be copied is named in the message. For `clash` and `code` see [below](#moving-files-to-another-project). Needs an open project |
 | `content_scan` | Scans the game's folder as above. The message counts the assets and what it changed; the value has a line for each asset with its id, kind and path from the game's folder. Needs an open project |
 | `content_import_pick` | Opens the system's file dialog to pick files to import. Needs the editor's window |
 
 The picture above is `lathe --editor --project <samples>/glean/project/glean.project --content project --shot docs/media/content.png --size 1920x1080 --reference`; `--content` opens a folder of the game in the view, or picks a file.
+
+### Moving files to another project
+
+A `.parcel` is one file that holds files of a game with every file those need: a model with its buffers, its pictures and its body, a map with its tilesets, a scene with everything in it. Pick a file or a folder in the Content view and click Export in the row below the files, then pick where to save it. In the other project, import the parcel like any file: drop it on the window, click Import, or run `content_import`.
+
+Every file goes to the place it had, counted from the game's folder, so names inside scenes, models and code still fit. Ids, notes and import settings come along, with the settings a file took from its folder written into its own asset file.
+
+- A file that is already there with the same bytes is left alone, so importing a parcel again after a change brings only what changed.
+- When a file there differs, nothing is written until you choose. Keep Mine brings the others. Take Theirs replaces the game's own and puts the old ones in `.lathe/replaced`, at the same places; that folder keeps the last one replaced.
+- A file whose id the game already has at another place gets a new id.
+- Code and programs are left out until you click Bring Code, since the editor builds and runs the code of a game. Bring them only from someone you trust. Export takes code only when you pick the code itself.
+- A parcel with a name that leads out of the game's folder, a hidden name or a name Windows reserves is refused whole, and so is a damaged one.
+
+| Action | Does |
+| --- | --- |
+| `content_export files=paths [to=file]` | Writes the files and folders, split by `\|` and named from the game's folder, with what they need into one `.parcel`. It goes to `build/exports` and takes the first file's name when `to` is left out. The value is the file it wrote. Needs an open project |
+| `content_import files=parcel [clash=stop\|keep\|take] [code=true]` | Brings a parcel in. `stop`, the default, brings nothing when a file differs |
 
 ### What uses what
 

@@ -826,6 +826,9 @@
     <Filter Include="src\content\packs\writing">
       <UniqueIdentifier>{145381D2-5D72-FCAD-4E29-6764F573BB85}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\parcels">
+      <UniqueIdentifier>{8CD9F483-EEBA-3F04-A29D-B49D790AC046}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\replacing">
       <UniqueIdentifier>{FD8F1674-F90B-C164-D944-BAA22A991413}</UniqueIdentifier>
     </Filter>
@@ -4285,6 +4288,9 @@
     <Filter Include="src\tests\panes_tests">
       <UniqueIdentifier>{AF8C2E12-8E25-A9A7-3B80-E3FE2FC257A3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\parcels_tests">
+      <UniqueIdentifier>{90D32024-1F56-FD7E-044E-D8A09DD11D78}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\patterns_tests">
       <UniqueIdentifier>{4F50BAA6-93D5-DE49-92A4-3D4BC3584A5C}</UniqueIdentifier>
     </Filter>
@@ -5121,6 +5127,9 @@
     </Filter>
     <Filter Include="src\workshop\pacing">
       <UniqueIdentifier>{8DDE3109-39C8-D062-BC63-F8F3A398A162}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\parcels">
+      <UniqueIdentifier>{D8EB94E7-A857-6D58-0068-E543A5549880}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\picking">
       <UniqueIdentifier>{03ED7414-4FB0-8230-FF5C-DC916EC5A435}</UniqueIdentifier>
@@ -6377,6 +6386,9 @@
     </ClCompile>
     <ClCompile Include="src\content\packs\writing\writing.cpp">
       <Filter>src\content\packs\writing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\parcels\parcels.cpp">
+      <Filter>src\content\parcels</Filter>
     </ClCompile>
     <ClCompile Include="src\content\replacing\replacing.cpp">
       <Filter>src\content\replacing</Filter>
@@ -9375,6 +9387,9 @@
     <ClCompile Include="src\tests\panes_tests\panes_tests.cpp">
       <Filter>src\tests\panes_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\parcels_tests\parcels_tests.cpp">
+      <Filter>src\tests\parcels_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp">
       <Filter>src\tests\patterns_tests</Filter>
     </ClCompile>
@@ -10193,6 +10208,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\pacing\pacing.cpp">
       <Filter>src\workshop\pacing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\parcels\parcels.cpp">
+      <Filter>src\workshop\parcels</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\picking\picking.cpp">
       <Filter>src\workshop\picking</Filter>
@@ -11398,6 +11416,9 @@
     </ClInclude>
     <ClInclude Include="src\content\packs\writing\writing.h">
       <Filter>src\content\packs\writing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\parcels\parcels.h">
+      <Filter>src\content\parcels</Filter>
     </ClInclude>
     <ClInclude Include="src\content\replacing\replacing.h">
       <Filter>src\content\replacing</Filter>
@@ -14522,6 +14543,9 @@
     <ClInclude Include="src\tests\panes_tests\panes_tests.h">
       <Filter>src\tests\panes_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\parcels_tests\parcels_tests.h">
+      <Filter>src\tests\parcels_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h">
       <Filter>src\tests\patterns_tests</Filter>
     </ClInclude>
@@ -15346,6 +15370,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\pacing\pacing.h">
       <Filter>src\workshop\pacing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\parcels\parcels.h">
+      <Filter>src\workshop\parcels</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\picking\picking.h">
       <Filter>src\workshop\picking</Filter>

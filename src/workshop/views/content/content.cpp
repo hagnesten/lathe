@@ -3,6 +3,7 @@
 #include "workshop/querying/querying.h"
 #include "workshop/labeling/labeling.h"
 #include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/button/button.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/scroller/scroller.h"
@@ -149,6 +150,7 @@ stock::text workshop::views_content_bar ( shell& made, const stock::text& root, 
 		shell_act ( made, action_line ( "content_search_save" ).text ( "name", filter ).text ( "query", filter ).truth ( "replace", true ) );
 
 	gui::end ( ui );
+	views_content_parcel ( made, root );
 
 	return filter;
 
@@ -483,6 +485,55 @@ stock::text workshop::views_content_folders ( shell& made ) {
 
 }
 
+void workshop::views_content_parcel ( shell& made, const stock::text& root ) {
+
+	gui::context& ui = made.ui;
+	const parcel_clash held = made.parcel;
+	stock::text name = stock::path_name ( held.path );
+	stock::list < stock::text > files;
+	stock::writer said;
+
+	if ( held.path.empty ( ) )
+		return;
+
+	if ( held.count > 0 )
+		said.number ( held.count ).add ( held.count == 1 ? " file in " : " files in " ).add ( name ).add ( held.count == 1 ? " differs from the game's own: " : " differ from the game's own, first " ).add ( held.first );
+	else
+		said.add ( name ).add ( " also holds " ).number ( held.code ).add ( held.code == 1 ? " code file, which was left out" : " code files, which were left out" );
+
+	int32_t row = gui::row ( ui, "parcel", made.look.space );
+
+	ui.nodes [ row ].inset = made.look.space;
+	ui.nodes [ row ].fill = gui::tone::RAISED;
+	gui::size ( ui, row, 0.0f, CONTENT_BAR );
+	gui::align ( ui, row, gui::node_align::CENTER );
+
+	int32_t words = gui::label ( ui, said.get ( ) );
+
+	gui::grow ( ui, words, 1.0f );
+	ui.nodes [ words ].want_width = 1.0f;
+	ui.nodes [ words ].cut_end = true;
+	ui.nodes [ words ].tip = held.path;
+	files.push ( held.path );
+
+	bool keep = held.count > 0 && gui::button ( ui, "Keep Mine" );
+	int32_t place = ui.nodes.count ( );
+	bool take = gui::button ( ui, held.count > 0 ? "Take Theirs" : "Bring Code" );
+
+	ui.nodes [ place ].tip = stock::text ( held.count > 0 ? "The game's own copies go to .lathe/replaced" : "The editor builds and runs the game's code, so bring it only from someone you trust" );
+
+	bool close = shell_icon_tool ( made, "Dismiss", "", gui::glyph::CLOSE, gui::tone::NONE );
+
+	gui::end ( ui );
+
+	if ( keep || take )
+		content::intake_ask ( made.intake, root, files, made.content.folder, take && held.count > 0 ? content::import_clash::TAKE : content::import_clash::KEEP, take && held.count == 0 );
+
+	if ( keep || take || close )
+		made.parcel = parcel_clash ( );
+
+}
+
 void workshop::views_content_details ( shell& made, bool searching, int32_t found ) {
 
 	gui::context& ui = made.ui;
@@ -533,6 +584,9 @@ void workshop::views_content_details ( shell& made, bool searching, int32_t foun
 		ui.nodes [ path ].tip = picked->path;
 
 	}
+
+	if ( made.at && made.at->game && shell_icon_tool ( made, "Export", "content_export", gui::glyph::SAVE, gui::tone::NONE ) )
+		made.export_asked = true;
 
 	if ( picked->kind != listing_kind::FOLDER && made.at && made.at->game ) {
 

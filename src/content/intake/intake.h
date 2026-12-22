@@ -16,6 +16,8 @@ namespace content {
 		stock::text root;
 		stock::list < stock::text > files;
 		stock::text folder;
+		import_clash clash = import_clash::STOP;
+		bool code = false;
 
 	};
 
@@ -38,7 +40,7 @@ namespace content {
 
 	};
 
-	void intake_ask ( intake& run, const stock::text& root, const stock::list < stock::text >& files, const stock::text& folder );
+	void intake_ask ( intake& run, const stock::text& root, const stock::list < stock::text >& files, const stock::text& folder, import_clash clash = import_clash::STOP, bool code = false );
 
 	bool intake_next ( intake& run );
 

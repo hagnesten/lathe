@@ -8,7 +8,7 @@ content::intake::~intake ( ) {
 
 }
 
-void content::intake_ask ( intake& run, const stock::text& root, const stock::list < stock::text >& files, const stock::text& folder ) {
+void content::intake_ask ( intake& run, const stock::text& root, const stock::list < stock::text >& files, const stock::text& folder, import_clash clash, bool code ) {
 
 	if ( files.empty ( ) && !run.waiting.empty ( ) && run.waiting.back ( ).root == root )
 		return;
@@ -18,6 +18,8 @@ void content::intake_ask ( intake& run, const stock::text& root, const stock::li
 	made.root = root;
 	made.files = files;
 	made.folder = folder;
+	made.clash = clash;
+	made.code = code;
 	run.waiting.push ( stock::move ( made ) );
 
 }
@@ -73,8 +75,10 @@ void content::intake_work ( void* given ) {
 
 	intake& run = *static_cast < intake* > ( given );
 
+	import_site site = { run.order.root, &run.base, run.order.clash, run.order.code };
+
 	if ( !run.order.files.empty ( ) )
-		importing_files ( run.order.files, run.order.folder, run.brought, &run.progress );
+		importing_files ( run.order.files, run.order.folder, run.brought, &run.progress, &site );
 
 	if ( run.base.records.empty ( ) )
 		cache_trim ( stock::path_join ( run.order.root, CACHE_FOLDER ), CACHE_BYTES_MOST );

@@ -32,6 +32,7 @@
 #include "workshop/coloring/coloring.h"
 #include "workshop/suggesting/suggesting.h"
 #include "workshop/pacing/pacing.h"
+#include "workshop/parcels/parcels.h"
 #include "workshop/profiling/profiling.h"
 #include "play/delays/delays.h"
 #include "workshop/machining/machining.h"
@@ -439,9 +440,11 @@ namespace workshop {
 		stock::text ship_since;
 		ship_browse ship_browse_asked = ship_browse::NONE;
 		content_view content;
+		parcel_clash parcel;
 		tuning_state tuning;
 		stock::list < stock::text > defaults_changed;
 		bool import_asked = false;
+		bool export_asked = false;
 		bool script_asked = false;
 		bool scrubbing = false;
 		color_picking picking;

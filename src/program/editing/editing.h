@@ -143,6 +143,8 @@ namespace program {
 
 	bool editing_pick_inside ( const doing_state& state, workshop::shell& made, os::window* shown, const char* title, const char* kinds, const char* pattern, stock::text& out );
 
+	void editing_export_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
+
 	void editing_ship_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 
 	void editing_body_browse ( const doing_state& state, workshop::shell& made, os::window* shown );

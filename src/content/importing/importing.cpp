@@ -1,4 +1,5 @@
 #include "content/importing/importing.h"
+#include "content/parcels/parcels.h"
 #include "content/sidecars/sidecars.h"
 #include "jobs/loops/loops.h"
 #include "maps/loading/loading.h"
@@ -7,10 +8,11 @@
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
-int32_t content::importing_files ( const stock::list < stock::text >& files, const stock::text& folder, stock::list < import_result >& out, import_progress* seen ) {
+int32_t content::importing_files ( const stock::list < stock::text >& files, const stock::text& folder, stock::list < import_result >& out, import_progress* seen, const import_site* site ) {
 
 	stock::text into = stock::path_normalize ( folder );
 	import_plan plan = { out };
+	stock::list < stock::text > parcels;
 	jobs::pool on;
 	int32_t fine = 0;
 
@@ -21,7 +23,10 @@ int32_t content::importing_files ( const stock::list < stock::text >& files, con
 		if ( out.count ( ) >= IMPORTING_FILES_MOST )
 			break;
 
-		importing_one ( plan, stock::path_normalize ( one ), into, 0 );
+		if ( site && parcels_is ( one ) && !os::file_is_folder ( one ) && os::file_exists ( one ) )
+			parcels.push ( stock::path_normalize ( one ) );
+		else
+			importing_one ( plan, stock::path_normalize ( one ), into, 0 );
 
 	}
 
@@ -43,6 +48,9 @@ int32_t content::importing_files ( const stock::list < stock::text >& files, con
 
 	} );
 	on.stop ( );
+
+	for ( const stock::text& one : parcels )
+		parcels_bring ( one, *site, out, seen );
 
 	for ( const import_result& one : out )
 		if ( one.fine && !one.folder )

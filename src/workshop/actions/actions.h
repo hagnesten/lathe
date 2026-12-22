@@ -61,6 +61,8 @@ namespace workshop {
 
 	struct graphing_sheet;
 
+	struct parcel_clash;
+
 	struct network_play;
 	struct gauging_state;
 
@@ -177,6 +179,7 @@ namespace workshop {
 		stock::list < play_kept >* kept = nullptr;
 		stock::list < play_take >* takes = nullptr;
 		bool* import_asked = nullptr;
+		parcel_clash* parcel = nullptr;
 		bool* script_asked = nullptr;
 		int32_t scripts = 0;
 		content::intake* intake = nullptr;
