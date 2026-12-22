@@ -42,6 +42,7 @@ namespace sound {
 		int64_t at = 0;
 		float value = 0.0f;
 		const void* thing = nullptr;
+		stream_source* stream = nullptr;
 		voice_settings how;
 		bool has_matrix = false;
 		float matrix [ VOICE_MATRIX_ROOM ] = { };

@@ -1,0 +1,87 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/threading/atomic/atomic.h"
+#include "stock/strings/text/text.h"
+#include "os/files/files/files.h"
+#include "sound/sources/wav_feed/wav_feed.h"
+#include "sound/sources/ogg_feed/ogg_feed.h"
+
+#define STREAM_CHANNELS_MOST 8
+#define STREAM_RING_FRAMES 65536
+#define STREAM_CHUNK 4096
+#define STREAM_CHUNKS_OPENING 2
+
+namespace sound {
+
+	enum class stream_kind : int32_t {
+
+		NONE,
+		WAV,
+		OGG
+
+	};
+
+	struct stream_source {
+
+		stream_kind kind = stream_kind::NONE;
+		os::file file;
+		int32_t channels = 0;
+		int32_t sample_rate = 0;
+		int64_t frames = 0;
+		int64_t loop_start = 0;
+		int64_t loop_end = 0;
+		float* memory = nullptr;
+		float* ring [ STREAM_CHANNELS_MOST ] = { };
+		float* scratch [ STREAM_CHANNELS_MOST ] = { };
+		int64_t at = 0;
+		wav_feed wav;
+		ogg_feed ogg;
+		stock::atomic < int64_t > written;
+		stock::atomic < int64_t > taken;
+		stock::atomic < int64_t > ends;
+		stock::atomic < int64_t > base;
+		stock::atomic < int64_t > seek_to;
+		stock::atomic < int32_t > epoch;
+		stock::atomic < int32_t > epoch_done;
+		stock::atomic < int32_t > looping;
+		stock::atomic < int32_t > underruns;
+		stock::atomic < int32_t > users;
+
+		stream_source ( ) = default;
+
+		~stream_source ( );
+
+		stream_source ( const stream_source& ) = delete;
+
+		stream_source& operator = ( const stream_source& ) = delete;
+
+	};
+
+	bool stream_open ( stream_source& source, const stock::text& path, bool looping, int64_t start, stock::text& why );
+
+	void stream_close ( stream_source& source );
+
+	void stream_fill ( stream_source& source, int32_t chunks = STREAM_RING_FRAMES / STREAM_CHUNK );
+
+	void stream_restart ( stream_source& source, int64_t frame );
+
+	int32_t stream_produce ( stream_source& source, int32_t count );
+
+	void stream_store ( stream_source& source, int64_t written, int32_t count );
+
+	bool stream_holds ( stream_source& source, int64_t upto );
+
+	bool stream_ended ( const stream_source& source, int64_t played );
+
+	void stream_gather ( const stream_source& source, int32_t channel, int64_t first, int32_t count, float* into );
+
+	void stream_release ( stream_source& source, int64_t upto );
+
+	void stream_seek ( stream_source& source, int64_t frame );
+
+	bool stream_ready ( const stream_source& source );
+
+	int64_t stream_position ( const stream_source& source, int64_t played );
+
+}

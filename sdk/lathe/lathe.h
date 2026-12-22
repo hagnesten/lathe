@@ -1128,7 +1128,8 @@ namespace lathe {
 		BUS_GAIN,
 		BUS_MUTE,
 		EFFECT,
-		EFFECT_ENABLE
+		EFFECT_ENABLE,
+		MUSIC
 
 	};
 
@@ -1857,6 +1858,25 @@ namespace lathe {
 			made.value = enabled ? 1.0f : 0.0f;
 			made.seconds = seconds;
 			ask ( made );
+
+		}
+
+		void music ( const char* file, float seconds = 0.0f, const char* bus = nullptr, float volume = 1.0f ) const {
+
+			sound_request made;
+
+			made.act = sound_act::MUSIC;
+			made.name = file;
+			made.bus = bus;
+			made.value = volume;
+			made.seconds = seconds;
+			ask ( made );
+
+		}
+
+		void music_end ( float seconds = 0.0f ) const {
+
+			music ( nullptr, seconds );
 
 		}
 

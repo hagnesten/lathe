@@ -143,9 +143,11 @@ namespace sound {
 
 		voice_id play_matrix ( const clip& source, const voice_settings& how, const float* gains );
 
-		voice_id launch ( const clip& source, const voice_settings& how, const float* gains );
+		voice_id play_stream ( stream_source& source, const voice_settings& how = voice_settings ( ) );
 
-		bool stop ( voice_id which, int32_t fade_frames = 0 );
+		voice_id launch ( mixer_command& command, stock::atomic < int32_t >& users );
+
+		bool stop ( voice_id which, int32_t fade_frames = 0, bool crossfade = false );
 
 		bool pause ( voice_id which, int32_t fade_frames = 0 );
 

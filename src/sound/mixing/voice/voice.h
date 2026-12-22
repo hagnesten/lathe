@@ -2,12 +2,14 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "sound/sources/clip/clip.h"
+#include "sound/sources/stream/stream.h"
 #include "sound/mixing/resampler/resampler.h"
 
 #define VOICE_CHANNELS_MOST 8
 #define VOICE_MATRIX_ROOM 64
 #define VOICE_STEP_MOST 8
 #define VOICE_PITCH_LEAST 0.001f
+#define VOICE_CURSOR_MOST 1073741824ll
 
 namespace sound {
 
@@ -19,10 +21,13 @@ namespace sound {
 		float share = 0.0f;
 		int32_t total = 0;
 		int32_t done = 0;
+		bool even_power = false;
 
 		void set ( float value );
 
-		void go ( float wanted, int32_t frames );
+		void go ( float wanted, int32_t frames, bool keep_power = false );
+
+		float value_after ( int32_t frames ) const;
 
 		bool moving ( ) const;
 
@@ -47,6 +52,7 @@ namespace sound {
 		int64_t start_at = -1;
 		int64_t offset = 0;
 		int32_t fade_in = 0;
+		bool crossfade = false;
 		resample_quality quality = resample_quality::SINC;
 
 	};
@@ -54,6 +60,9 @@ namespace sound {
 	struct voice {
 
 		const clip* source = nullptr;
+		stream_source* stream = nullptr;
+		int32_t epoch = 0;
+		int32_t sample_rate = 0;
 		uint32_t generation = 0;
 		bool active = false;
 		bool started = false;
@@ -69,6 +78,7 @@ namespace sound {
 		int32_t in_channels = 0;
 		resample_quality quality = resample_quality::SINC;
 		int64_t start_at = 0;
+		int64_t passed = 0;
 		uint64_t cursor = 0;
 		uint64_t step = RESAMPLER_UNIT;
 		float pitch = 1.0f;
@@ -81,6 +91,8 @@ namespace sound {
 
 		int64_t whole ( ) const;
 
+		int64_t ahead ( int32_t frames ) const;
+
 		int64_t loop_start ( ) const;
 
 		int64_t loop_end ( ) const;
@@ -88,6 +100,14 @@ namespace sound {
 		void gather ( int32_t channel, int64_t first, int32_t count, float* into ) const;
 
 		void advance ( int32_t frames );
+
+		void skip_ramps ( int32_t frames );
+
+		bool waits ( int32_t frames );
+
+		bool ended ( ) const;
+
+		int64_t position ( ) const;
 
 		void wrap ( );
 

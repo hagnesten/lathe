@@ -2,6 +2,7 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/trigonometry/trigonometry.h"
 
 void sound::ramp::set ( float value ) {
 
@@ -14,7 +15,7 @@ void sound::ramp::set ( float value ) {
 
 }
 
-void sound::ramp::go ( float wanted, int32_t frames ) {
+void sound::ramp::go ( float wanted, int32_t frames, bool keep_power ) {
 
 	if ( frames <= 0 || wanted == now ) {
 
@@ -29,6 +30,23 @@ void sound::ramp::go ( float wanted, int32_t frames ) {
 	total = frames;
 	done = 0;
 	share = 1.0f / static_cast < float > ( frames );
+	even_power = keep_power;
+
+}
+
+float sound::ramp::value_after ( int32_t frames ) const {
+
+	float along = static_cast < float > ( frames ) * share;
+
+	if ( even_power ) {
+
+		double angle = static_cast < double > ( along ) * stock::half_pi;
+
+		along = static_cast < float > ( target > from ? stock::sin ( angle ) : 1.0 - stock::cos ( angle ) );
+
+	}
+
+	return from + ( target - from ) * along;
 
 }
 
@@ -51,7 +69,7 @@ float sound::ramp::value_at ( int32_t ahead ) const {
 	if ( reached >= total )
 		return target;
 
-	return from + ( target - from ) * ( static_cast < float > ( reached ) * share );
+	return value_after ( reached );
 
 }
 
@@ -84,13 +102,19 @@ void sound::ramp::skip ( int32_t frames ) {
 	if ( done >= total )
 		set ( target );
 	else
-		now = from + ( target - from ) * ( static_cast < float > ( done ) * share );
+		now = value_after ( done );
 
 }
 
 int64_t sound::voice::whole ( ) const {
 
-	return static_cast < int64_t > ( cursor >> 32 );
+	return passed + static_cast < int64_t > ( cursor >> 32 );
+
+}
+
+int64_t sound::voice::ahead ( int32_t frames ) const {
+
+	return passed + static_cast < int64_t > ( ( cursor + static_cast < uint64_t > ( frames ) * step ) >> 32 );
 
 }
 
@@ -107,6 +131,14 @@ int64_t sound::voice::loop_end ( ) const {
 }
 
 void sound::voice::gather ( int32_t channel, int64_t first, int32_t count, float* into ) const {
+
+	if ( stream ) {
+
+		stream_gather ( *stream, channel, first, count, into );
+
+		return;
+
+	}
 
 	const float* plane = source->plane ( channel );
 	int64_t frames = source->frames;
@@ -156,18 +188,82 @@ void sound::voice::gather ( int32_t channel, int64_t first, int32_t count, float
 void sound::voice::advance ( int32_t frames ) {
 
 	cursor += static_cast < uint64_t > ( frames ) * step;
-	wrap ( );
+
+	if ( !stream ) {
+
+		wrap ( );
+
+		return;
+
+	}
+
+	stream_release ( *stream, whole ( ) - RESAMPLER_BEFORE );
+
+	if ( whole ( ) - passed >= VOICE_CURSOR_MOST ) {
+
+		passed += VOICE_CURSOR_MOST;
+		cursor -= static_cast < uint64_t > ( VOICE_CURSOR_MOST ) << 32;
+
+	}
+
+}
+
+void sound::voice::skip_ramps ( int32_t frames ) {
+
+	volume.skip ( frames );
+	fader.skip ( frames );
+	presence.skip ( frames );
+
+	for ( int32_t i = 0; i < VOICE_MATRIX_ROOM; i++ )
+		matrix_now [ i ] = matrix_wanted [ i ];
+
+}
+
+bool sound::voice::waits ( int32_t frames ) {
+
+	if ( !stream )
+		return false;
+
+	int32_t reached = stream->epoch_done.load ( );
+
+	if ( reached != epoch ) {
+
+		epoch = reached;
+		cursor = 0;
+		passed = 0;
+
+	}
+
+	return stream_holds ( *stream, ahead ( frames ) + RESAMPLER_AFTER );
+
+}
+
+bool sound::voice::ended ( ) const {
+
+	if ( stream )
+		return epoch == stream->epoch_done.load ( ) && stream_ended ( *stream, whole ( ) );
+
+	return !looping && whole ( ) >= source->frames;
+
+}
+
+int64_t sound::voice::position ( ) const {
+
+	return stream ? stream_position ( *stream, whole ( ) ) : whole ( );
 
 }
 
 void sound::voice::wrap ( ) {
+
+	if ( !looping || stream )
+		return;
 
 	int64_t start = loop_start ( );
 	int64_t end = loop_end ( );
 	int64_t span = end - start;
 	int64_t at = whole ( );
 
-	if ( !looping || span <= 0 )
+	if ( span <= 0 )
 		return;
 
 	int64_t edge = end + RESAMPLER_AFTER;

@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "play/music/music.h"
 #include "sound/mixing/mixer/mixer.h"
 #include "sound/mixing/desk/desk.h"
 #include "sound/mixing/rig/rig.h"
@@ -54,6 +55,7 @@ namespace play {
 		stock::text root;
 		stock::list < hearing_clip > clips;
 		stock::list < hearing_voice > voices;
+		music_state music;
 		double listener [ 3 ] = { 0.0, 0.0, 0.0 };
 		float right [ 3 ] = { 1.0f, 0.0f, 0.0f };
 		int32_t cues = 0;
@@ -99,11 +101,15 @@ namespace play {
 
 	int32_t hearing_frames ( const hearing_state& state, float seconds );
 
+	stock::text hearing_path ( const hearing_state& state, const stock::text& path );
+
 	const sound::clip* hearing_clip_of ( hearing_state& state, const stock::text& path );
 
 	bool hearing_cue ( hearing_state& state, const char* cue, const char* bus, float volume, float pitch );
 
 	void hearing_output_cue ( void* listener, const char* cue, float volume, float pitch );
+
+	bool hearing_music ( hearing_state& state, const lathe::sound_request& one );
 
 	bool hearing_ask ( hearing_state& state, const lathe::sound_request& one );
 

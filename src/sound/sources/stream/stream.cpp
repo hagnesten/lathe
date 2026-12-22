@@ -1,0 +1,277 @@
+#include "sound/sources/stream/stream.h"
+#include "stock/memory/allocator/allocator.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/essentials/basics/basics.h"
+
+sound::stream_source::~stream_source ( ) {
+
+	stream_close ( *this );
+
+}
+
+bool sound::stream_open ( stream_source& source, const stock::text& path, bool looping, int64_t start, stock::text& why ) {
+
+	uint8_t mark [ 4 ] = { };
+	int64_t got = 0;
+
+	stream_close ( source );
+
+	if ( source.file.open ( path, os::file_mode::READ ) != os::file_error::NONE || source.file.read_at ( 0, mark, 4, got ) != os::file_error::NONE || got != 4 ) {
+
+		why = stock::text ( "the file cannot be read" );
+		stream_close ( source );
+
+		return false;
+
+	}
+
+	bool riff = mark [ 0 ] == 'R' && mark [ 1 ] == 'I' && mark [ 2 ] == 'F' && mark [ 3 ] == 'F';
+	bool ogg = mark [ 0 ] == 'O' && mark [ 1 ] == 'g' && mark [ 2 ] == 'g' && mark [ 3 ] == 'S';
+
+	if ( riff && wav_feed_open ( source.wav, source.file, why ) ) {
+
+		source.kind = stream_kind::WAV;
+		source.channels = source.wav.format.channels;
+		source.sample_rate = source.wav.format.sample_rate;
+		source.frames = source.wav.frames;
+		source.loop_start = source.wav.loop_start;
+		source.loop_end = source.wav.loop_end;
+
+	} else if ( ogg && ogg_feed_open ( source.ogg, source.file, why ) ) {
+
+		source.kind = stream_kind::OGG;
+		source.channels = source.ogg.decoder.setup.channels;
+		source.sample_rate = source.ogg.decoder.setup.sample_rate;
+		source.frames = source.ogg.total;
+
+	} else {
+
+		if ( !riff && !ogg )
+			why = stock::text ( "it is neither WAV nor Ogg Vorbis" );
+
+		stream_close ( source );
+
+		return false;
+
+	}
+
+	if ( source.channels > STREAM_CHANNELS_MOST ) {
+
+		why = stock::text ( "it has more than 8 channels" );
+		stream_close ( source );
+
+		return false;
+
+	}
+
+	source.memory = static_cast < float* > ( stock::allocate_zeroed ( static_cast < int64_t > ( source.channels ) * ( STREAM_RING_FRAMES + STREAM_CHUNK ) * static_cast < int64_t > ( sizeof ( float ) ), stock::memory_tag::SOUND ) );
+
+	if ( !source.memory ) {
+
+		why = stock::text ( "there is no memory for it" );
+		stream_close ( source );
+
+		return false;
+
+	}
+
+	float* next = source.memory;
+
+	for ( int32_t c = 0; c < source.channels; c++ ) {
+
+		source.ring [ c ] = next;
+		source.scratch [ c ] = next + STREAM_RING_FRAMES;
+		next += STREAM_RING_FRAMES + STREAM_CHUNK;
+
+	}
+
+	source.written.store ( 0 );
+	source.taken.store ( 0 );
+	source.ends.store ( -1 );
+	source.base.store ( start );
+	source.epoch.store ( 0 );
+	source.epoch_done.store ( 0 );
+	source.looping.store ( looping ? 1 : 0 );
+	source.underruns.store ( 0 );
+	stream_restart ( source, start );
+	stream_fill ( source, STREAM_CHUNKS_OPENING );
+
+	return true;
+
+}
+
+void sound::stream_close ( stream_source& source ) {
+
+	source.file.close ( );
+	stock::release ( source.memory );
+	source.memory = nullptr;
+	source.kind = stream_kind::NONE;
+	source.loop_start = 0;
+	source.loop_end = 0;
+	source.wav = wav_feed ( );
+	source.ogg = ogg_feed ( );
+
+}
+
+void sound::stream_fill ( stream_source& source, int32_t chunks ) {
+
+	for ( int32_t k = 0; k < chunks; k++ ) {
+
+		int32_t asked = source.epoch.load ( );
+
+		if ( asked != source.epoch_done.load ( ) ) {
+
+			int64_t to = source.seek_to.load ( );
+
+			stream_restart ( source, to );
+			source.written.store ( 0 );
+			source.taken.store ( 0 );
+			source.ends.store ( -1 );
+			source.base.store ( source.at );
+			source.epoch_done.store ( asked );
+
+		}
+
+		int64_t have = source.written.load ( );
+
+		if ( source.ends.load ( ) >= 0 || STREAM_RING_FRAMES - ( have - source.taken.load ( ) ) < STREAM_CHUNK )
+			return;
+
+		int32_t got = stream_produce ( source, STREAM_CHUNK );
+
+		if ( got == 0 && source.looping.load ( ) != 0 ) {
+
+			stream_restart ( source, source.loop_start );
+			got = stream_produce ( source, STREAM_CHUNK );
+
+		}
+
+		if ( got == 0 ) {
+
+			source.ends.store ( have );
+
+			return;
+
+		}
+
+		stream_store ( source, have, got );
+
+	}
+
+}
+
+void sound::stream_restart ( stream_source& source, int64_t frame ) {
+
+	source.at = stock::max ( frame, static_cast < int64_t > ( 0 ) );
+
+	if ( source.frames >= 0 )
+		source.at = stock::min ( source.at, source.frames );
+
+	if ( source.kind == stream_kind::OGG )
+		ogg_feed_seek ( source.ogg, source.file, source.at );
+
+}
+
+int32_t sound::stream_produce ( stream_source& source, int32_t count ) {
+
+	bool looped = source.looping.load ( ) != 0 && source.at < source.loop_end;
+	int64_t stop = looped ? source.loop_end : source.frames;
+	int32_t wanted = count;
+
+	if ( stop >= 0 )
+		wanted = static_cast < int32_t > ( stock::min ( static_cast < int64_t > ( count ), stop - source.at ) );
+
+	int32_t got = source.kind == stream_kind::WAV ? wav_feed_read ( source.wav, source.file, source.at, source.scratch, wanted ) : ogg_feed_read ( source.ogg, source.file, source.scratch, wanted );
+
+	source.at += got;
+
+	return got;
+
+}
+
+void sound::stream_store ( stream_source& source, int64_t written, int32_t count ) {
+
+	int32_t first = static_cast < int32_t > ( written % STREAM_RING_FRAMES );
+	int32_t head = stock::min ( count, STREAM_RING_FRAMES - first );
+
+	for ( int32_t c = 0; c < source.channels; c++ ) {
+
+		stock::bytes_copy ( source.ring [ c ] + first, source.scratch [ c ], static_cast < int64_t > ( head ) * static_cast < int64_t > ( sizeof ( float ) ) );
+		stock::bytes_copy ( source.ring [ c ], source.scratch [ c ] + head, static_cast < int64_t > ( count - head ) * static_cast < int64_t > ( sizeof ( float ) ) );
+
+	}
+
+	source.written.store ( written + count );
+
+}
+
+bool sound::stream_holds ( stream_source& source, int64_t upto ) {
+
+	if ( !stream_ready ( source ) )
+		return true;
+
+	if ( source.ends.load ( ) >= 0 || source.written.load ( ) >= upto )
+		return false;
+
+	source.underruns.add ( 1 );
+
+	return true;
+
+}
+
+bool sound::stream_ended ( const stream_source& source, int64_t played ) {
+
+	int64_t ends = source.ends.load ( );
+
+	return stream_ready ( source ) && ends >= 0 && played >= ends;
+
+}
+
+void sound::stream_gather ( const stream_source& source, int32_t channel, int64_t first, int32_t count, float* into ) {
+
+	int64_t have = source.written.load ( );
+	int64_t oldest = source.taken.load ( );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		int64_t at = first + i;
+
+		into [ i ] = at >= oldest && at < have ? source.ring [ channel ] [ at % STREAM_RING_FRAMES ] : 0.0f;
+
+	}
+
+}
+
+void sound::stream_release ( stream_source& source, int64_t upto ) {
+
+	int64_t kept = stock::min ( upto, source.written.load ( ) );
+
+	if ( kept > source.taken.load ( ) )
+		source.taken.store ( kept );
+
+}
+
+void sound::stream_seek ( stream_source& source, int64_t frame ) {
+
+	source.seek_to.store ( frame );
+	source.epoch.add ( 1 );
+
+}
+
+bool sound::stream_ready ( const stream_source& source ) {
+
+	return source.epoch_done.load ( ) == source.epoch.load ( );
+
+}
+
+int64_t sound::stream_position ( const stream_source& source, int64_t played ) {
+
+	int64_t at = source.base.load ( ) + played;
+	int64_t end = source.loop_end > 0 ? source.loop_end : source.frames;
+
+	if ( source.looping.load ( ) != 0 && end > source.loop_start && at >= end )
+		at = source.loop_start + ( at - end ) % ( end - source.loop_start );
+
+	return at;
+
+}

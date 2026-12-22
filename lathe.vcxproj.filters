@@ -604,17 +604,11 @@
     <Filter Include="src\graphics\post">
       <UniqueIdentifier>{89845BF7-D52F-5DFC-DACF-5BC87D6AFE59}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\graphics\reliefs">
-      <UniqueIdentifier>{FCF0D8CF-FCF4-90DE-A305-5C3A2C8D7FC3}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\graphics\shaders">
       <UniqueIdentifier>{79256836-F8C7-6FCD-D628-9C9DDAC869A9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\shapes">
       <UniqueIdentifier>{AE451371-159D-2062-0482-993F7F6564BE}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\graphics\sheaves">
-      <UniqueIdentifier>{6EBE6993-9E02-94E0-DA0C-27ED9885A1E2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\skinning">
       <UniqueIdentifier>{8136F0FC-AA47-17DA-89CF-72AA2943D866}</UniqueIdentifier>
@@ -675,9 +669,6 @@
     </Filter>
     <Filter Include="src\gui\skins">
       <UniqueIdentifier>{5939FE82-08B6-00C9-F80C-790FC0ECF795}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\gui\strokes">
-      <UniqueIdentifier>{C8A75CBF-BB5E-AA3F-587A-ED001E219487}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gui\style">
       <UniqueIdentifier>{977005B9-E7DE-EEA3-B34B-D9C84EA1349B}</UniqueIdentifier>
@@ -1420,8 +1411,8 @@
     <Filter Include="src\play\interface">
       <UniqueIdentifier>{06C0F4EC-360C-5C10-F686-D031EBFAD0DE}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\play\lineup">
-      <UniqueIdentifier>{AE941E2D-1161-DE04-2024-1F28BA4BA2B9}</UniqueIdentifier>
+    <Filter Include="src\play\music">
+      <UniqueIdentifier>{E16D18B4-AF2E-8617-E5D7-9ED7FDAD40AA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\navigating">
       <UniqueIdentifier>{F7C5E17F-4066-476E-CB69-5CAB22F5B375}</UniqueIdentifier>
@@ -1693,6 +1684,15 @@
     <Filter Include="src\sound\sources\clip">
       <UniqueIdentifier>{261A2602-C09C-85DA-500F-23BB21175214}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\sources\ogg_feed">
+      <UniqueIdentifier>{244D85C2-142B-400A-6571-7D7710AF3B99}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\sources\stream">
+      <UniqueIdentifier>{A18EC1F1-C851-EC29-88A0-B96683A3E0D7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\sources\wav_feed">
+      <UniqueIdentifier>{DF5BD196-B2DA-AEB3-F31D-29382F48C1E7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock">
       <UniqueIdentifier>{E4814B69-F3B5-1435-CE51-8C8DE1CF6020}</UniqueIdentifier>
     </Filter>
@@ -1701,24 +1701,6 @@
     </Filter>
     <Filter Include="src\stock\calendar\dates">
       <UniqueIdentifier>{808314D4-F9B3-4672-43AA-E8817DEDEB95}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\stock\ciphers">
-      <UniqueIdentifier>{8937A145-A3D8-4A27-643A-F4070412D448}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\stock\ciphers\chacha">
-      <UniqueIdentifier>{1CB920DB-89BC-9774-A7FD-B99096F45161}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\stock\ciphers\curve25519">
-      <UniqueIdentifier>{9A740D32-1925-C47D-0560-7959874814CF}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\stock\ciphers\deriving">
-      <UniqueIdentifier>{76B5924A-9E4E-2903-743A-4C2628DD450E}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\stock\ciphers\poly1305">
-      <UniqueIdentifier>{9A01F1CF-2CCE-9B43-F94C-4730A51ED188}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\stock\ciphers\sealing">
-      <UniqueIdentifier>{31E885A0-55D4-38DD-166A-F34909095B61}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\codecs">
       <UniqueIdentifier>{00A3838A-E0C2-C295-AAA4-1BA5D3E0F066}</UniqueIdentifier>
@@ -1978,9 +1960,6 @@
     <Filter Include="src\tests\choosing_tests">
       <UniqueIdentifier>{B5E0F5A6-16E6-2DEB-F52B-B298D7AFB610}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\tests\ciphers_tests">
-      <UniqueIdentifier>{27A35D71-D8A8-3B9B-B719-2BA320524F79}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\tests\clipboard_tests">
       <UniqueIdentifier>{47C3320A-A2F0-EEF0-E15E-67FB25177CE1}</UniqueIdentifier>
     </Filter>
@@ -2023,9 +2002,6 @@
     <Filter Include="src\tests\declarations_tests">
       <UniqueIdentifier>{8855D929-47C3-EE7B-55D4-6310BA7EEAB9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\tests\depth_tests">
-      <UniqueIdentifier>{538F3EA7-71B4-B53B-E12E-B4C7FD37EE95}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\tests\desk_tests">
       <UniqueIdentifier>{79D7C578-5CF9-DF4B-2698-9AF6A4F95B79}</UniqueIdentifier>
     </Filter>
@@ -2061,9 +2037,6 @@
     </Filter>
     <Filter Include="src\tests\feeding_tests">
       <UniqueIdentifier>{ACAAB120-B479-231F-89B6-65F36A585BE8}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\tests\fields_tests">
-      <UniqueIdentifier>{21866A11-7AC0-736F-2D6F-873861B09594}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\figure_tools">
       <UniqueIdentifier>{B33C7A6A-B743-339C-F3E7-A32BB64CF6FC}</UniqueIdentifier>
@@ -2172,9 +2145,6 @@
     </Filter>
     <Filter Include="src\tests\lines_tests">
       <UniqueIdentifier>{96F2E463-79AC-B5FD-F3A9-4E5CC75C06F9}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\tests\lineup_tests">
-      <UniqueIdentifier>{9FF043AF-1269-3C2B-1F97-3F13CA7F86E8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\links_tests">
       <UniqueIdentifier>{D7E55139-B4A0-44F1-5430-2C74D333EC4A}</UniqueIdentifier>
@@ -2298,9 +2268,6 @@
     </Filter>
     <Filter Include="src\tests\presetting_tests">
       <UniqueIdentifier>{5BCA85E3-D8E0-307E-C807-BF976A7772D3}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\tests\previewing_tests">
-      <UniqueIdentifier>{3699D832-BAF7-66BA-9FAF-1384429FB009}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
@@ -2460,6 +2427,9 @@
     </Filter>
     <Filter Include="src\tests\store_tests">
       <UniqueIdentifier>{875231F3-2BBD-9857-5271-11AA14F27AAC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\stream_tests">
+      <UniqueIdentifier>{CB4850D1-A929-0910-DA4C-436ADD982E47}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\subtick_tests">
       <UniqueIdentifier>{57F2BB08-EF58-DEEF-AC61-E779B208DC13}</UniqueIdentifier>
@@ -2701,9 +2671,6 @@
     <Filter Include="src\workshop\presetting">
       <UniqueIdentifier>{56A107F8-BFA9-A548-70D7-B86FABDD1EBB}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\workshop\previewing">
-      <UniqueIdentifier>{CBBD9DA0-795F-B652-6252-4E0754FCEF6F}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\workshop\profiling">
       <UniqueIdentifier>{1DD9B568-2281-E203-EEAF-458CDDE4A34B}</UniqueIdentifier>
     </Filter>
@@ -2808,9 +2775,6 @@
     </Filter>
     <Filter Include="src\workshop\views\inspector">
       <UniqueIdentifier>{E09F67DA-03EB-3512-4088-F1206891A2ED}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\workshop\views\interface">
-      <UniqueIdentifier>{97BA5D34-8A12-F732-CD67-4F96B2945D49}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\layers">
       <UniqueIdentifier>{3F3B84BE-CD67-548E-2F98-0E3D23494AD5}</UniqueIdentifier>
@@ -3447,17 +3411,11 @@
     <ClCompile Include="src\graphics\post\post.cpp">
       <Filter>src\graphics\post</Filter>
     </ClCompile>
-    <ClCompile Include="src\graphics\reliefs\reliefs.cpp">
-      <Filter>src\graphics\reliefs</Filter>
-    </ClCompile>
     <ClCompile Include="src\graphics\shaders\shaders.cpp">
       <Filter>src\graphics\shaders</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\shapes\shapes.cpp">
       <Filter>src\graphics\shapes</Filter>
-    </ClCompile>
-    <ClCompile Include="src\graphics\sheaves\sheaves.cpp">
-      <Filter>src\graphics\sheaves</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\skinning\skinning.cpp">
       <Filter>src\graphics\skinning</Filter>
@@ -3509,9 +3467,6 @@
     </ClCompile>
     <ClCompile Include="src\gui\skins\skins.cpp">
       <Filter>src\gui\skins</Filter>
-    </ClCompile>
-    <ClCompile Include="src\gui\strokes\strokes.cpp">
-      <Filter>src\gui\strokes</Filter>
     </ClCompile>
     <ClCompile Include="src\gui\style\style.cpp">
       <Filter>src\gui\style</Filter>
@@ -4074,8 +4029,8 @@
     <ClCompile Include="src\play\interface\interface.cpp">
       <Filter>src\play\interface</Filter>
     </ClCompile>
-    <ClCompile Include="src\play\lineup\lineup.cpp">
-      <Filter>src\play\lineup</Filter>
+    <ClCompile Include="src\play\music\music.cpp">
+      <Filter>src\play\music</Filter>
     </ClCompile>
     <ClCompile Include="src\play\navigating\navigating.cpp">
       <Filter>src\play\navigating</Filter>
@@ -4308,23 +4263,17 @@
     <ClCompile Include="src\sound\sources\clip\clip.cpp">
       <Filter>src\sound\sources\clip</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\sources\ogg_feed\ogg_feed.cpp">
+      <Filter>src\sound\sources\ogg_feed</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\sources\stream\stream.cpp">
+      <Filter>src\sound\sources\stream</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\sources\wav_feed\wav_feed.cpp">
+      <Filter>src\sound\sources\wav_feed</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <Filter>src\stock\calendar\dates</Filter>
-    </ClCompile>
-    <ClCompile Include="src\stock\ciphers\chacha\chacha.cpp">
-      <Filter>src\stock\ciphers\chacha</Filter>
-    </ClCompile>
-    <ClCompile Include="src\stock\ciphers\curve25519\curve25519.cpp">
-      <Filter>src\stock\ciphers\curve25519</Filter>
-    </ClCompile>
-    <ClCompile Include="src\stock\ciphers\deriving\deriving.cpp">
-      <Filter>src\stock\ciphers\deriving</Filter>
-    </ClCompile>
-    <ClCompile Include="src\stock\ciphers\poly1305\poly1305.cpp">
-      <Filter>src\stock\ciphers\poly1305</Filter>
-    </ClCompile>
-    <ClCompile Include="src\stock\ciphers\sealing\sealing.cpp">
-      <Filter>src\stock\ciphers\sealing</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\adler\adler.cpp">
       <Filter>src\stock\codecs\adler</Filter>
@@ -4521,9 +4470,6 @@
     <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp">
       <Filter>src\tests\choosing_tests</Filter>
     </ClCompile>
-    <ClCompile Include="src\tests\ciphers_tests\ciphers_tests.cpp">
-      <Filter>src\tests\ciphers_tests</Filter>
-    </ClCompile>
     <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp">
       <Filter>src\tests\clipboard_tests</Filter>
     </ClCompile>
@@ -4566,9 +4512,6 @@
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp">
       <Filter>src\tests\declarations_tests</Filter>
     </ClCompile>
-    <ClCompile Include="src\tests\depth_tests\depth_tests.cpp">
-      <Filter>src\tests\depth_tests</Filter>
-    </ClCompile>
     <ClCompile Include="src\tests\desk_tests\desk_tests.cpp">
       <Filter>src\tests\desk_tests</Filter>
     </ClCompile>
@@ -4604,9 +4547,6 @@
     </ClCompile>
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp">
       <Filter>src\tests\feeding_tests</Filter>
-    </ClCompile>
-    <ClCompile Include="src\tests\fields_tests\fields_tests.cpp">
-      <Filter>src\tests\fields_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\figure_tools\figure_tools.cpp">
       <Filter>src\tests\figure_tools</Filter>
@@ -4715,9 +4655,6 @@
     </ClCompile>
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp">
       <Filter>src\tests\lines_tests</Filter>
-    </ClCompile>
-    <ClCompile Include="src\tests\lineup_tests\lineup_tests.cpp">
-      <Filter>src\tests\lineup_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\links_tests\links_tests.cpp">
       <Filter>src\tests\links_tests</Filter>
@@ -4835,9 +4772,6 @@
     </ClCompile>
     <ClCompile Include="src\tests\presetting_tests\presetting_tests.cpp">
       <Filter>src\tests\presetting_tests</Filter>
-    </ClCompile>
-    <ClCompile Include="src\tests\previewing_tests\previewing_tests.cpp">
-      <Filter>src\tests\previewing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
@@ -4997,6 +4931,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\store_tests\store_tests.cpp">
       <Filter>src\tests\store_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\stream_tests\stream_tests.cpp">
+      <Filter>src\tests\stream_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp">
       <Filter>src\tests\subtick_tests</Filter>
@@ -5226,9 +5163,6 @@
     <ClCompile Include="src\workshop\presetting\presetting.cpp">
       <Filter>src\workshop\presetting</Filter>
     </ClCompile>
-    <ClCompile Include="src\workshop\previewing\previewing.cpp">
-      <Filter>src\workshop\previewing</Filter>
-    </ClCompile>
     <ClCompile Include="src\workshop\profiling\profiling.cpp">
       <Filter>src\workshop\profiling</Filter>
     </ClCompile>
@@ -5330,9 +5264,6 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp">
       <Filter>src\workshop\views\inspector</Filter>
-    </ClCompile>
-    <ClCompile Include="src\workshop\views\interface\interface.cpp">
-      <Filter>src\workshop\views\interface</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\layers\layers.cpp">
       <Filter>src\workshop\views\layers</Filter>
@@ -5987,17 +5918,11 @@
     <ClInclude Include="src\graphics\post\post.h">
       <Filter>src\graphics\post</Filter>
     </ClInclude>
-    <ClInclude Include="src\graphics\reliefs\reliefs.h">
-      <Filter>src\graphics\reliefs</Filter>
-    </ClInclude>
     <ClInclude Include="src\graphics\shaders\shaders.h">
       <Filter>src\graphics\shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\shapes\shapes.h">
       <Filter>src\graphics\shapes</Filter>
-    </ClInclude>
-    <ClInclude Include="src\graphics\sheaves\sheaves.h">
-      <Filter>src\graphics\sheaves</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\skinning\skinning.h">
       <Filter>src\graphics\skinning</Filter>
@@ -6049,9 +5974,6 @@
     </ClInclude>
     <ClInclude Include="src\gui\skins\skins.h">
       <Filter>src\gui\skins</Filter>
-    </ClInclude>
-    <ClInclude Include="src\gui\strokes\strokes.h">
-      <Filter>src\gui\strokes</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\style\style.h">
       <Filter>src\gui\style</Filter>
@@ -6671,8 +6593,8 @@
     <ClInclude Include="src\play\interface\interface.h">
       <Filter>src\play\interface</Filter>
     </ClInclude>
-    <ClInclude Include="src\play\lineup\lineup.h">
-      <Filter>src\play\lineup</Filter>
+    <ClInclude Include="src\play\music\music.h">
+      <Filter>src\play\music</Filter>
     </ClInclude>
     <ClInclude Include="src\play\navigating\navigating.h">
       <Filter>src\play\navigating</Filter>
@@ -6911,23 +6833,17 @@
     <ClInclude Include="src\sound\sources\clip\clip.h">
       <Filter>src\sound\sources\clip</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\sources\ogg_feed\ogg_feed.h">
+      <Filter>src\sound\sources\ogg_feed</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\sources\stream\stream.h">
+      <Filter>src\sound\sources\stream</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\sources\wav_feed\wav_feed.h">
+      <Filter>src\sound\sources\wav_feed</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\calendar\dates\dates.h">
       <Filter>src\stock\calendar\dates</Filter>
-    </ClInclude>
-    <ClInclude Include="src\stock\ciphers\chacha\chacha.h">
-      <Filter>src\stock\ciphers\chacha</Filter>
-    </ClInclude>
-    <ClInclude Include="src\stock\ciphers\curve25519\curve25519.h">
-      <Filter>src\stock\ciphers\curve25519</Filter>
-    </ClInclude>
-    <ClInclude Include="src\stock\ciphers\deriving\deriving.h">
-      <Filter>src\stock\ciphers\deriving</Filter>
-    </ClInclude>
-    <ClInclude Include="src\stock\ciphers\poly1305\poly1305.h">
-      <Filter>src\stock\ciphers\poly1305</Filter>
-    </ClInclude>
-    <ClInclude Include="src\stock\ciphers\sealing\sealing.h">
-      <Filter>src\stock\ciphers\sealing</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\codecs\adler\adler.h">
       <Filter>src\stock\codecs\adler</Filter>
@@ -7157,9 +7073,6 @@
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h">
       <Filter>src\tests\choosing_tests</Filter>
     </ClInclude>
-    <ClInclude Include="src\tests\ciphers_tests\ciphers_tests.h">
-      <Filter>src\tests\ciphers_tests</Filter>
-    </ClInclude>
     <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h">
       <Filter>src\tests\clipboard_tests</Filter>
     </ClInclude>
@@ -7202,9 +7115,6 @@
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h">
       <Filter>src\tests\declarations_tests</Filter>
     </ClInclude>
-    <ClInclude Include="src\tests\depth_tests\depth_tests.h">
-      <Filter>src\tests\depth_tests</Filter>
-    </ClInclude>
     <ClInclude Include="src\tests\desk_tests\desk_tests.h">
       <Filter>src\tests\desk_tests</Filter>
     </ClInclude>
@@ -7240,9 +7150,6 @@
     </ClInclude>
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h">
       <Filter>src\tests\feeding_tests</Filter>
-    </ClInclude>
-    <ClInclude Include="src\tests\fields_tests\fields_tests.h">
-      <Filter>src\tests\fields_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\figure_tools\figure_tools.h">
       <Filter>src\tests\figure_tools</Filter>
@@ -7351,9 +7258,6 @@
     </ClInclude>
     <ClInclude Include="src\tests\lines_tests\lines_tests.h">
       <Filter>src\tests\lines_tests</Filter>
-    </ClInclude>
-    <ClInclude Include="src\tests\lineup_tests\lineup_tests.h">
-      <Filter>src\tests\lineup_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\links_tests\links_tests.h">
       <Filter>src\tests\links_tests</Filter>
@@ -7474,9 +7378,6 @@
     </ClInclude>
     <ClInclude Include="src\tests\presetting_tests\presetting_tests.h">
       <Filter>src\tests\presetting_tests</Filter>
-    </ClInclude>
-    <ClInclude Include="src\tests\previewing_tests\previewing_tests.h">
-      <Filter>src\tests\previewing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>
@@ -7636,6 +7537,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\store_tests\store_tests.h">
       <Filter>src\tests\store_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\stream_tests\stream_tests.h">
+      <Filter>src\tests\stream_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\subtick_tests\subtick_tests.h">
       <Filter>src\tests\subtick_tests</Filter>
@@ -7868,9 +7772,6 @@
     <ClInclude Include="src\workshop\presetting\presetting.h">
       <Filter>src\workshop\presetting</Filter>
     </ClInclude>
-    <ClInclude Include="src\workshop\previewing\previewing.h">
-      <Filter>src\workshop\previewing</Filter>
-    </ClInclude>
     <ClInclude Include="src\workshop\profiling\profiling.h">
       <Filter>src\workshop\profiling</Filter>
     </ClInclude>
@@ -7972,9 +7873,6 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\inspector\inspector.h">
       <Filter>src\workshop\views\inspector</Filter>
-    </ClInclude>
-    <ClInclude Include="src\workshop\views\interface\interface.h">
-      <Filter>src\workshop\views\interface</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\layers\layers.h">
       <Filter>src\workshop\views\layers</Filter>

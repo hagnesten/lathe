@@ -80,6 +80,9 @@ bool play::hearing_aloud ( hearing_state& state ) {
 	if ( facts.channels != state.mixer.settings.channels || facts.sample_rate != state.mixer.settings.sample_rate ) {
 
 		sound::mixer_settings wanted = state.mixer.settings;
+		const music_track* now = music_now ( state.music );
+		stock::text music = now ? now->path : stock::text ( );
+		sound::voice_settings how = now ? now->how : sound::voice_settings ( );
 
 		wanted.channels = stock::clamp ( facts.channels, 1, MIXER_CHANNELS_MOST );
 		wanted.sample_rate = facts.sample_rate > 0 ? facts.sample_rate : HEARING_RATE;
@@ -89,6 +92,7 @@ bool play::hearing_aloud ( hearing_state& state ) {
 
 		state.voices.clear ( );
 		state.mixer.finish ( );
+		music_stop ( state.music );
 		sound::rig_forget ( state.rig );
 
 		if ( !state.mixer.start ( wanted ) ) {
@@ -101,6 +105,9 @@ bool play::hearing_aloud ( hearing_state& state ) {
 		}
 
 		hearing_mixer_apply ( state, 0 );
+
+		if ( !music.empty ( ) )
+			music_play ( state.music, state.mixer, music, how, state.problem );
 
 	}
 
@@ -134,6 +141,8 @@ void play::hearing_stop ( hearing_state& state ) {
 
 	if ( state.mixer.started ( ) )
 		state.mixer.finish ( );
+
+	music_stop ( state.music );
 
 	for ( hearing_clip& one : state.clips )
 		stock::destroy ( one.clip );
@@ -292,6 +301,14 @@ int32_t play::hearing_frames ( const hearing_state& state, float seconds ) {
 
 }
 
+stock::text play::hearing_path ( const hearing_state& state, const stock::text& path ) {
+
+	bool rooted = path.find ( ":" ) >= 0 || path.starts ( "/" ) || state.root.empty ( );
+
+	return rooted ? path : stock::path_join ( state.root, path );
+
+}
+
 const sound::clip* play::hearing_clip_of ( hearing_state& state, const stock::text& path ) {
 
 	for ( const hearing_clip& one : state.clips )
@@ -304,13 +321,11 @@ const sound::clip* play::hearing_clip_of ( hearing_state& state, const stock::te
 	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
 	hearing_clip made;
 	stock::list < uint8_t > bytes;
-	bool rooted = path.find ( ":" ) >= 0 || path.starts ( "/" ) || state.root.empty ( );
-	stock::text full = rooted ? path : stock::path_join ( state.root, path );
 	stock::text why;
 
 	made.path = path;
 	made.clip = stock::create < sound::clip > ( stock::memory_tag::SOUND );
-	made.failed = os::file_load ( full, bytes ) != os::file_error::NONE || !sound::reading_clip ( bytes.data ( ), bytes.count ( ), *made.clip, why );
+	made.failed = os::file_load ( hearing_path ( state, path ), bytes ) != os::file_error::NONE || !sound::reading_clip ( bytes.data ( ), bytes.count ( ), *made.clip, why );
 
 	if ( made.failed ) {
 
@@ -360,6 +375,36 @@ void play::hearing_output_cue ( void* listener, const char* cue, float volume, f
 
 }
 
+bool play::hearing_music ( hearing_state& state, const lathe::sound_request& one ) {
+
+	int32_t fade = hearing_frames ( state, one.seconds );
+
+	if ( !one.name ) {
+
+		music_end ( state.music, state.mixer, fade );
+
+		return true;
+
+	}
+
+	sound::voice_settings how;
+	stock::text why;
+
+	how.volume = stock::clamp ( one.value, 0.0f, 4.0f );
+	how.bus = hearing_bus ( state, one.bus );
+	how.priority = MUSIC_PRIORITY;
+	how.fade_in = fade;
+	how.crossfade = true;
+
+	if ( music_play ( state.music, state.mixer, hearing_path ( state, one.name ), how, why ) )
+		return true;
+
+	state.problem = stock::writer ( ).add ( "the music " ).add ( one.name ).add ( " cannot play: " ).add ( why ).take ( );
+
+	return false;
+
+}
+
 bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one ) {
 
 	if ( !state.mixer.started ( ) )
@@ -386,6 +431,10 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 		case lathe::sound_act::EFFECT_ENABLE:
 
 			return one.bus && one.name && sound::rig_effect_enable ( state.rig, one.bus, one.name, one.value != 0.0f, stock::max ( hearing_frames ( state, one.seconds ), HEARING_GLIDE ) );
+
+		case lathe::sound_act::MUSIC:
+
+			return hearing_music ( state, one );
 
 		default:
 
@@ -485,6 +534,7 @@ void play::hearing_update ( hearing_state& state, world::world& in ) {
 
 	}
 
+	music_reclaim ( state.music );
 	hearing_listen ( in, state );
 
 	for ( hearing_voice& one : state.voices )

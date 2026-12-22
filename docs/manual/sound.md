@@ -79,6 +79,12 @@ While the game plays, Lathe looks at the mixer file twice a second. When it chan
 
 A `sound_3d` names its bus in its `bus` field. Empty, or a name the mixer file does not have, is the master bus; changing it moves the playing sound to the new bus without starting it over.
 
+## Music
+
+`music` plays a WAV or Ogg Vorbis file over and over, by its path in the game's folder: `out.music ( "music/calm.ogg", 2.0f, "music" )`. Music is read from its file as it plays and never held whole in memory: a track keeps about a second and a half ready, filled by a thread of its own, so it plays on while a level loads. A WAV file with loop points repeats between them; any other repeats from its start, without a gap.
+
+When other music is playing, the two crossfade over `seconds` at even power, so the loudness does not dip in the middle. Asking for the music that is already playing leaves it running and only sets its volume and bus. `music_end` fades out what is playing.
+
 ## Game code
 
 The `sounds` parameter of a frame system plays cues and sets buses:
@@ -96,6 +102,8 @@ void game::menu_music ( lathe::sounds out, lathe::query < const menu& > menus ) 
 | --- | --- |
 | `play ( cue, volume, pitch )` | Plays `sounds/<cue>.wav`, or the file itself when the cue has an extension, on the master bus |
 | `play_on ( bus, cue, volume, pitch )` | The same, on a bus |
+| `music ( file, seconds, bus, volume )` | Plays a file as [music](#music), crossfading from the music that was playing |
+| `music_end ( seconds )` | Fades the music out |
 | `bus_gain ( bus, decibels, seconds )` | Sets a bus's gain, gliding over `seconds` (0 is at once, at most 60) |
 | `bus_mute ( bus, mute )` | Mutes a bus or lets it be heard |
 | `effect ( bus, effect, setting, value, seconds )` | Sets one setting of an effect by its name on the bus, gliding there over `seconds`: `out.effect ( "world", "low_pass", "frequency", 400.0f, 0.3f )` muffles the world. A value past the setting's range is held to it |

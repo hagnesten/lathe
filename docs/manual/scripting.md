@@ -46,7 +46,8 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `sounds.play_on ( bus, cue, volume, pitch )` | Plays a cue like `play`, on a bus of the game's mixer file; an unknown bus plays on the master; see [sound.md](sound.md#game-code) |
 | `sounds.bus_gain ( bus, decibels, seconds )`, `sounds.bus_mute ( bus, mute )` | Sets a bus's gain in decibels, gliding there over `seconds` (0 is at once), or mutes it; the file's own value comes back only when the file changes that bus |
 | `sounds.effect ( bus, effect, setting, value, seconds )`, `sounds.effect_enable ( bus, effect, enabled, seconds )` | Sets one setting of a bus's effect, or fades the effect in or out; see [sound.md](sound.md#effects) for the effects and their settings |
-| `sound_request`, `sound_act` | What the `sounds` calls send to the engine through `engine::sound_ask`: the act (`PLAY`, `BUS_GAIN`, `BUS_MUTE`, `EFFECT`, `EFFECT_ENABLE`), a cue or name, a bus, a value, a pitch, a fade in seconds and an effect's setting |
+| `sounds.music ( file, seconds, bus, volume )`, `sounds.music_end ( seconds )` | Plays a file over and over as music, read as it plays, crossfading from the last over `seconds`, or fades it out; see [sound.md](sound.md#music) |
+| `sound_request`, `sound_act` | What the `sounds` calls send to the engine through `engine::sound_ask`: the act (`PLAY`, `BUS_GAIN`, `BUS_MUTE`, `EFFECT`, `EFFECT_ENABLE`, `MUSIC`), a cue or name, a bus, a value, a pitch, a fade in seconds and an effect's setting |
 | `sqrt`, `abs`, `min`, `max`, `clamp`, `sin`, `cos`, `atan2` | Math. `sqrt` is the processor's exact instruction; `sin`, `cos` and `atan2` are the engine's own functions, so a module gets the same bits as the engine on every system |
 | `text`, `buffer < type >` | Handles into the world's store |
 | `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes |

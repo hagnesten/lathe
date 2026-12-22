@@ -164,6 +164,7 @@
 #include "tests/sprites_tests/sprites_tests.h"
 #include "tests/stock_tests/stock_tests.h"
 #include "tests/store_tests/store_tests.h"
+#include "tests/stream_tests/stream_tests.h"
 #include "tests/subtick_tests/subtick_tests.h"
 #include "tests/tabbing_tests/tabbing_tests.h"
 #include "tests/tables_text_tests/tables_text_tests.h"
@@ -357,6 +358,7 @@ void tests::areas_add ( suite& into ) {
 	sprites_tests ( into );
 	stock_tests ( into );
 	store_tests ( into );
+	stream_tests ( into );
 	subtick_tests ( into );
 	tabbing_tests ( into );
 	tables_text_tests ( into );

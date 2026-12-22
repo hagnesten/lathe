@@ -40,6 +40,16 @@ bool sound::decoding_start ( vorbis_decoder& decoder, const uint8_t* identity, i
 
 }
 
+void sound::decoding_restart ( vorbis_decoder& decoder ) {
+
+	decoder.previous_size = 0;
+	decoder.frames = 0;
+
+	for ( stock::list < float >& plane : decoder.planes )
+		plane.clear ( );
+
+}
+
 bool sound::decoding_packet ( vorbis_decoder& decoder, const uint8_t* bytes, int64_t size ) {
 
 	const vorbis_setup& setup = decoder.setup;

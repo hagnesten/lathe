@@ -126,8 +126,8 @@ void sound::mixer::finish ( ) {
 		mixer_command pending;
 
 		while ( commands.pop ( pending ) )
-			if ( pending.order == mixer_order::PLAY && pending.thing )
-				static_cast < const clip* > ( pending.thing )->users.subtract ( 1 );
+			if ( pending.order == mixer_order::PLAY )
+				( pending.stream ? pending.stream->users : static_cast < const clip* > ( pending.thing )->users ).subtract ( 1 );
 
 		for ( int32_t i = 0; i < settings.voices; i++ )
 			end_voice ( i );
@@ -173,24 +173,53 @@ bool sound::mixer::started ( ) const {
 
 sound::voice_id sound::mixer::play ( const clip& source, const voice_settings& how ) {
 
-	return launch ( source, how, nullptr );
+	return play_matrix ( source, how, nullptr );
 
 }
 
 sound::voice_id sound::mixer::play_matrix ( const clip& source, const voice_settings& how, const float* gains ) {
 
-	return launch ( source, how, gains );
+	mixer_command command;
+
+	if ( !source.samples || source.channels < 1 || source.channels > VOICE_CHANNELS_MOST || source.frames < 1 || source.sample_rate < 1 )
+		return voice_id ( );
+
+	command.thing = &source;
+	command.how = how;
+
+	if ( gains ) {
+
+		command.has_matrix = true;
+
+		for ( int32_t i = 0; i < source.channels * settings.channels; i++ )
+			command.matrix [ i ] = gains [ i ];
+
+	}
+
+	return launch ( command, source.users );
 
 }
 
-sound::voice_id sound::mixer::launch ( const clip& source, const voice_settings& how, const float* gains ) {
+sound::voice_id sound::mixer::play_stream ( stream_source& source, const voice_settings& how ) {
 
+	mixer_command command;
+
+	if ( source.kind == stream_kind::NONE || source.users.load ( ) != 0 || how.offset != 0 )
+		return voice_id ( );
+
+	command.stream = &source;
+	command.how = how;
+
+	return launch ( command, source.users );
+
+}
+
+sound::voice_id sound::mixer::launch ( mixer_command& command, stock::atomic < int32_t >& users ) {
+
+	const voice_settings& how = command.how;
 	voice_id made;
 
-	if ( !started ( ) || !source.samples || source.channels < 1 || source.channels > VOICE_CHANNELS_MOST || source.frames < 1 || source.sample_rate < 1 )
-		return made;
-
-	if ( how.offset < 0 || !( how.pitch > 0.0f ) || !( how.volume >= 0.0f ) )
+	if ( !started ( ) || how.offset < 0 || !( how.pitch > 0.0f ) || !( how.volume >= 0.0f ) )
 		return made;
 
 	uint32_t begin = cursor.load ( );
@@ -212,29 +241,14 @@ sound::voice_id sound::mixer::launch ( const clip& source, const voice_settings&
 		reports [ slot ].position.store ( how.offset );
 		reports [ slot ].real.store ( 0 );
 		cursor.store ( slot + 1 );
-
-		mixer_command command;
-
 		command.order = mixer_order::PLAY;
 		command.slot = static_cast < int32_t > ( slot );
 		command.generation = generation;
-		command.thing = &source;
-		command.how = how;
-
-		if ( gains ) {
-
-			command.has_matrix = true;
-
-			for ( int32_t i = 0; i < source.channels * settings.channels; i++ )
-				command.matrix [ i ] = gains [ i ];
-
-		}
-
-		source.users.add ( 1 );
+		users.add ( 1 );
 
 		if ( !send ( command ) ) {
 
-			source.users.subtract ( 1 );
+			users.subtract ( 1 );
 			reports [ slot ].taken.store ( 0 );
 
 			return made;
@@ -280,9 +294,9 @@ bool sound::mixer::voice_command ( voice_id which, mixer_order what, int32_t num
 
 }
 
-bool sound::mixer::stop ( voice_id which, int32_t fade_frames ) {
+bool sound::mixer::stop ( voice_id which, int32_t fade_frames, bool crossfade ) {
 
-	return voice_command ( which, mixer_order::STOP, 0, fade_frames, 0, 0.0f );
+	return voice_command ( which, mixer_order::STOP, crossfade ? 1 : 0, fade_frames, 0, 0.0f );
 
 }
 
@@ -746,7 +760,7 @@ void sound::mixer::obey ( const mixer_command& command ) {
 
 				each.stopping = true;
 				each.pausing = false;
-				each.fader.go ( 0.0f, command.frames );
+				each.fader.go ( 0.0f, command.frames, command.number != 0 );
 
 			}
 
@@ -784,6 +798,14 @@ void sound::mixer::obey ( const mixer_command& command ) {
 
 		case mixer_order::SEEK:
 
+			if ( each.stream ) {
+
+				stream_seek ( *each.stream, command.at );
+
+				break;
+
+			}
+
 			each.cursor = static_cast < uint64_t > ( command.at ) << 32;
 			each.wrap ( );
 
@@ -815,7 +837,7 @@ void sound::mixer::obey ( const mixer_command& command ) {
 
 		case mixer_order::PITCH: {
 
-			uint64_t step = resampler_step ( each.source->sample_rate, settings.sample_rate, command.value );
+			uint64_t step = resampler_step ( each.sample_rate, settings.sample_rate, command.value );
 
 			each.pitch = command.value;
 			each.step = stock::clamp ( step, 1ull, static_cast < uint64_t > ( VOICE_STEP_MOST ) << 32 );
@@ -827,6 +849,15 @@ void sound::mixer::obey ( const mixer_command& command ) {
 		case mixer_order::LOOPING: {
 
 			bool wanted = command.number != 0;
+
+			if ( each.stream ) {
+
+				each.stream->looping.store ( command.number );
+
+				break;
+
+			}
+
 			int64_t start = each.loop_start ( );
 			int64_t end = each.loop_end ( );
 			int64_t at = each.whole ( );
@@ -872,21 +903,24 @@ void sound::mixer::begin_voice ( const mixer_command& command ) {
 
 	each = voice ( );
 	each.source = source;
+	each.stream = command.stream;
+	each.epoch = each.stream ? each.stream->epoch_done.load ( ) : 0;
+	each.sample_rate = each.stream ? each.stream->sample_rate : source->sample_rate;
 	each.generation = command.generation;
 	each.active = true;
 	each.looping = how.looping;
 	each.priority = how.priority;
 	each.bus = how.bus >= 0 && how.bus < settings.buses && buses [ how.bus ].open ? how.bus : MIXER_MASTER;
-	each.in_channels = source->channels;
+	each.in_channels = each.stream ? each.stream->channels : source->channels;
 	each.quality = how.quality;
 	each.start_at = how.start_at < 0 ? clock : how.start_at;
 	each.cursor = static_cast < uint64_t > ( how.offset ) << 32;
 	each.pitch = how.pitch;
-	each.step = stock::clamp ( resampler_step ( source->sample_rate, settings.sample_rate, how.pitch ), 1ull, static_cast < uint64_t > ( VOICE_STEP_MOST ) << 32 );
+	each.step = stock::clamp ( resampler_step ( each.sample_rate, settings.sample_rate, how.pitch ), 1ull, static_cast < uint64_t > ( VOICE_STEP_MOST ) << 32 );
 	each.pan = how.pan;
 	each.volume.set ( how.volume );
 	each.fader.set ( how.fade_in > 0 ? 0.0f : 1.0f );
-	each.fader.go ( 1.0f, how.fade_in );
+	each.fader.go ( 1.0f, how.fade_in, how.crossfade );
 	each.presence.set ( 1.0f );
 	each.custom_matrix = command.has_matrix;
 
@@ -905,7 +939,7 @@ void sound::mixer::begin_voice ( const mixer_command& command ) {
 		each.matrix_now [ i ] = each.matrix_wanted [ i ];
 
 	each.wrap ( );
-	reports [ command.slot ].position.store ( each.whole ( ) );
+	reports [ command.slot ].position.store ( each.position ( ) );
 
 }
 
@@ -918,8 +952,9 @@ void sound::mixer::end_voice ( int32_t slot ) {
 
 	each.active = false;
 	each.real = false;
-	each.source->users.subtract ( 1 );
+	( each.stream ? each.stream->users : each.source->users ).subtract ( 1 );
 	each.source = nullptr;
+	each.stream = nullptr;
 	reports [ slot ].real.store ( 0 );
 	reports [ slot ].taken.store ( 0 );
 
@@ -1057,19 +1092,19 @@ void sound::mixer::run_voice ( int32_t slot, int32_t frames ) {
 
 	if ( count > 0 ) {
 
-		if ( each.presence.now > 0.0f || each.presence.moving ( ) ) {
+		if ( each.waits ( count ) ) {
+
+			if ( each.stopping || each.pausing )
+				each.fader.skip ( count );
+
+		} else if ( each.presence.now > 0.0f || each.presence.moving ( ) ) {
 
 			render_voice ( each, offset, count );
 
 		} else {
 
 			each.advance ( count );
-			each.volume.skip ( count );
-			each.fader.skip ( count );
-			each.presence.skip ( count );
-
-			for ( int32_t i = 0; i < VOICE_MATRIX_ROOM; i++ )
-				each.matrix_now [ i ] = each.matrix_wanted [ i ];
+			each.skip_ramps ( count );
 
 		}
 
@@ -1090,7 +1125,7 @@ void sound::mixer::run_voice ( int32_t slot, int32_t frames ) {
 
 	}
 
-	if ( !each.looping && each.whole ( ) >= each.source->frames ) {
+	if ( each.ended ( ) ) {
 
 		end_voice ( slot );
 
@@ -1098,7 +1133,7 @@ void sound::mixer::run_voice ( int32_t slot, int32_t frames ) {
 
 	}
 
-	reports [ slot ].position.store ( each.whole ( ) );
+	reports [ slot ].position.store ( each.position ( ) );
 	reports [ slot ].real.store ( each.real ? 1 : 0 );
 
 }
@@ -1118,8 +1153,7 @@ void sound::mixer::render_voice ( voice& each, int32_t offset, int32_t frames ) 
 
 		int32_t before = resampler_before ( each.quality );
 		int32_t after = resampler_after ( each.quality );
-		uint64_t last = each.cursor + static_cast < uint64_t > ( frames - 1 ) * each.step;
-		int32_t need = static_cast < int32_t > ( static_cast < int64_t > ( last >> 32 ) - at ) + 1 + before + after;
+		int32_t need = static_cast < int32_t > ( each.ahead ( frames - 1 ) - at ) + 1 + before + after;
 		uint64_t local = ( static_cast < uint64_t > ( before ) << 32 ) | ( each.cursor & 0xFFFFFFFFull );
 
 		for ( int32_t c = 0; c < channels; c++ )

@@ -33,11 +33,23 @@ namespace sound {
 
 	};
 
+	struct ogg_pager {
+
+		bool chosen = false;
+		bool open = false;
+		bool ended = false;
+		uint32_t serial = 0;
+		ogg_packet growing;
+
+	};
+
 	uint32_t ogg_crc ( const uint8_t* bytes, int64_t size, uint32_t crc );
 
 	uint32_t ogg_page_crc ( const uint8_t* page, int64_t size );
 
 	int64_t ogg_find ( const uint8_t* bytes, int64_t size, int64_t from );
+
+	bool ogg_take ( ogg_pager& pager, const uint8_t* page, stock::list < uint8_t >& bytes, stock::list < ogg_packet >& packets );
 
 	bool ogg_read ( const uint8_t* bytes, int64_t size, ogg_stream& out, stock::text& why );
 

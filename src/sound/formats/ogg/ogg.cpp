@@ -38,12 +38,82 @@ int64_t sound::ogg_find ( const uint8_t* bytes, int64_t size, int64_t from ) {
 
 }
 
+bool sound::ogg_take ( ogg_pager& pager, const uint8_t* page, stock::list < uint8_t >& bytes, stock::list < ogg_packet >& packets ) {
+
+	uint32_t kind = page [ 5 ];
+	uint32_t serial = stock::read_le32 ( page + 14 );
+	int64_t granule = static_cast < int64_t > ( stock::read_le64 ( page + 6 ) );
+	int32_t segments = page [ 26 ];
+
+	if ( !pager.chosen && ( kind & OGG_FIRST ) ) {
+
+		pager.chosen = true;
+		pager.serial = serial;
+
+	}
+
+	if ( !pager.chosen || serial != pager.serial )
+		return false;
+
+	if ( pager.open && !( kind & OGG_CONTINUED ) ) {
+
+		pager.open = false;
+		bytes.resize ( static_cast < int32_t > ( pager.growing.from ) );
+
+	}
+
+	int32_t first = 0;
+	int64_t body = OGG_HEADER + segments;
+	int32_t done_before = packets.count ( );
+
+	if ( !pager.open && ( kind & OGG_CONTINUED ) ) {
+
+		while ( first < segments && page [ OGG_HEADER + first ] == 255 )
+			body += page [ OGG_HEADER + first++ ];
+
+		if ( first < segments )
+			body += page [ OGG_HEADER + first++ ];
+
+	}
+
+	for ( int32_t s = first; s < segments; s++ ) {
+
+		int32_t lace = page [ OGG_HEADER + s ];
+
+		if ( !pager.open ) {
+
+			pager.growing = ogg_packet ( );
+			pager.growing.from = bytes.count ( );
+			pager.open = true;
+
+		}
+
+		bytes.add ( page + body, lace );
+		body += lace;
+
+		if ( lace < 255 ) {
+
+			pager.growing.size = static_cast < int32_t > ( bytes.count ( ) - pager.growing.from );
+			packets.push ( pager.growing );
+			pager.open = false;
+
+		}
+
+	}
+
+	if ( granule >= 0 && packets.count ( ) > done_before )
+		packets.back ( ).granule = granule;
+
+	pager.ended = ( kind & OGG_LAST ) != 0;
+
+	return true;
+
+}
+
 bool sound::ogg_read ( const uint8_t* bytes, int64_t size, ogg_stream& out, stock::text& why ) {
 
-	bool chosen = false;
-	bool open = false;
+	ogg_pager pager;
 	int64_t at = 0;
-	ogg_packet growing;
 
 	out = ogg_stream ( );
 
@@ -55,7 +125,7 @@ bool sound::ogg_read ( const uint8_t* bytes, int64_t size, ogg_stream& out, stoc
 
 	}
 
-	while ( at >= 0 && at + OGG_HEADER <= size && !out.ended ) {
+	while ( at >= 0 && at + OGG_HEADER <= size && !pager.ended ) {
 
 		const uint8_t* page = bytes + at;
 		int32_t segments = page [ 26 ];
@@ -82,86 +152,23 @@ bool sound::ogg_read ( const uint8_t* bytes, int64_t size, ogg_stream& out, stoc
 
 		}
 
-		uint32_t kind = page [ 5 ];
-		uint32_t serial = stock::read_le32 ( page + 14 );
-		int64_t granule = static_cast < int64_t > ( stock::read_le64 ( page + 6 ) );
+		if ( ogg_take ( pager, page, out.bytes, out.packets ) ) {
 
-		if ( !chosen && ( kind & OGG_FIRST ) ) {
+			int64_t granule = static_cast < int64_t > ( stock::read_le64 ( page + 6 ) );
 
-			chosen = true;
-			out.serial = serial;
+			out.pages++;
 
-		}
-
-		if ( !chosen || serial != out.serial ) {
-
-			at += length;
-
-			continue;
+			if ( granule >= 0 )
+				out.last_granule = granule;
 
 		}
 
-		out.pages++;
-
-		if ( open && !( kind & OGG_CONTINUED ) ) {
-
-			open = false;
-			out.bytes.resize ( static_cast < int32_t > ( growing.from ) );
-
-		}
-
-		int32_t first = 0;
-		int64_t body = at + OGG_HEADER + segments;
-		int32_t done_before = out.packets.count ( );
-
-		if ( !open && ( kind & OGG_CONTINUED ) ) {
-
-			while ( first < segments && page [ OGG_HEADER + first ] == 255 )
-				body += page [ OGG_HEADER + first++ ];
-
-			if ( first < segments )
-				body += page [ OGG_HEADER + first++ ];
-
-		}
-
-		for ( int32_t s = first; s < segments; s++ ) {
-
-			int32_t lace = page [ OGG_HEADER + s ];
-
-			if ( !open ) {
-
-				growing = ogg_packet ( );
-				growing.from = out.bytes.count ( );
-				open = true;
-
-			}
-
-			out.bytes.add ( bytes + body, lace );
-			body += lace;
-
-			if ( lace < 255 ) {
-
-				growing.size = static_cast < int32_t > ( out.bytes.count ( ) - growing.from );
-				out.packets.push ( growing );
-				open = false;
-
-			}
-
-		}
-
-		if ( granule >= 0 ) {
-
-			out.last_granule = granule;
-
-			if ( out.packets.count ( ) > done_before )
-				out.packets.back ( ).granule = granule;
-
-		}
-
-		out.ended = ( kind & OGG_LAST ) != 0;
 		at += length;
 
 	}
+
+	out.serial = pager.serial;
+	out.ended = pager.ended;
 
 	if ( out.packets.empty ( ) ) {
 

@@ -33,6 +33,8 @@ namespace sound {
 
 	bool decoding_start ( vorbis_decoder& decoder, const uint8_t* identity, int64_t identity_size, const uint8_t* comments, int64_t comments_size, const uint8_t* setup, int64_t setup_size, stock::text& why );
 
+	void decoding_restart ( vorbis_decoder& decoder );
+
 	bool decoding_packet ( vorbis_decoder& decoder, const uint8_t* bytes, int64_t size );
 
 	bool decoding_ogg ( const uint8_t* bytes, int64_t size, clip& out, stock::text& why );

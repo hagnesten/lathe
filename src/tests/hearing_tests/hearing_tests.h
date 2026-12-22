@@ -25,6 +25,10 @@ namespace tests {
 
 	void hearing_routes_emitters_by_their_bus ( check& report );
 
+	void hearing_wait_for_music ( const play::hearing_state& state, int32_t frames );
+
+	void hearing_music_loops_and_crossfades ( check& report );
+
 	void hearing_sound_3d_has_the_sdk_layout ( check& report );
 
 	void hearing_tests ( suite& into );

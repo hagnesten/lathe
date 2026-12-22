@@ -5,6 +5,8 @@
 #include "world/types/types.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "os/threading/threads/threads.h"
+#include "os/time/clock/clock.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
@@ -282,6 +284,97 @@ void tests::hearing_routes_emitters_by_their_bus ( check& report ) {
 
 }
 
+void tests::hearing_wait_for_music ( const play::hearing_state& state, int32_t frames ) {
+
+	int64_t deadline = os::clock_now ( ) + 10000000000ll;
+	bool filled = false;
+
+	while ( !filled && os::clock_now ( ) < deadline ) {
+
+		filled = true;
+
+		for ( const play::music_track* one : state.music.tracks )
+			filled = filled && one->source.written.load ( ) - one->source.taken.load ( ) > frames + RESAMPLER_TAPS;
+
+		if ( !filled )
+			os::thread_yield ( );
+
+	}
+
+}
+
+void tests::hearing_music_loops_and_crossfades ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-music", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	hearing_tone_file ( stock::path_join ( root, "calm.wav" ) );
+	hearing_tone_file ( stock::path_join ( root, "fight.wav" ) );
+
+	world::world game;
+	play::hearing_state state;
+	lathe::sound_request ask;
+	float left = 0.0f;
+	float right = 0.0f;
+	float first = 0.0f;
+	bool even = true;
+
+	world::world_start ( game );
+	state.root = root;
+	play::hearing_start ( state, false );
+	ask.act = lathe::sound_act::MUSIC;
+	ask.name = "calm.wav";
+	report.expect ( play::hearing_ask ( state, ask ) && state.clips.empty ( ), "game code starts music, which is not read whole" );
+	hearing_energy ( state, left, right );
+	hearing_wait_for_music ( state, HEARING_TESTS_FRAMES );
+	hearing_energy ( state, first, right );
+
+	for ( int32_t block = 0; block < 30; block++ ) {
+
+		hearing_wait_for_music ( state, HEARING_TESTS_FRAMES );
+		hearing_energy ( state, left, right );
+		even = even && stock::abs ( left - first ) < first * 0.01f;
+
+	}
+
+	stock::writer said;
+
+	said.add ( "a one second file loops for three seconds without a gap, each tenth of a second at energy " ).real ( first );
+	report.expect ( stock::abs ( first - 300.0f ) < 3.0f && even, said.get ( ) );
+	report.expect ( play::hearing_ask ( state, ask ) && state.music.tracks.count ( ) == 1, "asking for the music that is playing does not start it over" );
+	ask.name = "fight.wav";
+	ask.seconds = 0.5f;
+	report.expect ( play::hearing_ask ( state, ask ) && state.music.tracks.count ( ) == 2, "other music fades in while the first fades out" );
+
+	for ( int32_t block = 0; block < 6; block++ ) {
+
+		hearing_wait_for_music ( state, HEARING_TESTS_FRAMES );
+		hearing_energy ( state, left, right );
+
+	}
+
+	play::hearing_update ( state, game );
+
+	const play::music_track* now = play::music_now ( state.music );
+
+	report.expect ( state.music.tracks.count ( ) == 1 && now && now->path.ends ( "fight.wav" ), "after the fade only the new music is left and the first one's file is closed" );
+	report.expect ( stock::abs ( left - first ) < first * 0.01f, "at full level" );
+	ask.name = "gone.ogg";
+	report.expect ( !play::hearing_ask ( state, ask ) && state.problem == "the music gone.ogg cannot play: the file cannot be read" && play::music_now ( state.music ) == now, "music that cannot be read says so and leaves the playing one alone" );
+	ask.name = nullptr;
+	ask.seconds = 0.0f;
+	play::hearing_ask ( state, ask );
+	hearing_energy ( state, left, right );
+	hearing_energy ( state, left, right );
+	play::hearing_update ( state, game );
+	report.expect ( left == 0.0f && state.music.tracks.empty ( ), "asking for no music ends it" );
+	play::hearing_stop ( state );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::hearing_sound_3d_has_the_sdk_layout ( check& report ) {
 
 	world::world game;
@@ -307,6 +400,7 @@ void tests::hearing_tests ( suite& into ) {
 	into.add ( "hearing_plays_cues_from_game_code", hearing_plays_cues_from_game_code );
 	into.add ( "hearing_reads_the_mixer_file_and_reloads_it", hearing_reads_the_mixer_file_and_reloads_it );
 	into.add ( "hearing_routes_emitters_by_their_bus", hearing_routes_emitters_by_their_bus );
+	into.add ( "hearing_music_loops_and_crossfades", hearing_music_loops_and_crossfades );
 	into.add ( "hearing_sound_3d_has_the_sdk_layout", hearing_sound_3d_has_the_sdk_layout );
 
 }
