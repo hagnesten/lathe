@@ -124,6 +124,7 @@
 #include "tests/flow_tests/flow_tests.h"
 #include "tests/flowing_tests/flowing_tests.h"
 #include "tests/flying_tests/flying_tests.h"
+#include "tests/focusing_tests/focusing_tests.h"
 #include "tests/fogs_tests/fogs_tests.h"
 #include "tests/following_tests/following_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
@@ -624,6 +625,7 @@ void tests::areas_add ( suite& into ) {
 	flow_tests ( into );
 	flowing_tests ( into );
 	flying_tests ( into );
+	focusing_tests ( into );
 	fogs_tests ( into );
 	following_tests ( into );
 	font_file_tests ( into );

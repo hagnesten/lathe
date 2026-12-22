@@ -25,6 +25,8 @@ namespace tests {
 		int32_t anti_aliasing = POST_SAMPLES_4;
 		graphics::crease_settings crease;
 		graphics::mirror_settings mirror;
+		graphics::focus_settings focus;
+		int32_t size = MATERIALS_TEST_SIZE;
 
 	};
 

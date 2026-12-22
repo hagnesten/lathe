@@ -23,6 +23,7 @@
 #define POST_TEMPORAL 5
 #define POST_SETS_MOST 64
 #define POST_PICTURES 7
+#define POST_FOCUS_PASSES 6
 #define POST_GLOW_MOST 64.0f
 #define POST_NEUTRAL_START 0.76f
 #define POST_NEUTRAL_FADE 0.15f
@@ -73,6 +74,15 @@ namespace graphics {
 
 	};
 
+	struct focus_settings {
+
+		float scale = 0.0f;
+		float distance = 10.0f;
+		float most = 0.03f;
+		int32_t blades = 0;
+
+	};
+
 	struct crease_settings {
 
 		float strength = 0.0f;
@@ -95,6 +105,7 @@ namespace graphics {
 		exposure_settings eye;
 		grading_settings grading;
 		lens_settings lens;
+		focus_settings focus;
 		crease_settings crease;
 		mirror_settings mirror;
 		float bloom_spread = 0.5f;
@@ -153,6 +164,8 @@ namespace graphics {
 		gpu::pipeline settle_pipeline;
 		gpu::pipeline spread_pipeline;
 		gpu::pipeline steady_pipeline;
+		gpu::shader focus_shaders [ POST_FOCUS_PASSES ];
+		gpu::pipeline focus_pipelines [ POST_FOCUS_PASSES ];
 		gpu::sampler filter;
 		gpu::format light = gpu::format::RGBA16_FLOAT;
 		int32_t bindings [ POST_PICTURES ] = { };

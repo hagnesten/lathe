@@ -1026,7 +1026,20 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		if ( fine && steady )
 			fine = steadying_mix ( paint.post, list, target.light, target.depth, request.view.view_projection, request.view.time, stock::exp2 ( request.view.post.exposure ), *steady );
 
-		fine = fine && canvas_scene_finish ( paint, list, request.view, steady ? steady->pictures [ steady->now ] : target.light, target );
+		gpu::texture lit = steady ? steady->pictures [ steady->now ] : target.light;
+
+		if ( fine && request.view.post.focus.scale > 0.0f && target.creases.width > 0 ) {
+
+			fine = ( target.focus.width > 0 || focusing_make ( paint.post, target.width, target.height, target.focus ) ) && focusing_draw ( paint.post, list, lit, target.creases, seen, request.view.eye, request.view.post.focus, target.focus );
+			lit = target.focus.light;
+
+		} else if ( target.focus.width > 0 ) {
+
+			focusing_drop ( paint.post, target.focus );
+
+		}
+
+		fine = fine && canvas_scene_finish ( paint, list, request.view, lit, target );
 
 		if ( fine && ( !request.view.over_items.empty ( ) || !request.view.over_lines.empty ( ) ) )
 			fine = canvas_scene_draw ( paint, list, request.view, target, request.view.view_projection, request.view.over_light, true ) && post_over ( paint.post, list, target.light, target.color, target.width, target.height );
@@ -1039,7 +1052,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 
-	bool wanted = view.post.crease.strength > 0.0f || view.post.mirror.strength > 0.0f || view.light.sun_contact > 0.0f;
+	bool wanted = view.post.crease.strength > 0.0f || view.post.focus.scale > 0.0f || view.post.mirror.strength > 0.0f || view.light.sun_contact > 0.0f;
 
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f;
@@ -1488,6 +1501,7 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 		post_chain_drop ( paint.post, one.chain );
 		behind_drop ( paint.behind, one.behind );
 		creases_drop ( paint.creases, one.creases );
+		focusing_drop ( paint.post, one.focus );
 		mirrors_drop ( paint.behind, one.mirror );
 		exposure_around_drop ( paint.post, one.around );
 		grading_rows_drop ( paint.post, one.grading );

@@ -447,6 +447,22 @@ Add a `lens_3d` to the camera's entity to give its picture the faults and the re
 
 The view always stays filled: corners stay corners with `wide`, and `bend` brings the middle nearer instead of leaving a dark edge. The lens works on the finished 3D picture, so the interface, 2D drawing and the editor's handles are not bent, and a ray sent through a pixel follows the straight view. An orthographic view has no `wide`.
 
+### Focus
+
+A camera sees everything sharply. Add a `focus_3d` to its entity and only what is as far away as the focus is sharp; things nearer and farther blur as they do in a photograph.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `target` | none | an entity to keep in focus, however it and the camera move |
+| `distance` | 10 | meters ahead of the camera where things are sharp, when there is no `target` |
+| `blur` | 1 | multiplies the blur; 1 is what a real lens gives, 0 is off |
+| `most` | 0.03 | the widest a point may spread to each side, as a share of the picture's height, up to 0.1 |
+| `blades` | 0 | sides of the shape bright points spread into, up to 16; below 3 it is round |
+
+The blur is that of a lens on film 24 mm high: a narrower `field_y` and a lower `aperture` in `photo_3d` (f/4 without one) give more of it. A 60 degree view hardly blurs at all, so use 20 to 35 degrees and f/1.4 to f/2.8 for a portrait, or raise `blur`.
+
+Near things soften over what is sharp behind them, and what is sharp never bleeds into what is not. The distance comes from solid surfaces, so see-through ones blur as much as what is behind them. The blur is added before exposure and bloom, and only for a camera with perspective. The scene view stays sharp.
+
 ### Lamps
 
 ![A ring, a capsule and a ball on plinths between a blue and an orange area light, whose shapes shine in the floor and the ball](../media/area-lights.png)
@@ -494,6 +510,7 @@ Smooth surfaces mirror the sky. Add a `mirror_3d` to the camera's entity and the
 A reflection is found in the camera's own picture, so only what the camera sees can be mirrored, by its near side. A surface partly hidden behind something else is taken to go on behind it; what is off the picture gives way to the sky, and reflections fade toward the picture's edges for that reason. Rougher surfaces blur what they mirror, more so the farther away it is. The light comes from the frame before, moved with the camera; a first frame, or the first after a cut to another camera, is drawn twice to have it. A clear coat mirrors only the sky.
 
 ### Real light units
+
 A light's `intensity` is a share of full white unless its `unit` says otherwise. With a real unit it is measured the way lamps are sold and light meters read, it fades with the square of the distance, and the camera decides how bright that looks.
 
 | `unit` | sun | point and spot | area |
@@ -505,7 +522,7 @@ A light's `intensity` is a share of full white unless its `unit` says otherwise.
 
 `kelvin` gives the light the white of that temperature, multiplied by `color`, without changing how bright it is; 0 leaves the color alone. `range` still ends the light, so give a strong lamp a long one.
 
-A `photo_3d` beside the camera holds its settings: `aperture` (the f-number, 4), `shutter` (60 is 1/60 of a second) and `iso` (100). White on the screen is 1.2 * aperture * aperture * shutter * 100 / iso nits, 1152 for the settings above, which a camera without a `photo_3d` uses too. They only set how bright real units look; they add no blur or grain. `exposure_3d` and `exposure` in `post_3d` work on top. Plain lights, glowing materials and skies do not depend on the camera's settings, except a sky with `nits` on, whose `intensity` is its brightness in nits.
+A `photo_3d` beside the camera holds its settings: `aperture` (the f-number, 4), `shutter` (60 is 1/60 of a second) and `iso` (100). White on the screen is 1.2 * aperture * aperture * shutter * 100 / iso nits, 1152 for the settings above, which a camera without a `photo_3d` uses too. They only set how bright real units look; `aperture` also sets how much a `focus_3d` blurs, and nothing here adds grain. `exposure_3d` and `exposure` in `post_3d` work on top. Plain lights, glowing materials and skies do not depend on the camera's settings, except a sky with `nits` on, whose `intensity` is its brightness in nits.
 
 ![One room lit by bulbs of 800 and 250 lumens and the dusk outside, through three cameras alike but for their iso: 200, 800 and 3200](../media/light-units.png)
 

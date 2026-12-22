@@ -1,5 +1,6 @@
 #include "play/drawing/drawing.h"
 #include "play/framing/framing.h"
+#include "graphics/focusing/focusing.h"
 #include "play/photometry/photometry.h"
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
@@ -705,6 +706,7 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 	lathe::grading_3d grading;
 	lathe::lens_3d glass;
 	lathe::crease_3d creases;
+	lathe::focus_3d focus;
 	lathe::mirror_3d mirror;
 
 	world::cells_read ( in, from.one, in.types.camera_3d, lens );
@@ -737,6 +739,9 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 		out.post.crease.reach = stock::clamp ( creases.reach, 0.01f, 100.0f );
 
 	}
+
+	if ( world::cells_read ( in, from.one, in.types.focus_3d, focus ) && lens.height <= 0.0f )
+		drawing_focus_read ( in, focus, out, out.post.focus );
 
 	if ( world::cells_read ( in, from.one, in.types.mirror_3d, mirror ) ) {
 
@@ -1383,6 +1388,28 @@ void play::drawing_wind_read ( world::world& in, graphics::wind_state& out ) {
 		}
 
 	}
+
+}
+
+void play::drawing_focus_read ( const world::world& in, const lathe::focus_3d& from, const drawing_eye& eye, graphics::focus_settings& out ) {
+
+	world::entity target = world::cells_link ( in, from.target );
+
+	out.distance = from.distance;
+
+	if ( target.valid ( ) && world::entities_alive ( in.entities, target ) ) {
+
+		stock::vector3d at = drawing_place ( in, target ).position;
+		stock::vector3 gap = { static_cast < float > ( at.x - eye.place.x ), static_cast < float > ( at.y - eye.place.y ), static_cast < float > ( at.z - eye.place.z ) };
+
+		out.distance = stock::dot ( gap, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ) );
+
+	}
+
+	out.distance = stock::clamp ( out.distance, 0.05f, 100000.0f );
+	out.scale = graphics::focusing_scale ( eye.field_y, stock::clamp ( eye.photo.aperture, 0.5f, 64.0f ), out.distance ) * stock::clamp ( from.blur, 0.0f, 100.0f );
+	out.most = stock::clamp ( from.most, 0.0f, 0.1f );
+	out.blades = from.blades < 3 ? 0 : stock::min ( from.blades, 16 );
 
 }
 

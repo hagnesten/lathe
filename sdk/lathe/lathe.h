@@ -521,6 +521,16 @@ namespace lathe {
 
 	};
 
+	struct focus_3d {
+
+		entity target;
+		float distance = 10.0f;
+		float blur = 1.0f;
+		float most = 0.03f;
+		int32_t blades = 0;
+
+	};
+
 	struct lens_3d {
 
 		float bend = 0.0f;

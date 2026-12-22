@@ -14,6 +14,7 @@
 #include "graphics/post/post.h"
 #include "graphics/behind/behind.h"
 #include "graphics/creases/creases.h"
+#include "graphics/focusing/focusing.h"
 #include "graphics/resolving/resolving.h"
 #include "graphics/exposure/exposure.h"
 #include "graphics/steadying/steadying.h"
@@ -67,6 +68,7 @@ namespace graphics {
 		gpu::texture drawn;
 		behind_picture behind;
 		crease_picture creases;
+		focus_picture focus;
 		mirror_picture mirror;
 		gpu::bind_set drawn_set;
 		int32_t samples = 1;

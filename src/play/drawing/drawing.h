@@ -173,6 +173,8 @@ namespace play {
 
 	void drawing_wind_read ( world::world& in, graphics::wind_state& out );
 
+	void drawing_focus_read ( const world::world& in, const lathe::focus_3d& from, const drawing_eye& eye, graphics::focus_settings& out );
+
 	void drawing_fog_read ( world::world& in, graphics::fog_state& out );
 
 	void drawing_sky_read ( world::world& in, float shown, graphics::mesh_light& out );

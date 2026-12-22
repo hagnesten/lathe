@@ -1453,6 +1453,9 @@
     <Filter Include="src\graphics\finishes">
       <UniqueIdentifier>{08124BAA-752F-FFFB-2DA4-DCE04249EA7B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\focusing">
+      <UniqueIdentifier>{E72F8F7D-ADF5-C71F-B2A9-F315DFCF3C39}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\fogs">
       <UniqueIdentifier>{1D8261E9-10DA-5114-7FD6-B1696DC868FA}</UniqueIdentifier>
     </Filter>
@@ -4701,6 +4704,9 @@
     </Filter>
     <Filter Include="src\tests\flying_tests">
       <UniqueIdentifier>{EC8CEF26-A0D3-B011-A4C1-89F91501E47F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\focusing_tests">
+      <UniqueIdentifier>{FCBAD920-29B9-14F4-13EE-3EDEE3A633C9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\fogs_tests">
       <UniqueIdentifier>{A2269624-19C4-BE03-1704-E13C04722F92}</UniqueIdentifier>
@@ -8058,6 +8064,9 @@
     <ClCompile Include="src\graphics\finishes\finishes.cpp">
       <Filter>src\graphics\finishes</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\focusing\focusing.cpp">
+      <Filter>src\graphics\focusing</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\fogs\fogs.cpp">
       <Filter>src\graphics\fogs</Filter>
     </ClCompile>
@@ -10883,6 +10892,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\flying_tests\flying_tests.cpp">
       <Filter>src\tests\flying_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\focusing_tests\focusing_tests.cpp">
+      <Filter>src\tests\focusing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\fogs_tests\fogs_tests.cpp">
       <Filter>src\tests\fogs_tests</Filter>
@@ -14198,6 +14210,9 @@
     <ClInclude Include="src\graphics\finishes\finishes.h">
       <Filter>src\graphics\finishes</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\focusing\focusing.h">
+      <Filter>src\graphics\focusing</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\fogs\fogs.h">
       <Filter>src\graphics\fogs</Filter>
     </ClInclude>
@@ -17131,6 +17146,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\flying_tests\flying_tests.h">
       <Filter>src\tests\flying_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\focusing_tests\focusing_tests.h">
+      <Filter>src\tests\focusing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\fogs_tests\fogs_tests.h">
       <Filter>src\tests\fogs_tests</Filter>

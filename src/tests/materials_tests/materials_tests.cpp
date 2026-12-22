@@ -110,9 +110,10 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	view.post.anti_aliasing = one.anti_aliasing;
 	view.post.crease = one.crease;
 	view.post.mirror = one.mirror;
+	view.post.focus = one.focus;
 	view.standing = one.kept.used > 0 ? &one.kept : nullptr;
 
-	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, MATERIALS_TEST_SIZE, MATERIALS_TEST_SIZE );
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( one.size ), static_cast < float > ( one.size ) );
 
 }
 
@@ -122,9 +123,9 @@ bool tests::materials_draw ( check& report, gpu::device on, materials_case& one,
 
 	one.frame = 0;
 
-	bool drawn = graphics::offscreen_draw ( on, MATERIALS_TEST_SIZE, MATERIALS_TEST_SIZE, nullptr, materials_fill, &one, pixels, why, frames );
+	bool drawn = graphics::offscreen_draw ( on, one.size, one.size, nullptr, materials_fill, &one, pixels, why, frames );
 
-	return report.expect ( drawn && pixels.count ( ) == MATERIALS_TEST_SIZE * MATERIALS_TEST_SIZE * 4, why.empty ( ) ? "the materials are drawn" : why.get ( ) );
+	return report.expect ( drawn && pixels.count ( ) == one.size * one.size * 4, why.empty ( ) ? "the materials are drawn" : why.get ( ) );
 
 }
 

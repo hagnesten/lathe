@@ -250,6 +250,17 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::focus_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::focus_3d, target, .tip = "An entity to keep in focus; with none, distance counts" ),
+		ROWS_FIELD ( lathe::focus_3d, distance, .least = 0.05, .most = 100000.0, .tip = "Meters ahead of the camera where things are sharp" ),
+		ROWS_FIELD ( lathe::focus_3d, blur, .least = 0.0, .most = 100.0, .tip = "Multiplies the blur a real lens would give; 0 is off" ),
+		ROWS_FIELD ( lathe::focus_3d, most, .least = 0.0, .most = 0.1, .tip = "The widest a point may spread to each side, as a share of the picture's height" ),
+		ROWS_FIELD ( lathe::focus_3d, blades, .least = 0.0, .most = 16.0, .tip = "Sides of the shape bright points spread into; below 3 it is round" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::crease_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::crease_3d, strength, .least = 0.0, .most = 4.0, .tip = "How much corners and creases darken in the light of the sky; 1 is what they really lose, 0 is off" ),

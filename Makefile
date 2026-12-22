@@ -452,6 +452,7 @@ SOURCES = \
 	src/graphics/exposure/exposure.cpp \
 	src/graphics/fans/fans.cpp \
 	src/graphics/finishes/finishes.cpp \
+	src/graphics/focusing/focusing.cpp \
 	src/graphics/fogs/fogs.cpp \
 	src/graphics/glyphs/glyphs.cpp \
 	src/graphics/grading/grading.cpp \
@@ -1422,6 +1423,7 @@ SOURCES = \
 	src/tests/flow_tests/flow_tests.cpp \
 	src/tests/flowing_tests/flowing_tests.cpp \
 	src/tests/flying_tests/flying_tests.cpp \
+	src/tests/focusing_tests/focusing_tests.cpp \
 	src/tests/fogs_tests/fogs_tests.cpp \
 	src/tests/following_tests/following_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
@@ -2528,6 +2530,7 @@ HEADERS = \
 	src/graphics/exposure/exposure.h \
 	src/graphics/fans/fans.h \
 	src/graphics/finishes/finishes.h \
+	src/graphics/focusing/focusing.h \
 	src/graphics/fogs/fogs.h \
 	src/graphics/glyphs/glyphs.h \
 	src/graphics/grading/grading.h \
@@ -3521,6 +3524,7 @@ HEADERS = \
 	src/tests/flow_tests/flow_tests.h \
 	src/tests/flowing_tests/flowing_tests.h \
 	src/tests/flying_tests/flying_tests.h \
+	src/tests/focusing_tests/focusing_tests.h \
 	src/tests/fogs_tests/fogs_tests.h \
 	src/tests/following_tests/following_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
