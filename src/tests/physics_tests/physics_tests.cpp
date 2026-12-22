@@ -1,4 +1,5 @@
 #include "tests/physics_tests/physics_tests.h"
+#include "tests/math_space_tests/math_space_tests.h"
 #include "physics/geometry/distance/distance.h"
 #include "physics/collision/tree/tree.h"
 #include "physics/collision/casting/casting.h"
@@ -545,6 +546,71 @@ void tests::physics_resting_boxes_give_four_steady_points ( check& report ) {
 
 }
 
+void tests::physics_boxes_touch_as_their_hulls_do ( check& report ) {
+
+	stock::random_state random = stock::random_seeded ( 71 );
+	physics::collide_room room;
+	stock::writer line;
+	int32_t touching = 0;
+	int32_t split = 0;
+	int32_t turned = 0;
+	float worst = 0.0f;
+
+	auto deepest = [ ] ( const physics::manifold& of ) {
+
+		float least = FRAMES_HUGE;
+
+		for ( int32_t k = 0; k < of.count; k++ )
+			least = stock::min ( least, of.points [ k ].separation );
+
+		return least;
+
+	};
+
+	for ( int32_t i = 0; i < 20000; i++ ) {
+
+		physics::shape both [ 2 ];
+		physics::pose at [ 2 ];
+		physics::box_hull rooms [ 2 ];
+		physics::manifold fast;
+		physics::manifold slow;
+
+		for ( int32_t k = 0; k < 2; k++ ) {
+
+			both [ k ] = physics_box ( stock::random_between ( random, 0.1f, 1.0f ), stock::random_between ( random, 0.1f, 1.0f ), stock::random_between ( random, 0.1f, 1.0f ) );
+			at [ k ].position = space_random_vector ( random, 0.8f );
+			at [ k ].rotation = space_random_rotation ( random );
+
+		}
+
+		physics::manifolds_collide ( both [ 0 ], nullptr, at [ 0 ], both [ 1 ], nullptr, at [ 1 ], 0.02f, room, fast );
+		physics::manifolds_hulls ( physics::shapes_hull_view ( both [ 0 ], nullptr, rooms [ 0 ] ), at [ 0 ], physics::shapes_hull_view ( both [ 1 ], nullptr, rooms [ 1 ] ), at [ 1 ], 0.02f, room, slow );
+
+		if ( ( fast.count > 0 ) != ( slow.count > 0 ) ) {
+
+			split++;
+
+			continue;
+
+		}
+
+		if ( fast.count == 0 )
+			continue;
+
+		touching++;
+
+		if ( stock::dot ( fast.normal, slow.normal ) < 0.999f )
+			turned++;
+		else
+			worst = stock::max ( worst, stock::abs ( deepest ( fast ) - deepest ( slow ) ) );
+
+	}
+
+	line.add ( "of " ).number ( touching ).add ( " random touching pairs, " ).number ( turned ).add ( " are pushed another way, " ).number ( split ).add ( " touch only one way, and the depths differ by up to " ).fixed ( worst, 6 );
+	report.expect ( touching > 5000 && split == 0 && turned * 1000 < touching && worst < 1.0e-4f, line.get ( ) );
+
+}
+
 void tests::physics_crossed_edges_give_one_point ( check& report ) {
 
 	physics::collide_room room;
@@ -668,6 +734,7 @@ void tests::physics_tests ( suite& into ) {
 	into.add ( "physics_tree_queries_match_brute_force", physics_tree_queries_match_brute_force );
 	into.add ( "physics_every_shape_pair_is_apart_touching_or_deep", physics_every_shape_pair_is_apart_touching_or_deep );
 	into.add ( "physics_resting_boxes_give_four_steady_points", physics_resting_boxes_give_four_steady_points );
+	into.add ( "physics_boxes_touch_as_their_hulls_do", physics_boxes_touch_as_their_hulls_do );
 	into.add ( "physics_crossed_edges_give_one_point", physics_crossed_edges_give_one_point );
 	into.add ( "physics_lying_capsules_give_two_points", physics_lying_capsules_give_two_points );
 	into.add ( "physics_cores_inside_hulls_push_out_the_short_way", physics_cores_inside_hulls_push_out_the_short_way );

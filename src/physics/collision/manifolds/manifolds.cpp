@@ -1,4 +1,5 @@
 #include "physics/collision/manifolds/manifolds.h"
+#include "physics/collision/boxes/boxes.h"
 #include "physics/geometry/distance/distance.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -38,6 +39,14 @@ void physics::manifolds_collide ( const shape& a, const hull* hull_a, const pose
 			manifolds_capsule_hull ( a, at_a, shapes_hull_view ( b, hull_b, box_b ), at_b, margin, out );
 
 		}
+
+		return;
+
+	}
+
+	if ( a.kind == shape_kind::BOX && b.kind == shape_kind::BOX ) {
+
+		boxes_collide ( a.half, at_a, b.half, at_b, margin, room, out );
 
 		return;
 
@@ -522,7 +531,7 @@ void physics::manifolds_ensure ( collide_room& room, int32_t points, int32_t fac
 
 }
 
-void physics::manifolds_clip_faces ( const stock::vector3* ref_points, const hull_edge* ref_edges, int32_t ref_face_edge, stock::vector3 ref_normal, float ref_offset, const stock::vector3* incident_points, const hull_edge* incident_edges, int32_t incident_face_edge, float margin, uint32_t base, collide_room& room ) {
+void physics::manifolds_clip_faces ( const stock::vector3* ref_points, const hull_edge* ref_edges, int32_t ref_face_edge, stock::vector3 ref_normal, const stock::vector3* incident_points, const hull_edge* incident_edges, int32_t incident_face_edge, uint32_t base, collide_room& room ) {
 
 	int32_t edge = incident_face_edge;
 	int32_t steps = 0;
@@ -549,61 +558,73 @@ void physics::manifolds_clip_faces ( const stock::vector3* ref_points, const hul
 		stock::vector3 start = ref_points [ ref_edges [ edge ].origin ];
 		stock::vector3 end = ref_points [ ref_edges [ ref_edges [ edge ].next ].origin ];
 		stock::vector3 side = stock::cross ( end - start, ref_normal );
-		float offset = stock::dot ( side, start );
-		int32_t count = room.first.count ( );
 
-		room.second.clear ( );
-
-		for ( int32_t k = 0; k < count; k++ ) {
-
-			const clip_point& p = room.first [ k ];
-			const clip_point& q = room.first [ ( k + 1 ) % count ];
-			float dp = stock::dot ( side, p.point ) - offset;
-			float dq = stock::dot ( side, q.point ) - offset;
-
-			if ( dp <= 0.0f )
-				room.second.push ( p );
-
-			if ( ( dp < 0.0f && dq > 0.0f ) || ( dp > 0.0f && dq < 0.0f ) ) {
-
-				clip_point made;
-				uint32_t mixed = ( p.id ^ ( q.id * 31u ) ) & 0x7FFu;
-
-				made.point = p.point + ( q.point - p.point ) * ( dp / ( dp - dq ) );
-				made.id = base | MANIFOLDS_CLIPPED | ( mixed << 10 ) | ( static_cast < uint32_t > ( steps ) & 0x3FFu );
-				room.second.push ( made );
-
-			}
-
-		}
-
-		stock::swap ( room.first, room.second );
-
-		if ( room.first.empty ( ) )
-			return;
-
+		manifolds_clip_plane ( room, side, stock::dot ( side, start ), base, steps );
 		edge = ref_edges [ edge ].next;
 		steps++;
 
 	} while ( edge != ref_face_edge && steps < HULLS_EDGES_MOST );
 
+}
+
+void physics::manifolds_clip_plane ( collide_room& room, stock::vector3 side, float offset, uint32_t base, int32_t step ) {
+
+	int32_t count = room.first.count ( );
+	bool inside = true;
+
+	for ( const clip_point& one : room.first )
+		inside = inside && stock::dot ( side, one.point ) <= offset;
+
+	if ( inside )
+		return;
+
 	room.second.clear ( );
 
-	for ( const clip_point& one : room.first ) {
+	for ( int32_t k = 0; k < count; k++ ) {
 
-		float depth = stock::dot ( ref_normal, one.point ) - ref_offset;
+		const clip_point& p = room.first [ k ];
+		const clip_point& q = room.first [ ( k + 1 ) % count ];
+		float dp = stock::dot ( side, p.point ) - offset;
+		float dq = stock::dot ( side, q.point ) - offset;
 
-		if ( depth > margin )
-			continue;
+		if ( dp <= 0.0f )
+			room.second.push ( p );
 
-		clip_point kept = one;
+		if ( ( dp < 0.0f && dq > 0.0f ) || ( dp > 0.0f && dq < 0.0f ) ) {
 
-		kept.separation = depth;
-		room.second.push ( kept );
+			clip_point made;
+			uint32_t mixed = ( p.id ^ ( q.id * 31u ) ) & 0x7FFu;
+
+			made.point = p.point + ( q.point - p.point ) * ( dp / ( dp - dq ) );
+			made.id = base | MANIFOLDS_CLIPPED | ( mixed << 10 ) | ( static_cast < uint32_t > ( step ) & 0x3FFu );
+			room.second.push ( made );
+
+		}
 
 	}
 
 	stock::swap ( room.first, room.second );
+
+}
+
+void physics::manifolds_keep ( collide_room& room, stock::vector3 reference, float offset, bool from_b, const pose& at, float margin, manifold& out ) {
+
+	room.second.clear ( );
+
+	for ( clip_point one : room.first ) {
+
+		one.separation = stock::dot ( reference, one.point ) - offset;
+
+		if ( one.separation <= margin )
+			room.second.push ( one );
+
+	}
+
+	manifolds_reduce ( room.second, reference );
+	out.normal = pose_vector ( at, from_b ? -reference : reference );
+
+	for ( const clip_point& one : room.second )
+		manifolds_add ( out, pose_point ( at, one.point - reference * ( one.separation * 0.5f ) ), one.separation, one.id );
 
 }
 
@@ -818,7 +839,6 @@ void physics::manifolds_hulls ( const hull_view& a, const pose& at_a, const hull
 	}
 
 	stock::vector3 reference;
-	stock::vector3 normal;
 
 	if ( face_b.separation > MANIFOLDS_FACE_TOLERANCE * face_a.separation + MANIFOLDS_SLOP * 0.5f ) {
 
@@ -840,8 +860,8 @@ void physics::manifolds_hulls ( const hull_view& a, const pose& at_a, const hull
 
 		}
 
-		manifolds_clip_faces ( points, b.edges, b.faces [ face_b.face ].edge, reference, offsets [ face_b.face ], a.points, a.edges, a.faces [ incident ].edge, margin, MANIFOLDS_FROM_B | ( ( static_cast < uint32_t > ( face_b.face ) & 0x1FFu ) << 22 ), room );
-		normal = -reference;
+		manifolds_clip_faces ( points, b.edges, b.faces [ face_b.face ].edge, reference, a.points, a.edges, a.faces [ incident ].edge, MANIFOLDS_FROM_B | ( ( static_cast < uint32_t > ( face_b.face ) & 0x1FFu ) << 22 ), room );
+		manifolds_keep ( room, reference, offsets [ face_b.face ], true, at_a, margin, out );
 
 	} else {
 
@@ -863,15 +883,9 @@ void physics::manifolds_hulls ( const hull_view& a, const pose& at_a, const hull
 
 		}
 
-		manifolds_clip_faces ( a.points, a.edges, a.faces [ face_a.face ].edge, reference, a.faces [ face_a.face ].offset, points, b.edges, b.faces [ incident ].edge, margin, ( static_cast < uint32_t > ( face_a.face ) & 0x1FFu ) << 22, room );
-		normal = reference;
+		manifolds_clip_faces ( a.points, a.edges, a.faces [ face_a.face ].edge, reference, points, b.edges, b.faces [ incident ].edge, ( static_cast < uint32_t > ( face_a.face ) & 0x1FFu ) << 22, room );
+		manifolds_keep ( room, reference, a.faces [ face_a.face ].offset, false, at_a, margin, out );
 
 	}
-
-	manifolds_reduce ( room.first, reference );
-	out.normal = pose_vector ( at_a, normal );
-
-	for ( const clip_point& one : room.first )
-		manifolds_add ( out, pose_point ( at_a, one.point - reference * ( one.separation * 0.5f ) ), one.separation, one.id );
 
 }

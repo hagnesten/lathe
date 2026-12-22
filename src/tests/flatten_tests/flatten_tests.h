@@ -6,7 +6,7 @@
 #include "stock/math/positions/positions.h"
 #include "play/flattening/silhouettes/silhouettes.h"
 
-#define FLATTEN_SCENE_HASH 0x94320B91BCF304F5ull
+#define FLATTEN_SCENE_HASH 0x69603559C5D3D60Dull
 
 namespace tests {
 

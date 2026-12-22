@@ -660,6 +660,7 @@ SOURCES = \
 	src/os/window/window_null/window_null.cpp \
 	src/os/window/window_peer/window_peer.cpp \
 	src/os/window/window_xim_peer/window_xim_peer.cpp \
+	src/physics/collision/boxes/boxes.cpp \
 	src/physics/collision/casting/casting.cpp \
 	src/physics/collision/manifolds/manifolds.cpp \
 	src/physics/collision/tree/tree.cpp \
@@ -2189,6 +2190,7 @@ HEADERS = \
 	src/os/window/window_null/window_null.h \
 	src/os/window/window_peer/window_peer.h \
 	src/os/window/window_xim_peer/window_xim_peer.h \
+	src/physics/collision/boxes/boxes.h \
 	src/physics/collision/casting/casting.h \
 	src/physics/collision/manifolds/manifolds.h \
 	src/physics/collision/tree/tree.h \

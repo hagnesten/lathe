@@ -47,6 +47,8 @@ namespace tests {
 
 	void physics_resting_boxes_give_four_steady_points ( check& report );
 
+	void physics_boxes_touch_as_their_hulls_do ( check& report );
+
 	void physics_crossed_edges_give_one_point ( check& report );
 
 	void physics_lying_capsules_give_two_points ( check& report );

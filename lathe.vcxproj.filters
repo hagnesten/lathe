@@ -2155,6 +2155,9 @@
     <Filter Include="src\physics\collision">
       <UniqueIdentifier>{E4436037-5152-88DD-3256-24AE4C3B8D74}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\collision\boxes">
+      <UniqueIdentifier>{2701D34A-33A2-DAD0-3834-DF5D5B6B0E53}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\collision\casting">
       <UniqueIdentifier>{F60AA6BA-E602-3C67-FD05-84A61720E243}</UniqueIdentifier>
     </Filter>
@@ -6867,6 +6870,9 @@
     <ClCompile Include="src\os\windows\files\files.cpp">
       <Filter>src\os\windows\files</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\collision\boxes\boxes.cpp">
+      <Filter>src\physics\collision\boxes</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\collision\casting\casting.cpp">
       <Filter>src\physics\collision\casting</Filter>
     </ClCompile>
@@ -11410,6 +11416,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\window\window.h">
       <Filter>src\os\windows\window</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\collision\boxes\boxes.h">
+      <Filter>src\physics\collision\boxes</Filter>
     </ClInclude>
     <ClInclude Include="src\physics\collision\casting\casting.h">
       <Filter>src\physics\collision\casting</Filter>

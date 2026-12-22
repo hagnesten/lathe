@@ -97,7 +97,11 @@ namespace physics {
 
 	float manifolds_edge_separation ( stock::vector3 p1, stock::vector3 e1, stock::vector3 p2, stock::vector3 e2, stock::vector3 center, stock::vector3& axis );
 
-	void manifolds_clip_faces ( const stock::vector3* ref_points, const hull_edge* ref_edges, int32_t ref_face_edge, stock::vector3 ref_normal, float ref_offset, const stock::vector3* incident_points, const hull_edge* incident_edges, int32_t incident_face_edge, float margin, uint32_t base, collide_room& room );
+	void manifolds_clip_faces ( const stock::vector3* ref_points, const hull_edge* ref_edges, int32_t ref_face_edge, stock::vector3 ref_normal, const stock::vector3* incident_points, const hull_edge* incident_edges, int32_t incident_face_edge, uint32_t base, collide_room& room );
+
+	void manifolds_clip_plane ( collide_room& room, stock::vector3 side, float offset, uint32_t base, int32_t step );
+
+	void manifolds_keep ( collide_room& room, stock::vector3 reference, float offset, bool from_b, const pose& at, float margin, manifold& out );
 
 	void manifolds_reduce ( stock::list < clip_point >& points, stock::vector3 normal );
 

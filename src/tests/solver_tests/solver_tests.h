@@ -4,7 +4,7 @@
 #include "physics/dynamics/space/space.h"
 
 #define SOLVER_STEP ( 1.0f / 60.0f )
-#define SOLVER_SCENE_HASH 0xE1B96D26D7076EF5ull
+#define SOLVER_SCENE_HASH 0xCB35E081D5A39F2Eull
 
 namespace tests {
 

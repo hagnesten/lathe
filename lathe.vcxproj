@@ -628,6 +628,7 @@
     <ClCompile Include="src\os\window\window_peer\window_peer.cpp" />
     <ClCompile Include="src\os\window\window_xim_peer\window_xim_peer.cpp" />
     <ClCompile Include="src\os\windows\files\files.cpp" />
+    <ClCompile Include="src\physics\collision\boxes\boxes.cpp" />
     <ClCompile Include="src\physics\collision\casting\casting.cpp" />
     <ClCompile Include="src\physics\collision\manifolds\manifolds.cpp" />
     <ClCompile Include="src\physics\collision\tree\tree.cpp" />
@@ -2144,6 +2145,7 @@
     <ClInclude Include="src\os\windows\station\station.h" />
     <ClInclude Include="src\os\windows\threads\threads.h" />
     <ClInclude Include="src\os\windows\window\window.h" />
+    <ClInclude Include="src\physics\collision\boxes\boxes.h" />
     <ClInclude Include="src\physics\collision\casting\casting.h" />
     <ClInclude Include="src\physics\collision\manifolds\manifolds.h" />
     <ClInclude Include="src\physics\collision\tree\tree.h" />
