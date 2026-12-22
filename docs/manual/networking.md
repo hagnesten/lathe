@@ -221,7 +221,7 @@ lathe serve --project game/project/game.project [--port 27015] [--public] [--cli
 
 It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players and the size of its last snapshot.
 
-The server ends when it is told to stop (Ctrl+C, closing its console, or `SIGTERM` on Linux) and tells its players that it closed. A shipped game is its own dedicated server with `--serve` ([ship.md](ship.md#running-a-shipped-game)).
+The server ends when it is told to stop (Ctrl+C, closing its console, or `SIGTERM` on Linux) and tells its players that it closed. A shipped game is its own dedicated server with `--serve`, and `lathe ship --server` makes a folder with only what a server needs ([ship.md](ship.md#a-server-on-its-own)).
 
 ## Hosting and joining from the game
 

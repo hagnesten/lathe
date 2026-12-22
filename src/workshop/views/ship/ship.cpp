@@ -48,18 +48,19 @@ void workshop::views_ship ( shell& made ) {
 	gui::grow ( ui, field, 1.0f );
 
 	bool ship = gui::button ( ui, "Ship" );
+	bool server = gui::button ( ui, "Ship Server" );
 
 	gui::end ( ui );
 	views_ship_report ( made );
 	gui::end ( ui );
 	gui::end ( ui );
 
-	if ( !ship )
+	if ( !ship && !server )
 		return;
 
 	stock::writer line;
 
-	line.add ( "game_ship" );
+	line.add ( server ? "game_ship server=true" : "game_ship" );
 
 	if ( !made.ship_folder.empty ( ) )
 		line.add ( " out=" ).add ( actions_quoted ( made.ship_folder ) );

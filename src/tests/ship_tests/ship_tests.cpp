@@ -187,6 +187,68 @@ void tests::ship_bundles_run_on_their_own ( check& report ) {
 
 }
 
+void tests::ship_makes_a_server_without_pictures_or_sounds ( check& report ) {
+
+	code::toolset tools;
+	ship::ship_request asked;
+	ship::ship_result made;
+	stock::text root;
+
+	if ( !driver_prepare ( "ship_makes_a_server_without_pictures_or_sounds", tools, asked.sdk, root ) )
+		return;
+
+	stock::text module = stock::path_join ( root, "module" );
+
+	os::folder_create ( module );
+	build_write ( module, "game.h", driver_header ( ) );
+	build_write ( module, "game.cpp", driver_code ( false ) );
+	build_write ( root, "floor.obj", "v 0 0 0\nv 1 0 0\nv 0 0 1\nf 1 2 3\n" );
+	build_write ( root, "hero.png", "not looked at" );
+	build_write ( root, "step.wav", "not looked at" );
+	build_write ( root, "level.scene", "lathe scene 1\n@7 entity\n@7 position.value 0.0 0.0 0.0\n@7 game::mover.speed 4\n@8 entity\n@8 model_3d.path \"floor.obj\"\n@9 entity\n@9 sprite_2d.picture \"hero.png\"\n@9 sound_3d.clip \"step.wav\"\n" );
+	os::program_path ( asked.program );
+	asked.name = stock::text ( "Mover" );
+	asked.scene = stock::path_join ( root, "level.scene" );
+	asked.module = module;
+	asked.content = root;
+	asked.out = stock::path_join ( root, "server" );
+	asked.build = stock::path_join ( root, "objects" );
+	asked.server = true;
+	asked.time.rate = 128;
+
+	bool shipped = ship::ship_make ( asked, tools, made );
+
+	if ( report.expect ( shipped, made.problem.get ( ) ) ) {
+
+		stock::text player = stock::path_join ( asked.out, stock::writer ( ).add ( "Mover" ).add ( os::program_suffix ( ) ).take ( ) );
+
+		report.expect ( os::file_exists ( stock::path_join ( asked.out, "floor.obj" ) ) && !os::file_exists ( stock::path_join ( asked.out, "hero.png" ) ) && !os::file_exists ( stock::path_join ( asked.out, "step.wav" ) ), "the server has the model bodies are made from and neither the picture nor the sound" );
+
+		if ( os::system_now ( ) == os::system_kind::WINDOWS )
+			report.expect ( os::subsystem_of ( player ) == SUBSYSTEM_CONSOLE, "and is a program for a terminal" );
+
+		os::spawn_settings settings;
+		os::process child;
+
+		settings.program = player;
+		settings.folder = root;
+		settings.arguments.push ( stock::text ( "--port" ) );
+		settings.arguments.push ( stock::text ( "0" ) );
+		settings.arguments.push ( stock::text ( "--ticks" ) );
+		settings.arguments.push ( stock::text ( "32" ) );
+
+		bool ran = child.start ( settings ) && child.wait ( BUILD_WAIT ) && child.exit_code ( ) == 0;
+		stock::text said = child.output_text ( );
+
+		report.expect ( ran && said.find ( "serving Mover on 127.0.0.1:" ) >= 0 && said.find ( "at 128.00 ticks a second" ) >= 0 && said.find ( "stopped after 32 ticks" ) >= 0, ran ? said.get ( ) : "it serves the game when it is run" );
+		child.close ( );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::ship_refuses_what_it_cannot_ship ( check& report ) {
 
 	code::toolset tools;
@@ -301,6 +363,7 @@ void tests::ship_tests ( suite& into ) {
 	into.add ( "ship_manifests_read_back", ship_manifests_read_back );
 	into.add ( "ship_manifests_refuse_mistakes", ship_manifests_refuse_mistakes );
 	into.add ( "ship_bundles_run_on_their_own", ship_bundles_run_on_their_own );
+	into.add ( "ship_makes_a_server_without_pictures_or_sounds", ship_makes_a_server_without_pictures_or_sounds );
 	into.add ( "ship_refuses_what_it_cannot_ship", ship_refuses_what_it_cannot_ship );
 
 }

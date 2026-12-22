@@ -27,6 +27,7 @@ namespace ship {
 		int32_t height = 720;
 		play::timing time;
 		net::session_rules rules;
+		bool server = false;
 
 	};
 

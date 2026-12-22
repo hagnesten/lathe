@@ -758,6 +758,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	stock::list < action_argument > ship;
 
 	ship.push ( actions_argument ( "out", argument_kind::TEXT, "The folder to ship into; build/ship/<name> beside Lathe when left out", false, "" ) );
+	ship.push ( actions_argument ( "server", argument_kind::TRUTH, "true ships a dedicated server instead: a program for a terminal, without the pictures, sounds and fonts, into build/ship/<name>-server", false, "false" ) );
 	playing_register ( registry );
 	networking_register ( registry );
 	shooting_register ( registry );

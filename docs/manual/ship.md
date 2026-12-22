@@ -40,6 +40,10 @@ window 1920 1080
 
 Every file it names sits beside it. A name with a folder in it is refused, so a game can never reach outside its own folder. `scene` and `module` are required. `actions` is optional, and so is `style`, the interface's style sheet ([interface.md](interface.md#styles)); shipping copies the sheet beside the game and the fonts it names at their places in the game's folder, and refuses a sheet that does not read or a font outside the folder. `strings` and `language` are the string tables, copied to a `strings` folder beside the game (a table that does not read stops the ship), and the language the game starts in ([interface.md](interface.md#languages)). `window` is the starting size, 64 to 16384 on each side, 1280 by 720 when left out. `simulation`, `system` and `network` lines hold the project's [tick settings](simulation.md#tick-rate) and [network settings](networking.md#network-settings) when they are not the ones a new project starts with.
 
+## A server on its own
+
+`lathe ship --project <file> --server`, `game_ship server=true` and the Ship view's Ship Server button make a folder for the machine that runs the game's server, `build/ship/<name>-server` unless told otherwise. It holds the same code and scene, but not the pictures, sounds, fonts, style sheet, string tables or mixer file, and its program is one for a terminal. Its `.game` file has a line with the word `server`, which makes the program serve without being asked with `--serve`; the [other options](#running-a-shipped-game) are the same.
+
 ## Running a shipped game
 
 A Lathe program that finds a `.game` file with its own name beside it is that game. `Kite.exe` with no arguments opens a window of the game's size and runs it at the project's tick rate ([simulation.md](simulation.md#tick-rate)). The keyboard and gamepads go through the action file, F11 switches full screen, and closing the window quits.

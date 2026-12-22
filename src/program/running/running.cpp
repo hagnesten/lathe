@@ -64,7 +64,7 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 		result = fine ? 0 : 1;
 
-	} else if ( option_given ( arguments, "--serve" ) ) {
+	} else if ( state->game.server || option_given ( arguments, "--serve" ) ) {
 
 		result = dedicated_serve ( arguments, state->game.name, state->online.game );
 

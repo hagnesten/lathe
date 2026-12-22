@@ -11,6 +11,7 @@
 #define BUNDLE_CHECK_TICKS 60
 #define BUNDLE_MODEL_FIELD "model_3d.path"
 #define BUNDLE_STRINGS "strings"
+#define BUNDLE_SERVER "-server"
 
 namespace ship {
 
@@ -34,6 +35,7 @@ namespace ship {
 		int32_t height = 720;
 		play::timing time;
 		net::session_rules rules;
+		bool server = false;
 		code::build_compiler compiler = code::build_compiler::CLANG;
 
 	};
@@ -52,6 +54,8 @@ namespace ship {
 	bool ship_make ( const ship_request& asked, const code::toolset& tools, ship_result& result );
 
 	bool ship_fail ( ship_result& result, const char* what, const stock::text& detail );
+
+	bool ship_shown ( const stock::text& path );
 
 	bool ship_copy ( const stock::text& from, const stock::text& folder, const stock::text& name, ship_result& result );
 

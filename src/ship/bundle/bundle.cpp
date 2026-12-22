@@ -70,13 +70,14 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	game.scene = stock::path_name ( asked.scene );
 	game.module = stock::writer ( ).add ( BUNDLE_MODULE ).add ( os::library_suffix ( ) ).take ( );
 	game.actions = asked.actions.empty ( ) ? stock::text ( ) : stock::path_name ( asked.actions );
-	game.mixer = asked.mixer.empty ( ) ? stock::text ( ) : stock::path_name ( asked.mixer );
+	game.mixer = asked.mixer.empty ( ) || asked.server ? stock::text ( ) : stock::path_name ( asked.mixer );
 	game.width = asked.width;
 	game.height = asked.height;
 	game.time = asked.time;
 	game.rules = asked.rules;
+	game.server = asked.server;
 
-	if ( !manifest_file_name ( game.scene ) || ( !asked.actions.empty ( ) && !manifest_file_name ( game.actions ) ) || ( !asked.mixer.empty ( ) && !manifest_file_name ( game.mixer ) ) )
+	if ( !manifest_file_name ( game.scene ) || ( !asked.actions.empty ( ) && !manifest_file_name ( game.actions ) ) || ( !game.mixer.empty ( ) && !manifest_file_name ( game.mixer ) ) )
 		return ship_fail ( result, "the scene, action and mixer files need plain names: ", asked.scene );
 
 	if ( !ship_copy ( made.library, asked.out, game.module, result ) || !ship_copy ( asked.program, asked.out, stock::text ( program_name.get ( ), program_name.size ( ) ), result ) )
@@ -84,8 +85,8 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	stock::text marked;
 
-	if ( os::system_now ( ) == os::system_kind::WINDOWS && !os::subsystem_set ( stock::path_join ( asked.out, stock::text ( program_name.get ( ), program_name.size ( ) ) ), true, marked ) )
-		return ship_fail ( result, "cannot make the game a windowed program: ", marked );
+	if ( os::system_now ( ) == os::system_kind::WINDOWS && !os::subsystem_set ( stock::path_join ( asked.out, stock::text ( program_name.get ( ), program_name.size ( ) ) ), !asked.server, marked ) )
+		return ship_fail ( result, "cannot mark the program as one with a window or a console: ", marked );
 
 	if ( asked.scene_text.empty ( ) ) {
 
@@ -106,15 +107,15 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	if ( !asked.actions.empty ( ) && !ship_copy ( asked.actions, asked.out, game.actions, result ) )
 		return false;
 
-	if ( !asked.style.empty ( ) && !ship_style ( asked, game, result ) )
+	if ( !asked.server && !asked.style.empty ( ) && !ship_style ( asked, game, result ) )
 		return false;
 
 	game.language = asked.language;
 
-	if ( !asked.strings.empty ( ) && !ship_strings ( asked, game, result ) )
+	if ( !asked.server && !asked.strings.empty ( ) && !ship_strings ( asked, game, result ) )
 		return false;
 
-	if ( !asked.mixer.empty ( ) && !ship_copy ( asked.mixer, asked.out, game.mixer, result ) )
+	if ( !game.mixer.empty ( ) && !ship_copy ( asked.mixer, asked.out, game.mixer, result ) )
 		return false;
 
 	stock::text scene_text = asked.scene_text;
@@ -286,6 +287,9 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 
 		bool model = content::kinds_of ( relative ) == content::asset_kind::MODEL;
 
+		if ( asked.server && ship_shown ( relative ) )
+			continue;
+
 		if ( relative.find ( ".." ) >= 0 || relative.find ( ":" ) >= 0 || relative.starts ( "/" ) || asked.content.empty ( ) )
 			return ship_fail ( result, model ? "a model must be a file inside the game's folder: " : "a file the scene names must be inside the game's folder: ", relative );
 
@@ -319,7 +323,7 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 
 			stock::text near = stock::path_join ( stock::path_parent ( relative ), one );
 
-			if ( one.find ( ".." ) >= 0 || one.find ( ":" ) >= 0 || one.starts ( "/" ) || !os::file_exists ( stock::path_join ( asked.content, near ) ) )
+			if ( ( asked.server && ship_shown ( one ) ) || one.find ( ".." ) >= 0 || one.find ( ":" ) >= 0 || one.starts ( "/" ) || !os::file_exists ( stock::path_join ( asked.content, near ) ) )
 				continue;
 
 			stock::text place = stock::path_parent ( stock::path_join ( asked.out, near ) );
@@ -358,6 +362,14 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 	}
 
 	return true;
+
+}
+
+bool ship::ship_shown ( const stock::text& path ) {
+
+	content::asset_kind kind = content::kinds_of ( path );
+
+	return kind == content::asset_kind::PICTURE || kind == content::asset_kind::SOUND || kind == content::asset_kind::FONT;
 
 }
 

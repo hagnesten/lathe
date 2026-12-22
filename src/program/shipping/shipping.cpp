@@ -61,7 +61,7 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 
 	if ( !name || !scene || !module || ( option_value ( arguments, "--window" ) && !capture_size ( option_value ( arguments, "--window" ), asked.width, asked.height ) ) || ( compiler && !code::build_compiler_named ( compiler, asked.compiler ) ) ) {
 
-		out.add ( "usage: lathe ship <name> --scene file --module folder [--actions file] [--out folder] [--window WxH] [--compiler lathe|clang]\n       lathe ship --project file [--out folder] [--compiler lathe|clang]\n" );
+		out.add ( "usage: lathe ship <name> --scene file --module folder [--actions file] [--out folder] [--window WxH] [--server] [--compiler lathe|clang]\n       lathe ship --project file [--out folder] [--server] [--compiler lathe|clang]\n" );
 		os::console_write ( out.get ( ), out.size ( ) );
 
 		return 2;
@@ -84,11 +84,12 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 	stock::writer objects;
 
 	objects.add ( "build/modules/" ).add ( name ).add ( "-ship" );
+	asked.server = option_given ( arguments, "--server" );
 	asked.name = stock::text ( name );
 	asked.scene = code::build_absolute ( stock::text ( scene ) );
 	asked.module = code::build_absolute ( stock::text ( module ) );
 	asked.actions = actions ? code::build_absolute ( stock::text ( actions ) ) : stock::text ( );
-	asked.out = folder ? code::build_absolute ( stock::text ( folder ) ) : stock::path_join ( root, stock::text ( stock::writer ( ).add ( "build/ship/" ).add ( name ).get ( ) ) );
+	asked.out = folder ? code::build_absolute ( stock::text ( folder ) ) : stock::path_join ( root, stock::text ( stock::writer ( ).add ( "build/ship/" ).add ( name ).add ( asked.server ? BUNDLE_SERVER : "" ).get ( ) ) );
 	asked.build = stock::path_join ( root, stock::text ( objects.get ( ), objects.size ( ) ) );
 
 	ship::ship_result result;

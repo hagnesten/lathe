@@ -35,7 +35,7 @@ void workshop::shipping_note ( ship_report& out, const ship::ship_result& made, 
 
 }
 
-bool workshop::shipping_request ( const project& game, const document& doc, const char* folder, ship::ship_request& asked, stock::text& why ) {
+bool workshop::shipping_request ( const project& game, const document& doc, const char* folder, bool server, ship::ship_request& asked, stock::text& why ) {
 
 	asked = ship::ship_request ( );
 
@@ -65,8 +65,9 @@ bool workshop::shipping_request ( const project& game, const document& doc, cons
 	asked.compiler = game.compiler;
 	asked.time = game.time;
 	asked.rules = game.online;
+	asked.server = server;
 	asked.content = browsing_root ( game );
-	asked.out = folder && folder [ 0 ] ? code::build_absolute ( stock::text ( folder ) ) : stock::path_join ( root, stock::text ( stock::writer ( ).add ( "build/ship/" ).add ( game.name ).get ( ) ) );
+	asked.out = folder && folder [ 0 ] ? code::build_absolute ( stock::text ( folder ) ) : stock::path_join ( root, stock::text ( stock::writer ( ).add ( "build/ship/" ).add ( game.name ).add ( server ? BUNDLE_SERVER : "" ).get ( ) ) );
 	asked.build = stock::path_join ( root, stock::text ( stock::writer ( ).add ( "build/modules/" ).add ( game.name ).add ( "-ship" ).get ( ) ) );
 
 	return true;
@@ -79,7 +80,7 @@ bool workshop::shipping_game ( action_context& at, const action_values& given, a
 	stock::text why;
 	code::toolset tools;
 
-	if ( !shipping_request ( *at.game, *at.doc, given.get ( "out" ), asked, why ) ) {
+	if ( !shipping_request ( *at.game, *at.doc, given.get ( "out" ), stock::equal ( given.get ( "server" ), "true" ), asked, why ) ) {
 
 		out.message = why;
 

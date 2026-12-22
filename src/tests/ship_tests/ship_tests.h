@@ -13,6 +13,8 @@ namespace tests {
 
 	void ship_bundles_run_on_their_own ( check& report );
 
+	void ship_makes_a_server_without_pictures_or_sounds ( check& report );
+
 	void ship_refuses_what_it_cannot_ship ( check& report );
 
 	void ship_stamps_an_icon_into_a_program ( check& report );

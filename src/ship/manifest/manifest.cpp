@@ -64,6 +64,13 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 	play::timing_write ( game.time, out );
 	net::rules_write ( game.rules, out );
 
+	if ( game.server ) {
+
+		stock::lines_word ( out, "server" );
+		stock::lines_end ( out );
+
+	}
+
 }
 
 bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out, stock::text& why ) {
@@ -168,6 +175,11 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 			}
 
+		} else if ( stock::lines_word_is ( document, line, 0, "server" ) ) {
+
+			fine = stock::lines_tokens ( document, line ) == 1;
+			out.server = fine;
+
 		} else {
 
 			fine = false;
@@ -176,7 +188,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 		if ( !fine ) {
 
-			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module, actions, style, strings or mixer with a file name beside the game, language with a code, window with a width and height, or simulation or network settings" );
+			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module, actions, style, strings or mixer with a file name beside the game, language with a code, window with a width and height, simulation or network settings, or server alone" );
 			why = stock::text ( said.get ( ), said.size ( ) );
 
 			return false;
