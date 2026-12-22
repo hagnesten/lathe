@@ -84,19 +84,10 @@ void tests::layouts_reach_the_registry ( check& report ) {
 
 void tests::layouts_name_every_byte ( check& report ) {
 
-	const world::type_slot bodies [ 6 ] = { &world::type_registry::rigid_body_3d, &world::type_registry::collider_3d, &world::type_registry::rigid_body_2d, &world::type_registry::collider_2d, &world::type_registry::collision_3d, &world::type_registry::collision_2d };
-
 	for ( int32_t i = 0; i < world::listing_count; i++ ) {
 
 		const world::type_row& row = world::listing_rows [ i ];
-		bool body = false;
 		int32_t end = 0;
-
-		for ( const world::type_slot& slot : bodies )
-			body = body || slot == row.slot;
-
-		if ( body )
-			continue;
 
 		for ( int32_t f = 0; f < row.count && row.fields [ f ].offset == end; f++ )
 			end += row.fields [ f ].size;
