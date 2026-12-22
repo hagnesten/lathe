@@ -315,7 +315,7 @@ void workshop::views_spread_field ( shell& made, const char* title, const char* 
 
 	shown.real ( value );
 	gui::align ( ui, line, gui::node_align::CENTER );
-	gui::size ( ui, gui::label ( ui, title, gui::tone::TEXT_DIM, SPREAD_LABELS ), SPREAD_LABEL_GAP, 0.0f );
+	gui::size ( ui, gui::label ( ui, title, gui::tone::TEXT_DIM, SPREAD_LABELS ), SPREAD_LABEL_WIDTH, 0.0f );
 
 	if ( gui::field_kept ( gui::text_field ( ui, "spread value", shown.get ( ), typed, index ) ) && !typed.empty ( ) && !( typed == shown.get ( ) ) )
 		wanted = stock::writer ( ).add ( target ).letter ( ' ' ).add ( argument ).letter ( '=' ).add ( actions_quoted ( typed ) ).take ( );
@@ -372,7 +372,7 @@ void workshop::views_spread_side ( shell& made, const animation::machine& shown,
 		int32_t mirror = gui::row ( ui, "spread mirror", made.look.space_small );
 
 		gui::align ( ui, mirror, gui::node_align::CENTER );
-		gui::size ( ui, gui::label ( ui, "Mirrored", gui::tone::TEXT_DIM ), SPREAD_LABEL_GAP, 0.0f );
+		gui::size ( ui, gui::label ( ui, "Mirrored", gui::tone::TEXT_DIM ), SPREAD_LABEL_WIDTH, 0.0f );
 
 		if ( gui::check ( ui, "spread mirrored", point.mirror ) )
 			wanted = stock::writer ( ).add ( line ).add ( point.mirror ? " mirror=false" : " mirror=true" ).take ( );

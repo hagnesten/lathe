@@ -586,17 +586,21 @@ void workshop::machining_conditions_write ( const animation::machine& made, cons
 
 	for ( int32_t c = 0; c < from.count ( ); c++ ) {
 
-		const animation::machine_condition& one = from [ c ];
-
 		if ( c > 0 )
 			out.add ( ", " );
 
-		out.add ( one.parameter >= 0 && one.parameter < made.parameters.count ( ) ? made.parameters [ one.parameter ].name.get ( ) : "?" ).letter ( ' ' ).add ( animation::machines_test_name ( one.test ) );
-
-		if ( one.test != animation::machine_test::SET && one.test != animation::machine_test::UNSET )
-			out.letter ( ' ' ).real ( one.value );
+		machining_condition_write ( made, from [ c ], out );
 
 	}
+
+}
+
+void workshop::machining_condition_write ( const animation::machine& made, const animation::machine_condition& from, stock::writer& out ) {
+
+	out.add ( from.parameter >= 0 && from.parameter < made.parameters.count ( ) ? made.parameters [ from.parameter ].name.get ( ) : "?" ).letter ( ' ' ).add ( animation::machines_test_name ( from.test ) );
+
+	if ( from.test != animation::machine_test::SET && from.test != animation::machine_test::UNSET )
+		out.letter ( ' ' ).real ( from.value );
 
 }
 

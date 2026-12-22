@@ -342,7 +342,7 @@ bool workshop::views_gestures_field ( shell& made, const char* title, const char
 	int32_t line = gui::row ( ui, "gesture field", made.look.space_small, 0.0f, index );
 
 	gui::align ( ui, line, gui::node_align::CENTER );
-	gui::size ( ui, gui::label ( ui, title, gui::tone::TEXT_DIM, GESTURES_LABELS + index ), SPREAD_LABEL_GAP, 0.0f );
+	gui::size ( ui, gui::label ( ui, title, gui::tone::TEXT_DIM, GESTURES_LABELS + index ), SPREAD_LABEL_WIDTH, 0.0f );
 
 	int32_t place = ui.nodes.count ( );
 	bool changed = views_machine_typed ( made, "gesture value", value, held, GESTURES_LABELS + index, typed );
@@ -547,7 +547,7 @@ void workshop::views_gestures_section ( shell& made, const animation::machine& s
 	int32_t line = gui::row ( ui, "gesture clip", made.look.space_small );
 
 	gui::align ( ui, line, gui::node_align::CENTER );
-	gui::size ( ui, gui::label ( ui, "Clip", gui::tone::TEXT_DIM, GESTURES_LABELS + 11 ), SPREAD_LABEL_GAP, 0.0f );
+	gui::size ( ui, gui::label ( ui, "Clip", gui::tone::TEXT_DIM, GESTURES_LABELS + 11 ), SPREAD_LABEL_WIDTH, 0.0f );
 	picked = clips.find ( section.clip );
 
 	int32_t place = ui.nodes.count ( );
@@ -566,7 +566,7 @@ void workshop::views_gestures_section ( shell& made, const animation::machine& s
 	views_gestures_number ( made, "Arrive at", "arrive_to", section.arrive_to, held, 17, target, wanted );
 	line = gui::row ( ui, "gesture next", made.look.space_small );
 	gui::align ( ui, line, gui::node_align::CENTER );
-	gui::size ( ui, gui::label ( ui, "Then", gui::tone::TEXT_DIM, GESTURES_LABELS + 15 ), SPREAD_LABEL_GAP, 0.0f );
+	gui::size ( ui, gui::label ( ui, "Then", gui::tone::TEXT_DIM, GESTURES_LABELS + 15 ), SPREAD_LABEL_WIDTH, 0.0f );
 	picked = section.next + 1;
 	place = ui.nodes.count ( );
 

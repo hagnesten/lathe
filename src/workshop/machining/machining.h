@@ -74,6 +74,8 @@ namespace workshop {
 
 	void machining_conditions_write ( const animation::machine& made, const stock::list < animation::machine_condition >& from, stock::writer& out );
 
+	void machining_condition_write ( const animation::machine& made, const animation::machine_condition& from, stock::writer& out );
+
 	bool machining_name_free ( const stock::text& holder, const char* kind, const char* name, bool taken, action_result& out );
 
 	bool machining_uses ( const animation::machine& made, int32_t parameter );

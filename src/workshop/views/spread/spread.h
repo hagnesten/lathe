@@ -14,6 +14,7 @@
 #define SPREAD_LEAST 8.0f
 #define SPREAD_ROOM 0.15f
 #define SPREAD_LABEL_GAP 56.0f
+#define SPREAD_LABEL_WIDTH 80.0f
 #define SPREAD_SNAP 0.1f
 #define SPREAD_FINE 10000.0
 #define SPREAD_DOT 5.0f

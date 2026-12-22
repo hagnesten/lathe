@@ -455,6 +455,9 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 		if ( character && sheet.layer == 0 && gui::button ( ui, "Preview" ) )
 			wanted = stock::writer ( ).add ( "animation_preview_3d id=@" ).natural ( character ).add ( " state=" ).add ( actions_quoted ( state.name ) ).take ( );
 
+		gui::end ( ui );
+		gui::row ( ui, "machine state remove", made.look.space_small );
+
 		if ( !held && layer.states.count ( ) > 1 && gui::button ( ui, "Remove", MACHINE_STATE_REMOVE ) ) {
 
 			wanted = views_machine_state_line ( made, shown, "machine_state_remove", state.name );

@@ -8,7 +8,6 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
-#include "gui/widgets/selectable/selectable.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::views_choices ( shell& made, const animation::machine& shown, const animation::machine_state& state, int32_t playing, bool held, stock::text& wanted ) {
@@ -16,19 +15,11 @@ void workshop::views_choices ( shell& made, const animation::machine& shown, con
 	gui::context& ui = made.ui;
 	machine_sheet& sheet = made.machine;
 
-	gui::label ( ui, "Plays the first that holds" );
+	gui::label ( ui, "First that holds plays" );
 
-	for ( int32_t i = 0; i < state.points.count ( ); i++ ) {
-
-		stock::text words = views_choices_words ( shown, state, i );
-
-		if ( i == playing )
-			words = stock::writer ( ).add ( "Playing: " ).add ( words ).take ( );
-
-		if ( gui::selectable ( ui, words.get ( ), sheet.point == i, CHOICES_KEYS + i ) )
+	for ( int32_t i = 0; i < state.points.count ( ); i++ )
+		if ( views_choices_row ( made, shown, state, i, i == playing ) )
 			sheet.point = i;
-
-	}
 
 	if ( !held && sheet.point >= 0 && sheet.point < state.points.count ( ) )
 		views_choices_picked ( made, shown, state, wanted );
@@ -63,7 +54,7 @@ void workshop::views_choices_picked ( shell& made, const animation::machine& sho
 	int32_t mirror = gui::row ( ui, "choice mirror", made.look.space_small );
 
 	gui::align ( ui, mirror, gui::node_align::CENTER );
-	gui::size ( ui, gui::label ( ui, "Mirrored", gui::tone::TEXT_DIM, CHOICES_KEYS ), CHOICES_LABEL, 0.0f );
+	gui::size ( ui, gui::label ( ui, "Mirrored", gui::tone::TEXT_DIM, CHOICES_KEYS ), SPREAD_LABEL_WIDTH, 0.0f );
 
 	if ( gui::check ( ui, "choice mirrored", one.mirror ) )
 		wanted = stock::writer ( ).add ( line ).add ( one.mirror ? " mirror=false" : " mirror=true" ).take ( );
@@ -96,19 +87,33 @@ void workshop::views_choices_picked ( shell& made, const animation::machine& sho
 
 }
 
-stock::text workshop::views_choices_words ( const animation::machine& shown, const animation::machine_state& state, int32_t index ) {
+bool workshop::views_choices_row ( shell& made, const animation::machine& shown, const animation::machine_state& state, int32_t index, bool playing ) {
 
+	gui::context& ui = made.ui;
 	const animation::machine_point& one = state.points [ index ];
-	stock::writer words;
+	stock::text title = stock::writer ( ).add ( playing ? "Playing: " : "" ).add ( one.clip ).add ( one.mirror ? " mirrored" : "" ).take ( );
+	int32_t row = gui::column ( ui, "choice", 0.0f, made.look.space_small, index );
+	bool clicked = gui::nodes_press ( ui, row );
 
-	words.add ( one.clip ).add ( one.mirror ? " mirrored" : "" );
+	ui.nodes [ row ].radius = made.look.radius;
+	ui.nodes [ row ].fill = made.machine.point == index ? gui::tone::ACCENT_SOFT : ui.nodes [ row ].hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
+	ui.nodes [ gui::label ( ui, title.get ( ) ) ].inset = made.look.space_small;
 
 	if ( one.conditions.empty ( ) )
-		return words.add ( index + 1 == state.points.count ( ) ? " otherwise" : " always" ).take ( );
+		ui.nodes [ gui::label ( ui, index + 1 == state.points.count ( ) ? "otherwise" : "always", gui::tone::TEXT_DIM ) ].inset = made.look.space_small;
 
-	words.add ( " when " );
-	machining_conditions_write ( shown, one.conditions, words );
+	for ( int32_t c = 0; c < one.conditions.count ( ); c++ ) {
 
-	return words.take ( );
+		stock::writer words;
+
+		words.add ( c == 0 ? "when " : "and " );
+		machining_condition_write ( shown, one.conditions [ c ], words );
+		ui.nodes [ gui::label ( ui, words.get ( ), gui::tone::TEXT_DIM, c ) ].inset = made.look.space_small;
+
+	}
+
+	gui::end ( ui );
+
+	return clicked;
 
 }

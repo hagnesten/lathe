@@ -266,12 +266,44 @@ void tests::state_machine_view_edits_clip_choices ( check& report ) {
 	machining_pointer ( shell, x, y, false, false );
 	machining_pointer ( shell, 0.0f, 0.0f, false, false );
 	report.expect ( machining_kept ( )->layers [ 0 ].states [ 1 ].picks && shell.log.back ( ).starts ( "machine_choice_add" ), "clicking it lets the state choose" );
-	workshop::shell_act ( shell, "machine_choice_set path=hero.machine state=Walk index=0 clip=Run when=\"pace above 3\"" );
+	workshop::shell_act ( shell, "machine_choice_set path=hero.machine state=Walk index=0 clip=Run when=\"pace above 3.25, pace below 1000.5\"" );
 	workshop::shell_act ( shell, "machine_edit path=hero.machine state=Walk choice=0" );
 	machining_pointer ( shell, 0.0f, 0.0f, false, false );
 	machining_pointer ( shell, 0.0f, 0.0f, false, false );
-	report.expect ( shell_node ( shell, gui::node_kind::SELECTABLE, "Run when pace above 3" ) && shell_node ( shell, gui::node_kind::SELECTABLE, "Walk otherwise" ), "the side lists the choices in order with what each waits for" );
-	report.expect ( shell_node ( shell, gui::node_kind::FIELD, "pace above 3" ) && shell_node ( shell, gui::node_kind::BUTTON, "Move down" ) && !shell_node ( shell, gui::node_kind::BUTTON, "Move up" ) && !shell_node ( shell, gui::node_kind::BUTTON, "Spread clips" ), "the selected one can be edited and moved, and the state has no spread to show" );
+
+	const gui::node* first = shell_node ( shell, gui::node_kind::TEXT, "when pace above 3.25" );
+	const gui::node* second = shell_node ( shell, gui::node_kind::TEXT, "and pace below 1000.5" );
+	const gui::node* last = shell_node ( shell, gui::node_kind::TEXT, "otherwise" );
+
+	report.expect ( first && second && last && first->y < second->y && second->y < last->y, "the side lists the choices in order, with each thing one waits for on a line of its own" );
+	report.expect ( shell_node ( shell, gui::node_kind::FIELD, "pace above 3.25, pace below 1000.5" ) && shell_node ( shell, gui::node_kind::BUTTON, "Move down" ) && !shell_node ( shell, gui::node_kind::BUTTON, "Move up" ) && !shell_node ( shell, gui::node_kind::BUTTON, "Spread clips" ), "the selected one can be edited and moved, and the state has no spread to show" );
+
+	const float sizes [ 2 ] [ 2 ] = { { 1920.0f, 1080.0f }, { 1100.0f, 700.0f } };
+
+	for ( const float* size : sizes ) {
+
+		stock::writer said;
+		int32_t notes = shell_audit_notes ( shell, size [ 0 ], size [ 1 ], said );
+
+		report.expect ( notes == 0, notes == 0 ? "nothing it shows is cut off, at 1920 by 1080 or at 1100 by 700" : said.get ( ) );
+
+	}
+
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	last = shell_node ( shell, gui::node_kind::TEXT, "otherwise" );
+
+	if ( report.expect ( last != nullptr, "the last choice is still listed" ) ) {
+
+		x = last->x + last->width * 0.5f;
+		y = last->y + last->height * 0.5f;
+		machining_pointer ( shell, x, y, false, false );
+		machining_pointer ( shell, x, y, true, false );
+		machining_pointer ( shell, x, y, false, false );
+		report.expect ( shell.machine.point == 1, "and a click anywhere on it picks it" );
+
+	}
+
 	figures_bench_close ( made );
 
 }
