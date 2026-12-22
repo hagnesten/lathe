@@ -75,6 +75,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.microphone_ask = hearing_output_microphone;
 	state.host.output.sound_look = hearing_output_look;
 	state.host.output.bus_look = hearing_output_listen;
+	state.hearing.coded = &state.host.blocks;
 	hearing_start ( state.hearing, state.aloud );
 	handover_add ( state.plan, &state.in->types );
 	bodies_add ( state.plan, &state.in->types );
@@ -458,6 +459,7 @@ bool play::play_swap ( play_state& state, const stock::list < code::module_entry
 
 	world::binary_write ( *state.in, bytes );
 	code::live_engine_systems ( state.plan, kept );
+	blocks_drop ( state.hearing.rack );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );
 	world::world_start ( *state.in );
@@ -472,6 +474,8 @@ bool play::play_swap ( play_state& state, const stock::list < code::module_entry
 			return false;
 
 	}
+
+	hearing_code ( state.hearing );
 
 	if ( !world::binary_read ( *state.in, bytes.data ( ), bytes.count ( ), why ) )
 		return false;

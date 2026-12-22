@@ -577,6 +577,11 @@ void code::declare_attribute_arguments ( declare_reader& reader, declared_attrib
 
 			}
 
+		} else if ( declare_at_mark ( reader, "-" ) && reader.at + 1 < reader.count && reader.tokens [ reader.at + 1 ].kind == token_kind::NUMBER ) {
+
+			argument.name = stock::writer ( ).letter ( '-' ).add ( declare_text ( reader, reader.at + 1 ) ).take ( );
+			reader.at += 2;
+
 		} else {
 
 			argument.name = declare_text ( reader, reader.at );

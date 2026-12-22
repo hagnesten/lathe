@@ -541,6 +541,7 @@ SOURCES = \
 	src/play/animating/animating.cpp \
 	src/play/answering/answering.cpp \
 	src/play/arriving/arriving.cpp \
+	src/play/blocks/blocks.cpp \
 	src/play/bodies/bodies.cpp \
 	src/play/characters/characters.cpp \
 	src/play/conductor/conductor.cpp \
@@ -629,6 +630,7 @@ SOURCES = \
 	src/sound/analysis/loudness/loudness.cpp \
 	src/sound/analysis/onsets/onsets.cpp \
 	src/sound/analysis/tap/tap.cpp \
+	src/sound/blocks/block/block.cpp \
 	src/sound/effects/bands/bands.cpp \
 	src/sound/effects/biquad/biquad.cpp \
 	src/sound/effects/catalog/catalog.cpp \
@@ -772,6 +774,7 @@ SOURCES = \
 	src/tests/clips_tests/clips_tests.cpp \
 	src/tests/closure_tests/closure_tests.cpp \
 	src/tests/codec_tests/codec_tests.cpp \
+	src/tests/coded_tests/coded_tests.cpp \
 	src/tests/compile_back_tests/compile_back_tests.cpp \
 	src/tests/compile_command_tests/compile_command_tests.cpp \
 	src/tests/compile_front_tests/compile_front_tests.cpp \
@@ -1711,6 +1714,7 @@ HEADERS = \
 	src/play/animating/animating.h \
 	src/play/answering/answering.h \
 	src/play/arriving/arriving.h \
+	src/play/blocks/blocks.h \
 	src/play/bodies/bodies.h \
 	src/play/characters/characters.h \
 	src/play/conductor/conductor.h \
@@ -1801,6 +1805,7 @@ HEADERS = \
 	src/sound/analysis/loudness/loudness.h \
 	src/sound/analysis/onsets/onsets.h \
 	src/sound/analysis/tap/tap.h \
+	src/sound/blocks/block/block.h \
 	src/sound/effects/bands/bands.h \
 	src/sound/effects/biquad/biquad.h \
 	src/sound/effects/catalog/catalog.h \
@@ -1956,6 +1961,7 @@ HEADERS = \
 	src/tests/clips_tests/clips_tests.h \
 	src/tests/closure_tests/closure_tests.h \
 	src/tests/codec_tests/codec_tests.h \
+	src/tests/coded_tests/coded_tests.h \
 	src/tests/compile_back_tests/compile_back_tests.h \
 	src/tests/compile_command_tests/compile_command_tests.h \
 	src/tests/compile_front_tests/compile_front_tests.h \

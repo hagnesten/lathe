@@ -119,6 +119,14 @@ namespace stock {
 
 		}
 
+		bool try_lock ( ) {
+
+			int32_t open = 0;
+
+			return taken.swap_if ( open, 1 );
+
+		}
+
 		void unlock ( ) {
 
 			taken.store ( 0 );

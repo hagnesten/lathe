@@ -7,6 +7,7 @@
 #include "code/reflect/declarations/declarations.h"
 
 #define MODEL_NONE -1
+#define MODEL_KNOBS_MOST 8
 
 namespace code {
 
@@ -135,9 +136,27 @@ namespace code {
 
 	};
 
+	struct model_knob {
+
+		stock::text name;
+		stock::text least;
+		stock::text most;
+
+	};
+
+	struct model_block {
+
+		stock::text name;
+		stock::text register_name;
+		bool stereo = false;
+		stock::list < model_knob > knobs;
+
+	};
+
 	struct model {
 
 		stock::text module;
+		stock::list < model_block > blocks;
 		stock::list < model_type > types;
 		stock::list < model_system > systems;
 		stock::list < stock::text > headers;
@@ -153,6 +172,10 @@ namespace code {
 	};
 
 	bool model_build ( const char* module_name, const stock::list < model_source >& sources, model& out, problems& report );
+
+	bool model_number ( const stock::text& from, double& out );
+
+	void model_read_block ( const declaration& one, const declared_unit& unit, bool header, model& out, problems& report );
 
 	void model_builtins ( model& into );
 

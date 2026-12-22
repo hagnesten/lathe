@@ -7,7 +7,7 @@
 bool code::model_build ( const char* module_name, const stock::list < model_source >& sources, model& out, problems& report ) {
 
 	int32_t errors = report.errors;
-	const char* struct_words [ 5 ] = { "component", "tag", "resource", "event", "value" };
+	const char* struct_words [ 6 ] = { "component", "tag", "resource", "event", "value", "sound_block" };
 	const char* field_words [ 7 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was" };
 	const char* function_words [ 1 ] = { "system" };
 	const char* system_words [ 10 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before", "after", "parallel", "ahead" };
@@ -83,6 +83,14 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 			if ( one.kind != declared_kind::STRUCT || one.attributes.empty ( ) )
 				continue;
 
+			if ( declare_has_attribute ( one.attributes, "sound_block" ) ) {
+
+				model_read_block ( one, *source.unit, source.header, out, report );
+
+				continue;
+
+			}
+
 			model_type made;
 			stock::writer full;
 			bool role_given = false;
@@ -113,7 +121,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 				if ( !known_role ) {
 
-					unknown ( one, attribute, struct_words, 5 );
+					unknown ( one, attribute, struct_words, 6 );
 
 					continue;
 
@@ -629,6 +637,79 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 	}
 
 	return report.errors == errors;
+
+}
+
+bool code::model_number ( const stock::text& from, double& out ) {
+
+	bool marked = from.ends ( "f" ) && from.find ( "." ) >= 0;
+
+	return stock::scan_real ( from.get ( ), from.size ( ) - ( marked ? 1 : 0 ), out ).fine;
+
+}
+
+void code::model_read_block ( const declaration& one, const declared_unit& unit, bool header, model& out, problems& report ) {
+
+	model_block made;
+	stock::writer full;
+
+	auto fail = [ & ] ( int32_t line, int32_t column, const stock::text& name, const char* what ) {
+
+		stock::writer message;
+
+		message.add ( name ).add ( what );
+		report.add ( problem_level::ERROR, one.file.get ( ), line, column, message );
+
+	};
+
+	if ( !one.space.empty ( ) )
+		full.add ( one.space ).add ( "::" );
+
+	full.add ( one.name );
+	made.name = full.take ( );
+	made.register_name = one.name;
+
+	if ( !header )
+		fail ( one.line, one.column, made.name, " is a sound block, so it belongs in a header the generated code can include" );
+
+	if ( one.has_bases || one.has_virtual )
+		fail ( one.line, one.column, made.name, " is stored as plain data, so it cannot have base classes or virtual functions" );
+
+	if ( !one.has_functions )
+		fail ( one.line, one.column, made.name, " is a sound block, so it needs void run ( lathe::sound_span& span )" );
+
+	for ( const declared_argument& argument : declare_find_attribute ( one.attributes, "sound_block" )->arguments ) {
+
+		if ( argument.name == "stereo" )
+			made.stereo = true;
+		else
+			fail ( one.line, one.column, stock::text ( "lathe::sound_block" ), " takes only stereo" );
+
+	}
+
+	for ( const declared_member& member : one.members ) {
+
+		const declared_attribute* marked = declare_find_attribute ( member.attributes, "setting" );
+		double least = 0.0;
+		double most = 0.0;
+
+		if ( !marked )
+			continue;
+
+		bool ranged = marked->arguments.count ( ) == 2 && model_number ( marked->arguments [ 0 ].name, least ) && model_number ( marked->arguments [ 1 ].name, most ) && most > least;
+
+		if ( unit.types [ member.type ].name != "float" || member.count != 1 || member.is_static )
+			fail ( member.line, member.column, member.name, " is a setting of a sound block, which is one float" );
+		else if ( !ranged )
+			fail ( member.line, member.column, member.name, " needs its least and most, as in lathe::setting ( 20, 2000 )" );
+		else if ( made.knobs.count ( ) >= MODEL_KNOBS_MOST )
+			fail ( member.line, member.column, member.name, " is one setting too many; a sound block has at most 8" );
+		else
+			made.knobs.push ( { member.name, marked->arguments [ 0 ].name, marked->arguments [ 1 ].name } );
+
+	}
+
+	out.blocks.push ( stock::move ( made ) );
 
 }
 

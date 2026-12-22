@@ -73,6 +73,7 @@ Here dialogue on `voice` ducks the music, the world sends a share of itself to a
 | `pitch` | `semitones` (-24 to 24, 0) | Moves the pitch and leaves the speed. It works on blocks of 2048 samples at 48000 Hz, so what passes through is 43 ms late, and sharp attacks soften |
 | `room` | `low`, `middle`, `high` (0.05 to 20 s, 1, 0.8 and 0.5), `span` (1 to 20 m, 8), `level` (-60 to 12 dB, -6) | An echo that rings for a time of its own at 250 Hz, 1500 Hz and 8 kHz. `span` is how far sound runs between walls: small for a closet, large for a hall. Only the echo comes out, `level` over what goes in, so put it on a bus of its own and send to it. [Rooms that echo](play.md#rooms-that-echo) sets one by the scene |
 | `convolution` | `file` (a sound in quotes), `mix` (0 to 1, 1), `level` (-60 to 24 dB, 0), `predelay` (0 to 250 ms, 0) | Plays the bus through a recording of a real place, such as `file "sounds/hall.wav"`: a clap, a balloon or a deconvolved sweep recorded there. The echo is exact and not late, for recordings of up to 20 seconds at any rate; one channel serves every speaker, more channels are one per speaker. However loud the recording is, the echo at 0 dB has the energy of what goes in. Without a file the sound passes as it is |
+| `block` | `code` (the block's name), then its own settings | Runs a [sound block](#sound-blocks) of the game's code: `effect low block code dim amount 0.25`. A setting left out has the value the code gives it, and one past its range is held to it. Without that block in the code the sound passes as it is |
 
 Every filter is a second-order filter worked out from its settings; the reverb is eight delay lines of prime lengths fed back through an orthogonal mix, each line losing just enough on every pass to die away by 60 dB in the time its size gives. The same input gives the same samples on every system. A bus whose sounds have ended keeps its effects ringing until nothing is left of them, and then stops working on them until the next sound.
 
@@ -250,6 +251,48 @@ void game::bars ( lathe::sounds out, lathe::draw onto ) {
 
 A bus is measured from the first time it is asked about, so ask once early if the first moments matter. What a player hears depends on their device and settings: use it for looks, and keep it out of anything that must match between players or replays.
 
+## Sound blocks
+
+A sound block is a struct in a header of the game's code that makes or changes sound, sample by sample:
+
+```
+struct [[lathe::sound_block]] siren {
+
+	[[lathe::setting ( 20, 2000 )]] float pitch = 440.0f;
+
+	float phase = 0.0f;
+
+	void run ( lathe::sound_span& span ) {
+
+		for ( int32_t i = 0; i < span.frames; i++ ) {
+
+			span.samples [ 0 ] [ i ] = 0.3f * lathe::sin ( phase * 6.2831853f );
+			phase += pitch / span.rate;
+			phase = phase >= 1.0f ? phase - 1.0f : phase;
+
+		}
+
+	}
+
+};
+```
+
+It works in two places:
+
+- As a sound: `out.play ( "siren.block" )`, or `siren.block` as the sound of a `sound_3d`, in a [sound set](#sound-sets), on any bus, at any pitch and place. Every sound that plays has a block of its own, which starts as the code writes it. `span.samples` comes in silent, and the sound goes on until the block sets `span.ended` or it is stopped. A looping one starts over when it ends.
+- As an effect: `effect music block code siren` in the mixer file, or **Block** in the Mixer view, where **Runs** picks it. `span.samples` then holds what the bus plays, one row for each of `span.channels`.
+
+| Member of `span` | Holds |
+| --- | --- |
+| `samples`, `channels`, `frames` | The samples to fill or change, as `samples [ channel ] [ frame ]`. How many frames come at once varies |
+| `rate` | Frames in a second |
+| `frame` | How many frames the block has done before these |
+| `ended` | Set it when a sound is over |
+
+A sound block has one channel as a sound, or two with `[[lathe::sound_block ( stereo )]]`. Up to eight of its floats may be settings, each with its least and most. `out.tune ( "siren", "pitch", 880.0f, 0.2f )` turns a setting of every such sound that plays and of those that start later, gliding there over 0.2 seconds; `out.effect ( "music", "block", "pitch", 880.0f, 0.2f )` turns that of a block on a bus.
+
+A block runs on the sound thread, which has a few milliseconds for everything, so it must not wait, allocate or touch the world. A sample that is no number is heard as silence. When the code is rebuilt while the game plays, a block whose data is laid out as before plays on with the new code; one whose data has changed starts over on a bus, and as a sound it ends.
+
 ## Microphone
 
 A game hears a microphone only after it asks for one, and lets go of it when it closes it or play stops. The calls belong to the `sounds` parameter:
@@ -306,6 +349,7 @@ void game::menu_music ( lathe::sounds out, lathe::query < const menu& > menus ) 
 | `part ( name, start )` | Goes on to another part as the score says, or at `start`: `now`, `beat`, `bar` or `end` |
 | `layer ( name, decibels, seconds, start )` | Sets the level of a layer, gliding there over `seconds`, at once or at `start` |
 | `hit ( name )` | Plays one of the score's hits over it |
+| `tune ( block, setting, value, seconds )` | Turns a setting of a [sound block](#sound-blocks) that plays as a sound |
 | `choose ( name, value )` | Makes a choice for [sound sets](#sound-sets), such as the ground under the player |
 | `music ( file, seconds, bus, volume )` | Plays a file as [music](#music), crossfading from the music that was playing |
 | `mood ( name, seconds )` | Moves the mix into a [mood](#moods), or with no name back out of it, over `seconds`, or over the mood's own time when left out |

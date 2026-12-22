@@ -7,6 +7,7 @@
 #include "play/microphone/microphone.h"
 #include "play/music/music.h"
 #include "play/overhearing/overhearing.h"
+#include "play/blocks/blocks.h"
 #include "play/shelf/shelf.h"
 #include "play/spatial/listeners/listeners.h"
 #include "play/spatial/motion/motion.h"
@@ -52,6 +53,7 @@ namespace play {
 	struct hearing_part {
 
 		sound::voice_id voice;
+		stock::text path;
 		float gain = 1.0f;
 		float pitch = 1.0f;
 
@@ -134,6 +136,8 @@ namespace play {
 		speakers_state speakers;
 		conductor band;
 		overhearing ears;
+		block_rack rack;
+		const stock::list < code::module_block >* coded = nullptr;
 		microphone input;
 		sound_shelf shelf;
 		stock::list < hearing_loose > loose;
@@ -202,6 +206,12 @@ namespace play {
 	bool hearing_mixer_check ( hearing_state& state );
 
 	void hearing_mixer_fail ( hearing_state& state, const stock::text& why );
+
+	void hearing_code ( hearing_state& state );
+
+	sound::voice_id hearing_voice_of ( hearing_state& state, const stock::text& path, const sound::voice_settings& how, bool& known );
+
+	sound::block_kind* hearing_rig_block ( void* owner, const stock::text& name );
 
 	bool hearing_mood ( hearing_state& state, const char* name, float seconds );
 

@@ -17,7 +17,8 @@ constinit const sound::effect_about sound::catalog_effects [ CATALOG_KINDS ] = {
 	{ "distortion", false, 4, { { "drive", "dB", 0.0f, 48.0f, 12.0f }, { "tone", "Hz", 200.0f, 20000.0f, 8000.0f }, { "level", "dB", -24.0f, 24.0f, -6.0f }, { "mix", "", 0.0f, 1.0f, 1.0f } } },
 	{ "pitch", false, 1, { { "semitones", "", -24.0f, 24.0f, 0.0f } } },
 	{ "room", false, 5, { { "low", "s", 0.05f, 20.0f, 1.0f }, { "middle", "s", 0.05f, 20.0f, 0.8f }, { "high", "s", 0.05f, 20.0f, 0.5f }, { "span", "m", 1.0f, 20.0f, 8.0f }, { "level", "dB", -60.0f, 12.0f, -6.0f } } },
-	{ "convolution", false, 3, { { "mix", "", 0.0f, 1.0f, 1.0f }, { "level", "dB", -60.0f, 24.0f, 0.0f }, { "predelay", "ms", 0.0f, 250.0f, 0.0f } }, true }
+	{ "convolution", false, 3, { { "mix", "", 0.0f, 1.0f, 1.0f }, { "level", "dB", -60.0f, 24.0f, 0.0f }, { "predelay", "ms", 0.0f, 250.0f, 0.0f } }, true },
+	{ "block", false, 0, { }, false, true }
 
 };
 
@@ -57,6 +58,9 @@ void sound::catalog_usual ( effect_kind kind, float* values ) {
 }
 
 float sound::catalog_fit ( effect_kind kind, int32_t parameter, float value ) {
+
+	if ( catalog_about ( kind ).coded )
+		return value;
 
 	const effect_parameter& one = catalog_about ( kind ).parameters [ parameter ];
 

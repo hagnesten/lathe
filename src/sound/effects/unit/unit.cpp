@@ -145,6 +145,10 @@ void sound::unit_apply ( effect_unit& unit ) {
 
 			break;
 
+		case effect_kind::BLOCK:
+
+			break;
+
 		case effect_kind::PITCH:
 
 			unit.pitch.shape ( v [ 0 ] );
@@ -228,6 +232,12 @@ void sound::unit_work ( effect_unit& unit, float* const* planes, const float* co
 
 			break;
 
+		case effect_kind::BLOCK:
+
+			unit_run_code ( unit, planes, frames );
+
+			break;
+
 		default:
 
 			unit.filter.process ( planes, unit.channels, frames );
@@ -235,6 +245,20 @@ void sound::unit_work ( effect_unit& unit, float* const* planes, const float* co
 			break;
 
 	}
+
+}
+
+void sound::unit_run_code ( effect_unit& unit, float* const* planes, int32_t frames ) {
+
+	bool ended = false;
+
+	if ( !unit.code.kind )
+		return;
+
+	for ( int32_t k = 0; k < unit.code.kind->knob_count; k++ )
+		unit.code.values [ k ] = block_fit ( *unit.code.kind, k, unit.values [ k ] );
+
+	block_run ( unit.code, planes, unit.channels, frames, static_cast < float > ( unit.sample_rate ), ended );
 
 }
 
@@ -291,6 +315,7 @@ void sound::unit_rest ( effect_unit& unit ) {
 	unit.grit.reset ( );
 	unit.pitch.reset ( );
 	unit.place.reset ( );
+	block_reset ( unit.code );
 	unit.reduction_shown.store ( stock::float_bits ( 0.0f ) );
 
 }

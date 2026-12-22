@@ -11,6 +11,7 @@
 #include "sound/effects/distortion/distortion.h"
 #include "sound/effects/shifter/shifter.h"
 #include "sound/effects/convolver/convolver.h"
+#include "sound/blocks/block/block.h"
 
 #define UNIT_ENABLED CATALOG_VALUES_MOST
 #define UNIT_CHUNK 64
@@ -40,6 +41,7 @@ namespace sound {
 		distortion grit;
 		shifter pitch;
 		convolver place;
+		block_unit code;
 		stock::atomic < uint32_t > reduction_shown;
 
 		effect_unit ( ) = default;
@@ -63,6 +65,8 @@ namespace sound {
 	void unit_run ( effect_unit& unit, float* const* planes, const float* const* key, int32_t frames );
 
 	void unit_work ( effect_unit& unit, float* const* planes, const float* const* key, int32_t frames );
+
+	void unit_run_code ( effect_unit& unit, float* const* planes, int32_t frames );
 
 	void unit_blend ( effect_unit& unit, float* const* planes, const float* const* key, int32_t frames );
 

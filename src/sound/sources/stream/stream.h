@@ -6,6 +6,7 @@
 #include "os/files/files/files.h"
 #include "sound/sources/wav_feed/wav_feed.h"
 #include "sound/sources/ogg_feed/ogg_feed.h"
+#include "sound/blocks/block/block.h"
 
 #define STREAM_CHANNELS_MOST 8
 #define STREAM_RING_FRAMES 65536
@@ -19,7 +20,8 @@ namespace sound {
 		NONE,
 		WAV,
 		OGG,
-		LIVE
+		LIVE,
+		BLOCK
 
 	};
 
@@ -40,6 +42,8 @@ namespace sound {
 		bool gathering = false;
 		wav_feed wav;
 		ogg_feed ogg;
+		block_unit code;
+		int32_t glides [ BLOCK_KNOBS_MOST ] = { };
 		stock::atomic < int64_t > written;
 		stock::atomic < int64_t > taken;
 		stock::atomic < int64_t > ends;
@@ -65,7 +69,15 @@ namespace sound {
 
 	bool stream_open_live ( stream_source& source, int32_t channels, int32_t sample_rate, int32_t lead );
 
+	bool stream_open_block ( stream_source& source, block_kind& kind, int32_t sample_rate );
+
+	void stream_write_block ( stream_source& source, int64_t upto );
+
+	void stream_turn_knobs ( stream_source& source, int32_t frames );
+
 	bool stream_ring_make ( stream_source& source );
+
+	void stream_ring_empty ( stream_source& source );
 
 	void stream_push ( stream_source& source, const float* frames, int32_t count, int32_t channels );
 

@@ -21,6 +21,8 @@ namespace graphics {
 
 }
 
+#define HOST_BLOCK_ALIGN 16
+
 namespace code {
 
 	typedef int32_t ( *module_entry ) ( lathe::registry* into );
@@ -110,11 +112,32 @@ namespace code {
 
 	};
 
+	struct module_knob {
+
+		stock::text name;
+		int32_t offset = 0;
+		float least = 0.0f;
+		float most = 1.0f;
+		float usual = 0.0f;
+
+	};
+
+	struct module_block {
+
+		stock::text name;
+		int32_t channels = 1;
+		stock::list < uint8_t > defaults;
+		void ( *run ) ( void* self, lathe::sound_span& span ) = nullptr;
+		stock::list < module_knob > knobs;
+
+	};
+
 	struct module_host {
 
 		world::world* in = nullptr;
 		world::schedule* plan = nullptr;
 		stock::list < module_system* > systems;
+		stock::list < module_block > blocks;
 		lathe::engine calls;
 		module_output output;
 		stock::text problem;
@@ -151,6 +174,8 @@ namespace code {
 	int32_t module_type_find ( lathe::registry* into, const char* name );
 
 	int32_t module_system_add ( lathe::registry* into, const lathe::system_info* info );
+
+	int32_t module_block_add ( lathe::registry* into, const lathe::block_info* info );
 
 	void module_system_run ( world::system_context& context );
 

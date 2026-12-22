@@ -61,6 +61,8 @@ namespace workshop {
 
 	void views_mixer_side ( shell& made, bool below, stock::text& wanted );
 
+	void views_mixer_code ( shell& made, const sound::desk_effect& one, const stock::text& target, stock::text& wanted );
+
 	void views_mixer_effect ( shell& made, int32_t bus, int32_t effect, stock::text& wanted );
 
 	void views_mixer_mood ( shell& made, stock::text& wanted );

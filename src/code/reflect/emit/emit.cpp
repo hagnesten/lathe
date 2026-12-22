@@ -50,6 +50,15 @@ void code::emit_module ( const model& of, stock::writer& out ) {
 
 	}
 
+	for ( int32_t b = 0; b < of.blocks.count ( ); b++ ) {
+
+		const stock::text& name = of.blocks [ b ].name;
+
+		out.add ( "constinit const ::" ).add ( name ).add ( " lathe_block_defaults_" ).number ( b ).add ( " { };\n\n" );
+		out.add ( "void lathe_block_" ).number ( b ).add ( " ( void* self, lathe::sound_span& span ) {\n\n\tstatic_cast < ::" ).add ( name ).add ( "* > ( self )->run ( span );\n\n}\n\n" );
+
+	}
+
 	out.add ( "const lathe::engine* lathe::engine_calls = nullptr;\n\n" );
 	out.add ( "extern \"C\" __declspec ( dllexport ) int32_t lathe_module ( lathe::registry* into ) {\n\n\tconst lathe::engine* calls = into->calls;\n\tbool fine = true;\n\n\tlathe::engine_calls = calls;\n\n" );
 
@@ -69,6 +78,9 @@ void code::emit_module ( const model& of, stock::writer& out ) {
 
 	for ( int32_t s = 0; s < of.systems.count ( ); s++ )
 		emit_system ( of, s, out );
+
+	for ( int32_t b = 0; b < of.blocks.count ( ); b++ )
+		emit_block ( of, b, out );
 
 	out.add ( "\treturn fine ? 0 : 1;\n\n}\n" );
 	emit_runtime ( out );
@@ -314,6 +326,43 @@ void code::emit_system ( const model& of, int32_t index, stock::writer& out ) {
 		out.add ( "\t\tinfo.ahead = true;\n" );
 
 	out.add ( "\t\tfine = fine && calls->system_add ( into, &info ) >= 0;\n\n\t}\n\n" );
+
+}
+
+void code::emit_block ( const model& of, int32_t index, stock::writer& out ) {
+
+	const model_block& one = of.blocks [ index ];
+	int32_t knobs = one.knobs.count ( );
+
+	out.add ( "\t{\n\n\t\tlathe::block_info info;\n" );
+
+	if ( knobs > 0 )
+		out.add ( "\t\tlathe::block_setting settings [ " ).number ( knobs ).add ( " ];\n" );
+
+	out.letter ( '\n' );
+
+	for ( int32_t k = 0; k < knobs; k++ ) {
+
+		const model_knob& knob = one.knobs [ k ];
+
+		out.add ( "\t\tsettings [ " ).number ( k ).add ( " ].name = \"" ).add ( knob.name ).add ( "\";\n" );
+		out.add ( "\t\tsettings [ " ).number ( k ).add ( " ].offset = static_cast < int32_t > ( __builtin_offsetof ( ::" ).add ( one.name ).add ( ", " ).add ( knob.name ).add ( " ) );\n" );
+		out.add ( "\t\tsettings [ " ).number ( k ).add ( " ].least = static_cast < float > ( " ).add ( knob.least ).add ( " );\n" );
+		out.add ( "\t\tsettings [ " ).number ( k ).add ( " ].most = static_cast < float > ( " ).add ( knob.most ).add ( " );\n" );
+
+	}
+
+	out.add ( "\t\tinfo.name = \"" ).add ( one.register_name ).add ( "\";\n" );
+	out.add ( "\t\tinfo.size = static_cast < int32_t > ( sizeof ( ::" ).add ( one.name ).add ( " ) );\n" );
+	out.add ( "\t\tinfo.align = static_cast < int32_t > ( alignof ( ::" ).add ( one.name ).add ( " ) );\n" );
+	out.add ( "\t\tinfo.channels = " ).number ( one.stereo ? 2 : 1 ).add ( ";\n" );
+	out.add ( "\t\tinfo.defaults = &lathe_block_defaults_" ).number ( index ).add ( ";\n" );
+	out.add ( "\t\tinfo.run = lathe_block_" ).number ( index ).add ( ";\n" );
+
+	if ( knobs > 0 )
+		out.add ( "\t\tinfo.settings = settings;\n\t\tinfo.setting_count = " ).number ( knobs ).add ( ";\n" );
+
+	out.add ( "\t\tfine = fine && calls->block_add ( into, &info ) >= 0;\n\n\t}\n\n" );
 
 }
 

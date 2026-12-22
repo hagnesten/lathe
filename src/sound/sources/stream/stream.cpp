@@ -2,6 +2,7 @@
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/math/scalar/scalar.h"
 
 sound::stream_source::~stream_source ( ) {
 
@@ -101,6 +102,103 @@ bool sound::stream_open_live ( stream_source& source, int32_t channels, int32_t 
 
 }
 
+bool sound::stream_open_block ( stream_source& source, block_kind& kind, int32_t sample_rate ) {
+
+	int32_t channels = stock::clamp ( kind.channels, 1, STREAM_CHANNELS_MOST );
+
+	if ( source.kind == stream_kind::BLOCK && source.channels == channels ) {
+
+		stream_ring_empty ( source );
+
+	} else {
+
+		stream_close ( source );
+		source.channels = channels;
+
+		if ( !stream_ring_make ( source ) )
+			return false;
+
+	}
+
+	source.kind = stream_kind::BLOCK;
+	source.sample_rate = sample_rate;
+	source.frames = -1;
+	source.at = 0;
+
+	if ( !block_make ( source.code, kind ) )
+		return false;
+
+	for ( int32_t k = 0; k < kind.knob_count; k++ ) {
+
+		source.code.values [ k ] = stock::float_from_bits ( kind.knobs [ k ].wanted.load ( ) );
+		source.glides [ k ] = 0;
+
+	}
+
+	return true;
+
+}
+
+void sound::stream_write_block ( stream_source& source, int64_t upto ) {
+
+	if ( source.epoch.load ( ) != source.epoch_done.load ( ) ) {
+
+		stream_turn ( source );
+		block_reset ( source.code );
+
+	}
+
+	if ( source.code.version != source.code.kind->version.load ( ) && source.ends.load ( ) < 0 )
+		source.ends.store ( source.written.load ( ) );
+
+	while ( source.ends.load ( ) < 0 && source.written.load ( ) < upto ) {
+
+		bool ended = false;
+		int64_t have = source.written.load ( );
+
+		for ( int32_t c = 0; c < source.channels; c++ )
+			stock::bytes_zero ( source.scratch [ c ], BLOCK_CHUNK * static_cast < int64_t > ( sizeof ( float ) ) );
+
+		stream_turn_knobs ( source, BLOCK_CHUNK );
+		block_run ( source.code, source.scratch, source.channels, BLOCK_CHUNK, static_cast < float > ( source.sample_rate ), ended );
+		stream_store ( source, have, BLOCK_CHUNK );
+
+		if ( ended && source.looping.load ( ) != 0 )
+			block_reset ( source.code );
+		else if ( ended )
+			source.ends.store ( have + BLOCK_CHUNK );
+
+	}
+
+}
+
+void sound::stream_turn_knobs ( stream_source& source, int32_t frames ) {
+
+	const block_kind& kind = *source.code.kind;
+
+	for ( int32_t k = 0; k < kind.knob_count; k++ ) {
+
+		float wanted = stock::float_from_bits ( kind.knobs [ k ].wanted.load ( ) );
+		float& value = source.code.values [ k ];
+
+		if ( value == wanted ) {
+
+			source.glides [ k ] = 0;
+
+			continue;
+
+		}
+
+		if ( source.glides [ k ] <= 0 )
+			source.glides [ k ] = stock::max ( kind.knobs [ k ].glide.load ( ), frames );
+
+		value = source.glides [ k ] <= frames ? wanted : value + ( wanted - value ) * static_cast < float > ( frames ) / static_cast < float > ( source.glides [ k ] );
+		source.glides [ k ] -= frames;
+
+	}
+
+}
+
 bool sound::stream_ring_make ( stream_source& source ) {
 
 	source.memory = static_cast < float* > ( stock::allocate_zeroed ( static_cast < int64_t > ( source.channels ) * ( STREAM_RING_FRAMES + STREAM_CHUNK ) * static_cast < int64_t > ( sizeof ( float ) ), stock::memory_tag::SOUND ) );
@@ -118,6 +216,14 @@ bool sound::stream_ring_make ( stream_source& source ) {
 
 	}
 
+	stream_ring_empty ( source );
+
+	return true;
+
+}
+
+void sound::stream_ring_empty ( stream_source& source ) {
+
 	source.written.store ( 0 );
 	source.taken.store ( 0 );
 	source.ends.store ( -1 );
@@ -126,8 +232,6 @@ bool sound::stream_ring_make ( stream_source& source ) {
 	source.epoch_done.store ( 0 );
 	source.looping.store ( 0 );
 	source.underruns.store ( 0 );
-
-	return true;
 
 }
 
@@ -281,6 +385,9 @@ void sound::stream_store ( stream_source& source, int64_t written, int32_t count
 }
 
 bool sound::stream_holds ( stream_source& source, int64_t upto ) {
+
+	if ( source.kind == stream_kind::BLOCK )
+		stream_write_block ( source, upto );
 
 	if ( !stream_ready ( source ) ) {
 

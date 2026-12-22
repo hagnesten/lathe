@@ -68,6 +68,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.microphone_ask = module_microphone_ask;
 	host.calls.sound_look = module_sound_look;
 	host.calls.bus_look = module_bus_look;
+	host.calls.block_add = module_block_add;
 
 }
 
@@ -77,6 +78,7 @@ void code::module_host_stop ( module_host& host ) {
 		stock::destroy ( one );
 
 	host.systems.clear ( );
+	host.blocks.clear ( );
 	host.in = nullptr;
 	host.plan = nullptr;
 
@@ -276,6 +278,55 @@ int32_t code::module_system_add ( lathe::registry* into, const lathe::system_inf
 	host->systems.push ( made );
 
 	return made->index;
+
+}
+
+int32_t code::module_block_add ( lathe::registry* into, const lathe::block_info* info ) {
+
+	module_host* host = module_host_of ( into );
+
+	if ( !host || !info || !info->name || !info->run || !info->defaults || info->size < 1 )
+		return -1;
+
+	if ( info->align > HOST_BLOCK_ALIGN ) {
+
+		host->problem = stock::writer ( ).add ( "the sound block " ).add ( info->name ).add ( " needs an alignment over " ).number ( HOST_BLOCK_ALIGN ).take ( );
+
+		return -1;
+
+	}
+
+	module_block made;
+
+	made.name = stock::text ( info->name );
+	made.channels = info->channels;
+	made.defaults.add ( static_cast < const uint8_t* > ( info->defaults ), info->size );
+	made.run = info->run;
+
+	for ( int32_t i = 0; i < info->setting_count; i++ ) {
+
+		const lathe::block_setting& from = info->settings [ i ];
+		module_knob knob = { stock::text ( from.name ), from.offset, from.least, from.most };
+
+		stock::bytes_copy ( &knob.usual, made.defaults.data ( ) + from.offset, sizeof ( float ) );
+		made.knobs.push ( knob );
+
+	}
+
+	for ( const module_block& one : host->blocks ) {
+
+		if ( !( one.name == made.name ) )
+			continue;
+
+		host->problem = stock::writer ( ).add ( "there are two sound blocks named " ).add ( made.name ).take ( );
+
+		return -1;
+
+	}
+
+	host->blocks.push ( stock::move ( made ) );
+
+	return host->blocks.count ( ) - 1;
 
 }
 

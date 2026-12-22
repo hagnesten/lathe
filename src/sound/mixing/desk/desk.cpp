@@ -232,6 +232,14 @@ bool sound::desk_read_setting ( desk_reader& reader, desk_effect& made ) {
 
 	}
 
+	if ( about.coded && stock::scan_is ( reader, "code" ) ) {
+
+		reader.token++;
+
+		return stock::scan_word ( reader, made.code );
+
+	}
+
 	if ( stock::scan_is ( reader, "key" ) ) {
 
 		reader.token++;
@@ -243,14 +251,17 @@ bool sound::desk_read_setting ( desk_reader& reader, desk_effect& made ) {
 
 	}
 
-	return desk_read_value ( reader, made.kind, about.filed ? "file, name or off" : about.keyed ? "key, name or off" : "name or off", made.values ) >= 0;
+	return desk_read_value ( reader, made.kind, about.filed ? "file, name or off" : about.coded ? "code, name or off" : about.keyed ? "key, name or off" : "name or off", made.slots, made.values ) >= 0;
 
 }
 
-int32_t sound::desk_read_value ( desk_reader& reader, effect_kind kind, const char* others, float* values ) {
+int32_t sound::desk_read_value ( desk_reader& reader, effect_kind kind, const char* others, stock::list < stock::text >& slots, float* values ) {
 
 	const effect_about& about = catalog_about ( kind );
 	stock::text word;
+
+	if ( about.coded )
+		return desk_read_slot ( reader, slots, values );
 
 	if ( !stock::scan_word ( reader, word ) )
 		return -1;
@@ -285,6 +296,62 @@ int32_t sound::desk_read_value ( desk_reader& reader, effect_kind kind, const ch
 		range.letter ( ' ' ).add ( one.unit );
 
 	return stock::scan_number ( reader, one.least, one.most, range.get ( ), values [ which ] ) ? which : -1;
+
+}
+
+int32_t sound::desk_read_slot ( desk_reader& reader, stock::list < stock::text >& slots, float* values ) {
+
+	stock::text word;
+
+	if ( !stock::scan_word ( reader, word ) )
+		return -1;
+
+	if ( !desk_name ( word ) ) {
+
+		stock::scan_fail ( reader, "a block's setting is letters, digits and _, starting with a letter" );
+
+		return -1;
+
+	}
+
+	int32_t which = desk_slot ( slots, word );
+
+	if ( which < 0 ) {
+
+		stock::scan_fail ( reader, "a block has at most 8 settings" );
+
+		return -1;
+
+	}
+
+	return stock::scan_number ( reader, -DESK_CODE_MOST, DESK_CODE_MOST, "a block's setting is a number from -1000000 to 1000000", values [ which ] ) ? which : -1;
+
+}
+
+int32_t sound::desk_slot ( stock::list < stock::text >& slots, const stock::text& name ) {
+
+	for ( int32_t s = 0; s < slots.count ( ); s++ )
+		if ( slots [ s ] == name )
+			return s;
+
+	if ( slots.count ( ) >= CATALOG_VALUES_MOST )
+		return -1;
+
+	slots.push ( name );
+
+	return slots.count ( ) - 1;
+
+}
+
+const char* sound::desk_value_name ( effect_kind kind, const stock::list < stock::text >& slots, int32_t value ) {
+
+	return catalog_about ( kind ).coded ? slots [ value ].get ( ) : catalog_about ( kind ).parameters [ value ].name;
+
+}
+
+int32_t sound::desk_value_count ( effect_kind kind, const stock::list < stock::text >& slots ) {
+
+	return catalog_about ( kind ).coded ? slots.count ( ) : catalog_about ( kind ).count;
 
 }
 
@@ -393,7 +460,7 @@ bool sound::desk_read_mood_effect ( desk_reader& reader, desk_mood& made ) {
 
 		}
 
-		int32_t which = desk_read_value ( reader, kind, "on or off", one.values );
+		int32_t which = desk_read_value ( reader, kind, "on or off", one.slots, one.values );
 
 		if ( which < 0 )
 			return false;
@@ -742,7 +809,7 @@ void sound::desk_write_mood ( const desk& made, const desk_mood& one, stock::lin
 	for ( const desk_mood_effect& each : one.effects ) {
 
 		const desk_bus& bus = made.buses [ desk_find ( made, each.bus.get ( ) ) ];
-		const effect_about& about = catalog_about ( bus.effects [ desk_find_effect ( bus, each.effect.get ( ) ) ].kind );
+		effect_kind kind = bus.effects [ desk_find_effect ( bus, each.effect.get ( ) ) ].kind;
 
 		stock::lines_word ( out, "mood" );
 		stock::lines_word ( out, one.name.get ( ) );
@@ -753,12 +820,12 @@ void sound::desk_write_mood ( const desk& made, const desk_mood& one, stock::lin
 		if ( each.turns )
 			stock::lines_word ( out, each.off ? "off" : "on" );
 
-		for ( int32_t p = 0; p < about.count; p++ ) {
+		for ( int32_t p = 0; p < desk_value_count ( kind, each.slots ); p++ ) {
 
 			if ( !each.set [ p ] )
 				continue;
 
-			stock::lines_word ( out, about.parameters [ p ].name );
+			stock::lines_word ( out, desk_value_name ( kind, each.slots, p ) );
 			stock::lines_number ( out, each.values [ p ] );
 
 		}
@@ -792,9 +859,14 @@ void sound::desk_lay ( desk& onto, const desk_mood& mood ) {
 		if ( one.turns )
 			effect.off = one.off;
 
-		for ( int32_t p = 0; p < CATALOG_VALUES_MOST; p++ )
-			if ( one.set [ p ] )
-				effect.values [ p ] = one.values [ p ];
+		for ( int32_t p = 0; p < CATALOG_VALUES_MOST; p++ ) {
+
+			int32_t onto_slot = !one.set [ p ] ? -1 : catalog_about ( effect.kind ).coded ? desk_slot ( effect.slots, one.slots [ p ] ) : p;
+
+			if ( onto_slot >= 0 )
+				effect.values [ onto_slot ] = one.values [ p ];
+
+		}
 
 	}
 
@@ -818,12 +890,19 @@ void sound::desk_write_effect ( const desk_bus& on, const desk_effect& one, stoc
 	if ( one.off )
 		stock::lines_word ( out, "off" );
 
-	for ( int32_t p = 0; p < about.count; p++ ) {
+	if ( !one.code.empty ( ) ) {
 
-		if ( one.values [ p ] == about.parameters [ p ].usual )
+		stock::lines_word ( out, "code" );
+		stock::lines_word ( out, one.code.get ( ) );
+
+	}
+
+	for ( int32_t p = 0; p < desk_value_count ( one.kind, one.slots ); p++ ) {
+
+		if ( !about.coded && one.values [ p ] == about.parameters [ p ].usual )
 			continue;
 
-		stock::lines_word ( out, about.parameters [ p ].name );
+		stock::lines_word ( out, desk_value_name ( one.kind, one.slots, p ) );
 		stock::lines_number ( out, one.values [ p ] );
 
 	}

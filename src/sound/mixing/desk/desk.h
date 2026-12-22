@@ -25,6 +25,7 @@
 #define DESK_MOODS_MOST 64
 #define DESK_MOOD_SECONDS 0.5f
 #define DESK_MOOD_SECONDS_MOST 60.0f
+#define DESK_CODE_MOST 1000000.0f
 
 namespace sound {
 
@@ -43,6 +44,8 @@ namespace sound {
 		bool off = false;
 		stock::text key;
 		stock::text file;
+		stock::text code;
+		stock::list < stock::text > slots;
 		float values [ CATALOG_VALUES_MOST ] = { };
 		int32_t line = 0;
 
@@ -75,6 +78,7 @@ namespace sound {
 		stock::text effect;
 		bool turns = false;
 		bool off = false;
+		stock::list < stock::text > slots;
 		bool set [ CATALOG_VALUES_MOST ] = { };
 		float values [ CATALOG_VALUES_MOST ] = { };
 
@@ -120,7 +124,15 @@ namespace sound {
 
 	bool desk_read_setting ( desk_reader& reader, desk_effect& made );
 
-	int32_t desk_read_value ( desk_reader& reader, effect_kind kind, const char* others, float* values );
+	int32_t desk_read_value ( desk_reader& reader, effect_kind kind, const char* others, stock::list < stock::text >& slots, float* values );
+
+	int32_t desk_read_slot ( desk_reader& reader, stock::list < stock::text >& slots, float* values );
+
+	int32_t desk_slot ( stock::list < stock::text >& slots, const stock::text& name );
+
+	const char* desk_value_name ( effect_kind kind, const stock::list < stock::text >& slots, int32_t value );
+
+	int32_t desk_value_count ( effect_kind kind, const stock::list < stock::text >& slots );
 
 	bool desk_read_mood ( desk_reader& reader );
 

@@ -171,8 +171,13 @@ bool sound::rig_apply ( desk_rig& rig, mixer& into, const desk& wanted, int32_t 
 			next.file = from.file;
 			next.key = key >= 0 ? made [ key ].id : RIG_NONE;
 
-			for ( int32_t p = 0; p < CATALOG_VALUES_MOST; p++ )
-				next.values [ p ] = from.values [ p ];
+			if ( rig.find_block && !from.code.empty ( ) )
+				next.code = rig.find_block ( rig.owner, from.code );
+
+			if ( next.code )
+				next.version = next.code->version.load ( );
+
+			rig_settle_values ( from, next.code, next.values );
 
 			made [ b ].effects.push ( stock::move ( next ) );
 
@@ -337,7 +342,7 @@ bool sound::rig_effects ( desk_rig& rig, rig_bus& now, const rig_bus& wanted, co
 	for ( const rig_effect& one : wanted.effects ) {
 
 		int32_t old = rig_find_effect ( now, one.name.get ( ) );
-		bool kept = old >= 0 && now.effects [ old ].kind == one.kind && now.effects [ old ].file == one.file;
+		bool kept = old >= 0 && now.effects [ old ].kind == one.kind && now.effects [ old ].file == one.file && now.effects [ old ].code == one.code && now.effects [ old ].version == one.version;
 		rig_effect made = kept ? now.effects [ old ] : one;
 
 		if ( !kept ) {
@@ -400,9 +405,14 @@ bool sound::rig_effects ( desk_rig& rig, rig_bus& now, const rig_bus& wanted, co
 		int32_t was = before ? desk_find_effect ( *before, one.name.get ( ) ) : -1;
 		const desk_effect* file = was >= 0 && before->effects [ was ].kind == one.kind ? &before->effects [ was ] : nullptr;
 
+		float filed [ CATALOG_VALUES_MOST ] = { };
+
+		if ( file )
+			rig_settle_values ( *file, one.code, filed );
+
 		for ( int32_t p = 0; p < CATALOG_VALUES_MOST; p++ ) {
 
-			if ( ( file && file->values [ p ] == one.values [ p ] ) || each.values [ p ] == one.values [ p ] )
+			if ( ( file && filed [ p ] == one.values [ p ] ) || each.values [ p ] == one.values [ p ] )
 				continue;
 
 			into.set_effect ( now.id, e, p, one.values [ p ], fade_frames );
@@ -440,6 +450,14 @@ sound::effect_unit* sound::rig_unit ( const desk_rig& rig, const rig_effect& wan
 	if ( recorded )
 		made->place.make ( *recorded, rig.target->settings.channels, rig.target->settings.sample_rate );
 
+	if ( wanted.code && !block_make ( made->code, *wanted.code ) ) {
+
+		stock::destroy ( made );
+
+		return nullptr;
+
+	}
+
 	for ( int32_t p = 0; p < CATALOG_VALUES_MOST; p++ )
 		unit_set ( *made, p, wanted.values [ p ], 0 );
 
@@ -450,6 +468,31 @@ sound::effect_unit* sound::rig_unit ( const desk_rig& rig, const rig_effect& wan
 		unit_enable ( *made, true, fade_frames );
 
 	return made;
+
+}
+
+void sound::rig_settle_values ( const desk_effect& from, const block_kind* code, float* values ) {
+
+	if ( !catalog_about ( from.kind ).coded ) {
+
+		for ( int32_t p = 0; p < CATALOG_VALUES_MOST; p++ )
+			values [ p ] = from.values [ p ];
+
+		return;
+
+	}
+
+	for ( int32_t k = 0; code && k < code->knob_count; k++ )
+		values [ k ] = code->knobs [ k ].usual;
+
+	for ( int32_t s = 0; code && s < from.slots.count ( ); s++ ) {
+
+		int32_t knob = block_find_knob ( *code, from.slots [ s ].get ( ) );
+
+		if ( knob >= 0 )
+			values [ knob ] = block_fit ( *code, knob, from.values [ s ] );
+
+	}
 
 }
 
@@ -535,12 +578,12 @@ bool sound::rig_effect_set ( desk_rig& rig, const char* bus, const char* effect,
 		return false;
 
 	rig_effect& one = rig.buses [ at ].effects [ place ];
-	int32_t which = catalog_parameter ( one.kind, setting );
+	int32_t which = one.code ? block_find_knob ( *one.code, setting ) : catalog_parameter ( one.kind, setting );
 
 	if ( which < 0 )
 		return false;
 
-	one.values [ which ] = catalog_fit ( one.kind, which, value );
+	one.values [ which ] = one.code ? block_fit ( *one.code, which, value ) : catalog_fit ( one.kind, which, value );
 
 	return rig.target->set_effect ( rig.buses [ at ].id, place, which, one.values [ which ], fade_frames );
 

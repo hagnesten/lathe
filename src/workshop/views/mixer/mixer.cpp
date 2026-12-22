@@ -545,6 +545,9 @@ void workshop::views_mixer_effect ( shell& made, int32_t bus, int32_t effect, st
 
 	}
 
+	if ( about.coded )
+		views_mixer_code ( made, one, target, wanted );
+
 	for ( int32_t p = 0; p < about.count; p++ ) {
 
 		const sound::effect_parameter& each = about.parameters [ p ];
@@ -587,6 +590,60 @@ void workshop::views_mixer_effect ( shell& made, int32_t bus, int32_t effect, st
 		wanted = stock::writer ( ).add ( "mixer_mood_clear name=" ).add ( sheet.mood ).add ( " bus=" ).add ( sheet.bus ).add ( " effect=" ).add ( sheet.effect ).take ( );
 
 	gui::end ( ui );
+
+}
+
+void workshop::views_mixer_code ( shell& made, const sound::desk_effect& one, const stock::text& target, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	const code::module_host* host = made.play.playing ? &made.play.host : made.authoring_host;
+	const code::module_block* block = nullptr;
+	stock::list < stock::text > choices;
+	int32_t picked = -1;
+
+	for ( int32_t b = 0; host && b < host->blocks.count ( ); b++ ) {
+
+		choices.push ( host->blocks [ b ].name );
+		block = host->blocks [ b ].name == one.code ? &host->blocks [ b ] : block;
+
+	}
+
+	views_mixer_named ( made, "Runs" );
+
+	int32_t code = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "effect code", one.code.empty ( ) ? "Pick a block" : one.code.get ( ), choices, picked ) )
+		wanted = stock::writer ( ).add ( target ).add ( " code=" ).add ( choices [ picked ] ).take ( );
+
+	gui::tip ( ui, code, "A sound block of the game's code; the bus goes through it" );
+	views_mixer_fill ( ui, code );
+	gui::end ( ui );
+
+	if ( !block ) {
+
+		gui::keep_start ( ui, gui::label ( ui, choices.empty ( ) ? "The code has no sound blocks" : "The code has no block of that name" ) );
+
+		return;
+
+	}
+
+	for ( const code::module_knob& knob : block->knobs ) {
+
+		float value = knob.usual;
+		mixer_dial how;
+
+		for ( int32_t s = 0; s < one.slots.count ( ); s++ )
+			if ( one.slots [ s ] == knob.name )
+				value = one.values [ s ];
+
+		how.least = knob.least;
+		how.most = knob.most;
+		how.line = stock::writer ( ).add ( target ).add ( made.mixing.mood.empty ( ) ? "" : " mood=" ).add ( made.mixing.mood ).add ( " setting=" ).add ( knob.name ).add ( " value=" ).take ( );
+		views_mixer_named ( made, naming_label ( knob.name.get ( ) ).get ( ) );
+		views_mixer_dial ( made, "effect value", value, how, wanted );
+		gui::end ( ui );
+
+	}
 
 }
 

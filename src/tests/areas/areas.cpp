@@ -29,6 +29,7 @@
 #include "tests/clips_tests/clips_tests.h"
 #include "tests/closure_tests/closure_tests.h"
 #include "tests/codec_tests/codec_tests.h"
+#include "tests/coded_tests/coded_tests.h"
 #include "tests/compile_back_tests/compile_back_tests.h"
 #include "tests/compile_command_tests/compile_command_tests.h"
 #include "tests/compile_front_tests/compile_front_tests.h"
@@ -312,6 +313,7 @@ void tests::areas_add ( suite& into ) {
 	clips_tests ( into );
 	closure_tests ( into );
 	codec_tests ( into );
+	coded_tests ( into );
 	compile_back_tests ( into );
 	compile_command_tests ( into );
 	compile_front_tests ( into );

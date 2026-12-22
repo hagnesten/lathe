@@ -43,7 +43,11 @@ bool play::hearing_start ( hearing_state& state, bool aloud ) {
 
 	}
 
+	if ( state.coded )
+		blocks_take ( state.rack, *state.coded );
+
 	state.rig.find_clip = hearing_rig_clip;
+	state.rig.find_block = hearing_rig_block;
 	state.rig.owner = &state;
 	hearing_mixer_apply ( state, 0 );
 
@@ -179,6 +183,7 @@ void play::hearing_stop ( hearing_state& state ) {
 	state.played = 0;
 	hearing_retire ( state );
 	sound::rig_forget ( state.rig );
+	blocks_stop ( state.rack );
 	hearing_room_forget ( state );
 	state.mixer_stamp = -1;
 	state.mixer_size = -1;
@@ -425,15 +430,24 @@ bool play::hearing_reload ( hearing_state& state, const stock::text& full ) {
 
 		for ( hearing_voice& voice : state.voices ) {
 
-			if ( !( voice.path == one.path ) )
+			bool plays = voice.path == one.path;
+
+			for ( const hearing_part& part : voice.parts )
+				plays = plays || part.path == one.path;
+
+			if ( !plays )
 				continue;
 
-			state.mixer.stop ( voice.voice );
-			voice.voice = sound::voice_id ( );
+			hearing_hush ( state, voice, 0 );
 			voice.started = false;
 			voice.done = false;
 
 		}
+
+		for ( sound::rig_bus& bus : state.rig.buses )
+			for ( sound::rig_effect& effect : bus.effects )
+				if ( effect.file == one.path )
+					effect.file = stock::text ( );
 
 		if ( one.clip )
 			state.retired.push ( one.clip );
@@ -442,6 +456,9 @@ bool play::hearing_reload ( hearing_state& state, const stock::text& full ) {
 		found = true;
 
 	}
+
+	if ( found )
+		hearing_mixer_apply ( state, HEARING_GLIDE );
 
 	return found;
 
@@ -458,6 +475,47 @@ void play::hearing_retire ( hearing_state& state ) {
 		state.retired.remove_fast ( i );
 
 	}
+
+}
+
+void play::hearing_code ( hearing_state& state ) {
+
+	if ( !state.coded || !state.mixer.started ( ) )
+		return;
+
+	blocks_take ( state.rack, *state.coded );
+	hearing_mixer_apply ( state, HEARING_GLIDE );
+
+}
+
+sound::voice_id play::hearing_voice_of ( hearing_state& state, const stock::text& path, const sound::voice_settings& how, bool& known ) {
+
+	if ( sound::block_named ( path ) ) {
+
+		sound::block_kind* kind = blocks_find ( state.rack, path );
+
+		known = kind != nullptr;
+
+		if ( kind )
+			return blocks_play ( state.rack, state.mixer, *kind, how );
+
+		state.problem = stock::writer ( ).add ( "there is no sound block " ).add ( path ).add ( " in the game's code" ).take ( );
+
+		return sound::voice_id ( );
+
+	}
+
+	const sound::clip* source = hearing_clip_of ( state, path );
+
+	known = source != nullptr;
+
+	return source ? state.mixer.play ( *source, how ) : sound::voice_id ( );
+
+}
+
+sound::block_kind* play::hearing_rig_block ( void* owner, const stock::text& name ) {
+
+	return blocks_find ( static_cast < hearing_state* > ( owner )->rack, name );
 
 }
 
@@ -574,12 +632,12 @@ bool play::hearing_once ( hearing_state& state, const stock::text& path, const s
 
 	for ( const sound::set_pick& each : picked ) {
 
-		const sound::clip* source = hearing_clip_of ( state, each.path );
+		bool known = false;
 
 		part.volume = how.volume * each.gain;
 		part.pitch = stock::clamp ( how.pitch * each.pitch, HEARING_PITCH_LEAST, HEARING_PITCH_MOST );
 
-		if ( source && state.mixer.play ( *source, part ).valid ( ) )
+		if ( hearing_voice_of ( state, each.path, part, known ).valid ( ) )
 			state.played++;
 
 	}
@@ -865,6 +923,10 @@ stock::text play::hearing_source_name ( const hearing_state& state, uint64_t sou
 		if ( reinterpret_cast < uint64_t > ( &one->source ) == source )
 			return stock::path_name ( one->path );
 
+	for ( const block_voice* one : state.rack.voices )
+		if ( reinterpret_cast < uint64_t > ( &one->source ) == source )
+			return stock::writer ( ).add ( one->kind->name ).add ( BLOCK_EXTENSION ).take ( );
+
 	return stock::text ( "microphone" );
 
 }
@@ -931,6 +993,10 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 		case lathe::sound_act::HIT:
 
 			return hearing_hit ( state, one.name );
+
+		case lathe::sound_act::TUNE:
+
+			return one.name && blocks_tune ( state.rack, stock::text ( one.name ), one.setting, one.value, hearing_frames ( state, one.seconds ) );
 
 		case lathe::sound_act::MOOD:
 
@@ -1416,6 +1482,7 @@ void play::hearing_update ( hearing_state& state, world::world& in, double secon
 
 	music_reclaim ( state.music );
 	hearing_retire ( state );
+	blocks_reclaim ( state.rack );
 	hearing_conduct ( state );
 	overhearing_follow ( state.ears );
 	state.around = air_find ( in );
@@ -1516,16 +1583,14 @@ void play::hearing_start_voice ( hearing_state& state, hearing_voice& one, const
 
 	for ( const sound::set_pick& each : picked ) {
 
-		const sound::clip* source = hearing_clip_of ( state, each.path );
 		hearing_part made;
+		bool known = false;
 
-		if ( !source )
-			continue;
-
-		readable = true;
 		part.volume = how.volume * each.gain;
 		part.pitch = stock::clamp ( how.pitch * each.pitch, HEARING_PITCH_LEAST, HEARING_PITCH_MOST );
-		made.voice = state.mixer.play ( *source, part );
+		made.voice = hearing_voice_of ( state, each.path, part, known );
+		readable = readable || known;
+		made.path = each.path;
 		made.gain = each.gain;
 		made.pitch = each.pitch;
 

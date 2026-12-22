@@ -1702,7 +1702,8 @@ namespace lathe {
 		SCORE_END,
 		PART,
 		LAYER,
-		HIT
+		HIT,
+		TUNE
 
 	};
 
@@ -2120,6 +2121,39 @@ namespace lathe {
 
 	};
 
+	struct sound_span {
+
+		float* const* samples = nullptr;
+		int32_t channels = 1;
+		int32_t frames = 0;
+		float rate = 48000.0f;
+		int64_t frame = 0;
+		bool ended = false;
+
+	};
+
+	struct block_setting {
+
+		const char* name = "";
+		int32_t offset = 0;
+		float least = 0.0f;
+		float most = 1.0f;
+
+	};
+
+	struct block_info {
+
+		const char* name = "";
+		int32_t size = 0;
+		int32_t align = 1;
+		int32_t channels = 1;
+		const void* defaults = nullptr;
+		void ( *run ) ( void* self, sound_span& span ) = nullptr;
+		const block_setting* settings = nullptr;
+		int32_t setting_count = 0;
+
+	};
+
 	struct registry {
 
 		const engine* calls = nullptr;
@@ -2175,6 +2209,7 @@ namespace lathe {
 		int32_t ( *microphone_ask ) ( context* at, const microphone_request* request, microphone_facts* facts ) = nullptr;
 		void ( *sound_look ) ( context* at, sound_facts* facts ) = nullptr;
 		void ( *bus_look ) ( context* at, const char* bus, bus_facts* facts ) = nullptr;
+		int32_t ( *block_add ) ( registry* into, const block_info* info ) = nullptr;
 
 	};
 
@@ -2896,6 +2931,19 @@ namespace lathe {
 
 			made.act = sound_act::HIT;
 			made.name = name;
+			ask ( made );
+
+		}
+
+		void tune ( const char* block, const char* setting, float value, float seconds = 0.0f ) const {
+
+			sound_request made;
+
+			made.act = sound_act::TUNE;
+			made.name = block;
+			made.setting = setting;
+			made.value = value;
+			made.seconds = seconds;
 			ask ( made );
 
 		}

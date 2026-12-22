@@ -18,6 +18,8 @@ namespace sound {
 		bool off = false;
 		int32_t key = RIG_NONE;
 		stock::text file;
+		block_kind* code = nullptr;
+		int32_t version = 0;
 		float values [ CATALOG_VALUES_MOST ] = { };
 		effect_unit* unit = nullptr;
 
@@ -52,6 +54,7 @@ namespace sound {
 		stock::list < rig_retired > retired;
 		desk applied;
 		const clip* ( *find_clip ) ( void* owner, const stock::text& file ) = nullptr;
+		block_kind* ( *find_block ) ( void* owner, const stock::text& name ) = nullptr;
 		void* owner = nullptr;
 
 		desk_rig ( ) = default;
@@ -79,6 +82,8 @@ namespace sound {
 	bool rig_effects ( desk_rig& rig, rig_bus& now, const rig_bus& wanted, const desk_bus* before, int32_t fade_frames );
 
 	effect_unit* rig_unit ( const desk_rig& rig, const rig_effect& wanted, int32_t fade_frames );
+
+	void rig_settle_values ( const desk_effect& from, const block_kind* code, float* values );
 
 	int32_t rig_find_effect ( const rig_bus& in, const char* name );
 
