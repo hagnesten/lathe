@@ -19,81 +19,88 @@
 
 void workshop::figures_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-	action_argument mass = actions_argument ( "mass", argument_kind::NUMBER, "Kilograms the ragdoll's bodies share", false, "70" );
-	action_argument time = actions_argument ( "time", argument_kind::NUMBER, "Seconds into the clip or state", false, "0" );
+	const uint32_t editing = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
+	const argument_row character = { .name = "id", .kind = argument_kind::ENTITY, .tip = "The character, as @id", .required = true };
+	const action_row rows [ ] = {
+		{
+			.name = "character_create",
+			.title = "Animated character",
+			.description = "Gives an entity with a skinned 3D model a skeleton_3d and an animator_3d, so its clips or a state machine pose it on every tick. It is one step.",
+			.menu = "Component/Animated character",
+			.keywords = "character skeleton animator 3d clips machine pose animate skinned",
+			.needs = editing,
+			.run = figures_character_create,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the model_3d, as @id", .required = true },
+				{ .name = "machine", .tip = "A state machine file in the game's folder to drive it; empty plays a clip" },
+				{ .name = "clip", .tip = "Without a machine, the clip it plays; empty plays the model's first" }
+			}
+		},
+		{
+			.name = "ragdoll_create",
+			.title = "Create ragdoll",
+			.description = "Plans a ragdoll from the character's skeleton, a capsule body with a jointed limit for every bone long enough, writes it as a ragdoll file and gives the character a ragdoll_3d naming it. Naming it is one step; the file stays.",
+			.menu = "Component/Ragdoll",
+			.keywords = "ragdoll physics death bodies capsules joints limits character",
+			.needs = editing,
+			.run = figures_ragdoll_create,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The character, an entity with a model_3d, as @id", .required = true },
+				{ .name = "path", .tip = "Where to write the ragdoll in the game's folder; empty puts it beside the model as .ragdoll" },
+				{ .name = "mass", .kind = argument_kind::NUMBER, .tip = "Kilograms the ragdoll's bodies share", .fallback = "70", .least = 1.0, .most = 10000.0 }
+			}
+		},
+		{
+			.name = "machine_create",
+			.title = "Create state machine",
+			.description = "Writes a state machine file with one layer and a state for each clip of the character's model, starting in the first, and points the character's animator_3d at it. Pointing at it is one step; the file stays.",
+			.menu = "Component/State machine",
+			.keywords = "state machine animator states transitions graph animation",
+			.needs = editing,
+			.run = figures_machine_create,
+			.arguments = {
+				{ .name = "path", .tip = "The state machine file to write in the game's folder, such as hero.machine", .required = true },
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "A character whose clips become the states and whose animator then uses the machine, as @id", .fallback = "none" }
+			}
+		},
+		{
+			.name = "animation_preview_3d",
+			.title = "Preview 3D animation",
+			.description = "Poses a character in the scene view as a clip or a state has it at a time, while the game is stopped. Posing is not a step; with neither a clip nor a state it goes back to rest.",
+			.keywords = "preview pose clip state scrub animation 3d skeleton",
+			.needs = editing,
+			.journaled = false,
+			.run = figures_preview,
+			.arguments = {
+				character,
+				{ .name = "clip", .tip = "A clip of its model to show" },
+				{ .name = "state", .tip = "Or a state of its machine, a spread at its parameters' starting values" },
+				{ .name = "time", .kind = argument_kind::NUMBER, .tip = "Seconds into the clip or state", .fallback = "0", .least = 0.0 },
+				{ .name = "layer", .tip = "The layer the state is in, shown over the first layer's start state; the first when left out" },
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where in the state's spread to pose it, across; the starting value when left out" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where in the state's spread to pose it, down; the starting value when left out" },
+				{ .name = "playing", .kind = argument_kind::TRUTH, .tip = "true plays it in place from there", .fallback = "false" }
+			}
+		},
+		{
+			.name = "animation_edit_3d",
+			.title = "Show 3D clips",
+			.description = "Shows a character's clips in the Animation view at a clip or a state, a time, playing or paused, and poses it there while the game is stopped.",
+			.keywords = "animation view 3d clip state playhead scrub play pause character",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = figures_edit,
+			.arguments = {
+				character,
+				{ .name = "clip", .tip = "A clip of its model to show; kept when left out" },
+				{ .name = "state", .tip = "Or a state of its machine's first layer; kept when left out" },
+				{ .name = "time", .kind = argument_kind::NUMBER, .tip = "Where the playhead goes, in seconds; kept when left out" },
+				{ .name = "playing", .kind = argument_kind::TRUTH, .tip = "true plays it in place, false pauses it; kept when left out" }
+			}
+		}
+	};
 
-	mass.least = 1.0;
-	mass.most = 10000.0;
-	time.least = 0.0;
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.journaled = true;
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with the model_3d, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "machine", argument_kind::TEXT, "A state machine file in the game's folder to drive it; empty plays a clip", false, "" ) );
-	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "Without a machine, the clip it plays; empty plays the model's first", false, "" ) );
-	made.name = stock::text ( "character_create" );
-	made.title = stock::text ( "Animated character" );
-	made.description = stock::text ( "Gives an entity with a skinned 3D model a skeleton_3d and an animator_3d, so its clips or a state machine pose it on every tick. It is one step." );
-	made.menu = stock::text ( "Component/Animated character" );
-	made.keywords = stock::text ( "character skeleton animator 3d clips machine pose animate skinned" );
-	made.run = figures_character_create;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The character, an entity with a model_3d, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "Where to write the ragdoll in the game's folder; empty puts it beside the model as .ragdoll", false, "" ) );
-	made.arguments.push ( mass );
-	made.name = stock::text ( "ragdoll_create" );
-	made.title = stock::text ( "Create ragdoll" );
-	made.description = stock::text ( "Plans a ragdoll from the character's skeleton, a capsule body with a jointed limit for every bone long enough, writes it as a ragdoll file and gives the character a ragdoll_3d naming it. Naming it is one step; the file stays." );
-	made.menu = stock::text ( "Component/Ragdoll" );
-	made.keywords = stock::text ( "ragdoll physics death bodies capsules joints limits character" );
-	made.run = figures_ragdoll_create;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "The state machine file to write in the game's folder, such as hero.machine", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "A character whose clips become the states and whose animator then uses the machine, as @id", false, "none" ) );
-	made.name = stock::text ( "machine_create" );
-	made.title = stock::text ( "Create state machine" );
-	made.description = stock::text ( "Writes a state machine file with one layer and a state for each clip of the character's model, starting in the first, and points the character's animator_3d at it. Pointing at it is one step; the file stays." );
-	made.menu = stock::text ( "Component/State machine" );
-	made.keywords = stock::text ( "state machine animator states transitions graph animation" );
-	made.run = figures_machine_create;
-	actions_register ( registry, made, why );
-
-	made.journaled = false;
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The character, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "A clip of its model to show", false, "" ) );
-	made.arguments.push ( actions_argument ( "state", argument_kind::TEXT, "Or a state of its machine, a spread at its parameters' starting values", false, "" ) );
-	made.arguments.push ( time );
-	made.arguments.push ( actions_argument ( "layer", argument_kind::TEXT, "The layer the state is in, shown over the first layer's start state; the first when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where in the state's spread to pose it, across; the starting value when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where in the state's spread to pose it, down; the starting value when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "playing", argument_kind::TRUTH, "true plays it in place from there", false, "false" ) );
-	made.name = stock::text ( "animation_preview_3d" );
-	made.title = stock::text ( "Preview 3D animation" );
-	made.description = stock::text ( "Poses a character in the scene view as a clip or a state has it at a time, while the game is stopped. Posing is not a step; with neither a clip nor a state it goes back to rest." );
-	made.menu = stock::text ( "" );
-	made.keywords = stock::text ( "preview pose clip state scrub animation 3d skeleton" );
-	made.run = figures_preview;
-	actions_register ( registry, made, why );
-
-	made.needs = ACTION_NEEDS_WINDOW;
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The character, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "A clip of its model to show; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "state", argument_kind::TEXT, "Or a state of its machine's first layer; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "time", argument_kind::NUMBER, "Where the playhead goes, in seconds; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "playing", argument_kind::TRUTH, "true plays it in place, false pauses it; kept when left out", false, "" ) );
-	made.name = stock::text ( "animation_edit_3d" );
-	made.title = stock::text ( "Show 3D clips" );
-	made.description = stock::text ( "Shows a character's clips in the Animation view at a clip or a state, a time, playing or paused, and poses it there while the game is stopped." );
-	made.keywords = stock::text ( "animation view 3d clip state playhead scrub play pause character" );
-	made.run = figures_edit;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

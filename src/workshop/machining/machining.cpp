@@ -8,250 +8,255 @@
 
 void workshop::machining_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-	action_argument path = actions_argument ( "path", argument_kind::TEXT, "The state machine file in the game's folder, such as hero.machine", true, nullptr );
-	action_argument layer = actions_argument ( "layer", argument_kind::TEXT, "The layer, by name; the first when left out", false, "" );
-	action_argument state = actions_argument ( "state", argument_kind::TEXT, "The state, by name", true, nullptr );
-	action_argument index = actions_argument ( "index", argument_kind::WHOLE, "Which transition, counted from 0 in the layer's list", true, nullptr );
-	action_argument kind = actions_argument ( "kind", argument_kind::CHOICE, "number keeps a value; trigger is set by a script and cleared by the transition it fires", false, "number" );
-	action_argument point = actions_argument ( "index", argument_kind::WHOLE, "Which point, counted from 0", true, nullptr );
+	const uint32_t editing = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
+	const argument_row path = { .name = "path", .tip = "The state machine file in the game's folder, such as hero.machine", .required = true };
+	const argument_row layer = { .name = "layer", .tip = "The layer, by name; the first when left out" };
+	const argument_row state = { .name = "state", .tip = "The state, by name", .required = true };
+	const argument_row point = { .name = "index", .kind = argument_kind::WHOLE, .tip = "Which point, counted from 0", .required = true, .least = 0.0 };
+	const argument_row transition = { .name = "index", .kind = argument_kind::WHOLE, .tip = "Which transition, counted from 0 in the layer's list", .required = true, .least = 0.0 };
+	const action_row rows [ ] = {
+		{
+			.name = "machine_state_add",
+			.title = "Add state",
+			.description = "Adds a state playing one clip to a layer of a state machine. It is one step.",
+			.keywords = "state machine add state clip graph animator",
+			.needs = editing,
+			.run = machining_state_add,
+			.arguments = {
+				path,
+				layer,
+				{ .name = "name", .tip = "The new state's name", .required = true },
+				{ .name = "clip", .tip = "The clip it plays; its name when left out" },
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across the graph its box sits", .fallback = "0" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where down the graph its box sits", .fallback = "0" }
+			}
+		},
+		{
+			.name = "machine_state_set",
+			.title = "Change state",
+			.description = "Renames, moves, retimes or changes what a state of a state machine plays, or the parameters its spread reads. It is one step.",
+			.keywords = "state machine state rename move speed loop spread parameter",
+			.needs = editing,
+			.run = machining_state_set,
+			.arguments = {
+				path,
+				layer,
+				state,
+				{ .name = "name", .tip = "A new name; kept when left out" },
+				{ .name = "clip", .tip = "A clip it plays alone from now on, dropping its blend points; kept when left out" },
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across the graph its box sits; kept when left out" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where down the graph its box sits; kept when left out" },
+				{ .name = "speed", .kind = argument_kind::NUMBER, .tip = "How fast it plays, 1 as the clips were made; kept when left out" },
+				{ .name = "speed_parameter", .tip = "A parameter its speed is multiplied by, or none; kept when left out" },
+				{ .name = "loop", .kind = argument_kind::TRUTH, .tip = "Whether it starts over at its end; kept when left out" },
+				{ .name = "blend_x", .tip = "The parameter its blend points spread across, or none; kept when left out" },
+				{ .name = "blend_y", .tip = "The parameter its blend points spread down for a 2D spread, or none; kept when left out" }
+			}
+		},
+		{
+			.name = "machine_state_remove",
+			.title = "Remove state",
+			.description = "Removes a state and every transition to or from it; a layer keeps at least one. It is one step.",
+			.keywords = "state machine remove delete state",
+			.needs = editing,
+			.run = machining_state_remove,
+			.arguments = { path, layer, state }
+		},
+		{
+			.name = "machine_start",
+			.title = "Start in state",
+			.description = "Makes a layer of a state machine start in a state. It is one step.",
+			.keywords = "state machine start entry default state",
+			.needs = editing,
+			.run = machining_start,
+			.arguments = { path, layer, state }
+		},
+		{
+			.name = "machine_point_add",
+			.title = "Add blend point",
+			.description = "Adds a clip at a point of a state's spread, so the state blends its clips by its parameters. It is one step.",
+			.keywords = "state machine spread point clip 1d 2d",
+			.needs = editing,
+			.run = machining_point_add,
+			.arguments = {
+				path,
+				layer,
+				state,
+				{ .name = "clip", .tip = "The clip at the point", .required = true },
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where the point sits across the spread", .fallback = "0" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where the point sits down a 2D spread", .fallback = "0" },
+				{ .name = "speed", .kind = argument_kind::NUMBER, .tip = "How fast the clip plays at the point", .fallback = "1" }
+			}
+		},
+		{
+			.name = "machine_point_set",
+			.title = "Change blend point",
+			.description = "Moves a point of a state's spread, or changes its clip or speed. The points of a line are kept in order, so its index can change; the new one is returned. It is one step.",
+			.keywords = "state machine spread point move clip speed 1d 2d",
+			.needs = editing,
+			.run = machining_point_set,
+			.arguments = {
+				path,
+				layer,
+				state,
+				point,
+				{ .name = "clip", .tip = "The clip at the point; kept when left out" },
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where the point sits across the spread; kept when left out" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where the point sits down a 2D spread; kept when left out" },
+				{ .name = "speed", .kind = argument_kind::NUMBER, .tip = "How fast the clip plays at the point; kept when left out" }
+			}
+		},
+		{
+			.name = "machine_point_remove",
+			.title = "Remove blend point",
+			.description = "Removes a point from a state's spread; a state keeps at least one. It is one step.",
+			.keywords = "state machine spread point remove delete",
+			.needs = editing,
+			.run = machining_point_remove,
+			.arguments = { path, layer, state, point }
+		},
+		{
+			.name = "machine_transition_add",
+			.title = "Add transition",
+			.description = "Adds a transition between two states of a layer, taken when its conditions hold. It is one step.",
+			.keywords = "state machine transition arrow condition blend exit sync",
+			.needs = editing,
+			.run = machining_transition_add,
+			.arguments = {
+				path,
+				layer,
+				{ .name = "from", .tip = "The state it leaves, or any for every state", .required = true },
+				{ .name = "to", .tip = "The state it goes to", .required = true },
+				{ .name = "when", .tip = "Its conditions, all of which must hold, as parameter test value separated by commas, such as speed above 2, jump set; the tests are above, below, at_least, at_most, equal, not_equal, set and unset" },
+				{ .name = "blend", .kind = argument_kind::NUMBER, .tip = "Seconds the two states blend over", .fallback = "0.2" },
+				{ .name = "exit", .kind = argument_kind::NUMBER, .tip = "The share of the state, 0 to 1, it waits for before leaving; below 0 leaves at once", .fallback = "-1" },
+				{ .name = "sync", .kind = argument_kind::TRUTH, .tip = "Whether the next state starts at the same share of its cycle, keeping feet in step", .fallback = "false" }
+			}
+		},
+		{
+			.name = "machine_transition_set",
+			.title = "Change transition",
+			.description = "Changes when a transition is taken and how it blends. It is one step.",
+			.keywords = "state machine transition condition blend exit sync change",
+			.needs = editing,
+			.run = machining_transition_set,
+			.arguments = {
+				path,
+				layer,
+				transition,
+				{ .name = "when", .tip = "Its conditions as parameter test value separated by commas, or none to always go; kept when left out" },
+				{ .name = "blend", .kind = argument_kind::NUMBER, .tip = "Seconds the two states blend over; kept when left out" },
+				{ .name = "exit", .kind = argument_kind::NUMBER, .tip = "The share of the state it waits for; kept when left out" },
+				{ .name = "sync", .kind = argument_kind::TRUTH, .tip = "Whether the next state starts in step; kept when left out" }
+			}
+		},
+		{
+			.name = "machine_transition_remove",
+			.title = "Remove transition",
+			.description = "Removes a transition from a layer. It is one step.",
+			.keywords = "state machine transition remove delete arrow",
+			.needs = editing,
+			.run = machining_transition_remove,
+			.arguments = { path, layer, transition }
+		},
+		{
+			.name = "machine_parameter_add",
+			.title = "Add parameter",
+			.description = "Adds a number or a trigger that scripts set and transitions and spreads read, up to 16. It is one step.",
+			.keywords = "state machine parameter add number trigger variable",
+			.needs = editing,
+			.run = machining_parameter_add,
+			.arguments = {
+				path,
+				{ .name = "name", .tip = "The parameter's name, which scripts set it by", .required = true },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "number keeps a value; trigger is set by a script and cleared by the transition it fires", .fallback = "number", .choices = "number trigger" },
+				{ .name = "value", .kind = argument_kind::NUMBER, .tip = "The value it starts at", .fallback = "0" }
+			}
+		},
+		{
+			.name = "machine_parameter_set",
+			.title = "Change parameter",
+			.description = "Renames a parameter or changes the value it starts at. It is one step.",
+			.keywords = "state machine parameter rename value default",
+			.needs = editing,
+			.run = machining_parameter_set,
+			.arguments = {
+				path,
+				{ .name = "name", .tip = "The parameter", .required = true },
+				{ .name = "rename", .tip = "A new name; kept when left out" },
+				{ .name = "value", .kind = argument_kind::NUMBER, .tip = "The value it starts at; kept when left out" }
+			}
+		},
+		{
+			.name = "machine_parameter_remove",
+			.title = "Remove parameter",
+			.description = "Removes a parameter nothing reads any more. It is one step.",
+			.keywords = "state machine parameter remove delete",
+			.needs = editing,
+			.run = machining_parameter_remove,
+			.arguments = { path, { .name = "name", .tip = "The parameter", .required = true } }
+		},
+		{
+			.name = "machine_layer_add",
+			.title = "Add layer",
+			.description = "Adds a layer over the others with one state, masked to some joints or adding to the pose, up to 8. It is one step.",
+			.keywords = "state machine layer add mask additive upper body weight",
+			.needs = editing,
+			.run = machining_layer_add,
+			.arguments = {
+				path,
+				{ .name = "name", .tip = "The new layer's name", .required = true },
+				{ .name = "clip", .tip = "The clip its first state plays", .required = true },
+				{ .name = "mask", .tip = "Joints it moves with everything under them, separated by spaces; every joint when left out" },
+				{ .name = "additive", .kind = argument_kind::TRUTH, .tip = "Whether it adds its change from the rest pose instead of replacing", .fallback = "false" },
+				{ .name = "weight", .kind = argument_kind::NUMBER, .tip = "How much of it shows, 0 to 1", .fallback = "1" },
+				{ .name = "weight_parameter", .tip = "A parameter its weight is multiplied by, or none" }
+			}
+		},
+		{
+			.name = "machine_layer_set",
+			.title = "Change layer",
+			.description = "Renames a layer or changes its mask, weight or whether it adds. It is one step.",
+			.keywords = "state machine layer mask additive weight rename",
+			.needs = editing,
+			.run = machining_layer_set,
+			.arguments = {
+				path,
+				{ .name = "layer", .tip = "The layer, by name", .required = true },
+				{ .name = "name", .tip = "A new name; kept when left out" },
+				{ .name = "mask", .tip = "Joints it moves separated by spaces, or all; kept when left out" },
+				{ .name = "additive", .kind = argument_kind::TRUTH, .tip = "Whether it adds to the pose; kept when left out" },
+				{ .name = "weight", .kind = argument_kind::NUMBER, .tip = "How much of it shows; kept when left out" },
+				{ .name = "weight_parameter", .tip = "A parameter its weight is multiplied by, or none; kept when left out" }
+			}
+		},
+		{
+			.name = "machine_layer_remove",
+			.title = "Remove layer",
+			.description = "Removes a layer with its states; a machine keeps at least one. It is one step.",
+			.keywords = "state machine layer remove delete",
+			.needs = editing,
+			.run = machining_layer_remove,
+			.arguments = { path, { .name = "layer", .tip = "The layer, by name", .required = true } }
+		},
+		{
+			.name = "machine_edit",
+			.title = "Edit state machine",
+			.description = "Shows a state machine in the State machine view, one layer at a time, as its graph or as one state's spread.",
+			.keywords = "state machine edit open graph view spread",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = machining_edit,
+			.arguments = {
+				path,
+				layer,
+				{ .name = "state", .tip = "A state to select; the selection is kept when left out" },
+				{ .name = "spread", .kind = argument_kind::TRUTH, .tip = "true shows the state's spread, false the graph; kept when left out" }
+			}
+		}
+	};
 
-	index.least = 0.0;
-	point.least = 0.0;
-	kind.choices.push ( stock::text ( "number" ) );
-	kind.choices.push ( stock::text ( "trigger" ) );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.journaled = true;
-
-	made.arguments.push ( path );
-	made.arguments.push ( layer );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The new state's name", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "The clip it plays; its name when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where across the graph its box sits", false, "0" ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where down the graph its box sits", false, "0" ) );
-	made.name = stock::text ( "machine_state_add" );
-	made.title = stock::text ( "Add state" );
-	made.description = stock::text ( "Adds a state playing one clip to a layer of a state machine. It is one step." );
-	made.menu = stock::text ( "" );
-	made.keywords = stock::text ( "state machine add state clip graph animator" );
-	made.run = machining_state_add;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( layer );
-	made.arguments.push ( state );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "A new name; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "A clip it plays alone from now on, dropping its blend points; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where across the graph its box sits; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where down the graph its box sits; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "speed", argument_kind::NUMBER, "How fast it plays, 1 as the clips were made; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "speed_parameter", argument_kind::TEXT, "A parameter its speed is multiplied by, or none; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "loop", argument_kind::TRUTH, "Whether it starts over at its end; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "blend_x", argument_kind::TEXT, "The parameter its blend points spread across, or none; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "blend_y", argument_kind::TEXT, "The parameter its blend points spread down for a 2D spread, or none; kept when left out", false, "" ) );
-	made.name = stock::text ( "machine_state_set" );
-	made.title = stock::text ( "Change state" );
-	made.description = stock::text ( "Renames, moves, retimes or changes what a state of a state machine plays, or the parameters its spread reads. It is one step." );
-	made.keywords = stock::text ( "state machine state rename move speed loop spread parameter" );
-	made.run = machining_state_set;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( layer );
-	made.arguments.push ( state );
-	made.name = stock::text ( "machine_state_remove" );
-	made.title = stock::text ( "Remove state" );
-	made.description = stock::text ( "Removes a state and every transition to or from it; a layer keeps at least one. It is one step." );
-	made.keywords = stock::text ( "state machine remove delete state" );
-	made.run = machining_state_remove;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( layer );
-	made.arguments.push ( state );
-	made.name = stock::text ( "machine_start" );
-	made.title = stock::text ( "Start in state" );
-	made.description = stock::text ( "Makes a layer of a state machine start in a state. It is one step." );
-	made.keywords = stock::text ( "state machine start entry default state" );
-	made.run = machining_start;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( layer );
-	made.arguments.push ( state );
-	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "The clip at the point", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where the point sits across the spread", false, "0" ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where the point sits down a 2D spread", false, "0" ) );
-	made.arguments.push ( actions_argument ( "speed", argument_kind::NUMBER, "How fast the clip plays at the point", false, "1" ) );
-	made.name = stock::text ( "machine_point_add" );
-	made.title = stock::text ( "Add blend point" );
-	made.description = stock::text ( "Adds a clip at a point of a state's spread, so the state blends its clips by its parameters. It is one step." );
-	made.keywords = stock::text ( "state machine spread point clip 1d 2d" );
-	made.run = machining_point_add;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( layer );
-	made.arguments.push ( state );
-	made.arguments.push ( point );
-	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "The clip at the point; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where the point sits across the spread; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where the point sits down a 2D spread; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "speed", argument_kind::NUMBER, "How fast the clip plays at the point; kept when left out", false, "" ) );
-	made.name = stock::text ( "machine_point_set" );
-	made.title = stock::text ( "Change blend point" );
-	made.description = stock::text ( "Moves a point of a state's spread, or changes its clip or speed. The points of a line are kept in order, so its index can change; the new one is returned. It is one step." );
-	made.keywords = stock::text ( "state machine spread point move clip speed 1d 2d" );
-	made.run = machining_point_set;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( layer );
-	made.arguments.push ( state );
-	made.arguments.push ( point );
-	made.name = stock::text ( "machine_point_remove" );
-	made.title = stock::text ( "Remove blend point" );
-	made.description = stock::text ( "Removes a point from a state's spread; a state keeps at least one. It is one step." );
-	made.keywords = stock::text ( "state machine spread point remove delete" );
-	made.run = machining_point_remove;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( layer );
-	made.arguments.push ( actions_argument ( "from", argument_kind::TEXT, "The state it leaves, or any for every state", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "to", argument_kind::TEXT, "The state it goes to", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "when", argument_kind::TEXT, "Its conditions, all of which must hold, as parameter test value separated by commas, such as speed above 2, jump set; the tests are above, below, at_least, at_most, equal, not_equal, set and unset", false, "" ) );
-	made.arguments.push ( actions_argument ( "blend", argument_kind::NUMBER, "Seconds the two states blend over", false, "0.2" ) );
-	made.arguments.push ( actions_argument ( "exit", argument_kind::NUMBER, "The share of the state, 0 to 1, it waits for before leaving; below 0 leaves at once", false, "-1" ) );
-	made.arguments.push ( actions_argument ( "sync", argument_kind::TRUTH, "Whether the next state starts at the same share of its cycle, keeping feet in step", false, "false" ) );
-	made.name = stock::text ( "machine_transition_add" );
-	made.title = stock::text ( "Add transition" );
-	made.description = stock::text ( "Adds a transition between two states of a layer, taken when its conditions hold. It is one step." );
-	made.keywords = stock::text ( "state machine transition arrow condition blend exit sync" );
-	made.run = machining_transition_add;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( layer );
-	made.arguments.push ( index );
-	made.arguments.push ( actions_argument ( "when", argument_kind::TEXT, "Its conditions as parameter test value separated by commas, or none to always go; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "blend", argument_kind::NUMBER, "Seconds the two states blend over; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "exit", argument_kind::NUMBER, "The share of the state it waits for; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "sync", argument_kind::TRUTH, "Whether the next state starts in step; kept when left out", false, "" ) );
-	made.name = stock::text ( "machine_transition_set" );
-	made.title = stock::text ( "Change transition" );
-	made.description = stock::text ( "Changes when a transition is taken and how it blends. It is one step." );
-	made.keywords = stock::text ( "state machine transition condition blend exit sync change" );
-	made.run = machining_transition_set;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( layer );
-	made.arguments.push ( index );
-	made.name = stock::text ( "machine_transition_remove" );
-	made.title = stock::text ( "Remove transition" );
-	made.description = stock::text ( "Removes a transition from a layer. It is one step." );
-	made.keywords = stock::text ( "state machine transition remove delete arrow" );
-	made.run = machining_transition_remove;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The parameter's name, which scripts set it by", true, nullptr ) );
-	made.arguments.push ( kind );
-	made.arguments.push ( actions_argument ( "value", argument_kind::NUMBER, "The value it starts at", false, "0" ) );
-	made.name = stock::text ( "machine_parameter_add" );
-	made.title = stock::text ( "Add parameter" );
-	made.description = stock::text ( "Adds a number or a trigger that scripts set and transitions and spreads read, up to 16. It is one step." );
-	made.keywords = stock::text ( "state machine parameter add number trigger variable" );
-	made.run = machining_parameter_add;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The parameter", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "rename", argument_kind::TEXT, "A new name; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "value", argument_kind::NUMBER, "The value it starts at; kept when left out", false, "" ) );
-	made.name = stock::text ( "machine_parameter_set" );
-	made.title = stock::text ( "Change parameter" );
-	made.description = stock::text ( "Renames a parameter or changes the value it starts at. It is one step." );
-	made.keywords = stock::text ( "state machine parameter rename value default" );
-	made.run = machining_parameter_set;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The parameter", true, nullptr ) );
-	made.name = stock::text ( "machine_parameter_remove" );
-	made.title = stock::text ( "Remove parameter" );
-	made.description = stock::text ( "Removes a parameter nothing reads any more. It is one step." );
-	made.keywords = stock::text ( "state machine parameter remove delete" );
-	made.run = machining_parameter_remove;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The new layer's name", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "The clip its first state plays", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "mask", argument_kind::TEXT, "Joints it moves with everything under them, separated by spaces; every joint when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "additive", argument_kind::TRUTH, "Whether it adds its change from the rest pose instead of replacing", false, "false" ) );
-	made.arguments.push ( actions_argument ( "weight", argument_kind::NUMBER, "How much of it shows, 0 to 1", false, "1" ) );
-	made.arguments.push ( actions_argument ( "weight_parameter", argument_kind::TEXT, "A parameter its weight is multiplied by, or none", false, "" ) );
-	made.name = stock::text ( "machine_layer_add" );
-	made.title = stock::text ( "Add layer" );
-	made.description = stock::text ( "Adds a layer over the others with one state, masked to some joints or adding to the pose, up to 8. It is one step." );
-	made.keywords = stock::text ( "state machine layer add mask additive upper body weight" );
-	made.run = machining_layer_add;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( actions_argument ( "layer", argument_kind::TEXT, "The layer, by name", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "A new name; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "mask", argument_kind::TEXT, "Joints it moves separated by spaces, or all; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "additive", argument_kind::TRUTH, "Whether it adds to the pose; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "weight", argument_kind::NUMBER, "How much of it shows; kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "weight_parameter", argument_kind::TEXT, "A parameter its weight is multiplied by, or none; kept when left out", false, "" ) );
-	made.name = stock::text ( "machine_layer_set" );
-	made.title = stock::text ( "Change layer" );
-	made.description = stock::text ( "Renames a layer or changes its mask, weight or whether it adds. It is one step." );
-	made.keywords = stock::text ( "state machine layer mask additive weight rename" );
-	made.run = machining_layer_set;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( actions_argument ( "layer", argument_kind::TEXT, "The layer, by name", true, nullptr ) );
-	made.name = stock::text ( "machine_layer_remove" );
-	made.title = stock::text ( "Remove layer" );
-	made.description = stock::text ( "Removes a layer with its states; a machine keeps at least one. It is one step." );
-	made.keywords = stock::text ( "state machine layer remove delete" );
-	made.run = machining_layer_remove;
-	actions_register ( registry, made, why );
-
-	made.needs = ACTION_NEEDS_WINDOW;
-	made.journaled = false;
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.arguments.push ( layer );
-	made.arguments.push ( actions_argument ( "state", argument_kind::TEXT, "A state to select; the selection is kept when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "spread", argument_kind::TRUTH, "true shows the state's spread, false the graph; kept when left out", false, "" ) );
-	made.name = stock::text ( "machine_edit" );
-	made.title = stock::text ( "Edit state machine" );
-	made.description = stock::text ( "Shows a state machine in the State machine view, one layer at a time, as its graph or as one state's spread." );
-	made.keywords = stock::text ( "state machine edit open graph view spread" );
-	made.run = machining_edit;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 
