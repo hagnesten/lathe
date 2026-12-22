@@ -224,13 +224,56 @@ void tests::surfacing_view_measures_up ( check& report ) {
 
 		}
 
-		report.same ( rows, MATERIAL_FIELDS + 1, stock::writer ( ).add ( where ).add ( "one row for each part and one for the material it is made from" ).take ( ).get ( ) );
+		report.same ( rows, MATERIAL_FIELDS + 2, stock::writer ( ).add ( where ).add ( "one row for each part, one for the material it is made from and one for its code" ).take ( ).get ( ) );
 		report.same ( uneven, 0, stock::writer ( ).add ( where ).add ( "names, values and the ends of rows line up" ).take ( ).get ( ) );
 		report.same ( odd, 0, stock::writer ( ).add ( where ).add ( "every row is one control tall" ).take ( ).get ( ) );
 		report.same ( off, 0, stock::writer ( ).add ( where ).add ( "what is in a row is centered on it" ).take ( ).get ( ) );
 
 	}
 
+	mixing_bench_close ( made );
+
+}
+
+void tests::surfacing_code_shows_its_values ( check& report ) {
+
+	mixing_bench made;
+
+	if ( !surfacing_bench ( report, made, "wet.material" ) )
+		return;
+
+	build_write ( made.root, "moss.shade", "[material] uniform moss {\n\tfloat3 moss_color;\n\tfloat height;\n}\n[material] texture2d speckle_data;\nsurface paint ( surface made, surface_place at ) {\n\tmade.color.rgb = moss.moss_color * moss.height * sample ( speckle_data, mesh_picture_filter, at.uv ).r;\n\treturn made;\n}\n" );
+	workshop::shell_act ( made.made, "material_code path=wet.material value=moss.shade" );
+	workshop::shell_act ( made.made, "material_knob path=wet.material name=moss_color value=\"0.2 0.4 0.1\"" );
+	workshop::shell_act ( made.made, "material_knob path=wet.material name=speckle_data value=\"art/specks 2.png\"" );
+	report.expect ( surfacing_file ( made, "wet.material" ) == "lathe material 1\nfrom \"stone.material\"\nrough 0.125\ncode \"moss.shade\"\nset moss_color 0.2 0.4 0.1\nset speckle_data \"art/specks 2.png\"\n", surfacing_file ( made, "wet.material" ).get ( ) );
+	surfacing_show ( made, 1920.0f, 2400.0f );
+
+	const gui::node* height = surfacing_row ( made, "Height" );
+
+	report.expect ( height && surfacing_row ( made, "Moss Color" ) && surfacing_row ( made, "Speckle Data" ), "each value the code reads has a row" );
+	mixing_click ( made, mixing_within ( made, height, gui::node_kind::FIELD, nullptr ) );
+	mixing_type ( made, "1.5" );
+	report.expect ( surfacing_file ( made, "wet.material" ).find ( "set height 1.5\n" ) >= 0, surfacing_file ( made, "wet.material" ).get ( ) );
+
+	const float sizes [ 2 ] [ 2 ] = { { 1920.0f, 2400.0f }, { 1100.0f, 2400.0f } };
+
+	for ( const auto& size : sizes ) {
+
+		stock::writer said;
+
+		surfacing_show ( made, size [ 0 ], size [ 1 ] );
+		report.expect ( shell_audit_notes ( made.made, size [ 0 ], size [ 1 ], said ) == 0, stock::writer ( ).add ( "with code nothing is cut, overlaps or spills" ).add ( said.get ( ) ).take ( ).get ( ) );
+
+	}
+
+	workshop::shell_act ( made.made, "material_knob path=wet.material name=height" );
+	report.expect ( surfacing_file ( made, "wet.material" ).find ( "height" ) < 0, "an empty value takes it out" );
+	workshop::shell_act ( made.made, "material_code path=wet.material value=gone.shade" );
+	report.expect ( made.made.status_wrong && made.made.status == "there is no code at gone.shade", made.made.status.get ( ) );
+	build_write ( made.root, "moss.shade", "surface paint ( surface made, surface_place at ) {\n\treturn mad;\n}\n" );
+	surfacing_show ( made, 1920.0f, 2400.0f );
+	report.expect ( made.made.surfacing.paint.problem.starts ( "moss.shade, line 2: " ) && surfacing_row ( made, "Rough" ), made.made.surfacing.paint.problem.get ( ) );
 	mixing_bench_close ( made );
 
 }
@@ -244,7 +287,10 @@ void tests::surfacing_ships_what_a_material_names ( check& report ) {
 	if ( !surfacing_bench ( report, made, "" ) )
 		return;
 
-	build_write ( made.root, "stone.material", "lathe material 1\npicture \"grain.png\"\n" );
+	build_write ( made.root, "stone.material", "lathe material 1\npicture \"grain.png\"\ncode \"grain.shade\"\nset worn_data \"worn.png\"\n" );
+	build_write ( made.root, "grain.shade", "import \"parts.shade\";\nsurface paint ( surface made, surface_place at ) { return made; }\n" );
+	build_write ( made.root, "parts.shade", "float half_of ( float given ) { return given * 0.5; }\n" );
+	build_write ( made.root, "worn.png", "a picture" );
 	build_write ( made.root, "grain.png", "a picture" );
 	asked.content = made.root;
 	asked.out = stock::path_join ( made.folder, "out" );
@@ -253,6 +299,7 @@ void tests::surfacing_ships_what_a_material_names ( check& report ) {
 	bool shipped = ship::ship_files ( asked, stock::text ( "lathe scene 1\n@1 entity\n@1 material_3d.file \"wet.material\"\n" ), result );
 
 	report.expect ( shipped && os::file_exists ( stock::path_join ( asked.out, "wet.material" ) ) && os::file_exists ( stock::path_join ( asked.out, "stone.material" ) ) && os::file_exists ( stock::path_join ( asked.out, "grain.png" ) ), "a shipped game takes the material a scene names, the one that is made from and its picture" );
+	report.expect ( os::file_exists ( stock::path_join ( asked.out, "grain.shade" ) ) && os::file_exists ( stock::path_join ( asked.out, "parts.shade" ) ) && os::file_exists ( stock::path_join ( asked.out, "worn.png" ) ), "and its code, what the code imports and the picture the code reads" );
 	mixing_bench_close ( made );
 
 }
@@ -263,6 +310,7 @@ void tests::surfacing_tests ( suite& into ) {
 	into.add ( "surfacing_actions_refuse_what_would_break_it", surfacing_actions_refuse_what_would_break_it );
 	into.add ( "surfacing_view_drags_types_and_clears", surfacing_view_drags_types_and_clears );
 	into.add ( "surfacing_view_measures_up", surfacing_view_measures_up );
+	into.add ( "surfacing_code_shows_its_values", surfacing_code_shows_its_values );
 	into.add ( "surfacing_ships_what_a_material_names", surfacing_ships_what_a_material_names );
 
 }

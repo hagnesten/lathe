@@ -21,6 +21,8 @@ namespace tests {
 
 	void surfacing_view_measures_up ( check& report );
 
+	void surfacing_code_shows_its_values ( check& report );
+
 	void surfacing_ships_what_a_material_names ( check& report );
 
 	void surfacing_tests ( suite& into );

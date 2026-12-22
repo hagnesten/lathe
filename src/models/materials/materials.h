@@ -11,6 +11,7 @@
 #define MATERIAL_PICTURES 5
 #define MATERIAL_CHOICES 3
 #define MATERIAL_FIELDS 17
+#define MATERIAL_KNOBS_MOST 64
 
 namespace models {
 
@@ -38,6 +39,15 @@ namespace models {
 
 	};
 
+	struct material_knob {
+
+		stock::text name;
+		stock::text picture;
+		float values [ 4 ] = { };
+		int32_t count = 0;
+
+	};
+
 	struct material {
 
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -54,6 +64,8 @@ namespace models {
 		material_sides sides = material_sides::FRONT;
 		stock::text pictures [ MATERIAL_PICTURES ];
 		stock::text from;
+		stock::text code;
+		stock::list < material_knob > knobs;
 		uint32_t set = 0;
 
 	};
@@ -82,6 +94,14 @@ namespace models {
 	void material_field_write ( const material& from, int32_t field, stock::lines_writer& out );
 
 	void material_field_copy ( const material& from, int32_t field, material& into );
+
+	const material_knob* material_knob_find ( const material& from, const stock::text& name );
+
+	void material_knob_put ( material& into, const material_knob& one );
+
+	bool material_knob_read ( const stock::lines_document& read, int32_t line, material& out );
+
+	void material_knob_write ( const material_knob& from, stock::lines_writer& out );
 
 	bool material_parse ( const char* letters, int32_t size, material& out, stock::text& why );
 

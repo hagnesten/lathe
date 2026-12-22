@@ -29,6 +29,7 @@
 #define MESH_LIGHT_SETUP 16
 #define MESH_LIGHT_RING_KNOBS 17
 #define MESH_LIGHT_SH 24
+#define MESH_LIGHT_TIME 27
 #define MESH_LIGHT_PANORAMA 33
 #define MESH_LIGHT_OUTPUT 34
 #define MESH_LIGHT_LAMPS_AT 36
@@ -196,6 +197,7 @@ namespace graphics {
 		float ring_blend = MESH_RING_BLEND;
 		int32_t ring_size = MESH_RING_SIZE;
 		double origin [ 3 ] = { 0.0, 0.0, 0.0 };
+		float time = 0.0f;
 		float shadow_matrices [ MESH_RINGS ] [ 16 ] = { };
 		bool shadow_ready = false;
 		float lamp_matrices [ MESH_LAMP_TILES ] [ 16 ] = { };
@@ -321,6 +323,11 @@ namespace graphics {
 		stock::list < mesh_material_set > materials;
 		stock::list < material_slot > looks;
 		stock::list < gpu::bind_set > kept_looks;
+		stock::list < gpu::pipeline > kept_pipelines;
+		stock::list < paint_slot > paints;
+		stock::list < uint8_t > paint_bytes;
+		uint64_t paint_versions = 0;
+		int32_t painting = -1;
 		gpu::buffer plain_values;
 		int32_t material_bindings [ MESH_MATERIAL_PICTURES ] = { };
 		int32_t picture_filter_binding = 0;

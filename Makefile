@@ -304,6 +304,7 @@ SOURCES = \
 	src/graphics/materials/materials.cpp \
 	src/graphics/meshes/meshes.cpp \
 	src/graphics/offscreen/offscreen.cpp \
+	src/graphics/paints/paints.cpp \
 	src/graphics/panels/panels.cpp \
 	src/graphics/pictures/pictures.cpp \
 	src/graphics/post/post.cpp \
@@ -1730,6 +1731,7 @@ HEADERS = \
 	src/graphics/materials/materials.h \
 	src/graphics/meshes/meshes.h \
 	src/graphics/offscreen/offscreen.h \
+	src/graphics/paints/paints.h \
 	src/graphics/panels/panels.h \
 	src/graphics/pictures/pictures.h \
 	src/graphics/post/post.h \

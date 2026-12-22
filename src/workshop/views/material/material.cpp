@@ -12,6 +12,7 @@
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "os/files/files/files.h"
+#include "os/time/clock/clock.h"
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/transforms/transforms.h"
@@ -64,6 +65,8 @@ void workshop::views_material ( shell& made ) {
 
 		for ( const material_group& group : material_groups )
 			views_material_group ( made, group, wanted );
+
+		views_material_code ( made, wanted );
 
 		gui::end ( ui );
 		gui::end ( ui );
@@ -154,18 +157,24 @@ void workshop::views_material_shapes ( shell& made, stock::text& wanted ) {
 
 void workshop::views_material_group ( shell& made, const material_group& group, stock::text& wanted ) {
 
+	views_material_title ( made, group.title );
+
+	for ( int32_t i = 0; i < group.count; i++ )
+		views_material_row ( made, group.fields [ i ], wanted );
+
+}
+
+void workshop::views_material_title ( shell& made, const char* title ) {
+
 	gui::context& ui = made.ui;
-	int32_t header = gui::row ( ui, group.title );
+	int32_t header = gui::row ( ui, title );
 
 	ui.nodes [ header ].fill = gui::tone::RAISED;
 	ui.nodes [ header ].inset = made.look.space;
 	gui::size ( ui, header, 0.0f, MATERIAL_VIEW_HEADER );
 	gui::align ( ui, header, gui::node_align::CENTER );
-	gui::label ( ui, group.title );
+	gui::label ( ui, title );
 	gui::end ( ui );
-
-	for ( int32_t i = 0; i < group.count; i++ )
-		views_material_row ( made, group.fields [ i ], wanted );
 
 }
 
@@ -202,7 +211,7 @@ void workshop::views_material_row ( shell& made, int32_t field, stock::text& wan
 	views_material_named ( made, known.name, naming_label ( known.name ).get ( ), known.tip, own ? gui::tone::TEXT : gui::tone::TEXT_DIM );
 
 	if ( known.kind == models::material_kind::PICTURE )
-		views_material_picture ( made, field, wanted );
+		views_material_picture ( made, views_material_line ( made, "material_set", field ), made.surfacing.laid.pictures [ known.offset ], known.name, wanted );
 	else if ( known.kind == models::material_kind::CHOICE )
 		views_material_choice ( made, field, wanted );
 	else
@@ -213,34 +222,40 @@ void workshop::views_material_row ( shell& made, int32_t field, stock::text& wan
 	gui::end ( ui );
 
 	if ( known.kind == models::material_kind::COLOR )
-		views_material_color ( made, field, wanted );
+		views_material_color ( made, views_material_line ( made, "material_set", field ), reinterpret_cast < float* > ( reinterpret_cast < uint8_t* > ( &made.surfacing.laid ) + known.offset ), known.count, wanted );
 
 }
 
 void workshop::views_material_numbers ( shell& made, int32_t field, stock::text& wanted ) {
 
-	gui::context& ui = made.ui;
 	const models::material_field& known = models::material_fields [ field ];
 	float* values = reinterpret_cast < float* > ( reinterpret_cast < uint8_t* > ( &made.surfacing.laid ) + known.offset );
 
-	if ( known.kind == models::material_kind::COLOR ) {
+	views_material_value ( made, views_material_line ( made, "material_set", field ), values, known.count, known.kind == models::material_kind::COLOR, known.least, known.most, wanted );
+
+}
+
+void workshop::views_material_value ( shell& made, const stock::text& line, float* values, int32_t count, bool color, float least, float most, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+
+	if ( color ) {
 
 		int32_t swatch = gui::swatch ( ui, "swatch", values, CHECK_SIZE + 4.0f );
 
 		if ( ui.pointer.down && !ui.was_down && ui.nodes [ swatch ].hovered ) {
 
-			stock::text key = views_material_line ( made, "color", field );
-			bool same = made.picking.open && made.picking.key == key;
+			bool same = made.picking.open && made.picking.key == line;
 
 			made.picking = color_picking ( );
 			made.picking.open = !same;
-			made.picking.key = key;
+			made.picking.key = line;
 
 		}
 
 	}
 
-	for ( int32_t i = 0; i < known.count; i++ ) {
+	for ( int32_t i = 0; i < count; i++ ) {
 
 		double out = 0.0;
 		int32_t at = ui.nodes.count ( );
@@ -249,7 +264,7 @@ void workshop::views_material_numbers ( shell& made, int32_t field, stock::text&
 		gui::grow ( ui, at, 1.0f );
 		ui.nodes [ at ].want_width = 1.0f;
 
-		if ( known.count == 1 )
+		if ( count == 1 )
 			ui.nodes [ at ].padding = made.look.space;
 
 		if ( ui.nodes [ at ].hovered && !ui.nodes [ at ].focused )
@@ -258,30 +273,33 @@ void workshop::views_material_numbers ( shell& made, int32_t field, stock::text&
 		if ( done != NUMBER_DRAGGING && done != NUMBER_DONE )
 			continue;
 
-		values [ i ] = stock::clamp ( static_cast < float > ( stock::round ( out * 1000.0 ) / 1000.0 ), known.least, known.most );
+		values [ i ] = stock::clamp ( static_cast < float > ( stock::round ( out * 1000.0 ) / 1000.0 ), least, most );
 
-		if ( done == NUMBER_DRAGGING )
-			continue;
-
-		stock::writer line;
-
-		line.add ( views_material_line ( made, "material_set", field ) ).add ( " value=\"" );
-
-		for ( int32_t j = 0; j < known.count; j++ )
-			line.add ( j > 0 ? " " : "" ).real ( values [ j ] );
-
-		wanted = line.letter ( '"' ).take ( );
+		if ( done == NUMBER_DONE )
+			wanted = views_material_numbered ( line, values, count );
 
 	}
 
 }
 
-void workshop::views_material_color ( shell& made, int32_t field, stock::text& wanted ) {
+stock::text workshop::views_material_numbered ( const stock::text& line, const float* values, int32_t count ) {
 
-	float* values = reinterpret_cast < float* > ( reinterpret_cast < uint8_t* > ( &made.surfacing.laid ) + models::material_fields [ field ].offset );
-	double rgba [ 4 ] = { values [ 0 ], values [ 1 ], values [ 2 ], values [ 3 ] };
+	stock::writer out;
 
-	if ( !made.picking.open || !( made.picking.key == views_material_line ( made, "color", field ) ) )
+	out.add ( line ).add ( " value=\"" );
+
+	for ( int32_t i = 0; i < count; i++ )
+		out.add ( i > 0 ? " " : "" ).real ( values [ i ] );
+
+	return out.letter ( '"' ).take ( );
+
+}
+
+void workshop::views_material_color ( shell& made, const stock::text& line, float* values, int32_t count, stock::text& wanted ) {
+
+	double rgba [ 4 ] = { values [ 0 ], values [ 1 ], values [ 2 ], count > 3 ? values [ 3 ] : 1.0 };
+
+	if ( !made.picking.open || !( made.picking.key == line ) )
 		return;
 
 	int32_t done = views_picker ( made, rgba );
@@ -289,39 +307,100 @@ void workshop::views_material_color ( shell& made, int32_t field, stock::text& w
 	if ( done == PICKER_NONE )
 		return;
 
-	stock::writer line;
-
-	line.add ( views_material_line ( made, "material_set", field ) ).add ( " value=\"" );
-
-	for ( int32_t i = 0; i < 4; i++ ) {
-
+	for ( int32_t i = 0; i < count; i++ )
 		values [ i ] = static_cast < float > ( stock::clamp ( rgba [ i ], 0.0, 1.0 ) );
-		line.add ( i > 0 ? " " : "" ).real ( values [ i ] );
-
-	}
 
 	if ( done == PICKER_DONE )
-		wanted = line.letter ( '"' ).take ( );
+		wanted = views_material_numbered ( line, values, count );
 
 }
 
-void workshop::views_material_picture ( shell& made, int32_t field, stock::text& wanted ) {
+void workshop::views_material_picture ( shell& made, const stock::text& line, const stock::text& shown, const char* browse, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
-	const models::material_field& known = models::material_fields [ field ];
-	const stock::text& shown = made.surfacing.laid.pictures [ known.offset ];
 	stock::text typed;
 	int32_t at = ui.nodes.count ( );
 
 	if ( gui::field_kept ( gui::text_field ( ui, "picture", shown.get ( ), typed ) ) && !( typed == shown ) )
-		wanted = stock::writer ( ).add ( views_material_line ( made, "material_set", field ) ).add ( " value=" ).add ( actions_quoted ( typed ) ).take ( );
+		wanted = stock::writer ( ).add ( line ).add ( " value=" ).add ( actions_quoted ( typed ) ).take ( );
 
 	gui::field_hint ( ui, at, "None" );
 	gui::grow ( ui, at, 1.0f );
-	views_material_browse ( made, known.name );
+	views_material_browse ( made, browse );
 
 }
 
+void workshop::views_material_code ( shell& made, stock::text& wanted ) {
+
+	surfacing_sheet& sheet = made.surfacing;
+	stock::text line = stock::writer ( ).add ( "material_code path=" ).add ( actions_quoted ( sheet.path ) ).take ( );
+
+	views_material_title ( made, "Code" );
+	views_material_named ( made, "code", "Code", "A .shade file whose paint function changes the surface at each pixel", sheet.own.code.empty ( ) ? gui::tone::TEXT_DIM : gui::tone::TEXT );
+	views_material_picture ( made, line, sheet.laid.code, "code", wanted );
+	views_material_undo ( made, !sheet.own.code.empty ( ), "material_code", line, wanted );
+	gui::end ( made.ui );
+
+	if ( !sheet.paint.problem.empty ( ) )
+		made.ui.nodes [ gui::label ( made.ui, sheet.paint.problem.get ( ), gui::tone::DANGER ) ].wraps = true;
+
+	for ( const graphics::paint_knob& knob : sheet.paint.knobs )
+		views_material_knob ( made, knob, wanted );
+
+	for ( const graphics::paint_picture& picture : sheet.paint.pictures )
+		views_material_knob_picture ( made, picture, wanted );
+
+}
+
+void workshop::views_material_knob ( shell& made, const graphics::paint_knob& knob, stock::text& wanted ) {
+
+	surfacing_sheet& sheet = made.surfacing;
+	const models::material_knob* set = models::material_knob_find ( sheet.laid, knob.name );
+	bool own = models::material_knob_find ( sheet.own, knob.name ) != nullptr;
+	stock::text line = views_material_knob_line ( made, knob.name );
+	models::material_knob shown;
+
+	if ( set )
+		shown = *set;
+
+	shown.name = knob.name;
+	shown.count = knob.count;
+	views_material_named ( made, knob.name.get ( ), naming_label ( knob.name.get ( ) ).get ( ), "A value the code reads", own ? gui::tone::TEXT : gui::tone::TEXT_DIM );
+	views_material_value ( made, line, shown.values, knob.count, knob.color, -MATERIAL_VIEW_KNOB_MOST, MATERIAL_VIEW_KNOB_MOST, wanted );
+	views_material_undo ( made, own, "material_knob", line, wanted );
+	gui::end ( made.ui );
+
+	if ( knob.color )
+		views_material_color ( made, line, shown.values, knob.count, wanted );
+
+	if ( set )
+		models::material_knob_put ( sheet.laid, shown );
+	else
+		for ( float value : shown.values )
+			if ( value != 0.0f )
+				models::material_knob_put ( sheet.laid, shown );
+
+}
+
+void workshop::views_material_knob_picture ( shell& made, const graphics::paint_picture& picture, stock::text& wanted ) {
+
+	const surfacing_sheet& sheet = made.surfacing;
+	const models::material_knob* set = models::material_knob_find ( sheet.laid, picture.name );
+	bool own = models::material_knob_find ( sheet.own, picture.name ) != nullptr;
+	stock::text line = views_material_knob_line ( made, picture.name );
+
+	views_material_named ( made, picture.name.get ( ), naming_label ( picture.name.get ( ) ).get ( ), "A picture the code reads", own ? gui::tone::TEXT : gui::tone::TEXT_DIM );
+	views_material_picture ( made, line, set ? set->picture : stock::text ( ), picture.name.get ( ), wanted );
+	views_material_undo ( made, own, "material_knob", line, wanted );
+	gui::end ( made.ui );
+
+}
+
+stock::text workshop::views_material_knob_line ( const shell& made, const stock::text& name ) {
+
+	return stock::writer ( ).add ( "material_knob path=" ).add ( actions_quoted ( made.surfacing.path ) ).add ( " name=" ).add ( name ).take ( );
+
+}
 void workshop::views_material_choice ( shell& made, int32_t field, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
@@ -480,6 +559,7 @@ void workshop::views_material_draw ( void* given, graphics::canvas& paint, float
 
 	}
 
+	view.light.time = static_cast < float > ( os::clock_now ( ) / 1000000 % MATERIAL_VIEW_LOOP ) * 0.001f;
 	view.light.sky = true;
 	view.light.sky_light = 1.0f;
 	view.light.sun_shadows = true;

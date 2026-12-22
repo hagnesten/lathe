@@ -949,6 +949,9 @@
     <Filter Include="src\graphics\offscreen">
       <UniqueIdentifier>{A5C037E6-AC55-875B-604E-4E336881AD60}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\paints">
+      <UniqueIdentifier>{92F264C9-AF47-EE85-8AC3-8A89EC6D35AF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\panels">
       <UniqueIdentifier>{FF5DE7E0-BBDF-A064-58AC-24F78C600346}</UniqueIdentifier>
     </Filter>
@@ -5571,6 +5574,9 @@
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp">
       <Filter>src\graphics\offscreen</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\paints\paints.cpp">
+      <Filter>src\graphics\paints</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\panels\panels.cpp">
       <Filter>src\graphics\panels</Filter>
     </ClCompile>
@@ -9766,6 +9772,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\offscreen\offscreen.h">
       <Filter>src\graphics\offscreen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\paints\paints.h">
+      <Filter>src\graphics\paints</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\panels\panels.h">
       <Filter>src\graphics\panels</Filter>

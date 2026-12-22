@@ -745,6 +745,7 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 	out.post = eye.post;
 	out.camera = eye.camera;
 	drawing_light ( in, eye.place, out.light );
+	out.light.time = static_cast < float > ( drawing_seconds ( in, 0.0 ) );
 	solids_gather ( in, kept.standing );
 	out.standing = &kept.standing;
 	drawing_files_gather ( in, eye.place, out.items );

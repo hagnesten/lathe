@@ -410,7 +410,8 @@ bool graphics::standing_draw ( standing_state& state, gpu::commands list, const 
 
 	}
 
-	bool fine = gpu::pipeline_set ( list, view.shadow ? state.shadow : sampling_take ( state.on, state.mesh, view.samples ) ) && gpu::draw_data ( list, data, size ) && ( view.shadow || gpu::bind_set_use ( list, 1, view.lamps ) ) && gpu::bind_set_use ( list, 3, store->set );
+	gpu::pipeline using_now = ( *view.pipelines ) [ 0 ];
+	bool fine = gpu::pipeline_set ( list, using_now ) && gpu::draw_data ( list, data, size ) && ( view.shadow || gpu::bind_set_use ( list, 1, view.lamps ) ) && gpu::bind_set_use ( list, 3, store->set );
 	int32_t first = 0;
 
 	fine = fine && gpu::vertices_set ( list, 0, view.points, 0 ) && gpu::vertices_set ( list, 1, state.indices.buffer, offset ) && gpu::indices_set ( list, view.indices, 0, true );
@@ -422,7 +423,14 @@ bool graphics::standing_draw ( standing_state& state, gpu::commands list, const 
 		if ( group.total == 0 || !( *view.materials ) [ m ].value )
 			continue;
 
-		fine = gpu::bind_set_use ( list, 2, ( *view.materials ) [ m ] );
+		if ( ( *view.pipelines ) [ m ].value != using_now.value ) {
+
+			using_now = ( *view.pipelines ) [ m ];
+			fine = gpu::pipeline_set ( list, using_now );
+
+		}
+
+		fine = fine && gpu::bind_set_use ( list, 2, ( *view.materials ) [ m ] ) && gpu::bind_set_use ( list, 3, store->set );
 
 		for ( int32_t level = 0; fine && level < SOLIDS_LEVELS; level++ ) {
 

@@ -133,6 +133,87 @@ void models::material_field_copy ( const material& from, int32_t field, material
 
 }
 
+const models::material_knob* models::material_knob_find ( const material& from, const stock::text& name ) {
+
+	for ( const material_knob& one : from.knobs )
+		if ( one.name == name )
+			return &one;
+
+	return nullptr;
+
+}
+
+void models::material_knob_put ( material& into, const material_knob& one ) {
+
+	for ( material_knob& held : into.knobs ) {
+
+		if ( !( held.name == one.name ) )
+			continue;
+
+		held = one;
+
+		return;
+
+	}
+
+	into.knobs.push ( one );
+
+}
+
+bool models::material_knob_read ( const stock::lines_document& read, int32_t line, material& out ) {
+
+	const stock::lines_token* name = stock::lines_token_at ( read, line, 1 );
+	const stock::lines_token* first = stock::lines_token_at ( read, line, 2 );
+	int32_t count = stock::lines_tokens ( read, line ) - 2;
+	material_knob made;
+
+	if ( !name || !first || name->kind != stock::lines_kind::WORD || count > 4 || out.knobs.count ( ) >= MATERIAL_KNOBS_MOST )
+		return false;
+
+	made.name = stock::text ( stock::lines_letters ( read, name ), name->text_size );
+
+	if ( first->kind == stock::lines_kind::TEXT ) {
+
+		made.picture = stock::text ( stock::lines_letters ( read, first ), first->text_size );
+		material_knob_put ( out, made );
+
+		return count == 1;
+
+	}
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const stock::lines_token* one = stock::lines_token_at ( read, line, i + 2 );
+
+		if ( one->kind != stock::lines_kind::NUMBER || stock::is_nan ( one->number ) )
+			return false;
+
+		made.values [ i ] = static_cast < float > ( one->number );
+
+	}
+
+	made.count = count;
+	material_knob_put ( out, made );
+
+	return true;
+
+}
+
+void models::material_knob_write ( const material_knob& from, stock::lines_writer& out ) {
+
+	stock::lines_word ( out, "set" );
+	stock::lines_word ( out, from.name.get ( ) );
+
+	if ( from.count == 0 )
+		stock::lines_text ( out, from.picture.get ( ), from.picture.size ( ) );
+
+	for ( int32_t i = 0; i < from.count; i++ )
+		stock::lines_number ( out, from.values [ i ] );
+
+	stock::lines_end ( out );
+
+}
+
 bool models::material_parse ( const char* letters, int32_t size, material& out, stock::text& why ) {
 
 	stock::lines_document read;
@@ -163,15 +244,20 @@ bool models::material_parse ( const char* letters, int32_t size, material& out, 
 		const stock::lines_token* second = stock::lines_token_at ( read, line, 1 );
 		stock::text word ( stock::lines_letters ( read, first ), first->text_size );
 		int32_t field = material_field_find ( word.get ( ) );
-		bool parent = word == "from" && second && second->kind == stock::lines_kind::TEXT;
+		bool named = word == "from" || word == "code";
 
-		if ( parent )
-			out.from = stock::text ( stock::lines_letters ( read, second ), second->text_size );
+		if ( named && second && second->kind == stock::lines_kind::TEXT ) {
 
-		if ( parent || ( field >= 0 && material_field_read ( read, line, field, out ) ) )
+			( word == "from" ? out.from : out.code ) = stock::text ( stock::lines_letters ( read, second ), second->text_size );
+
 			continue;
 
-		why = stock::text ( stock::writer ( ).add ( "line " ).number ( read.lines [ line ].number ).add ( ": " ).add ( word ).add ( field >= 0 || word == "from" ? " has the wrong values" : " is not part of a material" ).get ( ) );
+		}
+
+		if ( field >= 0 ? material_field_read ( read, line, field, out ) : word == "set" && material_knob_read ( read, line, out ) )
+			continue;
+
+		why = stock::text ( stock::writer ( ).add ( "line " ).number ( read.lines [ line ].number ).add ( ": " ).add ( word ).add ( field >= 0 || named || word == "set" ? " has the wrong values" : " is not part of a material" ).get ( ) );
 
 		return false;
 
@@ -198,6 +284,17 @@ stock::text models::material_text ( const material& from ) {
 	for ( int32_t i = 0; i < MATERIAL_FIELDS; i++ )
 		if ( from.set & 1u << i )
 			material_field_write ( from, i, out );
+
+	if ( !from.code.empty ( ) ) {
+
+		stock::lines_word ( out, "code" );
+		stock::lines_text ( out, from.code.get ( ), from.code.size ( ) );
+		stock::lines_end ( out );
+
+	}
+
+	for ( const material_knob& one : from.knobs )
+		material_knob_write ( one, out );
 
 	return stock::text ( out.out.get ( ), out.out.size ( ) );
 
@@ -244,6 +341,13 @@ bool models::material_load ( const stock::text& root, const stock::text& path, m
 	for ( int32_t i = 0; i < MATERIAL_FIELDS; i++ )
 		if ( !( out.set & 1u << i ) )
 			material_field_copy ( parent, i, out );
+
+	if ( out.code.empty ( ) )
+		out.code = parent.code;
+
+	for ( const material_knob& one : parent.knobs )
+		if ( !material_knob_find ( out, one.name ) )
+			out.knobs.push ( one );
 
 	return true;
 

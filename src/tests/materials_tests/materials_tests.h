@@ -56,6 +56,10 @@ namespace tests {
 
 	void materials_match_on_the_graphics_card ( check& report );
 
+	void materials_are_painted_by_code ( check& report );
+
+	void materials_say_what_is_wrong_with_code ( check& report );
+
 	void materials_tests ( suite& into );
 
 }

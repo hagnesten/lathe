@@ -14,6 +14,8 @@
 #define MATERIAL_VIEW_HEADER 28.0f
 #define MATERIAL_VIEW_STEP 0.01
 #define MATERIAL_VIEW_TURN 0.01f
+#define MATERIAL_VIEW_LOOP 3600000
+#define MATERIAL_VIEW_KNOB_MOST 1000000.0f
 
 namespace workshop {
 
@@ -43,9 +45,23 @@ namespace workshop {
 
 	void views_material_numbers ( shell& made, int32_t field, stock::text& wanted );
 
-	void views_material_color ( shell& made, int32_t field, stock::text& wanted );
+	void views_material_value ( shell& made, const stock::text& line, float* values, int32_t count, bool color, float least, float most, stock::text& wanted );
 
-	void views_material_picture ( shell& made, int32_t field, stock::text& wanted );
+	stock::text views_material_numbered ( const stock::text& line, const float* values, int32_t count );
+
+	void views_material_color ( shell& made, const stock::text& line, float* values, int32_t count, stock::text& wanted );
+
+	void views_material_picture ( shell& made, const stock::text& line, const stock::text& shown, const char* browse, stock::text& wanted );
+
+	void views_material_code ( shell& made, stock::text& wanted );
+
+	void views_material_knob ( shell& made, const graphics::paint_knob& knob, stock::text& wanted );
+
+	void views_material_knob_picture ( shell& made, const graphics::paint_picture& picture, stock::text& wanted );
+
+	stock::text views_material_knob_line ( const shell& made, const stock::text& name );
+
+	void views_material_title ( shell& made, const char* title );
 
 	void views_material_choice ( shell& made, int32_t field, stock::text& wanted );
 

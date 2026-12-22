@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "graphics/canvas/canvas.h"
+#include "graphics/paints/paints.h"
 #include "models/materials/materials.h"
 #include "workshop/actions/actions.h"
 #include "workshop/project/project.h"
@@ -28,6 +29,7 @@ namespace workshop {
 		stock::text problem;
 		models::material own;
 		models::material laid;
+		graphics::paint_program paint;
 		stock::text browse;
 		graphics::solid shape = graphics::solid::SPHERE;
 		float turn = 0.6f;
@@ -48,6 +50,10 @@ namespace workshop {
 	bool surfacing_new ( action_context& at, const action_values& given, action_result& out );
 
 	bool surfacing_set ( action_context& at, const action_values& given, action_result& out );
+
+	bool surfacing_code ( action_context& at, const action_values& given, action_result& out );
+
+	bool surfacing_knob ( action_context& at, const action_values& given, action_result& out );
 
 	bool surfacing_clear ( action_context& at, const action_values& given, action_result& out );
 

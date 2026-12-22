@@ -41,6 +41,47 @@ The first line is always the same. Each line after it sets one field, and a fiel
 
 Paths start at the game's folder. See-through and added surfaces are drawn after the solid ones, farthest first, and cast no shadow.
 
+## Painted by code
+
+`code "shaders/moss.shade"` gives a material to a function of your own. It runs at every pixel the material covers, after the fields and pictures above are read and before the light falls on it, so it decides what the surface is and the engine still lights and shadows it:
+
+```
+[material] uniform moss {
+	float3 moss_color;
+	float height;
+}
+
+[material] texture2d speckle_data;
+
+surface paint ( surface made, surface_place at ) {
+	float specks = sample ( speckle_data, mesh_picture_filter, at.uv * 4.0 ).r;
+	float grown = smoothstep ( 0.3, 0.7, at.normal.y * specks * moss.height );
+	made.color.rgb = lerp ( made.color.rgb, moss.moss_color, grown );
+	made.rough = lerp ( made.rough, 1.0, grown );
+	return made;
+}
+```
+
+| `surface` | Meaning |
+| --- | --- |
+| `color` | color and opacity |
+| `metal`, `rough` | as the fields |
+| `bump` | the direction the surface faces, along its picture's x and y and straight out of it |
+| `glow` | light the surface gives off |
+| `shade` | how open it is to light from all around, 0 to 1 |
+
+| `surface_place` | Meaning |
+| --- | --- |
+| `world` | where the pixel is in the scene, in meters |
+| `normal` | which way the surface faces, before bumps |
+| `toward_eye` | the direction to the camera |
+| `uv` | the place in the picture, after `tiling` and `offset` |
+| `time` | the seconds the game has run |
+
+A material sets what the code reads by name: `set height 1.5`, `set moss_color 0.2 0.4 0.1` or `set speckle_data "pictures/specks.png"`. What it leaves out is 0, or a white picture. One uniform of `float` to `float4` values and eight pictures fit in a material. A `float3` or `float4` whose name ends in `color` is a color and gets a swatch in the editor; a picture whose name ends in `_data` holds plain numbers instead of colors. `import "shaders/noise.shade";` brings in another file, by its path in the game's folder, and materials made from one another inherit the code and its values.
+
+Saving the file changes the scene at once. When the code has a mistake, the Material view shows its file, line and reason, and the scene keeps the last code that worked. A shadow follows the material's own picture and `cutout`, not what the code makes of the opacity.
+
 ## Materials made from others
 
 `from "materials/brick.material"` starts from another material: every field the file does not set comes from that one, and so on up. A wall that differs from the brick only in its tiling is three lines long, and follows when the brick changes. A material cannot be made from itself, directly or through others.
@@ -59,7 +100,9 @@ Double click a `.material` file in the Content view, or pick **New material** in
 | `material_new path=materials/wall.material from=materials/brick.material` | Makes one, and its folder when there is none; `from` may be left out |
 | `material_set path=materials/wall.material field=tiling value="4 2"` | Sets one field |
 | `material_clear path=materials/wall.material field=tiling` | Takes a field out |
+| `material_code path=materials/wall.material value=shaders/moss.shade` | Names the code that paints it; without `value` it has none |
+| `material_knob path=materials/wall.material name=height value=1.5` | Sets a value or picture the code reads; without `value` it is taken out |
 | `material_from path=materials/wall.material from=materials/brick.material` | Changes what it is made from; without `from` it stands alone |
 | `material_use id=@12 path=materials/wall.material` | Puts it on an entity |
 
-A shipped game takes the materials its scene names, the ones they are made from and all their pictures.
+A shipped game takes the materials its scene names, the ones they are made from, all their pictures and their code.

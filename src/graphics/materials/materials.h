@@ -7,6 +7,7 @@
 #include "gpu/resources/resources.h"
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
+#include "graphics/paints/paints.h"
 #include "models/materials/materials.h"
 
 #define MATERIALS_MOST 1024
@@ -38,6 +39,12 @@ namespace graphics {
 		stock::name pictures [ MATERIAL_PICTURES ];
 		stock::list < stock::text > files;
 		gpu::buffer values;
+		int32_t paint = -1;
+		gpu::buffer paint_values;
+		int32_t paint_room = 0;
+		gpu::bind_set painted;
+		uint64_t painted_version = 0;
+		uint32_t painted_pictures [ MATERIAL_PICTURES + PAINTS_PICTURES_MOST ] = { };
 		bool sent = false;
 		bool failed = false;
 		stock::text problem;
@@ -48,11 +55,17 @@ namespace graphics {
 
 	int32_t materials_file ( mesh_drawer& drawer, stock::name path );
 
-	void materials_fill ( const mesh_drawer& drawer, material_slot& made );
+	void materials_fill ( mesh_drawer& drawer, material_slot& made );
+
+	bool materials_same ( const mesh_drawer& drawer, const material_slot& one, const models::material& look );
 
 	void materials_show ( mesh_drawer& drawer, stock::name path, const models::material& look );
 
+	int32_t materials_at ( const mesh_drawer& drawer, stock::name path );
+
 	const material_slot* materials_find ( const mesh_drawer& drawer, stock::name path );
+
+	int32_t materials_paint ( const mesh_drawer& drawer, stock::name path );
 
 	bool materials_shows ( int32_t picture );
 
@@ -60,7 +73,7 @@ namespace graphics {
 
 	bool materials_upload ( mesh_drawer& drawer, gpu::commands list );
 
-	bool materials_send ( mesh_drawer& drawer, gpu::commands list, const material_values& from, gpu::buffer& into );
+	bool materials_send ( mesh_drawer& drawer, gpu::commands list, const void* from, int32_t size, gpu::buffer& into );
 
 	int32_t materials_reload ( mesh_drawer& drawer, const stock::text& path );
 
@@ -70,8 +83,8 @@ namespace graphics {
 
 	int32_t materials_sides ( const mesh_drawer& drawer, const mesh_item& item );
 
-	gpu::bind_set materials_set ( mesh_drawer& drawer, const material_slot& from, bool casters_only );
+	gpu::bind_set materials_set ( mesh_drawer& drawer, stock::name path, bool casters_only );
 
-	bool materials_sets ( mesh_drawer& drawer, const solid_batch& of, bool casters_only, stock::list < gpu::bind_set >& out );
+	bool materials_sets ( mesh_drawer& drawer, const solid_batch& of, bool casters_only );
 
 }

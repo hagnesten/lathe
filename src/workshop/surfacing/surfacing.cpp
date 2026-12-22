@@ -48,6 +48,24 @@ void workshop::surfacing_register ( action_registry& registry ) {
 			.arguments = { path, field }
 		},
 		{
+			.name = "material_code",
+			.title = "Paint material with code",
+			.description = "Names the .shade file whose paint function changes the material at each pixel, or none. It is one step.",
+			.keywords = "material shader code shade custom hand-written",
+			.needs = edits,
+			.run = surfacing_code,
+			.arguments = { path, { .name = "value", .tip = "The .shade file in the game's folder; none to paint without code" } }
+		},
+		{
+			.name = "material_knob",
+			.title = "Change value of material code",
+			.description = "Sets a number, color or picture that a material's code reads, or takes it out. It is one step.",
+			.keywords = "material shader parameter uniform value picture",
+			.needs = edits,
+			.run = surfacing_knob,
+			.arguments = { path, { .name = "name", .tip = "The name it has in the .shade file", .required = true }, { .name = "value", .tip = "Up to four numbers separated by spaces, or a picture's path; none takes it out" } }
+		},
+		{
 			.name = "material_from",
 			.title = "Make material from another",
 			.description = "Changes which material this one is made from, or none. It is one step.",
@@ -201,6 +219,71 @@ bool workshop::surfacing_set ( action_context& at, const action_values& given, a
 
 }
 
+bool workshop::surfacing_code ( action_context& at, const action_values& given, action_result& out ) {
+
+	surfacing_edit edit;
+
+	if ( !surfacing_open ( at, given, edit, out.message ) )
+		return false;
+
+	edit.made.code = stock::text ( given.get ( "value" ) );
+
+	if ( !edit.made.code.empty ( ) && !os::file_exists ( project_path ( *at.game, edit.made.code ) ) ) {
+
+		out.message = stock::writer ( ).add ( "there is no code at " ).add ( edit.made.code ).take ( );
+
+		return false;
+
+	}
+
+	out.message = edit.made.code.empty ( ) ? stock::writer ( ).add ( edit.path ).add ( " is painted without code" ).take ( ) : stock::writer ( ).add ( edit.path ).add ( " is painted by " ).add ( edit.made.code ).take ( );
+
+	return surfacing_store ( at, edit, "Paint material with code", out );
+
+}
+
+bool workshop::surfacing_knob ( action_context& at, const action_values& given, action_result& out ) {
+
+	surfacing_edit edit;
+	models::material read;
+	stock::text name ( given.get ( "name" ) );
+	stock::text value ( given.get ( "value" ) );
+
+	if ( !surfacing_open ( at, given, edit, out.message ) )
+		return false;
+
+	for ( int32_t i = edit.made.knobs.count ( ) - 1; value.empty ( ) && i >= 0; i-- )
+		if ( edit.made.knobs [ i ].name == name )
+			edit.made.knobs.remove ( i );
+
+	if ( !value.empty ( ) ) {
+
+		stock::text numbers = stock::writer ( ).add ( "lathe material 1\nset " ).add ( name ).letter ( ' ' ).add ( value ).letter ( '\n' ).take ( );
+		stock::lines_writer words;
+
+		words.out.add ( "lathe material 1\nset " ).add ( name );
+		words.started = true;
+		stock::lines_text ( words, value.get ( ), value.size ( ) );
+		stock::lines_end ( words );
+
+		if ( name.find ( " " ) >= 0 || value.find ( "\n" ) >= 0 || ( !models::material_parse ( numbers.get ( ), numbers.size ( ), read, out.message ) && !models::material_parse ( words.out.get ( ), words.out.size ( ), read, out.message ) ) ) {
+
+			out.message = stock::writer ( ).add ( name ).add ( " cannot be " ).add ( value ).take ( );
+
+			return false;
+
+		}
+
+		models::material_knob_put ( edit.made, read.knobs [ 0 ] );
+
+	}
+
+	out.message = stock::writer ( ).add ( value.empty ( ) ? "cleared " : "changed " ).add ( name ).add ( " of " ).add ( edit.path ).take ( );
+
+	return surfacing_store ( at, edit, "Change value of material code", out );
+
+}
+
 bool workshop::surfacing_clear ( action_context& at, const action_values& given, action_result& out ) {
 
 	surfacing_edit edit;
@@ -319,9 +402,19 @@ void workshop::surfacing_look ( surfacing_sheet& sheet, const project* game ) {
 	sheet.shown = sheet.path;
 	sheet.files.clear ( );
 	sheet.problem = stock::text ( );
+	sheet.paint = graphics::paint_program ( );
 
 	if ( models::material_load ( game->folder, sheet.path, sheet.laid, sheet.files, sheet.problem ) && os::file_load ( sheet.files [ 0 ], bytes ) == os::file_error::NONE )
 		models::material_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), sheet.own, sheet.problem );
+
+	if ( sheet.problem.empty ( ) && !sheet.laid.code.empty ( ) ) {
+
+		graphics::paints_compile ( game->folder, sheet.laid.code, sheet.paint );
+
+		for ( const stock::text& file : sheet.paint.files )
+			sheet.files.push ( file );
+
+	}
 
 	sheet.stamp = surfacing_stamp ( sheet );
 

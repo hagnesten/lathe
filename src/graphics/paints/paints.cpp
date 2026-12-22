@@ -1,0 +1,377 @@
+#include "graphics/paints/paints.h"
+#include "graphics/materials/materials.h"
+#include "graphics/meshes/meshes.h"
+#include "graphics/panels/panels.h"
+#include "graphics/shaders/shaders.h"
+#include "gpu/drawing/drawing.h"
+#include "gpu/formats/formats.h"
+#include "content/packs/mounting/mounting.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+constinit const char* const graphics::paints_surface_source =
+	"struct surface {\n"
+	"\tfloat4 color;\n"
+	"\tfloat3 bump;\n"
+	"\tfloat metal;\n"
+	"\tfloat rough;\n"
+	"\tfloat3 glow;\n"
+	"\tfloat shade;\n"
+	"}\n"
+	"\n"
+	"struct surface_place {\n"
+	"\tfloat3 world;\n"
+	"\tfloat3 normal;\n"
+	"\tfloat3 toward_eye;\n"
+	"\tfloat2 uv;\n"
+	"\tfloat time;\n"
+	"}\n"
+	"\n";
+
+constinit const char* const graphics::paints_plain_source =
+	"surface paint ( surface made, surface_place at ) {\n"
+	"\treturn made;\n"
+	"}\n"
+	"\n";
+
+bool graphics::paints_read ( void* context, const char* name, const char* from, stock::text& path, stock::text& source ) {
+
+	paint_program& into = *static_cast < paint_program* > ( context );
+	stock::text file = stock::path_normalize ( stock::path_is_absolute ( name ) || into.root.empty ( ) ? stock::text ( name ) : stock::path_join ( into.root, name ) );
+	stock::list < uint8_t > bytes;
+
+	path = stock::text ( name );
+
+	if ( path == PAINTS_SURFACE ) {
+
+		source = stock::text ( paints_surface_source );
+
+		return true;
+
+	}
+
+	if ( into.files.find ( file ) < 0 ) {
+
+		into.files.push ( file );
+		into.names.push ( path );
+
+	}
+
+	if ( content::mounting_load ( file, bytes ) != os::file_error::NONE || bytes.count ( ) > PAINTS_CODE_BYTES_MOST )
+		return false;
+
+	source.set ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+	return true;
+
+}
+
+bool graphics::paints_learn ( paint_program& into ) {
+
+	for ( const shade::resource& one : into.made.reflect.resources ) {
+
+		if ( one.name.starts ( "mesh_" ) )
+			continue;
+
+		if ( one.set != 2 || ( one.kind != shade::resource_kind::UNIFORM && ( one.kind != shade::resource_kind::TEXTURE || one.shape != shade::texture_shape::TWO_D ) ) ) {
+
+			into.problem = stock::writer ( ).add ( into.code ).add ( ": " ).add ( one.name ).add ( " must be a [material] uniform or a [material] texture2d" ).take ( );
+
+			return false;
+
+		}
+
+		if ( one.kind == shade::resource_kind::TEXTURE ) {
+
+			into.pictures.push ( paint_picture { one.name, one.binding, !one.name.ends ( "_data" ) } );
+
+			continue;
+
+		}
+
+		if ( into.value_binding >= 0 || one.size > PAINTS_VALUE_BYTES_MOST ) {
+
+			into.problem = stock::writer ( ).add ( into.code ).add ( ": " ).add ( one.name ).add ( into.value_binding >= 0 ? " is a second uniform, and a material has room for one" : " is too big" ).take ( );
+
+			return false;
+
+		}
+
+		into.value_binding = one.binding;
+		into.value_bytes = one.size;
+
+		for ( const shade::member& each : one.members ) {
+
+			if ( each.type.of != shade::scalar::FLOAT || each.type.columns != 1 || each.count > 1 || !each.members.empty ( ) ) {
+
+				into.problem = stock::writer ( ).add ( into.code ).add ( ": " ).add ( each.name ).add ( " must be a float, float2, float3 or float4" ).take ( );
+
+				return false;
+
+			}
+
+			into.knobs.push ( paint_knob { each.name, each.offset, each.type.rows, each.type.rows >= 3 && each.name.ends ( "color" ) } );
+
+		}
+
+	}
+
+	if ( into.pictures.count ( ) <= PAINTS_PICTURES_MOST )
+		return true;
+
+	into.problem = stock::writer ( ).add ( into.code ).add ( ": it has more than " ).number ( PAINTS_PICTURES_MOST ).add ( " pictures" ).take ( );
+
+	return false;
+
+}
+
+bool graphics::paints_compile ( const stock::text& root, const stock::text& code, paint_program& out ) {
+
+	stock::writer source;
+	shade::request asked;
+
+	out = paint_program ( );
+	out.root = root;
+	out.code = code;
+	source.add ( "import \"" PAINTS_SURFACE "\";\nimport \"" ).add ( code ).add ( "\";\n" ).add ( panels_shader_source ).add ( mesh_shader_source );
+	asked.file = "built-in.shade";
+	asked.source = source.get ( );
+	asked.entry = "mesh_pixel";
+	asked.reader = paints_read;
+	asked.reader_context = &out;
+
+	if ( shade::compile ( asked, out.made ) )
+		return paints_learn ( out );
+
+	const shade::error& first = out.made.errors [ 0 ];
+
+	if ( first.file == asked.file )
+		out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( first.message ).take ( );
+	else
+		out.problem = stock::writer ( ).add ( first.file ).add ( ", line " ).number ( first.line ).add ( ": " ).add ( first.message ).take ( );
+
+	return false;
+
+}
+
+int32_t graphics::paints_file ( mesh_drawer& drawer, const stock::text& code ) {
+
+	if ( code.empty ( ) )
+		return -1;
+
+	for ( int32_t i = 0; i < drawer.paints.count ( ); i++ )
+		if ( drawer.paints [ i ].program.code == code )
+			return i;
+
+	if ( drawer.paints.count ( ) >= PAINTS_MOST )
+		return -1;
+
+	paint_slot made;
+
+	made.program.code = code;
+	paints_fill ( drawer, made );
+	drawer.paints.push ( stock::move ( made ) );
+
+	return drawer.paints.count ( ) - 1;
+
+}
+
+void graphics::paints_fill ( mesh_drawer& drawer, paint_slot& made ) {
+
+	paint_program read;
+	gpu::bind_layout layouts [ 4 ];
+	bool fine = paints_compile ( drawer.content_root, stock::text ( made.program.code ), read );
+	const shade::reflection* stages [ 1 ] = { &read.made.reflect };
+
+	made.problem = read.problem;
+
+	if ( !fine ) {
+
+		made.program.files = stock::move ( read.files );
+
+		return;
+
+	}
+
+	gpu::shader pixel = shaders_make ( drawer.on, read.made );
+
+	if ( !shaders_layouts ( drawer.on, stages, 1, layouts ) || !pixel.value ) {
+
+		made.problem = stock::writer ( ).add ( read.code ).add ( " could not be made on this graphics card" ).take ( );
+		gpu::shader_destroy ( drawer.on, pixel );
+
+		for ( gpu::bind_layout one : layouts )
+			gpu::bind_layout_destroy ( drawer.on, one );
+
+		return;
+
+	}
+
+	for ( int32_t i = 0; i < 4; i++ )
+		if ( i != 2 )
+			gpu::bind_layout_destroy ( drawer.on, layouts [ i ] );
+
+	paints_drop ( drawer, made );
+	made.program = stock::move ( read );
+	made.pixel = pixel;
+	made.layout = layouts [ 2 ];
+	made.version = ++drawer.paint_versions;
+
+}
+
+void graphics::paints_drop ( mesh_drawer& drawer, paint_slot& from ) {
+
+	for ( paint_pipeline& one : from.pipelines )
+		sampling_drop ( drawer.on, one.own );
+
+	from.pipelines.clear ( );
+	gpu::shader_destroy ( drawer.on, from.pixel );
+	gpu::bind_layout_destroy ( drawer.on, from.layout );
+
+}
+
+int32_t graphics::paints_reload ( mesh_drawer& drawer, const stock::text& path ) {
+
+	int32_t done = 0;
+
+	for ( paint_slot& one : drawer.paints ) {
+
+		if ( one.program.files.find ( path ) < 0 )
+			continue;
+
+		paints_fill ( drawer, one );
+		done++;
+
+	}
+
+	return done;
+
+}
+
+void graphics::paints_end ( mesh_drawer& drawer ) {
+
+	for ( paint_slot& one : drawer.paints )
+		paints_drop ( drawer, one );
+
+}
+
+void graphics::paints_values ( const paint_program& of, const models::material& look, stock::list < uint8_t >& out ) {
+
+	out.clear ( );
+	out.resize ( of.value_bytes );
+
+	if ( of.value_bytes > 0 )
+		stock::bytes_zero ( out.data ( ), of.value_bytes );
+
+	for ( const paint_knob& knob : of.knobs ) {
+
+		const models::material_knob* set = models::material_knob_find ( look, knob.name );
+		float values [ 4 ] = { };
+
+		if ( !set )
+			continue;
+
+		if ( knob.color )
+			gpu::format_srgb_light ( set->values, values );
+		else
+			stock::bytes_copy ( values, set->values, 16 );
+
+		stock::bytes_copy ( out.data ( ) + knob.offset, values, static_cast < int64_t > ( knob.count ) * 4 );
+
+	}
+
+}
+
+gpu::pipeline graphics::paints_take ( mesh_drawer& drawer, int32_t paint, sampled_pipeline& plain ) {
+
+	if ( paint < 0 )
+		return sampling_take ( drawer.on, plain, drawer.samples );
+
+	paint_slot& from = drawer.paints [ paint ];
+
+	for ( paint_pipeline& one : from.pipelines )
+		if ( one.plain == &plain )
+			return sampling_take ( drawer.on, one.own, drawer.samples );
+
+	paint_pipeline made;
+
+	made.plain = &plain;
+	made.own.desc = plain.desc;
+	made.own.desc.pixel = from.pixel;
+	made.own.desc.layouts [ 2 ] = from.layout;
+	from.pipelines.push ( made );
+
+	return sampling_take ( drawer.on, from.pipelines.back ( ).own, drawer.samples );
+
+}
+
+bool graphics::paints_use ( mesh_drawer& drawer, gpu::commands list, int32_t paint, sampled_pipeline& plain ) {
+
+	if ( drawer.painting == paint )
+		return true;
+
+	drawer.painting = paint;
+
+	return gpu::pipeline_set ( list, paints_take ( drawer, paint, plain ) );
+
+}
+
+gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, const gpu::texture* pictures ) {
+
+	const paint_slot& from = drawer.paints [ look.paint ];
+	const shade::reflection& seen = from.program.made.reflect;
+	const char* names [ MESH_MATERIAL_PICTURES ] = { "mesh_picture", "mesh_bumps", "mesh_finish", "mesh_glow", "mesh_shade" };
+	gpu::bind_item items [ MESH_MATERIAL_PICTURES + PAINTS_PICTURES_MOST + 3 ];
+	uint32_t key [ MESH_MATERIAL_PICTURES + PAINTS_PICTURES_MOST ] = { };
+	int32_t count = 0;
+
+	for ( int32_t p = 0; p < MESH_MATERIAL_PICTURES; p++ )
+		key [ p ] = pictures [ p ].value;
+
+	for ( int32_t p = 0; p < from.program.pictures.count ( ); p++ ) {
+
+		const paint_picture& one = from.program.pictures [ p ];
+		const models::material_knob* set = models::material_knob_find ( look.look, one.name );
+		gpu::texture found = set ? meshes_picture_found ( drawer, stock::name ( set->picture ), one.shown ) : gpu::texture ( );
+
+		key [ MESH_MATERIAL_PICTURES + p ] = found.value ? found.value : drawer.white.value;
+
+	}
+
+	if ( look.painted.value && look.painted_version == from.version && stock::bytes_equal ( key, look.painted_pictures, sizeof ( key ) ) )
+		return look.painted;
+
+	for ( int32_t p = 0; p < MESH_MATERIAL_PICTURES + from.program.pictures.count ( ); p++ ) {
+
+		gpu::texture one;
+
+		one.value = key [ p ];
+		items [ count ].slot = p < MESH_MATERIAL_PICTURES ? shaders_binding ( seen, names [ p ] ) : from.program.pictures [ p - MESH_MATERIAL_PICTURES ].binding;
+		items [ count++ ].picture = gpu::texture_view ( drawer.on, one );
+
+	}
+
+	items [ count ].slot = shaders_binding ( seen, "mesh_picture_filter" );
+	items [ count++ ].filter = drawer.picture_filter;
+	items [ count ].slot = shaders_binding ( seen, "mesh_material" );
+	items [ count ].data = look.values;
+	items [ count++ ].size = MATERIALS_VALUE_BYTES;
+
+	if ( from.program.value_bytes > 0 ) {
+
+		items [ count ].slot = from.program.value_binding;
+		items [ count ].data = look.paint_values;
+		items [ count++ ].size = from.program.value_bytes;
+
+	}
+
+	gpu::bind_set_destroy ( drawer.on, look.painted );
+	look.painted = gpu::bind_set_make ( drawer.on, from.layout, items, count );
+	look.painted_version = from.version;
+	stock::bytes_copy ( look.painted_pictures, key, sizeof ( key ) );
+
+	return look.painted;
+
+}

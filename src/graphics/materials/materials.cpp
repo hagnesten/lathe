@@ -55,7 +55,7 @@ int32_t graphics::materials_file ( mesh_drawer& drawer, stock::name path ) {
 
 }
 
-void graphics::materials_fill ( const mesh_drawer& drawer, material_slot& made ) {
+void graphics::materials_fill ( mesh_drawer& drawer, material_slot& made ) {
 
 	made.files.clear ( );
 	made.problem = stock::text ( );
@@ -64,6 +64,31 @@ void graphics::materials_fill ( const mesh_drawer& drawer, material_slot& made )
 
 	for ( int32_t p = 0; p < MATERIAL_PICTURES; p++ )
 		made.pictures [ p ] = made.failed ? stock::name ( ) : stock::name ( made.look.pictures [ p ] );
+
+	made.paint = made.failed ? -1 : paints_file ( drawer, made.look.code );
+
+}
+
+bool graphics::materials_same ( const mesh_drawer& drawer, const material_slot& one, const models::material& look ) {
+
+	material_values before;
+	material_values after;
+	stock::list < uint8_t > painted_before;
+	stock::list < uint8_t > painted_after;
+
+	materials_values ( one.look, before );
+	materials_values ( look, after );
+
+	if ( !( one.look.code == look.code ) || !stock::bytes_equal ( &before, &after, MATERIALS_VALUE_BYTES ) )
+		return false;
+
+	if ( one.paint < 0 )
+		return true;
+
+	paints_values ( drawer.paints [ one.paint ].program, one.look, painted_before );
+	paints_values ( drawer.paints [ one.paint ].program, look, painted_after );
+
+	return painted_before.count ( ) == 0 || stock::bytes_equal ( painted_before.data ( ), painted_after.data ( ), painted_before.count ( ) );
 
 }
 
@@ -75,29 +100,42 @@ void graphics::materials_show ( mesh_drawer& drawer, stock::name path, const mod
 		return;
 
 	material_slot& one = drawer.looks [ at ];
-	material_values before;
-	material_values after;
 
-	materials_values ( one.look, before );
-	materials_values ( look, after );
-	one.sent = one.sent && stock::bytes_equal ( &before, &after, MATERIALS_VALUE_BYTES );
+	one.sent = one.sent && materials_same ( drawer, one, look );
 	one.look = look;
+	one.paint = paints_file ( drawer, look.code );
 
 	for ( int32_t p = 0; p < MATERIAL_PICTURES; p++ )
 		one.pictures [ p ] = stock::name ( look.pictures [ p ] );
 
 }
 
-const graphics::material_slot* graphics::materials_find ( const mesh_drawer& drawer, stock::name path ) {
+int32_t graphics::materials_at ( const mesh_drawer& drawer, stock::name path ) {
 
 	if ( path.empty ( ) )
-		return nullptr;
+		return -1;
 
-	for ( const material_slot& one : drawer.looks )
-		if ( one.path == path )
-			return one.failed || !one.sent ? nullptr : &one;
+	for ( int32_t i = 0; i < drawer.looks.count ( ); i++ )
+		if ( drawer.looks [ i ].path == path )
+			return drawer.looks [ i ].failed || !drawer.looks [ i ].sent ? -1 : i;
 
-	return nullptr;
+	return -1;
+
+}
+
+const graphics::material_slot* graphics::materials_find ( const mesh_drawer& drawer, stock::name path ) {
+
+	int32_t at = materials_at ( drawer, path );
+
+	return at < 0 ? nullptr : &drawer.looks [ at ];
+
+}
+
+int32_t graphics::materials_paint ( const mesh_drawer& drawer, stock::name path ) {
+
+	const material_slot* look = materials_find ( drawer, path );
+
+	return look && look->paint >= 0 && drawer.paints [ look->paint ].pixel.value ? look->paint : -1;
 
 }
 
@@ -113,6 +151,22 @@ void graphics::materials_gather ( mesh_drawer& drawer ) {
 		for ( int32_t p = 0; p < MATERIAL_PICTURES; p++ )
 			meshes_picture_file ( drawer, one.pictures [ p ], materials_shows ( p ) );
 
+	for ( const material_slot& one : drawer.looks ) {
+
+		if ( one.paint < 0 )
+			continue;
+
+		for ( const paint_picture& picture : drawer.paints [ one.paint ].program.pictures ) {
+
+			const models::material_knob* set = models::material_knob_find ( one.look, picture.name );
+
+			if ( set )
+				meshes_picture_file ( drawer, stock::name ( set->picture ), picture.shown );
+
+		}
+
+	}
+
 }
 
 bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
@@ -127,7 +181,25 @@ bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		material_values values;
 
 		materials_values ( one.look, values );
-		one.sent = materials_send ( drawer, list, values, one.values );
+		one.sent = materials_send ( drawer, list, &values, MATERIALS_VALUE_BYTES, one.values );
+
+		if ( one.paint >= 0 && drawer.paints [ one.paint ].program.value_bytes > 0 ) {
+
+			paints_values ( drawer.paints [ one.paint ].program, one.look, drawer.paint_bytes );
+
+			if ( one.paint_room != drawer.paint_bytes.count ( ) ) {
+
+				gpu::buffer_destroy ( drawer.on, one.paint_values );
+				one.paint_values = gpu::buffer ( );
+				one.paint_room = drawer.paint_bytes.count ( );
+				one.painted_version = 0;
+
+			}
+
+			one.sent = materials_send ( drawer, list, drawer.paint_bytes.data ( ), drawer.paint_bytes.count ( ), one.paint_values ) && one.sent;
+
+		}
+
 		fine = fine && one.sent;
 
 	}
@@ -136,20 +208,20 @@ bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 }
 
-bool graphics::materials_send ( mesh_drawer& drawer, gpu::commands list, const material_values& from, gpu::buffer& into ) {
+bool graphics::materials_send ( mesh_drawer& drawer, gpu::commands list, const void* from, int32_t size, gpu::buffer& into ) {
 
 	if ( !into.value ) {
 
 		gpu::buffer_desc desc;
 
-		desc.size = MATERIALS_VALUE_BYTES;
+		desc.size = size;
 		desc.uses = GPU_BUFFER_UNIFORM | GPU_BUFFER_COPY_TARGET;
 		desc.name = "material values";
 		into = gpu::buffer_make ( drawer.on, desc );
 
 	}
 
-	return into.value && gpu::upload_to_buffer ( list, into, 0, &from, MATERIALS_VALUE_BYTES );
+	return into.value && gpu::upload_to_buffer ( list, into, 0, from, size );
 
 }
 
@@ -167,14 +239,24 @@ int32_t graphics::materials_reload ( mesh_drawer& drawer, const stock::text& pat
 
 	}
 
-	return done;
+	int32_t painted = paints_reload ( drawer, path );
+
+	for ( material_slot& one : drawer.looks )
+		one.sent = one.sent && ( painted == 0 || one.paint < 0 );
+
+	return done + painted;
 
 }
 
 void graphics::materials_end ( mesh_drawer& drawer ) {
 
-	for ( const material_slot& one : drawer.looks )
+	for ( const material_slot& one : drawer.looks ) {
+
 		gpu::buffer_destroy ( drawer.on, one.values );
+		gpu::buffer_destroy ( drawer.on, one.paint_values );
+		gpu::bind_set_destroy ( drawer.on, one.painted );
+
+	}
 
 	gpu::buffer_destroy ( drawer.on, drawer.plain_values );
 
@@ -201,7 +283,9 @@ int32_t graphics::materials_sides ( const mesh_drawer& drawer, const mesh_item& 
 
 }
 
-gpu::bind_set graphics::materials_set ( mesh_drawer& drawer, const material_slot& from, bool casters_only ) {
+gpu::bind_set graphics::materials_set ( mesh_drawer& drawer, stock::name path, bool casters_only ) {
+
+	material_slot& from = drawer.looks [ materials_at ( drawer, path ) ];
 
 	const gpu::texture plain [ MESH_MATERIAL_PICTURES ] = { drawer.white, drawer.flat, drawer.white, drawer.white, drawer.white };
 	gpu::texture pictures [ MESH_MATERIAL_PICTURES ];
@@ -215,13 +299,19 @@ gpu::bind_set graphics::materials_set ( mesh_drawer& drawer, const material_slot
 
 	}
 
+	if ( !casters_only && materials_paint ( drawer, path ) >= 0 )
+		return paints_set ( drawer, from, pictures );
+
 	return casters_only ? shadows_material ( drawer, pictures [ 0 ], from.values ) : meshes_material_set ( drawer, pictures, from.values );
 
 }
 
-bool graphics::materials_sets ( mesh_drawer& drawer, const solid_batch& of, bool casters_only, stock::list < gpu::bind_set >& out ) {
+bool graphics::materials_sets ( mesh_drawer& drawer, const solid_batch& of, bool casters_only ) {
+
+	stock::list < gpu::bind_set >& out = drawer.kept_looks;
 
 	out.clear ( );
+	drawer.kept_pipelines.clear ( );
 
 	for ( int32_t m = 0; m < stock::max ( of.materials.count ( ), 1 ); m++ ) {
 
@@ -230,12 +320,14 @@ bool graphics::materials_sets ( mesh_drawer& drawer, const solid_batch& of, bool
 		if ( look && look->look.blend != models::material_blend::SOLID ) {
 
 			out.push ( gpu::bind_set ( ) );
+			drawer.kept_pipelines.push ( gpu::pipeline ( ) );
 
 			continue;
 
 		}
 
-		out.push ( look ? materials_set ( drawer, *look, casters_only ) : meshes_plain_set ( drawer, casters_only ) );
+		out.push ( look ? materials_set ( drawer, look->path, casters_only ) : meshes_plain_set ( drawer, casters_only ) );
+		drawer.kept_pipelines.push ( casters_only ? drawer.standing.shadow : paints_take ( drawer, look ? materials_paint ( drawer, look->path ) : -1, drawer.standing.mesh ) );
 
 		if ( !out.back ( ).value )
 			return false;

@@ -376,7 +376,7 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 	if ( eye )
 		stock::bytes_copy ( data + 16, eye, 16 );
 
-	bool fine = plain.value && ( !standing || materials_sets ( drawer, *standing, true, drawer.kept_looks ) );
+	bool fine = plain.value && ( !standing || materials_sets ( drawer, *standing, true ) );
 
 	if ( fine && standing ) {
 
@@ -387,6 +387,7 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 		kept.points = drawer.points;
 		kept.indices = drawer.indices;
 		kept.materials = &drawer.kept_looks;
+		kept.pipelines = &drawer.kept_pipelines;
 		kept.origin = origin;
 		kept.eye = data + 16;
 		kept.pixels_high = pixels_high;

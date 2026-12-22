@@ -1,0 +1,103 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "gpu/resources/resources.h"
+#include "gpu/pipelines/pipelines.h"
+#include "gpu/device/device.h"
+#include "graphics/sampling/sampling.h"
+#include "models/materials/materials.h"
+#include "shade/program/program.h"
+
+#define PAINTS_MOST 256
+#define PAINTS_PICTURES_MOST 8
+#define PAINTS_VALUE_BYTES_MOST 1024
+#define PAINTS_CODE_BYTES_MOST 262144
+#define PAINTS_SURFACE "built-in surface.shade"
+
+namespace graphics {
+
+	struct mesh_drawer;
+
+	struct material_slot;
+
+	extern const char* const paints_surface_source;
+
+	extern const char* const paints_plain_source;
+
+	struct paint_knob {
+
+		stock::text name;
+		int32_t offset = 0;
+		int32_t count = 0;
+		bool color = false;
+
+	};
+
+	struct paint_picture {
+
+		stock::text name;
+		int32_t binding = 0;
+		bool shown = true;
+
+	};
+
+	struct paint_program {
+
+		stock::text root;
+		stock::text code;
+		stock::list < stock::text > files;
+		stock::list < stock::text > names;
+		stock::list < paint_knob > knobs;
+		stock::list < paint_picture > pictures;
+		int32_t value_bytes = 0;
+		int32_t value_binding = -1;
+		shade::result made;
+		stock::text problem;
+
+	};
+
+	struct paint_pipeline {
+
+		const sampled_pipeline* plain = nullptr;
+		sampled_pipeline own;
+
+	};
+
+	struct paint_slot {
+
+		paint_program program;
+		gpu::shader pixel;
+		gpu::bind_layout layout;
+		stock::list < paint_pipeline > pipelines;
+		uint64_t version = 0;
+		stock::text problem;
+
+	};
+
+	bool paints_read ( void* context, const char* name, const char* from, stock::text& path, stock::text& source );
+
+	bool paints_learn ( paint_program& into );
+
+	bool paints_compile ( const stock::text& root, const stock::text& code, paint_program& out );
+
+	int32_t paints_file ( mesh_drawer& drawer, const stock::text& code );
+
+	void paints_fill ( mesh_drawer& drawer, paint_slot& made );
+
+	void paints_drop ( mesh_drawer& drawer, paint_slot& from );
+
+	int32_t paints_reload ( mesh_drawer& drawer, const stock::text& path );
+
+	void paints_end ( mesh_drawer& drawer );
+
+	void paints_values ( const paint_program& of, const models::material& look, stock::list < uint8_t >& out );
+
+	gpu::pipeline paints_take ( mesh_drawer& drawer, int32_t paint, sampled_pipeline& plain );
+
+	bool paints_use ( mesh_drawer& drawer, gpu::commands list, int32_t paint, sampled_pipeline& plain );
+
+	gpu::bind_set paints_set ( mesh_drawer& drawer, material_slot& look, const gpu::texture* pictures );
+
+}

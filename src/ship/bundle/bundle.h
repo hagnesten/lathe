@@ -66,7 +66,7 @@ namespace ship {
 
 	void ship_scene_files ( const stock::text& scene, stock::list < stock::text >& out );
 
-	void ship_material ( const stock::text& file, stock::list < stock::text >& named );
+	void ship_material ( const stock::text& content, const stock::text& file, stock::list < stock::text >& named );
 
 	bool ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result );
 

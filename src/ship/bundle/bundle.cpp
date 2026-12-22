@@ -4,6 +4,7 @@
 #include "code/build/driver/driver.h"
 #include "models/loading/loading.h"
 #include "animation/skeletal/carrying/carrying.h"
+#include "graphics/paints/paints.h"
 #include "models/materials/materials.h"
 #include "maps/loading/loading.h"
 #include "content/cooking/serving/serving.h"
@@ -379,7 +380,7 @@ bool ship::ship_strings ( const ship_request& asked, game_manifest& game, ship_r
 
 }
 
-void ship::ship_material ( const stock::text& file, stock::list < stock::text >& named ) {
+void ship::ship_material ( const stock::text& content, const stock::text& file, stock::list < stock::text >& named ) {
 
 	stock::list < uint8_t > bytes;
 	models::material made;
@@ -394,6 +395,19 @@ void ship::ship_material ( const stock::text& file, stock::list < stock::text >&
 	for ( const stock::text& picture : made.pictures )
 		if ( !picture.empty ( ) && named.find ( picture ) < 0 )
 			named.push ( picture );
+
+	graphics::paint_program paint;
+
+	if ( !made.code.empty ( ) )
+		graphics::paints_compile ( content, made.code, paint );
+
+	for ( const stock::text& code : paint.names )
+		if ( named.find ( code ) < 0 )
+			named.push ( code );
+
+	for ( const models::material_knob& one : made.knobs )
+		if ( !one.picture.empty ( ) && named.find ( one.picture ) < 0 )
+			named.push ( one.picture );
 
 }
 
@@ -435,7 +449,7 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 			return false;
 
 		if ( content::kinds_of ( relative ) == content::asset_kind::MATERIAL )
-			ship_material ( from, named );
+			ship_material ( asked.content, from, named );
 
 		stock::list < stock::text > beside;
 

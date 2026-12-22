@@ -298,6 +298,7 @@
     <ClCompile Include="src\graphics\materials\materials.cpp" />
     <ClCompile Include="src\graphics\meshes\meshes.cpp" />
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
+    <ClCompile Include="src\graphics\paints\paints.cpp" />
     <ClCompile Include="src\graphics\panels\panels.cpp" />
     <ClCompile Include="src\graphics\pictures\pictures.cpp" />
     <ClCompile Include="src\graphics\post\post.cpp" />
@@ -1698,6 +1699,7 @@
     <ClInclude Include="src\graphics\materials\materials.h" />
     <ClInclude Include="src\graphics\meshes\meshes.h" />
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
+    <ClInclude Include="src\graphics\paints\paints.h" />
     <ClInclude Include="src\graphics\panels\panels.h" />
     <ClInclude Include="src\graphics\pictures\pictures.h" />
     <ClInclude Include="src\graphics\post\post.h" />

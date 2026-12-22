@@ -80,11 +80,11 @@ namespace graphics {
 		gpu::buffer indices;
 		gpu::bind_set lamps;
 		const stock::list < gpu::bind_set >* materials = nullptr;
+		const stock::list < gpu::pipeline >* pipelines = nullptr;
 		const double* origin = nullptr;
 		const float* eye = nullptr;
 		float pixels_high = 0.0f;
 		bool shadow = false;
-		int32_t samples = 1;
 
 	};
 

@@ -453,6 +453,87 @@ void tests::materials_match_on_the_graphics_card ( check& report ) {
 
 }
 
+void tests::materials_are_painted_by_code ( check& report ) {
+
+	materials_case one;
+	const uint8_t dark [ 4 ] = { 0, 0, 0, 255 };
+	const uint8_t light [ 4 ] = { 255, 255, 255, 255 };
+	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	const char* code = "import \"parts.shade\";\n[material] uniform stripes {\n\tfloat3 stripe_color;\n\tfloat wide;\n}\n[material] texture2d where_data;\nsurface paint ( surface made, surface_place at ) {\n\tfloat on = step ( wide_of ( stripes.wide ), at.world.x ) * sample ( where_data, mesh_picture_filter, at.uv ).r;\n\tmade.color.rgb = lerp ( made.color.rgb, stripes.stripe_color, on );\n\treturn made;\n}\n";
+	const char* square = "v -0.5 -0.5 0\nv 0.5 -0.5 0\nv 0.5 0.5 0\nv -0.5 0.5 0\nvt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\nvn 0 0 1\nf 1/1/1 2/2/1 3/3/1 4/4/1\n";
+	stock::list < uint8_t > pixels;
+	world::world game;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_write ( one, "stripes.shade", code ) && materials_write ( one, "parts.shade", "float wide_of ( float given ) { return given * 0.5; }\n" ) && materials_picture ( one, "where.tga", "bbba", dark, light ) && materials_write ( one, "one.material", "lathe material 1\ncolor 1 0 0 1\ncode \"stripes.shade\"\nset stripe_color 0 0.5 1\nset wide 0.0\nset where_data \"where.tga\"\n" ) && materials_write ( one, "square.obj", square );
+
+	one.items.push ( materials_pane ( "one.material", 2.0f, 0.0f ) );
+	report.expect ( written, "the code, its picture and the material are written" );
+
+	for ( int32_t kind = 0; written && kind < 3; kind++ ) {
+
+		const char* kinds [ 3 ] = { "a mesh", "a model file", "a mesh of the world" };
+		stock::writer said;
+
+		if ( kind == 1 )
+			one.items [ 0 ].file = stock::name ( "square.obj" );
+
+		if ( kind == 2 ) {
+
+			one.items.clear ( );
+			world::world_start ( game );
+			materials_kept ( game, "one.material", 0.0f, white );
+			play::solids_gather ( game, one.kept );
+
+		}
+
+		if ( !materials_draw ( report, on, one, pixels ) )
+			break;
+
+		said.add ( kinds [ kind ] ).add ( " is red on the left, striped where code and picture both say so, and red at the right end, each mixed with 1/32 of the next texel:" );
+
+		for ( int32_t x = 8; x < MATERIALS_TEST_SIZE; x += 16 )
+			materials_say_a_pixel ( pixels, x, said );
+
+		report.expect ( materials_near ( pixels, 8, 255, 0, 0, 2 ) && materials_near ( pixels, 24, 255, 0, 0, 2 ) && materials_near ( pixels, 40, 49, 126, 251, 2 ) && materials_near ( pixels, 56, 251, 19, 49, 2 ), said.get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::materials_say_what_is_wrong_with_code ( check& report ) {
+
+	materials_case one;
+	graphics::paint_program read;
+	const char* codes [ 5 ] [ 2 ] = {
+		{ "surface paint ( surface made, surface_place at ) {\n\treturn mad;\n}\n", "code.shade, line 2: " },
+		{ "float4 other ( ) { return float4 ( 1 ); }\n", "code.shade: " },
+		{ "[material] uniform a { int steps; }\nsurface paint ( surface made, surface_place at ) {\n\tmade.metal = float ( a.steps );\n\treturn made;\n}\n", "code.shade: steps must be a float, float2, float3 or float4" },
+		{ "[pass] uniform a { float much; }\nsurface paint ( surface made, surface_place at ) {\n\tmade.metal = a.much;\n\treturn made;\n}\n", "code.shade: a must be a [material] uniform or a [material] texture2d" },
+		{ "import \"gone.shade\";\nsurface paint ( surface made, surface_place at ) { return made; }\n", "code.shade, line 1: gone.shade could not be read" }
+	};
+
+	if ( !materials_begin ( report, one ) )
+		return;
+
+	for ( const auto& code : codes ) {
+
+		bool fine = materials_write ( one, "code.shade", code [ 0 ] ) && graphics::paints_compile ( one.root, stock::text ( "code.shade" ), read );
+
+		report.expect ( !fine && read.problem.starts ( code [ 1 ] ), read.problem.get ( ) );
+
+	}
+
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::materials_tests ( suite& into ) {
 
 	into.add ( "materials_files_read_and_write_the_same", materials_files_read_and_write_the_same );
@@ -463,5 +544,7 @@ void tests::materials_tests ( suite& into ) {
 	into.add ( "materials_cut_holes_in_shadows_too", materials_cut_holes_in_shadows_too );
 	into.add ( "materials_change_when_their_file_does", materials_change_when_their_file_does );
 	into.add ( "materials_match_on_the_graphics_card", materials_match_on_the_graphics_card );
+	into.add ( "materials_are_painted_by_code", materials_are_painted_by_code );
+	into.add ( "materials_say_what_is_wrong_with_code", materials_say_what_is_wrong_with_code );
 
 }
