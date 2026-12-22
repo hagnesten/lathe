@@ -169,7 +169,11 @@ int32_t code::expressions_shared_type ( translation& t, const operand& yes, cons
 		bool discard = t.discard;
 
 		t.discard = true;
-		shared = expressions_shared_scalar ( t, bitfields_promoted ( t, yes ), bitfields_promoted ( t, no ) );
+
+		operand first = bitfields_promoted ( t, yes );
+		operand second = bitfields_promoted ( t, no );
+
+		shared = expressions_shared_scalar ( t, first, second );
 		t.discard = discard;
 
 	}
