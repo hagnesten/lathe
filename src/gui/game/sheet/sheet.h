@@ -62,6 +62,14 @@ namespace gui {
 
 	bool sheet_line ( const stock::lines_document& document, int32_t line, sheet& out, int32_t& current, stock::text& problem );
 
+	bool sheet_fit_line ( const stock::lines_document& document, int32_t line, stage_fit& out, bool& known, stock::text& problem );
+
+	bool sheet_font_line ( const stock::lines_document& document, int32_t line, sheet& out, bool& known, stock::text& problem );
+
+	bool sheet_look_line ( const stock::lines_document& document, int32_t line, theme& out, bool& known, stock::text& problem );
+
+	bool sheet_class_open ( const stock::lines_document& document, int32_t line, sheet& out, int32_t& current, stock::text& problem );
+
 	bool sheet_class_line ( const stock::lines_document& document, int32_t line, sheet& out, skin& into, stock::text& problem );
 
 	bool sheet_steer_line ( const stock::lines_document& document, int32_t line, sheet_steer& out, bool& known, stock::text& problem );

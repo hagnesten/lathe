@@ -47,7 +47,6 @@ bool gui::sheet_read ( const char* letters, int32_t size, sheet& out, stock::tex
 bool gui::sheet_line ( const stock::lines_document& document, int32_t line, sheet& out, int32_t& current, stock::text& problem ) {
 
 	const char* first = sheet_word ( document, line, 0 );
-	int32_t count = stock::lines_tokens ( document, line );
 
 	if ( !first ) {
 
@@ -56,6 +55,43 @@ bool gui::sheet_line ( const stock::lines_document& document, int32_t line, shee
 		return false;
 
 	}
+
+	bool known = false;
+	bool good = sheet_fit_line ( document, line, out.fit, known, problem );
+
+	if ( !known )
+		good = sheet_font_line ( document, line, out, known, problem );
+
+	if ( !known )
+		good = sheet_look_line ( document, line, out.look, known, problem );
+
+	if ( !known )
+		good = sheet_steer_line ( document, line, out.steer, known, problem );
+
+	if ( known )
+		return good;
+
+	if ( stock::equal ( first, "class" ) )
+		return sheet_class_open ( document, line, out, current, problem );
+
+	if ( current < 0 ) {
+
+		problem = stock::text ( stock::writer ( ).add ( first ).add ( " is not a style setting, or it belongs to a class and comes before the first one" ).get ( ) );
+
+		return false;
+
+	}
+
+	return sheet_class_line ( document, line, out, out.skins [ current ], problem );
+
+}
+
+bool gui::sheet_fit_line ( const stock::lines_document& document, int32_t line, stage_fit& out, bool& known, stock::text& problem ) {
+
+	const char* first = sheet_word ( document, line, 0 );
+	int32_t count = stock::lines_tokens ( document, line );
+
+	known = true;
 
 	if ( stock::equal ( first, "screen" ) ) {
 
@@ -67,7 +103,7 @@ bool gui::sheet_line ( const stock::lines_document& document, int32_t line, shee
 
 		}
 
-		return sheet_number ( document, line, 1, 1.0f, SHEET_SCREEN_MOST, out.fit.reference_width, problem ) && sheet_number ( document, line, 2, 1.0f, SHEET_SCREEN_MOST, out.fit.reference_height, problem );
+		return sheet_number ( document, line, 1, 1.0f, SHEET_SCREEN_MOST, out.reference_width, problem ) && sheet_number ( document, line, 2, 1.0f, SHEET_SCREEN_MOST, out.reference_height, problem );
 
 	}
 
@@ -83,7 +119,7 @@ bool gui::sheet_line ( const stock::lines_document& document, int32_t line, shee
 
 		}
 
-		return sheet_number ( document, line, 1, 0.0f, match ? 1.0f : 0.5f, match ? out.fit.match : out.fit.safe, problem );
+		return sheet_number ( document, line, 1, 0.0f, match ? 1.0f : 0.5f, match ? out.match : out.safe, problem );
 
 	}
 
@@ -98,51 +134,69 @@ bool gui::sheet_line ( const stock::lines_document& document, int32_t line, shee
 		}
 
 		for ( int32_t i = 0; i < 4; i++ )
-			if ( !sheet_number ( document, line, i + 1, 0.0f, SHEET_SCREEN_MOST, out.fit.insets [ i ], problem ) )
+			if ( !sheet_number ( document, line, i + 1, 0.0f, SHEET_SCREEN_MOST, out.insets [ i ], problem ) )
 				return false;
 
 		return true;
 
 	}
 
-	if ( stock::equal ( first, "font" ) && count == 3 ) {
+	known = false;
 
-		const char* name = sheet_word ( document, line, 1 );
-		const stock::lines_token* path = stock::lines_token_at ( document, line, 2 );
+	return true;
 
-		if ( !name || !path || path->kind != stock::lines_kind::TEXT || path->text_size <= 0 ) {
+}
 
-			problem = stock::text ( "font takes a name and a path in quotes" );
+bool gui::sheet_font_line ( const stock::lines_document& document, int32_t line, sheet& out, bool& known, stock::text& problem ) {
 
-			return false;
+	known = stock::lines_word_is ( document, line, 0, "font" ) && stock::lines_tokens ( document, line ) == 3;
 
-		}
-
-		if ( sheet_font_find ( out, name ) >= 0 ) {
-
-			problem = stock::text ( stock::writer ( ).add ( "the font " ).add ( name ).add ( " is named twice" ).get ( ) );
-
-			return false;
-
-		}
-
-		if ( out.fonts.count ( ) >= SHEET_FONTS_MOST ) {
-
-			problem = stock::text ( stock::writer ( ).add ( "a style sheet holds at most " ).number ( SHEET_FONTS_MOST ).add ( " fonts" ).get ( ) );
-
-			return false;
-
-		}
-
-		sheet_font made;
-
-		made.name = stock::text ( name );
-		made.path = stock::text ( stock::lines_letters ( document, path ), path->text_size );
-		out.fonts.push ( stock::move ( made ) );
-
+	if ( !known )
 		return true;
 
+	const char* name = sheet_word ( document, line, 1 );
+	const stock::lines_token* path = stock::lines_token_at ( document, line, 2 );
+
+	if ( !name || !path || path->kind != stock::lines_kind::TEXT || path->text_size <= 0 ) {
+
+		problem = stock::text ( "font takes a name and a path in quotes" );
+
+		return false;
+
 	}
+
+	if ( sheet_font_find ( out, name ) >= 0 ) {
+
+		problem = stock::text ( stock::writer ( ).add ( "the font " ).add ( name ).add ( " is named twice" ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( out.fonts.count ( ) >= SHEET_FONTS_MOST ) {
+
+		problem = stock::text ( stock::writer ( ).add ( "a style sheet holds at most " ).number ( SHEET_FONTS_MOST ).add ( " fonts" ).get ( ) );
+
+		return false;
+
+	}
+
+	sheet_font made;
+
+	made.name = stock::text ( name );
+	made.path = stock::text ( stock::lines_letters ( document, path ), path->text_size );
+	out.fonts.push ( stock::move ( made ) );
+
+	return true;
+
+}
+
+bool gui::sheet_look_line ( const stock::lines_document& document, int32_t line, theme& out, bool& known, stock::text& problem ) {
+
+	const char* first = sheet_word ( document, line, 0 );
+	int32_t count = stock::lines_tokens ( document, line );
+
+	known = true;
 
 	if ( stock::equal ( first, "tone" ) ) {
 
@@ -171,8 +225,8 @@ bool gui::sheet_line ( const stock::lines_document& document, int32_t line, shee
 
 		}
 
-		skin_resolve ( out.look, color, rgba );
-		style_set ( out.look, static_cast < tone > ( which ), rgba [ 0 ], rgba [ 1 ], rgba [ 2 ], rgba [ 3 ] );
+		skin_resolve ( out, color, rgba );
+		style_set ( out, static_cast < tone > ( which ), rgba [ 0 ], rgba [ 1 ], rgba [ 2 ], rgba [ 3 ] );
 
 		return true;
 
@@ -191,57 +245,43 @@ bool gui::sheet_line ( const stock::lines_document& document, int32_t line, shee
 
 		}
 
-		return sheet_number ( document, line, 2, which < 2 ? 1.0f : 0.0f, SHEET_SIZE_MOST, *sheet_size_slot ( out.look, which ), problem );
+		return sheet_number ( document, line, 2, which < 2 ? 1.0f : 0.0f, SHEET_SIZE_MOST, *sheet_size_slot ( out, which ), problem );
 
 	}
 
-	bool known = false;
+	known = false;
 
-	if ( !sheet_steer_line ( document, line, out.steer, known, problem ) )
-		return false;
+	return true;
 
-	if ( known )
-		return true;
+}
 
-	if ( stock::equal ( first, "class" ) ) {
+bool gui::sheet_class_open ( const stock::lines_document& document, int32_t line, sheet& out, int32_t& current, stock::text& problem ) {
 
-		const char* name = sheet_word ( document, line, 1 );
+	const char* name = sheet_word ( document, line, 1 );
 
-		if ( !name || count != 2 ) {
+	if ( !name || stock::lines_tokens ( document, line ) != 2 ) {
 
-			problem = stock::text ( "class takes one name" );
-
-			return false;
-
-		}
-
-		if ( skin_find ( out.skins, name ) >= 0 ) {
-
-			problem = stock::text ( stock::writer ( ).add ( "the class " ).add ( name ).add ( " is named twice" ).get ( ) );
-
-			return false;
-
-		}
-
-		skin made;
-
-		made.name = stock::text ( name );
-		out.skins.push ( stock::move ( made ) );
-		current = out.skins.count ( ) - 1;
-
-		return true;
-
-	}
-
-	if ( current < 0 ) {
-
-		problem = stock::text ( stock::writer ( ).add ( first ).add ( " is not a style setting, or it belongs to a class and comes before the first one" ).get ( ) );
+		problem = stock::text ( "class takes one name" );
 
 		return false;
 
 	}
 
-	return sheet_class_line ( document, line, out, out.skins [ current ], problem );
+	if ( skin_find ( out.skins, name ) >= 0 ) {
+
+		problem = stock::text ( stock::writer ( ).add ( "the class " ).add ( name ).add ( " is named twice" ).get ( ) );
+
+		return false;
+
+	}
+
+	skin made;
+
+	made.name = stock::text ( name );
+	out.skins.push ( stock::move ( made ) );
+	current = out.skins.count ( ) - 1;
+
+	return true;
 
 }
 
