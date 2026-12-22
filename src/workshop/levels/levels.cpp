@@ -316,6 +316,7 @@ bool workshop::levels_ints ( levels_run& run, const maps::map_layer& layer, uint
 		run.tile_maps++;
 
 	return made.fine;
+
 }
 
 bool workshop::levels_image ( levels_run& run, const maps::map_layer& layer, uint64_t holder, double z, int32_t& order ) {
@@ -348,6 +349,7 @@ bool workshop::levels_image ( levels_run& run, const maps::map_layer& layer, uin
 	made.place ( "position.value", layer.offset_x / run.pixels + wide * 0.5, -layer.offset_y / run.pixels - high * 0.5, z );
 	made.text ( "sprite_2d.picture", relative ).pair ( "sprite_2d.size", wide, high ).set ( "sprite_2d.color", tint.get ( ) );
 	made.under ( holder, order++ );
+
 	if ( !made.fine )
 		return false;
 
@@ -408,6 +410,7 @@ bool workshop::levels_object ( levels_run& run, const maps::map_object& object, 
 		made.bytes ( "object_2d.points", bytes );
 
 	}
+
 	int32_t set = object.shape == maps::map_shape::TILE ? maps::map_tileset_of ( map, object.gid ) : -1;
 	stock::text picture;
 
@@ -426,6 +429,7 @@ bool workshop::levels_object ( levels_run& run, const maps::map_object& object, 
 
 	if ( !made.under ( holder, order ).fine )
 		return false;
+
 	if ( !object.kind.empty ( ) && journal_type ( doc, object.kind.get ( ) ) >= 0 && !world::world_has ( *doc.in, journal_entity ( doc, id ), journal_type ( doc, object.kind.get ( ) ) ) && !journal_add ( doc, id, object.kind.get ( ) ) )
 		run.unapplied++;
 

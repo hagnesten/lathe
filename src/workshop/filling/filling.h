@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "stock/math/vectors/vectors.h"
 #include "stock/strings/text/text.h"
 #include "workshop/journal/journal.h"
 
@@ -27,7 +28,13 @@ namespace workshop {
 
 		entity_filler& pair ( const char* path, double x, double y );
 
+		entity_filler& pair ( const char* path, float x, float y );
+
 		entity_filler& place ( const char* path, double x, double y, double z );
+
+		entity_filler& place ( const char* path, const stock::vector3& value );
+
+		entity_filler& link ( const char* path, uint64_t value );
 
 		entity_filler& truth ( const char* path, bool value );
 

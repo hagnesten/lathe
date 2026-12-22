@@ -49,9 +49,27 @@ workshop::entity_filler& workshop::entity_filler::pair ( const char* path, doubl
 
 }
 
+workshop::entity_filler& workshop::entity_filler::pair ( const char* path, float x, float y ) {
+
+	return set ( path, stock::writer ( ).real ( x ).letter ( ' ' ).real ( y ).get ( ) );
+
+}
+
 workshop::entity_filler& workshop::entity_filler::place ( const char* path, double x, double y, double z ) {
 
 	return set ( path, stock::writer ( ).real ( x ).letter ( ' ' ).real ( y ).letter ( ' ' ).real ( z ).get ( ) );
+
+}
+
+workshop::entity_filler& workshop::entity_filler::place ( const char* path, const stock::vector3& value ) {
+
+	return set ( path, stock::writer ( ).real ( value.x ).letter ( ' ' ).real ( value.y ).letter ( ' ' ).real ( value.z ).get ( ) );
+
+}
+
+workshop::entity_filler& workshop::entity_filler::link ( const char* path, uint64_t value ) {
+
+	return set ( path, stock::writer ( ).letter ( '@' ).natural ( value ).get ( ) );
 
 }
 

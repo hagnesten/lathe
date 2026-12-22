@@ -77,6 +77,7 @@ void workshop::previewing_register ( action_registry& registry ) {
 	};
 
 	actions_rows ( registry, rows );
+
 }
 
 void workshop::previewing_place ( previewing_state& kept, const project* game, float x, float y, float width, float height ) {

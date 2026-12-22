@@ -117,6 +117,7 @@ bool workshop::sheets_flipbook ( document& doc, uint64_t id, const image::asepri
 	made.truth ( "flipbook.loop", clip.loop ).truth ( "flipbook.playing", true ).number ( "sprite_2d.frame", clip.first );
 
 	return made.fine;
+
 }
 
 bool workshop::sheets_create ( action_context& at, const action_values& given, action_result& out ) {
@@ -181,6 +182,7 @@ bool workshop::sheets_create ( action_context& at, const action_values& given, a
 	made.number ( "sprite_2d.columns", sheet.columns ).number ( "sprite_2d.rows", sheet.rows );
 
 	bool fine = made.fine && sheets_flipbook ( *at.doc, id, clip );
+
 	if ( fine && parent )
 		fine = journal_move ( *at.doc, id, parent, 0 );
 

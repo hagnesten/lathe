@@ -1,4 +1,5 @@
 #include "workshop/rigging/rigging.h"
+#include "workshop/filling/filling.h"
 #include "world/cells/cells.h"
 #include "workshop/journal/journal.h"
 #include "workshop/naming/naming.h"
@@ -158,28 +159,24 @@ world::entity workshop::rigging_entity ( action_context& at, const action_values
 
 bool workshop::rigging_bone_make ( document& doc, uint64_t parent, const char* name, double x, double y, double angle, double length, uint64_t& id ) {
 
-	stock::writer place;
-	stock::writer turn;
-	stock::writer span;
-	stock::writer rest;
-
 	id = journal_create ( doc );
-	place.real ( x ).letter ( ' ' ).real ( y ).add ( " 0" );
-	turn.real ( angle );
-	span.real ( stock::max ( length, 0.0 ) );
-	rest.real ( x ).letter ( ' ' ).real ( y );
 
-	if ( !journal_set ( doc, id, "name.value", actions_quoted ( stock::text ( name ? name : "Bone" ) ).get ( ) ) )
+	entity_filler made ( doc, id );
+
+	if ( !made.text ( "name.value", stock::text ( name ? name : "Bone" ) ).fine )
 		return false;
 
 	world::entity holder = parent ? journal_entity ( doc, parent ) : world::entity ( );
 	const world::entity* children = nullptr;
 	int32_t order = holder.valid ( ) ? world::hierarchy_children ( *doc.in, holder, children ) : 0;
 
-	if ( parent && !journal_move ( doc, id, parent, order ) )
+	if ( parent && !made.under ( parent, order ).fine )
 		return false;
 
-	return journal_set ( doc, id, "position.value", place.get ( ) ) && journal_set ( doc, id, "rotation_2d.angle", turn.get ( ) ) && journal_set ( doc, id, "bone_2d.length", span.get ( ) ) && journal_set ( doc, id, "bone_2d.rest_position", rest.get ( ) ) && journal_set ( doc, id, "bone_2d.rest_angle", turn.get ( ) );
+	made.place ( "position.value", x, y, 0.0 ).real ( "rotation_2d.angle", angle );
+	made.real ( "bone_2d.length", stock::max ( length, 0.0 ) ).pair ( "bone_2d.rest_position", x, y ).real ( "bone_2d.rest_angle", angle );
+
+	return made.fine;
 
 }
 
@@ -410,14 +407,17 @@ bool workshop::rigging_ik_create ( action_context& at, const action_values& give
 
 		const world::entity* children = nullptr;
 		int32_t order = holder.valid ( ) ? world::hierarchy_children ( in, holder, children ) : 0;
-		stock::writer place;
-		stock::writer named;
 
-		place.real ( local_x ).letter ( ' ' ).real ( local_y ).add ( " 0" );
-		named.add ( naming_title ( in, bone ) ).add ( " target" );
 		target = journal_create ( *at.doc );
 
-		if ( !journal_set ( *at.doc, target, "name.value", actions_quoted ( stock::text ( named.get ( ) ) ).get ( ) ) || ( holder.valid ( ) && !journal_move ( *at.doc, target, world::scene_key ( in, holder ), order ) ) || !journal_set ( *at.doc, target, "position.value", place.get ( ) ) ) {
+		entity_filler made ( *at.doc, target );
+
+		made.text ( "name.value", stock::writer ( ).add ( naming_title ( in, bone ) ).add ( " target" ).take ( ) );
+
+		if ( holder.valid ( ) )
+			made.under ( world::scene_key ( in, holder ), order );
+
+		if ( !made.place ( "position.value", local_x, local_y, 0.0 ).fine ) {
 
 			out.message = at.doc->problem;
 
@@ -427,13 +427,7 @@ bool workshop::rigging_ik_create ( action_context& at, const action_values& give
 
 	}
 
-	stock::writer link;
-	stock::writer length;
-
-	link.letter ( '@' ).natural ( target );
-	length.number ( ccd ? chain : 2 );
-
-	if ( !journal_set ( *at.doc, id, "ik_2d.target", link.get ( ) ) || !journal_set ( *at.doc, id, "ik_2d.kind", ccd ? "1" : "0" ) || !journal_set ( *at.doc, id, "ik_2d.chain", length.get ( ) ) ) {
+	if ( !entity_filler ( *at.doc, id ).link ( "ik_2d.target", target ).set ( "ik_2d.kind", ccd ? "1" : "0" ).number ( "ik_2d.chain", ccd ? chain : 2 ).fine ) {
 
 		out.message = at.doc->problem;
 
@@ -441,7 +435,7 @@ bool workshop::rigging_ik_create ( action_context& at, const action_values& give
 
 	}
 
-	out.value = stock::text ( link.get ( ) );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( target ).take ( );
 	out.message = stock::writer ( ).add ( naming_title ( in, bone ) ).add ( ccd ? " reaches with CCD for " : " reaches as a limb for " ).add ( naming_title ( in, journal_entity ( *at.doc, target ) ) ).take ( );
 
 	return true;
@@ -473,17 +467,14 @@ bool workshop::rigging_rest ( action_context& at, const action_values& given, ac
 		animation::bone_shape shape;
 		uint64_t key = world::scene_key ( in, bone );
 		lathe::position at_rest;
-		stock::writer place;
-		stock::writer turn;
-		stock::writer size;
+		entity_filler made ( *at.doc, key );
 
 		animation::bones_read ( in, bone, shape );
 		world::cells_read ( in, bone, in.types.position, at_rest );
-		place.real ( shape.rest_position [ 0 ] ).letter ( ' ' ).real ( shape.rest_position [ 1 ] ).letter ( ' ' ).real ( static_cast < float > ( at_rest.value.z ) );
-		turn.real ( shape.rest_angle );
-		size.real ( shape.rest_scale [ 0 ] ).letter ( ' ' ).real ( shape.rest_scale [ 1 ] ).add ( " 1" );
+		made.place ( "position.value", { shape.rest_position [ 0 ], shape.rest_position [ 1 ], static_cast < float > ( at_rest.value.z ) } );
+		made.real ( "rotation_2d.angle", shape.rest_angle ).place ( "scale.value", { shape.rest_scale [ 0 ], shape.rest_scale [ 1 ], 1.0f } );
 
-		if ( !journal_set ( *at.doc, key, "position.value", place.get ( ) ) || !journal_set ( *at.doc, key, "rotation_2d.angle", turn.get ( ) ) || !journal_set ( *at.doc, key, "scale.value", size.get ( ) ) ) {
+		if ( !made.fine ) {
 
 			out.message = at.doc->problem;
 

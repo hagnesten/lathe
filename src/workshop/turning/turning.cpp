@@ -499,6 +499,7 @@ void workshop::turning_register ( action_registry& registry ) {
 	};
 
 	actions_rows ( registry, rows );
+
 }
 
 bool workshop::turning_open ( action_context& at, const action_values& given, action_result& out ) {
@@ -693,12 +694,12 @@ bool workshop::turning_use ( action_context& at, const action_values& given, act
 
 	made.text ( "sprite_2d.picture", content::turned_output ( path, TURNED_COLOR ) ).text ( "sprite_2d.normals", content::turned_output ( path, TURNED_NORMALS ) );
 	made.number ( "sprite_2d.columns", sheet.columns ).number ( "sprite_2d.rows", sheet.rows );
-	made.set ( "sprite_2d.size", stock::writer ( ).real ( meters ).letter ( ' ' ).real ( meters ).get ( ) );
-	made.set ( "sprite_2d.pivot", stock::writer ( ).real ( sheet.pivot [ 0 ] ).letter ( ' ' ).real ( sheet.pivot [ 1 ] ).get ( ) );
+	made.pair ( "sprite_2d.size", meters, meters ).pair ( "sprite_2d.pivot", sheet.pivot [ 0 ], sheet.pivot [ 1 ] );
 	made.number ( "sprite_2d.frame", first ).number ( "flipbook.first", first ).number ( "flipbook.count", sheet.made [ row ].frames ).real ( "flipbook.rate", sheet.rate );
 
 	if ( made.fine && world::world_has ( *at.doc->in, journal_entity ( *at.doc, id ), at.doc->in->types.flat_3d ) )
 		made.text ( "depth_3d.picture", content::turned_output ( path, TURNED_DEPTH ) ).real ( "depth_3d.near", sheet.near ).real ( "depth_3d.far", sheet.far );
+
 	if ( !made.fine ) {
 
 		out.message = stock::text ( "the entity could not take the sheet" );

@@ -1,4 +1,5 @@
 #include "workshop/flattening/flattening.h"
+#include "workshop/filling/filling.h"
 #include "workshop/playing/playing.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
@@ -85,6 +86,7 @@ void workshop::flattening_register ( action_registry& registry ) {
 	};
 
 	actions_rows ( registry, rows );
+
 }
 
 bool workshop::flattening_depth ( action_context& at, const action_values& given, action_result& out ) {
@@ -102,15 +104,17 @@ bool workshop::flattening_depth ( action_context& at, const action_values& given
 
 	}
 
-	bool fine = journal_set ( *at.doc, id, "depth_3d.picture", actions_quoted ( stock::text ( given.get ( "path" ) ) ).get ( ) );
+	entity_filler made ( *at.doc, id );
+
+	made.text ( "depth_3d.picture", stock::text ( given.get ( "path" ) ) );
 
 	for ( const char* name : numbers )
-		fine = fine && journal_set ( *at.doc, id, stock::writer ( ).add ( "depth_3d." ).add ( name ).get ( ), stock::writer ( ).real ( playing_real ( given.get ( name ) ) ).get ( ) );
+		made.real ( stock::writer ( ).add ( "depth_3d." ).add ( name ).get ( ), playing_real ( given.get ( name ) ) );
 
 	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
 	out.message = stock::writer ( ).add ( "its pixels stand from " ).add ( given.get ( "near" ) ).add ( " to " ).add ( given.get ( "far" ) ).add ( " m behind its plane" ).take ( );
 
-	return fine;
+	return made.fine;
 
 }
 
@@ -186,13 +190,7 @@ bool workshop::flattening_hold ( action_context& at, const action_values& given,
 
 	}
 
-	stock::writer first;
-	stock::writer second;
-
-	first.real ( across.x ).letter ( ' ' ).real ( across.y ).letter ( ' ' ).real ( across.z );
-	second.real ( up.x ).letter ( ' ' ).real ( up.y ).letter ( ' ' ).real ( up.z );
-
-	if ( !journal_set ( *at.doc, id, "plane_3d.across", first.get ( ) ) || !journal_set ( *at.doc, id, "plane_3d.up", second.get ( ) ) )
+	if ( !entity_filler ( *at.doc, id ).place ( "plane_3d.across", across ).place ( "plane_3d.up", up ).fine )
 		return false;
 
 	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
@@ -332,15 +330,7 @@ bool workshop::flattening_turn_stopped ( action_context& at, world::entity level
 
 	play::flat_view view = play::silhouettes_view ( settings.turn );
 	uint64_t id = world::scene_key ( in, level );
-	stock::writer turn;
-	stock::writer right;
-	stock::writer toward;
-
-	turn.real ( settings.turn );
-	right.real ( view.right.x ).letter ( ' ' ).real ( view.right.y ).letter ( ' ' ).real ( view.right.z );
-	toward.real ( view.toward.x ).letter ( ' ' ).real ( view.toward.y ).letter ( ' ' ).real ( view.toward.z );
-
-	bool fine = journal_set ( *at.doc, id, "flatten_3d.turn", turn.get ( ) ) && journal_set ( *at.doc, id, "flatten_3d.right", right.get ( ) ) && journal_set ( *at.doc, id, "flatten_3d.toward", toward.get ( ) );
+	bool fine = entity_filler ( *at.doc, id ).real ( "flatten_3d.turn", settings.turn ).place ( "flatten_3d.right", view.right ).place ( "flatten_3d.toward", view.toward ).fine;
 	world::entity camera = play::flatten_camera ( in, level );
 
 	if ( fine && camera.valid ( ) && !world::hierarchy_parent ( in, camera ).valid ( ) ) {
@@ -361,14 +351,9 @@ bool workshop::flattening_turn_stopped ( action_context& at, world::entity level
 
 		}
 
-		stock::writer position;
-
-		position.real ( where.x ).letter ( ' ' ).real ( where.y ).letter ( ' ' ).real ( where.z );
 		rotation.real ( yaw.x ).letter ( ' ' ).real ( yaw.y ).letter ( ' ' ).real ( yaw.z ).letter ( ' ' ).real ( yaw.w );
 
-		uint64_t eye = world::scene_key ( in, camera );
-
-		fine = journal_set ( *at.doc, eye, "rotation.value", rotation.get ( ) ) && journal_set ( *at.doc, eye, "position.value", position.get ( ) );
+		fine = entity_filler ( *at.doc, world::scene_key ( in, camera ) ).set ( "rotation.value", rotation.get ( ) ).place ( "position.value", where.x, where.y, where.z ).fine;
 
 	}
 
