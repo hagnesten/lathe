@@ -141,6 +141,7 @@ void code::watch_loop ( void* given ) {
 
 			forced = watch.forced;
 			fresh = watch.fresh;
+			watch.building = forced;
 			watch.forced = false;
 			watch.fresh = false;
 
