@@ -34,6 +34,10 @@ namespace tests {
 
 	void inspector_lists_machine_parameters_by_name ( check& report );
 
+	int32_t inspector_rows ( const workshop::shell& shell, float& least, float& most );
+
+	void inspector_rows_are_one_height_and_brief_in_play ( check& report );
+
 	void hand_edited_machines_are_read_again ( check& report );
 
 	void machining_tests ( suite& into );

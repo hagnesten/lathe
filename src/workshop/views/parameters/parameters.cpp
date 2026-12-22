@@ -2,6 +2,7 @@
 #include "workshop/views/inspector/inspector.h"
 #include "play/characters/characters.h"
 #include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/floating/floating.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/check/check.h"
 #include "gui/widgets/number/number.h"
@@ -11,15 +12,12 @@
 
 void workshop::views_parameters ( shell& made, const world::world& in, world::entity one, stock::text& pending ) {
 
-	gui::context& ui = made.ui;
 	play::character_work read;
 
 	if ( !play::characters_work_read ( in, one, read ) || !read.made || read.made->parameters.empty ( ) )
 		return;
 
-	int32_t title = gui::label ( ui, made.chosen.count ( ) > 1 ? "Select one character to see its parameters" : "Parameters", gui::tone::TEXT_DIM );
-
-	ui.nodes [ title ].inset = PAINT_ARROW + made.look.space_small;
+	views_parameters_title ( made, made.chosen.count ( ) > 1 ? "Select one character to see its parameters" : "Parameters" );
 
 	if ( made.chosen.count ( ) > 1 )
 		return;
@@ -42,6 +40,19 @@ void workshop::views_parameters ( shell& made, const world::world& in, world::en
 
 }
 
+void workshop::views_parameters_title ( shell& made, const char* words ) {
+
+	gui::context& ui = made.ui;
+	int32_t row = gui::row ( ui, "parameters title", made.look.space );
+	int32_t title = gui::label ( ui, words, gui::tone::TEXT_DIM );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::size ( ui, row, 0.0f, made.look.control_height );
+	ui.nodes [ title ].inset = PAINT_ARROW + made.look.space_small;
+	gui::end ( ui );
+
+}
+
 void workshop::views_parameters_row ( shell& made, const value_row& shown, stock::text& pending ) {
 
 	gui::context& ui = made.ui;
@@ -59,7 +70,17 @@ void workshop::views_parameters_row ( shell& made, const value_row& shown, stock
 
 	if ( made.play.playing ) {
 
-		gui::grow ( ui, gui::label ( ui, shown.trigger ? shown.value != 0.0f ? "set" : "not set" : words.get ( ), gui::tone::TEXT, shown.index ), 1.0f );
+		stock::list < stock::text > parts;
+
+		parts.push ( stock::text ( shown.trigger ? shown.value != 0.0f ? "set" : "not set" : words.get ( ) ) );
+
+		stock::text brief = views_inspector_brief ( parts );
+		int32_t value = gui::label ( ui, brief.get ( ), gui::tone::TEXT, shown.index );
+
+		gui::grow ( ui, value, 1.0f );
+
+		if ( !( brief == parts [ 0 ] ) )
+			gui::tip ( ui, value, parts [ 0 ].get ( ) );
 
 	} else if ( shown.trigger ) {
 

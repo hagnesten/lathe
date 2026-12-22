@@ -21,6 +21,8 @@ namespace workshop {
 
 	void views_parameters ( shell& made, const world::world& in, world::entity one, stock::text& pending );
 
+	void views_parameters_title ( shell& made, const char* words );
+
 	void views_parameters_row ( shell& made, const value_row& shown, stock::text& pending );
 
 }

@@ -202,6 +202,9 @@ void workshop::views_inspector ( shell& made ) {
 
 			key.add ( record.name ).letter ( '.' ).add ( field.name );
 
+			if ( style != INSPECTOR_GRADIENT )
+				gui::size ( ui, row, 0.0f, made.look.control_height );
+
 			if ( differs && style != INSPECTOR_NUMBERS )
 				shown = stock::text ( INSPECTOR_MIXED );
 
@@ -245,7 +248,14 @@ void workshop::views_inspector ( shell& made ) {
 
 				}
 
-				gui::grow ( ui, gui::label ( ui, shown.get ( ) ), 1.0f );
+				stock::text brief = style == INSPECTOR_NUMBERS && !whole ? views_inspector_brief ( parts ) : shown;
+				int32_t value = gui::label ( ui, brief.get ( ) );
+
+				gui::grow ( ui, value, 1.0f );
+				gui::keep_start ( ui, value );
+
+				if ( !( brief == shown ) )
+					gui::tip ( ui, value, shown.get ( ) );
 
 			} else if ( style == INSPECTOR_CHECK ) {
 
@@ -547,6 +557,28 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, const wor
 		}
 
 	}
+
+}
+
+stock::text workshop::views_inspector_brief ( const stock::list < stock::text >& parts ) {
+
+	stock::writer out;
+
+	for ( int32_t i = 0; i < parts.count ( ); i++ ) {
+
+		double value = 0.0;
+
+		if ( i > 0 )
+			out.letter ( ' ' );
+
+		if ( gui::number_read ( parts [ i ], value ) )
+			out.real ( stock::round ( value * INSPECTOR_BRIEF ) / INSPECTOR_BRIEF );
+		else
+			out.add ( parts [ i ] );
+
+	}
+
+	return out.take ( );
 
 }
 

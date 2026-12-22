@@ -5,6 +5,7 @@
 #include "workshop/views/cues/cues.h"
 #include "workshop/views/motion/motion.h"
 #include "workshop/views/spread/spread.h"
+#include "workshop/views/inspector/inspector.h"
 #include "workshop/machining/machining.h"
 #include "animation/skeletal/poses/poses.h"
 #include "animation/skeletal/shelf/shelf.h"
@@ -703,6 +704,79 @@ void tests::inspector_lists_machine_parameters_by_name ( check& report ) {
 
 }
 
+int32_t tests::inspector_rows ( const workshop::shell& shell, float& least, float& most ) {
+
+	int32_t count = 0;
+
+	least = 1000.0f;
+	most = 0.0f;
+
+	for ( const gui::node& one : shell.ui.nodes ) {
+
+		bool title = one.words == "Parameters";
+
+		if ( one.kind != gui::node_kind::TEXT || one.parent < 0 || !( one.want_width == INSPECTOR_NAME_WIDTH || title ) )
+			continue;
+
+		least = stock::min ( least, shell.ui.nodes [ one.parent ].height );
+		most = stock::max ( most, shell.ui.nodes [ one.parent ].height );
+		count++;
+
+	}
+
+	return count;
+
+}
+
+void tests::inspector_rows_are_one_height_and_brief_in_play ( check& report ) {
+
+	figures_bench made;
+	workshop::shell shell;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	float least = 0.0f;
+	float most = 0.0f;
+
+	if ( !figures_bench_open ( report, made ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	figures_act ( made, stock::writer ( ).add ( "character_create id=@" ).natural ( made.hero ).get ( ) );
+	figures_act ( made, stock::writer ( ).add ( "machine_create path=hero.machine id=@" ).natural ( made.hero ).get ( ) );
+	figures_act ( made, "machine_parameter_add path=hero.machine name=pace value=1.5" );
+	figures_act ( made, "machine_gesture_add path=hero.machine name=Swing clip=Walk" );
+	figures_act ( made, stock::writer ( ).add ( "component_add id=@" ).natural ( made.hero ).add ( " type=gesture_3d" ).get ( ) );
+	figures_act ( made, stock::writer ( ).add ( "field_set id=@" ).natural ( made.hero ).add ( " field=position.value values=\"-1.1804185886867344 0.0 1.9905286245043\"" ).get ( ) );
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( shell, &made.bench.doc, made.registry, made.at, &font, true );
+	shell.selected = made.hero;
+	shell.chosen.push ( made.hero );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+
+	int32_t rows = inspector_rows ( shell, least, most );
+
+	report.expect ( rows > 20 && least == shell.look.control_height && most == least, stock::writer ( ).number ( rows ).add ( " rows are all as tall as a field: " ).real ( least ).add ( " to " ).real ( most ).get ( ) );
+	shell.play.in = &made.bench.game;
+	shell.play.playing = true;
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	rows = inspector_rows ( shell, least, most );
+	report.expect ( rows > 20 && least == shell.look.control_height && most == least, stock::writer ( ).add ( "and so are " ).number ( rows ).add ( " in play: " ).real ( least ).add ( " to " ).real ( most ).get ( ) );
+
+	const gui::node* place = shell_node ( shell, gui::node_kind::TEXT, "-1.18 0.0 1.991" );
+
+	report.expect ( place && place->tip.find ( "-1.1804185886867344" ) >= 0, "a playing position shows three decimals and has every digit in its tip" );
+	shell.play.playing = false;
+	shell.play.in = nullptr;
+	figures_bench_close ( made );
+
+}
+
 void tests::hand_edited_machines_are_read_again ( check& report ) {
 
 	figures_bench made;
@@ -750,6 +824,7 @@ void tests::machining_tests ( suite& into ) {
 	into.add ( "spread_view_moves_clips_and_tries_values", spread_view_moves_clips_and_tries_values );
 	into.add ( "state_machine_view_follows_the_playing_character", state_machine_view_follows_the_playing_character );
 	into.add ( "inspector_lists_machine_parameters_by_name", inspector_lists_machine_parameters_by_name );
+	into.add ( "inspector_rows_are_one_height_and_brief_in_play", inspector_rows_are_one_height_and_brief_in_play );
 	into.add ( "hand_edited_machines_are_read_again", hand_edited_machines_are_read_again );
 
 }

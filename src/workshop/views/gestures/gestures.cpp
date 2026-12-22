@@ -421,6 +421,7 @@ void workshop::views_gestures_side ( shell& made, const animation::machine& show
 
 	uint64_t character = made.play.playing ? views_machine_character ( made ) : 0;
 
+	gui::size ( ui, gui::space ( ui, "gesture buttons gap", 0.0f ), 0.0f, made.look.space_small );
 	gui::row ( ui, "gesture buttons", made.look.space_small );
 
 	if ( character && gui::button ( ui, "Play", GESTURES_LABELS ) ) {
@@ -537,6 +538,7 @@ void workshop::views_gestures_section ( shell& made, const animation::machine& s
 	for ( const animation::machine_section& one : gesture.sections )
 		names.push ( one.name );
 
+	gui::size ( ui, gui::space ( ui, "gesture section gap", 0.0f ), 0.0f, made.look.space_small );
 	gui::label ( ui, "Section" );
 
 	if ( views_gestures_field ( made, "Name", section.name.get ( ), held, 10, typed ) && !typed.empty ( ) )
@@ -575,6 +577,7 @@ void workshop::views_gestures_section ( shell& made, const animation::machine& s
 
 	gui::grow ( ui, place, 1.0f );
 	gui::end ( ui );
+	gui::size ( ui, gui::space ( ui, "gesture section buttons gap", 0.0f ), 0.0f, made.look.space_small );
 	gui::row ( ui, "gesture section buttons", made.look.space_small );
 
 	if ( character && !made.play.playing && gui::button ( ui, "Preview", GESTURES_LABELS + 1 ) )

@@ -16,6 +16,7 @@
 #define INSPECTOR_MIXED "\xe2\x80\x94"
 #define INSPECTOR_PARTS_MOST 16
 #define INSPECTOR_STEP 0.01
+#define INSPECTOR_BRIEF 1000.0
 
 namespace workshop {
 
@@ -28,6 +29,8 @@ namespace workshop {
 	bool views_inspector_shared ( const shell& made, const world::world& in, int32_t type );
 
 	bool views_inspector_mixed ( const shell& made, const world::world& in, int32_t type, const world::field_record& field, const stock::text& shown, bool* mixed );
+
+	stock::text views_inspector_brief ( const stock::list < stock::text >& parts );
 
 	stock::text views_inspector_picking ( const shell& made, const char* key );
 

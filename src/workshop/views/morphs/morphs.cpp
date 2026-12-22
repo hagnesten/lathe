@@ -2,13 +2,10 @@
 #include "workshop/views/parameters/parameters.h"
 #include "play/characters/characters.h"
 #include "world/cells/cells.h"
-#include "gui/widgets/label/label.h"
-#include "gui/paint/paint.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::views_morphs ( shell& made, const world::world& in, world::entity one, stock::text& pending ) {
 
-	gui::context& ui = made.ui;
 	const animation::shelf_model* model = play::characters_model ( in, one );
 	bool many = made.chosen.count ( ) > 1;
 	bool any = model && !model->failed && !model->bones.morphs.empty ( );
@@ -17,9 +14,7 @@ void workshop::views_morphs ( shell& made, const world::world& in, world::entity
 	if ( !world::cells_read ( in, one, in.types.morph_3d, kept ) )
 		return;
 
-	int32_t title = gui::label ( ui, many ? "Select one model to see its morph targets" : any ? "Targets" : "The model has no morph targets", gui::tone::TEXT_DIM );
-
-	ui.nodes [ title ].inset = PAINT_ARROW + made.look.space_small;
+	views_parameters_title ( made, many ? "Select one model to see its morph targets" : any ? "Targets" : "The model has no morph targets" );
 
 	if ( many || !any )
 		return;
