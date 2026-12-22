@@ -1,5 +1,6 @@
 #include "content/packs/mounting/mounting.h"
 #include "content/cooking/serving/serving.h"
+#include "content/following/following.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
 
@@ -132,6 +133,11 @@ void content::mounting_entries ( const stock::text& root, stock::list < billet_e
 
 os::file_error content::mounting_load ( const stock::text& path, stock::list < uint8_t >& out ) {
 
+	stock::text loose;
+
+	if ( following_place ( path, loose ) )
+		return serving_load ( loose, out );
+
 	os::read_hold hold ( mounting_now.lock );
 	const billet* from = nullptr;
 	const billet_entry* found = mounting_find ( path, from );
@@ -144,6 +150,11 @@ os::file_error content::mounting_load ( const stock::text& path, stock::list < u
 }
 
 os::file_error content::mounting_size ( const stock::text& path, int64_t& out ) {
+
+	stock::text loose;
+
+	if ( following_place ( path, loose ) )
+		return os::file_size ( loose, out );
 
 	os::read_hold hold ( mounting_now.lock );
 	const billet* from = nullptr;
@@ -167,6 +178,11 @@ bool content::mounting_exists ( const stock::text& path ) {
 }
 
 bool content::mounting_holds ( const stock::text& path ) {
+
+	stock::text loose;
+
+	if ( following_place ( path, loose ) )
+		return false;
 
 	os::read_hold hold ( mounting_now.lock );
 	const billet* from = nullptr;

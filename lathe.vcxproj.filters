@@ -778,6 +778,9 @@
     <Filter Include="src\content\database">
       <UniqueIdentifier>{7D5153AF-193A-48BE-7898-6BB6C3B82049}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\following">
+      <UniqueIdentifier>{9EF0A194-BC9B-8AF9-5CA2-E7A138409B61}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\ids">
       <UniqueIdentifier>{2803A3F3-068D-70BC-B697-15C30D804686}</UniqueIdentifier>
     </Filter>
@@ -2749,6 +2752,9 @@
     <Filter Include="src\program\shipping">
       <UniqueIdentifier>{00226614-C0C2-F790-E53D-3609B530EA6C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\tailing">
+      <UniqueIdentifier>{D4149B00-E7DA-910A-E8E9-29470F772A90}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\triangle">
       <UniqueIdentifier>{C9DBE514-EBA6-6133-2BC8-F57274D536D0}</UniqueIdentifier>
     </Filter>
@@ -4531,6 +4537,9 @@
     <Filter Include="src\tests\tables_text_tests">
       <UniqueIdentifier>{50EF2D41-DD0C-324B-5FA2-C550ECFC0911}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\tailing_tests">
+      <UniqueIdentifier>{0162EDBD-869D-9701-ECF5-6B6BDB400F0A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\takes_tests">
       <UniqueIdentifier>{B300B798-8967-93C6-3C2D-18081C0742C4}</UniqueIdentifier>
     </Filter>
@@ -6155,6 +6164,9 @@
     </ClCompile>
     <ClCompile Include="src\content\database\database.cpp">
       <Filter>src\content\database</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\following\following.cpp">
+      <Filter>src\content\following</Filter>
     </ClCompile>
     <ClCompile Include="src\content\ids\ids.cpp">
       <Filter>src\content\ids</Filter>
@@ -7830,6 +7842,9 @@
     <ClCompile Include="src\program\shipping\shipping.cpp">
       <Filter>src\program\shipping</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\tailing\tailing.cpp">
+      <Filter>src\program\tailing</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\triangle\triangle.cpp">
       <Filter>src\program\triangle</Filter>
     </ClCompile>
@@ -9456,6 +9471,9 @@
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp">
       <Filter>src\tests\tables_text_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\tailing_tests\tailing_tests.cpp">
+      <Filter>src\tests\tailing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\takes_tests\takes_tests.cpp">
       <Filter>src\tests\takes_tests</Filter>
     </ClCompile>
@@ -11011,6 +11029,9 @@
     </ClInclude>
     <ClInclude Include="src\content\database\database.h">
       <Filter>src\content\database</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\following\following.h">
+      <Filter>src\content\following</Filter>
     </ClInclude>
     <ClInclude Include="src\content\ids\ids.h">
       <Filter>src\content\ids</Filter>
@@ -12764,6 +12785,9 @@
     <ClInclude Include="src\program\shipping\shipping.h">
       <Filter>src\program\shipping</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\tailing\tailing.h">
+      <Filter>src\program\tailing</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\triangle\triangle.h">
       <Filter>src\program\triangle</Filter>
     </ClInclude>
@@ -14437,6 +14461,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h">
       <Filter>src\tests\tables_text_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tailing_tests\tailing_tests.h">
+      <Filter>src\tests\tailing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\takes_tests\takes_tests.h">
       <Filter>src\tests\takes_tests</Filter>

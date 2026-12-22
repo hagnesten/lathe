@@ -1532,6 +1532,11 @@ void tests::interface_strings_load_from_the_game_and_switch ( check& report ) {
 
 	report.expect ( switched.fine && switched.message == "the game speaks Fran\xC3\xA7" "ais (fr)" && play.stage.languages.current == gui::strings_table ( play.stage.languages, "fr" ), "the game_language action switches it from the editor, MCP or the console" );
 	report.expect ( !refused.fine && refused.message.find ( "it has en, fr" ) >= 0, refused.message.get ( ) );
+	os::file_remove ( stock::path_join ( root, "strings/broken.strings" ) );
+	report.expect ( play::interface_strings_poll ( play.stage, 1 ) && play.stage.strings_problem.empty ( ) && play.stage.languages.tables [ play.stage.languages.current ].code == "fr", "a table that changed on disk is read again, and the game goes on in the language it was switched to" );
+	report.expect ( !play::interface_strings_poll ( play.stage, INTERFACE_POLL * 2 ), "with nothing changed, nothing is read" );
+	build_write ( root, "strings/fr.strings", "lathe strings 1\nstr" );
+	report.expect ( !play::interface_strings_poll ( play.stage, INTERFACE_POLL * 4 ) && play.stage.languages.tables.count ( ) == 2 && play.stage.strings_problem.starts ( "fr.strings" ), "a table caught half written keeps the ones before" );
 	report.expect ( os::folder_remove_tree ( root ) == os::file_error::NONE, "the test folder is removed" );
 
 }

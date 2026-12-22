@@ -256,6 +256,7 @@
     <ClCompile Include="src\content\cooking\serving\serving.cpp" />
     <ClCompile Include="src\content\cooking\sounds\sounds.cpp" />
     <ClCompile Include="src\content\database\database.cpp" />
+    <ClCompile Include="src\content\following\following.cpp" />
     <ClCompile Include="src\content\ids\ids.cpp" />
     <ClCompile Include="src\content\importing\importing.cpp" />
     <ClCompile Include="src\content\intake\intake.cpp" />
@@ -814,6 +815,7 @@
     <ClCompile Include="src\program\serving\serving.cpp" />
     <ClCompile Include="src\program\shading\shading.cpp" />
     <ClCompile Include="src\program\shipping\shipping.cpp" />
+    <ClCompile Include="src\program\tailing\tailing.cpp" />
     <ClCompile Include="src\program\triangle\triangle.cpp" />
     <ClCompile Include="src\shade\calls\calls.cpp" />
     <ClCompile Include="src\shade\checker\checker.cpp" />
@@ -1356,6 +1358,7 @@
     <ClCompile Include="src\tests\system_names_tests\system_names_tests.cpp" />
     <ClCompile Include="src\tests\tabbing_tests\tabbing_tests.cpp" />
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
+    <ClCompile Include="src\tests\tailing_tests\tailing_tests.cpp" />
     <ClCompile Include="src\tests\takes_tests\takes_tests.cpp" />
     <ClCompile Include="src\tests\taking_tests\taking_tests.cpp" />
     <ClCompile Include="src\tests\talking_tests\talking_tests.cpp" />
@@ -1876,6 +1879,7 @@
     <ClInclude Include="src\content\cooking\serving\serving.h" />
     <ClInclude Include="src\content\cooking\sounds\sounds.h" />
     <ClInclude Include="src\content\database\database.h" />
+    <ClInclude Include="src\content\following\following.h" />
     <ClInclude Include="src\content\ids\ids.h" />
     <ClInclude Include="src\content\importing\importing.h" />
     <ClInclude Include="src\content\intake\intake.h" />
@@ -2460,6 +2464,7 @@
     <ClInclude Include="src\program\serving\serving.h" />
     <ClInclude Include="src\program\shading\shading.h" />
     <ClInclude Include="src\program\shipping\shipping.h" />
+    <ClInclude Include="src\program\tailing\tailing.h" />
     <ClInclude Include="src\program\triangle\triangle.h" />
     <ClInclude Include="src\program\version\version.h" />
     <ClInclude Include="src\shade\calls\calls.h" />
@@ -3018,6 +3023,7 @@
     <ClInclude Include="src\tests\system_names_tests\system_names_tests.h" />
     <ClInclude Include="src\tests\tabbing_tests\tabbing_tests.h" />
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
+    <ClInclude Include="src\tests\tailing_tests\tailing_tests.h" />
     <ClInclude Include="src\tests\takes_tests\takes_tests.h" />
     <ClInclude Include="src\tests\taking_tests\taking_tests.h" />
     <ClInclude Include="src\tests\talking_tests\talking_tests.h" />

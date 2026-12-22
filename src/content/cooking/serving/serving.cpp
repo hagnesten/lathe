@@ -2,6 +2,7 @@
 #include "content/cooking/cache/cache.h"
 #include "content/cooking/pictures/pictures.h"
 #include "content/cooking/sounds/sounds.h"
+#include "content/following/following.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -104,7 +105,8 @@ bool content::serving_cooks ( asset_kind kind ) {
 
 bool content::serving_settled ( const stock::text& path, stock::list < settled_setting >& out ) {
 
-	stock::text whole = stock::path_normalize ( path );
+	stock::text loose;
+	stock::text whole = stock::path_normalize ( following_place ( path, loose ) ? loose : path );
 	asset_kind kind = kinds_of ( path );
 	sound_cut cut;
 	stock::text root;

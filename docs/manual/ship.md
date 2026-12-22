@@ -76,6 +76,7 @@ A Lathe program that finds a `.game` file with its own name beside it is that ga
 | `Kite.exe --join <address or code> [--password word]` | Opens the window and joins that server; `--watch` in place of `--join` only watches. `--meter` with this or `--host` shows the [connection meter](networking.md#the-connection-meter) |
 | `Kite.exe --page [port] [--rate n] [--public]` | Opens no window and serves the game as a page to [play in a web browser](networking.md#playing-in-a-web-browser) |
 | `Kite.exe --serve [--port n] [--public] [--clients n] [--password word] [--host-password word] [--identity file] [--level name] [--feed port] [--record file] [--repeat file] [--share] [--list name] [--details text] [--matches kind] [--relay address] [--ticks n]` | Runs a dedicated server with no window, as [`lathe serve`](networking.md#servers) does |
+| `Kite.exe --follow C:/games/kite/project/Kite.project` | Plays the shipped game and takes in files as they change in the game's folder ([below](#changing-files-while-a-shipped-game-runs)) |
 | `lathe --run Kite.game [--check N]` | The same from any Lathe program |
 
 The player loads the module in place, without the copy the editor makes for live code. It registers the module's types, reads the scene, and starts the play world from it as the editor's Play does.
@@ -83,3 +84,9 @@ The player loads the module in place, without the copy the editor makes for live
 What the graphics driver compiled of the game's shaders is kept in `pipelines.kept`, in a folder with the program's name in the player's settings folder (`%APPDATA%` on Windows, `~/.config` on Linux), and read at the next start, so only the first one compiles them. A file from another graphics card or driver, or a damaged one, is ignored and written anew. The editor keeps its own the same way; checks, shots and servers neither read nor write one.
 
 Before its first frame a game readies what it may draw: the code of every material in its folder or packs, on all cores, and the pipelines each one needs at the anti-aliasing of the scene's cameras, with those of liquids, sprites in depth, 2D lights and 2D skins when any of its scenes holds one. Nothing is compiled when a material is first seen in play. A camera made by game code with another `anti_aliasing` than the scene's cameras have, and a material whose blend is changed while playing, still compile when they are first drawn. Play in the editor does the same.
+
+## Changing files while a shipped game runs
+
+`--follow` names the project a shipped game was made from. Files in the game's folder then stand in for the packed ones, with their import settings, and a file saved while the game runs is read again on the next frame: pictures, models, sounds, state machines, the style sheet and its fonts, the mixer and the string tables. The console names each file. A folder shared by another PC works too, so a game on a test machine can follow the PC the art is made on. New files are found, a removed file is read from the pack again the next time it is loaded, and a file caught half written keeps what was there.
+
+The scene and the module are the shipped ones. A change to those needs a new ship, or the editor, where code swaps while the game plays ([live.md](live.md)).

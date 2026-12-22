@@ -338,6 +338,7 @@
 #include "tests/system_names_tests/system_names_tests.h"
 #include "tests/tabbing_tests/tabbing_tests.h"
 #include "tests/tables_text_tests/tables_text_tests.h"
+#include "tests/tailing_tests/tailing_tests.h"
 #include "tests/takes_tests/takes_tests.h"
 #include "tests/taking_tests/taking_tests.h"
 #include "tests/talking_tests/talking_tests.h"
@@ -732,6 +733,7 @@ void tests::areas_add ( suite& into ) {
 	system_names_tests ( into );
 	tabbing_tests ( into );
 	tables_text_tests ( into );
+	tailing_tests ( into );
 	takes_tests ( into );
 	taking_tests ( into );
 	talking_tests ( into );

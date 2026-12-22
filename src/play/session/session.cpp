@@ -573,6 +573,7 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 	if ( screen.stage ) {
 
 		interface_style_poll ( *screen.stage, os::clock_now ( ) );
+		interface_strings_poll ( *screen.stage, os::clock_now ( ) );
 		gui::stage_begin ( *screen.stage, screen.font, screen.face, width, height );
 
 	}

@@ -6,6 +6,7 @@
 #include "stock/strings/writer/writer.h"
 #include "graphics/canvas/canvas.h"
 #include "gpu/device/device.h"
+#include "program/tailing/tailing.h"
 #include "ship/player/player.h"
 
 namespace program {
@@ -41,6 +42,6 @@ namespace program {
 
 	void running_picture ( running_turn& of, graphics::canvas& paint, int32_t width, int32_t height, int64_t now );
 
-	int32_t running_window ( ship::player_state& state, int32_t frames );
+	int32_t running_window ( ship::player_state& state, int32_t frames, tailing_state& tail );
 
 }

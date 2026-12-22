@@ -98,6 +98,8 @@ namespace gui {
 		stock::text strings_folder;
 		stock::text strings_language;
 		stock::text strings_problem;
+		uint64_t strings_stamp = 0;
+		int64_t strings_checked = 0;
 		bool traced = true;
 		stock::list < stage_trace > traces;
 		stock::list < int32_t > trace_open;

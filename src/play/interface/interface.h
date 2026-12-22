@@ -26,7 +26,7 @@ namespace play {
 
 	bool interface_style_read ( gui::stage& on );
 
-	uint64_t interface_fonts_stamp ( const stock::list < stock::text >& paths );
+	uint64_t interface_files_stamp ( const stock::list < stock::text >& paths );
 
 	bool interface_fonts_load ( const stock::text& root, const gui::sheet& made, gui::stage_font* out, stock::text& why );
 
@@ -35,6 +35,10 @@ namespace play {
 	void interface_strings_load ( gui::stage& on, const stock::text& root, const stock::text& folder, const stock::text& language );
 
 	void interface_strings_want ( gui::stage& on, const stock::text& root, const stock::text& folder, const stock::text& language );
+
+	uint64_t interface_strings_stamp ( const gui::stage& on );
+
+	bool interface_strings_poll ( gui::stage& on, int64_t now );
 
 	bool interface_strings_file ( const stock::text& name );
 

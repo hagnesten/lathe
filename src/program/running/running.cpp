@@ -47,9 +47,15 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 	stock::writer out;
 	int32_t check = option_number ( arguments, "--check", 0 );
 	const char* shot = option_value ( arguments, "--shot" );
+	const char* follow = option_value ( arguments, "--follow" );
+	tailing_state tail;
 	int32_t result = 1;
 
-	if ( !ship::player_open ( *state, game, why ) ) {
+	if ( follow && !tailing_start ( tail, stock::text ( follow ), game, why ) ) {
+
+		out.add ( "cannot follow " ).add ( follow ).add ( ": " ).add ( why ).letter ( '\n' );
+
+	} else if ( !ship::player_open ( *state, game, why ) ) {
 
 		out.add ( "the game cannot start: " ).add ( why ).letter ( '\n' );
 
@@ -58,6 +64,8 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 		out.add ( why ).letter ( '\n' );
 
 	} else if ( check > 0 || shot ) {
+
+		tailing_dress ( tail, *state );
 
 		bool fine = ship::player_ticks ( *state, check, nullptr );
 
@@ -85,7 +93,8 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 	} else if ( running_online ( *state, arguments, why ) ) {
 
-		result = option_given ( arguments, "--page" ) ? paging_run ( *state, arguments ) : running_window ( *state, option_number ( arguments, "--frames", 0 ) );
+		tailing_dress ( tail, *state );
+		result = option_given ( arguments, "--page" ) ? paging_run ( *state, arguments ) : running_window ( *state, option_number ( arguments, "--frames", 0 ), tail );
 
 	} else {
 
@@ -283,7 +292,7 @@ void program::running_picture ( running_turn& of, graphics::canvas& paint, int32
 
 }
 
-int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
+int32_t program::running_window ( ship::player_state& state, int32_t frames, tailing_state& tail ) {
 
 	stock::text why;
 	stock::text program;
@@ -375,6 +384,16 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 
 		if ( quit )
 			break;
+
+		stock::text taken;
+
+		if ( tailing_frame ( tail, state, paint, taken ) > 0 ) {
+
+			stock::text line = stock::writer ( ).add ( taken ).letter ( '\n' ).take ( );
+
+			os::console_write ( line.get ( ), line.size ( ) );
+
+		}
 
 		int64_t now = os::clock_now ( );
 

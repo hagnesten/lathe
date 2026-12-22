@@ -1,5 +1,6 @@
 #include "content/packs/ranging/ranging.h"
 #include "content/cooking/serving/serving.h"
+#include "content/following/following.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
@@ -7,9 +8,11 @@
 content::mounted_range* content::ranging_open ( const stock::text& path ) {
 
 	stock::list < uint8_t > cooked;
-	int64_t size = 0;
+	stock::text loose;
+	int64_t size = -1;
+	bool followed = following_place ( path, loose );
 
-	{
+	if ( !followed ) {
 
 		os::read_hold hold ( mounting_now.lock );
 		const billet* from = nullptr;
@@ -19,7 +22,7 @@ content::mounted_range* content::ranging_open ( const stock::text& path ) {
 
 	}
 
-	if ( size < 0 && ( !serving_changes ( path ) || serving_load ( path, cooked ) != os::file_error::NONE ) )
+	if ( size < 0 && ( ( !followed && !serving_changes ( path ) ) || serving_load ( followed ? loose : path, cooked ) != os::file_error::NONE ) )
 		return nullptr;
 
 	mounted_range* made = stock::create < mounted_range > ( stock::memory_tag::ASSETS );

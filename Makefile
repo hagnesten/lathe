@@ -262,6 +262,7 @@ SOURCES = \
 	src/content/cooking/serving/serving.cpp \
 	src/content/cooking/sounds/sounds.cpp \
 	src/content/database/database.cpp \
+	src/content/following/following.cpp \
 	src/content/ids/ids.cpp \
 	src/content/importing/importing.cpp \
 	src/content/intake/intake.cpp \
@@ -846,6 +847,7 @@ SOURCES = \
 	src/program/serving/serving.cpp \
 	src/program/shading/shading.cpp \
 	src/program/shipping/shipping.cpp \
+	src/program/tailing/tailing.cpp \
 	src/program/triangle/triangle.cpp \
 	src/shade/calls/calls.cpp \
 	src/shade/checker/checker.cpp \
@@ -1388,6 +1390,7 @@ SOURCES = \
 	src/tests/system_names_tests/system_names_tests.cpp \
 	src/tests/tabbing_tests/tabbing_tests.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
+	src/tests/tailing_tests/tailing_tests.cpp \
 	src/tests/takes_tests/takes_tests.cpp \
 	src/tests/taking_tests/taking_tests.cpp \
 	src/tests/talking_tests/talking_tests.cpp \
@@ -1908,6 +1911,7 @@ HEADERS = \
 	src/content/cooking/serving/serving.h \
 	src/content/cooking/sounds/sounds.h \
 	src/content/database/database.h \
+	src/content/following/following.h \
 	src/content/ids/ids.h \
 	src/content/importing/importing.h \
 	src/content/intake/intake.h \
@@ -2505,6 +2509,7 @@ HEADERS = \
 	src/program/serving/serving.h \
 	src/program/shading/shading.h \
 	src/program/shipping/shipping.h \
+	src/program/tailing/tailing.h \
 	src/program/triangle/triangle.h \
 	src/program/version/version.h \
 	src/shade/calls/calls.h \
@@ -3063,6 +3068,7 @@ HEADERS = \
 	src/tests/system_names_tests/system_names_tests.h \
 	src/tests/tabbing_tests/tabbing_tests.h \
 	src/tests/tables_text_tests/tables_text_tests.h \
+	src/tests/tailing_tests/tailing_tests.h \
 	src/tests/takes_tests/takes_tests.h \
 	src/tests/taking_tests/taking_tests.h \
 	src/tests/talking_tests/talking_tests.h \

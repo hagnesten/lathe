@@ -145,7 +145,7 @@ bool play::interface_style_poll ( gui::stage& on, int64_t now ) {
 	os::file_modified ( on.sheet_path, stamp );
 	os::file_size ( on.sheet_path, size );
 
-	if ( stamp == on.sheet_stamp && size == on.sheet_size && interface_fonts_stamp ( on.font_paths ) == on.font_stamp )
+	if ( stamp == on.sheet_stamp && size == on.sheet_size && interface_files_stamp ( on.font_paths ) == on.font_stamp )
 		return false;
 
 	return interface_style_read ( on );
@@ -183,7 +183,7 @@ bool play::interface_style_read ( gui::stage& on ) {
 	for ( const gui::sheet_font& font : made.fonts )
 		on.font_paths.push ( stock::path_is_absolute ( font.path ) ? font.path : stock::path_join ( on.sheet_root, font.path ) );
 
-	on.font_stamp = interface_fonts_stamp ( on.font_paths );
+	on.font_stamp = interface_files_stamp ( on.font_paths );
 
 	if ( !interface_fonts_load ( on.sheet_root, made, loaded, why ) ) {
 
@@ -209,7 +209,7 @@ bool play::interface_style_read ( gui::stage& on ) {
 
 }
 
-uint64_t play::interface_fonts_stamp ( const stock::list < stock::text >& paths ) {
+uint64_t play::interface_files_stamp ( const stock::list < stock::text >& paths ) {
 
 	uint64_t mixed = 0;
 
@@ -320,6 +320,8 @@ void play::interface_strings_load ( gui::stage& on, const stock::text& root, con
 	on.strings_folder = folder;
 	on.strings_language = language;
 	on.strings_problem = stock::text ( );
+	on.strings_stamp = interface_strings_stamp ( on );
+	on.strings_checked = 0;
 
 	if ( path.empty ( ) ) {
 
@@ -393,6 +395,50 @@ void play::interface_strings_want ( gui::stage& on, const stock::text& root, con
 
 	if ( root != on.strings_root || folder != on.strings_folder || language != on.strings_language )
 		interface_strings_load ( on, root, folder, language );
+
+}
+
+uint64_t play::interface_strings_stamp ( const gui::stage& on ) {
+
+	stock::list < os::folder_entry > found;
+	stock::list < stock::text > paths;
+	stock::text path = on.strings_folder.empty ( ) ? stock::text ( ) : stock::path_is_absolute ( on.strings_folder ) ? on.strings_folder : stock::path_join ( on.strings_root, on.strings_folder );
+
+	if ( path.empty ( ) || os::folder_list ( path, found ) != os::file_error::NONE )
+		return 0;
+
+	for ( const os::folder_entry& entry : found )
+		if ( !entry.folder && interface_strings_file ( entry.name ) )
+			paths.push ( stock::path_join ( path, entry.name ) );
+
+	return interface_files_stamp ( paths );
+
+}
+
+bool play::interface_strings_poll ( gui::stage& on, int64_t now ) {
+
+	if ( on.strings_folder.empty ( ) || ( on.strings_checked != 0 && now >= on.strings_checked && now - on.strings_checked < INTERFACE_POLL ) )
+		return false;
+
+	on.strings_checked = now;
+
+	if ( interface_strings_stamp ( on ) == on.strings_stamp )
+		return false;
+
+	gui::language_set before = on.languages;
+	stock::text root = on.strings_root;
+	stock::text folder = on.strings_folder;
+	stock::text language = on.strings_language;
+
+	interface_strings_load ( on, root, folder, language );
+	on.strings_checked = now;
+
+	if ( on.strings_problem.empty ( ) || before.tables.empty ( ) )
+		return true;
+
+	on.languages = stock::move ( before );
+
+	return false;
 
 }
 

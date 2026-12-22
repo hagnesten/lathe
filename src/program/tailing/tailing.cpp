@@ -1,0 +1,164 @@
+#include "program/tailing/tailing.h"
+#include "animation/skeletal/shelf/shelf.h"
+#include "content/following/following.h"
+#include "content/holding/holding.h"
+#include "content/kinds/kinds.h"
+#include "content/packs/mounting/mounting.h"
+#include "content/settings/defaults/defaults.h"
+#include "content/settings/known/known.h"
+#include "content/sidecars/sidecars.h"
+#include "play/hearing/hearing.h"
+#include "play/interface/interface.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+#include "workshop/browsing/browsing.h"
+
+program::tailing_state::~tailing_state ( ) {
+
+	tailing_stop ( *this );
+
+}
+
+bool program::tailing_start ( tailing_state& state, const stock::text& project, const stock::text& game, stock::text& why ) {
+
+	stock::text file;
+
+	tailing_stop ( state );
+
+	if ( !workshop::project_locate ( project, file, why ) || !workshop::project_open ( file, state.from, why ) )
+		return false;
+
+	state.source = workshop::browsing_root ( state.from );
+	state.folder = stock::path_parent ( stock::path_normalize ( game ) );
+
+	if ( stock::path_normalize ( state.source ) == state.folder ) {
+
+		why = stock::text ( "the game cannot follow the folder it is in" );
+		state.folder = stock::text ( );
+
+		return false;
+
+	}
+
+	if ( state.watch.start ( state.source ) != os::file_error::NONE ) {
+
+		why = stock::writer ( ).add ( "cannot watch " ).add ( state.source ).take ( );
+		state.folder = stock::text ( );
+
+		return false;
+
+	}
+
+	state.served.open ( state.source );
+	content::following_start ( state.folder, state.source );
+
+	return true;
+
+}
+
+void program::tailing_dress ( const tailing_state& state, ship::player_state& played ) {
+
+	if ( !state.from.style.empty ( ) )
+		play::interface_style_load ( played.play.stage, state.from.folder, state.from.style );
+
+	if ( !state.from.strings.empty ( ) )
+		play::interface_strings_load ( played.play.stage, state.from.folder, state.from.strings, state.from.language );
+
+	if ( !state.from.mixer.empty ( ) )
+		played.play.hearing.mixer_file = workshop::project_path ( state.from, state.from.mixer );
+
+}
+
+int32_t program::tailing_take ( tailing_state& state, const stock::list < os::watch_event >& changes, ship::player_state& played, graphics::canvas& paint, stock::text& said ) {
+
+	stock::group < stock::text > seen;
+	int32_t done = 0;
+	stock::text first;
+
+	for ( const os::watch_event& one : changes ) {
+
+		if ( one.change == os::watch_change::REMOVED || one.change == os::watch_change::OVERFLOW )
+			continue;
+
+		stock::list < stock::text > names;
+
+		if ( stock::path_name ( one.path ) == DEFAULTS_FILE ) {
+
+			stock::list < content::billet_entry > packed;
+			stock::text beside = stock::path_parent ( one.path );
+
+			content::mounting_entries ( state.folder, packed );
+
+			for ( const content::billet_entry& entry : packed )
+				if ( content::known_has ( content::kinds_of ( entry.path ) ) && ( beside.empty ( ) || stock::path_holds ( stock::path_join ( state.folder, beside ), stock::path_join ( state.folder, entry.path ) ) ) )
+					names.push ( entry.path );
+
+		} else {
+
+			names.push ( content::sidecars_is ( one.path ) ? content::sidecars_source ( one.path ) : one.path );
+
+		}
+
+		for ( const stock::text& name : names ) {
+
+			if ( !seen.add ( name ) || !tailing_one ( state, name, played, paint ) )
+				continue;
+
+			if ( done == 0 )
+				first = stock::path_name ( name );
+
+			done++;
+
+		}
+
+	}
+
+	if ( done == 1 )
+		said = stock::writer ( ).add ( "reloaded " ).add ( first ).take ( );
+	else if ( done > 1 )
+		said = stock::writer ( ).add ( "reloaded " ).add ( first ).add ( " and " ).number ( done - 1 ).add ( done == 2 ? " more file" : " more files" ).take ( );
+
+	return done;
+
+}
+
+int32_t program::tailing_frame ( tailing_state& state, ship::player_state& played, graphics::canvas& paint, stock::text& said ) {
+
+	stock::list < os::watch_event > changes;
+
+	if ( !state.watch.watching ( ) || state.watch.poll ( changes ) != os::file_error::NONE || changes.empty ( ) )
+		return 0;
+
+	return tailing_take ( state, changes, played, paint, said );
+
+}
+
+bool program::tailing_one ( const tailing_state& state, const stock::text& relative, ship::player_state& played, graphics::canvas& paint ) {
+
+	stock::text full = stock::path_normalize ( stock::path_join ( state.folder, relative ) );
+	bool shelved = animation::shelf_refresh ( full.get ( ) );
+	bool sheet = stock::equal_folded ( stock::path_extension ( full ).get ( ), "json" );
+
+	if ( content::kinds_of ( full ) == content::asset_kind::NONE && !sheet )
+		return shelved;
+
+	animation::shelf_forget ( full.get ( ) );
+	content::holding_again ( full );
+
+	bool heard = play::hearing_reload ( played.play.hearing, full );
+
+	return graphics::canvas_reload ( paint, full ) > 0 || heard || shelved;
+
+}
+
+void program::tailing_stop ( tailing_state& state ) {
+
+	state.watch.stop ( );
+	state.served.close ( );
+
+	if ( !state.folder.empty ( ) )
+		content::following_stop ( state.folder );
+
+	state.folder = stock::text ( );
+
+}
