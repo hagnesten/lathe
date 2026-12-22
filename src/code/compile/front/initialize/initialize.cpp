@@ -27,7 +27,7 @@
 
 void code::initialize_hold ( translation& t, const init_place& at, int32_t type, bool part ) {
 
-	if ( t.exceptions && at.symbol < 0 && lower_live ( t ) && cleanup_needed ( t, type ) )
+	if ( cleanup_holds ( t ) && at.symbol < 0 && lower_live ( t ) && cleanup_needed ( t, type ) )
 		cleanup_hold ( t, initialize_address ( t, at ), type, part, -1 );
 
 }

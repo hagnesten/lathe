@@ -113,6 +113,10 @@ SOURCES = \
 	src/code/compile/front/constraints/constraints.cpp \
 	src/code/compile/front/conversions/conversions.cpp \
 	src/code/compile/front/convert/convert.cpp \
+	src/code/compile/front/coroutines/finding/finding.cpp \
+	src/code/compile/front/coroutines/running/running.cpp \
+	src/code/compile/front/coroutines/starting/starting.cpp \
+	src/code/compile/front/coroutines/waiting/waiting.cpp \
 	src/code/compile/front/declarations/callables/callables.cpp \
 	src/code/compile/front/declarations/classes/classes.cpp \
 	src/code/compile/front/declarations/declarators/declarators.cpp \
@@ -215,6 +219,7 @@ SOURCES = \
 	src/code/compile/middle/optimize/optimize.cpp \
 	src/code/compile/middle/sequence/sequence.cpp \
 	src/code/compile/middle/ssa/ssa.cpp \
+	src/code/compile/middle/suspend/suspend.cpp \
 	src/code/compile/middle/wide/wide.cpp \
 	src/code/compile/start/start.cpp \
 	src/code/compile/units/units.cpp \
@@ -972,6 +977,7 @@ SOURCES = \
 	src/tests/conversion_tests/conversion_tests.cpp \
 	src/tests/convolver_tests/convolver_tests.cpp \
 	src/tests/cooking_tests/cooking_tests.cpp \
+	src/tests/coroutine_tests/coroutine_tests.cpp \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/curve_tests/curve_tests.cpp \
 	src/tests/cutting_tests/cutting_tests.cpp \
@@ -1586,6 +1592,10 @@ HEADERS = \
 	src/code/compile/front/constraints/constraints.h \
 	src/code/compile/front/conversions/conversions.h \
 	src/code/compile/front/convert/convert.h \
+	src/code/compile/front/coroutines/finding/finding.h \
+	src/code/compile/front/coroutines/running/running.h \
+	src/code/compile/front/coroutines/starting/starting.h \
+	src/code/compile/front/coroutines/waiting/waiting.h \
 	src/code/compile/front/declarations/callables/callables.h \
 	src/code/compile/front/declarations/classes/classes.h \
 	src/code/compile/front/declarations/declarators/declarators.h \
@@ -1690,6 +1700,7 @@ HEADERS = \
 	src/code/compile/middle/optimize/optimize.h \
 	src/code/compile/middle/sequence/sequence.h \
 	src/code/compile/middle/ssa/ssa.h \
+	src/code/compile/middle/suspend/suspend.h \
 	src/code/compile/middle/wide/wide.h \
 	src/code/compile/start/start.h \
 	src/code/compile/units/units.h \
@@ -2472,6 +2483,7 @@ HEADERS = \
 	src/tests/conversion_tests/conversion_tests.h \
 	src/tests/convolver_tests/convolver_tests.h \
 	src/tests/cooking_tests/cooking_tests.h \
+	src/tests/coroutine_tests/coroutine_tests.h \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/curve_tests/curve_tests.h \
 	src/tests/cutting_tests/cutting_tests.h \

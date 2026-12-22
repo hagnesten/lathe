@@ -15,6 +15,8 @@
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/comparisons/comparisons.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/coroutines/finding/finding.h"
+#include "code/compile/front/coroutines/starting/starting.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/exceptions/pads/pads.h"
@@ -118,7 +120,10 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 	int32_t pack_start = t.pack_variables.count ( );
 	int32_t first_variable = t.variables.count ( );
+	int32_t written = coroutines_written ( t, function_index );
 	bool closure_self = ( one.flags & FUNCTION_SELF ) != 0 && t.records [ one.record ].is_lambda;
+
+	t.emissions [ index ].coroutine.written = written;
 
 	for ( int32_t i = 0; i < type.count; i++ ) {
 
@@ -126,7 +131,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 		int32_t parameter_type = one.parameter_types.empty ( ) ? t.types.lists [ type.first + i ] : one.parameter_types [ i ];
 		bool in_pack = declarations_in_pack ( one.packs, i );
 		bool destroyed = !linux && one.made == function_made::WRITTEN && cleanup_needed ( t, parameter_type );
-		bool named = name >= 0 || destroyed || in_pack || closure_self || comparisons_mark ( t, function_index ) != 0;
+		bool named = name >= 0 || destroyed || in_pack || closure_self || written >= 0 || comparisons_mark ( t, function_index ) != 0;
 		int32_t value = passing_take ( t, passing_shape ( t, t.types.lists [ type.first + i ] ), named || one.made != function_made::WRITTEN );
 
 		t.emissions [ index ].arrived.push ( value );
@@ -135,6 +140,10 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 			continue;
 
 		int32_t variable_index = t.variables.count ( );
+
+		if ( written >= 0 )
+			t.emissions [ index ].coroutine.parameters.push ( variable_index );
+
 		variable& made_variable = t.variables.emplace ( );
 
 		made_variable.name = name;
@@ -263,6 +272,15 @@ void code::statements_run_off ( translation& t, ir_function& made ) {
 
 }
 
+void code::statements_body ( translation& t ) {
+
+	if ( t.emissions [ t.emit ].coroutine.written >= 0 )
+		starting_function ( t );
+	else
+		statements_block ( t );
+
+}
+
 void code::statements_function ( translation& t, int32_t function_index ) {
 
 	replay_state before;
@@ -314,7 +332,7 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 	} else {
 
 		t.at = t.functions [ function_index ].body_first;
-		statements_block ( t );
+		statements_body ( t );
 
 	}
 
@@ -353,7 +371,7 @@ void code::statements_lambda ( translation& t, int32_t function_index, int32_t c
 	t.emissions [ index ].trial = trial;
 	captures_show ( t, index );
 	t.at = t.functions [ function_index ].body_first;
-	statements_block ( t );
+	statements_body ( t );
 	statements_end ( t );
 	t.functions [ function_index ].finished = true;
 	t.emit = previous;

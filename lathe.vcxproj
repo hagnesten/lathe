@@ -107,6 +107,10 @@
     <ClCompile Include="src\code\compile\front\constraints\constraints.cpp" />
     <ClCompile Include="src\code\compile\front\conversions\conversions.cpp" />
     <ClCompile Include="src\code\compile\front\convert\convert.cpp" />
+    <ClCompile Include="src\code\compile\front\coroutines\finding\finding.cpp" />
+    <ClCompile Include="src\code\compile\front\coroutines\running\running.cpp" />
+    <ClCompile Include="src\code\compile\front\coroutines\starting\starting.cpp" />
+    <ClCompile Include="src\code\compile\front\coroutines\waiting\waiting.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\callables\callables.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\classes\classes.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\declarators\declarators.cpp" />
@@ -209,6 +213,7 @@
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp" />
     <ClCompile Include="src\code\compile\middle\sequence\sequence.cpp" />
     <ClCompile Include="src\code\compile\middle\ssa\ssa.cpp" />
+    <ClCompile Include="src\code\compile\middle\suspend\suspend.cpp" />
     <ClCompile Include="src\code\compile\middle\wide\wide.cpp" />
     <ClCompile Include="src\code\compile\start\start.cpp" />
     <ClCompile Include="src\code\compile\units\units.cpp" />
@@ -940,6 +945,7 @@
     <ClCompile Include="src\tests\conversion_tests\conversion_tests.cpp" />
     <ClCompile Include="src\tests\convolver_tests\convolver_tests.cpp" />
     <ClCompile Include="src\tests\cooking_tests\cooking_tests.cpp" />
+    <ClCompile Include="src\tests\coroutine_tests\coroutine_tests.cpp" />
     <ClCompile Include="src\tests\crowd_tests\crowd_tests.cpp" />
     <ClCompile Include="src\tests\curve_tests\curve_tests.cpp" />
     <ClCompile Include="src\tests\cutting_tests\cutting_tests.cpp" />
@@ -1554,6 +1560,10 @@
     <ClInclude Include="src\code\compile\front\constraints\constraints.h" />
     <ClInclude Include="src\code\compile\front\conversions\conversions.h" />
     <ClInclude Include="src\code\compile\front\convert\convert.h" />
+    <ClInclude Include="src\code\compile\front\coroutines\finding\finding.h" />
+    <ClInclude Include="src\code\compile\front\coroutines\running\running.h" />
+    <ClInclude Include="src\code\compile\front\coroutines\starting\starting.h" />
+    <ClInclude Include="src\code\compile\front\coroutines\waiting\waiting.h" />
     <ClInclude Include="src\code\compile\front\declarations\callables\callables.h" />
     <ClInclude Include="src\code\compile\front\declarations\classes\classes.h" />
     <ClInclude Include="src\code\compile\front\declarations\declarators\declarators.h" />
@@ -1658,6 +1668,7 @@
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h" />
     <ClInclude Include="src\code\compile\middle\sequence\sequence.h" />
     <ClInclude Include="src\code\compile\middle\ssa\ssa.h" />
+    <ClInclude Include="src\code\compile\middle\suspend\suspend.h" />
     <ClInclude Include="src\code\compile\middle\wide\wide.h" />
     <ClInclude Include="src\code\compile\start\start.h" />
     <ClInclude Include="src\code\compile\units\units.h" />
@@ -2427,6 +2438,7 @@
     <ClInclude Include="src\tests\conversion_tests\conversion_tests.h" />
     <ClInclude Include="src\tests\convolver_tests\convolver_tests.h" />
     <ClInclude Include="src\tests\cooking_tests\cooking_tests.h" />
+    <ClInclude Include="src\tests\coroutine_tests\coroutine_tests.h" />
     <ClInclude Include="src\tests\crowd_tests\crowd_tests.h" />
     <ClInclude Include="src\tests\curve_tests\curve_tests.h" />
     <ClInclude Include="src\tests\cutting_tests\cutting_tests.h" />

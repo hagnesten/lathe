@@ -211,7 +211,12 @@ constinit const code::supplied_function code::supplied_functions [ SUPPLIED_COUN
 	{ "_addcarry_u32", supplied_kind::CARRY, ir_op::ADD, "bbuupu" },
 	{ "_subborrow_u32", supplied_kind::CARRY, ir_op::SUB, "bbuupu" },
 	{ "__signbitvalue", supplied_kind::SIGN_BIT, ir_op::NOP, "ud" },
-	{ "__signbitvaluef", supplied_kind::SIGN_BIT, ir_op::NOP, "uf" }
+	{ "__signbitvaluef", supplied_kind::SIGN_BIT, ir_op::NOP, "uf" },
+	{ "__builtin_coro_resume", supplied_kind::COROUTINE_RESUME },
+	{ "__builtin_coro_destroy", supplied_kind::COROUTINE_DESTROY },
+	{ "__builtin_coro_done", supplied_kind::COROUTINE_DONE },
+	{ "__builtin_coro_promise", supplied_kind::COROUTINE_PROMISE },
+	{ "__builtin_coro_noop", supplied_kind::COROUTINE_NOTHING }
 
 };
 

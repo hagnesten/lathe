@@ -6,6 +6,7 @@
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/coroutines/finding/finding.h"
 #include "code/compile/front/expressions/type_of/type_of.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
@@ -270,6 +271,14 @@ void code::statements_return ( translation& t ) {
 
 	int32_t index = t.emit;
 	int32_t mark = cleanup_mark ( t );
+
+	if ( coroutines_inside ( t ) ) {
+
+		read_problem ( t, place, "a function that suspends returns with co_return" );
+		read_skip_statement ( t );
+		return;
+
+	}
 
 	if ( read_take_mark ( t, ";" ) ) {
 

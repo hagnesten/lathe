@@ -177,7 +177,7 @@ bool code::declarations_is_conversion ( const translation& t, int32_t at ) {
 
 	const piece& next = t.tokens [ at + 1 ];
 
-	return next.kind == token_kind::NAME && next.name != KEYWORD_NEW && next.name != KEYWORD_DELETE;
+	return next.kind == token_kind::NAME && next.name != KEYWORD_NEW && next.name != KEYWORD_DELETE && next.name != KEYWORD_CO_AWAIT;
 
 }
 

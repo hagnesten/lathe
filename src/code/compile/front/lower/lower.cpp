@@ -41,7 +41,7 @@ void code::lower_home ( translation& t, int32_t name, int32_t type, int32_t addr
 	home.type = type;
 	home.place = place;
 	home.parameter = parameter;
-	home.indirect = t.module.in_memory && into->values [ address ].op != ir_op::SLOT;
+	home.indirect = t.module.in_memory && into->values [ address ].op != ir_op::SLOT && t.emissions [ t.emit ].coroutine.promise_type == 0;
 
 	if ( home.indirect ) {
 

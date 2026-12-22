@@ -3,7 +3,7 @@
 #include "code/compile/front/types/types.h"
 #include "code/compile/middle/ir/ir.h"
 
-#define SUPPLIED_COUNT 209
+#define SUPPLIED_COUNT 214
 #define SUPPLIED_STRICT_ORDER 5
 
 namespace code {
@@ -40,6 +40,11 @@ namespace code {
 		ASSUMED,
 		EVALUATING,
 		PADDING,
+		COROUTINE_RESUME,
+		COROUTINE_DESTROY,
+		COROUTINE_DONE,
+		COROUTINE_PROMISE,
+		COROUTINE_NOTHING,
 		LIBRARY,
 		LOCKED_SWAP,
 		LOCKED_COMPARE,

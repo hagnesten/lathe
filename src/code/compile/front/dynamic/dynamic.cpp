@@ -754,7 +754,7 @@ code::operand code::dynamic_new ( translation& t, bool global, int32_t place ) {
 	int32_t object = raw;
 	int32_t depth = cleanup_depth ( t );
 
-	if ( t.exceptions && lower_live ( t ) )
+	if ( cleanup_holds ( t ) && lower_live ( t ) )
 		dynamic_hold_memory ( t, chosen, { record_index, raw, total, align, counted, global }, placement );
 
 	if ( cookie > 0 ) {

@@ -551,6 +551,10 @@ int32_t code::qualify_operator_name ( translation& t ) {
 		spelled.add ( mark.letters, mark.size );
 		t.at++;
 
+	} else if ( read_take ( t, KEYWORD_CO_AWAIT ) ) {
+
+		spelled.add ( " co_await" );
+
 	} else if ( read_is ( t, KEYWORD_NEW ) || read_is ( t, KEYWORD_DELETE ) ) {
 
 		spelled.add ( read_is ( t, KEYWORD_NEW ) ? " new" : " delete" );

@@ -11,6 +11,7 @@
 #include "code/compile/front/statements/locals/locals.h"
 #include "code/compile/front/statements/loops/loops.h"
 #include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/coroutines/starting/starting.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
@@ -155,10 +156,9 @@ void code::statements_one ( translation& t ) {
 
 		tries_statement ( t );
 
-	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_CO_RETURN || one.name == KEYWORD_CO_YIELD ) ) {
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_CO_RETURN ) {
 
-		read_problem ( t, place, "coroutines are not supported yet" );
-		read_skip_statement ( t );
+		starting_co_return ( t );
 
 	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_STATIC_ASSERT ) {
 

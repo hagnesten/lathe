@@ -10,6 +10,7 @@
 #include "code/compile/front/expressions/primary/primary.h"
 #include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/coroutines/waiting/waiting.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/instances/instances.h"
@@ -485,13 +486,8 @@ code::operand code::expressions_unary ( translation& t ) {
 		if ( one.name == KEYWORD_DELETE )
 			return dynamic_delete ( t, false, place );
 
-		if ( one.name == KEYWORD_CO_AWAIT ) {
-
-			read_problem ( t, place, "coroutines are not supported yet" );
-
-			return expressions_bad ( );
-
-		}
+		if ( one.name == KEYWORD_CO_AWAIT )
+			return waiting_await ( t );
 
 	}
 

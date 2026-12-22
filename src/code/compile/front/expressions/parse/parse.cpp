@@ -14,6 +14,7 @@
 #include "code/compile/front/comparisons/comparisons.h"
 #include "code/compile/front/constants/constants.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/coroutines/waiting/waiting.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/reader/reader.h"
@@ -120,13 +121,13 @@ code::operand code::expressions_assignment ( translation& t ) {
 
 	}
 
-	if ( read_is ( t, KEYWORD_THROW ) ) {
+	if ( read_is ( t, KEYWORD_THROW ) || read_is ( t, KEYWORD_CO_YIELD ) ) {
 
-		operand thrown = tries_throw ( t );
+		operand made = read_is ( t, KEYWORD_THROW ) ? tries_throw ( t ) : waiting_yield ( t );
 
 		read_leave ( t );
 
-		return thrown;
+		return made;
 
 	}
 

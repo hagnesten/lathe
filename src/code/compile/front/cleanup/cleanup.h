@@ -22,6 +22,8 @@ namespace code {
 
 	void cleanup_push_part ( translation& t, int32_t address, int32_t type );
 
+	bool cleanup_holds ( const translation& t );
+
 	void cleanup_hold ( translation& t, int32_t address, int32_t type, bool part, int32_t flag );
 
 	void cleanup_hold_elements ( translation& t, int32_t address, int32_t element, int32_t counter );

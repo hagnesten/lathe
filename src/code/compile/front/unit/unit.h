@@ -226,6 +226,21 @@ namespace code {
 
 	};
 
+	struct coroutine_state {
+
+		int32_t written = -1;
+		int32_t promise_type = 0;
+		stock::list < int32_t > parameters;
+		int32_t frame = -1;
+		int32_t index = -1;
+		int32_t destroying = -1;
+		int32_t started = -1;
+		int32_t finish = -1;
+		int32_t depth = 0;
+		stock::list < int32_t > resumes;
+
+	};
+
 	struct emission {
 
 		int32_t function = -1;
@@ -272,6 +287,7 @@ namespace code {
 		bool contains = false;
 		bool unwinding = false;
 		bool has_arrays = false;
+		coroutine_state coroutine;
 
 	};
 

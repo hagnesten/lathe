@@ -6,6 +6,7 @@
 #include "code/compile/front/exceptions/support/support.h"
 #include "code/compile/front/statics/statics.h"
 #include "code/compile/front/declarations/special/special.h"
+#include "code/compile/front/coroutines/finding/finding.h"
 
 bool code::cleanup_needed ( translation& t, int32_t type ) {
 
@@ -184,9 +185,15 @@ void code::cleanup_push ( translation& t, int32_t address, int32_t type ) {
 
 }
 
+bool code::cleanup_holds ( const translation& t ) {
+
+	return t.exceptions || coroutines_inside ( t );
+
+}
+
 void code::cleanup_hold ( translation& t, int32_t address, int32_t type, bool part, int32_t flag ) {
 
-	if ( !t.exceptions || t.emit < 0 || !lower_live ( t ) || !cleanup_needed ( t, type ) )
+	if ( !cleanup_holds ( t ) || !lower_live ( t ) || !cleanup_needed ( t, type ) )
 		return;
 
 	cleanup_entry& made = t.emissions [ t.emit ].cleanups.emplace ( );
@@ -218,7 +225,7 @@ void code::cleanup_hold_elements ( translation& t, int32_t address, int32_t elem
 
 void code::cleanup_hold_guard ( translation& t, int32_t guard ) {
 
-	if ( !t.exceptions )
+	if ( !cleanup_holds ( t ) )
 		return;
 
 	cleanup_entry& made = t.emissions [ t.emit ].cleanups.emplace ( );
@@ -232,7 +239,7 @@ void code::cleanup_hold_guard ( translation& t, int32_t guard ) {
 
 void code::cleanup_let_go ( translation& t, int32_t depth ) {
 
-	if ( !t.exceptions || t.emit < 0 )
+	if ( !cleanup_holds ( t ) || t.emit < 0 )
 		return;
 
 	stock::list < cleanup_entry >& live = t.emissions [ t.emit ].cleanups;

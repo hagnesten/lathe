@@ -15,6 +15,7 @@ const char* code::expand_predefined ( ) {
 		"#define __x86_64 1\n"
 		"#define __amd64__ 1\n"
 		"#define __amd64 1\n"
+		"#define __cpp_impl_coroutine 201902L\n"
 		"#define __SSE__ 1\n"
 		"#define __SSE2__ 1\n"
 		"#define __CHAR_BIT__ 8\n"
