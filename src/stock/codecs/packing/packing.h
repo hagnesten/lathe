@@ -35,6 +35,8 @@ namespace stock {
 
 		void raw ( const void* from, int32_t size );
 
+		void add ( const pack_writer& more );
+
 		void finish ( );
 
 		void clear ( );

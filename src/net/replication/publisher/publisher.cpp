@@ -138,12 +138,10 @@ void net::publisher_drop ( publisher& of, int32_t row ) {
 
 	for ( viewer& seen : of.viewers ) {
 
-		viewer_entity* known = seen.active ? publisher_viewed ( seen, one.net, false ) : nullptr;
-
-		if ( !known )
+		if ( row >= seen.entities.count ( ) )
 			continue;
 
-		if ( known->spawned ) {
+		if ( seen.entities [ row ].spawned ) {
 
 			outgoing gone;
 			stock::pack_writer message;
@@ -157,10 +155,7 @@ void net::publisher_drop ( publisher& of, int32_t row ) {
 
 		}
 
-		known->spawned = false;
-		known->baseline = 0;
-		known->net = 0;
-		seen.index.remove ( one.net );
+		seen.entities [ row ] = viewer_entity ( );
 
 	}
 
@@ -219,6 +214,7 @@ void net::publisher_capture ( publisher& of, const world::world& in ) {
 		kept.state = read;
 		one.history.push ( stock::move ( kept ) );
 		one.changed_at = of.snapshot;
+		one.changes_made = 0;
 
 	}
 
@@ -267,22 +263,23 @@ void net::publisher_views ( publisher& of, const world::world& in, int32_t slot 
 
 	}
 
-	for ( const published& one : of.entities ) {
+	seen.entities.resize ( of.entities.count ( ) );
+
+	for ( int32_t row = 0; row < of.entities.count ( ); row++ ) {
+
+		const published& one = of.entities [ row ];
+		viewer_entity& known = seen.entities [ row ];
 
 		if ( !one.alive )
 			continue;
 
-		viewer_entity* known = publisher_viewed ( seen, one.net, false );
-		bool was = known && known->spawned;
-		bool relevant = publisher_relevant ( of, one, seen, was );
+		bool relevant = publisher_relevant ( of, one, seen, known.spawned );
 
-		if ( relevant && !was ) {
+		if ( relevant && !known.spawned ) {
 
-			known = publisher_viewed ( seen, one.net, true );
-			known->spawned = true;
-			known->baseline = 0;
-			known->epoch = of.snapshot;
-			known->waiting = 0.0;
+			known = viewer_entity ( );
+			known.spawned = true;
+			known.epoch = of.snapshot;
 
 			outgoing made;
 			stock::pack_writer message;
@@ -294,7 +291,7 @@ void net::publisher_views ( publisher& of, const world::world& in, int32_t slot 
 			of.reliable.push ( stock::move ( made ) );
 			seen.spawned++;
 
-		} else if ( !relevant && was ) {
+		} else if ( !relevant && known.spawned ) {
 
 			outgoing gone;
 			stock::pack_writer message;
@@ -304,8 +301,7 @@ void net::publisher_views ( publisher& of, const world::world& in, int32_t slot 
 			gone.slot = slot;
 			gone.bytes = stock::move ( message.bytes );
 			of.reliable.push ( stock::move ( gone ) );
-			known->spawned = false;
-			known->baseline = 0;
+			known.spawned = false;
 			seen.despawned++;
 
 		}
@@ -332,37 +328,24 @@ bool net::publisher_relevant ( const publisher& of, const published& one, const 
 
 }
 
-net::viewer_entity* net::publisher_viewed ( viewer& of, uint32_t net, bool make ) {
+const stock::pack_writer& net::publisher_change ( const net_catalog& catalog, published& one, const published_state* base ) {
 
-	int32_t* found = of.index.find ( net );
+	uint32_t from = base ? base->snapshot : 0;
 
-	if ( found )
-		return &of.entities [ *found ];
+	for ( int32_t i = 0; i < one.changes_made; i++ )
+		if ( one.changes [ i ].from == from )
+			return one.changes [ i ].made;
 
-	if ( !make )
-		return nullptr;
+	if ( one.changes_made == one.changes.count ( ) )
+		one.changes.push ( published_change ( ) );
 
-	for ( int32_t i = 0; i < of.entities.count ( ); i++ ) {
+	published_change& fresh = one.changes [ one.changes_made++ ];
 
-		if ( of.entities [ i ].net == 0 ) {
+	fresh.from = from;
+	fresh.made.clear ( );
+	state_encode ( fresh.made, catalog, one.history.back ( ).state, base ? &base->state : nullptr );
 
-			of.entities [ i ] = viewer_entity ( );
-			of.entities [ i ].net = net;
-			of.index.set ( net, i );
-
-			return &of.entities [ i ];
-
-		}
-
-	}
-
-	viewer_entity made;
-
-	made.net = net;
-	of.entities.push ( made );
-	of.index.set ( net, of.entities.count ( ) - 1 );
-
-	return &of.entities.back ( );
+	return fresh.made;
 
 }
 
@@ -385,44 +368,40 @@ int32_t net::publisher_write ( publisher& of, int32_t slot, int64_t server_tick,
 	out.u16 ( 0 );
 	of.order.clear ( );
 
-	for ( int32_t i = 0; i < seen.entities.count ( ); i++ ) {
+	for ( int32_t row = 0; row < seen.entities.count ( ); row++ ) {
 
-		viewer_entity& known = seen.entities [ i ];
+		viewer_entity& known = seen.entities [ row ];
+		const published& one = of.entities [ row ];
 
-		if ( !known.spawned || known.net == 0 )
+		if ( !known.spawned || one.history.empty ( ) || ( known.baseline != 0 && one.changed_at <= known.baseline ) )
 			continue;
 
-		const published* one = publisher_find ( of, known.net );
+		double weight = static_cast < double > ( one.priority > 0.0f ? one.priority : 0.01f );
 
-		if ( !one || one->history.empty ( ) || ( known.baseline != 0 && one->changed_at <= known.baseline ) )
-			continue;
-
-		double weight = static_cast < double > ( one->priority > 0.0f ? one->priority : 0.01f );
-
-		if ( one->owner == slot )
+		if ( one.owner == slot )
 			weight *= PUBLISHER_OWNED_WEIGHT;
 
-		if ( seen.has_eye && one->placed ) {
+		if ( seen.has_eye && one.placed ) {
 
-			double dx = one->place [ 0 ] - seen.eye [ 0 ];
-			double dy = one->place [ 1 ] - seen.eye [ 1 ];
-			double dz = one->place [ 2 ] - seen.eye [ 2 ];
+			double dx = one.place [ 0 ] - seen.eye [ 0 ];
+			double dy = one.place [ 1 ] - seen.eye [ 1 ];
+			double dz = one.place [ 2 ] - seen.eye [ 2 ];
 
 			weight *= 1.0 + PUBLISHER_NEAR / ( 1.0 + stock::sqrt ( dx * dx + dy * dy + dz * dz ) );
 
 		}
 
 		known.waiting += weight;
-		of.order.push ( i );
+		of.order.push ( row );
 
 	}
 
 	stock::sort_stable ( of.order, [ & ] ( int32_t a, int32_t b ) {
 
-		const viewer_entity& left = seen.entities [ a ];
-		const viewer_entity& right = seen.entities [ b ];
+		double left = seen.entities [ a ].waiting;
+		double right = seen.entities [ b ].waiting;
 
-		return left.waiting > right.waiting || ( left.waiting == right.waiting && left.net < right.net );
+		return left > right || ( left == right && of.entities [ a ].net < of.entities [ b ].net );
 
 	} );
 
@@ -434,24 +413,15 @@ int32_t net::publisher_write ( publisher& of, int32_t slot, int64_t server_tick,
 
 	int32_t misses = 0;
 
-	for ( int32_t i : of.order ) {
+	for ( int32_t row : of.order ) {
 
-		viewer_entity& known = seen.entities [ i ];
-		const published* one = publisher_find ( of, known.net );
-		const entity_state* base = known.baseline != 0 && of.snapshot - known.baseline <= PUBLISHER_BASELINE_MOST ? publisher_state_at ( *one, known.baseline ) : nullptr;
-		int32_t mark_bytes = out.bytes.count ( );
-		uint64_t mark_scratch = out.scratch;
-		int32_t mark_pending = out.pending;
+		viewer_entity& known = seen.entities [ row ];
+		published& one = of.entities [ row ];
+		const published_state* base = known.baseline != 0 && of.snapshot - known.baseline <= PUBLISHER_BASELINE_MOST ? publisher_state_at ( one, known.baseline ) : nullptr;
+		uint32_t back = base ? of.snapshot - known.baseline : 0;
+		const stock::pack_writer& change = publisher_change ( of.catalog, one, base );
 
-		out.varint ( known.net );
-		out.varint ( base ? of.snapshot - known.baseline : 0 );
-		state_encode ( out, of.catalog, one->history.back ( ).state, base );
-
-		if ( out.byte_count ( ) > budget ) {
-
-			out.bytes.cut ( mark_bytes );
-			out.scratch = mark_scratch;
-			out.pending = mark_pending;
+		if ( out.bit_count ( ) + ( stock::pack_varint_size ( one.net ) + stock::pack_varint_size ( back ) ) * 8 + change.bit_count ( ) > budget * 8 ) {
 
 			if ( ++misses >= PUBLISHER_MISSES_MOST )
 				break;
@@ -460,7 +430,10 @@ int32_t net::publisher_write ( publisher& of, int32_t slot, int64_t server_tick,
 
 		}
 
-		record.included.push ( known.net );
+		out.varint ( one.net );
+		out.varint ( back );
+		out.add ( change );
+		record.included.push ( row );
 		known.waiting = 0.0;
 
 	}
@@ -504,12 +477,12 @@ void net::publisher_ack_one ( publisher& of, viewer& seen, uint32_t snapshot ) {
 	if ( !record.used || record.snapshot != snapshot )
 		return;
 
-	for ( uint32_t net : record.included ) {
+	for ( int32_t row : record.included ) {
 
-		viewer_entity* known = publisher_viewed ( seen, net, false );
+		viewer_entity& known = seen.entities [ row ];
 
-		if ( known && known->spawned && snapshot >= known->epoch && snapshot > known->baseline )
-			known->baseline = snapshot;
+		if ( known.spawned && snapshot >= known.epoch && snapshot > known.baseline )
+			known.baseline = snapshot;
 
 	}
 
@@ -518,11 +491,11 @@ void net::publisher_ack_one ( publisher& of, viewer& seen, uint32_t snapshot ) {
 
 }
 
-const net::entity_state* net::publisher_state_at ( const published& one, uint32_t snapshot ) {
+const net::published_state* net::publisher_state_at ( const published& one, uint32_t snapshot ) {
 
 	for ( int32_t i = one.history.count ( ) - 1; i >= 0; i-- )
 		if ( one.history [ i ].snapshot <= snapshot )
-			return &one.history [ i ].state;
+			return &one.history [ i ];
 
 	return nullptr;
 

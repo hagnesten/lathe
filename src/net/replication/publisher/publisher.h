@@ -25,6 +25,13 @@ namespace net {
 
 	};
 
+	struct published_change {
+
+		uint32_t from = 0;
+		stock::pack_writer made;
+
+	};
+
 	struct published {
 
 		uint32_t net = 0;
@@ -37,6 +44,8 @@ namespace net {
 		double place [ 3 ] = { };
 		bool placed = false;
 		stock::list < published_state > history;
+		stock::list < published_change > changes;
+		int32_t changes_made = 0;
 		uint32_t changed_at = 0;
 		int32_t table = -1;
 		int32_t chunk = -1;
@@ -45,7 +54,6 @@ namespace net {
 
 	struct viewer_entity {
 
-		uint32_t net = 0;
 		bool spawned = false;
 		uint32_t baseline = 0;
 		uint32_t epoch = 0;
@@ -57,7 +65,7 @@ namespace net {
 
 		uint32_t snapshot = 0;
 		bool used = false;
-		stock::list < uint32_t > included;
+		stock::list < int32_t > included;
 
 	};
 
@@ -65,7 +73,6 @@ namespace net {
 
 		bool active = false;
 		int32_t slot = -1;
-		stock::table < uint32_t, int32_t > index;
 		stock::list < viewer_entity > entities;
 		stock::list < snapshot_record > records;
 		uint32_t acked = 0;
@@ -121,7 +128,7 @@ namespace net {
 
 	bool publisher_relevant ( const publisher& of, const published& one, const viewer& seen, bool was );
 
-	viewer_entity* publisher_viewed ( viewer& of, uint32_t net, bool make );
+	const stock::pack_writer& publisher_change ( const net_catalog& catalog, published& one, const published_state* base );
 
 	int32_t publisher_write ( publisher& of, int32_t slot, int64_t server_tick, uint32_t input_ack, int32_t budget, stock::pack_writer& out );
 
@@ -129,7 +136,7 @@ namespace net {
 
 	void publisher_ack_one ( publisher& of, viewer& seen, uint32_t snapshot );
 
-	const entity_state* publisher_state_at ( const published& one, uint32_t snapshot );
+	const published_state* publisher_state_at ( const published& one, uint32_t snapshot );
 
 	published* publisher_find ( publisher& of, uint32_t net );
 

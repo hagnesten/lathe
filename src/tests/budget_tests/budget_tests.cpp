@@ -9,7 +9,13 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
-void tests::server_keeps_its_budget_with_64_clients_and_1000_entities ( check& report ) {
+double tests::budget_share ( const stock::list < int64_t >& times, double share ) {
+
+	return static_cast < double > ( times [ static_cast < int32_t > ( ( times.count ( ) - 1 ) * share ) ] ) / 1.0e6;
+
+}
+
+void tests::budget_match ( check& report, int32_t rate, double byte_budget ) {
 
 	net::wire_hub* hub = stock::create < net::wire_hub > ( stock::memory_tag::TESTS );
 	sessions_world* served = stock::create < sessions_world > ( stock::memory_tag::TESTS );
@@ -21,7 +27,7 @@ void tests::server_keeps_its_budget_with_64_clients_and_1000_entities ( check& r
 
 	sessions_prepare ( *served, true );
 
-	double step = 1.0 / BUDGET_RATE;
+	double step = 1.0 / rate;
 
 	stock::bytes_copy ( world::resource_add ( served->in, served->in.types.tick ), &step, 8 );
 
@@ -56,7 +62,7 @@ void tests::server_keeps_its_budget_with_64_clients_and_1000_entities ( check& r
 		return;
 
 	int64_t now = 1000000000ll;
-	int64_t tick_ns = 1000000000ll / BUDGET_RATE;
+	int64_t tick_ns = 1000000000ll / rate;
 
 	for ( int32_t i = 0; i < BUDGET_CLIENTS; i++ ) {
 
@@ -74,8 +80,8 @@ void tests::server_keeps_its_budget_with_64_clients_and_1000_entities ( check& r
 
 	stock::list < bool > made;
 	stock::list < int64_t > times;
-	int64_t warm = static_cast < int64_t > ( BUDGET_WARM_SECONDS ) * BUDGET_RATE;
-	int64_t total = warm + static_cast < int64_t > ( BUDGET_MEASURED_SECONDS ) * BUDGET_RATE;
+	int64_t warm = static_cast < int64_t > ( BUDGET_WARM_SECONDS ) * rate;
+	int64_t total = warm + static_cast < int64_t > ( BUDGET_MEASURED_SECONDS ) * rate;
 	int64_t sent_before = 0;
 
 	made.fill ( BUDGET_CLIENTS, false );
@@ -116,7 +122,7 @@ void tests::server_keeps_its_budget_with_64_clients_and_1000_entities ( check& r
 
 			lathe::input given;
 
-			given.move = { ( ( t / 64 + i ) % 2 == 0 ? 0.5f : -0.5f ), 0.5f };
+			given.move = { ( ( t / BUDGET_STEER_TICKS + i ) % 2 == 0 ? 0.5f : -0.5f ), 0.5f };
 			net::client_side_update ( *clients [ i ], now, &given );
 
 		}
@@ -136,8 +142,8 @@ void tests::server_keeps_its_budget_with_64_clients_and_1000_entities ( check& r
 
 	} );
 
-	double middle = times.empty ( ) ? 0.0 : static_cast < double > ( times [ times.count ( ) / 2 ] ) / 1.0e6;
-	double worst = times.empty ( ) ? 0.0 : static_cast < double > ( times.back ( ) ) / 1.0e6;
+	double middle = budget_share ( times, 0.5 );
+	double slowest = budget_share ( times, 0.99 );
 	double per_client = static_cast < double > ( sent_after - sent_before ) / BUDGET_MEASURED_SECONDS / BUDGET_CLIENTS;
 	int32_t joined = net::server_side_clients ( *server );
 	int32_t seeing = 0;
@@ -151,12 +157,10 @@ void tests::server_keeps_its_budget_with_64_clients_and_1000_entities ( check& r
 	double tick_budget = 4.0;
 #endif
 
-	double byte_budget = 55000.0;
-
 	stock::writer line;
 	stock::writer note;
 
-	line.add ( "64 clients and 1000 replicated entities at 64 ticks a second: the median server tick takes under " ).fixed ( tick_budget, 1 ).add ( " ms and each client gets under " ).fixed ( byte_budget / 1000.0, 1 ).add ( " KB a second; measured " ).fixed ( middle, 3 ).add ( " ms median, " ).fixed ( worst, 3 ).add ( " ms worst, " ).fixed ( per_client / 1000.0, 2 ).add ( " KB a second a client" );
+	line.add ( "64 clients and 1000 replicated entities at " ).number ( rate ).add ( " ticks a second: the median server tick takes under " ).fixed ( tick_budget, 1 ).add ( " ms and each client gets under " ).fixed ( byte_budget / 1000.0, 1 ).add ( " KB a second; measured " ).fixed ( middle, 3 ).add ( " ms median, 99% under " ).fixed ( slowest, 3 ).add ( " ms, " ).fixed ( per_client / 1000.0, 2 ).add ( " KB a second a client" );
 	note.add ( "  " ).add ( line.get ( ) ).letter ( '\n' );
 	os::console_write ( note.get ( ), note.size ( ) );
 	report.same ( joined, BUDGET_CLIENTS, "all 64 clients joined" );
@@ -178,8 +182,21 @@ void tests::server_keeps_its_budget_with_64_clients_and_1000_entities ( check& r
 
 }
 
+void tests::server_keeps_its_budget_with_64_clients_and_1000_entities ( check& report ) {
+
+	budget_match ( report, 64, 55000.0 );
+
+}
+
+void tests::server_keeps_its_budget_at_128_ticks_a_second ( check& report ) {
+
+	budget_match ( report, 128, 110000.0 );
+
+}
+
 void tests::budget_tests ( suite& into ) {
 
 	into.add ( "server_keeps_its_budget_with_64_clients_and_1000_entities", server_keeps_its_budget_with_64_clients_and_1000_entities );
+	into.add ( "server_keeps_its_budget_at_128_ticks_a_second", server_keeps_its_budget_at_128_ticks_a_second );
 
 }

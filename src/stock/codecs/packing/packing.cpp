@@ -1,4 +1,5 @@
 #include "stock/codecs/packing/packing.h"
+#include "stock/essentials/endian/endian.h"
 #include "stock/memory/bytes/bytes.h"
 
 void stock::pack_writer::bits ( uint32_t value, int32_t count ) {
@@ -104,8 +105,20 @@ void stock::pack_writer::raw ( const void* from, int32_t size ) {
 
 	}
 
-	for ( int32_t i = 0; i < size; i++ )
+	int32_t i = 0;
+
+	for ( ; i + 4 <= size; i += 4 )
+		bits ( read_le32 ( at + i ), 32 );
+
+	for ( ; i < size; i++ )
 		bits ( at [ i ], 8 );
+
+}
+
+void stock::pack_writer::add ( const pack_writer& more ) {
+
+	raw ( more.bytes.data ( ), more.bytes.count ( ) );
+	bits ( static_cast < uint32_t > ( more.scratch ), more.pending );
 
 }
 
