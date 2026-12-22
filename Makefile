@@ -479,6 +479,7 @@ SOURCES = \
 	src/play/arriving/arriving.cpp \
 	src/play/bodies/bodies.cpp \
 	src/play/characters/characters.cpp \
+	src/play/delays/delays.cpp \
 	src/play/drawing/drawing.cpp \
 	src/play/flattening/flats/flats.cpp \
 	src/play/flattening/flatten/flatten.cpp \
@@ -1480,6 +1481,7 @@ HEADERS = \
 	src/play/arriving/arriving.h \
 	src/play/bodies/bodies.h \
 	src/play/characters/characters.h \
+	src/play/delays/delays.h \
 	src/play/drawing/drawing.h \
 	src/play/flattening/flats/flats.h \
 	src/play/flattening/flatten/flatten.h \

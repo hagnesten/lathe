@@ -5,6 +5,7 @@
 #include "sdk/lathe/lathe.h"
 #include "input/devices/devices.h"
 #include "play/session/session.h"
+#include "play/delays/delays.h"
 #include "match/hosted/hosted.h"
 #include "match/joined/joined.h"
 #include "match/metering/metering.h"
@@ -76,6 +77,8 @@ namespace match {
 	play::play_state& online_shown ( online& of );
 
 	int64_t online_unread ( const online& of, int64_t now );
+
+	void online_presses ( const online& of, play::delay_watch& presses, int64_t began, int64_t ended );
 
 	bool online_view_begin ( online& of, const input::device_frame& held, int64_t now );
 

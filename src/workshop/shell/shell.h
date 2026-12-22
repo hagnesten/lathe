@@ -28,6 +28,7 @@
 #include "workshop/suggesting/suggesting.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/profiling/profiling.h"
+#include "play/delays/delays.h"
 #include "workshop/machining/machining.h"
 #include "workshop/mixing/mixing.h"
 #include "workshop/referencing/referencing.h"
@@ -252,6 +253,7 @@ namespace workshop {
 		float dpi = 1.0f;
 		play::play_state play;
 		network_play network;
+		play::delay_watch presses;
 		game_tile tiles [ PROJECT_PLAYERS_MOST ];
 		stock::list < code::module_entry > modules;
 		code::module_host* authoring_host = nullptr;
@@ -552,6 +554,8 @@ namespace workshop {
 	void shell_players ( shell& made, const project& game );
 
 	void shell_play_ticks ( shell& made, int32_t ticks );
+
+	void shell_presses ( shell& made, int64_t until, int64_t began );
 
 	bool shell_profile_frame ( shell& made, int64_t draws, int64_t triangles, uint64_t gpu_frame );
 

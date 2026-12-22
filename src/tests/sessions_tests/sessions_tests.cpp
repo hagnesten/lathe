@@ -293,6 +293,9 @@ void tests::profiler_counts_the_networked_game ( check& report ) {
 
 	stock::text line = workshop::views_profiler_network ( second );
 
+	for ( int32_t i = 0; i < FRAMES_PRESS_STAGES; i++ )
+		second.press [ i ] = 1000 * ( i + 1 );
+
 	report.expect ( second.links == 2 && second.sent > 0 && second.received > 0 && second.sent < first.sent, stock::text ( stock::writer ( ).add ( "a frame counts the bytes sent and received since the frame before: " ).add ( line ).get ( ) ).get ( ) );
 	report.expect ( second.rtt > 60000 && second.rtt < 200000 && second.snapshot > 0, stock::text ( stock::writer ( ).add ( "with the clients' round trip about twice the 40 ms delay, in microseconds, and the last snapshot's size: " ).number ( second.rtt ).add ( " us, " ).number ( second.snapshot ).add ( " bytes" ).get ( ) ).get ( ) );
 	report.expect ( line.starts ( "2 clients, round trip " ) && line.find ( "snapshot" ) > 0, "and the network lane says so" );
@@ -310,7 +313,7 @@ void tests::profiler_counts_the_networked_game ( check& report ) {
 
 		const tools::profile_frame* back = tools::saving_read ( bytes.data ( ), bytes.count ( ), read, why ) && tools::capture_count ( read ) > 0 ? tools::capture_at ( read, 0 ) : nullptr;
 
-		report.expect ( back && back->counts.links == 2 && back->counts.rtt == second.rtt && back->counts.loss == second.loss && back->counts.snapshot == second.snapshot && back->counts.corrections == second.corrections, why.empty ( ) ? "and a saved profile keeps them" : why.get ( ) );
+		report.expect ( back && back->counts.links == 2 && back->counts.rtt == second.rtt && back->counts.loss == second.loss && back->counts.snapshot == second.snapshot && back->counts.corrections == second.corrections && back->counts.press [ 0 ] == 1000 && back->counts.press [ FRAMES_PRESS_STAGES - 1 ] == 7000, why.empty ( ) ? "and a saved profile keeps them" : why.get ( ) );
 
 	}
 

@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "input/devices/devices.h"
 #include "play/session/session.h"
+#include "play/delays/delays.h"
 #include "net/sessions/client_side/client_side.h"
 #include "match/hosted/hosted.h"
 
@@ -48,6 +49,8 @@ namespace match {
 	void joined_sample ( void* given, int64_t start, int64_t length, lathe::input& out );
 
 	bool joined_ahead ( joined& of, const input::device_frame& held, int64_t now );
+
+	void joined_presses ( const joined& of, play::delay_watch& presses, int64_t until, int64_t began, int64_t ended );
 
 	double joined_part ( const joined& of, int64_t now );
 

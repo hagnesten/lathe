@@ -304,6 +304,23 @@ A ready-made panel in the top right corner of a shipped game tells the player wh
 
 Under it are the numbers: frames a second, round trip, packets lost, unevenness, how far behind the other players are drawn, and how busy the server is, which it says in a byte of every snapshot. The code is in `src/match/metering` and `src/ship/meter`.
 
+### Where a press goes
+
+The last rows of the meter follow one press of a key or mouse button at a time, and stay when the game is played alone. The Profiler's `last press` lane shows the same for the game in the editor, `profiler_report` writes it, and saved captures keep it.
+
+| Time | From and to |
+| --- | --- |
+| **Press to picture** | what the player waits to see something happen |
+| Device | the press, as the system stamped it, until a frame read it |
+| Frame wait | reading it until the first picture that shows it was begun. When the game [answers before the tick](simulation.md#answering-before-the-tick) that is the same frame; without it the press's tick has to run first |
+| Drawing | drawing that picture and handing it to the screen |
+| **Press to answer** | what the player waits for the server to confirm it |
+| Tick wait | the press until the tick that holds it began to run |
+| Simulation | running that tick, and any others the frame ran with it |
+| Sending | the round trip |
+| Server | the rest, until a snapshot of that tick arrived: waiting for the tick's turn on the server, running it and waiting for the next snapshot |
+
+The time in the keyboard or mouse before the system hears it, and the screen's own delay after the picture is handed over, cannot be measured from inside and are not counted.
 ### Losing the connection
 
 When a player's connection is lost rather than left, the server keeps their slot for `seat_held` seconds. It sends the event `lathe::net_away` with `away` set, gives their entity an input with nothing pressed, and leaves the rest to the game: a round-based shooter may let the body stand, another may hand it to a bot. Their own game shows the last thing it had with `network.joining` set, and tries again until it is back or the time is over. Back in time, they get the same slot, and `net_away` comes with `away` clear. After that time, or when a player leaves on purpose, the slot is free and `net_peer` says so.

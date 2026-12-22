@@ -679,6 +679,37 @@ int32_t workshop::profiling_slowest ( const tools::profile_capture& of ) {
 
 }
 
+void workshop::profiling_press ( const tools::profile_counts& counts, stock::writer& out ) {
+
+	int64_t stages [ DELAYS_STAGES ] = { };
+
+	for ( int32_t i = 0; i < DELAYS_STAGES; i++ )
+		stages [ i ] = static_cast < int64_t > ( counts.press [ i ] ) * 1000;
+
+	for ( int32_t row = 0; row < 2; row++ ) {
+
+		bool picture = row == 0;
+		int64_t sum = play::delays_sum ( stages, picture );
+
+		if ( sum == 0 )
+			continue;
+
+		out.add ( picture ? "last press to picture: " : "last press to answer: " );
+		profiling_time ( out, sum );
+
+		for ( int32_t i = picture ? 0 : DELAYS_PICTURE_STAGES; i < ( picture ? DELAYS_PICTURE_STAGES : DELAYS_STAGES ); i++ ) {
+
+			out.add ( ", " ).add ( play::delays_names [ i ] ).letter ( ' ' );
+			profiling_time ( out, stages [ i ] );
+
+		}
+
+		out.letter ( '\n' );
+
+	}
+
+}
+
 void workshop::profiling_time ( stock::writer& out, int64_t nanoseconds ) {
 
 	double ms = static_cast < double > ( nanoseconds ) / 1.0e6;
@@ -739,6 +770,7 @@ void workshop::profiling_describe ( const profiling_state& state, const tools::p
 	out.add ( "memory: " );
 	profiling_bytes ( out, tools::summary_memory ( capture, frame ) );
 	out.letter ( '\n' );
+	profiling_press ( frame.counts, out );
 	tools::summary_rows ( frame, SUMMARY_ALL_LANES, rows );
 	tools::summary_sort ( capture, rows, SUMMARY_TOTAL, true );
 	out.add ( "markers by total time (name, kind, calls, self, total):\n" );

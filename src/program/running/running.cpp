@@ -195,6 +195,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 	os::pad_hub pads;
 	bool pads_on = frames <= 0 && os::pads_start ( pads );
 	input::device_frame held;
+	play::delay_watch& presses = state.presses;
 	int64_t began = os::clock_now ( );
 	int64_t previous = began;
 	int64_t waiting = 0;
@@ -242,6 +243,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 		play::play_state& steered = match::online_shown ( state.online );
 
 		input::devices_sample ( shown, pads_on ? &pads : nullptr, now, held );
+		play::delays_read ( presses, held.changes, now );
 
 		if ( steered.controlled )
 			play::interface_steer ( steered.stage, steered.controls, steered.steering, held, static_cast < double > ( now - began ) / 1e9 );
@@ -253,6 +255,8 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			waiting = interval;
 
 		while ( waiting >= interval && steps < state.play.time.catch_up ) {
+
+			int64_t start = os::clock_now ( );
 
 			input::stamps_window ( held.changes, now - waiting, interval );
 
@@ -269,6 +273,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			}
 
 			waiting -= interval;
+			play::delays_tick ( presses, now - waiting, start, os::clock_now ( ), -1 );
 			input::stamps_prune ( held.changes, now - waiting );
 			steps++;
 
@@ -278,7 +283,11 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			waiting = 0;
 
 		input::stamps_window ( held.changes, now - waiting, frames > 0 ? 0 : waiting );
+
+		int64_t start = os::clock_now ( );
+
 		match::online_update ( state.online, now, &held );
+		match::online_presses ( state.online, presses, start, os::clock_now ( ) );
 
 		if ( state.online.playing )
 			input::stamps_prune ( held.changes, match::online_unread ( state.online, now ) );
@@ -291,6 +300,8 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			state.online.problem = stock::text ( );
 
 		}
+
+		int64_t drawing_from = os::clock_now ( );
 
 		gpu::frame_begin ( on );
 
@@ -311,6 +322,8 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			drawing.stage.pointer.time = static_cast < double > ( now - began ) / 1e9;
 
 			bool ahead = match::online_view_begin ( state.online, held, now );
+
+			presses.ahead = ahead;
 
 			ship::player_draw ( state, paint, static_cast < float > ( width ), static_cast < float > ( height ), static_cast < double > ( now - began ) / 1e9 );
 			match::online_view_end ( state.online, ahead );
@@ -335,6 +348,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 		}
 
 		gpu::frame_end ( on );
+		play::delays_picture ( presses, drawing_from, os::clock_now ( ) );
 		drawn++;
 
 		if ( frames > 0 && drawn >= frames )

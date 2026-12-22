@@ -569,8 +569,8 @@ void workshop::views_profiler_layout ( const shell& made, const tools::profile_f
 	for ( const tools::profile_pass& pass : frame.passes )
 		gpu_rows = stock::max ( gpu_rows, pass.depth + 1 );
 
-	const int32_t kinds [ PROFILER_LANE_SHARED ] = { PROFILER_LANE_GPU, PROFILER_LANE_LOADING, PROFILER_LANE_MEMORY, PROFILER_LANE_SOUND, PROFILER_LANE_NETWORK };
-	const int32_t rows [ PROFILER_LANE_SHARED ] = { stock::min ( gpu_rows, PROFILER_ROWS_MOST ), 1, 1, frame.counts.levels.count ( ) + 1, 1 };
+	const int32_t kinds [ PROFILER_LANE_SHARED ] = { PROFILER_LANE_GPU, PROFILER_LANE_LOADING, PROFILER_LANE_MEMORY, PROFILER_LANE_SOUND, PROFILER_LANE_NETWORK, PROFILER_LANE_PRESS };
+	const int32_t rows [ PROFILER_LANE_SHARED ] = { stock::min ( gpu_rows, PROFILER_ROWS_MOST ), 1, 1, frame.counts.levels.count ( ) + 1, 1, 2 };
 
 	for ( int32_t k = 0; k < PROFILER_LANE_SHARED; k++ ) {
 
@@ -700,8 +700,10 @@ void workshop::views_profiler_timeline_draw ( void* given, graphics::canvas& pai
 			named.add ( "memory" );
 		else if ( lane.kind == PROFILER_LANE_SOUND )
 			named.add ( "sound" );
-		else
+		else if ( lane.kind == PROFILER_LANE_NETWORK )
 			named.add ( "network" );
+		else
+			named.add ( "last press" );
 
 		graphics::canvas_rectangle ( paint, x, lane.top + lane.height - 1.0f, width, 1.0f, border );
 		views_profiler_words ( made, paint, named.get ( ), x + made.look.space, lane.top + PROFILER_LANE_PAD + stock::round ( ( PROFILER_ROW - made.look.text ) * 0.5f ) - 2.0f, lane.kind == PROFILER_LANE_THREAD ? text : dim, PROFILER_GUTTER - made.look.space * 2.0f );
@@ -791,6 +793,14 @@ void workshop::views_profiler_lane ( const shell& made, const tools::profile_fra
 
 	}
 
+	if ( lane.kind == PROFILER_LANE_PRESS ) {
+
+		views_profiler_press ( made, frame, box, lane, paint );
+
+		return;
+
+	}
+
 	if ( frame.counts.links <= 0 ) {
 
 		views_profiler_words ( made, paint, capture.network_note.get ( ), box.left + made.look.space, words_y, dim, box.right - box.left - made.look.space );
@@ -853,6 +863,66 @@ stock::text workshop::views_profiler_network ( const tools::profile_counts& coun
 	said.number ( counts.links ).add ( counts.links == 1 ? " client, round trip " : " clients, round trip " ).fixed ( static_cast < double > ( counts.rtt ) / 1000.0, 1 ).add ( " ms, loss " ).fixed ( static_cast < double > ( counts.loss ) / 100.0, 1 ).add ( "%, out " ).bytes ( counts.sent ).add ( ", in " ).bytes ( counts.received ).add ( ", snapshot " ).bytes ( counts.snapshot ).add ( ", " ).number ( counts.corrections ).add ( counts.corrections == 1 ? " correction" : " corrections" );
 
 	return said.take ( );
+
+}
+
+void workshop::views_profiler_press ( const shell& made, const tools::profile_frame& frame, const profiler_box& box, const profiler_lane_box& lane, graphics::canvas& paint ) {
+
+	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
+	const float shades [ 2 ] [ 4 ] = { { 0.66f, 0.66f, 0.66f, 1.0f }, { 0.54f, 0.54f, 0.54f, 1.0f } };
+	const float ink [ 4 ] = { 0.07f, 0.08f, 0.1f, 1.0f };
+	float words_y = lane.top + PROFILER_LANE_PAD + stock::round ( ( PROFILER_ROW - made.look.text ) * 0.5f ) - 2.0f;
+	int64_t stages [ DELAYS_STAGES ] = { };
+
+	for ( int32_t i = 0; i < DELAYS_STAGES; i++ )
+		stages [ i ] = static_cast < int64_t > ( frame.counts.press [ i ] ) * 1000;
+
+	const int64_t sums [ 2 ] = { play::delays_sum ( stages, true ), play::delays_sum ( stages, false ) };
+
+	if ( sums [ 0 ] + sums [ 1 ] == 0 ) {
+
+		views_profiler_words ( made, paint, "Press a key or mouse button in the running game to see how long it takes to show and to be answered", box.left + made.look.space, words_y, dim, box.right - box.left - made.look.space );
+
+		return;
+
+	}
+
+	float left = box.left + PROFILER_PRESS_WORDS;
+	double scale = static_cast < double > ( box.right - left ) / static_cast < double > ( stock::max ( sums [ 0 ], sums [ 1 ] ) );
+
+	for ( int32_t row = 0; row < 2; row++ ) {
+
+		float down = static_cast < float > ( row ) * PROFILER_ROW;
+		int64_t from = 0;
+		stock::writer sum;
+
+		sum.add ( row == 0 ? "picture " : "answer " );
+		profiling_time ( sum, sums [ row ] );
+		views_profiler_words ( made, paint, sum.get ( ), box.left + made.look.space, words_y + down, dim, PROFILER_PRESS_WORDS - made.look.space );
+
+		for ( int32_t i = row == 0 ? 0 : DELAYS_PICTURE_STAGES; i < ( row == 0 ? DELAYS_PICTURE_STAGES : DELAYS_STAGES ); i++ ) {
+
+			float x0 = left + stock::round ( static_cast < float > ( static_cast < double > ( from ) * scale ) );
+
+			from += stages [ i ];
+
+			float part = left + stock::round ( static_cast < float > ( static_cast < double > ( from ) * scale ) ) - x0;
+
+			if ( part < 1.0f )
+				continue;
+
+			stock::writer said;
+
+			said.add ( play::delays_names [ i ] ).letter ( ' ' );
+			profiling_time ( said, stages [ i ] );
+			graphics::canvas_rectangle ( paint, x0, lane.top + PROFILER_LANE_PAD + down, stock::max ( 1.0f, part - 1.0f ), PROFILER_ROW - 1.0f, shades [ i % 2 ] );
+
+			if ( views_profiler_measure ( made, said.get ( ) ) + 8.0f <= part )
+				views_profiler_words ( made, paint, said.get ( ), x0 + 4.0f, words_y + down, ink, part - 8.0f );
+
+		}
+
+	}
 
 }
 

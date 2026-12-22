@@ -106,6 +106,18 @@ bool match::joined_ahead ( joined& of, const input::device_frame& held, int64_t 
 
 }
 
+void match::joined_presses ( const joined& of, play::delay_watch& presses, int64_t until, int64_t began, int64_t ended ) {
+
+	const net::link* server = net::endpoint_link ( of.session.link, 0 );
+	int64_t since = until > presses.pressed ? static_cast < int64_t > ( static_cast < double > ( until - presses.pressed ) / 1.0e9 / of.session.step ) : 0;
+
+	play::delays_tick ( presses, until, began, ended, of.session.tick - since );
+
+	if ( server )
+		play::delays_answer ( presses, of.session.snapshot_tick, net::rtt_value ( server->rtt ), ended );
+
+}
+
 double match::joined_part ( const joined& of, int64_t now ) {
 
 	double step = of.session.step * 1.0e9;

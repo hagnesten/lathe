@@ -12,6 +12,7 @@
 #include "fonts/file/face/face.h"
 #include "play/session/session.h"
 #include "match/online/online.h"
+#include "play/delays/delays.h"
 #include "ship/manifest/manifest.h"
 
 namespace ship {
@@ -30,6 +31,7 @@ namespace ship {
 		fonts::face font;
 		code::live_screen screen;
 		match::online online;
+		play::delay_watch presses;
 
 		player_state ( ) = default;
 

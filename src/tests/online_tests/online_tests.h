@@ -47,6 +47,10 @@ namespace tests {
 
 	void the_meter_names_what_is_wrong ( check& report );
 
+	void a_press_is_followed_to_the_picture_and_the_answer ( check& report );
+
+	void a_press_online_is_answered_after_the_round_trip ( check& report );
+
 	void seating_answers_no_damaged_message ( check& report );
 
 	void online_tests ( suite& into );

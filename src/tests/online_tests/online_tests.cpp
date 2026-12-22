@@ -1,6 +1,9 @@
 #include "tests/online_tests/online_tests.h"
 #include "tests/prediction_tests/prediction_tests.h"
 #include "tests/sessions_tests/sessions_tests.h"
+#include "workshop/networking/networking.h"
+#include "ship/meter/meter.h"
+#include "play/delays/delays.h"
 #include "world/commands/commands.h"
 #include "world/events/events.h"
 #include "world/queries/queries.h"
@@ -395,6 +398,115 @@ void tests::the_meter_names_what_is_wrong ( check& report ) {
 
 }
 
+void tests::a_press_is_followed_to_the_picture_and_the_answer ( check& report ) {
+
+	const int64_t ms = 1000000ll;
+	const int64_t wanted [ DELAYS_STAGES ] = { 3 * ms, 2 * ms, 6 * ms, 13 * ms, 1 * ms, 30 * ms, 16 * ms };
+	play::delay_watch presses;
+	input::change_log log;
+	ship::meter_row rows [ METER_ROWS ];
+
+	log.changes [ 0 ] = { 100 * ms, input::change_kind::KEY, 17, 0, false };
+	log.changes [ 1 ] = { 101 * ms, input::change_kind::MOTION, 0, 0, false, 4.0f, 0.0f };
+	log.changes [ 2 ] = { 102 * ms, input::change_kind::MOUSE, 0, 0, true };
+	log.changes [ 3 ] = { 104 * ms, input::change_kind::KEY, 18, 0, true };
+	log.count = 4;
+
+	play::delays_read ( presses, log, 105 * ms );
+	report.expect ( presses.pressed == 102 * ms && presses.read == 105 * ms, "the first press a frame reads is followed, not a release or a movement" );
+	presses.ahead = true;
+	play::delays_picture ( presses, 107 * ms, 113 * ms );
+	report.expect ( presses.shown && !presses.known, "a picture that answers it before its tick shows it" );
+	play::delays_tick ( presses, 102 * ms, 108 * ms, 109 * ms, 40 );
+	report.expect ( presses.ran == 0, "a tick that ends as the press is made does not hold it" );
+	play::delays_tick ( presses, 115 * ms, 115 * ms, 116 * ms, 41 );
+	play::delays_answer ( presses, 40, 30 * ms, 140 * ms );
+	report.expect ( !presses.known, "a snapshot of an earlier tick does not answer it" );
+	play::delays_answer ( presses, 41, 30 * ms, 162 * ms );
+
+	bool same = presses.known;
+
+	for ( int32_t i = 0; i < DELAYS_STAGES; i++ )
+		same = same && presses.last [ i ] == wanted [ i ];
+
+	report.expect ( same, "a press at 102 ms, read at 105, drawn from 107 to 113, run from 115 to 116 and answered at 162 over a 30 ms trip is split at those times" );
+	report.expect ( play::delays_sum ( presses.last, true ) == 11 * ms && play::delays_sum ( presses.last, false ) == 60 * ms, "so it was seen after 11 ms and answered after 60" );
+
+	match::meter_facts online;
+
+	report.expect ( ship::meter_rows ( &online, presses, rows ) == METER_ROWS && rows [ 6 ].value == 11.0 && rows [ 10 ].value == 60.0, "the meter of an online game lists both" );
+	report.expect ( ship::meter_rows ( nullptr, presses, rows ) == 7 && rows [ 0 ].value == 11.0, "and of a game played alone no sending and no server" );
+
+	play::delays_read ( presses, log, 170 * ms );
+	report.expect ( presses.pressed == 104 * ms, "the next press is followed from there" );
+	presses.ahead = false;
+	play::delays_picture ( presses, 171 * ms, 172 * ms );
+	report.expect ( !presses.shown, "a picture without the press in it does not show it" );
+	play::delays_tick ( presses, 175 * ms, 175 * ms, 177 * ms, -1 );
+	play::delays_picture ( presses, 178 * ms, 180 * ms );
+	report.expect ( presses.last [ 0 ] == 66 * ms && play::delays_sum ( presses.last, true ) == 76 * ms && play::delays_sum ( presses.last, false ) == 73 * ms, "a game played alone answers a press when its tick has run" );
+
+	log.changes [ 0 ] = { 200 * ms, input::change_kind::KEY, 17, 0, true };
+	log.count = 1;
+	play::delays_read ( presses, log, 201 * ms );
+	log.changes [ 0 ].time = 2300 * ms;
+	play::delays_read ( presses, log, 2100 * ms );
+	report.expect ( presses.pressed == 200 * ms, "a press waits for its answer" );
+	play::delays_read ( presses, log, 2301 * ms );
+	report.expect ( presses.pressed == 2300 * ms, "but not for more than two seconds" );
+
+}
+
+void tests::a_press_online_is_answered_after_the_round_trip ( check& report ) {
+
+	world::world authored;
+	workshop::network_play playing;
+	workshop::network_setup setup;
+	stock::list < code::module_entry > modules;
+	play::delay_watch presses;
+	input::device_frame held;
+	stock::text why;
+
+	world::world_start ( authored );
+	setup.clients = 1;
+	setup.time.rate = 64;
+	setup.conditions.delay = 30000000ll;
+
+	if ( !report.expect ( workshop::networking_begin ( playing, authored, modules, setup, why ), why.get ( ) ) )
+		return;
+
+	const int64_t step = 15625000ll;
+
+	for ( int32_t t = 0; t < 128; t++ )
+		workshop::networking_tick ( playing, nullptr );
+
+	held.changes.changes [ 0 ] = { playing.now - step / 2, input::change_kind::KEY, 17, 0, true };
+	held.changes.count = 1;
+	play::delays_read ( presses, held.changes, playing.now );
+
+	int32_t ticks = 0;
+
+	for ( ; ticks < 64 && !presses.answered; ticks++ ) {
+
+		int64_t at = playing.now;
+
+		input::stamps_window ( held.changes, at - step, step );
+		workshop::networking_tick ( playing, &held );
+		match::joined_presses ( *playing.guests [ 0 ], presses, at, at, at );
+
+		if ( ticks == 0 )
+			play::delays_picture ( presses, at, at );
+
+	}
+
+	int64_t answer = play::delays_sum ( presses.last, false );
+
+	report.expect ( presses.known && presses.last [ static_cast < int32_t > ( play::delay_stage::TICK ) ] == step / 2, "a press half a tick old waits half a tick" );
+	report.expect ( answer >= 60000000ll && answer <= 60000000ll + step * 6, stock::writer ( ).add ( "and over 30 ms each way is answered after the trip and a few ticks: " ).fixed ( static_cast < double > ( answer ) / 1.0e6, 1 ).add ( " ms" ).get ( ) );
+	workshop::networking_end ( playing );
+
+}
+
 void tests::seating_answers_no_damaged_message ( check& report ) {
 
 	const uint8_t wanted [ SHA256_SIZE ] = {
@@ -495,6 +607,8 @@ void tests::online_tests ( suite& into ) {
 	into.add ( "a_password_and_a_full_server_turn_people_away", a_password_and_a_full_server_turn_people_away );
 	into.add ( "watchers_see_the_game_without_playing", watchers_see_the_game_without_playing );
 	into.add ( "the_meter_names_what_is_wrong", the_meter_names_what_is_wrong );
+	into.add ( "a_press_is_followed_to_the_picture_and_the_answer", a_press_is_followed_to_the_picture_and_the_answer );
+	into.add ( "a_press_online_is_answered_after_the_round_trip", a_press_online_is_answered_after_the_round_trip );
 	into.add ( "seating_answers_no_damaged_message", seating_answers_no_damaged_message );
 
 }

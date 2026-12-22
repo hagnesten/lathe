@@ -8,6 +8,7 @@
 #include "tools/profiler/frames/frames.h"
 #include "tools/profiler/summary/summary.h"
 #include "workshop/actions/actions.h"
+#include "play/delays/delays.h"
 
 #define PROFILING_OVERLAY_FRAMES 30
 #define PROFILING_REPORT_ROWS 12
@@ -91,6 +92,8 @@ namespace workshop {
 	bool profiling_find_frame ( const profiling_state& state, const char* wanted, uint64_t& number, stock::text& why );
 
 	void profiling_describe ( const profiling_state& state, const tools::profile_frame& frame, stock::writer& out );
+
+	void profiling_press ( const tools::profile_counts& counts, stock::writer& out );
 
 	void profiling_time ( stock::writer& out, int64_t nanoseconds );
 

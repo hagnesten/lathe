@@ -56,7 +56,7 @@ Every pass is timed on the graphics card under its name: each `pass_begin` to `p
 
 ## Memory, loading and network
 
-Every memory tag is read at the end of each frame, its bytes and its blocks, the profiler's own lanes under `profiler`. The timeline shows the picked frame's tags as a strip, the largest first, and the frame chart draws the total of each frame as a line. The loading lane shows the `load` markers of every thread. The network lane shows the traffic of a server or client that is running, and says so when there is none.
+Every memory tag is read at the end of each frame, its bytes and its blocks, the profiler's own lanes under `profiler`. The timeline shows the picked frame's tags as a strip, the largest first, and the frame chart draws the total of each frame as a line. The loading lane shows the `load` markers of every thread. The network lane shows the traffic of a server or client that is running, and says so when there is none. The last press lane shows where the time of the newest key or mouse button press in the game went, until the picture that shows it and until the server's answer ([where a press goes](networking.md#where-a-press-goes)).
 
 ### Memory left behind
 
@@ -76,11 +76,11 @@ A command that succeeded but left memory behind then returns 1, so a build scrip
 
 | Part | Holds |
 | --- | --- |
-| Header | `LPROFILE`, version 3, the counts of frames, names, lanes and memory tags, and flags, which are 0 |
+| Header | `LPROFILE`, version 4, the counts of frames, names, lanes and memory tags, and flags, which are 0 |
 | Names | Each marker and pass name as a 16-bit length and UTF-8, at most 1,024 bytes |
 | Lanes | Each thread's name and id |
 | Memory tags | Each tag's name, then the graphics card note and the network note |
-| Frames | Each frame's number, start, length, draw calls, triangles, entities, ticks, bytes sent and received, voices heard and silent, graphics card frame and time, the bytes and blocks of every tag, then its markers (start, length, self time, name, lane, depth, kind, value and flags, 40 bytes each), its passes (start, length, name and depth, 24 bytes each) and its bus levels (name and decibels, 8 bytes each) |
+| Frames | Each frame's number, start, length, draw calls, triangles, entities, ticks, bytes sent and received, the clients, round trip, loss, snapshot size and corrections of a networked game, voices heard and silent, the seven parts of the last press in microseconds, graphics card frame and time, the bytes and blocks of every tag, then its markers (start, length, self time, name, lane, depth, kind, value and flags, 40 bytes each), its passes (start, length, name and depth, 24 bytes each) and its bus levels (name and decibels, 8 bytes each) |
 | Checksum | CRC-32 of everything before it |
 
 A file that is too short, has another magic number or version, fails its checksum, claims more frames, markers or passes than it holds, names a name or lane that is not there, has frames out of order or a marker that does not fit inside its frame, or has bytes left over is refused, and the reason is shown. Comparing two captures and profiling a game on another machine are not built yet.

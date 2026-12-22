@@ -1720,6 +1720,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( made.captured )
 			input::devices_sample ( shown, pads_on ? &pads : nullptr, now, made.held );
 
+		play::delays_read ( made.presses, made.held.changes, now );
+
 		if ( watching )
 			editing_swap ( state, made, watch );
 
@@ -1737,9 +1739,12 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			while ( waiting >= interval && steps < made.play.time.catch_up ) {
 
+				int64_t start = os::clock_now ( );
+
 				input::stamps_window ( made.held.changes, now - waiting, interval );
 				workshop::shell_play_ticks ( made, 1 );
 				waiting -= interval;
+				workshop::shell_presses ( made, now - waiting, start );
 				input::stamps_prune ( made.held.changes, workshop::networking_unread ( made.network, now - waiting ) );
 				steps++;
 
@@ -1765,6 +1770,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( hdr.range != made.hdr_range && !editing_hdr_surface ( on, screen, surface_wanted, made, shown, hdr, paint ) )
 			break;
+
+		int64_t drawing_from = os::clock_now ( );
 
 		gpu::frame_begin ( on );
 		workshop::profiling_gpu ( made.profiling, on );
@@ -1868,6 +1875,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( presenting )
 			tools::marks_end ( );
+
+		play::delays_picture ( made.presses, drawing_from, os::clock_now ( ) );
 
 		if ( made.frame_cap > 0 && feed.empty ( ) ) {
 

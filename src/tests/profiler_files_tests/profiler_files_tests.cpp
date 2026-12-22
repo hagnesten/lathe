@@ -192,7 +192,7 @@ void tests::profiler_refuses_damaged_captures_with_reasons ( check& report ) {
 
 	bytes = good;
 	stock::write_le32 ( bytes.data ( ) + 8, SAVING_VERSION + 1 );
-	report.expect ( profiler_refused ( bytes, "version 3", why ), why.get ( ) );
+	report.expect ( profiler_refused ( bytes, "version 5", why ), why.get ( ) );
 
 	bytes = good;
 	bytes [ bytes.count ( ) / 2 ] ^= 0x5A;

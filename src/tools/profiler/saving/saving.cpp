@@ -235,6 +235,10 @@ void tools::saving_write ( const profile_capture& from, stock::list < uint8_t >&
 		saving_u32 ( out, static_cast < uint32_t > ( one.counts.corrections ) );
 		saving_u32 ( out, static_cast < uint32_t > ( one.counts.voices ) );
 		saving_u32 ( out, static_cast < uint32_t > ( one.counts.silent_voices ) );
+
+		for ( int32_t stage : one.counts.press )
+			saving_u32 ( out, static_cast < uint32_t > ( stage ) );
+
 		saving_u32 ( out, one.gpu_done ? 1u : 0u );
 		saving_u32 ( out, 0 );
 		saving_u64 ( out, static_cast < uint64_t > ( one.gpu_length ) );
@@ -472,6 +476,15 @@ bool tools::saving_read_frame ( saving_reader& in, profile_capture& into, int32_
 	frame.counts.voices = static_cast < int32_t > ( in.u32 ( ) );
 	frame.counts.silent_voices = static_cast < int32_t > ( in.u32 ( ) );
 
+	bool pressed = true;
+
+	for ( int32_t& stage : frame.counts.press ) {
+
+		stage = static_cast < int32_t > ( in.u32 ( ) );
+		pressed = pressed && stage >= 0;
+
+	}
+
 	uint32_t flags = in.u32 ( );
 	uint32_t spare = in.u32 ( );
 
@@ -486,7 +499,7 @@ bool tools::saving_read_frame ( saving_reader& in, profile_capture& into, int32_
 
 	}
 
-	if ( frame.length < 0 || frame.counts.draws < 0 || frame.counts.triangles < 0 || frame.counts.entities < 0 || frame.counts.ticks < 0 || frame.counts.sent < 0 || frame.counts.received < 0 || frame.gpu_length < 0 || frame.counts.links < 0 || frame.counts.rtt < 0 || frame.counts.loss < 0 || frame.counts.snapshot < 0 || frame.counts.corrections < 0 || frame.counts.voices < 0 || frame.counts.silent_voices < 0 ) {
+	if ( frame.length < 0 || frame.counts.draws < 0 || frame.counts.triangles < 0 || frame.counts.entities < 0 || frame.counts.ticks < 0 || frame.counts.sent < 0 || frame.counts.received < 0 || frame.gpu_length < 0 || frame.counts.links < 0 || frame.counts.rtt < 0 || frame.counts.loss < 0 || frame.counts.snapshot < 0 || frame.counts.corrections < 0 || frame.counts.voices < 0 || frame.counts.silent_voices < 0 || !pressed ) {
 
 		why = stock::text ( stock::writer ( ).add ( "frame " ).number ( index ).add ( " has a negative time or count" ).get ( ) );
 

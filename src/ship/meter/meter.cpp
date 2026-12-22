@@ -4,12 +4,41 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
-void ship::meter_draw ( const match::meter_facts& facts, const fonts::face& font, graphics::canvas& paint, float width, float height ) {
+int32_t ship::meter_rows ( const match::meter_facts* online, const play::delay_watch& presses, meter_row* out ) {
 
-	const meter_row rows [ METER_ROWS ] = {
-		{ "Frames", facts.frames, 0, " a second" }, { "Round trip", facts.trip * 1000.0, 0, " ms" }, { "Lost", facts.lost * 100.0, 1, "%" },
-		{ "Uneven", facts.uneven * 1000.0, 0, " ms" }, { "Others behind", facts.behind * 1000.0, 0, " ms" }, { "Server", facts.load * 100.0, 0, "% busy" }
-	};
+	int32_t count = 0;
+
+	if ( online ) {
+
+		out [ count++ ] = { "Frames", online->frames, 0, " a second" };
+		out [ count++ ] = { "Round trip", online->trip * 1000.0, 0, " ms" };
+		out [ count++ ] = { "Lost", online->lost * 100.0, 1, "%" };
+		out [ count++ ] = { "Uneven", online->uneven * 1000.0, 0, " ms" };
+		out [ count++ ] = { "Others behind", online->behind * 1000.0, 0, " ms" };
+		out [ count++ ] = { "Server", online->load * 100.0, 0, "% busy" };
+
+	}
+
+	if ( !presses.known )
+		return count;
+
+	const char* const names [ DELAYS_STAGES ] = { "Device", "Frame wait", "Drawing", "Tick wait", "Simulation", "Sending", "Server" };
+
+	for ( int32_t i = 0; i < ( online ? DELAYS_STAGES : static_cast < int32_t > ( play::delay_stage::SENDING ) ); i++ ) {
+
+		if ( i == 0 || i == DELAYS_PICTURE_STAGES )
+			out [ count++ ] = { i == 0 ? "Press to picture" : "Press to answer", static_cast < double > ( play::delays_sum ( presses.last, i == 0 ) ) / 1.0e6, 1, " ms" };
+
+		out [ count++ ] = { names [ i ], static_cast < double > ( presses.last [ i ] ) / 1.0e6, 1, " ms", true };
+
+	}
+
+	return count;
+
+}
+
+void ship::meter_draw ( const match::meter_facts* online, const play::delay_watch& presses, const fonts::face& font, graphics::canvas& paint, float width, float height ) {
+
 	const float back [ 4 ] = { 0.05f, 0.05f, 0.05f, 0.8f };
 	const float dim [ 4 ] = { 0.65f, 0.65f, 0.65f, 1.0f };
 	const float bright [ 4 ] = { 0.95f, 0.95f, 0.95f, 1.0f };
@@ -20,25 +49,30 @@ void ship::meter_draw ( const match::meter_facts& facts, const fonts::face& font
 	float wide = METER_WIDTH * scale;
 	float left = width - wide - padding;
 	float top = padding;
+	meter_row rows [ METER_ROWS ];
+	int32_t count = meter_rows ( online, presses, rows );
 	stock::writer said;
 
-	graphics::canvas_rounded ( paint, left, top, wide, line * ( METER_ROWS + 1 ) + padding * 2.0f, 4.0f * scale, back );
-	match::metering_say ( facts, said );
-	meter_words ( paint, font, METER_TEXT * scale, said.get ( ), left + padding, top + padding, false, match::metering_cause ( facts ) == match::meter_cause::NONE ? bright : wrong );
+	if ( online )
+		match::metering_say ( *online, said );
+	else
+		said.add ( "Not online" );
 
-	for ( int32_t i = 0; i < METER_ROWS; i++ ) {
+	graphics::canvas_rounded ( paint, left, top, wide, line * static_cast < float > ( count + 1 ) + padding * 2.0f, 4.0f * scale, back );
+	meter_words ( paint, font, METER_TEXT * scale, said.get ( ), left + padding, top + padding, false, online && match::metering_cause ( *online ) != match::meter_cause::NONE ? wrong : bright );
+
+	for ( int32_t i = 0; i < count; i++ ) {
 
 		float y = top + padding + line * static_cast < float > ( i + 1 );
 		stock::writer value;
 
 		value.fixed ( rows [ i ].value, rows [ i ].decimals ).add ( rows [ i ].unit );
-		meter_words ( paint, font, METER_TEXT * scale, rows [ i ].name, left + padding, y, false, dim );
-		meter_words ( paint, font, METER_TEXT * scale, value.get ( ), left + wide - padding, y, true, bright );
+		meter_words ( paint, font, METER_TEXT * scale, rows [ i ].name, left + padding * ( rows [ i ].part ? 2.0f : 1.0f ), y, false, dim );
+		meter_words ( paint, font, METER_TEXT * scale, value.get ( ), left + wide - padding, y, true, rows [ i ].part ? dim : bright );
 
 	}
 
 }
-
 void ship::meter_words ( graphics::canvas& paint, const fonts::face& font, float size, const char* words, float x, float y, bool from_right, const float* color ) {
 
 	fonts::text_layout layout;

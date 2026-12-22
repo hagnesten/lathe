@@ -256,6 +256,9 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 
 	bool ahead = playing && ( tile.guest ? match::joined_ahead ( *tile.guest, held, networking_now ( made.network ) ) : play::answering_begin ( play, held ) );
 
+	if ( steered )
+		made.presses.ahead = ahead;
+
 	if ( tile.guest ) {
 
 		double part = match::joined_part ( *tile.guest, networking_now ( made.network ) );

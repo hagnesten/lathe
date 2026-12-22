@@ -18,6 +18,7 @@
 #define PROFILER_TIME_WIDTH 92.0f
 #define PROFILER_TABLE_SHARE 0.6f
 #define PROFILER_ZOOM 0.8
+#define PROFILER_PRESS_WORDS 128.0f
 #define PROFILER_DRAG 3.0f
 #define PROFILER_TICK_SPACING 90.0f
 #define PROFILER_LANE_THREAD 0
@@ -26,7 +27,8 @@
 #define PROFILER_LANE_MEMORY 3
 #define PROFILER_LANE_NETWORK 4
 #define PROFILER_LANE_SOUND 5
-#define PROFILER_LANE_SHARED 5
+#define PROFILER_LANE_PRESS 6
+#define PROFILER_LANE_SHARED 6
 #define PROFILER_SOUND_FLOOR -60.0f
 #define PROFILER_SOUND_WORDS 180.0f
 #define PROFILER_RINGS 5
@@ -92,6 +94,8 @@ namespace workshop {
 	void views_profiler_ruler ( const shell& made, const profiler_box& box, graphics::canvas& paint );
 
 	void views_profiler_lane ( const shell& made, const tools::profile_frame& frame, const profiler_box& box, const profiler_lane_box& lane, graphics::canvas& paint );
+
+	void views_profiler_press ( const shell& made, const tools::profile_frame& frame, const profiler_box& box, const profiler_lane_box& lane, graphics::canvas& paint );
 
 	void views_profiler_memory ( const shell& made, const tools::profile_frame& frame, const profiler_box& box, const profiler_lane_box& lane, graphics::canvas& paint );
 

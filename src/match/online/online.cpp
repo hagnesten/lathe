@@ -310,6 +310,13 @@ int64_t match::online_unread ( const online& of, int64_t now ) {
 
 }
 
+void match::online_presses ( const online& of, play::delay_watch& presses, int64_t began, int64_t ended ) {
+
+	if ( of.playing && !of.before )
+		joined_presses ( *of.player, presses, of.player->session.sampled_to, began, ended );
+
+}
+
 bool match::online_view_begin ( online& of, const input::device_frame& held, int64_t now ) {
 
 	if ( of.before )

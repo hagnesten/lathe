@@ -11,6 +11,7 @@
 #define FRAMES_RING_MOST 4000
 #define FRAMES_TAGS 32
 #define FRAMES_GPU_LANE -2
+#define FRAMES_PRESS_STAGES 7
 #define FRAMES_BEGAN_BEFORE 0x01u
 #define FRAMES_ENDS_AFTER 0x02u
 
@@ -63,6 +64,7 @@ namespace tools {
 		int32_t voices = 0;
 		int32_t silent_voices = 0;
 		stock::list < profile_level > levels;
+		int32_t press [ FRAMES_PRESS_STAGES ] = { };
 
 	};
 

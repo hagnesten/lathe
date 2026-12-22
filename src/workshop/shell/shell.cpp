@@ -57,6 +57,7 @@
 #include "gui/layout/layout.h"
 #include "gui/paint/paint.h"
 #include "stock/math/scalar/scalar.h"
+#include "os/time/clock/clock.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/paths/paths.h"
 
@@ -2224,6 +2225,17 @@ void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 
 }
 
+void workshop::shell_presses ( shell& made, int64_t until, int64_t began ) {
+
+	int64_t ended = os::clock_now ( );
+
+	if ( made.network.running )
+		match::joined_presses ( *made.network.guests [ made.network.steered ], made.presses, until, began, ended );
+	else
+		play::delays_tick ( made.presses, until, began, ended, -1 );
+
+}
+
 bool workshop::shell_profile_frame ( shell& made, int64_t draws, int64_t triangles, uint64_t gpu_frame ) {
 
 	bool was = made.profiling.capture.recording;
@@ -2242,6 +2254,10 @@ bool workshop::shell_profile_frame ( shell& made, int64_t draws, int64_t triangl
 	counts.entities = in ? world::world_count ( *in ) : 0;
 	networking_counts ( made.network, counts );
 	mixing_counts ( made.mixing, made.profiling.capture, counts );
+
+	if ( made.play.playing && made.presses.known )
+		for ( int32_t i = 0; i < DELAYS_STAGES; i++ )
+			counts.press [ i ] = static_cast < int32_t > ( made.presses.last [ i ] / 1000 );
 
 	return profiling_frame ( made.profiling, counts );
 

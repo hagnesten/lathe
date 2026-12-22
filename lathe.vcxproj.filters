@@ -1561,6 +1561,9 @@
     <Filter Include="src\play\characters">
       <UniqueIdentifier>{A44A5C61-BC78-D60C-2B81-A6501BA229C3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\delays">
+      <UniqueIdentifier>{841A0994-3D63-5B3E-FDC4-E1E05A7CBE93}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\drawing">
       <UniqueIdentifier>{A353D958-52D9-88C0-0F54-0CE186E55077}</UniqueIdentifier>
     </Filter>
@@ -4626,6 +4629,9 @@
     <ClCompile Include="src\play\characters\characters.cpp">
       <Filter>src\play\characters</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\delays\delays.cpp">
+      <Filter>src\play\delays</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\drawing\drawing.cpp">
       <Filter>src\play\drawing</Filter>
     </ClCompile>
@@ -7582,6 +7588,9 @@
     </ClInclude>
     <ClInclude Include="src\play\characters\characters.h">
       <Filter>src\play\characters</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\delays\delays.h">
+      <Filter>src\play\delays</Filter>
     </ClInclude>
     <ClInclude Include="src\play\drawing\drawing.h">
       <Filter>src\play\drawing</Filter>
