@@ -2,6 +2,7 @@
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/literals/literals.h"
+#include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -48,10 +49,18 @@ int32_t code::initialize_address ( translation& t, const init_place& at ) {
 
 }
 
-void code::initialize_zero ( translation& t, const init_place& at, int64_t size ) {
+void code::initialize_zero ( translation& t, const init_place& at, int32_t type, int64_t size ) {
 
-	if ( at.symbol >= 0 || size <= 0 )
+	if ( size <= 0 )
 		return;
+
+	if ( at.symbol >= 0 ) {
+
+		member_pointers_store_nulls ( t, at, type, size );
+
+		return;
+
+	}
 
 	if ( at.bits.count > 0 ) {
 
@@ -67,6 +76,7 @@ void code::initialize_zero ( translation& t, const init_place& at, int64_t size 
 	}
 
 	lower_zero ( t, initialize_address ( t, at ), size );
+	member_pointers_store_nulls ( t, at, type, size );
 
 }
 
@@ -908,7 +918,7 @@ void code::initialize_fields_between ( translation& t, const init_place& at, int
 
 		} else if ( zeroed ) {
 
-			initialize_zero ( t, initialize_field ( at, one ), scopes_size ( t, one.type ) );
+			initialize_zero ( t, initialize_field ( at, one ), one.type, scopes_size ( t, one.type ) );
 
 			if ( initialize_needs_code ( t, one.type ) )
 				initialize_default ( t, initialize_at ( at, one.offset ), one.type, place );
@@ -1004,7 +1014,7 @@ void code::initialize_default ( translation& t, const init_place& at, int32_t ty
 
 void code::initialize_value ( translation& t, const init_place& at, int32_t type, int32_t place ) {
 
-	initialize_zero ( t, at, scopes_size ( t, type ) );
+	initialize_zero ( t, at, type, scopes_size ( t, type ) );
 	initialize_default ( t, at, type, place );
 
 }
@@ -1072,9 +1082,13 @@ bool code::initialize_constant ( translation& t, const init_place& at, int32_t t
 
 		moved.offset = at.offset;
 		moved.symbol = value.global;
-		moved.addend = value.number;
+		moved.addend = one.kind == type_kind::MEMBER ? 0 : value.number;
 		t.module.symbols [ at.symbol ].relocations.push ( moved );
-		stock::bytes_zero ( bytes, 8 );
+		stock::bytes_zero ( bytes, size );
+
+		if ( size == 16 )
+			stock::bytes_copy ( bytes + 8, &value.number, 8 );
+
 
 		return true;
 
@@ -1103,6 +1117,14 @@ bool code::initialize_constant ( translation& t, const init_place& at, int32_t t
 	if ( at.bits.count > 0 ) {
 
 		bitfields_write_constant ( bytes, size, at.bits, value.number );
+
+		return true;
+
+	}
+
+	if ( one.kind == type_kind::MEMBER && size == 16 ) {
+
+		stock::bytes_copy ( bytes + 8, &value.number, 8 );
 
 		return true;
 
@@ -1187,7 +1209,7 @@ int32_t code::initialize_reference ( translation& t, int32_t type, const operand
 	int32_t referred = types_referred ( t.types, type );
 	int64_t offset = 0;
 
-	if ( value.kind == operand_kind::OVERLOADS && types_kind ( t.types, referred ) == type_kind::FUNCTION ) {
+	if ( value.kind == operand_kind::OVERLOADS && !value.through && types_kind ( t.types, referred ) == type_kind::FUNCTION ) {
 
 		operand pointer = convert_to ( t, value, types_pointer ( t.types, referred ), place, false );
 
@@ -1439,6 +1461,7 @@ bool code::initialize_global ( translation& t, int32_t symbol, int32_t type, int
 	int32_t failures = t.quiet_failures;
 
 	at.symbol = symbol;
+	member_pointers_store_nulls ( t, at, type, size );
 	t.discard = true;
 	t.emit = -1;
 	t.quiet++;

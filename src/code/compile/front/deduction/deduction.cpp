@@ -1,5 +1,6 @@
 #include "code/compile/front/deduction/deduction.h"
 #include "code/compile/front/declarations/special/special.h"
+#include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/reader/reader.h"
@@ -69,6 +70,10 @@ bool code::deduction_type ( translation& t, int32_t pattern, int32_t actual, sto
 
 			return deduction_type ( t, p.base, a.base, bound, known );
 
+		case type_kind::MEMBER:
+
+			return a.kind == type_kind::MEMBER && a.qualifiers == p.qualifiers && deduction_type ( t, p.entity, a.entity, bound, known ) && deduction_type ( t, p.base, a.base, bound, known );
+
 		case type_kind::ARRAY:
 
 			if ( a.kind != type_kind::ARRAY || !deduction_length ( t, p.length, a.length, bound, known ) )
@@ -78,17 +83,22 @@ bool code::deduction_type ( translation& t, int32_t pattern, int32_t actual, sto
 
 		case type_kind::FUNCTION: {
 
-			if ( a.kind != type_kind::FUNCTION || a.count != p.count )
+			if ( a.kind != type_kind::FUNCTION || a.variadic != p.variadic || a.qualifiers != p.qualifiers )
 				return false;
 
 			if ( !deduction_type ( t, p.base, a.base, bound, known ) )
 				return false;
 
-			for ( int32_t i = 0; i < p.count; i++ )
-				if ( !deduction_type ( t, t.types.lists [ p.first + i ], t.types.lists [ a.first + i ], bound, known ) )
-					return false;
+			stock::list < template_argument > wanted;
+			stock::list < template_argument > given;
 
-			return true;
+			for ( int32_t i = 0; i < p.count; i++ )
+				wanted.emplace ( ).type = t.types.lists [ p.first + i ];
+
+			for ( int32_t i = 0; i < a.count; i++ )
+				given.emplace ( ).type = t.types.lists [ a.first + i ];
+
+			return deduction_arguments ( t, wanted.data ( ), p.count, given.data ( ), a.count, bound, known );
 
 		}
 
@@ -388,7 +398,7 @@ int32_t code::deduction_pack_of ( translation& t, int32_t type ) {
 		if ( one.kind == type_kind::PARAM )
 			return one.variadic ? one.entity : -1;
 
-		if ( one.kind != type_kind::POINTER && one.kind != type_kind::REFERENCE && one.kind != type_kind::RVALUE && one.kind != type_kind::ARRAY )
+		if ( one.kind != type_kind::POINTER && one.kind != type_kind::MEMBER && one.kind != type_kind::REFERENCE && one.kind != type_kind::RVALUE && one.kind != type_kind::ARRAY )
 			return -1;
 
 		type = types_unqualified ( t.types, one.base );
@@ -399,6 +409,73 @@ int32_t code::deduction_pack_of ( translation& t, int32_t type ) {
 
 }
 
+int32_t code::deduction_widened ( translation& t, int32_t pattern, int32_t actual ) {
+
+	const type_entry p = types_at ( t.types, pattern );
+	const type_entry a = types_at ( t.types, actual );
+
+	if ( p.kind != type_kind::POINTER || a.kind != type_kind::POINTER )
+		return actual;
+
+	int32_t inner = types_qualified ( t.types, deduction_widened ( t, p.base, a.base ), types_qualifiers ( t.types, p.base ) );
+
+	return types_qualified ( t.types, types_pointer ( t.types, inner ), a.qualifiers );
+
+}
+
+bool code::deduction_class ( translation& t, int32_t pattern, int32_t actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
+
+	stock::list < template_argument > bound_before = bound;
+	stock::list < uint8_t > known_before = known;
+
+	if ( deduction_type ( t, pattern, actual, bound, known ) )
+		return true;
+
+	if ( types_is_pointer ( t.types, pattern ) && types_is_pointer ( t.types, actual ) ) {
+
+		pattern = types_at ( t.types, pattern ).base;
+		actual = types_at ( t.types, actual ).base;
+
+	}
+
+	if ( types_kind ( t.types, pattern ) != type_kind::TEMPLATE_ID || !types_is_record ( t.types, actual ) )
+		return false;
+
+	uint8_t qualifiers = types_qualifiers ( t.types, actual );
+	stock::list < int32_t > classes;
+	int32_t found = 0;
+
+	instances_finish ( t, types_unqualified ( t.types, actual ) );
+	classes.push ( types_at ( t.types, actual ).entity );
+
+	for ( int32_t i = 0; i < classes.count ( ); i++ ) {
+
+		for ( int32_t base : t.records [ classes [ i ] ].bases ) {
+
+			int32_t type = t.records [ base ].type;
+			stock::list < template_argument > bound_here = bound_before;
+			stock::list < uint8_t > known_here = known_before;
+
+			classes.push ( base );
+
+			if ( type == found || !deduction_type ( t, pattern, types_qualified ( t.types, type, qualifiers ), bound_here, known_here ) )
+				continue;
+
+			if ( found != 0 )
+				return false;
+
+			found = type;
+			bound = bound_here;
+			known = known_here;
+
+		}
+
+	}
+
+	return found != 0;
+
+}
+
 bool code::deduction_argument ( translation& t, int32_t pattern, const operand& argument, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
 
 	if ( !types_is_dependent ( t.types, pattern ) || argument.kind == operand_kind::BRACED )
@@ -406,13 +483,14 @@ bool code::deduction_argument ( translation& t, int32_t pattern, const operand& 
 
 	if ( argument.kind == operand_kind::OVERLOADS ) {
 
-		operand only = argument.symbol >= 0 ? calls_only ( t, argument ) : argument;
+		operand only = expressions_settled ( t, argument );
 
 		return only.kind == operand_kind::OVERLOADS || deduction_argument ( t, pattern, only, bound, known );
 
 	}
 
 	int32_t actual = argument.type;
+	bool converts = !types_is_reference ( t.types, pattern ) || types_is_const ( t.types, types_referred ( t.types, pattern ) );
 
 	if ( types_is_reference ( t.types, pattern ) ) {
 
@@ -443,7 +521,12 @@ bool code::deduction_argument ( translation& t, int32_t pattern, const operand& 
 
 	}
 
-	return deduction_type ( t, pattern, actual, bound, known );
+	const type_entry wanted = types_at ( t.types, pattern );
+
+	if ( ( wanted.kind == type_kind::POINTER || wanted.kind == type_kind::MEMBER ) && types_kind ( t.types, wanted.base ) == type_kind::FUNCTION && types_throwing ( t.types, pattern ) == pattern )
+		actual = types_throwing ( t.types, actual );
+
+	return deduction_class ( t, pattern, converts ? deduction_widened ( t, pattern, actual ) : actual, bound, known );
 
 }
 

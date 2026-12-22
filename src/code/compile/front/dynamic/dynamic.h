@@ -63,7 +63,8 @@ namespace code {
 
 	int32_t dynamic_thunk ( translation& t, int32_t target, int64_t adjust );
 
-	void dynamic_emit_thunk ( translation& t, int32_t function_index );
+	int32_t dynamic_thunk_add ( translation& t, int32_t target, const stock::writer& name, const stock::writer& shown, function_made made, int64_t adjust );
+	void dynamic_forward ( translation& t, int32_t function_index );
 
 	void dynamic_free_if ( translation& t, int32_t flags, int32_t record_index, bool array, int32_t pointer, int32_t size, int32_t align, int32_t place );
 

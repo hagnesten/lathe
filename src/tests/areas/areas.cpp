@@ -34,6 +34,7 @@
 #include "tests/content_tests/content_tests.h"
 #include "tests/crowd_tests/crowd_tests.h"
 #include "tests/declarations_tests/declarations_tests.h"
+#include "tests/deduced_tests/deduced_tests.h"
 #include "tests/depth_tests/depth_tests.h"
 #include "tests/desk_tests/desk_tests.h"
 #include "tests/docking_tests/docking_tests.h"
@@ -96,6 +97,7 @@
 #include "tests/math_space_tests/math_space_tests.h"
 #include "tests/mcp_tests/mcp_tests.h"
 #include "tests/member_tests/member_tests.h"
+#include "tests/member_pointer_tests/member_pointer_tests.h"
 #include "tests/memory_tests/memory_tests.h"
 #include "tests/meshes_tests/meshes_tests.h"
 #include "tests/mirror_tests/mirror_tests.h"
@@ -247,6 +249,7 @@ void tests::areas_add ( suite& into ) {
 	content_tests ( into );
 	crowd_tests ( into );
 	declarations_tests ( into );
+	deduced_tests ( into );
 	depth_tests ( into );
 	desk_tests ( into );
 	docking_tests ( into );
@@ -309,6 +312,7 @@ void tests::areas_add ( suite& into ) {
 	math_space_tests ( into );
 	mcp_tests ( into );
 	member_tests ( into );
+	member_pointer_tests ( into );
 	memory_tests ( into );
 	meshes_tests ( into );
 	mirror_tests ( into );

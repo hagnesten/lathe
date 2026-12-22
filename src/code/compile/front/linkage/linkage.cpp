@@ -52,6 +52,9 @@ bool code::linkage_internal_type ( const translation& t, int32_t type ) {
 			if ( linkage_internal_type ( t, t.types.lists [ one.first + i ] ) )
 				return true;
 
+	if ( one.kind == type_kind::MEMBER && linkage_internal_type ( t, one.entity ) )
+		return true;
+
 	return one.base != 0 && linkage_internal_type ( t, one.base );
 
 }

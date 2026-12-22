@@ -11,6 +11,7 @@ namespace code {
 		bool is_class = false;
 		bool is_union = false;
 		int32_t marks_first = -1;
+		int32_t scope = -1;
 		int32_t place = -1;
 		int32_t name = -1;
 
@@ -26,11 +27,15 @@ namespace code {
 
 	void templated_specialized_class ( translation& t );
 
+	void templated_specialized_body ( translation& t, const class_head& head, int32_t made );
+
 	void templated_specialization ( translation& t );
 
 	void templated_partial ( translation& t, const class_head& head, const stock::list < template_parameter >& parameters );
 
 	void templated_class ( translation& t, stock::list < template_parameter >& parameters );
+
+	void templated_primary ( translation& t, const class_head& head, stock::list < template_parameter >& parameters );
 
 	void templated_alias ( translation& t, const stock::list < template_parameter >& parameters );
 

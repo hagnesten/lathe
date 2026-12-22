@@ -1,4 +1,5 @@
 #include "code/compile/front/instances/instances.h"
+#include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/members/members.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/outside/outside.h"
@@ -92,6 +93,8 @@ void code::instances_finish ( translation& t, int32_t type ) {
 
 	if ( one.kind == type_kind::RECORD && one.entity >= 0 && t.records [ one.entity ].pending )
 		instances_complete ( t, one.entity );
+	else if ( one.kind == type_kind::MEMBER )
+		instances_finish ( t, one.entity );
 
 }
 
@@ -221,7 +224,7 @@ int32_t code::instances_variable ( translation& t, int32_t template_index, const
 
 		int32_t type = named.type;
 
-		if ( types_kind ( t.types, type ) == type_kind::AUTO )
+		if ( closures_has_auto ( t, type ) )
 			type = declarations_deduce ( t, type, given.is_constexpr );
 		else if ( given.is_constexpr && types_kind ( t.types, type ) != type_kind::ARRAY )
 			type = types_qualified ( t.types, type, TYPES_CONST );

@@ -52,7 +52,7 @@ namespace code {
 
 	operand convert_from_condition ( translation& t, int32_t value, int32_t known );
 
-	int32_t convert_bool_value ( translation& t, const operand& from, int32_t place );
+
 
 	operand convert_arithmetic ( translation& t, const operand& from, int32_t to );
 

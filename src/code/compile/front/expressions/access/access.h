@@ -17,6 +17,8 @@ namespace code {
 
 	operand expressions_index ( translation& t, const operand& base, const operand& index, int32_t place );
 
+	operand expressions_settled ( translation& t, const operand& given );
+
 	operand expressions_dereference ( translation& t, const operand& pointer, int32_t place );
 
 	operand expressions_address_of ( translation& t, const operand& target, int32_t place );

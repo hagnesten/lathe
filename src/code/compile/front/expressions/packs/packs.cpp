@@ -103,14 +103,6 @@ code::operand code::expressions_fold ( translation& t, int32_t open, int32_t dot
 
 	}
 
-	if ( mark == mark_of ( ".*" ) || mark == mark_of ( "->*" ) ) {
-
-		read_problem ( t, dots, "folds over .* and ->* are not supported yet" );
-		t.at = close + 1;
-
-		return expressions_bad ( );
-
-	}
 
 	if ( !templates_expansion ( t, pattern_first, pattern_end, dots, packs ) ) {
 

@@ -5,6 +5,7 @@
 #include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
@@ -354,6 +355,9 @@ code::operand code::expressions_compare ( translation& t, uint32_t mark, const o
 
 	operand left = bitfields_promoted ( t, given_left );
 	operand right = bitfields_promoted ( t, given_right );
+	if ( ( types_is_member ( t.types, left.type ) || types_is_member ( t.types, right.type ) ) && ( mark == mark_of ( "==" ) || mark == mark_of ( "!=" ) ) )
+		return member_pointers_compare ( t, mark == mark_of ( "==" ), left, right, place );
+
 	bool left_pointer = types_is_pointer ( t.types, left.type ) || types_kind ( t.types, left.type ) == type_kind::NULLPTR;
 	bool right_pointer = types_is_pointer ( t.types, right.type ) || types_kind ( t.types, right.type ) == type_kind::NULLPTR;
 	int32_t common = 0;

@@ -83,6 +83,7 @@ namespace code {
 		STATIC_DESTROY,
 		GLOBAL_START,
 		THUNK,
+		VIRTUAL_ENTRY,
 		CLOSURE_POINTER,
 		CLOSURE_ENTRY
 
@@ -126,6 +127,7 @@ namespace code {
 
 		int32_t name = -1;
 		int32_t type = 0;
+		int32_t declared = 0;
 		storage_kind storage = storage_kind::LOCAL;
 		int32_t address = -1;
 		int32_t symbol = -1;
@@ -184,6 +186,7 @@ namespace code {
 		bool leads_zero = false;
 		bool ends_zero = false;
 		bool internal = false;
+		bool holds_offsets = false;
 		stock::list < int32_t > fields;
 		stock::list < int32_t > placed;
 		stock::list < int32_t > aliases;

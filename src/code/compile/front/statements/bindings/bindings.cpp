@@ -1,8 +1,8 @@
 #include "code/compile/front/statements/bindings/bindings.h"
+#include "code/compile/front/expressions/primary/primary.h"
 #include "code/compile/front/qualify/qualify.h"
-#include "code/compile/front/expressions/casts/casts.h"
+#include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/expressions/parse/parse.h"
-#include "code/compile/front/expressions/unary/unary.h"
 #include "code/compile/front/statements/locals/locals.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/lower/lower.h"
@@ -13,29 +13,100 @@
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/types/types.h"
 
-int32_t code::statements_std_template ( translation& t, const char* name ) {
+void code::statements_structured ( translation& t, int32_t type, const operand* given, int32_t place ) {
 
-	if ( t.std_scope < 0 )
-		return -1;
+	bound_names made;
+	operand value;
+	operand whole;
+	type_kind by = read_take_mark ( t, "&" ) ? type_kind::REFERENCE : read_take_mark ( t, "&&" ) ? type_kind::RVALUE : type_kind::NONE;
 
-	int32_t found = scopes_find_here ( t, t.std_scope, names_intern ( t.names, name ) );
+	if ( !statements_bound_names ( t, made ) ) {
 
-	if ( found < 0 || t.symbols [ found ].kind != symbol_kind::TEMPLATE )
-		return -1;
+		read_skip_statement ( t );
 
-	return t.symbols [ found ].entity;
+		return;
+
+	}
+
+	if ( given ) {
+
+		value = *given;
+
+	} else if ( read_take_mark ( t, "=" ) ) {
+
+		value = expressions_assignment ( t );
+
+	} else if ( read_mark ( t, "{" ) || read_mark ( t, "(" ) ) {
+
+		const char* close = read_mark ( t, "{" ) ? "}" : ")";
+
+		t.at++;
+		value = expressions_assignment ( t );
+		read_expect ( t, close );
+
+	} else {
+
+		read_problem ( t, place, "structured bindings need a value" );
+
+	}
+
+	if ( !expressions_is_bad ( value ) && statements_bound_whole ( t, value, types_qualifiers ( t.types, type ), by, place, whole ) )
+		statements_bind_all ( t, made, whole, place );
+
+	if ( given )
+		return;
+
+	if ( expressions_is_bad ( value ) )
+		read_skip_statement ( t );
+	else
+		read_expect ( t, ";" );
 
 }
 
-void code::statements_bind_tuple ( translation& t, const stock::list < int32_t >& names, const stock::list < int32_t >& places, const operand& whole, int32_t place ) {
+bool code::statements_bound_names ( translation& t, bound_names& out ) {
 
-	int32_t type = types_unqualified ( t.types, whole.type );
-	const type_entry shape = types_at ( t.types, type );
-	uint8_t qualifiers = types_at ( t.types, whole.type ).qualifiers;
+	t.at++;
+
+	while ( !read_end ( t ) && !read_mark ( t, "]" ) ) {
+
+		out.places.push ( t.at );
+		out.names.push ( read_name ( t ) );
+
+		if ( out.names.back ( ) < 0 )
+			return false;
+
+		if ( !read_take_mark ( t, "," ) )
+			break;
+
+	}
+
+	return read_expect ( t, "]" ) && !out.names.empty ( );
+
+}
+
+bool code::statements_bound_whole ( translation& t, const operand& value, uint8_t qualifiers, type_kind by, int32_t place, operand& out ) {
+
+	int32_t type = types_qualified ( t.types, by == type_kind::NONE ? types_unqualified ( t.types, value.type ) : value.type, qualifiers );
+	bool moves = by == type_kind::RVALUE && !value.lvalue;
+	int32_t index = by == type_kind::NONE ? statements_adopt ( t, -1, type, value, place ) : statements_bind_reference ( t, -1, moves ? types_rvalue ( t.types, type ) : types_reference ( t.types, type ), value, place );
+
+	if ( index < 0 )
+		return false;
+
+	out = expressions_variable ( t, index, place );
+	out.lvalue = by != type_kind::NONE && !moves;
+
+	return true;
+
+}
+
+void code::statements_bind_all ( translation& t, const bound_names& given, const operand& whole, int32_t place ) {
+
+	const type_entry shape = types_at ( t.types, whole.type );
 
 	if ( shape.kind == type_kind::ARRAY ) {
 
-		if ( shape.length != names.count ( ) ) {
+		if ( shape.length != given.names.count ( ) ) {
 
 			read_problem ( t, place, "the number of names does not match the array" );
 
@@ -45,15 +116,16 @@ void code::statements_bind_tuple ( translation& t, const stock::list < int32_t >
 
 		int64_t size = scopes_size ( t, shape.base );
 
-		for ( int32_t i = 0; i < names.count ( ); i++ ) {
+		for ( int32_t i = 0; i < given.names.count ( ); i++ ) {
 
-			operand element;
+			operand part = whole;
 
-			element.kind = operand_kind::ADDRESS;
-			element.lvalue = true;
-			element.type = shape.base;
-			element.value = lower_offset ( t, whole.value, i * size );
-			statements_bind_reference ( t, names [ i ], types_reference ( t.types, shape.base ), element, places [ i ] );
+			part.type = shape.base;
+			part.value = lower_offset ( t, whole.value, i * size );
+			part.lvalue = true;
+
+			if ( !statements_bind_part ( t, given, i, part, shape.base ) )
+				return;
 
 		}
 
@@ -69,260 +141,186 @@ void code::statements_bind_tuple ( translation& t, const stock::list < int32_t >
 
 	}
 
-	int32_t size_template = statements_std_template ( t, "tuple_size" );
-	int32_t count = -1;
-
-	if ( size_template >= 0 ) {
-
-		stock::list < template_argument > raw;
-		stock::list < template_argument > arguments;
-		template_argument one;
-
-		one.kind = argument_kind::TYPE;
-		one.type = type;
-		raw.push ( one );
-
-		if ( templates_normalize ( t, size_template, raw, arguments, place ) ) {
-
-			int32_t size_type = instances_class ( t, size_template, arguments.data ( ), arguments.count ( ), place );
-			const type_entry size_shape = types_at ( t.types, size_type );
-
-			instances_finish ( t, size_type );
-
-			if ( size_shape.kind == type_kind::RECORD && t.records [ size_shape.entity ].complete ) {
-
-				int32_t found = scopes_find_here ( t, t.records [ size_shape.entity ].members, names_intern ( t.names, "value" ) );
-
-				if ( found >= 0 && ( t.symbols [ found ].kind == symbol_kind::ENUMERATOR || t.symbols [ found ].kind == symbol_kind::VALUE ) )
-					count = static_cast < int32_t > ( t.symbols [ found ].value );
-
-			}
-
-		}
-
-	}
+	int32_t count = statements_tuple_size ( t, whole.type, place );
 
 	if ( count < 0 ) {
 
-		const record& made = t.records [ shape.entity ];
+		statements_bind_fields ( t, given, whole, shape.entity, place );
 
-		if ( made.fields.count ( ) != names.count ( ) ) {
+	} else if ( count == given.names.count ( ) ) {
 
-			read_problem ( t, place, "the number of names does not match the class's fields" );
+		statements_bind_tuple ( t, given, whole, place );
 
-			return;
-
-		}
-
-		for ( int32_t i = 0; i < names.count ( ); i++ ) {
-
-			const field member = t.fields [ t.records [ shape.entity ].fields [ i ] ];
-			operand element;
-
-			element.kind = operand_kind::ADDRESS;
-			element.lvalue = true;
-			element.type = types_qualified ( t.types, member.type, qualifiers );
-			element.value = lower_offset ( t, whole.value, member.offset );
-
-			int32_t bound = statements_bind_reference ( t, names [ i ], types_reference ( t.types, element.type ), element, places [ i ] );
-
-			if ( bound >= 0 )
-				t.variables [ bound ].bits = member.bits;
-
-		}
-
-		return;
-
-	}
-
-	if ( count != names.count ( ) ) {
+	} else {
 
 		stock::writer message;
 
-		message.add ( "this binds " ).number ( names.count ( ) ).add ( " names but the type has " ).number ( count ).add ( " parts" );
+		message.add ( "this binds " ).number ( given.names.count ( ) ).add ( " names but the type has " ).number ( count ).add ( " parts" );
 		read_problem ( t, place, message );
-
-		return;
-
-	}
-
-	int32_t element_template = statements_std_template ( t, "tuple_element" );
-	int32_t get_name = names_intern ( t.names, "get" );
-	int32_t getter = scopes_find_here ( t, t.records [ shape.entity ].members, get_name );
-
-	if ( element_template < 0 || getter < 0 || t.symbols [ getter ].kind != symbol_kind::TEMPLATE ) {
-
-		read_problem ( t, place, "a tuple-like class needs std::tuple_element and a member get < i > ( )" );
-
-		return;
-
-	}
-
-	for ( int32_t i = 0; i < count; i++ ) {
-
-		stock::list < template_argument > raw;
-		stock::list < template_argument > arguments;
-		template_argument index;
-		template_argument whole_type;
-
-		index.kind = argument_kind::VALUE;
-		index.type = types_builtin ( type_kind::ULLONG );
-		index.value = i;
-		whole_type.kind = argument_kind::TYPE;
-		whole_type.type = type;
-		raw.push ( index );
-		raw.push ( whole_type );
-
-		if ( !templates_normalize ( t, element_template, raw, arguments, place ) )
-			return;
-
-		int32_t element_record = instances_class ( t, element_template, arguments.data ( ), arguments.count ( ), place );
-		const type_entry element_shape = types_at ( t.types, element_record );
-
-		if ( element_shape.kind != type_kind::RECORD ) {
-
-			read_problem ( t, place, "std::tuple_element has no definition for this type" );
-
-			return;
-
-		}
-
-		int32_t found = scopes_find_here ( t, qualify_scope_of_type ( t, element_record ), names_intern ( t.names, "type" ) );
-
-		if ( found < 0 || t.symbols [ found ].kind != symbol_kind::TYPE ) {
-
-			read_problem ( t, place, "std::tuple_element has no type member" );
-
-			return;
-
-		}
-
-		int32_t element_type = t.symbols [ found ].type;
-		operand callee;
-		stock::list < operand > none;
-		template_argument explicit_index = index;
-
-		callee.kind = operand_kind::OVERLOADS;
-		callee.symbol = getter;
-		callee.object = whole.value;
-		callee.object_type = whole.type;
-		callee.type = types_builtin ( type_kind::VOID );
-		callee.explicit_first = types_store_arguments ( t.types, &explicit_index, 1 );
-		callee.explicit_count = 1;
-
-		operand got = calls_invoke ( t, callee, none, places [ i ] );
-
-		if ( expressions_is_bad ( got ) )
-			return;
-
-		int32_t reference = types_is_reference ( t.types, element_type ) ? types_reference ( t.types, types_referred ( t.types, element_type ) ) : types_reference ( t.types, types_qualified ( t.types, element_type, TYPES_CONST ) );
-
-		if ( !types_is_reference ( t.types, element_type ) && got.kind == operand_kind::ADDRESS )
-			got.lvalue = true;
-
-		statements_bind_reference ( t, names [ i ], reference, got, places [ i ] );
 
 	}
 
 }
 
-void code::statements_structured ( translation& t, bool by_reference, const operand* given, int32_t place ) {
+bool code::statements_bind_part ( translation& t, const bound_names& given, int32_t index, const operand& part, int32_t declared ) {
 
-	stock::list < int32_t > names;
-	stock::list < int32_t > places;
+	int32_t type = part.lvalue ? types_reference ( t.types, part.type ) : types_rvalue ( t.types, part.type );
+	int32_t bound = statements_bind_reference ( t, given.names [ index ], type, part, given.places [ index ] );
 
-	t.at++;
+	if ( bound < 0 )
+		return false;
 
-	while ( !read_end ( t ) && !read_mark ( t, "]" ) ) {
+	t.variables [ bound ].declared = declared;
 
-		places.push ( t.at );
+	return true;
 
-		int32_t name = read_name ( t );
+}
 
-		if ( name < 0 ) {
+void code::statements_bind_fields ( translation& t, const bound_names& given, const operand& whole, int32_t record_index, int32_t place ) {
 
-			read_skip_statement ( t );
+	int32_t holder = record_index;
+	operand object = whole;
 
-			return;
+	while ( t.records [ holder ].fields.empty ( ) && t.records [ holder ].bases.count ( ) == 1 )
+		holder = t.records [ holder ].bases [ 0 ];
 
-		}
+	if ( t.records [ holder ].fields.count ( ) != given.names.count ( ) ) {
 
-		names.push ( name );
-
-		if ( !read_take_mark ( t, "," ) )
-			break;
-
-	}
-
-	if ( !read_expect ( t, "]" ) || names.empty ( ) ) {
-
-		read_skip_statement ( t );
+		read_problem ( t, place, "the number of names does not match the class's fields" );
 
 		return;
 
 	}
 
-	operand value;
+	object.lvalue = true;
 
-	if ( given ) {
+	for ( int32_t i = 0; i < given.names.count ( ); i++ ) {
 
-		value = *given;
+		int32_t index = t.records [ holder ].fields [ i ];
+		int32_t declared = t.fields [ index ].type;
+		operand part = expressions_field ( t, object, index, given.places [ i ] );
+		bit_span bits = part.bits;
 
-	} else if ( read_take_mark ( t, "=" ) ) {
+		part.bits = bit_span ( );
 
-		value = expressions_assignment ( t );
-
-	} else if ( read_take_mark ( t, "{" ) ) {
-
-		value = expressions_assignment ( t );
-		read_expect ( t, "}" );
-
-	} else {
-
-		read_problem ( t, place, "structured bindings need a value" );
-		read_skip_statement ( t );
-
-		return;
-
-	}
-
-	if ( expressions_is_bad ( value ) ) {
-
-		if ( !given )
-			read_skip_statement ( t );
-
-		return;
-
-	}
-
-	operand whole = value;
-
-	if ( by_reference ) {
-
-		if ( value.kind != operand_kind::ADDRESS ) {
-
-			read_problem ( t, place, "auto& [ ] needs a value with an address" );
-
+		if ( !statements_bind_part ( t, given, i, part, types_is_reference ( t.types, declared ) ? declared : part.type ) )
 			return;
 
-		}
-
-	} else if ( !( value.kind == operand_kind::ADDRESS && !value.lvalue ) ) {
-
-		operand copy = expressions_temporary ( t, value.type, place );
-
-		if ( expressions_is_bad ( copy ) )
-			return;
-
-		expressions_store ( t, copy.value, copy.type, { }, value, place );
-		whole = copy;
+		t.variables.back ( ).bits = bits;
 
 	}
 
-	whole.lvalue = true;
-	statements_bind_tuple ( t, names, places, whole, place );
+}
 
-	if ( !given )
-		read_expect ( t, ";" );
+int32_t code::statements_std_class ( translation& t, const char* name, const template_argument* arguments, int32_t count, int32_t place ) {
+
+	int32_t found = t.std_scope < 0 ? -1 : scopes_find_here ( t, t.std_scope, names_intern ( t.names, name ) );
+	stock::list < template_argument > raw;
+	stock::list < template_argument > settled;
+
+	if ( found < 0 || t.symbols [ found ].kind != symbol_kind::TEMPLATE )
+		return -1;
+
+	raw.add ( arguments, count );
+
+	if ( !templates_normalize ( t, t.symbols [ found ].entity, raw, settled, place ) )
+		return -1;
+
+	int32_t type = instances_class ( t, t.symbols [ found ].entity, settled.data ( ), settled.count ( ), place );
+
+	instances_finish ( t, type );
+
+	const type_entry shape = types_at ( t.types, type );
+
+	return shape.kind == type_kind::RECORD && t.records [ shape.entity ].complete ? shape.entity : -1;
+
+}
+
+int32_t code::statements_tuple_size ( translation& t, int32_t type, int32_t place ) {
+
+	template_argument whole;
+
+	whole.type = type;
+
+	int32_t made = statements_std_class ( t, "tuple_size", &whole, 1, place );
+	int32_t found = made < 0 ? -1 : scopes_find ( t, t.records [ made ].members, names_intern ( t.names, "value" ) );
+
+	if ( found < 0 )
+		return -1;
+
+	if ( t.symbols [ found ].kind == symbol_kind::VARIABLE )
+		return static_cast < int32_t > ( t.variables [ t.symbols [ found ].entity ].number );
+
+	return static_cast < int32_t > ( t.symbols [ found ].value );
+
+}
+
+int32_t code::statements_tuple_element ( translation& t, int32_t type, const template_argument& index, int32_t place ) {
+
+	template_argument given [ 2 ];
+
+	given [ 0 ] = index;
+	given [ 1 ].type = type;
+
+	int32_t made = statements_std_class ( t, "tuple_element", given, 2, place );
+	int32_t found = made < 0 ? -1 : scopes_find_here ( t, t.records [ made ].members, names_intern ( t.names, "type" ) );
+
+	if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE )
+		return t.symbols [ found ].type;
+
+	read_problem ( t, place, "a class with std::tuple_size needs std::tuple_element with a type for each part" );
+
+	return 0;
+
+}
+
+void code::statements_bind_tuple ( translation& t, const bound_names& given, const operand& whole, int32_t place ) {
+
+	int32_t get = names_intern ( t.names, "get" );
+	int32_t getter = scopes_find_here ( t, t.records [ types_at ( t.types, whole.type ).entity ].members, get );
+	bool member = getter >= 0 && t.symbols [ getter ].kind == symbol_kind::TEMPLATE;
+	operand callee;
+
+	callee.kind = operand_kind::OVERLOADS;
+	callee.type = types_builtin ( type_kind::VOID );
+	callee.explicit_count = 1;
+	callee.name = get;
+	callee.lvalue = true;
+
+	if ( member ) {
+
+		callee.name = -1;
+		callee.symbol = getter;
+		callee.object = whole.value;
+		callee.object_type = whole.type;
+		callee.lvalue = whole.lvalue;
+
+	}
+
+	for ( int32_t i = 0; i < given.names.count ( ); i++ ) {
+
+		template_argument index;
+		stock::list < operand > arguments;
+
+		index.kind = argument_kind::VALUE;
+		index.type = types_builtin ( type_kind::ULLONG );
+		index.value = i;
+
+		int32_t declared = statements_tuple_element ( t, whole.type, index, place );
+
+		if ( declared == 0 )
+			return;
+
+		callee.explicit_first = types_store_arguments ( t.types, &index, 1 );
+
+		if ( !member )
+			arguments.push ( whole );
+
+		operand part = calls_invoke ( t, callee, arguments, given.places [ i ] );
+
+		if ( expressions_is_bad ( part ) || !statements_bind_part ( t, given, i, part, declared ) )
+			return;
+
+	}
 
 }

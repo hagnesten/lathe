@@ -3,6 +3,7 @@
 #include "tests/suite/suite.h"
 #include "code/compile/link/coff/coff.h"
 #include "code/compile/link/linker/linker.h"
+#include "code/build/tools/tools.h"
 
 namespace tests {
 
@@ -32,11 +33,15 @@ namespace tests {
 
 	void link_imports_from_system_libraries ( check& report );
 
+	bool link_compile_with_clang ( const code::toolset& tools, const stock::text& root, const char* letters, stock::text& object_path, check& report );
+
 	void link_reads_clang_objects_and_lld_reads_ours ( check& report );
 
 	void link_joins_clang_cpp_by_msvc_names ( check& report );
 
 	void link_reads_clang_rtti ( check& report );
+
+	void link_shares_member_pointers_with_clang ( check& report );
 
 	void link_reports_missing_and_doubled_symbols ( check& report );
 

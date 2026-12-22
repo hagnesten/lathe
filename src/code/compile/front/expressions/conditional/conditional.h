@@ -18,6 +18,8 @@ namespace code {
 
 	int32_t expressions_shared_pointer ( translation& t, int32_t yes, int32_t no );
 
+	bool expressions_has_place ( const operand& value );
+
 	bool expressions_share_object ( translation& t, const operand& yes, const operand& no, int32_t type );
 
 	int32_t expressions_side ( translation& t, const operand& given, int32_t type, bool object, int32_t place );

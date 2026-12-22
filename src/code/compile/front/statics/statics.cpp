@@ -1,4 +1,5 @@
 #include "code/compile/front/statics/statics.h"
+#include "code/compile/front/closures/closures.h"
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -100,7 +101,7 @@ int32_t code::statics_type ( translation& t, const specifiers& given, const decl
 
 	int32_t type = guides_ahead ( t, named.type, named.place );
 
-	if ( types_kind ( t.types, types_unqualified ( t.types, types_referred ( t.types, type ) ) ) == type_kind::AUTO )
+	if ( closures_has_auto ( t, type ) )
 		type = declarations_deduce ( t, type, given.is_constexpr );
 	else if ( given.is_constexpr )
 		type = declarations_constant_type ( t, type );

@@ -26,6 +26,7 @@ namespace code {
 		VALUE,
 		ADDRESS,
 		OVERLOADS,
+		BOUND,
 		TYPE,
 		BRACED
 
@@ -37,6 +38,7 @@ namespace code {
 		bool lvalue = false;
 		bool condition = false;
 		bool fresh = false;
+		bool through = false;
 		int32_t named = -1;
 		int32_t type = 0;
 		int32_t value = -1;
@@ -140,6 +142,7 @@ namespace code {
 		int32_t outer_this_type = 0;
 		bool copies_this = false;
 		int32_t uncertain = 0;
+		int32_t unchosen = 0;
 		stock::list < return_site > sites;
 		stock::list < int32_t > captured;
 		stock::list < label_entry > labels;
@@ -230,6 +233,7 @@ namespace code {
 		stock::list < previewed_lambda > previewed;
 		stock::list < int32_t > symbol_functions;
 		stock::text evaluated_why;
+		int32_t declared = 0;
 		stock::list < switch_state > switches;
 		int32_t errors = 0;
 		int32_t quiet = 0;

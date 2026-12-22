@@ -8,6 +8,7 @@
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
@@ -102,6 +103,27 @@ code::operand code::expressions_cast ( translation& t, int32_t type, const opera
 		arguments.push ( value );
 
 		return initialize_construct ( t, made.value, made.type, arguments, false, place ) ? made : expressions_bad ( );
+
+	}
+
+	if ( types_is_member ( t.types, type ) && how == EXPRESSIONS_REINTERPRET && types_is_member ( t.types, value.type ) ) {
+
+		if ( !member_pointers_known ( t, type, place ) || !member_pointers_known ( t, value.type, place ) )
+			return expressions_bad ( );
+
+		if ( member_pointers_ir ( t, type ) != member_pointers_ir ( t, value.type ) ) {
+
+			read_problem ( t, place, "reinterpret_cast needs two pointers to members of the same size" );
+
+			return expressions_bad ( );
+
+		}
+
+		operand made = convert_value ( t, value );
+
+		made.type = types_unqualified ( t.types, type );
+
+		return made;
 
 	}
 

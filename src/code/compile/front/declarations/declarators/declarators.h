@@ -38,6 +38,10 @@ namespace code {
 
 	};
 
+	int32_t declarations_member_star ( const translation& t, int32_t from );
+	uint8_t declarations_pointer_qualifiers ( translation& t );
+	uint8_t declarations_function_qualifiers ( translation& t, const declarator& named );
+	int32_t declarations_full_type ( translation& t, const declarator& named );
 	bool declarations_declarator ( translation& t, int32_t base, declarator& out, bool abstract );
 
 	int32_t declarations_parameter_type ( translation& t, int32_t type );

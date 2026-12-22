@@ -21,6 +21,10 @@ namespace code {
 
 	int32_t deduction_pack_of ( translation& t, int32_t type );
 
+	int32_t deduction_widened ( translation& t, int32_t pattern, int32_t actual );
+
+	bool deduction_class ( translation& t, int32_t pattern, int32_t actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
+
 	bool deduction_argument ( translation& t, int32_t pattern, const operand& argument, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
 
 	bool deduction_function_pattern ( translation& t, int32_t template_index, const template_argument* known, const uint8_t* is_known, int32_t& type, int32_t& pack_position );

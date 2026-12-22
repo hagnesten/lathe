@@ -270,7 +270,7 @@ bool code::constants_global ( translation& t, int32_t symbol, int32_t type, int3
 	constants_open ( t, place, trial );
 	at.address = trial.address;
 	made.size = scopes_size ( t, type );
-	initialize_zero ( t, at, made.size );
+	initialize_zero ( t, at, type, made.size );
 	initialize_local ( t, at.address, type, place );
 	t.emissions [ t.emit ].cleanups.clear ( );
 

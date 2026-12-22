@@ -36,6 +36,7 @@ namespace code {
 
 	void scopes_write_name ( const translation& t, int32_t scope, stock::writer& out );
 
+	uint8_t scopes_object_qualifiers ( uint32_t flags );
 	void scopes_write_type ( const translation& t, int32_t type, stock::writer& out );
 
 	void scopes_write_template ( const translation& t, int32_t template_index, stock::writer& out );
@@ -52,6 +53,7 @@ namespace code {
 
 	int32_t scopes_placed_align ( record& holder, int32_t natural, int32_t required );
 
+	bool scopes_holds_offsets ( const translation& t, int32_t record_index );
 	void scopes_layout ( translation& t, int32_t record_index, const attribute_set& marks );
 
 	bool scopes_virtuals ( translation& t, int32_t record_index );

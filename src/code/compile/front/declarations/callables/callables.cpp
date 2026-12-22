@@ -67,6 +67,16 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	int32_t record = record_index;
 	int32_t context = t.current;
 	bool instantiating = t.instantiating >= 0;
+	uint8_t qualifiers = types_at ( t.types, named.type ).qualifiers;
+
+	if ( qualifiers != 0 ) {
+
+		named.object_flags |= ( qualifiers & TYPES_CONST ? FUNCTION_CONST : 0 ) | ( qualifiers & TYPES_ON_LVALUE ? FUNCTION_ON_LVALUE : 0 ) | ( qualifiers & TYPES_ON_TEMPORARY ? FUNCTION_ON_TEMPORARY : 0 );
+		named.no_throw = named.no_throw || ( qualifiers & TYPES_NOEXCEPT );
+		named.type = types_function_as ( t.types, named.type, 0 );
+
+	}
+
 	int32_t matched = t.replaces_member && !instantiating ? templated_matching ( t, named ) : -1;
 
 	if ( matched >= 0 ) {

@@ -1,7 +1,10 @@
 #include "code/compile/front/declarations/globals/globals.h"
+#include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/expressions/type_of/type_of.h"
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/linkage/linkage.h"
@@ -34,33 +37,24 @@ int32_t code::declarations_deduce ( translation& t, int32_t declared, bool const
 	t.discard = true;
 	t.at++;
 
-	operand sample = expressions_assignment ( t );
+	operand sample = expressions_settled ( t, expressions_assignment ( t ) );
+	int32_t exact = closures_is_exact ( t, declared ) ? expressions_type_of ( t, sample, start + 1, t.at ) : 0;
 
 	t.discard = discard;
 	t.at = start;
 
+	if ( exact != 0 )
+		return constant ? types_qualified ( t.types, exact, TYPES_CONST ) : exact;
+
 	if ( expressions_is_bad ( sample ) || types_kind ( t.types, sample.type ) == type_kind::VOID )
 		return declared;
 
-	if ( types_is_reference ( t.types, declared ) ) {
+	int32_t deduced = closures_deduce ( t, declared, sample );
 
-		int32_t referred = types_qualified ( t.types, sample.type, types_is_const ( t.types, types_referred ( t.types, declared ) ) ? TYPES_CONST : 0 );
+	if ( deduced == 0 )
+		return declared;
 
-		return types_kind ( t.types, declared ) == type_kind::REFERENCE || sample.lvalue ? types_reference ( t.types, referred ) : types_rvalue ( t.types, referred );
-
-	}
-
-	int32_t deduced = types_unqualified ( t.types, sample.type );
-
-	if ( types_kind ( t.types, deduced ) == type_kind::ARRAY )
-		deduced = types_pointer ( t.types, types_at ( t.types, deduced ).base );
-	else if ( types_kind ( t.types, deduced ) == type_kind::FUNCTION )
-		deduced = types_pointer ( t.types, deduced );
-
-	if ( types_is_const ( t.types, declared ) || constant )
-		deduced = types_qualified ( t.types, deduced, TYPES_CONST );
-
-	return deduced;
+	return constant && !types_is_reference ( t.types, deduced ) ? types_qualified ( t.types, deduced, TYPES_CONST ) : deduced;
 
 }
 
@@ -150,7 +144,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	named.type = type;
 
-	if ( types_kind ( t.types, types_referred ( t.types, type ) ) == type_kind::AUTO ) {
+	if ( closures_has_auto ( t, type ) ) {
 
 		type = declarations_deduce ( t, type, given.is_constexpr );
 		named.type = type;

@@ -1,4 +1,5 @@
 #include "code/compile/front/statements/blocks/blocks.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/spaces/spaces.h"
 #include "code/compile/front/declarations/units/units.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -241,7 +242,7 @@ bool code::statements_starts_declaration ( translation& t ) {
 
 	} else if ( piece_mark ( next, "(" ) ) {
 
-		declaration = read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) || read_is ( t, KEYWORD_CDECL, 1 );
+		declaration = read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) || read_is ( t, KEYWORD_CDECL, 1 ) || declarations_member_star ( t, t.at + 1 ) >= 0;
 
 	} else if ( next.kind == token_kind::NAME && next.name == KEYWORD_CONST ) {
 

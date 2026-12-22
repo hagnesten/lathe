@@ -201,7 +201,7 @@ bool code::aggregates_array ( translation& t, const init_place& at, int32_t type
 	if ( count >= one.length )
 		return true;
 
-	initialize_zero ( t, initialize_at ( at, count * size ), ( one.length - count ) * size );
+	initialize_zero ( t, initialize_at ( at, count * size ), one.base, ( one.length - count ) * size );
 
 	if ( initialize_needs_code ( t, one.base ) )
 		for ( int64_t i = count; i < one.length; i++ )
@@ -256,7 +256,7 @@ void code::aggregates_rest ( translation& t, const init_place& at, int32_t recor
 		int32_t base = t.records [ record_index ].bases [ i ];
 		init_place part = initialize_at ( at, t.records [ record_index ].base_offsets [ i ] );
 
-		initialize_zero ( t, part, t.records [ base ].nv_size );
+		initialize_zero ( t, part, t.records [ base ].type, t.records [ base ].nv_size );
 
 		if ( initialize_needs_code ( t, t.records [ base ].type ) )
 			initialize_part ( t, part, t.records [ base ].type, place );
@@ -279,7 +279,7 @@ bool code::aggregates_record ( translation& t, const init_place& at, int32_t rec
 
 	if ( !plain ) {
 
-		initialize_zero ( t, at, made.size );
+		initialize_zero ( t, at, made.type, made.size );
 		initialize_virtual_bases ( t, at, record_index, place );
 		initialize_bases ( t, at, record_index, place );
 		initialize_vfptr ( t, at, made.type, true );

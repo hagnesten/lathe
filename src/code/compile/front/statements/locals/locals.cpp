@@ -1,7 +1,9 @@
 #include "code/compile/front/statements/locals/locals.h"
+#include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/callables/callables.h"
 #include "code/compile/front/declarations/globals/globals.h"
 #include "code/compile/front/declarations/members/members.h"
+#include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/unary/unary.h"
@@ -172,12 +174,10 @@ void code::statements_declaration ( translation& t ) {
 
 		if ( is_auto && ( read_mark ( t, "[" ) || ( ( read_mark ( t, "&" ) || read_mark ( t, "&&" ) ) && read_mark ( t, "[", 1 ) ) ) ) {
 
-			bool by_reference = !read_mark ( t, "[" );
+			int32_t mark = cleanup_mark ( t );
 
-			if ( by_reference )
-				t.at++;
-
-			statements_structured ( t, by_reference, nullptr, place );
+			statements_structured ( t, given.type, nullptr, place );
+			cleanup_flush ( t, mark, place );
 
 			return;
 
@@ -200,7 +200,7 @@ void code::statements_declaration ( translation& t ) {
 			if ( given.defined_type )
 				linkage_name_type ( t, named.type, named.name );
 
-			t.symbols [ made ].type = named.type;
+			t.symbols [ made ].type = declarations_full_type ( t, named );
 
 		} else if ( types_kind ( t.types, named.type ) == type_kind::FUNCTION ) {
 
@@ -307,6 +307,27 @@ bool code::statements_guided ( translation& t, const declarator& named, int32_t&
 
 }
 
+int32_t code::statements_deduce ( translation& t, int32_t type, operand& value, int32_t place ) {
+
+	value = expressions_settled ( t, value );
+
+	if ( value.kind == operand_kind::OVERLOADS ) {
+
+		read_problem ( t, place, "auto cannot tell which of these functions is meant" );
+
+		return 0;
+
+	}
+
+	int32_t deduced = closures_deduce ( t, type, value );
+
+	if ( deduced == 0 )
+		read_problem ( t, place, "this value does not fit the type written with auto" );
+
+	return deduced;
+
+}
+
 bool code::statements_variable ( translation& t, const declarator& named, int32_t& made, bool constant ) {
 
 	int32_t type = named.type;
@@ -316,15 +337,13 @@ bool code::statements_variable ( translation& t, const declarator& named, int32_
 	if ( guides_class ( t, type ) >= 0 && read_mark ( t, "(" ) )
 		return statements_guided ( t, named, made );
 
-	type = guides_ahead ( t, type, named.place );
+	type = closures_is_exact ( t, type ) ? declarations_deduce ( t, type, false ) : guides_ahead ( t, type, named.place );
 
 	if ( type == 0 )
 		return false;
 
 	const type_entry shape = types_at ( t.types, type );
-	int32_t inner = types_referred ( t.types, type );
-	bool deduced = types_kind ( t.types, types_unqualified ( t.types, inner ) ) == type_kind::AUTO;
-
+	bool deduced = closures_has_auto ( t, type );
 	int32_t start = t.at;
 
 	if ( deduced || types_is_reference ( t.types, type ) ) {
@@ -349,37 +368,20 @@ bool code::statements_variable ( translation& t, const declarator& named, int32_
 		if ( expressions_is_bad ( value ) )
 			return false;
 
-		if ( !deduced ) {
+		if ( deduced )
+			type = statements_deduce ( t, type, value, named.place );
+
+		if ( type == 0 )
+			return false;
+
+		if ( types_is_reference ( t.types, type ) && !( deduced && shape.kind == type_kind::RVALUE && value.fresh ) ) {
 
 			made = statements_bind_reference ( t, named.name, type, value, named.place );
 
-		} else if ( shape.kind == type_kind::REFERENCE || shape.kind == type_kind::RVALUE ) {
-
-			bool keep_const = types_is_const ( t.types, inner );
-			int32_t referred = types_qualified ( t.types, value.type, keep_const ? TYPES_CONST : 0 );
-
-			if ( shape.kind == type_kind::RVALUE && value.fresh )
-				made = statements_adopt ( t, named.name, types_unqualified ( t.types, value.type ), value, named.place );
-			else
-				made = statements_bind_reference ( t, named.name, shape.kind == type_kind::RVALUE && !value.lvalue ? types_rvalue ( t.types, referred ) : types_reference ( t.types, referred ), value, named.place );
-
 		} else {
 
-			operand plain = types_is_record ( t.types, value.type ) ? value : convert_value ( t, value );
-			int32_t made_type = types_unqualified ( t.types, plain.type );
-
-			if ( value.kind == operand_kind::OVERLOADS ) {
-
-				read_problem ( t, named.place, "auto cannot hold a function name yet" );
-
-				return false;
-
-			}
-
-			if ( types_is_const ( t.types, inner ) )
-				made_type = types_qualified ( t.types, made_type, TYPES_CONST );
-
-			made = statements_adopt ( t, named.name, made_type, plain, named.place );
+			made = statements_adopt ( t, named.name, types_referred ( t.types, type ), value, named.place );
+			t.variables [ made ].declared = type;
 			int32_t end = t.at;
 			t.at = start;
 			declarations_learn ( t, made, constant );
@@ -435,12 +437,7 @@ void code::statements_declare_from ( translation& t, int32_t declaration, const 
 
 	if ( is_auto && ( read_mark ( t, "[" ) || ( ( read_mark ( t, "&" ) || read_mark ( t, "&&" ) ) && read_mark ( t, "[", 1 ) ) ) ) {
 
-		bool by_reference = !read_mark ( t, "[" );
-
-		if ( by_reference )
-			t.at++;
-
-		statements_structured ( t, by_reference, &value, place );
+		statements_structured ( t, given.type, &value, place );
 
 		return;
 
@@ -451,38 +448,12 @@ void code::statements_declare_from ( translation& t, int32_t declaration, const 
 	if ( !declarations_declarator ( t, given.type, named, false ) )
 		return;
 
-	int32_t type = named.type;
-	int32_t inner = types_referred ( t.types, type );
-	bool deduced = types_kind ( t.types, types_unqualified ( t.types, inner ) ) == type_kind::AUTO;
+	operand from = value;
+	int32_t type = closures_has_auto ( t, named.type ) ? statements_deduce ( t, named.type, from, named.place ) : named.type;
 
-	if ( types_is_reference ( t.types, type ) ) {
-
-		int32_t referred = deduced ? types_qualified ( t.types, value.type, types_is_const ( t.types, inner ) ? TYPES_CONST : 0 ) : inner;
-
-		statements_bind_reference ( t, named.name, types_reference ( t.types, referred ), value, named.place );
-
-		return;
-
-	}
-
-	if ( deduced ) {
-
-		operand plain = types_is_record ( t.types, value.type ) ? value : convert_value ( t, value );
-		int32_t made_type = types_unqualified ( t.types, plain.type );
-
-		if ( types_is_const ( t.types, inner ) )
-			made_type = types_qualified ( t.types, made_type, TYPES_CONST );
-
-		statements_adopt ( t, named.name, made_type, plain, named.place );
-
-		return;
-
-	}
-
-	int32_t index = statements_local ( t, named.name, type, named.place );
-	init_place at;
-
-	at.address = t.variables [ index ].address;
-	initialize_from ( t, at, type, value, named.place );
+	if ( types_is_reference ( t.types, type ) )
+		statements_bind_reference ( t, named.name, type, from, named.place );
+	else if ( type != 0 )
+		statements_adopt ( t, named.name, type, from, named.place );
 
 }

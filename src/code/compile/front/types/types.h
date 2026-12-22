@@ -5,11 +5,15 @@
 
 #define TYPES_CONST 0x01
 #define TYPES_VOLATILE 0x02
+#define TYPES_ON_LVALUE 0x04
+#define TYPES_ON_TEMPORARY 0x08
+#define TYPES_NOEXCEPT 0x10
 #define TYPES_FIRST_SLOTS 4096
 #define TYPES_MOST 8388608
 #define TYPES_LENGTH_OPEN -1
 #define TYPES_LENGTH_DEPENDENT -2
 #define TYPES_LENGTH_PARAM -3
+#define TYPES_AUTO_EXACT -2
 
 namespace code {
 
@@ -40,6 +44,7 @@ namespace code {
 		LDOUBLE,
 		NULLPTR,
 		POINTER,
+		MEMBER,
 		REFERENCE,
 		RVALUE,
 		ARRAY,
@@ -122,7 +127,10 @@ namespace code {
 
 	int32_t types_array ( type_table& table, int32_t base, int64_t length );
 
-	int32_t types_function ( type_table& table, int32_t result, const int32_t* parameters, int32_t count, bool variadic );
+	int32_t types_member ( type_table& table, int32_t holder, int32_t base );
+	int32_t types_function ( type_table& table, int32_t result, const int32_t* parameters, int32_t count, bool variadic, uint8_t qualifiers = 0 );
+	int32_t types_function_as ( type_table& table, int32_t function, uint8_t qualifiers );
+	int32_t types_throwing ( type_table& table, int32_t type );
 
 	int32_t types_qualified ( type_table& table, int32_t base, uint8_t qualifiers );
 
@@ -157,6 +165,7 @@ namespace code {
 	bool types_is_arithmetic ( const type_table& table, int32_t type );
 
 	bool types_is_pointer ( const type_table& table, int32_t type );
+	bool types_is_member ( const type_table& table, int32_t type );
 
 	bool types_is_reference ( const type_table& table, int32_t type );
 

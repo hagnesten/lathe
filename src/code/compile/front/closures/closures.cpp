@@ -21,7 +21,7 @@ bool code::closures_has_auto ( translation& t, int32_t type ) {
 		if ( one.kind == type_kind::AUTO )
 			return true;
 
-		if ( one.kind != type_kind::POINTER && one.kind != type_kind::REFERENCE && one.kind != type_kind::RVALUE && one.kind != type_kind::ARRAY )
+		if ( one.kind != type_kind::POINTER && one.kind != type_kind::MEMBER && one.kind != type_kind::REFERENCE && one.kind != type_kind::RVALUE && one.kind != type_kind::ARRAY )
 			return false;
 
 		type = one.base;
@@ -49,6 +49,10 @@ int32_t code::closures_replace_auto ( translation& t, int32_t type, int32_t repl
 
 			return types_qualified ( t.types, types_pointer ( t.types, closures_replace_auto ( t, one.base, replacement ) ), one.qualifiers );
 
+		case type_kind::MEMBER:
+
+			return types_qualified ( t.types, types_member ( t.types, one.entity, closures_replace_auto ( t, one.base, replacement ) ), one.qualifiers );
+
 		case type_kind::REFERENCE: {
 
 			int32_t inner = closures_replace_auto ( t, one.base, replacement );
@@ -74,6 +78,14 @@ int32_t code::closures_replace_auto ( translation& t, int32_t type, int32_t repl
 			return type;
 
 	}
+
+}
+
+bool code::closures_is_exact ( const translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	return one.kind == type_kind::AUTO && one.entity == TYPES_AUTO_EXACT;
 
 }
 

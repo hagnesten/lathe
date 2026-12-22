@@ -268,6 +268,9 @@
     <Filter Include="src\code\compile\front\expressions\rest">
       <UniqueIdentifier>{BAE5AEC5-4BB1-49F4-0061-DCC2FB8BF695}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\expressions\type_of">
+      <UniqueIdentifier>{2269CBBE-6CF9-5E30-AA0B-8A25471724ED}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\expressions\unary">
       <UniqueIdentifier>{9488566C-0CC7-5870-C861-8847AF5E4072}</UniqueIdentifier>
     </Filter>
@@ -294,6 +297,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\mangle">
       <UniqueIdentifier>{5C904E9C-B098-DE32-63AB-A3763B017B59}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\member_pointers">
+      <UniqueIdentifier>{B325CFEE-027E-E42F-8C28-902C9806320F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\names">
       <UniqueIdentifier>{4FB7CCD4-038A-2441-7002-D6BC429F5B9F}</UniqueIdentifier>
@@ -2155,6 +2161,9 @@
     <Filter Include="src\tests\declarations_tests">
       <UniqueIdentifier>{8855D929-47C3-EE7B-55D4-6310BA7EEAB9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\deduced_tests">
+      <UniqueIdentifier>{72A44F7E-B1EA-659C-07E0-8A7C9709ADC4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\depth_tests">
       <UniqueIdentifier>{538F3EA7-71B4-B53B-E12E-B4C7FD37EE95}</UniqueIdentifier>
     </Filter>
@@ -2364,6 +2373,9 @@
     </Filter>
     <Filter Include="src\tests\mcp_tests">
       <UniqueIdentifier>{914F2380-1FCD-26B2-281D-E8DA1355A4F7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\member_pointer_tests">
+      <UniqueIdentifier>{D00B815B-4F74-4BFA-321C-222DDFA0D6F3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\member_tests">
       <UniqueIdentifier>{2F24D6BA-46DE-3C67-F5B5-1E93572295AB}</UniqueIdentifier>
@@ -3441,6 +3453,9 @@
     <ClCompile Include="src\code\compile\front\expressions\rest\rest.cpp">
       <Filter>src\code\compile\front\expressions\rest</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\expressions\type_of\type_of.cpp">
+      <Filter>src\code\compile\front\expressions\type_of</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\unary\unary.cpp">
       <Filter>src\code\compile\front\expressions\unary</Filter>
     </ClCompile>
@@ -3467,6 +3482,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\mangle\mangle.cpp">
       <Filter>src\code\compile\front\mangle</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\member_pointers\member_pointers.cpp">
+      <Filter>src\code\compile\front\member_pointers</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\names\names.cpp">
       <Filter>src\code\compile\front\names</Filter>
@@ -4956,6 +4974,9 @@
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp">
       <Filter>src\tests\declarations_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\deduced_tests\deduced_tests.cpp">
+      <Filter>src\tests\deduced_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\depth_tests\depth_tests.cpp">
       <Filter>src\tests\depth_tests</Filter>
     </ClCompile>
@@ -5159,6 +5180,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\mcp_tests\mcp_tests.cpp">
       <Filter>src\tests\mcp_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\member_pointer_tests\member_pointer_tests.cpp">
+      <Filter>src\tests\member_pointer_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\member_tests\member_tests.cpp">
       <Filter>src\tests\member_tests</Filter>
@@ -6173,6 +6197,9 @@
     <ClInclude Include="src\code\compile\front\expressions\rest\rest.h">
       <Filter>src\code\compile\front\expressions\rest</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\expressions\type_of\type_of.h">
+      <Filter>src\code\compile\front\expressions\type_of</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\expressions\unary\unary.h">
       <Filter>src\code\compile\front\expressions\unary</Filter>
     </ClInclude>
@@ -6199,6 +6226,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\mangle\mangle.h">
       <Filter>src\code\compile\front\mangle</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\member_pointers\member_pointers.h">
+      <Filter>src\code\compile\front\member_pointers</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\names\names.h">
       <Filter>src\code\compile\front\names</Filter>
@@ -7802,6 +7832,9 @@
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h">
       <Filter>src\tests\declarations_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\deduced_tests\deduced_tests.h">
+      <Filter>src\tests\deduced_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\depth_tests\depth_tests.h">
       <Filter>src\tests\depth_tests</Filter>
     </ClInclude>
@@ -8008,6 +8041,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\mcp_tests\mcp_tests.h">
       <Filter>src\tests\mcp_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\member_pointer_tests\member_pointer_tests.h">
+      <Filter>src\tests\member_pointer_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\member_tests\member_tests.h">
       <Filter>src\tests\member_tests</Filter>

@@ -1,5 +1,6 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/instances/instances.h"
+#include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/bases/bases.h"
 
@@ -274,11 +275,28 @@ void code::scopes_write_arguments ( const translation& t, const template_argumen
 
 }
 
+uint8_t code::scopes_object_qualifiers ( uint32_t flags ) {
+
+	uint8_t qualifiers = 0;
+
+	if ( flags & FUNCTION_CONST )
+		qualifiers |= TYPES_CONST;
+
+	if ( flags & FUNCTION_ON_LVALUE )
+		qualifiers |= TYPES_ON_LVALUE;
+
+	if ( flags & FUNCTION_ON_TEMPORARY )
+		qualifiers |= TYPES_ON_TEMPORARY;
+
+	return qualifiers;
+
+}
+
 void code::scopes_write_type ( const translation& t, int32_t type, stock::writer& out ) {
 
 	const type_entry& one = types_at ( t.types, type );
 	const char* names [ 24 ] = { "?", "void", "bool", "char", "signed char", "unsigned char", "wchar_t", "char8_t", "char16_t", "char32_t", "short", "unsigned short", "int", "unsigned int", "long", "unsigned long", "long long", "unsigned long long", "__int128", "unsigned __int128", "float", "double", "long double", "decltype(nullptr)" };
-	bool prefix_const = ( one.qualifiers & TYPES_CONST ) && one.kind != type_kind::POINTER;
+	bool prefix_const = ( one.qualifiers & TYPES_CONST ) && one.kind != type_kind::POINTER && one.kind != type_kind::MEMBER && one.kind != type_kind::FUNCTION;
 
 	if ( prefix_const )
 		out.add ( "const " );
@@ -289,6 +307,18 @@ void code::scopes_write_type ( const translation& t, int32_t type, stock::writer
 
 			scopes_write_type ( t, one.base, out );
 			out.letter ( '*' );
+
+			if ( one.qualifiers & TYPES_CONST )
+				out.add ( " const" );
+
+			break;
+
+		case type_kind::MEMBER:
+
+			scopes_write_type ( t, one.base, out );
+			out.letter ( ' ' );
+			scopes_write_type ( t, one.entity, out );
+			out.add ( "::*" );
 
 			if ( one.qualifiers & TYPES_CONST )
 				out.add ( " const" );
@@ -330,7 +360,22 @@ void code::scopes_write_type ( const translation& t, int32_t type, stock::writer
 
 			}
 
+			if ( one.variadic )
+				out.add ( one.count > 0 ? ",..." : "..." );
+
 			out.letter ( ')' );
+
+			if ( one.qualifiers & TYPES_CONST )
+				out.add ( " const" );
+
+			if ( one.qualifiers & TYPES_VOLATILE )
+				out.add ( " volatile" );
+
+			if ( one.qualifiers & ( TYPES_ON_LVALUE | TYPES_ON_TEMPORARY ) )
+				out.add ( ( one.qualifiers & TYPES_ON_LVALUE ) ? " &" : " &&" );
+
+			if ( one.qualifiers & TYPES_NOEXCEPT )
+				out.add ( " noexcept" );
 
 			break;
 
@@ -391,7 +436,7 @@ void code::scopes_write_type ( const translation& t, int32_t type, stock::writer
 
 		default:
 
-			out.add ( names [ static_cast < int32_t > ( one.kind ) < 22 ? static_cast < int32_t > ( one.kind ) : 0 ] );
+			out.add ( names [ static_cast < int32_t > ( one.kind ) < 24 ? static_cast < int32_t > ( one.kind ) : 0 ] );
 
 			break;
 
@@ -436,6 +481,10 @@ int64_t code::scopes_size ( translation& t, int32_t type ) {
 
 			return one.entity >= 0 ? scopes_size ( t, t.enums [ one.entity ].underlying ) : 4;
 
+		case type_kind::MEMBER:
+
+			return member_pointers_shape ( t, type ) == member_shape::UNKNOWN ? -1 : ir_size ( member_pointers_ir ( t, type ) );
+
 		case type_kind::VOID:
 		case type_kind::FUNCTION:
 
@@ -469,6 +518,10 @@ int32_t code::scopes_align ( translation& t, int32_t type ) {
 
 			return one.entity >= 0 ? scopes_align ( t, t.enums [ one.entity ].underlying ) : 4;
 
+		case type_kind::MEMBER:
+
+			return member_pointers_calls ( t, type ) ? 8 : 4;
+
 		default: {
 
 			int32_t size = types_builtin_size ( one.kind );
@@ -489,6 +542,9 @@ bool code::scopes_complete ( translation& t, int32_t type, int32_t place ) {
 
 	if ( one.kind == type_kind::ARRAY )
 		return scopes_complete ( t, one.base, place );
+
+	if ( one.kind == type_kind::MEMBER )
+		return member_pointers_known ( t, type, place );
 
 	if ( one.kind == type_kind::VOID ) {
 
@@ -688,6 +744,22 @@ int32_t code::scopes_placed_align ( record& holder, int32_t natural, int32_t req
 	holder.required = stock::max ( holder.required, required );
 
 	return stock::max ( holder.pack > 0 ? stock::min ( holder.pack, natural ) : natural, required );
+
+}
+
+bool code::scopes_holds_offsets ( const translation& t, int32_t record_index ) {
+
+	const record& holder = t.records [ record_index ];
+
+	for ( int32_t base : holder.bases )
+		if ( t.records [ base ].holds_offsets )
+			return true;
+
+	for ( int32_t f = 0; f < holder.fields.count ( ) && ( f == 0 || !holder.is_union ); f++ )
+		if ( !member_pointers_null_zero ( t, t.fields [ holder.fields [ f ] ].type ) )
+			return true;
+
+	return false;
 
 }
 
@@ -894,6 +966,7 @@ void code::scopes_layout ( translation& t, int32_t record_index, const attribute
 
 	t.records [ record_index ].size = size;
 	t.records [ record_index ].align = align;
+	t.records [ record_index ].holds_offsets = scopes_holds_offsets ( t, record_index );
 	t.records [ record_index ].complete = true;
 	t.records [ record_index ].defining = false;
 

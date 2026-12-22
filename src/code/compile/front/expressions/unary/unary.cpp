@@ -12,6 +12,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
@@ -409,7 +410,12 @@ code::operand code::expressions_unary ( translation& t ) {
 
 		if ( piece_mark ( one, "&" ) ) {
 
+			operand member;
+
 			t.at++;
+
+			if ( member_pointers_name ( t, member ) )
+				return member;
 
 			return expressions_address_of ( t, expressions_unary ( t ), place );
 

@@ -95,8 +95,26 @@ bool code::templated_class_head ( translation& t, class_head& out ) {
 	t.at++;
 	out.marks_first = t.at;
 	read_skip_attributes ( t );
+	out.scope = t.current;
 	out.place = t.at;
+
+	if ( read_take_mark ( t, "::" ) )
+		out.scope = ENTITIES_GLOBAL_SCOPE;
+
 	out.name = read_name ( t );
+
+	while ( out.name >= 0 && read_take_mark ( t, "::" ) ) {
+
+		int32_t found = scopes_find ( t, out.scope, out.name );
+
+		out.scope = found < 0 ? -1 : qualify_scope_of_symbol ( t, found );
+
+		if ( out.scope < 0 )
+			return false;
+
+		out.name = read_name ( t );
+
+	}
 
 	return out.name >= 0;
 
@@ -117,7 +135,8 @@ void code::templated_specialized_class ( translation& t ) {
 
 	class_head head;
 	stock::list < template_argument > raw;
-	int32_t primary = templated_class_head ( t, head ) ? templated_named_class ( t, t.current, head.name ) : -1;
+	int32_t primary = templated_class_head ( t, head ) ? templated_named_class ( t, head.scope, head.name ) : -1;
+	int32_t outside = t.current;
 
 	if ( primary < 0 || !read_mark ( t, "<" ) ) {
 
@@ -128,15 +147,22 @@ void code::templated_specialized_class ( translation& t ) {
 
 	}
 
-	int32_t made = templates_argument_list ( t, raw ) ? templates_specialize_record ( t, primary, raw, head.place ) : -1;
+	bool listed = templates_argument_list ( t, raw );
 
-	if ( made < 0 ) {
+	t.current = head.scope;
 
+	int32_t made = listed ? templates_specialize_record ( t, primary, raw, head.place ) : -1;
+
+	if ( made >= 0 )
+		templated_specialized_body ( t, head, made );
+	else
 		read_skip_statement ( t );
 
-		return;
+	t.current = outside;
 
-	}
+}
+
+void code::templated_specialized_body ( translation& t, const class_head& head, int32_t made ) {
 
 	t.records [ made ].is_class = head.is_class;
 	t.records [ made ].is_union = head.is_union;
@@ -229,13 +255,20 @@ void code::templated_class ( translation& t, stock::list < template_parameter >&
 
 	}
 
-	if ( read_mark ( t, "<" ) ) {
+	int32_t outside = t.current;
 
+	t.current = head.scope;
+
+	if ( read_mark ( t, "<" ) )
 		templated_partial ( t, head, parameters );
+	else
+		templated_primary ( t, head, parameters );
 
-		return;
+	t.current = outside;
 
-	}
+}
+
+void code::templated_primary ( translation& t, const class_head& head, stock::list < template_parameter >& parameters ) {
 
 	int32_t existing = scopes_find_here ( t, t.current, head.name );
 	int32_t primary = existing >= 0 && t.symbols [ existing ].kind == symbol_kind::TEMPLATE ? t.symbols [ existing ].entity : -1;

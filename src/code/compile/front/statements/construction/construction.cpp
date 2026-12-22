@@ -295,7 +295,7 @@ void code::construction_base ( translation& t, const init_place& at, int32_t bas
 
 	} else if ( arguments.empty ( ) ) {
 
-		initialize_zero ( t, at, t.records [ base ].nv_size );
+		initialize_zero ( t, at, type, t.records [ base ].nv_size );
 		initialize_part ( t, at, type, one.place );
 
 	} else if ( arguments.count ( ) == 1 && convert_same_unqualified ( t, arguments [ 0 ].type, type ) ) {

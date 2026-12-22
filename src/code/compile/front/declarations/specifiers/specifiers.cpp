@@ -2,6 +2,7 @@
 #include "code/compile/front/declarations/classes/classes.h"
 #include "code/compile/front/declarations/enums/enums.h"
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/expressions/type_of/type_of.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/templates/templates.h"
@@ -210,9 +211,17 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 		if ( word == KEYWORD_DECLTYPE ) {
 
-			int32_t place = t.at;
-
 			t.at++;
+
+			if ( read_mark ( t, "(" ) && read_is ( t, KEYWORD_AUTO, 1 ) && read_mark ( t, ")", 2 ) ) {
+
+				t.at += 3;
+				out.type = types_auto ( t.types, TYPES_AUTO_EXACT );
+				named = true;
+
+				continue;
+
+			}
 
 			if ( t.pattern && read_mark ( t, "(" ) && templates_dependent ( t, t.at, read_close_of ( t, t.at ) ) ) {
 
@@ -224,32 +233,14 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 			}
 
-			if ( !read_expect ( t, "(" ) )
-				return false;
+			if ( !read_mark ( t, "(" ) )
+				return read_expect ( t, "(" );
 
-			operand value;
-			bool discard = t.discard;
-			bool angle = t.in_angle;
-
-			t.discard = true;
-			t.in_angle = false;
-			value = expressions_parse ( t );
-			t.discard = discard;
-			t.in_angle = angle;
-
-			if ( !read_expect ( t, ")" ) )
-				return false;
-
-			if ( value.kind == operand_kind::NONE && value.type == 0 ) {
-
-				read_problem ( t, place, "decltype needs an expression with a type" );
-
-				return false;
-
-			}
-
-			out.type = value.type;
+			out.type = expressions_asked_type ( t );
 			named = true;
+
+			if ( out.type == 0 )
+				return false;
 
 			continue;
 

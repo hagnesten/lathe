@@ -130,6 +130,8 @@ int32_t code::types_intern ( type_table& table, const type_entry& shape, const i
 
 	if ( shape.base > 0 && shape.base < table.types.count ( ) && table.types [ shape.base ].dependent )
 		made.dependent = true;
+	if ( shape.kind == type_kind::MEMBER && table.types [ shape.entity ].dependent )
+		made.dependent = true;
 
 	if ( listed ) {
 
@@ -215,6 +217,18 @@ int32_t code::types_pointer ( type_table& table, int32_t base ) {
 
 }
 
+int32_t code::types_member ( type_table& table, int32_t holder, int32_t base ) {
+
+	type_entry shape;
+
+	shape.kind = type_kind::MEMBER;
+	shape.base = base;
+	shape.entity = types_unqualified ( table, holder );
+
+	return types_intern ( table, shape, nullptr, nullptr );
+
+}
+
 int32_t code::types_reference ( type_table& table, int32_t base ) {
 
 	type_kind inner = types_kind ( table, base );
@@ -259,7 +273,7 @@ int32_t code::types_array ( type_table& table, int32_t base, int64_t length ) {
 
 }
 
-int32_t code::types_function ( type_table& table, int32_t result, const int32_t* parameters, int32_t count, bool variadic ) {
+int32_t code::types_function ( type_table& table, int32_t result, const int32_t* parameters, int32_t count, bool variadic, uint8_t qualifiers ) {
 
 	type_entry shape;
 
@@ -267,8 +281,46 @@ int32_t code::types_function ( type_table& table, int32_t result, const int32_t*
 	shape.base = result;
 	shape.count = count;
 	shape.variadic = variadic;
+	shape.qualifiers = qualifiers;
 
 	return types_intern ( table, shape, parameters, nullptr );
+
+}
+
+int32_t code::types_function_as ( type_table& table, int32_t function, uint8_t qualifiers ) {
+
+	const type_entry shape = table.types [ function ];
+	stock::list < int32_t > parameters;
+
+	parameters.add ( table.lists.data ( ) + shape.first, shape.count );
+
+	return types_function ( table, shape.base, parameters.data ( ), shape.count, shape.variadic, qualifiers );
+
+}
+
+int32_t code::types_throwing ( type_table& table, int32_t type ) {
+
+	const type_entry shape = types_at ( table, type );
+
+	switch ( shape.kind ) {
+
+		case type_kind::FUNCTION:
+
+			return types_function_as ( table, type, static_cast < uint8_t > ( shape.qualifiers & ~TYPES_NOEXCEPT ) );
+
+		case type_kind::POINTER:
+
+			return types_qualified ( table, types_pointer ( table, types_throwing ( table, shape.base ) ), shape.qualifiers );
+
+		case type_kind::MEMBER:
+
+			return types_qualified ( table, types_member ( table, shape.entity, types_throwing ( table, shape.base ) ), shape.qualifiers );
+
+		default:
+
+			return type;
+
+	}
 
 }
 
@@ -307,7 +359,7 @@ int32_t code::types_unqualified ( type_table& table, int32_t type ) {
 	if ( shape.kind == type_kind::ARRAY )
 		return types_array ( table, types_unqualified ( table, shape.base ), shape.length );
 
-	if ( shape.qualifiers == 0 )
+	if ( shape.qualifiers == 0 || shape.kind == type_kind::FUNCTION )
 		return type;
 
 	shape.qualifiers = 0;
@@ -406,7 +458,7 @@ uint8_t code::types_qualifiers ( const type_table& table, int32_t type ) {
 
 	const type_entry& one = types_at ( table, type );
 
-	return one.kind == type_kind::ARRAY ? types_qualifiers ( table, one.base ) : one.qualifiers;
+	return one.kind == type_kind::ARRAY ? types_qualifiers ( table, one.base ) : one.kind == type_kind::FUNCTION ? static_cast < uint8_t > ( 0 ) : one.qualifiers;
 
 }
 
@@ -452,6 +504,12 @@ bool code::types_is_pointer ( const type_table& table, int32_t type ) {
 
 }
 
+bool code::types_is_member ( const type_table& table, int32_t type ) {
+
+	return types_kind ( table, type ) == type_kind::MEMBER;
+
+}
+
 bool code::types_is_reference ( const type_table& table, int32_t type ) {
 
 	type_kind kind = types_kind ( table, type );
@@ -470,7 +528,7 @@ bool code::types_is_scalar ( const type_table& table, int32_t type ) {
 
 	type_kind kind = types_kind ( table, type );
 
-	return types_is_arithmetic ( table, type ) || kind == type_kind::POINTER || kind == type_kind::ENUM || kind == type_kind::NULLPTR;
+	return types_is_arithmetic ( table, type ) || kind == type_kind::POINTER || kind == type_kind::MEMBER || kind == type_kind::ENUM || kind == type_kind::NULLPTR;
 
 }
 

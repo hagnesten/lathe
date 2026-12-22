@@ -6,6 +6,7 @@
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/expressions/type_of/type_of.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
@@ -277,6 +278,9 @@ void code::statements_return ( translation& t ) {
 
 	if ( read_take_mark ( t, ";" ) ) {
 
+		if ( t.emissions [ index ].unchosen > 0 )
+			return;
+
 		if ( t.emissions [ index ].deduce_result )
 			statements_deduce_result ( t, types_builtin ( type_kind::VOID ) );
 
@@ -314,12 +318,13 @@ void code::statements_return ( translation& t ) {
 
 	read_expect ( t, ";" );
 
-	if ( expressions_is_bad ( value ) )
+	if ( expressions_is_bad ( value ) || ( t.emissions [ index ].unchosen > 0 && t.emissions [ index ].deduce_result ) )
 		return;
 
 	if ( t.emissions [ index ].deduce_result ) {
 
-		int32_t deduced = closures_deduce ( t, t.emissions [ index ].result_type, value );
+		int32_t declared = t.emissions [ index ].result_type;
+		int32_t deduced = closures_is_exact ( t, declared ) ? expressions_type_of ( t, value, place, t.at - 1 ) : closures_deduce ( t, declared, value );
 
 		if ( deduced == 0 ) {
 
@@ -348,7 +353,7 @@ void code::statements_return ( translation& t ) {
 
 	if ( types_is_reference ( t.types, result ) ) {
 
-		if ( value.kind != operand_kind::ADDRESS ) {
+		if ( value.kind != operand_kind::ADDRESS && value.kind != operand_kind::OVERLOADS ) {
 
 			read_problem ( t, place, "this function returns a reference and needs a value with an address" );
 
@@ -372,7 +377,18 @@ void code::statements_return ( translation& t ) {
 
 	operand converted = convert_to ( t, value, result, place, false );
 
-	if ( !expressions_is_bad ( converted ) )
-		statements_leave ( t, convert_materialize ( t, converted ), mark, -1, place );
+	if ( expressions_is_bad ( converted ) )
+		return;
+
+	int32_t returned = convert_materialize ( t, converted );
+
+	if ( t.emissions [ index ].memory_result ) {
+
+		lower_store ( t, t.emissions [ index ].sret, returned );
+		returned = t.emissions [ index ].sret;
+
+	}
+
+	statements_leave ( t, returned, mark, -1, place );
 
 }

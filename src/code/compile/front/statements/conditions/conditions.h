@@ -8,6 +8,12 @@ namespace code {
 
 	operand statements_condition_value ( translation& t, bool init );
 
+	bool statements_templated ( const translation& t );
+
+	void statements_pass ( translation& t );
+
+	void statements_unchosen ( translation& t );
+
 	void statements_if ( translation& t );
 
 	void statements_switch ( translation& t );

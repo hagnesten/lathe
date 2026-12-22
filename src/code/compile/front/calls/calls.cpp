@@ -3,6 +3,7 @@
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/linkage/linkage.h"
+#include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -127,6 +128,9 @@ code::operand code::calls_default ( translation& t, int32_t function_index, int3
 bool code::calls_memory_result ( translation& t, int32_t result_type, bool member ) {
 
 	instances_finish ( t, result_type );
+
+	if ( types_is_member ( t.types, result_type ) )
+		return lower_type ( t, result_type ) == ir_type::I128;
 
 	if ( !types_is_record ( t.types, result_type ) )
 		return false;
@@ -649,9 +653,8 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 }
 
-code::operand code::calls_indirect ( translation& t, const operand& pointer, stock::list < operand >& arguments, int32_t place ) {
+code::operand code::calls_through ( translation& t, int32_t function_type, int32_t object, int32_t callee, stock::list < operand >& arguments, int32_t place ) {
 
-	int32_t function_type = types_at ( t.types, pointer.type ).base;
 	const type_entry type = types_at ( t.types, function_type );
 
 	if ( arguments.count ( ) < type.count || ( arguments.count ( ) > type.count && !type.variadic ) ) {
@@ -665,11 +668,9 @@ code::operand code::calls_indirect ( translation& t, const operand& pointer, sto
 
 	}
 
-	int32_t callee = convert_materialize ( t, pointer );
+	t.throws = t.throws || ( t.asks_throws && !( type.qualifiers & TYPES_NOEXCEPT ) );
 
-	t.throws = t.throws || t.asks_throws;
-
-	return calls_emit ( t, function_type, false, -1, callee, -1, arguments, -1, place );
+	return calls_emit ( t, function_type, object >= 0, object, callee, -1, arguments, -1, place );
 
 }
 
@@ -742,10 +743,13 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 
 	}
 
+	if ( callee.kind == operand_kind::BOUND )
+		return member_pointers_call ( t, callee, arguments, place );
+
 	operand value = convert_value ( t, callee );
 
 	if ( types_is_pointer ( t.types, value.type ) && types_kind ( t.types, types_at ( t.types, value.type ).base ) == type_kind::FUNCTION )
-		return calls_indirect ( t, value, arguments, place );
+		return calls_through ( t, types_at ( t.types, value.type ).base, -1, convert_materialize ( t, value ), arguments, place );
 
 	if ( !expressions_is_bad ( callee ) )
 		read_problem ( t, place, "this is not a function" );
@@ -955,7 +959,7 @@ int32_t code::calls_named ( translation& t, const operand& overloads, int32_t sy
 	int32_t entity = t.symbols [ symbol ].entity;
 
 	if ( kind == symbol_kind::FUNCTION )
-		return overloads.explicit_count >= 0 || calls_is_member ( t, entity ) ? -1 : entity;
+		return overloads.explicit_count >= 0 || ( calls_is_member ( t, entity ) && !overloads.through ) ? -1 : entity;
 
 	if ( kind != symbol_kind::TEMPLATE || !t.templates [ entity ].is_function )
 		return -1;
@@ -967,7 +971,7 @@ int32_t code::calls_named ( translation& t, const operand& overloads, int32_t sy
 
 	int32_t made = overloads_from_template ( t, entity, overloads, arguments.data ( ), arguments.count ( ), t.at );
 
-	return made >= 0 && calls_is_member ( t, made ) ? -1 : made;
+	return made >= 0 && calls_is_member ( t, made ) && !overloads.through ? -1 : made;
 
 }
 
@@ -988,13 +992,32 @@ void code::calls_parameters ( const translation& t, int32_t function_type, stock
 
 }
 
+int32_t code::calls_type ( translation& t, int32_t function_index ) {
+
+	uint8_t qualifiers = scopes_object_qualifiers ( t.functions [ function_index ].flags );
+
+	if ( !throws_function ( t, function_index ) )
+		qualifiers |= TYPES_NOEXCEPT;
+
+	return types_function_as ( t.types, t.functions [ function_index ].type, qualifiers );
+
+}
+
+bool code::calls_fits ( translation& t, int32_t function_index, int32_t function_type ) {
+
+	int32_t type = calls_type ( t, function_index );
+
+	return type == function_type || types_throwing ( t.types, type ) == function_type;
+
+}
+
 int32_t code::calls_matching ( translation& t, const operand& overloads, int32_t function_type ) {
 
 	for ( int32_t walk = overloads.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
 
 		int32_t made = calls_named ( t, overloads, walk, function_type );
 
-		if ( made >= 0 && t.functions [ made ].type == function_type )
+		if ( made >= 0 && calls_fits ( t, made, function_type ) )
 			return made;
 
 	}
@@ -1025,12 +1048,15 @@ code::operand code::calls_only ( translation& t, const operand& overloads ) {
 
 code::operand code::calls_pointer ( translation& t, int32_t function_index ) {
 
+	if ( calls_is_member ( t, function_index ) )
+		return member_pointers_function ( t, function_index, t.at );
+
 	bool imported = ( t.functions [ function_index ].flags & FUNCTION_IMPORT ) != 0 && lower_live ( t );
 	int32_t symbol = calls_symbol ( t, function_index );
 	operand made;
 
 	made.kind = imported ? operand_kind::VALUE : operand_kind::CONSTANT;
-	made.type = types_pointer ( t.types, t.functions [ function_index ].type );
+	made.type = types_pointer ( t.types, calls_type ( t, function_index ) );
 	made.global = imported ? -1 : symbol;
 	made.value = imported ? calls_imported ( t, symbol ) : -1;
 	made.place = t.at;

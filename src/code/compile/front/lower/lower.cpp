@@ -1,4 +1,5 @@
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/member_pointers/member_pointers.h"
 
 code::ir_function* code::lower_function ( translation& t ) {
 
@@ -52,6 +53,10 @@ code::ir_type code::lower_type ( const translation& t, int32_t type ) {
 		case type_kind::RVALUE:
 
 			return ir_type::I64;
+
+		case type_kind::MEMBER:
+
+			return member_pointers_ir ( t, type );
 
 		case type_kind::INT128:
 		case type_kind::UINT128:

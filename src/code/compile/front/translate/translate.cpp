@@ -1,5 +1,6 @@
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/front/closures/closures.h"
+#include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/declarations/units/units.h"
 #include "code/compile/front/statements/bodies/bodies.h"
@@ -87,7 +88,9 @@ void code::translate_drain ( translation& t ) {
 		else if ( t.functions [ index ].made == function_made::CLOSURE_ENTRY )
 			closures_emit_entry ( t, index );
 		else if ( t.functions [ index ].made == function_made::THUNK )
-			dynamic_emit_thunk ( t, index );
+			dynamic_forward ( t, index );
+		else if ( t.functions [ index ].made == function_made::VIRTUAL_ENTRY )
+			member_pointers_emit_entry ( t, index );
 		else
 			statements_function ( t, index );
 

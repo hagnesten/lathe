@@ -72,7 +72,7 @@ namespace code {
 
 	void mangle_function ( translation& t, int32_t function_index, stock::writer& out );
 
-	void mangle_object ( uint32_t flags, stock::writer& out );
+	void mangle_object ( uint8_t qualifiers, stock::writer& out );
 
 	void mangle_thunk ( translation& t, int32_t function_index, int64_t adjust, stock::writer& out );
 

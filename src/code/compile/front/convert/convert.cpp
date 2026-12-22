@@ -4,6 +4,7 @@
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/expressions/primary/primary.h"
 #include "code/compile/front/closures/closures.h"
+#include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/reader/reader.h"
@@ -45,6 +46,9 @@ code::operand code::convert_bool ( bool value ) {
 code::operand code::convert_zero ( translation& t, int32_t type ) {
 
 	int32_t plain = types_unqualified ( t.types, type );
+
+	if ( types_is_member ( t.types, plain ) )
+		return member_pointers_null ( t, plain );
 
 	return types_is_floating ( t.types, plain ) ? convert_real ( plain, 0.0 ) : convert_constant ( plain, 0 );
 
@@ -250,6 +254,9 @@ int32_t code::convert_materialize ( translation& t, const operand& from ) {
 	if ( from.kind != operand_kind::CONSTANT )
 		return -1;
 
+	if ( types_is_member ( t.types, from.type ) )
+		return member_pointers_materialize ( t, from );
+
 	if ( from.global >= 0 )
 		return lower_offset ( t, lower_symbol ( t, from.global ), from.number );
 
@@ -344,20 +351,10 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 
 	if ( to_kind == type_kind::BOOL ) {
 
-		int32_t value = convert_bool_value ( t, from, from.place );
+		int32_t value = -1;
+		int32_t known = -1;
 
-		if ( from.kind == operand_kind::CONSTANT ) {
-
-			bool truth = types_is_floating ( t.types, from.type ) ? from.real != 0.0 : from.number != 0;
-
-			return convert_bool ( truth );
-
-		}
-
-		made.kind = operand_kind::VALUE;
-		made.value = value;
-
-		return made;
+		return convert_condition ( t, from, from.place, value, known ) ? convert_from_condition ( t, value, known ) : operand ( );
 
 	}
 
@@ -492,19 +489,7 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 
 }
 
-int32_t code::convert_bool_value ( translation& t, const operand& from, int32_t place ) {
 
-	int32_t value = -1;
-	int32_t known = -1;
-
-	convert_condition ( t, from, place, value, known );
-
-	if ( known >= 0 )
-		return lower_constant ( t, ir_type::I8, known );
-
-	return lower_add ( t, ir_op::EXTEND_U, ir_type::I8, value );
-
-}
 
 bool code::convert_condition ( translation& t, const operand& given, int32_t place, int32_t& value, int32_t& known ) {
 
@@ -540,6 +525,17 @@ bool code::convert_condition ( translation& t, const operand& given, int32_t pla
 	if ( from.kind == operand_kind::VALUE && from.condition ) {
 
 		value = from.value;
+
+		return true;
+
+	}
+
+	if ( kind == type_kind::MEMBER && from.kind != operand_kind::NONE ) {
+
+		if ( from.kind == operand_kind::CONSTANT )
+			known = from.global >= 0 || ( !member_pointers_calls ( t, from.type ) && from.number != member_pointers_null ( t, from.type ).number ) ? 1 : 0;
+		else
+			value = member_pointers_holds ( t, from );
 
 		return true;
 
@@ -610,13 +606,15 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 	if ( given.kind == operand_kind::OVERLOADS ) {
 
-		if ( target_entry.kind == type_kind::POINTER && types_kind ( t.types, target_entry.base ) == type_kind::FUNCTION ) {
+		bool calls = ( target_entry.kind == type_kind::POINTER || target_entry.kind == type_kind::MEMBER ) && types_kind ( t.types, target_entry.base ) == type_kind::FUNCTION;
+
+		if ( calls ) {
 
 			int32_t wanted = target_entry.base;
 			int32_t chosen = calls_matching ( t, given, wanted );
 
-			if ( chosen >= 0 )
-				return calls_pointer ( t, chosen );
+			if ( chosen >= 0 && calls_is_member ( t, chosen ) == ( target_entry.kind == type_kind::MEMBER ) )
+				return convert_to ( t, calls_pointer ( t, chosen ), to, place, cast );
 
 			stock::writer message;
 
@@ -696,8 +694,14 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 	}
 
-	if ( to_kind == type_kind::BOOL && ( from_kind == type_kind::POINTER || from_kind == type_kind::NULLPTR ) )
+	if ( to_kind == type_kind::BOOL && ( from_kind == type_kind::POINTER || from_kind == type_kind::MEMBER || from_kind == type_kind::NULLPTR ) )
 		return convert_arithmetic ( t, from, target );
+
+	if ( to_kind == type_kind::MEMBER && convert_is_null ( t, from ) )
+		return member_pointers_known ( t, target, place ) ? member_pointers_null ( t, target ) : operand ( );
+
+	if ( to_kind == type_kind::MEMBER && from_kind == type_kind::MEMBER && ( cast || member_pointers_rank ( t, source, target ) != CONVERT_NONE ) )
+		return member_pointers_convert ( t, from, target, cast, place );
 
 	if ( to_kind == type_kind::POINTER ) {
 
@@ -716,7 +720,7 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 			int32_t from_base = types_at ( t.types, source ).base;
 			int32_t to_base = target_entry.base;
 			bool adds_const = !types_is_const ( t.types, from_base ) || types_is_const ( t.types, to_base );
-			bool same = convert_only_qualifies ( t, from_base, to_base );
+			bool same = convert_only_qualifies ( t, from_base, to_base ) || types_throwing ( t.types, from_base ) == to_base;
 			bool to_void = types_kind ( t.types, to_base ) == type_kind::VOID;
 
 			int64_t offset = 0;
@@ -1077,8 +1081,14 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 
 	if ( given.kind == operand_kind::OVERLOADS ) {
 
-		if ( target_entry.kind == type_kind::POINTER && types_kind ( t.types, target_entry.base ) == type_kind::FUNCTION )
-			return calls_matching ( t, given, target_entry.base ) >= 0 ? CONVERT_EXACT : CONVERT_NONE;
+		if ( ( target_entry.kind == type_kind::POINTER || target_entry.kind == type_kind::MEMBER ) && types_kind ( t.types, target_entry.base ) == type_kind::FUNCTION ) {
+
+			int32_t chosen = calls_matching ( t, given, target_entry.base );
+
+			return chosen >= 0 && calls_is_member ( t, chosen ) == ( target_entry.kind == type_kind::MEMBER ) ? CONVERT_EXACT : CONVERT_NONE;
+
+		}
+
 
 		return CONVERT_NONE;
 
@@ -1104,7 +1114,7 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 		int32_t to_base = target_entry.base;
 		bool adds_const = !types_is_const ( t.types, from_base ) || types_is_const ( t.types, to_base );
 
-		if ( convert_only_qualifies ( t, from_base, to_base ) )
+		if ( convert_only_qualifies ( t, from_base, to_base ) || types_throwing ( t.types, from_base ) == to_base )
 			return CONVERT_EXACT;
 
 		if ( !adds_const )
@@ -1122,10 +1132,13 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 
 	}
 
-	if ( to_kind == type_kind::POINTER && convert_is_null ( t, given ) )
+	if ( to_kind == type_kind::MEMBER && from_kind == type_kind::MEMBER )
+		return member_pointers_rank ( t, source, target );
+
+	if ( ( to_kind == type_kind::POINTER || to_kind == type_kind::MEMBER ) && convert_is_null ( t, given ) )
 		return CONVERT_STANDARD;
 
-	if ( to_kind == type_kind::BOOL && ( from_kind == type_kind::POINTER || from_kind == type_kind::NULLPTR ) )
+	if ( to_kind == type_kind::BOOL && ( from_kind == type_kind::POINTER || from_kind == type_kind::MEMBER || from_kind == type_kind::NULLPTR ) )
 		return CONVERT_STANDARD;
 
 	bool scoped_from = from_kind == type_kind::ENUM && source_entry.entity >= 0 && t.enums [ source_entry.entity ].scoped;

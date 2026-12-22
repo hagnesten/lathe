@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/middle/sequence/sequence.h"
 #include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
@@ -201,6 +202,7 @@ int32_t code::expressions_precedence ( const translation& t, uint32_t& mark ) {
 	if ( piece_mark ( one, "<<" ) || piece_mark ( one, ">>" ) ) return 11;
 	if ( piece_mark ( one, "+" ) || piece_mark ( one, "-" ) ) return 12;
 	if ( piece_mark ( one, "*" ) || piece_mark ( one, "/" ) || piece_mark ( one, "%" ) ) return 13;
+	if ( piece_mark ( one, ".*" ) || piece_mark ( one, "->*" ) ) return 14;
 
 	return -1;
 
@@ -269,6 +271,9 @@ code::operand code::expressions_combine ( translation& t, uint32_t mark, const o
 
 	if ( found )
 		return overloaded;
+
+	if ( mark == mark_of ( ".*" ) || mark == mark_of ( "->*" ) )
+		return member_pointers_apply ( t, given_left, given_right, mark == mark_of ( "->*" ), place );
 
 	const char* assignments [ 11 ] = { "=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=" };
 

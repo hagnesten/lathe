@@ -5,6 +5,7 @@
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/expressions/primary/primary.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/overloads/overloads.h"
@@ -118,7 +119,7 @@ code::operand code::expressions_chosen ( translation& t, bool first, int32_t pla
 	if ( type == 0 )
 		return expressions_bad ( );
 
-	if ( expressions_share_object ( t, yes, no, type ) || convert_same_unqualified ( t, chosen.type, type ) )
+	if ( expressions_share_object ( t, yes, no, type ) || ( convert_same_unqualified ( t, chosen.type, type ) && !chosen.lvalue ) )
 		return chosen;
 
 	if ( !types_is_record ( t.types, type ) )
@@ -186,19 +187,20 @@ int32_t code::expressions_shared_type ( translation& t, const operand& yes, cons
 
 int32_t code::expressions_shared_scalar ( translation& t, const operand& yes, const operand& no ) {
 
-	bool yes_pointer = yes.kind != operand_kind::OVERLOADS && types_is_pointer ( t.types, yes.type );
-	bool no_pointer = no.kind != operand_kind::OVERLOADS && types_is_pointer ( t.types, no.type );
+	bool yes_pointer = types_is_pointer ( t.types, yes.type ) || types_is_member ( t.types, yes.type );
+	bool no_pointer = types_is_pointer ( t.types, no.type ) || types_is_member ( t.types, no.type );
 
-	if ( yes_pointer && no_pointer )
+
+	if ( types_is_pointer ( t.types, yes.type ) && types_is_pointer ( t.types, no.type ) )
 		return expressions_shared_pointer ( t, yes.type, no.type );
 
-	if ( yes_pointer )
-		return convert_standard_rank ( t, no, yes.type ) != CONVERT_NONE ? types_unqualified ( t.types, yes.type ) : 0;
+	if ( yes_pointer && convert_standard_rank ( t, no, yes.type ) != CONVERT_NONE )
+		return types_unqualified ( t.types, yes.type );
 
-	if ( no_pointer )
-		return convert_standard_rank ( t, yes, no.type ) != CONVERT_NONE ? types_unqualified ( t.types, no.type ) : 0;
+	if ( no_pointer && convert_standard_rank ( t, yes, no.type ) != CONVERT_NONE )
+		return types_unqualified ( t.types, no.type );
 
-	if ( yes.kind == operand_kind::OVERLOADS || no.kind == operand_kind::OVERLOADS || !convert_counts ( t, yes.type ) || !convert_counts ( t, no.type ) )
+	if ( yes_pointer || no_pointer || yes.kind == operand_kind::OVERLOADS || no.kind == operand_kind::OVERLOADS || !convert_counts ( t, yes.type ) || !convert_counts ( t, no.type ) )
 		return 0;
 
 	return convert_common ( t, yes.type, no.type );
@@ -256,16 +258,22 @@ int32_t code::expressions_shared_pointer ( translation& t, int32_t yes, int32_t 
 
 }
 
+bool code::expressions_has_place ( const operand& value ) {
+
+	return value.lvalue && value.bits.count == 0 && ( value.kind == operand_kind::ADDRESS || value.named >= 0 );
+
+}
+
 bool code::expressions_share_object ( translation& t, const operand& yes, const operand& no, int32_t type ) {
 
-	return yes.lvalue && no.lvalue && yes.bits.count == 0 && no.bits.count == 0 && yes.kind == operand_kind::ADDRESS && no.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, yes.type, type ) && convert_same_unqualified ( t, no.type, type );
+	return expressions_has_place ( yes ) && expressions_has_place ( no ) && convert_same_unqualified ( t, yes.type, type ) && convert_same_unqualified ( t, no.type, type );
 
 }
 
 int32_t code::expressions_side ( translation& t, const operand& given, int32_t type, bool object, int32_t place ) {
 
 	if ( object )
-		return given.value;
+		return given.kind == operand_kind::ADDRESS ? given.value : expressions_variable_place ( t, given.named, place ).value;
 
 	if ( types_kind ( t.types, type ) == type_kind::VOID )
 		return -1;

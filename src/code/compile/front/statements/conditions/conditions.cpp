@@ -90,6 +90,69 @@ bool code::statements_condition ( translation& t, int32_t& value, int32_t& known
 
 }
 
+bool code::statements_templated ( const translation& t ) {
+
+	for ( int32_t walk = t.current; walk >= 0; walk = t.scopes [ walk ].parent ) {
+
+		const code::scope& one = t.scopes [ walk ];
+
+		if ( one.kind == scope_kind::BINDINGS || ( one.kind == scope_kind::PARAMETERS && t.functions [ one.entity ].record >= 0 && t.records [ t.functions [ one.entity ].record ].generic >= 0 ) )
+			return true;
+
+	}
+
+	return false;
+
+}
+
+void code::statements_pass ( translation& t ) {
+
+	bool loops = read_is ( t, KEYWORD_FOR ) || read_is ( t, KEYWORD_WHILE ) || read_is ( t, KEYWORD_SWITCH );
+
+	if ( read_mark ( t, "{" ) ) {
+
+		read_skip_balanced ( t );
+
+	} else if ( loops || read_is ( t, KEYWORD_IF ) ) {
+
+		read_skip_to ( t, "(" );
+		read_skip_balanced ( t );
+		statements_pass ( t );
+
+		if ( !loops && read_take ( t, KEYWORD_ELSE ) )
+			statements_pass ( t );
+
+	} else if ( read_take ( t, KEYWORD_DO ) ) {
+
+		statements_pass ( t );
+		read_skip_statement ( t );
+
+	} else {
+
+		read_skip_statement ( t );
+
+	}
+
+}
+
+void code::statements_unchosen ( translation& t ) {
+
+	if ( statements_templated ( t ) ) {
+
+		statements_pass ( t );
+
+		return;
+
+	}
+
+	int32_t index = t.emit;
+
+	t.emissions [ index ].unchosen++;
+	statements_one ( t );
+	t.emissions [ index ].unchosen--;
+
+}
+
 void code::statements_if ( translation& t ) {
 
 	int32_t place = t.at;
@@ -121,15 +184,19 @@ void code::statements_if ( translation& t ) {
 
 		bool discard = t.discard;
 
-		t.discard = discard || known == 0;
-		statements_one ( t );
-		t.discard = discard;
+		for ( bool chosen = known == 1; ; chosen = !chosen ) {
 
-		if ( read_take ( t, KEYWORD_ELSE ) ) {
+			t.discard = discard || !chosen;
 
-			t.discard = discard || known == 1;
-			statements_one ( t );
+			if ( constant && !chosen )
+				statements_unchosen ( t );
+			else
+				statements_one ( t );
+
 			t.discard = discard;
+
+			if ( chosen != ( known == 1 ) || !read_take ( t, KEYWORD_ELSE ) )
+				break;
 
 		}
 

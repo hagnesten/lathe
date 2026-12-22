@@ -35,7 +35,7 @@ namespace code {
 
 	void initialize_value ( translation& t, const init_place& at, int32_t type, int32_t place );
 
-	void initialize_zero ( translation& t, const init_place& at, int64_t size );
+	void initialize_zero ( translation& t, const init_place& at, int32_t type, int64_t size );
 
 	void initialize_fields ( translation& t, const init_place& at, int32_t record_index, int32_t first_field, bool zeroed, int32_t place );
 

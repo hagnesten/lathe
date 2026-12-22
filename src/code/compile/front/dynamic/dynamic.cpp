@@ -1065,6 +1065,12 @@ int32_t code::dynamic_thunk ( translation& t, int32_t target, int64_t adjust ) {
 	else
 		mangle_thunk ( t, target, adjust, name );
 
+	return dynamic_thunk_add ( t, target, name, shown, function_made::THUNK, adjust );
+
+}
+
+int32_t code::dynamic_thunk_add ( translation& t, int32_t target, const stock::writer& name, const stock::writer& shown, function_made how, int64_t adjust ) {
+
 	int32_t symbol = ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
 
 	if ( symbol >= 0 )
@@ -1089,7 +1095,7 @@ int32_t code::dynamic_thunk ( translation& t, int32_t target, int64_t adjust ) {
 	made.type = aimed_type;
 	made.flags = FUNCTION_INLINE | ( aimed_flags & ( FUNCTION_INTERNAL | FUNCTION_OBJECT ) );
 	made.place = aimed_place;
-	made.made = function_made::THUNK;
+	made.made = how;
 	made.target = target;
 	made.adjust = adjust;
 	made.access = t.functions [ target ].access;
@@ -1115,7 +1121,7 @@ int32_t code::dynamic_thunk ( translation& t, int32_t target, int64_t adjust ) {
 
 }
 
-void code::dynamic_emit_thunk ( translation& t, int32_t function_index ) {
+void code::dynamic_forward ( translation& t, int32_t function_index ) {
 
 	replay_state before;
 	int32_t previous = t.emit;
@@ -1134,9 +1140,15 @@ void code::dynamic_emit_thunk ( translation& t, int32_t function_index ) {
 	for ( int32_t i = 0; i < count; i++ )
 		values.push ( ir_parameter ( t.module.functions [ ir ], i ) );
 
-	values [ 0 ] = lower_offset ( t, values [ 0 ], -t.functions [ function_index ].adjust );
+	const function made = t.functions [ function_index ];
+	int32_t callee = -1;
 
-	int32_t called = lower_call ( t, result, -1, calls_symbol ( t, t.functions [ function_index ].target ), values.data ( ), count );
+	if ( made.made == function_made::VIRTUAL_ENTRY )
+		callee = lower_load ( t, ir_type::I64, lower_offset ( t, lower_load ( t, ir_type::I64, values [ 0 ] ), made.adjust ) );
+	else
+		values [ 0 ] = lower_offset ( t, values [ 0 ], -made.adjust );
+
+	int32_t called = lower_call ( t, result, callee, callee < 0 ? calls_symbol ( t, made.target ) : -1, values.data ( ), count );
 
 	lower_return ( t, result == ir_type::NONE ? -1 : called );
 	statements_end ( t );

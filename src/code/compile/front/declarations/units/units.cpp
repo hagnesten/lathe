@@ -235,8 +235,7 @@ void code::declarations_one ( translation& t, bool member ) {
 			if ( given.defined_type )
 				linkage_name_type ( t, named.type, named.name );
 
-
-			t.symbols [ made ].type = named.type;
+			t.symbols [ made ].type = declarations_full_type ( t, named );
 
 		} else if ( types_kind ( t.types, named.type ) == type_kind::FUNCTION ) {
 

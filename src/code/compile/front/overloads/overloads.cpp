@@ -46,7 +46,7 @@ code::argument_fit code::overloads_reference_fit ( translation& t, const operand
 	made.reference = reference.kind;
 	made.temporary = !given.lvalue;
 
-	if ( given.kind == operand_kind::OVERLOADS && to_function ) {
+	if ( given.kind == operand_kind::OVERLOADS && !given.through && to_function ) {
 
 		made.rank = calls_matching ( t, given, reference.base ) >= 0 ? CONVERT_EXACT : CONVERT_NONE;
 

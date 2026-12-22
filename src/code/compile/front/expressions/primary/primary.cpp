@@ -333,6 +333,17 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 		}
 
 		case symbol_kind::FIELD: {
+			if ( t.discard && ( t.emit < 0 || t.emissions [ t.emit ].this_value < 0 ) ) {
+
+				const field& one = t.fields [ t.symbols [ found.symbol ].entity ];
+
+				made.kind = operand_kind::ADDRESS;
+				made.lvalue = true;
+				made.type = types_referred ( t.types, one.type );
+
+				return made;
+
+			}
 
 			operand self = expressions_this ( t, found.place );
 
@@ -403,6 +414,8 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 code::operand code::expressions_variable ( translation& t, int32_t index, int32_t place ) {
 
 	const variable& one = t.variables [ index ];
+
+	t.declared = one.declared != 0 ? one.declared : one.type;
 
 	if ( !one.known )
 		return expressions_variable_place ( t, index, place );

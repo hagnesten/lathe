@@ -1,0 +1,252 @@
+#include "tests/deduced_tests/deduced_tests.h"
+#include "tests/conformance_tests/conformance_tests.h"
+
+void tests::decltype_keeps_the_type_and_the_value_category ( check& report ) {
+
+	language_runs ( R"(
+		template < class a, class b > constexpr bool same = false;
+		template < class a > constexpr bool same < a, a > = true;
+		#define IS( e, ... ) static_assert ( same < decltype ( e ), __VA_ARGS__ > )
+		struct s { int a; int& r; const int c = 3; static int st; mutable int m; };
+		s& ref ( ); s val ( ); s&& mov ( ); const s& cref ( ); int fn ( int ) noexcept;
+		template < class t > t&& any ( ) noexcept;
+		enum color { red };
+		int arr [ 3 ]; s* ptr; int x; int& y = x; int&& z = static_cast < int&& > ( x ); const int k = 5; constexpr int w = 6;
+		IS ( x, int ); IS ( ( x ), int& ); IS ( y, int& ); IS ( z, int&& ); IS ( ( z ), int& ); IS ( k, const int ); IS ( ( k ), const int& ); IS ( w, const int );
+		IS ( x + 1, int ); IS ( +x, int ); IS ( ++x, int& ); IS ( x++, int ); IS ( x = 1, int& ); IS ( ( x, val ( ) ), s ); IS ( !x, bool ); IS ( x == 1, bool );
+		IS ( ref ( ), s& ); IS ( val ( ), s ); IS ( mov ( ), s&& ); IS ( cref ( ), const s& );
+		IS ( ref ( ).a, int ); IS ( ( ref ( ).a ), int& ); IS ( ( mov ( ).a ), int&& ); IS ( ( cref ( ).a ), const int& ); IS ( ( cref ( ).m ), int& ); IS ( ref ( ).r, int& ); IS ( ref ( ).c, const int );
+		IS ( ptr->a, int ); IS ( ( ptr->a ), int& ); IS ( *ptr, s& ); IS ( &x, int* ); IS ( arr, int [ 3 ] ); IS ( ( arr ), int ( & ) [ 3 ] ); IS ( arr [ 0 ], int& );
+		IS ( fn, int ( int ) noexcept ); IS ( ( fn ), int ( & ) ( int ) noexcept ); IS ( &fn, int ( * ) ( int ) noexcept ); IS ( fn ( 1 ), int );
+		IS ( s::a, int ); IS ( s::st, int ); IS ( sizeof ( s::a ), unsigned long long ); IS ( red, color ); IS ( "ab", const char ( & ) [ 3 ] );
+		IS ( static_cast < int&& > ( x ), int&& ); IS ( static_cast < int& > ( x ), int& ); IS ( ( int& ) x, int& ); IS ( any < int& > ( ), int& ); IS ( ( any < s > ( ).a ), int&& );
+		IS ( true ? x : x, int& ); IS ( true ? x : 1, int ); IS ( true ? k : k, const int& );
+		int failed ( ) {
+			int l = 1;
+			auto copied = [ l ] { return same < decltype ( l ), int > && same < decltype ( ( l ) ), const int& >; };
+			return copied ( ) ? 0 : 1;
+		}
+	)", "[dcl.type.decltype] a name gives its declared type, any other expression its type with & or && for its value category", report );
+
+}
+
+void tests::decltype_auto_returns_what_it_names ( check& report ) {
+
+	language_runs ( R"(
+		template < class a, class b > constexpr bool same = false;
+		template < class a > constexpr bool same < a, a > = true;
+		int x = 1;
+		int& y = x;
+		decltype ( auto ) by_reference ( ) { return ( x ); }
+		decltype ( auto ) by_value ( ) { return x; }
+		auto trailing ( ) -> decltype ( auto ) { return y; }
+		template < class t > decltype ( auto ) pass ( t&& given ) { return static_cast < t&& > ( given ); }
+		template < int part > decltype ( auto ) chosen ( ) { if constexpr ( part == 0 ) return ( x ); else return 2.5; }
+		template < class t > auto size_of ( const t& given ) -> decltype ( given.size ( ) ) { return given.size ( ); }
+		struct sized { short size ( ) const { return 4; } };
+		static_assert ( same < decltype ( by_reference ( ) ), int& > && same < decltype ( by_value ( ) ), int > && same < decltype ( trailing ( ) ), int& > );
+		static_assert ( same < decltype ( pass ( x ) ), int& > && same < decltype ( pass ( 3 ) ), int&& > && same < decltype ( size_of ( sized ( ) ) ), short > );
+		static_assert ( same < decltype ( chosen < 0 > ( ) ), int& > && same < decltype ( chosen < 1 > ( ) ), double > );
+		int failed ( ) {
+			by_reference ( ) = 9;
+			if ( x != 9 || chosen < 1 > ( ) != 2.5 ) return 1;
+			int l = 1;
+			decltype ( auto ) alias = ( l );
+			decltype ( auto ) copy = l;
+			alias = 4;
+			copy = 5;
+			return l == 4 && size_of ( sized ( ) ) == 4 ? 0 : 2;
+		}
+	)", "[dcl.type.auto.deduct] decltype ( auto ) keeps references, and a branch if constexpr leaves out does not set the result", report );
+
+}
+
+void tests::auto_takes_patterns_and_functions ( check& report ) {
+
+	language_runs ( R"(
+		template < class a, class b > constexpr bool same = false;
+		template < class a > constexpr bool same < a, a > = true;
+		int twice ( int a ) { return a * 2; }
+		int over ( int a ) { return a; }
+		int over ( double ) { return -1; }
+		using shape = int ( int );
+		shape& give ( ) { return twice; }
+		int ( &shared ) ( int ) = twice;
+		auto held = twice;
+		int g = 3;
+		auto* gp = &g;
+		const auto* gq = &g;
+		static_assert ( same < decltype ( held ), int ( * ) ( int ) > && same < decltype ( gp ), int* > && same < decltype ( gq ), const int* > );
+		template < class t > auto* where ( t& given ) { return &given; }
+		template < class f > int call ( f& given, int v ) { return given ( v ); }
+		template < class f > int forward ( f&& given, int v ) { return given ( v ); }
+		int failed ( ) {
+			int i = 1;
+			const int k = 2;
+			int list [ 3 ] = { 1, 2, 3 };
+			auto* p = &i;
+			auto* r = &k;
+			auto** deep = &p;
+			auto& whole = list;
+			auto&& named = i;
+			auto&& kept = 5;
+			auto decayed = list;
+			auto* const fixed = list;
+			static_assert ( same < decltype ( p ), int* > && same < decltype ( r ), const int* > && same < decltype ( deep ), int** > && same < decltype ( whole ), int ( & ) [ 3 ] > );
+			static_assert ( same < decltype ( named ), int& > && same < decltype ( kept ), int&& > && same < decltype ( decayed ), int* > && same < decltype ( fixed ), int* const > );
+			shape& a = twice;
+			shape& b = over;
+			shape* pointer = twice;
+			shape& c = *pointer;
+			auto& d = twice;
+			if ( a ( 1 ) != 2 || b ( 2 ) != 2 || c ( 3 ) != 6 || &c != pointer || d ( 5 ) != 10 || shared ( 8 ) != 16 || give ( ) ( 10 ) != 20 ) return 1;
+			if ( call ( twice, 4 ) != 8 || forward ( twice, 5 ) != 10 || forward ( c, 6 ) != 12 || held ( 7 ) != 14 ) return 2;
+			for ( auto&& one : list ) one++;
+			*where ( i ) = 8;
+			return list [ 2 ] == 4 && **deep == 8 && kept == 5 && *gq == 3 ? 0 : 3;
+		}
+	)", "[dcl.type.auto.deduct] auto inside pointers and references, and references to functions", report );
+	conform_refused ( "int f ( int a );\nint f ( double a );\nvoid g ( ) {\n\tauto one = f;\n}\n", "auto cannot tell which of these functions is meant", 4, 7, report );
+	conform_refused ( "void g ( ) {\n\tauto* one = 5;\n}\n", "this value does not fit the type written with auto", 2, 8, report );
+
+}
+
+void tests::deduction_converts_pointers_and_bases ( check& report ) {
+
+	language_runs ( R"(
+		template < class t, int n = 1 > struct root { t v; };
+		struct middle : root < long, 3 > { };
+		struct leaf : middle { int own; };
+		template < class t > struct wrap : root < t, 9 > { };
+		template < class t > int size ( const t* ) { return sizeof ( t ); }
+		template < class t > int deep ( const t* const* ) { return sizeof ( t ); }
+		template < class t, int n > int from ( const root < t, n >& r ) { return sizeof ( t ) * 100 + n * 10 + static_cast < int > ( r.v ); }
+		template < class t, int n > int pointed ( root < t, n >* ) { return sizeof ( t ) * 100 + n; }
+		template < class t, int n > int copied ( root < t, n > r ) { return static_cast < int > ( r.v ) + n; }
+		int failed ( ) {
+			int i = 0;
+			int* p = &i;
+			double** reals = nullptr;
+			leaf l { };
+			wrap < short > w;
+			l.v = 5;
+			w.v = 7;
+			if ( size ( p ) != 4 || deep ( reals ) != 8 || deep ( &p ) != 4 ) return 1;
+			if ( from ( l ) != 435 || pointed ( &l ) != 403 || copied ( l ) != 8 ) return 2;
+			return from ( w ) == 297 && pointed ( &w ) == 209 && copied ( w ) == 16 ? 0 : 3;
+		}
+	)", "[temp.deduct.call] a parameter may be more const than its argument, or a base of the argument's class", report );
+
+}
+
+void tests::bindings_name_tuple_elements ( check& report ) {
+
+	language_runs ( R"(
+		namespace std { template < class t > struct tuple_size; template < unsigned long long i, class t > struct tuple_element; }
+		namespace n {
+			struct couple { int a = 1; long b = 2; };
+			template < unsigned long long i > auto& get ( couple& x ) { if constexpr ( i == 0 ) return x.a; else return x.b; }
+			template < unsigned long long i > const auto& get ( const couple& x ) { if constexpr ( i == 0 ) return x.a; else return x.b; }
+			template < unsigned long long i > auto&& get ( couple&& x ) { if constexpr ( i == 0 ) return static_cast < int&& > ( x.a ); else return static_cast < long&& > ( x.b ); }
+			struct own { template < unsigned long long i > int get ( ) const { return i * 10 + 7; } };
+		}
+		template < > struct std::tuple_size < n::couple > { static constexpr unsigned long long value = 2; };
+		template < > struct std::tuple_size < const n::couple > { static constexpr unsigned long long value = 2; };
+		template < > struct std::tuple_element < 0, n::couple > { using type = int; };
+		template < > struct std::tuple_element < 1, n::couple > { using type = long; };
+		template < unsigned long long i > struct std::tuple_element < i, const n::couple > { using type = const typename tuple_element < i, n::couple >::type; };
+		template < > struct std::tuple_size < n::own > { static constexpr unsigned long long value = 3; };
+		template < unsigned long long i > struct std::tuple_element < i, n::own > { using type = int; };
+		template < class a, class b > constexpr bool same = false;
+		template < class a > constexpr bool same < a, a > = true;
+		int failed ( ) {
+			n::couple x;
+			auto [ a, b ] = x;
+			a = 5;
+			b = 6;
+			if ( x.a != 1 || x.b != 2 || a + b != 11 ) return 1;
+			auto& [ c, e ] = x;
+			c = 7;
+			e = 8;
+			const auto& [ f, g ] = x;
+			static_assert ( same < decltype ( a ), int > && same < decltype ( e ), long > && same < decltype ( f ), const int > );
+			if ( x.a != 7 || x.b != 8 || f != 7 || g != 8 ) return 2;
+			auto [ first, second, third ] = n::own { };
+			return first == 7 && second == 17 && third == 27 ? 0 : 3;
+		}
+	)", "[dcl.struct.bind] a class with std::tuple_size is taken apart by get, a member or one found by its arguments", report );
+
+}
+
+void tests::bindings_copy_or_refer_to_the_whole ( check& report ) {
+
+	language_runs ( R"(
+		int alive = 0;
+		int copies = 0;
+		struct counted {
+			int v;
+			counted ( int a ) : v ( a ) { alive++; }
+			counted ( const counted& o ) : v ( o.v ) { alive++; copies++; }
+			~counted ( ) { alive--; }
+		};
+		struct two { counted a; counted b; };
+		struct base { int x, y; };
+		struct kid : base { };
+		struct bits { int a : 3; int b : 5; };
+		two make ( ) { return { 1, 2 }; }
+		int failed ( ) {
+			{
+				auto [ p, q ] = make ( );
+				const auto& [ r, s ] = make ( );
+				auto&& [ t, u ] = make ( );
+				if ( alive != 6 || copies != 0 || p.v + q.v + r.v + s.v + t.v + u.v != 9 ) return 1;
+				auto [ m, n ] = static_cast < two&& > ( t.v == 1 ? *reinterpret_cast < two* > ( &p ) : make ( ) );
+			}
+			if ( alive != 0 ) return 2;
+			{
+				two whole { 3, 4 };
+				auto [ p, q ] = whole;
+				p.v = 9;
+				if ( whole.a.v != 3 || p.v != 9 || q.v != 4 ) return 3;
+			}
+			if ( alive != 0 ) return 4;
+			kid k;
+			k.x = 1;
+			k.y = 2;
+			auto& [ kx, ky ] = k;
+			ky = 5;
+			bits w { 1, 2 };
+			auto& [ ba, bb ] = w;
+			bb = 9;
+			ba = -1;
+			if ( k.y != 5 || w.a != -1 || w.b != 9 ) return 5;
+			int list [ 2 ] = { 1, 2 };
+			auto [ r, s ] = list;
+			r = 9;
+			auto [ l1, l2 ] ( k );
+			auto [ m1, m2 ] { k };
+			return list [ 0 ] == 1 && r + s == 11 && l1 + l2 == 6 && m1 + m2 == 6 && [ & ] { return kx + ky; } ( ) == 6 ? 0 : 6;
+		}
+	)", "[dcl.struct.bind] bindings share one hidden object, a copy or a reference, that lives as long as they do", report );
+
+}
+
+void tests::bindings_refuse_the_wrong_count ( check& report ) {
+
+	conform_refused ( "struct s { int a, b; };\nvoid f ( s& x ) {\n\tauto [ one ] = x;\n}\n", "the number of names does not match the class's fields", 3, 2, report );
+	conform_refused ( "void f ( ) {\n\tint a [ 2 ] = { };\n\tauto [ x, y, z ] = a;\n}\n", "the number of names does not match the array", 3, 2, report );
+	conform_refused ( "void f ( int x ) {\n\tauto [ a ] = x;\n}\n", "structured bindings need an array or a class", 2, 2, report );
+
+}
+
+void tests::deduced_tests ( suite& into ) {
+
+	into.add ( "decltype_keeps_the_type_and_the_value_category", decltype_keeps_the_type_and_the_value_category );
+	into.add ( "decltype_auto_returns_what_it_names", decltype_auto_returns_what_it_names );
+	into.add ( "auto_takes_patterns_and_functions", auto_takes_patterns_and_functions );
+	into.add ( "deduction_converts_pointers_and_bases", deduction_converts_pointers_and_bases );
+	into.add ( "bindings_name_tuple_elements", bindings_name_tuple_elements );
+	into.add ( "bindings_copy_or_refer_to_the_whole", bindings_copy_or_refer_to_the_whole );
+	into.add ( "bindings_refuse_the_wrong_count", bindings_refuse_the_wrong_count );
+
+}

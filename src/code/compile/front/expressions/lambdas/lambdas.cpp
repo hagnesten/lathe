@@ -346,6 +346,7 @@ int32_t code::expressions_capture ( translation& t, int32_t emission_index, int3
 
 	made.name = outer.name;
 	made.type = by_reference ? types_reference ( t.types, referred ) : types_qualified ( t.types, referred, fixed ? TYPES_CONST : 0 );
+	made.declared = outer.declared != 0 ? outer.declared : outer.type;
 	made.storage = storage_kind::CAPTURE;
 	made.emission = emission_index;
 	made.reference = by_reference;

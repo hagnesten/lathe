@@ -8,6 +8,83 @@
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
 
+int32_t code::declarations_member_star ( const translation& t, int32_t from ) {
+
+	int32_t at = piece_mark ( t.tokens [ from ], "::" ) ? from + 1 : from;
+
+	for ( ;; ) {
+
+		if ( t.tokens [ at ].kind == token_kind::NAME && t.tokens [ at ].name == KEYWORD_TEMPLATE )
+			at++;
+
+		if ( t.tokens [ at ].kind != token_kind::NAME || t.tokens [ at ].name < KEYWORD_FINAL )
+			return -1;
+
+		at++;
+
+		if ( piece_mark ( t.tokens [ at ], "<" ) )
+			at = read_angle_close ( t, at ) + 1;
+
+		if ( !piece_mark ( t.tokens [ at ], "::" ) )
+			return -1;
+
+		at++;
+
+		if ( piece_mark ( t.tokens [ at ], "*" ) )
+			return at;
+
+	}
+
+}
+
+uint8_t code::declarations_pointer_qualifiers ( translation& t ) {
+
+	uint8_t qualifiers = 0;
+
+	for ( ;; ) {
+
+		if ( read_take ( t, KEYWORD_CONST ) )
+			qualifiers |= TYPES_CONST;
+		else if ( read_take ( t, KEYWORD_VOLATILE ) )
+			qualifiers |= TYPES_VOLATILE;
+		else if ( !read_take ( t, KEYWORD_RESTRICT ) )
+			return qualifiers;
+
+	}
+
+}
+
+uint8_t code::declarations_function_qualifiers ( translation& t, const declarator& named ) {
+
+	uint8_t qualifiers = scopes_object_qualifiers ( named.object_flags );
+
+	if ( named.no_throw )
+		qualifiers |= TYPES_NOEXCEPT;
+
+	if ( named.noexcept_first >= 0 ) {
+
+		int32_t after = t.at;
+		operand value;
+
+		t.at = named.noexcept_first + 1;
+
+		if ( !( t.pattern && templates_dependent ( t, t.at, read_close_of ( t, named.noexcept_first ) ) ) && expressions_constant ( t, value ) && value.number != 0 )
+			qualifiers |= TYPES_NOEXCEPT;
+
+		t.at = after;
+
+	}
+
+	return qualifiers;
+
+}
+
+int32_t code::declarations_full_type ( translation& t, const declarator& named ) {
+
+	return types_kind ( t.types, named.type ) == type_kind::FUNCTION && named.parameters_first >= 0 ? types_function_as ( t.types, named.type, declarations_function_qualifiers ( t, named ) ) : named.type;
+
+}
+
 bool code::declarations_declarator ( translation& t, int32_t base, declarator& out, bool abstract ) {
 
 	int32_t type = base;
@@ -28,20 +105,35 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 
 		if ( read_take_mark ( t, "*" ) ) {
 
-			uint8_t qualifiers = 0;
+			int32_t pointer = types_pointer ( t.types, type );
 
-			for ( ;; ) {
+			type = types_qualified ( t.types, pointer, declarations_pointer_qualifiers ( t ) );
 
-				if ( read_take ( t, KEYWORD_CONST ) )
-					qualifiers |= TYPES_CONST;
-				else if ( read_take ( t, KEYWORD_VOLATILE ) )
-					qualifiers |= TYPES_VOLATILE;
-				else if ( !read_take ( t, KEYWORD_RESTRICT ) )
-					break;
+			continue;
+
+		}
+
+		int32_t star = declarations_member_star ( t, t.at );
+
+		if ( star >= 0 ) {
+
+			int32_t place = t.at;
+			int32_t holder = 0;
+
+			if ( !qualify_type ( t, holder ) || t.at + 1 != star || !( types_is_record ( t.types, holder ) || types_is_dependent ( t.types, holder ) ) ) {
+
+				read_problem ( t, place, "expected a class before ::*" );
+				read_leave ( t );
+
+				return false;
 
 			}
 
-			type = types_qualified ( t.types, types_pointer ( t.types, type ), qualifiers );
+			t.at = star + 1;
+
+			int32_t pointer = types_member ( t.types, holder, type );
+
+			type = types_qualified ( t.types, pointer, declarations_pointer_qualifiers ( t ) );
 
 			continue;
 
@@ -69,7 +161,7 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 
 	bool wrapped = !abstract && read_mark ( t, "(" ) && read_peek ( t, 1 ).kind == token_kind::NAME && read_peek ( t, 1 ).name >= KEYWORD_FINAL && read_mark ( t, ")", 2 );
 
-	if ( wrapped || ( read_mark ( t, "(" ) && ( read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_mark ( t, "&&", 1 ) || read_is ( t, KEYWORD_CDECL, 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) ) ) ) {
+	if ( !wrapped && ( read_mark ( t, "(" ) && ( read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_mark ( t, "&&", 1 ) || read_is ( t, KEYWORD_CDECL, 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) || declarations_member_star ( t, t.at + 1 ) >= 0 ) ) ) {
 
 		int32_t open = t.at;
 		int32_t close = read_close_of ( t, open );
@@ -97,10 +189,18 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 	if ( read_take_mark ( t, "..." ) )
 		out.pack_parameter = true;
 
+	if ( wrapped ) {
+
+		out.name = read_peek ( t, 1 ).name;
+		out.place = t.at + 1;
+		t.at += 3;
+
+	}
+
 	const piece& here = read_peek ( t );
 	bool has_name = ( here.kind == token_kind::NAME && here.name >= KEYWORD_FINAL ) || read_is ( t, KEYWORD_OPERATOR ) || ( read_mark ( t, "::" ) && !abstract ) || ( read_mark ( t, "~" ) && read_peek ( t, 1 ).kind == token_kind::NAME && !abstract );
 
-	if ( has_name ) {
+	if ( has_name && !wrapped ) {
 
 		resolved named;
 		int32_t place = t.at;
@@ -138,7 +238,7 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 
 		}
 
-	} else if ( !abstract && !t.pattern ) {
+	} else if ( !abstract && !wrapped && !t.pattern ) {
 
 		read_problem ( t, t.at, "expected a name in this declaration" );
 		read_leave ( t );
@@ -254,9 +354,9 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 	bool function = false;
 	stock::list < int32_t > parameters;
 	bool variadic = false;
+	uint8_t qualifiers = 0;
 
 	for ( ;; ) {
-
 		if ( read_mark ( t, "[" ) && !read_mark ( t, "[", 1 ) ) {
 
 			int32_t place = t.at;
@@ -324,6 +424,7 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 			declarations_parameters ( t, holder, parameters, variadic );
 			declarations_after_parameters ( t, holder );
+			qualifiers = record ? 0 : declarations_function_qualifiers ( t, holder );
 			function = true;
 
 			if ( read_take_mark ( t, "->" ) ) {
@@ -382,7 +483,7 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 		if ( result == type_kind::ARRAY || result == type_kind::FUNCTION )
 			read_problem ( t, out.place, "a function cannot return an array or a function" );
 
-		type = types_function ( t.types, type, parameters.data ( ), parameters.count ( ), variadic );
+		type = types_function ( t.types, type, parameters.data ( ), parameters.count ( ), variadic, qualifiers );
 
 	}
 
@@ -612,7 +713,7 @@ int32_t code::declarations_type_id ( translation& t ) {
 	if ( named.name >= 0 )
 		read_problem ( t, named.place, "a type here cannot name anything" );
 
-	return named.type;
+	return declarations_full_type ( t, named );
 
 }
 

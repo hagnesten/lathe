@@ -6,7 +6,6 @@
 #include "code/compile/link/inspect/inspect.h"
 #include "code/compile/link/image/image.h"
 #include "code/compile/link/system/system.h"
-#include "code/build/tools/tools.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/process/library/library.h"
@@ -543,6 +542,26 @@ void tests::link_imports_from_system_libraries ( check& report ) {
 
 }
 
+bool tests::link_compile_with_clang ( const code::toolset& tools, const stock::text& root, const char* letters, stock::text& object_path, check& report ) {
+
+	stock::text source_path = stock::path_join ( root, "made.cpp" );
+	os::process clang;
+	os::spawn_settings settings;
+	const char* arguments [ 10 ] = { "--target=x86_64-pc-windows-msvc", "-c", "-O2", "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-stack-protector", "-nostdinc", "-o" };
+
+	object_path = stock::path_join ( root, "made.obj" );
+	os::file_replace ( source_path, letters, stock::length ( letters ) );
+	settings.program = tools.clang;
+
+	for ( const char* one : arguments )
+		settings.arguments.push ( stock::text ( one ) );
+
+	settings.arguments.push ( object_path );
+	settings.arguments.push ( source_path );
+
+	return report.expect ( clang.start ( settings ) && clang.wait ( 120000000000ll ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) );
+
+}
 void tests::link_reads_clang_objects_and_lld_reads_ours ( check& report ) {
 
 	if ( !link_windows ( report ) )
@@ -568,24 +587,9 @@ void tests::link_reads_clang_objects_and_lld_reads_ours ( check& report ) {
 		"int counter = 5;\n"
 		"extern \"C\" __declspec ( dllexport ) int clang_add ( int a, int b ) { return a * b + helper ( counter++ ); }\n"
 		"extern \"C\" __declspec ( dllexport ) const char* clang_word ( ) { return \"word\"; }\n";
-	stock::text source_path = stock::path_join ( root, "made.cpp" );
-	stock::text object_path = stock::path_join ( root, "made.obj" );
+	stock::text object_path;
 
-	os::file_replace ( source_path, source, stock::length ( source ) );
-
-	os::process clang;
-	os::spawn_settings settings;
-	const char* arguments [ 9 ] = { "--target=x86_64-pc-windows-msvc", "-c", "-O2", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-stack-protector", "-nostdinc", "-o" };
-
-	settings.program = tools.clang;
-
-	for ( const char* one : arguments )
-		settings.arguments.push ( stock::text ( one ) );
-
-	settings.arguments.push ( object_path );
-	settings.arguments.push ( source_path );
-
-	if ( report.expect ( clang.start ( settings ) && clang.wait ( 120000000000ll ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) ) ) {
+	if ( link_compile_with_clang ( tools, root, source, object_path, report ) ) {
 
 		stock::list < stock::text > paths;
 		code::link_options options;
@@ -879,6 +883,86 @@ void tests::link_reads_clang_rtti ( check& report ) {
 
 }
 
+void tests::link_shares_member_pointers_with_clang ( check& report ) {
+
+	const char* shared =
+		"struct one { int a, b; int f ( int k ) { return a + k; } virtual int v ( ) { return 10; } };\n"
+		"struct two { long long pad; int c; virtual int w ( int k ) { return c * k; } };\n"
+		"struct both : one, two { int d; int h ( ) noexcept { return d; } int v ( ) override { return 20; } int w ( int k ) override { return c * k + 1; } };\n"
+		"struct root { int r; virtual int q ( ) { return 5; } };\n"
+		"struct left : virtual root { int l; int ml ( ) { return l; } };\n"
+		"struct lead { virtual int zz ( ) { return 1; } int e; };\n"
+		"struct right : lead, virtual root { int z; int q ( ) override { return 6; } virtual int own ( ) { return z + 1; } };\n"
+		"struct joined : right, left { int j; int q ( ) override { return 7; } int own ( ) override { return j + 1; } };\n"
+		"typedef int ( one::*single ) ( int );\ntypedef int ( both::*several ) ( );\ntypedef int ( both::*quiet ) ( ) noexcept;\ntypedef int ( joined::*open ) ( );\ntypedef int both::*near;\ntypedef int joined::*far;\n"
+		"int MADE_take ( single a, several b, open c, near d, far e, one& x, both& y, joined& z ) {\n\treturn ( x.*a ) ( 3 ) + 10 * ( y.*b ) ( ) + 1000 * ( z.*c ) ( ) + 100000 * ( y.*d ) + 1000000 * ( z.*e );\n}\n"
+		"single MADE_single ( ) {\n\treturn &one::f;\n}\nquiet MADE_quiet ( ) {\n\treturn &both::h;\n}\nnear MADE_near ( ) {\n\treturn &both::c;\n}\n"
+		"several MADE_several ( int k ) {\n\treturn k ? static_cast < several > ( &one::v ) : &both::h;\n}\n"
+		"bool MADE_equal ( open a, open b, far c, far d ) {\n\treturn a == b && c == d;\n}\n"
+		"open MADE_open [ 3 ] = { &joined::q, &right::own, &left::ml };\nfar MADE_far [ 3 ] = { &joined::l, &joined::z, nullptr };\n";
+	const char* asks =
+		"int theirs_take ( single a, several b, open c, near d, far e, one& x, both& y, joined& z );\nsingle theirs_single ( );\nquiet theirs_quiet ( );\nnear theirs_near ( );\nseveral theirs_several ( int k );\nbool theirs_equal ( open a, open b, far c, far d );\n"
+		"extern open theirs_open [ 3 ];\nextern far theirs_far [ 3 ];\n"
+		"int main ( ) {\n\tone x;\n\tboth y;\n\tjoined z;\n\tx.a = 1;\n\ty.c = 3;\n\ty.d = 4;\n\tz.l = 5;\n\tz.z = 6;\n\tz.j = 7;\n\tint right [ 2 ] = { 5307044, 6308204 };\n\n"
+		"\tfor ( int k = 0; k < 2; k++ ) {\n"
+		"\t\tif ( ours_take ( theirs_single ( ), theirs_several ( k ), theirs_open [ k ], theirs_near ( ), theirs_far [ k ], x, y, z ) != right [ k ] )\n\t\t\treturn k + 1;\n"
+		"\t\tif ( theirs_take ( ours_single ( ), ours_several ( k ), ours_open [ k ], ours_near ( ), ours_far [ k ], x, y, z ) != right [ k ] )\n\t\t\treturn k + 3;\n\t}\n\n"
+		"\tfor ( int k = 0; k < 3; k++ )\n\t\tif ( !ours_equal ( ours_open [ k ], theirs_open [ k ], ours_far [ k ], theirs_far [ k ] ) || !theirs_equal ( ours_open [ k ], theirs_open [ k ], ours_far [ k ], theirs_far [ k ] ) )\n\t\t\treturn k + 5;\n\n"
+		"\treturn ( y.*theirs_quiet ( ) ) ( ) == 4 && ( z.*theirs_open [ 2 ] ) ( ) == 5 ? 100 : 8;\n}\n";
+	code::toolset tools;
+	stock::text root;
+	stock::text object_path;
+	stock::writer ours;
+	stock::writer theirs;
+	stock::writer why;
+	stock::list < uint8_t > bytes;
+	stock::list < code::coff_object > objects;
+
+	if ( !link_windows ( report ) )
+		return;
+
+	if ( !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
+
+		report.skip ( "clang and lld are not installed" );
+
+		return;
+
+	}
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-link", root ) == os::file_error::NONE, "a temporary folder" ) )
+		return;
+
+	for ( const char* at = shared; *at; at++ ) {
+
+		if ( stock::text ( at ).starts ( "MADE" ) ) {
+
+			ours.add ( "ours" );
+			theirs.add ( "theirs" );
+			at += 3;
+
+		} else {
+
+			ours.letter ( *at );
+			theirs.letter ( *at );
+
+		}
+
+	}
+
+	ours.add ( asks );
+
+	if ( link_compile_with_clang ( tools, root, theirs.get ( ), object_path, report ) && report.expect ( os::file_load ( object_path, bytes ) == os::file_error::NONE, "clang's object is there" ) ) {
+
+		bool read = code::coff_read ( bytes.data ( ), bytes.count ( ), "theirs.obj", objects.emplace ( ), why );
+
+		if ( report.expect ( read, why.get ( ) ) && link_compile ( ours.get ( ), "ours.cpp", objects.emplace ( ), report ) )
+			link_runs ( report, objects, "shares.exe", 100, "pointers to members made by one compiler work in the other's code" );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
 void tests::link_reports_missing_and_doubled_symbols ( check& report ) {
 
 	stock::list < code::coff_object > objects;
@@ -971,6 +1055,7 @@ void tests::compile_link_tests ( suite& into ) {
 	into.add ( "link_reads_clang_objects_and_lld_reads_ours", link_reads_clang_objects_and_lld_reads_ours );
 	into.add ( "link_joins_clang_cpp_by_msvc_names", link_joins_clang_cpp_by_msvc_names );
 	into.add ( "link_reads_clang_rtti", link_reads_clang_rtti );
+	into.add ( "link_shares_member_pointers_with_clang", link_shares_member_pointers_with_clang );
 	into.add ( "link_reports_missing_and_doubled_symbols", link_reports_missing_and_doubled_symbols );
 	into.add ( "link_survives_damaged_objects", link_survives_damaged_objects );
 

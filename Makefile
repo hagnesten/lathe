@@ -109,6 +109,7 @@ SOURCES = \
 	src/code/compile/front/expressions/parse/parse.cpp \
 	src/code/compile/front/expressions/primary/primary.cpp \
 	src/code/compile/front/expressions/rest/rest.cpp \
+	src/code/compile/front/expressions/type_of/type_of.cpp \
 	src/code/compile/front/expressions/unary/unary.cpp \
 	src/code/compile/front/expressions/values/values.cpp \
 	src/code/compile/front/guides/guides.cpp \
@@ -118,6 +119,7 @@ SOURCES = \
 	src/code/compile/front/literals/literals.cpp \
 	src/code/compile/front/lower/lower.cpp \
 	src/code/compile/front/mangle/mangle.cpp \
+	src/code/compile/front/member_pointers/member_pointers.cpp \
 	src/code/compile/front/names/names.cpp \
 	src/code/compile/front/ordering/ordering.cpp \
 	src/code/compile/front/outside/outside.cpp \
@@ -640,6 +642,7 @@ SOURCES = \
 	src/tests/content_tests/content_tests.cpp \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/declarations_tests/declarations_tests.cpp \
+	src/tests/deduced_tests/deduced_tests.cpp \
 	src/tests/depth_tests/depth_tests.cpp \
 	src/tests/desk_tests/desk_tests.cpp \
 	src/tests/docking_tests/docking_tests.cpp \
@@ -708,6 +711,7 @@ SOURCES = \
 	src/tests/math_space_tests/math_space_tests.cpp \
 	src/tests/math_tools/math_tools.cpp \
 	src/tests/mcp_tests/mcp_tests.cpp \
+	src/tests/member_pointer_tests/member_pointer_tests.cpp \
 	src/tests/member_tests/member_tests.cpp \
 	src/tests/memory_tests/memory_tests.cpp \
 	src/tests/meshes_tests/meshes_tests.cpp \
@@ -1047,6 +1051,7 @@ HEADERS = \
 	src/code/compile/front/expressions/parse/parse.h \
 	src/code/compile/front/expressions/primary/primary.h \
 	src/code/compile/front/expressions/rest/rest.h \
+	src/code/compile/front/expressions/type_of/type_of.h \
 	src/code/compile/front/expressions/unary/unary.h \
 	src/code/compile/front/expressions/values/values.h \
 	src/code/compile/front/guides/guides.h \
@@ -1056,6 +1061,7 @@ HEADERS = \
 	src/code/compile/front/literals/literals.h \
 	src/code/compile/front/lower/lower.h \
 	src/code/compile/front/mangle/mangle.h \
+	src/code/compile/front/member_pointers/member_pointers.h \
 	src/code/compile/front/names/names.h \
 	src/code/compile/front/ordering/ordering.h \
 	src/code/compile/front/outside/outside.h \
@@ -1604,6 +1610,7 @@ HEADERS = \
 	src/tests/content_tests/content_tests.h \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/declarations_tests/declarations_tests.h \
+	src/tests/deduced_tests/deduced_tests.h \
 	src/tests/depth_tests/depth_tests.h \
 	src/tests/desk_tests/desk_tests.h \
 	src/tests/docking_tests/docking_tests.h \
@@ -1673,6 +1680,7 @@ HEADERS = \
 	src/tests/math_space_tests/math_space_tests.h \
 	src/tests/math_tools/math_tools.h \
 	src/tests/mcp_tests/mcp_tests.h \
+	src/tests/member_pointer_tests/member_pointer_tests.h \
 	src/tests/member_tests/member_tests.h \
 	src/tests/memory_tests/memory_tests.h \
 	src/tests/meshes_tests/meshes_tests.h \

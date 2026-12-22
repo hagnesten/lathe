@@ -403,6 +403,35 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 
 		}
 
+		case type_kind::MEMBER: {
+
+			const type_entry pointee = types_at ( t.types, one.base );
+			int32_t members = t.records [ types_at ( t.types, one.entity ).entity ].members;
+			bool is_const = ( one.qualifiers & TYPES_CONST ) != 0;
+			bool is_volatile = ( one.qualifiers & TYPES_VOLATILE ) != 0;
+
+			out.letter ( is_const && is_volatile ? 'S' : is_volatile ? 'R' : is_const ? 'Q' : 'P' );
+
+			if ( pointee.kind == type_kind::FUNCTION ) {
+
+				out.letter ( '8' );
+				mangle_scope ( t, state, members, out );
+				mangle_object ( pointee.qualifiers, out );
+				mangle_function_type ( t, state, one.base, false, out );
+
+				return;
+
+			}
+
+			out.letter ( 'E' );
+			out.letter ( static_cast < char > ( 'Q' + ( pointee.qualifiers & TYPES_CONST ? 1 : 0 ) + ( pointee.qualifiers & TYPES_VOLATILE ? 2 : 0 ) ) );
+			mangle_scope ( t, state, members, out );
+			mangle_type ( t, state, one.base, out );
+
+			return;
+
+		}
+
 		case type_kind::REFERENCE:
 
 			out.letter ( 'A' );
@@ -495,7 +524,7 @@ void code::mangle_function_type ( translation& t, mangle_state& state, int32_t f
 
 	}
 
-	out.letter ( 'Z' );
+	out.add ( ( type.qualifiers & TYPES_NOEXCEPT ) ? "_E" : "Z" );
 
 }
 
@@ -630,7 +659,7 @@ void code::mangle_function ( translation& t, int32_t function_index, stock::writ
 		mangle_access ( one.access, is_static, ( one.flags & FUNCTION_VIRTUAL ) != 0 || one.made == function_made::DELETING, out );
 
 		if ( !is_static )
-			mangle_object ( one.flags, out );
+			mangle_object ( scopes_object_qualifiers ( one.flags ), out );
 
 	} else {
 
@@ -642,14 +671,14 @@ void code::mangle_function ( translation& t, int32_t function_index, stock::writ
 
 }
 
-void code::mangle_object ( uint32_t flags, stock::writer& out ) {
+void code::mangle_object ( uint8_t qualifiers, stock::writer& out ) {
 
 	out.letter ( 'E' );
 
-	if ( flags & ( FUNCTION_ON_LVALUE | FUNCTION_ON_TEMPORARY ) )
-		out.letter ( ( flags & FUNCTION_ON_LVALUE ) ? 'G' : 'H' );
+	if ( qualifiers & ( TYPES_ON_LVALUE | TYPES_ON_TEMPORARY ) )
+		out.letter ( ( qualifiers & TYPES_ON_LVALUE ) ? 'G' : 'H' );
 
-	out.letter ( ( flags & FUNCTION_CONST ) ? 'B' : 'A' );
+	mangle_qualifiers ( qualifiers, out );
 
 }
 
@@ -663,7 +692,7 @@ void code::mangle_thunk ( translation& t, int32_t function_index, int64_t adjust
 	mangle_function_name ( t, state, function_index, out );
 	out.letter ( one.access == ENTITIES_PRIVATE ? 'G' : one.access == ENTITIES_PROTECTED ? 'O' : 'W' );
 	mangle_number ( adjust, out );
-	mangle_object ( one.flags, out );
+	mangle_object ( scopes_object_qualifiers ( one.flags ), out );
 	mangle_function_type ( t, state, one.type, structor, out );
 
 }

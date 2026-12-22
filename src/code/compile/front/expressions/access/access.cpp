@@ -272,6 +272,8 @@ code::operand code::expressions_field ( translation& t, const operand& object, i
 	int32_t vbase = -1;
 	int32_t start = object.value;
 
+	t.declared = one.type;
+
 	if ( holder.kind == type_kind::RECORD && holder.entity >= 0 && one.record >= 0 && holder.entity != one.record && scopes_base_path ( t, holder.entity, one.record, vbase, extra ) ) {
 
 		offset += extra;
@@ -345,6 +347,17 @@ code::operand code::expressions_index ( translation& t, const operand& given, co
 
 }
 
+code::operand code::expressions_settled ( translation& t, const operand& given ) {
+
+	if ( given.kind != operand_kind::OVERLOADS || given.symbol < 0 )
+		return given;
+
+	operand only = calls_only ( t, given );
+
+	return only.kind == operand_kind::OVERLOADS || given.through ? only : expressions_dereference ( t, only, given.place );
+
+}
+
 code::operand code::expressions_dereference ( translation& t, const operand& given, int32_t place ) {
 
 	if ( types_is_record ( t.types, given.type ) ) {
@@ -400,8 +413,15 @@ code::operand code::expressions_dereference ( translation& t, const operand& giv
 
 code::operand code::expressions_address_of ( translation& t, const operand& target, int32_t place ) {
 
-	if ( target.kind == operand_kind::OVERLOADS )
-		return target;
+	if ( target.kind == operand_kind::OVERLOADS ) {
+
+		operand pointer = target;
+
+		pointer.through = target.symbol >= 0 && t.scopes [ t.symbols [ target.symbol ].scope ].kind != scope_kind::RECORD;
+
+		return pointer;
+
+	}
 
 	if ( target.kind == operand_kind::CONSTANT && target.named >= 0 )
 		return expressions_address_of ( t, expressions_variable_place ( t, target.named, place ), place );
