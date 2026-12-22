@@ -113,6 +113,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.references = &made.references.hits;
 	at.references_name = &made.references.name;
 	at.check_off = &made.check_off;
+	at.code_editor = &made.code_editor;
 	at.settings_page = &made.settings_page;
 	at.hiding = &made.hiding;
 	at.shelving = &made.shelving;

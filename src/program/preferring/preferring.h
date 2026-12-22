@@ -16,6 +16,7 @@ namespace program {
 		int32_t frame_cap = 0;
 		bool check_off = false;
 		int32_t hdr = 0;
+		int32_t code_editor = 0;
 
 		bool operator== ( const preference_values& other ) const;
 

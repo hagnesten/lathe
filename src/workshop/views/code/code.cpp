@@ -1,5 +1,6 @@
 #include "workshop/views/code/code.h"
 #include "workshop/views/content/content.h"
+#include "workshop/editors/editors.h"
 #include "workshop/project/project.h"
 #include "code/build/driver/driver.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -102,7 +103,7 @@ void workshop::views_code_tabs ( shell& made ) {
 	if ( made.code.active >= 0 && shell_icon_tool ( made, "Save code", "code_save", gui::glyph::SAVE, gui::tone::NONE, dirty ) )
 		shell_act ( made, "code_save" );
 
-	if ( made.at && !made.at->studio.empty ( ) && shell_icon_tool ( made, "Open in Visual Studio", "code_open", gui::glyph::CODE, gui::tone::NONE ) )
+	if ( made.at && !made.at->studio.empty ( ) && shell_icon_tool ( made, stock::writer ( ).add ( "Open in " ).add ( made.code_editor == EDITORS_AUTOMATIC ? "code editor" : editors_title ( made.code_editor ) ).take ( ).get ( ), "code_open", gui::glyph::CODE, gui::tone::NONE ) )
 		shell_act ( made, "code_open" );
 
 	gui::end ( ui );

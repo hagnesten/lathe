@@ -1,6 +1,8 @@
 #include "os/process/environment/environment.h"
 #include "os/windows/kernel/kernel.h"
 #include "os/linux/kernel/kernel.h"
+#include "os/files/files/files.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -219,3 +221,42 @@ void os::linux_environment_copy ( stock::list < stock::text >& out ) {
 }
 
 #endif
+
+bool os::environment_search ( const char* const* names, int32_t count, stock::text& out ) {
+
+	stock::text path;
+
+	if ( !environment_get ( "PATH", path ) )
+		return false;
+
+	char split = path.find ( ";" ) >= 0 ? ';' : ':';
+	int32_t from = 0;
+
+	for ( int32_t at = 0; at <= path.size ( ); at++ ) {
+
+		if ( at < path.size ( ) && path [ at ] != split )
+			continue;
+
+		stock::text folder = path.part ( from, at - from );
+
+		from = at + 1;
+
+		for ( int32_t i = 0; i < count && !folder.empty ( ); i++ ) {
+
+			stock::text candidate = stock::path_join ( folder, names [ i ] );
+
+			if ( file_exists ( candidate ) && !file_is_folder ( candidate ) ) {
+
+				out = candidate;
+
+				return true;
+
+			}
+
+		}
+
+	}
+
+	return false;
+
+}

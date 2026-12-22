@@ -3,6 +3,7 @@
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/actions/actions.h"
+#include "workshop/editors/editors.h"
 #include "workshop/shell/shell.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -23,6 +24,7 @@ void tests::configuring_sets_editor_settings ( check& report ) {
 	report.expect ( !workshop::actions_command ( registry, at, "zoom_set percent=300" ).fine && !workshop::actions_command ( registry, at, "zoom_set percent=10" ).fine && made.zoom == 1.5f, "only from 50 to 200 percent" );
 	report.expect ( workshop::actions_command ( registry, at, "code_checking checking=off" ).fine && made.check_off, "checking code while typing can be turned off" );
 	report.expect ( workshop::actions_command ( registry, at, "code_checking checking=on" ).fine && !made.check_off, "and on again" );
+	report.expect ( workshop::actions_command ( registry, at, "code_editor_use editor=vscode" ).fine && made.code_editor == EDITORS_CODE && !workshop::actions_command ( registry, at, "code_editor_use editor=notepad" ).fine && made.code_editor == EDITORS_CODE, "the program that opens code can be picked from those Lathe knows" );
 	report.expect ( workshop::actions_command ( registry, at, "settings_show" ).fine && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::SETTINGS ) ), "settings_show shows the Settings view" );
 
 	workshop::action_context bare;

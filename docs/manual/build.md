@@ -79,7 +79,7 @@ Every build also writes two files into the build folder, only when their text ch
 | `<folder>.sln` | A solution named after the build folder, holding the project in Debug for x64, so the game opens in Visual Studio with a double click |
 | `<folder>.code-workspace` | Visual Studio Code: a workspace on the folder that holds the module's sources. Its build task runs `lathe build` with the same files, F5 builds and then starts the editor under the debugger, and code help reads `compile_commands.json`. It needs Microsoft's C/C++ extension, or clangd for code help alone |
 
-The library is linked with debug information next to it, so Visual Studio's debugger can step through a module that the game has loaded. The editor's Open in Visual Studio opens the solution ([workshop.md](editor.md#code-in-visual-studio)).
+The library is linked with debug information next to it, so Visual Studio's debugger can step through a module that the game has loaded. The editor's Open in code editor opens the solution or the workspace ([workshop.md](editor.md#code-in-visual-studio)).
 
 ### Messages
 

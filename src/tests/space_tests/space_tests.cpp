@@ -2,6 +2,7 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "play/drawing/drawing.h"
+#include "workshop/editors/editors.h"
 #include "world/scenes/scenes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/quaternions/quaternions.h"
@@ -215,8 +216,19 @@ void tests::space_opens_code_in_visual_studio ( check& report ) {
 	report.expect ( whole.fine && whole.value == "\"C:/games/glean/glean.sln\"", "code_open opens the game's solution" );
 	report.expect ( one.fine && one.value == "/Edit \"C:/games/glean/rules.cpp\" /Command \"Edit.GoTo 42\"", "or one file at a line, in the Visual Studio already open" );
 	report.expect ( whole.message.starts ( "Visual Studio would open" ), "without the editor's window it only says what it would run, so tests open nothing" );
+
+	workshop::action_result workspace = workshop::actions_command ( registry, at, "code_open editor=vscode" );
+	workshop::action_result line = workshop::actions_command ( registry, at, "code_open file=\"C:/games/glean/rules.cpp\" line=42 editor=vscode" );
+
+	report.expect ( workspace.fine && workspace.value == "\"C:/games/glean/glean.code-workspace\"" && workspace.message.starts ( "VS Code would open" ), "VS Code opens the workspace beside the solution" );
+	report.expect ( line.fine && line.value == "\"C:/games/glean/glean.code-workspace\" --goto \"C:/games/glean/rules.cpp:42\"", "or one file at a line, with the game's workspace around it" );
+
+	int32_t picked = EDITORS_CODE;
+
+	at.code_editor = &picked;
+	report.expect ( workshop::actions_command ( registry, at, "code_open" ).value == workspace.value && workshop::actions_command ( registry, at, "code_open editor=studio" ).value == whole.value, "the editor picked in the settings is used, unless the action names one" );
 	report.expect ( whole.message.find ( "glean.sln" ) < 0, "what it would run comes once, as its value, since MCP and lathe do write the value after the message" );
-	report.expect ( workshop::actions_find ( registry, "code_open" )->menu == "Game/Open in Visual Studio", "it is in the Game menu" );
+	report.expect ( workshop::actions_find ( registry, "code_open" )->menu == "Game/Open in code editor", "it is in the Game menu" );
 
 }
 

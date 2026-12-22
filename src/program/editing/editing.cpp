@@ -493,6 +493,7 @@ void program::editing_theme ( workshop::shell& made, const stock::list < stock::
 	made.stats_shown = kept.stats;
 	made.frame_cap = kept.frame_cap;
 	made.check_off = kept.check_off;
+	made.code_editor = kept.code_editor;
 	made.hdr_range = kept.hdr;
 	made.system_light = !shot && os::appearance_light ( );
 	workshop::shell_theme_apply ( made );

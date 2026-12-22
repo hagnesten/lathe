@@ -152,7 +152,7 @@ void workshop::views_game_bar ( shell& made ) {
 	gui::tip ( ui, ticked, shell_tip ( made, "game_stats" ).get ( ) );
 
 	for ( int32_t i = 0; i < PACING_RATES; i++ )
-		rates.push ( i == 0 ? stock::text ( "Unlimited" ) : stock::text ( stock::writer ( ).number ( pacing_rate_value ( i ) ).add ( " fps" ).get ( ) ) );
+		rates.push ( pacing_rate_label ( pacing_rate_value ( i ) ) );
 
 	int32_t chosen = ui.nodes.count ( );
 

@@ -21,42 +21,12 @@ void workshop::versioning_words ( stock::list < stock::text >& out, const char* 
 
 bool workshop::versioning_find_git ( stock::text& out ) {
 
-	stock::text path;
 	stock::text devenv;
 	stock::text programs;
 	const char* names [ 2 ] = { "git.exe", "git" };
 
-	if ( os::environment_get ( "PATH", path ) ) {
-
-		char split = path.find ( ";" ) >= 0 ? ';' : ':';
-		int32_t from = 0;
-
-		for ( int32_t at = 0; at <= path.size ( ); at++ ) {
-
-			if ( at < path.size ( ) && path [ at ] != split )
-				continue;
-
-			stock::text folder = path.part ( from, at - from );
-
-			from = at + 1;
-
-			for ( const char* name : names ) {
-
-				stock::text candidate = stock::path_join ( folder, name );
-
-				if ( !folder.empty ( ) && os::file_exists ( candidate ) && !os::file_is_folder ( candidate ) ) {
-
-					out = candidate;
-
-					return true;
-
-				}
-
-			}
-
-		}
-
-	}
+	if ( os::environment_search ( names, 2, out ) )
+		return true;
 
 	stock::list < stock::text > places;
 

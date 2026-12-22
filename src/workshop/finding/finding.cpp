@@ -251,6 +251,7 @@ void workshop::finding_settings ( const char* query, bool project, stock::list <
 		{ "HDR", "high dynamic range display brightness", true },
 		{ "Show stats", "overlay counters", true },
 		{ "Check code while typing", "syntax errors live", true },
+		{ "Code editor", "visual studio vscode ide external program", true },
 		{ "Game name", "title" },
 		{ "Scene", "first scene start" },
 		{ "Code folder", "module source" },

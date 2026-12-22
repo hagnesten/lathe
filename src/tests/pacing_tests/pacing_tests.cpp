@@ -13,6 +13,7 @@ void tests::pacing_counts_frames_and_keeps_time ( check& report ) {
 	report.expect ( workshop::pacing_next ( 0, second, 60 ) == second, "a deadline long passed starts over from now instead of racing to catch up" );
 	report.expect ( workshop::pacing_next ( 5, 99, 0 ) == 99, "unlimited never waits" );
 	report.expect ( workshop::pacing_rate_name ( 0 ) == "unlimited" && workshop::pacing_rate_name ( 144 ) == "144" && workshop::pacing_rate_value ( workshop::pacing_rate_index ( 240 ) ) == 240 && workshop::pacing_rate_index ( 77 ) == 0, "rates have names, and one not offered falls back to unlimited" );
+	report.expect ( workshop::pacing_rate_label ( 0 ) == "Unlimited" && workshop::pacing_rate_label ( 144 ) == "144 fps", "the views show them with their unit" );
 
 }
 

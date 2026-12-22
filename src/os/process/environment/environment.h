@@ -9,4 +9,6 @@ namespace os {
 
 	bool environment_set ( const char* name, const char* value );
 
+	bool environment_search ( const char* const* names, int32_t count, stock::text& out );
+
 }

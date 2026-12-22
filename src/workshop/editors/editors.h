@@ -6,6 +6,10 @@
 
 #define EDITORS_FINDER "Microsoft Visual Studio/Installer/vswhere.exe"
 #define EDITORS_WAIT 10000000000ll
+#define EDITORS_AUTOMATIC 0
+#define EDITORS_STUDIO 1
+#define EDITORS_CODE 2
+#define EDITORS_COUNT 3
 
 namespace workshop {
 
@@ -19,8 +23,20 @@ namespace workshop {
 
 	bool editors_references ( action_context& at, const action_values& given, action_result& out );
 
-	void editors_arguments ( const stock::text& solution, const char* file, int64_t line, stock::text& out );
+	bool editors_use ( action_context& at, const action_values& given, action_result& out );
+
+	const char* editors_name ( int32_t editor );
+
+	const char* editors_title ( int32_t editor );
+
+	int32_t editors_parse ( const char* name );
+
+	void editors_arguments ( int32_t editor, const stock::text& solution, const char* file, int64_t line, stock::text& out );
+
+	stock::text editors_workspace ( const stock::text& solution );
 
 	bool editors_find_studio ( stock::text& devenv );
+
+	bool editors_find_code ( stock::text& program );
 
 }

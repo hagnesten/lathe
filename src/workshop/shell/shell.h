@@ -513,6 +513,7 @@ namespace workshop {
 		float settings_room = 0.0f;
 		tutoring_state tutoring;
 		bool check_off = false;
+		int32_t code_editor = 0;
 		bool hub = false;
 		stock::list < hub_entry > hub_entries;
 		stock::text hub_choice;

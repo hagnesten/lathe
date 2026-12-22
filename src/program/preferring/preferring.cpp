@@ -5,11 +5,12 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
 #include "workshop/display/display.h"
+#include "workshop/editors/editors.h"
 #include "workshop/pacing/pacing.h"
 
 bool program::preference_values::operator== ( const preference_values& other ) const {
 
-	return theme == other.theme && stats == other.stats && frame_cap == other.frame_cap && check_off == other.check_off && hdr == other.hdr;
+	return theme == other.theme && stats == other.stats && frame_cap == other.frame_cap && check_off == other.check_off && hdr == other.hdr && code_editor == other.code_editor;
 
 }
 
@@ -60,6 +61,8 @@ void program::preferring_read ( const stock::text& path, preference_values& out 
 			out.check_off = said == "off";
 		else if ( stock::lines_word_is ( read, line, 0, "hdr" ) )
 			out.hdr = static_cast < int32_t > ( gpu::color_range_parse ( said.get ( ), range ) ? range : gpu::color_range::STANDARD );
+		else if ( stock::lines_word_is ( read, line, 0, "editor" ) )
+			out.code_editor = workshop::editors_parse ( said.get ( ) );
 
 	}
 
@@ -89,6 +92,9 @@ bool program::preferring_keep ( const stock::text& path, const preference_values
 	stock::lines_word ( lines, "hdr" );
 	stock::lines_text ( lines, gpu::color_range_name ( static_cast < gpu::color_range > ( stock::clamp ( values.hdr, 0, DISPLAY_RANGES - 1 ) ) ) );
 	stock::lines_end ( lines );
+	stock::lines_word ( lines, "editor" );
+	stock::lines_text ( lines, workshop::editors_name ( values.code_editor ) );
+	stock::lines_end ( lines );
 
 	if ( !os::file_is_folder ( folder ) && os::folder_create ( folder ) != os::file_error::NONE )
 		return false;
@@ -106,6 +112,7 @@ program::preference_values program::preferring_of ( const workshop::shell& made 
 	values.frame_cap = made.frame_cap;
 	values.check_off = made.check_off;
 	values.hdr = made.hdr_range;
+	values.code_editor = made.code_editor;
 
 	return values;
 

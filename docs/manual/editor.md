@@ -624,6 +624,7 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Editor | HDR: off, HDR10 or scRGB, for a display with HDR on in Windows | `display_hdr range=hdr10` |
 | Editor | Show stats over the Game view | `game_stats shown=on` |
 | Editor | Check code while typing ([above](#the-error-list-and-output)) | `code_checking checking=off` |
+| Editor | Code editor: automatic, Visual Studio or VS Code ([above](#code-in-visual-studio)) | `code_editor_use editor=vscode` |
 | Project | Name, scene, code folder, controls (action file), window width and height, players, compiler | `project_set field=width value=1920` |
 | Project | Tick rate, catch-up and speed of play ([simulation.md](simulation.md)) | `project_set field=tick_rate value=128` |
 
@@ -671,15 +672,16 @@ Build in the bar, Game > Build or Ctrl+Shift+B (`game_build`) builds at once wit
 
 ### Code in Visual Studio
 
-Game code is written in Visual Studio, as with other engines. Each build of a module writes a solution beside its Visual Studio project ([build.md](build.md#your-own-editor-and-debugger)): building it in Visual Studio runs `lathe build`, and F5 starts the editor on the project under Visual Studio's debugger, so breakpoints in the module stop the game as it plays. A workspace for Visual Studio Code is written beside it and does the same.
+Game code can be written in the Code view, in Visual Studio or in Visual Studio Code. Each build of a module writes a solution beside its Visual Studio project ([build.md](build.md#your-own-editor-and-debugger)): building it in Visual Studio runs `lathe build`, and F5 starts the editor on the project under Visual Studio's debugger, so breakpoints in the module stop the game as it plays. A workspace for Visual Studio Code is written beside it and does the same. Open in code editor starts the program picked as Code editor in the [settings](#settings): Automatic, the default, takes Visual Studio when it is installed and VS Code otherwise.
 
 | Do | Does |
 | --- | --- |
-| Game and Open in Visual Studio, or the `{ }` button in the Code view | Opens the solution |
+| Game and Open in code editor, or the `{ }` button in the Code view | Opens the solution in Visual Studio, or the workspace in VS Code |
 
 | Action | Does |
 | --- | --- |
-| `code_open [file=path] [line=12]` | Opens the game's solution in Visual Studio, or one file at a line in the Visual Studio already open (`/Edit "file" /Command "Edit.GoTo 12"`). Visual Studio is the newest one the installer's `vswhere` names; without one, the system's own program for the file opens it. It needs a project with a module, is not a step, and outside the editor's window only says what it would run |
+| `code_open [file=path] [line=12] [editor=vscode]` | Opens the whole game, or one file at a line, in the picked program or the one `editor` names. Visual Studio gets the solution, or the file in the Visual Studio already open (`/Edit "file" /Command "Edit.GoTo 12"`), and is the newest one the installer's `vswhere` names. VS Code gets the workspace, and the file with it (`"game.code-workspace" --goto "file:12"`), and is looked for in its usual folders and on `PATH`. When the program is not found, the system's own one for the file opens it. It needs a project with a module, is not a step, and outside the editor's window only says what it would run |
+| `code_editor_use editor=vscode` | Picks the program: `automatic`, `studio` or `vscode` |
 
 ### The code editor
 

@@ -22,6 +22,8 @@ namespace workshop {
 
 	stock::text pacing_rate_name ( int32_t fps );
 
+	stock::text pacing_rate_label ( int32_t fps );
+
 	int64_t pacing_next ( int64_t paced, int64_t now, int32_t fps );
 
 	bool pacing_shape ( action_context& at, const action_values& given, action_result& out );

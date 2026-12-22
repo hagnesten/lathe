@@ -1,5 +1,6 @@
 #include "workshop/views/settings/settings.h"
 #include "workshop/arranging/arranging.h"
+#include "workshop/editors/editors.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/display/display.h"
 #include "play/session/session.h"
@@ -135,13 +136,13 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 	options.clear ( );
 
 	for ( int32_t i = 0; i < PACING_RATES; i++ )
-		options.push ( pacing_rate_name ( pacing_rate_value ( i ) ) );
+		options.push ( pacing_rate_label ( pacing_rate_value ( i ) ) );
 
 	at = ui.nodes.count ( );
 	picked = -1;
 
-	if ( gui::choice ( ui, "rate", pacing_rate_name ( made.frame_cap ).get ( ), options, picked ) && picked >= 0 && picked < PACING_RATES )
-		wanted = action_line ( "game_frame_rate" ).text ( "fps", options [ picked ] ).take ( );
+	if ( gui::choice ( ui, "rate", pacing_rate_label ( made.frame_cap ).get ( ), options, picked ) && picked >= 0 && picked < PACING_RATES )
+		wanted = action_line ( "game_frame_rate" ).text ( "fps", pacing_rate_name ( pacing_rate_value ( picked ) ) ).take ( );
 
 	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
@@ -175,6 +176,21 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 	if ( gui::check ( ui, "checking", !made.check_off ) )
 		wanted = stock::text ( made.check_off ? "code_checking checking=on" : "code_checking checking=off" );
 
+	gui::end ( ui );
+
+	views_settings_row ( made, "code editor row", "Code editor", "What Open in code editor starts" );
+	options.clear ( );
+
+	for ( int32_t i = 0; i < EDITORS_COUNT; i++ )
+		options.push ( stock::text ( editors_title ( i ) ) );
+
+	at = ui.nodes.count ( );
+	picked = -1;
+
+	if ( gui::choice ( ui, "code editor", editors_title ( made.code_editor ), options, picked ) && picked >= 0 && picked < EDITORS_COUNT )
+		wanted = action_line ( "code_editor_use" ).text ( "editor", editors_name ( picked ) ).take ( );
+
+	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
 
 	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;

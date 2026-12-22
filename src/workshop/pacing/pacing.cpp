@@ -140,6 +140,12 @@ int32_t workshop::pacing_rate_index ( int32_t fps ) {
 
 }
 
+stock::text workshop::pacing_rate_label ( int32_t fps ) {
+
+	return fps <= 0 ? stock::text ( "Unlimited" ) : stock::writer ( ).number ( fps ).add ( " fps" ).take ( );
+
+}
+
 stock::text workshop::pacing_rate_name ( int32_t fps ) {
 
 	if ( fps <= 0 )
