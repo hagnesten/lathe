@@ -1,4 +1,5 @@
 #include "code/reflect/model/model.h"
+#include "world/layouts/listing/listing.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -847,7 +848,7 @@ void code::model_builtins ( model& into ) {
 
 	}
 
-	model_builtins_physics ( into );
+	model_builtins_listed ( into );
 	model_builtins_navigation ( into );
 	model_builtins_animation ( into );
 	model_builtins_network ( into );
@@ -1055,39 +1056,43 @@ void code::model_builtins_navigation ( model& into ) {
 
 }
 
-void code::model_builtins_physics ( model& into ) {
+void code::model_builtins_listed ( model& into ) {
 
-	const char* names [ 7 ] = { "rigid_body_3d", "collider_3d", "rigid_body_2d", "collider_2d", "collision_3d", "collision_2d", "physics_settings" };
-	const model_role roles [ 7 ] = { model_role::COMPONENT, model_role::COMPONENT, model_role::COMPONENT, model_role::COMPONENT, model_role::EVENT, model_role::EVENT, model_role::RESOURCE };
-	const char* members [ 7 ] [ 11 ] = {
-		{ "kind", "mass", "linear_damping", "angular_damping", "gravity_scale", "velocity", "angular_velocity", "sleep_time", "can_sleep", "asleep", "lock_rotation" },
-		{ "shape", "size", "radius", "height", "center", "friction", "bounce", "layer", "sensor", "", "" },
-		{ "kind", "mass", "linear_damping", "angular_damping", "gravity_scale", "velocity", "angular_velocity", "sleep_time", "can_sleep", "asleep", "lock_rotation" },
-		{ "shape", "size", "radius", "height", "center", "friction", "bounce", "layer", "sensor", "", "" },
-		{ "a", "b", "point", "normal", "speed", "sliding", "kind", "sensor", "", "", "" },
-		{ "a", "b", "point", "normal", "speed", "sliding", "kind", "sensor", "", "", "" },
-		{ "gravity", "gravity_2d", "substeps", "layers", "", "", "", "", "", "", "" }
-	};
-	const char* shapes [ 7 ] = { "uffffvvfbbb", "uvffvffub", "uffffwffbbb", "uwffwffub", "eevvffub", "eewwffub", "vwiu" };
+	const world::type_slot values [ 7 ] = { &world::type_registry::vector2, &world::type_registry::vector3, &world::type_registry::vector4, &world::type_registry::quaternion, &world::type_registry::vector2d, &world::type_registry::vector3d, &world::type_registry::gradient };
 
-	for ( int32_t t = 0; t < 7; t++ ) {
+	for ( int32_t t = 0; t < world::listing_count; t++ ) {
+
+		const world::type_row& row = world::listing_rows [ t ];
+
+		if ( row.options.inner )
+			continue;
 
 		model_type made;
 
-		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
-		made.register_name = stock::text ( names [ t ] );
-		made.role = roles [ t ];
+		made.name = stock::writer ( ).add ( "lathe::" ).add ( row.name ).take ( );
+		made.register_name = stock::text ( row.name );
+		made.role = static_cast < model_role > ( row.options.role );
+		made.frame = row.options.clock == world::type_clock::FRAME;
+		made.replicated = row.options.replicated;
 		made.builtin = true;
 
-		for ( int32_t f = 0; f < 11 && members [ t ] [ f ] [ 0 ]; f++ ) {
+		for ( int32_t f = 0; f < row.count; f++ ) {
+
+			const world::field_row& listed = row.fields [ f ];
+
+			if ( listed.options.spare )
+				continue;
 
 			model_field field;
-			char letter = shapes [ t ] [ f ];
 
-			field.name = stock::text ( members [ t ] [ f ] );
-			field.kind = letter == 'u' ? model_kind::UINT32 : letter == 'f' ? model_kind::FLOAT32 : letter == 'b' ? model_kind::BOOLEAN : letter == 'e' ? model_kind::ENTITY : letter == 'i' ? model_kind::INT32 : model_kind::RECORD;
-			field.record = letter == 'v' ? 1 : letter == 'w' ? 0 : -1;
-			field.count = t == 6 && f == 3 ? 32 : 1;
+			field.name = stock::text ( listed.name );
+			field.kind = static_cast < model_kind > ( listed.shape.kind );
+			field.count = listed.shape.count;
+
+			for ( int32_t v = 0; v < 7; v++ )
+				if ( listed.shape.record == values [ v ] )
+					field.record = v;
+
 			made.fields.push ( stock::move ( field ) );
 
 		}
@@ -1097,7 +1102,6 @@ void code::model_builtins_physics ( model& into ) {
 	}
 
 }
-
 int32_t code::model_find_type ( const model& in, const stock::text& name, const stock::text& space ) {
 
 	if ( name.empty ( ) )

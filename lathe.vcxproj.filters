@@ -2962,6 +2962,21 @@
     <Filter Include="src\world\events">
       <UniqueIdentifier>{FD388760-2769-9C59-57B9-0B6F611918B7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\layouts">
+      <UniqueIdentifier>{DE38CF71-A7AA-DE3A-F8ED-827DE958C5B9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\layouts\listing">
+      <UniqueIdentifier>{0122C4FD-EFF1-0B77-920E-6D28E53B0FD6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\layouts\own">
+      <UniqueIdentifier>{B3962033-A840-20BB-7758-59AA6D24814F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\layouts\physics">
+      <UniqueIdentifier>{79052D55-2CCE-C1F9-92A6-42E6738F31F9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\layouts\rows">
+      <UniqueIdentifier>{A1B9B97C-87FA-C382-8F2A-B5567234E76D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\lines">
       <UniqueIdentifier>{3DB0E2CC-CA03-53B9-0426-2ACC510A8921}</UniqueIdentifier>
     </Filter>
@@ -5540,6 +5555,9 @@
     </ClCompile>
     <ClCompile Include="src\world\events\events.cpp">
       <Filter>src\world\events</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\layouts\listing\listing.cpp">
+      <Filter>src\world\layouts\listing</Filter>
     </ClCompile>
     <ClCompile Include="src\world\lines\lines.cpp">
       <Filter>src\world\lines</Filter>
@@ -8242,6 +8260,18 @@
     </ClInclude>
     <ClInclude Include="src\world\events\events.h">
       <Filter>src\world\events</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\listing\listing.h">
+      <Filter>src\world\layouts\listing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\own\own.h">
+      <Filter>src\world\layouts\own</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\physics\physics.h">
+      <Filter>src\world\layouts\physics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\rows\rows.h">
+      <Filter>src\world\layouts\rows</Filter>
     </ClInclude>
     <ClInclude Include="src\world\lines\lines.h">
       <Filter>src\world\lines</Filter>

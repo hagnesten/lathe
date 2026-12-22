@@ -901,6 +901,7 @@ SOURCES = \
 	src/world/commands/commands.cpp \
 	src/world/entities/entities.cpp \
 	src/world/events/events.cpp \
+	src/world/layouts/listing/listing.cpp \
 	src/world/lines/lines.cpp \
 	src/world/links/hierarchy/hierarchy.cpp \
 	src/world/links/smoothing/smoothing.cpp \
@@ -1817,6 +1818,10 @@ HEADERS = \
 	src/world/commands/commands.h \
 	src/world/entities/entities.h \
 	src/world/events/events.h \
+	src/world/layouts/listing/listing.h \
+	src/world/layouts/own/own.h \
+	src/world/layouts/physics/physics.h \
+	src/world/layouts/rows/rows.h \
 	src/world/lines/lines.h \
 	src/world/links/hierarchy/hierarchy.h \
 	src/world/links/smoothing/smoothing.h \

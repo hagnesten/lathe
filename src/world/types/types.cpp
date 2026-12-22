@@ -1,4 +1,5 @@
 #include "world/types/types.h"
+#include "world/layouts/listing/listing.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/strings/writer/writer.h"
@@ -374,7 +375,7 @@ void world::types_builtin ( type_registry& registry ) {
 	moment.fields.push ( field_make ( "look", field_kind::RECORD, 12, 1, registry.vector2 ) );
 	types_add ( registry, stock::move ( moment ), registry.input_event, why );
 	types_builtin_components ( registry );
-	types_builtin_physics ( registry );
+	types_builtin_listed ( registry );
 	types_builtin_tiles ( registry );
 	types_builtin_navigation ( registry );
 	types_builtin_animation ( registry );
@@ -1434,160 +1435,51 @@ void world::types_builtin_components ( type_registry& registry ) {
 
 }
 
-void world::types_builtin_physics ( type_registry& registry ) {
+void world::types_builtin_listed ( type_registry& registry ) {
 
-	stock::text why;
-	const char* kinds [ 3 ] = { "dynamic", "kinematic", "static" };
-	const char* solids [ 5 ] = { "box", "sphere", "capsule", "cylinder", "cone" };
-	const char* flats [ 3 ] = { "box", "circle", "capsule" };
-	const char* changes [ 2 ] = { "begin", "end" };
-
-	auto make = [ ] ( const char* name, type_role role, int32_t size, int32_t align ) {
-
-		type_record made;
-
-		made.name = stock::text ( name );
-		made.role = role;
-		made.size = size;
-		made.align = align;
-		made.defaults.fill ( size, 0 );
-
-		return made;
-
-	};
-
-	auto named = [ ] ( field_record field, const char* const* names, int32_t count ) {
-
-		for ( int32_t i = 0; i < count; i++ )
-			field.names.push ( stock::text ( names [ i ] ) );
-
-		return field;
-
-	};
-
-	type_record body_3d = make ( "rigid_body_3d", type_role::COMPONENT, TYPES_RIGID_BODY_3D_SIZE, 4 );
-
-	body_3d.fields.push ( named ( field_make ( "kind", field_kind::UINT32, 0 ), kinds, 3 ) );
-	body_3d.fields.push ( field_make ( "mass", field_kind::FLOAT32, 4 ) );
-	body_3d.fields.push ( field_make ( "linear_damping", field_kind::FLOAT32, 8 ) );
-	body_3d.fields.push ( field_make ( "angular_damping", field_kind::FLOAT32, 12 ) );
-	body_3d.fields.push ( field_make ( "gravity_scale", field_kind::FLOAT32, 16 ) );
-	body_3d.fields.push ( field_make ( "velocity", field_kind::RECORD, 20, 1, registry.vector3 ) );
-	body_3d.fields.push ( field_make ( "angular_velocity", field_kind::RECORD, 32, 1, registry.vector3 ) );
-	body_3d.fields.push ( field_make ( "sleep_time", field_kind::FLOAT32, 44 ) );
-	body_3d.fields.push ( field_make ( "can_sleep", field_kind::BOOLEAN, 48 ) );
-	body_3d.fields.push ( field_make ( "asleep", field_kind::BOOLEAN, 49 ) );
-	body_3d.fields.push ( field_make ( "lock_rotation", field_kind::BOOLEAN, 50 ) );
-	types_put_float ( body_3d.defaults, 4, 1.0f );
-	types_put_float ( body_3d.defaults, 12, 0.05f );
-	types_put_float ( body_3d.defaults, 16, 1.0f );
-	body_3d.defaults [ 48 ] = 1;
-	types_add ( registry, stock::move ( body_3d ), registry.rigid_body_3d, why );
-
-	type_record collider_3d = make ( "collider_3d", type_role::COMPONENT, TYPES_COLLIDER_3D_SIZE, 4 );
-
-	collider_3d.fields.push ( named ( field_make ( "shape", field_kind::UINT32, 0 ), solids, 5 ) );
-	collider_3d.fields.push ( field_make ( "size", field_kind::RECORD, 4, 1, registry.vector3 ) );
-	collider_3d.fields.push ( field_make ( "radius", field_kind::FLOAT32, 16 ) );
-	collider_3d.fields.push ( field_make ( "height", field_kind::FLOAT32, 20 ) );
-	collider_3d.fields.push ( field_make ( "center", field_kind::RECORD, 24, 1, registry.vector3 ) );
-	collider_3d.fields.push ( field_make ( "friction", field_kind::FLOAT32, 36 ) );
-	collider_3d.fields.push ( field_make ( "bounce", field_kind::FLOAT32, 40 ) );
-	collider_3d.fields.push ( field_make ( "layer", field_kind::UINT32, 44 ) );
-	collider_3d.fields.push ( field_make ( "sensor", field_kind::BOOLEAN, 48 ) );
-
-	for ( int32_t i = 0; i < 3; i++ )
-		types_put_float ( collider_3d.defaults, 4 + i * 4, 1.0f );
-
-	types_put_float ( collider_3d.defaults, 16, 0.5f );
-	types_put_float ( collider_3d.defaults, 20, 1.0f );
-	types_put_float ( collider_3d.defaults, 36, 0.6f );
-	types_add ( registry, stock::move ( collider_3d ), registry.collider_3d, why );
-
-	type_record body_2d = make ( "rigid_body_2d", type_role::COMPONENT, TYPES_RIGID_BODY_2D_SIZE, 4 );
-
-	body_2d.fields.push ( named ( field_make ( "kind", field_kind::UINT32, 0 ), kinds, 3 ) );
-	body_2d.fields.push ( field_make ( "mass", field_kind::FLOAT32, 4 ) );
-	body_2d.fields.push ( field_make ( "linear_damping", field_kind::FLOAT32, 8 ) );
-	body_2d.fields.push ( field_make ( "angular_damping", field_kind::FLOAT32, 12 ) );
-	body_2d.fields.push ( field_make ( "gravity_scale", field_kind::FLOAT32, 16 ) );
-	body_2d.fields.push ( field_make ( "velocity", field_kind::RECORD, 20, 1, registry.vector2 ) );
-	body_2d.fields.push ( field_make ( "angular_velocity", field_kind::FLOAT32, 28 ) );
-	body_2d.fields.push ( field_make ( "sleep_time", field_kind::FLOAT32, 32 ) );
-	body_2d.fields.push ( field_make ( "can_sleep", field_kind::BOOLEAN, 36 ) );
-	body_2d.fields.push ( field_make ( "asleep", field_kind::BOOLEAN, 37 ) );
-	body_2d.fields.push ( field_make ( "lock_rotation", field_kind::BOOLEAN, 38 ) );
-	types_put_float ( body_2d.defaults, 4, 1.0f );
-	types_put_float ( body_2d.defaults, 12, 0.05f );
-	types_put_float ( body_2d.defaults, 16, 1.0f );
-	body_2d.defaults [ 36 ] = 1;
-	types_add ( registry, stock::move ( body_2d ), registry.rigid_body_2d, why );
-
-	type_record collider_2d = make ( "collider_2d", type_role::COMPONENT, TYPES_COLLIDER_2D_SIZE, 4 );
-
-	collider_2d.fields.push ( named ( field_make ( "shape", field_kind::UINT32, 0 ), flats, 3 ) );
-	collider_2d.fields.push ( field_make ( "size", field_kind::RECORD, 4, 1, registry.vector2 ) );
-	collider_2d.fields.push ( field_make ( "radius", field_kind::FLOAT32, 12 ) );
-	collider_2d.fields.push ( field_make ( "height", field_kind::FLOAT32, 16 ) );
-	collider_2d.fields.push ( field_make ( "center", field_kind::RECORD, 20, 1, registry.vector2 ) );
-	collider_2d.fields.push ( field_make ( "friction", field_kind::FLOAT32, 28 ) );
-	collider_2d.fields.push ( field_make ( "bounce", field_kind::FLOAT32, 32 ) );
-	collider_2d.fields.push ( field_make ( "layer", field_kind::UINT32, 36 ) );
-	collider_2d.fields.push ( field_make ( "sensor", field_kind::BOOLEAN, 40 ) );
-	types_put_float ( collider_2d.defaults, 4, 1.0f );
-	types_put_float ( collider_2d.defaults, 8, 1.0f );
-	types_put_float ( collider_2d.defaults, 12, 0.5f );
-	types_put_float ( collider_2d.defaults, 16, 1.0f );
-	types_put_float ( collider_2d.defaults, 28, 0.6f );
-	types_add ( registry, stock::move ( collider_2d ), registry.collider_2d, why );
-
-	type_record hit_3d = make ( "collision_3d", type_role::EVENT, TYPES_COLLISION_3D_SIZE, 8 );
-
-	hit_3d.fields.push ( field_make ( "a", field_kind::ENTITY, 0 ) );
-	hit_3d.fields.push ( field_make ( "b", field_kind::ENTITY, 8 ) );
-	hit_3d.fields.push ( field_make ( "point", field_kind::RECORD, 16, 1, registry.vector3 ) );
-	hit_3d.fields.push ( field_make ( "normal", field_kind::RECORD, 28, 1, registry.vector3 ) );
-	hit_3d.fields.push ( field_make ( "speed", field_kind::FLOAT32, 40 ) );
-	hit_3d.fields.push ( field_make ( "sliding", field_kind::FLOAT32, 44 ) );
-	hit_3d.fields.push ( named ( field_make ( "kind", field_kind::UINT32, 48 ), changes, 2 ) );
-	hit_3d.fields.push ( field_make ( "sensor", field_kind::BOOLEAN, 52 ) );
-	types_add ( registry, stock::move ( hit_3d ), registry.collision_3d, why );
-
-	type_record hit_2d = make ( "collision_2d", type_role::EVENT, TYPES_COLLISION_2D_SIZE, 8 );
-
-	hit_2d.fields.push ( field_make ( "a", field_kind::ENTITY, 0 ) );
-	hit_2d.fields.push ( field_make ( "b", field_kind::ENTITY, 8 ) );
-	hit_2d.fields.push ( field_make ( "point", field_kind::RECORD, 16, 1, registry.vector2 ) );
-	hit_2d.fields.push ( field_make ( "normal", field_kind::RECORD, 24, 1, registry.vector2 ) );
-	hit_2d.fields.push ( field_make ( "speed", field_kind::FLOAT32, 32 ) );
-	hit_2d.fields.push ( field_make ( "sliding", field_kind::FLOAT32, 36 ) );
-	hit_2d.fields.push ( named ( field_make ( "kind", field_kind::UINT32, 40 ), changes, 2 ) );
-	hit_2d.fields.push ( field_make ( "sensor", field_kind::BOOLEAN, 44 ) );
-	types_add ( registry, stock::move ( hit_2d ), registry.collision_2d, why );
-
-	type_record settings = make ( "physics_settings", type_role::RESOURCE, TYPES_PHYSICS_SETTINGS_SIZE, 4 );
-
-	settings.fields.push ( field_make ( "gravity", field_kind::RECORD, 0, 1, registry.vector3 ) );
-	settings.fields.push ( field_make ( "gravity_2d", field_kind::RECORD, 12, 1, registry.vector2 ) );
-	settings.fields.push ( field_make ( "substeps", field_kind::INT32, 20 ) );
-	settings.fields.push ( field_make ( "layers", field_kind::UINT32, 24, TYPES_PHYSICS_LAYERS ) );
-	types_put_float ( settings.defaults, 4, -9.81f );
-	types_put_float ( settings.defaults, 16, -9.81f );
-	settings.defaults [ 20 ] = 4;
-
-	for ( int32_t i = 24; i < TYPES_PHYSICS_SETTINGS_SIZE; i++ )
-		settings.defaults [ i ] = 0xFF;
-
-	types_add ( registry, stock::move ( settings ), registry.physics_settings, why );
-
-	type_record state = make ( "physics_state", type_role::RESOURCE, 16, 8 );
-
-	state.fields.push ( field_make ( "contacts_3d", field_kind::BUFFER, 0 ) );
-	state.fields.push ( field_make ( "contacts_2d", field_kind::BUFFER, 8 ) );
-	types_add ( registry, stock::move ( state ), registry.physics_state, why );
+	for ( int32_t i = 0; i < listing_count; i++ )
+		types_add_row ( registry, listing_rows [ i ] );
 
 }
 
+void world::types_add_row ( type_registry& registry, const type_row& row ) {
+
+	type_record record;
+	stock::text why;
+
+	record.name = stock::text ( row.name );
+	record.size = row.size;
+	record.align = row.align;
+	record.role = row.options.role;
+	record.clock = row.options.clock;
+	record.replicated = row.options.replicated;
+	record.defaults.fill ( row.size, 0 );
+
+	for ( int32_t i = 0; i < row.count; i++ ) {
+
+		const field_row& field = row.fields [ i ];
+
+		if ( field.options.spare )
+			continue;
+
+		field_record made = field_make ( field.name, field.shape.kind, field.offset, field.shape.count, field.shape.record ? registry.*field.shape.record : TYPES_NONE );
+
+		made.color = field.options.color;
+		made.asset = field.options.asset;
+		made.replicate = field.options.replicate;
+		made.step = field.options.step;
+
+		for ( int32_t n = 0; n < field.options.names.count; n++ )
+			made.names.push ( stock::text ( field.options.names.words [ n ] ) );
+
+		stock::bytes_copy ( record.defaults.data ( ) + field.offset, static_cast < const uint8_t* > ( row.fresh ) + field.offset, field.size );
+		record.fields.push ( stock::move ( made ) );
+
+	}
+
+	types_add ( registry, stock::move ( record ), registry.*row.slot, why );
+
+}
 void world::types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value ) {
 
 	const uint8_t* from = reinterpret_cast < const uint8_t* > ( &value );

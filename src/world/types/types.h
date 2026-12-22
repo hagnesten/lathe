@@ -281,6 +281,8 @@ namespace world {
 
 	};
 
+	struct type_row;
+
 	int32_t field_size ( field_kind kind );
 
 	int32_t field_align ( const type_registry& registry, const field_record& field );
@@ -309,7 +311,9 @@ namespace world {
 
 	void types_builtin_components ( type_registry& registry );
 
-	void types_builtin_physics ( type_registry& registry );
+	void types_builtin_listed ( type_registry& registry );
+
+	void types_add_row ( type_registry& registry, const type_row& row );
 
 	void types_builtin_tiles ( type_registry& registry );
 
