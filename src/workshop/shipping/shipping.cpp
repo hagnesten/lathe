@@ -1,5 +1,6 @@
 #include "workshop/shipping/shipping.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/querying/querying.h"
 #include "world/scenes/scenes.h"
 #include "code/build/driver/driver.h"
 #include "os/files/folders/folders.h"
@@ -153,7 +154,7 @@ bool workshop::shipping_game ( action_context& at, const action_values& given, a
 
 	}
 
-	out.message = stock::text ( stock::writer ( ).add ( "shipped " ).add ( asked.name ).add ( " to " ).add ( asked.out ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( "shipped " ).add ( asked.name ).add ( " to " ).add ( querying_relative ( asked.content, asked.out ) ).get ( ) );
 	out.value = made.game;
 
 	if ( !made.record_problem.empty ( ) )
