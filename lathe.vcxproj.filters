@@ -1396,6 +1396,9 @@
     <Filter Include="src\net\relay\lobby">
       <UniqueIdentifier>{B90DCE38-0295-5504-A5C6-34C0C150701E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\relay\matching">
+      <UniqueIdentifier>{9FFC3EA5-2F8E-D389-299B-A3135B0749E3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\relay\notes">
       <UniqueIdentifier>{60D158BB-0AD1-34E9-B69B-2C70428BF60C}</UniqueIdentifier>
     </Filter>
@@ -5175,6 +5178,9 @@
     <ClCompile Include="src\net\relay\lobby\lobby.cpp">
       <Filter>src\net\relay\lobby</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\relay\matching\matching.cpp">
+      <Filter>src\net\relay\matching</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\relay\notes\notes.cpp">
       <Filter>src\net\relay\notes</Filter>
     </ClCompile>
@@ -8659,6 +8665,9 @@
     </ClInclude>
     <ClInclude Include="src\net\relay\lobby\lobby.h">
       <Filter>src\net\relay\lobby</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\relay\matching\matching.h">
+      <Filter>src\net\relay\matching</Filter>
     </ClInclude>
     <ClInclude Include="src\net\relay\notes\notes.h">
       <Filter>src\net\relay\notes</Filter>

@@ -54,6 +54,10 @@ namespace match {
 		stock::text listed;
 		stock::text details;
 		bool browsing = false;
+		bool seeking = false;
+		net::relay_wish sought;
+		stock::text sought_level;
+		stock::text reserved;
 		net::lobby lobby;
 		stock::list < lathe::listing > listings;
 		int64_t give_up = 0;
@@ -81,7 +85,13 @@ namespace match {
 
 	int32_t online_listings ( void* given, const lathe::listing** out );
 
-	void online_browse ( online& of, int64_t now );
+	void online_seek ( online& of, const lathe::match_wish& wish );
+
+	void online_lobby ( online& of, int64_t now );
+
+	void online_lobby_open ( online& of, bool seeking, int64_t now );
+
+	void online_matched ( online& of );
 
 	void online_share ( online& of, int64_t now );
 

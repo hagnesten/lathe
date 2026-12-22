@@ -1,6 +1,7 @@
 #include "match/hosted/hosted.h"
 #include "os/time/clock/clock.h"
 #include "world/assets/assets.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -118,7 +119,7 @@ bool match::hosted_relay ( const net::session_rules& rules, os::net_address& out
 
 }
 
-bool match::hosted_share ( hosted& of, const net::session_rules& rules, int64_t now, stock::text& why ) {
+bool match::hosted_share ( hosted& of, const net::session_rules& rules, const stock::text& code, int64_t now, stock::text& why ) {
 
 	os::net_address door = net::endpoint_address ( of.server.link );
 	os::net_address relay;
@@ -134,7 +135,7 @@ bool match::hosted_share ( hosted& of, const net::session_rules& rules, int64_t 
 
 	}
 
-	return net::endpoint_offer ( of.server.link, relay, rules.relay_only > 0.0, now, why );
+	return net::endpoint_offer ( of.server.link, relay, rules.relay_only > 0.0, code, now, why );
 
 }
 
@@ -144,7 +145,7 @@ void match::hosted_list ( hosted& of ) {
 	net::route& through = of.server.link.wire.through;
 	net::relay_card made;
 
-	if ( of.listed.empty ( ) ) {
+	if ( of.listed.empty ( ) && of.matches.empty ( ) ) {
 
 		through.listed = false;
 
@@ -155,6 +156,7 @@ void match::hosted_list ( hosted& of ) {
 	made.players = static_cast < uint16_t > ( net::server_side_clients ( of.server ) );
 	made.most = static_cast < uint16_t > ( settings.players );
 	made.locked = !settings.password.empty ( );
+	made.kind = of.matches.empty ( ) ? 0 : stock::hash_bytes ( of.matches.get ( ), of.matches.size ( ) );
 	made.name = of.listed;
 	made.details = of.details;
 	made.level = settings.level.name;

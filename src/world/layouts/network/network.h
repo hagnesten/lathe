@@ -50,7 +50,8 @@ namespace world {
 		ROWS_FIELD ( lathe::network, level_files ),
 		ROWS_FIELD ( lathe::network, level_bytes ),
 		ROWS_FIELD ( lathe::network, level_got ),
-		ROWS_FIELD ( lathe::network, lobby )
+		ROWS_FIELD ( lathe::network, lobby ),
+		ROWS_FIELD ( lathe::network, waiting )
 
 	};
 

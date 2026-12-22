@@ -1,5 +1,6 @@
 #include "net/relay/rooms/rooms.h"
 #include "net/relay/listing/listing.h"
+#include "net/relay/matching/matching.h"
 #include "net/transport/packets/packets.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/math/scalar/scalar.h"
@@ -438,6 +439,22 @@ void net::rooms_take ( relay& of, const uint8_t* bytes, int32_t size, const os::
 
 	}
 
+	if ( given.kind == note_kind::SEEK ) {
+
+		matching_seek ( of, given, from, now, out );
+
+		return;
+
+	}
+
+	if ( given.kind == note_kind::UNSEEK ) {
+
+		matching_leave ( of, given, from );
+
+		return;
+
+	}
+
 	const relay_spot* known = of.spots.find ( { from } );
 	relay_spot at = known ? *known : relay_spot ( );
 	bool mine = known && of.rooms [ at.room ].seats [ at.seat ].salt == given.salt;
@@ -470,6 +487,8 @@ void net::rooms_take ( relay& of, const uint8_t* bytes, int32_t size, const os::
 }
 
 void net::rooms_update ( relay& of, int64_t now, stock::list < relay_sent >& out ) {
+
+	matching_update ( of, now );
 
 	for ( int32_t r = 0; r < of.rooms.count ( ); r++ ) {
 

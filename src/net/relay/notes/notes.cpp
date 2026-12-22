@@ -5,7 +5,7 @@
 
 bool net::relay_card::operator == ( const relay_card& other ) const {
 
-	return stock::bytes_equal ( code, other.code, NOTES_CODE_LETTERS ) && players == other.players && most == other.most && locked == other.locked && name == other.name && details == other.details && level == other.level;
+	return stock::bytes_equal ( code, other.code, NOTES_CODE_LETTERS ) && players == other.players && most == other.most && locked == other.locked && kind == other.kind && name == other.name && details == other.details && level == other.level;
 
 }
 
@@ -132,6 +132,22 @@ void net::notes_body_write ( stock::pack_writer& out, const note& made ) {
 
 			break;
 
+		case note_kind::SEEK:
+			out.u32 ( made.version );
+			out.raw ( made.check, NOTES_SECRET_BYTES );
+			out.u64 ( made.game );
+			notes_wish_write ( out, made.wish );
+			break;
+
+		case note_kind::WAITING:
+			out.u16 ( made.number );
+			break;
+
+		case note_kind::MATCHED:
+			out.raw ( made.code, NOTES_CODE_LETTERS );
+			out.u8 ( made.hosting ? 1 : 0 );
+			break;
+
 		default:
 			break;
 
@@ -245,10 +261,61 @@ void net::notes_body_read ( stock::pack_reader& in, note& out ) {
 
 		}
 
+		case note_kind::SEEK:
+			out.version = in.u32 ( );
+			in.raw ( out.check, NOTES_SECRET_BYTES );
+			out.game = in.u64 ( );
+			notes_wish_read ( in, out.wish );
+			break;
+
+		case note_kind::WAITING:
+			out.number = in.u16 ( );
+			break;
+
+		case note_kind::MATCHED: {
+
+			in.raw ( out.code, NOTES_CODE_LETTERS );
+
+			uint8_t hosting = in.u8 ( );
+
+			out.hosting = hosting == 1;
+			in.failed = in.failed || hosting > 1;
+			break;
+
+		}
+
 		default:
 			break;
 
 	}
+
+}
+
+void net::notes_wish_write ( stock::pack_writer& out, const relay_wish& wish ) {
+
+	out.u64 ( wish.kind );
+	out.u8 ( wish.players );
+	out.u32 ( static_cast < uint32_t > ( wish.skill ) );
+	out.u32 ( wish.reach );
+	out.u64 ( wish.group );
+	out.u8 ( wish.group_players );
+	out.u8 ( wish.may_host ? 1 : 0 );
+
+}
+
+void net::notes_wish_read ( stock::pack_reader& in, relay_wish& out ) {
+
+	out.kind = in.u64 ( );
+	out.players = in.u8 ( );
+	out.skill = static_cast < int32_t > ( in.u32 ( ) );
+	out.reach = in.u32 ( );
+	out.group = in.u64 ( );
+	out.group_players = in.u8 ( );
+
+	uint8_t may_host = in.u8 ( );
+
+	out.may_host = may_host == 1;
+	in.failed = in.failed || may_host > 1 || out.players < 2 || out.group_players < 1 || out.group_players > out.players || ( out.group == 0 && out.group_players != 1 );
 
 }
 
@@ -258,6 +325,7 @@ void net::notes_card_write ( stock::pack_writer& out, const relay_card& card ) {
 	out.u16 ( card.players );
 	out.u16 ( card.most );
 	out.u8 ( card.locked ? 1 : 0 );
+	out.u64 ( card.kind );
 	notes_text_write ( out, card.name, NOTES_NAME_MOST );
 	notes_text_write ( out, card.details, NOTES_LINE_MOST );
 	notes_text_write ( out, card.level, NOTES_LINE_MOST );
@@ -273,6 +341,7 @@ void net::notes_card_read ( stock::pack_reader& in, relay_card& out ) {
 	uint8_t locked = in.u8 ( );
 
 	out.locked = locked == 1;
+	out.kind = in.u64 ( );
 	in.failed = in.failed || locked > 1;
 	notes_text_read ( in, out.name, NOTES_NAME_MOST );
 	notes_text_read ( in, out.details, NOTES_LINE_MOST );

@@ -1412,7 +1412,9 @@ namespace lathe {
 		LOBBY_CLOSED = 0,
 		LOBBY_LOOKING = 1,
 		LOBBY_LISTED = 2,
-		LOBBY_FAILED = 3
+		LOBBY_SEEKING = 3,
+		LOBBY_MATCHED = 4,
+		LOBBY_FAILED = 5
 
 	};
 
@@ -1435,6 +1437,7 @@ namespace lathe {
 		int64_t level_bytes = 0;
 		int64_t level_got = 0;
 		uint32_t lobby = LOBBY_CLOSED;
+		int32_t waiting = 0;
 
 	};
 
@@ -1575,7 +1578,21 @@ namespace lathe {
 		FETCH,
 		SHARE,
 		LIST,
-		BROWSE
+		BROWSE,
+		SEEK
+
+	};
+
+	struct match_wish {
+
+		const char* kind = "";
+		int32_t players = 2;
+		int32_t skill = 0;
+		int32_t reach = 100;
+		const char* group = nullptr;
+		int32_t group_players = 1;
+		bool may_host = true;
+		const char* level = nullptr;
 
 	};
 
@@ -1591,6 +1608,7 @@ namespace lathe {
 		const char* level = nullptr;
 		const char* name = nullptr;
 		const char* details = nullptr;
+		const match_wish* wish = nullptr;
 
 	};
 
@@ -2649,6 +2667,25 @@ namespace lathe {
 
 			made.act = online_act::BROWSE;
 			made.shown = shown;
+			ask ( made );
+
+		}
+
+		void seek ( const match_wish& wish ) const {
+
+			online_request made;
+
+			made.act = online_act::SEEK;
+			made.wish = &wish;
+			ask ( made );
+
+		}
+
+		void seek_end ( ) const {
+
+			online_request made;
+
+			made.act = online_act::SEEK;
 			ask ( made );
 
 		}

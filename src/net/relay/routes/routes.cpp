@@ -4,12 +4,16 @@
 #include "stock/essentials/endian/endian.h"
 #include "stock/memory/bytes/bytes.h"
 
-void net::routes_host ( route& of, const os::net_address& relay, bool hidden, uint64_t salt, int64_t now ) {
+void net::routes_host ( route& of, const os::net_address& relay, bool hidden, const char* code, uint64_t salt, int64_t now ) {
 
 	of = route ( );
 	of.hosting = true;
 	of.hidden = hidden;
 	of.relay = relay;
+
+	if ( !notes_code_read ( code, of.code ) )
+		stock::bytes_zero ( of.code, NOTES_CODE_LETTERS );
+
 	routes_ask ( of, salt, now );
 
 }

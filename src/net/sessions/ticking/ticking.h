@@ -27,6 +27,7 @@ namespace net {
 		int64_t level_bytes = 0;
 		int64_t level_got = 0;
 		uint32_t lobby = 0;
+		int32_t waiting = 0;
 
 	};
 

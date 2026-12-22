@@ -86,7 +86,7 @@ void net::endpoint_serve ( endpoint& of ) {
 
 }
 
-bool net::endpoint_offer ( endpoint& of, const os::net_address& relay, bool hidden, int64_t now, stock::text& why ) {
+bool net::endpoint_offer ( endpoint& of, const os::net_address& relay, bool hidden, const stock::text& code, int64_t now, stock::text& why ) {
 
 	uint64_t salt = 0;
 
@@ -98,7 +98,7 @@ bool net::endpoint_offer ( endpoint& of, const os::net_address& relay, bool hidd
 
 	}
 
-	routes_host ( of.wire.through, relay, hidden, salt, now );
+	routes_host ( of.wire.through, relay, hidden, code.get ( ), salt, now );
 
 	return true;
 

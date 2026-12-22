@@ -38,6 +38,7 @@ namespace match {
 		int64_t next_at = 0;
 		stock::text listed;
 		stock::text details;
+		stock::text matches;
 
 		hosted ( ) = default;
 
@@ -57,7 +58,7 @@ namespace match {
 
 	bool hosted_update ( hosted& of, int64_t now );
 
-	bool hosted_share ( hosted& of, const net::session_rules& rules, int64_t now, stock::text& why );
+	bool hosted_share ( hosted& of, const net::session_rules& rules, const stock::text& code, int64_t now, stock::text& why );
 
 	void hosted_list ( hosted& of );
 

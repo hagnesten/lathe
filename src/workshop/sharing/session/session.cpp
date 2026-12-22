@@ -84,7 +84,7 @@ bool workshop::sharing_host ( share_session& of, document& doc, const share_open
 	if ( fine )
 		net::endpoint_serve ( of.link );
 
-	if ( !fine || ( relayed && !net::endpoint_offer ( of.link, relay, false, now, why ) ) ) {
+	if ( !fine || ( relayed && !net::endpoint_offer ( of.link, relay, false, stock::text ( ), now, why ) ) ) {
 
 		sharing_stop ( of, share_refusal::CLOSED, now );
 

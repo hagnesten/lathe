@@ -47,7 +47,7 @@ bool tests::relay_open ( relay_bench& bench, bool hidden ) {
 	bench.hub.boxes [ 1 ].guarded = true;
 	net::endpoint_serve ( bench.host );
 
-	if ( !net::endpoint_offer ( bench.host, bench.post.address, hidden, bench.now, why ) )
+	if ( !net::endpoint_offer ( bench.host, bench.post.address, hidden, stock::text ( ), bench.now, why ) )
 		return false;
 
 	relay_play ( bench, 0.5 );
@@ -263,7 +263,7 @@ void tests::a_blocked_path_goes_back_through_the_relay ( check& report ) {
 	street.at = relay_home ( 900 );
 	street.homes [ 0 ] = relay_home ( 1 );
 	street.homes [ 1 ] = relay_home ( 2 );
-	net::routes_host ( street.ways [ 0 ], street.at, false, 5, street.now );
+	net::routes_host ( street.ways [ 0 ], street.at, false, "", 5, street.now );
 	relay_street_play ( street, 0.5 );
 	net::routes_join ( street.ways [ 1 ], street.at, street.ways [ 0 ].code, 6, street.now );
 	relay_street_play ( street, 1.0 );
@@ -455,7 +455,7 @@ void tests::a_relay_answers_strangers_with_no_more_than_they_sent ( check& repor
 	}
 
 	report.expect ( larger == 0 && several == 0, "no packet from an address that has not answered the relay's check gets more bytes than it sent, or two answers" );
-	report.expect ( net::rooms_count ( relay ) == 0 && relay.tries.empty ( ), "nor opens a game, nor takes any memory" );
+	report.expect ( net::rooms_count ( relay ) == 0 && relay.tries.empty ( ) && relay.seekers.empty ( ), "nor opens a game, nor takes any memory" );
 
 }
 
@@ -533,6 +533,194 @@ void tests::shared_games_are_found_by_those_who_can_play_them ( check& report ) 
 
 }
 
+bool tests::relay_crowd_open ( relay_crowd& crowd, uint64_t luck ) {
+
+	net::relay_settings settings;
+	stock::text why;
+
+	relay_luck = stock::random_seeded ( luck, 1 );
+	settings.entropy = relay_entropy;
+
+	return net::rooms_start ( crowd.relay, settings, why );
+
+}
+
+void tests::relay_crowd_add ( relay_crowd& crowd, int32_t skill, uint8_t players, uint64_t group, uint8_t group_players ) {
+
+	net::relay_wish& made = crowd.wishes.emplace ( );
+
+	made.kind = 9;
+	made.players = players;
+	made.skill = skill;
+	made.group = group;
+	made.group_players = group_players;
+	crowd.told.emplace ( );
+
+}
+
+void tests::relay_crowd_play ( relay_crowd& crowd, double seconds ) {
+
+	for ( int64_t until = crowd.now + static_cast < int64_t > ( seconds * 1.0e9 ); crowd.now < until; crowd.now += 500000000ll ) {
+
+		stock::list < net::relay_sent > out;
+
+		net::rooms_update ( crowd.relay, crowd.now, out );
+
+		for ( int32_t i = 0; i < crowd.wishes.count ( ); i++ ) {
+
+			net::note asked;
+
+			if ( crowd.told [ i ].kind == net::note_kind::MATCHED )
+				continue;
+
+			asked.kind = net::note_kind::SEEK;
+			asked.game = 5;
+			asked.wish = crowd.wishes [ i ];
+			stock::bytes_copy ( asked.check, relay_answer ( crowd.relay, asked, relay_home ( i ), crowd.now ).check, NOTES_SECRET_BYTES );
+			crowd.told [ i ] = relay_answer ( crowd.relay, asked, relay_home ( i ), crowd.now );
+
+		}
+
+	}
+
+}
+
+int32_t tests::relay_crowd_matched ( const relay_crowd& crowd ) {
+
+	int32_t count = 0;
+
+	for ( const net::note& one : crowd.told )
+		count += one.kind == net::note_kind::MATCHED ? 1 : 0;
+
+	return count;
+
+}
+
+bool tests::relay_crowd_together ( const relay_crowd& crowd, int32_t a, int32_t b ) {
+
+	return crowd.told [ a ].kind == net::note_kind::MATCHED && crowd.told [ b ].kind == net::note_kind::MATCHED && stock::equal ( crowd.told [ a ].code, crowd.told [ b ].code );
+
+}
+
+net::note tests::relay_crowd_host ( relay_crowd& crowd, int32_t which, uint64_t kind ) {
+
+	net::note asked;
+	os::net_address at = os::address_moved ( relay_home ( which ), 6000 );
+
+	asked.hosting = true;
+
+	if ( kind == 0 )
+		stock::bytes_copy ( asked.code, crowd.told [ which ].code, NOTES_CODE_LETTERS );
+
+	net::note seated = relay_asked ( crowd.relay, asked, at, crowd.now );
+
+	asked.kind = net::note_kind::CARD;
+	asked.game = 5;
+	asked.cards.resize ( 1 );
+	asked.cards [ 0 ].most = 10;
+	asked.cards [ 0 ].kind = kind;
+	relay_answer ( crowd.relay, asked, at, crowd.now );
+
+	return seated;
+
+}
+
+void tests::players_near_in_skill_are_matched ( check& report ) {
+
+	relay_crowd crowd;
+
+	if ( !report.expect ( relay_crowd_open ( crowd, 85 ), "a relay starts" ) )
+		return;
+
+	relay_crowd_add ( crowd, 1000, 4 );
+	relay_crowd_add ( crowd, 1050, 4 );
+	relay_crowd_add ( crowd, 2000, 4 );
+	relay_crowd_add ( crowd, 1080, 4 );
+	relay_crowd_play ( crowd, 2.0 );
+	report.expect ( relay_crowd_matched ( crowd ) == 0 && crowd.told [ 0 ].kind == net::note_kind::WAITING && crowd.told [ 0 ].number == 4, "four players wait for a match of four, since one is 1000 above the others" );
+	relay_crowd_add ( crowd, 990, 4 );
+	relay_crowd_play ( crowd, 2.0 );
+	report.expect ( crowd.told [ 0 ].kind == net::note_kind::MATCHED && crowd.told [ 0 ].hosting && relay_crowd_matched ( crowd ) == 1, "when a fifth near the three comes, the one who waited longest is told to host, and the others wait until the game is open" );
+
+	net::note opened = relay_crowd_host ( crowd, 0 );
+
+	relay_crowd_play ( crowd, 1.0 );
+	report.expect ( stock::equal ( opened.code, crowd.told [ 0 ].code ) && relay_crowd_matched ( crowd ) == 4 && relay_crowd_together ( crowd, 0, 1 ) && relay_crowd_together ( crowd, 0, 3 ) && relay_crowd_together ( crowd, 0, 4 ) && !crowd.told [ 1 ].hosting, "then the three get the code it opened with" );
+	report.expect ( crowd.told [ 2 ].kind == net::note_kind::WAITING && crowd.told [ 2 ].number == 1, "and the one far above waits on alone" );
+
+	relay_crowd pair;
+
+	relay_crowd_open ( pair, 86 );
+	relay_crowd_add ( pair, 0, 2 );
+	relay_crowd_add ( pair, 150, 2 );
+	relay_crowd_play ( pair, 5.0 );
+	report.same ( relay_crowd_matched ( pair ), 0, "two players 150 apart, who would take 100, are not matched in the first five seconds" );
+	relay_crowd_play ( pair, 1.0 );
+	report.same ( relay_crowd_matched ( pair ), 1, "but after them, since what they take grows by its own size every ten seconds" );
+
+}
+
+void tests::friends_are_matched_together ( check& report ) {
+
+	relay_crowd crowd;
+
+	if ( !report.expect ( relay_crowd_open ( crowd, 87 ), "a relay starts" ) )
+		return;
+
+	relay_crowd_add ( crowd, 0, 4, 77, 3 );
+	relay_crowd_add ( crowd, 0, 4, 77, 3 );
+	relay_crowd_add ( crowd, 0, 4 );
+	relay_crowd_add ( crowd, 0, 4 );
+	relay_crowd_play ( crowd, 2.0 );
+	report.same ( relay_crowd_matched ( crowd ), 0, "two of three friends and two others make no match of four while the third friend is missing" );
+	relay_crowd_add ( crowd, 0, 4, 77, 3 );
+	relay_crowd_play ( crowd, 1.0 );
+	report.expect ( crowd.told [ 0 ].hosting, "when it comes there is a match" );
+	relay_crowd_host ( crowd, 0 );
+	relay_crowd_play ( crowd, 1.0 );
+	report.expect ( relay_crowd_matched ( crowd ) == 4 && relay_crowd_together ( crowd, 0, 1 ) && relay_crowd_together ( crowd, 0, 4 ) && relay_crowd_together ( crowd, 0, 2 ), "of the three friends and the player who waited longer of the other two" );
+
+}
+
+void tests::a_match_whose_host_never_opens_is_made_again ( check& report ) {
+
+	relay_crowd crowd;
+
+	if ( !report.expect ( relay_crowd_open ( crowd, 88 ), "a relay starts" ) )
+		return;
+
+	relay_crowd_add ( crowd, 0, 2 );
+	relay_crowd_play ( crowd, 0.5 );
+	relay_crowd_add ( crowd, 0, 2 );
+	relay_crowd_play ( crowd, 10.0 );
+	report.expect ( crowd.told [ 0 ].hosting && crowd.told [ 1 ].kind == net::note_kind::WAITING, "a player told to host never opens the game, so the other waits" );
+	relay_crowd_add ( crowd, 0, 2 );
+	relay_crowd_play ( crowd, 8.0 );
+	report.expect ( crowd.told [ 1 ].kind == net::note_kind::MATCHED && crowd.told [ 1 ].hosting && !stock::equal ( crowd.told [ 1 ].code, crowd.told [ 0 ].code ), "after 15 seconds it is matched with the next player and hosts under another code" );
+
+}
+
+void tests::a_waiting_server_takes_a_match_before_a_player_has_to_host ( check& report ) {
+
+	relay_crowd crowd;
+
+	if ( !report.expect ( relay_crowd_open ( crowd, 89 ), "a relay starts" ) )
+		return;
+
+	net::note other = relay_crowd_host ( crowd, 100, 8 );
+	net::note server = relay_crowd_host ( crowd, 101, 9 );
+
+	relay_crowd_add ( crowd, 0, 2 );
+	relay_crowd_add ( crowd, 0, 2 );
+	relay_crowd_play ( crowd, 1.0 );
+	report.expect ( relay_crowd_together ( crowd, 0, 1 ) && !crowd.told [ 0 ].hosting && !crowd.told [ 1 ].hosting && stock::equal ( crowd.told [ 0 ].code, server.code ) && !stock::equal ( other.code, server.code ), "two players are led to the empty server that takes their kind of match, and neither hosts" );
+	relay_crowd_add ( crowd, 0, 2 );
+	relay_crowd_add ( crowd, 0, 2 );
+	relay_crowd_play ( crowd, 1.0 );
+	report.expect ( crowd.told [ 2 ].hosting && !stock::equal ( crowd.told [ 2 ].code, server.code ), "the next two do not get it while the first are on their way, so one of them hosts" );
+
+}
+
 void tests::damaged_notes_are_refused ( check& report ) {
 
 	relay_street street;
@@ -546,7 +734,7 @@ void tests::damaged_notes_are_refused ( check& report ) {
 	street.at = relay_home ( 900 );
 	street.homes [ 0 ] = relay_home ( 1 );
 	street.homes [ 1 ] = relay_home ( 2 );
-	net::routes_host ( street.ways [ 0 ], street.at, false, 5, street.now );
+	net::routes_host ( street.ways [ 0 ], street.at, false, "", 5, street.now );
 	relay_street_play ( street, 0.5 );
 	net::routes_join ( street.ways [ 1 ], street.at, street.ways [ 0 ].code, 6, street.now );
 	relay_street_play ( street, 1.0 );
@@ -561,7 +749,7 @@ void tests::damaged_notes_are_refused ( check& report ) {
 		for ( int32_t i = 1; i < size; i++ )
 			bytes [ i ] = static_cast < uint8_t > ( stock::random_next ( luck ) );
 
-		bytes [ 0 ] = static_cast < uint8_t > ( NOTES_FIRST + stock::random_below ( luck, 20 ) );
+		bytes [ 0 ] = static_cast < uint8_t > ( NOTES_FIRST + stock::random_below ( luck, 24 ) );
 		net::routes_take ( street.ways [ round / 2 % 2 ], bytes, size, from, out );
 
 	}
@@ -609,6 +797,10 @@ void tests::relay_tests ( suite& into ) {
 	into.add ( "a_relay_keeps_to_its_limits", a_relay_keeps_to_its_limits );
 	into.add ( "a_relay_answers_strangers_with_no_more_than_they_sent", a_relay_answers_strangers_with_no_more_than_they_sent );
 	into.add ( "shared_games_are_found_by_those_who_can_play_them", shared_games_are_found_by_those_who_can_play_them );
+	into.add ( "players_near_in_skill_are_matched", players_near_in_skill_are_matched );
+	into.add ( "friends_are_matched_together", friends_are_matched_together );
+	into.add ( "a_match_whose_host_never_opens_is_made_again", a_match_whose_host_never_opens_is_made_again );
+	into.add ( "a_waiting_server_takes_a_match_before_a_player_has_to_host", a_waiting_server_takes_a_match_before_a_player_has_to_host );
 	into.add ( "damaged_notes_are_refused", damaged_notes_are_refused );
 
 }

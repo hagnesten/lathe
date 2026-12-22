@@ -79,7 +79,7 @@ namespace net {
 
 	bool endpoint_connect ( endpoint& of, const os::net_address& server, int64_t now, stock::text& why );
 
-	bool endpoint_offer ( endpoint& of, const os::net_address& relay, bool hidden, int64_t now, stock::text& why );
+	bool endpoint_offer ( endpoint& of, const os::net_address& relay, bool hidden, const stock::text& code, int64_t now, stock::text& why );
 
 	int32_t endpoint_update ( endpoint& of, int64_t now );
 

@@ -9,7 +9,7 @@ net::lobby::~lobby ( ) {
 
 }
 
-bool net::lobby_look ( lobby& of, const os::net_address& relay, uint64_t game, int64_t now ) {
+bool net::lobby_open ( lobby& of, const os::net_address& relay, uint64_t game, int64_t now ) {
 
 	os::socket_error failed = os::socket_error::NONE;
 	os::net_address at = os::address_is_loopback ( relay ) ? os::address_loopback ( relay.family, 0 ) : os::address_every ( relay.family, 0 );
@@ -24,30 +24,56 @@ bool net::lobby_look ( lobby& of, const os::net_address& relay, uint64_t game, i
 
 	}
 
-	of.state = lobby_state::LOOKING;
 	of.relay = relay;
 	of.game = game;
 	of.heard = now;
-	lobby_ask ( of, now );
 
 	return true;
 
 }
 
+void net::lobby_look ( lobby& of, const os::net_address& relay, uint64_t game, int64_t now ) {
+
+	if ( !lobby_open ( of, relay, game, now ) )
+		return;
+
+	of.state = lobby_state::LOOKING;
+	lobby_ask ( of, now );
+
+}
+
+void net::lobby_seek ( lobby& of, const os::net_address& relay, uint64_t game, const relay_wish& wish, int64_t now ) {
+
+	if ( !lobby_open ( of, relay, game, now ) )
+		return;
+
+	of.state = lobby_state::SEEKING;
+	of.wish = wish;
+	lobby_ask ( of, now );
+
+}
+
 void net::lobby_ask ( lobby& of, int64_t now ) {
+
+	lobby_put ( of, of.state == lobby_state::SEEKING ? note_kind::SEEK : note_kind::LOOK );
+	of.asking = true;
+	of.asked = now;
+
+}
+
+void net::lobby_put ( lobby& of, note_kind kind ) {
 
 	note made;
 	stock::list < uint8_t > bytes;
 
-	made.kind = note_kind::LOOK;
+	made.kind = kind;
 	made.salt = of.salt;
 	made.game = of.game;
 	made.first = of.first;
+	made.wish = of.wish;
 	stock::bytes_copy ( made.check, of.check, NOTES_SECRET_BYTES );
 	notes_write ( made, bytes );
 	wire_put ( of.on, of.relay, bytes.data ( ), bytes.count ( ) );
-	of.asking = true;
-	of.asked = now;
 
 }
 
@@ -65,7 +91,19 @@ void net::lobby_hear ( lobby& of, const note& given, int64_t now ) {
 
 	}
 
-	if ( given.kind != note_kind::LISTED || !of.asking || given.first != of.first )
+	if ( of.state == lobby_state::SEEKING && given.kind == note_kind::WAITING )
+		of.waiting = given.number;
+
+	if ( of.state == lobby_state::SEEKING && given.kind == note_kind::MATCHED ) {
+
+		of.state = lobby_state::MATCHED;
+		of.hosting = given.hosting;
+		of.asking = false;
+		notes_code_say ( given.code, of.code );
+
+	}
+
+	if ( of.state == lobby_state::SEEKING || given.kind != note_kind::LISTED || !of.asking || given.first != of.first )
 		return;
 
 	of.coming.add ( given.cards.data ( ), given.cards.count ( ) );
@@ -110,7 +148,7 @@ void net::lobby_update ( lobby& of, int64_t now ) {
 
 	if ( now - of.heard > LOBBY_QUIET_MOST )
 		lobby_fail ( of, notes_refusal_name ( note_refusal::NO_ANSWER ) );
-	else if ( now - of.asked >= LOBBY_ASK_EVERY )
+	else if ( now - of.asked >= ( of.state == lobby_state::SEEKING ? LOBBY_SEEK_EVERY : LOBBY_ASK_EVERY ) )
 		lobby_ask ( of, now );
 
 }
@@ -125,7 +163,11 @@ void net::lobby_fail ( lobby& of, const char* why ) {
 
 void net::lobby_close ( lobby& of ) {
 
+	if ( of.state == lobby_state::SEEKING || of.state == lobby_state::MATCHED )
+		lobby_put ( of, note_kind::UNSEEK );
+
 	wire_close ( of.on );
+	of.waiting = 0;
 	of.state = lobby_state::CLOSED;
 	of.found.clear ( );
 	of.coming.clear ( );

@@ -75,8 +75,24 @@ namespace net {
 		bool listed = false;
 		uint64_t game = 0;
 		relay_card card;
+		int64_t promised = 0;
 		double allowance = 0.0;
 		int64_t filled = 0;
+
+	};
+
+	struct relay_seeker {
+
+		os::net_address at;
+		uint64_t salt = 0;
+		uint64_t game = 0;
+		relay_wish wish;
+		int64_t since = 0;
+		int64_t heard = 0;
+		char code [ NOTES_CODE_LETTERS + 1 ] = { };
+		bool hosting = false;
+		int64_t matched = 0;
+		int32_t party = -1;
 
 	};
 
@@ -106,6 +122,9 @@ namespace net {
 		uint8_t secret [ HANDSHAKE_SECRET_BYTES ] = { };
 		stock::list < relay_room > rooms;
 		stock::table < relay_key, relay_spot > spots;
+		stock::list < relay_seeker > seekers;
+		stock::table < relay_key, int32_t > seekers_at;
+		int64_t matched = 0;
 		stock::list < relay_tries > tries;
 		relay_counters counters;
 

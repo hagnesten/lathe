@@ -34,6 +34,15 @@ namespace tests {
 
 	};
 
+	struct relay_crowd {
+
+		net::relay relay;
+		stock::list < net::relay_wish > wishes;
+		stock::list < net::note > told;
+		int64_t now = RELAY_TEST_START;
+
+	};
+
 	struct relay_board {
 
 		net::relay relay;
@@ -82,6 +91,26 @@ namespace tests {
 	void relay_board_play ( relay_board& board, double seconds );
 
 	void shared_games_are_found_by_those_who_can_play_them ( check& report );
+
+	bool relay_crowd_open ( relay_crowd& crowd, uint64_t luck );
+
+	void relay_crowd_add ( relay_crowd& crowd, int32_t skill, uint8_t players, uint64_t group = 0, uint8_t group_players = 1 );
+
+	void relay_crowd_play ( relay_crowd& crowd, double seconds );
+
+	int32_t relay_crowd_matched ( const relay_crowd& crowd );
+
+	bool relay_crowd_together ( const relay_crowd& crowd, int32_t a, int32_t b );
+
+	net::note relay_crowd_host ( relay_crowd& crowd, int32_t which, uint64_t kind = 0 );
+
+	void players_near_in_skill_are_matched ( check& report );
+
+	void friends_are_matched_together ( check& report );
+
+	void a_match_whose_host_never_opens_is_made_again ( check& report );
+
+	void a_waiting_server_takes_a_match_before_a_player_has_to_host ( check& report );
 
 	void damaged_notes_are_refused ( check& report );
 

@@ -40,6 +40,10 @@ namespace net {
 		CARD,
 		LOOK,
 		LISTED,
+		SEEK,
+		WAITING,
+		MATCHED,
+		UNSEEK,
 		END
 
 	};
@@ -63,11 +67,24 @@ namespace net {
 		uint16_t players = 0;
 		uint16_t most = 0;
 		bool locked = false;
+		uint64_t kind = 0;
 		stock::text name;
 		stock::text details;
 		stock::text level;
 
 		bool operator == ( const relay_card& other ) const;
+
+	};
+
+	struct relay_wish {
+
+		uint64_t kind = 0;
+		uint8_t players = 2;
+		int32_t skill = 0;
+		uint32_t reach = 100;
+		uint64_t group = 0;
+		uint8_t group_players = 1;
+		bool may_host = true;
 
 	};
 
@@ -87,6 +104,7 @@ namespace net {
 		os::net_address place;
 		uint64_t game = 0;
 		uint16_t first = 0;
+		relay_wish wish;
 		stock::list < relay_card > cards;
 
 	};
@@ -104,6 +122,10 @@ namespace net {
 	void notes_place_write ( stock::pack_writer& out, const os::net_address& place );
 
 	void notes_place_read ( stock::pack_reader& in, os::net_address& out );
+
+	void notes_wish_write ( stock::pack_writer& out, const relay_wish& wish );
+
+	void notes_wish_read ( stock::pack_reader& in, relay_wish& out );
 
 	void notes_card_write ( stock::pack_writer& out, const relay_card& card );
 

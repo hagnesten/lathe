@@ -45,6 +45,8 @@ namespace tests {
 
 	void a_shared_game_is_joined_by_its_code ( check& report );
 
+	void two_players_who_seek_a_match_get_one ( check& report );
+
 	void a_lost_player_comes_back_to_its_seat ( check& report );
 
 	void a_password_and_a_full_server_turn_people_away ( check& report );

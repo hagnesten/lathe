@@ -70,7 +70,7 @@ namespace net {
 
 	};
 
-	void routes_host ( route& of, const os::net_address& relay, bool hidden, uint64_t salt, int64_t now );
+	void routes_host ( route& of, const os::net_address& relay, bool hidden, const char* code, uint64_t salt, int64_t now );
 
 	bool routes_join ( route& of, const os::net_address& relay, const char* code, uint64_t salt, int64_t now );
 

@@ -39,7 +39,7 @@ void net::listing_look ( relay& of, const note& asked, const os::net_address& fr
 	answer.first = asked.first;
 
 	for ( ; at < of.rooms.count ( ) && answer.cards.count ( ) < NOTES_CARDS_MOST; at++ )
-		if ( of.rooms [ at ].listed && of.rooms [ at ].game == asked.game )
+		if ( of.rooms [ at ].listed && of.rooms [ at ].game == asked.game && !of.rooms [ at ].card.name.empty ( ) )
 			answer.cards.push ( of.rooms [ at ].card );
 
 	answer.number = static_cast < uint16_t > ( at < of.rooms.count ( ) ? at : 0 );

@@ -345,6 +345,46 @@ void tests::a_shared_game_is_joined_by_its_code ( check& report ) {
 
 }
 
+void tests::two_players_who_seek_a_match_get_one ( check& report ) {
+
+	online_bench first;
+	online_bench second;
+	online_bench* both [ 2 ] = { &first, &second };
+	int64_t now = 1000000000ll;
+	net::relay relay;
+	net::net_wire post;
+	os::socket_error failed = os::socket_error::NONE;
+	stock::text why;
+	lathe::online_request asking;
+	lathe::match_wish wish;
+
+	if ( !first.open ( report ) || !second.open ( report ) || !report.expect ( net::rooms_start ( relay, net::relay_settings ( ), why ) && net::wire_open_socket ( post, os::address_loopback ( os::address_family::V4, 0 ), failed ), "a relay opens on this computer" ) )
+		return;
+
+	wish.kind = "duel";
+	asking.act = lathe::online_act::SEEK;
+	asking.wish = &wish;
+
+	for ( online_bench* one : both ) {
+
+		one->game.game.rules.relay = os::address_print ( post.address );
+		match::online_hear ( &one->game, asking );
+
+	}
+
+	for ( int32_t i = 0; i < 1500; i++ ) {
+
+		online_steps ( both, 2, now, 1 );
+		program::relaying_pass ( relay, post, now );
+
+	}
+
+	report.expect ( first.game.playing && second.game.playing && ( first.game.served != nullptr ) != ( second.game.served != nullptr ), "six seconds after both asked for a duel they are in one game, and one of them hosts it" );
+	report.expect ( relay.seekers.empty ( ) && net::rooms_count ( relay ) == 1 && net::rooms_guests ( relay ) == 1, "the relay leads one game, which the other player joined through it, and nobody seeks any longer" );
+	net::wire_close ( post );
+
+}
+
 void tests::a_lost_player_comes_back_to_its_seat ( check& report ) {
 
 	online_bench host;
@@ -1060,6 +1100,7 @@ void tests::online_tests ( suite& into ) {
 	into.add ( "a_player_hosts_another_joins_and_both_come_back", a_player_hosts_another_joins_and_both_come_back );
 	into.add ( "joining_what_is_not_there_says_why", joining_what_is_not_there_says_why );
 	into.add ( "a_shared_game_is_joined_by_its_code", a_shared_game_is_joined_by_its_code );
+	into.add ( "two_players_who_seek_a_match_get_one", two_players_who_seek_a_match_get_one );
 	into.add ( "a_lost_player_comes_back_to_its_seat", a_lost_player_comes_back_to_its_seat );
 	into.add ( "a_password_and_a_full_server_turn_people_away", a_password_and_a_full_server_turn_people_away );
 	into.add ( "watchers_see_the_game_without_playing", watchers_see_the_game_without_playing );
