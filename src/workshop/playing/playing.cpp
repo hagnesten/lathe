@@ -100,14 +100,14 @@ void workshop::playing_register ( action_registry& registry ) {
 			.name = "play_picture",
 			.title = "Take a picture",
 			.shape = gui::glyph::PICTURE,
-			.description = "Draws the game as it is now, the engine's shapes and the game's own drawing, into a PNG file, without a window.",
+			.description = "Draws the game as it is now, the engine's shapes and the game's own drawing, as a PNG picture, without a window. A tool gets the picture in the answer.",
 			.menu = "Play/Take a picture",
 			.keywords = "screenshot image capture png look see",
 			.needs = ACTION_NEEDS_PLAYING,
 			.journaled = false,
 			.run = playing_picture,
 			.arguments = {
-				{ .name = "out", .tip = "The PNG file to write", .required = true },
+				{ .name = "out", .tip = "The PNG file to write; without it the editor writes the next number in the game's pictures folder" },
 				{ .name = "width", .kind = argument_kind::WHOLE, .tip = "The picture's width in pixels", .fallback = "1280", .least = PICTURE_LEAST, .most = PICTURE_MOST },
 				{ .name = "height", .kind = argument_kind::WHOLE, .tip = "The picture's height in pixels", .fallback = "720", .least = PICTURE_LEAST, .most = PICTURE_MOST }
 			}
@@ -227,7 +227,7 @@ bool workshop::playing_record ( action_context& at, const action_values& given, 
 bool workshop::playing_record_save ( action_context& at, const action_values& given, action_result& out ) {
 
 	stock::text wanted ( given.get ( "out" ) );
-	stock::text path = !wanted.empty ( ) ? playing_tape_path ( at, wanted.get ( ) ) : at.game ? playing_record_name ( browsing_root ( *at.game ) ) : stock::text ( );
+	stock::text path = !wanted.empty ( ) ? playing_tape_path ( at, wanted.get ( ) ) : at.game ? playing_next_name ( browsing_root ( *at.game ), PLAYING_RECORDINGS, ".replay" ) : stock::text ( );
 	bool online = at.network && at.network->running;
 
 	if ( online && at.network->recording )
@@ -257,17 +257,17 @@ bool workshop::playing_record_save ( action_context& at, const action_values& gi
 
 }
 
-stock::text workshop::playing_record_name ( const stock::text& root ) {
+stock::text workshop::playing_next_name ( const stock::text& root, const char* inside, const char* ending ) {
 
-	stock::text folder = stock::path_join ( root, PLAYING_RECORDINGS );
+	stock::text folder = stock::path_join ( root, inside );
 	int32_t number = 1;
 
 	os::folder_create ( folder );
 
-	while ( os::file_exists ( stock::path_join ( folder, stock::writer ( ).number ( number ).add ( ".replay" ).take ( ) ) ) )
+	while ( os::file_exists ( stock::path_join ( folder, stock::writer ( ).number ( number ).add ( ending ).take ( ) ) ) )
 		number++;
 
-	return stock::path_join ( folder, stock::writer ( ).number ( number ).add ( ".replay" ).take ( ) );
+	return stock::path_join ( folder, stock::writer ( ).number ( number ).add ( ending ).take ( ) );
 
 }
 
@@ -605,7 +605,6 @@ bool workshop::playing_picture ( action_context& at, const action_values& given,
 	int32_t height = static_cast < int32_t > ( playing_whole ( given.get ( "height" ) ) );
 	stock::text path ( given.get ( "out" ) );
 	stock::list < uint8_t > pixels;
-	stock::list < uint8_t > encoded;
 	stock::text why;
 
 	playing_dress ( at.play->stage, at.game );
@@ -618,7 +617,21 @@ bool workshop::playing_picture ( action_context& at, const action_values& given,
 
 	}
 
-	if ( !play::picture_png ( pixels, width, height, encoded ) || os::file_save ( path, encoded ) != os::file_error::NONE ) {
+	if ( path.empty ( ) && !at.sees_pictures ) {
+
+		if ( !at.game ) {
+
+			out.message = stock::text ( "without a project, out has to name the file to write" );
+
+			return false;
+
+		}
+
+		path = playing_next_name ( browsing_root ( *at.game ), PLAYING_PICTURES, ".png" );
+
+	}
+
+	if ( !play::picture_png ( pixels, width, height, out.picture ) || ( !path.empty ( ) && os::file_save ( path, out.picture ) != os::file_error::NONE ) ) {
 
 		out.message = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( path ).get ( ) );
 

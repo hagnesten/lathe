@@ -8,7 +8,9 @@
 #include "image/png/png.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "stock/codecs/base64/base64.h"
 #include "stock/strings/paths/paths.h"
+#include "workshop/browsing/browsing.h"
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -172,7 +174,15 @@ void tests::playing_answers_over_mcp ( check& report ) {
 	stock::text stepped = mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"lathe_play_step\",\"arguments\":{\"ticks\":30}}}" );
 
 	report.expect ( started.find ( "\"isError\":false" ) >= 0 && stepped.find ( "tick 30" ) >= 0 && play.ticks == 30, "an agent starts the game and steps it" );
-	report.expect ( server.feed.count ( ) == 2 && server.feed.back ( ).actor == "Claude Code" && server.feed.back ( ).tool == "lathe_play_step", "and the feed shows who played" );
+	stock::text pictured = mcp_ask ( server, "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"lathe_play_picture\",\"arguments\":{\"width\":64,\"height\":36}}}" );
+	stock::text before ( "\"type\":\"image\",\"data\":\"" );
+	int32_t from = pictured.find ( before.get ( ) ) + before.size ( );
+	int32_t to = pictured.find ( "\",\"mimeType\":\"image/png\"" );
+	stock::list < uint8_t > bytes;
+	image::picture seen;
+
+	report.expect ( from > before.size ( ) && to > from && stock::base64_read ( pictured.get ( ) + from, to - from, bytes ) && image::png_read ( bytes.data ( ), bytes.count ( ), seen ) == image::status::OK && seen.width == 64 && seen.height == 36, "a picture comes back in the answer" );
+	report.expect ( server.feed.count ( ) == 3 && server.feed [ 1 ].actor == "Claude Code" && server.feed [ 1 ].tool == "lathe_play_step", "and the feed shows who played" );
 
 }
 
@@ -336,6 +346,7 @@ void tests::playing_takes_pictures ( check& report ) {
 	workshop::project game;
 
 	game.folder = root;
+	game.file = stock::path_join ( root, "game.project" );
 	game.style = stock::text ( "game.style" );
 	game.strings = stock::text ( "strings" );
 	game.language = stock::text ( "fr" );
@@ -362,6 +373,8 @@ void tests::playing_takes_pictures ( check& report ) {
 
 	}
 
+	taken = workshop::actions_command ( registry, at, "play_picture width=64 height=36" );
+	report.expect ( taken.fine && taken.value == stock::path_join ( workshop::browsing_root ( game ), "pictures/1.png" ) && os::file_exists ( taken.value ), "without a name it becomes the next number in the game's pictures folder" );
 	workshop::actions_command ( registry, at, "play_stop" );
 	os::folder_remove_tree ( root );
 

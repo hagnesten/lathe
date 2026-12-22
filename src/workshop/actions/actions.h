@@ -124,6 +124,7 @@ namespace workshop {
 		document* doc = nullptr;
 		stock::list < uint64_t > selection;
 		bool playing = false;
+		bool sees_pictures = false;
 		stock::text actor;
 		project* game = nullptr;
 		play::play_state* play = nullptr;
@@ -205,6 +206,7 @@ namespace workshop {
 		bool fine = false;
 		stock::text message;
 		stock::text value;
+		stock::list < uint8_t > picture;
 
 	};
 

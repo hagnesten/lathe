@@ -951,7 +951,7 @@ The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/worksh
 | `play_step [ticks=N]` | Runs N ticks, 1 to 36,000, and returns the world's hash |
 | `play_hold action=name [ticks=N] [x=1] [y=0]` | Holds one of the game's actions for the coming N ticks, as if a player pressed it; `x` and `y` aim a stick. A held button is pressed on its first tick. Needs an action file: the project's, or the editor's `--actions` |
 | `play_rewind tick=N` | Takes the game back to tick N, or forward again within what it has played, and pauses there; returns the world's hash |
-| `play_picture out=file.png [width=1280] [height=720]` | Draws the game as it is, the engine's shapes and the game's own drawing, into a PNG with the reference renderer: no window and no GPU needed |
+| `play_picture [out=file.png] [width=1280] [height=720]` | Draws the game as it is, the engine's shapes and the game's own drawing, with the reference renderer: no window and no GPU needed. Without `out` it is saved as the next number in the game's `pictures` folder. An MCP client gets the picture in the answer, and a file only when it names one |
 | `play_read id=@id` | Returns the entity from the play world, every saved component written as in scene files |
 | `play_status` | Stopped, or the tick, paused or not, the entity count, the ticks rewind can reach and the world hash |
 | `play_pause [paused=false]` | Pauses, or lets it go on |

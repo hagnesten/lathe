@@ -1,10 +1,12 @@
 #include "workshop/mcp/mcp.h"
+#include "stock/codecs/base64/base64.h"
 
 void workshop::mcp_start ( mcp_server& server, const action_registry& registry, action_context& context ) {
 
 	server = mcp_server ( );
 	server.registry = &registry;
 	server.context = &context;
+	context.sees_pictures = true;
 
 }
 
@@ -168,6 +170,22 @@ void workshop::mcp_call ( mcp_server& server, const stock::json_document& reques
 	stock::json_key ( to, "text" );
 	stock::json_write_text ( to, said.get ( ), said.size ( ) );
 	stock::json_end ( to );
+
+	if ( !done.picture.empty ( ) ) {
+
+		stock::text letters = stock::base64_write ( done.picture.data ( ), done.picture.count ( ) );
+
+		stock::json_begin_object ( to );
+		stock::json_key ( to, "type" );
+		stock::json_write_text ( to, "image" );
+		stock::json_key ( to, "data" );
+		stock::json_write_text ( to, letters.get ( ), letters.size ( ) );
+		stock::json_key ( to, "mimeType" );
+		stock::json_write_text ( to, "image/png" );
+		stock::json_end ( to );
+
+	}
+
 	stock::json_end ( to );
 	stock::json_key ( to, "isError" );
 	stock::json_write_truth ( to, !done.fine );

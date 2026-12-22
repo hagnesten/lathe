@@ -42,7 +42,7 @@ The same things are actions of the editor: `assistant_command`, `assistant_ask` 
 | `initialize` | Follows the client's protocol version and offers tools |
 | `ping` | Answers at once |
 | `tools/list` | Every action as a tool named `lathe_<action>`, with a JSON schema made from its arguments: types, descriptions, choices as enums, entity patterns and the required list. `lathe tools` prints the same list |
-| `tools/call` | Runs the action exactly as the editor would: its arguments are checked, the change is one undo step, and a refusal comes back as a tool result with `isError` and the reason. After each change the scene file is saved |
+| `tools/call` | Runs the action exactly as the editor would: its arguments are checked, the change is one undo step, and a refusal comes back as a tool result with `isError` and the reason. After each change the scene file is saved. A picture is an `image` in the result, a PNG in base64, after the text |
 
 A message that is not JSON gets a parse error, an unknown method gets method-not-found, and a call without a tool name gets invalid-params, each as a JSON-RPC error.
 
@@ -58,7 +58,7 @@ lathe: Claude Code ran lathe_field_set id=@5170723961224133466 field=health.amou
 
 ## The tools
 
-The tools are the editor's actions; [editor.md](editor.md#actions) lists them with their arguments. The ones made for testing a game from outside are the play tools ([editor.md](editor.md#play-tools)): start, stop, pause and step the game, hold actions as a player would, read entities and status, take pictures of the game view, rewind, and record and check replays.
+The tools are the editor's actions; [editor.md](editor.md#actions) lists them with their arguments. The ones made for testing a game from outside are the play tools ([editor.md](editor.md#play-tools)): start, stop, pause and step the game, hold actions as a player would, read entities and status, take pictures of the game view, which come back in the answer as images, rewind, and record and check replays.
 
 The same actions run from a terminal without MCP:
 

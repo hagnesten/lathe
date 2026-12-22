@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "workshop/actions/actions.h"
 
+#define PLAYING_PICTURES "pictures"
 #define PLAYING_RECORDINGS "recordings"
 #define PLAYING_STEPS_MOST 36000
 
@@ -43,7 +44,7 @@ namespace workshop {
 
 	bool playing_watch_side ( action_context& at, const action_values& given, action_result& out );
 
-	stock::text playing_record_name ( const stock::text& root );
+	stock::text playing_next_name ( const stock::text& root, const char* inside, const char* ending );
 
 	stock::text playing_tape_path ( const action_context& at, const char* wanted );
 
