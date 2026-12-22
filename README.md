@@ -117,6 +117,7 @@ This makes `build/release/linux/lathe`. It calls no C library function; the syst
 - [compiler.md](docs/manual/compiler.md): Lathe's own C++ compiler.
 - [simulation.md](docs/manual/simulation.md): the tick rate, catching up, play speed, drawing between ticks, and running each system at its own rate or turning it off.
 - [play.md](docs/manual/play.md): what the engine draws: shapes, sprites, tile maps, lights, solids, cameras and particles.
+- [materials.md](docs/manual/materials.md): what surfaces are made of: material files, materials made from others and the Material view.
 - [physics.md](docs/manual/physics.md): rigid bodies, colliders, collision events and layers in 3D and 2D.
 - [mixing.md](docs/manual/mixing.md): 2D and 3D together: playing a 3D scene as 2D with Flatten, flats, and plane physics.
 - [navigation.md](docs/manual/navigation.md): navigation meshes, agents, areas and links.

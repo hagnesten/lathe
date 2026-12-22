@@ -24,7 +24,9 @@ namespace play {
 
 	solids_parents solids_parents_read ( const world::world& in );
 
-	void solids_fill ( const world::world& in, const world::query_chunk& chunk, bool plain, graphics::solid_block& out );
+	void solids_material ( const world::world& in, const lathe::material_3d& from, graphics::solid_batch& kept, graphics::solid_spot& spot, graphics::solid_look& look );
+
+	void solids_fill ( const world::world& in, const world::query_chunk& chunk, bool plain, graphics::solid_batch& kept, graphics::solid_block& out );
 
 	lathe::collider_3d solids_collider ( uint32_t shape );
 

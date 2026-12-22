@@ -423,10 +423,10 @@ void graphics::reliefs_end ( mesh_drawer& drawer ) {
 
 }
 
-gpu::bind_set graphics::reliefs_set ( mesh_drawer& drawer, gpu::bind_layout layout, const int32_t* bindings, const gpu::texture* pictures, int32_t count, int32_t filter_binding, gpu::sampler filter ) {
+gpu::bind_set graphics::reliefs_set ( mesh_drawer& drawer, gpu::bind_layout layout, const int32_t* bindings, const gpu::texture* pictures, int32_t count, int32_t filter_binding, gpu::sampler filter, gpu::buffer values ) {
 
 	stock::list < relief_set >& sets = drawer.reliefs.sets;
-	gpu::bind_item items [ RELIEFS_PICTURES + 1 ];
+	gpu::bind_item items [ RELIEFS_PICTURES + 2 ];
 	relief_set made;
 
 	made.layout = layout.value;
@@ -457,7 +457,10 @@ gpu::bind_set graphics::reliefs_set ( mesh_drawer& drawer, gpu::bind_layout layo
 
 	items [ count ].slot = filter_binding;
 	items [ count ].filter = filter;
-	made.set = gpu::bind_set_make ( drawer.on, layout, items, count + 1 );
+	items [ count + 1 ].slot = drawer.values_binding;
+	items [ count + 1 ].data = values;
+	items [ count + 1 ].size = MATERIALS_VALUE_BYTES;
+	made.set = gpu::bind_set_make ( drawer.on, layout, items, values.value ? count + 2 : count + 1 );
 
 	if ( made.set.value )
 		sets.push ( made );
@@ -507,7 +510,7 @@ bool graphics::reliefs_draw ( mesh_drawer& drawer, gpu::commands list, const flo
 		bool deep = reliefs_deep ( drawer, one );
 		gpu::texture bumps = meshes_picture_found ( drawer, one.bumps, false );
 		const gpu::texture pictures [ RELIEFS_PICTURES ] = { meshes_picture_found ( drawer, one.picture ), bumps.value ? bumps : drawer.flat, drawer.white, drawer.white, deep ? meshes_picture_found ( drawer, one.depths, false ) : drawer.white };
-		gpu::bind_set look = reliefs_set ( drawer, drawer.layouts [ 2 ], drawer.material_bindings, pictures, RELIEFS_PICTURES, drawer.picture_filter_binding, one.crisp ? kept.crisp : kept.smooth );
+		gpu::bind_set look = reliefs_set ( drawer, drawer.layouts [ 2 ], drawer.material_bindings, pictures, RELIEFS_PICTURES, drawer.picture_filter_binding, one.crisp ? kept.crisp : kept.smooth, drawer.plain_values );
 
 		if ( k == 0 || deep != was_deep )
 			fine = gpu::pipeline_set ( list, sampling_take ( drawer.on, deep ? kept.deep : kept.card, drawer.samples ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
@@ -556,7 +559,7 @@ bool graphics::reliefs_shadow ( mesh_drawer& drawer, gpu::commands list, const f
 
 		const mesh_item& one = items [ kept.picked [ k ] ];
 		const gpu::texture pictures [ RELIEFS_SHADOW_PICTURES ] = { meshes_picture_found ( drawer, one.picture ), meshes_picture_found ( drawer, one.depths, false ) };
-		gpu::bind_set look = reliefs_set ( drawer, kept.shadow_layouts [ 2 ], kept.shadow_bindings, pictures, RELIEFS_SHADOW_PICTURES, kept.shadow_filter_binding, one.crisp ? kept.crisp : kept.smooth );
+		gpu::bind_set look = reliefs_set ( drawer, kept.shadow_layouts [ 2 ], kept.shadow_bindings, pictures, RELIEFS_SHADOW_PICTURES, kept.shadow_filter_binding, one.crisp ? kept.crisp : kept.smooth, gpu::buffer ( ) );
 		float surface [ 4 ] = { one.deep_near, one.deep_far, stock::max ( one.deep_thick, RELIEFS_THICK_LEAST ), stock::max ( one.cutout, RELIEFS_CUT_LEAST ) };
 		uint8_t* at = into + static_cast < int64_t > ( k ) * MESH_INSTANCE_BYTES;
 

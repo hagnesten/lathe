@@ -228,6 +228,8 @@ namespace graphics {
 
 	int32_t canvas_reload ( canvas& paint, const stock::text& path );
 
+	void canvas_material ( canvas& paint, stock::name path, const models::material& look );
+
 	bool canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height );
 
 	int32_t canvas_target ( canvas& paint, int32_t width, int32_t height, int32_t samples = 1 );

@@ -1,0 +1,68 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/strings/text/text.h"
+#include "graphics/canvas/canvas.h"
+#include "workshop/shell/shell.h"
+
+#define MATERIAL_VIEW_NAME 112.0f
+#define MATERIAL_VIEW_PREVIEW 240.0f
+#define MATERIAL_VIEW_PREVIEW_LEAST 160.0f
+#define MATERIAL_VIEW_SHAPES 4
+#define MATERIAL_VIEW_GROUPS 5
+#define MATERIAL_VIEW_FIELDS 5
+#define MATERIAL_VIEW_HEADER 28.0f
+#define MATERIAL_VIEW_STEP 0.01
+#define MATERIAL_VIEW_TURN 0.01f
+
+namespace workshop {
+
+	struct material_group {
+
+		const char* title = nullptr;
+		int32_t fields [ MATERIAL_VIEW_FIELDS ] = { };
+		int32_t count = 0;
+
+	};
+
+	extern const material_group material_groups [ MATERIAL_VIEW_GROUPS ];
+
+	void views_material ( shell& made );
+
+	void views_material_missing ( shell& made, stock::text& wanted );
+
+	void views_material_bar ( shell& made );
+
+	void views_material_shapes ( shell& made, stock::text& wanted );
+
+	void views_material_group ( shell& made, const material_group& group, stock::text& wanted );
+
+	void views_material_from ( shell& made, stock::text& wanted );
+
+	void views_material_row ( shell& made, int32_t field, stock::text& wanted );
+
+	void views_material_numbers ( shell& made, int32_t field, stock::text& wanted );
+
+	void views_material_color ( shell& made, int32_t field, stock::text& wanted );
+
+	void views_material_picture ( shell& made, int32_t field, stock::text& wanted );
+
+	void views_material_choice ( shell& made, int32_t field, stock::text& wanted );
+
+	void views_material_named ( shell& made, const char* key, const char* words, const char* tip, gui::tone ink );
+
+	void views_material_undo ( shell& made, bool shown, const char* action, const stock::text& line, stock::text& wanted );
+
+	bool views_material_tool ( shell& made, const char* words, const char* action, gui::glyph shape );
+
+	bool views_material_browse ( shell& made, const char* field );
+
+	stock::text views_material_line ( const shell& made, const char* action, int32_t field );
+
+	stock::text views_material_free ( const shell& made );
+
+	void views_material_drag ( shell& made, const gui::node& box );
+
+	void views_material_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
+
+}

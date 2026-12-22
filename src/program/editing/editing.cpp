@@ -639,6 +639,29 @@ void program::editing_turned_browse ( const doing_state& state, workshop::shell&
 
 }
 
+void program::editing_material_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	stock::text field = made.surfacing.browse;
+	stock::text relative;
+	stock::writer line;
+	bool picture = !( field == "path" ) && !( field == "from" );
+
+	made.surfacing.browse = stock::text ( );
+
+	if ( !editing_pick_inside ( state, made, shown, picture ? "Pick a picture" : "Pick a material", picture ? "Pictures" : "Materials", picture ? "*.png;*.jpg;*.bmp;*.tga" : "*.material", relative ) )
+		return;
+
+	if ( field == "path" )
+		line.add ( "material_open path=" ).add ( workshop::actions_quoted ( relative ) );
+	else if ( picture )
+		line.add ( "material_set path=" ).add ( workshop::actions_quoted ( made.surfacing.path ) ).add ( " field=" ).add ( field ).add ( " value=" ).add ( workshop::actions_quoted ( relative ) );
+	else
+		line.add ( "material_from path=" ).add ( workshop::actions_quoted ( made.surfacing.path ) ).add ( " from=" ).add ( workshop::actions_quoted ( relative ) );
+
+	workshop::shell_act ( made, line.get ( ) );
+
+}
+
 void program::editing_settings_browse ( doing_state& state, workshop::shell& made, os::window* shown ) {
 
 	stock::text field = made.settings_browse;
@@ -1559,6 +1582,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( !made.turning.browse.empty ( ) && feed.empty ( ) )
 			editing_turned_browse ( state, made, shown );
+
+		if ( !made.surfacing.browse.empty ( ) && feed.empty ( ) )
+			editing_material_browse ( state, made, shown );
 
 		if ( made.animation.body_browse && feed.empty ( ) )
 			editing_body_browse ( state, made, shown );

@@ -2,10 +2,12 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "stock/strings/names/names.h"
 #include "stock/threading/atomic/atomic.h"
 #include "graphics/solids/solids.h"
 
 #define BATCH_PLANES 6
+#define BATCH_MATERIALS_MOST 1024
 #define BATCH_ERROR_PIXELS 0.25f
 
 namespace graphics {
@@ -17,6 +19,7 @@ namespace graphics {
 		double place [ 3 ] = { 0.0, 0.0, 0.0 };
 		float radius = 0.0f;
 		solid shape = solid::CUBE;
+		int16_t material = 0;
 
 	};
 
@@ -45,6 +48,7 @@ namespace graphics {
 	struct solid_batch {
 
 		stock::list < solid_block > blocks;
+		stock::list < stock::name > materials;
 		int32_t used = 0;
 		int32_t rooms = 0;
 		uint64_t serial = 0;
@@ -62,9 +66,16 @@ namespace graphics {
 
 	};
 
-	struct solid_picks {
+	struct solid_group {
 
 		stock::list < uint32_t > found [ SOLIDS_LEVELS ] [ SOLIDS_COUNT ];
+		int32_t total = 0;
+
+	};
+
+	struct solid_picks {
+
+		stock::list < solid_group > groups;
 		int32_t total = 0;
 
 	};
@@ -74,6 +85,10 @@ namespace graphics {
 	void batches_lay ( solid_batch& of );
 
 	int32_t batches_count ( const solid_batch& of );
+
+	int32_t batches_material ( solid_batch& of, stock::name path );
+
+	const solid_block* batches_block ( const solid_batch& of, uint32_t row );
 
 	void batches_cut ( const float* matrix, const float* eye, float pixels_high, solid_cut& out );
 

@@ -940,6 +940,9 @@
     <Filter Include="src\graphics\lighting">
       <UniqueIdentifier>{C21C11DB-6450-93F1-017D-0C5D97720F65}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\materials">
+      <UniqueIdentifier>{D56108E9-FB94-099D-76C0-B55EE6A16F28}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\meshes">
       <UniqueIdentifier>{39A7E735-15A8-9366-0F25-8188593CD473}</UniqueIdentifier>
     </Filter>
@@ -1416,6 +1419,9 @@
     </Filter>
     <Filter Include="src\models\loading">
       <UniqueIdentifier>{823A34B4-5084-BC80-07B6-C567D2F5567A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\materials">
+      <UniqueIdentifier>{51074FD7-4833-DA9C-FE0B-3410CDAEEDAC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\model">
       <UniqueIdentifier>{27225538-D1CE-A45E-8B3B-AF0D90E7A256}</UniqueIdentifier>
@@ -3424,6 +3430,9 @@
     <Filter Include="src\tests\match_feed_tests">
       <UniqueIdentifier>{13123D07-115F-6430-02E0-5FC78A53CAC8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\materials_tests">
+      <UniqueIdentifier>{034E2F03-4464-7E6D-194C-10275D7EB699}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\math_functions_tests">
       <UniqueIdentifier>{FF321881-299A-C974-2CD6-9C88D295804D}</UniqueIdentifier>
     </Filter>
@@ -3870,6 +3879,9 @@
     </Filter>
     <Filter Include="src\tests\supplied_tests">
       <UniqueIdentifier>{2F426C2E-C4EC-F082-3167-E79DE0BD2BA3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\surfacing_tests">
+      <UniqueIdentifier>{00F38DBF-FCBE-5103-A869-4198F1F3DA24}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\surround_tests">
       <UniqueIdentifier>{19B9E3FF-C606-5193-7719-2156C7067D80}</UniqueIdentifier>
@@ -4348,6 +4360,9 @@
     <Filter Include="src\workshop\suggesting">
       <UniqueIdentifier>{26C2693B-B957-503B-A837-E5588B6CC76A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\surfacing">
+      <UniqueIdentifier>{91C673C0-EFC7-8917-99D8-9940B2A0E80E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\takes">
       <UniqueIdentifier>{F61624EE-A114-2FF2-1D5D-77F3600212D4}</UniqueIdentifier>
     </Filter>
@@ -4494,6 +4509,9 @@
     </Filter>
     <Filter Include="src\workshop\views\machine">
       <UniqueIdentifier>{97F8D30F-3BA5-9866-9255-7EF4AC314555}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\material">
+      <UniqueIdentifier>{A09120A6-3DC8-A23B-446B-3E89BC0FD1F3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\mixer">
       <UniqueIdentifier>{A5782B3C-F9CC-EF03-497C-DA4156722F51}</UniqueIdentifier>
@@ -5544,6 +5562,9 @@
     <ClCompile Include="src\graphics\lighting\lighting.cpp">
       <Filter>src\graphics\lighting</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\materials\materials.cpp">
+      <Filter>src\graphics\materials</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\meshes\meshes.cpp">
       <Filter>src\graphics\meshes</Filter>
     </ClCompile>
@@ -5960,6 +5981,9 @@
     </ClCompile>
     <ClCompile Include="src\models\loading\loading.cpp">
       <Filter>src\models\loading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\materials\materials.cpp">
+      <Filter>src\models\materials</Filter>
     </ClCompile>
     <ClCompile Include="src\models\model\model.cpp">
       <Filter>src\models\model</Filter>
@@ -7662,6 +7686,9 @@
     <ClCompile Include="src\tests\match_feed_tests\match_feed_tests.cpp">
       <Filter>src\tests\match_feed_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\materials_tests\materials_tests.cpp">
+      <Filter>src\tests\materials_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp">
       <Filter>src\tests\math_functions_tests</Filter>
     </ClCompile>
@@ -8102,6 +8129,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\supplied_tests\supplied_tests.cpp">
       <Filter>src\tests\supplied_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\surfacing_tests\surfacing_tests.cpp">
+      <Filter>src\tests\surfacing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\surround_tests\surround_tests.cpp">
       <Filter>src\tests\surround_tests</Filter>
@@ -8559,6 +8589,9 @@
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp">
       <Filter>src\workshop\suggesting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\surfacing\surfacing.cpp">
+      <Filter>src\workshop\surfacing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\takes\takes.cpp">
       <Filter>src\workshop\takes</Filter>
     </ClCompile>
@@ -8702,6 +8735,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\machine\machine.cpp">
       <Filter>src\workshop\views\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\material\material.cpp">
+      <Filter>src\workshop\views\material</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\mixer\mixer.cpp">
       <Filter>src\workshop\views\mixer</Filter>
@@ -9722,6 +9758,9 @@
     <ClInclude Include="src\graphics\lighting\lighting.h">
       <Filter>src\graphics\lighting</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\materials\materials.h">
+      <Filter>src\graphics\materials</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\meshes\meshes.h">
       <Filter>src\graphics\meshes</Filter>
     </ClInclude>
@@ -10144,6 +10183,9 @@
     </ClInclude>
     <ClInclude Include="src\models\loading\loading.h">
       <Filter>src\models\loading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\materials\materials.h">
+      <Filter>src\models\materials</Filter>
     </ClInclude>
     <ClInclude Include="src\models\model\model.h">
       <Filter>src\models\model</Filter>
@@ -11939,6 +11981,9 @@
     <ClInclude Include="src\tests\match_feed_tests\match_feed_tests.h">
       <Filter>src\tests\match_feed_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\materials_tests\materials_tests.h">
+      <Filter>src\tests\materials_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h">
       <Filter>src\tests\math_functions_tests</Filter>
     </ClInclude>
@@ -12382,6 +12427,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\supplied_tests\supplied_tests.h">
       <Filter>src\tests\supplied_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\surfacing_tests\surfacing_tests.h">
+      <Filter>src\tests\surfacing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\surround_tests\surround_tests.h">
       <Filter>src\tests\surround_tests</Filter>
@@ -12845,6 +12893,9 @@
     <ClInclude Include="src\workshop\suggesting\suggesting.h">
       <Filter>src\workshop\suggesting</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\surfacing\surfacing.h">
+      <Filter>src\workshop\surfacing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\takes\takes.h">
       <Filter>src\workshop\takes</Filter>
     </ClInclude>
@@ -12988,6 +13039,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\machine\machine.h">
       <Filter>src\workshop\views\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\material\material.h">
+      <Filter>src\workshop\views\material</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\mixer\mixer.h">
       <Filter>src\workshop\views\mixer</Filter>

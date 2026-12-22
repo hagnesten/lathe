@@ -149,6 +149,8 @@ namespace program {
 
 	void editing_turned_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 
+	void editing_material_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
+
 	void editing_profile_browse ( doing_state& state, workshop::shell& made, os::window* shown );
 
 	stock::text editing_recent_file ( const stock::list < stock::text >& arguments, bool window );

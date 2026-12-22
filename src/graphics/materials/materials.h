@@ -1,0 +1,77 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "stock/strings/names/names.h"
+#include "gpu/resources/resources.h"
+#include "gpu/pipelines/pipelines.h"
+#include "gpu/device/device.h"
+#include "models/materials/materials.h"
+
+#define MATERIALS_MOST 1024
+#define MATERIALS_VALUE_BYTES 64
+
+namespace graphics {
+
+	struct mesh_drawer;
+
+	struct mesh_item;
+
+	struct solid_batch;
+
+	struct material_values {
+
+		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float surface [ 4 ] = { 1.0f, 1.0f, 1.0f, 0.0f };
+		float glow [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		float tiling [ 4 ] = { 1.0f, 1.0f, 0.0f, 0.0f };
+
+	};
+
+	static_assert ( sizeof ( material_values ) == MATERIALS_VALUE_BYTES, "the values are read as four float4 by the shaders" );
+
+	struct material_slot {
+
+		stock::name path;
+		models::material look;
+		stock::name pictures [ MATERIAL_PICTURES ];
+		stock::list < stock::text > files;
+		gpu::buffer values;
+		bool sent = false;
+		bool failed = false;
+		stock::text problem;
+
+	};
+
+	void materials_values ( const models::material& look, material_values& out );
+
+	int32_t materials_file ( mesh_drawer& drawer, stock::name path );
+
+	void materials_fill ( const mesh_drawer& drawer, material_slot& made );
+
+	void materials_show ( mesh_drawer& drawer, stock::name path, const models::material& look );
+
+	const material_slot* materials_find ( const mesh_drawer& drawer, stock::name path );
+
+	bool materials_shows ( int32_t picture );
+
+	void materials_gather ( mesh_drawer& drawer );
+
+	bool materials_upload ( mesh_drawer& drawer, gpu::commands list );
+
+	bool materials_send ( mesh_drawer& drawer, gpu::commands list, const material_values& from, gpu::buffer& into );
+
+	int32_t materials_reload ( mesh_drawer& drawer, const stock::text& path );
+
+	void materials_end ( mesh_drawer& drawer );
+
+	int32_t materials_blend ( const mesh_drawer& drawer, const mesh_item& item );
+
+	int32_t materials_sides ( const mesh_drawer& drawer, const mesh_item& item );
+
+	gpu::bind_set materials_set ( mesh_drawer& drawer, const material_slot& from, bool casters_only );
+
+	bool materials_sets ( mesh_drawer& drawer, const solid_batch& of, bool casters_only, stock::list < gpu::bind_set >& out );
+
+}

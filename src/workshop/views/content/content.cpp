@@ -268,6 +268,9 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 	if ( kind == listing_kind::MODEL )
 		return action_line ( "entity_create_model" ).text ( "path", path ).take ( );
 
+	if ( kind == listing_kind::MATERIAL )
+		return stock::text ( "material_open path=" );
+
 	if ( path.ends ( ".ase" ) || path.ends ( ".aseprite" ) || path.ends ( ".gif" ) )
 		return action_line ( "entity_create_sheet" ).text ( "path", path ).take ( );
 
@@ -574,7 +577,7 @@ bool workshop::views_content_mark ( const stock::text& path, listing_kind kind, 
 
 		tint = folder;
 
-	} else if ( kind == listing_kind::MODEL ) {
+	} else if ( kind == listing_kind::MODEL || kind == listing_kind::MATERIAL ) {
 
 		tint = solid;
 
@@ -652,7 +655,7 @@ void workshop::views_content_tint ( gui::context& ui, int32_t at, const stock::t
 
 gui::glyph workshop::views_content_glyph ( listing_kind kind ) {
 
-	gui::glyph shapes [ LISTING_KINDS ] = { gui::glyph::FOLDER, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::CODE, gui::glyph::PICTURE, gui::glyph::SOUND, gui::glyph::LIST, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::FILE, gui::glyph::BOX, gui::glyph::PLANE };
+	gui::glyph shapes [ LISTING_KINDS ] = { gui::glyph::FOLDER, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::CODE, gui::glyph::PICTURE, gui::glyph::SOUND, gui::glyph::LIST, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::FILE, gui::glyph::BOX, gui::glyph::PLANE, gui::glyph::SPHERE };
 	int32_t at = static_cast < int32_t > ( kind );
 
 	return at >= 0 && at < LISTING_KINDS ? shapes [ at ] : gui::glyph::FILE;

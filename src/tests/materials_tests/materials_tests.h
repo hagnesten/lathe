@@ -1,0 +1,61 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "stock/containers/list/list.h"
+#include "graphics/canvas/canvas.h"
+#include "world/world/world.h"
+
+#define MATERIALS_TEST_SIZE 64
+
+namespace tests {
+
+	struct materials_case {
+
+		stock::text root;
+		stock::list < graphics::mesh_item > items;
+		graphics::solid_batch kept;
+		graphics::mesh_light light;
+		const char* later = nullptr;
+		int32_t frame = 0;
+
+	};
+
+	bool materials_begin ( check& report, materials_case& one );
+
+	bool materials_write ( const materials_case& one, const char* name, const char* words );
+
+	bool materials_picture ( const materials_case& one, const char* name, const char* order, const uint8_t* a, const uint8_t* b );
+
+	graphics::mesh_item materials_pane ( const char* material, float across, float away );
+
+	void materials_kept ( world::world& in, const char* material, float away, const float* color );
+
+	bool materials_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	bool materials_draw ( check& report, gpu::device on, materials_case& one, stock::list < uint8_t >& pixels, int32_t frames = 1 );
+
+	bool materials_near ( const stock::list < uint8_t >& pixels, int32_t x, int32_t red, int32_t green, int32_t blue, int32_t off );
+
+	int32_t materials_apart ( const stock::list < uint8_t >& a, const stock::list < uint8_t >& b );
+
+	void materials_say_a_pixel ( const stock::list < uint8_t >& pixels, int32_t x, stock::writer& said );
+
+	void materials_files_read_and_write_the_same ( check& report );
+
+	void materials_take_what_they_leave_out_from_another ( check& report );
+
+	void materials_repeat_color_and_glow ( check& report );
+
+	void materials_look_the_same_on_every_mesh ( check& report );
+
+	void materials_see_through_mix_from_the_back ( check& report );
+
+	void materials_cut_holes_in_shadows_too ( check& report );
+
+	void materials_change_when_their_file_does ( check& report );
+
+	void materials_match_on_the_graphics_card ( check& report );
+
+	void materials_tests ( suite& into );
+
+}

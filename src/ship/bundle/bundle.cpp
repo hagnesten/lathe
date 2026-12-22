@@ -4,6 +4,7 @@
 #include "code/build/driver/driver.h"
 #include "models/loading/loading.h"
 #include "animation/skeletal/carrying/carrying.h"
+#include "models/materials/materials.h"
 #include "maps/loading/loading.h"
 #include "content/cooking/serving/serving.h"
 #include "content/kinds/kinds.h"
@@ -378,6 +379,24 @@ bool ship::ship_strings ( const ship_request& asked, game_manifest& game, ship_r
 
 }
 
+void ship::ship_material ( const stock::text& file, stock::list < stock::text >& named ) {
+
+	stock::list < uint8_t > bytes;
+	models::material made;
+	stock::text why;
+
+	if ( os::file_load ( file, bytes ) != os::file_error::NONE || !models::material_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), made, why ) )
+		return;
+
+	if ( !made.from.empty ( ) && named.find ( made.from ) < 0 )
+		named.push ( made.from );
+
+	for ( const stock::text& picture : made.pictures )
+		if ( !picture.empty ( ) && named.find ( picture ) < 0 )
+			named.push ( picture );
+
+}
+
 bool ship::ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result ) {
 
 	stock::list < stock::text > named;
@@ -414,6 +433,9 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 
 		if ( sound::sets_known ( relative ) && !ship_set_files ( from, named, result ) )
 			return false;
+
+		if ( content::kinds_of ( relative ) == content::asset_kind::MATERIAL )
+			ship_material ( from, named );
 
 		stock::list < stock::text > beside;
 

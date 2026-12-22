@@ -1,0 +1,268 @@
+#include "tests/surfacing_tests/surfacing_tests.h"
+#include "tests/build_tests/build_tests.h"
+#include "tests/journal_tests/journal_tests.h"
+#include "tests/shell_tests/shell_tests.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "ship/bundle/bundle.h"
+#include "workshop/views/material/material.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+bool tests::surfacing_bench ( check& report, mixing_bench& made, const char* path ) {
+
+	if ( !mixing_bench_open ( report, made, nullptr ) )
+		return false;
+
+	build_write ( made.root, "stone.material", "lathe material 1\ncolor 0.5 0.25 1.0 1.0\nrough 0.75\n" );
+	build_write ( made.root, "wet.material", "lathe material 1\nfrom \"stone.material\"\nrough 0.125\n" );
+	made.made.surfacing.path = stock::text ( path );
+
+	return true;
+
+}
+
+stock::text tests::surfacing_file ( const mixing_bench& made, const char* path ) {
+
+	stock::list < uint8_t > bytes;
+
+	os::file_load ( stock::path_join ( made.root, path ), bytes );
+
+	return stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+}
+
+void tests::surfacing_show ( mixing_bench& made, float width, float height ) {
+
+	gui::pointer_state away;
+
+	workshop::shell_show ( made.made, workshop::dock_view::MATERIAL );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		workshop::shell_frame ( made.made, width, height, away );
+
+}
+
+const gui::node* tests::surfacing_row ( const mixing_bench& made, const char* words ) {
+
+	const gui::context& ui = made.made.ui;
+
+	for ( const gui::node& one : ui.nodes )
+		if ( one.kind == gui::node_kind::TEXT && one.words == words && one.want_width == MATERIAL_VIEW_NAME )
+			return &ui.nodes [ one.parent ];
+
+	return nullptr;
+
+}
+
+void tests::surfacing_actions_edit_the_file_and_undo ( check& report ) {
+
+	mixing_bench made;
+
+	if ( !surfacing_bench ( report, made, "stone.material" ) )
+		return;
+
+	stock::text before = surfacing_file ( made, "stone.material" );
+
+	workshop::shell_act ( made.made, "material_set path=stone.material field=tiling value=\"4 2.5\"" );
+	workshop::shell_act ( made.made, "material_set path=stone.material field=picture value=\"art/old wall.png\"" );
+	workshop::shell_act ( made.made, "material_set path=stone.material field=blend value=see_through" );
+	workshop::shell_act ( made.made, "material_clear path=stone.material field=rough" );
+	report.expect ( surfacing_file ( made, "stone.material" ) == "lathe material 1\ncolor 0.5 0.25 1.0 1.0\npicture \"art/old wall.png\"\ntiling 4.0 2.5\nblend see_through\n", surfacing_file ( made, "stone.material" ).get ( ) );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		workshop::shell_act ( made.made, "edit_undo" );
+
+	report.expect ( surfacing_file ( made, "stone.material" ) == before, "four changes are four steps to undo" );
+	workshop::shell_act ( made.made, "material_new path=\"art/mossy.material\" from=wet.material" );
+	report.expect ( surfacing_file ( made, "art/mossy.material" ) == "lathe material 1\nfrom \"wet.material\"\n" && made.made.surfacing.path == "art/mossy.material", "a new material is made from another in a new folder, and shown" );
+	workshop::shell_act ( made.made, "material_from path=art/mossy.material" );
+	report.expect ( surfacing_file ( made, "art/mossy.material" ) == "lathe material 1\n", "and can stand alone" );
+
+	uint64_t cube = workshop::journal_create ( made.bench.doc );
+
+	workshop::shell_act ( made.made, stock::writer ( ).add ( "material_use id=@" ).natural ( cube ).add ( " path=wet.material" ).take ( ).get ( ) );
+	report.expect ( !made.made.status_wrong && made.made.status == "it wears wet.material" && journal_text ( made.bench ).find ( "material_3d.file \"wet.material\"" ) >= 0, made.made.status.get ( ) );
+	mixing_bench_close ( made );
+
+}
+
+void tests::surfacing_actions_refuse_what_would_break_it ( check& report ) {
+
+	mixing_bench made;
+	const char* lines [ 7 ] [ 2 ] = {
+		{ "material_set path=stone.material field=tiling value=4", "tiling cannot be 4" },
+		{ "material_set path=stone.material field=blend value=glassy", "blend cannot be glassy" },
+		{ "material_set path=stone.material field=rough", "rough cannot be nothing" },
+		{ "material_from path=stone.material from=wet.material", "wet.material is itself made from stone.material" },
+		{ "material_new path=wet.material", "there is already a wet.material" },
+		{ "material_new path=wet.txt", "a material's path ends in .material" },
+		{ "material_set path=dry.material field=rough value=1", "there is no material at dry.material; material_new makes one" }
+	};
+
+	if ( !surfacing_bench ( report, made, "stone.material" ) )
+		return;
+
+	for ( const auto& line : lines ) {
+
+		workshop::shell_act ( made.made, line [ 0 ] );
+		report.expect ( made.made.status_wrong && made.made.status == line [ 1 ], stock::writer ( ).add ( line [ 0 ] ).add ( ": " ).add ( made.made.status ).take ( ).get ( ) );
+
+	}
+
+	report.same ( made.bench.doc.at, 0, "and nothing refused is a step" );
+	mixing_bench_close ( made );
+
+}
+
+void tests::surfacing_view_drags_types_and_clears ( check& report ) {
+
+	mixing_bench made;
+
+	if ( !surfacing_bench ( report, made, "wet.material" ) )
+		return;
+
+	surfacing_show ( made, 1920.0f, 1080.0f );
+
+	const gui::node* row = surfacing_row ( made, "Rough" );
+	const gui::node* number = mixing_within ( made, row, gui::node_kind::FIELD, "0.125" );
+
+	if ( !report.expect ( row && number && surfacing_row ( made, "Color" ), "every part of the material has a row" ) ) {
+
+		mixing_bench_close ( made );
+
+		return;
+
+	}
+
+	gui::node held = *number;
+	float x = held.x + 40.0f;
+	float y = held.y + held.height * 0.5f;
+
+	mixing_pointer ( made, x, y, false );
+	mixing_pointer ( made, x, y, true );
+	mixing_pointer ( made, x + 20.0f, y, true );
+	mixing_pointer ( made, x + 40.0f, y, true );
+
+	float dragged = made.made.surfacing.laid.rough;
+
+	report.expect ( dragged > 0.2f && made.bench.doc.at == 0 && surfacing_file ( made, "wet.material" ).find ( "rough 0.125" ) >= 0, stock::writer ( ).add ( "a dragged number shows at once, " ).real ( dragged ).add ( ", and is not in the file yet" ).take ( ).get ( ) );
+	mixing_pointer ( made, x + 40.0f, y, false );
+	mixing_pointer ( made, 0.0f, 0.0f, false );
+	report.expect ( made.bench.doc.at == 1 && made.made.surfacing.own.rough == dragged, "letting go writes it in one step" );
+	mixing_click ( made, mixing_within ( made, surfacing_row ( made, "Rough" ), gui::node_kind::BUTTON, nullptr ) );
+	report.expect ( surfacing_file ( made, "wet.material" ) == "lathe material 1\nfrom \"stone.material\"\n" && made.made.surfacing.laid.rough == 0.75f, "the arrow at the end takes it out, so the other material's shows" );
+	mixing_click ( made, mixing_within ( made, surfacing_row ( made, "Metal" ), gui::node_kind::FIELD, nullptr ) );
+	mixing_type ( made, "0.5" );
+	report.expect ( surfacing_file ( made, "wet.material" ) == "lathe material 1\nfrom \"stone.material\"\nmetal 0.5\n", surfacing_file ( made, "wet.material" ).get ( ) );
+	mixing_click ( made, mixing_within ( made, surfacing_row ( made, "Picture" ), gui::node_kind::FIELD, nullptr ) );
+	mixing_type ( made, "art/wall.png" );
+	report.expect ( made.made.surfacing.laid.pictures [ 0 ] == "art/wall.png", "a picture's path can be typed" );
+	mixing_click ( made, mixing_within ( made, surfacing_row ( made, "Picture" ), gui::node_kind::BUTTON, "Browse" ) );
+	report.expect ( made.made.surfacing.browse == "picture", "or picked with the system's file dialog" );
+	made.made.surfacing.path = stock::text ( "gone.material" );
+	mixing_pointer ( made, 0.0f, 0.0f, false );
+	mixing_pointer ( made, 0.0f, 0.0f, false );
+	report.expect ( made.made.surfacing.problem == "the material gone.material cannot be read" && !surfacing_row ( made, "Rough" ), "a file that is not there says so in place of its rows" );
+	mixing_bench_close ( made );
+
+}
+
+void tests::surfacing_view_measures_up ( check& report ) {
+
+	mixing_bench made;
+	const float sizes [ 2 ] [ 2 ] = { { 1920.0f, 1080.0f }, { 1100.0f, 1000.0f } };
+
+	if ( !surfacing_bench ( report, made, "wet.material" ) )
+		return;
+
+	for ( const auto& size : sizes ) {
+
+		stock::writer said;
+		stock::text where = stock::writer ( ).add ( "at " ).number ( static_cast < int64_t > ( size [ 0 ] ) ).add ( ": " ).take ( );
+
+		surfacing_show ( made, size [ 0 ], size [ 1 ] );
+
+		int32_t notes = shell_audit_notes ( made.made, size [ 0 ], size [ 1 ], said );
+
+		report.expect ( notes == 0, stock::writer ( ).add ( where ).add ( notes == 0 ? "nothing is cut, overlaps or spills" : said.get ( ) ).take ( ).get ( ) );
+
+		const gui::context& ui = made.made.ui;
+		const gui::node* first = surfacing_row ( made, "Made from" );
+		float ends = 0.0f;
+		int32_t uneven = 0;
+		int32_t odd = 0;
+		int32_t off = 0;
+		int32_t rows = 0;
+
+		if ( !report.expect ( first != nullptr, "the rows are there" ) )
+			continue;
+
+		for ( const gui::node& row : ui.nodes ) {
+
+			if ( row.parent != first->parent || row.kind != gui::node_kind::BOX || row.fill == gui::tone::RAISED )
+				continue;
+
+			const gui::node& name = ui.nodes [ row.first ];
+			const gui::node& value = ui.nodes [ name.next ];
+			float end = 0.0f;
+
+			for ( int32_t part = row.first; part != NODES_NONE; part = ui.nodes [ part ].next ) {
+
+				const gui::node& each = ui.nodes [ part ];
+
+				off += each.height > 0.0f && stock::abs ( ( each.y + each.height * 0.5f ) - ( row.y + row.height * 0.5f ) ) > 0.5f ? 1 : 0;
+				end = each.x + each.width;
+
+			}
+
+			ends = rows == 0 ? end : ends;
+			uneven += row.x != first->x || end != ends || value.x != first->x + MATERIAL_VIEW_NAME + made.made.look.space_small ? 1 : 0;
+			odd += row.height != made.made.look.control_height ? 1 : 0;
+			rows++;
+
+		}
+
+		report.same ( rows, MATERIAL_FIELDS + 1, stock::writer ( ).add ( where ).add ( "one row for each part and one for the material it is made from" ).take ( ).get ( ) );
+		report.same ( uneven, 0, stock::writer ( ).add ( where ).add ( "names, values and the ends of rows line up" ).take ( ).get ( ) );
+		report.same ( odd, 0, stock::writer ( ).add ( where ).add ( "every row is one control tall" ).take ( ).get ( ) );
+		report.same ( off, 0, stock::writer ( ).add ( where ).add ( "what is in a row is centered on it" ).take ( ).get ( ) );
+
+	}
+
+	mixing_bench_close ( made );
+
+}
+
+void tests::surfacing_ships_what_a_material_names ( check& report ) {
+
+	mixing_bench made;
+	ship::ship_request asked;
+	ship::ship_result result;
+
+	if ( !surfacing_bench ( report, made, "" ) )
+		return;
+
+	build_write ( made.root, "stone.material", "lathe material 1\npicture \"grain.png\"\n" );
+	build_write ( made.root, "grain.png", "a picture" );
+	asked.content = made.root;
+	asked.out = stock::path_join ( made.folder, "out" );
+	os::folder_create ( asked.out );
+
+	bool shipped = ship::ship_files ( asked, stock::text ( "lathe scene 1\n@1 entity\n@1 material_3d.file \"wet.material\"\n" ), result );
+
+	report.expect ( shipped && os::file_exists ( stock::path_join ( asked.out, "wet.material" ) ) && os::file_exists ( stock::path_join ( asked.out, "stone.material" ) ) && os::file_exists ( stock::path_join ( asked.out, "grain.png" ) ), "a shipped game takes the material a scene names, the one that is made from and its picture" );
+	mixing_bench_close ( made );
+
+}
+
+void tests::surfacing_tests ( suite& into ) {
+
+	into.add ( "surfacing_actions_edit_the_file_and_undo", surfacing_actions_edit_the_file_and_undo );
+	into.add ( "surfacing_actions_refuse_what_would_break_it", surfacing_actions_refuse_what_would_break_it );
+	into.add ( "surfacing_view_drags_types_and_clears", surfacing_view_drags_types_and_clears );
+	into.add ( "surfacing_view_measures_up", surfacing_view_measures_up );
+	into.add ( "surfacing_ships_what_a_material_names", surfacing_ships_what_a_material_names );
+
+}

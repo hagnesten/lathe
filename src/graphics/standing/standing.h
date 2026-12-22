@@ -30,7 +30,7 @@ namespace graphics {
 		float up [ 3 ] = { };
 		float rough = 0.0f;
 		float forward [ 3 ] = { };
-		float unused = 0.0f;
+		float bumps = 0.0f;
 		float place [ 4 ] = { };
 		float rest [ 4 ] = { };
 		float color [ 4 ] = { };
@@ -79,7 +79,7 @@ namespace graphics {
 		gpu::buffer points;
 		gpu::buffer indices;
 		gpu::bind_set lamps;
-		gpu::bind_set material;
+		const stock::list < gpu::bind_set >* materials = nullptr;
 		const double* origin = nullptr;
 		const float* eye = nullptr;
 		float pixels_high = 0.0f;

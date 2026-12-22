@@ -150,7 +150,7 @@ void tests::solids_cuts_never_lose_what_shows ( check& report ) {
 	picked.fill ( kept.rooms, false );
 	stock::bytes_copy ( &both, view.view_projection, 64 );
 
-	for ( const auto& level : picks.found )
+	for ( const auto& level : picks.groups [ 0 ].found )
 		for ( const stock::list < uint32_t >& shape : level )
 			for ( uint32_t row : shape )
 				picked [ static_cast < int32_t > ( row ) ] = true;

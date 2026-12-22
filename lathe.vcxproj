@@ -295,6 +295,7 @@
     <ClCompile Include="src\graphics\instances\instances.cpp" />
     <ClCompile Include="src\graphics\lens\lens.cpp" />
     <ClCompile Include="src\graphics\lighting\lighting.cpp" />
+    <ClCompile Include="src\graphics\materials\materials.cpp" />
     <ClCompile Include="src\graphics\meshes\meshes.cpp" />
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
     <ClCompile Include="src\graphics\panels\panels.cpp" />
@@ -434,6 +435,7 @@
     <ClCompile Include="src\models\flesh\flesh.cpp" />
     <ClCompile Include="src\models\gltf\gltf.cpp" />
     <ClCompile Include="src\models\loading\loading.cpp" />
+    <ClCompile Include="src\models\materials\materials.cpp" />
     <ClCompile Include="src\models\model\model.cpp" />
     <ClCompile Include="src\models\obj\obj.cpp" />
     <ClCompile Include="src\navigation\building\heights\heights.cpp" />
@@ -1001,6 +1003,7 @@
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp" />
     <ClCompile Include="src\tests\marks_tests\marks_tests.cpp" />
     <ClCompile Include="src\tests\match_feed_tests\match_feed_tests.cpp" />
+    <ClCompile Include="src\tests\materials_tests\materials_tests.cpp" />
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp" />
     <ClCompile Include="src\tests\math_references\circular\circular.cpp" />
     <ClCompile Include="src\tests\math_references\growth\growth.cpp" />
@@ -1148,6 +1151,7 @@
     <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
     <ClCompile Include="src\tests\supplied_tests\supplied_tests.cpp" />
+    <ClCompile Include="src\tests\surfacing_tests\surfacing_tests.cpp" />
     <ClCompile Include="src\tests\surround_tests\surround_tests.cpp" />
     <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp" />
     <ClCompile Include="src\tests\tabbing_tests\tabbing_tests.cpp" />
@@ -1300,6 +1304,7 @@
     <ClCompile Include="src\workshop\stances\stances.cpp" />
     <ClCompile Include="src\workshop\starter\starter.cpp" />
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp" />
+    <ClCompile Include="src\workshop\surfacing\surfacing.cpp" />
     <ClCompile Include="src\workshop\takes\takes.cpp" />
     <ClCompile Include="src\workshop\targeting\targeting.cpp" />
     <ClCompile Include="src\workshop\templating\templating.cpp" />
@@ -1348,6 +1353,7 @@
     <ClCompile Include="src\workshop\views\layers\layers.cpp" />
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp" />
     <ClCompile Include="src\workshop\views\machine\machine.cpp" />
+    <ClCompile Include="src\workshop\views\material\material.cpp" />
     <ClCompile Include="src\workshop\views\mixer\mixer.cpp" />
     <ClCompile Include="src\workshop\views\morphs\morphs.cpp" />
     <ClCompile Include="src\workshop\views\motion\motion.cpp" />
@@ -1689,6 +1695,7 @@
     <ClInclude Include="src\graphics\instances\instances.h" />
     <ClInclude Include="src\graphics\lens\lens.h" />
     <ClInclude Include="src\graphics\lighting\lighting.h" />
+    <ClInclude Include="src\graphics\materials\materials.h" />
     <ClInclude Include="src\graphics\meshes\meshes.h" />
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
     <ClInclude Include="src\graphics\panels\panels.h" />
@@ -1830,6 +1837,7 @@
     <ClInclude Include="src\models\flesh\flesh.h" />
     <ClInclude Include="src\models\gltf\gltf.h" />
     <ClInclude Include="src\models\loading\loading.h" />
+    <ClInclude Include="src\models\materials\materials.h" />
     <ClInclude Include="src\models\model\model.h" />
     <ClInclude Include="src\models\obj\obj.h" />
     <ClInclude Include="src\navigation\building\heights\heights.h" />
@@ -2428,6 +2436,7 @@
     <ClInclude Include="src\tests\machining_tests\machining_tests.h" />
     <ClInclude Include="src\tests\marks_tests\marks_tests.h" />
     <ClInclude Include="src\tests\match_feed_tests\match_feed_tests.h" />
+    <ClInclude Include="src\tests\materials_tests\materials_tests.h" />
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h" />
     <ClInclude Include="src\tests\math_references\circular\circular.h" />
     <ClInclude Include="src\tests\math_references\growth\growth.h" />
@@ -2576,6 +2585,7 @@
     <ClInclude Include="src\tests\subtick_tests\subtick_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
     <ClInclude Include="src\tests\supplied_tests\supplied_tests.h" />
+    <ClInclude Include="src\tests\surfacing_tests\surfacing_tests.h" />
     <ClInclude Include="src\tests\surround_tests\surround_tests.h" />
     <ClInclude Include="src\tests\swaying_tests\swaying_tests.h" />
     <ClInclude Include="src\tests\tabbing_tests\tabbing_tests.h" />
@@ -2730,6 +2740,7 @@
     <ClInclude Include="src\workshop\stances\stances.h" />
     <ClInclude Include="src\workshop\starter\starter.h" />
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />
+    <ClInclude Include="src\workshop\surfacing\surfacing.h" />
     <ClInclude Include="src\workshop\takes\takes.h" />
     <ClInclude Include="src\workshop\targeting\targeting.h" />
     <ClInclude Include="src\workshop\templating\templating.h" />
@@ -2778,6 +2789,7 @@
     <ClInclude Include="src\workshop\views\layers\layers.h" />
     <ClInclude Include="src\workshop\views\leaving\leaving.h" />
     <ClInclude Include="src\workshop\views\machine\machine.h" />
+    <ClInclude Include="src\workshop\views\material\material.h" />
     <ClInclude Include="src\workshop\views\mixer\mixer.h" />
     <ClInclude Include="src\workshop\views\morphs\morphs.h" />
     <ClInclude Include="src\workshop\views\motion\motion.h" />

@@ -1,0 +1,92 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "stock/formats/lines/lines.h"
+
+#define MATERIAL_ENDING ".material"
+#define MATERIAL_BYTES_MOST 65536
+#define MATERIAL_PARENTS_MOST 16
+#define MATERIAL_PICTURES 5
+#define MATERIAL_CHOICES 3
+#define MATERIAL_FIELDS 17
+
+namespace models {
+
+	enum class material_blend : int32_t {
+
+		SOLID,
+		SEE_THROUGH,
+		ADD
+
+	};
+
+	enum class material_sides : int32_t {
+
+		FRONT,
+		BOTH
+
+	};
+
+	enum class material_kind : uint8_t {
+
+		NUMBER,
+		COLOR,
+		PICTURE,
+		CHOICE
+
+	};
+
+	struct material {
+
+		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float metal = 0.0f;
+		float rough = 0.5f;
+		float bump_scale = 1.0f;
+		float glow [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+		float glow_strength = 1.0f;
+		float shade_strength = 1.0f;
+		float tiling [ 2 ] = { 1.0f, 1.0f };
+		float offset [ 2 ] = { 0.0f, 0.0f };
+		float cutout = 0.0f;
+		material_blend blend = material_blend::SOLID;
+		material_sides sides = material_sides::FRONT;
+		stock::text pictures [ MATERIAL_PICTURES ];
+		stock::text from;
+		uint32_t set = 0;
+
+	};
+
+	struct material_field {
+
+		const char* name = nullptr;
+		material_kind kind = material_kind::NUMBER;
+		int32_t offset = 0;
+		int32_t count = 1;
+		float least = 0.0f;
+		float most = 0.0f;
+		const char* tip = nullptr;
+		const char* choices [ MATERIAL_CHOICES ] = { };
+
+	};
+
+	extern const material_field material_fields [ MATERIAL_FIELDS ];
+
+	bool material_is ( const stock::text& path );
+
+	int32_t material_field_find ( const char* name );
+
+	bool material_field_read ( const stock::lines_document& read, int32_t line, int32_t field, material& out );
+
+	void material_field_write ( const material& from, int32_t field, stock::lines_writer& out );
+
+	void material_field_copy ( const material& from, int32_t field, material& into );
+
+	bool material_parse ( const char* letters, int32_t size, material& out, stock::text& why );
+
+	stock::text material_text ( const material& from );
+
+	bool material_load ( const stock::text& root, const stock::text& path, material& out, stock::list < stock::text >& chain, stock::text& why );
+
+}

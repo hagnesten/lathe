@@ -84,6 +84,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.toning = &made.toning;
 	at.cutting = &made.cutting;
 	at.trying = &made.trying;
+	at.surfacing = &made.surfacing;
 	at.window_wanted = &made.window_wanted;
 	at.theme = &made.theme_mode;
 	at.folded = &made.folded_sections;

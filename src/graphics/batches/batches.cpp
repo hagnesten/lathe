@@ -48,6 +48,42 @@ int32_t graphics::batches_count ( const solid_batch& of ) {
 
 }
 
+int32_t graphics::batches_material ( solid_batch& of, stock::name path ) {
+
+	if ( of.materials.empty ( ) )
+		of.materials.push ( stock::name ( ) );
+
+	int32_t at = of.materials.find ( path );
+
+	if ( at >= 0 || of.materials.count ( ) >= BATCH_MATERIALS_MOST )
+		return stock::max ( at, 0 );
+
+	of.materials.push ( path );
+
+	return of.materials.count ( ) - 1;
+
+}
+
+const graphics::solid_block* graphics::batches_block ( const solid_batch& of, uint32_t row ) {
+
+	int32_t from = 0;
+	int32_t to = of.used;
+
+	while ( to - from > 1 ) {
+
+		int32_t middle = ( from + to ) / 2;
+
+		if ( static_cast < uint32_t > ( of.blocks [ middle ].first ) <= row )
+			from = middle;
+		else
+			to = middle;
+
+	}
+
+	return &of.blocks [ from ];
+
+}
+
 void graphics::batches_cut ( const float* matrix, const float* eye, float pixels_high, solid_cut& out ) {
 
 	const int32_t rows [ BATCH_PLANES ] = { 0, 0, 1, 1, 2, 2 };
@@ -100,9 +136,18 @@ int32_t graphics::batches_level ( const solid_cut& cut, solid shape, float radiu
 
 void graphics::batches_pick ( const solid_batch& from, const double* origin, const solid_cut& cut, solid_picks& out ) {
 
-	for ( int32_t level = 0; level < SOLIDS_LEVELS; level++ )
-		for ( int32_t shape = 0; shape < SOLIDS_COUNT; shape++ )
-			out.found [ level ] [ shape ].clear ( );
+	while ( out.groups.count ( ) < stock::max ( from.materials.count ( ), 1 ) )
+		out.groups.push ( solid_group ( ) );
+
+	for ( solid_group& group : out.groups ) {
+
+		group.total = 0;
+
+		for ( auto& level : group.found )
+			for ( stock::list < uint32_t >& found : level )
+				found.clear ( );
+
+	}
 
 	out.total = 0;
 
@@ -129,7 +174,10 @@ void graphics::batches_pick ( const solid_batch& from, const double* origin, con
 			float dz = z - cut.eye [ 2 ];
 			int32_t level = batches_level ( cut, spot.shape, spot.radius, stock::sqrt ( dx * dx + dy * dy + dz * dz ) );
 
-			out.found [ level ] [ static_cast < int32_t > ( spot.shape ) ].push ( static_cast < uint32_t > ( from.blocks [ b ].first + r ) );
+			solid_group& group = out.groups [ spot.material ];
+
+			group.found [ level ] [ static_cast < int32_t > ( spot.shape ) ].push ( static_cast < uint32_t > ( from.blocks [ b ].first + r ) );
+			group.total++;
 			out.total++;
 
 		}

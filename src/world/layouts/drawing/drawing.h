@@ -138,6 +138,13 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::material_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::material_3d, file, .asset = TYPES_ASSET_MATERIAL, .tip = "The .material file that says how the mesh or model looks" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::lens_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::lens_3d, bend, .least = -1.0, .most = 1.0, .tip = "Above 0 bulges the picture out, below pinches it in" ),

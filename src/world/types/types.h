@@ -18,7 +18,8 @@
 #define TYPES_ASSET_RIG 9
 #define TYPES_ASSET_ROVE 10
 #define TYPES_ASSET_STANCES 11
-#define TYPES_ASSET_KINDS 12
+#define TYPES_ASSET_MATERIAL 12
+#define TYPES_ASSET_KINDS 13
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
 #define TYPES_LIGHT_SUN 0u
@@ -224,6 +225,7 @@ namespace world {
 		int32_t exposure_3d = TYPES_NONE;
 		int32_t grading_3d = TYPES_NONE;
 		int32_t lens_3d = TYPES_NONE;
+		int32_t material_3d = TYPES_NONE;
 		int32_t sky_3d = TYPES_NONE;
 		int32_t sprite_3d = TYPES_NONE;
 		int32_t sound_3d = TYPES_NONE;

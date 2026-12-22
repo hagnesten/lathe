@@ -44,17 +44,17 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tuint at = pick.row * 6u;\n"
 	"\tfloat4 across = standing_rows [ at ];\n"
 	"\tfloat4 up = standing_rows [ at + 1u ];\n"
-	"\tfloat3 forward = standing_rows [ at + 2u ].xyz;\n"
+	"\tfloat4 forward = standing_rows [ at + 2u ];\n"
 	"\tfloat3 origin = float3 ( mesh_camera.sun.w, mesh_camera.sun_color.w, mesh_camera.ambient.w );\n"
 	"\tfloat3 place = ( standing_rows [ at + 3u ].xyz - origin ) + standing_rows [ at + 4u ].xyz;\n"
-	"\tfloat3 world = across.xyz * point.position.x + up.xyz * point.position.y + forward * point.position.z + place;\n"
+	"\tfloat3 world = across.xyz * point.position.x + up.xyz * point.position.y + forward.xyz * point.position.z + place;\n"
 	"\tout.position = mesh_camera.view_projection * float4 ( world, 1 );\n"
-	"\tout.normal = across.xyz * point.normal.x + up.xyz * point.normal.y + forward * point.normal.z;\n"
+	"\tout.normal = across.xyz * point.normal.x + up.xyz * point.normal.y + forward.xyz * point.normal.z;\n"
 	"\tout.world = world;\n"
 	"\tout.color = standing_rows [ at + 5u ];\n"
 	"\tout.uv = point.uv;\n"
-	"\tout.finish = float4 ( across.w, up.w, 0, 0 );\n"
-	"\tout.tangent = float4 ( across.xyz * point.tangent.x + up.xyz * point.tangent.y + forward * point.tangent.z, point.tangent.w );\n"
+	"\tout.finish = float4 ( across.w, up.w, forward.w, 0 );\n"
+	"\tout.tangent = float4 ( across.xyz * point.tangent.x + up.xyz * point.tangent.y + forward.xyz * point.tangent.z, point.tangent.w );\n"
 	"\tout.glow = float4 ( 0, 0, 0, 0 );\n"
 	"\treturn out;\n"
 	"}";
@@ -275,6 +275,7 @@ void graphics::standing_row_write ( const solid_spot& spot, const solid_look& lo
 	stock::bytes_copy ( out.color, look.color, 16 );
 	out.metal = look.metal;
 	out.rough = look.rough;
+	out.bumps = spot.material > 0 ? 1.0f : 0.0f;
 
 	for ( int32_t i = 0; i < 3; i++ ) {
 
@@ -409,25 +410,36 @@ bool graphics::standing_draw ( standing_state& state, gpu::commands list, const 
 
 	}
 
-	bool fine = gpu::pipeline_set ( list, view.shadow ? state.shadow : sampling_take ( state.on, state.mesh, view.samples ) ) && gpu::draw_data ( list, data, size ) && ( view.shadow || gpu::bind_set_use ( list, 1, view.lamps ) ) && gpu::bind_set_use ( list, 2, view.material ) && gpu::bind_set_use ( list, 3, store->set );
+	bool fine = gpu::pipeline_set ( list, view.shadow ? state.shadow : sampling_take ( state.on, state.mesh, view.samples ) ) && gpu::draw_data ( list, data, size ) && ( view.shadow || gpu::bind_set_use ( list, 1, view.lamps ) ) && gpu::bind_set_use ( list, 3, store->set );
 	int32_t first = 0;
 
 	fine = fine && gpu::vertices_set ( list, 0, view.points, 0 ) && gpu::vertices_set ( list, 1, state.indices.buffer, offset ) && gpu::indices_set ( list, view.indices, 0, true );
 
-	for ( int32_t level = 0; fine && level < SOLIDS_LEVELS; level++ ) {
+	for ( int32_t m = 0; fine && m < picks.groups.count ( ); m++ ) {
 
-		for ( int32_t shape = 0; fine && shape < SOLIDS_COUNT; shape++ ) {
+		const solid_group& group = picks.groups [ m ];
 
-			const stock::list < uint32_t >& found = picks.found [ level ] [ shape ];
-			const solid_range& range = view.solids->ranges [ level ] [ shape ];
+		if ( group.total == 0 || !( *view.materials ) [ m ].value )
+			continue;
 
-			if ( found.empty ( ) )
-				continue;
+		fine = gpu::bind_set_use ( list, 2, ( *view.materials ) [ m ] );
 
-			stock::bytes_copy ( into + static_cast < int64_t > ( first ) * 4, found.data ( ), static_cast < int64_t > ( found.count ( ) ) * 4 );
-			fine = gpu::draw_indexed ( list, range.index_count, found.count ( ), range.first_index, 0, first );
-			first += found.count ( );
-			state.draws++;
+		for ( int32_t level = 0; fine && level < SOLIDS_LEVELS; level++ ) {
+
+			for ( int32_t shape = 0; fine && shape < SOLIDS_COUNT; shape++ ) {
+
+				const stock::list < uint32_t >& found = group.found [ level ] [ shape ];
+				const solid_range& range = view.solids->ranges [ level ] [ shape ];
+
+				if ( found.empty ( ) )
+					continue;
+
+				stock::bytes_copy ( into + static_cast < int64_t > ( first ) * 4, found.data ( ), static_cast < int64_t > ( found.count ( ) ) * 4 );
+				fine = gpu::draw_indexed ( list, range.index_count, found.count ( ), range.first_index, 0, first );
+				first += found.count ( );
+				state.draws++;
+
+			}
 
 		}
 

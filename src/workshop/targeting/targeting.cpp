@@ -1,10 +1,11 @@
 #include "workshop/targeting/targeting.h"
+#include "world/types/types.h"
 #include "stock/formats/lines/lines.h"
 #include "world/types/types.h"
 
 const char* workshop::targeting_asset_name ( int32_t asset ) {
 
-	const char* names [ TYPES_ASSET_KINDS ] = { "file", "picture", "model", "sound", "font", "map", "color table", "machine", "ragdoll", "rig", "rove", "stances" };
+	const char* names [ TYPES_ASSET_KINDS ] = { "file", "picture", "model", "sound", "font", "map", "color table", "machine", "ragdoll", "rig", "rove", "stances", "material" };
 
 	return asset >= 0 && asset < TYPES_ASSET_KINDS ? names [ asset ] : names [ 0 ];
 

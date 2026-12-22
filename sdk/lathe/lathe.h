@@ -417,6 +417,12 @@ namespace lathe {
 
 	};
 
+	struct material_3d {
+
+		text file;
+
+	};
+
 	struct lens_3d {
 
 		float bend = 0.0f;

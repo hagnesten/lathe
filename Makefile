@@ -301,6 +301,7 @@ SOURCES = \
 	src/graphics/instances/instances.cpp \
 	src/graphics/lens/lens.cpp \
 	src/graphics/lighting/lighting.cpp \
+	src/graphics/materials/materials.cpp \
 	src/graphics/meshes/meshes.cpp \
 	src/graphics/offscreen/offscreen.cpp \
 	src/graphics/panels/panels.cpp \
@@ -440,6 +441,7 @@ SOURCES = \
 	src/models/flesh/flesh.cpp \
 	src/models/gltf/gltf.cpp \
 	src/models/loading/loading.cpp \
+	src/models/materials/materials.cpp \
 	src/models/model/model.cpp \
 	src/models/obj/obj.cpp \
 	src/navigation/building/heights/heights.cpp \
@@ -1033,6 +1035,7 @@ SOURCES = \
 	src/tests/machining_tests/machining_tests.cpp \
 	src/tests/marks_tests/marks_tests.cpp \
 	src/tests/match_feed_tests/match_feed_tests.cpp \
+	src/tests/materials_tests/materials_tests.cpp \
 	src/tests/math_functions_tests/math_functions_tests.cpp \
 	src/tests/math_references/circular/circular.cpp \
 	src/tests/math_references/growth/growth.cpp \
@@ -1180,6 +1183,7 @@ SOURCES = \
 	src/tests/subtick_tests/subtick_tests.cpp \
 	src/tests/suite/suite.cpp \
 	src/tests/supplied_tests/supplied_tests.cpp \
+	src/tests/surfacing_tests/surfacing_tests.cpp \
 	src/tests/surround_tests/surround_tests.cpp \
 	src/tests/swaying_tests/swaying_tests.cpp \
 	src/tests/tabbing_tests/tabbing_tests.cpp \
@@ -1332,6 +1336,7 @@ SOURCES = \
 	src/workshop/stances/stances.cpp \
 	src/workshop/starter/starter.cpp \
 	src/workshop/suggesting/suggesting.cpp \
+	src/workshop/surfacing/surfacing.cpp \
 	src/workshop/takes/takes.cpp \
 	src/workshop/targeting/targeting.cpp \
 	src/workshop/templating/templating.cpp \
@@ -1380,6 +1385,7 @@ SOURCES = \
 	src/workshop/views/layers/layers.cpp \
 	src/workshop/views/leaving/leaving.cpp \
 	src/workshop/views/machine/machine.cpp \
+	src/workshop/views/material/material.cpp \
 	src/workshop/views/mixer/mixer.cpp \
 	src/workshop/views/morphs/morphs.cpp \
 	src/workshop/views/motion/motion.cpp \
@@ -1721,6 +1727,7 @@ HEADERS = \
 	src/graphics/instances/instances.h \
 	src/graphics/lens/lens.h \
 	src/graphics/lighting/lighting.h \
+	src/graphics/materials/materials.h \
 	src/graphics/meshes/meshes.h \
 	src/graphics/offscreen/offscreen.h \
 	src/graphics/panels/panels.h \
@@ -1862,6 +1869,7 @@ HEADERS = \
 	src/models/flesh/flesh.h \
 	src/models/gltf/gltf.h \
 	src/models/loading/loading.h \
+	src/models/materials/materials.h \
 	src/models/model/model.h \
 	src/models/obj/obj.h \
 	src/navigation/building/heights/heights.h \
@@ -2473,6 +2481,7 @@ HEADERS = \
 	src/tests/machining_tests/machining_tests.h \
 	src/tests/marks_tests/marks_tests.h \
 	src/tests/match_feed_tests/match_feed_tests.h \
+	src/tests/materials_tests/materials_tests.h \
 	src/tests/math_functions_tests/math_functions_tests.h \
 	src/tests/math_references/circular/circular.h \
 	src/tests/math_references/growth/growth.h \
@@ -2621,6 +2630,7 @@ HEADERS = \
 	src/tests/subtick_tests/subtick_tests.h \
 	src/tests/suite/suite.h \
 	src/tests/supplied_tests/supplied_tests.h \
+	src/tests/surfacing_tests/surfacing_tests.h \
 	src/tests/surround_tests/surround_tests.h \
 	src/tests/swaying_tests/swaying_tests.h \
 	src/tests/tabbing_tests/tabbing_tests.h \
@@ -2775,6 +2785,7 @@ HEADERS = \
 	src/workshop/stances/stances.h \
 	src/workshop/starter/starter.h \
 	src/workshop/suggesting/suggesting.h \
+	src/workshop/surfacing/surfacing.h \
 	src/workshop/takes/takes.h \
 	src/workshop/targeting/targeting.h \
 	src/workshop/templating/templating.h \
@@ -2823,6 +2834,7 @@ HEADERS = \
 	src/workshop/views/layers/layers.h \
 	src/workshop/views/leaving/leaving.h \
 	src/workshop/views/machine/machine.h \
+	src/workshop/views/material/material.h \
 	src/workshop/views/mixer/mixer.h \
 	src/workshop/views/morphs/morphs.h \
 	src/workshop/views/motion/motion.h \

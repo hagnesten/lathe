@@ -118,7 +118,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::echoes_3d, echoes_3d ),
 	ROWS_TYPE ( lathe::echo_point_3d, echo_point_3d ),
 	ROWS_TYPE ( lathe::ambience_3d, ambience_3d ),
-	ROWS_TYPE ( lathe::ambience_layer_3d, ambience_layer_3d )
+	ROWS_TYPE ( lathe::ambience_layer_3d, ambience_layer_3d ),
+	ROWS_TYPE ( lathe::material_3d, material_3d )
 
 };
 

@@ -14,12 +14,13 @@
 #include "graphics/standing/standing.h"
 #include "graphics/skinning/skinning.h"
 #include "graphics/reliefs/reliefs.h"
+#include "graphics/materials/materials.h"
 #include "models/model/model.h"
 #include "models/flesh/flesh.h"
 #include "image/picture/picture.h"
 
 #define MESH_INSTANCE_BYTES 112
-#define MESH_MATERIAL_PICTURES 5
+#define MESH_MATERIAL_PICTURES MATERIAL_PICTURES
 #define MESH_DRAW_DATA 128
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 64
@@ -102,6 +103,7 @@ namespace graphics {
 		float glow [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		bool casts = true;
 		stock::name file;
+		stock::name material;
 		stock::name picture;
 		float cutout = 0.0f;
 		stock::name bumps;
@@ -159,6 +161,7 @@ namespace graphics {
 	struct mesh_shadow_set {
 
 		uint32_t texture = 0;
+		uint32_t values = 0;
 		gpu::bind_set set;
 
 	};
@@ -227,7 +230,17 @@ namespace graphics {
 	struct mesh_material_set {
 
 		uint32_t pictures [ MESH_MATERIAL_PICTURES ] = { };
+		uint32_t values = 0;
 		gpu::bind_set set;
+
+	};
+
+	struct mesh_part_look {
+
+		gpu::bind_set set;
+		float color [ 4 ] = { };
+		float surface [ 4 ] = { };
+		float glow [ 4 ] = { };
 
 	};
 
@@ -239,9 +252,10 @@ namespace graphics {
 		gpu::bind_layout layouts [ 4 ];
 		int32_t samples = 0;
 		sampled_pipeline opaque;
-		sampled_pipeline glass;
-		sampled_pipeline shine;
-		stock::list < int32_t > blended;
+		sampled_pipeline glass [ 2 ];
+		sampled_pipeline shine [ 2 ];
+		stock::list < const mesh_item* > blended;
+		stock::list < mesh_item > blended_kept;
 		stock::list < float > blended_far;
 		gpu::shader line_vertex;
 		gpu::shader line_pixel;
@@ -259,6 +273,7 @@ namespace graphics {
 		int32_t lamp_shadow_binding = 0;
 		int32_t shadow_picture_binding = 0;
 		int32_t shadow_picture_filter_binding = 0;
+		int32_t shadow_values_binding = 0;
 		stock::list < mesh_shadow_set > shadow_sets;
 		stock::list < mesh_picture_slot > picture_files;
 		gpu::shader sky_vertex;
@@ -304,8 +319,12 @@ namespace graphics {
 		gpu::sampler picture_filter;
 		bool white_filled = false;
 		stock::list < mesh_material_set > materials;
+		stock::list < material_slot > looks;
+		stock::list < gpu::bind_set > kept_looks;
+		gpu::buffer plain_values;
 		int32_t material_bindings [ MESH_MATERIAL_PICTURES ] = { };
 		int32_t picture_filter_binding = 0;
+		int32_t values_binding = 0;
 		int32_t lamp_binding = 0;
 		int32_t shadow_binding = 0;
 		int32_t shadow_filter_binding = 0;
@@ -342,11 +361,19 @@ namespace graphics {
 
 	bool meshes_files_upload ( mesh_drawer& drawer, gpu::commands list );
 
-	bool meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only );
+	void meshes_instance_write ( const float* placed, const float* color, const float* surface, const float* glow, uint8_t* into );
+
+	bool meshes_file_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only, int32_t blend, int32_t& slot );
+
+	bool meshes_part_look ( mesh_drawer& drawer, const mesh_model_slot& file, const models::model_part& part, const mesh_item& item, bool casters_only, mesh_part_look& out );
+
+	bool meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only, int32_t blend );
 
 	gpu::bind_set meshes_lamp_set ( mesh_drawer& drawer, int64_t offset );
 
-	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, const gpu::texture* pictures );
+	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, const gpu::texture* pictures, gpu::buffer values );
+
+	gpu::bind_set meshes_plain_set ( mesh_drawer& drawer, bool casters_only );
 
 	gpu::texture meshes_file_picture ( const mesh_model_slot& file, int32_t index, gpu::texture fallback );
 
@@ -364,7 +391,7 @@ namespace graphics {
 
 	bool meshes_item_points ( mesh_drawer& drawer, int32_t slot, const mesh_item& item, bool bound, gpu::buffer& buffer, int64_t& offset );
 
-	bool meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, const float* constants, int32_t constants_size, gpu::bind_set lamps, const mesh_item* items, int32_t count, bool casters_only );
+	bool meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, const float* constants, int32_t constants_size, gpu::bind_set lamps, const mesh_item* items, int32_t count, bool casters_only, int32_t blend );
 
 	void meshes_point_write ( const models::model_vertex& vertex, float* out );
 
@@ -378,9 +405,15 @@ namespace graphics {
 
 	bool meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only );
 
-	bool meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, const float* constants, gpu::bind_set lamps, const float* eye, const mesh_item* items, int32_t count );
+	gpu::bind_set meshes_item_set ( mesh_drawer& drawer, const mesh_item& item, bool casters_only );
 
-	void meshes_blended_order ( mesh_drawer& drawer, const float* eye, const mesh_item* items, int32_t count );
+	bool meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, const float* constants, gpu::bind_set lamps, const float* eye, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count );
+
+	bool meshes_draw_alike ( const mesh_item& a, const mesh_item& b );
+
+	void meshes_blended_kept ( mesh_drawer& drawer, const double* origin, const solid_batch& standing );
+
+	void meshes_blended_order ( mesh_drawer& drawer, const float* eye, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count );
 
 	bool meshes_file_shows ( const mesh_model_slot& file, int32_t image );
 

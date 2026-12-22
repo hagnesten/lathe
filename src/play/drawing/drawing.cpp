@@ -1011,26 +1011,24 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
 			world::entity one = chunk.ids [ r ];
-			world::store_handle handle;
+			lathe::model_3d model;
+			lathe::mesh_3d mesh;
+			lathe::material_3d material;
 			graphics::mesh_item item;
 
-			if ( !world::world_shown ( in, one ) )
+			world::cells_read ( in, one, in.types.model_3d, model );
+			item.file = stock::name ( world::cells_text ( in, model.path ) );
+
+			if ( item.file.empty ( ) || !world::world_shown ( in, one ) )
 				continue;
 
-			stock::bytes_copy ( &handle, world::world_read ( in, one, in.types.model_3d ), 8 );
+			if ( world::cells_read ( in, one, in.types.mesh_3d, mesh ) )
+				gpu::format_srgb_light ( &mesh.color.x, item.color );
 
-			const char* path = world::store_text ( in.data, handle );
-
-			if ( !path || !path [ 0 ] )
-				continue;
-
-			if ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) )
-				stock::bytes_copy ( item.color, world::world_read ( in, one, in.types.mesh_3d ) + 4, 16 );
-
-			gpu::format_srgb_light ( item.color, item.color );
+			if ( world::cells_read ( in, one, in.types.material_3d, material ) )
+				item.material = stock::name ( world::cells_text ( in, material.file ) );
 
 			drawing_item_place ( in, one, origin, item );
-			item.file = stock::name ( path );
 			drawing_clip_read ( in, one, item );
 			characters_drawn ( in, one, item );
 

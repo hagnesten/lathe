@@ -1,0 +1,467 @@
+#include "tests/materials_tests/materials_tests.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "tests/gpu_tests/gpu_tests.h"
+#include "graphics/offscreen/offscreen.h"
+#include "image/tga/tga.h"
+#include "models/materials/materials.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "play/solids/solids.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
+#include "stock/math/matrices/matrices.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/math/transforms/transforms.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+bool tests::materials_begin ( check& report, materials_case& one ) {
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+
+		one.light.sun [ c ] = c == 2 ? -1.0f : 0.0f;
+		one.light.sun_color [ c ] = 1.0f;
+		one.light.ambient [ c ] = 0.0f;
+
+	}
+
+	one.light.output = MESH_OUTPUT_ALBEDO;
+
+	return report.expect ( os::folder_temp_make ( "lathe-materials", one.root ) == os::file_error::NONE, "a folder for the materials is made" );
+
+}
+
+bool tests::materials_write ( const materials_case& one, const char* name, const char* words ) {
+
+	return os::file_replace ( stock::path_join ( one.root, name ), words, stock::length ( words ) ) == os::file_error::NONE;
+
+}
+
+bool tests::materials_picture ( const materials_case& one, const char* name, const char* order, const uint8_t* a, const uint8_t* b ) {
+
+	image::picture made;
+	stock::list < uint8_t > file;
+
+	made.create ( 4, 1, image::layout::RGBA8 );
+
+	for ( int32_t x = 0; x < 4; x++ )
+		stock::bytes_copy ( made.row ( 0 ) + x * 4, order [ x ] == 'a' ? a : b, 4 );
+
+	return image::tga_write ( made, file ) && os::file_replace ( stock::path_join ( one.root, name ), file.data ( ), file.count ( ) ) == os::file_error::NONE;
+
+}
+
+graphics::mesh_item tests::materials_pane ( const char* material, float across, float away ) {
+
+	graphics::mesh_item made;
+	stock::matrix4 place = stock::translation ( { 0.0f, 0.0f, away } ) * stock::scaling ( { across, across, 0.01f } );
+
+	stock::bytes_copy ( made.model, &place, 64 );
+	made.material = stock::name ( material );
+
+	return made;
+
+}
+
+void tests::materials_kept ( world::world& in, const char* material, float away, const float* color ) {
+
+	const int32_t types [ 4 ] = { in.types.position, in.types.scale, in.types.mesh_3d, in.types.material_3d };
+	const double place [ 3 ] = { 0.0, 0.0, away };
+	const float scale [ 3 ] = { 2.0f, 2.0f, 0.01f };
+	world::entity one = world::world_create_with ( in, types, 4 );
+	world::store_handle named;
+
+	world::store_text_set ( in.data, named, material );
+	stock::bytes_copy ( world::world_write ( in, one, in.types.position ), place, 24 );
+	stock::bytes_copy ( world::world_write ( in, one, in.types.scale ), scale, 12 );
+	stock::bytes_copy ( world::world_write ( in, one, in.types.mesh_3d ) + 4, color, 16 );
+	stock::bytes_copy ( world::world_write ( in, one, in.types.material_3d ), &named, 8 );
+
+}
+
+bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	materials_case& one = *static_cast < materials_case* > ( given );
+	graphics::scene_view view;
+	stock::matrix4 both = stock::perspective ( 2.0f * stock::atan ( 1.0f / 3.0f ), 1.0f, 0.1f, 100.0f ) * stock::look_at ( { 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
+
+	paint.content_root = one.root;
+
+	if ( one.frame > 0 && one.later && ( !materials_write ( one, "one.material", one.later ) || graphics::canvas_reload ( paint, stock::path_join ( one.root, "one.material" ) ) != 1 ) )
+		return false;
+
+	one.frame++;
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	view.eye [ 2 ] = 3.0f;
+	view.light = one.light;
+	view.items = one.items;
+	view.standing = one.kept.used > 0 ? &one.kept : nullptr;
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, MATERIALS_TEST_SIZE, MATERIALS_TEST_SIZE );
+
+}
+
+bool tests::materials_draw ( check& report, gpu::device on, materials_case& one, stock::list < uint8_t >& pixels, int32_t frames ) {
+
+	stock::text why;
+
+	one.frame = 0;
+
+	bool drawn = graphics::offscreen_draw ( on, MATERIALS_TEST_SIZE, MATERIALS_TEST_SIZE, nullptr, materials_fill, &one, pixels, why, frames );
+
+	return report.expect ( drawn && pixels.count ( ) == MATERIALS_TEST_SIZE * MATERIALS_TEST_SIZE * 4, why.empty ( ) ? "the materials are drawn" : why.get ( ) );
+
+}
+
+bool tests::materials_near ( const stock::list < uint8_t >& pixels, int32_t x, int32_t red, int32_t green, int32_t blue, int32_t off ) {
+
+	const uint8_t* at = pixels.data ( ) + ( MATERIALS_TEST_SIZE / 2 * MATERIALS_TEST_SIZE + x ) * 4;
+
+	return stock::abs ( at [ 0 ] - red ) <= off && stock::abs ( at [ 1 ] - green ) <= off && stock::abs ( at [ 2 ] - blue ) <= off;
+
+}
+
+int32_t tests::materials_apart ( const stock::list < uint8_t >& a, const stock::list < uint8_t >& b ) {
+
+	int32_t worst = a.count ( ) == b.count ( ) ? 0 : 255;
+
+	for ( int32_t i = 0; worst < 255 && i < a.count ( ); i++ )
+		worst = stock::max ( worst, stock::abs ( static_cast < int32_t > ( a [ i ] ) - static_cast < int32_t > ( b [ i ] ) ) );
+
+	return worst;
+
+}
+
+void tests::materials_say_a_pixel ( const stock::list < uint8_t >& pixels, int32_t x, stock::writer& said ) {
+
+	const uint8_t* at = pixels.data ( ) + ( MATERIALS_TEST_SIZE / 2 * MATERIALS_TEST_SIZE + x ) * 4;
+
+	said.add ( " (" ).number ( at [ 0 ] ).letter ( ' ' ).number ( at [ 1 ] ).letter ( ' ' ).number ( at [ 2 ] ).letter ( ')' );
+
+}
+
+void tests::materials_files_read_and_write_the_same ( check& report ) {
+
+	const char* words = "lathe material 1\nfrom \"stone.material\"\ncolor 0.5 0.25 1.0 0.75\npicture \"wall.png\"\nmetal 0.25\nrough 0.75\nfinish \"wear.png\"\nbumps \"dents.png\"\nbump_scale -2.0\nglow 1.0 0.5 0.0 1.0\nglow_strength 12.0\nglow_picture \"lamps.png\"\nshade \"corners.png\"\nshade_strength 0.5\ntiling 4.0 2.0\noffset 0.25 -0.5\ncutout 0.125\nblend see_through\nsides both\n";
+	models::material made;
+	stock::text why;
+
+	report.expect ( models::material_parse ( words, stock::length ( words ), made, why ) && models::material_text ( made ) == words, why.empty ( ) ? "a material with every value reads and writes back word for word" : why.get ( ) );
+	report.expect ( made.set == ( 1u << MATERIAL_FIELDS ) - 1 && made.tiling [ 1 ] == 2.0f && made.offset [ 1 ] == -0.5f && made.blend == models::material_blend::SEE_THROUGH && made.pictures [ 3 ] == "lamps.png", "and its values land where they belong" );
+
+	const char* few = "lathe material 1\nrough 7\n";
+
+	report.expect ( models::material_parse ( few, stock::length ( few ), made, why ) && made.rough == 1.0f && made.color [ 0 ] == 1.0f && made.set == 1u << models::material_field_find ( "rough" ), "a value past its limit is held to it and the rest stay as they come" );
+
+	const char* wrong [ 4 ] = { "lathe material 1\nmetal 1\nshiny 1\n", "lathe material 1\ntiling 4\n", "lathe material 1\nblend glassy\n", "metal 1\n" };
+	const char* reasons [ 4 ] = { "line 3: shiny is not part of a material", "line 2: tiling has the wrong values", "line 2: blend has the wrong values", "it does not start with lathe material 1" };
+
+	for ( int32_t i = 0; i < 4; i++ )
+		report.expect ( !models::material_parse ( wrong [ i ], stock::length ( wrong [ i ] ), made, why ) && why == reasons [ i ], reasons [ i ] );
+
+}
+
+void tests::materials_take_what_they_leave_out_from_another ( check& report ) {
+
+	materials_case one;
+	models::material made;
+	stock::list < stock::text > files;
+	stock::text why;
+
+	if ( !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_write ( one, "base.material", "lathe material 1\ncolor 1 0 0 1\nmetal 1\nrough 0.2\n" ) && materials_write ( one, "worn.material", "lathe material 1\nfrom \"base.material\"\nrough 0.9\n" ) && materials_write ( one, "blue.material", "lathe material 1\nfrom \"worn.material\"\ncolor 0 0 1 1\n" ) && materials_write ( one, "ring.material", "lathe material 1\nfrom \"other.material\"\n" ) && materials_write ( one, "other.material", "lathe material 1\nfrom \"ring.material\"\n" ) && materials_write ( one, "lost.material", "lathe material 1\nfrom \"nowhere.material\"\n" );
+
+	report.expect ( written && models::material_load ( one.root, "blue.material", made, files, why ) && made.color [ 2 ] == 1.0f && made.color [ 0 ] == 0.0f && made.rough == 0.9f && made.metal == 1.0f && files.count ( ) == 3, "a material two steps down has its own color, the middle one's rough and the first one's metal" );
+	files.clear ( );
+	report.expect ( !models::material_load ( one.root, "ring.material", made, files, why ) && why == "ring.material is made from itself", "a ring of materials is refused by name" );
+	files.clear ( );
+	report.expect ( !models::material_load ( one.root, "lost.material", made, files, why ) && why == "the material nowhere.material cannot be read", "and a missing one is named" );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::materials_repeat_color_and_glow ( check& report ) {
+
+	materials_case one;
+	const uint8_t red [ 4 ] = { 255, 0, 0, 255 };
+	const uint8_t green [ 4 ] = { 0, 255, 0, 255 };
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_picture ( one, "halves.tga", "aabb", red, green ) && materials_write ( one, "one.material", "lathe material 1\npicture \"halves.tga\"\ncolor 0.5 1 1 1\nglow 0 0 0.5 1\nglow_strength 2\ntiling 2 1\n" );
+
+	one.items.push ( materials_pane ( "one.material", 2.0f, 0.0f ) );
+
+	if ( report.expect ( written, "the material and its picture are written" ) && materials_draw ( report, on, one, pixels ) ) {
+
+		stock::writer said;
+
+		said.add ( "a red and green picture tinted to half red shows twice across, with twice half a blue as glow, 175 in blue:" );
+		materials_say_a_pixel ( pixels, 8, said );
+		materials_say_a_pixel ( pixels, 24, said );
+		materials_say_a_pixel ( pixels, 40, said );
+		materials_say_a_pixel ( pixels, 56, said );
+		report.expect ( materials_near ( pixels, 8, 128, 0, 175, 12 ) && materials_near ( pixels, 24, 0, 255, 175, 12 ) && materials_near ( pixels, 40, 128, 0, 175, 12 ) && materials_near ( pixels, 56, 0, 255, 175, 12 ), said.get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::materials_look_the_same_on_every_mesh ( check& report ) {
+
+	materials_case one;
+	world::world game;
+	const float tint [ 4 ] = { 0.5f, 1.0f, 1.0f, 1.0f };
+	const char* square = "v -0.5 -0.5 0\nv 0.5 -0.5 0\nv 0.5 0.5 0\nv -0.5 0.5 0\nvn 0 0 1\nf 1//1 2//1 3//1 4//1\n";
+	stock::list < uint8_t > plain;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_write ( one, "one.material", "lathe material 1\ncolor 1 0.5 0.25 1\nmetal 0.3\nrough 0.4\n" ) && materials_write ( one, "square.obj", square );
+
+	one.light.output = MESH_OUTPUT_LIT;
+	one.items.push ( materials_pane ( "", 2.0f, 0.0f ) );
+	one.items [ 0 ].metal = 0.3f;
+	one.items [ 0 ].rough = 0.4f;
+	one.items [ 0 ].color [ 0 ] = 0.2140411f;
+	one.items [ 0 ].color [ 1 ] = 0.2140411f;
+	one.items [ 0 ].color [ 2 ] = 0.0508761f;
+
+	if ( report.expect ( written, "the material and a square are written" ) && materials_draw ( report, on, one, plain ) ) {
+
+		one.items [ 0 ] = materials_pane ( "one.material", 2.0f, 0.0f );
+		one.items [ 0 ].metal = 1.0f;
+		one.items [ 0 ].rough = 1.0f;
+		one.items [ 0 ].color [ 0 ] = 0.2140411f;
+
+		bool drawn = materials_draw ( report, on, one, pixels );
+
+
+		report.expect ( drawn && plain [ ( MATERIALS_TEST_SIZE / 2 * MATERIALS_TEST_SIZE + 32 ) * 4 ] > 60 && materials_apart ( plain, pixels ) <= 1, "a mesh with a material looks as one with the same color, metal and rough of its own" );
+		one.items [ 0 ].file = stock::name ( "square.obj" );
+		drawn = materials_draw ( report, on, one, pixels );
+		report.expect ( drawn && materials_apart ( plain, pixels ) <= 2, "so does a model file wearing it" );
+		one.items.clear ( );
+		world::world_start ( game );
+		materials_kept ( game, "one.material", 0.0f, tint );
+		play::solids_gather ( game, one.kept );
+		drawn = materials_draw ( report, on, one, pixels );
+		report.expect ( drawn && materials_apart ( plain, pixels ) <= 1, "and a mesh of the world, with its own tint over it" );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::materials_see_through_mix_from_the_back ( check& report ) {
+
+	materials_case one;
+	world::world game;
+	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_write ( one, "red.material", "lathe material 1\ncolor 1 0 0 0.5\nblend see_through\n" ) && materials_write ( one, "green.material", "lathe material 1\ncolor 0 1 0 0.5\nblend see_through\n" ) && materials_write ( one, "light.material", "lathe material 1\ncolor 0 0 1 0.25\nblend add\n" ) && materials_write ( one, "both.material", "lathe material 1\ncolor 0 0 0 0.5\nblend see_through\nsides both\n" );
+
+	world::world_start ( game );
+	materials_kept ( game, "red.material", 0.2f, white );
+	materials_kept ( game, "green.material", -0.2f, white );
+	play::solids_gather ( game, one.kept );
+
+	if ( report.expect ( written, "the see-through materials are written" ) && materials_draw ( report, on, one, pixels ) ) {
+
+		stock::writer said;
+
+		said.add ( "a half see-through red pane over a green one gives half the red and a quarter of the green, 188 and 137, though it is first in the world:" );
+		materials_say_a_pixel ( pixels, 32, said );
+		report.expect ( materials_near ( pixels, 32, 188, 137, 0, 2 ), said.get ( ) );
+		one.items.push ( materials_pane ( "both.material", 1.0f, 1.0f ) );
+
+		if ( materials_draw ( report, on, one, pixels ) ) {
+
+			said = stock::writer ( );
+			said.add ( "a black pane that shows both its sides halves them twice, once for each, to 100 and 71:" );
+			materials_say_a_pixel ( pixels, 32, said );
+			report.expect ( materials_near ( pixels, 32, 99, 71, 0, 2 ), said.get ( ) );
+
+		}
+
+		one.items.clear ( );
+		materials_kept ( game, "light.material", 0.4f, white );
+		play::solids_gather ( game, one.kept );
+
+		if ( materials_draw ( report, on, one, pixels ) ) {
+
+			said = stock::writer ( );
+			said.add ( "an added blue one in front takes nothing away and gives a quarter of its blue:" );
+			materials_say_a_pixel ( pixels, 32, said );
+			report.expect ( materials_near ( pixels, 32, 188, 137, 137, 2 ), said.get ( ) );
+
+		}
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::materials_cut_holes_in_shadows_too ( check& report ) {
+
+	materials_case one;
+	world::world game;
+	const uint8_t clear [ 4 ] = { 255, 255, 255, 0 };
+	const uint8_t white [ 4 ] = { 255, 255, 255, 255 };
+	const float tint [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_picture ( one, "window.tga", "abba", white, clear ) && materials_write ( one, "one.material", "lathe material 1\npicture \"window.tga\"\ncutout 0.5\n" );
+
+	one.light.output = MESH_OUTPUT_LIT;
+	one.light.sun [ 0 ] = -0.3f;
+	one.light.sun_shadows = true;
+	one.light.shadow_reach = 10.0f;
+	one.light.rings = 1;
+	one.items.push ( materials_pane ( "", 4.0f, -1.0f ) );
+	one.items.push ( materials_pane ( "one.material", 2.0f, 0.0f ) );
+
+	for ( int32_t k = 0; k < 2 && report.expect ( written, "the cut material is written" ); k++ ) {
+
+		if ( k == 1 ) {
+
+			one.items.pop ( );
+			world::world_start ( game );
+			materials_kept ( game, "one.material", 0.0f, tint );
+			play::solids_gather ( game, one.kept );
+
+		}
+
+		if ( !materials_draw ( report, on, one, pixels ) )
+			break;
+
+		stock::writer said;
+
+		said.add ( k == 0 ? "through a window cut in a pane, the wall is lit where the sun comes in and dark behind the pane's right side:" : "the same from a kept mesh:" );
+		materials_say_a_pixel ( pixels, 26, said );
+		materials_say_a_pixel ( pixels, 42, said );
+
+		const uint8_t* row = pixels.data ( ) + MATERIALS_TEST_SIZE / 2 * MATERIALS_TEST_SIZE * 4;
+
+		report.expect ( row [ 26 * 4 ] > 200 && row [ 42 * 4 ] < 10 && row [ 58 * 4 ] > 200, said.get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::materials_change_when_their_file_does ( check& report ) {
+
+	materials_case one;
+	world::world game;
+	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_write ( one, "one.material", "lathe material 1\ncolor 1 0 0 1\n" ) && materials_write ( one, "child.material", "lathe material 1\nfrom \"one.material\"\nglow 0 0 1 1\n" );
+
+	one.later = "lathe material 1\ncolor 0 1 0 1\n";
+	world::world_start ( game );
+	materials_kept ( game, "child.material", 0.0f, white );
+	play::solids_gather ( game, one.kept );
+
+	if ( report.expect ( written, "a material and one made from it are written" ) && materials_draw ( report, on, one, pixels, 2 ) ) {
+
+		stock::writer said;
+
+		said.add ( "a mesh wearing the second turns from red to green when the first one's file changes, and keeps its own glow:" );
+		materials_say_a_pixel ( pixels, 32, said );
+		report.expect ( materials_near ( pixels, 32, 0, 255, 255, 1 ), said.get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::materials_match_on_the_graphics_card ( check& report ) {
+
+	materials_case one;
+	gpu_session session;
+	const uint8_t left [ 4 ] = { 200, 60, 20, 255 };
+	const uint8_t right [ 4 ] = { 90, 160, 220, 255 };
+	stock::list < uint8_t > plain;
+	stock::list < uint8_t > pixels;
+
+	if ( !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_picture ( one, "halves.tga", "aabb", left, right ) && materials_write ( one, "one.material", "lathe material 1\npicture \"halves.tga\"\nmetal 0.4\nrough 0.3\nglow 0.2 0.1 0 1\ntiling 3 1\noffset 0.2 0\n" );
+
+	one.light.output = MESH_OUTPUT_LIT;
+	one.items.push ( materials_pane ( "one.material", 1.6f, 0.0f ) );
+	one.items [ 0 ].shape = graphics::solid::SPHERE;
+
+	gpu::device on = reference_device_open ( report );
+	bool drawn = written && gpu::device_valid ( on ) && materials_draw ( report, on, one, plain );
+
+	gpu::device_close ( on );
+
+	if ( drawn && gpu_begin ( "materials_match_on_the_graphics_card", report, session ) ) {
+
+		drawn = materials_draw ( report, session.device, one, pixels );
+		gpu_end ( session );
+
+		int32_t apart = 0;
+
+		for ( int32_t i = 0; drawn && i < plain.count ( ); i++ )
+			apart += stock::abs ( static_cast < int32_t > ( plain [ i ] ) - static_cast < int32_t > ( pixels [ i ] ) ) > 2 ? 1 : 0;
+
+		stock::writer said;
+
+		said.add ( "a tiled, shining and glowing material gives the same picture on the graphics card: " ).number ( apart ).add ( " of " ).number ( plain.count ( ) ).add ( " values more than 2 apart" );
+		report.expect ( drawn && apart < plain.count ( ) / 200, said.get ( ) );
+
+	}
+
+	os::folder_remove_tree ( one.root );
+
+}
+
+void tests::materials_tests ( suite& into ) {
+
+	into.add ( "materials_files_read_and_write_the_same", materials_files_read_and_write_the_same );
+	into.add ( "materials_take_what_they_leave_out_from_another", materials_take_what_they_leave_out_from_another );
+	into.add ( "materials_repeat_color_and_glow", materials_repeat_color_and_glow );
+	into.add ( "materials_look_the_same_on_every_mesh", materials_look_the_same_on_every_mesh );
+	into.add ( "materials_see_through_mix_from_the_back", materials_see_through_mix_from_the_back );
+	into.add ( "materials_cut_holes_in_shadows_too", materials_cut_holes_in_shadows_too );
+	into.add ( "materials_change_when_their_file_does", materials_change_when_their_file_does );
+	into.add ( "materials_match_on_the_graphics_card", materials_match_on_the_graphics_card );
+
+}

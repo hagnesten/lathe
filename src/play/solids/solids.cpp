@@ -1,4 +1,5 @@
 #include "play/solids/solids.h"
+#include "world/cells/cells.h"
 #include "world/links/smoothing/smoothing.h"
 #include "sdk/lathe/lathe.h"
 #include "gpu/formats/formats.h"
@@ -31,8 +32,12 @@ int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
 		const world::table_chunk& place = rows.chunks [ chunk.chunk ];
 		bool child = world::table_column_of ( rows, in.types.parent ) != TABLE_NO_COLUMN;
 		bool flat = world::table_column_of ( rows, in.types.position_2d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.rotation_2d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.scale_2d ) != TABLE_NO_COLUMN;
+		int32_t material = world::table_column_of ( rows, in.types.material_3d );
 		uint32_t stamp = place.edits [ world::table_column_of ( rows, in.types.mesh_3d ) ];
 		bool recent = false;
+
+		if ( material != TABLE_NO_COLUMN )
+			stamp += place.edits [ material ];
 
 		if ( child ) {
 
@@ -54,7 +59,7 @@ int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
 		if ( !in.shown && !moving && !block.moving && block.source == place.serial && block.stamp == stamp )
 			continue;
 
-		solids_fill ( in, chunk, !child && !flat, block );
+		solids_fill ( in, chunk, !child && !flat, kept, block );
 		block.source = in.shown ? 0 : place.serial;
 		block.stamp = stamp;
 		block.change = graphics::batches_change ( );
@@ -126,10 +131,24 @@ world::placed_transform play::solids_place ( const world::world& in, const world
 
 }
 
-void play::solids_fill ( const world::world& in, const world::query_chunk& chunk, bool plain, graphics::solid_block& out ) {
+void play::solids_material ( const world::world& in, const lathe::material_3d& from, graphics::solid_batch& kept, graphics::solid_spot& spot, graphics::solid_look& look ) {
+
+	const char* file = world::cells_text ( in, from.file );
+
+	if ( !file [ 0 ] )
+		return;
+
+	spot.material = static_cast < int16_t > ( graphics::batches_material ( kept, stock::name ( file ) ) );
+	look.metal = 1.0f;
+	look.rough = 1.0f;
+
+}
+
+void play::solids_fill ( const world::world& in, const world::query_chunk& chunk, bool plain, graphics::solid_batch& kept, graphics::solid_block& out ) {
 
 	const world::table& rows = in.tables [ chunk.table_index ];
 	const lathe::mesh_3d* meshes = reinterpret_cast < const lathe::mesh_3d* > ( world::table_cell ( rows, chunk.chunk, 0, world::table_column_of ( rows, in.types.mesh_3d ) ) );
+	int32_t material = world::table_column_of ( rows, in.types.material_3d );
 	float shown [ 4 ] = { };
 	float light [ 4 ] = { };
 
@@ -173,6 +192,10 @@ void play::solids_fill ( const world::world& in, const world::query_chunk& chunk
 		stock::bytes_copy ( look.color, light, 16 );
 		look.metal = meshes [ r ].metal;
 		look.rough = meshes [ r ].rough;
+
+		if ( material != TABLE_NO_COLUMN )
+			solids_material ( in, *reinterpret_cast < const lathe::material_3d* > ( world::table_cell ( rows, chunk.chunk, r, material ) ), kept, spot, look );
+
 		out.spots.push ( spot );
 		out.looks.push ( look );
 

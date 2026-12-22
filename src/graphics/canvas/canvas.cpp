@@ -523,6 +523,16 @@ int32_t graphics::canvas_reload ( canvas& paint, const stock::text& path ) {
 
 }
 
+void graphics::canvas_material ( canvas& paint, stock::name path, const models::material& look ) {
+
+	if ( !paint.meshes_tried )
+		return;
+
+	paint.meshes.content_root = paint.content_root;
+	materials_show ( paint.meshes, path, look );
+
+}
+
 bool graphics::canvas_live_picture ( canvas& paint, const stock::text& key, int32_t width, int32_t height, const uint8_t* rgba, uint64_t version, float x, float y, float shown_width, float shown_height ) {
 
 	int32_t at = pictures_live ( paint.pictures, paint.on, key, width, height, rgba, version );
@@ -832,6 +842,8 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 			if ( !item.file.empty ( ) )
 				meshes_file ( paint.meshes, item.file );
 
+			materials_file ( paint.meshes, item.material );
+
 			meshes_picture_file ( paint.meshes, item.picture );
 			meshes_picture_file ( paint.meshes, item.bumps, false );
 			meshes_picture_file ( paint.meshes, item.depths, false );
@@ -840,13 +852,19 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		meshes_picture_file ( paint.meshes, paint.scenes [ s ].view.post.dirt );
 
+		if ( paint.scenes [ s ].view.standing )
+			for ( stock::name path : paint.scenes [ s ].view.standing->materials )
+				materials_file ( paint.meshes, path );
+
 	}
+
+	materials_gather ( paint.meshes );
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ )
 		if ( paint.scenes [ s ].view.light.sky && !paint.scenes [ s ].view.light.sky_picture.empty ( ) )
 			skies_load ( paint.meshes, list, paint.scenes [ s ].view.light.sky_picture );
 
-	fine = fine && meshes_files_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list );
+	fine = fine && materials_upload ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list );
 
 	for ( int32_t s = 0; fine && s < paint.scene_count; s++ ) {
 

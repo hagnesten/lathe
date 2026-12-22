@@ -206,6 +206,19 @@ bool graphics::skinning_begin ( skin_state& state, gpu::device on, gpu::shader p
 	desc.depth_compare = gpu::compare::GREATER_EQUAL;
 	desc.name = "skinned meshes";
 	state.mesh.desc = desc;
+	desc.depth_write = false;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		desc.culling = i == 0 ? gpu::cull::BACK : gpu::cull::NONE;
+		desc.blends [ 0 ] = gpu::blend_alpha ( );
+		desc.name = "skinned glass";
+		state.glass [ i ].desc = desc;
+		desc.blends [ 0 ] = gpu::blend_shine ( );
+		desc.name = "skinned shine";
+		state.shine [ i ].desc = desc;
+
+	}
 
 	return true;
 
@@ -277,6 +290,14 @@ void graphics::skinning_end ( skin_state& state ) {
 		gpu::bind_set_destroy ( state.on, one.set );
 
 	sampling_drop ( state.on, state.mesh );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		sampling_drop ( state.on, state.glass [ i ] );
+		sampling_drop ( state.on, state.shine [ i ] );
+
+	}
+
 	gpu::pipeline_destroy ( state.on, state.shadow );
 	gpu::shader_destroy ( state.on, state.vertex );
 	gpu::shader_destroy ( state.on, state.shadow_vertex );

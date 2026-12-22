@@ -42,6 +42,7 @@
 #include "workshop/toning/toning.h"
 #include "workshop/cutting/cutting.h"
 #include "workshop/trying/trying.h"
+#include "workshop/surfacing/surfacing.h"
 #include "workshop/referencing/referencing.h"
 #include "workshop/versioning/versioning.h"
 #include "workshop/recovering/recovering.h"
@@ -397,6 +398,7 @@ namespace workshop {
 		roving_sheet roving;
 		stock::list < uint64_t > shaped;
 		stock::text stance;
+		surfacing_sheet surfacing;
 		mixing_sheet mixing;
 		turning_state turning;
 		previewing_state previewing;

@@ -70,7 +70,7 @@ namespace graphics {
 
 	void reliefs_end ( mesh_drawer& drawer );
 
-	gpu::bind_set reliefs_set ( mesh_drawer& drawer, gpu::bind_layout layout, const int32_t* bindings, const gpu::texture* pictures, int32_t count, int32_t filter_binding, gpu::sampler filter );
+	gpu::bind_set reliefs_set ( mesh_drawer& drawer, gpu::bind_layout layout, const int32_t* bindings, const gpu::texture* pictures, int32_t count, int32_t filter_binding, gpu::sampler filter, gpu::buffer values );
 
 	bool reliefs_pick ( mesh_drawer& drawer, const mesh_item* items, int32_t count, bool casters_only );
 

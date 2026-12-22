@@ -143,6 +143,7 @@
 #include "tests/machining_tests/machining_tests.h"
 #include "tests/marks_tests/marks_tests.h"
 #include "tests/match_feed_tests/match_feed_tests.h"
+#include "tests/materials_tests/materials_tests.h"
 #include "tests/math_functions_tests/math_functions_tests.h"
 #include "tests/math_scalar_tests/math_scalar_tests.h"
 #include "tests/math_space_tests/math_space_tests.h"
@@ -279,6 +280,7 @@
 #include "tests/strides_tests/strides_tests.h"
 #include "tests/subtick_tests/subtick_tests.h"
 #include "tests/supplied_tests/supplied_tests.h"
+#include "tests/surfacing_tests/surfacing_tests.h"
 #include "tests/surround_tests/surround_tests.h"
 #include "tests/swaying_tests/swaying_tests.h"
 #include "tests/tabbing_tests/tabbing_tests.h"
@@ -472,6 +474,7 @@ void tests::areas_add ( suite& into ) {
 	machining_tests ( into );
 	marks_tests ( into );
 	match_feed_tests ( into );
+	materials_tests ( into );
 	math_functions_tests ( into );
 	math_scalar_tests ( into );
 	math_space_tests ( into );
@@ -608,6 +611,7 @@ void tests::areas_add ( suite& into ) {
 	strides_tests ( into );
 	subtick_tests ( into );
 	supplied_tests ( into );
+	surfacing_tests ( into );
 	surround_tests ( into );
 	swaying_tests ( into );
 	tabbing_tests ( into );

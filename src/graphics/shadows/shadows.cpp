@@ -33,6 +33,12 @@ constinit const char* const graphics::shadows_source =
 	"\n"
 	"[material] texture2d shadow_picture;\n"
 	"[material] sampler shadow_picture_filter;\n"
+	"[material] uniform shadow_material {\n"
+	"\tfloat4 color;\n"
+	"\tfloat4 surface;\n"
+	"\tfloat4 glow;\n"
+	"\tfloat4 tiling;\n"
+	"}\n"
 	"\n"
 	"struct shadow_to_pixel {\n"
 	"\tfloat4 position : position;\n"
@@ -56,8 +62,10 @@ constinit const char* const graphics::shadows_source =
 	"}\n"
 	"\n"
 	"pixel float4 shadow_pixel ( shadow_to_pixel from ) {\n"
-	"\tif ( from.cut > 0 ) {\n"
-	"\t\tif ( sample ( shadow_picture, shadow_picture_filter, from.uv ).a * from.alpha < from.cut )\n"
+	"\tfloat cut = max ( from.cut, shadow_material.surface.w );\n"
+	"\tif ( cut > 0 ) {\n"
+	"\t\tfloat2 uv = from.uv * shadow_material.tiling.xy + shadow_material.tiling.zw;\n"
+	"\t\tif ( sample ( shadow_picture, shadow_picture_filter, uv ).a * from.alpha * shadow_material.color.a < cut )\n"
 	"\t\t\tdiscard;\n"
 	"\t}\n"
 	"\tif ( shadow_camera.eye.w > 0 )\n"
@@ -92,6 +100,7 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 
 	drawer.shadow_picture_binding = shaders_binding ( pixel_code.reflect, "shadow_picture" );
 	drawer.shadow_picture_filter_binding = shaders_binding ( pixel_code.reflect, "shadow_picture_filter" );
+	drawer.shadow_values_binding = shaders_binding ( pixel_code.reflect, "shadow_material" );
 	desc.vertex = drawer.shadow_vertex;
 	desc.pixel = drawer.shadow_pixel;
 	desc.layout_count = 3;
@@ -263,17 +272,17 @@ uint64_t graphics::shadows_matrix ( const mesh_light& light, int32_t ring, float
 
 uint64_t graphics::shadows_key ( const mesh_drawer& drawer, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
-	uint64_t key = stock::hash_of ( standing ? standing->change : 0 );
+	uint64_t key = stock::hash_of ( standing ? standing->change + ( standing->materials.count ( ) > 1 ? drawer.loads : 0 ) : 0 );
 	bool any = false;
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
 		const mesh_item& item = items [ i ];
 
-		if ( !item.casts || item.blend != MESH_BLEND_OPAQUE )
+		if ( !item.casts || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE )
 			continue;
 
-		const uint64_t looks [ 7 ] = { reinterpret_cast < uint64_t > ( item.file.at ), reinterpret_cast < uint64_t > ( item.picture.at ), meshes_pose_key ( item ), stock::float_bits ( item.cutout ), stock::float_bits ( item.color [ 3 ] ), item.others ? 1ull : 0ull, stock::hash_bytes ( item.materials.data ( ), static_cast < int64_t > ( item.materials.count ( ) ) * static_cast < int64_t > ( sizeof ( stock::name ) ), 0 ) };
+		const uint64_t looks [ 8 ] = { reinterpret_cast < uint64_t > ( item.material.at ), reinterpret_cast < uint64_t > ( item.file.at ), reinterpret_cast < uint64_t > ( item.picture.at ), meshes_pose_key ( item ), stock::float_bits ( item.cutout ), stock::float_bits ( item.color [ 3 ] ), item.others ? 1ull : 0ull, stock::hash_bytes ( item.materials.data ( ), static_cast < int64_t > ( item.materials.count ( ) ) * static_cast < int64_t > ( sizeof ( stock::name ) ), 0 ) };
 
 		key = stock::hash_bytes ( item.model, 64, stock::hash_bytes ( looks, sizeof ( looks ), key + static_cast < uint64_t > ( item.shape ) ) );
 		any = true;
@@ -360,14 +369,14 @@ bool graphics::shadows_tile ( mesh_drawer& drawer, gpu::commands list, const sha
 bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count ) {
 
 	float data [ MESH_SHADOW_DRAW_DATA / 4 ] = { };
-	gpu::bind_set plain = shadows_material ( drawer, drawer.white );
+	gpu::bind_set plain = meshes_plain_set ( drawer, true );
 
 	stock::bytes_copy ( data, matrix, 64 );
 
 	if ( eye )
 		stock::bytes_copy ( data + 16, eye, 16 );
 
-	bool fine = plain.value;
+	bool fine = plain.value && ( !standing || materials_sets ( drawer, *standing, true, drawer.kept_looks ) );
 
 	if ( fine && standing ) {
 
@@ -377,7 +386,7 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 		kept.solids = &drawer.solids;
 		kept.points = drawer.points;
 		kept.indices = drawer.indices;
-		kept.material = plain;
+		kept.materials = &drawer.kept_looks;
 		kept.origin = origin;
 		kept.eye = data + 16;
 		kept.pixels_high = pixels_high;
@@ -388,14 +397,14 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 
 	fine = fine && gpu::pipeline_set ( list, drawer.shadow_pipeline ) && gpu::draw_data ( list, data, MESH_SHADOW_DRAW_DATA ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
-	return fine && meshes_draw_solids ( drawer, list, items, count, true ) && meshes_draw_files ( drawer, list, items, count, true ) && meshes_draw_pictures ( drawer, list, items, count, true ) && reliefs_shadow ( drawer, list, data, items, count ) && meshes_draw_skinned ( drawer, list, data, MESH_SHADOW_DRAW_DATA, gpu::bind_set ( ), items, count, true );
+	return fine && meshes_draw_solids ( drawer, list, items, count, true ) && meshes_draw_files ( drawer, list, items, count, true, MESH_BLEND_OPAQUE ) && meshes_draw_pictures ( drawer, list, items, count, true ) && reliefs_shadow ( drawer, list, data, items, count ) && meshes_draw_skinned ( drawer, list, data, MESH_SHADOW_DRAW_DATA, gpu::bind_set ( ), items, count, true, MESH_BLEND_OPAQUE );
 
 }
 
-gpu::bind_set graphics::shadows_material ( mesh_drawer& drawer, gpu::texture picture ) {
+gpu::bind_set graphics::shadows_material ( mesh_drawer& drawer, gpu::texture picture, gpu::buffer values ) {
 
 	for ( const mesh_shadow_set& one : drawer.shadow_sets )
-		if ( one.texture == picture.value )
+		if ( one.texture == picture.value && one.values == values.value )
 			return one.set;
 
 	if ( drawer.shadow_sets.count ( ) >= MESH_SHADOW_SETS_MOST ) {
@@ -407,15 +416,19 @@ gpu::bind_set graphics::shadows_material ( mesh_drawer& drawer, gpu::texture pic
 
 	}
 
-	gpu::bind_item items [ 2 ];
+	gpu::bind_item items [ 3 ];
 	mesh_shadow_set made;
 
 	items [ 0 ].slot = drawer.shadow_picture_binding;
 	items [ 0 ].picture = gpu::texture_view ( drawer.on, picture );
 	items [ 1 ].slot = drawer.shadow_picture_filter_binding;
 	items [ 1 ].filter = drawer.picture_filter;
+	items [ 2 ].slot = drawer.shadow_values_binding;
+	items [ 2 ].data = values;
+	items [ 2 ].size = MATERIALS_VALUE_BYTES;
 	made.texture = picture.value;
-	made.set = gpu::bind_set_make ( drawer.on, drawer.shadow_layouts [ 2 ], items, 2 );
+	made.values = values.value;
+	made.set = gpu::bind_set_make ( drawer.on, drawer.shadow_layouts [ 2 ], items, 3 );
 
 	if ( made.set.value )
 		drawer.shadow_sets.push ( made );
