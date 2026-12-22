@@ -7,6 +7,7 @@
 #include "play/shaping/shaping.h"
 #include "play/striding/striding.h"
 #include "play/tying/tying.h"
+#include "play/sloshing/sloshing.h"
 #include "play/swaying/swaying.h"
 #include "play/ragdolling/ragdolling.h"
 #include "play/stepping/stepping.h"
@@ -119,6 +120,7 @@ void play::animating_tick ( world::system_context& context ) {
 	swaying_tick ( in, static_cast < float > ( step ) );
 	ragdolling_tick ( in, static_cast < float > ( step ) );
 	stepping_tick ( in );
+	sloshing_tick ( in, static_cast < float > ( step ) );
 
 }
 

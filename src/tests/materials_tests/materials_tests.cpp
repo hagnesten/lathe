@@ -91,7 +91,7 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 
 	materials_case& one = *static_cast < materials_case* > ( given );
 	graphics::scene_view view;
-	stock::matrix4 both = stock::perspective ( 2.0f * stock::atan ( 1.0f / 3.0f ), 1.0f, 0.1f, 100.0f ) * stock::look_at ( { 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 both = stock::perspective ( 2.0f * stock::atan ( 1.0f / 3.0f ), 1.0f, 0.1f, 100.0f ) * stock::look_at ( one.eye, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
 
 	paint.content_root = one.root;
 
@@ -100,7 +100,7 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 
 	one.frame++;
 	stock::bytes_copy ( view.view_projection, &both, 64 );
-	view.eye [ 2 ] = 3.0f;
+	stock::bytes_copy ( view.eye, &one.eye, 12 );
 	view.light = one.light;
 	view.items = one.items;
 	view.shared = one.shared;
@@ -820,7 +820,7 @@ void tests::materials_say_what_is_wrong_with_code ( check& report ) {
 
 	for ( const auto& code : codes ) {
 
-		bool fine = materials_write ( one, "code.shade", code [ 0 ] ) && graphics::paints_compile ( one.root, stock::text ( "code.shade" ), false, read );
+		bool fine = materials_write ( one, "code.shade", code [ 0 ] ) && graphics::paints_compile ( one.root, stock::text ( "code.shade" ), false, false, read );
 
 		report.expect ( !fine && read.problem.starts ( code [ 1 ] ), read.problem.get ( ) );
 

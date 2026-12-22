@@ -946,6 +946,9 @@
     <Filter Include="src\graphics\lighting">
       <UniqueIdentifier>{C21C11DB-6450-93F1-017D-0C5D97720F65}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\liquids">
+      <UniqueIdentifier>{6BDA7957-3552-6FED-3AE4-4CE678F9DB60}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\lobes">
       <UniqueIdentifier>{57FF63E0-BA55-9169-65CD-A046F19CD14D}</UniqueIdentifier>
     </Filter>
@@ -2154,6 +2157,9 @@
     </Filter>
     <Filter Include="src\play\shelf">
       <UniqueIdentifier>{B0963FC3-3236-FDA0-AE71-922B32A4D8C2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\sloshing">
+      <UniqueIdentifier>{D955B133-5EED-CDE2-3278-F95574967C81}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\solids">
       <UniqueIdentifier>{EC66C5C3-FEF2-D370-3AFB-31CF024F535A}</UniqueIdentifier>
@@ -3429,6 +3435,9 @@
     </Filter>
     <Filter Include="src\tests\linux_program_tests">
       <UniqueIdentifier>{DB09BA4D-87EC-A909-21C1-94EE4655B26F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\liquids_tests">
+      <UniqueIdentifier>{68B03AEE-8C7D-0A4B-EFCF-DC376B3978A9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\list_tests">
       <UniqueIdentifier>{1404A580-36E1-AE63-9B89-A8175DC7640D}</UniqueIdentifier>
@@ -5586,6 +5595,9 @@
     <ClCompile Include="src\graphics\lighting\lighting.cpp">
       <Filter>src\graphics\lighting</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\liquids\liquids.cpp">
+      <Filter>src\graphics\liquids</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\lobes\lobes.cpp">
       <Filter>src\graphics\lobes</Filter>
     </ClCompile>
@@ -6578,6 +6590,9 @@
     </ClCompile>
     <ClCompile Include="src\play\shelf\shelf.cpp">
       <Filter>src\play\shelf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\sloshing\sloshing.cpp">
+      <Filter>src\play\sloshing</Filter>
     </ClCompile>
     <ClCompile Include="src\play\solids\solids.cpp">
       <Filter>src\play\solids</Filter>
@@ -7703,6 +7718,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\linux_program_tests\linux_program_tests.cpp">
       <Filter>src\tests\linux_program_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\liquids_tests\liquids_tests.cpp">
+      <Filter>src\tests\liquids_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\list_tests\list_tests.cpp">
       <Filter>src\tests\list_tests</Filter>
@@ -9800,6 +9818,9 @@
     <ClInclude Include="src\graphics\lighting\lighting.h">
       <Filter>src\graphics\lighting</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\liquids\liquids.h">
+      <Filter>src\graphics\liquids</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\lobes\lobes.h">
       <Filter>src\graphics\lobes</Filter>
     </ClInclude>
@@ -10852,6 +10873,9 @@
     </ClInclude>
     <ClInclude Include="src\play\shelf\shelf.h">
       <Filter>src\play\shelf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\sloshing\sloshing.h">
+      <Filter>src\play\sloshing</Filter>
     </ClInclude>
     <ClInclude Include="src\play\solids\solids.h">
       <Filter>src\play\solids</Filter>
@@ -12016,6 +12040,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\linux_program_tests\linux_program_tests.h">
       <Filter>src\tests\linux_program_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\liquids_tests\liquids_tests.h">
+      <Filter>src\tests\liquids_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\list_tests\list_tests.h">
       <Filter>src\tests\list_tests</Filter>

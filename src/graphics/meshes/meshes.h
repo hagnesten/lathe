@@ -16,11 +16,12 @@
 #include "graphics/skinning/skinning.h"
 #include "graphics/reliefs/reliefs.h"
 #include "graphics/materials/materials.h"
+#include "graphics/liquids/liquids.h"
 #include "models/model/model.h"
 #include "models/flesh/flesh.h"
 #include "image/picture/picture.h"
 
-#define MESH_INSTANCE_BYTES 128
+#define MESH_INSTANCE_BYTES 160
 #define MESH_DRAW_DATA 128
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 64
@@ -125,12 +126,32 @@ namespace graphics {
 		stock::list < float > weights;
 		stock::list < stock::name > materials;
 		bool others = false;
+		bool liquid = false;
+		float fill = 0.0f;
+		float lean [ 2 ] = { };
+		float top [ 4 ] = { };
 
 	};
+
+	struct mesh_instance {
+
+		float model [ 16 ] = { };
+		float color [ 4 ] = { };
+		float surface [ 4 ] = { };
+		float glow [ 4 ] = { };
+		float own [ 4 ] = { };
+		float fill [ 4 ] = { };
+		float top [ 4 ] = { };
+
+	};
+
+	static_assert ( sizeof ( mesh_instance ) == MESH_INSTANCE_BYTES, "the shaders read ten float4 of an instance" );
 
 	struct mesh_model_slot {
 
 		stock::name path;
+		float low [ 3 ] = { };
+		float high [ 3 ] = { };
 		gpu::buffer points;
 		gpu::buffer indices;
 		stock::list < models::model_part > parts;
@@ -331,6 +352,7 @@ namespace graphics {
 		stock::list < gpu::pipeline > kept_pipelines;
 		stock::list < models::material_shared > shared;
 		stock::list < paint_slot > paints;
+		stock::list < liquid_look > liquids;
 		stock::list < uint8_t > paint_bytes;
 		uint64_t paint_versions = 0;
 		int32_t painting = -1;
@@ -374,7 +396,11 @@ namespace graphics {
 
 	bool meshes_files_upload ( mesh_drawer& drawer, gpu::commands list );
 
-	void meshes_instance_write ( const float* placed, const float* color, const float* surface, const float* glow, const float* own, uint8_t* into );
+	mesh_instance meshes_instance ( const mesh_item& from );
+
+	bool meshes_apart ( const mesh_item& item );
+
+	bool meshes_paint ( mesh_drawer& drawer, gpu::commands list, const mesh_item& item );
 
 	bool meshes_file_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only, int32_t blend, int32_t& slot );
 

@@ -38,6 +38,8 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tfloat4 tangent;\n"
 	"\tfloat4 glow;\n"
 	"\tfloat4 own;\n"
+	"\tfloat4 fill;\n"
+	"\tfloat4 top;\n"
 	"}\n"
 	"\n"
 	"vertex mesh_to_pixel standing_vertex ( standing_point point, standing_pick pick ) {\n"
@@ -60,6 +62,8 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tout.tangent = float4 ( across.xyz * point.tangent.x + up.xyz * point.tangent.y + forward.xyz * point.tangent.z, point.tangent.w );\n"
 	"\tout.glow = float4 ( 0, 0, 0, 0 );\n"
 	"\tout.own = standing_rows [ at + 6u ];\n"
+	"\tout.fill = float4 ( 0, 0, 0, 0 );\n"
+	"\tout.top = float4 ( 0, 0, 0, 0 );\n"
 	"\treturn out;\n"
 	"}";
 
@@ -90,6 +94,7 @@ constinit const char* const graphics::standing_shadow_source =
 	"\tfloat2 uv;\n"
 	"\tfloat cut;\n"
 	"\tfloat alpha;\n"
+	"\tfloat over;\n"
 	"}\n"
 	"\n"
 	"vertex shadow_to_pixel standing_shadow_vertex ( standing_point point, standing_pick pick ) {\n"
@@ -103,6 +108,7 @@ constinit const char* const graphics::standing_shadow_source =
 	"\tout.uv = point.uv;\n"
 	"\tout.cut = 0;\n"
 	"\tout.alpha = 1;\n"
+	"\tout.over = 0;\n"
 	"\treturn out;\n"
 	"}";
 

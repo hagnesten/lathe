@@ -82,7 +82,7 @@ namespace graphics {
 
 	bool paints_learn ( paint_program& into );
 
-	bool paints_compile ( const stock::text& root, const stock::text& code, bool layered, paint_program& out );
+	bool paints_compile ( const stock::text& root, const stock::text& code, bool layered, bool liquid, paint_program& out );
 
 	int32_t paints_file ( mesh_drawer& drawer, const models::material& look );
 

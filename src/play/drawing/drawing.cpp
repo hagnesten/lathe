@@ -1,6 +1,7 @@
 #include "play/drawing/drawing.h"
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
+#include "play/sloshing/sloshing.h"
 #include "play/solids/solids.h"
 #include "play/animating/animating.h"
 #include "play/characters/characters.h"
@@ -750,6 +751,7 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 	solids_gather ( in, kept.standing );
 	out.standing = &kept.standing;
 	drawing_files_gather ( in, eye.place, out.items );
+	sloshing_gather ( in, eye.place, out.items );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, out.items );
 
@@ -1015,7 +1017,6 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 			world::entity one = chunk.ids [ r ];
 			lathe::model_3d model;
 			lathe::mesh_3d mesh;
-			lathe::material_3d material;
 			graphics::mesh_item item;
 
 			world::cells_read ( in, one, in.types.model_3d, model );
@@ -1027,13 +1028,7 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 			if ( world::cells_read ( in, one, in.types.mesh_3d, mesh ) )
 				gpu::format_srgb_light ( &mesh.color.x, item.color );
 
-			if ( world::cells_read ( in, one, in.types.material_3d, material ) ) {
-
-				item.material = stock::name ( world::cells_text ( in, material.file ) );
-				stock::bytes_copy ( item.own, &material.own, 16 );
-
-			}
-
+			drawing_material ( in, one, item );
 			drawing_item_place ( in, one, origin, item );
 			drawing_clip_read ( in, one, item );
 			characters_drawn ( in, one, item );
@@ -1048,11 +1043,32 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 			}
 
 			morphs_drawn ( in, one, item );
+			sloshing_drawn ( in, one, item );
 			out.push ( stock::move ( item ) );
 
 		}
 
 	}
+
+}
+
+graphics::solid play::drawing_shape ( uint32_t shape ) {
+
+	return shape <= lathe::MESH_3D_TORUS ? static_cast < graphics::solid > ( shape ) : graphics::solid::CUBE;
+
+}
+
+bool play::drawing_material ( const world::world& in, world::entity one, graphics::mesh_item& item ) {
+
+	lathe::material_3d material;
+
+	if ( !world::cells_read ( in, one, in.types.material_3d, material ) )
+		return false;
+
+	item.material = stock::name ( world::cells_text ( in, material.file ) );
+	stock::bytes_copy ( item.own, &material.own, 16 );
+
+	return !item.material.empty ( );
 
 }
 

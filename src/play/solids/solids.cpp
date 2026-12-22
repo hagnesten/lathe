@@ -1,4 +1,5 @@
 #include "play/solids/solids.h"
+#include "play/drawing/drawing.h"
 #include "world/cells/cells.h"
 #include "world/links/smoothing/smoothing.h"
 #include "sdk/lathe/lathe.h"
@@ -26,7 +27,7 @@ int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
 
 		const world::table& rows = in.tables [ chunk.table_index ];
 
-		if ( world::table_column_of ( rows, in.types.model_3d ) != TABLE_NO_COLUMN )
+		if ( world::table_column_of ( rows, in.types.model_3d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.liquid_3d ) != TABLE_NO_COLUMN )
 			continue;
 
 		const world::table_chunk& place = rows.chunks [ chunk.chunk ];
@@ -173,7 +174,7 @@ void play::solids_fill ( const world::world& in, const world::query_chunk& chunk
 		spot.place [ 1 ] = placed.position.y;
 		spot.place [ 2 ] = placed.position.z;
 		spot.radius = stock::length ( placed.scale ) * 0.5f;
-		spot.shape = meshes [ r ].shape <= lathe::MESH_3D_TORUS ? static_cast < graphics::solid > ( meshes [ r ].shape ) : graphics::solid::CUBE;
+		spot.shape = drawing_shape ( meshes [ r ].shape );
 
 		for ( int32_t c = 0; c < 3; c++ ) {
 

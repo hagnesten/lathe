@@ -24,6 +24,7 @@ constinit const char* const graphics::shadows_source =
 	"\tfloat4 place;\n"
 	"\tfloat4 color;\n"
 	"\tfloat4 surface;\n"
+	"\tfloat4 fill;\n"
 	"}\n"
 	"\n"
 	"[draw] uniform shadow_camera {\n"
@@ -47,6 +48,7 @@ constinit const char* const graphics::shadows_source =
 	"\tfloat2 uv;\n"
 	"\tfloat cut;\n"
 	"\tfloat alpha;\n"
+	"\tfloat over;\n"
 	"}\n"
 	"\n"
 	"vertex shadow_to_pixel shadow_vertex ( shadow_point point, shadow_instance from ) {\n"
@@ -58,10 +60,13 @@ constinit const char* const graphics::shadows_source =
 	"\tout.uv = point.uv;\n"
 	"\tout.cut = from.surface.w;\n"
 	"\tout.alpha = from.color.a;\n"
+	"\tout.over = dot ( from.fill.xyz, world.xyz ) - from.fill.w;\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
 	"pixel float4 shadow_pixel ( shadow_to_pixel from ) {\n"
+	"\tif ( from.over > 0 )\n"
+	"\t\tdiscard;\n"
 	"\tfloat cut = max ( from.cut, shadow_material.surface.w );\n"
 	"\tif ( cut > 0 ) {\n"
 	"\t\tfloat2 uv = from.uv * shadow_material.tiling.xy + shadow_material.tiling.zw;\n"
@@ -121,7 +126,8 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 	for ( int32_t i = 0; i < 6; i++ )
 		desc.attributes [ 4 + i ] = gpu::vertex_attribute { 4 + i, 1, gpu::vertex_format::FLOAT4, i * 16 };
 
-	desc.attribute_count = 10;
+	desc.attributes [ 10 ] = gpu::vertex_attribute { 10, 1, gpu::vertex_format::FLOAT4, 128 };
+	desc.attribute_count = 11;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = gpu::format::R32_FLOAT;
@@ -282,7 +288,7 @@ uint64_t graphics::shadows_key ( const mesh_drawer& drawer, const mesh_light& li
 		if ( !item.casts || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE )
 			continue;
 
-		const uint64_t looks [ 8 ] = { reinterpret_cast < uint64_t > ( item.material.at ), reinterpret_cast < uint64_t > ( item.file.at ), reinterpret_cast < uint64_t > ( item.picture.at ), meshes_pose_key ( item ), stock::float_bits ( item.cutout ), stock::float_bits ( item.color [ 3 ] ), item.others ? 1ull : 0ull, stock::hash_bytes ( item.materials.data ( ), static_cast < int64_t > ( item.materials.count ( ) ) * static_cast < int64_t > ( sizeof ( stock::name ) ), 0 ) };
+		const uint64_t looks [ 11 ] = { reinterpret_cast < uint64_t > ( item.material.at ), reinterpret_cast < uint64_t > ( item.file.at ), reinterpret_cast < uint64_t > ( item.picture.at ), meshes_pose_key ( item ), stock::float_bits ( item.cutout ), stock::float_bits ( item.color [ 3 ] ), stock::float_bits ( item.fill ), stock::float_bits ( item.lean [ 0 ] ), stock::float_bits ( item.lean [ 1 ] ), item.others ? 1ull : 0ull, stock::hash_bytes ( item.materials.data ( ), static_cast < int64_t > ( item.materials.count ( ) ) * static_cast < int64_t > ( sizeof ( stock::name ) ), 0 ) };
 
 		key = stock::hash_bytes ( item.model, 64, stock::hash_bytes ( looks, sizeof ( looks ), key + static_cast < uint64_t > ( item.shape ) ) );
 		any = true;

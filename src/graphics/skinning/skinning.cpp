@@ -49,6 +49,8 @@ constinit const char* const graphics::skinning_mesh_source =
 	"\tfloat4 tangent;\n"
 	"\tfloat4 glow;\n"
 	"\tfloat4 own;\n"
+	"\tfloat4 fill;\n"
+	"\tfloat4 top;\n"
 	"}\n"
 	"\n"
 	"vertex mesh_to_pixel skinned_vertex ( skinned_point point, skinned_bones bones, skinned_instance from ) {\n"
@@ -82,6 +84,8 @@ constinit const char* const graphics::skinning_mesh_source =
 	"\tout.tangent = float4 ( along.xyz, point.tangent.w );\n"
 	"\tout.glow = from.glow;\n"
 	"\tout.own = from.own;\n"
+	"\tout.fill = float4 ( 0, 0, 0, 0 );\n"
+	"\tout.top = float4 ( 0, 0, 0, 0 );\n"
 	"\treturn out;\n"
 	"}";
 
@@ -124,6 +128,7 @@ constinit const char* const graphics::skinning_shadow_source =
 	"\tfloat2 uv;\n"
 	"\tfloat cut;\n"
 	"\tfloat alpha;\n"
+	"\tfloat over;\n"
 	"}\n"
 	"\n"
 	"vertex shadow_to_pixel skinned_shadow_vertex ( skinned_point point, skinned_bones bones, skinned_instance from ) {\n"
@@ -150,6 +155,7 @@ constinit const char* const graphics::skinning_shadow_source =
 	"\tout.uv = point.uv;\n"
 	"\tout.cut = from.surface.w;\n"
 	"\tout.alpha = from.color.a;\n"
+	"\tout.over = 0;\n"
 	"\treturn out;\n"
 	"}";
 

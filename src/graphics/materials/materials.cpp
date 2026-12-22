@@ -319,16 +319,22 @@ int32_t graphics::materials_blend ( const mesh_drawer& drawer, const mesh_item& 
 
 }
 
-int32_t graphics::materials_sides ( const mesh_drawer& drawer, const mesh_item& item ) {
+bool graphics::materials_mirrored ( const mesh_item& item ) {
 
-	const material_slot* look = materials_find ( drawer, item.material );
 	stock::vector3 across = { item.model [ 0 ], item.model [ 1 ], item.model [ 2 ] };
 	stock::vector3 up = { item.model [ 4 ], item.model [ 5 ], item.model [ 6 ] };
 	stock::vector3 forward = { item.model [ 8 ], item.model [ 9 ], item.model [ 10 ] };
-	bool closed = !item.file.empty ( ) || ( item.shape != solid::PLANE && item.shape != solid::CARD );
-	bool mirrored = stock::dot ( stock::cross ( across, up ), forward ) < 0.0f;
 
-	return static_cast < int32_t > ( look && closed && !mirrored ? look->look.sides : models::material_sides::BOTH );
+	return stock::dot ( stock::cross ( across, up ), forward ) < 0.0f;
+
+}
+
+int32_t graphics::materials_sides ( const mesh_drawer& drawer, const mesh_item& item ) {
+
+	const material_slot* look = materials_find ( drawer, item.material );
+	bool closed = !item.file.empty ( ) || ( item.shape != solid::PLANE && item.shape != solid::CARD );
+
+	return static_cast < int32_t > ( look && closed && !materials_mirrored ( item ) ? look->look.sides : models::material_sides::BOTH );
 
 }
 

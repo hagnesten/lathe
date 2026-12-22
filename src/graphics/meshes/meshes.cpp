@@ -42,6 +42,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 surface;\n"
 	"\tfloat4 glow;\n"
 	"\tfloat4 own;\n"
+	"\tfloat4 fill;\n"
+	"\tfloat4 top;\n"
 	"}\n"
 	"\n"
 	"[draw] uniform mesh_camera {\n"
@@ -91,6 +93,19 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 tangent;\n"
 	"\tfloat4 glow;\n"
 	"\tfloat4 own;\n"
+	"\tfloat4 fill;\n"
+	"\tfloat4 top;\n"
+	"}\n"
+	"\n"
+	"float3 mesh_ray ( float3 world, out float reach ) {\n"
+	"\tfloat4x4 lens = mesh_camera.view_projection;\n"
+	"\tfloat3 widening = float3 ( lens [ 0 ].w, lens [ 1 ].w, lens [ 2 ].w );\n"
+	"\treach = 1000000.0;\n"
+	"\tif ( dot ( widening, widening ) < 0.000000000001 )\n"
+	"\t\treturn normalize ( -float3 ( lens [ 0 ].z, lens [ 1 ].z, lens [ 2 ].z ) );\n"
+	"\tfloat3 away = world - mesh_camera.eye.xyz;\n"
+	"\treach = length ( away );\n"
+	"\treturn away / max ( reach, 0.0001 );\n"
 	"}\n"
 	"\n"
 	"float4 mesh_answer ( float across, float row ) {\n"
@@ -169,6 +184,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tout.tangent = float4 ( along.xyz, point.tangent.w );\n"
 	"\tout.glow = from.glow;\n"
 	"\tout.own = from.own;\n"
+	"\tout.fill = from.fill;\n"
+	"\tout.top = from.top;\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
@@ -176,7 +193,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn step < 0 ? 1.0 - part : ( step > 1 ? part : 1.0 );\n"
 	"}\n"
 	"\n"
-	"float4 mesh_surface ( mesh_to_pixel from ) {\n"
+	"float4 mesh_surface ( mesh_to_pixel given ) {\n"
+	"\tmesh_to_pixel from = liquid_cut ( given );\n"
 	"\tsurface_place at;\n"
 	"\tsurface made;\n"
 	"\tfloat2 uv = from.uv * mesh_material.tiling.xy + mesh_material.tiling.zw;\n"
@@ -189,6 +207,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tat.uv = uv;\n"
 	"\tat.time = mesh_lamps [ 27u ].w;\n"
 	"\tat.own = from.own;\n"
+	"\tat.below = liquid_below ( from );\n"
 	"\tmade.color = from.color * mesh_material.color * sample ( mesh_picture, mesh_picture_filter, uv );\n"
 	"\tmade.bump = ( sample ( mesh_bumps, mesh_picture_filter, uv ).xyz * 2.0 - 1.0 ) * float3 ( bump_scale, bump_scale, 1.0 );\n"
 	"\tmade.metal = from.finish.x * mesh_material.surface.x * worn.b;\n"
@@ -208,6 +227,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tmade.bend = mesh_material.glass.y;\n"
 	"\tmade.thick = mesh_material.glass.z;\n"
 	"\tmade = layers_add ( made, from.uv, from.color );\n"
+	"\tmade = liquid_top ( made, from );\n"
 	"\tmade = paint ( made, at );\n"
 	"\tfloat4 base = made.color;\n"
 	"\tfloat3 glow = made.glow;\n"
@@ -457,14 +477,14 @@ int32_t graphics::meshes_instances_write ( mesh_drawer& drawer, const mesh_item*
 
 		for ( int32_t i = 0; i < count; i++ ) {
 
-			if ( static_cast < int32_t > ( items [ i ].shape ) != shape || ( casters_only && !items [ i ].casts ) || !items [ i ].file.empty ( ) || !items [ i ].material.empty ( ) || !items [ i ].picture.empty ( ) || items [ i ].blend != MESH_BLEND_OPAQUE )
+			if ( static_cast < int32_t > ( items [ i ].shape ) != shape || ( casters_only && !items [ i ].casts ) || !items [ i ].file.empty ( ) || meshes_apart ( items [ i ] ) || items [ i ].blend != MESH_BLEND_OPAQUE )
 				continue;
 
-			float surface [ 4 ] = { items [ i ].metal, items [ i ].rough, 0.0f, 0.0f };
-			float glow [ 4 ] = { items [ i ].glow [ 0 ], items [ i ].glow [ 1 ], items [ i ].glow [ 2 ], 0.0f };
+			mesh_instance made = meshes_instance ( items [ i ] );
 
-			meshes_instance_write ( items [ i ].model, items [ i ].color, surface, glow, items [ i ].own, into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES );
-			written++;
+			made.surface [ 2 ] = 0.0f;
+			made.surface [ 3 ] = 0.0f;
+			stock::bytes_copy ( into + static_cast < int64_t > ( written++ ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
 
 		}
 
@@ -592,13 +612,37 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 }
 
-void graphics::meshes_instance_write ( const float* placed, const float* color, const float* surface, const float* glow, const float* own, uint8_t* into ) {
+graphics::mesh_instance graphics::meshes_instance ( const mesh_item& from ) {
 
-	stock::bytes_copy ( into, placed, 64 );
-	stock::bytes_copy ( into + 64, color, 16 );
-	stock::bytes_copy ( into + 80, surface, 16 );
-	stock::bytes_copy ( into + 96, glow, 16 );
-	stock::bytes_copy ( into + 112, own, 16 );
+	const float low [ 3 ] = { -0.5f, -0.5f, -0.5f };
+	const float high [ 3 ] = { 0.5f, 0.5f, 0.5f };
+	mesh_instance made;
+
+	stock::bytes_copy ( made.model, from.model, 64 );
+	stock::bytes_copy ( made.color, from.color, 16 );
+	stock::bytes_copy ( made.glow, from.glow, 12 );
+	stock::bytes_copy ( made.own, from.own, 16 );
+	made.surface [ 0 ] = from.metal;
+	made.surface [ 1 ] = from.rough;
+	made.surface [ 2 ] = 1.0f;
+	made.surface [ 3 ] = from.cutout;
+	liquids_fill ( from, low, high, made );
+
+	return made;
+
+}
+
+bool graphics::meshes_apart ( const mesh_item& item ) {
+
+	return item.liquid || !item.material.empty ( ) || !item.picture.empty ( );
+
+}
+
+bool graphics::meshes_paint ( mesh_drawer& drawer, gpu::commands list, const mesh_item& item ) {
+
+	int32_t paint = materials_paint ( drawer, item.material );
+
+	return item.liquid ? liquids_use ( drawer, list, paint, drawer.opaque, liquid_faces::ALL ) : paints_use ( drawer, list, paint, drawer.opaque );
 
 }
 
@@ -607,7 +651,7 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 	int32_t wanted = 0;
 
 	for ( int32_t i = 0; i < count; i++ )
-		if ( items [ i ].file.empty ( ) && ( !items [ i ].material.empty ( ) || !items [ i ].picture.empty ( ) ) )
+		if ( items [ i ].file.empty ( ) && meshes_apart ( items [ i ] ) )
 			wanted++;
 
 	if ( wanted == 0 )
@@ -622,7 +666,7 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 
 		const mesh_item& one = items [ i ];
 
-		if ( !one.file.empty ( ) || ( one.material.empty ( ) && one.picture.empty ( ) ) || materials_blend ( drawer, one ) != MESH_BLEND_OPAQUE || ( casters_only ? !one.casts || reliefs_deep ( drawer, one ) : reliefs_item ( one ) ) )
+		if ( !one.file.empty ( ) || !meshes_apart ( one ) || materials_blend ( drawer, one ) != MESH_BLEND_OPAQUE || ( casters_only ? !one.casts || reliefs_deep ( drawer, one ) : reliefs_item ( one ) ) )
 			continue;
 
 		gpu::bind_set look = meshes_item_set ( drawer, one, casters_only );
@@ -630,12 +674,11 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 		if ( !look.value )
 			continue;
 
-		const float surface [ 4 ] = { one.metal, one.rough, 1.0f, one.cutout };
-		const float glow [ 4 ] = { one.glow [ 0 ], one.glow [ 1 ], one.glow [ 2 ], 0.0f };
 		const solid_range& range = drawer.solids.ranges [ 0 ] [ static_cast < int32_t > ( one.shape ) ];
+		mesh_instance made = meshes_instance ( one );
 
-		meshes_instance_write ( one.model, one.color, surface, glow, one.own, into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES );
-		fine = ( casters_only || paints_use ( drawer, list, materials_paint ( drawer, one.material ), drawer.opaque ) ) && gpu::bind_set_use ( list, 2, look ) && gpu::draw_indexed ( list, range.index_count, 1, range.first_index, 0, written );
+		stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
+		fine = ( casters_only || meshes_paint ( drawer, list, one ) ) && gpu::bind_set_use ( list, 2, look ) && gpu::draw_indexed ( list, range.index_count, 1, range.first_index, 0, written );
 		written++;
 		drawer.draws++;
 
@@ -704,6 +747,8 @@ void graphics::meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made ) {
 		made.clips = made.data.clips;
 		made.skins = made.data.skins;
 		meshes_file_flesh ( drawer, made );
+		stock::bytes_copy ( made.low, made.data.low, 12 );
+		stock::bytes_copy ( made.high, made.data.high, 12 );
 		skinning_file_fill ( drawer.skinned, made.skinning, made.data );
 		made.failed = !made.points.value || !made.indices.value || ( !made.data.binds.empty ( ) && !made.data.skins.empty ( ) && !made.skinning.skinned );
 
@@ -924,18 +969,16 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 
 		}
 
-		fine = ( casters_only || paints_use ( drawer, list, materials_paint ( drawer, items [ i ].material ), drawer.opaque ) ) && gpu::vertices_set ( list, 0, points, points_at ) && gpu::indices_set ( list, file.indices, 0, true );
+		fine = ( casters_only || meshes_paint ( drawer, list, items [ i ] ) ) && gpu::vertices_set ( list, 0, points, points_at ) && gpu::indices_set ( list, file.indices, 0, true );
 
 		for ( int32_t p = 0; fine && p < file.parts.count ( ); p++ ) {
 
 			const models::model_part& part = file.parts [ p ];
 			mesh_part_look look;
-			float placed [ 16 ] = { };
+			mesh_instance made = meshes_instance ( items [ i ] );
 
 			if ( ( part.skin >= 0 && file.skinning.skinned ) || !meshes_part_drawn ( items [ i ], part ) )
 				continue;
-
-			stock::bytes_copy ( placed, items [ i ].model, 64 );
 
 			if ( part.skin < 0 && part.node >= 0 && part.node < deltas.count ( ) ) {
 
@@ -943,12 +986,16 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 
 				stock::bytes_copy ( &whole, items [ i ].model, 64 );
 				whole = whole * deltas [ part.node ];
-				stock::bytes_copy ( placed, &whole, 64 );
+				stock::bytes_copy ( made.model, &whole, 64 );
 
 			}
 
 			fine = meshes_part_look ( drawer, file, part, items [ i ], casters_only, look );
-			meshes_instance_write ( placed, look.color, look.surface, look.glow, items [ i ].own, into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES );
+			stock::bytes_copy ( made.color, look.color, 16 );
+			stock::bytes_copy ( made.surface, look.surface, 16 );
+			stock::bytes_copy ( made.glow, look.glow, 16 );
+			liquids_fill ( items [ i ], file.low, file.high, made );
+			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
 			fine = fine && gpu::bind_set_use ( list, 2, look.set ) && gpu::draw_indexed ( list, part.index_count, 1, part.first_index, 0, written );
 			written++;
 			drawer.draws++;
@@ -1489,7 +1536,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	shade::result pixel_code;
 	stock::writer source;
 
-	source.add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mesh_shader_source );
+	source.add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mesh_shader_source ).add ( liquids_plain_source );
 
 	if ( !shaders_compile ( source.get ( ), "mesh_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "mesh_pixel", pixel_code, drawer.problem ) )
 		return false;
@@ -1540,10 +1587,10 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	desc.attributes [ 2 ] = gpu::vertex_attribute { 2, 0, gpu::vertex_format::FLOAT2, 24 };
 	desc.attributes [ 3 ] = gpu::vertex_attribute { 3, 0, gpu::vertex_format::FLOAT4, 32 };
 
-	for ( int32_t i = 0; i < 8; i++ )
+	for ( int32_t i = 0; i < 10; i++ )
 		desc.attributes [ 4 + i ] = gpu::vertex_attribute { 4 + i, 1, gpu::vertex_format::FLOAT4, i * 16 };
 
-	desc.attribute_count = 12;
+	desc.attribute_count = 14;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = color;
@@ -1671,6 +1718,7 @@ bool graphics::meshes_samples ( mesh_drawer& drawer, int32_t samples ) {
 void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 	standing_end ( drawer.standing );
+	liquids_end ( drawer );
 	paints_end ( drawer );
 	sampling_drop ( drawer.on, drawer.opaque );
 
@@ -1981,7 +2029,7 @@ void graphics::meshes_blended_order ( mesh_drawer& drawer, const float* eye, con
 		float dx = one.model [ 12 ] - eye [ 0 ];
 		float dy = one.model [ 13 ] - eye [ 1 ];
 		float dz = one.model [ 14 ] - eye [ 2 ];
-		float far = dx * dx + dy * dy + dz * dz;
+		float far = stock::sqrt ( dx * dx + dy * dy + dz * dz ) + liquids_reach ( drawer, one );
 		int32_t at = drawer.blended.count ( );
 
 		drawer.blended.push ( &one );
@@ -2017,11 +2065,9 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 
 	for ( int32_t k = 0; k < drawer.blended.count ( ); k++ ) {
 
-		const mesh_item& one = *drawer.blended [ k ];
-		const float surface [ 4 ] = { one.metal, one.rough, 1.0f, one.cutout };
-		const float glow [ 4 ] = { one.glow [ 0 ], one.glow [ 1 ], one.glow [ 2 ], 0.0f };
+		mesh_instance made = meshes_instance ( *drawer.blended [ k ] );
 
-		meshes_instance_write ( one.model, one.color, surface, glow, one.own, into + static_cast < int64_t > ( k ) * MESH_INSTANCE_BYTES );
+		stock::bytes_copy ( into + static_cast < int64_t > ( k ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
 
 	}
 
@@ -2052,28 +2098,36 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 		while ( !glass && until < drawer.blended.count ( ) && first.file.empty ( ) && meshes_draw_alike ( first, *drawer.blended [ until ] ) && materials_sides ( drawer, *drawer.blended [ until ] ) == sides )
 			until++;
 
-		drawer.painting = paint;
-		fine = gpu::pipeline_set ( list, paints_take ( drawer, paint, blend == MESH_BLEND_ADD ? drawer.shine [ sides ] : drawer.glass [ sides ] ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps );
+		sampled_pipeline& plain = blend == MESH_BLEND_ADD ? drawer.shine [ sides ] : drawer.glass [ sides ];
+		gpu::bind_set look = first.file.empty ( ) ? meshes_item_set ( drawer, first, false ) : gpu::bind_set ( );
+		const solid_range& range = drawer.solids.ranges [ 0 ] [ static_cast < int32_t > ( first.shape ) ];
+		bool mirrored = materials_mirrored ( first );
 
-		if ( !first.file.empty ( ) ) {
+		for ( int32_t turn = 0; fine && turn < ( first.liquid ? 2 : 1 ); turn++ ) {
 
-			fine = fine && meshes_draw_files ( drawer, list, &first, 1, false, blend ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamps, &first, 1, false, blend );
-			from = until;
+			gpu::pipeline pipeline = first.liquid ? liquids_take ( drawer, paint, plain, ( turn == 1 ) != mirrored ? liquid_faces::BACKS : liquid_faces::FRONTS ) : paints_take ( drawer, paint, plain );
 
-			continue;
+			drawer.painting = first.liquid ? liquids_key ( paint ) : paint;
+			fine = gpu::pipeline_set ( list, pipeline ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps );
 
-		}
+			if ( !first.file.empty ( ) ) {
 
-		gpu::bind_set look = meshes_item_set ( drawer, first, false );
+				fine = fine && meshes_draw_files ( drawer, list, &first, 1, false, blend );
 
-		if ( look.value ) {
+				continue;
 
-			const solid_range& range = drawer.solids.ranges [ 0 ] [ static_cast < int32_t > ( first.shape ) ];
+			}
+
+			if ( !look.value )
+				continue;
 
 			fine = fine && gpu::bind_set_use ( list, 2, look ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, instances, offset ) && gpu::indices_set ( list, drawer.indices, 0, true ) && gpu::draw_indexed ( list, range.index_count, until - from, range.first_index, 0, from );
 			drawer.draws++;
 
 		}
+
+		if ( !first.file.empty ( ) )
+			fine = fine && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamps, &first, 1, false, blend );
 
 		from = until;
 
@@ -2094,6 +2148,6 @@ bool graphics::meshes_behind_take ( mesh_drawer& drawer, gpu::commands list, int
 
 bool graphics::meshes_draw_alike ( const mesh_item& a, const mesh_item& b ) {
 
-	return a.blend == b.blend && a.shape == b.shape && a.round == b.round && a.picture == b.picture && a.material == b.material && b.file.empty ( );
+	return !a.liquid && !b.liquid && a.blend == b.blend && a.shape == b.shape && a.round == b.round && a.picture == b.picture && a.material == b.material && b.file.empty ( );
 
 }

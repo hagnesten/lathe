@@ -1660,6 +1660,17 @@ namespace lathe {
 
 	};
 
+	struct liquid_3d {
+
+		float fill = 0.5f;
+		float sway = 1.0f;
+		float pace = 2.0f;
+		float damping = 0.15f;
+		vector4 top = { 1.0f, 1.0f, 1.0f, 0.25f };
+		buffer < uint8_t > state;
+
+	};
+
 	struct ragdoll_3d {
 
 		bool active = false;

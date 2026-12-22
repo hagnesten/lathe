@@ -42,6 +42,7 @@ constinit const char* const graphics::paints_surface_source =
 	"\tfloat2 uv;\n"
 	"\tfloat time;\n"
 	"\tfloat4 own;\n"
+	"\tfloat below;\n"
 	"}\n"
 	"\n";
 
@@ -142,7 +143,7 @@ bool graphics::paints_learn ( paint_program& into ) {
 
 }
 
-bool graphics::paints_compile ( const stock::text& root, const stock::text& code, bool layered, paint_program& out ) {
+bool graphics::paints_compile ( const stock::text& root, const stock::text& code, bool layered, bool liquid, paint_program& out ) {
 
 	stock::writer source;
 	shade::request asked;
@@ -163,7 +164,7 @@ bool graphics::paints_compile ( const stock::text& root, const stock::text& code
 	else
 		source.add ( layering_plain_source );
 
-	source.add ( panels_shader_source ).add ( lobes_full_source ).add ( mesh_shader_source );
+	source.add ( panels_shader_source ).add ( lobes_full_source ).add ( mesh_shader_source ).add ( liquid ? liquids_source : liquids_plain_source );
 	asked.file = "built-in.shade";
 	asked.source = source.get ( );
 	asked.entry = "mesh_pixel";
@@ -215,7 +216,7 @@ void graphics::paints_fill ( mesh_drawer& drawer, paint_slot& made ) {
 
 	paint_program read;
 	gpu::bind_layout layouts [ 4 ];
-	bool fine = paints_compile ( drawer.content_root, stock::text ( made.program.code ), made.program.layered, read );
+	bool fine = paints_compile ( drawer.content_root, stock::text ( made.program.code ), made.program.layered, false, read );
 	const shade::reflection* stages [ 1 ] = { &read.made.reflect };
 
 	made.problem = read.problem;

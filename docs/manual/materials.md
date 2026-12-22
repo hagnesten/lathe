@@ -82,6 +82,33 @@ With `soft`, a sun or lamp that casts shadows also reaches into the body: what i
 
 Behind the glass shows the picture drawn so far, so it cannot show what lies outside the view or is hidden by something nearer. The three nearest pieces show the glass behind them too; those farther away show only what was drawn before the first piece.
 
+## Liquids
+
+![A flask of wine, a glass of beer, a tank of water and a jar of honey, the ones just pushed leaning in their glass](../media/liquids.png)
+
+Add a `liquid_3d` to a closed mesh or model and it shows only the part below its level, with a flat surface on top. The surface leans when the entity is pushed, tipped or stopped, swings and comes to rest. It is a drawing effect: nothing pours out.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `fill` | 0.5 | how much of the shape's height the liquid reaches, 0 to 1; a script can drain or fill it |
+| `sway` | 1 | how far it leans when it is moved; 0 keeps it level |
+| `pace` | 2 | how many times a second it swings; a wide tank is slower than a glass |
+| `damping` | 0.15 | how fast it calms down; honey is near 1 |
+| `top` | 1 1 1 0.25 | the color of its surface seen from above; the opacity says how much of it shows |
+
+For a bottle, put the liquid and a slightly larger shape with a `glass` material under one entity, and move that entity. The liquid's own material may be solid like milk, `see_through`, or `glass` like wine. Code of the material reads `at.below`, the meters below the surface, for foam or sediment:
+
+```
+surface paint ( surface made, surface_place at ) {
+	float foam = 1.0 - smoothstep ( 0.1, 0.12, at.below );
+	made.color.rgb = lerp ( made.color.rgb, float3 ( 0.95 ), foam );
+	made.glass *= 1.0 - foam;
+	return made;
+}
+```
+
+Parts of a model that bend with a skeleton are drawn whole. A thing standing in the liquid is hidden by the far wall of the shape, not by the surface.
+
 ## Layers
 
 ![Brick with moss and snow laid over it, and steel with rust and snow, all placed by one picture](../media/layers.png)
@@ -138,6 +165,7 @@ surface paint ( surface made, surface_place at ) {
 | `uv` | the place in the picture, after `tiling` and `offset` |
 | `time` | the seconds the game has run |
 | `own` | the four numbers of the entity ([below](#numbers-of-one-entity)) |
+| `below` | meters below the surface of a liquid ([above](#liquids)), 0 elsewhere |
 
 A material sets what the code reads by name: `set height 1.5`, `set moss_color 0.2 0.4 0.1` or `set speckle_data "pictures/specks.png"`. What it leaves out is 0, or a white picture. One uniform of `float` to `float4` values and eight pictures fit in a material. A `float3` or `float4` whose name ends in `color` is a color and gets a swatch in the editor; a picture whose name ends in `_data` holds plain numbers instead of colors. `import "shaders/noise.shade";` brings in another file, by its path in the game's folder, and materials made from one another inherit the code and its values.
 

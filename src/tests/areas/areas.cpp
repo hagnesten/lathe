@@ -139,6 +139,7 @@
 #include "tests/linux_note_tests/linux_note_tests.h"
 #include "tests/linux_object_tests/linux_object_tests.h"
 #include "tests/linux_program_tests/linux_program_tests.h"
+#include "tests/liquids_tests/liquids_tests.h"
 #include "tests/list_tests/list_tests.h"
 #include "tests/live_tests/live_tests.h"
 #include "tests/lobes_tests/lobes_tests.h"
@@ -472,6 +473,7 @@ void tests::areas_add ( suite& into ) {
 	linux_note_tests ( into );
 	linux_object_tests ( into );
 	linux_program_tests ( into );
+	liquids_tests ( into );
 	list_tests ( into );
 	live_tests ( into );
 	lobes_tests ( into );

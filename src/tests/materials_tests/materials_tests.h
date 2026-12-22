@@ -15,6 +15,7 @@ namespace tests {
 		stock::list < graphics::mesh_item > items;
 		graphics::solid_batch kept;
 		graphics::mesh_light light;
+		stock::vector3 eye = { 0.0f, 0.0f, 3.0f };
 		const char* later = nullptr;
 		int32_t frame = 0;
 		stock::list < models::material_shared > shared;

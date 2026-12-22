@@ -146,6 +146,18 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::liquid_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::liquid_3d, fill, .least = 0.0, .most = 1.0, .tip = "How much of the shape's height the liquid reaches" ),
+		ROWS_FIELD ( lathe::liquid_3d, sway, .least = 0.0, .most = 4.0, .tip = "How far it leans when it is moved; 0 keeps it level" ),
+		ROWS_FIELD ( lathe::liquid_3d, pace, .least = 0.1, .most = 20.0, .tip = "How many times a second it swings; a wide tank is slower than a glass" ),
+		ROWS_FIELD ( lathe::liquid_3d, damping, .least = 0.0, .most = 1.0, .tip = "How fast it calms down; honey is near 1" ),
+		ROWS_FIELD ( lathe::liquid_3d, top, .color = true, .tip = "The color of its surface seen from above; the opacity says how much of it shows" ),
+		ROWS_FIELD ( lathe::liquid_3d, state )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::shared_value > [ ] = {
 
 		ROWS_FIELD ( lathe::shared_value, name, .tip = "The one word materials ask for it by" ),

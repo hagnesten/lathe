@@ -403,7 +403,7 @@ void ship::ship_material ( const stock::text& content, const stock::text& file, 
 	graphics::paint_program paint;
 
 	if ( !made.code.empty ( ) )
-		graphics::paints_compile ( content, made.code, false, paint );
+		graphics::paints_compile ( content, made.code, false, false, paint );
 
 	for ( const stock::text& code : paint.names )
 		if ( named.find ( code ) < 0 )

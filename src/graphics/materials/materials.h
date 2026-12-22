@@ -92,6 +92,8 @@ namespace graphics {
 
 	int32_t materials_blend ( const mesh_drawer& drawer, const mesh_item& item );
 
+	bool materials_mirrored ( const mesh_item& item );
+
 	int32_t materials_sides ( const mesh_drawer& drawer, const mesh_item& item );
 
 	gpu::bind_set materials_set ( mesh_drawer& drawer, stock::name path, bool casters_only );

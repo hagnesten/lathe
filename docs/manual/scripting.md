@@ -30,7 +30,8 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `grading_3d` | Color grading of a 3D camera: `temperature`, `tint`, `red`, `green`, `blue`, `lift`, `gamma`, `gain`, `dark`, `bright`, `balance`, `table`, `table_share`; see [play.md](play.md#color-grading) |
 | `lens_3d` | The lens of a 3D camera: `bend`, `wide`, `fringe`; see [play.md](play.md#lens) |
 | `shared_value` | A number or color materials follow by its `name`: `value`; see [materials.md](materials.md#values-shared-by-the-whole-scene) |
-| `material_3d` | The material a mesh or model wears: `file`, a `.material` file in the game's folder; see [materials.md](materials.md) |
+| `liquid_3d` | A liquid held by a closed mesh or model: `fill`, `sway`, `pace`, `damping`, `top`; see [materials.md](materials.md#liquids) |
+| `material_3d` | The material a mesh or model wears: `file`, a `.material` file in the game's folder, and `own`, four numbers for its code; see [materials.md](materials.md) |
 | `model_3d`, `animation_3d` | A glTF model drawn from the game's folder (`path`) and the clip it plays (`clip`, `time`, `speed`, `start`, `loop`, `playing`); see [play.md](play.md#playing-clips) |
 | `skeleton_3d`, `animator_3d`, `animation_event_3d` | A 3D model's pose kept in the scene (`pose`, `joints`, `weights`, `moved`), the animator that poses it on the tick from clips or a state machine (`machine`, `clip`, `next`, `time`, `speed`, `next_time`, `fade`, `faded`, `loop`, `playing`, `root_motion`, `keys`, `values`, `state`; `set ( "speed", 2.0f )`, `get` and `fire ( "jump" )` reach parameters by name), and the event it sends (`who`, `clip`, `key`, `time`); see [animation.md](animation.md#3d-animators) |
 | `gesture_3d` | Plays a move of the character's state machine once over its states (`play ( "Reload" )`, `then`, `stop`, `is_playing`, `speed`, `weight`); see [animation.md](animation.md#gestures) |

@@ -31,20 +31,9 @@ constinit const char* const graphics::relief_card_source =
 	"\tfloat depth : depth;\n"
 	"}\n"
 	"\n"
-	"float3 relief_ray ( float3 world, out float reach ) {\n"
-	"\tfloat4x4 lens = mesh_camera.view_projection;\n"
-	"\tfloat3 widening = float3 ( lens [ 0 ].w, lens [ 1 ].w, lens [ 2 ].w );\n"
-	"\treach = 1000000.0;\n"
-	"\tif ( dot ( widening, widening ) < 0.000000000001 )\n"
-	"\t\treturn normalize ( -float3 ( lens [ 0 ].z, lens [ 1 ].z, lens [ 2 ].z ) );\n"
-	"\tfloat3 away = world - mesh_camera.eye.xyz;\n"
-	"\treach = length ( away );\n"
-	"\treturn away / max ( reach, 0.0001 );\n"
-	"}\n"
-	"\n"
 	"float3 relief_moved ( relief_to_pixel from, float3 world, float deep ) {\n"
 	"\tfloat reach;\n"
-	"\tfloat3 ray = relief_ray ( world, reach );\n"
+	"\tfloat3 ray = mesh_ray ( world, reach );\n"
 	"\tfloat slope = -dot ( ray, normalize ( from.front ) );\n"
 	"\tslope = slope < 0 ? min ( slope, -0.1 ) : max ( slope, 0.1 );\n"
 	"\treturn world + ray * max ( deep / slope, -0.95 * reach );\n"
@@ -70,6 +59,8 @@ constinit const char* const graphics::relief_card_source =
 	"\tseen.tangent = float4 ( from.across, behind ? -hand : hand );\n"
 	"\tseen.glow = from.glow;\n"
 	"\tseen.own = float4 ( 0, 0, 0, 0 );\n"
+	"\tseen.fill = float4 ( 0, 0, 0, 0 );\n"
+	"\tseen.top = float4 ( 0, 0, 0, 0 );\n"
 	"\treturn mesh_surface ( seen );\n"
 	"}\n"
 	"\n"
@@ -90,14 +81,14 @@ constinit const char* const graphics::relief_card_source =
 	"\n"
 	"pixel float4 relief_card_pixel ( relief_to_pixel from ) {\n"
 	"\tfloat reach;\n"
-	"\tbool behind = dot ( relief_ray ( from.world, reach ), from.front ) > 0;\n"
+	"\tbool behind = dot ( mesh_ray ( from.world, reach ), from.front ) > 0;\n"
 	"\treturn relief_lit ( from, from.world, behind );\n"
 	"}\n"
 	"\n"
 	"pixel relief_to_screen relief_deep_pixel ( relief_to_pixel from ) {\n"
 	"\trelief_to_screen out;\n"
 	"\tfloat reach;\n"
-	"\tbool behind = dot ( relief_ray ( from.world, reach ), from.front ) > 0;\n"
+	"\tbool behind = dot ( mesh_ray ( from.world, reach ), from.front ) > 0;\n"
 	"\tfloat deep = lerp ( from.deep.x, from.deep.y, sample_level ( mesh_shade, mesh_picture_filter, from.uv, 0 ).r );\n"
 	"\tif ( behind )\n"
 	"\t\tdeep += from.deep.z;\n"
@@ -298,7 +289,7 @@ void graphics::reliefs_streams ( gpu::pipeline_desc& desc ) {
 bool graphics::reliefs_cards_begin ( mesh_drawer& drawer ) {
 
 	relief_state& kept = drawer.reliefs;
-	stock::text source ( stock::writer ( ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mesh_shader_source ).add ( relief_card_source ).get ( ) );
+	stock::text source ( stock::writer ( ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mesh_shader_source ).add ( liquids_plain_source ).add ( relief_card_source ).get ( ) );
 	shade::result vertex_code;
 	shade::result card_code;
 	shade::result deep_code;
@@ -319,7 +310,7 @@ bool graphics::reliefs_cards_begin ( mesh_drawer& drawer ) {
 		desc.layouts [ i ] = drawer.layouts [ i ];
 
 	desc.draw_data_size = MESH_DRAW_DATA;
-	desc.attribute_count = 12;
+	desc.attribute_count = 14;
 	reliefs_streams ( desc );
 	desc.colors [ 0 ] = kept.color;
 	desc.blends [ 0 ] = gpu::blend_alpha ( );
@@ -520,20 +511,13 @@ bool graphics::reliefs_draw ( mesh_drawer& drawer, gpu::commands list, const flo
 
 		was_deep = deep;
 
-		float placed [ 16 ] = { };
-		float surface [ 4 ] = { one.metal, one.rough, 1.0f, one.cutout };
-		float glow [ 4 ] = { one.glow [ 0 ], one.glow [ 1 ], one.glow [ 2 ], 0.0f };
-		uint8_t* at = into + static_cast < int64_t > ( k ) * MESH_INSTANCE_BYTES;
+		mesh_instance made = meshes_instance ( one );
 
-		stock::bytes_copy ( placed, one.model, 64 );
-		placed [ 3 ] = one.deep_near;
-		placed [ 7 ] = one.deep_far;
-		placed [ 11 ] = one.deep_thick;
-		placed [ 15 ] = one.crisp ? 1.0f : 0.0f;
-		stock::bytes_copy ( at, placed, 64 );
-		stock::bytes_copy ( at + 64, one.color, 16 );
-		stock::bytes_copy ( at + 80, surface, 16 );
-		stock::bytes_copy ( at + 96, glow, 16 );
+		made.model [ 3 ] = one.deep_near;
+		made.model [ 7 ] = one.deep_far;
+		made.model [ 11 ] = one.deep_thick;
+		made.model [ 15 ] = one.crisp ? 1.0f : 0.0f;
+		stock::bytes_copy ( into + static_cast < int64_t > ( k ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
 		fine = fine && look.value && gpu::bind_set_use ( list, 2, look ) && gpu::draw_indexed ( list, card.index_count, 1, card.first_index, 0, k );
 		drawer.draws++;
 
@@ -563,12 +547,13 @@ bool graphics::reliefs_shadow ( mesh_drawer& drawer, gpu::commands list, const f
 		const mesh_item& one = items [ kept.picked [ k ] ];
 		const gpu::texture pictures [ RELIEFS_SHADOW_PICTURES ] = { meshes_picture_found ( drawer, one.picture ), meshes_picture_found ( drawer, one.depths, false ) };
 		gpu::bind_set look = reliefs_set ( drawer, kept.shadow_layouts [ 2 ], kept.shadow_bindings, pictures, RELIEFS_SHADOW_PICTURES, kept.shadow_filter_binding, one.crisp ? kept.crisp : kept.smooth, gpu::buffer ( ) );
-		float surface [ 4 ] = { one.deep_near, one.deep_far, stock::max ( one.deep_thick, RELIEFS_THICK_LEAST ), stock::max ( one.cutout, RELIEFS_CUT_LEAST ) };
-		uint8_t* at = into + static_cast < int64_t > ( k ) * MESH_INSTANCE_BYTES;
+		mesh_instance made = meshes_instance ( one );
 
-		stock::bytes_copy ( at, one.model, 64 );
-		stock::bytes_copy ( at + 64, one.color, 16 );
-		stock::bytes_copy ( at + 80, surface, 16 );
+		made.surface [ 0 ] = one.deep_near;
+		made.surface [ 1 ] = one.deep_far;
+		made.surface [ 2 ] = stock::max ( one.deep_thick, RELIEFS_THICK_LEAST );
+		made.surface [ 3 ] = stock::max ( one.cutout, RELIEFS_CUT_LEAST );
+		stock::bytes_copy ( into + static_cast < int64_t > ( k ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
 		fine = look.value && gpu::bind_set_use ( list, 2, look ) && gpu::draw_indexed ( list, cube.index_count, 1, cube.first_index, 0, k );
 		drawer.draws++;
 

@@ -297,6 +297,7 @@
     <ClCompile Include="src\graphics\layering\layering.cpp" />
     <ClCompile Include="src\graphics\lens\lens.cpp" />
     <ClCompile Include="src\graphics\lighting\lighting.cpp" />
+    <ClCompile Include="src\graphics\liquids\liquids.cpp" />
     <ClCompile Include="src\graphics\lobes\lobes.cpp" />
     <ClCompile Include="src\graphics\materials\materials.cpp" />
     <ClCompile Include="src\graphics\meshes\meshes.cpp" />
@@ -628,6 +629,7 @@
     <ClCompile Include="src\play\shadowing\shadowing.cpp" />
     <ClCompile Include="src\play\shaping\shaping.cpp" />
     <ClCompile Include="src\play\shelf\shelf.cpp" />
+    <ClCompile Include="src\play\sloshing\sloshing.cpp" />
     <ClCompile Include="src\play\solids\solids.cpp" />
     <ClCompile Include="src\play\sound_log\sound_log.cpp" />
     <ClCompile Include="src\play\spatial\air\air.cpp" />
@@ -1003,6 +1005,7 @@
     <ClCompile Include="src\tests\linux_note_tests\linux_note_tests.cpp" />
     <ClCompile Include="src\tests\linux_object_tests\linux_object_tests.cpp" />
     <ClCompile Include="src\tests\linux_program_tests\linux_program_tests.cpp" />
+    <ClCompile Include="src\tests\liquids_tests\liquids_tests.cpp" />
     <ClCompile Include="src\tests\list_tests\list_tests.cpp" />
     <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
     <ClCompile Include="src\tests\lobes_tests\lobes_tests.cpp" />
@@ -1703,6 +1706,7 @@
     <ClInclude Include="src\graphics\layering\layering.h" />
     <ClInclude Include="src\graphics\lens\lens.h" />
     <ClInclude Include="src\graphics\lighting\lighting.h" />
+    <ClInclude Include="src\graphics\liquids\liquids.h" />
     <ClInclude Include="src\graphics\lobes\lobes.h" />
     <ClInclude Include="src\graphics\materials\materials.h" />
     <ClInclude Include="src\graphics\meshes\meshes.h" />
@@ -2054,6 +2058,7 @@
     <ClInclude Include="src\play\shadowing\shadowing.h" />
     <ClInclude Include="src\play\shaping\shaping.h" />
     <ClInclude Include="src\play\shelf\shelf.h" />
+    <ClInclude Include="src\play\sloshing\sloshing.h" />
     <ClInclude Include="src\play\solids\solids.h" />
     <ClInclude Include="src\play\sound_log\sound_log.h" />
     <ClInclude Include="src\play\spatial\air\air.h" />
@@ -2442,6 +2447,7 @@
     <ClInclude Include="src\tests\linux_note_tests\linux_note_tests.h" />
     <ClInclude Include="src\tests\linux_object_tests\linux_object_tests.h" />
     <ClInclude Include="src\tests\linux_program_tests\linux_program_tests.h" />
+    <ClInclude Include="src\tests\liquids_tests\liquids_tests.h" />
     <ClInclude Include="src\tests\list_tests\list_tests.h" />
     <ClInclude Include="src\tests\live_tests\live_tests.h" />
     <ClInclude Include="src\tests\lobes_tests\lobes_tests.h" />

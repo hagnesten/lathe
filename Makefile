@@ -303,6 +303,7 @@ SOURCES = \
 	src/graphics/layering/layering.cpp \
 	src/graphics/lens/lens.cpp \
 	src/graphics/lighting/lighting.cpp \
+	src/graphics/liquids/liquids.cpp \
 	src/graphics/lobes/lobes.cpp \
 	src/graphics/materials/materials.cpp \
 	src/graphics/meshes/meshes.cpp \
@@ -660,6 +661,7 @@ SOURCES = \
 	src/play/shadowing/shadowing.cpp \
 	src/play/shaping/shaping.cpp \
 	src/play/shelf/shelf.cpp \
+	src/play/sloshing/sloshing.cpp \
 	src/play/solids/solids.cpp \
 	src/play/sound_log/sound_log.cpp \
 	src/play/spatial/air/air.cpp \
@@ -1035,6 +1037,7 @@ SOURCES = \
 	src/tests/linux_note_tests/linux_note_tests.cpp \
 	src/tests/linux_object_tests/linux_object_tests.cpp \
 	src/tests/linux_program_tests/linux_program_tests.cpp \
+	src/tests/liquids_tests/liquids_tests.cpp \
 	src/tests/list_tests/list_tests.cpp \
 	src/tests/live_tests/live_tests.cpp \
 	src/tests/lobes_tests/lobes_tests.cpp \
@@ -1735,6 +1738,7 @@ HEADERS = \
 	src/graphics/layering/layering.h \
 	src/graphics/lens/lens.h \
 	src/graphics/lighting/lighting.h \
+	src/graphics/liquids/liquids.h \
 	src/graphics/lobes/lobes.h \
 	src/graphics/materials/materials.h \
 	src/graphics/meshes/meshes.h \
@@ -2099,6 +2103,7 @@ HEADERS = \
 	src/play/shadowing/shadowing.h \
 	src/play/shaping/shaping.h \
 	src/play/shelf/shelf.h \
+	src/play/sloshing/sloshing.h \
 	src/play/solids/solids.h \
 	src/play/sound_log/sound_log.h \
 	src/play/spatial/air/air.h \
@@ -2487,6 +2492,7 @@ HEADERS = \
 	src/tests/linux_note_tests/linux_note_tests.h \
 	src/tests/linux_object_tests/linux_object_tests.h \
 	src/tests/linux_program_tests/linux_program_tests.h \
+	src/tests/liquids_tests/liquids_tests.h \
 	src/tests/list_tests/list_tests.h \
 	src/tests/live_tests/live_tests.h \
 	src/tests/lobes_tests/lobes_tests.h \

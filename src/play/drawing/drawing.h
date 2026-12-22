@@ -124,6 +124,10 @@ namespace play {
 
 	void drawing_emitter_spawn ( const drawing_emitter& made, const stock::vector3d& origin, const stock::vector3& forward, double now, stock::list < graphics::mesh_item >& out );
 
+	graphics::solid drawing_shape ( uint32_t shape );
+
+	bool drawing_material ( const world::world& in, world::entity one, graphics::mesh_item& item );
+
 	void drawing_clip_read ( world::world& in, world::entity one, graphics::mesh_item& item );
 
 	drawing_frame drawing_frame_of ( const drawing_camera& camera, float width, float height );
