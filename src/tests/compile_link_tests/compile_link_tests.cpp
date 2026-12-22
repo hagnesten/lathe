@@ -64,7 +64,8 @@ void tests::coff_objects_survive_a_round_trip ( check& report ) {
 		"int table [ 3 ] = { 1, 2, 3 };\n"
 		"int* middle = &table [ 1 ];\n"
 		"inline int twice ( int x ) {\n\treturn x * 2;\n}\n"
-		"extern \"C\" __declspec ( dllexport ) int lathe_value ( int x ) {\n\treturn twice ( x ) + *middle;\n}\n";
+		"extern \"C\" __declspec ( dllexport ) int lathe_value ( int x ) {\n\treturn twice ( x ) + *middle;\n}\n"
+		"extern \"C\" __declspec ( dllexport ) int lathe_shown = 5;\n";
 	code::coff_object made;
 
 	if ( !link_compile ( letters, "round.cpp", made, report ) )
@@ -107,12 +108,18 @@ void tests::coff_objects_survive_a_round_trip ( check& report ) {
 
 		comdat = comdat || ( ( one.flags & COFF_LINK_COMDAT ) && one.pick == COFF_PICK_ANY );
 		follows = follows || one.pick == COFF_PICK_ASSOCIATIVE;
-		exported = exported || ( one.name == ".drectve" && stock::text ( reinterpret_cast < const char* > ( one.bytes.data ( ) ), one.bytes.count ( ) ).find ( "/EXPORT:lathe_value" ) >= 0 );
+
+		if ( one.name != ".drectve" )
+			continue;
+
+		stock::text told ( reinterpret_cast < const char* > ( one.bytes.data ( ) ), one.bytes.count ( ) );
+
+		exported = told.find ( "/EXPORT:lathe_value" ) >= 0 && told.find ( "/EXPORT:lathe_shown,DATA" ) >= 0;
 
 	}
 
 	report.expect ( comdat && follows, "an inline function is a COMDAT with its unwind data following it" );
-	report.expect ( exported, "a dllexport function becomes an /EXPORT directive" );
+	report.expect ( exported, "a dllexport function and a dllexport variable become /EXPORT directives" );
 
 }
 
