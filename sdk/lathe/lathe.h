@@ -505,6 +505,13 @@ namespace lathe {
 
 	};
 
+	struct crease_3d {
+
+		float strength = 1.0f;
+		float reach = 0.5f;
+
+	};
+
 	struct lens_3d {
 
 		float bend = 0.0f;
@@ -530,8 +537,10 @@ namespace lathe {
 		float ring_step = 3.0f;
 		float ring_blend = 0.15f;
 		uint32_t ring_size = 1024;
+		float contact = 0.0f;
 		vector2 size = { 1.0f, 1.0f };
 		uint32_t layers = 65535;
+		uint32_t spare_2 = 0;
 		text shade;
 
 	};

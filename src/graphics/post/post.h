@@ -72,6 +72,13 @@ namespace graphics {
 
 	};
 
+	struct crease_settings {
+
+		float strength = 0.0f;
+		float reach = 0.5f;
+
+	};
+
 	struct post_settings {
 
 		float exposure = 0.0f;
@@ -87,6 +94,7 @@ namespace graphics {
 		exposure_settings eye;
 		grading_settings grading;
 		lens_settings lens;
+		crease_settings crease;
 		float bloom_spread = 0.5f;
 		float bloom_tint [ 3 ] = { 1.0f, 1.0f, 1.0f };
 		float dirt_strength = 0.0f;

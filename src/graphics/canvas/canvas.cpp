@@ -76,6 +76,9 @@ void graphics::canvas_stop ( canvas& paint ) {
 	if ( gpu::device_valid ( paint.behind.on ) )
 		behind_end ( paint.behind );
 
+	if ( gpu::device_valid ( paint.creases.on ) )
+		creases_end ( paint.creases );
+
 	if ( gpu::device_valid ( paint.post.on ) )
 		post_end ( paint.post );
 
@@ -494,12 +497,14 @@ bool graphics::canvas_scenes_start ( canvas& paint, int32_t samples ) {
 			paint.problem = paint.resolving.problem;
 		else if ( !behind_begin ( paint.behind, paint.on, gpu::format::RGBA16_FLOAT ) )
 			paint.problem = paint.behind.problem;
+		else if ( !creases_begin ( paint.creases, paint.on ) )
+			paint.problem = paint.creases.problem;
 		else if ( !post_begin ( paint.post, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::RGBA8_UNORM ) )
 			paint.problem = paint.post.problem;
 
 	}
 
-	return paint.meshes.samples != 0 && paint.resolving.pipeline.value && paint.behind.pipeline.value && paint.post.finish_pipeline.value;
+	return paint.meshes.samples != 0 && paint.resolving.pipeline.value && paint.behind.pipeline.value && paint.creases.smooth_pipeline.value && paint.post.finish_pipeline.value;
 
 }
 
@@ -1000,7 +1005,14 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		if ( steady )
 			steadying_shift ( *steady, request.view.view_projection, shifted );
 
-		fine = meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, steady ? shifted : request.view.view_projection, light, false );
+		const float* seen = steady ? shifted : request.view.view_projection;
+
+		if ( canvas_scene_nearby ( request.view ) )
+			fine = canvas_scene_surfaces ( paint, list, request.view, target, seen );
+		else if ( target.creases.width > 0 )
+			creases_drop ( paint.creases, target.creases );
+
+		fine = fine && meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, seen, light, false );
 
 		if ( fine && steady )
 			fine = steadying_mix ( paint.post, list, target.light, target.depth, request.view.view_projection, request.view.time, stock::exp2 ( request.view.post.exposure ), *steady );
@@ -1013,6 +1025,38 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	}
 
 	return fine;
+
+}
+
+bool graphics::canvas_scene_nearby ( const scene_view& view ) {
+
+	bool wanted = view.post.crease.strength > 0.0f || view.light.sun_contact > 0.0f;
+
+	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
+		wanted = view.light.lamps [ i ].contact > 0.0f;
+
+	return wanted && view.light.output == MESH_OUTPUT_LIT;
+
+}
+
+bool graphics::canvas_scene_surfaces ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection ) {
+
+	tools::mark_scope marked ( "surfaces", tools::mark_group::PASS );
+	crease_picture& into = target.creases;
+
+	into.traced = false;
+
+	if ( ( into.width == 0 && !creases_make ( paint.creases, target.width, target.height, into ) ) || !meshes_samples ( paint.meshes, 1 ) || !creases_surface ( list, paint.creases, into ) )
+		return false;
+
+	paint.meshes.surfacing = true;
+
+	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.height ), view.light, view.standing, view.items.data ( ), view.items.count ( ) );
+
+	paint.meshes.surfacing = false;
+	gpu::pass_end ( list );
+
+	return fine && ( view.post.crease.strength <= 0.0f || creases_draw ( list, paint.creases, into, view_projection, view.eye, view.post.crease ) );
 
 }
 
@@ -1051,10 +1095,12 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	behind.gain = stock::exp2 ( view.post.exposure );
 	behind.pass = pass;
 	paint.meshes.behind = over ? nullptr : &behind;
+	paint.meshes.nearby = over || target.creases.width == 0 ? nullptr : &target.creases;
 
 	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.height ), light, over ? nullptr : view.standing, items.data ( ), items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, view_projection, lines.data ( ), lines.count ( ) );
 
 	paint.meshes.behind = nullptr;
+	paint.meshes.nearby = nullptr;
 	gpu::pass_end ( list );
 
 	if ( !fine || target.samples == 1 )
@@ -1429,6 +1475,7 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 		canvas_target_drop ( paint, one );
 		post_chain_drop ( paint.post, one.chain );
 		behind_drop ( paint.behind, one.behind );
+		creases_drop ( paint.creases, one.creases );
 		exposure_around_drop ( paint.post, one.around );
 		grading_rows_drop ( paint.post, one.grading );
 		paint.targets.remove ( i );

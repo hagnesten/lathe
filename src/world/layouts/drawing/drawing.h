@@ -66,8 +66,10 @@ namespace world {
 		ROWS_FIELD ( lathe::light_3d, ring_step, .least = 1.1, .most = 16.0, .tip = "How many times farther each ring reaches than the one inside it", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
 		ROWS_FIELD ( lathe::light_3d, ring_blend, .least = 0.0, .most = 1.0, .tip = "The share of a ring over which it fades into the next", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
 		ROWS_FIELD ( lathe::light_3d, ring_size, .least = 256.0, .most = 4096.0, .tip = "How many texels each shadow picture is across; twice as many are twice as sharp and take four times the memory", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
+		ROWS_FIELD ( lathe::light_3d, contact, .least = 0.0, .most = 10.0, .tip = "How far to look for things so near that shadow pictures miss them, in meters; 0 is off" ),
 		ROWS_FIELD ( lathe::light_3d, size, .tip = "The width and height of an area light, times the entity's scale, or of the picture a sun repeats over the ground, in meters", .shown_for = 1u << lathe::LIGHT_3D_SUN | 1u << lathe::LIGHT_3D_AREA ),
 		ROWS_FIELD ( lathe::light_3d, layers, .least = 0.0, .most = 65535.0, .tip = "The light layers it lights, as a mask: 1, 2, 4 and so on, added up; 65535 is all sixteen" ),
+		ROWS_FIELD ( lathe::light_3d, spare_2, .spare = true ),
 		ROWS_FIELD ( lathe::light_3d, shade, .asset = TYPES_ASSET_SHADE, .tip = "A picture the light shines through, or the .ies light profile of a real lamp", .shown_for = 1u << lathe::LIGHT_3D_SUN | 1u << lathe::LIGHT_3D_POINT | 1u << lathe::LIGHT_3D_SPOT )
 
 	};
@@ -231,6 +233,14 @@ namespace world {
 
 		ROWS_FIELD ( lathe::shared_value, name, .tip = "The one word materials ask for it by" ),
 		ROWS_FIELD ( lathe::shared_value, value, .tip = "The number in x, or a color's red, green, blue and opacity" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::crease_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::crease_3d, strength, .least = 0.0, .most = 4.0, .tip = "How much corners and creases darken in the light of the sky; 1 is what they really lose, 0 is off" ),
+		ROWS_FIELD ( lathe::crease_3d, reach, .least = 0.01, .most = 100.0, .tip = "How far away things still take light from a point, in meters" )
 
 	};
 

@@ -64,6 +64,7 @@
 #include "tests/convolver_tests/convolver_tests.h"
 #include "tests/cooking_tests/cooking_tests.h"
 #include "tests/coroutine_tests/coroutine_tests.h"
+#include "tests/creases_tests/creases_tests.h"
 #include "tests/crowd_tests/crowd_tests.h"
 #include "tests/cursor_tests/cursor_tests.h"
 #include "tests/curve_tests/curve_tests.h"
@@ -560,6 +561,7 @@ void tests::areas_add ( suite& into ) {
 	convolver_tests ( into );
 	cooking_tests ( into );
 	coroutine_tests ( into );
+	creases_tests ( into );
 	crowd_tests ( into );
 	cursor_tests ( into );
 	curve_tests ( into );

@@ -28,6 +28,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `post_3d` | Post effects on a 3D camera: `exposure`, `tone` (`POST_3D_NONE`, `POST_3D_NEUTRAL`, `POST_3D_FILMIC`, `POST_3D_TRUE_HUE`), `bloom`, `bloom_threshold`, `vignette`, `saturation`, `contrast`, `anti_aliasing` (`POST_3D_ALIASED`, `POST_3D_SAMPLES_2`, `POST_3D_SAMPLES_4`, `POST_3D_SAMPLES_8`, `POST_3D_SUPERSAMPLE`, `POST_3D_TEMPORAL`), `smoothing`, `sharpness`, `bloom_spread`, `bloom_color`, `dirt_strength`, `dirt`; see [play.md](play.md#post-effects) |
 | `exposure_3d` | Exposure of a 3D camera: `automatic`, `least`, `most`, `low_share`, `high_share`, `brighten`, `darken`, `shadows`, `highlights`; see [play.md](play.md#exposure) |
 | `grading_3d` | Color grading of a 3D camera: `temperature`, `tint`, `red`, `green`, `blue`, `lift`, `gamma`, `gain`, `dark`, `bright`, `balance`, `table`, `table_share`; see [play.md](play.md#color-grading) |
+| `crease_3d` | How a 3D camera darkens corners and creases in the light of the sky: `strength`, `reach`; see [play.md](play.md#creases-and-contacts) |
 | `lens_3d` | The lens of a 3D camera: `bend`, `wide`, `fringe`; see [play.md](play.md#lens) |
 | `shared_value` | A number or color materials follow by its `name`: `value`; see [materials.md](materials.md#values-shared-by-the-whole-scene) |
 | `wind_3d` | The wind that moves materials with `sway` or `flutter`, blowing where its entity faces: `strength`, `gusts`, `pace`; see [materials.md](materials.md#wind) |

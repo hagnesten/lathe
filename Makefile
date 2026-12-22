@@ -447,6 +447,7 @@ SOURCES = \
 	src/graphics/beams/beams.cpp \
 	src/graphics/behind/behind.cpp \
 	src/graphics/canvas/canvas.cpp \
+	src/graphics/creases/creases.cpp \
 	src/graphics/encoding/encoding.cpp \
 	src/graphics/exposure/exposure.cpp \
 	src/graphics/fans/fans.cpp \
@@ -1353,6 +1354,7 @@ SOURCES = \
 	src/tests/convolver_tests/convolver_tests.cpp \
 	src/tests/cooking_tests/cooking_tests.cpp \
 	src/tests/coroutine_tests/coroutine_tests.cpp \
+	src/tests/creases_tests/creases_tests.cpp \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/cursor_tests/cursor_tests.cpp \
 	src/tests/curve_tests/curve_tests.cpp \
@@ -2514,6 +2516,7 @@ HEADERS = \
 	src/graphics/beams/beams.h \
 	src/graphics/behind/behind.h \
 	src/graphics/canvas/canvas.h \
+	src/graphics/creases/creases.h \
 	src/graphics/encoding/encoding.h \
 	src/graphics/exposure/exposure.h \
 	src/graphics/fans/fans.h \
@@ -3443,6 +3446,7 @@ HEADERS = \
 	src/tests/convolver_tests/convolver_tests.h \
 	src/tests/cooking_tests/cooking_tests.h \
 	src/tests/coroutine_tests/coroutine_tests.h \
+	src/tests/creases_tests/creases_tests.h \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/cursor_tests/cursor_tests.h \
 	src/tests/curve_tests/curve_tests.h \

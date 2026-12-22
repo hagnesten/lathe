@@ -1438,6 +1438,9 @@
     <Filter Include="src\graphics\canvas">
       <UniqueIdentifier>{FE159A6C-7DA2-06E3-1C56-A574AE51095C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\creases">
+      <UniqueIdentifier>{0043ADAE-6332-BAEB-E710-CA6E5B7C8FDD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\encoding">
       <UniqueIdentifier>{4B13880D-6B93-2761-8167-6298C7B66993}</UniqueIdentifier>
     </Filter>
@@ -4494,6 +4497,9 @@
     </Filter>
     <Filter Include="src\tests\coroutine_tests">
       <UniqueIdentifier>{121F4037-5136-8A0E-FF24-647AC30B02A0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\creases_tests">
+      <UniqueIdentifier>{73CF21D2-DEE3-3E0D-FB38-3FEF2FAD9E07}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\crowd_tests">
       <UniqueIdentifier>{653D81B6-7236-6593-2A50-18674A7B7CC6}</UniqueIdentifier>
@@ -8016,6 +8022,9 @@
     <ClCompile Include="src\graphics\canvas\canvas.cpp">
       <Filter>src\graphics\canvas</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\creases\creases.cpp">
+      <Filter>src\graphics\creases</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\encoding\encoding.cpp">
       <Filter>src\graphics\encoding</Filter>
     </ClCompile>
@@ -10649,6 +10658,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\coroutine_tests\coroutine_tests.cpp">
       <Filter>src\tests\coroutine_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\creases_tests\creases_tests.cpp">
+      <Filter>src\tests\creases_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\crowd_tests\crowd_tests.cpp">
       <Filter>src\tests\crowd_tests</Filter>
@@ -14129,6 +14141,9 @@
     <ClInclude Include="src\graphics\canvas\canvas.h">
       <Filter>src\graphics\canvas</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\creases\creases.h">
+      <Filter>src\graphics\creases</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\encoding\encoding.h">
       <Filter>src\graphics\encoding</Filter>
     </ClInclude>
@@ -16870,6 +16885,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\coroutine_tests\coroutine_tests.h">
       <Filter>src\tests\coroutine_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\creases_tests\creases_tests.h">
+      <Filter>src\tests\creases_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\crowd_tests\crowd_tests.h">
       <Filter>src\tests\crowd_tests</Filter>

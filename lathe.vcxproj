@@ -441,6 +441,7 @@
     <ClCompile Include="src\graphics\beams\beams.cpp" />
     <ClCompile Include="src\graphics\behind\behind.cpp" />
     <ClCompile Include="src\graphics\canvas\canvas.cpp" />
+    <ClCompile Include="src\graphics\creases\creases.cpp" />
     <ClCompile Include="src\graphics\encoding\encoding.cpp" />
     <ClCompile Include="src\graphics\exposure\exposure.cpp" />
     <ClCompile Include="src\graphics\fans\fans.cpp" />
@@ -1319,6 +1320,7 @@
     <ClCompile Include="src\tests\convolver_tests\convolver_tests.cpp" />
     <ClCompile Include="src\tests\cooking_tests\cooking_tests.cpp" />
     <ClCompile Include="src\tests\coroutine_tests\coroutine_tests.cpp" />
+    <ClCompile Include="src\tests\creases_tests\creases_tests.cpp" />
     <ClCompile Include="src\tests\crowd_tests\crowd_tests.cpp" />
     <ClCompile Include="src\tests\cursor_tests\cursor_tests.cpp" />
     <ClCompile Include="src\tests\curve_tests\curve_tests.cpp" />
@@ -2480,6 +2482,7 @@
     <ClInclude Include="src\graphics\beams\beams.h" />
     <ClInclude Include="src\graphics\behind\behind.h" />
     <ClInclude Include="src\graphics\canvas\canvas.h" />
+    <ClInclude Include="src\graphics\creases\creases.h" />
     <ClInclude Include="src\graphics\encoding\encoding.h" />
     <ClInclude Include="src\graphics\exposure\exposure.h" />
     <ClInclude Include="src\graphics\fans\fans.h" />
@@ -3394,6 +3397,7 @@
     <ClInclude Include="src\tests\convolver_tests\convolver_tests.h" />
     <ClInclude Include="src\tests\cooking_tests\cooking_tests.h" />
     <ClInclude Include="src\tests\coroutine_tests\coroutine_tests.h" />
+    <ClInclude Include="src\tests\creases_tests\creases_tests.h" />
     <ClInclude Include="src\tests\crowd_tests\crowd_tests.h" />
     <ClInclude Include="src\tests\cursor_tests\cursor_tests.h" />
     <ClInclude Include="src\tests\curve_tests\curve_tests.h" />

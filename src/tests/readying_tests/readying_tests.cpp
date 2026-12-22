@@ -42,7 +42,7 @@ bool tests::readying_open ( check& report, readying_case& one ) {
 		materials_kept ( one.kept, name, -2.0f, white );
 
 	const int32_t eye [ 3 ] = { authored.types.position, authored.types.camera_3d, authored.types.post_3d };
-	const uint32_t kinds [ 2 ] = { lathe::POST_3D_SAMPLES_4, lathe::POST_3D_ALIASED };
+	const uint32_t kinds [ 2 ] = { lathe::POST_3D_SAMPLES_4, one.creased ? lathe::POST_3D_SAMPLES_4 : lathe::POST_3D_ALIASED };
 	const int32_t others [ 2 ] = { authored.types.liquid_3d, authored.types.sprite_3d };
 
 	for ( uint32_t kind : kinds ) {
@@ -54,6 +54,9 @@ bool tests::readying_open ( check& report, readying_case& one ) {
 	}
 
 	world::world_create_with ( authored, others, 2 );
+
+	if ( one.creased )
+		world::world_create_with ( authored, &authored.types.crease_3d, 1 );
 
 	return report.expect ( fine && play::play_start ( one.game, authored, modules ), "a game with two cameras, a liquid, a sprite in depth and six materials nothing wears yet starts" );
 
@@ -73,7 +76,8 @@ bool tests::readying_fill ( graphics::canvas& paint, gpu::commands list, void* g
 	}
 
 	worn.items.clear ( );
-	worn.anti_aliasing = one.frame % 2 == 0 ? POST_SAMPLES_4 : POST_ALIASED;
+	worn.anti_aliasing = one.creased || one.frame % 2 == 0 ? POST_SAMPLES_4 : POST_ALIASED;
+	worn.crease.strength = one.creased ? 1.0f : 0.0f;
 
 	if ( worn_at >= 0 ) {
 
@@ -103,11 +107,13 @@ bool tests::readying_fill ( graphics::canvas& paint, gpu::commands list, void* g
 
 }
 
-int32_t tests::readying_run ( check& report, gpu::device on, bool readies ) {
+int32_t tests::readying_run ( check& report, gpu::device on, bool readies, bool creased ) {
 
 	readying_case one;
 	stock::list < uint8_t > pixels;
 	stock::text why;
+
+	one.creased = creased;
 
 	if ( !readying_open ( report, one ) )
 		return 0;
@@ -126,8 +132,9 @@ int32_t tests::readying_run ( check& report, gpu::device on, bool readies ) {
 
 void tests::readying_look ( check& report, gpu::device on ) {
 
-	report.expect ( readying_run ( report, on, false ) > READYING_TEST_MATERIALS, "without readying, materials seen for the first time make pipelines in the middle of play" );
-	report.same ( readying_run ( report, on, true ), 0, "with it, none are made once the first frames are drawn" );
+	report.expect ( readying_run ( report, on, false, false ) > READYING_TEST_MATERIALS, "without readying, materials seen for the first time make pipelines in the middle of play" );
+	report.same ( readying_run ( report, on, true, false ), 0, "with it, none are made once the first frames are drawn" );
+	report.same ( readying_run ( report, on, true, true ), 0, "nor in a game whose cameras darken creases" );
 
 }
 

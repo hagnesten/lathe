@@ -91,7 +91,7 @@ A low `height` lights mostly the faces turned toward the light across the screen
 | --- | --- |
 | `mesh_3d` | `shape`: 0 a cube, 1 a sphere, 2 a plane facing up, 3 a cylinder, 4 a cone, 5 a capsule (one unit tall and half as wide), 6 a torus lying flat (one unit across and a quarter thick), 7 a card standing upright and facing +Z, for grass, leaves and signs, the others each one unit across, all about the middle; `color`; `metal`, 0 for paint, wood or stone up to 1 for bare metal; `rough`, 0 for a mirror finish up to 1 for chalk, 0.5 by default. The default is a white cube |
 | `camera_3d` | `field_y`: the lens's height in degrees, 60 by default; `near` and `far`: the nearest and farthest distances drawn, 0.1 and 1,000; `background`: the color behind everything; `height`, `shift` and `view` ([below](#lenses-and-views)) |
-| `light_3d` | `kind`: 0 the sun, 1 a point light, 2 a spot light, 3 an area light; `color` and `intensity`; `range`, how far a point, spot or area light reaches in meters (10); `cone`, a spot light's full angle in degrees (45), and `inner`, the angle inside it at full strength (30); `size`, the width and height in meters of an area light, or of the picture a sun repeats (1 by 1); `shade`, a picture or light profile it shines through ([below](#light-through-pictures-and-profiles)); `shadows`, whether it casts them (on); and for the sun, `shadow_reach`, `rings`, `ring_step`, `ring_blend` and `ring_size` ([below](#shadows)). A sun, a spot light and an area light shine down their entity's -Z; a point light shines all around its entity |
+| `light_3d` | `kind`: 0 the sun, 1 a point light, 2 a spot light, 3 an area light; `color` and `intensity`; `range`, how far a point, spot or area light reaches in meters (10); `cone`, a spot light's full angle in degrees (45), and `inner`, the angle inside it at full strength (30); `size`, the width and height in meters of an area light, or of the picture a sun repeats (1 by 1); `shade`, a picture or light profile it shines through ([below](#light-through-pictures-and-profiles)); `shadows`, whether it casts them (on); `contact`, how far it looks for small things in its way ([below](#creases-and-contacts)); and for the sun, `shadow_reach`, `rings`, `ring_step`, `ring_blend` and `ring_size` ([below](#shadows)). A sun, a spot light and an area light shine down their entity's -Z; a point light shines all around its entity |
 
 The engine system `lathe_draw_meshes` runs in the draw phase before `lathe_draw_shapes`, so 2D shapes and game code draw over the 3D scene. When the scene has a `camera_3d`, the one with the smallest stable id looks down its entity's -Z with +Y up; every entity with a `mesh_3d` is drawn by its world transform (`position`, `rotation` and `scale` with its parents'), lit by the sun with the smallest stable id (a warm sun from above when there is none) and a soft sky light, with depth so nearer solids hide farther ones. Shading is physically based: each light's reflection follows the GGX microfacet model with Smith visibility and Schlick's Fresnel, so smooth surfaces show small bright highlights and rough ones broad dim ones, and metals take their color in their reflection and have no diffuse light of their own. Every surface also reflects a sky made from the ambient light, bright above and dark toward the ground, more sharply the smoother it is and more strongly at grazing angles, so metals and polished surfaces read as such without an environment picture. Models take `metal` and `rough` from their glTF materials' metallic and roughness factors. Positions are taken relative to the camera before they become 32-bit, so a world far from its origin keeps its precision. Without a 3D camera, nothing 3D is drawn.
 
@@ -445,8 +445,24 @@ An area light is a glowing rectangle, for windows, screens, softboxes and ceilin
 
 Light layers choose what a light lights. A `light_3d` has a mask of sixteen layers in `layers`, all of them on to begin with; a mesh, model, sprite or particle effect is on layer 1 unless a `lit_3d` beside it says otherwise. The masks are numbers added up from 1, 2, 4, 8 and so on, one for each layer, and a light lights only what shares a layer with it: give a character `lit_3d.layers` 3 and a rim light `layers` 2, and the light touches the character and nothing around it. The sky lights everything. Layers choose the light only, not the shadow: a mesh a light does not light still casts its shadow in it unless `shadows` is off.
 
-### Real light units
+### Creases and contacts
 
+![A courtyard whose columns, steps, crates and pots darken softly where they meet the ground and each other](../media/creases.png)
+
+Sky light comes from all around, so it hardly reaches into a corner, under a ledge or between two crates. Add a `crease_3d` to the camera's entity to darken those places:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `strength` | 1 | how much creases darken: 1 is the share of the sky they really lose, more exaggerates it, 0 is off; up to 4 |
+| `reach` | 0.5 | how far away things still take light from a point, in meters, 0.01 to 100. They take all they can up to half of it, less beyond, and nothing past it |
+
+Only the light of the sky darkens, never that of a lamp or the sun, which have shadows of their own.
+
+Shadow pictures miss what is smaller than their texels, so a pebble or a foot can seem to float. `contact` of a `light_3d` closes that gap: from each point the light would reach, it looks toward the light for that many meters, 0 to 10, and shades the point if something stands in the way. 0, the default, is off; 0.1 to 0.3 suits things seen up close. A thing is taken to be half of `contact` thick.
+
+Both work from what the camera sees. Something hidden behind another thing or outside the picture neither darkens nor shades, and see-through materials do neither. With either in use, the solid parts of the scene are drawn once more, to learn how far away each pixel is and which way it faces; with both off, nothing is drawn for them.
+
+### Real light units
 A light's `intensity` is a share of full white unless its `unit` says otherwise. With a real unit it is measured the way lamps are sold and light meters read, it fades with the square of the distance, and the camera decides how bright that looks.
 
 | `unit` | sun | point and spot | area |

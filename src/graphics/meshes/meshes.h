@@ -8,6 +8,7 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
 #include "graphics/behind/behind.h"
+#include "graphics/creases/creases.h"
 #include "graphics/instances/instances.h"
 #include "graphics/lamps/lamps.h"
 #include "graphics/lampshades/lampshades.h"
@@ -35,8 +36,8 @@
 #define MESH_DRAW_DATA 128
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 4096
-#define MESH_LAMP_BYTES 80
-#define MESH_LIGHT_HEAD_BYTES 608
+#define MESH_LAMP_BYTES 96
+#define MESH_LIGHT_HEAD_BYTES 640
 #define MESH_LIGHT_SETUP 16
 #define MESH_LIGHT_RING_KNOBS 17
 #define MESH_LIGHT_SH 24
@@ -48,10 +49,12 @@
 #define MESH_LIGHT_PANORAMA 33
 #define MESH_LIGHT_OUTPUT 34
 #define MESH_LIGHT_GRID 36
+#define MESH_LIGHT_NEARBY 38
 #define MESH_OUTPUT_LIT 0
 #define MESH_OUTPUT_ALBEDO 1
 #define MESH_OUTPUT_NORMAL 2
 #define MESH_OUTPUT_DEPTH 3
+#define MESH_OUTPUT_SURFACE 4
 #define MESH_SKY_SIDE 4096
 #define MESH_SKY_SH_SIDE 256
 #define MESH_SKY_BRIGHTEST 60000.0f
@@ -73,8 +76,8 @@
 #define MESH_LAMP_TILE_SIZE 512
 #define MESH_LAMP_TILES 16
 #define MESH_LAMP_TILES_ACROSS 4
-#define MESH_LAMP_MATRICES_AT 38
-#define MESH_LAMPS_AT 102
+#define MESH_LAMP_MATRICES_AT 40
+#define MESH_LAMPS_AT 104
 #define MESH_LAYERS_ALL 0xffffu
 #define MESH_LAMP_REAL 65536.0f
 #define MESH_LAMP_POINT 0
@@ -253,6 +256,7 @@ namespace graphics {
 		bool real = false;
 		stock::name shade;
 		float spread = 0.0f;
+		float contact = 0.0f;
 
 	};
 
@@ -264,6 +268,7 @@ namespace graphics {
 		bool sun_shadows = false;
 		uint32_t sun_layers = MESH_LAYERS_ALL;
 		uint32_t sees = BATCH_LAYERS_ALL;
+		float sun_contact = 0.0f;
 		stock::name sun_shade;
 		float sun_across [ 3 ] = { 1.0f, 0.0f, 0.0f };
 		float sun_tile [ 2 ] = { 1.0f, 1.0f };
@@ -303,6 +308,7 @@ namespace graphics {
 		int64_t size = 0;
 		uint32_t sky = 0;
 		uint32_t behind = 0;
+		uint32_t deep = 0;
 		gpu::bind_set set;
 
 	};
@@ -337,6 +343,11 @@ namespace graphics {
 		sampled_pipeline shine [ 2 ];
 		behind_scene* behind = nullptr;
 		int32_t behind_binding = 0;
+		const crease_picture* nearby = nullptr;
+		bool surfacing = false;
+		int32_t deep_binding = 0;
+		int32_t open_binding = 0;
+		stock::list < mesh_lamp > no_lamps;
 		stock::list < const mesh_item* > blended;
 		stock::list < const mesh_item* > leveled;
 		stock::list < int32_t > levels;
