@@ -47,6 +47,7 @@ namespace physics {
 		shape collider;
 		stock::list < shape > extras;
 		uint64_t key = 0;
+		uint64_t group = 0;
 		stock::vector3 plane;
 
 	};
@@ -54,6 +55,7 @@ namespace physics {
 	struct body {
 
 		uint64_t key = 0;
+		uint64_t group = 0;
 		body_kind kind = body_kind::DYNAMIC;
 		bool alive = false;
 		bool sleeping = false;

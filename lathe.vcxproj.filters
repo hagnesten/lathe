@@ -2401,6 +2401,12 @@
     <Filter Include="src\play\recording">
       <UniqueIdentifier>{325BD0FB-1687-96AC-D352-2DC74409BB90}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\rope_looks">
+      <UniqueIdentifier>{35A599C8-532C-685F-CD6A-360D0F9A5161}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\roping">
+      <UniqueIdentifier>{79A94345-F62B-3D99-2BF1-5E1268B9E0B9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\roving">
       <UniqueIdentifier>{F2541589-96D9-8BF5-594E-5864C611ECA1}</UniqueIdentifier>
     </Filter>
@@ -2466,6 +2472,9 @@
     </Filter>
     <Filter Include="src\play\stepping">
       <UniqueIdentifier>{0251765D-348B-AE0D-835E-7DAFB922C0F0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\strands">
+      <UniqueIdentifier>{E382CD6E-3B30-9DF0-3894-A35984FBBE65}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\striding">
       <UniqueIdentifier>{8F44144D-FB41-EAFA-319A-971EFF026D05}</UniqueIdentifier>
@@ -4062,6 +4071,9 @@
     </Filter>
     <Filter Include="src\tests\rigs_tests">
       <UniqueIdentifier>{08068BD5-7F83-7F30-4953-24FDF6969094}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\ropes_tests">
+      <UniqueIdentifier>{C91A7BB6-ECF2-96F4-2D0B-7F740FBD61FA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\roving_tests">
       <UniqueIdentifier>{C6E1B15D-0224-D588-75DE-F0298B486AF1}</UniqueIdentifier>
@@ -7218,6 +7230,12 @@
     <ClCompile Include="src\play\recording\recording.cpp">
       <Filter>src\play\recording</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\rope_looks\rope_looks.cpp">
+      <Filter>src\play\rope_looks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\roping\roping.cpp">
+      <Filter>src\play\roping</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\roving\roving.cpp">
       <Filter>src\play\roving</Filter>
     </ClCompile>
@@ -7280,6 +7298,9 @@
     </ClCompile>
     <ClCompile Include="src\play\stepping\stepping.cpp">
       <Filter>src\play\stepping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\strands\strands.cpp">
+      <Filter>src\play\strands</Filter>
     </ClCompile>
     <ClCompile Include="src\play\striding\striding.cpp">
       <Filter>src\play\striding</Filter>
@@ -8717,6 +8738,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp">
       <Filter>src\tests\rigs_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\ropes_tests\ropes_tests.cpp">
+      <Filter>src\tests\ropes_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\roving_tests\roving_tests.cpp">
       <Filter>src\tests\roving_tests</Filter>
@@ -11882,6 +11906,12 @@
     <ClInclude Include="src\play\recording\recording.h">
       <Filter>src\play\recording</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\rope_looks\rope_looks.h">
+      <Filter>src\play\rope_looks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\roping\roping.h">
+      <Filter>src\play\roping</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\roving\roving.h">
       <Filter>src\play\roving</Filter>
     </ClInclude>
@@ -11944,6 +11974,9 @@
     </ClInclude>
     <ClInclude Include="src\play\stepping\stepping.h">
       <Filter>src\play\stepping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\strands\strands.h">
+      <Filter>src\play\strands</Filter>
     </ClInclude>
     <ClInclude Include="src\play\striding\striding.h">
       <Filter>src\play\striding</Filter>
@@ -13429,6 +13462,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h">
       <Filter>src\tests\rigs_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\ropes_tests\ropes_tests.h">
+      <Filter>src\tests\ropes_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\roving_tests\roving_tests.h">
       <Filter>src\tests\roving_tests</Filter>

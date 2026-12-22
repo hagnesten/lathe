@@ -28,6 +28,8 @@ namespace workshop {
 
 	bool equipping_surface ( action_context& at, const action_values& given, action_result& out );
 
+	bool equipping_rope ( action_context& at, const action_values& given, action_result& out );
+
 	bool equipping_joint ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_body ( action_context& at, const action_values& given, action_result& out );

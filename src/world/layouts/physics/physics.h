@@ -241,6 +241,52 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::rope_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::rope_3d, to, .tip = "What its far end is tied to; none leaves that end free" ),
+		ROWS_FIELD ( lathe::rope_3d, start, .tip = "Where it is tied, in the frame of its own entity" ),
+		ROWS_FIELD ( lathe::rope_3d, end, .tip = "Where its far end is tied, in the frame of the other entity" ),
+		ROWS_FIELD ( lathe::rope_3d, color ),
+		ROWS_FIELD ( lathe::rope_3d, length, .tip = "Its full length, in meters; -1 for the distance it starts with. Change it to reel the rope in or out" ),
+		ROWS_FIELD ( lathe::rope_3d, pieces, .least = 1.0, .most = 256.0, .tip = "How many straight pieces it bends between; changing it lays the rope again" ),
+		ROWS_FIELD ( lathe::rope_3d, radius, .least = 0.001, .tip = "Half its thickness, in meters" ),
+		ROWS_FIELD ( lathe::rope_3d, mass, .least = 0.001, .tip = "What the whole rope weighs, in kilograms" ),
+		ROWS_FIELD ( lathe::rope_3d, friction, .least = 0.0, .tip = "Two colliders rub with the square root of the product of their frictions" ),
+		ROWS_FIELD ( lathe::rope_3d, bend, .least = 0.0, .tip = "How hard it is to bend, in newton square meters; 0 for a limp rope, 10 for a steel cable a centimeter thick" ),
+		ROWS_FIELD ( lathe::rope_3d, damping, .least = 0.0, .tip = "The share of its speed it loses each second" ),
+		ROWS_FIELD ( lathe::rope_3d, strength, .least = 0.0, .tip = "The pull that snaps it where it is tightest, in newtons; 0 never snaps" ),
+		ROWS_FIELD ( lathe::rope_3d, cut_at, .least = -1.0, .most = 1.0, .tip = "Cuts it this far along, from 0 at the start to 1 at the end; -1 leaves it whole" ),
+		ROWS_FIELD ( lathe::rope_3d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
+		ROWS_FIELD ( lathe::rope_3d, force, .tip = "The pull it carries where it is tightest, in newtons" ),
+		ROWS_FIELD ( lathe::rope_3d, collide, .tip = "Rests on and wraps around other bodies, except the two it is tied to" ),
+		ROWS_FIELD ( lathe::rope_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::rope_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::rope_2d, to, .tip = "What its far end is tied to; none leaves that end free" ),
+		ROWS_FIELD ( lathe::rope_2d, start, .tip = "Where it is tied, in the frame of its own entity" ),
+		ROWS_FIELD ( lathe::rope_2d, end, .tip = "Where its far end is tied, in the frame of the other entity" ),
+		ROWS_FIELD ( lathe::rope_2d, color ),
+		ROWS_FIELD ( lathe::rope_2d, length, .tip = "Its full length, in units; -1 for the distance it starts with. Change it to reel the rope in or out" ),
+		ROWS_FIELD ( lathe::rope_2d, pieces, .least = 1.0, .most = 256.0, .tip = "How many straight pieces it bends between; changing it lays the rope again" ),
+		ROWS_FIELD ( lathe::rope_2d, radius, .least = 0.001, .tip = "Half its thickness, in units" ),
+		ROWS_FIELD ( lathe::rope_2d, mass, .least = 0.001, .tip = "What the whole rope weighs, in kilograms" ),
+		ROWS_FIELD ( lathe::rope_2d, friction, .least = 0.0, .tip = "Two colliders rub with the square root of the product of their frictions" ),
+		ROWS_FIELD ( lathe::rope_2d, bend, .least = 0.0, .tip = "How hard it is to bend, in newton square meters; 0 for a limp rope, 10 for a steel cable a centimeter thick" ),
+		ROWS_FIELD ( lathe::rope_2d, damping, .least = 0.0, .tip = "The share of its speed it loses each second" ),
+		ROWS_FIELD ( lathe::rope_2d, strength, .least = 0.0, .tip = "The pull that snaps it where it is tightest, in newtons; 0 never snaps" ),
+		ROWS_FIELD ( lathe::rope_2d, cut_at, .least = -1.0, .most = 1.0, .tip = "Cuts it this far along, from 0 at the start to 1 at the end; -1 leaves it whole" ),
+		ROWS_FIELD ( lathe::rope_2d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
+		ROWS_FIELD ( lathe::rope_2d, force, .tip = "The pull it carries where it is tightest, in newtons" ),
+		ROWS_FIELD ( lathe::rope_2d, collide, .tip = "Rests on and wraps around other bodies, except the two it is tied to" ),
+		ROWS_FIELD ( lathe::rope_2d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::conveyor_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::conveyor_3d, speed, .tip = "How fast the collider's surface runs, in meters a second, turned with the entity" ),

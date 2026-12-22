@@ -260,6 +260,8 @@ namespace world {
 		int32_t joint_axes_3d = TYPES_NONE;
 		int32_t joint_pose_3d = TYPES_NONE;
 		int32_t joint_break = TYPES_NONE;
+		int32_t rope_3d = TYPES_NONE;
+		int32_t rope_2d = TYPES_NONE;
 		int32_t conveyor_3d = TYPES_NONE;
 		int32_t conveyor_2d = TYPES_NONE;
 		int32_t one_way_3d = TYPES_NONE;

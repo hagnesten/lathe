@@ -1,5 +1,6 @@
 #include "workshop/views/scene/scene.h"
 #include "play/joint_lines/joint_lines.h"
+#include "play/rope_looks/rope_looks.h"
 #include "play/zone_lines/zone_lines.h"
 #include "play/surface_lines/surface_lines.h"
 #include "play/moving_lines/moving_lines.h"
@@ -463,6 +464,7 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 
 	}
 
+	views_scene_ropes ( made, *in, paint, x, y, width, height );
 	views_bones_overlay ( made, *in, items, paint, x, y, width, height );
 
 	for ( world::entity one : picked )
@@ -497,14 +499,35 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 
 }
 
+void workshop::views_scene_ropes ( const shell& made, const world::world& in, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	stock::list < lathe::shape > ropes;
+
+	play::rope_looks_flat ( in, views_scene_view_frame ( made, x, y, width, height ), ropes );
+
+	for ( const lathe::shape& piece : ropes ) {
+
+		graphics::shape drawn;
+
+		drawn.kind = piece.kind == lathe::shape_kind::ELLIPSE ? graphics::shape_kind::ELLIPSE : graphics::shape_kind::BOX;
+		drawn.angle = piece.angle;
+		stock::bytes_copy ( drawn.center, piece.center, sizeof ( drawn.center ) );
+		stock::bytes_copy ( drawn.size, piece.size, sizeof ( drawn.size ) );
+		stock::bytes_copy ( drawn.color, piece.color, sizeof ( drawn.color ) );
+		graphics::canvas_shape ( paint, drawn );
+
+	}
+
+}
+
 void workshop::views_scene_collider ( const shell& made, world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
 
-	const float colors [ 5 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f } };
+	const float colors [ 6 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f } };
 	stock::list < stock::vector3d > outline;
 
-	for ( int32_t pass = 0; pass < 5; pass++ ) {
+	for ( int32_t pass = 0; pass < 6; pass++ ) {
 
-		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::joint_lines ( in, one, true, outline ) : pass == 2 ? play::zone_lines ( in, one, true, outline ) : pass == 3 ? play::surface_lines ( in, one, true, outline ) : play::moving_lines ( in, one, outline ) ) )
+		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::joint_lines ( in, one, true, outline ) : pass == 2 ? play::zone_lines ( in, one, true, outline ) : pass == 3 ? play::surface_lines ( in, one, true, outline ) : pass == 4 ? play::rope_looks_lines ( in, one, true, outline ) : play::moving_lines ( in, one, outline ) ) )
 			continue;
 
 		for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {

@@ -1,12 +1,14 @@
 #include "workshop/equipping/equipping.h"
 #include "play/drawing/drawing.h"
 #include "play/forming/forming.h"
+#include "play/strands/strands.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/store/store.h"
 #include "workshop/journal/journal.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -106,6 +108,19 @@ void workshop::equipping_register ( action_registry& registry ) {
 	made.menu = stock::text ( "Entity/Conveyor" );
 	made.keywords = stock::text ( "physics surface conveyor belt treadmill turntable escalator one-way platform jump through pass drop" );
 	made.run = equipping_surface;
+	actions_register ( registry, made, why );
+
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity it starts at, as @id; none to make one", false, "none" ) );
+	made.arguments.push ( actions_argument ( "to", argument_kind::ENTITY, "The entity its far end is tied to, as @id; none to let it hang", false, "none" ) );
+	made.arguments.push ( actions_argument ( "slack", argument_kind::NUMBER, "How much longer than the distance between the two it is, in percent", false, "10" ) );
+	made.arguments.push ( actions_argument ( "flat", argument_kind::TRUTH, "With no entity, make it for the 2D world", false, "false" ) );
+	made.name = stock::text ( "rope_add" );
+	made.title = stock::text ( "Add rope" );
+	made.description = stock::text ( "Ties a rope to an entity, with its far end on another entity or hanging free 2 meters long. With no entity it makes one 3 meters up. It is one step." );
+	made.menu = stock::text ( "Entity/Rope" );
+	made.keywords = stock::text ( "physics rope cable chain wire cord string crane winch hang swing bridge cut snap" );
+	made.run = equipping_rope;
 	actions_register ( registry, made, why );
 
 }
@@ -454,6 +469,73 @@ bool workshop::equipping_surface ( action_context& at, const action_values& give
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 	out.message = stock::text ( one_way ? "bodies stand on it and pass through it from below" : "it carries what lies on it along its arrow" );
+
+	return true;
+
+}
+
+bool workshop::equipping_rope ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	uint64_t to = actions_id ( given.get ( "to" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	world::entity other = journal_entity ( *at.doc, to );
+	bool flat = id ? world::world_has ( in, one, in.types.position_2d ) : stock::equal ( given.get ( "flat" ), "true" );
+	const char* extra = given.get ( "slack" );
+	double slack = 0.0;
+	stock::vector3d from = { 0.0, 3.0, 0.0 };
+	float length = STRANDS_FREE_LENGTH;
+
+	auto refuse = [ & ] ( const char* why ) {
+
+		out.message = stock::text ( why );
+
+		return false;
+
+	};
+
+	if ( ( id && !one.valid ( ) ) || ( to && !other.valid ( ) ) )
+		return refuse ( "there is no entity with that id in the document" );
+
+	if ( id && id == to )
+		return refuse ( "a rope needs two different entities" );
+
+	if ( id && world::world_has ( in, one, flat ? in.types.rope_2d : in.types.rope_3d ) )
+		return refuse ( "the entity already carries a rope" );
+
+	stock::scan_real ( extra, stock::length ( extra ), slack );
+
+	if ( slack < 0.0 )
+		return refuse ( "slack is a percentage of 0 or more" );
+
+	if ( !id ) {
+
+		id = journal_create ( *at.doc );
+
+		if ( !journal_set ( *at.doc, id, "name.value", "\"Rope\"" ) || !journal_set ( *at.doc, id, flat ? "position_2d.value" : "position.value", flat ? "0 3" : "0 3 0" ) )
+			return false;
+
+	} else {
+
+		from = play::drawing_place ( in, one ).position;
+
+	}
+
+	if ( to )
+		length = stock::length ( stock::relative ( play::drawing_place ( in, other ).position, from ) ) * ( 1.0f + static_cast < float > ( slack ) * 0.01f );
+
+	auto set = [ & ] ( const char* field, const stock::text& value ) {
+
+		return journal_set ( *at.doc, id, stock::writer ( ).add ( flat ? "rope_2d." : "rope_3d." ).add ( field ).get ( ), value.get ( ) );
+
+	};
+
+	if ( !set ( "length", stock::text ( stock::writer ( ).fixed ( static_cast < double > ( length ), 3 ).get ( ) ) ) || ( to && !set ( "to", stock::text ( stock::writer ( ).letter ( '@' ).natural ( to ).get ( ) ) ) ) )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( to ? "tied the two with a rope" : "tied a rope that hangs free" );
 
 	return true;
 

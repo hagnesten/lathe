@@ -989,6 +989,50 @@ namespace lathe {
 
 	};
 
+	struct rope_3d {
+
+		entity to;
+		vector3 start;
+		vector3 end;
+		vector4 color = { 0.62f, 0.5f, 0.36f, 1.0f };
+		float length = -1.0f;
+		uint32_t pieces = 16;
+		float radius = 0.03f;
+		float mass = 1.0f;
+		float friction = 0.6f;
+		float bend = 0.0f;
+		float damping = 0.5f;
+		float strength = 0.0f;
+		float cut_at = -1.0f;
+		uint32_t layer = 0;
+		float force = 0.0f;
+		bool collide = true;
+		bool spare [ 3 ] = { };
+
+	};
+
+	struct rope_2d {
+
+		entity to;
+		vector2 start;
+		vector2 end;
+		vector4 color = { 0.62f, 0.5f, 0.36f, 1.0f };
+		float length = -1.0f;
+		uint32_t pieces = 16;
+		float radius = 0.03f;
+		float mass = 1.0f;
+		float friction = 0.6f;
+		float bend = 0.0f;
+		float damping = 0.5f;
+		float strength = 0.0f;
+		float cut_at = -1.0f;
+		uint32_t layer = 0;
+		float force = 0.0f;
+		bool collide = true;
+		bool spare [ 3 ] = { };
+
+	};
+
 	struct conveyor_3d {
 
 		vector3 speed = { 1.0f, 0.0f, 0.0f };

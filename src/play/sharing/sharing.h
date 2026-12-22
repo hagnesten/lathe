@@ -7,6 +7,7 @@
 #include "world/world/world.h"
 #include "world/links/smoothing/smoothing.h"
 #include "physics/dynamics/space/space.h"
+#include "play/strands/strands.h"
 
 #define SHARING_TYPES 15
 #define SHARING_FORM_BYTES 72
@@ -69,6 +70,15 @@ namespace play {
 
 	};
 
+	struct shared_rope {
+
+		strand state;
+		stock::list < int32_t > bodies;
+		stock::list < int32_t > links;
+		int32_t joints = 0;
+
+	};
+
 	struct shared_space {
 
 		os::shared_lock guard;
@@ -86,6 +96,8 @@ namespace play {
 		stock::list < uint8_t > settled;
 		stock::list < shared_part > parts;
 		stock::list < shared_joint > joints;
+		stock::list < shared_rope > ropes;
+		stock::list < uint8_t > roped;
 		int32_t ground = SPACE_NONE;
 		jobs::gang gang;
 		stock::list < shared_form > forms;

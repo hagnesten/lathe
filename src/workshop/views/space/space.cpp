@@ -2,6 +2,7 @@
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
 #include "play/joint_lines/joint_lines.h"
+#include "play/rope_looks/rope_looks.h"
 #include "play/zone_lines/zone_lines.h"
 #include "play/surface_lines/surface_lines.h"
 #include "play/moving_lines/moving_lines.h"
@@ -56,7 +57,7 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
 
-	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || world::world_has ( in, one, in.types.joint_3d ) || world::world_has ( in, one, in.types.force_zone_3d ) || ( world::world_has ( in, one, in.types.position ) && ( world::world_has ( in, one, in.types.walker ) || world::world_has ( in, one, in.types.thrown ) ) );
+	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || world::world_has ( in, one, in.types.joint_3d ) || world::world_has ( in, one, in.types.rope_3d ) || world::world_has ( in, one, in.types.force_zone_3d ) || ( world::world_has ( in, one, in.types.position ) && ( world::world_has ( in, one, in.types.walker ) || world::world_has ( in, one, in.types.thrown ) ) );
 
 }
 
@@ -72,12 +73,12 @@ world::placed_transform workshop::views_space_body ( const world::world& in, wor
 
 void workshop::views_space_collider ( world::world& in, world::entity one, const double* eye, stock::list < graphics::mesh_line >& out ) {
 
-	const float colors [ 6 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.98f, 0.72f, 0.26f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f } };
+	const float colors [ 7 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.98f, 0.72f, 0.26f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f } };
 	stock::list < stock::vector3d > outline;
 
-	for ( int32_t pass = 0; pass < 6; pass++ ) {
+	for ( int32_t pass = 0; pass < 7; pass++ ) {
 
-		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::flatten_lines ( in, one, outline ) : pass == 2 ? play::joint_lines ( in, one, false, outline ) : pass == 3 ? play::zone_lines ( in, one, false, outline ) : pass == 4 ? play::surface_lines ( in, one, false, outline ) : play::moving_lines ( in, one, outline ) ) )
+		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::flatten_lines ( in, one, outline ) : pass == 2 ? play::joint_lines ( in, one, false, outline ) : pass == 3 ? play::zone_lines ( in, one, false, outline ) : pass == 4 ? play::surface_lines ( in, one, false, outline ) : pass == 5 ? play::rope_looks_lines ( in, one, false, outline ) : play::moving_lines ( in, one, outline ) ) )
 			continue;
 
 		for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {
@@ -560,6 +561,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::drawing_files_gather ( open, origin, view.items );
 		play::sloshing_gather ( open, origin, view.items );
 		play::finishing_gather ( open, origin, view.items );
+		play::rope_looks_gather ( open, origin, view.items );
 		play::drawing_sprites_gather ( open, origin, ahead, view.items );
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, view.items );
 		open.shown = nullptr;

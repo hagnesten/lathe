@@ -28,6 +28,9 @@ bool physics::touching_allowed ( const space& in, int32_t a, int32_t b ) {
 
 	}
 
+	if ( first.group != 0 && first.group == second.group )
+		return false;
+
 	uint32_t layer_a = first.collider.layer % SHAPES_LAYERS;
 	uint32_t layer_b = second.collider.layer % SHAPES_LAYERS;
 

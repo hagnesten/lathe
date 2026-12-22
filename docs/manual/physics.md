@@ -118,6 +118,43 @@ void game::snap ( lathe::events < lathe::joint_break > breaks, lathe::sounds out
 
 `joint_2d` works the same way on 2D bodies: `fixed`, `pin` (a hinge), `slider`, `distance`, `spring`, `gear` and `wheel`, with `axis` the direction a slider moves or a wheel's spring works.
 
+## Ropes
+
+![The scene view paused at tick 95: a heavy ball on a crane rope swings through a stack of crates, the selected rope hangs slack between two posts, and a lamp hangs from a bracket](../media/ropes.png)
+
+A `rope_3d` ties a rope, cable or chain from its entity to another. It bends, sags, rests on what it meets, holds any load at its length, and can be reeled, cut and snapped. **Entity > Rope** adds one.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `to` | none | what its far end is tied to; none leaves that end free |
+| `start`, `end` | 0 0 0 | where it is tied, in the frame of its own entity and of the other |
+| `color` | tan | how it looks |
+| `length` | -1 | its full length in meters; -1 for the distance it starts with, or 2 meters with a free end |
+| `pieces` | 16 | how many straight pieces it bends between, up to 256 |
+| `radius`, `mass` | 0.03, 1 | half its thickness, and what the whole rope weighs |
+| `friction` | 0.6 | mixes with what it lies on as a collider's does |
+| `bend` | 0 | how hard it is to bend, in newton square meters: 0 for rope, about 10 for a steel cable a centimeter thick, 100 and more for a rod |
+| `damping` | 0.5 | the share of its speed it loses each second |
+| `strength` | 0 | the pull in newtons that snaps it where it is tightest; 0 never snaps |
+| `cut_at` | -1 | cuts it this far along, from 0 at the start to 1 at the end; set it again to cut it elsewhere |
+| `layer`, `collide` | 0, on | what it touches; it never touches the two entities it is tied to, itself, or near an end the wall or beam that end is inside |
+| `force` | 0 | written every tick: the pull where it is tightest |
+
+An end tied to an entity with a body, or below one in the hierarchy, pulls on that body; any other end stays where its entity is and moves with it. With slack, a rope is laid in an even curve and hangs from there; the scene view shows it before the game runs. Changing `length` while the game runs reels it in or out, as a winch does:
+
+```
+void game::winch ( lathe::query < lathe::rope_3d& > ropes, const lathe::tick& now ) {
+
+	for ( auto [ rope ] : ropes )
+		rope.length -= 0.5f * static_cast < float > ( now.step );
+
+}
+```
+
+A rope that snaps sends a `joint_break` event with its entity in `joint` and the pull in `force`. Rays, sweeps and collision events name the rope's entity. More pieces bend more smoothly and cost more; a piece much shorter than the rope is thick gains nothing.
+
+`rope_2d` is the same rope in the 2D world, drawn in front of the scene.
+
 ## Force zones
 
 ![The scene view paused at tick 240: a raft carrying a crate, a ball and a barrel float in a block of water and drift with its flow, and a stone lies on the bottom](../media/force-zones.png)
@@ -349,6 +386,8 @@ The `physics_settings` resource holds `gravity` (0, -9.81, 0), `gravity_2d` (0, 
 Entity, Physics body (`body_add id=@... kind=dynamic`) gives the selected entity a rigid body and a collider fitted to what it shows: a box for a cube, a sphere, a cylinder, a cone or a capsule for those, a flat cylinder that also fills the hole for a torus, a thin box for a card, a thin static box for a plane, `model` for a static model and `wrap` for a moving one, and a box or a circle for a 2D shape. `kind=part` gives only the collider, as a part of the body above it. A selected collider is drawn as a green outline over the scene view, in 3D and in 2D.
 
 Entity, Joint (`joint_add id=@... kind=hinge to=@...`) joins the selected entity's body to another, or to the world when `to` is left out, at the entity's center; its anchor and axis are then set in the inspector. A gear is made as an entity of its own, with `id` and `to` naming the entities that carry the two joints. A selected joint is drawn in blue: lines from the bodies to the anchor, and the turn, travel or cone it leaves free, with an arm that shows where it is now.
+
+Entity, Rope (`rope_add id=@... to=@...`) ties a rope from the selected entity to another, `slack` percent longer than the gap between them, or lets it hang free; with no `id` the action makes one in the air. A selected rope is drawn in green along its middle.
 
 Entity, Walker (`walker_add id=@...`) makes the selected entity a walker; with no `id` the action makes a new one, shown as a cylinder. Entity, Thrown object (`thrown_add id=@...`) throws the selected entity as a ball that fits it. A selected walker is drawn as its capsule and a selected throw as the path it will take, both in green.
 

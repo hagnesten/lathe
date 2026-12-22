@@ -736,6 +736,8 @@ SOURCES = \
 	src/play/ragdolling/ragdolling.cpp \
 	src/play/readying/readying.cpp \
 	src/play/recording/recording.cpp \
+	src/play/rope_looks/rope_looks.cpp \
+	src/play/roping/roping.cpp \
 	src/play/roving/roving.cpp \
 	src/play/session/session.cpp \
 	src/play/settling/settling.cpp \
@@ -757,6 +759,7 @@ SOURCES = \
 	src/play/speakers/speakers.cpp \
 	src/play/stances/stances.cpp \
 	src/play/stepping/stepping.cpp \
+	src/play/strands/strands.cpp \
 	src/play/striding/striding.cpp \
 	src/play/surface_lines/surface_lines.cpp \
 	src/play/surfacing/surfacing.cpp \
@@ -1236,6 +1239,7 @@ SOURCES = \
 	src/tests/replication_tests/replication_tests.cpp \
 	src/tests/retarget_tests/retarget_tests.cpp \
 	src/tests/rigs_tests/rigs_tests.cpp \
+	src/tests/ropes_tests/ropes_tests.cpp \
 	src/tests/roving_tests/roving_tests.cpp \
 	src/tests/runner/runner.cpp \
 	src/tests/scene_tests/scene_tests.cpp \
@@ -2305,6 +2309,8 @@ HEADERS = \
 	src/play/ragdolling/ragdolling.h \
 	src/play/readying/readying.h \
 	src/play/recording/recording.h \
+	src/play/rope_looks/rope_looks.h \
+	src/play/roping/roping.h \
 	src/play/roving/roving.h \
 	src/play/session/session.h \
 	src/play/settling/settling.h \
@@ -2326,6 +2332,7 @@ HEADERS = \
 	src/play/speakers/speakers.h \
 	src/play/stances/stances.h \
 	src/play/stepping/stepping.h \
+	src/play/strands/strands.h \
 	src/play/striding/striding.h \
 	src/play/surface_lines/surface_lines.h \
 	src/play/surfacing/surfacing.h \
@@ -2821,6 +2828,7 @@ HEADERS = \
 	src/tests/replication_tests/replication_tests.h \
 	src/tests/retarget_tests/retarget_tests.h \
 	src/tests/rigs_tests/rigs_tests.h \
+	src/tests/ropes_tests/ropes_tests.h \
 	src/tests/roving_tests/roving_tests.h \
 	src/tests/runner/runner.h \
 	src/tests/scene_tests/scene_tests.h \

@@ -10,6 +10,7 @@
 #include "play/morphs/morphs.h"
 #include "play/stepping/stepping.h"
 #include "play/lineup/lineup.h"
+#include "play/rope_looks/rope_looks.h"
 #include "play/tiling/tiling.h"
 #include "play/shadowing/shadowing.h"
 #include "play/flattening/flatten/flatten.h"
@@ -161,6 +162,13 @@ void play::drawing_shapes ( world::system_context& context ) {
 		}
 
 	}
+
+	stock::list < lathe::shape > ropes;
+
+	rope_looks_flat ( in, frame, ropes );
+
+	for ( int32_t i = 0; output->shape && i < ropes.count ( ); i++ )
+		output->shape ( output->given, ropes [ i ] );
 
 	float ambient [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
@@ -865,6 +873,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	drawing_files_gather ( in, eye.place, out.items );
 	sloshing_gather ( in, eye.place, out.items );
 	finishing_gather ( in, eye.place, out.items );
+	rope_looks_gather ( in, eye.place, out.items );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, out.items );
 

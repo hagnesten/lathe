@@ -65,6 +65,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::joint_axes_3d, joint_axes_3d ),
 	ROWS_TYPE ( lathe::joint_pose_3d, joint_pose_3d ),
 	ROWS_TYPE ( lathe::joint_break, joint_break, .role = type_role::EVENT ),
+	ROWS_TYPE ( lathe::rope_3d, rope_3d ),
+	ROWS_TYPE ( lathe::rope_2d, rope_2d ),
 	ROWS_TYPE ( lathe::conveyor_3d, conveyor_3d ),
 	ROWS_TYPE ( lathe::conveyor_2d, conveyor_2d ),
 	ROWS_TYPE ( lathe::one_way_3d, one_way_3d ),

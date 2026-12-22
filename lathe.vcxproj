@@ -704,6 +704,8 @@
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp" />
     <ClCompile Include="src\play\readying\readying.cpp" />
     <ClCompile Include="src\play\recording\recording.cpp" />
+    <ClCompile Include="src\play\rope_looks\rope_looks.cpp" />
+    <ClCompile Include="src\play\roping\roping.cpp" />
     <ClCompile Include="src\play\roving\roving.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
     <ClCompile Include="src\play\settling\settling.cpp" />
@@ -725,6 +727,7 @@
     <ClCompile Include="src\play\speakers\speakers.cpp" />
     <ClCompile Include="src\play\stances\stances.cpp" />
     <ClCompile Include="src\play\stepping\stepping.cpp" />
+    <ClCompile Include="src\play\strands\strands.cpp" />
     <ClCompile Include="src\play\striding\striding.cpp" />
     <ClCompile Include="src\play\surface_lines\surface_lines.cpp" />
     <ClCompile Include="src\play\surfacing\surfacing.cpp" />
@@ -1204,6 +1207,7 @@
     <ClCompile Include="src\tests\replication_tests\replication_tests.cpp" />
     <ClCompile Include="src\tests\retarget_tests\retarget_tests.cpp" />
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp" />
+    <ClCompile Include="src\tests\ropes_tests\ropes_tests.cpp" />
     <ClCompile Include="src\tests\roving_tests\roving_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
@@ -2260,6 +2264,8 @@
     <ClInclude Include="src\play\ragdolling\ragdolling.h" />
     <ClInclude Include="src\play\readying\readying.h" />
     <ClInclude Include="src\play\recording\recording.h" />
+    <ClInclude Include="src\play\rope_looks\rope_looks.h" />
+    <ClInclude Include="src\play\roping\roping.h" />
     <ClInclude Include="src\play\roving\roving.h" />
     <ClInclude Include="src\play\session\session.h" />
     <ClInclude Include="src\play\settling\settling.h" />
@@ -2281,6 +2287,7 @@
     <ClInclude Include="src\play\speakers\speakers.h" />
     <ClInclude Include="src\play\stances\stances.h" />
     <ClInclude Include="src\play\stepping\stepping.h" />
+    <ClInclude Include="src\play\strands\strands.h" />
     <ClInclude Include="src\play\striding\striding.h" />
     <ClInclude Include="src\play\surface_lines\surface_lines.h" />
     <ClInclude Include="src\play\surfacing\surfacing.h" />
@@ -2776,6 +2783,7 @@
     <ClInclude Include="src\tests\replication_tests\replication_tests.h" />
     <ClInclude Include="src\tests\retarget_tests\retarget_tests.h" />
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h" />
+    <ClInclude Include="src\tests\ropes_tests\ropes_tests.h" />
     <ClInclude Include="src\tests\roving_tests\roving_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />

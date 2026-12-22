@@ -101,6 +101,7 @@ namespace physics {
 		stock::list < contact_event > events;
 		stock::list < joint_event > broken;
 		stock::list < uint64_t > apart;
+		stock::list < uint64_t > parted;
 		uint64_t next_key = 1;
 		stock::list < int32_t > placed;
 		int64_t steps = 0;

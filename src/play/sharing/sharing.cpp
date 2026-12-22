@@ -3,6 +3,7 @@
 #include "physics/dynamics/pieces/pieces.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/roping/roping.h"
 #include "play/forming/forming.h"
 #include "play/surfacing/surfacing.h"
 #include "play/tiling/tiling.h"
@@ -120,6 +121,7 @@ void play::sharing_refresh ( world::world& in, shared_space& of ) {
 
 	}
 
+	roping_follow ( in, of );
 	of.built = true;
 	of.seen = seen;
 	of.shaped = shaped;
@@ -140,6 +142,8 @@ void play::sharing_rebuild ( world::world& in, shared_space& of ) {
 	of.owners.clear ( );
 	of.contacts.clear ( );
 	of.ground = SPACE_NONE;
+	of.ropes.clear ( );
+	of.roped.clear ( );
 	of.forms.clear ( );
 	of.free_hulls.clear ( );
 	of.free_meshes.clear ( );

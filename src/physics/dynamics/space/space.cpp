@@ -111,6 +111,7 @@ void physics::space_set_body ( space& in, int32_t index, const body_definition& 
 	one.sleeping = made.sleeping && made.kind == body_kind::DYNAMIC;
 	one.sleep_time = made.sleep_time;
 	one.has_shape = made.has_shape;
+	one.group = made.group;
 	one.locks = made.locks;
 	one.plane = made.plane;
 	one.collider = made.collider;
@@ -411,6 +412,7 @@ void physics::space_find_apart ( space& in ) {
 
 	stock::swap ( in.apart, in.room.apart );
 	in.apart.clear ( );
+	in.apart.add ( in.parted.data ( ), in.parted.count ( ) );
 
 	for ( const joint& link : in.joints )
 		if ( link.alive && !link.collide )
