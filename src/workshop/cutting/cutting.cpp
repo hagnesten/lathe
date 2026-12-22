@@ -117,6 +117,9 @@ bool workshop::cutting_open ( action_context& at, const action_values& given, cu
 		content::ids_make ( out.side.id );
 		out.side.kind = content::asset_kind::SOUND;
 
+		if ( !content::sidecars_start ( out.full, out.side, why ) )
+			return false;
+
 	} else if ( !content::sidecars_load ( out.full, out.side, why ) ) {
 
 		return false;
@@ -349,9 +352,10 @@ void workshop::cutting_look ( cutting_sheet& sheet, const project* game ) {
 	sheet.stamp = stamp;
 	sheet.size = size;
 	sheet.side_stamp = side_stamp;
-	sheet.grip = cutting_grip::NONE;
 
 	if ( !same ) {
+
+		sheet.grip = cutting_grip::NONE;
 
 		sheet.problem = stock::text ( full.empty ( ) || found ? "" : "the file is missing" );
 		sheet.ready = found && cutting_load ( full, sheet.source, sheet.problem ) && sheet.source.frames > 0;
@@ -373,9 +377,19 @@ void workshop::cutting_look ( cutting_sheet& sheet, const project* game ) {
 
 	}
 
-	content::cuts_load ( full, sheet.file );
-	cutting_fit ( sheet.file, length );
-	sheet.laid = sheet.file;
+	content::sound_cut read;
+
+	content::cuts_load ( full, read );
+	cutting_fit ( read, length );
+
+	if ( !( read == sheet.file ) || sheet.grip == cutting_grip::NONE ) {
+
+		sheet.file = read;
+		sheet.laid = read;
+		sheet.grip = cutting_grip::NONE;
+
+	}
+
 	cutting_loudest ( sheet, *game );
 
 }

@@ -21,6 +21,8 @@ namespace content {
 		double loop_start = 0.0;
 		double loop_end = 0.0;
 
+		bool operator == ( const sound_cut& other ) const = default;
+
 	};
 
 	extern const char* const cuts_names [ CUTS_FIELDS ];
