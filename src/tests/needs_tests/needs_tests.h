@@ -21,6 +21,8 @@ namespace tests {
 
 	void needs_find_names_in_every_kind_of_file ( check& report );
 
+	void needs_reach_what_animates_a_character ( check& report );
+
 	void needs_read_only_what_changed ( check& report );
 
 	void needs_take_names_out_of_any_bytes ( check& report );

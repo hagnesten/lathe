@@ -86,6 +86,8 @@ namespace content {
 
 	int32_t links_resolve ( const asset_links& links, const link_file& from, const link_mention& mention );
 
+	void links_use ( asset_links& links, int32_t user, int32_t used );
+
 	void links_join ( asset_links& links );
 
 	void links_reach ( asset_links& links );

@@ -349,26 +349,35 @@ int32_t content::links_resolve ( const asset_links& links, const link_file& from
 
 }
 
+void content::links_use ( asset_links& links, int32_t user, int32_t used ) {
+
+	if ( used < 0 || used == user || links.files [ user ].uses.find ( used ) >= 0 )
+		return;
+
+	links.files [ user ].uses.push ( used );
+	links.files [ used ].users.push ( user );
+
+}
+
 void content::links_join ( asset_links& links ) {
+
+	const char* beside [ ] = { ".body", ".motions" };
 
 	for ( int32_t i = 0; i < links.files.count ( ); i++ ) {
 
 		link_file& one = links.files [ i ];
 
+		for ( const char* ending : beside )
+			if ( one.kind == asset_kind::MODEL )
+				links_use ( links, i, links_find ( links, stock::path_join ( stock::path_parent ( one.path ), stock::writer ( ).add ( stock::path_stem ( one.path ) ).add ( ending ).take ( ) ) ) );
+
 		for ( const link_mention& mention : one.mentions ) {
 
 			int32_t used = links_resolve ( links, one, mention );
 
-			if ( used == i )
-				continue;
-
 			if ( used >= 0 ) {
 
-				if ( one.uses.find ( used ) >= 0 )
-					continue;
-
-				one.uses.push ( used );
-				links.files [ used ].users.push ( i );
+				links_use ( links, i, used );
 
 			} else if ( !mention.cue && !one.binary && mention.words.find ( "://" ) < 0 ) {
 

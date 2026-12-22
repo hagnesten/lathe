@@ -110,6 +110,43 @@ void tests::needs_find_names_in_every_kind_of_file ( check& report ) {
 
 }
 
+void tests::needs_reach_what_animates_a_character ( check& report ) {
+
+	needs_bench bench;
+	content::asset_links links;
+
+	if ( !needs_make ( bench, report ) )
+		return;
+
+	build_write ( bench.game, "project/bench.scene", "lathe scene 1\n@1 model_3d.path \"models/hero.glb\"\n@1 animator_3d.machine \"models/hero.machine\"\n@1 rig_3d.rig \"models/hero.rig\"\n@1 rove_3d.rove \"models/hero.rove\"\n@1 ragdoll_3d.description \"models/hero.ragdoll\"\n" );
+	build_write ( bench.game, "models/hero.glb", "bytes" );
+	build_write ( bench.game, "models/hero.body", "{ \"borrow\": [ \"models/lender.glb\" ] }" );
+	build_write ( bench.game, "models/lender.glb", "bytes" );
+	build_write ( bench.game, "models/lender.motions", "{ }" );
+	build_write ( bench.game, "models/hero.machine", "{ \"from\": \"models/base.machine\" }" );
+	build_write ( bench.game, "models/base.machine", "{ }" );
+	build_write ( bench.game, "models/hero.rig", "{ }" );
+	build_write ( bench.game, "models/hero.rove", "{ }" );
+	build_write ( bench.game, "models/hero.ragdoll", "{ }" );
+	build_write ( bench.game, "models/spare.rig", "{ }" );
+	content::links_scan ( links, bench.game );
+
+	const char* reached [ ] = { "models/hero.glb", "models/hero.body", "models/lender.glb", "models/lender.motions", "models/hero.machine", "models/base.machine", "models/hero.rig", "models/hero.rove", "models/hero.ragdoll" };
+
+	for ( const char* one : reached ) {
+
+		int32_t at = content::links_find ( links, stock::path_join ( bench.game, one ) );
+
+		report.expect ( at >= 0 && links.files [ at ].reached, one );
+
+	}
+
+	int32_t spare = content::links_find ( links, stock::path_join ( bench.game, "models/spare.rig" ) );
+
+	report.expect ( spare >= 0 && content::links_unused ( links.files [ spare ] ), "a rig nothing names is unused" );
+
+}
+
 void tests::needs_read_only_what_changed ( check& report ) {
 
 	needs_bench bench;
@@ -242,6 +279,7 @@ void tests::needs_show_in_the_inspector_and_the_search ( check& report ) {
 void tests::needs_tests ( suite& into ) {
 
 	into.add ( "needs_find_names_in_every_kind_of_file", needs_find_names_in_every_kind_of_file );
+	into.add ( "needs_reach_what_animates_a_character", needs_reach_what_animates_a_character );
 	into.add ( "needs_read_only_what_changed", needs_read_only_what_changed );
 	into.add ( "needs_take_names_out_of_any_bytes", needs_take_names_out_of_any_bytes );
 	into.add ( "needs_actions_list_uses_and_gaps", needs_actions_list_uses_and_gaps );
