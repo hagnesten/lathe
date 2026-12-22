@@ -64,9 +64,7 @@ bool sound::stream_open ( stream_source& source, const stock::text& path, bool l
 
 	}
 
-	source.memory = static_cast < float* > ( stock::allocate_zeroed ( static_cast < int64_t > ( source.channels ) * ( STREAM_RING_FRAMES + STREAM_CHUNK ) * static_cast < int64_t > ( sizeof ( float ) ), stock::memory_tag::SOUND ) );
-
-	if ( !source.memory ) {
+	if ( !stream_room ( source ) ) {
 
 		why = stock::text ( "there is no memory for it" );
 		stream_close ( source );
@@ -74,6 +72,22 @@ bool sound::stream_open ( stream_source& source, const stock::text& path, bool l
 		return false;
 
 	}
+
+	source.base.store ( start );
+	source.looping.store ( looping ? 1 : 0 );
+	stream_restart ( source, start );
+	stream_fill ( source, STREAM_CHUNKS_OPENING );
+
+	return true;
+
+}
+
+bool sound::stream_room ( stream_source& source ) {
+
+	source.memory = static_cast < float* > ( stock::allocate_zeroed ( static_cast < int64_t > ( source.channels ) * ( STREAM_RING_FRAMES + STREAM_CHUNK ) * static_cast < int64_t > ( sizeof ( float ) ), stock::memory_tag::SOUND ) );
+
+	if ( !source.memory )
+		return false;
 
 	float* next = source.memory;
 
@@ -88,15 +102,40 @@ bool sound::stream_open ( stream_source& source, const stock::text& path, bool l
 	source.written.store ( 0 );
 	source.taken.store ( 0 );
 	source.ends.store ( -1 );
-	source.base.store ( start );
+	source.base.store ( 0 );
 	source.epoch.store ( 0 );
 	source.epoch_done.store ( 0 );
-	source.looping.store ( looping ? 1 : 0 );
+	source.looping.store ( 0 );
 	source.underruns.store ( 0 );
-	stream_restart ( source, start );
-	stream_fill ( source, STREAM_CHUNKS_OPENING );
 
 	return true;
+
+}
+
+bool sound::stream_open_live ( stream_source& source, int32_t sample_rate ) {
+
+	stream_close ( source );
+	source.kind = stream_kind::LIVE;
+	source.channels = 1;
+	source.sample_rate = sample_rate;
+	source.frames = -1;
+
+	return stream_room ( source );
+
+}
+
+void sound::stream_put ( stream_source& source, const float* samples, int32_t count ) {
+
+	int32_t kept = stock::min ( count, stock::min ( STREAM_CHUNK, STREAM_RING_FRAMES - stream_ahead ( source ) ) );
+
+	stock::bytes_copy ( source.scratch [ 0 ], samples, static_cast < int64_t > ( kept ) * static_cast < int64_t > ( sizeof ( float ) ) );
+	stream_store ( source, source.written.load ( ), kept );
+
+}
+
+int32_t sound::stream_ahead ( const stream_source& source ) {
+
+	return static_cast < int32_t > ( source.written.load ( ) - source.taken.load ( ) );
 
 }
 

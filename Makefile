@@ -392,6 +392,7 @@ SOURCES = \
 	src/match/levels/levels.cpp \
 	src/match/metering/metering.cpp \
 	src/match/online/online.cpp \
+	src/match/voices/voices.cpp \
 	src/models/fbx/ascii/ascii.cpp \
 	src/models/fbx/binary/binary.cpp \
 	src/models/fbx/document/document.cpp \
@@ -453,6 +454,7 @@ SOURCES = \
 	src/net/sessions/rules/rules.cpp \
 	src/net/sessions/seating/seating.cpp \
 	src/net/sessions/server_side/server_side.cpp \
+	src/net/sessions/speaking/speaking.cpp \
 	src/net/sessions/ticking/ticking.cpp \
 	src/net/simulation/simulator/simulator.cpp \
 	src/net/transport/acks/acks.cpp \
@@ -593,6 +595,7 @@ SOURCES = \
 	src/play/session/session.cpp \
 	src/play/shadowing/shadowing.cpp \
 	src/play/solids/solids.cpp \
+	src/play/speakers/speakers.cpp \
 	src/play/stepping/stepping.cpp \
 	src/play/swaying/swaying.cpp \
 	src/play/taping/taping.cpp \
@@ -687,7 +690,9 @@ SOURCES = \
 	src/sound/sources/stream/stream.cpp \
 	src/sound/sources/wav_feed/wav_feed.cpp \
 	src/sound/speech/bands/bands.cpp \
+	src/sound/speech/line/line.cpp \
 	src/sound/speech/listening/listening.cpp \
+	src/sound/speech/microphone/microphone.cpp \
 	src/sound/speech/talking/talking.cpp \
 	src/stock/calendar/dates/dates.cpp \
 	src/stock/ciphers/chacha/chacha.cpp \
@@ -1015,6 +1020,7 @@ SOURCES = \
 	src/tests/tabbing_tests/tabbing_tests.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
 	src/tests/takes_tests/takes_tests.cpp \
+	src/tests/talking_tests/talking_tests.cpp \
 	src/tests/targeting_tests/targeting_tests.cpp \
 	src/tests/tcp_tests/tcp_tests.cpp \
 	src/tests/template_value_tests/template_value_tests.cpp \
@@ -1591,6 +1597,7 @@ HEADERS = \
 	src/match/levels/levels.h \
 	src/match/metering/metering.h \
 	src/match/online/online.h \
+	src/match/voices/voices.h \
 	src/models/fbx/ascii/ascii.h \
 	src/models/fbx/binary/binary.h \
 	src/models/fbx/document/document.h \
@@ -1653,6 +1660,7 @@ HEADERS = \
 	src/net/sessions/rules/rules.h \
 	src/net/sessions/seating/seating.h \
 	src/net/sessions/server_side/server_side.h \
+	src/net/sessions/speaking/speaking.h \
 	src/net/sessions/ticking/ticking.h \
 	src/net/simulation/simulator/simulator.h \
 	src/net/transport/acks/acks.h \
@@ -1797,6 +1805,7 @@ HEADERS = \
 	src/play/session/session.h \
 	src/play/shadowing/shadowing.h \
 	src/play/solids/solids.h \
+	src/play/speakers/speakers.h \
 	src/play/stepping/stepping.h \
 	src/play/swaying/swaying.h \
 	src/play/taping/taping.h \
@@ -1893,7 +1902,9 @@ HEADERS = \
 	src/sound/sources/stream/stream.h \
 	src/sound/sources/wav_feed/wav_feed.h \
 	src/sound/speech/bands/bands.h \
+	src/sound/speech/line/line.h \
 	src/sound/speech/listening/listening.h \
+	src/sound/speech/microphone/microphone.h \
 	src/sound/speech/talking/talking.h \
 	src/stock/calendar/dates/dates.h \
 	src/stock/ciphers/chacha/chacha.h \
@@ -2233,6 +2244,7 @@ HEADERS = \
 	src/tests/tabbing_tests/tabbing_tests.h \
 	src/tests/tables_text_tests/tables_text_tests.h \
 	src/tests/takes_tests/takes_tests.h \
+	src/tests/talking_tests/talking_tests.h \
 	src/tests/targeting_tests/targeting_tests.h \
 	src/tests/tcp_tests/tcp_tests.h \
 	src/tests/template_value_tests/template_value_tests.h \

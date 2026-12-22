@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 9u
+#define LATHE_SDK_VERSION 10u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -1579,7 +1579,9 @@ namespace lathe {
 		SHARE,
 		LIST,
 		BROWSE,
-		SEEK
+		SEEK,
+		TALK,
+		MUTE
 
 	};
 
@@ -1609,6 +1611,7 @@ namespace lathe {
 		const char* name = nullptr;
 		const char* details = nullptr;
 		const match_wish* wish = nullptr;
+		int32_t slot = -1;
 
 	};
 
@@ -1629,7 +1632,8 @@ namespace lathe {
 		ALLOWED,
 		ALLOW,
 		FORBID,
-		REMOVE
+		REMOVE,
+		VOICE
 
 	};
 
@@ -1638,6 +1642,8 @@ namespace lathe {
 		seat_act act = seat_act::ALLOWED;
 		int32_t slot = -1;
 		const char* right = "";
+		uint32_t talks = 1;
+		uint32_t hears = 1;
 
 	};
 
@@ -1890,6 +1896,7 @@ namespace lathe {
 		bool ( *ray_cast_parts ) ( context* at, const part_ray* ray, part_hit* out ) = nullptr;
 		const char* ( *online_code ) ( context* at ) = nullptr;
 		int32_t ( *online_listings ) ( context* at, const listing** out ) = nullptr;
+		bool ( *online_speaking ) ( context* at, int32_t slot ) = nullptr;
 
 	};
 
@@ -2731,6 +2738,33 @@ namespace lathe {
 
 		}
 
+		void talk ( bool on ) const {
+
+			online_request made;
+
+			made.act = online_act::TALK;
+			made.shown = on;
+			ask ( made );
+
+		}
+
+		void mute ( int32_t slot, bool on = true ) const {
+
+			online_request made;
+
+			made.act = online_act::MUTE;
+			made.slot = slot;
+			made.shown = on;
+			ask ( made );
+
+		}
+
+		bool speaking ( int32_t slot ) const {
+
+			return at->calls->online_speaking && at->calls->online_speaking ( at, slot );
+
+		}
+
 		void ask ( const online_request& request ) const {
 
 			if ( at->calls->online_ask )
@@ -2772,6 +2806,20 @@ namespace lathe {
 		void remove ( int32_t slot ) const {
 
 			ask ( seat_act::REMOVE, slot, "" );
+
+		}
+
+		void voice ( int32_t slot, uint32_t talks, uint32_t hears ) const {
+
+			seat_request made;
+
+			made.act = seat_act::VOICE;
+			made.slot = slot;
+			made.talks = talks;
+			made.hears = hears;
+
+			if ( at->calls->seat_ask )
+				at->calls->seat_ask ( at, &made );
 
 		}
 

@@ -1255,6 +1255,9 @@
     <Filter Include="src\match\online">
       <UniqueIdentifier>{1659C169-8E4B-5956-AE7B-1EDEC02D4E03}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\match\voices">
+      <UniqueIdentifier>{EA2281B2-A181-3691-BDB3-924E38A1F61A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models">
       <UniqueIdentifier>{499922C2-4078-42CE-3BC3-672DFE0C8A7E}</UniqueIdentifier>
     </Filter>
@@ -1476,6 +1479,9 @@
     </Filter>
     <Filter Include="src\net\sessions\server_side">
       <UniqueIdentifier>{4BD4CF04-3C01-4B85-D8C3-5614FE29832C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\sessions\speaking">
+      <UniqueIdentifier>{8D5A35F3-7986-21DE-9A9E-16BA4AF99B24}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\net\sessions\ticking">
       <UniqueIdentifier>{5FF82E97-409B-1319-8A05-FF5125955491}</UniqueIdentifier>
@@ -1936,6 +1942,9 @@
     <Filter Include="src\play\solids">
       <UniqueIdentifier>{EC66C5C3-FEF2-D370-3AFB-31CF024F535A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\speakers">
+      <UniqueIdentifier>{4CE4F996-9F8C-6CB4-675C-06EBC3E59497}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\stepping">
       <UniqueIdentifier>{0251765D-348B-AE0D-835E-7DAFB922C0F0}</UniqueIdentifier>
     </Filter>
@@ -2266,8 +2275,14 @@
     <Filter Include="src\sound\speech\bands">
       <UniqueIdentifier>{97819DE7-E1FD-4B9F-A653-D697DCABF6B2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\speech\line">
+      <UniqueIdentifier>{93CD0C60-1DBE-A4CB-D723-A112CD8F81A7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\speech\listening">
       <UniqueIdentifier>{571B5FD2-816E-B5D0-AF5C-AE62164789B1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\speech\microphone">
+      <UniqueIdentifier>{4AD7E332-79C9-6BB5-84D6-EF07F519AE25}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\speech\talking">
       <UniqueIdentifier>{68ADAD00-3771-75DD-9ECA-8392265727DF}</UniqueIdentifier>
@@ -3330,6 +3345,9 @@
     </Filter>
     <Filter Include="src\tests\takes_tests">
       <UniqueIdentifier>{B300B798-8967-93C6-3C2D-18081C0742C4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\talking_tests">
+      <UniqueIdentifier>{BEE04830-F2D4-0CBF-71FE-5AEBBC7DE09C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\targeting_tests">
       <UniqueIdentifier>{9C805D6D-6ED8-A3E8-249F-D9AF2354FCF2}</UniqueIdentifier>
@@ -5097,6 +5115,9 @@
     <ClCompile Include="src\match\online\online.cpp">
       <Filter>src\match\online</Filter>
     </ClCompile>
+    <ClCompile Include="src\match\voices\voices.cpp">
+      <Filter>src\match\voices</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp">
       <Filter>src\models\fbx\ascii</Filter>
     </ClCompile>
@@ -5279,6 +5300,9 @@
     </ClCompile>
     <ClCompile Include="src\net\sessions\server_side\server_side.cpp">
       <Filter>src\net\sessions\server_side</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\sessions\speaking\speaking.cpp">
+      <Filter>src\net\sessions\speaking</Filter>
     </ClCompile>
     <ClCompile Include="src\net\sessions\ticking\ticking.cpp">
       <Filter>src\net\sessions\ticking</Filter>
@@ -5622,6 +5646,9 @@
     <ClCompile Include="src\play\solids\solids.cpp">
       <Filter>src\play\solids</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\speakers\speakers.cpp">
+      <Filter>src\play\speakers</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\stepping\stepping.cpp">
       <Filter>src\play\stepping</Filter>
     </ClCompile>
@@ -5904,8 +5931,14 @@
     <ClCompile Include="src\sound\speech\bands\bands.cpp">
       <Filter>src\sound\speech\bands</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\speech\line\line.cpp">
+      <Filter>src\sound\speech\line</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\speech\listening\listening.cpp">
       <Filter>src\sound\speech\listening</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\speech\microphone\microphone.cpp">
+      <Filter>src\sound\speech\microphone</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\speech\talking\talking.cpp">
       <Filter>src\sound\speech\talking</Filter>
@@ -6887,6 +6920,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\takes_tests\takes_tests.cpp">
       <Filter>src\tests\takes_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\talking_tests\talking_tests.cpp">
+      <Filter>src\tests\talking_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\targeting_tests\targeting_tests.cpp">
       <Filter>src\tests\targeting_tests</Filter>
@@ -8612,6 +8648,9 @@
     <ClInclude Include="src\match\online\online.h">
       <Filter>src\match\online</Filter>
     </ClInclude>
+    <ClInclude Include="src\match\voices\voices.h">
+      <Filter>src\match\voices</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\fbx\ascii\ascii.h">
       <Filter>src\models\fbx\ascii</Filter>
     </ClInclude>
@@ -8797,6 +8836,9 @@
     </ClInclude>
     <ClInclude Include="src\net\sessions\server_side\server_side.h">
       <Filter>src\net\sessions\server_side</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\sessions\speaking\speaking.h">
+      <Filter>src\net\sessions\speaking</Filter>
     </ClInclude>
     <ClInclude Include="src\net\sessions\ticking\ticking.h">
       <Filter>src\net\sessions\ticking</Filter>
@@ -9188,6 +9230,9 @@
     <ClInclude Include="src\play\solids\solids.h">
       <Filter>src\play\solids</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\speakers\speakers.h">
+      <Filter>src\play\speakers</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\stepping\stepping.h">
       <Filter>src\play\stepping</Filter>
     </ClInclude>
@@ -9476,8 +9521,14 @@
     <ClInclude Include="src\sound\speech\bands\bands.h">
       <Filter>src\sound\speech\bands</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\speech\line\line.h">
+      <Filter>src\sound\speech\line</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\speech\listening\listening.h">
       <Filter>src\sound\speech\listening</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\speech\microphone\microphone.h">
+      <Filter>src\sound\speech\microphone</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\speech\talking\talking.h">
       <Filter>src\sound\speech\talking</Filter>
@@ -10495,6 +10546,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\takes_tests\takes_tests.h">
       <Filter>src\tests\takes_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\talking_tests\talking_tests.h">
+      <Filter>src\tests\talking_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\targeting_tests\targeting_tests.h">
       <Filter>src\tests\targeting_tests</Filter>

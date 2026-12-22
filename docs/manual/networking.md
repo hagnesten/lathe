@@ -179,6 +179,7 @@ The server drops the event unless its sender has that right, whatever the sender
 | --- | --- |
 | `seats.allow ( slot, "change_map" )` | gives the player in that slot the right; with `false` as the last argument takes it back. On the server only |
 | `seats.allowed ( slot, "change_map" )` | whether the player has it. A client can ask about its own slot, to show or hide a button |
+| `seats.voice ( slot, talks, hears )` | sets who hears whom; see [Talking](#talking). On the server only |
 | `seats.remove ( slot )` | ends that player's connection, with `NETWORK_END_REMOVED` as the reason. On the server only |
 
 Whoever hosts the game from their own has every right, as does the first player when several play in the editor. A dedicated server started with `--host-password word` gives every right to those who join with that password in place of the game's. Everyone else starts with none. A player who lost the connection and comes back still has theirs. A game that is not networked allows everything.
@@ -330,6 +331,8 @@ The Settings view's project page has them under Network, `project_set field=... 
 | `send_distance` | 0 | meters around a player's own entity that the player is sent, 0 for everything; `net_entity.distance` overrides it for one entity |
 | `client_rate` | 128 | the most kilobytes a second each client is sent, 8 to 100000. The server slows below it by itself when packets are lost |
 | `level_rate` | 4000 | the most kilobytes a second a joining player is sent of a [level](#levels-a-player-does-not-have) it does not have, 8 to 100000 |
+| `voice_rate` | 24 | kilobits a second of a player who [talks](#talking), 0 to 80: 0 lets nobody talk, and less than 9 counts as 9 |
+| `voice_range` | 0 | meters a voice carries, 0 to 10000; 0 is heard by everyone at full volume |
 | `together` | 0 | 1 has every player's computer [run the whole game](#running-the-game-on-every-computer) from everyone's input; the settings above for snapshots, drawing, rewinding and distance then do nothing |
 | `input_delay` | 2 | ticks a press waits before it acts in such a game, 0 to 32 |
 | `guess_most` | 8 | the most ticks such a game goes on without the others' input, 0 to 32 |
@@ -377,6 +380,7 @@ void game::party ( lathe::ui out, lathe::online party, const lathe::network& net
 | `list ( name, details )` | Shares the hosted game and puts it in the relay's [list](#sharing-a-game-by-a-code) |
 | `seek ( wish )`, `seek_end ( )` | Asks the relay for a [match](#sharing-a-game-by-a-code) with players alike, or stops asking |
 | `browse ( shown )`, `listings ( games )` | Asks for that list, and points at the games in it and returns how many there are |
+| `talk ( on )`, `mute ( slot, on )`, `speaking ( slot )` | [Voice chat](#talking) |
 | `meter ( shown )` | Shows or hides the [connection meter](#the-connection-meter) |
 | `leave ( )` | Leaves the game. Whoever hosts it ends it for everyone, unless the project lets [another player go on](#when-the-host-leaves) |
 
@@ -461,6 +465,32 @@ A dedicated server started with `--matches kind` takes such matches while it is 
 - **When the host leaves.** With `hand_over`, the next host is joined at its address, so it works for players who can reach each other.
 
 The code is in `src/net/relay`. The tests are `players_meet_by_a_code_and_then_talk_straight`, `shared_games_are_found_by_those_who_can_play_them`, `players_near_in_skill_are_matched` and the others in `relay_tests`, and `a_shared_game_is_joined_by_its_code` and `two_players_who_seek_a_match_get_one`.
+
+### Talking
+
+`talk ( true )` sends what the player says to the others and `talk ( false )` stops. Tie it to a button, as here, or leave it on:
+
+```
+[[lathe::system ( frame )]]
+void game::talk ( lathe::online party, const lathe::input& held ) {
+	party.talk ( ( held.buttons & BUTTON_TALK ) != 0 );
+}
+```
+
+The microphone is opened by the first `talk ( true )` in a game that is online, never before, and closed ten seconds after the player last talked. `speaking ( slot )` says whether that player is being heard right now, for a mark beside the name, and works for the player's own slot too. `mute ( slot )` keeps this player from hearing that one until the game is left.
+
+Everyone hears everyone unless the server decides otherwise. `lathe::seats` gives each player two sets of 32 lines: `voice ( slot, talks, hears )`. A player is heard by those who hear at least one of the lines the player talks on:
+
+```
+seats.voice ( slot, team == RED ? 1 : 2, team == RED ? 1 : 2 );
+seats.voice ( dead, 4, 7 );
+```
+
+The first gives each team its own line. The second lets a dead player hear both teams and be heard only by those who hear line 4, such as the other dead. A player who is not to hear a voice is sent nothing of it. Watchers hear the players if the server has no `watch_delay`, and cannot talk.
+
+With `voice_range` a voice comes from where its player stands: full up to 2 meters, then fading, and gone at the range, past which the server sends nothing. If the listener's game does not know where the player is, as with one [hidden behind a wall](#hiding-players-behind-walls), the voice has the right volume and no direction.
+
+Voices play on the bus named `voice` if the [mixer](sound.md) has one, and else on the master bus. Speech is sampled 24000 times a second, packed in frames of 21 milliseconds by Lathe's own codec, and encrypted like everything else between a player and the server. A listener holds two frames before playing them and up to eight on an uneven connection; a lost frame is covered by the one before it, fading over five. The server passes on at most 50 frames a second from each player.
 
 ### The connection meter
 

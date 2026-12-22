@@ -547,6 +547,13 @@ bool net::server_side_seat_ask ( void* given, const lathe::seat_request& one ) {
 
 			break;
 
+		case lathe::seat_act::VOICE:
+
+			who.voice.talks = one.talks;
+			who.voice.hears = one.hears;
+
+			break;
+
 		case lathe::seat_act::REMOVE:
 
 			who.removed = true;
@@ -640,6 +647,9 @@ void net::server_side_message ( server_side& of, int32_t slot, const stock::list
 
 	}
 
+	if ( bytes [ 0 ] == MESSAGES_SPOKEN )
+		return server_side_spoken ( of, slot, reader, now );
+
 	if ( of.settings.together ) {
 
 		ordering_hear ( of, slot, reader, bytes [ 0 ], now );
@@ -666,6 +676,56 @@ void net::server_side_message ( server_side& of, int32_t slot, const stock::list
 		server_side_heir_door ( of, reader );
 	else if ( bytes [ 0 ] == MESSAGES_EVENT )
 		remote_read ( reader, *of.in, of.events, slot, &one.rights );
+
+}
+
+void net::server_side_spoken ( server_side& of, int32_t slot, stock::pack_reader& in, int64_t now ) {
+
+	spoken heard;
+
+	if ( server_side_watching ( of, slot ) || !speaking_takes ( of.seats [ slot ].voice, now ) || !speaking_read ( in, heard ) || heard.bytes.count ( ) > of.settings.voice.bytes )
+		return;
+
+	heard.slot = slot;
+
+	for ( int32_t to = 0; to < of.seats.count ( ); to++ ) {
+
+		if ( !server_side_hears ( of, to, slot, heard.away ) )
+			continue;
+
+		of.scratch.clear ( );
+		speaking_write ( heard, of.scratch );
+		endpoint_send ( of.link, of.seats [ to ].link, channel::UNRELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
+
+	}
+
+}
+
+bool net::server_side_hears ( const server_side& of, int32_t listener, int32_t speaker, uint8_t& away ) {
+
+	const seat& to = of.seats [ listener ];
+
+	if ( listener == speaker || to.state != seat_state::TAKEN || !to.welcomed || server_side_late ( of, listener ) || ( to.voice.hears & of.seats [ speaker ].voice.talks ) == 0 )
+		return false;
+
+	away = 0;
+
+	if ( of.settings.voice.range <= 0.0f || server_side_watching ( of, listener ) || of.settings.together )
+		return true;
+
+	const viewer& ear = of.replicas.viewers [ listener ];
+	const viewer& mouth = of.replicas.viewers [ speaker ];
+	double x = ear.eye [ 0 ] - mouth.eye [ 0 ];
+	double y = ear.eye [ 1 ] - mouth.eye [ 1 ];
+	double z = ear.eye [ 2 ] - mouth.eye [ 2 ];
+	double share = stock::sqrt ( x * x + y * y + z * z ) / of.settings.voice.range;
+
+	if ( !ear.has_eye || !mouth.has_eye || !( share <= 1.0 ) )
+		return false;
+
+	away = static_cast < uint8_t > ( share * 255.0 );
+
+	return true;
 
 }
 

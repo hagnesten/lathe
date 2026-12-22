@@ -10,6 +10,7 @@
 #include "net/transport/endpoint/endpoint.h"
 #include "net/sessions/seating/seating.h"
 #include "net/sessions/rights/rights.h"
+#include "net/sessions/speaking/speaking.h"
 #include "net/sessions/heirs/heirs.h"
 #include "net/sessions/levels/levels.h"
 #include "net/replication/mirror/mirror.h"
@@ -46,6 +47,7 @@ namespace net {
 		stock::text password;
 		join_message join;
 		bool may_host = false;
+		speaking_rules voice;
 
 	};
 
@@ -90,6 +92,7 @@ namespace net {
 		bool watching = false;
 		uint8_t ticket [ SEATING_TICKET_BYTES ] = { };
 		rights_held rights;
+		stock::list < spoken > spoken_by;
 		heir_keeping heir;
 		next_host next;
 		level_pack level;
@@ -143,6 +146,8 @@ namespace net {
 	void client_side_listen ( client_side& of, int64_t now );
 
 	void client_side_message ( client_side& of, const stock::list < uint8_t >& bytes, int64_t now );
+
+	void client_side_speak ( client_side& of, uint32_t number, const stock::list < uint8_t >& bytes );
 
 	void client_side_heir ( client_side& of, stock::pack_reader& in );
 

@@ -17,6 +17,8 @@ constinit const net::rule_setting net::rules_settings [ RULES_COUNT ] = {
 	{ "send_distance", "Send distance", "Meters around a player that are sent, 0 for all", 0.0, 1000000.0, false, &session_rules::distance },
 	{ "client_rate", "Client rate", "Most kilobytes a second a client is sent", 8.0, 100000.0, true, &session_rules::rate },
 	{ "level_rate", "Level rate", "Most kilobytes a second a joining player is sent of a level it does not have", 8.0, 100000.0, true, &session_rules::level_rate },
+	{ "voice_rate", "Voice rate", "Kilobits a second of a player who talks, 0 for no voices", 0.0, 80.0, true, &session_rules::voice_rate },
+	{ "voice_range", "Voice range", "Meters a voice carries from the player who talks, 0 for everywhere", 0.0, 10000.0, false, &session_rules::voice_range },
 	{ "together", "Run together", "1 has every player's computer run the whole game from everyone's input, 0 has the server run it and send what changed", 0.0, 1.0, true, &session_rules::together },
 	{ "input_delay", "Input delay", "Ticks a press waits before it acts in a game run together", 0.0, FOLLOWING_TICKS_MOST, true, &session_rules::input_delay },
 	{ "guess_most", "Guess most", "Most ticks a game run together goes on without the others' input, 0 to always wait for it", 0.0, FOLLOWING_TICKS_MOST, true, &session_rules::guess_most }
@@ -166,6 +168,14 @@ bool net::rules_read ( const stock::lines_document& document, int32_t line, sess
 
 }
 
+net::speaking_rules net::rules_voice ( const session_rules& with ) {
+
+	int32_t bytes = static_cast < int32_t > ( with.voice_rate * 1000.0 / 8.0 * SPEAKING_FRAME_SECONDS + 0.5 );
+
+	return { bytes > 0 ? stock::max ( bytes, SPEAKING_BYTES_LEAST ) : 0, static_cast < float > ( with.voice_range ) };
+
+}
+
 void net::rules_serve ( const session_rules& with, server_settings& out ) {
 
 	out.players = static_cast < int32_t > ( with.players );
@@ -183,12 +193,14 @@ void net::rules_serve ( const session_rules& with, server_settings& out ) {
 	out.together = with.together > 0.0;
 	out.input_delay = static_cast < int32_t > ( with.input_delay );
 	out.guesses = static_cast < int32_t > ( with.guess_most );
+	out.voice = rules_voice ( with );
 
 }
 
 void net::rules_join ( const session_rules& with, client_settings& out ) {
 
 	out.may_host = with.hand_over > 0.0;
+	out.voice = rules_voice ( with );
 	out.delay = with.behind;
 	out.delay_most = with.furthest / 1000.0;
 

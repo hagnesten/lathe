@@ -10,6 +10,7 @@
 #include "match/joined/joined.h"
 #include "match/metering/metering.h"
 #include "match/levels/levels.h"
+#include "match/voices/voices.h"
 #include "net/sessions/fetching/fetching.h"
 #include "net/relay/lobby/lobby.h"
 
@@ -47,6 +48,7 @@ namespace match {
 		join_wish door;
 		join_wish next;
 		double steady = 0.0;
+		voices talk;
 		meter measured;
 		bool metered = false;
 		bool shared = false;
@@ -82,6 +84,8 @@ namespace match {
 	void online_hear ( void* given, const lathe::online_request& one );
 
 	const char* online_code ( void* given );
+
+	bool online_speaking ( void* given, int32_t slot );
 
 	int32_t online_listings ( void* given, const lathe::listing** out );
 

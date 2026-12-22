@@ -244,6 +244,7 @@
 #include "tests/tabbing_tests/tabbing_tests.h"
 #include "tests/tables_text_tests/tables_text_tests.h"
 #include "tests/takes_tests/takes_tests.h"
+#include "tests/talking_tests/talking_tests.h"
 #include "tests/targeting_tests/targeting_tests.h"
 #include "tests/tcp_tests/tcp_tests.h"
 #include "tests/template_value_tests/template_value_tests.h"
@@ -526,6 +527,7 @@ void tests::areas_add ( suite& into ) {
 	tabbing_tests ( into );
 	tables_text_tests ( into );
 	takes_tests ( into );
+	talking_tests ( into );
 	targeting_tests ( into );
 	tcp_tests ( into );
 	template_value_tests ( into );

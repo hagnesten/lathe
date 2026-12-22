@@ -18,7 +18,8 @@ namespace sound {
 
 		NONE,
 		WAV,
-		OGG
+		OGG,
+		LIVE
 
 	};
 
@@ -59,6 +60,14 @@ namespace sound {
 	};
 
 	bool stream_open ( stream_source& source, const stock::text& path, bool looping, int64_t start, stock::text& why );
+
+	bool stream_open_live ( stream_source& source, int32_t sample_rate );
+
+	void stream_put ( stream_source& source, const float* samples, int32_t count );
+
+	int32_t stream_ahead ( const stream_source& source );
+
+	bool stream_room ( stream_source& source );
 
 	void stream_close ( stream_source& source );
 

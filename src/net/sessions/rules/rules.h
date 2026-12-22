@@ -6,7 +6,7 @@
 #include "net/sessions/server_side/server_side.h"
 #include "net/sessions/client_side/client_side.h"
 
-#define RULES_COUNT 16
+#define RULES_COUNT 18
 #define RULES_WORDS 2
 
 namespace net {
@@ -29,6 +29,8 @@ namespace net {
 		double input_delay = 2.0;
 		double guess_most = 8.0;
 		double relay_only = 0.0;
+		double voice_rate = 24.0;
+		double voice_range = 0.0;
 		stock::text feed;
 		stock::text relay;
 
@@ -71,6 +73,8 @@ namespace net {
 	bool rules_line ( const stock::lines_document& document, int32_t line );
 
 	bool rules_read ( const stock::lines_document& document, int32_t line, session_rules& out, stock::text& why );
+
+	speaking_rules rules_voice ( const session_rules& with );
 
 	void rules_serve ( const session_rules& with, server_settings& out );
 

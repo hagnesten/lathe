@@ -22,6 +22,7 @@ void match::online_listen ( online& of, play::play_state& play ) {
 	play.host.output.online_ask = online_hear;
 	play.host.output.online_code = online_code;
 	play.host.output.online_listings = online_listings;
+	play.host.output.online_speaking = online_speaking;
 
 }
 
@@ -43,6 +44,18 @@ void match::online_hear ( void* given, const lathe::online_request& one ) {
 	if ( one.act == lathe::online_act::METER ) {
 
 		of.metered = one.shown;
+
+		return;
+
+	}
+
+	if ( one.act == lathe::online_act::TALK )
+		return voices_talk ( of.talk, one.shown );
+
+	if ( one.act == lathe::online_act::MUTE ) {
+
+		if ( of.player )
+			play::speakers_mute ( of.player->play->hearing.speakers, one.slot, one.shown );
 
 		return;
 
@@ -104,6 +117,14 @@ void match::online_hear ( void* given, const lathe::online_request& one ) {
 const char* match::online_code ( void* given ) {
 
 	return static_cast < online* > ( given )->code.get ( );
+
+}
+
+bool match::online_speaking ( void* given, int32_t slot ) {
+
+	const online& of = *static_cast < online* > ( given );
+
+	return of.player && voices_speaking ( of.talk, *of.player, slot );
 
 }
 
@@ -545,6 +566,10 @@ void match::online_update ( online& of, int64_t now, const input::device_frame* 
 
 	joined_update ( *of.player, now, of.playing && !of.before ? held : nullptr, 0 );
 	metering_frame ( of.measured, of.player->session, now );
+	voices_play ( *of.player, now );
+
+	if ( !voices_send ( of.talk, of.player->session, now ) )
+		of.problem = stock::text ( "no microphone could be opened, so nobody hears this player talk" );
 
 	if ( !of.player->session.peers.differs.empty ( ) ) {
 
@@ -779,6 +804,7 @@ void match::online_drop ( online& of, int64_t now ) {
 
 	}
 
+	voices_stop ( of.talk );
 	of.fetch = nullptr;
 	of.player = nullptr;
 	of.before = nullptr;

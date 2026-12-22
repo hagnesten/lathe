@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "play/music/music.h"
+#include "play/speakers/speakers.h"
 #include "sound/mixing/mixer/mixer.h"
 #include "sound/mixing/desk/desk.h"
 #include "sound/mixing/rig/rig.h"
@@ -73,6 +74,7 @@ namespace play {
 		stock::list < sound::clip* > retired;
 		stock::list < hearing_voice > voices;
 		music_state music;
+		speakers_state speakers;
 		double listener [ 3 ] = { 0.0, 0.0, 0.0 };
 		float right [ 3 ] = { 1.0f, 0.0f, 0.0f };
 		int32_t played = 0;

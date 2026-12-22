@@ -136,7 +136,7 @@ void workshop::views_network_shots ( shell& made, bool narrow ) {
 	}
 
 	if ( rows.empty ( ) )
-		gui::keep_start ( ui, gui::label ( ui, "No shots yet; a ray cast with cast_3d_seen_by for a player is listed here", gui::tone::TEXT_DIM ) );
+		gui::keep_start ( ui, gui::label ( ui, "No shots yet; casts with cast_3d_seen_by are listed here", gui::tone::TEXT_DIM ) );
 
 	gui::end ( ui );
 	gui::end ( ui );

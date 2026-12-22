@@ -249,6 +249,17 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 	}
 
+	if ( bytes [ 0 ] == MESSAGES_SPOKEN ) {
+
+		spoken heard;
+
+		if ( of.spoken_by.count ( ) < SPEAKING_WAITING_MOST && speaking_read ( reader, heard ) )
+			of.spoken_by.push ( stock::move ( heard ) );
+
+		return;
+
+	}
+
 	if ( of.peers.on && bytes [ 0 ] == MESSAGES_PEER_WORLD ) {
 
 		following_world ( of, reader );
@@ -366,6 +377,17 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 			client_side_snapshot ( of );
 
 	}
+
+}
+
+void net::client_side_speak ( client_side& of, uint32_t number, const stock::list < uint8_t >& bytes ) {
+
+	if ( !of.welcomed )
+		return;
+
+	of.scratch.clear ( );
+	speaking_write ( { of.slot, number, 0, bytes }, of.scratch );
+	endpoint_send ( of.link, 0, channel::UNRELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
 
 }
 

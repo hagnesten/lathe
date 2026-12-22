@@ -97,6 +97,7 @@ bool play::hearing_aloud ( hearing_state& state ) {
 		state.voices.clear ( );
 		state.mixer.finish ( );
 		music_stop ( state.music );
+		speakers_stop ( state.speakers );
 		sound::rig_forget ( state.rig );
 
 		if ( !state.mixer.start ( wanted ) ) {
@@ -147,6 +148,7 @@ void play::hearing_stop ( hearing_state& state ) {
 		state.mixer.finish ( );
 
 	music_stop ( state.music );
+	speakers_stop ( state.speakers );
 
 	for ( hearing_clip& one : state.clips )
 		stock::destroy ( one.clip );
