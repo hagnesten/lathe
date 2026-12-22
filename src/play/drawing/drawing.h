@@ -88,14 +88,6 @@ namespace play {
 
 	};
 
-	struct drawing_lamp_found {
-
-		graphics::mesh_lamp lamp;
-		uint64_t key = 0;
-		float weight = 0.0f;
-
-	};
-
 	void drawing_add ( world::schedule& plan, code::module_output* output );
 
 	void drawing_shapes ( world::system_context& context );
@@ -180,7 +172,9 @@ namespace play {
 
 	void drawing_sky_color ( const lathe::vector4& shown, float bright, float* out );
 
-	void drawing_lamps_choose ( stock::list < drawing_lamp_found >& lamps, graphics::mesh_light& out );
+	bool drawing_lamp_before ( const graphics::mesh_lamp& one, const graphics::mesh_lamp& other );
+
+	void drawing_lamps_order ( stock::list < graphics::mesh_lamp >& lamps );
 
 	void drawing_eye_matrix ( const drawing_eye& eye, float aspect, float* view_projection );
 

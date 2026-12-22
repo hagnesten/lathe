@@ -931,6 +931,9 @@
     <Filter Include="src\graphics\instances">
       <UniqueIdentifier>{2D1C0F92-DB4D-0A3D-0704-FBC56C976875}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\lamps">
+      <UniqueIdentifier>{E3D7445E-47C0-5F5F-D1DA-0E34D84530C6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\layering">
       <UniqueIdentifier>{EB7C91D8-B88A-285E-3BC1-CDD71C39F9F9}</UniqueIdentifier>
     </Filter>
@@ -3427,6 +3430,9 @@
     <Filter Include="src\tests\keysyms_tests">
       <UniqueIdentifier>{96980E0E-785E-6391-1003-CA6C7860EE41}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\lamps_tests">
+      <UniqueIdentifier>{5CF85B7E-8C82-2BF1-0C30-D1F2FD0B081A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\language_tests">
       <UniqueIdentifier>{743EF7B2-AD1C-A819-6A85-A6C921B1EFB7}</UniqueIdentifier>
     </Filter>
@@ -5616,6 +5622,9 @@
     <ClCompile Include="src\graphics\instances\instances.cpp">
       <Filter>src\graphics\instances</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\lamps\lamps.cpp">
+      <Filter>src\graphics\lamps</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\layering\layering.cpp">
       <Filter>src\graphics\layering</Filter>
     </ClCompile>
@@ -7742,6 +7751,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp">
       <Filter>src\tests\keysyms_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\lamps_tests\lamps_tests.cpp">
+      <Filter>src\tests\lamps_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\language_tests\language_tests.cpp">
       <Filter>src\tests\language_tests</Filter>
@@ -9874,6 +9886,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\instances\instances.h">
       <Filter>src\graphics\instances</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\lamps\lamps.h">
+      <Filter>src\graphics\lamps</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\layering\layering.h">
       <Filter>src\graphics\layering</Filter>
@@ -12100,6 +12115,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h">
       <Filter>src\tests\keysyms_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\lamps_tests\lamps_tests.h">
+      <Filter>src\tests\lamps_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\language_tests\language_tests.h">
       <Filter>src\tests\language_tests</Filter>

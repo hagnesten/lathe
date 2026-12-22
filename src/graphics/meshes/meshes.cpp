@@ -118,6 +118,30 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn ( diffuse + mirror * 3.14159265 ) * nl;\n"
 	"}\n"
 	"\n"
+	"uint2 mesh_lamp_cell ( float3 world ) {\n"
+	"\tfloat4 ahead = mesh_lamps [ 36u ];\n"
+	"\tfloat4 grid = mesh_lamps [ 37u ];\n"
+	"\tif ( grid.z < 0.5 )\n"
+	"\t\treturn uint2 ( 0u, 0u );\n"
+	"\tfloat4 seen = mesh_camera.view_projection * float4 ( world, 1 );\n"
+	"\tuint x = uint ( clamp ( ( seen.x / seen.w * 0.5 + 0.5 ) * 24.0, 0.0, 23.0 ) );\n"
+	"\tuint y = uint ( clamp ( ( seen.y / seen.w * 0.5 + 0.5 ) * 14.0, 0.0, 13.0 ) );\n"
+	"\tfloat deep = dot ( world, ahead.xyz ) + ahead.w;\n"
+	"\tdeep = grid.z > 1.5 ? deep - grid.w : log2 ( max ( deep, 0.5 ) * 2.0 );\n"
+	"\tuint slice = uint ( clamp ( deep * grid.x, 0.0, 31.0 ) );\n"
+	"\tuint cell = ( slice * 14u + y ) * 24u + x;\n"
+	"\tfloat4 two = mesh_lamps [ uint ( grid.y ) + ( cell >> 1u ) ];\n"
+	"\tif ( ( cell & 1u ) == 0u )\n"
+	"\t\treturn uint2 ( uint ( two.x ), uint ( two.y ) );\n"
+	"\treturn uint2 ( uint ( two.z ), uint ( two.w ) );\n"
+	"}\n"
+	"\n"
+	"uint mesh_lamp_listed ( uint at ) {\n"
+	"\tfloat4 four = mesh_lamps [ uint ( mesh_lamps [ 37u ].y ) + 5376u + ( at >> 2u ) ];\n"
+	"\tuint lane = at & 3u;\n"
+	"\treturn uint ( lane < 2u ? ( lane == 0u ? four.x : four.y ) : ( lane == 2u ? four.z : four.w ) );\n"
+	"}\n"
+	"\n"
 	"float3 mesh_sky_turned ( float3 toward ) {\n"
 	"\tfloat4 panorama = mesh_lamps [ 33u ];\n"
 	"\treturn float3 ( toward.x * panorama.x - toward.z * panorama.y, toward.y, toward.x * panorama.y + toward.z * panorama.x );\n"
@@ -306,12 +330,13 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat3 color = lobes_sky ( made, sky, n, smooth, seen, base.rgb ) * made.shade;\n"
 	"\tcolor += lobes_shade ( made, n, smooth, t, seen, toward, base.rgb, metal, rough, again ) * mesh_camera.sun_color.rgb * unshaded;\n"
 	"\tfloat4 lobe = mesh_answer ( sqrt ( 1.0 - clamp ( dot ( n, seen ), 0.0, 1.0 ) ), 34.0 + rough * 32.0 );\n"
-	"\tuint count = uint ( mesh_camera.eye.w );\n"
-	"\tfor ( uint k = 0u; k < count; k++ ) {\n"
-	"\t\tfloat4 place = mesh_lamps [ 36u + k * 5u ];\n"
-	"\t\tfloat4 tint = mesh_lamps [ 36u + k * 5u + 1u ];\n"
-	"\t\tfloat4 aim = mesh_lamps [ 36u + k * 5u + 2u ];\n"
-	"\t\tfloat4 edge = mesh_lamps [ 36u + k * 5u + 3u ];\n"
+	"\tuint2 cell = mesh_lamp_cell ( from.world );\n"
+	"\tfor ( uint i = 0u; i < cell.y; i++ ) {\n"
+	"\t\tuint k = 102u + mesh_lamp_listed ( cell.x + i ) * 5u;\n"
+	"\t\tfloat4 place = mesh_lamps [ k ];\n"
+	"\t\tfloat4 tint = mesh_lamps [ k + 1u ];\n"
+	"\t\tfloat4 aim = mesh_lamps [ k + 2u ];\n"
+	"\t\tfloat4 edge = mesh_lamps [ k + 3u ];\n"
 	"\t\tfloat3 to_lamp = place.xyz - from.world;\n"
 	"\t\tfloat gap = length ( to_lamp );\n"
 	"\t\tif ( gap >= place.w )\n"
@@ -334,7 +359,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\tif ( edge.z > 1.5 )\n"
 	"\t\t\t\tface = size.x >= size.y && size.x >= size.z ? ( away.x > 0 ? 0u : 1u ) : ( size.y >= size.z ? ( away.y > 0 ? 2u : 3u ) : ( away.z > 0 ? 4u : 5u ) );\n"
 	"\t\t\tuint tile = uint ( edge.y ) + face;\n"
-	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ 356u + tile * 4u ], mesh_lamps [ 357u + tile * 4u ], mesh_lamps [ 358u + tile * 4u ], mesh_lamps [ 359u + tile * 4u ] );\n"
+	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ 38u + tile * 4u ], mesh_lamps [ 39u + tile * 4u ], mesh_lamps [ 40u + tile * 4u ], mesh_lamps [ 41u + tile * 4u ] );\n"
 	"\t\t\tfloat4 by_lamp = caster * float4 ( probe, 1 );\n"
 	"\t\t\tfloat2 tile_uv = float2 ( by_lamp.x / by_lamp.w * 0.5 + 0.5, 0.5 - by_lamp.y / by_lamp.w * 0.5 );\n"
 	"\t\t\tfloat2 corner = float2 ( float ( tile & 3u ), float ( tile >> 2u ) ) * 0.25;\n"
@@ -352,7 +377,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\tfade = fade * open / 9.0;\n"
 	"\t\t}\n"
 	"\t\tif ( tint.w > 1.5 ) {\n"
-	"\t\t\tfloat4 side = mesh_lamps [ 36u + k * 5u + 4u ];\n"
+	"\t\t\tfloat4 side = mesh_lamps [ k + 4u ];\n"
 	"\t\t\tfloat2 share = panel_light ( n, seen, lobe, to_lamp, side.xyz * side.w, cross ( side.xyz, aim.xyz ) * edge.x );\n"
 	"\t\t\tfloat3 usual = base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) * share.x + sheen * share.y;\n"
 	"\t\t\tcolor += lobes_panel ( made, usual, n, smooth, seen, base.rgb, to_lamp, side.xyz * side.w, cross ( side.xyz, aim.xyz ) * edge.x ) * tint.rgb * fade;\n"
@@ -1552,7 +1577,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	gpu::texture sky = skies_texture ( drawer );
 
 	for ( const mesh_lamp_set& one : drawer.lamp_sets )
-		if ( one.buffer == buffer && one.offset == offset && one.sky == sky.value && one.behind == behind.value )
+		if ( one.buffer == buffer && one.offset == offset && one.size == drawer.lamp_size && one.sky == sky.value && one.behind == behind.value )
 			return one.set;
 
 	bool stale = false;
@@ -1569,7 +1594,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	items [ 0 ].slot = drawer.lamp_binding;
 	items [ 0 ].data = drawer.lamp_memory.buffer;
 	items [ 0 ].offset = offset;
-	items [ 0 ].size = MESH_LIGHT_BYTES;
+	items [ 0 ].size = drawer.lamp_size;
 	items [ 1 ].slot = drawer.shadow_binding;
 	items [ 1 ].picture = gpu::texture_view ( drawer.on, drawer.shadow_color );
 	items [ 2 ].slot = drawer.shadow_filter_binding;
@@ -1588,6 +1613,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	items [ 8 ].picture = gpu::texture_view ( drawer.on, behind.value ? behind : drawer.white );
 	made.buffer = buffer;
 	made.offset = offset;
+	made.size = drawer.lamp_size;
 	made.sky = sky.value;
 	made.behind = behind.value;
 	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 9 );
@@ -1986,9 +2012,19 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	float constants [ MESH_DRAW_DATA / 4 ] = { };
 	float head [ MESH_LIGHT_HEAD_BYTES / 4 ] = { };
-	int32_t lamps = stock::clamp ( light.lamp_count, 0, MESH_LAMPS_MOST );
 	int64_t lamp_offset = 0;
-	uint8_t* lamp_into = instances_take ( drawer.on, drawer.lamp_memory, MESH_LIGHT_BYTES, lamp_offset );
+
+	lamps_sort ( view_projection, eye, light.lamps, drawer.grid );
+
+	int32_t lamps = drawer.grid.ends.count ( );
+	int64_t cells_at = MESH_LAMPS_AT * 16 + static_cast < int64_t > ( lamps ) * MESH_LAMP_BYTES;
+
+	drawer.lamp_size = MESH_LIGHT_BYTES_LEAST;
+
+	while ( drawer.lamp_size < cells_at + lamps_bytes ( drawer.grid ) )
+		drawer.lamp_size *= 2;
+
+	uint8_t* lamp_into = instances_take ( drawer.on, drawer.lamp_memory, drawer.lamp_size, lamp_offset );
 
 	if ( !lamp_into )
 		return false;
@@ -2008,6 +2044,13 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	}
 
+	for ( int32_t i = 0; i < 4; i++ )
+		head [ MESH_LIGHT_GRID * 4 + i ] = drawer.grid.ahead [ i ];
+
+	head [ ( MESH_LIGHT_GRID + 1 ) * 4 ] = drawer.grid.steps;
+	head [ ( MESH_LIGHT_GRID + 1 ) * 4 + 1 ] = static_cast < float > ( cells_at / 16 );
+	head [ ( MESH_LIGHT_GRID + 1 ) * 4 + 2 ] = drawer.grid.touched.empty ( ) ? 0.0f : drawer.grid.flat ? 2.0f : 1.0f;
+	head [ ( MESH_LIGHT_GRID + 1 ) * 4 + 3 ] = drawer.grid.start;
 	head [ MESH_LIGHT_BEHIND * 4 + 3 ] = drawer.behind ? static_cast < float > ( drawer.behind->pass.height ) : 0.0f;
 	stock::bytes_copy ( lamp_into, head, MESH_LIGHT_HEAD_BYTES );
 	stock::bytes_copy ( lamp_into + MESH_LAMP_MATRICES_AT * 16, light.lamp_matrices, MESH_LAMP_TILES * 64 );
@@ -2017,9 +2060,11 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 		float written [ MESH_LAMP_BYTES / 4 ] = { };
 
 		meshes_lamp_write ( light.lamps [ i ], written );
-		stock::bytes_copy ( lamp_into + MESH_LIGHT_HEAD_BYTES + static_cast < int64_t > ( i ) * MESH_LAMP_BYTES, written, MESH_LAMP_BYTES );
+		stock::bytes_copy ( lamp_into + MESH_LAMPS_AT * 16 + static_cast < int64_t > ( i ) * MESH_LAMP_BYTES, written, MESH_LAMP_BYTES );
 
 	}
+
+	lamps_write ( drawer.grid, reinterpret_cast < float* > ( lamp_into + cells_at ) );
 
 	gpu::bind_set lamp_set = meshes_lamp_set ( drawer, lamp_offset, gpu::texture ( ) );
 
@@ -2034,8 +2079,6 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 		constants [ 28 + i ] = eye [ i ];
 
 	}
-
-	constants [ 31 ] = static_cast < float > ( lamps );
 
 	gpu::bind_set plain = meshes_plain_set ( drawer, false );
 	bool fine = lamp_set.value && plain.value && ( !standing || materials_sets ( drawer, *standing, false ) );

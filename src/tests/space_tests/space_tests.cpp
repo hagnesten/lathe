@@ -185,7 +185,7 @@ void tests::space_makes_3d_objects ( check& report ) {
 	stock::vector3d origin = { 0.0, 0.0, 0.0 };
 
 	play::drawing_light ( bench.game, origin, lit );
-	report.expect ( lit.lamp_count == 2 && lit.lamps [ 0 ].range > 0.0f && ( lit.lamps [ 0 ].kind != lit.lamps [ 1 ].kind ), "the drawer gathers both, the sun staying the sun" );
+	report.expect ( lit.lamps.count ( ) == 2 && lit.lamps [ 0 ].range > 0.0f && ( lit.lamps [ 0 ].kind != lit.lamps [ 1 ].kind ), "the drawer gathers both, the sun staying the sun" );
 
 	workshop::action_result heaven = workshop::actions_command ( registry, at, "entity_create_3d kind=sky" );
 	workshop::action_result card = workshop::actions_command ( registry, at, "entity_create_3d kind=sprite" );

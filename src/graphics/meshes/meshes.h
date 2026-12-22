@@ -9,6 +9,7 @@
 #include "gpu/device/device.h"
 #include "graphics/behind/behind.h"
 #include "graphics/instances/instances.h"
+#include "graphics/lamps/lamps.h"
 #include "graphics/sampling/sampling.h"
 #include "graphics/solids/solids.h"
 #include "graphics/batches/batches.h"
@@ -28,9 +29,9 @@
 #define MESH_INSTANCE_BYTES 160
 #define MESH_DRAW_DATA 128
 #define MESH_LINE_BYTES 28
-#define MESH_LAMPS_MOST 64
+#define MESH_LAMPS_MOST 4096
 #define MESH_LAMP_BYTES 80
-#define MESH_LIGHT_HEAD_BYTES 576
+#define MESH_LIGHT_HEAD_BYTES 608
 #define MESH_LIGHT_SETUP 16
 #define MESH_LIGHT_RING_KNOBS 17
 #define MESH_LIGHT_SH 24
@@ -38,7 +39,7 @@
 #define MESH_LIGHT_BEHIND 28
 #define MESH_LIGHT_PANORAMA 33
 #define MESH_LIGHT_OUTPUT 34
-#define MESH_LIGHT_LAMPS_AT 36
+#define MESH_LIGHT_GRID 36
 #define MESH_OUTPUT_LIT 0
 #define MESH_OUTPUT_ALBEDO 1
 #define MESH_OUTPUT_NORMAL 2
@@ -64,7 +65,8 @@
 #define MESH_LAMP_TILE_SIZE 512
 #define MESH_LAMP_TILES 16
 #define MESH_LAMP_TILES_ACROSS 4
-#define MESH_LAMP_MATRICES_AT 356
+#define MESH_LAMP_MATRICES_AT 38
+#define MESH_LAMPS_AT 102
 #define MESH_LAMP_POINT 0
 #define MESH_LAMP_SPOT 1
 #define MESH_LAMP_PANEL 2
@@ -72,7 +74,7 @@
 #define MESH_LAMP_FACE_FIELD 1.6929693f
 #define MESH_LAMP_SPOT_SPARE 1.1f
 #define MESH_LAMP_FAR_CLEAR 4.0f
-#define MESH_LIGHT_BYTES ( MESH_LIGHT_HEAD_BYTES + MESH_LAMPS_MOST * MESH_LAMP_BYTES + MESH_LAMP_TILES * 64 )
+#define MESH_LIGHT_BYTES_LEAST 4096
 #define MESH_LIGHT_SKY 21
 #define MESH_SKY_DRAW_DATA 128
 #define MESH_SUN_DISC_BRIGHT 30.0f
@@ -213,6 +215,8 @@ namespace graphics {
 		bool shadows = false;
 		int32_t shadow_first = -1;
 		int32_t shadow_tiles = 0;
+		uint64_t key = 0;
+		float weight = 0.0f;
 
 	};
 
@@ -243,8 +247,7 @@ namespace graphics {
 		float sky_turn = 0.0f;
 		float sky_intensity = 1.0f;
 		stock::name sky_picture;
-		mesh_lamp lamps [ MESH_LAMPS_MOST ];
-		int32_t lamp_count = 0;
+		stock::list < mesh_lamp > lamps;
 		int32_t output = MESH_OUTPUT_LIT;
 		float output_axis [ 4 ] = { 0.0f, 0.0f, -1.0f, 0.0f };
 		float output_scale = 1.0f;
@@ -255,6 +258,7 @@ namespace graphics {
 
 		uint32_t buffer = 0;
 		int64_t offset = 0;
+		int64_t size = 0;
 		uint32_t sky = 0;
 		uint32_t behind = 0;
 		gpu::bind_set set;
@@ -350,6 +354,8 @@ namespace graphics {
 		instance_memory instances;
 		standing_state standing;
 		instance_memory lamp_memory;
+		int64_t lamp_size = 0;
+		lamp_grid grid;
 		stock::list < mesh_lamp_set > lamp_sets;
 		stock::list < mesh_model_slot > files;
 		skin_state skinned;

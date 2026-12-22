@@ -195,7 +195,7 @@ void tests::lobes_match_on_the_graphics_card ( check& report ) {
 	one.light.sun [ 1 ] = -0.6f;
 	one.light.sun [ 2 ] = 0.2f;
 	one.light.sky = true;
-	one.light.lamp_count = 2;
+	one.light.lamps.resize ( 2 );
 	one.light.lamps [ 0 ] = { .position = { -2.0f, 1.0f, 2.0f }, .kind = MESH_LAMP_PANEL, .toward = { 0.6f, -0.3f, -0.74f }, .across = { 0.776f, 0.0f, 0.63f }, .half_wide = 0.8f, .half_high = 0.6f };
 	one.light.lamps [ 1 ] = { .position = { 1.5f, -1.0f, 2.0f }, .color = { 1.0f, 0.5f, 0.2f } };
 

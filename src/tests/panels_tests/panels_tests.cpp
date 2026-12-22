@@ -210,7 +210,7 @@ bool tests::panels_fill ( graphics::canvas& paint, gpu::commands list, void* giv
 	const panels_case& one = *static_cast < const panels_case* > ( given );
 	graphics::scene_view view;
 	graphics::mesh_item floor;
-	graphics::mesh_lamp& lamp = view.light.lamps [ 0 ];
+	graphics::mesh_lamp& lamp = view.light.lamps.push ( graphics::mesh_lamp ( ) );
 	stock::matrix4 both = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f ) * stock::look_at ( { 0.0f, 1.2f, 2.5f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
 	stock::matrix4 place = stock::scaling ( { 40.0f, 1.0f, 40.0f } );
 
@@ -218,7 +218,6 @@ bool tests::panels_fill ( graphics::canvas& paint, gpu::commands list, void* giv
 	view.eye [ 1 ] = 1.2f;
 	view.eye [ 2 ] = 2.5f;
 	view.post.smoothing = 0.0f;
-	view.light.lamp_count = 1;
 	lamp.kind = MESH_LAMP_PANEL;
 	lamp.position [ 1 ] = one.height;
 	lamp.position [ 2 ] = -1.2f;
@@ -466,7 +465,7 @@ void tests::panels_come_from_area_lights ( check& report ) {
 
 	const graphics::mesh_lamp& lamp = out.lamps [ 0 ];
 
-	report.expect ( out.lamp_count == 1 && lamp.kind == MESH_LAMP_PANEL && stock::abs ( lamp.toward [ 1 ] + 1.0f ) < 0.0001f && stock::abs ( lamp.across [ 0 ] - 1.0f ) < 0.0001f, "an area light turned down is a panel facing down" );
+	report.expect ( out.lamps.count ( ) == 1 && lamp.kind == MESH_LAMP_PANEL && stock::abs ( lamp.toward [ 1 ] + 1.0f ) < 0.0001f && stock::abs ( lamp.across [ 0 ] - 1.0f ) < 0.0001f, "an area light turned down is a panel facing down" );
 	report.expect ( stock::abs ( lamp.half_wide - 1.5f ) < 0.0001f && stock::abs ( lamp.half_high - 0.25f ) < 0.0001f, "as large as its size times its entity's scale" );
 	graphics::shadows_lamp_tiles ( out );
 	report.expect ( out.lamps [ 0 ].shadow_tiles == 6, "and its shadows look every way" );

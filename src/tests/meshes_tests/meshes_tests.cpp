@@ -957,7 +957,7 @@ void tests::meshes_lamps_share_the_shadow_tiles ( check& report ) {
 
 	graphics::mesh_light light;
 
-	light.lamp_count = 5;
+	light.lamps.resize ( 5 );
 
 	for ( int32_t i = 0; i < 5; i++ ) {
 
@@ -1000,7 +1000,7 @@ void tests::meshes_lamps_cast_shadows ( check& report ) {
 
 	}
 
-	one.light.lamp_count = 1;
+	one.light.lamps.resize ( 1 );
 	one.light.lamps [ 0 ].position [ 0 ] = -2.0f;
 	one.light.lamps [ 0 ].position [ 1 ] = 2.5f;
 	one.light.lamps [ 0 ].position [ 2 ] = 0.0f;
@@ -1351,10 +1351,10 @@ void tests::meshes_lamps_light_what_they_reach ( check& report ) {
 	graphics::mesh_light point = dark;
 	graphics::mesh_light spot = dark;
 
-	point.lamp_count = 1;
+	point.lamps.resize ( 1 );
 	point.lamps [ 0 ].position [ 1 ] = 0.5f;
 	point.lamps [ 0 ].range = 1.5f;
-	spot.lamp_count = 1;
+	spot.lamps.resize ( 1 );
 	spot.lamps [ 0 ].position [ 1 ] = 2.0f;
 	spot.lamps [ 0 ].range = 10.0f;
 	spot.lamps [ 0 ].kind = MESH_LAMP_SPOT;
@@ -1414,7 +1414,7 @@ void tests::meshes_lamps_add_up_as_light ( check& report ) {
 			if ( k != 2 && k != side )
 				continue;
 
-			graphics::mesh_lamp& lamp = lit [ k ].lamps [ lit [ k ].lamp_count++ ];
+			graphics::mesh_lamp& lamp = lit [ k ].lamps.push ( graphics::mesh_lamp ( ) );
 
 			lamp.position [ 0 ] = side == 0 ? -1.0f : 1.0f;
 			lamp.position [ 1 ] = 1.0f;

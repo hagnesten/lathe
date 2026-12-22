@@ -450,7 +450,7 @@ void graphics::shadows_lamp_tiles ( mesh_light& light ) {
 
 	light.lamp_tiles = 0;
 
-	for ( int32_t i = 0; i < light.lamp_count && i < MESH_LAMPS_MOST; i++ ) {
+	for ( int32_t i = 0; i < light.lamps.count ( ); i++ ) {
 
 		mesh_lamp& lamp = light.lamps [ i ];
 		int32_t needed = lamp.kind == MESH_LAMP_SPOT ? 1 : 6;
@@ -524,7 +524,7 @@ bool graphics::shadows_lamp_pass ( mesh_drawer& drawer, gpu::commands list, mesh
 	tile.size = MESH_LAMP_TILE_SIZE;
 	tile.name = "lamp shadows";
 
-	for ( int32_t i = 0; i < light.lamp_count; i++ ) {
+	for ( int32_t i = 0; i < light.lamps.count ( ); i++ ) {
 
 		const mesh_lamp& lamp = light.lamps [ i ];
 		float eye [ 4 ] = { lamp.position [ 0 ], lamp.position [ 1 ], lamp.position [ 2 ], 1.0f / stock::max ( lamp.range, MESH_LAMP_NEAR ) };

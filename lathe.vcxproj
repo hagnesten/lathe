@@ -293,6 +293,7 @@
     <ClCompile Include="src\graphics\grading\grading.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
     <ClCompile Include="src\graphics\instances\instances.cpp" />
+    <ClCompile Include="src\graphics\lamps\lamps.cpp" />
     <ClCompile Include="src\graphics\layering\layering.cpp" />
     <ClCompile Include="src\graphics\lens\lens.cpp" />
     <ClCompile Include="src\graphics\lighting\lighting.cpp" />
@@ -1002,6 +1003,7 @@
     <ClCompile Include="src\tests\keeping_tests\keeping_tests.cpp" />
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp" />
     <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp" />
+    <ClCompile Include="src\tests\lamps_tests\lamps_tests.cpp" />
     <ClCompile Include="src\tests\language_tests\language_tests.cpp" />
     <ClCompile Include="src\tests\latency_tests\latency_tests.cpp" />
     <ClCompile Include="src\tests\layering_tests\layering_tests.cpp" />
@@ -1714,6 +1716,7 @@
     <ClInclude Include="src\graphics\grading\grading.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
     <ClInclude Include="src\graphics\instances\instances.h" />
+    <ClInclude Include="src\graphics\lamps\lamps.h" />
     <ClInclude Include="src\graphics\layering\layering.h" />
     <ClInclude Include="src\graphics\lens\lens.h" />
     <ClInclude Include="src\graphics\lighting\lighting.h" />
@@ -2456,6 +2459,7 @@
     <ClInclude Include="src\tests\keeping_tests\keeping_tests.h" />
     <ClInclude Include="src\tests\keying_tests\keying_tests.h" />
     <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h" />
+    <ClInclude Include="src\tests\lamps_tests\lamps_tests.h" />
     <ClInclude Include="src\tests\language_tests\language_tests.h" />
     <ClInclude Include="src\tests\latency_tests\latency_tests.h" />
     <ClInclude Include="src\tests\layering_tests\layering_tests.h" />

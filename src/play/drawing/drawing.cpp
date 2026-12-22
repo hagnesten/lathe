@@ -1226,7 +1226,7 @@ void play::drawing_clip_read ( world::world& in, world::entity one, graphics::me
 
 void play::drawing_light ( world::world& in, const stock::vector3d& origin, graphics::mesh_light& out ) {
 
-	out.lamp_count = 0;
+	out.lamps.clear ( );
 	out.origin [ 0 ] = origin.x;
 	out.origin [ 1 ] = origin.y;
 	out.origin [ 2 ] = origin.z;
@@ -1239,7 +1239,6 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 	world::query_chunk chunk;
 	uint64_t best = 0;
 	bool any = false;
-	stock::list < drawing_lamp_found > lamps;
 
 	while ( world::query_each ( in, in.types.light_3d, walk, chunk ) ) {
 
@@ -1258,26 +1257,27 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 
 			if ( light.kind == lathe::LIGHT_3D_POINT || light.kind == lathe::LIGHT_3D_SPOT || light.kind == lathe::LIGHT_3D_AREA ) {
 
-				drawing_lamp_found found;
+				graphics::mesh_lamp found;
 				stock::vector3 across = stock::rotate ( placed.rotation, { 1.0f, 0.0f, 0.0f } );
 
 				found.key = key;
-				found.lamp.position [ 0 ] = static_cast < float > ( placed.position.x - origin.x );
-				found.lamp.position [ 1 ] = static_cast < float > ( placed.position.y - origin.y );
-				found.lamp.position [ 2 ] = static_cast < float > ( placed.position.z - origin.z );
-				found.lamp.range = stock::max ( light.range, 0.0f );
-				found.lamp.kind = light.kind == lathe::LIGHT_3D_AREA ? MESH_LAMP_PANEL : light.kind == lathe::LIGHT_3D_SPOT ? MESH_LAMP_SPOT : MESH_LAMP_POINT;
-				stock::bytes_copy ( found.lamp.across, &across, 12 );
-				found.lamp.half_wide = stock::abs ( light.size.x * placed.scale.x ) * 0.5f;
-				found.lamp.half_high = stock::abs ( light.size.y * placed.scale.y ) * 0.5f;
-				found.lamp.toward [ 0 ] = toward.x;
-				found.lamp.toward [ 1 ] = toward.y;
-				found.lamp.toward [ 2 ] = toward.z;
-				found.lamp.outer = stock::cos ( stock::clamp ( light.cone, 1.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
-				found.lamp.inner = stock::cos ( stock::clamp ( stock::min ( light.inner, light.cone ), 0.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
-				found.lamp.shadows = light.shadows && light.intensity > 0.0f;
-				stock::bytes_copy ( found.lamp.color, color, 12 );
-				lamps.push ( found );
+				found.position [ 0 ] = static_cast < float > ( placed.position.x - origin.x );
+				found.position [ 1 ] = static_cast < float > ( placed.position.y - origin.y );
+				found.position [ 2 ] = static_cast < float > ( placed.position.z - origin.z );
+				found.range = stock::max ( light.range, 0.0f );
+				found.kind = light.kind == lathe::LIGHT_3D_AREA ? MESH_LAMP_PANEL : light.kind == lathe::LIGHT_3D_SPOT ? MESH_LAMP_SPOT : MESH_LAMP_POINT;
+				stock::bytes_copy ( found.across, &across, 12 );
+				found.half_wide = stock::abs ( light.size.x * placed.scale.x ) * 0.5f;
+				found.half_high = stock::abs ( light.size.y * placed.scale.y ) * 0.5f;
+				found.toward [ 0 ] = toward.x;
+				found.toward [ 1 ] = toward.y;
+				found.toward [ 2 ] = toward.z;
+				found.outer = stock::cos ( stock::clamp ( light.cone, 1.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
+				found.inner = stock::cos ( stock::clamp ( stock::min ( light.inner, light.cone ), 0.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
+				found.shadows = light.shadows && light.intensity > 0.0f;
+				stock::bytes_copy ( found.color, color, 12 );
+				found.weight = stock::sqrt ( found.position [ 0 ] * found.position [ 0 ] + found.position [ 1 ] * found.position [ 1 ] + found.position [ 2 ] * found.position [ 2 ] ) - found.range;
+				out.lamps.push ( found );
 
 				continue;
 
@@ -1303,7 +1303,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 
 	}
 
-	drawing_lamps_choose ( lamps, out );
+	drawing_lamps_order ( out.lamps );
 
 }
 
@@ -1419,40 +1419,39 @@ void play::drawing_sky_color ( const lathe::vector4& shown, float bright, float*
 
 }
 
-void play::drawing_lamps_choose ( stock::list < drawing_lamp_found >& lamps, graphics::mesh_light& out ) {
+bool play::drawing_lamp_before ( const graphics::mesh_lamp& one, const graphics::mesh_lamp& other ) {
 
-	for ( drawing_lamp_found& one : lamps ) {
+	return one.weight < other.weight || ( one.weight == other.weight && one.key < other.key );
 
-		float x = one.lamp.position [ 0 ];
-		float y = one.lamp.position [ 1 ];
-		float z = one.lamp.position [ 2 ];
-		float reach = stock::sqrt ( x * x + y * y + z * z ) - one.lamp.range;
+}
 
-		one.weight = reach;
+void play::drawing_lamps_order ( stock::list < graphics::mesh_lamp >& lamps ) {
 
-	}
+	int32_t count = lamps.count ( );
 
-	for ( int32_t i = 1; i < lamps.count ( ); i++ ) {
+	for ( int32_t step = count / 2 + count - 1; step > 0; step-- ) {
 
-		for ( int32_t j = i; j > 0; j-- ) {
+		int32_t left = stock::min ( step, count );
+		int32_t at = step > count ? step - count : 0;
 
-			bool earlier = lamps [ j ].weight < lamps [ j - 1 ].weight || ( lamps [ j ].weight == lamps [ j - 1 ].weight && lamps [ j ].key < lamps [ j - 1 ].key );
+		if ( step < count )
+			stock::swap ( lamps [ 0 ], lamps [ step ] );
 
-			if ( !earlier )
+		while ( at * 2 + 1 < left ) {
+
+			int32_t below = at * 2 + 1;
+
+			if ( below + 1 < left && drawing_lamp_before ( lamps [ below ], lamps [ below + 1 ] ) )
+				below++;
+
+			if ( !drawing_lamp_before ( lamps [ at ], lamps [ below ] ) )
 				break;
 
-			drawing_lamp_found moved = lamps [ j ];
-
-			lamps [ j ] = lamps [ j - 1 ];
-			lamps [ j - 1 ] = moved;
+			stock::swap ( lamps [ at ], lamps [ below ] );
+			at = below;
 
 		}
 
 	}
-
-	out.lamp_count = stock::min ( lamps.count ( ), MESH_LAMPS_MOST );
-
-	for ( int32_t i = 0; i < out.lamp_count; i++ )
-		out.lamps [ i ] = lamps [ i ].lamp;
 
 }

@@ -299,6 +299,7 @@ SOURCES = \
 	src/graphics/grading/grading.cpp \
 	src/graphics/graph/graph.cpp \
 	src/graphics/instances/instances.cpp \
+	src/graphics/lamps/lamps.cpp \
 	src/graphics/layering/layering.cpp \
 	src/graphics/lens/lens.cpp \
 	src/graphics/lighting/lighting.cpp \
@@ -1034,6 +1035,7 @@ SOURCES = \
 	src/tests/keeping_tests/keeping_tests.cpp \
 	src/tests/keying_tests/keying_tests.cpp \
 	src/tests/keysyms_tests/keysyms_tests.cpp \
+	src/tests/lamps_tests/lamps_tests.cpp \
 	src/tests/language_tests/language_tests.cpp \
 	src/tests/latency_tests/latency_tests.cpp \
 	src/tests/layering_tests/layering_tests.cpp \
@@ -1746,6 +1748,7 @@ HEADERS = \
 	src/graphics/grading/grading.h \
 	src/graphics/graph/graph.h \
 	src/graphics/instances/instances.h \
+	src/graphics/lamps/lamps.h \
 	src/graphics/layering/layering.h \
 	src/graphics/lens/lens.h \
 	src/graphics/lighting/lighting.h \
@@ -2501,6 +2504,7 @@ HEADERS = \
 	src/tests/keeping_tests/keeping_tests.h \
 	src/tests/keying_tests/keying_tests.h \
 	src/tests/keysyms_tests/keysyms_tests.h \
+	src/tests/lamps_tests/lamps_tests.h \
 	src/tests/language_tests/language_tests.h \
 	src/tests/latency_tests/latency_tests.h \
 	src/tests/layering_tests/layering_tests.h \

@@ -10,7 +10,11 @@
 
 void graphics::canvas_scene_clear ( scene_view& view ) {
 
+	stock::list < mesh_lamp > lamps = stock::move ( view.light.lamps );
+
+	lamps.clear ( );
 	view.light = mesh_light ( );
+	view.light.lamps = stock::move ( lamps );
 	view.over_light = mesh_light ( );
 	view.standing = nullptr;
 	view.items.clear ( );
@@ -927,10 +931,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	for ( int32_t s = 0; fine && s < paint.scene_count; s++ ) {
 
-		const scene_request& request = paint.scenes [ s ];
-
+		scene_request& request = paint.scenes [ s ];
 		scene_target& target = paint.targets [ request.target ];
-		mesh_light light = request.view.light;
+		mesh_light& light = request.view.light;
 
 		stock::bytes_copy ( paint.meshes.origin, light.origin, sizeof ( light.origin ) );
 
