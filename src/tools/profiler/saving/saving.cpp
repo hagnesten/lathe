@@ -214,88 +214,89 @@ void tools::saving_write ( const profile_capture& from, stock::list < uint8_t >&
 	saving_text ( out, from.gpu_note );
 	saving_text ( out, from.network_note );
 
-	for ( int32_t i = 0; i < frames; i++ ) {
-
-		const profile_frame& one = *capture_at ( from, i );
-
-		saving_u64 ( out, one.number );
-		saving_u64 ( out, static_cast < uint64_t > ( one.start ) );
-		saving_u64 ( out, static_cast < uint64_t > ( one.length ) );
-		saving_u64 ( out, static_cast < uint64_t > ( one.counts.draws ) );
-		saving_u64 ( out, static_cast < uint64_t > ( one.counts.triangles ) );
-		saving_u32 ( out, static_cast < uint32_t > ( one.counts.entities ) );
-		saving_u32 ( out, static_cast < uint32_t > ( one.counts.ticks ) );
-		saving_u64 ( out, static_cast < uint64_t > ( one.counts.sent ) );
-		saving_u64 ( out, static_cast < uint64_t > ( one.counts.received ) );
-		saving_u64 ( out, one.counts.gpu_frame );
-		saving_u32 ( out, static_cast < uint32_t > ( one.counts.links ) );
-		saving_u32 ( out, static_cast < uint32_t > ( one.counts.rtt ) );
-		saving_u32 ( out, static_cast < uint32_t > ( one.counts.loss ) );
-		saving_u32 ( out, static_cast < uint32_t > ( one.counts.snapshot ) );
-		saving_u32 ( out, static_cast < uint32_t > ( one.counts.corrections ) );
-		saving_u32 ( out, static_cast < uint32_t > ( one.counts.voices ) );
-		saving_u32 ( out, static_cast < uint32_t > ( one.counts.silent_voices ) );
-
-		for ( int32_t stage : one.counts.press )
-			saving_u32 ( out, static_cast < uint32_t > ( stage ) );
-
-		saving_u32 ( out, one.gpu_done ? 1u : 0u );
-		saving_u32 ( out, 0 );
-		saving_u64 ( out, static_cast < uint64_t > ( one.gpu_length ) );
-
-		for ( int32_t t = 0; t < tags; t++ ) {
-
-			saving_u64 ( out, static_cast < uint64_t > ( one.memory [ t ] ) );
-			saving_u64 ( out, static_cast < uint64_t > ( one.blocks [ t ] ) );
-
-		}
-
-		saving_u32 ( out, static_cast < uint32_t > ( one.marks.count ( ) ) );
-
-		for ( const profile_mark& mark : one.marks ) {
-
-			uint8_t packed [ 4 ] = { };
-
-			saving_u64 ( out, static_cast < uint64_t > ( mark.start ) );
-			saving_u64 ( out, static_cast < uint64_t > ( mark.length ) );
-			saving_u64 ( out, static_cast < uint64_t > ( mark.self ) );
-			saving_u32 ( out, static_cast < uint32_t > ( mark.name ) );
-			stock::write_le16 ( packed, static_cast < uint16_t > ( mark.lane ) );
-			packed [ 2 ] = mark.depth;
-			packed [ 3 ] = mark.group;
-			out.add ( packed, 4 );
-			saving_u32 ( out, mark.value );
-			saving_u32 ( out, mark.flags );
-
-		}
-
-		saving_u32 ( out, static_cast < uint32_t > ( one.passes.count ( ) ) );
-
-		for ( const profile_pass& pass : one.passes ) {
-
-			saving_u64 ( out, static_cast < uint64_t > ( pass.start ) );
-			saving_u64 ( out, static_cast < uint64_t > ( pass.length ) );
-			saving_u32 ( out, static_cast < uint32_t > ( pass.name ) );
-			saving_u32 ( out, static_cast < uint32_t > ( pass.depth ) );
-
-		}
-
-		saving_u32 ( out, static_cast < uint32_t > ( one.counts.levels.count ( ) ) );
-
-		for ( const profile_level& level : one.counts.levels ) {
-
-			saving_u32 ( out, static_cast < uint32_t > ( level.name ) );
-			saving_u32 ( out, stock::float_bits ( level.decibels ) );
-
-		}
-
-	}
+	for ( int32_t i = 0; i < frames; i++ )
+		saving_write_frame ( *capture_at ( from, i ), tags, out );
 
 	saving_seal ( out );
 
 }
 
-bool tools::saving_read ( const uint8_t* bytes, int64_t size, profile_capture& into, stock::text& why ) {
+void tools::saving_write_frame ( const profile_frame& one, int32_t tags, stock::list < uint8_t >& out ) {
+
+	saving_u64 ( out, one.number );
+	saving_u64 ( out, static_cast < uint64_t > ( one.start ) );
+	saving_u64 ( out, static_cast < uint64_t > ( one.length ) );
+	saving_u64 ( out, static_cast < uint64_t > ( one.counts.draws ) );
+	saving_u64 ( out, static_cast < uint64_t > ( one.counts.triangles ) );
+	saving_u32 ( out, static_cast < uint32_t > ( one.counts.entities ) );
+	saving_u32 ( out, static_cast < uint32_t > ( one.counts.ticks ) );
+	saving_u64 ( out, static_cast < uint64_t > ( one.counts.sent ) );
+	saving_u64 ( out, static_cast < uint64_t > ( one.counts.received ) );
+	saving_u64 ( out, one.counts.gpu_frame );
+	saving_u32 ( out, static_cast < uint32_t > ( one.counts.links ) );
+	saving_u32 ( out, static_cast < uint32_t > ( one.counts.rtt ) );
+	saving_u32 ( out, static_cast < uint32_t > ( one.counts.loss ) );
+	saving_u32 ( out, static_cast < uint32_t > ( one.counts.snapshot ) );
+	saving_u32 ( out, static_cast < uint32_t > ( one.counts.corrections ) );
+	saving_u32 ( out, static_cast < uint32_t > ( one.counts.voices ) );
+	saving_u32 ( out, static_cast < uint32_t > ( one.counts.silent_voices ) );
+
+	for ( int32_t stage : one.counts.press )
+		saving_u32 ( out, static_cast < uint32_t > ( stage ) );
+
+	saving_u32 ( out, one.gpu_done ? 1u : 0u );
+	saving_u32 ( out, 0 );
+	saving_u64 ( out, static_cast < uint64_t > ( one.gpu_length ) );
+
+	for ( int32_t t = 0; t < tags; t++ ) {
+
+		saving_u64 ( out, static_cast < uint64_t > ( one.memory [ t ] ) );
+		saving_u64 ( out, static_cast < uint64_t > ( one.blocks [ t ] ) );
+
+	}
+
+	saving_u32 ( out, static_cast < uint32_t > ( one.marks.count ( ) ) );
+
+	for ( const profile_mark& mark : one.marks ) {
+
+		uint8_t packed [ 4 ] = { };
+
+		saving_u64 ( out, static_cast < uint64_t > ( mark.start ) );
+		saving_u64 ( out, static_cast < uint64_t > ( mark.length ) );
+		saving_u64 ( out, static_cast < uint64_t > ( mark.self ) );
+		saving_u32 ( out, static_cast < uint32_t > ( mark.name ) );
+		stock::write_le16 ( packed, static_cast < uint16_t > ( mark.lane ) );
+		packed [ 2 ] = mark.depth;
+		packed [ 3 ] = mark.group;
+		out.add ( packed, 4 );
+		saving_u32 ( out, mark.value );
+		saving_u32 ( out, mark.flags );
+
+	}
+
+	saving_u32 ( out, static_cast < uint32_t > ( one.passes.count ( ) ) );
+
+	for ( const profile_pass& pass : one.passes ) {
+
+		saving_u64 ( out, static_cast < uint64_t > ( pass.start ) );
+		saving_u64 ( out, static_cast < uint64_t > ( pass.length ) );
+		saving_u32 ( out, static_cast < uint32_t > ( pass.name ) );
+		saving_u32 ( out, static_cast < uint32_t > ( pass.depth ) );
+
+	}
+
+	saving_u32 ( out, static_cast < uint32_t > ( one.counts.levels.count ( ) ) );
+
+	for ( const profile_level& level : one.counts.levels ) {
+
+		saving_u32 ( out, static_cast < uint32_t > ( level.name ) );
+		saving_u32 ( out, stock::float_bits ( level.decibels ) );
+
+	}
+
+}
+
+bool tools::saving_whole ( const uint8_t* bytes, int64_t size, stock::text& why ) {
 
 	if ( !bytes || size < SAVING_HEADER + 4 ) {
 
@@ -337,6 +338,15 @@ bool tools::saving_read ( const uint8_t* bytes, int64_t size, profile_capture& i
 
 	}
 
+	return true;
+
+}
+
+bool tools::saving_read ( const uint8_t* bytes, int64_t size, profile_capture& into, stock::text& why ) {
+
+	if ( !saving_whole ( bytes, size, why ) )
+		return false;
+
 	saving_reader in;
 
 	in.at = bytes + 12;
@@ -377,45 +387,7 @@ bool tools::saving_read ( const uint8_t* bytes, int64_t size, profile_capture& i
 	into.tags = static_cast < int32_t > ( tags );
 	into.tag_names.clear ( );
 
-	for ( uint32_t i = 0; i < names; i++ ) {
-
-		stock::text name;
-
-		if ( !in.text ( name, why, "the names" ) )
-			return false;
-
-		into.names.push ( name );
-
-		if ( !into.named.has ( name ) )
-			into.named.add_new ( name, static_cast < int32_t > ( i ) );
-
-	}
-
-	for ( uint32_t i = 0; i < lanes; i++ ) {
-
-		capture_lane lane;
-
-		if ( !in.text ( lane.name, why, "the lanes" ) )
-			return false;
-
-		lane.thread = in.u32 ( );
-		lane.source = -1;
-		into.lanes.push ( lane );
-
-	}
-
-	for ( uint32_t t = 0; t < tags; t++ ) {
-
-		stock::text name;
-
-		if ( !in.text ( name, why, "the memory tags" ) )
-			return false;
-
-		into.tag_names.push ( name );
-
-	}
-
-	if ( !in.text ( into.gpu_note, why, "the notes" ) || !in.text ( into.network_note, why, "the notes" ) )
+	if ( !saving_read_names ( in, into, names, lanes, why ) )
 		return false;
 
 	uint64_t last = 0;
@@ -446,6 +418,50 @@ bool tools::saving_read ( const uint8_t* bytes, int64_t size, profile_capture& i
 
 }
 
+bool tools::saving_read_names ( saving_reader& in, profile_capture& into, uint32_t names, uint32_t lanes, stock::text& why ) {
+
+	for ( uint32_t i = 0; i < names; i++ ) {
+
+		stock::text name;
+
+		if ( !in.text ( name, why, "the names" ) )
+			return false;
+
+		into.names.push ( name );
+
+		if ( !into.named.has ( name ) )
+			into.named.add_new ( name, static_cast < int32_t > ( i ) );
+
+	}
+
+	for ( uint32_t i = 0; i < lanes; i++ ) {
+
+		capture_lane lane;
+
+		if ( !in.text ( lane.name, why, "the lanes" ) )
+			return false;
+
+		lane.thread = in.u32 ( );
+		lane.source = -1;
+		into.lanes.push ( lane );
+
+	}
+
+	for ( int32_t t = 0; t < into.tags; t++ ) {
+
+		stock::text name;
+
+		if ( !in.text ( name, why, "the memory tags" ) )
+			return false;
+
+		into.tag_names.push ( name );
+
+	}
+
+	return in.text ( into.gpu_note, why, "the notes" ) && in.text ( into.network_note, why, "the notes" );
+
+}
+
 bool tools::saving_read_frame ( saving_reader& in, profile_capture& into, int32_t index, int32_t names, int32_t lanes, uint64_t& last, stock::text& why ) {
 
 	if ( in.left < SAVING_FRAME_BYTES + into.tags * 16 + 4 ) {
@@ -457,6 +473,35 @@ bool tools::saving_read_frame ( saving_reader& in, profile_capture& into, int32_
 	}
 
 	profile_frame& frame = capture_push ( into );
+
+	if ( !saving_read_counts ( in, frame, index, last, why ) )
+		return false;
+
+	last = frame.number;
+
+	for ( int32_t t = 0; t < into.tags; t++ ) {
+
+		frame.memory [ t ] = in.i64 ( );
+		frame.blocks [ t ] = in.i64 ( );
+
+	}
+
+	if ( !saving_read_marks ( in, frame, index, names, lanes, why ) || !saving_read_passes ( in, frame, index, names, why ) || !saving_read_levels ( in, frame, index, names, why ) )
+		return false;
+
+	if ( in.short_read ) {
+
+		why = stock::text ( stock::writer ( ).add ( "the file is cut short in frame " ).number ( index ).get ( ) );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+bool tools::saving_read_counts ( saving_reader& in, profile_frame& frame, int32_t index, uint64_t last, stock::text& why ) {
 
 	frame.number = in.u64 ( );
 	frame.start = in.i64 ( );
@@ -515,14 +560,11 @@ bool tools::saving_read_frame ( saving_reader& in, profile_capture& into, int32_
 
 	}
 
-	last = frame.number;
+	return true;
 
-	for ( int32_t t = 0; t < into.tags; t++ ) {
+}
 
-		frame.memory [ t ] = in.i64 ( );
-		frame.blocks [ t ] = in.i64 ( );
-
-	}
+bool tools::saving_read_marks ( saving_reader& in, profile_frame& frame, int32_t index, int32_t names, int32_t lanes, stock::text& why ) {
 
 	uint32_t marks = in.u32 ( );
 
@@ -590,6 +632,12 @@ bool tools::saving_read_frame ( saving_reader& in, profile_capture& into, int32_
 
 	}
 
+	return true;
+
+}
+
+bool tools::saving_read_passes ( saving_reader& in, profile_frame& frame, int32_t index, int32_t names, stock::text& why ) {
+
 	uint32_t passes = in.u32 ( );
 
 	if ( passes > SAVING_PASSES_MOST || static_cast < int64_t > ( passes ) * SAVING_PASS_BYTES > in.left ) {
@@ -624,6 +672,12 @@ bool tools::saving_read_frame ( saving_reader& in, profile_capture& into, int32_
 
 	}
 
+	return true;
+
+}
+
+bool tools::saving_read_levels ( saving_reader& in, profile_frame& frame, int32_t index, int32_t names, stock::text& why ) {
+
 	uint32_t levels = in.u32 ( );
 
 	if ( levels > SAVING_LEVELS_MOST || static_cast < int64_t > ( levels ) * SAVING_LEVEL_BYTES > in.left ) {
@@ -651,14 +705,6 @@ bool tools::saving_read_frame ( saving_reader& in, profile_capture& into, int32_
 
 		made.name = static_cast < int32_t > ( name );
 		frame.counts.levels.push ( made );
-
-	}
-
-	if ( in.short_read ) {
-
-		why = stock::text ( stock::writer ( ).add ( "the file is cut short in frame " ).number ( index ).get ( ) );
-
-		return false;
 
 	}
 

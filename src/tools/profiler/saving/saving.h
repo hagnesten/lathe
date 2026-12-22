@@ -54,9 +54,23 @@ namespace tools {
 
 	void saving_write ( const profile_capture& from, stock::list < uint8_t >& out );
 
+	void saving_write_frame ( const profile_frame& one, int32_t tags, stock::list < uint8_t >& out );
+
+	bool saving_whole ( const uint8_t* bytes, int64_t size, stock::text& why );
+
 	bool saving_read ( const uint8_t* bytes, int64_t size, profile_capture& into, stock::text& why );
 
+	bool saving_read_names ( saving_reader& in, profile_capture& into, uint32_t names, uint32_t lanes, stock::text& why );
+
 	bool saving_read_frame ( saving_reader& in, profile_capture& into, int32_t index, int32_t names, int32_t lanes, uint64_t& last, stock::text& why );
+
+	bool saving_read_counts ( saving_reader& in, profile_frame& frame, int32_t index, uint64_t last, stock::text& why );
+
+	bool saving_read_marks ( saving_reader& in, profile_frame& frame, int32_t index, int32_t names, int32_t lanes, stock::text& why );
+
+	bool saving_read_passes ( saving_reader& in, profile_frame& frame, int32_t index, int32_t names, stock::text& why );
+
+	bool saving_read_levels ( saving_reader& in, profile_frame& frame, int32_t index, int32_t names, stock::text& why );
 
 	bool saving_save ( const profile_capture& from, const stock::text& path, stock::text& why );
 
