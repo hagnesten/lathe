@@ -43,6 +43,8 @@ namespace tests {
 
 	void hearing_goes_on_without_a_sound_device ( check& report );
 
+	void hearing_notes_keep_place_pace_and_moment ( check& report );
+
 	void hearing_tests ( suite& into );
 
 }

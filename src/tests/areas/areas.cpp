@@ -1,4 +1,5 @@
 #include "tests/areas/areas.h"
+#include "tests/acting_tests/acting_tests.h"
 #include "tests/actions_tests/actions_tests.h"
 #include "tests/analysis_tests/analysis_tests.h"
 #include "tests/animator_tests/animator_tests.h"
@@ -9,6 +10,8 @@
 #include "tests/aseprite_tests/aseprite_tests.h"
 #include "tests/assembly_tests/assembly_tests.h"
 #include "tests/assets_tests/assets_tests.h"
+#include "tests/assisting_tests/assisting_tests.h"
+#include "tests/basis_tests/basis_tests.h"
 #include "tests/billets_tests/billets_tests.h"
 #include "tests/binary_tests/binary_tests.h"
 #include "tests/blocks_tests/blocks_tests.h"
@@ -62,6 +65,7 @@
 #include "tests/effects_tests/effects_tests.h"
 #include "tests/encoding_tests/encoding_tests.h"
 #include "tests/evdev_tests/evdev_tests.h"
+#include "tests/exception_tests/exception_tests.h"
 #include "tests/exposure_tests/exposure_tests.h"
 #include "tests/exr_tests/exr_tests.h"
 #include "tests/fbx_tests/fbx_tests.h"
@@ -115,6 +119,7 @@
 #include "tests/ldtk_tests/ldtk_tests.h"
 #include "tests/leaning_tests/leaning_tests.h"
 #include "tests/ledge_tests/ledge_tests.h"
+#include "tests/lending_tests/lending_tests.h"
 #include "tests/lens_tests/lens_tests.h"
 #include "tests/level_tests/level_tests.h"
 #include "tests/library_form_tests/library_form_tests.h"
@@ -123,6 +128,8 @@
 #include "tests/lines_tests/lines_tests.h"
 #include "tests/lineup_tests/lineup_tests.h"
 #include "tests/links_tests/links_tests.h"
+#include "tests/linux_note_tests/linux_note_tests.h"
+#include "tests/linux_object_tests/linux_object_tests.h"
 #include "tests/linux_program_tests/linux_program_tests.h"
 #include "tests/list_tests/list_tests.h"
 #include "tests/live_tests/live_tests.h"
@@ -161,9 +168,11 @@
 #include "tests/pacing_tests/pacing_tests.h"
 #include "tests/pad_hub_tests/pad_hub_tests.h"
 #include "tests/pads_tests/pads_tests.h"
+#include "tests/paging_tests/paging_tests.h"
 #include "tests/panels_tests/panels_tests.h"
 #include "tests/panes_tests/panes_tests.h"
 #include "tests/patterns_tests/patterns_tests.h"
+#include "tests/peers_tests/peers_tests.h"
 #include "tests/physics_tests/physics_tests.h"
 #include "tests/picking_tests/picking_tests.h"
 #include "tests/picture_tests/picture_tests.h"
@@ -198,6 +207,8 @@
 #include "tests/reflect_tokens_tests/reflect_tokens_tests.h"
 #include "tests/reflections_tests/reflections_tests.h"
 #include "tests/registry_tests/registry_tests.h"
+#include "tests/relay_tests/relay_tests.h"
+#include "tests/repeating_tests/repeating_tests.h"
 #include "tests/replays_tests/replays_tests.h"
 #include "tests/replication_tests/replication_tests.h"
 #include "tests/retarget_tests/retarget_tests.h"
@@ -207,6 +218,7 @@
 #include "tests/schedule_tests/schedule_tests.h"
 #include "tests/score_tests/score_tests.h"
 #include "tests/scripting_tests/scripting_tests.h"
+#include "tests/secure_tests/secure_tests.h"
 #include "tests/sessions_tests/sessions_tests.h"
 #include "tests/sets_tests/sets_tests.h"
 #include "tests/shade_checker_tests/shade_checker_tests.h"
@@ -217,6 +229,7 @@
 #include "tests/shadow_edges_tests/shadow_edges_tests.h"
 #include "tests/shapes_tests/shapes_tests.h"
 #include "tests/shared_pose_tests/shared_pose_tests.h"
+#include "tests/sharing_tests/sharing_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/shell_hierarchy_tests/shell_hierarchy_tests.h"
 #include "tests/shell_inspector_tests/shell_inspector_tests.h"
@@ -242,6 +255,7 @@
 #include "tests/spawn_tests/spawn_tests.h"
 #include "tests/specializing_tests/specializing_tests.h"
 #include "tests/spectrum_tests/spectrum_tests.h"
+#include "tests/speech_tests/speech_tests.h"
 #include "tests/sprites_tests/sprites_tests.h"
 #include "tests/squeezing_tests/squeezing_tests.h"
 #include "tests/steadying_tests/steadying_tests.h"
@@ -257,6 +271,7 @@
 #include "tests/tabbing_tests/tabbing_tests.h"
 #include "tests/tables_text_tests/tables_text_tests.h"
 #include "tests/takes_tests/takes_tests.h"
+#include "tests/talking_tests/talking_tests.h"
 #include "tests/targeting_tests/targeting_tests.h"
 #include "tests/tcp_tests/tcp_tests.h"
 #include "tests/template_value_tests/template_value_tests.h"
@@ -269,6 +284,7 @@
 #include "tests/tiling_tests/tiling_tests.h"
 #include "tests/timing_tests/timing_tests.h"
 #include "tests/toning_tests/toning_tests.h"
+#include "tests/tracing_tests/tracing_tests.h"
 #include "tests/tracked_tests/tracked_tests.h"
 #include "tests/trait_tests/trait_tests.h"
 #include "tests/transport_tests/transport_tests.h"
@@ -281,12 +297,14 @@
 #include "tests/watching_tests/watching_tests.h"
 #include "tests/wav_tests/wav_tests.h"
 #include "tests/weave_tests/weave_tests.h"
+#include "tests/web_tests/web_tests.h"
 #include "tests/webp_tests/webp_tests.h"
 #include "tests/wide_tests/wide_tests.h"
 #include "tests/window_tests/window_tests.h"
 #include "tests/window_icon_tests/window_icon_tests.h"
 #include "tests/window_input_tests/window_input_tests.h"
 #include "tests/window_scale_tests/window_scale_tests.h"
+#include "tests/windows_note_tests/windows_note_tests.h"
 #include "tests/wiring_tests/wiring_tests.h"
 #include "tests/world_tests/world_tests.h"
 #include "tests/writing_tests/writing_tests.h"
@@ -296,6 +314,7 @@
 
 void tests::areas_add ( suite& into ) {
 
+	acting_tests ( into );
 	actions_tests ( into );
 	analysis_tests ( into );
 	animator_tests ( into );
@@ -306,6 +325,8 @@ void tests::areas_add ( suite& into ) {
 	aseprite_tests ( into );
 	assembly_tests ( into );
 	assets_tests ( into );
+	assisting_tests ( into );
+	basis_tests ( into );
 	billets_tests ( into );
 	binary_tests ( into );
 	blocks_tests ( into );
@@ -359,6 +380,7 @@ void tests::areas_add ( suite& into ) {
 	effects_tests ( into );
 	encoding_tests ( into );
 	evdev_tests ( into );
+	exception_tests ( into );
 	exposure_tests ( into );
 	exr_tests ( into );
 	fbx_tests ( into );
@@ -412,6 +434,7 @@ void tests::areas_add ( suite& into ) {
 	ldtk_tests ( into );
 	leaning_tests ( into );
 	ledge_tests ( into );
+	lending_tests ( into );
 	lens_tests ( into );
 	level_tests ( into );
 	library_form_tests ( into );
@@ -420,6 +443,8 @@ void tests::areas_add ( suite& into ) {
 	lines_tests ( into );
 	lineup_tests ( into );
 	links_tests ( into );
+	linux_note_tests ( into );
+	linux_object_tests ( into );
 	linux_program_tests ( into );
 	list_tests ( into );
 	live_tests ( into );
@@ -458,9 +483,11 @@ void tests::areas_add ( suite& into ) {
 	pacing_tests ( into );
 	pad_hub_tests ( into );
 	pads_tests ( into );
+	paging_tests ( into );
 	panels_tests ( into );
 	panes_tests ( into );
 	patterns_tests ( into );
+	peers_tests ( into );
 	physics_tests ( into );
 	picking_tests ( into );
 	picture_tests ( into );
@@ -495,6 +522,8 @@ void tests::areas_add ( suite& into ) {
 	reflect_tokens_tests ( into );
 	reflections_tests ( into );
 	registry_tests ( into );
+	relay_tests ( into );
+	repeating_tests ( into );
 	replays_tests ( into );
 	replication_tests ( into );
 	retarget_tests ( into );
@@ -504,6 +533,7 @@ void tests::areas_add ( suite& into ) {
 	schedule_tests ( into );
 	score_tests ( into );
 	scripting_tests ( into );
+	secure_tests ( into );
 	sessions_tests ( into );
 	sets_tests ( into );
 	shade_checker_tests ( into );
@@ -514,6 +544,7 @@ void tests::areas_add ( suite& into ) {
 	shadow_edges_tests ( into );
 	shapes_tests ( into );
 	shared_pose_tests ( into );
+	sharing_tests ( into );
 	shell_tests ( into );
 	shell_hierarchy_tests ( into );
 	shell_inspector_tests ( into );
@@ -539,6 +570,7 @@ void tests::areas_add ( suite& into ) {
 	spawn_tests ( into );
 	specializing_tests ( into );
 	spectrum_tests ( into );
+	speech_tests ( into );
 	sprites_tests ( into );
 	squeezing_tests ( into );
 	steadying_tests ( into );
@@ -554,6 +586,7 @@ void tests::areas_add ( suite& into ) {
 	tabbing_tests ( into );
 	tables_text_tests ( into );
 	takes_tests ( into );
+	talking_tests ( into );
 	targeting_tests ( into );
 	tcp_tests ( into );
 	template_value_tests ( into );
@@ -566,6 +599,7 @@ void tests::areas_add ( suite& into ) {
 	tiling_tests ( into );
 	timing_tests ( into );
 	toning_tests ( into );
+	tracing_tests ( into );
 	tracked_tests ( into );
 	trait_tests ( into );
 	transport_tests ( into );
@@ -578,12 +612,14 @@ void tests::areas_add ( suite& into ) {
 	watching_tests ( into );
 	wav_tests ( into );
 	weave_tests ( into );
+	web_tests ( into );
 	webp_tests ( into );
 	wide_tests ( into );
 	window_tests ( into );
 	window_icon_tests ( into );
 	window_input_tests ( into );
 	window_scale_tests ( into );
+	windows_note_tests ( into );
 	wiring_tests ( into );
 	world_tests ( into );
 	writing_tests ( into );

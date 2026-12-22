@@ -9,6 +9,7 @@
 #include "os/files/folders/folders.h"
 #include "os/threading/threads/threads.h"
 #include "os/time/clock/clock.h"
+#include "stock/codecs/packing/packing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
@@ -648,9 +649,72 @@ void tests::hearing_goes_on_without_a_sound_device ( check& report ) {
 
 }
 
+void tests::hearing_notes_keep_place_pace_and_moment ( check& report ) {
+
+	play::hearing_state first;
+	play::hearing_state again;
+	lathe::sound_request one;
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-notes", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	hearing_tone_file ( stock::path_join ( root, "tone.wav" ) );
+
+	play::hearing_state* both [ 2 ] = { &first, &again };
+
+	for ( play::hearing_state* each : both ) {
+
+		each->root = root;
+		play::hearing_start ( *each, false );
+		each->noting = true;
+		play::hearing_begin ( *each, 1, play::hearing_moment::TICK );
+
+	}
+
+	one.act = lathe::sound_act::PLAY_AT;
+	one.name = "tone.wav";
+	one.speed = 1.5f;
+	one.place = { 100000.25, -3.5, 7.0 };
+	one.near = 2.0f;
+	one.far = 90.0f;
+	one.walls = 0.75f;
+	one.when = first.mixer.now ( ) + 24000;
+	play::hearing_output_ask ( &first, one );
+
+	int32_t size = first.noted.count ( );
+
+	one.act = lathe::sound_act::LATENCY_TAP;
+	play::hearing_output_ask ( &first, one );
+	report.same ( first.noted.count ( ), size, "what belongs to a player's device is not kept" );
+	play::hearing_play_noted ( again, first.noted );
+
+	bool same = size > 0 && again.noted.count ( ) == 0;
+
+	report.expect ( same, "playing back notes nothing by itself" );
+
+	stock::pack_reader in ( first.noted.data ( ) + size - 44, 44 );
+
+	report.expect ( in.f32 ( ) == 1.5f && stock::abs ( in.f32 ( ) - 0.5f ) < 1.0e-6f, "the speed and the half second to wait are kept" );
+	report.expect ( in.f64 ( ) == 100000.25 && in.f64 ( ) == -3.5 && in.f64 ( ) == 7.0, "and the place, exactly" );
+	report.expect ( in.f32 ( ) == 2.0f && in.f32 ( ) == 90.0f && in.f32 ( ) == 0.75f, "with its reach and walls" );
+	report.same ( again.played, first.played, "and the other world plays it" );
+
+	stock::list < uint8_t > cut = first.noted;
+
+	cut.resize ( size - 3 );
+	play::hearing_play_noted ( again, cut );
+	report.same ( again.played, first.played, "a note cut short plays nothing" );
+	play::hearing_stop ( first );
+	play::hearing_stop ( again );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::hearing_tests ( suite& into ) {
 
 	into.add ( "hearing_goes_on_without_a_sound_device", hearing_goes_on_without_a_sound_device );
+	into.add ( "hearing_notes_keep_place_pace_and_moment", hearing_notes_keep_place_pace_and_moment );
 	into.add ( "hearing_shapes_by_distance_and_side", hearing_shapes_by_distance_and_side );
 	into.add ( "hearing_falls_off_by_the_chosen_curve", hearing_falls_off_by_the_chosen_curve );
 	into.add ( "hearing_bends_pitch_by_motion", hearing_bends_pitch_by_motion );
