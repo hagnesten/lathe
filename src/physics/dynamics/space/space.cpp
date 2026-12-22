@@ -276,22 +276,11 @@ int32_t physics::space_add_joint ( space& into, const joint_definition& made ) {
 	}
 
 	joint& one = into.joints [ index ];
-	bool apart = made.kind == joint_kind::DISTANCE || made.kind == joint_kind::SPRING;
-	stock::vector3 anchor_b = apart ? made.anchor_b : made.anchor;
-	stock::quaternion frame = joints_facing ( made.axis, made.side );
 
-	one = joint ( );
-	static_cast < joint_traits& > ( one ) = made;
-	joints_set_axes ( one );
-	one.alive = true;
+	one = joints_make ( made, *a, *b );
 	one.key = made.key != 0 ? made.key : into.next_key++;
 	one.a = bodies [ 0 ];
 	one.b = bodies [ 1 ];
-	one.local_anchor_a = pose_point_back ( a->place, made.anchor );
-	one.local_anchor_b = pose_point_back ( b->place, anchor_b );
-	one.frame_a = stock::normalize ( stock::conjugate ( a->place.rotation ) * frame );
-	one.frame_b = stock::normalize ( stock::conjugate ( b->place.rotation ) * frame );
-	one.length = made.length >= 0.0f ? made.length : stock::length ( anchor_b - made.anchor );
 	space_wake ( into, bodies [ 0 ] );
 	space_wake ( into, bodies [ 1 ] );
 

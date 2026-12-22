@@ -204,20 +204,6 @@ physics::softness physics::frames_soft ( float hertz, float damping, float step 
 
 }
 
-float physics::frames_wrap_angle ( float angle ) {
-
-	float wrapped = angle;
-
-	while ( wrapped > stock::pi_float )
-		wrapped -= 2.0f * stock::pi_float;
-
-	while ( wrapped <= -stock::pi_float )
-		wrapped += 2.0f * stock::pi_float;
-
-	return wrapped;
-
-}
-
 stock::vector3 physics::frames_closest_on_segment ( stock::vector3 point, stock::vector3 from, stock::vector3 to, float& along ) {
 
 	stock::vector3 span = to - from;

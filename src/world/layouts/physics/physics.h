@@ -18,6 +18,15 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::collision_kind > [ ] = { "begin", "end" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::joint_kind > [ ] = { "fixed", "hinge", "slider", "ball", "distance", "spring", "cone", "pull", "gear", "wheel", "per_axis" };
+
+	template < >
+	inline constexpr const char* rows_words < lathe::joint_2d_kind > [ ] = { "fixed", "pin", "slider", "distance", "spring", "gear", "wheel" };
+
+	template < >
+	inline constexpr const char* rows_words < lathe::axis_hold > [ ] = { "loose", "ranged", "held" };
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::rigid_body_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::rigid_body_3d, kind, .names = rows_names < lathe::body_kind > ( ), .tip = "Dynamic falls and is pushed, kinematic moves only at its own velocity, static never moves" ),
@@ -110,6 +119,104 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::joint_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::joint_3d, body ),
+		ROWS_FIELD ( lathe::joint_3d, to ),
+		ROWS_FIELD ( lathe::joint_3d, kind, .names = rows_names < lathe::joint_kind > ( ) ),
+		ROWS_FIELD ( lathe::joint_3d, anchor ),
+		ROWS_FIELD ( lathe::joint_3d, axis ),
+		ROWS_FIELD ( lathe::joint_3d, side ),
+		ROWS_FIELD ( lathe::joint_3d, far_end ),
+		ROWS_FIELD ( lathe::joint_3d, collide ),
+		ROWS_FIELD ( lathe::joint_3d, limited ),
+		ROWS_FIELD ( lathe::joint_3d, motor ),
+		ROWS_FIELD ( lathe::joint_3d, broken ),
+		ROWS_FIELD ( lathe::joint_3d, lower ),
+		ROWS_FIELD ( lathe::joint_3d, upper ),
+		ROWS_FIELD ( lathe::joint_3d, swing ),
+		ROWS_FIELD ( lathe::joint_3d, motor_speed ),
+		ROWS_FIELD ( lathe::joint_3d, motor_strength ),
+		ROWS_FIELD ( lathe::joint_3d, length ),
+		ROWS_FIELD ( lathe::joint_3d, hertz ),
+		ROWS_FIELD ( lathe::joint_3d, damping ),
+		ROWS_FIELD ( lathe::joint_3d, teeth ),
+		ROWS_FIELD ( lathe::joint_3d, strength ),
+		ROWS_FIELD ( lathe::joint_3d, turn_strength ),
+		ROWS_FIELD ( lathe::joint_3d, force ),
+		ROWS_FIELD ( lathe::joint_3d, torque ),
+		ROWS_FIELD ( lathe::joint_3d, moved )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::joint_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::joint_2d, body ),
+		ROWS_FIELD ( lathe::joint_2d, to ),
+		ROWS_FIELD ( lathe::joint_2d, kind, .names = rows_names < lathe::joint_2d_kind > ( ) ),
+		ROWS_FIELD ( lathe::joint_2d, anchor ),
+		ROWS_FIELD ( lathe::joint_2d, axis ),
+		ROWS_FIELD ( lathe::joint_2d, far_end ),
+		ROWS_FIELD ( lathe::joint_2d, collide ),
+		ROWS_FIELD ( lathe::joint_2d, limited ),
+		ROWS_FIELD ( lathe::joint_2d, motor ),
+		ROWS_FIELD ( lathe::joint_2d, broken ),
+		ROWS_FIELD ( lathe::joint_2d, lower ),
+		ROWS_FIELD ( lathe::joint_2d, upper ),
+		ROWS_FIELD ( lathe::joint_2d, motor_speed ),
+		ROWS_FIELD ( lathe::joint_2d, motor_strength ),
+		ROWS_FIELD ( lathe::joint_2d, length ),
+		ROWS_FIELD ( lathe::joint_2d, hertz ),
+		ROWS_FIELD ( lathe::joint_2d, damping ),
+		ROWS_FIELD ( lathe::joint_2d, teeth ),
+		ROWS_FIELD ( lathe::joint_2d, strength ),
+		ROWS_FIELD ( lathe::joint_2d, turn_strength ),
+		ROWS_FIELD ( lathe::joint_2d, force ),
+		ROWS_FIELD ( lathe::joint_2d, torque ),
+		ROWS_FIELD ( lathe::joint_2d, moved )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::joint_axes_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::joint_axes_3d, move_side, .names = rows_names < lathe::axis_hold > ( ) ),
+		ROWS_FIELD ( lathe::joint_axes_3d, move_across, .names = rows_names < lathe::axis_hold > ( ) ),
+		ROWS_FIELD ( lathe::joint_axes_3d, move_along, .names = rows_names < lathe::axis_hold > ( ) ),
+		ROWS_FIELD ( lathe::joint_axes_3d, turn_side, .names = rows_names < lathe::axis_hold > ( ) ),
+		ROWS_FIELD ( lathe::joint_axes_3d, turn_across, .names = rows_names < lathe::axis_hold > ( ) ),
+		ROWS_FIELD ( lathe::joint_axes_3d, turn_along, .names = rows_names < lathe::axis_hold > ( ) ),
+		ROWS_FIELD ( lathe::joint_axes_3d, lower ),
+		ROWS_FIELD ( lathe::joint_axes_3d, upper ),
+		ROWS_FIELD ( lathe::joint_axes_3d, target ),
+		ROWS_FIELD ( lathe::joint_axes_3d, hertz ),
+		ROWS_FIELD ( lathe::joint_axes_3d, damping ),
+		ROWS_FIELD ( lathe::joint_axes_3d, strength )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::joint_pose_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::joint_pose_3d, target ),
+		ROWS_FIELD ( lathe::joint_pose_3d, spin ),
+		ROWS_FIELD ( lathe::joint_pose_3d, hertz ),
+		ROWS_FIELD ( lathe::joint_pose_3d, damping ),
+		ROWS_FIELD ( lathe::joint_pose_3d, strength )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::joint_break > [ ] = {
+
+		ROWS_FIELD ( lathe::joint_break, joint ),
+		ROWS_FIELD ( lathe::joint_break, force ),
+		ROWS_FIELD ( lathe::joint_break, torque )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::physics_settings > [ ] = {
 
 		ROWS_FIELD ( lathe::physics_settings, gravity ),
@@ -123,7 +230,9 @@ namespace world {
 	inline constexpr field_row rows_fields < own_physics_state > [ ] = {
 
 		ROWS_FIELD ( own_physics_state, contacts_3d ),
-		ROWS_FIELD ( own_physics_state, contacts_2d )
+		ROWS_FIELD ( own_physics_state, contacts_2d ),
+		ROWS_FIELD ( own_physics_state, joints_3d ),
+		ROWS_FIELD ( own_physics_state, joints_2d )
 
 	};
 

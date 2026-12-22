@@ -700,6 +700,8 @@ SOURCES = \
 	src/play/hearing/hearing.cpp \
 	src/play/hitting/hitting.cpp \
 	src/play/interface/interface.cpp \
+	src/play/joint_lines/joint_lines.cpp \
+	src/play/jointing/jointing.cpp \
 	src/play/latency/latency.cpp \
 	src/play/lineup/lineup.cpp \
 	src/play/logging/logging.cpp \
@@ -982,6 +984,7 @@ SOURCES = \
 	src/tests/calling_tests/calling_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
+	src/tests/captured_layouts/captured_layouts.cpp \
 	src/tests/carrying_tests/carrying_tests.cpp \
 	src/tests/choices_tests/choices_tests.cpp \
 	src/tests/choosing_tests/choosing_tests.cpp \
@@ -1079,6 +1082,7 @@ SOURCES = \
 	src/tests/interface_tests/interface_tests.cpp \
 	src/tests/jobs_tests/jobs_tests.cpp \
 	src/tests/joint_tests/joint_tests.cpp \
+	src/tests/jointing_tests/jointing_tests.cpp \
 	src/tests/joints_tests/joints_tests.cpp \
 	src/tests/journal_tests/journal_tests.cpp \
 	src/tests/jpeg_tests/jpeg_tests.cpp \
@@ -1360,6 +1364,7 @@ SOURCES = \
 	src/workshop/echoing/echoing.cpp \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
+	src/workshop/equipping/equipping.cpp \
 	src/workshop/faces/faces.cpp \
 	src/workshop/figures/figures.cpp \
 	src/workshop/filling/filling.cpp \
@@ -2232,6 +2237,8 @@ HEADERS = \
 	src/play/hearing/hearing.h \
 	src/play/hitting/hitting.h \
 	src/play/interface/interface.h \
+	src/play/joint_lines/joint_lines.h \
+	src/play/jointing/jointing.h \
 	src/play/latency/latency.h \
 	src/play/lineup/lineup.h \
 	src/play/logging/logging.h \
@@ -2528,6 +2535,7 @@ HEADERS = \
 	src/tests/calling_tests/calling_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
+	src/tests/captured_layouts/captured_layouts.h \
 	src/tests/carrying_tests/carrying_tests.h \
 	src/tests/choices_tests/choices_tests.h \
 	src/tests/choosing_tests/choosing_tests.h \
@@ -2625,6 +2633,7 @@ HEADERS = \
 	src/tests/interface_tests/interface_tests.h \
 	src/tests/jobs_tests/jobs_tests.h \
 	src/tests/joint_tests/joint_tests.h \
+	src/tests/jointing_tests/jointing_tests.h \
 	src/tests/joints_tests/joints_tests.h \
 	src/tests/journal_tests/journal_tests.h \
 	src/tests/jpeg_tests/jpeg_tests.h \
@@ -2908,6 +2917,7 @@ HEADERS = \
 	src/workshop/echoing/echoing.h \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
+	src/workshop/equipping/equipping.h \
 	src/workshop/faces/faces.h \
 	src/workshop/figures/figures.h \
 	src/workshop/filling/filling.h \

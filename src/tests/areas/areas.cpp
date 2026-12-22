@@ -119,6 +119,7 @@
 #include "tests/interface_tests/interface_tests.h"
 #include "tests/jobs_tests/jobs_tests.h"
 #include "tests/joint_tests/joint_tests.h"
+#include "tests/jointing_tests/jointing_tests.h"
 #include "tests/joints_tests/joints_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/jpeg_tests/jpeg_tests.h"
@@ -474,6 +475,7 @@ void tests::areas_add ( suite& into ) {
 	interface_tests ( into );
 	jobs_tests ( into );
 	joint_tests ( into );
+	jointing_tests ( into );
 	joints_tests ( into );
 	journal_tests ( into );
 	jpeg_tests ( into );

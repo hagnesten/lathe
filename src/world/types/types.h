@@ -253,6 +253,11 @@ namespace world {
 		int32_t collision_2d = TYPES_NONE;
 		int32_t physics_settings = TYPES_NONE;
 		int32_t physics_state = TYPES_NONE;
+		int32_t joint_3d = TYPES_NONE;
+		int32_t joint_2d = TYPES_NONE;
+		int32_t joint_axes_3d = TYPES_NONE;
+		int32_t joint_pose_3d = TYPES_NONE;
+		int32_t joint_break = TYPES_NONE;
 		int32_t particles_3d = TYPES_NONE;
 		int32_t sprite_2d = TYPES_NONE;
 		int32_t flipbook = TYPES_NONE;

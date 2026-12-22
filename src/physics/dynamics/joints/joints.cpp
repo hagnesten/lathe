@@ -3,6 +3,28 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 
+physics::joint physics::joints_make ( const joint_definition& made, const body& a, const body& b ) {
+
+	bool apart = made.kind == joint_kind::DISTANCE || made.kind == joint_kind::SPRING;
+	stock::vector3 anchor_b = apart ? made.anchor_b : made.anchor;
+	stock::quaternion frame = joints_facing ( made.axis, made.side );
+	joint one;
+
+	static_cast < joint_traits& > ( one ) = made;
+	joints_set_axes ( one );
+	one.alive = true;
+	one.local_anchor_a = pose_point_back ( a.place, made.anchor );
+	one.local_anchor_b = pose_point_back ( b.place, anchor_b );
+	one.frame_a = stock::normalize ( stock::conjugate ( a.place.rotation ) * frame );
+	one.frame_b = stock::normalize ( stock::conjugate ( b.place.rotation ) * frame );
+
+	if ( made.length < 0.0f )
+		one.length = stock::length ( anchor_b - made.anchor );
+
+	return one;
+
+}
+
 void physics::joints_prepare ( joint& one, const body& a, const body& b, softness soft, float step ) {
 
 	one.motion_a = a.motion;

@@ -127,6 +127,7 @@ void play::sharing_rebuild ( world::world& in, shared_space& of ) {
 	physics::space_start ( of.space, settings );
 	of.owners.clear ( );
 	of.contacts.clear ( );
+	of.ground = SPACE_NONE;
 	of.forms.clear ( );
 	of.free_hulls.clear ( );
 	of.where.clear ( );

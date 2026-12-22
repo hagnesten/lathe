@@ -117,13 +117,18 @@ namespace physics {
 
 	};
 
-	struct joint : joint_traits, joint_memory {
+	struct joint_hold {
 
-		bool alive = false;
 		stock::vector3 local_anchor_a;
 		stock::vector3 local_anchor_b;
 		stock::quaternion frame_a;
 		stock::quaternion frame_b;
+
+	};
+
+	struct joint : joint_traits, joint_memory, joint_hold {
+
+		bool alive = false;
 		float force = 0.0f;
 		float torque = 0.0f;
 		int32_t motion_a = BODIES_FIXED;
@@ -164,6 +169,8 @@ namespace physics {
 	stock::quaternion joints_facing ( stock::vector3 axis, stock::vector3 side );
 
 	void joints_set_axes ( joint_traits& one );
+
+	joint joints_make ( const joint_definition& made, const body& a, const body& b );
 
 	joint_push joints_push ( const joint& one, const joint_frame& now );
 

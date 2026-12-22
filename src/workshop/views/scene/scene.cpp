@@ -1,4 +1,5 @@
 #include "workshop/views/scene/scene.h"
+#include "play/joint_lines/joint_lines.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/selecting/selecting.h"
 #include "play/drawing/drawing.h"
@@ -495,22 +496,26 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 
 void workshop::views_scene_collider ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
 
-	const float green [ 4 ] = { 0.36f, 0.86f, 0.46f, 0.95f };
+	const float colors [ 2 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f } };
 	stock::list < stock::vector3d > outline;
 
-	if ( !play::bodies_collider_lines ( in, one, outline ) )
-		return;
+	for ( int32_t pass = 0; pass < 2; pass++ ) {
 
-	for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {
+		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : play::joint_lines ( in, one, true, outline ) ) )
+			continue;
 
-		float ax = 0.0f;
-		float ay = 0.0f;
-		float bx = 0.0f;
-		float by = 0.0f;
+		for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {
 
-		views_scene_to_screen ( made.scene.camera, x, y, width, height, outline [ i ].x, outline [ i ].y, ax, ay );
-		views_scene_to_screen ( made.scene.camera, x, y, width, height, outline [ i + 1 ].x, outline [ i + 1 ].y, bx, by );
-		graphics::canvas_line ( paint, ax, ay, bx, by, 1.0f, green );
+			float ax = 0.0f;
+			float ay = 0.0f;
+			float bx = 0.0f;
+			float by = 0.0f;
+
+			views_scene_to_screen ( made.scene.camera, x, y, width, height, outline [ i ].x, outline [ i ].y, ax, ay );
+			views_scene_to_screen ( made.scene.camera, x, y, width, height, outline [ i + 1 ].x, outline [ i + 1 ].y, bx, by );
+			graphics::canvas_line ( paint, ax, ay, bx, by, 1.0f, colors [ pass ] );
+
+		}
 
 	}
 

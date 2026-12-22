@@ -106,6 +106,9 @@ void tests::keying_view_edits_shortcuts ( check& report ) {
 	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "field_set id=@" ).natural ( one ).add ( " field=health.amount values=\"2\"" ).get ( ) ).get ( ) );
 	report.expect ( workshop::shell_shortcut ( made, "Ctrl+B" ) && made.log.back ( ).starts ( "edit_undo" ) && !workshop::shell_shortcut ( made, "Ctrl+Z" ), "and the new keys run the action while the old ones no longer do" );
 
+	made.shortcuts_search = stock::text ( "edit_" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
 	const gui::node* redo = shell_field ( made, "Ctrl+Y" );
 
 	if ( !report.expect ( redo != nullptr, "the other actions keep their keys" ) )

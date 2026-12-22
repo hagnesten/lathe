@@ -2,6 +2,7 @@
 #include "play/drawing/drawing.h"
 #include "play/sharing/sharing.h"
 #include "play/settling/settling.h"
+#include "play/jointing/jointing.h"
 #include "play/tiling/tiling.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
@@ -32,8 +33,8 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 12 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d };
-		const int32_t writes [ 9 ] = { types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d };
+		const int32_t reads [ 14 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d };
+		const int32_t writes [ 12 ] = { types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d, types->joint_3d, types->joint_2d, types->joint_break };
 
 		for ( int32_t type : reads )
 			if ( type >= 0 )
@@ -305,11 +306,17 @@ void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* wo
 	sharing_refresh ( in, shared );
 	bodies_settings ( in, flat, space.settings );
 	stock::swap ( space.contacts, shared.contacts );
-	bodies_load ( in, slot, space );
+
+	int32_t size = 0;
+	const uint8_t* saved = bodies_saved ( in, slot, size );
+
+	physics::space_load_contacts ( space, saved, size );
+	jointing_enter ( in, shared );
 
 	if ( physics::space_count ( space ) > 0 )
 		physics::space_step ( space, step, workers );
 
+	jointing_leave ( in, shared );
 	settling_write ( in, shared, workers );
 	physics::space_put_in_order ( space );
 
@@ -470,20 +477,24 @@ bool play::bodies_tile_lines ( const world::world& in, world::entity one, stock:
 
 }
 
-void play::bodies_load ( world::world& in, int32_t slot, physics::space& into ) {
+const uint8_t* play::bodies_saved ( const world::world& in, int32_t slot, int32_t& size ) {
 
 	const uint8_t* cell = in.types.physics_state >= 0 ? world::resource_read ( in, in.types.physics_state ) : nullptr;
 	world::store_handle handle;
 
+	size = 0;
+
 	if ( !cell )
-		return;
+		return nullptr;
 
 	stock::bytes_copy ( &handle, cell + slot * 8, 8 );
 
 	const uint8_t* bytes = world::store_bytes ( in.data, handle );
 
 	if ( bytes )
-		physics::space_load_contacts ( into, bytes, world::store_size ( in.data, handle ) );
+		size = world::store_size ( in.data, handle );
+
+	return bytes;
 
 }
 

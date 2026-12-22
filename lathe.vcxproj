@@ -668,6 +668,8 @@
     <ClCompile Include="src\play\hearing\hearing.cpp" />
     <ClCompile Include="src\play\hitting\hitting.cpp" />
     <ClCompile Include="src\play\interface\interface.cpp" />
+    <ClCompile Include="src\play\joint_lines\joint_lines.cpp" />
+    <ClCompile Include="src\play\jointing\jointing.cpp" />
     <ClCompile Include="src\play\latency\latency.cpp" />
     <ClCompile Include="src\play\lineup\lineup.cpp" />
     <ClCompile Include="src\play\logging\logging.cpp" />
@@ -950,6 +952,7 @@
     <ClCompile Include="src\tests\calling_tests\calling_tests.cpp" />
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
+    <ClCompile Include="src\tests\captured_layouts\captured_layouts.cpp" />
     <ClCompile Include="src\tests\carrying_tests\carrying_tests.cpp" />
     <ClCompile Include="src\tests\choices_tests\choices_tests.cpp" />
     <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp" />
@@ -1047,6 +1050,7 @@
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\joint_tests\joint_tests.cpp" />
+    <ClCompile Include="src\tests\jointing_tests\jointing_tests.cpp" />
     <ClCompile Include="src\tests\joints_tests\joints_tests.cpp" />
     <ClCompile Include="src\tests\journal_tests\journal_tests.cpp" />
     <ClCompile Include="src\tests\jpeg_tests\jpeg_tests.cpp" />
@@ -1328,6 +1332,7 @@
     <ClCompile Include="src\workshop\echoing\echoing.cpp" />
     <ClCompile Include="src\workshop\editors\editors.cpp" />
     <ClCompile Include="src\workshop\emblem\emblem.cpp" />
+    <ClCompile Include="src\workshop\equipping\equipping.cpp" />
     <ClCompile Include="src\workshop\faces\faces.cpp" />
     <ClCompile Include="src\workshop\figures\figures.cpp" />
     <ClCompile Include="src\workshop\filling\filling.cpp" />
@@ -2187,6 +2192,8 @@
     <ClInclude Include="src\play\hearing\hearing.h" />
     <ClInclude Include="src\play\hitting\hitting.h" />
     <ClInclude Include="src\play\interface\interface.h" />
+    <ClInclude Include="src\play\joint_lines\joint_lines.h" />
+    <ClInclude Include="src\play\jointing\jointing.h" />
     <ClInclude Include="src\play\latency\latency.h" />
     <ClInclude Include="src\play\lineup\lineup.h" />
     <ClInclude Include="src\play\logging\logging.h" />
@@ -2483,6 +2490,7 @@
     <ClInclude Include="src\tests\calling_tests\calling_tests.h" />
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
+    <ClInclude Include="src\tests\captured_layouts\captured_layouts.h" />
     <ClInclude Include="src\tests\carrying_tests\carrying_tests.h" />
     <ClInclude Include="src\tests\choices_tests\choices_tests.h" />
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h" />
@@ -2580,6 +2588,7 @@
     <ClInclude Include="src\tests\interface_tests\interface_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\joint_tests\joint_tests.h" />
+    <ClInclude Include="src\tests\jointing_tests\jointing_tests.h" />
     <ClInclude Include="src\tests\joints_tests\joints_tests.h" />
     <ClInclude Include="src\tests\journal_tests\journal_tests.h" />
     <ClInclude Include="src\tests\jpeg_tests\jpeg_tests.h" />
@@ -2863,6 +2872,7 @@
     <ClInclude Include="src\workshop\echoing\echoing.h" />
     <ClInclude Include="src\workshop\editors\editors.h" />
     <ClInclude Include="src\workshop\emblem\emblem.h" />
+    <ClInclude Include="src\workshop\equipping\equipping.h" />
     <ClInclude Include="src\workshop\faces\faces.h" />
     <ClInclude Include="src\workshop\figures\figures.h" />
     <ClInclude Include="src\workshop\filling\filling.h" />

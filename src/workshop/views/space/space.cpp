@@ -1,6 +1,7 @@
 #include "workshop/views/space/space.h"
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
+#include "play/joint_lines/joint_lines.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/grips/grips.h"
@@ -52,7 +53,7 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
 
-	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) );
+	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || world::world_has ( in, one, in.types.joint_3d );
 
 }
 
@@ -68,13 +69,12 @@ world::placed_transform workshop::views_space_body ( const world::world& in, wor
 
 void workshop::views_space_collider ( const world::world& in, world::entity one, const double* eye, stock::list < graphics::mesh_line >& out ) {
 
-	const float green [ 4 ] = { 0.36f, 0.86f, 0.46f, 0.95f };
-	const float amber [ 4 ] = { 0.98f, 0.72f, 0.26f, 0.95f };
+	const float colors [ 3 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.98f, 0.72f, 0.26f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f } };
 	stock::list < stock::vector3d > outline;
 
-	for ( int32_t pass = 0; pass < 2; pass++ ) {
+	for ( int32_t pass = 0; pass < 3; pass++ ) {
 
-		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : play::flatten_lines ( in, one, outline ) ) )
+		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::flatten_lines ( in, one, outline ) : play::joint_lines ( in, one, false, outline ) ) )
 			continue;
 
 		for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {
@@ -82,7 +82,7 @@ void workshop::views_space_collider ( const world::world& in, world::entity one,
 			const double from [ 3 ] = { outline [ i ].x, outline [ i ].y, outline [ i ].z };
 			const double to [ 3 ] = { outline [ i + 1 ].x, outline [ i + 1 ].y, outline [ i + 1 ].z };
 
-			views_space_line ( out, eye, from, to, pass == 0 ? green : amber );
+			views_space_line ( out, eye, from, to, colors [ pass ] );
 
 		}
 

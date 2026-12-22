@@ -907,6 +907,135 @@ namespace lathe {
 
 	};
 
+	enum joint_kind : uint32_t {
+
+		JOINT_FIXED = 0,
+		JOINT_HINGE = 1,
+		JOINT_SLIDER = 2,
+		JOINT_BALL = 3,
+		JOINT_DISTANCE = 4,
+		JOINT_SPRING = 5,
+		JOINT_CONE = 6,
+		JOINT_PULL = 7,
+		JOINT_GEAR = 8,
+		JOINT_WHEEL = 9,
+		JOINT_PER_AXIS = 10
+
+	};
+
+	enum joint_2d_kind : uint32_t {
+
+		JOINT_2D_FIXED = 0,
+		JOINT_2D_PIN = 1,
+		JOINT_2D_SLIDER = 2,
+		JOINT_2D_DISTANCE = 3,
+		JOINT_2D_SPRING = 4,
+		JOINT_2D_GEAR = 5,
+		JOINT_2D_WHEEL = 6
+
+	};
+
+	enum axis_hold : uint32_t {
+
+		AXIS_LOOSE = 0,
+		AXIS_RANGED = 1,
+		AXIS_HELD = 2
+
+	};
+
+	struct joint_3d {
+
+		entity body;
+		entity to;
+		uint32_t kind = JOINT_BALL;
+		vector3 anchor;
+		vector3 axis = { 0.0f, 1.0f, 0.0f };
+		vector3 side = { 1.0f, 0.0f, 0.0f };
+		vector3 far_end;
+		bool collide = false;
+		bool limited = false;
+		bool motor = false;
+		bool broken = false;
+		float lower = 0.0f;
+		float upper = 0.0f;
+		vector2 swing;
+		float motor_speed = 0.0f;
+		float motor_strength = 100.0f;
+		float length = -1.0f;
+		float hertz = 2.0f;
+		float damping = 0.5f;
+		vector2 teeth = { 1.0f, 1.0f };
+		float strength = 0.0f;
+		float turn_strength = 0.0f;
+		float force = 0.0f;
+		float torque = 0.0f;
+		float moved = 0.0f;
+
+	};
+
+	struct joint_2d {
+
+		entity body;
+		entity to;
+		uint32_t kind = JOINT_2D_PIN;
+		vector2 anchor;
+		vector2 axis = { 0.0f, 1.0f };
+		vector2 far_end;
+		bool collide = false;
+		bool limited = false;
+		bool motor = false;
+		bool broken = false;
+		float lower = 0.0f;
+		float upper = 0.0f;
+		float motor_speed = 0.0f;
+		float motor_strength = 100.0f;
+		float length = -1.0f;
+		float hertz = 2.0f;
+		float damping = 0.5f;
+		vector2 teeth = { 1.0f, 1.0f };
+		float strength = 0.0f;
+		float turn_strength = 0.0f;
+		float force = 0.0f;
+		float torque = 0.0f;
+		float moved = 0.0f;
+
+	};
+
+	struct joint_axes_3d {
+
+		uint32_t move_side = AXIS_HELD;
+		uint32_t move_across = AXIS_HELD;
+		uint32_t move_along = AXIS_HELD;
+		uint32_t turn_side = AXIS_LOOSE;
+		uint32_t turn_across = AXIS_LOOSE;
+		uint32_t turn_along = AXIS_LOOSE;
+		vector3 lower;
+		vector3 upper;
+		vector3 target;
+		vector3 hertz;
+		vector3 damping = { 1.0f, 1.0f, 1.0f };
+		vector3 strength;
+
+	};
+
+	struct joint_pose_3d {
+
+		quaternion target;
+		vector3 spin;
+		float hertz = 4.0f;
+		float damping = 1.0f;
+		float strength = 0.0f;
+
+	};
+
+	struct joint_break {
+
+		entity joint;
+		float force = 0.0f;
+		float torque = 0.0f;
+
+	};
+
 	struct physics_settings {
 
 		vector3 gravity = { 0.0f, -9.81f, 0.0f };

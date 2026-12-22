@@ -2290,6 +2290,12 @@
     <Filter Include="src\play\interface">
       <UniqueIdentifier>{06C0F4EC-360C-5C10-F686-D031EBFAD0DE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\joint_lines">
+      <UniqueIdentifier>{EAD879C1-F33C-81EC-AA7F-D77ED3B607CB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\jointing">
+      <UniqueIdentifier>{384B178C-2E92-1814-8BB4-AD0C0BB84135}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\latency">
       <UniqueIdentifier>{F22968C1-E19C-A897-D990-CC7BB64087C2}</UniqueIdentifier>
     </Filter>
@@ -3289,6 +3295,9 @@
     <Filter Include="src\tests\capture_tests">
       <UniqueIdentifier>{B27C5A1C-243B-0009-964B-980A8BCD1F80}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\captured_layouts">
+      <UniqueIdentifier>{66A5F1AA-194D-096F-11DC-CD0D093D98C5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\carrying_tests">
       <UniqueIdentifier>{ED369C2A-EF08-4665-BC9E-BB4C2B9E1558}</UniqueIdentifier>
     </Filter>
@@ -3579,6 +3588,9 @@
     </Filter>
     <Filter Include="src\tests\joint_tests">
       <UniqueIdentifier>{BBF48678-0F0B-5F38-3745-4314C43041B3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\jointing_tests">
+      <UniqueIdentifier>{D3E1EBC5-5E32-4324-9395-C6EC56B04AE1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\joints_tests">
       <UniqueIdentifier>{D84EFBD2-75DA-4E80-AAE3-63BA6103F59E}</UniqueIdentifier>
@@ -4443,6 +4455,9 @@
     </Filter>
     <Filter Include="src\workshop\emblem">
       <UniqueIdentifier>{546F8905-1FAA-E622-3ED0-A749A582D033}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\equipping">
+      <UniqueIdentifier>{ACB73E2A-79F5-640D-0965-3FB50DC385B5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\faces">
       <UniqueIdentifier>{30BA4ACF-CEB9-C21E-FADF-AA8E8EB99A19}</UniqueIdentifier>
@@ -6993,6 +7008,12 @@
     <ClCompile Include="src\play\interface\interface.cpp">
       <Filter>src\play\interface</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\joint_lines\joint_lines.cpp">
+      <Filter>src\play\joint_lines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\jointing\jointing.cpp">
+      <Filter>src\play\jointing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\latency\latency.cpp">
       <Filter>src\play\latency</Filter>
     </ClCompile>
@@ -7839,6 +7860,9 @@
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp">
       <Filter>src\tests\capture_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\captured_layouts\captured_layouts.cpp">
+      <Filter>src\tests\captured_layouts</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\carrying_tests\carrying_tests.cpp">
       <Filter>src\tests\carrying_tests</Filter>
     </ClCompile>
@@ -8129,6 +8153,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\joint_tests\joint_tests.cpp">
       <Filter>src\tests\joint_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\jointing_tests\jointing_tests.cpp">
+      <Filter>src\tests\jointing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\joints_tests\joints_tests.cpp">
       <Filter>src\tests\joints_tests</Filter>
@@ -8972,6 +8999,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\emblem\emblem.cpp">
       <Filter>src\workshop\emblem</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\equipping\equipping.cpp">
+      <Filter>src\workshop\equipping</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\faces\faces.cpp">
       <Filter>src\workshop\faces</Filter>
@@ -11546,6 +11576,12 @@
     <ClInclude Include="src\play\interface\interface.h">
       <Filter>src\play\interface</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\joint_lines\joint_lines.h">
+      <Filter>src\play\joint_lines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\jointing\jointing.h">
+      <Filter>src\play\jointing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\latency\latency.h">
       <Filter>src\play\latency</Filter>
     </ClInclude>
@@ -12434,6 +12470,9 @@
     <ClInclude Include="src\tests\capture_tests\capture_tests.h">
       <Filter>src\tests\capture_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\captured_layouts\captured_layouts.h">
+      <Filter>src\tests\captured_layouts</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\carrying_tests\carrying_tests.h">
       <Filter>src\tests\carrying_tests</Filter>
     </ClInclude>
@@ -12724,6 +12763,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\joint_tests\joint_tests.h">
       <Filter>src\tests\joint_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\jointing_tests\jointing_tests.h">
+      <Filter>src\tests\jointing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\joints_tests\joints_tests.h">
       <Filter>src\tests\joints_tests</Filter>
@@ -13573,6 +13615,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\emblem\emblem.h">
       <Filter>src\workshop\emblem</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\equipping\equipping.h">
+      <Filter>src\workshop\equipping</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\faces\faces.h">
       <Filter>src\workshop\faces</Filter>

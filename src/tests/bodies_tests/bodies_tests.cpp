@@ -674,10 +674,10 @@ void tests::bodies_steady_ticks_take_no_memory ( check& report ) {
 
 	bodies_run ( bench, 120 );
 
-	int64_t before = stock::memory_taken_here ( );
+	int64_t before = stock::memory_cache_taken ( );
 
 	bodies_run ( bench, 60 );
-	report.same ( static_cast < int32_t > ( stock::memory_taken_here ( ) - before ), 0, "sixty ticks of a world with 200 boxes at rest, kept awake, ask for no memory" );
+	report.same ( static_cast < int32_t > ( stock::memory_cache_taken ( ) - before ), 0, "sixty ticks of a world with 200 boxes at rest, kept awake, ask for no memory" );
 
 }
 

@@ -70,8 +70,6 @@ namespace physics {
 
 	softness frames_soft ( float hertz, float damping, float step );
 
-	float frames_wrap_angle ( float angle );
-
 	stock::vector3 frames_closest_on_segment ( stock::vector3 point, stock::vector3 from, stock::vector3 to, float& along );
 
 	void frames_closest_segments ( stock::vector3 p1, stock::vector3 q1, stock::vector3 p2, stock::vector3 q2, float& s, float& t, stock::vector3& c1, stock::vector3& c2 );

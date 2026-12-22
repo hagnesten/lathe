@@ -52,6 +52,19 @@ namespace play {
 
 	};
 
+	struct shared_joint {
+
+		world::entity one;
+		world::entity body;
+		world::entity to;
+		physics::joint_definition made;
+		uint64_t placed = 0;
+		uint64_t set = 0;
+		int32_t joint = SPACE_NONE;
+		bool broken = false;
+
+	};
+
 	struct shared_space {
 
 		os::shared_lock guard;
@@ -68,6 +81,8 @@ namespace play {
 		stock::list < uint8_t > saved;
 		stock::list < uint8_t > settled;
 		stock::list < shared_part > parts;
+		stock::list < shared_joint > joints;
+		int32_t ground = SPACE_NONE;
 		jobs::gang gang;
 		stock::list < shared_form > forms;
 		stock::list < int32_t > free_hulls;

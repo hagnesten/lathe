@@ -36,7 +36,63 @@ Kinematic bodies move by their `velocity` and `angular_velocity`, not by setting
 
 Each tick is split into four substeps. Contacts are found by a bounding-volume tree and exact tests per shape pair: separating axes with face clipping for boxes, cylinders and cones, closest points for spheres and capsules. A pair gets up to four contact points with ids that last from tick to tick, so the impulses of the last tick start the next one and stacks stand still. Contacts begin 2 cm before two surfaces meet, which keeps fast bodies from passing through thin ones at ordinary speeds. The solver is a soft-step sequential impulse solver: soft contacts and joints, a relax pass, restitution after the substeps, and friction in a circle against the normal force. Bodies resting together form islands, and an island whose bodies have all been still for half a second sleeps.
 
-1000 boxes falling onto a plane and piling up take about 3 ms a tick on one core of a Ryzen 7 5800X in a release build (`solver_thousand_boxes_fall_within_budget` holds the median tick under 8 ms).
+Separate groups of touching bodies are solved on all cores at once, and give the same bits however many there are.
+
+## Joints
+
+![The scene view paused at tick 60: a door has turned on its hinge, a chain of links swings from the world, and the selected arm hangs at the edge of its cone, drawn in blue](../media/joints.png)
+
+A `joint_3d` joins a body to another body or to the world. It sits on the body it holds, or on any entity that names the body in `body`:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `body` | none | the body it holds; none for the entity it is on |
+| `to` | none | the body it is joined to; none for the world |
+| `kind` | ball | what it leaves free, below |
+| `anchor` | 0 0 0 | where the two meet, in the frame of the entity the joint is on |
+| `axis`, `side` | 0 1 0, 1 0 0 | the joint's axis and the direction its angles are measured from, in the same frame |
+| `far_end` | 0 0 0 | for distance, spring and pull, the other end: in the frame of `to`, or in the world |
+| `collide` | off | whether the two bodies still collide with each other |
+| `limited`, `lower`, `upper` | off, 0, 0 | how far it may go: degrees for hinge, cone and per axis, meters for the others |
+| `swing` | 0 0 | how far a cone tips about `side` and across it, in degrees |
+| `motor`, `motor_speed`, `motor_strength` | off, 0, 100 | drives the free motion: degrees a second and newton meters for hinge, cone, wheel and per axis, meters a second and newtons for a slider |
+| `length` | -1 | the length a distance or spring holds; -1 for the length it is made with |
+| `hertz`, `damping` | 2, 0.5 | how stiff a spring, pull or wheel is, and how fast it settles, 1 without swinging past |
+| `teeth` | 1 1 | the teeth of a gear's two wheels |
+| `strength`, `turn_strength` | 0, 0 | the force in newtons and the torque in newton meters that break it; 0 never breaks |
+| `broken` | off | set when it breaks; turn it off to join the bodies again where they are |
+| `force`, `torque`, `moved` | 0 | written every tick: what the joint carries, and how far it has turned (degrees), slid or stretched (meters) |
+
+| Kind | Leaves free |
+| --- | --- |
+| `fixed` | nothing |
+| `hinge` | turning about the axis |
+| `slider` | moving along the axis |
+| `ball` | turning every way |
+| `cone` | tipping within `swing`, and twisting about the axis within the limits; for shoulders and hips |
+| `distance` | everything but the length, or with limits a length between them, as a rope has |
+| `spring` | everything, drawn toward its length |
+| `pull` | everything, drawn toward `far_end` with at most `motor_strength` newtons; for dragging things |
+| `wheel` | spinning about the axis, and moving along `side` on a spring within the limits |
+| `gear` | `body` and `to` name entities that carry a hinge, wheel or slider, and turning one turns the other by their teeth |
+| `per_axis` | what `joint_axes_3d` on the same entity says: each of the three moves (along `side`, across it, along the axis) and turns is loose, ranged or held, and each move can have a spring with its own target, `hertz`, `damping` and `strength` |
+
+`joint_pose_3d` beside a cone or per axis joint is a motor that turns the body to `target`, a rotation from where the joint was made, with at most `strength` newton meters (0 for no limit). `spin`, in radians a second, is how fast the target itself turns.
+
+Where the bodies are when a joint first appears is its rest place; angles and travel count from there. Changing `anchor`, `axis`, `side`, `far_end`, `kind`, `length` or the bodies makes it anew from where they are then. Any other change, a motor turned on for one, applies at once and wakes the bodies.
+
+A joint that breaks sends a `joint_break` event with the `joint`, `force` and `torque`, read in the after-tick phase like a collision:
+
+```
+void game::snap ( lathe::events < lathe::joint_break > breaks, lathe::sounds out ) {
+
+	for ( const lathe::joint_break& one : breaks )
+		out.play ( "snap", one.force / 1000.0f );
+
+}
+```
+
+`joint_2d` works the same way on 2D bodies: `fixed`, `pin` (a hinge), `slider`, `distance`, `spring`, `gear` and `wheel`, with `axis` the direction a slider moves or a wheel's spring works.
 
 ## Collisions in game code
 
@@ -102,8 +158,8 @@ The `physics_settings` resource holds `gravity` (0, -9.81, 0), `gravity_2d` (0, 
 
 Entity, Physics body (`body_add id=@... kind=dynamic`) gives the selected entity a rigid body and a collider fitted to what it shows: a box for a cube, a sphere, a cylinder, a cone or a capsule for those, a flat cylinder that also fills the hole for a torus, a thin box for a card, a thin static box for a plane, and a box or a circle for a 2D shape. A selected collider is drawn as a green outline over the scene view, in 3D and in 2D.
 
-`<samples>/room/tumble.scene` is a small scene to try it: press Play and a ball rolls into a stack of crates while a cylinder and a cone drop beside them. The picture above is `lathe --editor --scene <samples>/room/tumble.scene --play-ticks 40 --select Ball --view scene --shot docs/media/physics.png --size 1920x1080 --reference`.
+Entity, Joint (`joint_add id=@... kind=hinge to=@...`) joins the selected entity's body to another, or to the world when `to` is left out, at the entity's center; its anchor and axis are then set in the inspector. A gear is made as an entity of its own, with `id` and `to` naming the entities that carry the two joints. A selected joint is drawn in blue: lines from the bodies to the anchor, and the turn, travel or cone it leaves free, with an arm that shows where it is now.
 
 ## Not yet
 
-Joints (fixed, hinge with limits and a motor, slider with limits, ball, distance and spring) and the other queries (shape cast, overlap and closest point) exist in `src/physics` but are not yet components or SDK calls. Convex hulls from model points, triangle meshes, height fields, compound bodies, time of impact for very fast bodies and running the solver across cores come later.
+Shape casts, overlaps and closest points are not yet SDK calls. Convex hulls from model points, triangle meshes, height fields, compound bodies and time of impact for very fast bodies come later.

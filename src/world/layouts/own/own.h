@@ -47,6 +47,8 @@ namespace world {
 
 		lathe::buffer < uint8_t > contacts_3d;
 		lathe::buffer < uint8_t > contacts_2d;
+		lathe::buffer < uint8_t > joints_3d;
+		lathe::buffer < uint8_t > joints_2d;
 
 	};
 
