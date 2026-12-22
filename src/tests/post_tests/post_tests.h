@@ -17,6 +17,9 @@ namespace tests {
 		bool tilted = false;
 		bool dim = false;
 		float aside = 0.0f;
+		float rough = 0.5f;
+		float metal = 0.0f;
+		float ball_size = 0.3f;
 
 	};
 
@@ -47,6 +50,8 @@ namespace tests {
 	void post_samples_match_on_the_graphics_card ( check& report );
 
 	void post_sharpness_stays_between_its_neighbors ( check& report );
+
+	void post_small_highlights_hold_steady ( check& report );
 
 	void post_tests ( suite& into );
 

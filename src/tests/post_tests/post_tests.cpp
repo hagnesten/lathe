@@ -41,9 +41,11 @@ bool tests::post_fill ( graphics::canvas& paint, gpu::commands list, void* given
 		graphics::mesh_item ball;
 
 		ball.shape = graphics::solid::SPHERE;
-		ball.model [ 0 ] = 0.3f;
-		ball.model [ 5 ] = 0.3f;
-		ball.model [ 10 ] = 0.3f;
+		ball.rough = one.rough;
+		ball.metal = one.metal;
+		ball.model [ 0 ] = one.ball_size;
+		ball.model [ 5 ] = one.ball_size;
+		ball.model [ 10 ] = one.ball_size;
 		view.items.push ( ball );
 
 	}
@@ -551,6 +553,49 @@ void tests::post_sharpness_stays_between_its_neighbors ( check& report ) {
 
 }
 
+void tests::post_small_highlights_hold_steady ( check& report ) {
+
+	const float pixel = 6.0f * 0.57735027f / POST_TESTS_SIZE;
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	post_case one;
+	float least = 1000.0f;
+	float most = 0.0f;
+
+	one.ball = true;
+	one.rough = 0.12f;
+	one.metal = 1.0f;
+	one.ball_size = 0.8f;
+	one.post.exposure = -9.0f;
+
+	for ( int32_t i = 0; i < 8; i++ ) {
+
+		stock::list < uint8_t > pixels;
+		float sum = 0.0f;
+
+		one.aside = pixel * static_cast < float > ( i ) / 8.0f;
+
+		if ( !post_draw ( report, on, one, pixels ) )
+			break;
+
+		for ( int32_t p = 0; p < POST_TESTS_SIZE * POST_TESTS_SIZE; p++ )
+			sum += gpu::format_srgb_decode ( static_cast < float > ( pixels [ p * 4 ] ) / 255.0f );
+
+		least = stock::min ( least, sum );
+		most = stock::max ( most, sum );
+
+	}
+
+	gpu::device_close ( on );
+	report.expect ( most < least * 1.1f, stock::writer ( ).add ( "a highlight smaller than a pixel keeps its light while the camera slides by eighths of a pixel: between " ).fixed ( static_cast < double > ( least ), 3 ).add ( " and " ).fixed ( static_cast < double > ( most ), 3 ).get ( ) );
+	report.expect ( least > 0.42f && most < 0.7f, "and that is the sunlight a mirror ball of 0.4 m radius throws back evenly on all sides, 0.56 here, within a quarter" );
+
+}
+
 void tests::post_tests ( suite& into ) {
 
 	into.add ( "post_tone_curves_bend_bright_light", post_tone_curves_bend_bright_light );
@@ -564,5 +609,6 @@ void tests::post_tests ( suite& into ) {
 	into.add ( "post_samples_weigh_an_edge_by_its_coverage", post_samples_weigh_an_edge_by_its_coverage );
 	into.add ( "post_samples_match_on_the_graphics_card", post_samples_match_on_the_graphics_card );
 	into.add ( "post_sharpness_stays_between_its_neighbors", post_sharpness_stays_between_its_neighbors );
+	into.add ( "post_small_highlights_hold_steady", post_small_highlights_hold_steady );
 
 }
