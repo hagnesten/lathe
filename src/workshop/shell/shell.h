@@ -221,8 +221,31 @@ namespace workshop {
 
 	};
 
-	struct content_view {
+	struct scene_view {
 
+		scene_camera camera;
+		scene_orbit orbit;
+		bool space = false;
+		bool chosen = false;
+		scene_band band;
+		scene_drag drag;
+		space_drag lifting;
+		handle_drag handling;
+		handle_part hot = handle_part::NONE;
+		bool panning = false;
+		float pan_x = 0.0f;
+		float pan_y = 0.0f;
+		bool orbiting = false;
+		float orbit_x = 0.0f;
+		float orbit_y = 0.0f;
+		bool flying = false;
+		double flew_at = 0.0;
+		tile_brush brush;
+		weight_brush weights;
+
+	};
+
+	struct content_view {
 		stock::text folder;
 		stock::text listed;
 		stock::text picked;
@@ -364,25 +387,7 @@ namespace workshop {
 		bool captured = false;
 		input::device_frame held;
 		play::delay_watch presses;
-		scene_camera camera;
-		scene_orbit orbit;
-		bool scene_3d = false;
-		bool scene_mode_set = false;
-		scene_band band;
-		scene_drag drag;
-		space_drag lifting;
-		handle_drag handling;
-		handle_part handle_hot = handle_part::NONE;
-		bool was_panning = false;
-		float pan_x = 0.0f;
-		float pan_y = 0.0f;
-		bool was_orbiting = false;
-		bool flying = false;
-		double flew_at = 0.0;
-		float orbit_x = 0.0f;
-		float orbit_y = 0.0f;
-		tile_brush brush;
-		weight_brush weights;
+		scene_view scene;
 		animation_state animation;
 		machine_sheet machine;
 		mixing_sheet mixing;

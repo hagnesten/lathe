@@ -43,7 +43,7 @@ bool workshop::views_bones_entity ( const shell& made, const world::world& in, w
 
 				for ( int32_t i = 0; i + 1 < mesh.points.count ( ); i += 2 ) {
 
-					views_scene_to_screen ( made.camera, x, y, width, height, mesh.points [ i ], mesh.points [ i + 1 ], sx, sy );
+					views_scene_to_screen ( made.scene.camera, x, y, width, height, mesh.points [ i ], mesh.points [ i + 1 ], sx, sy );
 
 					if ( sx > right ) {
 
@@ -105,7 +105,7 @@ void workshop::views_bones_overlay ( const shell& made, const world::world& in, 
 			float gy = 0.0f;
 
 			views_bones_screen ( made, in, one, x, y, width, height, ox, oy, tx, ty );
-			views_scene_to_screen ( made.camera, x, y, width, height, aimed.position.x, aimed.position.y, gx, gy );
+			views_scene_to_screen ( made.scene.camera, x, y, width, height, aimed.position.x, aimed.position.y, gx, gy );
 			graphics::canvas_line ( paint, tx, ty, gx, gy, 1.0f, faint );
 
 			graphics::shape ring = graphics::shape_circle ( gx, gy, BONES_VIEW_JOINT * 2.0f, faint );
@@ -128,8 +128,8 @@ void workshop::views_bones_screen ( const shell& made, const world::world& in, w
 	double tip_y = 0.0;
 
 	animation::bones_tip ( in, one, tip_x, tip_y );
-	views_scene_to_screen ( made.camera, x, y, width, height, place.x, place.y, ox, oy );
-	views_scene_to_screen ( made.camera, x, y, width, height, tip_x, tip_y, tx, ty );
+	views_scene_to_screen ( made.scene.camera, x, y, width, height, place.x, place.y, ox, oy );
+	views_scene_to_screen ( made.scene.camera, x, y, width, height, tip_x, tip_y, tx, ty );
 
 }
 
@@ -215,8 +215,8 @@ void workshop::views_bones_outline ( const shell& made, const animation::skin_me
 		float bx = 0.0f;
 		float by = 0.0f;
 
-		views_scene_to_screen ( made.camera, x, y, width, height, mesh.points [ a * 2 ], mesh.points [ a * 2 + 1 ], ax, ay );
-		views_scene_to_screen ( made.camera, x, y, width, height, mesh.points [ b * 2 ], mesh.points [ b * 2 + 1 ], bx, by );
+		views_scene_to_screen ( made.scene.camera, x, y, width, height, mesh.points [ a * 2 ], mesh.points [ a * 2 + 1 ], ax, ay );
+		views_scene_to_screen ( made.scene.camera, x, y, width, height, mesh.points [ b * 2 ], mesh.points [ b * 2 + 1 ], bx, by );
 		graphics::canvas_line ( paint, ax, ay, bx, by, thickness, color );
 
 	}
@@ -283,7 +283,7 @@ int32_t workshop::views_bones_hit ( const shell& made, const world::world& in, w
 	double wx = 0.0;
 	double wy = 0.0;
 
-	views_scene_to_world ( made.camera, x, y, width, height, px, py, wx, wy );
+	views_scene_to_world ( made.scene.camera, x, y, width, height, px, py, wx, wy );
 
 	return skinned && animation::skins_mesh ( in, one, mesh ) && views_bones_inside ( mesh, wx, wy ) ? 1 : 0;
 

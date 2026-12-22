@@ -332,8 +332,8 @@ void tests::dopesheet_records_scene_drags_as_keys ( check& report ) {
 	float up_y = 0.0f;
 
 	shell.selected = made.arm;
-	workshop::views_scene_to_screen ( shell.camera, view.x, view.y, view.width, view.height, 1.5, 0.0, mid_x, mid_y );
-	workshop::views_scene_to_screen ( shell.camera, view.x, view.y, view.width, view.height, 0.0, 2.0, up_x, up_y );
+	workshop::views_scene_to_screen ( shell.scene.camera, view.x, view.y, view.width, view.height, 1.5, 0.0, mid_x, mid_y );
+	workshop::views_scene_to_screen ( shell.scene.camera, view.x, view.y, view.width, view.height, 0.0, 2.0, up_x, up_y );
 
 	int32_t steps = made.bench.doc.at;
 

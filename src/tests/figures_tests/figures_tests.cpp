@@ -309,7 +309,7 @@ void tests::characters_are_picked_and_framed_by_their_body ( check& report ) {
 	report.expect ( workshop::views_space_pick ( shell, game, chest, ahead, distance ) == made.hero && distance > 4.0f && distance < 5.0f, "a character is picked by a ray at its chest, between 4 and 5 m away" );
 	report.expect ( workshop::views_space_pick ( shell, game, over, ahead, distance ) == 0, "and not by one over its head" );
 	workshop::views_space_focus ( shell, game );
-	report.expect ( stock::abs ( shell.orbit.pivot [ 0 ] - 2.0 ) < 0.05 && shell.orbit.pivot [ 1 ] > 0.7 && shell.orbit.pivot [ 1 ] < 1.1 && shell.orbit.distance > 3.0f, "Frame turns about its middle, far enough away to show it whole" );
+	report.expect ( stock::abs ( shell.scene.orbit.pivot [ 0 ] - 2.0 ) < 0.05 && shell.scene.orbit.pivot [ 1 ] > 0.7 && shell.scene.orbit.pivot [ 1 ] < 1.1 && shell.scene.orbit.distance > 3.0f, "Frame turns about its middle, far enough away to show it whole" );
 	figures_bench_close ( made );
 
 }

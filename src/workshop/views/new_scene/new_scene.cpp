@@ -53,7 +53,7 @@ void workshop::views_new_scene ( shell& made ) {
 
 	if ( opening ) {
 
-		made.new_scene.chosen = made.scene_3d ? 2 : 1;
+		made.new_scene.chosen = made.scene.space ? 2 : 1;
 		made.new_scene.name = views_new_scene_name ( made );
 
 	}

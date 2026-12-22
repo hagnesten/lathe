@@ -35,13 +35,13 @@ void tests::shell_scene_view_selects_and_moves ( check& report ) {
 	float origin_x = 0.0f;
 	float origin_y = 0.0f;
 
-	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 2.0, 1.0, ox, oy );
-	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 0.0, 0.0, origin_x, origin_y );
-	report.expect ( made.camera.framed && ox < view.x + view.width && origin_x > view.x, "the view first frames the whole scene" );
-	report.close ( made.camera.x, 1.0, 0.01, "looking at its middle across" );
-	report.close ( made.camera.y, 0.5, 0.01, "and up" );
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, 2.0, 1.0, ox, oy );
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, 0.0, 0.0, origin_x, origin_y );
+	report.expect ( made.scene.camera.framed && ox < view.x + view.width && origin_x > view.x, "the view first frames the whole scene" );
+	report.close ( made.scene.camera.x, 1.0, 0.01, "looking at its middle across" );
+	report.close ( made.scene.camera.y, 0.5, 0.01, "and up" );
 
-	float unit = static_cast < float > ( made.camera.scale );
+	float unit = static_cast < float > ( made.scene.camera.scale );
 	int32_t steps = bench.doc.steps.count ( );
 
 	shell_pointer ( made, ox, oy, false, false, 0.0f );
@@ -67,16 +67,16 @@ void tests::shell_scene_view_selects_and_moves ( check& report ) {
 	shell_pointer ( made, view.x + 10.0f, view.y + view.height - 10.0f, false, false, 0.0f );
 	report.expect ( made.selected == 0, "a click on nothing clears the selection" );
 
-	workshop::scene_camera before = made.camera;
+	workshop::scene_camera before = made.scene.camera;
 
 	shell_pointer ( made, middle_x, middle_y, false, false, 1.0f );
-	report.expect ( made.camera.scale > before.scale * 1.199 && made.camera.scale < before.scale * 1.201 && made.camera.x > before.x - 0.001 && made.camera.x < before.x + 0.001, "the wheel zooms about the pointer" );
+	report.expect ( made.scene.camera.scale > before.scale * 1.199 && made.scene.camera.scale < before.scale * 1.201 && made.scene.camera.x > before.x - 0.001 && made.scene.camera.x < before.x + 0.001, "the wheel zooms about the pointer" );
 
-	before = made.camera;
+	before = made.scene.camera;
 	shell_pointer ( made, middle_x, middle_y, false, true, 0.0f );
 	shell_pointer ( made, middle_x + static_cast < float > ( before.scale ), middle_y, false, true, 0.0f );
 	shell_pointer ( made, middle_x + static_cast < float > ( before.scale ), middle_y, false, false, 0.0f );
-	report.expect ( made.camera.x > before.x - 1.001 && made.camera.x < before.x - 0.999 && made.camera.y == before.y, "dragging with the other button pans" );
+	report.expect ( made.scene.camera.x > before.x - 1.001 && made.scene.camera.x < before.x - 0.999 && made.scene.camera.y == before.y, "dragging with the other button pans" );
 
 }
 
@@ -117,7 +117,7 @@ void tests::shell_scene_view_picks_what_it_draws ( check& report ) {
 		float sx = 0.0f;
 		float sy = 0.0f;
 
-		workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, wx, wy, sx, sy );
+		workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, wx, wy, sx, sy );
 		shell_pointer ( made, sx, sy, false, false, 0.0f );
 		shell_pointer ( made, sx, sy, true, false, 0.0f );
 		shell_pointer ( made, sx, sy, false, false, 0.0f );
@@ -195,10 +195,10 @@ void tests::shell_scene_view_turns_and_sizes ( check& report ) {
 	float turn_y = 0.0f;
 	float cx = 0.0f;
 	float cy = 0.0f;
-	float unit = static_cast < float > ( made.camera.scale );
+	float unit = static_cast < float > ( made.scene.camera.scale );
 	int32_t steps = bench.doc.steps.count ( );
 
-	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 0.0, 0.0, cx, cy );
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, 0.0, 0.0, cx, cy );
 	workshop::views_scene_handles ( made, bench.game, it, view.x, view.y, view.width, view.height, corners, turn_x, turn_y );
 	report.expect ( turn_x == cx && turn_y < cy - unit && corners [ 4 ] > cx && corners [ 5 ] < cy, "the selected entity has a turn handle above it and handles on its corners" );
 
@@ -247,7 +247,7 @@ void tests::shell_scene_view_turns_and_sizes ( check& report ) {
 	stock::bytes_copy ( size, world::world_read ( bench.game, it, bench.game.types.scale ), 12 );
 	report.expect ( size [ 0 ] == 4.25f && size [ 1 ] == 2.75f, "and with Ctrl held to quarter units" );
 
-	double step = workshop::views_scene_step ( made.camera.scale );
+	double step = workshop::views_scene_step ( made.scene.camera.scale );
 
 	shell_pointer_held ( made, cx, cy, false, true );
 	shell_pointer_held ( made, cx, cy, true, true );

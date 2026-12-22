@@ -363,10 +363,10 @@ void tests::tiling_brush_strokes_paint_the_scene_view ( check& report ) {
 	gui::node view = *found;
 
 	made.selected = id;
-	made.camera.x = 4.0;
-	made.camera.y = 2.0;
-	made.camera.scale = 40.0;
-	made.camera.framed = true;
+	made.scene.camera.x = 4.0;
+	made.scene.camera.y = 2.0;
+	made.scene.camera.scale = 40.0;
+	made.scene.camera.framed = true;
 	shell_frame_at ( made, nullptr, false );
 
 	float sx [ 3 ] = { };
@@ -374,7 +374,7 @@ void tests::tiling_brush_strokes_paint_the_scene_view ( check& report ) {
 	const double points [ 3 ] [ 2 ] = { { 1.5, 1.5 }, { 3.5, 1.5 }, { 5.5, 1.5 } };
 
 	for ( int32_t i = 0; i < 3; i++ )
-		workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, points [ i ] [ 0 ], points [ i ] [ 1 ], sx [ i ], sy [ i ] );
+		workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, points [ i ] [ 0 ], points [ i ] [ 1 ], sx [ i ], sy [ i ] );
 
 	int32_t steps = bench.doc.at;
 
@@ -417,11 +417,11 @@ void tests::tiling_brush_strokes_paint_the_scene_view ( check& report ) {
 	play::tiling_read ( bench.game, one, map );
 	stock::writer said;
 
-	said.add ( "the palette in the corner shows the sheet's eight tiles, and a click on one picks it, painting nothing under it: shown " ).number ( layout.shown ? 1 : 0 ).add ( ", " ).number ( layout.count ).add ( " tiles, tile " ).number ( made.brush.tile ).add ( ", view " ).number ( static_cast < int64_t > ( view.width ) ).letter ( 'x' ).number ( static_cast < int64_t > ( view.height ) ).add ( ", swatch at " ).number ( static_cast < int64_t > ( px ) ).letter ( ' ' ).number ( static_cast < int64_t > ( py ) );
-	report.expect ( layout.shown && layout.count == 8 && made.brush.tile == 6 && play::tiling_at ( map, 0, 0 ) == 2, said.get ( ) );
+	said.add ( "the palette in the corner shows the sheet's eight tiles, and a click on one picks it, painting nothing under it: shown " ).number ( layout.shown ? 1 : 0 ).add ( ", " ).number ( layout.count ).add ( " tiles, tile " ).number ( made.scene.brush.tile ).add ( ", view " ).number ( static_cast < int64_t > ( view.width ) ).letter ( 'x' ).number ( static_cast < int64_t > ( view.height ) ).add ( ", swatch at " ).number ( static_cast < int64_t > ( px ) ).letter ( ' ' ).number ( static_cast < int64_t > ( py ) );
+	report.expect ( layout.shown && layout.count == 8 && made.scene.brush.tile == 6 && play::tiling_at ( map, 0, 0 ) == 2, said.get ( ) );
 
 	workshop::shell_act ( made, "tool_move" );
-	report.expect ( made.brush.tool == BRUSHES_NONE, "the move tool puts the brush down again" );
+	report.expect ( made.scene.brush.tool == BRUSHES_NONE, "the move tool puts the brush down again" );
 
 }
 

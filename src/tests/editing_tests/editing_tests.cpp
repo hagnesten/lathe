@@ -436,9 +436,9 @@ void tests::editing_leaves_nothing_of_the_last_project ( check& report ) {
 			made->bookmarks.read = true;
 			made->bookmarks.marks [ 1 ].used = true;
 			made->hiding.hidden.push ( 5 );
-			made->brush.tool = BRUSHES_PAINT;
-			made->weights.held = true;
-			made->weights.bone = 5;
+			made->scene.brush.tool = BRUSHES_PAINT;
+			made->scene.weights.held = true;
+			made->scene.weights.bone = 5;
 			made->carrying.path = doc.path;
 			made->hub_choice = second;
 
@@ -452,7 +452,7 @@ void tests::editing_leaves_nothing_of_the_last_project ( check& report ) {
 			report.expect ( made->content.search.empty ( ) && made->content.everything_root.empty ( ) && made->content.everything.empty ( ) && made->content.labels.empty ( ) && made->content.saved.empty ( ), "nor its files, labels and saved searches" );
 			report.expect ( made->animation.clip == 0 && !made->animation.recording && made->machine.path.empty ( ) && made->turning.path.empty ( ), "nor the clip, machine and turned sheet that were being edited" );
 			report.expect ( made->state_typed.empty ( ) && made->presets.typed.empty ( ) && made->new_scene.name.empty ( ) && made->shelving.compared.empty ( ), "nor a name typed for a state, a preset or a scene" );
-			report.expect ( !made->bookmarks.marks [ 1 ].used && made->hiding.hidden.empty ( ) && made->brush.tool == BRUSHES_NONE && !made->weights.held && made->weights.bone == 0, "nor bookmarks, hidden entities or a brush in the scene views" );
+			report.expect ( !made->bookmarks.marks [ 1 ].used && made->hiding.hidden.empty ( ) && made->scene.brush.tool == BRUSHES_NONE && !made->scene.weights.held && made->scene.weights.bone == 0, "nor bookmarks, hidden entities or a brush in the scene views" );
 
 		}
 

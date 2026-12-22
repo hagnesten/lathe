@@ -49,27 +49,27 @@ void tests::space_view_orbits_picks_and_moves ( check& report ) {
 
 	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
 
-	if ( !report.expect ( made.scene_3d && made.orbit.framed && found, "a scene with solids opens the scene view in 3D, framed on them" ) )
+	if ( !report.expect ( made.scene.space && made.scene.orbit.framed && found, "a scene with solids opens the scene view in 3D, framed on them" ) )
 		return;
 
 	gui::node view = *found;
 	float middle_x = view.x + view.width * 0.5f;
 	float middle_y = view.y + view.height * 0.5f;
 
-	report.expect ( stock::abs ( made.orbit.pivot [ 1 ] - 0.5 ) < 0.001 && made.orbit.distance > 1.0f, "the orbit turns about the middle of the solids" );
+	report.expect ( stock::abs ( made.scene.orbit.pivot [ 1 ] - 0.5 ) < 0.001 && made.scene.orbit.distance > 1.0f, "the orbit turns about the middle of the solids" );
 
-	float before = made.orbit.distance;
+	float before = made.scene.orbit.distance;
 
 	shell_pointer ( made, middle_x, middle_y, false, false, 1.0f );
-	report.expect ( made.orbit.distance < before, "the wheel moves the eye nearer" );
+	report.expect ( made.scene.orbit.distance < before, "the wheel moves the eye nearer" );
 
-	float yaw = made.orbit.yaw;
-	workshop::scene_orbit kept = made.orbit;
+	float yaw = made.scene.orbit.yaw;
+	workshop::scene_orbit kept = made.scene.orbit;
 	double eye [ 3 ] = { };
 	double looked [ 3 ] = { };
 
 	made.ui.pointer.right = false;
-	workshop::views_space_eye ( made.orbit, eye );
+	workshop::views_space_eye ( made.scene.orbit, eye );
 
 	gui::pointer_state turning;
 
@@ -84,12 +84,12 @@ void tests::space_view_orbits_picks_and_moves ( check& report ) {
 	turning.panning = false;
 	turning.right = false;
 	workshop::shell_frame ( made, 1280.0f, 720.0f, turning );
-	workshop::views_space_eye ( made.orbit, looked );
-	report.expect ( made.orbit.yaw != yaw && stock::abs ( looked [ 0 ] - eye [ 0 ] ) < 1.0e-4 && stock::abs ( looked [ 1 ] - eye [ 1 ] ) < 1.0e-4 && stock::abs ( looked [ 2 ] - eye [ 2 ] ) < 1.0e-4, "dragging with the right button looks around from where the eye stands" );
+	workshop::views_space_eye ( made.scene.orbit, looked );
+	report.expect ( made.scene.orbit.yaw != yaw && stock::abs ( looked [ 0 ] - eye [ 0 ] ) < 1.0e-4 && stock::abs ( looked [ 1 ] - eye [ 1 ] ) < 1.0e-4 && stock::abs ( looked [ 2 ] - eye [ 2 ] ) < 1.0e-4, "dragging with the right button looks around from where the eye stands" );
 
 	int32_t untouched = bench.doc.at;
 
-	made.orbit = kept;
+	made.scene.orbit = kept;
 	turning.x = middle_x;
 	turning.down = true;
 	turning.alt = true;
@@ -99,11 +99,11 @@ void tests::space_view_orbits_picks_and_moves ( check& report ) {
 	turning.down = false;
 	turning.alt = false;
 	workshop::shell_frame ( made, 1280.0f, 720.0f, turning );
-	report.expect ( made.orbit.yaw != kept.yaw && made.orbit.pivot [ 1 ] == kept.pivot [ 1 ] && made.selected == 0 && bench.doc.at == untouched, "Alt and a left drag turn the view about the point it looks at, picking nothing" );
+	report.expect ( made.scene.orbit.yaw != kept.yaw && made.scene.orbit.pivot [ 1 ] == kept.pivot [ 1 ] && made.selected == 0 && bench.doc.at == untouched, "Alt and a left drag turn the view about the point it looks at, picking nothing" );
 
-	made.orbit = kept;
-	made.orbit.yaw = 0.0f;
-	made.orbit.pitch = 0.5f;
+	made.scene.orbit = kept;
+	made.scene.orbit.yaw = 0.0f;
+	made.scene.orbit.pitch = 0.5f;
 	shell_frame_point ( made, middle_x, middle_y, false );
 	shell_frame_point ( made, middle_x, middle_y, true );
 	report.expect ( made.selected == crate, "a click on a solid selects it" );
@@ -126,7 +126,7 @@ void tests::space_view_orbits_picks_and_moves ( check& report ) {
 
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_click ( made, gui::node_kind::SELECTABLE, "2D" );
-	report.expect ( !made.scene_3d, "the 2D button turns the scene view back to 2D" );
+	report.expect ( !made.scene.space, "the 2D button turns the scene view back to 2D" );
 
 }
 
@@ -237,7 +237,7 @@ void tests::space_handles_move_turn_and_size ( check& report ) {
 
 	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
 
-	if ( !report.expect ( found && made.scene_3d, "a scene with a solid opens the scene view in 3D" ) )
+	if ( !report.expect ( found && made.scene.space, "a scene with a solid opens the scene view in 3D" ) )
 		return;
 
 	gui::node view = *found;
@@ -248,10 +248,10 @@ void tests::space_handles_move_turn_and_size ( check& report ) {
 	float cy = 0.0f;
 
 	made.selected = crate;
-	made.orbit.yaw = 0.6f;
-	made.orbit.pitch = 0.45f;
-	made.orbit.distance = 6.0f;
-	seen = workshop::views_space_view ( made.orbit, view.x, view.y, view.width, view.height );
+	made.scene.orbit.yaw = 0.6f;
+	made.scene.orbit.pitch = 0.45f;
+	made.scene.orbit.distance = 6.0f;
+	seen = workshop::views_space_view ( made.scene.orbit, view.x, view.y, view.width, view.height );
 	report.expect ( workshop::handling_screen ( seen, center, cx, cy ) && stock::abs ( cx - ( view.x + view.width * 0.5f ) ) < 0.5f && stock::abs ( cy - ( view.y + view.height * 0.5f ) ) < 0.5f, "the point the view turns about is drawn in its middle" );
 
 	auto drag = [ & ] ( float x0, float y0, float x1, float y1 ) {
@@ -272,7 +272,7 @@ void tests::space_handles_move_turn_and_size ( check& report ) {
 
 	workshop::handling_screen ( seen, on_x, sx, sy );
 	shell_frame_point ( made, sx, sy, false );
-	report.expect ( made.handle_hot == workshop::handle_part::X, "the pointer over the red arrow picks it out" );
+	report.expect ( made.scene.hot == workshop::handle_part::X, "the pointer over the red arrow picks it out" );
 	drag ( sx, sy, sx + 60.0f, sy );
 
 	if ( world::world_has ( bench.game, one, bench.game.types.position ) )
@@ -294,7 +294,7 @@ void tests::space_handles_move_turn_and_size ( check& report ) {
 	steps = bench.doc.at;
 	workshop::handling_screen ( seen, ring, sx, sy );
 	shell_frame_point ( made, sx, sy, false );
-	report.expect ( made.handle_hot == workshop::handle_part::Y, "the pointer on the front of the green ring picks it out" );
+	report.expect ( made.scene.hot == workshop::handle_part::Y, "the pointer on the front of the green ring picks it out" );
 	drag ( sx, sy, sx + 50.0f, sy );
 
 	if ( world::world_has ( bench.game, one, bench.game.types.rotation ) )
@@ -315,7 +315,7 @@ void tests::space_handles_move_turn_and_size ( check& report ) {
 	workshop::handling_screen ( seen, knob, kx, ky );
 	steps = bench.doc.at;
 	shell_frame_point ( made, kx, ky, false );
-	report.expect ( made.handle_hot == workshop::handle_part::X, "the pointer on the red knob picks it out" );
+	report.expect ( made.scene.hot == workshop::handle_part::X, "the pointer on the red knob picks it out" );
 	drag ( kx, ky, kx + ( kx - cx ) * 0.5f, ky + ( ky - cy ) * 0.5f );
 
 	if ( world::world_has ( bench.game, one, bench.game.types.scale ) )
@@ -351,7 +351,7 @@ void tests::space_view_flies_and_frames ( check& report ) {
 
 	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
 
-	if ( !report.expect ( found && made.scene_3d, "a scene with a solid opens the scene view in 3D" ) )
+	if ( !report.expect ( found && made.scene.space, "a scene with a solid opens the scene view in 3D" ) )
 		return;
 
 	gui::node view = *found;
@@ -359,9 +359,9 @@ void tests::space_view_flies_and_frames ( check& report ) {
 	double before [ 3 ] = { };
 	double after [ 3 ] = { };
 
-	workshop::views_space_eye ( made.orbit, before );
+	workshop::views_space_eye ( made.scene.orbit, before );
 
-	stock::vector3 forward = stock::normalize ( stock::vector3 { static_cast < float > ( made.orbit.pivot [ 0 ] - before [ 0 ] ), static_cast < float > ( made.orbit.pivot [ 1 ] - before [ 1 ] ), static_cast < float > ( made.orbit.pivot [ 2 ] - before [ 2 ] ) } );
+	stock::vector3 forward = stock::normalize ( stock::vector3 { static_cast < float > ( made.scene.orbit.pivot [ 0 ] - before [ 0 ] ), static_cast < float > ( made.scene.orbit.pivot [ 1 ] - before [ 1 ] ), static_cast < float > ( made.scene.orbit.pivot [ 2 ] - before [ 2 ] ) } );
 
 	flying.x = view.x + view.width * 0.5f;
 	flying.y = view.y + view.height * 0.5f;
@@ -375,31 +375,31 @@ void tests::space_view_flies_and_frames ( check& report ) {
 	workshop::shell_frame ( made, 1280.0f, 720.0f, flying );
 	flying.time = 10.1;
 	workshop::shell_frame ( made, 1280.0f, 720.0f, flying );
-	workshop::views_space_eye ( made.orbit, after );
+	workshop::views_space_eye ( made.scene.orbit, after );
 
 	stock::vector3 went = { static_cast < float > ( after [ 0 ] - before [ 0 ] ), static_cast < float > ( after [ 1 ] - before [ 1 ] ), static_cast < float > ( after [ 2 ] - before [ 2 ] ) };
 
-	report.expect ( made.flying && stock::dot ( went, forward ) > 0.05f && stock::length ( went - forward * stock::dot ( went, forward ) ) < 1.0e-3f, "holding the right button and W flies the eye straight ahead" );
+	report.expect ( made.scene.flying && stock::dot ( went, forward ) > 0.05f && stock::length ( went - forward * stock::dot ( went, forward ) ) < 1.0e-3f, "holding the right button and W flies the eye straight ahead" );
 	report.expect ( !workshop::shell_shortcut ( made, "R" ) && made.handles.tool == workshop::handle_tool::MOVE, "letters held while flying run no shortcut" );
 
 	flying.letters = 1u << ( 'Q' - 'A' );
 	flying.shift = true;
 	flying.time = 10.15;
-	workshop::views_space_eye ( made.orbit, before );
+	workshop::views_space_eye ( made.scene.orbit, before );
 	workshop::shell_frame ( made, 1280.0f, 720.0f, flying );
-	workshop::views_space_eye ( made.orbit, after );
+	workshop::views_space_eye ( made.scene.orbit, after );
 	report.expect ( after [ 1 ] < before [ 1 ] - 0.05 && stock::abs ( after [ 0 ] - before [ 0 ] ) < 1.0e-6, "Q flies straight down" );
 
 	flying.letters = 0;
 	flying.panning = false;
 	flying.right = false;
 	workshop::shell_frame ( made, 1280.0f, 720.0f, flying );
-	report.expect ( !made.flying && workshop::shell_shortcut ( made, "R" ) && made.handles.tool == workshop::handle_tool::SIZE, "letting go ends the flight and shortcuts work again" );
+	report.expect ( !made.scene.flying && workshop::shell_shortcut ( made, "R" ) && made.handles.tool == workshop::handle_tool::SIZE, "letting go ends the flight and shortcuts work again" );
 
 	made.selected = ball;
 	report.expect ( workshop::shell_shortcut ( made, "F" ), "F frames the selection" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( made.orbit.pivot [ 0 ] == 4.0 && made.orbit.pivot [ 1 ] == 1.0 && made.orbit.pivot [ 2 ] == -3.0 && !made.handles.frame, "so the view turns about the selected entity" );
+	report.expect ( made.scene.orbit.pivot [ 0 ] == 4.0 && made.scene.orbit.pivot [ 1 ] == 1.0 && made.scene.orbit.pivot [ 2 ] == -3.0 && !made.handles.frame, "so the view turns about the selected entity" );
 
 	workshop::action_context nowhere;
 

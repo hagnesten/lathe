@@ -776,6 +776,7 @@ void program::editing_built ( doing_state& state, workshop::shell& made ) {
 		made.code.check_clang = tools.clang;
 
 	}
+
 	workshop::views_output_build ( made, name, state.built_fine, state.built, state.built_took );
 
 }
@@ -1447,6 +1448,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		made.play.aloud = true;
 
 	}
+
 	gpu::surface_desc surface_wanted;
 
 	surface_wanted.module = native.module;
@@ -1882,6 +1884,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 				os::window_set_cursor ( shown, cursor == SHELL_CURSOR_ACROSS ? os::cursor_shape::RESIZE_HORIZONTAL : cursor == SHELL_CURSOR_DOWN ? os::cursor_shape::RESIZE_VERTICAL : cursor == SHELL_CURSOR_TEXT ? os::cursor_shape::TEXT : os::cursor_shape::ARROW );
 
 			}
+
 			gpu::color_range range = gpu::surface_range ( on, screen );
 			bool encoded = range != gpu::color_range::STANDARD && editing_hdr_frame ( on, hdr, gpu::surface_format ( on, screen ), width, height );
 

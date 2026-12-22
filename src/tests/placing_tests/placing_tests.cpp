@@ -137,7 +137,7 @@ void tests::placing_drags_from_content_into_the_scene ( check& report ) {
 	double wx = 0.0;
 	double wy = 0.0;
 
-	workshop::views_scene_to_world ( made.camera, made.scene_drop.x, made.scene_drop.y, made.scene_drop.width, made.scene_drop.height, sx, sy, wx, wy );
+	workshop::views_scene_to_world ( made.scene.camera, made.scene_drop.x, made.scene_drop.y, made.scene_drop.width, made.scene_drop.height, sx, sy, wx, wy );
 	shell_frame_point ( made, sx, sy, false );
 	shell_frame_point ( made, sx, sy, false );
 

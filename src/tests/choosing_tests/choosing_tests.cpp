@@ -195,19 +195,19 @@ void tests::choosing_scene_view_boxes_adds_and_moves_many ( check& report ) {
 	float nx = 0.0f;
 	float ny = 0.0f;
 
-	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, -4.0, 1.0, ax, ay );
-	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 4.0, -1.0, bx, by );
-	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, -3.0, 0.0, wx, wy );
-	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 0.0, 3.0, nx, ny );
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, -4.0, 1.0, ax, ay );
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, 4.0, -1.0, bx, by );
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, -3.0, 0.0, wx, wy );
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, 0.0, 3.0, nx, ny );
 
 	choosing_frame ( made, ax, ay, false, false, false );
 	choosing_frame ( made, ax, ay, true, false, false );
 	choosing_frame ( made, ( ax + bx ) * 0.5f, ( ay + by ) * 0.5f, true, false, false );
-	report.expect ( made.band.active, "a drag that starts on nothing draws a box" );
+	report.expect ( made.scene.band.active, "a drag that starts on nothing draws a box" );
 
 	choosing_frame ( made, bx, by, true, false, false );
 	choosing_frame ( made, bx, by, false, false, false );
-	report.expect ( made.chosen.count ( ) == 2 && workshop::choosing_has ( made, west ) && workshop::choosing_has ( made, east ) && !made.band.active, "letting go selects what the box holds" );
+	report.expect ( made.chosen.count ( ) == 2 && workshop::choosing_has ( made, west ) && workshop::choosing_has ( made, east ) && !made.scene.band.active, "letting go selects what the box holds" );
 
 	choosing_frame ( made, nx, ny, false, true, false );
 	choosing_frame ( made, nx, ny, true, true, false );
@@ -217,13 +217,13 @@ void tests::choosing_scene_view_boxes_adds_and_moves_many ( check& report ) {
 	float ex = 0.0f;
 	float ey = 0.0f;
 
-	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 3.0, 0.0, ex, ey );
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, 3.0, 0.0, ex, ey );
 	choosing_frame ( made, ex, ey, false, true, false );
 	choosing_frame ( made, ex, ey, true, true, false );
 	choosing_frame ( made, ex, ey, false, true, false );
 	report.expect ( made.chosen.count ( ) == 2 && !workshop::choosing_has ( made, east ), "and on a selected one takes it out" );
 
-	float unit = static_cast < float > ( made.camera.scale );
+	float unit = static_cast < float > ( made.scene.camera.scale );
 	int32_t steps = bench.doc.steps.count ( );
 
 	choosing_frame ( made, wx, wy, false, false, false );

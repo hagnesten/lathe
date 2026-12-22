@@ -364,15 +364,15 @@ void tests::rigs_weights_paint_by_action_and_brush ( check& report ) {
 	made.selected = sprite;
 	workshop::shell_act ( made, "weights_brush" );
 	workshop::shell_act ( made, stock::writer ( ).add ( "weights_pick bone=" ).add ( second.value ).add ( " radius=0.6 strength=0.2" ).get ( ) );
-	report.expect ( made.weights.held && made.weights.bone == workshop::actions_id ( second.value.get ( ) ) && made.weights.radius == 0.6f, "the brush is taken up with the bone it paints" );
+	report.expect ( made.scene.weights.held && made.scene.weights.bone == workshop::actions_id ( second.value.get ( ) ) && made.scene.weights.radius == 0.6f, "the brush is taken up with the bone it paints" );
 
 	float from_x = 0.0f;
 	float from_y = 0.0f;
 	float to_x = 0.0f;
 	float to_y = 0.0f;
 
-	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 0.0, 0.0, from_x, from_y );
-	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 0.5, 0.0, to_x, to_y );
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, 0.0, 0.0, from_x, from_y );
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, 0.5, 0.0, to_x, to_y );
 	steps = bench.doc.at;
 	shell_pointer_held ( made, from_x, from_y, false, false );
 	shell_pointer_held ( made, from_x, from_y, true, false );
@@ -389,7 +389,7 @@ void tests::rigs_weights_paint_by_action_and_brush ( check& report ) {
 	report.expect ( bench.doc.at == steps + 1 && bench.doc.steps.back ( ).title == "Paint weights" && animation::weights_of ( data.vertices [ 0 ], 1 ) > lower_before + 0.1f && made.selected == sprite, said.get ( ) );
 
 	workshop::shell_act ( made, "weights_brush" );
-	report.expect ( !made.weights.held, "and the action puts it down again" );
+	report.expect ( !made.scene.weights.held, "and the action puts it down again" );
 
 }
 

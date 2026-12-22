@@ -31,14 +31,14 @@ void workshop::views_scene ( shell& made ) {
 	gui::context& ui = made.ui;
 	const world::world* shown = shell_world ( made );
 
-	if ( !made.scene_mode_set && shown && made.doc ) {
+	if ( !made.scene.chosen && shown && made.doc ) {
 
-		made.scene_3d = views_space_wanted ( *shown, made.doc->scene );
-		made.scene_mode_set = true;
+		made.scene.space = views_space_wanted ( *shown, made.doc->scene );
+		made.scene.chosen = true;
 
 	}
 
-	int32_t at = gui::viewport ( ui, "scene", made.scene_3d ? views_space_draw : views_scene_draw, &made );
+	int32_t at = gui::viewport ( ui, "scene", made.scene.space ? views_space_draw : views_scene_draw, &made );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ at ].id );
 
 	if ( !before )
@@ -53,7 +53,7 @@ void workshop::views_scene ( shell& made ) {
 	made.scene_drop.height = area.height;
 	views_space_modes ( made, area.x, area.y );
 
-	if ( made.scene_3d ) {
+	if ( made.scene.space ) {
 
 		views_space ( made, area.x, area.y, area.width, area.height );
 
@@ -72,18 +72,18 @@ void workshop::views_scene ( shell& made ) {
 
 		if ( shown && made.selected && views_scene_place ( *shown, world::scenes_find ( *shown, made.selected ), fx, fy ) ) {
 
-			made.camera.x = fx;
-			made.camera.y = fy;
+			made.scene.camera.x = fx;
+			made.scene.camera.y = fy;
 
 		} else {
 
-			made.camera.framed = false;
+			made.scene.camera.framed = false;
 
 		}
 
 	}
 
-	if ( !made.camera.framed )
+	if ( !made.scene.camera.framed )
 		views_scene_frame ( made, before->width, before->height );
 
 	views_scene_move ( made, before->x, before->y, before->width, before->height );
@@ -132,7 +132,7 @@ void workshop::views_scene_frame ( shell& made, float width, float height ) {
 
 	}
 
-	made.camera.framed = true;
+	made.scene.camera.framed = true;
 
 	if ( !any )
 		return;
@@ -140,9 +140,9 @@ void workshop::views_scene_frame ( shell& made, float width, float height ) {
 	double wide = most_x - least_x + SCENE_MARGIN * 2.0;
 	double tall = most_y - least_y + SCENE_MARGIN * 2.0;
 
-	made.camera.x = ( least_x + most_x ) * 0.5;
-	made.camera.y = ( least_y + most_y ) * 0.5;
-	made.camera.scale = stock::clamp ( stock::min ( width / wide, height / tall ), SCENE_LEAST_SCALE, SCENE_FRAME_MOST );
+	made.scene.camera.x = ( least_x + most_x ) * 0.5;
+	made.scene.camera.y = ( least_y + most_y ) * 0.5;
+	made.scene.camera.scale = stock::clamp ( stock::min ( width / wide, height / tall ), SCENE_LEAST_SCALE, SCENE_FRAME_MOST );
 
 }
 
@@ -163,66 +163,66 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 		double wx = 0.0;
 		double wy = 0.0;
 
-		views_scene_to_world ( made.camera, x, y, width, height, px, py, wx, wy );
-		made.camera.scale = stock::clamp ( made.camera.scale * stock::pow ( SCENE_ZOOM, static_cast < double > ( ui.pointer.wheel ) ), SCENE_LEAST_SCALE, SCENE_MOST_SCALE );
-		made.camera.x = wx - ( px - ( x + width * 0.5f ) ) / made.camera.scale;
-		made.camera.y = wy + ( py - ( y + height * 0.5f ) ) / made.camera.scale;
+		views_scene_to_world ( made.scene.camera, x, y, width, height, px, py, wx, wy );
+		made.scene.camera.scale = stock::clamp ( made.scene.camera.scale * stock::pow ( SCENE_ZOOM, static_cast < double > ( ui.pointer.wheel ) ), SCENE_LEAST_SCALE, SCENE_MOST_SCALE );
+		made.scene.camera.x = wx - ( px - ( x + width * 0.5f ) ) / made.scene.camera.scale;
+		made.scene.camera.y = wy + ( py - ( y + height * 0.5f ) ) / made.scene.camera.scale;
 
 	}
 
-	if ( ui.pointer.panning && ( over || made.was_panning ) ) {
+	if ( ui.pointer.panning && ( over || made.scene.panning ) ) {
 
-		if ( made.was_panning ) {
+		if ( made.scene.panning ) {
 
-			made.camera.x -= ( px - made.pan_x ) / made.camera.scale;
-			made.camera.y += ( py - made.pan_y ) / made.camera.scale;
+			made.scene.camera.x -= ( px - made.scene.pan_x ) / made.scene.camera.scale;
+			made.scene.camera.y += ( py - made.scene.pan_y ) / made.scene.camera.scale;
 
 		}
 
-		made.was_panning = true;
-		made.pan_x = px;
-		made.pan_y = py;
+		made.scene.panning = true;
+		made.scene.pan_x = px;
+		made.scene.pan_y = py;
 
 	} else {
 
-		made.was_panning = false;
+		made.scene.panning = false;
 
 	}
 
-	if ( made.drag.id == 0 && views_weights_input ( made, x, y, width, height ) )
+	if ( made.scene.drag.id == 0 && views_weights_input ( made, x, y, width, height ) )
 		return;
 
-	if ( made.drag.id == 0 && views_palette_input ( made, x, y, width, height ) )
+	if ( made.scene.drag.id == 0 && views_palette_input ( made, x, y, width, height ) )
 		return;
 
 	bool started = ui.pointer.down && !ui.was_down;
 
-	int32_t handle = started && over && made.drag.id == 0 ? views_scene_grab ( made, *in, x, y, width, height, px, py ) : -1;
+	int32_t handle = started && over && made.scene.drag.id == 0 ? views_scene_grab ( made, *in, x, y, width, height, px, py ) : -1;
 
 	if ( handle >= 0 ) {
 
-		made.drag = scene_drag ( );
-		made.drag.id = made.selected;
-		made.drag.mode = handle;
-		made.drag.from_x = px;
-		made.drag.from_y = py;
+		made.scene.drag = scene_drag ( );
+		made.scene.drag.id = made.selected;
+		made.scene.drag.mode = handle;
+		made.scene.drag.from_x = px;
+		made.scene.drag.from_y = py;
 
-	} else if ( started && over && made.drag.id == 0 ) {
+	} else if ( started && over && made.scene.drag.id == 0 ) {
 
 		uint64_t picked = views_scene_pick ( made, *in, x, y, width, height, px, py );
 		world::entity one = picked ? world::scenes_find ( *in, picked ) : world::entity ( );
 
 		if ( !one.valid ( ) ) {
 
-			made.band = scene_band ( );
-			made.band.active = true;
-			made.band.adding = ui.pointer.control || ui.pointer.shift;
-			made.band.from_x = px;
-			made.band.from_y = py;
-			made.band.to_x = px;
-			made.band.to_y = py;
+			made.scene.band = scene_band ( );
+			made.scene.band.active = true;
+			made.scene.band.adding = ui.pointer.control || ui.pointer.shift;
+			made.scene.band.from_x = px;
+			made.scene.band.from_y = py;
+			made.scene.band.to_x = px;
+			made.scene.band.to_y = py;
 
-			if ( !made.band.adding )
+			if ( !made.scene.band.adding )
 				choosing_only ( made, 0 );
 
 		} else if ( ui.pointer.shift ) {
@@ -246,15 +246,15 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 			if ( !made.play.playing && views_scene_place ( *in, one, ex, ey ) ) {
 
-				views_scene_to_world ( made.camera, x, y, width, height, px, py, wx, wy );
-				made.drag = scene_drag ( );
-				made.drag.id = picked;
-				made.drag.grab_x = ex - wx;
-				made.drag.grab_y = ey - wy;
-				made.drag.from_x = px;
-				made.drag.from_y = py;
-				made.drag.from_wx = wx;
-				made.drag.from_wy = wy;
+				views_scene_to_world ( made.scene.camera, x, y, width, height, px, py, wx, wy );
+				made.scene.drag = scene_drag ( );
+				made.scene.drag.id = picked;
+				made.scene.drag.grab_x = ex - wx;
+				made.scene.drag.grab_y = ey - wy;
+				made.scene.drag.from_x = px;
+				made.scene.drag.from_y = py;
+				made.scene.drag.from_wx = wx;
+				made.scene.drag.from_wy = wy;
 
 				for ( uint64_t other : made.chosen ) {
 
@@ -265,9 +265,9 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 					if ( other == picked || !each.valid ( ) || selecting_under ( *in, each, made.chosen ) || !views_scene_place ( *in, each, ox, oy ) )
 						continue;
 
-					made.drag.others.push ( other );
-					made.drag.starts.push ( ox );
-					made.drag.starts.push ( oy );
+					made.scene.drag.others.push ( other );
+					made.scene.drag.starts.push ( ox );
+					made.scene.drag.starts.push ( oy );
 
 				}
 
@@ -277,63 +277,63 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 	}
 
-	if ( made.band.active ) {
+	if ( made.scene.band.active ) {
 
-		made.band.to_x = px;
-		made.band.to_y = py;
+		made.scene.band.to_x = px;
+		made.scene.band.to_y = py;
 
 		if ( !ui.pointer.down ) {
 
 			views_scene_band ( made, *in, x, y, width, height );
-			made.band = scene_band ( );
+			made.scene.band = scene_band ( );
 
 		}
 
 	}
 
-	if ( made.drag.id && ui.pointer.down && !made.play.playing ) {
+	if ( made.scene.drag.id && ui.pointer.down && !made.play.playing ) {
 
-		world::entity one = world::scenes_find ( *in, made.drag.id );
+		world::entity one = world::scenes_find ( *in, made.scene.drag.id );
 		double lx = 0.0;
 		double ly = 0.0;
 		double lz = 0.0;
-		bool far = stock::abs ( px - made.drag.from_x ) + stock::abs ( py - made.drag.from_y ) >= 2.0f;
+		bool far = stock::abs ( px - made.scene.drag.from_x ) + stock::abs ( py - made.scene.drag.from_y ) >= 2.0f;
 		double wx = 0.0;
 		double wy = 0.0;
 
-		views_scene_to_world ( made.camera, x, y, width, height, px, py, wx, wy );
+		views_scene_to_world ( made.scene.camera, x, y, width, height, px, py, wx, wy );
 
-		if ( ( made.drag.moved || far ) && one.valid ( ) && made.drag.mode != SCENE_MOVE ) {
+		if ( ( made.scene.drag.moved || far ) && one.valid ( ) && made.scene.drag.mode != SCENE_MOVE ) {
 
 			views_scene_drag ( made, *in, one, wx, wy, ui.pointer.control );
 
-		} else if ( ( made.drag.moved || far ) && one.valid ( ) && views_scene_local ( *in, one, lx, ly, lz ) ) {
+		} else if ( ( made.scene.drag.moved || far ) && one.valid ( ) && views_scene_local ( *in, one, lx, ly, lz ) ) {
 
 			double nx = 0.0;
 			double ny = 0.0;
 
-			views_scene_local_from ( *in, one, wx + made.drag.grab_x, wy + made.drag.grab_y, nx, ny );
-			nx = ui.pointer.control ? views_scene_snap ( nx, views_scene_step ( made.camera.scale ) ) : stock::round ( nx * 1000.0 ) / 1000.0;
-			ny = ui.pointer.control ? views_scene_snap ( ny, views_scene_step ( made.camera.scale ) ) : stock::round ( ny * 1000.0 ) / 1000.0;
+			views_scene_local_from ( *in, one, wx + made.scene.drag.grab_x, wy + made.scene.drag.grab_y, nx, ny );
+			nx = ui.pointer.control ? views_scene_snap ( nx, views_scene_step ( made.scene.camera.scale ) ) : stock::round ( nx * 1000.0 ) / 1000.0;
+			ny = ui.pointer.control ? views_scene_snap ( ny, views_scene_step ( made.scene.camera.scale ) ) : stock::round ( ny * 1000.0 ) / 1000.0;
 
-			if ( !made.drag.moved ) {
+			if ( !made.scene.drag.moved ) {
 
 				if ( made.at )
 					resting_settle ( *made.at );
 
-				journal_begin ( *made.doc, made.drag.others.empty ( ) ? "Move entity" : "Move entities", made.at ? made.at->actor.get ( ) : "" );
-				made.drag.moved = true;
+				journal_begin ( *made.doc, made.scene.drag.others.empty ( ) ? "Move entity" : "Move entities", made.at ? made.at->actor.get ( ) : "" );
+				made.scene.drag.moved = true;
 
 			}
 
 			stock::writer value;
 
 			value.fixed ( nx, 3 ).letter ( ' ' ).fixed ( ny, 3 ).letter ( ' ' ).fixed ( lz, 3 );
-			journal_set ( *made.doc, made.drag.id, "position.value", value.get ( ) );
+			journal_set ( *made.doc, made.scene.drag.id, "position.value", value.get ( ) );
 
-			for ( int32_t k = 0; k < made.drag.others.count ( ); k++ ) {
+			for ( int32_t k = 0; k < made.scene.drag.others.count ( ); k++ ) {
 
-				world::entity other = world::scenes_find ( *in, made.drag.others [ k ] );
+				world::entity other = world::scenes_find ( *in, made.scene.drag.others [ k ] );
 				double ox = 0.0;
 				double oy = 0.0;
 				double oz = 0.0;
@@ -341,17 +341,17 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 				if ( !other.valid ( ) || !views_scene_local ( *in, other, ox, oy, oz ) )
 					continue;
 
-				double tx = made.drag.starts [ k * 2 ] + wx - made.drag.from_wx;
-				double ty = made.drag.starts [ k * 2 + 1 ] + wy - made.drag.from_wy;
+				double tx = made.scene.drag.starts [ k * 2 ] + wx - made.scene.drag.from_wx;
+				double ty = made.scene.drag.starts [ k * 2 + 1 ] + wy - made.scene.drag.from_wy;
 
 				views_scene_local_from ( *in, other, tx, ty, ox, oy );
-				ox = ui.pointer.control ? views_scene_snap ( ox, views_scene_step ( made.camera.scale ) ) : stock::round ( ox * 1000.0 ) / 1000.0;
-				oy = ui.pointer.control ? views_scene_snap ( oy, views_scene_step ( made.camera.scale ) ) : stock::round ( oy * 1000.0 ) / 1000.0;
+				ox = ui.pointer.control ? views_scene_snap ( ox, views_scene_step ( made.scene.camera.scale ) ) : stock::round ( ox * 1000.0 ) / 1000.0;
+				oy = ui.pointer.control ? views_scene_snap ( oy, views_scene_step ( made.scene.camera.scale ) ) : stock::round ( oy * 1000.0 ) / 1000.0;
 
 				stock::writer more;
 
 				more.fixed ( ox, 3 ).letter ( ' ' ).fixed ( oy, 3 ).letter ( ' ' ).fixed ( oz, 3 );
-				journal_set ( *made.doc, made.drag.others [ k ], "position.value", more.get ( ) );
+				journal_set ( *made.doc, made.scene.drag.others [ k ], "position.value", more.get ( ) );
 
 			}
 
@@ -359,28 +359,28 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 	}
 
-	if ( made.drag.id && !ui.pointer.down ) {
+	if ( made.scene.drag.id && !ui.pointer.down ) {
 
-		world::entity moved = world::scenes_find ( *in, made.drag.id );
+		world::entity moved = world::scenes_find ( *in, made.scene.drag.id );
 
-		const char* done = made.drag.mode == SCENE_TURN ? "turned " : made.drag.mode == SCENE_SIZE ? "sized " : "moved ";
+		const char* done = made.scene.drag.mode == SCENE_TURN ? "turned " : made.scene.drag.mode == SCENE_SIZE ? "sized " : "moved ";
 		stock::text unkeyed;
 
-		if ( made.drag.moved && made.animation.recording && made.at ) {
+		if ( made.scene.drag.moved && made.animation.recording && made.at ) {
 
 			const uint32_t place [ 2 ] = { CHANNELS_X, CHANNELS_Y };
 			const uint32_t turn [ 1 ] = { CHANNELS_ANGLE };
 			const uint32_t size [ 2 ] = { CHANNELS_SCALE_X, CHANNELS_SCALE_Y };
-			const uint32_t* channels = made.drag.mode == SCENE_TURN ? turn : made.drag.mode == SCENE_SIZE ? size : place;
+			const uint32_t* channels = made.scene.drag.mode == SCENE_TURN ? turn : made.scene.drag.mode == SCENE_SIZE ? size : place;
 
-			if ( !keyframes_capture ( *made.at, made.drag.id, channels, made.drag.mode == SCENE_TURN ? 1 : 2, unkeyed ) && unkeyed.empty ( ) )
+			if ( !keyframes_capture ( *made.at, made.scene.drag.id, channels, made.scene.drag.mode == SCENE_TURN ? 1 : 2, unkeyed ) && unkeyed.empty ( ) )
 				unkeyed = stock::text ( "the clip could not be read" );
 
 		}
 
-		bool ended = made.drag.moved && journal_end ( *made.doc );
+		bool ended = made.scene.drag.moved && journal_end ( *made.doc );
 
-		if ( made.drag.moved && made.at )
+		if ( made.scene.drag.moved && made.at )
 			resting_resume ( *made.at );
 
 		if ( ended && moved.valid ( ) && !unkeyed.empty ( ) ) {
@@ -394,7 +394,7 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 		}
 
-		made.drag = scene_drag ( );
+		made.scene.drag = scene_drag ( );
 
 	}
 
@@ -402,10 +402,10 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 void workshop::views_scene_band ( shell& made, const world::world& in, float x, float y, float width, float height ) {
 
-	float left = stock::min ( made.band.from_x, made.band.to_x );
-	float right = stock::max ( made.band.from_x, made.band.to_x );
-	float top = stock::min ( made.band.from_y, made.band.to_y );
-	float bottom = stock::max ( made.band.from_y, made.band.to_y );
+	float left = stock::min ( made.scene.band.from_x, made.scene.band.to_x );
+	float right = stock::max ( made.scene.band.from_x, made.scene.band.to_x );
+	float top = stock::min ( made.scene.band.from_y, made.scene.band.to_y );
+	float bottom = stock::max ( made.scene.band.from_y, made.scene.band.to_y );
 
 	if ( right - left < SCENE_BAND_LEAST && bottom - top < SCENE_BAND_LEAST )
 		return;
@@ -421,7 +421,7 @@ void workshop::views_scene_band ( shell& made, const world::world& in, float x, 
 
 		world::placed_transform placed = play::drawing_place ( in, one );
 
-		views_scene_to_screen ( made.camera, x, y, width, height, placed.position.x, placed.position.y, sx, sy );
+		views_scene_to_screen ( made.scene.camera, x, y, width, height, placed.position.x, placed.position.y, sx, sy );
 
 		if ( sx >= left && sx <= right && sy >= top && sy <= bottom )
 			choosing_add ( made, world::scene_key ( in, one ) );
@@ -471,12 +471,12 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 
 	}
 
-	if ( made.band.active ) {
+	if ( made.scene.band.active ) {
 
-		float left = stock::min ( made.band.from_x, made.band.to_x );
-		float top = stock::min ( made.band.from_y, made.band.to_y );
-		float wide = stock::abs ( made.band.to_x - made.band.from_x );
-		float tall = stock::abs ( made.band.to_y - made.band.from_y );
+		float left = stock::min ( made.scene.band.from_x, made.scene.band.to_x );
+		float top = stock::min ( made.scene.band.from_y, made.scene.band.to_y );
+		float wide = stock::abs ( made.scene.band.to_x - made.scene.band.from_x );
+		float tall = stock::abs ( made.scene.band.to_y - made.scene.band.from_y );
 		const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
 		float soft [ 4 ] = { accent [ 0 ], accent [ 1 ], accent [ 2 ], SCENE_BAND_FILL };
 
@@ -508,8 +508,8 @@ void workshop::views_scene_collider ( const shell& made, const world::world& in,
 		float bx = 0.0f;
 		float by = 0.0f;
 
-		views_scene_to_screen ( made.camera, x, y, width, height, outline [ i ].x, outline [ i ].y, ax, ay );
-		views_scene_to_screen ( made.camera, x, y, width, height, outline [ i + 1 ].x, outline [ i + 1 ].y, bx, by );
+		views_scene_to_screen ( made.scene.camera, x, y, width, height, outline [ i ].x, outline [ i ].y, ax, ay );
+		views_scene_to_screen ( made.scene.camera, x, y, width, height, outline [ i + 1 ].x, outline [ i + 1 ].y, bx, by );
 		graphics::canvas_line ( paint, ax, ay, bx, by, 1.0f, green );
 
 	}
@@ -520,9 +520,9 @@ play::drawing_frame workshop::views_scene_view_frame ( const shell& made, float 
 
 	play::drawing_frame frame;
 
-	frame.x = made.camera.x;
-	frame.y = made.camera.y;
-	frame.scale = static_cast < float > ( made.camera.scale );
+	frame.x = made.scene.camera.x;
+	frame.y = made.scene.camera.y;
+	frame.scale = static_cast < float > ( made.scene.camera.scale );
 	frame.left = x;
 	frame.top = y;
 	frame.width = width;
@@ -579,7 +579,7 @@ void workshop::views_scene_map_bounds ( const shell& made, const world::world& i
 		double wy = 0.0;
 
 		play::tiling_cell_center ( map, placed, corners [ c ] [ 0 ] * map.width, corners [ c ] [ 1 ] * map.height, wx, wy );
-		views_scene_to_screen ( made.camera, x, y, width, height, wx, wy, points [ c ] [ 0 ], points [ c ] [ 1 ] );
+		views_scene_to_screen ( made.scene.camera, x, y, width, height, wx, wy, points [ c ] [ 0 ], points [ c ] [ 1 ] );
 
 	}
 
@@ -624,7 +624,7 @@ void workshop::views_scene_order ( const shell& made, const world::world& in, st
 
 void workshop::views_scene_grid ( const shell& made, graphics::canvas& paint, float x, float y, float width, float height ) {
 
-	double step = views_scene_step ( made.camera.scale );
+	double step = views_scene_step ( made.scene.camera.scale );
 	double left = 0.0;
 	double top = 0.0;
 	double right = 0.0;
@@ -634,8 +634,8 @@ void workshop::views_scene_grid ( const shell& made, graphics::canvas& paint, fl
 	const float* axis = gui::style_color ( made.look, gui::tone::ACCENT );
 	float faint [ 4 ] = { axis [ 0 ], axis [ 1 ], axis [ 2 ], 0.55f };
 
-	views_scene_to_world ( made.camera, x, y, width, height, x, y, left, top );
-	views_scene_to_world ( made.camera, x, y, width, height, x + width, y + height, right, bottom );
+	views_scene_to_world ( made.scene.camera, x, y, width, height, x, y, left, top );
+	views_scene_to_world ( made.scene.camera, x, y, width, height, x + width, y + height, right, bottom );
 
 	stock::list < double > across;
 	stock::list < double > down;
@@ -648,7 +648,7 @@ void workshop::views_scene_grid ( const shell& made, graphics::canvas& paint, fl
 		float sx = 0.0f;
 		float sy = 0.0f;
 
-		views_scene_to_screen ( made.camera, x, y, width, height, line * step, 0.0, sx, sy );
+		views_scene_to_screen ( made.scene.camera, x, y, width, height, line * step, 0.0, sx, sy );
 		graphics::canvas_rectangle ( paint, stock::round ( sx ), y, 1.0f, height, line == 0.0 ? faint : stock::floor ( line / 5.0 ) * 5.0 == line ? major : minor );
 
 	}
@@ -658,7 +658,7 @@ void workshop::views_scene_grid ( const shell& made, graphics::canvas& paint, fl
 		float sx = 0.0f;
 		float sy = 0.0f;
 
-		views_scene_to_screen ( made.camera, x, y, width, height, 0.0, line * step, sx, sy );
+		views_scene_to_screen ( made.scene.camera, x, y, width, height, 0.0, line * step, sx, sy );
 		graphics::canvas_rectangle ( paint, x, stock::round ( sy ), width, 1.0f, line == 0.0 ? faint : stock::floor ( line / 5.0 ) * 5.0 == line ? major : minor );
 
 	}
@@ -698,11 +698,11 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 	world::placed_transform placed = play::drawing_place ( in, one );
 	float angle = play::drawing_turn ( placed.rotation );
 
-	views_scene_to_screen ( made.camera, x, y, width, height, placed.position.x, placed.position.y, sx, sy );
+	views_scene_to_screen ( made.scene.camera, x, y, width, height, placed.position.x, placed.position.y, sx, sy );
 
 	const float* color = gui::style_color ( made.look, chosen ? gui::tone::ACCENT : gui::tone::TEXT_DIM );
-	float across = static_cast < float > ( made.camera.scale ) * stock::abs ( placed.scale.x ) * 0.5f;
-	float up = static_cast < float > ( made.camera.scale ) * stock::abs ( placed.scale.y ) * 0.5f;
+	float across = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.x ) * 0.5f;
+	float up = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.y ) * 0.5f;
 	const uint8_t* look = in.types.shape_2d >= 0 ? world::world_read ( in, one, in.types.shape_2d ) : nullptr;
 
 	if ( look && !over ) {
@@ -884,7 +884,7 @@ bool workshop::views_scene_map_hit ( const shell& made, const world::world& in, 
 	if ( !play::tiling_read ( in, item.one, map ) )
 		return false;
 
-	views_scene_to_world ( made.camera, x, y, width, height, px, py, wx, wy );
+	views_scene_to_world ( made.scene.camera, x, y, width, height, px, py, wx, wy );
 
 	return play::tiling_cell_of ( map, item.placed, wx, wy, cx, cy );
 
@@ -896,14 +896,14 @@ bool workshop::views_scene_hit ( const shell& made, const play::drawing_item& it
 	float sy = 0.0f;
 	float angle = play::drawing_turn ( item.placed.rotation );
 
-	views_scene_to_screen ( made.camera, x, y, width, height, item.placed.position.x, item.placed.position.y, sx, sy );
+	views_scene_to_screen ( made.scene.camera, x, y, width, height, item.placed.position.x, item.placed.position.y, sx, sy );
 
 	float dx = px - sx;
 	float dy = sy - py;
 	float along = dx * stock::cos ( angle ) + dy * stock::sin ( angle );
 	float across = dy * stock::cos ( angle ) - dx * stock::sin ( angle );
-	float half_x = stock::max ( SCENE_PICK * 0.5f, static_cast < float > ( made.camera.scale ) * stock::abs ( item.placed.scale.x ) * 0.5f );
-	float half_y = stock::max ( SCENE_PICK * 0.5f, static_cast < float > ( made.camera.scale ) * stock::abs ( item.placed.scale.y ) * 0.5f );
+	float half_x = stock::max ( SCENE_PICK * 0.5f, static_cast < float > ( made.scene.camera.scale ) * stock::abs ( item.placed.scale.x ) * 0.5f );
+	float half_y = stock::max ( SCENE_PICK * 0.5f, static_cast < float > ( made.scene.camera.scale ) * stock::abs ( item.placed.scale.y ) * 0.5f );
 
 	return stock::abs ( along ) <= half_x && stock::abs ( across ) <= half_y;
 
@@ -929,13 +929,13 @@ void workshop::views_scene_handles ( const shell& made, const world::world& in, 
 	float angle = play::drawing_turn ( placed.rotation );
 	float sx = 0.0f;
 	float sy = 0.0f;
-	float across = static_cast < float > ( made.camera.scale ) * stock::abs ( placed.scale.x ) * 0.5f;
-	float up = static_cast < float > ( made.camera.scale ) * stock::abs ( placed.scale.y ) * 0.5f;
+	float across = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.x ) * 0.5f;
+	float up = static_cast < float > ( made.scene.camera.scale ) * stock::abs ( placed.scale.y ) * 0.5f;
 	float turn_cos = stock::cos ( angle );
 	float turn_sin = stock::sin ( angle );
 	const float signs [ 4 ] [ 2 ] = { { -1.0f, -1.0f }, { 1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f } };
 
-	views_scene_to_screen ( made.camera, x, y, width, height, placed.position.x, placed.position.y, sx, sy );
+	views_scene_to_screen ( made.scene.camera, x, y, width, height, placed.position.x, placed.position.y, sx, sy );
 
 	for ( int32_t c = 0; c < 4; c++ ) {
 
@@ -991,7 +991,7 @@ void workshop::views_scene_drag ( shell& made, const world::world& in, world::en
 	stock::writer value;
 	const char* field = nullptr;
 
-	if ( made.drag.mode == SCENE_TURN && animation::bones_is ( in, one ) ) {
+	if ( made.scene.drag.mode == SCENE_TURN && animation::bones_is ( in, one ) ) {
 
 		animation::bone_shape shape;
 		double turn = 0.0;
@@ -1005,7 +1005,7 @@ void workshop::views_scene_drag ( shell& made, const world::world& in, world::en
 		value.fixed ( turn, 4 );
 		field = "rotation_2d.angle";
 
-	} else if ( made.drag.mode == SCENE_TURN ) {
+	} else if ( made.scene.drag.mode == SCENE_TURN ) {
 
 		double turn = stock::atan2 ( wy - placed.position.y, wx - placed.position.x ) - SCENE_QUARTER - static_cast < double > ( play::drawing_turn ( parent.rotation ) );
 
@@ -1047,17 +1047,17 @@ void workshop::views_scene_drag ( shell& made, const world::world& in, world::en
 
 	}
 
-	if ( !made.drag.moved ) {
+	if ( !made.scene.drag.moved ) {
 
 		if ( made.at )
 			resting_settle ( *made.at );
 
-		journal_begin ( *made.doc, made.drag.mode == SCENE_TURN ? "Turn entity" : "Size entity", made.at ? made.at->actor.get ( ) : "" );
-		made.drag.moved = true;
+		journal_begin ( *made.doc, made.scene.drag.mode == SCENE_TURN ? "Turn entity" : "Size entity", made.at ? made.at->actor.get ( ) : "" );
+		made.scene.drag.moved = true;
 
 	}
 
-	journal_set ( *made.doc, made.drag.id, field, value.get ( ) );
+	journal_set ( *made.doc, made.scene.drag.id, field, value.get ( ) );
 
 }
 

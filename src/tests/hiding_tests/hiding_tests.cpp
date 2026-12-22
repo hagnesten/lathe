@@ -101,7 +101,7 @@ void tests::hiding_scene_views_skip_hidden_and_locked ( check& report ) {
 	float sx = 0.0f;
 	float sy = 0.0f;
 
-	workshop::views_scene_to_screen ( made.camera, area [ 0 ], area [ 1 ], area [ 2 ], area [ 3 ], 0.0, 0.0, sx, sy );
+	workshop::views_scene_to_screen ( made.scene.camera, area [ 0 ], area [ 1 ], area [ 2 ], area [ 3 ], 0.0, 0.0, sx, sy );
 	report.same ( static_cast < int64_t > ( workshop::views_scene_pick ( made, bench.game, area [ 0 ], area [ 1 ], area [ 2 ], area [ 3 ], sx, sy ) ), static_cast < int64_t > ( box ), "a box is picked where it stands" );
 
 	made.hiding.hidden.push ( box );

@@ -72,6 +72,7 @@ void workshop::views_console ( shell& made ) {
 		made.console_wants = stock::text ( );
 
 	}
+
 	gui::end ( ui );
 
 	if ( !pending.empty ( ) )

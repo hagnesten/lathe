@@ -17,7 +17,7 @@
 
 world::entity workshop::views_weights_skin ( const shell& made, const world::world& in ) {
 
-	if ( !made.doc || !made.selected || made.play.playing || made.scene_3d || !made.weights.held )
+	if ( !made.doc || !made.selected || made.play.playing || made.scene.space || !made.scene.weights.held )
 		return world::entity ( );
 
 	world::entity one = world::scenes_find ( in, made.selected );
@@ -53,7 +53,7 @@ void workshop::views_weights_draw ( shell& made, const world::world& in, graphic
 	if ( !skin.valid ( ) || !animation::skins_read ( in, skin, data, why ) || !animation::skins_mesh ( in, skin, mesh ) )
 		return;
 
-	world::entity bone = made.weights.bone ? world::scenes_find ( in, made.weights.bone ) : world::entity ( );
+	world::entity bone = made.scene.weights.bone ? world::scenes_find ( in, made.scene.weights.bone ) : world::entity ( );
 	int32_t slot = bone.valid ( ) ? animation::skins_slot_of ( data, bone ) : -1;
 	int32_t first = 0;
 
@@ -74,7 +74,7 @@ void workshop::views_weights_draw ( shell& made, const world::world& in, graphic
 			share = data.weighted ? animation::weights_of ( data.vertices [ i ], slot ) : slot == first ? 1.0f : 0.0f;
 
 		views_weights_color ( share, color );
-		views_scene_to_screen ( made.camera, x, y, width, height, mesh.points [ i * 2 ], mesh.points [ i * 2 + 1 ], sx, sy );
+		views_scene_to_screen ( made.scene.camera, x, y, width, height, mesh.points [ i * 2 ], mesh.points [ i * 2 + 1 ], sx, sy );
 		graphics::canvas_circle ( paint, sx, sy, WEIGHTS_VIEW_DOT, color );
 
 	}
@@ -85,7 +85,7 @@ void workshop::views_weights_draw ( shell& made, const world::world& in, graphic
 	if ( px < x || py < y || px >= x + width || py >= y + height )
 		return;
 
-	graphics::shape ring = graphics::shape_circle ( px, py, made.weights.radius * static_cast < float > ( made.camera.scale ), gui::style_color ( made.look, made.weights.mode == BRUSHES_WEIGHTS_REMOVE ? gui::tone::TEXT : gui::tone::ACCENT ) );
+	graphics::shape ring = graphics::shape_circle ( px, py, made.scene.weights.radius * static_cast < float > ( made.scene.camera.scale ), gui::style_color ( made.look, made.scene.weights.mode == BRUSHES_WEIGHTS_REMOVE ? gui::tone::TEXT : gui::tone::ACCENT ) );
 
 	ring.outline = 1.5f;
 	graphics::canvas_shape ( paint, ring );
@@ -95,7 +95,7 @@ void workshop::views_weights_draw ( shell& made, const world::world& in, graphic
 bool workshop::views_weights_input ( shell& made, float x, float y, float width, float height ) {
 
 	gui::context& ui = made.ui;
-	weight_brush& brush = made.weights;
+	weight_brush& brush = made.scene.weights;
 
 	if ( !made.doc || !made.doc->in || made.play.playing ) {
 
@@ -110,7 +110,7 @@ bool workshop::views_weights_input ( shell& made, float x, float y, float width,
 	double wy = 0.0;
 	stock::text why;
 
-	views_scene_to_world ( made.camera, x, y, width, height, ui.pointer.x, ui.pointer.y, wx, wy );
+	views_scene_to_world ( made.scene.camera, x, y, width, height, ui.pointer.x, ui.pointer.y, wx, wy );
 
 	if ( brush.stroking ) {
 
@@ -169,7 +169,7 @@ bool workshop::views_weights_input ( shell& made, float x, float y, float width,
 
 void workshop::views_weights_finish ( shell& made, world::world& in ) {
 
-	weight_brush& brush = made.weights;
+	weight_brush& brush = made.scene.weights;
 	world::entity held = world::scenes_find ( in, brush.id );
 
 	brush.stroking = false;
@@ -222,10 +222,10 @@ void workshop::views_weights_tools ( shell& made ) {
 	const gui::glyph shapes [ 3 ] = { gui::glyph::BRUSH, gui::glyph::ERASER, gui::glyph::BUCKET };
 
 	for ( int32_t i = 0; i < 3; i++ )
-		if ( views_space_tool_button ( made, titles [ i ], "weights_brush", shapes [ i ], made.weights.held && made.weights.mode == i ) )
+		if ( views_space_tool_button ( made, titles [ i ], "weights_brush", shapes [ i ], made.scene.weights.held && made.scene.weights.mode == i ) )
 			shell_act ( made, lines [ i ] );
 
-	if ( !made.weights.held )
+	if ( !made.scene.weights.held )
 		return;
 
 	stock::list < stock::text > names;
@@ -239,7 +239,7 @@ void workshop::views_weights_tools ( shell& made ) {
 
 		uint64_t key = world::scene_key ( *in, data.bones [ s ] );
 
-		if ( key == made.weights.bone )
+		if ( key == made.scene.weights.bone )
 			picked = names.count ( );
 
 		names.push ( naming_title ( *in, data.bones [ s ] ) );

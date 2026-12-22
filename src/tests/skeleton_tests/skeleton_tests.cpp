@@ -663,8 +663,8 @@ void tests::skeleton_scene_view_picks_and_turns_bones ( check& report ) {
 	float up_y = 0.0f;
 
 	made.selected = 0;
-	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 1.5, 0.0, mid_x, mid_y );
-	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 0.0, 2.0, up_x, up_y );
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, 1.5, 0.0, mid_x, mid_y );
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, 0.0, 2.0, up_x, up_y );
 	shell_pointer_held ( made, mid_x, mid_y, false, false );
 	shell_pointer_held ( made, mid_x, mid_y, true, false );
 	shell_pointer_held ( made, mid_x, mid_y, false, false );
@@ -686,7 +686,7 @@ void tests::skeleton_scene_view_picks_and_turns_bones ( check& report ) {
 	float near_x = 0.0f;
 	float near_y = 0.0f;
 
-	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 0.0, 0.0, near_x, near_y );
+	workshop::views_scene_to_screen ( made.scene.camera, view.x, view.y, view.width, view.height, 0.0, 0.0, near_x, near_y );
 	shell_pointer_held ( made, near_x, near_y, false, false );
 	shell_pointer_held ( made, near_x, near_y, true, false );
 	shell_pointer_held ( made, near_x + 40.0f, near_y, true, false );

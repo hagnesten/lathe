@@ -12,7 +12,7 @@
 
 world::entity workshop::views_palette_map ( const shell& made, const world::world& in ) {
 
-	if ( !made.doc || !made.selected || made.play.playing || made.scene_3d || in.types.tile_map_2d < 0 )
+	if ( !made.doc || !made.selected || made.play.playing || made.scene.space || in.types.tile_map_2d < 0 )
 		return world::entity ( );
 
 	world::entity one = world::scenes_find ( in, made.selected );
@@ -87,7 +87,7 @@ bool workshop::views_palette_cell ( const shell& made, const world::world& in, w
 	if ( !play::tiling_read ( in, one, map ) )
 		return false;
 
-	views_scene_to_world ( made.camera, x, y, width, height, px, py, wx, wy );
+	views_scene_to_world ( made.scene.camera, x, y, width, height, px, py, wx, wy );
 
 	return play::tiling_cell_of ( map, play::drawing_place ( in, one ), wx, wy, cx, cy );
 
@@ -113,8 +113,8 @@ void workshop::views_palette_draw ( shell& made, const world::world& in, graphic
 	bool on_palette = views_palette_inside ( layout, px, py );
 	bool in_view = px >= x && py >= y && px < x + width && py < y + height;
 
-	if ( made.brush.tool != BRUSHES_NONE && in_view && !on_palette && views_palette_cell ( made, in, one, x, y, width, height, px, py, cx, cy ) )
-		views_palette_outline ( made, map, placed, cx, cy, paint, x, y, width, height, gui::style_color ( made.look, made.brush.tool == BRUSHES_ERASE ? gui::tone::TEXT : gui::tone::ACCENT ) );
+	if ( made.scene.brush.tool != BRUSHES_NONE && in_view && !on_palette && views_palette_cell ( made, in, one, x, y, width, height, px, py, cx, cy ) )
+		views_palette_outline ( made, map, placed, cx, cy, paint, x, y, width, height, gui::style_color ( made.look, made.scene.brush.tool == BRUSHES_ERASE ? gui::tone::TEXT : gui::tone::ACCENT ) );
 
 	if ( !layout.shown )
 		return;
@@ -140,7 +140,7 @@ void workshop::views_palette_draw ( shell& made, const world::world& in, graphic
 		center [ 1 ] = sy + PALETTE_SWATCH * 0.5f;
 		graphics::canvas_game_picture ( paint, path, center, size, 0.0f, window, white, false, false, true );
 
-		bool picked = made.brush.tool != BRUSHES_ERASE && made.brush.tile == index + 1;
+		bool picked = made.scene.brush.tool != BRUSHES_ERASE && made.scene.brush.tile == index + 1;
 
 		if ( picked )
 			graphics::canvas_frame ( paint, sx - 1.0f, sy - 1.0f, PALETTE_SWATCH + 2.0f, PALETTE_SWATCH + 2.0f, 2.0f, 2.0f, gui::style_color ( made.look, gui::tone::ACCENT ) );
@@ -162,7 +162,7 @@ void workshop::views_palette_outline ( const shell& made, const play::tiling_map
 		double wy = 0.0;
 
 		play::tiling_cell_center ( map, placed, static_cast < double > ( cx ) + corners [ c ] [ 0 ], static_cast < double > ( cy ) + corners [ c ] [ 1 ], wx, wy );
-		views_scene_to_screen ( made.camera, x, y, width, height, wx, wy, points [ c ] [ 0 ], points [ c ] [ 1 ] );
+		views_scene_to_screen ( made.scene.camera, x, y, width, height, wx, wy, points [ c ] [ 0 ], points [ c ] [ 1 ] );
 
 	}
 
@@ -174,7 +174,7 @@ void workshop::views_palette_outline ( const shell& made, const play::tiling_map
 bool workshop::views_palette_input ( shell& made, float x, float y, float width, float height ) {
 
 	gui::context& ui = made.ui;
-	tile_brush& brush = made.brush;
+	tile_brush& brush = made.scene.brush;
 
 	if ( !made.doc || !made.doc->in || made.play.playing ) {
 
@@ -268,7 +268,7 @@ bool workshop::views_palette_input ( shell& made, float x, float y, float width,
 
 void workshop::views_palette_finish ( shell& made, world::world& in ) {
 
-	tile_brush& brush = made.brush;
+	tile_brush& brush = made.scene.brush;
 	world::entity held = world::scenes_find ( in, brush.id );
 
 	brush.stroking = false;
@@ -314,7 +314,7 @@ void workshop::views_palette_tools ( shell& made ) {
 	gui::end ( ui );
 
 	for ( int32_t i = 0; i < 3; i++ )
-		if ( views_space_tool_button ( made, titles [ i ], actions [ i ], shapes [ i ], made.brush.tool == i + 1 ) )
+		if ( views_space_tool_button ( made, titles [ i ], actions [ i ], shapes [ i ], made.scene.brush.tool == i + 1 ) )
 			shell_act ( made, actions [ i ] );
 
 }

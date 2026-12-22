@@ -66,8 +66,8 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.layout = &made.layout;
 	at.zoom = &made.zoom;
 	at.handles = &made.handles;
-	at.brush = &made.brush;
-	at.weights = &made.weights;
+	at.brush = &made.scene.brush;
+	at.weights = &made.scene.weights;
 	at.animation = &made.animation;
 	at.profiling = &made.profiling;
 	at.machine = &made.machine;
@@ -104,8 +104,8 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.settings_page = &made.settings_page;
 	at.hiding = &made.hiding;
 	at.shelving = &made.shelving;
-	at.flat_camera = &made.camera;
-	at.orbit = &made.orbit;
+	at.flat_camera = &made.scene.camera;
+	at.orbit = &made.scene.orbit;
 	at.bookmarks = &made.bookmarks;
 	at.presets = &made.presets;
 	at.tutoring = &made.tutoring;
@@ -172,9 +172,9 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 		made.selected = 0;
 		made.hierarchy.renaming = 0;
 		made.context.open = false;
-		made.camera.framed = false;
-		made.orbit.framed = false;
-		made.scene_mode_set = false;
+		made.scene.camera.framed = false;
+		made.scene.orbit.framed = false;
+		made.scene.chosen = false;
 
 	}
 
@@ -1607,12 +1607,12 @@ bool workshop::shell_carry_drop ( shell& made, float px, float py ) {
 
 	if ( scene.seen && gui::input_hits ( at, scene.x, scene.y, scene.width, scene.height ) ) {
 
-		if ( made.scene_3d ) {
+		if ( made.scene.space ) {
 
 			double from [ 3 ] = { };
 			float toward [ 3 ] = { };
 
-			views_space_ray ( made.orbit, scene.x, scene.y, scene.width, scene.height, px, py, from, toward );
+			views_space_ray ( made.scene.orbit, scene.x, scene.y, scene.width, scene.height, px, py, from, toward );
 
 			bool ground = toward [ 1 ] < -SHELL_CARRY_LEVEL;
 			double reach = ground ? -from [ 1 ] / static_cast < double > ( toward [ 1 ] ) : SHELL_CARRY_REACH;
@@ -1631,14 +1631,14 @@ bool workshop::shell_carry_drop ( shell& made, float px, float py ) {
 			double wx = 0.0;
 			double wy = 0.0;
 
-			views_scene_to_world ( made.camera, scene.x, scene.y, scene.width, scene.height, px, py, wx, wy );
+			views_scene_to_world ( made.scene.camera, scene.x, scene.y, scene.width, scene.height, px, py, wx, wy );
 			line.real ( "x", stock::round ( wx * 1000.0 ) / 1000.0 ).real ( "y", stock::round ( wy * 1000.0 ) / 1000.0 ).text ( "space", "2d" );
 
 		}
 
 	} else if ( tree.seen && gui::input_hits ( at, tree.x, tree.y, tree.width, tree.height ) ) {
 
-		line.text ( "space", made.scene_3d ? "3d" : "2d" );
+		line.text ( "space", made.scene.space ? "3d" : "2d" );
 
 	} else {
 
@@ -2131,7 +2131,7 @@ void workshop::shell_say ( shell& made, const char* words ) {
 
 bool workshop::shell_shortcut ( shell& made, const char* chord ) {
 
-	if ( !made.registry || !chord || !chord [ 0 ] || made.flying )
+	if ( !made.registry || !chord || !chord [ 0 ] || made.scene.flying )
 		return false;
 
 	if ( views_joints_shortcut ( made, chord ) || views_picking_shortcut ( made, chord ) )
