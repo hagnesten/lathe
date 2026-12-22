@@ -1,5 +1,4 @@
 #include "workshop/layers/layers.h"
-#include "workshop/filling/filling.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/making/making.h"
 #include "workshop/sheets/sheets.h"
@@ -46,58 +45,80 @@ stock::text workshop::layers_part ( const image::psd_file& file, int32_t layer )
 
 bool workshop::layers_create ( action_context& at, const action_values& given, action_result& out ) {
 
-	const char* path = given.get ( "path" );
 	uint64_t parent = actions_id ( given.get ( "parent" ) );
-	stock::text root = browsing_root ( *at.game );
-	stock::text relative;
-	stock::list < uint8_t > bytes;
-	image::psd_file file;
-	stock::text why;
-	double pixels = LAYERS_PIXELS;
-	int64_t size = 0;
+	layers_work work;
 
-	if ( !path || !making_relative ( root, stock::text ( path ), relative ) ) {
-
-		out.message = stock::writer ( ).add ( "the file must be inside the game's folder, " ).add ( root ).take ( );
-
+	if ( !layers_read ( at, given, work, out.message ) )
 		return false;
-
-	}
-
-	if ( !sheets_pixels ( given, LAYERS_PIXELS, pixels, out.message ) )
-		return false;
-
-	stock::text full = stock::path_join ( root, relative );
-
-	if ( os::file_size ( full, size ) != os::file_error::NONE || size <= 0 || size > LAYERS_FILE_MOST || os::file_load ( full, bytes ) != os::file_error::NONE || !image::psd_read ( bytes.data ( ), bytes.count ( ), file, why ) ) {
-
-		out.message = stock::writer ( ).add ( "the file cannot be read: " ).add ( why.empty ( ) ? "it is not there" : why.get ( ) ).take ( );
-
-		return false;
-
-	}
 
 	uint64_t top = journal_create ( *at.doc );
 	stock::writer place;
 	const char* x = given.get ( "x" );
 	const char* y = given.get ( "y" );
-	stock::list < uint64_t > made;
-	stock::list < int32_t > children;
-	int32_t sprites = 0;
-	int32_t groups = 0;
-	int32_t blended = 0;
-	int32_t under_top = 0;
 
 	place.add ( x && x [ 0 ] ? x : "0" ).letter ( ' ' ).add ( y && y [ 0 ] ? y : "0" ).add ( " 0" );
+
+	bool fine = entity_filler ( *at.doc, top ).text ( "name.value", stock::path_stem ( work.relative ) ).set ( "position.value", place.get ( ) ).fine;
+
+	if ( !fine || ( parent && !journal_move ( *at.doc, top, parent, 0 ) ) || !layers_make ( *at.doc, work, top ) ) {
+
+		out.message = at.doc->problem;
+
+		return false;
+
+	}
+
+	out.value = stock::writer ( ).letter ( '@' ).natural ( top ).take ( );
+	out.message = layers_told ( work );
+
+	return true;
+
+}
+
+bool workshop::layers_read ( const action_context& at, const action_values& given, layers_work& work, stock::text& why ) {
+
+	const char* path = given.get ( "path" );
+	stock::text root = browsing_root ( *at.game );
+	stock::list < uint8_t > bytes;
+	stock::text wrong;
+	int64_t size = 0;
+
+	if ( !path || !making_relative ( root, stock::text ( path ), work.relative ) ) {
+
+		why = stock::writer ( ).add ( "the file must be inside the game's folder, " ).add ( root ).take ( );
+
+		return false;
+
+	}
+
+	if ( !sheets_pixels ( given, LAYERS_PIXELS, work.pixels, why ) )
+		return false;
+
+	stock::text full = stock::path_join ( root, work.relative );
+
+	if ( os::file_size ( full, size ) != os::file_error::NONE || size <= 0 || size > LAYERS_FILE_MOST || os::file_load ( full, bytes ) != os::file_error::NONE || !image::psd_read ( bytes.data ( ), bytes.count ( ), work.file, wrong ) ) {
+
+		why = stock::writer ( ).add ( "the file cannot be read: " ).add ( wrong.empty ( ) ? "it is not there" : wrong.get ( ) ).take ( );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+bool workshop::layers_make ( document& doc, layers_work& work, uint64_t top ) {
+
+	const image::psd_file& file = work.file;
+	stock::list < uint64_t > made;
+	stock::list < int32_t > children;
+	int32_t under_top = 0;
+
 	made.fill ( file.layers.count ( ), 0 );
 	children.fill ( file.layers.count ( ), 0 );
 
-	bool fine = entity_filler ( *at.doc, top ).text ( "name.value", stock::path_stem ( relative ) ).set ( "position.value", place.get ( ) ).fine;
-
-	if ( fine && parent )
-		fine = journal_move ( *at.doc, top, parent, 0 );
-
-	for ( int32_t i = file.layers.count ( ) - 1; i >= 0 && fine; i-- ) {
+	for ( int32_t i = file.layers.count ( ) - 1; i >= 0; i-- ) {
 
 		const image::psd_layer& one = file.layers [ i ];
 		bool folder = one.section == PSD_SECTION_OPEN || one.section == PSD_SECTION_CLOSED;
@@ -108,8 +129,8 @@ bool workshop::layers_create ( action_context& at, const action_values& given, a
 
 		uint64_t holder = one.parent >= 0 && made [ one.parent ] ? made [ one.parent ] : top;
 		int32_t& order = one.parent >= 0 && made [ one.parent ] ? children [ one.parent ] : under_top;
-		uint64_t id = journal_create ( *at.doc );
-		entity_filler filled ( *at.doc, id );
+		uint64_t id = journal_create ( doc );
+		entity_filler filled ( doc, id );
 
 		made [ i ] = id;
 		filled.text ( "name.value", one.name.empty ( ) ? stock::text ( folder ? "Group" : "Layer" ) : one.name );
@@ -117,54 +138,60 @@ bool workshop::layers_create ( action_context& at, const action_values& given, a
 		if ( folder ) {
 
 			filled.set ( "position.value", "0 0 0" );
-			groups++;
+			work.groups++;
 
 		} else {
 
-			double width = static_cast < double > ( one.right - one.left );
-			double height = static_cast < double > ( one.bottom - one.top );
-			double cx = static_cast < double > ( one.left ) + width * 0.5 - static_cast < double > ( file.width ) * 0.5;
-			double cy = static_cast < double > ( file.height ) * 0.5 - static_cast < double > ( one.top ) - height * 0.5;
-			stock::writer tint;
-
-			tint.add ( "1 1 1 " ).real ( static_cast < double > ( one.opacity ) / 255.0 );
-			filled.place ( "position.value", cx / pixels, cy / pixels, static_cast < double > ( i ) * LAYERS_DEPTH_STEP );
-			filled.text ( "sprite_2d.picture", stock::writer ( ).add ( relative ).add ( layers_part ( file, i ) ).take ( ) );
-			filled.set ( "sprite_2d.color", tint.get ( ) ).pair ( "sprite_2d.size", width / pixels, height / pixels ).truth ( "sprite_2d.smooth", true );			sprites++;
-
-			if ( one.blend != image::blend_mode::NORMAL && one.blend != image::blend_mode::PASS_THROUGH )
-				blended++;
+			layers_sprite ( filled, work, i );
 
 		}
 
-		fine = filled.under ( holder, order ).fine;
+		if ( !filled.under ( holder, order ).fine )
+			return false;
+
 		order++;
 
 	}
 
-	if ( !fine ) {
+	return true;
 
-		out.message = at.doc->problem;
+}
 
-		return false;
+void workshop::layers_sprite ( entity_filler& filled, layers_work& work, int32_t layer ) {
 
-	}
+	const image::psd_file& file = work.file;
+	const image::psd_layer& one = file.layers [ layer ];
+	double width = static_cast < double > ( one.right - one.left );
+	double height = static_cast < double > ( one.bottom - one.top );
+	double x = static_cast < double > ( one.left ) + width * 0.5 - static_cast < double > ( file.width ) * 0.5;
+	double y = static_cast < double > ( file.height ) * 0.5 - static_cast < double > ( one.top ) - height * 0.5;
+	stock::writer tint;
+
+	tint.add ( "1 1 1 " ).real ( static_cast < double > ( one.opacity ) / 255.0 );
+	filled.place ( "position.value", x / work.pixels, y / work.pixels, static_cast < double > ( layer ) * LAYERS_DEPTH_STEP );
+	filled.text ( "sprite_2d.picture", stock::writer ( ).add ( work.relative ).add ( layers_part ( file, layer ) ).take ( ) );
+	filled.set ( "sprite_2d.color", tint.get ( ) ).pair ( "sprite_2d.size", width / work.pixels, height / work.pixels ).truth ( "sprite_2d.smooth", true );
+	work.sprites++;
+
+	if ( one.blend != image::blend_mode::NORMAL && one.blend != image::blend_mode::PASS_THROUGH )
+		work.blended++;
+
+}
+
+stock::text workshop::layers_told ( const layers_work& work ) {
 
 	stock::writer said;
 
-	said.add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " from " ).number ( sprites ).add ( sprites == 1 ? " layer" : " layers" );
+	said.add ( "made " ).add ( stock::path_stem ( work.relative ) ).add ( " from " ).number ( work.sprites ).add ( work.sprites == 1 ? " layer" : " layers" );
 
-	if ( groups > 0 )
-		said.add ( " in " ).number ( groups ).add ( groups == 1 ? " group" : " groups" );
+	if ( work.groups > 0 )
+		said.add ( " in " ).number ( work.groups ).add ( work.groups == 1 ? " group" : " groups" );
 
-	said.add ( ", " ).number ( file.width ).letter ( 'x' ).number ( file.height ).add ( " at " ).real ( pixels ).add ( " pixels a unit" );
+	said.add ( ", " ).number ( work.file.width ).letter ( 'x' ).number ( work.file.height ).add ( " at " ).real ( work.pixels ).add ( " pixels a unit" );
 
-	if ( blended > 0 )
-		said.add ( "; " ).number ( blended ).add ( blended == 1 ? " layer uses a blend mode that sprites draw as normal" : " layers use blend modes that sprites draw as normal" );
+	if ( work.blended > 0 )
+		said.add ( "; " ).number ( work.blended ).add ( work.blended == 1 ? " layer uses a blend mode that sprites draw as normal" : " layers use blend modes that sprites draw as normal" );
 
-	out.value = stock::writer ( ).letter ( '@' ).natural ( top ).take ( );
-	out.message = stock::text ( said.get ( ) );
-
-	return true;
+	return said.take ( );
 
 }
