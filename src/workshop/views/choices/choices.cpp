@@ -23,7 +23,7 @@ void workshop::views_choices ( shell& made, const animation::machine& shown, con
 		stock::text words = views_choices_words ( shown, state, i );
 
 		if ( i == playing )
-			words = stock::writer ( ).add ( words ).add ( " (playing)" ).take ( );
+			words = stock::writer ( ).add ( "Playing: " ).add ( words ).take ( );
 
 		if ( gui::selectable ( ui, words.get ( ), sheet.point == i, CHOICES_KEYS + i ) )
 			sheet.point = i;
@@ -82,7 +82,10 @@ void workshop::views_choices_picked ( shell& made, const animation::machine& sho
 	if ( sheet.point != place )
 		wanted = stock::writer ( ).add ( line ).add ( " place=" ).number ( sheet.point ).take ( );
 
-	if ( state.points.count ( ) > 1 && gui::button ( ui, "Remove", CHOICES_KEYS ) ) {
+	gui::end ( ui );
+	gui::row ( ui, "choice remove", made.look.space_small );
+
+	if ( state.points.count ( ) > 1 && gui::button ( ui, "Remove choice" ) ) {
 
 		wanted = stock::writer ( ).add ( views_machine_state_line ( made, shown, "machine_choice_remove", state.name ) ).add ( " index=" ).number ( sheet.point ).take ( );
 		sheet.point = -1;

@@ -539,6 +539,10 @@ if ( lathe::arrive_3d* to = world.get < lathe::arrive_3d > ( hero ) ) {
 
 Each tick takes its share of what the rest of the clip's travel will not cover, so the clip's own rhythm stays and nothing jumps. Height is reached too, for climbs. Without `root_motion` the character slides there. The view draws the stretch as a line along the section's foot, with `Steer at` and `Arrive at` in the side.
 
+![A character at the end of its Press gesture with its hand on the button it was steered to, and its Arrive 3D in the inspector](../media/arriving.png)
+
+The character walks up from wherever it stands, and its gesture is steered so that the hand ends on the button: `place` is where its feet belong in the button's space. The picture is `lathe --editor --project Walker.project --scene press.scene --view game --select Walker --act "component_show type=arrive_3d" --play-ticks 106 --shot arriving.png --size 1920x1080`.
+
 ![The gestures of a machine fifty ticks into play: Lunge in two sections, the marker a third of the way through Reach, and the line along its foot where the character is steered to its target](../media/gestures.png)
 
 The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=art/walker.machine gesture=Lunge section=Reach" --view machine --play-ticks 50 --shot gestures.png --size 1920x1080`.
@@ -573,9 +577,9 @@ A state can hold several clips and play only one of them: a hard landing after a
 
 On entering the state the first choice whose conditions all hold is picked, and the last when none does. A trigger that led into the state still counts as set. The pick stays until the state is left, so parameters that change meanwhile never swap the clip half way through. A choice takes `speed` and `mirror` as a point does; its events, marks and root motion are those of its clip, and the state is as long as that clip. A state takes up to 16 choices and has no `clip`, `points`, `x` or `y` of its own beside them. The pick is part of the character's state: it rewinds with the world and is sent with it.
 
-![Three characters with one state machine landing on the same tick: from low, from high, and from high while hurt](../media/choices.png)
+![Three characters with one state machine 45 ticks after landing: from low already standing, from high still crouched, and from high while hurt staggering on](../media/choices.png)
 
-The picture is `lathe --editor --project Walker.project --scene land.scene --select "High fall" --act "machine_edit path=art/land.machine state=Land choice=1" --play-ticks 14 --shot choices.png --size 1920x1080`.
+The picture is `lathe --editor --project Walker.project --scene land.scene --view game --select "High fall" --play-ticks 45 --shot choices.png --size 1920x1080`.
 
 ## Marks
 
@@ -781,7 +785,11 @@ The picture is `lathe --editor --project Walker.project --select Walker --act "m
 
 While the game plays, the view follows the selected character. A bar along the bottom of its state's box shows how far through its cycle it is; during a fade the state it leaves has one too, growing fainter, and the transition it took is lit. The side shows the parameters as they are at that moment: typing a value, or Set on a trigger, runs `machine_value id= name= value=`, which changes the playing character and not the file. A spread shows the shares the character plays with. The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=art/walker.machine" --view machine --play-ticks 8 --shot machine-live.png --size 1920x1080`.
 
-Add choice on a state that plays one clip lets it [choose between several](#choosing-a-clip). The side then lists its choices in order with what each waits for, and `(playing)` behind the one picked while the game plays. The selected one (`machine_edit path= state= choice=`) can be given another clip, conditions, speed or side, moved up and down, or removed.
+Add choice on a state that plays one clip lets it [choose between several](#choosing-a-clip). The side then lists its choices in order with what each waits for, and `Playing:` before the one picked while the game plays. The selected one (`machine_edit path= state= choice=`) can be given another clip, conditions, speed or side, moved up and down, or removed.
+
+![A landing state's three clips with what each waits for, the hard landing playing](../media/choosing.png)
+
+The picture is `lathe --editor --project Walker.project --scene land.scene --select "High fall" --act "machine_edit path=art/land.machine state=Land choice=1" --view machine --play-ticks 45 --shot choosing.png --size 1920x1080`.
 
 A `.machine` file changed outside the editor is read again when it is saved, and the status line says so. A file that no longer reads shows its problem in the view.
 
