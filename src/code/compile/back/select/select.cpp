@@ -135,11 +135,11 @@ int32_t code::select_register ( select_state& s, int32_t value ) {
 
 	}
 
-	if ( one.op == ir_op::SLOT ) {
+	if ( select_is_place ( one.op ) ) {
 
 		int32_t made = machine_new_register ( *s.into, false );
 
-		select_emit ( s, machine_op::LEA, 8, machine_register ( made, 8 ), machine_slot_memory ( s.slot_of [ value ], 0, 8 ) );
+		select_emit ( s, machine_op::LEA, 8, machine_register ( made, 8 ), select_memory ( s, value, 8 ) );
 
 		return made;
 
@@ -149,12 +149,18 @@ int32_t code::select_register ( select_state& s, int32_t value ) {
 
 }
 
-code::machine_operand code::select_incoming ( int32_t index, uint8_t size ) {
+bool code::select_is_place ( ir_op op ) {
+
+	return op == ir_op::SLOT || op == ir_op::INCOMING || op == ir_op::OUTGOING;
+
+}
+
+code::machine_operand code::select_incoming ( int64_t offset, uint8_t size ) {
 
 	machine_operand made;
 
 	made.kind = machine_kind::MEMORY;
-	made.incoming = index;
+	made.incoming = offset;
 	made.size = size;
 
 	return made;
@@ -186,6 +192,12 @@ code::machine_operand code::select_memory ( select_state& s, int32_t address, ui
 	if ( one.op == ir_op::SLOT )
 		return machine_slot_memory ( s.slot_of [ address ], 0, size );
 
+	if ( one.op == ir_op::INCOMING )
+		return select_incoming ( one.number, size );
+
+	if ( one.op == ir_op::OUTGOING )
+		return machine_memory ( MACHINE_RSP, one.number, size );
+
 	if ( one.op == ir_op::SYMBOL )
 		return machine_symbol_memory ( static_cast < int32_t > ( one.number ), 0, size );
 
@@ -197,7 +209,7 @@ code::machine_operand code::select_memory ( select_state& s, int32_t address, ui
 
 			const ir_instruction& left = s.from->values [ one.a ];
 
-			if ( left.op == ir_op::SLOT || left.op == ir_op::SYMBOL ) {
+			if ( select_is_place ( left.op ) || left.op == ir_op::SYMBOL ) {
 
 				machine_operand inner = select_memory ( s, one.a, size );
 
@@ -359,8 +371,10 @@ void code::select_compare ( select_state& s, const ir_instruction& one, int32_t 
 void code::select_call ( select_state& s, int32_t value ) {
 
 	const ir_instruction& one = s.from->values [ value ];
-	const int32_t integer_registers [ 4 ] = { MACHINE_RCX, MACHINE_RDX, MACHINE_R8, MACHINE_R9 };
+	const machine_rules& rules = s.into->rules;
 	stock::list < int32_t > registers;
+	stock::list < int32_t > targets;
+	machine_places used;
 	uint32_t reads = 0;
 	int32_t callee = -1;
 
@@ -370,11 +384,16 @@ void code::select_call ( select_state& s, int32_t value ) {
 	if ( ( one.flags & IR_DIRECT ) == 0 )
 		callee = select_register ( s, one.a );
 
-	for ( int32_t i = 4; i < one.count; i++ ) {
+	for ( int32_t i = 0; i < one.count; i++ ) {
 
 		ir_type type = s.from->values [ s.from->operands [ one.first + i ] ].type;
 		uint8_t size = select_size ( type );
-		machine_operand place = machine_memory ( MACHINE_RSP, 32 + 8 * ( i - 4 ), size );
+		machine_operand place = machine_memory ( MACHINE_RSP, rules.shadow + 8 * used.stacked, size );
+
+		targets.push ( machine_next_place ( rules, used, select_float ( type ) ) );
+
+		if ( targets [ i ] >= 0 )
+			continue;
 
 		if ( select_float ( type ) )
 			select_emit ( s, type == ir_type::F32 ? machine_op::MOVSS : machine_op::MOVSD, size, place, machine_register ( registers [ i ], size ) );
@@ -383,13 +402,23 @@ void code::select_call ( select_state& s, int32_t value ) {
 
 	}
 
-	for ( int32_t i = 0; i < one.count && i < 4; i++ ) {
+	for ( int32_t i = 0; i < one.count; i++ ) {
 
 		ir_type type = s.from->values [ s.from->operands [ one.first + i ] ].type;
-		int32_t target = select_float ( type ) ? MACHINE_XMM0 + i : integer_registers [ i ];
+		int32_t target = targets [ i ];
+
+		if ( target < 0 )
+			continue;
 
 		select_emit ( s, machine_op::COPY, select_float ( type ) ? 16 : 8, machine_register ( target, select_float ( type ) ? 16 : 8 ), machine_register ( registers [ i ], select_float ( type ) ? 16 : 8 ) );
 		reads |= 1u << target;
+
+	}
+
+	if ( one.flags & IR_COUNTED ) {
+
+		select_emit ( s, machine_op::MOV, 4, machine_register ( MACHINE_RAX, 4 ), machine_immediate ( used.floats, 4 ) );
+		reads |= 1u << MACHINE_RAX;
 
 	}
 
@@ -397,17 +426,17 @@ void code::select_call ( select_state& s, int32_t value ) {
 
 	call.condition = ( one.flags & IR_DIRECT ) ? 1 : 0;
 	call.reads = reads;
-	call.clobbers = MACHINE_VOLATILE_MASK;
+	call.clobbers = rules.volatiles;
 	call.unwind = ( one.flags & IR_INVOKE ) ? s.first_block [ static_cast < int32_t > ( one.extra ) ] : -1;
 	s.into->calls = true;
 
-	int32_t outgoing = 32 + 8 * ( one.count > 4 ? one.count - 4 : 0 );
+	int64_t outgoing = rules.shadow + 8 * used.stacked;
 
 	if ( outgoing > s.into->outgoing )
 		s.into->outgoing = outgoing;
 
 	if ( one.flags & IR_WIDE )
-		select_emit ( s, machine_op::MOVAPS, 16, select_memory ( s, one.c, 16 ), machine_register ( MACHINE_XMM0, 16 ) );
+		select_wide ( s, one.flags, one.c, false, reads );
 
 	if ( one.type == ir_type::NONE )
 		return;
@@ -657,6 +686,8 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 		case ir_op::SYMBOL:
 		case ir_op::PARAMETER:
 		case ir_op::SLOT:
+		case ir_op::INCOMING:
+		case ir_op::OUTGOING:
 
 			return;
 
@@ -1133,8 +1164,7 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 
 			if ( one.flags & IR_WIDE ) {
 
-				select_emit ( s, machine_op::MOVAPS, 16, machine_register ( MACHINE_XMM0, 16 ), select_memory ( s, one.a, 16 ) );
-				reads = 1u << MACHINE_XMM0;
+				select_wide ( s, one.flags, one.a, true, reads );
 
 			} else if ( one.a >= 0 ) {
 
@@ -1258,7 +1288,7 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 
 		case ir_op::REST_ADDRESS:
 
-			select_emit ( s, machine_op::LEA, 8, machine_register ( select_vreg ( s, value ), 8 ), select_incoming ( s.from->parameters.count ( ), 8 ) );
+			select_emit ( s, machine_op::LEA, 8, machine_register ( select_vreg ( s, value ), 8 ), s.rest_slot >= 0 ? machine_slot_memory ( s.rest_slot, 0, 8 ) : select_incoming ( 8 * s.from->parameters.count ( ), 8 ) );
 
 			return;
 
@@ -1456,6 +1486,112 @@ void code::select_phis ( select_state& s ) {
 
 }
 
+void code::select_arguments ( select_state& s ) {
+
+	const ir_function& from = *s.from;
+	const machine_rules& rules = s.into->rules;
+	stock::list < int32_t > registers;
+	stock::list < int64_t > offsets;
+	machine_places used;
+	bool takes_rest = false;
+
+	for ( ir_type type : from.parameters ) {
+
+		offsets.push ( rules.by_position ? 8 * used.given : 8 * used.stacked );
+		registers.push ( machine_next_place ( rules, used, select_float ( type ) ) );
+
+	}
+
+	for ( const ir_instruction& one : from.values )
+		takes_rest = takes_rest || one.op == ir_op::REST_ADDRESS;
+
+	if ( takes_rest )
+		select_rest ( s, used );
+
+	for ( int32_t v = 0; v < from.values.count ( ); v++ ) {
+
+		const ir_instruction& one = from.values [ v ];
+
+		if ( one.op != ir_op::PARAMETER )
+			continue;
+
+		int32_t index = static_cast < int32_t > ( one.number );
+		bool is_float = select_float ( one.type );
+		int32_t made = select_vreg ( s, v );
+		uint8_t size = select_size ( one.type );
+		uint8_t whole = is_float ? 16 : 8;
+
+		if ( registers [ index ] >= 0 ) {
+
+			select_emit ( s, machine_op::COPY, whole, machine_register ( made, whole ), machine_register ( registers [ index ], whole ) );
+
+			continue;
+
+		}
+
+		machine_operand place = select_incoming ( offsets [ index ], size );
+
+		if ( is_float )
+			select_emit ( s, one.type == ir_type::F32 ? machine_op::MOVSS : machine_op::MOVSD, size, machine_register ( made, size ), place );
+		else if ( size < 4 )
+			select_emit ( s, machine_op::MOVZX, 4, machine_register ( made, 4 ), place );
+		else
+			select_emit ( s, machine_op::MOV, size, machine_register ( made, size ), place );
+
+	}
+
+}
+
+void code::select_rest ( select_state& s, const machine_places& named ) {
+
+	const machine_rules& rules = s.into->rules;
+
+	if ( rules.by_position ) {
+
+		for ( int32_t i = named.given; i < rules.integer_count; i++ )
+			select_emit ( s, machine_op::MOV, 8, select_incoming ( 8 * i, 8 ), machine_register ( rules.integers [ i ], 8 ) );
+
+		return;
+
+	}
+
+	machine_slot& area = s.into->slots.emplace ( );
+
+	area.size = 8 * rules.integer_count + 16 * rules.float_count;
+	area.align = 16;
+	s.rest_slot = s.into->slots.count ( ) - 1;
+
+	for ( int32_t i = named.integers; i < rules.integer_count; i++ )
+		select_emit ( s, machine_op::MOV, 8, machine_slot_memory ( s.rest_slot, 8 * i, 8 ), machine_register ( rules.integers [ i ], 8 ) );
+
+	for ( int32_t i = named.floats; i < rules.float_count; i++ )
+		select_emit ( s, machine_op::MOVAPS, 16, machine_slot_memory ( s.rest_slot, 8 * rules.integer_count + 16 * i, 16 ), machine_register ( MACHINE_XMM0 + i, 16 ) );
+
+}
+
+void code::select_wide ( select_state& s, uint16_t flags, int32_t address, bool returning, uint32_t& reads ) {
+
+	machine_operand place = select_memory ( s, address, 16 );
+
+	auto move = [ & ] ( machine_op op, uint8_t size, int32_t reg ) {
+
+		place.size = size;
+		select_emit ( s, op, size, returning ? machine_register ( reg, size ) : place, returning ? place : machine_register ( reg, size ) );
+		reads |= 1u << reg;
+
+	};
+
+	if ( s.into->rules.by_position )
+		return move ( machine_op::MOVAPS, 16, MACHINE_XMM0 );
+
+	bool low = ( flags & IR_LOW_FLOAT ) != 0;
+	bool high = ( flags & IR_HIGH_FLOAT ) != 0;
+
+	move ( low ? machine_op::MOVSD : machine_op::MOV, 8, low ? MACHINE_XMM0 : MACHINE_RAX );
+	place.value += 8;
+	move ( high ? machine_op::MOVSD : machine_op::MOV, 8, high ? ( low ? MACHINE_XMM0 + 1 : MACHINE_XMM0 ) : ( low ? MACHINE_RAX : MACHINE_RDX ) );
+
+}
 bool code::select_function ( ir_module& module, int32_t function_index, machine_function& out, stock::writer& why ) {
 
 	select_state s;
@@ -1472,12 +1608,16 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 	s.last_block.fill ( from.blocks.count ( ), -1 );
 	s.terminator.fill ( from.blocks.count ( ), -1 );
 	ssa_uses ( from, s.uses );
+	out.rules = machine_rules_of ( module.system );
 	out.parameters = from.parameters.count ( );
 	out.listings = from.listings.data ( );
 
 	for ( int32_t v = 0; v < from.values.count ( ); v++ ) {
 
 		const ir_instruction& one = from.values [ v ];
+
+		if ( one.op == ir_op::OUTGOING && one.extra > out.outgoing )
+			out.outgoing = one.extra;
 
 		if ( one.op != ir_op::SLOT )
 			continue;
@@ -1522,48 +1662,7 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 
 	s.current = s.first_block [ from.entry ];
 
-	const int32_t integer_registers [ 4 ] = { MACHINE_RCX, MACHINE_RDX, MACHINE_R8, MACHINE_R9 };
-
-	bool takes_rest = false;
-
-	for ( const ir_instruction& one : from.values )
-		takes_rest = takes_rest || one.op == ir_op::REST_ADDRESS;
-
-	for ( int32_t i = from.parameters.count ( ); i < 4 && takes_rest; i++ )
-		select_emit ( s, machine_op::MOV, 8, select_incoming ( i, 8 ), machine_register ( integer_registers [ i ], 8 ) );
-
-	for ( int32_t v = 0; v < from.values.count ( ); v++ ) {
-
-		const ir_instruction& one = from.values [ v ];
-
-		if ( one.op != ir_op::PARAMETER )
-			continue;
-
-		int32_t index = static_cast < int32_t > ( one.number );
-		bool is_float = select_float ( one.type );
-		int32_t made = select_vreg ( s, v );
-		uint8_t size = select_size ( one.type );
-
-		if ( index < 4 ) {
-
-			int32_t source = is_float ? MACHINE_XMM0 + index : integer_registers [ index ];
-
-			select_emit ( s, machine_op::COPY, is_float ? 16 : 8, machine_register ( made, is_float ? 16 : 8 ), machine_register ( source, is_float ? 16 : 8 ) );
-
-			continue;
-
-		}
-
-		machine_operand place = select_incoming ( index, size );
-
-		if ( is_float )
-			select_emit ( s, one.type == ir_type::F32 ? machine_op::MOVSS : machine_op::MOVSD, size, machine_register ( made, size ), place );
-		else if ( size < 4 )
-			select_emit ( s, machine_op::MOVZX, 4, machine_register ( made, 4 ), place );
-		else
-			select_emit ( s, machine_op::MOV, size, machine_register ( made, size ), place );
-
-	}
+	select_arguments ( s );
 
 	for ( int32_t b : order ) {
 

@@ -5,11 +5,11 @@
 constinit const code::library_function code::library_functions [ LIBRARY_COUNT ] = {
 
 	{ "strlen", library_kind::LENGTH, 1 },
-	{ "wcslen", library_kind::LENGTH, 2 },
+	{ "wcslen", library_kind::LENGTH, LIBRARY_WIDE },
 	{ "memcmp", library_kind::COMPARE, 1 },
-	{ "wmemcmp", library_kind::COMPARE, 2 },
+	{ "wmemcmp", library_kind::COMPARE, LIBRARY_WIDE },
 	{ "memchr", library_kind::FIND, 1 },
-	{ "wmemchr", library_kind::FIND, 2 },
+	{ "wmemchr", library_kind::FIND, LIBRARY_WIDE },
 	{ "memcpy", library_kind::COPY, 1 },
 	{ "memmove", library_kind::COPY, 1 },
 	{ "memset", library_kind::FILL, 1 },
@@ -36,7 +36,7 @@ bool code::library_call ( evaluate_state& s, int32_t symbol, const evaluate_valu
 			continue;
 
 		if ( called.kind < library_kind::FLOOR )
-			return library_memory ( s, called, given, result );
+			return library_memory ( s, called.kind, called.width != LIBRARY_WIDE ? called.width : s.module->system == os::system_kind::WINDOWS ? 2 : 4, given, result );
 
 		ir_type type = called.width == 4 ? ir_type::F32 : ir_type::F64;
 
@@ -50,34 +50,40 @@ bool code::library_call ( evaluate_state& s, int32_t symbol, const evaluate_valu
 
 }
 
-bool code::library_letter ( evaluate_state& s, const evaluate_value& from, int64_t index, int32_t width, uint64_t& letter ) {
+int64_t code::library_narrow ( int64_t value, int32_t width ) {
+
+	return width == 4 ? static_cast < int32_t > ( value ) : value & ( width == 1 ? 0xFF : 0xFFFF );
+
+}
+
+bool code::library_letter ( evaluate_state& s, const evaluate_value& from, int64_t index, int32_t width, int64_t& letter ) {
 
 	evaluate_value at = from;
 	evaluate_value found;
-	ir_type type = width == 1 ? ir_type::I8 : ir_type::I16;
+	ir_type type = width == 1 ? ir_type::I8 : width == 2 ? ir_type::I16 : ir_type::I32;
 
 	at.bits += index * width;
 
 	if ( !evaluate_step ( s ) || !evaluate_load ( s, at, type, found ) )
 		return false;
 
-	letter = static_cast < uint64_t > ( found.bits ) & ( width == 1 ? 0xFFu : 0xFFFFu );
+	letter = library_narrow ( found.bits, width );
 
 	return true;
 
 }
 
-bool code::library_memory ( evaluate_state& s, const library_function& called, const evaluate_value* given, evaluate_value& result ) {
+bool code::library_memory ( evaluate_state& s, library_kind kind, int32_t width, const evaluate_value* given, evaluate_value& result ) {
 
-	uint64_t letter = 0;
-	uint64_t other = 0;
-	int64_t count = called.kind == library_kind::LENGTH ? 0 : given [ 2 ].bits;
+	int64_t letter = 0;
+	int64_t other = 0;
+	int64_t count = kind == library_kind::LENGTH ? 0 : given [ 2 ].bits;
 
-	switch ( called.kind ) {
+	switch ( kind ) {
 
 		case library_kind::LENGTH:
 
-			for ( ; library_letter ( s, given [ 0 ], count, called.width, letter ); count++ ) {
+			for ( ; library_letter ( s, given [ 0 ], count, width, letter ); count++ ) {
 
 				if ( letter != 0 )
 					continue;
@@ -93,7 +99,7 @@ bool code::library_memory ( evaluate_state& s, const library_function& called, c
 		case library_kind::COMPARE:
 
 			for ( int64_t i = 0; i < count && letter == other; i++ )
-				if ( !library_letter ( s, given [ 0 ], i, called.width, letter ) || !library_letter ( s, given [ 1 ], i, called.width, other ) )
+				if ( !library_letter ( s, given [ 0 ], i, width, letter ) || !library_letter ( s, given [ 1 ], i, width, other ) )
 					return false;
 
 			result.bits = letter < other ? -1 : letter > other ? 1 : 0;
@@ -102,18 +108,18 @@ bool code::library_memory ( evaluate_state& s, const library_function& called, c
 
 		case library_kind::FIND:
 
-			other = static_cast < uint64_t > ( given [ 1 ].bits ) & ( called.width == 1 ? 0xFFu : 0xFFFFu );
+			other = library_narrow ( given [ 1 ].bits, width );
 
 			for ( int64_t i = 0; i < count; i++ ) {
 
-				if ( !library_letter ( s, given [ 0 ], i, called.width, letter ) )
+				if ( !library_letter ( s, given [ 0 ], i, width, letter ) )
 					return false;
 
 				if ( letter != other )
 					continue;
 
 				result = given [ 0 ];
-				result.bits += i * called.width;
+				result.bits += i * width;
 
 				return true;
 

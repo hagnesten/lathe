@@ -26,7 +26,7 @@ namespace code {
 
 	int32_t lower_flag ( translation& t );
 
-	bool lower_place_slot ( translation& t, int32_t slot, int32_t address );
+	bool lower_place_slot ( translation& t, int32_t slot, int32_t address, int64_t room );
 
 	int32_t lower_load ( translation& t, ir_type type, int32_t address );
 

@@ -111,6 +111,7 @@ code::operand code::expressions_number ( translation& t ) {
 	}
 
 	uint64_t value = form.value;
+	uint64_t most_long = t.types.long_size == 8 ? 0x7FFFFFFFFFFFFFFFull : 0x7FFFFFFFull;
 	bool decimal = form.base == 10;
 	type_kind kind = type_kind::INT;
 
@@ -124,15 +125,23 @@ code::operand code::expressions_number ( translation& t ) {
 
 	} else if ( is_unsigned ) {
 
-		kind = value <= 0xFFFFFFFFull ? ( longs == 1 ? type_kind::ULONG : type_kind::UINT ) : type_kind::ULLONG;
+		kind = longs == 0 && value <= 0xFFFFFFFFull ? type_kind::UINT : value <= most_long * 2 + 1 ? type_kind::ULONG : type_kind::ULLONG;
 
-	} else if ( value <= 0x7FFFFFFFull ) {
+	} else if ( longs == 0 && value <= 0x7FFFFFFFull ) {
 
-		kind = longs == 1 ? type_kind::LONG : type_kind::INT;
+		kind = type_kind::INT;
 
-	} else if ( !decimal && value <= 0xFFFFFFFFull ) {
+	} else if ( longs == 0 && !decimal && value <= 0xFFFFFFFFull ) {
 
-		kind = longs == 1 ? type_kind::ULONG : type_kind::UINT;
+		kind = type_kind::UINT;
+
+	} else if ( value <= most_long ) {
+
+		kind = type_kind::LONG;
+
+	} else if ( !decimal && value <= most_long * 2 + 1 ) {
+
+		kind = type_kind::ULONG;
 
 	} else if ( value <= 0x7FFFFFFFFFFFFFFFull ) {
 
@@ -206,7 +215,7 @@ code::operand code::expressions_character ( translation& t ) {
 
 code::operand code::expressions_text ( translation& t, const char* bytes, int32_t size, type_kind kind, int32_t place ) {
 
-	int32_t unit = types_builtin_size ( kind );
+	int32_t unit = types_builtin_size ( t.types, types_builtin ( kind ) );
 	int32_t symbol = expressions_string_symbol ( t, bytes, size, unit );
 	operand made;
 
@@ -328,7 +337,7 @@ code::operand code::expressions_wide_string ( translation& t, literal_encoding e
 
 	points.push ( 0 );
 
-	if ( !literals_encode ( points, encoding, bytes ) ) {
+	if ( !literals_encode ( points, encoding, t.types.wide_size, bytes ) ) {
 
 		read_problem ( t, place, "this string holds a character beyond U+10FFFF" );
 

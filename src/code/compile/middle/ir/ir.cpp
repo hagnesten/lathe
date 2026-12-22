@@ -36,7 +36,7 @@ const char* code::ir_type_name ( ir_type type ) {
 
 const char* code::ir_op_name ( ir_op op ) {
 
-	const char* names [ static_cast < int32_t > ( ir_op::COUNT ) ] = { "nop", "constant", "symbol", "parameter", "slot", "load", "store", "copy_memory", "zero_memory", "add", "sub", "mul", "div_s", "div_u", "rem_s", "rem_u", "and", "or", "xor", "shl", "shr_u", "shr_s", "neg", "not", "fadd", "fsub", "fmul", "fdiv", "fneg", "fsqrt", "eq", "ne", "lt_s", "le_s", "gt_s", "ge_s", "lt_u", "le_u", "gt_u", "ge_u", "feq", "fne", "flt", "fle", "fgt", "fge", "extend_s", "extend_u", "truncate", "int_to_float_s", "int_to_float_u", "float_to_int_s", "float_to_int_u", "float_widen", "float_narrow", "bits", "select", "call", "phi", "copy", "jump", "branch", "return", "trap", "atomic_cas", "atomic_swap", "atomic_add", "pause", "fence", "segment_load", "thread_address", "mul_high_s", "mul_high_u", "count_leading", "count_trailing", "count_ones", "reverse_bytes", "reverse_bits", "rest_address", "listing", "evaluating" };
+	const char* names [ static_cast < int32_t > ( ir_op::COUNT ) ] = { "nop", "constant", "symbol", "parameter", "slot", "load", "store", "copy_memory", "zero_memory", "add", "sub", "mul", "div_s", "div_u", "rem_s", "rem_u", "and", "or", "xor", "shl", "shr_u", "shr_s", "neg", "not", "fadd", "fsub", "fmul", "fdiv", "fneg", "fsqrt", "eq", "ne", "lt_s", "le_s", "gt_s", "ge_s", "lt_u", "le_u", "gt_u", "ge_u", "feq", "fne", "flt", "fle", "fgt", "fge", "extend_s", "extend_u", "truncate", "int_to_float_s", "int_to_float_u", "float_to_int_s", "float_to_int_u", "float_widen", "float_narrow", "bits", "select", "call", "phi", "copy", "jump", "branch", "return", "trap", "atomic_cas", "atomic_swap", "atomic_add", "pause", "fence", "segment_load", "thread_address", "mul_high_s", "mul_high_u", "count_leading", "count_trailing", "count_ones", "reverse_bytes", "reverse_bits", "rest_address", "incoming", "outgoing", "listing", "evaluating" };
 	int32_t index = static_cast < int32_t > ( op );
 
 	return index >= 0 && index < static_cast < int32_t > ( ir_op::COUNT ) ? names [ index ] : "?";
@@ -158,7 +158,7 @@ int32_t code::ir_add ( ir_function& into, ir_op op, ir_type type, int32_t a, int
 	made.c = c;
 	into.wide = into.wide || type == ir_type::I128;
 
-	if ( op == ir_op::CONSTANT || op == ir_op::SYMBOL || op == ir_op::PARAMETER || op == ir_op::SLOT ) {
+	if ( op == ir_op::CONSTANT || op == ir_op::SYMBOL || op == ir_op::PARAMETER || op == ir_op::SLOT || op == ir_op::INCOMING || op == ir_op::OUTGOING ) {
 
 		into.values.push ( made );
 
@@ -238,6 +238,27 @@ int32_t code::ir_slot ( ir_function& into, int64_t size, int32_t align ) {
 
 }
 
+int32_t code::ir_incoming ( ir_function& into, int64_t offset ) {
+
+	int32_t made = ir_add ( into, ir_op::INCOMING, ir_type::I64 );
+
+	into.values [ made ].number = offset;
+
+	return made;
+
+}
+
+int32_t code::ir_outgoing ( ir_function& into, int64_t offset, int64_t size ) {
+
+	int32_t made = ir_add ( into, ir_op::OUTGOING, ir_type::I64 );
+
+	into.values [ made ].number = offset;
+	into.values [ made ].extra = size;
+
+	return made;
+
+}
+
 int32_t code::ir_flag ( ir_function& into ) {
 
 	int32_t slot = ir_slot ( into, 1, 1 );
@@ -254,14 +275,14 @@ int32_t code::ir_flag ( ir_function& into ) {
 
 }
 
-bool code::ir_can_place ( const ir_function& from, int32_t slot, int32_t address ) {
+bool code::ir_can_place ( const ir_function& from, int32_t slot, int32_t address, int64_t room ) {
 
 	const ir_instruction& one = from.values [ slot ];
 
 	if ( one.op == ir_op::PHI ) {
 
 		for ( int32_t i = 0; i < one.count; i++ )
-			if ( !ir_can_place ( from, from.operands [ one.first + i * 2 + 1 ], address ) )
+			if ( !ir_can_place ( from, from.operands [ one.first + i * 2 + 1 ], address, room ) )
 				return false;
 
 		return true;
@@ -281,7 +302,7 @@ bool code::ir_can_place ( const ir_function& from, int32_t slot, int32_t address
 
 	}
 
-	return one.op == ir_op::SLOT;
+	return one.op == ir_op::SLOT && one.number <= room;
 
 }
 
@@ -471,7 +492,9 @@ void code::ir_return ( ir_function& into, int32_t value ) {
 	if ( !ir_block_open ( into ) )
 		return;
 
-	ir_add ( into, ir_op::RETURN, ir_type::NONE, value );
+	int32_t made = ir_add ( into, ir_op::RETURN, ir_type::NONE, value );
+
+	into.values [ made ].flags = into.returning;
 
 }
 
@@ -600,6 +623,8 @@ void code::ir_write_function ( const ir_module& module, const ir_function& from,
 
 		if ( one.op == ir_op::SLOT )
 			out.add ( "  v" ).number ( v ).add ( " = slot " ).number ( one.number ).add ( " align " ).number ( one.extra ).letter ( '\n' );
+		else if ( one.op == ir_op::INCOMING || one.op == ir_op::OUTGOING )
+			out.add ( "  v" ).number ( v ).add ( " = " ).add ( ir_op_name ( one.op ) ).letter ( ' ' ).number ( one.number ).letter ( '\n' );
 		else if ( one.op == ir_op::PARAMETER )
 			out.add ( "  v" ).number ( v ).add ( " = parameter." ).add ( ir_type_name ( one.type ) ).letter ( ' ' ).number ( one.number ).letter ( '\n' );
 		else if ( one.op == ir_op::SYMBOL )

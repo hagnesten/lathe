@@ -101,7 +101,7 @@ bool code::initialize_is_text ( translation& t, int32_t array, int32_t given ) {
 
 	const type_entry source = types_at ( t.types, types_unqualified ( t.types, given ) );
 
-	return source.kind == type_kind::ARRAY && types_builtin_size ( types_kind ( t.types, types_unqualified ( t.types, source.base ) ) ) == types_builtin_size ( element );
+	return source.kind == type_kind::ARRAY && types_builtin_size ( t.types, source.base ) == types_builtin_size ( t.types, one.base );
 
 }
 
@@ -346,7 +346,7 @@ void code::initialize_copy_vbases ( translation& t, int32_t to, const operand& s
 
 bool code::initialize_in_place ( translation& t, int32_t to, const operand& from ) {
 
-	if ( !from.fresh || !lower_place_slot ( t, from.value, to ) )
+	if ( !from.fresh || !lower_place_slot ( t, from.value, to, scopes_size ( t, from.type ) ) )
 		return false;
 
 	cleanup_release ( t, from.value );
@@ -1618,7 +1618,7 @@ int64_t code::initialize_unsized_length ( translation& t ) {
 		length = 1;
 
 		for ( int32_t k = t.at + 1; k < t.token_count && t.tokens [ k ].kind == token_kind::STRING; k++ )
-			length += literals_units ( t.tokens [ k ].letters, t.tokens [ k ].size, encoding );
+			length += literals_units ( t.tokens [ k ].letters, t.tokens [ k ].size, encoding, t.types.wide_size );
 
 	}
 

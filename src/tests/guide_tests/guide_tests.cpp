@@ -54,7 +54,7 @@ void tests::class_arguments_come_from_constructors ( check& report ) {
 
 	language_runs ( R"(
 		alignas ( 16 ) char heap [ 64 ];
-		void* operator new ( unsigned long long ) { return heap; }
+		void* operator new ( decltype ( sizeof ( 0 ) ) ) { return heap; }
 		void operator delete ( void* ) noexcept { }
 		int calls = 0;
 		template < class work > struct later { work run; explicit later ( work given ) : run ( given ) { } ~later ( ) { run ( ); } };

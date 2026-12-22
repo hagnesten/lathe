@@ -97,7 +97,7 @@ code::operand code::expressions_logical ( translation& t, bool is_and, const ope
 
 int64_t code::expressions_fold ( translation& t, ir_op op, int64_t a, int64_t b, int32_t type, int32_t place ) {
 
-	bool wide = types_builtin_size ( types_kind ( t.types, type ) ) == 8;
+	bool wide = types_builtin_size ( t.types, type ) == 8;
 	uint64_t ua = static_cast < uint64_t > ( a );
 	uint64_t ub = static_cast < uint64_t > ( b );
 	int32_t bits = wide ? 64 : 32;
@@ -217,7 +217,7 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 			operand made;
 
 			made.kind = operand_kind::VALUE;
-			made.type = types_builtin ( type_kind::LLONG );
+			made.type = types_distance_type ( t.types );
 			made.value = size > 1 ? lower_add ( t, ir_op::DIV_S, ir_type::I64, difference, lower_constant ( t, ir_type::I64, size ) ) : difference;
 
 			return made;
@@ -458,7 +458,7 @@ code::operand code::expressions_compare ( translation& t, uint32_t mark, const o
 			uint64_t ux = static_cast < uint64_t > ( x );
 			uint64_t uy = static_cast < uint64_t > ( y );
 
-			if ( types_builtin_size ( types_kind ( t.types, common ) ) == 4 && !is_signed ) {
+			if ( types_builtin_size ( t.types, common ) == 4 && !is_signed ) {
 
 				ux = static_cast < uint32_t > ( ux );
 				uy = static_cast < uint32_t > ( uy );

@@ -189,7 +189,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 		int64_t wrapped = convert_wrap ( t, next, underlying );
 
-		if ( fixed && wrapped != next && !( !types_is_signed ( t.types, underlying ) && types_builtin_size ( types_kind ( t.types, underlying ) ) == 8 ) )
+		if ( fixed && wrapped != next && !( !types_is_signed ( t.types, underlying ) && types_builtin_size ( t.types, underlying ) == 8 ) )
 			read_problem ( t, named_place, "this value does not fit the enum's base type" );
 
 		int32_t member = scopes_declare ( t, members, named, symbol_kind::ENUMERATOR );

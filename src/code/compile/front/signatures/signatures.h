@@ -20,7 +20,7 @@ namespace code {
 
 	void signatures_qualifiers ( uint8_t qualifiers, stock::writer& out );
 
-	void signatures_character ( type_kind kind, int64_t value, stock::writer& out );
+	void signatures_character ( const type_table& table, type_kind kind, int64_t value, stock::writer& out );
 
 	void signatures_digits ( bool negatives, int64_t value, stock::writer& out );
 

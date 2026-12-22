@@ -41,7 +41,7 @@ code::operand code::expressions_sizeof ( translation& t ) {
 		if ( found < 0 || ( t.symbols [ found ].kind != symbol_kind::PACK && t.symbols [ found ].kind != symbol_kind::PARAMETER_PACK ) ) {
 
 			if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::PARAM )
-				return convert_constant ( types_builtin ( type_kind::ULLONG ), 0 );
+				return convert_constant ( types_size_type ( t.types ), 0 );
 
 			read_problem ( t, name_place, "sizeof... needs a parameter pack" );
 
@@ -49,7 +49,7 @@ code::operand code::expressions_sizeof ( translation& t ) {
 
 		}
 
-		return convert_constant ( types_builtin ( type_kind::ULLONG ), t.symbols [ found ].count );
+		return convert_constant ( types_size_type ( t.types ), t.symbols [ found ].count );
 
 	}
 
@@ -88,7 +88,7 @@ code::operand code::expressions_sizeof ( translation& t ) {
 	}
 
 	if ( types_is_dependent ( t.types, type ) )
-		return convert_constant ( types_builtin ( type_kind::ULLONG ), 1 );
+		return convert_constant ( types_size_type ( t.types ), 1 );
 
 	type = types_referred ( t.types, type );
 
@@ -105,7 +105,7 @@ code::operand code::expressions_sizeof ( translation& t ) {
 
 	}
 
-	return convert_constant ( types_builtin ( type_kind::ULLONG ), size );
+	return convert_constant ( types_size_type ( t.types ), size );
 
 }
 
@@ -340,7 +340,7 @@ code::operand code::expressions_offset_of ( translation& t, int32_t place ) {
 
 	} while ( read_take_mark ( t, "." ) );
 
-	return convert_constant ( types_builtin ( type_kind::ULLONG ), offset );
+	return convert_constant ( types_size_type ( t.types ), offset );
 
 }
 
@@ -353,7 +353,7 @@ code::operand code::expressions_bits ( translation& t, const supplied_function& 
 	if ( expressions_is_bad ( value ) )
 		return value;
 
-	int32_t unused = 32 - types_builtin_size ( supplied_letter ( called.shape [ 1 ] ) ) * 8;
+	int32_t unused = 32 - types_builtin_size ( t.types, type ) * 8;
 	ir_type width = unused < 0 ? ir_type::I64 : ir_type::I32;
 	int64_t number = 0;
 

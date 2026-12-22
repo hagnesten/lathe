@@ -67,7 +67,7 @@ int64_t code::convert_wrap ( const translation& t, int64_t value, int32_t type )
 	if ( kind == type_kind::BOOL )
 		return value != 0 ? 1 : 0;
 
-	int32_t size = types_builtin_size ( kind );
+	int32_t size = types_builtin_size ( t.types, type );
 	bool is_signed = types_is_signed ( t.types, type );
 
 	if ( size == 1 )
@@ -168,7 +168,7 @@ int32_t code::convert_common ( translation& t, int32_t a, int32_t b ) {
 	if ( unsigned_rank >= signed_rank )
 		return unsigned_type;
 
-	if ( types_builtin_size ( types_kind ( t.types, signed_type ) ) > types_builtin_size ( types_kind ( t.types, unsigned_type ) ) )
+	if ( types_builtin_size ( t.types, signed_type ) > types_builtin_size ( t.types, unsigned_type ) )
 		return signed_type;
 
 	switch ( types_kind ( t.types, signed_type ) ) {
@@ -318,7 +318,7 @@ double code::convert_float_value ( const translation& t, const operand& from ) {
 	if ( types_is_floating ( t.types, from.type ) )
 		return from.real;
 
-	if ( !types_is_signed ( t.types, from.type ) && types_builtin_size ( types_kind ( t.types, from.type ) ) == 8 )
+	if ( !types_is_signed ( t.types, from.type ) && types_builtin_size ( t.types, from.type ) == 8 )
 		return static_cast < double > ( static_cast < uint64_t > ( from.number ) );
 
 	return static_cast < double > ( from.number );
@@ -370,8 +370,8 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 	bool to_float = types_is_floating ( t.types, target );
 	bool from_signed = types_is_signed ( t.types, from.type );
 	bool to_signed = types_is_signed ( t.types, target );
-	int32_t from_size = types_builtin_size ( types_kind ( t.types, from.type ) );
-	int32_t to_size = types_builtin_size ( to_kind );
+	int32_t from_size = types_builtin_size ( t.types, from.type );
+	int32_t to_size = types_builtin_size ( t.types, target );
 
 	if ( types_kind ( t.types, from.type ) == type_kind::ENUM ) {
 
@@ -379,7 +379,7 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 		int32_t under = one.entity >= 0 ? t.enums [ one.entity ].underlying : types_builtin ( type_kind::INT );
 
 		from_signed = types_is_signed ( t.types, under );
-		from_size = types_builtin_size ( types_kind ( t.types, under ) );
+		from_size = types_builtin_size ( t.types, under );
 
 	}
 
@@ -389,7 +389,7 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 		int32_t under = one.entity >= 0 ? t.enums [ one.entity ].underlying : types_builtin ( type_kind::INT );
 
 		to_signed = types_is_signed ( t.types, under );
-		to_size = types_builtin_size ( types_kind ( t.types, under ) );
+		to_size = types_builtin_size ( t.types, under );
 
 	}
 

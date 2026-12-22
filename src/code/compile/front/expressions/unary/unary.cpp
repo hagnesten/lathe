@@ -364,7 +364,7 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 
 	}
 
-	bool outgrows = types_builtin_size ( types_kind ( t.types, type ) ) == 16 && promoted.number == LATHE_INT64_LEAST;
+	bool outgrows = types_builtin_size ( t.types, type ) == 16 && promoted.number == LATHE_INT64_LEAST;
 
 	if ( promoted.kind == operand_kind::CONSTANT && !outgrows ) {
 

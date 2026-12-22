@@ -138,6 +138,7 @@
     <ClCompile Include="src\code\compile\front\outside\outside.cpp" />
     <ClCompile Include="src\code\compile\front\overloads\overloads.cpp" />
     <ClCompile Include="src\code\compile\front\padding\padding.cpp" />
+    <ClCompile Include="src\code\compile\front\passing\passing.cpp" />
     <ClCompile Include="src\code\compile\front\possible\possible.cpp" />
     <ClCompile Include="src\code\compile\front\qualify\qualify.cpp" />
     <ClCompile Include="src\code\compile\front\reader\reader.cpp" />
@@ -718,6 +719,7 @@
     <ClCompile Include="src\tests\budget_tests\budget_tests.cpp" />
     <ClCompile Include="src\tests\build_tests\build_tests.cpp" />
     <ClCompile Include="src\tests\building_tests\building_tests.cpp" />
+    <ClCompile Include="src\tests\calling_tests\calling_tests.cpp" />
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
     <ClCompile Include="src\tests\choices_tests\choices_tests.cpp" />
@@ -1260,6 +1262,7 @@
     <ClInclude Include="src\code\compile\front\outside\outside.h" />
     <ClInclude Include="src\code\compile\front\overloads\overloads.h" />
     <ClInclude Include="src\code\compile\front\padding\padding.h" />
+    <ClInclude Include="src\code\compile\front\passing\passing.h" />
     <ClInclude Include="src\code\compile\front\possible\possible.h" />
     <ClInclude Include="src\code\compile\front\qualify\qualify.h" />
     <ClInclude Include="src\code\compile\front\reader\reader.h" />
@@ -1878,6 +1881,7 @@
     <ClInclude Include="src\tests\budget_tests\budget_tests.h" />
     <ClInclude Include="src\tests\build_tests\build_tests.h" />
     <ClInclude Include="src\tests\building_tests\building_tests.h" />
+    <ClInclude Include="src\tests\calling_tests\calling_tests.h" />
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
     <ClInclude Include="src\tests\choices_tests\choices_tests.h" />

@@ -679,13 +679,30 @@ void code::evaluate_release ( evaluate_state& s, const ir_function& from, const 
 
 }
 
+int32_t code::evaluate_outgoing ( evaluate_state& s, const ir_function& from ) {
+
+	int64_t size = 0;
+
+	for ( const ir_instruction& one : from.values )
+		if ( one.op == ir_op::OUTGOING && one.extra > size )
+			size = one.extra;
+
+	return size > 0 ? evaluate_region_add ( s, size, true ) : -1;
+
+}
+
 bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const evaluate_value* arguments, int32_t count, evaluate_value& result ) {
 
 	if ( s.depth >= EVALUATE_MOST_DEPTH )
 		return evaluate_fail ( s, "calls deeper than 400 levels" );
 
+	int32_t incoming = s.handed;
+
+	s.handed = -1;
 	s.depth++;
 	wide_split ( *s.module, function_index );
+
+	int32_t outgoing = evaluate_outgoing ( s, s.module->functions [ function_index ] );
 
 	stock::list < evaluate_value > values;
 	int32_t value_count = s.module->functions [ function_index ].values.count ( );
@@ -712,6 +729,11 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 			}
 
 			values [ v ] = arguments [ one.number ];
+
+		} else if ( one.op == ir_op::INCOMING || one.op == ir_op::OUTGOING ) {
+
+			values [ v ].bits = one.number;
+			values [ v ].region = one.op == ir_op::INCOMING ? incoming : outgoing;
 
 		} else if ( one.op == ir_op::SYMBOL ) {
 
@@ -858,8 +880,10 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 					int32_t callee = ( one.flags & IR_DIRECT ) ? static_cast < int32_t > ( one.number ) : values [ one.a ].function;
 					evaluate_value made;
 
+					s.handed = outgoing;
 					fine = one.flags & IR_SUPPLIED ? library_call ( s, callee, passed.data ( ), made ) : callee >= 0 ? evaluate_call ( s, callee, passed.data ( ), passed.count ( ), made ) : evaluate_fail ( s, "calls through a pointer that is not a function" );
 					values [ v ] = made;
+					s.handed = -1;
 
 					if ( fine && ( one.flags & IR_WIDE ) ) {
 
@@ -868,6 +892,8 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 
 						upper.bits += 8;
 						high.bits = made.high;
+						high.region = made.high_region;
+						high.function = made.high_function;
 						fine = evaluate_store ( s, values [ one.c ], ir_type::I64, made ) && evaluate_store ( s, upper, ir_type::I64, high );
 
 					}
@@ -889,10 +915,20 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 						evaluate_load ( s, values [ one.a ], ir_type::I64, result );
 						evaluate_load ( s, upper, ir_type::I64, high );
 						result.high = high.bits;
+						result.high_region = high.region;
+						result.high_function = high.function;
 
 					}
 
 					evaluate_release ( s, s.module->functions [ function_index ], values );
+
+					if ( outgoing >= 0 ) {
+
+						s.bytes -= s.regions [ outgoing ].bytes.count ( );
+						s.regions [ outgoing ] = evaluate_region ( );
+
+					}
+
 					s.depth--;
 
 					return true;

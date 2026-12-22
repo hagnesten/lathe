@@ -59,7 +59,7 @@ void tests::bit_functions_give_known_values ( check& report ) {
 			if ( _BitScanForward64 ( &at, w ) != 1 || at != 46 || _BitScanReverse64 ( &at, w | 1 ) != 1 || at != 46 ) return 2;
 			if ( __popcnt ( u ) != 5 || __popcnt64 ( w - 1 ) != 46 || __popcnt16 ( h ) != 1 ) return 3;
 			if ( __lzcnt ( u ) != 15 || __lzcnt ( none ) != 32 || __lzcnt16 ( h ) != 7 || __lzcnt64 ( w ) != 17 || _tzcnt_u32 ( none ) != 32 || _tzcnt_u64 ( w ) != 46 ) return 4;
-			if ( _bittest ( words, 35 ) != 1 || _bittest ( words, 34 ) != 0 || _bittest ( words + 1, -29 + 32 ) != 1 ) return 5;
+			if ( _bittest ( words, sizeof ( long ) * 8 + 3 ) != 1 || _bittest ( words, sizeof ( long ) * 8 + 2 ) != 0 || _bittest ( words + 1, 3 ) != 1 ) return 5;
 			if ( _rotl ( 0x80000001u + none, 4 ) != 0x18u || _rotr ( u, 8 ) != 0x40000123u || _rotl8 ( static_cast < unsigned char > ( h >> 1 ), 1 ) != 1 || _rotr16 ( h, 9 ) != 0x8000 || _rotl64 ( w, 18 ) != 1 || _rotl ( u, 0 ) != u ) return 6;
 			return __signbitvalue ( -0.0 ) == 1 && __signbitvaluef ( 2.0f ) == 0 ? 0 : 7;
 		}

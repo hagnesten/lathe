@@ -100,6 +100,22 @@ lathe cc @engine.txt -I src -I . -DUNICODE -D_UNICODE -O2 --entry start --window
 
 Errors come back as `file:line:column: error: message`, the exit code is 0 when everything was written, 1 when compiling or linking failed and 2 for a wrong command line.
 
+## Systems
+
+`unit_settings.system` says which system a unit is compiled for. It decides the sizes of types, the predefined macros and the calling rules:
+
+| | Windows | Linux |
+| --- | --- | --- |
+| `long`, `wchar_t` | 4 bytes, 2 bytes unsigned | 8 bytes, 4 bytes signed |
+| `long double` | 8 bytes | 8 bytes, as with `-mlong-double-64`; code that passes one to a library built with 80-bit ones must not be linked |
+| `size_t` | `unsigned long long` | `unsigned long` |
+| Integer and float arguments | The first 4 of either kind in registers | 6 integers and 8 floats in registers |
+| Classes | 1, 2, 4 and 8 bytes in one register, others by address | Up to 16 bytes in two registers, each integer or float by its fields; larger ones on the stack |
+| Classes with a copy constructor or destructor of their own | By address, destroyed by the function called | By address, destroyed by the caller |
+| `__int128` | By address, returned in `xmm0` | In two registers, returned in `rax:rdx` |
+| Arguments after `...` | In order in memory, `va_list` a pointer | Registers saved on entry, `va_list` a record of 24 bytes |
+
+Calls into and out of code built by clang agree on both systems. Files are still written for Windows only.
 ## The linker
 
 `code::link_image ( objects, options, out, report )` links COFF objects already in memory; `code::link_files` reads them from files. Both search the libraries the options and the objects name.

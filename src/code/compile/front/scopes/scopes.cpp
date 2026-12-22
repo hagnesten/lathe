@@ -12,7 +12,7 @@ void code::scopes_start ( translation& t ) {
 	scopes_add ( t, scope_kind::NAMESPACE, -1, -1, -1 );
 
 	const char* names [ 3 ] = { "__builtin_va_list", "__int128_t", "__uint128_t" };
-	int32_t types [ 3 ] = { types_pointer ( t.types, types_builtin ( type_kind::CHAR ) ), types_builtin ( type_kind::INT128 ), types_builtin ( type_kind::UINT128 ) };
+	int32_t types [ 3 ] = { t.module.system == os::system_kind::LINUX ? scopes_rest_list ( t ) : types_pointer ( t.types, types_builtin ( type_kind::CHAR ) ), types_builtin ( type_kind::INT128 ), types_builtin ( type_kind::UINT128 ) };
 
 	for ( int32_t i = 0; i < 3; i++ ) {
 
@@ -21,6 +21,44 @@ void code::scopes_start ( translation& t ) {
 		t.symbols [ made ].type = types [ i ];
 
 	}
+
+}
+
+int32_t code::scopes_rest_list ( translation& t ) {
+
+	const char* names [ 4 ] = { "gp_offset", "fp_offset", "overflow_arg_area", "reg_save_area" };
+	int32_t index = t.records.count ( );
+	int32_t name = names_intern ( t.names, "__va_list_tag" );
+	int32_t members = scopes_add ( t, scope_kind::RECORD, ENTITIES_GLOBAL_SCOPE, name, index );
+	int32_t type = types_record ( t.types, index );
+	record& made = t.records.emplace ( );
+
+	made.name = name;
+	made.scope = ENTITIES_GLOBAL_SCOPE;
+	made.members = members;
+	made.type = type;
+	made.complete = true;
+	made.size = 24;
+	made.nv_size = 24;
+	made.align = 8;
+	made.nv_align = 8;
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		field& one = t.fields.emplace ( );
+		int32_t declared = scopes_declare ( t, members, names_intern ( t.names, names [ i ] ), symbol_kind::FIELD );
+
+		one.name = names_intern ( t.names, names [ i ] );
+		one.type = i < 2 ? types_builtin ( type_kind::UINT ) : types_pointer ( t.types, types_builtin ( type_kind::VOID ) );
+		one.offset = i < 2 ? i * 4 : i * 8 - 8;
+		one.record = index;
+		t.symbols [ declared ].entity = t.fields.count ( ) - 1;
+		t.symbols [ declared ].type = one.type;
+		made.fields.push ( t.fields.count ( ) - 1 );
+
+	}
+
+	return types_array ( t.types, type, 1 );
 
 }
 
@@ -506,7 +544,7 @@ int64_t code::scopes_size ( translation& t, int32_t type ) {
 
 		default:
 
-			return types_builtin_size ( one.kind );
+			return types_builtin_size ( t.types, type );
 
 	}
 
@@ -538,7 +576,7 @@ int32_t code::scopes_align ( translation& t, int32_t type ) {
 
 		default: {
 
-			int32_t size = types_builtin_size ( one.kind );
+			int32_t size = types_builtin_size ( t.types, type );
 
 			return size > 0 ? size : 1;
 

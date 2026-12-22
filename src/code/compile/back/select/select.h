@@ -18,6 +18,7 @@ namespace code {
 		stock::list < int32_t > terminator;
 		stock::list < int32_t > slot_of;
 		stock::list < int32_t > phi_temp;
+		int32_t rest_slot = -1;
 		int32_t current = -1;
 
 	};
@@ -32,7 +33,15 @@ namespace code {
 
 	int32_t select_register ( select_state& s, int32_t value );
 
-	machine_operand select_incoming ( int32_t index, uint8_t size );
+	machine_operand select_incoming ( int64_t offset, uint8_t size );
+
+	bool select_is_place ( ir_op op );
+
+	void select_arguments ( select_state& s );
+
+	void select_rest ( select_state& s, const machine_places& named );
+
+	void select_wide ( select_state& s, uint16_t flags, int32_t address, bool returning, uint32_t& reads );
 
 	machine_operand select_operand ( select_state& s, int32_t value, bool immediate );
 

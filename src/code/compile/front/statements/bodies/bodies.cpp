@@ -41,7 +41,9 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 	calls_check_vector ( t, one.type, member, one.place );
 
-	bool memory = !deduce && calls_memory_result ( t, result, member );
+	bool memory = !deduce && passing_in_memory ( t, result, member );
+	ir_type returned = deduce ? ir_type::NONE : passing_result ( t, result, member );
+	uint16_t returning = deduce ? 0 : passing_result_flags ( t, result );
 	ir_function& made = t.module.functions [ ir ];
 
 	t.module.symbols [ symbol ].function = ir;
@@ -52,33 +54,8 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	made.naked = ( one.flags & FUNCTION_NAKED ) != 0;
 	made.line = t.tokens [ one.body_first >= 0 ? one.body_first : one.place ].line;
 
-	bool hidden = calls_has_vbases ( t, function_index );
-	int32_t hidden_at = -1;
-
-	if ( member )
-		made.parameters.push ( ir_type::I64 );
-
-	if ( hidden && type.variadic ) {
-
-		hidden_at = made.parameters.count ( );
-		made.parameters.push ( ir_type::I32 );
-
-	}
-
-	if ( memory )
-		made.parameters.push ( ir_type::I64 );
-
-	for ( int32_t i = 0; i < type.count; i++ )
-		made.parameters.push ( calls_abi_type ( t, t.types.lists [ type.first + i ] ) );
-
-	if ( hidden && !type.variadic ) {
-
-		hidden_at = made.parameters.count ( );
-		made.parameters.push ( ir_type::I32 );
-
-	}
-
-	made.result = deduce ? ir_type::NONE : calls_result_type ( t, result, member );
+	made.result = returned;
+	made.returning = returning;
 	made.entry = ir_block_add ( made );
 	ir_block_enter ( made, made.entry );
 
@@ -92,31 +69,32 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	here.written_result = result;
 	here.memory_result = memory;
 	here.deduce_result = deduce;
+	here.passed.system = t.module.system;
 	t.emit = index;
 
-	int32_t next = 0;
+	bool linux = t.module.system == os::system_kind::LINUX;
+	bool hidden = calls_has_vbases ( t, function_index );
+
+	if ( memory && linux )
+		t.emissions [ index ].sret = passing_take ( t, passed_shape ( ), true );
 
 	if ( member ) {
 
 		int32_t record_type = t.records [ one.record ].type;
 
-		t.emissions [ index ].this_value = ir_parameter ( t.module.functions [ ir ], 0 );
+		t.emissions [ index ].this_value = passing_take ( t, passed_shape ( ), true );
 		t.emissions [ index ].this_type = types_pointer ( t.types, types_qualified ( t.types, record_type, scopes_object_qualifiers ( one.flags ) & ( TYPES_CONST | TYPES_VOLATILE ) ) );
-		next = 1;
 
 	}
 
 	if ( member && one.this_table >= 0 && one.record >= 0 )
 		t.emissions [ index ].this_value = lower_offset ( t, t.emissions [ index ].this_value, -t.records [ one.record ].table_offsets [ one.this_table ] );
 
-	if ( hidden_at >= 0 )
-		t.emissions [ index ].most_derived = ir_parameter ( t.module.functions [ ir ], hidden_at );
+	if ( hidden && type.variadic )
+		t.emissions [ index ].most_derived = passing_take ( t, passing_flag ( ), true );
 
-	if ( hidden_at == next )
-		next++;
-
-	if ( memory )
-		t.emissions [ index ].sret = ir_parameter ( t.module.functions [ ir ], next++ );
+	if ( memory && !linux )
+		t.emissions [ index ].sret = passing_take ( t, passed_shape ( ), true );
 
 	int32_t scope = scopes_add ( t, scope_kind::PARAMETERS, one.context, -1, function_index );
 
@@ -131,10 +109,13 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 		int32_t name = i < one.parameter_names.count ( ) ? one.parameter_names [ i ] : -1;
 		int32_t parameter_type = one.parameter_types.empty ( ) ? t.types.lists [ type.first + i ] : one.parameter_types [ i ];
-		int32_t value = ir_parameter ( t.module.functions [ ir ], next + i );
 		bool in_pack = declarations_in_pack ( one.packs, i );
+		bool named = name >= 0 || in_pack || closure_self || comparisons_mark ( t, function_index ) != 0;
+		int32_t value = passing_take ( t, passing_shape ( t, t.types.lists [ type.first + i ] ), named || one.made != function_made::WRITTEN );
 
-		if ( name < 0 && !in_pack && !closure_self && comparisons_mark ( t, function_index ) == 0 )
+		t.emissions [ index ].arrived.push ( value );
+
+		if ( !named )
 			continue;
 
 		int32_t variable_index = t.variables.count ( );
@@ -156,24 +137,12 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 		} else if ( types_is_record ( t.types, parameter_type ) ) {
 
-			int64_t size = scopes_size ( t, parameter_type );
+			t.variables [ variable_index ].address = value;
 
-			if ( !calls_by_address ( t, parameter_type ) ) {
+			if ( !linux )
+				cleanup_push ( t, value, parameter_type );
 
-				int32_t slot = lower_slot ( t, size, scopes_align ( t, parameter_type ) );
-
-				lower_store ( t, slot, value );
-				t.variables [ variable_index ].address = slot;
-
-			} else {
-
-				t.variables [ variable_index ].address = value;
-
-			}
-
-			cleanup_push ( t, t.variables [ variable_index ].address, parameter_type );
-
-		} else if ( calls_by_address ( t, parameter_type ) ) {
+		} else if ( passing_by_address ( t, parameter_type ) ) {
 
 			t.variables [ variable_index ].address = value;
 
@@ -207,6 +176,9 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 		t.symbols [ declared ].type = parameter_type;
 
 	}
+
+	if ( hidden && !type.variadic )
+		t.emissions [ index ].most_derived = passing_take ( t, passing_flag ( ), true );
 
 	declarations_show_packs ( t, scope, one.packs, pack_start );
 

@@ -151,11 +151,18 @@ void tests::assembly_reads_and_writes_variables ( check& report ) {
 void tests::naked_functions_hold_only_their_assembly ( check& report ) {
 
 	language_runs ( R"(
+		#ifdef _WIN32
+		#define FIRST "%rcx"
+		#define SECOND "%rdx"
+		#else
+		#define FIRST "%rdi"
+		#define SECOND "%rsi"
+		#endif
 		typedef unsigned long long u64;
 		extern "C" int helper ( int a ) { return a * 3 + 1; }
-		__attribute__ ( ( naked ) ) u64 add ( u64 a, u64 b ) { __asm__ ( "lea (%rcx,%rdx), %rax\n" "ret\n" ); }
+		__attribute__ ( ( naked ) ) u64 add ( u64 a, u64 b ) { __asm__ ( "lea (" FIRST "," SECOND "), %rax\n" "ret\n" ); }
 		__attribute__ ( ( naked ) ) int through ( int a ) { asm ( "sub $40, %rsp; call helper; add $40, %rsp; ret" ); }
-		__attribute__ ( ( naked ) ) u64 total ( u64 n ) { __asm__ ( "xorl %eax, %eax\n1: addq %rcx, %rax\n\tdecq %rcx\n\tjnz 1b\n\tret\n" ); }
+		__attribute__ ( ( naked ) ) u64 total ( u64 n ) { __asm__ ( "xorl %eax, %eax\n1: addq " FIRST ", %rax\n\tdecq " FIRST "\n\tjnz 1b\n\tret\n" ); }
 		int failed ( ) { return add ( 3, 4 ) == 7 && through ( 5 ) == 16 && total ( 100 ) == 5050 ? 0 : 1; }
 	)", "naked functions get no prologue and return by themselves", report );
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "code/compile/front/unit/unit.h"
+#include "code/compile/front/passing/passing.h"
 
 namespace code {
 
@@ -10,7 +10,7 @@ namespace code {
 
 	int32_t calls_resolve ( translation& t, const operand& callee, stock::list < operand >& arguments, int32_t place );
 
-	bool calls_by_address ( translation& t, int32_t type );
+	int32_t calls_forward ( translation& t, int32_t callee, int32_t symbol, int32_t self, int32_t sret );
 
 	int32_t calls_vtable ( translation& t, int32_t record_index );
 
@@ -36,7 +36,7 @@ namespace code {
 
 	int64_t calls_this_offset ( const translation& t, int32_t function_index );
 
-	int32_t calls_pass_rest ( translation& t, const operand& given, int32_t place );
+	void calls_pass_rest ( translation& t, passing_call& call, const operand& given, int32_t place );
 
 	bool calls_bind ( translation& t, int32_t function_index, const operand& given, operand& out, int32_t place );
 
@@ -59,12 +59,6 @@ namespace code {
 	void calls_mangle ( translation& t, int32_t function_index, stock::writer& out );
 
 	void calls_link_name ( translation& t, int32_t function_index, stock::writer& out );
-
-	bool calls_memory_result ( translation& t, int32_t result_type, bool member );
-
-	ir_type calls_abi_type ( translation& t, int32_t type );
-
-	ir_type calls_result_type ( translation& t, int32_t result_type, bool member );
 
 	int32_t calls_named ( translation& t, const operand& overloads, int32_t symbol, int32_t function_type );
 

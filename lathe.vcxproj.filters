@@ -376,6 +376,9 @@
     <Filter Include="src\code\compile\front\padding">
       <UniqueIdentifier>{4E407E2E-2A28-717D-B9E5-BB4ACA9A8DE2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\passing">
+      <UniqueIdentifier>{8E9ED8E4-7CE9-51EB-9BA6-659C34E61430}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\possible">
       <UniqueIdentifier>{B705958F-94CD-E03E-BC25-F188CE09F5ED}</UniqueIdentifier>
     </Filter>
@@ -2521,6 +2524,9 @@
     <Filter Include="src\tests\building_tests">
       <UniqueIdentifier>{83E1C5AB-99A5-9C90-BF7D-6E6AE62C04E6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\calling_tests">
+      <UniqueIdentifier>{090871B4-46B9-E8D3-69E6-079AFCC70D2A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\canvas_tests">
       <UniqueIdentifier>{56F4DBF1-383A-65E9-D95B-492D645215C0}</UniqueIdentifier>
     </Filter>
@@ -4211,6 +4217,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\padding\padding.cpp">
       <Filter>src\code\compile\front\padding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\passing\passing.cpp">
+      <Filter>src\code\compile\front\passing</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\possible\possible.cpp">
       <Filter>src\code\compile\front\possible</Filter>
@@ -5952,6 +5961,9 @@
     <ClCompile Include="src\tests\building_tests\building_tests.cpp">
       <Filter>src\tests\building_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\calling_tests\calling_tests.cpp">
+      <Filter>src\tests\calling_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp">
       <Filter>src\tests\canvas_tests</Filter>
     </ClCompile>
@@ -7573,6 +7585,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\padding\padding.h">
       <Filter>src\code\compile\front\padding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\passing\passing.h">
+      <Filter>src\code\compile\front\passing</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\possible\possible.h">
       <Filter>src\code\compile\front\possible</Filter>
@@ -9427,6 +9442,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\building_tests\building_tests.h">
       <Filter>src\tests\building_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\calling_tests\calling_tests.h">
+      <Filter>src\tests\calling_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h">
       <Filter>src\tests\canvas_tests</Filter>

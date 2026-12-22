@@ -69,7 +69,7 @@ void code::dynamic_implicit ( translation& t ) {
 
 	t.dynamic_declared = true;
 
-	int32_t size = types_builtin ( type_kind::ULLONG );
+	int32_t size = types_size_type ( t.types );
 	int32_t pointer = types_pointer ( t.types, types_builtin ( type_kind::VOID ) );
 	int32_t none = types_builtin ( type_kind::VOID );
 	int32_t one [ 1 ] = { size };
@@ -261,7 +261,7 @@ bool code::dynamic_reserved_placement ( translation& t, int32_t function_index )
 
 int32_t code::dynamic_allocate ( translation& t, int32_t found, int32_t size, int32_t align, stock::list < operand >& placement, int32_t& chosen, int32_t place ) {
 
-	int32_t size_type = types_builtin ( type_kind::ULLONG );
+	int32_t size_type = types_size_type ( t.types );
 	int32_t align_type = align > DYNAMIC_DEFAULT_ALIGN ? dynamic_align_type ( t ) : 0;
 	stock::list < operand > arguments;
 	operand callee;
@@ -548,7 +548,7 @@ code::operand code::dynamic_new ( translation& t, bool global, int32_t place ) {
 	if ( !counted && types_kind ( t.types, type ) == type_kind::ARRAY ) {
 
 		counted = true;
-		count = convert_constant ( types_builtin ( type_kind::ULLONG ), types_at ( t.types, type ).length );
+		count = convert_constant ( types_size_type ( t.types ), types_at ( t.types, type ).length );
 		type = types_at ( t.types, type ).base;
 
 	}
@@ -646,7 +646,7 @@ code::operand code::dynamic_new ( translation& t, bool global, int32_t place ) {
 
 	} else {
 
-		count_value = convert_materialize ( t, convert_to ( t, count, types_builtin ( type_kind::ULLONG ), type_place, false ) );
+		count_value = convert_materialize ( t, convert_to ( t, count, types_size_type ( t.types ), type_place, false ) );
 
 		int32_t over = lower_add ( t, ir_op::GT_U, ir_type::B, count_value, lower_constant ( t, ir_type::I64, static_cast < int64_t > ( limit ) ) );
 		int32_t bytes = lower_add ( t, ir_op::ADD, ir_type::I64, lower_add ( t, ir_op::MUL, ir_type::I64, count_value, lower_constant ( t, ir_type::I64, size ) ), lower_constant ( t, ir_type::I64, cookie ) );
@@ -722,7 +722,7 @@ code::operand code::dynamic_new ( translation& t, bool global, int32_t place ) {
 int32_t code::dynamic_usual ( translation& t, int32_t found, bool sized, int32_t align_type ) {
 
 	int32_t pointer = types_pointer ( t.types, types_builtin ( type_kind::VOID ) );
-	int32_t size_type = types_builtin ( type_kind::ULLONG );
+	int32_t size_type = types_size_type ( t.types );
 	int32_t wanted = 1 + ( sized ? 1 : 0 ) + ( align_type != 0 ? 1 : 0 );
 
 	for ( int32_t walk = found; walk >= 0; walk = t.symbols [ walk ].next ) {
@@ -827,7 +827,7 @@ void code::dynamic_release_from ( translation& t, int32_t record_index, bool arr
 	arguments.push ( dynamic_value ( types_pointer ( t.types, types_builtin ( type_kind::VOID ) ), pointer ) );
 
 	if ( sized )
-		arguments.push ( dynamic_value ( types_builtin ( type_kind::ULLONG ), size ) );
+		arguments.push ( dynamic_value ( types_size_type ( t.types ), size ) );
 
 	if ( used_align != 0 )
 		arguments.push ( convert_constant ( used_align, align ) );
@@ -1138,25 +1138,16 @@ void code::dynamic_forward ( translation& t, int32_t function_index ) {
 	t.functions [ function_index ].emitted = true;
 	statements_begin ( t, function_index, -1 );
 
-	int32_t ir = t.emissions [ t.emit ].ir;
-	int32_t count = t.module.functions [ ir ].parameters.count ( );
-	ir_type result = t.module.functions [ ir ].result;
-	stock::list < int32_t > values;
-
-	for ( int32_t i = 0; i < count; i++ )
-		values.push ( ir_parameter ( t.module.functions [ ir ], i ) );
-
+	int32_t self = t.emissions [ t.emit ].this_value;
 	const function made = t.functions [ function_index ];
 	int32_t callee = -1;
 
 	if ( made.made == function_made::VIRTUAL_ENTRY )
-		callee = lower_load ( t, ir_type::I64, lower_offset ( t, lower_load ( t, ir_type::I64, values [ 0 ] ), made.adjust ) );
+		callee = lower_load ( t, ir_type::I64, lower_offset ( t, lower_load ( t, ir_type::I64, self ), made.adjust ) );
 	else
-		values [ 0 ] = lower_offset ( t, values [ 0 ], -made.adjust );
+		self = lower_offset ( t, self, -made.adjust );
 
-	int32_t called = lower_call ( t, result, callee, callee < 0 ? calls_symbol ( t, made.target ) : -1, values.data ( ), count );
-
-	lower_return ( t, result == ir_type::NONE ? -1 : called );
+	lower_return ( t, calls_forward ( t, callee, callee < 0 ? calls_symbol ( t, made.target ) : -1, self, t.emissions [ t.emit ].sret ) );
 	statements_end ( t );
 	t.emit = previous;
 	templates_restore ( t, before );

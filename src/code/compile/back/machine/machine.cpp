@@ -1,5 +1,49 @@
 #include "code/compile/back/machine/machine.h"
 
+code::machine_rules code::machine_rules_of ( os::system_kind system ) {
+
+	const int32_t xmm = MACHINE_XMM0;
+
+	if ( system == os::system_kind::LINUX )
+		return {
+			{ MACHINE_RDI, MACHINE_RSI, MACHINE_RDX, MACHINE_RCX, MACHINE_R8, MACHINE_R9 }, 6, 8, false, 0, 0xFFFF0FC7u, 0x0000F028u,
+			{ MACHINE_RAX, MACHINE_RCX, MACHINE_RDX, MACHINE_RSI, MACHINE_RDI, MACHINE_R8, MACHINE_R9, MACHINE_RBX, MACHINE_RBP, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 },
+			{ xmm, xmm + 1, xmm + 2, xmm + 3, xmm + 4, xmm + 5, xmm + 6, xmm + 7, xmm + 8, xmm + 9, xmm + 10, xmm + 11, xmm + 12, xmm + 13 },
+			{ xmm + 14, xmm + 15 }
+		};
+
+	return {
+		{ MACHINE_RCX, MACHINE_RDX, MACHINE_R8, MACHINE_R9 }, 4, 4, true, 32, 0x003F0F07u, 0xFFC0F0E8u,
+		{ MACHINE_RAX, MACHINE_RCX, MACHINE_RDX, MACHINE_R8, MACHINE_R9, MACHINE_RBX, MACHINE_RSI, MACHINE_RDI, MACHINE_RBP, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 },
+		{ xmm, xmm + 1, xmm + 2, xmm + 3, xmm + 6, xmm + 7, xmm + 8, xmm + 9, xmm + 10, xmm + 11, xmm + 12, xmm + 13, xmm + 14, xmm + 15 },
+		{ xmm + 4, xmm + 5 }
+	};
+
+}
+
+int32_t code::machine_next_place ( const machine_rules& rules, machine_places& used, bool is_float ) {
+
+	int32_t taken = rules.by_position ? used.given : is_float ? used.floats : used.integers;
+
+	used.given++;
+
+	if ( taken >= ( is_float ? rules.float_count : rules.integer_count ) ) {
+
+		used.stacked++;
+
+		return -1;
+
+	}
+
+	if ( is_float )
+		used.floats++;
+	else
+		used.integers++;
+
+	return is_float ? MACHINE_XMM0 + taken : rules.integers [ taken ];
+
+}
+
 code::machine_operand code::machine_register ( int32_t reg, uint8_t size ) {
 
 	machine_operand made;

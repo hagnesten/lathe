@@ -18,7 +18,7 @@ void tests::decltype_keeps_the_type_and_the_value_category ( check& report ) {
 		IS ( ref ( ).a, int ); IS ( ( ref ( ).a ), int& ); IS ( ( mov ( ).a ), int&& ); IS ( ( cref ( ).a ), const int& ); IS ( ( cref ( ).m ), int& ); IS ( ref ( ).r, int& ); IS ( ref ( ).c, const int );
 		IS ( ptr->a, int ); IS ( ( ptr->a ), int& ); IS ( *ptr, s& ); IS ( &x, int* ); IS ( arr, int [ 3 ] ); IS ( ( arr ), int ( & ) [ 3 ] ); IS ( arr [ 0 ], int& );
 		IS ( fn, int ( int ) noexcept ); IS ( ( fn ), int ( & ) ( int ) noexcept ); IS ( &fn, int ( * ) ( int ) noexcept ); IS ( fn ( 1 ), int );
-		IS ( s::a, int ); IS ( s::st, int ); IS ( sizeof ( s::a ), unsigned long long ); IS ( red, color ); IS ( "ab", const char ( & ) [ 3 ] );
+		IS ( s::a, int ); IS ( s::st, int ); IS ( sizeof ( s::a ), __SIZE_TYPE__ ); IS ( red, color ); IS ( "ab", const char ( & ) [ 3 ] );
 		IS ( static_cast < int&& > ( x ), int&& ); IS ( static_cast < int& > ( x ), int& ); IS ( ( int& ) x, int& ); IS ( any < int& > ( ), int& ); IS ( ( any < s > ( ).a ), int&& );
 		IS ( true ? x : x, int& ); IS ( true ? x : 1, int ); IS ( true ? k : k, const int& );
 		int failed ( ) {
@@ -115,7 +115,7 @@ void tests::deduction_converts_pointers_and_bases ( check& report ) {
 
 	language_runs ( R"(
 		template < class t, int n = 1 > struct root { t v; };
-		struct middle : root < long, 3 > { };
+		struct middle : root < int, 3 > { };
 		struct leaf : middle { int own; };
 		template < class t > struct wrap : root < t, 9 > { };
 		template < class t > int size ( const t* ) { return sizeof ( t ); }

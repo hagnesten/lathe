@@ -239,13 +239,13 @@ void tests::lex_wide_and_unicode_strings_hold_their_units ( check& report ) {
 		const char32_t* host_u = U"x\U0001F600";
 		const char8_t* host_e = u8"\u00e9!";
 
-		report.expect ( stock::bytes_equal ( w, host_w, 10 ), "[lex.string] L strings are UTF-16 on Windows, with surrogate pairs above U+FFFF" );
+		report.expect ( stock::bytes_equal ( w, host_w, sizeof ( L"h\u00e9\U0001F600" ) ), "[lex.string] L strings hold the units of the system: UTF-16 on Windows, UTF-32 on Linux" );
 		report.expect ( stock::bytes_equal ( s, host_s, 8 ), "u strings join and hold UTF-16" );
 		report.expect ( stock::bytes_equal ( u, host_u, 12 ), "U strings hold UTF-32" );
 		report.expect ( stock::bytes_equal ( e, host_e, 4 ), "u8 strings hold UTF-8 as char8_t" );
 		report.expect ( j [ 0 ] == L'a' && j [ 1 ] == L'b' && j [ 2 ] == 0, "a plain string joins a wide one and takes its prefix" );
 		report.expect ( r [ 0 ] == L'x' && r [ 1 ] == L'\\' && r [ 2 ] == L'y' && r [ 3 ] == 0, "a raw wide string keeps its backslash" );
-		report.same ( reinterpret_cast < number > ( back_function ( program, "sizes()" ) ) ( ), 8 * 100 + 16 * 10 + 3, "sizeof counts code units with the terminator" );
+		report.same ( reinterpret_cast < number > ( back_function ( program, "sizes()" ) ) ( ), static_cast < int32_t > ( 4 * sizeof ( wchar_t ) ) * 100 + 16 * 10 + 3, "sizeof counts code units with the terminator" );
 		report.expect ( g [ 0 ] == L'g' && g [ 1 ] == L'o' && g [ 2 ] == 0 && g [ 7 ] == 0, "a wide array is set from a wide string and the rest is zero" );
 		report.same ( reinterpret_cast < number > ( back_function ( program, "local()" ) ) ( ), 0xE9 + 't' + 8, "a local char16_t array takes its length from the string" );
 		report.same ( reinterpret_cast < number > ( back_function ( program, "units()" ) ) ( ), 0xE9 + 0x4E2D + 0x1F600, "wide and Unicode character literals" );
@@ -579,7 +579,7 @@ void tests::class_virtual_bases_are_shared ( check& report ) {
 		"int at ( int i ) { return log [ i ]; }\n"
 		"char heap [ 512 ];\n"
 		"int frees = 0;\n"
-		"void* operator new ( unsigned long long size ) { return heap; }\n"
+		"void* operator new ( decltype ( sizeof ( 0 ) ) size ) { return heap; }\n"
 		"void operator delete ( void* p ) noexcept { frees += p == heap ? 1 : 100; }\n"
 		"struct top { int v = 1; top ( ) { note ( 1 ); } top ( int k ) : v ( k ) { note ( k ); } ~top ( ) { note ( -1 ); } int twice ( ) const { return v * 2; } };\n"
 		"struct left : virtual top { int l = 2; left ( ) : top ( 50 ) { note ( 2 ); } ~left ( ) { note ( -2 ); } };\n"
@@ -742,7 +742,7 @@ void tests::class_virtual_calls_reach_every_base ( check& report ) {
 		"int at ( int i ) { return log [ i ]; }\n"
 		"char heap [ 256 ];\n"
 		"int frees = 0;\n"
-		"void* operator new ( unsigned long long size ) { return heap; }\n"
+		"void* operator new ( decltype ( sizeof ( 0 ) ) size ) { return heap; }\n"
 		"void operator delete ( void* p ) noexcept { frees += p == heap ? 1 : 100; }\n"
 		"struct left { int l = 1; virtual ~left ( ) { note ( -1 ); } virtual int name ( ) const { return 1; } };\n"
 		"struct right { int r = 2; virtual ~right ( ) { note ( -2 ); } virtual int size ( ) const { return r; } virtual int other ( ) const { return 7; } };\n"
@@ -803,16 +803,16 @@ void tests::expr_new_and_delete_build_and_free_objects ( check& report ) {
 		"int length ( ) { return count; }\n"
 		"int at ( int i ) { return log [ i ]; }\n"
 		"void* take ( unsigned long long size ) { void* p = heap + used; used += ( size + 15 ) / 16 * 16; last_size = size; return p; }\n"
-		"void* operator new ( unsigned long long size ) { return take ( size ); }\n"
-		"void* operator new[] ( unsigned long long size ) { return take ( size ); }\n"
+		"void* operator new ( decltype ( sizeof ( 0 ) ) size ) { return take ( size ); }\n"
+		"void* operator new[] ( decltype ( sizeof ( 0 ) ) size ) { return take ( size ); }\n"
 		"void operator delete ( void* p ) noexcept { frees++; }\n"
 		"void operator delete[] ( void* p ) noexcept { frees += 10; }\n"
-		"inline void* operator new ( unsigned long long, void* where ) noexcept { return where; }\n"
+		"inline void* operator new ( decltype ( sizeof ( 0 ) ), void* where ) noexcept { return where; }\n"
 		"struct item { int v; item ( ) : v ( 7 ) { note ( 1 ); } item ( int k ) : v ( k ) { note ( k ); } ~item ( ) { note ( -v ); } };\n"
 		"struct base { virtual ~base ( ) { note ( -100 ); } virtual int get ( ) const { return 1; } };\n"
 		"struct derived : base { item inner; derived ( ) : inner ( 50 ) { } ~derived ( ) { note ( -200 ); } int get ( ) const override { return 2; } };\n"
-		"struct pooled { int a; static void* operator new ( unsigned long long size ) { note ( 900 ); return heap + 4096; } void operator delete ( void* p ) { note ( 901 ); } };\n"
-		"struct refusing { int a; void* operator new ( unsigned long long size ) noexcept { return nullptr; } refusing ( ) : a ( 1 ) { note ( 77 ); } };\n"
+		"struct pooled { int a; static void* operator new ( decltype ( sizeof ( 0 ) ) size ) { note ( 900 ); return heap + 4096; } void operator delete ( void* p ) { note ( 901 ); } };\n"
+		"struct refusing { int a; void* operator new ( decltype ( sizeof ( 0 ) ) size ) noexcept { return nullptr; } refusing ( ) : a ( 1 ) { note ( 77 ); } };\n"
 		"int scalars ( int k ) { int f = frees; int* p = new int ( k ); int* q = new int ( ); int r = *p * 10 + *q; delete p; delete q; return r * 100 + frees - f; }\n"
 		"int objects ( int k ) { item* a = new item ( k ); item* b = new item; int sum = a->v + b->v; delete a; delete b; return sum; }\n"
 		"int arrays ( int k ) { int f = frees; item* many = new item [ 3 ]; int size = static_cast < int > ( last_size ); int stored = static_cast < int > ( reinterpret_cast < unsigned long long* > ( many ) [ -1 ] ); delete [ ] many; return size * 100 + stored * 10 + ( frees - f ) / 10; }\n"

@@ -208,7 +208,7 @@ code::operand code::suffixes_string ( translation& t ) {
 	}
 
 	arguments.push ( made );
-	arguments.push ( convert_constant ( types_builtin ( type_kind::ULLONG ), types_at ( t.types, made.type ).length - 1 ) );
+	arguments.push ( convert_constant ( types_size_type ( t.types ), types_at ( t.types, made.type ).length - 1 ) );
 
 	return calls_invoke ( t, callee, arguments, place );
 

@@ -303,7 +303,7 @@ void code::statements_bind_tuple ( translation& t, const bound_names& given, con
 		stock::list < operand > arguments;
 
 		index.kind = argument_kind::VALUE;
-		index.type = types_builtin ( type_kind::ULLONG );
+		index.type = types_size_type ( t.types );
 		index.value = i;
 
 		int32_t declared = statements_tuple_element ( t, whole.type, index, place );

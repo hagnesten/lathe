@@ -462,7 +462,7 @@ void code::allocate_fixed ( allocate_state& s ) {
 				if ( machine_is_virtual ( reg ) )
 					continue;
 
-				if ( MACHINE_SAVED_MASK & ( 1u << reg ) )
+				if ( f.rules.saved & ( 1u << reg ) )
 					f.saved |= 1u << reg;
 
 				if ( open [ reg ] >= 0 ) {
@@ -512,8 +512,6 @@ bool code::allocate_conflicts ( const allocate_state& s, int32_t reg, int32_t st
 void code::allocate_scan ( allocate_state& s ) {
 
 	machine_function& f = *s.into;
-	const int32_t integers [ 13 ] = { MACHINE_RAX, MACHINE_RCX, MACHINE_RDX, MACHINE_R8, MACHINE_R9, MACHINE_RBX, MACHINE_RSI, MACHINE_RDI, MACHINE_RBP, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 };
-	const int32_t floats [ 14 ] = { MACHINE_XMM0, MACHINE_XMM0 + 1, MACHINE_XMM0 + 2, MACHINE_XMM0 + 3, MACHINE_XMM6, MACHINE_XMM6 + 1, MACHINE_XMM6 + 2, MACHINE_XMM6 + 3, MACHINE_XMM6 + 4, MACHINE_XMM6 + 5, MACHINE_XMM6 + 6, MACHINE_XMM6 + 7, MACHINE_XMM6 + 8, MACHINE_XMM6 + 9 };
 	stock::list < int32_t > order;
 	stock::list < int32_t > active;
 	int32_t holder [ MACHINE_FIRST_VIRTUAL ];
@@ -559,8 +557,8 @@ void code::allocate_scan ( allocate_state& s ) {
 
 		active.cut ( kept );
 
-		const int32_t* pool = one.is_float ? floats : integers;
-		int32_t pool_size = one.is_float ? 14 : 13;
+		const int32_t* pool = one.is_float ? f.rules.float_pool : f.rules.integer_pool;
+		int32_t pool_size = one.is_float ? MACHINE_FLOAT_POOL : MACHINE_INTEGER_POOL;
 		int32_t chosen = -1;
 		int32_t hint = f.hints [ index ];
 
@@ -630,7 +628,7 @@ void code::allocate_scan ( allocate_state& s ) {
 		holder [ chosen ] = index;
 		active.push ( index );
 
-		if ( MACHINE_SAVED_MASK & ( 1u << chosen ) )
+		if ( f.rules.saved & ( 1u << chosen ) )
 			f.saved |= 1u << chosen;
 
 	}
@@ -665,7 +663,7 @@ bool code::allocate_map ( allocate_state& s, machine_operand& operand, bool read
 		int32_t scratch = -1;
 
 		if ( one.is_float )
-			scratch = next_float == 0 ? MACHINE_FLOAT_SCRATCH_A : next_float == 1 ? MACHINE_FLOAT_SCRATCH_B : -1;
+			scratch = next_float < 2 ? s.into->rules.float_scratch [ next_float ] : -1;
 		else
 			scratch = next_integer == 0 ? MACHINE_SCRATCH_A : next_integer == 1 ? MACHINE_SCRATCH_B : -1;
 

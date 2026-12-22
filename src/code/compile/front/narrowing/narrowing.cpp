@@ -33,8 +33,8 @@ bool code::narrowing_fits_always ( const translation& t, const operand& value, i
 
 	bool from_signed = types_is_signed ( t.types, from );
 	bool to_signed = types_is_signed ( t.types, to );
-	int32_t from_bits = value.bits.count > 0 ? value.bits.count : types_builtin_size ( types_kind ( t.types, from ) ) * 8;
-	int32_t to_bits = types_kind ( t.types, to ) == type_kind::BOOL ? 1 : types_builtin_size ( types_kind ( t.types, to ) ) * 8;
+	int32_t from_bits = value.bits.count > 0 ? value.bits.count : types_builtin_size ( t.types, from ) * 8;
+	int32_t to_bits = types_kind ( t.types, to ) == type_kind::BOOL ? 1 : types_builtin_size ( t.types, to ) * 8;
 
 	if ( from_signed == to_signed )
 		return from_bits <= to_bits;

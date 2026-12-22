@@ -205,28 +205,12 @@ void code::closures_emit_entry ( translation& t, int32_t function_index ) {
 
 	int32_t target = t.functions [ function_index ].target;
 	int32_t result = t.emissions [ t.emit ].result_type;
-	int32_t ir = t.emissions [ t.emit ].ir;
 	bool memory = t.emissions [ t.emit ].memory_result;
-	bool copied = !memory && calls_memory_result ( t, result, true );
-	int32_t count = t.module.functions [ ir ].parameters.count ( );
+	bool copied = !memory && passing_in_memory ( t, result, true );
 	int32_t held = copied ? lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) ) : -1;
-	stock::list < int32_t > values;
+	int32_t called = calls_forward ( t, -1, calls_symbol ( t, target ), lower_constant ( t, ir_type::I64, 0 ), copied ? held : t.emissions [ t.emit ].sret );
 
-	values.push ( lower_constant ( t, ir_type::I64, 0 ) );
-
-	if ( copied )
-		values.push ( held );
-
-	for ( int32_t i = 0; i < count; i++ )
-		values.push ( ir_parameter ( t.module.functions [ ir ], i ) );
-
-	ir_type returned = calls_result_type ( t, result, true );
-	int32_t called = lower_call ( t, returned, -1, calls_symbol ( t, target ), values.data ( ), values.count ( ) );
-
-	if ( copied )
-		called = lower_load ( t, calls_abi_type ( t, result ), held );
-
-	lower_return ( t, returned == ir_type::NONE ? -1 : called );
+	lower_return ( t, copied ? passing_returned ( t, result, held ) : called );
 	statements_end ( t );
 	t.emit = previous;
 	templates_restore ( t, before );

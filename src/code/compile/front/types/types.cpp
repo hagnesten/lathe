@@ -1,7 +1,9 @@
 #include "code/compile/front/types/types.h"
 
-void code::types_start ( type_table& table ) {
+void code::types_start ( type_table& table, int32_t long_size, int32_t wide_size ) {
 
+	table.long_size = long_size;
+	table.wide_size = wide_size;
 	table.types.clear ( );
 	table.lists.clear ( );
 	table.arguments.clear ( );
@@ -22,6 +24,18 @@ void code::types_start ( type_table& table ) {
 int32_t code::types_builtin ( type_kind kind ) {
 
 	return static_cast < int32_t > ( kind );
+
+}
+
+int32_t code::types_size_type ( const type_table& table ) {
+
+	return types_builtin ( table.long_size == 8 ? type_kind::ULONG : type_kind::ULLONG );
+
+}
+
+int32_t code::types_distance_type ( const type_table& table ) {
+
+	return types_builtin ( table.long_size == 8 ? type_kind::LONG : type_kind::LLONG );
 
 }
 
@@ -481,7 +495,7 @@ bool code::types_is_signed ( const type_table& table, int32_t type ) {
 
 	type_kind kind = types_kind ( table, type );
 
-	return kind == type_kind::CHAR || kind == type_kind::SCHAR || kind == type_kind::SHORT || kind == type_kind::INT || kind == type_kind::LONG || kind == type_kind::LLONG || kind == type_kind::INT128 || kind == type_kind::FLOAT || kind == type_kind::DOUBLE || kind == type_kind::LDOUBLE;
+	return kind == type_kind::CHAR || kind == type_kind::SCHAR || kind == type_kind::SHORT || kind == type_kind::INT || kind == type_kind::LONG || kind == type_kind::LLONG || kind == type_kind::INT128 || kind == type_kind::FLOAT || kind == type_kind::DOUBLE || kind == type_kind::LDOUBLE || ( kind == type_kind::WCHAR && table.wide_size == 4 );
 
 }
 
@@ -562,13 +576,15 @@ int32_t code::types_rank ( type_kind kind ) {
 
 }
 
-int32_t code::types_builtin_size ( type_kind kind ) {
+int32_t code::types_builtin_size ( const type_table& table, int32_t type ) {
 
-	switch ( kind ) {
+	switch ( types_kind ( table, type ) ) {
 
 		case type_kind::BOOL: case type_kind::CHAR: case type_kind::SCHAR: case type_kind::UCHAR: case type_kind::CHAR8: return 1;
-		case type_kind::SHORT: case type_kind::USHORT: case type_kind::WCHAR: case type_kind::CHAR16: return 2;
-		case type_kind::INT: case type_kind::UINT: case type_kind::CHAR32: case type_kind::LONG: case type_kind::ULONG: case type_kind::FLOAT: return 4;
+		case type_kind::SHORT: case type_kind::USHORT: case type_kind::CHAR16: return 2;
+		case type_kind::INT: case type_kind::UINT: case type_kind::CHAR32: case type_kind::FLOAT: return 4;
+		case type_kind::LONG: case type_kind::ULONG: return table.long_size;
+		case type_kind::WCHAR: return table.wide_size;
 		case type_kind::LLONG: case type_kind::ULLONG: case type_kind::DOUBLE: case type_kind::LDOUBLE: case type_kind::POINTER: case type_kind::NULLPTR: case type_kind::REFERENCE: case type_kind::RVALUE: return 8;
 		case type_kind::INT128: case type_kind::UINT128: return 16;
 		default: return 0;

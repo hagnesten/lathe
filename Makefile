@@ -144,6 +144,7 @@ SOURCES = \
 	src/code/compile/front/outside/outside.cpp \
 	src/code/compile/front/overloads/overloads.cpp \
 	src/code/compile/front/padding/padding.cpp \
+	src/code/compile/front/passing/passing.cpp \
 	src/code/compile/front/possible/possible.cpp \
 	src/code/compile/front/qualify/qualify.cpp \
 	src/code/compile/front/reader/reader.cpp \
@@ -750,6 +751,7 @@ SOURCES = \
 	src/tests/budget_tests/budget_tests.cpp \
 	src/tests/build_tests/build_tests.cpp \
 	src/tests/building_tests/building_tests.cpp \
+	src/tests/calling_tests/calling_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
 	src/tests/choices_tests/choices_tests.cpp \
@@ -1292,6 +1294,7 @@ HEADERS = \
 	src/code/compile/front/outside/outside.h \
 	src/code/compile/front/overloads/overloads.h \
 	src/code/compile/front/padding/padding.h \
+	src/code/compile/front/passing/passing.h \
 	src/code/compile/front/possible/possible.h \
 	src/code/compile/front/qualify/qualify.h \
 	src/code/compile/front/reader/reader.h \
@@ -1924,6 +1927,7 @@ HEADERS = \
 	src/tests/budget_tests/budget_tests.h \
 	src/tests/build_tests/build_tests.h \
 	src/tests/building_tests/building_tests.h \
+	src/tests/calling_tests/calling_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
 	src/tests/choices_tests/choices_tests.h \

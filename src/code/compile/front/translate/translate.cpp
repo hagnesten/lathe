@@ -12,10 +12,12 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 
 	t.report = &report;
 	t.starts_globals = settings.starts_globals;
+	t.module.system = settings.system;
 
 	out.folders = settings.folders;
 	out.defines = settings.defines;
 	out.language = settings.language;
+	out.system = settings.system;
 	out.predefined = true;
 
 }
@@ -49,6 +51,7 @@ bool code::translate_text ( const char* name, const char* letters, int32_t size,
 bool code::translate_run ( translation& t ) {
 
 	int32_t before = t.report->errors;
+	bool linux = t.module.system == os::system_kind::LINUX;
 
 	if ( t.source.out.empty ( ) )
 		return false;
@@ -61,7 +64,7 @@ bool code::translate_run ( translation& t ) {
 	t.token_count = t.source.out.count ( );
 	t.at = 0;
 	t.module.symbols.reserve ( 256 );
-	types_start ( t.types );
+	types_start ( t.types, linux ? 8 : 4, linux ? 4 : 2 );
 	scopes_start ( t );
 	t.current = ENTITIES_GLOBAL_SCOPE;
 	declarations_unit ( t );

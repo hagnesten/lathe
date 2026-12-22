@@ -101,7 +101,7 @@ bool code::generate_unit ( ir_module& module, generated_unit& out, stock::writer
 	bool guarded = false;
 
 	for ( const ir_function& one : module.functions )
-		guarded = guarded || one.guarded;
+		guarded = guarded || ( one.guarded && module.system == os::system_kind::WINDOWS );
 
 	out.cookie_symbol = guarded ? generate_cookie ( module ) : -1;
 	out.functions.clear ( );

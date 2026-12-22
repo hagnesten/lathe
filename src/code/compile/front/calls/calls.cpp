@@ -6,6 +6,7 @@
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
+#include "code/compile/front/passing/passing.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -33,19 +34,6 @@ bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 	const function& one = t.functions [ function_index ];
 
 	return one.record >= 0 && ( one.flags & FUNCTION_STATIC ) == 0;
-
-}
-
-bool code::calls_by_address ( translation& t, int32_t type ) {
-
-	instances_finish ( t, type );
-
-	if ( !types_is_record ( t.types, type ) )
-		return lower_type ( t, type ) == ir_type::I128;
-
-	int64_t size = scopes_size ( t, type );
-
-	return !( size == 1 || size == 2 || size == 4 || size == 8 ) || initialize_copy_nontrivial ( t, type );
 
 }
 
@@ -139,61 +127,6 @@ code::operand code::calls_default ( translation& t, int32_t function_index, int3
 
 }
 
-bool code::calls_memory_result ( translation& t, int32_t result_type, bool member ) {
-
-	instances_finish ( t, result_type );
-
-	if ( types_is_member ( t.types, result_type ) )
-		return lower_type ( t, result_type ) == ir_type::I128;
-
-	if ( !types_is_record ( t.types, result_type ) )
-		return false;
-
-	return member || !scopes_trivial_return ( t, result_type );
-
-}
-
-code::ir_type code::calls_abi_type ( translation& t, int32_t type ) {
-
-	instances_finish ( t, type );
-
-	if ( types_is_reference ( t.types, type ) || lower_type ( t, type ) == ir_type::I128 )
-		return ir_type::I64;
-
-	if ( types_is_record ( t.types, type ) ) {
-
-		int64_t size = calls_by_address ( t, type ) ? 0 : scopes_size ( t, type );
-
-		switch ( size ) {
-
-			case 1: return ir_type::I8;
-			case 2: return ir_type::I16;
-			case 4: return ir_type::I32;
-			case 8: return ir_type::I64;
-			default: return ir_type::I64;
-
-		}
-
-	}
-
-	return lower_type ( t, type );
-
-}
-
-code::ir_type code::calls_result_type ( translation& t, int32_t result_type, bool member ) {
-
-	instances_finish ( t, result_type );
-
-	if ( types_kind ( t.types, result_type ) == type_kind::VOID )
-		return ir_type::NONE;
-
-	if ( calls_memory_result ( t, result_type, member ) )
-		return ir_type::I64;
-
-	return types_is_record ( t.types, result_type ) ? calls_abi_type ( t, result_type ) : lower_type ( t, result_type );
-
-}
-
 code::operand code::calls_braced ( translation& t, const operand& value, int32_t type, int32_t place ) {
 
 	int32_t plain = types_unqualified ( t.types, type );
@@ -221,28 +154,34 @@ code::operand code::calls_braced ( translation& t, const operand& value, int32_t
 
 }
 
-int32_t code::calls_pass_rest ( translation& t, const operand& given, int32_t place ) {
+void code::calls_pass_rest ( translation& t, passing_call& call, const operand& given, int32_t place ) {
 
 	if ( given.kind == operand_kind::BRACED || given.kind == operand_kind::OVERLOADS ) {
 
 		read_problem ( t, place, "an argument for ... needs a type of its own" );
 
-		return -1;
+		return;
 
 	}
 
 	operand value = bitfields_promoted ( t, given );
 
 	if ( types_is_record ( t.types, value.type ) )
-		return calls_pass ( t, value, types_unqualified ( t.types, value.type ), place );
+		return passing_give ( t, call, passing_shape ( t, value.type ), calls_pass ( t, value, types_unqualified ( t.types, value.type ), place ) );
 
-	if ( types_is_floating ( t.types, value.type ) )
-		return lower_add ( t, ir_op::BITS, ir_type::I64, convert_materialize ( t, convert_arithmetic ( t, value, types_builtin ( type_kind::DOUBLE ) ) ) );
+	bool floating = types_is_floating ( t.types, value.type );
 
-	if ( types_is_arithmetic ( t.types, value.type ) || types_kind ( t.types, value.type ) == type_kind::ENUM )
+	if ( floating )
+		value = convert_arithmetic ( t, value, types_builtin ( type_kind::DOUBLE ) );
+	else if ( types_is_arithmetic ( t.types, value.type ) || types_kind ( t.types, value.type ) == type_kind::ENUM )
 		value = convert_arithmetic ( t, value, convert_promote ( t, value.type ) );
 
-	return calls_by_address ( t, value.type ) ? convert_address ( t, value ).value : convert_materialize ( t, value );
+	int32_t passed = passing_by_address ( t, value.type ) ? convert_address ( t, value ).value : convert_materialize ( t, value );
+
+	if ( floating && t.module.system == os::system_kind::WINDOWS )
+		passing_give ( t, call, passed_shape ( ), lower_add ( t, ir_op::BITS, ir_type::I64, passed ) );
+	else
+		passing_give ( t, call, passing_shape ( t, value.type ), passed );
 
 }
 
@@ -320,21 +259,24 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 		}
 
 		operand source = convert_address ( t, value );
-		int64_t size = scopes_size ( t, type );
-		ir_type abi = calls_abi_type ( t, type );
+		passed_shape shape = passing_shape ( t, type );
+		bool by_words = shape.kind == passed_kind::WORDS && passing_held ( shape ) == shape.size;
 
-		if ( !calls_by_address ( t, type ) ) {
+		if ( by_words || shape.kind == passed_kind::NOTHING || ( shape.kind == passed_kind::STACK && value.fresh ) ) {
 
 			if ( value.fresh )
 				cleanup_release ( t, source.value );
 
-			return lower_load ( t, abi, source.value );
+			return source.value;
 
 		}
 
-		int32_t copy = lower_slot ( t, size, scopes_align ( t, type ) );
+		int32_t copy = lower_slot ( t, passing_held ( shape ), scopes_align ( t, type ) );
 
 		initialize_copy ( t, copy, value, type, place );
+
+		if ( t.module.system == os::system_kind::LINUX )
+			cleanup_temporary ( t, copy, type );
 
 		return copy;
 
@@ -342,7 +284,7 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 
 	operand converted = convert_to ( t, value, type, place, false );
 
-	return calls_by_address ( t, type ) ? convert_address ( t, converted ).value : convert_materialize ( t, converted );
+	return passing_by_address ( t, type ) ? convert_address ( t, converted ).value : convert_materialize ( t, converted );
 
 }
 
@@ -408,34 +350,46 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	const type_entry type = types_at ( t.types, function_type );
 	int32_t result = type.base;
 	bool unmade = t.discard && types_is_record ( t.types, result );
-	stock::list < int32_t > values;
 	int32_t sret = -1;
 
 	if ( types_is_record ( t.types, result ) && !unmade && !scopes_complete ( t, result, place ) )
 		return expressions_bad ( );
 
-	bool memory = !unmade && calls_memory_result ( t, result, member );
+	bool memory = !unmade && passing_in_memory ( t, result, member );
+	bool linux = t.module.system == os::system_kind::LINUX;
+	passing_call call;
 
 	calls_check_vector ( t, function_type, member, place );
 
+	call.state.system = t.module.system;
+
+	if ( memory )
+		sret = lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) );
+
+	if ( memory && linux )
+		passing_give ( t, call, passed_shape ( ), sret );
+
 	if ( member )
-		values.push ( this_value );
+		passing_give ( t, call, passed_shape ( ), this_value );
 
 	if ( hidden >= 0 && type.variadic )
-		values.push ( hidden );
+		passing_give ( t, call, passing_flag ( ), hidden );
 
-	if ( memory ) {
+	if ( memory && !linux )
+		passing_give ( t, call, passed_shape ( ), sret );
 
-		sret = lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) );
-		values.push ( sret );
+	for ( int32_t i = 0; i < arguments.count ( ) && i < type.count; i++ ) {
+
+		int32_t wanted = t.types.lists [ type.first + i ];
+		int32_t value = calls_pass ( t, arguments [ i ], wanted, place );
+
+		if ( !unmade )
+			passing_give ( t, call, passing_shape ( t, wanted ), value );
 
 	}
 
-	for ( int32_t i = 0; i < arguments.count ( ) && i < type.count; i++ )
-		values.push ( calls_pass ( t, arguments [ i ], t.types.lists [ type.first + i ], place ) );
-
 	for ( int32_t i = type.count; i < arguments.count ( ); i++ )
-		values.push ( calls_pass_rest ( t, arguments [ i ], place ) );
+		calls_pass_rest ( t, call, arguments [ i ], place );
 
 	operand made;
 
@@ -453,10 +407,14 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	}
 
 	if ( hidden >= 0 && !type.variadic )
-		values.push ( hidden );
+		passing_give ( t, call, passing_flag ( ), hidden );
 
-	ir_type result_ir = calls_result_type ( t, result, member );
-	int32_t call = lower_call ( t, result_ir, callee_value, callee_value >= 0 ? -1 : symbol, values.data ( ), values.count ( ) );
+	passing_finish ( t, call );
+
+	int32_t called = lower_call ( t, passing_result ( t, result, member ), callee_value, callee_value >= 0 ? -1 : symbol, call.values.data ( ), call.values.count ( ) );
+
+	if ( called >= 0 && linux && type.variadic )
+		lower_function ( t )->values [ called ].flags |= IR_COUNTED;
 
 	if ( types_kind ( t.types, result ) == type_kind::VOID )
 		return made;
@@ -466,7 +424,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 		made.kind = operand_kind::ADDRESS;
 		made.lvalue = types_kind ( t.types, result ) == type_kind::REFERENCE;
 		made.acted = true;
-		made.value = call;
+		made.value = called;
 
 		return made;
 
@@ -488,9 +446,8 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 
 		made.kind = operand_kind::ADDRESS;
 		made.type = types_unqualified ( t.types, result );
-		made.value = lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) );
+		made.value = passing_keep ( t, result, called );
 		made.fresh = true;
-		lower_store ( t, made.value, call );
 		cleanup_temporary ( t, made.value, made.type );
 
 		return made;
@@ -499,9 +456,40 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 
 	made.kind = operand_kind::VALUE;
 	made.type = types_unqualified ( t.types, result );
-	made.value = call;
+	made.value = called;
 
 	return made;
+
+}
+
+int32_t code::calls_forward ( translation& t, int32_t callee, int32_t symbol, int32_t self, int32_t sret ) {
+
+	const type_entry type = types_at ( t.types, t.functions [ t.emissions [ t.emit ].function ].type );
+	const stock::list < int32_t > arrived = t.emissions [ t.emit ].arrived;
+	bool linux = t.module.system == os::system_kind::LINUX;
+	passing_call call;
+
+	call.state.system = t.module.system;
+
+	if ( sret >= 0 && linux )
+		passing_give ( t, call, passed_shape ( ), sret );
+
+	passing_give ( t, call, passed_shape ( ), self );
+
+	if ( sret >= 0 && !linux )
+		passing_give ( t, call, passed_shape ( ), sret );
+
+	for ( int32_t i = 0; i < arrived.count ( ); i++ )
+		passing_give ( t, call, passing_shape ( t, t.types.lists [ type.first + i ] ), arrived [ i ] );
+
+	passing_finish ( t, call );
+
+	int32_t called = lower_call ( t, passing_result ( t, type.base, true ), callee, symbol, call.values.data ( ), call.values.count ( ) );
+
+	if ( passing_result_flags ( t, type.base ) != 0 )
+		return passing_keep ( t, type.base, called );
+
+	return passing_result ( t, type.base, true ) == ir_type::NONE ? -1 : called;
 
 }
 

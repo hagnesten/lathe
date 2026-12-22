@@ -65,7 +65,7 @@ code::operand code::expressions_checked ( translation& t, const supplied_functio
 	for ( int32_t i = 0; i < 2; i++ ) {
 
 		is_signed [ i ] = types_is_signed ( t.types, given [ i ].type );
-		narrow = narrow && types_builtin_size ( types_kind ( t.types, given [ i ].type ) ) <= 4;
+		narrow = narrow && types_builtin_size ( t.types, given [ i ].type ) <= 4;
 		values [ i ] = convert_materialize ( t, convert_arithmetic ( t, given [ i ], types_builtin ( is_signed [ i ] ? type_kind::LLONG : type_kind::ULLONG ) ) );
 
 	}

@@ -16,6 +16,8 @@ namespace code {
 		int64_t high = 0;
 		int32_t region = -1;
 		int32_t function = -1;
+		int32_t high_region = -1;
+		int32_t high_function = -1;
 
 	};
 
@@ -41,6 +43,7 @@ namespace code {
 		int64_t steps = 0;
 		int64_t bytes = 0;
 		int32_t depth = 0;
+		int32_t handed = -1;
 		bool asked = false;
 		stock::writer why;
 
@@ -53,6 +56,8 @@ namespace code {
 	bool evaluate_call ( evaluate_state& s, int32_t symbol, const evaluate_value* arguments, int32_t count, evaluate_value& result );
 
 	void evaluate_release ( evaluate_state& s, const ir_function& from, const stock::list < evaluate_value >& values );
+
+	int32_t evaluate_outgoing ( evaluate_state& s, const ir_function& from );
 
 	bool evaluate_function ( evaluate_state& s, int32_t function_index, const evaluate_value* arguments, int32_t count, evaluate_value& result );
 

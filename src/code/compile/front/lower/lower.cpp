@@ -32,15 +32,12 @@ code::ir_type code::lower_type ( const translation& t, int32_t type ) {
 
 		case type_kind::SHORT:
 		case type_kind::USHORT:
-		case type_kind::WCHAR:
 		case type_kind::CHAR16:
 
 			return ir_type::I16;
 
 		case type_kind::INT:
 		case type_kind::UINT:
-		case type_kind::LONG:
-		case type_kind::ULONG:
 		case type_kind::CHAR32:
 
 			return ir_type::I32;
@@ -53,6 +50,16 @@ code::ir_type code::lower_type ( const translation& t, int32_t type ) {
 		case type_kind::RVALUE:
 
 			return ir_type::I64;
+
+		case type_kind::WCHAR:
+		case type_kind::LONG:
+		case type_kind::ULONG: {
+
+			int32_t size = types_builtin_size ( t.types, type );
+
+			return size == 2 ? ir_type::I16 : size == 4 ? ir_type::I32 : ir_type::I64;
+
+		}
 
 		case type_kind::MEMBER:
 
@@ -163,11 +170,11 @@ int32_t code::lower_flag ( translation& t ) {
 
 }
 
-bool code::lower_place_slot ( translation& t, int32_t slot, int32_t address ) {
+bool code::lower_place_slot ( translation& t, int32_t slot, int32_t address, int64_t room ) {
 
 	ir_function* into = lower_function ( t );
 
-	if ( !into || !ir_can_place ( *into, slot, address ) )
+	if ( !into || !ir_can_place ( *into, slot, address, room ) )
 		return false;
 
 	ir_place_slot ( *into, slot, address );

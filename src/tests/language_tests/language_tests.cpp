@@ -86,7 +86,9 @@ void tests::atomics_and_built_in_functions_give_known_values ( check& report ) {
 			if ( __atomic_load_n ( &held64, __ATOMIC_ACQUIRE ) != 77 ) return 16;
 			__builtin_ia32_pause ( );
 			__atomic_thread_fence ( __ATOMIC_SEQ_CST );
+			#ifdef _WIN32
 			if ( *reinterpret_cast < u64* > ( __readgsqword ( 0x30 ) + 0x30 ) != __readgsqword ( 0x30 ) ) return 17;
+			#endif
 			struct both { u32 low; u32 high; };
 			both split = __builtin_bit_cast ( both, wide );
 			return split.low == 0x12345678u && split.high == 0xF0F0u && __builtin_bit_cast ( u64, split ) == wide ? 0 : 18;
@@ -475,7 +477,8 @@ void tests::small_classes_return_as_msvc_returns_them ( check& report ) {
 	if ( back_build ( letters, program, report ) ) {
 
 		const char* names [ 5 ] = { "one()", "two()", "three()", "four()", "five()" };
-		const int32_t hidden [ 5 ] = { 0, 1, 1, 1, 1 };
+		bool windows = program.unit->module.system == os::system_kind::WINDOWS;
+		const int32_t hidden [ 5 ] = { 0, windows, windows, windows, windows };
 
 		for ( int32_t i = 0; i < 5; i++ ) {
 
@@ -569,9 +572,9 @@ void tests::constant_evaluation_makes_and_deletes_objects ( check& report ) {
 
 	language_runs ( R"(
 		alignas ( 16 ) char heap [ 1024 ]; int used = 0; int live = 0; void* take ( unsigned long long size ) { void* made = heap + used; used += static_cast < int > ( size + 15 ) / 16 * 16; live++; return made; }
-		void* operator new ( unsigned long long size ) { return take ( size ); } void* operator new[] ( unsigned long long size ) { return take ( size ); }
+		void* operator new ( decltype ( sizeof ( 0 ) ) size ) { return take ( size ); } void* operator new[] ( decltype ( sizeof ( 0 ) ) size ) { return take ( size ); }
 		void operator delete ( void* p ) noexcept { live -= p != nullptr; } void operator delete[] ( void* p ) noexcept { live -= p != nullptr; }
-		void operator delete ( void* p, unsigned long long ) noexcept { live -= p != nullptr; } void operator delete[] ( void* p, unsigned long long ) noexcept { live -= p != nullptr; }
+		void operator delete ( void* p, decltype ( sizeof ( 0 ) ) ) noexcept { live -= p != nullptr; } void operator delete[] ( void* p, decltype ( sizeof ( 0 ) ) ) noexcept { live -= p != nullptr; }
 		struct shape { virtual constexpr ~shape ( ) = default; virtual constexpr int area ( ) const = 0; }; struct box : shape { int w; constexpr box ( int w ) : w ( w ) { } constexpr int area ( ) const override { return w * w; } };
 		constexpr int areas ( int first ) { shape* all [ 3 ] { new box ( first ), new box ( 3 ), new box ( 4 ) }; int sum = 0; for ( shape* one : all ) { sum += one->area ( ); delete one; } return sum; }
 		struct row { int* data; int count; constexpr row ( int n ) : data ( new int [ n ] ), count ( n ) { for ( int i = 0; i < n; i++ ) data [ i ] = i * i; } constexpr ~row ( ) { delete [ ] data; } constexpr int sum ( ) const { int all = 0; for ( int i = 0; i < count; i++ ) all += data [ i ]; return all; } };
@@ -811,8 +814,8 @@ void tests::final_and_override_are_checked ( check& report ) {
 void tests::literal_operators_are_called ( check& report ) {
 
 	language_runs ( R"x(
-		typedef unsigned long long size_type;
-		constexpr size_type operator"" _k ( size_type v ) { return v * 1024; }
+		typedef decltype ( sizeof ( 0 ) ) size_type;
+		constexpr unsigned long long operator"" _k ( unsigned long long v ) { return v * 1024; }
 		constexpr long double operator""_half ( long double v ) { return v / 2; }
 		constexpr int operator""_size ( const char*, size_type n ) { return int ( n ); }
 		constexpr int operator""_size ( const wchar_t*, size_type n ) { return 100 + int ( n ); }
@@ -824,8 +827,8 @@ void tests::literal_operators_are_called ( check& report ) {
 		struct span { const char* at; size_type size; };
 		namespace lib { inline namespace literals {
 			constexpr span operator""sv ( const char* a, size_type n ) noexcept { return { a, n }; }
-			constexpr int operator""ms ( size_type n ) { return int ( n ); }
-			constexpr int operator""s ( size_type n ) { return int ( n ) * 1000; }
+			constexpr int operator""ms ( unsigned long long n ) { return int ( n ); }
+			constexpr int operator""s ( unsigned long long n ) { return int ( n ) * 1000; }
 			constexpr double operator""i ( long double n ) { return double ( n ) + 0.5; }
 		} }
 		template < class t > constexpr int in_template ( t a ) { using namespace lib; return int ( a + "xyz"sv.size + 5_k ); }
@@ -833,7 +836,7 @@ void tests::literal_operators_are_called ( check& report ) {
 		static_assert ( 4_k == 4096 && 0x10_k == 16384 && 1'000_k == 1024000 && 3.0_half == 1.5L && operator""_k ( 2 ) == 2048 );
 		static_assert ( "abc" "de"_size == 5 && L"ab"_size == 102 && u"a"_size == 201 && 'a'_code == 97 && L'a'_code == 1097 );
 		static_assert ( 123_raw == 31 && 1.5e3_raw == 51 && 0x1F_raw == 40 && 99999999999999999999_raw == 209 && 123_digits == 603 );
-		static_assert ( in_template ( 1 ) == 5124 && part::two == 2 && sizeof ( L"a" "bc" ) == 8 && sizeof ( "ab"L"c" ) == 8 );
+		static_assert ( in_template ( 1 ) == 5124 && part::two == 2 && sizeof ( L"a" "bc" ) == 4 * sizeof ( wchar_t ) && sizeof ( "ab"L"c" ) == 4 * sizeof ( wchar_t ) );
 		int failed ( ) {
 			using namespace lib::literals;
 			static_assert ( 5ms + 2s == 2005 && 2.0i == 2.5 );

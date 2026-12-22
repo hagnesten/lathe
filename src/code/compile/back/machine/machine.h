@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "code/compile/middle/ir/ir.h"
+#include "os/process/machine/machine.h"
 
 #define MACHINE_RAX 0
 #define MACHINE_RCX 1
@@ -20,18 +21,15 @@
 #define MACHINE_R14 14
 #define MACHINE_R15 15
 #define MACHINE_XMM0 16
-#define MACHINE_XMM4 20
-#define MACHINE_XMM5 21
 #define MACHINE_XMM6 22
 #define MACHINE_XMM15 31
 #define MACHINE_STACK_ALIGN 16
 #define MACHINE_FIRST_VIRTUAL 32
 #define MACHINE_SCRATCH_A MACHINE_R10
 #define MACHINE_SCRATCH_B MACHINE_R11
-#define MACHINE_FLOAT_SCRATCH_A MACHINE_XMM4
-#define MACHINE_FLOAT_SCRATCH_B MACHINE_XMM5
-#define MACHINE_VOLATILE_MASK 0x003F0F07u
-#define MACHINE_SAVED_MASK 0xFFC0F0E8u
+#define MACHINE_INTEGER_POOL 13
+#define MACHINE_FLOAT_POOL 14
+#define MACHINE_MOST_INTEGERS 6
 #define MACHINE_CC_O 0
 #define MACHINE_CC_NO 1
 #define MACHINE_CC_B 2
@@ -149,7 +147,7 @@ namespace code {
 		int64_t value = 0;
 		int32_t symbol = -1;
 		int32_t slot = -1;
-		int32_t incoming = -1;
+		int64_t incoming = -1;
 
 	};
 
@@ -183,13 +181,40 @@ namespace code {
 
 	};
 
+	struct machine_rules {
+
+		int32_t integers [ MACHINE_MOST_INTEGERS ];
+		int32_t integer_count;
+		int32_t float_count;
+		bool by_position;
+		int32_t shadow;
+		uint32_t volatiles;
+		uint32_t saved;
+		int32_t integer_pool [ MACHINE_INTEGER_POOL ];
+		int32_t float_pool [ MACHINE_FLOAT_POOL ];
+		int32_t float_scratch [ 2 ];
+
+	};
+
+	machine_rules machine_rules_of ( os::system_kind system );
+
+	struct machine_places {
+
+		int32_t given = 0;
+		int32_t integers = 0;
+		int32_t floats = 0;
+		int32_t stacked = 0;
+
+	};
+
 	struct machine_function {
 
 		stock::list < machine_block > blocks;
 		stock::list < uint8_t > classes;
 		stock::list < int32_t > hints;
 		stock::list < machine_slot > slots;
-		int32_t outgoing = 0;
+		machine_rules rules = machine_rules_of ( os::system_kind::WINDOWS );
+		int64_t outgoing = 0;
 		bool calls = false;
 		int32_t parameters = 0;
 		uint32_t saved = 0;
@@ -200,6 +225,8 @@ namespace code {
 		const ir_listing* listings = nullptr;
 
 	};
+
+	int32_t machine_next_place ( const machine_rules& rules, machine_places& used, bool is_float );
 
 	machine_operand machine_register ( int32_t reg, uint8_t size );
 

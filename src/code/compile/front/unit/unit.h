@@ -131,6 +131,45 @@ namespace code {
 
 	};
 
+	enum class passed_kind : uint8_t {
+
+		WORDS,
+		ADDRESS,
+		STACK,
+		NOTHING
+
+	};
+
+	struct passed_shape {
+
+		passed_kind kind = passed_kind::WORDS;
+		bool addressed = false;
+		ir_op widened = ir_op::NOP;
+		int32_t count = 1;
+		ir_type words [ 2 ] = { ir_type::I64, ir_type::I64 };
+		int32_t places [ 2 ] = { 0, 8 };
+		int32_t align = 8;
+		int64_t size = 8;
+
+	};
+
+	struct passed_place {
+
+		int32_t first = -1;
+		int64_t stack = -1;
+
+	};
+
+	struct passing_state {
+
+		os::system_kind system = os::system_kind::WINDOWS;
+		int32_t parameters = 0;
+		int32_t integers = 0;
+		int32_t floats = 0;
+		int64_t stack = 0;
+
+	};
+
 	struct emission {
 
 		int32_t function = -1;
@@ -141,6 +180,9 @@ namespace code {
 		int32_t written_result = 0;
 		int32_t sret = -1;
 		int32_t most_derived = -1;
+		passing_state passed;
+		stock::list < passed_shape > shapes;
+		stock::list < int32_t > arrived;
 		bool memory_result = false;
 		bool deduce_result = false;
 		stock::list < int32_t > breaks;
@@ -202,6 +244,7 @@ namespace code {
 		stock::list < stock::text > folders;
 		stock::list < stock::text > defines;
 		const char* language = LANGUAGE_CPP_20;
+		os::system_kind system = os::system_kind::WINDOWS;
 		bool optimize = true;
 		bool starts_globals = false;
 

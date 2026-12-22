@@ -33,12 +33,12 @@ namespace code {
 
 	literal_encoding literals_encoding_of ( const char* letters, int32_t size );
 
-	int32_t literals_unit_size ( literal_encoding encoding );
+	int32_t literals_unit_size ( literal_encoding encoding, int32_t wide );
 
 	bool literals_code_points ( const char* letters, int32_t size, stock::list < uint32_t >& out );
 
-	bool literals_encode ( const stock::list < uint32_t >& points, literal_encoding encoding, stock::list < uint8_t >& out );
+	bool literals_encode ( const stock::list < uint32_t >& points, literal_encoding encoding, int32_t wide, stock::list < uint8_t >& out );
 
-	int64_t literals_units ( const char* letters, int32_t size, literal_encoding encoding );
+	int64_t literals_units ( const char* letters, int32_t size, literal_encoding encoding, int32_t wide );
 
 }

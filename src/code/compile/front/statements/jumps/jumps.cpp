@@ -133,25 +133,17 @@ void code::statements_deduce_result ( translation& t, int32_t type ) {
 
 	here.deduce_result = false;
 	here.result_type = type;
-	here.memory_result = calls_memory_result ( t, type, member );
+	here.memory_result = passing_in_memory ( t, type, member );
 	parameters.add ( t.types.lists.data ( ) + shape.first, shape.count );
 	t.functions [ here.function ].type = types_function ( t.types, type, parameters.data ( ), parameters.count ( ), shape.variadic, shape.qualifiers );
 
 	ir_function& into = t.module.functions [ here.ir ];
 
-	into.result = calls_result_type ( t, type, member );
+	into.result = passing_result ( t, type, member );
+	into.returning = passing_result_flags ( t, type );
 
-	if ( !here.memory_result )
-		return;
-
-	int32_t first = member ? 1 : 0;
-
-	for ( ir_instruction& one : into.values )
-		if ( one.op == ir_op::PARAMETER && one.number >= first )
-			one.number++;
-
-	into.parameters.insert ( first, ir_type::I64 );
-	here.sret = ir_parameter ( into, first );
+	if ( here.memory_result )
+		passing_insert ( t, member && t.module.system == os::system_kind::WINDOWS ? 1 : 0 );
 
 }
 
@@ -193,7 +185,7 @@ void code::statements_return_object ( translation& t, operand& value, int32_t na
 	}
 
 	value.lvalue = value.lvalue && named < 0;
-	at.address = memory ? t.emissions [ index ].sret : lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) );
+	at.address = memory ? t.emissions [ index ].sret : lower_slot ( t, passing_result_room ( passing_shape ( t, result ) ), scopes_align ( t, result ) );
 
 	if ( memory && lower_live ( t ) ) {
 
@@ -220,7 +212,7 @@ void code::statements_return_object ( translation& t, operand& value, int32_t na
 	}
 
 	initialize_from ( t, at, result, value, place );
-	statements_leave ( t, memory ? at.address : lower_load ( t, calls_abi_type ( t, result ), at.address ), mark, -1, place );
+	statements_leave ( t, memory ? at.address : passing_returned ( t, result, at.address ), mark, -1, place );
 
 }
 
@@ -248,7 +240,12 @@ void code::statements_place_returned ( translation& t ) {
 		for ( int32_t k = 0; k < sites.count ( ) && alone; k++ )
 			alone = !statements_visible ( t, sites [ i ], sites [ k ] ) && !( k < i && sites [ k ].variable == sites [ i ].variable );
 
-		if ( !alone || !lower_place_slot ( t, t.variables [ sites [ i ].variable ].address, t.emissions [ t.emit ].sret ) )
+		if ( !alone )
+			continue;
+
+		const variable kept = t.variables [ sites [ i ].variable ];
+
+		if ( !lower_place_slot ( t, kept.address, t.emissions [ t.emit ].sret, scopes_size ( t, kept.type ) ) )
 			continue;
 
 		for ( const return_site& one : sites )

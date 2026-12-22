@@ -82,7 +82,7 @@ bool code::deduction_type ( translation& t, int32_t pattern, int32_t actual, sto
 
 		case type_kind::ARRAY:
 
-			if ( a.kind != type_kind::ARRAY || !deduction_length ( p.length, a.length, bound, known ) )
+			if ( a.kind != type_kind::ARRAY || !deduction_length ( t.types, p.length, a.length, bound, known ) )
 				return false;
 
 			return deduction_type ( t, p.base, a.base, bound, known );
@@ -197,7 +197,7 @@ bool code::deduction_template ( translation& t, int32_t parameter, const stock::
 
 }
 
-bool code::deduction_length ( int64_t pattern, int64_t actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
+bool code::deduction_length ( const type_table& table, int64_t pattern, int64_t actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
 
 	if ( pattern > TYPES_LENGTH_PARAM )
 		return pattern == actual || pattern == TYPES_LENGTH_DEPENDENT;
@@ -211,7 +211,7 @@ bool code::deduction_length ( int64_t pattern, int64_t actual, stock::list < tem
 		return bound [ index ].value == actual;
 
 	bound [ index ].kind = actual < 0 ? argument_kind::VALUE_PARAM : argument_kind::VALUE;
-	bound [ index ].type = types_builtin ( type_kind::ULLONG );
+	bound [ index ].type = types_size_type ( table );
 	bound [ index ].value = actual < 0 ? TYPES_LENGTH_PARAM - actual : actual;
 	known [ index ] = 1;
 

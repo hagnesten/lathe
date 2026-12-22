@@ -22,11 +22,14 @@ code::literal_encoding code::literals_encoding_of ( const char* letters, int32_t
 
 }
 
-int32_t code::literals_unit_size ( literal_encoding encoding ) {
+int32_t code::literals_unit_size ( literal_encoding encoding, int32_t wide ) {
 
 	switch ( encoding ) {
 
 		case literal_encoding::WIDE:
+
+			return wide;
+
 		case literal_encoding::UTF16:
 
 			return 2;
@@ -112,7 +115,7 @@ bool code::literals_code_points ( const char* letters, int32_t size, stock::list
 
 }
 
-int64_t code::literals_units ( const char* letters, int32_t size, literal_encoding encoding ) {
+int64_t code::literals_units ( const char* letters, int32_t size, literal_encoding encoding, int32_t wide ) {
 
 	if ( encoding == literal_encoding::PLAIN || encoding == literal_encoding::UTF8 ) {
 
@@ -125,16 +128,16 @@ int64_t code::literals_units ( const char* letters, int32_t size, literal_encodi
 	stock::list < uint32_t > points;
 	stock::list < uint8_t > bytes;
 
-	if ( !literals_code_points ( letters, size, points ) || !literals_encode ( points, encoding, bytes ) )
+	if ( !literals_code_points ( letters, size, points ) || !literals_encode ( points, encoding, wide, bytes ) )
 		return 0;
 
-	return bytes.count ( ) / literals_unit_size ( encoding );
+	return bytes.count ( ) / literals_unit_size ( encoding, wide );
 
 }
 
-bool code::literals_encode ( const stock::list < uint32_t >& points, literal_encoding encoding, stock::list < uint8_t >& out ) {
+bool code::literals_encode ( const stock::list < uint32_t >& points, literal_encoding encoding, int32_t wide, stock::list < uint8_t >& out ) {
 
-	int32_t unit = literals_unit_size ( encoding );
+	int32_t unit = literals_unit_size ( encoding, wide );
 
 	for ( uint32_t code : points ) {
 

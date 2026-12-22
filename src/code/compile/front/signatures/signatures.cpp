@@ -262,9 +262,10 @@ void code::signatures_qualifiers ( uint8_t qualifiers, stock::writer& out ) {
 
 }
 
-void code::signatures_character ( type_kind kind, int64_t value, stock::writer& out ) {
+void code::signatures_character ( const type_table& table, type_kind kind, int64_t value, stock::writer& out ) {
 
 	const char* escapes = "abtnvfr";
+	int32_t size = types_builtin_size ( table, types_builtin ( kind ) );
 
 	switch ( kind ) {
 
@@ -287,7 +288,7 @@ void code::signatures_character ( type_kind kind, int64_t value, stock::writer& 
 	else if ( value >= '\a' && value <= '\r' )
 		out.letter ( '\\' ).letter ( escapes [ value - '\a' ] );
 	else
-		out.add ( "\\x" ).hex ( static_cast < uint64_t > ( value ) & ( types_builtin_size ( kind ) == 1 ? 0xffu : 0xffffffffu ), types_builtin_size ( kind ) * 2 );
+		out.add ( "\\x" ).hex ( static_cast < uint64_t > ( value ) & ( size == 1 ? 0xffu : 0xffffffffu ), size * 2 );
 
 	out.letter ( '\'' );
 
@@ -372,7 +373,7 @@ void code::signatures_value ( const translation& t, int32_t type, int64_t value,
 		case type_kind::CHAR8:
 		case type_kind::CHAR16:
 		case type_kind::CHAR32:
-			return signatures_character ( kind, value, out );
+			return signatures_character ( t.types, kind, value, out );
 
 		case type_kind::SHORT: out.add ( "(short)" ); break;
 		case type_kind::USHORT: out.add ( "(unsigned short)" ); break;

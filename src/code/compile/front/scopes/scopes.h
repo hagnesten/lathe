@@ -7,6 +7,8 @@ namespace code {
 
 	void scopes_start ( translation& t );
 
+	int32_t scopes_rest_list ( translation& t );
+
 	int32_t scopes_add ( translation& t, scope_kind kind, int32_t parent, int32_t name, int32_t entity );
 
 	uint64_t scopes_key ( int32_t scope, int32_t name );

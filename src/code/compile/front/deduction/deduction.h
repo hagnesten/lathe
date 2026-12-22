@@ -14,7 +14,7 @@ namespace code {
 
 	bool deduction_template ( translation& t, int32_t parameter, const stock::list < template_argument >& pattern, const type_entry& actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
 
-	bool deduction_length ( int64_t pattern, int64_t actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
+	bool deduction_length ( const type_table& table, int64_t pattern, int64_t actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
 
 	bool deduction_settle ( translation& t, int32_t template_index, stock::list < template_argument >& bound );
 

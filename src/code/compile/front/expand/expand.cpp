@@ -11,10 +11,6 @@ const char* code::expand_predefined ( ) {
 		"#define __STDC_HOSTED__ 0\n"
 		"#define __STDCPP_DEFAULT_NEW_ALIGNMENT__ 16ull\n"
 		"#define __LATHE_CC__ 1\n"
-		"#define _WIN32 1\n"
-		"#define _WIN64 1\n"
-		"#define _M_X64 100\n"
-		"#define _M_AMD64 100\n"
 		"#define __x86_64__ 1\n"
 		"#define __x86_64 1\n"
 		"#define __amd64__ 1\n"
@@ -24,31 +20,21 @@ const char* code::expand_predefined ( ) {
 		"#define __CHAR_BIT__ 8\n"
 		"#define __SIZEOF_SHORT__ 2\n"
 		"#define __SIZEOF_INT__ 4\n"
-		"#define __SIZEOF_LONG__ 4\n"
 		"#define __SIZEOF_LONG_LONG__ 8\n"
 		"#define __SIZEOF_INT128__ 16\n"
 		"#define __SIZEOF_POINTER__ 8\n"
 		"#define __SIZEOF_SIZE_T__ 8\n"
 		"#define __SIZEOF_FLOAT__ 4\n"
 		"#define __SIZEOF_DOUBLE__ 8\n"
-		"#define __SIZEOF_WCHAR_T__ 2\n"
 		"#define __INT8_TYPE__ signed char\n"
 		"#define __INT16_TYPE__ short\n"
 		"#define __INT32_TYPE__ int\n"
-		"#define __INT64_TYPE__ long long\n"
 		"#define __UINT8_TYPE__ unsigned char\n"
 		"#define __UINT16_TYPE__ unsigned short\n"
 		"#define __UINT32_TYPE__ unsigned int\n"
-		"#define __UINT64_TYPE__ unsigned long long\n"
-		"#define __SIZE_TYPE__ unsigned long long\n"
-		"#define __PTRDIFF_TYPE__ long long\n"
-		"#define __INTPTR_TYPE__ long long\n"
-		"#define __UINTPTR_TYPE__ unsigned long long\n"
-		"#define __WCHAR_TYPE__ unsigned short\n"
 		"#define __SCHAR_MAX__ 127\n"
 		"#define __SHRT_MAX__ 32767\n"
 		"#define __INT_MAX__ 2147483647\n"
-		"#define __LONG_MAX__ 2147483647L\n"
 		"#define __LONG_LONG_MAX__ 9223372036854775807LL\n"
 		"#define __ORDER_LITTLE_ENDIAN__ 1234\n"
 		"#define __ORDER_BIG_ENDIAN__ 4321\n"
@@ -65,6 +51,52 @@ const char* code::expand_predefined ( ) {
 		"#define __volatile__ volatile\n"
 		"#define __inline__ inline\n"
 		"#define __inline inline\n";
+
+}
+
+const char* code::expand_predefined_on ( os::system_kind system ) {
+
+	if ( system == os::system_kind::LINUX )
+		return
+			"#define __linux__ 1\n"
+			"#define __linux 1\n"
+			"#define __gnu_linux__ 1\n"
+			"#define __unix__ 1\n"
+			"#define __unix 1\n"
+			"#define __ELF__ 1\n"
+			"#define __LP64__ 1\n"
+			"#define _LP64 1\n"
+			"#define __SIZEOF_LONG__ 8\n"
+			"#define __SIZEOF_WCHAR_T__ 4\n"
+			"#define __INT64_TYPE__ long\n"
+			"#define __UINT64_TYPE__ unsigned long\n"
+			"#define __SIZE_TYPE__ unsigned long\n"
+			"#define __PTRDIFF_TYPE__ long\n"
+			"#define __INTPTR_TYPE__ long\n"
+			"#define __UINTPTR_TYPE__ unsigned long\n"
+			"#define __WCHAR_TYPE__ int\n"
+			"#define __SIZEOF_LONG_DOUBLE__ 8\n"
+			"#define __LDBL_MANT_DIG__ 53\n"
+			"#define __LDBL_DIG__ 15\n"
+			"#define __LDBL_MAX_EXP__ 1024\n"
+			"#define __LDBL_MIN_EXP__ (-1021)\n"
+			"#define __LONG_MAX__ 9223372036854775807L\n";
+
+	return
+		"#define _WIN32 1\n"
+		"#define _WIN64 1\n"
+		"#define _M_X64 100\n"
+		"#define _M_AMD64 100\n"
+		"#define __SIZEOF_LONG__ 4\n"
+		"#define __SIZEOF_WCHAR_T__ 2\n"
+		"#define __INT64_TYPE__ long long\n"
+		"#define __UINT64_TYPE__ unsigned long long\n"
+		"#define __SIZE_TYPE__ unsigned long long\n"
+		"#define __PTRDIFF_TYPE__ long long\n"
+		"#define __INTPTR_TYPE__ long long\n"
+		"#define __UINTPTR_TYPE__ unsigned long long\n"
+		"#define __WCHAR_TYPE__ unsigned short\n"
+		"#define __LONG_MAX__ 2147483647L\n";
 
 }
 
@@ -96,7 +128,7 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 
 		stock::writer text;
 
-		text.add ( "#define __cplusplus " ).add ( settings.language ).letter ( '\n' ).add ( expand_predefined ( ) );
+		text.add ( "#define __cplusplus " ).add ( settings.language ).letter ( '\n' ).add ( expand_predefined ( ) ).add ( expand_predefined_on ( settings.system ) );
 		expand_run_text ( into, EXPAND_BUILT_IN, text.get ( ), text.size ( ), false );
 
 	}

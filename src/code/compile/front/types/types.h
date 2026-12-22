@@ -107,12 +107,18 @@ namespace code {
 		stock::list < int32_t > lists;
 		stock::list < template_argument > arguments;
 		stock::list < int32_t > slots;
+		int32_t long_size = 4;
+		int32_t wide_size = 2;
 
 	};
 
-	void types_start ( type_table& table );
+	void types_start ( type_table& table, int32_t long_size, int32_t wide_size );
 
 	int32_t types_builtin ( type_kind kind );
+
+	int32_t types_size_type ( const type_table& table );
+
+	int32_t types_distance_type ( const type_table& table );
 
 	uint32_t types_hash ( const type_table& table, const type_entry& shape, const int32_t* list, const template_argument* arguments );
 
@@ -186,6 +192,6 @@ namespace code {
 
 	int32_t types_rank ( type_kind kind );
 
-	int32_t types_builtin_size ( type_kind kind );
+	int32_t types_builtin_size ( const type_table& table, int32_t type );
 
 }

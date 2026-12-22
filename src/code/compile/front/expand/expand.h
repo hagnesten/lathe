@@ -10,6 +10,7 @@
 #include "code/reflect/source/source.h"
 #include "code/reflect/constants/constants.h"
 #include "code/compile/front/names/names.h"
+#include "os/process/machine/machine.h"
 
 #define EXPAND_PAINTED 0x20
 #define EXPAND_PLACEMARKER 0x40
@@ -113,6 +114,7 @@ namespace code {
 		stock::list < stock::text > folders;
 		stock::list < stock::text > defines;
 		const char* language = LANGUAGE_CPP_20;
+		os::system_kind system = os::system_kind::WINDOWS;
 		bool predefined = true;
 
 	};
@@ -147,6 +149,8 @@ namespace code {
 	};
 
 	const char* expand_predefined ( );
+
+	const char* expand_predefined_on ( os::system_kind system );
 
 	void expand_begin ( const expand_settings& settings, name_table& names, expander& into, problems& report );
 

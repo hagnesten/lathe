@@ -5,6 +5,7 @@
 #include "stock/containers/lookup/lookup.h"
 #include "stock/strings/text/text.h"
 #include "stock/strings/writer/writer.h"
+#include "os/process/machine/machine.h"
 
 #define IR_DIRECT 0x01
 #define IR_VOLATILE 0x02
@@ -12,6 +13,9 @@
 #define IR_INVOKE 0x08
 #define IR_WIDE 0x10
 #define IR_SUPPLIED 0x20
+#define IR_LOW_FLOAT 0x40
+#define IR_HIGH_FLOAT 0x80
+#define IR_COUNTED 0x100
 #define IR_MOST_VALUES 16777216
 #define IR_RELOCATION_ADDRESS 0
 #define IR_RELOCATION_IMAGE 1
@@ -113,6 +117,8 @@ namespace code {
 		REVERSE_BYTES,
 		REVERSE_BITS,
 		REST_ADDRESS,
+		INCOMING,
+		OUTGOING,
 		LISTING,
 		EVALUATING,
 		COUNT
@@ -133,7 +139,7 @@ namespace code {
 
 		ir_op op = ir_op::NOP;
 		ir_type type = ir_type::NONE;
-		uint8_t flags = 0;
+		uint16_t flags = 0;
 		int32_t block = -1;
 		int32_t a = -1;
 		int32_t b = -1;
@@ -180,6 +186,7 @@ namespace code {
 		stock::list < ir_type > parameters;
 		stock::list < ir_listing > listings;
 		ir_type result = ir_type::NONE;
+		uint16_t returning = 0;
 		int32_t symbol = -1;
 		int32_t current = -1;
 		int32_t entry = 0;
@@ -231,6 +238,7 @@ namespace code {
 
 	struct ir_module {
 
+		os::system_kind system = os::system_kind::WINDOWS;
 		stock::list < ir_symbol > symbols;
 		stock::list < ir_function > functions;
 		stock::text directives;
@@ -282,9 +290,13 @@ namespace code {
 
 	int32_t ir_slot ( ir_function& into, int64_t size, int32_t align );
 
+	int32_t ir_incoming ( ir_function& into, int64_t offset );
+
+	int32_t ir_outgoing ( ir_function& into, int64_t offset, int64_t size );
+
 	int32_t ir_flag ( ir_function& into );
 
-	bool ir_can_place ( const ir_function& from, int32_t slot, int32_t address );
+	bool ir_can_place ( const ir_function& from, int32_t slot, int32_t address, int64_t room );
 
 	void ir_place_slot ( ir_function& into, int32_t slot, int32_t address );
 

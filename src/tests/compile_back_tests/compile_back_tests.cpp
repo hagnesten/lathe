@@ -194,18 +194,11 @@ void tests::encode_refuses_impossible_operands ( check& report ) {
 
 bool tests::back_build ( const char* letters, back_program& out, check& report ) {
 
-	if ( os::system_now ( ) != os::system_kind::WINDOWS ) {
-
-		report.skip ( "the compiler makes code for the Windows x64 calling rules, which this system does not use" );
-
-		return false;
-
-	}
-
 	code::problems problems;
 	code::unit_settings settings;
 	stock::writer why;
 
+	settings.system = os::system_now ( );
 	out.unit = stock::create < code::translation > ( );
 
 	bool translated = code::translate_text ( "test.cpp", letters, stock::length ( letters ), settings, *out.unit, problems );
@@ -582,7 +575,7 @@ void tests::generated_code_keeps_floats_and_saved_registers_across_calls ( check
 
 		report.expect ( spread ( 0.5f, -2.0f, 3.0f, 0.25f ) == 410.25f, "floats kept across calls are not left in xmm1 to xmm5, which calls may change" );
 		report.same ( copies ( values, 7 ), total, "large copies run" );
-		report.expect ( saved, "a function that copies with rsi and rdi saves them, as the Windows rules ask" );
+		report.expect ( saved == ( program.unit->module.system == os::system_kind::WINDOWS ), "a function that copies with rsi and rdi saves them only by the Windows rules" );
 
 	}
 
@@ -618,7 +611,10 @@ void tests::generated_code_guards_stack_arrays ( check& report ) {
 
 		}
 
-		report.expect ( cookie >= 0 && guarded, "a function with an array on the stack checks a cookie" );
+
+		bool windows = program.unit->module.system == os::system_kind::WINDOWS;
+
+		report.expect ( windows == ( cookie >= 0 && guarded ), "a function with an array on the stack checks a cookie on Windows" );
 		report.expect ( !plain_guarded, "a function without arrays does not" );
 		report.same ( array_sum ( 10 ), 25, "and runs as written" );
 

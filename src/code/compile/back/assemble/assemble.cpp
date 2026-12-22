@@ -15,7 +15,7 @@ void code::assemble_layout ( machine_function& from, int32_t cookie_symbol, asse
 		if ( from.saved & ( 1u << reg ) )
 			frame.vectors [ frame.vector_count++ ] = reg;
 
-	int64_t offset = from.calls ? ( from.outgoing > 32 ? from.outgoing : 32 ) : 0;
+	int64_t offset = from.calls ? from.outgoing : 0;
 
 	offset = ( offset + 15 ) / 16 * 16;
 
@@ -78,7 +78,7 @@ bool code::assemble_resolve ( machine_operand& operand, const machine_function& 
 	if ( operand.incoming >= 0 ) {
 
 		operand.reg = MACHINE_RSP;
-		operand.value = frame.size + 8 * frame.push_count + 8 + 8 * static_cast < int64_t > ( operand.incoming );
+		operand.value += frame.size + 8 * frame.push_count + 8 + operand.incoming;
 		operand.incoming = -1;
 
 	}
