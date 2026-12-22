@@ -59,13 +59,13 @@ void tests::hearing_shapes_by_distance_and_side ( check& report ) {
 
 	play::hearing_way way = play::hearing_shape ( ear, play::air ( ), one, { 0.5, 0.0, 0.0 }, ahead, still );
 
-	report.expect ( way.gain == 1.0f && way.pan == 1.0f, "inside its near distance a sound is at full volume, and one to the right is all in the right ear" );
+	report.expect ( way.gain == 1.0f && way.toward.x == 1.0f, "inside its near distance a sound is at full volume, and one to the right is all in the right ear" );
 	way = play::hearing_shape ( ear, play::air ( ), one, { -4.0, 0.0, 0.0 }, ahead, still );
 	report.close ( way.gain, 0.25, 0.0001, "four meters out it is a quarter as loud, falling as one over distance" );
-	report.expect ( way.pan == -1.0f, "and one to the left is in the left ear" );
+	report.expect ( way.toward.x == -1.0f, "and one to the left is in the left ear" );
 	way = play::hearing_shape ( ear, play::air ( ), one, { 0.0, 0.0, -10.0 }, ahead, still );
 	report.close ( way.gain, 0.1, 0.0001, "ten meters out it is a tenth as loud" );
-	report.expect ( way.pan == 0.0f, "and one straight ahead is in both ears alike" );
+	report.expect ( way.toward.x == 0.0f, "and one straight ahead is in both ears alike" );
 	way = play::hearing_shape ( ear, play::air ( ), one, { 0.0, 0.0, -18.0 }, ahead, still );
 	report.close ( way.gain, 1.0 / 36.0, 0.0001, "past four fifths of its far distance it fades to nothing" );
 	way = play::hearing_shape ( ear, play::air ( ), one, { 0.0, 25.0, 0.0 }, ahead, still );
@@ -75,7 +75,7 @@ void tests::hearing_shapes_by_distance_and_side ( check& report ) {
 
 	ear.turn = west;
 	way = play::hearing_shape ( ear, play::air ( ), one, { 0.0, 0.0, -1.0 }, ahead, still );
-	report.close ( way.pan, 1.0, 0.0001, "turned to the west, a listener hears the north on the right" );
+	report.close ( way.toward.x, 1.0, 0.0001, "turned to the west, a listener hears the north on the right" );
 
 }
 

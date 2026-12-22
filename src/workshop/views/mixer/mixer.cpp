@@ -14,6 +14,7 @@
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "sound/mixing/levels/levels.h"
+#include "sound/outputs/speakers/speakers.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -461,8 +462,12 @@ void workshop::views_mixer_side ( shell& made, bool below, stock::text& wanted )
 	if ( !sheet.mood.empty ( ) )
 		views_mixer_mood ( made, wanted );
 
-	if ( effect < 0 )
+	if ( effect < 0 ) {
+
 		views_mixer_limits ( made, wanted );
+		views_mixer_output ( made, wanted );
+
+	}
 
 	if ( effect < 0 && sheet.mood.empty ( ) )
 		views_driving ( made, wanted );
@@ -714,6 +719,41 @@ void workshop::views_mixer_limits ( shell& made, stock::text& wanted ) {
 
 	shown.voices = static_cast < int32_t > ( voices );
 	shown.mixed_voices = static_cast < int32_t > ( mixed );
+
+}
+
+void workshop::views_mixer_output ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	const sound::desk& shown = made.mixing.laid;
+	stock::list < stock::text > choices;
+	int32_t picked = -1;
+
+	choices.push ( stock::text ( MIXER_DEVICE ) );
+
+	for ( const sound::speaker_layout& one : sound::speakers_layouts )
+		choices.push ( stock::text ( one.name ) );
+
+	gui::label ( ui, "Output" );
+	views_mixer_named ( made, "Speakers" );
+
+	int32_t speakers = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "output speakers", shown.speakers.empty ( ) ? MIXER_DEVICE : shown.speakers.get ( ), choices, picked ) )
+		wanted = stock::writer ( ).add ( "mixer_limits speakers=" ).add ( picked == 0 ? SPEAKERS_DEVICE : choices [ picked ].get ( ) ).take ( );
+
+	gui::tip ( ui, speakers, "The speakers the game is mixed for, from the next Play. A device with others gets the mix folded to fit." );
+	views_mixer_fill ( ui, speakers );
+	gui::end ( ui );
+	views_mixer_named ( made, "Follow system" );
+
+	int32_t follow = ui.nodes.count ( );
+
+	if ( gui::check ( ui, "output follow", !shown.stays ) )
+		wanted = stock::text ( shown.stays ? "mixer_limits follow=true" : "mixer_limits follow=false" );
+
+	gui::tip ( ui, follow, "Moves the sound when another device becomes the system's output. A device that is unplugged is always left." );
+	gui::end ( ui );
 
 }
 

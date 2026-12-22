@@ -157,7 +157,7 @@ bool os::linux_alsa_open ( sound_stream& stream, int32_t card, int32_t device, i
 	stream.period_frames = static_cast < int32_t > ( alsa_least ( alsa_range ( chosen, ALSA_PERIOD_SIZE ) ) );
 	stream.buffer_frames = static_cast < int32_t > ( alsa_least ( alsa_range ( chosen, ALSA_BUFFER_SIZE ) ) );
 
-	if ( stream.channels <= 0 || stream.channels > SOUND_CHANNELS_MOST * 8 || stream.sample_rate <= 0 || stream.period_frames <= 0 || stream.buffer_frames < stream.period_frames )
+	if ( stream.channels <= 0 || stream.channels > ALSA_CHANNELS_MOST || stream.sample_rate <= 0 || stream.period_frames <= 0 || stream.buffer_frames < stream.period_frames )
 		return false;
 
 	stream.frame_bytes = stream.channels * alsa_sample_bytes ( stream.format );

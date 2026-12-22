@@ -1,13 +1,14 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/math/vectors/vectors.h"
 #include "sound/sources/clip/clip.h"
 #include "sound/sources/stream/stream.h"
 #include "sound/mixing/resampler/resampler.h"
 #include "sound/effects/bands/bands.h"
 
 #define VOICE_CHANNELS_MOST 8
-#define VOICE_MATRIX_ROOM 64
+#define VOICE_MATRIX_ROOM 96
 #define VOICE_STEP_MOST 8
 #define VOICE_PITCH_LEAST 0.001f
 #define VOICE_CURSOR_MOST 1073741824ll
@@ -46,6 +47,8 @@ namespace sound {
 
 		float volume = 1.0f;
 		float pan = 0.0f;
+		bool placed = false;
+		stock::vector3 toward;
 		float pitch = 1.0f;
 		float speed = 1.0f;
 		bool looping = false;
@@ -92,6 +95,8 @@ namespace sound {
 		int32_t stretch = -1;
 		int32_t lag = 0;
 		float pan = 0.0f;
+		bool placed = false;
+		stock::vector3 toward;
 		ramp volume;
 		ramp fader;
 		ramp presence;

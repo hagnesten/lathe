@@ -1,6 +1,7 @@
 #include "sound/mixing/desk/desk.h"
 #include "sound/mixing/drives/drives.h"
 #include "sound/mixing/levels/levels.h"
+#include "sound/outputs/speakers/speakers.h"
 #include "stock/strings/writer/writer.h"
 
 void sound::desk_start ( desk& made ) {
@@ -145,6 +146,9 @@ bool sound::desk_read_line ( desk_reader& reader ) {
 
 	if ( head == "effect" )
 		return desk_read_effect ( reader );
+
+	if ( head == "output" )
+		return desk_read_output ( reader );
 
 	if ( head == "drive" )
 		return drives_read ( reader );
@@ -658,6 +662,36 @@ bool sound::desk_read_voices ( desk_reader& reader ) {
 
 }
 
+bool sound::desk_read_output ( desk_reader& reader ) {
+
+	desk& into = *reader.into;
+
+	while ( stock::scan_more ( reader ) ) {
+
+		if ( stock::scan_is ( reader, "stays" ) ) {
+
+			reader.token++;
+			into.stays = true;
+
+		} else if ( stock::scan_is ( reader, "speakers" ) ) {
+
+			reader.token++;
+
+			if ( !stock::scan_file ( reader, into.speakers ) || !speakers_named ( into.speakers.get ( ) ) )
+				return stock::scan_fail ( reader, "speakers is \"mono\", \"stereo\", \"quad\", \"5.1\", \"7.1\" or \"7.1.4\"" );
+
+		} else {
+
+			return stock::scan_fail ( reader, "the output takes speakers and a layout, or stays" );
+
+		}
+
+	}
+
+	return true;
+
+}
+
 bool sound::desk_read_limiter ( desk_reader& reader ) {
 
 	desk& into = *reader.into;
@@ -714,6 +748,24 @@ void sound::desk_write ( const desk& made, stock::lines_writer& out ) {
 		stock::lines_number ( out, made.ceiling );
 		stock::lines_word ( out, "release" );
 		stock::lines_number ( out, made.release );
+		stock::lines_end ( out );
+
+	}
+
+	if ( !made.speakers.empty ( ) || made.stays ) {
+
+		stock::lines_word ( out, "output" );
+
+		if ( !made.speakers.empty ( ) ) {
+
+			stock::lines_word ( out, "speakers" );
+			stock::lines_text ( out, made.speakers.get ( ) );
+
+		}
+
+		if ( made.stays )
+			stock::lines_word ( out, "stays" );
+
 		stock::lines_end ( out );
 
 	}

@@ -21,6 +21,7 @@
 #include "sound/mixing/mixer/mixer.h"
 #include "sound/mixing/desk/desk.h"
 #include "sound/mixing/rig/rig.h"
+#include "sound/outputs/outlet/outlet.h"
 #include "sound/sources/clip/clip.h"
 #include "sdk/lathe/lathe.h"
 #include "os/devices/sound_device/sound_device.h"
@@ -39,6 +40,7 @@
 #define HEARING_COMMANDS 4096
 #define HEARING_KEPT_MOST 0.5
 #define HEARING_FADE_MOST 60.0f
+#define HEARING_OUTPUT_LOOK 1000000000ll
 #define HEARING_LOOSE 0x8000000000000000ull
 
 namespace play {
@@ -72,7 +74,6 @@ namespace play {
 		bool started = false;
 		bool done = false;
 		float gain = 0.0f;
-		float pan = 0.0f;
 		float speed = 1.0f;
 		sound::band_levels tone;
 		int32_t echo_bus = RIG_NONE;
@@ -103,7 +104,7 @@ namespace play {
 	struct hearing_way {
 
 		float gain = 0.0f;
-		float pan = 0.0f;
+		stock::vector3 toward;
 		float bend = 1.0f;
 		sound::band_levels tone;
 
@@ -129,6 +130,8 @@ namespace play {
 
 		sound::mixer mixer;
 		os::sound_stream* stream = nullptr;
+		sound::outlet out;
+		int64_t output_looked = 0;
 		stock::text root;
 		stock::list < hearing_clip > clips;
 		stock::list < sound::clip* > retired;
@@ -192,6 +195,14 @@ namespace play {
 	sound::mixer_settings hearing_settings ( const hearing_state& state );
 
 	bool hearing_aloud ( hearing_state& state );
+
+	bool hearing_open ( hearing_state& state );
+
+	void hearing_close ( hearing_state& state );
+
+	bool hearing_match ( hearing_state& state, int32_t channels, int32_t sample_rate );
+
+	void hearing_follow_output ( hearing_state& state );
 
 	void hearing_stop ( hearing_state& state );
 
@@ -301,7 +312,7 @@ namespace play {
 
 	void hearing_block ( hearing_state& state, world::world& in, const listener& ear, const lathe::sound_3d& one, uint64_t key, world::entity source, const stock::vector3d& place, hearing_way& way );
 
-	void hearing_join ( hearing_way& way, float gain, float pan, const sound::band_levels& tone );
+	void hearing_join ( hearing_way& way, float gain, const stock::vector3& toward, const sound::band_levels& tone );
 
 	void hearing_room ( hearing_state& state, world::world& in, double seconds );
 

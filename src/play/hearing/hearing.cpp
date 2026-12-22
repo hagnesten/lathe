@@ -15,6 +15,7 @@
 #include "tools/profiler/marks/marks.h"
 #include "stock/containers/lookup/lookup.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/trigonometry/trigonometry.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
@@ -59,6 +60,9 @@ sound::mixer_settings play::hearing_settings ( const hearing_state& state ) {
 
 	sound::mixer_settings wanted;
 
+	const sound::speaker_layout* speakers = sound::speakers_named ( state.desk.speakers.get ( ) );
+
+	wanted.channels = speakers ? speakers->channels : wanted.channels;
 	wanted.sample_rate = HEARING_RATE;
 	wanted.voices = state.desk.voices;
 	wanted.mixed_voices = state.desk.mixed_voices;
@@ -84,7 +88,26 @@ bool play::hearing_aloud ( hearing_state& state ) {
 	if ( !state.mixer.started ( ) )
 		return false;
 
-	os::sound_stream* stream = os::sound_open_output ( nullptr, HEARING_PERIOD, hearing_fill, &state );
+	return hearing_open ( state );
+
+}
+
+bool play::hearing_open ( hearing_state& state ) {
+
+	bool first = state.mixer.now ( ) == 0;
+	stock::list < os::sound_device_facts > outputs;
+	stock::text device;
+
+	if ( state.desk.stays )
+		os::sound_devices ( os::sound_flow::OUTPUT, outputs );
+
+	for ( const os::sound_device_facts& one : outputs )
+		if ( one.preferred )
+			device = one.id;
+
+	os::sound_stream* stream = os::sound_open_output ( device.empty ( ) ? nullptr : device.get ( ), HEARING_PERIOD, hearing_fill, &state );
+
+	state.output_looked = os::clock_now ( );
 
 	if ( !stream ) {
 
@@ -96,42 +119,12 @@ bool play::hearing_aloud ( hearing_state& state ) {
 
 	os::sound_stream_facts facts = os::sound_facts ( stream );
 
-	if ( facts.channels != state.mixer.settings.channels || facts.sample_rate != state.mixer.settings.sample_rate ) {
+	if ( ( first && !hearing_match ( state, facts.channels, facts.sample_rate ) ) || !state.out.make ( state.mixer, facts.channels, facts.sample_rate ) ) {
 
-		sound::mixer_settings wanted = state.mixer.settings;
-		const music_track* now = music_now ( state.music );
-		stock::text music = now ? now->path : stock::text ( );
-		sound::voice_settings how = now ? now->how : sound::voice_settings ( );
+		os::sound_close ( stream );
+		state.problem = stock::text ( "the mixer could not match the sound device" );
 
-		wanted.channels = stock::clamp ( facts.channels, 1, MIXER_CHANNELS_MOST );
-		wanted.sample_rate = facts.sample_rate > 0 ? facts.sample_rate : HEARING_RATE;
-
-		for ( hearing_voice& one : state.voices )
-			hearing_hush ( state, one, 0 );
-
-		state.voices.clear ( );
-		state.mixer.finish ( );
-		music_stop ( state.music );
-		speakers_stop ( state.speakers );
-		conductor_stop ( state.band );
-		overhearing_stop ( state.ears );
-		ambience_stop ( state.places );
-		sound::rig_forget ( state.rig );
-		hearing_room_forget ( state );
-
-		if ( !state.mixer.start ( wanted ) ) {
-
-			os::sound_close ( stream );
-			state.problem = stock::text ( "the mixer could not match the sound device" );
-
-			return false;
-
-		}
-
-		hearing_mixer_apply ( state, 0 );
-
-		if ( !music.empty ( ) )
-			music_play ( state.music, state.mixer, music, how, state.problem );
+		return false;
 
 	}
 
@@ -139,8 +132,7 @@ bool play::hearing_aloud ( hearing_state& state ) {
 
 	if ( !os::sound_start ( stream ) ) {
 
-		os::sound_close ( stream );
-		state.stream = nullptr;
+		hearing_close ( state );
 		state.problem = stock::text ( "the sound device would not start; the game plays silent" );
 
 		return false;
@@ -151,16 +143,85 @@ bool play::hearing_aloud ( hearing_state& state ) {
 
 }
 
-void play::hearing_stop ( hearing_state& state ) {
+void play::hearing_close ( hearing_state& state ) {
+
+	if ( !state.stream )
+		return;
+
+	os::sound_stop ( state.stream );
+	os::sound_close ( state.stream );
+	state.stream = nullptr;
+
+}
+
+bool play::hearing_match ( hearing_state& state, int32_t channels, int32_t sample_rate ) {
+
+	sound::mixer_settings wanted = state.mixer.settings;
+	const music_track* now = music_now ( state.music );
+	stock::text music = now ? now->path : stock::text ( );
+	sound::voice_settings how = now ? now->how : sound::voice_settings ( );
+
+	if ( state.desk.speakers.empty ( ) )
+		wanted.channels = sound::speakers_with ( channels ) ? channels : 2;
+
+	wanted.sample_rate = sample_rate;
+
+	if ( wanted.channels == state.mixer.settings.channels && wanted.sample_rate == state.mixer.settings.sample_rate )
+		return true;
+
+	for ( hearing_voice& one : state.voices )
+		hearing_hush ( state, one, 0 );
+
+	state.voices.clear ( );
+	state.mixer.finish ( );
+	music_stop ( state.music );
+	speakers_stop ( state.speakers );
+	conductor_stop ( state.band );
+	overhearing_stop ( state.ears );
+	ambience_stop ( state.places );
+	sound::rig_forget ( state.rig );
+	hearing_room_forget ( state );
+
+	if ( !state.mixer.start ( wanted ) )
+		return false;
+
+	hearing_mixer_apply ( state, 0 );
+
+	if ( !music.empty ( ) )
+		music_play ( state.music, state.mixer, music, how, state.problem );
+
+	return true;
+
+}
+
+void play::hearing_follow_output ( hearing_state& state ) {
+
+	if ( !state.aloud )
+		return;
 
 	if ( state.stream ) {
 
-		os::sound_stop ( state.stream );
-		os::sound_close ( state.stream );
-		state.stream = nullptr;
+		uint32_t notices = os::sound_notices ( state.stream );
+		uint32_t moves = SOUND_NOTICE_REMOVED | ( state.desk.stays ? 0u : SOUND_NOTICE_PREFERRED_CHANGED );
+
+		if ( ( notices & moves ) == 0 )
+			return;
+
+		hearing_close ( state );
+
+	} else if ( os::clock_now ( ) - state.output_looked < HEARING_OUTPUT_LOOK ) {
+
+		return;
 
 	}
 
+	hearing_open ( state );
+
+}
+void play::hearing_stop ( hearing_state& state ) {
+
+	hearing_close ( state );
+	state.out.from = nullptr;
 	state.voices.clear ( );
 
 	if ( state.mixer.started ( ) )
@@ -206,16 +267,10 @@ void play::hearing_fill ( void* given, float* frames, int32_t frame_count, int32
 
 	hearing_state& state = *static_cast < hearing_state* > ( given );
 
-	if ( state.mixer.started ( ) && channels == state.mixer.settings.channels ) {
-
-		state.mixer.mix ( frames, frame_count );
-
-		return;
-
-	}
-
-	for ( int64_t i = 0; i < static_cast < int64_t > ( frame_count ) * channels; i++ )
-		frames [ i ] = 0.0f;
+	if ( channels == state.out.channels )
+		state.out.fill ( frames, frame_count );
+	else
+		stock::bytes_zero ( frames, static_cast < int64_t > ( frame_count ) * channels * static_cast < int64_t > ( sizeof ( float ) ) );
 
 }
 
@@ -225,6 +280,7 @@ void play::hearing_tick ( hearing_state& state, world::world& in, double seconds
 		hearing_update ( state, in, seconds );
 
 	state.drawn = false;
+	hearing_follow_output ( state );
 	hearing_pass ( state, seconds );
 
 }
@@ -1255,7 +1311,7 @@ play::hearing_way play::hearing_shape ( const listener& ear, const air& around, 
 	stock::vector3 toward = away * ( 1.0f / distance );
 
 	made.gain *= falloff_cone ( one, stock::rotate ( turn, { 0.0f, 0.0f, -1.0f } ), -toward );
-	made.pan = stock::clamp ( stock::dot ( toward, stock::rotate ( ear.turn, { 1.0f, 0.0f, 0.0f } ) ), -1.0f, 1.0f );
+	made.toward = stock::rotate ( stock::conjugate ( ear.turn ), toward );
 	made.bend = motion_doppler ( ear.moving.velocity, moving.velocity, toward, one.doppler, around.speed );
 	air_dull ( around, distance, one.air, made.tone );
 
@@ -1372,7 +1428,8 @@ void play::hearing_shot ( hearing_state& state, const ambience_shot& shot ) {
 	sound::voice_settings how;
 
 	how.volume = shot.volume;
-	how.pan = shot.pan;
+	how.placed = true;
+	how.toward = { stock::sin ( shot.angle ), 0.0f, -stock::cos ( shot.angle ) };
 	how.pitch = shot.pitch;
 	how.bus = hearing_bus ( state, shot.bus.get ( ) );
 	hearing_once ( state, shot.path, how );
@@ -1462,11 +1519,11 @@ void play::hearing_block ( hearing_state& state, world::world& in, const listene
 
 	air_dull ( state.around, found.length, one.air, bent );
 	routes_bend ( found.extra, state.around.speed, bent );
-	hearing_join ( way, falloff_level ( one, found.length ) * ear.volume * stock::saturate ( one.paths ), stock::clamp ( stock::dot ( found.toward, stock::rotate ( ear.turn, { 1.0f, 0.0f, 0.0f } ) ), -1.0f, 1.0f ), bent );
+	hearing_join ( way, falloff_level ( one, found.length ) * ear.volume * stock::saturate ( one.paths ), stock::rotate ( stock::conjugate ( ear.turn ), found.toward ), bent );
 
 }
 
-void play::hearing_join ( hearing_way& way, float gain, float pan, const sound::band_levels& tone ) {
+void play::hearing_join ( hearing_way& way, float gain, const stock::vector3& toward, const sound::band_levels& tone ) {
 
 	float straight = 0.0f;
 	float round = 0.0f;
@@ -1488,7 +1545,7 @@ void play::hearing_join ( hearing_way& way, float gain, float pan, const sound::
 	if ( !( most > 0.0f ) )
 		return;
 
-	way.pan = ( way.pan * straight + pan * round ) / ( straight + round );
+	way.toward = ( way.toward * straight + toward * round ) * ( 1.0f / ( straight + round ) );
 	way.gain = most;
 
 	for ( int32_t b = 0; b < BANDS_COUNT; b++ )
@@ -1650,7 +1707,7 @@ void play::hearing_steer_voice ( hearing_state& state, hearing_voice& one, const
 	for ( const hearing_part& each : one.parts ) {
 
 		state.mixer.set_volume ( each.voice, how.volume * each.gain, HEARING_GLIDE );
-		state.mixer.set_pan ( each.voice, how.pan );
+		state.mixer.set_place ( each.voice, how.toward );
 		state.mixer.set_pitch ( each.voice, stock::clamp ( how.pitch * each.pitch, HEARING_PITCH_LEAST, HEARING_PITCH_MOST ) );
 		state.mixer.set_priority ( each.voice, how.priority );
 
@@ -1741,7 +1798,8 @@ void play::hearing_follow ( hearing_state& state, world::world& in, hearing_voic
 	sound::voice_settings how;
 
 	how.volume = best.gain * stock::clamp ( settings.volume, 0.0f, 4.0f );
-	how.pan = best.pan;
+	how.placed = true;
+	how.toward = best.toward;
 	how.pitch = stock::clamp ( settings.pitch * best.bend, HEARING_PITCH_LEAST, HEARING_PITCH_MOST );
 	how.speed = hearing_speed ( settings.speed );
 	how.looping = settings.loop;
@@ -1752,7 +1810,6 @@ void play::hearing_follow ( hearing_state& state, world::world& in, hearing_voic
 	how.bus = hearing_bus ( state, bus );
 	voice.seen = true;
 	voice.gain = how.volume;
-	voice.pan = how.pan;
 
 	if ( voice.done )
 		return;

@@ -521,7 +521,7 @@ int32_t os::linux_pulse_open ( sound_stream& stream, const char* device, int32_t
 	wish.spec.format = PULSE_FORMAT_FLOAT32LE;
 	wish.spec.channels = static_cast < uint8_t > ( channels );
 	wish.spec.rate = static_cast < uint32_t > ( rate );
-	wish.map = chosen->map.channels == channels ? chosen->map : pulse_usual_map ( channels );
+	wish.map = pulse_usual_map ( channels );
 	wish.name = stock::text ( output ? "Lathe output" : "Lathe input" );
 
 	if ( named )

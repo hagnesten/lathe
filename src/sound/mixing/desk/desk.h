@@ -132,6 +132,8 @@ namespace sound {
 		int32_t mixed_voices = DESK_MIXED_VOICES;
 		float ceiling = DESK_CEILING;
 		float release = DESK_RELEASE;
+		stock::text speakers;
+		bool stays = false;
 		stock::list < desk_bus > buses;
 		stock::list < desk_mood > moods;
 		stock::list < desk_drive > drives;
@@ -179,6 +181,8 @@ namespace sound {
 	bool desk_check ( const desk& made, stock::text& why );
 
 	bool desk_read_voices ( desk_reader& reader );
+
+	bool desk_read_output ( desk_reader& reader );
 
 	bool desk_read_limiter ( desk_reader& reader );
 

@@ -15,6 +15,7 @@ namespace sound {
 		SEEK,
 		VOLUME,
 		PAN,
+		PLACE,
 		MATRIX,
 		PITCH,
 		SPEED,

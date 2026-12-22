@@ -1,5 +1,6 @@
 #include "sound/mixing/mixer/mixer.h"
 #include "sound/mixing/levels/levels.h"
+#include "sound/outputs/speakers/speakers.h"
 #include "sound/mixing/resampler/resampler.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
@@ -372,6 +373,22 @@ bool sound::mixer::set_volume ( voice_id which, float volume, int32_t fade_frame
 bool sound::mixer::set_pan ( voice_id which, float pan ) {
 
 	return pan >= -1.0f && pan <= 1.0f && voice_command ( which, mixer_order::PAN, 0, 0, 0, pan );
+
+}
+
+bool sound::mixer::set_place ( voice_id which, const stock::vector3& toward ) {
+
+	if ( !playing ( which ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::PLACE;
+	command.slot = static_cast < int32_t > ( which.slot );
+	command.generation = which.generation;
+	command.how.toward = toward;
+
+	return send ( command );
 
 }
 
@@ -1010,9 +1027,15 @@ void sound::mixer::obey ( const mixer_command& command ) {
 		case mixer_order::PAN:
 
 			each.pan = command.value;
+			lay_voice ( each );
 
-			if ( !each.custom_matrix )
-				default_matrix ( each.in_channels, out, each.pan, each.matrix_wanted );
+			break;
+
+		case mixer_order::PLACE:
+
+			each.placed = true;
+			each.toward = command.how.toward;
+			lay_voice ( each );
 
 			break;
 
@@ -1101,6 +1124,26 @@ void sound::mixer::obey ( const mixer_command& command ) {
 
 }
 
+void sound::mixer::lay_voice ( voice& each ) {
+
+	const speaker_layout* layout = each.placed ? speakers_with ( settings.channels ) : nullptr;
+
+	if ( each.custom_matrix )
+		return;
+
+	if ( !layout || layout->channels <= 2 ) {
+
+		default_matrix ( each.in_channels, settings.channels, each.placed ? stock::clamp ( each.toward.x, -1.0f, 1.0f ) : each.pan, each.matrix_wanted );
+
+		return;
+
+	}
+
+	for ( int32_t c = 0; c < each.in_channels; c++ )
+		speakers_place ( *layout, each.toward, each.matrix_wanted + c * layout->channels );
+
+}
+
 void sound::mixer::begin_voice ( const mixer_command& command ) {
 
 	voice& each = voices [ command.slot ];
@@ -1131,6 +1174,8 @@ void sound::mixer::begin_voice ( const mixer_command& command ) {
 	each.stretch = command.number;
 	set_step ( each );
 	each.pan = how.pan;
+	each.placed = how.placed;
+	each.toward = how.toward;
 	each.volume.set ( how.volume );
 	each.fader.set ( how.fade_in > 0 ? 0.0f : 1.0f );
 	each.fader.go ( 1.0f, how.fade_in, how.crossfade );
@@ -1147,7 +1192,7 @@ void sound::mixer::begin_voice ( const mixer_command& command ) {
 
 	} else {
 
-		default_matrix ( each.in_channels, out, each.pan, each.matrix_wanted );
+		lay_voice ( each );
 
 	}
 
@@ -1433,7 +1478,7 @@ void sound::mixer::echo_voice ( voice& each, int32_t offset, int32_t frames ) {
 		sum *= share * ( each.echo.moving ( ) ? each.echo.value_at ( i ) : each.echo.now );
 
 		for ( int32_t o = 0; o < settings.channels; o++ )
-			into.planes [ o ] [ offset + i ] += sum;
+			into.planes [ o ] [ offset + i ] += settings.channels > SPEAKERS_LOW + 1 && o == SPEAKERS_LOW ? 0.0f : sum;
 
 	}
 

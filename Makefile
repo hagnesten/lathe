@@ -677,6 +677,8 @@ SOURCES = \
 	src/sound/mixing/rig/rig.cpp \
 	src/sound/mixing/stretches/stretches.cpp \
 	src/sound/mixing/voice/voice.cpp \
+	src/sound/outputs/outlet/outlet.cpp \
+	src/sound/outputs/speakers/speakers.cpp \
 	src/sound/sources/clip/clip.cpp \
 	src/sound/sources/flac_feed/flac_feed.cpp \
 	src/sound/sources/mp3_feed/mp3_feed.cpp \
@@ -908,6 +910,7 @@ SOURCES = \
 	src/tests/obj_tests/obj_tests.cpp \
 	src/tests/online_tests/online_tests.cpp \
 	src/tests/os_tests/os_tests.cpp \
+	src/tests/outputs_tests/outputs_tests.cpp \
 	src/tests/pacing_tests/pacing_tests.cpp \
 	src/tests/pad_hub_tests/pad_hub_tests.cpp \
 	src/tests/pads_tests/pads_tests.cpp \
@@ -1861,6 +1864,8 @@ HEADERS = \
 	src/sound/mixing/rig/rig.h \
 	src/sound/mixing/stretches/stretches.h \
 	src/sound/mixing/voice/voice.h \
+	src/sound/outputs/outlet/outlet.h \
+	src/sound/outputs/speakers/speakers.h \
 	src/sound/sources/clip/clip.h \
 	src/sound/sources/flac_feed/flac_feed.h \
 	src/sound/sources/mp3_feed/mp3_feed.h \
@@ -2105,6 +2110,7 @@ HEADERS = \
 	src/tests/obj_tests/obj_tests.h \
 	src/tests/online_tests/online_tests.h \
 	src/tests/os_tests/os_tests.h \
+	src/tests/outputs_tests/outputs_tests.h \
 	src/tests/pacing_tests/pacing_tests.h \
 	src/tests/pad_hub_tests/pad_hub_tests.h \
 	src/tests/pads_tests/pads_tests.h \

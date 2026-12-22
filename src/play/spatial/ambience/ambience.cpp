@@ -230,7 +230,7 @@ void play::ambience_wait_for ( ambience_state& state, uint64_t key, const lathe:
 	shot.path = path;
 	shot.bus = bus;
 	shot.volume = stock::sqrt ( place.share ) * stock::clamp ( place.settings.volume, 0.0f, 4.0f ) * stock::clamp ( layer.volume, 0.0f, 4.0f ) * near / away;
-	shot.pan = stock::random_between ( state.chance, -1.0f, 1.0f );
+	shot.angle = stock::random_between ( state.chance, -stock::pi_float, stock::pi_float );
 	shot.pitch = stock::random_between ( state.chance, 1.0f - swing, 1.0f + swing );
 	state.due.push ( shot );
 

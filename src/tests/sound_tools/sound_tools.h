@@ -4,7 +4,7 @@
 #include "sound/sources/clip/clip.h"
 #include "sound/mixing/mixer/mixer.h"
 
-#define SOUND_TOOLS_CHANNELS_MOST 8
+#define SOUND_TOOLS_CHANNELS_MOST 12
 
 namespace tests {
 

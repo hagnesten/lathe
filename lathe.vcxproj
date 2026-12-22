@@ -645,6 +645,8 @@
     <ClCompile Include="src\sound\mixing\rig\rig.cpp" />
     <ClCompile Include="src\sound\mixing\stretches\stretches.cpp" />
     <ClCompile Include="src\sound\mixing\voice\voice.cpp" />
+    <ClCompile Include="src\sound\outputs\outlet\outlet.cpp" />
+    <ClCompile Include="src\sound\outputs\speakers\speakers.cpp" />
     <ClCompile Include="src\sound\sources\clip\clip.cpp" />
     <ClCompile Include="src\sound\sources\flac_feed\flac_feed.cpp" />
     <ClCompile Include="src\sound\sources\mp3_feed\mp3_feed.cpp" />
@@ -876,6 +878,7 @@
     <ClCompile Include="src\tests\obj_tests\obj_tests.cpp" />
     <ClCompile Include="src\tests\online_tests\online_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
+    <ClCompile Include="src\tests\outputs_tests\outputs_tests.cpp" />
     <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp" />
     <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp" />
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp" />
@@ -1815,6 +1818,8 @@
     <ClInclude Include="src\sound\mixing\rig\rig.h" />
     <ClInclude Include="src\sound\mixing\stretches\stretches.h" />
     <ClInclude Include="src\sound\mixing\voice\voice.h" />
+    <ClInclude Include="src\sound\outputs\outlet\outlet.h" />
+    <ClInclude Include="src\sound\outputs\speakers\speakers.h" />
     <ClInclude Include="src\sound\sources\clip\clip.h" />
     <ClInclude Include="src\sound\sources\flac_feed\flac_feed.h" />
     <ClInclude Include="src\sound\sources\mp3_feed\mp3_feed.h" />
@@ -2059,6 +2064,7 @@
     <ClInclude Include="src\tests\obj_tests\obj_tests.h" />
     <ClInclude Include="src\tests\online_tests\online_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
+    <ClInclude Include="src\tests\outputs_tests\outputs_tests.h" />
     <ClInclude Include="src\tests\pacing_tests\pacing_tests.h" />
     <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h" />
     <ClInclude Include="src\tests\pads_tests\pads_tests.h" />

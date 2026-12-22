@@ -2,7 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 
-#define LIMITER_CHANNELS_MOST 8
+#define LIMITER_CHANNELS_MOST 12
 #define LIMITER_LOOKAHEAD_MOST 8192
 
 namespace sound {

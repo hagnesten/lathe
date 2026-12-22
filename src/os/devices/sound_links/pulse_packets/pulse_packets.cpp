@@ -310,12 +310,21 @@ os::pulse_channel_map os::pulse_usual_map ( int32_t channels ) {
 		{ PULSE_POSITION_FRONT_LEFT, PULSE_POSITION_FRONT_RIGHT, PULSE_POSITION_FRONT_CENTER, PULSE_POSITION_LFE, PULSE_POSITION_REAR_CENTER, PULSE_POSITION_SIDE_LEFT, PULSE_POSITION_SIDE_RIGHT },
 		{ PULSE_POSITION_FRONT_LEFT, PULSE_POSITION_FRONT_RIGHT, PULSE_POSITION_FRONT_CENTER, PULSE_POSITION_LFE, PULSE_POSITION_REAR_LEFT, PULSE_POSITION_REAR_RIGHT, PULSE_POSITION_SIDE_LEFT, PULSE_POSITION_SIDE_RIGHT }
 	};
+	const uint8_t tops [ 4 ] = { PULSE_POSITION_TOP_FRONT_LEFT, PULSE_POSITION_TOP_FRONT_RIGHT, PULSE_POSITION_TOP_REAR_LEFT, PULSE_POSITION_TOP_REAR_RIGHT };
 	pulse_channel_map map;
 
 	map.channels = static_cast < uint8_t > ( stock::clamp ( channels, 0, PULSE_CHANNELS_MOST ) );
 
-	for ( int32_t i = 0; i < map.channels; i++ )
-		map.positions [ i ] = map.channels <= 8 ? layouts [ map.channels - 1 ] [ i ] : static_cast < uint8_t > ( PULSE_POSITION_AUX + i );
+	for ( int32_t i = 0; i < map.channels; i++ ) {
+
+		if ( map.channels <= 8 )
+			map.positions [ i ] = layouts [ map.channels - 1 ] [ i ];
+		else if ( map.channels == 12 )
+			map.positions [ i ] = i < 8 ? layouts [ 7 ] [ i ] : tops [ i - 8 ];
+		else
+			map.positions [ i ] = static_cast < uint8_t > ( PULSE_POSITION_AUX + i );
+
+	}
 
 	return map;
 

@@ -2233,6 +2233,15 @@
     <Filter Include="src\sound\mixing\voice">
       <UniqueIdentifier>{3FE4EACB-59FB-EFF6-79E2-BFAA1DC59041}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\outputs">
+      <UniqueIdentifier>{B348D6F0-22D3-6410-F211-92B91CCCA03D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\outputs\outlet">
+      <UniqueIdentifier>{C0185C9D-E13E-6CCE-B298-5AB08AC10749}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\outputs\speakers">
+      <UniqueIdentifier>{047C41F7-871C-3D6E-B9B0-6FE864CDAC53}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\sources">
       <UniqueIdentifier>{6578AF08-674B-D0FD-274D-7FC8E02637E2}</UniqueIdentifier>
     </Filter>
@@ -3015,6 +3024,9 @@
     </Filter>
     <Filter Include="src\tests\os_tests">
       <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\outputs_tests">
+      <UniqueIdentifier>{58B5F740-78E5-8200-8C1A-6A3524070686}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\pacing_tests">
       <UniqueIdentifier>{E8B79739-940E-F995-94F2-8B8045B6B365}</UniqueIdentifier>
@@ -5811,6 +5823,12 @@
     <ClCompile Include="src\sound\mixing\voice\voice.cpp">
       <Filter>src\sound\mixing\voice</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\outputs\outlet\outlet.cpp">
+      <Filter>src\sound\outputs\outlet</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\outputs\speakers\speakers.cpp">
+      <Filter>src\sound\outputs\speakers</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\sources\clip\clip.cpp">
       <Filter>src\sound\sources\clip</Filter>
     </ClCompile>
@@ -6503,6 +6521,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\os_tests\os_tests.cpp">
       <Filter>src\tests\os_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\outputs_tests\outputs_tests.cpp">
+      <Filter>src\tests\outputs_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp">
       <Filter>src\tests\pacing_tests</Filter>
@@ -9317,6 +9338,12 @@
     <ClInclude Include="src\sound\mixing\voice\voice.h">
       <Filter>src\sound\mixing\voice</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\outputs\outlet\outlet.h">
+      <Filter>src\sound\outputs\outlet</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\outputs\speakers\speakers.h">
+      <Filter>src\sound\outputs\speakers</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\sources\clip\clip.h">
       <Filter>src\sound\sources\clip</Filter>
     </ClInclude>
@@ -10048,6 +10075,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\os_tests\os_tests.h">
       <Filter>src\tests\os_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\outputs_tests\outputs_tests.h">
+      <Filter>src\tests\outputs_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\pacing_tests\pacing_tests.h">
       <Filter>src\tests\pacing_tests</Filter>

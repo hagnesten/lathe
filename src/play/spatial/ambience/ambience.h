@@ -52,7 +52,7 @@ namespace play {
 		stock::text path;
 		stock::text bus;
 		float volume = 0.0f;
-		float pan = 0.0f;
+		float angle = 0.0f;
 		float pitch = 1.0f;
 
 	};

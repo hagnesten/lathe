@@ -4,6 +4,7 @@
 #include "workshop/rigging/rigging.h"
 #include "sound/mixing/altering/altering.h"
 #include "sound/mixing/levels/levels.h"
+#include "sound/outputs/speakers/speakers.h"
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
 #include "stock/math/scalar/scalar.h"
@@ -36,7 +37,7 @@ void workshop::mixing_register ( action_registry& registry ) {
 		{
 			.name = "mixer_limits",
 			.title = "Change mixer limits",
-			.description = "Changes how many sounds play and are heard at once, and the limiter on the master bus. A new number of voices is used from the next Play.",
+			.description = "Changes how many sounds play and are heard at once, the limiter on the master bus, the speakers the game is mixed for, and whether it follows the system's output. A new number of voices or speakers is used from the next Play.",
 			.keywords = "sound mixer voices limiter ceiling release",
 			.needs = edits,
 			.run = mixing_limits,
@@ -44,7 +45,9 @@ void workshop::mixing_register ( action_registry& registry ) {
 				{ .name = "voices", .kind = argument_kind::WHOLE, .tip = "The most sounds playing at once; kept when left out" },
 				{ .name = "mixed", .kind = argument_kind::WHOLE, .tip = "The most of them heard at once, the loudest first; kept when left out" },
 				{ .name = "ceiling", .kind = argument_kind::NUMBER, .tip = "The loudest the limiter lets out, in decibels from -24 to 0; kept when left out" },
-				{ .name = "release", .kind = argument_kind::NUMBER, .tip = "Seconds the limiter takes to let go, from 0.001 to 5; kept when left out" }
+				{ .name = "release", .kind = argument_kind::NUMBER, .tip = "Seconds the limiter takes to let go, from 0.001 to 5; kept when left out" },
+				{ .name = "speakers", .tip = "The speakers the game is mixed for: device, mono, stereo, quad, 5.1, 7.1 or 7.1.4; kept when left out" },
+				{ .name = "follow", .kind = argument_kind::TRUTH, .tip = "Whether the sound moves when another device becomes the system's output; kept when left out" }
 			}
 		},
 		{
@@ -385,6 +388,16 @@ bool workshop::mixing_limits ( action_context& at, const action_values& given, a
 	edit.made.mixed_voices = static_cast < int32_t > ( rigging_number ( given, "mixed", stock::min ( edit.made.mixed_voices, edit.made.voices ) ) );
 	edit.made.ceiling = static_cast < float > ( rigging_number ( given, "ceiling", edit.made.ceiling ) );
 	edit.made.release = static_cast < float > ( rigging_number ( given, "release", edit.made.release ) );
+
+	if ( machining_given ( given, "speakers" ) )
+		edit.made.speakers = stock::text ( given.get ( "speakers" ) );
+
+	if ( edit.made.speakers == SPEAKERS_DEVICE )
+		edit.made.speakers = stock::text ( );
+
+	if ( machining_given ( given, "follow" ) )
+		edit.made.stays = !stock::equal ( given.get ( "follow" ), "true" );
+
 	out.message = stock::text ( "changed the mixer's limits" );
 
 	return mixing_store ( at, edit, "Change mixer limits", out );

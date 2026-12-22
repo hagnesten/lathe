@@ -1,4 +1,5 @@
 #include "sound/mixing/levels/levels.h"
+#include "sound/outputs/speakers/speakers.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/math/exponential/exponential.h"
@@ -78,7 +79,6 @@ void sound::default_matrix ( int32_t in_channels, int32_t out_channels, float pa
 
 	}
 
-	for ( int32_t i = 0; i < in_channels; i++ )
-		gains [ i * out_channels + i % out_channels ] = 1.0f;
+	speakers_fold ( in_channels, out_channels, gains );
 
 }

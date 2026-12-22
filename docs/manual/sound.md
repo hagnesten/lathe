@@ -37,6 +37,7 @@ The first line is `lathe mixer 1`. A `#` starts a comment that runs to the end o
 | `send <from> <to> [level <dB>]` | Sends a share of a bus, after its gain, to another bus as well as to its parent, at a level in decibels (0 by default). A bus has at most four sends. A send that would feed a bus back into itself, through parents or other sends, is refused |
 | `voices <count> [mixed <count>]` | How many sounds may play at once (256) and how many of them are mixed (64); the rest are tracked silently and come back where they would be when they are among the loudest again |
 | `limiter [ceiling <dB>] [release <seconds>]` | The master limiter: the level it never lets the output pass (0 dB) and how fast it lets go (0.08 s) |
+| `output [speakers <layout>] [stays]` | The [speakers](#speakers-and-devices) the game is mixed for, and whether its sound stays on the device it started on |
 | `effect <bus> <kind> [name <word>] [off] [<setting> <value>]... [key <bus>]` | An effect on a bus, run on everything that reaches the bus before its gain. A bus has at most four, run in the order of their lines. Settings left out keep the values below. `name` tells two effects of one kind on a bus apart; it is the kind by default. `off` keeps it in the file without running it. `key` is for a compressor: it listens to another bus and turns this one down when that one is loud (ducking). The key hears the other bus after its own effects and gain, and cannot be a bus that hears this one |
 
 Bus names are words: letters, digits and `_`, starting with a letter. A mixer holds up to 64 buses with the master. A file with a mistake is refused with the line it is on, for example `the mixer file game.mixer line 4: there is no bus named effcts above this line; a parent comes first`. Starting to play reports it after the play message; the game then plays with the master bus alone.
@@ -116,9 +117,28 @@ drive wind gain every 6 at 0 -8 at 0.4 0 at 1 -8
 
 A drive sets its gain or setting when what it follows moves, and wins over a mood or game code that sets the same one. Drives are worked out once a frame.
 
+### Speakers and devices
+
+A game is mixed for the speakers of the device it starts on. `output speakers "7.1.4"` mixes it for a layout of its own instead:
+
+| Layout | Channels, in order |
+| --- | --- |
+| `"mono"` | One |
+| `"stereo"` | Left, right |
+| `"quad"` | Front left and right, back left and right |
+| `"5.1"` | Front left and right, center, low, back left and right |
+| `"7.1"` | Those of 5.1, side left and right |
+| `"7.1.4"` | Those of 7.1, top front left and right, top back left and right |
+
+The scene stays the same for all of them. A `sound_3d`, a sound played with `play_at` and the chance sounds of an ambience come from their direction: between the two nearest speakers around the listener, and with 7.1.4 more and more from the top ones as they rise, until straight up is all four. The power is the same from every direction. A sound where the listener stands is in all speakers alike. Sounds without a place, and music, play from the front left and right; a file with 5.1 or 7.1 channels plays from the speakers they are for, which is the only thing Lathe puts on the low channel.
+
+When the device has other speakers than the mix, the mix is folded onto them: a speaker the device does not have is shared by its neighbors, back, side and top channels are 3 dB down in stereo, and a limiter keeps the sum under the mixer's ceiling. When its sample rate differs from the mix, the mix is resampled.
+
+When another device becomes the system's output, because a headset was plugged in or the player picked one, the sound moves there within a frame and every sound goes on where it was. With `stays` it keeps to the device it started on. Either way it leaves a device that is unplugged, and with no device left the game goes on silently and looks for one every second.
+
 ### Changing it while the game plays
 
-While the game plays, Lathe looks at the mixer file twice a second. When it changes, the new buses, gains, mutes, solos, sends and effect settings glide in over a few milliseconds and every playing sound carries on: a bus keeps its place by name, a new bus opens, and a removed bus closes and its sounds move to the master. An effect of the same kind and name keeps running with its new settings, wherever it moved on its bus, so a reverb's tail is not cut; a new one fades in. A broken file is not taken; the mixer keeps the last good one and says what is wrong. `voices` and `limiter` take effect the next time the game starts.
+While the game plays, Lathe looks at the mixer file twice a second. When it changes, the new buses, gains, mutes, solos, sends and effect settings glide in over a few milliseconds and every playing sound carries on: a bus keeps its place by name, a new bus opens, and a removed bus closes and its sounds move to the master. An effect of the same kind and name keeps running with its new settings, wherever it moved on its bus, so a reverb's tail is not cut; a new one fades in. A broken file is not taken; the mixer keeps the last good one and says what is wrong. `voices`, `limiter` and `speakers` take effect the next time the game starts.
 
 ## The Mixer view
 
@@ -137,7 +157,7 @@ Window, Mixer (`view_show view=mixer`) edits the mixer file, with the game playi
 
 The strips stay side by side and narrow a little to fit. When there are more than fit, the wheel moves them sideways; in a view too short for a whole strip the wheel goes up and down instead, and Shift with the wheel goes sideways.
 
-The pane on the right holds the picked effect's settings, or the voices and limiter of the whole mixer when no effect is picked. A fader or a number is heard while it is dragged, and letting go writes the file as one undo step. Undo and redo of mixer steps work while the game plays.
+The pane on the right holds the picked effect's settings, or the voices, limiter and output of the whole mixer when no effect is picked. A fader or a number is heard while it is dragged, and letting go writes the file as one undo step. Undo and redo of mixer steps work while the game plays.
 
 Mood picks one of the file's [moods](#moods). While one is picked, its name and time are in the pane, levels, effect settings and effect switches are set in that mood alone, the arrow beside a level takes that level out of the mood again, and a playing game glides into it. While the game plays, the bar counts the voices heard and silent and says how far the limiter turns the sound down, and the pane lists the loudness of the whole mix and every playing sound with its level, dimmed when it plays on unheard. The [profiler](profiler.md#the-profiler-view) keeps the voices and levels of every frame.
 
@@ -159,7 +179,7 @@ The view writes the file whole, so it does not keep `#` comments.
 | `mixer_drive_add bus=... [effect=... setting=...] [follows=value] [source=...]`, `mixer_drive_remove bus=... [effect=... setting=...]` | Adds or removes a drive; without an effect it drives the bus's gain |
 | `mixer_drive_set bus=... [effect=... setting=...] [follows=...] [source=...] [every=...] [over=...]` | Changes what a drive follows, `value`, `level` or `time`, and how fast |
 | `mixer_drive_point bus=... [effect=... setting=...] at=... to=... [from=...]`, `mixer_drive_point_remove bus=... [effect=... setting=...] at=...` | Adds, changes, moves or removes a point |
-| `mixer_limits [voices=...] [mixed=...] [ceiling=...] [release=...]` | Changes the voice counts and the limiter |
+| `mixer_limits [voices=...] [mixed=...] [ceiling=...] [release=...] [speakers=...] [follow=...]` | Changes the voice counts, the limiter, the [speakers](#speakers-and-devices) the game is mixed for (`device` for those of the device) and whether it follows the system's output |
 
 ## Playing on a bus
 

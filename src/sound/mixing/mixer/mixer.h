@@ -10,7 +10,7 @@
 #include "sound/effects/unit/unit.h"
 #include "sound/analysis/tap/tap.h"
 
-#define MIXER_CHANNELS_MOST 8
+#define MIXER_CHANNELS_MOST 12
 #define MIXER_BUSES_MOST 64
 #define MIXER_SENDS_MOST 4
 #define MIXER_INSERTS_MOST 4
@@ -179,6 +179,8 @@ namespace sound {
 
 		bool set_pan ( voice_id which, float pan );
 
+		bool set_place ( voice_id which, const stock::vector3& toward );
+
 		bool set_matrix ( voice_id which, const float* gains );
 
 		bool set_pitch ( voice_id which, float pitch );
@@ -258,6 +260,8 @@ namespace sound {
 		void obey_bus ( const mixer_command& command );
 
 		void shut_bus ( int32_t id );
+
+		void lay_voice ( voice& each );
 
 		void begin_voice ( const mixer_command& command );
 
