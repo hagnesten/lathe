@@ -552,6 +552,7 @@ void code::statics_start ( translation& t, int32_t variable_index ) {
 
 	t.variables [ variable_index ].starter = -1;
 	aimed.symbol = calls_symbol ( t, starter );
+	calls_request ( t, starter, t.functions [ starter ].place );
 	name.add ( t.module.symbols [ symbol ].name ).add ( "@starter" );
 
 	ir_symbol& made = t.module.symbols [ statics_data ( t, name, 8, 8, symbol ) ];

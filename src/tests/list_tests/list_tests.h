@@ -22,6 +22,8 @@ namespace tests {
 
 	void lists_are_checked ( check& report );
 
+	void lists_only_read_for_their_type_call_nothing ( check& report );
+
 	void list_tests ( suite& into );
 
 }

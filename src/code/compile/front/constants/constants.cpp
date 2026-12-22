@@ -197,6 +197,15 @@ bool code::constants_close ( translation& t, const constant_trial& given, int32_
 	if ( !fine )
 		t.evaluated_why = stock::text ( state.why.get ( ), state.why.size ( ) );
 
+	for ( int32_t i = 0; fine && i < out.relocations.count ( ); i++ ) {
+
+		int32_t aimed = out.relocations [ i ].symbol;
+
+		if ( aimed < t.symbol_functions.count ( ) && t.symbol_functions [ aimed ] >= 0 )
+			calls_need ( t, t.symbol_functions [ aimed ], t.functions [ given.function ].place );
+
+	}
+
 	t.module.functions [ ir ] = ir_function ( );
 	t.module.symbols [ entry ].defined = false;
 	t.module.symbols [ entry ].function = -1;

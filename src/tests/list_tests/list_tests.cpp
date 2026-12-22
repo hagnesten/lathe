@@ -124,6 +124,17 @@ void tests::lists_are_checked ( check& report ) {
 
 }
 
+void tests::lists_only_read_for_their_type_call_nothing ( check& report ) {
+
+	lists_run ( R"(
+		template < class t > constexpr bool never = false; template < class t > t&& given ( ) noexcept { static_assert ( never < t > ); } template < class t > t sink ( t ( && ) [ 1 ] );
+		template < class t, class u > using made = decltype ( sink < t > ( { given < u > ( ) } ) ); template < class t > struct one { template < class u > auto operator ( ) ( t, u&& ) -> made < t, u >; };
+		struct both : one < int >, one < float > { using one < int >::operator ( ); using one < float >::operator ( ); };
+		int failed ( ) { return __is_same ( decltype ( both { } ( given < int > ( ), given < int > ( ) ) ), int ) ? 0 : 1; }
+	)", "[dcl.init.list] a value that may not fit is looked at without building the function it comes from", report );
+
+}
+
 void tests::list_tests ( suite& into ) {
 
 	into.add ( "lists_are_built_from_braces", lists_are_built_from_braces );
@@ -134,5 +145,6 @@ void tests::list_tests ( suite& into ) {
 	into.add ( "lists_of_globals_are_data", lists_of_globals_are_data );
 	into.add ( "lists_may_hold_a_length", lists_may_hold_a_length );
 	into.add ( "lists_are_checked", lists_are_checked );
+	into.add ( "lists_only_read_for_their_type_call_nothing", lists_only_read_for_their_type_call_nothing );
 
 }

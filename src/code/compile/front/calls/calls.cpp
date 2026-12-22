@@ -1030,6 +1030,8 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index, int32_t pla
 		if ( !t.soft )
 			t.module.symbols [ t.functions [ function_index ].symbol ].firm = true;
 
+		calls_need ( t, function_index, place >= 0 ? place : t.at );
+
 		return t.functions [ function_index ].symbol;
 
 	}
@@ -1075,7 +1077,7 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index, int32_t pla
 	made.line = t.tokens [ one.place ].line;
 	t.functions [ function_index ].symbol = symbol;
 
-	calls_request ( t, function_index, place >= 0 ? place : t.at );
+	calls_need ( t, function_index, place >= 0 ? place : t.at );
 
 	return symbol;
 
@@ -1089,6 +1091,29 @@ bool code::calls_has_body ( const translation& t, int32_t function_index ) {
 
 }
 
+void code::calls_ask ( translation& t, int32_t function_index, int32_t place ) {
+
+	function& one = t.functions [ function_index ];
+
+	if ( one.asked_at != 0 )
+		return;
+
+	one.asked_by = t.emit >= 0 ? t.emissions [ t.emit ].function : -1;
+	one.asked_at = place;
+
+}
+
+void code::calls_need ( translation& t, int32_t function_index, int32_t place ) {
+
+	bool evaluating = t.emit >= 0 && t.emissions [ t.emit ].trial && t.emissions [ t.emit ].closure_record < 0;
+
+	if ( evaluating )
+		calls_ask ( t, function_index, place );
+	else
+		calls_request ( t, function_index, place );
+
+}
+
 void code::calls_request ( translation& t, int32_t function_index, int32_t place ) {
 
 	function& one = t.functions [ function_index ];
@@ -1096,12 +1121,7 @@ void code::calls_request ( translation& t, int32_t function_index, int32_t place
 	if ( one.requested )
 		return;
 
-	if ( one.asked_at == 0 ) {
-
-		one.asked_by = t.emit >= 0 ? t.emissions [ t.emit ].function : -1;
-		one.asked_at = place;
-
-	}
+	calls_ask ( t, function_index, place );
 
 	if ( !calls_has_body ( t, function_index ) )
 		return;

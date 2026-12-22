@@ -54,6 +54,10 @@ namespace code {
 
 	bool calls_has_body ( const translation& t, int32_t function_index );
 
+	void calls_ask ( translation& t, int32_t function_index, int32_t place );
+
+	void calls_need ( translation& t, int32_t function_index, int32_t place );
+
 	void calls_request ( translation& t, int32_t function_index, int32_t place );
 
 	void calls_mangle ( translation& t, int32_t function_index, stock::writer& out );
