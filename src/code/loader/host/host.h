@@ -92,6 +92,7 @@ namespace code {
 		graphics::scene_keep* kept = nullptr;
 		void ( *picture ) ( void* given, const module_picture& one ) = nullptr;
 		void* lineup = nullptr;
+		void* films = nullptr;
 		void ( *sheaf ) ( void* given, const graphics::sprite_sheaf& from, const float* affine, const graphics::sheaf_run* runs, int32_t count ) = nullptr;
 		void* listener = nullptr;
 		void ( *sound ) ( void* listener, const char* name, float volume, float pitch ) = nullptr;

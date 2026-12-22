@@ -16,6 +16,7 @@ Early. Windows has the whole engine and editor. Linux builds, passes the same se
 - Scenes with stable ids, several open at once.
 - Input actions with bindings, chords, holds, taps, dead zones, contexts and rebinding; keyboard, mouse and gamepads. Presses carry the fraction of the tick they happened at.
 - A sound mixer on WASAPI and on the PulseAudio protocol.
+- Films with sound and clear parts, played on sprites, cards in 3D and interface pictures.
 
 **Networking**
 - A UDP transport with a challenged handshake, reliable, sequenced and unreliable channels, fragments and congestion control, and a seeded network simulator.
@@ -125,6 +126,7 @@ This makes `build/release/linux/lathe`. It calls no C library function; the syst
 - [input.md](docs/manual/input.md): input actions, bindings and the action file.
 - [interface.md](docs/manual/interface.md): menus and heads-up displays built from the editor's widgets.
 - [importing.md](docs/manual/importing.md): Aseprite, Photoshop, Tiled and LDtk files.
+- [film.md](docs/manual/film.md): Playing films on sprites, cards and interfaces, and making them.
 - [networking.md](docs/manual/networking.md): addresses, sockets and what is built of the network layer.
 - [frame-graph.md](docs/manual/frame-graph.md): drawing passes that declare what they read and write, for code built with the engine.
 - [profiler.md](docs/manual/profiler.md): markers, graphics card timings, captures and stats overlays.

@@ -1,0 +1,262 @@
+#include "workshop/filming/filming.h"
+#include "films/files/reading/reading.h"
+#include "os/files/files/files.h"
+#include "stock/essentials/basics/basics.h"
+#include "stock/numbers/parsing/parsing.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+#include "workshop/browsing/browsing.h"
+#include "workshop/journal/journal.h"
+#include "workshop/making/making.h"
+#include "workshop/placing/placing.h"
+
+void workshop::filming_register ( action_registry& registry ) {
+
+	const action_row rows [ ] = {
+
+		{
+			.name = "entity_create_film",
+			.title = "Create film",
+			.description = "Makes an entity that plays a film and shows it: a sprite flat in 2D or an upright card one unit high in 3D. Other sprites, cards and interface pictures that name the same file show it too. It is selected and is one step.",
+			.keywords = "video movie play screen tv clip",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+			.run = filming_place,
+			.arguments = {
+				{ .name = "path", .tip = "A .film or .y4m file, a GIF, or the first of a numbered row of pictures, in the game's folder", .required = true },
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "0" },
+				{ .name = "z", .kind = argument_kind::NUMBER, .tip = "Where toward the eye, in units", .fallback = "0" },
+				{ .name = "space", .kind = argument_kind::CHOICE, .tip = "2d makes a sprite flat in the scene; 3d makes an upright card", .fallback = "2d", .choices = "2d 3d" },
+				{ .name = "parent", .kind = argument_kind::ENTITY, .tip = "The entity to make it under, as @id; none for the top", .fallback = "none" }
+			}
+		},
+		{
+			.name = "film_facts",
+			.title = "Describe a film",
+			.description = "Tells the size, frames, rate, length and sound of a film, one per line as name and value split by a tab.",
+			.keywords = "video movie info length size",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = filming_facts,
+			.arguments = { { .name = "path", .tip = "The film, in the game's folder or a whole path", .required = true } }
+		},
+		{
+			.name = "film_convert",
+			.title = "Convert to a film",
+			.description = "Makes a .film file, which plays from any place without waiting, from a .y4m file, a GIF, a row of numbered pictures or another film. It runs in the background and film_stop stops it.",
+			.menu = "Game/Convert to a film",
+			.keywords = "video movie encode compress import y4m gif sequence",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = filming_convert,
+			.arguments = {
+				{ .name = "path", .tip = "What to make it from; of a row of pictures, the first", .required = true },
+				{ .name = "to", .tip = "The .film to write; the same name beside it when left out" },
+				{ .name = "sound", .tip = "A sound file to put in it in place of its own" },
+				{ .name = "quality", .kind = argument_kind::NUMBER, .tip = "1 to 100; higher is closer to the original and larger", .fallback = "80" },
+				{ .name = "width", .kind = argument_kind::NUMBER, .tip = "Pixels wide; 0 keeps the size, or follows the height", .fallback = "0" },
+				{ .name = "height", .kind = argument_kind::NUMBER, .tip = "Pixels high; 0 keeps the size, or follows the width", .fallback = "0" },
+				{ .name = "rate", .kind = argument_kind::NUMBER, .tip = "Frames a second; 0 keeps the file's own, which is 24 for pictures", .fallback = "0" },
+				{ .name = "sharp", .kind = argument_kind::TRUTH, .tip = "Keeps color at full size, for text and flat art", .fallback = "false" },
+				{ .name = "silent", .kind = argument_kind::TRUTH, .tip = "Leaves its sound out", .fallback = "false" }
+			}
+		},
+		{
+			.name = "film_stop",
+			.title = "Stop converting",
+			.description = "Stops film_convert. What stood under the film's name before stays.",
+			.keywords = "video movie cancel",
+			.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = filming_stop
+		}
+
+	};
+
+	actions_rows ( registry, rows );
+
+}
+
+bool workshop::filming_file ( const action_context& at, const char* given, stock::text& out, stock::text& why ) {
+
+	stock::text named ( given );
+
+	out = stock::path_normalize ( stock::path_is_absolute ( named ) ? named : stock::path_join ( browsing_root ( *at.game ), named ) );
+
+	if ( os::file_exists ( out ) )
+		return true;
+
+	why = stock::writer ( ).add ( "there is no " ).add ( named ).take ( );
+
+	return false;
+
+}
+
+bool workshop::filming_place ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text full;
+	stock::text relative;
+	films::reader from;
+	bool flat = !given.get ( "space" ) || stock::text ( given.get ( "space" ) ) == "2d";
+	const char* parent = given.get ( "parent" ) ? given.get ( "parent" ) : "none";
+
+	if ( !making_relative ( browsing_root ( *at.game ), stock::text ( given.get ( "path" ) ), relative ) ) {
+
+		out.message = stock::writer ( ).add ( "the film must be inside the game's folder, " ).add ( browsing_root ( *at.game ) ).take ( );
+
+		return false;
+
+	}
+
+	if ( !filming_file ( at, relative.get ( ), full, out.message ) || !films::reader_open ( from, full, 0.0, out.message ) )
+		return false;
+
+	uint64_t id = journal_create ( *at.doc );
+	stock::text named = stock::writer ( ).letter ( '"' ).add ( stock::path_stem ( relative ) ).letter ( '"' ).take ( );
+	stock::text quoted = stock::writer ( ).letter ( '"' ).add ( relative ).letter ( '"' ).take ( );
+	stock::text size = stock::writer ( ).fixed ( static_cast < double > ( from.shape.width ) / static_cast < double > ( from.shape.height ), 3 ).add ( " 1" ).take ( );
+	bool fine = journal_set ( *at.doc, id, "name.value", named.get ( ) ) && placing_at ( at, id, given.get ( "x" ), given.get ( "y" ), flat ? "0" : given.get ( "z" ) );
+
+	fine = fine && journal_set ( *at.doc, id, "film.file", quoted.get ( ) );
+	fine = fine && journal_set ( *at.doc, id, flat ? "sprite_2d.picture" : "sprite_3d.picture", quoted.get ( ) );
+	fine = fine && journal_set ( *at.doc, id, flat ? "sprite_2d.size" : "sprite_3d.size", size.get ( ) );
+
+	if ( !flat )
+		fine = fine && journal_set ( *at.doc, id, "sprite_3d.facing", "2" );
+
+	uint64_t under = actions_id ( parent );
+
+	if ( fine && under )
+		fine = journal_move ( *at.doc, id, under, 0 );
+
+	if ( !fine )
+		return false;
+
+	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
+	out.message = stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " from " ).add ( relative ).add ( ", " ).number ( from.shape.width ).letter ( 'x' ).number ( from.shape.height ).add ( ", " ).fixed ( from.length, 1 ).add ( " s" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::filming_facts ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text full;
+	films::reader from;
+	stock::writer lines;
+
+	if ( !filming_file ( at, given.get ( "path" ), full, out.message ) || !films::reader_open ( from, full, 0.0, out.message ) )
+		return false;
+
+	lines.add ( "width\t" ).number ( from.shape.width ).add ( "\nheight\t" ).number ( from.shape.height ).add ( "\nframes\t" ).number ( from.frames ).add ( "\nrate\t" ).fixed ( from.rate, 3 );
+	lines.add ( "\nlength\t" ).fixed ( from.length, 3 ).add ( "\nclear\t" ).add ( from.shape.alpha ? "yes" : "no" ).add ( "\nchannels\t" ).number ( from.channels ).add ( "\nsamples\t" ).number ( from.samples ).letter ( '\n' );
+	out.value = lines.take ( );
+	out.message = stock::writer ( ).add ( stock::path_name ( full ) ).add ( " is " ).number ( from.shape.width ).letter ( 'x' ).number ( from.shape.height ).add ( ", " ).fixed ( from.length, 1 ).add ( from.channels > 0 ? " s with sound" : " s with no sound" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::filming_convert ( action_context& at, const action_values& given, action_result& out ) {
+
+	films::making_job own;
+	films::making_job& job = at.films ? *at.films : own;
+	films::making_order order;
+	stock::text root = browsing_root ( *at.game );
+	double number = 0.0;
+
+	if ( job.busy ) {
+
+		out.message = stock::writer ( ).add ( "still making " ).add ( stock::path_name ( job.order.to ) ).add ( "; film_stop stops it" ).take ( );
+
+		return false;
+
+	}
+
+	if ( !filming_file ( at, given.get ( "path" ), order.from, out.message ) || ( given.get ( "sound" ) && given.get ( "sound" ) [ 0 ] && !filming_file ( at, given.get ( "sound" ), order.sound, out.message ) ) )
+		return false;
+
+	stock::text to ( given.get ( "to" ) );
+
+	order.to = to.empty ( ) ? stock::path_join ( stock::path_parent ( order.from ), stock::writer ( ).add ( stock::path_stem ( order.from ) ).add ( "." REEL_ENDING ).take ( ) ) : stock::path_is_absolute ( to ) ? to : stock::path_join ( root, to );
+	order.to = stock::path_normalize ( order.to );
+
+	if ( !order.to.ends ( "." REEL_ENDING ) || order.to == order.from ) {
+
+		out.message = stock::text ( order.to == order.from ? "a film cannot be written over the one it is made from; give another name with to" : "the file to write must end in .film" );
+
+		return false;
+
+	}
+
+	if ( given.get ( "quality" ) && stock::scan_real ( given.get ( "quality" ), stock::length ( given.get ( "quality" ) ), number ).fine )
+		order.quality = static_cast < int32_t > ( stock::clamp ( number, 1.0, 100.0 ) );
+
+	if ( given.get ( "width" ) && stock::scan_real ( given.get ( "width" ), stock::length ( given.get ( "width" ) ), number ).fine )
+		order.width = static_cast < int32_t > ( stock::clamp ( number, 0.0, static_cast < double > ( FRAME_SIDE_MOST ) ) );
+
+	if ( given.get ( "height" ) && stock::scan_real ( given.get ( "height" ), stock::length ( given.get ( "height" ) ), number ).fine )
+		order.height = static_cast < int32_t > ( stock::clamp ( number, 0.0, static_cast < double > ( FRAME_SIDE_MOST ) ) );
+
+	if ( given.get ( "rate" ) && stock::scan_real ( given.get ( "rate" ), stock::length ( given.get ( "rate" ) ), number ).fine )
+		order.rate = stock::clamp ( number, 0.0, 1000.0 );
+
+	order.sharp = stock::equal ( given.get ( "sharp" ) ? given.get ( "sharp" ) : "", "true" );
+	order.silent = stock::equal ( given.get ( "silent" ) ? given.get ( "silent" ) : "", "true" );
+	films::making_begin ( job, order );
+
+	if ( at.films ) {
+
+		out.message = filming_progress ( job );
+
+		return true;
+
+	}
+
+	if ( job.worker.started ( ) )
+		job.worker.join ( );
+
+	films::making_take ( job );
+	out.message = filming_said ( job );
+
+	return job.fine;
+
+}
+
+bool workshop::filming_stop ( action_context& at, const action_values&, action_result& out ) {
+
+	bool busy = at.films && at.films->busy;
+
+	if ( busy )
+		at.films->state.stop.store ( 1 );
+
+	out.message = stock::text ( busy ? "stopping the film" : "no film is being made" );
+
+	return true;
+
+}
+
+stock::text workshop::filming_said ( const films::making_job& job ) {
+
+	stock::text name = stock::path_name ( job.order.to );
+
+	if ( !job.fine )
+		return stock::writer ( ).add ( name ).add ( " was not made: " ).add ( job.why ).take ( );
+
+	return stock::writer ( ).add ( "Made " ).add ( name ).add ( ": " ).number ( job.facts.shape.width ).letter ( 'x' ).number ( job.facts.shape.height ).add ( ", " ).fixed ( job.facts.length, 1 ).add ( " s, " ).fixed ( static_cast < double > ( job.facts.after ) / 1.0e6, 1 ).add ( " MB" ).take ( );
+
+}
+
+stock::text workshop::filming_progress ( const films::making_job& job ) {
+
+	stock::writer said;
+	int32_t total = job.state.total.load ( );
+
+	said.add ( "Making " ).add ( stock::path_name ( job.order.to ) );
+
+	if ( total > 0 )
+		said.add ( ", frame " ).number ( job.state.done.load ( ) ).add ( " of " ).number ( total );
+
+	return said.take ( );
+
+}

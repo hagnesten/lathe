@@ -1,0 +1,60 @@
+# Films
+
+A film is a file of moving pictures, with sound or without. A `film` component plays one, and anything that shows a picture shows it: a sprite, an upright card, an interface picture.
+
+## Playing one
+
+Drop a `.film` file from the Content view on the scene, or double click it. `entity_create_film path=art/intro.film [space=2d|3d] [x= y= z=] [parent=@...]` does the same. The entity gets a `film` that plays the file and a sprite, or a card in 3D, whose picture is the same file.
+
+| Field | What it does |
+| --- | --- |
+| `file` | A `.film` or `.y4m` file, a GIF, an animated WebP or Aseprite file, or the first of a numbered row of pictures |
+| `screen` | The picture name that shows it. Empty is the name of the file. Two screens with names of their own can play the same file at different times |
+| `bus` | The mixer bus its sound plays through; empty is the master |
+| `time` | Seconds from its start. Set it to go to another place; the editor shows the frame there without playing |
+| `length` | Seconds it runs, filled in on the first tick |
+| `speed` | 0.05 to 8. The sound keeps its pitch |
+| `volume` | 0 to 4 |
+| `playing`, `loop` | Whether time goes on, and whether it starts over at the end |
+| `ended` | On once it has reached its end, off when it plays again |
+
+Every sprite, card or interface picture that names the file, or the screen, shows the frame of the moment. One film on ten screens is read once.
+
+On an entity that also has a `sound_3d`, the film is heard from where the entity is, with that component's distances, cone and volume; its `clip` stays empty. Without one it is heard the same everywhere.
+
+```cpp
+void game::cinema_skip ( lathe::query < lathe::film& > films, const lathe::input& input ) {
+
+	for ( auto [ film ] : films )
+		if ( input.pressed ( SKIP ) )
+			film.time = film.length;
+
+}
+```
+
+The time is part of the game: it moves with the ticks, is saved in snapshots, goes back when the game is rewound, and is the same on a server, which reads only the length. Pictures and sound follow it. Pictures are read ahead on a thread of their own and the frame never waits for them; when the disk is late, the last picture stays. The sound is moved when it is more than 0.12 seconds away from the picture.
+
+## Making one
+
+`.film` is Lathe's own format. Each frame is packed by itself, so going to any place takes one frame's work, and it keeps what is clear in the picture. **Game > Convert to a film** or `film_convert path=shots/wave_0001.png` makes one in the background; the status bar says how far it is, and `film_stop` stops it. What stood under the name before stays until the new one is whole.
+
+| Argument | What it does |
+| --- | --- |
+| `path` | A `.y4m` file, a GIF, an animated WebP or Aseprite file, another film, or the first of a numbered row such as `wave_0001.png` |
+| `to` | The `.film` to write; the same name beside it when left out |
+| `sound` | A sound file to put in it in place of its own |
+| `quality` | 1 to 100, 80 when left out |
+| `width`, `height` | Another size; one of them alone keeps the shape |
+| `rate` | Frames a second. Files keep their own; pictures play at 24 |
+| `sharp` | Keeps color at full size, for text and flat art; without it color is kept at half the width and height |
+| `silent` | Leaves the sound out |
+
+`lathe film <from> [to.film] [--sound file] [--quality 80] [--size WxH] [--rate n] [--sharp] [--silent]` does it from a terminal. `film_facts path=...` tells the size, frames, rate, length and sound of any film.
+
+`.y4m` files are read with 8, 10 or 12 bits, in 4:2:0, 4:2:2, 4:4:4, 4:4:4 with alpha and gray. Most video programs write them. A frame that is the same as the one before is stored once.
+
+## The file
+
+A `.film` file starts with a head of 64 bytes, then the frames, the sound as a WAV file, and an index with the place and size of each frame. Frames are made of tiles of 256 by 256 pixels that are unpacked at the same time on several threads. Each tile goes through an integer transform of 8 by 8 pixels, whose numbers are rounded by the quality and then packed with rANS. The arithmetic is whole numbers only, so every machine shows the same pixels.
+
+Films ship as they are, and [checks](importing.md#checks) read four frames of each.

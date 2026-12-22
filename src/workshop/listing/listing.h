@@ -25,7 +25,8 @@ namespace workshop {
 		MODEL,
 		MAP,
 		MATERIAL,
-		TABLE
+		TABLE,
+		FILM
 
 	};
 

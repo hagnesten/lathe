@@ -81,7 +81,9 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 
 	drawing_add ( state.plan, &state.host.output );
 	hearing_add ( state.plan, &state.hearing );
+	screening_add ( state.plan, &state.films );
 	state.host.output.lineup = &state.lineup;
+	state.host.output.films = &state.films;
 	state.host.output.listener = &state.hearing;
 	state.host.output.sound = hearing_output_play;
 	state.host.output.sound_ask = hearing_output_ask;
@@ -95,6 +97,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.asset_read = keeping_read;
 	state.keeping.heard = &state.hearing;
 	hearing_start ( state.hearing, state.aloud );
+	state.films.root = state.hearing.root;
 	handover_add ( state.plan, &state.in->types );
 	bodies_add ( state.plan, &state.in->types );
 	moving_add ( state.plan, &state.in->types );
@@ -233,6 +236,7 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 	if ( !play_run_tick ( state, &given ) )
 		return false;
 
+	screening_hear ( state.films, state.hearing, *state.in );
 	hearing_tick ( state.hearing, *state.in, timing_step ( state.time ) );
 	play_remember ( state, given );
 
@@ -600,6 +604,9 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 	}
 
+	if ( host.output.films )
+		screening_show ( *static_cast < screening_state* > ( host.output.films ), in, paint );
+
 	graphics::canvas_transform_push ( paint, shift );
 	world::schedule_run_phase ( plan, in, world::phase::FRAME, nullptr );
 	world::schedule_run_phase ( plan, in, world::phase::DRAW, nullptr );
@@ -653,6 +660,7 @@ void play::play_systems_known ( const world::world& in, const world::schedule* a
 
 	drawing_add ( out, nullptr );
 	hearing_add ( out, nullptr );
+	screening_add ( out, nullptr );
 	bodies_add ( out, &in.types );
 	moving_add ( out, &in.types );
 	navigating_add ( out, &in.types );
@@ -688,6 +696,7 @@ void play::play_stop ( play_state& state ) {
 	perusing_clear ( state.keeping.files );
 	hearing_stop ( state.hearing );
 	net::errands_drop ( state.asking.errands );
+	screening_stop ( state.films );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );
 	jobs::crew_release ( state.crew );

@@ -82,6 +82,10 @@ workshop::listing_kind workshop::listing_kind_of ( const stock::text& name, bool
 		case content::asset_kind::TABLE:
 			return listing_kind::TABLE;
 
+		case content::asset_kind::FILM:
+
+			return listing_kind::FILM;
+
 		default:
 			return listing_kind::OTHER;
 
@@ -91,7 +95,7 @@ workshop::listing_kind workshop::listing_kind_of ( const stock::text& name, bool
 
 const char* workshop::listing_kind_name ( listing_kind kind ) {
 
-	const char* names [ LISTING_KINDS ] = { "folder", "project", "scene", "code", "picture", "sound", "actions", "replay", "workspace", "game", "pattern", "file", "model", "map", "material", "table" };
+	const char* names [ LISTING_KINDS ] = { "folder", "project", "scene", "code", "picture", "sound", "actions", "replay", "workspace", "game", "pattern", "file", "model", "map", "material", "table", "film" };
 	int32_t at = static_cast < int32_t > ( kind );
 
 	return at >= 0 && at < LISTING_KINDS ? names [ at ] : "file";

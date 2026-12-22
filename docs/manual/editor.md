@@ -122,6 +122,7 @@ The Content view (`src/workshop/views/content`) shows the open project's game fo
 | Double click code | Opens a `.cpp` or `.h` file in the code editor through `code_edit` ([below](#the-code-editor)); a `.cpp` shows the C++ logo, a `.h` a purple page |
 | Double click a model | Makes an entity showing a `.gltf`, `.glb`, `.fbx`, `.obj`, `.dae`, `.3ds`, `.dxf`, `.step`, `.ifc`, `.iges`, `.stl`, `.ply`, `.abc` or USD (`.usd`, `.usda`, `.usdc`, `.usdz`) file through `entity_create_model` ([play.md](play.md#models-from-files)) |
 | Double click an Aseprite or GIF file | Makes an animated sprite from it through `entity_create_sheet` ([importing.md](importing.md#aseprite)) |
+| Double click a film | Makes a screen that plays it through `entity_create_film` ([film.md](film.md)) |
 | Double click a Photoshop file | Makes a character with a sprite for each visible layer through `entity_create_layers` ([importing.md](importing.md#characters-from-layered-art)) |
 | Double click a Tiled map or an LDtk project | Lays its layers, objects and levels out as entities through `entity_create_map` ([importing.md](importing.md#tile-maps-from-tiled-and-ldtk)) |
 | Double click another picture or a font | Shows it in the File Viewer, through `content_look` ([below](#the-file-viewer)) |
@@ -187,7 +188,7 @@ The picture is `lathe --editor --project <Orchard>/project/Orchard.project --act
 
 ![Dragging a picture from the Content view onto the scene view, the carried file's name and where it will land beside the pointer](../media/placing.png)
 
-A picture, model, sound or [pattern](#patterns) can be dragged from the Content view's tiles onto the scene view or the hierarchy. While it is carried, its name follows the pointer with where it will go: over the scene view it lands at the point under the pointer, in 2D on the scene's plane; in 3D on the surface under the pointer, a table, a wall or another crate, else on the ground, or ten units out when the pointer is over neither. In 3D a model or pattern stands on that surface with its lowest part, the parts under it included; over the hierarchy it lands at the middle of the scene. Letting go anywhere else, or pressing Escape, places nothing. The drop runs `entity_place`, one step, and selects what it made:
+A picture, model, sound, film or [pattern](#patterns) can be dragged from the Content view's tiles onto the scene view or the hierarchy. While it is carried, its name follows the pointer with where it will go: over the scene view it lands at the point under the pointer, in 2D on the scene's plane; in 3D on the surface under the pointer, a table, a wall or another crate, else on the ground, or ten units out when the pointer is over neither. In 3D a model or pattern stands on that surface with its lowest part, the parts under it included; over the hierarchy it lands at the middle of the scene. Letting go anywhere else, or pressing Escape, places nothing. The drop runs `entity_place`, one step, and selects what it made:
 
 | File | Becomes |
 | --- | --- |
@@ -196,6 +197,8 @@ A picture, model, sound or [pattern](#patterns) can be dragged from the Content 
 | A model | A `model_3d` drawing it, as `entity_create_model` makes it |
 | A sound | A `sound_3d` playing it from that place |
 | A pattern | A copy of it, with everything under it |
+| A film | A `film` playing it, with a `sprite_2d` in 2D or a `sprite_3d` card in 3D that shows it |
+| A film | A `film` playing it, with a `sprite_2d` in 2D or a `sprite_3d` card in 3D that shows it |
 
 Each is named after the file, and a pattern's copy after the pattern's entity. `entity_place path=... [x= y= z=] [space=2d|3d] [parent=@...] [rest="0 1 0"]` does the same from the console or an MCP client, `rest` being the way the surface at that place faces; the path is the file's place in the game's folder, or its whole path inside it. Anything else, or a file outside the game's folder, is refused. The picture is `lathe --editor --project <Orchard>/project/Orchard.project --content art --carry art/apple.png --shot docs/media/placing.png --size 1920x1080 --reference`, where `--carry` shows a file carried over the middle of the scene view, for shots.
 

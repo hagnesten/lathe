@@ -151,9 +151,10 @@ bool program::tailing_one ( const stock::text& folder, const stock::text& relati
 	content::holding_again ( full );
 
 	bool heard = play::hearing_reload ( played.play.hearing, full );
+	bool shown = play::screening_reload ( played.play.films, full );
 	bool rows = tailing_rows ( folder, stock::path_normalize ( relative ), played );
 
-	return graphics::canvas_reload ( paint, full ) > 0 || heard || shelved || rows || read;
+	return graphics::canvas_reload ( paint, full ) > 0 || heard || shown || shelved || rows || read;
 
 }
 

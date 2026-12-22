@@ -1,0 +1,319 @@
+#include "films/files/reel/reel.h"
+#include "stock/essentials/basics/basics.h"
+#include "stock/essentials/endian/endian.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/memory/allocator/allocator.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
+
+films::reel_reader::~reel_reader ( ) {
+
+	stock::destroy ( scratch );
+
+}
+
+bool films::reel_is ( const uint8_t* bytes, int64_t size ) {
+
+	return size >= 4 && stock::read_le32 ( bytes ) == REEL_MARK;
+
+}
+
+void films::reel_head_write ( const reel_head& from, uint8_t* out ) {
+
+	stock::bytes_zero ( out, REEL_HEAD );
+	stock::write_le32 ( out, REEL_MARK );
+	stock::write_le16 ( out + 4, REEL_VERSION );
+	out [ 6 ] = static_cast < uint8_t > ( from.shape.chroma );
+	out [ 7 ] = static_cast < uint8_t > ( from.shape.matrix );
+	out [ 8 ] = from.shape.wide ? 1 : 0;
+	out [ 9 ] = from.shape.alpha ? 1 : 0;
+	stock::write_le16 ( out + 10, PRESSING_TILE );
+	stock::write_le32 ( out + 12, static_cast < uint32_t > ( from.shape.width ) );
+	stock::write_le32 ( out + 16, static_cast < uint32_t > ( from.shape.height ) );
+	stock::write_le32 ( out + 20, static_cast < uint32_t > ( from.frames ) );
+	stock::write_le32 ( out + 24, from.rate );
+	stock::write_le32 ( out + 28, from.per );
+	stock::write_le64 ( out + 32, static_cast < uint64_t > ( from.index_at ) );
+	stock::write_le64 ( out + 40, static_cast < uint64_t > ( from.sound_at ) );
+	stock::write_le64 ( out + 48, static_cast < uint64_t > ( from.sound_size ) );
+
+}
+
+bool films::reel_head_read ( const uint8_t* from, reel_head& out, stock::text& why ) {
+
+	uint32_t frames = stock::read_le32 ( from + 20 );
+
+	why = stock::text ( "its first bytes are damaged" );
+	out = reel_head ( );
+
+	if ( !reel_is ( from, REEL_HEAD ) ) {
+
+		why = stock::text ( "it is no Lathe film" );
+		return false;
+
+	}
+
+	if ( stock::read_le16 ( from + 4 ) != REEL_VERSION || stock::read_le16 ( from + 10 ) != PRESSING_TILE ) {
+
+		why = stock::text ( "it was made by a newer Lathe" );
+		return false;
+
+	}
+
+	if ( stock::read_le64 ( from + 32 ) == 0 ) {
+
+		why = stock::text ( "it was never finished; convert it again" );
+		return false;
+
+	}
+
+	if ( stock::read_le32 ( from + 12 ) > FRAME_SIDE_MOST || stock::read_le32 ( from + 16 ) > FRAME_SIDE_MOST || frames == 0 || frames > REEL_FRAMES_MOST || from [ 8 ] > 1 || from [ 9 ] > 1 )
+		return false;
+
+	out.shape.chroma = static_cast < frame_chroma > ( from [ 6 ] );
+	out.shape.matrix = static_cast < frame_matrix > ( from [ 7 ] );
+	out.shape.wide = from [ 8 ] == 1;
+	out.shape.alpha = from [ 9 ] == 1;
+	out.shape.width = static_cast < int32_t > ( stock::read_le32 ( from + 12 ) );
+	out.shape.height = static_cast < int32_t > ( stock::read_le32 ( from + 16 ) );
+	out.frames = static_cast < int32_t > ( frames );
+	out.rate = stock::read_le32 ( from + 24 );
+	out.per = stock::read_le32 ( from + 28 );
+	out.index_at = static_cast < int64_t > ( stock::read_le64 ( from + 32 ) );
+	out.sound_at = static_cast < int64_t > ( stock::read_le64 ( from + 40 ) );
+	out.sound_size = static_cast < int64_t > ( stock::read_le64 ( from + 48 ) );
+
+	if ( !frame_shape_fine ( out.shape ) || out.rate == 0 || out.rate > REEL_RATE_MOST || out.per == 0 || out.per > REEL_RATE_MOST || out.index_at < REEL_HEAD || out.sound_at < 0 || out.sound_size < 0 )
+		return false;
+
+	why = stock::text ( );
+
+	return true;
+
+}
+
+bool films::reel_start ( reel_writer& to, const stock::text& path, const frame_shape& shape, uint32_t rate, uint32_t per, stock::text& why ) {
+
+	uint8_t head [ REEL_HEAD ] = { };
+
+	reel_drop ( to );
+	to.head = reel_head ( );
+	to.head.shape = shape;
+	to.head.rate = rate;
+	to.head.per = per;
+	to.path = path;
+	to.unfinished = stock::writer ( ).add ( path ).add ( ".unfinished" ).take ( );
+	to.places.clear ( );
+	to.last.clear ( );
+	to.at = 0;
+
+	if ( !frame_shape_fine ( shape ) || rate == 0 || rate > REEL_RATE_MOST || per == 0 || per > REEL_RATE_MOST ) {
+
+		why = stock::text ( "a film cannot have that size or speed" );
+		return false;
+
+	}
+
+	if ( to.file.open ( to.unfinished, os::file_mode::CREATE ) != os::file_error::NONE ) {
+
+		why = stock::writer ( ).add ( "cannot write " ).add ( path ).take ( );
+		return false;
+
+	}
+
+	return reel_put ( to, head, REEL_HEAD, why );
+
+}
+
+bool films::reel_put ( reel_writer& to, const void* bytes, int64_t size, stock::text& why ) {
+
+	if ( to.file.write ( bytes, size ) == os::file_error::NONE ) {
+
+		to.at += size;
+		return true;
+
+	}
+
+	why = stock::writer ( ).add ( "cannot write " ).add ( to.path ).add ( "; is the disk full?" ).take ( );
+	reel_drop ( to );
+
+	return false;
+
+}
+
+bool films::reel_add ( reel_writer& to, const frame& one, int32_t quality, jobs::pool& on, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( !frame_shape_same ( one.shape, to.head.shape ) || to.places.count ( ) >= REEL_FRAMES_MOST ) {
+
+		why = stock::text ( to.places.count ( ) >= REEL_FRAMES_MOST ? "a film has at most 16777216 frames" : "all pictures of a film have to be the same size" );
+		reel_drop ( to );
+		return false;
+
+	}
+
+	press_frame ( one, quality, on, bytes );
+
+	if ( !to.places.empty ( ) && bytes.count ( ) == to.last.count ( ) && stock::bytes_equal ( bytes.data ( ), to.last.data ( ), bytes.count ( ) ) ) {
+
+		to.places.push ( reel_place ( to.places.back ( ) ) );
+		return true;
+
+	}
+
+	to.places.push ( reel_place { to.at, bytes.count ( ) } );
+	to.last = stock::move ( bytes );
+
+	return reel_put ( to, to.last.data ( ), to.last.count ( ), why );
+
+}
+
+bool films::reel_finish ( reel_writer& to, const stock::list < uint8_t >& sound, stock::text& why ) {
+
+	stock::list < uint8_t > index;
+	uint8_t head [ REEL_HEAD ];
+
+	if ( to.places.empty ( ) ) {
+
+		why = stock::text ( "there are no pictures to make a film of" );
+		reel_drop ( to );
+		return false;
+
+	}
+
+	to.head.sound_at = sound.empty ( ) ? 0 : to.at;
+	to.head.sound_size = sound.count ( );
+
+	if ( !sound.empty ( ) && !reel_put ( to, sound.data ( ), sound.count ( ), why ) )
+		return false;
+
+	to.head.index_at = to.at;
+	to.head.frames = to.places.count ( );
+	index.resize ( to.places.count ( ) * REEL_PLACE );
+
+	for ( int32_t i = 0; i < to.places.count ( ); i++ ) {
+
+		stock::write_le64 ( index.data ( ) + i * REEL_PLACE, static_cast < uint64_t > ( to.places [ i ].at ) );
+		stock::write_le32 ( index.data ( ) + i * REEL_PLACE + 8, static_cast < uint32_t > ( to.places [ i ].size ) );
+
+	}
+
+	reel_head_write ( to.head, head );
+
+	if ( !reel_put ( to, index.data ( ), index.count ( ), why ) )
+		return false;
+
+	bool fine = to.file.write_at ( 0, head, REEL_HEAD ) == os::file_error::NONE && to.file.flush ( ) == os::file_error::NONE;
+
+	to.file.close ( );
+	fine = fine && os::file_rename ( to.unfinished, to.path, true ) == os::file_error::NONE;
+
+	if ( !fine )
+		why = stock::writer ( ).add ( "cannot write " ).add ( to.path ).add ( "; another program may have it open" ).take ( );
+
+	reel_drop ( to );
+
+	return fine;
+
+}
+
+void films::reel_drop ( reel_writer& to ) {
+
+	to.file.close ( );
+
+	if ( !to.unfinished.empty ( ) && os::file_exists ( to.unfinished ) )
+		os::file_remove ( to.unfinished );
+
+	to.unfinished = stock::text ( );
+
+}
+
+bool films::reel_take ( const sound::supply& from, int64_t at, int64_t size, stock::list < uint8_t >& out ) {
+
+	int64_t whole = 0;
+	int64_t got = 0;
+
+	if ( at < 0 || size < 0 || size > REEL_FRAME_MOST || from.size ( whole ) != os::file_error::NONE || at > whole || size > whole - at )
+		return false;
+
+	out.resize ( static_cast < int32_t > ( size ) );
+
+	return size == 0 || ( from.read_at ( at, out.data ( ), size, got ) == os::file_error::NONE && got == size );
+
+}
+
+bool films::reel_open ( reel_reader& to, const sound::supply& from, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( !reel_take ( from, 0, REEL_HEAD, bytes ) ) {
+
+		why = stock::text ( "it is no Lathe film" );
+		return false;
+
+	}
+
+	if ( !reel_head_read ( bytes.data ( ), to.head, why ) )
+		return false;
+
+	if ( !reel_take ( from, to.head.index_at, static_cast < int64_t > ( to.head.frames ) * REEL_PLACE, bytes ) ) {
+
+		why = stock::text ( "it is cut short" );
+		return false;
+
+	}
+
+	to.places.clear ( );
+	to.places.reserve ( to.head.frames );
+
+	for ( int32_t i = 0; i < to.head.frames; i++ )
+		to.places.push ( reel_place { static_cast < int64_t > ( stock::read_le64 ( bytes.data ( ) + i * REEL_PLACE ) ), stock::read_le32 ( bytes.data ( ) + i * REEL_PLACE + 8 ) } );
+
+	if ( !to.scratch )
+		to.scratch = stock::create < press_scratch > ( stock::memory_tag::ASSETS );
+
+	return true;
+
+}
+
+bool films::reel_read ( reel_reader& of, const sound::supply& from, int32_t which, jobs::pool& on, frame& out, stock::text& why ) {
+
+	const reel_place& place = of.places [ stock::clamp ( which, 0, of.head.frames - 1 ) ];
+
+	if ( !frame_shape_same ( out.shape, of.head.shape ) && !frame_make ( out, of.head.shape ) )
+		return false;
+
+	if ( !reel_take ( from, place.at, place.size, of.bytes ) ) {
+
+		why = stock::writer ( ).add ( "frame " ).number ( which ).add ( " cannot be read" ).take ( );
+		return false;
+
+	}
+
+	if ( !unpress_frame ( of.bytes.data ( ), of.bytes.count ( ), *of.scratch, on, out, why ) ) {
+
+		why = stock::writer ( ).add ( "frame " ).number ( which ).add ( " is damaged" ).take ( );
+		return false;
+
+	}
+
+	out.time = reel_time ( of.head, which );
+
+	return true;
+
+}
+
+int32_t films::reel_at ( const reel_head& head, double time ) {
+
+	double at = stock::floor ( time * head.rate / head.per + 0.0001 );
+
+	return at <= 0.0 ? 0 : at >= head.frames - 1 ? head.frames - 1 : stock::to_int32 ( at );
+
+}
+
+double films::reel_time ( const reel_head& head, int32_t which ) {
+
+	return static_cast < double > ( which ) * head.per / head.rate;
+
+}

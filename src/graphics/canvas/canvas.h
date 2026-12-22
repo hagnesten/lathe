@@ -242,6 +242,8 @@ namespace graphics {
 
 	bool canvas_picture_made ( canvas& paint, const stock::text& key, picture_maker maker, float x, float y, float width, float height );
 
+	bool canvas_live ( canvas& paint, const stock::text& key, const stock::text& name, int32_t width, int32_t height, const stock::list < stock::list < uint8_t > >& levels, uint64_t version );
+
 	int32_t canvas_reload ( canvas& paint, const stock::text& path );
 
 	void canvas_material ( canvas& paint, stock::name path, const models::material& look );

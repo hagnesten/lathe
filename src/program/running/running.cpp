@@ -142,6 +142,7 @@ bool program::running_fill ( graphics::canvas& paint, gpu::commands list, void* 
 
 	ship::player_state& state = *static_cast < ship::player_state* > ( given );
 
+	paint.pictures.patient = true;
 	ship::player_draw ( state, paint, static_cast < float > ( state.game.width ), static_cast < float > ( state.game.height ), static_cast < double > ( state.play.ticks ) / 60.0 );
 
 	return true;

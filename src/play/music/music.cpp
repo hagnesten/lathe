@@ -1,6 +1,8 @@
 #include "play/music/music.h"
+#include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
 #include "content/packs/ranging/ranging.h"
+#include "films/files/reading/reading.h"
 #include "os/threading/address_wait/address_wait.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -97,6 +99,14 @@ bool play::music_open ( sound::stream_source& source, const stock::text& path, b
 
 	if ( sound::tracked_known ( path ) )
 		return music_open_tracked ( source, path, looping, why );
+
+	if ( content::kinds_of ( path ) == content::asset_kind::FILM ) {
+
+		sound::stream_close ( source );
+
+		return films::reader_supply ( path, source.file, why ) && sound::stream_begin ( source, looping, 0, why );
+
+	}
 
 	content::mounted_range* packed = content::ranging_open ( path );
 

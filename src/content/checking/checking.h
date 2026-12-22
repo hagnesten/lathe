@@ -12,6 +12,7 @@
 #define CHECKING_RULES 5
 #define CHECKING_LEVELS 3
 #define CHECKING_GRAIN 1
+#define CHECKING_FILM_FRAMES 4
 
 namespace content {
 
@@ -124,6 +125,8 @@ namespace content {
 	bool checking_spelled ( const stock::text& words, const stock::text& path );
 
 	bool checking_plays ( const stock::text& path, const stock::list < uint8_t >& bytes, stock::text& why );
+
+	bool checking_films ( const stock::text& path, stock::text& why );
 
 	bool checking_opens ( const stock::text& path, asset_kind kind, const stock::list < uint8_t >& bytes, stock::text& why );
 

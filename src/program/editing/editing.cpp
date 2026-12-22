@@ -1170,9 +1170,10 @@ void program::editing_assets ( doing_state& state, workshop::shell& made, graphi
 		play::perusing_forget ( made.play.keeping.files, one );
 
 		bool heard = play::hearing_reload ( made.play.playing ? made.play.hearing : made.trying.hearing, one );
+		bool shown = play::screening_reload ( made.play.films, one );
 		bool rows = editing_tables ( state, made, workshop::querying_relative ( root, one ) );
 
-		if ( graphics::canvas_reload ( paint, one ) <= 0 && !heard && !rows )
+		if ( graphics::canvas_reload ( paint, one ) <= 0 && !heard && !shown && !rows )
 			continue;
 
 		if ( done == 0 )

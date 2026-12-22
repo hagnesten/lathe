@@ -9,6 +9,7 @@
 #include "world/scenes/scenes.h"
 #include "code/live/session/session.h"
 #include "play/enrolling/enrolling.h"
+#include "play/screening/screening.h"
 #include "play/lineup/lineup.h"
 #include "workshop/actions/actions.h"
 #include "content/cooking/serving/serving.h"
@@ -24,6 +25,7 @@ namespace program {
 		world::schedule plan;
 		code::live_session* live = nullptr;
 		play::lineup_state lineup;
+		play::screening_state films;
 		world::scene_set set;
 		workshop::document doc;
 		workshop::action_registry registry;

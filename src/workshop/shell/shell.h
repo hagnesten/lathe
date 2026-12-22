@@ -502,6 +502,7 @@ namespace workshop {
 
 		const action_registry* registry = nullptr;
 		action_context* at = nullptr;
+		films::making_job films;
 		gui::context ui;
 		gui::theme look;
 		const fonts::face* font = nullptr;
@@ -730,6 +731,8 @@ namespace workshop {
 	void shell_vault_start ( shell& made );
 
 	void shell_vault ( shell& made );
+
+	void shell_films ( shell& made );
 
 	void shell_brought ( shell& made );
 

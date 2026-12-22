@@ -21,6 +21,7 @@
 #include "content/intake/intake.h"
 #include "content/vaulting/vaulting.h"
 #include "gui/nodes/nodes.h"
+#include "films/making/making.h"
 
 #define ACTION_NEEDS_DOCUMENT 0x01u
 #define ACTION_NEEDS_SELECTION 0x02u
@@ -194,6 +195,7 @@ namespace workshop {
 		content::intake* intake = nullptr;
 		content::check_run* checks = nullptr;
 		content::vault_run* vault = nullptr;
+		films::making_job* films = nullptr;
 		bool* scene_asked = nullptr;
 		bool* project_asked = nullptr;
 		stock::text* project_wanted = nullptr;

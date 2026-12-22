@@ -136,18 +136,21 @@ void tests::layouts_start_inside_their_ranges ( check& report ) {
 			if ( field.most <= field.least )
 				continue;
 
-			bool inside = field.kind == world::field_kind::FLOAT32 || field.kind == world::field_kind::UINT32 || field.kind == world::field_kind::INT32;
+			bool wide = field.kind == world::field_kind::FLOAT64;
+			bool inside = wide || field.kind == world::field_kind::FLOAT32 || field.kind == world::field_kind::UINT32 || field.kind == world::field_kind::INT32;
 
 			for ( int32_t i = 0; i < field.count && inside; i++ ) {
 
-				const uint8_t* at = type.defaults.data ( ) + field.offset + i * 4;
+				const uint8_t* at = type.defaults.data ( ) + field.offset + i * ( wide ? 8 : 4 );
 				float real = 0.0f;
+				double fine = 0.0;
 				uint32_t whole = 0;
 
+				stock::bytes_copy ( &fine, at, wide ? 8 : 0 );
 				stock::bytes_copy ( &real, at, 4 );
 				stock::bytes_copy ( &whole, at, 4 );
 
-				double value = field.kind == world::field_kind::FLOAT32 ? static_cast < double > ( real ) : field.kind == world::field_kind::UINT32 ? static_cast < double > ( whole ) : static_cast < double > ( static_cast < int32_t > ( whole ) );
+				double value = wide ? fine : field.kind == world::field_kind::FLOAT32 ? static_cast < double > ( real ) : field.kind == world::field_kind::UINT32 ? static_cast < double > ( whole ) : static_cast < double > ( static_cast < int32_t > ( whole ) );
 
 				inside = value >= field.least && value <= field.most;
 

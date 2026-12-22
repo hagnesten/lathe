@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 24u
+#define LATHE_SDK_VERSION 40u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -650,6 +650,22 @@ namespace lathe {
 		float air = 1.0f;
 		float paths = 0.0f;
 		float echoes = 1.0f;
+
+	};
+
+	struct film {
+
+		text file;
+		text screen;
+		text bus;
+		double time = 0.0;
+		double length = 0.0;
+		float speed = 1.0f;
+		float volume = 1.0f;
+		bool playing = true;
+		bool loop = false;
+		bool ended = false;
+		bool spare [ 5 ] = { };
 
 	};
 

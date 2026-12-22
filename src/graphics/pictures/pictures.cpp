@@ -3,7 +3,9 @@
 #include "image/decoding/decoding.h"
 #include "image/convert/convert.h"
 #include "image/resize/resize.h"
+#include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
+#include "films/files/reading/reading.h"
 #include "jobs/loops/loops.h"
 #include "os/threading/address_wait/address_wait.h"
 #include "tools/profiler/marks/marks.h"
@@ -632,6 +634,22 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 
 	why = stock::text ( );
 
+	if ( content::kinds_of ( file ) == content::asset_kind::FILM ) {
+
+		if ( !films::reader_poster ( file, width, height, rgba ) || !plain.create ( width, height, image::layout::RGBA8 ) || plain.bytes ( ) != rgba.count ( ) ) {
+
+			why = stock::writer ( ).add ( path ).add ( " is not a film Lathe reads" ).take ( );
+
+			return false;
+
+		}
+
+		stock::bytes_copy ( plain.pixels, rgba.data ( ), plain.bytes ( ) );
+
+		return pictures_fit ( plain, side, width, height, rgba );
+
+	}
+
 	stock::text cuts = image::decoding_side ( file, part );
 
 	if ( !content::mounting_fits ( file, DECODING_FILE_MOST, "a picture", why ) || ( !cuts.empty ( ) && !content::mounting_fits ( cuts, DECODING_FILE_MOST, "a picture's sheet", why ) ) )
@@ -654,6 +672,12 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 		return false;
 
 	}
+
+	return pictures_fit ( plain, side, width, height, rgba );
+
+}
+
+bool graphics::pictures_fit ( image::picture& plain, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba ) {
 
 	width = plain.width;
 	height = plain.height;

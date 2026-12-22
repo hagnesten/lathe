@@ -28,6 +28,7 @@
 #include "workshop/arranging/arranging.h"
 #include "workshop/shaping/shaping.h"
 #include "workshop/keying/keying.h"
+#include "workshop/filming/filming.h"
 #include "workshop/vaults/vaults.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
@@ -117,6 +118,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.intake = &made.intake;
 	at.checks = &made.checks;
 	at.vault = &made.vault;
+	at.films = &made.films;
 	at.project_asked = &made.project_asked;
 	at.project_wanted = &made.hub_choice;
 	at.start_wanted = &made.start_wanted;
@@ -249,6 +251,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_intake ( made );
 	shell_checked ( made );
 	shell_vault ( made );
+	shell_films ( made );
 
 	if ( made.doc && !( made.doc->name == made.scene_seen ) ) {
 
@@ -389,6 +392,7 @@ bool workshop::shell_leave_project ( shell& made ) {
 	for ( rehearsal& kept : made.rehearsals )
 		rehearsing_close ( kept );
 
+	films::making_drop ( made.films );
 	static_cast < shell_project& > ( made ) = shell_project ( );
 	made.menu = SHELL_MENU_NONE;
 	made.ui.focus = 0;
@@ -1666,7 +1670,7 @@ void workshop::shell_carry ( shell& made ) {
 	bool over_scene = made.scene_drop.seen && gui::input_hits ( ui.pointer, made.scene_drop.x, made.scene_drop.y, made.scene_drop.width, made.scene_drop.height );
 	bool over_tree = made.tree_drop.seen && gui::input_hits ( ui.pointer, made.tree_drop.x, made.tree_drop.y, made.tree_drop.width, made.tree_drop.height );
 	content::asset_kind kind = content::kinds_of ( carry.path );
-	gui::glyph shape = kind == content::asset_kind::PICTURE ? gui::glyph::PICTURE : kind == content::asset_kind::SOUND ? gui::glyph::SOUND : kind == content::asset_kind::MODEL ? gui::glyph::BOX : carry.path.ends ( PATTERNS_EXTENSION ) ? gui::glyph::SCENE : gui::glyph::FILE;
+	gui::glyph shape = kind == content::asset_kind::PICTURE || kind == content::asset_kind::FILM ? gui::glyph::PICTURE : kind == content::asset_kind::SOUND ? gui::glyph::SOUND : kind == content::asset_kind::MODEL ? gui::glyph::BOX : carry.path.ends ( PATTERNS_EXTENSION ) ? gui::glyph::SCENE : gui::glyph::FILE;
 	int32_t ghost = gui::overlay ( ui, "carrying", px + SHELL_CARRY_OFFSET, py + SHELL_CARRY_OFFSET, 0.0f, 0.0f, gui::tone::RAISED );
 
 	ui.nodes [ ghost ].padding = made.look.space_small;
@@ -2330,6 +2334,26 @@ void workshop::shell_vault ( shell& made ) {
 	made.vault_told = fine ? stock::text ( ) : said;
 
 	if ( moved )
+		shell_assets ( made );
+
+}
+
+void workshop::shell_films ( shell& made ) {
+
+	if ( made.films.busy ) {
+
+		made.status = filming_progress ( made.films );
+		made.status_wrong = false;
+
+	}
+
+	if ( !films::making_take ( made.films ) )
+		return;
+
+	shell_say ( made, filming_said ( made.films ).get ( ) );
+	made.status_wrong = !made.films.fine;
+
+	if ( made.films.fine )
 		shell_assets ( made );
 
 }

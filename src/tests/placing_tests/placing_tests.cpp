@@ -79,7 +79,7 @@ void tests::placing_makes_entities_from_files ( check& report ) {
 	workshop::action_result code = workshop::actions_command ( registry, at, "entity_place path=module/rules.cpp" );
 	workshop::action_result outside = workshop::actions_command ( registry, at, "entity_place path=../outside.png" );
 
-	report.expect ( !code.fine && code.message.find ( "only pictures, models, sounds and patterns" ) >= 0 && !outside.fine && bench.doc.steps.count ( ) == steps + 4, "anything else, or a file outside the game's folder, is refused without a step" );
+	report.expect ( !code.fine && code.message.find ( "only pictures, models, sounds, films and patterns" ) >= 0 && !outside.fine && bench.doc.steps.count ( ) == steps + 4, "anything else, or a file outside the game's folder, is refused without a step" );
 	os::folder_remove_tree ( root );
 
 }

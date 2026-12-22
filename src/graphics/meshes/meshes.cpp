@@ -20,9 +20,11 @@
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/strings/paths/paths.h"
+#include "films/files/reading/reading.h"
 #include "models/loading/loading.h"
 #include "models/outfits/joining/joining.h"
 #include "content/holding/holding.h"
+#include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
 #include "image/decoding/decoding.h"
 #include "graphics/pictures/pictures.h"
@@ -625,6 +627,77 @@ int32_t graphics::meshes_picture_file ( mesh_drawer& drawer, stock::name path, b
 
 }
 
+bool graphics::meshes_picture_used ( const mesh_drawer& drawer, stock::name path ) {
+
+	for ( const mesh_picture_slot& one : drawer.picture_files )
+		if ( one.path == path && one.shown && drawer.turn - one.used < 2 )
+			return true;
+
+	return false;
+
+}
+
+bool graphics::meshes_live_wanted ( const mesh_drawer& drawer, stock::name path, uint64_t version ) {
+
+	for ( const mesh_picture_slot& one : drawer.picture_files )
+		if ( one.path == path && one.shown && one.live_version != version )
+			return true;
+
+	return false;
+
+}
+
+void graphics::meshes_live ( mesh_drawer& drawer, stock::name path, int32_t width, int32_t height, const stock::list < stock::list < uint8_t > >& levels, uint64_t version ) {
+
+	for ( mesh_picture_slot& one : drawer.picture_files ) {
+
+		if ( !( one.path == path ) || !one.shown || one.live_version == version )
+			continue;
+
+		one.live = levels;
+		one.live_version = version;
+		one.live_width = width;
+		one.live_height = height;
+		one.failed = false;
+
+	}
+
+}
+
+bool graphics::meshes_live_upload ( mesh_drawer& drawer, gpu::commands list, mesh_picture_slot& one ) {
+
+	if ( !one.texture.value || one.kept_width != one.live_width || one.kept_height != one.live_height ) {
+
+		gpu::texture_desc desc;
+
+		if ( one.texture.value )
+			gpu::texture_destroy ( drawer.on, one.texture );
+
+		desc.width = one.live_width;
+		desc.height = one.live_height;
+		desc.mips = one.live.count ( );
+		desc.pixels = gpu::format::RGBA8_SRGB;
+		desc.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
+		desc.name = "film picture";
+		one.texture = gpu::texture_make ( drawer.on, desc );
+		one.kept_width = one.live_width;
+		one.kept_height = one.live_height;
+
+	}
+
+	bool sent = one.texture.value != 0;
+
+	for ( int32_t i = 0; sent && i < one.live.count ( ); i++ )
+		sent = gpu::upload_to_texture ( list, one.texture, i, 0, one.live [ i ].data ( ), stock::max ( one.live_width >> i, 1 ) * 4 );
+
+	one.live.clear ( );
+	one.uploaded = sent;
+	one.failed = !sent;
+
+	return sent;
+
+}
+
 gpu::texture graphics::meshes_picture_found ( const mesh_drawer& drawer, stock::name path, bool shown ) {
 
 	for ( const mesh_picture_slot& one : drawer.picture_files )
@@ -640,6 +713,13 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 	meshes_packs_take ( drawer, list );
 
 	for ( mesh_picture_slot& one : drawer.picture_files ) {
+
+		if ( !one.live.empty ( ) ) {
+
+			meshes_live_upload ( drawer, list, one );
+			continue;
+
+		}
 
 		if ( one.failed || ( one.uploaded && one.made == one.how ) )
 			continue;
@@ -703,6 +783,25 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 			one.failed = true;
 
+			continue;
+
+		}
+
+		if ( content::kinds_of ( full ) == content::asset_kind::FILM ) {
+
+			picture_load poster;
+			image::picture plain;
+
+			if ( films::reader_poster ( full, poster.width, poster.height, poster.pixels ) && plain.create ( poster.width, poster.height, image::layout::RGBA8 ) && plain.bytes ( ) == poster.pixels.count ( ) ) {
+
+				stock::bytes_copy ( plain.pixels, poster.pixels.data ( ), plain.bytes ( ) );
+				plain.srgb = one.shown;
+				one.texture = meshes_picture_plain ( drawer, list, plain );
+
+			}
+
+			one.uploaded = one.texture.value != 0;
+			one.failed = !one.uploaded;
 			continue;
 
 		}
@@ -1055,6 +1154,8 @@ int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path )
 
 		meshes_picture_drop ( drawer, one.texture );
 		one.packing = stock::text ( );
+		one.kept_width = 0;
+		one.live_version = 0;
 		one.failed = false;
 		one.uploaded = false;
 		one.problem = stock::text ( );
@@ -1867,7 +1968,10 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 
 bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth, int32_t samples ) {
 
+	stock::list < mesh_picture_slot > waiting = stock::move ( drawer.picture_files );
+
 	drawer = mesh_drawer ( );
+	drawer.picture_files = stock::move ( waiting );
 	drawer.on = on;
 	drawer.reliefs.color = color;
 	drawer.reliefs.depth = depth;

@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/containers/table/table.h"
 #include "stock/strings/text/text.h"
+#include "image/picture/picture.h"
 #include "gpu/resources/resources.h"
 #include "gpu/device/device.h"
 #include "jobs/pool/pool.h"
@@ -145,6 +146,8 @@ namespace graphics {
 	int32_t pictures_reload ( picture_cache& cache, gpu::device on, const stock::text& path );
 
 	bool pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba, stock::text* problem = nullptr );
+
+	bool pictures_fit ( image::picture& plain, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba );
 
 	bool pictures_upload ( picture_cache& cache, gpu::device on, gpu::commands list );
 

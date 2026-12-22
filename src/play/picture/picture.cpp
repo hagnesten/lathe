@@ -64,6 +64,11 @@ bool play::picture_fill ( graphics::canvas& paint, gpu::commands list, void* giv
 	picture_job& job = *static_cast < picture_job* > ( given );
 	play_state& state = *job.play;
 
+	if ( paint.content_root.empty ( ) )
+		paint.content_root = state.hearing.root;
+
+	paint.pictures.patient = true;
+
 	play_draw ( *state.in, state.plan, state.host, job.screen, paint, 0.0f, 0.0f, job.width, job.height, play_shown_time ( state ), &state.smooth );
 
 	return true;

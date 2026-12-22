@@ -949,6 +949,42 @@
     <Filter Include="src\content\vaulting">
       <UniqueIdentifier>{E120C9CB-87EE-417E-7F93-EE622725D54E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\films">
+      <UniqueIdentifier>{6388591C-6B0E-655B-2EAF-7D2D800BAE83}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\coding">
+      <UniqueIdentifier>{0B5D9EF0-9E53-A8C3-0375-59718FD475BB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\coding\pressing">
+      <UniqueIdentifier>{45AE8E24-9345-0F41-2CC5-48484DF236B4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\coding\tokens">
+      <UniqueIdentifier>{1561497B-E06D-014E-11FB-79EC53CB5971}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\coding\waves">
+      <UniqueIdentifier>{9C65F903-29FC-FD02-C81E-240C184AA1BE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files">
+      <UniqueIdentifier>{2A84356A-9A0C-DF92-3BF9-D21A3D73B75D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\plain">
+      <UniqueIdentifier>{E4B6D7DE-C8FB-9E10-A771-D69BC42117D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\reading">
+      <UniqueIdentifier>{CDAF12A0-4B15-1C2A-98AE-AEC95D822BB7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\files\reel">
+      <UniqueIdentifier>{05F733F9-D1BB-A31C-5A4C-DD33C7089686}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\frame">
+      <UniqueIdentifier>{56416967-16B4-B5BA-D9A0-4661DF62CEA9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\making">
+      <UniqueIdentifier>{BFE7FF29-3F75-F79A-5A06-78C99D63C6DC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\films\rolling">
+      <UniqueIdentifier>{85902B54-3640-206A-6CCC-91FD4AE9C277}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fonts">
       <UniqueIdentifier>{A589902F-281E-E445-9BA6-4F7960CF26D7}</UniqueIdentifier>
     </Filter>
@@ -2944,6 +2980,9 @@
     <Filter Include="src\play\roving">
       <UniqueIdentifier>{F2541589-96D9-8BF5-594E-5864C611ECA1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\screening">
+      <UniqueIdentifier>{BAD8C925-CFD3-12EA-74F9-B0EF56CE640F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\serving">
       <UniqueIdentifier>{D97D6AF8-2A9E-6E12-45BB-C3660112603C}</UniqueIdentifier>
     </Filter>
@@ -3108,6 +3147,9 @@
     </Filter>
     <Filter Include="src\program\feeding">
       <UniqueIdentifier>{606AE37E-91CD-1FB6-9129-9004EE9A2CC2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\filming">
+      <UniqueIdentifier>{192AD81E-E3B7-0E7E-C7EE-5197A2BFB2B7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\measure">
       <UniqueIdentifier>{D49AE8E1-31EC-3725-A03F-FE2D03B5836F}</UniqueIdentifier>
@@ -4167,6 +4209,12 @@
     </Filter>
     <Filter Include="src\tests\files_tests">
       <UniqueIdentifier>{06C46C2B-21C8-4CEF-D309-6EC7E62F1409}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\filming_tests">
+      <UniqueIdentifier>{5CDFC001-5F2A-BB72-F103-9D2DDE9FA5AB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\films_tests">
+      <UniqueIdentifier>{B8BFCE5B-9D7F-A415-8D95-F78412C4C3BC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\finding_tests">
       <UniqueIdentifier>{11F2630A-08E7-3D90-A352-DB38895742DC}</UniqueIdentifier>
@@ -5386,6 +5434,9 @@
     <Filter Include="src\workshop\filling">
       <UniqueIdentifier>{DE6473EB-9CE4-8A63-6A69-60343C7C5F16}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\filming">
+      <UniqueIdentifier>{8BA90A96-5C9C-86C5-4C93-8D449803ACB7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\finding">
       <UniqueIdentifier>{40C36414-9C22-2F5A-314B-A8B1F3B856FC}</UniqueIdentifier>
     </Filter>
@@ -5976,6 +6027,9 @@
     </Filter>
     <Filter Include="src\world\layouts\drawing_2d">
       <UniqueIdentifier>{5F937E51-A73A-602C-3C06-781CECCD8648}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\layouts\filming">
+      <UniqueIdentifier>{07106104-1505-AE59-7C86-69A04190065F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\layouts\flattening">
       <UniqueIdentifier>{DA3C6E0E-2B4F-BE4A-B85E-3D2633469945}</UniqueIdentifier>
@@ -6920,6 +6974,33 @@
     </ClCompile>
     <ClCompile Include="src\content\vaulting\vaulting.cpp">
       <Filter>src\content\vaulting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\coding\pressing\pressing.cpp">
+      <Filter>src\films\coding\pressing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\coding\tokens\tokens.cpp">
+      <Filter>src\films\coding\tokens</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\coding\waves\waves.cpp">
+      <Filter>src\films\coding\waves</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\plain\plain.cpp">
+      <Filter>src\films\files\plain</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\reading\reading.cpp">
+      <Filter>src\films\files\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\files\reel\reel.cpp">
+      <Filter>src\films\files\reel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\frame\frame.cpp">
+      <Filter>src\films\frame</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\making\making.cpp">
+      <Filter>src\films\making</Filter>
+    </ClCompile>
+    <ClCompile Include="src\films\rolling\rolling.cpp">
+      <Filter>src\films\rolling</Filter>
     </ClCompile>
     <ClCompile Include="src\fonts\builtin\icons\icons.cpp">
       <Filter>src\fonts\builtin\icons</Filter>
@@ -8604,6 +8685,9 @@
     <ClCompile Include="src\play\roving\roving.cpp">
       <Filter>src\play\roving</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\screening\screening.cpp">
+      <Filter>src\play\screening</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\serving\serving.cpp">
       <Filter>src\play\serving</Filter>
     </ClCompile>
@@ -8762,6 +8846,9 @@
     </ClCompile>
     <ClCompile Include="src\program\feeding\feeding.cpp">
       <Filter>src\program\feeding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\filming\filming.cpp">
+      <Filter>src\program\filming</Filter>
     </ClCompile>
     <ClCompile Include="src\program\measure\measure.cpp">
       <Filter>src\program\measure</Filter>
@@ -9671,6 +9758,12 @@
     </ClCompile>
     <ClCompile Include="src\tests\files_tests\files_tests.cpp">
       <Filter>src\tests\files_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\filming_tests\filming_tests.cpp">
+      <Filter>src\tests\filming_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\films_tests\films_tests.cpp">
+      <Filter>src\tests\films_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp">
       <Filter>src\tests\finding_tests</Filter>
@@ -10868,6 +10961,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\filling\filling.cpp">
       <Filter>src\workshop\filling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\filming\filming.cpp">
+      <Filter>src\workshop\filming</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\finding\finding.cpp">
       <Filter>src\workshop\finding</Filter>
@@ -12349,6 +12445,33 @@
     </ClInclude>
     <ClInclude Include="src\content\vaulting\vaulting.h">
       <Filter>src\content\vaulting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\coding\pressing\pressing.h">
+      <Filter>src\films\coding\pressing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\coding\tokens\tokens.h">
+      <Filter>src\films\coding\tokens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\coding\waves\waves.h">
+      <Filter>src\films\coding\waves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\plain\plain.h">
+      <Filter>src\films\files\plain</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\reading\reading.h">
+      <Filter>src\films\files\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\files\reel\reel.h">
+      <Filter>src\films\files\reel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\frame\frame.h">
+      <Filter>src\films\frame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\making\making.h">
+      <Filter>src\films\making</Filter>
+    </ClInclude>
+    <ClInclude Include="src\films\rolling\rolling.h">
+      <Filter>src\films\rolling</Filter>
     </ClInclude>
     <ClInclude Include="src\fonts\builtin\icons\icons.h">
       <Filter>src\fonts\builtin\icons</Filter>
@@ -14111,6 +14234,9 @@
     <ClInclude Include="src\play\roving\roving.h">
       <Filter>src\play\roving</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\screening\screening.h">
+      <Filter>src\play\screening</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\serving\serving.h">
       <Filter>src\play\serving</Filter>
     </ClInclude>
@@ -14269,6 +14395,9 @@
     </ClInclude>
     <ClInclude Include="src\program\feeding\feeding.h">
       <Filter>src\program\feeding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\filming\filming.h">
+      <Filter>src\program\filming</Filter>
     </ClInclude>
     <ClInclude Include="src\program\measure\measure.h">
       <Filter>src\program\measure</Filter>
@@ -15223,6 +15352,12 @@
     </ClInclude>
     <ClInclude Include="src\tests\files_tests\files_tests.h">
       <Filter>src\tests\files_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\filming_tests\filming_tests.h">
+      <Filter>src\tests\filming_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\films_tests\films_tests.h">
+      <Filter>src\tests\films_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\finding_tests\finding_tests.h">
       <Filter>src\tests\finding_tests</Filter>
@@ -16427,6 +16562,9 @@
     <ClInclude Include="src\workshop\filling\filling.h">
       <Filter>src\workshop\filling</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\filming\filming.h">
+      <Filter>src\workshop\filming</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\finding\finding.h">
       <Filter>src\workshop\finding</Filter>
     </ClInclude>
@@ -17005,6 +17143,9 @@
     </ClInclude>
     <ClInclude Include="src\world\layouts\drawing_2d\drawing_2d.h">
       <Filter>src\world\layouts\drawing_2d</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\filming\filming.h">
+      <Filter>src\world\layouts\filming</Filter>
     </ClInclude>
     <ClInclude Include="src\world\layouts\flattening\flattening.h">
       <Filter>src\world\layouts\flattening</Filter>

@@ -207,6 +207,12 @@ namespace graphics {
 		int64_t used = 0;
 		bool held = false;
 		bool spare = false;
+		stock::list < stock::list < uint8_t > > live;
+		int32_t live_width = 0;
+		int32_t live_height = 0;
+		int32_t kept_width = 0;
+		int32_t kept_height = 0;
+		uint64_t live_version = 0;
 
 	};
 
@@ -503,6 +509,14 @@ namespace graphics {
 	void meshes_point_write ( const models::model_vertex& vertex, float* out );
 
 	int32_t meshes_picture_file ( mesh_drawer& drawer, stock::name path, bool shown = true, models::material_packing how = models::material_packing::PLAIN );
+
+	bool meshes_picture_used ( const mesh_drawer& drawer, stock::name path );
+
+	bool meshes_live_wanted ( const mesh_drawer& drawer, stock::name path, uint64_t version );
+
+	void meshes_live ( mesh_drawer& drawer, stock::name path, int32_t width, int32_t height, const stock::list < stock::list < uint8_t > >& levels, uint64_t version );
+
+	bool meshes_live_upload ( mesh_drawer& drawer, gpu::commands list, mesh_picture_slot& one );
 
 	gpu::texture meshes_picture_found ( const mesh_drawer& drawer, stock::name path, bool shown = true );
 

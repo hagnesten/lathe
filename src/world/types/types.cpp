@@ -391,8 +391,8 @@ world::field_record world::field_make ( const char* name, field_kind kind, int32
 int32_t world::field_names_asset ( const char* name ) {
 
 	stock::text named ( name ? name : "" );
-	const char* words [ 9 ] = { "picture", "model", "sound", "font", "map", "color_table", "material", "profile", "take" };
-	const int32_t kinds [ 9 ] = { TYPES_ASSET_PICTURE, TYPES_ASSET_MODEL, TYPES_ASSET_SOUND, TYPES_ASSET_FONT, TYPES_ASSET_MAP, TYPES_ASSET_GRADE, TYPES_ASSET_MATERIAL, TYPES_ASSET_PROFILE, TYPES_ASSET_TAKE };
+	const char* words [ 10 ] = { "picture", "model", "sound", "font", "map", "color_table", "material", "profile", "take", "film" };
+	const int32_t kinds [ 10 ] = { TYPES_ASSET_PICTURE, TYPES_ASSET_MODEL, TYPES_ASSET_SOUND, TYPES_ASSET_FONT, TYPES_ASSET_MAP, TYPES_ASSET_GRADE, TYPES_ASSET_MATERIAL, TYPES_ASSET_PROFILE, TYPES_ASSET_TAKE, TYPES_ASSET_FILM };
 
 	for ( int32_t i = 0; i < 9; i++ ) {
 

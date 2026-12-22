@@ -97,6 +97,8 @@
 #include "tests/fields_tests/fields_tests.h"
 #include "tests/figures_tests/figures_tests.h"
 #include "tests/files_tests/files_tests.h"
+#include "tests/filming_tests/filming_tests.h"
+#include "tests/films_tests/films_tests.h"
 #include "tests/finding_tests/finding_tests.h"
 #include "tests/finishes_tests/finishes_tests.h"
 #include "tests/fits_tests/fits_tests.h"
@@ -538,6 +540,8 @@ void tests::areas_add ( suite& into ) {
 	fields_tests ( into );
 	figures_tests ( into );
 	files_tests ( into );
+	filming_tests ( into );
+	films_tests ( into );
 	finding_tests ( into );
 	finishes_tests ( into );
 	fits_tests ( into );

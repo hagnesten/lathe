@@ -307,6 +307,15 @@
     <ClCompile Include="src\content\teaching\teaching.cpp" />
     <ClCompile Include="src\content\turned\turned.cpp" />
     <ClCompile Include="src\content\vaulting\vaulting.cpp" />
+    <ClCompile Include="src\films\coding\pressing\pressing.cpp" />
+    <ClCompile Include="src\films\coding\tokens\tokens.cpp" />
+    <ClCompile Include="src\films\coding\waves\waves.cpp" />
+    <ClCompile Include="src\films\files\plain\plain.cpp" />
+    <ClCompile Include="src\films\files\reading\reading.cpp" />
+    <ClCompile Include="src\films\files\reel\reel.cpp" />
+    <ClCompile Include="src\films\frame\frame.cpp" />
+    <ClCompile Include="src\films\making\making.cpp" />
+    <ClCompile Include="src\films\rolling\rolling.cpp" />
     <ClCompile Include="src\fonts\builtin\icons\icons.cpp" />
     <ClCompile Include="src\fonts\builtin\pixel\pixel.cpp" />
     <ClCompile Include="src\fonts\file\cff\cff.cpp" />
@@ -868,6 +877,7 @@
     <ClCompile Include="src\play\rope_looks\rope_looks.cpp" />
     <ClCompile Include="src\play\roping\roping.cpp" />
     <ClCompile Include="src\play\roving\roving.cpp" />
+    <ClCompile Include="src\play\screening\screening.cpp" />
     <ClCompile Include="src\play\serving\serving.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
     <ClCompile Include="src\play\settling\settling.cpp" />
@@ -921,6 +931,7 @@
     <ClCompile Include="src\program\editing\editing.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\program\feeding\feeding.cpp" />
+    <ClCompile Include="src\program\filming\filming.cpp" />
     <ClCompile Include="src\program\measure\measure.cpp" />
     <ClCompile Include="src\program\page\page.cpp" />
     <ClCompile Include="src\program\paging\paging.cpp" />
@@ -1224,6 +1235,8 @@
     <ClCompile Include="src\tests\figure_tools\figure_tools.cpp" />
     <ClCompile Include="src\tests\figures_tests\figures_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
+    <ClCompile Include="src\tests\filming_tests\filming_tests.cpp" />
+    <ClCompile Include="src\tests\films_tests\films_tests.cpp" />
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp" />
     <ClCompile Include="src\tests\finishes_tests\finishes_tests.cpp" />
     <ClCompile Include="src\tests\fits_tests\fits_tests.cpp" />
@@ -1623,6 +1636,7 @@
     <ClCompile Include="src\workshop\faces\faces.cpp" />
     <ClCompile Include="src\workshop\figures\figures.cpp" />
     <ClCompile Include="src\workshop\filling\filling.cpp" />
+    <ClCompile Include="src\workshop\filming\filming.cpp" />
     <ClCompile Include="src\workshop\finding\finding.cpp" />
     <ClCompile Include="src\workshop\fits\fits.cpp" />
     <ClCompile Include="src\workshop\flattening\flattening.cpp" />
@@ -2118,6 +2132,15 @@
     <ClInclude Include="src\content\teaching\teaching.h" />
     <ClInclude Include="src\content\turned\turned.h" />
     <ClInclude Include="src\content\vaulting\vaulting.h" />
+    <ClInclude Include="src\films\coding\pressing\pressing.h" />
+    <ClInclude Include="src\films\coding\tokens\tokens.h" />
+    <ClInclude Include="src\films\coding\waves\waves.h" />
+    <ClInclude Include="src\films\files\plain\plain.h" />
+    <ClInclude Include="src\films\files\reading\reading.h" />
+    <ClInclude Include="src\films\files\reel\reel.h" />
+    <ClInclude Include="src\films\frame\frame.h" />
+    <ClInclude Include="src\films\making\making.h" />
+    <ClInclude Include="src\films\rolling\rolling.h" />
     <ClInclude Include="src\fonts\builtin\icons\icons.h" />
     <ClInclude Include="src\fonts\builtin\pixel\pixel.h" />
     <ClInclude Include="src\fonts\file\cff\cff.h" />
@@ -2705,6 +2728,7 @@
     <ClInclude Include="src\play\rope_looks\rope_looks.h" />
     <ClInclude Include="src\play\roping\roping.h" />
     <ClInclude Include="src\play\roving\roving.h" />
+    <ClInclude Include="src\play\screening\screening.h" />
     <ClInclude Include="src\play\serving\serving.h" />
     <ClInclude Include="src\play\session\session.h" />
     <ClInclude Include="src\play\settling\settling.h" />
@@ -2758,6 +2782,7 @@
     <ClInclude Include="src\program\editing\editing.h" />
     <ClInclude Include="src\program\entry\entry.h" />
     <ClInclude Include="src\program\feeding\feeding.h" />
+    <ClInclude Include="src\program\filming\filming.h" />
     <ClInclude Include="src\program\measure\measure.h" />
     <ClInclude Include="src\program\page\page.h" />
     <ClInclude Include="src\program\paging\paging.h" />
@@ -3076,6 +3101,8 @@
     <ClInclude Include="src\tests\figure_tools\figure_tools.h" />
     <ClInclude Include="src\tests\figures_tests\figures_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
+    <ClInclude Include="src\tests\filming_tests\filming_tests.h" />
+    <ClInclude Include="src\tests\films_tests\films_tests.h" />
     <ClInclude Include="src\tests\finding_tests\finding_tests.h" />
     <ClInclude Include="src\tests\finishes_tests\finishes_tests.h" />
     <ClInclude Include="src\tests\fits_tests\fits_tests.h" />
@@ -3477,6 +3504,7 @@
     <ClInclude Include="src\workshop\faces\faces.h" />
     <ClInclude Include="src\workshop\figures\figures.h" />
     <ClInclude Include="src\workshop\filling\filling.h" />
+    <ClInclude Include="src\workshop\filming\filming.h" />
     <ClInclude Include="src\workshop\finding\finding.h" />
     <ClInclude Include="src\workshop\fits\fits.h" />
     <ClInclude Include="src\workshop\flattening\flattening.h" />
@@ -3670,6 +3698,7 @@
     <ClInclude Include="src\world\layouts\animation_2d\animation_2d.h" />
     <ClInclude Include="src\world\layouts\drawing\drawing.h" />
     <ClInclude Include="src\world\layouts\drawing_2d\drawing_2d.h" />
+    <ClInclude Include="src\world\layouts\filming\filming.h" />
     <ClInclude Include="src\world\layouts\flattening\flattening.h" />
     <ClInclude Include="src\world\layouts\hearing\hearing.h" />
     <ClInclude Include="src\world\layouts\listing\listing.h" />

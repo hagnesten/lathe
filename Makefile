@@ -313,6 +313,15 @@ SOURCES = \
 	src/content/teaching/teaching.cpp \
 	src/content/turned/turned.cpp \
 	src/content/vaulting/vaulting.cpp \
+	src/films/coding/pressing/pressing.cpp \
+	src/films/coding/tokens/tokens.cpp \
+	src/films/coding/waves/waves.cpp \
+	src/films/files/plain/plain.cpp \
+	src/films/files/reading/reading.cpp \
+	src/films/files/reel/reel.cpp \
+	src/films/frame/frame.cpp \
+	src/films/making/making.cpp \
+	src/films/rolling/rolling.cpp \
 	src/fonts/builtin/icons/icons.cpp \
 	src/fonts/builtin/pixel/pixel.cpp \
 	src/fonts/file/cff/cff.cpp \
@@ -900,6 +909,7 @@ SOURCES = \
 	src/play/rope_looks/rope_looks.cpp \
 	src/play/roping/roping.cpp \
 	src/play/roving/roving.cpp \
+	src/play/screening/screening.cpp \
 	src/play/serving/serving.cpp \
 	src/play/session/session.cpp \
 	src/play/settling/settling.cpp \
@@ -953,6 +963,7 @@ SOURCES = \
 	src/program/editing/editing.cpp \
 	src/program/entry/entry.cpp \
 	src/program/feeding/feeding.cpp \
+	src/program/filming/filming.cpp \
 	src/program/measure/measure.cpp \
 	src/program/page/page.cpp \
 	src/program/paging/paging.cpp \
@@ -1256,6 +1267,8 @@ SOURCES = \
 	src/tests/figure_tools/figure_tools.cpp \
 	src/tests/figures_tests/figures_tests.cpp \
 	src/tests/files_tests/files_tests.cpp \
+	src/tests/filming_tests/filming_tests.cpp \
+	src/tests/films_tests/films_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
 	src/tests/finishes_tests/finishes_tests.cpp \
 	src/tests/fits_tests/fits_tests.cpp \
@@ -1655,6 +1668,7 @@ SOURCES = \
 	src/workshop/faces/faces.cpp \
 	src/workshop/figures/figures.cpp \
 	src/workshop/filling/filling.cpp \
+	src/workshop/filming/filming.cpp \
 	src/workshop/finding/finding.cpp \
 	src/workshop/fits/fits.cpp \
 	src/workshop/flattening/flattening.cpp \
@@ -2150,6 +2164,15 @@ HEADERS = \
 	src/content/teaching/teaching.h \
 	src/content/turned/turned.h \
 	src/content/vaulting/vaulting.h \
+	src/films/coding/pressing/pressing.h \
+	src/films/coding/tokens/tokens.h \
+	src/films/coding/waves/waves.h \
+	src/films/files/plain/plain.h \
+	src/films/files/reading/reading.h \
+	src/films/files/reel/reel.h \
+	src/films/frame/frame.h \
+	src/films/making/making.h \
+	src/films/rolling/rolling.h \
 	src/fonts/builtin/icons/icons.h \
 	src/fonts/builtin/pixel/pixel.h \
 	src/fonts/file/cff/cff.h \
@@ -2750,6 +2773,7 @@ HEADERS = \
 	src/play/rope_looks/rope_looks.h \
 	src/play/roping/roping.h \
 	src/play/roving/roving.h \
+	src/play/screening/screening.h \
 	src/play/serving/serving.h \
 	src/play/session/session.h \
 	src/play/settling/settling.h \
@@ -2803,6 +2827,7 @@ HEADERS = \
 	src/program/editing/editing.h \
 	src/program/entry/entry.h \
 	src/program/feeding/feeding.h \
+	src/program/filming/filming.h \
 	src/program/measure/measure.h \
 	src/program/page/page.h \
 	src/program/paging/paging.h \
@@ -3121,6 +3146,8 @@ HEADERS = \
 	src/tests/figure_tools/figure_tools.h \
 	src/tests/figures_tests/figures_tests.h \
 	src/tests/files_tests/files_tests.h \
+	src/tests/filming_tests/filming_tests.h \
+	src/tests/films_tests/films_tests.h \
 	src/tests/finding_tests/finding_tests.h \
 	src/tests/finishes_tests/finishes_tests.h \
 	src/tests/fits_tests/fits_tests.h \
@@ -3522,6 +3549,7 @@ HEADERS = \
 	src/workshop/faces/faces.h \
 	src/workshop/figures/figures.h \
 	src/workshop/filling/filling.h \
+	src/workshop/filming/filming.h \
 	src/workshop/finding/finding.h \
 	src/workshop/fits/fits.h \
 	src/workshop/flattening/flattening.h \
@@ -3715,6 +3743,7 @@ HEADERS = \
 	src/world/layouts/animation_2d/animation_2d.h \
 	src/world/layouts/drawing/drawing.h \
 	src/world/layouts/drawing_2d/drawing_2d.h \
+	src/world/layouts/filming/filming.h \
 	src/world/layouts/flattening/flattening.h \
 	src/world/layouts/hearing/hearing.h \
 	src/world/layouts/listing/listing.h \

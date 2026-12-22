@@ -3,9 +3,11 @@
 #include "content/grids/grids.h"
 #include "content/packs/mounting/mounting.h"
 #include "content/teaching/teaching.h"
+#include "films/files/reading/reading.h"
 #include "fonts/file/face/face.h"
 #include "image/decoding/decoding.h"
 #include "jobs/loops/loops.h"
+#include "jobs/pool/pool.h"
 #include "maps/loading/loading.h"
 #include "models/gathering/gathering.h"
 #include "models/loading/loading.h"
@@ -240,6 +242,26 @@ bool content::checking_plays ( const stock::text& path, const stock::list < uint
 
 }
 
+bool content::checking_films ( const stock::text& path, stock::text& why ) {
+
+	films::reader from;
+	films::frame one;
+	jobs::pool on;
+
+	if ( !films::reader_open ( from, path, 0.0, why ) || !on.start ( 1 ) )
+		return false;
+
+	bool fine = true;
+
+	for ( int32_t i = 0; i < CHECKING_FILM_FRAMES && fine; i++ )
+		fine = films::reader_read ( from, static_cast < int32_t > ( static_cast < int64_t > ( i ) * ( from.frames - 1 ) / ( CHECKING_FILM_FRAMES - 1 ) ), on, one, why );
+
+	on.stop ( );
+
+	return fine;
+
+}
+
 bool content::checking_opens ( const stock::text& path, asset_kind kind, const stock::list < uint8_t >& bytes, stock::text& why ) {
 
 	image::picture picture;
@@ -264,6 +286,10 @@ bool content::checking_opens ( const stock::text& path, asset_kind kind, const s
 
 		case asset_kind::TABLE:
 			return grids_read ( path, bytes.data ( ), bytes.count ( ), table, why );
+
+		case asset_kind::FILM:
+
+			return checking_films ( path, why );
 
 		case asset_kind::FONT:
 

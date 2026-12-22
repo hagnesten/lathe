@@ -575,6 +575,21 @@ bool graphics::canvas_game_mesh ( canvas& paint, const stock::text& path, const 
 
 }
 
+bool graphics::canvas_live ( canvas& paint, const stock::text& key, const stock::text& name, int32_t width, int32_t height, const stock::list < stock::list < uint8_t > >& levels, uint64_t version ) {
+
+	if ( levels.empty ( ) )
+		return false;
+
+	if ( paint.pictures.patient )
+		meshes_picture_file ( paint.meshes, stock::name ( name.get ( ) ), true );
+
+	if ( paint.meshes_tried || paint.pictures.patient )
+		meshes_live ( paint.meshes, stock::name ( name.get ( ) ), width, height, levels, version );
+
+	return pictures_live ( paint.pictures, paint.on, key, width, height, levels [ 0 ].data ( ), version ) >= 0;
+
+}
+
 int32_t graphics::canvas_reload ( canvas& paint, const stock::text& path ) {
 
 	int32_t done = pictures_reload ( paint.pictures, paint.on, path );
