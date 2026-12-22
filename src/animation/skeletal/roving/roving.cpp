@@ -2,7 +2,7 @@
 #include "animation/skeletal/anatomy/anatomy.h"
 #include "animation/skeletal/animators/animators.h"
 #include "animation/skeletal/machines/machines.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/math/scalar/scalar.h"
@@ -697,7 +697,7 @@ const animation::shelf_roving* animation::shelf_roving_find ( const shelf_model*
 	made->full = shelf_full ( path );
 	made->model = model;
 
-	if ( os::file_load ( made->full, bytes ) != os::file_error::NONE ) {
+	if ( content::mounting_load ( made->full, bytes ) != os::file_error::NONE ) {
 
 		made->failed = true;
 		made->problem = stock::writer ( ).add ( "cannot read " ).add ( made->full ).take ( );

@@ -148,7 +148,7 @@ What is typed in Search looks through every folder of the game, not only the one
 | --- | --- |
 | `kind:picture`, or `t:picture` | Files of that kind: folder, project, scene, code, picture, sound, actions, replay, workspace, game, pattern, file, model or map, one or many (`pictures` works too). Given twice, either kind |
 | `label:fruit`, or `l:fruit` | Files that have that label, in any case. Given twice, files with both |
-| `is:unused` | Pictures, models, sounds, fonts and maps nothing leads to ([below](#what-uses-what)) |
+| `is:unused` | Pictures, models, sounds, fonts, maps, state machines, ragdolls, rigs and rove files nothing leads to ([below](#what-uses-what)) |
 | `in:here` | Only the folder shown, as before searching |
 
 Something else with a colon, such as a kind that does not exist, is said to be wrong rather than finding nothing. A file is labeled in the line below the tiles: pick it, type its labels in Labels, split by spaces or commas, and press Enter; clearing the field takes them away. Labels are kept in `labels.lines` beside the project file, by each file's place in the game's folder. The pin beside Search saves what is typed as a saved search, listed above the folders with the query as its tip; a click on one searches for it again. Saved searches are kept in `searches.lines` beside the project file.
@@ -207,7 +207,7 @@ While the editor runs, it watches the game's folder. A picture, model or sound c
 
 | The scan finds | It does |
 | --- | --- |
-| A picture, model, sound or font with no asset file | Writes one with a new id |
+| A picture, model, sound, font, map or animation file with no asset file | Writes one with a new id |
 | A file moved or renamed outside the editor, with its old asset file left behind | Moves that asset file beside it when the file's name is the same, so it keeps its id |
 | Two files with the same id, after a copy made with its asset file | The file the last scan saw at that path keeps the id; the other gets a new one |
 | An asset file it cannot read | Says so in the console and writes a new one |

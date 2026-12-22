@@ -132,7 +132,7 @@ bool animation::shelf_motions ( const stock::text& full, motion_set& out, uint64
 
 	stock::list < uint8_t > bytes;
 
-	if ( os::file_load ( shelf_beside ( full, ".motions" ), bytes ) != os::file_error::NONE )
+	if ( content::mounting_load ( shelf_beside ( full, ".motions" ), bytes ) != os::file_error::NONE )
 		return true;
 
 	const char* letters = reinterpret_cast < const char* > ( bytes.data ( ) );

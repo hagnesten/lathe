@@ -327,7 +327,6 @@ bool animation::anatomy_read ( const char* letters, int32_t size, const skeleton
 	}
 
 	int32_t parts = stock::json_member ( json, 0, "parts" );
-	int32_t borrowed = stock::json_member ( json, 0, "borrow" );
 
 	for ( int32_t p = 0; p < ANATOMY_PARTS; p++ ) {
 
@@ -348,15 +347,27 @@ bool animation::anatomy_read ( const char* letters, int32_t size, const skeleton
 
 	}
 
-	into.borrowed.clear ( );
-
-	for ( int32_t i = 0; stock::json_item ( json, borrowed, i ) >= 0; i++ )
-		if ( const char* path = stock::json_text_of ( json, stock::json_item ( json, borrowed, i ) ) )
-			into.borrowed.push ( stock::text ( path ) );
-
+	anatomy_borrows ( letters, size, into.borrowed );
 	anatomy_finish ( bones, into );
 
 	return true;
+
+}
+
+void animation::anatomy_borrows ( const char* letters, int32_t size, stock::list < stock::text >& out ) {
+
+	stock::json_document json;
+
+	out.clear ( );
+
+	if ( size > ANATOMY_FILE_MOST || !stock::json_read ( letters, size, json ) )
+		return;
+
+	int32_t borrowed = stock::json_member ( json, 0, "borrow" );
+
+	for ( int32_t i = 0; stock::json_item ( json, borrowed, i ) >= 0; i++ )
+		if ( const char* path = stock::json_text_of ( json, stock::json_item ( json, borrowed, i ) ) )
+			out.push ( stock::text ( path ) );
 
 }
 

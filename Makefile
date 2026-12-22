@@ -43,6 +43,7 @@ SOURCES = \
 	src/animation/rigs/rigs.cpp \
 	src/animation/skeletal/anatomy/anatomy.cpp \
 	src/animation/skeletal/animators/animators.cpp \
+	src/animation/skeletal/carrying/carrying.cpp \
 	src/animation/skeletal/gestures/gestures.cpp \
 	src/animation/skeletal/grips/grips.cpp \
 	src/animation/skeletal/hitboxes/hitboxes.cpp \
@@ -891,6 +892,7 @@ SOURCES = \
 	src/tests/calling_tests/calling_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
+	src/tests/carrying_tests/carrying_tests.cpp \
 	src/tests/choices_tests/choices_tests.cpp \
 	src/tests/choosing_tests/choosing_tests.cpp \
 	src/tests/ciphers_tests/ciphers_tests.cpp \
@@ -1406,6 +1408,7 @@ HEADERS = \
 	src/animation/rigs/rigs.h \
 	src/animation/skeletal/anatomy/anatomy.h \
 	src/animation/skeletal/animators/animators.h \
+	src/animation/skeletal/carrying/carrying.h \
 	src/animation/skeletal/gestures/gestures.h \
 	src/animation/skeletal/grips/grips.h \
 	src/animation/skeletal/hitboxes/hitboxes.h \
@@ -2281,6 +2284,7 @@ HEADERS = \
 	src/tests/calling_tests/calling_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
+	src/tests/carrying_tests/carrying_tests.h \
 	src/tests/choices_tests/choices_tests.h \
 	src/tests/choosing_tests/choosing_tests.h \
 	src/tests/ciphers_tests/ciphers_tests.h \

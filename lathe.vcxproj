@@ -37,6 +37,7 @@
     <ClCompile Include="src\animation\rigs\rigs.cpp" />
     <ClCompile Include="src\animation\skeletal\anatomy\anatomy.cpp" />
     <ClCompile Include="src\animation\skeletal\animators\animators.cpp" />
+    <ClCompile Include="src\animation\skeletal\carrying\carrying.cpp" />
     <ClCompile Include="src\animation\skeletal\gestures\gestures.cpp" />
     <ClCompile Include="src\animation\skeletal\grips\grips.cpp" />
     <ClCompile Include="src\animation\skeletal\hitboxes\hitboxes.cpp" />
@@ -859,6 +860,7 @@
     <ClCompile Include="src\tests\calling_tests\calling_tests.cpp" />
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
+    <ClCompile Include="src\tests\carrying_tests\carrying_tests.cpp" />
     <ClCompile Include="src\tests\choices_tests\choices_tests.cpp" />
     <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp" />
     <ClCompile Include="src\tests\ciphers_tests\ciphers_tests.cpp" />
@@ -1374,6 +1376,7 @@
     <ClInclude Include="src\animation\rigs\rigs.h" />
     <ClInclude Include="src\animation\skeletal\anatomy\anatomy.h" />
     <ClInclude Include="src\animation\skeletal\animators\animators.h" />
+    <ClInclude Include="src\animation\skeletal\carrying\carrying.h" />
     <ClInclude Include="src\animation\skeletal\gestures\gestures.h" />
     <ClInclude Include="src\animation\skeletal\grips\grips.h" />
     <ClInclude Include="src\animation\skeletal\hitboxes\hitboxes.h" />
@@ -2236,6 +2239,7 @@
     <ClInclude Include="src\tests\calling_tests\calling_tests.h" />
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
+    <ClInclude Include="src\tests\carrying_tests\carrying_tests.h" />
     <ClInclude Include="src\tests\choices_tests\choices_tests.h" />
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h" />
     <ClInclude Include="src\tests\ciphers_tests\ciphers_tests.h" />

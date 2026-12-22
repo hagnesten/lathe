@@ -3,6 +3,7 @@
 #include "match/levels/levels.h"
 #include "code/build/driver/driver.h"
 #include "models/loading/loading.h"
+#include "animation/skeletal/carrying/carrying.h"
 #include "maps/loading/loading.h"
 #include "content/cooking/serving/serving.h"
 #include "content/kinds/kinds.h"
@@ -404,11 +405,12 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 			if ( !model )
 				continue;
 
-			return ship_fail ( result, "the scene names a model that is not there: ", from );
+			return ship_fail ( result, "the scene needs a model that is not there: ", from );
 
 		}
 
 		ship_pack_file ( asked, relative, result );
+		animation::carrying_files ( asked.content, relative, named );
 
 		if ( sound::sets_known ( relative ) && !ship_set_files ( from, named, result ) )
 			return false;
@@ -441,9 +443,9 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 
 			int32_t buffers = stock::json_member ( json, 0, "buffers" );
 
-			for ( int32_t i = 0; stock::json_item ( json, buffers, i ) >= 0; i++ ) {
+			for ( int32_t b = 0; stock::json_item ( json, buffers, b ) >= 0; b++ ) {
 
-				const char* uri = stock::json_text_of ( json, stock::json_member ( json, stock::json_item ( json, buffers, i ), "uri" ) );
+				const char* uri = stock::json_text_of ( json, stock::json_member ( json, stock::json_item ( json, buffers, b ), "uri" ) );
 
 				if ( !uri || stock::text ( uri ).starts ( "data:" ) )
 					continue;

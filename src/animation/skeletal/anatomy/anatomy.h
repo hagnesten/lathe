@@ -66,6 +66,8 @@ namespace animation {
 
 	bool anatomy_read ( const char* letters, int32_t size, const skeleton& bones, anatomy& into, stock::text& why );
 
+	void anatomy_borrows ( const char* letters, int32_t size, stock::list < stock::text >& out );
+
 	void anatomy_write ( const anatomy& from, const skeleton& bones, stock::text& out );
 
 }

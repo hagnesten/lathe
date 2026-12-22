@@ -46,6 +46,9 @@
     <Filter Include="src\animation\skeletal\animators">
       <UniqueIdentifier>{2D440D3E-3188-7A1A-C9F7-4B456B3BCC45}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\carrying">
+      <UniqueIdentifier>{9B5F4AED-76D6-1747-FA4B-94DB1E6EA6C2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\gestures">
       <UniqueIdentifier>{8B46187A-FC54-F085-4B6A-7B1EAB56893F}</UniqueIdentifier>
     </Filter>
@@ -2995,6 +2998,9 @@
     <Filter Include="src\tests\capture_tests">
       <UniqueIdentifier>{B27C5A1C-243B-0009-964B-980A8BCD1F80}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\carrying_tests">
+      <UniqueIdentifier>{ED369C2A-EF08-4665-BC9E-BB4C2B9E1558}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\choices_tests">
       <UniqueIdentifier>{0245CF92-9956-99BA-A235-009C654AEA44}</UniqueIdentifier>
     </Filter>
@@ -4610,6 +4616,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\animators\animators.cpp">
       <Filter>src\animation\skeletal\animators</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\carrying\carrying.cpp">
+      <Filter>src\animation\skeletal\carrying</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\gestures\gestures.cpp">
       <Filter>src\animation\skeletal\gestures</Filter>
@@ -7077,6 +7086,9 @@
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp">
       <Filter>src\tests\capture_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\carrying_tests\carrying_tests.cpp">
+      <Filter>src\tests\carrying_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\choices_tests\choices_tests.cpp">
       <Filter>src\tests\choices_tests</Filter>
     </ClCompile>
@@ -8617,6 +8629,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\animators\animators.h">
       <Filter>src\animation\skeletal\animators</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\carrying\carrying.h">
+      <Filter>src\animation\skeletal\carrying</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\gestures\gestures.h">
       <Filter>src\animation\skeletal\gestures</Filter>
@@ -11203,6 +11218,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\capture_tests\capture_tests.h">
       <Filter>src\tests\capture_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\carrying_tests\carrying_tests.h">
+      <Filter>src\tests\carrying_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\choices_tests\choices_tests.h">
       <Filter>src\tests\choices_tests</Filter>

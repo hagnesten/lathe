@@ -14,9 +14,14 @@ stock::text match::level_folder ( const stock::text& root, const stock::text& na
 
 bool match::level_carries ( const stock::text& path ) {
 
+	const char* parts [ ] = { "bin", "mtl", "body", "motions" };
 	stock::text ending = stock::path_extension ( path );
+	bool part = false;
 
-	return path.ends ( LEVELS_SCENE ) || stock::equal_folded ( ending.get ( ), "bin" ) || stock::equal_folded ( ending.get ( ), "mtl" ) || content::kinds_of ( path ) != content::asset_kind::NONE;
+	for ( const char* one : parts )
+		part = part || stock::equal_folded ( ending.get ( ), one );
+
+	return part || path.ends ( LEVELS_SCENE ) || content::kinds_of ( path ) != content::asset_kind::NONE;
 
 }
 
@@ -88,7 +93,7 @@ bool match::level_check ( const stock::text& root, const net::level_pack& of, st
 
 		if ( !level_carries ( of.files [ i ].path ) ) {
 
-			why = stock::writer ( ).add ( "the server's level has a file that is no scene, picture, model, sound, font or map: " ).add ( of.files [ i ].path ).take ( );
+			why = stock::writer ( ).add ( "the server's level has a file that is no scene, picture, model, animation, sound, font or map: " ).add ( of.files [ i ].path ).take ( );
 
 			return false;
 

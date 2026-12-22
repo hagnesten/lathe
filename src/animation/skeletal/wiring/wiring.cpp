@@ -2,7 +2,7 @@
 #include "animation/skeletal/limbs/limbs.h"
 #include "animation/skeletal/machines/machines.h"
 #include "animation/skeletal/ties/ties.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
@@ -584,7 +584,7 @@ const animation::shelf_wiring* animation::shelf_wiring_find ( const shelf_model*
 	made->full = shelf_full ( path );
 	made->model = model;
 
-	if ( os::file_load ( made->full, bytes ) != os::file_error::NONE ) {
+	if ( content::mounting_load ( made->full, bytes ) != os::file_error::NONE ) {
 
 		made->failed = true;
 		made->problem = stock::writer ( ).add ( "cannot read " ).add ( made->full ).take ( );

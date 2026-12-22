@@ -669,7 +669,7 @@ if ( net.ended == lathe::NETWORK_END_LEVEL && agreed )
 While the files come in `network.joining` is true and `level_got` counts the bytes. Then the game joins by itself. `online.leave ( )` stops it; files that were complete are kept.
 
 - The client checks each file against its hash before it writes it, and writes only inside the level's own folder. Names that lead elsewhere are refused with the whole level.
-- Only scenes, pictures, models, sounds, fonts and maps are taken, never code: a level can use what the game's own code offers and nothing else.
+- Only scenes, pictures, models, the files that animate them, sounds, fonts and maps are taken, never code: a level can use what the game's own code offers and nothing else.
 - A level that came with the game is never changed. When the server's differs from it, joining fails and says so.
 - At most four players fetch at once, each at `level_rate`. A level holds up to 1024 files, 256 MB each and 2 GB together.
 

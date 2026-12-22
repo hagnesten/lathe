@@ -25,7 +25,7 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::animator_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::animator_3d, machine ),
+		ROWS_FIELD ( lathe::animator_3d, machine, .asset = TYPES_ASSET_MACHINE, .tip = "A state machine file that picks the clips; empty plays the clip below" ),
 		ROWS_FIELD ( lathe::animator_3d, clip ),
 		ROWS_FIELD ( lathe::animator_3d, next ),
 		ROWS_FIELD ( lathe::animator_3d, time ),
@@ -169,7 +169,7 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::rig_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::rig_3d, rig, .tip = "The rig file in the game's folder, such as hero.rig" ),
+		ROWS_FIELD ( lathe::rig_3d, rig, .asset = TYPES_ASSET_RIG, .tip = "The rig file in the game's folder, such as hero.rig" ),
 		ROWS_FIELD ( lathe::rig_3d, weight, .least = 0.0, .most = 1.0, .tip = "How much of the rig is used" ),
 		ROWS_FIELD ( lathe::rig_3d, spare, .spare = true ),
 		ROWS_FIELD ( lathe::rig_3d, keys ),
@@ -180,7 +180,7 @@ namespace world {
 	template < >
 	inline constexpr field_row rows_fields < lathe::rove_3d > [ ] = {
 
-		ROWS_FIELD ( lathe::rove_3d, rove, .tip = "The rove file in the game's folder, such as hero.rove" ),
+		ROWS_FIELD ( lathe::rove_3d, rove, .asset = TYPES_ASSET_ROVE, .tip = "The rove file in the game's folder, such as hero.rove" ),
 		ROWS_FIELD ( lathe::rove_3d, wanted, .tip = "Which way and how fast the character should go, in meters a second in the world" ),
 		ROWS_FIELD ( lathe::rove_3d, waited, .tip = "The seconds since the last search" ),
 		ROWS_FIELD ( lathe::rove_3d, cost, .tip = "How far the pose it last chose was from what was asked for" ),
@@ -218,7 +218,7 @@ namespace world {
 		ROWS_FIELD ( lathe::ragdoll_3d, react, .tip = "How hard hits turn the bones when it is not ragdolled" ),
 		ROWS_FIELD ( lathe::ragdoll_3d, stiffness, .tip = "How strongly the bones spring back from a hit" ),
 		ROWS_FIELD ( lathe::ragdoll_3d, damping, .tip = "How fast the bones settle after a hit" ),
-		ROWS_FIELD ( lathe::ragdoll_3d, description, .tip = "A ragdoll file; empty makes one from the skeleton" ),
+		ROWS_FIELD ( lathe::ragdoll_3d, description, .asset = TYPES_ASSET_RAGDOLL, .tip = "A ragdoll file; empty makes one from the skeleton" ),
 		ROWS_FIELD ( lathe::ragdoll_3d, state ),
 		ROWS_FIELD ( lathe::ragdoll_3d, back ),
 		ROWS_FIELD ( lathe::ragdoll_3d, reaction )
