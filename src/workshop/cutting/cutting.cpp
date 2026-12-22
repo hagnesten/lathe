@@ -117,13 +117,11 @@ bool workshop::cutting_open ( action_context& at, const action_values& given, cu
 		content::ids_make ( out.side.id );
 		out.side.kind = content::asset_kind::SOUND;
 
-		if ( !content::sidecars_save ( out.full, out.side, why ) )
-			return false;
+	} else if ( !content::sidecars_load ( out.full, out.side, why ) ) {
+
+		return false;
 
 	}
-
-	if ( !content::sidecars_load ( out.full, out.side, why ) )
-		return false;
 
 	out.before = content::sidecars_text ( out.side );
 	content::cuts_read ( out.side, out.made );
