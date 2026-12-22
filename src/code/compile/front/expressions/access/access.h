@@ -6,6 +6,8 @@ namespace code {
 
 	operand expressions_member ( translation& t, const operand& object, bool arrow, int32_t place );
 
+	operand expressions_scalar_destructor ( translation& t, int32_t type, int32_t place );
+
 	operand expressions_field ( translation& t, const operand& object, int32_t field_index, int32_t place );
 
 	operand expressions_index ( translation& t, const operand& base, const operand& index, int32_t place );

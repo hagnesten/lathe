@@ -32,13 +32,15 @@ namespace code {
 
 	void initialize_member ( translation& t, const init_place& at, int32_t record_index, int32_t field_index, int32_t place );
 
-	void initialize_braced ( translation& t, const init_place& at, int32_t type, int32_t place );
-
-	bool initialize_list ( translation& t, const init_place& at, int32_t type, bool braced, int32_t place );
-
 	void initialize_from ( translation& t, const init_place& at, int32_t type, const operand& value, int32_t place );
 
 	bool initialize_constant ( translation& t, const init_place& at, int32_t type, const operand& value, int32_t place );
+
+	bool initialize_constant_reference ( translation& t, const init_place& at, int32_t type, const operand& value, int32_t place );
+
+	bool initialize_reference_fits ( translation& t, int32_t type, const operand& value, int32_t place );
+
+	int32_t initialize_reference ( translation& t, int32_t type, const operand& value, int32_t place );
 
 	bool initialize_global ( translation& t, int32_t symbol, int32_t type, int32_t place );
 
@@ -55,6 +57,8 @@ namespace code {
 	void initialize_part ( translation& t, const init_place& at, int32_t type, int32_t place );
 
 	void initialize_copy_part ( translation& t, int32_t to, const operand& from, int32_t type, int32_t place );
+
+	bool initialize_in_place ( translation& t, int32_t to, const operand& from );
 
 	void initialize_copy_as ( translation& t, int32_t to, const operand& from, int32_t type, bool part, int32_t place );
 

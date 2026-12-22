@@ -1,12 +1,15 @@
 #include "code/compile/front/statements/jumps/jumps.h"
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/closures/closures.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/overloads/overloads.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
@@ -120,6 +123,141 @@ int32_t code::statements_label ( translation& t, int32_t name, int32_t place, bo
 
 }
 
+void code::statements_deduce_result ( translation& t, int32_t type ) {
+
+	emission& here = t.emissions [ t.emit ];
+	const type_entry shape = types_at ( t.types, t.functions [ here.function ].type );
+	stock::list < int32_t > parameters;
+	bool member = calls_is_member ( t, here.function );
+
+	here.deduce_result = false;
+	here.result_type = type;
+	here.memory_result = calls_memory_result ( t, type, member );
+	parameters.add ( t.types.lists.data ( ) + shape.first, shape.count );
+	t.functions [ here.function ].type = types_function ( t.types, type, parameters.data ( ), parameters.count ( ), shape.variadic );
+
+	ir_function& into = t.module.functions [ here.ir ];
+
+	into.result = calls_result_type ( t, type, member );
+
+	if ( !here.memory_result )
+		return;
+
+	int32_t first = member ? 1 : 0;
+
+	for ( ir_instruction& one : into.values )
+		if ( one.op == ir_op::PARAMETER && one.number >= first )
+			one.number++;
+
+	into.parameters.insert ( first, ir_type::I64 );
+	here.sret = ir_parameter ( into, first );
+
+}
+
+int32_t code::statements_returned_name ( translation& t, int32_t place ) {
+
+	if ( t.tokens [ place ].kind != token_kind::NAME || !piece_mark ( t.tokens [ place + 1 ], ";" ) )
+		return -1;
+
+	int32_t found = scopes_find ( t, t.current, t.tokens [ place ].name );
+
+	if ( found < 0 || t.symbols [ found ].kind != symbol_kind::VARIABLE )
+		return -1;
+
+	const variable& one = t.variables [ t.symbols [ found ].entity ];
+
+	return one.emission == t.emit && !one.reference && ( one.storage == storage_kind::LOCAL || one.storage == storage_kind::PARAMETER ) ? found : -1;
+
+}
+
+void code::statements_return_object ( translation& t, operand& value, int32_t named, int32_t mark, int32_t place ) {
+
+	int32_t index = t.emit;
+	int32_t result = types_unqualified ( t.types, t.emissions [ index ].result_type );
+	bool memory = t.emissions [ index ].memory_result;
+	init_place at;
+
+	if ( overloads_fit ( t, value, result ).rank == CONVERT_NONE && !convert_same_unqualified ( t, value.type, result ) ) {
+
+		stock::writer message;
+
+		message.add ( "cannot return " );
+		scopes_write_type ( t, value.type, message );
+		message.add ( " from a function that returns " );
+		scopes_write_type ( t, result, message );
+		read_problem ( t, place, message );
+
+		return;
+
+	}
+
+	value.lvalue = value.lvalue && named < 0;
+	at.address = memory ? t.emissions [ index ].sret : lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) );
+
+	if ( memory && lower_live ( t ) ) {
+
+		return_site& here = t.emissions [ index ].sites.emplace ( );
+
+		here.scope = t.current;
+		here.seen = t.variables.count ( );
+
+		if ( named >= 0 && t.variables [ t.symbols [ named ].entity ].storage == storage_kind::LOCAL && convert_same_unqualified ( t, value.type, result ) ) {
+
+			int32_t in_place = lower_block ( t );
+			int32_t moved = lower_block ( t );
+
+			here.variable = t.symbols [ named ].entity;
+			here.home = t.symbols [ named ].scope;
+			here.choice = lower_constant ( t, ir_type::B, 0 );
+			lower_branch ( t, here.choice, in_place, moved );
+			lower_enter ( t, in_place );
+			statements_leave ( t, at.address, mark, value.value, place );
+			lower_enter ( t, moved );
+
+		}
+
+	}
+
+	initialize_from ( t, at, result, value, place );
+	statements_leave ( t, memory ? at.address : lower_load ( t, calls_abi_type ( t, result ), at.address ), mark, -1, place );
+
+}
+
+bool code::statements_visible ( const translation& t, const return_site& named, const return_site& other ) {
+
+	if ( named.variable == other.variable || named.variable >= other.seen )
+		return false;
+
+	for ( int32_t walk = other.scope; walk >= 0; walk = t.scopes [ walk ].parent )
+		if ( walk == named.home )
+			return true;
+
+	return false;
+
+}
+
+void code::statements_place_returned ( translation& t ) {
+
+	const stock::list < return_site > sites = t.emissions [ t.emit ].sites;
+
+	for ( int32_t i = 0; i < sites.count ( ); i++ ) {
+
+		bool alone = sites [ i ].variable >= 0;
+
+		for ( int32_t k = 0; k < sites.count ( ) && alone; k++ )
+			alone = !statements_visible ( t, sites [ i ], sites [ k ] ) && !( k < i && sites [ k ].variable == sites [ i ].variable );
+
+		if ( !alone || !lower_place_slot ( t, t.variables [ sites [ i ].variable ].address, t.emissions [ t.emit ].sret ) )
+			continue;
+
+		for ( const return_site& one : sites )
+			if ( one.variable == sites [ i ].variable )
+				lower_function ( t )->values [ one.choice ].number = 1;
+
+	}
+
+}
+
 void code::statements_return ( translation& t ) {
 
 	int32_t place = t.at;
@@ -139,12 +277,8 @@ void code::statements_return ( translation& t ) {
 
 	if ( read_take_mark ( t, ";" ) ) {
 
-		if ( t.emissions [ index ].deduce_result ) {
-
-			t.emissions [ index ].deduce_result = false;
-			t.emissions [ index ].result_type = types_builtin ( type_kind::VOID );
-
-		}
+		if ( t.emissions [ index ].deduce_result )
+			statements_deduce_result ( t, types_builtin ( type_kind::VOID ) );
 
 		if ( types_kind ( t.types, t.emissions [ index ].result_type ) != type_kind::VOID )
 			read_problem ( t, place, "this function must return a value" );
@@ -161,21 +295,16 @@ void code::statements_return ( translation& t ) {
 
 	if ( read_mark ( t, "{" ) ) {
 
-		if ( t.emissions [ index ].deduce_result || !types_is_record ( t.types, t.emissions [ index ].result_type ) ) {
+		if ( t.emissions [ index ].deduce_result ) {
 
-			read_problem ( t, place, "return { } needs a class result" );
+			read_problem ( t, place, "a result type cannot be worked out from { }" );
 			read_skip_statement ( t );
 
 			return;
 
 		}
 
-		value = expressions_temporary ( t, t.emissions [ index ].result_type, place );
-
-		init_place at;
-
-		at.address = value.value;
-		initialize_braced ( t, at, value.type, place );
+		value = calls_braced ( t, expressions_braced ( t ), t.emissions [ index ].result_type, place );
 
 	} else {
 
@@ -188,29 +317,19 @@ void code::statements_return ( translation& t ) {
 	if ( expressions_is_bad ( value ) )
 		return;
 
-	emission& here = t.emissions [ index ];
+	if ( t.emissions [ index ].deduce_result ) {
 
-	if ( here.deduce_result ) {
+		int32_t deduced = closures_deduce ( t, t.emissions [ index ].result_type, value );
 
-		if ( types_is_record ( t.types, value.type ) ) {
+		if ( deduced == 0 ) {
 
-			read_problem ( t, place, "a lambda that returns a class needs -> type" );
+			read_problem ( t, place, "this value does not fit the result type written with auto" );
 
 			return;
 
 		}
 
-		operand plain = convert_value ( t, value );
-
-		here.deduce_result = false;
-		here.result_type = types_unqualified ( t.types, plain.type );
-		t.module.functions [ here.ir ].result = calls_result_type ( t, here.result_type, true );
-
-		const type_entry type = types_at ( t.types, t.functions [ here.function ].type );
-		stock::list < int32_t > parameters;
-
-		parameters.add ( t.types.lists.data ( ) + type.first, type.count );
-		t.functions [ here.function ].type = types_function ( t.types, here.result_type, parameters.data ( ), parameters.count ( ), false );
+		statements_deduce_result ( t, deduced );
 
 	}
 
@@ -245,59 +364,7 @@ void code::statements_return ( translation& t ) {
 
 	if ( types_is_record ( t.types, result ) ) {
 
-		if ( !convert_same_unqualified ( t, value.type, result ) && initialize_constructors ( t, result ) >= 0 ) {
-
-			operand made = expressions_temporary ( t, types_unqualified ( t.types, result ), place );
-			stock::list < operand > arguments;
-
-			arguments.push ( value );
-
-			if ( expressions_is_bad ( made ) || !initialize_construct ( t, made.value, made.type, arguments, true, place ) )
-				return;
-
-			value = made;
-
-		}
-
-		if ( !convert_same_unqualified ( t, value.type, result ) ) {
-
-			stock::writer message;
-
-			message.add ( "cannot return " );
-			scopes_write_type ( t, value.type, message );
-			message.add ( " from a function that returns " );
-			scopes_write_type ( t, result, message );
-			read_problem ( t, place, message );
-
-			return;
-
-		}
-
-		operand source = convert_address ( t, value );
-		ir_function* into = lower_function ( t );
-		bool local = into && source.value >= 0 && ( into->values [ source.value ].op == ir_op::SLOT || into->values [ source.value ].op == ir_op::PARAMETER );
-
-		cleanup_release ( t, source.value );
-
-		if ( t.emissions [ index ].memory_result ) {
-
-			if ( value.lvalue && !local ) {
-
-				initialize_copy ( t, t.emissions [ index ].sret, value, result, place );
-				statements_leave ( t, t.emissions [ index ].sret, mark, -1, place );
-
-				return;
-
-			}
-
-			lower_copy ( t, t.emissions [ index ].sret, source.value, scopes_size ( t, result ) );
-			statements_leave ( t, t.emissions [ index ].sret, mark, source.value, place );
-
-			return;
-
-		}
-
-		statements_leave ( t, lower_load ( t, calls_abi_type ( t, result ), source.value ), mark, source.value, place );
+		statements_return_object ( t, value, statements_returned_name ( t, place ), mark, place );
 
 		return;
 

@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
+#include "code/compile/front/expressions/conditional/conditional.h"
 #include "code/compile/front/expressions/packs/packs.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
@@ -59,8 +60,12 @@ code::operand code::expressions_logical ( translation& t, bool is_and, const ope
 		lower_branch ( t, value, done, more );
 
 	lower_enter ( t, more );
+	expressions_uncertain ( t, 1 );
 
 	operand right = expressions_binary ( t, least );
+
+	expressions_uncertain ( t, -1 );
+
 	int32_t right_value = -1;
 	int32_t right_known = -1;
 
@@ -270,8 +275,8 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 
 	}
 
-	bool left_ok = types_is_arithmetic ( t.types, left.type ) || ( types_kind ( t.types, left.type ) == type_kind::ENUM && !t.enums [ types_at ( t.types, left.type ).entity ].scoped );
-	bool right_ok = types_is_arithmetic ( t.types, right.type ) || ( types_kind ( t.types, right.type ) == type_kind::ENUM && !t.enums [ types_at ( t.types, right.type ).entity ].scoped );
+	bool left_ok = convert_counts ( t, left.type );
+	bool right_ok = convert_counts ( t, right.type );
 
 	if ( !left_ok || !right_ok ) {
 

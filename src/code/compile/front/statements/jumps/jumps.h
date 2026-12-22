@@ -12,6 +12,16 @@ namespace code {
 
 	void statements_leave ( translation& t, int32_t value, int32_t mark, int32_t skip, int32_t place );
 
+	void statements_deduce_result ( translation& t, int32_t type );
+
+	int32_t statements_returned_name ( translation& t, int32_t place );
+
+	void statements_return_object ( translation& t, operand& value, int32_t named, int32_t mark, int32_t place );
+
+	bool statements_visible ( const translation& t, const return_site& named, const return_site& other );
+
+	void statements_place_returned ( translation& t );
+
 	void statements_return ( translation& t );
 
 }

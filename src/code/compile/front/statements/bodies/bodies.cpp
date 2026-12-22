@@ -1,9 +1,12 @@
 #include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/statements/blocks/blocks.h"
+#include "code/compile/front/statements/jumps/jumps.h"
+#include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/bases/bases.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/closures/closures.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
@@ -24,7 +27,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	bool member = calls_is_member ( t, function_index );
 	const type_entry type = types_at ( t.types, one.type );
 	int32_t result = type.base;
-	bool deduce = types_kind ( t.types, result ) == type_kind::AUTO;
+	bool deduce = closures_has_auto ( t, result );
 
 	if ( !deduce && types_is_record ( t.types, result ) )
 		scopes_complete ( t, result, one.place );
@@ -216,19 +219,10 @@ void code::statements_end ( translation& t ) {
 
 	made.guarded = here.has_arrays;
 
-	if ( here.deduce_result ) {
+	if ( here.deduce_result )
+		statements_deduce_result ( t, types_builtin ( type_kind::VOID ) );
 
-		here.deduce_result = false;
-		here.result_type = types_builtin ( type_kind::VOID );
-		made.result = ir_type::NONE;
-
-		const type_entry type = types_at ( t.types, t.functions [ here.function ].type );
-		stock::list < int32_t > parameters;
-
-		parameters.add ( t.types.lists.data ( ) + type.first, type.count );
-		t.functions [ here.function ].type = types_function ( t.types, here.result_type, parameters.data ( ), parameters.count ( ), false );
-
-	}
+	statements_place_returned ( t );
 
 	if ( !ir_block_open ( made ) )
 		return;
@@ -308,7 +302,7 @@ void code::statements_base_part ( translation& t, const init_place& inner, int32
 
 	if ( read_mark ( t, "{" ) && !virtual_bases ) {
 
-		initialize_list ( t, inner, base_type, true, places [ found ] );
+		aggregates_braced ( t, inner, base_type, places [ found ] );
 
 		return;
 
@@ -484,7 +478,7 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 
 			if ( read_mark ( t, "{" ) ) {
 
-				initialize_list ( t, inner, member.type, true, places [ found ] );
+				aggregates_braced ( t, inner, member.type, places [ found ] );
 
 			} else {
 

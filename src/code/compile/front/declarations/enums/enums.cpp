@@ -100,6 +100,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 	given.defined_type = true;
 
 	int64_t next = 0;
+	stock::list < int32_t > listed;
 
 	while ( !read_end ( t ) && !read_mark ( t, "}" ) ) {
 
@@ -122,10 +123,12 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 			bool angle = t.in_angle;
 
 			t.in_angle = false;
+			t.current = members;
 
 			if ( expressions_constant ( t, value ) )
 				next = value.number;
 
+			t.current = t.enums [ index ].scope;
 			t.in_angle = angle;
 
 		}
@@ -137,14 +140,16 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 		int32_t member = scopes_declare ( t, members, named, symbol_kind::ENUMERATOR );
 
-		t.symbols [ member ].type = t.enums [ index ].type;
+		listed.push ( member );
+		t.symbols [ member ].type = underlying;
 		t.symbols [ member ].value = wrapped;
 
 		if ( !scoped ) {
 
 			int32_t outside = scopes_declare ( t, t.current, named, symbol_kind::ENUMERATOR );
 
-			t.symbols [ outside ].type = t.enums [ index ].type;
+			listed.push ( outside );
+			t.symbols [ outside ].type = underlying;
 			t.symbols [ outside ].value = wrapped;
 
 		}
@@ -155,6 +160,9 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 			break;
 
 	}
+
+	for ( int32_t member : listed )
+		t.symbols [ member ].type = t.enums [ index ].type;
 
 	read_expect ( t, "}" );
 	t.enums [ index ].complete = true;

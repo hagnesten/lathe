@@ -1,4 +1,5 @@
 #include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -38,7 +39,7 @@ void code::dynamic_declare ( translation& t, const char* name, int32_t result, c
 	int32_t named = names_intern ( t.names, name );
 	int32_t type = types_function ( t.types, result, parameters, count, false );
 
-	if ( declarations_find_function ( t, ENTITIES_GLOBAL_SCOPE, named, type, false ) >= 0 )
+	if ( declarations_find_function ( t, ENTITIES_GLOBAL_SCOPE, named, type, 0 ) >= 0 )
 		return;
 
 	int32_t index = t.functions.count ( );
@@ -293,7 +294,7 @@ void code::dynamic_initialize ( translation& t, int32_t object, int32_t type, in
 
 	if ( read_mark ( t, "{" ) ) {
 
-		initialize_list ( t, at, type, true, place );
+		aggregates_braced ( t, at, type, place );
 
 		return;
 
@@ -357,7 +358,7 @@ void code::dynamic_initialize_array ( translation& t, int32_t object, int32_t el
 		int32_t whole = types_array ( t.types, element, count.number );
 
 		if ( !value && read_mark ( t, "{" ) )
-			initialize_list ( t, at, whole, true, place );
+			aggregates_braced ( t, at, whole, place );
 		else if ( value )
 			initialize_value ( t, at, whole, place );
 		else
@@ -375,7 +376,7 @@ void code::dynamic_initialize_array ( translation& t, int32_t object, int32_t el
 		value = true;
 
 		if ( listed > 0 )
-			initialize_list ( t, at, types_array ( t.types, element, listed ), true, place );
+			aggregates_braced ( t, at, types_array ( t.types, element, listed ), place );
 		else
 			read_skip_balanced ( t );
 
@@ -456,7 +457,7 @@ code::operand code::dynamic_new ( translation& t, bool global, int32_t place ) {
 
 		t.at++;
 
-		bool is_type = qualify_starts_type ( t );
+		bool is_type = declarations_try_type ( t ) != 0 && read_mark ( t, ")" );
 
 		t.at = start;
 
@@ -1079,7 +1080,7 @@ int32_t code::dynamic_thunk ( translation& t, int32_t target, int64_t adjust ) {
 	made.context = aimed_context;
 	made.record = aimed_record;
 	made.type = aimed_type;
-	made.flags = FUNCTION_INLINE | ( aimed_flags & ( FUNCTION_INTERNAL | FUNCTION_CONST ) );
+	made.flags = FUNCTION_INLINE | ( aimed_flags & ( FUNCTION_INTERNAL | FUNCTION_OBJECT ) );
 	made.place = aimed_place;
 	made.made = function_made::THUNK;
 	made.target = target;

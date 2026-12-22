@@ -1,0 +1,340 @@
+#include "code/compile/front/aggregates/aggregates.h"
+#include "code/compile/front/expressions/packs/packs.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/lower/lower.h"
+#include "code/compile/front/names/names.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/types/types.h"
+
+bool code::aggregates_braced ( translation& t, const init_place& at, int32_t type, int32_t place ) {
+
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
+
+	if ( initialize_constructors ( t, type ) >= 0 ) {
+
+		stock::list < operand > arguments;
+
+		if ( !initialize_braced_arguments ( t, arguments ) )
+			return false;
+
+		if ( at.symbol >= 0 ) {
+
+			read_problem ( t, place, "a global of a class with a constructor would need code when the module loads; build it inside a function instead" );
+
+			return false;
+
+		}
+
+		return initialize_construct ( t, initialize_address ( t, at ), type, arguments, false, place );
+
+	}
+
+	if ( !read_enter ( t ) ) {
+
+		read_leave ( t );
+
+		return false;
+
+	}
+
+	bool angle = t.in_angle;
+	bool fine = true;
+	aggregate_source from;
+
+	t.in_angle = false;
+	t.at++;
+
+	if ( one.kind == type_kind::ARRAY && read_peek ( t ).kind == token_kind::STRING && initialize_is_text ( t, types_unqualified ( t.types, type ), 0 ) )
+		initialize_from ( t, at, type, expressions_assignment ( t ), place );
+	else if ( one.kind == type_kind::ARRAY )
+		fine = aggregates_array ( t, at, type, from, true, place );
+	else if ( one.kind == type_kind::RECORD )
+		fine = aggregates_record ( t, at, one.entity, from, true, place );
+	else
+		fine = aggregates_scalar ( t, at, type, place );
+
+	read_take_mark ( t, "," );
+	fine = read_expect ( t, "}" ) && fine;
+	t.in_angle = angle;
+	read_leave ( t );
+
+	return fine;
+
+}
+
+bool code::aggregates_scalar ( translation& t, const init_place& at, int32_t type, int32_t place ) {
+
+	if ( read_mark ( t, "{" ) ) {
+
+		read_problem ( t, t.at, "too many braces around a single value" );
+		read_skip_balanced ( t );
+
+		return false;
+
+	}
+
+	operand value = read_mark ( t, "}" ) ? convert_zero ( t, type ) : expressions_assignment ( t );
+
+	initialize_from ( t, at, type, value, place );
+
+	return !expressions_is_bad ( value );
+
+}
+
+bool code::aggregates_read ( translation& t, aggregate_source& from ) {
+
+	if ( from.next < from.values.count ( ) || read_mark ( t, "{" ) )
+		return true;
+
+	int32_t start = t.at;
+	int32_t end = read_element_end ( t, start, false );
+
+	from.values.clear ( );
+	from.next = 0;
+
+	if ( end > start && piece_mark ( t.tokens [ end - 1 ], "..." ) ) {
+
+		if ( !expressions_expand ( t, start, end, from.values ) )
+			return false;
+
+		t.at = end;
+
+		return true;
+
+	}
+
+	from.values.push ( expressions_assignment ( t ) );
+
+	return !expressions_is_bad ( from.values.back ( ) );
+
+}
+
+bool code::aggregates_more ( translation& t, aggregate_source& from, bool braced, bool full ) {
+
+	if ( from.next < from.values.count ( ) )
+		return braced || !full;
+
+	if ( !read_mark ( t, "," ) || ( !braced && ( full || read_mark ( t, "}", 1 ) ) ) )
+		return false;
+
+	t.at++;
+
+	return !read_end ( t ) && !( braced && read_mark ( t, "}" ) );
+
+}
+
+bool code::aggregates_takes ( translation& t, int32_t type, const operand& value ) {
+
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
+	int64_t offset = 0;
+
+	if ( one.kind == type_kind::ARRAY )
+		return value.kind == operand_kind::ADDRESS && initialize_is_text ( t, types_unqualified ( t.types, type ), value.type );
+
+	if ( one.kind != type_kind::RECORD || initialize_constructors ( t, type ) >= 0 || convert_same_unqualified ( t, value.type, type ) || convert_base_offset ( t, value.type, type, false, offset ) )
+		return true;
+
+	const type_entry given = types_at ( t.types, types_unqualified ( t.types, value.type ) );
+
+	return given.kind == type_kind::RECORD && convert_find_conversion ( t, given.entity, type, false ) >= 0;
+
+}
+
+bool code::aggregates_element ( translation& t, const init_place& at, int32_t type, aggregate_source& from, int32_t place ) {
+
+	if ( from.next >= from.values.count ( ) )
+		return aggregates_braced ( t, at, type, place );
+
+	if ( aggregates_takes ( t, type, from.values [ from.next ] ) ) {
+
+		initialize_from ( t, at, type, from.values [ from.next++ ], place );
+
+		return true;
+
+	}
+
+	if ( types_kind ( t.types, type ) == type_kind::ARRAY )
+		return aggregates_array ( t, at, type, from, false, place );
+
+	return aggregates_record ( t, at, types_at ( t.types, types_unqualified ( t.types, type ) ).entity, from, false, place );
+
+}
+
+bool code::aggregates_array ( translation& t, const init_place& at, int32_t type, aggregate_source& from, bool braced, int32_t place ) {
+
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
+	int64_t size = scopes_size ( t, one.base );
+	int64_t count = 0;
+	bool more = !( braced && read_mark ( t, "}" ) );
+
+	while ( more ) {
+
+		int32_t start = t.at;
+
+		if ( !aggregates_read ( t, from ) )
+			return false;
+
+		if ( from.next < from.values.count ( ) || read_mark ( t, "{" ) ) {
+
+			if ( count >= one.length ) {
+
+				read_problem ( t, start, "too many initializers for this array" );
+				read_skip_to ( t, "}" );
+
+				return false;
+
+			}
+
+			if ( !aggregates_element ( t, initialize_at ( at, count * size ), one.base, from, place ) )
+				return false;
+
+			count++;
+
+		}
+
+		more = aggregates_more ( t, from, braced, count >= one.length );
+
+	}
+
+	if ( count >= one.length )
+		return true;
+
+	initialize_zero ( t, initialize_at ( at, count * size ), ( one.length - count ) * size );
+
+	if ( initialize_needs_code ( t, one.base ) )
+		for ( int64_t i = count; i < one.length; i++ )
+			initialize_default ( t, initialize_at ( at, i * size ), one.base, place );
+
+	return true;
+
+}
+
+int32_t code::aggregates_named_field ( translation& t, int32_t record_index, int32_t next ) {
+
+	const stock::list < int32_t > fields = t.records [ record_index ].fields;
+	int32_t name = read_peek ( t, 1 ).name;
+	int32_t chosen = 0;
+	stock::writer message;
+
+	while ( chosen < fields.count ( ) && t.fields [ fields [ chosen ] ].name != name )
+		chosen++;
+
+	if ( chosen < fields.count ( ) && chosen >= next ) {
+
+		t.at += 2;
+		read_take_mark ( t, "=" );
+
+		return chosen;
+
+	}
+
+	if ( chosen < fields.count ( ) )
+		message.add ( "designators must name members in the order they are declared; " ).add ( names_letters ( t.names, name ) ).add ( " comes before a member already set" );
+	else {
+
+		scopes_write_type ( t, t.records [ record_index ].type, message );
+		message.add ( " has no member named " ).add ( names_letters ( t.names, name ) );
+
+	}
+
+	read_problem ( t, t.at + 1, message );
+	read_skip_to ( t, "}" );
+
+	return -1;
+
+}
+
+void code::aggregates_rest ( translation& t, const init_place& at, int32_t record_index, int32_t bases, int32_t first, int32_t end, int32_t place ) {
+
+	for ( int32_t i = first; i < bases && i < end; i++ ) {
+
+		int32_t base = t.records [ record_index ].bases [ i ];
+		init_place part = initialize_at ( at, t.records [ record_index ].base_offsets [ i ] );
+
+		initialize_zero ( t, part, t.records [ base ].nv_size );
+
+		if ( initialize_needs_code ( t, t.records [ base ].type ) )
+			initialize_part ( t, part, t.records [ base ].type, place );
+
+	}
+
+	if ( end > bases )
+		initialize_fields_between ( t, at, record_index, first > bases ? first - bases : 0, end - bases, true, place );
+
+}
+
+bool code::aggregates_record ( translation& t, const init_place& at, int32_t record_index, aggregate_source& from, bool braced, int32_t place ) {
+
+	const record made = t.records [ record_index ];
+	bool plain = made.vbases.empty ( ) && made.vfptr == ENTITIES_NO_VFPTR;
+	int32_t bases = plain ? made.bases.count ( ) : 0;
+	int32_t limit = bases + ( made.is_union && !made.fields.empty ( ) ? 1 : made.fields.count ( ) );
+	int32_t count = 0;
+	bool more = !( braced && read_mark ( t, "}" ) );
+
+	if ( !plain ) {
+
+		initialize_zero ( t, at, made.size );
+		initialize_virtual_bases ( t, at, record_index, place );
+		initialize_bases ( t, at, record_index, place );
+		initialize_vfptr ( t, at, made.type, true );
+
+	}
+
+	while ( more ) {
+
+		int32_t start = t.at;
+		int32_t member = count;
+
+		if ( braced && read_mark ( t, "." ) && read_peek ( t, 1 ).kind == token_kind::NAME ) {
+
+			member = bases + aggregates_named_field ( t, record_index, count > bases ? count - bases : 0 );
+
+			if ( member < bases )
+				return false;
+
+			if ( !made.is_union ) {
+
+				aggregates_rest ( t, at, record_index, bases, count, member, place );
+				count = member;
+
+			}
+
+		}
+
+		if ( !aggregates_read ( t, from ) )
+			return false;
+
+		if ( from.next < from.values.count ( ) || read_mark ( t, "{" ) ) {
+
+			if ( count >= limit ) {
+
+				read_problem ( t, start, "too many initializers for this class" );
+				read_skip_to ( t, "}" );
+
+				return false;
+
+			}
+
+			bool in_base = member < bases;
+			int64_t offset = in_base ? made.base_offsets [ member ] : t.fields [ made.fields [ member - bases ] ].offset;
+			int32_t type = in_base ? t.records [ made.bases [ member ] ].type : t.fields [ made.fields [ member - bases ] ].type;
+
+			if ( !aggregates_element ( t, initialize_at ( at, offset ), type, from, place ) )
+				return false;
+
+			count++;
+
+		}
+
+		more = aggregates_more ( t, from, braced, count >= limit );
+
+	}
+
+	aggregates_rest ( t, at, record_index, bases, count, limit, place );
+
+	return true;
+
+}

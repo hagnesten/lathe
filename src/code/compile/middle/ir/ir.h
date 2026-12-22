@@ -100,7 +100,16 @@ namespace code {
 		ATOMIC_ADD,
 		PAUSE,
 		FENCE,
+		SEGMENT_LOAD,
 		THREAD_ADDRESS,
+		MUL_HIGH_S,
+		MUL_HIGH_U,
+		COUNT_LEADING,
+		COUNT_TRAILING,
+		COUNT_ONES,
+		REVERSE_BYTES,
+		REVERSE_BITS,
+		REST_ADDRESS,
 		COUNT
 
 	};
@@ -238,6 +247,12 @@ namespace code {
 	int32_t ir_parameter ( ir_function& into, int32_t index );
 
 	int32_t ir_slot ( ir_function& into, int64_t size, int32_t align );
+
+	int32_t ir_flag ( ir_function& into );
+
+	bool ir_can_place ( const ir_function& from, int32_t slot, int32_t address );
+
+	void ir_place_slot ( ir_function& into, int32_t slot, int32_t address );
 
 	int32_t ir_load ( ir_function& into, ir_type type, int32_t address );
 

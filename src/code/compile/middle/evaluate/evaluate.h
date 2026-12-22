@@ -5,7 +5,6 @@
 #define EVALUATE_MOST_STEPS 50000000ll
 #define EVALUATE_MOST_DEPTH 400
 #define EVALUATE_MOST_BYTES 67108864ll
-#define EVALUATE_UNREADABLE -3
 
 namespace code {
 
@@ -24,6 +23,7 @@ namespace code {
 		stock::list < uint8_t > bytes;
 		stock::list < int64_t > tag_offsets;
 		stock::list < int32_t > tag_regions;
+		bool readable = true;
 		bool writable = true;
 
 	};
@@ -43,6 +43,8 @@ namespace code {
 	};
 
 	bool evaluate_call ( evaluate_state& s, int32_t symbol, const evaluate_value* arguments, int32_t count, evaluate_value& result );
+
+	void evaluate_release ( evaluate_state& s, const ir_function& from, const stock::list < evaluate_value >& values );
 
 	bool evaluate_function ( evaluate_state& s, int32_t function_index, const evaluate_value* arguments, int32_t count, evaluate_value& result );
 

@@ -8,7 +8,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
 
-int32_t code::declarations_find_function ( translation& t, int32_t scope, int32_t name, int32_t type, bool member_const ) {
+int32_t code::declarations_find_function ( translation& t, int32_t scope, int32_t name, int32_t type, uint32_t object_flags ) {
 
 	for ( int32_t walk = scopes_head ( t, scope, name ); walk >= 0; walk = t.symbols [ walk ].next ) {
 
@@ -19,12 +19,20 @@ int32_t code::declarations_find_function ( translation& t, int32_t scope, int32_
 
 		const function& made = t.functions [ one.entity ];
 
-		if ( made.type == type && ( ( made.flags & FUNCTION_CONST ) != 0 ) == member_const )
+		if ( made.type == type && ( made.flags & FUNCTION_OBJECT ) == object_flags )
 			return one.entity;
 
 	}
 
 	return -1;
+
+}
+
+bool code::declarations_copies_own ( translation& t, int32_t record, const declarator& named ) {
+
+	const type_entry& shape = types_at ( t.types, named.type );
+
+	return named.name == names_intern ( t.names, "operator=" ) && shape.count == 1 && convert_same_unqualified ( t, types_referred ( t.types, t.types.lists [ shape.first ] ), t.records [ record ].type );
 
 }
 
@@ -64,6 +72,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.attributes & READ_EXPORT )
 		flags |= FUNCTION_EXPORT;
 
+	if ( given.attributes & READ_IMPORT )
+		flags |= FUNCTION_IMPORT;
+
 	if ( given.attributes & READ_NO_BUILTIN )
 		flags |= FUNCTION_NO_BUILTIN;
 
@@ -82,14 +93,13 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.is_virtual && record < 0 )
 		read_problem ( t, named.place, "only member functions can be virtual" );
 
-	if ( named.member_const )
-		flags |= FUNCTION_CONST;
+	flags |= named.object_flags;
 
 	if ( names_letters ( t.names, named.name ) [ 0 ] == 'o' && stock::starts ( names_letters ( t.names, named.name ), "operator" ) && names_size ( t.names, named.name ) > 8 && !( names_letters ( t.names, named.name ) [ 8 ] == '_' || ( names_letters ( t.names, named.name ) [ 8 ] >= 'a' && names_letters ( t.names, named.name ) [ 8 ] <= 'z' ) ) )
 		flags |= FUNCTION_OPERATOR;
 
-	if ( named.member_const && record < 0 )
-		read_problem ( t, named.place, "only member functions can be const" );
+	if ( named.object_flags != 0 && record < 0 )
+		read_problem ( t, named.place, "only member functions can be followed by const, & or &&" );
 
 	if ( instantiating || specializing )
 		flags |= FUNCTION_INLINE;
@@ -140,9 +150,13 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		scope = t.templates [ named.template_index ].scope;
 		record = t.templates [ named.template_index ].record;
 
-	} else if ( !instantiating ) {
+	} else if ( instantiating ) {
 
-		existing = declarations_find_function ( t, scope, named.name, named.type, named.member_const );
+		existing = t.instantiated;
+
+	} else {
+
+		existing = declarations_find_function ( t, scope, named.name, named.type, named.object_flags );
 
 		if ( existing < 0 && named.scope >= 0 ) {
 
@@ -178,6 +192,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.name = named.name;
 		made.scope = scope;
 		made.context = record >= 0 && !instantiating && !specializing ? t.records [ record ].members : context;
+		made.defaults_context = made.context;
 		made.record = record;
 		made.type = named.type;
 		made.flags = flags;
@@ -211,6 +226,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 			t.symbols [ declared ].entity = index;
 			t.symbols [ declared ].type = named.type;
 
+			if ( record >= 0 && declarations_copies_own ( t, record, named ) && !( read_mark ( t, "=" ) && read_is ( t, KEYWORD_DEFAULT, 1 ) ) )
+				t.records [ record ].user_assign = true;
+
 		}
 
 	} else {
@@ -220,8 +238,8 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.flags |= flags & ( FUNCTION_EXPORT | FUNCTION_NO_BUILTIN | FUNCTION_INLINE | FUNCTION_NOEXCEPT );
 		made.flags &= ~FUNCTION_IMPLICIT;
 
-		if ( ( made.flags & FUNCTION_EXTERN_C ) != ( flags & FUNCTION_EXTERN_C ) && named.scope < 0 && !specializing )
-			read_problem ( t, named.place, "this declaration's linkage differs from the first one" );
+		if ( ( flags & FUNCTION_EXTERN_C ) && ( made.flags & FUNCTION_EXTERN_C ) == 0 )
+			read_problem ( t, named.place, "this function was declared before without extern \"C\"" );
 
 		for ( int32_t i = 0; i < named.defaults_first.count ( ) && i < made.defaults_first.count ( ); i++ ) {
 
@@ -274,7 +292,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	function& made = t.functions [ index ];
 
 	made.body_first = t.at;
-	made.flags |= FUNCTION_DEFINED;
+	made.flags = ( made.flags & ~FUNCTION_IMPORT ) | FUNCTION_DEFINED;
 
 	if ( record >= 0 && named.scope < 0 )
 		made.flags |= FUNCTION_INLINE;
@@ -285,7 +303,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	made.pack_name = named.pack_name;
 	made.place = named.place;
 
-	if ( !instantiating )
+	if ( instantiating )
+		made.context = context;
+	else
 		made.context = named.scope >= 0 ? ( record >= 0 ? t.records [ record ].members : named.scope ) : made.context;
 
 	if ( specializing )

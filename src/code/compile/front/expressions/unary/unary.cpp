@@ -87,23 +87,16 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 
 	if ( mark == mark_of ( "=" ) ) {
 
-		if ( types_is_record ( t.types, left.type ) && convert_same_unqualified ( t, left.type, right.type ) && initialize_assign_nontrivial ( t, left.type ) )
-			initialize_assign ( t, left, right, left.type, place );
-		else
-			expressions_store ( t, left.value, left.type, right, place );
+		if ( types_is_record ( t.types, left.type ) )
+			return expressions_assign_record ( t, left, right, place );
+
+		expressions_store ( t, left.value, left.type, right, place );
 
 		return left;
 
 	}
 
-	uint32_t base = mark & 0x0000FFFFu;
-
-	if ( mark == mark_of ( "<<=" ) )
-		base = mark_of ( "<<" );
-	else if ( mark == mark_of ( ">>=" ) )
-		base = mark_of ( ">>" );
-	else
-		base = mark & 0xFFu;
+	uint32_t base = mark == mark_of ( "<<=" ) ? mark_of ( "<<" ) : mark == mark_of ( ">>=" ) ? mark_of ( ">>" ) : mark & 0xFFu;
 
 	operand current = convert_value ( t, left );
 	operand result = expressions_arithmetic ( t, base, current, right, place );
@@ -114,6 +107,57 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 	operand converted = convert_to ( t, result, types_unqualified ( t.types, left.type ), place, true );
 
 	lower_store ( t, left.value, convert_materialize ( t, converted ) );
+
+	return left;
+
+}
+
+code::operand code::expressions_assign_record ( translation& t, const operand& left, const operand& right, int32_t place ) {
+
+	bool same = convert_same_unqualified ( t, left.type, right.type );
+
+	if ( !same ) {
+
+		operand pair [ 2 ] = { left, right };
+		bool found = false;
+		operand made = expressions_overloaded ( t, mark_of ( "=" ), pair, 2, place, found );
+
+		if ( found )
+			return made;
+
+	}
+
+	int32_t fixed = scopes_fixed_field ( t, left.type );
+
+	if ( fixed >= 0 ) {
+
+		stock::writer message;
+
+		scopes_write_type ( t, types_unqualified ( t.types, left.type ), message );
+		message.add ( " cannot be assigned: its member " ).add ( names_letters ( t.names, t.fields [ fixed ].name ) ).add ( types_is_reference ( t.types, t.fields [ fixed ].type ) ? " is a reference" : " is const" );
+		read_problem ( t, place, message );
+
+		return expressions_bad ( );
+
+	}
+
+	operand source = right;
+
+	if ( !same ) {
+
+		init_place at;
+
+		source = expressions_temporary ( t, left.type, place );
+
+		if ( expressions_is_bad ( source ) )
+			return source;
+
+		at.address = source.value;
+		initialize_from ( t, at, source.type, right, place );
+
+	}
+
+	initialize_assign ( t, left, source, left.type, place );
 
 	return left;
 
@@ -195,6 +239,11 @@ code::operand code::expressions_converted ( translation& t, const operand& value
 		return value;
 
 	int32_t record_index = one.entity;
+	int32_t called = t.records [ record_index ].call_operator;
+
+	if ( called >= 0 && t.records [ record_index ].is_lambda && t.records [ record_index ].fields.empty ( ) )
+		return convert_to ( t, value, types_pointer ( t.types, t.functions [ called ].type ), place, false );
+
 	int32_t chosen = convert_find_conversion ( t, record_index, types_builtin ( type_kind::INT ), false );
 
 	if ( chosen < 0 )
@@ -241,6 +290,9 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 	}
 
 	operand value = convert_value ( t, given );
+
+	if ( mark == mark_of ( "+" ) && types_is_pointer ( t.types, value.type ) )
+		return value;
 
 	if ( mark == mark_of ( "!" ) ) {
 
@@ -370,27 +422,13 @@ code::operand code::expressions_unary ( translation& t ) {
 
 			t.at++;
 
-			if ( qualify_starts_type ( t ) ) {
+			int32_t type = declarations_try_type ( t );
 
-				int32_t type = declarations_type_id ( t );
+			if ( type != 0 && read_mark ( t, ")" ) && !read_mark ( t, "{", 1 ) ) {
 
-				if ( type != 0 && read_mark ( t, ")" ) ) {
+				t.at++;
 
-					t.at++;
-
-					if ( read_mark ( t, "{" ) ) {
-
-						t.at = start;
-
-					} else {
-
-						operand value = expressions_unary ( t );
-
-						return expressions_cast ( t, type, value, place, EXPRESSIONS_STYLE_C );
-
-					}
-
-				}
+				return expressions_cast ( t, type, expressions_unary ( t ), place, EXPRESSIONS_STYLE_C );
 
 			}
 

@@ -304,11 +304,11 @@ int32_t code::types_unqualified ( type_table& table, int32_t type ) {
 
 	type_entry shape = table.types [ type ];
 
-	if ( shape.qualifiers == 0 )
-		return type;
-
 	if ( shape.kind == type_kind::ARRAY )
 		return types_array ( table, types_unqualified ( table, shape.base ), shape.length );
+
+	if ( shape.qualifiers == 0 )
+		return type;
 
 	shape.qualifiers = 0;
 
@@ -401,14 +401,17 @@ code::type_kind code::types_kind ( const type_table& table, int32_t type ) {
 
 }
 
-bool code::types_is_const ( const type_table& table, int32_t type ) {
+uint8_t code::types_qualifiers ( const type_table& table, int32_t type ) {
 
 	const type_entry& one = types_at ( table, type );
 
-	if ( one.kind == type_kind::ARRAY )
-		return types_is_const ( table, one.base );
+	return one.kind == type_kind::ARRAY ? types_qualifiers ( table, one.base ) : one.qualifiers;
 
-	return ( one.qualifiers & TYPES_CONST ) != 0;
+}
+
+bool code::types_is_const ( const type_table& table, int32_t type ) {
+
+	return ( types_qualifiers ( table, type ) & TYPES_CONST ) != 0;
 
 }
 

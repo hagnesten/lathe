@@ -7,6 +7,7 @@
 #include "stock/strings/writer/writer.h"
 #include "stock/memory/allocator/allocator.h"
 #include "code/compile/front/translate/translate.h"
+#include "code/compile/front/supplied/supplied.h"
 #include "code/build/driver/driver.h"
 #include "code/reflect/gather/gather.h"
 #include "code/reflect/emit/emit.h"
@@ -77,7 +78,7 @@ void tests::names_intern_once_and_keep_keywords_first ( check& report ) {
 
 	}
 
-	report.same ( code::names_find ( names, "name_4321", 9 ), code::KEYWORD_COUNT + 1 + 4321, "thousands of names stay findable after growing" );
+	report.same ( code::names_find ( names, "name_4321", 9 ), code::KEYWORD_COUNT + SUPPLIED_COUNT + 1 + 4321, "thousands of names stay findable after growing" );
 	report.same ( code::names_find ( names, "name_5000", 9 ), -1, "and an unknown name is not found" );
 
 }

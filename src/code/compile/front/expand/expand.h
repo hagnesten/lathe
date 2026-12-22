@@ -222,8 +222,6 @@ namespace code {
 
 	constant_state expand_zero_value ( void* context, const char* name, int32_t size, int32_t depth, constant& out );
 
-	bool expand_known_builtin ( const char* letters, int32_t size );
-
 	bool expand_known_attribute ( const char* letters, int32_t size );
 
 	const char* expand_file_path ( const expander& into, int32_t file );

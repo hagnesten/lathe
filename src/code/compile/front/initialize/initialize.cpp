@@ -1,11 +1,14 @@
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/literals/literals.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/constants/constants.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/expressions/access/access.h"
+#include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/packs/packs.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/unary/unary.h"
@@ -187,14 +190,7 @@ bool code::initialize_braced_arguments ( translation& t, stock::list < operand >
 
 		if ( read_mark ( t, "{" ) ) {
 
-			operand braced;
-
-			braced.kind = operand_kind::BRACED;
-			braced.type = types_builtin ( type_kind::VOID );
-			braced.number = t.at;
-			braced.place = t.at;
-			read_skip_balanced ( t );
-			out.push ( braced );
+			out.push ( expressions_braced ( t ) );
 
 		} else {
 
@@ -307,23 +303,28 @@ void code::initialize_copy_vbases ( translation& t, int32_t to, const operand& s
 
 }
 
+bool code::initialize_in_place ( translation& t, int32_t to, const operand& from ) {
+
+	if ( !from.fresh || !lower_place_slot ( t, from.value, to ) )
+		return false;
+
+	cleanup_release ( t, from.value );
+
+	return true;
+
+}
+
 void code::initialize_copy_as ( translation& t, int32_t to, const operand& from, int32_t type, bool part, int32_t place ) {
 
 	int32_t plain = types_unqualified ( t.types, type );
 	const type_entry one = types_at ( t.types, plain );
 	operand source = convert_address ( t, from );
-	bool virtual_bases = one.kind == type_kind::RECORD && one.entity >= 0 && !t.records [ one.entity ].vbases.empty ( );
 
 	if ( expressions_is_bad ( source ) || to < 0 )
 		return;
 
-	if ( !( part && virtual_bases ) && !from.lvalue && cleanup_release ( t, source.value ) ) {
-
-		lower_copy ( t, to, source.value, scopes_size ( t, plain ) );
-
+	if ( !part && initialize_in_place ( t, to, source ) )
 		return;
-
-	}
 
 	if ( !initialize_copy_nontrivial ( t, plain ) ) {
 
@@ -489,7 +490,7 @@ bool code::initialize_assign_nontrivial ( translation& t, int32_t type ) {
 
 	int32_t record_index = one.entity;
 
-	if ( scopes_head ( t, t.records [ record_index ].members, names_intern ( t.names, "operator=" ) ) >= 0 || t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR || !t.records [ record_index ].vbases.empty ( ) )
+	if ( t.records [ record_index ].user_assign || t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR || !t.records [ record_index ].vbases.empty ( ) )
 		return true;
 
 	if ( t.records [ record_index ].is_union )
@@ -546,7 +547,7 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 
 	}
 
-	if ( scopes_head ( t, t.records [ one.entity ].members, names_intern ( t.names, "operator=" ) ) >= 0 ) {
+	if ( t.records [ one.entity ].user_assign ) {
 
 		operand pair [ 2 ] = { target, source };
 		bool found = false;
@@ -728,6 +729,9 @@ bool code::initialize_needs_code ( translation& t, int32_t type ) {
 
 	const type_entry& one = types_at ( t.types, type );
 
+	if ( types_is_reference ( t.types, type ) )
+		return true;
+
 	if ( one.kind == type_kind::ARRAY )
 		return initialize_needs_code ( t, one.base );
 
@@ -787,7 +791,7 @@ void code::initialize_member ( translation& t, const init_place& at, int32_t rec
 
 	if ( read_mark ( t, "{" ) ) {
 
-		initialize_list ( t, inner, one.type, true, place );
+		aggregates_braced ( t, inner, one.type, place );
 
 	} else {
 
@@ -829,6 +833,13 @@ void code::initialize_fields_between ( translation& t, const init_place& at, int
 		if ( one.init_first >= 0 ) {
 
 			initialize_member ( t, at, record_index, fields [ i ], place );
+
+		} else if ( types_is_reference ( t.types, one.type ) ) {
+
+			stock::writer message;
+
+			message.add ( "the reference member " ).add ( names_letters ( t.names, one.name ) ).add ( " needs a value to refer to" );
+			read_problem ( t, place, message );
 
 		} else if ( zeroed ) {
 
@@ -938,6 +949,9 @@ bool code::initialize_constant ( translation& t, const init_place& at, int32_t t
 	const type_entry one = types_at ( t.types, plain );
 	int64_t size = scopes_size ( t, plain );
 
+	if ( types_is_reference ( t.types, plain ) )
+		return initialize_constant_reference ( t, at, plain, given, place );
+
 	if ( at.offset < 0 || size < 0 || at.offset + size > data.bytes.count ( ) )
 		return false;
 
@@ -1027,6 +1041,100 @@ bool code::initialize_constant ( translation& t, const init_place& at, int32_t t
 
 }
 
+bool code::initialize_constant_reference ( translation& t, const init_place& at, int32_t type, const operand& value, int32_t place ) {
+
+	int64_t offset = 0;
+
+	if ( !initialize_reference_fits ( t, type, value, place ) )
+		return false;
+
+	if ( value.kind != operand_kind::ADDRESS || value.global < 0 || convert_virtual_path ( t, value.type, types_referred ( t.types, type ) ) ) {
+
+		read_problem ( t, place, "a global reference needs a global to refer to" );
+
+		return false;
+
+	}
+
+	convert_base_offset ( t, value.type, types_referred ( t.types, type ), false, offset );
+	initialize_relocate ( t, at.symbol, at.offset, value.global );
+	t.module.symbols [ at.symbol ].relocations.back ( ).addend = value.number + offset;
+
+	return true;
+
+}
+
+bool code::initialize_reference_fits ( translation& t, int32_t type, const operand& value, int32_t place ) {
+
+	int32_t referred = types_referred ( t.types, type );
+	bool plain = types_kind ( t.types, type ) == type_kind::REFERENCE && !types_is_const ( t.types, referred );
+	int64_t offset = 0;
+
+	if ( expressions_is_bad ( value ) )
+		return false;
+
+	if ( value.kind == operand_kind::ADDRESS && ( convert_same_unqualified ( t, value.type, referred ) || convert_base_offset ( t, value.type, referred, false, offset ) ) ) {
+
+		if ( types_is_const ( t.types, value.type ) && !types_is_const ( t.types, referred ) ) {
+
+			read_problem ( t, place, "this reference would drop const" );
+
+			return false;
+
+		}
+
+		if ( !plain || value.lvalue )
+			return true;
+
+		read_problem ( t, place, "a reference that is not const cannot bind to a temporary" );
+
+		return false;
+
+	}
+
+	if ( plain )
+		read_problem ( t, place, "a reference that is not const needs a value of its own type" );
+
+	return !plain;
+
+}
+
+int32_t code::initialize_reference ( translation& t, int32_t type, const operand& value, int32_t place ) {
+
+	int32_t referred = types_referred ( t.types, type );
+	int64_t offset = 0;
+
+	if ( !initialize_reference_fits ( t, type, value, place ) )
+		return -1;
+
+	if ( value.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, value.type, referred ) ) {
+
+		if ( value.fresh )
+			cleanup_keep ( t, value.value, referred );
+
+		return value.value;
+
+	}
+
+	if ( value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, referred, false, offset ) )
+		return convert_base_address ( t, value.value, value.type, referred );
+
+	operand temporary = expressions_temporary ( t, referred, place );
+
+	if ( expressions_is_bad ( temporary ) )
+		return -1;
+
+	init_place at;
+
+	at.address = temporary.value;
+	initialize_from ( t, at, temporary.type, value, place );
+
+	cleanup_keep ( t, temporary.value, referred );
+
+	return temporary.value;
+
+}
+
 void code::initialize_from ( translation& t, const init_place& at, int32_t type, const operand& value, int32_t place ) {
 
 	if ( expressions_is_bad ( value ) )
@@ -1035,6 +1143,14 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 	if ( at.symbol >= 0 ) {
 
 		initialize_constant ( t, at, type, value, place );
+
+		return;
+
+	}
+
+	if ( types_is_reference ( t.types, type ) ) {
+
+		lower_store ( t, initialize_address ( t, at ), initialize_reference ( t, type, value, place ) );
 
 		return;
 
@@ -1103,362 +1219,6 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 
 }
 
-bool code::initialize_list ( translation& t, const init_place& at, int32_t type, bool braced, int32_t place ) {
-
-	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
-	bool angle = t.in_angle;
-
-	if ( one.kind == type_kind::RECORD && t.records [ one.entity ].user_constructor ) {
-
-		stock::list < operand > arguments;
-
-		if ( braced ) {
-
-			if ( !initialize_braced_arguments ( t, arguments ) )
-				return false;
-
-		} else {
-
-			arguments.push ( expressions_assignment ( t ) );
-
-		}
-
-		if ( at.symbol >= 0 ) {
-
-			read_problem ( t, place, "a global of a class with a constructor would need code when the module loads; build it inside a function instead" );
-
-			return false;
-
-		}
-
-		return initialize_construct ( t, initialize_address ( t, at ), type, arguments, false, place );
-
-	}
-
-	if ( !read_enter ( t ) ) {
-
-		read_leave ( t );
-
-		return false;
-
-	}
-
-	t.in_angle = false;
-
-	if ( braced )
-		t.at++;
-
-	if ( one.kind != type_kind::ARRAY && one.kind != type_kind::RECORD ) {
-
-		if ( braced && read_take_mark ( t, "}" ) ) {
-
-			initialize_from ( t, at, type, types_is_floating ( t.types, type ) ? convert_real ( types_unqualified ( t.types, type ), 0.0 ) : convert_constant ( types_builtin ( type_kind::INT ), 0 ), place );
-			t.in_angle = angle;
-			read_leave ( t );
-
-			return true;
-
-		}
-
-		operand value = braced && read_mark ( t, "{" ) ? expressions_bad ( ) : expressions_assignment ( t );
-
-		if ( braced && read_mark ( t, "{" ) )
-			read_problem ( t, t.at, "too many braces around a single value" );
-
-		initialize_from ( t, at, type, value, place );
-
-		if ( braced ) {
-
-			read_take_mark ( t, "," );
-			read_expect ( t, "}" );
-
-		}
-
-		t.in_angle = angle;
-		read_leave ( t );
-
-		return true;
-
-	}
-
-	if ( one.kind == type_kind::ARRAY && braced && read_peek ( t ).kind == token_kind::STRING && initialize_is_text ( t, types_unqualified ( t.types, type ), 0 ) ) {
-
-		operand value = expressions_assignment ( t );
-
-		initialize_from ( t, at, type, value, place );
-		read_take_mark ( t, "," );
-		read_expect ( t, "}" );
-		t.in_angle = angle;
-		read_leave ( t );
-
-		return true;
-
-	}
-
-	int32_t count = 0;
-	bool fine = true;
-
-	if ( one.kind == type_kind::ARRAY ) {
-
-		int64_t size = scopes_size ( t, one.base );
-
-		while ( !read_end ( t ) && !( braced && read_mark ( t, "}" ) ) && ( braced || count < one.length ) ) {
-
-			if ( count >= one.length ) {
-
-				read_problem ( t, t.at, "too many initializers for this array" );
-				read_skip_to ( t, "}" );
-				fine = false;
-
-				break;
-
-			}
-
-			int32_t start = t.at;
-			int32_t end = read_element_end ( t, start, false );
-
-			if ( end > start && piece_mark ( t.tokens [ end - 1 ], "..." ) ) {
-
-				int32_t pack = -1;
-				int32_t length = 0;
-
-				if ( !templates_expansion ( t, start, end, pack, length ) ) {
-
-					read_problem ( t, start, "... must follow a pattern that names a parameter pack" );
-					fine = false;
-
-					break;
-
-				}
-
-				for ( int32_t k = 0; k < length && count < one.length; k++ ) {
-
-					pack_index index;
-
-					index.symbol = pack;
-					index.index = k;
-					t.packs.push ( index );
-					t.at = start;
-					initialize_from ( t, initialize_at ( at, count * size ), one.base, expressions_assignment ( t ), place );
-					t.packs.pop ( );
-					count++;
-
-				}
-
-				if ( length > 0 && count >= one.length && length > one.length ) {
-
-					read_problem ( t, start, "too many initializers for this array" );
-					fine = false;
-
-				}
-
-				t.at = end;
-
-				if ( !read_mark ( t, "," ) )
-					break;
-
-				t.at++;
-
-				continue;
-
-			}
-
-			init_place element = initialize_at ( at, count * size );
-			const type_entry inner = types_at ( t.types, one.base );
-
-			if ( read_mark ( t, "{" ) )
-				initialize_list ( t, element, one.base, true, place );
-			else if ( inner.kind == type_kind::ARRAY || inner.kind == type_kind::RECORD )
-				initialize_list ( t, element, one.base, false, place );
-			else
-				initialize_from ( t, element, one.base, expressions_assignment ( t ), place );
-
-			count++;
-
-			if ( read_failed ( t ) ) {
-
-				fine = false;
-
-				break;
-
-			}
-
-			if ( !read_mark ( t, "," ) )
-				break;
-
-			if ( !braced && ( count >= one.length || read_mark ( t, "}", 1 ) ) )
-				break;
-
-			t.at++;
-
-		}
-
-		if ( count < one.length ) {
-
-			initialize_zero ( t, initialize_at ( at, count * size ), ( one.length - count ) * size );
-
-			if ( initialize_needs_code ( t, one.base ) )
-				for ( int64_t i = count; i < one.length; i++ )
-					initialize_default ( t, initialize_at ( at, i * size ), one.base, place );
-
-		}
-
-	} else {
-
-		const record& made = t.records [ one.entity ];
-		stock::list < int32_t > fields = made.fields;
-		int32_t limit = made.is_union ? 1 : fields.count ( );
-
-		if ( !made.bases.empty ( ) ) {
-
-			if ( !( braced && read_mark ( t, "}" ) ) ) {
-
-				read_problem ( t, t.at, "braces with values for a class with base classes are not supported yet; give it a constructor" );
-				t.in_angle = angle;
-				read_leave ( t );
-
-				return false;
-
-			}
-
-			if ( !made.vbases.empty ( ) )
-				initialize_zero ( t, at, made.size );
-
-			for ( int32_t i = 0; i < made.bases.count ( ) && made.vbases.empty ( ); i++ )
-				initialize_zero ( t, initialize_at ( at, made.base_offsets [ i ] ), t.records [ made.bases [ i ] ].nv_size );
-
-			initialize_virtual_bases ( t, at, one.entity, place );
-			initialize_bases ( t, at, one.entity, place );
-
-		}
-
-		initialize_vfptr ( t, at, t.records [ one.entity ].type, true );
-
-		while ( !read_end ( t ) && !( braced && read_mark ( t, "}" ) ) && ( braced || count < limit ) ) {
-
-			if ( count >= limit && !( braced && read_mark ( t, "." ) && read_peek ( t, 1 ).kind == token_kind::NAME ) ) {
-
-				read_problem ( t, t.at, "too many initializers for this class" );
-				read_skip_to ( t, "}" );
-				fine = false;
-
-				break;
-
-			}
-
-			if ( braced && read_mark ( t, "." ) && read_peek ( t, 1 ).kind == token_kind::NAME ) {
-
-				int32_t name = read_peek ( t, 1 ).name;
-				int32_t chosen = -1;
-
-				for ( int32_t f = 0; f < fields.count ( ) && chosen < 0; f++ )
-					if ( t.fields [ fields [ f ] ].name == name )
-						chosen = f;
-
-				if ( chosen < 0 || chosen < count ) {
-
-					stock::writer message;
-
-					if ( chosen < 0 ) {
-
-						scopes_write_type ( t, t.records [ one.entity ].type, message );
-						message.add ( " has no member named " ).add ( names_letters ( t.names, name ) );
-
-					} else {
-
-						message.add ( "designators must name members in the order they are declared; " ).add ( names_letters ( t.names, name ) ).add ( " comes before a member already set" );
-
-					}
-
-					read_problem ( t, t.at + 1, message );
-					read_skip_to ( t, "}" );
-					fine = false;
-
-					break;
-
-				}
-
-				if ( !t.records [ one.entity ].is_union && chosen > count )
-					initialize_fields_between ( t, at, one.entity, count, chosen, true, place );
-
-				count = chosen;
-				t.at += 2;
-				read_take_mark ( t, "=" );
-
-			}
-
-			const field member = t.fields [ fields [ count ] ];
-			init_place inner_place = initialize_at ( at, member.offset );
-			const type_entry inner = types_at ( t.types, member.type );
-
-			if ( read_mark ( t, "{" ) )
-				initialize_list ( t, inner_place, member.type, true, place );
-			else if ( inner.kind == type_kind::ARRAY || inner.kind == type_kind::RECORD ) {
-
-				int32_t start = t.at;
-				operand value = expressions_assignment ( t );
-
-				if ( !expressions_is_bad ( value ) && convert_same_unqualified ( t, value.type, member.type ) ) {
-
-					initialize_from ( t, inner_place, member.type, value, place );
-
-				} else {
-
-					t.at = start;
-					initialize_list ( t, inner_place, member.type, false, place );
-
-				}
-
-			} else
-				initialize_from ( t, inner_place, member.type, expressions_assignment ( t ), place );
-
-			count++;
-
-			if ( read_failed ( t ) ) {
-
-				fine = false;
-
-				break;
-
-			}
-
-			if ( !read_mark ( t, "," ) )
-				break;
-
-			if ( !braced && ( count >= limit || read_mark ( t, "}", 1 ) ) )
-				break;
-
-			t.at++;
-
-		}
-
-		if ( count < limit )
-			initialize_fields ( t, at, one.entity, count, true, place );
-
-	}
-
-	if ( braced ) {
-
-		read_take_mark ( t, "," );
-
-		if ( !read_expect ( t, "}" ) )
-			fine = false;
-
-	}
-
-	t.in_angle = angle;
-	read_leave ( t );
-
-	return fine;
-
-}
-
-void code::initialize_braced ( translation& t, const init_place& at, int32_t type, int32_t place ) {
-
-	initialize_list ( t, at, type, true, place );
-
-}
-
 void code::initialize_local ( translation& t, int32_t address, int32_t type, int32_t place ) {
 
 	init_place at;
@@ -1499,7 +1259,7 @@ void code::initialize_local ( translation& t, int32_t address, int32_t type, int
 	if ( read_take_mark ( t, "=" ) ) {
 
 		if ( read_mark ( t, "{" ) )
-			initialize_list ( t, at, type, true, place );
+			aggregates_braced ( t, at, type, place );
 		else
 			initialize_from ( t, at, type, expressions_assignment ( t ), place );
 
@@ -1509,7 +1269,7 @@ void code::initialize_local ( translation& t, int32_t address, int32_t type, int
 
 	if ( read_mark ( t, "{" ) ) {
 
-		initialize_list ( t, at, type, true, place );
+		aggregates_braced ( t, at, type, place );
 
 		return;
 
@@ -1535,7 +1295,7 @@ void code::initialize_local ( translation& t, int32_t address, int32_t type, int
 			int32_t back = t.at;
 
 			t.at = static_cast < int32_t > ( arguments [ 0 ].number );
-			initialize_list ( t, at, type, true, place );
+			aggregates_braced ( t, at, type, place );
 			t.at = back;
 
 			return;
@@ -1575,21 +1335,28 @@ bool code::initialize_global ( translation& t, int32_t symbol, int32_t type, int
 	init_place at;
 	bool discard = t.discard;
 	int32_t emit = t.emit;
+	int32_t start = t.at;
+	int32_t failures = t.quiet_failures;
 
 	at.symbol = symbol;
 	t.discard = true;
 	t.emit = -1;
+	t.quiet++;
 
 	if ( read_take_mark ( t, "=" ) ) {
 
 		if ( read_mark ( t, "{" ) )
-			initialize_list ( t, at, type, true, place );
+			aggregates_braced ( t, at, type, place );
 		else
 			initialize_from ( t, at, type, expressions_assignment ( t ), place );
 
 	} else if ( read_mark ( t, "{" ) ) {
 
-		initialize_list ( t, at, type, true, place );
+		aggregates_braced ( t, at, type, place );
+
+	} else if ( read_mark ( t, "(" ) ) {
+
+		t.quiet_failures++;
 
 	} else {
 
@@ -1599,6 +1366,26 @@ bool code::initialize_global ( translation& t, int32_t symbol, int32_t type, int
 
 	t.discard = discard;
 	t.emit = emit;
+	t.quiet--;
+
+	bool written = t.quiet_failures == failures;
+
+	t.quiet_failures = failures;
+
+	if ( !written && !constants_global ( t, symbol, type, start, place ) ) {
+
+		stock::writer message;
+
+		message.add ( "a global needs a constant initializer; no code runs when a module loads" );
+
+		if ( !t.evaluated_why.empty ( ) )
+			message.add ( ": the initializer " ).add ( t.evaluated_why );
+
+		read_problem ( t, place, message );
+
+		return false;
+
+	}
 
 	ir_symbol& done = t.module.symbols [ symbol ];
 	bool zero = done.relocations.empty ( );

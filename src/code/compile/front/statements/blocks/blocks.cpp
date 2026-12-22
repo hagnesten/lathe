@@ -228,7 +228,7 @@ bool code::statements_starts_declaration ( translation& t ) {
 
 	} else if ( piece_mark ( next, "(" ) ) {
 
-		declaration = read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 );
+		declaration = read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) || read_is ( t, KEYWORD_CDECL, 1 );
 
 	} else if ( next.kind == token_kind::NAME && next.name == KEYWORD_CONST ) {
 

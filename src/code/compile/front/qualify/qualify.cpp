@@ -166,7 +166,7 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 		}
 
-		int32_t found = scope < 0 ? scopes_find ( t, t.current, name ) : scopes_find_here ( t, scope, name );
+		int32_t found = scope >= 0 ? scopes_find_here ( t, scope, name ) : read_mark ( t, "::" ) ? scopes_find_holder ( t, t.current, name ) : scopes_find ( t, t.current, name );
 
 		out.name = name;
 		out.place = place;
@@ -206,6 +206,13 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 		qualify_symbol_value ( t, found, out );
 
 		int32_t injected = -1;
+
+		if ( out.kind == symbol_kind::FUNCTION && read_mark ( t, "<" ) ) {
+
+			injected = templates_function_from ( t, found );
+			out.kind = injected >= 0 ? symbol_kind::TEMPLATE : out.kind;
+
+		}
 
 		if ( out.kind == symbol_kind::TYPE && read_mark ( t, "<" ) && types_kind ( t.types, out.type ) == type_kind::RECORD ) {
 

@@ -2,8 +2,11 @@
 #include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
 #include "code/compile/front/expressions/casts/casts.h"
+#include "code/compile/front/expressions/conditional/conditional.h"
 #include "code/compile/front/expressions/packs/packs.h"
 #include "code/compile/front/expressions/unary/unary.h"
+#include "code/compile/front/aggregates/aggregates.h"
+#include "code/compile/front/constants/constants.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
@@ -62,7 +65,18 @@ bool code::expressions_constant ( translation& t, operand& out ) {
 	out = expressions_conditional ( t );
 	t.discard = discard;
 
-	if ( out.kind == operand_kind::CONSTANT && out.global < 0 && ( types_is_integer ( t.types, out.type ) || types_kind ( t.types, out.type ) == type_kind::ENUM ) )
+	bool whole = types_is_integer ( t.types, out.type ) || types_kind ( t.types, out.type ) == type_kind::ENUM;
+
+	if ( out.kind != operand_kind::CONSTANT && whole && !t.pattern ) {
+
+		int32_t end = t.at;
+
+		constants_value ( t, place, out );
+		t.at = end;
+
+	}
+
+	if ( out.kind == operand_kind::CONSTANT && out.global < 0 && whole )
 		return true;
 
 	if ( !expressions_is_bad ( out ) ) {
@@ -127,7 +141,7 @@ code::operand code::expressions_assignment ( translation& t ) {
 				init_place at;
 
 				at.address = right.value;
-				initialize_braced ( t, at, right.type, place );
+				aggregates_braced ( t, at, right.type, place );
 
 			} else {
 
@@ -148,183 +162,6 @@ code::operand code::expressions_assignment ( translation& t ) {
 	read_leave ( t );
 
 	return left;
-
-}
-
-code::operand code::expressions_conditional ( translation& t ) {
-
-	operand condition = expressions_binary ( t, 3 );
-
-	if ( !read_mark ( t, "?" ) )
-		return condition;
-
-	int32_t place = t.at;
-
-	t.at++;
-
-	int32_t value = -1;
-	int32_t known = -1;
-
-	if ( !convert_condition ( t, condition, place, value, known ) )
-		return expressions_bad ( );
-
-	if ( known >= 0 ) {
-
-		bool discard = t.discard;
-		bool angle = t.in_angle;
-
-		t.discard = discard || known == 0;
-		t.in_angle = false;
-
-		operand yes = expressions_parse ( t );
-
-		t.in_angle = angle;
-		t.discard = discard;
-		read_expect ( t, ":" );
-		t.discard = discard || known == 1;
-
-		operand no = expressions_assignment ( t );
-
-		t.discard = discard;
-
-		operand chosen = known ? yes : no;
-		operand other = known ? no : yes;
-
-		if ( types_is_arithmetic ( t.types, yes.type ) && types_is_arithmetic ( t.types, no.type ) && !convert_same_unqualified ( t, yes.type, no.type ) )
-			return convert_arithmetic ( t, convert_value ( t, chosen ), convert_common ( t, yes.type, no.type ) );
-
-		( void ) other;
-
-		return chosen;
-
-	}
-
-	int32_t yes_block = lower_block ( t );
-	int32_t no_block = lower_block ( t );
-	int32_t done = lower_block ( t );
-
-	lower_branch ( t, value, yes_block, no_block );
-	lower_enter ( t, yes_block );
-
-	bool angle = t.in_angle;
-
-	t.in_angle = false;
-
-	operand yes = expressions_parse ( t );
-
-	t.in_angle = angle;
-
-	int32_t yes_end = lower_here ( t );
-
-	read_expect ( t, ":" );
-	lower_enter ( t, no_block );
-
-	operand no = expressions_assignment ( t );
-
-	if ( expressions_is_bad ( yes ) || expressions_is_bad ( no ) )
-		return expressions_bad ( );
-
-	bool both_lvalues = yes.lvalue && no.lvalue && yes.kind == operand_kind::ADDRESS && no.kind == operand_kind::ADDRESS && yes.type == no.type;
-	bool records = types_is_record ( t.types, yes.type ) && types_is_record ( t.types, no.type );
-	int32_t result_type = 0;
-
-	if ( both_lvalues || records ) {
-
-		if ( !convert_same_unqualified ( t, yes.type, no.type ) ) {
-
-			read_problem ( t, place, "the two sides of ?: have different types" );
-
-			return expressions_bad ( );
-
-		}
-
-		int32_t no_address = convert_address ( t, no ).value;
-		int32_t no_end = lower_here ( t );
-
-		lower_jump ( t, done );
-		lower_enter ( t, yes_end );
-
-		int32_t yes_address = convert_address ( t, yes ).value;
-
-		yes_end = lower_here ( t );
-		lower_jump ( t, done );
-		lower_enter ( t, done );
-
-		operand made;
-
-		made.kind = operand_kind::ADDRESS;
-		made.type = yes.type;
-		made.lvalue = both_lvalues;
-		made.value = lower_phi ( t, ir_type::I64 );
-		lower_phi_add ( t, made.value, yes_end, yes_address );
-		lower_phi_add ( t, made.value, no_end, no_address );
-
-		return made;
-
-	}
-
-	operand no_value = convert_value ( t, no );
-	int32_t no_here = lower_here ( t );
-
-	lower_enter ( t, yes_end );
-
-	operand yes_value = convert_value ( t, yes );
-
-	yes_end = lower_here ( t );
-	lower_enter ( t, no_here );
-
-	if ( types_is_arithmetic ( t.types, yes_value.type ) && types_is_arithmetic ( t.types, no_value.type ) )
-		result_type = convert_common ( t, yes_value.type, no_value.type );
-	else if ( types_is_pointer ( t.types, yes_value.type ) && ( convert_same_unqualified ( t, yes_value.type, no_value.type ) || convert_is_null ( t, no_value ) ) )
-		result_type = types_unqualified ( t.types, yes_value.type );
-	else if ( types_is_pointer ( t.types, no_value.type ) && convert_is_null ( t, yes_value ) )
-		result_type = types_unqualified ( t.types, no_value.type );
-	else if ( convert_same_unqualified ( t, yes_value.type, no_value.type ) )
-		result_type = types_unqualified ( t.types, yes_value.type );
-	else {
-
-		read_problem ( t, place, "the two sides of ?: have types that do not mix" );
-
-		return expressions_bad ( );
-
-	}
-
-	if ( types_kind ( t.types, result_type ) == type_kind::VOID ) {
-
-		lower_jump ( t, done );
-		lower_enter ( t, yes_end );
-		lower_jump ( t, done );
-		lower_enter ( t, done );
-
-		operand made;
-
-		made.type = result_type;
-
-		return made;
-
-	}
-
-	int32_t no_converted = convert_materialize ( t, convert_to ( t, no_value, result_type, place, false ) );
-	int32_t no_end = lower_here ( t );
-
-	lower_jump ( t, done );
-	lower_enter ( t, yes_end );
-
-	int32_t yes_converted = convert_materialize ( t, convert_to ( t, yes_value, result_type, place, false ) );
-
-	yes_end = lower_here ( t );
-	lower_jump ( t, done );
-	lower_enter ( t, done );
-
-	operand made;
-
-	made.kind = operand_kind::VALUE;
-	made.type = result_type;
-	made.value = lower_phi ( t, lower_type ( t, result_type ) );
-	lower_phi_add ( t, made.value, yes_end, yes_converted );
-	lower_phi_add ( t, made.value, no_end, no_converted );
-
-	return made;
 
 }
 
@@ -447,6 +284,20 @@ code::operand code::expressions_combine ( translation& t, uint32_t mark, const o
 
 }
 
+code::operand code::expressions_braced ( translation& t ) {
+
+	operand made;
+
+	made.kind = operand_kind::BRACED;
+	made.type = types_builtin ( type_kind::VOID );
+	made.number = t.at;
+	made.place = t.at;
+	read_skip_balanced ( t );
+
+	return made;
+
+}
+
 bool code::expressions_arguments ( translation& t, stock::list < operand >& out ) {
 
 	bool angle = t.in_angle;
@@ -466,14 +317,7 @@ bool code::expressions_arguments ( translation& t, stock::list < operand >& out 
 
 		if ( read_mark ( t, "{" ) ) {
 
-			operand braced;
-
-			braced.kind = operand_kind::BRACED;
-			braced.type = types_builtin ( type_kind::VOID );
-			braced.number = t.at;
-			braced.place = t.at;
-			read_skip_balanced ( t );
-			out.push ( braced );
+			out.push ( expressions_braced ( t ) );
 
 			if ( read_take_mark ( t, "," ) )
 				continue;

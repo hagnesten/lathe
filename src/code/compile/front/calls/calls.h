@@ -8,14 +8,6 @@ namespace code {
 
 	int32_t calls_resolve ( translation& t, const operand& callee, stock::list < operand >& arguments, int32_t place );
 
-	bool calls_viable ( translation& t, int32_t function_index, const operand& callee, stock::list < operand >& arguments, stock::list < int32_t >& ranks );
-
-	int32_t calls_reference_rank ( translation& t, const operand& value, int32_t type );
-
-	int32_t calls_converting_rank ( translation& t, const operand& value, int32_t record_type );
-
-	int32_t calls_reference_preference ( translation& t, int32_t a, int32_t b, const stock::list < operand >& arguments );
-
 	bool calls_by_address ( translation& t, int32_t type );
 
 	int32_t calls_vtable ( translation& t, int32_t record_index );
@@ -34,13 +26,17 @@ namespace code {
 
 	int64_t calls_this_offset ( const translation& t, int32_t function_index );
 
-	int32_t calls_pass ( translation& t, const operand& given, int32_t type, int32_t place );
+	int32_t calls_pass_rest ( translation& t, const operand& given, int32_t place );
 
-	int32_t calls_braced_rank ( translation& t, const operand& value, int32_t parameter );
+	int32_t calls_pass ( translation& t, const operand& given, int32_t type, int32_t place );
 
 	operand calls_braced ( translation& t, const operand& value, int32_t type, int32_t place );
 
 	operand calls_default ( translation& t, int32_t function_index, int32_t index, int32_t place );
+
+	bool calls_settle ( translation& t, int32_t function_index, int32_t place );
+
+	int32_t calls_imported ( translation& t, int32_t symbol );
 
 	int32_t calls_symbol ( translation& t, int32_t function_index );
 
@@ -56,9 +52,15 @@ namespace code {
 
 	ir_type calls_result_type ( translation& t, int32_t result_type, bool member );
 
-	int32_t calls_pick_for_type ( translation& t, const operand& overloads, int32_t function_type, int32_t place );
+	int32_t calls_named ( translation& t, const operand& overloads, int32_t symbol, int32_t function_type );
 
-	bool calls_overload_matches ( translation& t, const operand& overloads, int32_t function_type );
+	void calls_parameters ( const translation& t, int32_t function_type, stock::list < operand >& out );
+
+	int32_t calls_matching ( translation& t, const operand& overloads, int32_t function_type );
+
+	operand calls_only ( translation& t, const operand& overloads );
+
+	operand calls_pointer ( translation& t, int32_t function_index );
 
 	bool calls_is_member ( const translation& t, int32_t function_index );
 

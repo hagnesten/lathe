@@ -2,6 +2,8 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/lower/lower.h"
+#include "code/compile/front/names/names.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
@@ -70,6 +72,21 @@ int32_t code::closures_replace_auto ( translation& t, int32_t type, int32_t repl
 			return type;
 
 	}
+
+}
+
+int32_t code::closures_deduce ( translation& t, int32_t pattern, const operand& value ) {
+
+	stock::list < template_argument > bound;
+	stock::list < uint8_t > known;
+
+	bound.resize ( 1 );
+	known.fill ( 1, 0 );
+
+	if ( !templates_deduce_argument ( t, closures_replace_auto ( t, pattern, types_param ( t.types, 0, false ) ), value, bound, known ) || !known [ 0 ] )
+		return 0;
+
+	return closures_replace_auto ( t, pattern, bound [ 0 ].type );
 
 }
 
@@ -175,10 +192,122 @@ int32_t code::closures_instance ( translation& t, int32_t generic, const stock::
 
 }
 
+void code::closures_pointer ( translation& t, int32_t record_index, int32_t pointer ) {
+
+	const record holder = t.records [ record_index ];
+
+	if ( !holder.fields.empty ( ) || !types_is_pointer ( t.types, pointer ) || types_kind ( t.types, types_at ( t.types, pointer ).base ) != type_kind::FUNCTION )
+		return;
+
+	int32_t target = holder.call_operator;
+
+	if ( holder.generic >= 0 ) {
+
+		stock::list < operand > arguments;
+
+		calls_parameters ( t, types_at ( t.types, pointer ).base, arguments );
+		target = closures_pick ( t, holder.generic, arguments, holder.place );
+
+	}
+
+	for ( int32_t known : holder.conversions )
+		if ( target < 0 || t.functions [ t.functions [ known ].target ].target == target )
+			return;
+
+	if ( target < 0 )
+		return;
+
+	int32_t entry = t.functions.count ( );
+	function& called = t.functions.emplace ( );
+
+	called.name = names_intern ( t.names, "(lambda)" );
+	called.scope = ENTITIES_GLOBAL_SCOPE;
+	called.context = ENTITIES_GLOBAL_SCOPE;
+	called.type = t.functions [ target ].type;
+	called.flags = FUNCTION_INTERNAL;
+	called.place = holder.place;
+	called.made = function_made::CLOSURE_ENTRY;
+	called.target = target;
+
+	int32_t conversion = t.functions.count ( );
+	function& made = t.functions.emplace ( );
+
+	made.name = names_intern ( t.names, "(lambda pointer)" );
+	made.scope = holder.members;
+	made.context = holder.members;
+	made.record = record_index;
+	made.type = types_function ( t.types, types_pointer ( t.types, t.functions [ target ].type ), nullptr, 0, false );
+	made.flags = FUNCTION_CONVERSION | FUNCTION_CONST | FUNCTION_INTERNAL;
+	made.place = holder.place;
+	made.made = function_made::CLOSURE_POINTER;
+	made.target = entry;
+	t.records [ record_index ].conversions.push ( conversion );
+
+}
+
+void code::closures_emit_entry ( translation& t, int32_t function_index ) {
+
+	stock::list < pack_index > packs;
+	int32_t at = 0;
+	int32_t current = 0;
+	bool pattern = false;
+	bool angle = false;
+	int32_t split = -1;
+	bool discard = false;
+	int32_t previous = t.emit;
+
+	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	t.discard = false;
+	t.pattern = false;
+	t.functions [ function_index ].emitted = true;
+	statements_begin ( t, function_index, -1 );
+
+	int32_t target = t.functions [ function_index ].target;
+	int32_t result = t.emissions [ t.emit ].result_type;
+	int32_t ir = t.emissions [ t.emit ].ir;
+	bool memory = t.emissions [ t.emit ].memory_result;
+	bool copied = !memory && calls_memory_result ( t, result, true );
+	int32_t count = t.module.functions [ ir ].parameters.count ( );
+	int32_t held = copied ? lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) ) : -1;
+	stock::list < int32_t > values;
+
+	values.push ( lower_constant ( t, ir_type::I64, 0 ) );
+
+	if ( copied )
+		values.push ( held );
+
+	for ( int32_t i = 0; i < count; i++ )
+		values.push ( ir_parameter ( t.module.functions [ ir ], i ) );
+
+	ir_type returned = calls_result_type ( t, result, true );
+	int32_t called = lower_call ( t, returned, -1, calls_symbol ( t, target ), values.data ( ), values.count ( ) );
+
+	if ( copied )
+		called = lower_load ( t, calls_abi_type ( t, result ), held );
+
+	lower_return ( t, returned == ir_type::NONE ? -1 : called );
+	statements_end ( t );
+	t.emit = previous;
+	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+
+}
+
 code::operand code::closures_call ( translation& t, const operand& closure, stock::list < operand >& arguments, int32_t place ) {
 
 	int32_t record_index = types_at ( t.types, types_unqualified ( t.types, closure.type ) ).entity;
-	int32_t generic = t.records [ record_index ].generic;
+	int32_t instance = closures_pick ( t, t.records [ record_index ].generic, arguments, place );
+
+	if ( instance < 0 )
+		return expressions_bad ( );
+
+	operand object = convert_address ( t, closure );
+
+	return calls_function ( t, instance, object.value, types_unqualified ( t.types, closure.type ), arguments, place );
+
+}
+
+int32_t code::closures_pick ( translation& t, int32_t generic, const stock::list < operand >& arguments, int32_t place ) {
+
 	stock::list < pack_index > packs;
 	int32_t at = 0;
 	int32_t current = 0;
@@ -204,7 +333,7 @@ code::operand code::closures_call ( translation& t, const operand& closure, stoc
 		message.add ( "this lambda takes " ).number ( types.count ( ) ).add ( " arguments but " ).number ( arguments.count ( ) ).add ( " were given" );
 		read_problem ( t, place, message );
 
-		return expressions_bad ( );
+		return -1;
 
 	}
 
@@ -220,32 +349,23 @@ code::operand code::closures_call ( translation& t, const operand& closure, stoc
 
 		}
 
-		stock::list < template_argument > bound;
-		stock::list < uint8_t > known;
+		int32_t deduced = i < arguments.count ( ) ? closures_deduce ( t, types [ i ], arguments [ i ] ) : 0;
 
-		bound.resize ( 1 );
-		known.fill ( 1, 0 );
-
-		int32_t pattern_type = closures_replace_auto ( t, types [ i ], types_param ( t.types, 0, false ) );
-
-		if ( i >= arguments.count ( ) || !templates_deduce_argument ( t, pattern_type, arguments [ i ], bound, known ) || !known [ 0 ] ) {
+		if ( deduced == 0 ) {
 
 			stock::writer message;
 
 			message.add ( "the type of this lambda's parameter " ).number ( i + 1 ).add ( " cannot be deduced from the call" );
 			read_problem ( t, place, message );
 
-			return expressions_bad ( );
+			return -1;
 
 		}
 
-		concrete.push ( declarations_parameter_type ( t, closures_replace_auto ( t, types [ i ], bound [ 0 ].type ) ) );
+		concrete.push ( declarations_parameter_type ( t, deduced ) );
 
 	}
 
-	int32_t instance = closures_instance ( t, generic, concrete, named.parameter_names, place );
-	operand object = convert_address ( t, closure );
-
-	return calls_function ( t, instance, object.value, types_unqualified ( t.types, closure.type ), arguments, place );
+	return closures_instance ( t, generic, concrete, named.parameter_names, place );
 
 }

@@ -1,11 +1,12 @@
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/supplied/supplied.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/text/text.h"
 
 constinit const char* const code::names_keywords [ KEYWORD_COUNT ] = {
 
 	"alignas", "alignof", "asm", "auto", "bool", "break", "case", "catch", "char", "char8_t", "char16_t", "char32_t", "class", "concept", "const", "consteval", "constexpr", "constinit", "const_cast", "continue", "co_await", "co_return", "co_yield", "decltype", "default", "delete", "do", "double", "dynamic_cast", "else", "enum", "explicit", "export", "extern", "false", "float", "for", "friend", "goto", "if", "inline", "int", "long", "mutable", "namespace", "new", "noexcept", "nullptr", "operator", "private", "protected", "public", "register", "reinterpret_cast", "requires", "return", "short", "signed", "sizeof", "static", "static_assert", "static_cast", "struct", "switch", "template", "this", "thread_local", "throw", "true", "try", "typedef", "typeid", "typename", "union", "unsigned", "using", "virtual", "void", "volatile", "wchar_t", "while",
-	"__declspec", "__attribute__", "__builtin_offsetof", "__builtin_sqrtf", "__builtin_sqrt", "__int64", "__forceinline", "__cdecl", "__stdcall", "__restrict", "__is_trivially_copyable", "__is_trivially_destructible", "__builtin_mul_overflow", "__builtin_add_overflow", "__builtin_sub_overflow", "__builtin_expect", "__builtin_unreachable", "__builtin_trap", "__builtin_bit_cast", "__fastfail", "final", "override",
+	"__declspec", "__attribute__", "__int64", "__forceinline", "__cdecl", "__stdcall", "__restrict", "final", "override",
 	"defined", "__VA_ARGS__", "__VA_OPT__", "__has_include", "__has_include_next", "__has_attribute", "__has_cpp_attribute", "__has_builtin", "__has_feature", "_Pragma"
 
 };
@@ -21,6 +22,9 @@ void code::names_start ( name_table& table ) {
 
 	for ( int32_t i = 0; i < KEYWORD_COUNT; i++ )
 		names_intern ( table, names_keywords [ i ] );
+
+	for ( const supplied_function& one : supplied_functions )
+		names_intern ( table, one.name );
 
 }
 

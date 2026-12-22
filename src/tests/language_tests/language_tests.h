@@ -1,0 +1,41 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+
+namespace tests {
+
+	void language_runs ( const char* letters, const char* what, check& report );
+
+	void templates_defined_after_their_declaration ( check& report );
+
+	void atomics_and_built_in_functions_give_known_values ( check& report );
+
+	void references_live_in_fields_and_globals ( check& report );
+
+	void temporaries_are_built_and_destroyed_once ( check& report );
+
+	void returned_locals_are_built_in_place ( check& report );
+
+	void variadic_functions_read_their_arguments ( check& report );
+
+	void globals_are_filled_by_constexpr_functions ( check& report );
+
+	void lambdas_become_function_pointers ( check& report );
+
+	void function_names_stand_for_pointers ( check& report );
+
+	void braced_arguments_choose_overloads ( check& report );
+
+	void overloads_follow_the_ranking_rules ( check& report );
+
+	void declarations_keep_their_scope ( check& report );
+
+	void small_classes_return_as_msvc_returns_them ( check& report );
+
+	void imported_functions_are_called_through_their_slot ( check& report );
+
+	void crowded_loops_keep_their_values ( check& report );
+
+	void language_tests ( suite& into );
+
+}

@@ -9,6 +9,10 @@ void code::scopes_start ( translation& t ) {
 	stock::lookup_clear ( t.symbol_index );
 	scopes_add ( t, scope_kind::NAMESPACE, -1, -1, -1 );
 
+	int32_t list = scopes_declare ( t, ENTITIES_GLOBAL_SCOPE, names_intern ( t.names, "__builtin_va_list" ), symbol_kind::TYPE );
+
+	t.symbols [ list ].type = types_pointer ( t.types, types_builtin ( type_kind::CHAR ) );
+
 }
 
 int32_t code::scopes_add ( translation& t, scope_kind kind, int32_t parent, int32_t name, int32_t entity ) {
@@ -96,6 +100,25 @@ int32_t code::scopes_find ( const translation& t, int32_t from, int32_t name ) {
 
 		if ( found >= 0 )
 			return found;
+
+	}
+
+	return -1;
+
+}
+
+int32_t code::scopes_find_holder ( const translation& t, int32_t from, int32_t name ) {
+
+	for ( int32_t walk = from; walk >= 0; walk = t.scopes [ walk ].parent ) {
+
+		for ( int32_t found = scopes_find_here ( t, walk, name ); found >= 0; found = t.symbols [ found ].next ) {
+
+			symbol_kind kind = t.symbols [ found ].kind;
+
+			if ( kind == symbol_kind::NAMESPACE || kind == symbol_kind::TYPE || kind == symbol_kind::TEMPLATE || kind == symbol_kind::PACK )
+				return found;
+
+		}
 
 	}
 
@@ -613,7 +636,7 @@ bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 
 			const function& old = t.functions [ slots [ s ] ];
 
-			if ( old.name != t.functions [ f ].name || old.type != t.functions [ f ].type || ( old.flags & FUNCTION_CONST ) != ( t.functions [ f ].flags & FUNCTION_CONST ) )
+			if ( old.name != t.functions [ f ].name || old.type != t.functions [ f ].type || ( old.flags & FUNCTION_OBJECT ) != ( t.functions [ f ].flags & FUNCTION_OBJECT ) )
 				continue;
 
 			slots [ s ] = f;
@@ -821,7 +844,7 @@ bool code::scopes_same_slot ( const translation& t, int32_t a, int32_t b ) {
 	const function& one = t.functions [ a ];
 	const function& other = t.functions [ b ];
 
-	return one.name == other.name && one.type == other.type && ( one.flags & FUNCTION_CONST ) == ( other.flags & FUNCTION_CONST );
+	return one.name == other.name && one.type == other.type && ( one.flags & FUNCTION_OBJECT ) == ( other.flags & FUNCTION_OBJECT );
 
 }
 
@@ -947,7 +970,7 @@ void code::scopes_secondary_tables ( translation& t, int32_t record_index ) {
 
 				if ( made.table_vbases [ k ] >= 0 && ( made.user_constructor || made.user_destructor ) && ( t.functions [ f ].flags & ( FUNCTION_DESTRUCTOR | FUNCTION_PURE ) ) == 0 && !reported.has ( f ) ) {
 
-					read_problem ( t, t.functions [ f ].place, "a class with its own constructor or destructor cannot override a function of a virtual base yet: MSVC gives such a class a vtordisp, which Lathe does not make" );
+					read_problem ( t, t.functions [ f ].place, "a class with its own constructor or destructor cannot override a function of a virtual base yet: the Windows class layout needs a hidden offset before that base, which is not made" );
 					reported.push ( f );
 
 				}
@@ -1027,10 +1050,17 @@ bool code::scopes_trivial_return ( const translation& t, int32_t type ) {
 
 	const record& made = t.records [ one.entity ];
 
-	if ( !scopes_plain ( t, type ) )
+	if ( made.size != 1 && made.size != 2 && made.size != 4 && made.size != 8 )
 		return false;
 
-	return made.size == 1 || made.size == 2 || made.size == 4 || made.size == 8;
+	if ( made.provided_constructor || !made.bases.empty ( ) )
+		return false;
+
+	for ( int32_t index : made.fields )
+		if ( t.fields [ index ].access != ENTITIES_PUBLIC )
+			return false;
+
+	return scopes_plain ( t, type );
 
 }
 
@@ -1046,13 +1076,53 @@ bool code::scopes_plain ( const translation& t, int32_t type ) {
 
 	const record& made = t.records [ one.entity ];
 
-	if ( made.user_constructor || made.user_destructor || made.user_copy || !made.bases.empty ( ) || made.vfptr != ENTITIES_NO_VFPTR )
+	if ( made.user_destructor || made.user_copy || made.user_assign || !made.vbases.empty ( ) || made.vfptr != ENTITIES_NO_VFPTR )
 		return false;
 
+	for ( int32_t base : made.bases )
+		if ( !scopes_plain ( t, t.records [ base ].type ) )
+			return false;
+
 	for ( int32_t index : made.fields )
-		if ( !scopes_plain ( t, t.fields [ index ].type ) )
+		if ( scopes_fixed ( t, t.fields [ index ].type ) || !scopes_plain ( t, t.fields [ index ].type ) )
 			return false;
 
 	return true;
+
+}
+
+bool code::scopes_fixed ( const translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	return one.kind == type_kind::ARRAY ? scopes_fixed ( t, one.base ) : types_is_reference ( t.types, type ) || types_is_const ( t.types, type );
+
+}
+
+int32_t code::scopes_fixed_field ( const translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::ARRAY )
+		return scopes_fixed_field ( t, one.base );
+
+	if ( one.kind != type_kind::RECORD || one.entity < 0 || t.records [ one.entity ].user_assign )
+		return -1;
+
+	const record& made = t.records [ one.entity ];
+
+	for ( int32_t index : made.fields )
+		if ( scopes_fixed ( t, t.fields [ index ].type ) )
+			return index;
+
+	int32_t found = -1;
+
+	for ( int32_t i = 0; i < made.bases.count ( ) && found < 0; i++ )
+		found = scopes_fixed_field ( t, t.records [ made.bases [ i ] ].type );
+
+	for ( int32_t i = 0; i < made.fields.count ( ) && found < 0; i++ )
+		found = scopes_fixed_field ( t, t.fields [ made.fields [ i ] ].type );
+
+	return found;
 
 }

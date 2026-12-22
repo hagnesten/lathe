@@ -78,6 +78,8 @@ void code::allocate_access_of ( const machine_instruction& one, allocate_access&
 		case machine_op::MOVD:
 		case machine_op::IMUL3:
 		case machine_op::SETCC:
+		case machine_op::BSR:
+		case machine_op::BSF:
 
 			source ( one.b );
 			target ( one.a, false );
@@ -157,6 +159,7 @@ void code::allocate_access_of ( const machine_instruction& one, allocate_access&
 
 		case machine_op::NEG:
 		case machine_op::NOT:
+		case machine_op::BSWAP:
 
 			target ( one.a, true );
 
@@ -170,6 +173,8 @@ void code::allocate_access_of ( const machine_instruction& one, allocate_access&
 
 		case machine_op::IDIV:
 		case machine_op::DIV:
+		case machine_op::MUL_WIDE:
+		case machine_op::IMUL_WIDE:
 		case machine_op::CALL:
 
 			source ( one.a );
@@ -714,9 +719,24 @@ bool code::allocate_map ( allocate_state& s, machine_operand& operand, bool read
 		if ( operand.reg >= 0 && !place ( operand.reg, true, false, 8 ) )
 			return false;
 
+		int32_t held = next_integer;
+
 		if ( operand.index >= 0 && !place ( operand.index, true, false, 8 ) )
 			return false;
 
+		if ( held > 0 && next_integer > held ) {
+
+			machine_instruction sum;
+
+			sum.op = machine_op::LEA;
+			sum.size = 8;
+			sum.a = machine_register ( operand.reg, 8 );
+			sum.b = operand;
+			before.push ( sum );
+			operand = machine_memory ( operand.reg, 0, operand.size );
+			next_integer = held;
+
+		}
 	}
 
 	return true;
@@ -762,14 +782,18 @@ bool code::allocate_rewrite ( allocate_state& s, stock::writer& why ) {
 
 			bool same = given.a.kind == machine_kind::REGISTER && given.b.kind == machine_kind::REGISTER && given.a.reg == given.b.reg && machine_is_virtual ( given.a.reg );
 
+			bool ahead = given.b.kind == machine_kind::MEMORY;
+
+			if ( ahead && !allocate_map ( s, one.b, false, false, next_integer, next_float, before, after, why ) )
+				return false;
+
 			if ( !allocate_map ( s, one.a, a_read || same, a_write, next_integer, next_float, before, after, why ) )
 				return false;
 
 			if ( same )
 				one.b.reg = one.a.reg;
-			else if ( !allocate_map ( s, one.b, b_read, false, next_integer, next_float, before, after, why ) )
+			else if ( !ahead && !allocate_map ( s, one.b, b_read, false, next_integer, next_float, before, after, why ) )
 				return false;
-
 			if ( one.op == machine_op::COPY && one.a.kind == machine_kind::REGISTER && one.b.kind == machine_kind::REGISTER && one.a.reg == one.b.reg && before.empty ( ) && after.empty ( ) )
 				continue;
 

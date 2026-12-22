@@ -16,6 +16,63 @@ int64_t code::optimize_wrap ( ir_type type, int64_t number ) {
 
 }
 
+int64_t code::optimize_high ( bool is_signed, int64_t left, int64_t right ) {
+
+	uint64_t a = static_cast < uint64_t > ( left );
+	uint64_t b = static_cast < uint64_t > ( right );
+	uint64_t a_low = a & 0xFFFFFFFFull;
+	uint64_t b_low = b & 0xFFFFFFFFull;
+	uint64_t middle = ( a >> 32 ) * b_low + ( ( a_low * b_low ) >> 32 );
+	uint64_t other = a_low * ( b >> 32 ) + ( middle & 0xFFFFFFFFull );
+	uint64_t high = ( a >> 32 ) * ( b >> 32 ) + ( middle >> 32 ) + ( other >> 32 );
+
+	if ( is_signed && left < 0 )
+		high -= b;
+
+	if ( is_signed && right < 0 )
+		high -= a;
+
+	return static_cast < int64_t > ( high );
+
+}
+
+bool code::optimize_count ( ir_op op, ir_type type, int64_t given, int64_t& result ) {
+
+	int32_t width = ir_size ( type ) * 8;
+	uint64_t value = width == 64 ? static_cast < uint64_t > ( given ) : static_cast < uint32_t > ( given );
+	uint64_t made = 0;
+
+	if ( op == ir_op::COUNT_LEADING || op == ir_op::COUNT_TRAILING ) {
+
+		if ( value == 0 )
+			return false;
+
+		result = 0;
+
+		while ( ( ( value >> ( op == ir_op::COUNT_LEADING ? width - 1 - result : result ) ) & 1 ) == 0 )
+			result++;
+
+		return true;
+
+	}
+
+	for ( int32_t i = 0; i < width; i++ ) {
+
+		uint64_t bit = ( value >> i ) & 1;
+
+		if ( op == ir_op::COUNT_ONES )
+			made += bit;
+		else
+			made |= bit << ( op == ir_op::REVERSE_BYTES ? width - 8 - ( i & ~7 ) + ( i & 7 ) : width - 1 - i );
+
+	}
+
+	result = optimize_wrap ( type, static_cast < int64_t > ( made ) );
+
+	return true;
+
+}
+
 double code::optimize_real ( ir_type type, int64_t bits ) {
 
 	if ( type == ir_type::F32 ) {
@@ -336,6 +393,33 @@ bool code::optimize_fold_one ( ir_function& into, int32_t value, int32_t& replac
 			replacement = optimize_make_constant ( into, type, type == ir_type::F32 ? optimize_bits ( type, static_cast < double > ( __builtin_sqrtf ( static_cast < float > ( optimize_real ( type, a ) ) ) ) ) : optimize_bits ( type, __builtin_sqrt ( optimize_real ( type, a ) ) ) );
 
 			return true;
+
+		case ir_op::MUL_HIGH_S:
+		case ir_op::MUL_HIGH_U:
+
+			if ( !ka || !kb )
+				return false;
+
+			replacement = optimize_make_constant ( into, type, optimize_high ( one.op == ir_op::MUL_HIGH_S, a, b ) );
+
+			return true;
+
+		case ir_op::COUNT_LEADING:
+		case ir_op::COUNT_TRAILING:
+		case ir_op::COUNT_ONES:
+		case ir_op::REVERSE_BYTES:
+		case ir_op::REVERSE_BITS: {
+
+			int64_t counted = 0;
+
+			if ( !ka || !optimize_count ( one.op, type, a, counted ) )
+				return false;
+
+			replacement = optimize_make_constant ( into, type, counted );
+
+			return true;
+
+		}
 
 		case ir_op::EXTEND_S:
 		case ir_op::EXTEND_U:

@@ -36,12 +36,14 @@ namespace code {
 		operand_kind kind = operand_kind::NONE;
 		bool lvalue = false;
 		bool condition = false;
+		bool fresh = false;
 		int32_t type = 0;
 		int32_t value = -1;
 		int64_t number = 0;
 		double real = 0.0;
 		int32_t global = -1;
 		int32_t symbol = -1;
+		int32_t name = -1;
 		int32_t object = -1;
 		int32_t object_type = 0;
 		int32_t explicit_first = 0;
@@ -57,11 +59,20 @@ namespace code {
 
 	};
 
+	struct pack_expansion {
+
+		stock::list < int32_t > symbols;
+		int32_t length = 0;
+		bool placeholder = false;
+
+	};
+
 	struct cleanup_entry {
 
 		int32_t address = -1;
 		int32_t type = 0;
 		int32_t scope = -1;
+		int32_t flag = -1;
 		bool part = false;
 
 	};
@@ -81,6 +92,16 @@ namespace code {
 		int32_t name = -1;
 		int32_t block = -1;
 		stock::list < cleanup_entry > live;
+
+	};
+
+	struct return_site {
+
+		int32_t variable = -1;
+		int32_t home = -1;
+		int32_t scope = -1;
+		int32_t seen = 0;
+		int32_t choice = -1;
 
 	};
 
@@ -104,7 +125,8 @@ namespace code {
 		int64_t this_field = -1;
 		int32_t outer_this_type = 0;
 		bool copies_this = false;
-		int32_t returns = 0;
+		int32_t uncertain = 0;
+		stock::list < return_site > sites;
 		stock::list < int32_t > captured;
 		stock::list < label_entry > labels;
 		stock::list < pending_goto > gotos;

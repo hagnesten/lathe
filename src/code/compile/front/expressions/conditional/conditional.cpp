@@ -1,0 +1,259 @@
+#include "code/compile/front/expressions/conditional/conditional.h"
+#include "code/compile/front/expressions/casts/casts.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/calls/calls.h"
+#include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/lower/lower.h"
+#include "code/compile/front/overloads/overloads.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/types/types.h"
+
+code::operand code::expressions_conditional ( translation& t ) {
+
+	operand condition = expressions_binary ( t, 3 );
+
+	if ( !read_mark ( t, "?" ) )
+		return condition;
+
+	int32_t place = t.at;
+	int32_t value = -1;
+	int32_t known = -1;
+
+	t.at++;
+
+	if ( !convert_condition ( t, condition, place, value, known ) )
+		return expressions_bad ( );
+
+	if ( known >= 0 )
+		return expressions_chosen ( t, known == 1, place );
+
+	int32_t yes_block = lower_block ( t );
+	int32_t no_block = lower_block ( t );
+	int32_t done = lower_block ( t );
+	bool angle = t.in_angle;
+
+	lower_branch ( t, value, yes_block, no_block );
+	lower_enter ( t, yes_block );
+	expressions_uncertain ( t, 1 );
+	t.in_angle = false;
+
+	operand yes = expressions_parse ( t );
+	int32_t yes_end = lower_here ( t );
+
+	t.in_angle = angle;
+	read_expect ( t, ":" );
+	lower_enter ( t, no_block );
+
+	operand no = expressions_assignment ( t );
+	int32_t type = expressions_shared_type ( t, yes, no, place );
+
+	if ( type == 0 ) {
+
+		expressions_uncertain ( t, -1 );
+
+		return expressions_bad ( );
+
+	}
+
+	bool object = expressions_share_object ( t, yes, no, type );
+	int32_t no_value = expressions_side ( t, no, type, object, place );
+	int32_t no_end = lower_here ( t );
+
+	lower_jump ( t, done );
+	lower_enter ( t, yes_end );
+
+	int32_t yes_value = expressions_side ( t, yes, type, object, place );
+
+	yes_end = lower_here ( t );
+	lower_jump ( t, done );
+	lower_enter ( t, done );
+	expressions_uncertain ( t, -1 );
+
+	bool in_memory = object || types_is_record ( t.types, type );
+	operand made;
+
+	made.type = object ? type : types_unqualified ( t.types, type );
+
+	if ( types_kind ( t.types, type ) == type_kind::VOID )
+		return made;
+
+	made.kind = in_memory ? operand_kind::ADDRESS : operand_kind::VALUE;
+	made.lvalue = object;
+	made.fresh = in_memory && !object;
+	made.value = lower_phi ( t, in_memory ? ir_type::I64 : lower_type ( t, type ) );
+	lower_phi_add ( t, made.value, yes_end, yes_value );
+	lower_phi_add ( t, made.value, no_end, no_value );
+
+	if ( made.fresh )
+		cleanup_temporary ( t, made.value, made.type );
+
+	return made;
+
+}
+
+code::operand code::expressions_chosen ( translation& t, bool first, int32_t place ) {
+
+	bool discard = t.discard;
+	bool angle = t.in_angle;
+
+	t.discard = discard || !first;
+	t.in_angle = false;
+
+	operand yes = expressions_parse ( t );
+
+	t.in_angle = angle;
+	read_expect ( t, ":" );
+	t.discard = discard || first;
+
+	operand no = expressions_assignment ( t );
+
+	t.discard = discard;
+
+	const operand& chosen = first ? yes : no;
+	int32_t type = expressions_shared_type ( t, yes, no, place );
+
+	if ( type == 0 )
+		return expressions_bad ( );
+
+	if ( expressions_share_object ( t, yes, no, type ) || convert_same_unqualified ( t, chosen.type, type ) )
+		return chosen;
+
+	if ( !types_is_record ( t.types, type ) )
+		return convert_to ( t, chosen, type, place, false );
+
+	operand made = expressions_temporary ( t, type, place );
+	init_place at;
+
+	at.address = made.value;
+	initialize_from ( t, at, type, chosen, place );
+
+	return made;
+
+}
+
+void code::expressions_uncertain ( translation& t, int32_t step ) {
+
+	if ( t.emit >= 0 )
+		t.emissions [ t.emit ].uncertain += step;
+
+}
+
+int32_t code::expressions_shared_type ( translation& t, const operand& yes, const operand& no, int32_t place ) {
+
+	if ( expressions_is_bad ( yes ) || expressions_is_bad ( no ) )
+		return 0;
+
+	int32_t shared = 0;
+
+	if ( convert_same_unqualified ( t, yes.type, no.type ) && yes.kind != operand_kind::OVERLOADS && no.kind != operand_kind::OVERLOADS && ( types_kind ( t.types, yes.type ) != type_kind::ARRAY || ( yes.lvalue && no.lvalue ) ) )
+		return types_qualified ( t.types, types_unqualified ( t.types, yes.type ), types_qualifiers ( t.types, yes.type ) | types_qualifiers ( t.types, no.type ) );
+
+	if ( types_is_record ( t.types, yes.type ) || types_is_record ( t.types, no.type ) ) {
+
+		bool to_yes = overloads_fit ( t, no, types_unqualified ( t.types, yes.type ) ).rank != CONVERT_NONE;
+		bool to_no = overloads_fit ( t, yes, types_unqualified ( t.types, no.type ) ).rank != CONVERT_NONE;
+
+		if ( to_yes != to_no )
+			shared = types_unqualified ( t.types, to_yes ? yes.type : no.type );
+
+	} else {
+
+		bool discard = t.discard;
+
+		t.discard = true;
+		shared = expressions_shared_scalar ( t, convert_value ( t, yes ), convert_value ( t, no ) );
+		t.discard = discard;
+
+	}
+
+	if ( shared != 0 )
+		return shared;
+
+	stock::writer message;
+
+	message.add ( "the two sides of ?: have types that do not mix: " );
+	overloads_write_arguments ( t, &yes, 1, message );
+	message.add ( " and " );
+	overloads_write_arguments ( t, &no, 1, message );
+	read_problem ( t, place, message );
+
+	return 0;
+
+}
+
+int32_t code::expressions_shared_scalar ( translation& t, const operand& yes, const operand& no ) {
+
+	bool yes_pointer = yes.kind != operand_kind::OVERLOADS && types_is_pointer ( t.types, yes.type );
+	bool no_pointer = no.kind != operand_kind::OVERLOADS && types_is_pointer ( t.types, no.type );
+
+	if ( yes_pointer && no_pointer )
+		return expressions_shared_pointer ( t, yes.type, no.type );
+
+	if ( yes_pointer )
+		return convert_standard_rank ( t, no, yes.type ) != CONVERT_NONE ? types_unqualified ( t.types, yes.type ) : 0;
+
+	if ( no_pointer )
+		return convert_standard_rank ( t, yes, no.type ) != CONVERT_NONE ? types_unqualified ( t.types, no.type ) : 0;
+
+	if ( yes.kind == operand_kind::OVERLOADS || no.kind == operand_kind::OVERLOADS || !convert_counts ( t, yes.type ) || !convert_counts ( t, no.type ) )
+		return 0;
+
+	return convert_common ( t, yes.type, no.type );
+
+}
+
+int32_t code::expressions_shared_pointer ( translation& t, int32_t yes, int32_t no ) {
+
+	int32_t yes_to = types_at ( t.types, yes ).base;
+	int32_t no_to = types_at ( t.types, no ).base;
+	uint8_t qualifiers = types_qualifiers ( t.types, yes_to ) | types_qualifiers ( t.types, no_to );
+	int64_t offset = 0;
+	int32_t shared = 0;
+
+	if ( convert_same_unqualified ( t, yes_to, no_to ) || types_kind ( t.types, yes_to ) == type_kind::VOID || convert_base_offset ( t, no_to, yes_to, false, offset ) )
+		shared = yes_to;
+	else if ( types_kind ( t.types, no_to ) == type_kind::VOID || convert_base_offset ( t, yes_to, no_to, false, offset ) )
+		shared = no_to;
+	else
+		return 0;
+
+	return types_pointer ( t.types, types_qualified ( t.types, types_unqualified ( t.types, shared ), qualifiers ) );
+
+}
+
+bool code::expressions_share_object ( translation& t, const operand& yes, const operand& no, int32_t type ) {
+
+	return yes.lvalue && no.lvalue && yes.kind == operand_kind::ADDRESS && no.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, yes.type, type ) && convert_same_unqualified ( t, no.type, type );
+
+}
+
+int32_t code::expressions_side ( translation& t, const operand& given, int32_t type, bool object, int32_t place ) {
+
+	if ( object )
+		return given.value;
+
+	if ( types_kind ( t.types, type ) == type_kind::VOID )
+		return -1;
+
+	if ( !types_is_record ( t.types, type ) )
+		return convert_materialize ( t, convert_to ( t, given, type, place, false ) );
+
+	operand made = given;
+
+	if ( !given.fresh || !convert_same_unqualified ( t, given.type, type ) ) {
+
+		init_place at;
+
+		made = expressions_temporary ( t, type, place );
+		at.address = made.value;
+		initialize_from ( t, at, type, given, place );
+
+	}
+
+	cleanup_release ( t, made.value );
+
+	return made.value;
+
+}

@@ -20,6 +20,10 @@ namespace code {
 
 	int32_t optimize_make_constant ( ir_function& into, ir_type type, int64_t number );
 
+	int64_t optimize_high ( bool is_signed, int64_t left, int64_t right );
+
+	bool optimize_count ( ir_op op, ir_type type, int64_t given, int64_t& result );
+
 	int64_t optimize_wrap ( ir_type type, int64_t number );
 
 	double optimize_real ( ir_type type, int64_t bits );

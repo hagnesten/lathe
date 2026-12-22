@@ -10,6 +10,8 @@ namespace code {
 
 	int32_t declarations_deduce ( translation& t, int32_t declared, bool constant );
 
+	bool declarations_same_but_length ( const translation& t, int32_t before, int32_t now );
+
 	void declarations_global ( translation& t, const specifiers& given, declarator& named );
 
 }

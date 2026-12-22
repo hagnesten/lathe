@@ -3,7 +3,12 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/statements/bodies/bodies.h"
+#include "code/compile/front/expressions/conditional/conditional.h"
+#include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/names/names.h"
+#include "code/compile/front/scopes/scopes.h"
 #include "code/compile/middle/optimize/optimize.h"
+#include "stock/memory/bytes/bytes.h"
 
 bool code::constants_prepare ( void* context, int32_t symbol ) {
 
@@ -122,6 +127,149 @@ bool code::constants_call ( translation& t, int32_t function_index, const stock:
 		out = convert_constant ( result, convert_wrap ( t, made.bits, result ) );
 
 	out.place = place;
+
+	return true;
+
+}
+
+void code::constants_open ( translation& t, int32_t place, constant_trial& out ) {
+
+	int32_t address = types_pointer ( t.types, types_builtin ( type_kind::VOID ) );
+	int32_t type = types_function ( t.types, types_builtin ( type_kind::VOID ), &address, 1, false );
+	int32_t name = names_intern ( t.names, "(constant)" );
+
+	out.function = t.functions.count ( );
+	out.previous = t.emit;
+	out.current = t.current;
+	out.discard = t.discard;
+
+	function& made = t.functions.emplace ( );
+
+	made.name = name;
+	made.scope = ENTITIES_GLOBAL_SCOPE;
+	made.context = t.current;
+	made.type = type;
+	made.flags = FUNCTION_INTERNAL;
+	made.place = place;
+	made.emitted = true;
+	t.discard = false;
+	statements_begin ( t, out.function, -1 );
+	out.address = ir_parameter ( t.module.functions [ t.emissions [ t.emit ].ir ], 0 );
+
+}
+
+bool code::constants_close ( translation& t, const constant_trial& given, int32_t symbol, ir_symbol& out ) {
+
+	int32_t ir = t.emissions [ t.emit ].ir;
+	int32_t entry = t.functions [ given.function ].symbol;
+
+	statements_end ( t );
+	t.emit = given.previous;
+	t.current = given.current;
+	t.discard = given.discard;
+
+	evaluate_state state;
+	evaluate_value address;
+	evaluate_value unused;
+
+	state.module = &t.module;
+	state.prepare = constants_prepare;
+	state.context = &t;
+	address.region = evaluate_region_add ( state, out.size, true );
+
+	if ( symbol >= 0 ) {
+
+		state.symbol_regions.fill ( t.module.symbols.count ( ), -1 );
+		state.symbol_regions [ symbol ] = address.region;
+
+	}
+
+	bool fine = evaluate_function ( state, ir, &address, 1, unused ) && constants_keep ( state, address.region, out );
+
+	if ( !fine )
+		t.evaluated_why = stock::text ( state.why.get ( ), state.why.size ( ) );
+
+	t.module.functions [ ir ] = ir_function ( );
+	t.module.symbols [ entry ].defined = false;
+	t.module.symbols [ entry ].function = -1;
+
+	return fine;
+
+}
+
+bool code::constants_keep ( evaluate_state& from, int32_t region, ir_symbol& out ) {
+
+	const evaluate_region& made = from.regions [ region ];
+
+	out.bytes = made.bytes;
+	out.relocations.clear ( );
+
+	for ( int32_t i = 0; i < made.tag_offsets.count ( ); i++ ) {
+
+		int32_t aimed = made.tag_regions [ i ];
+		ir_relocation& moved = out.relocations.emplace ( );
+		uint8_t* bytes = out.bytes.data ( ) + made.tag_offsets [ i ];
+
+		moved.offset = made.tag_offsets [ i ];
+		moved.symbol = aimed <= -2 ? -2 - aimed : from.symbol_regions.find ( aimed );
+
+		if ( moved.symbol < 0 )
+			return evaluate_fail ( from, "keeps the address of something that ends with the evaluation" );
+
+		stock::bytes_copy ( &moved.addend, bytes, 8 );
+		stock::bytes_zero ( bytes, 8 );
+
+	}
+
+	return true;
+
+}
+
+bool code::constants_value ( translation& t, int32_t start, operand& out ) {
+
+	constant_trial trial;
+	ir_symbol made;
+
+	t.at = start;
+	constants_open ( t, start, trial );
+
+	operand value = convert_value ( t, expressions_conditional ( t ) );
+
+	made.size = scopes_size ( t, value.type );
+	lower_store ( t, trial.address, convert_materialize ( t, value ) );
+
+	if ( !constants_close ( t, trial, -1, made ) )
+		return false;
+
+	int64_t bits = 0;
+
+	stock::bytes_copy ( &bits, made.bytes.data ( ), made.size );
+	out = convert_constant ( value.type, convert_wrap ( t, bits, value.type ) );
+	out.place = start;
+
+	return true;
+
+}
+
+bool code::constants_global ( translation& t, int32_t symbol, int32_t type, int32_t start, int32_t place ) {
+
+	constant_trial trial;
+	ir_symbol made;
+	init_place at;
+
+	t.at = start;
+	constants_open ( t, place, trial );
+	at.address = trial.address;
+	made.size = scopes_size ( t, type );
+	initialize_zero ( t, at, made.size );
+	initialize_local ( t, at.address, type, place );
+	t.emissions [ t.emit ].cleanups.clear ( );
+
+	if ( !constants_close ( t, trial, symbol, made ) )
+		return false;
+
+	t.module.symbols [ symbol ].bytes = stock::move ( made.bytes );
+	t.module.symbols [ symbol ].relocations = stock::move ( made.relocations );
 
 	return true;
 

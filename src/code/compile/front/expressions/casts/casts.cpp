@@ -1,6 +1,7 @@
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
@@ -28,38 +29,78 @@ code::operand code::expressions_cast ( translation& t, int32_t type, const opera
 
 		}
 
+		int32_t referred = target.base;
+		bool related = how == EXPRESSIONS_STATIC || how == EXPRESSIONS_STYLE_C;
 		operand made = value;
+		int64_t offset = 0;
 
-		if ( how == EXPRESSIONS_STATIC && !convert_same_unqualified ( t, value.type, target.base ) ) {
+		made.lvalue = target.kind == type_kind::REFERENCE;
+		made.fresh = false;
 
-			read_problem ( t, place, "static_cast to a reference needs the same type" );
+		if ( !related || convert_same_unqualified ( t, value.type, referred ) ) {
 
-			return expressions_bad ( );
+			made.type = referred;
+
+			return made;
 
 		}
 
-		made.type = target.base;
-		made.lvalue = true;
+		if ( convert_base_offset ( t, value.type, referred, true, offset ) ) {
 
-		return made;
+			if ( convert_virtual_path ( t, referred, value.type ) ) {
+
+				read_problem ( t, place, "a cast cannot go down from a virtual base, whose place in the object is only known at run time" );
+
+				return expressions_bad ( );
+
+			}
+
+			made.value = convert_base_offset ( t, value.type, referred, false, offset ) ? convert_base_address ( t, value.value, value.type, referred ) : lower_offset ( t, value.value, offset );
+			made.global = -1;
+			made.type = referred;
+
+			return made;
+
+		}
+
+		if ( how == EXPRESSIONS_STYLE_C ) {
+
+			made.type = referred;
+
+			return made;
+
+		}
+
+		read_problem ( t, place, "static_cast to a reference needs the same type, a base or a derived class" );
+
+		return expressions_bad ( );
 
 	}
 
 	if ( target.kind == type_kind::RECORD ) {
 
-		if ( !convert_same_unqualified ( t, value.type, type ) ) {
+		operand made = expressions_temporary ( t, type, place );
 
-			read_problem ( t, place, "a class can only be cast from its own type" );
+		if ( expressions_is_bad ( made ) )
+			return made;
 
-			return expressions_bad ( );
+		init_place at;
+
+		at.address = made.value;
+
+		if ( initialize_constructors ( t, type ) < 0 ) {
+
+			initialize_from ( t, at, made.type, value, place );
+
+			return made;
 
 		}
 
-		operand made = value;
+		stock::list < operand > arguments;
 
-		made.lvalue = false;
+		arguments.push ( value );
 
-		return made;
+		return initialize_construct ( t, made.value, made.type, arguments, false, place ) ? made : expressions_bad ( );
 
 	}
 
@@ -127,6 +168,7 @@ code::operand code::expressions_temporary ( translation& t, int32_t type, int32_
 	made.type = types_unqualified ( t.types, type );
 	made.value = lower_slot ( t, size, scopes_align ( t, type ) );
 	made.place = place;
+	made.fresh = true;
 	cleanup_temporary ( t, made.value, made.type );
 
 	return made;
@@ -142,7 +184,7 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t type, 
 			t.at++;
 
 			if ( read_take_mark ( t, "}" ) )
-				return convert_to ( t, convert_constant ( types_builtin ( type_kind::INT ), 0 ), type, place, true );
+				return convert_zero ( t, type );
 
 			operand value = expressions_assignment ( t );
 
@@ -161,7 +203,7 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t type, 
 		init_place at;
 
 		at.address = made.value;
-		initialize_braced ( t, at, made.type, place );
+		aggregates_braced ( t, at, made.type, place );
 
 		return made;
 
@@ -174,14 +216,8 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t type, 
 
 	if ( arguments.empty ( ) ) {
 
-		if ( types_is_scalar ( t.types, type ) ) {
-
-			if ( types_is_floating ( t.types, type ) )
-				return convert_real ( types_unqualified ( t.types, type ), 0.0 );
-
-			return convert_to ( t, convert_constant ( types_builtin ( type_kind::INT ), 0 ), type, place, true );
-
-		}
+		if ( types_is_scalar ( t.types, type ) )
+			return convert_zero ( t, type );
 
 		operand made = expressions_temporary ( t, type, place );
 

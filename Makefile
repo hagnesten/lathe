@@ -72,6 +72,7 @@ SOURCES = \
 	src/code/compile/back/machine/machine.cpp \
 	src/code/compile/back/select/select.cpp \
 	src/code/compile/command/command.cpp \
+	src/code/compile/front/aggregates/aggregates.cpp \
 	src/code/compile/front/bases/bases.cpp \
 	src/code/compile/front/calls/calls.cpp \
 	src/code/compile/front/cleanup/cleanup.cpp \
@@ -93,12 +94,16 @@ SOURCES = \
 	src/code/compile/front/expand/expand.cpp \
 	src/code/compile/front/expressions/access/access.cpp \
 	src/code/compile/front/expressions/arithmetic/arithmetic.cpp \
+	src/code/compile/front/expressions/atomics/atomics.cpp \
 	src/code/compile/front/expressions/builtins/builtins.cpp \
 	src/code/compile/front/expressions/casts/casts.cpp \
+	src/code/compile/front/expressions/checked/checked.cpp \
+	src/code/compile/front/expressions/conditional/conditional.cpp \
 	src/code/compile/front/expressions/lambdas/lambdas.cpp \
 	src/code/compile/front/expressions/packs/packs.cpp \
 	src/code/compile/front/expressions/parse/parse.cpp \
 	src/code/compile/front/expressions/primary/primary.cpp \
+	src/code/compile/front/expressions/rest/rest.cpp \
 	src/code/compile/front/expressions/unary/unary.cpp \
 	src/code/compile/front/expressions/values/values.cpp \
 	src/code/compile/front/initialize/initialize.cpp \
@@ -106,6 +111,8 @@ SOURCES = \
 	src/code/compile/front/lower/lower.cpp \
 	src/code/compile/front/mangle/mangle.cpp \
 	src/code/compile/front/names/names.cpp \
+	src/code/compile/front/ordering/ordering.cpp \
+	src/code/compile/front/overloads/overloads.cpp \
 	src/code/compile/front/qualify/qualify.cpp \
 	src/code/compile/front/reader/reader.cpp \
 	src/code/compile/front/rtti/rtti.cpp \
@@ -118,6 +125,7 @@ SOURCES = \
 	src/code/compile/front/statements/locals/locals.cpp \
 	src/code/compile/front/statements/loops/loops.cpp \
 	src/code/compile/front/statics/statics.cpp \
+	src/code/compile/front/supplied/supplied.cpp \
 	src/code/compile/front/templates/templates.cpp \
 	src/code/compile/front/translate/translate.cpp \
 	src/code/compile/front/types/types.cpp \
@@ -651,6 +659,7 @@ SOURCES = \
 	src/tests/keeping_tests/keeping_tests.cpp \
 	src/tests/keying_tests/keying_tests.cpp \
 	src/tests/keysyms_tests/keysyms_tests.cpp \
+	src/tests/language_tests/language_tests.cpp \
 	src/tests/layering_tests/layering_tests.cpp \
 	src/tests/layouts_tests/layouts_tests.cpp \
 	src/tests/ldtk_tests/ldtk_tests.cpp \
@@ -960,6 +969,7 @@ HEADERS = \
 	src/code/compile/back/machine/machine.h \
 	src/code/compile/back/select/select.h \
 	src/code/compile/command/command.h \
+	src/code/compile/front/aggregates/aggregates.h \
 	src/code/compile/front/bases/bases.h \
 	src/code/compile/front/calls/calls.h \
 	src/code/compile/front/cleanup/cleanup.h \
@@ -982,12 +992,16 @@ HEADERS = \
 	src/code/compile/front/expand/expand.h \
 	src/code/compile/front/expressions/access/access.h \
 	src/code/compile/front/expressions/arithmetic/arithmetic.h \
+	src/code/compile/front/expressions/atomics/atomics.h \
 	src/code/compile/front/expressions/builtins/builtins.h \
 	src/code/compile/front/expressions/casts/casts.h \
+	src/code/compile/front/expressions/checked/checked.h \
+	src/code/compile/front/expressions/conditional/conditional.h \
 	src/code/compile/front/expressions/lambdas/lambdas.h \
 	src/code/compile/front/expressions/packs/packs.h \
 	src/code/compile/front/expressions/parse/parse.h \
 	src/code/compile/front/expressions/primary/primary.h \
+	src/code/compile/front/expressions/rest/rest.h \
 	src/code/compile/front/expressions/unary/unary.h \
 	src/code/compile/front/expressions/values/values.h \
 	src/code/compile/front/initialize/initialize.h \
@@ -995,6 +1009,8 @@ HEADERS = \
 	src/code/compile/front/lower/lower.h \
 	src/code/compile/front/mangle/mangle.h \
 	src/code/compile/front/names/names.h \
+	src/code/compile/front/ordering/ordering.h \
+	src/code/compile/front/overloads/overloads.h \
 	src/code/compile/front/qualify/qualify.h \
 	src/code/compile/front/reader/reader.h \
 	src/code/compile/front/rtti/rtti.h \
@@ -1007,6 +1023,7 @@ HEADERS = \
 	src/code/compile/front/statements/locals/locals.h \
 	src/code/compile/front/statements/loops/loops.h \
 	src/code/compile/front/statics/statics.h \
+	src/code/compile/front/supplied/supplied.h \
 	src/code/compile/front/templates/templates.h \
 	src/code/compile/front/translate/translate.h \
 	src/code/compile/front/types/types.h \
@@ -1566,6 +1583,7 @@ HEADERS = \
 	src/tests/keeping_tests/keeping_tests.h \
 	src/tests/keying_tests/keying_tests.h \
 	src/tests/keysyms_tests/keysyms_tests.h \
+	src/tests/language_tests/language_tests.h \
 	src/tests/layering_tests/layering_tests.h \
 	src/tests/layouts_tests/layouts_tests.h \
 	src/tests/ldtk_tests/ldtk_tests.h \

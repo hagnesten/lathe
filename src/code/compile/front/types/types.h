@@ -138,6 +138,8 @@ namespace code {
 
 	type_kind types_kind ( const type_table& table, int32_t type );
 
+	uint8_t types_qualifiers ( const type_table& table, int32_t type );
+
 	bool types_is_const ( const type_table& table, int32_t type );
 
 	bool types_is_integer ( const type_table& table, int32_t type );

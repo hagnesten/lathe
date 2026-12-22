@@ -48,8 +48,15 @@ bool code::evaluate_symbol ( evaluate_state& s, int32_t symbol, evaluate_value& 
 
 		const ir_symbol& one = s.module->symbols [ symbol ];
 
-		if ( !one.defined || one.kind != ir_symbol_kind::READ_ONLY )
-			return evaluate_fail ( s, "reads a global that is not a constant" );
+		if ( !one.defined || one.kind != ir_symbol_kind::READ_ONLY ) {
+
+			out.region = evaluate_region_add ( s, 0, false );
+			s.regions [ out.region ].readable = false;
+			s.symbol_regions [ symbol ] = out.region;
+
+			return true;
+
+		}
 
 		int64_t size = one.size > one.bytes.count ( ) ? one.size : one.bytes.count ( );
 		int32_t region = evaluate_region_add ( s, size, false );
@@ -79,18 +86,8 @@ bool code::evaluate_symbol ( evaluate_state& s, int32_t symbol, evaluate_value& 
 
 			}
 
-			stock::writer kept;
-
-			kept.add ( s.why.get ( ), s.why.size ( ) );
-
-			if ( !evaluate_symbol ( s, moved.symbol, target ) ) {
-
-				s.why.clear ( );
-				s.why.add ( kept.get ( ), kept.size ( ) );
-
-				continue;
-
-			}
+			if ( !evaluate_symbol ( s, moved.symbol, target ) )
+				return false;
 
 			s.regions [ region ].tag_offsets.push ( moved.offset );
 			s.regions [ region ].tag_regions.push ( target.region );
@@ -110,11 +107,11 @@ bool code::evaluate_symbol ( evaluate_state& s, int32_t symbol, evaluate_value& 
 
 bool code::evaluate_reach ( evaluate_state& s, const evaluate_value& address, int64_t size, bool writing ) {
 
-	if ( address.region == EVALUATE_UNREADABLE )
-		return evaluate_fail ( s, writing ? "changes a global" : "reads a global that is not a constant" );
-
-	if ( address.region < 0 || address.region >= s.regions.count ( ) )
+	if ( address.region < 0 )
 		return evaluate_fail ( s, address.bits == 0 && address.function < 0 ? "reads or writes through a null pointer" : "reads or writes memory that is not an object" );
+
+	if ( !s.regions [ address.region ].readable )
+		return evaluate_fail ( s, writing ? "changes a global" : "reads a global that is not a constant" );
 
 	if ( address.bits < 0 || address.bits + size > s.regions [ address.region ].bytes.count ( ) )
 		return evaluate_fail ( s, "reads or writes outside an object" );
@@ -256,22 +253,22 @@ bool code::evaluate_copy ( evaluate_state& s, const evaluate_value& to, const ev
 bool code::evaluate_arithmetic ( evaluate_state& s, const ir_instruction& one, ir_type operand, const evaluate_value& a, const evaluate_value& b, evaluate_value& out ) {
 
 	ir_type type = one.type;
-	bool pointers = a.region != -1 || b.region != -1 || a.function >= 0 || b.function >= 0;
+	bool pointers = a.region >= 0 || b.region >= 0 || a.function >= 0 || b.function >= 0;
 
 	out = evaluate_value ( );
 
 	if ( pointers ) {
 
-		if ( one.op == ir_op::ADD && ( a.region == -1 || b.region == -1 ) && a.function < 0 && b.function < 0 ) {
+		if ( one.op == ir_op::ADD && ( a.region < 0 || b.region < 0 ) && a.function < 0 && b.function < 0 ) {
 
-			out.region = a.region != -1 ? a.region : b.region;
+			out.region = a.region >= 0 ? a.region : b.region;
 			out.bits = a.bits + b.bits;
 
 			return true;
 
 		}
 
-		if ( one.op == ir_op::SUB && a.region != -1 && b.region == -1 && b.function < 0 ) {
+		if ( one.op == ir_op::SUB && a.region >= 0 && b.region < 0 && b.function < 0 ) {
 
 			out.region = a.region;
 			out.bits = a.bits - b.bits;
@@ -388,6 +385,8 @@ bool code::evaluate_arithmetic ( evaluate_state& s, const ir_instruction& one, i
 		case ir_op::SHL: result = static_cast < int64_t > ( ua << ( ub & bits ) ); break;
 		case ir_op::SHR_U: result = static_cast < int64_t > ( ua >> ( ub & bits ) ); break;
 		case ir_op::SHR_S: result = sa >> ( ub & bits ); break;
+		case ir_op::MUL_HIGH_S:
+		case ir_op::MUL_HIGH_U: result = optimize_high ( one.op == ir_op::MUL_HIGH_S, a.bits, b.bits ); break;
 		case ir_op::DIV_S:
 		case ir_op::DIV_U:
 		case ir_op::REM_S:
@@ -535,6 +534,20 @@ bool code::evaluate_convert ( evaluate_state& s, const ir_instruction& one, ir_t
 
 		}
 
+		case ir_op::FSQRT:
+
+			out.bits = optimize_bits ( type, __builtin_sqrt ( optimize_real ( type, a.bits ) ) );
+
+			return true;
+
+		case ir_op::COUNT_LEADING:
+		case ir_op::COUNT_TRAILING:
+		case ir_op::COUNT_ONES:
+		case ir_op::REVERSE_BYTES:
+		case ir_op::REVERSE_BITS:
+
+			return optimize_count ( one.op, type, a.bits, out.bits ) || evaluate_fail ( s, "counts the zero bits of 0" );
+
 		case ir_op::FLOAT_WIDEN:
 		case ir_op::FLOAT_NARROW:
 
@@ -564,7 +577,7 @@ bool code::evaluate_call ( evaluate_state& s, int32_t symbol, const evaluate_val
 	if ( s.prepare && !s.prepare ( s.context, symbol ) ) {
 
 		if ( s.why.empty ( ) )
-			s.why.add ( "calls " ).add ( s.module->symbols [ symbol ].name ).add ( ", which is not constexpr" );
+			s.why.add ( "calls " ).add ( s.module->symbols [ symbol ].shown ).add ( ", which is not constexpr" );
 
 		return false;
 
@@ -575,13 +588,27 @@ bool code::evaluate_call ( evaluate_state& s, int32_t symbol, const evaluate_val
 	if ( function_index < 0 ) {
 
 		if ( s.why.empty ( ) )
-			s.why.add ( "calls " ).add ( s.module->symbols [ symbol ].name ).add ( ", whose body is not in this unit" );
+			s.why.add ( "calls " ).add ( s.module->symbols [ symbol ].shown ).add ( ", whose body is not in this unit" );
 
 		return false;
 
 	}
 
 	return evaluate_function ( s, function_index, arguments, count, result );
+
+}
+
+void code::evaluate_release ( evaluate_state& s, const ir_function& from, const stock::list < evaluate_value >& values ) {
+
+	for ( int32_t v = 0; v < from.values.count ( ); v++ ) {
+
+		if ( from.values [ v ].op != ir_op::SLOT )
+			continue;
+
+		s.bytes -= from.values [ v ].number;
+		s.regions [ values [ v ].region ] = evaluate_region ( );
+
+	}
 
 }
 
@@ -620,11 +647,11 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 
 		} else if ( one.op == ir_op::SYMBOL ) {
 
-			if ( !evaluate_symbol ( s, static_cast < int32_t > ( one.number ), values [ v ] ) && s.module->symbols [ static_cast < int32_t > ( one.number ) ].kind != ir_symbol_kind::FUNCTION ) {
+			if ( !evaluate_symbol ( s, static_cast < int32_t > ( one.number ), values [ v ] ) ) {
 
-				values [ v ] = evaluate_value ( );
-				values [ v ].region = EVALUATE_UNREADABLE;
-				s.why.clear ( );
+				s.depth--;
+
+				return false;
 
 			}
 
@@ -732,6 +759,12 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 				case ir_op::NEG:
 				case ir_op::NOT:
 				case ir_op::FNEG:
+				case ir_op::FSQRT:
+				case ir_op::COUNT_LEADING:
+				case ir_op::COUNT_TRAILING:
+				case ir_op::COUNT_ONES:
+				case ir_op::REVERSE_BYTES:
+				case ir_op::REVERSE_BITS:
 				case ir_op::EXTEND_S:
 				case ir_op::EXTEND_U:
 				case ir_op::TRUNCATE:
@@ -767,6 +800,7 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 				case ir_op::RETURN:
 
 					result = one.a >= 0 ? values [ one.a ] : evaluate_value ( );
+					evaluate_release ( s, s.module->functions [ function_index ], values );
 					s.depth--;
 
 					return true;
@@ -791,7 +825,7 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 
 				default:
 
-					if ( ( one.op >= ir_op::ADD && one.op <= ir_op::SHR_S ) || ( one.op >= ir_op::FADD && one.op <= ir_op::FDIV ) || ir_is_compare ( one.op ) )
+					if ( ( one.op >= ir_op::ADD && one.op <= ir_op::SHR_S ) || ( one.op >= ir_op::FADD && one.op <= ir_op::FDIV ) || one.op == ir_op::MUL_HIGH_S || one.op == ir_op::MUL_HIGH_U || ir_is_compare ( one.op ) )
 						fine = evaluate_arithmetic ( s, one, operand, values [ one.a ], values [ one.b ], values [ v ] );
 					else
 						fine = evaluate_fail ( s, "uses an operation that cannot run at compile time" );

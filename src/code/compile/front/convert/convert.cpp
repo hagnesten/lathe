@@ -1,4 +1,6 @@
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/closures/closures.h"
+#include "code/compile/front/names/names.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -36,6 +38,14 @@ code::operand code::convert_bool ( bool value ) {
 
 }
 
+code::operand code::convert_zero ( translation& t, int32_t type ) {
+
+	int32_t plain = types_unqualified ( t.types, type );
+
+	return types_is_floating ( t.types, plain ) ? convert_real ( plain, 0.0 ) : convert_constant ( plain, 0 );
+
+}
+
 int64_t code::convert_wrap ( const translation& t, int64_t value, int32_t type ) {
 
 	const type_entry& one = types_at ( t.types, type );
@@ -60,6 +70,14 @@ int64_t code::convert_wrap ( const translation& t, int64_t value, int32_t type )
 		return is_signed ? static_cast < int64_t > ( static_cast < int32_t > ( value ) ) : static_cast < int64_t > ( static_cast < uint32_t > ( value ) );
 
 	return value;
+
+}
+
+bool code::convert_counts ( const translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	return types_is_arithmetic ( t.types, type ) || ( one.kind == type_kind::ENUM && !t.enums [ one.entity ].scoped );
 
 }
 
@@ -155,6 +173,9 @@ int32_t code::convert_common ( translation& t, int32_t a, int32_t b ) {
 
 code::operand code::convert_value ( translation& t, const operand& from ) {
 
+	if ( from.kind == operand_kind::OVERLOADS && from.symbol >= 0 )
+		return calls_only ( t, from );
+
 	if ( from.kind != operand_kind::ADDRESS )
 		return from;
 
@@ -239,6 +260,7 @@ code::operand code::convert_address ( translation& t, const operand& from ) {
 	made.kind = operand_kind::ADDRESS;
 	made.value = slot;
 	made.lvalue = false;
+	made.fresh = true;
 	made.global = -1;
 
 	return made;
@@ -565,20 +587,19 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 		if ( target_entry.kind == type_kind::POINTER && types_kind ( t.types, target_entry.base ) == type_kind::FUNCTION ) {
 
-			int32_t chosen = calls_pick_for_type ( t, given, target_entry.base, place );
+			int32_t wanted = target_entry.base;
+			int32_t chosen = calls_matching ( t, given, wanted );
 
-			if ( chosen < 0 )
-				return operand ( );
+			if ( chosen >= 0 )
+				return calls_pointer ( t, chosen );
 
-			operand made;
-			int32_t symbol = calls_symbol ( t, chosen );
+			stock::writer message;
 
-			made.kind = operand_kind::CONSTANT;
-			made.type = target;
-			made.global = symbol;
-			made.place = place;
+			message.add ( "no " ).add ( names_letters ( t.names, t.symbols [ given.symbol ].name ) ).add ( " has the type " );
+			scopes_write_type ( t, wanted, message );
+			read_problem ( t, place, message );
 
-			return made;
+			return operand ( );
 
 		}
 
@@ -670,7 +691,7 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 			int32_t from_base = types_at ( t.types, source ).base;
 			int32_t to_base = target_entry.base;
 			bool adds_const = !types_is_const ( t.types, from_base ) || types_is_const ( t.types, to_base );
-			bool same = types_unqualified ( t.types, from_base ) == types_unqualified ( t.types, to_base );
+			bool same = convert_only_qualifies ( t, from_base, to_base );
 			bool to_void = types_kind ( t.types, to_base ) == type_kind::VOID;
 
 			int64_t offset = 0;
@@ -829,6 +850,9 @@ void code::convert_find_in ( translation& t, int32_t record_index, int32_t targe
 	if ( depth > CONVERT_MOST_BASE_DEPTH )
 		return;
 
+	if ( t.records [ record_index ].is_lambda )
+		closures_pointer ( t, record_index, target );
+
 	for ( int32_t i = 0; i < t.records [ record_index ].conversions.count ( ); i++ ) {
 
 		int32_t one = t.records [ record_index ].conversions [ i ];
@@ -867,6 +891,9 @@ code::operand code::convert_call_conversion ( translation& t, const operand& giv
 
 	if ( object.kind == operand_kind::NONE && object.type == 0 )
 		return operand ( );
+
+	if ( t.functions [ function_index ].made == function_made::CLOSURE_POINTER )
+		return calls_pointer ( t, t.functions [ function_index ].target );
 
 	return calls_function ( t, function_index, object.value, types_unqualified ( t.types, given.type ), none, place );
 
@@ -960,19 +987,29 @@ int32_t code::convert_base_address ( translation& t, int32_t address, int32_t fr
 
 }
 
-int32_t code::convert_rank ( translation& t, const operand& given, int32_t to ) {
+bool code::convert_only_qualifies ( translation& t, int32_t from, int32_t to ) {
 
-	int32_t rank = convert_standard_rank ( t, given, to );
+	bool all_const = true;
 
-	if ( rank != CONVERT_NONE || given.kind == operand_kind::OVERLOADS || t.user_conversions > 0 )
-		return rank;
+	for ( ;; ) {
 
-	const type_entry& source = types_at ( t.types, types_unqualified ( t.types, given.type ) );
+		uint8_t held = types_qualifiers ( t.types, from );
+		uint8_t wanted = types_qualifiers ( t.types, to );
 
-	if ( source.kind != type_kind::RECORD || source.entity < 0 )
-		return rank;
+		if ( ( held & ~wanted ) != 0 || ( held != wanted && !all_const ) )
+			return false;
 
-	return convert_find_conversion ( t, source.entity, to, false ) >= 0 ? CONVERT_USER : CONVERT_NONE;
+		if ( types_unqualified ( t.types, from ) == types_unqualified ( t.types, to ) )
+			return true;
+
+		if ( !types_is_pointer ( t.types, from ) || !types_is_pointer ( t.types, to ) )
+			return false;
+
+		all_const = all_const && ( wanted & TYPES_CONST ) != 0;
+		from = types_at ( t.types, from ).base;
+		to = types_at ( t.types, to ).base;
+
+	}
 
 }
 
@@ -984,7 +1021,7 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 	if ( given.kind == operand_kind::OVERLOADS ) {
 
 		if ( target_entry.kind == type_kind::POINTER && types_kind ( t.types, target_entry.base ) == type_kind::FUNCTION )
-			return calls_overload_matches ( t, given, target_entry.base ) ? CONVERT_EXACT : CONVERT_NONE;
+			return calls_matching ( t, given, target_entry.base ) >= 0 ? CONVERT_EXACT : CONVERT_NONE;
 
 		return CONVERT_NONE;
 
@@ -1010,11 +1047,11 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 		int32_t to_base = target_entry.base;
 		bool adds_const = !types_is_const ( t.types, from_base ) || types_is_const ( t.types, to_base );
 
+		if ( convert_only_qualifies ( t, from_base, to_base ) )
+			return CONVERT_EXACT;
+
 		if ( !adds_const )
 			return CONVERT_NONE;
-
-		if ( types_unqualified ( t.types, from_base ) == types_unqualified ( t.types, to_base ) )
-			return CONVERT_EXACT;
 
 		if ( types_kind ( t.types, to_base ) == type_kind::VOID )
 			return CONVERT_STANDARD;

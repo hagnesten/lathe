@@ -22,24 +22,17 @@ bool code::expressions_fold_operator ( const translation& t, int32_t at ) {
 
 }
 
-code::operand code::expressions_fold_operand ( translation& t, int32_t first, int32_t end, int32_t pack, int32_t index ) {
+code::operand code::expressions_fold_operand ( translation& t, int32_t first, int32_t end, const pack_expansion& packs, int32_t index ) {
 
-	if ( index >= 0 ) {
-
-		pack_index made;
-
-		made.symbol = pack;
-		made.index = index;
-		t.packs.push ( made );
-
-	}
+	if ( index >= 0 )
+		templates_element_begin ( t, packs, index );
 
 	t.at = first;
 
 	operand value = expressions_unary ( t );
 
 	if ( index >= 0 )
-		t.packs.pop ( );
+		templates_element_end ( t, packs );
 
 	if ( !expressions_is_bad ( value ) && t.at != end ) {
 
@@ -59,8 +52,7 @@ code::operand code::expressions_fold ( translation& t, int32_t open, int32_t dot
 	int32_t pattern_end = 0;
 	int32_t init_first = -1;
 	int32_t init_end = -1;
-	int32_t pack = -1;
-	int32_t length = 0;
+	pack_expansion packs;
 	bool from_left = false;
 	uint32_t mark = 0;
 
@@ -90,7 +82,9 @@ code::operand code::expressions_fold ( translation& t, int32_t open, int32_t dot
 
 		}
 
-		if ( templates_expansion ( t, open + 1, dots, pack, length ) ) {
+		pack_expansion before;
+
+		if ( templates_expansion ( t, open + 1, dots - 1, dots, before ) ) {
 
 			pattern_first = open + 1;
 			pattern_end = dots - 1;
@@ -118,7 +112,7 @@ code::operand code::expressions_fold ( translation& t, int32_t open, int32_t dot
 
 	}
 
-	if ( !templates_expansion ( t, pattern_first, pattern_end + 1, pack, length ) ) {
+	if ( !templates_expansion ( t, pattern_first, pattern_end, dots, packs ) ) {
 
 		read_problem ( t, pattern_first, "a fold expression needs a parameter pack in its pattern" );
 		t.at = close + 1;
@@ -139,7 +133,7 @@ code::operand code::expressions_fold ( translation& t, int32_t open, int32_t dot
 
 	}
 
-	for ( int32_t k = 0; k < length; k++ ) {
+	for ( int32_t k = 0; k < packs.length; k++ ) {
 
 		firsts.push ( pattern_first );
 		ends.push ( pattern_end );
@@ -171,13 +165,13 @@ code::operand code::expressions_fold ( translation& t, int32_t open, int32_t dot
 
 	} else if ( mark == mark_of ( "&&" ) || mark == mark_of ( "||" ) ) {
 
-		result = expressions_fold_logical ( t, mark == mark_of ( "&&" ), firsts, ends, indexes, pack, dots );
+		result = expressions_fold_logical ( t, mark == mark_of ( "&&" ), firsts, ends, indexes, packs, dots );
 
 	} else if ( mark == mark_of ( "," ) ) {
 
 		for ( int32_t k = 0; k < firsts.count ( ); k++ ) {
 
-			result = expressions_fold_operand ( t, firsts [ k ], ends [ k ], pack, indexes [ k ] );
+			result = expressions_fold_operand ( t, firsts [ k ], ends [ k ], packs, indexes [ k ] );
 
 			if ( expressions_is_bad ( result ) )
 				break;
@@ -190,7 +184,7 @@ code::operand code::expressions_fold ( translation& t, int32_t open, int32_t dot
 
 		for ( int32_t k = 0; k < firsts.count ( ); k++ ) {
 
-			operand one = expressions_fold_operand ( t, firsts [ k ], ends [ k ], pack, indexes [ k ] );
+			operand one = expressions_fold_operand ( t, firsts [ k ], ends [ k ], packs, indexes [ k ] );
 
 			if ( expressions_is_bad ( one ) ) {
 
@@ -233,7 +227,7 @@ code::operand code::expressions_fold ( translation& t, int32_t open, int32_t dot
 
 }
 
-code::operand code::expressions_fold_logical ( translation& t, bool is_and, const stock::list < int32_t >& firsts, const stock::list < int32_t >& ends, const stock::list < int32_t >& indexes, int32_t pack, int32_t place ) {
+code::operand code::expressions_fold_logical ( translation& t, bool is_and, const stock::list < int32_t >& firsts, const stock::list < int32_t >& ends, const stock::list < int32_t >& indexes, const pack_expansion& packs, int32_t place ) {
 
 	stock::list < int32_t > blocks;
 	stock::list < int32_t > values;
@@ -243,7 +237,7 @@ code::operand code::expressions_fold_logical ( translation& t, bool is_and, cons
 
 	for ( int32_t k = 0; k < firsts.count ( ); k++ ) {
 
-		operand one = expressions_fold_operand ( t, firsts [ k ], ends [ k ], pack, indexes [ k ] );
+		operand one = expressions_fold_operand ( t, firsts [ k ], ends [ k ], packs, indexes [ k ] );
 		int32_t value = -1;
 		int32_t known = -1;
 
@@ -332,10 +326,9 @@ code::operand code::expressions_fold_logical ( translation& t, bool is_and, cons
 
 bool code::expressions_expand ( translation& t, int32_t start, int32_t end, stock::list < operand >& out ) {
 
-	int32_t pack = -1;
-	int32_t length = 0;
+	pack_expansion packs;
 
-	if ( !templates_expansion ( t, start, end, pack, length ) ) {
+	if ( !templates_expansion ( t, start, end - 1, end - 1, packs ) ) {
 
 		read_problem ( t, start, "... must follow a pattern that names a parameter pack" );
 
@@ -343,18 +336,14 @@ bool code::expressions_expand ( translation& t, int32_t start, int32_t end, stoc
 
 	}
 
-	for ( int32_t k = 0; k < length; k++ ) {
+	for ( int32_t k = 0; k < packs.length; k++ ) {
 
-		pack_index index;
-
-		index.symbol = pack;
-		index.index = k;
-		t.packs.push ( index );
+		templates_element_begin ( t, packs, k );
 		t.at = start;
 
 		operand one = expressions_assignment ( t );
 
-		t.packs.pop ( );
+		templates_element_end ( t, packs );
 
 		if ( expressions_is_bad ( one ) )
 			return false;

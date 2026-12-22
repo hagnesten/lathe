@@ -1,4 +1,5 @@
 #include "code/compile/front/expand/expand.h"
+#include "code/compile/front/supplied/supplied.h"
 #include "code/reflect/gather/gather.h"
 #include "os/files/files/files.h"
 #include "stock/memory/bytes/bytes.h"
@@ -51,6 +52,12 @@ const char* code::expand_predefined ( ) {
 		"#define __ORDER_LITTLE_ENDIAN__ 1234\n"
 		"#define __ORDER_BIG_ENDIAN__ 4321\n"
 		"#define __BYTE_ORDER__ __ORDER_LITTLE_ENDIAN__\n"
+		"#define __ATOMIC_RELAXED 0\n"
+		"#define __ATOMIC_CONSUME 1\n"
+		"#define __ATOMIC_ACQUIRE 2\n"
+		"#define __ATOMIC_RELEASE 3\n"
+		"#define __ATOMIC_ACQ_REL 4\n"
+		"#define __ATOMIC_SEQ_CST 5\n"
 		"#define __FLT_EVAL_METHOD__ 0\n";
 
 }
@@ -1195,7 +1202,7 @@ bool code::expand_condition ( expander& into, const piece& at, stock::list < pie
 				asked.add ( line [ k ].letters, line [ k ].size );
 
 			if ( one.name == KEYWORD_HAS_BUILTIN )
-				value = expand_known_builtin ( asked.get ( ), asked.size ( ) ) ? 1 : 0;
+				value = supplied_named ( names_find ( *into.names, asked.get ( ), asked.size ( ) ) ) ? 1 : 0;
 			else if ( one.name == KEYWORD_HAS_CPP_ATTRIBUTE )
 				value = expand_known_attribute ( asked.get ( ), asked.size ( ) ) ? 201603 : 0;
 			else if ( one.name == KEYWORD_HAS_ATTRIBUTE )
@@ -2040,18 +2047,6 @@ code::constant_state code::expand_zero_value ( void* context, const char* name, 
 	out = constant { };
 
 	return constant_state::CONSTANT;
-
-}
-
-bool code::expand_known_builtin ( const char* letters, int32_t size ) {
-
-	const char* known [ 13 ] = { "__builtin_sqrtf", "__builtin_sqrt", "__builtin_offsetof", "__builtin_mul_overflow", "__builtin_add_overflow", "__builtin_sub_overflow", "__builtin_expect", "__builtin_unreachable", "__builtin_trap", "__builtin_bit_cast", "__is_trivially_copyable", "__is_trivially_destructible", "__fastfail" };
-
-	for ( const char* one : known )
-		if ( stock::length ( one ) == size && stock::bytes_equal ( one, letters, size ) )
-			return true;
-
-	return false;
 
 }
 

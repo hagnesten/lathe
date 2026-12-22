@@ -136,6 +136,27 @@ int32_t code::lower_slot ( translation& t, int64_t size, int32_t align ) {
 
 }
 
+int32_t code::lower_flag ( translation& t ) {
+
+	ir_function* into = lower_function ( t );
+
+	return into ? ir_flag ( *into ) : -1;
+
+}
+
+bool code::lower_place_slot ( translation& t, int32_t slot, int32_t address ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( !into || !ir_can_place ( *into, slot, address ) )
+		return false;
+
+	ir_place_slot ( *into, slot, address );
+
+	return true;
+
+}
+
 int32_t code::lower_load ( translation& t, ir_type type, int32_t address ) {
 
 	ir_function* into = lower_function ( t );

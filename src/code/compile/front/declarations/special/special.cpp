@@ -265,7 +265,7 @@ int32_t code::declarations_conversion ( translation& t, int32_t record_index, in
 
 		if ( read_take ( t, KEYWORD_CONST ) ) {
 
-			named.member_const = true;
+			named.object_flags |= FUNCTION_CONST;
 
 			continue;
 
@@ -352,7 +352,14 @@ int32_t code::declarations_special ( translation& t, int32_t record_index, int32
 	named.scope = qualified_scope;
 	named.name = names_intern ( t.names, destructor ? DECLARATIONS_DESTRUCTOR : DECLARATIONS_CONSTRUCTOR );
 	t.at += destructor ? 2 : 1;
+
+	int32_t outside = t.current;
+
+	if ( qualified_scope >= 0 )
+		t.current = declarations_inside ( t, qualified_scope );
+
 	declarations_parameters ( t, named, types, variadic );
+	t.current = outside;
 
 	while ( read_is ( t, KEYWORD_NOEXCEPT ) ) {
 
@@ -398,13 +405,14 @@ int32_t code::declarations_special ( translation& t, int32_t record_index, int32
 
 		if ( destructor ) {
 
-			owner.user_destructor = true;
+			owner.user_destructor = ( made.flags & FUNCTION_DEFAULTED ) == 0 || ( made.flags & FUNCTION_VIRTUAL );
 
 		} else {
 
 			owner.user_constructor = true;
+			owner.provided_constructor = owner.provided_constructor || ( made.flags & ( FUNCTION_DEFAULTED | FUNCTION_DELETED ) ) == 0;
 
-			if ( types.count ( ) == 1 && types_is_reference ( t.types, types [ 0 ] ) && convert_same_unqualified ( t, types_at ( t.types, types [ 0 ] ).base, owner.type ) )
+			if ( ( made.flags & FUNCTION_DEFAULTED ) == 0 && types.count ( ) == 1 && types_is_reference ( t.types, types [ 0 ] ) && convert_same_unqualified ( t, types_at ( t.types, types [ 0 ] ).base, owner.type ) )
 				owner.user_copy = true;
 
 		}

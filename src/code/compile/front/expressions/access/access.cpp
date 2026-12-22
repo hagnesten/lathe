@@ -5,11 +5,12 @@
 #include "code/compile/front/bases/bases.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/cleanup/cleanup.h"
-#include "code/compile/front/comparisons/comparisons.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/expressions/unary/unary.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
+#include "code/compile/front/overloads/overloads.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -40,6 +41,9 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 		base = convert_address ( t, base );
 
 	int32_t record_type = types_unqualified ( t.types, base.type );
+
+	if ( read_mark ( t, "~" ) && types_is_scalar ( t.types, record_type ) )
+		return expressions_scalar_destructor ( t, record_type, place );
 
 	if ( !types_is_record ( t.types, record_type ) || base.kind != operand_kind::ADDRESS ) {
 
@@ -125,14 +129,17 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 		made.symbol = found;
 		made.object = base.value;
 		made.object_type = base.type;
+		made.lvalue = base.lvalue;
 		made.type = types_builtin ( type_kind::VOID );
 		made.place = name_place;
 
-		if ( member.kind == symbol_kind::TEMPLATE && read_mark ( t, "<" ) ) {
+		int32_t pattern = read_mark ( t, "<" ) ? templates_function_from ( t, found ) : -1;
+
+		if ( pattern >= 0 ) {
 
 			stock::list < template_argument > arguments;
 
-			if ( !templates_arguments ( t, member.entity, arguments ) )
+			if ( !templates_arguments ( t, pattern, arguments ) )
 				return expressions_bad ( );
 
 			made.explicit_first = types_store_arguments ( t.types, arguments.data ( ), arguments.count ( ) );
@@ -160,6 +167,40 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 
 }
 
+code::operand code::expressions_scalar_destructor ( translation& t, int32_t type, int32_t place ) {
+
+	t.at++;
+
+	int32_t name_place = t.at;
+	int32_t name = read_name ( t );
+
+	if ( name < 0 || !read_expect ( t, "(" ) || !read_expect ( t, ")" ) )
+		return expressions_bad ( );
+
+	int32_t found = scopes_find ( t, t.current, name );
+
+	if ( found < 0 || t.symbols [ found ].kind != symbol_kind::TYPE || !convert_same_unqualified ( t, t.symbols [ found ].type, type ) ) {
+
+		stock::writer message;
+
+		message.add ( names_letters ( t.names, name ) ).add ( " does not name the type of this value, " );
+		scopes_write_type ( t, type, message );
+		read_problem ( t, name_place, message );
+
+		return expressions_bad ( );
+
+	}
+
+	operand done;
+
+	done.kind = operand_kind::VALUE;
+	done.type = types_builtin ( type_kind::VOID );
+	done.place = place;
+
+	return done;
+
+}
+
 code::operand code::expressions_field ( translation& t, const operand& object, int32_t field_index, int32_t place ) {
 
 	const field one = t.fields [ field_index ];
@@ -181,6 +222,21 @@ code::operand code::expressions_field ( translation& t, const operand& object, i
 	}
 
 	made.kind = operand_kind::ADDRESS;
+
+	if ( types_is_reference ( t.types, one.type ) ) {
+
+		made.lvalue = true;
+		made.type = types_referred ( t.types, one.type );
+		made.value = lower_load ( t, ir_type::I64, lower_offset ( t, start, offset ) );
+		made.place = place;
+
+		return made;
+
+	}
+
+	if ( one.is_mutable )
+		qualifiers = static_cast < uint8_t > ( qualifiers & ~TYPES_CONST );
+
 	made.lvalue = object.lvalue;
 	made.type = types_qualified ( t.types, one.type, qualifiers );
 	made.value = lower_offset ( t, start, offset );
@@ -318,67 +374,89 @@ code::operand code::expressions_address_of ( translation& t, const operand& targ
 
 code::operand code::expressions_overloaded ( translation& t, uint32_t mark, const operand* operands, int32_t count, int32_t place, bool& found ) {
 
+	bool any_record = false;
+	bool any_enum = false;
+
 	found = false;
 
-	bool any_record = false;
+	for ( int32_t i = 0; i < count; i++ ) {
 
-	for ( int32_t i = 0; i < count; i++ )
 		any_record = any_record || types_is_record ( t.types, operands [ i ].type );
-
-	if ( !any_record )
-		return expressions_bad ( );
-
-	stock::writer spelled;
-
-	spelled.add ( "operator" );
-	expressions_mark_text ( mark, spelled );
-
-	int32_t name = names_intern ( t.names, spelled.get ( ), spelled.size ( ) );
-	stock::list < operand > arguments;
-
-	if ( types_is_record ( t.types, operands [ 0 ].type ) ) {
-
-		operand object = operands [ 0 ].kind == operand_kind::ADDRESS ? operands [ 0 ] : convert_address ( t, operands [ 0 ] );
-		int32_t record_index = types_at ( t.types, types_unqualified ( t.types, object.type ) ).entity;
-		int32_t member = mark == mark_of ( "=" ) ? scopes_head ( t, t.records [ record_index ].members, name ) : scopes_find_here ( t, t.records [ record_index ].members, name );
-
-		if ( member >= 0 && ( t.symbols [ member ].kind == symbol_kind::FUNCTION || t.symbols [ member ].kind == symbol_kind::TEMPLATE ) ) {
-
-			operand callee;
-
-			callee.kind = operand_kind::OVERLOADS;
-			callee.symbol = member;
-			callee.object = object.value;
-			callee.object_type = object.type;
-			callee.type = types_builtin ( type_kind::VOID );
-
-			for ( int32_t i = 1; i < count; i++ )
-				arguments.push ( operands [ i ] );
-
-			found = true;
-
-			return calls_invoke ( t, callee, arguments, place );
-
-		}
+		any_enum = any_enum || types_kind ( t.types, operands [ i ].type ) == type_kind::ENUM;
 
 	}
 
-	int32_t free = scopes_find ( t, t.current, name );
+	if ( !any_record && !any_enum )
+		return expressions_bad ( );
 
-	if ( free < 0 || ( t.symbols [ free ].kind != symbol_kind::FUNCTION && t.symbols [ free ].kind != symbol_kind::TEMPLATE ) )
-		return count == 2 ? comparisons_rewritten ( t, mark, operands, place, found ) : expressions_bad ( );
+	overload_set set;
+	bool ordering = mark == mark_of ( "<" ) || mark == mark_of ( ">" ) || mark == mark_of ( "<=" ) || mark == mark_of ( ">=" ) || mark == mark_of ( "<=>" );
 
-	operand callee;
+	overloads_gather_operator ( t, mark, operands, count, place, false, false, set );
 
-	callee.kind = operand_kind::OVERLOADS;
-	callee.symbol = free;
-	callee.type = types_builtin ( type_kind::VOID );
+	if ( count == 2 && ( ordering || mark == mark_of ( "==" ) || mark == mark_of ( "!=" ) ) ) {
 
-	for ( int32_t i = 0; i < count; i++ )
-		arguments.push ( operands [ i ] );
+		uint32_t source = ordering ? mark_of ( "<=>" ) : mark_of ( "==" );
+
+		if ( source != mark )
+			overloads_gather_operator ( t, source, operands, count, place, true, false, set );
+
+		overloads_gather_operator ( t, source, operands, count, place, true, true, set );
+
+	}
+
+	int32_t best = overloads_best ( t, set );
+
+	if ( best == OVERLOADS_NONE )
+		return expressions_bad ( );
+
+	if ( best >= 0 && !any_record )
+		for ( const argument_fit& one : set.candidates [ best ].fits )
+			if ( one.rank == CONVERT_USER )
+				return expressions_bad ( );
 
 	found = true;
 
-	return calls_invoke ( t, callee, arguments, place );
+	if ( best == OVERLOADS_TIE ) {
+
+		stock::writer message;
+
+		message.add ( "more than one operator" );
+		expressions_mark_text ( mark, message );
+		message.add ( " fits (" );
+		overloads_write_arguments ( t, operands, count, message );
+		message.add ( ") equally well" );
+		read_problem ( t, place, message );
+
+		return expressions_bad ( );
+
+	}
+
+	const overload_candidate chosen = set.candidates [ best ];
+	bool member = calls_is_member ( t, chosen.function );
+	stock::list < operand > arguments;
+	operand object;
+
+	for ( int32_t i = 0; i < count; i++ )
+		arguments.push ( operands [ chosen.swapped ? count - 1 - i : i ] );
+
+	if ( member ) {
+
+		object = convert_address ( t, arguments [ 0 ] );
+		arguments.remove ( 0 );
+
+	}
+
+	operand made = calls_function ( t, chosen.function, object.value, object.type, arguments, place );
+
+	if ( chosen.rewritten == 0 || mark == mark_of ( "==" ) || expressions_is_bad ( made ) )
+		return made;
+
+	if ( !ordering )
+		return expressions_unary_operation ( t, mark_of ( "!" ), made, place );
+
+	operand zero = convert_constant ( types_builtin ( type_kind::INT ), 0 );
+
+	return chosen.swapped ? expressions_combine ( t, mark, zero, made, place ) : expressions_combine ( t, mark, made, zero, place );
 
 }

@@ -10,6 +10,4 @@ namespace code {
 
 	bool comparisons_part ( translation& t, int32_t type, int32_t left, int32_t right, int32_t place, int32_t& value, int32_t& known );
 
-	operand comparisons_rewritten ( translation& t, uint32_t mark, const operand* operands, int32_t place, bool& found );
-
 }

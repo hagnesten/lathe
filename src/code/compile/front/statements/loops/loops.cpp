@@ -175,7 +175,7 @@ void code::statements_for ( translation& t ) {
 
 		}
 
-		if ( piece_mark ( one, ";" ) )
+		if ( piece_mark ( one, ";" ) || piece_mark ( one, "?" ) )
 			break;
 
 		if ( piece_mark ( one, ":" ) ) {

@@ -158,30 +158,3 @@ code::operand code::comparisons_default_equal ( translation& t, int32_t record_i
 	return made;
 
 }
-
-code::operand code::comparisons_rewritten ( translation& t, uint32_t mark, const operand* operands, int32_t place, bool& found ) {
-
-	found = false;
-
-	if ( mark == mark_of ( "!=" ) ) {
-
-		operand equal = expressions_overloaded ( t, mark_of ( "==" ), operands, 2, place, found );
-
-		if ( !found || expressions_is_bad ( equal ) )
-			return equal;
-
-		return expressions_unary_operation ( t, mark_of ( "!" ), equal, place );
-
-	}
-
-	if ( mark != mark_of ( "<" ) && mark != mark_of ( ">" ) && mark != mark_of ( "<=" ) && mark != mark_of ( ">=" ) )
-		return expressions_bad ( );
-
-	operand ordered = expressions_overloaded ( t, mark_of ( "<=>" ), operands, 2, place, found );
-
-	if ( !found || expressions_is_bad ( ordered ) )
-		return ordered;
-
-	return expressions_combine ( t, mark, ordered, convert_constant ( types_builtin ( type_kind::INT ), 0 ), place );
-
-}

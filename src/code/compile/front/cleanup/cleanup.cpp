@@ -191,6 +191,21 @@ void code::cleanup_temporary ( translation& t, int32_t address, int32_t type ) {
 	made.address = address;
 	made.type = type;
 
+	if ( t.emissions [ t.emit ].uncertain == 0 )
+		return;
+
+	int32_t flag = lower_flag ( t );
+
+	t.emissions [ t.emit ].temporaries.back ( ).flag = flag;
+	lower_store ( t, flag, lower_constant ( t, ir_type::I8, 1 ) );
+
+}
+
+void code::cleanup_keep ( translation& t, int32_t address, int32_t type ) {
+
+	if ( cleanup_release ( t, address ) )
+		cleanup_push ( t, address, type );
+
 }
 
 bool code::cleanup_release ( translation& t, int32_t address ) {
@@ -215,6 +230,7 @@ bool code::cleanup_release ( translation& t, int32_t address ) {
 
 }
 
+
 int32_t code::cleanup_mark ( const translation& t ) {
 
 	return t.emit >= 0 ? t.emissions [ t.emit ].temporaries.count ( ) : 0;
@@ -232,8 +248,26 @@ void code::cleanup_flush ( translation& t, int32_t mark, int32_t place ) {
 
 		t.emissions [ t.emit ].temporaries.pop ( );
 
-		if ( lower_open ( t ) )
+		if ( !lower_open ( t ) )
+			continue;
+
+		if ( one.flag < 0 ) {
+
 			cleanup_destroy ( t, one.address, one.type, place );
+
+			continue;
+
+		}
+
+		int32_t destroy = lower_block ( t );
+		int32_t after = lower_block ( t );
+
+		lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, lower_load ( t, ir_type::I8, one.flag ), lower_constant ( t, ir_type::I8, 0 ) ), destroy, after );
+		lower_enter ( t, destroy );
+		lower_store ( t, one.flag, lower_constant ( t, ir_type::I8, 0 ) );
+		cleanup_destroy ( t, one.address, one.type, place );
+		lower_jump ( t, after );
+		lower_enter ( t, after );
 
 	}
 

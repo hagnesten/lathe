@@ -20,11 +20,23 @@ namespace code {
 
 	bool templates_argument_list ( translation& t, stock::list < template_argument >& raw );
 
+	int32_t templates_function_from ( const translation& t, int32_t symbol );
+
+	bool templates_argument_ends ( const translation& t, int32_t ahead = 0 );
+
+	bool templates_may_name_template ( const translation& t );
+
 	bool templates_one_argument ( translation& t, template_argument& out );
 
 	bool templates_close ( translation& t );
 
-	bool templates_expansion ( translation& t, int32_t start, int32_t end, int32_t& pack, int32_t& length );
+	bool templates_expansion ( translation& t, int32_t start, int32_t end, int32_t dots, pack_expansion& out );
+
+	bool templates_expanded_inside ( const translation& t, const stock::list < int32_t >& opens, int32_t at, int32_t end, int32_t dots );
+
+	void templates_element_begin ( translation& t, const pack_expansion& packs, int32_t index );
+
+	void templates_element_end ( translation& t, const pack_expansion& packs );
 
 	bool templates_normalize ( translation& t, int32_t template_index, const stock::list < template_argument >& raw, stock::list < template_argument >& out, int32_t place );
 
@@ -61,6 +73,16 @@ namespace code {
 	bool templates_deduce_argument ( translation& t, int32_t pattern, const operand& argument, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
 
 	bool templates_function_pattern ( translation& t, int32_t template_index, const template_argument* known, const uint8_t* is_known, int32_t& type, int32_t& pack_position );
+
+	int32_t templates_replay ( translation& t, int32_t from, int32_t template_index, const template_argument* arguments, int32_t count, int32_t known );
+
+	bool templates_vague ( const translation& t, int32_t type );
+
+	bool templates_same_constraints ( const translation& t, int32_t a, int32_t b );
+
+	bool templates_same_tokens ( const translation& t, int32_t a, int32_t b, int32_t a_first, int32_t a_end, int32_t b_first, int32_t b_end );
+
+	bool templates_merge ( translation& t, int32_t index, int32_t target );
 
 	int32_t templates_specialize_record ( translation& t, int32_t template_index, const stock::list < template_argument >& raw, int32_t place );
 

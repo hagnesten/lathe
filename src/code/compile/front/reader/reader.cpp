@@ -295,7 +295,7 @@ uint8_t code::read_attributes ( translation& t ) {
 				else if ( piece_is ( one, "noinline" ) )
 					flags |= READ_NO_INLINE;
 				else if ( piece_is ( one, "dllimport" ) )
-					read_problem ( t, i, "dllimport is not supported: a module imports nothing" );
+					flags |= READ_IMPORT;
 
 			}
 

@@ -6,6 +6,8 @@ namespace code {
 
 	operand expressions_unary ( translation& t );
 
+	operand expressions_assign_record ( translation& t, const operand& left, const operand& right, int32_t place );
+
 	operand expressions_assign ( translation& t, uint32_t mark, const operand& left, const operand& right, int32_t place );
 
 	operand expressions_increment ( translation& t, const operand& target, bool up, bool post, int32_t place );

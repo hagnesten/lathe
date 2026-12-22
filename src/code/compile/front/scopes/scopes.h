@@ -20,6 +20,8 @@ namespace code {
 
 	int32_t scopes_find ( const translation& t, int32_t from, int32_t name );
 
+	int32_t scopes_find_holder ( const translation& t, int32_t from, int32_t name );
+
 	int32_t scopes_enclosing_namespace ( const translation& t, int32_t scope );
 
 	bool scopes_internal ( const translation& t, int32_t scope );
@@ -77,6 +79,10 @@ namespace code {
 	int32_t scopes_field ( const translation& t, int32_t record_index, int32_t name );
 
 	bool scopes_trivial_return ( const translation& t, int32_t type );
+
+	bool scopes_fixed ( const translation& t, int32_t type );
+
+	int32_t scopes_fixed_field ( const translation& t, int32_t type );
 
 	bool scopes_plain ( const translation& t, int32_t type );
 

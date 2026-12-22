@@ -27,6 +27,10 @@
 #define FUNCTION_NOEXCEPT 0x80000u
 #define FUNCTION_IMPLICIT 0x100000u
 #define FUNCTION_CONVERSION 0x200000u
+#define FUNCTION_ON_LVALUE 0x400000u
+#define FUNCTION_ON_TEMPORARY 0x800000u
+#define FUNCTION_IMPORT 0x1000000u
+#define FUNCTION_OBJECT ( FUNCTION_CONST | FUNCTION_ON_LVALUE | FUNCTION_ON_TEMPORARY )
 #define ENTITIES_NO_VFPTR -1
 #define ENTITIES_GLOBAL_SCOPE 0
 #define ENTITIES_PUBLIC 0
@@ -76,7 +80,9 @@ namespace code {
 		WRITTEN,
 		DELETING,
 		STATIC_DESTROY,
-		THUNK
+		THUNK,
+		CLOSURE_POINTER,
+		CLOSURE_ENTRY
 
 	};
 
@@ -118,6 +124,7 @@ namespace code {
 		bool reference = false;
 		bool known = false;
 		bool extern_c = false;
+		bool imported = false;
 		uint8_t access = ENTITIES_PUBLIC;
 		int64_t number = 0;
 		double real = 0.0;
@@ -133,6 +140,8 @@ namespace code {
 		int32_t init_first = -1;
 		int32_t init_end = -1;
 		int32_t place = 0;
+		uint8_t access = ENTITIES_PUBLIC;
+		bool is_mutable = false;
 
 	};
 
@@ -151,6 +160,8 @@ namespace code {
 		bool user_constructor = false;
 		bool user_destructor = false;
 		bool user_copy = false;
+		bool user_assign = false;
+		bool provided_constructor = false;
 		bool leads_zero = false;
 		bool ends_zero = false;
 		stock::list < int32_t > fields;
@@ -212,6 +223,7 @@ namespace code {
 		int32_t name = -1;
 		int32_t scope = -1;
 		int32_t context = -1;
+		int32_t defaults_context = -1;
 		int32_t record = -1;
 		int32_t type = 0;
 		uint32_t flags = 0;
@@ -290,6 +302,8 @@ namespace code {
 		stock::list < template_instance > instances;
 		int32_t record = -1;
 		int32_t place = 0;
+		int32_t definition = -1;
+		uint32_t object_flags = 0;
 		bool has_body = false;
 
 	};

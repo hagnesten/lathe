@@ -1,0 +1,78 @@
+#include "code/compile/front/supplied/supplied.h"
+#include "code/compile/front/names/names.h"
+
+constinit const code::supplied_function code::supplied_functions [ SUPPLIED_COUNT ] = {
+
+	{ "__builtin_offsetof", supplied_kind::OFFSET },
+	{ "__builtin_sqrtf", supplied_kind::SQUARE_ROOT, ir_op::FSQRT, type_kind::FLOAT, type_kind::FLOAT },
+	{ "__builtin_sqrt", supplied_kind::SQUARE_ROOT, ir_op::FSQRT, type_kind::DOUBLE, type_kind::DOUBLE },
+	{ "__builtin_inff", supplied_kind::INFINITE, ir_op::NOP, type_kind::NONE, type_kind::FLOAT },
+	{ "__builtin_inf", supplied_kind::INFINITE, ir_op::NOP, type_kind::NONE, type_kind::DOUBLE },
+	{ "__builtin_infl", supplied_kind::INFINITE, ir_op::NOP, type_kind::NONE, type_kind::LDOUBLE },
+	{ "__builtin_huge_valf", supplied_kind::INFINITE, ir_op::NOP, type_kind::NONE, type_kind::FLOAT },
+	{ "__builtin_huge_val", supplied_kind::INFINITE, ir_op::NOP, type_kind::NONE, type_kind::DOUBLE },
+	{ "__builtin_huge_vall", supplied_kind::INFINITE, ir_op::NOP, type_kind::NONE, type_kind::LDOUBLE },
+	{ "__builtin_nanf", supplied_kind::NOT_A_NUMBER, ir_op::NOP, type_kind::NONE, type_kind::FLOAT },
+	{ "__builtin_nan", supplied_kind::NOT_A_NUMBER, ir_op::NOP, type_kind::NONE, type_kind::DOUBLE },
+	{ "__builtin_nanl", supplied_kind::NOT_A_NUMBER, ir_op::NOP, type_kind::NONE, type_kind::LDOUBLE },
+	{ "__builtin_expect", supplied_kind::EXPECT },
+	{ "__builtin_unreachable", supplied_kind::STOP },
+	{ "__builtin_trap", supplied_kind::STOP },
+	{ "__fastfail", supplied_kind::FAST_FAIL },
+	{ "__is_trivially_copyable", supplied_kind::COPYABLE },
+	{ "__is_trivially_destructible", supplied_kind::DESTRUCTIBLE },
+	{ "__builtin_bit_cast", supplied_kind::SAME_BITS },
+	{ "__builtin_clz", supplied_kind::BITS, ir_op::COUNT_LEADING, type_kind::UINT, type_kind::INT },
+	{ "__builtin_clzl", supplied_kind::BITS, ir_op::COUNT_LEADING, type_kind::ULONG, type_kind::INT },
+	{ "__builtin_clzll", supplied_kind::BITS, ir_op::COUNT_LEADING, type_kind::ULLONG, type_kind::INT },
+	{ "__builtin_ctz", supplied_kind::BITS, ir_op::COUNT_TRAILING, type_kind::UINT, type_kind::INT },
+	{ "__builtin_ctzl", supplied_kind::BITS, ir_op::COUNT_TRAILING, type_kind::ULONG, type_kind::INT },
+	{ "__builtin_ctzll", supplied_kind::BITS, ir_op::COUNT_TRAILING, type_kind::ULLONG, type_kind::INT },
+	{ "__builtin_popcount", supplied_kind::BITS, ir_op::COUNT_ONES, type_kind::UINT, type_kind::INT },
+	{ "__builtin_popcountl", supplied_kind::BITS, ir_op::COUNT_ONES, type_kind::ULONG, type_kind::INT },
+	{ "__builtin_popcountll", supplied_kind::BITS, ir_op::COUNT_ONES, type_kind::ULLONG, type_kind::INT },
+	{ "__builtin_bswap16", supplied_kind::BITS, ir_op::REVERSE_BYTES, type_kind::USHORT, type_kind::USHORT },
+	{ "__builtin_bswap32", supplied_kind::BITS, ir_op::REVERSE_BYTES, type_kind::UINT, type_kind::UINT },
+	{ "__builtin_bswap64", supplied_kind::BITS, ir_op::REVERSE_BYTES, type_kind::ULLONG, type_kind::ULLONG },
+	{ "__builtin_bitreverse8", supplied_kind::BITS, ir_op::REVERSE_BITS, type_kind::UCHAR, type_kind::UCHAR },
+	{ "__builtin_bitreverse16", supplied_kind::BITS, ir_op::REVERSE_BITS, type_kind::USHORT, type_kind::USHORT },
+	{ "__builtin_bitreverse32", supplied_kind::BITS, ir_op::REVERSE_BITS, type_kind::UINT, type_kind::UINT },
+	{ "__builtin_bitreverse64", supplied_kind::BITS, ir_op::REVERSE_BITS, type_kind::ULLONG, type_kind::ULLONG },
+	{ "__builtin_add_overflow", supplied_kind::CHECKED, ir_op::ADD },
+	{ "__builtin_sub_overflow", supplied_kind::CHECKED, ir_op::SUB },
+	{ "__builtin_mul_overflow", supplied_kind::CHECKED, ir_op::MUL },
+	{ "__builtin_frame_address", supplied_kind::FRAME },
+	{ "__builtin_va_start", supplied_kind::REST_START },
+	{ "__va_start", supplied_kind::REST_START },
+	{ "__builtin_va_arg", supplied_kind::REST_NEXT },
+	{ "__builtin_va_copy", supplied_kind::REST_COPY },
+	{ "__builtin_va_end", supplied_kind::REST_END },
+	{ "__builtin_ia32_pause", supplied_kind::PAUSE },
+	{ "__readgsbyte", supplied_kind::THREAD_BLOCK, ir_op::SEGMENT_LOAD, type_kind::NONE, type_kind::UCHAR },
+	{ "__readgsword", supplied_kind::THREAD_BLOCK, ir_op::SEGMENT_LOAD, type_kind::NONE, type_kind::USHORT },
+	{ "__readgsdword", supplied_kind::THREAD_BLOCK, ir_op::SEGMENT_LOAD, type_kind::NONE, type_kind::ULONG },
+	{ "__readgsqword", supplied_kind::THREAD_BLOCK, ir_op::SEGMENT_LOAD, type_kind::NONE, type_kind::ULLONG },
+	{ "__atomic_load_n", supplied_kind::ATOMIC_LOAD },
+	{ "__atomic_store_n", supplied_kind::ATOMIC_STORE },
+	{ "__atomic_exchange_n", supplied_kind::ATOMIC_SWAP },
+	{ "__atomic_compare_exchange_n", supplied_kind::ATOMIC_COMPARE },
+	{ "__atomic_fetch_add", supplied_kind::ATOMIC_BEFORE, ir_op::ADD },
+	{ "__atomic_fetch_sub", supplied_kind::ATOMIC_BEFORE, ir_op::SUB },
+	{ "__atomic_fetch_and", supplied_kind::ATOMIC_BEFORE, ir_op::AND },
+	{ "__atomic_fetch_or", supplied_kind::ATOMIC_BEFORE, ir_op::OR },
+	{ "__atomic_fetch_xor", supplied_kind::ATOMIC_BEFORE, ir_op::XOR },
+	{ "__atomic_add_fetch", supplied_kind::ATOMIC_AFTER, ir_op::ADD },
+	{ "__atomic_sub_fetch", supplied_kind::ATOMIC_AFTER, ir_op::SUB },
+	{ "__atomic_and_fetch", supplied_kind::ATOMIC_AFTER, ir_op::AND },
+	{ "__atomic_or_fetch", supplied_kind::ATOMIC_AFTER, ir_op::OR },
+	{ "__atomic_xor_fetch", supplied_kind::ATOMIC_AFTER, ir_op::XOR },
+	{ "__atomic_thread_fence", supplied_kind::ATOMIC_FENCE, ir_op::FENCE },
+	{ "__atomic_signal_fence", supplied_kind::ATOMIC_FENCE }
+
+};
+
+const code::supplied_function* code::supplied_named ( int32_t name ) {
+
+	return name >= KEYWORD_COUNT && name < KEYWORD_COUNT + SUPPLIED_COUNT ? &supplied_functions [ name - KEYWORD_COUNT ] : nullptr;
+
+}

@@ -1,13 +1,20 @@
 #include "code/compile/front/expressions/builtins/builtins.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/expressions/atomics/atomics.h"
+#include "code/compile/front/expressions/casts/casts.h"
+#include "code/compile/front/expressions/checked/checked.h"
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/expressions/rest/rest.h"
 #include "code/compile/front/expressions/unary/unary.h"
+#include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/middle/optimize/optimize.h"
 
 code::operand code::expressions_sizeof ( translation& t ) {
 
@@ -49,19 +56,11 @@ code::operand code::expressions_sizeof ( translation& t ) {
 
 		t.at++;
 
-		if ( qualify_starts_type ( t ) ) {
+		type = declarations_try_type ( t );
 
-			type = declarations_type_id ( t );
+		if ( type == 0 || !read_take_mark ( t, ")" ) ) {
 
-			if ( !read_take_mark ( t, ")" ) ) {
-
-				type = 0;
-				t.at = start;
-
-			}
-
-		} else {
-
+			type = 0;
 			t.at = start;
 
 		}
@@ -107,181 +106,336 @@ code::operand code::expressions_sizeof ( translation& t ) {
 
 }
 
-code::operand code::expressions_builtin ( translation& t ) {
+code::operand code::expressions_supplied ( translation& t, const supplied_function& called ) {
 
 	int32_t place = t.at;
-	int32_t word = read_peek ( t ).name;
-
-	t.at++;
-
-	if ( !read_expect ( t, "(" ) )
-		return expressions_bad ( );
-
 	bool angle = t.in_angle;
 
+	t.at += 2;
 	t.in_angle = false;
+
+	operand made = expressions_supplied_body ( t, called, place );
+
+	t.in_angle = angle;
+
+	if ( expressions_is_bad ( made ) )
+		read_skip_to ( t, ")" );
+
+	if ( !read_expect ( t, ")" ) )
+		return expressions_bad ( );
+
+	made.place = place;
+
+	return made;
+
+}
+
+code::operand code::expressions_supplied_body ( translation& t, const supplied_function& called, int32_t place ) {
 
 	operand made;
 
-	switch ( word ) {
+	switch ( called.kind ) {
 
-		case KEYWORD_OFFSETOF: {
+		case supplied_kind::OFFSET: return expressions_offset_of ( t, place );
+		case supplied_kind::NOT_A_NUMBER: return expressions_not_a_number ( t, called );
+		case supplied_kind::INFINITE: return convert_real ( types_builtin ( called.result ), __builtin_inf ( ) );
+		case supplied_kind::BITS: return expressions_bits ( t, called, place );
+		case supplied_kind::SAME_BITS: return expressions_same_bits ( t, place );
+		case supplied_kind::CHECKED: return expressions_checked ( t, called, place );
+		case supplied_kind::REST_START: return expressions_rest_start ( t, place );
+		case supplied_kind::REST_NEXT: return expressions_rest_next ( t, place );
+		case supplied_kind::REST_COPY: return expressions_rest_copy ( t, place );
 
-			int32_t type = declarations_type_id ( t );
+		case supplied_kind::ATOMIC_LOAD:
+		case supplied_kind::ATOMIC_STORE:
+		case supplied_kind::ATOMIC_SWAP:
+		case supplied_kind::ATOMIC_COMPARE:
+		case supplied_kind::ATOMIC_BEFORE:
+		case supplied_kind::ATOMIC_AFTER:
 
-			if ( type == 0 || !read_expect ( t, "," ) )
-				break;
+			return expressions_atomic ( t, called, place );
 
-			int64_t offset = 0;
-			int32_t walk = type;
+		case supplied_kind::ATOMIC_FENCE:
 
-			for ( ;; ) {
+			if ( expressions_is_bad ( expressions_assignment ( t ) ) )
+				return expressions_bad ( );
 
-				if ( !types_is_record ( t.types, walk ) || !scopes_complete ( t, walk, place ) ) {
+			if ( called.op == ir_op::FENCE )
+				lower_add ( t, ir_op::FENCE, ir_type::NONE );
 
-					read_problem ( t, place, "__builtin_offsetof needs a class and its field" );
+			made.type = types_builtin ( type_kind::VOID );
 
-					break;
+			return made;
 
-				}
+		case supplied_kind::SQUARE_ROOT: {
 
-				int32_t name_place = t.at;
-				int32_t name = read_name ( t );
-				int32_t found = name >= 0 ? scopes_field ( t, types_at ( t.types, types_unqualified ( t.types, walk ) ).entity, name ) : -1;
-
-				if ( found < 0 ) {
-
-					read_problem ( t, name_place, "this class has no such field" );
-
-					break;
-
-				}
-
-				offset += t.fields [ found ].offset;
-				walk = t.fields [ found ].type;
-
-				while ( read_take_mark ( t, "[" ) ) {
-
-					operand index;
-
-					if ( !expressions_constant ( t, index ) || types_kind ( t.types, walk ) != type_kind::ARRAY )
-						break;
-
-					walk = types_at ( t.types, walk ).base;
-					offset += index.number * scopes_size ( t, walk );
-					read_expect ( t, "]" );
-
-				}
-
-				if ( !read_take_mark ( t, "." ) )
-					break;
-
-			}
-
-			made = convert_constant ( types_builtin ( type_kind::ULLONG ), offset );
-
-			break;
-
-		}
-
-		case KEYWORD_SQRTF:
-		case KEYWORD_SQRT: {
-
-			int32_t type = types_builtin ( word == KEYWORD_SQRTF ? type_kind::FLOAT : type_kind::DOUBLE );
+			int32_t type = types_builtin ( called.result );
 			operand value = convert_to ( t, expressions_assignment ( t ), type, place, false );
 
 			if ( expressions_is_bad ( value ) )
-				break;
+				return value;
 
-			if ( value.kind == operand_kind::CONSTANT ) {
-
-				made = convert_real ( type, word == KEYWORD_SQRTF ? static_cast < double > ( __builtin_sqrtf ( static_cast < float > ( value.real ) ) ) : __builtin_sqrt ( value.real ) );
-
-				break;
-
-			}
+			if ( value.kind == operand_kind::CONSTANT )
+				return convert_real ( type, __builtin_sqrt ( value.real ) );
 
 			made.kind = operand_kind::VALUE;
 			made.type = type;
 			made.value = lower_add ( t, ir_op::FSQRT, lower_type ( t, type ), convert_materialize ( t, value ) );
 
-			break;
+			return made;
 
 		}
 
-		case KEYWORD_EXPECT: {
+		case supplied_kind::REST_END:
+
+			if ( expressions_is_bad ( expressions_assignment ( t ) ) )
+				return expressions_bad ( );
+
+			made.type = types_builtin ( type_kind::VOID );
+
+			return made;
+
+		case supplied_kind::EXPECT:
 
 			made = expressions_assignment ( t );
-			read_expect ( t, "," );
-			expressions_assignment ( t );
 
-			break;
+			if ( expressions_is_bad ( made ) || !read_expect ( t, "," ) || expressions_is_bad ( expressions_assignment ( t ) ) )
+				return expressions_bad ( );
 
-		}
+			return made;
 
-		case KEYWORD_UNREACHABLE:
-		case KEYWORD_TRAP: {
+		case supplied_kind::STOP:
 
 			lower_add ( t, ir_op::TRAP, ir_type::NONE );
 			made.type = types_builtin ( type_kind::VOID );
 
-			break;
+			return made;
+
+		case supplied_kind::FAST_FAIL:
+		case supplied_kind::THREAD_BLOCK: {
+
+			operand given;
+
+			if ( !expressions_constant ( t, given ) )
+				return expressions_bad ( );
+
+			bool reading = called.kind == supplied_kind::THREAD_BLOCK;
+
+			made.type = types_builtin ( reading ? called.result : type_kind::VOID );
+			made.kind = reading ? operand_kind::VALUE : operand_kind::NONE;
+			made.value = lower_add ( t, reading ? ir_op::SEGMENT_LOAD : ir_op::TRAP, reading ? lower_type ( t, made.type ) : ir_type::NONE );
+
+			if ( made.value >= 0 )
+				lower_function ( t )->values [ made.value ].number = static_cast < int64_t > ( static_cast < uint32_t > ( given.number ) ) + ( reading ? 0 : 1 );
+
+			return made;
 
 		}
 
-		case KEYWORD_FASTFAIL: {
-
-			operand code;
-
-			if ( !expressions_constant ( t, code ) )
-				break;
-
-			int32_t trap = lower_add ( t, ir_op::TRAP, ir_type::NONE );
-			ir_function* into = lower_function ( t );
-
-			if ( into && trap >= 0 )
-				into->values [ trap ].number = static_cast < int64_t > ( static_cast < uint32_t > ( code.number ) ) + 1;
-
-			made.type = types_builtin ( type_kind::VOID );
-
-			break;
-
-		}
-
-		case KEYWORD_TRIVIALLY_COPYABLE:
-		case KEYWORD_TRIVIALLY_DESTRUCTIBLE: {
+		case supplied_kind::COPYABLE:
+		case supplied_kind::DESTRUCTIBLE: {
 
 			int32_t type = declarations_type_id ( t );
-			bool trivial = true;
 
-			if ( types_is_record ( t.types, type ) ) {
+			if ( type == 0 || !scopes_complete ( t, type, place ) )
+				return expressions_bad ( );
 
-				const record& one = t.records [ types_at ( t.types, types_unqualified ( t.types, type ) ).entity ];
+			return convert_bool ( !cleanup_needed ( t, type ) && ( called.kind == supplied_kind::DESTRUCTIBLE || ( !initialize_copy_nontrivial ( t, type ) && !initialize_assign_nontrivial ( t, type ) ) ) );
 
-				trivial = !one.user_destructor && ( word == KEYWORD_TRIVIALLY_DESTRUCTIBLE || !one.user_copy );
+		}
+
+		case supplied_kind::FRAME: {
+
+			operand level;
+
+			if ( !expressions_constant ( t, level ) )
+				return expressions_bad ( );
+
+			if ( level.number != 0 ) {
+
+				read_problem ( t, place, "only the frame of this function, 0, can be asked for" );
+
+				return expressions_bad ( );
 
 			}
 
-			made = convert_bool ( trivial );
+			made.kind = operand_kind::VALUE;
+			made.type = types_pointer ( t.types, types_builtin ( type_kind::VOID ) );
+			made.value = lower_slot ( t, 8, 8 );
 
-			break;
+			return made;
 
 		}
 
-		default:
+		case supplied_kind::PAUSE:
 
-			read_problem ( t, place, "this built-in function is not supported yet" );
-			read_skip_to ( t, ")" );
+			lower_add ( t, ir_op::PAUSE, ir_type::NONE );
+			made.type = types_builtin ( type_kind::VOID );
 
-			break;
+			return made;
 
 	}
 
-	t.in_angle = angle;
+	return made;
 
-	if ( !read_expect ( t, ")" ) )
+}
+
+code::operand code::expressions_offset_of ( translation& t, int32_t place ) {
+
+	int32_t walk = declarations_type_id ( t );
+	int64_t offset = 0;
+
+	if ( walk == 0 || !read_expect ( t, "," ) )
 		return expressions_bad ( );
 
-	return made;
+	do {
+
+		if ( !types_is_record ( t.types, walk ) || !scopes_complete ( t, walk, place ) ) {
+
+			read_problem ( t, place, "__builtin_offsetof needs a class and its field" );
+
+			return expressions_bad ( );
+
+		}
+
+		int32_t name_place = t.at;
+		int32_t name = read_name ( t );
+		int32_t found = name >= 0 ? scopes_field ( t, types_at ( t.types, types_unqualified ( t.types, walk ) ).entity, name ) : -1;
+
+		if ( found < 0 ) {
+
+			read_problem ( t, name_place, "this class has no such field" );
+
+			return expressions_bad ( );
+
+		}
+
+		offset += t.fields [ found ].offset;
+		walk = t.fields [ found ].type;
+
+		while ( read_take_mark ( t, "[" ) ) {
+
+			operand index;
+
+			if ( !expressions_constant ( t, index ) || types_kind ( t.types, walk ) != type_kind::ARRAY || !read_expect ( t, "]" ) )
+				return expressions_bad ( );
+
+			walk = types_at ( t.types, walk ).base;
+			offset += index.number * scopes_size ( t, walk );
+
+		}
+
+	} while ( read_take_mark ( t, "." ) );
+
+	return convert_constant ( types_builtin ( type_kind::ULLONG ), offset );
+
+}
+
+code::operand code::expressions_bits ( translation& t, const supplied_function& called, int32_t place ) {
+
+	int32_t type = types_builtin ( called.given );
+	int32_t result = types_builtin ( called.result );
+	operand value = convert_to ( t, expressions_assignment ( t ), type, place, false );
+
+	if ( expressions_is_bad ( value ) )
+		return value;
+
+	int32_t unused = 32 - types_builtin_size ( called.given ) * 8;
+	ir_type width = unused < 0 ? ir_type::I64 : ir_type::I32;
+	int64_t number = 0;
+
+	if ( value.kind == operand_kind::CONSTANT && optimize_count ( called.op, width, value.number, number ) )
+		return convert_constant ( result, convert_wrap ( t, unused > 0 ? static_cast < int64_t > ( static_cast < uint32_t > ( number ) >> unused ) : number, result ) );
+
+	operand made;
+
+	made.kind = operand_kind::VALUE;
+	made.type = unused < 0 ? types_builtin ( type_kind::ULLONG ) : types_builtin ( type_kind::UINT );
+	made.value = lower_add ( t, called.op, width, convert_materialize ( t, convert_arithmetic ( t, value, made.type ) ) );
+
+	if ( unused > 0 )
+		made.value = lower_add ( t, ir_op::SHR_U, width, made.value, lower_constant ( t, width, unused ) );
+
+	return convert_arithmetic ( t, made, result );
+
+}
+
+code::operand code::expressions_same_bits ( translation& t, int32_t place ) {
+
+	int32_t type = types_unqualified ( t.types, declarations_type_id ( t ) );
+
+	if ( type == 0 || !scopes_complete ( t, type, place ) || !read_expect ( t, "," ) )
+		return expressions_bad ( );
+
+	operand value = convert_value ( t, expressions_assignment ( t ) );
+
+	if ( expressions_is_bad ( value ) )
+		return value;
+
+	int64_t size = scopes_size ( t, type );
+
+	if ( size != scopes_size ( t, value.type ) ) {
+
+		read_problem ( t, place, "__builtin_bit_cast needs two types of the same size" );
+
+		return expressions_bad ( );
+
+	}
+
+	bool scalar = types_is_scalar ( t.types, type );
+
+	if ( scalar && types_is_scalar ( t.types, value.type ) ) {
+
+		ir_type to = lower_type ( t, type );
+		ir_type from = lower_type ( t, value.type );
+
+		if ( value.kind == operand_kind::CONSTANT && value.global < 0 ) {
+
+			int64_t bits = ir_is_float ( from ) ? optimize_bits ( from, value.real ) : value.number;
+
+			return ir_is_float ( to ) ? convert_real ( type, optimize_real ( to, bits ) ) : convert_constant ( type, convert_wrap ( t, bits, type ) );
+
+		}
+
+		operand made = value;
+
+		made.type = type;
+		made.kind = operand_kind::VALUE;
+		made.global = -1;
+		made.condition = false;
+		made.value = convert_materialize ( t, value );
+
+		if ( to != from )
+			made.value = lower_add ( t, ir_op::BITS, to, made.value );
+
+		return made;
+
+	}
+
+	operand made = expressions_temporary ( t, type, place );
+
+	if ( !expressions_is_bad ( made ) )
+		lower_copy ( t, made.value, convert_address ( t, value ).value, size );
+
+	return scalar ? convert_value ( t, made ) : made;
+
+}
+
+code::operand code::expressions_not_a_number ( translation& t, const supplied_function& called ) {
+
+	const piece& payload = read_peek ( t );
+	stock::text digits;
+
+	if ( payload.kind != token_kind::STRING || !string_value ( payload.letters, payload.size, digits ) || !digits.empty ( ) ) {
+
+		read_problem ( t, t.at, "this built-in function takes only an empty string" );
+
+		return expressions_bad ( );
+
+	}
+
+	t.at++;
+
+	return convert_real ( types_builtin ( called.result ), __builtin_nan ( "" ) );
 
 }

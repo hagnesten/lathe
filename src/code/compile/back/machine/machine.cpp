@@ -129,7 +129,7 @@ uint8_t code::machine_negate ( uint8_t condition ) {
 
 const char* code::machine_op_name ( machine_op op ) {
 
-	const char* names [ MACHINE_OP_COUNT ] = { "nop", "mov", "movzx", "movsx", "lea", "add", "sub", "and", "or", "xor", "cmp", "test", "imul", "imul3", "neg", "not", "shl", "shr", "sar", "extend_ax", "idiv", "div", "setcc", "cmov", "jcc", "jmp", "call", "ret", "push", "pop", "movss", "movsd", "movaps", "addss", "subss", "mulss", "divss", "sqrtss", "addsd", "subsd", "mulsd", "divsd", "sqrtsd", "ucomiss", "ucomisd", "cvtsi2ss", "cvtsi2sd", "cvttss2si", "cvttsd2si", "cvtss2sd", "cvtsd2ss", "xorps", "andps", "movd", "ud2", "copy", "rep_movsb", "rep_stosb", "probe", "raw", "cmpxchg", "xadd", "xchg", "pause", "mfence", "gs_load", "add_secrel" };
+	const char* names [ MACHINE_OP_COUNT ] = { "nop", "mov", "movzx", "movsx", "lea", "add", "sub", "and", "or", "xor", "cmp", "test", "imul", "imul3", "neg", "not", "shl", "shr", "sar", "extend_ax", "idiv", "div", "setcc", "cmov", "jcc", "jmp", "call", "ret", "push", "pop", "movss", "movsd", "movaps", "addss", "subss", "mulss", "divss", "sqrtss", "addsd", "subsd", "mulsd", "divsd", "sqrtsd", "ucomiss", "ucomisd", "cvtsi2ss", "cvtsi2sd", "cvttss2si", "cvttsd2si", "cvtss2sd", "cvtsd2ss", "xorps", "andps", "movd", "ud2", "copy", "rep_movsb", "rep_stosb", "probe", "raw", "cmpxchg", "xadd", "xchg", "pause", "mfence", "gs_load", "add_secrel", "mul_wide", "imul_wide", "bsr", "bsf", "bswap" };
 	int32_t index = static_cast < int32_t > ( op );
 
 	return index >= 0 && index < MACHINE_OP_COUNT ? names [ index ] : "?";

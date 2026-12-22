@@ -576,11 +576,13 @@ code::operand code::rtti_typeid ( translation& t ) {
 
 	t.in_angle = false;
 
-	if ( declarations_starts_type ( t ) ) {
+	int32_t start = t.at;
 
-		type = declarations_type_id ( t );
+	type = declarations_try_type ( t );
 
-	} else {
+	if ( type == 0 || !read_mark ( t, ")" ) ) {
+
+		t.at = start;
 
 		operand value = expressions_parse ( t );
 

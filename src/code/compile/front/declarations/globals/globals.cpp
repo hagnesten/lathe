@@ -40,6 +40,14 @@ int32_t code::declarations_deduce ( translation& t, int32_t declared, bool const
 	if ( expressions_is_bad ( sample ) || types_kind ( t.types, sample.type ) == type_kind::VOID )
 		return declared;
 
+	if ( types_is_reference ( t.types, declared ) ) {
+
+		int32_t referred = types_qualified ( t.types, sample.type, types_is_const ( t.types, types_referred ( t.types, declared ) ) ? TYPES_CONST : 0 );
+
+		return types_kind ( t.types, declared ) == type_kind::REFERENCE || sample.lvalue ? types_reference ( t.types, referred ) : types_rvalue ( t.types, referred );
+
+	}
+
 	int32_t deduced = types_unqualified ( t.types, sample.type );
 
 	if ( types_kind ( t.types, deduced ) == type_kind::ARRAY )
@@ -54,13 +62,22 @@ int32_t code::declarations_deduce ( translation& t, int32_t declared, bool const
 
 }
 
+bool code::declarations_same_but_length ( const translation& t, int32_t before, int32_t now ) {
+
+	const type_entry& one = types_at ( t.types, before );
+	const type_entry& other = types_at ( t.types, now );
+
+	return one.kind == type_kind::ARRAY && other.kind == type_kind::ARRAY && one.base == other.base && ( one.length < 0 ) != ( other.length < 0 );
+
+}
+
 void code::declarations_global ( translation& t, const specifiers& given, declarator& named ) {
 
 	int32_t scope = named.scope >= 0 ? named.scope : t.current;
 	int32_t type = named.type;
 	type_kind kind = types_kind ( t.types, type );
 
-	if ( kind == type_kind::AUTO ) {
+	if ( types_kind ( t.types, types_referred ( t.types, type ) ) == type_kind::AUTO ) {
 
 		type = declarations_deduce ( t, type, given.is_constexpr );
 		named.type = type;
@@ -97,17 +114,6 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	}
 
-	if ( kind == type_kind::REFERENCE || kind == type_kind::RVALUE ) {
-
-		read_problem ( t, named.place, "global references are not supported yet" );
-
-		if ( read_take_mark ( t, "=" ) )
-			read_skip_to ( t, ";" );
-
-		return;
-
-	}
-
 	int32_t existing = -1;
 
 	for ( int32_t walk = scopes_head ( t, scope, named.name ); walk >= 0; walk = t.symbols [ walk ].next )
@@ -129,7 +135,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	}
 
-	bool has_initializer = read_mark ( t, "=" ) || read_mark ( t, "{" );
+	bool has_initializer = read_mark ( t, "=" ) || read_mark ( t, "{" ) || read_mark ( t, "(" );
 	bool defining = has_initializer || !given.is_extern;
 	bool internal = ( ( given.is_static || ( types_is_const ( t.types, type ) && !given.is_extern && !given.is_inline ) ) && !given.is_extern_c && named.scope < 0 && !given.is_member ) || ( !given.is_extern_c && scopes_internal ( t, scope ) );
 	int32_t index = existing;
@@ -145,6 +151,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		made.storage = storage_kind::GLOBAL;
 		made.place = named.place;
 		made.extern_c = given.is_extern_c;
+		made.imported = ( given.attributes & READ_IMPORT ) != 0 && !defining;
 		made.access = given.is_member && scopes_record_of ( t, scope ) >= 0 ? t.records [ scopes_record_of ( t, scope ) ].access : ENTITIES_PUBLIC;
 
 		stock::writer spelled;
@@ -200,6 +207,11 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		t.symbols [ declared ].entity = index;
 		t.symbols [ declared ].type = type;
 
+	} else if ( declarations_same_but_length ( t, t.variables [ index ].type, type ) ) {
+
+		if ( types_at ( t.types, type ).length >= 0 )
+			t.variables [ index ].type = type;
+
 	} else if ( t.variables [ index ].type != type ) {
 
 		read_problem ( t, named.place, "this variable was declared before with another type" );
@@ -228,7 +240,12 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 	if ( data.defined && named.scope >= 0 )
 		return;
 
-	if ( has_initializer && types_is_integer ( t.types, type ) && types_is_const ( t.types, type ) && read_mark ( t, "=" ) ) {
+	int32_t outside = t.current;
+
+	if ( named.scope >= 0 )
+		t.current = declarations_inside ( t, named.scope );
+
+	if ( has_initializer && types_is_integer ( t.types, type ) && types_is_const ( t.types, type ) ) {
 
 		int32_t start = t.at;
 		operand value;
@@ -253,10 +270,10 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	}
 
-	if ( !scopes_complete ( t, type, named.place ) )
-		return;
+	if ( scopes_complete ( t, type, named.place ) )
+		initialize_global ( t, symbol, type, named.place );
 
-	initialize_global ( t, symbol, type, named.place );
+	t.current = outside;
 
 	if ( given.is_thread_local )
 		statics_make_thread ( t, symbol );

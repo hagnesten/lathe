@@ -1,4 +1,5 @@
 #include "code/compile/front/translate/translate.h"
+#include "code/compile/front/closures/closures.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/declarations/units/units.h"
 #include "code/compile/front/statements/bodies/bodies.h"
@@ -75,6 +76,8 @@ void code::translate_drain ( translation& t ) {
 			dynamic_emit_deleting ( t, index );
 		else if ( t.functions [ index ].made == function_made::STATIC_DESTROY )
 			statics_emit_destroyer ( t, index );
+		else if ( t.functions [ index ].made == function_made::CLOSURE_ENTRY )
+			closures_emit_entry ( t, index );
 		else if ( t.functions [ index ].made == function_made::THUNK )
 			dynamic_emit_thunk ( t, index );
 		else

@@ -26,6 +26,8 @@ namespace code {
 
 	bool cleanup_release ( translation& t, int32_t address );
 
+	void cleanup_keep ( translation& t, int32_t address, int32_t type );
+
 	int32_t cleanup_mark ( const translation& t );
 
 	void cleanup_flush ( translation& t, int32_t mark, int32_t place );

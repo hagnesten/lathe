@@ -148,6 +148,9 @@
     <Filter Include="src\code\compile\front">
       <UniqueIdentifier>{6E89C7E8-9FB8-3AF7-06F2-F029F6006DFB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\aggregates">
+      <UniqueIdentifier>{FC32AC1A-0411-BC9C-4F7F-01E6B97D15CC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\bases">
       <UniqueIdentifier>{F2866916-88AD-AC84-7D04-609940A33AC2}</UniqueIdentifier>
     </Filter>
@@ -220,11 +223,20 @@
     <Filter Include="src\code\compile\front\expressions\arithmetic">
       <UniqueIdentifier>{79FDBF5C-CF48-CF85-5ABB-052DAA7E1C72}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\expressions\atomics">
+      <UniqueIdentifier>{066220C3-9E53-F63B-0FEB-E49BA8660E5B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\expressions\builtins">
       <UniqueIdentifier>{AC094DA0-22DC-88BC-0D0A-0A79AF9C7270}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\expressions\casts">
       <UniqueIdentifier>{4A2B33A0-8A7E-1D1C-3F0F-3E30ABEA704A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\expressions\checked">
+      <UniqueIdentifier>{FF73C5A5-5A18-8722-EC6A-B42B05E04180}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\expressions\conditional">
+      <UniqueIdentifier>{FAAFB7FB-C11B-200E-776D-0E66A6B4293F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\expressions\lambdas">
       <UniqueIdentifier>{BF1A6DBE-9912-0E25-F182-2C5F02C3EF10}</UniqueIdentifier>
@@ -237,6 +249,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\expressions\primary">
       <UniqueIdentifier>{2F905A47-241F-7623-F5AD-951ABDEAC1CC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\expressions\rest">
+      <UniqueIdentifier>{BAE5AEC5-4BB1-49F4-0061-DCC2FB8BF695}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\expressions\unary">
       <UniqueIdentifier>{9488566C-0CC7-5870-C861-8847AF5E4072}</UniqueIdentifier>
@@ -258,6 +273,12 @@
     </Filter>
     <Filter Include="src\code\compile\front\names">
       <UniqueIdentifier>{4FB7CCD4-038A-2441-7002-D6BC429F5B9F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\ordering">
+      <UniqueIdentifier>{A749948D-E924-FC1A-839F-324579012AAC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\overloads">
+      <UniqueIdentifier>{B013F62A-82ED-C201-EAD7-648F3491C4AB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\qualify">
       <UniqueIdentifier>{C7DADEE3-08B4-E9BA-2AE1-2AD80E61505C}</UniqueIdentifier>
@@ -297,6 +318,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\statics">
       <UniqueIdentifier>{E16D4B36-F316-233D-91E1-854D6DDE2CFC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\supplied">
+      <UniqueIdentifier>{EA3F0913-33AF-C6B8-20FA-B9B828F7CA00}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\templates">
       <UniqueIdentifier>{AB522B9A-3C21-3BF5-C0E3-3478D16A82A7}</UniqueIdentifier>
@@ -2188,6 +2212,9 @@
     <Filter Include="src\tests\keysyms_tests">
       <UniqueIdentifier>{96980E0E-785E-6391-1003-CA6C7860EE41}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\language_tests">
+      <UniqueIdentifier>{743EF7B2-AD1C-A819-6A85-A6C921B1EFB7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\layering_tests">
       <UniqueIdentifier>{864E841E-997C-CC8F-B6AF-C7F9F4669DDF}</UniqueIdentifier>
     </Filter>
@@ -3183,6 +3210,9 @@
     <ClCompile Include="src\code\compile\command\command.cpp">
       <Filter>src\code\compile\command</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\aggregates\aggregates.cpp">
+      <Filter>src\code\compile\front\aggregates</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\bases\bases.cpp">
       <Filter>src\code\compile\front\bases</Filter>
     </ClCompile>
@@ -3246,11 +3276,20 @@
     <ClCompile Include="src\code\compile\front\expressions\arithmetic\arithmetic.cpp">
       <Filter>src\code\compile\front\expressions\arithmetic</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\expressions\atomics\atomics.cpp">
+      <Filter>src\code\compile\front\expressions\atomics</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\builtins\builtins.cpp">
       <Filter>src\code\compile\front\expressions\builtins</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\casts\casts.cpp">
       <Filter>src\code\compile\front\expressions\casts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\expressions\checked\checked.cpp">
+      <Filter>src\code\compile\front\expressions\checked</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\expressions\conditional\conditional.cpp">
+      <Filter>src\code\compile\front\expressions\conditional</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\lambdas\lambdas.cpp">
       <Filter>src\code\compile\front\expressions\lambdas</Filter>
@@ -3263,6 +3302,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\primary\primary.cpp">
       <Filter>src\code\compile\front\expressions\primary</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\expressions\rest\rest.cpp">
+      <Filter>src\code\compile\front\expressions\rest</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\unary\unary.cpp">
       <Filter>src\code\compile\front\expressions\unary</Filter>
@@ -3284,6 +3326,12 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\names\names.cpp">
       <Filter>src\code\compile\front\names</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\ordering\ordering.cpp">
+      <Filter>src\code\compile\front\ordering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\overloads\overloads.cpp">
+      <Filter>src\code\compile\front\overloads</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\qualify\qualify.cpp">
       <Filter>src\code\compile\front\qualify</Filter>
@@ -3320,6 +3368,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statics\statics.cpp">
       <Filter>src\code\compile\front\statics</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\supplied\supplied.cpp">
+      <Filter>src\code\compile\front\supplied</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\templates\templates.cpp">
       <Filter>src\code\compile\front\templates</Filter>
@@ -4842,6 +4893,9 @@
     <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp">
       <Filter>src\tests\keysyms_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\language_tests\language_tests.cpp">
+      <Filter>src\tests\language_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\layering_tests\layering_tests.cpp">
       <Filter>src\tests\layering_tests</Filter>
     </ClCompile>
@@ -5765,6 +5819,9 @@
     <ClInclude Include="src\code\compile\command\command.h">
       <Filter>src\code\compile\command</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\aggregates\aggregates.h">
+      <Filter>src\code\compile\front\aggregates</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\bases\bases.h">
       <Filter>src\code\compile\front\bases</Filter>
     </ClInclude>
@@ -5831,11 +5888,20 @@
     <ClInclude Include="src\code\compile\front\expressions\arithmetic\arithmetic.h">
       <Filter>src\code\compile\front\expressions\arithmetic</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\expressions\atomics\atomics.h">
+      <Filter>src\code\compile\front\expressions\atomics</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\expressions\builtins\builtins.h">
       <Filter>src\code\compile\front\expressions\builtins</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\expressions\casts\casts.h">
       <Filter>src\code\compile\front\expressions\casts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\expressions\checked\checked.h">
+      <Filter>src\code\compile\front\expressions\checked</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\expressions\conditional\conditional.h">
+      <Filter>src\code\compile\front\expressions\conditional</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\expressions\lambdas\lambdas.h">
       <Filter>src\code\compile\front\expressions\lambdas</Filter>
@@ -5848,6 +5914,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\expressions\primary\primary.h">
       <Filter>src\code\compile\front\expressions\primary</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\expressions\rest\rest.h">
+      <Filter>src\code\compile\front\expressions\rest</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\expressions\unary\unary.h">
       <Filter>src\code\compile\front\expressions\unary</Filter>
@@ -5869,6 +5938,12 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\names\names.h">
       <Filter>src\code\compile\front\names</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\ordering\ordering.h">
+      <Filter>src\code\compile\front\ordering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\overloads\overloads.h">
+      <Filter>src\code\compile\front\overloads</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\qualify\qualify.h">
       <Filter>src\code\compile\front\qualify</Filter>
@@ -5905,6 +5980,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\statics\statics.h">
       <Filter>src\code\compile\front\statics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\supplied\supplied.h">
+      <Filter>src\code\compile\front\supplied</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\templates\templates.h">
       <Filter>src\code\compile\front\templates</Filter>
@@ -7540,6 +7618,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h">
       <Filter>src\tests\keysyms_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\language_tests\language_tests.h">
+      <Filter>src\tests\language_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\layering_tests\layering_tests.h">
       <Filter>src\tests\layering_tests</Filter>

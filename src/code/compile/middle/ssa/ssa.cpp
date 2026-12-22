@@ -567,9 +567,38 @@ void code::ssa_remove_marked ( ir_function& into, const stock::list < uint8_t >&
 
 }
 
+void code::ssa_copies ( ir_function& into ) {
+
+	stock::list < int32_t > forward;
+	stock::list < uint8_t > removed;
+
+	forward.fill ( into.values.count ( ), -1 );
+	removed.fill ( into.values.count ( ), 0 );
+
+	for ( int32_t v = 0; v < into.values.count ( ); v++ ) {
+
+		if ( into.values [ v ].op != ir_op::COPY )
+			continue;
+
+		forward [ v ] = into.values [ v ].a;
+		removed [ v ] = 1;
+
+	}
+
+	ssa_forward ( into, forward );
+
+	for ( int32_t v = 0; v < into.values.count ( ); v++ )
+		if ( into.values [ v ].op == ir_op::COPY_MEMORY && into.values [ v ].a == into.values [ v ].b )
+			removed [ v ] = 1;
+
+	ssa_remove_marked ( into, removed );
+
+}
+
 void code::ssa_promote ( ir_function& into ) {
 
 	ssa_prune ( into );
+	ssa_copies ( into );
 
 	stock::list < uint8_t > escapes;
 	stock::list < int32_t > slot_index;

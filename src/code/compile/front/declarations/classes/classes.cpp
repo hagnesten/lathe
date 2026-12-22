@@ -259,9 +259,9 @@ void code::declarations_field ( translation& t, const specifiers& given, declara
 
 	type_kind kind = types_kind ( t.types, named.type );
 
-	if ( kind == type_kind::REFERENCE || kind == type_kind::RVALUE || kind == type_kind::AUTO || kind == type_kind::VOID ) {
+	if ( kind == type_kind::AUTO || kind == type_kind::VOID ) {
 
-		read_problem ( t, named.place, "this field type is not supported" );
+		read_problem ( t, named.place, kind == type_kind::VOID ? "a field cannot be void" : "a field cannot take its type from a value" );
 
 		return;
 
@@ -294,6 +294,8 @@ void code::declarations_field ( translation& t, const specifiers& given, declara
 	made.type = named.type;
 	made.record = record_index;
 	made.place = named.place;
+	made.access = t.records [ record_index ].access;
+	made.is_mutable = given.is_mutable;
 
 	if ( read_take_mark ( t, "=" ) ) {
 

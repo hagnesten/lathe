@@ -8,8 +8,6 @@ namespace code {
 
 	operand expressions_assignment ( translation& t );
 
-	operand expressions_conditional ( translation& t );
-
 	bool expressions_constant ( translation& t, operand& out );
 
 	operand expressions_binary ( translation& t, int32_t least );
@@ -17,6 +15,8 @@ namespace code {
 	operand expressions_combine ( translation& t, uint32_t mark, const operand& left, const operand& right, int32_t place );
 
 	int32_t expressions_precedence ( const translation& t, uint32_t& mark );
+
+	operand expressions_braced ( translation& t );
 
 	bool expressions_arguments ( translation& t, stock::list < operand >& out );
 

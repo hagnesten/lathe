@@ -4,6 +4,7 @@
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
 
@@ -124,7 +125,7 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 
 			if ( named.kind == symbol_kind::TEMPLATE && named.has_arguments ) {
 
-				out.template_index = t.symbols [ named.symbol ].entity;
+				out.template_index = templates_function_from ( t, named.symbol );
 				out.has_arguments = true;
 				out.arguments = stock::move ( named.arguments );
 
@@ -144,7 +145,7 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 	int32_t saved = t.current;
 
 	if ( out.scope >= 0 )
-		t.current = out.scope;
+		t.current = declarations_inside ( t, out.scope );
 
 	out.type = type;
 	declarations_suffixes ( t, out.type, out, 0 );
@@ -152,6 +153,24 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 	read_leave ( t );
 
 	return !t.stopped;
+
+}
+
+int32_t code::declarations_inside ( translation& t, int32_t scope ) {
+
+	stock::list < int32_t > bindings;
+
+	for ( int32_t walk = t.current; walk >= 0 && t.scopes [ walk ].kind == scope_kind::BINDINGS; walk = t.scopes [ walk ].parent )
+		bindings.push ( walk );
+
+	if ( bindings.empty ( ) )
+		return scope;
+
+	int32_t made = scopes_add ( t, scope_kind::BINDINGS, scope, -1, t.scopes [ t.current ].entity );
+
+	t.scopes [ made ].used = bindings;
+
+	return made;
 
 }
 
@@ -209,20 +228,8 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 		}
 
-		if ( read_mark ( t, "(" ) && !function && count == 0 && depth == 0 && t.emit >= 0 && out.name >= 0 && !read_mark ( t, ")", 1 ) && !( read_is ( t, KEYWORD_VOID, 1 ) && read_mark ( t, ")", 2 ) ) ) {
-
-			int32_t start = t.at;
-
-			t.at++;
-
-			bool parameters = qualify_starts_type ( t ) || read_mark ( t, "..." );
-
-			t.at = start;
-
-			if ( !parameters )
-				break;
-
-		}
+		if ( read_mark ( t, "(" ) && !function && count == 0 && depth == 0 && out.name >= 0 && declarations_are_values ( t, out.scope >= 0 ) )
+			break;
 
 		if ( read_mark ( t, "(" ) && !function && count == 0 ) {
 
@@ -243,13 +250,24 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 				if ( read_take ( t, KEYWORD_CONST ) ) {
 
 					if ( record )
-						out.member_const = true;
+						out.object_flags |= FUNCTION_CONST;
 
 					continue;
 
 				}
 
-				if ( read_take ( t, KEYWORD_VOLATILE ) || read_take_mark ( t, "&" ) || read_take_mark ( t, "&&" ) || read_take ( t, KEYWORD_OVERRIDE ) || read_take ( t, KEYWORD_FINAL ) )
+				if ( read_mark ( t, "&" ) || read_mark ( t, "&&" ) ) {
+
+					if ( record )
+						out.object_flags |= read_mark ( t, "&" ) ? FUNCTION_ON_LVALUE : FUNCTION_ON_TEMPORARY;
+
+					t.at++;
+
+					continue;
+
+				}
+
+				if ( read_take ( t, KEYWORD_VOLATILE ) || read_take ( t, KEYWORD_OVERRIDE ) || read_take ( t, KEYWORD_FINAL ) )
 					continue;
 
 				if ( read_take ( t, KEYWORD_NOEXCEPT ) ) {
@@ -356,45 +374,59 @@ int32_t code::declarations_parameter_type ( translation& t, int32_t type ) {
 
 }
 
+int32_t code::declarations_pack_dots ( const translation& t, int32_t from, int32_t end ) {
+
+	int32_t depth = 0;
+	int32_t angles = 0;
+
+	for ( int32_t i = from; i < end; i++ ) {
+
+		const piece& one = t.tokens [ i ];
+
+		if ( piece_mark ( one, "(" ) || piece_mark ( one, "[" ) || piece_mark ( one, "{" ) )
+			depth++;
+		else if ( piece_mark ( one, ")" ) || piece_mark ( one, "]" ) || piece_mark ( one, "}" ) )
+			depth--;
+		else if ( piece_mark ( one, "<" ) && t.tokens [ i - 1 ].kind == token_kind::NAME )
+			angles++;
+		else if ( piece_mark ( one, ">" ) || piece_mark ( one, ">>" ) )
+			angles -= piece_mark ( one, ">" ) ? 1 : 2;
+		else if ( piece_mark ( one, "=" ) && depth == 0 )
+			return -1;
+		else if ( piece_mark ( one, "..." ) && angles == 0 && ( depth == 0 || piece_mark ( t.tokens [ i - 1 ], "&" ) || piece_mark ( t.tokens [ i - 1 ], "&&" ) || piece_mark ( t.tokens [ i - 1 ], "*" ) ) )
+			return i;
+
+	}
+
+	return -1;
+
+}
+
 bool code::declarations_pack_parameter ( translation& t, declarator& out, stock::list < int32_t >& types ) {
 
 	int32_t place = t.at;
 	int32_t end = read_element_end ( t, place, true );
-	bool dots = false;
+	int32_t dots = declarations_pack_dots ( t, place, end );
+	pack_expansion packs;
 
-	for ( int32_t i = place; i < end && !dots; i++ ) {
-
-		if ( piece_mark ( t.tokens [ i ], "=" ) )
-			break;
-
-		dots = piece_mark ( t.tokens [ i ], "..." );
-
-	}
-
-	int32_t pack = -1;
-	int32_t length = 0;
-
-	if ( !dots || !templates_expansion ( t, place, end + 1, pack, length ) )
+	if ( dots < 0 || !templates_expansion ( t, place, end, dots, packs ) )
 		return false;
 
 	out.pack_first = types.count ( );
-	out.pack_count = length;
+	out.pack_count = packs.length;
 	out.pack_name = end > place && t.tokens [ end - 1 ].kind == token_kind::NAME && t.tokens [ end - 1 ].name >= KEYWORD_FINAL ? t.tokens [ end - 1 ].name : -1;
 
-	for ( int32_t k = 0; k < length; k++ ) {
+	for ( int32_t k = 0; k < packs.length; k++ ) {
 
 		specifiers element_given;
 		declarator element;
-		pack_index index;
 
-		index.symbol = pack;
-		index.index = k;
-		t.packs.push ( index );
+		templates_element_begin ( t, packs, k );
 		t.at = place;
 
 		bool fine = declarations_specifiers ( t, element_given ) && element_given.type != 0 && declarations_declarator ( t, element_given.type, element, true );
 
-		t.packs.pop ( );
+		templates_element_end ( t, packs );
 
 		if ( !fine ) {
 
@@ -553,8 +585,84 @@ int32_t code::declarations_type_id ( translation& t ) {
 
 }
 
-bool code::declarations_starts_type ( translation& t ) {
+int32_t code::declarations_try_type ( translation& t ) {
 
-	return qualify_starts_type ( t );
+	int32_t start = t.at;
+	int32_t failures = t.quiet_failures;
+
+	t.quiet++;
+
+	int32_t type = declarations_type_id ( t );
+
+	t.quiet--;
+
+	if ( type != 0 && t.quiet_failures == failures )
+		return type;
+
+	t.quiet_failures = failures;
+	t.at = start;
+
+	return 0;
+
+}
+
+bool code::declarations_are_values ( translation& t, bool outside ) {
+
+	if ( read_mark ( t, ")", 1 ) || ( read_is ( t, KEYWORD_VOID, 1 ) && read_mark ( t, ")", 2 ) ) )
+		return false;
+
+	if ( t.emit < 0 ) {
+
+		if ( !outside && scopes_record_of ( t, t.current ) >= 0 )
+			return false;
+
+		int32_t start = t.at;
+
+		t.at++;
+
+		const piece& first = read_peek ( t );
+		bool named = first.kind == token_kind::NAME && first.name >= KEYWORD_FINAL;
+		int32_t found = named ? scopes_find ( t, t.current, first.name ) : -1;
+		bool unknown = named && ( found < 0 || t.symbols [ found ].kind == symbol_kind::PACK );
+		bool type = qualify_starts_type ( t ) && !read_mark ( t, "(", 1 ) && !read_mark ( t, "{", 1 );
+
+		t.at = start;
+
+		if ( unknown || type )
+			return false;
+
+	}
+
+	return !declarations_are_parameters ( t );
+
+}
+
+bool code::declarations_are_parameters ( translation& t ) {
+
+	int32_t start = t.at;
+	int32_t close = read_close_of ( t, start );
+	int32_t failures = t.quiet_failures;
+	stock::list < int32_t > types;
+	declarator names;
+	bool variadic = false;
+
+	t.at++;
+
+	bool fine = qualify_starts_type ( t ) || read_mark ( t, "..." );
+
+	if ( fine ) {
+
+		t.at = start;
+		t.quiet++;
+		declarations_parameters ( t, names, types, variadic );
+		t.quiet--;
+		fine = t.quiet_failures == failures && t.at == close + 1;
+		t.quiet_failures = failures;
+
+	}
+
+	t.at = start;
+
+	return fine;
 
 }

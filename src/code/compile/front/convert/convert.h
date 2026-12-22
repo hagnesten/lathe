@@ -6,6 +6,7 @@
 #define CONVERT_PROMOTION 1
 #define CONVERT_STANDARD 2
 #define CONVERT_USER 3
+#define CONVERT_REST 4
 #define CONVERT_NONE -1
 #define CONVERT_MOST_BASE_DEPTH 64
 
@@ -17,6 +18,8 @@ namespace code {
 
 	operand convert_bool ( bool value );
 
+	operand convert_zero ( translation& t, int32_t type );
+
 	operand convert_value ( translation& t, const operand& from );
 
 	int32_t convert_materialize ( translation& t, const operand& from );
@@ -25,13 +28,15 @@ namespace code {
 
 	int64_t convert_wrap ( const translation& t, int64_t value, int32_t type );
 
+	bool convert_counts ( const translation& t, int32_t type );
+
 	int32_t convert_promote ( translation& t, int32_t type );
 
 	int32_t convert_common ( translation& t, int32_t a, int32_t b );
 
 	operand convert_to ( translation& t, const operand& from, int32_t to, int32_t place, bool cast );
 
-	int32_t convert_rank ( translation& t, const operand& from, int32_t to );
+	bool convert_only_qualifies ( translation& t, int32_t from, int32_t to );
 
 	int32_t convert_standard_rank ( translation& t, const operand& from, int32_t to );
 

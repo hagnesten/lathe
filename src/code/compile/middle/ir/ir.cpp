@@ -41,7 +41,7 @@ const char* code::ir_type_name ( ir_type type ) {
 
 const char* code::ir_op_name ( ir_op op ) {
 
-	const char* names [ static_cast < int32_t > ( ir_op::COUNT ) ] = { "nop", "constant", "symbol", "parameter", "slot", "load", "store", "copy_memory", "zero_memory", "add", "sub", "mul", "div_s", "div_u", "rem_s", "rem_u", "and", "or", "xor", "shl", "shr_u", "shr_s", "neg", "not", "fadd", "fsub", "fmul", "fdiv", "fneg", "fsqrt", "eq", "ne", "lt_s", "le_s", "gt_s", "ge_s", "lt_u", "le_u", "gt_u", "ge_u", "feq", "fne", "flt", "fle", "fgt", "fge", "extend_s", "extend_u", "truncate", "int_to_float_s", "int_to_float_u", "float_to_int_s", "float_to_int_u", "float_widen", "float_narrow", "bits", "select", "call", "phi", "copy", "jump", "branch", "return", "trap", "atomic_cas", "atomic_swap", "atomic_add", "pause", "fence", "thread_address" };
+	const char* names [ static_cast < int32_t > ( ir_op::COUNT ) ] = { "nop", "constant", "symbol", "parameter", "slot", "load", "store", "copy_memory", "zero_memory", "add", "sub", "mul", "div_s", "div_u", "rem_s", "rem_u", "and", "or", "xor", "shl", "shr_u", "shr_s", "neg", "not", "fadd", "fsub", "fmul", "fdiv", "fneg", "fsqrt", "eq", "ne", "lt_s", "le_s", "gt_s", "ge_s", "lt_u", "le_u", "gt_u", "ge_u", "feq", "fne", "flt", "fle", "fgt", "fge", "extend_s", "extend_u", "truncate", "int_to_float_s", "int_to_float_u", "float_to_int_s", "float_to_int_u", "float_widen", "float_narrow", "bits", "select", "call", "phi", "copy", "jump", "branch", "return", "trap", "atomic_cas", "atomic_swap", "atomic_add", "pause", "fence", "segment_load", "thread_address", "mul_high_s", "mul_high_u", "count_leading", "count_trailing", "count_ones", "reverse_bytes", "reverse_bits", "rest_address" };
 	int32_t index = static_cast < int32_t > ( op );
 
 	return index >= 0 && index < static_cast < int32_t > ( ir_op::COUNT ) ? names [ index ] : "?";
@@ -62,7 +62,7 @@ bool code::ir_is_compare ( ir_op op ) {
 
 bool code::ir_has_effect ( ir_op op ) {
 
-	return op == ir_op::STORE || op == ir_op::COPY_MEMORY || op == ir_op::ZERO_MEMORY || op == ir_op::CALL || ( op >= ir_op::ATOMIC_CAS && op <= ir_op::FENCE ) || ir_is_terminator ( op );
+	return op == ir_op::STORE || op == ir_op::COPY_MEMORY || op == ir_op::ZERO_MEMORY || op == ir_op::CALL || ( op >= ir_op::ATOMIC_CAS && op <= ir_op::SEGMENT_LOAD ) || ir_is_terminator ( op );
 
 }
 
@@ -233,6 +233,96 @@ int32_t code::ir_slot ( ir_function& into, int64_t size, int32_t align ) {
 	into.values [ made ].extra = align > 0 ? align : 1;
 
 	return made;
+
+}
+
+int32_t code::ir_flag ( ir_function& into ) {
+
+	int32_t slot = ir_slot ( into, 1, 1 );
+	ir_instruction clear;
+
+	clear.op = ir_op::STORE;
+	clear.a = slot;
+	clear.b = ir_constant ( into, ir_type::I8, 0 );
+	clear.block = into.entry;
+	into.values.push ( clear );
+	into.blocks [ into.entry ].code.insert ( 0, into.values.count ( ) - 1 );
+
+	return slot;
+
+}
+
+bool code::ir_can_place ( const ir_function& from, int32_t slot, int32_t address ) {
+
+	const ir_instruction& one = from.values [ slot ];
+
+	if ( one.op == ir_op::PHI ) {
+
+		for ( int32_t i = 0; i < one.count; i++ )
+			if ( !ir_can_place ( from, from.operands [ one.first + i * 2 + 1 ], address ) )
+				return false;
+
+		return true;
+
+	}
+
+	int32_t base = address;
+
+	while ( from.values [ base ].block >= 0 && base > slot ) {
+
+		const ir_instruction& step = from.values [ base ];
+
+		if ( step.op != ir_op::ADD || from.values [ step.b ].op != ir_op::CONSTANT )
+			return false;
+
+		base = step.a;
+
+	}
+
+	return one.op == ir_op::SLOT;
+
+}
+
+void code::ir_place_slot ( ir_function& into, int32_t slot, int32_t address ) {
+
+	const ir_instruction one = into.values [ slot ];
+
+	if ( one.op == ir_op::PHI ) {
+
+		for ( int32_t i = 0; i < one.count; i++ )
+			ir_place_slot ( into, into.operands [ one.first + i * 2 + 1 ], address );
+
+		return;
+
+	}
+
+	int32_t base = address;
+	int64_t offset = 0;
+
+	while ( into.values [ base ].block >= 0 && base > slot ) {
+
+		offset += into.values [ into.values [ base ].b ].number;
+		base = into.values [ base ].a;
+
+	}
+
+	ir_instruction made;
+	int32_t home = into.values [ base ].block;
+
+	made.op = offset != 0 ? ir_op::ADD : ir_op::COPY;
+	made.type = ir_type::I64;
+	made.a = base;
+	made.b = offset != 0 ? ir_constant ( into, ir_type::I64, offset ) : -1;
+	made.block = home >= 0 ? home : into.entry;
+	into.values [ slot ] = made;
+
+	stock::list < int32_t >& code = into.blocks [ made.block ].code;
+	int32_t at = home >= 0 ? code.find ( base ) + 1 : 0;
+
+	while ( at < code.count ( ) && into.values [ code [ at ] ].op == ir_op::PHI )
+		at++;
+
+	code.insert ( at, slot );
 
 }
 

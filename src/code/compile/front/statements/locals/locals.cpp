@@ -53,7 +53,7 @@ int32_t code::statements_local ( translation& t, int32_t name, int32_t type, int
 
 int32_t code::statements_adopt ( translation& t, int32_t name, int32_t type, const operand& value, int32_t place ) {
 
-	if ( value.kind == operand_kind::ADDRESS && !value.lvalue && types_is_record ( t.types, type ) && convert_same_unqualified ( t, value.type, type ) ) {
+	if ( value.fresh && types_is_record ( t.types, type ) && convert_same_unqualified ( t, value.type, type ) ) {
 
 		int32_t index = t.variables.count ( );
 		variable& made = t.variables.emplace ( );
@@ -94,67 +94,10 @@ int32_t code::statements_adopt ( translation& t, int32_t name, int32_t type, con
 
 int32_t code::statements_bind_reference ( translation& t, int32_t name, int32_t type, const operand& value, int32_t place ) {
 
-	int32_t referred = types_referred ( t.types, type );
-	int32_t address = -1;
-	int64_t offset = 0;
+	int32_t address = initialize_reference ( t, type, value, place );
 
-	if ( expressions_is_bad ( value ) )
+	if ( address < 0 && lower_live ( t ) )
 		return -1;
-
-	if ( value.kind == operand_kind::ADDRESS && ( value.lvalue || types_is_const ( t.types, referred ) || types_kind ( t.types, type ) == type_kind::RVALUE ) && convert_base_offset ( t, value.type, referred, false, offset ) ) {
-
-		if ( types_is_const ( t.types, value.type ) && !types_is_const ( t.types, referred ) ) {
-
-			read_problem ( t, place, "this reference would drop const" );
-
-			return -1;
-
-		}
-
-		address = convert_base_address ( t, value.value, value.type, referred );
-
-	} else if ( value.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, value.type, referred ) ) {
-
-		if ( !value.lvalue && types_kind ( t.types, type ) == type_kind::REFERENCE && !types_is_const ( t.types, referred ) ) {
-
-			read_problem ( t, place, "a reference that is not const cannot bind to a temporary" );
-
-			return -1;
-
-		}
-
-		if ( types_is_const ( t.types, value.type ) && !types_is_const ( t.types, referred ) ) {
-
-			read_problem ( t, place, "this reference would drop const" );
-
-			return -1;
-
-		}
-
-		address = value.value;
-
-		if ( !value.lvalue && cleanup_release ( t, address ) )
-			cleanup_push ( t, address, referred );
-
-	} else {
-
-		if ( types_kind ( t.types, type ) == type_kind::REFERENCE && !types_is_const ( t.types, referred ) ) {
-
-			read_problem ( t, place, "a reference that is not const needs a value of its own type" );
-
-			return -1;
-
-		}
-
-		operand temporary = expressions_temporary ( t, referred, place );
-
-		if ( expressions_is_bad ( temporary ) )
-			return -1;
-
-		expressions_store ( t, temporary.value, referred, value, place );
-		address = temporary.value;
-
-	}
 
 	int32_t index = t.variables.count ( );
 	variable& made = t.variables.emplace ( );
@@ -329,10 +272,10 @@ bool code::statements_variable ( translation& t, const declarator& named, int32_
 			bool keep_const = types_is_const ( t.types, inner );
 			int32_t referred = types_qualified ( t.types, value.type, keep_const ? TYPES_CONST : 0 );
 
-			if ( shape.kind == type_kind::RVALUE && !value.lvalue )
+			if ( shape.kind == type_kind::RVALUE && value.fresh )
 				made = statements_adopt ( t, named.name, types_unqualified ( t.types, value.type ), value, named.place );
 			else
-				made = statements_bind_reference ( t, named.name, types_reference ( t.types, referred ), value, named.place );
+				made = statements_bind_reference ( t, named.name, shape.kind == type_kind::RVALUE && !value.lvalue ? types_rvalue ( t.types, referred ) : types_reference ( t.types, referred ), value, named.place );
 
 		} else {
 

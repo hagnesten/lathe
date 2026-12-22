@@ -14,7 +14,7 @@ namespace code {
 		stock::list < int32_t > parameter_names;
 		stock::list < int32_t > defaults_first;
 		stock::list < int32_t > defaults_end;
-		bool member_const = false;
+		uint32_t object_flags = 0;
 		bool no_throw = false;
 		bool deleted = false;
 		bool defaulted = false;
@@ -36,14 +36,22 @@ namespace code {
 
 	int32_t declarations_parameter_type ( translation& t, int32_t type );
 
+	int32_t declarations_pack_dots ( const translation& t, int32_t from, int32_t end );
+
 	bool declarations_pack_parameter ( translation& t, declarator& out, stock::list < int32_t >& types );
 
 	void declarations_parameters ( translation& t, declarator& out, stock::list < int32_t >& types, bool& variadic );
+
+	int32_t declarations_inside ( translation& t, int32_t scope );
 
 	void declarations_suffixes ( translation& t, int32_t& type, declarator& out, int32_t depth );
 
 	int32_t declarations_type_id ( translation& t );
 
-	bool declarations_starts_type ( translation& t );
+	int32_t declarations_try_type ( translation& t );
+
+	bool declarations_are_values ( translation& t, bool outside );
+
+	bool declarations_are_parameters ( translation& t );
 
 }

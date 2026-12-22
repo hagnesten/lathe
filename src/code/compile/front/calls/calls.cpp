@@ -1,4 +1,5 @@
 #include "code/compile/front/calls/calls.h"
+#include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
@@ -16,7 +17,9 @@
 #include "code/compile/front/comparisons/comparisons.h"
 #include "code/compile/front/bases/bases.h"
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/overloads/overloads.h"
 #include "code/compile/front/rtti/rtti.h"
+#include "code/compile/front/statements/bodies/bodies.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
@@ -37,328 +40,53 @@ bool code::calls_by_address ( translation& t, int32_t type ) {
 
 }
 
-int32_t code::calls_reference_preference ( translation& t, int32_t a, int32_t b, const stock::list < operand >& arguments ) {
-
-	const type_entry first = types_at ( t.types, t.functions [ a ].type );
-	const type_entry second = types_at ( t.types, t.functions [ b ].type );
-	int32_t better = 0;
-	int32_t worse = 0;
-
-	for ( int32_t i = 0; i < arguments.count ( ) && i < first.count && i < second.count; i++ ) {
-
-		type_kind x = types_kind ( t.types, t.types.lists [ first.first + i ] );
-		type_kind y = types_kind ( t.types, t.types.lists [ second.first + i ] );
-
-		if ( x == y || ( x != type_kind::RVALUE && x != type_kind::REFERENCE ) || ( y != type_kind::RVALUE && y != type_kind::REFERENCE ) )
-			continue;
-
-		bool rvalue = !arguments [ i ].lvalue;
-
-		if ( ( x == type_kind::RVALUE ) == rvalue )
-			better++;
-		else
-			worse++;
-
-	}
-
-	return better > 0 && worse == 0 ? 1 : worse > 0 && better == 0 ? -1 : 0;
-
-}
-
-int32_t code::calls_converting_rank ( translation& t, const operand& value, int32_t record_type ) {
-
-	int32_t found = initialize_constructors ( t, record_type );
-
-	if ( found < 0 || value.kind == operand_kind::OVERLOADS || value.kind == operand_kind::BRACED || types_is_record ( t.types, value.type ) )
-		return CONVERT_NONE;
-
-	int32_t name = t.symbols [ found ].name;
-
-	for ( int32_t walk = found; walk >= 0; walk = t.symbols [ walk ].next ) {
-
-		const symbol& one = t.symbols [ walk ];
-
-		if ( one.name != name || one.kind != symbol_kind::FUNCTION )
-			continue;
-
-		const function& made = t.functions [ one.entity ];
-		const type_entry& shape = types_at ( t.types, made.type );
-
-		if ( ( made.flags & FUNCTION_EXPLICIT ) || shape.count < 1 )
-			continue;
-
-		bool rest = true;
-
-		for ( int32_t i = 1; i < shape.count; i++ )
-			rest = rest && i < made.defaults_first.count ( ) && made.defaults_first [ i ] >= 0;
-
-		int32_t parameter = t.types.lists [ shape.first ];
-		int32_t stripped = types_is_reference ( t.types, parameter ) ? types_at ( t.types, parameter ).base : parameter;
-		int32_t rank = types_is_record ( t.types, stripped ) ? CONVERT_NONE : types_is_reference ( t.types, parameter ) ? calls_reference_rank ( t, value, parameter ) : convert_rank ( t, value, parameter );
-
-		if ( rest && rank >= 0 )
-			return CONVERT_USER;
-
-	}
-
-	return CONVERT_NONE;
-
-}
-
-int32_t code::calls_reference_rank ( translation& t, const operand& value, int32_t type ) {
-
-	const type_entry& reference = types_at ( t.types, type );
-	int32_t referred = reference.base;
-	bool referred_const = types_is_const ( t.types, referred );
-	bool same = convert_same_unqualified ( t, value.type, referred );
-
-	if ( value.kind == operand_kind::OVERLOADS )
-		return CONVERT_NONE;
-
-	int64_t offset = 0;
-
-	if ( !same && value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, referred, false, offset ) ) {
-
-		if ( reference.kind == type_kind::REFERENCE && !referred_const && !value.lvalue )
-			return CONVERT_NONE;
-
-		if ( types_is_const ( t.types, value.type ) && !referred_const )
-			return CONVERT_NONE;
-
-		return CONVERT_STANDARD;
-
-	}
-
-	if ( reference.kind == type_kind::REFERENCE ) {
-
-		if ( same && value.kind == operand_kind::ADDRESS && value.lvalue )
-			return types_is_const ( t.types, value.type ) && !referred_const ? CONVERT_NONE : CONVERT_EXACT;
-
-		if ( !referred_const )
-			return CONVERT_NONE;
-
-		if ( same )
-			return CONVERT_EXACT;
-
-		return types_is_record ( t.types, referred ) ? calls_converting_rank ( t, value, referred ) : convert_rank ( t, value, referred );
-
-	}
-
-	if ( same && value.kind == operand_kind::ADDRESS && value.lvalue )
-		return CONVERT_NONE;
-
-	if ( same )
-		return CONVERT_EXACT;
-
-	return types_is_record ( t.types, referred ) ? CONVERT_NONE : convert_rank ( t, value, referred );
-
-}
-
-bool code::calls_viable ( translation& t, int32_t function_index, const operand& callee, stock::list < operand >& arguments, stock::list < int32_t >& ranks ) {
-
-	const function& one = t.functions [ function_index ];
-	const type_entry& type = types_at ( t.types, one.type );
-
-	ranks.clear ( );
-
-	if ( one.flags & FUNCTION_DELETED )
-		return false;
-
-	if ( t.converting && ( one.flags & FUNCTION_EXPLICIT ) )
-		return false;
-
-	if ( arguments.count ( ) > type.count )
-		return false;
-
-	for ( int32_t i = arguments.count ( ); i < type.count; i++ )
-		if ( i >= one.defaults_first.count ( ) || one.defaults_first [ i ] < 0 )
-			return false;
-
-	if ( calls_is_member ( t, function_index ) && callee.object >= 0 && types_is_const ( t.types, callee.object_type ) && ( one.flags & FUNCTION_CONST ) == 0 )
-		return false;
-
-	for ( int32_t i = 0; i < arguments.count ( ); i++ ) {
-
-		int32_t parameter = t.types.lists [ type.first + i ];
-
-		if ( arguments [ i ].kind == operand_kind::BRACED ) {
-
-			int32_t rank = calls_braced_rank ( t, arguments [ i ], parameter );
-
-			if ( rank < 0 )
-				return false;
-
-			ranks.push ( rank );
-
-			continue;
-
-		}
-
-		int64_t offset = 0;
-		int32_t rank = types_is_reference ( t.types, parameter ) ? calls_reference_rank ( t, arguments [ i ], parameter ) : types_is_record ( t.types, parameter ) ? ( convert_same_unqualified ( t, arguments [ i ].type, parameter ) ? CONVERT_EXACT : convert_base_offset ( t, arguments [ i ].type, parameter, false, offset ) ? CONVERT_STANDARD : calls_converting_rank ( t, arguments [ i ], parameter ) ) : convert_rank ( t, arguments [ i ], parameter );
-
-		if ( rank < 0 )
-			return false;
-
-		ranks.push ( rank );
-
-	}
-
-	return true;
-
-}
-
 int32_t code::calls_resolve ( translation& t, const operand& callee, stock::list < operand >& arguments, int32_t place ) {
 
-	int32_t best = -1;
-	bool best_template = false;
-	bool ambiguous = false;
-	stock::list < int32_t > best_ranks;
-	stock::list < int32_t > ranks;
-	int32_t name = t.symbols [ callee.symbol ].name;
-	bool explicit_given = callee.explicit_count >= 0;
-	int32_t considered = 0;
+	bool of_class = callee.symbol >= 0 && t.scopes [ t.symbols [ callee.symbol ].scope ].kind == scope_kind::RECORD;
+	operand object;
+	overload_set set;
 
-	for ( int32_t walk = callee.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
+	if ( callee.object >= 0 ) {
 
-		const symbol one = t.symbols [ walk ];
-
-		if ( one.name != name || ( one.kind != symbol_kind::FUNCTION && one.kind != symbol_kind::TEMPLATE ) )
-			continue;
-
-		int32_t candidate = -1;
-		bool from_template = one.kind == symbol_kind::TEMPLATE;
-
-		if ( !from_template ) {
-
-			if ( explicit_given )
-				continue;
-
-			candidate = one.entity;
-
-		} else {
-
-			if ( !t.templates [ one.entity ].is_function )
-				continue;
-
-			int32_t failures = t.quiet_failures;
-
-			t.quiet++;
-			candidate = templates_function ( t, one.entity, explicit_given ? t.types.arguments.data ( ) + callee.explicit_first : nullptr, explicit_given ? callee.explicit_count : 0, arguments.data ( ), arguments.count ( ), place );
-			t.quiet--;
-
-			bool fine = t.quiet_failures == failures;
-
-			t.quiet_failures = failures;
-
-			if ( !fine || candidate < 0 )
-				continue;
-
-		}
-
-		considered++;
-
-		if ( !calls_viable ( t, candidate, callee, arguments, ranks ) || candidate == best )
-			continue;
-
-		if ( best < 0 ) {
-
-			best = candidate;
-			best_ranks = ranks;
-			best_template = from_template;
-
-			continue;
-
-		}
-
-		bool better = false;
-		bool worse = false;
-
-		for ( int32_t i = 0; i < ranks.count ( ); i++ ) {
-
-			if ( ranks [ i ] < best_ranks [ i ] )
-				better = true;
-			else if ( ranks [ i ] > best_ranks [ i ] )
-				worse = true;
-
-		}
-
-		if ( better && !worse ) {
-
-			best = candidate;
-			best_ranks = ranks;
-			best_template = from_template;
-			ambiguous = false;
-
-		} else if ( !better && !worse && calls_reference_preference ( t, candidate, best, arguments ) != 0 ) {
-
-			if ( calls_reference_preference ( t, candidate, best, arguments ) > 0 ) {
-
-				best = candidate;
-				best_ranks = ranks;
-				best_template = from_template;
-				ambiguous = false;
-
-			}
-
-		} else if ( !better && !worse ) {
-
-			if ( best_template && !from_template ) {
-
-				best = candidate;
-				best_ranks = ranks;
-				best_template = false;
-				ambiguous = false;
-
-			} else if ( best_template == from_template ) {
-
-				ambiguous = true;
-
-			}
-
-		}
+		object.kind = operand_kind::ADDRESS;
+		object.lvalue = callee.lvalue;
+		object.type = callee.object_type;
 
 	}
 
-	if ( best >= 0 && !ambiguous )
-		return best;
+	bool with_object = of_class && ( callee.object >= 0 || overloads_implicit_object ( t, object ) );
 
+	overloads_gather ( t, callee, with_object ? &object : nullptr, arguments.data ( ), arguments.count ( ), place, set );
+
+	if ( callee.name >= 0 && !of_class )
+		overloads_gather_associated ( t, callee, arguments.data ( ), arguments.count ( ), place, set );
+
+	int32_t best = overloads_best ( t, set );
+
+	if ( best >= 0 )
+		return set.candidates [ best ].function;
+
+	int32_t name = callee.symbol >= 0 ? t.symbols [ callee.symbol ].name : callee.name;
+	const char* letters = names_letters ( t.names, name );
 	stock::writer message;
 	stock::writer called;
 
-	if ( names_letters ( t.names, name ) [ 0 ] == '(' ) {
+	if ( letters [ 0 ] == '(' ) {
 
-		called.add ( stock::equal ( names_letters ( t.names, name ), DECLARATIONS_CONSTRUCTOR ) ? "constructor of " : "destructor of " );
+		called.add ( stock::equal ( letters, DECLARATIONS_CONSTRUCTOR ) ? "constructor of " : "destructor of " );
 		scopes_write_name ( t, t.symbols [ callee.symbol ].scope, called );
 
-	} else {
+	} else
+		called.add ( letters );
 
-		called.add ( names_letters ( t.names, name ) );
-
-	}
-
-	if ( ambiguous ) {
-
+	if ( best == OVERLOADS_TIE )
 		message.add ( "the call to " ).add ( called.get ( ), called.size ( ) ).add ( " is ambiguous" );
+	else if ( callee.symbol < 0 && set.considered == 0 )
+		message.add ( letters ).add ( " is not declared" );
+	else {
 
-	} else {
-
-		message.add ( "no " ).add ( called.get ( ), called.size ( ) ).add ( considered > 0 ? " takes these arguments: (" : " can be called here: (" );
-
-		for ( int32_t i = 0; i < arguments.count ( ); i++ ) {
-
-			if ( i > 0 )
-				message.add ( ", " );
-
-			if ( arguments [ i ].kind == operand_kind::OVERLOADS )
-				message.add ( "a function" );
-			else if ( arguments [ i ].kind == operand_kind::BRACED )
-				message.add ( "a braced list" );
-			else
-				scopes_write_type ( t, arguments [ i ].type, message );
-
-		}
-
+		message.add ( "no " ).add ( called.get ( ), called.size ( ) ).add ( set.considered > 0 ? " takes these arguments: (" : " can be called here: (" );
+		overloads_write_arguments ( t, arguments.data ( ), arguments.count ( ), message );
 		message.add ( ")" );
 
 	}
@@ -368,7 +96,6 @@ int32_t code::calls_resolve ( translation& t, const operand& callee, stock::list
 	return -1;
 
 }
-
 code::operand code::calls_default ( translation& t, int32_t function_index, int32_t index, int32_t place ) {
 
 	const function& one = t.functions [ function_index ];
@@ -384,7 +111,7 @@ code::operand code::calls_default ( translation& t, int32_t function_index, int3
 
 	templates_save ( t, packs, at, current, pattern, angle, split, discard );
 	t.discard = discard;
-	t.current = one.context;
+	t.current = one.defaults_context >= 0 ? one.defaults_context : one.context;
 	t.at = first;
 
 	operand value = expressions_assignment ( t );
@@ -444,44 +171,6 @@ code::ir_type code::calls_result_type ( translation& t, int32_t result_type, boo
 
 }
 
-int32_t code::calls_braced_rank ( translation& t, const operand& value, int32_t parameter ) {
-
-	int32_t target = parameter;
-
-	if ( types_is_reference ( t.types, parameter ) ) {
-
-		target = types_at ( t.types, parameter ).base;
-
-		if ( types_kind ( t.types, parameter ) == type_kind::REFERENCE && !types_is_const ( t.types, target ) )
-			return CONVERT_NONE;
-
-	}
-
-	const type_entry& plain = types_at ( t.types, types_unqualified ( t.types, target ) );
-
-	if ( plain.kind == type_kind::RECORD || plain.kind == type_kind::ARRAY )
-		return CONVERT_USER;
-
-	int32_t open = static_cast < int32_t > ( value.number );
-	int32_t close = read_close_of ( t, open );
-
-	if ( close == open + 1 )
-		return CONVERT_EXACT;
-
-	for ( int32_t at = open + 1; at < close; at++ ) {
-
-		if ( piece_mark ( t.tokens [ at ], "," ) && at + 1 < close )
-			return CONVERT_NONE;
-
-		if ( piece_mark ( t.tokens [ at ], "(" ) || piece_mark ( t.tokens [ at ], "[" ) || piece_mark ( t.tokens [ at ], "{" ) )
-			at = read_close_of ( t, at );
-
-	}
-
-	return CONVERT_STANDARD;
-
-}
-
 code::operand code::calls_braced ( translation& t, const operand& value, int32_t type, int32_t place ) {
 
 	int32_t plain = types_unqualified ( t.types, type );
@@ -496,15 +185,41 @@ code::operand code::calls_braced ( translation& t, const operand& value, int32_t
 
 	at.address = lower_slot ( t, size > 0 ? size : 1, scopes_align ( t, plain ) );
 	t.at = static_cast < int32_t > ( value.number );
-	initialize_braced ( t, at, plain, place );
+	aggregates_braced ( t, at, plain, place );
 	t.at = back;
 	cleanup_temporary ( t, at.address, plain );
 	made.kind = operand_kind::ADDRESS;
 	made.type = plain;
 	made.value = at.address;
+	made.fresh = true;
 	made.place = place;
 
 	return made;
+
+}
+
+int32_t code::calls_pass_rest ( translation& t, const operand& given, int32_t place ) {
+
+	if ( given.kind == operand_kind::BRACED || given.kind == operand_kind::OVERLOADS ) {
+
+		read_problem ( t, place, "an argument for ... needs a type of its own" );
+
+		return -1;
+
+	}
+
+	operand value = convert_value ( t, given );
+
+	if ( types_is_record ( t.types, value.type ) )
+		return calls_pass ( t, value, types_unqualified ( t.types, value.type ), place );
+
+	if ( types_is_floating ( t.types, value.type ) )
+		return lower_add ( t, ir_op::BITS, ir_type::I64, convert_materialize ( t, convert_arithmetic ( t, value, types_builtin ( type_kind::DOUBLE ) ) ) );
+
+	if ( types_is_arithmetic ( t.types, value.type ) || types_kind ( t.types, value.type ) == type_kind::ENUM )
+		value = convert_arithmetic ( t, value, convert_promote ( t, value.type ) );
+
+	return convert_materialize ( t, value );
 
 }
 
@@ -535,7 +250,7 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 
 	}
 
-	if ( types_is_record ( t.types, wanted ) && !convert_same_unqualified ( t, value.type, wanted ) && initialize_constructors ( t, wanted ) >= 0 ) {
+	if ( types_is_record ( t.types, wanted ) && !convert_same_unqualified ( t, value.type, wanted ) && !convert_base_offset ( t, value.type, wanted, false, slice ) && initialize_constructors ( t, wanted ) >= 0 ) {
 
 		operand made = expressions_temporary ( t, types_unqualified ( t.types, wanted ), place );
 		stock::list < operand > arguments;
@@ -594,7 +309,7 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 
 		if ( !calls_by_address ( t, type ) ) {
 
-			if ( !value.lvalue )
+			if ( value.fresh )
 				cleanup_release ( t, source.value );
 
 			return lower_load ( t, abi, source.value );
@@ -642,6 +357,9 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	for ( int32_t i = 0; i < arguments.count ( ) && i < type.count; i++ )
 		values.push ( calls_pass ( t, arguments [ i ], t.types.lists [ type.first + i ], place ) );
 
+	for ( int32_t i = type.count; i < arguments.count ( ); i++ )
+		values.push ( calls_pass_rest ( t, arguments [ i ], place ) );
+
 	if ( hidden >= 0 && !type.variadic )
 		values.push ( hidden );
 
@@ -670,6 +388,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 		made.kind = operand_kind::ADDRESS;
 		made.type = types_unqualified ( t.types, result );
 		made.value = sret;
+		made.fresh = true;
 		cleanup_temporary ( t, made.value, made.type );
 
 		return made;
@@ -681,6 +400,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 		made.kind = operand_kind::ADDRESS;
 		made.type = types_unqualified ( t.types, result );
 		made.value = lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) );
+		made.fresh = true;
 		lower_store ( t, made.value, call );
 		cleanup_temporary ( t, made.value, made.type );
 
@@ -820,6 +540,9 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	}
 
+	if ( !calls_settle ( t, function_index, place ) )
+		return expressions_bad ( );
+
 	bool member = calls_is_member ( t, function_index );
 
 	if ( member && object < 0 && lower_live ( t ) ) {
@@ -925,7 +648,9 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 	if ( member && owner >= 0 && t.functions [ function_index ].this_table >= 0 && lower_live ( t ) )
 		object = calls_table_address ( t, object, owner, t.functions [ function_index ].this_table );
 
-	return calls_emit ( t, type, member, object, -1, symbol, arguments, hidden, place );
+	int32_t target = ( t.functions [ function_index ].flags & FUNCTION_IMPORT ) ? calls_imported ( t, symbol ) : -1;
+
+	return calls_emit ( t, type, member, object, target, symbol, arguments, hidden, place );
 
 }
 
@@ -934,7 +659,7 @@ code::operand code::calls_indirect ( translation& t, const operand& pointer, sto
 	int32_t function_type = types_at ( t.types, pointer.type ).base;
 	const type_entry type = types_at ( t.types, function_type );
 
-	if ( arguments.count ( ) != type.count ) {
+	if ( arguments.count ( ) < type.count || ( arguments.count ( ) > type.count && !type.variadic ) ) {
 
 		stock::writer message;
 
@@ -1013,6 +738,7 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 		member.symbol = found;
 		member.object = callee.value;
 		member.object_type = callee.type;
+		member.lvalue = callee.lvalue;
 		member.type = types_builtin ( type_kind::VOID );
 
 		return calls_invoke ( t, member, arguments, place );
@@ -1084,6 +810,9 @@ void code::calls_mangle ( translation& t, int32_t function_index, stock::writer&
 	if ( one.flags & FUNCTION_CONST )
 		out.add ( " const" );
 
+	if ( one.flags & ( FUNCTION_ON_LVALUE | FUNCTION_ON_TEMPORARY ) )
+		out.add ( ( one.flags & FUNCTION_ON_LVALUE ) ? " &" : " &&" );
+
 }
 
 void code::calls_link_name ( translation& t, int32_t function_index, stock::writer& out ) {
@@ -1115,6 +844,43 @@ void code::calls_link_name ( translation& t, int32_t function_index, stock::writ
 	}
 
 	mangle_function ( t, function_index, out );
+
+}
+
+bool code::calls_settle ( translation& t, int32_t function_index, int32_t place ) {
+
+	const function one = t.functions [ function_index ];
+
+	if ( !closures_has_auto ( t, types_at ( t.types, one.type ).base ) )
+		return true;
+
+	if ( !one.emitted && one.body_first >= 0 )
+		statements_function ( t, function_index );
+
+	if ( !closures_has_auto ( t, types_at ( t.types, t.functions [ function_index ].type ).base ) )
+		return true;
+
+	stock::writer message;
+
+	message.add ( names_letters ( t.names, one.name ) ).add ( " is used before its result type is known" );
+	read_problem ( t, place, message );
+
+	return false;
+
+}
+
+int32_t code::calls_imported ( translation& t, int32_t symbol ) {
+
+	stock::writer name;
+
+	name.add ( "__imp_" ).add ( t.module.symbols [ symbol ].name );
+
+	int32_t entry = ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
+
+	if ( entry < 0 )
+		entry = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::DATA );
+
+	return lower_load ( t, ir_type::I64, lower_symbol ( t, entry ) );
 
 }
 
@@ -1186,47 +952,92 @@ void code::calls_request ( translation& t, int32_t function_index ) {
 
 }
 
-int32_t code::calls_pick_for_type ( translation& t, const operand& overloads, int32_t function_type, int32_t place ) {
+int32_t code::calls_named ( translation& t, const operand& overloads, int32_t symbol, int32_t function_type ) {
 
-	int32_t name = t.symbols [ overloads.symbol ].name;
+	const symbol_kind kind = t.symbols [ symbol ].kind;
+	int32_t entity = t.symbols [ symbol ].entity;
 
-	for ( int32_t walk = overloads.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
+	if ( kind == symbol_kind::FUNCTION )
+		return overloads.explicit_count >= 0 || calls_is_member ( t, entity ) ? -1 : entity;
 
-		const symbol& one = t.symbols [ walk ];
+	if ( kind != symbol_kind::TEMPLATE || !t.templates [ entity ].is_function )
+		return -1;
 
-		if ( one.name == name && one.kind == symbol_kind::FUNCTION && t.functions [ one.entity ].type == function_type && !calls_is_member ( t, one.entity ) ) {
+	stock::list < operand > arguments;
 
-			calls_symbol ( t, one.entity );
+	if ( function_type != 0 )
+		calls_parameters ( t, function_type, arguments );
 
-			return one.entity;
+	int32_t made = overloads_from_template ( t, entity, overloads, arguments.data ( ), arguments.count ( ), t.at );
 
-		}
+	return made >= 0 && calls_is_member ( t, made ) ? -1 : made;
+
+}
+
+void code::calls_parameters ( const translation& t, int32_t function_type, stock::list < operand >& out ) {
+
+	const type_entry& shape = types_at ( t.types, function_type );
+
+	for ( int32_t i = 0; i < shape.count; i++ ) {
+
+		int32_t type = t.types.lists [ shape.first + i ];
+		operand& made = out.emplace ( );
+
+		made.kind = operand_kind::ADDRESS;
+		made.type = types_referred ( t.types, type );
+		made.lvalue = types_kind ( t.types, type ) == type_kind::REFERENCE;
 
 	}
 
-	stock::writer message;
+}
 
-	message.add ( "no " ).add ( names_letters ( t.names, name ) ).add ( " has the type " );
-	scopes_write_type ( t, function_type, message );
-	read_problem ( t, place, message );
+int32_t code::calls_matching ( translation& t, const operand& overloads, int32_t function_type ) {
+
+	for ( int32_t walk = overloads.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		int32_t made = calls_named ( t, overloads, walk, function_type );
+
+		if ( made >= 0 && t.functions [ made ].type == function_type )
+			return made;
+
+	}
 
 	return -1;
 
 }
 
-bool code::calls_overload_matches ( translation& t, const operand& overloads, int32_t function_type ) {
+code::operand code::calls_only ( translation& t, const operand& overloads ) {
 
-	int32_t name = t.symbols [ overloads.symbol ].name;
+	int32_t only = -1;
 
 	for ( int32_t walk = overloads.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
 
-		const symbol& one = t.symbols [ walk ];
+		bool open = t.symbols [ walk ].kind == symbol_kind::TEMPLATE && overloads.explicit_count < 0;
+		int32_t made = open ? -1 : calls_named ( t, overloads, walk, 0 );
 
-		if ( one.name == name && one.kind == symbol_kind::FUNCTION && t.functions [ one.entity ].type == function_type && !calls_is_member ( t, one.entity ) )
-			return true;
+		if ( open || ( made >= 0 && only >= 0 && made != only ) )
+			return overloads;
+
+		only = made >= 0 ? made : only;
 
 	}
 
-	return false;
+	return only < 0 || !calls_settle ( t, only, t.at ) ? overloads : calls_pointer ( t, only );
+
+}
+
+code::operand code::calls_pointer ( translation& t, int32_t function_index ) {
+
+	bool imported = ( t.functions [ function_index ].flags & FUNCTION_IMPORT ) != 0 && lower_live ( t );
+	int32_t symbol = calls_symbol ( t, function_index );
+	operand made;
+
+	made.kind = imported ? operand_kind::VALUE : operand_kind::CONSTANT;
+	made.type = types_pointer ( t.types, t.functions [ function_index ].type );
+	made.global = imported ? -1 : symbol;
+	made.value = imported ? calls_imported ( t, symbol ) : -1;
+	made.place = t.at;
+
+	return made;
 
 }

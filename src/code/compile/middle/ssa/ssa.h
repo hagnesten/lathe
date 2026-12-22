@@ -31,6 +31,8 @@ namespace code {
 
 	int32_t ssa_resolve ( stock::list < int32_t >& forward, int32_t value );
 
+	void ssa_copies ( ir_function& into );
+
 	void ssa_promote ( ir_function& into );
 
 	bool ssa_promotable ( const ir_function& from, int32_t slot, const stock::list < uint8_t >& escapes, ir_type& type );

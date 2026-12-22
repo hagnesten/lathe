@@ -503,6 +503,45 @@ bool code::encode_one ( encode_output& out, const machine_instruction& one, bool
 
 		}
 
+		case machine_op::MUL_WIDE:
+		case machine_op::IMUL_WIDE: {
+
+			uint8_t opcode = 0xF7;
+
+			return encode_form ( out, 0, wide, &opcode, 1, one.op == machine_op::IMUL_WIDE ? 5 : 4, a, false, 0 );
+
+		}
+
+		case machine_op::BSR:
+		case machine_op::BSF: {
+
+			uint8_t opcode [ 2 ] = { 0x0F, static_cast < uint8_t > ( one.op == machine_op::BSR ? 0xBD : 0xBC ) };
+
+			if ( a.kind != machine_kind::REGISTER )
+				return false;
+
+			return encode_form ( out, 0, wide, opcode, 2, encode_number ( a.reg ), b, false, 0 );
+
+		}
+
+		case machine_op::BSWAP: {
+
+			if ( a.kind != machine_kind::REGISTER || machine_is_float_register ( a.reg ) )
+				return false;
+
+			int32_t number = encode_number ( a.reg );
+			uint8_t rex = static_cast < uint8_t > ( 0x40 | ( wide ? 0x08 : 0x00 ) | ( number >= 8 ? 0x01 : 0x00 ) );
+
+			if ( rex != 0x40 )
+				encode_byte ( out, rex );
+
+			encode_byte ( out, 0x0F );
+			encode_byte ( out, static_cast < uint8_t > ( 0xC8 + ( number & 7 ) ) );
+
+			return true;
+
+		}
+
 		case machine_op::SETCC: {
 
 			uint8_t opcode [ 2 ] = { 0x0F, static_cast < uint8_t > ( 0x90 + ( one.condition & 15 ) ) };
@@ -730,8 +769,19 @@ bool code::encode_one ( encode_output& out, const machine_instruction& one, bool
 			int32_t number = encode_number ( a.reg );
 
 			encode_byte ( out, 0x65 );
-			encode_byte ( out, static_cast < uint8_t > ( 0x48 | ( number >= 8 ? 0x04 : 0x00 ) ) );
-			encode_byte ( out, 0x8B );
+			encode_byte ( out, static_cast < uint8_t > ( ( wide ? 0x48 : 0x40 ) | ( number >= 8 ? 0x04 : 0x00 ) ) );
+
+			if ( one.size < 4 ) {
+
+				encode_byte ( out, 0x0F );
+				encode_byte ( out, one.size == 1 ? 0xB6 : 0xB7 );
+
+			} else {
+
+				encode_byte ( out, 0x8B );
+
+			}
+
 			encode_byte ( out, static_cast < uint8_t > ( ( ( number & 7 ) << 3 ) | 0x04 ) );
 			encode_byte ( out, 0x25 );
 			encode_value ( out, b.value, 4 );

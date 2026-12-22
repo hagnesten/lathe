@@ -32,6 +32,8 @@ namespace code {
 
 	int32_t select_register ( select_state& s, int32_t value );
 
+	machine_operand select_incoming ( int32_t index, uint8_t size );
+
 	machine_operand select_operand ( select_state& s, int32_t value, bool immediate );
 
 	machine_operand select_memory ( select_state& s, int32_t address, uint8_t size );
@@ -47,6 +49,10 @@ namespace code {
 	void select_compare ( select_state& s, const ir_instruction& one, int32_t yes, int32_t no, int32_t result );
 
 	void select_call ( select_state& s, int32_t value );
+
+	void select_bits ( select_state& s, int32_t value );
+
+	int32_t select_masked ( select_state& s, int32_t from, int32_t mask, int32_t shift, uint8_t width );
 
 	void select_copy_memory ( select_state& s, const ir_instruction& one );
 

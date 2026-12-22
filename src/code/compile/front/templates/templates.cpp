@@ -12,6 +12,8 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/calls/calls.h"
+#include "stock/memory/bytes/bytes.h"
 
 void code::templates_save ( translation& t, stock::list < pack_index >& packs, int32_t& at, int32_t& current, bool& pattern, bool& angle, int32_t& split, bool& discard ) {
 
@@ -63,24 +65,117 @@ bool code::templates_close ( translation& t ) {
 
 }
 
-bool code::templates_expansion ( translation& t, int32_t start, int32_t end, int32_t& pack, int32_t& length ) {
+bool code::templates_expansion ( translation& t, int32_t start, int32_t end, int32_t dots, pack_expansion& out ) {
 
-	pack = -1;
-	length = 0;
+	stock::list < int32_t > opens;
 
-	for ( int32_t i = start; i < end - 1; i++ ) {
+	for ( int32_t i = start; i < end; i++ ) {
 
 		const piece& one = t.tokens [ i ];
 
-		if ( one.kind != token_kind::NAME || ( i > start && piece_mark ( t.tokens [ i - 1 ], "::" ) ) || ( i > start && ( piece_mark ( t.tokens [ i - 1 ], "." ) || piece_mark ( t.tokens [ i - 1 ], "->" ) ) ) )
+		if ( piece_mark ( one, "(" ) || piece_mark ( one, "[" ) || piece_mark ( one, "{" ) )
+			opens.push ( i );
+		else if ( !opens.empty ( ) && ( piece_mark ( one, ")" ) || piece_mark ( one, "]" ) || piece_mark ( one, "}" ) ) )
+			opens.pop ( );
+
+		if ( one.kind != token_kind::NAME || ( i > start && ( piece_mark ( t.tokens [ i - 1 ], "::" ) || piece_mark ( t.tokens [ i - 1 ], "." ) || piece_mark ( t.tokens [ i - 1 ], "->" ) ) ) )
 			continue;
 
 		int32_t found = scopes_find ( t, t.current, one.name );
 
-		if ( found >= 0 && ( t.symbols [ found ].kind == symbol_kind::PACK || t.symbols [ found ].kind == symbol_kind::PARAMETER_PACK ) && qualify_pack_index ( t, found ) < 0 ) {
+		if ( found < 0 )
+			continue;
 
-			pack = found;
-			length = t.symbols [ found ].count;
+		const symbol& named = t.symbols [ found ];
+
+		if ( named.kind == symbol_kind::TYPE && types_kind ( t.types, named.type ) == type_kind::PARAM && types_at ( t.types, named.type ).variadic )
+			out.placeholder = true;
+
+		if ( ( named.kind != symbol_kind::PACK && named.kind != symbol_kind::PARAMETER_PACK ) || qualify_pack_index ( t, found ) >= 0 || out.symbols.has ( found ) || templates_expanded_inside ( t, opens, i, end, dots ) )
+			continue;
+
+		if ( !out.symbols.empty ( ) && named.count != out.length ) {
+
+			stock::writer message;
+
+			message.add ( "the parameter packs " ).add ( names_letters ( t.names, t.symbols [ out.symbols [ 0 ] ].name ) ).add ( " and " ).add ( names_letters ( t.names, one.name ) );
+			message.add ( " are expanded together but hold " ).number ( out.length ).add ( " and " ).number ( named.count ).add ( " elements" );
+			read_problem ( t, i, message );
+			out.length = 0;
+
+			return true;
+
+		}
+
+		out.symbols.push ( found );
+		out.length = named.count;
+
+	}
+
+	return !out.symbols.empty ( ) || out.placeholder;
+
+}
+
+bool code::templates_expanded_inside ( const translation& t, const stock::list < int32_t >& opens, int32_t at, int32_t end, int32_t dots ) {
+
+	int32_t inner = 0;
+	int32_t outer = opens.count ( );
+	int32_t angles = 0;
+	bool passed = false;
+
+	for ( int32_t i = at + 1; i < end; i++ ) {
+
+		const piece& one = t.tokens [ i ];
+
+		if ( piece_mark ( one, "(" ) || piece_mark ( one, "[" ) || piece_mark ( one, "{" ) ) {
+
+			inner++;
+
+		} else if ( piece_mark ( one, ")" ) || piece_mark ( one, "]" ) || piece_mark ( one, "}" ) ) {
+
+			if ( inner > 0 ) {
+
+				inner--;
+
+				continue;
+
+			}
+
+			if ( outer == 0 )
+				return false;
+
+			int32_t open = opens [ --outer ];
+
+			if ( ( open > 0 && piece_mark ( t.tokens [ open - 1 ], "..." ) ) || piece_mark ( t.tokens [ open + 1 ], "..." ) )
+				return true;
+
+			passed = false;
+			angles = 0;
+
+		} else if ( inner > 0 ) {
+
+			continue;
+
+		} else if ( piece_mark ( one, "," ) ) {
+
+			passed = passed || angles == 0;
+
+		} else if ( piece_mark ( one, "<" ) && t.tokens [ i - 1 ].kind == token_kind::NAME ) {
+
+			angles++;
+
+		} else if ( piece_mark ( one, ">" ) || piece_mark ( one, ">>" ) ) {
+
+			angles -= piece_mark ( one, ">" ) ? 1 : 2;
+
+			if ( angles < 0 ) {
+
+				angles = 0;
+				passed = false;
+
+			}
+
+		} else if ( piece_mark ( one, "..." ) && i != dots && !passed && angles == 0 ) {
 
 			return true;
 
@@ -89,6 +184,27 @@ bool code::templates_expansion ( translation& t, int32_t start, int32_t end, int
 	}
 
 	return false;
+
+}
+
+void code::templates_element_begin ( translation& t, const pack_expansion& packs, int32_t index ) {
+
+	for ( int32_t symbol : packs.symbols ) {
+
+		pack_index made;
+
+		made.symbol = symbol;
+		made.index = index;
+		t.packs.push ( made );
+
+	}
+
+}
+
+void code::templates_element_end ( translation& t, const pack_expansion& packs ) {
+
+	for ( int32_t i = 0; i < packs.symbols.count ( ); i++ )
+		t.packs.pop ( );
 
 }
 
@@ -279,11 +395,41 @@ int32_t code::templates_value_type ( translation& t, int32_t primary, int32_t in
 
 }
 
+int32_t code::templates_function_from ( const translation& t, int32_t symbol ) {
+
+	for ( int32_t walk = symbol; walk >= 0; walk = t.symbols [ walk ].next )
+		if ( t.symbols [ walk ].kind == symbol_kind::TEMPLATE && t.templates [ t.symbols [ walk ].entity ].is_function )
+			return t.symbols [ walk ].entity;
+
+	return -1;
+
+}
+
+bool code::templates_argument_ends ( const translation& t, int32_t ahead ) {
+
+	return read_mark ( t, ",", ahead ) || read_mark ( t, ">", ahead ) || read_mark ( t, ">>", ahead ) || read_mark ( t, "...", ahead );
+
+}
+
+bool code::templates_may_name_template ( const translation& t ) {
+
+	int32_t at = read_mark ( t, "::" ) ? t.at + 1 : t.at;
+
+	while ( t.tokens [ at ].kind == token_kind::NAME && piece_mark ( t.tokens [ at + 1 ], "::" ) )
+		at += 2;
+
+	if ( t.tokens [ at ].kind != token_kind::NAME )
+		return false;
+
+	return !piece_mark ( t.tokens [ at + 1 ], "<" ) || piece_mark ( t.tokens [ read_angle_close ( t, at + 1 ) + 1 ], "::" );
+
+}
+
 bool code::templates_one_argument ( translation& t, template_argument& out ) {
 
 	const piece& first = read_peek ( t );
 
-	if ( t.pattern && first.kind == token_kind::NAME && ( read_mark ( t, ",", 1 ) || read_mark ( t, ">", 1 ) || read_mark ( t, ">>", 1 ) || read_mark ( t, "...", 1 ) ) ) {
+	if ( t.pattern && first.kind == token_kind::NAME && templates_argument_ends ( t, 1 ) ) {
 
 		int32_t found = scopes_find ( t, t.current, first.name );
 
@@ -300,7 +446,7 @@ bool code::templates_one_argument ( translation& t, template_argument& out ) {
 
 	}
 
-	if ( first.kind == token_kind::NAME || piece_mark ( first, "::" ) ) {
+	if ( templates_may_name_template ( t ) ) {
 
 		int32_t start = t.at;
 		resolved named;
@@ -313,7 +459,7 @@ bool code::templates_one_argument ( translation& t, template_argument& out ) {
 		t.quiet--;
 		t.quiet_failures = failures;
 
-		if ( fine && named.kind == symbol_kind::TEMPLATE && !named.has_arguments && named.symbol >= 0 && ( read_mark ( t, "," ) || read_mark ( t, ">" ) || read_mark ( t, ">>" ) || read_mark ( t, "..." ) ) ) {
+		if ( fine && named.kind == symbol_kind::TEMPLATE && !named.has_arguments && named.symbol >= 0 && templates_argument_ends ( t ) ) {
 
 			out.kind = argument_kind::TEMPLATE;
 			out.value = t.symbols [ named.symbol ].entity;
@@ -326,19 +472,14 @@ bool code::templates_one_argument ( translation& t, template_argument& out ) {
 
 	}
 
-	if ( qualify_starts_type ( t ) ) {
+	int32_t start = t.at;
 
-		int32_t type = declarations_type_id ( t );
+	out.type = declarations_try_type ( t );
 
-		if ( type == 0 )
-			return false;
-
-		out.kind = argument_kind::TYPE;
-		out.type = type;
-
+	if ( out.type != 0 && templates_argument_ends ( t ) )
 		return true;
 
-	}
+	t.at = start;
 
 	operand value;
 	bool angle = t.in_angle;
@@ -390,39 +531,9 @@ bool code::templates_argument_list ( translation& t, stock::list < template_argu
 
 		} else {
 
-			int32_t pack = -1;
-			int32_t length = -1;
-			bool placeholder = false;
+			pack_expansion packs;
 
-			for ( int32_t i = start; i < end - 1 && pack < 0; i++ ) {
-
-				const piece& one = t.tokens [ i ];
-
-				if ( one.kind != token_kind::NAME || ( i > start && piece_mark ( t.tokens [ i - 1 ], "::" ) ) )
-					continue;
-
-				int32_t found = scopes_find ( t, t.current, one.name );
-
-				if ( found < 0 )
-					continue;
-
-				const symbol& named = t.symbols [ found ];
-
-				if ( named.kind == symbol_kind::PACK && qualify_pack_index ( t, found ) < 0 ) {
-
-					pack = found;
-					length = named.count;
-
-				} else if ( named.kind == symbol_kind::TYPE && types_kind ( t.types, named.type ) == type_kind::PARAM && types_at ( t.types, named.type ).variadic ) {
-
-					pack = found;
-					placeholder = true;
-
-				}
-
-			}
-
-			if ( pack < 0 ) {
+			if ( !templates_expansion ( t, start, end - 1, end - 1, packs ) ) {
 
 				read_problem ( t, start, "... must follow a pattern that names a parameter pack" );
 
@@ -430,7 +541,7 @@ bool code::templates_argument_list ( translation& t, stock::list < template_argu
 
 			}
 
-			if ( placeholder ) {
+			if ( packs.symbols.empty ( ) ) {
 
 				template_argument made;
 
@@ -441,19 +552,16 @@ bool code::templates_argument_list ( translation& t, stock::list < template_argu
 
 			} else {
 
-				for ( int32_t k = 0; k < length; k++ ) {
+				for ( int32_t k = 0; k < packs.length; k++ ) {
 
-					pack_index index;
 					template_argument made;
 
-					index.symbol = pack;
-					index.index = k;
-					t.packs.push ( index );
+					templates_element_begin ( t, packs, k );
 					t.at = start;
 
 					bool fine = templates_one_argument ( t, made );
 
-					t.packs.pop ( );
+					templates_element_end ( t, packs );
 
 					if ( !fine )
 						return false;
@@ -1119,6 +1227,9 @@ int32_t code::templates_instantiate ( translation& t, int32_t template_index, co
 	t.current = members;
 
 	int32_t emit = t.emit;
+	int32_t instantiating = t.instantiating;
+
+	t.instantiating = -1;
 
 	t.emit = -1;
 
@@ -1136,6 +1247,7 @@ int32_t code::templates_instantiate ( translation& t, int32_t template_index, co
 		declarations_record_body ( t, index );
 
 	read_leave ( t );
+	t.instantiating = instantiating;
 	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
 
 	return t.records [ index ].type;
@@ -1393,8 +1505,16 @@ int32_t code::templates_pack_of ( translation& t, int32_t type ) {
 
 bool code::templates_deduce_argument ( translation& t, int32_t pattern, const operand& argument, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
 
-	if ( !types_is_dependent ( t.types, pattern ) || argument.kind == operand_kind::OVERLOADS || argument.kind == operand_kind::BRACED )
+	if ( !types_is_dependent ( t.types, pattern ) || argument.kind == operand_kind::BRACED )
 		return true;
+
+	if ( argument.kind == operand_kind::OVERLOADS ) {
+
+		operand only = argument.symbol >= 0 ? calls_only ( t, argument ) : argument;
+
+		return only.kind == operand_kind::OVERLOADS || templates_deduce_argument ( t, pattern, only, bound, known );
+
+	}
 
 	int32_t actual = argument.type;
 
@@ -1640,6 +1760,31 @@ int32_t code::templates_function_instance ( translation& t, int32_t template_ind
 
 	}
 
+	int32_t definition = t.templates [ template_index ].definition;
+	int32_t made = templates_replay ( t, template_index, template_index, arguments, count, -1 );
+
+	if ( made < 0 )
+		return -1;
+
+	stock::lookup_set ( t.instances, static_cast < uint64_t > ( key ), made );
+
+	if ( definition >= 0 )
+		templates_replay ( t, definition, template_index, arguments, count, made );
+	else if ( !t.templates [ template_index ].has_body ) {
+
+		template_instance& waiting = t.templates [ template_index ].instances.emplace ( );
+
+		waiting.key = key;
+		waiting.entity = made;
+
+	}
+
+	return made;
+
+}
+
+int32_t code::templates_replay ( translation& t, int32_t from, int32_t template_index, const template_argument* arguments, int32_t count, int32_t known ) {
+
 	stock::list < pack_index > packs;
 	int32_t at = 0;
 	int32_t current = 0;
@@ -1648,43 +1793,184 @@ int32_t code::templates_function_instance ( translation& t, int32_t template_ind
 	int32_t split = -1;
 	bool discard = false;
 	int32_t saved_instantiating = t.instantiating;
+	int32_t saved_instantiated = t.instantiated;
 	int32_t saved_first = t.instantiating_first;
 	int32_t saved_count = t.instantiating_count;
+	int32_t emit = t.emit;
 
 	templates_save ( t, packs, at, current, pattern, angle, split, discard );
-	t.current = templates_bind ( t, template_index, arguments, count );
-	t.at = t.templates [ template_index ].first;
+	t.current = templates_bind ( t, from, arguments, count );
+	t.at = t.templates [ from ].first;
 	t.pattern = false;
 	t.discard = false;
 	t.instantiating = template_index;
 	t.instantiating_first = types_store_arguments ( t.types, arguments, count );
 	t.instantiating_count = count;
-	t.instantiated = -1;
-
-	int32_t emit = t.emit;
-
+	t.instantiated = known;
 	t.emit = -1;
 
 	if ( read_enter ( t ) )
 		declarations_one ( t, t.templates [ template_index ].record >= 0 );
 
 	read_leave ( t );
-	t.emit = emit;
 
 	int32_t made = t.instantiated;
 
+	t.emit = emit;
 	t.instantiating = saved_instantiating;
+	t.instantiated = saved_instantiated;
 	t.instantiating_first = saved_first;
 	t.instantiating_count = saved_count;
 	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
-
-	if ( made >= 0 )
-		stock::lookup_set ( t.instances, static_cast < uint64_t > ( key ), made );
 
 	return made;
 
 }
 
+bool code::templates_vague ( const translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( !one.dependent )
+		return false;
+
+	if ( one.kind == type_kind::DEPENDENT )
+		return true;
+
+	if ( one.kind == type_kind::TEMPLATE_ID ) {
+
+		for ( int32_t i = 0; i < one.count; i++ )
+			if ( t.types.arguments [ one.first + i ].kind == argument_kind::TYPE && templates_vague ( t, t.types.arguments [ one.first + i ].type ) )
+				return true;
+
+		return false;
+
+	}
+
+	if ( one.kind == type_kind::FUNCTION )
+		for ( int32_t i = 0; i < one.count; i++ )
+			if ( templates_vague ( t, t.types.lists [ one.first + i ] ) )
+				return true;
+
+	return one.base > 0 && templates_vague ( t, one.base );
+
+}
+
+bool code::templates_same_tokens ( const translation& t, int32_t a, int32_t b, int32_t a_first, int32_t a_end, int32_t b_first, int32_t b_end ) {
+
+	if ( a_first < 0 || b_first < 0 )
+		return a_first < 0 && b_first < 0;
+
+	if ( a_end - a_first != b_end - b_first )
+		return false;
+
+	const stock::list < template_parameter >& left = t.templates [ a ].parameters;
+	const stock::list < template_parameter >& right = t.templates [ b ].parameters;
+
+	for ( int32_t i = 0; i < a_end - a_first; i++ ) {
+
+		const piece& one = t.tokens [ a_first + i ];
+		const piece& other = t.tokens [ b_first + i ];
+		bool renamed = false;
+
+		for ( int32_t k = 0; k < left.count ( ) && k < right.count ( ) && !renamed; k++ )
+			renamed = one.kind == token_kind::NAME && other.kind == token_kind::NAME && one.name == left [ k ].name && other.name == right [ k ].name;
+
+		if ( !renamed && ( one.kind != other.kind || one.size != other.size || !stock::bytes_equal ( one.letters, other.letters, one.size ) ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+bool code::templates_same_constraints ( const translation& t, int32_t a, int32_t b ) {
+
+	const template_entry& left = t.templates [ a ];
+	const template_entry& right = t.templates [ b ];
+
+	if ( !templates_same_tokens ( t, a, b, left.requires_first, left.requires_end, right.requires_first, right.requires_end ) )
+		return false;
+
+	for ( int32_t i = 0; i < left.parameters.count ( ); i++ ) {
+
+		const template_parameter& one = left.parameters [ i ];
+		const template_parameter& other = right.parameters [ i ];
+
+		if ( one.is_type != other.is_type || one.is_template != other.is_template || one.pack != other.pack || one.constraint != other.constraint )
+			return false;
+
+		if ( !templates_same_tokens ( t, a, b, one.constraint_first, one.constraint_end, other.constraint_first, other.constraint_end ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+bool code::templates_merge ( translation& t, int32_t index, int32_t target ) {
+
+	int32_t name = t.templates [ index ].name;
+
+	for ( int32_t walk = scopes_find_here ( t, target, name ); walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		int32_t before = t.symbols [ walk ].entity;
+
+		if ( t.symbols [ walk ].kind != symbol_kind::TEMPLATE || t.symbols [ walk ].scope != target || before == index || !t.templates [ before ].is_function )
+			continue;
+
+		bool body = t.templates [ index ].has_body;
+
+		if ( t.templates [ before ].parameters.count ( ) != t.templates [ index ].parameters.count ( ) || t.templates [ before ].object_flags != t.templates [ index ].object_flags || ( body && t.templates [ before ].has_body ) || !templates_same_constraints ( t, before, index ) )
+			continue;
+
+		int32_t old_type = 0;
+		int32_t new_type = 0;
+		int32_t old_pack = -1;
+		int32_t new_pack = -1;
+
+		if ( !templates_function_pattern ( t, before, nullptr, nullptr, old_type, old_pack ) || !templates_function_pattern ( t, index, nullptr, nullptr, new_type, new_pack ) || old_type != new_type || old_pack != new_pack )
+			continue;
+
+		if ( !body ) {
+
+			if ( templates_vague ( t, new_type ) )
+				continue;
+
+			return true;
+
+		}
+
+		t.templates [ index ].scope = t.templates [ before ].scope;
+		t.templates [ before ].definition = index;
+		t.templates [ before ].has_body = true;
+
+		stock::list < template_instance > waiting = t.templates [ before ].instances;
+
+		t.templates [ before ].instances.clear ( );
+
+		for ( const template_instance& one : waiting ) {
+
+			stock::list < template_argument > arguments;
+			const type_entry key = types_at ( t.types, one.key );
+
+			arguments.add ( t.types.arguments.data ( ) + key.first, key.count );
+			templates_replay ( t, index, before, arguments.data ( ), arguments.count ( ), one.entity );
+
+			if ( t.functions [ one.entity ].symbol >= 0 )
+				calls_request ( t, one.entity );
+
+		}
+
+		return true;
+
+	}
+
+	return false;
+
+}
 int32_t code::templates_specialize_record ( translation& t, int32_t template_index, const stock::list < template_argument >& raw, int32_t place ) {
 
 	stock::list < template_argument > arguments;
@@ -2091,35 +2377,12 @@ void code::templates_declaration ( translation& t ) {
 	t.templates [ index ].has_body = body;
 	t.templates [ index ].place = named.place;
 
+	t.templates [ index ].object_flags = named.object_flags;
+
 	int32_t target = named.scope >= 0 ? named.scope : t.current;
 
-	for ( int32_t walk = scopes_find_here ( t, target, named.name ); walk >= 0; walk = t.symbols [ walk ].next ) {
-
-		const symbol& other = t.symbols [ walk ];
-
-		if ( other.kind != symbol_kind::TEMPLATE || other.scope != target || !t.templates [ other.entity ].is_function )
-			continue;
-
-		template_entry& before = t.templates [ other.entity ];
-
-		if ( before.parameters.count ( ) != parameters.count ( ) || before.has_body || !body )
-			continue;
-
-		int32_t old_type = 0;
-		int32_t new_type = 0;
-		int32_t old_pack = -1;
-		int32_t new_pack = -1;
-
-		if ( !templates_function_pattern ( t, other.entity, nullptr, nullptr, old_type, old_pack ) || !templates_function_pattern ( t, index, nullptr, nullptr, new_type, new_pack ) || old_type != new_type )
-			continue;
-
-		before.first = t.templates [ index ].first;
-		before.end = t.templates [ index ].end;
-		before.has_body = true;
-
+	if ( templates_merge ( t, index, target ) )
 		return;
-
-	}
 
 	if ( named.scope >= 0 && named.scope != t.current ) {
 

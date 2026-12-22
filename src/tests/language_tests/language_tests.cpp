@@ -1,0 +1,516 @@
+#include "tests/language_tests/language_tests.h"
+#include "tests/conformance_tests/conformance_tests.h"
+
+void tests::language_runs ( const char* letters, const char* what, check& report ) {
+
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using none = int32_t ( * ) ( );
+
+		report.same ( reinterpret_cast < none > ( back_function ( program, "failed()" ) ) ( ), 0, what );
+
+	}
+
+	back_release ( program );
+
+}
+
+void tests::templates_defined_after_their_declaration ( check& report ) {
+
+	language_runs ( R"(
+		namespace box {
+			template < typename type, typename... parts > type* make ( void* at, parts&&... given );
+			template < typename type > void clear ( type* at );
+			template < typename type > int early ( type value, int extra = 7 );
+			struct holder { template < typename type > type twice ( type value ) const; };
+		}
+		inline void* operator new ( decltype ( sizeof ( 0 ) ), void* at ) noexcept { return at; }
+		int before ( ) { return box::early ( 5 ) + box::early ( 1.5 ); }
+		template < typename made, typename... pieces > made* box::make ( void* at, pieces&&... given ) { return new ( at ) made ( static_cast < pieces&& > ( given )... ); }
+		template < typename item > void box::clear ( item* at ) { at->~item ( ); }
+		template < typename whole > int box::early ( whole value, int extra ) { return static_cast < int > ( value ) * 10 + extra; }
+		template < typename number > number box::holder::twice ( number value ) const { return value + value; }
+		struct pair { int a; int b; pair ( int x, int y ) : a ( x ), b ( y ) { } ~pair ( ) { a = -1; } };
+		int failed ( ) {
+			unsigned long long room = 0;
+			pair* made = box::make < pair > ( &room, 3, 4 );
+			if ( made->a != 3 || made->b != 4 ) return 1;
+			box::clear ( made );
+			if ( made->a != -1 ) return 2;
+			int count = 3;
+			box::clear ( &count );
+			if ( count != 3 ) return 3;
+			box::holder h;
+			if ( h.twice ( 21 ) != 42 || h.twice ( 1.5 ) != 3.0 ) return 4;
+			return before ( ) == 74 ? 0 : 5;
+		}
+	)", "[temp.fct] templates called before their definition, defined under other parameter names, with packs and default arguments", report );
+
+}
+
+void tests::atomics_and_built_in_functions_give_known_values ( check& report ) {
+
+	language_runs ( R"(
+		typedef unsigned int u32; typedef unsigned long long u64; typedef long long i64;
+		u32 seed = 0x00F01234u; u64 wide = 0x0000F0F012345678ull; u32 held = 5; u64 held64 = 9; unsigned char held8 = 250;
+		constexpr int counted ( unsigned value ) { return __builtin_clz ( value ) * 100 + __builtin_popcount ( value ); }
+		static_assert ( counted ( 0xFF ) == 2408 );
+		static_assert ( __builtin_ctzll ( 0x100000000ull ) == 32 && __builtin_bswap16 ( 0x1234 ) == 0x3412 && __builtin_bitreverse8 ( 1 ) == 128 );
+		static_assert ( __builtin_bit_cast ( unsigned, 1.0f ) == 0x3F800000u && __builtin_inf ( ) > 1e300 && __builtin_nanf ( "" ) != __builtin_nanf ( "" ) );
+		constexpr bool overflows ( int a, int b ) { int made = 0; return __builtin_mul_overflow ( a, b, &made ); }
+		static_assert ( overflows ( 65536, 65536 ) && !overflows ( 46340, 46340 ) );
+		template < typename a, typename b, typename c > bool add ( a x, b y, c* out ) { return __builtin_add_overflow ( x, y, out ); }
+		template < typename a, typename b, typename c > bool sub ( a x, b y, c* out ) { return __builtin_sub_overflow ( x, y, out ); }
+		template < typename a, typename b, typename c > bool mul ( a x, b y, c* out ) { return __builtin_mul_overflow ( x, y, out ); }
+		int failed ( ) {
+			if ( __builtin_clz ( seed ) != 8 || __builtin_ctz ( seed ) != 2 || __builtin_popcount ( seed ) != 9 ) return 1;
+			if ( __builtin_clzll ( wide ) != 16 || __builtin_ctzll ( wide ) != 3 || __builtin_popcountll ( wide ) != 21 ) return 2;
+			if ( __builtin_bswap32 ( seed ) != 0x3412F000u || __builtin_bswap64 ( wide ) != 0x78563412F0F00000ull ) return 3;
+			if ( __builtin_bitreverse32 ( seed ) != 0x2C480F00u || __builtin_bitreverse64 ( 1ull << ( seed & 7 ) ) != 1ull << 59 ) return 4;
+			i64 s64 = 0; u64 r64 = 0; int s32 = 0; u32 r32 = 0; short s16 = 0;
+			if ( mul ( wide, 65536ull, &r64 ) || r64 != 0xF0F0123456780000ull || !mul ( wide, 131074ull, &r64 ) ) return 5;
+			if ( mul ( -3ll, 5ull, &s64 ) || s64 != -15 || !mul ( -3ll, 5ull, &r64 ) || !mul ( -9223372036854775807ll, 2ll, &s64 ) ) return 6;
+			if ( !add ( 0xFFFFFFFFFFFFFFFFull, 1ull, &r64 ) || r64 != 0 || add ( 0xFFFFFFFFFFFFFFFFull, -1ll, &r64 ) || r64 != 0xFFFFFFFFFFFFFFFEull ) return 7;
+			if ( !sub ( 3u, 5u, &r32 ) || r32 != 0xFFFFFFFEu || sub ( 3u, 5u, &s32 ) || s32 != -2 ) return 8;
+			if ( mul ( 0xFFFFFFFFu, 0xFFFFFFFFu, &r64 ) || r64 != 0xFFFFFFFE00000001ull || !mul ( 0xFFFFFFFFu, 0xFFFFFFFFu, &s64 ) ) return 9;
+			if ( !add ( 32767, 1, &s16 ) || s16 != -32768 ) return 10;
+			if ( __atomic_fetch_or ( &held, 8u, __ATOMIC_SEQ_CST ) != 5 || held != 13 || __atomic_fetch_and ( &held, 9u, __ATOMIC_SEQ_CST ) != 13 || held != 9 ) return 11;
+			if ( __atomic_add_fetch ( &held8, 10, __ATOMIC_SEQ_CST ) != 4 || held8 != 4 ) return 12;
+			if ( __atomic_sub_fetch ( &held64, 10ull, __ATOMIC_SEQ_CST ) != 0xFFFFFFFFFFFFFFFFull || __atomic_exchange_n ( &held64, 6ull, __ATOMIC_SEQ_CST ) != 0xFFFFFFFFFFFFFFFFull ) return 13;
+			u64 want = 5;
+			if ( __atomic_compare_exchange_n ( &held64, &want, 1ull, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST ) || want != 6 ) return 14;
+			if ( !__atomic_compare_exchange_n ( &held64, &want, 1ull, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST ) || held64 != 1 ) return 15;
+			__atomic_store_n ( &held64, 77ull, __ATOMIC_RELEASE );
+			if ( __atomic_load_n ( &held64, __ATOMIC_ACQUIRE ) != 77 ) return 16;
+			__builtin_ia32_pause ( );
+			__atomic_thread_fence ( __ATOMIC_SEQ_CST );
+			if ( *reinterpret_cast < u64* > ( __readgsqword ( 0x30 ) + 0x30 ) != __readgsqword ( 0x30 ) ) return 17;
+			struct both { u32 low; u32 high; };
+			both split = __builtin_bit_cast ( both, wide );
+			return split.low == 0x12345678u && split.high == 0xF0F0u && __builtin_bit_cast ( u64, split ) == wide ? 0 : 18;
+		}
+	)", "bit counting, byte order, checked arithmetic, atomics, the thread block and bit casts", report );
+
+}
+
+void tests::references_live_in_fields_and_globals ( check& report ) {
+
+	language_runs ( R"(
+		int g = 3; int& alias = g; const int& fixed = g; extern int& later;
+		struct view { int& target; const int& reading; int add ( ) { return target += reading; } };
+		struct base { int a; }; struct derived : base { int b; derived ( int x, int y ) : b ( y ) { a = x; } };
+		struct holder { derived& d; int& c = g; holder ( derived& given ) : d ( given ) { } int sum ( ) const { return d.a + d.b + c; } };
+		struct seen { mutable int reads; int value; int read ( ) const { reads++; return value * 10 + reads; } };
+		view shared = { g, g };
+		view make ( int& x ) { return { x, g }; }
+		int failed ( ) {
+			alias = 4;
+			if ( g != 4 || fixed != 4 || later != 9 ) return 1;
+			if ( shared.add ( ) != 8 || g != 8 ) return 2;
+			int mine = 10;
+			view v = make ( mine );
+			if ( v.add ( ) != 18 || mine != 18 ) return 3;
+			view w { .target = mine, .reading = 5 };
+			if ( w.add ( ) != 23 ) return 4;
+			derived d ( 1, 2 );
+			holder h ( d );
+			d.b = 7;
+			if ( h.sum ( ) != 16 ) return 5;
+			base& up = d;
+			if ( static_cast < derived& > ( up ).b != 7 || static_cast < base& > ( d ).a != 1 ) return 6;
+			const seen once = { 0, 4 };
+			return once.read ( ) == 41 && once.read ( ) == 42 ? 0 : 7;
+		}
+		int nine = 9;
+		int& later = nine;
+	)", "[dcl.ref] references as fields and globals follow what they name, and a mutable field changes in a const object", report );
+	conform_refused ( "struct view { int& at; };\nview f ( const int& x ) {\n\treturn { x };\n}\n", "this reference would drop const", 3, 9, report );
+
+}
+
+void tests::temporaries_are_built_and_destroyed_once ( check& report ) {
+
+	language_runs ( R"(
+		int trace [ 32 ]; int used = 0;
+		struct part {
+			int tag;
+			part ( int given ) : tag ( given ) { trace [ used++ ] = tag; }
+			part ( const part& other ) : tag ( other.tag + 100 ) { trace [ used++ ] = tag; }
+			part ( part&& other ) : tag ( other.tag + 1000 ) { other.tag = 50; trace [ used++ ] = tag; }
+			~part ( ) { trace [ used++ ] = -tag; }
+		};
+		int take ( const part& one ) { return one.tag; }
+		int follows ( const int* wanted, int count ) {
+			bool same = used == count;
+			for ( int i = 0; i < count && same; i++ ) same = trace [ i ] == wanted [ i ];
+			used = 0;
+			return same;
+		}
+		int failed ( ) {
+			for ( int i = 0; i < 2; i++ ) {
+				{
+					part a ( 1 );
+					part b = i == 0 ? a : part ( 2 );
+				}
+				const int copied [ 4 ] = { 1, 101, -101, -1 }; const int built [ 4 ] = { 1, 2, -2, -1 };
+				if ( !follows ( i == 0 ? copied : built, 4 ) ) return 10 + i;
+				bool both = i == 0 && take ( part ( 3 ) ) == 3;
+				const int three [ 2 ] = { 3, -3 };
+				if ( both != ( i == 0 ) || !follows ( three, i == 0 ? 2 : 0 ) ) return 20 + i;
+				if ( take ( i == 0 ? part ( 4 ) : part ( 5 ) ) != 4 + i ) return 30 + i;
+				const int chosen [ 2 ] = { 4 + i, -4 - i };
+				if ( !follows ( chosen, 2 ) ) return 40 + i;
+			}
+			{ part a ( 6 ); part b = static_cast < part&& > ( a ); }
+			const int moved [ 4 ] = { 6, 1006, -1006, -50 };
+			return follows ( moved, 4 ) ? 0 : 50;
+		}
+	)", "[class.temporary] a temporary made on one path is destroyed on that path only, and one that starts a variable becomes it", report );
+	conform_refused ( "struct a { };\nstruct b { };\nvoid f ( bool x ) {\n\tx ? a ( ) : b ( );\n}\n", "the two sides of ?: have types that do not mix: a and b", 4, 4, report );
+
+}
+
+void tests::returned_locals_are_built_in_place ( check& report ) {
+
+	language_runs ( R"(
+		int copies = 0; int moves = 0; int live = 0;
+		struct big {
+			int at [ 8 ]; big* self;
+			big ( int x ) : self ( this ) { at [ 0 ] = x; live++; }
+			big ( const big& o ) : self ( this ) { at [ 0 ] = o.at [ 0 ]; copies++; live++; }
+			big ( big&& o ) : self ( this ) { at [ 0 ] = o.at [ 0 ]; o.at [ 0 ] = -1; moves++; live++; }
+			~big ( ) { live--; }
+		};
+		big named ( int x ) { big made ( x ); made.at [ 0 ]++; return made; }
+		big early ( int x ) { if ( x < 0 ) return big ( 0 ); big made ( x ); if ( x > 10 ) return made; made.at [ 0 ] = 7; return made; }
+		big either ( int x ) { big a ( 1 ); big b ( 2 ); if ( x ) return a; return b; }
+		struct owner { big held; owner ( ) : held ( 5 ) { } big give ( ) { return static_cast < big&& > ( held ); } big show ( ) { return held; } };
+		big passed ( big given ) { return given; }
+		auto deduced ( int x ) { big made ( x ); return made; }
+		int failed ( ) {
+			{
+				big a = named ( 3 );
+				if ( a.at [ 0 ] != 4 || a.self != &a || copies + moves != 0 ) return 1;
+				big b = early ( 20 ); big c = early ( 2 ); big d = early ( -1 );
+				if ( b.at [ 0 ] != 20 || c.at [ 0 ] != 7 || d.at [ 0 ] != 0 || b.self != &b || c.self != &c || copies + moves != 0 ) return 2;
+				big e = either ( 1 ); big f = either ( 0 );
+				if ( e.at [ 0 ] != 1 || f.at [ 0 ] != 2 || copies != 0 || moves == 0 || e.self != &e || f.self != &f ) return 3;
+				moves = 0;
+				owner o; big g = o.show ( );
+				if ( copies != 1 || moves != 0 || o.held.at [ 0 ] != 5 ) return 4;
+				big h = o.give ( );
+				if ( copies != 1 || moves != 1 || o.held.at [ 0 ] != -1 || h.at [ 0 ] != 5 ) return 5;
+				big i = passed ( big ( 9 ) );
+				if ( copies != 1 || moves != 2 || i.at [ 0 ] != 9 ) return 6;
+				big j = deduced ( 11 );
+				auto maker = [ ] ( int x ) { big made ( x * 2 ); return made; };
+				big k = maker ( 4 );
+				if ( j.at [ 0 ] != 11 || k.at [ 0 ] != 8 || k.self != &k || moves != 2 ) return 7;
+			}
+			return live == 0 ? 0 : 8;
+		}
+	)", "[class.copy.elision] a local returned by name is built in the caller's object when no other return can see it, and is moved otherwise", report );
+	conform_refused ( "struct a { };\nstruct b { };\na f ( ) {\n\treturn b ( );\n}\n", "cannot return b from a function that returns a", 4, 9, report );
+
+}
+
+void tests::variadic_functions_read_their_arguments ( check& report ) {
+
+	language_runs ( R"(
+		typedef __builtin_va_list list;
+		struct small { int a; int b; }; struct large { int at [ 5 ]; };
+		int sum ( int count, ... ) {
+			list all; int total = 0;
+			__builtin_va_start ( all, count );
+			for ( int i = 0; i < count; i++ ) total += __builtin_va_arg ( all, int );
+			__builtin_va_end ( all );
+			return total;
+		}
+		double mixed ( const char* kinds, ... ) {
+			list all; list again; double total = 0;
+			__builtin_va_start ( all, kinds );
+			__builtin_va_copy ( again, all );
+			for ( int pass = 0; pass < 2; pass++ )
+				for ( const char* at = kinds; *at; at++ ) {
+					list& from = pass ? again : all;
+					if ( *at == 'f' ) total += __builtin_va_arg ( from, double );
+					else if ( *at == 'l' ) total += static_cast < double > ( __builtin_va_arg ( from, long long ) );
+					else if ( *at == 's' ) { small one = __builtin_va_arg ( from, small ); total += one.a * one.b; }
+					else if ( *at == 'b' ) total += __builtin_va_arg ( from, large ).at [ 4 ];
+					else total += __builtin_va_arg ( from, int );
+				}
+			return total;
+		}
+		int which ( int ) { return 1; } int which ( ... ) { return 2; }
+		int failed ( ) {
+			if ( sum ( 0 ) != 0 || sum ( 2, 40, 2 ) != 42 || sum ( 6, 1, 2, 3, 4, 5, 6 ) != 21 ) return 1;
+			large four = { { 0, 0, 0, 0, 400 } }; char letter = 3; float half = 0.5f;
+			if ( mixed ( "iflsbf", letter, half, 10000000000ll, small { 6, 7 }, four, 0.25 ) != 2 * ( 3 + 0.5 + 10000000000.0 + 42 + 400 + 0.25 ) ) return 2;
+			int ( *through ) ( int, ... ) = sum;
+			if ( through ( 5, 1, 1, 1, 1, 1 ) != 5 ) return 3;
+			return which ( 3 ) == 1 && which ( 2.0 ) == 1 && which ( "x" ) == 2 && which ( ) == 2 ? 0 : 4;
+		}
+	)", "[expr.call] arguments for ... are promoted and read back in order from registers and the stack", report );
+	conform_refused ( "void f ( int x ) {\n\tchar* all;\n\t__builtin_va_start ( all, x );\n}\n", "only a function whose parameters end with ... can start a va_list", 3, 2, report );
+	conform_refused ( "void f ( int x, ... );\nvoid g ( ) {\n\tf ( 1, { 2 } );\n}\n", "an argument for ... needs a type of its own", 3, 4, report );
+
+}
+
+void tests::globals_are_filled_by_constexpr_functions ( check& report ) {
+
+	language_runs ( R"(
+		struct rows { unsigned int at [ 256 ]; const char* name; const int* first; };
+		constexpr int counts [ 3 ] = { 5, 6, 7 };
+		constexpr rows make ( unsigned int poly ) {
+			rows out = { };
+			for ( unsigned int i = 0; i < 256; i++ ) {
+				unsigned int c = i;
+				for ( int k = 0; k < 8; k++ ) c = c & 1 ? ( c >> 1 ) ^ poly : c >> 1;
+				out.at [ i ] = c;
+			}
+			out.name = "crc";
+			out.first = counts + 1;
+			return out;
+		}
+		constinit const rows table = make ( 0xEDB88320u );
+		struct point { int x; int y; constexpr point ( int a, int b ) : x ( a * 2 ), y ( b + 1 ) { } constexpr int area ( ) const { return x * y; } };
+		constexpr point corner ( 3, 4 );
+		point moving = { 5, 6 };
+		int areas [ corner.area ( ) ];
+		const int three ( 3 ); extern int unused ( const point& given ); point centered ( point ( 1, 1 ) ); int* where ( &moving.y ); int spare [ three ];
+		static_assert ( sizeof ( areas ) == 30 * sizeof ( int ) );
+		constexpr unsigned int mark ( const char* text ) { unsigned int made = 0; for ( int i = 0; text [ i ]; i++ ) made |= static_cast < unsigned int > ( text [ i ] ) << ( i * 8 ); return made; }
+		int pick ( unsigned int which ) { switch ( which ) { case mark ( "*" ): return 1; case mark ( "<<" ): return 2; default: return 0; } }
+		int failed ( ) {
+			if ( table.at [ 1 ] != 0x77073096u || table.at [ 255 ] != 0x2D02EF8Du || table.name [ 1 ] != 'r' || table.first [ 0 ] != 6 ) return 1;
+			if ( moving.x != 10 || moving.y != 7 || ++moving.x != 11 ) return 2;
+			if ( centered.x != 2 || centered.y != 2 || where != &moving.y || sizeof ( spare ) != 12 ) return 4;
+			return pick ( '*' ) == 1 && pick ( 0x3C3C ) == 2 && pick ( 0 ) == 0 ? 0 : 3;
+		}
+	)", "[expr.const] constexpr functions and constructors fill globals, with addresses in them, and make case labels and array sizes", report );
+	conform_refused ( "int now ( );\nstruct box { int a; };\nbox make ( ) { return { now ( ) }; }\nbox made = make ( );\n", "a global needs a constant initializer; no code runs when a module loads: the initializer calls", 4, 5, report );
+	conform_refused ( "struct at { const int* here; };\nconstexpr at make ( ) { int x = 3; at out = { &x }; return out; }\nat made = make ( );\n", "keeps the address of something that ends with the evaluation", 3, 4, report );
+
+}
+
+void tests::lambdas_become_function_pointers ( check& report ) {
+
+	language_runs ( R"(
+		int run ( int ( *f ) ( int ), int x ) { return f ( x ); }
+		struct big { long long a, b, c; }; struct pair { float x, y; };
+		int failed ( ) {
+			if ( run ( [ ] ( int x ) { return x + 5; }, 1 ) != 6 || run ( [ ] ( auto x ) { return x + 6; }, 1 ) != 7 ) return 1;
+			big ( *f ) ( long long ) = [ ] ( long long x ) { return big { x, x + 1, x + 2 }; };
+			pair ( *g ) ( float ) = [ ] ( float x ) { return pair { x, x * 2 }; };
+			if ( f ( 4 ).c != 6 || g ( 4 ).y != 8 ) return 2;
+			auto down = + [ ] ( int x ) { return x - 1; };
+			return down ( 3 ) == 2 && down == down ? 0 : 3;
+		}
+	)", "[expr.prim.lambda.closure] a lambda without captures converts to a pointer to a plain function, results in memory and registers included", report );
+	conform_refused ( "void f ( int y ) {\n\tint ( *p ) ( int ) = [ y ] ( int x ) { return x + y; };\n}\n", "cannot convert lambda_0 to int(int)*", 2, 9, report );
+
+}
+
+void tests::function_names_stand_for_pointers ( check& report ) {
+
+	language_runs ( R"(
+		int twice ( int x ) { return x * 2; } int thrice ( int x ) { return x * 3; }
+		long scaled ( long x ) { return x; } double scaled ( double x ) { return x / 2; }
+		template < typename t > t half ( t x ) { return x / 2; }
+		template < typename f > int call ( f given, int x ) { return given ( x ); }
+		int run ( int ( *f ) ( int ), int x ) { return f ( x ); }
+		int failed ( ) {
+			volatile int three = 3;
+			int ( *chosen ) ( int ) = three > 2 ? twice : thrice;
+			int ( *none ) ( int ) = three > 5 ? twice : nullptr;
+			if ( chosen ( 3 ) != 6 || chosen == thrice || chosen != twice || none ) return 1;
+			if ( run ( half < int >, 8 ) != 4 || run ( half, 6 ) != 3 || call ( half < int >, 10 ) != 5 || call ( thrice, 2 ) != 6 ) return 2;
+			double ( *whole ) ( double ) = scaled;
+			return whole ( 5 ) == 2.5 ? 0 : 3;
+		}
+	)", "[over.over] a function name or template is the pointer its use asks for", report );
+	conform_refused ( "int f ( int );\nint f ( long );\nfloat ( *p ) ( ) = f;\n", "no f has the type float()", 3, 10, report );
+
+}
+
+void tests::braced_arguments_choose_overloads ( check& report ) {
+
+	language_runs ( R"(
+		struct two { float x, y; }; struct three { float x, y, z; };
+		struct made { int kind; made ( const char* ) : kind ( 1 ) { } made ( int, int ) : kind ( 2 ) { } };
+		int cross ( two, two ) { return 2; } int cross ( three, three ) { return 3; }
+		int take ( const made& one ) { return one.kind; } int take ( const three& ) { return 3; }
+		struct nested { two a; two b; int c; };
+		int spread ( nested given ) { return static_cast < int > ( given.b.y ) * 10 + given.c; }
+		int failed ( ) {
+			if ( cross ( { 1, 2, 3 }, { 3, 4, 5 } ) != 3 ) return 1;
+			if ( take ( { "x" } ) != 1 || take ( { 1, 2, 3 } ) != 3 ) return 2;
+			return spread ( { 1, 2, 3, 4, 5 } ) == 45 && spread ( { { 1, 2 }, { 3, 6 }, 7 } ) == 67 ? 0 : 3;
+		}
+	)", "[over.ics.list] a braced argument fits a class when its fields or a constructor take the values", report );
+	conform_refused ( "struct two { float x, y; };\nstruct three { float x, y, z; };\nvoid f ( two );\nvoid f ( three );\nvoid g ( ) {\n\tf ( { 1, 2 } );\n}\n", "the call to f is ambiguous", 6, 4, report );
+
+}
+
+void tests::overloads_follow_the_ranking_rules ( check& report ) {
+
+	language_runs ( R"(
+		struct top { int a; }; struct middle : top { }; struct low : middle { };
+		int by ( const top* ) { return 1; } int by ( const middle* ) { return 2; } int by ( const void* ) { return 3; }
+		int held ( int& ) { return 1; } int held ( const int& ) { return 2; } int held ( int&& ) { return 3; }
+		int wide ( long long ) { return 1; } int wide ( int ) { return 2; } int wide ( double ) { return 3; }
+		template < typename t > int kind ( t ) { return 1; } template < typename t > int kind ( t* ) { return 2; } int kind ( char* ) { return 3; }
+		struct self { int on ( ) & { return 1; } int on ( ) const & { return 2; } int on ( ) && { return 3; } };
+		struct number { int v; }; number operator+ ( number a, number b ) { return { a.v + b.v }; }
+		struct target { int v; operator int ( ) const { return v; } };
+		namespace far { struct thing { int v; }; int find ( thing t ) { return t.v; } thing operator* ( thing a, int by ) { return { a.v * by }; } }
+		const char* const* words ( const char* const* given ) { return given; }
+		int failed ( ) {
+			low l; middle m; int x = 0; const int y = 0; char letter = 'a'; short s = 0;
+			if ( by ( &l ) != 2 || by ( &m ) != 2 || by ( &x ) != 3 ) return 1;
+			if ( held ( x ) != 1 || held ( y ) != 2 || held ( 5 ) != 3 ) return 2;
+			if ( wide ( letter ) != 2 || wide ( 1.0f ) != 3 || wide ( s ) != 2 ) return 3;
+			if ( kind ( x ) != 1 || kind ( &x ) != 2 || kind ( &letter ) != 3 ) return 4;
+			self one; const self two { };
+			if ( one.on ( ) != 1 || two.on ( ) != 2 || self ( ).on ( ) != 3 ) return 5;
+			if ( ( number { 3 } + number { 4 } ).v != 7 || target { 5 } * 2 != 10 ) return 6;
+			far::thing t { 6 };
+			if ( find ( t * 2 ) != 12 ) return 7;
+			char first [ 2 ] = "q"; char* list [ 1 ] = { first };
+			return words ( list ) [ 0 ] [ 0 ] == 'q' ? 0 : 8;
+		}
+	)", "[over.ics.rank] bases by distance, references by what they bind, promotions before conversions, the more special template, and functions found through their arguments' namespaces", report );
+	conform_refused ( "void f ( long );\nvoid f ( float );\nvoid g ( ) {\n\tf ( 1 );\n}\n", "the call to f is ambiguous", 4, 4, report );
+	conform_refused ( "const char** f ( char** x ) {\n\treturn x;\n}\n", "cannot convert char** to const char**", 2, 9, report );
+
+}
+
+void tests::declarations_keep_their_scope ( check& report ) {
+
+	language_runs ( R"(
+		namespace wide {
+			extern const int list [ ]; enum class one { A = 3 }; extern const one ones [ 2 ];
+			enum flags { LOW = 1, HIGH = LOW << 4, BOTH = LOW | HIGH };
+			struct text { int size; text ( int x ) : size ( x ) { } text ( const text& other ); };
+			template < typename t > t most ( t a, t b ) { return a < b ? b : a; } float most ( float a, float b );
+		}
+		const int wide::list [ ] = { 1, 2, 3 };
+		const wide::one wide::ones [ 2 ] = { one::A, one::A };
+		wide::text::text ( const text& other ) : size ( other.size + 1 ) { }
+		int plus ( int x ) { return x + 1; }
+		int failed ( ) {
+			if ( sizeof ( wide::list ) != 12 || wide::list [ 2 ] != 3 || static_cast < int > ( wide::ones [ 1 ] ) != 3 ) return 1;
+			if ( wide::BOTH != 17 ) return 2;
+			wide::text a ( 4 ); wide::text b = a;
+			if ( b.size != 5 || wide::most < long long > ( 4, ( b.size + 3 ) & ~1ll ) != 8 ) return 3;
+			int ( __stdcall* called ) ( int ) = plus;
+			const char* pairs [ ] [ 2 ] = { { "a", "b" }, { "c", "d" } };
+			int sum = 0;
+			for ( const auto& pair : pairs ) sum += pair [ 1 ] [ 0 ];
+			return called ( 2 ) == 3 && sum == 'b' + 'd' ? 0 : 4;
+		}
+	)", "[basic.lookup.unqual] what follows a qualified name is looked up in its scope, arrays take their size from the definition, and enumerators name earlier ones", report );
+
+}
+
+void tests::small_classes_return_as_msvc_returns_them ( check& report ) {
+
+	const char* letters = R"(
+		struct plain { int a; int b; }; struct built { int a; built ( int x ) : a ( x ) { } }; struct hidden { int sum ( ) { return a; } private: int a = 3; };
+		struct root { }; struct grown : root { int a; }; struct odd { char a [ 3 ]; };
+		plain one ( ) { return { 1, 2 }; } built two ( ) { return built ( 5 ); } hidden three ( ) { return hidden ( ); } grown four ( ) { return grown ( ); } odd five ( ) { return odd ( ); }
+	)";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		const char* names [ 5 ] = { "one()", "two()", "three()", "four()", "five()" };
+		const int32_t hidden [ 5 ] = { 0, 1, 1, 1, 1 };
+
+		for ( int32_t i = 0; i < 5; i++ ) {
+
+			int32_t symbol = code::ir_symbol_find_shown ( program.unit->module, names [ i ], stock::length ( names [ i ] ) );
+
+			report.same ( symbol < 0 ? -1 : program.unit->module.functions [ program.unit->module.symbols [ symbol ].function ].parameters.count ( ), hidden [ i ], names [ i ] );
+
+		}
+
+	}
+
+	back_release ( program );
+
+}
+
+void tests::imported_functions_are_called_through_their_slot ( check& report ) {
+
+	int32_t exit_code = 0;
+
+	if ( conform_program ( "extern \"C\" __declspec ( dllimport ) unsigned long WaitForSingleObject ( void* thing, unsigned long time );\nint main ( ) {\n\tunsigned long ( *also ) ( void*, unsigned long ) = WaitForSingleObject;\n\treturn WaitForSingleObject ( nullptr, 0 ) == 0xFFFFFFFFu && also ( nullptr, 0 ) == 0xFFFFFFFFu ? 7 : 1;\n}\n", exit_code, report ) )
+		report.same ( exit_code, 7, "a dllimport function is called, and its address taken, through the import table" );
+
+}
+
+void tests::crowded_loops_keep_their_values ( check& report ) {
+
+	language_runs ( R"(
+		char out [ 128 ]; int size = 0;
+		void write ( const char* format, ... ) {
+			__builtin_va_list list; char text [ 64 ]; int used = 0;
+			__builtin_va_start ( list, format );
+			for ( const char* at = format; *at; at++ ) {
+				if ( *at != '%' ) { text [ used++ ] = *at; continue; }
+				at++;
+				long long number = *at == 'f' ? static_cast < long long > ( __builtin_va_arg ( list, double ) * 100.0 ) : static_cast < long long > ( __builtin_va_arg ( list, int ) );
+				char digits [ 24 ]; int count = 0; bool negative = number < 0;
+				number = negative ? -number : number;
+				do { digits [ count++ ] = static_cast < char > ( '0' + number % 10 ); number /= 10; } while ( number );
+				if ( negative ) text [ used++ ] = '-';
+				while ( count ) text [ used++ ] = digits [ --count ];
+			}
+			for ( int i = 0; i < used; i++ ) out [ size++ ] = text [ i ];
+		}
+		int failed ( ) {
+			write ( "a%d;", 7 );
+			write ( "bc%dd%d %d;", 71, 5, 123 );
+			write ( "%d %f %d;", 7, 1.25f, -40 );
+			const char* wanted = "a7;bc71d5 123;7 125 -40;";
+			for ( int i = 0; i < size; i++ ) if ( out [ i ] != wanted [ i ] ) return 1 + i;
+			return size == 24 ? 0 : 100;
+		}
+	)", "values that meet at the start of a block with nothing else in it, more of them than there are registers", report );
+	language_runs ( R"(
+		int grid ( int* a, int* b, int* c, int* d, long long i, long long j, long long k, long long l, int m, int n, int o, int p, int q, int r ) {
+			for ( int turn = 0; turn < 3; turn++ ) {
+				a [ i + turn ] += b [ j ] * m + n; b [ j ] += c [ k ] * o + p; c [ k ] += d [ l ] * q + r; d [ l ] += a [ i ] ^ turn;
+				i ^= turn & 0; j += turn & 0; k -= turn & 0; l |= turn & 0; m++; n += o; o += p; p += q; q += r; r += m;
+			}
+			return a [ i ] + b [ j ] * 3 + c [ k ] * 5 + d [ l ] * 7 + m + n + o + p + q + r;
+		}
+		int failed ( ) {
+			int a [ 4 ] = { 1, 1, 1, 1 }; int b [ 1 ] = { 2 }; int c [ 1 ] = { 3 }; int d [ 1 ] = { 4 };
+			return grid ( a, b, c, d, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6 ) == 9536 ? 0 : 1;
+		}
+	)", "a loop that indexes four arrays with every register taken", report );
+
+}
+void tests::language_tests ( suite& into ) {
+
+	into.add ( "templates_defined_after_their_declaration", templates_defined_after_their_declaration );
+	into.add ( "atomics_and_built_in_functions_give_known_values", atomics_and_built_in_functions_give_known_values );
+	into.add ( "references_live_in_fields_and_globals", references_live_in_fields_and_globals );
+	into.add ( "temporaries_are_built_and_destroyed_once", temporaries_are_built_and_destroyed_once );
+	into.add ( "returned_locals_are_built_in_place", returned_locals_are_built_in_place );
+	into.add ( "variadic_functions_read_their_arguments", variadic_functions_read_their_arguments );
+	into.add ( "globals_are_filled_by_constexpr_functions", globals_are_filled_by_constexpr_functions );
+	into.add ( "lambdas_become_function_pointers", lambdas_become_function_pointers );
+	into.add ( "function_names_stand_for_pointers", function_names_stand_for_pointers );
+	into.add ( "braced_arguments_choose_overloads", braced_arguments_choose_overloads );
+	into.add ( "overloads_follow_the_ranking_rules", overloads_follow_the_ranking_rules );
+	into.add ( "declarations_keep_their_scope", declarations_keep_their_scope );
+	into.add ( "small_classes_return_as_msvc_returns_them", small_classes_return_as_msvc_returns_them );
+	into.add ( "imported_functions_are_called_through_their_slot", imported_functions_are_called_through_their_slot );
+	into.add ( "crowded_loops_keep_their_values", crowded_loops_keep_their_values );
+
+}

@@ -569,12 +569,8 @@ void code::mangle_function ( translation& t, int32_t function_index, stock::writ
 
 		mangle_access ( one.access, is_static, ( one.flags & FUNCTION_VIRTUAL ) != 0 || one.made == function_made::DELETING, out );
 
-		if ( !is_static ) {
-
-			out.letter ( 'E' );
-			out.letter ( ( one.flags & FUNCTION_CONST ) ? 'B' : 'A' );
-
-		}
+		if ( !is_static )
+			mangle_object ( one.flags, out );
 
 	} else {
 
@@ -583,6 +579,17 @@ void code::mangle_function ( translation& t, int32_t function_index, stock::writ
 	}
 
 	mangle_function_type ( t, state, one.type, structor, out );
+
+}
+
+void code::mangle_object ( uint32_t flags, stock::writer& out ) {
+
+	out.letter ( 'E' );
+
+	if ( flags & ( FUNCTION_ON_LVALUE | FUNCTION_ON_TEMPORARY ) )
+		out.letter ( ( flags & FUNCTION_ON_LVALUE ) ? 'G' : 'H' );
+
+	out.letter ( ( flags & FUNCTION_CONST ) ? 'B' : 'A' );
 
 }
 
@@ -596,8 +603,7 @@ void code::mangle_thunk ( translation& t, int32_t function_index, int64_t adjust
 	mangle_function_name ( t, state, function_index, out );
 	out.letter ( one.access == ENTITIES_PRIVATE ? 'G' : one.access == ENTITIES_PROTECTED ? 'O' : 'W' );
 	mangle_number ( adjust, out );
-	out.letter ( 'E' );
-	out.letter ( ( one.flags & FUNCTION_CONST ) ? 'B' : 'A' );
+	mangle_object ( one.flags, out );
 	mangle_function_type ( t, state, one.type, structor, out );
 
 }

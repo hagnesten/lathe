@@ -149,6 +149,18 @@ int32_t code::select_register ( select_state& s, int32_t value ) {
 
 }
 
+code::machine_operand code::select_incoming ( int32_t index, uint8_t size ) {
+
+	machine_operand made;
+
+	made.kind = machine_kind::MEMORY;
+	made.incoming = index;
+	made.size = size;
+
+	return made;
+
+}
+
 code::machine_operand code::select_operand ( select_state& s, int32_t value, bool immediate ) {
 
 	const ir_instruction& one = s.from->values [ value ];
@@ -408,6 +420,84 @@ void code::select_call ( select_state& s, int32_t value ) {
 
 }
 
+int32_t code::select_masked ( select_state& s, int32_t from, int32_t mask, int32_t shift, uint8_t width ) {
+
+	int32_t made = machine_new_register ( *s.into, false );
+
+	select_emit ( s, machine_op::COPY, width, machine_register ( made, width ), machine_register ( from, width ) );
+
+	if ( shift > 0 )
+		select_emit ( s, machine_op::SHR, width, machine_register ( made, width ), machine_immediate ( shift, 1 ) );
+
+	select_emit ( s, machine_op::AND, width, machine_register ( made, width ), machine_register ( mask, width ) );
+
+	return made;
+
+}
+
+void code::select_bits ( select_state& s, int32_t value ) {
+
+	const ir_instruction& one = s.from->values [ value ];
+	uint8_t width = select_size ( one.type );
+	int32_t made = select_vreg ( s, value );
+	machine_operand result = machine_register ( made, width );
+	machine_operand source = machine_register ( select_register ( s, one.a ), width );
+
+	if ( one.op == ir_op::COUNT_TRAILING ) {
+
+		select_emit ( s, machine_op::BSF, width, result, source );
+
+		return;
+
+	}
+
+	if ( one.op == ir_op::COUNT_LEADING ) {
+
+		select_emit ( s, machine_op::BSR, width, result, source );
+		select_emit ( s, machine_op::XOR, width, result, machine_immediate ( width * 8 - 1, width ) );
+
+		return;
+
+	}
+
+	bool counting = one.op == ir_op::COUNT_ONES;
+
+	select_emit ( s, machine_op::COPY, width, result, source );
+
+	if ( !counting )
+		select_emit ( s, machine_op::BSWAP, width, result, machine_operand ( ) );
+
+	if ( one.op == ir_op::REVERSE_BYTES )
+		return;
+
+	const uint64_t masks [ 3 ] = { 0x5555555555555555ull, 0x3333333333333333ull, 0x0F0F0F0F0F0F0F0Full };
+	int32_t mask = machine_new_register ( *s.into, false );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		int32_t shift = 1 << i;
+
+		select_emit ( s, machine_op::MOV, width, machine_register ( mask, width ), machine_immediate ( static_cast < int64_t > ( width == 8 ? masks [ i ] : masks [ i ] >> 32 ), width ) );
+
+		int32_t high = select_masked ( s, made, mask, shift, width );
+		int32_t low = select_masked ( s, made, mask, 0, width );
+
+		if ( !counting )
+			select_emit ( s, machine_op::SHL, width, machine_register ( low, width ), machine_immediate ( shift, 1 ) );
+
+		select_emit ( s, machine_op::ADD, width, machine_register ( low, width ), machine_register ( high, width ) );
+		select_emit ( s, machine_op::COPY, width, result, machine_register ( low, width ) );
+
+	}
+
+	if ( !counting )
+		return;
+
+	select_emit ( s, machine_op::MOV, width, machine_register ( mask, width ), machine_immediate ( width == 8 ? 0x0101010101010101ll : 0x01010101ll, width ) );
+	select_emit ( s, machine_op::IMUL, width, result, machine_register ( mask, width ) );
+	select_emit ( s, machine_op::SHR, width, result, machine_immediate ( width * 8 - 8, 1 ) );
+
+}
 void code::select_copy_memory ( select_state& s, const ir_instruction& one ) {
 
 	int64_t size = one.number;
@@ -1067,6 +1157,41 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 
 			return;
 
+		case ir_op::SEGMENT_LOAD:
+
+			select_emit ( s, machine_op::GS_LOAD, size, machine_register ( select_vreg ( s, value ), size < 4 ? 4 : size ), machine_immediate ( one.number, 4 ) );
+
+			return;
+
+		case ir_op::COUNT_LEADING:
+		case ir_op::COUNT_TRAILING:
+		case ir_op::COUNT_ONES:
+		case ir_op::REVERSE_BYTES:
+		case ir_op::REVERSE_BITS:
+
+			select_bits ( s, value );
+
+			return;
+
+		case ir_op::MUL_HIGH_S:
+		case ir_op::MUL_HIGH_U: {
+
+			int32_t made = select_vreg ( s, value );
+			int32_t left = select_register ( s, one.a );
+			int32_t right = select_register ( s, one.b );
+
+			select_emit ( s, machine_op::COPY, 8, machine_register ( MACHINE_RAX, 8 ), machine_register ( left, 8 ) );
+
+			machine_instruction& multiply = select_emit ( s, one.op == ir_op::MUL_HIGH_S ? machine_op::IMUL_WIDE : machine_op::MUL_WIDE, 8, machine_register ( right, 8 ), machine_operand ( ) );
+
+			multiply.reads = 1u << MACHINE_RAX;
+			multiply.clobbers = ( 1u << MACHINE_RAX ) | ( 1u << MACHINE_RDX );
+			select_emit ( s, machine_op::COPY, 8, machine_register ( made, 8 ), machine_register ( MACHINE_RDX, 8 ) );
+
+			return;
+
+		}
+
 		case ir_op::THREAD_ADDRESS: {
 
 			int32_t made = select_vreg ( s, value );
@@ -1085,6 +1210,12 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 			return;
 
 		}
+
+		case ir_op::REST_ADDRESS:
+
+			select_emit ( s, machine_op::LEA, 8, machine_register ( select_vreg ( s, value ), 8 ), select_incoming ( s.from->parameters.count ( ), 8 ) );
+
+			return;
 
 		case ir_op::FENCE:
 
@@ -1193,6 +1324,9 @@ void code::select_phis ( select_state& s ) {
 
 		for ( int32_t i = entry.count ( ) - 1; i >= 0; i-- )
 			target.code.insert ( 0, entry [ i ] );
+
+		if ( s.last_block [ b ] == s.first_block [ b ] && s.terminator [ b ] >= 0 )
+			s.terminator [ b ] += entry.count ( );
 
 		stock::list < int32_t > preds;
 
@@ -1338,6 +1472,14 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 
 	const int32_t integer_registers [ 4 ] = { MACHINE_RCX, MACHINE_RDX, MACHINE_R8, MACHINE_R9 };
 
+	bool takes_rest = false;
+
+	for ( const ir_instruction& one : from.values )
+		takes_rest = takes_rest || one.op == ir_op::REST_ADDRESS;
+
+	for ( int32_t i = from.parameters.count ( ); i < 4 && takes_rest; i++ )
+		select_emit ( s, machine_op::MOV, 8, select_incoming ( i, 8 ), machine_register ( integer_registers [ i ], 8 ) );
+
 	for ( int32_t v = 0; v < from.values.count ( ); v++ ) {
 
 		const ir_instruction& one = from.values [ v ];
@@ -1360,11 +1502,7 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 
 		}
 
-		machine_operand place;
-
-		place.kind = machine_kind::MEMORY;
-		place.incoming = index;
-		place.size = size;
+		machine_operand place = select_incoming ( index, size );
 
 		if ( is_float )
 			select_emit ( s, one.type == ir_type::F32 ? machine_op::MOVSS : machine_op::MOVSD, size, machine_register ( made, size ), place );

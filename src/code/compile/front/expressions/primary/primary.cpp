@@ -18,6 +18,7 @@
 #include "code/compile/front/rtti/rtti.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/statics/statics.h"
+#include "code/compile/front/supplied/supplied.h"
 #include "code/compile/front/types/types.h"
 
 code::operand code::expressions_postfix ( translation& t, operand base ) {
@@ -187,22 +188,6 @@ code::operand code::expressions_primary ( translation& t ) {
 			case KEYWORD_DYNAMIC_CAST: return rtti_dynamic_cast ( t );
 			case KEYWORD_TYPEID: return rtti_typeid ( t );
 
-			case KEYWORD_OFFSETOF:
-			case KEYWORD_SQRTF:
-			case KEYWORD_SQRT:
-			case KEYWORD_EXPECT:
-			case KEYWORD_UNREACHABLE:
-			case KEYWORD_TRAP:
-			case KEYWORD_TRIVIALLY_COPYABLE:
-			case KEYWORD_TRIVIALLY_DESTRUCTIBLE:
-			case KEYWORD_MUL_OVERFLOW:
-			case KEYWORD_ADD_OVERFLOW:
-			case KEYWORD_SUB_OVERFLOW:
-			case KEYWORD_BIT_CAST:
-			case KEYWORD_FASTFAIL:
-
-				return expressions_builtin ( t );
-
 			case KEYWORD_OPERATOR:
 
 				break;
@@ -235,6 +220,9 @@ code::operand code::expressions_primary ( translation& t ) {
 		}
 
 	}
+
+	if ( one.kind == token_kind::NAME && supplied_named ( one.name ) && read_mark ( t, "(", 1 ) )
+		return expressions_supplied ( t, *supplied_named ( one.name ) );
 
 	if ( one.kind == token_kind::NAME || piece_mark ( one, "::" ) ) {
 
@@ -272,6 +260,16 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 
 		case symbol_kind::NONE: {
 
+			if ( !found.qualified && read_mark ( t, "(" ) ) {
+
+				made.kind = operand_kind::OVERLOADS;
+				made.name = found.name;
+				made.type = types_builtin ( type_kind::VOID );
+
+				return made;
+
+			}
+
 			stock::writer message;
 
 			message.add ( names_letters ( t.names, found.name ) ).add ( " is not declared" );
@@ -292,6 +290,8 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 			made.symbol = found.symbol;
 			made.type = types_builtin ( type_kind::VOID );
 			made.condition = found.qualified;
+			made.name = found.qualified ? -1 : found.name;
+			made.lvalue = true;
 
 			if ( found.has_arguments ) {
 
@@ -420,8 +420,27 @@ code::operand code::expressions_variable ( translation& t, int32_t index, int32_
 
 		}
 
+		if ( one.imported ) {
+
+			made.value = calls_imported ( t, one.symbol );
+
+			return made;
+
+		}
+
 		made.global = one.symbol;
 		made.value = lower_symbol ( t, one.symbol );
+
+		if ( types_is_reference ( t.types, one.type ) ) {
+
+			const stock::list < ir_relocation >& target = t.module.symbols [ one.symbol ].relocations;
+
+			made.type = types_referred ( t.types, one.type );
+			made.global = target.empty ( ) ? -1 : target [ 0 ].symbol;
+			made.number = target.empty ( ) ? 0 : target [ 0 ].addend;
+			made.value = target.empty ( ) ? lower_load ( t, ir_type::I64, made.value ) : lower_offset ( t, lower_symbol ( t, made.global ), made.number );
+
+		}
 
 		return made;
 
