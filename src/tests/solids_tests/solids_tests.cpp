@@ -351,6 +351,109 @@ void tests::solids_draw_only_what_a_view_or_ring_holds ( check& report ) {
 
 }
 
+void tests::solids_shadows_redraw_only_what_changed ( check& report ) {
+
+	world::world game;
+	stock::list < world::entity > made;
+	graphics::scene_keep kept;
+	graphics::canvas paint;
+	play::drawing_eye eye;
+	gpu::texture_desc desc;
+	const double steps [ 5 ] = { 0.0, 0.0, 0.3, 0.8, 0.8 };
+	const int32_t wanted [ 5 ] = { 4, 0, 0, 1, 4 };
+	int32_t drawn [ 5 ] = { };
+
+	solids_field ( game, made );
+
+	const int32_t sun [ 2 ] = { game.types.light_3d, game.types.rotation };
+	stock::quaternion down = stock::axis_angle ( { 1.0f, 0.0f, 0.0f }, -stock::pi_float * 0.5f );
+
+	stock::bytes_copy ( world::world_write ( game, world::world_create_with ( game, sun, 2 ), game.types.rotation ), &down, 16 );
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	desc.width = SOLIDS_TEST_SMALL;
+	desc.height = SOLIDS_TEST_SMALL;
+	desc.uses = GPU_TEXTURE_COLOR_TARGET;
+	desc.name = "solids";
+
+	gpu::texture target = gpu::texture_make ( on, desc );
+	bool fine = graphics::canvas_start ( paint, on, gpu::format::RGBA8_UNORM ) && target.value;
+	int64_t memory = 0;
+
+	for ( int32_t f = 0; fine && f < 5; f++ ) {
+
+		int32_t before = paint.meshes.shadow_draws;
+
+		if ( f == 4 )
+			solids_place ( game, made [ 0 ], 1.0, 2.0, 3.0 );
+
+		eye.place.x = steps [ f ];
+		play::drawing_scene_view ( game, eye, 1.0f, kept );
+		fine = solids_frame ( paint, on, target, kept.view, memory );
+		drawn [ f ] = paint.meshes.shadow_draws - before;
+
+	}
+
+	gpu::wait_idle ( on );
+	graphics::canvas_stop ( paint );
+	gpu::texture_destroy ( on, target );
+	gpu::device_close ( on );
+
+	stock::writer said;
+	bool right = fine;
+
+	said.add ( "rings drawn: " );
+
+	for ( int32_t f = 0; f < 5; f++ ) {
+
+		said.number ( drawn [ f ] ).letter ( ' ' );
+		right = right && drawn [ f ] == wanted [ f ];
+
+	}
+
+	said.add ( "for the first frame, a still one, a step of 30 cm, one of 80 cm that leaves the nearest ring's square, and a moved mesh" );
+	report.expect ( right, said.get ( ) );
+
+}
+
+void tests::solids_rings_hold_still_while_the_eye_moves ( check& report ) {
+
+	graphics::mesh_light first;
+	graphics::mesh_light second;
+	const float point [ 3 ] = { 40.0f, 3.0f, -25.0f };
+	bool same = true;
+	float worst = 0.0f;
+
+	first.sun_shadows = true;
+	second = first;
+	first.origin [ 0 ] = 5000.0;
+	second.origin [ 0 ] = 5000.05;
+
+	for ( int32_t c = 0; c < MESH_RINGS; c++ ) {
+
+		stock::matrix4 before;
+		stock::matrix4 after;
+
+		same = same && graphics::shadows_matrix ( first, c, &before.columns [ 0 ].x ) == graphics::shadows_matrix ( second, c, &after.columns [ 0 ].x );
+
+		stock::vector4 a = before * stock::vector4 { point [ 0 ], point [ 1 ], point [ 2 ], 1.0f };
+		stock::vector4 b = after * stock::vector4 { point [ 0 ] - 0.05f, point [ 1 ], point [ 2 ], 1.0f };
+
+		worst = stock::max ( worst, stock::max ( stock::abs ( a.x - b.x ), stock::abs ( a.y - b.y ) ) * MESH_RING_SIZE * 0.5f );
+
+	}
+
+	stock::writer said;
+
+	said.add ( "a point 5 km out keeps its place in a ring's map while the eye moves 5 cm, within " ).real ( worst ).add ( " of a texel" );
+	report.expect ( same && worst < 0.02f, said.get ( ) );
+
+}
+
 bool tests::solids_frame ( graphics::canvas& paint, gpu::device on, gpu::texture target, const graphics::scene_view& view, int64_t& made ) {
 
 	gpu::pass_desc pass;
@@ -452,6 +555,8 @@ void tests::solids_tests ( suite& into ) {
 	into.add ( "solids_levels_keep_the_outline_within_a_quarter_pixel", solids_levels_keep_the_outline_within_a_quarter_pixel );
 	into.add ( "solids_kept_draw_the_same_picture", solids_kept_draw_the_same_picture );
 	into.add ( "solids_draw_only_what_a_view_or_ring_holds", solids_draw_only_what_a_view_or_ring_holds );
+	into.add ( "solids_shadows_redraw_only_what_changed", solids_shadows_redraw_only_what_changed );
+	into.add ( "solids_rings_hold_still_while_the_eye_moves", solids_rings_hold_still_while_the_eye_moves );
 	into.add ( "solids_still_frames_make_no_memory", solids_still_frames_make_no_memory );
 
 }

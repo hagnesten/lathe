@@ -7,11 +7,13 @@ bool gpu::pass_begin ( commands list, const pass_desc& desc ) {
 	device_record* record = device_only ( );
 	commands_record* found = commands_find ( list );
 
-	if ( !found || found->in_pass || desc.color_count < 0 || desc.color_count > GPU_COLOR_TARGETS_MOST || desc.width < 1 || desc.height < 1 )
+	if ( !found || found->in_pass || desc.color_count < 0 || desc.color_count > GPU_COLOR_TARGETS_MOST || desc.left < 0 || desc.top < 0 || desc.width < 1 || desc.height < 1 )
 		return false;
 
 	pass_native native;
 
+	native.left = desc.left;
+	native.top = desc.top;
 	native.width = desc.width;
 	native.height = desc.height;
 	native.color_count = desc.color_count;
@@ -27,7 +29,7 @@ bool gpu::pass_begin ( commands list, const pass_desc& desc ) {
 		if ( ( texture->desc.uses & ( depth ? GPU_TEXTURE_DEPTH_TARGET : GPU_TEXTURE_COLOR_TARGET ) ) == 0 )
 			return false;
 
-		if ( texture_mip_size ( texture->desc.width, target->desc.first_mip ) < desc.width || texture_mip_size ( texture->desc.height, target->desc.first_mip ) < desc.height )
+		if ( texture_mip_size ( texture->desc.width, target->desc.first_mip ) < desc.left + desc.width || texture_mip_size ( texture->desc.height, target->desc.first_mip ) < desc.top + desc.height )
 			return false;
 
 		into.view_object = target->native;

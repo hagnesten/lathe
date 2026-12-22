@@ -10,13 +10,14 @@
 void gpu::reference_pass_start ( reference_drawing& state ) {
 
 	pass_native& pass = state.pass;
+	const int32_t area [ 4 ] = { pass.left, pass.top, pass.width, pass.height };
 
 	for ( int32_t i = 0; i < pass.color_count; i++ ) {
 
 		reference_view& view = *static_cast < reference_view* > ( pass.colors [ i ].view_object );
 
 		if ( pass.colors [ i ].load == load_choice::CLEAR )
-			reference_clear_view ( *view.texture, view.desc.first_mip, 1, view.desc.first_layer, view.desc.layers, pass.colors [ i ].clear, false );
+			reference_clear_view ( *view.texture, view.desc.first_mip, 1, view.desc.first_layer, view.desc.layers, pass.colors [ i ].clear, false, area );
 
 	}
 
@@ -24,18 +25,16 @@ void gpu::reference_pass_start ( reference_drawing& state ) {
 
 		reference_view& view = *static_cast < reference_view* > ( pass.depth.view_object );
 
-		reference_clear_view ( *view.texture, view.desc.first_mip, 1, view.desc.first_layer, view.desc.layers, pass.depth.clear, true );
+		reference_clear_view ( *view.texture, view.desc.first_mip, 1, view.desc.first_layer, view.desc.layers, pass.depth.clear, true, area );
 
 	}
 
-	const float viewport [ 6 ] = { 0.0f, 0.0f, static_cast < float > ( pass.width ), static_cast < float > ( pass.height ), 0.0f, 1.0f };
-	const int32_t scissor [ 4 ] = { 0, 0, pass.width, pass.height };
-
+	const float viewport [ 6 ] = { static_cast < float > ( pass.left ), static_cast < float > ( pass.top ), static_cast < float > ( pass.width ), static_cast < float > ( pass.height ), 0.0f, 1.0f };
 	for ( int32_t i = 0; i < 6; i++ )
 		state.viewport [ i ] = viewport [ i ];
 
 	for ( int32_t i = 0; i < 4; i++ )
-		state.scissor [ i ] = scissor [ i ];
+		state.scissor [ i ] = area [ i ];
 
 }
 

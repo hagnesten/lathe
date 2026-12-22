@@ -37,6 +37,8 @@ namespace gpu {
 		pass_target colors [ 8 ];
 		int32_t color_count = 0;
 		pass_target depth;
+		int32_t left = 0;
+		int32_t top = 0;
 		int32_t width = 0;
 		int32_t height = 0;
 		const char* name = "";

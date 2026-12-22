@@ -47,6 +47,8 @@
 #define MESH_SHADOW_BIAS_TEXELS 2.0f
 #define MESH_SHADOW_NUDGE_TEXELS 1.5f
 #define MESH_RING_MARGIN_TEXELS 3.0f
+#define MESH_RING_SLIDE_TEXELS 32.0f
+#define MESH_LAMP_PLACE_STEPS 1024.0
 #define MESH_SHADOW_DRAW_DATA 80
 #define MESH_LAMP_SHADOW_SIZE 2048
 #define MESH_LAMP_TILE_SIZE 512
@@ -264,6 +266,10 @@ namespace graphics {
 		gpu::bind_set panorama_set;
 		uint32_t panorama_texture = 0;
 		int32_t shadow_size = MESH_SHADOW_SIZE;
+		uint64_t ring_keys [ MESH_RINGS ] = { };
+		uint64_t lamp_keys [ MESH_LAMP_TILES ] = { };
+		int32_t shadow_draws = 0;
+		uint64_t loads = 0;
 		gpu::buffer points;
 		gpu::buffer indices;
 		bool filled = false;

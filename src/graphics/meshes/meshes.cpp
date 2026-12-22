@@ -148,8 +148,9 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\tfloat4 knobs = mesh_lamps [ 17u + c ];\n"
 	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ c * 4u ], mesh_lamps [ c * 4u + 1u ], mesh_lamps [ c * 4u + 2u ], mesh_lamps [ c * 4u + 3u ] );\n"
 	"\t\t\tfloat4 by_sun = caster * float4 ( from.world + n * knobs.x, 1 );\n"
-	"\t\t\tfloat2 tile_uv = float2 ( by_sun.x * 0.5 + 0.5, 0.5 - by_sun.y * 0.5 );\n"
-	"\t\t\tif ( tile_uv.x > knobs.z && tile_uv.x < 1.0 - knobs.z && tile_uv.y > knobs.z && tile_uv.y < 1.0 - knobs.z && by_sun.z > 0 && by_sun.z < 1 ) {\n"
+	"\t\t\tfloat2 off = abs ( by_sun.xy - mesh_lamps [ c * 4u + 3u ].xy ) * knobs.z;\n"
+	"\t\t\tif ( off.x < 1.0 && off.y < 1.0 && by_sun.z > 0 && by_sun.z < 1 ) {\n"
+	"\t\t\t\tfloat2 tile_uv = float2 ( by_sun.x * 0.5 + 0.5, 0.5 - by_sun.y * 0.5 );\n"
 	"\t\t\t\tfloat2 corner = float2 ( float ( c & 1u ), float ( c >> 1u ) ) * 0.5;\n"
 	"\t\t\t\tfloat open = 0;\n"
 	"\t\t\t\tfor ( int dy = -1; dy <= 1; dy++ ) {\n"
@@ -158,7 +159,6 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\t\t\t\topen += nearest > by_sun.z + knobs.y ? 0.0 : 1.0;\n"
 	"\t\t\t\t\t}\n"
 	"\t\t\t\t}\n"
-	"\t\t\t\tfloat2 off = abs ( tile_uv - float2 ( 0.5 ) ) / ( 0.5 - knobs.z );\n"
 	"\t\t\t\tfloat share = left * clamp ( ( 1.0 - max ( off.x, off.y ) ) * setup.z, 0.0, 1.0 );\n"
 	"\t\t\t\tunshaded += share * open / 9.0;\n"
 	"\t\t\t\tleft -= share;\n"
@@ -314,7 +314,7 @@ void graphics::meshes_light_head ( const mesh_light& light, int32_t shadow_size,
 
 	for ( int32_t c = 0; c < light.rings; c++ ) {
 
-		float texel = shadows_ring_reach ( light, c ) * 2.0f / static_cast < float > ( MESH_RING_SIZE );
+		float texel = shadows_ring_span ( light, c ) * 2.0f / static_cast < float > ( MESH_RING_SIZE );
 		float* knobs = out + ( MESH_LIGHT_RING_KNOBS + c ) * 4;
 
 		for ( int32_t i = 0; i < 16; i++ )
@@ -322,7 +322,7 @@ void graphics::meshes_light_head ( const mesh_light& light, int32_t shadow_size,
 
 		knobs [ 0 ] = texel * MESH_SHADOW_NUDGE_TEXELS;
 		knobs [ 1 ] = texel * MESH_SHADOW_BIAS_TEXELS / shadows_ring_depth ( light, c );
-		knobs [ 2 ] = MESH_RING_MARGIN_TEXELS / static_cast < float > ( MESH_RING_SIZE );
+		knobs [ 2 ] = shadows_ring_span ( light, c ) / shadows_ring_reach ( light, c );
 		knobs [ 3 ] = 1.0f / static_cast < float > ( MESH_RING_SIZE );
 
 	}
@@ -488,6 +488,8 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 		tools::mark_scope loading ( one.path.get ( ), tools::mark_group::LOAD );
 		slice_spec sliced;
+
+		drawer.loads++;
 
 		if ( slices_spec ( stock::text ( one.path.get ( ) ), sliced ) ) {
 
@@ -691,6 +693,9 @@ int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path )
 
 	}
 
+	if ( done > 0 )
+		drawer.loads++;
+
 	return done;
 
 }
@@ -727,6 +732,7 @@ bool graphics::meshes_files_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		one.uploaded = gpu::upload_to_buffer ( list, one.points, 0, points.data ( ), static_cast < int64_t > ( points.count ( ) ) * 4 ) && gpu::upload_to_buffer ( list, one.indices, 0, one.data.indices.data ( ), static_cast < int64_t > ( one.data.indices.count ( ) ) * 4 ) && skinning_file_upload ( drawer.skinned, one.skinning, list, one.data, points );
 		one.failed = !one.uploaded;
 		one.data = models::model ( );
+		drawer.loads++;
 		fine = fine && one.uploaded;
 
 	}

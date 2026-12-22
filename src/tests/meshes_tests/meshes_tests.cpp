@@ -267,13 +267,14 @@ void tests::meshes_shadow_rings_blend_and_fade ( check& report ) {
 	int32_t inside = ( row + meshes_ground_x ( 1.35f ) ) * 4;
 	int32_t outside = ( row + meshes_ground_x ( 2.1f ) ) * 4;
 	int32_t open = hard [ outside ];
+	float share = gpu::format_srgb_decode ( soft [ inside ] / 255.0f ) / gpu::format_srgb_decode ( open / 255.0f );
 	stock::writer said;
 
 	said.add ( "one ring reaching 1.8 m with no blend ends hard: " ).number ( hard [ near ] ).letter ( ' ' ).number ( hard [ inside ] ).letter ( ' ' ).number ( open ).add ( " at 0.5, 1.35 and 2.1 m" );
 	report.expect ( hard [ near ] < 4 && hard [ inside ] < 4 && open > 100, said.get ( ) );
 	said = stock::writer ( );
-	said.add ( "a blend of a half fades it over its outer half: " ).number ( soft [ near ] ).letter ( ' ' ).number ( soft [ inside ] ).letter ( ' ' ).number ( soft [ outside ] );
-	report.expect ( soft [ near ] < 4 && soft [ inside ] > open / 3 && soft [ inside ] < open * 2 / 3 && soft [ outside ] == open, said.get ( ) );
+	said.add ( "a blend of a half fades it over its outer half, so three quarters out half the light is back: " ).number ( soft [ near ] ).add ( " near, " ).real ( share ).add ( " of the light there, " ).number ( soft [ outside ] ).add ( " outside" );
+	report.expect ( soft [ near ] < 4 && stock::abs ( share - 0.5f ) < 0.06f && soft [ outside ] == open, said.get ( ) );
 
 	int32_t brightest = 0;
 

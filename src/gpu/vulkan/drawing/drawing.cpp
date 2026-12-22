@@ -67,6 +67,8 @@ void gpu::vulkan_pass_begin ( void* native, void* list, const pass_native& pass 
 
 	}
 
+	info.area.offset.x = pass.left;
+	info.area.offset.y = pass.top;
 	info.area.extent.width = static_cast < uint32_t > ( pass.width );
 	info.area.extent.height = static_cast < uint32_t > ( pass.height );
 	info.color_count = static_cast < uint32_t > ( pass.color_count );
@@ -75,8 +77,8 @@ void gpu::vulkan_pass_begin ( void* native, void* list, const pass_native& pass 
 	info.stencil = pass.has_depth && format_about ( pass.depth.texture->pixels ).stencil ? &depth : nullptr;
 	state.opened->calls.command_begin_rendering ( commands, &info );
 	state.pass = pass;
-	vulkan_viewport_set ( native, list, 0.0f, 0.0f, static_cast < float > ( pass.width ), static_cast < float > ( pass.height ), 0.0f, 1.0f );
-	vulkan_scissor_set ( native, list, 0, 0, pass.width, pass.height );
+	vulkan_viewport_set ( native, list, static_cast < float > ( pass.left ), static_cast < float > ( pass.top ), static_cast < float > ( pass.width ), static_cast < float > ( pass.height ), 0.0f, 1.0f );
+	vulkan_scissor_set ( native, list, pass.left, pass.top, pass.width, pass.height );
 
 }
 

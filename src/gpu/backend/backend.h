@@ -42,6 +42,8 @@ namespace gpu {
 		int32_t color_count = 0;
 		target_native depth;
 		bool has_depth = false;
+		int32_t left = 0;
+		int32_t top = 0;
 		int32_t width = 0;
 		int32_t height = 0;
 

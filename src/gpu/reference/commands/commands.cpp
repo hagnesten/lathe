@@ -4,6 +4,7 @@
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/math/scalar/scalar.h"
 #include "os/time/clock/clock.h"
 
 gpu::reference_command& gpu::reference_record ( void* list, reference_step kind ) {
@@ -387,7 +388,7 @@ void gpu::reference_copy_texture_run ( const reference_command& step ) {
 
 }
 
-void gpu::reference_clear_view ( reference_texture& texture, int32_t first_mip, int32_t mips, int32_t first_layer, int32_t layers, const clear_value& value, bool depth_part ) {
+void gpu::reference_clear_view ( reference_texture& texture, int32_t first_mip, int32_t mips, int32_t first_layer, int32_t layers, const clear_value& value, bool depth_part, const int32_t* area ) {
 
 	format pixels = texture.desc.pixels;
 	const format_facts& facts = format_about ( pixels );
@@ -415,12 +416,16 @@ void gpu::reference_clear_view ( reference_texture& texture, int32_t first_mip, 
 			int32_t width = reference_mip_size ( texture.desc.width, mip );
 			int32_t height = reference_mip_size ( texture.desc.height, mip );
 			int32_t depth = reference_mip_size ( texture.desc.depth, mip );
+			int32_t left = area ? area [ 0 ] : 0;
+			int32_t top = area ? area [ 1 ] : 0;
+			int32_t right = area ? stock::min ( left + area [ 2 ], width ) : width;
+			int32_t bottom = area ? stock::min ( top + area [ 3 ], height ) : height;
 
 			for ( int32_t z = 0; z < depth; z++ ) {
 
-				for ( int32_t y = 0; y < height; y++ ) {
+				for ( int32_t y = top; y < bottom; y++ ) {
 
-					for ( int32_t x = 0; x < width; x++ ) {
+					for ( int32_t x = left; x < right; x++ ) {
 
 						int64_t at = reference_texel_at ( texture, x, y, z, layer, mip );
 

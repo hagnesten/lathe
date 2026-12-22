@@ -32,6 +32,10 @@ namespace tests {
 
 	void solids_draw_only_what_a_view_or_ring_holds ( check& report );
 
+	void solids_shadows_redraw_only_what_changed ( check& report );
+
+	void solids_rings_hold_still_while_the_eye_moves ( check& report );
+
 	bool solids_frame ( graphics::canvas& paint, gpu::device on, gpu::texture target, const graphics::scene_view& view, int64_t& made );
 
 	void solids_still_frames_make_no_memory ( check& report );

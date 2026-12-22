@@ -3,6 +3,8 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 
+constinit stock::atomic < uint64_t > graphics::batch_changes;
+
 int32_t graphics::batches_count ( const solid_batch& of ) {
 
 	int32_t total = 0;

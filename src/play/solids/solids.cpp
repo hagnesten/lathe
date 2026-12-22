@@ -9,6 +9,8 @@
 
 int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
 
+	int32_t before = kept.used;
+
 	kept.used = 0;
 
 	if ( in.types.mesh_3d < 0 )
@@ -59,6 +61,9 @@ int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
 		filled++;
 
 	}
+
+	if ( filled > 0 || kept.used != before )
+		kept.change = graphics::batch_changes.add ( 1 ) + 1;
 
 	return filled;
 

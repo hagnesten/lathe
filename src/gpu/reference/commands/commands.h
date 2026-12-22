@@ -132,7 +132,7 @@ namespace gpu {
 
 	void reference_copy_texture_run ( const reference_command& step );
 
-	void reference_clear_view ( reference_texture& texture, int32_t first_mip, int32_t mips, int32_t first_layer, int32_t layers, const clear_value& value, bool depth_part );
+	void reference_clear_view ( reference_texture& texture, int32_t first_mip, int32_t mips, int32_t first_layer, int32_t layers, const clear_value& value, bool depth_part, const int32_t* area = nullptr );
 
 	void reference_execute ( reference_list& list );
 

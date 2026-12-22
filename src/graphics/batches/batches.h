@@ -2,12 +2,15 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "stock/threading/atomic/atomic.h"
 #include "graphics/solids/solids.h"
 
 #define BATCH_PLANES 6
 #define BATCH_ERROR_PIXELS 0.25f
 
 namespace graphics {
+
+	extern stock::atomic < uint64_t > batch_changes;
 
 	struct solid_spot {
 
@@ -40,6 +43,7 @@ namespace graphics {
 
 		stock::list < solid_block > blocks;
 		int32_t used = 0;
+		uint64_t change = 0;
 
 	};
 
