@@ -308,6 +308,7 @@
     <ClCompile Include="src\maps\tiled\data\data.cpp" />
     <ClCompile Include="src\maps\tiled\tmj\tmj.cpp" />
     <ClCompile Include="src\maps\tiled\tmx\tmx.cpp" />
+    <ClCompile Include="src\match\feeding\feeding.cpp" />
     <ClCompile Include="src\match\hosted\hosted.cpp" />
     <ClCompile Include="src\match\joined\joined.cpp" />
     <ClCompile Include="src\match\metering\metering.cpp" />
@@ -705,6 +706,7 @@
     <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp" />
     <ClCompile Include="src\tests\marks_tests\marks_tests.cpp" />
+    <ClCompile Include="src\tests\match_feed_tests\match_feed_tests.cpp" />
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp" />
     <ClCompile Include="src\tests\math_references\circular\circular.cpp" />
     <ClCompile Include="src\tests\math_references\growth\growth.cpp" />
@@ -1284,6 +1286,7 @@
     <ClInclude Include="src\maps\tiled\data\data.h" />
     <ClInclude Include="src\maps\tiled\tmj\tmj.h" />
     <ClInclude Include="src\maps\tiled\tmx\tmx.h" />
+    <ClInclude Include="src\match\feeding\feeding.h" />
     <ClInclude Include="src\match\hosted\hosted.h" />
     <ClInclude Include="src\match\joined\joined.h" />
     <ClInclude Include="src\match\metering\metering.h" />
@@ -1711,6 +1714,7 @@
     <ClInclude Include="src\tests\live_tests\live_tests.h" />
     <ClInclude Include="src\tests\machining_tests\machining_tests.h" />
     <ClInclude Include="src\tests\marks_tests\marks_tests.h" />
+    <ClInclude Include="src\tests\match_feed_tests\match_feed_tests.h" />
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h" />
     <ClInclude Include="src\tests\math_references\circular\circular.h" />
     <ClInclude Include="src\tests\math_references\growth\growth.h" />

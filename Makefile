@@ -314,6 +314,7 @@ SOURCES = \
 	src/maps/tiled/data/data.cpp \
 	src/maps/tiled/tmj/tmj.cpp \
 	src/maps/tiled/tmx/tmx.cpp \
+	src/match/feeding/feeding.cpp \
 	src/match/hosted/hosted.cpp \
 	src/match/joined/joined.cpp \
 	src/match/metering/metering.cpp \
@@ -737,6 +738,7 @@ SOURCES = \
 	src/tests/live_tests/live_tests.cpp \
 	src/tests/machining_tests/machining_tests.cpp \
 	src/tests/marks_tests/marks_tests.cpp \
+	src/tests/match_feed_tests/match_feed_tests.cpp \
 	src/tests/math_functions_tests/math_functions_tests.cpp \
 	src/tests/math_references/circular/circular.cpp \
 	src/tests/math_references/growth/growth.cpp \
@@ -1316,6 +1318,7 @@ HEADERS = \
 	src/maps/tiled/data/data.h \
 	src/maps/tiled/tmj/tmj.h \
 	src/maps/tiled/tmx/tmx.h \
+	src/match/feeding/feeding.h \
 	src/match/hosted/hosted.h \
 	src/match/joined/joined.h \
 	src/match/metering/metering.h \
@@ -1757,6 +1760,7 @@ HEADERS = \
 	src/tests/live_tests/live_tests.h \
 	src/tests/machining_tests/machining_tests.h \
 	src/tests/marks_tests/marks_tests.h \
+	src/tests/match_feed_tests/match_feed_tests.h \
 	src/tests/math_functions_tests/math_functions_tests.h \
 	src/tests/math_references/circular/circular.h \
 	src/tests/math_references/growth/growth.h \

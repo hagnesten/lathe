@@ -22,6 +22,7 @@ namespace net {
 		double rewind = 300.0;
 		double distance = 0.0;
 		double rate = 128.0;
+		stock::text feed;
 
 	};
 
@@ -46,6 +47,8 @@ namespace net {
 	bool rules_set ( session_rules& into, const stock::text& field, const stock::text& value, stock::text& why );
 
 	void rules_write ( const session_rules& with, stock::lines_writer& out );
+
+	bool rules_line ( const stock::lines_document& document, int32_t line );
 
 	bool rules_read ( const stock::lines_document& document, int32_t line, session_rules& out, stock::text& why );
 

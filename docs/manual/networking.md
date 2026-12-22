@@ -292,7 +292,7 @@ The Settings view's project page has them under Network, `project_set field=... 
 A dedicated server runs a project's game with no window:
 
 ```
-lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--ticks n] [--scene file]
+lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--feed port] [--ticks n] [--scene file]
 ```
 
 It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players, the size of its last snapshot and how much of its time the ticks take; past 100% it cannot keep its tick rate.
@@ -374,6 +374,23 @@ The last rows of the meter follow one press of a key or mouse button at a time, 
 | Server | the rest, until a snapshot of that tick arrived: waiting for the tick's turn on the server, running it and waiting for the next snapshot |
 
 The time in the keyboard or mouse before the system hears it, and the screen's own delay after the picture is handed over, cannot be measured from inside and are not counted.
+
+### Sending the match to other programs
+
+A stream overlay or a statistics page can follow the match. Name the components and resources it may see in the project, on the Network part of the Project settings or with `project_set field=feed value="breach::score, breach::round"`. Nothing is sent until the game is started with `--feed port`, and then only to that port on the same computer (`127.0.0.1`). A shipped game and a dedicated server both take it.
+
+The program listens for web requests there. Each is a `POST /` with JSON:
+
+```json
+{"tick":812,"slot":2,"watching":false,"game":{
+  "breach::score":[{"id":7,"owner":0,"value":{"kills":3,"team":"blue"}}],
+  "breach::round":{"number":4,"time":71.5}}}
+```
+
+`id` and `owner` are there for entities with a `net_entity`. An enumeration is sent by name, a whole number of 64 bits as text, an entity as its `id` or `null`, and a buffer is left out. A request is sent when something named has changed, at most ten times a second and one at a time; the program should answer it and close. If it is not there, the game tries again each second.
+
+A player's game sends what that player's computer has been told, so hidden enemies are not in it. A watcher is told everything: set `watch_delay` so that a watcher's overlay cannot give a player away.
+
 ### Losing the connection
 
 When a player's connection is lost rather than left, the server keeps their slot for `seat_held` seconds. It sends the event `lathe::net_away` with `away` set, gives their entity an input with nothing pressed, and leaves the rest to the game: a round-based shooter may let the body stand, another may hand it to a bot. Their own game shows the last thing it had with `network.joining` set, and tries again until it is back or the time is over. Back in time, they get the same slot, and `net_away` comes with `away` clear. After that time, or when a player leaves on purpose, the slot is free and `net_peer` says so.

@@ -155,12 +155,12 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 			}
 
-		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) || stock::lines_word_is ( document, line, 0, "network" ) ) {
+		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) || net::rules_line ( document, line ) ) {
 
 			stock::text problem;
 			bool read = false;
 
-			if ( stock::lines_word_is ( document, line, 0, "network" ) )
+			if ( net::rules_line ( document, line ) )
 				read = net::rules_read ( document, line, out.rules, problem );
 			else if ( stock::lines_word_is ( document, line, 0, "system" ) )
 				read = play::timing_rule_read ( document, line, out.time, problem );

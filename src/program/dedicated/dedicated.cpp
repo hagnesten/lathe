@@ -38,7 +38,7 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 
 	if ( !option_value ( arguments, "--project" ) ) {
 
-		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--ticks n]" ) );
+		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--feed port] [--ticks n]" ) );
 
 		return 1;
 
@@ -104,6 +104,17 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 
 	}
 
+	const char* told = option_value ( arguments, "--feed" );
+	match::match_feed feed;
+
+	if ( told && !match::feeding_open ( feed, game.rules.feed, told, why ) ) {
+
+		dedicated_fail ( "the match feed did not start", why );
+
+		return 1;
+
+	}
+
 	match::hosted* made = stock::create < match::hosted > ( stock::memory_tag::NET );
 	int32_t code = 1;
 
@@ -114,7 +125,7 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 		said.add ( "lathe: serving " ).add ( name.empty ( ) ? "the game" : name.get ( ) ).add ( " on " ).add ( os::address_print ( net::endpoint_address ( made->server.link ) ) );
 		said.add ( " at " ).fixed ( 1.0 / made->server.step, 2 ).add ( " ticks a second for up to " ).number ( made->server.settings.players ).add ( " players\n" );
 		os::console_write ( said.get ( ), said.size ( ) );
-		code = dedicated_loop ( *made, option_number ( arguments, "--ticks", 0 ) );
+		code = dedicated_loop ( *made, feed, option_number ( arguments, "--ticks", 0 ) );
 		match::hosted_close ( *made, os::clock_now ( ) );
 
 	} else {
@@ -129,7 +140,7 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 
 }
 
-int32_t program::dedicated_loop ( match::hosted& of, int32_t most ) {
+int32_t program::dedicated_loop ( match::hosted& of, match::match_feed& feed, int32_t most ) {
 
 	net::server_side& server = of.server;
 	int64_t step = static_cast < int64_t > ( server.step * 1.0e9 );
@@ -144,6 +155,7 @@ int32_t program::dedicated_loop ( match::hosted& of, int32_t most ) {
 
 		os::clock_rest_until ( next );
 		fine = match::hosted_timed_tick ( of, os::clock_now ( ) );
+		match::feeding_update ( feed, *of.play.in, os::clock_now ( ) );
 		done++;
 		next += step;
 

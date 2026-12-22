@@ -57,6 +57,14 @@ void net::rules_write ( const session_rules& with, stock::lines_writer& out ) {
 	const session_rules plain;
 	bool changed = false;
 
+	if ( !with.feed.empty ( ) ) {
+
+		stock::lines_word ( out, "feed" );
+		stock::lines_text ( out, with.feed.get ( ), with.feed.size ( ) );
+		stock::lines_end ( out );
+
+	}
+
 	for ( const rule_setting& one : rules_settings )
 		changed = changed || with.*one.value != plain.*one.value;
 
@@ -80,8 +88,31 @@ void net::rules_write ( const session_rules& with, stock::lines_writer& out ) {
 
 }
 
+bool net::rules_line ( const stock::lines_document& document, int32_t line ) {
+
+	return stock::lines_word_is ( document, line, 0, "network" ) || stock::lines_word_is ( document, line, 0, "feed" );
+
+}
+
 bool net::rules_read ( const stock::lines_document& document, int32_t line, session_rules& out, stock::text& why ) {
 
+	if ( stock::lines_word_is ( document, line, 0, "feed" ) ) {
+
+		const stock::lines_token* names = stock::lines_token_at ( document, line, 1 );
+
+		if ( !names || names->kind != stock::lines_kind::TEXT || stock::lines_tokens ( document, line ) != 2 ) {
+
+			why = stock::text ( "feed takes the names of components in one quoted text, with commas between them" );
+
+			return false;
+
+		}
+
+		out.feed = stock::text ( stock::lines_letters ( document, names ), names->text_size );
+
+		return true;
+
+	}
 	for ( int32_t at = 1; at < stock::lines_tokens ( document, line ); at += 2 ) {
 
 		const stock::lines_token* value = stock::lines_token_at ( document, line, at + 1 );

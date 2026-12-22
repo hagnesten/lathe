@@ -97,6 +97,7 @@
 #include "tests/live_tests/live_tests.h"
 #include "tests/machining_tests/machining_tests.h"
 #include "tests/marks_tests/marks_tests.h"
+#include "tests/match_feed_tests/match_feed_tests.h"
 #include "tests/math_functions_tests/math_functions_tests.h"
 #include "tests/math_scalar_tests/math_scalar_tests.h"
 #include "tests/math_space_tests/math_space_tests.h"
@@ -328,6 +329,7 @@ void tests::areas_add ( suite& into ) {
 	live_tests ( into );
 	machining_tests ( into );
 	marks_tests ( into );
+	match_feed_tests ( into );
 	math_functions_tests ( into );
 	math_scalar_tests ( into );
 	math_space_tests ( into );

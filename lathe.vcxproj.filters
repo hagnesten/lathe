@@ -997,6 +997,9 @@
     <Filter Include="src\match">
       <UniqueIdentifier>{FDDDCEFD-83EB-592E-B1E0-F53F22343B57}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\match\feeding">
+      <UniqueIdentifier>{4DC69639-439F-BDBA-ADA6-E4BD46B12D03}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\match\hosted">
       <UniqueIdentifier>{998D1127-C4CD-5014-3471-A859B82111C6}</UniqueIdentifier>
     </Filter>
@@ -2448,6 +2451,9 @@
     </Filter>
     <Filter Include="src\tests\marks_tests">
       <UniqueIdentifier>{DC0FF3B3-0F46-42C3-4C77-B7AE5E4849FF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\match_feed_tests">
+      <UniqueIdentifier>{13123D07-115F-6430-02E0-5FC78A53CAC8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\math_functions_tests">
       <UniqueIdentifier>{FF321881-299A-C974-2CD6-9C88D295804D}</UniqueIdentifier>
@@ -4227,6 +4233,9 @@
     <ClCompile Include="src\maps\tiled\tmx\tmx.cpp">
       <Filter>src\maps\tiled\tmx</Filter>
     </ClCompile>
+    <ClCompile Include="src\match\feeding\feeding.cpp">
+      <Filter>src\match\feeding</Filter>
+    </ClCompile>
     <ClCompile Include="src\match\hosted\hosted.cpp">
       <Filter>src\match\hosted</Filter>
     </ClCompile>
@@ -5417,6 +5426,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\marks_tests\marks_tests.cpp">
       <Filter>src\tests\marks_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\match_feed_tests\match_feed_tests.cpp">
+      <Filter>src\tests\match_feed_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp">
       <Filter>src\tests\math_functions_tests</Filter>
@@ -7151,6 +7163,9 @@
     <ClInclude Include="src\maps\tiled\tmx\tmx.h">
       <Filter>src\maps\tiled\tmx</Filter>
     </ClInclude>
+    <ClInclude Include="src\match\feeding\feeding.h">
+      <Filter>src\match\feeding</Filter>
+    </ClInclude>
     <ClInclude Include="src\match\hosted\hosted.h">
       <Filter>src\match\hosted</Filter>
     </ClInclude>
@@ -8431,6 +8446,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\marks_tests\marks_tests.h">
       <Filter>src\tests\marks_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\match_feed_tests\match_feed_tests.h">
+      <Filter>src\tests\match_feed_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h">
       <Filter>src\tests\math_functions_tests</Filter>

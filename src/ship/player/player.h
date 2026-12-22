@@ -12,6 +12,7 @@
 #include "fonts/file/face/face.h"
 #include "play/session/session.h"
 #include "match/online/online.h"
+#include "match/feeding/feeding.h"
 #include "play/delays/delays.h"
 #include "ship/manifest/manifest.h"
 
@@ -32,6 +33,7 @@ namespace ship {
 		code::live_screen screen;
 		match::online online;
 		play::delay_watch presses;
+		match::match_feed feed;
 
 		player_state ( ) = default;
 

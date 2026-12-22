@@ -103,7 +103,9 @@ bool program::running_online ( ship::player_state& state, const stock::list < st
 	wish.only_here = !os::address_is_every ( at );
 	state.online.metered = option_given ( arguments, "--meter" );
 
-	return true;
+	const char* port = option_value ( arguments, "--feed" );
+
+	return !port || match::feeding_open ( state.feed, state.game.rules.feed, port, why );
 
 }
 
@@ -293,6 +295,9 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			input::stamps_prune ( held.changes, match::online_unread ( state.online, now ) );
 		else
 			play::play_blend ( state.play, frames > 0 ? interval : waiting, interval );
+
+		if ( world::world* shown_world = match::online_shown ( state.online ).in )
+			match::feeding_update ( state.feed, *shown_world, now );
 
 		if ( !state.online.problem.empty ( ) ) {
 
