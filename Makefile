@@ -1097,6 +1097,7 @@ SOURCES = \
 	src/workshop/configuring/configuring.cpp \
 	src/workshop/display/display.cpp \
 	src/workshop/docking/docking.cpp \
+	src/workshop/early/early.cpp \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
 	src/workshop/figures/figures.cpp \
@@ -1166,6 +1167,7 @@ SOURCES = \
 	src/workshop/tuning/tuning.cpp \
 	src/workshop/turning/turning.cpp \
 	src/workshop/tutoring/tutoring.cpp \
+	src/workshop/unseen/unseen.cpp \
 	src/workshop/versioning/versioning.cpp \
 	src/workshop/viewing/viewing.cpp \
 	src/workshop/views/animation/animation.cpp \
@@ -1180,10 +1182,12 @@ SOURCES = \
 	src/workshop/views/cues/cues.cpp \
 	src/workshop/views/curving/curving.cpp \
 	src/workshop/views/errors/errors.cpp \
+	src/workshop/views/events/events.cpp \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/gestures/gestures.cpp \
 	src/workshop/views/gradient/gradient.cpp \
 	src/workshop/views/guesses/guesses.cpp \
+	src/workshop/views/hidden/hidden.cpp \
 	src/workshop/views/hierarchy/hierarchy.cpp \
 	src/workshop/views/history/history.cpp \
 	src/workshop/views/importing/importing.cpp \
@@ -2344,6 +2348,7 @@ HEADERS = \
 	src/workshop/configuring/configuring.h \
 	src/workshop/display/display.h \
 	src/workshop/docking/docking.h \
+	src/workshop/early/early.h \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
 	src/workshop/figures/figures.h \
@@ -2413,6 +2418,7 @@ HEADERS = \
 	src/workshop/tuning/tuning.h \
 	src/workshop/turning/turning.h \
 	src/workshop/tutoring/tutoring.h \
+	src/workshop/unseen/unseen.h \
 	src/workshop/versioning/versioning.h \
 	src/workshop/viewing/viewing.h \
 	src/workshop/views/animation/animation.h \
@@ -2427,10 +2433,12 @@ HEADERS = \
 	src/workshop/views/cues/cues.h \
 	src/workshop/views/curving/curving.h \
 	src/workshop/views/errors/errors.h \
+	src/workshop/views/events/events.h \
 	src/workshop/views/game/game.h \
 	src/workshop/views/gestures/gestures.h \
 	src/workshop/views/gradient/gradient.h \
 	src/workshop/views/guesses/guesses.h \
+	src/workshop/views/hidden/hidden.h \
 	src/workshop/views/hierarchy/hierarchy.h \
 	src/workshop/views/history/history.h \
 	src/workshop/views/importing/importing.h \

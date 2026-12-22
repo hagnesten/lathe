@@ -35,6 +35,7 @@ void net::guessing_note ( guess_book& of, world::world& in, const net_catalog& c
 			made.tick = of.tick;
 			made.bytes.add ( one, kind.size );
 			of.open.push ( stock::move ( made ) );
+			guessing_write ( of, { of.tick, of.tick, event, id } );
 
 		} else {
 
@@ -64,9 +65,14 @@ bool net::guessing_met ( guess_book& of, world::world& in, const net_catalog& ca
 
 		guessing_answer ( of, in, i, right );
 
-		return right;
+		if ( right )
+			return true;
+
+		break;
 
 	}
+
+	guessing_write ( of, { tick, of.tick, event, 0, guess_ruling::SENT } );
 
 	return false;
 
@@ -89,11 +95,33 @@ void net::guessing_answer ( guess_book& of, world::world& in, int32_t open, bool
 
 	uint8_t bytes [ TYPES_GUESS_ANSWER_SIZE ] = { };
 
+	for ( guess_note& one : of.notes ) {
+
+		if ( one.id != of.open [ open ].id )
+			continue;
+
+		one.answered = of.tick;
+		one.ruling = right ? guess_ruling::CONFIRMED : guess_ruling::WITHDRAWN;
+
+	}
+
 	stock::bytes_copy ( bytes, &of.open [ open ].id, 4 );
 	bytes [ 4 ] = right ? 1 : 0;
 	world::events_post ( in, in.types.guess_answer, bytes, TYPES_GUESS_ANSWER_SIZE );
 	of.wrong += right ? 0 : 1;
 	of.open.remove ( open );
+
+}
+
+void net::guessing_write ( guess_book& of, const guess_note& one ) {
+
+	if ( !of.noting )
+		return;
+
+	if ( of.notes.count ( ) == GUESSING_KEPT )
+		of.notes.remove ( 0 );
+
+	of.notes.push ( one );
 
 }
 

@@ -15,6 +15,7 @@ workshop::network_play::~network_play ( ) {
 
 void workshop::networking_register ( action_registry& registry ) {
 
+	const stock::text pages = actions_choices ( static_cast < int32_t > ( sizeof ( networking_pages ) / sizeof ( networking_pages [ 0 ] ) ), [ ] ( int32_t page ) { return networking_pages [ page ]; } );
 	const action_row rows [ ] = {
 		{
 			.name = "play_network",
@@ -32,10 +33,46 @@ void workshop::networking_register ( action_registry& registry ) {
 				{ .name = "loss", .kind = argument_kind::NUMBER, .tip = "The share of packets lost, 0 to 1", .fallback = "0", .least = 0.0, .most = 1.0 },
 				{ .name = "seed", .kind = argument_kind::WHOLE, .tip = "The simulated network's random seed", .fallback = "1" }
 			}
+		},
+		{
+			.name = "network_page",
+			.title = "Show a page of the Network view",
+			.description = "Brings the Network view forward with its shots, its guesses, its guessed events, who is hidden from whom, or its connections.",
+			.menu = "Play/Show a page of the Network view",
+			.keywords = "network view tab shots guesses events hidden connections",
+			.needs = ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = networking_show,
+			.arguments = {
+				{ .name = "page", .kind = argument_kind::CHOICE, .tip = "The page", .required = true, .choices = pages.get ( ) }
+			}
 		}
 	};
 
 	actions_rows ( registry, rows );
+
+}
+
+bool workshop::networking_show ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !at.network || !at.layout ) {
+
+		out.message = stock::text ( "the Network view is part of the editor" );
+
+		return false;
+
+	}
+
+	int32_t page = 0;
+
+	while ( !stock::equal ( given.get ( "page" ), networking_pages [ page ] ) )
+		page++;
+
+	at.network->page = static_cast < network_page > ( page );
+	dock_show ( *at.layout, static_cast < int32_t > ( dock_view::NETWORK ) );
+	out.message = stock::text ( "shown in the Network view" );
+
+	return true;
 
 }
 
@@ -127,6 +164,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 		guest->session.shots.on = true;
 		guest->session.traced.on = true;
+		guest->session.events.guesses.noting = true;
 
 	}
 
@@ -338,6 +376,19 @@ int32_t workshop::networking_player ( const network_play& of, int32_t slot ) {
 
 }
 
+void workshop::networking_server ( const network_play& of, stock::writer& out ) {
+
+	out.add ( "tick " ).number ( of.served->server.tick ).add ( ", " ).number ( net::server_side_clients ( of.served->server ) ).add ( " players, last snapshot " ).number ( of.served->server.last_snapshot ).add ( " bytes" );
+
+	for ( const net::odd_timing& one : of.served->server.odd ) {
+
+		out.add ( "; odd timing, " );
+		net::habits_say ( one, out );
+
+	}
+
+}
+
 stock::text workshop::networking_report ( const network_play& of ) {
 
 	stock::writer out;
@@ -345,19 +396,13 @@ stock::text workshop::networking_report ( const network_play& of ) {
 	if ( !of.running )
 		return stock::text ( "no networked game is playing" );
 
-	out.add ( "server tick " ).number ( of.served->server.tick ).add ( ", " ).number ( net::server_side_clients ( of.served->server ) ).add ( " players, last snapshot " ).number ( of.served->server.last_snapshot ).add ( " bytes" );
+	out.add ( "server " );
+	networking_server ( of, out );
 
 	for ( int32_t i = 0; i < of.guests.count ( ); i++ ) {
 
 		out.add ( "; player " ).number ( i + 1 ).letter ( ' ' );
 		networking_describe ( *of.guests [ i ], out );
-
-	}
-
-	for ( const net::odd_timing& one : of.served->server.odd ) {
-
-		out.add ( "; odd timing, " );
-		net::habits_say ( one, out );
 
 	}
 

@@ -1,7 +1,9 @@
 #include "workshop/views/network/network.h"
 #include "workshop/shooting/shooting.h"
 #include "workshop/views/connections/connections.h"
+#include "workshop/views/events/events.h"
 #include "workshop/views/guesses/guesses.h"
+#include "workshop/views/hidden/hidden.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/check/check.h"
@@ -31,7 +33,10 @@ void workshop::views_network ( shell& made ) {
 
 	}
 
-	stock::text report = networking_report ( network );
+	stock::writer report;
+	report.add ( "Server " );
+	networking_server ( network, report );
+
 	int32_t told = gui::label ( ui, report.get ( ), gui::tone::TEXT_DIM );
 
 	gui::keep_start ( ui, told );
@@ -46,6 +51,12 @@ void workshop::views_network ( shell& made ) {
 
 	if ( gui::tab ( ui, "guesses page", "Guesses", network.page == network_page::GUESSES, false ) )
 		network.page = network_page::GUESSES;
+
+	if ( gui::tab ( ui, "events page", "Guessed events", network.page == network_page::EVENTS, false ) )
+		network.page = network_page::EVENTS;
+
+	if ( gui::tab ( ui, "hidden page", "Hidden", network.page == network_page::HIDDEN, false ) )
+		network.page = network_page::HIDDEN;
 
 	if ( gui::tab ( ui, "connections page", "Connections", network.page == network_page::CONNECTIONS, false ) )
 		network.page = network_page::CONNECTIONS;
@@ -64,6 +75,10 @@ void workshop::views_network ( shell& made ) {
 
 	if ( network.page == network_page::GUESSES )
 		views_guesses ( made, narrow );
+	else if ( network.page == network_page::EVENTS )
+		views_events ( made );
+	else if ( network.page == network_page::HIDDEN )
+		views_hidden ( made, narrow );
 	else if ( network.page == network_page::CONNECTIONS )
 		views_connections ( made );
 	else

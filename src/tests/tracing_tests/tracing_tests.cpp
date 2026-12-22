@@ -3,6 +3,7 @@
 #include "tests/prediction_tests/prediction_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/actions/actions.h"
+#include "workshop/early/early.h"
 #include "workshop/guessing/guessing.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "stock/math/scalar/scalar.h"
@@ -170,10 +171,92 @@ void tests::the_network_view_lists_and_picks_guesses ( check& report ) {
 
 }
 
+void tests::the_network_view_shows_who_is_hidden_and_by_what ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::project game;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	fonts::pixel_font_open ( bytes, font );
+	game.players = 2;
+	at.doc = &bench.doc;
+	at.game = &game;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		uint64_t player = workshop::journal_create ( bench.doc );
+
+		workshop::journal_add ( bench.doc, player, "net_entity" );
+		workshop::journal_add ( bench.doc, player, "net_sight" );
+		workshop::journal_add ( bench.doc, player, "position" );
+		workshop::journal_set ( bench.doc, player, "net_entity.owner", i == 0 ? "0" : "1" );
+		workshop::journal_set ( bench.doc, player, "position.value", i == 0 ? "0 0 -5" : "0 0 5" );
+
+	}
+
+	uint64_t wall = workshop::journal_create ( bench.doc );
+
+	workshop::journal_add ( bench.doc, wall, "position" );
+	workshop::journal_add ( bench.doc, wall, "net_wall" );
+	workshop::journal_add ( bench.doc, wall, "name" );
+	workshop::journal_set ( bench.doc, wall, "name.value", "\"Long wall\"" );
+	workshop::journal_set ( bench.doc, wall, "net_wall.size", "40 10 0.4" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+
+	if ( !report.expect ( workshop::actions_command ( registry, at, "play_start" ).fine && made.network.running, "two players play on either side of a wall 40 m wide" ) )
+		return;
+
+	workshop::shell_play_ticks ( made, 60 );
+
+	workshop::action_result listed = workshop::actions_command ( registry, at, "network_hidden" );
+
+	report.expect ( listed.fine && listed.value == "player 1 is not sent Player 2, behind Long wall\nplayer 2 is not sent Player 1, behind Long wall", listed.value.empty ( ) ? listed.message.get ( ) : listed.value.get ( ) );
+	report.expect ( workshop::actions_command ( registry, at, "network_page page=hidden" ).fine, "an action brings the page forward" );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Player 2" ) && shell_node ( made, gui::node_kind::TEXT, "Long wall" ), "the view names both and the wall between them" );
+
+}
+
+void tests::the_network_view_lists_guessed_events ( check& report ) {
+
+	workshop::network_play none;
+	match::joined guest;
+	net::net_event hit;
+	stock::list < workshop::early_row > rows;
+	stock::writer said;
+
+	hit.name = stock::text ( "hit_marker" );
+	guest.session.replicas.catalog.events.push ( hit );
+	guest.session.events.guesses.noting = true;
+	net::guessing_write ( guest.session.events.guesses, { 40, 52, 0, 1, net::guess_ruling::CONFIRMED } );
+	net::guessing_write ( guest.session.events.guesses, { 41, 41, 0, 2, net::guess_ruling::WAITING } );
+	none.guests.push ( &guest );
+	workshop::early_rows ( none, rows );
+	none.guests.clear ( );
+
+	if ( !report.expect ( rows.count ( ) == 2 && rows [ 0 ].note->tick == 41 && rows [ 1 ].note->tick == 40, "the newest comes first" ) )
+		return;
+
+	workshop::early_result ( rows [ 0 ], said );
+	said.add ( ", " );
+	workshop::early_result ( rows [ 1 ], said );
+	report.expect ( said.take ( ) == "Waiting for the server, Confirmed", "each with its answer" );
+
+}
+
 void tests::tracing_tests ( suite& into ) {
 
 	into.add ( "a_wrong_guess_names_the_field_the_server_had_otherwise", a_wrong_guess_names_the_field_the_server_had_otherwise );
 	into.add ( "a_value_is_as_far_off_as_its_field_says", a_value_is_as_far_off_as_its_field_says );
 	into.add ( "the_network_view_lists_and_picks_guesses", the_network_view_lists_and_picks_guesses );
+	into.add ( "the_network_view_shows_who_is_hidden_and_by_what", the_network_view_shows_who_is_hidden_and_by_what );
+	into.add ( "the_network_view_lists_guessed_events", the_network_view_lists_guessed_events );
 
 }

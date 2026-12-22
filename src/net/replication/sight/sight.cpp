@@ -97,6 +97,7 @@ net::sight_wall net::sight_box ( const world::world& in, world::entity one, cons
 	stock::vector3 center = stock::rotate ( placed.rotation, stock::vector3 { values [ 3 ], values [ 4 ], values [ 5 ] } * placed.scale );
 	sight_wall made;
 
+	made.who = one;
 	made.turn = stock::normalize ( placed.rotation );
 	made.half [ 0 ] = stock::abs ( values [ 0 ] * placed.scale.x ) * 0.5f;
 	made.half [ 1 ] = stock::abs ( values [ 1 ] * placed.scale.y ) * 0.5f;
@@ -227,6 +228,12 @@ float net::sight_fall ( const sight_body& of, float lead ) {
 
 }
 
+uint64_t net::sight_key ( const sight_body& a, const sight_body& b ) {
+
+	return static_cast < uint64_t > ( stock::min ( a.net, b.net ) ) << 32 | stock::max ( a.net, b.net );
+
+}
+
 bool net::sight_hidden ( sight_book& of, int32_t a, int32_t b, uint32_t snapshot ) {
 
 	if ( a < 0 || b < 0 || a >= of.bodies.count ( ) || b >= of.bodies.count ( ) )
@@ -238,8 +245,7 @@ bool net::sight_hidden ( sight_book& of, int32_t a, int32_t b, uint32_t snapshot
 	if ( !one.used || !other.used || ( one.team >= 0 && one.team == other.team ) )
 		return false;
 
-	uint64_t key = static_cast < uint64_t > ( stock::min ( one.net, other.net ) ) << 32 | stock::max ( one.net, other.net );
-	sight_pair& pair = of.pairs.at_or_add ( key );
+	sight_pair& pair = of.pairs.at_or_add ( sight_key ( one, other ) );
 
 	if ( pair.until > snapshot )
 		return false;

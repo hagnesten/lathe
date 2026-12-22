@@ -137,6 +137,8 @@ A wall that stands on the ground hides whoever stands behind it, because nobody 
 
 Only a single box is counted as cover, so two walls that meet leave a line between them; give a long wall made of pieces one `net_wall` that spans them. Leave glass and fences without one. A player whose entity is gone, such as a dead one, is sent everyone. A hidden entity does not exist on the client, so send the sounds it should still make as events with a place.
 
+The Network view's Hidden page lists who is not being sent to which player and the wall in between, beside a picture of the walls and players from above in which each hidden pair is joined by a line. `network_hidden` lists the same.
+
 ## Network events
 
 Events become remote calls when they say which way they go:
@@ -222,6 +224,7 @@ The client emits it while it predicts the shot, and its own systems hear it that
 - An event the server emits that the client did not guess arrives as usual, with `guess` 0.
 - A guess is right when every whole number, true or false, and entity in it matches. Numbers with a fraction may differ. When they do not match, the guess is wrong and the server's event arrives as its own.
 - An event another player would get is not guessed.
+- The Network view's Guessed events page lists the newest 256 of each player with the server's answer and how long it took: confirmed, withdrawn, or sent by the server without having been guessed. `network_events count=20` lists them too.
 - `cast_3d_seen_by` and `cast_parts_seen_by` on the client cast against the others where the player sees them, as the server will.
 - The `network` resource counts `guesses` and `wrong_guesses`.
 
@@ -644,7 +647,7 @@ While a networked game plays and the profiler records, each frame keeps the netw
 
 ### Reading a shot
 
-The Network view (`view_show view=network`) lists the newest 256 rays cast with `cast_3d_seen_by` for a player in the networked game being played:
+The Network view (`view_show view=network`, or `network_page page=hidden` for one of its pages: shots, guesses, events, hidden or connections) lists on its Shots page the newest 256 rays cast with `cast_3d_seen_by` for a player in the networked game being played:
 
 | Column | Meaning |
 | --- | --- |
@@ -679,7 +682,7 @@ Click a tick to see every field of it that differed, with what was guessed, what
 
 ### The connections
 
-The Network view's Connections page has a line for each player: round trip, loss, bytes a second each way, corrections, and how the connection is encrypted with the first 16 digits of the key the server proved.
+The Network view's Connections page has a line for each player: round trip, loss, bytes a second each way, how far behind it [draws the others](#interpolation), corrections, and how the connection is encrypted with the first 16 digits of the key the server proved.
 
 ### Recording what each side had
 

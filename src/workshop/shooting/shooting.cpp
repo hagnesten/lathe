@@ -97,6 +97,7 @@ bool workshop::shooting_pick ( action_context& at, const action_values& given, a
 
 		shooting_describe ( *at.network, row, said );
 		at.network->picked = wanted;
+		at.network->page = network_page::SHOTS;
 		out.message = said.take ( );
 
 		if ( at.layout )

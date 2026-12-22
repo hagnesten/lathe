@@ -378,6 +378,19 @@ bool net::publisher_relevant ( publisher& of, int32_t row, const viewer& seen, b
 
 }
 
+int32_t net::publisher_hidden_by ( const publisher& of, int32_t slot, int32_t row ) {
+
+	const viewer& seen = of.viewers [ slot ];
+
+	if ( !seen.active || seen.row < 0 || seen.row >= of.sight.bodies.count ( ) || row >= of.sight.bodies.count ( ) || row >= seen.entities.count ( ) || seen.entities [ row ].spawned || !of.sight.bodies [ row ].used )
+		return SIGHT_NONE;
+
+	const sight_pair* pair = of.sight.pairs.find ( sight_key ( of.sight.bodies [ seen.row ], of.sight.bodies [ row ] ) );
+
+	return pair && pair->wall < of.sight.walls.count ( ) ? pair->wall : SIGHT_NONE;
+
+}
+
 const stock::pack_writer& net::publisher_change ( const net_catalog& catalog, published& one, const published_state* base ) {
 
 	uint32_t from = base ? base->snapshot : 0;

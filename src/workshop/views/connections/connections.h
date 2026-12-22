@@ -3,6 +3,7 @@
 #include "stock/strings/text/text.h"
 #include "workshop/shell/shell.h"
 
+#define CONNECTIONS_CELLS 8
 #define CONNECTIONS_WIDTH 64.0f
 #define CONNECTIONS_KEY_LETTERS 16
 

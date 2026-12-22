@@ -10,6 +10,10 @@ namespace tests {
 
 	void the_network_view_lists_and_picks_guesses ( check& report );
 
+	void the_network_view_shows_who_is_hidden_and_by_what ( check& report );
+
+	void the_network_view_lists_guessed_events ( check& report );
+
 	void tracing_tests ( suite& into );
 
 }

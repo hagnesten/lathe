@@ -148,11 +148,15 @@ void tests::a_hit_shows_at_once_and_is_confirmed ( check& report ) {
 	if ( !bench.open ( report ) )
 		return;
 
+	const stock::list < net::guess_note >& notes = bench.match.player.events.guesses.notes;
 	int64_t fired = bench.match.player.tick + 1;
+
+	bench.match.player.events.guesses.noting = true;
 
 	bench.shoot ( );
 	report.expect ( bench.client.guesses == 1 && bench.client.guessed_at == fired, "the client hears its hit in the tick it fired, marked as a guess" );
 	report.expect ( bench.client.right + bench.client.wrong == 0, "with no answer yet" );
+	report.expect ( notes.count ( ) == 1 && notes [ 0 ].tick == fired && notes [ 0 ].ruling == net::guess_ruling::WAITING, "and the editor lists it as waiting" );
 	bench.idle ( PREDICTION_RATE );
 	report.expect ( bench.client.right == 1 && bench.client.wrong == 0, "the server lands the same hit and confirms it" );
 	report.expect ( bench.client.answered_at - fired >= 12 && bench.client.answered_at - fired < 24, stock::text ( stock::writer ( ).add ( "about a 200 ms round trip later: " ).number ( bench.client.answered_at - fired ).add ( " ticks of 15.6 ms" ).get ( ) ).get ( ) );
@@ -168,6 +172,7 @@ void tests::a_hit_shows_at_once_and_is_confirmed ( check& report ) {
 	report.same ( bench.server.strikes, 10, "the server lands all ten hits" );
 	report.expect ( bench.client.strikes == 10 && bench.client.guesses == 10 && bench.client.right == 10, "and the client heard each once" );
 	report.expect ( bench.match.player.events.guesses.open.empty ( ), "with none left waiting" );
+	report.expect ( notes.count ( ) == 10 && notes [ 9 ].ruling == net::guess_ruling::CONFIRMED && notes [ 0 ].answered - fired >= 12 && notes [ 0 ].answered - fired < 24, "and all ten listed as confirmed, a round trip after they were shown" );
 
 }
 
@@ -178,12 +183,16 @@ void tests::a_wrong_guess_is_withdrawn_and_counted ( check& report ) {
 	if ( !bench.open ( report ) )
 		return;
 
+	const stock::list < net::guess_note >& notes = bench.match.player.events.guesses.notes;
+
+	bench.match.player.events.guesses.noting = true;
 	bench.server.silent = true;
 	bench.shoot ( );
 	bench.idle ( PREDICTION_RATE );
 	report.expect ( bench.client.guesses == 1 && bench.client.wrong == 1 && bench.client.right == 0, "a hit the server does not land is withdrawn" );
 	report.same ( static_cast < int32_t > ( bench.match.player.events.guesses.wrong ), 1, "and counted" );
 	report.expect ( bench.client.answered_at - bench.client.guessed_at < 32, "as soon as the server is past that tick" );
+	report.expect ( notes.count ( ) == 1 && notes [ 0 ].ruling == net::guess_ruling::WITHDRAWN, "and listed as withdrawn" );
 
 }
 
@@ -194,11 +203,15 @@ void tests::a_hit_the_client_missed_comes_from_the_server ( check& report ) {
 	if ( !bench.open ( report ) )
 		return;
 
+	const stock::list < net::guess_note >& notes = bench.match.player.events.guesses.notes;
+
+	bench.match.player.events.guesses.noting = true;
 	bench.client.silent = true;
 	bench.shoot ( );
 	bench.idle ( PREDICTION_RATE );
 	report.expect ( bench.client.strikes == 1 && bench.client.guesses == 0, "a hit only the server landed arrives as its own, with no guess number" );
 	report.expect ( bench.client.right + bench.client.wrong == 0, "and answers nothing" );
+	report.expect ( notes.count ( ) == 1 && notes [ 0 ].ruling == net::guess_ruling::SENT && notes [ 0 ].answered > notes [ 0 ].tick, "and is listed as one the client had not guessed" );
 
 }
 

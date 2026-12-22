@@ -1065,6 +1065,7 @@
     <ClCompile Include="src\workshop\configuring\configuring.cpp" />
     <ClCompile Include="src\workshop\display\display.cpp" />
     <ClCompile Include="src\workshop\docking\docking.cpp" />
+    <ClCompile Include="src\workshop\early\early.cpp" />
     <ClCompile Include="src\workshop\editors\editors.cpp" />
     <ClCompile Include="src\workshop\emblem\emblem.cpp" />
     <ClCompile Include="src\workshop\figures\figures.cpp" />
@@ -1134,6 +1135,7 @@
     <ClCompile Include="src\workshop\tuning\tuning.cpp" />
     <ClCompile Include="src\workshop\turning\turning.cpp" />
     <ClCompile Include="src\workshop\tutoring\tutoring.cpp" />
+    <ClCompile Include="src\workshop\unseen\unseen.cpp" />
     <ClCompile Include="src\workshop\versioning\versioning.cpp" />
     <ClCompile Include="src\workshop\viewing\viewing.cpp" />
     <ClCompile Include="src\workshop\views\animation\animation.cpp" />
@@ -1148,10 +1150,12 @@
     <ClCompile Include="src\workshop\views\cues\cues.cpp" />
     <ClCompile Include="src\workshop\views\curving\curving.cpp" />
     <ClCompile Include="src\workshop\views\errors\errors.cpp" />
+    <ClCompile Include="src\workshop\views\events\events.cpp" />
     <ClCompile Include="src\workshop\views\game\game.cpp" />
     <ClCompile Include="src\workshop\views\gestures\gestures.cpp" />
     <ClCompile Include="src\workshop\views\gradient\gradient.cpp" />
     <ClCompile Include="src\workshop\views\guesses\guesses.cpp" />
+    <ClCompile Include="src\workshop\views\hidden\hidden.cpp" />
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
     <ClCompile Include="src\workshop\views\history\history.cpp" />
     <ClCompile Include="src\workshop\views\importing\importing.cpp" />
@@ -2299,6 +2303,7 @@
     <ClInclude Include="src\workshop\configuring\configuring.h" />
     <ClInclude Include="src\workshop\display\display.h" />
     <ClInclude Include="src\workshop\docking\docking.h" />
+    <ClInclude Include="src\workshop\early\early.h" />
     <ClInclude Include="src\workshop\editors\editors.h" />
     <ClInclude Include="src\workshop\emblem\emblem.h" />
     <ClInclude Include="src\workshop\figures\figures.h" />
@@ -2368,6 +2373,7 @@
     <ClInclude Include="src\workshop\tuning\tuning.h" />
     <ClInclude Include="src\workshop\turning\turning.h" />
     <ClInclude Include="src\workshop\tutoring\tutoring.h" />
+    <ClInclude Include="src\workshop\unseen\unseen.h" />
     <ClInclude Include="src\workshop\versioning\versioning.h" />
     <ClInclude Include="src\workshop\viewing\viewing.h" />
     <ClInclude Include="src\workshop\views\animation\animation.h" />
@@ -2382,10 +2388,12 @@
     <ClInclude Include="src\workshop\views\cues\cues.h" />
     <ClInclude Include="src\workshop\views\curving\curving.h" />
     <ClInclude Include="src\workshop\views\errors\errors.h" />
+    <ClInclude Include="src\workshop\views\events\events.h" />
     <ClInclude Include="src\workshop\views\game\game.h" />
     <ClInclude Include="src\workshop\views\gestures\gestures.h" />
     <ClInclude Include="src\workshop\views\gradient\gradient.h" />
     <ClInclude Include="src\workshop\views\guesses\guesses.h" />
+    <ClInclude Include="src\workshop\views\hidden\hidden.h" />
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
     <ClInclude Include="src\workshop\views\history\history.h" />
     <ClInclude Include="src\workshop\views\importing\importing.h" />

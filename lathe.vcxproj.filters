@@ -3595,6 +3595,9 @@
     <Filter Include="src\workshop\docking">
       <UniqueIdentifier>{1E2E8DB1-B670-10A6-AB59-E4323F767C0F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\early">
+      <UniqueIdentifier>{9C9FBD09-420E-9B36-BCC9-204D919FFB24}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\editors">
       <UniqueIdentifier>{55BFF9B0-4E1C-0EF7-23DA-06F3CDD6CE51}</UniqueIdentifier>
     </Filter>
@@ -3805,6 +3808,9 @@
     <Filter Include="src\workshop\tutoring">
       <UniqueIdentifier>{417F1749-803F-14F0-122E-DFA5BB9E7D96}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\unseen">
+      <UniqueIdentifier>{CD31D0CA-3373-EE1C-FA3C-0D041319BE61}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\versioning">
       <UniqueIdentifier>{2A9C1EA8-F917-B890-807A-945AB1F5F363}</UniqueIdentifier>
     </Filter>
@@ -3850,6 +3856,9 @@
     <Filter Include="src\workshop\views\errors">
       <UniqueIdentifier>{3D405C2D-3D28-DB5A-F51B-6E0D09A7FF22}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\events">
+      <UniqueIdentifier>{03180B19-2520-5D0F-01AD-67AF9E968B3E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\game">
       <UniqueIdentifier>{7231C36F-5420-E3AA-7A6C-5E43994688AB}</UniqueIdentifier>
     </Filter>
@@ -3861,6 +3870,9 @@
     </Filter>
     <Filter Include="src\workshop\views\guesses">
       <UniqueIdentifier>{D8E59BC2-4861-E5DC-DD50-C921D9CC0644}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\hidden">
+      <UniqueIdentifier>{2920FA5E-E7ED-6E0E-5510-902C8A17B212}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\hierarchy">
       <UniqueIdentifier>{12CE156A-6FD6-7578-92C9-5A8266D1EA7A}</UniqueIdentifier>
@@ -7224,6 +7236,9 @@
     <ClCompile Include="src\workshop\docking\docking.cpp">
       <Filter>src\workshop\docking</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\early\early.cpp">
+      <Filter>src\workshop\early</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\editors\editors.cpp">
       <Filter>src\workshop\editors</Filter>
     </ClCompile>
@@ -7431,6 +7446,9 @@
     <ClCompile Include="src\workshop\tutoring\tutoring.cpp">
       <Filter>src\workshop\tutoring</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\unseen\unseen.cpp">
+      <Filter>src\workshop\unseen</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\versioning\versioning.cpp">
       <Filter>src\workshop\versioning</Filter>
     </ClCompile>
@@ -7473,6 +7491,9 @@
     <ClCompile Include="src\workshop\views\errors\errors.cpp">
       <Filter>src\workshop\views\errors</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\events\events.cpp">
+      <Filter>src\workshop\views\events</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\game\game.cpp">
       <Filter>src\workshop\views\game</Filter>
     </ClCompile>
@@ -7484,6 +7505,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\guesses\guesses.cpp">
       <Filter>src\workshop\views\guesses</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\hidden\hidden.cpp">
+      <Filter>src\workshop\views\hidden</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp">
       <Filter>src\workshop\views\hierarchy</Filter>
@@ -10922,6 +10946,9 @@
     <ClInclude Include="src\workshop\docking\docking.h">
       <Filter>src\workshop\docking</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\early\early.h">
+      <Filter>src\workshop\early</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\editors\editors.h">
       <Filter>src\workshop\editors</Filter>
     </ClInclude>
@@ -11129,6 +11156,9 @@
     <ClInclude Include="src\workshop\tutoring\tutoring.h">
       <Filter>src\workshop\tutoring</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\unseen\unseen.h">
+      <Filter>src\workshop\unseen</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\versioning\versioning.h">
       <Filter>src\workshop\versioning</Filter>
     </ClInclude>
@@ -11171,6 +11201,9 @@
     <ClInclude Include="src\workshop\views\errors\errors.h">
       <Filter>src\workshop\views\errors</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\views\events\events.h">
+      <Filter>src\workshop\views\events</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\game\game.h">
       <Filter>src\workshop\views\game</Filter>
     </ClInclude>
@@ -11182,6 +11215,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\guesses\guesses.h">
       <Filter>src\workshop\views\guesses</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\hidden\hidden.h">
+      <Filter>src\workshop\views\hidden</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h">
       <Filter>src\workshop\views\hierarchy</Filter>

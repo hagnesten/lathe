@@ -21,6 +21,7 @@ namespace net {
 
 	struct sight_wall {
 
+		world::entity who;
 		double center [ 3 ] = { };
 		stock::quaternion turn;
 		float half [ 3 ] = { };
@@ -83,6 +84,8 @@ namespace net {
 	void sight_stand ( const sight_book& of, sight_body& body );
 
 	float sight_fall ( const sight_body& of, float lead );
+
+	uint64_t sight_key ( const sight_body& a, const sight_body& b );
 
 	bool sight_hidden ( sight_book& of, int32_t a, int32_t b, uint32_t snapshot );
 

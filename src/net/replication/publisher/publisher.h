@@ -138,6 +138,8 @@ namespace net {
 
 	bool publisher_relevant ( publisher& of, int32_t row, const viewer& seen, bool was );
 
+	int32_t publisher_hidden_by ( const publisher& of, int32_t slot, int32_t row );
+
 	const stock::pack_writer& publisher_change ( const net_catalog& catalog, published& one, const published_state* base );
 
 	int32_t publisher_write ( publisher& of, int32_t slot, int64_t server_tick, uint32_t input_ack, int32_t budget, stock::pack_writer& out );

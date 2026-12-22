@@ -10,7 +10,7 @@ void workshop::views_connections ( shell& made ) {
 
 	gui::context& ui = made.ui;
 	const network_play& network = made.network;
-	const stock::text heads [ 7 ] = { stock::text ( "Player" ), stock::text ( "Round trip" ), stock::text ( "Loss" ), stock::text ( "Up" ), stock::text ( "Down" ), stock::text ( "Corrections" ), stock::text ( "Encryption" ) };
+	const stock::text heads [ CONNECTIONS_CELLS ] = { stock::text ( "Player" ), stock::text ( "Round trip" ), stock::text ( "Loss" ), stock::text ( "Up" ), stock::text ( "Down" ), stock::text ( "Drawn behind" ), stock::text ( "Corrections" ), stock::text ( "Encryption" ) };
 
 	views_connections_row ( made, "connections head", heads, gui::tone::TEXT_DIM );
 	gui::grow ( ui, gui::scroller ( ui, "connections rows" ), 1.0f );
@@ -20,7 +20,7 @@ void workshop::views_connections ( shell& made ) {
 		const net::client_side& one = network.guests [ i ]->session;
 		const net::link* server = net::endpoint_link ( one.link, 0 );
 		stock::writer key;
-		stock::text cells [ 7 ];
+		stock::text cells [ CONNECTIONS_CELLS ];
 
 		key.add ( "connection " ).number ( i );
 		cells [ 0 ] = stock::writer ( ).number ( i + 1 ).take ( );
@@ -31,12 +31,13 @@ void workshop::views_connections ( shell& made ) {
 			cells [ 2 ] = stock::writer ( ).fixed ( server->rtt.loss * 100.0, 1 ).add ( "%" ).take ( );
 			cells [ 3 ] = stock::writer ( ).fixed ( server->rates.sent_rate / 1000.0, 1 ).add ( " KB/s" ).take ( );
 			cells [ 4 ] = stock::writer ( ).fixed ( server->rates.received_rate / 1000.0, 1 ).add ( " KB/s" ).take ( );
-			cells [ 5 ] = stock::writer ( ).number ( one.corrections ).take ( );
-			cells [ 6 ] = stock::writer ( ).add ( "ChaCha20-Poly1305, server key " ).add ( stock::hex_write ( server->script.server, PACKETS_KEY_BYTES ).part ( 0, CONNECTIONS_KEY_LETTERS ) ).take ( );
+			cells [ 5 ] = stock::writer ( ).fixed ( one.behind * one.step * 1000.0, 0 ).add ( " ms" ).take ( );
+			cells [ 6 ] = stock::writer ( ).number ( one.corrections ).take ( );
+			cells [ 7 ] = stock::writer ( ).add ( "ChaCha20-Poly1305, server key " ).add ( stock::hex_write ( server->script.server, PACKETS_KEY_BYTES ).part ( 0, CONNECTIONS_KEY_LETTERS ) ).take ( );
 
 		} else {
 
-			cells [ 6 ] = one.problem.empty ( ) ? stock::text ( "Joining" ) : one.problem;
+			cells [ 7 ] = one.problem.empty ( ) ? stock::text ( "Joining" ) : one.problem;
 
 		}
 
@@ -56,8 +57,8 @@ void workshop::views_connections_row ( shell& made, const char* key, const stock
 	gui::align ( ui, row, gui::node_align::CENTER );
 	ui.nodes [ row ].want_height = made.look.control_height;
 
-	for ( int32_t i = 0; i < 7; i++ )
-		views_network_cell ( made, cells [ i ].get ( ), i == 0 ? NETWORK_PLAYER_WIDTH : CONNECTIONS_WIDTH, i == 6 ? 1.0f : 0.0f, ink );
+	for ( int32_t i = 0; i < CONNECTIONS_CELLS; i++ )
+		views_network_cell ( made, cells [ i ].get ( ), i == 0 ? NETWORK_PLAYER_WIDTH : CONNECTIONS_WIDTH, i == CONNECTIONS_CELLS - 1 ? 1.0f : 0.0f, ink );
 
 	gui::end ( ui );
 

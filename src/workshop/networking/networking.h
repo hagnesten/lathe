@@ -26,9 +26,13 @@ namespace workshop {
 
 		SHOTS,
 		GUESSES,
+		EVENTS,
+		HIDDEN,
 		CONNECTIONS
 
 	};
+
+	inline constexpr const char* networking_pages [ ] = { "shots", "guesses", "events", "hidden", "connections" };
 
 	struct network_play {
 
@@ -64,6 +68,8 @@ namespace workshop {
 
 	bool networking_open ( action_context& at, const action_values& given, action_result& out );
 
+	bool networking_show ( action_context& at, const action_values& given, action_result& out );
+
 	bool networking_begin ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, const network_setup& setup, stock::text& why );
 
 	bool networking_tick ( network_play& of, const input::device_frame* held );
@@ -83,6 +89,8 @@ namespace workshop {
 	void networking_end ( network_play& of );
 
 	int32_t networking_player ( const network_play& of, int32_t slot );
+
+	void networking_server ( const network_play& of, stock::writer& out );
 
 	stock::text networking_report ( const network_play& of );
 
