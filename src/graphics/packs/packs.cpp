@@ -31,9 +31,9 @@ bool graphics::packs_care_read ( const stock::text& name, pack_care& out ) {
 
 }
 
-stock::text graphics::packs_key ( const stock::list < uint8_t >& source, bool shown, models::material_packing how ) {
+stock::text graphics::packs_key ( const stock::list < uint8_t >& source, bool shown, models::material_packing how, bool halves ) {
 
-	uint64_t seed = PACKS_VERSION * 16u + static_cast < uint64_t > ( how ) * 2u + ( shown ? 1u : 0u );
+	uint64_t seed = PACKS_VERSION * 16u + ( halves ? 8u : 0u ) + static_cast < uint64_t > ( how ) * 2u + ( shown ? 1u : 0u );
 
 	return stock::text ( stock::writer ( ).hex ( stock::hash_bytes ( source.data ( ), source.count ( ), seed ), 16 ).hex ( stock::hash_bytes ( source.data ( ), source.count ( ), ~seed ), 16 ).get ( ) );
 
@@ -74,17 +74,17 @@ bool graphics::packs_levels ( const image::picture& plain, stock::list < image::
 
 }
 
-image::block_kind graphics::packs_kind ( const image::picture& plain, models::material_packing how ) {
+image::block_kind graphics::packs_kind ( const image::picture& plain, models::material_packing how, bool halves ) {
 
-	if ( how == models::material_packing::FINE )
+	if ( how == models::material_packing::FINE && !halves )
 		return image::block_kind::FINE;
 
 	for ( int32_t y = 0; y < plain.height; y++ )
 		for ( int32_t x = 0; x < plain.width; x++ )
 			if ( plain.row ( y ) [ x * 4 + 3 ] != 255 )
-				return image::block_kind::COLOR_ALPHA;
+				return halves ? image::block_kind::HALVES_ALPHA : image::block_kind::COLOR_ALPHA;
 
-	return image::block_kind::COLOR;
+	return halves ? image::block_kind::HALVES : image::block_kind::COLOR;
 
 }
 
@@ -209,7 +209,7 @@ bool graphics::packs_find ( const pack_crew& crew, const stock::text& key, packe
 
 }
 
-void graphics::packs_ask ( pack_crew& crew, const stock::text& key, const stock::list < uint8_t >& source, bool shown, models::material_packing how ) {
+void graphics::packs_ask ( pack_crew& crew, const stock::text& key, const stock::list < uint8_t >& source, bool shown, models::material_packing how, bool halves ) {
 
 	os::lock_hold held ( crew.guard );
 
@@ -223,6 +223,7 @@ void graphics::packs_ask ( pack_crew& crew, const stock::text& key, const stock:
 	made->source.add ( source.data ( ), source.count ( ) );
 	made->shown = shown;
 	made->how = how;
+	made->halves = halves;
 	crew.jobs.push ( made );
 	crew.left++;
 	crew.work.wake_all ( );
@@ -295,7 +296,7 @@ graphics::pack_job* graphics::packs_take ( pack_crew& crew, pack_band& band ) {
 void graphics::packs_begin ( pack_crew& crew, pack_job& job ) {
 
 	image::picture plain;
-	bool fine = packs_open ( job.source, job.shown, plain ) && packs_levels ( plain, job.levels ) && packs_ready ( job.levels, packs_kind ( plain, job.how ), crew.care, job.made );
+	bool fine = packs_open ( job.source, job.shown, plain ) && packs_levels ( plain, job.levels ) && packs_ready ( job.levels, packs_kind ( plain, job.how, job.halves ), crew.care, job.made );
 
 	crew.guard.take ( );
 	job.step = fine ? pack_step::PACKING : pack_step::FAILED;

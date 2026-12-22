@@ -1192,6 +1192,9 @@
     <Filter Include="src\image\blocks\fitting">
       <UniqueIdentifier>{9A03EFDC-D463-BB57-8D04-EB6E6253FB96}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\blocks\halves">
+      <UniqueIdentifier>{DBB11228-BBA3-3C66-ED4D-0BB840CF54BC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\blocks\laying">
       <UniqueIdentifier>{BF2FE7C2-7342-C6DD-5A7B-CF50250665A9}</UniqueIdentifier>
     </Filter>
@@ -5835,6 +5838,9 @@
     <ClCompile Include="src\image\blocks\fitting\fitting.cpp">
       <Filter>src\image\blocks\fitting</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\blocks\halves\halves.cpp">
+      <Filter>src\image\blocks\halves</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\blocks\laying\laying.cpp">
       <Filter>src\image\blocks\laying</Filter>
     </ClCompile>
@@ -10075,6 +10081,9 @@
     </ClInclude>
     <ClInclude Include="src\image\blocks\fitting\fitting.h">
       <Filter>src\image\blocks\fitting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\halves\halves.h">
+      <Filter>src\image\blocks\halves</Filter>
     </ClInclude>
     <ClInclude Include="src\image\blocks\laying\laying.h">
       <Filter>src\image\blocks\laying</Filter>

@@ -378,6 +378,7 @@ SOURCES = \
 	src/image/blocks/colors/colors.cpp \
 	src/image/blocks/etc/etc.cpp \
 	src/image/blocks/fitting/fitting.cpp \
+	src/image/blocks/halves/halves.cpp \
 	src/image/blocks/laying/laying.cpp \
 	src/image/blocks/modes/modes.cpp \
 	src/image/blocks/packing/packing.cpp \
@@ -1819,6 +1820,7 @@ HEADERS = \
 	src/image/blocks/colors/colors.h \
 	src/image/blocks/etc/etc.h \
 	src/image/blocks/fitting/fitting.h \
+	src/image/blocks/halves/halves.h \
 	src/image/blocks/laying/laying.h \
 	src/image/blocks/modes/modes.h \
 	src/image/blocks/packing/packing.h \

@@ -372,6 +372,7 @@
     <ClCompile Include="src\image\blocks\colors\colors.cpp" />
     <ClCompile Include="src\image\blocks\etc\etc.cpp" />
     <ClCompile Include="src\image\blocks\fitting\fitting.cpp" />
+    <ClCompile Include="src\image\blocks\halves\halves.cpp" />
     <ClCompile Include="src\image\blocks\laying\laying.cpp" />
     <ClCompile Include="src\image\blocks\modes\modes.cpp" />
     <ClCompile Include="src\image\blocks\packing\packing.cpp" />
@@ -1787,6 +1788,7 @@
     <ClInclude Include="src\image\blocks\colors\colors.h" />
     <ClInclude Include="src\image\blocks\etc\etc.h" />
     <ClInclude Include="src\image\blocks\fitting\fitting.h" />
+    <ClInclude Include="src\image\blocks\halves\halves.h" />
     <ClInclude Include="src\image\blocks\laying\laying.h" />
     <ClInclude Include="src\image\blocks\modes\modes.h" />
     <ClInclude Include="src\image\blocks\packing\packing.h" />

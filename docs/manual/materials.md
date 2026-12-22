@@ -64,11 +64,11 @@ Graphics cards read pictures packed in blocks of 4 by 4 pixels, which take less 
 
 | `packing` | Bytes a pixel | For |
 | --- | --- | --- |
-| `fine` | 1 (BC7) | nearly every picture; hard to tell from the original |
-| `small` | 0.5 (BC1), or 1 (BC3) when any of it is see-through | surfaces seen from afar; gradients may show steps |
+| `fine` | 1 (BC7); ETC2 with 0.5, or 1 when see-through, on cards without it | nearly every picture; hard to tell from the original |
+| `small` | 0.5 (BC1 or ETC2), or 1 (BC3 or ETC2) when any of it is see-through | surfaces seen from afar; gradients may show steps |
 | `plain` | 4 | pictures that must stay exact, such as pixel art |
 
-A new or changed picture is shown as it is at once and packed in the background, on all but two of the processor's cores at low priority; it changes places when it is ready. Packed pictures are kept in the game's `.lathe/packed` folder, named by what is in them, so each is packed once and Git leaves them out. When two materials ask for the same picture packed differently, the finer one is used by both. Pictures of sprites, particles, sprites in depth and liquids' and skies' own pictures stay plain, and so does everything on a graphics card that cannot read these blocks.
+A new or changed picture is shown as it is at once and packed in the background, on all but two of the processor's cores at low priority; it changes places when it is ready. Packed pictures are kept in the game's `.lathe/packed` folder, named by what is in them, so each is packed once and Git leaves them out. When two materials ask for the same picture packed differently, the finer one is used by both. Pictures of sprites, particles, sprites in depth and liquids' and skies' own pictures stay plain, and so does everything on a graphics card that reads neither family. Shipping packs for cards that read BC blocks; on other cards the shipped game shows the originals.
 
 How long the packer searches is the project's `pictures` setting: `quick`, `good` (the default), `best`, or `plain` to pack nothing (`project_set field=pictures value=best`, or Pictures on the Project page of the Settings view). More care never makes a picture worse and never makes it larger. The setting is used the next time the project opens. Shipping packs what is not packed yet and puts the packed pictures into the game's [pack](ship.md#packs) beside the originals.
 

@@ -3,13 +3,15 @@
 #include "image/blocks/bc7/bc7.h"
 #include "image/blocks/bright/bright.h"
 #include "image/blocks/colors/colors.h"
+#include "image/blocks/etc/etc.h"
+#include "image/blocks/halves/halves.h"
 #include "image/blocks/pairs/pairs.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/half/half.h"
 
 int32_t image::packing_block_bytes ( block_kind kind ) {
 
-	return kind == block_kind::COLOR || kind == block_kind::COLOR_CUT || kind == block_kind::ONE ? 8 : 16;
+	return kind == block_kind::COLOR || kind == block_kind::COLOR_CUT || kind == block_kind::ONE || kind == block_kind::HALVES ? 8 : 16;
 
 }
 
@@ -61,6 +63,14 @@ void image::packing_block ( const picture& from, block_kind kind, effort care, i
 
 			break;
 
+		case block_kind::HALVES_ALPHA:
+
+			halves_alpha_encode ( shown + 3, 4, out );
+			halves_color_encode ( shown, care, out + 8 );
+
+			break;
+
+		case block_kind::HALVES: halves_color_encode ( shown, care, out ); break;
 		case block_kind::ONE: pairs_single_encode ( shown, 4, out ); break;
 		case block_kind::BRIGHT: bright_encode ( light, false, care, out ); break;
 		case block_kind::BRIGHT_BELOW: bright_encode ( light, true, care, out ); break;
@@ -119,6 +129,14 @@ void image::packing_unblock ( const uint8_t* from, block_kind kind, uint16_t* rg
 
 		case block_kind::BRIGHT:
 		case block_kind::BRIGHT_BELOW: bc6_block ( from, bc6_layouts ( ), kind == block_kind::BRIGHT_BELOW, rgba ); break;
+		case block_kind::HALVES_ALPHA:
+
+			etc_colors ( from + 8, false, rgba );
+			etc_alphas ( from, rgba );
+
+			break;
+
+		case block_kind::HALVES: etc_colors ( from, false, rgba ); break;
 		case block_kind::ONE: bc3_ramp ( from, 0, rgba ); break;
 		case block_kind::FINE: bc7_block ( from, rgba ); break;
 		default: bc1_colors ( from, true, rgba ); break;

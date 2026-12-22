@@ -17,6 +17,8 @@ namespace image {
 		BRIGHT,
 		BRIGHT_BELOW,
 		FINE,
+		HALVES,
+		HALVES_ALPHA,
 		COUNT
 
 	};

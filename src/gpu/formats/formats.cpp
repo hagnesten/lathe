@@ -72,6 +72,10 @@ constinit const gpu::format_facts gpu::format_table [ static_cast < int32_t > ( 
 	{ "bc6h_sfloat", 16, 4, 4, 3, 0, format_number::FLOAT, format_packing::BLOCKS, false, false, false },
 	{ "bc7_unorm", 16, 4, 4, 4, 0, format_number::UNORM, format_packing::BLOCKS, false, false, false },
 	{ "bc7_srgb", 16, 4, 4, 4, 0, format_number::SRGB, format_packing::BLOCKS, false, false, false },
+	{ "etc2_unorm", 8, 4, 4, 3, 0, format_number::UNORM, format_packing::BLOCKS, false, false, false },
+	{ "etc2_srgb", 8, 4, 4, 3, 0, format_number::SRGB, format_packing::BLOCKS, false, false, false },
+	{ "etc2_alpha_unorm", 16, 4, 4, 4, 0, format_number::UNORM, format_packing::BLOCKS, false, false, false },
+	{ "etc2_alpha_srgb", 16, 4, 4, 4, 0, format_number::SRGB, format_packing::BLOCKS, false, false, false },
 	{ "astc_4x4_unorm", 16, 4, 4, 4, 0, format_number::UNORM, format_packing::BLOCKS, false, false, false },
 	{ "astc_4x4_srgb", 16, 4, 4, 4, 0, format_number::SRGB, format_packing::BLOCKS, false, false, false },
 	{ "astc_6x6_unorm", 16, 6, 6, 4, 0, format_number::UNORM, format_packing::BLOCKS, false, false, false },
@@ -131,6 +135,10 @@ gpu::format gpu::format_srgb_pair ( format which ) {
 		case format::BC3_SRGB: return format::BC3_UNORM;
 		case format::BC7_UNORM: return format::BC7_SRGB;
 		case format::BC7_SRGB: return format::BC7_UNORM;
+		case format::ETC2_UNORM: return format::ETC2_SRGB;
+		case format::ETC2_SRGB: return format::ETC2_UNORM;
+		case format::ETC2_ALPHA_UNORM: return format::ETC2_ALPHA_SRGB;
+		case format::ETC2_ALPHA_SRGB: return format::ETC2_ALPHA_UNORM;
 		case format::ASTC_4X4_UNORM: return format::ASTC_4X4_SRGB;
 		case format::ASTC_4X4_SRGB: return format::ASTC_4X4_UNORM;
 		case format::ASTC_6X6_UNORM: return format::ASTC_6X6_SRGB;

@@ -3,6 +3,7 @@
 #include "tests/gpu_resources_tests/gpu_resources_tests.h"
 #include "tests/shade_gpu_tests/shade_gpu_tests.h"
 #include "image/blocks/bright/bright.h"
+#include "image/blocks/halves/halves.h"
 #include "image/blocks/pairs/pairs.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
@@ -32,6 +33,8 @@ image::surface_kind tests::block_packing_surface ( image::block_kind kind ) {
 		case image::block_kind::BRIGHT: return image::surface_kind::BC6;
 		case image::block_kind::BRIGHT_BELOW: return image::surface_kind::BC6_SIGNED;
 		case image::block_kind::FINE: return image::surface_kind::BC7;
+		case image::block_kind::HALVES: return image::surface_kind::ETC;
+		case image::block_kind::HALVES_ALPHA: return image::surface_kind::ETC_ALPHA;
 		default: return image::surface_kind::BC1;
 
 	}
@@ -296,12 +299,105 @@ void tests::block_packing_cut_edges_stay_clear ( check& report ) {
 
 }
 
+void tests::block_packing_halves_write_what_they_measured ( check& report ) {
+
+	stock::random_state random = stock::random_seeded ( 19 );
+	int32_t wrong = 0;
+	int32_t kept [ 3 ] = { };
+
+	for ( int32_t turn = 0; turn < 800; turn++ ) {
+
+		uint8_t rgba [ 64 ];
+		uint8_t ends [ 2 ] [ 3 ];
+		uint16_t back [ 64 ];
+
+		for ( uint8_t* end : ends )
+			for ( int32_t c = 0; c < 3; c++ )
+				end [ c ] = static_cast < uint8_t > ( stock::random_below ( random, 256 ) );
+
+		for ( int32_t i = 0; i < 64; i++ ) {
+
+			int32_t share = turn % 4 == 0 ? static_cast < int32_t > ( stock::random_below ( random, 2 ) ) * 6 : i / 4 % 4 + i / 16;
+
+			rgba [ i ] = static_cast < uint8_t > ( i % 4 == 3 ? 255 : turn % 4 == 2 ? stock::random_below ( random, 256 ) : static_cast < uint32_t > ( ( ends [ 0 ] [ i % 4 ] * ( 6 - share ) + ends [ 1 ] [ i % 4 ] * share ) / 6 ) );
+
+		}
+
+		for ( int32_t i = 0; turn % 4 == 3 && i < 16; i++ ) {
+
+			const uint8_t* end = ends [ i % 4 / 2 ];
+			int32_t brighter = static_cast < int32_t > ( stock::random_below ( random, 60 ) ) - 30;
+
+			for ( int32_t c = 0; c < 3; c++ )
+				rgba [ i * 4 + c ] = static_cast < uint8_t > ( stock::clamp ( end [ c ] + brighter, 0, 255 ) );
+
+		}
+
+		image::half_block tried [ 6 ];
+
+		for ( int32_t k = 0; k < 4; k++ )
+			image::halves_split ( rgba, k % 2 == 1, k >= 2, image::effort::GOOD, tried [ k ] );
+
+		image::halves_slope ( rgba, image::effort::GOOD, tried [ 4 ] );
+		image::halves_two_tones ( rgba, tried [ 5 ] );
+
+		int32_t best = 0;
+
+		for ( int32_t k = 0; k < 6; k++ ) {
+
+			uint8_t out [ 8 ];
+			int32_t error = 0;
+
+			best = tried [ k ].error < tried [ best ].error ? k : best;
+
+			for ( int32_t i = 0; i < 8; i++ )
+				out [ i ] = static_cast < uint8_t > ( tried [ k ].bits >> ( 56 - i * 8 ) );
+
+			image::packing_unblock ( out, image::block_kind::HALVES, back );
+
+			for ( int32_t i = 0; i < 64; i++ )
+				error += ( back [ i ] - rgba [ i ] ) * ( back [ i ] - rgba [ i ] );
+
+			wrong += tried [ k ].error < HALVES_WORST && error != tried [ k ].error;
+
+		}
+
+		kept [ best < 4 ? 0 : best - 3 ]++;
+
+	}
+
+	report.same ( wrong, 0, "every way of writing 800 blocks reads back with the error it was picked for" );
+	report.expect ( kept [ 0 ] > 50 && kept [ 1 ] > 50 && kept [ 2 ] > 50, stock::writer ( ).add ( "halves won " ).number ( kept [ 0 ] ).add ( " times, slopes " ).number ( kept [ 1 ] ).add ( " and two tones " ).number ( kept [ 2 ] ).take ( ).get ( ) );
+
+}
+
+void tests::block_packing_halves_keep_pictures ( check& report ) {
+
+	image::picture solid;
+	image::picture clear;
+	double errors [ 3 ];
+
+	block_packing_scene ( solid, false );
+	block_packing_scene ( clear, true );
+
+	for ( int32_t e = 0; e < 3; e++ )
+		errors [ e ] = block_packing_packed_apart ( solid, image::block_kind::HALVES, static_cast < image::effort > ( e ), 3 );
+
+	double small = block_packing_packed_apart ( solid, image::block_kind::COLOR, image::effort::GOOD, 3 );
+	double through = block_packing_packed_apart ( clear, image::block_kind::HALVES_ALPHA, image::effort::GOOD, 4 );
+	double paired = block_packing_packed_apart ( clear, image::block_kind::COLOR_ALPHA, image::effort::GOOD, 4 );
+
+	report.expect ( errors [ 1 ] <= errors [ 0 ] && errors [ 2 ] <= errors [ 1 ] && errors [ 1 ] < small * 1.5, stock::writer ( ).add ( "squared errors fall with care: " ).fixed ( errors [ 0 ], 2 ).add ( ", " ).fixed ( errors [ 1 ], 2 ).add ( ", " ).fixed ( errors [ 2 ], 2 ).add ( ", where two ends in the same room give " ).fixed ( small, 2 ).take ( ).get ( ) );
+	report.expect ( through < paired * 1.5, stock::writer ( ).add ( "and with a see-through slope " ).fixed ( through, 2 ).add ( " against " ).fixed ( paired, 2 ).take ( ).get ( ) );
+
+}
+
 float tests::block_packing_room ( image::block_kind kind, const uint8_t* block, int32_t channel ) {
 
 	if ( image::packing_is_bright ( kind ) )
 		return 0.0f;
 
-	if ( kind == image::block_kind::FINE )
+	if ( kind == image::block_kind::FINE || kind == image::block_kind::HALVES || kind == image::block_kind::HALVES_ALPHA )
 		return 0.01f;
 
 	bool single = kind == image::block_kind::TWO || ( kind == image::block_kind::COLOR_ALPHA && channel == 3 );
@@ -409,14 +505,17 @@ bool tests::block_packing_on_device ( check& report, gpu::device on, gpu::format
 
 void tests::block_packing_match_on_the_graphics_card ( check& report ) {
 
-	const image::block_kind kinds [ 6 ] = { image::block_kind::COLOR, image::block_kind::COLOR_ALPHA, image::block_kind::TWO, image::block_kind::BRIGHT, image::block_kind::BRIGHT_BELOW, image::block_kind::FINE };
-	const gpu::format formats [ 6 ] = { gpu::format::BC1_UNORM, gpu::format::BC3_UNORM, gpu::format::BC5_UNORM, gpu::format::BC6H_UFLOAT, gpu::format::BC6H_SFLOAT, gpu::format::BC7_UNORM };
+	const image::block_kind kinds [ BLOCK_PACKING_CARD_KINDS ] = { image::block_kind::COLOR, image::block_kind::COLOR_ALPHA, image::block_kind::TWO, image::block_kind::BRIGHT, image::block_kind::BRIGHT_BELOW, image::block_kind::FINE, image::block_kind::HALVES, image::block_kind::HALVES_ALPHA };
+	const gpu::format formats [ BLOCK_PACKING_CARD_KINDS ] = { gpu::format::BC1_UNORM, gpu::format::BC3_UNORM, gpu::format::BC5_UNORM, gpu::format::BC6H_UFLOAT, gpu::format::BC6H_SFLOAT, gpu::format::BC7_UNORM, gpu::format::ETC2_UNORM, gpu::format::ETC2_ALPHA_UNORM };
 	gpu_session session;
 
 	if ( !gpu_begin ( "block_packing_match_on_the_graphics_card", report, session ) )
 		return;
 
-	for ( int32_t k = 0; k < 6; k++ ) {
+	for ( int32_t k = 0; k < BLOCK_PACKING_CARD_KINDS; k++ ) {
+
+		if ( !gpu::format_usable ( session.device, formats [ k ], GPU_TEXTURE_SAMPLED ) )
+			continue;
 
 		stock::list < uint8_t > bytes;
 		stock::list < float > seen;
@@ -462,6 +561,8 @@ void tests::block_packing_tests ( suite& into ) {
 	into.add ( "block_packing_more_care_is_never_worse", block_packing_more_care_is_never_worse );
 	into.add ( "block_packing_keep_bright_light", block_packing_keep_bright_light );
 	into.add ( "block_packing_cut_edges_stay_clear", block_packing_cut_edges_stay_clear );
+	into.add ( "block_packing_halves_write_what_they_measured", block_packing_halves_write_what_they_measured );
+	into.add ( "block_packing_halves_keep_pictures", block_packing_halves_keep_pictures );
 	into.add ( "block_packing_match_on_the_graphics_card", block_packing_match_on_the_graphics_card );
 
 }
