@@ -146,12 +146,13 @@ void gui::paint_self ( const context& ui, const node& one, graphics::canvas& pai
 
 	} else if ( one.kind == node_kind::SELECTABLE ) {
 
-		tone picked = one.flat ? tone::CONTROL_PRESS : tone::ACCENT_SOFT;
+		float wide = paint_across ( ui, one );
+		float back [ 4 ] = { };
 
 		if ( one.selected )
-			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, picked ) );
-		else
-			paint_back ( look, one, tone::NONE, paint );
+			graphics::canvas_rounded ( paint, one.x, one.y, wide, one.height, look.radius, style_color ( look, one.flat ? tone::CONTROL_PRESS : tone::ACCENT_SOFT ) );
+		else if ( paint_shade ( look, one, tone::NONE, back ) )
+			graphics::canvas_rounded ( paint, one.x, one.y, wide, one.height, one.square ? 0.0f : look.radius, back );
 
 		if ( one.selected && !one.flat )
 			graphics::canvas_rectangle ( paint, one.x, one.y + look.space_small, PAINT_MARK, one.height - look.space_small * 2.0f, style_color ( look, tone::ACCENT ) );
@@ -585,6 +586,17 @@ bool gui::paint_shade ( const theme& look, const node& one, tone rest, float* ou
 	out [ 3 ] = alpha;
 
 	return alpha > 0.002f;
+
+}
+
+float gui::paint_across ( const context& ui, const node& one ) {
+
+	if ( !one.across || one.parent == NODES_NONE )
+		return one.width;
+
+	const node& over = ui.nodes [ one.parent ];
+
+	return over.x + over.width - one.x;
 
 }
 

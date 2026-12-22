@@ -216,6 +216,7 @@ namespace gui {
 		int32_t anchor = -1;
 		bool left_inset = false;
 		bool top_rounded = false;
+		bool across = false;
 		bool rooted = false;
 		bool anchored = false;
 		float anchor_x = 0.0f;

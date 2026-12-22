@@ -51,6 +51,8 @@ namespace gui {
 
 	bool paint_shade ( const theme& look, const node& one, tone rest, float* out );
 
+	float paint_across ( const context& ui, const node& one );
+
 	void paint_back ( const theme& look, const node& one, tone rest, graphics::canvas& paint );
 
 	float paint_ease ( float amount );

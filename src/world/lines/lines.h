@@ -9,6 +9,7 @@
 #include "world/world/world.h"
 
 #define SCENE_VERSION 1
+#define SCENE_ORDER_MOST 1000000000
 #define SCENE_NONE 0u
 
 namespace world {
@@ -57,6 +58,16 @@ namespace world {
 	uint64_t scene_key ( const world& in, entity one );
 
 	uint32_t scene_of ( const world& in, entity one );
+
+	int32_t scene_order ( const world& in, entity one );
+
+	bool scene_set_order ( world& in, entity one, int32_t order );
+
+	bool scene_before ( const world& in, entity a, entity b );
+
+	void scene_tops ( const world& in, uint32_t scene, stock::list < entity >& out );
+
+	void scene_write_head ( const world& in, entity one, stock::lines_writer& out );
 
 	void scene_index ( const world& in, stock::table < uint64_t, entity >& out );
 

@@ -43,6 +43,71 @@ uint32_t world::scene_of ( const world& in, entity one ) {
 
 }
 
+int32_t world::scene_order ( const world& in, entity one ) {
+
+	own_scene_entry entry;
+
+	return cells_read ( in, one, in.types.scene_entry, entry ) ? entry.order : 0;
+
+}
+
+bool world::scene_set_order ( world& in, entity one, int32_t order ) {
+
+	own_scene_entry entry;
+
+	if ( !cells_read ( in, one, in.types.scene_entry, entry ) )
+		return false;
+
+	entry.order = order;
+
+	return cells_put ( in, one, in.types.scene_entry, entry );
+
+}
+
+bool world::scene_before ( const world& in, entity a, entity b ) {
+
+	int32_t first = scene_order ( in, a );
+	int32_t second = scene_order ( in, b );
+
+	return first != second ? first < second : scene_key ( in, a ) < scene_key ( in, b );
+
+}
+
+void world::scene_tops ( const world& in, uint32_t scene, stock::list < entity >& out ) {
+
+	out.clear ( );
+
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		entity one = entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+
+		if ( one.valid ( ) && scene_of ( in, one ) == scene && !hierarchy_parent ( in, one ).valid ( ) )
+			out.push ( one );
+
+	}
+
+	stock::sort_stable ( out, [ & ] ( entity a, entity b ) {
+
+		return scene_before ( in, a, b );
+
+	} );
+
+}
+
+void world::scene_write_head ( const world& in, entity one, stock::lines_writer& out ) {
+
+	int32_t order = scene_order ( in, one );
+
+	stock::lines_reference ( out, scene_key ( in, one ) );
+	stock::lines_word ( out, "entity" );
+
+	if ( order > 0 && !hierarchy_parent ( in, one ).valid ( ) )
+		stock::lines_integer ( out, order );
+
+	stock::lines_end ( out );
+
+}
+
 void world::scene_index ( const world& in, stock::table < uint64_t, entity >& out ) {
 
 	out.clear ( );
@@ -101,9 +166,7 @@ void world::scene_write_where ( const world& in, bool every, uint32_t scene, sto
 		entity one = place.one;
 		uint64_t key = place.key;
 
-		stock::lines_reference ( out, key );
-		stock::lines_word ( out, "entity" );
-		stock::lines_end ( out );
+		scene_write_head ( in, one, out );
 
 		for ( int32_t type : saved ) {
 
@@ -400,9 +463,7 @@ void world::scene_write_entity ( const world& in, entity one, stock::lines_write
 
 	} );
 
-	stock::lines_reference ( out, scene_key ( in, one ) );
-	stock::lines_word ( out, "entity" );
-	stock::lines_end ( out );
+	scene_write_head ( in, one, out );
 
 	for ( int32_t type : saved )
 		scene_write_component ( in, one, type, out );
@@ -563,9 +624,12 @@ bool world::scene_read_lines ( scene_reader& reader ) {
 
 		if ( stock::equal ( words, "entity" ) ) {
 
-			if ( tokens != 2 )
-				return scene_fail ( reader, "an entity line holds nothing more" );
+			const stock::lines_token* order = tokens == 3 ? stock::lines_token_at ( document, reader.line, 2 ) : nullptr;
 
+			if ( tokens > 2 && ( !order || order->kind != stock::lines_kind::NUMBER || !order->whole || order->integer < 1 || order->integer > SCENE_ORDER_MOST ) )
+				return scene_fail ( reader, "an entity line holds nothing more than its place among the others" );
+
+			scene_set_order ( into, holder, order ? static_cast < int32_t > ( order->integer ) : 0 );
 			continue;
 
 		}

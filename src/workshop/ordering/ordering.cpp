@@ -10,7 +10,7 @@ void workshop::ordering_register ( action_registry& registry ) {
 		.name = "entity_reorder",
 		.title = "Reorder entity",
 		.shape = gui::glyph::HIERARCHY,
-		.description = "Puts an entity right before or after another under the same parent, numbering every child of that parent again in their new order, as one step.",
+		.description = "Puts an entity right before or after another under the same parent, or among those without one, numbering all of them again in their new order, as one step.",
 		.keywords = "reorder order sibling before after move up down arrange",
 		.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 		.run = ordering_reorder,
@@ -42,15 +42,7 @@ bool workshop::ordering_reorder ( action_context& at, const action_values& given
 
 	}
 
-	if ( !parent.valid ( ) ) {
-
-		out.message = stock::text ( "top entities keep the order of their ids; only children can be put in order" );
-
-		return false;
-
-	}
-
-	if ( parent == one || world::hierarchy_descends ( in, parent, one ) ) {
+	if ( parent.valid ( ) && ( parent == one || world::hierarchy_descends ( in, parent, one ) ) ) {
 
 		out.message = stock::text ( "an entity cannot move under itself" );
 
@@ -59,8 +51,21 @@ bool workshop::ordering_reorder ( action_context& at, const action_values& given
 	}
 
 	stock::list < uint64_t > order;
+	stock::list < world::entity > tops;
 	const world::entity* children = nullptr;
-	int32_t count = world::hierarchy_children ( in, parent, children );
+	int32_t count = 0;
+
+	if ( parent.valid ( ) ) {
+
+		count = world::hierarchy_children ( in, parent, children );
+
+	} else {
+
+		world::scene_tops ( in, doc.scene, tops );
+		children = tops.data ( );
+		count = tops.count ( );
+
+	}
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
@@ -79,8 +84,22 @@ bool workshop::ordering_reorder ( action_context& at, const action_values& given
 
 	}
 
-	uint64_t holder = world::scene_key ( in, parent );
+	if ( !parent.valid ( ) ) {
 
+		if ( world::hierarchy_parent ( in, one ).valid ( ) && !journal_move ( doc, id, 0, 0 ) )
+			return false;
+
+		for ( int32_t i = 0; i < order.count ( ); i++ )
+			if ( !journal_order ( doc, order [ i ], i + 1 ) )
+				return false;
+
+		out.message = stock::writer ( ).add ( "now " ).number ( order.find ( id ) + 1 ).add ( " of " ).number ( order.count ( ) ).add ( " at the top" ).take ( );
+
+		return true;
+
+	}
+
+	uint64_t holder = world::scene_key ( in, parent );
 	for ( int32_t i = 0; i < order.count ( ); i++ )
 		if ( !journal_move ( doc, order [ i ], holder, i ) )
 			return false;

@@ -1,5 +1,6 @@
 #include "tests/shell_hierarchy_tests/shell_hierarchy_tests.h"
 #include "tests/shell_tests/shell_tests.h"
+#include "gui/paint/paint.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
@@ -99,7 +100,7 @@ void tests::shell_hierarchy_reorders_children_at_row_edges ( check& report ) {
 	shell_frame_point ( made, from.x + 30.0f, from.y + from.height * 0.5f, true );
 	shell_frame_point ( made, onto.x + 30.0f, onto.y + 2.0f, true );
 	shell_frame_point ( made, onto.x + 32.0f, onto.y + 2.0f, true );
-	report.expect ( made.hierarchy.dragging.moving && workshop::views_hierarchy_edge ( made, made.rows [ 0 ], made.rows [ 0 ].box.y ) == 0, "a row is being dragged, and a top-level row has no edges to drop between" );
+	report.expect ( made.hierarchy.dragging.moving && workshop::views_hierarchy_edge ( made, made.rows [ 0 ], made.rows [ 0 ].box.y ) == -1, "a row is being dragged, and a top-level row has edges to drop between too" );
 	shell_frame_point ( made, onto.x + 32.0f, onto.y + 2.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
@@ -129,10 +130,105 @@ void tests::shell_hierarchy_reorders_children_at_row_edges ( check& report ) {
 
 	below.add ( "entity_reorder id=@" ).natural ( first ).add ( " beside=@" ).natural ( third ).add ( " after=true" );
 	report.expect ( workshop::actions_command ( registry, at, below.get ( ) ).fine && listed ( ) == stock::text ( stock::writer ( ).natural ( second ).letter ( ' ' ).natural ( third ).letter ( ' ' ).natural ( first ).get ( ) ).get ( ), "after=true puts it after the sibling" );
-	report.expect ( !workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "entity_reorder id=@" ).natural ( first ).add ( " beside=@" ).natural ( holder ).get ( ) ).get ( ) ).fine, "a top entity has no siblings to be put among" );
-
+	report.expect ( workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "entity_reorder id=@" ).natural ( first ).add ( " beside=@" ).natural ( holder ).get ( ) ).get ( ) ).fine && !world::hierarchy_parent ( in, workshop::journal_entity ( bench.doc, first ) ).valid ( ) && world::scene_before ( in, workshop::journal_entity ( bench.doc, first ), workshop::journal_entity ( bench.doc, holder ) ), "a child put beside a top entity comes to the top, before it" );
+	workshop::actions_command ( registry, at, "edit_undo" );
+	report.expect ( world::hierarchy_parent ( in, workshop::journal_entity ( bench.doc, first ) ) == workshop::journal_entity ( bench.doc, holder ), "and undo takes it back under its parent" );
 }
 
+void tests::shell_hierarchy_keeps_top_entities_in_order ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+
+	shell_bench_start ( bench );
+
+	stock::list < uint64_t > ids;
+
+	for ( int32_t i = 0; i < 12; i++ )
+		ids.push ( workshop::journal_create ( bench.doc ) );
+
+	shell_bench_open ( bench );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	auto rows = [ & ] ( ) {
+
+		stock::list < uint64_t > out;
+
+		for ( const workshop::row_place& place : made.rows )
+			out.push ( place.id );
+
+		return out;
+
+	};
+
+	auto same = [ & ] ( const stock::list < uint64_t >& a, const stock::list < uint64_t >& b ) {
+
+		bool equal = a.count ( ) == b.count ( );
+
+		for ( int32_t i = 0; equal && i < a.count ( ); i++ )
+			equal = a [ i ] == b [ i ];
+
+		return equal;
+
+	};
+
+	report.expect ( same ( rows ( ), ids ), "new entities come last, in the order they were made" );
+
+	bool filled = true;
+	int32_t across = 0;
+
+	for ( const gui::node& node : made.ui.nodes ) {
+
+		if ( !node.across )
+			continue;
+
+		const gui::node& row = made.ui.nodes [ node.parent ];
+
+		filled = filled && node.width < row.width && node.x + gui::paint_across ( made.ui, node ) == row.x + row.width;
+		across++;
+
+	}
+
+	report.expect ( across == 12 && filled, "a row is lit to its right edge, below its eye and lock" );
+
+	workshop::dock_box from = made.rows [ 11 ].box;
+	workshop::dock_box onto = made.rows [ 1 ].box;
+
+	shell_frame_point ( made, from.x + 30.0f, from.y + from.height * 0.5f, false );
+	shell_frame_point ( made, from.x + 30.0f, from.y + from.height * 0.5f, true );
+	shell_frame_point ( made, onto.x + 30.0f, onto.y + 2.0f, true );
+	shell_frame_point ( made, onto.x + 32.0f, onto.y + 2.0f, true );
+	shell_frame_point ( made, onto.x + 32.0f, onto.y + 2.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	stock::list < uint64_t > moved;
+
+	moved.push ( ids [ 0 ] );
+	moved.push ( ids [ 11 ] );
+
+	for ( int32_t i = 1; i < 11; i++ )
+		moved.push ( ids [ i ] );
+
+	report.expect ( same ( rows ( ), moved ), "one dropped on the edge of a top row goes there" );
+
+	stock::text saved = journal_text ( bench );
+
+	report.expect ( saved.find ( stock::writer ( ).letter ( '@' ).natural ( ids [ 11 ] ).add ( " entity 2\n" ).get ( ) ) >= 0, "the scene keeps each one's place" );
+	workshop::journal_undo ( bench.doc );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( same ( rows ( ), ids ), "one undo puts all of them back" );
+
+	world::world old;
+	stock::list < world::entity > tops;
+	stock::text why;
+	const char* before = "lathe scene 1\n@9 entity\n@4 entity\n@7 entity\n";
+
+	world::world_start ( old );
+	report.expect ( world::scene_read_scene ( old, before, stock::text ( before ).size ( ), 1, why ), why.get ( ) );
+	world::scene_tops ( old, 1, tops );
+	report.expect ( tops.count ( ) == 3 && world::scene_key ( old, tops [ 0 ] ) == 4 && world::scene_key ( old, tops [ 2 ] ) == 9, "a scene without places keeps the order of its ids" );
+
+}
 void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 
 	shell_bench bench;
@@ -281,6 +377,7 @@ void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 void tests::shell_hierarchy_tests ( suite& into ) {
 
 	into.add ( "shell_moving_under_a_parent_keeps_the_place", shell_moving_under_a_parent_keeps_the_place );
+	into.add ( "shell_hierarchy_keeps_top_entities_in_order", shell_hierarchy_keeps_top_entities_in_order );
 	into.add ( "shell_hierarchy_searches_renames_and_drags", shell_hierarchy_searches_renames_and_drags );
 	into.add ( "shell_hierarchy_reorders_children_at_row_edges", shell_hierarchy_reorders_children_at_row_edges );
 

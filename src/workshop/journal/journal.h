@@ -71,6 +71,10 @@ namespace workshop {
 
 	bool journal_record ( document& doc, uint64_t id, int32_t type, const stock::text& before, const char* title );
 
+	void journal_place_last ( document& doc, uint64_t id );
+
+	bool journal_order ( document& doc, uint64_t id, int32_t order );
+
 	uint64_t journal_create ( document& doc );
 
 	bool journal_destroy ( document& doc, uint64_t id );

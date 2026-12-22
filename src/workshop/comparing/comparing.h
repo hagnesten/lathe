@@ -18,6 +18,7 @@ namespace workshop {
 		uint64_t id = 0;
 		stock::text name;
 		stock::text whole;
+		int64_t order = 0;
 		stock::list < compared_part > parts;
 
 	};
@@ -50,6 +51,12 @@ namespace workshop {
 	void comparing_scenes ( const stock::list < compared_entity >& before, const stock::list < compared_entity >& after, stock::list < compared_difference >& out );
 
 	void comparing_entity ( const compared_entity& before, const compared_entity& after, stock::list < compared_difference >& out );
+
+	void comparing_tops ( const stock::list < compared_entity >& in, const stock::list < compared_entity >& other, stock::list < int32_t >& out );
+
+	void comparing_moved ( const stock::list < compared_entity >& before, const stock::list < compared_entity >& after, stock::list < compared_difference >& out );
+
+	stock::text comparing_place ( const stock::list < compared_entity >& in, const stock::list < int32_t >& tops, int32_t at );
 
 	stock::text comparing_only ( const stock::text& lines, const stock::text& other );
 

@@ -91,7 +91,7 @@ namespace world {
 
 		ROWS_FIELD ( own_scene_entry, id ),
 		ROWS_FIELD ( own_scene_entry, scene ),
-		ROWS_FIELD ( own_scene_entry, spare, .spare = true )
+		ROWS_FIELD ( own_scene_entry, order, .spare = true )
 
 	};
 

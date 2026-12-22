@@ -24,7 +24,7 @@ namespace world {
 
 		uint64_t id = 0;
 		uint32_t scene = 0;
-		uint32_t spare = 0;
+		int32_t order = 0;
 
 	};
 

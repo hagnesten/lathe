@@ -96,6 +96,9 @@ bool workshop::journal_record ( document& doc, uint64_t id, int32_t type, const 
 	journal_op op;
 	bool own = !doc.open;
 
+	if ( type == TYPES_NONE && before.empty ( ) )
+		journal_place_last ( doc, id );
+
 	op.id = id;
 	op.type = type == TYPES_NONE ? stock::text ( ) : doc.in->types.types [ type ].name;
 	op.before = before;
@@ -110,6 +113,46 @@ bool workshop::journal_record ( document& doc, uint64_t id, int32_t type, const 
 		journal_end ( doc );
 
 	return true;
+
+}
+
+void workshop::journal_place_last ( document& doc, uint64_t id ) {
+
+	world::world& in = *doc.in;
+	world::entity made = journal_entity ( doc, id );
+	int32_t last = 0;
+
+	if ( !made.valid ( ) || world::scene_order ( in, made ) > 0 )
+		return;
+
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+
+		if ( one.valid ( ) && world::scene_of ( in, one ) == doc.scene )
+			last = stock::max ( last, world::scene_order ( in, one ) );
+
+	}
+
+	world::scene_set_order ( in, made, stock::min ( last + 1, SCENE_ORDER_MOST ) );
+
+}
+
+bool workshop::journal_order ( document& doc, uint64_t id, int32_t order ) {
+
+	world::entity one = journal_entity ( doc, id );
+
+	if ( !one.valid ( ) )
+		return journal_fail ( doc, "there is no entity with that id in the document" );
+
+	if ( world::scene_order ( *doc.in, one ) == order )
+		return true;
+
+	stock::text before = journal_capture ( *doc.in, one, TYPES_NONE );
+
+	world::scene_set_order ( *doc.in, one, order );
+
+	return journal_record ( doc, id, TYPES_NONE, before, "Move entity" );
 
 }
 

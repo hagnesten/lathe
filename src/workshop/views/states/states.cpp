@@ -285,7 +285,7 @@ stock::text workshop::views_states_compact ( const stock::text& lines ) {
 
 			stock::text line = lines.part ( at, end - at );
 
-			if ( !( line == "entity" ) ) {
+			if ( !( line == "entity" ) && !line.starts ( "entity " ) ) {
 
 				if ( out.size ( ) > 0 )
 					out.add ( "   " );

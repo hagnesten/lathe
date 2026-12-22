@@ -8,6 +8,8 @@ namespace tests {
 
 	void shell_hierarchy_reorders_children_at_row_edges ( check& report );
 
+	void shell_hierarchy_keeps_top_entities_in_order ( check& report );
+
 	void shell_hierarchy_searches_renames_and_drags ( check& report );
 
 	void shell_hierarchy_tests ( suite& into );

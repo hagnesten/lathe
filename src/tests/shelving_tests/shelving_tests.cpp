@@ -47,6 +47,62 @@ void tests::comparing_finds_added_removed_and_changed ( check& report ) {
 
 }
 
+void tests::comparing_names_what_moved ( check& report ) {
+
+	const char* was = "lathe scene 1\n@4 entity\n@4 name.value \"Floor\"\n@5 entity\n@5 name.value \"Wall\"\n@6 entity\n@7 entity\n@7 name.value \"Lamp\"\n@8 entity\n@8 parent.entity @4\n@8 parent.order 0\n";
+	const char* now = "lathe scene 1\n@4 entity 2\n@4 name.value \"Floor\"\n@5 entity 3\n@5 name.value \"Wall\"\n@6 entity 4\n@7 entity 1\n@7 name.value \"Lamp\"\n@8 entity\n@8 parent.entity @4\n@8 parent.order 0\n";
+	stock::list < workshop::compared_entity > before;
+	stock::list < workshop::compared_entity > after;
+	stock::list < workshop::compared_difference > found;
+
+	workshop::comparing_split ( was, stock::length ( was ), before );
+	workshop::comparing_split ( now, stock::length ( now ), after );
+	workshop::comparing_scenes ( before, after, found );
+	report.expect ( found.count ( ) == 1 && found [ 0 ].id == 7 && found [ 0 ].name == "Lamp" && found [ 0 ].type == "place" && found [ 0 ].change == workshop::compared_change::CHANGED, "one entity moved is the only one named, though every place has a new number" );
+	report.expect ( found.count ( ) == 1 && found [ 0 ].before == "after @6" && found [ 0 ].after == "first", "with what it came after, by name or by id" );
+
+	workshop::comparing_scenes ( after, before, found );
+	report.expect ( found.count ( ) == 1 && found [ 0 ].before == "first" && found [ 0 ].after == "after @6", "and the other way round" );
+
+	workshop::comparing_scenes ( before, before, found );
+	report.expect ( found.empty ( ), "nothing moved when the places are the same" );
+
+}
+
+void tests::shelving_puts_places_back ( check& report ) {
+
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::project game;
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "shelving places", root ) == os::file_error::NONE, "a project folder is made" ) )
+		return;
+
+	game.folder = root;
+	shell_bench_start ( bench );
+	bench.at.game = &game;
+
+	uint64_t first = workshop::journal_create ( bench.doc );
+
+	workshop::journal_create ( bench.doc );
+
+	uint64_t last = workshop::journal_create ( bench.doc );
+
+	shell_bench_open ( bench );
+	workshop::shell_act ( made, "state_save name=before" );
+
+	stock::text kept = journal_text ( bench );
+
+	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "entity_reorder id=@" ).natural ( last ).add ( " beside=@" ).natural ( first ).get ( ) ).get ( ) );
+	workshop::shell_act ( made, "state_compare name=before" );
+	report.expect ( made.shelving.differences.count ( ) == 1 && made.shelving.differences [ 0 ].id == last, "a state shows the entity that moved since" );
+	workshop::shell_act ( made, "state_restore name=before" );
+	report.expect ( journal_text ( bench ) == kept.get ( ) && made.shelving.differences.empty ( ), "and restoring it puts every one back in its place" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::shelving_saves_compares_and_restores ( check& report ) {
 
 	shell_bench bench;
@@ -180,6 +236,8 @@ void tests::shelving_view_lists_compares_and_restores ( check& report ) {
 void tests::shelving_tests ( suite& into ) {
 
 	into.add ( "comparing_finds_added_removed_and_changed", comparing_finds_added_removed_and_changed );
+	into.add ( "comparing_names_what_moved", comparing_names_what_moved );
+	into.add ( "shelving_puts_places_back", shelving_puts_places_back );
 	into.add ( "shelving_saves_compares_and_restores", shelving_saves_compares_and_restores );
 	into.add ( "shelving_view_lists_compares_and_restores", shelving_view_lists_compares_and_restores );
 

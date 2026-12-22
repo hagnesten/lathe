@@ -68,11 +68,7 @@ void workshop::views_hierarchy ( shell& made ) {
 
 		}
 
-		stock::sort_stable ( shown, [ & ] ( world::entity a, world::entity b ) {
-
-			return world::scene_key ( in, a ) < world::scene_key ( in, b );
-
-		} );
+		views_hierarchy_sort ( *made.doc, in, shown );
 
 		for ( world::entity one : shown )
 			views_hierarchy_row ( made, one, 0, filter.empty ( ) );
@@ -84,6 +80,45 @@ void workshop::views_hierarchy ( shell& made ) {
 
 	gui::end ( ui );
 	gui::end ( ui );
+
+}
+
+void workshop::views_hierarchy_sort ( const document& doc, const world::world& in, stock::list < world::entity >& shown ) {
+
+	if ( &in == doc.in ) {
+
+		stock::sort_stable ( shown, [ & ] ( world::entity a, world::entity b ) {
+
+			return world::scene_before ( in, a, b );
+
+		} );
+
+		return;
+
+	}
+
+	stock::table < uint64_t, world::entity > authored;
+	stock::list < hierarchy_place > places;
+
+	world::scene_index ( *doc.in, authored );
+
+	for ( world::entity one : shown ) {
+
+		uint64_t key = world::scene_key ( in, one );
+		const world::entity* same = authored.find ( key );
+
+		places.push ( hierarchy_place { one, key, same ? world::scene_order ( *doc.in, *same ) : SCENE_ORDER_MOST + 1 } );
+
+	}
+
+	stock::sort_stable ( places, [ ] ( const hierarchy_place& a, const hierarchy_place& b ) {
+
+		return a.order != b.order ? a.order < b.order : a.key < b.key;
+
+	} );
+
+	for ( int32_t i = 0; i < places.count ( ); i++ )
+		shown [ i ] = places [ i ].one;
 
 }
 
@@ -184,7 +219,7 @@ int32_t workshop::views_hierarchy_edge ( const shell& made, const row_place& pla
 	const world::world* in = shell_world ( made );
 	world::entity target = in ? world::scenes_find ( *in, place.id ) : world::entity ( );
 
-	if ( !target.valid ( ) || !world::hierarchy_parent ( *in, target ).valid ( ) )
+	if ( !target.valid ( ) )
 		return 0;
 
 	float edge = place.box.height * HIERARCHY_EDGE;
@@ -301,6 +336,7 @@ void workshop::views_hierarchy_pick ( shell& made, world::entity one, const stoc
 	stock::text others = views_sharing_choosers ( made, id );
 
 	gui::grow ( ui, before, 1.0f );
+	ui.nodes [ before ].across = true;
 
 	if ( !others.empty ( ) ) {
 

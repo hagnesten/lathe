@@ -12,7 +12,17 @@
 
 namespace workshop {
 
+	struct hierarchy_place {
+
+		world::entity one;
+		uint64_t key = 0;
+		int32_t order = 0;
+
+	};
+
 	void views_hierarchy ( shell& made );
+
+	void views_hierarchy_sort ( const document& doc, const world::world& in, stock::list < world::entity >& shown );
 
 	gui::glyph views_hierarchy_glyph ( const world::world& in, world::entity one );
 
