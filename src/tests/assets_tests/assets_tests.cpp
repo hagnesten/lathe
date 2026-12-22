@@ -276,6 +276,33 @@ void tests::content_import_copies_files_with_their_asset_files ( check& report )
 
 }
 
+void tests::asset_sidecars_start_once ( check& report ) {
+
+	content::sidecar first;
+	content::sidecar second;
+	stock::list < os::folder_entry > entries;
+	stock::text root;
+	stock::text why;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-sidecars", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::text source = stock::path_join ( root, "coin.wav" );
+
+	content::ids_make ( first.id );
+	content::ids_make ( second.id );
+	first.kind = second.kind = content::asset_kind::SOUND;
+	content::sidecars_set ( first, "gain", "-6" );
+
+	content::asset_id kept = first.id;
+
+	report.expect ( content::sidecars_start ( source, first, why ) && first.id == kept, "a file without an asset file gets one" );
+	report.expect ( content::sidecars_start ( source, second, why ) && second.id == kept && stock::equal ( content::sidecars_setting ( second, "gain", "" ), "-6" ), "whoever comes second takes what is there and overwrites nothing" );
+	report.expect ( os::folder_list ( root, entries ) == os::file_error::NONE && entries.count ( ) == 1, "and nothing else is left behind" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::content_import_action_brings_files_into_the_game ( check& report ) {
 
 	stock::text root;
@@ -811,6 +838,7 @@ void tests::assets_tests ( suite& into ) {
 	into.add ( "asset_kinds_come_from_endings", asset_kinds_come_from_endings );
 	into.add ( "content_scan_keeps_asset_ids", content_scan_keeps_asset_ids );
 	into.add ( "content_import_copies_files_with_their_asset_files", content_import_copies_files_with_their_asset_files );
+	into.add ( "asset_sidecars_start_once", asset_sidecars_start_once );
 	into.add ( "content_import_action_brings_files_into_the_game", content_import_action_brings_files_into_the_game );
 	into.add ( "scenes_find_files_that_moved", scenes_find_files_that_moved );
 	into.add ( "dialog_splits_picked_files", dialog_splits_picked_files );

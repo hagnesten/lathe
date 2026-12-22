@@ -9,6 +9,7 @@
 #define SIDECARS_ENDING ".asset"
 #define SIDECARS_HEADER "lathe asset 1"
 #define SIDECARS_BYTES_MOST 65536
+#define SIDECARS_TEMPORARY "~lathe-"
 
 namespace content {
 
@@ -40,6 +41,8 @@ namespace content {
 	bool sidecars_load ( const stock::text& source, sidecar& out, stock::text& why );
 
 	bool sidecars_save ( const stock::text& source, const sidecar& from, stock::text& why, bool flushed = true );
+
+	bool sidecars_start ( const stock::text& source, sidecar& side, stock::text& why );
 
 	const char* sidecars_setting ( const sidecar& from, const char* name, const char* fallback );
 

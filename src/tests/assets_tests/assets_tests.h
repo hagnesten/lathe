@@ -25,6 +25,8 @@ namespace tests {
 
 	void content_import_copies_files_with_their_asset_files ( check& report );
 
+	void asset_sidecars_start_once ( check& report );
+
 	void content_import_action_brings_files_into_the_game ( check& report );
 
 	void dialog_splits_picked_files ( check& report );

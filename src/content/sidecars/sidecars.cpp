@@ -1,6 +1,7 @@
 #include "content/sidecars/sidecars.h"
 #include "os/files/files/files.h"
 #include "stock/formats/lines/lines.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 stock::text content::sidecars_path ( const stock::text& source ) {
@@ -154,6 +155,30 @@ bool content::sidecars_save ( const stock::text& source, const sidecar& from, st
 	}
 
 	return true;
+
+}
+
+bool content::sidecars_start ( const stock::text& source, sidecar& side, stock::text& why ) {
+
+	stock::text path = sidecars_path ( source );
+	stock::text beside = stock::path_join ( stock::path_parent ( path ), stock::writer ( ).add ( SIDECARS_TEMPORARY ).add ( ids_text ( side.id ) ).add ( ".tmp" ).take ( ) );
+	stock::text written = sidecars_text ( side );
+	os::file_error put = os::file_save ( beside, written.get ( ), written.size ( ) );
+
+	if ( put == os::file_error::NONE )
+		put = os::file_rename ( beside, path );
+
+	if ( put == os::file_error::NONE )
+		return true;
+
+	os::file_remove ( beside );
+
+	if ( os::file_exists ( path ) )
+		return sidecars_load ( source, side, why );
+
+	why = stock::writer ( ).add ( "cannot write " ).add ( path ).take ( );
+
+	return false;
 
 }
 

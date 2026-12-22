@@ -223,7 +223,7 @@ void content::database_write ( asset_settling& one ) {
 	if ( !one.write )
 		return;
 
-	one.fine = sidecars_save ( one.record.path, one.side, one.why, false );
+	one.fine = one.there ? sidecars_save ( one.record.path, one.side, one.why, false ) : sidecars_start ( one.record.path, one.side, one.why );
 
 	if ( one.fine )
 		os::file_look ( sidecars_path ( one.record.path ), facts );
@@ -293,6 +293,14 @@ bool content::database_scan ( asset_database& base, const stock::text& root, ass
 
 		if ( one.write && !one.fine )
 			report.problems.push ( one.why );
+
+		if ( !( one.side.id == one.record.id ) && one.write && !made.ids.has ( one.side.id ) ) {
+
+			made.ids.remove ( one.record.id );
+			made.ids.set ( one.side.id, made.records.count ( ) );
+			one.record.id = one.side.id;
+
+		}
 
 		made.paths.set ( one.record.path, made.records.count ( ) );
 		made.records.push ( stock::move ( one.record ) );
