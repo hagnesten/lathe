@@ -116,6 +116,7 @@
 #include "tests/monitors_tests/monitors_tests.h"
 #include "tests/morphs_tests/morphs_tests.h"
 #include "tests/motion_tests/motion_tests.h"
+#include "tests/names_tests/names_tests.h"
 #include "tests/navigating_tests/navigating_tests.h"
 #include "tests/navigation_tests/navigation_tests.h"
 #include "tests/numbers_tests/numbers_tests.h"
@@ -351,6 +352,7 @@ void tests::areas_add ( suite& into ) {
 	monitors_tests ( into );
 	morphs_tests ( into );
 	motion_tests ( into );
+	names_tests ( into );
 	navigating_tests ( into );
 	navigation_tests ( into );
 	numbers_tests ( into );

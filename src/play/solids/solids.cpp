@@ -13,20 +13,18 @@ int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
 	if ( in.types.mesh_3d < 0 )
 		return 0;
 
-	world::query all;
 	world::query_walk walk;
 	world::query_chunk chunk;
 	solids_parents parents = solids_parents_read ( in );
 	int32_t filled = 0;
 
-	world::query_add ( all, in.types.mesh_3d, world::query_access::READ );
-
-	if ( in.types.model_3d >= 0 )
-		world::query_add ( all, in.types.model_3d, world::query_access::WITHOUT );
-
-	while ( world::query_next ( in, all, walk, chunk ) ) {
+	while ( world::query_each ( in, in.types.mesh_3d, walk, chunk ) ) {
 
 		const world::table& rows = in.tables [ chunk.table_index ];
+
+		if ( world::table_column_of ( rows, in.types.model_3d ) != TABLE_NO_COLUMN )
+			continue;
+
 		const world::table_chunk& place = rows.chunks [ chunk.chunk ];
 		bool child = world::table_column_of ( rows, in.types.parent ) != TABLE_NO_COLUMN;
 		bool flat = world::table_column_of ( rows, in.types.position_2d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.rotation_2d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.scale_2d ) != TABLE_NO_COLUMN;
@@ -123,7 +121,7 @@ world::placed_transform play::solids_place ( const world::world& in, const world
 void play::solids_fill ( const world::world& in, const world::query_chunk& chunk, bool plain, graphics::solid_block& out ) {
 
 	const world::table& rows = in.tables [ chunk.table_index ];
-	const lathe::mesh_3d* meshes = reinterpret_cast < const lathe::mesh_3d* > ( chunk.arrays [ 0 ] );
+	const lathe::mesh_3d* meshes = reinterpret_cast < const lathe::mesh_3d* > ( world::table_cell ( rows, chunk.chunk, 0, world::table_column_of ( rows, in.types.mesh_3d ) ) );
 
 	out.spots.clear ( );
 	out.looks.clear ( );

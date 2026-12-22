@@ -11,7 +11,7 @@ void code::screen_output ( live_screen& screen, module_output& out ) {
 	out.push = screen_push;
 	out.pop = screen_pop;
 	out.scene = screen_scene;
-	out.standing = &screen.standing;
+	out.kept = &screen.kept;
 	out.picture = screen_picture;
 	out.sheaf = screen_sheaf;
 	out.lights = screen_lights;

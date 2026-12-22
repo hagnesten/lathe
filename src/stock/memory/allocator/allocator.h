@@ -82,6 +82,7 @@ namespace stock {
 		int64_t taken = 0;
 		memory_cache* next_cache = nullptr;
 		memory_cache* previous_cache = nullptr;
+		int64_t made = 0;
 		atomic < int64_t > bytes [ static_cast < int32_t > ( memory_tag::COUNT ) ];
 		atomic < int64_t > blocks [ static_cast < int32_t > ( memory_tag::COUNT ) ];
 
@@ -159,6 +160,8 @@ namespace stock {
 	int64_t memory_blocks ( );
 
 	int64_t memory_bytes ( );
+
+	int64_t memory_made_here ( );
 
 	const char* memory_tag_name ( memory_tag tag );
 

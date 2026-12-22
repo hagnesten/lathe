@@ -32,7 +32,7 @@ namespace play {
 
 	struct drawing_emitter {
 
-		stock::text picture;
+		stock::name picture;
 		float start [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 		float end [ 4 ] = { 1.0f, 1.0f, 1.0f, 0.0f };
 		float numbers [ 7 ] = { 0.3f, 0.1f, 20.0f, 2.0f, 2.0f, 25.0f, 1.0f };
@@ -107,7 +107,7 @@ namespace play {
 
 	bool drawing_find_eye ( world::world& in, drawing_eye& out );
 
-	void drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::solid_batch& standing, graphics::scene_view& out );
+	void drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_keep& kept );
 
 	void drawing_item_place ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& item );
 

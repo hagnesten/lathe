@@ -260,7 +260,7 @@ namespace workshop {
 		code::module_host* authoring_host = nullptr;
 		world::schedule* authoring_plan = nullptr;
 		code::live_screen screen;
-		graphics::solid_batch standing;
+		graphics::scene_keep space_kept;
 		bool captured = false;
 		input::device_frame held;
 		scene_camera camera;

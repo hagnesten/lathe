@@ -736,11 +736,17 @@
     <Filter Include="src\graphics\shaders">
       <UniqueIdentifier>{79256836-F8C7-6FCD-D628-9C9DDAC869A9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\shadows">
+      <UniqueIdentifier>{02C72215-9CC3-3EB6-03A0-7B6402751BB0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\shapes">
       <UniqueIdentifier>{AE451371-159D-2062-0482-993F7F6564BE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\sheaves">
       <UniqueIdentifier>{6EBE6993-9E02-94E0-DA0C-27ED9885A1E2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\skies">
+      <UniqueIdentifier>{57A27DD5-AF1A-2062-27E0-A0BB5591BCFB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\skinning">
       <UniqueIdentifier>{8136F0FC-AA47-17DA-89CF-72AA2943D866}</UniqueIdentifier>
@@ -2149,6 +2155,9 @@
     <Filter Include="src\stock\strings">
       <UniqueIdentifier>{672BE00A-C738-1D21-F2CB-70EB3E5DF0F0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\strings\names">
+      <UniqueIdentifier>{9CCF3C02-54B8-8FA8-8DC4-1EEC34E77295}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\strings\paths">
       <UniqueIdentifier>{1D671DD3-AA4D-6616-A039-5FB33EB3B09C}</UniqueIdentifier>
     </Filter>
@@ -2550,6 +2559,9 @@
     </Filter>
     <Filter Include="src\tests\motion_tests">
       <UniqueIdentifier>{873DA049-7D91-2FD4-79F1-82CD4D763C35}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\names_tests">
+      <UniqueIdentifier>{A82BD25B-A200-B8EE-4A11-77375D6F0DC1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\navigating_tests">
       <UniqueIdentifier>{52F52C89-1323-AA0F-6C38-994DEB9062D0}</UniqueIdentifier>
@@ -4044,11 +4056,17 @@
     <ClCompile Include="src\graphics\shaders\shaders.cpp">
       <Filter>src\graphics\shaders</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\shadows\shadows.cpp">
+      <Filter>src\graphics\shadows</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\shapes\shapes.cpp">
       <Filter>src\graphics\shapes</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\sheaves\sheaves.cpp">
       <Filter>src\graphics\sheaves</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\skies\skies.cpp">
+      <Filter>src\graphics\skies</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\skinning\skinning.cpp">
       <Filter>src\graphics\skinning</Filter>
@@ -5163,6 +5181,9 @@
     <ClCompile Include="src\stock\numbers\tens\tens.cpp">
       <Filter>src\stock\numbers\tens</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\strings\names\names.cpp">
+      <Filter>src\stock\strings\names</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\strings\paths\paths.cpp">
       <Filter>src\stock\strings\paths</Filter>
     </ClCompile>
@@ -5549,6 +5570,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\motion_tests\motion_tests.cpp">
       <Filter>src\tests\motion_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\names_tests\names_tests.cpp">
+      <Filter>src\tests\names_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\navigating_tests\navigating_tests.cpp">
       <Filter>src\tests\navigating_tests</Filter>
@@ -6998,11 +7022,17 @@
     <ClInclude Include="src\graphics\shaders\shaders.h">
       <Filter>src\graphics\shaders</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\shadows\shadows.h">
+      <Filter>src\graphics\shadows</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\shapes\shapes.h">
       <Filter>src\graphics\shapes</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\sheaves\sheaves.h">
       <Filter>src\graphics\sheaves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\skies\skies.h">
+      <Filter>src\graphics\skies</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\skinning\skinning.h">
       <Filter>src\graphics\skinning</Filter>
@@ -8210,6 +8240,9 @@
     <ClInclude Include="src\stock\numbers\tens\tens.h">
       <Filter>src\stock\numbers\tens</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\strings\names\names.h">
+      <Filter>src\stock\strings\names</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\strings\paths\paths.h">
       <Filter>src\stock\strings\paths</Filter>
     </ClInclude>
@@ -8602,6 +8635,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\motion_tests\motion_tests.h">
       <Filter>src\tests\motion_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\names_tests\names_tests.h">
+      <Filter>src\tests\names_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\navigating_tests\navigating_tests.h">
       <Filter>src\tests\navigating_tests</Filter>

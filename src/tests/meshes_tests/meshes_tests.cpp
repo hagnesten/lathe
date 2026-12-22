@@ -1,5 +1,7 @@
 #include "tests/meshes_tests/meshes_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "graphics/shadows/shadows.h"
+#include "graphics/skies/skies.h"
 #include "graphics/offscreen/offscreen.h"
 #include "play/drawing/drawing.h"
 #include "image/hdr/hdr.h"
@@ -198,7 +200,7 @@ void tests::meshes_rings_reach_far ( check& report ) {
 			float matrix [ 16 ] = { };
 			stock::matrix4 both;
 
-			graphics::meshes_shadow_matrix ( light, c, matrix );
+			graphics::shadows_matrix ( light, c, matrix );
 			stock::bytes_copy ( &both, matrix, 64 );
 
 			stock::vector4 seen = both * stock::vector4 { distances [ d ], 0.0f, 0.0f, 1.0f };
@@ -211,7 +213,7 @@ void tests::meshes_rings_reach_far ( check& report ) {
 	}
 
 	report.expect ( chosen, "a point 6, 25, 80 and 240 meters from the camera first lands in the first, second, third and fourth ring" );
-	report.expect ( stock::abs ( graphics::meshes_ring_reach ( light, 0 ) - 10.0f ) < 0.001f && graphics::meshes_ring_reach ( light, 3 ) == 270.0f, "the rings reach 10, 30, 90 and 270 meters, each three times the last" );
+	report.expect ( stock::abs ( graphics::shadows_ring_reach ( light, 0 ) - 10.0f ) < 0.001f && graphics::shadows_ring_reach ( light, 3 ) == 270.0f, "the rings reach 10, 30, 90 and 270 meters, each three times the last" );
 
 }
 
@@ -280,7 +282,7 @@ void tests::meshes_shadow_rings_blend_and_fade ( check& report ) {
 	said = stock::writer ( );
 	said.add ( "and where a wider ring follows, the two blend with no light seam between them: " ).number ( brightest ).add ( " at the brightest" );
 	report.expect ( brightest < 4, said.get ( ) );
-	report.expect ( stock::abs ( graphics::meshes_ring_reach ( light, 0 ) - 1.8f ) < 0.001f && graphics::meshes_ring_reach ( light, 1 ) == 7.2f, "each ring reaches its step times as far as the one inside it" );
+	report.expect ( stock::abs ( graphics::shadows_ring_reach ( light, 0 ) - 1.8f ) < 0.001f && graphics::shadows_ring_reach ( light, 1 ) == 7.2f, "each ring reaches its step times as far as the one inside it" );
 
 }
 
@@ -414,7 +416,7 @@ float tests::meshes_sh_at ( const float* sh, float x, float y, float z, int32_t 
 	float basis [ MESH_SH_TERMS ] = { };
 	float total = 0.0f;
 
-	graphics::meshes_sky_basis ( d, basis );
+	graphics::skies_basis ( d, basis );
 
 	for ( int32_t k = 0; k < MESH_SH_TERMS; k++ )
 		total += sh [ k * 3 + channel ] * basis [ k ];
@@ -446,7 +448,7 @@ void tests::meshes_sky_pictures_light_by_harmonics ( check& report ) {
 
 	}
 
-	graphics::meshes_sky_sh ( even, sh );
+	graphics::skies_harmonics ( even, sh );
 
 	bool flat = true;
 	const float normals [ 4 ] [ 3 ] = { { 0.0f, 1.0f, 0.0f }, { 0.0f, -1.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -1.0f } };
@@ -456,7 +458,7 @@ void tests::meshes_sky_pictures_light_by_harmonics ( check& report ) {
 
 	report.expect ( flat, "a sky of even brightness one lights every surface with one, whichever way it faces" );
 
-	graphics::meshes_sky_sh ( half, sh );
+	graphics::skies_harmonics ( half, sh );
 
 	float up = meshes_sh_at ( sh, 0.0f, 1.0f, 0.0f, 0 );
 	float down = meshes_sh_at ( sh, 0.0f, -1.0f, 0.0f, 0 );
@@ -820,14 +822,14 @@ void tests::meshes_lamps_share_the_shadow_tiles ( check& report ) {
 
 	light.lamps [ 1 ].shadows = false;
 	light.lamps [ 4 ].spot = true;
-	graphics::meshes_lamp_tiles ( light );
+	graphics::shadows_lamp_tiles ( light );
 	report.expect ( light.lamps [ 0 ].shadow_first == 0 && light.lamps [ 0 ].shadow_tiles == 6 && light.lamps [ 1 ].shadow_first == -1 && light.lamps [ 2 ].shadow_first == 6, "point lights take six tiles each, in the order the drawer ranked them, and lights without shadows take none" );
 	report.expect ( light.lamps [ 3 ].shadow_first == -1 && light.lamps [ 4 ].shadow_first == 12 && light.lamps [ 4 ].shadow_tiles == 1 && light.lamp_tiles == 13, "a point light that no longer fits in the sixteen tiles goes without, and a spot light after it still gets one" );
 
 	float face [ 16 ] = { };
 	stock::matrix4 both;
 
-	graphics::meshes_lamp_matrix ( light.lamps [ 0 ], 0, face );
+	graphics::shadows_lamp_matrix ( light.lamps [ 0 ], 0, face );
 	stock::bytes_copy ( &both, face, 64 );
 
 	stock::vector4 seen = both * stock::vector4 { 2.0f, 0.0f, 0.0f, 1.0f };
@@ -998,7 +1000,7 @@ float tests::meshes_shadow_texel ( const graphics::mesh_light& light, const doub
 	float matrix [ 16 ] = { };
 	stock::matrix4 both;
 
-	graphics::meshes_shadow_matrix ( light, 0, matrix );
+	graphics::shadows_matrix ( light, 0, matrix );
 	stock::bytes_copy ( &both, matrix, 64 );
 
 	stock::vector4 seen = both * stock::vector4 { static_cast < float > ( point [ 0 ] - light.origin [ 0 ] ), static_cast < float > ( point [ 1 ] - light.origin [ 1 ] ), static_cast < float > ( point [ 2 ] - light.origin [ 2 ] ), 1.0f };

@@ -1,0 +1,405 @@
+#include "graphics/shadows/shadows.h"
+#include "graphics/shaders/shaders.h"
+#include "gpu/drawing/drawing.h"
+#include "tools/profiler/marks/marks.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/math/matrices/matrices.h"
+#include "stock/math/vectors/vectors.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
+
+constinit const char* const graphics::shadows_source =
+	"struct shadow_point {\n"
+	"\tfloat3 position;\n"
+	"\tfloat3 normal;\n"
+	"\tfloat2 uv;\n"
+	"\tfloat4 tangent;\n"
+	"}\n"
+	"\n"
+	"struct shadow_instance {\n"
+	"\tfloat4 across;\n"
+	"\tfloat4 up;\n"
+	"\tfloat4 forward;\n"
+	"\tfloat4 place;\n"
+	"\tfloat4 color;\n"
+	"\tfloat4 surface;\n"
+	"}\n"
+	"\n"
+	"[draw] uniform shadow_camera {\n"
+	"\tfloat4x4 view_projection;\n"
+	"\tfloat4 eye;\n"
+	"}\n"
+	"\n"
+	"[material] texture2d shadow_picture;\n"
+	"[material] sampler shadow_picture_filter;\n"
+	"\n"
+	"struct shadow_to_pixel {\n"
+	"\tfloat4 position : position;\n"
+	"\tfloat depth;\n"
+	"\tfloat3 world;\n"
+	"\tfloat2 uv;\n"
+	"\tfloat cut;\n"
+	"\tfloat alpha;\n"
+	"}\n"
+	"\n"
+	"vertex shadow_to_pixel shadow_vertex ( shadow_point point, shadow_instance from ) {\n"
+	"\tshadow_to_pixel out;\n"
+	"\tfloat4 world = from.across * point.position.x + from.up * point.position.y + from.forward * point.position.z + from.place;\n"
+	"\tout.position = shadow_camera.view_projection * world;\n"
+	"\tout.depth = out.position.z / out.position.w;\n"
+	"\tout.world = world.xyz;\n"
+	"\tout.uv = point.uv;\n"
+	"\tout.cut = from.surface.w;\n"
+	"\tout.alpha = from.color.a;\n"
+	"\treturn out;\n"
+	"}\n"
+	"\n"
+	"pixel float4 shadow_pixel ( shadow_to_pixel from ) {\n"
+	"\tif ( from.cut > 0 ) {\n"
+	"\t\tif ( sample ( shadow_picture, shadow_picture_filter, from.uv ).a * from.alpha < from.cut )\n"
+	"\t\t\tdiscard;\n"
+	"\t}\n"
+	"\tif ( shadow_camera.eye.w > 0 )\n"
+	"\t\treturn float4 ( length ( from.world - shadow_camera.eye.xyz ) * shadow_camera.eye.w, 0, 0, 1 );\n"
+	"\treturn float4 ( from.depth, 0, 0, 1 );\n"
+	"}";
+
+bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
+
+	shade::result vertex_code;
+	shade::result pixel_code;
+
+	if ( !shaders_compile ( shadows_source, "shadow_vertex", vertex_code, drawer.problem ) || !shaders_compile ( shadows_source, "shadow_pixel", pixel_code, drawer.problem ) )
+		return false;
+
+	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &pixel_code.reflect };
+	gpu::pipeline_desc desc;
+	gpu::texture_desc color;
+	gpu::texture_desc depth;
+	gpu::sampler_desc filter;
+
+	drawer.shadow_vertex = shaders_make ( on, vertex_code );
+	drawer.shadow_pixel = shaders_make ( on, pixel_code );
+
+	if ( !shaders_layouts ( on, stages, 2, drawer.shadow_layouts ) || !drawer.shadow_vertex.value || !drawer.shadow_pixel.value ) {
+
+		drawer.problem = stock::text ( "the shadow shaders or layouts could not be made" );
+
+		return false;
+
+	}
+
+	drawer.shadow_picture_binding = shaders_binding ( pixel_code.reflect, "shadow_picture" );
+	drawer.shadow_picture_filter_binding = shaders_binding ( pixel_code.reflect, "shadow_picture_filter" );
+	desc.vertex = drawer.shadow_vertex;
+	desc.pixel = drawer.shadow_pixel;
+	desc.layout_count = 3;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		desc.layouts [ i ] = drawer.shadow_layouts [ i ];
+
+	desc.draw_data_size = MESH_SHADOW_DRAW_DATA;
+	desc.streams [ 0 ].stride = SOLIDS_POINT_BYTES;
+	desc.streams [ 1 ].stride = MESH_INSTANCE_BYTES;
+	desc.streams [ 1 ].per_instance = true;
+	desc.stream_count = 2;
+	desc.attributes [ 0 ] = gpu::vertex_attribute { 0, 0, gpu::vertex_format::FLOAT3, 0 };
+	desc.attributes [ 1 ] = gpu::vertex_attribute { 1, 0, gpu::vertex_format::FLOAT3, 12 };
+	desc.attributes [ 2 ] = gpu::vertex_attribute { 2, 0, gpu::vertex_format::FLOAT2, 24 };
+	desc.attributes [ 3 ] = gpu::vertex_attribute { 3, 0, gpu::vertex_format::FLOAT4, 32 };
+
+	for ( int32_t i = 0; i < 6; i++ )
+		desc.attributes [ 4 + i ] = gpu::vertex_attribute { 4 + i, 1, gpu::vertex_format::FLOAT4, i * 16 };
+
+	desc.attribute_count = 10;
+	desc.shape = gpu::topology::TRIANGLES;
+	desc.culling = gpu::cull::NONE;
+	desc.colors [ 0 ] = gpu::format::R32_FLOAT;
+	desc.color_count = 1;
+	desc.depth = gpu::format::D32_FLOAT;
+	desc.depth_test = true;
+	desc.depth_write = true;
+	desc.depth_compare = gpu::compare::GREATER_EQUAL;
+	desc.name = "shadows";
+	drawer.shadow_pipeline = gpu::pipeline_make ( on, desc );
+	color.width = drawer.shadow_size;
+	color.height = drawer.shadow_size;
+	color.pixels = gpu::format::R32_FLOAT;
+	color.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
+	color.name = "sun shadow";
+	depth.width = drawer.shadow_size;
+	depth.height = drawer.shadow_size;
+	depth.pixels = gpu::format::D32_FLOAT;
+	depth.uses = GPU_TEXTURE_DEPTH_TARGET;
+	depth.name = "sun shadow depth";
+	filter.larger = gpu::filter::NEAREST;
+	filter.smaller = gpu::filter::NEAREST;
+	filter.between_mips = gpu::filter::NEAREST;
+	filter.u = gpu::address::CLAMP;
+	filter.v = gpu::address::CLAMP;
+	filter.w = gpu::address::CLAMP;
+	filter.name = "sun shadow filter";
+	drawer.shadow_color = gpu::texture_make ( on, color );
+	drawer.shadow_depth = gpu::texture_make ( on, depth );
+	drawer.shadow_filter = gpu::sampler_make ( on, filter );
+	color.width = MESH_LAMP_SHADOW_SIZE;
+	color.height = MESH_LAMP_SHADOW_SIZE;
+	color.name = "lamp shadow";
+	depth.width = MESH_LAMP_SHADOW_SIZE;
+	depth.height = MESH_LAMP_SHADOW_SIZE;
+	depth.name = "lamp shadow depth";
+	drawer.lamp_shadow_color = gpu::texture_make ( on, color );
+	drawer.lamp_shadow_depth = gpu::texture_make ( on, depth );
+
+	if ( !drawer.shadow_pipeline.value || !drawer.shadow_color.value || !drawer.shadow_depth.value || !drawer.shadow_filter.value || !drawer.lamp_shadow_color.value || !drawer.lamp_shadow_depth.value ) {
+
+		drawer.problem = stock::text ( "the shadow pipeline, target or filter could not be made" );
+
+		return false;
+
+	}
+
+	if ( !skinning_shadows_begin ( drawer.skinned, drawer.shadow_pixel, drawer.shadow_layouts ) ) {
+
+		drawer.problem = drawer.skinned.problem;
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+float graphics::shadows_ring_reach ( const mesh_light& light, int32_t ring ) {
+
+	float reach = light.shadow_reach;
+
+	for ( int32_t c = light.rings - 1; c > ring; c-- )
+		reach /= light.ring_step;
+
+	return reach;
+
+}
+
+float graphics::shadows_ring_depth ( const mesh_light& light, int32_t ring ) {
+
+	return stock::max ( MESH_SHADOW_DEPTH, shadows_ring_reach ( light, ring ) * 4.0f );
+
+}
+
+void graphics::shadows_matrix ( const mesh_light& light, int32_t ring, float* out ) {
+
+	float reach = shadows_ring_reach ( light, ring );
+	float depth = shadows_ring_depth ( light, ring );
+	stock::vector3 toward = stock::normalize ( stock::vector3 { light.sun [ 0 ], light.sun [ 1 ], light.sun [ 2 ] } );
+	stock::vector3 up = stock::abs ( toward.y ) > 0.95f ? stock::vector3 { 1.0f, 0.0f, 0.0f } : stock::vector3 { 0.0f, 1.0f, 0.0f };
+	stock::vector3 from = toward * ( -depth * 0.5f );
+	stock::matrix4 look = stock::look_at ( from, { 0.0f, 0.0f, 0.0f }, up );
+	double texel = static_cast < double > ( reach ) * 2.0 / static_cast < double > ( MESH_RING_SIZE );
+	double across = static_cast < double > ( look.columns [ 0 ].x ) * light.origin [ 0 ] + static_cast < double > ( look.columns [ 1 ].x ) * light.origin [ 1 ] + static_cast < double > ( look.columns [ 2 ].x ) * light.origin [ 2 ];
+	double upward = static_cast < double > ( look.columns [ 0 ].y ) * light.origin [ 0 ] + static_cast < double > ( look.columns [ 1 ].y ) * light.origin [ 1 ] + static_cast < double > ( look.columns [ 2 ].y ) * light.origin [ 2 ];
+	float slide_x = static_cast < float > ( across - stock::floor ( across / texel ) * texel );
+	float slide_y = static_cast < float > ( upward - stock::floor ( upward / texel ) * texel );
+	stock::matrix4 lens = stock::orthographic ( -reach - slide_x, reach - slide_x, -reach - slide_y, reach - slide_y, 0.0f, depth );
+	stock::matrix4 both = lens * look;
+
+	stock::bytes_copy ( out, &both, 64 );
+
+}
+
+bool graphics::shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
+
+	tools::mark_scope marked ( "sun shadow", tools::mark_group::PASS );
+
+	light.shadow_ready = false;
+
+	if ( !light.sun_shadows || ( count <= 0 && !standing ) || !drawer.shadow_pipeline.value )
+		return true;
+
+	gpu::pass_desc pass;
+
+	for ( int32_t c = 0; c < light.rings; c++ )
+		shadows_matrix ( light, c, light.shadow_matrices [ c ] );
+
+	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, drawer.shadow_color );
+	pass.color_count = 1;
+	pass.depth.target = gpu::texture_view ( drawer.on, drawer.shadow_depth );
+	pass.depth.clear.depth = 0.0f;
+	pass.width = drawer.shadow_size;
+	pass.height = drawer.shadow_size;
+	pass.name = "sun shadow";
+
+	if ( !gpu::pass_begin ( list, pass ) )
+		return false;
+
+	bool fine = true;
+
+	for ( int32_t c = 0; fine && c < light.rings; c++ ) {
+
+		int32_t left = ( c & 1 ) * MESH_RING_SIZE;
+		int32_t top = ( c >> 1 ) * MESH_RING_SIZE;
+
+		gpu::viewport_set ( list, static_cast < float > ( left ), static_cast < float > ( top ), static_cast < float > ( MESH_RING_SIZE ), static_cast < float > ( MESH_RING_SIZE ) );
+		gpu::scissor_set ( list, left, top, MESH_RING_SIZE, MESH_RING_SIZE );
+		fine = shadows_casters ( drawer, list, light.shadow_matrices [ c ], nullptr, static_cast < float > ( MESH_RING_SIZE ), light.origin, standing, items, count );
+
+	}
+
+	gpu::pass_end ( list );
+	light.shadow_ready = fine;
+
+	return fine;
+
+}
+
+bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count ) {
+
+	float data [ MESH_SHADOW_DRAW_DATA / 4 ] = { };
+	gpu::bind_set plain = shadows_material ( drawer, drawer.white );
+
+	stock::bytes_copy ( data, matrix, 64 );
+
+	if ( eye )
+		stock::bytes_copy ( data + 16, eye, 16 );
+
+	bool fine = plain.value && gpu::pipeline_set ( list, drawer.shadow_pipeline ) && gpu::draw_data ( list, data, MESH_SHADOW_DRAW_DATA ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::indices_set ( list, drawer.indices, 0, true );
+
+	fine = fine && meshes_draw_solids ( drawer, list, items, count, true );
+
+	if ( fine && standing )
+		fine = meshes_draw_batch ( drawer, list, matrix, data + 16, pixels_high, origin, *standing );
+
+	return fine && meshes_draw_files ( drawer, list, items, count, true ) && meshes_draw_pictures ( drawer, list, items, count, true ) && reliefs_shadow ( drawer, list, data, items, count ) && meshes_draw_skinned ( drawer, list, data, MESH_SHADOW_DRAW_DATA, gpu::bind_set ( ), items, count, true );
+
+}
+
+gpu::bind_set graphics::shadows_material ( mesh_drawer& drawer, gpu::texture picture ) {
+
+	for ( const mesh_shadow_set& one : drawer.shadow_sets )
+		if ( one.texture == picture.value )
+			return one.set;
+
+	if ( drawer.shadow_sets.count ( ) >= MESH_SHADOW_SETS_MOST ) {
+
+		for ( const mesh_shadow_set& one : drawer.shadow_sets )
+			gpu::bind_set_destroy ( drawer.on, one.set );
+
+		drawer.shadow_sets.clear ( );
+
+	}
+
+	gpu::bind_item items [ 2 ];
+	mesh_shadow_set made;
+
+	items [ 0 ].slot = drawer.shadow_picture_binding;
+	items [ 0 ].picture = gpu::texture_view ( drawer.on, picture );
+	items [ 1 ].slot = drawer.shadow_picture_filter_binding;
+	items [ 1 ].filter = drawer.picture_filter;
+	made.texture = picture.value;
+	made.set = gpu::bind_set_make ( drawer.on, drawer.shadow_layouts [ 2 ], items, 2 );
+
+	if ( made.set.value )
+		drawer.shadow_sets.push ( made );
+
+	return made.set;
+
+}
+
+void graphics::shadows_lamp_tiles ( mesh_light& light ) {
+
+	light.lamp_tiles = 0;
+
+	for ( int32_t i = 0; i < light.lamp_count && i < MESH_LAMPS_MOST; i++ ) {
+
+		mesh_lamp& lamp = light.lamps [ i ];
+		int32_t needed = lamp.spot ? 1 : 6;
+
+		lamp.shadow_first = -1;
+		lamp.shadow_tiles = 0;
+
+		if ( !lamp.shadows || !( lamp.range > MESH_LAMP_NEAR ) || light.lamp_tiles + needed > MESH_LAMP_TILES )
+			continue;
+
+		lamp.shadow_first = light.lamp_tiles;
+		lamp.shadow_tiles = needed;
+
+		for ( int32_t face = 0; face < needed; face++ )
+			shadows_lamp_matrix ( lamp, lamp.spot ? -1 : face, light.lamp_matrices [ light.lamp_tiles + face ] );
+
+		light.lamp_tiles += needed;
+
+	}
+
+}
+
+void graphics::shadows_lamp_matrix ( const mesh_lamp& lamp, int32_t face, float* out ) {
+
+	const stock::vector3 faces [ 6 ] = { { 1.0f, 0.0f, 0.0f }, { -1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, -1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, -1.0f } };
+	stock::vector3 from = { lamp.position [ 0 ], lamp.position [ 1 ], lamp.position [ 2 ] };
+	stock::vector3 toward = face >= 0 && face < 6 ? faces [ face ] : stock::normalize ( stock::vector3 { lamp.toward [ 0 ], lamp.toward [ 1 ], lamp.toward [ 2 ] } );
+	stock::vector3 up = stock::abs ( toward.y ) > 0.95f ? stock::vector3 { 0.0f, 0.0f, 1.0f } : stock::vector3 { 0.0f, 1.0f, 0.0f };
+	float field = MESH_LAMP_FACE_FIELD;
+
+	if ( face < 0 )
+		field = stock::clamp ( stock::acos ( stock::clamp ( lamp.outer, -1.0f, 1.0f ) ) * 2.0f * MESH_LAMP_SPOT_SPARE, 0.05f, 2.9f );
+
+	stock::matrix4 look = stock::look_at ( from, from + toward, up );
+	stock::matrix4 lens = stock::perspective ( field, 1.0f, MESH_LAMP_NEAR, stock::max ( lamp.range, MESH_LAMP_NEAR * 2.0f ) );
+	stock::matrix4 both = lens * look;
+
+	stock::bytes_copy ( out, &both, 64 );
+
+}
+
+bool graphics::shadows_lamp_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
+
+	tools::mark_scope marked ( "lamp shadows", tools::mark_group::PASS );
+
+	light.lamp_shadows_ready = false;
+	shadows_lamp_tiles ( light );
+
+	if ( light.lamp_tiles == 0 || ( count <= 0 && !standing ) || !drawer.shadow_pipeline.value || !drawer.lamp_shadow_color.value )
+		return true;
+
+	gpu::pass_desc pass;
+
+	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, drawer.lamp_shadow_color );
+	pass.colors [ 0 ].clear.real [ 0 ] = MESH_LAMP_FAR_CLEAR;
+	pass.color_count = 1;
+	pass.depth.target = gpu::texture_view ( drawer.on, drawer.lamp_shadow_depth );
+	pass.depth.clear.depth = 0.0f;
+	pass.width = MESH_LAMP_SHADOW_SIZE;
+	pass.height = MESH_LAMP_SHADOW_SIZE;
+	pass.name = "lamp shadows";
+
+	if ( !gpu::pass_begin ( list, pass ) )
+		return false;
+
+	bool fine = true;
+
+	for ( int32_t i = 0; fine && i < light.lamp_count; i++ ) {
+
+		const mesh_lamp& lamp = light.lamps [ i ];
+		float eye [ 4 ] = { lamp.position [ 0 ], lamp.position [ 1 ], lamp.position [ 2 ], 1.0f / stock::max ( lamp.range, MESH_LAMP_NEAR ) };
+
+		for ( int32_t t = 0; fine && t < lamp.shadow_tiles; t++ ) {
+
+			int32_t tile = lamp.shadow_first + t;
+			int32_t left = ( tile % MESH_LAMP_TILES_ACROSS ) * MESH_LAMP_TILE_SIZE;
+			int32_t top = ( tile / MESH_LAMP_TILES_ACROSS ) * MESH_LAMP_TILE_SIZE;
+
+			gpu::viewport_set ( list, static_cast < float > ( left ), static_cast < float > ( top ), static_cast < float > ( MESH_LAMP_TILE_SIZE ), static_cast < float > ( MESH_LAMP_TILE_SIZE ) );
+			gpu::scissor_set ( list, left, top, MESH_LAMP_TILE_SIZE, MESH_LAMP_TILE_SIZE );
+			fine = shadows_casters ( drawer, list, light.lamp_matrices [ tile ], eye, static_cast < float > ( MESH_LAMP_TILE_SIZE ), light.origin, standing, items, count );
+
+		}
+
+	}
+
+	gpu::pass_end ( list );
+	light.lamp_shadows_ready = fine;
+
+	return fine;
+
+}

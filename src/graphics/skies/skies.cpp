@@ -1,0 +1,365 @@
+#include "graphics/skies/skies.h"
+#include "graphics/shaders/shaders.h"
+#include "gpu/frames/frames.h"
+#include "gpu/drawing/drawing.h"
+#include "tools/profiler/marks/marks.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/math/matrices/matrices.h"
+#include "stock/math/vectors/vectors.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
+#include "stock/math/trigonometry/trigonometry.h"
+#include "image/png/png.h"
+#include "image/jpeg/jpeg.h"
+#include "image/tga/tga.h"
+#include "image/bmp/bmp.h"
+#include "image/hdr/hdr.h"
+#include "os/files/files/files.h"
+#include "stock/math/half/half.h"
+#include "stock/strings/writer/writer.h"
+#include "image/convert/convert.h"
+#include "image/resize/resize.h"
+
+constinit const char* const graphics::skies_source =
+	"[pass] texture2d sky_panorama;\n"
+	"[pass] sampler sky_panorama_filter;\n"
+	"\n"
+	"[draw] uniform sky_camera {\n"
+	"\tfloat4 across;\n"
+	"\tfloat4 upward;\n"
+	"\tfloat4 ahead;\n"
+	"\tfloat4 sun;\n"
+	"\tfloat4 sun_color;\n"
+	"\tfloat4 top;\n"
+	"\tfloat4 horizon;\n"
+	"\tfloat4 ground;\n"
+	"}\n"
+	"\n"
+	"struct sky_to_pixel {\n"
+	"\tfloat4 position : position;\n"
+	"\tfloat2 at;\n"
+	"}\n"
+	"\n"
+	"vertex sky_to_pixel sky_vertex ( uint corner : vertex_index ) {\n"
+	"\tsky_to_pixel out;\n"
+	"\tfloat2 at = float2 ( float ( ( corner << 1u ) & 2u ), float ( corner & 2u ) ) * 2.0 - 1.0;\n"
+	"\tout.position = float4 ( at.x, at.y, 0, 1 );\n"
+	"\tout.at = at;\n"
+	"\treturn out;\n"
+	"}\n"
+	"\n"
+	"pixel float4 sky_pixel ( sky_to_pixel from ) {\n"
+	"\tfloat3 look = normalize ( sky_camera.across.xyz * from.at.x + sky_camera.upward.xyz * from.at.y + sky_camera.ahead.xyz );\n"
+	"\tfloat3 c = look.y >= 0 ? lerp ( sky_camera.horizon.rgb, sky_camera.top.rgb, sqrt ( look.y ) ) : lerp ( sky_camera.horizon.rgb, sky_camera.ground.rgb, sqrt ( -look.y ) );\n"
+	"\tif ( sky_camera.ahead.w > 0 ) {\n"
+	"\t\tfloat3 p = float3 ( look.x * sky_camera.across.w - look.z * sky_camera.upward.w, look.y, look.x * sky_camera.upward.w + look.z * sky_camera.across.w );\n"
+	"\t\tfloat2 at = float2 ( atan2 ( p.x, -p.z ) * 0.15915494 + 0.5, acos ( clamp ( p.y, -1.0, 1.0 ) ) * 0.31830989 );\n"
+	"\t\tc = sample_level ( sky_panorama, sky_panorama_filter, at, 0 ).rgb * sky_camera.ahead.w;\n"
+	"\t}\n"
+	"\tfloat facing = dot ( look, sky_camera.sun.xyz );\n"
+	"\tfloat edge = sky_camera.sun.w;\n"
+	"\tc += sky_camera.sun_color.rgb * ( smoothstep ( edge - ( 1.0 - edge ) * 0.15, edge, facing ) * sky_camera.sun_color.w + pow ( max ( facing, 0.0 ), 800.0 ) * 0.5 );\n"
+	"\treturn float4 ( c, 1 );\n"
+	"}";
+
+bool graphics::skies_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth ) {
+
+	shade::result vertex_code;
+	shade::result pixel_code;
+
+	if ( !shaders_compile ( skies_source, "sky_vertex", vertex_code, drawer.problem ) || !shaders_compile ( skies_source, "sky_pixel", pixel_code, drawer.problem ) )
+		return false;
+
+	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &pixel_code.reflect };
+	gpu::pipeline_desc desc;
+
+	drawer.sky_vertex = shaders_make ( on, vertex_code );
+	drawer.sky_pixel = shaders_make ( on, pixel_code );
+
+	if ( !shaders_layouts ( on, stages, 2, drawer.sky_layouts ) || !drawer.sky_vertex.value || !drawer.sky_pixel.value ) {
+
+		drawer.problem = stock::text ( "the sky shaders or layouts could not be made" );
+
+		return false;
+
+	}
+
+	gpu::sampler_desc filter;
+
+	filter.larger = gpu::filter::LINEAR;
+	filter.smaller = gpu::filter::LINEAR;
+	filter.between_mips = gpu::filter::LINEAR;
+	filter.u = gpu::address::REPEAT;
+	filter.v = gpu::address::CLAMP;
+	filter.w = gpu::address::CLAMP;
+	filter.name = "sky";
+	drawer.sky_filter = gpu::sampler_make ( on, filter );
+	drawer.panorama_binding = shaders_binding ( pixel_code.reflect, "sky_panorama" );
+	drawer.panorama_filter_binding = shaders_binding ( pixel_code.reflect, "sky_panorama_filter" );
+	desc.vertex = drawer.sky_vertex;
+	desc.pixel = drawer.sky_pixel;
+	desc.layout_count = 2;
+	desc.layouts [ 0 ] = drawer.sky_layouts [ 0 ];
+	desc.layouts [ 1 ] = drawer.sky_layouts [ 1 ];
+	desc.draw_data_size = MESH_SKY_DRAW_DATA;
+	desc.shape = gpu::topology::TRIANGLES;
+	desc.culling = gpu::cull::NONE;
+	desc.colors [ 0 ] = color;
+	desc.color_count = 1;
+	desc.depth = depth;
+	desc.depth_test = false;
+	desc.depth_write = false;
+	desc.name = "sky";
+	drawer.sky_pipeline = gpu::pipeline_make ( on, desc );
+
+	if ( !drawer.sky_pipeline.value || !drawer.sky_filter.value ) {
+
+		drawer.problem = stock::text ( "the sky pipeline could not be made" );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+void graphics::skies_data ( const mesh_light& light, const float* view_projection, const float* eye, float* out ) {
+
+	stock::matrix4 both;
+	stock::matrix4 back;
+
+	for ( int32_t i = 0; i < MESH_SKY_DRAW_DATA / 4; i++ )
+		out [ i ] = 0.0f;
+
+	stock::bytes_copy ( &both, view_projection, 64 );
+
+	if ( !stock::invert ( both, back ) )
+		return;
+
+	const stock::vector4 columns [ 3 ] = { back.columns [ 0 ], back.columns [ 1 ], back.columns [ 2 ] + back.columns [ 3 ] };
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+
+		out [ c * 4 ] = columns [ c ].x - eye [ 0 ] * columns [ c ].w;
+		out [ c * 4 + 1 ] = columns [ c ].y - eye [ 1 ] * columns [ c ].w;
+		out [ c * 4 + 2 ] = columns [ c ].z - eye [ 2 ] * columns [ c ].w;
+
+	}
+
+	stock::vector3 toward = stock::normalize ( stock::vector3 { -light.sun [ 0 ], -light.sun [ 1 ], -light.sun [ 2 ] } );
+
+	out [ 12 ] = toward.x;
+	out [ 13 ] = toward.y;
+	out [ 14 ] = toward.z;
+	out [ 15 ] = stock::cos ( stock::clamp ( light.sun_size, 0.0f, 20.0f ) * 0.5f * stock::pi_float / 180.0f );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		out [ 16 + i ] = light.sun_color [ i ];
+		out [ 20 + i ] = light.sky_top [ i ];
+		out [ 24 + i ] = light.sky_horizon [ i ];
+		out [ 28 + i ] = light.sky_ground [ i ];
+
+	}
+
+	out [ 19 ] = light.sun_size > 0.0f ? MESH_SUN_DISC_BRIGHT : 0.0f;
+
+}
+
+bool graphics::skies_ready ( const mesh_drawer& drawer, const mesh_light& light ) {
+
+	return light.sky && !light.sky_picture.empty ( ) && light.sky_picture == drawer.sky_path && drawer.sky_picture.value != 0;
+
+}
+
+gpu::texture graphics::skies_texture ( const mesh_drawer& drawer ) {
+
+	return drawer.sky_picture.value ? drawer.sky_picture : drawer.white;
+
+}
+
+gpu::bind_set graphics::skies_set ( mesh_drawer& drawer ) {
+
+	gpu::texture picture = skies_texture ( drawer );
+
+	if ( drawer.panorama_set.value && drawer.panorama_texture == picture.value )
+		return drawer.panorama_set;
+
+	gpu::bind_set_destroy ( drawer.on, drawer.panorama_set );
+
+	gpu::bind_item items [ 2 ];
+
+	items [ 0 ].slot = drawer.panorama_binding;
+	items [ 0 ].picture = gpu::texture_view ( drawer.on, picture );
+	items [ 1 ].slot = drawer.panorama_filter_binding;
+	items [ 1 ].filter = drawer.sky_filter;
+	drawer.panorama_set = gpu::bind_set_make ( drawer.on, drawer.sky_layouts [ 1 ], items, 2 );
+	drawer.panorama_texture = picture.value;
+
+	return drawer.panorama_set;
+
+}
+
+void graphics::skies_basis ( const float* d, float* out ) {
+
+	out [ 0 ] = 0.282095f;
+	out [ 1 ] = 0.488603f * d [ 1 ];
+	out [ 2 ] = 0.488603f * d [ 2 ];
+	out [ 3 ] = 0.488603f * d [ 0 ];
+	out [ 4 ] = 1.092548f * d [ 0 ] * d [ 1 ];
+	out [ 5 ] = 1.092548f * d [ 1 ] * d [ 2 ];
+	out [ 6 ] = 0.315392f * ( 3.0f * d [ 2 ] * d [ 2 ] - 1.0f );
+	out [ 7 ] = 1.092548f * d [ 0 ] * d [ 2 ];
+	out [ 8 ] = 0.546274f * ( d [ 0 ] * d [ 0 ] - d [ 1 ] * d [ 1 ] );
+
+}
+
+void graphics::skies_harmonics ( const image::picture& panorama, float* out ) {
+
+	const float bands [ MESH_SH_TERMS ] = { 1.0f, 2.0f / 3.0f, 2.0f / 3.0f, 2.0f / 3.0f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f };
+	double sums [ MESH_SH_TERMS * 3 ] = { };
+
+	for ( int32_t i = 0; i < MESH_SH_TERMS * 3; i++ )
+		out [ i ] = 0.0f;
+
+	if ( panorama.empty ( ) || panorama.form != image::layout::RGBA32F )
+		return;
+
+	float wide = static_cast < float > ( panorama.width );
+	float high = static_cast < float > ( panorama.height );
+
+	for ( int32_t y = 0; y < panorama.height; y++ ) {
+
+		float theta = ( static_cast < float > ( y ) + 0.5f ) / high * stock::pi_float;
+		float rise = stock::cos ( theta );
+		float spread = stock::sin ( theta );
+		float area = ( 2.0f * stock::pi_float / wide ) * ( stock::pi_float / high ) * spread;
+		const uint8_t* row = panorama.row ( y );
+
+		for ( int32_t x = 0; x < panorama.width; x++ ) {
+
+			float phi = ( ( static_cast < float > ( x ) + 0.5f ) / wide - 0.5f ) * 2.0f * stock::pi_float;
+			float d [ 3 ] = { spread * stock::sin ( phi ), rise, -spread * stock::cos ( phi ) };
+			float basis [ MESH_SH_TERMS ] = { };
+			float color [ 4 ] = { };
+
+			stock::bytes_copy ( color, row + x * 16, 16 );
+			skies_basis ( d, basis );
+
+			for ( int32_t k = 0; k < MESH_SH_TERMS; k++ )
+				for ( int32_t c = 0; c < 3; c++ )
+					sums [ k * 3 + c ] += static_cast < double > ( stock::max ( color [ c ], 0.0f ) * basis [ k ] * area );
+
+		}
+
+	}
+
+	for ( int32_t k = 0; k < MESH_SH_TERMS; k++ )
+		for ( int32_t c = 0; c < 3; c++ )
+			out [ k * 3 + c ] = static_cast < float > ( sums [ k * 3 + c ] ) * bands [ k ];
+
+}
+
+bool graphics::skies_load ( mesh_drawer& drawer, gpu::commands list, stock::name path ) {
+
+	if ( path == drawer.sky_path )
+		return drawer.sky_picture.value != 0;
+
+	tools::mark_scope loading ( path.get ( ), tools::mark_group::LOAD );
+
+	gpu::texture_destroy ( drawer.on, drawer.sky_picture );
+	drawer.sky_picture = gpu::texture ( );
+	drawer.sky_path = path;
+	drawer.sky_levels = 0;
+	drawer.sky_problem = stock::text ( );
+
+	stock::text full = meshes_path ( drawer, stock::text ( path.get ( ) ) );
+	stock::list < uint8_t > bytes;
+	image::picture read;
+	image::picture plain;
+
+	if ( os::file_load ( full, bytes ) != os::file_error::NONE ) {
+
+		drawer.sky_problem = stock::text ( stock::writer ( ).add ( "the sky picture " ).add ( path.get ( ) ).add ( " cannot be read" ).get ( ) );
+
+		return false;
+
+	}
+
+	bool decoded = image::hdr_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::png_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::jpeg_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::tga_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::bmp_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK;
+	stock::list < image::picture > levels;
+
+	if ( !decoded || !image::convert ( read, image::layout::RGBA32F, plain ) || !image::mip_chain ( plain, image::filter::BOX, levels ) || levels.empty ( ) ) {
+
+		drawer.sky_problem = stock::text ( stock::writer ( ).add ( "the sky picture " ).add ( path.get ( ) ).add ( " is not a picture Lathe reads" ).get ( ) );
+
+		return false;
+
+	}
+
+	int32_t first = 0;
+
+	while ( first + 1 < levels.count ( ) && levels [ first ].width > MESH_SKY_SIDE )
+		first++;
+
+	int32_t small = first;
+
+	while ( small + 1 < levels.count ( ) && levels [ small ].width > MESH_SKY_SH_SIDE )
+		small++;
+
+	skies_harmonics ( levels [ small ], drawer.sky_sh );
+
+	gpu::texture_desc desc;
+
+	desc.width = levels [ first ].width;
+	desc.height = levels [ first ].height;
+	desc.mips = levels.count ( ) - first;
+	desc.pixels = gpu::format::RGBA16_FLOAT;
+	desc.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
+	desc.name = "sky picture";
+	drawer.sky_picture = gpu::texture_make ( drawer.on, desc );
+
+	bool sent = drawer.sky_picture.value != 0;
+	stock::list < uint16_t > halves;
+
+	for ( int32_t level = first; sent && level < levels.count ( ); level++ ) {
+
+		const image::picture& one = levels [ level ];
+
+		halves.resize ( one.width * one.height * 4 );
+
+		for ( int32_t y = 0; y < one.height; y++ ) {
+
+			const uint8_t* row = one.row ( y );
+
+			for ( int32_t x = 0; x < one.width * 4; x++ ) {
+
+				float value = 0.0f;
+
+				stock::bytes_copy ( &value, row + x * 4, 4 );
+				halves [ y * one.width * 4 + x ] = stock::half_from_float ( stock::clamp ( value, 0.0f, MESH_SKY_BRIGHTEST ) );
+
+			}
+
+		}
+
+		sent = gpu::upload_to_texture ( list, drawer.sky_picture, level - first, 0, halves.data ( ), static_cast < int64_t > ( one.width ) * 8 );
+
+	}
+
+	if ( !sent ) {
+
+		gpu::texture_destroy ( drawer.on, drawer.sky_picture );
+		drawer.sky_picture = gpu::texture ( );
+		drawer.sky_problem = stock::text ( "the sky picture could not be sent to the graphics card" );
+
+		return false;
+
+	}
+
+	drawer.sky_levels = levels.count ( ) - first;
+
+	return true;
+
+}

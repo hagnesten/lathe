@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "stock/strings/names/names.h"
 #include "gpu/resources/resources.h"
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
@@ -78,10 +79,6 @@ namespace graphics {
 
 	extern const char* const mesh_line_source;
 
-	extern const char* const mesh_shadow_source;
-
-	extern const char* const mesh_sky_source;
-
 	struct mesh_line {
 
 		float from [ 3 ] = { 0.0f, 0.0f, 0.0f };
@@ -99,11 +96,11 @@ namespace graphics {
 		float rough = 0.5f;
 		float glow [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		bool casts = true;
-		stock::text file;
-		stock::text picture;
+		stock::name file;
+		stock::name picture;
 		float cutout = 0.0f;
-		stock::text bumps;
-		stock::text depths;
+		stock::name bumps;
+		stock::name depths;
 		float deep_near = 0.0f;
 		float deep_far = 0.0f;
 		float deep_thick = 0.0f;
@@ -111,7 +108,7 @@ namespace graphics {
 		int32_t blend = MESH_BLEND_OPAQUE;
 		bool round = false;
 		bool animated = false;
-		stock::text clip;
+		stock::name clip;
 		float clip_time = 0.0f;
 		bool loop = true;
 		stock::list < stock::transform > pose;
@@ -121,7 +118,7 @@ namespace graphics {
 
 	struct mesh_model_slot {
 
-		stock::text path;
+		stock::name path;
 		gpu::buffer points;
 		gpu::buffer indices;
 		stock::list < models::model_part > parts;
@@ -141,7 +138,7 @@ namespace graphics {
 
 	struct mesh_picture_slot {
 
-		stock::text path;
+		stock::name path;
 		gpu::texture texture;
 		bool failed = false;
 		bool uploaded = false;
@@ -195,7 +192,7 @@ namespace graphics {
 		float sun_size = 1.0f;
 		float sky_turn = 0.0f;
 		float sky_intensity = 1.0f;
-		stock::text sky_picture;
+		stock::name sky_picture;
 		mesh_lamp lamps [ MESH_LAMPS_MOST ];
 		int32_t lamp_count = 0;
 		int32_t output = MESH_OUTPUT_LIT;
@@ -258,7 +255,7 @@ namespace graphics {
 		int32_t sky_filter_binding = 0;
 		int32_t panorama_binding = 0;
 		int32_t panorama_filter_binding = 0;
-		stock::text sky_path;
+		stock::name sky_path;
 		gpu::texture sky_picture;
 		int32_t sky_levels = 0;
 		float sky_sh [ MESH_SH_TERMS * 3 ] = { };
@@ -298,22 +295,6 @@ namespace graphics {
 
 	void meshes_end ( mesh_drawer& drawer );
 
-	bool meshes_sky_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth );
-
-	void meshes_sky_data ( const mesh_light& light, const float* view_projection, const float* eye, float* out );
-
-	bool meshes_sky_load ( mesh_drawer& drawer, gpu::commands list, const stock::text& path );
-
-	void meshes_sky_sh ( const image::picture& panorama, float* out );
-
-	void meshes_sky_basis ( const float* d, float* out );
-
-	bool meshes_sky_ready ( const mesh_drawer& drawer, const mesh_light& light );
-
-	gpu::texture meshes_sky_texture ( const mesh_drawer& drawer );
-
-	gpu::bind_set meshes_panorama_set ( mesh_drawer& drawer );
-
 	bool meshes_fill ( mesh_drawer& drawer, gpu::commands list );
 
 	bool meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
@@ -328,33 +309,15 @@ namespace graphics {
 
 	bool meshes_draw_lines ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const mesh_line* lines, int32_t count );
 
-	bool meshes_shadows_begin ( mesh_drawer& drawer, gpu::device on );
-
-	void meshes_shadow_matrix ( const mesh_light& light, int32_t ring, float* out );
-
-	float meshes_ring_reach ( const mesh_light& light, int32_t ring );
-
-	float meshes_ring_depth ( const mesh_light& light, int32_t ring );
-
-	bool meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
-
-	void meshes_lamp_tiles ( mesh_light& light );
-
-	void meshes_lamp_matrix ( const mesh_lamp& lamp, int32_t face, float* out );
-
-	bool meshes_lamp_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
-
-	bool meshes_shadow_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count );
-
 	int32_t meshes_instances_write ( mesh_drawer& drawer, const mesh_item* items, int32_t count, bool casters_only, int32_t* firsts, int32_t* counts, int64_t& offset );
 
-	int32_t meshes_file ( mesh_drawer& drawer, const stock::text& path );
+	int32_t meshes_file ( mesh_drawer& drawer, stock::name path );
 
 	void meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made );
 
 	int32_t meshes_reload ( mesh_drawer& drawer, const stock::text& path );
 
-	int32_t meshes_file_find ( const mesh_drawer& drawer, const stock::text& path );
+	int32_t meshes_file_find ( const mesh_drawer& drawer, stock::name path );
 
 	bool meshes_files_upload ( mesh_drawer& drawer, gpu::commands list );
 
@@ -380,13 +343,13 @@ namespace graphics {
 
 	void meshes_point_write ( const models::model_vertex& vertex, float* out );
 
-	int32_t meshes_picture_file ( mesh_drawer& drawer, const stock::text& path );
+	int32_t meshes_picture_file ( mesh_drawer& drawer, stock::name path );
 
-	gpu::texture meshes_picture_found ( const mesh_drawer& drawer, const stock::text& path );
+	gpu::texture meshes_picture_found ( const mesh_drawer& drawer, stock::name path );
+
+	stock::text meshes_path ( const mesh_drawer& drawer, const stock::text& path );
 
 	bool meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list );
-
-	gpu::bind_set meshes_shadow_material ( mesh_drawer& drawer, gpu::texture picture );
 
 	bool meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only );
 

@@ -103,7 +103,7 @@ bool tests::flats_fill ( graphics::canvas& paint, gpu::commands list, void* give
 
 	paint.content_root = scene.root;
 
-	return graphics::canvas_scene ( paint, scene.view, 0.0f, 0.0f, static_cast < float > ( FLATS_TEST_SIZE ), static_cast < float > ( FLATS_TEST_SIZE ) );
+	return graphics::canvas_scene ( paint, scene.kept.view, 0.0f, 0.0f, static_cast < float > ( FLATS_TEST_SIZE ), static_cast < float > ( FLATS_TEST_SIZE ) );
 
 }
 
@@ -115,8 +115,7 @@ bool tests::flats_draw ( check& report, flats_scene& scene, stock::list < uint8_
 		return false;
 
 	scene.eye = eye.place;
-	scene.view = graphics::scene_view ( );
-	play::drawing_scene_view ( scene.game, eye, 1.0f, scene.standing, scene.view );
+	play::drawing_scene_view ( scene.game, eye, 1.0f, scene.kept );
 
 	gpu::device on = reference_device_open ( report );
 	stock::text why;
@@ -136,7 +135,7 @@ const uint8_t* tests::flats_at ( const flats_scene& scene, const stock::list < u
 
 	stock::matrix4 both;
 
-	stock::bytes_copy ( &both, scene.view.view_projection, 64 );
+	stock::bytes_copy ( &both, scene.kept.view.view_projection, 64 );
 
 	stock::vector3 seen = stock::project_point ( both, { static_cast < float > ( x - scene.eye.x ), static_cast < float > ( y - scene.eye.y ), static_cast < float > ( z - scene.eye.z ) } );
 	int32_t px = stock::clamp ( static_cast < int32_t > ( ( seen.x * 0.5f + 0.5f ) * FLATS_TEST_SIZE ), 0, FLATS_TEST_SIZE - 1 );
@@ -276,7 +275,7 @@ void tests::flats_gather_lays_tiles_layers_and_relief ( check& report ) {
 	stock::matrix4 back;
 	stock::matrix4 face;
 
-	if ( !report.expect ( items.count ( ) == 3 * ( 4 + 4 ), stock::writer ( ).add ( "a thick map gives each tile four slices and four edges, got " ).number ( items.count ( ) ).add ( " cards, the first " ).add ( items.empty ( ) ? stock::text ( ) : items [ 0 ].picture ).get ( ) ) )
+	if ( !report.expect ( items.count ( ) == 3 * ( 4 + 4 ), stock::writer ( ).add ( "a thick map gives each tile four slices and four edges, got " ).number ( items.count ( ) ).add ( " cards, the first " ).add ( items.empty ( ) ? "" : items [ 0 ].picture.get ( ) ).get ( ) ) )
 		return;
 
 	stock::bytes_copy ( &back, items [ 0 ].model, 64 );

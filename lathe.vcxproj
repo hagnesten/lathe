@@ -235,8 +235,10 @@
     <ClCompile Include="src\graphics\post\post.cpp" />
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
+    <ClCompile Include="src\graphics\shadows\shadows.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
     <ClCompile Include="src\graphics\sheaves\sheaves.cpp" />
+    <ClCompile Include="src\graphics\skies\skies.cpp" />
     <ClCompile Include="src\graphics\skinning\skinning.cpp" />
     <ClCompile Include="src\graphics\slices\slices.cpp" />
     <ClCompile Include="src\graphics\solids\solids.cpp" />
@@ -608,6 +610,7 @@
     <ClCompile Include="src\stock\numbers\random\random.cpp" />
     <ClCompile Include="src\stock\numbers\reckoning\reckoning.cpp" />
     <ClCompile Include="src\stock\numbers\tens\tens.cpp" />
+    <ClCompile Include="src\stock\strings\names\names.cpp" />
     <ClCompile Include="src\stock\strings\paths\paths.cpp" />
     <ClCompile Include="src\stock\strings\text\text.cpp" />
     <ClCompile Include="src\stock\strings\utf\utf.cpp" />
@@ -737,6 +740,7 @@
     <ClCompile Include="src\tests\monitors_tests\monitors_tests.cpp" />
     <ClCompile Include="src\tests\morphs_tests\morphs_tests.cpp" />
     <ClCompile Include="src\tests\motion_tests\motion_tests.cpp" />
+    <ClCompile Include="src\tests\names_tests\names_tests.cpp" />
     <ClCompile Include="src\tests\navigating_tests\navigating_tests.cpp" />
     <ClCompile Include="src\tests\navigation_tests\navigation_tests.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
@@ -1221,8 +1225,10 @@
     <ClInclude Include="src\graphics\post\post.h" />
     <ClInclude Include="src\graphics\reliefs\reliefs.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
+    <ClInclude Include="src\graphics\shadows\shadows.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
     <ClInclude Include="src\graphics\sheaves\sheaves.h" />
+    <ClInclude Include="src\graphics\skies\skies.h" />
     <ClInclude Include="src\graphics\skinning\skinning.h" />
     <ClInclude Include="src\graphics\slices\slices.h" />
     <ClInclude Include="src\graphics\solids\solids.h" />
@@ -1625,6 +1631,7 @@
     <ClInclude Include="src\stock\numbers\random\random.h" />
     <ClInclude Include="src\stock\numbers\reckoning\reckoning.h" />
     <ClInclude Include="src\stock\numbers\tens\tens.h" />
+    <ClInclude Include="src\stock\strings\names\names.h" />
     <ClInclude Include="src\stock\strings\paths\paths.h" />
     <ClInclude Include="src\stock\strings\text\text.h" />
     <ClInclude Include="src\stock\strings\utf\utf.h" />
@@ -1756,6 +1763,7 @@
     <ClInclude Include="src\tests\monitors_tests\monitors_tests.h" />
     <ClInclude Include="src\tests\morphs_tests\morphs_tests.h" />
     <ClInclude Include="src\tests\motion_tests\motion_tests.h" />
+    <ClInclude Include="src\tests\names_tests\names_tests.h" />
     <ClInclude Include="src\tests\navigating_tests\navigating_tests.h" />
     <ClInclude Include="src\tests\navigation_tests\navigation_tests.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />

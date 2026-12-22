@@ -39,6 +39,13 @@ namespace graphics {
 
 	};
 
+	struct scene_keep {
+
+		solid_batch standing;
+		scene_view view;
+
+	};
+
 	struct scene_target {
 
 		gpu::texture color;
@@ -134,6 +141,7 @@ namespace graphics {
 		stock::list < light_layer > layers;
 		stock::list < scene_target > targets;
 		stock::list < scene_request > scenes;
+		int32_t scene_count = 0;
 		int64_t frame = 0;
 		stock::list < canvas_item > items;
 		int32_t clips [ CANVAS_DEPTH ] [ 4 ] = { };
@@ -147,6 +155,8 @@ namespace graphics {
 		stock::text content_root;
 
 	};
+
+	void canvas_scene_clear ( scene_view& view );
 
 	bool canvas_start ( canvas& paint, gpu::device on, gpu::format target );
 

@@ -3,6 +3,11 @@
 #include "play/solids/solids.h"
 #include "graphics/batches/batches.h"
 #include "graphics/offscreen/offscreen.h"
+#include "play/drawing/drawing.h"
+#include "gpu/drawing/drawing.h"
+#include "gpu/frames/frames.h"
+#include "gpu/timing/timing.h"
+#include "world/store/store.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/links/smoothing/smoothing.h"
 #include "sdk/lathe/lathe.h"
@@ -212,7 +217,7 @@ bool tests::solids_fill ( graphics::canvas& paint, gpu::commands list, void* giv
 
 }
 
-bool tests::solids_draw ( check& report, const graphics::scene_view& view, stock::list < uint8_t >& pixels ) {
+bool tests::solids_draw ( check& report, const graphics::scene_view& view, stock::list < uint8_t >& pixels, int64_t& triangles ) {
 
 	gpu::device on = reference_device_open ( report );
 	stock::text why;
@@ -222,6 +227,10 @@ bool tests::solids_draw ( check& report, const graphics::scene_view& view, stock
 
 	bool drawn = graphics::offscreen_draw ( on, SOLIDS_TEST_SIZE, SOLIDS_TEST_SIZE, nullptr, solids_fill, const_cast < graphics::scene_view* > ( &view ), pixels, why );
 
+	uint64_t frame = 0;
+	int64_t draws = 0;
+
+	gpu::frame_counts ( on, frame, draws, triangles );
 	gpu::device_close ( on );
 
 	return report.expect ( drawn && pixels.count ( ) == SOLIDS_TEST_SIZE * SOLIDS_TEST_SIZE * 4, why.empty ( ) ? "the field is drawn on the reference renderer" : why.get ( ) );
@@ -262,7 +271,10 @@ void tests::solids_kept_draw_the_same_picture ( check& report ) {
 
 	}
 
-	if ( !solids_draw ( report, cut, cut_pixels ) || !solids_draw ( report, whole, whole_pixels ) )
+	int64_t cut_triangles = 0;
+	int64_t whole_triangles = 0;
+
+	if ( !solids_draw ( report, cut, cut_pixels, cut_triangles ) || !solids_draw ( report, whole, whole_pixels, whole_triangles ) )
 		return;
 
 	int32_t apart = 0;
@@ -283,9 +295,155 @@ void tests::solids_kept_draw_the_same_picture ( check& report ) {
 
 	said.add ( "culled and with fewer segments far away, the field looks the same as drawn whole: " ).number ( apart ).add ( " of " ).number ( cut_pixels.count ( ) ).add ( " values differ by more than 8, the worst by " ).number ( worst );
 	report.expect ( lit > 1250 && apart * 200 < cut_pixels.count ( ), said.get ( ) );
+	said.clear ( );
+	said.add ( "for " ).number ( cut_triangles ).add ( " triangles in place of " ).number ( whole_triangles );
+	report.expect ( cut_triangles * 2 < whole_triangles, said.get ( ) );
 
 }
 
+void tests::solids_draw_only_what_a_view_or_ring_holds ( check& report ) {
+
+	world::world game;
+	graphics::solid_batch kept;
+	graphics::scene_view ahead;
+	graphics::scene_view behind;
+	graphics::scene_view* views [ 2 ] = { &ahead, &behind };
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 1000.0f );
+	stock::matrix4 forward = lens * stock::look_at ( { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 back = lens * stock::look_at ( { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f } );
+	const double away [ 5 ] = { 5.0, 20.0, 60.0, 200.0, 2000.0 };
+	stock::list < uint8_t > pixels;
+	int64_t bare = 0;
+	int64_t seen = 0;
+	int64_t unseen = 0;
+
+	world::world_start ( game );
+
+	const int32_t types [ 2 ] = { game.types.position, game.types.mesh_3d };
+
+	for ( double z : away )
+		solids_place ( game, world::world_create_with ( game, types, 2 ), 0.0, 0.0, -z );
+
+	play::solids_gather ( game, kept );
+	stock::bytes_copy ( ahead.view_projection, &forward, 64 );
+	stock::bytes_copy ( behind.view_projection, &back, 64 );
+
+	if ( !solids_draw ( report, ahead, pixels, bare ) )
+		return;
+
+	for ( graphics::scene_view* view : views ) {
+
+		view->standing = &kept;
+		view->light.sun_shadows = true;
+		view->light.sun [ 0 ] = 0.0f;
+		view->light.sun [ 1 ] = -1.0f;
+		view->light.sun [ 2 ] = 0.0f;
+
+	}
+
+	if ( !solids_draw ( report, ahead, pixels, seen ) || !solids_draw ( report, behind, pixels, unseen ) )
+		return;
+
+	stock::writer said;
+
+	said.add ( "of five cubes 5 to 2,000 meters ahead the view draws the four in its reach and the rings of 10, 30, 90 and 270 meters draw 1, 2, 3 and 4, together " ).number ( ( seen - bare ) / 12 ).add ( "; looking away leaves the rings' " ).number ( ( unseen - bare ) / 12 );
+	report.expect ( seen - bare == 14 * 12 && unseen - bare == 10 * 12, said.get ( ) );
+
+}
+
+bool tests::solids_frame ( graphics::canvas& paint, gpu::device on, gpu::texture target, const graphics::scene_view& view, int64_t& made ) {
+
+	gpu::pass_desc pass;
+
+	gpu::frame_begin ( on );
+
+	gpu::commands list = gpu::commands_begin ( on );
+
+	pass.colors [ 0 ].target = gpu::texture_view ( on, target );
+	pass.color_count = 1;
+	pass.width = SOLIDS_TEST_SMALL;
+	pass.height = SOLIDS_TEST_SMALL;
+	pass.name = "canvas";
+	graphics::canvas_begin ( paint, SOLIDS_TEST_SMALL, SOLIDS_TEST_SMALL );
+
+	int64_t before = stock::memory_made_here ( );
+	bool fine = graphics::canvas_scene ( paint, view, 0.0f, 0.0f, SOLIDS_TEST_SMALL, SOLIDS_TEST_SMALL ) && graphics::canvas_upload ( paint, list );
+
+	made = stock::memory_made_here ( ) - before;
+	fine = fine && gpu::pass_begin ( list, pass ) && graphics::canvas_draw ( paint, list );
+	gpu::pass_end ( list );
+	gpu::commands_submit ( on, list );
+	gpu::frame_end ( on );
+
+	return fine;
+
+}
+
+void tests::solids_still_frames_make_no_memory ( check& report ) {
+
+	world::world game;
+	stock::list < world::entity > made;
+	graphics::scene_keep kept;
+	graphics::canvas paint;
+	play::drawing_eye eye;
+	gpu::texture_desc desc;
+	stock::text picture ( "a/picture/with/a/longer/name/than/a/short/text/holds.png" );
+
+	solids_field ( game, made );
+
+	const int32_t cards [ 2 ] = { game.types.position, game.types.sprite_3d };
+	const int32_t sun [ 1 ] = { game.types.light_3d };
+
+	for ( int32_t i = 0; i < 100; i++ ) {
+
+		world::entity one = world::world_create_with ( game, cards, 2 );
+		world::store_handle named;
+
+		world::store_text_set ( game.data, named, picture.get ( ) );
+
+		solids_place ( game, one, i - 50.0, 1.0, -8.0 );
+		stock::bytes_copy ( world::world_write ( game, one, game.types.sprite_3d ), &named, 8 );
+
+	}
+
+	world::world_create_with ( game, sun, 1 );
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	desc.width = SOLIDS_TEST_SMALL;
+	desc.height = SOLIDS_TEST_SMALL;
+	desc.uses = GPU_TEXTURE_COLOR_TARGET;
+	desc.name = "solids";
+
+	gpu::texture target = gpu::texture_make ( on, desc );
+	bool fine = graphics::canvas_start ( paint, on, gpu::format::RGBA8_UNORM ) && target.value;
+	int64_t gathered = 0;
+	int64_t drawn = 0;
+
+	for ( int32_t f = 0; fine && f < 4; f++ ) {
+
+		int64_t before = stock::memory_made_here ( );
+
+		play::drawing_scene_view ( game, eye, 1.0f, kept );
+		gathered = stock::memory_made_here ( ) - before;
+		fine = solids_frame ( paint, on, target, kept.view, drawn );
+
+	}
+
+	gpu::wait_idle ( on );
+	graphics::canvas_stop ( paint );
+	gpu::texture_destroy ( on, target );
+	gpu::device_close ( on );
+
+	stock::writer said;
+
+	said.add ( "once settled, a frame of a thousand meshes and a hundred cards is gathered with " ).number ( gathered ).add ( " blocks of memory made and recorded with " ).number ( drawn );
+	report.expect ( fine && kept.view.items.count ( ) == 100 && gathered == 0 && drawn == 0, said.get ( ) );
+
+}
 void tests::solids_tests ( suite& into ) {
 
 	into.add ( "solids_gather_only_what_changed", solids_gather_only_what_changed );
@@ -293,5 +451,7 @@ void tests::solids_tests ( suite& into ) {
 	into.add ( "solids_cuts_never_lose_what_shows", solids_cuts_never_lose_what_shows );
 	into.add ( "solids_levels_keep_the_outline_within_a_quarter_pixel", solids_levels_keep_the_outline_within_a_quarter_pixel );
 	into.add ( "solids_kept_draw_the_same_picture", solids_kept_draw_the_same_picture );
+	into.add ( "solids_draw_only_what_a_view_or_ring_holds", solids_draw_only_what_a_view_or_ring_holds );
+	into.add ( "solids_still_frames_make_no_memory", solids_still_frames_make_no_memory );
 
 }

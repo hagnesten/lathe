@@ -11,7 +11,7 @@
 
 namespace graphics {
 
-	struct solid_batch;
+	struct scene_keep;
 
 	struct scene_view;
 
@@ -72,7 +72,7 @@ namespace code {
 		void ( *push ) ( void* given, const float* affine ) = nullptr;
 		void ( *pop ) ( void* given ) = nullptr;
 		void ( *scene ) ( void* given, const graphics::scene_view& view, float width, float height ) = nullptr;
-		graphics::solid_batch* standing = nullptr;
+		graphics::scene_keep* kept = nullptr;
 		void ( *picture ) ( void* given, const module_picture& one ) = nullptr;
 		void* lineup = nullptr;
 		void ( *sheaf ) ( void* given, const graphics::sprite_sheaf& from, const float* affine, const graphics::sheaf_run* runs, int32_t count ) = nullptr;

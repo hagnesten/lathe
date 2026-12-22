@@ -457,7 +457,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 	shell& made = *static_cast < shell* > ( given );
 	const world::world* in = shell_world ( made );
-	graphics::scene_view view;
+	graphics::scene_view& view = made.space_kept.view;
 	double eye [ 3 ] = { };
 	const float dark_sky [ 4 ] = { 0.15f, 0.155f, 0.165f, 1.0f };
 	const float light_sky [ 4 ] = { 0.8f, 0.81f, 0.83f, 1.0f };
@@ -467,6 +467,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 	if ( width <= 0.0f || height <= 0.0f )
 		return;
 
+	graphics::canvas_scene_clear ( view );
 	views_space_eye ( made.orbit, eye );
 	views_space_matrix ( made.orbit, width / height, view.view_projection );
 	view.post.smoothing = 1.0f;
@@ -486,8 +487,8 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		open.shown = made.hiding.hidden.empty ( ) && made.hiding.hidden_layers.empty ( ) ? nullptr : hiding_shown;
 		open.shown_given = &made.hiding;
 		play::drawing_light ( open, origin, view.light );
-		play::solids_gather ( open, made.standing );
-		view.standing = &made.standing;
+		play::solids_gather ( open, made.space_kept.standing );
+		view.standing = &made.space_kept.standing;
 		play::drawing_files_gather ( open, origin, view.items );
 		play::drawing_sprites_gather ( open, origin, ahead, view.items );
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, view.items );

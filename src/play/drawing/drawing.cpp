@@ -579,11 +579,11 @@ void play::drawing_meshes ( world::system_context& context ) {
 	if ( facts.width <= 0 || facts.height <= 0 || !drawing_find_eye ( in, eye ) )
 		return;
 
-	graphics::scene_view view;
-	graphics::solid_batch passing;
+	graphics::scene_keep passing;
+	graphics::scene_keep& kept = output->kept ? *output->kept : passing;
 
-	drawing_scene_view ( in, eye, static_cast < float > ( facts.width ) / static_cast < float > ( facts.height ), output->standing ? *output->standing : passing, view );
-	output->scene ( output->given, view, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
+	drawing_scene_view ( in, eye, static_cast < float > ( facts.width ) / static_cast < float > ( facts.height ), kept );
+	output->scene ( output->given, kept.view, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
 
 }
 
@@ -672,8 +672,11 @@ void play::drawing_eye_matrix ( const drawing_eye& eye, float aspect, float* vie
 
 }
 
-void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::solid_batch& standing, graphics::scene_view& out ) {
+void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_keep& kept ) {
 
+	graphics::scene_view& out = kept.view;
+
+	graphics::canvas_scene_clear ( out );
 	drawing_eye_matrix ( eye, aspect, out.view_projection );
 
 	for ( int32_t i = 0; i < 3; i++ )
@@ -684,9 +687,8 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 
 	out.post = eye.post;
 	drawing_light ( in, eye.place, out.light );
-	solids_gather ( in, standing );
-	out.standing = &standing;
-	out.items.clear ( );
+	solids_gather ( in, kept.standing );
+	out.standing = &kept.standing;
 	drawing_files_gather ( in, eye.place, out.items );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, out.items );
@@ -715,13 +717,10 @@ void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& ori
 	if ( in.types.sprite_3d < 0 )
 		return;
 
-	world::query all;
 	world::query_walk walk;
 	world::query_chunk chunk;
 
-	world::query_add ( all, in.types.sprite_3d, world::query_access::READ );
-
-	while ( world::query_next ( in, all, walk, chunk ) ) {
+	while ( world::query_each ( in, in.types.sprite_3d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
@@ -753,7 +752,7 @@ void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& ori
 
 			const char* picture = world::store_text ( in.data, handle );
 
-			item.picture = stock::text ( picture ? picture : "" );
+			item.picture = stock::name ( picture );
 			item.cutout = stock::clamp ( item.cutout, 0.0f, 1.0f );
 
 			world::placed_transform placed = drawing_place ( in, one );
@@ -791,13 +790,10 @@ void play::drawing_particles_gather ( world::world& in, const stock::vector3d& o
 		return;
 
 	double now = drawing_seconds ( in, fallback );
-	world::query all;
 	world::query_walk walk;
 	world::query_chunk chunk;
 
-	world::query_add ( all, in.types.particles_3d, world::query_access::READ );
-
-	while ( world::query_next ( in, all, walk, chunk ) ) {
+	while ( world::query_each ( in, in.types.particles_3d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
@@ -820,7 +816,7 @@ void play::drawing_particles_gather ( world::world& in, const stock::vector3d& o
 
 			const char* picture = world::store_text ( in.data, handle );
 
-			made.picture = stock::text ( picture ? picture : "" );
+			made.picture = stock::name ( picture );
 			made.key = world::scene_key ( in, one );
 			made.placed = drawing_place ( in, one );
 			drawing_emitter_spawn ( made, origin, forward, now, out );
@@ -946,13 +942,10 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 	if ( in.types.model_3d < 0 )
 		return;
 
-	world::query all;
 	world::query_walk walk;
 	world::query_chunk chunk;
 
-	world::query_add ( all, in.types.model_3d, world::query_access::READ );
-
-	while ( world::query_next ( in, all, walk, chunk ) ) {
+	while ( world::query_each ( in, in.types.model_3d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
@@ -974,7 +967,7 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 				stock::bytes_copy ( item.color, world::world_read ( in, one, in.types.mesh_3d ) + 4, 16 );
 
 			drawing_item_place ( in, one, origin, item );
-			item.file = stock::text ( path );
+			item.file = stock::name ( path );
 			drawing_clip_read ( in, one, item );
 			characters_drawn ( in, one, item );
 			stepping_drawn ( in, one, item );
@@ -1007,7 +1000,7 @@ void play::drawing_clip_read ( world::world& in, world::entity one, graphics::me
 	const char* clip = world::store_text ( in.data, handle );
 
 	item.animated = true;
-	item.clip = stock::text ( clip ? clip : "" );
+	item.clip = stock::name ( clip );
 	item.clip_time = start + time;
 	item.loop = cell [ 20 ] != 0;
 
@@ -1024,16 +1017,13 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 	if ( in.types.light_3d < 0 )
 		return;
 
-	world::query all;
 	world::query_walk walk;
 	world::query_chunk chunk;
 	uint64_t best = 0;
 	bool any = false;
 	stock::list < drawing_lamp_found > lamps;
 
-	world::query_add ( all, in.types.light_3d, world::query_access::READ );
-
-	while ( world::query_next ( in, all, walk, chunk ) ) {
+	while ( world::query_each ( in, in.types.light_3d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
@@ -1100,14 +1090,11 @@ void play::drawing_sky_read ( world::world& in, graphics::mesh_light& out ) {
 	if ( in.types.sky_3d < 0 )
 		return;
 
-	world::query all;
 	world::query_walk walk;
 	world::query_chunk chunk;
 	uint64_t best = 0;
 
-	world::query_add ( all, in.types.sky_3d, world::query_access::READ );
-
-	while ( world::query_next ( in, all, walk, chunk ) ) {
+	while ( world::query_each ( in, in.types.sky_3d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
@@ -1141,7 +1128,7 @@ void play::drawing_sky_read ( world::world& in, graphics::mesh_light& out ) {
 			out.sky_light = stock::clamp ( values [ 14 ], 0.0f, 4.0f );
 			out.sky_turn = values [ 15 ] == values [ 15 ] ? values [ 15 ] : 0.0f;
 			out.sky_intensity = bright;
-			out.sky_picture = stock::text ( picture ? picture : "" );
+			out.sky_picture = stock::name ( picture );
 			out.sky = true;
 			best = key;
 

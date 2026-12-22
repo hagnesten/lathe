@@ -42,6 +42,8 @@ namespace play {
 
 	void flats_card ( const world::placed_transform& placed, const stock::vector3d& origin, const flat_card& card, float offset, graphics::mesh_item& item );
 
+	stock::name flats_cut ( const flat_card& card, stock::name whole );
+
 	void flats_layers ( const world::placed_transform& placed, const stock::vector3d& origin, const flat_card& card, const lathe::flat_3d& flat, const char* picture, const stock::text& relief, const graphics::mesh_item& base, stock::list < graphics::mesh_item >& out );
 
 	void flats_edges ( const world::placed_transform& placed, const stock::vector3d& origin, const flat_card& card, float thickness, const graphics::mesh_item& base, stock::list < graphics::mesh_item >& out );

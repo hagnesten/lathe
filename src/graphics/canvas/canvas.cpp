@@ -1,9 +1,23 @@
 #include "graphics/canvas/canvas.h"
+#include "graphics/shadows/shadows.h"
+#include "graphics/skies/skies.h"
 #include "gpu/drawing/drawing.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
+
+void graphics::canvas_scene_clear ( scene_view& view ) {
+
+	view.light = mesh_light ( );
+	view.over_light = mesh_light ( );
+	view.standing = nullptr;
+	view.items.clear ( );
+	view.lines.clear ( );
+	view.over_items.clear ( );
+	view.over_lines.clear ( );
+
+}
 
 bool graphics::canvas_start ( canvas& paint, gpu::device on, gpu::format target ) {
 
@@ -103,7 +117,7 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	paint.sheaf_draws.clear ( );
 	glyphs_clear ( paint.text );
 	paint.items.clear ( );
-	paint.scenes.clear ( );
+	paint.scene_count = 0;
 	paint.layers.clear ( );
 	paint.frame++;
 	canvas_targets_settle ( paint, false );
@@ -683,11 +697,13 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 	if ( target < 0 )
 		return false;
 
-	scene_request request;
+	if ( paint.scene_count == paint.scenes.count ( ) )
+		paint.scenes.push ( scene_request ( ) );
+
+	scene_request& request = paint.scenes [ paint.scene_count++ ];
 
 	request.view = view;
 	request.target = target;
-	paint.scenes.push ( stock::move ( request ) );
 	canvas_sprite ( paint, paint.targets [ target ].color, nullptr, x, y, width, height, nullptr );
 
 	return true;
@@ -757,7 +773,7 @@ int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height )
 
 bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
-	if ( paint.scenes.empty ( ) )
+	if ( paint.scene_count == 0 )
 		return true;
 
 	tools::mark_scope marked ( "3d scenes", tools::mark_group::PASS );
@@ -765,39 +781,38 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	paint.meshes.content_root = paint.content_root;
 
-	for ( const scene_request& request : paint.scenes ) {
+	for ( int32_t s = 0; s < paint.scene_count; s++ ) {
 
-		for ( const mesh_item& item : request.view.items ) {
+		for ( const mesh_item& item : paint.scenes [ s ].view.items ) {
 
 			if ( !item.file.empty ( ) )
 				meshes_file ( paint.meshes, item.file );
 
-			const stock::text* pictures [ 3 ] = { &item.picture, &item.bumps, &item.depths };
+			const stock::name pictures [ 3 ] = { item.picture, item.bumps, item.depths };
 
-			for ( const stock::text* picture : pictures )
-				if ( !picture->empty ( ) )
-					meshes_picture_file ( paint.meshes, *picture );
+			for ( stock::name picture : pictures )
+				if ( !picture.empty ( ) )
+					meshes_picture_file ( paint.meshes, picture );
 
 		}
 
 	}
 
-	for ( const scene_request& request : paint.scenes )
-		if ( request.view.light.sky && !request.view.light.sky_picture.empty ( ) )
-			meshes_sky_load ( paint.meshes, list, request.view.light.sky_picture );
+	for ( int32_t s = 0; s < paint.scene_count; s++ )
+		if ( paint.scenes [ s ].view.light.sky && !paint.scenes [ s ].view.light.sky_picture.empty ( ) )
+			skies_load ( paint.meshes, list, paint.scenes [ s ].view.light.sky_picture );
 
 	fine = fine && meshes_files_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list );
 
-	for ( const scene_request& request : paint.scenes ) {
+	for ( int32_t s = 0; fine && s < paint.scene_count; s++ ) {
 
-		if ( !fine )
-			break;
+		const scene_request& request = paint.scenes [ s ];
 
 		scene_target& target = paint.targets [ request.target ];
 		gpu::pass_desc pass;
 		mesh_light light = request.view.light;
 
-		fine = meshes_shadow_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && meshes_lamp_shadow_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) );
+		fine = shadows_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && shadows_lamp_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) );
 
 		if ( !fine )
 			break;

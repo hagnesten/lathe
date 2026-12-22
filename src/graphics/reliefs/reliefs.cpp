@@ -496,7 +496,7 @@ bool graphics::reliefs_draw ( mesh_drawer& drawer, gpu::commands list, const flo
 
 	int64_t offset = 0;
 	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( kept.picked.count ( ) ) * MESH_INSTANCE_BYTES, offset );
-	const solid_range& card = drawer.solids.ranges [ static_cast < int32_t > ( solid::CARD ) ];
+	const solid_range& card = drawer.solids.ranges [ 0 ] [ static_cast < int32_t > ( solid::CARD ) ];
 	bool was_deep = false;
 	bool fine = into != nullptr;
 
@@ -548,7 +548,7 @@ bool graphics::reliefs_shadow ( mesh_drawer& drawer, gpu::commands list, const f
 
 	int64_t offset = 0;
 	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( kept.picked.count ( ) ) * MESH_INSTANCE_BYTES, offset );
-	const solid_range& cube = drawer.solids.ranges [ static_cast < int32_t > ( solid::CUBE ) ];
+	const solid_range& cube = drawer.solids.ranges [ 0 ] [ static_cast < int32_t > ( solid::CUBE ) ];
 	bool fine = into != nullptr && gpu::pipeline_set ( list, kept.shadow ) && gpu::draw_data ( list, constants, MESH_SHADOW_DRAW_DATA ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
 	for ( int32_t k = 0; fine && k < kept.picked.count ( ); k++ ) {

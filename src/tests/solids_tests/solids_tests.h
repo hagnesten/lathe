@@ -5,6 +5,7 @@
 #include "graphics/canvas/canvas.h"
 
 #define SOLIDS_TEST_SIZE 64
+#define SOLIDS_TEST_SMALL 16
 #define SOLIDS_TEST_COUNT 1000
 
 namespace tests {
@@ -15,7 +16,7 @@ namespace tests {
 
 	bool solids_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
-	bool solids_draw ( check& report, const graphics::scene_view& view, stock::list < uint8_t >& pixels );
+	bool solids_draw ( check& report, const graphics::scene_view& view, stock::list < uint8_t >& pixels, int64_t& triangles );
 
 	void solids_view ( graphics::scene_view& view );
 
@@ -28,6 +29,12 @@ namespace tests {
 	void solids_levels_keep_the_outline_within_a_quarter_pixel ( check& report );
 
 	void solids_kept_draw_the_same_picture ( check& report );
+
+	void solids_draw_only_what_a_view_or_ring_holds ( check& report );
+
+	bool solids_frame ( graphics::canvas& paint, gpu::device on, gpu::texture target, const graphics::scene_view& view, int64_t& made );
+
+	void solids_still_frames_make_no_memory ( check& report );
 
 	void solids_tests ( suite& into );
 

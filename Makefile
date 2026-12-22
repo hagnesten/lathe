@@ -241,8 +241,10 @@ SOURCES = \
 	src/graphics/post/post.cpp \
 	src/graphics/reliefs/reliefs.cpp \
 	src/graphics/shaders/shaders.cpp \
+	src/graphics/shadows/shadows.cpp \
 	src/graphics/shapes/shapes.cpp \
 	src/graphics/sheaves/sheaves.cpp \
+	src/graphics/skies/skies.cpp \
 	src/graphics/skinning/skinning.cpp \
 	src/graphics/slices/slices.cpp \
 	src/graphics/solids/solids.cpp \
@@ -640,6 +642,7 @@ SOURCES = \
 	src/stock/numbers/random/random.cpp \
 	src/stock/numbers/reckoning/reckoning.cpp \
 	src/stock/numbers/tens/tens.cpp \
+	src/stock/strings/names/names.cpp \
 	src/stock/strings/paths/paths.cpp \
 	src/stock/strings/text/text.cpp \
 	src/stock/strings/utf/utf.cpp \
@@ -769,6 +772,7 @@ SOURCES = \
 	src/tests/monitors_tests/monitors_tests.cpp \
 	src/tests/morphs_tests/morphs_tests.cpp \
 	src/tests/motion_tests/motion_tests.cpp \
+	src/tests/names_tests/names_tests.cpp \
 	src/tests/navigating_tests/navigating_tests.cpp \
 	src/tests/navigation_tests/navigation_tests.cpp \
 	src/tests/numbers_tests/numbers_tests.cpp \
@@ -1253,8 +1257,10 @@ HEADERS = \
 	src/graphics/post/post.h \
 	src/graphics/reliefs/reliefs.h \
 	src/graphics/shaders/shaders.h \
+	src/graphics/shadows/shadows.h \
 	src/graphics/shapes/shapes.h \
 	src/graphics/sheaves/sheaves.h \
+	src/graphics/skies/skies.h \
 	src/graphics/skinning/skinning.h \
 	src/graphics/slices/slices.h \
 	src/graphics/solids/solids.h \
@@ -1671,6 +1677,7 @@ HEADERS = \
 	src/stock/numbers/random/random.h \
 	src/stock/numbers/reckoning/reckoning.h \
 	src/stock/numbers/tens/tens.h \
+	src/stock/strings/names/names.h \
 	src/stock/strings/paths/paths.h \
 	src/stock/strings/text/text.h \
 	src/stock/strings/utf/utf.h \
@@ -1802,6 +1809,7 @@ HEADERS = \
 	src/tests/monitors_tests/monitors_tests.h \
 	src/tests/morphs_tests/morphs_tests.h \
 	src/tests/motion_tests/motion_tests.h \
+	src/tests/names_tests/names_tests.h \
 	src/tests/navigating_tests/navigating_tests.h \
 	src/tests/navigation_tests/navigation_tests.h \
 	src/tests/numbers_tests/numbers_tests.h \
