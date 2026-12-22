@@ -7,13 +7,13 @@
 #include "stock/strings/writer/writer.h"
 #include "workshop/views/network/network.h"
 
-constinit const float workshop::connections_widths [ CONNECTIONS_CELLS ] = { 40.0f, 68.0f, 48.0f, 72.0f, 72.0f, 84.0f, 76.0f, 32.0f, 52.0f, 76.0f, 104.0f, 320.0f };
+constinit const float workshop::connections_widths [ CONNECTIONS_CELLS ] = { 40.0f, 68.0f, 48.0f, 72.0f, 72.0f, 84.0f, 76.0f, 32.0f, 40.0f, 52.0f, 76.0f, 104.0f, 320.0f };
 
 void workshop::views_connections ( shell& made ) {
 
 	gui::context& ui = made.ui;
 	const network_play& network = made.network;
-	const stock::text heads [ CONNECTIONS_CELLS ] = { stock::text ( "Player" ), stock::text ( "Round trip" ), stock::text ( "Loss" ), stock::text ( "Up" ), stock::text ( "Down" ), stock::text ( "Drawn behind" ), stock::text ( "Corrections" ), stock::text ( "Lent" ), stock::text ( "Left out" ), stock::text ( "Odd timing" ), stock::text ( "Rights" ), stock::text ( "Encryption" ) };
+	const stock::text heads [ CONNECTIONS_CELLS ] = { stock::text ( "Player" ), stock::text ( "Round trip" ), stock::text ( "Loss" ), stock::text ( "Up" ), stock::text ( "Down" ), stock::text ( "Drawn behind" ), stock::text ( "Corrections" ), stock::text ( "Lent" ), stock::text ( "Ahead" ), stock::text ( "Left out" ), stock::text ( "Odd timing" ), stock::text ( "Rights" ), stock::text ( "Encryption" ) };
 	float whole = made.look.space * CONNECTIONS_CELLS;
 
 	for ( float width : connections_widths )
@@ -53,22 +53,23 @@ void workshop::views_connections ( shell& made ) {
 			cells [ 5 ] = stock::writer ( ).fixed ( one.behind * one.step * 1000.0, 0 ).add ( " ms" ).take ( );
 			cells [ 6 ] = stock::writer ( ).number ( one.corrections ).take ( );
 			cells [ 7 ] = stock::writer ( ).number ( lent ).take ( );
+			cells [ 8 ] = stock::writer ( ).number ( one.ahead.bodies.count ( ) ).take ( );
 
 			if ( one.slot >= 0 && one.slot < network.served->server.seats.count ( ) ) {
 
 				const net::seat& seat = network.served->server.seats [ one.slot ];
 
-				cells [ 8 ] = stock::writer ( ).number ( seat.watch.left_out ).take ( );
-				cells [ 9 ] = stock::writer ( ).number ( seat.odd ).take ( );
-				cells [ 10 ] = views_connections_rights ( seat.rights );
+				cells [ 9 ] = stock::writer ( ).number ( seat.watch.left_out ).take ( );
+				cells [ 10 ] = stock::writer ( ).number ( seat.odd ).take ( );
+				cells [ 11 ] = views_connections_rights ( seat.rights );
 
 			}
 
-			cells [ 11 ] = stock::writer ( ).add ( "ChaCha20-Poly1305, server key " ).add ( stock::hex_write ( server->script.server, PACKETS_KEY_BYTES ).part ( 0, CONNECTIONS_KEY_LETTERS ) ).take ( );
+			cells [ 12 ] = stock::writer ( ).add ( "ChaCha20-Poly1305, server key " ).add ( stock::hex_write ( server->script.server, PACKETS_KEY_BYTES ).part ( 0, CONNECTIONS_KEY_LETTERS ) ).take ( );
 
 		} else {
 
-			cells [ 11 ] = one.problem.empty ( ) ? stock::text ( "Joining" ) : one.problem;
+			cells [ 12 ] = one.problem.empty ( ) ? stock::text ( "Joining" ) : one.problem;
 
 		}
 

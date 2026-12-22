@@ -1,4 +1,5 @@
 #include "net/prediction/rewinding/rewinding.h"
+#include "net/prediction/ahead/ahead.h"
 #include "play/animating/animating.h"
 #include "play/characters/characters.h"
 #include "play/probing/probing.h"
@@ -165,7 +166,7 @@ void net::rewind_places ( rewind_history& of, const world::world& in, double whe
 
 	for ( const rewind_pose& pose : first->poses ) {
 
-		if ( pose.who == keep || !world::world_has ( in, pose.who, in.types.position ) )
+		if ( pose.who == keep || ahead_covers ( in, keep, pose.who, 1.0 ) || !world::world_has ( in, pose.who, in.types.position ) )
 			continue;
 
 		const rewind_pose* later = nullptr;

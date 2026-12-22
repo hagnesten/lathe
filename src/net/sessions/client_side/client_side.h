@@ -15,6 +15,7 @@
 #include "net/sessions/levels/levels.h"
 #include "net/replication/mirror/mirror.h"
 #include "net/replication/remote/remote.h"
+#include "net/prediction/ahead/ahead.h"
 #include "net/prediction/inputs/inputs.h"
 #include "net/prediction/arrivals/arrivals.h"
 #include "net/prediction/carrying/carrying.h"
@@ -70,6 +71,7 @@ namespace net {
 		int64_t tick = -1;
 		entity_state state;
 		play::character_work acting;
+		ahead_motion motion;
 
 	};
 
@@ -84,6 +86,7 @@ namespace net {
 		remote_box events;
 		input_ring commands;
 		stock::list < predicted > history;
+		ahead_group ahead;
 		client_settings settings;
 		bool open = false;
 		bool welcomed = false;
@@ -164,6 +167,10 @@ namespace net {
 	void client_side_heir ( client_side& of, stock::pack_reader& in );
 
 	void client_side_snapshot ( client_side& of );
+
+	void client_side_keep ( client_side& of, world::entity owned, int64_t tick );
+
+	void client_side_answer ( client_side& of, int64_t tick );
 
 	bool client_side_steer ( client_side& of, int64_t tick, int64_t heard );
 

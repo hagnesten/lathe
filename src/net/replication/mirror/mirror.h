@@ -20,6 +20,7 @@ namespace net {
 		uint32_t net = 0;
 		world::entity local;
 		bool spawned = false;
+		bool ahead = false;
 		int32_t owner = -1;
 		stock::list < published_state > received;
 		uint32_t applied = 0;
@@ -47,6 +48,7 @@ namespace net {
 		int64_t server_tick = 0;
 		uint32_t input_ack = 0;
 		float server_load = 0.0f;
+		bool told_all = false;
 		uint16_t answers = 0;
 		bool apply = true;
 		int32_t slot = -1;
@@ -79,6 +81,8 @@ namespace net {
 	mirrored* mirror_find ( mirror& of, uint32_t net, bool make );
 
 	const entity_state* mirror_state_of ( const mirrored& one, uint32_t snapshot );
+
+	const published_state* mirror_newest ( const mirrored& one );
 
 	void mirror_keep ( mirrored& one, uint32_t snapshot, const entity_state& state );
 

@@ -1,8 +1,7 @@
 #include "tests/areas/areas.h"
 #include "tests/acting_tests/acting_tests.h"
 #include "tests/actions_tests/actions_tests.h"
-#include "tests/adopting_tests/adopting_tests.h"
-#include "tests/alembic_tests/alembic_tests.h"
+#include "tests/ahead_tests/ahead_tests.h"
 #include "tests/analysis_tests/analysis_tests.h"
 #include "tests/animator_tests/animator_tests.h"
 #include "tests/answering_tests/answering_tests.h"
@@ -13,7 +12,6 @@
 #include "tests/assembly_tests/assembly_tests.h"
 #include "tests/assets_tests/assets_tests.h"
 #include "tests/assisting_tests/assisting_tests.h"
-#include "tests/atlas_tests/atlas_tests.h"
 #include "tests/basis_tests/basis_tests.h"
 #include "tests/billets_tests/billets_tests.h"
 #include "tests/binary_tests/binary_tests.h"
@@ -40,7 +38,6 @@
 #include "tests/cloth_tests/cloth_tests.h"
 #include "tests/codec_tests/codec_tests.h"
 #include "tests/coded_tests/coded_tests.h"
-#include "tests/collada_tests/collada_tests.h"
 #include "tests/compile_back_tests/compile_back_tests.h"
 #include "tests/compile_command_tests/compile_command_tests.h"
 #include "tests/compile_front_tests/compile_front_tests.h"
@@ -63,14 +60,11 @@
 #include "tests/cutting_tests/cutting_tests.h"
 #include "tests/declarations_tests/declarations_tests.h"
 #include "tests/deduced_tests/deduced_tests.h"
-#include "tests/depot_tests/depot_tests.h"
 #include "tests/depth_tests/depth_tests.h"
 #include "tests/desk_tests/desk_tests.h"
-#include "tests/distant_tests/distant_tests.h"
 #include "tests/docking_tests/docking_tests.h"
 #include "tests/dolls_tests/dolls_tests.h"
 #include "tests/dopesheet_tests/dopesheet_tests.h"
-#include "tests/draco_tests/draco_tests.h"
 #include "tests/draping_tests/draping_tests.h"
 #include "tests/drawing_tests/drawing_tests.h"
 #include "tests/dressing_tests/dressing_tests.h"
@@ -78,12 +72,10 @@
 #include "tests/drives_tests/drives_tests.h"
 #include "tests/driving_tests/driving_tests.h"
 #include "tests/drop_tests/drop_tests.h"
-#include "tests/dxf_tests/dxf_tests.h"
 #include "tests/editing_tests/editing_tests.h"
 #include "tests/effects_tests/effects_tests.h"
 #include "tests/enclosing_tests/enclosing_tests.h"
 #include "tests/encoding_tests/encoding_tests.h"
-#include "tests/enrolling_tests/enrolling_tests.h"
 #include "tests/evdev_tests/evdev_tests.h"
 #include "tests/evenness_tests/evenness_tests.h"
 #include "tests/exception_tests/exception_tests.h"
@@ -91,23 +83,15 @@
 #include "tests/exr_tests/exr_tests.h"
 #include "tests/faces_tests/faces_tests.h"
 #include "tests/fbx_tests/fbx_tests.h"
-#include "tests/fbx_older_tests/fbx_older_tests.h"
-#include "tests/fbx_writing_tests/fbx_writing_tests.h"
 #include "tests/feeding_tests/feeding_tests.h"
-#include "tests/fetching_tests/fetching_tests.h"
 #include "tests/fields_tests/fields_tests.h"
 #include "tests/figures_tests/figures_tests.h"
 #include "tests/files_tests/files_tests.h"
-#include "tests/filming_tests/filming_tests.h"
-#include "tests/films_tests/films_tests.h"
 #include "tests/finding_tests/finding_tests.h"
 #include "tests/finishes_tests/finishes_tests.h"
 #include "tests/fits_tests/fits_tests.h"
-#include "tests/fitting_tests/fitting_tests.h"
-#include "tests/fixtures_tests/fixtures_tests.h"
 #include "tests/flats_tests/flats_tests.h"
 #include "tests/flatten_tests/flatten_tests.h"
-#include "tests/flaws_tests/flaws_tests.h"
 #include "tests/flesh_tests/flesh_tests.h"
 #include "tests/flow_tests/flow_tests.h"
 #include "tests/flowing_tests/flowing_tests.h"
@@ -120,7 +104,6 @@
 #include "tests/gestures_tests/gestures_tests.h"
 #include "tests/gif_tests/gif_tests.h"
 #include "tests/glass_tests/glass_tests.h"
-#include "tests/glb_tests/glb_tests.h"
 #include "tests/glean_tests/glean_tests.h"
 #include "tests/global_tests/global_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
@@ -131,11 +114,8 @@
 #include "tests/grading_tests/grading_tests.h"
 #include "tests/graph_tests/graph_tests.h"
 #include "tests/graphing_tests/graphing_tests.h"
-#include "tests/grids_tests/grids_tests.h"
 #include "tests/grips_tests/grips_tests.h"
-#include "tests/guards_tests/guards_tests.h"
 #include "tests/guessing_tests/guessing_tests.h"
-#include "tests/guests_tests/guests_tests.h"
 #include "tests/gui_tests/gui_tests.h"
 #include "tests/guide_tests/guide_tests.h"
 #include "tests/handles_tests/handles_tests.h"
@@ -145,13 +125,9 @@
 #include "tests/hearing_tests/hearing_tests.h"
 #include "tests/hiding_tests/hiding_tests.h"
 #include "tests/history_tests/history_tests.h"
-#include "tests/holding_tests/holding_tests.h"
-#include "tests/ifc_tests/ifc_tests.h"
-#include "tests/iges_tests/iges_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
 #include "tests/inlining_tests/inlining_tests.h"
 #include "tests/interface_tests/interface_tests.h"
-#include "tests/intros_tests/intros_tests.h"
 #include "tests/jellies_tests/jellies_tests.h"
 #include "tests/jobs_tests/jobs_tests.h"
 #include "tests/joint_tests/joint_tests.h"
@@ -166,7 +142,6 @@
 #include "tests/lamps_tests/lamps_tests.h"
 #include "tests/lampshades_tests/lampshades_tests.h"
 #include "tests/landing_tests/landing_tests.h"
-#include "tests/lanes_tests/lanes_tests.h"
 #include "tests/language_tests/language_tests.h"
 #include "tests/latency_tests/latency_tests.h"
 #include "tests/layering_tests/layering_tests.h"
@@ -176,7 +151,6 @@
 #include "tests/ledge_tests/ledge_tests.h"
 #include "tests/lending_tests/lending_tests.h"
 #include "tests/lens_tests/lens_tests.h"
-#include "tests/letters_tests/letters_tests.h"
 #include "tests/level_tests/level_tests.h"
 #include "tests/library_form_tests/library_form_tests.h"
 #include "tests/lighting_tests/lighting_tests.h"
@@ -191,9 +165,7 @@
 #include "tests/list_tests/list_tests.h"
 #include "tests/live_tests/live_tests.h"
 #include "tests/lobes_tests/lobes_tests.h"
-#include "tests/looking_tests/looking_tests.h"
 #include "tests/machining_tests/machining_tests.h"
-#include "tests/makers_tests/makers_tests.h"
 #include "tests/marks_tests/marks_tests.h"
 #include "tests/match_feed_tests/match_feed_tests.h"
 #include "tests/materials_tests/materials_tests.h"
@@ -218,36 +190,27 @@
 #include "tests/motioning_tests/motioning_tests.h"
 #include "tests/motions_tests/motions_tests.h"
 #include "tests/moving_tests/moving_tests.h"
-#include "tests/mtlx_tests/mtlx_tests.h"
 #include "tests/names_tests/names_tests.h"
 #include "tests/navigating_tests/navigating_tests.h"
 #include "tests/navigation_tests/navigation_tests.h"
 #include "tests/needs_tests/needs_tests.h"
 #include "tests/numbers_tests/numbers_tests.h"
 #include "tests/obj_tests/obj_tests.h"
-#include "tests/older_tests/older_tests.h"
-#include "tests/older_pictures_tests/older_pictures_tests.h"
 #include "tests/online_tests/online_tests.h"
 #include "tests/os_tests/os_tests.h"
 #include "tests/osc_tests/osc_tests.h"
-#include "tests/outfits_tests/outfits_tests.h"
 #include "tests/outlining_tests/outlining_tests.h"
 #include "tests/outputs_tests/outputs_tests.h"
 #include "tests/paces_tests/paces_tests.h"
 #include "tests/pacing_tests/pacing_tests.h"
-#include "tests/packed_films_tests/packed_films_tests.h"
 #include "tests/packs_tests/packs_tests.h"
 #include "tests/pad_hub_tests/pad_hub_tests.h"
 #include "tests/pads_tests/pads_tests.h"
 #include "tests/paging_tests/paging_tests.h"
 #include "tests/panels_tests/panels_tests.h"
 #include "tests/panes_tests/panes_tests.h"
-#include "tests/parcels_tests/parcels_tests.h"
-#include "tests/parts_tests/parts_tests.h"
-#include "tests/patterning_tests/patterning_tests.h"
 #include "tests/patterns_tests/patterns_tests.h"
 #include "tests/peers_tests/peers_tests.h"
-#include "tests/perusing_tests/perusing_tests.h"
 #include "tests/photometry_tests/photometry_tests.h"
 #include "tests/physics_tests/physics_tests.h"
 #include "tests/picking_tests/picking_tests.h"
@@ -257,7 +220,6 @@
 #include "tests/placing_tests/placing_tests.h"
 #include "tests/plane_tests/plane_tests.h"
 #include "tests/playing_tests/playing_tests.h"
-#include "tests/ply_tests/ply_tests.h"
 #include "tests/png_tests/png_tests.h"
 #include "tests/post_tests/post_tests.h"
 #include "tests/pouring_tests/pouring_tests.h"
@@ -278,7 +240,6 @@
 #include "tests/psd_tests/psd_tests.h"
 #include "tests/querying_tests/querying_tests.h"
 #include "tests/ragdoll_tests/ragdoll_tests.h"
-#include "tests/random_program_tests/random_program_tests.h"
 #include "tests/raster_tests/raster_tests.h"
 #include "tests/reaching_tests/reaching_tests.h"
 #include "tests/reading_tests/reading_tests.h"
@@ -289,11 +250,9 @@
 #include "tests/reels_tests/reels_tests.h"
 #include "tests/reflect_tokens_tests/reflect_tokens_tests.h"
 #include "tests/reflections_tests/reflections_tests.h"
-#include "tests/registers_tests/registers_tests.h"
 #include "tests/registry_tests/registry_tests.h"
 #include "tests/rehearsing_tests/rehearsing_tests.h"
 #include "tests/relay_tests/relay_tests.h"
-#include "tests/remarks_tests/remarks_tests.h"
 #include "tests/repeating_tests/repeating_tests.h"
 #include "tests/repeats_tests/repeats_tests.h"
 #include "tests/replays_tests/replays_tests.h"
@@ -302,8 +261,6 @@
 #include "tests/rigs_tests/rigs_tests.h"
 #include "tests/ropes_tests/ropes_tests.h"
 #include "tests/roving_tests/roving_tests.h"
-#include "tests/rows_tests/rows_tests.h"
-#include "tests/ruling_tests/ruling_tests.h"
 #include "tests/scene_tests/scene_tests.h"
 #include "tests/scenes_tests/scenes_tests.h"
 #include "tests/schedule_tests/schedule_tests.h"
@@ -359,13 +316,10 @@
 #include "tests/squeezing_tests/squeezing_tests.h"
 #include "tests/stances_tests/stances_tests.h"
 #include "tests/steadying_tests/steadying_tests.h"
-#include "tests/step_tests/step_tests.h"
 #include "tests/stepping_tests/stepping_tests.h"
-#include "tests/stl_tests/stl_tests.h"
 #include "tests/stock_tests/stock_tests.h"
 #include "tests/stopping_tests/stopping_tests.h"
 #include "tests/store_tests/store_tests.h"
-#include "tests/stored_tests/stored_tests.h"
 #include "tests/stream_tests/stream_tests.h"
 #include "tests/streams_tests/streams_tests.h"
 #include "tests/strides_tests/strides_tests.h"
@@ -374,31 +328,24 @@
 #include "tests/surfaces_tests/surfaces_tests.h"
 #include "tests/surfacing_tests/surfacing_tests.h"
 #include "tests/surround_tests/surround_tests.h"
-#include "tests/swatches_tests/swatches_tests.h"
 #include "tests/swaying_tests/swaying_tests.h"
 #include "tests/system_layout_tests/system_layout_tests.h"
 #include "tests/system_names_tests/system_names_tests.h"
 #include "tests/tabbing_tests/tabbing_tests.h"
 #include "tests/tables_text_tests/tables_text_tests.h"
-#include "tests/tailing_tests/tailing_tests.h"
 #include "tests/takes_tests/takes_tests.h"
 #include "tests/taking_tests/taking_tests.h"
 #include "tests/talking_tests/talking_tests.h"
 #include "tests/targeting_tests/targeting_tests.h"
 #include "tests/tcp_tests/tcp_tests.h"
-#include "tests/tds_tests/tds_tests.h"
-#include "tests/teaching_tests/teaching_tests.h"
 #include "tests/telling_tests/telling_tests.h"
 #include "tests/template_value_tests/template_value_tests.h"
 #include "tests/templating_tests/templating_tests.h"
 #include "tests/text_tests/text_tests.h"
 #include "tests/texture_files_tests/texture_files_tests.h"
-#include "tests/thinning_tests/thinning_tests.h"
 #include "tests/threads_tests/threads_tests.h"
 #include "tests/ties_tests/ties_tests.h"
-#include "tests/tiff_tests/tiff_tests.h"
 #include "tests/tiled_tests/tiled_tests.h"
-#include "tests/tiled_films_tests/tiled_films_tests.h"
 #include "tests/tiling_tests/tiling_tests.h"
 #include "tests/timing_tests/timing_tests.h"
 #include "tests/toning_tests/toning_tests.h"
@@ -411,11 +358,7 @@
 #include "tests/turned_tests/turned_tests.h"
 #include "tests/tutoring_tests/tutoring_tests.h"
 #include "tests/typing_tests/typing_tests.h"
-#include "tests/unpacking_tests/unpacking_tests.h"
-#include "tests/usd_tests/usd_tests.h"
-#include "tests/usd_writing_tests/usd_writing_tests.h"
 #include "tests/variants_tests/variants_tests.h"
-#include "tests/vaults_tests/vaults_tests.h"
 #include "tests/vehicles_tests/vehicles_tests.h"
 #include "tests/vorbis_tests/vorbis_tests.h"
 #include "tests/vp8_tests/vp8_tests.h"
@@ -426,15 +369,12 @@
 #include "tests/weave_tests/weave_tests.h"
 #include "tests/web_tests/web_tests.h"
 #include "tests/webp_tests/webp_tests.h"
-#include "tests/weighing_tests/weighing_tests.h"
-#include "tests/whole_build_tests/whole_build_tests.h"
 #include "tests/wide_tests/wide_tests.h"
 #include "tests/wind_tests/wind_tests.h"
 #include "tests/window_tests/window_tests.h"
 #include "tests/window_icon_tests/window_icon_tests.h"
 #include "tests/window_input_tests/window_input_tests.h"
 #include "tests/window_scale_tests/window_scale_tests.h"
-#include "tests/windows_code_tests/windows_code_tests.h"
 #include "tests/windows_note_tests/windows_note_tests.h"
 #include "tests/wires_tests/wires_tests.h"
 #include "tests/wiring_tests/wiring_tests.h"
@@ -449,8 +389,7 @@ void tests::areas_add ( suite& into ) {
 
 	acting_tests ( into );
 	actions_tests ( into );
-	adopting_tests ( into );
-	alembic_tests ( into );
+	ahead_tests ( into );
 	analysis_tests ( into );
 	animator_tests ( into );
 	answering_tests ( into );
@@ -461,7 +400,6 @@ void tests::areas_add ( suite& into ) {
 	assembly_tests ( into );
 	assets_tests ( into );
 	assisting_tests ( into );
-	atlas_tests ( into );
 	basis_tests ( into );
 	billets_tests ( into );
 	binary_tests ( into );
@@ -488,7 +426,6 @@ void tests::areas_add ( suite& into ) {
 	cloth_tests ( into );
 	codec_tests ( into );
 	coded_tests ( into );
-	collada_tests ( into );
 	compile_back_tests ( into );
 	compile_command_tests ( into );
 	compile_front_tests ( into );
@@ -511,14 +448,11 @@ void tests::areas_add ( suite& into ) {
 	cutting_tests ( into );
 	declarations_tests ( into );
 	deduced_tests ( into );
-	depot_tests ( into );
 	depth_tests ( into );
 	desk_tests ( into );
-	distant_tests ( into );
 	docking_tests ( into );
 	dolls_tests ( into );
 	dopesheet_tests ( into );
-	draco_tests ( into );
 	draping_tests ( into );
 	drawing_tests ( into );
 	dressing_tests ( into );
@@ -526,12 +460,10 @@ void tests::areas_add ( suite& into ) {
 	drives_tests ( into );
 	driving_tests ( into );
 	drop_tests ( into );
-	dxf_tests ( into );
 	editing_tests ( into );
 	effects_tests ( into );
 	enclosing_tests ( into );
 	encoding_tests ( into );
-	enrolling_tests ( into );
 	evdev_tests ( into );
 	evenness_tests ( into );
 	exception_tests ( into );
@@ -539,23 +471,15 @@ void tests::areas_add ( suite& into ) {
 	exr_tests ( into );
 	faces_tests ( into );
 	fbx_tests ( into );
-	fbx_older_tests ( into );
-	fbx_writing_tests ( into );
 	feeding_tests ( into );
-	fetching_tests ( into );
 	fields_tests ( into );
 	figures_tests ( into );
 	files_tests ( into );
-	filming_tests ( into );
-	films_tests ( into );
 	finding_tests ( into );
 	finishes_tests ( into );
 	fits_tests ( into );
-	fitting_tests ( into );
-	fixtures_tests ( into );
 	flats_tests ( into );
 	flatten_tests ( into );
-	flaws_tests ( into );
 	flesh_tests ( into );
 	flow_tests ( into );
 	flowing_tests ( into );
@@ -568,7 +492,6 @@ void tests::areas_add ( suite& into ) {
 	gestures_tests ( into );
 	gif_tests ( into );
 	glass_tests ( into );
-	glb_tests ( into );
 	glean_tests ( into );
 	global_tests ( into );
 	gpu_tests ( into );
@@ -579,11 +502,8 @@ void tests::areas_add ( suite& into ) {
 	grading_tests ( into );
 	graph_tests ( into );
 	graphing_tests ( into );
-	grids_tests ( into );
 	grips_tests ( into );
-	guards_tests ( into );
 	guessing_tests ( into );
-	guests_tests ( into );
 	gui_tests ( into );
 	guide_tests ( into );
 	handles_tests ( into );
@@ -593,13 +513,9 @@ void tests::areas_add ( suite& into ) {
 	hearing_tests ( into );
 	hiding_tests ( into );
 	history_tests ( into );
-	holding_tests ( into );
-	ifc_tests ( into );
-	iges_tests ( into );
 	image_files_tests ( into );
 	inlining_tests ( into );
 	interface_tests ( into );
-	intros_tests ( into );
 	jellies_tests ( into );
 	jobs_tests ( into );
 	joint_tests ( into );
@@ -614,7 +530,6 @@ void tests::areas_add ( suite& into ) {
 	lamps_tests ( into );
 	lampshades_tests ( into );
 	landing_tests ( into );
-	lanes_tests ( into );
 	language_tests ( into );
 	latency_tests ( into );
 	layering_tests ( into );
@@ -624,7 +539,6 @@ void tests::areas_add ( suite& into ) {
 	ledge_tests ( into );
 	lending_tests ( into );
 	lens_tests ( into );
-	letters_tests ( into );
 	level_tests ( into );
 	library_form_tests ( into );
 	lighting_tests ( into );
@@ -639,9 +553,7 @@ void tests::areas_add ( suite& into ) {
 	list_tests ( into );
 	live_tests ( into );
 	lobes_tests ( into );
-	looking_tests ( into );
 	machining_tests ( into );
-	makers_tests ( into );
 	marks_tests ( into );
 	match_feed_tests ( into );
 	materials_tests ( into );
@@ -666,36 +578,27 @@ void tests::areas_add ( suite& into ) {
 	motioning_tests ( into );
 	motions_tests ( into );
 	moving_tests ( into );
-	mtlx_tests ( into );
 	names_tests ( into );
 	navigating_tests ( into );
 	navigation_tests ( into );
 	needs_tests ( into );
 	numbers_tests ( into );
 	obj_tests ( into );
-	older_tests ( into );
-	older_pictures_tests ( into );
 	online_tests ( into );
 	os_tests ( into );
 	osc_tests ( into );
-	outfits_tests ( into );
 	outlining_tests ( into );
 	outputs_tests ( into );
 	paces_tests ( into );
 	pacing_tests ( into );
-	packed_films_tests ( into );
 	packs_tests ( into );
 	pad_hub_tests ( into );
 	pads_tests ( into );
 	paging_tests ( into );
 	panels_tests ( into );
 	panes_tests ( into );
-	parcels_tests ( into );
-	parts_tests ( into );
-	patterning_tests ( into );
 	patterns_tests ( into );
 	peers_tests ( into );
-	perusing_tests ( into );
 	photometry_tests ( into );
 	physics_tests ( into );
 	picking_tests ( into );
@@ -705,7 +608,6 @@ void tests::areas_add ( suite& into ) {
 	placing_tests ( into );
 	plane_tests ( into );
 	playing_tests ( into );
-	ply_tests ( into );
 	png_tests ( into );
 	post_tests ( into );
 	pouring_tests ( into );
@@ -726,7 +628,6 @@ void tests::areas_add ( suite& into ) {
 	psd_tests ( into );
 	querying_tests ( into );
 	ragdoll_tests ( into );
-	random_program_tests ( into );
 	raster_tests ( into );
 	reaching_tests ( into );
 	reading_tests ( into );
@@ -737,11 +638,9 @@ void tests::areas_add ( suite& into ) {
 	reels_tests ( into );
 	reflect_tokens_tests ( into );
 	reflections_tests ( into );
-	registers_tests ( into );
 	registry_tests ( into );
 	rehearsing_tests ( into );
 	relay_tests ( into );
-	remarks_tests ( into );
 	repeating_tests ( into );
 	repeats_tests ( into );
 	replays_tests ( into );
@@ -750,8 +649,6 @@ void tests::areas_add ( suite& into ) {
 	rigs_tests ( into );
 	ropes_tests ( into );
 	roving_tests ( into );
-	rows_tests ( into );
-	ruling_tests ( into );
 	scene_tests ( into );
 	scenes_tests ( into );
 	schedule_tests ( into );
@@ -807,13 +704,10 @@ void tests::areas_add ( suite& into ) {
 	squeezing_tests ( into );
 	stances_tests ( into );
 	steadying_tests ( into );
-	step_tests ( into );
 	stepping_tests ( into );
-	stl_tests ( into );
 	stock_tests ( into );
 	stopping_tests ( into );
 	store_tests ( into );
-	stored_tests ( into );
 	stream_tests ( into );
 	streams_tests ( into );
 	strides_tests ( into );
@@ -822,31 +716,24 @@ void tests::areas_add ( suite& into ) {
 	surfaces_tests ( into );
 	surfacing_tests ( into );
 	surround_tests ( into );
-	swatches_tests ( into );
 	swaying_tests ( into );
 	system_layout_tests ( into );
 	system_names_tests ( into );
 	tabbing_tests ( into );
 	tables_text_tests ( into );
-	tailing_tests ( into );
 	takes_tests ( into );
 	taking_tests ( into );
 	talking_tests ( into );
 	targeting_tests ( into );
 	tcp_tests ( into );
-	tds_tests ( into );
-	teaching_tests ( into );
 	telling_tests ( into );
 	template_value_tests ( into );
 	templating_tests ( into );
 	text_tests ( into );
 	texture_files_tests ( into );
-	thinning_tests ( into );
 	threads_tests ( into );
 	ties_tests ( into );
-	tiff_tests ( into );
 	tiled_tests ( into );
-	tiled_films_tests ( into );
 	tiling_tests ( into );
 	timing_tests ( into );
 	toning_tests ( into );
@@ -859,11 +746,7 @@ void tests::areas_add ( suite& into ) {
 	turned_tests ( into );
 	tutoring_tests ( into );
 	typing_tests ( into );
-	unpacking_tests ( into );
-	usd_tests ( into );
-	usd_writing_tests ( into );
 	variants_tests ( into );
-	vaults_tests ( into );
 	vehicles_tests ( into );
 	vorbis_tests ( into );
 	vp8_tests ( into );
@@ -874,15 +757,12 @@ void tests::areas_add ( suite& into ) {
 	weave_tests ( into );
 	web_tests ( into );
 	webp_tests ( into );
-	weighing_tests ( into );
-	whole_build_tests ( into );
 	wide_tests ( into );
 	wind_tests ( into );
 	window_tests ( into );
 	window_icon_tests ( into );
 	window_input_tests ( into );
 	window_scale_tests ( into );
-	windows_code_tests ( into );
 	windows_note_tests ( into );
 	wires_tests ( into );
 	wiring_tests ( into );

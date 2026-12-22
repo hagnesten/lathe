@@ -58,7 +58,8 @@ bool net::mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, 
 	uint64_t acked = reader.varint ( );
 	float load = static_cast < float > ( reader.u8 ( ) ) / MESSAGES_LOAD_ONE;
 	uint32_t answers = of.catalog.guessing ? reader.u16 ( ) : 0;
-	uint32_t count = reader.u16 ( );
+	uint32_t told = reader.u16 ( );
+	uint32_t count = told & ~MESSAGES_TOLD_ALL;
 
 	if ( reader.failed || snapshot == 0 || snapshot > 0xFFFFFFFFull || acked > 0xFFFFFFFFull ) {
 
@@ -131,6 +132,7 @@ bool net::mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, 
 		of.input_ack = static_cast < uint32_t > ( acked );
 		of.answers = static_cast < uint16_t > ( answers );
 		of.server_load = load;
+		of.told_all = ( told & MESSAGES_TOLD_ALL ) != 0;
 
 	}
 
@@ -143,7 +145,7 @@ bool net::mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, 
 
 		mirror_keep ( *known, number, one.state );
 
-		if ( known->spawned && of.apply && number > known->applied && ( of.slot < 0 || known->owner != of.slot ) ) {
+		if ( known->spawned && !known->ahead && of.apply && number > known->applied && ( of.slot < 0 || known->owner != of.slot ) ) {
 
 			lent_state held;
 			bool lent = of.slot >= 0 && lending_slot ( in, known->local ) == of.slot;
@@ -205,6 +207,7 @@ bool net::mirror_spawn ( mirror& of, world::world& in, const uint8_t* bytes, int
 	known->spawned = true;
 	known->owner = owner;
 	known->applied = 0;
+	known->ahead = false;
 	ids_set ( of.ids, made, net );
 
 	uint8_t* cell = of.catalog.net_entity >= 0 ? world::world_has ( in, made, of.catalog.net_entity ) ? world::world_write ( in, made, of.catalog.net_entity ) : world::world_add ( in, made, of.catalog.net_entity ) : nullptr;
@@ -216,11 +219,7 @@ bool net::mirror_spawn ( mirror& of, world::world& in, const uint8_t* bytes, int
 
 	}
 
-	const published_state* newest = nullptr;
-
-	for ( const published_state& kept : known->received )
-		if ( !newest || kept.snapshot > newest->snapshot )
-			newest = &kept;
+	const published_state* newest = mirror_newest ( *known );
 
 	if ( newest && of.apply ) {
 
@@ -363,6 +362,18 @@ const net::entity_state* net::mirror_state_of ( const mirrored& one, uint32_t sn
 			return &kept.state;
 
 	return nullptr;
+
+}
+
+const net::published_state* net::mirror_newest ( const mirrored& one ) {
+
+	const published_state* newest = nullptr;
+
+	for ( const published_state& kept : one.received )
+		if ( !newest || kept.snapshot > newest->snapshot )
+			newest = &kept;
+
+	return newest;
 
 }
 

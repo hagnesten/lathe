@@ -1,4 +1,5 @@
 #include "net/sessions/server_side/server_side.h"
+#include "net/prediction/ahead/ahead.h"
 #include "net/sessions/ticking/ticking.h"
 #include "net/replication/messages/messages.h"
 #include "play/probing/probing.h"
@@ -124,6 +125,7 @@ bool net::server_side_tick ( server_side& of, int64_t now ) {
 
 	rewind_record ( of.history, *of.in, of.tick );
 	server_side_lend ( of );
+	ahead_tell ( *of.in );
 	server_side_replicate ( of, now );
 	server_side_heir ( of, now );
 	endpoint_update ( of.link, now );

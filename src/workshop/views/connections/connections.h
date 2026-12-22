@@ -3,7 +3,7 @@
 #include "stock/strings/text/text.h"
 #include "workshop/shell/shell.h"
 
-#define CONNECTIONS_CELLS 12
+#define CONNECTIONS_CELLS 13
 #define CONNECTIONS_KEY_LETTERS 16
 
 namespace workshop {

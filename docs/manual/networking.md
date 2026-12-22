@@ -221,6 +221,28 @@ That player's game then moves the entity with its own systems and physics, and s
 
 The tests `a_lent_crate_goes_where_its_player_moves_it`, `a_loan_ends_when_its_player_goes_too_fast`, `nobody_moves_what_is_not_lent_to_them` and `a_loan_ends_with_its_players_connection` cover it at 40 ms each way with 2% loss.
 
+### Bodies that players push
+
+Crates, balls and doors that anyone may push or shoot at belong to nobody, so they cannot be lent. Give each `net_ahead` beside `net_entity`; **Entity > Pushed by players at once** (`ahead_add id=@... reach=8`) adds both:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `reach` | 8 | how near a player has to be, in meters, for that player's own computer to move it |
+| `velocity`, `angular_velocity`, `asleep` | | how the body moves, set every tick from its body and sent with it |
+
+Within reach the body is [predicted](#prediction) with the player's own entity: it moves in the same tick as the push, on the tick the player is on, and touches the player and the other bodies near it as it will on the server. The server still decides. When a snapshot shows that one of them was elsewhere, all of them and the player go back to that tick together and the ticks since then are run again; the picture closes the gap as it does for the player's own entity, in place and in rotation. Out of reach a body is drawn between snapshots like everything else. It goes over from one to the other without a jump, closing half the gap every 250 ms, and only leaves at a quarter more than `reach`, so that one at the edge does not change back and forth.
+
+- It works for 2D and 3D bodies.
+- Give it to the player's own entity too, with a `walker` or a body, so that its speed is put right with its place.
+- Every body a crate leans on should have it too. One without it stands where the server had it a moment ago.
+- What another player pushes is guessed from the last the server said of both, so it is put right more often.
+- Going back runs the whole tick again. The more often bodies are put right, the more it costs the player's computer, so keep `reach` to what a player can touch.
+- For a shot with a seer, such a body is not taken [back in time](#lag-compensation) while the shooter is within reach: the shooter saw it where it is.
+
+![Player 1 walks through a stack of crates at 100 ms each way: both players see it fall at once, and each has 7 bodies ahead](../media/network-ahead.png)
+
+In the scene view a selected body shows its `reach` as circles around it. The Connections page of the Network view counts the bodies each player has ahead. The tests `ahead_a_pushed_crate_moves_with_its_player`, `ahead_a_crate_left_behind_goes_back_to_the_server`, `ahead_a_pushed_stack_falls_alike_for_all` and `ahead_shots_meet_it_where_the_player_saw_it` cover it at 100 ms each way with 2% loss.
+
 ### Marking moments in a recording
 
 A system on the tick can mark what just happened, so a recording can be watched for its kills or its won rounds alone:
@@ -758,7 +780,7 @@ Click a tick to see every field of it that differed, with what was guessed, what
 
 ### The connections
 
-The Network view's Connections page has a line for each player: round trip, loss, bytes a second each way, how far behind it [draws the others](#interpolation), corrections, how many entities are [lent](#lending-an-entity-to-a-player) to it, how many of its presses the server left out for breaking an action's `wait` or `alone`, how often its [timing was reported](#input), its [rights](#what-a-player-may-do), and how the connection is encrypted with the first 16 digits of the key the server proved.
+The Network view's Connections page has a line for each player: round trip, loss, bytes a second each way, how far behind it [draws the others](#interpolation), corrections, how many entities are [lent](#lending-an-entity-to-a-player) to it, how many bodies it has [ahead](#bodies-that-players-push), how many of its presses the server left out for breaking an action's `wait` or `alone`, how often its [timing was reported](#input), its [rights](#what-a-player-may-do), and how the connection is encrypted with the first 16 digits of the key the server proved.
 
 ![The Connections page while four players play](../media/network-connections.png)
 

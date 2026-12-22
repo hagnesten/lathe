@@ -9,6 +9,7 @@
 #include "play/pour_looks/pour_looks.h"
 #include "play/rope_looks/rope_looks.h"
 #include "play/zone_lines/zone_lines.h"
+#include "play/reach_lines/reach_lines.h"
 #include "play/enclosure_lines/enclosure_lines.h"
 #include "play/vehicle_lines/vehicle_lines.h"
 #include "play/surface_lines/surface_lines.h"
@@ -114,6 +115,7 @@ void workshop::views_space_collider ( world::world& in, world::entity one, const
 	draw ( play::flatten_lines ( in, one, outline ), flat );
 	draw ( play::joint_lines ( in, one, false, outline ), acting );
 	draw ( play::zone_lines ( in, one, false, outline ), acting );
+	draw ( play::reach_lines ( in, one, false, outline ), acting );
 	draw ( play::enclosure_lines ( in, one, false, outline ), acting );
 	draw ( play::surface_lines ( in, one, false, outline ), acting );
 	draw ( play::rope_looks_lines ( in, one, false, outline ), solid );

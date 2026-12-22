@@ -7,6 +7,7 @@
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/store/store.h"
 #include "workshop/journal/journal.h"
+#include "workshop/rigging/rigging.h"
 #include "graphics/solids/solids.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/math/scalar/scalar.h"
@@ -159,6 +160,19 @@ void workshop::equipping_register ( action_registry& registry ) {
 			.arguments = {
 				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a pool that fills a box, a spout that pours, or a meter that measures how much is inside it", .fallback = "pool", .choices = "pool spout meter" },
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "For a pool, the box to turn into liquid; for a spout or a meter, the liquid it belongs to, as @id", .fallback = "none" }
+			}
+		},
+		{
+			.name = "ahead_add",
+			.title = "Let players push it at once",
+			.description = "In a networked game, lets the computers of players near an entity move its body in the same tick they push it, and put it right when the server says otherwise. It gives the entity a net_entity too, so the server sends it. It is one step.",
+			.menu = "Entity/Pushed by players at once",
+			.keywords = "network multiplayer online physics predict crate ball push replicate client",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = equipping_ahead,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity, as @id", .required = true },
+				{ .name = "reach", .kind = argument_kind::NUMBER, .tip = "How near a player has to be, in meters", .fallback = "8", .least = 0.0, .most = 1000.0 }
 			}
 		},
 		{
@@ -752,6 +766,38 @@ bool workshop::equipping_cloth ( action_context& at, const action_values& given,
 	out.message = stock::text ( "hold it at more places with entities that carry a soft_pin_3d" );
 
 	return true;
+
+}
+
+bool workshop::equipping_ahead ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+
+	if ( !one.valid ( ) ) {
+
+		out.message = stock::text ( "there is no entity with that id in the document" );
+
+		return false;
+
+	}
+
+	if ( !world::world_has ( in, one, in.types.rigid_body_3d ) && !world::world_has ( in, one, in.types.rigid_body_2d ) && !world::world_has ( in, one, in.types.walker ) ) {
+
+		out.message = stock::text ( "the entity has no physics body and is no walker, so nobody can push it" );
+
+		return false;
+
+	}
+
+	bool fine = world::world_has ( in, one, in.types.net_entity ) || journal_add ( *at.doc, id, "net_entity" );
+
+	fine = fine && journal_set ( *at.doc, id, "net_ahead.reach", stock::writer ( ).real ( rigging_number ( given, "reach", 8.0 ) ).get ( ) );
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( "players within the circles push it at once" );
+
+	return fine;
 
 }
 

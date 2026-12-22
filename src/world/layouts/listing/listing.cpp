@@ -118,6 +118,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::guess_answer, guess_answer, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::net_sight, net_sight ),
 	ROWS_TYPE ( lathe::net_wall, net_wall ),
+	ROWS_TYPE ( lathe::net_ahead, net_ahead, .replicated = true ),
 	ROWS_TYPE ( lathe::net_lent, net_lent, .replicated = true ),
 	ROWS_TYPE ( lathe::net_away, net_away, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::net_odd, net_odd, .role = type_role::EVENT ),

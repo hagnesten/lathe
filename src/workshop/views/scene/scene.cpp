@@ -3,6 +3,7 @@
 #include "play/joint_lines/joint_lines.h"
 #include "play/rope_looks/rope_looks.h"
 #include "play/zone_lines/zone_lines.h"
+#include "play/reach_lines/reach_lines.h"
 #include "play/enclosure_lines/enclosure_lines.h"
 #include "play/surface_lines/surface_lines.h"
 #include "play/moving_lines/moving_lines.h"
@@ -540,12 +541,12 @@ void workshop::views_scene_ropes ( const shell& made, const world::world& in, gr
 
 void workshop::views_scene_collider ( const shell& made, world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
 
-	const float colors [ 7 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f } };
+	const float colors [ 8 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f } };
 	stock::list < stock::vector3d > outline;
 
-	for ( int32_t pass = 0; pass < 7; pass++ ) {
+	for ( int32_t pass = 0; pass < 8; pass++ ) {
 
-		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::joint_lines ( in, one, true, outline ) : pass == 2 ? play::zone_lines ( in, one, true, outline ) : pass == 3 ? play::surface_lines ( in, one, true, outline ) : pass == 4 ? play::rope_looks_lines ( in, one, true, outline ) : pass == 5 ? play::moving_lines ( in, one, outline ) : play::enclosure_lines ( in, one, true, outline ) ) )
+		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::joint_lines ( in, one, true, outline ) : pass == 2 ? play::zone_lines ( in, one, true, outline ) : pass == 3 ? play::surface_lines ( in, one, true, outline ) : pass == 4 ? play::rope_looks_lines ( in, one, true, outline ) : pass == 5 ? play::moving_lines ( in, one, outline ) : pass == 6 ? play::enclosure_lines ( in, one, true, outline ) : play::reach_lines ( in, one, true, outline ) ) )
 			continue;
 
 		for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {

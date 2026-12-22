@@ -447,13 +447,8 @@ void net::client_side_snapshot ( client_side& of ) {
 
 	for ( const decoded& one : of.replicas.scratch ) {
 
-		if ( owned.valid ( ) && one.net == of.owned_net ) {
-
-			client_side_reconcile ( of, tick, one.state );
-
+		if ( owned.valid ( ) && one.net == of.owned_net )
 			continue;
-
-		}
 
 		pose_sample pose;
 
@@ -481,11 +476,68 @@ void net::client_side_snapshot ( client_side& of ) {
 
 	}
 
+	if ( of.in->types.net_ahead >= 0 ) {
+
+		ahead_look ( of );
+		ahead_choose ( of );
+
+	}
+
+	client_side_answer ( of, tick );
+
+	ahead_finish ( of );
+
 	if ( !client_side_steer ( of, tick, static_cast < int64_t > ( of.replicas.input_ack ) ) )
 		return;
 
 	for ( predicted& one : of.history )
 		one.tick = -1;
+
+	for ( ahead_body& one : of.ahead.bodies )
+		for ( ahead_state& kept : one.history )
+			kept.tick = -1;
+
+}
+
+void net::client_side_keep ( client_side& of, world::entity owned, int64_t tick ) {
+
+	ahead_keep ( of, tick );
+
+	if ( !owned.valid ( ) || !world::entities_alive ( of.in->entities, owned ) )
+		return;
+
+	predicted& kept = of.history [ static_cast < int32_t > ( tick % CLIENT_SIDE_PREDICTED ) ];
+
+	kept.tick = tick;
+	ahead_tell_one ( *of.in, owned );
+	state_read ( *of.in, of.replicas.catalog, owned, of.replicas.ids, kept.state );
+	kept.acting = play::character_work ( );
+	play::characters_work_read ( *of.in, owned, kept.acting );
+	ahead_motion_read ( *of.in, owned, kept.motion );
+
+}
+
+void net::client_side_answer ( client_side& of, int64_t tick ) {
+
+	const predicted& kept = of.history [ static_cast < int32_t > ( tick % CLIENT_SIDE_PREDICTED ) ];
+	entity_state truth;
+
+	for ( const decoded& one : of.replicas.scratch ) {
+
+		if ( !of.owned.valid ( ) || one.net != of.owned_net )
+			continue;
+
+		client_side_reconcile ( of, tick, one.state );
+
+		return;
+
+	}
+
+	if ( !of.owned.valid ( ) || of.ahead.bodies.empty ( ) || kept.tick != tick )
+		return;
+
+	truth = kept.state;
+	client_side_reconcile ( of, tick, truth );
 
 }
 
@@ -578,17 +630,7 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 
 	}
 
-	if ( owned.valid ( ) && world::entities_alive ( of.in->entities, owned ) ) {
-
-		predicted& kept = of.history [ static_cast < int32_t > ( of.tick % CLIENT_SIDE_PREDICTED ) ];
-
-		kept.tick = of.tick;
-		state_read ( *of.in, of.replicas.catalog, owned, of.replicas.ids, kept.state );
-		kept.acting = play::character_work ( );
-		play::characters_work_read ( *of.in, owned, kept.acting );
-
-	}
-
+	client_side_keep ( of, owned, of.tick );
 	of.snapshot_age++;
 
 	of.behind += stock::clamp ( client_side_wanted ( of ) - of.behind, -CLIENT_SIDE_EASE, CLIENT_SIDE_EASE );
@@ -606,6 +648,8 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 
 	for ( int32_t i = 0; i < 3; i++ )
 		of.offset [ i ] *= left;
+
+	ahead_settle ( of );
 
 	return true;
 
@@ -646,12 +690,16 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 
 	tracing_add ( of.traced, of.replicas.catalog, tick, kept.tick == tick ? &kept.state : nullptr, truth, alike, of.settings.close );
 
-	if ( kept.tick == tick && alike && state_close ( of.replicas.catalog, kept.state, truth, of.settings.close ) )
+	bool right = kept.tick == tick && alike && state_close ( of.replicas.catalog, kept.state, truth, of.settings.close );
+
+	if ( right && ahead_right ( of, tick ) )
 		return;
 
 	if ( tick >= of.tick ) {
 
+		ahead_put ( of, tick );
 		state_write ( *of.in, of.replicas.catalog, owned, truth, of.replicas.ids );
+		ahead_hear ( *of.in, owned );
 
 		if ( acts )
 			play::characters_work_state ( *of.in, acting );
@@ -659,6 +707,7 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 		kept.tick = tick;
 		kept.state = truth;
 		kept.acting = acting;
+		ahead_motion_read ( *of.in, owned, kept.motion );
 
 		return;
 
@@ -675,7 +724,13 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 	world::snapshot saved;
 
 	world::snapshot_take ( *of.in, saved );
+	ahead_put ( of, tick );
 	state_write ( *of.in, of.replicas.catalog, owned, truth, of.replicas.ids );
+
+	if ( kept.tick == tick )
+		ahead_motion_write ( *of.in, owned, kept.motion );
+
+	ahead_hear ( *of.in, owned );
 
 	if ( acts )
 		play::characters_work_state ( *of.in, acting );
@@ -700,12 +755,7 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 		if ( !ticking_run ( *of.in, *of.plan, of.jobs, t, &of.replicas.catalog ) )
 			break;
 
-		predicted& again = of.history [ static_cast < int32_t > ( t % CLIENT_SIDE_PREDICTED ) ];
-
-		again.tick = t;
-		state_read ( *of.in, of.replicas.catalog, owned, of.replicas.ids, again.state );
-		again.acting = play::character_work ( );
-		play::characters_work_read ( *of.in, owned, again.acting );
+		client_side_keep ( of, owned, t );
 
 	}
 
@@ -715,11 +765,15 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 		*of.rerunning = false;
 
 	entity_state result;
+	ahead_motion motion;
 
 	state_read ( *of.in, of.replicas.catalog, owned, of.replicas.ids, result );
 	acts = play::characters_work_read ( *of.in, owned, acting );
+	ahead_motion_read ( *of.in, owned, motion );
 	world::snapshot_restore ( *of.in, saved );
+	ahead_take ( of );
 	state_write ( *of.in, of.replicas.catalog, owned, result, of.replicas.ids );
+	ahead_motion_write ( *of.in, owned, motion );
 
 	if ( acts )
 		play::characters_work_state ( *of.in, acting );
@@ -736,8 +790,13 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 	}
 
 	size = stock::sqrt ( size );
+
+	if ( right )
+		of.ahead.corrections++;
+	else
+		of.corrections++;
+
 	of.correction_last = size;
-	of.corrections++;
 
 	if ( of.traced.on ) {
 
@@ -828,7 +887,7 @@ void net::client_side_seen ( const client_side& of, double time, stock::list < w
 
 		pose_sample pose;
 
-		if ( one.net == 0 || !one.spawned || one.owner == of.slot || lending_slot ( in, one.local ) == of.slot || !world::entities_alive ( in.entities, one.local ) || !interpolator_sample ( of.poses, one.net, time, pose ) )
+		if ( one.net == 0 || !one.spawned || one.ahead || one.owner == of.slot || lending_slot ( in, one.local ) == of.slot || !world::entities_alive ( in.entities, one.local ) || !interpolator_sample ( of.poses, one.net, time, pose ) )
 			continue;
 
 		world::moved_transform made;
@@ -1073,6 +1132,9 @@ void net::client_side_view_begin ( client_side& of, double part ) {
 
 	double left = client_side_settled ( of, part );
 	double place [ 3 ] = { };
+
+	ahead_draw ( of, part );
+
 	world::entity owned = client_side_owned ( of );
 	rewind_saved kept;
 
@@ -1092,6 +1154,7 @@ void net::client_side_view_begin ( client_side& of, double part ) {
 
 void net::client_side_view_end ( client_side& of ) {
 
+	ahead_draw_end ( of );
 	rewind_restore ( *of.in, of.drawn );
 	of.drawn.clear ( );
 

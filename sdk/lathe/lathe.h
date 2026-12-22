@@ -2808,6 +2808,16 @@ namespace lathe {
 
 	};
 
+	struct net_ahead {
+
+		float reach = 8.0f;
+		vector3 velocity;
+		vector3 angular_velocity;
+		bool asleep = false;
+		bool spare [ 3 ] = { };
+
+	};
+
 	struct net_lent {
 
 		int32_t slot = -1;

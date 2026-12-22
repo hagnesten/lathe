@@ -91,6 +91,17 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::net_ahead > [ ] = {
+
+		ROWS_FIELD ( lathe::net_ahead, reach, .least = 0.0, .most = 1000.0, .tip = "While a player is within this many meters, that player's own computer moves it at once and is put right by the server" ),
+		ROWS_FIELD ( lathe::net_ahead, velocity, .step = 0.001f, .tip = "Set each tick from the body, for the players who move it at once" ),
+		ROWS_FIELD ( lathe::net_ahead, angular_velocity, .step = 0.001f, .tip = "Set each tick from the body, for the players who move it at once" ),
+		ROWS_FIELD ( lathe::net_ahead, asleep, .tip = "Set each tick from the body, for the players who move it at once" ),
+		ROWS_FIELD ( lathe::net_ahead, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::net_lent > [ ] = {
 
 		ROWS_FIELD ( lathe::net_lent, slot, .tip = "The player whose computer moves it; -1 is the server" ),

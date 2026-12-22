@@ -506,8 +506,10 @@ int32_t net::publisher_write ( publisher& of, int32_t slot, int64_t server_tick,
 	}
 
 	out.finish ( );
-	out.bytes [ count_at ] = static_cast < uint8_t > ( record.included.count ( ) );
-	out.bytes [ count_at + 1 ] = static_cast < uint8_t > ( record.included.count ( ) >> 8 );
+	uint32_t told = static_cast < uint32_t > ( record.included.count ( ) ) | ( record.included.count ( ) == of.order.count ( ) ? MESSAGES_TOLD_ALL : 0u );
+
+	out.bytes [ count_at ] = static_cast < uint8_t > ( told );
+	out.bytes [ count_at + 1 ] = static_cast < uint8_t > ( told >> 8 );
 	seen.last_bytes = out.bytes.count ( );
 	seen.last_entities = record.included.count ( );
 	seen.last_waiting = of.order.count ( ) - record.included.count ( );
