@@ -1,19 +1,5 @@
 #include "stock/codecs/hex/hex.h"
-
-int32_t stock::hex_value ( char letter ) {
-
-	if ( letter >= '0' && letter <= '9' )
-		return letter - '0';
-
-	if ( letter >= 'a' && letter <= 'f' )
-		return letter - 'a' + 10;
-
-	if ( letter >= 'A' && letter <= 'F' )
-		return letter - 'A' + 10;
-
-	return -1;
-
-}
+#include "stock/numbers/parsing/parsing.h"
 
 stock::text stock::hex_write ( const void* data, int64_t size, bool capitals ) {
 
@@ -47,8 +33,8 @@ bool stock::hex_read ( const char* letters, int32_t amount, list < uint8_t >& ou
 
 	for ( int32_t at = 0; at < amount; at += 2 ) {
 
-		int32_t high = hex_value ( letters [ at ] );
-		int32_t low = hex_value ( letters [ at + 1 ] );
+		int32_t high = scan_hex_digit ( letters [ at ] );
+		int32_t low = scan_hex_digit ( letters [ at + 1 ] );
 
 		if ( high < 0 || low < 0 ) {
 

@@ -1,4 +1,5 @@
 #include "workshop/picking/picking.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/strings/writer/writer.h"
@@ -118,8 +119,7 @@ bool workshop::picking_read_hex ( const stock::text& typed, double* rgba ) {
 
 	for ( int32_t i = 0; i < digits; i++ ) {
 
-		char letter = typed [ from + i ];
-		int32_t value = letter >= '0' && letter <= '9' ? letter - '0' : letter >= 'a' && letter <= 'f' ? letter - 'a' + 10 : letter >= 'A' && letter <= 'F' ? letter - 'A' + 10 : -1;
+		int32_t value = stock::scan_hex_digit ( typed [ from + i ] );
 
 		if ( value < 0 )
 			return false;

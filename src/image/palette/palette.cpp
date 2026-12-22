@@ -1,6 +1,6 @@
 #include "image/palette/palette.h"
 #include "image/convert/convert.h"
-#include "stock/codecs/hex/hex.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 
 bool image::palette_gather ( const picture& from, stock::list < uint32_t >& out ) {
@@ -66,7 +66,7 @@ bool image::palette_parse ( const char* letters, stock::list < uint32_t >& out )
 
 		for ( int32_t digit = 0; digit < 6; digit++ ) {
 
-			int32_t value = stock::hex_value ( letters [ at + digit ] );
+			int32_t value = stock::scan_hex_digit ( letters [ at + digit ] );
 
 			if ( value < 0 )
 				return false;

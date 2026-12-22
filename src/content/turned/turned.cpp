@@ -2,7 +2,7 @@
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
 #include "stock/codecs/hashing/hashing.h"
-#include "stock/codecs/hex/hex.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -124,7 +124,7 @@ uint64_t content::turned_hex ( const char* letters, int32_t size ) {
 
 	for ( int32_t i = 0; letters && i < size && i < 16; i++ ) {
 
-		int32_t digit = stock::hex_value ( letters [ i ] );
+		int32_t digit = stock::scan_hex_digit ( letters [ i ] );
 
 		if ( digit < 0 )
 			return 0;

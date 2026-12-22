@@ -1,4 +1,5 @@
 #include "os/window/drop_paths/drop_paths.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "os/linux/kernel/kernel.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/memory/bytes/bytes.h"
@@ -91,8 +92,8 @@ bool os::drop_path ( const char* line, int32_t size, const char* host, stock::te
 		if ( at + 2 >= size )
 			return false;
 
-		int32_t high = drop_hex ( line [ at + 1 ] );
-		int32_t low = drop_hex ( line [ at + 2 ] );
+		int32_t high = stock::scan_hex_digit ( line [ at + 1 ] );
+		int32_t low = stock::scan_hex_digit ( line [ at + 2 ] );
 
 		if ( high < 0 || low < 0 || ( high == 0 && low == 0 ) )
 			return false;
@@ -127,21 +128,6 @@ bool os::drop_same ( const char* one, int32_t size, const char* other ) {
 	}
 
 	return other [ size ] == 0;
-
-}
-
-int32_t os::drop_hex ( char letter ) {
-
-	if ( letter >= '0' && letter <= '9' )
-		return letter - '0';
-
-	if ( letter >= 'a' && letter <= 'f' )
-		return letter - 'a' + 10;
-
-	if ( letter >= 'A' && letter <= 'F' )
-		return letter - 'A' + 10;
-
-	return -1;
 
 }
 

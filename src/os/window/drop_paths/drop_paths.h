@@ -15,8 +15,6 @@ namespace os {
 
 	bool drop_same ( const char* one, int32_t size, const char* other );
 
-	int32_t drop_hex ( char letter );
-
 	bool drop_host ( char* out, int32_t room );
 
 }

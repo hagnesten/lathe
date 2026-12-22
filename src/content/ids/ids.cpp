@@ -2,7 +2,7 @@
 #include "os/random/entropy/entropy.h"
 #include "os/time/clock/clock.h"
 #include "stock/codecs/hashing/hashing.h"
-#include "stock/codecs/hex/hex.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 
 bool content::ids_make ( asset_id& out ) {
@@ -55,7 +55,7 @@ bool content::ids_read ( const char* letters, int32_t size, asset_id& out ) {
 
 	for ( int32_t i = 0; i < IDS_LETTERS; i++ ) {
 
-		int32_t value = stock::hex_value ( letters [ i ] );
+		int32_t value = stock::scan_hex_digit ( letters [ i ] );
 
 		if ( value < 0 )
 			return false;

@@ -1,4 +1,5 @@
 #include "os/window/keysyms/keysyms.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/text/text.h"
 
 constinit const os::keysym_name os::keysym_names [ KEYSYMS_NAMES ] = {
@@ -110,19 +111,12 @@ bool os::keysym_hex ( const char* letters, int32_t size, uint32_t& out ) {
 
 	for ( int32_t i = 0; i < size; i++ ) {
 
-		char letter = letters [ i ];
-		uint32_t digit = 0;
+		int32_t digit = stock::scan_hex_digit ( letters [ i ] );
 
-		if ( letter >= '0' && letter <= '9' )
-			digit = static_cast < uint32_t > ( letter - '0' );
-		else if ( letter >= 'a' && letter <= 'f' )
-			digit = static_cast < uint32_t > ( letter - 'a' + 10 );
-		else if ( letter >= 'A' && letter <= 'F' )
-			digit = static_cast < uint32_t > ( letter - 'A' + 10 );
-		else
+		if ( digit < 0 )
 			return false;
 
-		out = ( out << 4 ) | digit;
+		out = ( out << 4 ) | static_cast < uint32_t > ( digit );
 
 	}
 
