@@ -47,6 +47,17 @@ namespace program {
 
 	};
 
+	struct editing_hands {
+
+		gui::pointer_state pointer;
+		editing_buttons buttons;
+		int64_t pressed_at = 0;
+		float pressed_x = 0.0f;
+		float pressed_y = 0.0f;
+		float zoom_wheel = 0.0f;
+
+	};
+
 	struct editing_hdr {
 
 		int32_t range = 0;
@@ -87,6 +98,14 @@ namespace program {
 	void editing_profile_frames ( workshop::shell& made, int32_t width, int32_t height, int32_t frames );
 
 	int32_t editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path, int32_t width, int32_t height );
+
+	bool editing_event ( workshop::shell& made, const os::window* shown, const os::event& got, editing_hands& hands, editing_hdr& hdr );
+
+	void editing_key ( workshop::shell& made, const os::window* shown, const os::event& got );
+
+	bool editing_held ( const os::window* shown, os::key left, os::key right );
+
+	void editing_advance ( workshop::shell& made, int64_t now, int64_t elapsed, bool whole, int64_t& waiting );
 
 	bool editing_grab ( workshop::shell& made, gpu::device on, int32_t width, int32_t height, const stock::text& path );
 

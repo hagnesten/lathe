@@ -1424,7 +1424,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 	gpu::surface screen;
 	graphics::canvas paint;
-	gui::pointer_state pointer;
+	editing_hands hands;
+	gui::pointer_state& pointer = hands.pointer;
 	editing_hdr hdr;
 	stock::text settings;
 
@@ -1459,11 +1460,6 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	int64_t paced = previous;
 	int64_t waiting = 0;
 	int32_t cursor = SHELL_CURSOR_ARROW;
-	int64_t pressed_at = 0;
-	float zoom_wheel = 0.0f;
-	float pressed_x = 0.0f;
-	float pressed_y = 0.0f;
-	editing_buttons buttons;
 	stock::list < feed_step > feed;
 	int32_t feed_x = 0;
 	int32_t feed_y = 0;
@@ -1509,129 +1505,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			if ( !feed.empty ( ) && !got.fed && feeding_input ( got ) )
 				continue;
 
-			if ( made.captured && made.play.playing ) {
-
-				input::stamps_note ( made.held.changes, got );
-				play::interface_key ( made.previewing.active ? made.previewing.stage : made.play.stage, got );
-
-			}
-
-			if ( got.kind == os::event_kind::CLOSE_REQUESTED ) {
-
-				if ( workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) ) )
-					quit = true;
-
-			} else if ( got.kind == os::event_kind::APPEARANCE_CHANGED ) {
-
-				made.system_light = os::appearance_light ( );
-
-			} else if ( got.kind == os::event_kind::DPI_CHANGED || got.kind == os::event_kind::MONITOR_CHANGED ) {
-
-				made.dpi = got.scale > 0.0f ? got.scale : made.dpi;
-
-				if ( got.kind == os::event_kind::MONITOR_CHANGED ) {
-
-					editing_hdr_facts ( made, shown );
-					hdr.range = made.hdr_range != 0 ? -1 : hdr.range;
-
-				}
-
-			} else if ( got.kind == os::event_kind::MONITORS_CHANGED ) {
-
-				editing_hdr_facts ( made, shown );
-				hdr.range = made.hdr_range != 0 ? -1 : hdr.range;
-
-			} else if ( got.kind == os::event_kind::MOUSE_MOVED || got.kind == os::event_kind::MOUSE_DOWN || got.kind == os::event_kind::MOUSE_UP ) {
-
-				pointer.x = static_cast < float > ( got.x );
-				pointer.y = static_cast < float > ( got.y );
-				pointer.inside = true;
-
-				if ( got.button == os::mouse_button::LEFT && got.kind == os::event_kind::MOUSE_DOWN ) {
-
-					int64_t at = os::clock_now ( );
-
-					pointer.twice = at - pressed_at < EDITING_TWICE && stock::abs ( pointer.x - pressed_x ) <= EDITING_TWICE_REACH && stock::abs ( pointer.y - pressed_y ) <= EDITING_TWICE_REACH;
-					pressed_at = pointer.twice ? 0 : at;
-					pressed_x = pointer.x;
-					pressed_y = pointer.y;
-
-				}
-
-				editing_button ( pointer, buttons, got );
-
-			} else if ( got.kind == os::event_kind::MOUSE_WHEEL ) {
-
-				if ( os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT ) )
-					zoom_wheel += got.delta_y;
-				else
-					pointer.wheel += got.delta_y;
-
-				pointer.wheel_across += got.delta_x;
-
-			} else if ( got.kind == os::event_kind::MOUSE_LEFT ) {
-
-				pointer.inside = false;
-
-			} else if ( got.kind == os::event_kind::FILES_DROPPED ) {
-
-				stock::list < stock::text > dropped;
-
-				os::event_texts ( got, dropped );
-				workshop::shell_dropped ( made, dropped );
-
-			} else if ( made.captured ) {
-
-				if ( got.kind == os::event_kind::KEY_DOWN && got.pressed == os::key::ESCAPE )
-					workshop::shell_capture ( made, false );
-
-			} else if ( got.kind == os::event_kind::TEXT ) {
-
-				const char* letters = os::event_text ( got );
-
-				if ( letters && static_cast < uint8_t > ( letters [ 0 ] ) >= 32 && letters [ 0 ] != 127 )
-					made.ui.keys.typed = stock::text ( stock::writer ( ).add ( made.ui.keys.typed ).add ( letters ).get ( ) );
-
-			} else if ( got.kind == os::event_kind::KEY_DOWN ) {
-
-				bool control = ( got.modifiers & WINDOW_MODIFIER_CONTROL ) != 0 || os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT );
-				gui::keyboard_state& keys = made.ui.keys;
-
-				keys.backspace = keys.backspace || got.pressed == os::key::BACKSPACE;
-				keys.erase = keys.erase || got.pressed == os::key::DELETE;
-				keys.enter = keys.enter || got.pressed == os::key::ENTER || got.pressed == os::key::NUMPAD_ENTER;
-				keys.escape = keys.escape || got.pressed == os::key::ESCAPE;
-				keys.left = keys.left || got.pressed == os::key::LEFT;
-				keys.right = keys.right || got.pressed == os::key::RIGHT;
-				keys.home = keys.home || got.pressed == os::key::HOME;
-				keys.end = keys.end || got.pressed == os::key::END;
-				keys.tab = keys.tab || got.pressed == os::key::TAB;
-
-				bool modifier = got.pressed >= os::key::CONTROL_LEFT && got.pressed <= os::key::META_RIGHT;
-
-				if ( !modifier ) {
-
-					stock::writer chord;
-
-					if ( control )
-						chord.add ( "Ctrl+" );
-
-					if ( ( got.modifiers & WINDOW_MODIFIER_SHIFT ) != 0 || os::key_down ( shown, os::key::SHIFT_LEFT ) || os::key_down ( shown, os::key::SHIFT_RIGHT ) )
-						chord.add ( "Shift+" );
-
-					if ( ( got.modifiers & WINDOW_MODIFIER_ALT ) != 0 || os::key_down ( shown, os::key::ALT_LEFT ) || os::key_down ( shown, os::key::ALT_RIGHT ) )
-						chord.add ( "Alt+" );
-
-					chord.add ( os::key_name ( got.pressed ) );
-					keys.chord = stock::text ( chord.get ( ) );
-					keys.chords.push ( keys.chord );
-
-					if ( made.ui.focus == 0 && !got.repeat )
-						workshop::shell_shortcut ( made, chord.get ( ) );
-
-				}
-
-			}
+			quit = editing_event ( made, shown, got, hands, hdr ) || quit;
 
 		}
 
@@ -1713,10 +1587,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		}
 
-		for ( ; zoom_wheel >= 1.0f; zoom_wheel -= 1.0f )
+		for ( ; hands.zoom_wheel >= 1.0f; hands.zoom_wheel -= 1.0f )
 			workshop::shell_act ( made, "zoom_in" );
 
-		for ( ; zoom_wheel <= -1.0f; zoom_wheel += 1.0f )
+		for ( ; hands.zoom_wheel <= -1.0f; hands.zoom_wheel += 1.0f )
 			workshop::shell_act ( made, "zoom_out" );
 
 		if ( !made.hub_choice.empty ( ) && editing_open_choice ( state, made ) ) {
@@ -1752,42 +1626,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( frames <= 0 )
 			editing_assets ( made, paint, assets_watch, assets_root );
 
-		if ( made.play.playing && !made.play.paused ) {
-
-			int64_t interval = play::timing_interval ( made.play.time );
-			int32_t steps = 0;
-
-			waiting += play::hearing_elapsed ( made.play.hearing, made.play.time.by_sound, feeding_elapsed ( !feed.empty ( ), interval, now, previous ) );
-
-			while ( waiting >= interval && steps < made.play.time.catch_up ) {
-
-				int64_t start = os::clock_now ( );
-
-				input::stamps_window ( made.held.changes, now - waiting, interval );
-				workshop::shell_play_ticks ( made, 1 );
-				waiting -= interval;
-				workshop::shell_presses ( made, now - waiting, start );
-				input::stamps_prune ( made.held.changes, workshop::networking_unread ( made.network, now - waiting ) );
-				steps++;
-
-			}
-
-			if ( waiting >= interval )
-				waiting = 0;
-
-			input::stamps_window ( made.held.changes, now - waiting, frames > 0 ? 0 : waiting );
-			play::play_blend ( made.play, frames > 0 ? interval : waiting, interval );
-			made.network.waited = frames > 0 ? 0 : waiting;
-
-		} else {
-
-			waiting = 0;
-			made.held.changes.count = 0;
-			input::stamps_window ( made.held.changes, 0, 0 );
-			play::play_blend ( made.play, 0, 0 );
-
-		}
-
+		editing_advance ( made, now, feeding_elapsed ( !feed.empty ( ), play::timing_interval ( made.play.time ), now, previous ), frames > 0, waiting );
 		previous = now;
 
 		if ( hdr.range != made.hdr_range && !editing_hdr_surface ( on, screen, surface_wanted, made, shown, hdr, paint ) )
@@ -1808,9 +1647,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			last_width = width;
 			last_height = height;
-			pointer.control = os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT );
-			pointer.alt = os::key_down ( shown, os::key::ALT_LEFT ) || os::key_down ( shown, os::key::ALT_RIGHT );
-			pointer.shift = os::key_down ( shown, os::key::SHIFT_LEFT ) || os::key_down ( shown, os::key::SHIFT_RIGHT );
+			pointer.control = editing_held ( shown, os::key::CONTROL_LEFT, os::key::CONTROL_RIGHT );
+			pointer.alt = editing_held ( shown, os::key::ALT_LEFT, os::key::ALT_RIGHT );
+			pointer.shift = editing_held ( shown, os::key::SHIFT_LEFT, os::key::SHIFT_RIGHT );
 			pointer.letters = 0;
 			pointer.time = feed.empty ( ) ? static_cast < double > ( now ) / 1.0e9 : 1.0 + static_cast < double > ( drawn ) / 60.0;
 
@@ -1827,7 +1666,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			pointer.wheel_across = 0.0f;
 			pointer.twice = false;
 			pointer.middle = false;
-			editing_settle ( pointer, buttons );
+			editing_settle ( pointer, hands.buttons );
 			editing_chrome ( made, shown, quit );
 
 			if ( made.dark != framed_dark ) {
@@ -1957,6 +1796,177 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	gpu::device_close ( on );
 
 	return 0;
+
+}
+
+bool program::editing_event ( workshop::shell& made, const os::window* shown, const os::event& got, editing_hands& hands, editing_hdr& hdr ) {
+
+	gui::pointer_state& pointer = hands.pointer;
+
+	if ( made.captured && made.play.playing ) {
+
+		input::stamps_note ( made.held.changes, got );
+		play::interface_key ( made.previewing.active ? made.previewing.stage : made.play.stage, got );
+
+	}
+
+	if ( got.kind == os::event_kind::CLOSE_REQUESTED )
+		return workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) );
+
+	if ( got.kind == os::event_kind::APPEARANCE_CHANGED ) {
+
+		made.system_light = os::appearance_light ( );
+
+	} else if ( got.kind == os::event_kind::DPI_CHANGED || got.kind == os::event_kind::MONITOR_CHANGED || got.kind == os::event_kind::MONITORS_CHANGED ) {
+
+		if ( got.kind != os::event_kind::MONITORS_CHANGED )
+			made.dpi = got.scale > 0.0f ? got.scale : made.dpi;
+
+		if ( got.kind != os::event_kind::DPI_CHANGED ) {
+
+			editing_hdr_facts ( made, shown );
+			hdr.range = made.hdr_range != 0 ? -1 : hdr.range;
+
+		}
+
+	} else if ( got.kind == os::event_kind::MOUSE_MOVED || got.kind == os::event_kind::MOUSE_DOWN || got.kind == os::event_kind::MOUSE_UP ) {
+
+		pointer.x = static_cast < float > ( got.x );
+		pointer.y = static_cast < float > ( got.y );
+		pointer.inside = true;
+
+		if ( got.button == os::mouse_button::LEFT && got.kind == os::event_kind::MOUSE_DOWN ) {
+
+			int64_t at = os::clock_now ( );
+
+			pointer.twice = at - hands.pressed_at < EDITING_TWICE && stock::abs ( pointer.x - hands.pressed_x ) <= EDITING_TWICE_REACH && stock::abs ( pointer.y - hands.pressed_y ) <= EDITING_TWICE_REACH;
+			hands.pressed_at = pointer.twice ? 0 : at;
+			hands.pressed_x = pointer.x;
+			hands.pressed_y = pointer.y;
+
+		}
+
+		editing_button ( pointer, hands.buttons, got );
+
+	} else if ( got.kind == os::event_kind::MOUSE_WHEEL ) {
+
+		if ( editing_held ( shown, os::key::CONTROL_LEFT, os::key::CONTROL_RIGHT ) )
+			hands.zoom_wheel += got.delta_y;
+		else
+			pointer.wheel += got.delta_y;
+
+		pointer.wheel_across += got.delta_x;
+
+	} else if ( got.kind == os::event_kind::MOUSE_LEFT ) {
+
+		pointer.inside = false;
+
+	} else if ( got.kind == os::event_kind::FILES_DROPPED ) {
+
+		stock::list < stock::text > dropped;
+
+		os::event_texts ( got, dropped );
+		workshop::shell_dropped ( made, dropped );
+
+	} else if ( made.captured ) {
+
+		if ( got.kind == os::event_kind::KEY_DOWN && got.pressed == os::key::ESCAPE )
+			workshop::shell_capture ( made, false );
+
+	} else if ( got.kind == os::event_kind::TEXT ) {
+
+		const char* letters = os::event_text ( got );
+
+		if ( letters && static_cast < uint8_t > ( letters [ 0 ] ) >= 32 && letters [ 0 ] != 127 )
+			made.ui.keys.typed = stock::writer ( ).add ( made.ui.keys.typed ).add ( letters ).take ( );
+
+	} else if ( got.kind == os::event_kind::KEY_DOWN ) {
+
+		editing_key ( made, shown, got );
+
+	}
+
+	return false;
+
+}
+
+void program::editing_key ( workshop::shell& made, const os::window* shown, const os::event& got ) {
+
+	gui::keyboard_state& keys = made.ui.keys;
+	stock::writer chord;
+
+	keys.backspace = keys.backspace || got.pressed == os::key::BACKSPACE;
+	keys.erase = keys.erase || got.pressed == os::key::DELETE;
+	keys.enter = keys.enter || got.pressed == os::key::ENTER || got.pressed == os::key::NUMPAD_ENTER;
+	keys.escape = keys.escape || got.pressed == os::key::ESCAPE;
+	keys.left = keys.left || got.pressed == os::key::LEFT;
+	keys.right = keys.right || got.pressed == os::key::RIGHT;
+	keys.home = keys.home || got.pressed == os::key::HOME;
+	keys.end = keys.end || got.pressed == os::key::END;
+	keys.tab = keys.tab || got.pressed == os::key::TAB;
+
+	if ( got.pressed >= os::key::CONTROL_LEFT && got.pressed <= os::key::META_RIGHT )
+		return;
+
+	if ( ( got.modifiers & WINDOW_MODIFIER_CONTROL ) != 0 || editing_held ( shown, os::key::CONTROL_LEFT, os::key::CONTROL_RIGHT ) )
+		chord.add ( "Ctrl+" );
+
+	if ( ( got.modifiers & WINDOW_MODIFIER_SHIFT ) != 0 || editing_held ( shown, os::key::SHIFT_LEFT, os::key::SHIFT_RIGHT ) )
+		chord.add ( "Shift+" );
+
+	if ( ( got.modifiers & WINDOW_MODIFIER_ALT ) != 0 || editing_held ( shown, os::key::ALT_LEFT, os::key::ALT_RIGHT ) )
+		chord.add ( "Alt+" );
+
+	chord.add ( os::key_name ( got.pressed ) );
+	keys.chord = stock::text ( chord.get ( ) );
+	keys.chords.push ( keys.chord );
+
+	if ( made.ui.focus == 0 && !got.repeat )
+		workshop::shell_shortcut ( made, chord.get ( ) );
+
+}
+
+bool program::editing_held ( const os::window* shown, os::key left, os::key right ) {
+
+	return os::key_down ( shown, left ) || os::key_down ( shown, right );
+
+}
+
+void program::editing_advance ( workshop::shell& made, int64_t now, int64_t elapsed, bool whole, int64_t& waiting ) {
+
+	if ( !made.play.playing || made.play.paused ) {
+
+		waiting = 0;
+		made.held.changes.count = 0;
+		input::stamps_window ( made.held.changes, 0, 0 );
+		play::play_blend ( made.play, 0, 0 );
+
+		return;
+
+	}
+
+	int64_t interval = play::timing_interval ( made.play.time );
+
+	waiting += play::hearing_elapsed ( made.play.hearing, made.play.time.by_sound, elapsed );
+
+	for ( int32_t step = 0; waiting >= interval && step < made.play.time.catch_up; step++ ) {
+
+		int64_t start = os::clock_now ( );
+
+		input::stamps_window ( made.held.changes, now - waiting, interval );
+		workshop::shell_play_ticks ( made, 1 );
+		waiting -= interval;
+		workshop::shell_presses ( made, now - waiting, start );
+		input::stamps_prune ( made.held.changes, workshop::networking_unread ( made.network, now - waiting ) );
+
+	}
+
+	if ( waiting >= interval )
+		waiting = 0;
+
+	input::stamps_window ( made.held.changes, now - waiting, whole ? 0 : waiting );
+	play::play_blend ( made.play, whole ? interval : waiting, interval );
+	made.network.waited = whole ? 0 : waiting;
 
 }
 
