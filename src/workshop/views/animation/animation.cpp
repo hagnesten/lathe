@@ -16,6 +16,7 @@
 #include "gui/widgets/floating/floating.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "gui/input/input.h"
+#include "gui/paint/paint.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
 #include "stock/math/scalar/scalar.h"
@@ -366,7 +367,7 @@ void workshop::views_animation_curve ( const shell& made, const animation::clip_
 	stock::writer title;
 
 	title.add ( views_animation_label ( data, track.target ) ).letter ( ' ' ).add ( views_animation_channel ( data, track.channel ) );
-	views_scene_words ( made, paint, title.get ( ), box.x + made.look.space, box.curve_top, text );
+	views_scene_words ( made, paint, gui::paint_fit ( made.ui, title.take ( ), made.look.text, box.time_left - ANIMATION_KEY - box.x - made.look.space ).get ( ), box.x + made.look.space, box.curve_top, text );
 
 	if ( !views_animation_range ( track, low, high ) )
 		return;
@@ -476,7 +477,9 @@ void workshop::views_animation_draw ( void* given, graphics::canvas& paint, floa
 		else if ( row.kind != ANIMATION_ROW_TRACK )
 			graphics::canvas_rectangle ( paint, x, top, width, ANIMATION_ROW, gui::style_color ( made.look, gui::tone::RAISED ) );
 
-		views_motion_words ( made, paint, row.label.get ( ), x + made.look.space + ( row.kind == ANIMATION_ROW_TRACK ? ANIMATION_INDENT : 0.0f ), middle, row.kind == ANIMATION_ROW_TRACK ? dim : text );
+		float left = x + made.look.space + ( row.kind == ANIMATION_ROW_TRACK ? ANIMATION_INDENT : 0.0f );
+
+		views_motion_words ( made, paint, gui::paint_fit ( made.ui, row.label, made.look.text, box.time_left - ANIMATION_KEY - left ).get ( ), left, middle, row.kind == ANIMATION_ROW_TRACK ? dim : text );
 		views_animation_times ( data, row, times );
 
 		for ( float time : times ) {
