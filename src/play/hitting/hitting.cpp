@@ -1,14 +1,13 @@
 #include "play/hitting/hitting.h"
-#include "play/characters/characters.h"
 #include "animation/posing/posing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "world/links/transforms/transforms.h"
 #include "stock/math/quaternions/quaternions.h"
 
-stock::transform play::hitting_body ( const world::world& in, world::entity one ) {
+stock::transform play::hitting_body ( const world::world& in, world::entity one, const posed_sight* sight ) {
 
-	world::placed_transform placed = world::transforms_world ( in, one );
+	world::placed_transform placed = world::transforms_world ( in, one, sight ? &sight->moved : nullptr );
 	stock::transform made;
 
 	made.position = { static_cast < float > ( placed.position.x ), static_cast < float > ( placed.position.y ), static_cast < float > ( placed.position.z ) };
@@ -19,7 +18,7 @@ stock::transform play::hitting_body ( const world::world& in, world::entity one 
 
 }
 
-bool play::hitting_boxes ( const world::world& in, world::entity one, stock::list < animation::hit_capsule >& out ) {
+bool play::hitting_boxes ( const world::world& in, world::entity one, stock::list < animation::hit_capsule >& out, const posed_sight* sight ) {
 
 	const animation::shelf_model* model = characters_model ( in, one );
 	stock::list < animation::bone_capsule > bones;
@@ -27,11 +26,11 @@ bool play::hitting_boxes ( const world::world& in, world::entity one, stock::lis
 
 	out.clear ( );
 
-	if ( !model || model->failed || !characters_pose_read ( in, one, model->bones, posed ) )
+	if ( !model || model->failed || !characters_pose_read ( in, one, model->bones, posed, sight ) )
 		return false;
 
 	animation::hitboxes_bones ( *model, bones );
-	animation::hitboxes_place ( *model, bones, posed, hitting_body ( in, one ), out );
+	animation::hitboxes_place ( *model, bones, posed, hitting_body ( in, one, sight ), out );
 
 	return true;
 
@@ -41,6 +40,7 @@ bool play::hitting_ray ( world::world& in, stock::vector3 from, stock::vector3 t
 
 	stock::list < world::entity > characters;
 	stock::list < animation::hit_capsule > capsules;
+	posed_sight* sight = poser ? poser->sight : nullptr;
 	bool found = false;
 
 	who = world::entity ( );
@@ -55,13 +55,13 @@ bool play::hitting_ray ( world::world& in, stock::vector3 from, stock::vector3 t
 
 		animation::hit_found hit;
 
-		if ( one == skip || !hitting_crosses ( in, one, from, toward, reach ) )
+		if ( one == skip || !hitting_crosses ( in, one, from, toward, reach, sight ) )
 			continue;
 
 		if ( poser )
 			poser->pose ( poser->given, in, one );
 
-		if ( !hitting_boxes ( in, one, capsules ) || !animation::hitboxes_ray ( capsules, from, toward, reach, hit ) || ( found && hit.distance >= out.distance ) )
+		if ( !hitting_boxes ( in, one, capsules, sight ) || !animation::hitboxes_ray ( capsules, from, toward, reach, hit ) || ( found && hit.distance >= out.distance ) )
 			continue;
 
 		found = true;
@@ -74,7 +74,7 @@ bool play::hitting_ray ( world::world& in, stock::vector3 from, stock::vector3 t
 
 }
 
-bool play::hitting_crosses ( const world::world& in, world::entity one, stock::vector3 from, stock::vector3 toward, float reach ) {
+bool play::hitting_crosses ( const world::world& in, world::entity one, stock::vector3 from, stock::vector3 toward, float reach, const posed_sight* sight ) {
 
 	const animation::shelf_model* model = characters_model ( in, one );
 	stock::list < float > lengths;
@@ -94,7 +94,7 @@ bool play::hitting_crosses ( const world::world& in, world::entity one, stock::v
 
 	}
 
-	stock::transform body = hitting_body ( in, one );
+	stock::transform body = hitting_body ( in, one, sight );
 	float size = stock::max ( stock::abs ( body.scale.x ), stock::max ( stock::abs ( body.scale.y ), stock::abs ( body.scale.z ) ) );
 	float radius = ( longest * HITTING_STRETCH + HITTING_MARGIN ) * size;
 	stock::vector3 line = stock::normalize ( toward );

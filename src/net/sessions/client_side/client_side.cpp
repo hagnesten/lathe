@@ -930,8 +930,14 @@ void net::client_side_noted ( client_side& of, float moment, const float* from, 
 	fired.seen = of.seen_time + static_cast < double > ( fired.moment );
 	shots_land ( fired, *of.in, hit, found );
 
-	for ( const rewind_saved& kept : of.drawn )
-		shots_near ( fired, *of.in, kept.who );
+	for ( const rewind_saved& kept : of.drawn ) {
+
+		double place [ 3 ] = { };
+
+		if ( client_side_place ( *of.in, kept.who, place ) )
+			shots_near ( fired, *of.in, kept.who, place );
+
+	}
 
 	shots_add ( of.shots, fired );
 

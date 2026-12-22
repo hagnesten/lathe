@@ -40,7 +40,7 @@ namespace play {
 
 	world::placed_transform enclosing_place ( const world::world& in, world::entity one );
 
-	world::placed_transform enclosing_seen ( const world::world& in, world::entity from, world::entity which );
+	world::placed_transform enclosing_seen ( const world::world& in, world::entity from, world::entity which, const stock::list < world::moved_transform >* moved = nullptr );
 
 	stock::vector3d enclosing_point ( const world::world& in, world::entity of, stock::vector3d point );
 

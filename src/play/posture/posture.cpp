@@ -3,6 +3,7 @@
 #include "play/pacing/pacing.h"
 #include "play/bodies/bodies.h"
 #include "play/enclosing/enclosing.h"
+#include "play/probing/probing.h"
 #include "animation/skeletal/anatomy/anatomy.h"
 #include "animation/skeletal/leaning/leaning.h"
 #include "world/queries/queries.h"
@@ -15,10 +16,10 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/quaternions/quaternions.h"
 
-void play::posture_tick ( world::world& in, world::entity only ) {
+void play::posture_tick ( world::world& in, world::entity only, posed_sight* sight ) {
 
-	posture_reach ( in, only );
-	posture_feet ( in, only );
+	posture_reach ( in, only, sight );
+	posture_feet ( in, only, sight );
 
 }
 
@@ -63,7 +64,7 @@ void play::posture_goals ( world::world& in, int32_t type, int32_t order_offset,
 
 }
 
-bool play::posture_goal_read ( const world::world& in, world::entity holder, const animation::shelf_model& model, const world::placed_transform& body, animation::limb_goal& out ) {
+bool play::posture_goal_read ( const world::world& in, world::entity holder, const animation::shelf_model& model, const world::placed_transform& body, animation::limb_goal& out, const posed_sight* sight ) {
 
 	const uint8_t* cell = world::world_read ( in, holder, in.types.ik_3d );
 	world::entity target;
@@ -89,7 +90,7 @@ bool play::posture_goal_read ( const world::world& in, world::entity holder, con
 
 	if ( target.valid ( ) && world::entities_alive ( in.entities, target ) ) {
 
-		world::placed_transform aimed = world::transforms_world ( in, target );
+		world::placed_transform aimed = world::transforms_world ( in, target, sight ? &sight->moved : nullptr );
 		stock::vector3 turned = stock::rotate ( aimed.rotation, offset * aimed.scale );
 
 		point = { aimed.position.x + static_cast < double > ( turned.x ), aimed.position.y + static_cast < double > ( turned.y ), aimed.position.z + static_cast < double > ( turned.z ) };
@@ -102,7 +103,7 @@ bool play::posture_goal_read ( const world::world& in, world::entity holder, con
 
 }
 
-bool play::posture_lean ( const world::world& in, const stock::list < posture_goal >& goals, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed ) {
+bool play::posture_lean ( const world::world& in, const stock::list < posture_goal >& goals, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, const posed_sight* sight ) {
 
 	const int32_t feet [ 2 ] = { model.body.parts [ animation::anatomy_part ( 0, ANATOMY_FOOT ) ], model.body.parts [ animation::anatomy_part ( 1, ANATOMY_FOOT ) ] };
 	const int32_t toes [ 2 ] = { model.body.parts [ animation::anatomy_part ( 0, ANATOMY_TOE ) ], model.body.parts [ animation::anatomy_part ( 1, ANATOMY_TOE ) ] };
@@ -114,7 +115,7 @@ bool play::posture_lean ( const world::world& in, const stock::list < posture_go
 
 		animation::limb_goal limb;
 
-		if ( goal.character != character || !posture_goal_read ( in, goal.holder, model, body, limb ) || limb.kind < LIMBS_BODY )
+		if ( goal.character != character || !posture_goal_read ( in, goal.holder, model, body, limb, sight ) || limb.kind < LIMBS_BODY )
 			continue;
 
 		reaching = reaching || ( limb.kind == LIMBS_BODY && limb.weight > 0.0f );
@@ -146,7 +147,7 @@ bool play::posture_lean ( const world::world& in, const stock::list < posture_go
 
 }
 
-void play::posture_reach ( world::world& in, world::entity only ) {
+void play::posture_reach ( world::world& in, world::entity only, posed_sight* sight ) {
 
 	stock::list < posture_goal > goals;
 	stock::list < world::entity > leaned;
@@ -162,9 +163,9 @@ void play::posture_reach ( world::world& in, world::entity only ) {
 		if ( !model || model->failed || ( only.valid ( ) && goal.character != only ) )
 			continue;
 
-		world::placed_transform body = world::transforms_world ( in, goal.character );
+		world::placed_transform body = world::transforms_world ( in, goal.character, sight ? &sight->moved : nullptr );
 
-		if ( !characters_pose_read ( in, goal.character, model->bones, posed ) || !posture_goal_read ( in, goal.holder, *model, body, limb ) )
+		if ( !characters_pose_read ( in, goal.character, model->bones, posed, sight ) || !posture_goal_read ( in, goal.holder, *model, body, limb, sight ) )
 			continue;
 
 		bool solved = false;
@@ -175,19 +176,19 @@ void play::posture_reach ( world::world& in, world::entity only ) {
 
 		} else if ( !leaned.has ( goal.character ) ) {
 
-			solved = posture_lean ( in, goals, goal.character, *model, body, posed );
+			solved = posture_lean ( in, goals, goal.character, *model, body, posed, sight );
 			leaned.push ( goal.character );
 
 		}
 
 		if ( solved )
-			characters_pose_write ( in, goal.character, posed );
+			characters_pose_write ( in, goal.character, posed, sight );
 
 	}
 
 }
 
-void play::posture_feet ( world::world& in, world::entity only ) {
+void play::posture_feet ( world::world& in, world::entity only, posed_sight* sight ) {
 
 	if ( in.types.feet_3d < 0 || in.types.skeleton_3d < 0 )
 		return;
@@ -204,16 +205,23 @@ void play::posture_feet ( world::world& in, world::entity only ) {
 
 	shared_reading around ( in, false );
 	animation::pose posed;
+	stock::list < physics::moved_body > bodies;
+	physics::query_filter seen;
+
+	if ( sight )
+		probing_moved ( in, around.of, sight->moved, bodies );
+
+	seen.moved = &bodies;
 
 	for ( world::entity one : walkers ) {
 
 		const animation::shelf_model* model = characters_model ( in, one );
 
-		if ( !model || model->failed || !pacing_poses ( in, one, only ) || !characters_pose_read ( in, one, model->bones, posed ) )
+		if ( !model || model->failed || !pacing_poses ( in, one, only ) || !characters_pose_read ( in, one, model->bones, posed, sight ) )
 			continue;
 
 		const uint8_t* cell = world::world_read ( in, one, in.types.feet_3d );
-		world::placed_transform body = enclosing_place ( in, one );
+		world::placed_transform body = enclosing_seen ( in, enclosing_of ( in, one ), one, sight ? &sight->moved : nullptr );
 		const int32_t feet [ 2 ] = { posture_joint ( in, cell, 0, model->bones ), posture_joint ( in, cell, 8, model->bones ) };
 		stock::vector3 wanted [ 2 ];
 		float drops [ 2 ] = { 0.0f, 0.0f };
@@ -224,8 +232,10 @@ void play::posture_feet ( world::world& in, world::entity only ) {
 		stock::bytes_copy ( &weight, cell + 32, 4 );
 		stock::bytes_copy ( &pole, cell + 36, 12 );
 
+		seen.frame = enclosing_find ( around.of, enclosing_of ( in, one ) );
+
 		for ( int32_t f = 0; f < 2; f++ )
-			found [ f ] = feet [ f ] >= 0 && posture_foot ( around.of, enclosing_find ( around.of, enclosing_of ( in, one ) ), one, *model, body, posed, feet [ f ], cell, wanted [ f ], drops [ f ] );
+			found [ f ] = feet [ f ] >= 0 && posture_foot ( around.of, seen, one, *model, body, posed, feet [ f ], cell, wanted [ f ], drops [ f ] );
 
 		if ( !found [ 0 ] && !found [ 1 ] )
 			continue;
@@ -250,13 +260,13 @@ void play::posture_feet ( world::world& in, world::entity only ) {
 			if ( found [ f ] )
 				animation::limbs_two_bone ( model->bones, posed, feet [ f ], wanted [ f ], pole, stock::clamp ( weight, 0.0f, 1.0f ) );
 
-		characters_pose_write ( in, one, posed );
+		characters_pose_write ( in, one, posed, sight );
 
 	}
 
 }
 
-bool play::posture_foot ( const shared_space& around, int32_t frame, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, int32_t foot, const uint8_t* cell, stock::vector3& wanted, float& drop ) {
+bool play::posture_foot ( const shared_space& around, const physics::query_filter& seen, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, int32_t foot, const uint8_t* cell, stock::vector3& wanted, float& drop ) {
 
 	stock::list < stock::transform > places;
 	float height = 0.0f;
@@ -278,12 +288,11 @@ bool play::posture_foot ( const shared_space& around, int32_t frame, world::enti
 	stock::vector3 up = stock::rotate ( body.rotation, { 0.0f, 1.0f, 0.0f } );
 	stock::vector3 start = stock::vector3 { static_cast < float > ( placed.x ), static_cast < float > ( placed.y ), static_cast < float > ( placed.z ) } + up * above;
 	stock::vector3 end = stock::vector3 { static_cast < float > ( placed.x ), static_cast < float > ( placed.y ), static_cast < float > ( placed.z ) } - up * reach;
-	physics::query_filter filter;
+	physics::query_filter filter = seen;
 	physics::query_hit hit;
 
 	filter.layers = layers;
 	filter.skip = sharing_find ( around, character );
-	filter.frame = frame;
 
 	if ( !physics::queries_ray ( around.space, start, end, filter, hit ) || !hit.hit )
 		return false;

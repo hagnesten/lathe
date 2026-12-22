@@ -31,7 +31,7 @@ bool play::shaping_pose ( const world::world& in, world::entity one, float time,
 
 }
 
-void play::shaping_tick ( world::world& in, world::entity only ) {
+void play::shaping_tick ( world::world& in, world::entity only, posed_sight* sight ) {
 
 	if ( in.types.skeleton_3d < 0 )
 		return;
@@ -51,11 +51,11 @@ void play::shaping_tick ( world::world& in, world::entity only ) {
 
 		if ( !world::world_has ( in, one, in.types.animator_3d ) )
 			posed = model->rest;
-		else if ( !characters_pose_read ( in, one, model->bones, posed ) )
+		else if ( !characters_pose_read ( in, one, model->bones, posed, sight ) )
 			continue;
 
 		if ( shaping_pose ( in, one, time, posed ) )
-			characters_pose_write ( in, one, posed );
+			characters_pose_write ( in, one, posed, sight );
 
 	}
 

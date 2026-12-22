@@ -227,15 +227,20 @@ bool play::characters_work_read ( const world::world& in, world::entity one, cha
 
 }
 
-void play::characters_work_pose ( world::world& in, const character_work& one, animation::animator_scratch& scratch, animation::pose& posed ) {
-
-	world::store_handle handle;
+void play::characters_work_out ( const character_work& one, animation::animator_scratch& scratch, animation::pose& posed ) {
 
 	if ( one.made )
 		animation::animators_pose_machine ( *one.model, *one.made, one.input, one.run, scratch, posed );
 	else
 		animation::animators_pose_plain ( *one.model, one.input, scratch, posed );
 
+}
+
+void play::characters_work_pose ( world::world& in, const character_work& one, animation::animator_scratch& scratch, animation::pose& posed ) {
+
+	world::store_handle handle;
+
+	characters_work_out ( one, scratch, posed );
 	stock::bytes_copy ( &handle, world::world_read ( in, one.one, in.types.skeleton_3d ), 8 );
 	animation::skeletons_pose_write ( posed, world::store_bytes ( in.data, handle ) );
 
@@ -402,7 +407,18 @@ const animation::shelf_model* play::characters_model ( const world::world& in, w
 
 }
 
-bool play::characters_pose_read ( const world::world& in, world::entity one, const animation::skeleton& bones, animation::pose& out ) {
+bool play::characters_pose_read ( const world::world& in, world::entity one, const animation::skeleton& bones, animation::pose& out, const posed_sight* sight ) {
+
+	for ( int32_t i = 0; sight && i < sight->poses.count ( ); i++ ) {
+
+		if ( !( sight->poses [ i ].one == one ) )
+			continue;
+
+		out = sight->poses [ i ].posed;
+
+		return true;
+
+	}
 
 	const uint8_t* cell = in.types.skeleton_3d >= 0 ? world::world_read ( in, one, in.types.skeleton_3d ) : nullptr;
 	world::store_handle handle;
@@ -426,7 +442,25 @@ bool play::characters_pose_read ( const world::world& in, world::entity one, con
 
 }
 
-void play::characters_pose_write ( world::world& in, world::entity one, const animation::pose& posed ) {
+void play::characters_pose_write ( world::world& in, world::entity one, const animation::pose& posed, posed_sight* sight ) {
+
+	if ( sight ) {
+
+		posed_character* kept = nullptr;
+
+		for ( posed_character& each : sight->poses )
+			if ( each.one == one )
+				kept = &each;
+
+		if ( !kept )
+			kept = &sight->poses.emplace ( );
+
+		kept->one = one;
+		kept->posed = posed;
+
+		return;
+
+	}
 
 	uint8_t* bytes = characters_pose_room ( in, one, posed.locals.count ( ), posed.weights.count ( ) );
 

@@ -402,7 +402,7 @@ void play::flatten_place ( world::world& in, world::entity one, const stock::vec
 
 }
 
-bool play::flatten_build ( world::world& in, const lathe::flatten_3d& settings, const flat_shapes& sources, physics::space& space, stock::list < world::entity >& owners, int32_t& bodies ) {
+bool play::flatten_build ( world::world& in, const lathe::flatten_3d& settings, const flat_shapes& sources, physics::space& space, stock::list < world::entity >& owners, int32_t& bodies, const stock::list < world::moved_transform >* moved ) {
 
 	physics::space_settings rules;
 	stock::list < world::entity > found;
@@ -420,7 +420,7 @@ bool play::flatten_build ( world::world& in, const lathe::flatten_3d& settings, 
 	for ( world::entity one : found ) {
 
 		physics::body_definition made;
-		world::placed_transform placed = world::transforms_world ( in, one );
+		world::placed_transform placed = world::transforms_world ( in, one, moved );
 		stock::vector2 at = silhouettes_place ( view, placed.position );
 
 		bodies_define ( in, one, placed, in.types.rigid_body_2d, true, made );
@@ -428,7 +428,7 @@ bool play::flatten_build ( world::world& in, const lathe::flatten_3d& settings, 
 		made.rotation = stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, flatten_roll ( placed.rotation ) );
 		bodies_fit ( in, one, placed.scale, true, space, made );
 
-		attaching_find ( in, one, placed.scale, true, parts );
+		attaching_find ( in, one, placed.scale, true, parts, moved );
 		attaching_shapes ( in, parts, true, space, made );
 		made.sleeping = made.sleeping && made.has_shape;
 		physics::space_add_body ( space, made );
@@ -597,7 +597,7 @@ void play::flatten_save ( world::world& in, world::entity level, const physics::
 
 }
 
-bool play::flatten_space ( world::world& in, physics::space& space, stock::list < world::entity >& owners ) {
+bool play::flatten_space ( world::world& in, physics::space& space, stock::list < world::entity >& owners, const stock::list < world::moved_transform >* moved ) {
 
 	lathe::flatten_3d settings;
 	flat_shapes sources;
@@ -606,9 +606,9 @@ bool play::flatten_space ( world::world& in, physics::space& space, stock::list 
 	if ( !flatten_read ( in, flatten_find ( in ), settings ) )
 		return false;
 
-	silhouettes_project ( in, silhouettes_view ( settings.turn ), settings.layers, settings.meshes, sources );
+	silhouettes_project ( in, silhouettes_view ( settings.turn ), settings.layers, settings.meshes, sources, moved );
 
-	return flatten_build ( in, settings, sources, space, owners, count );
+	return flatten_build ( in, settings, sources, space, owners, count, moved );
 
 }
 double play::flatten_pivot_depth ( const world::world& in, world::entity one, const lathe::flatten_3d& settings, const flat_view& view ) {

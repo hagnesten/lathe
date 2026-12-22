@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "os/threading/locks/locks.h"
 #include "world/world/world.h"
 #include "sdk/lathe/lathe.h"
 
@@ -45,6 +46,7 @@ namespace net {
 
 		bool on = false;
 		int64_t tick = -1;
+		os::lock guard;
 		stock::list < shot > kept;
 
 	};
@@ -72,7 +74,7 @@ namespace net {
 
 	shot shots_start ( int64_t tick, int32_t slot, float moment, const float* from, const float* direction, float distance, uint32_t layers );
 
-	void shots_near ( shot& one, const world::world& in, world::entity who );
+	void shots_near ( shot& one, const world::world& in, world::entity who, const double* place );
 
 	void shots_land ( shot& one, const world::world& in, bool hit, const lathe::hit& found );
 

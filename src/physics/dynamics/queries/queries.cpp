@@ -18,6 +18,48 @@ bool physics::queries_accepts ( const space& in, int32_t index, const query_filt
 
 }
 
+void physics::queries_add_moved ( const space& in, const query_filter& filter, stock::list < int32_t >& found ) {
+
+	if ( !filter.moved )
+		return;
+
+	for ( const moved_body& one : *filter.moved ) {
+
+		bool known = in.bodies [ one.body ].frame != filter.frame;
+
+		for ( int32_t i = 0; i < found.count ( ) && !known; i++ )
+			known = found [ i ] == one.body;
+
+		if ( !known )
+			found.push ( one.body );
+
+	}
+
+}
+
+physics::pose physics::queries_pose ( const space& in, int32_t index, const shape& form, const query_filter& filter ) {
+
+	pose body = in.bodies [ index ].place;
+	pose offset = form.offset;
+
+	for ( int32_t i = 0; filter.moved && i < filter.moved->count ( ); i++ ) {
+
+		const moved_body& one = ( *filter.moved ) [ i ];
+
+		if ( one.body != index )
+			continue;
+
+		if ( one.piece == 0 )
+			body = one.place;
+		else if ( one.piece == form.source )
+			offset = pose_multiply ( one.place, form.offset );
+
+	}
+
+	return pose_multiply ( body, offset );
+
+}
+
 bool physics::queries_better ( const query_hit& found, float fraction, uint64_t key ) {
 
 	return !found.hit || fraction < found.fraction || ( fraction == found.fraction && key < found.key );
@@ -39,6 +81,28 @@ void physics::queries_take ( query_hit& found, const body& one, int32_t index, c
 
 }
 
+void physics::queries_ray_body ( const space& in, int32_t index, stock::vector3 from, stock::vector3 way, const query_filter& filter, query_hit& out ) {
+
+	if ( !queries_accepts ( in, index, filter ) )
+		return;
+
+	const body& one = in.bodies [ index ];
+
+	for ( int32_t p = 0; p < pieces_count ( in, one ); p++ ) {
+
+		const shape& form = pieces_at ( in, one, p );
+		const mesh* ground = space_mesh_of ( in, form );
+		pose at = queries_pose ( in, index, form, filter );
+		ray_hit hit;
+
+		if ( ground ? tracing_ray ( *ground, at, from, way, hit ) : casting_ray ( form, space_hull_of ( in, form ), at, from, way, hit ) )
+			if ( surfaces_meet ( one, form, filter.one_way, hit, way ) )
+				queries_take ( out, one, index, form, hit.fraction, hit.point, hit.normal );
+
+	}
+
+}
+
 bool physics::queries_ray ( const space& in, stock::vector3 from, stock::vector3 to, const query_filter& filter, query_hit& out ) {
 
 	const tree& bodies = space_tree ( in, filter.frame );
@@ -52,33 +116,20 @@ bool physics::queries_ray ( const space& in, stock::vector3 from, stock::vector3
 
 	for ( int32_t index = tree_ray_next ( bodies, from, way, reach, walk ); index != TREE_ABSENT; index = tree_ray_next ( bodies, from, way, reach, walk ) ) {
 
-		if ( !queries_accepts ( in, index, filter ) )
-			continue;
-
-		const body& one = in.bodies [ index ];
-
-		for ( int32_t p = 0; p < pieces_count ( in, one ); p++ ) {
-
-			const shape& form = pieces_at ( in, one, p );
-			const mesh* ground = space_mesh_of ( in, form );
-			pose at = pose_multiply ( one.place, form.offset );
-			ray_hit hit;
-
-			if ( ground ? tracing_ray ( *ground, at, from, way, hit ) : casting_ray ( form, space_hull_of ( in, form ), at, from, way, hit ) )
-				if ( surfaces_meet ( one, form, filter.one_way, hit, way ) )
-					queries_take ( out, one, index, form, hit.fraction, hit.point, hit.normal );
-
-		}
+		queries_ray_body ( in, index, from, way, filter, out );
 
 		if ( out.hit )
 			reach = stock::min ( 1.0f, out.fraction + slack );
 
 	}
 
+	for ( int32_t i = 0; filter.moved && i < filter.moved->count ( ); i++ )
+		if ( in.bodies [ ( *filter.moved ) [ i ].body ].frame == filter.frame )
+			queries_ray_body ( in, ( *filter.moved ) [ i ].body, from, way, filter, out );
+
 	return out.hit;
 
 }
-
 bool physics::queries_cast ( const space& in, const shape& moving, const hull* moving_hull, const pose& start, stock::vector3 translation, const query_filter& filter, query_hit& out ) {
 
 	stock::list < int32_t > found;
@@ -91,6 +142,7 @@ bool physics::queries_cast ( const space& in, const shape& moving, const hull* m
 	bounds swept = bounds_join ( shapes_bounds ( moving, moving_hull, start ), shapes_bounds ( moving, moving_hull, end ) );
 
 	tree_query ( space_tree ( in, filter.frame ), swept, found );
+	queries_add_moved ( in, filter, found );
 
 	for ( int32_t index : found ) {
 
@@ -103,7 +155,7 @@ bool physics::queries_cast ( const space& in, const shape& moving, const hull* m
 
 			const shape& form = pieces_at ( in, one, p );
 			const mesh* ground = space_mesh_of ( in, form );
-			pose at = pose_multiply ( one.place, form.offset );
+			pose at = queries_pose ( in, index, form, filter );
 			ray_hit hit;
 
 			if ( ground ? tracing_sweep ( moving, moving_hull, from, translation, *ground, at, hit ) : casting_shape ( moving, moving_hull, from, translation, form, space_hull_of ( in, form ), at, hit ) )
@@ -126,6 +178,7 @@ int32_t physics::queries_overlap ( const space& in, const shape& probe, const hu
 
 	out.clear ( );
 	tree_query ( space_tree ( in, filter.frame ), shapes_bounds ( probe, probe_hull, at ), found );
+	queries_add_moved ( in, filter, found );
 
 	for ( int32_t index : found ) {
 
@@ -141,7 +194,7 @@ int32_t physics::queries_overlap ( const space& in, const shape& probe, const hu
 		for ( int32_t p = 0; p < pieces_count ( in, one ) && !overlap; p++ ) {
 
 			const shape& form = pieces_at ( in, one, p );
-			pose there = pose_multiply ( one.place, form.offset );
+			pose there = queries_pose ( in, index, form, filter );
 
 			if ( filter.one_way != one_way_rule::SOLID && surfaces_one_way ( form ) )
 				continue;
@@ -174,6 +227,7 @@ bool physics::queries_closest ( const space& in, stock::vector3 point, float rea
 
 	out = query_hit ( );
 	tree_query ( space_tree ( in, filter.frame ), bounds_grow ( bounds_around ( point ), reach ), found );
+	queries_add_moved ( in, filter, found );
 
 	for ( int32_t index : found ) {
 
@@ -186,7 +240,7 @@ bool physics::queries_closest ( const space& in, stock::vector3 point, float rea
 
 			const shape& form = pieces_at ( in, one, p );
 			const mesh* ground = space_mesh_of ( in, form );
-			pose at = pose_multiply ( one.place, form.offset );
+			pose at = queries_pose ( in, index, form, filter );
 			closest_found near;
 
 			if ( !ground )
@@ -249,11 +303,10 @@ void physics::queries_through_mesh ( const mesh& ground, const pose& at, const q
 
 }
 
-void physics::queries_through_piece ( const space& in, int32_t index, const shape& form, stock::vector3 from, stock::vector3 way, stock::list < query_passage >& out ) {
+void physics::queries_through_piece ( const space& in, int32_t index, const shape& form, const pose& at, stock::vector3 from, stock::vector3 way, stock::list < query_passage >& out ) {
 
 	const body& one = in.bodies [ index ];
 	const hull* solid = space_hull_of ( in, form );
-	pose at = pose_multiply ( one.place, form.offset );
 	stock::vector3 to = from + way;
 	query_passage made;
 	ray_hit enter;
@@ -294,6 +347,7 @@ int32_t physics::queries_through ( const space& in, stock::vector3 from, stock::
 
 	out.clear ( );
 	tree_ray ( space_tree ( in, filter.frame ), from, way, 1.0f, found );
+	queries_add_moved ( in, filter, found );
 
 	for ( int32_t index : found ) {
 
@@ -302,8 +356,13 @@ int32_t physics::queries_through ( const space& in, stock::vector3 from, stock::
 
 		const body& one = in.bodies [ index ];
 
-		for ( int32_t p = 0; p < pieces_count ( in, one ); p++ )
-			queries_through_piece ( in, index, pieces_at ( in, one, p ), from, way, out );
+		for ( int32_t p = 0; p < pieces_count ( in, one ); p++ ) {
+
+			const shape& form = pieces_at ( in, one, p );
+
+			queries_through_piece ( in, index, form, queries_pose ( in, index, form, filter ), from, way, out );
+
+		}
 
 	}
 

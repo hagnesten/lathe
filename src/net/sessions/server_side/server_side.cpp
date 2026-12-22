@@ -1168,7 +1168,7 @@ bool net::server_side_seen ( server_side& of, world::entity seer, float moment, 
 	limited = when < oldest;
 
 	if ( limited )
-		of.history.clamped++;
+		of.history.clamped.add ( 1 );
 
 	when = stock::max ( when, oldest );
 

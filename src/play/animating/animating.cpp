@@ -140,25 +140,21 @@ void play::animating_repose ( world::world& in ) {
 
 }
 
-void play::animating_pose ( world::world& in, const character_work& one ) {
+void play::animating_pose ( world::world& in, const character_work& one, posed_sight* sight ) {
 
 	animation::animator_scratch scratch;
 	animation::pose posed;
 
-	characters_pose_room ( in, one.one, one.model->bones.joints.count ( ), one.model->bones.weight_count );
-	characters_work_pose ( in, one, scratch, posed );
+	characters_work_out ( one, scratch, posed );
 
-	if ( one.made && one.gesture.now_gesture != 0 ) {
-
+	if ( one.made && one.gesture.now_gesture != 0 )
 		gesturing_pose ( *one.model, *one.made, one.gesture, scratch, posed );
-		characters_pose_write ( in, one.one, posed );
 
-	}
-
-	shaping_tick ( in, one.one );
-	striding_tick ( in, 0.0f, one.one );
-	posture_tick ( in, one.one );
-	tying_tick ( in, one.one );
+	characters_pose_write ( in, one.one, posed, sight );
+	shaping_tick ( in, one.one, sight );
+	striding_tick ( in, 0.0f, one.one, sight );
+	posture_tick ( in, one.one, sight );
+	tying_tick ( in, one.one, sight );
 
 }
 

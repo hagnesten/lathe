@@ -3,6 +3,9 @@
 #include "physics/dynamics/pieces/pieces.h"
 #include "physics/dynamics/queries/queries.h"
 #include "play/bodies/bodies.h"
+#include "play/probing/probing.h"
+#include "world/cells/cells.h"
+#include "stock/math/scalar/scalar.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/tiling/tiling.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -478,6 +481,173 @@ void tests::sharing_answers_as_a_fresh_space ( check& report ) {
 
 }
 
+void tests::sharing_rewound_answers ( world::world& game, const stock::list < lathe::probe >& asked, const stock::list < world::moved_transform >* moved, stock::list < sharing_answer >& out ) {
+
+	out.clear ( );
+
+	for ( const lathe::probe& one : asked ) {
+
+		sharing_answer& made = out.emplace ( );
+		bool through = one.kind == lathe::PROBE_THROUGH;
+
+		made.count = play::probing_seen ( game, one, through ? nullptr : made.hits, through ? made.passages : nullptr, SHARING_ANSWERS, moved );
+
+	}
+
+}
+
+bool tests::sharing_alike ( const sharing_answer& a, const sharing_answer& b, float slack ) {
+
+	auto near = [ & ] ( const lathe::vector3& x, const lathe::vector3& y ) {
+
+		return stock::abs ( x.x - y.x ) <= slack && stock::abs ( x.y - y.y ) <= slack && stock::abs ( x.z - y.z ) <= slack;
+
+	};
+
+	bool alike = a.count == b.count;
+
+	for ( int32_t i = 0; i < SHARING_ANSWERS && alike; i++ ) {
+
+		const lathe::hit& one = a.hits [ i ];
+		const lathe::hit& two = b.hits [ i ];
+		const lathe::passage& in = a.passages [ i ];
+		const lathe::passage& on = b.passages [ i ];
+
+		alike = one.what == two.what && near ( one.point, two.point ) && near ( one.normal, two.normal ) && stock::abs ( one.distance - two.distance ) <= slack;
+		alike = alike && in.what == on.what && near ( in.enter, on.enter ) && near ( in.leave, on.leave ) && stock::abs ( in.from - on.from ) <= slack && stock::abs ( in.to - on.to ) <= slack;
+
+	}
+
+	return alike;
+
+}
+
+void tests::sharing_answers_for_bodies_put_elsewhere ( check& report ) {
+
+	bodies_bench bench;
+	world::world& game = bench.game;
+	stock::list < world::entity > things;
+	stock::list < world::entity > parts;
+	sharing_dice dice;
+	int32_t met = 0;
+	int32_t wrong = 0;
+	int32_t written = 0;
+
+	bodies_bench_start ( bench );
+
+	world::entity ship = world::world_create ( game );
+	lathe::enclosure inside;
+
+	world::world_add ( game, ship, game.types.position );
+	world::world_add ( game, ship, game.types.rotation );
+	inside.size = { 12.0f, 12.0f, 12.0f };
+	stock::bytes_copy ( world::world_add ( game, ship, game.types.enclosure ), &inside, sizeof ( inside ) );
+	things.push ( ship );
+
+	for ( int32_t i = 0; i < SHARING_CROWD; i++ ) {
+
+		uint32_t shape = i % 3 == 0 ? TYPES_COLLIDER_BOX : i % 3 == 1 ? TYPES_COLLIDER_SPHERE : TYPES_COLLIDER_CAPSULE;
+		world::entity one = bodies_solid ( game, dice.spread ( 8.0 ), dice.spread ( 8.0 ), dice.spread ( 8.0 ), shape, i % 2 == 0 );
+
+		world::world_add ( game, one, game.types.rotation );
+		things.push ( one );
+
+		if ( i % 4 == 1 )
+			world::hierarchy_set_parent ( game, one, ship, 0 );
+
+		if ( i % 4 != 0 )
+			continue;
+
+		world::entity part = world::world_create ( game );
+		const double beside [ 3 ] = { 1.5, 0.0, 0.0 };
+
+		stock::bytes_copy ( world::world_add ( game, part, game.types.position ), beside, 24 );
+		world::world_add ( game, part, game.types.rotation );
+		world::world_add ( game, part, game.types.collider_3d );
+		world::hierarchy_set_parent ( game, part, one, 0 );
+		parts.push ( part );
+
+	}
+
+	for ( int32_t round = 0; round < SHARING_REWINDS; round++ ) {
+
+		stock::list < world::moved_transform > moved;
+		stock::list < lathe::probe > asked;
+		stock::list < sharing_answer > first;
+		stock::list < sharing_answer > second;
+		const stock::list < world::entity >& from = round % 2 ? parts : things;
+
+		for ( int32_t i = round % 3 == 0 ? 0 : 1; i < from.count ( ); i += 3 ) {
+
+			world::moved_transform& made = moved.emplace ( );
+			stock::vector3 axis = { 0.3f, 1.0f, static_cast < float > ( dice.spread ( 1.0 ) ) };
+
+			made.one = from [ i ];
+			made.position = round % 2 ? stock::vector3d { dice.spread ( 2.0 ), 1.0, 0.0 } : stock::vector3d { dice.spread ( 8.0 ), dice.spread ( 8.0 ), dice.spread ( 8.0 ) };
+			made.rotation = stock::axis_angle ( stock::normalize ( axis ), static_cast < float > ( dice.spread ( 3.0 ) ) );
+			made.turned = true;
+
+		}
+
+		for ( int32_t i = 0; i < SHARING_QUESTIONS; i++ ) {
+
+			const uint32_t kinds [ 5 ] = { lathe::PROBE_RAY, lathe::PROBE_SWEEP, lathe::PROBE_THROUGH, lathe::PROBE_TOUCHING, lathe::PROBE_NEAREST };
+			lathe::probe& made = asked.emplace ( );
+
+			made.kind = kinds [ i % 5 ];
+			made.from = { static_cast < float > ( dice.spread ( 8.0 ) ), static_cast < float > ( dice.spread ( 8.0 ) ), -12.0f };
+			made.direction = { 0.0f, 0.0f, 1.0f };
+			made.distance = 24.0f;
+
+			if ( made.kind == lathe::PROBE_TOUCHING || made.kind == lathe::PROBE_NEAREST )
+				made.from.z = static_cast < float > ( dice.spread ( 8.0 ) );
+
+		}
+
+		play::sharing_refresh ( game, play::sharing_of ( game, false ) );
+
+		uint64_t before = world::snapshot_hash ( game );
+		uint64_t stamp = game.stamps.settled.load ( );
+
+		sharing_rewound_answers ( game, asked, &moved, first );
+		written += world::snapshot_hash ( game ) != before || game.stamps.settled.load ( ) != stamp ? 1 : 0;
+
+		stock::list < world::moved_transform > stood;
+
+		for ( const world::moved_transform& one : moved ) {
+
+			world::placed_transform now = world::transforms_local ( game, one.one );
+
+			stood.push ( { one.one, now.position, now.rotation, true } );
+			world::cells_write ( game, one.one, game.types.position, one.position );
+			world::cells_write ( game, one.one, game.types.rotation, one.rotation );
+
+		}
+
+		sharing_rewound_answers ( game, asked, nullptr, second );
+
+		for ( const world::moved_transform& one : stood ) {
+
+			world::cells_write ( game, one.one, game.types.position, one.position );
+			world::cells_write ( game, one.one, game.types.rotation, one.rotation );
+
+		}
+
+		for ( int32_t i = 0; i < asked.count ( ); i++ ) {
+
+			met += first [ i ].count > 0 ? 1 : 0;
+			wrong += sharing_alike ( first [ i ], second [ i ], round % 2 ? 1.0e-3f : 0.0f ) ? 0 : 1;
+
+		}
+
+	}
+
+	report.same ( wrong, 0, "rays, casts, lines through, overlaps and nearest points meet bodies said to stand elsewhere exactly where they would meet them there, with their parts and with a ship and all in it" );
+	report.expect ( met > SHARING_REWINDS * SHARING_QUESTIONS / 4, "and more than a quarter of them met something" );
+	report.same ( written, 0, "and nothing in the world is written" );
+
+}
+
 void tests::sharing_follows_a_world_put_back ( check& report ) {
 
 	bodies_bench bench;
@@ -713,6 +883,7 @@ void tests::shared_space_tests ( suite& into ) {
 
 	into.add ( "sharing_keeps_up_with_any_edit", sharing_keeps_up_with_any_edit );
 	into.add ( "sharing_answers_as_a_fresh_space", sharing_answers_as_a_fresh_space );
+	into.add ( "sharing_answers_for_bodies_put_elsewhere", sharing_answers_for_bodies_put_elsewhere );
 	into.add ( "sharing_follows_a_world_put_back", sharing_follows_a_world_put_back );
 	into.add ( "sharing_follows_parents_and_tiles", sharing_follows_parents_and_tiles );
 	into.add ( "sharing_sees_each_write_of_one_system", sharing_sees_each_write_of_one_system );

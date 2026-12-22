@@ -23,6 +23,7 @@ namespace tests {
 		stock::list < lathe::part_hit > seen;
 		stock::list < lathe::part_hit > ruled;
 		stock::list < lathe::part_hit > plain;
+		int32_t written = 0;
 
 	};
 

@@ -13,6 +13,14 @@
 
 namespace physics {
 
+	struct moved_body {
+
+		int32_t body = SPACE_NONE;
+		uint64_t piece = 0;
+		pose place;
+
+	};
+
 	struct query_filter {
 
 		uint32_t layers = 0xFFFFFFFFu;
@@ -21,6 +29,7 @@ namespace physics {
 		int32_t skip_too = SPACE_NONE;
 		one_way_rule one_way = one_way_rule::SOLID;
 		int32_t frame = 0;
+		const stock::list < moved_body >* moved = nullptr;
 
 	};
 
@@ -54,9 +63,15 @@ namespace physics {
 
 	bool queries_accepts ( const space& in, int32_t index, const query_filter& filter );
 
+	void queries_add_moved ( const space& in, const query_filter& filter, stock::list < int32_t >& found );
+
+	pose queries_pose ( const space& in, int32_t index, const shape& form, const query_filter& filter );
+
 	bool queries_better ( const query_hit& found, float fraction, uint64_t key );
 
 	void queries_take ( query_hit& found, const body& one, int32_t index, const shape& form, float fraction, stock::vector3 point, stock::vector3 normal );
+
+	void queries_ray_body ( const space& in, int32_t index, stock::vector3 from, stock::vector3 way, const query_filter& filter, query_hit& out );
 
 	bool queries_ray ( const space& in, stock::vector3 from, stock::vector3 to, const query_filter& filter, query_hit& out );
 
@@ -68,7 +83,7 @@ namespace physics {
 
 	void queries_through_mesh ( const mesh& ground, const pose& at, const query_passage& of, stock::vector3 from, stock::vector3 way, stock::list < query_passage >& out );
 
-	void queries_through_piece ( const space& in, int32_t index, const shape& form, stock::vector3 from, stock::vector3 way, stock::list < query_passage >& out );
+	void queries_through_piece ( const space& in, int32_t index, const shape& form, const pose& at, stock::vector3 from, stock::vector3 way, stock::list < query_passage >& out );
 
 	int32_t queries_through ( const space& in, stock::vector3 from, stock::vector3 to, const query_filter& filter, stock::list < query_passage >& out );
 

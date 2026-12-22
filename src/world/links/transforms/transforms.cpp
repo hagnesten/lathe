@@ -44,7 +44,7 @@ bool world::transforms_any_touched ( const world& in, uint64_t since ) {
 
 }
 
-world::placed_transform world::transforms_local ( const world& in, entity which ) {
+world::placed_transform world::transforms_local ( const world& in, entity which, const stock::list < moved_transform >* moved ) {
 
 	placed_transform made;
 	const entity_slot* slot = entities_slot ( in.entities, which );
@@ -68,6 +68,20 @@ world::placed_transform world::transforms_local ( const world& in, entity which 
 
 	if ( ( cell = read ( in.types.rotation ) ) )
 		stock::bytes_copy ( &made.rotation, cell, 16 );
+
+	for ( int32_t i = 0; moved && i < moved->count ( ); i++ ) {
+
+		const moved_transform& one = ( *moved ) [ i ];
+
+		if ( one.one != which )
+			continue;
+
+		made.position = one.position;
+
+		if ( one.turned )
+			made.rotation = one.rotation;
+
+	}
 
 	if ( ( cell = read ( in.types.scale ) ) )
 		stock::bytes_copy ( &made.scale, cell, 12 );
@@ -190,7 +204,7 @@ int32_t world::transforms_update ( world& in ) {
 
 }
 
-world::placed_transform world::transforms_world ( const world& in, entity which ) {
+world::placed_transform world::transforms_world ( const world& in, entity which, const stock::list < moved_transform >* moved ) {
 
 	entity chain [ TRANSFORMS_DEPTH ];
 	int32_t count = 0;
@@ -198,12 +212,12 @@ world::placed_transform world::transforms_world ( const world& in, entity which 
 	for ( entity at = which; at.valid ( ) && count < TRANSFORMS_DEPTH; at = hierarchy_parent ( in, at ) )
 		chain [ count++ ] = at;
 
-	placed_transform placed = count > 0 ? transforms_local ( in, chain [ count - 1 ] ) : placed_transform ( );
+	placed_transform placed = count > 0 ? transforms_local ( in, chain [ count - 1 ], moved ) : placed_transform ( );
 
 	placed.rotation = stock::normalize ( placed.rotation );
 
 	for ( int32_t i = count - 2; i >= 0; i-- )
-		placed = transforms_combine ( placed, transforms_local ( in, chain [ i ] ) );
+		placed = transforms_combine ( placed, transforms_local ( in, chain [ i ], moved ) );
 
 	return placed;
 

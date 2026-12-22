@@ -6,7 +6,7 @@
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/math/scalar/scalar.h"
 
-void play::tying_tick ( world::world& in, world::entity only ) {
+void play::tying_tick ( world::world& in, world::entity only, posed_sight* sight ) {
 
 	stock::list < posture_goal > holders;
 	animation::pose posed;
@@ -18,17 +18,17 @@ void play::tying_tick ( world::world& in, world::entity only ) {
 		const animation::shelf_model* model = characters_model ( in, one.character );
 		animation::tie_rule rule;
 
-		if ( !model || model->failed || ( only.valid ( ) && one.character != only ) || !tying_rule ( in, one.holder, one.character, model->bones, rule ) || !characters_pose_read ( in, one.character, model->bones, posed ) )
+		if ( !model || model->failed || ( only.valid ( ) && one.character != only ) || !tying_rule ( in, one.holder, one.character, model->bones, rule, sight ) || !characters_pose_read ( in, one.character, model->bones, posed, sight ) )
 			continue;
 
 		if ( animation::ties_solve ( model->bones, posed, rule ) )
-			characters_pose_write ( in, one.character, posed );
+			characters_pose_write ( in, one.character, posed, sight );
 
 	}
 
 }
 
-bool play::tying_rule ( const world::world& in, world::entity holder, world::entity character, const animation::skeleton& bones, animation::tie_rule& out ) {
+bool play::tying_rule ( const world::world& in, world::entity holder, world::entity character, const animation::skeleton& bones, animation::tie_rule& out, const posed_sight* sight ) {
 
 	const float degree = stock::pi_float / 180.0f;
 	lathe::tie_3d kept;
@@ -62,16 +62,16 @@ bool play::tying_rule ( const world::world& in, world::entity holder, world::ent
 
 	}
 
-	return out.joint >= 0 && tying_place ( in, target, source, world::transforms_world ( in, character ), out.place );
+	return out.joint >= 0 && tying_place ( in, target, source, world::transforms_world ( in, character, sight ? &sight->moved : nullptr ), out.place, sight );
 
 }
 
-bool play::tying_place ( const world::world& in, world::entity target, const char* source, const world::placed_transform& body, stock::transform& out ) {
+bool play::tying_place ( const world::world& in, world::entity target, const char* source, const world::placed_transform& body, stock::transform& out, const posed_sight* sight ) {
 
 	if ( !world::entities_alive ( in.entities, target ) )
 		return false;
 
-	world::placed_transform placed = world::transforms_world ( in, target );
+	world::placed_transform placed = world::transforms_world ( in, target, sight ? &sight->moved : nullptr );
 
 	if ( source [ 0 ] ) {
 
@@ -79,7 +79,7 @@ bool play::tying_place ( const world::world& in, world::entity target, const cha
 		animation::pose posed;
 		stock::list < stock::transform > places;
 
-		if ( !model || model->failed || !characters_pose_read ( in, target, model->bones, posed ) )
+		if ( !model || model->failed || !characters_pose_read ( in, target, model->bones, posed, sight ) )
 			return false;
 
 		int32_t joint = animation::skeletons_find ( model->bones, source );

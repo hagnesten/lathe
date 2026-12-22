@@ -72,11 +72,11 @@ namespace play {
 
 	stock::quaternion silhouettes_yaw ( float degrees );
 
-	void silhouettes_project ( const world::world& in, const flat_view& view, uint32_t layers, bool meshes, flat_shapes& out );
+	void silhouettes_project ( const world::world& in, const flat_view& view, uint32_t layers, bool meshes, flat_shapes& out, const stock::list < world::moved_transform >* moved = nullptr );
 
 	bool silhouettes_counts ( const world::world& in, world::entity one, uint32_t layers, bool meshes, uint8_t* collider );
 
-	void silhouettes_solid ( const world::world& in, world::entity one, const uint8_t* collider, const flat_view& view, physics::space& scratch, flat_shapes& out );
+	void silhouettes_solid ( const world::world& in, world::entity one, const uint8_t* collider, const flat_view& view, physics::space& scratch, flat_shapes& out, const stock::list < world::moved_transform >* moved );
 
 	void silhouettes_form ( const world::world& in, world::entity one, const world::placed_transform& placed, const physics::shape& form, const flat_view& view, const physics::space& scratch, flat_shapes& out );
 

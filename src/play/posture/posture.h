@@ -6,6 +6,8 @@
 #include "stock/math/positions/positions.h"
 #include "world/world/world.h"
 #include "world/links/transforms/transforms.h"
+#include "physics/dynamics/queries/queries.h"
+#include "play/characters/characters.h"
 #include "play/sharing/sharing.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 #include "animation/skeletal/limbs/limbs.h"
@@ -24,19 +26,19 @@ namespace play {
 
 	};
 
-	void posture_tick ( world::world& in, world::entity only = world::entity ( ) );
+	void posture_tick ( world::world& in, world::entity only = world::entity ( ), posed_sight* sight = nullptr );
 
 	void posture_goals ( world::world& in, int32_t type, int32_t order_offset, world::entity only, stock::list < posture_goal >& out );
 
-	bool posture_goal_read ( const world::world& in, world::entity holder, const animation::shelf_model& model, const world::placed_transform& body, animation::limb_goal& out );
+	bool posture_goal_read ( const world::world& in, world::entity holder, const animation::shelf_model& model, const world::placed_transform& body, animation::limb_goal& out, const posed_sight* sight );
 
-	bool posture_lean ( const world::world& in, const stock::list < posture_goal >& goals, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed );
+	bool posture_lean ( const world::world& in, const stock::list < posture_goal >& goals, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, const posed_sight* sight );
 
-	void posture_reach ( world::world& in, world::entity only );
+	void posture_reach ( world::world& in, world::entity only, posed_sight* sight );
 
-	void posture_feet ( world::world& in, world::entity only );
+	void posture_feet ( world::world& in, world::entity only, posed_sight* sight );
 
-	bool posture_foot ( const shared_space& around, int32_t frame, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, int32_t foot, const uint8_t* cell, stock::vector3& wanted, float& drop );
+	bool posture_foot ( const shared_space& around, const physics::query_filter& seen, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, int32_t foot, const uint8_t* cell, stock::vector3& wanted, float& drop );
 
 	stock::vector3 posture_to_model ( const world::placed_transform& body, stock::vector3d point );
 

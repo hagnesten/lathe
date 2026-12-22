@@ -44,7 +44,7 @@ namespace play {
 
 	void flatten_place ( world::world& in, world::entity one, const stock::vector3d& position, const stock::quaternion& rotation );
 
-	bool flatten_build ( world::world& in, const lathe::flatten_3d& settings, const flat_shapes& sources, physics::space& space, stock::list < world::entity >& owners, int32_t& bodies );
+	bool flatten_build ( world::world& in, const lathe::flatten_3d& settings, const flat_shapes& sources, physics::space& space, stock::list < world::entity >& owners, int32_t& bodies, const stock::list < world::moved_transform >* moved = nullptr );
 
 	float flatten_roll ( const stock::quaternion& rotation );
 
@@ -60,7 +60,7 @@ namespace play {
 
 	void flatten_save ( world::world& in, world::entity level, const physics::space& from, bool forget );
 
-	bool flatten_space ( world::world& in, physics::space& space, stock::list < world::entity >& owners );
+	bool flatten_space ( world::world& in, physics::space& space, stock::list < world::entity >& owners, const stock::list < world::moved_transform >* moved = nullptr );
 
 	bool flatten_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
 

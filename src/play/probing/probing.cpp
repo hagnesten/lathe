@@ -1,6 +1,8 @@
 #include "play/probing/probing.h"
 #include "play/bodies/bodies.h"
 #include "play/enclosing/enclosing.h"
+#include "play/attaching/attaching.h"
+#include "play/flattening/flatten/flatten.h"
 #include "jobs/gang/gang.h"
 #include "world/cells/cells.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -11,14 +13,116 @@
 
 int32_t play::probing_run ( world::world& in, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most ) {
 
+	return probing_seen ( in, what, hits, passages, most, nullptr );
+
+}
+
+int32_t play::probing_seen ( world::world& in, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most, const stock::list < world::moved_transform >* moved ) {
+
 	world::entity ignore = probing_ignored ( what );
+	stock::list < probing_room > rooms;
+	stock::list < physics::moved_body > bodies;
+
+	if ( moved && what.flat && flatten_find ( in ).valid ( ) ) {
+
+		physics::space space;
+		stock::list < world::entity > owners;
+
+		if ( !flatten_space ( in, space, owners, moved ) )
+			return 0;
+
+		rooms.emplace ( );
+
+		return probing_everywhere ( in, { space, owners, rooms, probing_owned ( owners, ignore ) }, what, hits, passages, most );
+
+	}
 
 	shared_reading shared ( in, what.flat, true );
-	stock::list < probing_room > rooms;
 
-	probing_rooms ( in, shared.of, rooms );
+	probing_rooms ( in, shared.of, rooms, moved );
 
-	return probing_everywhere ( in, shared.of.space, shared.of.owners, rooms, what, probing_skipped ( shared.of, ignore ), hits, passages, most );
+	if ( moved )
+		probing_moved ( in, shared.of, *moved, bodies );
+
+	return probing_everywhere ( in, { shared.of.space, shared.of.owners, rooms, probing_skipped ( shared.of, ignore ), &bodies }, what, hits, passages, most );
+
+}
+
+void play::probing_moved ( const world::world& in, const shared_space& of, const stock::list < world::moved_transform >& moved, stock::list < physics::moved_body >& out ) {
+
+	stock::list < world::entity > open;
+
+	out.clear ( );
+
+	for ( const world::moved_transform& one : moved )
+		open.push ( one.one );
+
+	for ( int32_t i = 0; i < open.count ( ); i++ ) {
+
+		world::entity one = open [ i ];
+		bool known = false;
+
+		for ( int32_t k = 0; k < i && !known; k++ )
+			known = open [ k ] == one;
+
+		if ( known )
+			continue;
+
+		const world::entity* below = nullptr;
+		int32_t count = world::hierarchy_children ( in, one, below );
+
+		for ( int32_t c = 0; c < count; c++ )
+			if ( world::entities_alive ( in.entities, below [ c ] ) )
+				open.push ( below [ c ] );
+
+		int32_t body = sharing_find ( of, one );
+		world::entity holder = attaching_holder ( in, one, of.flat );
+
+		if ( body != SPACE_NONE ) {
+
+			physics::moved_body& made = out.emplace ( );
+			world::placed_transform placed = enclosing_seen ( in, enclosing_of ( in, one ), one, &moved );
+			physics::body stood;
+
+			made.body = body;
+			stood.place = { stock::rough ( placed.position ), stock::normalize ( placed.rotation ) };
+
+			if ( of.flat )
+				stood.place.position.z = 0.0f;
+
+			physics::bodies_place ( stood, stood.place );
+			made.place = stood.place;
+
+		} else if ( holder.valid ( ) && sharing_find ( of, holder ) != SPACE_NONE ) {
+
+			probing_moved_piece ( in, of, moved, holder, one, out );
+
+		}
+
+	}
+
+}
+
+void play::probing_moved_piece ( const world::world& in, const shared_space& of, const stock::list < world::moved_transform >& moved, world::entity holder, world::entity one, stock::list < physics::moved_body >& out ) {
+
+	stock::list < attached_part > now;
+	stock::list < attached_part > then;
+	stock::vector3 scale = enclosing_place ( in, holder ).scale;
+
+	attaching_find ( in, holder, scale, of.flat, now );
+	attaching_find ( in, holder, scale, of.flat, then, &moved );
+
+	for ( int32_t i = 0; i < now.count ( ); i++ ) {
+
+		if ( now [ i ].one != one || stock::bytes_equal ( &now [ i ].place, &then [ i ].place, sizeof ( world::placed_transform ) ) )
+			continue;
+
+		physics::pose stands = { stock::rough ( now [ i ].place.position ), stock::normalize ( now [ i ].place.rotation ) };
+		physics::pose stood = { stock::rough ( then [ i ].place.position ), stock::normalize ( then [ i ].place.rotation ) };
+
+		out.push ( { sharing_find ( of, holder ), bodies_key ( one ), physics::pose_multiply ( stood, physics::pose_inverse ( stands ) ) } );
+
+	}
 
 }
 
@@ -54,7 +158,7 @@ void play::probing_many ( world::world& in, const lathe::probe* list, int32_t co
 				if ( list [ i ].flat != flat )
 					continue;
 
-				probing_everywhere ( in, shared.of.space, shared.of.owners, rooms, list [ i ], probing_skipped ( shared.of, probing_ignored ( list [ i ] ) ), &hits [ i ], nullptr, 1 );
+				probing_everywhere ( in, { shared.of.space, shared.of.owners, rooms, probing_skipped ( shared.of, probing_ignored ( list [ i ] ) ) }, list [ i ], &hits [ i ], nullptr, 1 );
 
 			}
 
@@ -64,7 +168,7 @@ void play::probing_many ( world::world& in, const lathe::probe* list, int32_t co
 
 }
 
-void play::probing_rooms ( const world::world& in, const shared_space& of, stock::list < probing_room >& out ) {
+void play::probing_rooms ( const world::world& in, const shared_space& of, stock::list < probing_room >& out, const stock::list < world::moved_transform >* moved ) {
 
 	out.clear ( );
 	out.emplace ( );
@@ -77,7 +181,7 @@ void play::probing_rooms ( const world::world& in, const shared_space& of, stock
 		if ( !world::entities_alive ( in.entities, one ) || !world::cells_read ( in, one, in.types.enclosure, what ) )
 			continue;
 
-		world::placed_transform placed = enclosing_seen ( in, { }, one );
+		world::placed_transform placed = enclosing_seen ( in, { }, one, moved );
 		probing_room& made = out.emplace ( );
 
 		made.one = one;
@@ -98,7 +202,7 @@ void play::probing_rooms ( const world::world& in, const shared_space& of, stock
 
 }
 
-int32_t play::probing_everywhere ( const world::world& in, const physics::space& space, const stock::list < world::entity >& owners, const stock::list < probing_room >& rooms, const lathe::probe& what, int32_t skip, lathe::hit* hits, lathe::passage* passages, int32_t most ) {
+int32_t play::probing_everywhere ( const world::world& in, const probing_sight& sight, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most ) {
 
 	world::entity within;
 	stock::list < lathe::passage > found;
@@ -108,13 +212,13 @@ int32_t play::probing_everywhere ( const world::world& in, const physics::space&
 
 	stock::bytes_copy ( &within, &what.within, 8 );
 
-	if ( rooms.count ( ) == 1 && !within.valid ( ) )
-		return probing_in ( in, space, owners, what, 0, skip, hits, passages, most );
+	if ( sight.rooms.count ( ) == 1 && !within.valid ( ) )
+		return probing_in ( in, sight, what, 0, hits, passages, most );
 
 	if ( most < 1 )
 		return 0;
 
-	for ( const probing_room& room : rooms ) {
+	for ( const probing_room& room : sight.rooms ) {
 
 		if ( within.valid ( ) ? room.one != within : room.apart )
 			continue;
@@ -125,7 +229,7 @@ int32_t play::probing_everywhere ( const world::world& in, const physics::space&
 
 			found.resize ( most );
 
-			int32_t passed = probing_in ( in, space, owners, asked, room.frame, skip, nullptr, passages ? found.data ( ) : nullptr, most );
+			int32_t passed = probing_in ( in, sight, asked, room.frame, nullptr, passages ? found.data ( ) : nullptr, most );
 
 			count += passed;
 
@@ -152,7 +256,7 @@ int32_t play::probing_everywhere ( const world::world& in, const physics::space&
 
 		met.resize ( room_left );
 
-		int32_t passed = probing_in ( in, space, owners, asked, room.frame, skip, hits ? met.data ( ) : nullptr, nullptr, room_left );
+		int32_t passed = probing_in ( in, sight, asked, room.frame, hits ? met.data ( ) : nullptr, nullptr, room_left );
 
 		for ( int32_t i = 0; many && i < passed && count + i < most; i++ )
 			hits [ count + i ] = met [ i ];
@@ -214,7 +318,7 @@ lathe::hit play::probing_told ( const probing_room& in, const lathe::hit& met ) 
 
 }
 
-int32_t play::probing_in ( const world::world& in, const physics::space& space, const stock::list < world::entity >& owners, const lathe::probe& what, int32_t frame, int32_t skip, lathe::hit* hits, lathe::passage* passages, int32_t most ) {
+int32_t play::probing_in ( const world::world& in, const probing_sight& sight, const lathe::probe& what, int32_t frame, lathe::hit* hits, lathe::passage* passages, int32_t most ) {
 
 	stock::vector3 toward = { what.direction.x, what.direction.y, what.flat ? 0.0f : what.direction.z };
 	physics::pose at;
@@ -228,11 +332,12 @@ int32_t play::probing_in ( const world::world& in, const physics::space& space, 
 	at.rotation = stock::normalize ( stock::quaternion { what.turn.x, what.turn.y, what.turn.z, what.turn.w } );
 	filter.layers = what.layers;
 	filter.sensors = what.sensors;
-	filter.skip = skip;
+	filter.skip = sight.skip;
 	filter.frame = frame;
+	filter.moved = sight.moved;
 
 	if ( what.kind == lathe::PROBE_THROUGH )
-		return moves && passages ? probing_through ( in, space, owners, what, reach, filter, passages, most ) : 0;
+		return moves && passages ? probing_through ( in, sight.space, sight.owners, what, reach, filter, passages, most ) : 0;
 
 	if ( !hits || most < 1 )
 		return 0;
@@ -241,11 +346,11 @@ int32_t play::probing_in ( const world::world& in, const physics::space& space, 
 
 	if ( what.kind == lathe::PROBE_RAY ) {
 
-		met = moves && physics::queries_ray ( space, at.position, at.position + reach, filter, found );
+		met = moves && physics::queries_ray ( sight.space, at.position, at.position + reach, filter, found );
 
 	} else if ( what.kind == lathe::PROBE_NEAREST ) {
 
-		met = what.distance > 0.0f && physics::queries_closest ( space, at.position, what.distance, filter, found );
+		met = what.distance > 0.0f && physics::queries_closest ( sight.space, at.position, what.distance, filter, found );
 
 	} else {
 
@@ -261,16 +366,16 @@ int32_t play::probing_in ( const world::world& in, const physics::space& space, 
 		const physics::hull* solid = physics::space_hull_of ( room, form );
 
 		if ( what.kind == lathe::PROBE_TOUCHING )
-			return probing_touching ( in, space, owners, what, form, solid, filter, hits, most );
+			return probing_touching ( in, sight.space, sight.owners, what, form, solid, filter, hits, most );
 
-		met = moves && physics::queries_cast ( space, form, solid, at, reach, filter, found );
+		met = moves && physics::queries_cast ( sight.space, form, solid, at, reach, filter, found );
 
 	}
 
 	if ( !met )
 		return 0;
 
-	world::entity one = probing_owner ( owners, found.body, found.source );
+	world::entity one = probing_owner ( sight.owners, found.body, found.source );
 
 	stock::bytes_copy ( &hits->what, &one, 8 );
 	hits->point = { found.point.x, found.point.y, what.flat ? 0.0f : found.point.z };
@@ -389,11 +494,14 @@ world::entity play::probing_owner ( const stock::list < world::entity >& owners,
 
 int32_t play::probing_skipped ( const shared_space& of, world::entity one ) {
 
-	if ( !of.projected )
-		return sharing_find ( of, one );
+	return of.projected ? probing_owned ( of.owners, one ) : sharing_find ( of, one );
 
-	for ( int32_t i = 0; one.valid ( ) && i < of.owners.count ( ); i++ )
-		if ( of.owners [ i ] == one )
+}
+
+int32_t play::probing_owned ( const stock::list < world::entity >& owners, world::entity one ) {
+
+	for ( int32_t i = 0; one.valid ( ) && i < owners.count ( ); i++ )
+		if ( owners [ i ] == one )
 			return i;
 
 	return SPACE_NONE;

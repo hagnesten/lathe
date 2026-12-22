@@ -27,17 +27,16 @@ net::shot net::shots_start ( int64_t tick, int32_t slot, float moment, const flo
 
 }
 
-void net::shots_near ( shot& one, const world::world& in, world::entity who ) {
+void net::shots_near ( shot& one, const world::world& in, world::entity who, const double* place ) {
 
 	const uint8_t* tag = world::world_read ( in, who, in.types.net_entity );
-	const uint8_t* cell = world::world_read ( in, who, in.types.position );
 	shot_body made;
 
-	if ( !tag || !cell )
+	if ( !tag )
 		return;
 
 	stock::bytes_copy ( &made.net, tag, 4 );
-	stock::bytes_copy ( made.place, cell, 24 );
+	stock::bytes_copy ( made.place, place, 24 );
 
 	double far = shots_from_line ( one, made.place );
 	int32_t at = one.bodies;
@@ -81,6 +80,8 @@ void net::shots_land ( shot& one, const world::world& in, bool hit, const lathe:
 }
 
 void net::shots_add ( shot_log& of, shot& one ) {
+
+	os::lock_hold held ( of.guard );
 
 	one.order = 0;
 

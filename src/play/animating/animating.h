@@ -16,7 +16,7 @@ namespace play {
 
 	void animating_repose ( world::world& in );
 
-	void animating_pose ( world::world& in, const character_work& one );
+	void animating_pose ( world::world& in, const character_work& one, posed_sight* sight = nullptr );
 
 	void animating_pages ( world::world& in, float step );
 

@@ -8,6 +8,7 @@
 #include "play/characters/characters.h"
 #include "play/hitting/hitting.h"
 #include "world/cells/cells.h"
+#include "world/snapshots/snapshots.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "animation/skeletal/ties/ties.h"
 #include "os/files/folders/folders.h"
@@ -89,7 +90,10 @@ void tests::acting_server_fire ( world::system_context& context ) {
 	lathe::part_ray ray = acting_ray ( in, bench.duel.avatar );
 	lathe::part_hit found;
 
+	uint64_t before = world::snapshot_hash ( in );
+
 	net::server_side_parts_given ( &bench.duel.authority, in, ray, found );
+	bench.written += world::snapshot_hash ( in ) == before ? 0 : 1;
 	bench.ruled.push ( found );
 	play::hitting_parts ( in, ray, found );
 	bench.plain.push ( found );
@@ -364,6 +368,7 @@ void tests::a_shot_hits_a_walker_without_a_collider_where_it_was_seen ( check& r
 	report.same ( plain [ 0 ], 0, "though it stands there no longer when the server judges them" );
 	report.same ( ruled [ 1 ], 0, "ten at where it stands by then miss" );
 	report.same ( plain [ 1 ], 10, "though they would have hit it there" );
+	report.same ( bench.written, 0, "and no shot changes a bit of the world" );
 	acting_close ( bench );
 
 }

@@ -2,7 +2,9 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "stock/threading/atomic/atomic.h"
 #include "world/world/world.h"
+#include "world/links/transforms/transforms.h"
 #include "net/prediction/shots/shots.h"
 #include "net/replication/figures/figures.h"
 #include "net/replication/publisher/publisher.h"
@@ -45,21 +47,13 @@ namespace net {
 
 	};
 
-	struct rewind_posed {
-
-		world::entity who;
-		animation::pose posed;
-
-	};
-
 	struct rewind_history {
 
 		stock::list < rewind_frame > frames;
 		stock::list < rewind_figures > figures;
 		int32_t every = 1;
 		int64_t newest = -1;
-		int64_t casts = 0;
-		int64_t clamped = 0;
+		stock::atomic < int64_t > clamped;
 
 	};
 
@@ -68,7 +62,7 @@ namespace net {
 		rewind_history* of = nullptr;
 		double when = 0.0;
 		double step = 0.0;
-		stock::list < rewind_posed > saved;
+		play::posed_sight sight;
 
 	};
 
@@ -84,11 +78,11 @@ namespace net {
 
 	int64_t rewind_oldest ( const rewind_history& of );
 
-	int32_t rewind_apply ( rewind_history& of, world::world& in, double when, world::entity keep, stock::list < rewind_saved >& saved );
+	void rewind_places ( rewind_history& of, const world::world& in, double when, world::entity keep, stock::list < world::moved_transform >& moved );
 
 	void rewind_restore ( world::world& in, const stock::list < rewind_saved >& saved );
 
-	void rewind_note ( const rewind_history& of, const world::world& in, double when, bool hit, const lathe::hit& found, const stock::list < rewind_saved >& saved, shot& out );
+	void rewind_note ( const rewind_history& of, const world::world& in, double when, bool hit, const lathe::hit& found, const stock::list < world::moved_transform >& moved, shot& out );
 
 	int32_t rewind_probe ( rewind_history& of, world::world& in, double when, world::entity shooter, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most, shot* noted );
 

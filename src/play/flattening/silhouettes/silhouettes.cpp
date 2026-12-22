@@ -91,7 +91,7 @@ stock::quaternion play::silhouettes_yaw ( float degrees ) {
 
 }
 
-void play::silhouettes_project ( const world::world& in, const flat_view& view, uint32_t layers, bool meshes, flat_shapes& out ) {
+void play::silhouettes_project ( const world::world& in, const flat_view& view, uint32_t layers, bool meshes, flat_shapes& out, const stock::list < world::moved_transform >* moved ) {
 
 	const int32_t kinds [ 2 ] = { in.types.collider_3d, meshes ? in.types.mesh_3d : TYPES_NONE };
 	stock::list < world::entity > found;
@@ -131,7 +131,7 @@ void play::silhouettes_project ( const world::world& in, const flat_view& view, 
 			continue;
 
 		if ( silhouettes_counts ( in, found [ i ], layers, meshes, collider ) )
-			silhouettes_solid ( in, found [ i ], collider, view, scratch, out );
+			silhouettes_solid ( in, found [ i ], collider, view, scratch, out, moved );
 
 	}
 
@@ -174,9 +174,9 @@ bool play::silhouettes_counts ( const world::world& in, world::entity one, uint3
 
 }
 
-void play::silhouettes_solid ( const world::world& in, world::entity one, const uint8_t* collider, const flat_view& view, physics::space& scratch, flat_shapes& out ) {
+void play::silhouettes_solid ( const world::world& in, world::entity one, const uint8_t* collider, const flat_view& view, physics::space& scratch, flat_shapes& out, const stock::list < world::moved_transform >* moved ) {
 
-	world::placed_transform placed = world::transforms_world ( in, one );
+	world::placed_transform placed = world::transforms_world ( in, one, moved );
 	stock::list < physics::shape > forms;
 	physics::shape made;
 

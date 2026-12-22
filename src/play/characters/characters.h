@@ -8,6 +8,7 @@
 #include "jobs/loops/loops.h"
 #include "sdk/lathe/lathe.h"
 #include "world/world/world.h"
+#include "world/links/transforms/transforms.h"
 #include "graphics/meshes/meshes.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 #include "animation/skeletal/animators/animators.h"
@@ -21,6 +22,20 @@ namespace play {
 
 		uint64_t key = 0;
 		world::entity one;
+
+	};
+
+	struct posed_character {
+
+		world::entity one;
+		animation::pose posed;
+
+	};
+
+	struct posed_sight {
+
+		stock::list < world::moved_transform > moved;
+		stock::list < posed_character > poses;
 
 	};
 
@@ -53,6 +68,8 @@ namespace play {
 
 	bool characters_work_read ( const world::world& in, world::entity one, character_work& out );
 
+	void characters_work_out ( const character_work& one, animation::animator_scratch& scratch, animation::pose& posed );
+
 	void characters_work_pose ( world::world& in, const character_work& one, animation::animator_scratch& scratch, animation::pose& posed );
 
 	void characters_work_state ( world::world& in, const character_work& one );
@@ -77,11 +94,11 @@ namespace play {
 
 	const animation::shelf_model* characters_model ( const world::world& in, world::entity one );
 
-	bool characters_pose_read ( const world::world& in, world::entity one, const animation::skeleton& bones, animation::pose& out );
+	bool characters_pose_read ( const world::world& in, world::entity one, const animation::skeleton& bones, animation::pose& out, const posed_sight* sight = nullptr );
 
 	uint8_t* characters_pose_room ( world::world& in, world::entity one, int32_t joints, int32_t weights );
 
-	void characters_pose_write ( world::world& in, world::entity one, const animation::pose& posed );
+	void characters_pose_write ( world::world& in, world::entity one, const animation::pose& posed, posed_sight* sight = nullptr );
 
 	void characters_input_read ( const world::world& in, const uint8_t* cell, animation::animator_input& out );
 

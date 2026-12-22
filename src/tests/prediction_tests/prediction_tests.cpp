@@ -862,7 +862,7 @@ void tests::lag_compensation_refuses_views_older_than_the_history ( check& repor
 	prediction_tally ( bench, shots, hits, plain );
 	report.expect ( shots == fired && fired == 5, "the five shots reached the server" );
 	report.same ( hits, 0, "but a view older than the 300 ms kept is not rewound to, so shots at where the target no longer is miss" );
-	report.expect ( bench.authority.history.clamped >= fired, "each one was held to the oldest moment kept" );
+	report.expect ( bench.authority.history.clamped.load ( ) >= fired, "each one was held to the oldest moment kept" );
 
 }
 

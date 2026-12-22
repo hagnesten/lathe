@@ -22,7 +22,7 @@ namespace play {
 
 	const uint8_t* attaching_rigid ( const world::world& in, world::entity one, bool flat );
 
-	void attaching_find ( const world::world& in, world::entity holder, stock::vector3 scale, bool flat, stock::list < attached_part >& out );
+	void attaching_find ( const world::world& in, world::entity holder, stock::vector3 scale, bool flat, stock::list < attached_part >& out, const stock::list < world::moved_transform >* moved = nullptr );
 
 	uint64_t attaching_hash ( const world::world& in, const stock::list < attached_part >& parts, bool flat );
 

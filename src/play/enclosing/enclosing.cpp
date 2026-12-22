@@ -31,10 +31,10 @@ world::placed_transform play::enclosing_place ( const world::world& in, world::e
 
 }
 
-world::placed_transform play::enclosing_seen ( const world::world& in, world::entity from, world::entity which ) {
+world::placed_transform play::enclosing_seen ( const world::world& in, world::entity from, world::entity which, const stock::list < world::moved_transform >* moved ) {
 
 	if ( !from.valid ( ) )
-		return drawing_place ( in, which );
+		return moved ? world::transforms_world ( in, which, moved ) : drawing_place ( in, which );
 
 	world::entity chain [ TRANSFORMS_DEPTH ];
 	world::placed_transform made;
@@ -49,7 +49,7 @@ world::placed_transform play::enclosing_seen ( const world::world& in, world::en
 		made.scale = enclosing_scale ( in, from );
 
 		for ( int32_t i = count - 1; i >= 0; i-- )
-			made = world::transforms_combine ( made, world::transforms_local ( in, chain [ i ] ) );
+			made = world::transforms_combine ( made, world::transforms_local ( in, chain [ i ], moved ) );
 
 		return made;
 

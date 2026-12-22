@@ -9,7 +9,7 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 
-void play::striding_tick ( world::world& in, float step, world::entity only ) {
+void play::striding_tick ( world::world& in, float step, world::entity only, posed_sight* sight ) {
 
 	stock::list < world::entity > walkers;
 
@@ -38,7 +38,7 @@ void play::striding_tick ( world::world& in, float step, world::entity only ) {
 		const animation::shelf_model* model = characters_model ( in, one );
 		lathe::legs_3d kept;
 
-		if ( !model || model->failed || !pacing_poses ( in, one, only ) || !world::cells_read ( in, one, in.types.legs_3d, kept ) || !characters_pose_read ( in, one, model->bones, posed ) )
+		if ( !model || model->failed || !pacing_poses ( in, one, only ) || !world::cells_read ( in, one, in.types.legs_3d, kept ) || !characters_pose_read ( in, one, model->bones, posed, sight ) )
 			continue;
 
 		striding_named ( world::cells_text ( in, kept.feet ), *model, feet );
@@ -46,7 +46,7 @@ void play::striding_tick ( world::world& in, float step, world::entity only ) {
 		if ( !animation::striding_plan ( model->bones, feet, kept.groups, plan ) )
 			continue;
 
-		world::placed_transform placed = enclosing_place ( in, one );
+		world::placed_transform placed = enclosing_seen ( in, enclosing_of ( in, one ), one, sight ? &sight->moved : nullptr );
 		animation::stride_body body = { .origin = placed.position, .rotation = placed.rotation, .scale = placed.scale };
 		animation::stride_rule rule = striding_rule ( kept );
 		bool known = striding_state_read ( in, kept, state ) && state.legs.count ( ) == plan.limbs.count ( );
@@ -89,7 +89,7 @@ void play::striding_tick ( world::world& in, float step, world::entity only ) {
 		}
 
 		if ( animation::striding_lay ( model->bones, plan, rule, body, reading, state, posed ) )
-			characters_pose_write ( in, one, posed );
+			characters_pose_write ( in, one, posed, sight );
 
 	}
 

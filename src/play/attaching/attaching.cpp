@@ -45,7 +45,7 @@ const uint8_t* play::attaching_rigid ( const world::world& in, world::entity one
 
 }
 
-void play::attaching_find ( const world::world& in, world::entity holder, stock::vector3 scale, bool flat, stock::list < attached_part >& out ) {
+void play::attaching_find ( const world::world& in, world::entity holder, stock::vector3 scale, bool flat, stock::list < attached_part >& out, const stock::list < world::moved_transform >* moved ) {
 
 	int32_t body = flat ? in.types.rigid_body_2d : in.types.rigid_body_3d;
 	stock::list < attached_part > open;
@@ -73,7 +73,8 @@ void play::attaching_find ( const world::world& in, world::entity holder, stock:
 			attached_part next;
 
 			next.one = below [ c ];
-			next.place = world::transforms_combine ( open [ i ].place, world::transforms_local ( in, below [ c ] ) );
+			next.place = world::transforms_combine ( open [ i ].place, world::transforms_local ( in, below [ c ], moved ) );
+
 			if ( !world::world_has ( in, below [ c ], in.types.enclosure ) )
 				open.push ( next );
 
