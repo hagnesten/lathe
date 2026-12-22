@@ -374,7 +374,7 @@ bool tests::front_sample ( const char* sample, check& report ) {
 
 	if ( !code::build_sdk_folder ( sdk ) ) {
 
-		report.expect ( true, "the SDK is not beside this program" );
+		report.skip ( "the SDK is not beside this program" );
 
 		return false;
 

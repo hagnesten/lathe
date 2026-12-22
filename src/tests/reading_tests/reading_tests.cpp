@@ -319,6 +319,7 @@ void tests::readers_stop_with_reads_in_flight ( check& report ) {
 		return;
 
 	stock::list < uint8_t > buffer;
+	os::file alone;
 	int32_t file = -1;
 	uint64_t ticket = 0;
 
@@ -335,10 +336,12 @@ void tests::readers_stop_with_reads_in_flight ( check& report ) {
 			reader.queue ( file, 0, buffer.data ( ) + ( i % 2 ) * READING_TESTS_FILE_SIZE, READING_TESTS_FILE_SIZE, 0, ticket );
 
 		report.expect ( reader.close ( file ) == os::file_error::BUSY, "a file with reads in flight cannot close" );
+		report.expect ( alone.open ( path, os::file_mode::UPDATE, os::file_share::NONE ) == os::file_error::BUSY, "the reader holds its files while it runs" );
 
 	}
 
-	report.expect ( true, "a reader going out of scope waits for its reads and closes its files" );
+	report.expect ( alone.open ( path, os::file_mode::UPDATE, os::file_share::NONE ) == os::file_error::NONE, "and a reader going out of scope lets go of them" );
+	alone.close ( );
 	files_clean ( report, folder );
 
 }
