@@ -121,6 +121,8 @@ namespace graphics {
 
 	bool sprites_draw_span ( sprite_drawer& drawer, gpu::commands list, const float* camera, int32_t first, int32_t count );
 
+	bool sprites_draw_kept ( sprite_drawer& drawer, gpu::commands list, const float* camera, gpu::buffer instances, gpu::texture page, int32_t first, int32_t count );
+
 	void sprites_camera_pixels ( int32_t width, int32_t height, bool y_down, float* camera );
 
 }

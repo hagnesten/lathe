@@ -79,6 +79,7 @@ namespace stock {
 
 		memory_open* open [ MEMORY_SLOT_COUNT ] = { };
 		int32_t held [ MEMORY_SLOT_COUNT ] = { };
+		int64_t taken = 0;
 		memory_cache* next_cache = nullptr;
 		memory_cache* previous_cache = nullptr;
 		atomic < int64_t > bytes [ static_cast < int32_t > ( memory_tag::COUNT ) ];
@@ -126,6 +127,8 @@ namespace stock {
 	void memory_cache_end ( os::thread_block& block );
 
 	int32_t memory_cache_held ( int32_t slot );
+
+	int64_t memory_cache_taken ( );
 
 	int32_t memory_caches ( );
 

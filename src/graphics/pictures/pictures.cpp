@@ -41,34 +41,55 @@ int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const st
 
 int32_t graphics::pictures_full ( picture_cache& cache, gpu::device on, const stock::text& path, const stock::text& root ) {
 
-	bool rooted = path.find ( ":" ) >= 0 || path.starts ( "/" ) || root.empty ( );
-	stock::text whole = rooted ? path : stock::path_join ( root, path );
-	stock::text key = stock::text ( stock::writer ( ).add ( "full:" ).add ( whole ).get ( ) );
+	int32_t at = pictures_named ( cache, on, path, root );
 
-	cache.clock++;
+	if ( at < 0 || cache.slots [ at ].failed )
+		return -1;
 
-	for ( int32_t at = 0; at < cache.slots.count ( ); at++ ) {
+	cache.slots [ at ].used = ++cache.clock;
 
-		if ( cache.slots [ at ].path == key ) {
+	return at;
 
-			cache.slots [ at ].used = cache.clock;
+}
 
-			return cache.slots [ at ].failed ? -1 : at;
+int32_t graphics::pictures_named ( picture_cache& cache, gpu::device on, const stock::text& path, const stock::text& root ) {
 
-		}
+	if ( cache.named_root != root ) {
+
+		cache.named.clear ( );
+		cache.named_root = root;
 
 	}
 
-	if ( path.empty ( ) || cache.slots.count ( ) >= PICTURES_MOST )
-		return -1;
+	if ( const int32_t* found = cache.named.find ( path ) )
+		return *found;
 
-	picture_slot made;
+	cache.resolved++;
 
-	made.path = key;
-	made.used = cache.clock;
-	made.failed = !pictures_load ( whole, PICTURES_FULL_SIDE, made.width, made.height, made.pixels );
+	bool rooted = path.find ( ":" ) >= 0 || path.starts ( "/" ) || root.empty ( );
+	stock::text whole = rooted ? path : stock::path_join ( root, path );
+	stock::text key = stock::text ( stock::writer ( ).add ( "full:" ).add ( whole ).get ( ) );
+	int32_t at = 0;
 
-	return pictures_slot ( cache, on, made );
+	while ( at < cache.slots.count ( ) && !( cache.slots [ at ].path == key ) )
+		at++;
+
+	if ( at == cache.slots.count ( ) ) {
+
+		if ( path.empty ( ) || at >= PICTURES_MOST )
+			return -1;
+
+		picture_slot made;
+
+		made.path = key;
+		made.failed = !pictures_load ( whole, PICTURES_FULL_SIDE, made.width, made.height, made.pixels );
+		pictures_slot ( cache, on, made );
+
+	}
+
+	cache.named.set ( path, at );
+
+	return at;
 
 }
 

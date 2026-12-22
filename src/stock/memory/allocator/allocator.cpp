@@ -171,6 +171,9 @@ void* stock::allocate ( int64_t size, memory_tag tag ) {
 	header->size = size;
 	memory_count_in ( cache, tag, size, 1 );
 
+	if ( cache )
+		cache->taken++;
+
 	return header + 1;
 
 }
@@ -364,6 +367,14 @@ int32_t stock::memory_cache_held ( int32_t slot ) {
 	memory_cache* cache = static_cast < memory_cache* > ( os::thread_block_now ( ).memory );
 
 	return cache ? cache->held [ slot ] : 0;
+
+}
+
+int64_t stock::memory_cache_taken ( ) {
+
+	memory_cache* cache = static_cast < memory_cache* > ( os::thread_block_now ( ).memory );
+
+	return cache ? cache->taken : 0;
 
 }
 

@@ -72,6 +72,7 @@ void graphics::canvas_stop ( canvas& paint ) {
 
 	}
 
+	sheaves_settle ( paint.sheaves, paint.on, paint.frame, true );
 	pictures_stop ( paint.pictures, paint.on );
 	shapes_end ( paint.shapes );
 	sprites_end ( paint.sprites );
@@ -99,12 +100,14 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	paint.normal_pending.clear ( );
 	paint.normal_any = false;
 	paint.runs.clear ( );
+	paint.sheaf_draws.clear ( );
 	glyphs_clear ( paint.text );
 	paint.items.clear ( );
 	paint.scenes.clear ( );
 	paint.layers.clear ( );
 	paint.frame++;
 	canvas_targets_settle ( paint, false );
+	sheaves_settle ( paint.sheaves, paint.on, paint.frame, false );
 	paint.width = width;
 	paint.height = height;
 	paint.clips [ 0 ] [ 0 ] = 0;
@@ -316,6 +319,56 @@ bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, con
 
 	canvas_sprite_placed ( paint, one, crisp );
 	canvas_normal_note ( paint, ( crisp ? paint.crisp : paint.sprites ).requests.back ( ), normals, window );
+
+	return true;
+
+}
+
+bool graphics::canvas_sheaf ( canvas& paint, const sprite_sheaf& from, const float* affine, const sheaf_run* runs, int32_t run_count ) {
+
+	int32_t taken = sheaves_take ( paint.sheaves, paint.on, from, paint.frame );
+
+	if ( taken < 0 )
+		return false;
+
+	sheaf_slot& slot = paint.sheaves.slots [ taken ];
+	canvas_sheaf_draw made;
+	int32_t first = paint.sheaf_draws.count ( );
+
+	while ( slot.pictures.count ( ) < from.name_count )
+		slot.pictures.push ( pictures_named ( paint.pictures, paint.on, from.names [ slot.pictures.count ( ) ], paint.content_root ) );
+
+	canvas_transform_push ( paint, affine );
+
+	const float* m = paint.transforms [ paint.transform_depth - 1 ];
+
+	made.instances = slot.buffer;
+	made.camera [ 0 ] = paint.camera [ 0 ] * m [ 0 ];
+	made.camera [ 1 ] = paint.camera [ 5 ] * m [ 1 ];
+	made.camera [ 4 ] = paint.camera [ 0 ] * m [ 2 ];
+	made.camera [ 5 ] = paint.camera [ 5 ] * m [ 3 ];
+	made.camera [ 10 ] = paint.camera [ 10 ];
+	made.camera [ 12 ] = paint.camera [ 0 ] * m [ 4 ] + paint.camera [ 12 ];
+	made.camera [ 13 ] = paint.camera [ 5 ] * m [ 5 ] + paint.camera [ 13 ];
+	made.camera [ 15 ] = 1.0f;
+	canvas_transform_pop ( paint );
+
+	for ( int32_t i = 0; i < run_count; i++ ) {
+
+		int32_t at = slot.pictures [ runs [ i ].name ];
+
+		if ( at < 0 || paint.pictures.slots [ at ].failed )
+			continue;
+
+		made.page = paint.pictures.slots [ at ].texture;
+		made.first = runs [ i ].first;
+		made.count = runs [ i ].count;
+		made.crisp = runs [ i ].crisp;
+		paint.sheaf_draws.push ( made );
+
+	}
+
+	canvas_note ( paint, canvas_kind::SHEAF, first, paint.sheaf_draws.count ( ) - first );
 
 	return true;
 
@@ -594,10 +647,11 @@ bool graphics::canvas_upload ( canvas& paint, gpu::commands list ) {
 	tools::mark_scope marked ( "canvas upload", tools::mark_group::PASS );
 	bool letters = glyphs_upload ( paint.text, list );
 	bool pictures = pictures_upload ( paint.pictures, paint.on, list );
+	bool sheaves = sheaves_upload ( paint.sheaves, list );
 	bool scenes = canvas_scenes_render ( paint, list );
 	bool lights = canvas_lights_render ( paint, list );
 
-	return letters && pictures && scenes && lights;
+	return letters && pictures && sheaves && scenes && lights;
 
 }
 
@@ -1138,6 +1192,18 @@ bool graphics::canvas_draw ( canvas& paint, gpu::commands list ) {
 					const canvas_run& run = paint.runs [ r ];
 
 					fine = fans_draw_span ( run.crisp ? paint.skins_crisp : paint.skins, list, paint.camera, run.page, run.first, run.count );
+
+				}
+
+				break;
+
+			case canvas_kind::SHEAF:
+
+				for ( int32_t d = item.first; fine && d < item.first + item.count; d++ ) {
+
+					const canvas_sheaf_draw& one = paint.sheaf_draws [ d ];
+
+					fine = sprites_draw_kept ( one.crisp ? paint.crisp : paint.sprites, list, one.camera, one.instances, one.page, one.first, one.count );
 
 				}
 

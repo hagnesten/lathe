@@ -6,6 +6,7 @@
 #include "gpu/resources/resources.h"
 #include "gpu/device/device.h"
 #include "graphics/sprites/sprites.h"
+#include "graphics/sheaves/sheaves.h"
 #include "graphics/shapes/shapes.h"
 #include "graphics/glyphs/glyphs.h"
 #include "graphics/pictures/pictures.h"
@@ -64,7 +65,19 @@ namespace graphics {
 		TEXT,
 		CRISP,
 		MULTIPLY,
-		MESH
+		MESH,
+		SHEAF
+
+	};
+
+	struct canvas_sheaf_draw {
+
+		gpu::buffer instances;
+		gpu::texture page;
+		int32_t first = 0;
+		int32_t count = 0;
+		bool crisp = false;
+		float camera [ 16 ] = { };
 
 	};
 
@@ -115,6 +128,8 @@ namespace graphics {
 		stock::list < sprite > normal_pending;
 		bool normal_any = false;
 		stock::list < canvas_run > runs;
+		sheaf_shelf sheaves;
+		stock::list < canvas_sheaf_draw > sheaf_draws;
 		stock::list < light_layer > layers;
 		stock::list < scene_target > targets;
 		stock::list < scene_request > scenes;
@@ -165,6 +180,8 @@ namespace graphics {
 	void canvas_sprite_placed ( canvas& paint, const sprite& one, bool crisp );
 
 	bool canvas_game_picture ( canvas& paint, const stock::text& path, const float* center, const float* size, float angle, const float* window, const float* tint, bool flip_x, bool flip_y, bool crisp, const char* normals = nullptr );
+
+	bool canvas_sheaf ( canvas& paint, const sprite_sheaf& from, const float* affine, const sheaf_run* runs, int32_t run_count );
 
 	void canvas_normal_note ( canvas& paint, const sprite& placed, const char* normals, const float* window );
 

@@ -371,6 +371,16 @@ bool graphics::sprites_draw_span ( sprite_drawer& drawer, gpu::commands list, co
 
 }
 
+bool graphics::sprites_draw_kept ( sprite_drawer& drawer, gpu::commands list, const float* camera, gpu::buffer instances, gpu::texture page, int32_t first, int32_t count ) {
+
+	gpu::bind_set set = sprites_page_set ( drawer, page );
+
+	drawer.draws++;
+
+	return set.value && gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, camera, 64 ) && gpu::vertices_set ( list, 0, instances, 0 ) && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 4, count, 0, first );
+
+}
+
 bool graphics::sprites_prepare ( sprite_drawer& drawer ) {
 
 	sprites_sort ( drawer );

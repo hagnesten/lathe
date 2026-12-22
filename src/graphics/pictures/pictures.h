@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "stock/containers/table/table.h"
 #include "stock/strings/text/text.h"
 #include "gpu/resources/resources.h"
 #include "gpu/device/device.h"
@@ -30,6 +31,9 @@ namespace graphics {
 	struct picture_cache {
 
 		stock::list < picture_slot > slots;
+		stock::table < stock::text, int32_t > named;
+		stock::text named_root;
+		int64_t resolved = 0;
 		int64_t clock = 0;
 
 	};
@@ -37,6 +41,8 @@ namespace graphics {
 	typedef bool ( *picture_maker ) ( int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba );
 
 	int32_t pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path );
+
+	int32_t pictures_named ( picture_cache& cache, gpu::device on, const stock::text& path, const stock::text& root );
 
 	int32_t pictures_full ( picture_cache& cache, gpu::device on, const stock::text& path, const stock::text& root );
 

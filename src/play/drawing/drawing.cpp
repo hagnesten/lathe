@@ -1,6 +1,7 @@
 #include "play/drawing/drawing.h"
 #include "play/animating/animating.h"
 #include "play/characters/characters.h"
+#include "play/lineup/lineup.h"
 #include "play/tiling/tiling.h"
 #include "play/shadowing/shadowing.h"
 #include "play/flattening/flatten/flatten.h"
@@ -67,59 +68,12 @@ void play::drawing_shapes ( world::system_context& context ) {
 	if ( facts.width <= 0 || facts.height <= 0 )
 		return;
 
-	stock::list < drawing_item > items;
-	const int32_t kinds [ 3 ] = { output->shape ? in.types.shape_2d : -1, output->picture ? in.types.sprite_2d : -1, output->picture ? in.types.tile_map_2d : -1 };
-
-	for ( int32_t k = 0; k < 3; k++ ) {
-
-		if ( kinds [ k ] < 0 )
-			continue;
-
-		world::query all;
-		world::query_walk walk;
-		world::query_chunk chunk;
-
-		world::query_add ( all, kinds [ k ], world::query_access::READ );
-
-		while ( world::query_next ( in, all, walk, chunk ) ) {
-
-			for ( int32_t r = 0; r < chunk.count; r++ ) {
-
-				drawing_item item;
-
-				if ( !world::world_shown ( in, chunk.ids [ r ] ) || ( k > 0 && in.types.flat_3d >= 0 && world::world_has ( in, chunk.ids [ r ], in.types.flat_3d ) ) )
-					continue;
-
-				item.one = chunk.ids [ r ];
-				item.placed = drawing_place ( in, item.one );
-				item.key = world::scene_key ( in, item.one );
-				item.sprite = k == 1;
-				item.tiles = k == 2;
-				items.push ( item );
-
-			}
-
-		}
-
-	}
-
-	stock::sort_stable ( items, [ ] ( const drawing_item& a, const drawing_item& b ) {
-
-		if ( a.placed.position.z != b.placed.position.z )
-			return a.placed.position.z < b.placed.position.z;
-
-		if ( a.key != b.key )
-			return a.key < b.key;
-
-		return drawing_rank ( a ) < drawing_rank ( b );
-
-	} );
-
+	lineup_state once;
+	lineup_state& kept = output->lineup ? *static_cast < lineup_state* > ( output->lineup ) : once;
 	drawing_camera camera = drawing_find_camera ( in );
 	drawing_frame frame = drawing_frame_of ( camera, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
-	stock::list < code::module_picture > cells;
-	stock::list < float > bent_points;
-	stock::list < float > bent_corners;
+
+	lineup_update ( kept, in, frame );
 
 	if ( output->shape && camera.background [ 3 ] > 0.0f ) {
 
@@ -137,51 +91,95 @@ void play::drawing_shapes ( world::system_context& context ) {
 
 	}
 
-	for ( const drawing_item& item : items ) {
+	float affine [ 6 ] = { };
+	bool sheaves = output->sheaf && !( kept.normals && drawing_lit_2d ( in ) );
 
-		if ( item.tiles ) {
+	lineup_follows ( kept.frame, frame, affine );
 
-			cells.clear ( );
-			tiling_pictures ( in, item.one, item.placed, frame, cells );
+	for ( const lineup_span& span : kept.spans ) {
 
-			for ( const code::module_picture& one : cells )
-				output->picture ( output->given, one );
+		if ( span.way == lineup_way::SPRITES && sheaves ) {
 
-			continue;
-
-		}
-
-		if ( !item.sprite ) {
-
-			output->shape ( output->given, drawing_shape ( in, item, frame ) );
+			output->sheaf ( output->given, lineup_sheaf ( kept ), affine, kept.runs.data ( ) + span.first, span.count );
 
 			continue;
 
 		}
 
-		code::module_mesh bent;
+		if ( span.way == lineup_way::SPRITES ) {
 
-		if ( output->mesh && drawing_skin ( in, item.one, frame, bent_points, bent_corners, bent ) ) {
-
-			output->mesh ( output->given, bent );
+			for ( int32_t i = span.first; i < span.first + span.count; i++ )
+				drawing_pictures ( in, *output, kept, frame, kept.runs [ i ].first, kept.runs [ i ].count );
 
 			continue;
 
 		}
 
-		code::module_picture one;
+		for ( int32_t i = span.first; i < span.first + span.count; i++ ) {
 
-		if ( drawing_picture ( in, item, frame, one ) )
-			output->picture ( output->given, one );
+			const drawing_item& item = kept.items [ i ].drawn;
+			code::module_mesh bent;
+
+			switch ( span.way ) {
+
+				case lineup_way::SHAPES:
+
+					if ( output->shape )
+						output->shape ( output->given, drawing_shape ( in, item, frame ) );
+
+					break;
+
+				case lineup_way::TILES:
+
+					kept.cells.clear ( );
+					tiling_pictures ( in, item.one, item.placed, frame, kept.cells );
+
+					for ( int32_t c = 0; output->picture && c < kept.cells.count ( ); c++ )
+						output->picture ( output->given, kept.cells [ c ] );
+
+					break;
+
+				default:
+
+					if ( output->mesh && drawing_skin ( in, item.one, frame, kept.bent_points, kept.bent_corners, bent ) )
+						output->mesh ( output->given, bent );
+					else
+						drawing_pictures ( in, *output, kept, frame, i, 1 );
+
+					break;
+
+			}
+
+		}
 
 	}
 
-	stock::list < graphics::flat_light > glows;
-	stock::list < float > outline;
 	float ambient [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-	if ( output->lights && drawing_lights_2d ( in, frame, ambient, glows, outline ) )
-		output->lights ( output->given, ambient, glows.data ( ), glows.count ( ), outline.data ( ), outline.count ( ) / 2, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
+	if ( output->lights && drawing_lights_2d ( in, frame, ambient, kept.glows, kept.outline ) )
+		output->lights ( output->given, ambient, kept.glows.data ( ), kept.glows.count ( ), kept.outline.data ( ), kept.outline.count ( ) / 2, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
+
+}
+
+void play::drawing_pictures ( const world::world& in, const code::module_output& output, const lineup_state& kept, const drawing_frame& frame, int32_t first, int32_t count ) {
+
+	for ( int32_t i = first; output.picture && i < first + count; i++ ) {
+
+		code::module_picture one;
+
+		if ( drawing_picture ( in, kept.items [ i ].drawn, frame, one ) )
+			output.picture ( output.given, one );
+
+	}
+
+}
+
+bool play::drawing_lit_2d ( world::world& in ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	return world::query_each ( in, in.types.light_2d, walk, chunk );
 
 }
 
@@ -205,17 +203,11 @@ bool play::drawing_lights_2d ( world::world& in, const drawing_frame& frame, flo
 	stock::list < double > polygon;
 	bool gathered = false;
 
-	if ( in.types.light_2d < 0 )
-		return false;
-
-	world::query all;
 	world::query_walk walk;
 	world::query_chunk chunk;
 	bool any = false;
 
-	world::query_add ( all, in.types.light_2d, world::query_access::READ );
-
-	while ( world::query_next ( in, all, walk, chunk ) ) {
+	while ( world::query_each ( in, in.types.light_2d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
@@ -496,19 +488,12 @@ world::placed_transform play::drawing_place ( const world::world& in, world::ent
 play::drawing_camera play::drawing_find_camera ( world::world& in ) {
 
 	drawing_camera found;
-
-	if ( in.types.camera_2d < 0 )
-		return found;
-
-	world::query all;
 	world::query_walk walk;
 	world::query_chunk chunk;
 	uint64_t best = 0;
 	bool any = false;
 
-	world::query_add ( all, in.types.camera_2d, world::query_access::READ );
-
-	while ( world::query_next ( in, all, walk, chunk ) ) {
+	while ( world::query_each ( in, in.types.camera_2d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
@@ -599,18 +584,12 @@ void play::drawing_meshes ( world::system_context& context ) {
 
 bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 
-	if ( in.types.camera_3d < 0 )
-		return false;
-
-	world::query all;
 	world::query_walk walk;
 	world::query_chunk chunk;
 	uint64_t best = 0;
 	bool any = false;
 
-	world::query_add ( all, in.types.camera_3d, world::query_access::READ );
-
-	while ( world::query_next ( in, all, walk, chunk ) ) {
+	while ( world::query_each ( in, in.types.camera_3d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 

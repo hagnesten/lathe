@@ -200,6 +200,7 @@ SOURCES = \
 	src/graphics/reliefs/reliefs.cpp \
 	src/graphics/shaders/shaders.cpp \
 	src/graphics/shapes/shapes.cpp \
+	src/graphics/sheaves/sheaves.cpp \
 	src/graphics/skinning/skinning.cpp \
 	src/graphics/slices/slices.cpp \
 	src/graphics/solids/solids.cpp \
@@ -431,6 +432,7 @@ SOURCES = \
 	src/play/hearing/hearing.cpp \
 	src/play/hitting/hitting.cpp \
 	src/play/interface/interface.cpp \
+	src/play/lineup/lineup.cpp \
 	src/play/navigating/navigating.cpp \
 	src/play/picture/picture.cpp \
 	src/play/posture/posture.cpp \
@@ -637,6 +639,7 @@ SOURCES = \
 	src/tests/lighting_tests/lighting_tests.cpp \
 	src/tests/limbs_tests/limbs_tests.cpp \
 	src/tests/lines_tests/lines_tests.cpp \
+	src/tests/lineup_tests/lineup_tests.cpp \
 	src/tests/links_tests/links_tests.cpp \
 	src/tests/live_tests/live_tests.cpp \
 	src/tests/machining_tests/machining_tests.cpp \
@@ -1064,6 +1067,7 @@ HEADERS = \
 	src/graphics/reliefs/reliefs.h \
 	src/graphics/shaders/shaders.h \
 	src/graphics/shapes/shapes.h \
+	src/graphics/sheaves/sheaves.h \
 	src/graphics/skinning/skinning.h \
 	src/graphics/slices/slices.h \
 	src/graphics/solids/solids.h \
@@ -1302,6 +1306,7 @@ HEADERS = \
 	src/play/hearing/hearing.h \
 	src/play/hitting/hitting.h \
 	src/play/interface/interface.h \
+	src/play/lineup/lineup.h \
 	src/play/navigating/navigating.h \
 	src/play/picture/picture.h \
 	src/play/posture/posture.h \
@@ -1521,6 +1526,7 @@ HEADERS = \
 	src/tests/lighting_tests/lighting_tests.h \
 	src/tests/limbs_tests/limbs_tests.h \
 	src/tests/lines_tests/lines_tests.h \
+	src/tests/lineup_tests/lineup_tests.h \
 	src/tests/links_tests/links_tests.h \
 	src/tests/live_tests/live_tests.h \
 	src/tests/machining_tests/machining_tests.h \

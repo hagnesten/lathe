@@ -60,6 +60,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 
 	drawing_add ( state.plan, &state.host.output );
 	hearing_add ( state.plan, &state.hearing );
+	state.host.output.lineup = &state.lineup;
 	state.host.output.listener = &state.hearing;
 	state.host.output.sound = hearing_output_cue;
 	state.host.output.sound_ask = hearing_output_ask;

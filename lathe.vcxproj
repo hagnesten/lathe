@@ -194,6 +194,7 @@
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
+    <ClCompile Include="src\graphics\sheaves\sheaves.cpp" />
     <ClCompile Include="src\graphics\skinning\skinning.cpp" />
     <ClCompile Include="src\graphics\slices\slices.cpp" />
     <ClCompile Include="src\graphics\solids\solids.cpp" />
@@ -399,6 +400,7 @@
     <ClCompile Include="src\play\hearing\hearing.cpp" />
     <ClCompile Include="src\play\hitting\hitting.cpp" />
     <ClCompile Include="src\play\interface\interface.cpp" />
+    <ClCompile Include="src\play\lineup\lineup.cpp" />
     <ClCompile Include="src\play\navigating\navigating.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\posture\posture.cpp" />
@@ -605,6 +607,7 @@
     <ClCompile Include="src\tests\lighting_tests\lighting_tests.cpp" />
     <ClCompile Include="src\tests\limbs_tests\limbs_tests.cpp" />
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
+    <ClCompile Include="src\tests\lineup_tests\lineup_tests.cpp" />
     <ClCompile Include="src\tests\links_tests\links_tests.cpp" />
     <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp" />
@@ -1032,6 +1035,7 @@
     <ClInclude Include="src\graphics\reliefs\reliefs.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
+    <ClInclude Include="src\graphics\sheaves\sheaves.h" />
     <ClInclude Include="src\graphics\skinning\skinning.h" />
     <ClInclude Include="src\graphics\slices\slices.h" />
     <ClInclude Include="src\graphics\solids\solids.h" />
@@ -1256,6 +1260,7 @@
     <ClInclude Include="src\play\hearing\hearing.h" />
     <ClInclude Include="src\play\hitting\hitting.h" />
     <ClInclude Include="src\play\interface\interface.h" />
+    <ClInclude Include="src\play\lineup\lineup.h" />
     <ClInclude Include="src\play\navigating\navigating.h" />
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\posture\posture.h" />
@@ -1475,6 +1480,7 @@
     <ClInclude Include="src\tests\lighting_tests\lighting_tests.h" />
     <ClInclude Include="src\tests\limbs_tests\limbs_tests.h" />
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />
+    <ClInclude Include="src\tests\lineup_tests\lineup_tests.h" />
     <ClInclude Include="src\tests\links_tests\links_tests.h" />
     <ClInclude Include="src\tests\live_tests\live_tests.h" />
     <ClInclude Include="src\tests\machining_tests\machining_tests.h" />

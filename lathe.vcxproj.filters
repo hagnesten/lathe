@@ -613,6 +613,9 @@
     <Filter Include="src\graphics\shapes">
       <UniqueIdentifier>{AE451371-159D-2062-0482-993F7F6564BE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\sheaves">
+      <UniqueIdentifier>{6EBE6993-9E02-94E0-DA0C-27ED9885A1E2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\skinning">
       <UniqueIdentifier>{8136F0FC-AA47-17DA-89CF-72AA2943D866}</UniqueIdentifier>
     </Filter>
@@ -1417,6 +1420,9 @@
     <Filter Include="src\play\interface">
       <UniqueIdentifier>{06C0F4EC-360C-5C10-F686-D031EBFAD0DE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\lineup">
+      <UniqueIdentifier>{AE941E2D-1161-DE04-2024-1F28BA4BA2B9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\navigating">
       <UniqueIdentifier>{F7C5E17F-4066-476E-CB69-5CAB22F5B375}</UniqueIdentifier>
     </Filter>
@@ -2145,6 +2151,9 @@
     </Filter>
     <Filter Include="src\tests\lines_tests">
       <UniqueIdentifier>{96F2E463-79AC-B5FD-F3A9-4E5CC75C06F9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\lineup_tests">
+      <UniqueIdentifier>{9FF043AF-1269-3C2B-1F97-3F13CA7F86E8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\links_tests">
       <UniqueIdentifier>{D7E55139-B4A0-44F1-5430-2C74D333EC4A}</UniqueIdentifier>
@@ -3426,6 +3435,9 @@
     <ClCompile Include="src\graphics\shapes\shapes.cpp">
       <Filter>src\graphics\shapes</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\sheaves\sheaves.cpp">
+      <Filter>src\graphics\sheaves</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\skinning\skinning.cpp">
       <Filter>src\graphics\skinning</Filter>
     </ClCompile>
@@ -4040,6 +4052,9 @@
     </ClCompile>
     <ClCompile Include="src\play\interface\interface.cpp">
       <Filter>src\play\interface</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\lineup\lineup.cpp">
+      <Filter>src\play\lineup</Filter>
     </ClCompile>
     <ClCompile Include="src\play\navigating\navigating.cpp">
       <Filter>src\play\navigating</Filter>
@@ -4658,6 +4673,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp">
       <Filter>src\tests\lines_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\lineup_tests\lineup_tests.cpp">
+      <Filter>src\tests\lineup_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\links_tests\links_tests.cpp">
       <Filter>src\tests\links_tests</Filter>
@@ -5936,6 +5954,9 @@
     <ClInclude Include="src\graphics\shapes\shapes.h">
       <Filter>src\graphics\shapes</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\sheaves\sheaves.h">
+      <Filter>src\graphics\sheaves</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\skinning\skinning.h">
       <Filter>src\graphics\skinning</Filter>
     </ClInclude>
@@ -6608,6 +6629,9 @@
     <ClInclude Include="src\play\interface\interface.h">
       <Filter>src\play\interface</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\lineup\lineup.h">
+      <Filter>src\play\lineup</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\navigating\navigating.h">
       <Filter>src\play\navigating</Filter>
     </ClInclude>
@@ -7264,6 +7288,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\lines_tests\lines_tests.h">
       <Filter>src\tests\lines_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\lineup_tests\lineup_tests.h">
+      <Filter>src\tests\lineup_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\links_tests\links_tests.h">
       <Filter>src\tests\links_tests</Filter>

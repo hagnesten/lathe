@@ -15,6 +15,8 @@
 
 namespace play {
 
+	struct lineup_state;
+
 	struct drawing_eye {
 
 		stock::vector3d place;
@@ -86,6 +88,10 @@ namespace play {
 	void drawing_add ( world::schedule& plan, code::module_output* output );
 
 	void drawing_shapes ( world::system_context& context );
+
+	void drawing_pictures ( const world::world& in, const code::module_output& output, const lineup_state& kept, const drawing_frame& frame, int32_t first, int32_t count );
+
+	bool drawing_lit_2d ( world::world& in );
 
 	world::placed_transform drawing_place ( const world::world& in, world::entity one );
 

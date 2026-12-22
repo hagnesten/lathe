@@ -1,0 +1,485 @@
+#include "play/lineup/lineup.h"
+#include "animation/skins/skins.h"
+#include "world/links/smoothing/smoothing.h"
+#include "world/links/transforms/transforms.h"
+#include "world/lines/lines.h"
+#include "stock/containers/sorting/sorting.h"
+#include "stock/essentials/basics/basics.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
+
+constinit stock::atomic < uint64_t > play::lineup_stamps;
+
+void play::lineup_clear ( lineup_state& state ) {
+
+	state.tables.clear ( );
+	state.items.clear ( );
+	state.shown.clear ( );
+	state.names.clear ( );
+	state.stamp = 0;
+	state.tick = 0;
+	state.held_blending = false;
+	state.spans_changed = true;
+
+}
+
+void play::lineup_update ( lineup_state& state, world::world& in, const drawing_frame& frame ) {
+
+	float affine [ 6 ] = { };
+	bool anew = state.edition != in.edition || in.shown;
+
+	if ( anew )
+		lineup_clear ( state );
+
+	bool reframed = anew || !lineup_follows ( state.frame, frame, affine );
+	uint64_t since = in.smooth ? stock::min ( state.tick, in.smooth->tick ) : state.tick;
+	bool held_moved = state.held_blending;
+
+	if ( reframed )
+		state.frame = frame;
+
+	state.fresh.clear ( );
+	state.dirty_low = 0;
+	state.dirty_high = 0;
+	state.first_gone = state.items.count ( );
+
+	while ( state.tables.count ( ) < in.tables.count ( ) )
+		state.tables.push ( lineup_table ( ) );
+
+	bool held = false;
+
+	for ( const lineup_table& each : state.tables )
+		held = held || !each.known || ( each.any && each.held );
+
+	if ( held ) {
+
+		held_moved = held_moved || world::transforms_any_touched ( in, since );
+		state.held_blending = in.smooth && ( in.smooth->edition != in.edition || world::transforms_any_touched ( in, in.smooth->tick ) );
+
+	}
+
+	for ( int32_t t = 0; t < in.tables.count ( ); t++ )
+		lineup_table_update ( state, in, t, held_moved );
+
+	if ( !state.fresh.empty ( ) || state.first_gone < state.items.count ( ) )
+		lineup_merge ( state );
+
+	if ( reframed && !anew ) {
+
+		for ( int32_t i = 0; i < state.items.count ( ); i++ )
+			if ( state.items [ i ].name != LINEUP_NAMELESS )
+				lineup_picture ( state, in, state.items [ i ], state.shown [ i ] );
+
+		lineup_dirty ( state, 0, state.items.count ( ) );
+
+	}
+
+	if ( state.dirty_high > state.dirty_low || state.spans_changed ) {
+
+		state.before = state.stamp;
+		state.stamp = lineup_stamps.add ( 1 );
+
+	}
+
+	if ( state.spans_changed )
+		lineup_spans ( state );
+
+	state.spans_changed = false;
+	state.tick = in.tick;
+	state.edition = in.shown ? 0 : in.edition;
+
+}
+
+void play::lineup_table_update ( lineup_state& state, world::world& in, int32_t index, bool held_moved ) {
+
+	const world::table& rows = in.tables [ index ];
+	lineup_table& mine = state.tables [ index ];
+
+	if ( !mine.known ) {
+
+		const int32_t kinds [ LINEUP_KINDS ] = { in.types.shape_2d, in.types.tile_map_2d, in.types.sprite_2d };
+		bool flat = world::table_column_of ( rows, in.types.flat_3d ) != TABLE_NO_COLUMN;
+
+		mine.known = true;
+		mine.held = world::table_column_of ( rows, in.types.parent ) != TABLE_NO_COLUMN;
+		mine.entry = world::table_column_of ( rows, in.types.scene_entry );
+
+		for ( int32_t k = 0; k < LINEUP_KINDS; k++ ) {
+
+			mine.shows [ k ] = k > 0 && flat ? TABLE_NO_COLUMN : world::table_column_of ( rows, kinds [ k ] );
+			mine.any = mine.any || mine.shows [ k ] != TABLE_NO_COLUMN;
+
+		}
+
+	}
+
+	if ( !mine.any )
+		return;
+
+	while ( mine.chunks.count ( ) < rows.chunks.count ( ) )
+		mine.chunks.push ( lineup_chunk ( ) );
+
+	for ( int32_t c = 0; c < mine.chunks.count ( ); c++ ) {
+
+		lineup_chunk& kept = mine.chunks [ c ];
+		int32_t count = c < rows.chunks.count ( ) ? rows.chunks [ c ].rows : 0;
+		const world::entity* ids = count > 0 ? world::table_entities ( rows, c ) : nullptr;
+		bool regrouped = kept.ids.count ( ) != count || ( rows.moved >= state.tick && !stock::bytes_equal ( kept.ids.data ( ), ids, static_cast < int64_t > ( count ) * sizeof ( world::entity ) ) );
+
+		if ( regrouped )
+			lineup_regroup ( state, kept, ids, count );
+
+		if ( count == 0 )
+			continue;
+
+		const world::table_chunk& place = rows.chunks [ c ];
+
+		auto touched = [ & ] ( uint64_t since ) {
+
+			bool found = world::transforms_touched ( in, rows, place, since ) || ( mine.entry != TABLE_NO_COLUMN && place.written [ mine.entry ] >= since );
+
+			for ( int32_t k = 0; k < LINEUP_KINDS; k++ )
+				found = found || ( mine.shows [ k ] != TABLE_NO_COLUMN && place.written [ mine.shows [ k ] ] >= since );
+
+			return found;
+
+		};
+
+		bool blends = in.smooth && ( in.smooth->edition != in.edition || touched ( in.smooth->tick ) );
+
+		if ( !regrouped && !blends && !kept.blending && !( mine.held && held_moved ) && !touched ( state.tick ) )
+			continue;
+
+		kept.blending = blends;
+
+		for ( int32_t r = 0; r < count; r++ )
+			for ( int32_t k = 0; k < LINEUP_KINDS; k++ )
+				if ( mine.shows [ k ] != TABLE_NO_COLUMN && world::world_shown ( in, ids [ r ] ) )
+					lineup_row ( state, in, k, ids [ r ], index, c, r );
+
+	}
+
+}
+
+void play::lineup_regroup ( lineup_state& state, lineup_chunk& kept, const world::entity* ids, int32_t count ) {
+
+	for ( int32_t k = 0; k < LINEUP_KINDS; k++ ) {
+
+		stock::list < int32_t >& places = kept.items [ k ];
+
+		for ( int32_t r = 0; r < places.count ( ); r++ ) {
+
+			if ( places [ r ] < 0 || ( r < count && ids [ r ] == kept.ids [ r ] ) )
+				continue;
+
+			state.items [ places [ r ] ].gone = true;
+			state.first_gone = stock::min ( state.first_gone, places [ r ] );
+			places [ r ] = -1;
+
+		}
+
+		places.cut ( count );
+
+		while ( places.count ( ) < count )
+			places.push ( -1 );
+
+	}
+
+	kept.ids.clear ( );
+	kept.ids.add ( ids, count );
+
+}
+
+void play::lineup_row ( lineup_state& state, const world::world& in, int32_t kind, world::entity one, int32_t table, int32_t chunk, int32_t row ) {
+
+	int32_t& at = state.tables [ table ].chunks [ chunk ].items [ kind ] [ row ];
+	lineup_fresh made;
+	lineup_item& item = made.item;
+
+	item.drawn.one = one;
+	item.drawn.placed = drawing_place ( in, one );
+	item.drawn.key = world::scene_key ( in, one );
+	item.drawn.tiles = kind == LINEUP_TILES;
+	item.drawn.sprite = kind == LINEUP_SPRITE;
+	item.table = table;
+	item.chunk = chunk;
+	item.row = row;
+	item.name = at >= 0 ? state.items [ at ].name : LINEUP_NAMELESS;
+	state.work.placed++;
+
+	if ( kind == LINEUP_SPRITE && !lineup_picture ( state, in, item, made.shown ) )
+		item.name = LINEUP_NAMELESS;
+
+	if ( at < 0 ) {
+
+		state.fresh.push ( made );
+
+		return;
+
+	}
+
+	lineup_item& old = state.items [ at ];
+
+	if ( old.drawn.placed.position.z != item.drawn.placed.position.z || old.drawn.key != item.drawn.key ) {
+
+		old.gone = true;
+		state.first_gone = stock::min ( state.first_gone, at );
+		at = -1;
+		state.fresh.push ( made );
+
+		return;
+
+	}
+
+	state.spans_changed = state.spans_changed || old.name != item.name || old.crisp != item.crisp || old.bent != item.bent || old.normals != item.normals;
+
+	if ( !stock::bytes_equal ( &state.shown [ at ], &made.shown, sizeof ( graphics::sprite_instance ) ) )
+		lineup_dirty ( state, at, at + 1 );
+
+	old = item;
+	state.shown [ at ] = made.shown;
+
+}
+
+bool play::lineup_picture ( lineup_state& state, const world::world& in, lineup_item& item, graphics::sprite_instance& shown ) {
+
+	code::module_picture picture;
+	graphics::sprite placed;
+
+	if ( !drawing_picture ( in, item.drawn, state.frame, picture ) )
+		return false;
+
+	item.name = lineup_name ( state, picture.path, item.name );
+	item.crisp = picture.crisp;
+	item.bent = animation::skins_is ( in, item.drawn.one );
+	item.normals = picture.normals != nullptr;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		placed.position [ i ] = picture.center [ i ];
+		placed.size [ i ] = picture.size [ i ];
+
+	}
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		placed.source [ i ] = picture.window [ i ];
+		placed.tint [ i ] = picture.color [ i ];
+
+	}
+
+	placed.angle = picture.angle;
+	placed.flip_x = picture.flip_x;
+	placed.flip_y = picture.flip_y;
+	graphics::sprite_instance_fill ( placed, 1, 1, true, shown );
+
+	return true;
+
+}
+
+int32_t play::lineup_name ( lineup_state& state, const char* path, int32_t guess ) {
+
+	int32_t last = state.names.count ( ) - 1;
+
+	if ( guess >= 0 && state.names.keys [ guess ] == path )
+		return guess;
+
+	if ( last >= 0 && state.names.keys [ last ] == path )
+		return last;
+
+	stock::text name ( path );
+
+	state.work.named++;
+
+	if ( const int32_t* found = state.names.find ( name ) )
+		return *found;
+
+	return state.names.set ( name, state.names.count ( ) );
+
+}
+
+bool play::lineup_before ( const lineup_item& a, const lineup_item& b ) {
+
+	if ( a.drawn.placed.position.z != b.drawn.placed.position.z )
+		return a.drawn.placed.position.z < b.drawn.placed.position.z;
+
+	if ( a.drawn.key != b.drawn.key )
+		return a.drawn.key < b.drawn.key;
+
+	if ( a.drawn.one.index != b.drawn.one.index )
+		return a.drawn.one.index < b.drawn.one.index;
+
+	return drawing_rank ( a.drawn ) < drawing_rank ( b.drawn );
+
+}
+
+void play::lineup_merge ( lineup_state& state ) {
+
+	stock::sort_stable ( state.fresh, [ ] ( const lineup_fresh& a, const lineup_fresh& b ) {
+
+		return lineup_before ( a.item, b.item );
+
+	} );
+
+	int32_t low = 0;
+	int32_t high = state.fresh.empty ( ) ? 0 : state.first_gone;
+
+	while ( low < high ) {
+
+		int32_t middle = ( low + high ) / 2;
+
+		if ( lineup_before ( state.fresh [ 0 ].item, state.items [ middle ] ) )
+			high = middle;
+		else
+			low = middle + 1;
+
+	}
+
+	int32_t first = state.fresh.empty ( ) ? state.first_gone : low;
+	int32_t next = 0;
+
+	state.tail.clear ( );
+
+	for ( int32_t i = first; i < state.items.count ( ); i++ )
+		if ( !state.items [ i ].gone )
+			state.tail.push ( lineup_fresh { state.items [ i ], state.shown [ i ] } );
+
+	state.items.cut ( first );
+	state.shown.cut ( first );
+
+	auto put = [ & ] ( const lineup_fresh& one ) {
+
+		state.tables [ one.item.table ].chunks [ one.item.chunk ].items [ drawing_rank ( one.item.drawn ) ] [ one.item.row ] = state.items.count ( );
+		state.items.push ( one.item );
+		state.shown.push ( one.shown );
+
+	};
+
+	for ( const lineup_fresh& kept : state.tail ) {
+
+		while ( next < state.fresh.count ( ) && lineup_before ( state.fresh [ next ].item, kept.item ) )
+			put ( state.fresh [ next++ ] );
+
+		put ( kept );
+
+	}
+
+	while ( next < state.fresh.count ( ) )
+		put ( state.fresh [ next++ ] );
+
+	state.work.sorted += state.fresh.count ( );
+	state.spans_changed = true;
+	state.dirty_low = stock::min ( state.dirty_low, first );
+	state.dirty_high = stock::min ( state.dirty_high, state.items.count ( ) );
+	lineup_dirty ( state, first, state.items.count ( ) );
+
+}
+
+void play::lineup_dirty ( lineup_state& state, int32_t low, int32_t high ) {
+
+	if ( high <= low )
+		return;
+
+	bool any = state.dirty_high > state.dirty_low;
+
+	state.dirty_low = any ? stock::min ( state.dirty_low, low ) : low;
+	state.dirty_high = any ? stock::max ( state.dirty_high, high ) : high;
+
+}
+
+void play::lineup_spans ( lineup_state& state ) {
+
+	state.spans.clear ( );
+	state.runs.clear ( );
+	state.normals = false;
+
+	for ( int32_t i = 0; i < state.items.count ( ); i++ ) {
+
+		const lineup_item& item = state.items [ i ];
+		lineup_way way = item.drawn.tiles ? lineup_way::TILES : !item.drawn.sprite ? lineup_way::SHAPES : item.bent ? lineup_way::BENT : lineup_way::SPRITES;
+
+		if ( item.drawn.sprite && item.name == LINEUP_NAMELESS )
+			continue;
+
+		state.normals = state.normals || item.normals;
+
+		if ( state.spans.empty ( ) || state.spans.back ( ).way != way || ( way != lineup_way::SPRITES && state.spans.back ( ).first + state.spans.back ( ).count != i ) )
+			state.spans.push ( lineup_span { way, way == lineup_way::SPRITES ? state.runs.count ( ) : i, 0 } );
+
+		lineup_span& span = state.spans.back ( );
+
+		if ( way != lineup_way::SPRITES ) {
+
+			span.count++;
+
+			continue;
+
+		}
+
+		if ( span.count > 0 ) {
+
+			graphics::sheaf_run& run = state.runs.back ( );
+
+			if ( run.first + run.count == i && run.name == item.name && run.crisp == item.crisp ) {
+
+				run.count++;
+
+				continue;
+
+			}
+
+		}
+
+		state.runs.push ( graphics::sheaf_run { i, 1, item.name, item.crisp } );
+		span.count++;
+
+	}
+
+}
+
+bool play::lineup_follows ( const drawing_frame& kept, const drawing_frame& now, float* affine ) {
+
+	if ( kept.snap != now.snap || !( kept.scale > 0.0f ) )
+		return false;
+
+	float zoom = now.scale / kept.scale;
+	float moved_x = static_cast < float > ( ( kept.x - now.x ) * now.scale );
+	float moved_y = static_cast < float > ( ( kept.y - now.y ) * now.scale );
+
+	if ( now.snap ) {
+
+		if ( zoom != 1.0f || kept.width != now.width || kept.height != now.height )
+			return false;
+
+		moved_x = stock::round ( moved_x );
+		moved_y = stock::round ( moved_y );
+
+	}
+
+	affine [ 0 ] = zoom;
+	affine [ 1 ] = 0.0f;
+	affine [ 2 ] = 0.0f;
+	affine [ 3 ] = zoom;
+	affine [ 4 ] = now.left + now.width * 0.5f + moved_x - zoom * ( kept.left + kept.width * 0.5f );
+	affine [ 5 ] = now.top + now.height * 0.5f - moved_y - zoom * ( kept.top + kept.height * 0.5f );
+
+	return zoom <= LINEUP_ZOOM_MOST && zoom * LINEUP_ZOOM_MOST >= 1.0f && stock::abs ( moved_x ) < LINEUP_SHIFT_MOST && stock::abs ( moved_y ) < LINEUP_SHIFT_MOST;
+
+}
+
+graphics::sprite_sheaf play::lineup_sheaf ( const lineup_state& state ) {
+
+	graphics::sprite_sheaf made;
+
+	made.stamp = state.stamp;
+	made.before = state.before;
+	made.instances = state.shown.data ( );
+	made.count = state.shown.count ( );
+	made.dirty_first = state.dirty_low;
+	made.dirty_count = state.dirty_high - state.dirty_low;
+	made.names = state.names.keys.data ( );
+	made.name_count = state.names.count ( );
+
+	return made;
+
+}

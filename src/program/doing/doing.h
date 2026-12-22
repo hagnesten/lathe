@@ -8,6 +8,7 @@
 #include "world/schedule/schedule.h"
 #include "world/scenes/scenes.h"
 #include "code/live/session/session.h"
+#include "play/lineup/lineup.h"
 #include "workshop/actions/actions.h"
 
 namespace program {
@@ -17,6 +18,7 @@ namespace program {
 		world::world* game = nullptr;
 		world::schedule plan;
 		code::live_session* live = nullptr;
+		play::lineup_state lineup;
 		world::scene_set set;
 		workshop::document doc;
 		workshop::action_registry registry;

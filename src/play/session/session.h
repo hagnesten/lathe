@@ -15,6 +15,7 @@
 #include "input/actions/actions.h"
 #include "input/devices/devices.h"
 #include "play/hearing/hearing.h"
+#include "play/lineup/lineup.h"
 #include "play/timing/timing.h"
 
 #define PLAY_MARK_EVERY 30
@@ -64,6 +65,7 @@ namespace play {
 		bool aloud = false;
 		timing time;
 		world::smoothing smooth;
+		lineup_state lineup;
 		gui::stage stage;
 
 		play_state ( ) = default;

@@ -32,6 +32,7 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 	state.at.registry = &state.registry;
 
 	code::live_start ( *state.live, *state.game, state.plan );
+	state.live->host.output.lineup = &state.lineup;
 	play::drawing_add ( state.plan, &state.live->host.output );
 	play::handover_add ( state.plan, &state.game->types );
 	play::bodies_add ( state.plan, &state.game->types );
