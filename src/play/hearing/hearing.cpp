@@ -364,9 +364,7 @@ int32_t play::hearing_frames ( const hearing_state& state, float seconds ) {
 
 stock::text play::hearing_path ( const hearing_state& state, const stock::text& path ) {
 
-	bool rooted = path.find ( ":" ) >= 0 || path.starts ( "/" ) || state.root.empty ( );
-
-	return rooted ? path : stock::path_join ( state.root, path );
+	return stock::path_join ( state.root, path );
 
 }
 

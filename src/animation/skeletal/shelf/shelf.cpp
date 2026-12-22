@@ -91,9 +91,8 @@ stock::text animation::shelf_full ( const char* path ) {
 
 	stock::text given = stock::text ( path ? path : "" );
 	const stock::text& root = shelf_get ( ).root;
-	bool rooted = given.find ( ":" ) >= 0 || given.starts ( "/" ) || root.empty ( );
 
-	return stock::path_normalize ( rooted ? given : stock::path_join ( root, given ) );
+	return stock::path_normalize ( stock::path_join ( root, given ) );
 
 }
 

@@ -65,8 +65,7 @@ int32_t graphics::pictures_named ( picture_cache& cache, gpu::device on, const s
 
 	cache.resolved++;
 
-	bool rooted = path.find ( ":" ) >= 0 || path.starts ( "/" ) || root.empty ( );
-	stock::text whole = rooted ? path : stock::path_join ( root, path );
+	stock::text whole = stock::path_join ( root, path );
 	stock::text key = stock::text ( stock::writer ( ).add ( "full:" ).add ( whole ).get ( ) );
 	int32_t at = pictures_known ( cache, key );
 

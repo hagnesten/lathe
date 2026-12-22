@@ -724,6 +724,7 @@ void tests::paths_know_absolute_from_relative ( check& report ) {
 	report.expect ( stock::path_is_absolute ( "//server/share" ), "a network path is absolute" );
 	report.expect ( stock::path_is_absolute ( "game:/a" ), "a mount path is absolute" );
 	report.expect ( !stock::path_is_absolute ( "a/b" ), "a plain path is relative" );
+	report.expect ( stock::path_join ( "D:/game", "C:\\art\\hero.png" ) == "C:\\art\\hero.png", "a name with its own drive is not put under the folder, however its slashes lean" );
 	report.expect ( !stock::path_is_absolute ( "./a" ), "a dot path is relative" );
 	report.expect ( !stock::path_is_absolute ( "C:a" ), "a drive path without a slash is relative" );
 	report.expect ( !stock::path_is_absolute ( "" ), "nothing is relative" );

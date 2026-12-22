@@ -96,7 +96,7 @@ stock::text stock::path_join ( const text& folder, const text& name ) {
 	if ( name.empty ( ) )
 		return folder;
 
-	if ( folder.empty ( ) || path_is_absolute ( name ) )
+	if ( folder.empty ( ) || path_root ( name ) > 0 )
 		return name;
 
 	writer made;

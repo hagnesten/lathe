@@ -74,8 +74,7 @@ bool graphics::slices_spec ( const stock::text& path, slice_spec& out ) {
 
 bool graphics::slices_read ( const stock::text& root, const stock::text& file, uint32_t index, uint32_t columns, uint32_t rows, image::picture& out, stock::text& why ) {
 
-	bool rooted = file.find ( ":" ) >= 0 || file.starts ( "/" ) || root.empty ( );
-	stock::text full = rooted ? file : stock::path_join ( root, file );
+	stock::text full = stock::path_join ( root, file );
 	stock::list < uint8_t > bytes;
 	int64_t size = 0;
 	image::picture read;

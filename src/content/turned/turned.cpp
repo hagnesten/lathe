@@ -341,8 +341,7 @@ bool content::turned_palette_file ( const turned_sheet& from ) {
 
 uint64_t content::turned_source_hash ( const stock::text& root, const turned_sheet& from ) {
 
-	bool rooted = stock::path_is_absolute ( from.model ) || root.empty ( );
-	stock::text full = rooted ? from.model : stock::path_join ( root, from.model );
+	stock::text full = stock::path_join ( root, from.model );
 	stock::list < stock::text > sides;
 	uint64_t hash = turned_file_hash ( full, 0 );
 
@@ -360,8 +359,7 @@ uint64_t content::turned_source_hash ( const stock::text& root, const turned_she
 
 bool content::turned_stale ( const stock::text& root, const stock::text& path, const turned_sheet& from, stock::text& why ) {
 
-	bool rooted = stock::path_is_absolute ( path ) || root.empty ( );
-	stock::text full = rooted ? path : stock::path_join ( root, path );
+	stock::text full = stock::path_join ( root, path );
 	const char* endings [ 3 ] = { TURNED_COLOR, TURNED_NORMALS, TURNED_DEPTH };
 
 	if ( from.columns <= 0 ) {

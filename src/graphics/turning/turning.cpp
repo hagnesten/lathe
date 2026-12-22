@@ -13,8 +13,7 @@
 
 bool graphics::turning_load ( const turning_request& asked, models::model& out, stock::text& why ) {
 
-	bool rooted = stock::path_is_absolute ( asked.model ) || asked.root.empty ( );
-	stock::text full = rooted ? asked.model : stock::path_join ( asked.root, asked.model );
+	stock::text full = stock::path_join ( asked.root, asked.model );
 
 	if ( asked.model.empty ( ) ) {
 
