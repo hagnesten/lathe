@@ -211,7 +211,7 @@ void tests::errors_view_filters_and_opens ( check& report ) {
 	shell_frame_at ( made, &row, false );
 	shell_frame_at ( made, &row, true );
 	shell_frame_at ( made, &row, false );
-	report.expect ( made.problem_picked == 0 && made.code_docs.empty ( ), "a click picks a row" );
+	report.expect ( made.problem_picked == 0 && made.code.docs.empty ( ), "a click picks a row" );
 
 	gui::pointer_state pointer;
 
@@ -225,7 +225,7 @@ void tests::errors_view_filters_and_opens ( check& report ) {
 	pointer.twice = false;
 	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.code_docs.count ( ) == 1 && made.code_docs [ 0 ].caret.line == 1, "and a double click opens its file at its line" );
+	report.expect ( made.code.docs.count ( ) == 1 && made.code.docs [ 0 ].caret.line == 1, "and a double click opens its file at its line" );
 
 	made.problems = code::problems ( );
 	shell_frame_at ( made, nullptr, false );
@@ -331,7 +331,7 @@ void tests::references_action_and_view_find_uses ( check& report ) {
 
 	workshop::writing_load ( open, stock::path_join ( root, "module/rules.cpp" ), why );
 	open.lines [ 0 ] = stock::text ( "void move ( player& who ) { float speed = who.speed;" );
-	made.code_docs.push ( open );
+	made.code.docs.push ( open );
 	workshop::actions_command ( registry, at, "code_references name=speed" );
 	report.expect ( made.references.count ( ) == 4, "a file open with changes is searched as it is in the editor" );
 	report.expect ( !workshop::actions_command ( registry, at, "code_references name=\"a b\"" ).fine, "only a name can be searched" );
@@ -340,7 +340,7 @@ void tests::references_action_and_view_find_uses ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "'speed': 4 references in 2 files" ) && shell_node ( made, gui::node_kind::TEXT, "parts.h" ) && shell_node ( made, gui::node_kind::TEXT, "float speed = 5.0f;" ), "the view groups them by file" );
 
-	made.code_docs.clear ( );
+	made.code.docs.clear ( );
 
 	gui::node row = *shell_node ( made, gui::node_kind::TEXT, "float speed = 5.0f;" );
 	gui::pointer_state pointer;
@@ -356,16 +356,16 @@ void tests::references_action_and_view_find_uses ( check& report ) {
 	pointer.twice = false;
 	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.code_docs.count ( ) == 1 && made.code_docs [ 0 ].name == "parts.h" && made.code_docs [ 0 ].caret.line == 1, "a double click opens the use" );
+	report.expect ( made.code.docs.count ( ) == 1 && made.code.docs [ 0 ].name == "parts.h" && made.code.docs [ 0 ].caret.line == 1, "a double click opens the use" );
 
-	made.code_docs [ 0 ].caret = workshop::text_spot { 1, 9 };
-	made.code_docs [ 0 ].anchor = made.code_docs [ 0 ].caret;
-	made.code_active = 0;
-	made.ui.focus = made.code_editor;
+	made.code.docs [ 0 ].caret = workshop::text_spot { 1, 9 };
+	made.code.docs [ 0 ].anchor = made.code.docs [ 0 ].caret;
+	made.code.active = 0;
+	made.ui.focus = made.code.editor;
 	made.ui.keys.chords.push ( stock::text ( "Shift+F12" ) );
 	workshop::shell_show ( made, workshop::dock_view::CODE );
 	shell_frame_at ( made, nullptr, false );
-	made.ui.focus = made.code_editor;
+	made.ui.focus = made.code.editor;
 	made.ui.keys.chords.push ( stock::text ( "Shift+F12" ) );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( made.references_name == "speed" && made.log.back ( ).starts ( "code_references name=\"speed\"" ), "Shift+F12 in the code editor finds the name under the caret" );

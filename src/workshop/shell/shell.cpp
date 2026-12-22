@@ -98,9 +98,9 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.window_wanted = &made.window_wanted;
 	at.theme = &made.theme_mode;
 	at.folded = &made.folded_sections;
-	at.code_file = &made.code_wanted;
-	at.code_line = &made.code_wanted_line;
-	at.code_save = &made.code_save_wanted;
+	at.code_file = &made.code.wanted;
+	at.code_line = &made.code.wanted_line;
+	at.code_save = &made.code.save_wanted;
 	at.stats_shown = &made.stats_shown;
 	at.frame_cap = &made.frame_cap;
 	at.game_shape = &made.game_shape;
@@ -120,7 +120,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.project_wanted = &made.hub_choice;
 	at.start_wanted = &made.start_wanted;
 	at.changes = &made.changes;
-	at.code_docs = &made.code_docs;
+	at.code_docs = &made.code.docs;
 	at.references = &made.references;
 	at.references_name = &made.references_name;
 	at.check_off = &made.check_off;
@@ -157,7 +157,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	}
 
-	if ( !made.code_wanted.empty ( ) )
+	if ( !made.code.wanted.empty ( ) )
 		shell_show ( made, dock_view::CODE );
 
 	if ( made.changes.job_kind != VERSIONING_JOB_NONE || !made.changes.queue.empty ( ) )
@@ -169,14 +169,14 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	if ( made.doc && made.doc->in && !made.play.playing )
 		animation::reaching_solve_all ( *made.doc->in );
 
-	if ( made.code_save_wanted ) {
+	if ( made.code.save_wanted ) {
 
-		made.code_save_wanted = false;
+		made.code.save_wanted = false;
 
-		if ( made.code_active < 0 )
+		if ( made.code.active < 0 )
 			shell_say ( made, "no code file is open to save" );
 		else
-			views_code_save ( made, made.code_active );
+			views_code_save ( made, made.code.active );
 
 	}
 
@@ -305,8 +305,8 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 bool workshop::shell_leave_project ( shell& made ) {
 
-	for ( int32_t i = 0; i < made.code_docs.count ( ); i++ )
-		if ( writing_dirty ( made.code_docs [ i ] ) && !views_code_save ( made, i ) )
+	for ( int32_t i = 0; i < made.code.docs.count ( ); i++ )
+		if ( writing_dirty ( made.code.docs [ i ] ) && !views_code_save ( made, i ) )
 			return false;
 
 	if ( made.play.playing )
@@ -329,15 +329,15 @@ void workshop::shell_built ( shell& made, const code::problems& report ) {
 	made.built_problems = report;
 	made.problems = report;
 	made.problem_picked = -1;
-	made.check_path = stock::text ( );
-	made.check_version = -1;
+	made.code.check_path = stock::text ( );
+	made.code.check_version = -1;
 
 }
 
 bool workshop::shell_unsaved ( const shell& made, int32_t only ) {
 
-	for ( int32_t i = 0; i < made.code_docs.count ( ); i++ )
-		if ( ( only < 0 || only == i ) && writing_dirty ( made.code_docs [ i ] ) )
+	for ( int32_t i = 0; i < made.code.docs.count ( ); i++ )
+		if ( ( only < 0 || only == i ) && writing_dirty ( made.code.docs [ i ] ) )
 			return true;
 
 	return false;
@@ -356,7 +356,7 @@ bool workshop::shell_ask_leave ( shell& made, int32_t what, int32_t file, const 
 	made.context.open = false;
 	made.finding = false;
 	made.reference.active = false;
-	made.code_suggesting = false;
+	made.code.suggesting = false;
 	made.ui.focus = 0;
 
 	return false;
@@ -381,8 +381,8 @@ void workshop::shell_leave_answer ( shell& made, bool save, bool go ) {
 
 	}
 
-	for ( int32_t i = 0; save && i < made.code_docs.count ( ); i++ )
-		if ( ( what != SHELL_LEAVE_FILE || i == file ) && writing_dirty ( made.code_docs [ i ] ) && !views_code_save ( made, i ) )
+	for ( int32_t i = 0; save && i < made.code.docs.count ( ); i++ )
+		if ( ( what != SHELL_LEAVE_FILE || i == file ) && writing_dirty ( made.code.docs [ i ] ) && !views_code_save ( made, i ) )
 			return;
 
 	if ( what == SHELL_LEAVE_FILE ) {
@@ -395,13 +395,13 @@ void workshop::shell_leave_answer ( shell& made, bool save, bool go ) {
 
 	if ( !save ) {
 
-		for ( const text_document& doc : made.code_docs )
+		for ( const text_document& doc : made.code.docs )
 			recovering_drop ( made.recover_folder, doc.path );
 
-		made.code_docs.clear ( );
-		made.code_active = -1;
-		made.code_colors_doc = -1;
-		made.code_suggesting = false;
+		made.code.docs.clear ( );
+		made.code.active = -1;
+		made.code.colors_doc = -1;
+		made.code.suggesting = false;
 
 	}
 
@@ -1023,7 +1023,7 @@ void workshop::shell_tools_game ( shell& made ) {
 	gui::grow ( ui, gui::column ( ui, "space" ), 1.0f );
 	gui::end ( ui );
 
-	if ( made.at && made.at->game && made.at->build && shell_tool ( made, made.code_building ? "Building" : "Build", "game_build", gui::glyph::CODE, gui::tone::NONE ) )
+	if ( made.at && made.at->game && made.at->build && shell_tool ( made, made.code.building ? "Building" : "Build", "game_build", gui::glyph::CODE, gui::tone::NONE ) )
 		shell_act ( made, "game_build" );
 
 	if ( !made.play.playing && made.at && made.at->game && shell_tool ( made, "Ship", "game_ship", gui::glyph::SHIP, gui::tone::NONE ) ) {
@@ -1906,7 +1906,7 @@ void workshop::shell_status ( shell& made ) {
 
 	}
 
-	if ( made.code_building )
+	if ( made.code.building )
 		shell_status_part ( made, "building", "Building game code", gui::glyph::CODE );
 
 	if ( made.changes.job_kind != VERSIONING_JOB_NONE )

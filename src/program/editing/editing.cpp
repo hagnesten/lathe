@@ -772,8 +772,8 @@ void program::editing_built ( doing_state& state, workshop::shell& made ) {
 
 	if ( state.live && !state.live->modules.empty ( ) && code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
 
-		made.check_asked = state.live->modules [ 0 ]->request;
-		made.check_clang = tools.clang;
+		made.code.check_asked = state.live->modules [ 0 ]->request;
+		made.code.check_clang = tools.clang;
 
 	}
 	workshop::views_output_build ( made, name, state.built_fine, state.built, state.built_took );
@@ -1076,7 +1076,7 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 
 	workshop::shell_built ( made, report );
 	made.problem_picked = report.items.empty ( ) ? -1 : 0;
-	made.code_indexed = false;
+	made.code.indexed = false;
 	made.modules.clear ( );
 	code::live_entries ( *state.live, LIVE_NONE, nullptr, made.modules );
 
@@ -1771,7 +1771,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( watching )
 			editing_swap ( state, made, watch );
 
-		made.code_building = watching && code::watch_building ( watch );
+		made.code.building = watching && code::watch_building ( watch );
 
 		if ( frames <= 0 )
 			editing_assets ( made, paint, assets_watch, assets_root );

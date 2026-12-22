@@ -245,6 +245,43 @@ namespace workshop {
 
 	};
 
+	struct code_view {
+
+		stock::list < text_document > docs;
+		int32_t active = -1;
+		uint64_t editor = 0;
+		float box [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		bool selecting = false;
+		bool reveal = false;
+		int32_t hovered_problem = -1;
+		stock::list < stock::text > wanted;
+		stock::list < int32_t > wanted_line;
+		bool save_wanted = false;
+		bool finding = false;
+		bool find_focus = false;
+		stock::text find;
+		stock::list < code_line > colors;
+		int32_t colors_doc = -1;
+		int32_t colors_version = -1;
+		suggestion_index index;
+		bool indexed = false;
+		bool building = false;
+		stock::list < suggestion > suggested;
+		suggestion_ask ask;
+		int32_t pick = 0;
+		bool suggesting = false;
+		int32_t popup_first = 0;
+		stock::text seen_path;
+		int32_t seen_version = -1;
+		int64_t changed_at = 0;
+		code::check_job check;
+		code::build_request check_asked;
+		stock::text check_clang;
+		stock::text check_path;
+		int32_t check_version = -1;
+
+	};
+
 	struct shell_project {
 
 		document* doc = nullptr;
@@ -332,36 +369,7 @@ namespace workshop {
 		stock::text references_name;
 		stock::list < reference_hit > references;
 		int32_t references_picked = -1;
-		code::check_job check;
-		code::build_request check_asked;
-		stock::text check_clang;
-		stock::text check_path;
-		int32_t check_version = -1;
-		stock::list < text_document > code_docs;
-		int32_t code_active = -1;
-		stock::text code_seen_path;
-		int32_t code_seen_version = -1;
-		int64_t code_changed_at = 0;
-		suggestion_index code_index;
-		bool code_indexed = false;
-		bool code_building = false;
-		stock::list < suggestion > code_suggested;
-		suggestion_ask code_ask;
-		int32_t code_pick = 0;
-		bool code_suggesting = false;
-		stock::list < code_line > code_colors;
-		int32_t code_colors_doc = -1;
-		int32_t code_colors_version = -1;
-		bool code_selecting = false;
-		bool code_finding = false;
-		stock::text code_find;
-		stock::list < stock::text > code_wanted;
-		stock::list < int32_t > code_wanted_line;
-		bool code_save_wanted = false;
-		int32_t code_hovered_problem = -1;
-		bool code_reveal = false;
-		bool code_find_focus = false;
-		int32_t code_popup_first = 0;
+		code_view code;
 		int32_t leaving = SHELL_LEAVE_NONE;
 		int32_t leaving_file = -1;
 		stock::text leaving_project;
@@ -454,8 +462,6 @@ namespace workshop {
 		bool start_wanted = false;
 		const fonts::face* code_font = nullptr;
 		stock::text code_clip;
-		float code_box [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
-		uint64_t code_editor = 0;
 		bool window_closing = false;
 		bool stats_shown = false;
 		int32_t frame_cap = 0;

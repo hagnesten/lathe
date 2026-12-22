@@ -176,21 +176,21 @@ void tests::editing_opens_a_project_from_the_start_page ( check& report ) {
 			workshop::text_document doc;
 			stock::text problem;
 
-			report.expect ( !made->check_clang.empty ( ) && workshop::writing_load ( doc, rules, problem ), "the opened project can be checked as it is typed" );
-			made->code_docs.push ( doc );
-			made->code_active = 0;
-			made->code_docs [ 0 ].caret = workshop::text_spot { 0, 0 };
-			made->code_docs [ 0 ].anchor = made->code_docs [ 0 ].caret;
-			workshop::writing_insert ( made->code_docs [ 0 ], stock::text ( "int broken ( ) { return nothing_here; }\n" ), false );
+			report.expect ( !made->code.check_clang.empty ( ) && workshop::writing_load ( doc, rules, problem ), "the opened project can be checked as it is typed" );
+			made->code.docs.push ( doc );
+			made->code.active = 0;
+			made->code.docs [ 0 ].caret = workshop::text_spot { 0, 0 };
+			made->code.docs [ 0 ].anchor = made->code.docs [ 0 ].caret;
+			workshop::writing_insert ( made->code.docs [ 0 ], stock::text ( "int broken ( ) { return nothing_here; }\n" ), false );
 			workshop::views_code_check ( *made );
-			made->code_changed_at = 0;
+			made->code.changed_at = 0;
 
 			int64_t until = os::clock_now ( ) + 30000000000ll;
 
-			while ( made->check_version < 0 && os::clock_now ( ) < until )
+			while ( made->code.check_version < 0 && os::clock_now ( ) < until )
 				workshop::views_code_check ( *made );
 
-			while ( made->check.running && os::clock_now ( ) < until ) {
+			while ( made->code.check.running && os::clock_now ( ) < until ) {
 
 				workshop::views_code_check ( *made );
 				os::clock_rest ( 2000000 );
@@ -204,7 +204,7 @@ void tests::editing_opens_a_project_from_the_start_page ( check& report ) {
 
 			report.expect ( marked && made->problems.errors >= 1, "an error typed but not saved shows up after a pause, without a build" );
 
-			workshop::writing_undo ( made->code_docs [ 0 ] );
+			workshop::writing_undo ( made->code.docs [ 0 ] );
 			workshop::views_code_check ( *made );
 			report.expect ( made->problems.errors == 0, "and goes when the change is undone" );
 
@@ -407,9 +407,9 @@ void tests::editing_leaves_nothing_of_the_last_project ( check& report ) {
 			workshop::text_document doc;
 
 			doc.path = stock::path_join ( root, "notes.txt" );
-			made->code_docs.push ( doc );
-			made->code_active = 0;
-			made->code_find = stock::text ( "speed" );
+			made->code.docs.push ( doc );
+			made->code.active = 0;
+			made->code.find = stock::text ( "speed" );
 			made->selected = 5;
 			made->chosen.push ( 5 );
 			made->folded.push ( 5 );
@@ -443,7 +443,7 @@ void tests::editing_leaves_nothing_of_the_last_project ( check& report ) {
 			opened = program::editing_open_choice ( state, *made );
 			report.expect ( opened && made->at->game && made->at->game->name == "SecondLeftTest" && made->doc, made->status.get ( ) );
 			report.expect ( !made->network.running && !made->play.controlled, "the networked game ended with its project, and so did its controls" );
-			report.expect ( made->code_docs.empty ( ) && made->code_active < 0 && made->code_find.empty ( ) && made->errors_search.empty ( ) && made->output_build.find ( stock::text ( "the first build" ) ) < 0, "no code, search or build output of the first project is left" );
+			report.expect ( made->code.docs.empty ( ) && made->code.active < 0 && made->code.find.empty ( ) && made->errors_search.empty ( ) && made->output_build.find ( stock::text ( "the first build" ) ) < 0, "no code, search or build output of the first project is left" );
 			report.expect ( made->selected == 0 && made->chosen.empty ( ) && made->folded.empty ( ) && made->hierarchy_search.empty ( ) && made->finder_typed.empty ( ) && made->table_type.empty ( ) && made->carrying.path.empty ( ), "nor a selection, a search or a file being dragged" );
 			report.expect ( made->content.search.empty ( ) && made->content.everything_root.empty ( ) && made->content.everything.empty ( ) && made->content.labels.empty ( ) && made->content.saved.empty ( ), "nor its files, labels and saved searches" );
 			report.expect ( made->animation.clip == 0 && !made->animation.recording && made->machine.path.empty ( ) && made->turning.path.empty ( ), "nor the clip, machine and turned sheet that were being edited" );

@@ -21,11 +21,11 @@ void workshop::views_code ( shell& made ) {
 
 	gui::context& ui = made.ui;
 
-	for ( int32_t i = 0; i < made.code_wanted.count ( ); i++ )
-		views_code_open ( made, made.code_wanted [ i ], i < made.code_wanted_line.count ( ) ? made.code_wanted_line [ i ] : 0 );
+	for ( int32_t i = 0; i < made.code.wanted.count ( ); i++ )
+		views_code_open ( made, made.code.wanted [ i ], i < made.code.wanted_line.count ( ) ? made.code.wanted_line [ i ] : 0 );
 
-	made.code_wanted.clear ( );
-	made.code_wanted_line.clear ( );
+	made.code.wanted.clear ( );
+	made.code.wanted_line.clear ( );
 
 	int32_t box = gui::panel ( ui, "code", gui::tone::PANEL, made.look.space_small, made.look.space_small );
 
@@ -39,16 +39,16 @@ void workshop::views_code ( shell& made ) {
 	if ( !made.recovered.empty ( ) )
 		views_code_recovered ( made );
 
-	if ( made.code_active >= 0 && made.code_active < made.code_docs.count ( ) ) {
+	if ( made.code.active >= 0 && made.code.active < made.code.docs.count ( ) ) {
 
-		if ( made.code_finding )
+		if ( made.code.finding )
 			views_code_find ( made );
 
 		int32_t at = gui::viewport ( ui, "code editor", views_code_draw, &made );
 		uint64_t id = ui.nodes [ at ].id;
 		const gui::node* before = gui::nodes_before ( ui, id );
 
-		made.code_editor = id;
+		made.code.editor = id;
 		gui::grow ( ui, at, 1.0f );
 		gui::end ( ui );
 
@@ -83,9 +83,9 @@ void workshop::views_code_tabs ( shell& made ) {
 	gui::size ( ui, row, 0.0f, CODE_TABS );
 	gui::align ( ui, row, gui::node_align::CENTER );
 
-	for ( int32_t i = 0; i < made.code_docs.count ( ); i++ ) {
+	for ( int32_t i = 0; i < made.code.docs.count ( ); i++ ) {
 
-		const text_document& doc = made.code_docs [ i ];
+		const text_document& doc = made.code.docs [ i ];
 		stock::writer key;
 		stock::writer name;
 
@@ -96,7 +96,7 @@ void workshop::views_code_tabs ( shell& made ) {
 			name.add ( " \xE2\x80\xA2" );
 
 		int32_t tab = gui::row ( ui, key.get ( ), 0.0f );
-		bool active = i == made.code_active;
+		bool active = i == made.code.active;
 		const gui::node* was = gui::nodes_before ( ui, ui.nodes [ tab ].id );
 		bool hovered = was && ui.pointer.inside && ui.pointer.x >= was->x && ui.pointer.x < was->x + was->width && ui.pointer.y >= was->y && ui.pointer.y < was->y + was->height;
 		float side = made.look.control_height - 6.0f;
@@ -115,8 +115,8 @@ void workshop::views_code_tabs ( shell& made ) {
 
 		if ( gui::selectable ( ui, name.get ( ), false, i ) ) {
 
-			made.code_active = i;
-			made.code_suggesting = false;
+			made.code.active = i;
+			made.code.suggesting = false;
 
 		}
 
@@ -160,7 +160,7 @@ void workshop::views_code_tabs ( shell& made ) {
 
 	}
 
-	if ( made.code_docs.empty ( ) ) {
+	if ( made.code.docs.empty ( ) ) {
 
 		int32_t said = gui::label ( ui, "No file open", gui::tone::TEXT_DIM );
 
@@ -170,9 +170,9 @@ void workshop::views_code_tabs ( shell& made ) {
 
 	gui::space ( ui, "middle", 1.0f );
 
-	bool dirty = made.code_active >= 0 && made.code_active < made.code_docs.count ( ) && writing_dirty ( made.code_docs [ made.code_active ] );
+	bool dirty = made.code.active >= 0 && made.code.active < made.code.docs.count ( ) && writing_dirty ( made.code.docs [ made.code.active ] );
 
-	if ( made.code_active >= 0 && shell_icon_tool ( made, "Save code", "code_save", gui::glyph::SAVE, gui::tone::NONE, dirty ) )
+	if ( made.code.active >= 0 && shell_icon_tool ( made, "Save code", "code_save", gui::glyph::SAVE, gui::tone::NONE, dirty ) )
 		shell_act ( made, "code_save" );
 
 	if ( made.at && !made.at->studio.empty ( ) && shell_icon_tool ( made, "Open in Visual Studio", "code_open", gui::glyph::CODE, gui::tone::NONE ) )
@@ -188,7 +188,7 @@ void workshop::views_code_tabs ( shell& made ) {
 void workshop::views_code_find ( shell& made ) {
 
 	gui::context& ui = made.ui;
-	text_document& doc = made.code_docs [ made.code_active ];
+	text_document& doc = made.code.docs [ made.code.active ];
 	int32_t row = gui::row ( ui, "code find", made.look.space_small );
 	stock::text typed;
 
@@ -196,11 +196,11 @@ void workshop::views_code_find ( shell& made ) {
 
 	int32_t field = ui.nodes.count ( );
 
-	if ( gui::field_kept ( gui::text_field ( ui, "code find words", made.code_find.get ( ), typed ) ) ) {
+	if ( gui::field_kept ( gui::text_field ( ui, "code find words", made.code.find.get ( ), typed ) ) ) {
 
-		made.code_find = typed;
-		writing_find ( doc, made.code_find, true );
-		made.code_reveal = true;
+		made.code.find = typed;
+		writing_find ( doc, made.code.find, true );
+		made.code.reveal = true;
 
 	}
 
@@ -208,24 +208,24 @@ void workshop::views_code_find ( shell& made ) {
 	gui::with_icon ( ui, field, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
 	ui.nodes [ field ].want_width = CODE_FIND_WIDTH;
 
-	if ( made.code_find_focus ) {
+	if ( made.code.find_focus ) {
 
-		made.code_find_focus = false;
+		made.code.find_focus = false;
 		ui.focus = ui.nodes [ field ].id;
-		ui.editing = made.code_find;
-		ui.caret = made.code_find.size ( );
+		ui.editing = made.code.find;
+		ui.caret = made.code.find.size ( );
 
 	}
 
 	if ( gui::button ( ui, "Next" ) ) {
 
-		writing_find ( doc, ui.focus == ui.nodes [ field ].id ? ui.editing : made.code_find, true );
-		made.code_reveal = true;
+		writing_find ( doc, ui.focus == ui.nodes [ field ].id ? ui.editing : made.code.find, true );
+		made.code.reveal = true;
 
 	}
 
 	if ( gui::button ( ui, "Done" ) )
-		made.code_finding = false;
+		made.code.finding = false;
 
 	gui::end ( ui );
 
@@ -293,7 +293,7 @@ void workshop::views_code_problems ( shell& made, bool compact ) {
 void workshop::views_code_editor ( shell& made, float x, float y, float width, float height, uint64_t id ) {
 
 	gui::context& ui = made.ui;
-	text_document& doc = made.code_docs [ made.code_active ];
+	text_document& doc = made.code.docs [ made.code.active ];
 	bool over = gui::input_hits ( ui.pointer, x, y, width, height ) && !gui::nodes_over_block ( ui );
 	bool started = ui.pointer.down && !ui.was_down;
 	float advance = 0.0f;
@@ -302,10 +302,10 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 	float left = x + gutter;
 
 	views_code_metrics ( made, advance, line );
-	made.code_box [ 0 ] = x;
-	made.code_box [ 1 ] = y;
-	made.code_box [ 2 ] = width;
-	made.code_box [ 3 ] = height;
+	made.code.box [ 0 ] = x;
+	made.code.box [ 1 ] = y;
+	made.code.box [ 2 ] = width;
+	made.code.box [ 3 ] = height;
 
 	if ( over && ui.pointer.x >= left && made.cursor == SHELL_CURSOR_ARROW )
 		made.cursor = SHELL_CURSOR_TEXT;
@@ -317,7 +317,7 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 
 	}
 
-	if ( started && made.code_suggesting ) {
+	if ( started && made.code.suggesting ) {
 
 		float popup [ 4 ] = { };
 
@@ -327,9 +327,9 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 
 			int32_t row = static_cast < int32_t > ( stock::floor ( ( ui.pointer.y - popup [ 1 ] - made.look.space_small ) / CODE_POPUP_ROW ) );
 
-			if ( row >= 0 && row < views_code_popup_rows ( made ) && made.code_popup_first + row < made.code_suggested.count ( ) ) {
+			if ( row >= 0 && row < views_code_popup_rows ( made ) && made.code.popup_first + row < made.code.suggested.count ( ) ) {
 
-				made.code_pick = made.code_popup_first + row;
+				made.code.pick = made.code.popup_first + row;
 				views_code_accept ( made, doc );
 
 			}
@@ -345,7 +345,7 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 		text_spot spot = views_code_spot ( made, doc, left, y, ui.pointer.x, ui.pointer.y );
 
 		ui.focus = id;
-		made.code_suggesting = false;
+		made.code.suggesting = false;
 
 		if ( ui.pointer.twice ) {
 
@@ -360,7 +360,7 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 		} else {
 
 			writing_move ( doc, spot, ui.pointer.shift );
-			made.code_selecting = true;
+			made.code.selecting = true;
 
 		}
 
@@ -372,16 +372,16 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 
 	}
 
-	if ( made.code_selecting && ui.pointer.down && !started )
+	if ( made.code.selecting && ui.pointer.down && !started )
 		writing_move ( doc, views_code_spot ( made, doc, left, y, ui.pointer.x, ui.pointer.y ), true );
 
 	if ( !ui.pointer.down )
-		made.code_selecting = false;
+		made.code.selecting = false;
 
 	if ( ui.pointer.middle && over && ui.pointer.x >= left ) {
 
 		ui.focus = id;
-		made.code_suggesting = false;
+		made.code.suggesting = false;
 		writing_move ( doc, views_code_spot ( made, doc, left, y, ui.pointer.x, ui.pointer.y ), false );
 		views_code_middle ( made, doc );
 		doc.want_visual = -1;
@@ -404,9 +404,9 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 
 	}
 
-	if ( made.code_reveal ) {
+	if ( made.code.reveal ) {
 
-		made.code_reveal = false;
+		made.code.reveal = false;
 		views_code_reveal ( made, doc, width, height );
 
 	}
@@ -417,7 +417,7 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 
 	doc.scroll_y = stock::clamp ( doc.scroll_y, 0.0f, most );
 	doc.scroll_x = stock::max ( 0.0f, doc.scroll_x );
-	made.code_hovered_problem = -1;
+	made.code.hovered_problem = -1;
 
 	for ( int32_t i = 0; over && i < made.problems.items.count ( ); i++ ) {
 
@@ -441,7 +441,7 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 		float top = y + static_cast < float > ( row ) * line - doc.scroll_y;
 
 		if ( ui.pointer.x >= x0 && ui.pointer.x <= stock::max ( x1, x0 + advance ) && ui.pointer.y >= top && ui.pointer.y < top + line )
-			made.code_hovered_problem = i;
+			made.code.hovered_problem = i;
 
 	}
 
@@ -463,7 +463,7 @@ void workshop::views_code_keys ( shell& made, text_document& doc, float height )
 	}
 
 	if ( changed )
-		made.code_reveal = true;
+		made.code.reveal = true;
 
 }
 
@@ -503,7 +503,7 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 
 		stock::text name;
 
-		made.code_suggesting = false;
+		made.code.suggesting = false;
 
 		if ( referencing_word_at ( doc.lines, doc.caret, name ) )
 			shell_act ( made, action_line ( "code_references" ).text ( "name", name ) );
@@ -520,7 +520,7 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 		text_spot from;
 		text_spot to;
 
-		made.code_suggesting = false;
+		made.code.suggesting = false;
 		writing_range ( doc, from, to );
 
 		if ( !shift && !control && writing_selected ( doc ) )
@@ -538,9 +538,9 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 
 		int32_t way = key == "Up" ? -1 : 1;
 
-		if ( made.code_suggesting && !shift && !made.code_suggested.empty ( ) ) {
+		if ( made.code.suggesting && !shift && !made.code.suggested.empty ( ) ) {
 
-			made.code_pick = ( made.code_pick + way + made.code_suggested.count ( ) ) % made.code_suggested.count ( );
+			made.code.pick = ( made.code.pick + way + made.code.suggested.count ( ) ) % made.code.suggested.count ( );
 
 			return true;
 
@@ -554,7 +554,7 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 
 	if ( key == "Page Up" || key == "Page Down" ) {
 
-		made.code_suggesting = false;
+		made.code.suggesting = false;
 		writing_move ( doc, writing_vertical ( doc, key == "Page Up" ? -page : page ), shift );
 
 		return true;
@@ -566,7 +566,7 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 		text_spot to = doc.caret;
 		const stock::text& here = doc.lines [ doc.caret.line ];
 
-		made.code_suggesting = false;
+		made.code.suggesting = false;
 
 		if ( control )
 			to = key == "Home" ? text_spot ( ) : text_spot { doc.lines.count ( ) - 1, doc.lines.back ( ).size ( ) };
@@ -586,7 +586,7 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 
 		writing_erase ( doc, key == "Delete", control );
 
-		if ( made.code_suggesting )
+		if ( made.code.suggesting )
 			views_code_suggest ( made, doc, false );
 
 		return true;
@@ -595,7 +595,7 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 
 	if ( key == "Enter" ) {
 
-		if ( made.code_suggesting )
+		if ( made.code.suggesting )
 			views_code_accept ( made, doc );
 		else
 			writing_newline ( doc );
@@ -606,7 +606,7 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 
 	if ( key == "Tab" ) {
 
-		if ( made.code_suggesting )
+		if ( made.code.suggesting )
 			views_code_accept ( made, doc );
 		else
 			writing_indent ( doc, shift );
@@ -617,10 +617,10 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 
 	if ( key == "Escape" ) {
 
-		if ( made.code_suggesting )
-			made.code_suggesting = false;
-		else if ( made.code_finding )
-			made.code_finding = false;
+		if ( made.code.suggesting )
+			made.code.suggesting = false;
+		else if ( made.code.finding )
+			made.code.finding = false;
 		else
 			made.ui.focus = 0;
 
@@ -630,7 +630,7 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 
 	if ( key == "F3" ) {
 
-		writing_find ( doc, made.code_find, !shift );
+		writing_find ( doc, made.code.find, !shift );
 
 		return true;
 
@@ -639,14 +639,14 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 	if ( !control )
 		return false;
 
-	made.code_suggesting = key == "Space";
+	made.code.suggesting = key == "Space";
 
 	if ( key == "Z" && !shift )
 		writing_undo ( doc );
 	else if ( key == "Y" || key == "Z" )
 		writing_redo ( doc );
 	else if ( key == "S" )
-		views_code_save ( made, made.code_active );
+		views_code_save ( made, made.code.active );
 	else if ( key == "A" )
 		writing_select_all ( doc );
 	else if ( key == "C" || key == "X" )
@@ -661,11 +661,11 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 		views_code_suggest ( made, doc, true );
 	else if ( key == "F" ) {
 
-		made.code_finding = true;
-		made.code_find_focus = true;
+		made.code.finding = true;
+		made.code.find_focus = true;
 
 		if ( writing_selected ( doc ) && writing_selection ( doc ).find ( "\n" ) < 0 )
-			made.code_find = writing_selection ( doc );
+			made.code.find = writing_selection ( doc );
 
 	} else {
 
@@ -697,7 +697,7 @@ void workshop::views_code_typed ( shell& made, text_document& doc, const stock::
 	if ( writing_word_letter ( last ) || last == '.' || last == ':' || last == '>' )
 		views_code_suggest ( made, doc, false );
 	else
-		made.code_suggesting = false;
+		made.code.suggesting = false;
 
 }
 
@@ -709,7 +709,7 @@ void workshop::views_code_suggest ( shell& made, text_document& doc, bool forced
 
 	if ( !suggesting_context ( doc, ask ) && !forced ) {
 
-		made.code_suggesting = false;
+		made.code.suggesting = false;
 
 		return;
 
@@ -717,40 +717,40 @@ void workshop::views_code_suggest ( shell& made, text_document& doc, bool forced
 
 	if ( !forced && ask.prefix.empty ( ) && ask.owner.empty ( ) ) {
 
-		made.code_suggesting = false;
+		made.code.suggesting = false;
 
 		return;
 
 	}
 
-	suggesting_find ( made.code_index, doc, ask, made.code_suggested );
-	made.code_ask = ask;
-	made.code_pick = 0;
-	made.code_popup_first = 0;
-	made.code_suggesting = !made.code_suggested.empty ( );
+	suggesting_find ( made.code.index, doc, ask, made.code.suggested );
+	made.code.ask = ask;
+	made.code.pick = 0;
+	made.code.popup_first = 0;
+	made.code.suggesting = !made.code.suggested.empty ( );
 
 }
 
 void workshop::views_code_accept ( shell& made, text_document& doc ) {
 
-	if ( !made.code_suggesting || made.code_pick < 0 || made.code_pick >= made.code_suggested.count ( ) ) {
+	if ( !made.code.suggesting || made.code.pick < 0 || made.code.pick >= made.code.suggested.count ( ) ) {
 
-		made.code_suggesting = false;
+		made.code.suggesting = false;
 
 		return;
 
 	}
 
 	writing_end_typing ( doc );
-	writing_apply ( doc, made.code_ask.from, doc.caret, made.code_suggested [ made.code_pick ].name, false );
-	made.code_suggesting = false;
-	made.code_reveal = true;
+	writing_apply ( doc, made.code.ask.from, doc.caret, made.code.suggested [ made.code.pick ].name, false );
+	made.code.suggesting = false;
+	made.code.reveal = true;
 
 }
 
 void workshop::views_code_index ( shell& made ) {
 
-	if ( made.code_indexed )
+	if ( made.code.indexed )
 		return;
 
 	stock::text sdk;
@@ -763,9 +763,9 @@ void workshop::views_code_index ( shell& made ) {
 	if ( made.at && made.at->game && !made.at->game->module.empty ( ) )
 		module = project_path ( *made.at->game, made.at->game->module );
 
-	suggesting_build ( made.code_index, header, module );
-	made.code_indexed = true;
-	made.code_colors_version = -1;
+	suggesting_build ( made.code.index, header, module );
+	made.code.indexed = true;
+	made.code.colors_version = -1;
 
 }
 
@@ -773,8 +773,8 @@ int32_t workshop::views_code_open ( shell& made, const stock::text& path, int32_
 
 	int32_t found = -1;
 
-	for ( int32_t i = 0; i < made.code_docs.count ( ); i++ )
-		if ( views_code_same_file ( made.code_docs [ i ].path, path ) )
+	for ( int32_t i = 0; i < made.code.docs.count ( ); i++ )
+		if ( views_code_same_file ( made.code.docs [ i ].path, path ) )
 			found = i;
 
 	if ( found < 0 ) {
@@ -791,22 +791,22 @@ int32_t workshop::views_code_open ( shell& made, const stock::text& path, int32_
 
 		}
 
-		made.code_docs.push ( stock::move ( doc ) );
-		found = made.code_docs.count ( ) - 1;
+		made.code.docs.push ( stock::move ( doc ) );
+		found = made.code.docs.count ( ) - 1;
 
 	}
 
-	text_document& doc = made.code_docs [ found ];
+	text_document& doc = made.code.docs [ found ];
 
-	made.code_active = found;
-	made.code_suggesting = false;
+	made.code.active = found;
+	made.code.suggesting = false;
 
 	if ( line > 0 ) {
 
 		int32_t row = stock::clamp ( line - 1, 0, doc.lines.count ( ) - 1 );
 
 		writing_move ( doc, text_spot { row, writing_indent_of ( doc.lines [ row ] ) }, false );
-		made.code_reveal = true;
+		made.code.reveal = true;
 
 	}
 
@@ -816,10 +816,10 @@ int32_t workshop::views_code_open ( shell& made, const stock::text& path, int32_
 
 bool workshop::views_code_save ( shell& made, int32_t index ) {
 
-	if ( index < 0 || index >= made.code_docs.count ( ) )
+	if ( index < 0 || index >= made.code.docs.count ( ) )
 		return false;
 
-	text_document& doc = made.code_docs [ index ];
+	text_document& doc = made.code.docs [ index ];
 	stock::text why;
 
 	if ( !writing_save ( doc, why ) ) {
@@ -832,7 +832,7 @@ bool workshop::views_code_save ( shell& made, int32_t index ) {
 	}
 
 	shell_say ( made, stock::text ( stock::writer ( ).add ( "saved " ).add ( doc.name ).get ( ) ).get ( ) );
-	made.code_indexed = false;
+	made.code.indexed = false;
 
 	return true;
 
@@ -840,7 +840,7 @@ bool workshop::views_code_save ( shell& made, int32_t index ) {
 
 void workshop::views_code_close ( shell& made, int32_t index ) {
 
-	if ( index < 0 || index >= made.code_docs.count ( ) )
+	if ( index < 0 || index >= made.code.docs.count ( ) )
 		return;
 
 	if ( shell_ask_leave ( made, SHELL_LEAVE_FILE, index, stock::text ( ) ) )
@@ -853,19 +853,19 @@ void workshop::views_code_keep ( shell& made, int64_t now ) {
 	if ( made.recover_folder.empty ( ) || now - made.recover_at < RECOVERING_EVERY )
 		return;
 
-	int64_t mark = made.code_docs.count ( );
+	int64_t mark = made.code.docs.count ( );
 
 	made.recover_at = now;
 
-	for ( int32_t i = 0; i < made.code_docs.count ( ); i++ )
-		mark += ( writing_dirty ( made.code_docs [ i ] ) ? made.code_docs [ i ].version + 1 : 0 ) * ( i + 7 );
+	for ( int32_t i = 0; i < made.code.docs.count ( ); i++ )
+		mark += ( writing_dirty ( made.code.docs [ i ] ) ? made.code.docs [ i ].version + 1 : 0 ) * ( i + 7 );
 
 	if ( mark == made.recover_mark )
 		return;
 
 	made.recover_mark = mark;
 
-	for ( const text_document& doc : made.code_docs ) {
+	for ( const text_document& doc : made.code.docs ) {
 
 		if ( writing_dirty ( doc ) )
 			recovering_keep ( made.recover_folder, doc );
@@ -909,7 +909,7 @@ void workshop::views_code_recovered ( shell& made ) {
 
 			views_code_open ( made, one.path, 0 );
 
-			for ( text_document& doc : made.code_docs ) {
+			for ( text_document& doc : made.code.docs ) {
 
 				if ( !( stock::path_normalize ( doc.path ) == stock::path_normalize ( one.path ) ) )
 					continue;
@@ -942,39 +942,39 @@ void workshop::views_code_check ( shell& made ) {
 
 	code::problems live;
 
-	if ( code::checking_poll ( made.check, live ) ) {
+	if ( code::checking_poll ( made.code.check, live ) ) {
 
 		bool still = false;
 
-		for ( const text_document& doc : made.code_docs )
-			still = still || ( doc.path == made.check.path && writing_dirty ( doc ) );
+		for ( const text_document& doc : made.code.docs )
+			still = still || ( doc.path == made.code.check.path && writing_dirty ( doc ) );
 
 		if ( still )
-			views_code_merge ( made, made.check.path, live );
+			views_code_merge ( made, made.code.check.path, live );
 
 	}
 
-	if ( made.code_active < 0 || made.code_active >= made.code_docs.count ( ) )
+	if ( made.code.active < 0 || made.code.active >= made.code.docs.count ( ) )
 		return;
 
-	const text_document& doc = made.code_docs [ made.code_active ];
+	const text_document& doc = made.code.docs [ made.code.active ];
 	int64_t now = os::clock_now ( );
 
-	if ( !( doc.path == made.code_seen_path ) || doc.version != made.code_seen_version ) {
+	if ( !( doc.path == made.code.seen_path ) || doc.version != made.code.seen_version ) {
 
-		made.code_seen_path = doc.path;
-		made.code_seen_version = doc.version;
-		made.code_changed_at = now;
+		made.code.seen_path = doc.path;
+		made.code.seen_version = doc.version;
+		made.code.changed_at = now;
 
 	}
 
 	if ( !writing_dirty ( doc ) ) {
 
-		if ( doc.path == made.check_path ) {
+		if ( doc.path == made.code.check_path ) {
 
 			made.problems = made.built_problems;
-			made.check_path = stock::text ( );
-			made.check_version = -1;
+			made.code.check_path = stock::text ( );
+			made.code.check_version = -1;
 
 		}
 
@@ -982,13 +982,13 @@ void workshop::views_code_check ( shell& made ) {
 
 	}
 
-	if ( made.check_off || made.check_clang.empty ( ) || made.check.running || ( doc.path == made.check_path && doc.version == made.check_version ) || now - made.code_changed_at < CODE_CHECK_PAUSE || !referencing_code_file ( doc.path ) )
+	if ( made.check_off || made.code.check_clang.empty ( ) || made.code.check.running || ( doc.path == made.code.check_path && doc.version == made.code.check_version ) || now - made.code.changed_at < CODE_CHECK_PAUSE || !referencing_code_file ( doc.path ) )
 		return;
 
-	if ( code::checking_start ( made.check, made.check_clang, made.check_asked, doc.path, writing_text ( doc ), doc.version ) ) {
+	if ( code::checking_start ( made.code.check, made.code.check_clang, made.code.check_asked, doc.path, writing_text ( doc ), doc.version ) ) {
 
-		made.check_path = doc.path;
-		made.check_version = doc.version;
+		made.code.check_path = doc.path;
+		made.code.check_version = doc.version;
 
 	}
 
@@ -1011,41 +1011,41 @@ void workshop::views_code_merge ( shell& made, const stock::text& path, const co
 	if ( made.problem_picked >= made.problems.items.count ( ) )
 		made.problem_picked = -1;
 
-	if ( made.code_hovered_problem >= made.problems.items.count ( ) )
-		made.code_hovered_problem = -1;
+	if ( made.code.hovered_problem >= made.problems.items.count ( ) )
+		made.code.hovered_problem = -1;
 
 }
 
 void workshop::views_code_drop ( shell& made, int32_t index ) {
 
-	if ( index < 0 || index >= made.code_docs.count ( ) )
+	if ( index < 0 || index >= made.code.docs.count ( ) )
 		return;
 
-	recovering_drop ( made.recover_folder, made.code_docs [ index ].path );
-	made.code_docs.remove ( index );
-	made.code_suggesting = false;
-	made.code_colors_doc = -1;
+	recovering_drop ( made.recover_folder, made.code.docs [ index ].path );
+	made.code.docs.remove ( index );
+	made.code.suggesting = false;
+	made.code.colors_doc = -1;
 
-	if ( made.code_active >= made.code_docs.count ( ) )
-		made.code_active = made.code_docs.count ( ) - 1;
-	else if ( made.code_active > index )
-		made.code_active--;
+	if ( made.code.active >= made.code.docs.count ( ) )
+		made.code.active = made.code.docs.count ( ) - 1;
+	else if ( made.code.active > index )
+		made.code.active--;
 
 }
 
 void workshop::views_code_colors ( shell& made ) {
 
-	if ( made.code_active < 0 || made.code_active >= made.code_docs.count ( ) )
+	if ( made.code.active < 0 || made.code.active >= made.code.docs.count ( ) )
 		return;
 
-	const text_document& doc = made.code_docs [ made.code_active ];
+	const text_document& doc = made.code.docs [ made.code.active ];
 
-	if ( made.code_colors_doc == made.code_active && made.code_colors_version == doc.version && made.code_colors.count ( ) == doc.lines.count ( ) )
+	if ( made.code.colors_doc == made.code.active && made.code.colors_version == doc.version && made.code.colors.count ( ) == doc.lines.count ( ) )
 		return;
 
-	coloring_lines ( doc.lines, &made.code_index.names, made.code_colors );
-	made.code_colors_doc = made.code_active;
-	made.code_colors_version = doc.version;
+	coloring_lines ( doc.lines, &made.code.index.names, made.code.colors );
+	made.code.colors_doc = made.code.active;
+	made.code.colors_version = doc.version;
 
 }
 
@@ -1229,14 +1229,14 @@ void workshop::views_code_popup_box ( const shell& made, const text_document& do
 
 	views_code_metrics ( made, advance, line );
 
-	const stock::text& here = doc.lines [ stock::clamp ( made.code_ask.from.line, 0, doc.lines.count ( ) - 1 ) ];
-	float across = made.code_box [ 0 ] + gutter + CODE_MARGIN + static_cast < float > ( writing_visual ( here, made.code_ask.from.column ) ) * advance - doc.scroll_x - made.look.space_small;
-	float below = made.code_box [ 1 ] + static_cast < float > ( doc.caret.line + 1 ) * line - doc.scroll_y;
+	const stock::text& here = doc.lines [ stock::clamp ( made.code.ask.from.line, 0, doc.lines.count ( ) - 1 ) ];
+	float across = made.code.box [ 0 ] + gutter + CODE_MARGIN + static_cast < float > ( writing_visual ( here, made.code.ask.from.column ) ) * advance - doc.scroll_x - made.look.space_small;
+	float below = made.code.box [ 1 ] + static_cast < float > ( doc.caret.line + 1 ) * line - doc.scroll_y;
 	float tall = static_cast < float > ( views_code_popup_rows ( made ) + 1 ) * CODE_POPUP_ROW + made.look.space_small * 3.0f;
-	float bottom = made.code_box [ 1 ] + made.code_box [ 3 ];
+	float bottom = made.code.box [ 1 ] + made.code.box [ 3 ];
 
-	box [ 0 ] = stock::clamp ( across, made.code_box [ 0 ], stock::max ( made.code_box [ 0 ], made.code_box [ 0 ] + made.code_box [ 2 ] - CODE_POPUP_WIDTH ) );
-	box [ 1 ] = below + tall > bottom && below - line - tall >= made.code_box [ 1 ] ? below - line - tall : below;
+	box [ 0 ] = stock::clamp ( across, made.code.box [ 0 ], stock::max ( made.code.box [ 0 ], made.code.box [ 0 ] + made.code.box [ 2 ] - CODE_POPUP_WIDTH ) );
+	box [ 1 ] = below + tall > bottom && below - line - tall >= made.code.box [ 1 ] ? below - line - tall : below;
 	box [ 2 ] = CODE_POPUP_WIDTH;
 	box [ 3 ] = tall;
 
@@ -1244,7 +1244,7 @@ void workshop::views_code_popup_box ( const shell& made, const text_document& do
 
 int32_t workshop::views_code_popup_rows ( const shell& made ) {
 
-	return stock::min ( made.code_suggested.count ( ), CODE_POPUP_SHOWN );
+	return stock::min ( made.code.suggested.count ( ), CODE_POPUP_SHOWN );
 
 }
 
@@ -1252,12 +1252,12 @@ void workshop::views_code_popup_follow ( shell& made ) {
 
 	int32_t rows = views_code_popup_rows ( made );
 
-	if ( made.code_pick < made.code_popup_first )
-		made.code_popup_first = made.code_pick;
-	else if ( made.code_pick >= made.code_popup_first + rows )
-		made.code_popup_first = made.code_pick - rows + 1;
+	if ( made.code.pick < made.code.popup_first )
+		made.code.popup_first = made.code.pick;
+	else if ( made.code.pick >= made.code.popup_first + rows )
+		made.code.popup_first = made.code.pick - rows + 1;
 
-	made.code_popup_first = stock::clamp ( made.code_popup_first, 0, stock::max ( 0, made.code_suggested.count ( ) - rows ) );
+	made.code.popup_first = stock::clamp ( made.code.popup_first, 0, stock::max ( 0, made.code.suggested.count ( ) - rows ) );
 
 }
 
@@ -1355,10 +1355,10 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 
 	shell& made = *static_cast < shell* > ( given );
 
-	if ( made.code_active < 0 || made.code_active >= made.code_docs.count ( ) || width <= 0.0f || height <= 0.0f )
+	if ( made.code.active < 0 || made.code.active >= made.code.docs.count ( ) || width <= 0.0f || height <= 0.0f )
 		return;
 
-	text_document& doc = made.code_docs [ made.code_active ];
+	text_document& doc = made.code.docs [ made.code.active ];
 	uint32_t face_id = 0;
 	const fonts::face* font = views_code_font ( made, face_id );
 
@@ -1373,7 +1373,7 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 	float line = 0.0f;
 	float gutter = views_code_gutter ( made, doc );
 	float left = x + gutter + CODE_MARGIN - doc.scroll_x;
-	bool focused = made.ui.focus != 0 && made.ui.focus == made.code_editor;
+	bool focused = made.ui.focus != 0 && made.ui.focus == made.code.editor;
 	fonts::text_layout probe;
 	fonts::text_style style;
 
@@ -1417,9 +1417,9 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 
 		}
 
-		if ( row < made.code_colors.count ( ) ) {
+		if ( row < made.code.colors.count ( ) ) {
 
-			for ( const code_run& run : made.code_colors [ row ].runs ) {
+			for ( const code_run& run : made.code.colors [ row ].runs ) {
 
 				int32_t visual = writing_visual ( here, run.from );
 				stock::text shown = views_code_spaces ( here, run.from, run.to, visual );
@@ -1487,7 +1487,7 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 
 	}
 
-	if ( made.code_suggesting && !made.code_suggested.empty ( ) ) {
+	if ( made.code.suggesting && !made.code.suggested.empty ( ) ) {
 
 		float box [ 4 ] = { };
 
@@ -1497,12 +1497,12 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 
 		for ( int32_t row = 0; row < views_code_popup_rows ( made ); row++ ) {
 
-			int32_t i = made.code_popup_first + row;
+			int32_t i = made.code.popup_first + row;
 
-			if ( i >= made.code_suggested.count ( ) )
+			if ( i >= made.code.suggested.count ( ) )
 				break;
 
-			const suggestion& one = made.code_suggested [ i ];
+			const suggestion& one = made.code.suggested [ i ];
 			float top = box [ 1 ] + look.space_small + static_cast < float > ( row ) * CODE_POPUP_ROW;
 			code_tone tone = one.kind == suggestion_kind::KEYWORD ? code_tone::KEYWORD : one.kind == suggestion_kind::TYPE ? ( one.detail == "enum" ? code_tone::ENUM : code_tone::TYPE ) : one.kind == suggestion_kind::FUNCTION ? code_tone::FUNCTION : one.kind == suggestion_kind::VALUE ? code_tone::ENUM : one.kind == suggestion_kind::FIELD ? code_tone::FIELD : one.kind == suggestion_kind::SPACE ? code_tone::NAMESPACE : code_tone::PLAIN;
 			gui::glyph shape = one.kind == suggestion_kind::KEYWORD ? gui::glyph::KEYS : one.kind == suggestion_kind::TYPE ? gui::glyph::BOX : one.kind == suggestion_kind::FUNCTION ? gui::glyph::CODE : one.kind == suggestion_kind::FIELD ? gui::glyph::ENTITY : one.kind == suggestion_kind::VALUE ? gui::glyph::LIST : gui::glyph::TEXT_FILE;
@@ -1510,7 +1510,7 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 
 			coloring_color ( tone, made.dark, color );
 
-			if ( i == made.code_pick )
+			if ( i == made.code.pick )
 				graphics::canvas_rounded ( paint, box [ 0 ] + 2.0f, top, box [ 2 ] - 4.0f, CODE_POPUP_ROW, look.radius, gui::style_color ( look, gui::tone::ACCENT_SOFT ) );
 
 			gui::paint_icon ( made.ui, shape, box [ 0 ] + look.space, top + ( CODE_POPUP_ROW - 14.0f ) * 0.5f, 14.0f, color, paint );
@@ -1538,9 +1538,9 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 
 	}
 
-	if ( made.code_hovered_problem >= 0 && made.code_hovered_problem < made.problems.items.count ( ) && made.font ) {
+	if ( made.code.hovered_problem >= 0 && made.code.hovered_problem < made.problems.items.count ( ) && made.font ) {
 
-		const code::problem& one = made.problems.items [ made.code_hovered_problem ];
+		const code::problem& one = made.problems.items [ made.code.hovered_problem ];
 		fonts::text_layout said;
 		fonts::text_style small;
 

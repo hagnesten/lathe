@@ -217,10 +217,10 @@ void tests::shell_buttons_run_actions ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "1 step" ) != nullptr && shell_node ( made, gui::node_kind::TEXT, "Not saved" ) != nullptr, "the status bar counts the steps and says the scene is not saved" );
 
-	made.code_building = true;
+	made.code.building = true;
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Building game code" ) != nullptr, "and shows a build of the game's code while it runs in the background" );
-	made.code_building = false;
+	made.code.building = false;
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Building game code" ) == nullptr, "until it is done" );
 
@@ -603,9 +603,9 @@ void tests::shell_code_tab_edits_code ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
 
-	bool opened = made.code_docs.count ( ) == 1 && made.code_active == 0;
+	bool opened = made.code.docs.count ( ) == 1 && made.code.active == 0;
 
-	report.expect ( opened && made.code_docs [ 0 ].caret.line == 5 && shell_node ( made, gui::node_kind::SELECTABLE, "rules.cpp" ) != nullptr && made.log.back ( ).starts ( "code_edit" ), "clicking a problem opens its file in the editor at its line, through code_edit" );
+	report.expect ( opened && made.code.docs [ 0 ].caret.line == 5 && shell_node ( made, gui::node_kind::SELECTABLE, "rules.cpp" ) != nullptr && made.log.back ( ).starts ( "code_edit" ), "clicking a problem opens its file in the editor at its line, through code_edit" );
 
 	if ( !opened ) {
 
@@ -615,8 +615,8 @@ void tests::shell_code_tab_edits_code ( check& report ) {
 
 	}
 
-	workshop::text_document& doc = made.code_docs [ 0 ];
-	const gui::node* area = gui::nodes_find ( made.ui, made.code_editor );
+	workshop::text_document& doc = made.code.docs [ 0 ];
+	const gui::node* area = gui::nodes_find ( made.ui, made.code.editor );
 
 	report.expect ( area != nullptr && area->width > 200.0f && area->height > 100.0f, "the editor takes the room of the view" );
 
@@ -632,7 +632,7 @@ void tests::shell_code_tab_edits_code ( check& report ) {
 
 	}
 
-	report.expect ( made.ui.focus == made.code_editor && doc.caret.line == 0, "a click in the editor gives it the keyboard and moves the caret there" );
+	report.expect ( made.ui.focus == made.code.editor && doc.caret.line == 0, "a click in the editor gives it the keyboard and moves the caret there" );
 
 	doc.caret = workshop::text_spot { 0, 6 };
 	doc.anchor = doc.caret;
@@ -658,20 +658,20 @@ void tests::shell_code_tab_edits_code ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	int32_t offered = -1;
 
-	for ( int32_t i = 0; i < made.code_suggested.count ( ); i++ )
-		if ( made.code_suggested [ i ].name == "line" )
+	for ( int32_t i = 0; i < made.code.suggested.count ( ); i++ )
+		if ( made.code.suggested [ i ].name == "line" )
 			offered = i;
 
-	report.expect ( doc.lines.count ( ) == 13 && made.code_suggesting && offered >= 0, "typing a name offers the names that start with it, the file's own words among them" );
+	report.expect ( doc.lines.count ( ) == 13 && made.code.suggesting && offered >= 0, "typing a name offers the names that start with it, the file's own words among them" );
 
 	for ( int32_t i = 0; i < offered; i++ )
 		made.ui.keys.chords.push ( stock::text ( "Down" ) );
 
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.code_suggesting && made.code_pick == offered, "Down walks the offered names" );
+	report.expect ( made.code.suggesting && made.code.pick == offered, "Down walks the offered names" );
 	made.ui.keys.chords.push ( stock::text ( "Tab" ) );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( doc.lines [ 12 ] == "line" && !made.code_suggesting && doc.caret.column == 4, "Tab puts in the offered name" );
+	report.expect ( doc.lines [ 12 ] == "line" && !made.code.suggesting && doc.caret.column == 4, "Tab puts in the offered name" );
 
 	made.ui.keys.chords.push ( stock::text ( "Ctrl+Z" ) );
 	shell_frame_at ( made, nullptr, false );
@@ -684,16 +684,16 @@ void tests::shell_code_tab_edits_code ( check& report ) {
 
 	shell_click ( made, gui::node_kind::BUTTON, "Close file" );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.code_docs.count ( ) == 1 && made.leaving == SHELL_LEAVE_FILE && shell_node ( made, gui::node_kind::TEXT, "Save changes?" ) && shell_node ( made, gui::node_kind::BUTTON, "Don't save" ), "closing a file with changes asks whether to save them first" );
+	report.expect ( made.code.docs.count ( ) == 1 && made.leaving == SHELL_LEAVE_FILE && shell_node ( made, gui::node_kind::TEXT, "Save changes?" ) && shell_node ( made, gui::node_kind::BUTTON, "Don't save" ), "closing a file with changes asks whether to save them first" );
 	shell_click ( made, gui::node_kind::BUTTON, "Cancel" );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.code_docs.count ( ) == 1 && made.leaving == SHELL_LEAVE_NONE && workshop::writing_dirty ( made.code_docs [ 0 ] ) && !shell_node ( made, gui::node_kind::TEXT, "Save changes?" ), "Cancel keeps it open with its changes" );
+	report.expect ( made.code.docs.count ( ) == 1 && made.leaving == SHELL_LEAVE_NONE && workshop::writing_dirty ( made.code.docs [ 0 ] ) && !shell_node ( made, gui::node_kind::TEXT, "Save changes?" ), "Cancel keeps it open with its changes" );
 	shell_click ( made, gui::node_kind::BUTTON, "Close file" );
 	shell_frame_at ( made, nullptr, false );
 	shell_click ( made, gui::node_kind::BUTTON, "Don't save" );
 	shell_frame_at ( made, nullptr, false );
 	os::file_load ( source, saved );
-	report.expect ( made.code_docs.empty ( ) && made.code_active == -1 && !stock::text ( reinterpret_cast < const char* > ( saved.data ( ) ), saved.count ( ) ).ends ( "li" ), "Don't save closes it and leaves the file as it was saved" );
+	report.expect ( made.code.docs.empty ( ) && made.code.active == -1 && !stock::text ( reinterpret_cast < const char* > ( saved.data ( ) ), saved.count ( ) ).ends ( "li" ), "Don't save closes it and leaves the file as it was saved" );
 	os::folder_remove_tree ( root );
 
 }
@@ -732,14 +732,14 @@ void tests::shell_asks_to_save_before_leaving ( check& report ) {
 
 	workshop::writing_load ( one, stock::path_join ( root, "one.cpp" ), why );
 	workshop::writing_load ( two, stock::path_join ( root, "two.h" ), why );
-	made.code_docs.push ( one );
-	made.code_docs.push ( two );
-	made.code_active = 0;
+	made.code.docs.push ( one );
+	made.code.docs.push ( two );
+	made.code.active = 0;
 	report.expect ( workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) ) && made.leaving == SHELL_LEAVE_NONE, "with nothing changed Lathe closes without asking" );
 
-	made.code_docs [ 0 ].caret = workshop::text_spot { 1, 1 };
-	made.code_docs [ 0 ].anchor = made.code_docs [ 0 ].caret;
-	workshop::writing_insert ( made.code_docs [ 0 ], stock::text ( "\treturn 1;\n" ), false );
+	made.code.docs [ 0 ].caret = workshop::text_spot { 1, 1 };
+	made.code.docs [ 0 ].anchor = made.code.docs [ 0 ].caret;
+	workshop::writing_insert ( made.code.docs [ 0 ], stock::text ( "\treturn 1;\n" ), false );
 	report.expect ( !workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) ) && made.leaving == SHELL_LEAVE_WINDOW && !made.window_closing, "with a changed file closing Lathe asks first" );
 
 	shell_frame_at ( made, nullptr, false );
@@ -753,15 +753,15 @@ void tests::shell_asks_to_save_before_leaving ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	shell_click ( made, gui::node_kind::BUTTON, "Save" );
 	os::file_load ( stock::path_join ( root, "one.cpp" ), saved );
-	report.expect ( made.window_closing && !workshop::writing_dirty ( made.code_docs [ 0 ] ) && stock::text ( reinterpret_cast < const char* > ( saved.data ( ) ), saved.count ( ) ).find ( "return 1;" ) >= 0, "Save writes the files and lets Lathe close" );
+	report.expect ( made.window_closing && !workshop::writing_dirty ( made.code.docs [ 0 ] ) && stock::text ( reinterpret_cast < const char* > ( saved.data ( ) ), saved.count ( ) ).find ( "return 1;" ) >= 0, "Save writes the files and lets Lathe close" );
 
 	made.window_closing = false;
-	workshop::writing_insert ( made.code_docs [ 1 ], stock::text ( "x" ), false );
+	workshop::writing_insert ( made.code.docs [ 1 ], stock::text ( "x" ), false );
 	report.expect ( !workshop::shell_ask_leave ( made, SHELL_LEAVE_PROJECT, -1, stock::text ( "other.project" ) ) && made.hub_choice.empty ( ), "opening another project with changes asks first too" );
 	shell_frame_at ( made, nullptr, false );
 	shell_click ( made, gui::node_kind::BUTTON, "Don't save" );
 	os::file_load ( stock::path_join ( root, "two.h" ), saved );
-	report.expect ( made.hub_choice == "other.project" && made.code_docs.empty ( ) && stock::text ( reinterpret_cast < const char* > ( saved.data ( ) ), saved.count ( ) ) == "int two ( );", "Don't save drops the changes and goes on to the other project" );
+	report.expect ( made.hub_choice == "other.project" && made.code.docs.empty ( ) && stock::text ( reinterpret_cast < const char* > ( saved.data ( ) ), saved.count ( ) ) == "int two ( );", "Don't save drops the changes and goes on to the other project" );
 	os::folder_remove_tree ( root );
 
 }

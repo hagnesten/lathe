@@ -15,8 +15,8 @@ void workshop::views_leaving ( shell& made ) {
 	gui::context& ui = made.ui;
 	stock::list < int32_t > files;
 
-	for ( int32_t i = 0; i < made.code_docs.count ( ); i++ )
-		if ( ( made.leaving != SHELL_LEAVE_FILE || i == made.leaving_file ) && writing_dirty ( made.code_docs [ i ] ) )
+	for ( int32_t i = 0; i < made.code.docs.count ( ); i++ )
+		if ( ( made.leaving != SHELL_LEAVE_FILE || i == made.leaving_file ) && writing_dirty ( made.code.docs [ i ] ) )
 			files.push ( i );
 
 	if ( files.empty ( ) ) {
@@ -51,7 +51,7 @@ void workshop::views_leaving ( shell& made ) {
 
 	for ( int32_t i : files ) {
 
-		const text_document& doc = made.code_docs [ i ];
+		const text_document& doc = made.code.docs [ i ];
 		gui::glyph shape = gui::glyph::FILE;
 		float color [ 4 ] = { };
 		bool tinted = views_content_mark ( doc.path, listing_kind::CODE, shape, color );
