@@ -275,13 +275,13 @@ void tests::unpacking_gltf ( stock::list < uint8_t >& file ) {
 
 	stock::writer json;
 
-	json.add ( "{\"asset\":{\"version\":\"2.0\"},\"extensionsRequired\":[\"KHR_mesh_quantization\",\"EXT_meshopt_compression\",\"KHR_materials_unlit\"],\"buffers\":[{\"byteLength\":" ).number ( binary.count ( ) );
+	json.add ( "{\"asset\":{\"version\":\"2.0\"},\"extensionsRequired\":[\"KHR_mesh_quantization\",\"EXT_meshopt_compression\",\"KHR_materials_unlit\",\"KHR_texture_basisu\"],\"buffers\":[{\"byteLength\":" ).number ( binary.count ( ) );
 	json.add ( "},{\"byteLength\":54,\"extensions\":{\"EXT_meshopt_compression\":{\"fallback\":true}}}],\"bufferViews\":[{\"buffer\":1,\"byteLength\":24,\"byteStride\":8,\"extensions\":{\"EXT_meshopt_compression\":{\"buffer\":0,\"byteLength\":" ).number ( starts [ 0 ] );
 	json.add ( ",\"byteStride\":8,\"count\":3,\"mode\":\"ATTRIBUTES\"}}},{\"buffer\":1,\"byteOffset\":24,\"byteLength\":24,\"byteStride\":8,\"extensions\":{\"KHR_meshopt_compression\":{\"buffer\":0,\"byteOffset\":" ).number ( starts [ 0 ] ).add ( ",\"byteLength\":" ).number ( starts [ 1 ] - starts [ 0 ] );
 	json.add ( ",\"byteStride\":8,\"count\":3,\"mode\":\"ATTRIBUTES\"}}},{\"buffer\":1,\"byteOffset\":48,\"byteLength\":6,\"extensions\":{\"EXT_meshopt_compression\":{\"buffer\":0,\"byteOffset\":" ).number ( starts [ 1 ] );
 	json.add ( ",\"byteLength\":18,\"byteStride\":2,\"count\":3,\"mode\":\"TRIANGLES\"}}},{\"buffer\":0,\"byteOffset\":" ).number ( starts [ 2 ] ).add ( ",\"byteLength\":1},{\"buffer\":0,\"byteOffset\":" ).number ( starts [ 3 ] ).add ( ",\"byteLength\":8}]," );
 	json.add ( "\"accessors\":[{\"bufferView\":0,\"componentType\":5122,\"normalized\":true,\"count\":3,\"type\":\"VEC3\",\"sparse\":{\"count\":1,\"indices\":{\"bufferView\":3,\"componentType\":5121},\"values\":{\"bufferView\":4}}},{\"bufferView\":1,\"componentType\":5126,\"count\":3,\"type\":\"VEC2\"},{\"bufferView\":2,\"componentType\":5123,\"count\":3,\"type\":\"SCALAR\"}]," );
-	json.add ( "\"textures\":[{\"source\":0}],\"images\":[{\"uri\":\"data:image/png;base64,AAAA\"}],\"materials\":[{\"occlusionTexture\":{\"index\":0},\"normalTexture\":{\"index\":0,\"extensions\":{\"KHR_texture_transform\":{\"texCoord\":1,\"rotation\":1.5707963267948966,\"offset\":[0.5,0],\"scale\":[2,1]}}}}]," );
+	json.add ( "\"textures\":[{\"extensions\":{\"KHR_texture_basisu\":{\"source\":0}}}],\"images\":[{\"uri\":\"data:image/png;base64,AAAA\"}],\"materials\":[{\"occlusionTexture\":{\"index\":0},\"normalTexture\":{\"index\":0,\"extensions\":{\"KHR_texture_transform\":{\"texCoord\":1,\"rotation\":1.5707963267948966,\"offset\":[0.5,0],\"scale\":[2,1]}}}}]," );
 	json.add ( "\"meshes\":[{\"primitives\":[{\"attributes\":{\"POSITION\":0,\"TEXCOORD_1\":1},\"indices\":2,\"material\":0}]}],\"nodes\":[{\"mesh\":0,\"scale\":[3,3,3]}]}" );
 	models_glb ( stock::text ( json.get ( ), json.size ( ) ), binary, file );
 
@@ -301,7 +301,7 @@ void tests::unpacking_reads_a_packed_gltf ( check& report ) {
 	report.expect ( stock::abs ( made.vertices [ 1 ].position [ 0 ] - 3.0f ) < 0.0001f && made.indices [ 2 ] == 2, "positions in shorts are unpacked and scaled by their node" );
 	report.expect ( stock::abs ( made.vertices [ 2 ].position [ 1 ] - 3.0f ) < 0.0001f, "a sparse accessor changes the point it names" );
 	report.expect ( stock::abs ( made.vertices [ 0 ].uv [ 0 ] - 1.0f ) < 0.0001f && stock::abs ( made.vertices [ 0 ].uv [ 1 ] + 0.5f ) < 0.0001f, "texture places come from the set the material names, scaled, turned and moved" );
-	report.expect ( made.parts [ 0 ].bumps >= 0 && made.parts [ 0 ].shade_image < 0, "and a texture laid out by another set is left out" );
+	report.expect ( made.parts [ 0 ].bumps >= 0 && made.parts [ 0 ].shade_image < 0, "a texture that names only its Basis picture is found, and one laid out by another set is left out" );
 
 	const char* needy = "{\"asset\":{\"version\":\"2.0\"},\"extensionsRequired\":[\"ACME_magic\"]}";
 

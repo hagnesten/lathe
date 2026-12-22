@@ -508,7 +508,7 @@ int32_t models::gltf_packing ( const gltf_file& file, int32_t object ) {
 
 bool models::gltf_needs_met ( const gltf_file& file, stock::text& why ) {
 
-	const char* const met [ ] = { "KHR_lights_punctual", "KHR_mesh_quantization", "KHR_texture_transform", "EXT_meshopt_compression", "KHR_meshopt_compression", "KHR_draco_mesh_compression", "EXT_texture_webp", "MSFT_texture_dds" };
+	const char* const met [ ] = { "KHR_lights_punctual", "KHR_mesh_quantization", "KHR_texture_transform", "EXT_meshopt_compression", "KHR_meshopt_compression", "KHR_draco_mesh_compression", "EXT_texture_webp", "MSFT_texture_dds", "KHR_texture_basisu" };
 	int32_t needs = stock::json_member ( file.json, 0, "extensionsRequired" );
 
 	for ( int32_t one = stock::json_item ( file.json, needs, 0 ); one >= 0; one = file.json.nodes [ one ].next ) {
@@ -1575,7 +1575,8 @@ int32_t models::gltf_source ( const gltf_file& file, int32_t use, int32_t set ) 
 		return -1;
 
 	int32_t dds = gltf_child ( json, stock::json_member ( json, extensions, "MSFT_texture_dds" ), "source", -1 );
-	int32_t webp = gltf_child ( json, stock::json_member ( json, extensions, "EXT_texture_webp" ), "source", dds );
+	int32_t basis = gltf_child ( json, stock::json_member ( json, extensions, "KHR_texture_basisu" ), "source", dds );
+	int32_t webp = gltf_child ( json, stock::json_member ( json, extensions, "EXT_texture_webp" ), "source", basis );
 
 	return gltf_child ( json, texture, "source", webp );
 
