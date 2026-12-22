@@ -572,6 +572,14 @@ bool code::assemble_function ( machine_function& from, int32_t cookie_symbol, as
 
 	assemble_layout ( from, cookie_symbol, frame );
 
+	if ( frame.size > ASSEMBLE_MOST_FRAME ) {
+
+		why.add ( "its local variables take more than 2 GB" );
+
+		return false;
+
+	}
+
 	for ( const machine_block& block : from.blocks )
 		for ( const machine_instruction& one : block.code )
 			if ( one.op == machine_op::JCC || one.op == machine_op::JMP )

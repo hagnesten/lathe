@@ -3,6 +3,7 @@
 #include "tests/conformance_tests/conformance_tests.h"
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/back/generate/generate.h"
+#include "code/compile/units/units.h"
 #include "os/process/machine/machine.h"
 #include "os/threading/threads/threads.h"
 #include "stock/memory/allocator/allocator.h"
@@ -658,6 +659,29 @@ void tests::large_frames_touch_every_page ( check& report ) {
 
 }
 
+void tests::too_large_objects_and_frames_are_refused ( check& report ) {
+
+	conform_refused ( "void f ( ) {\n int block [ 268435457 ];\n}\n", "this type is too large", 2, 6, report );
+	conform_refused ( "struct s { char part [ 1024 ]; };\ns all [ 1048577 ];\n", "this type is too large", 2, 3, report );
+
+	const char* letters =
+		"int g ( ) { return 1; }\n"
+		"int f ( int k ) {\n"
+		" volatile char a [ 1073741824 ];\n"
+		" volatile char b [ 1073741824 ];\n"
+		" a [ k ] = 1;\n"
+		" b [ k ] = 2;\n"
+		" return a [ k ] + b [ k ];\n"
+		"}\n";
+	code::unit_settings settings;
+	code::coff_object object;
+	code::problems problems;
+	bool made = code::units_compile_text ( "test.cpp", letters, stock::length ( letters ), settings, object, problems );
+
+	report.expect ( !made && problems.items.count ( ) == 1 && problems.items [ 0 ].line == 2 && problems.items [ 0 ].message.find ( "f(int): its local variables take more than 2 GB" ) >= 0, "two blocks of 1 GB each are more than a frame can hold" );
+
+}
+
 void tests::assemble_maps_calls_to_landing_pads ( check& report ) {
 
 	code::ir_module module;
@@ -893,6 +917,7 @@ void tests::compile_back_tests ( suite& into ) {
 	into.add ( "generated_code_keeps_floats_and_saved_registers_across_calls", generated_code_keeps_floats_and_saved_registers_across_calls );
 	into.add ( "generated_code_guards_stack_arrays", generated_code_guards_stack_arrays );
 	into.add ( "large_frames_touch_every_page", large_frames_touch_every_page );
+	into.add ( "too_large_objects_and_frames_are_refused", too_large_objects_and_frames_are_refused );
 	into.add ( "assemble_maps_calls_to_landing_pads", assemble_maps_calls_to_landing_pads );
 	into.add ( "only_reached_functions_are_generated", only_reached_functions_are_generated );
 	into.add ( "volatile_objects_are_read_every_time", volatile_objects_are_read_every_time );

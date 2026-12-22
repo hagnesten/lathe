@@ -592,8 +592,19 @@ bool code::scopes_complete ( translation& t, int32_t type, int32_t place ) {
 
 	const type_entry one = types_at ( t.types, type );
 
-	if ( one.kind == type_kind::ARRAY )
-		return scopes_complete ( t, one.base, place );
+	if ( one.kind == type_kind::ARRAY ) {
+
+		if ( !scopes_complete ( t, one.base, place ) )
+			return false;
+
+		if ( one.length <= 0 || scopes_size ( t, type ) >= 0 )
+			return true;
+
+		read_problem ( t, place, "this type is too large" );
+
+		return false;
+
+	}
 
 	if ( one.kind == type_kind::MEMBER )
 		return member_pointers_known ( t, type, place );

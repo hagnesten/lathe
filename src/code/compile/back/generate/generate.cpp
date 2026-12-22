@@ -132,8 +132,9 @@ bool code::generate_unit ( ir_module& module, generated_unit& out, stock::writer
 
 			stock::writer joined;
 
-			joined.add ( module.symbols [ symbol ].name ).add ( ": " ).add ( why.get ( ), why.size ( ) );
+			joined.add ( module.symbols [ symbol ].shown.empty ( ) ? module.symbols [ symbol ].name : module.symbols [ symbol ].shown ).add ( ": " ).add ( why.get ( ), why.size ( ) );
 			why = joined;
+			out.failed = symbol;
 
 			return false;
 

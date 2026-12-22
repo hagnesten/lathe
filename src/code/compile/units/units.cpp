@@ -11,7 +11,9 @@ bool code::units_finish ( translation& t, const char* source, coff_object& out, 
 
 	if ( !generate_unit ( t.module, made, why ) ) {
 
-		report.add ( problem_level::ERROR, source, 0, 0, stock::writer ( ).add ( "code generation failed: " ).add ( why.get ( ), why.size ( ) ) );
+		const ir_symbol& at = t.module.symbols [ made.failed ];
+
+		report.add ( problem_level::ERROR, at.file >= 0 ? expand_file_path ( t.source, at.file ) : source, at.line, 0, stock::writer ( ).add ( "code generation failed: " ).add ( why.get ( ), why.size ( ) ) );
 
 		return false;
 

@@ -5,6 +5,7 @@
 #include "stock/strings/writer/writer.h"
 
 #define ASSEMBLE_PAGE 4096
+#define ASSEMBLE_MOST_FRAME 0x7FFF0000ll
 #define ASSEMBLE_SINGLE_PROBES 3
 #define ASSEMBLE_COOKIE_SYMBOL "__security_cookie"
 #define ASSEMBLE_MOST_PASSES 32

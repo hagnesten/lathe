@@ -17,6 +17,7 @@ namespace code {
 
 		stock::list < generated_function > functions;
 		int32_t cookie_symbol = -1;
+		int32_t failed = -1;
 
 	};
 
