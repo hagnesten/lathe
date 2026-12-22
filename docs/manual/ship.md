@@ -3,13 +3,13 @@
 `lathe ship` turns a scene, its game code and its action file into a folder that runs on its own: no Lathe checkout, no clang, no SDK. The code is in `src/ship`, `src/program/shipping` and `src/program/running`. The game runs through `src/play`, the same play code the editor's Play uses, so a shipped game behaves exactly as it did in the editor.
 
 ```
-lathe ship --project games/Kite/project/Kite.project [--out folder]
-lathe ship Kite --scene Kite.scene --module games/Kite/module --actions Kite.actions [--out folder] [--window 1920x1080]
+lathe ship --project games/Kite/project/Kite.project [--out folder] [--since folder]
+lathe ship Kite --scene Kite.scene --module games/Kite/module --actions Kite.actions [--out folder] [--since folder] [--window 1920x1080]
 ```
 
 With a project ([workshop.md](editor.md#projects)) the name, scene, module, action file and window come from the project file, and any option given replaces its part. In the editor, the Ship button and the `game_ship` action (also an MCP tool) do the same for the open project, shipping the scene as it is in the editor, saved or not; `out=folder` picks the folder. Shipping is not a step of the scene, so undo does not see it.
 
-The folder gets every file the scene names that Lathe reads as an asset, at the same path under the game's folder: models with the files they need (a `.gltf`'s buffers, an `.obj`'s `.mtl` files and maps, the pictures an `.fbx` does not embed), and the pictures, sounds and fonts any field names, like a sprite's or tile map's picture. A model the scene names that is missing stops the ship; any other missing file is left out, as the editor shows nothing for it. Files only game code names are not found this way.
+Every file the scene names that Lathe reads as an asset goes into the game's [pack](#packs), at its path in the project: models with the files they need (a `.gltf`'s buffers, an `.obj`'s `.mtl` files and maps, the pictures an `.fbx` does not embed), and the pictures, sounds and fonts any field names, like a sprite's or tile map's picture. A model the scene names that is missing stops the ship; any other missing file is left out, as the editor shows nothing for it. Files only game code names are not found this way.
 
 ## The Ship view
 
@@ -24,8 +24,27 @@ After a ship it reports how long it took, the world hash after the 60 checking t
 1. Checks the name (a plain file name), the scene file, the module folder and the action file.
 2. Builds the module with optimization and without debug information. Its objects go to `build/modules/<name>-ship`.
 3. Copies into the bundle folder (`build/ship/<name>` unless `--out` says otherwise): the module as `game.dll`, the scene, the action file and this program as `<name>.exe`, marked as a windowed program so no console opens beside the game (`os::subsystem_set`); run from a terminal it still prints there. On Linux the module is `game.so` and the player is this program as `<name>`, with no suffix and its run permission kept.
-4. Writes `<name>.game`, the game file below.
-5. Opens the bundle as a player would and runs it for 60 ticks. If that fails, the ship fails. The world hash at the end is printed.
+4. Writes the pack, `<name>.billet`.
+5. Writes `<name>.game`, the game file below.
+6. Opens the bundle as a player would and runs it for 60 ticks. If that fails, the ship fails. The world hash at the end is printed.
+
+## Packs
+
+A billet is one file that holds many. Loaders ask it by the path the file has in the project, and a file that is not in it is read from the disk. The code is in `src/content/packs`.
+
+- Files are cut into blocks of 64 to 512 KB where their own bytes say, so an insertion moves no cuts but those around it. The same block is stored once, whatever files hold it.
+- Blocks are packed on all cores with the engine's own codec (`src/stock/codecs/pressing`): repeats of earlier bytes, with the last three distances remembered, then rANS entropy coding. A block that does not shrink is stored as it is.
+- Every block is checked against its 128-bit hash when it is read. A damaged block fails to load; it never gives wrong bytes. The hash finds damage, not tampering: billets are not signed.
+- The same files give the same bytes, in whatever order they were found.
+- Upper and lower case letters in a path are the same.
+
+### Patches
+
+`--since` names the folder of an earlier ship (in the editor, `game_ship since=folder`). The new folder gets that ship's packs and one more, `<name>.1.billet`, `<name>.2.billet` and so on, holding the blocks the earlier packs lack and the names of files that are gone. Players who have the earlier version need only the new pack, the module, the scene and the program. A patch opens only on the version it was made for. A ship without `--since` starts over with one pack and removes older patches from its folder.
+
+### Extra content
+
+Billets in a folder named `extra` beside the game are read after the game's own, in the order of their names. They add files or stand in for the game's.
 
 ## The game file
 
@@ -38,7 +57,7 @@ actions "Kite.actions"
 window 1920 1080
 ```
 
-Every file it names sits beside it. A name with a folder in it is refused, so a game can never reach outside its own folder. `scene` and `module` are required. `actions` is optional, and so is `style`, the interface's style sheet ([interface.md](interface.md#styles)); shipping copies the sheet beside the game and the fonts it names at their places in the game's folder, and refuses a sheet that does not read or a font outside the folder. `strings` and `language` are the string tables, copied to a `strings` folder beside the game (a table that does not read stops the ship), and the language the game starts in ([interface.md](interface.md#languages)). `window` is the starting size, 64 to 16384 on each side, 1280 by 720 when left out. `simulation`, `system` and `network` lines hold the project's [tick settings](simulation.md#tick-rate) and [network settings](networking.md#network-settings) when they are not the ones a new project starts with.
+Every file it names sits beside it. A name with a folder in it is refused, so a game can never reach outside its own folder. `scene` and `module` are required. `actions` is optional, and so is `style`, the interface's style sheet ([interface.md](interface.md#styles)); shipping copies the sheet beside the game, puts the fonts it names into the pack, and refuses a sheet that does not read or a font outside the folder. `strings` and `language` are the string tables, copied to a `strings` folder beside the game (a table that does not read stops the ship), and the language the game starts in ([interface.md](interface.md#languages)). `window` is the starting size, 64 to 16384 on each side, 1280 by 720 when left out. `simulation`, `system` and `network` lines hold the project's [tick settings](simulation.md#tick-rate) and [network settings](networking.md#network-settings) when they are not the ones a new project starts with.
 
 ## A server on its own
 

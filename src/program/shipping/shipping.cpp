@@ -19,6 +19,7 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 	const char* actions = option_value ( arguments, "--actions" );
 	const char* folder = option_value ( arguments, "--out" );
 	const char* path = option_value ( arguments, "--project" );
+	const char* since = option_value ( arguments, "--since" );
 	workshop::project game;
 	stock::text from_project [ 4 ];
 	ship::ship_request asked;
@@ -61,7 +62,7 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 
 	if ( !name || !scene || !module || ( option_value ( arguments, "--window" ) && !capture_size ( option_value ( arguments, "--window" ), asked.width, asked.height ) ) || ( compiler && !code::build_compiler_named ( compiler, asked.compiler ) ) ) {
 
-		out.add ( "usage: lathe ship <name> --scene file --module folder [--actions file] [--out folder] [--window WxH] [--server] [--compiler lathe|clang]\n       lathe ship --project file [--out folder] [--server] [--compiler lathe|clang]\n" );
+		out.add ( "usage: lathe ship <name> --scene file --module folder [--actions file] [--out folder] [--since folder] [--window WxH] [--server] [--compiler lathe|clang]\n       lathe ship --project file [--out folder] [--since folder] [--server] [--compiler lathe|clang]\n" );
 		os::console_write ( out.get ( ), out.size ( ) );
 
 		return 2;
@@ -90,6 +91,7 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 	asked.module = code::build_absolute ( stock::text ( module ) );
 	asked.actions = actions ? code::build_absolute ( stock::text ( actions ) ) : stock::text ( );
 	asked.out = folder ? code::build_absolute ( stock::text ( folder ) ) : stock::path_join ( root, stock::text ( stock::writer ( ).add ( "build/ship/" ).add ( name ).add ( asked.server ? BUNDLE_SERVER : "" ).get ( ) ) );
+	asked.since = since ? code::build_absolute ( stock::text ( since ) ) : stock::text ( );
 	asked.build = stock::path_join ( root, stock::text ( objects.get ( ), objects.size ( ) ) );
 
 	ship::ship_result result;

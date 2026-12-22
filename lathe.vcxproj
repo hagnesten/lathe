@@ -195,6 +195,10 @@
     <ClCompile Include="src\content\intake\intake.cpp" />
     <ClCompile Include="src\content\kinds\kinds.cpp" />
     <ClCompile Include="src\content\naming\naming.cpp" />
+    <ClCompile Include="src\content\packs\listing\listing.cpp" />
+    <ClCompile Include="src\content\packs\mounting\mounting.cpp" />
+    <ClCompile Include="src\content\packs\reading\reading.cpp" />
+    <ClCompile Include="src\content\packs\writing\writing.cpp" />
     <ClCompile Include="src\content\sidecars\sidecars.cpp" />
     <ClCompile Include="src\content\turned\turned.cpp" />
     <ClCompile Include="src\fonts\builtin\icons\icons.cpp" />
@@ -676,6 +680,7 @@
     <ClCompile Include="src\tests\aseprite_tests\aseprite_tests.cpp" />
     <ClCompile Include="src\tests\assembly_tests\assembly_tests.cpp" />
     <ClCompile Include="src\tests\assets_tests\assets_tests.cpp" />
+    <ClCompile Include="src\tests\billets_tests\billets_tests.cpp" />
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
     <ClCompile Include="src\tests\bit_tools\bit_tools.cpp" />
     <ClCompile Include="src\tests\blocks_tests\blocks_tests.cpp" />
@@ -1253,6 +1258,10 @@
     <ClInclude Include="src\content\intake\intake.h" />
     <ClInclude Include="src\content\kinds\kinds.h" />
     <ClInclude Include="src\content\naming\naming.h" />
+    <ClInclude Include="src\content\packs\listing\listing.h" />
+    <ClInclude Include="src\content\packs\mounting\mounting.h" />
+    <ClInclude Include="src\content\packs\reading\reading.h" />
+    <ClInclude Include="src\content\packs\writing\writing.h" />
     <ClInclude Include="src\content\sidecars\sidecars.h" />
     <ClInclude Include="src\content\turned\turned.h" />
     <ClInclude Include="src\fonts\builtin\icons\icons.h" />
@@ -1772,6 +1781,7 @@
     <ClInclude Include="src\tests\aseprite_tests\aseprite_tests.h" />
     <ClInclude Include="src\tests\assembly_tests\assembly_tests.h" />
     <ClInclude Include="src\tests\assets_tests\assets_tests.h" />
+    <ClInclude Include="src\tests\billets_tests\billets_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
     <ClInclude Include="src\tests\bit_tools\bit_tools.h" />
     <ClInclude Include="src\tests\blocks_tests\blocks_tests.h" />

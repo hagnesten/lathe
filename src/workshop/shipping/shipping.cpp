@@ -88,6 +88,9 @@ bool workshop::shipping_game ( action_context& at, const action_values& given, a
 
 	}
 
+	if ( given.get ( "since" ) && given.get ( "since" ) [ 0 ] )
+		asked.since = code::build_absolute ( stock::text ( given.get ( "since" ) ) );
+
 	if ( !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
 
 		out.message = stock::text ( "shipping builds the game code, so it needs clang and lld; lathe doctor shows where they were looked for" );

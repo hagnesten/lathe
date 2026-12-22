@@ -1,5 +1,5 @@
 #include "models/fbx/materials/materials.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "stock/codecs/base64/base64.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
@@ -302,7 +302,7 @@ bool models::fbx_texture_place ( const fbx_file& file, int32_t texture, bool ins
 
 		stock::text place = stock::path_join ( file.folder, one );
 
-		if ( os::file_exists ( place ) && !os::file_is_folder ( place ) ) {
+		if ( content::mounting_exists ( place ) && !os::file_is_folder ( place ) ) {
 
 			relative = one;
 			path = place;
@@ -315,7 +315,7 @@ bool models::fbx_texture_place ( const fbx_file& file, int32_t texture, bool ins
 
 	for ( int32_t k = 0; k < 2 && !inside; k++ ) {
 
-		if ( fulls [ k ].empty ( ) || !stock::path_is_absolute ( fulls [ k ] ) || !os::file_exists ( fulls [ k ] ) || os::file_is_folder ( fulls [ k ] ) )
+		if ( fulls [ k ].empty ( ) || !stock::path_is_absolute ( fulls [ k ] ) || !content::mounting_exists ( fulls [ k ] ) || os::file_is_folder ( fulls [ k ] ) )
 			continue;
 
 		relative = fulls [ k ];
@@ -335,6 +335,6 @@ bool models::fbx_bytes_read ( const stock::text& path, stock::list < uint8_t >& 
 
 	out.clear ( );
 
-	return os::file_size ( path, size ) == os::file_error::NONE && size > 0 && size <= FBX_IMAGE_MOST && os::file_load ( path, out ) == os::file_error::NONE;
+	return content::mounting_size ( path, size ) == os::file_error::NONE && size > 0 && size <= FBX_IMAGE_MOST && content::mounting_load ( path, out ) == os::file_error::NONE;
 
 }

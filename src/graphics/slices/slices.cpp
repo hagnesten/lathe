@@ -2,7 +2,7 @@
 #include "image/decoding/decoding.h"
 #include "image/convert/convert.h"
 #include "image/arrange/arrange.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -81,7 +81,7 @@ bool graphics::slices_read ( const stock::text& root, const stock::text& file, u
 	image::picture read;
 	image::picture plain;
 
-	if ( os::file_size ( full, size ) != os::file_error::NONE || size <= 0 || size > SLICES_FILE_MOST || os::file_load ( full, bytes ) != os::file_error::NONE ) {
+	if ( content::mounting_size ( full, size ) != os::file_error::NONE || size <= 0 || size > SLICES_FILE_MOST || content::mounting_load ( full, bytes ) != os::file_error::NONE ) {
 
 		why = stock::text ( stock::writer ( ).add ( "the picture " ).add ( file ).add ( " cannot be read" ).get ( ) );
 

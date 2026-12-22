@@ -568,6 +568,21 @@
     <Filter Include="src\content\naming">
       <UniqueIdentifier>{C4635D69-D4AF-6546-87CC-81E2EA68E138}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\packs">
+      <UniqueIdentifier>{C79D1A3B-23E4-4ED9-B454-315F991AE2EF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\packs\listing">
+      <UniqueIdentifier>{17A411D4-814D-2CCD-33F1-1F170B005747}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\packs\mounting">
+      <UniqueIdentifier>{40FE8006-8408-60B6-DA0D-60D4F56FAB92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\packs\reading">
+      <UniqueIdentifier>{6E1A4C2F-AE51-7411-883B-634967431672}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\packs\writing">
+      <UniqueIdentifier>{145381D2-5D72-FCAD-4E29-6764F573BB85}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\sidecars">
       <UniqueIdentifier>{83BFA34A-B90D-5AF1-6680-FC131EA3F0A9}</UniqueIdentifier>
     </Filter>
@@ -2386,6 +2401,9 @@
     <Filter Include="src\tests\assets_tests">
       <UniqueIdentifier>{9F10E8C6-10D4-7055-947C-A6647F891C8F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\billets_tests">
+      <UniqueIdentifier>{9CC1B4BB-C8E8-8B45-560E-AD445A71B597}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\binary_tests">
       <UniqueIdentifier>{E454E0F5-C58F-4670-27DF-832D29BEC406}</UniqueIdentifier>
     </Filter>
@@ -4179,6 +4197,18 @@
     <ClCompile Include="src\content\naming\naming.cpp">
       <Filter>src\content\naming</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\packs\listing\listing.cpp">
+      <Filter>src\content\packs\listing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\packs\mounting\mounting.cpp">
+      <Filter>src\content\packs\mounting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\packs\reading\reading.cpp">
+      <Filter>src\content\packs\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\packs\writing\writing.cpp">
+      <Filter>src\content\packs\writing</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\sidecars\sidecars.cpp">
       <Filter>src\content\sidecars</Filter>
     </ClCompile>
@@ -5621,6 +5651,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\assets_tests\assets_tests.cpp">
       <Filter>src\tests\assets_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\billets_tests\billets_tests.cpp">
+      <Filter>src\tests\billets_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp">
       <Filter>src\tests\binary_tests</Filter>
@@ -7349,6 +7382,18 @@
     <ClInclude Include="src\content\naming\naming.h">
       <Filter>src\content\naming</Filter>
     </ClInclude>
+    <ClInclude Include="src\content\packs\listing\listing.h">
+      <Filter>src\content\packs\listing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\packs\mounting\mounting.h">
+      <Filter>src\content\packs\mounting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\packs\reading\reading.h">
+      <Filter>src\content\packs\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\packs\writing\writing.h">
+      <Filter>src\content\packs\writing</Filter>
+    </ClInclude>
     <ClInclude Include="src\content\sidecars\sidecars.h">
       <Filter>src\content\sidecars</Filter>
     </ClInclude>
@@ -8905,6 +8950,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\assets_tests\assets_tests.h">
       <Filter>src\tests\assets_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\billets_tests\billets_tests.h">
+      <Filter>src\tests\billets_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\binary_tests\binary_tests.h">
       <Filter>src\tests\binary_tests</Filter>

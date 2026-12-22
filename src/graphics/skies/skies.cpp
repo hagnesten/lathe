@@ -10,7 +10,7 @@
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "image/decoding/decoding.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "stock/math/half/half.h"
 #include "stock/strings/writer/writer.h"
 #include "image/convert/convert.h"
@@ -275,7 +275,7 @@ bool graphics::skies_load ( mesh_drawer& drawer, gpu::commands list, stock::name
 	image::picture read;
 	image::picture plain;
 
-	if ( os::file_load ( full, bytes ) != os::file_error::NONE ) {
+	if ( content::mounting_load ( full, bytes ) != os::file_error::NONE ) {
 
 		drawer.sky_problem = stock::text ( stock::writer ( ).add ( "the sky picture " ).add ( path.get ( ) ).add ( " cannot be read" ).get ( ) );
 

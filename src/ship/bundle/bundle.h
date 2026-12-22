@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "code/build/tools/tools.h"
 #include "code/reflect/problems/problems.h"
+#include "content/packs/writing/writing.h"
 #include "ship/manifest/manifest.h"
 
 #define BUNDLE_MODULE "game"
@@ -32,6 +33,7 @@ namespace ship {
 		stock::text sdk;
 		stock::text program;
 		stock::text content;
+		stock::text since;
 		int32_t width = 1280;
 		int32_t height = 720;
 		play::timing time;
@@ -47,6 +49,8 @@ namespace ship {
 		stock::text problem;
 		code::problems report;
 		stock::list < stock::text > files;
+		stock::list < content::billet_source > packed;
+		content::billet_report pack;
 		stock::text game;
 		uint64_t hash = 0;
 
@@ -65,6 +69,10 @@ namespace ship {
 	bool ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result );
 
 	bool ship_levels ( const ship_request& asked, ship_result& result );
+
+	void ship_pack_file ( const ship_request& asked, const stock::text& relative, ship_result& result );
+
+	bool ship_pack ( const ship_request& asked, ship_result& result );
 
 	bool ship_style ( const ship_request& asked, game_manifest& game, ship_result& result );
 

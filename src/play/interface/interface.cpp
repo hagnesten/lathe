@@ -1,4 +1,5 @@
 #include "play/interface/interface.h"
+#include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/containers/sorting/sorting.h"
@@ -208,7 +209,7 @@ bool play::interface_fonts_load ( const stock::text& root, const gui::sheet& mad
 		const gui::sheet_font& font = made.fonts [ i ];
 		stock::text path = stock::path_is_absolute ( font.path ) ? font.path : stock::path_join ( root, font.path );
 
-		if ( os::file_load ( path, out [ i ].bytes ) != os::file_error::NONE ) {
+		if ( content::mounting_load ( path, out [ i ].bytes ) != os::file_error::NONE ) {
 
 			why = stock::text ( stock::writer ( ).add ( "the font " ).add ( font.name ).add ( " cannot be read from " ).add ( path ).get ( ) );
 

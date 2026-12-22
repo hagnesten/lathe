@@ -78,7 +78,13 @@ void tests::ledge_ships_runs_and_jumps ( check& report ) {
 
 	}
 
-	report.expect ( os::file_exists ( stock::path_join ( asked.out, "art/tiles.png" ) ) && os::file_exists ( stock::path_join ( asked.out, "art/hero.png" ) ) && os::file_exists ( stock::path_join ( asked.out, "art/coin.png" ) ), "the shipped Ledge carries the pictures its sprites and tile map name" );
+	{
+
+		content::billet pack;
+
+		report.expect ( content::billet_open ( ship::player_pack ( asked.out, asked.name, 0 ), nullptr, pack, why ) && content::billet_find ( pack, "art/tiles.png" ) && content::billet_find ( pack, "art/hero.png" ) && content::billet_find ( pack, "art/coin.png" ), "the shipped Ledge carries the pictures its sprites and tile map name" );
+
+	}
 
 	{
 

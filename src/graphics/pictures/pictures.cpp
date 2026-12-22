@@ -3,8 +3,8 @@
 #include "image/decoding/decoding.h"
 #include "image/convert/convert.h"
 #include "image/resize/resize.h"
+#include "content/packs/mounting/mounting.h"
 #include "jobs/loops/loops.h"
-#include "os/files/files/files.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
@@ -357,12 +357,12 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 	stock::text part;
 	stock::text why;
 
-	if ( !os::file_exists ( path ) )
+	if ( !content::mounting_exists ( path ) )
 		image::decoding_split ( path, file, part );
 	else
 		file = path;
 
-	if ( os::file_size ( file, size ) != os::file_error::NONE || size <= 0 || size > PICTURES_FILE_MOST || os::file_load ( file, bytes ) != os::file_error::NONE )
+	if ( content::mounting_size ( file, size ) != os::file_error::NONE || size <= 0 || size > PICTURES_FILE_MOST || content::mounting_load ( file, bytes ) != os::file_error::NONE )
 		return false;
 
 	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why ) || read.empty ( ) || !image::convert_for_file ( read, image::layout::RGBA8, plain ) )

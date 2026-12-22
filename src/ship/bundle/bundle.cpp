@@ -5,6 +5,7 @@
 #include "models/loading/loading.h"
 #include "maps/loading/loading.h"
 #include "content/kinds/kinds.h"
+#include "content/sidecars/sidecars.h"
 #include "gui/game/sheet/sheet.h"
 #include "gui/languages/strings/strings.h"
 #include "image/decoding/decoding.h"
@@ -12,6 +13,7 @@
 #include "os/files/folders/folders.h"
 #include "os/process/subsystem/subsystem.h"
 #include "os/process/machine/machine.h"
+#include "stock/memory/allocator/allocator.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/formats/json/json.h"
 #include "stock/strings/paths/paths.h"
@@ -130,7 +132,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	}
 
-	if ( !ship_files ( asked, scene_text, result ) || !ship_levels ( asked, result ) )
+	if ( !ship_files ( asked, scene_text, result ) || !ship_levels ( asked, result ) || !ship_pack ( asked, result ) )
 		return false;
 
 	stock::lines_writer written;
@@ -255,7 +257,6 @@ bool ship::ship_style ( const ship_request& asked, game_manifest& game, ship_res
 	for ( const gui::sheet_font& font : read.fonts ) {
 
 		stock::text from = stock::path_join ( asked.content, font.path );
-		stock::text folder = stock::path_parent ( stock::path_join ( asked.out, font.path ) );
 
 		if ( font.path.find ( ".." ) >= 0 || font.path.find ( ":" ) >= 0 || font.path.starts ( "/" ) || asked.content.empty ( ) )
 			return ship_fail ( result, "a font the style sheet names must be inside the game's folder: ", font.path );
@@ -263,11 +264,7 @@ bool ship::ship_style ( const ship_request& asked, game_manifest& game, ship_res
 		if ( !os::file_exists ( from ) )
 			return ship_fail ( result, "the style sheet names a font that is not there: ", from );
 
-		if ( !os::folder_ready ( folder ) )
-			return ship_fail ( result, "cannot make the folder ", folder );
-
-		if ( !ship_copy ( from, asked.out, font.path, result ) )
-			return false;
+		ship_pack_file ( asked, font.path, result );
 
 	}
 
@@ -275,6 +272,67 @@ bool ship::ship_style ( const ship_request& asked, game_manifest& game, ship_res
 
 }
 
+void ship::ship_pack_file ( const ship_request& asked, const stock::text& relative, ship_result& result ) {
+
+	content::billet_source source;
+	content::sidecar side;
+	stock::text why;
+
+	source.path = stock::path_normalize ( relative );
+	source.file = stock::path_join ( asked.content, relative );
+
+	for ( const content::billet_source& one : result.packed )
+		if ( content::billet_key ( one.path ) == content::billet_key ( source.path ) )
+			return;
+
+	if ( content::sidecars_load ( source.file, side, why ) )
+		source.id = side.id;
+
+	result.packed.push ( stock::move ( source ) );
+
+}
+
+bool ship::ship_pack ( const ship_request& asked, ship_result& result ) {
+
+	stock::list < content::billet* > before;
+	bool patching = !asked.since.empty ( );
+	bool apart = !( stock::path_normalize ( asked.since ) == stock::path_normalize ( asked.out ) );
+	bool fine = true;
+	int32_t number = 0;
+
+	for ( ; patching && fine && os::file_exists ( player_pack ( asked.since, asked.name, number ) ); number++ ) {
+
+		content::billet* one = stock::create < content::billet > ( stock::memory_tag::ASSETS );
+		stock::text from = player_pack ( asked.since, asked.name, number );
+
+		fine = content::billet_open ( from, number > 0 ? before [ number - 1 ] : nullptr, *one, result.problem ) && ( !apart || ship_copy ( from, asked.out, stock::path_name ( from ), result ) );
+		before.push ( one );
+
+	}
+
+	if ( patching && number == 0 )
+		return ship_fail ( result, "there is no pack to patch in ", asked.since );
+
+	if ( fine && ( patching || !result.packed.empty ( ) ) ) {
+
+		stock::text made = player_pack ( asked.out, asked.name, number );
+
+		fine = content::billet_write ( made, result.packed, patching ? before.back ( ) : nullptr, result.pack, result.problem );
+		result.files.push ( made );
+		number++;
+
+	}
+
+	for ( content::billet* one : before )
+		stock::destroy ( one );
+
+	for ( ; fine && os::file_exists ( player_pack ( asked.out, asked.name, number ) ); number++ )
+		if ( os::file_remove ( player_pack ( asked.out, asked.name, number ) ) != os::file_error::NONE )
+			fine = ship_fail ( result, "cannot remove the old pack ", player_pack ( asked.out, asked.name, number ) );
+
+	return fine;
+
+}
 bool ship::ship_strings ( const ship_request& asked, game_manifest& game, ship_result& result ) {
 
 	stock::list < os::folder_entry > found;
@@ -327,8 +385,6 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 			return ship_fail ( result, model ? "a model must be a file inside the game's folder: " : "a file the scene names must be inside the game's folder: ", relative );
 
 		stock::text from = stock::path_join ( asked.content, relative );
-		stock::text to = stock::path_join ( asked.out, relative );
-		stock::text folder = stock::path_parent ( to );
 
 		if ( !os::file_exists ( from ) ) {
 
@@ -339,11 +395,7 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 
 		}
 
-		if ( !os::folder_ready ( folder ) )
-			return ship_fail ( result, "cannot make the folder ", folder );
-
-		if ( !ship_copy ( from, asked.out, relative, result ) )
-			return false;
+		ship_pack_file ( asked, relative, result );
 
 		stock::list < stock::text > beside;
 
@@ -359,10 +411,7 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 			if ( ( asked.server && ship_shown ( one ) ) || one.find ( ".." ) >= 0 || one.find ( ":" ) >= 0 || one.starts ( "/" ) || !os::file_exists ( stock::path_join ( asked.content, near ) ) )
 				continue;
 
-			stock::text place = stock::path_parent ( stock::path_join ( asked.out, near ) );
-
-			if ( !os::folder_ready ( place ) || !ship_copy ( stock::path_join ( asked.content, near ), asked.out, near, result ) )
-				return ship_fail ( result, model ? "cannot ship the file the model needs: " : "cannot ship the file it needs: ", near );
+			ship_pack_file ( asked, near, result );
 
 		}
 
@@ -385,8 +434,10 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 
 				stock::text beside = stock::path_join ( stock::path_parent ( relative ), stock::text ( uri ) );
 
-				if ( stock::text ( uri ).find ( ".." ) >= 0 || !os::file_exists ( stock::path_join ( asked.content, beside ) ) || !ship_copy ( stock::path_join ( asked.content, beside ), asked.out, beside, result ) )
+				if ( stock::text ( uri ).find ( ".." ) >= 0 || !os::file_exists ( stock::path_join ( asked.content, beside ) ) )
 					return ship_fail ( result, "cannot ship the model's buffer ", beside );
+
+				ship_pack_file ( asked, beside, result );
 
 			}
 

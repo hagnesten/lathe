@@ -1,5 +1,5 @@
 #include "models/gltf/gltf.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "stock/codecs/base64/base64.h"
 #include "stock/math/transforms/transforms.h"
 #include "stock/memory/bytes/bytes.h"
@@ -12,7 +12,7 @@ bool models::gltf_load ( const stock::text& path, model& out, stock::text& why )
 	stock::list < uint8_t > bytes;
 	int64_t size = 0;
 
-	if ( os::file_size ( path, size ) != os::file_error::NONE || size <= 0 || size > GLTF_FILE_MOST || os::file_load ( path, bytes ) != os::file_error::NONE ) {
+	if ( content::mounting_size ( path, size ) != os::file_error::NONE || size <= 0 || size > GLTF_FILE_MOST || content::mounting_load ( path, bytes ) != os::file_error::NONE ) {
 
 		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
 
@@ -287,7 +287,7 @@ bool models::gltf_uri_bytes ( const gltf_file& file, const char* uri, stock::lis
 	stock::text path = stock::path_join ( file.folder, relative );
 	int64_t size = 0;
 
-	if ( os::file_size ( path, size ) != os::file_error::NONE || size > GLTF_FILE_MOST || os::file_load ( path, out ) != os::file_error::NONE ) {
+	if ( content::mounting_size ( path, size ) != os::file_error::NONE || size > GLTF_FILE_MOST || content::mounting_load ( path, out ) != os::file_error::NONE ) {
 
 		why = stock::text ( stock::writer ( ).add ( "cannot read the buffer file " ).add ( path ).get ( ) );
 

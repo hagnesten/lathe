@@ -15,7 +15,7 @@
 #include "stock/strings/paths/paths.h"
 #include "models/loading/loading.h"
 #include "image/decoding/decoding.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "stock/strings/writer/writer.h"
 #include "image/convert/convert.h"
 #include "image/resize/resize.h"
@@ -460,7 +460,7 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 		models::model_image read;
 
-		if ( os::file_load ( meshes_path ( drawer, stock::text ( one.path.get ( ) ) ), read.bytes ) != os::file_error::NONE ) {
+		if ( content::mounting_load ( meshes_path ( drawer, stock::text ( one.path.get ( ) ) ), read.bytes ) != os::file_error::NONE ) {
 
 			one.failed = true;
 			one.problem = stock::text ( stock::writer ( ).add ( "the picture " ).add ( one.path.get ( ) ).add ( " cannot be read" ).get ( ) );

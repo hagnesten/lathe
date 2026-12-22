@@ -5,7 +5,7 @@
 #include "models/fbx/materials/materials.h"
 #include "models/fbx/motion/motion.h"
 #include "models/fbx/nodes/nodes.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -16,7 +16,7 @@ bool models::fbx_bytes ( const stock::text& path, stock::list < uint8_t >& out )
 
 	out.clear ( );
 
-	return os::file_size ( path, size ) == os::file_error::NONE && size >= 0 && size <= FBX_FILE_MOST && os::file_load ( path, out ) == os::file_error::NONE;
+	return content::mounting_size ( path, size ) == os::file_error::NONE && size >= 0 && size <= FBX_FILE_MOST && content::mounting_load ( path, out ) == os::file_error::NONE;
 
 }
 

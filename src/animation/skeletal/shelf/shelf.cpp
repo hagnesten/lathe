@@ -3,7 +3,7 @@
 #include "animation/skeletal/retargeting/retargeting.h"
 #include "animation/skeletal/variants/variants.h"
 #include "models/loading/loading.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
@@ -109,7 +109,7 @@ bool animation::shelf_body ( const stock::text& full, const skeleton& bones, ana
 
 	anatomy_make ( bones, out );
 
-	if ( os::file_load ( shelf_beside ( full, ".body" ), bytes ) != os::file_error::NONE )
+	if ( content::mounting_load ( shelf_beside ( full, ".body" ), bytes ) != os::file_error::NONE )
 		return true;
 
 	const char* letters = reinterpret_cast < const char* > ( bytes.data ( ) );
@@ -398,7 +398,7 @@ bool animation::shelf_machine_read ( const char* path, int32_t depth, machine& o
 
 	source.full = shelf_full ( path );
 
-	bool found = os::file_load ( source.full, bytes ) == os::file_error::NONE;
+	bool found = content::mounting_load ( source.full, bytes ) == os::file_error::NONE;
 
 	source.stamp = found ? machines_stamp ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ) : 0;
 	sources.push ( source );
@@ -502,7 +502,7 @@ const animation::shelf_ragdoll* animation::shelf_ragdoll_find ( const shelf_mode
 	made->full = shelf_full ( path );
 	made->model = &model;
 
-	if ( os::file_load ( made->full, bytes ) != os::file_error::NONE ) {
+	if ( content::mounting_load ( made->full, bytes ) != os::file_error::NONE ) {
 
 		made->failed = true;
 		made->problem = stock::writer ( ).add ( "cannot read " ).add ( made->full ).take ( );
@@ -627,7 +627,7 @@ bool animation::shelf_refresh ( const char* path ) {
 
 	}
 
-	if ( os::file_load ( full, bytes ) == os::file_error::NONE && machines_stamp ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ) == stamp )
+	if ( content::mounting_load ( full, bytes ) == os::file_error::NONE && machines_stamp ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ) == stamp )
 		return false;
 
 	shelf_forget ( path );

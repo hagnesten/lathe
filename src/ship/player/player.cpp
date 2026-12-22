@@ -6,8 +6,11 @@
 #include "world/lines/lines.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "play/interface/interface.h"
+#include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
+#include "os/files/folders/folders.h"
+#include "stock/containers/sorting/sorting.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -43,6 +46,9 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	}
 
 	state.folder = stock::path_parent ( stock::path_normalize ( path ) );
+
+	if ( !player_mount ( state.folder, stock::path_stem ( path ), why ) )
+		return false;
 
 	if ( !code::load_in_place ( stock::path_join ( state.folder, state.game.module ), state.module, why ) )
 		return false;
@@ -133,6 +139,41 @@ void ship::player_dress ( void* given, play::play_state& play ) {
 	play.hearing.mixer_file = state.game.mixer.empty ( ) ? stock::text ( ) : stock::path_join ( state.folder, state.game.mixer );
 	play::interface_style_load ( play.stage, state.folder, state.game.style );
 	play::interface_strings_load ( play.stage, state.folder, state.game.strings, state.game.language );
+
+}
+
+stock::text ship::player_pack ( const stock::text& folder, const stock::text& name, int32_t number ) {
+
+	stock::writer file;
+
+	file.add ( name );
+
+	if ( number > 0 )
+		file.letter ( '.' ).number ( number );
+
+	return stock::path_join ( folder, file.add ( BILLET_ENDING ).take ( ) );
+
+}
+
+bool ship::player_mount ( const stock::text& folder, const stock::text& name, stock::text& why ) {
+
+	stock::list < os::folder_entry > found;
+	stock::text extra = stock::path_join ( folder, PLAYER_EXTRA );
+
+	for ( int32_t i = 0; os::file_exists ( player_pack ( folder, name, i ) ); i++ )
+		if ( !content::mounting_add ( folder, player_pack ( folder, name, i ), why ) )
+			return false;
+
+	if ( os::folder_list ( extra, found ) != os::file_error::NONE )
+		return true;
+
+	stock::sort_stable ( found, [ ] ( const os::folder_entry& a, const os::folder_entry& b ) { return a.name < b.name; } );
+
+	for ( const os::folder_entry& one : found )
+		if ( !one.folder && one.name.ends ( BILLET_ENDING ) && !content::mounting_add ( folder, stock::path_join ( extra, one.name ), why ) )
+			return false;
+
+	return true;
 
 }
 
@@ -228,5 +269,10 @@ void ship::player_close ( player_state& state ) {
 
 	state.authored = nullptr;
 	code::load_release ( state.module );
+
+	if ( !state.folder.empty ( ) )
+		content::mounting_drop ( state.folder );
+
+	state.folder = stock::text ( );
 
 }

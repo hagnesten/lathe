@@ -14,6 +14,7 @@
 #include "os/process/spawn/spawn.h"
 #include "os/process/machine/machine.h"
 #include "stock/memory/bytes/bytes.h"
+#include "content/packs/mounting/mounting.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -226,8 +227,10 @@ void tests::ship_makes_a_server_without_pictures_or_sounds ( check& report ) {
 	if ( report.expect ( shipped, made.problem.get ( ) ) ) {
 
 		stock::text player = stock::path_join ( asked.out, stock::writer ( ).add ( "Mover" ).add ( os::program_suffix ( ) ).take ( ) );
+		content::billet pack;
+		stock::text why;
 
-		report.expect ( os::file_exists ( stock::path_join ( asked.out, "floor.obj" ) ) && !os::file_exists ( stock::path_join ( asked.out, "hero.png" ) ) && !os::file_exists ( stock::path_join ( asked.out, "step.wav" ) ), "the server has the model bodies are made from and neither the picture nor the sound" );
+		report.expect ( content::billet_open ( ship::player_pack ( asked.out, asked.name, 0 ), nullptr, pack, why ) && content::billet_find ( pack, "floor.obj" ) && !content::billet_find ( pack, "hero.png" ) && !content::billet_find ( pack, "step.wav" ), "the server has the model bodies are made from and neither the picture nor the sound" );
 		report.expect ( os::file_exists ( stock::path_join ( asked.out, "levels/yard/yard.scene" ) ) && os::file_exists ( stock::path_join ( asked.out, "levels/yard/wall.png" ) ) && !os::file_exists ( stock::path_join ( asked.out, "levels/yard/notes.txt" ) ), "but all of the levels it can send to players" );
 
 		if ( os::system_now ( ) == os::system_kind::WINDOWS )
@@ -254,7 +257,6 @@ void tests::ship_makes_a_server_without_pictures_or_sounds ( check& report ) {
 		child.close ( );
 
 		world::world_replay tape;
-		stock::text why;
 
 		report.expect ( play::recording_load ( stock::path_join ( root, "match.replay" ), tape, why ) && world::reel_count ( tape.reels [ 0 ] ) == 32 && world::reel_tick ( tape.reels [ 0 ], 31 ) == 32, why.empty ( ) ? "and --record keeps each of its ticks in a file the editor plays" : why.get ( ) );
 		ran = child.start ( settings ) && child.wait ( BUILD_WAIT );
@@ -299,6 +301,67 @@ void tests::ship_refuses_what_it_cannot_ship ( check& report ) {
 	asked.module = stock::path_join ( root, "nowhere" );
 	report.expect ( !ship::ship_make ( asked, tools, made ) && made.problem.starts ( "there is no module folder" ), "a missing module folder is named" );
 	report.expect ( !os::file_exists ( asked.out ), "and nothing is written" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::ship_packs_and_patches ( check& report ) {
+
+	stock::text root;
+	stock::text why;
+	ship::ship_request asked;
+	ship::ship_result first;
+	ship::ship_result second;
+	ship::ship_result lost;
+	stock::list < uint8_t > read;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-ship-pack", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::text game = stock::path_join ( root, "game" );
+	stock::text old = stock::path_join ( root, "1.0" );
+	stock::text fresh = stock::path_join ( root, "1.1" );
+	stock::text hero = stock::path_join ( fresh, "hero.png" );
+
+	os::folder_create ( game );
+	os::folder_create ( old );
+	os::folder_create ( fresh );
+	os::folder_create ( stock::path_join ( fresh, PLAYER_EXTRA ) );
+	build_write ( game, "hero.png", "a hero" );
+	build_write ( game, "coin.png", "a coin" );
+	asked.name = stock::text ( "Mover" );
+	asked.content = game;
+	asked.out = old;
+
+	const char* scene = "lathe scene 1\n@1 entity\n@1 sprite_2d.picture \"hero.png\"\n@2 entity\n@2 sprite_2d.picture \"coin.png\"\n";
+	stock::text named ( scene );
+
+	report.expect ( ship::ship_files ( asked, named, first ) && ship::ship_pack ( asked, first ) && first.packed.count ( ) == 2 && first.files.count ( ) == 1, first.problem.empty ( ) ? "two pictures go into one pack" : first.problem.get ( ) );
+	build_write ( game, "hero.png", "a taller hero" );
+	asked.out = fresh;
+	asked.since = old;
+	report.expect ( ship::ship_files ( asked, named, second ) && ship::ship_pack ( asked, second ) && second.pack.changed == 1 && second.files.count ( ) == 2, second.problem.empty ( ) ? "a ship since the last one holds the old pack and a patch with the one picture that changed" : second.problem.get ( ) );
+	report.expect ( ship::player_mount ( fresh, asked.name, why ) && content::mounting_load ( hero, read ) == os::file_error::NONE && read.count ( ) == 13 && content::mounting_exists ( stock::path_join ( fresh, "coin.png" ) ), "the player reads the patched picture and the other from below" );
+	content::mounting_drop ( fresh );
+
+	stock::list < content::billet_source > extra;
+	content::billet_source more;
+	content::billet_report made;
+
+	more.path = stock::text ( "hat.png" );
+	more.file = stock::path_join ( game, "coin.png" );
+	extra.push ( more );
+	content::billet_write ( stock::path_join ( stock::path_join ( fresh, PLAYER_EXTRA ), "hats.billet" ), extra, nullptr, made, why );
+	report.expect ( ship::player_mount ( fresh, asked.name, why ) && content::mounting_exists ( stock::path_join ( fresh, "hat.png" ) ) && content::mounting_exists ( hero ), "a pack put into the extra folder adds its files" );
+	content::mounting_drop ( fresh );
+
+	ship::ship_result whole;
+
+	asked.since = stock::text ( );
+	report.expect ( ship::ship_files ( asked, named, whole ) && ship::ship_pack ( asked, whole ) && !os::file_exists ( ship::player_pack ( fresh, asked.name, 1 ) ) && ship::player_mount ( fresh, asked.name, why ), "shipping the whole game there again takes the old patch away" );
+	content::mounting_drop ( fresh );
+	asked.since = game;
+	report.expect ( ship::ship_files ( asked, named, lost ) && !ship::ship_pack ( asked, lost ) && lost.problem.starts ( "there is no pack to patch" ), "a patch needs the pack it is for" );
 	os::folder_remove_tree ( root );
 
 }
@@ -383,6 +446,7 @@ void tests::ship_tests ( suite& into ) {
 	into.add ( "ship_manifests_refuse_mistakes", ship_manifests_refuse_mistakes );
 	into.add ( "ship_bundles_run_on_their_own", ship_bundles_run_on_their_own );
 	into.add ( "ship_makes_a_server_without_pictures_or_sounds", ship_makes_a_server_without_pictures_or_sounds );
+	into.add ( "ship_packs_and_patches", ship_packs_and_patches );
 	into.add ( "ship_refuses_what_it_cannot_ship", ship_refuses_what_it_cannot_ship );
 
 }

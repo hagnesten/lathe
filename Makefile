@@ -201,6 +201,10 @@ SOURCES = \
 	src/content/intake/intake.cpp \
 	src/content/kinds/kinds.cpp \
 	src/content/naming/naming.cpp \
+	src/content/packs/listing/listing.cpp \
+	src/content/packs/mounting/mounting.cpp \
+	src/content/packs/reading/reading.cpp \
+	src/content/packs/writing/writing.cpp \
 	src/content/sidecars/sidecars.cpp \
 	src/content/turned/turned.cpp \
 	src/fonts/builtin/icons/icons.cpp \
@@ -708,6 +712,7 @@ SOURCES = \
 	src/tests/aseprite_tests/aseprite_tests.cpp \
 	src/tests/assembly_tests/assembly_tests.cpp \
 	src/tests/assets_tests/assets_tests.cpp \
+	src/tests/billets_tests/billets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
 	src/tests/bit_tools/bit_tools.cpp \
 	src/tests/blocks_tests/blocks_tests.cpp \
@@ -1285,6 +1290,10 @@ HEADERS = \
 	src/content/intake/intake.h \
 	src/content/kinds/kinds.h \
 	src/content/naming/naming.h \
+	src/content/packs/listing/listing.h \
+	src/content/packs/mounting/mounting.h \
+	src/content/packs/reading/reading.h \
+	src/content/packs/writing/writing.h \
 	src/content/sidecars/sidecars.h \
 	src/content/turned/turned.h \
 	src/fonts/builtin/icons/icons.h \
@@ -1818,6 +1827,7 @@ HEADERS = \
 	src/tests/aseprite_tests/aseprite_tests.h \
 	src/tests/assembly_tests/assembly_tests.h \
 	src/tests/assets_tests/assets_tests.h \
+	src/tests/billets_tests/billets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
 	src/tests/bit_tools/bit_tools.h \
 	src/tests/blocks_tests/blocks_tests.h \

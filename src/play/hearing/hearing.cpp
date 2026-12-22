@@ -6,6 +6,7 @@
 #include "world/lines/lines.h"
 #include "world/store/store.h"
 #include "world/types/types.h"
+#include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
 #include "tools/profiler/marks/marks.h"
@@ -384,7 +385,7 @@ const sound::clip* play::hearing_clip_of ( hearing_state& state, const stock::te
 
 	made.path = path;
 	made.clip = stock::create < sound::clip > ( stock::memory_tag::SOUND );
-	made.failed = os::file_load ( hearing_path ( state, path ), bytes ) != os::file_error::NONE || !sound::reading_clip ( bytes.data ( ), bytes.count ( ), *made.clip, why );
+	made.failed = content::mounting_load ( hearing_path ( state, path ), bytes ) != os::file_error::NONE || !sound::reading_clip ( bytes.data ( ), bytes.count ( ), *made.clip, why );
 
 	if ( made.failed ) {
 

@@ -2,7 +2,7 @@
 #include "maps/tiled/tmx/tmx.h"
 #include "maps/tiled/tmj/tmj.h"
 #include "maps/ldtk/ldtk.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -28,7 +28,7 @@ bool maps::loading_bytes ( const stock::text& path, stock::list < uint8_t >& out
 	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
 	int64_t size = 0;
 
-	if ( os::file_size ( path, size ) != os::file_error::NONE || size <= 0 || size > MAP_FILE_MOST || os::file_load ( path, out ) != os::file_error::NONE ) {
+	if ( content::mounting_size ( path, size ) != os::file_error::NONE || size <= 0 || size > MAP_FILE_MOST || content::mounting_load ( path, out ) != os::file_error::NONE ) {
 
 		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
 
@@ -47,12 +47,12 @@ stock::text maps::loading_near ( const stock::text& from, const stock::text& wri
 
 	stock::text joined = stock::path_normalize ( stock::path_is_absolute ( written ) ? written : stock::path_join ( stock::path_parent ( from ), written ) );
 
-	if ( os::file_exists ( joined ) )
+	if ( content::mounting_exists ( joined ) )
 		return joined;
 
 	stock::text beside = stock::path_normalize ( stock::path_join ( stock::path_parent ( from ), stock::path_name ( written ) ) );
 
-	return os::file_exists ( beside ) ? beside : joined;
+	return content::mounting_exists ( beside ) ? beside : joined;
 
 }
 

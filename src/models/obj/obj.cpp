@@ -1,5 +1,5 @@
 #include "models/obj/obj.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "stock/containers/lookup/lookup.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/math/scalar/scalar.h"
@@ -12,7 +12,7 @@ bool models::obj_text ( const stock::text& path, stock::list < uint8_t >& out ) 
 
 	out.clear ( );
 
-	return os::file_size ( path, size ) == os::file_error::NONE && size >= 0 && size <= OBJ_FILE_MOST && os::file_load ( path, out ) == os::file_error::NONE;
+	return content::mounting_size ( path, size ) == os::file_error::NONE && size >= 0 && size <= OBJ_FILE_MOST && content::mounting_load ( path, out ) == os::file_error::NONE;
 
 }
 
