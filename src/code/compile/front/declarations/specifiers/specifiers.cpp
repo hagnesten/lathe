@@ -275,8 +275,6 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 	}
 
-
-
 	if ( !named ) {
 
 		type_kind kind = type_kind::NONE;

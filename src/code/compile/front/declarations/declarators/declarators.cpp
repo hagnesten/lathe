@@ -573,7 +573,6 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 			declarations_needs ( t, holder );
 
-
 			continue;
 
 		}

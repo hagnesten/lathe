@@ -79,6 +79,7 @@ void code::elf_sections_dynamic ( const link_output& from, int64_t file_at, cons
 	}
 
 }
+
 void code::elf_sections_symbols ( const link_state& s, const stock::list < elf_part >& parts, bool global, elf_symbols& made ) {
 
 	for ( int32_t i = 0; i < s.inputs.count ( ); i++ ) {

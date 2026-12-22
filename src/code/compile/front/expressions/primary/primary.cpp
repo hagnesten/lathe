@@ -280,7 +280,6 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 
 			}
 
-
 			made.kind = operand_kind::OVERLOADS;
 			made.symbol = found.symbol;
 			made.type = types_builtin ( type_kind::VOID );
@@ -356,7 +355,6 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 
 			if ( found.object >= 0 )
 				return fixed_values_operand ( t, found.object, found.place );
-
 
 			made = convert_constant ( found.type, found.value );
 			made.place = found.place;

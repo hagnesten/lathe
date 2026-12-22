@@ -55,6 +55,7 @@ void code::generate_align_slots ( ir_function& into ) {
 	}
 
 }
+
 bool code::generate_function ( ir_module& module, int32_t function_index, int32_t cookie_symbol, generated_function& out, stock::writer& why ) {
 
 	wide_split ( module, function_index );

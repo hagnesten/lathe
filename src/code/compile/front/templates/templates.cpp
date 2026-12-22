@@ -56,6 +56,7 @@ void code::templates_restore ( translation& t, replay_state& from ) {
 	t.previewing = from.previewing;
 
 }
+
 void code::templates_skip_arguments ( translation& t ) {
 
 	int32_t inner = 0;

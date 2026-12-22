@@ -20,6 +20,7 @@ int64_t code::elf_image_thread_offset ( const link_state& s, int64_t rva ) {
 	return rva - threads.rva - layout_align ( threads.virtual_size, elf_image_thread_align ( s ) );
 
 }
+
 uint32_t code::elf_image_hash ( const stock::text& name ) {
 
 	uint32_t hash = 0;
@@ -163,6 +164,7 @@ code::elf_dynamic code::elf_image_dynamic ( link_state& s ) {
 	return { library ? 0 : static_cast < int64_t > ( sizeof ( ELF_IMAGE_LOADER ) ), names_at - out.rva, names.count ( ), start };
 
 }
+
 void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 
 	elf_dynamic linking = elf_image_dynamic ( s );

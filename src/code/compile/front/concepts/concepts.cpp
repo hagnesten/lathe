@@ -426,7 +426,6 @@ bool code::concepts_requirement ( translation& t, int32_t end ) {
 		if ( read_take ( t, KEYWORD_NOEXCEPT ) )
 			holds = holds && !throws;
 
-
 		if ( holds && read_take_mark ( t, "->" ) ) {
 
 			holds = concepts_type_holds ( t, expressions_value_type ( t, value ) );

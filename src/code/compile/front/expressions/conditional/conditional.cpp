@@ -194,7 +194,6 @@ int32_t code::expressions_shared_scalar ( translation& t, const operand& yes, co
 	bool yes_pointer = types_is_pointer ( t.types, yes.type ) || types_is_member ( t.types, yes.type );
 	bool no_pointer = types_is_pointer ( t.types, no.type ) || types_is_member ( t.types, no.type );
 
-
 	if ( types_is_pointer ( t.types, yes.type ) && types_is_pointer ( t.types, no.type ) )
 		return expressions_shared_pointer ( t, yes.type, no.type );
 

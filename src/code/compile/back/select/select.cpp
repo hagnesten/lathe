@@ -572,6 +572,7 @@ void code::select_bits ( select_state& s, int32_t value ) {
 	select_emit ( s, machine_op::SHR, width, result, machine_immediate ( width * 8 - 8, 1 ) );
 
 }
+
 void code::select_copy_memory ( select_state& s, const ir_instruction& one ) {
 
 	int64_t size = one.number;
@@ -1614,6 +1615,7 @@ void code::select_wide ( select_state& s, uint16_t flags, int32_t address, bool 
 	move ( high ? machine_op::MOVSD : machine_op::MOV, 8, high ? ( low ? MACHINE_XMM0 + 1 : MACHINE_XMM0 ) : ( low ? MACHINE_RAX : MACHINE_RDX ) );
 
 }
+
 bool code::select_function ( ir_module& module, int32_t function_index, machine_function& out, stock::writer& why ) {
 
 	select_state s;

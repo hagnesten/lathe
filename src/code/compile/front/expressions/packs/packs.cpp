@@ -124,7 +124,6 @@ code::operand code::expressions_fold ( translation& t, int32_t open, int32_t dot
 
 	}
 
-
 	if ( !templates_expansion ( t, pattern_first, pattern_end, dots, packs ) ) {
 
 		read_problem ( t, pattern_first, "a fold expression needs a parameter pack in its pattern" );

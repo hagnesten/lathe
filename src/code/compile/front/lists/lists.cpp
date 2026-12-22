@@ -447,7 +447,6 @@ code::operand code::lists_operand ( translation& t, int32_t type, bool keeps, in
 	at.address = made.value;
 	at.keeps = keeps;
 
-
 	if ( expressions_is_bad ( made ) || !lists_build ( t, at, type, place ) )
 		return expressions_bad ( );
 

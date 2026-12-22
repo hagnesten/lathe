@@ -50,6 +50,7 @@ code::operand code::expressions_real ( translation& t, const piece& literal, con
 	return convert_real ( types_builtin ( kind ), single ? static_cast < double > ( narrow ) : wide );
 
 }
+
 code::operand code::expressions_number ( translation& t ) {
 
 	int32_t place = t.at;
@@ -229,6 +230,7 @@ code::operand code::expressions_text ( translation& t, const char* bytes, int32_
 	return made;
 
 }
+
 int32_t code::expressions_string_symbol ( translation& t, const char* bytes, int32_t size, int32_t align ) {
 
 	uint64_t key = ir_name_key ( bytes, size ) ^ static_cast < uint64_t > ( align );

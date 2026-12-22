@@ -248,7 +248,6 @@ bool code::aggregates_element ( translation& t, const init_place& at, int32_t ty
 		initialize_from ( t, at, type, narrowing_checked ( t, from.values [ from.next ], type, false, from.start ), place );
 		from.next++;
 
-
 		return true;
 
 	}

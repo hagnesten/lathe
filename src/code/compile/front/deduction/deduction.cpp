@@ -226,7 +226,6 @@ bool code::deduction_settle ( translation& t, int32_t template_index, stock::lis
 		if ( templates_unsettled ( bound [ i ].kind ) && !templates_settle_value ( t, template_index, i, bound, bound [ i ], t.at ) )
 			return false;
 
-
 	}
 
 	return true;
@@ -840,7 +839,6 @@ bool code::deduction_bind ( translation& t, int32_t template_index, const templa
 
 		if ( templates_unsettled ( given.kind ) && !templates_settle_value ( t, template_index, i, bound, given, t.at ) )
 			return false;
-
 
 		bound [ i ] = given;
 		known [ i ] = 1;

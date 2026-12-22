@@ -381,6 +381,7 @@ void code::dwarf_name_of ( dwarf_writing& w, const stock::text& name, int32_t sy
 		dwarf_flag ( w, DWARF_VISIBLE );
 
 }
+
 void code::dwarf_declared ( dwarf_writing& w, int32_t type ) {
 
 	for ( int32_t at : w.inside [ type ].globals ) {
@@ -481,6 +482,7 @@ void code::dwarf_global ( dwarf_writing& w, int32_t index ) {
 	dwarf_close ( w );
 
 }
+
 void code::dwarf_space ( dwarf_writing& w, int32_t space ) {
 
 	const dwarf_level& level = w.levels [ space + 1 ];
