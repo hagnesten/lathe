@@ -252,6 +252,7 @@
     <ClCompile Include="src\code\reflect\source\source.cpp" />
     <ClCompile Include="src\code\reflect\tokens\tokens.cpp" />
     <ClCompile Include="src\content\cooking\cache\cache.cpp" />
+    <ClCompile Include="src\content\cooking\letters\letters.cpp" />
     <ClCompile Include="src\content\cooking\noting\noting.cpp" />
     <ClCompile Include="src\content\cooking\pictures\pictures.cpp" />
     <ClCompile Include="src\content\cooking\serving\serving.cpp" />
@@ -288,6 +289,7 @@
     <ClCompile Include="src\fonts\system\system.cpp" />
     <ClCompile Include="src\fonts\text\layout\layout.cpp" />
     <ClCompile Include="src\fonts\writing\builder\builder.cpp" />
+    <ClCompile Include="src\fonts\writing\trimming\trimming.cpp" />
     <ClCompile Include="src\gpu\blocks\blocks.cpp" />
     <ClCompile Include="src\gpu\device\device.cpp" />
     <ClCompile Include="src\gpu\drawing\drawing.cpp" />
@@ -1196,6 +1198,7 @@
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp" />
     <ClCompile Include="src\tests\lending_tests\lending_tests.cpp" />
     <ClCompile Include="src\tests\lens_tests\lens_tests.cpp" />
+    <ClCompile Include="src\tests\letters_tests\letters_tests.cpp" />
     <ClCompile Include="src\tests\level_tests\level_tests.cpp" />
     <ClCompile Include="src\tests\library_form_tests\library_form_tests.cpp" />
     <ClCompile Include="src\tests\lighting_tests\lighting_tests.cpp" />
@@ -1914,6 +1917,7 @@
     <ClInclude Include="src\code\reflect\source\source.h" />
     <ClInclude Include="src\code\reflect\tokens\tokens.h" />
     <ClInclude Include="src\content\cooking\cache\cache.h" />
+    <ClInclude Include="src\content\cooking\letters\letters.h" />
     <ClInclude Include="src\content\cooking\noting\noting.h" />
     <ClInclude Include="src\content\cooking\pictures\pictures.h" />
     <ClInclude Include="src\content\cooking\serving\serving.h" />
@@ -1951,6 +1955,7 @@
     <ClInclude Include="src\fonts\system\system.h" />
     <ClInclude Include="src\fonts\text\layout\layout.h" />
     <ClInclude Include="src\fonts\writing\builder\builder.h" />
+    <ClInclude Include="src\fonts\writing\trimming\trimming.h" />
     <ClInclude Include="src\gpu\backend\backend.h" />
     <ClInclude Include="src\gpu\blocks\blocks.h" />
     <ClInclude Include="src\gpu\device\device.h" />
@@ -2899,6 +2904,7 @@
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h" />
     <ClInclude Include="src\tests\lending_tests\lending_tests.h" />
     <ClInclude Include="src\tests\lens_tests\lens_tests.h" />
+    <ClInclude Include="src\tests\letters_tests\letters_tests.h" />
     <ClInclude Include="src\tests\level_tests\level_tests.h" />
     <ClInclude Include="src\tests\library_form_tests\library_form_tests.h" />
     <ClInclude Include="src\tests\lighting_tests\lighting_tests.h" />

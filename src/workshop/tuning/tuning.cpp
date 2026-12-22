@@ -14,7 +14,7 @@
 void workshop::tuning_register ( action_registry& registry ) {
 
 	const argument_row files = { .name = "files", .tip = "Files of one kind, or folders to set the defaults of, named from the game's folder and split by |", .required = true };
-	const argument_row kind = { .name = "kind", .tip = "picture or sound; needed for a folder" };
+	const argument_row kind = { .name = "kind", .tip = "picture, sound, model or font; needed for a folder" };
 	const argument_row preset = { .name = "name", .tip = "The preset's name: letters, digits, spaces, dashes and underscores", .required = true };
 
 	const action_row rows [ ] = {
@@ -22,8 +22,8 @@ void workshop::tuning_register ( action_registry& registry ) {
 		{
 			.name = "import_settings",
 			.title = "Import settings",
-			.description = "Lists the settings a picture or sound is made with, one per line as name, value and the file or folder that gives it; nothing gives a value Lathe starts with.",
-			.keywords = "import settings asset picture sound size quality",
+			.description = "Lists the settings a picture, sound, model or font is made with, one per line as name, value and the file or folder that gives it; nothing gives a value Lathe starts with.",
+			.keywords = "import settings asset picture sound model font size quality characters",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = tuning_list,
@@ -43,8 +43,8 @@ void workshop::tuning_register ( action_registry& registry ) {
 		{
 			.name = "import_set",
 			.title = "Set an import setting",
-			.description = "Changes how pictures or sounds are made from their files, or the default for every one in a folder and the folders inside it. The source files stay as they are.",
-			.keywords = "import setting largest size mono rate edges normal map green loop default folder",
+			.description = "Changes how pictures, sounds, models or fonts are made from their files, or the default for every one in a folder and the folders inside it. The source files stay as they are.",
+			.keywords = "import setting largest size mono rate edges normal map green loop characters letters default folder",
 			.needs = ACTION_NEEDS_PROJECT,
 			.run = tuning_set,
 			.arguments = {
@@ -84,7 +84,7 @@ void workshop::tuning_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = tuning_preset_delete,
-			.arguments = { preset, { .name = "kind", .tip = "picture or sound", .required = true } }
+			.arguments = { preset, { .name = "kind", .tip = "picture, sound, model or font", .required = true } }
 		}
 
 	};
@@ -129,9 +129,9 @@ bool workshop::tuning_places ( const action_context& at, const action_values& gi
 		if ( !stock::path_holds ( root, place ) || !os::file_exists ( place ) )
 			why = stock::writer ( ).add ( "there is no " ).add ( one ).add ( " in the game's folder" ).take ( );
 		else if ( os::file_is_folder ( place ) && !content::known_has ( kind ) )
-			why = stock::text ( "name the kind of file the folder's defaults are for: kind=picture or kind=sound" );
+			why = stock::text ( "name the kind of file the folder's defaults are for: kind=picture, kind=sound, kind=model or kind=font" );
 		else if ( !os::file_is_folder ( place ) && !tuning_whole ( place ) )
-			why = stock::writer ( ).add ( stock::path_name ( place ) ).add ( " has no import settings; plain pictures and sounds do" ).take ( );
+			why = stock::writer ( ).add ( stock::path_name ( place ) ).add ( " has no import settings; plain pictures, sounds, models and fonts do" ).take ( );
 		else if ( !out.empty ( ) && kind != tuning_kind ( out [ 0 ], given.get ( "kind" ) ) )
 			why = stock::text ( "name files of one kind at a time" );
 		else
@@ -238,9 +238,12 @@ bool workshop::tuning_set ( action_context& at, const action_values& given, acti
 
 	}
 
-	if ( !value.empty ( ) && content::known_option ( *rule, value.get ( ) ) < 0 ) {
+	if ( !value.empty ( ) && !content::known_fits ( *rule, value.get ( ) ) ) {
 
-		said.add ( rule->name ).add ( " is one of:" );
+		if ( content::known_typed ( *rule ) )
+			said.add ( rule->name ).add ( " takes up to " ).number ( KNOWN_TYPED_MOST ).add ( " bytes of text on one line" );
+		else
+			said.add ( rule->name ).add ( " is one of:" );
 
 		for ( int32_t i = 0; i < KNOWN_OPTIONS_MOST && rule->options [ i ]; i++ )
 			said.letter ( ' ' ).add ( rule->options [ i ] );
@@ -353,10 +356,24 @@ bool workshop::tuning_preset_apply ( action_context& at, const action_values& gi
 
 	}
 
-	for ( const content::known_setting& rule : content::known_settings )
-		for ( int32_t i = 0; rule.kind == kind && i < KNOWN_OPTIONS_MOST && rule.options [ i ]; i++ )
-			if ( stock::writer ( ).letter ( '\n' ).add ( file.presets [ found ].lines ).take ( ).find ( stock::writer ( ).letter ( '\n' ).add ( rule.name ).letter ( ' ' ).add ( rule.options [ i ] ).letter ( '\n' ).get ( ) ) >= 0 )
-				values.push ( content::folder_default { kind, stock::text ( rule.name ), stock::text ( rule.options [ i ] ) } );
+	stock::text lines = stock::writer ( ).letter ( '\n' ).add ( file.presets [ found ].lines ).letter ( '\n' ).take ( );
+
+	for ( const content::known_setting& rule : content::known_settings ) {
+
+		stock::text start = stock::writer ( ).letter ( '\n' ).add ( rule.name ).letter ( ' ' ).take ( );
+		int32_t from = rule.kind == kind ? lines.find ( start.get ( ) ) : -1;
+
+		if ( from < 0 )
+			continue;
+
+		from += start.size ( );
+
+		stock::text value = lines.part ( from, lines.find ( "\n", from ) - from );
+
+		if ( content::known_fits ( rule, value.get ( ) ) || ( content::known_typed ( rule ) && value.empty ( ) ) )
+			values.push ( content::folder_default { kind, stock::text ( rule.name ), value } );
+
+	}
 
 	for ( const stock::text& place : places )
 		if ( !tuning_write ( at, place, values, out.message ) )

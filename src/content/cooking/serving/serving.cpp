@@ -1,5 +1,6 @@
 #include "content/cooking/serving/serving.h"
 #include "content/cooking/cache/cache.h"
+#include "content/cooking/letters/letters.h"
 #include "content/cooking/noting/noting.h"
 #include "content/cooking/pictures/pictures.h"
 #include "content/cooking/sounds/sounds.h"
@@ -137,6 +138,9 @@ bool content::serving_there ( const stock::text& shared ) {
 
 bool content::serving_make ( const stock::list < uint8_t >& from, asset_kind kind, const stock::list < settled_setting >& settled, const sound_cut& cut, stock::list < uint8_t >& out ) {
 
+	if ( kind == asset_kind::FONT )
+		return letters_cook ( from.data ( ), from.count ( ), settled, out );
+
 	return kind == asset_kind::PICTURE ? pictures_cook ( from.data ( ), from.count ( ), settled, out ) : sounds_cook ( from.data ( ), from.count ( ), settled, cut, out );
 
 }
@@ -156,7 +160,7 @@ bool content::serving_words ( const stock::text& root, const stock::text& whole,
 
 bool content::serving_cooks ( asset_kind kind ) {
 
-	return kind == asset_kind::PICTURE || kind == asset_kind::SOUND;
+	return kind == asset_kind::PICTURE || kind == asset_kind::SOUND || kind == asset_kind::FONT;
 
 }
 

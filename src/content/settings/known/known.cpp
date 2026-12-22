@@ -17,7 +17,9 @@ const content::known_setting content::known_settings [ KNOWN_SETTINGS ] = {
 	{ asset_kind::MODEL, "origin", "Origin", "Where the model's own zero is: as in the file, in its middle, or in the middle of its base", { "file", "center", "base" } },
 	{ asset_kind::MODEL, "normals", "Smooth edges", "Makes new normals: flat faces, or smooth across edges bent by at most this many degrees", { "file", "flat", "30", "45", "60", "80", "180" } },
 	{ asset_kind::MODEL, "over", "Turn faces over", "For a model that shows its inside", { "no", "yes" } },
-	{ asset_kind::MODEL, "clips", "Animations", "Keep the animations in the file", { "yes", "no" } }
+	{ asset_kind::MODEL, "clips", "Animations", "Keep the animations in the file", { "yes", "no" } },
+	{ asset_kind::FONT, "letters", "Characters", "Which characters of the font the game loads: each choice from English on holds the ones before it, and Typed only the ones below", { "all", "english", "western", "latin", "european", "typed" } },
+	{ asset_kind::FONT, "also", "And these", "More characters to keep, typed one after another", { "" } }
 
 };
 
@@ -40,6 +42,27 @@ bool content::known_has ( asset_kind kind ) {
 			return true;
 
 	return false;
+
+}
+
+bool content::known_typed ( const known_setting& one ) {
+
+	return one.options [ 0 ] && !one.options [ 0 ] [ 0 ];
+
+}
+
+bool content::known_fits ( const known_setting& one, const char* value ) {
+
+	int32_t size = 0;
+
+	if ( !known_typed ( one ) )
+		return known_option ( one, value ) >= 0;
+
+	while ( value [ size ] )
+		if ( static_cast < uint8_t > ( value [ size++ ] ) < ' ' || size > KNOWN_TYPED_MOST )
+			return false;
+
+	return size > 0;
 
 }
 

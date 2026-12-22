@@ -258,6 +258,7 @@ SOURCES = \
 	src/code/reflect/source/source.cpp \
 	src/code/reflect/tokens/tokens.cpp \
 	src/content/cooking/cache/cache.cpp \
+	src/content/cooking/letters/letters.cpp \
 	src/content/cooking/noting/noting.cpp \
 	src/content/cooking/pictures/pictures.cpp \
 	src/content/cooking/serving/serving.cpp \
@@ -294,6 +295,7 @@ SOURCES = \
 	src/fonts/system/system.cpp \
 	src/fonts/text/layout/layout.cpp \
 	src/fonts/writing/builder/builder.cpp \
+	src/fonts/writing/trimming/trimming.cpp \
 	src/gpu/blocks/blocks.cpp \
 	src/gpu/device/device.cpp \
 	src/gpu/drawing/drawing.cpp \
@@ -1228,6 +1230,7 @@ SOURCES = \
 	src/tests/ledge_tests/ledge_tests.cpp \
 	src/tests/lending_tests/lending_tests.cpp \
 	src/tests/lens_tests/lens_tests.cpp \
+	src/tests/letters_tests/letters_tests.cpp \
 	src/tests/level_tests/level_tests.cpp \
 	src/tests/library_form_tests/library_form_tests.cpp \
 	src/tests/lighting_tests/lighting_tests.cpp \
@@ -1946,6 +1949,7 @@ HEADERS = \
 	src/code/reflect/source/source.h \
 	src/code/reflect/tokens/tokens.h \
 	src/content/cooking/cache/cache.h \
+	src/content/cooking/letters/letters.h \
 	src/content/cooking/noting/noting.h \
 	src/content/cooking/pictures/pictures.h \
 	src/content/cooking/serving/serving.h \
@@ -1983,6 +1987,7 @@ HEADERS = \
 	src/fonts/system/system.h \
 	src/fonts/text/layout/layout.h \
 	src/fonts/writing/builder/builder.h \
+	src/fonts/writing/trimming/trimming.h \
 	src/gpu/backend/backend.h \
 	src/gpu/blocks/blocks.h \
 	src/gpu/device/device.h \
@@ -2944,6 +2949,7 @@ HEADERS = \
 	src/tests/ledge_tests/ledge_tests.h \
 	src/tests/lending_tests/lending_tests.h \
 	src/tests/lens_tests/lens_tests.h \
+	src/tests/letters_tests/letters_tests.h \
 	src/tests/level_tests/level_tests.h \
 	src/tests/library_form_tests/library_form_tests.h \
 	src/tests/lighting_tests/lighting_tests.h \

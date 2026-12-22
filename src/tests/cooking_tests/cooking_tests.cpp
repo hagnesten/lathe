@@ -574,10 +574,10 @@ void tests::cooking_actions_set_files_folders_and_presets ( check& report ) {
 	const char* wrong [ ] [ 2 ] = {
 		{ "import_set files=art/hero.png name=largest value=100", "largest is one of: full 32 64 128 256 512 1024 2048 4096" },
 		{ "import_set files=art/hero.png name=loop value=none", "a picture has these settings: largest edges green" },
-		{ "import_set files=art name=edges value=yes", "name the kind of file the folder's defaults are for: kind=picture or kind=sound" },
+		{ "import_set files=art name=edges value=yes", "name the kind of file the folder's defaults are for: kind=picture, kind=sound, kind=model or kind=font" },
 		{ "import_set files=art/gone.png name=edges value=yes", "there is no art/gone.png in the game's folder" },
 		{ "import_set files=../outside.png name=edges value=yes", "there is no ../outside.png in the game's folder" },
-		{ "import_set files=module/rules.cpp name=edges value=yes", "rules.cpp has no import settings; plain pictures and sounds do" },
+		{ "import_set files=module/rules.cpp name=edges value=yes", "rules.cpp has no import settings; plain pictures, sounds, models and fonts do" },
 		{ "import_set files=\"art/hero.png|sounds/hum.wav\" name=edges value=yes", "name files of one kind at a time" }
 	};
 

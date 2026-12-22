@@ -179,6 +179,16 @@ void workshop::views_importing_rows ( shell& made, stock::text& wanted ) {
 
 			gui::space ( ui, "after", 1.0f );
 
+		} else if ( content::known_typed ( *one.rule ) ) {
+
+			stock::text typed;
+			gui::field_end how = gui::text_field ( ui, one.rule->name, one.value.get ( ), typed );
+
+			gui::grow ( ui, control, 1.0f );
+
+			if ( gui::field_kept ( how ) && !( typed == one.value ) )
+				wanted = stock::writer ( ).add ( "import_set name=" ).add ( one.rule->name ).add ( " value=" ).add ( actions_quoted ( typed ) ).add ( place ).take ( );
+
 		} else {
 
 			stock::list < stock::text > titles;

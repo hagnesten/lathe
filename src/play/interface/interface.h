@@ -28,6 +28,8 @@ namespace play {
 
 	uint64_t interface_files_stamp ( const stock::list < stock::text >& paths );
 
+	uint64_t interface_fonts_stamp ( const stock::list < stock::text >& paths );
+
 	bool interface_fonts_load ( const stock::text& root, const gui::sheet& made, gui::stage_font* out, stock::text& why );
 
 	void interface_steer ( gui::stage& on, const input::action_map& map, input::action_player& player, const input::device_frame& now, double seconds );

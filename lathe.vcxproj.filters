@@ -766,6 +766,9 @@
     <Filter Include="src\content\cooking\cache">
       <UniqueIdentifier>{594A57D6-8D11-92FD-A47C-1E0C39E0DC03}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\cooking\letters">
+      <UniqueIdentifier>{D53B9CF7-CD21-8A2B-2740-F013871D3459}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\cooking\noting">
       <UniqueIdentifier>{03B848CE-4E40-EDA4-77DA-A2BA04B46B1A}</UniqueIdentifier>
     </Filter>
@@ -903,6 +906,9 @@
     </Filter>
     <Filter Include="src\fonts\writing\builder">
       <UniqueIdentifier>{5912A505-66BA-EE0F-F238-54570B7B6CA6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\writing\trimming">
+      <UniqueIdentifier>{A080743F-EC38-7EDD-6A37-006EFB0097B4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gpu">
       <UniqueIdentifier>{F36F1BD3-E70F-0306-F9CC-E66391965857}</UniqueIdentifier>
@@ -4054,6 +4060,9 @@
     <Filter Include="src\tests\lens_tests">
       <UniqueIdentifier>{6BEE4500-5A42-8EB7-25DE-AF8A0BF044B0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\letters_tests">
+      <UniqueIdentifier>{CFDBC3C5-7BA7-9239-A7F8-11F3649B8FD8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\level_tests">
       <UniqueIdentifier>{AE618AC6-869B-1575-5242-0EAD44437725}</UniqueIdentifier>
     </Filter>
@@ -6279,6 +6288,9 @@
     <ClCompile Include="src\content\cooking\cache\cache.cpp">
       <Filter>src\content\cooking\cache</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\cooking\letters\letters.cpp">
+      <Filter>src\content\cooking\letters</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\cooking\noting\noting.cpp">
       <Filter>src\content\cooking\noting</Filter>
     </ClCompile>
@@ -6386,6 +6398,9 @@
     </ClCompile>
     <ClCompile Include="src\fonts\writing\builder\builder.cpp">
       <Filter>src\fonts\writing\builder</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\writing\trimming\trimming.cpp">
+      <Filter>src\fonts\writing\trimming</Filter>
     </ClCompile>
     <ClCompile Include="src\gpu\blocks\blocks.cpp">
       <Filter>src\gpu\blocks</Filter>
@@ -9111,6 +9126,9 @@
     <ClCompile Include="src\tests\lens_tests\lens_tests.cpp">
       <Filter>src\tests\lens_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\letters_tests\letters_tests.cpp">
+      <Filter>src\tests\letters_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\level_tests\level_tests.cpp">
       <Filter>src\tests\level_tests</Filter>
     </ClCompile>
@@ -11261,6 +11279,9 @@
     <ClInclude Include="src\content\cooking\cache\cache.h">
       <Filter>src\content\cooking\cache</Filter>
     </ClInclude>
+    <ClInclude Include="src\content\cooking\letters\letters.h">
+      <Filter>src\content\cooking\letters</Filter>
+    </ClInclude>
     <ClInclude Include="src\content\cooking\noting\noting.h">
       <Filter>src\content\cooking\noting</Filter>
     </ClInclude>
@@ -11371,6 +11392,9 @@
     </ClInclude>
     <ClInclude Include="src\fonts\writing\builder\builder.h">
       <Filter>src\fonts\writing\builder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\writing\trimming\trimming.h">
+      <Filter>src\fonts\writing\trimming</Filter>
     </ClInclude>
     <ClInclude Include="src\gpu\backend\backend.h">
       <Filter>src\gpu\backend</Filter>
@@ -14215,6 +14239,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\lens_tests\lens_tests.h">
       <Filter>src\tests\lens_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\letters_tests\letters_tests.h">
+      <Filter>src\tests\letters_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\level_tests\level_tests.h">
       <Filter>src\tests\level_tests</Filter>

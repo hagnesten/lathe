@@ -147,6 +147,8 @@ namespace fonts {
 
 	uint32_t builder_sum ( const stock::list < uint8_t >& bytes, int32_t from, int32_t amount );
 
+	void builder_file ( stock::list < builder_table >& tables, bool cff, stock::list < uint8_t >& out );
+
 	bool builder_write ( const font_builder& font, stock::list < uint8_t >& out );
 
 	bool builder_collection ( const stock::list < stock::list < uint8_t > >& fonts, stock::list < uint8_t >& out );

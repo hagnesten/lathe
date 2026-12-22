@@ -10,7 +10,7 @@ The picture above is a new project with four files made for this page in its `ar
 
 ![The heart picture picked in the Content view, and its import settings in the inspector: its own largest side of 64, a fill for clear pixels from its folder, and a preset to apply](../media/import-settings.png)
 
-A picture, sound or model picked in the Content view shows its import settings in the inspector. They change what the game loads. The file itself is never written to.
+A picture, sound, model or font picked in the Content view shows its import settings in the inspector. They change what the game loads. The file itself is never written to.
 
 | Kind | Setting | Values | Does |
 | --- | --- | --- | --- |
@@ -29,10 +29,14 @@ A picture, sound or model picked in the Content view shows its import settings i
 | Model | `normals` | `file`, `flat`, `30` to `180` | Makes new normals: flat faces, or smooth across edges bent by at most this many degrees |
 | Model | `over` | `no`, `yes` | Turns the faces over, for a model that shows its inside |
 | Model | `clips` | `yes`, `no` | Keeps the animations in the file or leaves them out |
+| Font | `letters` | `all`, `english`, `western`, `latin`, `european`, `typed` | Which characters the game loads. `english` is the letters, digits and signs of English with its dashes and quotes; `western` adds the accents, signs and currencies of western Europe, `latin` every other Latin letter, Vietnamese included, and `european` Greek and Cyrillic; `typed` is only the ones below |
+| Font | `also` | Any text | Characters to keep besides those, typed one after another |
 
 `exact` suits short sounds. `packed` takes a quarter of the space and very little work to play, with a faint hiss that follows loud sounds. `vorbis` is the smallest and suits music and speech. Music streams from the file in all three, and a loop stays on its exact samples. A file with no setting is used as it is, so an Ogg Vorbis, MP3 or FLAC file needs none of this; packing an Ogg Vorbis or MP3 file again loses a little more.
 
 Aseprite, GIF, Photoshop and moving WebP files are used as they are.
+
+A font cut down to its characters keeps their shapes, widths and kerning, the space, the box for a character it lacks, and every ligature and other form its layout tables can make of them. Hinting and signatures, which Lathe does not use, are left out. A font for thousands of Chinese or Japanese characters that a title uses ten of becomes a few kilobytes. A letter that is not kept shows as the box.
 
 A model's settings reach everything in it: its skeleton, skins, animations and morph targets move with its points, and its joints keep a scale of 1. A body file or ragdoll file made before a change to the scale, the up axis or the origin has to be made again.
 
@@ -52,7 +56,7 @@ A change shows at once in the scene, the Content view and a running game. A soun
 
 | Action | Does |
 | --- | --- |
-| `import_settings files=paths [kind=picture\|sound\|model]` | Lists the settings, one per line as name, value and the file or folder that gives it |
+| `import_settings files=paths [kind=picture\|sound\|model\|font]` | Lists the settings, one per line as name, value and the file or folder that gives it |
 | `import_activity` | Lists what imports did since the project opened, with times and sizes |
 | `import_set files=paths name=... [value=...] [kind=...]` | Sets one. Without a value the folder's counts again. For a folder it sets the default, and `kind` says for what |
 | `import_preset_save files=path name=... [kind=...]` | Keeps the settings of one file or folder as a preset |

@@ -139,7 +139,7 @@ void content::defaults_settle ( const stock::text& root, const stock::text& path
 
 		made.rule = &rule;
 
-		if ( known_option ( rule, own ) >= 0 ) {
+		if ( known_fits ( rule, own ) ) {
 
 			made.value = stock::text ( own );
 			made.from = path;
@@ -164,7 +164,7 @@ void content::defaults_settle ( const stock::text& root, const stock::text& path
 
 			const char* value = one.from.empty ( ) ? defaults_value ( given, kind, one.rule->name ) : "";
 
-			if ( known_option ( *one.rule, value ) < 0 )
+			if ( !known_fits ( *one.rule, value ) )
 				continue;
 
 			one.value = stock::text ( value );

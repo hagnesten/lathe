@@ -3,7 +3,9 @@
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/containers/sorting/sorting.h"
+#include "content/cooking/serving/serving.h"
 #include "fonts/file/view/view.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -145,7 +147,7 @@ bool play::interface_style_poll ( gui::stage& on, int64_t now ) {
 	os::file_modified ( on.sheet_path, stamp );
 	os::file_size ( on.sheet_path, size );
 
-	if ( stamp == on.sheet_stamp && size == on.sheet_size && interface_files_stamp ( on.font_paths ) == on.font_stamp )
+	if ( stamp == on.sheet_stamp && size == on.sheet_size && interface_fonts_stamp ( on.font_paths ) == on.font_stamp )
 		return false;
 
 	return interface_style_read ( on );
@@ -183,7 +185,7 @@ bool play::interface_style_read ( gui::stage& on ) {
 	for ( const gui::sheet_font& font : made.fonts )
 		on.font_paths.push ( stock::path_is_absolute ( font.path ) ? font.path : stock::path_join ( on.sheet_root, font.path ) );
 
-	on.font_stamp = interface_files_stamp ( on.font_paths );
+	on.font_stamp = interface_fonts_stamp ( on.font_paths );
 
 	if ( !interface_fonts_load ( on.sheet_root, made, loaded, why ) ) {
 
@@ -221,6 +223,23 @@ uint64_t play::interface_files_stamp ( const stock::list < stock::text >& paths 
 		os::file_modified ( path, stamp );
 		os::file_size ( path, size );
 		mixed = ( mixed ^ static_cast < uint64_t > ( stamp ) ) * 0x9e3779b97f4a7c15ull + static_cast < uint64_t > ( size );
+
+	}
+
+	return mixed;
+
+}
+
+uint64_t play::interface_fonts_stamp ( const stock::list < stock::text >& paths ) {
+
+	uint64_t mixed = interface_files_stamp ( paths );
+	stock::list < content::settled_setting > settled;
+
+	for ( const stock::text& path : paths ) {
+
+		stock::text words = content::serving_settled ( path, settled ) ? content::defaults_words ( settled ) : stock::text ( );
+
+		mixed = mixed * 0x9e3779b97f4a7c15ull + stock::hash_bytes ( words.get ( ), words.size ( ) );
 
 	}
 

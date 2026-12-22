@@ -953,6 +953,16 @@ bool fonts::builder_write ( const font_builder& font, stock::list < uint8_t >& o
 
 	}
 
+	builder_file ( tables, font.cff, out );
+
+	return true;
+
+}
+
+void fonts::builder_file ( stock::list < builder_table >& tables, bool cff, stock::list < uint8_t >& out ) {
+
+	out.clear ( );
+
 	for ( int32_t i = 1; i < tables.count ( ); i++ )
 		for ( int32_t j = i; j > 0 && tables [ j ].name < tables [ j - 1 ].name; j-- )
 			stock::swap ( tables [ j ], tables [ j - 1 ] );
@@ -961,7 +971,7 @@ bool fonts::builder_write ( const font_builder& font, stock::list < uint8_t >& o
 	int32_t offset = 12 + count * 16;
 	int32_t head_at = -1;
 
-	builder_u32 ( out, font.cff ? tag ( "OTTO" ) : 0x00010000u );
+	builder_u32 ( out, cff ? tag ( "OTTO" ) : 0x00010000u );
 	builder_u16 ( out, static_cast < uint32_t > ( count ) );
 	builder_u16 ( out, static_cast < uint32_t > ( builder_power ( count ) * 16 ) );
 	builder_u16 ( out, static_cast < uint32_t > ( builder_log ( count ) ) );
@@ -989,8 +999,6 @@ bool fonts::builder_write ( const font_builder& font, stock::list < uint8_t >& o
 
 	if ( head_at >= 0 )
 		builder_set_u32 ( out, head_at + 8, 0xB1B0AFBAu - builder_sum ( out, 0, out.count ( ) ) );
-
-	return true;
 
 }
 

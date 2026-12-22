@@ -3,8 +3,9 @@
 #include "stock/essentials/integers/integers.h"
 #include "content/kinds/kinds.h"
 
-#define KNOWN_SETTINGS 15
+#define KNOWN_SETTINGS 17
 #define KNOWN_OPTIONS_MOST 10
+#define KNOWN_TYPED_MOST 4096
 
 namespace content {
 
@@ -23,6 +24,10 @@ namespace content {
 	const known_setting* known_find ( asset_kind kind, const char* name );
 
 	bool known_has ( asset_kind kind );
+
+	bool known_typed ( const known_setting& one );
+
+	bool known_fits ( const known_setting& one, const char* value );
 
 	int32_t known_option ( const known_setting& one, const char* value );
 
