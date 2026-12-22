@@ -126,6 +126,35 @@ The tests `a_press_shows_on_the_next_picture`, `running_ahead_leaves_the_game_as
 
 Sub-tick input makes movement, aim and shots land at the moment of the press at any rate. A higher rate still shortens the wait until other players hear about it, and runs collisions, physics and everything the game does once a tick more often.
 
+## One system on many cores
+
+Systems that do not touch the same data already run side by side. A system with a lot of entities can also be split itself, with `parallel`:
+
+```cpp
+[[lathe::system ( tick, parallel )]]
+void steer ( lathe::query < lathe::position&, const boat& > boats, const lathe::tick& now ) {
+
+	for ( auto [ at, how ] : boats )
+		at.value.x += how.speed * now.step;
+
+}
+```
+
+Entities with the same components are stored in blocks of 16 KB. The engine calls the function once for each block of its first query, on whatever cores are free, and each call sees only the entities of its block. What the calls create, destroy, set and send is put together in the order of the blocks, so the world after the tick is the same on one core as on sixteen, and the same as without `parallel`.
+
+It pays off when a system does real work on thousands of entities. With one block it runs as it would without the word.
+
+The game code build refuses what would depend on which call came first:
+
+- Writing a resource, or using sounds, seats, replay marks or the interface. Send an event and let a second system act on it.
+- Writing through any query but the first.
+- Reading from other entities, through another query or through rays, a component the first query writes.
+- A draw system, or one without a query.
+
+Variables outside the function are shared by all the calls, so leave them alone.
+
+The tests `splitting_gives_the_same_world_on_any_cores`, `splitting_shows_each_entity_once`, `splitting_joins_commands_in_order` and `splitting_refuses_what_depends_on_order` cover it.
+
 ## Random numbers
 
 A system that takes `lathe::random` draws random numbers that a replay, a rewind and a client's prediction draw again:
@@ -148,6 +177,8 @@ void shoot ( lathe::query < const gun&, aim& > guns, lathe::random dice ) {
 ```
 
 `start ( )` gives the system's own stream for this tick, and `start ( entity )` one for that entity, so what one entity draws does not depend on how many others came before it or on which core runs them. A stream follows from the seed, the system's name, the tick and the entity. Nothing is kept between ticks, so there is nothing to save or send.
+
+In a system split with `parallel`, `start ( )` gives each block of entities a stream of its own. A client may hold its entities in other blocks than the server does, so a system that a client predicts should use `start ( entity )`.
 
 | Draw | Gives |
 | --- | --- |

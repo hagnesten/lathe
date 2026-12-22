@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "stock/strings/writer/writer.h"
 #include "code/reflect/problems/problems.h"
 #include "code/reflect/declarations/declarations.h"
 
@@ -194,5 +195,7 @@ namespace code {
 	bool model_phase_named ( const stock::text& name, model_phase& out );
 
 	bool model_tick_phase ( model_phase which );
+
+	bool model_splits ( const model& in, const model_system& of, stock::writer& why );
 
 }

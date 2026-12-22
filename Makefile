@@ -219,6 +219,7 @@ SOURCES = \
 	src/code/live/watch/watch.cpp \
 	src/code/loader/host/host.cpp \
 	src/code/loader/load/load.cpp \
+	src/code/loader/splitting/splitting.cpp \
 	src/code/reflect/constants/constants.cpp \
 	src/code/reflect/declarations/declarations.cpp \
 	src/code/reflect/emit/emit.cpp \
@@ -1154,6 +1155,7 @@ SOURCES = \
 	src/tests/specializing_tests/specializing_tests.cpp \
 	src/tests/spectrum_tests/spectrum_tests.cpp \
 	src/tests/speech_tests/speech_tests.cpp \
+	src/tests/splitting_tests/splitting_tests.cpp \
 	src/tests/sprites_tests/sprites_tests.cpp \
 	src/tests/squeezing_tests/squeezing_tests.cpp \
 	src/tests/stances_tests/stances_tests.cpp \
@@ -1610,6 +1612,7 @@ HEADERS = \
 	src/code/live/watch/watch.h \
 	src/code/loader/host/host.h \
 	src/code/loader/load/load.h \
+	src/code/loader/splitting/splitting.h \
 	src/code/reflect/constants/constants.h \
 	src/code/reflect/declarations/declarations.h \
 	src/code/reflect/emit/emit.h \
@@ -2571,6 +2574,7 @@ HEADERS = \
 	src/tests/specializing_tests/specializing_tests.h \
 	src/tests/spectrum_tests/spectrum_tests.h \
 	src/tests/speech_tests/speech_tests.h \
+	src/tests/splitting_tests/splitting_tests.h \
 	src/tests/sprites_tests/sprites_tests.h \
 	src/tests/squeezing_tests/squeezing_tests.h \
 	src/tests/stances_tests/stances_tests.h \

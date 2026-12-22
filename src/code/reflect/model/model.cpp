@@ -599,6 +599,11 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 			}
 
+			stock::writer unsplit;
+
+			if ( made.parallel && !model_splits ( out, made, unsplit ) )
+				fail ( one.file, one.line, one.column, made.name.get ( ), unsplit.get ( ), nullptr );
+
 			out.systems.push ( stock::move ( made ) );
 
 		}
@@ -713,8 +718,78 @@ void code::model_read_block ( const declaration& one, const declared_unit& unit,
 
 }
 
-void code::model_builtins ( model& into ) {
+bool code::model_splits ( const model& in, const model_system& of, stock::writer& why ) {
 
+	const model_parameter* first = nullptr;
+
+	if ( of.when == model_phase::DRAW ) {
+
+		why.add ( " draws in order, so it cannot be split across cores" );
+
+		return false;
+
+	}
+
+	for ( const model_parameter& given : of.parameters ) {
+
+		bool ordered = given.kind == parameter_kind::SOUNDS || given.kind == parameter_kind::ONLINE || given.kind == parameter_kind::SEATS || given.kind == parameter_kind::REPLAY || given.kind == parameter_kind::UI;
+
+		if ( ordered || given.kind == parameter_kind::RESOURCE_WRITE ) {
+
+			why.add ( " is split across cores, so it cannot " ).add ( ordered ? "use " : "write " ).add ( ordered ? given.type_text : in.types [ given.type ].name );
+
+			return false;
+
+		}
+
+		if ( given.kind == parameter_kind::QUERY && !first )
+			first = &given;
+
+	}
+
+	if ( !first ) {
+
+		why.add ( " has no query to split across cores" );
+
+		return false;
+
+	}
+
+	for ( const model_parameter& given : of.parameters ) {
+
+		if ( &given == first )
+			continue;
+
+		for ( const model_term& term : given.terms ) {
+
+			if ( given.kind == parameter_kind::QUERY && term.write ) {
+
+				why.add ( " is split by its first query, so the others only read, but one writes " ).add ( in.types [ term.type ].name );
+
+				return false;
+
+			}
+
+			for ( const model_term& own : first->terms ) {
+
+				if ( own.type != term.type || !own.write )
+					continue;
+
+				why.add ( " is split across cores, so what it writes cannot be read from other entities: " ).add ( in.types [ term.type ].name );
+
+				return false;
+
+			}
+
+		}
+
+	}
+
+	return true;
+
+}
+
+void code::model_builtins ( model& into ) {
 	stock::list < int32_t > placed;
 
 	for ( int32_t t = 0; t < world::listing_count; t++ ) {

@@ -628,6 +628,9 @@
     <Filter Include="src\code\loader\load">
       <UniqueIdentifier>{57FF0D15-4DB4-6DC6-D263-0455BD5247B7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\loader\splitting">
+      <UniqueIdentifier>{255DD993-3B27-9981-495E-37B903C7BCF7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\reflect">
       <UniqueIdentifier>{68372A49-23CB-3581-29B8-9B5656B5755F}</UniqueIdentifier>
     </Filter>
@@ -3790,6 +3793,9 @@
     <Filter Include="src\tests\speech_tests">
       <UniqueIdentifier>{54EC4900-5F5A-56C3-E8FC-1C96B282DE12}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\splitting_tests">
+      <UniqueIdentifier>{A6C46134-08CB-1D97-8AB0-30067A50DF4E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\sprites_tests">
       <UniqueIdentifier>{2471F326-A05D-ADE1-14A9-1C912C75986E}</UniqueIdentifier>
     </Filter>
@@ -5219,6 +5225,9 @@
     </ClCompile>
     <ClCompile Include="src\code\loader\load\load.cpp">
       <Filter>src\code\loader\load</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\loader\splitting\splitting.cpp">
+      <Filter>src\code\loader\splitting</Filter>
     </ClCompile>
     <ClCompile Include="src\code\reflect\constants\constants.cpp">
       <Filter>src\code\reflect\constants</Filter>
@@ -7947,6 +7956,9 @@
     <ClCompile Include="src\tests\speech_tests\speech_tests.cpp">
       <Filter>src\tests\speech_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\splitting_tests\splitting_tests.cpp">
+      <Filter>src\tests\splitting_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp">
       <Filter>src\tests\sprites_tests</Filter>
     </ClCompile>
@@ -9310,6 +9322,9 @@
     </ClInclude>
     <ClInclude Include="src\code\loader\load\load.h">
       <Filter>src\code\loader\load</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\loader\splitting\splitting.h">
+      <Filter>src\code\loader\splitting</Filter>
     </ClInclude>
     <ClInclude Include="src\code\reflect\constants\constants.h">
       <Filter>src\code\reflect\constants</Filter>
@@ -12154,6 +12169,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\speech_tests\speech_tests.h">
       <Filter>src\tests\speech_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\splitting_tests\splitting_tests.h">
+      <Filter>src\tests\splitting_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h">
       <Filter>src\tests\sprites_tests</Filter>

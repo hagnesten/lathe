@@ -8,6 +8,8 @@
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/codecs/hashing/hashing.h"
+#include "stock/numbers/random/random.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 
@@ -233,6 +235,7 @@ int32_t code::module_system_add ( lathe::registry* into, const lathe::system_inf
 	made->name = stock::text ( info->name );
 	made->run = info->run;
 	made->host = host;
+	made->split.on = info->parallel && info->query_count > 0;
 
 	for ( int32_t q = 0; q < info->query_count; q++ ) {
 
@@ -342,7 +345,11 @@ void code::module_system_run ( world::system_context& context ) {
 	at.calls = &owner->host->calls;
 	at.self = &bridge;
 	at.position = context.position;
-	owner->run ( at );
+
+	if ( owner->split.on )
+		splitting_run ( context );
+	else
+		owner->run ( at );
 
 	for ( world::query& query : owner->queries )
 		world::query_finish ( *context.in, query );
@@ -360,16 +367,28 @@ bool code::module_chunk_next ( lathe::context* at, int32_t query, int32_t* walk,
 	world::query_walk place;
 	world::query_chunk chunk;
 
-	place.table_at = walk [ 0 ];
-	place.chunk_at = walk [ 1 ];
+	if ( bridge->block != SPLITTING_NONE && query == 0 ) {
 
-	bool found = world::query_next ( *bridge->system->in, asked, place, chunk );
+		if ( walk [ 0 ] != 0 )
+			return false;
 
-	walk [ 0 ] = place.table_at;
-	walk [ 1 ] = place.chunk_at;
+		chunk = bridge->owner->split.blocks [ bridge->block ];
+		walk [ 0 ] = 1;
 
-	if ( !found )
-		return false;
+	} else {
+
+		place.table_at = walk [ 0 ];
+		place.chunk_at = walk [ 1 ];
+
+		bool found = world::query_next ( *bridge->system->in, asked, place, chunk );
+
+		walk [ 0 ] = place.table_at;
+		walk [ 1 ] = place.chunk_at;
+
+		if ( !found )
+			return false;
+
+	}
 
 	*out = lathe::chunk_view ( );
 	out->count = chunk.count;
@@ -472,6 +491,9 @@ void code::module_random_start ( lathe::context* at, const lathe::entity* one, l
 		return;
 
 	stock::random_state made = world::stream_start ( *bridge->system->in, bridge->owner->name, module_entity ( *one ) );
+
+	if ( bridge->block > 0 && !module_entity ( *one ).valid ( ) )
+		made = stock::random_seeded ( stock::hash_fold ( made.state, static_cast < uint64_t > ( bridge->block ) ), made.increment >> 1 );
 
 	out->state = made.state;
 	out->increment = made.increment;

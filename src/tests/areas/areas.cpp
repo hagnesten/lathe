@@ -263,6 +263,7 @@
 #include "tests/specializing_tests/specializing_tests.h"
 #include "tests/spectrum_tests/spectrum_tests.h"
 #include "tests/speech_tests/speech_tests.h"
+#include "tests/splitting_tests/splitting_tests.h"
 #include "tests/sprites_tests/sprites_tests.h"
 #include "tests/squeezing_tests/squeezing_tests.h"
 #include "tests/stances_tests/stances_tests.h"
@@ -587,6 +588,7 @@ void tests::areas_add ( suite& into ) {
 	specializing_tests ( into );
 	spectrum_tests ( into );
 	speech_tests ( into );
+	splitting_tests ( into );
 	sprites_tests ( into );
 	squeezing_tests ( into );
 	stances_tests ( into );

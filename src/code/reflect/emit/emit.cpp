@@ -325,6 +325,9 @@ void code::emit_system ( const model& of, int32_t index, stock::writer& out ) {
 	if ( one.ahead )
 		out.add ( "\t\tinfo.ahead = true;\n" );
 
+	if ( one.parallel )
+		out.add ( "\t\tinfo.parallel = true;\n" );
+
 	out.add ( "\t\tfine = fine && calls->system_add ( into, &info ) >= 0;\n\n\t}\n\n" );
 
 }

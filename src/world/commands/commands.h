@@ -76,6 +76,8 @@ namespace world {
 
 	void commands_apply ( world& in, command_list* const* lists, int32_t count );
 
+	void commands_join ( command_list& into, command_list& from );
+
 	void commands_clear ( command_list& list );
 
 }

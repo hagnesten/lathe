@@ -198,8 +198,34 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 
 }
 
-void world::commands_clear ( command_list& list ) {
+void world::commands_join ( command_list& into, command_list& from ) {
 
+	int32_t data = into.data.count ( );
+	int32_t types = into.types.count ( );
+
+	for ( const command& one : from.commands ) {
+
+		command moved = one;
+
+		moved.data_from += data;
+		moved.types_from += types;
+		moved.sequence = into.commands.count ( );
+
+		if ( commands_fresh ( moved.target ) )
+			moved.target.index += into.fresh;
+
+		into.commands.push ( moved );
+
+	}
+
+	into.data.add ( from.data.data ( ), from.data.count ( ) );
+	into.types.add ( from.types.data ( ), from.types.count ( ) );
+	into.fresh += from.fresh;
+	commands_clear ( from );
+
+}
+
+void world::commands_clear ( command_list& list ) {
 	list.commands.clear ( );
 	list.data.clear ( );
 	list.types.clear ( );

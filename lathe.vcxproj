@@ -213,6 +213,7 @@
     <ClCompile Include="src\code\live\watch\watch.cpp" />
     <ClCompile Include="src\code\loader\host\host.cpp" />
     <ClCompile Include="src\code\loader\load\load.cpp" />
+    <ClCompile Include="src\code\loader\splitting\splitting.cpp" />
     <ClCompile Include="src\code\reflect\constants\constants.cpp" />
     <ClCompile Include="src\code\reflect\declarations\declarations.cpp" />
     <ClCompile Include="src\code\reflect\emit\emit.cpp" />
@@ -1122,6 +1123,7 @@
     <ClCompile Include="src\tests\specializing_tests\specializing_tests.cpp" />
     <ClCompile Include="src\tests\spectrum_tests\spectrum_tests.cpp" />
     <ClCompile Include="src\tests\speech_tests\speech_tests.cpp" />
+    <ClCompile Include="src\tests\splitting_tests\splitting_tests.cpp" />
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp" />
     <ClCompile Include="src\tests\squeezing_tests\squeezing_tests.cpp" />
     <ClCompile Include="src\tests\stances_tests\stances_tests.cpp" />
@@ -1578,6 +1580,7 @@
     <ClInclude Include="src\code\live\watch\watch.h" />
     <ClInclude Include="src\code\loader\host\host.h" />
     <ClInclude Include="src\code\loader\load\load.h" />
+    <ClInclude Include="src\code\loader\splitting\splitting.h" />
     <ClInclude Include="src\code\reflect\constants\constants.h" />
     <ClInclude Include="src\code\reflect\declarations\declarations.h" />
     <ClInclude Include="src\code\reflect\emit\emit.h" />
@@ -2526,6 +2529,7 @@
     <ClInclude Include="src\tests\specializing_tests\specializing_tests.h" />
     <ClInclude Include="src\tests\spectrum_tests\spectrum_tests.h" />
     <ClInclude Include="src\tests\speech_tests\speech_tests.h" />
+    <ClInclude Include="src\tests\splitting_tests\splitting_tests.h" />
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h" />
     <ClInclude Include="src\tests\squeezing_tests\squeezing_tests.h" />
     <ClInclude Include="src\tests\stances_tests\stances_tests.h" />

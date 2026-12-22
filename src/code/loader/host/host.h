@@ -6,6 +6,7 @@
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
 #include "world/queries/queries.h"
+#include "code/loader/splitting/splitting.h"
 #include "sdk/lathe/lathe.h"
 #include "graphics/lighting/lighting.h"
 
@@ -36,6 +37,7 @@ namespace code {
 		stock::list < world::query > queries;
 		int32_t index = -1;
 		module_host* host = nullptr;
+		module_split split;
 
 	};
 
@@ -157,6 +159,7 @@ namespace code {
 
 		world::system_context* system = nullptr;
 		module_system* owner = nullptr;
+		int32_t block = SPLITTING_NONE;
 
 	};
 
