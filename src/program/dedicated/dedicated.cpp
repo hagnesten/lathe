@@ -43,7 +43,7 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 
 	if ( !option_value ( arguments, "--project" ) ) {
 
-		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--record file] [--share] [--relay address] [--ticks n]" ) );
+		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--record file] [--share] [--list name] [--details text] [--relay address] [--ticks n]" ) );
 
 		return 1;
 
@@ -142,7 +142,11 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 	if ( match::hosted_open ( *made, game, net::sim_settings ( ), &at, nullptr, why ) ) {
 
 		play::game_tape tape;
-		bool shared = !option_given ( arguments, "--share" ) || match::hosted_share ( *made, game.rules, os::clock_now ( ), why );
+		const char* listed = option_value ( arguments, "--list" );
+		bool shared = ( !listed && !option_given ( arguments, "--share" ) ) || match::hosted_share ( *made, game.rules, os::clock_now ( ), why );
+
+		made->listed = stock::text ( listed );
+		made->details = stock::text ( option_value ( arguments, "--details" ) );
 
 		if ( !shared )
 			dedicated_fail ( "the game was not shared", why );

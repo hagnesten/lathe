@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 8u
+#define LATHE_SDK_VERSION 9u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -1407,6 +1407,15 @@ namespace lathe {
 
 	};
 
+	enum lobby_state : uint32_t {
+
+		LOBBY_CLOSED = 0,
+		LOBBY_LOOKING = 1,
+		LOBBY_LISTED = 2,
+		LOBBY_FAILED = 3
+
+	};
+
 	struct network {
 
 		int32_t slot = -1;
@@ -1425,6 +1434,7 @@ namespace lathe {
 		int64_t level_files = 0;
 		int64_t level_bytes = 0;
 		int64_t level_got = 0;
+		uint32_t lobby = LOBBY_CLOSED;
 
 	};
 
@@ -1563,7 +1573,9 @@ namespace lathe {
 		STEADY,
 		METER,
 		FETCH,
-		SHARE
+		SHARE,
+		LIST,
+		BROWSE
 
 	};
 
@@ -1577,6 +1589,20 @@ namespace lathe {
 		int32_t delay = 0;
 		bool shown = false;
 		const char* level = nullptr;
+		const char* name = nullptr;
+		const char* details = nullptr;
+
+	};
+
+	struct listing {
+
+		const char* code = "";
+		const char* name = "";
+		const char* details = "";
+		const char* level = "";
+		int32_t players = 0;
+		int32_t most = 0;
+		bool locked = false;
 
 	};
 
@@ -1845,6 +1871,7 @@ namespace lathe {
 		const char* ( *asset_path ) ( context* at, uint64_t key ) = nullptr;
 		bool ( *ray_cast_parts ) ( context* at, const part_ray* ray, part_hit* out ) = nullptr;
 		const char* ( *online_code ) ( context* at ) = nullptr;
+		int32_t ( *online_listings ) ( context* at, const listing** out ) = nullptr;
 
 	};
 
@@ -2602,6 +2629,33 @@ namespace lathe {
 		const char* code ( ) const {
 
 			return at->calls->online_code ? at->calls->online_code ( at ) : "";
+
+		}
+
+		void list ( const char* name, const char* details = nullptr ) const {
+
+			online_request made;
+
+			made.act = online_act::LIST;
+			made.name = name;
+			made.details = details;
+			ask ( made );
+
+		}
+
+		void browse ( bool shown = true ) const {
+
+			online_request made;
+
+			made.act = online_act::BROWSE;
+			made.shown = shown;
+			ask ( made );
+
+		}
+
+		int32_t listings ( const listing** out ) const {
+
+			return at->calls->online_listings ? at->calls->online_listings ( at, out ) : 0;
 
 		}
 

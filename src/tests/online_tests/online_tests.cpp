@@ -310,6 +310,12 @@ void tests::a_shared_game_is_joined_by_its_code ( check& report ) {
 	host.game.game.rules.relay = os::address_print ( post.address );
 	guest.game.game.rules.relay = host.game.game.rules.relay;
 	match::online_hear ( &host.game, asking );
+	asking.act = lathe::online_act::LIST;
+	asking.name = "Friday night";
+	match::online_hear ( &host.game, asking );
+	asking.act = lathe::online_act::BROWSE;
+	asking.shown = true;
+	match::online_hear ( &guest.game, asking );
 	host.ask ( lathe::online_act::HOST, stock::text ( ), nullptr );
 	play ( 100 );
 
@@ -321,7 +327,15 @@ void tests::a_shared_game_is_joined_by_its_code ( check& report ) {
 	guest.ask ( lathe::online_act::JOIN, stock::text ( "2222-2222" ), nullptr );
 	play ( 100 );
 	report.expect ( !guest.game.player && guest.ended ( ) == lathe::NETWORK_END_CODE, "a code nobody has leads nowhere, and the player is told so" );
-	guest.ask ( lathe::online_act::JOIN, code, nullptr );
+	play ( 1500 );
+
+	const lathe::listing* listed = nullptr;
+	int32_t shown = match::online_listings ( &guest.game, &listed );
+
+	if ( !report.expect ( shown == 1 && stock::text ( listed [ 0 ].name ) == stock::text ( "Friday night" ) && listed [ 0 ].players == 1 && listed [ 0 ].most == 16 && !listed [ 0 ].locked, "the player finds the game in the list, with one of its 16 places taken" ) )
+		return;
+
+	guest.ask ( lathe::online_act::JOIN, stock::text ( listed [ 0 ].code ), nullptr );
 	play ( 400 );
 	report.expect ( guest.game.playing && net::server_side_clients ( host.game.served->server ) == 2, guest.game.problem.empty ( ) ? "the right one leads into the game" : guest.game.problem.get ( ) );
 	host.ask ( lathe::online_act::LEAVE, stock::text ( ), nullptr );

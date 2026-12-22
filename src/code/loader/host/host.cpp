@@ -58,6 +58,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.random_start = module_random_start;
 	host.calls.online_ask = module_online_ask;
 	host.calls.online_code = module_online_code;
+	host.calls.online_listings = module_online_listings;
 	host.calls.seat_ask = module_seat_ask;
 	host.calls.replay_mark = module_replay_mark;
 	host.calls.asset_find = module_asset_find;
@@ -581,6 +582,14 @@ const char* code::module_online_code ( lathe::context* at ) {
 	module_output* out = module_output_of ( at );
 
 	return out && out->online_code ? out->online_code ( out->party ) : "";
+
+}
+
+int32_t code::module_online_listings ( lathe::context* at, const lathe::listing** out ) {
+
+	module_output* output = module_output_of ( at );
+
+	return output && output->online_listings ? output->online_listings ( output->party, out ) : 0;
 
 }
 

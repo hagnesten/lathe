@@ -339,7 +339,7 @@ The Settings view's project page has them under Network, `project_set field=... 
 A dedicated server runs a project's game with no window:
 
 ```
-lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--record file] [--share] [--relay address] [--ticks n] [--scene file]
+lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--record file] [--share] [--list name] [--details text] [--relay address] [--ticks n] [--scene file]
 ```
 
 It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players, the size of its last snapshot and how much of its time the ticks take; past 100% it cannot keep its tick rate.
@@ -374,6 +374,8 @@ void game::party ( lathe::ui out, lathe::online party, const lathe::network& net
 | `steady ( milliseconds )` | Draws the other players that far behind the newest snapshot, for a player who wants smoother play over a bad connection, held between the project's `drawn_behind` and `drawn_behind_most`. 0, which it starts with, goes by the connection. It lasts until the program ends; keep the player's choice with the game's other settings |
 | `share ( )` | Asks the project's [relay](#sharing-a-game-by-a-code) for a code that others join the hosted game with |
 | `code ( )` | That code, such as `KWPT-93XH`, or an empty text until there is one |
+| `list ( name, details )` | Shares the hosted game and puts it in the relay's [list](#sharing-a-game-by-a-code) |
+| `browse ( shown )`, `listings ( games )` | Asks for that list, and points at the games in it and returns how many there are |
 | `meter ( shown )` | Shows or hides the [connection meter](#the-connection-meter) |
 | `leave ( )` | Leaves the game. Whoever hosts it ends it for everyone, unless the project lets [another player go on](#when-the-host-leaves) |
 
@@ -411,14 +413,29 @@ party.share ( );
 
 `party.code ( )` is a code of eight letters and digits a moment later, and `party.join ( "KWPT-93XH" )` joins with it. Small letters and a missing dash are fine. A dedicated server started with `--share` prints its code.
 
+A shared game can also be put in a list that every player of the game sees. The host names it, and the others browse:
+
+```cpp
+party.list ( "Friday night", "bombs, first to 13" );
+```
+
+```cpp
+party.browse ( );
+
+const lathe::listing* games = nullptr;
+int32_t count = party.listings ( &games );
+```
+
+A `listing` has the game's `code` to join with, its `name`, `details`, `level`, `players`, `most` and `locked`, which is set when it asks for a password. `network.lobby` is `LOBBY_LOOKING` until the first answer, then `LOBBY_LISTED`, or `LOBBY_FAILED` when the relay gave none; the console has the reason. The list is asked for again every 5 seconds until `browse ( false )` or an online game begins, and what `listings` returns is good for that frame. Only games whose networked components are the same as the player's own are listed, so none is shown that would turn the player away as another version. `list` shares the game by itself, may be called again to change the words, and takes it off the list with an empty name. A name holds 32 bytes, details and level 64. A dedicated server is listed with `--list name` and `--details text`.
+
 - **The way.** Players talk through the relay at first, and both sides try each other's addresses at the same time, which most routers let through. When that works they go on without the relay. When that way has been silent for 3 seconds they go back to the relay; what was sent straight in those seconds is lost and sent again as any lost packet is.
 - **Addresses.** To go straight, players have to learn each other's addresses. With `relay_only` at 1 the relay tells nobody any address and carries everything.
 - **What the relay sees.** Packets are encrypted between the players, and the relay does not have the keys. It knows the code and could pretend to be the host, so set a password for a game that must keep strangers out: [the proof](#passwords) fails when someone sits in between.
-- **Limits.** `--games` is how many games it leads to at once, 8 from one address; `--guests` the players in each; `--rate` the kilobytes a second it carries for one game. After ten wrong codes in a minute an address is refused until the minute is over.
+- **Limits.** `--games` is how many games it leads to at once, 8 from one address; `--guests` the players in each; `--rate` the kilobytes a second it carries for one game. After ten wrong codes or 600 requests for the list in a minute an address is refused until the minute is over.
 - **When the relay stops.** Players who go straight go on. When it starts again the host asks for the same code and gets it.
 - **When the host leaves.** With `hand_over`, the next host is joined at its address, so it works for players who can reach each other.
 
-The code is in `src/net/relay`. The tests are `players_meet_by_a_code_and_then_talk_straight` and the others in `relay_tests`, and `a_shared_game_is_joined_by_its_code`.
+The code is in `src/net/relay`. The tests are `players_meet_by_a_code_and_then_talk_straight`, `shared_games_are_found_by_those_who_can_play_them` and the others in `relay_tests`, and `a_shared_game_is_joined_by_its_code`.
 
 ### The connection meter
 

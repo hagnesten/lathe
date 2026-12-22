@@ -3,6 +3,7 @@
 #include "tests/suite/suite.h"
 #include "net/relay/rooms/rooms.h"
 #include "net/relay/routes/routes.h"
+#include "net/relay/lobby/lobby.h"
 #include "net/transport/endpoint/endpoint.h"
 
 #define RELAY_TEST_STEP 20000000ll
@@ -30,6 +31,15 @@ namespace tests {
 		bool open = true;
 		int64_t now = RELAY_TEST_START;
 		stock::list < uint8_t > got [ 2 ];
+
+	};
+
+	struct relay_board {
+
+		net::relay relay;
+		net::net_wire post;
+		net::lobby seen;
+		int64_t now = RELAY_TEST_START;
 
 	};
 
@@ -68,6 +78,10 @@ namespace tests {
 	void a_relay_keeps_to_its_limits ( check& report );
 
 	void a_relay_answers_strangers_with_no_more_than_they_sent ( check& report );
+
+	void relay_board_play ( relay_board& board, double seconds );
+
+	void shared_games_are_found_by_those_who_can_play_them ( check& report );
 
 	void damaged_notes_are_refused ( check& report );
 

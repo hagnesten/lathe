@@ -11,6 +11,7 @@
 #include "match/metering/metering.h"
 #include "match/levels/levels.h"
 #include "net/sessions/fetching/fetching.h"
+#include "net/relay/lobby/lobby.h"
 
 #define ONLINE_HEIR_WAIT 3000000000ll
 
@@ -50,6 +51,11 @@ namespace match {
 		bool metered = false;
 		bool shared = false;
 		stock::text code;
+		stock::text listed;
+		stock::text details;
+		bool browsing = false;
+		net::lobby lobby;
+		stock::list < lathe::listing > listings;
 		int64_t give_up = 0;
 		int64_t tried_at = 0;
 		bool playing = false;
@@ -72,6 +78,10 @@ namespace match {
 	void online_hear ( void* given, const lathe::online_request& one );
 
 	const char* online_code ( void* given );
+
+	int32_t online_listings ( void* given, const lathe::listing** out );
+
+	void online_browse ( online& of, int64_t now );
 
 	void online_share ( online& of, int64_t now );
 

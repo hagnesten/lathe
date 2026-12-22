@@ -1,4 +1,5 @@
 #include "net/relay/rooms/rooms.h"
+#include "net/relay/listing/listing.h"
 #include "net/transport/packets/packets.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/math/scalar/scalar.h"
@@ -106,7 +107,7 @@ net::relay_tries* net::rooms_tries ( relay& of, const os::net_address& from, int
 	if ( of.tries.count ( ) >= ROOMS_SOURCES_MOST )
 		return nullptr;
 
-	of.tries.push ( { source, 0, now } );
+	of.tries.push ( { source, 0, 0, now } );
 
 	return &of.tries.back ( );
 
@@ -287,41 +288,58 @@ net::note_refusal net::rooms_seat ( relay& of, const note& asked, const os::net_
 
 }
 
-void net::rooms_ask ( relay& of, const note& asked, const os::net_address& from, int64_t now, stock::list < relay_sent >& out ) {
+bool net::rooms_proven ( relay& of, const note& asked, const os::net_address& from, int64_t now, stock::list < relay_sent >& out ) {
+
+	if ( handshake_token_fine ( of.secret, from, asked.salt, now, asked.check ) )
+		return true;
 
 	note answer;
 
+	answer.kind = note_kind::CHECK;
 	answer.salt = asked.salt;
+	handshake_token ( of.secret, from, asked.salt, now / HANDSHAKE_WINDOW, answer.check );
+	rooms_put ( answer, from, out );
 
-	if ( !handshake_token_fine ( of.secret, from, asked.salt, now, asked.check ) ) {
+	return false;
 
-		answer.kind = note_kind::CHECK;
-		handshake_token ( of.secret, from, asked.salt, now / HANDSHAKE_WINDOW, answer.check );
-		rooms_put ( answer, from, out );
+}
 
-		return;
+void net::rooms_refuse ( relay& of, const note& asked, note_refusal why, const os::net_address& from, stock::list < relay_sent >& out ) {
 
-	}
+	note answer;
+
+	answer.kind = note_kind::REFUSED;
+	answer.salt = asked.salt;
+	answer.refusal = why;
+	of.counters.refused++;
+	rooms_put ( answer, from, out );
+
+}
+
+void net::rooms_ask ( relay& of, const note& asked, const os::net_address& from, int64_t now, stock::list < relay_sent >& out ) {
 
 	relay_spot at;
 
-	answer.refusal = rooms_seat ( of, asked, from, now, at );
+	if ( !rooms_proven ( of, asked, from, now, out ) )
+		return;
 
-	if ( answer.refusal != note_refusal::NONE ) {
+	note_refusal refused = rooms_seat ( of, asked, from, now, at );
 
-		answer.kind = note_kind::REFUSED;
-		of.counters.refused++;
-		rooms_put ( answer, from, out );
+	if ( refused != note_refusal::NONE ) {
+
+		rooms_refuse ( of, asked, refused, from, out );
 
 		return;
 
 	}
 
+	note answer;
 	relay_room& room = of.rooms [ at.room ];
 	relay_seat& seat = room.seats [ at.seat ];
 
 	seat.heard = now;
 	answer.kind = note_kind::SEATED;
+	answer.salt = asked.salt;
 	answer.number = static_cast < uint16_t > ( at.seat );
 	stock::bytes_copy ( answer.pass, seat.pass, NOTES_SECRET_BYTES );
 	stock::bytes_copy ( answer.pair, seat.pair, NOTES_SECRET_BYTES );
@@ -412,11 +430,19 @@ void net::rooms_take ( relay& of, const uint8_t* bytes, int32_t size, const os::
 
 	}
 
+	if ( given.kind == note_kind::LOOK ) {
+
+		listing_look ( of, given, from, now, out );
+
+		return;
+
+	}
+
 	const relay_spot* known = of.spots.find ( { from } );
 	relay_spot at = known ? *known : relay_spot ( );
 	bool mine = known && of.rooms [ at.room ].seats [ at.seat ].salt == given.salt;
 
-	if ( given.kind == note_kind::KEEP ) {
+	if ( given.kind == note_kind::KEEP || given.kind == note_kind::CARD ) {
 
 		note answer;
 
@@ -426,6 +452,9 @@ void net::rooms_take ( relay& of, const uint8_t* bytes, int32_t size, const os::
 
 		if ( mine )
 			of.rooms [ at.room ].seats [ at.seat ].heard = now;
+
+		if ( mine && at.seat == ROOMS_HOST )
+			listing_keep ( of.rooms [ at.room ], given );
 
 		return;
 

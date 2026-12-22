@@ -9,6 +9,7 @@
 #define ROUTES_ASK_EVERY 250000000ll
 #define ROUTES_ASK_MOST 5000000000ll
 #define ROUTES_KEEP_EVERY 5000000000ll
+#define ROUTES_CARD_EVERY 1000000000ll
 #define ROUTES_QUIET_MOST 12000000000ll
 #define ROUTES_PROBE_EVERY 250000000ll
 #define ROUTES_PROBE_FOR 5000000000ll
@@ -57,6 +58,10 @@ namespace net {
 		int64_t now = 0;
 		int64_t started = 0;
 		int64_t asked = 0;
+		bool listed = false;
+		bool card_new = false;
+		uint64_t game = 0;
+		relay_card card;
 		int64_t kept = 0;
 		int64_t heard = 0;
 		stock::list < route_peer > peers;
@@ -68,6 +73,8 @@ namespace net {
 	void routes_host ( route& of, const os::net_address& relay, bool hidden, uint64_t salt, int64_t now );
 
 	bool routes_join ( route& of, const os::net_address& relay, const char* code, uint64_t salt, int64_t now );
+
+	void routes_list ( route& of, uint64_t game, const relay_card& card );
 
 	void routes_ask ( route& of, uint64_t salt, int64_t now );
 

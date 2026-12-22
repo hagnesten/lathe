@@ -1,5 +1,13 @@
 #include "net/relay/notes/notes.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/utf/utf.h"
 #include "stock/strings/writer/writer.h"
+
+bool net::relay_card::operator == ( const relay_card& other ) const {
+
+	return stock::bytes_equal ( code, other.code, NOTES_CODE_LETTERS ) && players == other.players && most == other.most && locked == other.locked && name == other.name && details == other.details && level == other.level;
+
+}
 
 bool net::notes_is ( const uint8_t* bytes, int32_t size ) {
 
@@ -102,6 +110,28 @@ void net::notes_body_write ( stock::pack_writer& out, const note& made ) {
 			out.u16 ( made.number );
 			break;
 
+		case note_kind::CARD:
+			out.u64 ( made.game );
+			notes_card_write ( out, made.cards [ 0 ] );
+			break;
+
+		case note_kind::LOOK:
+			out.u32 ( made.version );
+			out.raw ( made.check, NOTES_SECRET_BYTES );
+			out.u64 ( made.game );
+			out.u16 ( made.first );
+			break;
+
+		case note_kind::LISTED:
+			out.u16 ( made.first );
+			out.u16 ( made.number );
+			out.u8 ( static_cast < uint8_t > ( made.cards.count ( ) ) );
+
+			for ( const relay_card& one : made.cards )
+				notes_card_write ( out, one );
+
+			break;
+
 		default:
 			break;
 
@@ -186,10 +216,99 @@ void net::notes_body_read ( stock::pack_reader& in, note& out ) {
 			out.number = in.u16 ( );
 			break;
 
+		case note_kind::CARD:
+			out.game = in.u64 ( );
+			out.cards.resize ( 1 );
+			notes_card_read ( in, out.cards [ 0 ] );
+			break;
+
+		case note_kind::LOOK:
+			out.version = in.u32 ( );
+			in.raw ( out.check, NOTES_SECRET_BYTES );
+			out.game = in.u64 ( );
+			out.first = in.u16 ( );
+			break;
+
+		case note_kind::LISTED: {
+
+			out.first = in.u16 ( );
+			out.number = in.u16 ( );
+
+			int32_t count = in.u8 ( );
+
+			in.failed = in.failed || count > NOTES_CARDS_MOST;
+
+			for ( int32_t i = 0; i < count && !in.failed; i++ )
+				notes_card_read ( in, out.cards.emplace ( ) );
+
+			break;
+
+		}
+
 		default:
 			break;
 
 	}
+
+}
+
+void net::notes_card_write ( stock::pack_writer& out, const relay_card& card ) {
+
+	out.raw ( card.code, NOTES_CODE_LETTERS );
+	out.u16 ( card.players );
+	out.u16 ( card.most );
+	out.u8 ( card.locked ? 1 : 0 );
+	notes_text_write ( out, card.name, NOTES_NAME_MOST );
+	notes_text_write ( out, card.details, NOTES_LINE_MOST );
+	notes_text_write ( out, card.level, NOTES_LINE_MOST );
+
+}
+
+void net::notes_card_read ( stock::pack_reader& in, relay_card& out ) {
+
+	in.raw ( out.code, NOTES_CODE_LETTERS );
+	out.players = in.u16 ( );
+	out.most = in.u16 ( );
+
+	uint8_t locked = in.u8 ( );
+
+	out.locked = locked == 1;
+	in.failed = in.failed || locked > 1;
+	notes_text_read ( in, out.name, NOTES_NAME_MOST );
+	notes_text_read ( in, out.details, NOTES_LINE_MOST );
+	notes_text_read ( in, out.level, NOTES_LINE_MOST );
+
+}
+
+void net::notes_text_write ( stock::pack_writer& out, const stock::text& given, int32_t most ) {
+
+	int32_t size = given.size ( );
+
+	if ( size > most )
+		for ( size = most; size > 0 && ( given.get ( ) [ size ] & 0xC0 ) == 0x80; size-- );
+
+	out.u8 ( static_cast < uint8_t > ( size ) );
+	out.raw ( given.get ( ), size );
+
+}
+
+void net::notes_text_read ( stock::pack_reader& in, stock::text& out, int32_t most ) {
+
+	char letters [ 256 ] = { };
+	int32_t size = in.u8 ( );
+
+	if ( size > most || !in.raw ( letters, size ) || !stock::utf8_valid ( letters, size ) ) {
+
+		in.failed = true;
+
+		return;
+
+	}
+
+	for ( int32_t i = 0; i < size; i++ )
+		in.failed = in.failed || ( letters [ i ] >= 0 && letters [ i ] < 32 ) || letters [ i ] == 127;
+
+	out = stock::text ( letters, size );
 
 }
 
@@ -237,6 +356,7 @@ const char* net::notes_refusal_name ( note_refusal of ) {
 		case note_refusal::TOO_MANY_TRIES: return "too many wrong codes were tried from here; wait a minute";
 		case note_refusal::ROOM_FULL: return "the game is full";
 		case note_refusal::RELAY_FULL: return "the relay has no room for another game";
+		case note_refusal::ASKED_TOO_OFTEN: return "the relay was asked too often from here; wait a minute";
 		case note_refusal::NO_ANSWER: return "the relay does not answer";
 		default: return "nothing was refused";
 

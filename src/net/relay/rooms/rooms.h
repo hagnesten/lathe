@@ -72,6 +72,9 @@ namespace net {
 		bool hidden = false;
 		char code [ NOTES_CODE_LETTERS + 1 ] = { };
 		stock::list < relay_seat > seats;
+		bool listed = false;
+		uint64_t game = 0;
+		relay_card card;
 		double allowance = 0.0;
 		int64_t filled = 0;
 
@@ -81,6 +84,7 @@ namespace net {
 
 		os::net_address from;
 		int32_t wrong = 0;
+		int32_t looks = 0;
 		int64_t since = 0;
 
 	};
@@ -114,6 +118,10 @@ namespace net {
 	void rooms_carry ( relay& of, const uint8_t* bytes, int32_t size, const os::net_address& from, int64_t now, stock::list < relay_sent >& out );
 
 	void rooms_ask ( relay& of, const note& asked, const os::net_address& from, int64_t now, stock::list < relay_sent >& out );
+
+	bool rooms_proven ( relay& of, const note& asked, const os::net_address& from, int64_t now, stock::list < relay_sent >& out );
+
+	void rooms_refuse ( relay& of, const note& asked, note_refusal why, const os::net_address& from, stock::list < relay_sent >& out );
 
 	note_refusal rooms_seat ( relay& of, const note& asked, const os::net_address& from, int64_t now, relay_spot& out );
 

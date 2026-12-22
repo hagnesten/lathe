@@ -1390,6 +1390,12 @@
     <Filter Include="src\net\relay">
       <UniqueIdentifier>{AC3DD650-7EF1-C5D4-EB51-96BE5AD12FA4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\relay\listing">
+      <UniqueIdentifier>{5C5896AA-F26D-92C4-2C88-F0DB2E1B64D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\relay\lobby">
+      <UniqueIdentifier>{B90DCE38-0295-5504-A5C6-34C0C150701E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\relay\notes">
       <UniqueIdentifier>{60D158BB-0AD1-34E9-B69B-2C70428BF60C}</UniqueIdentifier>
     </Filter>
@@ -5163,6 +5169,12 @@
     <ClCompile Include="src\net\prediction\shots\shots.cpp">
       <Filter>src\net\prediction\shots</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\relay\listing\listing.cpp">
+      <Filter>src\net\relay\listing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\relay\lobby\lobby.cpp">
+      <Filter>src\net\relay\lobby</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\relay\notes\notes.cpp">
       <Filter>src\net\relay\notes</Filter>
     </ClCompile>
@@ -8641,6 +8653,12 @@
     </ClInclude>
     <ClInclude Include="src\net\prediction\shots\shots.h">
       <Filter>src\net\prediction\shots</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\relay\listing\listing.h">
+      <Filter>src\net\relay\listing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\relay\lobby\lobby.h">
+      <Filter>src\net\relay\lobby</Filter>
     </ClInclude>
     <ClInclude Include="src\net\relay\notes\notes.h">
       <Filter>src\net\relay\notes</Filter>

@@ -1,4 +1,5 @@
 #include "tests/relay_tests/relay_tests.h"
+#include "program/relaying/relaying.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -441,6 +442,7 @@ void tests::a_relay_answers_strangers_with_no_more_than_they_sent ( check& repor
 		made.kind = static_cast < net::note_kind > ( NOTES_FIRST + stock::random_below ( luck, static_cast < uint32_t > ( net::note_kind::END ) - NOTES_FIRST ) );
 		made.salt = stock::random_next ( luck );
 		made.hosting = round % 2 == 0;
+		made.cards.resize ( 1 );
 		net::notes_write ( made, bytes );
 
 		if ( round % 3 != 0 )
@@ -454,6 +456,80 @@ void tests::a_relay_answers_strangers_with_no_more_than_they_sent ( check& repor
 
 	report.expect ( larger == 0 && several == 0, "no packet from an address that has not answered the relay's check gets more bytes than it sent, or two answers" );
 	report.expect ( net::rooms_count ( relay ) == 0 && relay.tries.empty ( ), "nor opens a game, nor takes any memory" );
+
+}
+
+void tests::relay_board_play ( relay_board& board, double seconds ) {
+
+	for ( int64_t until = board.now + static_cast < int64_t > ( seconds * 1.0e9 ); board.now < until; board.now += RELAY_TEST_STEP ) {
+
+		net::lobby_update ( board.seen, board.now );
+		program::relaying_pass ( board.relay, board.post, board.now );
+
+	}
+
+}
+
+void tests::shared_games_are_found_by_those_who_can_play_them ( check& report ) {
+
+	relay_board board;
+	net::relay_settings settings;
+	net::note asked;
+	net::note card;
+	os::socket_error failed = os::socket_error::NONE;
+	stock::text why;
+	char codes [ 9 ] [ NOTES_CODE_LETTERS + 1 ] = { };
+
+	relay_luck = stock::random_seeded ( 84, 1 );
+	settings.entropy = relay_entropy;
+	settings.rooms_most = 40;
+
+	if ( !report.expect ( net::rooms_start ( board.relay, settings, why ) && net::wire_open_socket ( board.post, os::address_loopback ( os::address_family::V4, 0 ), failed ), "a relay opens on this computer" ) )
+		return;
+
+	asked.hosting = true;
+	card.kind = net::note_kind::CARD;
+	card.cards.resize ( 1 );
+	card.cards [ 0 ].most = 10;
+	card.cards [ 0 ].locked = true;
+	card.cards [ 0 ].details = stock::text ( "bombs, first to 13" );
+	card.cards [ 0 ].level = stock::text ( "arena/dust" );
+
+	for ( int32_t i = 0; i < 9; i++ ) {
+
+		net::note host = relay_asked ( board.relay, asked, relay_home ( i ), board.now );
+
+		stock::bytes_copy ( codes [ i ], host.code, NOTES_CODE_LETTERS );
+		card.game = i == 8 ? 6 : 5;
+		card.cards [ 0 ].players = static_cast < uint16_t > ( i );
+		card.cards [ 0 ].name = stock::writer ( ).add ( "Room " ).number ( i ).take ( );
+
+		if ( i != 3 )
+			relay_answer ( board.relay, card, relay_home ( i ), board.now );
+
+	}
+
+	net::lobby_look ( board.seen, board.post.address, 5, board.now );
+	relay_board_play ( board, 0.5 );
+
+	if ( !report.expect ( board.seen.state == net::lobby_state::LISTED && board.seen.found.count ( ) == 7, "of nine shared games a player finds the seven that asked to be listed and are of its own game, more than one packet holds" ) )
+		return;
+
+	const net::relay_card& last = board.seen.found [ 6 ];
+
+	report.expect ( stock::equal ( last.code, codes [ 7 ] ) && last.players == 7 && last.most == 10 && last.locked && last.name == stock::text ( "Room 7" ) && last.details == stock::text ( "bombs, first to 13" ) && last.level == stock::text ( "arena/dust" ), "each with its code, players, password, name, details and level" );
+	card.game = 5;
+	card.cards [ 0 ].players = 9;
+	relay_answer ( board.relay, card, relay_home ( 0 ), board.now );
+	asked.kind = net::note_kind::LEAVE;
+	relay_answer ( board.relay, asked, relay_home ( 1 ), board.now );
+	asked.kind = net::note_kind::KEEP;
+	relay_answer ( board.relay, asked, relay_home ( 2 ), board.now );
+	relay_board_play ( board, 6.0 );
+	report.expect ( board.seen.found.count ( ) == 5 && board.seen.found [ 0 ].players == 9, "five seconds later the list is new: one game has more players, one is over and one is no longer listed" );
+	net::wire_close ( board.post );
+	relay_board_play ( board, 12.0 );
+	report.expect ( board.seen.state == net::lobby_state::FAILED && board.seen.found.empty ( ) && board.seen.problem == stock::text ( net::notes_refusal_name ( net::note_refusal::NO_ANSWER ) ), "and when the relay is gone the player is told so" );
 
 }
 
@@ -485,7 +561,7 @@ void tests::damaged_notes_are_refused ( check& report ) {
 		for ( int32_t i = 1; i < size; i++ )
 			bytes [ i ] = static_cast < uint8_t > ( stock::random_next ( luck ) );
 
-		bytes [ 0 ] = static_cast < uint8_t > ( NOTES_FIRST + stock::random_below ( luck, 16 ) );
+		bytes [ 0 ] = static_cast < uint8_t > ( NOTES_FIRST + stock::random_below ( luck, 20 ) );
 		net::routes_take ( street.ways [ round / 2 % 2 ], bytes, size, from, out );
 
 	}
@@ -508,6 +584,17 @@ void tests::damaged_notes_are_refused ( check& report ) {
 		taken += net::notes_read ( bytes.data ( ), cut, back ) ? 1 : 0;
 
 	report.same ( taken, 0, "none cut short is taken" );
+	made.kind = net::note_kind::CARD;
+	made.cards.resize ( 1 );
+	made.cards [ 0 ].name = stock::text ( "a room whose name ends in \xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9" );
+	net::notes_write ( made, bytes );
+	report.expect ( net::notes_read ( bytes.data ( ), bytes.count ( ), back ) && back.cards [ 0 ].name == stock::text ( "a room whose name ends in \xC3\xA9\xC3\xA9\xC3\xA9" ), "a name over 32 bytes is cut between letters" );
+	made.cards [ 0 ].name = stock::text ( "two\nlines" );
+	net::notes_write ( made, bytes );
+	report.expect ( !net::notes_read ( bytes.data ( ), bytes.count ( ), back ), "one with a line break is refused" );
+	made.cards [ 0 ].name = stock::text ( "\xFF" );
+	net::notes_write ( made, bytes );
+	report.expect ( !net::notes_read ( bytes.data ( ), bytes.count ( ), back ), "and so is one that is not UTF-8" );
 
 }
 
@@ -521,6 +608,7 @@ void tests::relay_tests ( suite& into ) {
 	into.add ( "codes_cannot_be_guessed_quickly", codes_cannot_be_guessed_quickly );
 	into.add ( "a_relay_keeps_to_its_limits", a_relay_keeps_to_its_limits );
 	into.add ( "a_relay_answers_strangers_with_no_more_than_they_sent", a_relay_answers_strangers_with_no_more_than_they_sent );
+	into.add ( "shared_games_are_found_by_those_who_can_play_them", shared_games_are_found_by_those_who_can_play_them );
 	into.add ( "damaged_notes_are_refused", damaged_notes_are_refused );
 
 }

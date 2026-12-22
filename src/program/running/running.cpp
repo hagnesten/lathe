@@ -109,7 +109,9 @@ bool program::running_online ( ship::player_state& state, const stock::list < st
 	wish.only_here = !os::address_is_every ( at );
 	wish.level = stock::text ( option_value ( arguments, "--level" ) );
 	state.online.metered = option_given ( arguments, "--meter" );
-	state.online.shared = option_given ( arguments, "--share" );
+	state.online.listed = stock::text ( option_value ( arguments, "--list" ) );
+	state.online.details = stock::text ( option_value ( arguments, "--details" ) );
+	state.online.shared = !state.online.listed.empty ( ) || option_given ( arguments, "--share" );
 	dedicated_relay ( arguments, state.online.game.rules );
 
 	const char* port = option_value ( arguments, "--feed" );

@@ -79,6 +79,7 @@ bool match::hosted_timed_tick ( hosted& of, int64_t now ) {
 	double share = static_cast < double > ( os::clock_now ( ) - began ) / 1.0e9 / of.server.step;
 	double kept = stock::exp2 ( -of.server.step / HOSTED_LOAD_HALF );
 
+	hosted_list ( of );
 	of.server.replicas.load = static_cast < float > ( of.server.replicas.load * kept + share * ( 1.0 - kept ) );
 
 	return fine;
@@ -134,6 +135,30 @@ bool match::hosted_share ( hosted& of, const net::session_rules& rules, int64_t 
 	}
 
 	return net::endpoint_offer ( of.server.link, relay, rules.relay_only > 0.0, now, why );
+
+}
+
+void match::hosted_list ( hosted& of ) {
+
+	const net::server_settings& settings = of.server.settings;
+	net::route& through = of.server.link.wire.through;
+	net::relay_card made;
+
+	if ( of.listed.empty ( ) ) {
+
+		through.listed = false;
+
+		return;
+
+	}
+
+	made.players = static_cast < uint16_t > ( net::server_side_clients ( of.server ) );
+	made.most = static_cast < uint16_t > ( settings.players );
+	made.locked = !settings.password.empty ( );
+	made.name = of.listed;
+	made.details = of.details;
+	made.level = settings.level.name;
+	net::routes_list ( through, of.server.replicas.catalog.hash, made );
 
 }
 

@@ -15,6 +15,9 @@
 #define NOTES_CODE_LETTERS 8
 #define NOTES_CODE_FROM "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 #define NOTES_CODE_CHOICES 31
+#define NOTES_CARDS_MOST 6
+#define NOTES_NAME_MOST 32
+#define NOTES_LINE_MOST 64
 
 namespace net {
 
@@ -34,6 +37,9 @@ namespace net {
 		LEAVE,
 		PROBE,
 		PROBED,
+		CARD,
+		LOOK,
+		LISTED,
 		END
 
 	};
@@ -46,7 +52,22 @@ namespace net {
 		TOO_MANY_TRIES,
 		ROOM_FULL,
 		RELAY_FULL,
+		ASKED_TOO_OFTEN,
 		NO_ANSWER
+
+	};
+
+	struct relay_card {
+
+		char code [ NOTES_CODE_LETTERS + 1 ] = { };
+		uint16_t players = 0;
+		uint16_t most = 0;
+		bool locked = false;
+		stock::text name;
+		stock::text details;
+		stock::text level;
+
+		bool operator == ( const relay_card& other ) const;
 
 	};
 
@@ -64,6 +85,9 @@ namespace net {
 		uint16_t number = 0;
 		note_refusal refusal = note_refusal::NONE;
 		os::net_address place;
+		uint64_t game = 0;
+		uint16_t first = 0;
+		stock::list < relay_card > cards;
 
 	};
 
@@ -80,6 +104,14 @@ namespace net {
 	void notes_place_write ( stock::pack_writer& out, const os::net_address& place );
 
 	void notes_place_read ( stock::pack_reader& in, os::net_address& out );
+
+	void notes_card_write ( stock::pack_writer& out, const relay_card& card );
+
+	void notes_card_read ( stock::pack_reader& in, relay_card& out );
+
+	void notes_text_write ( stock::pack_writer& out, const stock::text& given, int32_t most );
+
+	void notes_text_read ( stock::pack_reader& in, stock::text& out, int32_t most );
 
 	bool notes_code_read ( const char* given, char* out );
 

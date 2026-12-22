@@ -28,6 +28,15 @@ bool net::routes_join ( route& of, const os::net_address& relay, const char* cod
 
 }
 
+void net::routes_list ( route& of, uint64_t game, const relay_card& card ) {
+
+	of.card_new = of.card_new || !of.listed || game != of.game || !( card == of.card );
+	of.listed = true;
+	of.game = game;
+	of.card = card;
+
+}
+
 void net::routes_ask ( route& of, uint64_t salt, int64_t now ) {
 
 	of.state = route_state::ASKING;
@@ -183,6 +192,7 @@ void net::routes_hear ( route& of, const note& given, stock::list < relay_sent >
 
 			of.state = route_state::OPEN;
 			of.seated = true;
+			of.card_new = of.listed;
 			of.refusal = note_refusal::NONE;
 			of.number = given.number;
 			stock::bytes_copy ( of.pass, given.pass, NOTES_SECRET_BYTES );
@@ -308,9 +318,12 @@ void net::routes_update ( route& of, int64_t now, stock::list < relay_sent >& ou
 	if ( of.state == route_state::OPEN && now - of.heard > ROUTES_QUIET_MOST )
 		routes_ask ( of, stock::hash_bytes ( of.pass, NOTES_SECRET_BYTES, of.salt ), now );
 
-	if ( of.state == route_state::OPEN && now - of.kept >= ROUTES_KEEP_EVERY ) {
+	if ( of.state == route_state::OPEN && now - of.kept >= ( of.card_new ? ROUTES_CARD_EVERY : ROUTES_KEEP_EVERY ) ) {
 
-		made.kind = note_kind::KEEP;
+		made.kind = of.listed ? note_kind::CARD : note_kind::KEEP;
+		made.game = of.game;
+		made.cards.push ( of.card );
+		of.card_new = false;
 		of.kept = now;
 		routes_put ( of, made, out );
 

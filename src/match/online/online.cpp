@@ -20,6 +20,7 @@ void match::online_listen ( online& of, play::play_state& play ) {
 	play.host.output.party = &of;
 	play.host.output.online_ask = online_hear;
 	play.host.output.online_code = online_code;
+	play.host.output.online_listings = online_listings;
 
 }
 
@@ -54,6 +55,27 @@ void match::online_hear ( void* given, const lathe::online_request& one ) {
 
 	}
 
+	if ( one.act == lathe::online_act::LIST ) {
+
+		of.listed = stock::text ( one.name ? one.name : "" );
+		of.details = stock::text ( one.details ? one.details : "" );
+		of.shared = of.shared || !of.listed.empty ( );
+
+		return;
+
+	}
+
+	if ( one.act == lathe::online_act::BROWSE ) {
+
+		of.browsing = one.shown;
+
+		if ( of.lobby.state == net::lobby_state::FAILED )
+			net::lobby_close ( of.lobby );
+
+		return;
+
+	}
+
 	online_wish& wish = of.wish;
 
 	wish.asked = true;
@@ -69,6 +91,68 @@ void match::online_hear ( void* given, const lathe::online_request& one ) {
 const char* match::online_code ( void* given ) {
 
 	return static_cast < online* > ( given )->code.get ( );
+
+}
+
+int32_t match::online_listings ( void* given, const lathe::listing** out ) {
+
+	const stock::list < lathe::listing >& listings = static_cast < online* > ( given )->listings;
+
+	*out = listings.data ( );
+
+	return listings.count ( );
+
+}
+
+void match::online_browse ( online& of, int64_t now ) {
+
+	bool shown = of.browsing && !of.playing && of.alone->in;
+	net::lobby_state before = of.lobby.state;
+
+	if ( !shown )
+		net::lobby_close ( of.lobby );
+
+	if ( shown && before == net::lobby_state::CLOSED ) {
+
+		net::net_catalog own;
+		os::net_address relay;
+		stock::text why;
+
+		net::catalog_build ( of.alone->in->types, own );
+
+		if ( hosted_relay ( of.game.rules, relay, why ) )
+			net::lobby_look ( of.lobby, relay, own.hash, now );
+		else
+			net::lobby_fail ( of.lobby, why.get ( ) );
+
+	}
+
+	net::lobby_update ( of.lobby, now );
+
+	if ( of.lobby.state != before ) {
+
+		if ( of.lobby.state == net::lobby_state::FAILED )
+			of.problem = of.lobby.problem;
+
+		online_tell ( of );
+
+	}
+
+	of.listings.clear ( );
+
+	for ( const net::relay_card& one : of.lobby.found ) {
+
+		lathe::listing& made = of.listings.emplace ( );
+
+		made.code = one.code;
+		made.name = one.name.get ( );
+		made.details = one.details.get ( );
+		made.level = one.level.get ( );
+		made.players = one.players;
+		made.most = one.most;
+		made.locked = one.locked;
+
+	}
 
 }
 
@@ -88,6 +172,9 @@ void match::online_share ( online& of, int64_t now ) {
 
 	}
 
+	of.served->listed = of.listed;
+	of.served->details = of.details;
+
 	if ( through.state == net::route_state::OPEN && !told )
 		net::notes_code_say ( through.code, of.code );
 
@@ -98,9 +185,11 @@ bool match::online_host ( online& of, const os::net_address& at, int64_t now ) {
 	join_wish own;
 
 	bool shared = of.shared;
+	stock::text listed = of.listed;
 
 	online_leave ( of, lathe::NETWORK_END_LEFT, now );
 	of.shared = shared;
+	of.listed = listed;
 	of.served = stock::create < hosted > ( stock::memory_tag::NET );
 	own.password = of.going.password;
 	stock::bytes_copy ( own.asked.level, of.going.level.hash, SHA256_SIZE );
@@ -377,6 +466,7 @@ void match::online_leave ( online& of, lathe::network_end why, int64_t now ) {
 void match::online_update ( online& of, int64_t now, const input::device_frame* held ) {
 
 	online_grant ( of, now );
+	online_browse ( of, now );
 
 	if ( of.served && !hosted_update ( *of.served, now ) ) {
 
@@ -541,6 +631,7 @@ void match::online_tell ( online& of ) {
 
 	facts.joining = of.player || of.fetch;
 	facts.ended = of.ended;
+	facts.lobby = static_cast < uint32_t > ( of.lobby.state );
 	facts.level_files = of.missing.count ( );
 
 	for ( int32_t one : of.missing )
@@ -634,6 +725,7 @@ void match::online_drop ( online& of, int64_t now ) {
 	of.served = nullptr;
 	of.playing = false;
 	of.shared = false;
+	of.listed = stock::text ( );
 	of.code = stock::text ( );
 	of.measured = meter ( );
 

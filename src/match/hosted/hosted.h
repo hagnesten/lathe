@@ -36,6 +36,8 @@ namespace match {
 		play::play_state play;
 		net::server_side server;
 		int64_t next_at = 0;
+		stock::text listed;
+		stock::text details;
 
 		hosted ( ) = default;
 
@@ -56,6 +58,8 @@ namespace match {
 	bool hosted_update ( hosted& of, int64_t now );
 
 	bool hosted_share ( hosted& of, const net::session_rules& rules, int64_t now, stock::text& why );
+
+	void hosted_list ( hosted& of );
 
 	bool hosted_relay ( const net::session_rules& rules, os::net_address& out, stock::text& why );
 

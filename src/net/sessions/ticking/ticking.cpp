@@ -89,6 +89,7 @@ void net::ticking_network ( world::world& in, const network_facts& facts ) {
 	stock::bytes_copy ( cell + 48, &facts.level_files, 8 );
 	stock::bytes_copy ( cell + 56, &facts.level_bytes, 8 );
 	stock::bytes_copy ( cell + 64, &facts.level_got, 8 );
+	stock::bytes_copy ( cell + 72, &facts.lobby, 4 );
 
 }
 

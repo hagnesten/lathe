@@ -421,6 +421,8 @@
     <ClCompile Include="src\net\prediction\interpolator\interpolator.cpp" />
     <ClCompile Include="src\net\prediction\rewinding\rewinding.cpp" />
     <ClCompile Include="src\net\prediction\shots\shots.cpp" />
+    <ClCompile Include="src\net\relay\listing\listing.cpp" />
+    <ClCompile Include="src\net\relay\lobby\lobby.cpp" />
     <ClCompile Include="src\net\relay\notes\notes.cpp" />
     <ClCompile Include="src\net\relay\rooms\rooms.cpp" />
     <ClCompile Include="src\net\relay\routes\routes.cpp" />
@@ -1582,6 +1584,8 @@
     <ClInclude Include="src\net\prediction\interpolator\interpolator.h" />
     <ClInclude Include="src\net\prediction\rewinding\rewinding.h" />
     <ClInclude Include="src\net\prediction\shots\shots.h" />
+    <ClInclude Include="src\net\relay\listing\listing.h" />
+    <ClInclude Include="src\net\relay\lobby\lobby.h" />
     <ClInclude Include="src\net\relay\notes\notes.h" />
     <ClInclude Include="src\net\relay\rooms\rooms.h" />
     <ClInclude Include="src\net\relay\routes\routes.h" />

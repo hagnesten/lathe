@@ -427,6 +427,8 @@ SOURCES = \
 	src/net/prediction/interpolator/interpolator.cpp \
 	src/net/prediction/rewinding/rewinding.cpp \
 	src/net/prediction/shots/shots.cpp \
+	src/net/relay/listing/listing.cpp \
+	src/net/relay/lobby/lobby.cpp \
 	src/net/relay/notes/notes.cpp \
 	src/net/relay/rooms/rooms.cpp \
 	src/net/relay/routes/routes.cpp \
@@ -1614,6 +1616,8 @@ HEADERS = \
 	src/net/prediction/interpolator/interpolator.h \
 	src/net/prediction/rewinding/rewinding.h \
 	src/net/prediction/shots/shots.h \
+	src/net/relay/listing/listing.h \
+	src/net/relay/lobby/lobby.h \
 	src/net/relay/notes/notes.h \
 	src/net/relay/rooms/rooms.h \
 	src/net/relay/routes/routes.h \
