@@ -13,7 +13,7 @@
 
 namespace play {
 
-	void striding_tick ( world::world& in, float step );
+	void striding_tick ( world::world& in, float step, world::entity only = world::entity ( ) );
 
 	void striding_named ( const char* names, const animation::shelf_model& model, stock::list < int32_t >& out );
 

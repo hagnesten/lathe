@@ -11,7 +11,7 @@ void play::tying_tick ( world::world& in, world::entity only ) {
 	stock::list < posture_goal > holders;
 	animation::pose posed;
 
-	posture_goals ( in, in.types.tie_3d, TYPES_TIE_3D_ORDER, holders );
+	posture_goals ( in, in.types.tie_3d, TYPES_TIE_3D_ORDER, only, holders );
 
 	for ( const posture_goal& one : holders ) {
 

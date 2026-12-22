@@ -177,11 +177,11 @@ void play::pacing_share ( world::world& in, int32_t joints, stock::list < pacing
 
 }
 
-bool play::pacing_poses ( const world::world& in, world::entity one ) {
+bool play::pacing_poses ( const world::world& in, world::entity one, world::entity only ) {
 
 	lathe::pace_3d kept;
 
-	return !world::cells_read ( in, one, in.types.pace_3d, kept ) || kept.since == 0;
+	return ( only.valid ( ) && one == only ) || !world::cells_read ( in, one, in.types.pace_3d, kept ) || kept.since == 0;
 
 }
 

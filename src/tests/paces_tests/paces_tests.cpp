@@ -1,5 +1,8 @@
 #include "tests/paces_tests/paces_tests.h"
 #include "tests/figure_tools/figure_tools.h"
+#include "tests/limbs_tests/limbs_tests.h"
+#include "os/files/files/files.h"
+#include "play/animating/animating.h"
 #include "play/characters/characters.h"
 #include "play/pacing/pacing.h"
 #include "world/cells/cells.h"
@@ -7,6 +10,7 @@
 #include "world/links/smoothing/smoothing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 world::entity tests::paces_add ( animator_stage& stage, double away ) {
@@ -270,11 +274,66 @@ void tests::paces_hurry_for_ragdolls_and_rewind ( check& report ) {
 
 }
 
+void tests::paces_do_not_hold_up_a_pose_asked_for ( check& report ) {
+
+	animator_stage stage;
+
+	if ( !paces_open ( report, stage ) )
+		return;
+
+	const animation::skeleton& bones = stage.model->bones;
+	stock::text file = stock::writer ( ).add ( "{ \"stances\": [ { \"name\": \"Low\", \"joints\": [ { \"joint\": \"" ).add ( bones.joints [ FIGURE_HIPS ].name ).add ( "\", \"move\": [ 0, -0.2, 0 ] } ] } ] }" ).take ( );
+	world::store_handle path;
+	lathe::stances_3d kept;
+	lathe::pace_3d pace = { .near = 0.0f, .far = 1.0f };
+	lathe::pace_3d after;
+	play::character_work now;
+	animation::pose posed;
+	animation::pose wanted;
+
+	os::file_replace ( stock::path_join ( stage.root, "hero.stances" ), file.get ( ), file.size ( ) );
+	world::store_text_set ( stage.game.data, path, "hero.stances" );
+	world::cells_hold ( kept.stances, path );
+	kept.set ( "Low", 0.5f );
+	world::cells_put ( stage.game, stage.hero, stage.game.types.stances_3d, kept );
+	world::cells_put ( stage.game, stage.hero, stage.game.types.pace_3d, pace );
+
+	const double place [ 3 ] = { 0.0, 0.0, 20.0 };
+
+	stock::bytes_copy ( world::world_write ( stage.game, paces_camera ( stage ), stage.game.types.position ), place, 24 );
+
+	for ( int32_t t = 0; t < 20; t++ )
+		paces_tick ( stage );
+
+	while ( play::pacing_poses ( stage.game, stage.hero ) )
+		paces_tick ( stage );
+
+	world::cells_read ( stage.game, stage.hero, stage.game.types.pace_3d, pace );
+
+	if ( report.expect ( play::characters_work_read ( stage.game, stage.hero, now ), "what the waiting character plays is read" ) ) {
+
+		play::animating_pose ( stage.game, now );
+		animator_pose ( stage, posed );
+		animator_expected ( *stage.model, "Walk", now.input.time, wanted );
+		world::cells_read ( stage.game, stage.hero, stage.game.types.pace_3d, after );
+
+		stock::vector3 sunk = limbs_place ( bones, posed, FIGURE_HIPS ) - limbs_place ( bones, wanted, FIGURE_HIPS );
+
+		report.expect ( animator_turn_gap ( posed.locals [ FIGURE_THIGH_L ].rotation, wanted.locals [ FIGURE_THIGH_L ].rotation ) < 0.001f && stock::length ( sunk - stock::vector3 { 0.0f, -0.1f, 0.0f } ) < 0.001f, "a waiting character asked for its pose, to judge a shot, gives this tick's with its stance" );
+		report.expect ( after.since == pace.since && after.span == pace.span && after.passed == pace.passed, "and waits on as it did" );
+
+	}
+
+	animator_stage_close ( stage );
+
+}
+
 void tests::paces_tests ( suite& into ) {
 
 	into.add ( "paces_slow_down_with_distance", paces_slow_down_with_distance );
 	into.add ( "paces_keep_to_a_budget_of_joints", paces_keep_to_a_budget_of_joints );
 	into.add ( "paces_draw_smoothly_between_poses", paces_draw_smoothly_between_poses );
 	into.add ( "paces_hurry_for_ragdolls_and_rewind", paces_hurry_for_ragdolls_and_rewind );
+	into.add ( "paces_do_not_hold_up_a_pose_asked_for", paces_do_not_hold_up_a_pose_asked_for );
 
 }

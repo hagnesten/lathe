@@ -125,6 +125,8 @@ namespace animation {
 
 	void striding_read ( const stride_plan& plan, const stride_rule& rule, const stride_body& body, const stride_state& state, float step, stride_reading& out );
 
+	void striding_carry ( const stride_reading& reading, stride_state& state );
+
 	stock::vector3d striding_aim ( const stride_reading& reading, const stride_state& state, int32_t leg );
 
 	void striding_step ( const stride_plan& plan, const stride_rule& rule, const stride_body& body, const stride_reading& reading, const stock::list < stride_ground >& grounds, float step, stride_state& state, stock::list < int32_t >& landed );

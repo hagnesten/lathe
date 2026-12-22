@@ -11,6 +11,6 @@ namespace play {
 
 	bool shaping_pose ( const world::world& in, world::entity one, float time, animation::pose& posed );
 
-	void shaping_tick ( world::world& in );
+	void shaping_tick ( world::world& in, world::entity only = world::entity ( ) );
 
 }

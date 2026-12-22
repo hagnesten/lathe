@@ -42,6 +42,8 @@ namespace tests {
 
 	void legs_walk_characters_on_the_tick_and_rewind ( check& report );
 
+	void legs_go_back_with_a_character_moved_back ( check& report );
+
 	void strides_tests ( suite& into );
 
 }

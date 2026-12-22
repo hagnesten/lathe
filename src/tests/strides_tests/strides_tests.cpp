@@ -341,6 +341,70 @@ void tests::legs_walk_characters_on_the_tick_and_rewind ( check& report ) {
 
 }
 
+void tests::legs_go_back_with_a_character_moved_back ( check& report ) {
+
+	animator_stage stage;
+
+	if ( !animator_stage_open ( report, stage, nullptr, "Aim" ) ) {
+
+		animator_stage_close ( stage );
+
+		return;
+
+	}
+
+	world::store_handle feet;
+	lathe::legs_3d legs;
+	animation::pose posed;
+	animation::pose again;
+	play::character_work now;
+	double place [ 3 ] = { };
+
+	world::store_text_set ( stage.game.data, feet, "Foot L, Foot R" );
+	world::cells_hold ( legs.feet, feet );
+	world::cells_put ( stage.game, stage.hero, stage.game.types.legs_3d, legs );
+	limbs_box ( stage.game, 0.0f, -0.1f, 0.0f, 20.0f, 0.2f, 20.0f );
+
+	for ( int32_t t = 0; t < 50; t++ ) {
+
+		stock::bytes_copy ( place, world::world_read ( stage.game, stage.hero, stage.game.types.position ), 24 );
+		place [ 2 ] += 0.02;
+		stock::bytes_copy ( world::world_write ( stage.game, stage.hero, stage.game.types.position ), place, 24 );
+		animator_ticks ( stage, 1 );
+
+	}
+
+	animator_pose ( stage, posed );
+
+	if ( !report.expect ( play::characters_work_read ( stage.game, stage.hero, now ), "what the character plays is read" ) ) {
+
+		animator_stage_close ( stage );
+
+		return;
+
+	}
+
+	uint64_t before = world::snapshot_hash ( stage.game );
+
+	play::animating_pose ( stage.game, now );
+	animator_pose ( stage, again );
+	report.expect ( animation::skeletons_pose_hash ( again ) == animation::skeletons_pose_hash ( posed ), "a character asked for its pose where it stands has the same legs" );
+	report.expect ( world::snapshot_hash ( stage.game ) == before, "and nothing else in the world changes" );
+	place [ 2 ] -= 0.36;
+	stock::bytes_copy ( world::world_write ( stage.game, stage.hero, stage.game.types.position ), place, 24 );
+	play::animating_pose ( stage.game, now );
+	animator_pose ( stage, again );
+
+	float worst = 0.0f;
+
+	for ( int32_t j = 0; j < posed.locals.count ( ); j++ )
+		worst = stock::max ( worst, stock::length ( limbs_place ( stage.model->bones, again, j ) - limbs_place ( stage.model->bones, posed, j ) ) );
+
+	report.expect ( worst < 0.001f, "taken 0.36 m back, as to judge a shot, it takes its feet along and stretches no leg" );
+	animator_stage_close ( stage );
+
+}
+
 void tests::strides_tests ( suite& into ) {
 
 	into.add ( "strides_find_the_legs_and_their_turns", strides_find_the_legs_and_their_turns );
@@ -348,5 +412,6 @@ void tests::strides_tests ( suite& into ) {
 	into.add ( "strides_come_to_rest_under_the_body", strides_come_to_rest_under_the_body );
 	into.add ( "strides_lay_the_body_on_the_ground", strides_lay_the_body_on_the_ground );
 	into.add ( "legs_walk_characters_on_the_tick_and_rewind", legs_walk_characters_on_the_tick_and_rewind );
+	into.add ( "legs_go_back_with_a_character_moved_back", legs_go_back_with_a_character_moved_back );
 
 }

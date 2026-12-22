@@ -31,7 +31,7 @@ bool play::shaping_pose ( const world::world& in, world::entity one, float time,
 
 }
 
-void play::shaping_tick ( world::world& in ) {
+void play::shaping_tick ( world::world& in, world::entity only ) {
 
 	if ( in.types.skeleton_3d < 0 )
 		return;
@@ -46,7 +46,7 @@ void play::shaping_tick ( world::world& in ) {
 
 		const animation::shelf_model* model = characters_model ( in, one );
 
-		if ( !model || model->failed || !world::world_has ( in, one, in.types.skeleton_3d ) || !pacing_poses ( in, one ) )
+		if ( !model || model->failed || !world::world_has ( in, one, in.types.skeleton_3d ) || !pacing_poses ( in, one, only ) || ( only.valid ( ) && one != only ) )
 			continue;
 
 		if ( !world::world_has ( in, one, in.types.animator_3d ) )

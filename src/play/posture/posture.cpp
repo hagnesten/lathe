@@ -21,7 +21,7 @@ void play::posture_tick ( world::world& in, world::entity only ) {
 
 }
 
-void play::posture_goals ( world::world& in, int32_t type, int32_t order_offset, stock::list < posture_goal >& out ) {
+void play::posture_goals ( world::world& in, int32_t type, int32_t order_offset, world::entity only, stock::list < posture_goal >& out ) {
 
 	out.clear ( );
 
@@ -43,7 +43,7 @@ void play::posture_goals ( world::world& in, int32_t type, int32_t order_offset,
 			made.holder = chunk.ids [ r ];
 			made.character = world::hierarchy_parent ( in, made.holder );
 
-			if ( !made.character.valid ( ) || !world::world_has ( in, made.character, in.types.skeleton_3d ) || !pacing_poses ( in, made.character ) )
+			if ( !made.character.valid ( ) || !world::world_has ( in, made.character, in.types.skeleton_3d ) || !pacing_poses ( in, made.character, only ) )
 				continue;
 
 			stock::bytes_copy ( &made.order, world::world_read ( in, made.holder, type ) + order_offset, 4 );
@@ -151,7 +151,7 @@ void play::posture_reach ( world::world& in, world::entity only ) {
 	stock::list < world::entity > leaned;
 	animation::pose posed;
 
-	posture_goals ( in, in.types.ik_3d, TYPES_IK_3D_ORDER, goals );
+	posture_goals ( in, in.types.ik_3d, TYPES_IK_3D_ORDER, only, goals );
 
 	for ( const posture_goal& goal : goals ) {
 
@@ -212,7 +212,7 @@ void play::posture_feet ( world::world& in, world::entity only ) {
 
 		const animation::shelf_model* model = characters_model ( in, one );
 
-		if ( !model || model->failed || !pacing_poses ( in, one ) || !characters_pose_read ( in, one, model->bones, posed ) )
+		if ( !model || model->failed || !pacing_poses ( in, one, only ) || !characters_pose_read ( in, one, model->bones, posed ) )
 			continue;
 
 		const uint8_t* cell = world::world_read ( in, one, in.types.feet_3d );

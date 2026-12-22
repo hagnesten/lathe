@@ -31,7 +31,7 @@ namespace play {
 
 	void pacing_share ( world::world& in, int32_t joints, stock::list < pacing_one >& ones );
 
-	bool pacing_poses ( const world::world& in, world::entity one );
+	bool pacing_poses ( const world::world& in, world::entity one, world::entity only = world::entity ( ) );
 
 	float pacing_step ( const world::world& in, world::entity one, float step );
 

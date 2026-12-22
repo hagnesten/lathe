@@ -212,6 +212,21 @@ void animation::striding_read ( const stride_plan& plan, const stride_rule& rule
 
 }
 
+void animation::striding_carry ( const stride_reading& reading, stride_state& state ) {
+
+	for ( int32_t l = 0; l < state.legs.count ( ) && l < reading.homes.count ( ); l++ ) {
+
+		stride_leg& leg = state.legs [ l ];
+		stock::vector3d moved = reading.homes [ l ] - leg.home;
+
+		leg.planted = leg.planted + moved;
+		leg.from = leg.from + moved;
+		leg.home = reading.homes [ l ];
+
+	}
+
+}
+
 stock::vector3d animation::striding_aim ( const stride_reading& reading, const stride_state& state, int32_t leg ) {
 
 	if ( state.legs.count ( ) != reading.homes.count ( ) )

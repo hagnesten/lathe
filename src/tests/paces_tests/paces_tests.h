@@ -22,6 +22,8 @@ namespace tests {
 
 	void paces_hurry_for_ragdolls_and_rewind ( check& report );
 
+	void paces_do_not_hold_up_a_pose_asked_for ( check& report );
+
 	void paces_tests ( suite& into );
 
 }

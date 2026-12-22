@@ -26,7 +26,7 @@ namespace play {
 
 	void posture_tick ( world::world& in, world::entity only = world::entity ( ) );
 
-	void posture_goals ( world::world& in, int32_t type, int32_t order_offset, stock::list < posture_goal >& out );
+	void posture_goals ( world::world& in, int32_t type, int32_t order_offset, world::entity only, stock::list < posture_goal >& out );
 
 	bool posture_goal_read ( const world::world& in, world::entity holder, const animation::shelf_model& model, const world::placed_transform& body, animation::limb_goal& out );
 

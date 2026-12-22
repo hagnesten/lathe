@@ -17,7 +17,7 @@ void play::swaying_tick ( world::world& in, float step ) {
 	stock::list < animation::sway_tip > tips;
 	animation::pose posed;
 
-	posture_goals ( in, in.types.sway_3d, TYPES_SWAY_3D_ORDER, holders );
+	posture_goals ( in, in.types.sway_3d, TYPES_SWAY_3D_ORDER, world::entity ( ), holders );
 
 	for ( const posture_goal& one : holders ) {
 

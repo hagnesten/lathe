@@ -9,14 +9,17 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 
-void play::striding_tick ( world::world& in, float step ) {
+void play::striding_tick ( world::world& in, float step, world::entity only ) {
 
 	stock::list < world::entity > walkers;
 
 	if ( in.types.legs_3d < 0 || in.types.skeleton_3d < 0 )
 		return;
 
-	characters_gather ( in, in.types.legs_3d, walkers );
+	if ( !only.valid ( ) )
+		characters_gather ( in, in.types.legs_3d, walkers );
+	else if ( world::world_has ( in, only, in.types.legs_3d ) )
+		walkers.push ( only );
 
 	if ( walkers.empty ( ) )
 		return;
@@ -38,7 +41,7 @@ void play::striding_tick ( world::world& in, float step ) {
 		const animation::shelf_model* model = characters_model ( in, one );
 		lathe::legs_3d kept;
 
-		if ( !model || model->failed || !pacing_poses ( in, one ) || !world::cells_read ( in, one, in.types.legs_3d, kept ) || !characters_pose_read ( in, one, model->bones, posed ) )
+		if ( !model || model->failed || !pacing_poses ( in, one, only ) || !world::cells_read ( in, one, in.types.legs_3d, kept ) || !characters_pose_read ( in, one, model->bones, posed ) )
 			continue;
 
 		striding_named ( world::cells_text ( in, kept.feet ), *model, feet );
@@ -52,9 +55,14 @@ void play::striding_tick ( world::world& in, float step ) {
 		bool known = striding_state_read ( in, kept, state ) && state.legs.count ( ) == plan.limbs.count ( );
 		float passed = pacing_step ( in, one, step );
 
+		if ( only.valid ( ) && !known )
+			continue;
+
 		animation::striding_read ( plan, rule, body, state, passed, reading );
 
-		if ( step > 0.0f || !known ) {
+		if ( only.valid ( ) )
+			animation::striding_carry ( reading, state );
+		else if ( step > 0.0f || !known ) {
 
 			physics::query_filter filter;
 
