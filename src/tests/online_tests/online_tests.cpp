@@ -867,6 +867,14 @@ void tests::a_press_is_followed_to_the_picture_and_the_answer ( check& report ) 
 	match::meter_facts online;
 
 	report.expect ( ship::meter_rows ( &online, presses, rows ) == METER_ROWS && rows [ 6 ].value == 11.0 && rows [ 10 ].value == 60.0, "the meter of an online game lists both" );
+	stock::writer said;
+
+	ship::meter_say ( nullptr, false, stock::text ( ), said );
+	said.letter ( '|' );
+	ship::meter_say ( nullptr, false, stock::text ( "the server is full" ), said );
+	said.letter ( '|' );
+	ship::meter_say ( nullptr, true, stock::text ( "the server is full" ), said );
+	report.expect ( said.take ( ) == "Not online|The server is full|Looking for a match", "without a connection it says why, unless a match is being looked for" );
 	report.expect ( ship::meter_rows ( nullptr, presses, rows ) == 7 && rows [ 0 ].value == 11.0, "and of a game played alone no sending and no server" );
 
 	play::delays_read ( presses, log, 170 * ms );

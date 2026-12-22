@@ -2,7 +2,6 @@
 #include "code/live/screen/screen.h"
 #include "fonts/text/layout/layout.h"
 #include "stock/math/scalar/scalar.h"
-#include "stock/strings/writer/writer.h"
 
 int32_t ship::meter_rows ( const match::meter_facts* online, const play::delay_watch& presses, meter_row* out ) {
 
@@ -37,7 +36,20 @@ int32_t ship::meter_rows ( const match::meter_facts* online, const play::delay_w
 
 }
 
-void ship::meter_draw ( const match::meter_facts* online, const stock::text& trouble, const play::delay_watch& presses, const fonts::face& font, graphics::canvas& paint, float width, float height ) {
+void ship::meter_say ( const match::meter_facts* online, bool seeking, const stock::text& trouble, stock::writer& out ) {
+
+	if ( online )
+		match::metering_say ( *online, out );
+	else if ( seeking )
+		out.add ( "Looking for a match" );
+	else if ( trouble.empty ( ) )
+		out.add ( "Not online" );
+	else
+		out.letter ( stock::upper ( trouble.get ( ) [ 0 ] ) ).add ( trouble.get ( ) + 1 );
+
+}
+
+void ship::meter_draw ( const match::meter_facts* online, bool seeking, const stock::text& trouble, const play::delay_watch& presses, const fonts::face& font, graphics::canvas& paint, float width, float height ) {
 
 	const float back [ 4 ] = { 0.05f, 0.05f, 0.05f, 0.8f };
 	const float dim [ 4 ] = { 0.65f, 0.65f, 0.65f, 1.0f };
@@ -53,16 +65,11 @@ void ship::meter_draw ( const match::meter_facts* online, const stock::text& tro
 	int32_t count = meter_rows ( online, presses, rows );
 	stock::writer said;
 
-	if ( online )
-		match::metering_say ( *online, said );
-	else if ( trouble.empty ( ) )
-		said.add ( "Not online" );
-	else
-		said.letter ( stock::upper ( trouble.get ( ) [ 0 ] ) ).add ( trouble.get ( ) + 1 );
+	meter_say ( online, seeking, trouble, said );
 
 	fonts::text_layout first;
 	fonts::text_style style;
-	bool good = online ? match::metering_cause ( *online ) == match::meter_cause::NONE : trouble.empty ( );
+	bool good = online ? match::metering_cause ( *online ) == match::meter_cause::NONE : seeking || trouble.empty ( );
 
 	style.size = METER_TEXT * scale;
 	style.wrap = wide - padding * 2.0f;
