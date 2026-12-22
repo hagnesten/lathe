@@ -92,6 +92,6 @@ namespace net {
 
 	void rewind_pose_put ( void* given, world::world& in, world::entity one );
 
-	bool rewind_parts ( rewind_history& of, world::world& in, double when, double step, const lathe::part_ray& ray, lathe::part_hit& out, shot* noted = nullptr );
+	bool rewind_parts ( rewind_history& of, world::world& in, double when, double step, const halting& still, const lathe::part_ray& ray, lathe::part_hit& out, shot* noted = nullptr );
 
 }

@@ -54,6 +54,7 @@ namespace net {
 		int64_t history = SERVER_SIDE_HISTORY;
 		input::moment_rules moments;
 		speaking_rules voice;
+		double speed = 1.0;
 
 	};
 
@@ -119,6 +120,8 @@ namespace net {
 		server_settings settings;
 		int64_t tick = 0;
 		double step = 0.0;
+		int64_t clock = 0;
+		int64_t length = 0;
 		lathe::random_settings random;
 		bool open = false;
 		stock::pack_writer scratch;
@@ -136,6 +139,8 @@ namespace net {
 	};
 
 	bool server_side_open ( server_side& of, world::world& in, world::schedule& plan, const server_settings& settings, const os::net_address* at, wire_hub* hub, stock::text& why );
+
+	double server_side_interval ( const server_side& of );
 
 	bool server_side_tick ( server_side& of, int64_t now );
 

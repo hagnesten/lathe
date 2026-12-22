@@ -20,16 +20,23 @@ int64_t play::timing_interval ( const timing& with ) {
 
 }
 
-int64_t play::timing_interval_now ( const timing& with, const world::world* in ) {
+double play::timing_speed_now ( double project, const world::world* in ) {
 
 	lathe::flow told;
+	double plain = project > 0.0 ? project : 1.0;
 
 	if ( !in || !world::cells_resource ( *in, in->types.flow, told ) || told.paused != 0 || !( told.speed > 0.0f ) )
-		return timing_interval ( with );
+		return plain;
+
+	return stock::clamp ( plain * static_cast < double > ( told.speed ), TIMING_SPEED_LEAST, TIMING_SPEED_MOST );
+
+}
+
+int64_t play::timing_interval_now ( const timing& with, const world::world* in ) {
 
 	timing paced = with;
 
-	paced.speed = stock::clamp ( ( with.speed > 0.0 ? with.speed : 1.0 ) * static_cast < double > ( told.speed ), TIMING_SPEED_LEAST, TIMING_SPEED_MOST );
+	paced.speed = timing_speed_now ( with.speed, in );
 
 	return timing_interval ( paced );
 

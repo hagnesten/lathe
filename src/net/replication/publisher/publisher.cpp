@@ -1,6 +1,7 @@
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/spawns/spawns.h"
 #include "net/replication/messages/messages.h"
+#include "world/cells/cells.h"
 #include "world/queries/queries.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
@@ -174,7 +175,11 @@ void net::publisher_drop ( publisher& of, int32_t row ) {
 
 void net::publisher_capture ( publisher& of, const world::world& in, int64_t tick, double step ) {
 
+	int64_t ran = static_cast < int64_t > ( halting_ran ( of.still, static_cast < double > ( tick ) ) );
+
 	of.snapshot++;
+	of.flow = lathe::flow ( );
+	world::cells_resource ( in, in.types.flow, of.flow );
 
 	entity_state read;
 
@@ -194,7 +199,7 @@ void net::publisher_capture ( publisher& of, const world::world& in, int64_t tic
 			acting = one.history.back ( ).state.acting;
 
 		if ( in.types.animator_3d >= 0 && world::world_has ( in, one.local, in.types.animator_3d ) )
-			figures_capture ( in, one.local, tick, step, one.acting, acting );
+			figures_capture ( in, one.local, ran, step, one.acting, acting );
 
 		bool dirty = one.history.empty ( ) || !figures_same ( one.history.back ( ).state.acting, acting ) || slot->table != one.table || slot->chunk != one.chunk || publisher_chunk_dirty ( of, in, slot->table, slot->chunk );
 
@@ -431,9 +436,11 @@ int32_t net::publisher_write ( publisher& of, int32_t slot, int64_t server_tick,
 		out.u16 ( seen.answers );
 
 	int32_t count_at = out.bytes.count ( );
-	uint32_t facts = 0;
 
 	out.u16 ( 0 );
+
+	uint32_t facts = halting_write ( of.still, of.flow, server_tick, out );
+
 	of.order.clear ( );
 
 	for ( int32_t row = 0; row < seen.entities.count ( ); row++ ) {

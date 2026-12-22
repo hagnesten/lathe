@@ -39,9 +39,9 @@ void match::metering_frame ( meter& of, const net::client_side& session, int64_t
 	of.facts.load = session.replicas.server_load;
 	of.facts.silent = static_cast < double > ( now - server->last_received ) / 1.0e9;
 	of.facts.lost = stock::max ( due > 0.0 ? stock::max ( 1.0 - came / due, 0.0 ) : 0.0, sent > 0.0 ? stock::min ( lost / sent, 1.0 ) : 0.0 );
-	of.facts.uneven = stock::max ( net::arrivals_cover ( session.arriving ) - session.snapshot_every, 0 ) * session.step;
+	of.facts.uneven = stock::max ( net::arrivals_cover ( session.arriving ) - session.snapshot_every, 0 ) * net::client_side_interval ( session );
 	of.facts.trip = static_cast < double > ( net::rtt_value ( server->rtt ) ) / 1.0e9;
-	of.facts.behind = session.behind * session.step;
+	of.facts.behind = session.behind * net::client_side_interval ( session );
 	of.known = true;
 	of.began = now;
 	of.longest = 0;

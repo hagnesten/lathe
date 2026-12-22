@@ -231,7 +231,7 @@ bool net::following_run ( client_side& of ) {
 		peers.running = true;
 
 		stock::list < peer_command > asked;
-		bool fine = ticking_run ( *of.in, *of.plan, of.jobs, tick, &of.replicas.catalog, &asked );
+		bool fine = ticking_run ( *of.in, *of.plan, of.jobs, tick, &of.replicas.catalog, nullptr, &asked );
 
 		peers.running = false;
 

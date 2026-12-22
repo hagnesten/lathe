@@ -4,6 +4,7 @@
 #include "net/replication/messages/messages.h"
 #include "play/animating/animating.h"
 #include "play/probing/probing.h"
+#include "play/timing/timing.h"
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/ciphers/curve25519/curve25519.h"
@@ -40,6 +41,12 @@ bool net::client_side_open ( client_side& of, world::world& in, world::schedule&
 	of.open = true;
 
 	return true;
+
+}
+
+double net::client_side_interval ( const client_side& of ) {
+
+	return of.step / play::timing_speed_now ( of.speed, of.in );
 
 }
 
@@ -83,15 +90,11 @@ int32_t net::client_side_update ( client_side& of, int64_t now, const input_sour
 
 	}
 
-	double rate = 1.0;
-
-	if ( of.slack_known && of.slack < of.settings.lead )
-		rate = 0.95;
-	else if ( of.slack_known && of.slack > of.settings.lead + 2 )
-		rate = 1.05;
-
-	int64_t step_ns = static_cast < int64_t > ( of.step * 1.0e9 * rate );
-	int32_t most = ticking_behind ( of.step );
+	int64_t off = of.slack_known ? stock::min ( of.slack - of.settings.lead, 0ll ) + stock::max ( of.slack - of.settings.lead - 2, 0ll ) : 0;
+	double rate = 1.0 + stock::clamp ( static_cast < double > ( off ) * CLIENT_SIDE_STEER, -CLIENT_SIDE_STEER_MOST, CLIENT_SIDE_STEER_MOST );
+	double interval = client_side_interval ( of );
+	int64_t step_ns = static_cast < int64_t > ( interval * 1.0e9 * rate );
+	int32_t most = ticking_behind ( interval );
 	int32_t ran = 0;
 
 	if ( step_ns < 1 )
@@ -198,6 +201,7 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 		uint64_t hash = reader.u64 ( );
 		double step = reader.f64 ( );
+		double speed = reader.f64 ( );
 		uint64_t seed = reader.u64 ( );
 		uint64_t tick = reader.varint ( );
 		uint64_t slot = reader.varint ( );
@@ -210,7 +214,7 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		uint64_t guesses = reader.varint ( );
 		uint8_t ticket [ SEATING_TICKET_BYTES ] = { };
 
-		if ( !reader.raw ( ticket, SEATING_TICKET_BYTES ) || !( step > 0.0 ) || step > 10.0 || slot > 0xFFFF || every == 0 || every > 1000 || changes == 0 || changes > LATHE_INPUT_EVENTS || delay > FOLLOWING_TICKS_MOST || guesses > FOLLOWING_TICKS_MOST )
+		if ( !reader.raw ( ticket, SEATING_TICKET_BYTES ) || !( step > 0.0 ) || step > 10.0 || !( speed >= TIMING_SPEED_LEAST ) || speed > TIMING_SPEED_MOST || slot > 0xFFFF || every == 0 || every > 1000 || changes == 0 || changes > LATHE_INPUT_EVENTS || delay > FOLLOWING_TICKS_MOST || guesses > FOLLOWING_TICKS_MOST )
 			return;
 
 		if ( hash != of.replicas.catalog.hash ) {
@@ -224,6 +228,7 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		}
 
 		of.step = step;
+		of.speed = speed;
 		of.slot = static_cast < int32_t > ( slot );
 		of.watching = watching;
 		stock::bytes_copy ( of.ticket, ticket, SEATING_TICKET_BYTES );
@@ -234,13 +239,13 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		of.moments.most = static_cast < int32_t > ( changes );
 
 		const link* server = endpoint_link ( of.link, 0 );
-		int64_t ahead = server ? static_cast < int64_t > ( static_cast < double > ( rtt_value ( server->rtt ) ) / ( step * 1.0e9 ) + 0.5 ) : 0;
+		int64_t ahead = server ? static_cast < int64_t > ( static_cast < double > ( rtt_value ( server->rtt ) ) / ( client_side_interval ( of ) * 1.0e9 ) + 0.5 ) : 0;
 
 		of.tick = static_cast < int64_t > ( tick ) + ahead + of.settings.lead;
 		of.snapshot_tick = static_cast < int64_t > ( tick );
 		of.behind = client_side_wanted ( of );
 		of.view_time = static_cast < double > ( tick ) - of.behind;
-		of.poses.kept = stock::max ( INTERPOLATOR_SAMPLES, static_cast < int32_t > ( of.settings.delay_most / step / every ) + INTERPOLATOR_SAMPLES / 2 );
+		of.poses.kept = stock::max ( INTERPOLATOR_SAMPLES, static_cast < int32_t > ( of.settings.delay_most / client_side_interval ( of ) / every ) + INTERPOLATOR_SAMPLES / 2 );
 		of.welcomed = true;
 		of.next_at = now;
 		of.sampled_to = 0;
@@ -438,10 +443,15 @@ void net::client_side_snapshot ( client_side& of ) {
 	int64_t tick = of.replicas.server_tick;
 	int64_t before = of.snapshot_tick;
 
-	arrivals_take ( of.arriving, of.snapshot_age, of.step );
+	arrivals_take ( of.arriving, of.snapshot_age, client_side_interval ( of ) );
 	of.snapshot_age = 0;
 	of.events.guesses.told_tick = tick;
 	of.events.guesses.told = of.replicas.answers;
+
+	bool turned = of.still != ( of.replicas.flow.paused != 0 );
+
+	of.still = of.replicas.flow.paused != 0;
+	ticking_flow ( *of.in, of.replicas.flow );
 
 	world::entity owned = client_side_owned ( of );
 
@@ -483,7 +493,7 @@ void net::client_side_snapshot ( client_side& of ) {
 
 	}
 
-	client_side_answer ( of, tick );
+	client_side_answer ( of, tick, turned );
 
 	ahead_finish ( of );
 
@@ -517,7 +527,7 @@ void net::client_side_keep ( client_side& of, world::entity owned, int64_t tick 
 
 }
 
-void net::client_side_answer ( client_side& of, int64_t tick ) {
+void net::client_side_answer ( client_side& of, int64_t tick, bool turned ) {
 
 	const mirrored* own = of.owned.valid ( ) ? mirror_find ( of.replicas, of.owned_net, false ) : nullptr;
 
@@ -532,14 +542,14 @@ void net::client_side_answer ( client_side& of, int64_t tick ) {
 
 	entity_state truth = told ? *told : kept.state;
 
-	client_side_reconcile ( of, tick, truth );
+	client_side_reconcile ( of, tick, truth, turned );
 
 }
 
 bool net::client_side_steer ( client_side& of, int64_t tick, int64_t heard ) {
 
 	const link* server = endpoint_link ( of.link, 0 );
-	int64_t ahead = server ? static_cast < int64_t > ( static_cast < double > ( rtt_value ( server->rtt ) ) / ( of.step * 1.0e9 ) + 0.5 ) : 0;
+	int64_t ahead = server ? static_cast < int64_t > ( static_cast < double > ( rtt_value ( server->rtt ) ) / ( client_side_interval ( of ) * 1.0e9 ) + 0.5 ) : 0;
 	int64_t wanted = tick + ahead + of.settings.lead + 1;
 
 	of.snapshot_tick = tick;
@@ -605,7 +615,7 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 	facts.role = TYPES_NET_CLIENT;
 	facts.server_tick = of.snapshot_tick;
 	facts.rtt = server ? static_cast < float > ( static_cast < double > ( rtt_value ( server->rtt ) ) / 1.0e9 ) : 0.0f;
-	facts.delay = static_cast < float > ( of.behind * of.step );
+	facts.delay = static_cast < float > ( of.behind * client_side_interval ( of ) );
 	facts.corrections = static_cast < uint32_t > ( of.corrections );
 	facts.guesses = of.events.guesses.made;
 	facts.wrong_guesses = of.events.guesses.wrong;
@@ -613,7 +623,7 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 
 	of.shots.tick = of.tick;
 
-	bool ran = ticking_run ( *of.in, *of.plan, of.jobs, of.tick, &of.replicas.catalog );
+	bool ran = ticking_run ( *of.in, *of.plan, of.jobs, of.tick, &of.replicas.catalog, of.replicas.snapshots > 0 ? &of.replicas.flow : nullptr );
 
 	of.shots.tick = -1;
 
@@ -637,7 +647,7 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 	if ( stock::abs ( of.view_time - target ) > 4.0 * of.snapshot_every )
 		of.view_time = target;
 	else
-		of.view_time += ( target - of.view_time ) * ( 1.0 - stock::exp2 ( -of.step / CLIENT_SIDE_CATCH ) );
+		of.view_time += ( target - of.view_time ) * ( 1.0 - stock::exp2 ( -client_side_interval ( of ) / CLIENT_SIDE_CATCH ) );
 
 	double left = client_side_settled ( of, 1.0 );
 
@@ -652,10 +662,11 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 
 double net::client_side_wanted ( const client_side& of ) {
 
+	double interval = client_side_interval ( of );
 	double least = of.settings.delay * of.snapshot_every;
-	double wanted = of.settings.delay_chosen > 0.0 ? of.settings.delay_chosen / of.step : arrivals_cover ( of.arriving ) + 1.0;
+	double wanted = of.settings.delay_chosen > 0.0 ? of.settings.delay_chosen / interval : arrivals_cover ( of.arriving ) + 1.0;
 
-	return stock::clamp ( wanted, least, stock::max ( least, of.settings.delay_most / of.step ) );
+	return stock::clamp ( wanted, least, stock::max ( least, of.settings.delay_most / interval ) );
 
 }
 
@@ -668,7 +679,7 @@ void net::client_side_give ( client_side& of, world::entity who, const lathe::in
 
 }
 
-void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_state& truth ) {
+void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_state& truth, bool turned ) {
 
 	world::entity owned = of.owned;
 
@@ -679,7 +690,8 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 
 	mirrored* known = mirror_find ( of.replicas, of.owned_net, false );
 	play::character_work acting;
-	bool acts = known && truth.acting.tick >= 0 && truth.acting.tick <= tick && figures_at ( *of.in, owned, truth.acting, static_cast < double > ( tick ), of.step, known->acting, acting );
+	double ran = halting_ran ( of.replicas.still, static_cast < double > ( tick ) );
+	bool acts = known && truth.acting.tick >= 0 && static_cast < double > ( truth.acting.tick ) <= ran && figures_at ( *of.in, owned, truth.acting, ran, of.step, known->acting, acting );
 
 	bool alike = !acts || figures_close ( acting, kept.acting );
 
@@ -687,7 +699,7 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 
 	bool right = kept.tick == tick && alike && state_close ( of.replicas.catalog, kept.state, truth, of.settings.close );
 
-	if ( right && ahead_right ( of, tick ) )
+	if ( !turned && right && ahead_right ( of, tick ) )
 		return;
 
 	if ( tick >= of.tick ) {
@@ -747,7 +759,7 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 		if ( command )
 			of.seen_time = static_cast < double > ( command->view_tick ) + inputs_fraction ( command->view_fraction );
 
-		if ( !ticking_run ( *of.in, *of.plan, of.jobs, t, &of.replicas.catalog ) )
+		if ( !ticking_run ( *of.in, *of.plan, of.jobs, t, &of.replicas.catalog, &of.replicas.flow ) )
 			break;
 
 		client_side_keep ( of, owned, t );
@@ -844,7 +856,7 @@ world::entity net::client_side_owned ( client_side& of ) {
 
 double net::client_side_settled ( const client_side& of, double ticks ) {
 
-	return of.settings.settle > 0.0 ? stock::exp2 ( -ticks * of.step / of.settings.settle ) : 0.0;
+	return of.settings.settle > 0.0 ? stock::exp2 ( -ticks * client_side_interval ( of ) / of.settings.settle ) : 0.0;
 
 }
 
@@ -963,6 +975,7 @@ bool net::client_side_figure ( const client_side& of, const mirrored& one, doubl
 
 	const figure* seen = nullptr;
 	const figure* first = nullptr;
+	double ran = halting_ran ( of.replicas.still, time );
 
 	for ( const published_state& kept : one.received ) {
 
@@ -974,7 +987,7 @@ bool net::client_side_figure ( const client_side& of, const mirrored& one, doubl
 		if ( !first || each.tick < first->tick )
 			first = &each;
 
-		if ( static_cast < double > ( each.tick ) <= time && ( !seen || each.tick > seen->tick ) )
+		if ( static_cast < double > ( each.tick ) <= ran && ( !seen || each.tick > seen->tick ) )
 			seen = &each;
 
 	}
@@ -982,7 +995,7 @@ bool net::client_side_figure ( const client_side& of, const mirrored& one, doubl
 	if ( !first )
 		return false;
 
-	return figures_at ( *of.in, one.local, seen ? *seen : *first, stock::max ( time, static_cast < double > ( first->tick ) ), of.step, run, out );
+	return figures_at ( *of.in, one.local, seen ? *seen : *first, stock::max ( ran, static_cast < double > ( first->tick ) ), of.step, run, out );
 
 }
 

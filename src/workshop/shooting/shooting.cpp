@@ -235,7 +235,7 @@ void workshop::shooting_hit ( const network_play& of, const net::shot* one, stoc
 void workshop::shooting_rewound ( const network_play& of, const shot_row& row, stock::writer& out ) {
 
 	if ( row.ruled )
-		out.fixed ( net::shots_rewound ( *row.ruled ) * of.served->server.step * 1000.0, 0 ).add ( " ms" );
+		out.fixed ( net::shots_rewound ( *row.ruled ) * net::server_side_interval ( of.served->server ) * 1000.0, 0 ).add ( " ms" );
 	else
 		out.letter ( '-' );
 
@@ -258,7 +258,7 @@ void workshop::shooting_result ( const network_play& of, const shot_row& row, st
 			break;
 
 		case net::shot_ruling::TOO_OLD:
-			out.add ( "The player saw " ).fixed ( row.verdict.apart * of.served->server.step * 1000.0, 0 ).add ( " ms further back than the server keeps" );
+			out.add ( "The player saw " ).fixed ( row.verdict.apart * net::server_side_interval ( of.served->server ) * 1000.0, 0 ).add ( " ms further back than the server keeps" );
 			break;
 
 		case net::shot_ruling::SHOOTER_APART:

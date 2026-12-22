@@ -61,8 +61,11 @@ bool net::mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, 
 	uint32_t counted = reader.u16 ( );
 	uint32_t facts = counted >> MESSAGES_FACTS_AT;
 	uint32_t count = counted & MESSAGES_INCLUDED_MOST;
+	lathe::flow flow;
+	halt last;
+	bool fine = halting_read ( reader, facts, static_cast < int64_t > ( tick ), flow, last );
 
-	if ( reader.failed || snapshot == 0 || snapshot > 0xFFFFFFFFull || acked > 0xFFFFFFFFull ) {
+	if ( !fine || reader.failed || snapshot == 0 || snapshot > 0xFFFFFFFFull || acked > 0xFFFFFFFFull ) {
 
 		of.broken++;
 
@@ -135,6 +138,10 @@ bool net::mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, 
 		of.server_load = load;
 		of.own_left = ( facts & MESSAGES_OWN_LEFT ) != 0;
 		of.told_all = ( facts & MESSAGES_TOLD_ALL ) != 0;
+		of.flow = flow;
+
+		if ( last.from > 0 )
+			halting_take ( of.still, last );
 
 	}
 

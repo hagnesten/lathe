@@ -263,6 +263,8 @@ int32_t net::rewind_probe ( rewind_history& of, world::world& in, double when, w
 
 void net::rewind_figures_take ( rewind_history& of, const publisher& from ) {
 
+	double oldest = halting_ran ( from.still, static_cast < double > ( of.newest - of.frames.count ( ) ) );
+
 	of.figures.resize ( from.entities.count ( ) );
 
 	for ( int32_t row = 0; row < from.entities.count ( ); row++ ) {
@@ -281,7 +283,7 @@ void net::rewind_figures_take ( rewind_history& of, const publisher& from ) {
 		if ( into.kept.empty ( ) || into.kept.back ( ).tick != now.tick )
 			into.kept.push ( now );
 
-		while ( into.kept.count ( ) > 1 && into.kept [ 1 ].tick <= of.newest - of.frames.count ( ) )
+		while ( into.kept.count ( ) > 1 && static_cast < double > ( into.kept [ 1 ].tick ) <= oldest )
 			into.kept.remove ( 0 );
 
 	}
@@ -316,7 +318,7 @@ void net::rewind_pose_put ( void* given, world::world& in, world::entity one ) {
 
 }
 
-bool net::rewind_parts ( rewind_history& of, world::world& in, double when, double step, const lathe::part_ray& ray, lathe::part_hit& out, shot* noted ) {
+bool net::rewind_parts ( rewind_history& of, world::world& in, double when, double step, const halting& still, const lathe::part_ray& ray, lathe::part_hit& out, shot* noted ) {
 
 	rewind_posing posing;
 	play::hitting_poser poser = { rewind_pose_put, &posing, &posing.sight };
@@ -324,7 +326,7 @@ bool net::rewind_parts ( rewind_history& of, world::world& in, double when, doub
 
 	stock::bytes_copy ( &shooter, &ray.seer, 8 );
 	posing.of = &of;
-	posing.when = stock::clamp ( when, static_cast < double > ( rewind_oldest ( of ) ), static_cast < double > ( of.newest ) );
+	posing.when = halting_ran ( still, stock::clamp ( when, static_cast < double > ( rewind_oldest ( of ) ), static_cast < double > ( of.newest ) ) );
 	posing.step = step;
 	rewind_places ( of, in, when, shooter, posing.sight.moved );
 

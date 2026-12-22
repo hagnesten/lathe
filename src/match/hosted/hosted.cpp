@@ -45,6 +45,7 @@ bool match::hosted_open ( hosted& of, const match_game& game, const net::sim_set
 	stock::bytes_copy ( serving.link.identity, game.identity, PACKETS_KEY_BYTES );
 	serving.simulate = hosted_simulated ( conditions );
 	serving.conditions = conditions;
+	serving.speed = game.time.speed;
 	serving.moments = game.time.moments;
 	serving.moments.presses = game.presses;
 
@@ -87,8 +88,9 @@ bool match::hosted_timed_tick ( hosted& of, int64_t now ) {
 
 	int64_t began = os::clock_now ( );
 	bool fine = hosted_tick ( of, now );
-	double share = static_cast < double > ( os::clock_now ( ) - began ) / 1.0e9 / of.server.step;
-	double kept = stock::exp2 ( -of.server.step / HOSTED_LOAD_HALF );
+	double interval = net::server_side_interval ( of.server );
+	double share = static_cast < double > ( os::clock_now ( ) - began ) / 1.0e9 / interval;
+	double kept = stock::exp2 ( -interval / HOSTED_LOAD_HALF );
 
 	hosted_list ( of );
 	of.server.replicas.load = static_cast < float > ( of.server.replicas.load * kept + share * ( 1.0 - kept ) );
@@ -99,12 +101,12 @@ bool match::hosted_timed_tick ( hosted& of, int64_t now ) {
 
 bool match::hosted_update ( hosted& of, int64_t now ) {
 
-	int64_t step = static_cast < int64_t > ( of.server.step * 1.0e9 );
+	double interval = net::server_side_interval ( of.server );
 
-	if ( of.next_at == 0 || now - of.next_at > step * net::ticking_behind ( of.server.step ) )
+	if ( of.next_at == 0 || static_cast < double > ( now - of.next_at ) > interval * 1.0e9 * net::ticking_behind ( interval ) )
 		of.next_at = now;
 
-	for ( ; now >= of.next_at; of.next_at += step )
+	for ( ; now >= of.next_at; of.next_at += static_cast < int64_t > ( net::server_side_interval ( of.server ) * 1.0e9 ) )
 		if ( !hosted_timed_tick ( of, now ) )
 			return false;
 

@@ -1,6 +1,7 @@
 #include "net/sessions/ticking/ticking.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
+#include "world/cells/cells.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -22,7 +23,21 @@ int32_t net::ticking_behind ( double interval ) {
 
 }
 
-bool net::ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on, int64_t number, const net_catalog* catalog, stock::list < peer_command >* asked ) {
+void net::ticking_flow ( world::world& in, const lathe::flow& told ) {
+
+	lathe::flow now;
+
+	world::cells_resource ( in, in.types.flow, now );
+
+	if ( stock::bytes_equal ( &now, &told, sizeof ( lathe::flow ) ) )
+		return;
+
+	if ( uint8_t* cell = world::resource_add ( in, in.types.flow ) )
+		stock::bytes_copy ( cell, &told, sizeof ( lathe::flow ) );
+
+}
+
+bool net::ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on, int64_t number, const net_catalog* catalog, const lathe::flow* told, stock::list < peer_command >* asked ) {
 
 	uint8_t* cell = in.types.tick >= 0 ? world::resource_add ( in, in.types.tick ) : nullptr;
 
@@ -58,6 +73,9 @@ bool net::ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on,
 
 	}
 
+	if ( told )
+		ticking_flow ( in, *told );
+
 	const world::phase phases [ 4 ] = { world::phase::INPUT, world::phase::BEFORE_TICK, world::phase::TICK, world::phase::AFTER_TICK };
 
 	for ( world::phase one : phases ) {
@@ -66,6 +84,9 @@ bool net::ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on,
 			ticking_deliver ( in, carried, held );
 
 		bool ran = world::schedule_run_phase ( plan, in, one, on );
+
+		if ( told && ( one == world::phase::INPUT || one == world::phase::AFTER_TICK ) )
+			ticking_flow ( in, *told );
 
 		if ( asked )
 			frames_asked ( in, *catalog, false, *asked );

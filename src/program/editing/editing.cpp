@@ -2269,7 +2269,7 @@ void program::editing_advance ( workshop::shell& made, int64_t now, int64_t elap
 
 	}
 
-	const world::world* paced = made.network.running ? nullptr : made.play.in;
+	const world::world* paced = made.network.running ? made.network.served->play.in : made.play.in;
 	int64_t interval = play::timing_interval_now ( made.play.time, paced );
 
 	waiting += play::hearing_elapsed ( made.play.hearing, made.play.time.by_sound, elapsed );

@@ -50,7 +50,7 @@ void workshop::views_connections ( shell& made ) {
 			cells [ 2 ] = stock::writer ( ).fixed ( server->rtt.loss * 100.0, 1 ).add ( "%" ).take ( );
 			cells [ 3 ] = stock::writer ( ).fixed ( server->rates.sent_rate / 1000.0, 1 ).add ( " KB/s" ).take ( );
 			cells [ 4 ] = stock::writer ( ).fixed ( server->rates.received_rate / 1000.0, 1 ).add ( " KB/s" ).take ( );
-			cells [ 5 ] = stock::writer ( ).fixed ( one.behind * one.step * 1000.0, 0 ).add ( " ms" ).take ( );
+			cells [ 5 ] = stock::writer ( ).fixed ( one.behind * net::client_side_interval ( one ) * 1000.0, 0 ).add ( " ms" ).take ( );
 			cells [ 6 ] = stock::writer ( ).number ( one.corrections ).take ( );
 			cells [ 7 ] = stock::writer ( ).number ( lent ).take ( );
 			cells [ 8 ] = stock::writer ( ).number ( one.ahead.bodies.count ( ) ).take ( );

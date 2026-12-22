@@ -240,6 +240,15 @@ void tests::hosted_play_takes_every_press_once ( check& report ) {
 
 }
 
+void tests::sessions_speed ( world::world& in, float speed ) {
+
+	lathe::flow told;
+
+	told.speed = speed;
+	stock::bytes_copy ( world::resource_add ( in, in.types.flow ), &told, sizeof ( told ) );
+
+}
+
 void tests::sessions_short_presses ( check& report, int32_t rate, bool together ) {
 
 	world::world authored;
@@ -278,10 +287,10 @@ void tests::sessions_short_presses ( check& report, int32_t rate, bool together 
 	int32_t downs = 0;
 	int32_t ups = 0;
 	int64_t before = 0;
-	int64_t step = static_cast < int64_t > ( server.step * 1.0e9 );
 
 	while ( clock < began + second * 12 ) {
 
+		int64_t step = static_cast < int64_t > ( net::server_side_interval ( server ) * 1.0e9 );
 		int64_t reached = ( clock - began ) / second;
 
 		for ( ; next < clock + step && next < began + second * 10; next += 30000000ll + stock::random_below ( dice, 30000000 ) ) {
@@ -295,6 +304,9 @@ void tests::sessions_short_presses ( check& report, int32_t rate, bool together 
 			made++;
 
 		}
+
+		if ( reached != before && ( reached == 3 || reached == 5 || reached == 6 ) )
+			sessions_speed ( *playing.served->play.in, reached == 3 ? 0.5f : reached == 5 ? 2.0f : 1.0f );
 
 		if ( reached != before && ( reached == 7 || reached == 8 ) ) {
 
@@ -325,6 +337,7 @@ void tests::sessions_short_presses ( check& report, int32_t rate, bool together 
 	report.expect ( seat.missing > 0 && session.resyncs > 0, stock::writer ( ).add ( "at " ).number ( rate ).add ( together ? " ticks a second, run together, " : " ticks a second " ).number ( seat.missing ).add ( " commands come too late and the player's game jumps " ).number ( session.resyncs ).add ( " times" ).get ( ) );
 	report.expect ( made > 150 && downs == made && ups == made, stock::writer ( ).add ( "and the server still sees each of " ).number ( made ).add ( " presses of 3 ms once: " ).number ( downs ).add ( " down and " ).number ( ups ).add ( " up" ).get ( ) );
 	report.same ( static_cast < int32_t > ( first.lost_changes ), 0, "none is reported lost" );
+	report.expect ( workshop::networking_again ( playing, authored, modules, why ) && workshop::networking_now ( playing ) == playing.now, "and a game started again starts its clock again" );
 
 }
 

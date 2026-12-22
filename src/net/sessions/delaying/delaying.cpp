@@ -48,7 +48,7 @@ void net::delaying_keep ( delayed_game& of, const world::world& from, int64_t ti
 
 }
 
-bool net::delaying_show ( delayed_game& of, int64_t now ) {
+bool net::delaying_show ( delayed_game& of, int64_t now, const halting& still ) {
 
 	stock::list < uint8_t > bytes;
 	stock::text why;
@@ -77,6 +77,7 @@ bool net::delaying_show ( delayed_game& of, int64_t now ) {
 	}
 
 	of.tick = wanted;
+	of.replicas.still = still;
 	publisher_scan ( of.replicas, of.in );
 	publisher_capture ( of.replicas, of.in, of.tick, ticking_step ( of.in ) );
 

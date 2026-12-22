@@ -7,6 +7,7 @@
 #include "world/world/world.h"
 #include "net/replication/catalog/catalog.h"
 #include "net/replication/states/states.h"
+#include "net/replication/halting/halting.h"
 #include "net/replication/sight/sight.h"
 
 #define PUBLISHER_HISTORY 24
@@ -111,6 +112,8 @@ namespace net {
 		uint64_t captured_stamp = 0;
 		float load = 0.0f;
 		float relevance = 0.0f;
+		lathe::flow flow;
+		halting still;
 		stock::list < viewer > viewers;
 		stock::list < outgoing > reliable;
 		stock::list < int32_t > order;

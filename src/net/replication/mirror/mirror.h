@@ -50,6 +50,8 @@ namespace net {
 		float server_load = 0.0f;
 		bool own_left = false;
 		bool told_all = false;
+		lathe::flow flow;
+		halting still;
 		uint16_t answers = 0;
 		bool apply = true;
 		int32_t slot = -1;

@@ -39,7 +39,9 @@ namespace net {
 
 	int32_t ticking_behind ( double interval );
 
-	bool ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on, int64_t number, const net_catalog* catalog, stock::list < peer_command >* asked = nullptr );
+	void ticking_flow ( world::world& in, const lathe::flow& told );
+
+	bool ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on, int64_t number, const net_catalog* catalog, const lathe::flow* told = nullptr, stock::list < peer_command >* asked = nullptr );
 
 	void ticking_deliver ( world::world& in, const stock::list < int32_t >& carried, const stock::list < stock::list < uint8_t > >& held );
 

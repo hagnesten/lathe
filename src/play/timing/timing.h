@@ -52,6 +52,8 @@ namespace play {
 
 	int64_t timing_interval ( const timing& with );
 
+	double timing_speed_now ( double project, const world::world* in );
+
 	int64_t timing_interval_now ( const timing& with, const world::world* in );
 
 	uint64_t timing_seed ( const timing& with );

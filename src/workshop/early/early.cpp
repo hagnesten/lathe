@@ -119,6 +119,6 @@ void workshop::early_waited ( const network_play& of, const early_row& row, stoc
 	if ( row.note->ruling == net::guess_ruling::WAITING )
 		out.letter ( '-' );
 	else
-		out.fixed ( static_cast < double > ( row.note->answered - row.note->tick ) * of.served->server.step * 1000.0, 0 ).add ( " ms" );
+		out.fixed ( static_cast < double > ( row.note->answered - row.note->tick ) * net::server_side_interval ( of.served->server ) * 1000.0, 0 ).add ( " ms" );
 
 }

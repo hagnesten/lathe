@@ -117,6 +117,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 	of.setup = setup;
 	of.steered = 0;
 	of.now = 1000000000ll;
+	of.ran = of.now;
 	of.waited = 0;
 	of.counted_sent = 0;
 	of.counted_received = 0;
@@ -213,7 +214,8 @@ bool workshop::networking_tick ( network_play& of, const input::device_frame* he
 	if ( of.recording )
 		networking_record_tick ( of );
 
-	of.now += static_cast < int64_t > ( server.step * 1.0e9 );
+	of.ran = of.now;
+	of.now += static_cast < int64_t > ( net::server_side_interval ( server ) * 1.0e9 );
 
 	return true;
 
@@ -281,15 +283,13 @@ int64_t workshop::networking_unread ( const network_play& of, int64_t until ) {
 	if ( !of.running || of.guests [ of.steered ]->session.sampled_to == 0 )
 		return until;
 
-	int64_t last = of.now - static_cast < int64_t > ( of.served->server.step * 1.0e9 );
-
-	return until - stock::max ( last - of.guests [ of.steered ]->session.sampled_to, 0ll );
+	return until - stock::max ( of.ran - of.guests [ of.steered ]->session.sampled_to, 0ll );
 
 }
 
 int64_t workshop::networking_now ( const network_play& of ) {
 
-	return of.now + of.waited - static_cast < int64_t > ( of.served->server.step * 1.0e9 );
+	return of.ran + of.waited;
 
 }
 

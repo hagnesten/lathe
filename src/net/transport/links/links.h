@@ -11,7 +11,7 @@
 #include "net/transport/pacing/pacing.h"
 
 #define LINKS_PROTOCOL 0x4C4154484520554Eull
-#define LINKS_VERSION 2
+#define LINKS_VERSION 3
 #define LINKS_SINGLE_MOST ( PACKETS_BODY_MOST - 8 )
 #define LINKS_PACKETS_MOST 64
 #define LINKS_MESSAGES_MOST 512

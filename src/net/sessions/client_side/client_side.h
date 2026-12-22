@@ -29,6 +29,8 @@
 #define CLIENT_SIDE_RESYNC 16
 #define CLIENT_SIDE_CATCH 0.1
 #define CLIENT_SIDE_EASE 0.05
+#define CLIENT_SIDE_STEER 0.05
+#define CLIENT_SIDE_STEER_MOST 0.25
 
 namespace net {
 
@@ -100,6 +102,8 @@ namespace net {
 		next_host next;
 		level_pack level;
 		double step = 0.0;
+		double speed = 1.0;
+		bool still = false;
 		int32_t snapshot_every = 1;
 		input::moment_rules moments;
 		int64_t tick = 0;
@@ -151,6 +155,8 @@ namespace net {
 
 	int32_t client_side_update ( client_side& of, int64_t now, const input_source& from );
 
+	double client_side_interval ( const client_side& of );
+
 	int32_t client_side_update ( client_side& of, int64_t now, const lathe::input* local );
 
 	void client_side_steady ( void* given, int64_t start, int64_t length, lathe::input& out );
@@ -169,7 +175,7 @@ namespace net {
 
 	void client_side_keep ( client_side& of, world::entity owned, int64_t tick );
 
-	void client_side_answer ( client_side& of, int64_t tick );
+	void client_side_answer ( client_side& of, int64_t tick, bool turned );
 
 	bool client_side_steer ( client_side& of, int64_t tick, int64_t heard );
 
@@ -181,7 +187,7 @@ namespace net {
 
 	void client_side_give ( client_side& of, world::entity who, const lathe::input& given );
 
-	void client_side_reconcile ( client_side& of, int64_t tick, const entity_state& truth );
+	void client_side_reconcile ( client_side& of, int64_t tick, const entity_state& truth, bool turned );
 
 	world::entity client_side_owned ( client_side& of );
 

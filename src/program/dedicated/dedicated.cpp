@@ -351,7 +351,6 @@ void program::dedicated_note ( play::game_tape& into, match::hosted& of ) {
 int32_t program::dedicated_loop ( match::hosted& of, match::match_feed& feed, play::game_tape& tape, play::log_file& log, int32_t most ) {
 
 	net::server_side& server = of.server;
-	int64_t step = static_cast < int64_t > ( server.step * 1.0e9 );
 	int64_t next = os::clock_now ( );
 	int64_t reported = next;
 	int64_t told = 0;
@@ -370,7 +369,7 @@ int32_t program::dedicated_loop ( match::hosted& of, match::match_feed& feed, pl
 		dedicated_tell ( of.play.telling, log, told );
 		dedicated_code ( server.link.wire.through, shared );
 		done++;
-		next += step;
+		next += static_cast < int64_t > ( net::server_side_interval ( server ) * 1.0e9 );
 
 		for ( const net::odd_timing& one : server.odd ) {
 

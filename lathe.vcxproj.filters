@@ -2365,6 +2365,9 @@
     <Filter Include="src\net\replication\guessing">
       <UniqueIdentifier>{A6FF9F3C-CA81-3011-795A-3F7D2E8FCEF2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\replication\halting">
+      <UniqueIdentifier>{09A4D099-6D1B-B4E3-6AAB-80252854A8B9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\replication\lending">
       <UniqueIdentifier>{869D0629-A4C3-020B-2374-6B90DF757AD7}</UniqueIdentifier>
     </Filter>
@@ -4548,6 +4551,9 @@
     </Filter>
     <Filter Include="src\tests\guide_tests">
       <UniqueIdentifier>{6125D01E-EF26-F20E-1879-9628337C313D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\halting_tests">
+      <UniqueIdentifier>{B2AEAD6F-09FA-5A1D-D610-C14667D42749}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\handles_tests">
       <UniqueIdentifier>{6823A801-057C-A326-0527-3BF9E9E6C43A}</UniqueIdentifier>
@@ -8448,6 +8454,9 @@
     <ClCompile Include="src\net\replication\guessing\guessing.cpp">
       <Filter>src\net\replication\guessing</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\replication\halting\halting.cpp">
+      <Filter>src\net\replication\halting</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\replication\lending\lending.cpp">
       <Filter>src\net\replication\lending</Filter>
     </ClCompile>
@@ -10328,6 +10337,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\guide_tests\guide_tests.cpp">
       <Filter>src\tests\guide_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\halting_tests\halting_tests.cpp">
+      <Filter>src\tests\halting_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\handles_tests\handles_tests.cpp">
       <Filter>src\tests\handles_tests</Filter>
@@ -14186,6 +14198,9 @@
     <ClInclude Include="src\net\replication\guessing\guessing.h">
       <Filter>src\net\replication\guessing</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\replication\halting\halting.h">
+      <Filter>src\net\replication\halting</Filter>
+    </ClInclude>
     <ClInclude Include="src\net\replication\lending\lending.h">
       <Filter>src\net\replication\lending</Filter>
     </ClInclude>
@@ -16168,6 +16183,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\guide_tests\guide_tests.h">
       <Filter>src\tests\guide_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\halting_tests\halting_tests.h">
+      <Filter>src\tests\halting_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\handles_tests\handles_tests.h">
       <Filter>src\tests\handles_tests</Filter>

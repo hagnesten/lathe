@@ -719,6 +719,7 @@ SOURCES = \
 	src/net/replication/catalog/catalog.cpp \
 	src/net/replication/figures/figures.cpp \
 	src/net/replication/guessing/guessing.cpp \
+	src/net/replication/halting/halting.cpp \
 	src/net/replication/lending/lending.cpp \
 	src/net/replication/mirror/mirror.cpp \
 	src/net/replication/publisher/publisher.cpp \
@@ -1372,6 +1373,7 @@ SOURCES = \
 	src/tests/guests_tests/guests_tests.cpp \
 	src/tests/gui_tests/gui_tests.cpp \
 	src/tests/guide_tests/guide_tests.cpp \
+	src/tests/halting_tests/halting_tests.cpp \
 	src/tests/handles_tests/handles_tests.cpp \
 	src/tests/hdr_tests/hdr_tests.cpp \
 	src/tests/header_form_tests/header_form_tests.cpp \
@@ -2659,6 +2661,7 @@ HEADERS = \
 	src/net/replication/catalog/catalog.h \
 	src/net/replication/figures/figures.h \
 	src/net/replication/guessing/guessing.h \
+	src/net/replication/halting/halting.h \
 	src/net/replication/lending/lending.h \
 	src/net/replication/messages/messages.h \
 	src/net/replication/mirror/mirror.h \
@@ -3333,6 +3336,7 @@ HEADERS = \
 	src/tests/guests_tests/guests_tests.h \
 	src/tests/gui_tests/gui_tests.h \
 	src/tests/guide_tests/guide_tests.h \
+	src/tests/halting_tests/halting_tests.h \
 	src/tests/handles_tests/handles_tests.h \
 	src/tests/hdr_tests/hdr_tests.h \
 	src/tests/header_form_tests/header_form_tests.h \

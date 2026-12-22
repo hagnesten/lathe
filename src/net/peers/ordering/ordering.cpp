@@ -27,7 +27,7 @@ bool net::ordering_tick ( server_side& of, int64_t now ) {
 
 	stock::list < peer_command > asked;
 
-	if ( !ticking_run ( *of.in, *of.plan, of.jobs, of.tick, &of.replicas.catalog, &asked ) ) {
+	if ( !ticking_run ( *of.in, *of.plan, of.jobs, of.tick, &of.replicas.catalog, nullptr, &asked ) ) {
 
 		of.problem = of.plan->problem;
 
@@ -53,8 +53,6 @@ bool net::ordering_tick ( server_side& of, int64_t now ) {
 }
 
 void net::ordering_frame ( server_side& of, peer_frame& out ) {
-
-	int64_t length = static_cast < int64_t > ( of.step * 1.0e9 );
 
 	out = stock::move ( of.order.next );
 	of.order.next = peer_frame ( );
@@ -83,7 +81,7 @@ void net::ordering_frame ( server_side& of, peer_frame& out ) {
 		}
 
 		if ( carrying_give ( one.carried, of.settings.moments.on, given ? given->tick - given->jumped : -1, one.last.given ) || given )
-			input::pressing_refuse ( of.settings.moments.presses, one.watch, of.tick * length, length, one.last.given );
+			input::pressing_refuse ( of.settings.moments.presses, one.watch, of.clock, of.length, one.last.given );
 
 		out.present |= 1u << slot;
 		out.given [ slot ] = one.last.given;

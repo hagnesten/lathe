@@ -3,6 +3,7 @@
 #include "net/sessions/ticking/ticking.h"
 #include "net/replication/messages/messages.h"
 #include "play/probing/probing.h"
+#include "play/timing/timing.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/ciphers/sealing/sealing.h"
@@ -16,6 +17,8 @@ bool net::server_side_open ( server_side& of, world::world& in, world::schedule&
 	of.plan = &plan;
 	of.settings = settings;
 	of.tick = 0;
+	of.clock = 0;
+	of.length = 0;
 	of.step = ticking_step ( in );
 	of.random = lathe::random_settings ( );
 	world::cells_resource ( in, in.types.random_settings, of.random );
@@ -93,6 +96,12 @@ bool net::server_side_open ( server_side& of, world::world& in, world::schedule&
 
 }
 
+double net::server_side_interval ( const server_side& of ) {
+
+	return of.step / play::timing_speed_now ( of.settings.speed, of.in );
+
+}
+
 bool net::server_side_tick ( server_side& of, int64_t now ) {
 
 	if ( !of.open || !of.in || !of.plan )
@@ -100,6 +109,8 @@ bool net::server_side_tick ( server_side& of, int64_t now ) {
 
 	server_side_listen ( of, now );
 	of.tick++;
+	of.clock += of.length;
+	of.length = static_cast < int64_t > ( server_side_interval ( of ) * 1.0e9 );
 	causes_end ( of.causes, of.tick );
 
 	if ( of.settings.together )
@@ -123,6 +134,7 @@ bool net::server_side_tick ( server_side& of, int64_t now ) {
 
 	}
 
+	halting_note ( of.replicas.still, of.tick, of.plan->held );
 	rewind_record ( of.history, *of.in, of.tick );
 	server_side_lend ( of );
 	ahead_tell ( *of.in );
@@ -917,14 +929,13 @@ void net::server_side_inputs ( server_side& of ) {
 void net::server_side_presses ( server_side& of, int32_t slot, bool heard ) {
 
 	seat& one = of.seats [ slot ];
-	int64_t length = static_cast < int64_t > ( of.step * 1.0e9 );
 	stock::list < odd_timing > found;
 
 	if ( heard && of.settings.moments.on )
-		habits_read ( one.hands, one.last.given, of.settings.moments.presses.whole, of.tick * length, length, found );
+		habits_read ( one.hands, one.last.given, of.settings.moments.presses.whole, of.clock, of.length, found );
 
 	if ( carrying_give ( one.carried, of.settings.moments.on, heard ? one.last.tick - one.last.jumped : -1, one.last.given ) || heard )
-		input::pressing_refuse ( of.settings.moments.presses, one.watch, of.tick * length, length, one.last.given );
+		input::pressing_refuse ( of.settings.moments.presses, one.watch, of.clock, of.length, one.last.given );
 
 	one.odd += found.count ( );
 
@@ -968,6 +979,7 @@ void net::server_side_replicate ( server_side& of, int64_t now ) {
 
 	int32_t every = of.settings.snapshot_every > 0 ? of.settings.snapshot_every : 1;
 	bool sending = of.tick % every == 0;
+	double pace = of.step / server_side_interval ( of );
 
 	for ( const remote_out& one : of.events.out )
 		for ( int32_t slot = 0; slot < of.seats.count ( ) && one.tick >= 0; slot++ )
@@ -979,7 +991,7 @@ void net::server_side_replicate ( server_side& of, int64_t now ) {
 		for ( viewer& one : of.replicas.viewers ) {
 
 			const link* over = endpoint_link ( of.link, of.seats [ one.slot ].link );
-			double lead = over ? static_cast < double > ( rtt_value ( over->rtt ) ) * 2.0 / 1.0e9 + of.step * every + SIGHT_LEAD : 0.0;
+			double lead = over ? static_cast < double > ( rtt_value ( over->rtt ) ) * 2.0 / 1.0e9 * pace + of.step * every + SIGHT_LEAD : 0.0;
 
 			one.lead = static_cast < float > ( stock::min ( lead, SIGHT_LEAD_MOST ) );
 
@@ -1041,7 +1053,7 @@ void net::server_side_snapshot ( server_side& of, int32_t slot ) {
 
 	const seat& to = of.seats [ slot ];
 	publisher& from = server_side_replicas ( of, slot );
-	double share = static_cast < double > ( endpoint_link ( of.link, to.link )->pace.rate ) * of.step * stock::max ( of.settings.snapshot_every, 1 );
+	double share = static_cast < double > ( endpoint_link ( of.link, to.link )->pace.rate ) * server_side_interval ( of ) * stock::max ( of.settings.snapshot_every, 1 );
 	int32_t budget = stock::clamp ( static_cast < int32_t > ( share ), SERVER_SIDE_BUDGET_LEAST, LINKS_SINGLE_MOST );
 
 	publisher_write ( from, slot, server_side_late ( of, slot ) ? of.delayed.tick : of.tick, static_cast < uint32_t > ( to.newest < 0 ? 0 : to.newest ), budget, of.scratch );
@@ -1067,7 +1079,7 @@ void net::server_side_delayed ( server_side& of ) {
 
 	}
 
-	if ( to.empty ( ) || !delaying_show ( of.delayed, of.tick ) )
+	if ( to.empty ( ) || !delaying_show ( of.delayed, of.tick, of.replicas.still ) )
 		return;
 
 	publisher& from = of.delayed.replicas;
@@ -1124,6 +1136,7 @@ void net::server_side_welcome ( server_side& of, int32_t slot ) {
 	message.u8 ( MESSAGES_WELCOME );
 	message.u64 ( of.replicas.catalog.hash );
 	message.f64 ( of.step );
+	message.f64 ( of.settings.speed );
 	message.u64 ( of.random.seed );
 	message.varint ( static_cast < uint64_t > ( server_side_late ( of, slot ) ? of.delayed.tick : of.tick ) );
 	message.varint ( static_cast < uint64_t > ( slot ) );
@@ -1164,7 +1177,7 @@ bool net::server_side_seen ( server_side& of, world::entity seer, float moment, 
 
 	const seat& one = of.seats [ owner ];
 	double part = stock::clamp ( static_cast < double > ( moment ), 0.0, 1.0 );
-	double oldest = static_cast < double > ( of.tick - 1 ) + part - static_cast < double > ( of.settings.history ) / 1.0e9 / of.step;
+	double oldest = static_cast < double > ( of.tick - 1 ) + part - static_cast < double > ( of.settings.history ) / 1.0e9 / server_side_interval ( of );
 
 	when = stock::min ( carrying_seen ( one.carried, part, static_cast < double > ( one.view_tick ) + one.view_fraction ), static_cast < double > ( of.tick - 1 ) + part );
 	limited = when < oldest;
@@ -1203,7 +1216,7 @@ bool net::server_side_parts ( server_side& of, const lathe::part_ray& ray, lathe
 		return play::hitting_parts ( *of.in, ray, out );
 
 	shot fired = shots_start ( of.tick, owner, ray.moment, &ray.from.x, &ray.direction.x, ray.distance, SHOTS_PARTS );
-	bool hit = rewind_parts ( of.history, *of.in, when, of.step, ray, out, of.shots.on ? &fired : nullptr );
+	bool hit = rewind_parts ( of.history, *of.in, when, of.step, of.replicas.still, ray, out, of.shots.on ? &fired : nullptr );
 
 	server_side_fired ( of, fired, limited );
 

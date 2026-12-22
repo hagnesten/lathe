@@ -24,6 +24,7 @@ void net::remote_add ( world::schedule& plan, remote_box* box ) {
 		made.run = remote_capture;
 		made.given = box;
 		made.module = -1;
+		made.always = true;
 		world::schedule_add ( plan, made );
 
 	}

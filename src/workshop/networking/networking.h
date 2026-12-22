@@ -51,6 +51,7 @@ namespace workshop {
 		network_setup setup;
 		int32_t steered = 0;
 		int64_t now = 0;
+		int64_t ran = 0;
 		int64_t waited = 0;
 		int64_t counted_sent = 0;
 		int64_t counted_received = 0;

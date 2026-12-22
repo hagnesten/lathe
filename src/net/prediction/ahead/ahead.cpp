@@ -397,7 +397,7 @@ double net::ahead_left ( const client_side& of, const ahead_body& one, double ti
 
 	double settle = one.crossing ? stock::max ( of.settings.settle, AHEAD_HANDOVER ) : of.settings.settle;
 
-	return settle > 0.0 ? stock::exp2 ( -ticks * of.step / settle ) : 0.0;
+	return settle > 0.0 ? stock::exp2 ( -ticks * client_side_interval ( of ) / settle ) : 0.0;
 
 }
 

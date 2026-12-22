@@ -36,7 +36,7 @@ namespace net {
 
 	void delaying_keep ( delayed_game& of, const world::world& from, int64_t tick );
 
-	bool delaying_show ( delayed_game& of, int64_t now );
+	bool delaying_show ( delayed_game& of, int64_t now, const halting& still );
 
 	bool delaying_told ( stock::pack_reader& from, bool& unreliable, stock::list < uint8_t >& message );
 

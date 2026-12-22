@@ -179,7 +179,7 @@ bool world::schedule_run_phase ( schedule& of, world& in, phase which, jobs::poo
 	const stock::list < int32_t >& order = of.order [ static_cast < int32_t > ( which ) ];
 	bool marked = order.count ( ) > 0 && tools::marks_on ( );
 
-	if ( which == phase::BEFORE_TICK )
+	if ( which == phase::INPUT || which == phase::BEFORE_TICK )
 		of.held = schedule_paused ( in );
 
 	if ( marked )

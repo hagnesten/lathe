@@ -27,6 +27,8 @@ namespace tests {
 
 	void hosted_play_takes_every_press_once ( check& report );
 
+	void sessions_speed ( world::world& in, float speed );
+
 	void sessions_short_presses ( check& report, int32_t rate, bool together );
 
 	void presses_shorter_than_a_tick_reach_the_server_once ( check& report );
