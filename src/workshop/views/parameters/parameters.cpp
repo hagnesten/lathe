@@ -96,6 +96,7 @@ void workshop::views_parameters_row ( shell& made, const value_row& shown, stock
 		int32_t done = gui::number ( ui, "parameter value", words.get ( ), changed, INSPECTOR_STEP, changed, shown.index );
 
 		gui::grow ( ui, place, 1.0f );
+		ui.nodes [ place ].padding = made.look.space;
 
 		if ( ui.nodes [ place ].hovered && !ui.nodes [ place ].focused )
 			made.cursor = SHELL_CURSOR_ACROSS;
@@ -107,8 +108,16 @@ void workshop::views_parameters_row ( shell& made, const value_row& shown, stock
 
 	}
 
-	if ( shown.own && !made.play.playing && shell_icon_tool ( made, shown.reset, shown.action, gui::glyph::REPLAY, gui::tone::TEXT_DIM ) )
-		pending = clear;
+	if ( shown.own && !made.play.playing ) {
+
+		int32_t reset = ui.nodes.count ( );
+
+		if ( shell_icon_tool ( made, shown.reset, shown.action, gui::glyph::REPLAY, gui::tone::TEXT_DIM ) )
+			pending = clear;
+
+		gui::size ( ui, reset, made.look.control_height, made.look.control_height );
+
+	}
 
 	if ( !shown.field.empty ( ) )
 		views_inspector_key_tool ( made, shown.field.get ( ), shown.keyed, pending );
