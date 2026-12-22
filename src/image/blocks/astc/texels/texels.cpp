@@ -174,7 +174,22 @@ int32_t image::astc_infill ( const uint8_t* weights, const astc_grid& grid, int3
 
 }
 
-uint16_t image::astc_mix ( int32_t a, int32_t b, int32_t weight, bool wide, bool halves ) {
+uint16_t image::astc_half ( int32_t value ) {
+
+	if ( value == 65535 )
+		return 0x3c00;
+
+	if ( value < 4 )
+		return static_cast < uint16_t > ( value << 8 );
+
+	int32_t top = 31 - __builtin_clz ( static_cast < uint32_t > ( value ) );
+	int32_t part = top > 10 ? value >> ( top - 10 ) : value << ( 10 - top );
+
+	return static_cast < uint16_t > ( ( ( top - 1 ) << 10 ) | ( part & 0x3ff ) );
+
+}
+
+uint16_t image::astc_mix ( int32_t a, int32_t b, int32_t weight, int32_t channel, bool wide, astc_finish finish ) {
 
 	if ( wide ) {
 
@@ -186,16 +201,16 @@ uint16_t image::astc_mix ( int32_t a, int32_t b, int32_t weight, bool wide, bool
 
 	}
 
-	if ( !halves )
-		return static_cast < uint16_t > ( ( ( a * 256 + 128 ) * ( 64 - weight ) + ( b * 256 + 128 ) * weight + 32 ) >> 14 );
+	bool centered = finish == astc_finish::SCREEN && channel < 3;
+	int32_t low = centered ? a * 256 + 128 : a * 257;
+	int32_t high = centered ? b * 256 + 128 : b * 257;
+	int32_t value = ( low * ( 64 - weight ) + high * weight + 32 ) >> 6;
 
-	int32_t value = ( a * 257 * ( 64 - weight ) + b * 257 * weight + 32 ) >> 6;
-
-	return stock::half_from_float ( value == 65535 ? 1.0f : static_cast < float > ( value ) / 65536.0f );
+	return finish == astc_finish::HALVES ? astc_half ( value ) : static_cast < uint16_t > ( value >> 8 );
 
 }
 
-bool image::astc_one_color ( const uint8_t* block, int32_t texels, bool halves, uint16_t* rgba ) {
+bool image::astc_one_color ( const uint8_t* block, int32_t texels, astc_finish finish, uint16_t* rgba ) {
 
 	bool wide = ( block [ 1 ] & 2 ) != 0;
 	uint64_t span = stock::read_le64 ( block ) >> 12;
@@ -206,17 +221,17 @@ bool image::astc_one_color ( const uint8_t* block, int32_t texels, bool halves, 
 
 	bool everywhere = ( edges [ 0 ] & edges [ 1 ] & edges [ 2 ] & edges [ 3 ] ) == 0x1fff;
 
-	if ( ( block [ 1 ] & 12 ) != 12 || ( wide && !halves ) || ( !everywhere && ( edges [ 0 ] >= edges [ 1 ] || edges [ 2 ] >= edges [ 3 ] ) ) )
+	if ( ( block [ 1 ] & 12 ) != 12 || ( wide && finish != astc_finish::HALVES ) || ( !everywhere && ( edges [ 0 ] >= edges [ 1 ] || edges [ 2 ] >= edges [ 3 ] ) ) )
 		return false;
 
 	for ( int32_t c = 0; c < 4; c++ ) {
 
 		uint16_t value = stock::read_le16 ( block + 8 + c * 2 );
 
-		if ( !halves )
+		if ( finish != astc_finish::HALVES )
 			value >>= 8;
 		else if ( !wide )
-			value = stock::half_from_float ( value == 65535 ? 1.0f : static_cast < float > ( value ) / 65536.0f );
+			value = astc_half ( value );
 
 		for ( int32_t i = 0; i < texels; i++ )
 			rgba [ i * 4 + c ] = value;
@@ -227,7 +242,7 @@ bool image::astc_one_color ( const uint8_t* block, int32_t texels, bool halves, 
 
 }
 
-bool image::astc_read ( const uint8_t* block, int32_t width, int32_t height, bool halves, uint16_t* rgba ) {
+bool image::astc_read ( const uint8_t* block, int32_t width, int32_t height, astc_finish finish, uint16_t* rgba ) {
 
 	constexpr astc_range ranges [ 17 ] = {
 
@@ -242,7 +257,7 @@ bool image::astc_read ( const uint8_t* block, int32_t width, int32_t height, boo
 	astc_grid grid;
 
 	if ( ( code & 0x1ff ) == 0x1fc )
-		return astc_one_color ( block, width * height, halves, rgba );
+		return astc_one_color ( block, width * height, finish, rgba );
 
 	if ( !astc_grid_read ( code, grid ) || grid.width > width || grid.height > height )
 		return false;
@@ -325,9 +340,6 @@ bool image::astc_read ( const uint8_t* block, int32_t width, int32_t height, boo
 		astc_ends_read ( modes [ i ], colors + at, ends [ i ] );
 		at += ( ( modes [ i ] >> 2 ) + 1 ) * 2;
 
-		if ( ends [ i ].wide_color && !halves )
-			return false;
-
 	}
 
 	for ( int32_t i = 0; i < 16; i++ )
@@ -350,8 +362,16 @@ bool image::astc_read ( const uint8_t* block, int32_t width, int32_t height, boo
 			int32_t first = astc_infill ( weights, grid, 0, x, y, width, height );
 			int32_t second = grid.planes == 2 ? astc_infill ( weights, grid, 1, x, y, width, height ) : first;
 
+			if ( pair.wide_color && finish != astc_finish::HALVES ) {
+
+				astc_magenta ( rgba + ( y * width + x ) * 4, 1, finish );
+
+				continue;
+
+			}
+
 			for ( int32_t c = 0; c < 4; c++ )
-				rgba [ ( y * width + x ) * 4 + c ] = astc_mix ( pair.colors [ 0 ] [ c ], pair.colors [ 1 ] [ c ], c == second_channel ? second : first, c < 3 ? pair.wide_color : pair.wide_alpha, halves );
+				rgba [ ( y * width + x ) * 4 + c ] = astc_mix ( pair.colors [ 0 ] [ c ], pair.colors [ 1 ] [ c ], c == second_channel ? second : first, c, c < 3 ? pair.wide_color : pair.wide_alpha, finish );
 
 		}
 
@@ -359,14 +379,18 @@ bool image::astc_read ( const uint8_t* block, int32_t width, int32_t height, boo
 
 }
 
-void image::astc_block ( const uint8_t* block, int32_t width, int32_t height, bool halves, uint16_t* rgba ) {
+void image::astc_magenta ( uint16_t* rgba, int32_t texels, astc_finish finish ) {
 
-	if ( astc_read ( block, width, height, halves, rgba ) )
-		return;
+	uint16_t full = finish == astc_finish::HALVES ? 0x3c00 : 255;
 
-	uint16_t full = halves ? 0x3c00 : 255;
-
-	for ( int32_t i = 0; i < width * height * 4; i++ )
+	for ( int32_t i = 0; i < texels * 4; i++ )
 		rgba [ i ] = ( i & 3 ) == 1 ? 0 : full;
+
+}
+
+void image::astc_block ( const uint8_t* block, int32_t width, int32_t height, astc_finish finish, uint16_t* rgba ) {
+
+	if ( !astc_read ( block, width, height, finish, rgba ) )
+		astc_magenta ( rgba, width * height, finish );
 
 }

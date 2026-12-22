@@ -6,6 +6,7 @@
 #include "image/blocks/bc7/bc7.h"
 #include "image/blocks/colors/colors.h"
 #include "image/blocks/etc/etc.h"
+#include "stock/codecs/crc/crc.h"
 #include "stock/containers/list/list.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
@@ -282,9 +283,9 @@ void tests::blocks_of_astc_mix_by_a_grid ( check& report ) {
 	block_writer made;
 	uint16_t rgba [ 144 * 4 ];
 
-	image::astc_block ( whole, 12, 12, false, rgba );
+	image::astc_block ( whole, 12, 12, image::astc_finish::LINEAR, rgba );
 	report.expect ( block_texel ( rgba, 0, 64, 128, 192, 255 ) && block_texel ( rgba, 143, 64, 128, 192, 255 ), "a block of one color" );
-	image::astc_block ( whole, 12, 12, true, rgba );
+	image::astc_block ( whole, 12, 12, image::astc_finish::HALVES, rgba );
 	report.expect ( block_texel ( rgba, 143, 0x3400, 0x3800, 0x3a00, 0x3c00 ), "and as halves" );
 
 	const uint8_t colors [ 6 ] = { 10, 250, 0, 255, 20, 30 };
@@ -304,17 +305,49 @@ void tests::blocks_of_astc_mix_by_a_grid ( check& report ) {
 
 		}
 
-	image::astc_block ( made.bytes, 4, 4, false, rgba );
+	image::astc_block ( made.bytes, 4, 4, image::astc_finish::LINEAR, rgba );
 	report.expect ( block_texel ( rgba, 0, 10, 0, 20, 255 ) && block_texel ( rgba, 3, 250, 255, 30, 255 ), "a weight for every texel" );
 	report.expect ( rgba [ 4 ] == 89 && rgba [ 8 ] == 171, "of 21 and 43 of 64 between" );
-	image::astc_block ( made.bytes, 8, 8, false, rgba );
+	image::astc_block ( made.bytes, 8, 8, image::astc_finish::LINEAR, rgba );
 	report.expect ( block_texel ( rgba, 0, 10, 0, 20, 255 ) && block_texel ( rgba, 7, 250, 255, 30, 255 ), "the same grid stretched over a larger block" );
 	report.expect ( rgba [ 2 * 4 ] > 10 && rgba [ 2 * 4 ] < rgba [ 4 * 4 ] && rgba [ 4 * 4 ] < rgba [ 6 * 4 ], "slopes between its weights" );
 
 	const uint8_t nothing [ 16 ] = { };
 
-	image::astc_block ( nothing, 4, 4, false, rgba );
+	image::astc_block ( nothing, 4, 4, image::astc_finish::LINEAR, rgba );
 	report.expect ( block_texel ( rgba, 0, 255, 0, 255, 255 ), "a block that breaks the rules is magenta" );
+
+}
+
+void tests::blocks_of_astc_match_another_decoder ( check& report ) {
+
+	const int32_t sides [ 3 ] = { 4, 6, 8 };
+	const image::astc_finish finishes [ 3 ] = { image::astc_finish::LINEAR, image::astc_finish::SCREEN, image::astc_finish::HALVES };
+	const uint32_t expected [ 3 ] [ 3 ] = { { 0xa626a14c, 0x3cc7ac75, 0x73601321 }, { 0x3e37e65b, 0xfe32c199, 0x0ed4e9b5 }, { 0x1127ea42, 0x54bb6e17, 0xcf687255 } };
+	const char* const told [ 3 ] = { "plain colors are what Arm's decoder gives", "so are screen colors, with alpha widened as the format says", "and so is light" };
+	stock::list < uint8_t > noise;
+	uint32_t state = 35;
+
+	for ( int32_t i = 0; i < BLOCKS_NOISE * 16; i++ )
+		noise.push ( static_cast < uint8_t > ( image_files_noise ( state ) ) );
+
+	for ( int32_t s = 0; s < 3; s++ )
+		for ( int32_t f = 0; f < 3; f++ ) {
+
+			uint32_t sum = 0;
+
+			for ( int32_t i = 0; i < BLOCKS_NOISE; i++ ) {
+
+				uint16_t rgba [ SURFACE_TEXELS_MOST * 4 ];
+
+				image::astc_block ( noise.data ( ) + i * 16, sides [ s ], sides [ s ], finishes [ f ], rgba );
+				sum = stock::crc32 ( rgba, sides [ s ] * sides [ s ] * 8, sum );
+
+			}
+
+			report.expect ( sum == expected [ s ] [ f ], told [ f ] );
+
+		}
 
 }
 
@@ -362,6 +395,7 @@ void tests::blocks_tests ( suite& into ) {
 	into.add ( "blocks_of_astc_pack_threes_and_fives", blocks_of_astc_pack_threes_and_fives );
 	into.add ( "blocks_of_astc_widen_evenly", blocks_of_astc_widen_evenly );
 	into.add ( "blocks_of_astc_mix_by_a_grid", blocks_of_astc_mix_by_a_grid );
+	into.add ( "blocks_of_astc_match_another_decoder", blocks_of_astc_match_another_decoder );
 	into.add ( "blocks_of_noise_never_harm", blocks_of_noise_never_harm );
 
 }

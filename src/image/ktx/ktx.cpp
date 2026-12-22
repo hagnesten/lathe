@@ -21,7 +21,7 @@ image::texel_form image::ktx_numbered ( uint32_t number ) {
 
 		const uint8_t* shape = shapes [ ( number - KTX_ASTC_FIRST ) / 2 ];
 
-		return texels_blocks ( surface_kind::ASTC, shape [ 0 ], shape [ 1 ] );
+		return texels_blocks ( ( number - KTX_ASTC_FIRST ) & 1 ? surface_kind::ASTC_SCREEN : surface_kind::ASTC, shape [ 0 ], shape [ 1 ] );
 
 	}
 

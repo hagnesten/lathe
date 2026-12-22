@@ -3,6 +3,8 @@
 #include "tests/suite/suite.h"
 #include "image/blocks/surface/surface.h"
 
+#define BLOCKS_NOISE 4096
+
 namespace tests {
 
 	struct block_writer {
@@ -35,6 +37,8 @@ namespace tests {
 	void blocks_of_astc_widen_evenly ( check& report );
 
 	void blocks_of_astc_mix_by_a_grid ( check& report );
+
+	void blocks_of_astc_match_another_decoder ( check& report );
 
 	void blocks_of_noise_never_harm ( check& report );
 

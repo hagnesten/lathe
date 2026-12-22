@@ -178,7 +178,7 @@ image::status image::surface_read ( const uint8_t* data, int64_t size, const sur
 					break;
 
 				default:
-					astc_block ( data, form.width, form.height, form.kind == surface_kind::ASTC_HALVES, rgba );
+					astc_block ( data, form.width, form.height, form.kind == surface_kind::ASTC_HALVES ? astc_finish::HALVES : form.kind == surface_kind::ASTC_SCREEN ? astc_finish::SCREEN : astc_finish::LINEAR, rgba );
 					break;
 
 			}
