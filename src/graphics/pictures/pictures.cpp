@@ -5,6 +5,7 @@
 #include "image/resize/resize.h"
 #include "content/packs/mounting/mounting.h"
 #include "jobs/loops/loops.h"
+#include "os/threading/address_wait/address_wait.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
@@ -26,11 +27,10 @@ int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const st
 		picture_slot& made = cache.slots [ at ];
 
 		if ( cache.background )
-			cache.wanted.push ( path );
+			pictures_want ( cache, made );
 		else
 			made.failed = !pictures_load ( path, PICTURES_SIDE, made.width, made.height, made.pixels ) || !pictures_texture ( on, made );
 
-		made.loading = cache.background;
 
 	}
 
@@ -158,10 +158,7 @@ int32_t graphics::pictures_reload ( picture_cache& cache, gpu::device on, const 
 
 		if ( cache.background && !full ) {
 
-			if ( !cache.wanted.has ( slot.path ) )
-				cache.wanted.push ( slot.path );
-
-			slot.loading = true;
+			pictures_want ( cache, slot );
 			done++;
 
 			continue;
@@ -270,38 +267,100 @@ bool graphics::pictures_fill ( gpu::device on, picture_slot& slot, int32_t width
 
 void graphics::pictures_batch ( picture_cache& cache, gpu::device on ) {
 
-	if ( cache.loader && cache.loader->finished.load ( ) != 0 )
+	if ( cache.loader && cache.loader->busy && cache.loader->finished.load ( ) != 0 )
 		pictures_batch_take ( cache, on );
 
-	if ( cache.loader || cache.wanted.empty ( ) )
+	if ( ( cache.loader && cache.loader->busy ) || ( cache.wanted.empty ( ) && cache.spares.empty ( ) ) )
 		return;
 
-	int32_t count = stock::min ( cache.wanted.count ( ), PICTURES_BATCH );
-	os::thread_settings how;
+	if ( !cache.loader ) {
 
-	cache.loader = stock::create < picture_loader > ( stock::memory_tag::ASSETS );
-	cache.loader->batch.resize ( count );
+		os::thread_settings how;
 
-	for ( picture_load& load : cache.loader->batch ) {
+		how.name = "lathe pictures";
+		cache.loader = stock::create < picture_loader > ( stock::memory_tag::ASSETS );
+		cache.loader->alone = !cache.loader->worker.start ( pictures_batch_run, cache.loader, how );
+
+	}
+
+	pictures_batch_start ( cache );
+
+}
+
+void graphics::pictures_batch_start ( picture_cache& cache ) {
+
+	picture_loader& loader = *cache.loader;
+
+	loader.batch.resize ( stock::min ( cache.wanted.count ( ), PICTURES_BATCH ) );
+	loader.spares = stock::move ( cache.spares );
+
+	for ( picture_load& load : loader.batch ) {
 
 		load.path = cache.wanted.back ( );
 		cache.wanted.pop ( );
 
+		if ( const int32_t* at = cache.places.find ( load.path ) )
+			cache.slots [ *at ].again = false;
+
+		if ( loader.spares.empty ( ) )
+			continue;
+
+		load.pixels = stock::move ( loader.spares.back ( ) );
+		loader.spares.pop ( );
+
 	}
 
-	how.name = "lathe pictures";
+	loader.busy = true;
+	loader.finished.store ( 0 );
 
-	if ( !cache.loader->worker.start ( pictures_batch_run, cache.loader, how ) )
-		pictures_batch_run ( cache.loader );
+	if ( loader.alone ) {
+
+		jobs::pool on;
+
+		on.start ( 1 );
+		pictures_batch_load ( loader, on );
+		on.stop ( );
+
+		return;
+
+	}
+
+	loader.turn.add ( 1 );
+	os::address_wake_one ( loader.turn );
 
 }
 
 void graphics::pictures_batch_run ( void* given ) {
 
 	picture_loader& loader = *static_cast < picture_loader* > ( given );
+	uint32_t seen = 0;
 	jobs::pool on;
 
-	on.start ( );
+	on.start ( pictures_workers ( jobs::pool_default_size ( ) ) );
+
+	while ( loader.stopping.load ( ) == 0 ) {
+
+		if ( loader.turn.load ( ) == seen ) {
+
+			os::address_wait ( loader.turn, seen );
+
+			continue;
+
+		}
+
+		seen = loader.turn.load ( );
+		pictures_batch_load ( loader, on );
+
+	}
+
+	on.stop ( );
+
+}
+
+void graphics::pictures_batch_load ( picture_loader& loader, jobs::pool& on ) {
+
+	loader.spares = stock::list < stock::list < uint8_t > > ( );
+
 	jobs::parallel_for ( on, loader.batch.count ( ), 1, [ & ] ( const jobs::piece& part ) {
 
 		picture_load& load = loader.batch [ static_cast < int32_t > ( part.index ) ];
@@ -309,39 +368,66 @@ void graphics::pictures_batch_run ( void* given ) {
 		load.fine = pictures_load ( load.path, PICTURES_SIDE, load.width, load.height, load.pixels );
 
 	} );
-	on.stop ( );
+
 	loader.finished.store ( 1 );
+
+}
+
+int32_t graphics::pictures_workers ( int32_t cores ) {
+
+	return stock::max ( 1, cores - PICTURES_CORES_LEFT );
+
+}
+
+void graphics::pictures_want ( picture_cache& cache, picture_slot& slot ) {
+
+	if ( !slot.again )
+		cache.wanted.push ( slot.path );
+
+	slot.again = true;
+	slot.loading = true;
 
 }
 
 void graphics::pictures_batch_take ( picture_cache& cache, gpu::device on ) {
 
-	for ( int32_t i = 0; i < PICTURES_TAKEN_A_FRAME && !cache.loader->batch.empty ( ); i++ ) {
+	stock::list < picture_load >& batch = cache.loader->batch;
+	int64_t bytes = 0;
 
-		picture_load load = stock::move ( cache.loader->batch.back ( ) );
+	for ( int32_t i = 0; i < PICTURES_TAKEN_A_FRAME && !batch.empty ( ); i++ ) {
+
+		int64_t more = batch.back ( ).fine ? batch.back ( ).pixels.count ( ) : 0;
+
+		if ( i > 0 && bytes + more > PICTURES_BYTES_A_FRAME )
+			break;
+
+		picture_load load = stock::move ( batch.back ( ) );
 		const int32_t* at = cache.places.find ( load.path );
 
-		cache.loader->batch.pop ( );
+		bytes += more;
+		batch.pop ( );
 
-		if ( !at )
+		if ( !at ) {
+
+			cache.spares.push ( stock::move ( load.pixels ) );
+
 			continue;
+
+		}
 
 		picture_slot& slot = cache.slots [ *at ];
 
-		slot.loading = cache.wanted.has ( load.path );
+		slot.loading = slot.again;
 		slot.failed = !slot.texture.value;
 
 		if ( load.fine )
 			pictures_fill ( on, slot, load.width, load.height, stock::move ( load.pixels ) );
+		else
+			cache.spares.push ( stock::move ( load.pixels ) );
 
 	}
 
-	if ( !cache.loader->batch.empty ( ) )
-		return;
-
-	cache.loader->worker.join ( );
-	stock::destroy ( cache.loader );
-	cache.loader = nullptr;
+	cache.loader->busy = !batch.empty ( );
 
 }
 
@@ -398,6 +484,8 @@ bool graphics::pictures_upload ( picture_cache& cache, gpu::device on, gpu::comm
 
 	cache.shown_before = cache.shown;
 	cache.shown = cache.clock;
+	cache.uploads = 0;
+	cache.uploaded = 0;
 	pictures_batch ( cache, on );
 
 	for ( picture_slot& slot : cache.slots ) {
@@ -429,7 +517,13 @@ bool graphics::pictures_upload ( picture_cache& cache, gpu::device on, gpu::comm
 		region.height = slot.height;
 		fine = gpu::copy_to_texture ( list, room.from, slot.texture, region ) && fine;
 		slot.waiting = false;
-		slot.pixels.clear ( );
+		cache.uploads++;
+		cache.uploaded += bytes;
+
+		stock::list < uint8_t > spent = stock::move ( slot.pixels );
+
+		if ( cache.background && slot.width <= PICTURES_SIDE && slot.height <= PICTURES_SIDE )
+			cache.spares.push ( stock::move ( spent ) );
 
 	}
 
@@ -441,6 +535,9 @@ void graphics::pictures_stop ( picture_cache& cache, gpu::device on ) {
 
 	if ( cache.loader ) {
 
+		cache.loader->stopping.store ( 1 );
+		cache.loader->turn.add ( 1 );
+		os::address_wake_one ( cache.loader->turn );
 		cache.loader->worker.join ( );
 		stock::destroy ( cache.loader );
 

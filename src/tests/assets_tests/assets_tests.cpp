@@ -18,6 +18,7 @@
 #include "tests/models_tests/models_tests.h"
 #include "workshop/shell/shell.h"
 #include "gpu/frames/frames.h"
+#include "gpu/resources/resources.h"
 #include "os/time/clock/clock.h"
 #include "graphics/meshes/meshes.h"
 #include "image/png/png.h"
@@ -464,6 +465,67 @@ void tests::assets_thumbnails_come_a_few_a_frame ( check& report ) {
 
 }
 
+void tests::assets_thumbnails_keep_to_a_frame_limit ( check& report ) {
+
+	stock::text root;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !report.expect ( os::folder_temp_make ( "lathe-thumbnails", root ) == os::file_error::NONE, "a folder is made for the files" ) )
+		return;
+
+	graphics::picture_cache cache;
+	stock::list < stock::text > paths;
+	graphics::picture_loader* loader = nullptr;
+	int64_t late = os::clock_now ( ) + 40000000000ll;
+	int64_t bytes = 0;
+	int64_t whole = 0;
+	int32_t uploads = 0;
+	int32_t shown = 0;
+	bool same = true;
+
+	cache.background = true;
+
+	for ( int32_t i = 0; i < 100; i++ ) {
+
+		paths.push ( stock::path_join ( root, stock::writer ( ).number ( i ).add ( ".png" ).take ( ) ) );
+		assets_png ( paths [ i ], 160, 160, i );
+
+	}
+
+	while ( shown < 100 && os::clock_now ( ) < late ) {
+
+		shown = 0;
+
+		for ( const stock::text& path : paths )
+			shown += graphics::pictures_find ( cache, on, path ) >= 0 ? 1 : 0;
+
+		assets_pictures_frame ( cache, on );
+		loader = loader ? loader : cache.loader;
+		same = same && cache.loader == loader;
+		bytes = stock::max ( bytes, cache.uploaded );
+		uploads = stock::max ( uploads, cache.uploads );
+		whole += cache.uploaded;
+
+	}
+
+	report.same ( shown, 100, "every picture is shown in the end" );
+	report.same ( bytes, PICTURES_BYTES_A_FRAME, "no frame takes more bytes than its limit" );
+	report.same ( uploads, PICTURES_BYTES_A_FRAME / ( PICTURES_SIDE * PICTURES_SIDE * 4 ), "which is eight thumbnails of the full size" );
+	report.same ( whole, 100ll * PICTURES_SIDE * PICTURES_SIDE * 4, "and each is taken once" );
+	report.expect ( same && loader, "one loader reads them all" );
+	report.same ( gpu::memory_used ( on ).bytes [ static_cast < int32_t > ( gpu::memory_kind::UPLOAD ) ], GPU_FRAMES_IN_FLIGHT * GPU_UPLOAD_LEAST, "and the frames make no more upload memory than they need" );
+
+	while ( ( !cache.spares.empty ( ) || cache.loader->busy ) && os::clock_now ( ) < late )
+		assets_pictures_frame ( cache, on );
+
+	report.expect ( cache.spares.empty ( ) && !cache.loader->busy, "and gives their memory back when nothing is left to load" );
+	report.expect ( graphics::pictures_workers ( 16 ) == 14 && graphics::pictures_workers ( 2 ) == 1 && graphics::pictures_workers ( 1 ) == 1, "it leaves cores to the frame" );
+	graphics::pictures_stop ( cache, on );
+	os::folder_remove_tree ( root );
+	gpu::device_close ( on );
+
+}
+
 void tests::assets_thumbnails_load_in_the_background ( check& report ) {
 
 	stock::text root;
@@ -846,6 +908,7 @@ void tests::assets_tests ( suite& into ) {
 	into.add ( "querying_shortens_only_paths_inside", querying_shortens_only_paths_inside );
 	into.add ( "assets_reload_in_place", assets_reload_in_place );
 	into.add ( "assets_thumbnails_come_a_few_a_frame", assets_thumbnails_come_a_few_a_frame );
+	into.add ( "assets_thumbnails_keep_to_a_frame_limit", assets_thumbnails_keep_to_a_frame_limit );
 	into.add ( "assets_thumbnails_load_in_the_background", assets_thumbnails_load_in_the_background );
 	into.add ( "assets_pictures_make_room", assets_pictures_make_room );
 	into.add ( "assets_changes_rescan_and_reload", assets_changes_rescan_and_reload );

@@ -6,6 +6,7 @@
 #include "stock/strings/text/text.h"
 #include "gpu/resources/resources.h"
 #include "gpu/device/device.h"
+#include "jobs/pool/pool.h"
 #include "os/threading/threads/threads.h"
 #include "stock/threading/atomic/atomic.h"
 
@@ -13,6 +14,8 @@
 #define PICTURES_MOST 1024
 #define PICTURES_BATCH 64
 #define PICTURES_TAKEN_A_FRAME 16
+#define PICTURES_BYTES_A_FRAME 524288
+#define PICTURES_CORES_LEFT 2
 #define PICTURES_FULL_SIDE 8192
 #define PICTURES_FILE_MOST 67108864ll
 
@@ -31,8 +34,13 @@ namespace graphics {
 	struct picture_loader {
 
 		os::thread worker;
+		stock::atomic < uint32_t > turn;
 		stock::atomic < int32_t > finished;
+		stock::atomic < int32_t > stopping;
 		stock::list < picture_load > batch;
+		stock::list < stock::list < uint8_t > > spares;
+		bool busy = false;
+		bool alone = false;
 
 	};
 
@@ -48,6 +56,7 @@ namespace graphics {
 		int64_t used = 0;
 		uint64_t version = 0;
 		bool loading = false;
+		bool again = false;
 
 	};
 
@@ -61,6 +70,9 @@ namespace graphics {
 		stock::table < stock::text, int32_t > places;
 		stock::list < stock::text > wanted;
 		picture_loader* loader = nullptr;
+		stock::list < stock::list < uint8_t > > spares;
+		int32_t uploads = 0;
+		int64_t uploaded = 0;
 		int64_t clock = 0;
 		int64_t shown = 0;
 		int64_t shown_before = 0;
@@ -83,6 +95,14 @@ namespace graphics {
 	void pictures_batch ( picture_cache& cache, gpu::device on );
 
 	void pictures_batch_run ( void* given );
+
+	void pictures_batch_load ( picture_loader& loader, jobs::pool& on );
+
+	void pictures_batch_start ( picture_cache& cache );
+
+	int32_t pictures_workers ( int32_t cores );
+
+	void pictures_want ( picture_cache& cache, picture_slot& slot );
 
 	void pictures_batch_take ( picture_cache& cache, gpu::device on );
 

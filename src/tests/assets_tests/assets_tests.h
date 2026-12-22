@@ -38,6 +38,8 @@ namespace tests {
 	bool assets_png ( const stock::text& path, int32_t width, int32_t height, uint8_t red );
 
 	void assets_reload_in_place ( check& report );
+	void assets_thumbnails_keep_to_a_frame_limit ( check& report );
+
 	void assets_thumbnails_load_in_the_background ( check& report );
 
 	void assets_thumbnails_come_a_few_a_frame ( check& report );
