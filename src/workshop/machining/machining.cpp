@@ -279,7 +279,7 @@ bool workshop::machining_load ( const char* path, machine_edit& out, stock::text
 
 	out = machine_edit ( );
 
-	if ( !path || !path [ 0 ] ) {
+	if ( !path [ 0 ] ) {
 
 		why = stock::text ( "the machine needs a path" );
 
@@ -310,11 +310,11 @@ bool workshop::machining_open ( const action_values& given, machine_edit& out, a
 	if ( !machining_load ( given.get ( "path" ), out, result.message ) )
 		return false;
 
-	out.layer = layer && layer [ 0 ] ? animation::machines_layer_find ( out.made, layer ) : 0;
+	out.layer = layer [ 0 ] ? animation::machines_layer_find ( out.made, layer ) : 0;
 
-	if ( out.layer < 0 || out.layer >= out.made.layers.count ( ) ) {
+	if ( out.layer < 0 ) {
 
-		result.message = stock::text ( stock::writer ( ).add ( "the machine has no layer named " ).add ( layer ? layer : "" ).get ( ) );
+		result.message = stock::writer ( ).add ( "the machine has no layer named " ).add ( layer ).take ( );
 
 		return false;
 
@@ -352,19 +352,17 @@ bool workshop::machining_store ( action_context& at, machine_edit& edit, const c
 
 bool workshop::machining_given ( const action_values& given, const char* name ) {
 
-	const char* value = given.get ( name );
-
-	return value && value [ 0 ];
+	return given.get ( name ) [ 0 ] != 0;
 
 }
 
 int32_t workshop::machining_state ( const machine_edit& edit, const char* name, action_result& out ) {
 
 	const animation::machine_layer& layer = edit.made.layers [ edit.layer ];
-	int32_t found = animation::machines_state_find ( layer, name ? name : "" );
+	int32_t found = animation::machines_state_find ( layer, name );
 
 	if ( found < 0 )
-		out.message = stock::text ( stock::writer ( ).add ( "layer " ).add ( layer.name ).add ( " has no state named " ).add ( name ? name : "" ).get ( ) );
+		out.message = stock::writer ( ).add ( "layer " ).add ( layer.name ).add ( " has no state named " ).add ( name ).take ( );
 
 	return found;
 
@@ -372,7 +370,7 @@ int32_t workshop::machining_state ( const machine_edit& edit, const char* name, 
 
 bool workshop::machining_parameter ( const animation::machine& made, const char* name, int32_t& found, action_result& out ) {
 
-	if ( !name || !name [ 0 ] || stock::equal ( name, "none" ) ) {
+	if ( !name [ 0 ] || stock::equal ( name, "none" ) ) {
 
 		found = MACHINES_NONE;
 
@@ -391,7 +389,7 @@ bool workshop::machining_parameter ( const animation::machine& made, const char*
 
 bool workshop::machining_conditions ( const animation::machine& made, const char* when, stock::list < animation::machine_condition >& out, stock::text& why ) {
 
-	stock::text all ( when ? when : "" );
+	stock::text all ( when );
 	int32_t start = 0;
 
 	out.clear ( );
@@ -444,7 +442,7 @@ bool workshop::machining_conditions ( const animation::machine& made, const char
 			if ( made_one.parameter < 0 )
 				said.add ( "names " ).add ( words [ 0 ] ).add ( ", which is not a parameter" );
 			else if ( out.count ( ) >= MACHINES_CONDITIONS_MOST )
-				said.add ( "is past the 8 a transition takes" );
+				said.add ( "is past the " ).number ( MACHINES_CONDITIONS_MOST ).add ( " a transition takes" );
 			else
 				said.add ( "is not parameter test value, with a test of above, below, at_least, at_most, equal, not_equal, set or unset" );
 
@@ -477,6 +475,17 @@ void workshop::machining_conditions_write ( const animation::machine& made, cons
 			out.letter ( ' ' ).real ( one.value );
 
 	}
+
+}
+
+bool workshop::machining_name_free ( const stock::text& holder, const char* kind, const char* name, bool taken, action_result& out ) {
+
+	if ( !name [ 0 ] )
+		out.message = stock::writer ( ).add ( "the new " ).add ( kind ).add ( " needs a name" ).take ( );
+	else if ( taken )
+		out.message = stock::writer ( ).add ( holder ).add ( " already has a " ).add ( kind ).add ( " named " ).add ( name ).take ( );
+
+	return name [ 0 ] && !taken;
 
 }
 
@@ -522,16 +531,19 @@ bool workshop::machining_state_add ( action_context& at, const action_values& gi
 	animation::machine_state state;
 	animation::machine_point point;
 
-	if ( !name || !name [ 0 ] || animation::machines_state_find ( layer, name ) >= 0 || layer.states.count ( ) >= MACHINES_STATES_MOST ) {
+	if ( layer.states.count ( ) >= MACHINES_STATES_MOST ) {
 
-		out.message = stock::text ( layer.states.count ( ) >= MACHINES_STATES_MOST ? "a layer takes at most 64 states" : stock::writer ( ).add ( "layer " ).add ( layer.name ).add ( " already has a state named " ).add ( name ? name : "" ).get ( ) );
+		out.message = stock::writer ( ).add ( "a layer takes at most " ).number ( MACHINES_STATES_MOST ).add ( " states" ).take ( );
 
 		return false;
 
 	}
 
+	if ( !machining_name_free ( layer.name, "state", name, animation::machines_state_find ( layer, name ) >= 0, out ) )
+		return false;
+
 	state.name = stock::text ( name );
-	point.clip = stock::text ( clip && clip [ 0 ] ? clip : name );
+	point.clip = stock::text ( clip [ 0 ] ? clip : name );
 	state.points.push ( point );
 	state.place [ 0 ] = static_cast < float > ( rigging_number ( given, "x", 0.0 ) );
 	state.place [ 1 ] = static_cast < float > ( rigging_number ( given, "y", 0.0 ) );
@@ -558,19 +570,13 @@ bool workshop::machining_state_set ( action_context& at, const action_values& gi
 	animation::machine_layer& layer = edit.made.layers [ edit.layer ];
 	animation::machine_state& state = layer.states [ found ];
 	const char* name = given.get ( "name" );
-	const char* loop = given.get ( "loop" );
 
 	if ( machining_given ( given, "name" ) ) {
 
 		int32_t other = animation::machines_state_find ( layer, name );
 
-		if ( other >= 0 && other != found ) {
-
-			out.message = stock::text ( stock::writer ( ).add ( "layer " ).add ( layer.name ).add ( " already has a state named " ).add ( name ).get ( ) );
-
+		if ( !machining_name_free ( layer.name, "state", name, other >= 0 && other != found, out ) )
 			return false;
-
-		}
 
 		state.name = stock::text ( name );
 
@@ -595,8 +601,8 @@ bool workshop::machining_state_set ( action_context& at, const action_values& gi
 	if ( machining_given ( given, "speed" ) )
 		state.speed = static_cast < float > ( rigging_number ( given, "speed", 1.0 ) );
 
-	if ( loop && loop [ 0 ] )
-		state.loop = stock::equal ( loop, "true" );
+	if ( machining_given ( given, "loop" ) )
+		state.loop = stock::equal ( given.get ( "loop" ), "true" );
 
 	if ( ( machining_given ( given, "speed_parameter" ) && !machining_parameter ( edit.made, given.get ( "speed_parameter" ), state.speed_parameter, out ) ) || ( machining_given ( given, "blend_x" ) && !machining_parameter ( edit.made, given.get ( "blend_x" ), state.x, out ) ) || ( machining_given ( given, "blend_y" ) && !machining_parameter ( edit.made, given.get ( "blend_y" ), state.y, out ) ) )
 		return false;
@@ -689,7 +695,7 @@ bool workshop::machining_point_add ( action_context& at, const action_values& gi
 
 	if ( state.points.count ( ) >= MACHINES_POINTS_MOST ) {
 
-		out.message = stock::text ( "a state takes at most 16 blend points" );
+		out.message = stock::writer ( ).add ( "a state takes at most " ).number ( MACHINES_POINTS_MOST ).add ( " blend points" ).take ( );
 
 		return false;
 
@@ -790,8 +796,6 @@ bool workshop::machining_point_remove ( action_context& at, const action_values&
 
 bool workshop::machining_transition_values ( const machine_edit& edit, const action_values& given, animation::machine_transition& into, action_result& out ) {
 
-	const char* sync = given.get ( "sync" );
-
 	if ( machining_given ( given, "when" ) && !machining_conditions ( edit.made, given.get ( "when" ), into.conditions, out.message ) )
 		return false;
 
@@ -801,8 +805,8 @@ bool workshop::machining_transition_values ( const machine_edit& edit, const act
 	if ( machining_given ( given, "exit" ) )
 		into.exit = static_cast < float > ( rigging_number ( given, "exit", -1.0 ) );
 
-	if ( sync && sync [ 0 ] )
-		into.sync = stock::equal ( sync, "true" );
+	if ( machining_given ( given, "sync" ) )
+		into.sync = stock::equal ( given.get ( "sync" ), "true" );
 
 	return true;
 
@@ -819,7 +823,7 @@ bool workshop::machining_transition_add ( action_context& at, const action_value
 	animation::machine_layer& layer = edit.made.layers [ edit.layer ];
 	animation::machine_transition made;
 
-	made.from = from && stock::equal ( from, "any" ) ? MACHINES_ANY : machining_state ( edit, from, out );
+	made.from = stock::equal ( from, "any" ) ? MACHINES_ANY : machining_state ( edit, from, out );
 	made.to = machining_state ( edit, given.get ( "to" ), out );
 
 	if ( made.from == MACHINES_NONE || made.to < 0 || !machining_transition_values ( edit, given, made, out ) )
@@ -827,7 +831,7 @@ bool workshop::machining_transition_add ( action_context& at, const action_value
 
 	if ( layer.transitions.count ( ) >= MACHINES_TRANSITIONS_MOST ) {
 
-		out.message = stock::text ( "a layer takes at most 256 transitions" );
+		out.message = stock::writer ( ).add ( "a layer takes at most " ).number ( MACHINES_TRANSITIONS_MOST ).add ( " transitions" ).take ( );
 
 		return false;
 
@@ -897,24 +901,26 @@ bool workshop::machining_parameter_add ( action_context& at, const action_values
 
 	machine_edit edit;
 	const char* name = given.get ( "name" );
-	const char* kind = given.get ( "kind" );
 
 	if ( !machining_load ( given.get ( "path" ), edit, out.message ) )
 		return false;
 
-	if ( !name || !name [ 0 ] || animation::machines_parameter_find ( edit.made, name ) >= 0 || edit.made.parameters.count ( ) >= MACHINES_PARAMETERS_MOST ) {
+	if ( edit.made.parameters.count ( ) >= MACHINES_PARAMETERS_MOST ) {
 
-		out.message = stock::text ( edit.made.parameters.count ( ) >= MACHINES_PARAMETERS_MOST ? "a machine takes at most 16 parameters" : stock::writer ( ).add ( "the machine already has a parameter named " ).add ( name ? name : "" ).get ( ) );
+		out.message = stock::writer ( ).add ( "a machine takes at most " ).number ( MACHINES_PARAMETERS_MOST ).add ( " parameters" ).take ( );
 
 		return false;
 
 	}
 
+	if ( !machining_name_free ( edit.path, "parameter", name, animation::machines_parameter_find ( edit.made, name ) >= 0, out ) )
+		return false;
+
 	animation::machine_parameter made;
 
 	made.name = stock::text ( name );
 	made.key = animation::machines_key ( name );
-	made.kind = kind && stock::equal ( kind, "trigger" ) ? animation::machine_value::TRIGGER : animation::machine_value::NUMBER;
+	made.kind = stock::equal ( given.get ( "kind" ), "trigger" ) ? animation::machine_value::TRIGGER : animation::machine_value::NUMBER;
 	made.value = made.kind == animation::machine_value::TRIGGER ? 0.0f : static_cast < float > ( rigging_number ( given, "value", 0.0 ) );
 	edit.made.parameters.push ( stock::move ( made ) );
 	out.value = stock::text ( name );
@@ -933,11 +939,11 @@ bool workshop::machining_parameter_set ( action_context& at, const action_values
 	if ( !machining_load ( given.get ( "path" ), edit, out.message ) )
 		return false;
 
-	int32_t found = animation::machines_parameter_find ( edit.made, name ? name : "" );
+	int32_t found = animation::machines_parameter_find ( edit.made, name );
 
 	if ( found < 0 ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the machine has no parameter named " ).add ( name ? name : "" ).get ( ) );
+		out.message = stock::writer ( ).add ( "the machine has no parameter named " ).add ( name ).take ( );
 
 		return false;
 
@@ -945,17 +951,12 @@ bool workshop::machining_parameter_set ( action_context& at, const action_values
 
 	animation::machine_parameter& one = edit.made.parameters [ found ];
 
-	if ( rename && rename [ 0 ] ) {
+	if ( rename [ 0 ] ) {
 
 		int32_t other = animation::machines_parameter_find ( edit.made, rename );
 
-		if ( other >= 0 && other != found ) {
-
-			out.message = stock::text ( stock::writer ( ).add ( "the machine already has a parameter named " ).add ( rename ).get ( ) );
-
+		if ( !machining_name_free ( edit.path, "parameter", rename, other >= 0 && other != found, out ) )
 			return false;
-
-		}
 
 		one.name = stock::text ( rename );
 		one.key = animation::machines_key ( rename );
@@ -980,11 +981,11 @@ bool workshop::machining_parameter_remove ( action_context& at, const action_val
 	if ( !machining_load ( given.get ( "path" ), edit, out.message ) )
 		return false;
 
-	int32_t found = animation::machines_parameter_find ( edit.made, name ? name : "" );
+	int32_t found = animation::machines_parameter_find ( edit.made, name );
 
 	if ( found < 0 || machining_uses ( edit.made, found ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( found < 0 ? "the machine has no parameter named " : "something still reads " ).add ( name ? name : "" ).add ( found < 0 ? "" : "; change the states, transitions and layers that use it first" ).get ( ) );
+		out.message = stock::text ( stock::writer ( ).add ( found < 0 ? "the machine has no parameter named " : "something still reads " ).add ( name ).add ( found < 0 ? "" : "; change the states, transitions and layers that use it first" ).get ( ) );
 
 		return false;
 
@@ -1017,12 +1018,9 @@ bool workshop::machining_parameter_remove ( action_context& at, const action_val
 
 bool workshop::machining_layer_values ( const machine_edit& edit, const action_values& given, animation::machine_layer& into, action_result& out ) {
 
-	const char* mask = given.get ( "mask" );
-	const char* additive = given.get ( "additive" );
-
 	if ( machining_given ( given, "mask" ) ) {
 
-		stock::text all ( mask );
+		stock::text all ( given.get ( "mask" ) );
 		int32_t at = 0;
 
 		into.mask.clear ( );
@@ -1046,8 +1044,8 @@ bool workshop::machining_layer_values ( const machine_edit& edit, const action_v
 
 	}
 
-	if ( additive && additive [ 0 ] )
-		into.additive = stock::equal ( additive, "true" );
+	if ( machining_given ( given, "additive" ) )
+		into.additive = stock::equal ( given.get ( "additive" ), "true" );
 
 	if ( machining_given ( given, "weight" ) )
 		into.weight = stock::clamp ( static_cast < float > ( rigging_number ( given, "weight", 1.0 ) ), 0.0f, 1.0f );
@@ -1065,13 +1063,16 @@ bool workshop::machining_layer_add ( action_context& at, const action_values& gi
 	if ( !machining_load ( given.get ( "path" ), edit, out.message ) )
 		return false;
 
-	if ( !name || !name [ 0 ] || animation::machines_layer_find ( edit.made, name ) >= 0 || edit.made.layers.count ( ) >= MACHINES_LAYERS_MOST ) {
+	if ( edit.made.layers.count ( ) >= MACHINES_LAYERS_MOST ) {
 
-		out.message = stock::text ( edit.made.layers.count ( ) >= MACHINES_LAYERS_MOST ? "a machine takes at most 8 layers" : stock::writer ( ).add ( "the machine already has a layer named " ).add ( name ? name : "" ).get ( ) );
+		out.message = stock::writer ( ).add ( "a machine takes at most " ).number ( MACHINES_LAYERS_MOST ).add ( " layers" ).take ( );
 
 		return false;
 
 	}
+
+	if ( !machining_name_free ( edit.path, "layer", name, animation::machines_layer_find ( edit.made, name ) >= 0, out ) )
+		return false;
 
 	animation::machine_layer layer;
 	animation::machine_state state;
@@ -1104,17 +1105,12 @@ bool workshop::machining_layer_set ( action_context& at, const action_values& gi
 
 	animation::machine_layer& layer = edit.made.layers [ edit.layer ];
 
-	if ( name && name [ 0 ] ) {
+	if ( name [ 0 ] ) {
 
 		int32_t other = animation::machines_layer_find ( edit.made, name );
 
-		if ( other >= 0 && other != edit.layer ) {
-
-			out.message = stock::text ( stock::writer ( ).add ( "the machine already has a layer named " ).add ( name ).get ( ) );
-
+		if ( !machining_name_free ( edit.path, "layer", name, other >= 0 && other != edit.layer, out ) )
 			return false;
-
-		}
 
 		layer.name = stock::text ( name );
 

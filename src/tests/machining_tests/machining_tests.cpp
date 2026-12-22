@@ -203,6 +203,7 @@ void tests::machine_actions_refuse_what_would_break_it ( check& report ) {
 	workshop::action_result said = figures_act ( made, "machine_parameter_remove path=hero.machine name=pace" );
 
 	report.expect ( said.message.find ( "still reads" ) >= 0, "removing a parameter in use says something still reads it" );
+	report.expect ( figures_act ( made, "machine_state_add path=hero.machine name=\"\"" ).message.find ( "needs a name" ) >= 0 && figures_act ( made, "machine_parameter_add path=hero.machine name=\"\"" ).message.find ( "needs a name" ) >= 0 && figures_act ( made, "machine_layer_add path=hero.machine name=\"\" clip=Aim" ).message.find ( "needs a name" ) >= 0, "an empty name for a state, parameter or layer is refused as a missing name, not as a taken one" );
 	report.expect ( figures_act ( made, "machine_layer_remove path=hero.machine layer=Upper" ).fine && !figures_act ( made, "machine_layer_remove path=hero.machine layer=Base" ).fine, "a layer can go, but a machine keeps its last one" );
 	figures_bench_close ( made );
 
