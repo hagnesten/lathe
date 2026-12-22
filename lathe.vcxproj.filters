@@ -1708,6 +1708,9 @@
     <Filter Include="src\models\gltf">
       <UniqueIdentifier>{1BD5D5DE-0F6A-677C-897F-4A26F28D5DB2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\joining">
+      <UniqueIdentifier>{4ABB177E-F8D5-8817-9289-CD53BE2090DB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\loading">
       <UniqueIdentifier>{823A34B4-5084-BC80-07B6-C567D2F5567A}</UniqueIdentifier>
     </Filter>
@@ -1743,6 +1746,9 @@
     </Filter>
     <Filter Include="src\models\tds">
       <UniqueIdentifier>{3012F8F1-06EA-BA66-13B7-194C1B450E18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\thinning">
+      <UniqueIdentifier>{A6467D09-4C56-0AA0-EC6F-A11144BAFE77}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\unpacking">
       <UniqueIdentifier>{1898FFB7-DA06-C150-902D-A415797D6A51}</UniqueIdentifier>
@@ -4726,6 +4732,9 @@
     <Filter Include="src\tests\texture_files_tests">
       <UniqueIdentifier>{17F1F4D5-A096-7F5D-2E9A-DE112C8EA50C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\thinning_tests">
+      <UniqueIdentifier>{7BC67FD4-1D21-74AB-8F86-66D23462ACD8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\threads_tests">
       <UniqueIdentifier>{70726F11-B4D7-6AB9-58A3-30DBEA873448}</UniqueIdentifier>
     </Filter>
@@ -7149,6 +7158,9 @@
     <ClCompile Include="src\models\gltf\gltf.cpp">
       <Filter>src\models\gltf</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\joining\joining.cpp">
+      <Filter>src\models\joining</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\loading\loading.cpp">
       <Filter>src\models\loading</Filter>
     </ClCompile>
@@ -7181,6 +7193,9 @@
     </ClCompile>
     <ClCompile Include="src\models\tds\tds.cpp">
       <Filter>src\models\tds</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\thinning\thinning.cpp">
+      <Filter>src\models\thinning</Filter>
     </ClCompile>
     <ClCompile Include="src\models\unpacking\unpacking.cpp">
       <Filter>src\models\unpacking</Filter>
@@ -9825,6 +9840,9 @@
     <ClCompile Include="src\tests\texture_files_tests\texture_files_tests.cpp">
       <Filter>src\tests\texture_files_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\thinning_tests\thinning_tests.cpp">
+      <Filter>src\tests\thinning_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp">
       <Filter>src\tests\threads_tests</Filter>
     </ClCompile>
@@ -12200,6 +12218,9 @@
     <ClInclude Include="src\models\gltf\gltf.h">
       <Filter>src\models\gltf</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\joining\joining.h">
+      <Filter>src\models\joining</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\loading\loading.h">
       <Filter>src\models\loading</Filter>
     </ClInclude>
@@ -12232,6 +12253,9 @@
     </ClInclude>
     <ClInclude Include="src\models\tds\tds.h">
       <Filter>src\models\tds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\thinning\thinning.h">
+      <Filter>src\models\thinning</Filter>
     </ClInclude>
     <ClInclude Include="src\models\unpacking\unpacking.h">
       <Filter>src\models\unpacking</Filter>
@@ -14980,6 +15004,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\texture_files_tests\texture_files_tests.h">
       <Filter>src\tests\texture_files_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\thinning_tests\thinning_tests.h">
+      <Filter>src\tests\thinning_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\threads_tests\threads_tests.h">
       <Filter>src\tests\threads_tests</Filter>

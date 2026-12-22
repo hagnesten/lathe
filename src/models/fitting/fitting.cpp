@@ -1,5 +1,7 @@
 #include "models/fitting/fitting.h"
 #include "models/fixtures/fixtures.h"
+#include "models/joining/joining.h"
+#include "models/thinning/thinning.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/containers/sorting/sorting.h"
@@ -10,6 +12,7 @@ models::fitting models::fitting_of ( const stock::list < content::settled_settin
 
 	const float scales [ ] = { 1.0f, 0.001f, 0.01f, 0.0254f, 0.1f, 0.3048f, 2.0f, 10.0f, 100.0f, 1000.0f };
 	const float smooths [ ] = { -1.0f, 0.0f, 30.0f, 45.0f, 60.0f, 80.0f, 180.0f };
+	const float shares [ ] = { 1.0f, 0.75f, 0.5f, 0.25f, 0.1f, 0.05f, 0.02f };
 	const float half = 0.70710678f;
 	fitting made;
 
@@ -33,6 +36,10 @@ models::fitting models::fitting_of ( const stock::list < content::settled_settin
 			made.over = true;
 		else if ( name == "clips" )
 			made.clips = false;
+		else if ( name == "triangles" )
+			made.share = shares [ option ];
+		else if ( name == "join" )
+			made.join = true;
 
 	}
 
@@ -44,6 +51,11 @@ void models::fitting_apply ( model& made, const fitting& wanted ) {
 
 	if ( !wanted.clips )
 		made.clips.clear ( );
+
+	if ( wanted.join )
+		joining_apply ( made );
+
+	thinning_apply ( made, wanted.share );
 
 	if ( wanted.smooth >= 0.0f )
 		fitting_smooth ( made, wanted.smooth );

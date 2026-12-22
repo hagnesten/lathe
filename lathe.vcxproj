@@ -525,6 +525,7 @@
     <ClCompile Include="src\models\gathering\gathering.cpp" />
     <ClCompile Include="src\models\glb\glb.cpp" />
     <ClCompile Include="src\models\gltf\gltf.cpp" />
+    <ClCompile Include="src\models\joining\joining.cpp" />
     <ClCompile Include="src\models\loading\loading.cpp" />
     <ClCompile Include="src\models\materials\materials.cpp" />
     <ClCompile Include="src\models\model\model.cpp" />
@@ -536,6 +537,7 @@
     <ClCompile Include="src\models\stl\stl.cpp" />
     <ClCompile Include="src\models\stored\stored.cpp" />
     <ClCompile Include="src\models\tds\tds.cpp" />
+    <ClCompile Include="src\models\thinning\thinning.cpp" />
     <ClCompile Include="src\models\unpacking\unpacking.cpp" />
     <ClCompile Include="src\models\wires\files\files.cpp" />
     <ClCompile Include="src\models\wires\kinds\kinds.cpp" />
@@ -1417,6 +1419,7 @@
     <ClCompile Include="src\tests\templating_tests\templating_tests.cpp" />
     <ClCompile Include="src\tests\text_tests\text_tests.cpp" />
     <ClCompile Include="src\tests\texture_files_tests\texture_files_tests.cpp" />
+    <ClCompile Include="src\tests\thinning_tests\thinning_tests.cpp" />
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
     <ClCompile Include="src\tests\ties_tests\ties_tests.cpp" />
     <ClCompile Include="src\tests\tiff_tests\tiff_tests.cpp" />
@@ -2210,6 +2213,7 @@
     <ClInclude Include="src\models\gathering\gathering.h" />
     <ClInclude Include="src\models\glb\glb.h" />
     <ClInclude Include="src\models\gltf\gltf.h" />
+    <ClInclude Include="src\models\joining\joining.h" />
     <ClInclude Include="src\models\loading\loading.h" />
     <ClInclude Include="src\models\materials\materials.h" />
     <ClInclude Include="src\models\model\model.h" />
@@ -2221,6 +2225,7 @@
     <ClInclude Include="src\models\stl\stl.h" />
     <ClInclude Include="src\models\stored\stored.h" />
     <ClInclude Include="src\models\tds\tds.h" />
+    <ClInclude Include="src\models\thinning\thinning.h" />
     <ClInclude Include="src\models\unpacking\unpacking.h" />
     <ClInclude Include="src\models\wires\files\files.h" />
     <ClInclude Include="src\models\wires\kinds\kinds.h" />
@@ -3137,6 +3142,7 @@
     <ClInclude Include="src\tests\templating_tests\templating_tests.h" />
     <ClInclude Include="src\tests\text_tests\text_tests.h" />
     <ClInclude Include="src\tests\texture_files_tests\texture_files_tests.h" />
+    <ClInclude Include="src\tests\thinning_tests\thinning_tests.h" />
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />
     <ClInclude Include="src\tests\ties_tests\ties_tests.h" />
     <ClInclude Include="src\tests\tiff_tests\tiff_tests.h" />

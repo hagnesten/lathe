@@ -18,6 +18,8 @@ const content::known_setting content::known_settings [ KNOWN_SETTINGS ] = {
 	{ asset_kind::MODEL, "normals", "Smooth edges", "Makes new normals: flat faces, or smooth across edges bent by at most this many degrees", { "file", "flat", "30", "45", "60", "80", "180" } },
 	{ asset_kind::MODEL, "over", "Turn faces over", "For a model that shows its inside", { "no", "yes" } },
 	{ asset_kind::MODEL, "clips", "Animations", "Keep the animations in the file", { "yes", "no" } },
+	{ asset_kind::MODEL, "join", "Join meshes", "Makes one mesh of those with the same look that no animation moves apart, so they draw together", { "no", "yes" } },
+	{ asset_kind::MODEL, "triangles", "Triangles to keep, %", "Fewer draw faster, and those that show least go first", { "all", "75", "50", "25", "10", "5", "2" } },
 	{ asset_kind::FONT, "letters", "Characters", "Which characters of the font the game loads: each choice from English on holds the ones before it, and Typed only the ones below", { "all", "english", "western", "latin", "european", "typed" } },
 	{ asset_kind::FONT, "also", "And these", "More characters to keep, typed one after another", { "" } }
 

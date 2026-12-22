@@ -25,6 +25,8 @@ namespace models {
 		float smooth = -1.0f;
 		bool over = false;
 		bool clips = true;
+		float share = 1.0f;
+		bool join = false;
 
 	};
 

@@ -531,6 +531,7 @@ SOURCES = \
 	src/models/gathering/gathering.cpp \
 	src/models/glb/glb.cpp \
 	src/models/gltf/gltf.cpp \
+	src/models/joining/joining.cpp \
 	src/models/loading/loading.cpp \
 	src/models/materials/materials.cpp \
 	src/models/model/model.cpp \
@@ -542,6 +543,7 @@ SOURCES = \
 	src/models/stl/stl.cpp \
 	src/models/stored/stored.cpp \
 	src/models/tds/tds.cpp \
+	src/models/thinning/thinning.cpp \
 	src/models/unpacking/unpacking.cpp \
 	src/models/wires/files/files.cpp \
 	src/models/wires/kinds/kinds.cpp \
@@ -1449,6 +1451,7 @@ SOURCES = \
 	src/tests/templating_tests/templating_tests.cpp \
 	src/tests/text_tests/text_tests.cpp \
 	src/tests/texture_files_tests/texture_files_tests.cpp \
+	src/tests/thinning_tests/thinning_tests.cpp \
 	src/tests/threads_tests/threads_tests.cpp \
 	src/tests/ties_tests/ties_tests.cpp \
 	src/tests/tiff_tests/tiff_tests.cpp \
@@ -2242,6 +2245,7 @@ HEADERS = \
 	src/models/gathering/gathering.h \
 	src/models/glb/glb.h \
 	src/models/gltf/gltf.h \
+	src/models/joining/joining.h \
 	src/models/loading/loading.h \
 	src/models/materials/materials.h \
 	src/models/model/model.h \
@@ -2253,6 +2257,7 @@ HEADERS = \
 	src/models/stl/stl.h \
 	src/models/stored/stored.h \
 	src/models/tds/tds.h \
+	src/models/thinning/thinning.h \
 	src/models/unpacking/unpacking.h \
 	src/models/wires/files/files.h \
 	src/models/wires/kinds/kinds.h \
@@ -3182,6 +3187,7 @@ HEADERS = \
 	src/tests/templating_tests/templating_tests.h \
 	src/tests/text_tests/text_tests.h \
 	src/tests/texture_files_tests/texture_files_tests.h \
+	src/tests/thinning_tests/thinning_tests.h \
 	src/tests/threads_tests/threads_tests.h \
 	src/tests/ties_tests/ties_tests.h \
 	src/tests/tiff_tests/tiff_tests.h \
