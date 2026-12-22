@@ -1,26 +1,14 @@
 #include "models/obj/obj.h"
-#include "content/packs/mounting/mounting.h"
-#include "stock/containers/lookup/lookup.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
-bool models::obj_text ( const stock::text& path, stock::list < uint8_t >& out ) {
-
-	int64_t size = 0;
-
-	out.clear ( );
-
-	return content::mounting_size ( path, size ) == os::file_error::NONE && size >= 0 && size <= OBJ_FILE_MOST && content::mounting_load ( path, out ) == os::file_error::NONE;
-
-}
-
 bool models::obj_load ( const stock::text& path, model& out, stock::text& why ) {
 
 	stock::list < uint8_t > bytes;
 
-	if ( !obj_text ( path, bytes ) ) {
+	if ( !gather_file ( path, bytes ) ) {
 
 		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
@@ -112,7 +100,7 @@ int32_t models::obj_resolve ( int64_t given, int32_t count ) {
 
 }
 
-bool models::obj_corner_read ( const obj_reading& state, const char* letters, const obj_word& word, obj_corner& out ) {
+bool models::obj_corner_read ( const gathering& state, const char* letters, const obj_word& word, gathered_corner& out ) {
 
 	int32_t counts [ 3 ] = { state.positions.count ( ) / 3, state.uvs.count ( ) / 2, state.normals.count ( ) / 3 };
 	int32_t found [ 3 ] = { -1, -1, -1 };
@@ -154,25 +142,6 @@ bool models::obj_corner_read ( const obj_reading& state, const char* letters, co
 	out.normal = found [ 2 ];
 
 	return true;
-
-}
-
-int32_t models::obj_material_find ( obj_reading& state, const stock::text& name ) {
-
-	for ( int32_t i = 0; i < state.materials.count ( ); i++ )
-		if ( state.materials [ i ].name == name )
-			return i;
-
-	if ( state.materials.count ( ) >= OBJ_MATERIALS_MOST )
-		return 0;
-
-	obj_material made;
-
-	made.name = name;
-	state.materials.push ( made );
-	state.groups.push ( stock::list < obj_corner > ( ) );
-
-	return state.materials.count ( ) - 1;
 
 }
 
@@ -243,7 +212,7 @@ bool models::obj_library_read ( obj_reading& state, const char* letters, int64_t
 			int32_t from = words [ 1 ].from;
 			int32_t to = words.back ( ).from + words.back ( ).size;
 
-			current = obj_material_find ( state, stock::text ( line + from, to - from ) );
+			current = gather_look ( state.shape, stock::text ( line + from, to - from ) );
 
 			continue;
 
@@ -252,7 +221,7 @@ bool models::obj_library_read ( obj_reading& state, const char* letters, int64_t
 		if ( current < 0 )
 			continue;
 
-		obj_material& one = state.materials [ current ];
+		gathered_look& one = state.shape.looks [ current ];
 		float values [ 3 ] = { 0.0f, 0.0f, 0.0f };
 
 		if ( obj_word_is ( line, words [ 0 ], "Kd" ) && obj_floats ( line, words, 1, 3, 3, values ) ) {
@@ -333,7 +302,7 @@ bool models::obj_line ( obj_reading& state, const char* letters, int32_t size, s
 
 		}
 
-		state.positions.add ( values, 3 );
+		state.shape.positions.add ( values, 3 );
 
 	} else if ( obj_word_is ( letters, words [ 0 ], "vt" ) ) {
 
@@ -345,7 +314,7 @@ bool models::obj_line ( obj_reading& state, const char* letters, int32_t size, s
 
 		}
 
-		state.uvs.add ( values, 2 );
+		state.shape.uvs.add ( values, 2 );
 
 	} else if ( obj_word_is ( letters, words [ 0 ], "vn" ) ) {
 
@@ -357,7 +326,7 @@ bool models::obj_line ( obj_reading& state, const char* letters, int32_t size, s
 
 		}
 
-		state.normals.add ( values, 3 );
+		state.shape.normals.add ( values, 3 );
 
 	} else if ( obj_word_is ( letters, words [ 0 ], "f" ) ) {
 
@@ -369,13 +338,13 @@ bool models::obj_line ( obj_reading& state, const char* letters, int32_t size, s
 
 		}
 
-		state.face.clear ( );
+		state.shape.face.clear ( );
 
 		for ( int32_t i = 1; i < words.count ( ); i++ ) {
 
-			obj_corner one;
+			gathered_corner one;
 
-			if ( !obj_corner_read ( state, letters, words [ i ], one ) ) {
+			if ( !obj_corner_read ( state.shape, letters, words [ i ], one ) ) {
 
 				why = stock::writer ( ).add ( "line " ).number ( state.line ).add ( ": the corner " ).add ( stock::text ( letters + words [ i ].from, words [ i ].size ) ).add ( " names something not read yet" ).take ( );
 
@@ -383,32 +352,22 @@ bool models::obj_line ( obj_reading& state, const char* letters, int32_t size, s
 
 			}
 
-			state.face.push ( one );
+			state.shape.face.push ( one );
 
 		}
 
-		obj_face_normals ( state );
-
-		stock::list < obj_corner >& group = state.groups [ state.material ];
-
-		for ( int32_t i = 1; i + 1 < state.face.count ( ); i++ ) {
-
-			group.push ( state.face [ 0 ] );
-			group.push ( state.face [ i ] );
-			group.push ( state.face [ i + 1 ] );
-
-		}
+		gather_face ( state.shape );
 
 	} else if ( obj_word_is ( letters, words [ 0 ], "s" ) && words.count ( ) >= 2 ) {
 
-		state.smooth = !obj_word_is ( letters, words [ 1 ], "off" ) && !obj_word_is ( letters, words [ 1 ], "0" );
+		state.shape.smooth = !obj_word_is ( letters, words [ 1 ], "off" ) && !obj_word_is ( letters, words [ 1 ], "0" );
 
 	} else if ( obj_word_is ( letters, words [ 0 ], "usemtl" ) && words.count ( ) >= 2 ) {
 
 		int32_t from = words [ 1 ].from;
 		int32_t to = words.back ( ).from + words.back ( ).size;
 
-		state.material = obj_material_find ( state, stock::text ( letters + from, to - from ) );
+		state.shape.look = gather_look ( state.shape, stock::text ( letters + from, to - from ) );
 
 	} else if ( obj_word_is ( letters, words [ 0 ], "mtllib" ) ) {
 
@@ -421,252 +380,6 @@ bool models::obj_line ( obj_reading& state, const char* letters, int32_t size, s
 
 }
 
-void models::obj_face_normals ( obj_reading& state ) {
-
-	bool missing = false;
-
-	for ( const obj_corner& one : state.face )
-		missing = missing || one.normal < 0;
-
-	if ( !missing )
-		return;
-
-	if ( state.smooth ) {
-
-		state.smoothed = true;
-
-		return;
-
-	}
-
-	float facing [ 3 ] = { 0.0f, 0.0f, 0.0f };
-
-	for ( int32_t i = 0; i < state.face.count ( ); i++ ) {
-
-		const float* here = state.positions.data ( ) + state.face [ i ].position * 3;
-		const float* next = state.positions.data ( ) + state.face [ ( i + 1 ) % state.face.count ( ) ].position * 3;
-
-		facing [ 0 ] += ( here [ 1 ] - next [ 1 ] ) * ( here [ 2 ] + next [ 2 ] );
-		facing [ 1 ] += ( here [ 2 ] - next [ 2 ] ) * ( here [ 0 ] + next [ 0 ] );
-		facing [ 2 ] += ( here [ 0 ] - next [ 0 ] ) * ( here [ 1 ] + next [ 1 ] );
-
-	}
-
-	float length = stock::sqrt ( facing [ 0 ] * facing [ 0 ] + facing [ 1 ] * facing [ 1 ] + facing [ 2 ] * facing [ 2 ] );
-
-	if ( length > MODEL_FLAT_NORMAL ) {
-
-		for ( int32_t k = 0; k < 3; k++ )
-			facing [ k ] /= length;
-
-	} else {
-
-		facing [ 0 ] = 0.0f;
-		facing [ 1 ] = 1.0f;
-		facing [ 2 ] = 0.0f;
-
-	}
-
-	int32_t flat = state.flats.count ( ) / 3;
-
-	state.flats.add ( facing, 3 );
-
-	for ( obj_corner& one : state.face )
-		if ( one.normal < 0 )
-			one.flat = flat;
-
-}
-
-void models::obj_smooth ( model& made, const stock::list < bool >& smoothed ) {
-
-	for ( int32_t v = 0; v < made.vertices.count ( ); v++ )
-		if ( smoothed [ v ] )
-			for ( int32_t k = 0; k < 3; k++ )
-				made.vertices [ v ].normal [ k ] = 0.0f;
-
-	for ( int32_t i = 0; i + 2 < made.indices.count ( ); i += 3 ) {
-
-		int32_t corner [ 3 ] = { static_cast < int32_t > ( made.indices [ i ] ), static_cast < int32_t > ( made.indices [ i + 1 ] ), static_cast < int32_t > ( made.indices [ i + 2 ] ) };
-
-		if ( !smoothed [ corner [ 0 ] ] && !smoothed [ corner [ 1 ] ] && !smoothed [ corner [ 2 ] ] )
-			continue;
-
-		const float* a = made.vertices [ corner [ 0 ] ].position;
-		const float* b = made.vertices [ corner [ 1 ] ].position;
-		const float* c = made.vertices [ corner [ 2 ] ].position;
-		float one [ 3 ] = { b [ 0 ] - a [ 0 ], b [ 1 ] - a [ 1 ], b [ 2 ] - a [ 2 ] };
-		float two [ 3 ] = { c [ 0 ] - a [ 0 ], c [ 1 ] - a [ 1 ], c [ 2 ] - a [ 2 ] };
-		float facing [ 3 ] = { one [ 1 ] * two [ 2 ] - one [ 2 ] * two [ 1 ], one [ 2 ] * two [ 0 ] - one [ 0 ] * two [ 2 ], one [ 0 ] * two [ 1 ] - one [ 1 ] * two [ 0 ] };
-
-		for ( int32_t k = 0; k < 3; k++ )
-			if ( smoothed [ corner [ k ] ] )
-				for ( int32_t axis = 0; axis < 3; axis++ )
-					made.vertices [ corner [ k ] ].normal [ axis ] += facing [ axis ];
-
-	}
-
-	for ( int32_t v = 0; v < made.vertices.count ( ); v++ ) {
-
-		if ( !smoothed [ v ] )
-			continue;
-
-		float* normal = made.vertices [ v ].normal;
-		float length = stock::sqrt ( normal [ 0 ] * normal [ 0 ] + normal [ 1 ] * normal [ 1 ] + normal [ 2 ] * normal [ 2 ] );
-
-		if ( length > MODEL_FLAT_NORMAL ) {
-
-			for ( int32_t k = 0; k < 3; k++ )
-				normal [ k ] /= length;
-
-		} else {
-
-			normal [ 0 ] = 0.0f;
-			normal [ 1 ] = 1.0f;
-			normal [ 2 ] = 0.0f;
-
-		}
-
-	}
-
-}
-
-int32_t models::obj_image ( const stock::text& folder, const stock::text& file, model& made ) {
-
-	if ( file.empty ( ) )
-		return -1;
-
-	stock::text named = file;
-
-	for ( int32_t i = 0; i < made.images.count ( ); i++ )
-		if ( made.images [ i ].name == named )
-			return i;
-
-	model_image one;
-	stock::text path = stock::path_is_absolute ( named ) ? named : stock::path_join ( folder, named );
-
-	if ( !obj_text ( path, one.bytes ) || one.bytes.empty ( ) )
-		return -1;
-
-	one.source = made.images.count ( );
-	one.name = named;
-	made.images.push ( stock::move ( one ) );
-
-	return made.images.count ( ) - 1;
-
-}
-
-bool models::obj_build ( obj_reading& state, const stock::text& folder, model& out, stock::text& why ) {
-
-	int32_t points = state.positions.count ( ) / 3;
-	int32_t places = state.uvs.count ( ) / 2;
-	int32_t normals = state.normals.count ( ) / 3;
-	int32_t flats = state.flats.count ( ) / 3;
-	int32_t limit = ( 1 << OBJ_INDEX_BITS ) - 2;
-	bool shared = points < limit && places < limit && normals + flats < limit;
-	stock::lookup seen;
-	stock::list < bool > smoothed;
-
-	out = model ( );
-
-	for ( int32_t g = 0; g < state.groups.count ( ); g++ ) {
-
-		const stock::list < obj_corner >& group = state.groups [ g ];
-
-		if ( group.empty ( ) )
-			continue;
-
-		const obj_material& look = state.materials [ g ];
-		model_part part;
-
-		part.first_index = out.indices.count ( );
-
-		for ( const obj_corner& one : group ) {
-
-			int32_t facing = one.normal >= 0 ? one.normal + 1 : one.flat >= 0 ? normals + one.flat + 1 : 0;
-			uint64_t key = static_cast < uint64_t > ( one.position + 1 ) | ( static_cast < uint64_t > ( one.uv + 1 ) << OBJ_INDEX_BITS ) | ( static_cast < uint64_t > ( facing ) << ( OBJ_INDEX_BITS * 2 ) );
-			int32_t known = shared ? stock::lookup_find ( seen, key ) : -1;
-
-			if ( known >= 0 ) {
-
-				out.indices.push ( static_cast < uint32_t > ( known ) );
-
-				continue;
-
-			}
-
-			if ( out.vertices.count ( ) >= MODEL_VERTICES_MOST ) {
-
-				why = stock::text ( "the model has too many points" );
-
-				return false;
-
-			}
-
-			model_vertex made;
-
-			for ( int32_t k = 0; k < 3; k++ )
-				made.position [ k ] = state.positions [ one.position * 3 + k ];
-
-			if ( one.uv >= 0 ) {
-
-				made.uv [ 0 ] = state.uvs [ one.uv * 2 ];
-				made.uv [ 1 ] = 1.0f - state.uvs [ one.uv * 2 + 1 ];
-
-			}
-
-			if ( one.normal >= 0 )
-				for ( int32_t k = 0; k < 3; k++ )
-					made.normal [ k ] = state.normals [ one.normal * 3 + k ];
-			else if ( one.flat >= 0 )
-				for ( int32_t k = 0; k < 3; k++ )
-					made.normal [ k ] = state.flats [ one.flat * 3 + k ];
-
-			if ( shared )
-				stock::lookup_set ( seen, key, out.vertices.count ( ) );
-
-			out.indices.push ( static_cast < uint32_t > ( out.vertices.count ( ) ) );
-			out.vertices.push ( made );
-			smoothed.push ( one.normal < 0 && one.flat < 0 );
-
-		}
-
-		part.index_count = out.indices.count ( ) - part.first_index;
-		part.material = look.name;
-		part.metal = look.metal;
-		part.rough = look.rough;
-		part.bump_scale = look.bump_scale;
-
-		for ( int32_t k = 0; k < 4; k++ )
-			part.color [ k ] = look.color [ k ];
-
-		for ( int32_t k = 0; k < 3; k++ )
-			part.glow [ k ] = look.glow [ k ];
-
-		part.image = obj_image ( folder, look.image, out );
-		part.bumps = obj_image ( folder, look.bumps, out );
-		part.glow_image = obj_image ( folder, look.glow_image, out );
-		out.parts.push ( part );
-
-	}
-
-	if ( out.indices.empty ( ) ) {
-
-		why = stock::text ( "the file has no faces" );
-
-		return false;
-
-	}
-
-	if ( state.smoothed )
-		obj_smooth ( out, smoothed );
-
-	model_tangents ( out, 0, 0 );
-	model_bounds ( out );
-
-	return model_valid ( out, why );
-
-}
-
 bool models::obj_read ( const char* letters, int64_t size, const stock::text& folder, model& out, stock::text& why ) {
 
 	obj_reading state;
@@ -674,7 +387,7 @@ bool models::obj_read ( const char* letters, int64_t size, const stock::text& fo
 
 	out = model ( );
 
-	if ( !letters || size <= 0 || size > OBJ_FILE_MOST ) {
+	if ( !letters || size <= 0 || size > GATHER_FILE_MOST ) {
 
 		why = stock::text ( "the file is empty" );
 
@@ -682,7 +395,7 @@ bool models::obj_read ( const char* letters, int64_t size, const stock::text& fo
 
 	}
 
-	obj_material_find ( state, stock::text ( ) );
+	gather_look ( state.shape, stock::text ( ) );
 
 	while ( at < size ) {
 
@@ -702,7 +415,7 @@ bool models::obj_read ( const char* letters, int64_t size, const stock::text& fo
 
 			stock::list < uint8_t > bytes;
 
-			if ( obj_text ( stock::path_join ( folder, state.libraries [ i ] ), bytes ) )
+			if ( gather_file ( stock::path_join ( folder, state.libraries [ i ] ), bytes ) )
 				obj_library_read ( state, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
 		}
@@ -711,7 +424,7 @@ bool models::obj_read ( const char* letters, int64_t size, const stock::text& fo
 
 	}
 
-	return obj_build ( state, folder, out, why );
+	return gather_build ( state.shape, folder, -1, -1, out, why ) && gather_finish ( out, why );
 
 }
 
@@ -724,13 +437,13 @@ void models::obj_side_files ( const stock::text& path, stock::list < stock::text
 
 	out.clear ( );
 
-	if ( !obj_text ( path, bytes ) )
+	if ( !gather_file ( path, bytes ) )
 		return;
 
 	const char* letters = reinterpret_cast < const char* > ( bytes.data ( ) );
 	int64_t at = 0;
 
-	obj_material_find ( state, stock::text ( ) );
+	gather_look ( state.shape, stock::text ( ) );
 
 	while ( at < bytes.count ( ) ) {
 
@@ -752,7 +465,7 @@ void models::obj_side_files ( const stock::text& path, stock::list < stock::text
 				if ( out.find ( named ) < 0 )
 					out.push ( named );
 
-				if ( obj_text ( stock::path_join ( folder, named ), library ) )
+				if ( gather_file ( stock::path_join ( folder, named ), library ) )
 					obj_library_read ( state, reinterpret_cast < const char* > ( library.data ( ) ), library.count ( ) );
 
 			}
@@ -763,14 +476,6 @@ void models::obj_side_files ( const stock::text& path, stock::list < stock::text
 
 	}
 
-	for ( const obj_material& one : state.materials ) {
-
-		const stock::text* maps [ 3 ] = { &one.image, &one.bumps, &one.glow_image };
-
-		for ( const stock::text* map : maps )
-			if ( !map->empty ( ) && !stock::path_is_absolute ( *map ) && out.find ( *map ) < 0 )
-				out.push ( *map );
-
-	}
+	gather_sides ( state.shape, folder, out );
 
 }

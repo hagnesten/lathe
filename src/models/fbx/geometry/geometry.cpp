@@ -91,7 +91,7 @@ bool models::fbx_mesh ( fbx_file& file, int32_t geometry, int32_t model_object, 
 	int32_t node = model_object >= 0 ? file.objects [ model_object ].node : -1;
 	stock::matrix4 shape = node >= 0 ? fbx_shape ( file.placings [ node ] ) : stock::matrix4 ( );
 	int32_t skin_object = fbx_skin_of ( file, geometry );
-	fbx_skinning skinning;
+	binding skinning;
 
 	if ( skin_object >= 0 && node >= 0 && !fbx_skin_read ( file, skin_object, run.point_count, node, shape, out, skinning, why ) )
 		return false;
@@ -134,7 +134,7 @@ bool models::fbx_mesh ( fbx_file& file, int32_t geometry, int32_t model_object, 
 	model_place ( out, run.base, placed );
 
 	if ( skinned )
-		fbx_binds ( out, run.base, run.point_of, skinning );
+		binding_apply ( out, run.base, run.point_of, skinning );
 
 	return fbx_morphs ( file, geometry, node, run, placed, skinned, out, why );
 
@@ -173,14 +173,19 @@ bool models::fbx_mesh_build ( fbx_file& file, fbx_mesh_run& run, int32_t node, i
 			int32_t f = order [ k ];
 			int32_t first = run.starts [ f ];
 
-			run.triangles.clear ( );
-			fbx_triangulate ( from, run, first, run.starts [ f + 1 ] - first );
+			run.outline.clear ( );
 
-			for ( int32_t corner : run.triangles ) {
+			for ( int32_t c = first; c < run.starts [ f + 1 ]; c++ )
+				for ( int32_t axis = 0; axis < 3; axis++ )
+					run.outline.push ( fbx_number ( from, run.points, fbx_point_of ( from, run, c ) * 3 + axis ) );
+
+			polygon_triangulate ( run.outline.data ( ), run.starts [ f + 1 ] - first, run.cut );
+
+			for ( int32_t corner : run.cut.triangles ) {
 
 				fbx_corner made;
 
-				fbx_corner_read ( from, run, corner, f, made );
+				fbx_corner_read ( from, run, first + corner, f, made );
 
 				int32_t vertex = fbx_vertex_find ( from, run, made, out );
 
@@ -457,140 +462,5 @@ int32_t models::fbx_vertex_find ( const fbx_document& from, fbx_mesh_run& run, c
 	out.vertices.push ( made );
 
 	return run.base + local;
-
-}
-
-float models::fbx_turning ( const float* a, const float* b, const float* c ) {
-
-	return ( b [ 0 ] - a [ 0 ] ) * ( c [ 1 ] - a [ 1 ] ) - ( b [ 1 ] - a [ 1 ] ) * ( c [ 0 ] - a [ 0 ] );
-
-}
-
-bool models::fbx_ear_blocked ( const fbx_mesh_run& run, int32_t a, int32_t b, int32_t c ) {
-
-	const float* first = run.flat.data ( ) + a * 2;
-	const float* second = run.flat.data ( ) + b * 2;
-	const float* third = run.flat.data ( ) + c * 2;
-
-	for ( int32_t one : run.ring ) {
-
-		if ( one == a || one == b || one == c )
-			continue;
-
-		const float* p = run.flat.data ( ) + one * 2;
-		bool shared = ( p [ 0 ] == first [ 0 ] && p [ 1 ] == first [ 1 ] ) || ( p [ 0 ] == second [ 0 ] && p [ 1 ] == second [ 1 ] ) || ( p [ 0 ] == third [ 0 ] && p [ 1 ] == third [ 1 ] );
-
-		if ( !shared && fbx_turning ( first, second, p ) >= 0.0f && fbx_turning ( second, third, p ) >= 0.0f && fbx_turning ( third, first, p ) >= 0.0f )
-			return true;
-
-	}
-
-	return false;
-
-}
-
-void models::fbx_triangulate ( const fbx_document& from, fbx_mesh_run& run, int32_t first, int32_t count ) {
-
-	if ( count < 3 )
-		return;
-
-	if ( count == 3 || count > FBX_EARS_MOST ) {
-
-		for ( int32_t i = 1; i + 1 < count; i++ ) {
-
-			run.triangles.push ( first );
-			run.triangles.push ( first + i );
-			run.triangles.push ( first + i + 1 );
-
-		}
-
-		return;
-
-	}
-
-	float facing [ 3 ] = { 0.0f, 0.0f, 0.0f };
-
-	for ( int32_t i = 0; i < count; i++ ) {
-
-		int32_t here = fbx_point_of ( from, run, first + i ) * 3;
-		int32_t next = fbx_point_of ( from, run, first + ( i + 1 ) % count ) * 3;
-		float h [ 3 ] = { fbx_number ( from, run.points, here ), fbx_number ( from, run.points, here + 1 ), fbx_number ( from, run.points, here + 2 ) };
-		float n [ 3 ] = { fbx_number ( from, run.points, next ), fbx_number ( from, run.points, next + 1 ), fbx_number ( from, run.points, next + 2 ) };
-
-		facing [ 0 ] += ( h [ 1 ] - n [ 1 ] ) * ( h [ 2 ] + n [ 2 ] );
-		facing [ 1 ] += ( h [ 2 ] - n [ 2 ] ) * ( h [ 0 ] + n [ 0 ] );
-		facing [ 2 ] += ( h [ 0 ] - n [ 0 ] ) * ( h [ 1 ] + n [ 1 ] );
-
-	}
-
-	int32_t drop = 2;
-
-	if ( stock::abs ( facing [ 0 ] ) >= stock::abs ( facing [ 1 ] ) && stock::abs ( facing [ 0 ] ) >= stock::abs ( facing [ 2 ] ) )
-		drop = 0;
-	else if ( stock::abs ( facing [ 1 ] ) >= stock::abs ( facing [ 2 ] ) )
-		drop = 1;
-
-	int32_t u = ( drop + 1 ) % 3;
-	int32_t v = ( drop + 2 ) % 3;
-
-	if ( facing [ drop ] < 0.0f ) {
-
-		int32_t swap = u;
-
-		u = v;
-		v = swap;
-
-	}
-
-	run.flat.clear ( );
-	run.ring.clear ( );
-
-	for ( int32_t i = 0; i < count; i++ ) {
-
-		int32_t point = fbx_point_of ( from, run, first + i ) * 3;
-
-		run.flat.push ( fbx_number ( from, run.points, point + u ) );
-		run.flat.push ( fbx_number ( from, run.points, point + v ) );
-		run.ring.push ( i );
-
-	}
-
-	int32_t at = 1;
-
-	while ( run.ring.count ( ) > 3 ) {
-
-		int32_t size = run.ring.count ( );
-		int32_t clipped = -1;
-
-		for ( int32_t tries = 0; tries < size && clipped < 0; tries++ ) {
-
-			int32_t i = ( at + tries ) % size;
-			int32_t a = run.ring [ ( i + size - 1 ) % size ];
-			int32_t b = run.ring [ i ];
-			int32_t c = run.ring [ ( i + 1 ) % size ];
-
-			if ( fbx_turning ( run.flat.data ( ) + a * 2, run.flat.data ( ) + b * 2, run.flat.data ( ) + c * 2 ) > 0.0f && !fbx_ear_blocked ( run, a, b, c ) )
-				clipped = i;
-
-		}
-
-		if ( clipped < 0 )
-			break;
-
-		run.triangles.push ( first + run.ring [ ( clipped + size - 1 ) % size ] );
-		run.triangles.push ( first + run.ring [ clipped ] );
-		run.triangles.push ( first + run.ring [ ( clipped + 1 ) % size ] );
-		run.ring.remove ( clipped );
-		at = clipped % run.ring.count ( );
-
-	}
-
-	for ( int32_t i = 1; i + 1 < run.ring.count ( ); i++ ) {
-
-		run.triangles.push ( first + run.ring [ 0 ] );
-		run.triangles.push ( first + run.ring [ i ] );
-		run.triangles.push ( first + run.ring [ i + 1 ] );
-
-	}
 
 }

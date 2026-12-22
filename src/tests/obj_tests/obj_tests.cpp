@@ -104,7 +104,7 @@ void tests::obj_refuses_broken_files ( check& report ) {
 	stock::text why;
 
 	report.expect ( !models::obj_read ( lines, stock::length ( lines ), stock::text ( ), shape, why ) && why == "the file has no faces", "points and lines alone make no model" );
-	report.expect ( !models::model_load ( stock::text ( "C:/thing.3ds" ), shape, why ) && why.find ( "not thing.3ds" ) >= 0, "a model in a format Lathe does not read is refused by name" );
+	report.expect ( !models::model_load ( stock::text ( "C:/thing.blend" ), shape, why ) && why.find ( "not thing.blend" ) >= 0, "a model in a format Lathe does not read is refused by name" );
 	report.expect ( models::loading_known ( stock::text ( "a.OBJ" ) ) && models::loading_known ( stock::text ( "b.glb" ) ) && !models::loading_known ( stock::text ( "c.blend" ) ), "the loader knows its endings in any case" );
 
 }

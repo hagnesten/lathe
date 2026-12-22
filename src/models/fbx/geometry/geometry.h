@@ -6,13 +6,13 @@
 #include "stock/strings/text/text.h"
 #include "models/model/model.h"
 #include "models/fbx/objects/objects.h"
+#include "models/polygons/polygons.h"
 
 #define FBX_MAP_NONE 0
 #define FBX_MAP_CORNER 1
 #define FBX_MAP_POINT 2
 #define FBX_MAP_POLYGON 3
 #define FBX_MAP_SAME 4
-#define FBX_EARS_MOST 256
 #define FBX_SLOTS_MOST 4096
 #define FBX_INDICES_MOST 536870912
 
@@ -56,9 +56,8 @@ namespace models {
 		stock::list < int32_t > chain;
 		stock::list < fbx_corner > made;
 		stock::list < int32_t > point_of;
-		stock::list < int32_t > ring;
-		stock::list < float > flat;
-		stock::list < int32_t > triangles;
+		stock::list < float > outline;
+		polygon_cut cut;
 
 	};
 
@@ -83,12 +82,6 @@ namespace models {
 	void fbx_corner_read ( const fbx_document& from, const fbx_mesh_run& run, int32_t corner, int32_t polygon, fbx_corner& out );
 
 	int32_t fbx_vertex_find ( const fbx_document& from, fbx_mesh_run& run, const fbx_corner& corner, model& out );
-
-	void fbx_triangulate ( const fbx_document& from, fbx_mesh_run& run, int32_t first, int32_t count );
-
-	float fbx_turning ( const float* a, const float* b, const float* c );
-
-	bool fbx_ear_blocked ( const fbx_mesh_run& run, int32_t a, int32_t b, int32_t c );
 
 	bool fbx_mesh_build ( fbx_file& file, fbx_mesh_run& run, int32_t node, int32_t skin, model& out, stock::text& why );
 

@@ -39,6 +39,7 @@
 #include "tests/cloth_tests/cloth_tests.h"
 #include "tests/codec_tests/codec_tests.h"
 #include "tests/coded_tests/coded_tests.h"
+#include "tests/collada_tests/collada_tests.h"
 #include "tests/compile_back_tests/compile_back_tests.h"
 #include "tests/compile_command_tests/compile_command_tests.h"
 #include "tests/compile_front_tests/compile_front_tests.h"
@@ -74,6 +75,7 @@
 #include "tests/drives_tests/drives_tests.h"
 #include "tests/driving_tests/driving_tests.h"
 #include "tests/drop_tests/drop_tests.h"
+#include "tests/dxf_tests/dxf_tests.h"
 #include "tests/editing_tests/editing_tests.h"
 #include "tests/effects_tests/effects_tests.h"
 #include "tests/enclosing_tests/enclosing_tests.h"
@@ -347,6 +349,7 @@
 #include "tests/talking_tests/talking_tests.h"
 #include "tests/targeting_tests/targeting_tests.h"
 #include "tests/tcp_tests/tcp_tests.h"
+#include "tests/tds_tests/tds_tests.h"
 #include "tests/telling_tests/telling_tests.h"
 #include "tests/template_value_tests/template_value_tests.h"
 #include "tests/templating_tests/templating_tests.h"
@@ -438,6 +441,7 @@ void tests::areas_add ( suite& into ) {
 	cloth_tests ( into );
 	codec_tests ( into );
 	coded_tests ( into );
+	collada_tests ( into );
 	compile_back_tests ( into );
 	compile_command_tests ( into );
 	compile_front_tests ( into );
@@ -473,6 +477,7 @@ void tests::areas_add ( suite& into ) {
 	drives_tests ( into );
 	driving_tests ( into );
 	drop_tests ( into );
+	dxf_tests ( into );
 	editing_tests ( into );
 	effects_tests ( into );
 	enclosing_tests ( into );
@@ -746,6 +751,7 @@ void tests::areas_add ( suite& into ) {
 	talking_tests ( into );
 	targeting_tests ( into );
 	tcp_tests ( into );
+	tds_tests ( into );
 	telling_tests ( into );
 	template_value_tests ( into );
 	templating_tests ( into );

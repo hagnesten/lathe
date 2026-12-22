@@ -489,11 +489,20 @@ SOURCES = \
 	src/match/online/online.cpp \
 	src/match/repeating/repeating.cpp \
 	src/match/voices/voices.cpp \
+	src/models/binding/binding.cpp \
+	src/models/collada/document/document.cpp \
+	src/models/collada/looks/looks.cpp \
+	src/models/collada/motion/motion.cpp \
+	src/models/collada/reading/reading.cpp \
+	src/models/collada/scene/scene.cpp \
+	src/models/collada/shapes/shapes.cpp \
 	src/models/draco/faces/faces.cpp \
 	src/models/draco/order/order.cpp \
 	src/models/draco/reading/reading.cpp \
 	src/models/draco/symbols/symbols.cpp \
 	src/models/draco/values/values.cpp \
+	src/models/dxf/drawing/drawing.cpp \
+	src/models/dxf/tags/tags.cpp \
 	src/models/embedding/embedding.cpp \
 	src/models/fbx/ascii/ascii.cpp \
 	src/models/fbx/attributes/attributes.cpp \
@@ -515,13 +524,16 @@ SOURCES = \
 	src/models/fitting/fitting.cpp \
 	src/models/fixtures/fixtures.cpp \
 	src/models/flesh/flesh.cpp \
+	src/models/gathering/gathering.cpp \
 	src/models/glb/glb.cpp \
 	src/models/gltf/gltf.cpp \
 	src/models/loading/loading.cpp \
 	src/models/materials/materials.cpp \
 	src/models/model/model.cpp \
 	src/models/obj/obj.cpp \
+	src/models/polygons/polygons.cpp \
 	src/models/stored/stored.cpp \
+	src/models/tds/tds.cpp \
 	src/models/unpacking/unpacking.cpp \
 	src/models/wires/files/files.cpp \
 	src/models/wires/kinds/kinds.cpp \
@@ -1090,6 +1102,7 @@ SOURCES = \
 	src/tests/cloth_tests/cloth_tests.cpp \
 	src/tests/codec_tests/codec_tests.cpp \
 	src/tests/coded_tests/coded_tests.cpp \
+	src/tests/collada_tests/collada_tests.cpp \
 	src/tests/compile_back_tests/compile_back_tests.cpp \
 	src/tests/compile_command_tests/compile_command_tests.cpp \
 	src/tests/compile_front_tests/compile_front_tests.cpp \
@@ -1125,6 +1138,7 @@ SOURCES = \
 	src/tests/drives_tests/drives_tests.cpp \
 	src/tests/driving_tests/driving_tests.cpp \
 	src/tests/drop_tests/drop_tests.cpp \
+	src/tests/dxf_tests/dxf_tests.cpp \
 	src/tests/editing_tests/editing_tests.cpp \
 	src/tests/effects_tests/effects_tests.cpp \
 	src/tests/enclosing_tests/enclosing_tests.cpp \
@@ -1414,6 +1428,7 @@ SOURCES = \
 	src/tests/talking_tests/talking_tests.cpp \
 	src/tests/targeting_tests/targeting_tests.cpp \
 	src/tests/tcp_tests/tcp_tests.cpp \
+	src/tests/tds_tests/tds_tests.cpp \
 	src/tests/telling_tests/telling_tests.cpp \
 	src/tests/template_value_tests/template_value_tests.cpp \
 	src/tests/templating_tests/templating_tests.cpp \
@@ -2165,11 +2180,20 @@ HEADERS = \
 	src/match/online/online.h \
 	src/match/repeating/repeating.h \
 	src/match/voices/voices.h \
+	src/models/binding/binding.h \
+	src/models/collada/document/document.h \
+	src/models/collada/looks/looks.h \
+	src/models/collada/motion/motion.h \
+	src/models/collada/reading/reading.h \
+	src/models/collada/scene/scene.h \
+	src/models/collada/shapes/shapes.h \
 	src/models/draco/faces/faces.h \
 	src/models/draco/order/order.h \
 	src/models/draco/reading/reading.h \
 	src/models/draco/symbols/symbols.h \
 	src/models/draco/values/values.h \
+	src/models/dxf/drawing/drawing.h \
+	src/models/dxf/tags/tags.h \
 	src/models/embedding/embedding.h \
 	src/models/fbx/ascii/ascii.h \
 	src/models/fbx/attributes/attributes.h \
@@ -2191,13 +2215,16 @@ HEADERS = \
 	src/models/fitting/fitting.h \
 	src/models/fixtures/fixtures.h \
 	src/models/flesh/flesh.h \
+	src/models/gathering/gathering.h \
 	src/models/glb/glb.h \
 	src/models/gltf/gltf.h \
 	src/models/loading/loading.h \
 	src/models/materials/materials.h \
 	src/models/model/model.h \
 	src/models/obj/obj.h \
+	src/models/polygons/polygons.h \
 	src/models/stored/stored.h \
+	src/models/tds/tds.h \
 	src/models/unpacking/unpacking.h \
 	src/models/wires/files/files.h \
 	src/models/wires/kinds/kinds.h \
@@ -2787,6 +2814,7 @@ HEADERS = \
 	src/tests/cloth_tests/cloth_tests.h \
 	src/tests/codec_tests/codec_tests.h \
 	src/tests/coded_tests/coded_tests.h \
+	src/tests/collada_tests/collada_tests.h \
 	src/tests/compile_back_tests/compile_back_tests.h \
 	src/tests/compile_command_tests/compile_command_tests.h \
 	src/tests/compile_front_tests/compile_front_tests.h \
@@ -2822,6 +2850,7 @@ HEADERS = \
 	src/tests/drives_tests/drives_tests.h \
 	src/tests/driving_tests/driving_tests.h \
 	src/tests/drop_tests/drop_tests.h \
+	src/tests/dxf_tests/dxf_tests.h \
 	src/tests/editing_tests/editing_tests.h \
 	src/tests/effects_tests/effects_tests.h \
 	src/tests/enclosing_tests/enclosing_tests.h \
@@ -3112,6 +3141,7 @@ HEADERS = \
 	src/tests/talking_tests/talking_tests.h \
 	src/tests/targeting_tests/targeting_tests.h \
 	src/tests/tcp_tests/tcp_tests.h \
+	src/tests/tds_tests/tds_tests.h \
 	src/tests/telling_tests/telling_tests.h \
 	src/tests/template_value_tests/template_value_tests.h \
 	src/tests/templating_tests/templating_tests.h \

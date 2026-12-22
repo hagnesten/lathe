@@ -220,4 +220,6 @@ namespace models {
 
 	void model_influences_keep ( int32_t* joints, float* weights, int32_t count );
 
+	stock::transform model_split ( const stock::matrix4& local );
+
 }

@@ -627,3 +627,31 @@ bool models::model_valid ( const model& made, stock::text& why ) {
 	return true;
 
 }
+
+stock::transform models::model_split ( const stock::matrix4& local ) {
+
+	stock::transform made;
+
+	if ( stock::transform_from_matrix ( local, made ) )
+		return made;
+
+	made = stock::transform ( );
+	made.position = { local.columns [ 3 ].x, local.columns [ 3 ].y, local.columns [ 3 ].z };
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+
+		stock::vector3 axis = { local.columns [ c ].x, local.columns [ c ].y, local.columns [ c ].z };
+		float length = stock::length ( axis );
+
+		if ( c == 0 )
+			made.scale.x = length;
+		else if ( c == 1 )
+			made.scale.y = length;
+		else
+			made.scale.z = length;
+
+	}
+
+	return made;
+
+}

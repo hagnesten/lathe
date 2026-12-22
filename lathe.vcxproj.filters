@@ -1570,6 +1570,30 @@
     <Filter Include="src\models">
       <UniqueIdentifier>{499922C2-4078-42CE-3BC3-672DFE0C8A7E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\binding">
+      <UniqueIdentifier>{F2B2B592-EAFE-711E-64DD-0C3C5F240591}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\collada">
+      <UniqueIdentifier>{2A3DE876-41CC-2C70-3D5E-7389112CC9C9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\collada\document">
+      <UniqueIdentifier>{CC801FFB-E792-1C3F-829D-B094ACD28460}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\collada\looks">
+      <UniqueIdentifier>{FF6B403A-DCCD-7CC5-7867-C5EAC0C4B67D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\collada\motion">
+      <UniqueIdentifier>{18E5B116-1806-A8B3-2729-A26522DD2689}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\collada\reading">
+      <UniqueIdentifier>{081311D2-525C-74FC-9A1B-0829441232D2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\collada\scene">
+      <UniqueIdentifier>{9E03129B-5F34-F3AA-1AF8-E0CABF10067F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\collada\shapes">
+      <UniqueIdentifier>{0F6C8F21-626D-A156-A5DA-A46DE3846300}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\draco">
       <UniqueIdentifier>{FC668115-6F6E-C04C-24CB-D0F488B99630}</UniqueIdentifier>
     </Filter>
@@ -1587,6 +1611,15 @@
     </Filter>
     <Filter Include="src\models\draco\values">
       <UniqueIdentifier>{19B3E8F4-620B-EB27-7F3C-AF78B9BC669D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\dxf">
+      <UniqueIdentifier>{6BB59B8E-7FE6-D23F-9ED4-9F95231849BF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\dxf\drawing">
+      <UniqueIdentifier>{807D4678-19EE-DAE5-63F7-E31A33C181DF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\dxf\tags">
+      <UniqueIdentifier>{F2618CF1-4214-8803-9464-67BF57044C48}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\embedding">
       <UniqueIdentifier>{1C70EA21-A1D4-99C6-4E2D-01EED5FA456E}</UniqueIdentifier>
@@ -1654,6 +1687,9 @@
     <Filter Include="src\models\flesh">
       <UniqueIdentifier>{8B119DB4-EE01-3677-00DC-37DA5F1AA511}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\gathering">
+      <UniqueIdentifier>{127C3FD3-EFAD-E5A3-7089-084BC8BF81DD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\glb">
       <UniqueIdentifier>{4EF9A548-2479-B0B1-D96A-75C4C0066DED}</UniqueIdentifier>
     </Filter>
@@ -1672,8 +1708,14 @@
     <Filter Include="src\models\obj">
       <UniqueIdentifier>{E751D699-BE05-3942-1A18-8678C7A80A12}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\polygons">
+      <UniqueIdentifier>{5884A88A-3663-6B80-6C56-0AACB88D5641}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\stored">
       <UniqueIdentifier>{22E2631D-1DD2-6676-32DE-BB54E2545C01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\tds">
+      <UniqueIdentifier>{3012F8F1-06EA-BA66-13B7-194C1B450E18}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\unpacking">
       <UniqueIdentifier>{1898FFB7-DA06-C150-902D-A415797D6A51}</UniqueIdentifier>
@@ -3634,6 +3676,9 @@
     <Filter Include="src\tests\coded_tests">
       <UniqueIdentifier>{C332E92F-F28D-DC5A-239E-028ABBDA60A7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\collada_tests">
+      <UniqueIdentifier>{B0375D01-2498-4B5D-1916-A962EE085BE0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\compile_back_tests">
       <UniqueIdentifier>{4F57F1B9-809F-3F8C-13AE-351553F8323F}</UniqueIdentifier>
     </Filter>
@@ -3738,6 +3783,9 @@
     </Filter>
     <Filter Include="src\tests\drop_tests">
       <UniqueIdentifier>{EFDB0870-B3D6-DA39-F886-5933D30C4F63}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\dxf_tests">
+      <UniqueIdentifier>{48FB0541-E2CA-8C64-F1DA-0E48C68C809E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\editing_tests">
       <UniqueIdentifier>{958C5DDF-24FE-C610-CF7A-4EAF19607F83}</UniqueIdentifier>
@@ -4611,6 +4659,9 @@
     </Filter>
     <Filter Include="src\tests\tcp_tests">
       <UniqueIdentifier>{9E258E19-2819-B2C9-716E-1A32319F3680}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\tds_tests">
+      <UniqueIdentifier>{551BFF92-187B-79A1-AA9C-D1E1CF9E1486}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\telling_tests">
       <UniqueIdentifier>{D56AE94B-FFB1-3232-803B-DEAFD85494C2}</UniqueIdentifier>
@@ -6909,6 +6960,27 @@
     <ClCompile Include="src\match\voices\voices.cpp">
       <Filter>src\match\voices</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\binding\binding.cpp">
+      <Filter>src\models\binding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\collada\document\document.cpp">
+      <Filter>src\models\collada\document</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\collada\looks\looks.cpp">
+      <Filter>src\models\collada\looks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\collada\motion\motion.cpp">
+      <Filter>src\models\collada\motion</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\collada\reading\reading.cpp">
+      <Filter>src\models\collada\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\collada\scene\scene.cpp">
+      <Filter>src\models\collada\scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\collada\shapes\shapes.cpp">
+      <Filter>src\models\collada\shapes</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\draco\faces\faces.cpp">
       <Filter>src\models\draco\faces</Filter>
     </ClCompile>
@@ -6923,6 +6995,12 @@
     </ClCompile>
     <ClCompile Include="src\models\draco\values\values.cpp">
       <Filter>src\models\draco\values</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\dxf\drawing\drawing.cpp">
+      <Filter>src\models\dxf\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\dxf\tags\tags.cpp">
+      <Filter>src\models\dxf\tags</Filter>
     </ClCompile>
     <ClCompile Include="src\models\embedding\embedding.cpp">
       <Filter>src\models\embedding</Filter>
@@ -6987,6 +7065,9 @@
     <ClCompile Include="src\models\flesh\flesh.cpp">
       <Filter>src\models\flesh</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\gathering\gathering.cpp">
+      <Filter>src\models\gathering</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\glb\glb.cpp">
       <Filter>src\models\glb</Filter>
     </ClCompile>
@@ -7005,8 +7086,14 @@
     <ClCompile Include="src\models\obj\obj.cpp">
       <Filter>src\models\obj</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\polygons\polygons.cpp">
+      <Filter>src\models\polygons</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\stored\stored.cpp">
       <Filter>src\models\stored</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\tds\tds.cpp">
+      <Filter>src\models\tds</Filter>
     </ClCompile>
     <ClCompile Include="src\models\unpacking\unpacking.cpp">
       <Filter>src\models\unpacking</Filter>
@@ -8634,6 +8721,9 @@
     <ClCompile Include="src\tests\coded_tests\coded_tests.cpp">
       <Filter>src\tests\coded_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\collada_tests\collada_tests.cpp">
+      <Filter>src\tests\collada_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\compile_back_tests\compile_back_tests.cpp">
       <Filter>src\tests\compile_back_tests</Filter>
     </ClCompile>
@@ -8738,6 +8828,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\drop_tests\drop_tests.cpp">
       <Filter>src\tests\drop_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\dxf_tests\dxf_tests.cpp">
+      <Filter>src\tests\dxf_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp">
       <Filter>src\tests\editing_tests</Filter>
@@ -9605,6 +9698,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\tcp_tests\tcp_tests.cpp">
       <Filter>src\tests\tcp_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\tds_tests\tds_tests.cpp">
+      <Filter>src\tests\tds_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\telling_tests\telling_tests.cpp">
       <Filter>src\tests\telling_tests</Filter>
@@ -11855,6 +11951,27 @@
     <ClInclude Include="src\match\voices\voices.h">
       <Filter>src\match\voices</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\binding\binding.h">
+      <Filter>src\models\binding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\collada\document\document.h">
+      <Filter>src\models\collada\document</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\collada\looks\looks.h">
+      <Filter>src\models\collada\looks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\collada\motion\motion.h">
+      <Filter>src\models\collada\motion</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\collada\reading\reading.h">
+      <Filter>src\models\collada\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\collada\scene\scene.h">
+      <Filter>src\models\collada\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\collada\shapes\shapes.h">
+      <Filter>src\models\collada\shapes</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\draco\faces\faces.h">
       <Filter>src\models\draco\faces</Filter>
     </ClInclude>
@@ -11869,6 +11986,12 @@
     </ClInclude>
     <ClInclude Include="src\models\draco\values\values.h">
       <Filter>src\models\draco\values</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\dxf\drawing\drawing.h">
+      <Filter>src\models\dxf\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\dxf\tags\tags.h">
+      <Filter>src\models\dxf\tags</Filter>
     </ClInclude>
     <ClInclude Include="src\models\embedding\embedding.h">
       <Filter>src\models\embedding</Filter>
@@ -11933,6 +12056,9 @@
     <ClInclude Include="src\models\flesh\flesh.h">
       <Filter>src\models\flesh</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\gathering\gathering.h">
+      <Filter>src\models\gathering</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\glb\glb.h">
       <Filter>src\models\glb</Filter>
     </ClInclude>
@@ -11951,8 +12077,14 @@
     <ClInclude Include="src\models\obj\obj.h">
       <Filter>src\models\obj</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\polygons\polygons.h">
+      <Filter>src\models\polygons</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\stored\stored.h">
       <Filter>src\models\stored</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\tds\tds.h">
+      <Filter>src\models\tds</Filter>
     </ClInclude>
     <ClInclude Include="src\models\unpacking\unpacking.h">
       <Filter>src\models\unpacking</Filter>
@@ -13682,6 +13814,9 @@
     <ClInclude Include="src\tests\coded_tests\coded_tests.h">
       <Filter>src\tests\coded_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\collada_tests\collada_tests.h">
+      <Filter>src\tests\collada_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\compile_back_tests\compile_back_tests.h">
       <Filter>src\tests\compile_back_tests</Filter>
     </ClInclude>
@@ -13786,6 +13921,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\drop_tests\drop_tests.h">
       <Filter>src\tests\drop_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\dxf_tests\dxf_tests.h">
+      <Filter>src\tests\dxf_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\editing_tests\editing_tests.h">
       <Filter>src\tests\editing_tests</Filter>
@@ -14656,6 +14794,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\tcp_tests\tcp_tests.h">
       <Filter>src\tests\tcp_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tds_tests\tds_tests.h">
+      <Filter>src\tests\tds_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\telling_tests\telling_tests.h">
       <Filter>src\tests\telling_tests</Filter>

@@ -340,7 +340,7 @@ void models::fbx_track_bake ( const fbx_file& file, const stock::list < fbx_moti
 
 		fbx_track_sample ( file.document, layers, track, times [ i ], values );
 
-		stock::transform split = fbx_split ( fbx_to_lathe ( file, fbx_local ( placing, values, values + 3, values + 6 ) ) );
+		stock::transform split = model_split ( fbx_to_lathe ( file, fbx_local ( placing, values, values + 3, values + 6 ) ) );
 		float seconds = static_cast < float > ( static_cast < double > ( times [ i ] - start ) / static_cast < double > ( FBX_TICKS_PER_SECOND ) );
 
 		if ( i > 0 && stock::dot ( split.rotation, last ) < 0.0f )
@@ -363,7 +363,7 @@ void models::fbx_track_bake ( const fbx_file& file, const stock::list < fbx_moti
 
 	}
 
-	stock::transform rest = fbx_split ( fbx_to_lathe ( file, fbx_local ( placing, placing.move, placing.turn, placing.size ) ) );
+	stock::transform rest = model_split ( fbx_to_lathe ( file, fbx_local ( placing, placing.move, placing.turn, placing.size ) ) );
 	float rest_move [ 3 ] = { rest.position.x, rest.position.y, rest.position.z };
 	float rest_turn [ 4 ] = { rest.rotation.x, rest.rotation.y, rest.rotation.z, rest.rotation.w };
 	float rest_size [ 3 ] = { rest.scale.x, rest.scale.y, rest.scale.z };

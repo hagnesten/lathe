@@ -32,7 +32,7 @@ bool models::fbx_nodes ( fbx_file& file, model& out, stock::text& why ) {
 		file.objects [ o ].node = out.nodes.count ( );
 		made.name = fbx_object_name ( file, o );
 		made.matrix = fbx_to_lathe ( file, local );
-		made.rest = fbx_split ( made.matrix );
+		made.rest = model_split ( made.matrix );
 		file.models.push ( o );
 		file.placings.push ( placing );
 		file.worlds.push ( local );
@@ -222,33 +222,5 @@ stock::matrix4 models::fbx_matrix_read ( const fbx_document& from, const fbx_val
 stock::matrix4 models::fbx_to_lathe ( const fbx_file& file, const stock::matrix4& local ) {
 
 	return file.turn * local * file.turn_back;
-
-}
-
-stock::transform models::fbx_split ( const stock::matrix4& local ) {
-
-	stock::transform made;
-
-	if ( stock::transform_from_matrix ( local, made ) )
-		return made;
-
-	made = stock::transform ( );
-	made.position = { local.columns [ 3 ].x, local.columns [ 3 ].y, local.columns [ 3 ].z };
-
-	for ( int32_t c = 0; c < 3; c++ ) {
-
-		stock::vector3 axis = { local.columns [ c ].x, local.columns [ c ].y, local.columns [ c ].z };
-		float length = stock::length ( axis );
-
-		if ( c == 0 )
-			made.scale.x = length;
-		else if ( c == 1 )
-			made.scale.y = length;
-		else
-			made.scale.z = length;
-
-	}
-
-	return made;
 
 }

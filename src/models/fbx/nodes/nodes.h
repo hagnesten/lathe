@@ -32,6 +32,4 @@ namespace models {
 
 	stock::matrix4 fbx_to_lathe ( const fbx_file& file, const stock::matrix4& local );
 
-	stock::transform fbx_split ( const stock::matrix4& local );
-
 }

@@ -9,7 +9,7 @@ int32_t models::fbx_skin_of ( const fbx_file& file, int32_t geometry ) {
 
 }
 
-bool models::fbx_skin_read ( fbx_file& file, int32_t skin_object, int32_t points, int32_t mesh_node, const stock::matrix4& shape, model& out, fbx_skinning& made, stock::text& why ) {
+bool models::fbx_skin_read ( fbx_file& file, int32_t skin_object, int32_t points, int32_t mesh_node, const stock::matrix4& shape, model& out, binding& made, stock::text& why ) {
 
 	const fbx_document& from = file.document;
 	stock::matrix4 mesh_world = mesh_node >= 0 && mesh_node < file.worlds.count ( ) ? file.worlds [ mesh_node ] : stock::matrix4 ( );
@@ -17,7 +17,7 @@ bool models::fbx_skin_read ( fbx_file& file, int32_t skin_object, int32_t points
 	bool bound = false;
 
 	made.skin = -1;
-	made.points.fill ( points, fbx_weights ( ) );
+	made.points.fill ( points, bound_weights ( ) );
 	skin.name = fbx_object_name ( file, skin_object );
 
 	for ( int32_t at = file.objects [ skin_object ].first_down; at >= 0; at = file.links [ at ].next_down ) {
@@ -96,7 +96,7 @@ bool models::fbx_skin_read ( fbx_file& file, int32_t skin_object, int32_t points
 			}
 
 			if ( weight > 0.0 && stock::is_finite ( weight ) )
-				fbx_weight_add ( made.points [ static_cast < int32_t > ( point ) ], joint, static_cast < float > ( weight ) );
+				binding_add ( made.points [ static_cast < int32_t > ( point ) ], joint, static_cast < float > ( weight ) );
 
 		}
 
@@ -107,7 +107,7 @@ bool models::fbx_skin_read ( fbx_file& file, int32_t skin_object, int32_t points
 
 	bool loose = false;
 
-	for ( const fbx_weights& one : made.points )
+	for ( const bound_weights& one : made.points )
 		loose = loose || one.count == 0;
 
 	if ( loose && mesh_node >= 0 ) {
@@ -125,9 +125,9 @@ bool models::fbx_skin_read ( fbx_file& file, int32_t skin_object, int32_t points
 		skin.joints.push ( mesh_node );
 		skin.inverse_binds.push ( fbx_to_lathe ( file, shape ) );
 
-		for ( fbx_weights& one : made.points )
+		for ( bound_weights& one : made.points )
 			if ( one.count == 0 )
-				fbx_weight_add ( one, joint, 1.0f );
+				binding_add ( one, joint, 1.0f );
 
 	}
 
@@ -135,69 +135,5 @@ bool models::fbx_skin_read ( fbx_file& file, int32_t skin_object, int32_t points
 	out.skins.push ( stock::move ( skin ) );
 
 	return true;
-
-}
-
-void models::fbx_weight_add ( fbx_weights& one, int32_t joint, float weight ) {
-
-	if ( one.count < FBX_KEPT ) {
-
-		one.joints [ one.count ] = joint;
-		one.weights [ one.count ] = weight;
-		one.count++;
-
-		return;
-
-	}
-
-	int32_t weakest = 0;
-
-	for ( int32_t k = 1; k < FBX_KEPT; k++ )
-		if ( one.weights [ k ] < one.weights [ weakest ] )
-			weakest = k;
-
-	if ( weight > one.weights [ weakest ] ) {
-
-		one.joints [ weakest ] = joint;
-		one.weights [ weakest ] = weight;
-
-	}
-
-}
-
-void models::fbx_binds ( model& out, int32_t base, const stock::list < int32_t >& point_of, const fbx_skinning& skinning ) {
-
-	while ( out.binds.count ( ) < base )
-		out.binds.push ( model_bind ( ) );
-
-	for ( int32_t v = base; v < out.vertices.count ( ); v++ ) {
-
-		const model_vertex& one = out.vertices [ v ];
-		fbx_weights held = skinning.points [ point_of [ v - base ] ];
-		model_bind bind;
-
-		model_influences_keep ( held.joints, held.weights, FBX_KEPT );
-
-		for ( int32_t a = 0; a < 3; a++ ) {
-
-			bind.position [ a ] = one.position [ a ];
-			bind.normal [ a ] = one.normal [ a ];
-
-		}
-
-		for ( int32_t a = 0; a < 4; a++ )
-			bind.tangent [ a ] = one.tangent [ a ];
-
-		for ( int32_t k = 0; k < MODEL_INFLUENCES; k++ ) {
-
-			bind.joints [ k ] = held.joints [ k ];
-			bind.weights [ k ] = held.weights [ k ];
-
-		}
-
-		bind.skin = skinning.skin;
-		out.binds.push ( bind );
-
-	}
 
 }
