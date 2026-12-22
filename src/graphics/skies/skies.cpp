@@ -272,7 +272,7 @@ void graphics::skies_drop ( mesh_drawer& drawer ) {
 
 }
 
-bool graphics::skies_upload ( gpu::commands list, gpu::texture into, int32_t level, const image::picture& from ) {
+bool graphics::skies_upload ( gpu::commands list, gpu::texture into, int32_t level, const image::picture& from, int32_t layer ) {
 
 	stock::list < uint16_t > halves;
 
@@ -287,7 +287,7 @@ bool graphics::skies_upload ( gpu::commands list, gpu::texture into, int32_t lev
 
 	}
 
-	return gpu::upload_to_texture ( list, into, level, 0, halves.data ( ), static_cast < int64_t > ( from.width ) * 8 );
+	return gpu::upload_to_texture ( list, into, level, layer, halves.data ( ), static_cast < int64_t > ( from.width ) * 8 );
 
 }
 

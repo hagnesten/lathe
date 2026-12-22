@@ -82,7 +82,7 @@ A low `height` lights mostly the faces turned toward the light across the screen
 | --- | --- |
 | `mesh_3d` | `shape`: 0 a cube, 1 a sphere, 2 a plane facing up, 3 a cylinder, 4 a cone, 5 a capsule (one unit tall and half as wide), 6 a torus lying flat (one unit across and a quarter thick), 7 a card standing upright and facing +Z, for grass, leaves and signs, the others each one unit across, all about the middle; `color`; `metal`, 0 for paint, wood or stone up to 1 for bare metal; `rough`, 0 for a mirror finish up to 1 for chalk, 0.5 by default. The default is a white cube |
 | `camera_3d` | `field_y`: the lens's height in degrees, 60 by default; `near` and `far`: the nearest and farthest distances drawn, 0.1 and 1,000; `background`: the color behind everything; `height`, `shift` and `view` ([below](#lenses-and-views)) |
-| `light_3d` | `kind`: 0 the sun, 1 a point light, 2 a spot light, 3 an area light; `color` and `intensity`; `range`, how far a point, spot or area light reaches in meters (10); `cone`, a spot light's full angle in degrees (45), and `inner`, the angle inside it at full strength (30); `size`, an area light's width and height in meters (1 by 1); `shadows`, whether it casts them (on); and for the sun, `shadow_reach`, `rings`, `ring_step`, `ring_blend` and `ring_size` ([below](#shadows)). A sun, a spot light and an area light shine down their entity's -Z; a point light shines all around its entity |
+| `light_3d` | `kind`: 0 the sun, 1 a point light, 2 a spot light, 3 an area light; `color` and `intensity`; `range`, how far a point, spot or area light reaches in meters (10); `cone`, a spot light's full angle in degrees (45), and `inner`, the angle inside it at full strength (30); `size`, the width and height in meters of an area light, or of the picture a sun repeats (1 by 1); `shade`, a picture or light profile it shines through ([below](#light-through-pictures-and-profiles)); `shadows`, whether it casts them (on); and for the sun, `shadow_reach`, `rings`, `ring_step`, `ring_blend` and `ring_size` ([below](#shadows)). A sun, a spot light and an area light shine down their entity's -Z; a point light shines all around its entity |
 
 The engine system `lathe_draw_meshes` runs in the draw phase before `lathe_draw_shapes`, so 2D shapes and game code draw over the 3D scene. When the scene has a `camera_3d`, the one with the smallest stable id looks down its entity's -Z with +Y up; every entity with a `mesh_3d` is drawn by its world transform (`position`, `rotation` and `scale` with its parents'), lit by the sun with the smallest stable id (a warm sun from above when there is none) and a soft sky light, with depth so nearer solids hide farther ones. Shading is physically based: each light's reflection follows the GGX microfacet model with Smith visibility and Schlick's Fresnel, so smooth surfaces show small bright highlights and rough ones broad dim ones, and metals take their color in their reflection and have no diffuse light of their own. Every surface also reflects a sky made from the ambient light, bright above and dark toward the ground, more sharply the smoother it is and more strongly at grazing angles, so metals and polished surfaces read as such without an environment picture. Models take `metal` and `rough` from their glTF materials' metallic and roughness factors. Positions are taken relative to the camera before they become 32-bit, so a world far from its origin keeps its precision. Without a 3D camera, nothing 3D is drawn.
 
@@ -412,7 +412,11 @@ The view always stays filled: corners stay corners with `wide`, and `bend` bring
 
 ![A ring, a capsule and a ball on plinths between a blue and an orange area light, whose shapes shine in the floor and the ball](../media/area-lights.png)
 
-Point, spot and area lights add to the sun. A scene with no `light_3d` at all is lit by a plain white sun so its meshes can be seen; the first light put in replaces it, so a scene with lamps and no sun is lit by the lamps and the sky alone. Each fades smoothly with distance, as 1 / (1 + 8 d²) for d the share of its range, times a window that reaches exactly zero at the range, so a light never pops at its edge; a spot light also fades from `inner` to `cone`. Up to 4096 lights shine at once: the ones whose ranges come nearest the camera, the stable id breaking ties. The view is cut into 24 by 14 columns and 32 depths (thicker with distance, or even without perspective), each listing the lights that reach into it, so a point is lit only by the lists of its own cell, and many small lights cost little more than the few that overlap. The Entity menu's 3D object makes a point light (warm, 8 m, over the middle), a spot light (white, 12 m, a 50 degree cone aimed down at the middle) and an area light (white, 2 by 1 m, facing down over the middle), and the scene view marks them, showing a point light's range as three rings, a spot light's cone when it is selected and an area light's rectangle.
+Point, spot and area lights add to the sun. A scene with no `light_3d` at all is lit by a plain white sun so its meshes can be seen; the first light put in replaces it, so a scene with lamps and no sun is lit by the lamps and the sky alone. Each fades smoothly with distance, as 1 / (1 + 8 d²) for d the share of its range, times a window that reaches exactly zero at the range, so a light never pops at its edge; a spot light also fades from `inner` to `cone`. Up to 4096 lights shine at once: the ones whose ranges come nearest the camera, the stable id breaking ties. The view is cut into 24 by 14 columns and 32 depths (thicker with distance, or even without perspective), each listing the lights that reach into it, so a point is lit only by the lists of its own cell, and many small lights cost little more than the few that overlap.
+
+![A small town at night lit by more than 1500 lamps](../media/town.png)
+
+The Entity menu's 3D object makes a point light (warm, 8 m, over the middle), a spot light (white, 12 m, a 50 degree cone aimed down at the middle) and an area light (white, 2 by 1 m, facing down over the middle), and the scene view marks them, showing a point light's range as three rings, a spot light's cone when it is selected and an area light's rectangle.
 
 An area light is a glowing rectangle, for windows, screens, softboxes and ceiling panels. It lights only what it faces, softly from up close and more like a point from afar, and smooth surfaces mirror its shape. Its `intensity` is how bright the rectangle itself is, so a larger one gives more light, and it draws nothing itself. The light falls off with distance as real light does, and fades to zero at `range` from its middle. `size` is multiplied by the entity's scale.
 
@@ -440,6 +444,22 @@ A `photo_3d` beside the camera holds its settings: `aperture` (the f-number, 4),
 | Office panel | 4,000 lumens | 4000 K | f/2.8, 1/60, ISO 400 |
 | Bulb in a room | 800 lumens | 2700 K | f/2.8, 1/30, ISO 1600 |
 | Candle | 12 lumens | 1900 K | f/1.4, 1/30, ISO 3200 |
+
+### Light through pictures and profiles
+
+![A hall lit only by lamps: six downlights whose light profiles draw scallops on the walls, a lantern throwing stars over the ceiling, and leaves of moonlight on the floor](../media/lampshades.png)
+
+A light with a picture in `shade` shines through it: window bars, leaves, stained glass, a lantern's pattern. White lets all the light by, black and clear parts stop it, and colors tint it.
+
+| Light | How the picture falls |
+| --- | --- |
+| Spot | like a slide in a projector, upright as seen from the lamp and just as wide as the cone, which rounds off its corners |
+| Point | wrapped all around the lamp like a panorama: the middle of the picture is the entity's -Z, the left and right edges meet behind it, the top is up |
+| Sun | repeated over the whole scene, each copy `size` meters wide and high, with one centered on the sun's entity; move the entity to drift cloud shadows across the ground |
+
+`shade` also takes an `.ies` file, the light profile makers measure for the lamps they sell (IESNA LM-63, type C). A point or spot light then shines as strongly in each direction as the real lamp does; its -Z is straight down in the file, and the file's horizontal 0 is the entity's +X. The profile gives the shape only. `intensity` still sets how strong the light is: candelas are those of the brightest direction, and lumens are shared out over the whole profile. A sun does not take a profile, and an area light takes no shade.
+
+Up to 64 different shades can be in use at once, each kept 512 by 512. A shade does not change shadows, and a file that cannot be read leaves the light as it is without one.
 
 ### Models from files
 

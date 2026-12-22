@@ -555,7 +555,7 @@ bool ship::ship_shown ( const stock::text& path ) {
 
 	content::asset_kind kind = content::kinds_of ( path );
 
-	return kind == content::asset_kind::PICTURE || kind == content::asset_kind::SOUND || kind == content::asset_kind::FONT;
+	return kind == content::asset_kind::PICTURE || kind == content::asset_kind::SOUND || kind == content::asset_kind::FONT || kind == content::asset_kind::PROFILE;
 
 }
 

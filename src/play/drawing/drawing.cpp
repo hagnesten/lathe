@@ -1244,10 +1244,9 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 			graphics::mesh_lamp found;
 			world::placed_transform placed = drawing_place ( in, one );
 			stock::vector3 toward = stock::rotate ( placed.rotation, { 0.0f, 0.0f, -1.0f } );
+			stock::vector3 across = stock::rotate ( placed.rotation, { 1.0f, 0.0f, 0.0f } );
 
 			if ( light.kind == lathe::LIGHT_3D_POINT || light.kind == lathe::LIGHT_3D_SPOT || light.kind == lathe::LIGHT_3D_AREA ) {
-
-				stock::vector3 across = stock::rotate ( placed.rotation, { 1.0f, 0.0f, 0.0f } );
 
 				found.key = key;
 				found.position [ 0 ] = static_cast < float > ( placed.position.x - origin.x );
@@ -1266,6 +1265,8 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 				found.inner = stock::cos ( stock::clamp ( stock::min ( light.inner, light.cone ), 0.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
 				found.shadows = light.shadows && light.intensity > 0.0f;
 				found.real = light.unit != lathe::LIGHT_3D_PLAIN;
+				found.shade = stock::name ( world::cells_text ( in, light.shade ) );
+				found.spread = light.unit != lathe::LIGHT_3D_LUMENS ? 0.0f : light.kind == lathe::LIGHT_3D_SPOT ? ( 2.0f - found.outer - found.inner ) * 0.25f : 1.0f;
 				photometry_light ( light, found, shown, found.color );
 				found.weight = stock::sqrt ( found.position [ 0 ] * found.position [ 0 ] + found.position [ 1 ] * found.position [ 1 ] + found.position [ 2 ] * found.position [ 2 ] ) - found.range;
 				out.lamps.push ( found );
@@ -1281,6 +1282,13 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, cons
 			out.sun [ 1 ] = toward.y;
 			out.sun [ 2 ] = toward.z;
 			out.sun_layers = light.layers;
+			out.sun_shade = stock::name ( world::cells_text ( in, light.shade ) );
+			stock::bytes_copy ( out.sun_across, &across, 12 );
+			out.sun_tile [ 0 ] = light.size.x;
+			out.sun_tile [ 1 ] = light.size.y;
+			out.sun_place [ 0 ] = placed.position.x;
+			out.sun_place [ 1 ] = placed.position.y;
+			out.sun_place [ 2 ] = placed.position.z;
 			out.sun_shadows = light.shadows && light.intensity > 0.0f;
 			out.shadow_reach = stock::clamp ( light.shadow_reach, 1.0f, 10000.0f );
 			out.rings = static_cast < int32_t > ( stock::clamp ( light.rings, 1u, static_cast < uint32_t > ( MESH_RINGS ) ) );

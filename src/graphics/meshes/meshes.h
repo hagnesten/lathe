@@ -10,6 +10,7 @@
 #include "graphics/behind/behind.h"
 #include "graphics/instances/instances.h"
 #include "graphics/lamps/lamps.h"
+#include "graphics/lampshades/lampshades.h"
 #include "graphics/sampling/sampling.h"
 #include "graphics/solids/solids.h"
 #include "graphics/batches/batches.h"
@@ -38,6 +39,8 @@
 #define MESH_LIGHT_TIME 27
 #define MESH_LIGHT_BEHIND 28
 #define MESH_LIGHT_LAYERS 29
+#define MESH_LIGHT_SUN_ACROSS 30
+#define MESH_LIGHT_SUN_TALL 23
 #define MESH_LIGHT_PANORAMA 33
 #define MESH_LIGHT_OUTPUT 34
 #define MESH_LIGHT_GRID 36
@@ -224,6 +227,8 @@ namespace graphics {
 		float weight = 0.0f;
 		uint32_t layers = MESH_LAYERS_ALL;
 		bool real = false;
+		stock::name shade;
+		float spread = 0.0f;
 
 	};
 
@@ -234,6 +239,10 @@ namespace graphics {
 		float ambient [ 3 ] = { 0.22f, 0.24f, 0.28f };
 		bool sun_shadows = false;
 		uint32_t sun_layers = MESH_LAYERS_ALL;
+		stock::name sun_shade;
+		float sun_across [ 3 ] = { 1.0f, 0.0f, 0.0f };
+		float sun_tile [ 2 ] = { 1.0f, 1.0f };
+		double sun_place [ 3 ] = { 0.0, 0.0, 0.0 };
 		int32_t rings = MESH_RINGS;
 		float shadow_reach = MESH_SHADOW_REACH;
 		float ring_step = MESH_RING_STEP;
@@ -364,6 +373,11 @@ namespace graphics {
 		instance_memory lamp_memory;
 		int64_t lamp_size = 0;
 		lamp_grid grid;
+		stock::list < lampshade > lampshades;
+		gpu::texture lampshade_pictures;
+		int32_t lampshade_room = 0;
+		int32_t lampshade_binding = 0;
+		int32_t lampshade_filter_binding = 0;
 		stock::list < mesh_lamp_set > lamp_sets;
 		stock::list < mesh_model_slot > files;
 		skin_state skinned;

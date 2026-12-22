@@ -300,6 +300,7 @@ SOURCES = \
 	src/graphics/graph/graph.cpp \
 	src/graphics/instances/instances.cpp \
 	src/graphics/lamps/lamps.cpp \
+	src/graphics/lampshades/lampshades.cpp \
 	src/graphics/layering/layering.cpp \
 	src/graphics/lens/lens.cpp \
 	src/graphics/lighting/lighting.cpp \
@@ -403,6 +404,7 @@ SOURCES = \
 	src/image/jpeg/jpeg.cpp \
 	src/image/jpeg_writing/jpeg_writing.cpp \
 	src/image/ktx/ktx.cpp \
+	src/image/luminaire/luminaire.cpp \
 	src/image/palette/palette.cpp \
 	src/image/picture/picture.cpp \
 	src/image/png/png.cpp \
@@ -1037,6 +1039,7 @@ SOURCES = \
 	src/tests/keying_tests/keying_tests.cpp \
 	src/tests/keysyms_tests/keysyms_tests.cpp \
 	src/tests/lamps_tests/lamps_tests.cpp \
+	src/tests/lampshades_tests/lampshades_tests.cpp \
 	src/tests/language_tests/language_tests.cpp \
 	src/tests/latency_tests/latency_tests.cpp \
 	src/tests/layering_tests/layering_tests.cpp \
@@ -1751,6 +1754,7 @@ HEADERS = \
 	src/graphics/graph/graph.h \
 	src/graphics/instances/instances.h \
 	src/graphics/lamps/lamps.h \
+	src/graphics/lampshades/lampshades.h \
 	src/graphics/layering/layering.h \
 	src/graphics/lens/lens.h \
 	src/graphics/lighting/lighting.h \
@@ -1855,6 +1859,7 @@ HEADERS = \
 	src/image/jpeg/jpeg.h \
 	src/image/jpeg_writing/jpeg_writing.h \
 	src/image/ktx/ktx.h \
+	src/image/luminaire/luminaire.h \
 	src/image/output/output.h \
 	src/image/palette/palette.h \
 	src/image/picture/picture.h \
@@ -2508,6 +2513,7 @@ HEADERS = \
 	src/tests/keying_tests/keying_tests.h \
 	src/tests/keysyms_tests/keysyms_tests.h \
 	src/tests/lamps_tests/lamps_tests.h \
+	src/tests/lampshades_tests/lampshades_tests.h \
 	src/tests/language_tests/language_tests.h \
 	src/tests/latency_tests/latency_tests.h \
 	src/tests/layering_tests/layering_tests.h \

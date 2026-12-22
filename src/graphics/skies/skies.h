@@ -22,7 +22,7 @@ namespace graphics {
 
 	void skies_drop ( mesh_drawer& drawer );
 
-	bool skies_upload ( gpu::commands list, gpu::texture into, int32_t level, const image::picture& from );
+	bool skies_upload ( gpu::commands list, gpu::texture into, int32_t level, const image::picture& from, int32_t layer = 0 );
 
 	bool skies_load ( mesh_drawer& drawer, gpu::commands list, stock::name path );
 

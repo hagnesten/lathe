@@ -914,6 +914,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		}
 
 		meshes_picture_file ( paint.meshes, paint.scenes [ s ].view.post.dirt );
+		lampshades_gather ( paint.meshes, paint.scenes [ s ].view.light );
 
 		if ( paint.scenes [ s ].view.standing )
 			for ( stock::name path : paint.scenes [ s ].view.standing->materials )
@@ -927,7 +928,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		if ( paint.scenes [ s ].view.light.sky && !paint.scenes [ s ].view.light.sky_picture.empty ( ) )
 			skies_load ( paint.meshes, list, paint.scenes [ s ].view.light.sky_picture );
 
-	fine = fine && meshes_files_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && finishes_bake ( paint.meshes, list ) && materials_upload ( paint.meshes, list );
+	fine = fine && lampshades_load ( paint.meshes, list ) && meshes_files_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list ) && finishes_bake ( paint.meshes, list ) && materials_upload ( paint.meshes, list );
 
 	for ( int32_t s = 0; fine && s < paint.scene_count; s++ ) {
 

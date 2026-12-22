@@ -292,28 +292,6 @@ namespace lathe {
 
 	};
 
-	struct light_3d {
-
-		uint32_t kind = LIGHT_3D_SUN;
-		vector4 color = { 1.0f, 0.97f, 0.92f, 1.0f };
-		float intensity = 1.0f;
-		uint32_t unit = LIGHT_3D_PLAIN;
-		float kelvin = 0.0f;
-		float range = 10.0f;
-		float cone = 45.0f;
-		float inner = 30.0f;
-		bool shadows = true;
-		bool spare [ 3 ] = { };
-		float shadow_reach = 270.0f;
-		uint32_t rings = 4;
-		float ring_step = 3.0f;
-		float ring_blend = 0.15f;
-		uint32_t ring_size = 1024;
-		vector2 size = { 1.0f, 1.0f };
-		uint32_t layers = 65535;
-
-	};
-
 	enum post_3d_anti_aliasing : uint32_t {
 
 		POST_3D_ALIASED = 0,
@@ -462,6 +440,29 @@ namespace lathe {
 		float bend = 0.0f;
 		float wide = 0.0f;
 		float fringe = 0.0f;
+
+	};
+
+	struct light_3d {
+
+		uint32_t kind = LIGHT_3D_SUN;
+		vector4 color = { 1.0f, 0.97f, 0.92f, 1.0f };
+		float intensity = 1.0f;
+		uint32_t unit = LIGHT_3D_PLAIN;
+		float kelvin = 0.0f;
+		float range = 10.0f;
+		float cone = 45.0f;
+		float inner = 30.0f;
+		bool shadows = true;
+		bool spare [ 3 ] = { };
+		float shadow_reach = 270.0f;
+		uint32_t rings = 4;
+		float ring_step = 3.0f;
+		float ring_blend = 0.15f;
+		uint32_t ring_size = 1024;
+		vector2 size = { 1.0f, 1.0f };
+		uint32_t layers = 65535;
+		text shade;
 
 	};
 

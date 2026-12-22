@@ -294,6 +294,7 @@
     <ClCompile Include="src\graphics\graph\graph.cpp" />
     <ClCompile Include="src\graphics\instances\instances.cpp" />
     <ClCompile Include="src\graphics\lamps\lamps.cpp" />
+    <ClCompile Include="src\graphics\lampshades\lampshades.cpp" />
     <ClCompile Include="src\graphics\layering\layering.cpp" />
     <ClCompile Include="src\graphics\lens\lens.cpp" />
     <ClCompile Include="src\graphics\lighting\lighting.cpp" />
@@ -397,6 +398,7 @@
     <ClCompile Include="src\image\jpeg\jpeg.cpp" />
     <ClCompile Include="src\image\jpeg_writing\jpeg_writing.cpp" />
     <ClCompile Include="src\image\ktx\ktx.cpp" />
+    <ClCompile Include="src\image\luminaire\luminaire.cpp" />
     <ClCompile Include="src\image\palette\palette.cpp" />
     <ClCompile Include="src\image\picture\picture.cpp" />
     <ClCompile Include="src\image\png\png.cpp" />
@@ -1005,6 +1007,7 @@
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp" />
     <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp" />
     <ClCompile Include="src\tests\lamps_tests\lamps_tests.cpp" />
+    <ClCompile Include="src\tests\lampshades_tests\lampshades_tests.cpp" />
     <ClCompile Include="src\tests\language_tests\language_tests.cpp" />
     <ClCompile Include="src\tests\latency_tests\latency_tests.cpp" />
     <ClCompile Include="src\tests\layering_tests\layering_tests.cpp" />
@@ -1719,6 +1722,7 @@
     <ClInclude Include="src\graphics\graph\graph.h" />
     <ClInclude Include="src\graphics\instances\instances.h" />
     <ClInclude Include="src\graphics\lamps\lamps.h" />
+    <ClInclude Include="src\graphics\lampshades\lampshades.h" />
     <ClInclude Include="src\graphics\layering\layering.h" />
     <ClInclude Include="src\graphics\lens\lens.h" />
     <ClInclude Include="src\graphics\lighting\lighting.h" />
@@ -1823,6 +1827,7 @@
     <ClInclude Include="src\image\jpeg\jpeg.h" />
     <ClInclude Include="src\image\jpeg_writing\jpeg_writing.h" />
     <ClInclude Include="src\image\ktx\ktx.h" />
+    <ClInclude Include="src\image\luminaire\luminaire.h" />
     <ClInclude Include="src\image\output\output.h" />
     <ClInclude Include="src\image\palette\palette.h" />
     <ClInclude Include="src\image\picture\picture.h" />
@@ -2463,6 +2468,7 @@
     <ClInclude Include="src\tests\keying_tests\keying_tests.h" />
     <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h" />
     <ClInclude Include="src\tests\lamps_tests\lamps_tests.h" />
+    <ClInclude Include="src\tests\lampshades_tests\lampshades_tests.h" />
     <ClInclude Include="src\tests\language_tests\language_tests.h" />
     <ClInclude Include="src\tests\latency_tests\latency_tests.h" />
     <ClInclude Include="src\tests\layering_tests\layering_tests.h" />

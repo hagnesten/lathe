@@ -934,6 +934,9 @@
     <Filter Include="src\graphics\lamps">
       <UniqueIdentifier>{E3D7445E-47C0-5F5F-D1DA-0E34D84530C6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\lampshades">
+      <UniqueIdentifier>{4531785F-A873-8063-B7B8-4B77572D82FF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\layering">
       <UniqueIdentifier>{EB7C91D8-B88A-285E-3BC1-CDD71C39F9F9}</UniqueIdentifier>
     </Filter>
@@ -1272,6 +1275,9 @@
     </Filter>
     <Filter Include="src\image\ktx">
       <UniqueIdentifier>{0A623510-178C-BD5A-405A-02EA086BE6DE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\luminaire">
+      <UniqueIdentifier>{8DBDCA2D-1364-3257-A454-5215A58D6D9C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\output">
       <UniqueIdentifier>{004976AA-29D6-0651-5AC4-BEB0C09920D8}</UniqueIdentifier>
@@ -3435,6 +3441,9 @@
     </Filter>
     <Filter Include="src\tests\lamps_tests">
       <UniqueIdentifier>{5CF85B7E-8C82-2BF1-0C30-D1F2FD0B081A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\lampshades_tests">
+      <UniqueIdentifier>{A9507F9F-B137-DF30-2FD7-845DBE27A021}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\language_tests">
       <UniqueIdentifier>{743EF7B2-AD1C-A819-6A85-A6C921B1EFB7}</UniqueIdentifier>
@@ -5631,6 +5640,9 @@
     <ClCompile Include="src\graphics\lamps\lamps.cpp">
       <Filter>src\graphics\lamps</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\lampshades\lampshades.cpp">
+      <Filter>src\graphics\lampshades</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\layering\layering.cpp">
       <Filter>src\graphics\layering</Filter>
     </ClCompile>
@@ -5939,6 +5951,9 @@
     </ClCompile>
     <ClCompile Include="src\image\ktx\ktx.cpp">
       <Filter>src\image\ktx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\luminaire\luminaire.cpp">
+      <Filter>src\image\luminaire</Filter>
     </ClCompile>
     <ClCompile Include="src\image\palette\palette.cpp">
       <Filter>src\image\palette</Filter>
@@ -7763,6 +7778,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\lamps_tests\lamps_tests.cpp">
       <Filter>src\tests\lamps_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\lampshades_tests\lampshades_tests.cpp">
+      <Filter>src\tests\lampshades_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\language_tests\language_tests.cpp">
       <Filter>src\tests\language_tests</Filter>
@@ -9902,6 +9920,9 @@
     <ClInclude Include="src\graphics\lamps\lamps.h">
       <Filter>src\graphics\lamps</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\lampshades\lampshades.h">
+      <Filter>src\graphics\lampshades</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\layering\layering.h">
       <Filter>src\graphics\layering</Filter>
     </ClInclude>
@@ -10213,6 +10234,9 @@
     </ClInclude>
     <ClInclude Include="src\image\ktx\ktx.h">
       <Filter>src\image\ktx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\luminaire\luminaire.h">
+      <Filter>src\image\luminaire</Filter>
     </ClInclude>
     <ClInclude Include="src\image\output\output.h">
       <Filter>src\image\output</Filter>
@@ -12133,6 +12157,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\lamps_tests\lamps_tests.h">
       <Filter>src\tests\lamps_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\lampshades_tests\lampshades_tests.h">
+      <Filter>src\tests\lampshades_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\language_tests\language_tests.h">
       <Filter>src\tests\language_tests</Filter>

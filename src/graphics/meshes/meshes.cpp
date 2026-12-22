@@ -66,6 +66,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] texture2d mesh_response;\n"
 	"[pass] sampler mesh_sky_filter;\n"
 	"[pass] texture2d mesh_behind;\n"
+	"[pass] texture2d_array mesh_lampshades;\n"
+	"[pass] sampler mesh_lampshade_filter;\n"
 	"[material] texture2d mesh_picture;\n"
 	"[material] texture2d mesh_bumps;\n"
 	"[material] texture2d mesh_finish;\n"
@@ -209,6 +211,33 @@ constinit const char* const graphics::mesh_shader_source =
 	"\treturn step < 0 ? 1.0 - part : ( step > 1 ? part : 1.0 );\n"
 	"}\n"
 	"\n"
+	"float3 mesh_lampshade ( float slot, float2 uv, float texels ) {\n"
+	"\tfloat level = clamp ( log2 ( max ( texels, 1.0 ) ), 0.0, 9.0 );\n"
+	"\tfloat edge = 0.0009765625 * exp2 ( ceil ( level ) );\n"
+	"\treturn sample_level ( mesh_lampshades, mesh_lampshade_filter, float3 ( uv.x, clamp ( uv.y, edge, 1.0 - edge ), slot - 1.0 ), level ).rgb;\n"
+	"}\n"
+	"\n"
+	"float3 mesh_lampshade_lit ( float slot, float3 away, float4 aim, float3 across, float pixel_wide ) {\n"
+	"\tfloat3 seen = float3 ( dot ( away, across ), dot ( away, cross ( across, aim.xyz ) ), dot ( away, aim.xyz ) );\n"
+	"\tif ( slot > 0.0 ) {\n"
+	"\t\tfloat wide = max ( sqrt ( max ( 1.0 - aim.w * aim.w, 0.0 ) ) / max ( aim.w, 0.0001 ) * seen.z, 0.0001 );\n"
+	"\t\tfloat2 uv = float2 ( seen.x, -seen.y ) / wide * 0.5 + float2 ( 0.5 );\n"
+	"\t\treturn mesh_lampshade ( slot, uv, pixel_wide * 256.0 / wide );\n"
+	"\t}\n"
+	"\tfloat gap = max ( length ( seen ), 0.0001 );\n"
+	"\tfloat ahead = abs ( seen.x ) + abs ( seen.z ) > 0.000001 ? seen.z : 1.0;\n"
+	"\tfloat2 uv = float2 ( atan2 ( seen.x, ahead ) * 0.15915494 + 0.5, acos ( clamp ( seen.y / gap, -1.0, 1.0 ) ) * 0.31830989 );\n"
+	"\treturn mesh_lampshade ( -slot, uv, pixel_wide * 162.97466 / gap );\n"
+	"}\n"
+	"\n"
+	"float3 mesh_lampshade_sun ( float3 world, float3 aim, float pixel_wide ) {\n"
+	"\tfloat3 across = float3 ( mesh_lamps [ 30u ].w, mesh_lamps [ 31u ].w, mesh_lamps [ 32u ].w );\n"
+	"\tfloat tall = mesh_lamps [ 23u ].w;\n"
+	"\tfloat2 uv = mesh_lamps [ 34u ].zw + float2 ( dot ( world, across ), -dot ( world, cross ( across, aim ) ) * tall );\n"
+	"\tfloat level = clamp ( log2 ( max ( pixel_wide * length ( across ) * max ( tall, 1.0 ) * 512.0, 1.0 ) ), 0.0, 9.0 );\n"
+	"\treturn sample_level ( mesh_lampshades, mesh_lampshade_filter, float3 ( uv, mesh_camera.eye.w - 1.0 ), level ).rgb;\n"
+	"}\n"
+	"\n"
 	"float4 mesh_surface ( mesh_to_pixel given ) {\n"
 	"\tmesh_to_pixel from = liquid_cut ( given );\n"
 	"\tsurface_place at;\n"
@@ -256,6 +285,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat3 turned_across = ddx ( n );\n"
 	"\tfloat3 turned_down = ddy ( n );\n"
 	"\tfloat turning = dot ( turned_across, turned_across ) + dot ( turned_down, turned_down );\n"
+	"\tfloat pixel_wide = sqrt ( length ( ddx ( from.world ) ) * length ( ddy ( from.world ) ) );\n"
 	"\tmade = lobes_widen ( made, turning );\n"
 	"\tfloat3 toward = normalize ( -mesh_camera.sun.xyz );\n"
 	"\tfloat3 seen = at.toward_eye;\n"
@@ -335,7 +365,10 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tif ( passes > 0.0 )\n"
 	"\t\tsky += lobes_behind ( made, from.world, n, seen, clamp ( made.rough, 0.04, 1.0 ) ) * tint * ( float3 ( 1.0 ) - sheen ) * passes;\n"
 	"\tfloat3 color = lobes_sky ( made, sky, n, smooth, seen, base.rgb ) * made.shade;\n"
-	"\tcolor += lobes_shade ( made, n, smooth, t, seen, toward, base.rgb, metal, rough, again ) * mesh_camera.sun_color.rgb * unshaded;\n"
+	"\tfloat3 sun = mesh_camera.sun_color.rgb * unshaded;\n"
+	"\tif ( mesh_camera.eye.w > 0.5 )\n"
+	"\t\tsun *= mesh_lampshade_sun ( from.world, -toward, pixel_wide );\n"
+	"\tcolor += lobes_shade ( made, n, smooth, t, seen, toward, base.rgb, metal, rough, again ) * sun;\n"
 	"\tfloat4 lobe = mesh_answer ( sqrt ( 1.0 - clamp ( dot ( n, seen ), 0.0, 1.0 ) ), 34.0 + rough * 32.0 );\n"
 	"\tuint2 cell = mesh_lamp_cell ( from.world );\n"
 	"\tfor ( uint i = 0u; i < cell.y; i++ ) {\n"
@@ -383,13 +416,16 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\t}\n"
 	"\t\t\tfade = fade * open / 9.0;\n"
 	"\t\t}\n"
+	"\t\tfloat4 side = mesh_lamps [ k + 4u ];\n"
 	"\t\tif ( tint.w > 1.5 ) {\n"
-	"\t\t\tfloat4 side = mesh_lamps [ k + 4u ];\n"
 	"\t\t\tfloat2 share = panel_light ( n, seen, lobe, to_lamp, side.xyz * side.w, cross ( side.xyz, aim.xyz ) * edge.x );\n"
 	"\t\t\tfloat3 usual = base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) * share.x + sheen * share.y;\n"
 	"\t\t\tcolor += lobes_panel ( made, usual, n, smooth, seen, base.rgb, to_lamp, side.xyz * side.w, cross ( side.xyz, aim.xyz ) * edge.x ) * tint.rgb * fade;\n"
 	"\t\t} else {\n"
-	"\t\t\tcolor += lobes_shade ( made, n, smooth, t, seen, l, base.rgb, metal, rough, again ) * tint.rgb * fade;\n"
+	"\t\t\tfloat3 shining = tint.rgb * fade;\n"
+	"\t\t\tif ( side.w != 0.0 )\n"
+	"\t\t\t\tshining *= mesh_lampshade_lit ( side.w, -to_lamp, aim, side.xyz, pixel_wide );\n"
+	"\t\t\tcolor += lobes_shade ( made, n, smooth, t, seen, l, base.rgb, metal, rough, again ) * shining;\n"
 	"\t\t}\n"
 	"\t}\n"
 	"\tcolor += glow;\n"
@@ -819,7 +855,7 @@ void graphics::meshes_file_flesh ( mesh_drawer& drawer, mesh_model_slot& made ) 
 int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path ) {
 
 	stock::text wanted = stock::path_normalize ( path );
-	int32_t done = materials_reload ( drawer, wanted );
+	int32_t done = materials_reload ( drawer, wanted ) + lampshades_reload ( drawer, wanted );
 
 	for ( mesh_model_slot& one : drawer.files ) {
 
@@ -1597,7 +1633,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	if ( stale || drawer.lamp_sets.count ( ) >= MESH_LAMP_SETS_MOST )
 		meshes_lamp_sets_drop ( drawer );
 
-	gpu::bind_item items [ 9 ];
+	gpu::bind_item items [ 11 ];
 	mesh_lamp_set made;
 
 	items [ 0 ].slot = drawer.lamp_binding;
@@ -1620,12 +1656,16 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 	items [ 7 ].picture = gpu::texture_view ( drawer.on, drawer.response );
 	items [ 8 ].slot = drawer.behind_binding;
 	items [ 8 ].picture = gpu::texture_view ( drawer.on, behind.value ? behind : drawer.white );
+	items [ 9 ].slot = drawer.lampshade_binding;
+	items [ 9 ].picture = gpu::texture_view ( drawer.on, drawer.lampshade_pictures );
+	items [ 10 ].slot = drawer.lampshade_filter_binding;
+	items [ 10 ].filter = drawer.picture_filter;
 	made.buffer = buffer;
 	made.offset = offset;
 	made.size = drawer.lamp_size;
 	made.sky = sky.value;
 	made.behind = behind.value;
-	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 9 );
+	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 11 );
 
 	if ( made.set.value )
 		drawer.lamp_sets.push ( made );
@@ -1658,7 +1698,7 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 	out [ 13 ] = static_cast < float > ( lamp.shadow_first );
 	out [ 14 ] = lamp.shadow_first >= 0 ? static_cast < float > ( lamp.shadow_tiles ) : 0.0f;
 	out [ 15 ] = meshes_layers ( lamp.layers ) + ( lamp.real ? MESH_LAMP_REAL : 0.0f );
-	out [ 19 ] = lamp.half_wide;
+	out [ 19 ] = lamp.kind == MESH_LAMP_PANEL ? lamp.half_wide : 0.0f;
 
 }
 
@@ -1705,6 +1745,8 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	drawer.response_binding = shaders_binding ( pixel_code.reflect, "mesh_response" );
 	drawer.behind_binding = shaders_binding ( pixel_code.reflect, "mesh_behind" );
 	drawer.sky_filter_binding = shaders_binding ( pixel_code.reflect, "mesh_sky_filter" );
+	drawer.lampshade_binding = shaders_binding ( pixel_code.reflect, "mesh_lampshades" );
+	drawer.lampshade_filter_binding = shaders_binding ( pixel_code.reflect, "mesh_lampshade_filter" );
 	drawer.material_bindings [ 0 ] = shaders_binding ( pixel_code.reflect, "mesh_picture" );
 	drawer.material_bindings [ 1 ] = shaders_binding ( pixel_code.reflect, "mesh_bumps" );
 	drawer.material_bindings [ 2 ] = shaders_binding ( pixel_code.reflect, "mesh_finish" );
@@ -1787,6 +1829,10 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	smooth.v = gpu::address::REPEAT;
 	smooth.name = "mesh pictures";
 	drawer.white = gpu::texture_make ( on, blank );
+	blank.kind = gpu::texture_kind::FLAT_ARRAY;
+	blank.name = "no lampshades";
+	drawer.lampshade_pictures = gpu::texture_make ( on, blank );
+	blank.kind = gpu::texture_kind::FLAT;
 	blank.name = "mesh flat";
 	drawer.flat = gpu::texture_make ( on, blank );
 	blank.width = MESH_DOT_SIDE;
@@ -1803,7 +1849,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	smooth.v = gpu::address::CLAMP;
 	drawer.picture_clamp = gpu::sampler_make ( on, smooth );
 
-	if ( !drawer.white.value || !drawer.flat.value || !drawer.dot.value || !drawer.response.value || !drawer.picture_filter.value || !drawer.picture_clamp.value ) {
+	if ( !drawer.white.value || !drawer.lampshade_pictures.value || !drawer.flat.value || !drawer.dot.value || !drawer.response.value || !drawer.picture_filter.value || !drawer.picture_clamp.value ) {
 
 		drawer.problem = stock::text ( "the mesh white picture or filter could not be made" );
 
@@ -1927,6 +1973,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 	skinning_end ( drawer.skinned );
 	reliefs_end ( drawer );
+	lampshades_end ( drawer );
 	materials_end ( drawer );
 
 	for ( const mesh_material_set& one : drawer.materials )
@@ -1977,7 +2024,7 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 		reflections_table ( response );
 		panels_table ( response );
 		lobes_table ( response );
-		drawer.white_filled = gpu::upload_to_texture ( list, drawer.white, 0, 0, white, 4 ) && gpu::upload_to_texture ( list, drawer.flat, 0, 0, flat, 4 ) && gpu::upload_to_texture ( list, drawer.dot, 0, 0, dot, MESH_DOT_SIDE * 4 ) && gpu::upload_to_texture ( list, drawer.response, 0, 0, response.data ( ), REFLECTIONS_ACROSS * 8 );
+		drawer.white_filled = gpu::upload_to_texture ( list, drawer.white, 0, 0, white, 4 ) && gpu::upload_to_texture ( list, drawer.lampshade_pictures, 0, 0, white, 4 ) && gpu::upload_to_texture ( list, drawer.flat, 0, 0, flat, 4 ) && gpu::upload_to_texture ( list, drawer.dot, 0, 0, dot, MESH_DOT_SIDE * 4 ) && gpu::upload_to_texture ( list, drawer.response, 0, 0, response.data ( ), REFLECTIONS_ACROSS * 8 );
 
 		if ( !drawer.white_filled )
 			return false;
@@ -2067,6 +2114,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 	head [ ( MESH_LIGHT_GRID + 1 ) * 4 + 2 ] = drawer.grid.touched.empty ( ) ? 0.0f : drawer.grid.flat ? 2.0f : 1.0f;
 	head [ ( MESH_LIGHT_GRID + 1 ) * 4 + 3 ] = drawer.grid.start;
 	head [ MESH_LIGHT_BEHIND * 4 + 3 ] = drawer.behind ? static_cast < float > ( drawer.behind->pass.height ) : 0.0f;
+	constants [ 31 ] = lampshades_sun ( drawer, light, head );
 	stock::bytes_copy ( lamp_into, head, MESH_LIGHT_HEAD_BYTES );
 	stock::bytes_copy ( lamp_into + MESH_LAMP_MATRICES_AT * 16, light.lamp_matrices, MESH_LAMP_TILES * 64 );
 
@@ -2075,6 +2123,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 		float written [ MESH_LAMP_BYTES / 4 ] = { };
 
 		meshes_lamp_write ( light.lamps [ i ], written );
+		lampshades_lamp ( drawer, light.lamps [ i ], written );
 		stock::bytes_copy ( lamp_into + MESH_LAMPS_AT * 16 + static_cast < int64_t > ( i ) * MESH_LAMP_BYTES, written, MESH_LAMP_BYTES );
 
 	}
