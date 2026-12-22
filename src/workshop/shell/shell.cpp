@@ -9,6 +9,7 @@
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
 #include "content/kinds/kinds.h"
+#include "animation/skeletal/shelf/shelf.h"
 #include "workshop/views/console/console.h"
 #include "workshop/views/code/code.h"
 #include "workshop/views/start/start.h"
@@ -2026,6 +2027,9 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 
 		if ( kind != content::asset_kind::NONE && one.change != os::watch_change::REMOVED && reload.find ( path ) < 0 )
 			reload.push ( path );
+
+		if ( animation::shelf_refresh ( path.get ( ) ) )
+			shell_say ( made, stock::text ( stock::writer ( ).add ( "reloaded " ).add ( stock::path_name ( path ) ).get ( ) ).get ( ) );
 
 	}
 

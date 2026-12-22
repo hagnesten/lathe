@@ -103,6 +103,8 @@ namespace animation {
 
 	void shelf_forget ( const char* path );
 
+	bool shelf_refresh ( const char* path );
+
 	int32_t shelf_clip_find ( const shelf_model& in, const char* name );
 
 	int32_t shelf_track_find ( const packed_clip& in, int32_t node, int32_t path );

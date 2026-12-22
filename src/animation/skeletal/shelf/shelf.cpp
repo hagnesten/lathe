@@ -368,6 +368,37 @@ void animation::shelf_forget ( const char* path ) {
 
 }
 
+bool animation::shelf_refresh ( const char* path ) {
+
+	stock::list < uint8_t > bytes;
+	stock::text full = shelf_full ( path );
+	uint64_t stamp = 0;
+
+	{
+
+		stock::spin_hold held ( shelf_now.guard );
+		const shelf_machine* kept = nullptr;
+
+		for ( int32_t i = 0; shelf_now.open && i < shelf_now.open->machines.count ( ); i++ )
+			if ( shelf_now.open->machines [ i ]->full == full )
+				kept = shelf_now.open->machines [ i ];
+
+		if ( !kept )
+			return false;
+
+		stamp = kept->made.stamp;
+
+	}
+
+	if ( os::file_load ( full, bytes ) == os::file_error::NONE && machines_stamp ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ) == stamp )
+		return false;
+
+	shelf_forget ( path );
+
+	return true;
+
+}
+
 int32_t animation::shelf_clip_find ( const shelf_model& in, const char* name ) {
 
 	for ( int32_t i = 0; name && i < in.clips.count ( ); i++ )
