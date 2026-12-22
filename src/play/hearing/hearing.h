@@ -149,6 +149,7 @@ namespace play {
 		stock::list < hearing_voice > voices;
 		music_state music;
 		speakers_state speakers;
+		music_state songs;
 		conductor band;
 		overhearing ears;
 		block_rack rack;

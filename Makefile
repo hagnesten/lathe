@@ -681,12 +681,16 @@ SOURCES = \
 	src/sound/mixing/voice/voice.cpp \
 	src/sound/outputs/outlet/outlet.cpp \
 	src/sound/outputs/speakers/speakers.cpp \
+	src/sound/songs/bank/bank.cpp \
+	src/sound/songs/notes/notes.cpp \
+	src/sound/songs/synth/synth.cpp \
 	src/sound/sources/clip/clip.cpp \
 	src/sound/sources/flac_feed/flac_feed.cpp \
 	src/sound/sources/mp3_feed/mp3_feed.cpp \
 	src/sound/sources/ogg_feed/ogg_feed.cpp \
 	src/sound/sources/score/score.cpp \
 	src/sound/sources/sets/sets.cpp \
+	src/sound/sources/song_feed/song_feed.cpp \
 	src/sound/sources/stream/stream.cpp \
 	src/sound/sources/supply/supply.cpp \
 	src/sound/sources/wav_feed/wav_feed.cpp \
@@ -990,6 +994,7 @@ SOURCES = \
 	src/tests/sockets_tests/sockets_tests.cpp \
 	src/tests/solids_tests/solids_tests.cpp \
 	src/tests/solver_tests/solver_tests.cpp \
+	src/tests/song_tests/song_tests.cpp \
 	src/tests/sound_files_tests/sound_files_tests.cpp \
 	src/tests/sound_links_tests/sound_links_tests.cpp \
 	src/tests/sound_tests/sound_tests.cpp \
@@ -1879,12 +1884,16 @@ HEADERS = \
 	src/sound/mixing/voice/voice.h \
 	src/sound/outputs/outlet/outlet.h \
 	src/sound/outputs/speakers/speakers.h \
+	src/sound/songs/bank/bank.h \
+	src/sound/songs/notes/notes.h \
+	src/sound/songs/synth/synth.h \
 	src/sound/sources/clip/clip.h \
 	src/sound/sources/flac_feed/flac_feed.h \
 	src/sound/sources/mp3_feed/mp3_feed.h \
 	src/sound/sources/ogg_feed/ogg_feed.h \
 	src/sound/sources/score/score.h \
 	src/sound/sources/sets/sets.h \
+	src/sound/sources/song_feed/song_feed.h \
 	src/sound/sources/stream/stream.h \
 	src/sound/sources/supply/supply.h \
 	src/sound/sources/wav_feed/wav_feed.h \
@@ -2201,6 +2210,7 @@ HEADERS = \
 	src/tests/sockets_tests/sockets_tests.h \
 	src/tests/solids_tests/solids_tests.h \
 	src/tests/solver_tests/solver_tests.h \
+	src/tests/song_tests/song_tests.h \
 	src/tests/sound_files_tests/sound_files_tests.h \
 	src/tests/sound_links_tests/sound_links_tests.h \
 	src/tests/sound_tests/sound_tests.h \

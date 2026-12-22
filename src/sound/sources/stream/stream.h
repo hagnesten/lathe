@@ -9,6 +9,7 @@
 #include "sound/sources/ogg_feed/ogg_feed.h"
 #include "sound/sources/flac_feed/flac_feed.h"
 #include "sound/sources/mp3_feed/mp3_feed.h"
+#include "sound/sources/song_feed/song_feed.h"
 #include "sound/blocks/block/block.h"
 
 #define STREAM_CHANNELS_MOST 8
@@ -27,6 +28,7 @@ namespace sound {
 		FLAC,
 		MP3,
 		CLIP,
+		SONG,
 		LIVE,
 		BLOCK
 
@@ -51,6 +53,7 @@ namespace sound {
 		ogg_feed ogg;
 		flac_feed flac;
 		mp3_feed mp3;
+		song_feed* song = nullptr;
 		clip held;
 		block_unit code;
 		int32_t glides [ BLOCK_KNOBS_MOST ] = { };
@@ -81,6 +84,8 @@ namespace sound {
 
 	bool stream_open_held ( stream_source& source, stock::text& why );
 
+	bool stream_open_song ( stream_source& source, const stock::list < uint8_t >& song, stock::list < uint8_t >& bank, int32_t sample_rate, bool looping, stock::text& why );
+
 	bool stream_open_live ( stream_source& source, int32_t channels, int32_t sample_rate, int32_t lead );
 
 	bool stream_open_block ( stream_source& source, block_kind& kind, int32_t sample_rate );
@@ -105,7 +110,7 @@ namespace sound {
 
 	void stream_fill ( stream_source& source, int32_t chunks = STREAM_RING_FRAMES / STREAM_CHUNK );
 
-	void stream_restart ( stream_source& source, int64_t frame );
+	void stream_restart ( stream_source& source, int64_t frame, bool around = false );
 
 	int32_t stream_produce ( stream_source& source, int32_t count );
 

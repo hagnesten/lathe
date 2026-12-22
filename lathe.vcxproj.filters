@@ -2248,6 +2248,18 @@
     <Filter Include="src\sound\outputs\speakers">
       <UniqueIdentifier>{047C41F7-871C-3D6E-B9B0-6FE864CDAC53}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\songs">
+      <UniqueIdentifier>{6332E723-78D5-1155-4471-0E012AD9A03F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\songs\bank">
+      <UniqueIdentifier>{1D4D2F7C-A53C-02ED-74FA-1608A3410341}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\songs\notes">
+      <UniqueIdentifier>{E851DFD4-6A1C-7CEA-2466-55E3219F596A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\songs\synth">
+      <UniqueIdentifier>{45A65AB8-F205-5E4C-9E6A-F6B3071A8497}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\sources">
       <UniqueIdentifier>{6578AF08-674B-D0FD-274D-7FC8E02637E2}</UniqueIdentifier>
     </Filter>
@@ -2268,6 +2280,9 @@
     </Filter>
     <Filter Include="src\sound\sources\sets">
       <UniqueIdentifier>{5DE1E2AC-377D-1F09-1B38-ACAFFD652916}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\sources\song_feed">
+      <UniqueIdentifier>{505D3B3D-4CC4-B94E-5A38-7AB38FC7C9B7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\sources\stream">
       <UniqueIdentifier>{A18EC1F1-C851-EC29-88A0-B96683A3E0D7}</UniqueIdentifier>
@@ -3267,6 +3282,9 @@
     </Filter>
     <Filter Include="src\tests\solver_tests">
       <UniqueIdentifier>{F8BC6B5C-DC9A-425D-8106-C9DD20865012}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\song_tests">
+      <UniqueIdentifier>{F3247ECA-35EB-E061-395D-910C6F9ADDC2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\sound_files_tests">
       <UniqueIdentifier>{4AAD975C-CD07-A92D-B453-9270F7CB3A17}</UniqueIdentifier>
@@ -5871,6 +5889,15 @@
     <ClCompile Include="src\sound\outputs\speakers\speakers.cpp">
       <Filter>src\sound\outputs\speakers</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\songs\bank\bank.cpp">
+      <Filter>src\sound\songs\bank</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\songs\notes\notes.cpp">
+      <Filter>src\sound\songs\notes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\songs\synth\synth.cpp">
+      <Filter>src\sound\songs\synth</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\sources\clip\clip.cpp">
       <Filter>src\sound\sources\clip</Filter>
     </ClCompile>
@@ -5888,6 +5915,9 @@
     </ClCompile>
     <ClCompile Include="src\sound\sources\sets\sets.cpp">
       <Filter>src\sound\sources\sets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\sources\song_feed\song_feed.cpp">
+      <Filter>src\sound\sources\song_feed</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\sources\stream\stream.cpp">
       <Filter>src\sound\sources\stream</Filter>
@@ -6797,6 +6827,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\solver_tests\solver_tests.cpp">
       <Filter>src\tests\solver_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\song_tests\song_tests.cpp">
+      <Filter>src\tests\song_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\sound_files_tests\sound_files_tests.cpp">
       <Filter>src\tests\sound_files_tests</Filter>
@@ -9419,6 +9452,15 @@
     <ClInclude Include="src\sound\outputs\speakers\speakers.h">
       <Filter>src\sound\outputs\speakers</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\songs\bank\bank.h">
+      <Filter>src\sound\songs\bank</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\songs\notes\notes.h">
+      <Filter>src\sound\songs\notes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\songs\synth\synth.h">
+      <Filter>src\sound\songs\synth</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\sources\clip\clip.h">
       <Filter>src\sound\sources\clip</Filter>
     </ClInclude>
@@ -9436,6 +9478,9 @@
     </ClInclude>
     <ClInclude Include="src\sound\sources\sets\sets.h">
       <Filter>src\sound\sources\sets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\sources\song_feed\song_feed.h">
+      <Filter>src\sound\sources\song_feed</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\sources\stream\stream.h">
       <Filter>src\sound\sources\stream</Filter>
@@ -10384,6 +10429,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\solver_tests\solver_tests.h">
       <Filter>src\tests\solver_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\song_tests\song_tests.h">
+      <Filter>src\tests\song_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\sound_files_tests\sound_files_tests.h">
       <Filter>src\tests\sound_files_tests</Filter>

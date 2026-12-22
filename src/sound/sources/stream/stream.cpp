@@ -142,6 +142,33 @@ bool sound::stream_open_held ( stream_source& source, stock::text& why ) {
 
 }
 
+bool sound::stream_open_song ( stream_source& source, const stock::list < uint8_t >& song, stock::list < uint8_t >& bank, int32_t sample_rate, bool looping, stock::text& why ) {
+
+	stream_close ( source );
+	source.song = stock::create < song_feed > ( stock::memory_tag::SOUND );
+	source.kind = stream_kind::SONG;
+	source.channels = 2;
+	source.sample_rate = sample_rate;
+	source.frames = -1;
+
+	if ( !song_feed_open ( *source.song, song, bank, sample_rate, why ) || !stream_ring_make ( source ) ) {
+
+		stream_close ( source );
+
+		return false;
+
+	}
+
+	source.loop_start = song_feed_frame ( *source.song, source.song->song.loop_start );
+	source.loop_end = song_feed_frame ( *source.song, source.song->song.loop_end );
+	source.looping.store ( looping ? 1 : 0 );
+	stream_restart ( source, 0 );
+	stream_fill ( source, STREAM_CHUNKS_OPENING );
+
+	return true;
+
+}
+
 bool sound::stream_open_live ( stream_source& source, int32_t channels, int32_t sample_rate, int32_t lead ) {
 
 	stream_close ( source );
@@ -363,6 +390,8 @@ void sound::stream_close ( stream_source& source ) {
 	source.ogg = ogg_feed ( );
 	source.flac = flac_feed ( );
 	mp3_feed_close ( source.mp3 );
+	stock::destroy ( source.song );
+	source.song = nullptr;
 	source.held.clear ( );
 
 }
@@ -382,7 +411,7 @@ void sound::stream_fill ( stream_source& source, int32_t chunks ) {
 
 		if ( got == 0 && source.looping.load ( ) != 0 ) {
 
-			stream_restart ( source, source.loop_start );
+			stream_restart ( source, source.loop_start, true );
 			got = stream_produce ( source, STREAM_CHUNK );
 
 		}
@@ -401,7 +430,7 @@ void sound::stream_fill ( stream_source& source, int32_t chunks ) {
 
 }
 
-void sound::stream_restart ( stream_source& source, int64_t frame ) {
+void sound::stream_restart ( stream_source& source, int64_t frame, bool around ) {
 
 	source.at = stock::max ( frame, static_cast < int64_t > ( 0 ) );
 
@@ -414,6 +443,8 @@ void sound::stream_restart ( stream_source& source, int64_t frame ) {
 		flac_feed_seek ( source.flac, source.at );
 	else if ( source.kind == stream_kind::MP3 )
 		mp3_feed_seek ( source.mp3, source.at );
+	else if ( source.kind == stream_kind::SONG )
+		song_feed_seek ( *source.song, source.at, around );
 
 }
 
@@ -436,6 +467,8 @@ int32_t sound::stream_produce ( stream_source& source, int32_t count ) {
 		got = flac_feed_read ( source.flac, source.scratch, wanted );
 	else if ( source.kind == stream_kind::MP3 )
 		got = mp3_feed_read ( source.mp3, source.scratch, wanted );
+	else if ( source.kind == stream_kind::SONG )
+		got = song_feed_read ( *source.song, source.scratch, wanted );
 	else
 		for ( int32_t c = 0; c < source.channels; c++ )
 			stock::bytes_copy ( source.scratch [ c ], source.held.plane ( c ) + source.at, static_cast < int64_t > ( wanted ) * static_cast < int64_t > ( sizeof ( float ) ) );

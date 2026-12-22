@@ -262,6 +262,7 @@ A bed goes on from where it is when another place, or the next scene, has the sa
 | `.flac`, `.oga` | 4 to 32 bits and up to 8 channels, on their own or in Ogg pages. Every frame's checksum is checked, and a file with a damaged frame or a missing end is refused |
 | `.mp3` | Layer III of MPEG-1, 2 and 2.5 at 8 to 48 kHz, mono and stereo, any bit rate but free format. The silence an encoder adds at both ends is left out when the file says how long it is; a damaged frame plays as silence |
 | `.ogg` | Vorbis, as told below |
+| `.mid`, `.midi` | Notes, played by the instruments of an `.sf2` file beside them ([sound.md](sound.md#songs-in-midi-files)) |
 
 A file is read by what it holds, so one with the wrong ending still plays.
 

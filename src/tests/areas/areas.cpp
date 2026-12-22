@@ -228,6 +228,7 @@
 #include "tests/sockets_tests/sockets_tests.h"
 #include "tests/solids_tests/solids_tests.h"
 #include "tests/solver_tests/solver_tests.h"
+#include "tests/song_tests/song_tests.h"
 #include "tests/sound_tests/sound_tests.h"
 #include "tests/sound_files_tests/sound_files_tests.h"
 #include "tests/sound_links_tests/sound_links_tests.h"
@@ -517,6 +518,7 @@ void tests::areas_add ( suite& into ) {
 	sockets_tests ( into );
 	solids_tests ( into );
 	solver_tests ( into );
+	song_tests ( into );
 	sound_tests ( into );
 	sound_files_tests ( into );
 	sound_links_tests ( into );

@@ -178,6 +178,7 @@ bool play::hearing_match ( hearing_state& state, int32_t channels, int32_t sampl
 	state.mixer.finish ( );
 	music_stop ( state.music );
 	speakers_stop ( state.speakers );
+	music_stop ( state.songs );
 	conductor_stop ( state.band );
 	overhearing_stop ( state.ears );
 	ambience_stop ( state.places );
@@ -231,6 +232,7 @@ void play::hearing_stop ( hearing_state& state ) {
 
 	music_stop ( state.music );
 	speakers_stop ( state.speakers );
+	music_stop ( state.songs );
 	conductor_stop ( state.band );
 	overhearing_stop ( state.ears );
 	ambience_stop ( state.places );
@@ -606,6 +608,26 @@ sound::voice_id play::hearing_voice_of ( hearing_state& state, const stock::text
 		known = kind != nullptr;
 
 		return kind ? blocks_play ( state.rack, state.mixer, *kind, how ) : sound::voice_id ( );
+
+	}
+
+	if ( sound::notes_known ( path ) ) {
+
+		stock::text why;
+		music_span span;
+
+		span.looping = how.looping;
+
+		music_track* track = music_begin ( state.songs, state.mixer, hearing_path ( state, path ), how, why, span );
+
+		known = track != nullptr;
+
+		if ( track )
+			return track->voice;
+
+		state.problem = stock::writer ( ).add ( "the song " ).add ( path ).add ( ": " ).add ( why ).take ( );
+
+		return sound::voice_id ( );
 
 	}
 
@@ -1024,6 +1046,10 @@ stock::text play::hearing_source_name ( const hearing_state& state, uint64_t sou
 			return stock::path_name ( one->path );
 
 	for ( const music_track* one : state.band.reels.tracks )
+		if ( reinterpret_cast < uint64_t > ( &one->source ) == source )
+			return stock::path_name ( one->path );
+
+	for ( const music_track* one : state.songs.tracks )
 		if ( reinterpret_cast < uint64_t > ( &one->source ) == source )
 			return stock::path_name ( one->path );
 
@@ -1595,6 +1621,7 @@ void play::hearing_tend ( hearing_state& state, double seconds ) {
 	}
 
 	music_reclaim ( state.music );
+	music_reclaim ( state.songs );
 	hearing_retire ( state );
 	blocks_reclaim ( state.rack );
 	hearing_conduct ( state );

@@ -226,6 +226,14 @@ The action `sound_set_make path=steps sounds=sounds/step_*,sounds/scuff.wav orde
 
 When other music is playing, the two crossfade over `seconds` at even power, so the loudness does not dip in the middle. Asking for the music that is already playing leaves it running and only sets its volume and bus. `music_end` fades out what is playing.
 
+### Songs in MIDI files
+
+A `.mid` or `.midi` file holds notes, not sound, so a song of minutes is a few kilobytes. It plays wherever a sound file can be named: as `music`, in `play`, in a `sound_3d`, in a set or as a part of a score. The notes are played by the instruments of a sound bank (`.sf2`): `calm.sf2` beside `calm.mid`, or else `instruments.sf2` in the same folder, which every song there shares. Without either the song does not play and the Console says which files it looked for. Shipping takes the banks along.
+
+Songs are read with one track or many, with tempo changes, and timed in beats or in film frames. Of the instruments, the samples and their loops, key and force ranges, level and filter envelopes, both slow waves, the low pass, tuning, pan and choke groups are played, up to 128 notes at once; past that, a note that is fading out makes way, or else the oldest. Of the controls, instrument and bank changes, volume, expression, pan, the pedal, the wheel, channel pressure, pitch bend and its range, tuning and the resets are followed. Channel 10 plays drums. The rules a bank has for remapping controls are not read, nor its chorus and reverb levels; a bus [effect](#effects) adds those.
+
+A looping song goes round between the markers `loopStart` and `loopEnd`, or from control 111 to the end, or as a whole. Going round, notes still held at the start of the loop sound again, and those that ring out keep ringing. A song that does not loop ends when its last note has died away, at most 10 seconds after its last event.
+
 ## Scores
 
 `music` plays one file and crossfades to another whenever it is told. A score knows the beat: it holds several parts, repeats each over its own number of bars, and changes from one to another on the beat, the bar or the end of the part, to the exact sample.

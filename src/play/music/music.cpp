@@ -1,9 +1,12 @@
 #include "play/music/music.h"
+#include "content/packs/mounting/mounting.h"
 #include "content/packs/ranging/ranging.h"
 #include "os/threading/address_wait/address_wait.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/allocator/allocator.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
 
 play::music_track* play::music_now ( const music_state& state ) {
 
@@ -89,6 +92,9 @@ play::music_track* play::music_begin ( music_state& state, sound::mixer& mixer, 
 
 bool play::music_open ( sound::stream_source& source, const stock::text& path, bool looping, stock::text& why ) {
 
+	if ( sound::notes_known ( path ) )
+		return music_open_song ( source, path, looping, why );
+
 	content::mounted_range* packed = content::ranging_open ( path );
 
 	if ( !packed )
@@ -101,6 +107,33 @@ bool play::music_open ( sound::stream_source& source, const stock::text& path, b
 	content::mounting_size ( path, source.file.length );
 
 	return sound::stream_begin ( source, looping, 0, why );
+
+}
+
+bool play::music_open_song ( sound::stream_source& source, const stock::text& path, bool looping, stock::text& why ) {
+
+	stock::list < uint8_t > song;
+	stock::list < uint8_t > bank;
+	stock::text own = stock::writer ( ).add ( path.get ( ), path.size ( ) - stock::path_extension ( path ).size ( ) - 1 ).add ( BANK_EXTENSION ).take ( );
+	stock::text shared = stock::path_join ( stock::path_parent ( path ), MUSIC_INSTRUMENTS );
+
+	if ( content::mounting_load ( path, song ) != os::file_error::NONE ) {
+
+		why = stock::text ( "the file is missing" );
+
+		return false;
+
+	}
+
+	if ( content::mounting_load ( own, bank ) != os::file_error::NONE && content::mounting_load ( shared, bank ) != os::file_error::NONE ) {
+
+		why = stock::writer ( ).add ( "it has no instruments; put " ).add ( stock::path_name ( own ) ).add ( " or " ).add ( MUSIC_INSTRUMENTS ).add ( " beside it" ).take ( );
+
+		return false;
+
+	}
+
+	return sound::stream_open_song ( source, song, bank, MUSIC_SONG_RATE, looping, why );
 
 }
 
