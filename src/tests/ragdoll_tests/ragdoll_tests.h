@@ -3,7 +3,7 @@
 #include "tests/suite/suite.h"
 #include "tests/animator_tests/animator_tests.h"
 
-#define RAGDOLL_TEST_HASH 0x1E5BCF017E10EB5Full
+#define RAGDOLL_TEST_HASH 0xCB8B238DC5443664ull
 
 namespace tests {
 
@@ -14,6 +14,8 @@ namespace tests {
 	void hit_boxes_follow_the_pose ( check& report );
 
 	void ragdoll_descriptions_write_and_read ( check& report );
+
+	void ragdoll_files_are_read_once_until_they_change ( check& report );
 
 	void ragdolls_fall_and_rest_on_the_ground ( check& report );
 
