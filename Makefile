@@ -1139,6 +1139,7 @@ SOURCES = \
 	src/tests/sets_tests/sets_tests.cpp \
 	src/tests/shade_checker_tests/shade_checker_tests.cpp \
 	src/tests/shade_gpu_tests/shade_gpu_tests.cpp \
+	src/tests/shade_image_tests/shade_image_tests.cpp \
 	src/tests/shade_parser_tests/shade_parser_tests.cpp \
 	src/tests/shade_processor_tests/shade_processor_tests.cpp \
 	src/tests/shade_spirv_tests/shade_spirv_tests.cpp \
@@ -2581,6 +2582,7 @@ HEADERS = \
 	src/tests/sets_tests/sets_tests.h \
 	src/tests/shade_checker_tests/shade_checker_tests.h \
 	src/tests/shade_gpu_tests/shade_gpu_tests.h \
+	src/tests/shade_image_tests/shade_image_tests.h \
 	src/tests/shade_parser_tests/shade_parser_tests.h \
 	src/tests/shade_processor_tests/shade_processor_tests.h \
 	src/tests/shade_spirv_tests/shade_spirv_tests.h \

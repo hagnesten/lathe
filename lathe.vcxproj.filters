@@ -3745,6 +3745,9 @@
     <Filter Include="src\tests\shade_gpu_tests">
       <UniqueIdentifier>{AE49BCE9-244E-6C61-05CA-CAECAF6B1739}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\shade_image_tests">
+      <UniqueIdentifier>{BA0BD860-27C1-46BE-F399-92FF372808FB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\shade_parser_tests">
       <UniqueIdentifier>{4F8EFD70-5AC0-327D-7FF9-D8138A7E0C21}</UniqueIdentifier>
     </Filter>
@@ -7976,6 +7979,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\shade_gpu_tests\shade_gpu_tests.cpp">
       <Filter>src\tests\shade_gpu_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shade_image_tests\shade_image_tests.cpp">
+      <Filter>src\tests\shade_image_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp">
       <Filter>src\tests\shade_parser_tests</Filter>
@@ -12259,6 +12265,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\shade_gpu_tests\shade_gpu_tests.h">
       <Filter>src\tests\shade_gpu_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shade_image_tests\shade_image_tests.h">
+      <Filter>src\tests\shade_image_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h">
       <Filter>src\tests\shade_parser_tests</Filter>

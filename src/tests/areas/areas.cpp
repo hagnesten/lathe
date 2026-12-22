@@ -238,6 +238,7 @@
 #include "tests/sets_tests/sets_tests.h"
 #include "tests/shade_checker_tests/shade_checker_tests.h"
 #include "tests/shade_gpu_tests/shade_gpu_tests.h"
+#include "tests/shade_image_tests/shade_image_tests.h"
 #include "tests/shade_parser_tests/shade_parser_tests.h"
 #include "tests/shade_processor_tests/shade_processor_tests.h"
 #include "tests/shade_spirv_tests/shade_spirv_tests.h"
@@ -574,6 +575,7 @@ void tests::areas_add ( suite& into ) {
 	sets_tests ( into );
 	shade_checker_tests ( into );
 	shade_gpu_tests ( into );
+	shade_image_tests ( into );
 	shade_parser_tests ( into );
 	shade_processor_tests ( into );
 	shade_spirv_tests ( into );
