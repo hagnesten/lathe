@@ -1,4 +1,5 @@
 #include "models/gltf/gltf.h"
+#include "models/fixtures/fixtures.h"
 #include "content/packs/mounting/mounting.h"
 #include "stock/codecs/base64/base64.h"
 #include "stock/math/transforms/transforms.h"
@@ -114,9 +115,84 @@ bool models::gltf_read ( const uint8_t* bytes, int64_t size, const stock::text& 
 	if ( !model_valid ( out, why ) || !gltf_animations ( file, out, why ) || !gltf_skins ( file, out, why ) )
 		return false;
 
+	gltf_lamps_measure ( out );
 	model_bounds ( out );
 
 	return true;
+
+}
+
+void models::gltf_fixtures ( const gltf_file& file, int32_t node, model& out ) {
+
+	const stock::json_document& json = file.json;
+	int32_t found = stock::json_item ( json, stock::json_member ( json, 0, "nodes" ), node );
+	int32_t camera = stock::json_item ( json, stock::json_member ( json, 0, "cameras" ), gltf_child ( json, found, "camera", -1 ) );
+	int32_t lens = stock::json_member ( json, camera, "perspective" );
+	int32_t named = stock::json_member ( json, stock::json_member ( json, found, "extensions" ), "KHR_lights_punctual" );
+	int32_t lights = stock::json_member ( json, stock::json_member ( json, stock::json_member ( json, 0, "extensions" ), "KHR_lights_punctual" ), "lights" );
+	int32_t light = stock::json_item ( json, lights, gltf_child ( json, named, "light", -1 ) );
+
+	if ( lens >= 0 && out.cameras.count ( ) + out.lamps.count ( ) < MODEL_FIXTURES_MOST ) {
+
+		model_camera made;
+
+		made.node = node;
+		made.field = fixture_real ( stock::json_number_of ( json, stock::json_member ( json, lens, "yfov" ), 1.0 ) / stock::radians_per_degree, made.field );
+		made.near = fixture_real ( stock::json_number_of ( json, stock::json_member ( json, lens, "znear" ), made.near ), made.near );
+		made.far = fixture_real ( stock::json_number_of ( json, stock::json_member ( json, lens, "zfar" ), made.far ), made.far );
+		fixture_camera_settle ( made );
+		out.cameras.push ( made );
+
+	}
+
+	if ( light >= 0 && out.cameras.count ( ) + out.lamps.count ( ) < MODEL_FIXTURES_MOST ) {
+
+		model_lamp made;
+
+		made.node = node;
+		gltf_lamp ( file, light, made );
+		out.lamps.push ( made );
+
+	}
+
+}
+
+void models::gltf_lamp ( const gltf_file& file, int32_t light, model_lamp& made ) {
+
+	const stock::json_document& json = file.json;
+	const char* type = stock::json_text_of ( json, stock::json_member ( json, light, "type" ) );
+	int32_t color = stock::json_member ( json, light, "color" );
+	int32_t spot = stock::json_member ( json, light, "spot" );
+
+	made.kind = type && stock::equal ( type, "point" ) ? lamp_kind::POINT : type && stock::equal ( type, "spot" ) ? lamp_kind::SPOT : lamp_kind::SUN;
+	made.strength = fixture_real ( stock::json_number_of ( json, stock::json_member ( json, light, "intensity" ), 1.0 ), 1.0f );
+	made.range = fixture_real ( stock::json_number_of ( json, stock::json_member ( json, light, "range" ), 0.0 ), 0.0f );
+	made.inner = fixture_real ( stock::json_number_of ( json, stock::json_member ( json, spot, "innerConeAngle" ), 0.0 ) * 2.0 / stock::radians_per_degree, 0.0f );
+	made.cone = fixture_real ( stock::json_number_of ( json, stock::json_member ( json, spot, "outerConeAngle" ), 0.25 * stock::pi ) * 2.0 / stock::radians_per_degree, 90.0f );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		made.color [ i ] = fixture_real ( stock::json_number_of ( json, stock::json_item ( json, color, i ), 1.0 ), 1.0f );
+
+}
+
+void models::gltf_lamps_measure ( model& out ) {
+
+	float unit = 1.0f / ( FIXTURE_LUMENS_PER_WATT * stock::pi_float );
+	bool seen = false;
+
+	for ( const model_lamp& lamp : out.lamps )
+		seen = seen || lamp.strength * unit >= ( lamp.kind == lamp_kind::SUN ? GLTF_DIM_SUN : GLTF_DIM_LAMP );
+
+	for ( model_lamp& lamp : out.lamps ) {
+
+		lamp.strength *= seen ? unit : 1.0f / stock::pi_float;
+
+		if ( lamp.kind != lamp_kind::SUN )
+			fixture_lamp_reach ( lamp, lamp.strength, lamp.range );
+
+		fixture_lamp_settle ( lamp );
+
+	}
 
 }
 
@@ -560,6 +636,8 @@ bool models::gltf_node ( const gltf_file& file, int32_t node, const stock::matri
 			out.nodes [ node ].rest_inverse = stock::matrix4 ( );
 
 	}
+
+	gltf_fixtures ( file, node, out );
 
 	if ( mesh >= 0 && !gltf_mesh ( file, mesh, node, skin, world, out, why ) )
 		return false;

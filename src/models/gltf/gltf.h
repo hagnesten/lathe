@@ -18,6 +18,8 @@
 #define GLTF_UNSIGNED_SHORT 5123
 #define GLTF_UNSIGNED_INT 5125
 #define GLTF_FLOAT 5126
+#define GLTF_DIM_SUN 0.1f
+#define GLTF_DIM_LAMP 0.25f
 #define GLTF_TRIANGLES 4
 #define GLTF_TRIANGLE_STRIP 5
 #define GLTF_TRIANGLE_FAN 6
@@ -84,6 +86,12 @@ namespace models {
 	void gltf_binds ( const gltf_view* joints, const gltf_view* weights, int32_t sets, int32_t skin, int32_t base, model& out );
 
 	bool gltf_skins ( const gltf_file& file, model& out, stock::text& why );
+
+	void gltf_fixtures ( const gltf_file& file, int32_t node, model& out );
+
+	void gltf_lamp ( const gltf_file& file, int32_t light, model_lamp& made );
+
+	void gltf_lamps_measure ( model& out );
 
 	void gltf_material ( const gltf_file& file, int32_t material, model_part& part, model& made );
 

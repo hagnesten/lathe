@@ -482,6 +482,7 @@ SOURCES = \
 	src/match/repeating/repeating.cpp \
 	src/match/voices/voices.cpp \
 	src/models/fbx/ascii/ascii.cpp \
+	src/models/fbx/attributes/attributes.cpp \
 	src/models/fbx/binary/binary.cpp \
 	src/models/fbx/curves/curves.cpp \
 	src/models/fbx/document/document.cpp \
@@ -496,6 +497,7 @@ SOURCES = \
 	src/models/fbx/skins/skins.cpp \
 	src/models/finishing/finishing.cpp \
 	src/models/fitting/fitting.cpp \
+	src/models/fixtures/fixtures.cpp \
 	src/models/flesh/flesh.cpp \
 	src/models/gltf/gltf.cpp \
 	src/models/loading/loading.cpp \
@@ -1124,6 +1126,7 @@ SOURCES = \
 	src/tests/finishes_tests/finishes_tests.cpp \
 	src/tests/fits_tests/fits_tests.cpp \
 	src/tests/fitting_tests/fitting_tests.cpp \
+	src/tests/fixtures_tests/fixtures_tests.cpp \
 	src/tests/flac_tools/flac_tools.cpp \
 	src/tests/flats_tests/flats_tests.cpp \
 	src/tests/flatten_tests/flatten_tests.cpp \
@@ -2125,6 +2128,7 @@ HEADERS = \
 	src/match/repeating/repeating.h \
 	src/match/voices/voices.h \
 	src/models/fbx/ascii/ascii.h \
+	src/models/fbx/attributes/attributes.h \
 	src/models/fbx/binary/binary.h \
 	src/models/fbx/curves/curves.h \
 	src/models/fbx/document/document.h \
@@ -2139,6 +2143,7 @@ HEADERS = \
 	src/models/fbx/skins/skins.h \
 	src/models/finishing/finishing.h \
 	src/models/fitting/fitting.h \
+	src/models/fixtures/fixtures.h \
 	src/models/flesh/flesh.h \
 	src/models/gltf/gltf.h \
 	src/models/loading/loading.h \
@@ -2788,6 +2793,7 @@ HEADERS = \
 	src/tests/finishes_tests/finishes_tests.h \
 	src/tests/fits_tests/fits_tests.h \
 	src/tests/fitting_tests/fitting_tests.h \
+	src/tests/fixtures_tests/fixtures_tests.h \
 	src/tests/flac_tools/flac_tools.h \
 	src/tests/flats_tests/flats_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \

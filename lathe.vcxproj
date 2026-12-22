@@ -476,6 +476,7 @@
     <ClCompile Include="src\match\repeating\repeating.cpp" />
     <ClCompile Include="src\match\voices\voices.cpp" />
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp" />
+    <ClCompile Include="src\models\fbx\attributes\attributes.cpp" />
     <ClCompile Include="src\models\fbx\binary\binary.cpp" />
     <ClCompile Include="src\models\fbx\curves\curves.cpp" />
     <ClCompile Include="src\models\fbx\document\document.cpp" />
@@ -490,6 +491,7 @@
     <ClCompile Include="src\models\fbx\skins\skins.cpp" />
     <ClCompile Include="src\models\finishing\finishing.cpp" />
     <ClCompile Include="src\models\fitting\fitting.cpp" />
+    <ClCompile Include="src\models\fixtures\fixtures.cpp" />
     <ClCompile Include="src\models\flesh\flesh.cpp" />
     <ClCompile Include="src\models\gltf\gltf.cpp" />
     <ClCompile Include="src\models\loading\loading.cpp" />
@@ -1092,6 +1094,7 @@
     <ClCompile Include="src\tests\finishes_tests\finishes_tests.cpp" />
     <ClCompile Include="src\tests\fits_tests\fits_tests.cpp" />
     <ClCompile Include="src\tests\fitting_tests\fitting_tests.cpp" />
+    <ClCompile Include="src\tests\fixtures_tests\fixtures_tests.cpp" />
     <ClCompile Include="src\tests\flac_tools\flac_tools.cpp" />
     <ClCompile Include="src\tests\flats_tests\flats_tests.cpp" />
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp" />
@@ -2093,6 +2096,7 @@
     <ClInclude Include="src\match\repeating\repeating.h" />
     <ClInclude Include="src\match\voices\voices.h" />
     <ClInclude Include="src\models\fbx\ascii\ascii.h" />
+    <ClInclude Include="src\models\fbx\attributes\attributes.h" />
     <ClInclude Include="src\models\fbx\binary\binary.h" />
     <ClInclude Include="src\models\fbx\curves\curves.h" />
     <ClInclude Include="src\models\fbx\document\document.h" />
@@ -2107,6 +2111,7 @@
     <ClInclude Include="src\models\fbx\skins\skins.h" />
     <ClInclude Include="src\models\finishing\finishing.h" />
     <ClInclude Include="src\models\fitting\fitting.h" />
+    <ClInclude Include="src\models\fixtures\fixtures.h" />
     <ClInclude Include="src\models\flesh\flesh.h" />
     <ClInclude Include="src\models\gltf\gltf.h" />
     <ClInclude Include="src\models\loading\loading.h" />
@@ -2743,6 +2748,7 @@
     <ClInclude Include="src\tests\finishes_tests\finishes_tests.h" />
     <ClInclude Include="src\tests\fits_tests\fits_tests.h" />
     <ClInclude Include="src\tests\fitting_tests\fitting_tests.h" />
+    <ClInclude Include="src\tests\fixtures_tests\fixtures_tests.h" />
     <ClInclude Include="src\tests\flac_tools\flac_tools.h" />
     <ClInclude Include="src\tests\flats_tests\flats_tests.h" />
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h" />

@@ -28,7 +28,9 @@ namespace models {
 		CURVE,
 		BLEND,
 		CHANNEL,
-		SHAPE
+		SHAPE,
+		LIGHT,
+		CAMERA
 
 	};
 

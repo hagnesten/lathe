@@ -2,6 +2,8 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
+#include "stock/math/vectors/vectors.h"
+#include "models/model/model.h"
 #include "workshop/actions/actions.h"
 
 #define MAKING_FIELDS 8
@@ -35,6 +37,12 @@ namespace workshop {
 	bool making_fields ( action_context& at, const making_starter& from, uint64_t id );
 
 	bool making_model ( action_context& at, const action_values& given, action_result& out );
+
+	uint64_t making_fixture ( action_context& at, const models::model& shape, int32_t node, stock::vector3 ahead, stock::vector3 up, const char* fallback, uint64_t parent );
+
+	bool making_camera ( action_context& at, const models::model& shape, const models::model_camera& camera, uint64_t parent );
+
+	bool making_lamp ( action_context& at, const models::model& shape, const models::model_lamp& lamp, uint64_t parent );
 
 	bool making_sprite ( action_context& at, const action_values& given, action_result& out );
 

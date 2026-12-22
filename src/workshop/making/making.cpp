@@ -3,6 +3,7 @@
 #include "workshop/journal/journal.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/listing/listing.h"
+#include "models/fixtures/fixtures.h"
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
 #include "image/decoding/decoding.h"
@@ -32,7 +33,7 @@ void workshop::making_register ( action_registry& registry ) {
 		{
 			.name = "entity_create_model",
 			.title = "Create from model",
-			.description = "Makes an entity named after a model file that draws the model where it stands, its parts in their materials' colors. It is selected and is one step.",
+			.description = "Makes an entity named after a model file that draws the model where it stands, its parts in their materials' colors, with the file's cameras and lights as entities under it. It is selected and is one step.",
 			.keywords = "model mesh gltf glb obj fbx import place add",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = making_model,
@@ -313,18 +314,98 @@ bool workshop::making_model ( action_context& at, const action_values& given, ac
 	}
 
 	uint64_t id = journal_create ( *at.doc );
+	int32_t cameras = shape.cameras.count ( );
+	int32_t lamps = shape.lamps.count ( );
+	stock::writer said;
 	bool fine = entity_filler ( *at.doc, id ).text ( "name.value", stock::path_stem ( relative ) ).set ( "position.value", "0 0 0" ).text ( "model_3d.path", relative ).fine;
 
 	if ( fine && parent )
 		fine = journal_move ( *at.doc, id, parent, 0 );
 
+	for ( int32_t i = 0; fine && i < cameras; i++ )
+		fine = making_camera ( at, shape, shape.cameras [ i ], id );
+
+	for ( int32_t i = 0; fine && i < lamps; i++ )
+		fine = making_lamp ( at, shape, shape.lamps [ i ], id );
+
 	if ( !fine )
 		return false;
 
+	said.add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " from " ).add ( relative ).add ( ", " ).number ( shape.vertices.count ( ) ).add ( " points in " ).number ( shape.parts.count ( ) ).add ( shape.parts.count ( ) == 1 ? " part" : " parts" );
+
+	if ( cameras > 0 )
+		said.add ( ", " ).number ( cameras ).add ( cameras == 1 ? " camera" : " cameras" );
+
+	if ( lamps > 0 )
+		said.add ( ", " ).number ( lamps ).add ( lamps == 1 ? " light" : " lights" );
+
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " from " ).add ( relative ).add ( ", " ).number ( shape.vertices.count ( ) ).add ( " points in " ).number ( shape.parts.count ( ) ).add ( shape.parts.count ( ) == 1 ? " part" : " parts" ).get ( ) );
+	out.message = said.take ( );
 
 	return true;
+
+}
+
+uint64_t workshop::making_fixture ( action_context& at, const models::model& shape, int32_t node, stock::vector3 ahead, stock::vector3 up, const char* fallback, uint64_t parent ) {
+
+	stock::transform placed;
+
+	if ( !models::fixture_place ( shape, node, ahead, up, placed ) )
+		return 0;
+
+	uint64_t id = journal_create ( *at.doc );
+	stock::text name = shape.nodes [ node ].name;
+	stock::writer turned;
+	entity_filler made ( *at.doc, id );
+
+	turned.real ( placed.rotation.x ).letter ( ' ' ).real ( placed.rotation.y ).letter ( ' ' ).real ( placed.rotation.z ).letter ( ' ' ).real ( placed.rotation.w );
+	made.text ( "name.value", name.empty ( ) ? stock::text ( fallback ) : name ).place ( "position.value", placed.position ).set ( "rotation.value", turned.get ( ) ).under ( parent, 0 );
+
+	return made.fine ? id : 0;
+
+}
+
+bool workshop::making_camera ( action_context& at, const models::model& shape, const models::model_camera& camera, uint64_t parent ) {
+
+	uint64_t id = making_fixture ( at, shape, camera.node, camera.ahead, camera.up, "Camera", parent );
+
+	return id && entity_filler ( *at.doc, id ).real ( "camera_3d.field_y", camera.field ).real ( "camera_3d.near", camera.near ).real ( "camera_3d.far", camera.far ).fine;
+
+}
+
+bool workshop::making_lamp ( action_context& at, const models::model& shape, const models::model_lamp& lamp, uint64_t parent ) {
+
+	uint64_t id = making_fixture ( at, shape, lamp.node, lamp.ahead, lamp.up, "Light", parent );
+	stock::writer color;
+	bool sun = lamp.kind == models::lamp_kind::SUN;
+	bool spot = lamp.kind == models::lamp_kind::SPOT;
+
+	if ( !id )
+		return false;
+
+	entity_filler made ( *at.doc, id );
+
+	color.real ( lamp.color [ 0 ] ).letter ( ' ' ).real ( lamp.color [ 1 ] ).letter ( ' ' ).real ( lamp.color [ 2 ] ).add ( " 1" );
+	made.set ( "light_3d.kind", sun ? "0" : spot ? "2" : "1" ).set ( "light_3d.color", color.get ( ) ).real ( "light_3d.intensity", lamp.strength );
+
+	if ( !sun )
+		made.real ( "light_3d.range", lamp.range );
+
+	if ( spot )
+		made.real ( "light_3d.cone", lamp.cone ).real ( "light_3d.inner", lamp.inner );
+
+	return made.fine;
+
+}
+int32_t workshop::making_kind ( const char* name ) {
+
+	const char* kinds [ MAKING_KINDS ] = { "cube", "sphere", "plane", "cylinder", "cone", "camera", "light", "point_light", "spot_light", "area_light", "sky", "sprite" };
+
+	for ( int32_t i = 0; i < MAKING_KINDS; i++ )
+		if ( name && stock::equal ( name, kinds [ i ] ) )
+			return i;
+
+	return -1;
 
 }
 

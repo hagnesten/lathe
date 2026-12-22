@@ -1552,6 +1552,9 @@
     <Filter Include="src\models\fbx\ascii">
       <UniqueIdentifier>{58FCC2C0-A05C-690C-CE3B-79446A60EC88}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\fbx\attributes">
+      <UniqueIdentifier>{5DF0DB93-E1D5-656A-1ADD-2838992DDFC8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\fbx\binary">
       <UniqueIdentifier>{8C4331BD-6D9F-3537-72DB-3A7E3749AB7F}</UniqueIdentifier>
     </Filter>
@@ -1593,6 +1596,9 @@
     </Filter>
     <Filter Include="src\models\fitting">
       <UniqueIdentifier>{313C3123-38E6-7012-5954-B022D6EAE78B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fixtures">
+      <UniqueIdentifier>{858179A1-DFA3-F20A-B4B3-8DD1C86969F0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\flesh">
       <UniqueIdentifier>{8B119DB4-EE01-3677-00DC-37DA5F1AA511}</UniqueIdentifier>
@@ -3732,6 +3738,9 @@
     </Filter>
     <Filter Include="src\tests\fitting_tests">
       <UniqueIdentifier>{8526481F-8FD8-24F9-3DA8-894F7ED5F485}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\fixtures_tests">
+      <UniqueIdentifier>{1A883C23-12BE-BF77-E0F2-328A807C76C5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\flac_tools">
       <UniqueIdentifier>{FC3C6C4E-01C6-5D63-68BA-2DD6548B3E58}</UniqueIdentifier>
@@ -6786,6 +6795,9 @@
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp">
       <Filter>src\models\fbx\ascii</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\fbx\attributes\attributes.cpp">
+      <Filter>src\models\fbx\attributes</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\binary\binary.cpp">
       <Filter>src\models\fbx\binary</Filter>
     </ClCompile>
@@ -6827,6 +6839,9 @@
     </ClCompile>
     <ClCompile Include="src\models\fitting\fitting.cpp">
       <Filter>src\models\fitting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fixtures\fixtures.cpp">
+      <Filter>src\models\fixtures</Filter>
     </ClCompile>
     <ClCompile Include="src\models\flesh\flesh.cpp">
       <Filter>src\models\flesh</Filter>
@@ -8633,6 +8648,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\fitting_tests\fitting_tests.cpp">
       <Filter>src\tests\fitting_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\fixtures_tests\fixtures_tests.cpp">
+      <Filter>src\tests\fixtures_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\flac_tools\flac_tools.cpp">
       <Filter>src\tests\flac_tools</Filter>
@@ -11633,6 +11651,9 @@
     <ClInclude Include="src\models\fbx\ascii\ascii.h">
       <Filter>src\models\fbx\ascii</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\fbx\attributes\attributes.h">
+      <Filter>src\models\fbx\attributes</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\fbx\binary\binary.h">
       <Filter>src\models\fbx\binary</Filter>
     </ClInclude>
@@ -11674,6 +11695,9 @@
     </ClInclude>
     <ClInclude Include="src\models\fitting\fitting.h">
       <Filter>src\models\fitting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fixtures\fixtures.h">
+      <Filter>src\models\fixtures</Filter>
     </ClInclude>
     <ClInclude Include="src\models\flesh\flesh.h">
       <Filter>src\models\flesh</Filter>
@@ -13582,6 +13606,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\fitting_tests\fitting_tests.h">
       <Filter>src\tests\fitting_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\fixtures_tests\fixtures_tests.h">
+      <Filter>src\tests\fixtures_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\flac_tools\flac_tools.h">
       <Filter>src\tests\flac_tools</Filter>

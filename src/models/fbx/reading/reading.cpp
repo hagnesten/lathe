@@ -1,5 +1,6 @@
 #include "models/fbx/reading/reading.h"
 #include "models/fbx/ascii/ascii.h"
+#include "models/fbx/attributes/attributes.h"
 #include "models/fbx/binary/binary.h"
 #include "models/fbx/geometry/geometry.h"
 #include "models/fbx/materials/materials.h"
@@ -78,6 +79,8 @@ bool models::fbx_read ( const uint8_t* bytes, int64_t size, const stock::text& f
 		return false;
 
 	}
+
+	fbx_attributes ( file, out );
 
 	if ( out.indices.empty ( ) ) {
 

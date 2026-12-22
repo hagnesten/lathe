@@ -1,4 +1,5 @@
 #include "models/fitting/fitting.h"
+#include "models/fixtures/fixtures.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/containers/sorting/sorting.h"
@@ -106,6 +107,7 @@ void models::fitting_place ( model& made, float scale, stock::quaternion turn, s
 	}
 
 	fitting_place_nodes ( made, scale, turn, offset );
+	fixture_scale ( made, scale );
 
 }
 

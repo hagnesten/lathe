@@ -52,6 +52,9 @@ models::fbx_class models::fbx_class_of ( const fbx_document& from, int32_t eleme
 	if ( fbx_is ( from, element, "Geometry" ) )
 		return fbx_value_is ( from, kind, "Mesh" ) ? fbx_class::GEOMETRY : fbx_value_is ( from, kind, "Shape" ) ? fbx_class::SHAPE : fbx_class::OTHER;
 
+	if ( fbx_is ( from, element, "NodeAttribute" ) )
+		return fbx_value_is ( from, kind, "Light" ) ? fbx_class::LIGHT : fbx_value_is ( from, kind, "Camera" ) ? fbx_class::CAMERA : fbx_class::OTHER;
+
 	if ( fbx_is ( from, element, "Material" ) )
 		return fbx_class::MATERIAL;
 

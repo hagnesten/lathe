@@ -19,6 +19,7 @@
 #define MODEL_INFLUENCES 4
 #define MODEL_JOINTS_MOST 1024
 #define MODEL_MORPHS_MOST 256
+#define MODEL_FIXTURES_MOST 4096
 
 namespace models {
 
@@ -126,6 +127,39 @@ namespace models {
 
 	};
 
+	enum class lamp_kind : int32_t {
+
+		SUN,
+		POINT,
+		SPOT
+
+	};
+
+	struct model_camera {
+
+		int32_t node = -1;
+		stock::vector3 ahead = { 0.0f, 0.0f, -1.0f };
+		stock::vector3 up = { 0.0f, 1.0f, 0.0f };
+		float field = 60.0f;
+		float near = 0.1f;
+		float far = 1000.0f;
+
+	};
+
+	struct model_lamp {
+
+		int32_t node = -1;
+		lamp_kind kind = lamp_kind::SUN;
+		stock::vector3 ahead = { 0.0f, 0.0f, -1.0f };
+		stock::vector3 up = { 0.0f, 1.0f, 0.0f };
+		float color [ 3 ] = { 1.0f, 1.0f, 1.0f };
+		float strength = 1.0f;
+		float range = 10.0f;
+		float cone = 45.0f;
+		float inner = 30.0f;
+
+	};
+
 	struct model {
 
 		stock::list < model_vertex > vertices;
@@ -137,6 +171,8 @@ namespace models {
 		stock::list < model_bind > binds;
 		stock::list < model_skin > skins;
 		stock::list < model_morph > morphs;
+		stock::list < model_camera > cameras;
+		stock::list < model_lamp > lamps;
 		float low [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float high [ 3 ] = { 0.0f, 0.0f, 0.0f };
 

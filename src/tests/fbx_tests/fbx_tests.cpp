@@ -1,5 +1,6 @@
 #include "tests/fbx_tests/fbx_tests.h"
 #include "tests/assets_tests/assets_tests.h"
+#include "tests/fixtures_tests/fixtures_tests.h"
 #include "content/kinds/kinds.h"
 #include "models/fbx/layers/layers.h"
 #include "models/fbx/nodes/nodes.h"
@@ -1204,6 +1205,7 @@ void tests::fbx_survives_mutated_files ( check& report ) {
 	fbx_out plate;
 	fbx_out face;
 	fbx_out flag;
+	fbx_out set;
 	stock::random_state dice = stock::random_seeded ( 0xF8C0FFEEull );
 	int32_t read = 0;
 	int32_t refused = 0;
@@ -1227,6 +1229,8 @@ void tests::fbx_survives_mutated_files ( check& report ) {
 	fbx_out_ascii ( face, 7400, bases [ 6 ] );
 	fbx_layers_tree ( flag, FBX_LAYERS_FADES );
 	fbx_out_binary ( flag, 7400, bases [ 7 ] );
+	fixtures_tree ( set, true );
+	fbx_out_binary ( set, 7400, bases [ 8 ] );
 
 	for ( const stock::list < uint8_t >& base : bases ) {
 
