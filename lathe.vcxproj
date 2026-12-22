@@ -559,7 +559,6 @@
     <ClCompile Include="src\tests\building_tests\building_tests.cpp" />
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
-    <ClCompile Include="src\tests\captured_layouts\captured_layouts.cpp" />
     <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp" />
     <ClCompile Include="src\tests\ciphers_tests\ciphers_tests.cpp" />
     <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp" />
@@ -1460,7 +1459,6 @@
     <ClInclude Include="src\tests\building_tests\building_tests.h" />
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
-    <ClInclude Include="src\tests\captured_layouts\captured_layouts.h" />
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h" />
     <ClInclude Include="src\tests\ciphers_tests\ciphers_tests.h" />
     <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h" />

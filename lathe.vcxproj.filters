@@ -2008,9 +2008,6 @@
     <Filter Include="src\tests\capture_tests">
       <UniqueIdentifier>{B27C5A1C-243B-0009-964B-980A8BCD1F80}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\tests\captured_layouts">
-      <UniqueIdentifier>{66A5F1AA-194D-096F-11DC-CD0D093D98C5}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\tests\choosing_tests">
       <UniqueIdentifier>{B5E0F5A6-16E6-2DEB-F52B-B298D7AFB610}</UniqueIdentifier>
     </Filter>
@@ -4661,9 +4658,6 @@
     </ClCompile>
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp">
       <Filter>src\tests\capture_tests</Filter>
-    </ClCompile>
-    <ClCompile Include="src\tests\captured_layouts\captured_layouts.cpp">
-      <Filter>src\tests\captured_layouts</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp">
       <Filter>src\tests\choosing_tests</Filter>
@@ -7360,9 +7354,6 @@
     </ClInclude>
     <ClInclude Include="src\tests\capture_tests\capture_tests.h">
       <Filter>src\tests\capture_tests</Filter>
-    </ClInclude>
-    <ClInclude Include="src\tests\captured_layouts\captured_layouts.h">
-      <Filter>src\tests\captured_layouts</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h">
       <Filter>src\tests\choosing_tests</Filter>

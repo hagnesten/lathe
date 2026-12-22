@@ -1,40 +1,40 @@
 #include "tests/layouts_tests/layouts_tests.h"
-#include "tests/captured_layouts/captured_layouts.h"
+#include "world/layouts/listing/listing.h"
 #include "world/world/world.h"
-#include "stock/codecs/hashing/hashing.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
 
-void tests::layouts_describe ( const world::type_registry& types, int32_t id, stock::writer& out ) {
+const char* tests::layouts_differ ( const world::type_registry& types, const world::type_row& row, const world::type_record& type ) {
 
-	const world::type_record& type = types.types [ id ];
-	const char* replicates [ 3 ] = { "", " sent", " kept" };
+	int32_t kept = 0;
 
-	out.add ( type.name ).letter ( ' ' ).add ( world::type_role_name ( type.role ) ).add ( type.clock == world::type_clock::FRAME ? " frame" : " tick" );
-	out.add ( " size " ).number ( type.size ).add ( " align " ).number ( type.align );
-	out.add ( " layout " ).hex ( type.layout_hash, 16 ).add ( " defaults " ).hex ( stock::hash_bytes ( type.defaults.data ( ), type.defaults.count ( ) ), 16 );
-	out.add ( type.holds_handles ? " handles" : "" ).add ( type.replicated ? " replicated" : "" ).add ( type.interpolated ? " interpolated" : "" ).letter ( '\n' );
+	if ( !( type.name == row.name ) || type.size != row.size || type.align != row.align || type.role != row.options.role || type.clock != row.options.clock || type.replicated != row.options.replicated || type.defaults.count ( ) != row.size )
+		return "itself";
 
-	for ( const world::field_record& field : type.fields ) {
+	for ( int32_t f = 0; f < row.count; f++ ) {
 
-		const world::type_record* nested = field.kind == world::field_kind::RECORD ? world::types_at ( types, field.record ) : nullptr;
+		const world::field_row& listed = row.fields [ f ];
 
-		out.letter ( '\t' ).add ( field.name ).letter ( ' ' ).add ( nested ? nested->name.get ( ) : world::field_kind_name ( field.kind ) );
-		out.add ( " at " ).number ( field.offset ).add ( " count " ).number ( field.count ).add ( replicates [ field.replicate % 3 ] );
+		if ( listed.options.spare )
+			continue;
 
-		if ( field.step > 0.0f )
-			out.add ( " step " ).real ( field.step );
+		if ( kept >= type.fields.count ( ) )
+			return listed.name;
 
-		if ( field.color )
-			out.add ( " color" );
+		const world::field_record& field = type.fields [ kept ];
+		int32_t record = listed.shape.record ? types.*listed.shape.record : TYPES_NONE;
 
-		if ( field.asset != TYPES_ASSET_NONE )
-			out.add ( " asset " ).number ( field.asset );
+		kept++;
 
-		for ( const stock::text& name : field.names )
-			out.letter ( ' ' ).letter ( '"' ).add ( name ).letter ( '"' );
+		if ( !( field.name == listed.name ) || field.kind != listed.shape.kind || field.offset != listed.offset || field.count != listed.shape.count || field.record != record || field.names.count ( ) != listed.options.names.count )
+			return listed.name;
 
-		out.letter ( '\n' );
+		if ( world::field_bytes ( types, field ) != listed.size || !stock::bytes_equal ( type.defaults.data ( ) + field.offset, static_cast < const uint8_t* > ( row.fresh ) + listed.offset, listed.size ) )
+			return listed.name;
 
 	}
+
+	return kept == type.fields.count ( ) ? nullptr : "a field with no row";
 
 }
 
@@ -63,54 +63,38 @@ bool tests::layouts_mirrored ( const world::type_registry& types, int32_t id, co
 
 }
 
-void tests::layouts_match_the_captured_registry ( check& report ) {
+void tests::layouts_reach_the_registry ( check& report ) {
 
 	world::world game;
-	const char* at = captured_layouts;
-	int32_t seen = 0;
-	int32_t before = TYPES_NONE;
 
 	world::world_start ( game );
 
-	while ( *at ) {
+	for ( int32_t i = 0; i < world::listing_count; i++ ) {
 
-		const char* end = at;
-		const char* word = at;
+		const world::type_row& row = world::listing_rows [ i ];
+		const world::type_record* type = world::types_at ( game.types, game.types.*row.slot );
+		const char* wrong = type ? layouts_differ ( game.types, row, *type ) : "itself";
 
-		while ( *word && *word != ' ' )
-			word++;
-
-		while ( *end && !( *end == '\n' && end [ 1 ] != '\t' ) )
-			end++;
-
-		stock::text name ( at, static_cast < int32_t > ( word - at ) );
-		stock::text captured ( at, static_cast < int32_t > ( end - at ) );
-		stock::writer now;
-		int32_t id = world::types_find ( game.types, name.get ( ) );
-
-		if ( id != TYPES_NONE )
-			layouts_describe ( game.types, id, now );
-
-		report.expect ( id != TYPES_NONE && now.take ( ).part ( 0, now.size ( ) - 1 ) == captured, stock::writer ( ).add ( name ).add ( " keeps its layout; it is now\n" ).add ( now.get ( ) ).get ( ) );
-		report.expect ( id > before, stock::writer ( ).add ( name ).add ( " is registered in the captured order" ).get ( ) );
-		before = id;
-		seen++;
-		at = *end ? end + 1 : end;
+		report.expect ( type != nullptr, stock::writer ( ).add ( row.name ).add ( " is registered" ).get ( ) );
+		report.expect ( !wrong, stock::writer ( ).add ( row.name ).add ( " is registered as its rows declare it, not " ).add ( wrong ? wrong : "" ).get ( ) );
 
 	}
 
-	report.same ( seen, CAPTURED_LAYOUTS, "every captured type was compared" );
-
 }
 
-void tests::layouts_match_the_model ( check& report ) {
+void tests::layouts_reach_the_model ( check& report ) {
 
 	world::world game;
 	code::model mirror;
+	int32_t wanted = 0;
 
 	world::world_start ( game );
 	code::model_builtins ( mirror );
-	report.same ( mirror.types.count ( ), CAPTURED_MODEL, "the model holds the SDK's types" );
+
+	for ( int32_t i = 0; i < world::listing_count; i++ )
+		wanted += world::listing_rows [ i ].options.inner ? 0 : 1;
+
+	report.same ( mirror.types.count ( ), wanted, "the model holds every type games can name" );
 
 	for ( const code::model_type& type : mirror.types ) {
 
@@ -122,9 +106,52 @@ void tests::layouts_match_the_model ( check& report ) {
 
 }
 
+void tests::layouts_start_inside_their_ranges ( check& report ) {
+
+	world::world game;
+	int32_t ranged = 0;
+
+	world::world_start ( game );
+
+	for ( const world::type_record& type : game.types.types ) {
+
+		for ( const world::field_record& field : type.fields ) {
+
+			if ( field.most <= field.least )
+				continue;
+
+			bool inside = field.kind == world::field_kind::FLOAT32 || field.kind == world::field_kind::UINT32 || field.kind == world::field_kind::INT32;
+
+			for ( int32_t i = 0; i < field.count && inside; i++ ) {
+
+				const uint8_t* at = type.defaults.data ( ) + field.offset + i * 4;
+				float real = 0.0f;
+				uint32_t whole = 0;
+
+				stock::bytes_copy ( &real, at, 4 );
+				stock::bytes_copy ( &whole, at, 4 );
+
+				double value = field.kind == world::field_kind::FLOAT32 ? static_cast < double > ( real ) : field.kind == world::field_kind::UINT32 ? static_cast < double > ( whole ) : static_cast < double > ( static_cast < int32_t > ( whole ) );
+
+				inside = value >= field.least && value <= field.most;
+
+			}
+
+			report.expect ( inside, stock::writer ( ).add ( type.name ).letter ( '.' ).add ( field.name ).add ( " is a number that starts inside its range" ).get ( ) );
+			ranged++;
+
+		}
+
+	}
+
+	report.expect ( ranged > 0, "some fields have ranges" );
+
+}
+
 void tests::layouts_tests ( suite& into ) {
 
-	into.add ( "layouts_match_the_captured_registry", layouts_match_the_captured_registry );
-	into.add ( "layouts_match_the_model", layouts_match_the_model );
+	into.add ( "layouts_reach_the_registry", layouts_reach_the_registry );
+	into.add ( "layouts_reach_the_model", layouts_reach_the_model );
+	into.add ( "layouts_start_inside_their_ranges", layouts_start_inside_their_ranges );
 
 }
