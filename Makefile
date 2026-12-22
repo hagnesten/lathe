@@ -468,6 +468,7 @@ SOURCES = \
 	src/physics/geometry/shapes/shapes.cpp \
 	src/play/animating/animating.cpp \
 	src/play/answering/answering.cpp \
+	src/play/arriving/arriving.cpp \
 	src/play/bodies/bodies.cpp \
 	src/play/characters/characters.cpp \
 	src/play/drawing/drawing.cpp \
@@ -626,6 +627,7 @@ SOURCES = \
 	src/tests/apng_tests/apng_tests.cpp \
 	src/tests/areas/areas.cpp \
 	src/tests/arranging_tests/arranging_tests.cpp \
+	src/tests/arriving_tests/arriving_tests.cpp \
 	src/tests/aseprite_tests/aseprite_tests.cpp \
 	src/tests/assembly_tests/assembly_tests.cpp \
 	src/tests/assets_tests/assets_tests.cpp \
@@ -1450,6 +1452,7 @@ HEADERS = \
 	src/physics/geometry/shapes/shapes.h \
 	src/play/animating/animating.h \
 	src/play/answering/answering.h \
+	src/play/arriving/arriving.h \
 	src/play/bodies/bodies.h \
 	src/play/characters/characters.h \
 	src/play/drawing/drawing.h \
@@ -1621,6 +1624,7 @@ HEADERS = \
 	src/tests/apng_tests/apng_tests.h \
 	src/tests/areas/areas.h \
 	src/tests/arranging_tests/arranging_tests.h \
+	src/tests/arriving_tests/arriving_tests.h \
 	src/tests/aseprite_tests/aseprite_tests.h \
 	src/tests/assembly_tests/assembly_tests.h \
 	src/tests/assets_tests/assets_tests.h \

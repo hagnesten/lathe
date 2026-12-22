@@ -244,6 +244,7 @@ namespace world {
 		int32_t skeleton_3d = TYPES_NONE;
 		int32_t animator_3d = TYPES_NONE;
 		int32_t gesture_3d = TYPES_NONE;
+		int32_t arrive_3d = TYPES_NONE;
 		int32_t stepped_3d = TYPES_NONE;
 		int32_t morph_3d = TYPES_NONE;
 		int32_t animation_event_3d = TYPES_NONE;

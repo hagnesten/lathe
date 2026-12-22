@@ -201,6 +201,15 @@ void workshop::views_gestures_draw ( void* given, graphics::canvas& paint, float
 			views_scene_words ( made, paint, gui::paint_fit ( made.ui, section.name, made.look.text, room ).get ( ), box.left + made.look.space, line, text );
 			views_scene_words ( made, paint, gui::paint_fit ( made.ui, views_gestures_words ( one, s ), made.look.text, room ).get ( ), box.left + made.look.space, line + made.look.text, dim );
 
+			if ( section.arrive_to > section.arrive_from ) {
+
+				float opens = stock::round ( ( section.arrive_from - section.from ) / section.speed * box.scale );
+				float closes = stock::min ( stock::round ( ( section.arrive_to - section.from ) / section.speed * box.scale ), wide - 4.0f );
+
+				graphics::canvas_rectangle ( paint, box.left + stock::max ( opens, 4.0f ), box.top + GESTURES_STRIP - 4.0f, stock::max ( closes - stock::max ( opens, 4.0f ), 1.0f ), 2.0f, accent );
+
+			}
+
 			if ( run.now_gesture == one.key && run.now_section == section.key )
 				graphics::canvas_rectangle ( paint, stock::round ( box.left + ( run.time - section.from ) / section.speed * box.scale ), box.top - 2.0f, 2.0f, GESTURES_STRIP + 4.0f, accent );
 
@@ -551,6 +560,8 @@ void workshop::views_gestures_section ( shell& made, const animation::machine& s
 	views_gestures_number ( made, "From", "from", section.from, held, 12, target, wanted );
 	views_gestures_number ( made, "To", "to", views_gestures_end ( views_gestures_model ( made ), section ), held, 13, target, wanted );
 	views_gestures_number ( made, "Speed", "speed", section.speed, held, 14, target, wanted );
+	views_gestures_number ( made, "Bend from", "arrive_from", section.arrive_from, held, 16, target, wanted );
+	views_gestures_number ( made, "Arrive at", "arrive_to", section.arrive_to, held, 17, target, wanted );
 	line = gui::row ( ui, "gesture next", made.look.space_small );
 	gui::align ( ui, line, gui::node_align::CENTER );
 	gui::size ( ui, gui::label ( ui, "Then", gui::tone::TEXT_DIM, GESTURES_LABELS + 15 ), SPREAD_LABEL_GAP, 0.0f );

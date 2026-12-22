@@ -1040,6 +1040,26 @@ namespace lathe {
 
 	};
 
+	enum arrive_3d_turn : uint32_t {
+
+		ARRIVE_3D_KEEP = 0,
+		ARRIVE_3D_FACE = 1,
+		ARRIVE_3D_MATCH = 2
+
+	};
+
+	struct arrive_3d {
+
+		entity target;
+		vector3 place;
+		float gap = 0.0f;
+		uint32_t turn = ARRIVE_3D_FACE;
+		bool active = true;
+		bool move = true;
+		bool spare [ 2 ] = { };
+
+	};
+
 	struct stepped_3d {
 
 		float rate = 12.0f;

@@ -1525,6 +1525,9 @@
     <Filter Include="src\play\answering">
       <UniqueIdentifier>{0D115EBE-FF73-3996-244B-1E1F9553E237}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\arriving">
+      <UniqueIdentifier>{440D9DA3-EF0B-0C1C-BCEA-C3A7D7B3ACA1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\bodies">
       <UniqueIdentifier>{4669E987-1394-7D5D-0E2B-3A779BEA507A}</UniqueIdentifier>
     </Filter>
@@ -2112,6 +2115,9 @@
     </Filter>
     <Filter Include="src\tests\arranging_tests">
       <UniqueIdentifier>{F7BED6C4-E8BE-0E03-A641-4E7919D5C131}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\arriving_tests">
+      <UniqueIdentifier>{AB4AD914-BAA0-EC25-9741-3598AA1D1AFE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\aseprite_tests">
       <UniqueIdentifier>{44F42915-5008-5EE6-56EB-53404E3EAA00}</UniqueIdentifier>
@@ -4533,6 +4539,9 @@
     <ClCompile Include="src\play\answering\answering.cpp">
       <Filter>src\play\answering</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\arriving\arriving.cpp">
+      <Filter>src\play\arriving</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\bodies\bodies.cpp">
       <Filter>src\play\bodies</Filter>
     </ClCompile>
@@ -5006,6 +5015,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\arranging_tests\arranging_tests.cpp">
       <Filter>src\tests\arranging_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\arriving_tests\arriving_tests.cpp">
+      <Filter>src\tests\arriving_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\aseprite_tests\aseprite_tests.cpp">
       <Filter>src\tests\aseprite_tests</Filter>
@@ -7433,6 +7445,9 @@
     <ClInclude Include="src\play\answering\answering.h">
       <Filter>src\play\answering</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\arriving\arriving.h">
+      <Filter>src\play\arriving</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\bodies\bodies.h">
       <Filter>src\play\bodies</Filter>
     </ClInclude>
@@ -7945,6 +7960,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\arranging_tests\arranging_tests.h">
       <Filter>src\tests\arranging_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\arriving_tests\arriving_tests.h">
+      <Filter>src\tests\arriving_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\aseprite_tests\aseprite_tests.h">
       <Filter>src\tests\aseprite_tests</Filter>

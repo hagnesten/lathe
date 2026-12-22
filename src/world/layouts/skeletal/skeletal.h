@@ -63,6 +63,22 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr const char* rows_words < lathe::arrive_3d_turn > [ ] = { "keep", "face", "match" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::arrive_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::arrive_3d, target, .tip = "The entity a gesture brings the character to; with none, the place is in the world" ),
+		ROWS_FIELD ( lathe::arrive_3d, place, .tip = "Where to arrive, in the target's space" ),
+		ROWS_FIELD ( lathe::arrive_3d, gap, .least = 0.0, .tip = "Meters it stops short of the place" ),
+		ROWS_FIELD ( lathe::arrive_3d, turn, .names = rows_names < lathe::arrive_3d_turn > ( ), .tip = "Keep its direction, face the place, or match the target's direction" ),
+		ROWS_FIELD ( lathe::arrive_3d, active, .tip = "Off, gestures move the character as their clips do" ),
+		ROWS_FIELD ( lathe::arrive_3d, move, .tip = "Off, it only turns" ),
+		ROWS_FIELD ( lathe::arrive_3d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::stepped_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::stepped_3d, rate, .least = 0.0, .most = 240.0, .tip = "New poses a second: 12 is on twos and 8 on threes of a 24 frame film; 0 moves smoothly" ),

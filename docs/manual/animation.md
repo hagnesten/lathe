@@ -496,7 +496,7 @@ A gesture is a move that plays once over whatever the states pose, such as a rel
 | `blend_in`, `blend_out` | 0.15, 0.2 | seconds it takes to come in, and to go: it starts to go that long before its last section ends |
 | `blend` | 0.1 | seconds from one section, or one gesture, to another; a section that carries straight on in the same clip, or repeats, is not blended |
 | `root_motion` | off | the travel of its clips' root moves the character, in place of the states' root motion by as much as the gesture is in |
-| Section | | a `name`, a `clip`, `from` and `to` in seconds (the whole clip without them), a `speed` (1), and `next`, the section that follows: itself to repeat, none to end the gesture; 32 a gesture |
+| Section | | a `name`, a `clip`, `from` and `to` in seconds (the whole clip without them), a `speed` (1), an [`arrive`](#arriving-at-a-target) stretch, and `next`, the section that follows: itself to repeat, none to end the gesture; 32 a gesture |
 
 Game code plays one through a `gesture_3d` beside the `animator_3d`:
 
@@ -515,6 +515,29 @@ if ( lathe::gesture_3d* hands = world.get < lathe::gesture_3d > ( hero ) ) {
 `play ( gesture, section )` starts it from a section, the first without one; played again while it is still going, or over another gesture, it blends from where that one was. `then ( section )` chooses what follows the section playing now, once, so a shell-by-shell reload repeats `Load` until the last shell is in. `stop ( )` ends it over `blend_out`. `is_playing ( )` holds until it starts to go, and `weight` is how far in it is. Its clips send the machine's [events](#animation-events). Everything it needs is in the component, so it is saved, rewound and replayed with the scene. A machine [made from another](#sharing-machines) has the other's gestures, with its own clips in them.
 
 The Gestures button in the State Machine view's bar (`machine_edit path= gestures=true`) shows them one a row, each section as wide as it is long and named with what follows it. Dragging a section's right edge moves its end. The side has the picked gesture's and section's settings; Preview poses the selected character at the section's start, and while the game plays Play runs it on the character, with a line for where it is.
+
+### Arriving at a target
+
+A lunge, a vault or a door handle has to end at a place the clip knows nothing of. A section's `"arrive": [ 0.1, 0.5 ]` names the stretch of its clip, in seconds, in which the character is brought to where its `arrive_3d` says, and at the end of it the character stands there exactly:
+
+```
+if ( lathe::arrive_3d* to = world.get < lathe::arrive_3d > ( hero ) ) {
+
+	to->target = enemy;
+	to->gap = 0.8f;
+	hands->play ( "Lunge" );
+
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `target`, `place` | the entity to arrive at and a place in its space; without a target the place is in the world. A target that moves is followed |
+| `gap` | meters to stop short of it, on the level; a character already closer comes no nearer |
+| `turn` | `ARRIVE_3D_FACE` turns to face the place, `ARRIVE_3D_MATCH` to the target's own direction, `ARRIVE_3D_KEEP` does not turn |
+| `move`, `active` | off, it only turns, or does nothing |
+
+Each tick takes its share of what the rest of the clip's travel will not cover, so the clip's own rhythm stays and nothing jumps. Height is reached too, for climbs. Without `root_motion` the character slides there. The view draws the stretch as a line along the section's foot, with `Bend from` and `Arrive at` in the side.
 
 ## Spreads
 
@@ -762,8 +785,8 @@ Every change runs an action that rewrites the machine file and is one undo step.
 | `machine_gesture_add path= name= clip= mask= additive= root_motion= blend_in= blend_out= blend=` | Adds a gesture with one section playing a clip |
 | `machine_gesture_set path= gesture= name= mask= …` | Changes a gesture; what is left out stays |
 | `machine_gesture_remove path= gesture=` | Removes a gesture |
-| `machine_section_add path= gesture= name= clip= from= to= speed= next=` | Adds a section; the last one, when it ended the gesture, goes on to it |
-| `machine_section_set path= gesture= section= name= clip= from= to= speed= next=` | Changes a section; `next=none` ends the gesture after it |
+| `machine_section_add path= gesture= name= clip= from= to= speed= arrive_from= arrive_to= next=` | Adds a section; the last one, when it ended the gesture, goes on to it |
+| `machine_section_set path= gesture= section= name= clip= from= to= speed= arrive_from= arrive_to= next=` | Changes a section; `next=none` ends the gesture after it, `arrive_to=0` takes its arrival away |
 | `machine_section_remove path= gesture= section=` | Removes a section; those that led to it go on to what followed it |
 | `gesture_play id=@N gesture= section=` | While the game plays, plays a gesture on a character, or ends the one playing without `gesture` |
 | `machine_event_add path= kind= clip= time= name=` | Puts an event on a clip, or a mark with `kind=mark`. Returns its index |

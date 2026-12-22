@@ -75,6 +75,8 @@ bool animation::gestures_read_section ( const stock::json_document& json, int32_
 	made.from = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "from" ), 0.0 ) );
 	made.to = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "to" ), 0.0 ) );
 	made.speed = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "speed" ), 1.0 ) );
+	made.arrive_from = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, stock::json_member ( json, node, "arrive" ), 0 ), 0.0 ) );
+	made.arrive_to = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, stock::json_member ( json, node, "arrive" ), 1 ), 0.0 ) );
 	into.sections.push ( stock::move ( made ) );
 
 	return true;
@@ -129,10 +131,15 @@ bool animation::gestures_check ( const machine& made, stock::text& why ) {
 			bool timed = stock::is_finite ( section.from ) && stock::is_finite ( section.to ) && section.from >= 0.0f && ( section.to == 0.0f || section.to > section.from );
 			bool runs = stock::is_finite ( section.speed ) && section.speed > 0.0f;
 
-			if ( !twice && timed && runs )
+			bool arrives = section.arrive_to == 0.0f && section.arrive_from == 0.0f;
+
+			if ( stock::is_finite ( section.arrive_from ) && stock::is_finite ( section.arrive_to ) && section.arrive_from >= section.from && section.arrive_to > section.arrive_from && ( section.to == 0.0f || section.arrive_to <= section.to ) )
+				arrives = true;
+
+			if ( !twice && timed && runs && arrives )
 				continue;
 
-			why = stock::writer ( ).add ( "section " ).add ( section.name ).add ( " of gesture " ).add ( one.layer.name ).add ( twice ? " is there twice" : !timed ? " ends before it starts" : " has a speed that is not above zero" ).take ( );
+			why = stock::writer ( ).add ( "section " ).add ( section.name ).add ( " of gesture " ).add ( one.layer.name ).add ( twice ? " is there twice" : !timed ? " ends before it starts" : !runs ? " has a speed that is not above zero" : " has an arrival that is not a stretch of it" ).take ( );
 
 			return false;
 
@@ -232,6 +239,16 @@ void animation::gestures_write_section ( stock::json_writer& to, const machine_g
 
 		stock::json_key ( to, "speed" );
 		stock::json_write_number ( to, section.speed );
+
+	}
+
+	if ( section.arrive_to > 0.0f ) {
+
+		stock::json_key ( to, "arrive" );
+		stock::json_begin_list ( to );
+		stock::json_write_number ( to, section.arrive_from );
+		stock::json_write_number ( to, section.arrive_to );
+		stock::json_end ( to );
 
 	}
 

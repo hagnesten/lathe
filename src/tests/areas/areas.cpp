@@ -4,6 +4,7 @@
 #include "tests/answering_tests/answering_tests.h"
 #include "tests/apng_tests/apng_tests.h"
 #include "tests/arranging_tests/arranging_tests.h"
+#include "tests/arriving_tests/arriving_tests.h"
 #include "tests/aseprite_tests/aseprite_tests.h"
 #include "tests/assembly_tests/assembly_tests.h"
 #include "tests/assets_tests/assets_tests.h"
@@ -228,6 +229,7 @@ void tests::areas_add ( suite& into ) {
 	answering_tests ( into );
 	apng_tests ( into );
 	arranging_tests ( into );
+	arriving_tests ( into );
 	aseprite_tests ( into );
 	assembly_tests ( into );
 	assets_tests ( into );

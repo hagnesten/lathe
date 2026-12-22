@@ -1,4 +1,5 @@
 #include "play/gesturing/gesturing.h"
+#include "play/arriving/arriving.h"
 #include "play/characters/characters.h"
 #include "animation/skeletal/poses/poses.h"
 #include "world/cells/cells.h"
@@ -27,30 +28,41 @@ void play::gesturing_tick ( world::world& in, float step ) {
 		if ( !run.start && run.now_gesture == 0 )
 			continue;
 
+		if ( run.start )
+			gesturing_start ( *work.made, run );
+
+		lathe::gesture_3d before = run;
+		arriving_span span;
+
 		gesturing_step ( *work.model, *work.made, step, run, work.out );
 		world::cells_write ( in, one, in.types.gesture_3d, run );
 		characters_heard ( in, one, work.out.heard );
 
 		int32_t found = animation::gestures_find ( *work.made, run.now_gesture );
 
-		if ( found < 0 || !characters_pose_read ( in, one, work.model->bones, posed ) )
-			continue;
+		if ( found >= 0 && characters_pose_read ( in, one, work.model->bones, posed ) ) {
 
-		gesturing_pose ( *work.model, *work.made, run, scratch, posed );
-		characters_pose_write ( in, one, posed );
+			gesturing_pose ( *work.model, *work.made, run, scratch, posed );
+			characters_pose_write ( in, one, posed );
 
-		if ( !work.made->gestures [ found ].root_motion )
-			continue;
+		}
 
-		stock::vector3 before = { kept.moved.x, kept.moved.y, kept.moved.z };
-		stock::vector3 change = ( work.out.moved - before ) * run.weight;
-		stock::vector3 whole = before + change;
+		if ( found >= 0 && work.made->gestures [ found ].root_motion ) {
 
-		if ( !work.input.root_motion )
-			change = work.out.moved * run.weight;
+			stock::vector3 walked = { kept.moved.x, kept.moved.y, kept.moved.z };
+			stock::vector3 change = ( work.out.moved - walked ) * run.weight;
+			stock::vector3 whole = walked + change;
 
-		characters_move ( in, one, change );
-		stock::bytes_copy ( world::world_write ( in, one, in.types.skeleton_3d ) + TYPES_SKELETON_3D_MOVED, &whole, 12 );
+			if ( !work.input.root_motion )
+				change = work.out.moved * run.weight;
+
+			characters_move ( in, one, change );
+			stock::bytes_copy ( world::world_write ( in, one, in.types.skeleton_3d ) + TYPES_SKELETON_3D_MOVED, &whole, 12 );
+
+		}
+
+		if ( in.types.arrive_3d >= 0 && world::world_has ( in, one, in.types.arrive_3d ) && arriving_covers ( *work.model, *work.made, before, run, step, span ) )
+			arriving_move ( in, one, span );
 
 	}
 
@@ -140,9 +152,6 @@ void play::gesturing_step ( const animation::shelf_model& model, const animation
 
 	out.moved = { 0.0f, 0.0f, 0.0f };
 	out.heard.clear ( );
-
-	if ( run.start )
-		gesturing_start ( made, run );
 
 	int32_t found = animation::gestures_find ( made, run.now_gesture );
 

@@ -128,6 +128,8 @@ namespace animation {
 		float from = 0.0f;
 		float to = 0.0f;
 		float speed = 1.0f;
+		float arrive_from = 0.0f;
+		float arrive_to = 0.0f;
 		int32_t next = MACHINES_NONE;
 
 	};

@@ -436,6 +436,7 @@
     <ClCompile Include="src\physics\geometry\shapes\shapes.cpp" />
     <ClCompile Include="src\play\animating\animating.cpp" />
     <ClCompile Include="src\play\answering\answering.cpp" />
+    <ClCompile Include="src\play\arriving\arriving.cpp" />
     <ClCompile Include="src\play\bodies\bodies.cpp" />
     <ClCompile Include="src\play\characters\characters.cpp" />
     <ClCompile Include="src\play\drawing\drawing.cpp" />
@@ -594,6 +595,7 @@
     <ClCompile Include="src\tests\apng_tests\apng_tests.cpp" />
     <ClCompile Include="src\tests\areas\areas.cpp" />
     <ClCompile Include="src\tests\arranging_tests\arranging_tests.cpp" />
+    <ClCompile Include="src\tests\arriving_tests\arriving_tests.cpp" />
     <ClCompile Include="src\tests\aseprite_tests\aseprite_tests.cpp" />
     <ClCompile Include="src\tests\assembly_tests\assembly_tests.cpp" />
     <ClCompile Include="src\tests\assets_tests\assets_tests.cpp" />
@@ -1404,6 +1406,7 @@
     <ClInclude Include="src\physics\geometry\shapes\shapes.h" />
     <ClInclude Include="src\play\animating\animating.h" />
     <ClInclude Include="src\play\answering\answering.h" />
+    <ClInclude Include="src\play\arriving\arriving.h" />
     <ClInclude Include="src\play\bodies\bodies.h" />
     <ClInclude Include="src\play\characters\characters.h" />
     <ClInclude Include="src\play\drawing\drawing.h" />
@@ -1575,6 +1578,7 @@
     <ClInclude Include="src\tests\apng_tests\apng_tests.h" />
     <ClInclude Include="src\tests\areas\areas.h" />
     <ClInclude Include="src\tests\arranging_tests\arranging_tests.h" />
+    <ClInclude Include="src\tests\arriving_tests\arriving_tests.h" />
     <ClInclude Include="src\tests\aseprite_tests\aseprite_tests.h" />
     <ClInclude Include="src\tests\assembly_tests\assembly_tests.h" />
     <ClInclude Include="src\tests\assets_tests\assets_tests.h" />

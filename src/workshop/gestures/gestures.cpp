@@ -3,6 +3,7 @@
 #include "play/characters/characters.h"
 #include "world/cells/cells.h"
 #include "world/lines/lines.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::gestures_register ( action_registry& registry ) {
@@ -20,6 +21,8 @@ void workshop::gestures_register ( action_registry& registry ) {
 	const argument_row from = { .name = "from", .kind = argument_kind::NUMBER, .tip = "Where in the clip it starts, in seconds", .least = 0.0 };
 	const argument_row to = { .name = "to", .kind = argument_kind::NUMBER, .tip = "Where in the clip it ends, in seconds; 0 is the clip's end", .least = 0.0 };
 	const argument_row speed = { .name = "speed", .kind = argument_kind::NUMBER, .tip = "How fast it plays, above 0" };
+	const argument_row arrive_from = { .name = "arrive_from", .kind = argument_kind::NUMBER, .tip = "Where in the clip it starts to bend toward the character's arrive_3d, in seconds", .least = 0.0 };
+	const argument_row arrive_to = { .name = "arrive_to", .kind = argument_kind::NUMBER, .tip = "Where in the clip the character has arrived, in seconds; 0 for no arrival", .least = 0.0 };
 	const argument_row next = { .name = "next", .tip = "The section it goes on to, itself to repeat, or none to end the gesture" };
 	const action_row rows [ ] = {
 		{
@@ -61,7 +64,7 @@ void workshop::gestures_register ( action_registry& registry ) {
 			.keywords = "state machine gesture section add loop part",
 			.needs = editing,
 			.run = gestures_section_add,
-			.arguments = { path, gesture, { .name = "name", .tip = "The section's name", .required = true }, { .name = "clip", .tip = "The clip it plays", .required = true }, from, to, speed, next }
+			.arguments = { path, gesture, { .name = "name", .tip = "The section's name", .required = true }, { .name = "clip", .tip = "The clip it plays", .required = true }, from, to, speed, arrive_from, arrive_to, next }
 		},
 		{
 			.name = "machine_section_set",
@@ -70,7 +73,7 @@ void workshop::gestures_register ( action_registry& registry ) {
 			.keywords = "state machine gesture section rename clip loop next speed",
 			.needs = editing,
 			.run = gestures_section_set,
-			.arguments = { path, gesture, section, { .name = "name", .tip = "A new name; kept when left out" }, { .name = "clip", .tip = "The clip it plays; kept when left out" }, from, to, speed, next }
+			.arguments = { path, gesture, section, { .name = "name", .tip = "A new name; kept when left out" }, { .name = "clip", .tip = "The clip it plays; kept when left out" }, from, to, speed, arrive_from, arrive_to, next }
 		},
 		{
 			.name = "machine_section_remove",
@@ -154,6 +157,33 @@ bool workshop::gestures_section_values ( const action_values& given, animation::
 	into.from = static_cast < float > ( rigging_number ( given, "from", static_cast < double > ( into.from ) ) );
 	into.to = static_cast < float > ( rigging_number ( given, "to", static_cast < double > ( into.to ) ) );
 	into.speed = static_cast < float > ( rigging_number ( given, "speed", static_cast < double > ( into.speed ) ) );
+
+	into.arrive_from = static_cast < float > ( rigging_number ( given, "arrive_from", static_cast < double > ( into.arrive_from ) ) );
+	into.arrive_to = static_cast < float > ( rigging_number ( given, "arrive_to", static_cast < double > ( into.arrive_to ) ) );
+
+	if ( into.arrive_to == 0.0f && machining_given ( given, "arrive_from" ) && !machining_given ( given, "arrive_to" ) && into.arrive_from > 0.0f )
+		into.arrive_to = into.to;
+
+	if ( into.arrive_to == 0.0f && into.arrive_from > 0.0f && !machining_given ( given, "arrive_to" ) ) {
+
+		out.message = stock::text ( "say where in the clip it has arrived with arrive_to too" );
+
+		return false;
+
+	}
+
+	if ( into.to > 0.0f && !machining_given ( given, "arrive_to" ) )
+		into.arrive_to = stock::min ( into.arrive_to, into.to );
+
+	if ( !machining_given ( given, "arrive_from" ) )
+		into.arrive_from = stock::max ( into.arrive_from, into.from );
+
+	if ( into.arrive_to == 0.0f || ( into.arrive_to <= into.from && !machining_given ( given, "arrive_to" ) ) ) {
+
+		into.arrive_from = 0.0f;
+		into.arrive_to = 0.0f;
+
+	}
 
 	if ( !next [ 0 ] )
 		return true;
