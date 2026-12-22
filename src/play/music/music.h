@@ -47,6 +47,8 @@ namespace play {
 
 	music_track* music_begin ( music_state& state, sound::mixer& mixer, const stock::text& path, const sound::voice_settings& how, stock::text& why, const music_span& span = music_span ( ) );
 
+	bool music_open ( sound::stream_source& source, const stock::text& path, bool looping, stock::text& why );
+
 	bool music_cut ( sound::stream_source& source, double seconds, stock::text& why );
 
 	void music_leave ( music_track& track, sound::mixer& mixer, int32_t fade_frames );

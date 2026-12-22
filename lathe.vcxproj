@@ -205,6 +205,7 @@
     <ClCompile Include="src\content\naming\naming.cpp" />
     <ClCompile Include="src\content\packs\listing\listing.cpp" />
     <ClCompile Include="src\content\packs\mounting\mounting.cpp" />
+    <ClCompile Include="src\content\packs\ranging\ranging.cpp" />
     <ClCompile Include="src\content\packs\reading\reading.cpp" />
     <ClCompile Include="src\content\packs\writing\writing.cpp" />
     <ClCompile Include="src\content\settings\defaults\defaults.cpp" />
@@ -643,10 +644,13 @@
     <ClCompile Include="src\sound\mixing\stretches\stretches.cpp" />
     <ClCompile Include="src\sound\mixing\voice\voice.cpp" />
     <ClCompile Include="src\sound\sources\clip\clip.cpp" />
+    <ClCompile Include="src\sound\sources\flac_feed\flac_feed.cpp" />
+    <ClCompile Include="src\sound\sources\mp3_feed\mp3_feed.cpp" />
     <ClCompile Include="src\sound\sources\ogg_feed\ogg_feed.cpp" />
     <ClCompile Include="src\sound\sources\score\score.cpp" />
     <ClCompile Include="src\sound\sources\sets\sets.cpp" />
     <ClCompile Include="src\sound\sources\stream\stream.cpp" />
+    <ClCompile Include="src\sound\sources\supply\supply.cpp" />
     <ClCompile Include="src\sound\sources\wav_feed\wav_feed.cpp" />
     <ClCompile Include="src\sound\spectrum\fourier\fourier.cpp" />
     <ClCompile Include="src\stock\calendar\dates\dates.cpp" />
@@ -1340,6 +1344,7 @@
     <ClInclude Include="src\content\naming\naming.h" />
     <ClInclude Include="src\content\packs\listing\listing.h" />
     <ClInclude Include="src\content\packs\mounting\mounting.h" />
+    <ClInclude Include="src\content\packs\ranging\ranging.h" />
     <ClInclude Include="src\content\packs\reading\reading.h" />
     <ClInclude Include="src\content\packs\writing\writing.h" />
     <ClInclude Include="src\content\settings\defaults\defaults.h" />
@@ -1804,10 +1809,13 @@
     <ClInclude Include="src\sound\mixing\stretches\stretches.h" />
     <ClInclude Include="src\sound\mixing\voice\voice.h" />
     <ClInclude Include="src\sound\sources\clip\clip.h" />
+    <ClInclude Include="src\sound\sources\flac_feed\flac_feed.h" />
+    <ClInclude Include="src\sound\sources\mp3_feed\mp3_feed.h" />
     <ClInclude Include="src\sound\sources\ogg_feed\ogg_feed.h" />
     <ClInclude Include="src\sound\sources\score\score.h" />
     <ClInclude Include="src\sound\sources\sets\sets.h" />
     <ClInclude Include="src\sound\sources\stream\stream.h" />
+    <ClInclude Include="src\sound\sources\supply\supply.h" />
     <ClInclude Include="src\sound\sources\wav_feed\wav_feed.h" />
     <ClInclude Include="src\sound\spectrum\fourier\fourier.h" />
     <ClInclude Include="src\stock\calendar\dates\dates.h" />

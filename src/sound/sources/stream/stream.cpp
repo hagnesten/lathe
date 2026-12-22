@@ -1,4 +1,5 @@
 #include "sound/sources/stream/stream.h"
+#include "sound/formats/reading/reading.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
@@ -12,12 +13,19 @@ sound::stream_source::~stream_source ( ) {
 
 bool sound::stream_open ( stream_source& source, const stock::text& path, bool looping, int64_t start, stock::text& why ) {
 
+	stream_close ( source );
+	source.file.file.open ( path, os::file_mode::READ );
+
+	return stream_begin ( source, looping, start, why );
+
+}
+
+bool sound::stream_begin ( stream_source& source, bool looping, int64_t start, stock::text& why ) {
+
 	uint8_t mark [ 4 ] = { };
 	int64_t got = 0;
 
-	stream_close ( source );
-
-	if ( source.file.open ( path, os::file_mode::READ ) != os::file_error::NONE || source.file.read_at ( 0, mark, 4, got ) != os::file_error::NONE || got != 4 ) {
+	if ( source.file.read_at ( 0, mark, 4, got ) != os::file_error::NONE || got != 4 ) {
 
 		why = stock::text ( "the file cannot be read" );
 		stream_close ( source );
@@ -45,10 +53,7 @@ bool sound::stream_open ( stream_source& source, const stock::text& path, bool l
 		source.sample_rate = source.ogg.decoder.setup.sample_rate;
 		source.frames = source.ogg.total;
 
-	} else {
-
-		if ( !riff && !ogg )
-			why = stock::text ( "it is neither WAV nor Ogg Vorbis" );
+	} else if ( !stream_open_held ( source, why ) ) {
 
 		stream_close ( source );
 
@@ -78,6 +83,60 @@ bool sound::stream_open ( stream_source& source, const stock::text& path, bool l
 	source.looping.store ( looping ? 1 : 0 );
 	stream_restart ( source, start );
 	stream_fill ( source, STREAM_CHUNKS_OPENING );
+
+	return true;
+
+}
+
+bool sound::stream_open_held ( stream_source& source, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+	int64_t size = 0;
+	int64_t got = 0;
+
+	if ( source.file.size ( size ) != os::file_error::NONE || size > STREAM_HELD_MOST )
+		return false;
+
+	bytes.resize ( static_cast < int32_t > ( size ) );
+
+	if ( source.file.read_at ( 0, bytes.data ( ), size, got ) != os::file_error::NONE || got != size )
+		return false;
+
+	source.file.close ( );
+
+	if ( flac_is ( bytes.data ( ), size ) ) {
+
+		if ( !flac_feed_open ( source.flac, bytes, why ) )
+			return false;
+
+		source.kind = stream_kind::FLAC;
+		source.channels = source.flac.facts.channels;
+		source.sample_rate = source.flac.facts.sample_rate;
+		source.frames = source.flac.facts.frames > 0 ? source.flac.facts.frames : -1;
+
+	} else if ( mp3_is ( bytes.data ( ), size ) ) {
+
+		if ( !mp3_feed_open ( source.mp3, bytes, why ) )
+			return false;
+
+		source.kind = stream_kind::MP3;
+		source.channels = source.mp3.like.channels;
+		source.sample_rate = source.mp3.like.sample_rate;
+		source.frames = source.mp3.total;
+
+	} else {
+
+		if ( !reading_clip ( bytes.data ( ), size, source.held, why ) )
+			return false;
+
+		source.kind = stream_kind::CLIP;
+		source.channels = source.held.channels;
+		source.sample_rate = source.held.sample_rate;
+		source.frames = source.held.frames;
+		source.loop_start = source.held.loop_start;
+		source.loop_end = source.held.loop_end;
+
+	}
 
 	return true;
 
@@ -302,6 +361,9 @@ void sound::stream_close ( stream_source& source ) {
 	source.loop_end = 0;
 	source.wav = wav_feed ( );
 	source.ogg = ogg_feed ( );
+	source.flac = flac_feed ( );
+	mp3_feed_close ( source.mp3 );
+	source.held.clear ( );
 
 }
 
@@ -348,6 +410,10 @@ void sound::stream_restart ( stream_source& source, int64_t frame ) {
 
 	if ( source.kind == stream_kind::OGG )
 		ogg_feed_seek ( source.ogg, source.file, source.at );
+	else if ( source.kind == stream_kind::FLAC )
+		flac_feed_seek ( source.flac, source.at );
+	else if ( source.kind == stream_kind::MP3 )
+		mp3_feed_seek ( source.mp3, source.at );
 
 }
 
@@ -360,7 +426,19 @@ int32_t sound::stream_produce ( stream_source& source, int32_t count ) {
 	if ( stop >= 0 )
 		wanted = static_cast < int32_t > ( stock::min ( static_cast < int64_t > ( count ), stop - source.at ) );
 
-	int32_t got = source.kind == stream_kind::WAV ? wav_feed_read ( source.wav, source.file, source.at, source.scratch, wanted ) : ogg_feed_read ( source.ogg, source.file, source.scratch, wanted );
+	int32_t got = wanted;
+
+	if ( source.kind == stream_kind::WAV )
+		got = wav_feed_read ( source.wav, source.file, source.at, source.scratch, wanted );
+	else if ( source.kind == stream_kind::OGG )
+		got = ogg_feed_read ( source.ogg, source.file, source.scratch, wanted );
+	else if ( source.kind == stream_kind::FLAC )
+		got = flac_feed_read ( source.flac, source.scratch, wanted );
+	else if ( source.kind == stream_kind::MP3 )
+		got = mp3_feed_read ( source.mp3, source.scratch, wanted );
+	else
+		for ( int32_t c = 0; c < source.channels; c++ )
+			stock::bytes_copy ( source.scratch [ c ], source.held.plane ( c ) + source.at, static_cast < int64_t > ( wanted ) * static_cast < int64_t > ( sizeof ( float ) ) );
 
 	source.at += got;
 

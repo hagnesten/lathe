@@ -1,5 +1,5 @@
 #include "play/shelf/shelf.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -9,12 +9,12 @@ void play::shelf_load ( sound_shelf& shelf, shelf_set& one ) {
 	stock::list < uint8_t > bytes;
 	stock::text why = stock::text ( "the file cannot be read" );
 	sound::sound_set made;
-	bool found = os::file_look ( one.path, facts ) == os::file_error::NONE;
+	bool loose = os::file_look ( one.path, facts ) == os::file_error::NONE;
 
-	one.stamp = found ? facts.modified : -1;
-	one.size = found ? facts.size : -1;
+	one.stamp = loose ? facts.modified : -1;
+	one.size = loose ? facts.size : -1;
 
-	if ( found && os::file_load ( one.path, bytes ) == os::file_error::NONE && sound::sets_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), made, why ) ) {
+	if ( content::mounting_load ( one.path, bytes ) == os::file_error::NONE && sound::sets_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), made, why ) ) {
 
 		one.made = stock::move ( made );
 		one.memory = sound::set_memory ( );

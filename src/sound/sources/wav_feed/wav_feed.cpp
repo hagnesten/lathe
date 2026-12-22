@@ -3,7 +3,7 @@
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
 
-bool sound::wav_feed_open ( wav_feed& feed, const os::file& from, stock::text& why ) {
+bool sound::wav_feed_open ( wav_feed& feed, const supply& from, stock::text& why ) {
 
 	uint8_t head [ 12 ] = { };
 	int64_t size = 0;
@@ -141,7 +141,7 @@ bool sound::wav_feed_open ( wav_feed& feed, const os::file& from, stock::text& w
 
 }
 
-bool sound::wav_feed_unpack ( wav_feed& feed, const os::file& from, int64_t block ) {
+bool sound::wav_feed_unpack ( wav_feed& feed, const supply& from, int64_t block ) {
 
 	int64_t got = 0;
 
@@ -166,7 +166,7 @@ bool sound::wav_feed_unpack ( wav_feed& feed, const os::file& from, int64_t bloc
 
 }
 
-int32_t sound::wav_feed_read_packed ( wav_feed& feed, const os::file& from, int64_t frame, float* const* planes, int32_t count ) {
+int32_t sound::wav_feed_read_packed ( wav_feed& feed, const supply& from, int64_t frame, float* const* planes, int32_t count ) {
 
 	int32_t done = 0;
 
@@ -188,7 +188,7 @@ int32_t sound::wav_feed_read_packed ( wav_feed& feed, const os::file& from, int6
 
 }
 
-int32_t sound::wav_feed_read ( wav_feed& feed, const os::file& from, int64_t frame, float* const* planes, int32_t count ) {
+int32_t sound::wav_feed_read ( wav_feed& feed, const supply& from, int64_t frame, float* const* planes, int32_t count ) {
 
 	if ( frame < 0 || frame >= feed.frames || count <= 0 )
 		return 0;

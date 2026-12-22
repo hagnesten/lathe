@@ -3,7 +3,7 @@
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
 
-bool sound::ogg_feed_open ( ogg_feed& feed, const os::file& from, stock::text& why ) {
+bool sound::ogg_feed_open ( ogg_feed& feed, const supply& from, stock::text& why ) {
 
 	uint8_t mark [ 4 ] = { };
 	int64_t got = 0;
@@ -45,7 +45,7 @@ bool sound::ogg_feed_open ( ogg_feed& feed, const os::file& from, stock::text& w
 
 }
 
-int64_t sound::ogg_feed_sync ( ogg_feed& feed, const os::file& from, int64_t start ) {
+int64_t sound::ogg_feed_sync ( ogg_feed& feed, const supply& from, int64_t start ) {
 
 	while ( start >= 0 && start + 4 <= feed.file_size ) {
 
@@ -71,7 +71,7 @@ int64_t sound::ogg_feed_sync ( ogg_feed& feed, const os::file& from, int64_t sta
 
 }
 
-bool sound::ogg_feed_page ( ogg_feed& feed, const os::file& from, int64_t& page_at, int64_t& granule ) {
+bool sound::ogg_feed_page ( ogg_feed& feed, const supply& from, int64_t& page_at, int64_t& granule ) {
 
 	uint8_t head [ OGG_HEADER + 255 ] = { };
 	int64_t got = 0;
@@ -118,7 +118,7 @@ bool sound::ogg_feed_page ( ogg_feed& feed, const os::file& from, int64_t& page_
 
 }
 
-bool sound::ogg_feed_take ( ogg_feed& feed, const os::file& from, int64_t& granule ) {
+bool sound::ogg_feed_take ( ogg_feed& feed, const supply& from, int64_t& granule ) {
 
 	int64_t page_at = 0;
 	int64_t read = -1;
@@ -159,7 +159,7 @@ void sound::ogg_feed_decode ( ogg_feed& feed ) {
 
 }
 
-bool sound::ogg_feed_more ( ogg_feed& feed, const os::file& from ) {
+bool sound::ogg_feed_more ( ogg_feed& feed, const supply& from ) {
 
 	int64_t granule = -1;
 
@@ -191,7 +191,7 @@ bool sound::ogg_feed_more ( ogg_feed& feed, const os::file& from ) {
 
 }
 
-int32_t sound::ogg_feed_read ( ogg_feed& feed, const os::file& from, float* const* planes, int32_t count ) {
+int32_t sound::ogg_feed_read ( ogg_feed& feed, const supply& from, float* const* planes, int32_t count ) {
 
 	int32_t done = 0;
 	int32_t channels = feed.decoder.setup.channels;
@@ -262,7 +262,7 @@ void sound::ogg_feed_rewind ( ogg_feed& feed, int64_t page_at ) {
 
 }
 
-void sound::ogg_feed_seek ( ogg_feed& feed, const os::file& from, int64_t wanted ) {
+void sound::ogg_feed_seek ( ogg_feed& feed, const supply& from, int64_t wanted ) {
 
 	int64_t limit = wanted;
 
@@ -319,7 +319,7 @@ void sound::ogg_feed_seek ( ogg_feed& feed, const os::file& from, int64_t wanted
 
 }
 
-int64_t sound::ogg_feed_find ( ogg_feed& feed, const os::file& from, int64_t frame ) {
+int64_t sound::ogg_feed_find ( ogg_feed& feed, const supply& from, int64_t frame ) {
 
 	int64_t low = 0;
 	int64_t high = feed.file_size;
@@ -377,7 +377,7 @@ int64_t sound::ogg_feed_find ( ogg_feed& feed, const os::file& from, int64_t fra
 
 }
 
-void sound::ogg_feed_tail ( ogg_feed& feed, const os::file& from ) {
+void sound::ogg_feed_tail ( ogg_feed& feed, const supply& from ) {
 
 	int64_t kept = feed.file_at;
 	int64_t page_at = 0;

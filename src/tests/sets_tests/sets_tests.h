@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "sound/sources/sets/sets.h"
+#include "ship/bundle/bundle.h"
 
 #define SETS_TESTS_PICKS 8000
 
@@ -30,6 +31,8 @@ namespace tests {
 	void sets_play_from_an_emitter_with_waits ( check& report );
 
 	void sets_play_at_a_place ( check& report );
+
+	bool sets_packed ( const ship::ship_result& result, const char* path );
 
 	void sets_are_made_and_shipped_with_their_sounds ( check& report );
 

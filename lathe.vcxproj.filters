@@ -607,6 +607,9 @@
     <Filter Include="src\content\packs\mounting">
       <UniqueIdentifier>{40FE8006-8408-60B6-DA0D-60D4F56FAB92}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\packs\ranging">
+      <UniqueIdentifier>{3F6A71DF-0FDF-1715-E743-00C5812D38B4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\packs\reading">
       <UniqueIdentifier>{6E1A4C2F-AE51-7411-883B-634967431672}</UniqueIdentifier>
     </Filter>
@@ -2230,6 +2233,12 @@
     <Filter Include="src\sound\sources\clip">
       <UniqueIdentifier>{261A2602-C09C-85DA-500F-23BB21175214}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\sources\flac_feed">
+      <UniqueIdentifier>{03C12BF4-2D87-E6DE-524B-5947D5795D8F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\sources\mp3_feed">
+      <UniqueIdentifier>{718023DB-A2EA-6C39-AF89-BE12DB8E7137}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\sources\ogg_feed">
       <UniqueIdentifier>{244D85C2-142B-400A-6571-7D7710AF3B99}</UniqueIdentifier>
     </Filter>
@@ -2241,6 +2250,9 @@
     </Filter>
     <Filter Include="src\sound\sources\stream">
       <UniqueIdentifier>{A18EC1F1-C851-EC29-88A0-B96683A3E0D7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\sources\supply">
+      <UniqueIdentifier>{A10987CE-601C-931B-245E-5388EACF9656}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\sources\wav_feed">
       <UniqueIdentifier>{DF5BD196-B2DA-AEB3-F31D-29382F48C1E7}</UniqueIdentifier>
@@ -4464,6 +4476,9 @@
     <ClCompile Include="src\content\packs\mounting\mounting.cpp">
       <Filter>src\content\packs\mounting</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\packs\ranging\ranging.cpp">
+      <Filter>src\content\packs\ranging</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\packs\reading\reading.cpp">
       <Filter>src\content\packs\reading</Filter>
     </ClCompile>
@@ -5778,6 +5793,12 @@
     <ClCompile Include="src\sound\sources\clip\clip.cpp">
       <Filter>src\sound\sources\clip</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\sources\flac_feed\flac_feed.cpp">
+      <Filter>src\sound\sources\flac_feed</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\sources\mp3_feed\mp3_feed.cpp">
+      <Filter>src\sound\sources\mp3_feed</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\sources\ogg_feed\ogg_feed.cpp">
       <Filter>src\sound\sources\ogg_feed</Filter>
     </ClCompile>
@@ -5789,6 +5810,9 @@
     </ClCompile>
     <ClCompile Include="src\sound\sources\stream\stream.cpp">
       <Filter>src\sound\sources\stream</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\sources\supply\supply.cpp">
+      <Filter>src\sound\sources\supply</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\sources\wav_feed\wav_feed.cpp">
       <Filter>src\sound\sources\wav_feed</Filter>
@@ -7865,6 +7889,9 @@
     <ClInclude Include="src\content\packs\mounting\mounting.h">
       <Filter>src\content\packs\mounting</Filter>
     </ClInclude>
+    <ClInclude Include="src\content\packs\ranging\ranging.h">
+      <Filter>src\content\packs\ranging</Filter>
+    </ClInclude>
     <ClInclude Include="src\content\packs\reading\reading.h">
       <Filter>src\content\packs\reading</Filter>
     </ClInclude>
@@ -9257,6 +9284,12 @@
     <ClInclude Include="src\sound\sources\clip\clip.h">
       <Filter>src\sound\sources\clip</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\sources\flac_feed\flac_feed.h">
+      <Filter>src\sound\sources\flac_feed</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\sources\mp3_feed\mp3_feed.h">
+      <Filter>src\sound\sources\mp3_feed</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\sources\ogg_feed\ogg_feed.h">
       <Filter>src\sound\sources\ogg_feed</Filter>
     </ClInclude>
@@ -9268,6 +9301,9 @@
     </ClInclude>
     <ClInclude Include="src\sound\sources\stream\stream.h">
       <Filter>src\sound\sources\stream</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\sources\supply\supply.h">
+      <Filter>src\sound\sources\supply</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\sources\wav_feed\wav_feed.h">
       <Filter>src\sound\sources\wav_feed</Filter>

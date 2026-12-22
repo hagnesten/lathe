@@ -211,6 +211,7 @@ SOURCES = \
 	src/content/naming/naming.cpp \
 	src/content/packs/listing/listing.cpp \
 	src/content/packs/mounting/mounting.cpp \
+	src/content/packs/ranging/ranging.cpp \
 	src/content/packs/reading/reading.cpp \
 	src/content/packs/writing/writing.cpp \
 	src/content/settings/defaults/defaults.cpp \
@@ -675,10 +676,13 @@ SOURCES = \
 	src/sound/mixing/stretches/stretches.cpp \
 	src/sound/mixing/voice/voice.cpp \
 	src/sound/sources/clip/clip.cpp \
+	src/sound/sources/flac_feed/flac_feed.cpp \
+	src/sound/sources/mp3_feed/mp3_feed.cpp \
 	src/sound/sources/ogg_feed/ogg_feed.cpp \
 	src/sound/sources/score/score.cpp \
 	src/sound/sources/sets/sets.cpp \
 	src/sound/sources/stream/stream.cpp \
+	src/sound/sources/supply/supply.cpp \
 	src/sound/sources/wav_feed/wav_feed.cpp \
 	src/sound/spectrum/fourier/fourier.cpp \
 	src/stock/calendar/dates/dates.cpp \
@@ -1372,6 +1376,7 @@ HEADERS = \
 	src/content/naming/naming.h \
 	src/content/packs/listing/listing.h \
 	src/content/packs/mounting/mounting.h \
+	src/content/packs/ranging/ranging.h \
 	src/content/packs/reading/reading.h \
 	src/content/packs/writing/writing.h \
 	src/content/settings/defaults/defaults.h \
@@ -1850,10 +1855,13 @@ HEADERS = \
 	src/sound/mixing/stretches/stretches.h \
 	src/sound/mixing/voice/voice.h \
 	src/sound/sources/clip/clip.h \
+	src/sound/sources/flac_feed/flac_feed.h \
+	src/sound/sources/mp3_feed/mp3_feed.h \
 	src/sound/sources/ogg_feed/ogg_feed.h \
 	src/sound/sources/score/score.h \
 	src/sound/sources/sets/sets.h \
 	src/sound/sources/stream/stream.h \
+	src/sound/sources/supply/supply.h \
 	src/sound/sources/wav_feed/wav_feed.h \
 	src/sound/spectrum/fourier/fourier.h \
 	src/stock/calendar/dates/dates.h \

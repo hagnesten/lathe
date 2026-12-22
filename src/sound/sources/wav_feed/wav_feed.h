@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
-#include "os/files/files/files.h"
+#include "sound/sources/supply/supply.h"
 #include "sound/formats/wav/wav.h"
 #include "sound/formats/packed/packed.h"
 #include "sound/sources/clip/clip.h"
@@ -27,12 +27,12 @@ namespace sound {
 
 	};
 
-	bool wav_feed_open ( wav_feed& feed, const os::file& from, stock::text& why );
+	bool wav_feed_open ( wav_feed& feed, const supply& from, stock::text& why );
 
-	bool wav_feed_unpack ( wav_feed& feed, const os::file& from, int64_t block );
+	bool wav_feed_unpack ( wav_feed& feed, const supply& from, int64_t block );
 
-	int32_t wav_feed_read_packed ( wav_feed& feed, const os::file& from, int64_t frame, float* const* planes, int32_t count );
+	int32_t wav_feed_read_packed ( wav_feed& feed, const supply& from, int64_t frame, float* const* planes, int32_t count );
 
-	int32_t wav_feed_read ( wav_feed& feed, const os::file& from, int64_t frame, float* const* planes, int32_t count );
+	int32_t wav_feed_read ( wav_feed& feed, const supply& from, int64_t frame, float* const* planes, int32_t count );
 
 }

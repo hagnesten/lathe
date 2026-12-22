@@ -2,11 +2,19 @@
 #include "tests/sound_tools/sound_tools.h"
 #include "tests/sound_files_tests/sound_files_tests.h"
 #include "tests/vorbis_data/vorbis_data.h"
+#include "tests/flac_tools/flac_tools.h"
+#include "tests/mp3_tools/mp3_tools.h"
 #include "sound/formats/wav/wav.h"
 #include "sound/formats/ogg/ogg.h"
 #include "sound/formats/vorbis/decoding/decoding.h"
 #include "sound/formats/vorbis/bits/bits.h"
+#include "sound/formats/pressed/pressed.h"
+#include "sound/formats/reading/reading.h"
 #include "sound/mixing/mixer/mixer.h"
+#include "content/packs/mounting/mounting.h"
+#include "content/packs/writing/writing.h"
+#include "play/hearing/hearing.h"
+#include "tests/hearing_tests/hearing_tests.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/time/clock/clock.h"
@@ -389,6 +397,182 @@ void tests::stream_ogg_plays_like_the_whole_file ( check& report ) {
 
 }
 
+void tests::stream_flac_and_mp3_play_like_the_whole_file ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-stream-packed", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::list < int64_t > samples [ 2 ];
+	stock::list < uint8_t > files [ 2 ];
+	flac_plan plan;
+
+	plan.block = 4096;
+	sound_files_waves ( samples, 2, 700000, 16, 9 );
+	flac_build ( plan, samples, 2, files [ 0 ] );
+
+	for ( int32_t i = 0; i < 40; i++ ) {
+
+		stock::list < uint8_t > part;
+		mp3_plan notes;
+
+		notes.reserved = true;
+		notes.notes [ 0 ].line = 20 + i * 11;
+		mp3_build ( notes, part );
+		files [ 1 ].add ( part.data ( ), part.count ( ) );
+
+	}
+
+	for ( int32_t k = 0; k < 2; k++ ) {
+
+		const char* name = k == 0 ? "FLAC" : "MP3";
+		stock::text path = stock::path_join ( root, name );
+		sound::clip whole;
+		sound::stream_source source;
+		stock::text why;
+
+		os::file_replace ( path, files [ k ].data ( ), files [ k ].count ( ) );
+
+		bool fine = sound::reading_clip ( files [ k ].data ( ), files [ k ].count ( ), whole, why ) && sound::stream_open ( source, path, false, 0, why ) && source.held.frames == 0 && stream_drain ( source, whole, 0, whole.frames, false, why );
+
+		report.expect ( fine, stock::writer ( ).add ( name ).add ( " streams as the whole file reads: " ).add ( why ).take ( ).get ( ) );
+		fine = sound::stream_open ( source, path, true, whole.frames - 70001, why ) && stream_drain ( source, whole, whole.frames - 70001, whole.frames, true, why );
+		report.expect ( fine, stock::writer ( ).add ( name ).add ( " starts near the end and loops: " ).add ( why ).take ( ).get ( ) );
+		sound::stream_seek ( source, 300007 );
+		sound::stream_fill ( source );
+		fine = stream_drain ( source, whole, 300007, 20000, false, why );
+		report.expect ( fine, stock::writer ( ).add ( name ).add ( " goes back to a frame: " ).add ( why ).take ( ).get ( ) );
+		sound::stream_close ( source );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::stream_plays_from_a_pack ( check& report ) {
+
+	const char* names [ 3 ] = { "music/long.wav", "music/long.ogg", "music/pressed.wav" };
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-stream-pack", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::text away = stock::path_join ( root, "away" );
+	stock::text pack = stock::path_join ( root, "game.billet" );
+	stock::list < content::billet_source > files;
+	stock::list < uint8_t > bytes;
+	content::billet_report made;
+	sound::clip wave;
+	stock::text why;
+
+	os::folder_create ( stock::path_join ( root, "music" ) );
+	stream_long_wav ( stock::path_join ( root, names [ 0 ] ), wave );
+	stream_long_ogg ( stock::path_join ( root, names [ 1 ] ), STREAM_TESTS_OGG_REPEATS );
+	sound::pressed_write ( wave, bytes );
+	os::file_replace ( stock::path_join ( root, names [ 2 ] ), bytes.data ( ), bytes.count ( ) );
+
+	for ( const char* name : names ) {
+
+		content::billet_source one;
+
+		one.path = stock::text ( name );
+		one.file = stock::path_join ( root, name );
+		files.push ( one );
+
+	}
+
+	if ( !report.expect ( content::billet_write ( pack, files, nullptr, made, why ) && content::mounting_add ( away, pack, why ), why.get ( ) ) )
+		return;
+
+	for ( const char* name : names ) {
+
+		sound::clip whole;
+		sound::stream_source source;
+
+		os::file_load ( stock::path_join ( root, name ), bytes );
+
+		bool fine = sound::reading_clip ( bytes.data ( ), bytes.count ( ), whole, why ) && play::music_open ( source, stock::path_join ( away, name ), false, why );
+
+		report.expect ( fine && stream_drain ( source, whole, 0, whole.frames, false, why ), stock::writer ( ).add ( name ).add ( " streams out of a pack, sample for sample: " ).add ( why ).take ( ).get ( ) );
+		sound::stream_close ( source );
+
+	}
+
+	content::mounting_drop ( away );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::stream_shipped_music_sets_and_scores_play ( check& report ) {
+
+	const char* names [ 4 ] = { "tone.wav", "steps.sounds", "calm.score", "sounds/coin.wav" };
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-stream-ship", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::text away = stock::path_join ( root, "away" );
+	stock::text pack = stock::path_join ( root, "game.billet" );
+	stock::list < content::billet_source > files;
+	stock::list < uint8_t > bytes;
+	stock::list < float > frames;
+	content::billet_report made;
+	play::hearing_state state;
+	sound::clip tone;
+	stock::text why;
+
+	tone.make ( 1, HEARING_RATE, HEARING_RATE * 2 );
+
+	for ( int32_t i = 0; i < tone.frames; i++ )
+		tone.plane ( 0 ) [ i ] = 0.5f;
+
+	sound::wav_write ( tone, sound::wav_kind::FLOAT_32, bytes );
+	os::folder_create ( stock::path_join ( root, "sounds" ) );
+	os::file_replace ( stock::path_join ( root, names [ 0 ] ), bytes.data ( ), bytes.count ( ) );
+	os::file_replace ( stock::path_join ( root, names [ 3 ] ), bytes.data ( ), bytes.count ( ) );
+	hearing_write ( stock::path_join ( root, names [ 1 ] ), "lathe sounds 1\nsound \"tone.wav\"\n" );
+	hearing_write ( stock::path_join ( root, names [ 2 ] ), "lathe score 1\ntempo 120\npart calm \"tone.wav\" bars 1\n" );
+
+	for ( const char* name : names ) {
+
+		content::billet_source one;
+
+		one.path = stock::text ( name );
+		one.file = stock::path_join ( root, name );
+		files.push ( one );
+
+	}
+
+	if ( !report.expect ( content::billet_write ( pack, files, nullptr, made, why ) && content::mounting_add ( away, pack, why ), why.get ( ) ) )
+		return;
+
+	frames.resize ( HEARING_TESTS_FRAMES * 2 );
+
+	for ( int32_t which = 0; which < 4; which++ ) {
+
+		lathe::sound_request one;
+
+		one.act = which == 0 ? lathe::sound_act::MUSIC : which == 2 ? lathe::sound_act::SCORE : lathe::sound_act::PLAY;
+		one.name = which == 3 ? "coin" : names [ which ];
+		state.root = away;
+		play::hearing_start ( state, false );
+
+		bool taken = which % 2 == 0 ? play::hearing_ask ( state, one ) : play::hearing_play ( state, one.name, "", 1.0f, 1.0f );
+
+		state.mixer.mix ( frames.data ( ), HEARING_TESTS_FRAMES );
+		report.expect ( taken, stock::writer ( ).add ( names [ which ] ).add ( " plays from a pack: " ).add ( state.problem ).take ( ).get ( ) );
+		report.close ( frames [ HEARING_TESTS_FRAMES * 2 - 2 ], 0.5 * 0.70710678, 1e-4, "and is heard" );
+		play::hearing_stop ( state );
+
+	}
+
+	content::mounting_drop ( away );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::stream_seeks_and_loops_without_a_seam ( check& report ) {
 
 	stock::text root;
@@ -707,6 +891,9 @@ void tests::stream_tests ( suite& into ) {
 	into.add ( "stream_wav_plays_like_the_whole_file", stream_wav_plays_like_the_whole_file );
 	into.add ( "stream_every_wav_kind_plays_like_the_whole_file", stream_every_wav_kind_plays_like_the_whole_file );
 	into.add ( "stream_ogg_plays_like_the_whole_file", stream_ogg_plays_like_the_whole_file );
+	into.add ( "stream_flac_and_mp3_play_like_the_whole_file", stream_flac_and_mp3_play_like_the_whole_file );
+	into.add ( "stream_plays_from_a_pack", stream_plays_from_a_pack );
+	into.add ( "stream_shipped_music_sets_and_scores_play", stream_shipped_music_sets_and_scores_play );
 	into.add ( "stream_seeks_and_loops_without_a_seam", stream_seeks_and_loops_without_a_seam );
 	into.add ( "stream_fills_while_it_is_read", stream_fills_while_it_is_read );
 	into.add ( "stream_voice_sounds_like_a_clip_voice", stream_voice_sounds_like_a_clip_voice );

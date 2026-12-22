@@ -62,6 +62,12 @@ namespace tests {
 
 	void stream_ogg_plays_like_the_whole_file ( check& report );
 
+	void stream_flac_and_mp3_play_like_the_whole_file ( check& report );
+
+	void stream_plays_from_a_pack ( check& report );
+
+	void stream_shipped_music_sets_and_scores_play ( check& report );
+
 	void stream_seeks_and_loops_without_a_seam ( check& report );
 
 	void stream_fills_while_it_is_read ( check& report );

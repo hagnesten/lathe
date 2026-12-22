@@ -3,15 +3,19 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/threading/atomic/atomic.h"
 #include "stock/strings/text/text.h"
-#include "os/files/files/files.h"
+#include "sound/sources/supply/supply.h"
+#include "sound/sources/clip/clip.h"
 #include "sound/sources/wav_feed/wav_feed.h"
 #include "sound/sources/ogg_feed/ogg_feed.h"
+#include "sound/sources/flac_feed/flac_feed.h"
+#include "sound/sources/mp3_feed/mp3_feed.h"
 #include "sound/blocks/block/block.h"
 
 #define STREAM_CHANNELS_MOST 8
 #define STREAM_RING_FRAMES 65536
 #define STREAM_CHUNK 4096
 #define STREAM_CHUNKS_OPENING 2
+#define STREAM_HELD_MOST 0x10000000
 
 namespace sound {
 
@@ -20,6 +24,9 @@ namespace sound {
 		NONE,
 		WAV,
 		OGG,
+		FLAC,
+		MP3,
+		CLIP,
 		LIVE,
 		BLOCK
 
@@ -28,7 +35,7 @@ namespace sound {
 	struct stream_source {
 
 		stream_kind kind = stream_kind::NONE;
-		os::file file;
+		supply file;
 		int32_t channels = 0;
 		int32_t sample_rate = 0;
 		int64_t frames = 0;
@@ -42,6 +49,9 @@ namespace sound {
 		bool gathering = false;
 		wav_feed wav;
 		ogg_feed ogg;
+		flac_feed flac;
+		mp3_feed mp3;
+		clip held;
 		block_unit code;
 		int32_t glides [ BLOCK_KNOBS_MOST ] = { };
 		stock::atomic < int64_t > written;
@@ -66,6 +76,10 @@ namespace sound {
 	};
 
 	bool stream_open ( stream_source& source, const stock::text& path, bool looping, int64_t start, stock::text& why );
+
+	bool stream_begin ( stream_source& source, bool looping, int64_t start, stock::text& why );
+
+	bool stream_open_held ( stream_source& source, stock::text& why );
 
 	bool stream_open_live ( stream_source& source, int32_t channels, int32_t sample_rate, int32_t lead );
 

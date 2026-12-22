@@ -1,5 +1,5 @@
 #include "play/conductor/conductor.h"
-#include "os/files/files/files.h"
+#include "content/packs/mounting/mounting.h"
 #include "sound/mixing/desk/desk.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -11,7 +11,7 @@ bool play::conductor_load ( conductor& state, const stock::text& path, stock::te
 	stock::list < uint8_t > bytes;
 	sound::score made;
 
-	if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
+	if ( content::mounting_load ( path, bytes ) != os::file_error::NONE ) {
 
 		why = stock::text ( "the file cannot be read" );
 

@@ -1,4 +1,5 @@
 #include "play/music/music.h"
+#include "content/packs/ranging/ranging.h"
 #include "os/threading/address_wait/address_wait.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -37,7 +38,7 @@ play::music_track* play::music_begin ( music_state& state, sound::mixer& mixer, 
 
 	music_track* made = stock::create < music_track > ( stock::memory_tag::SOUND );
 
-	if ( !sound::stream_open ( made->source, path, span.looping, 0, why ) || !music_cut ( made->source, span.seconds, why ) ) {
+	if ( !music_open ( made->source, path, span.looping, why ) || !music_cut ( made->source, span.seconds, why ) ) {
 
 		stock::destroy ( made );
 
@@ -83,6 +84,23 @@ play::music_track* play::music_begin ( music_state& state, sound::mixer& mixer, 
 	os::address_wake_all ( state.wakes );
 
 	return made;
+
+}
+
+bool play::music_open ( sound::stream_source& source, const stock::text& path, bool looping, stock::text& why ) {
+
+	content::mounted_range* packed = content::ranging_open ( path );
+
+	if ( !packed )
+		return sound::stream_open ( source, path, looping, 0, why );
+
+	sound::stream_close ( source );
+	source.file.owner = packed;
+	source.file.reads = content::ranging_read;
+	source.file.drops = content::ranging_drop;
+	content::mounting_size ( path, source.file.length );
+
+	return sound::stream_begin ( source, looping, 0, why );
 
 }
 

@@ -316,6 +316,16 @@ void tests::sets_play_at_a_place ( check& report ) {
 
 }
 
+bool tests::sets_packed ( const ship::ship_result& result, const char* path ) {
+
+	for ( const content::billet_source& one : result.packed )
+		if ( one.path == path )
+			return true;
+
+	return false;
+
+}
+
 void tests::sets_are_made_and_shipped_with_their_sounds ( check& report ) {
 
 	const char* sounds [ 4 ] = { "step_1.wav", "step_2.wav", "splash.wav", "coin.wav" };
@@ -346,11 +356,11 @@ void tests::sets_are_made_and_shipped_with_their_sounds ( check& report ) {
 	hearing_write ( stock::path_join ( made.root, "game.score" ), "lathe score 1\n" );
 	os::folder_create ( asked.out );
 	report.expect ( ship::ship_files ( asked, stock::text ( "sound_3d clip \"steps.sounds\"\n" ), result ), result.problem.get ( ) );
-	report.expect ( os::file_exists ( stock::path_join ( asked.out, "steps.sounds" ) ) && os::file_exists ( stock::path_join ( asked.out, "step_2.wav" ) ) && os::file_exists ( stock::path_join ( asked.out, "splash.wav" ) ), "a scene that names the set ships its sounds with it" );
-	report.expect ( os::file_exists ( stock::path_join ( asked.out, "coin.wav" ) ) && os::file_exists ( stock::path_join ( asked.out, "game.score" ) ), "and sounds that only game code plays ship too" );
+	report.expect ( sets_packed ( result, "steps.sounds" ) && sets_packed ( result, "step_2.wav" ) && sets_packed ( result, "splash.wav" ), "a scene that names the set ships its sounds with it" );
+	report.expect ( sets_packed ( result, "coin.wav" ) && sets_packed ( result, "game.score" ), "and sounds that only game code plays ship too" );
 	result = ship::ship_result ( );
 	ship::ship_files ( asked, stock::text ( ), result );
-	report.same ( result.files.count ( ), 6, "shipping into a folder inside the game does not ship what was shipped before" );
+	report.same ( result.packed.count ( ), 6, "shipping into a folder inside the game does not ship what was shipped before" );
 	mixing_bench_close ( made );
 
 }

@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
-#include "os/files/files/files.h"
+#include "sound/sources/supply/supply.h"
 #include "sound/formats/ogg/ogg.h"
 #include "sound/formats/vorbis/decoding/decoding.h"
 
@@ -35,27 +35,27 @@ namespace sound {
 
 	};
 
-	bool ogg_feed_open ( ogg_feed& feed, const os::file& from, stock::text& why );
+	bool ogg_feed_open ( ogg_feed& feed, const supply& from, stock::text& why );
 
-	int64_t ogg_feed_sync ( ogg_feed& feed, const os::file& from, int64_t start );
+	int64_t ogg_feed_sync ( ogg_feed& feed, const supply& from, int64_t start );
 
-	bool ogg_feed_page ( ogg_feed& feed, const os::file& from, int64_t& page_at, int64_t& granule );
+	bool ogg_feed_page ( ogg_feed& feed, const supply& from, int64_t& page_at, int64_t& granule );
 
-	bool ogg_feed_take ( ogg_feed& feed, const os::file& from, int64_t& granule );
+	bool ogg_feed_take ( ogg_feed& feed, const supply& from, int64_t& granule );
 
 	void ogg_feed_decode ( ogg_feed& feed );
 
-	bool ogg_feed_more ( ogg_feed& feed, const os::file& from );
+	bool ogg_feed_more ( ogg_feed& feed, const supply& from );
 
-	int32_t ogg_feed_read ( ogg_feed& feed, const os::file& from, float* const* planes, int32_t count );
+	int32_t ogg_feed_read ( ogg_feed& feed, const supply& from, float* const* planes, int32_t count );
 
 	void ogg_feed_rewind ( ogg_feed& feed, int64_t page_at );
 
-	void ogg_feed_seek ( ogg_feed& feed, const os::file& from, int64_t wanted );
+	void ogg_feed_seek ( ogg_feed& feed, const supply& from, int64_t wanted );
 
-	int64_t ogg_feed_find ( ogg_feed& feed, const os::file& from, int64_t frame );
+	int64_t ogg_feed_find ( ogg_feed& feed, const supply& from, int64_t frame );
 
-	void ogg_feed_tail ( ogg_feed& feed, const os::file& from );
+	void ogg_feed_tail ( ogg_feed& feed, const supply& from );
 
 	void ogg_feed_compact ( ogg_feed& feed );
 

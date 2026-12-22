@@ -1,6 +1,5 @@
 #include "content/packs/reading/reading.h"
 #include "stock/codecs/hashing/hashing.h"
-#include "stock/codecs/pressing/pressing.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -102,6 +101,25 @@ const uint8_t* content::billet_block_at ( const billet& in, const billet_block& 
 
 }
 
+bool content::billet_block_read ( const billet& in, const billet_block& wanted, uint8_t* to, stock::press_room& room ) {
+
+	uint32_t packed = 0;
+	uint64_t second = 0;
+	const uint8_t* bytes = billet_block_at ( in, wanted, packed );
+	int32_t raw = static_cast < int32_t > ( wanted.raw );
+
+	if ( !bytes )
+		return false;
+
+	if ( packed == wanted.raw )
+		stock::bytes_copy ( to, bytes, raw );
+	else if ( !stock::unpress_block ( bytes, static_cast < int32_t > ( packed ), to, raw, room ) )
+		return false;
+
+	return billet_hash ( to, raw, second ) == wanted.first && second == wanted.second;
+
+}
+
 bool content::billet_load ( const billet& from, const billet_entry& entry, stock::list < uint8_t >& out ) {
 
 	stock::list < stock::press_room > room;
@@ -113,25 +131,10 @@ bool content::billet_load ( const billet& from, const billet_entry& entry, stock
 
 	for ( int32_t i = entry.first; i < entry.first + entry.count; i++ ) {
 
-		const billet_block& block = from.list.blocks [ i ];
-		uint32_t packed = 0;
-		uint64_t second = 0;
-		const uint8_t* bytes = billet_block_at ( from, block, packed );
-		uint8_t* to = out.data ( ) + made;
-		int32_t raw = static_cast < int32_t > ( block.raw );
-
-		if ( !bytes )
+		if ( !billet_block_read ( from, from.list.blocks [ i ], out.data ( ) + made, room [ 0 ] ) )
 			return false;
 
-		if ( packed == block.raw )
-			stock::bytes_copy ( to, bytes, raw );
-		else if ( !stock::unpress_block ( bytes, static_cast < int32_t > ( packed ), to, raw, room [ 0 ] ) )
-			return false;
-
-		if ( billet_hash ( to, raw, second ) != block.first || second != block.second )
-			return false;
-
-		made += raw;
+		made += static_cast < int32_t > ( from.list.blocks [ i ].raw );
 
 	}
 
