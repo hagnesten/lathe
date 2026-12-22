@@ -304,6 +304,10 @@ SOURCES = \
 	src/image/bmp/bmp.cpp \
 	src/image/convert/convert.cpp \
 	src/image/decoding/decoding.cpp \
+	src/image/exr/piz/piz.cpp \
+	src/image/exr/reading/reading.cpp \
+	src/image/exr/unpacking/unpacking.cpp \
+	src/image/gif/gif.cpp \
 	src/image/hdr/hdr.cpp \
 	src/image/jpeg/jpeg.cpp \
 	src/image/palette/palette.cpp \
@@ -314,6 +318,13 @@ SOURCES = \
 	src/image/resize/resize.cpp \
 	src/image/tga/tga.cpp \
 	src/image/transfer/transfer.cpp \
+	src/image/webp/guessing/guessing.cpp \
+	src/image/webp/lossless/lossless.cpp \
+	src/image/webp/lossy/lossy.cpp \
+	src/image/webp/reading/reading.cpp \
+	src/image/webp/softening/softening.cpp \
+	src/image/webp/tables/tables.cpp \
+	src/image/webp/transforms/transforms.cpp \
 	src/input/actions/actions.cpp \
 	src/input/devices/devices.cpp \
 	src/input/maps/maps.cpp \
@@ -713,6 +724,8 @@ SOURCES = \
 	src/tests/editing_tests/editing_tests.cpp \
 	src/tests/effects_tests/effects_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
+	src/tests/exr_tests/exr_tests.cpp \
+	src/tests/exr_tools/exr_tools.cpp \
 	src/tests/fbx_tests/fbx_tests.cpp \
 	src/tests/fbx_tools/fbx_tools.cpp \
 	src/tests/feeding_tests/feeding_tests.cpp \
@@ -728,6 +741,7 @@ SOURCES = \
 	src/tests/function_name_tests/function_name_tests.cpp \
 	src/tests/generator_tests/generator_tests.cpp \
 	src/tests/gestures_tests/gestures_tests.cpp \
+	src/tests/gif_tests/gif_tests.cpp \
 	src/tests/glean_tests/glean_tests.cpp \
 	src/tests/global_tests/global_tests.cpp \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.cpp \
@@ -909,6 +923,8 @@ SOURCES = \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
 	src/tests/watching_tests/watching_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
+	src/tests/webp_tests/webp_tests.cpp \
+	src/tests/webp_tools/webp_tools.cpp \
 	src/tests/wide_tests/wide_tests.cpp \
 	src/tests/window_icon_tests/window_icon_tests.cpp \
 	src/tests/window_input_tests/window_input_tests.cpp \
@@ -1350,6 +1366,10 @@ HEADERS = \
 	src/image/convert/convert.h \
 	src/image/curves/curves.h \
 	src/image/decoding/decoding.h \
+	src/image/exr/piz/piz.h \
+	src/image/exr/reading/reading.h \
+	src/image/exr/unpacking/unpacking.h \
+	src/image/gif/gif.h \
 	src/image/hdr/hdr.h \
 	src/image/jpeg/jpeg.h \
 	src/image/output/output.h \
@@ -1361,6 +1381,13 @@ HEADERS = \
 	src/image/resize/resize.h \
 	src/image/tga/tga.h \
 	src/image/transfer/transfer.h \
+	src/image/webp/guessing/guessing.h \
+	src/image/webp/lossless/lossless.h \
+	src/image/webp/lossy/lossy.h \
+	src/image/webp/reading/reading.h \
+	src/image/webp/softening/softening.h \
+	src/image/webp/tables/tables.h \
+	src/image/webp/transforms/transforms.h \
 	src/input/actions/actions.h \
 	src/input/devices/devices.h \
 	src/input/maps/maps.h \
@@ -1778,6 +1805,8 @@ HEADERS = \
 	src/tests/editing_tests/editing_tests.h \
 	src/tests/effects_tests/effects_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
+	src/tests/exr_tests/exr_tests.h \
+	src/tests/exr_tools/exr_tools.h \
 	src/tests/fbx_tests/fbx_tests.h \
 	src/tests/fbx_tools/fbx_tools.h \
 	src/tests/feeding_tests/feeding_tests.h \
@@ -1793,6 +1822,7 @@ HEADERS = \
 	src/tests/function_name_tests/function_name_tests.h \
 	src/tests/generator_tests/generator_tests.h \
 	src/tests/gestures_tests/gestures_tests.h \
+	src/tests/gif_tests/gif_tests.h \
 	src/tests/glean_tests/glean_tests.h \
 	src/tests/global_tests/global_tests.h \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.h \
@@ -1975,6 +2005,8 @@ HEADERS = \
 	src/tests/vorbis_tests/vorbis_tests.h \
 	src/tests/watching_tests/watching_tests.h \
 	src/tests/wav_tests/wav_tests.h \
+	src/tests/webp_tests/webp_tests.h \
+	src/tests/webp_tools/webp_tools.h \
 	src/tests/wide_tests/wide_tests.h \
 	src/tests/window_icon_tests/window_icon_tests.h \
 	src/tests/window_input_tests/window_input_tests.h \

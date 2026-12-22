@@ -12,6 +12,28 @@ The picture above is a new project with four files made for this page in its `ar
 
 Arithmetic-coded, lossless and 12-bit files are refused, and so is a file that ends early, so a file still being saved does not replace the picture on screen.
 
+## GIF
+
+A `.gif` is read whole: every frame with its own time, its place on the canvas, its palette or the shared one, interlaced rows, the clear color, and what happens to a frame when its time is up (left, cleared or put back). It becomes a sheet with one clip named `all`, the way an Aseprite file does ([the sheet](#the-sheet)), so double clicking it in the Content view makes an animated sprite, and `entity_create_sheet`, `sheet_clips` and `flipbook_clip` take it. A frame said to last less than 20 ms lasts 100 ms, as in web browsers.
+
+## WebP
+
+`.webp` files are read lossy and lossless, with alpha stored either way. `entity_create_sheet` makes an animated one a sheet with one clip named `all`, as it does a GIF, with its frames laid over each other or replacing what is under them, as the file says. Color profiles and camera tags in the file are not used.
+
+## HDR and OpenEXR
+
+Radiance `.hdr` and OpenEXR `.exr` files hold light rather than screen colors, and a sky keeps their full range. Where a picture is drawn as screen colors, on a sprite or as a thumbnail, light is turned to sRGB and anything above 1 is cut to white.
+
+| Part of an EXR | Read |
+| --- | --- |
+| Storage | Scan lines and tiles, one part or several; the first part that is not deep |
+| Numbers | 16-bit half, 32-bit float and 32-bit whole numbers |
+| Packing | None, RLE, ZIPS, ZIP, PIZ, PXR24, B44 and B44A |
+| Channels | R, G, B and A, or Y and A. With none of these at the top level, the first layer that has them. Otherwise the first channel, as gray |
+| Windows | The picture is the display window: a wider render is cut to it, and a smaller one is clear around its edges |
+
+Deep parts, DWA and HTJ2K packing, B44 channels marked logarithmic and color stored at a lower resolution than luminance are not read. Of a tiled file with smaller levels, the full size is read.
+
 ## Aseprite
 
 `.ase` and `.aseprite` files are pictures. Anything that takes a picture, a `sprite_2d`, a `tile_map_2d`, a `sprite_3d` or particles, can name one, and the Content view shows it as a tile like a PNG.
@@ -65,7 +87,7 @@ Shipping ships the file before the `#`.
 
 ### In the editor
 
-Double click an Aseprite file in the Content view to make an animated sprite from it.
+Double click an Aseprite or GIF file in the Content view to make an animated sprite from it.
 
 | Action | Does |
 | --- | --- |

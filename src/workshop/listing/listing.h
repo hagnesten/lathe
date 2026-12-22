@@ -5,7 +5,6 @@
 #include "stock/strings/text/text.h"
 
 #define LISTING_KINDS 14
-#define LISTING_ENDINGS 30
 
 namespace workshop {
 
@@ -25,6 +24,13 @@ namespace workshop {
 		OTHER,
 		MODEL,
 		MAP
+
+	};
+
+	struct listing_ending {
+
+		const char* ending = nullptr;
+		listing_kind kind = listing_kind::OTHER;
 
 	};
 

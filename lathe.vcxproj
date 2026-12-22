@@ -298,6 +298,10 @@
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
     <ClCompile Include="src\image\decoding\decoding.cpp" />
+    <ClCompile Include="src\image\exr\piz\piz.cpp" />
+    <ClCompile Include="src\image\exr\reading\reading.cpp" />
+    <ClCompile Include="src\image\exr\unpacking\unpacking.cpp" />
+    <ClCompile Include="src\image\gif\gif.cpp" />
     <ClCompile Include="src\image\hdr\hdr.cpp" />
     <ClCompile Include="src\image\jpeg\jpeg.cpp" />
     <ClCompile Include="src\image\palette\palette.cpp" />
@@ -308,6 +312,13 @@
     <ClCompile Include="src\image\resize\resize.cpp" />
     <ClCompile Include="src\image\tga\tga.cpp" />
     <ClCompile Include="src\image\transfer\transfer.cpp" />
+    <ClCompile Include="src\image\webp\guessing\guessing.cpp" />
+    <ClCompile Include="src\image\webp\lossless\lossless.cpp" />
+    <ClCompile Include="src\image\webp\lossy\lossy.cpp" />
+    <ClCompile Include="src\image\webp\reading\reading.cpp" />
+    <ClCompile Include="src\image\webp\softening\softening.cpp" />
+    <ClCompile Include="src\image\webp\tables\tables.cpp" />
+    <ClCompile Include="src\image\webp\transforms\transforms.cpp" />
     <ClCompile Include="src\input\actions\actions.cpp" />
     <ClCompile Include="src\input\devices\devices.cpp" />
     <ClCompile Include="src\input\maps\maps.cpp" />
@@ -681,6 +692,8 @@
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp" />
     <ClCompile Include="src\tests\effects_tests\effects_tests.cpp" />
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp" />
+    <ClCompile Include="src\tests\exr_tests\exr_tests.cpp" />
+    <ClCompile Include="src\tests\exr_tools\exr_tools.cpp" />
     <ClCompile Include="src\tests\fbx_tests\fbx_tests.cpp" />
     <ClCompile Include="src\tests\fbx_tools\fbx_tools.cpp" />
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp" />
@@ -696,6 +709,7 @@
     <ClCompile Include="src\tests\function_name_tests\function_name_tests.cpp" />
     <ClCompile Include="src\tests\generator_tests\generator_tests.cpp" />
     <ClCompile Include="src\tests\gestures_tests\gestures_tests.cpp" />
+    <ClCompile Include="src\tests\gif_tests\gif_tests.cpp" />
     <ClCompile Include="src\tests\glean_tests\glean_tests.cpp" />
     <ClCompile Include="src\tests\global_tests\global_tests.cpp" />
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp" />
@@ -877,6 +891,8 @@
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
     <ClCompile Include="src\tests\watching_tests\watching_tests.cpp" />
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp" />
+    <ClCompile Include="src\tests\webp_tests\webp_tests.cpp" />
+    <ClCompile Include="src\tests\webp_tools\webp_tools.cpp" />
     <ClCompile Include="src\tests\wide_tests\wide_tests.cpp" />
     <ClCompile Include="src\tests\window_icon_tests\window_icon_tests.cpp" />
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
@@ -1318,6 +1334,10 @@
     <ClInclude Include="src\image\convert\convert.h" />
     <ClInclude Include="src\image\curves\curves.h" />
     <ClInclude Include="src\image\decoding\decoding.h" />
+    <ClInclude Include="src\image\exr\piz\piz.h" />
+    <ClInclude Include="src\image\exr\reading\reading.h" />
+    <ClInclude Include="src\image\exr\unpacking\unpacking.h" />
+    <ClInclude Include="src\image\gif\gif.h" />
     <ClInclude Include="src\image\hdr\hdr.h" />
     <ClInclude Include="src\image\jpeg\jpeg.h" />
     <ClInclude Include="src\image\output\output.h" />
@@ -1329,6 +1349,13 @@
     <ClInclude Include="src\image\resize\resize.h" />
     <ClInclude Include="src\image\tga\tga.h" />
     <ClInclude Include="src\image\transfer\transfer.h" />
+    <ClInclude Include="src\image\webp\guessing\guessing.h" />
+    <ClInclude Include="src\image\webp\lossless\lossless.h" />
+    <ClInclude Include="src\image\webp\lossy\lossy.h" />
+    <ClInclude Include="src\image\webp\reading\reading.h" />
+    <ClInclude Include="src\image\webp\softening\softening.h" />
+    <ClInclude Include="src\image\webp\tables\tables.h" />
+    <ClInclude Include="src\image\webp\transforms\transforms.h" />
     <ClInclude Include="src\input\actions\actions.h" />
     <ClInclude Include="src\input\devices\devices.h" />
     <ClInclude Include="src\input\maps\maps.h" />
@@ -1732,6 +1759,8 @@
     <ClInclude Include="src\tests\editing_tests\editing_tests.h" />
     <ClInclude Include="src\tests\effects_tests\effects_tests.h" />
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h" />
+    <ClInclude Include="src\tests\exr_tests\exr_tests.h" />
+    <ClInclude Include="src\tests\exr_tools\exr_tools.h" />
     <ClInclude Include="src\tests\fbx_tests\fbx_tests.h" />
     <ClInclude Include="src\tests\fbx_tools\fbx_tools.h" />
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h" />
@@ -1747,6 +1776,7 @@
     <ClInclude Include="src\tests\function_name_tests\function_name_tests.h" />
     <ClInclude Include="src\tests\generator_tests\generator_tests.h" />
     <ClInclude Include="src\tests\gestures_tests\gestures_tests.h" />
+    <ClInclude Include="src\tests\gif_tests\gif_tests.h" />
     <ClInclude Include="src\tests\glean_tests\glean_tests.h" />
     <ClInclude Include="src\tests\global_tests\global_tests.h" />
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h" />
@@ -1929,6 +1959,8 @@
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />
     <ClInclude Include="src\tests\watching_tests\watching_tests.h" />
     <ClInclude Include="src\tests\wav_tests\wav_tests.h" />
+    <ClInclude Include="src\tests\webp_tests\webp_tests.h" />
+    <ClInclude Include="src\tests\webp_tools\webp_tools.h" />
     <ClInclude Include="src\tests\wide_tests\wide_tests.h" />
     <ClInclude Include="src\tests\window_icon_tests\window_icon_tests.h" />
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />

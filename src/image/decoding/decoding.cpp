@@ -1,6 +1,10 @@
 #include "image/decoding/decoding.h"
 #include "image/aseprite/reading/reading.h"
 #include "image/aseprite/sheet/sheet.h"
+#include "image/exr/reading/reading.h"
+#include "image/gif/gif.h"
+#include "image/hdr/hdr.h"
+#include "image/webp/reading/reading.h"
 #include "image/psd/pixels/pixels.h"
 #include "image/png/png.h"
 #include "image/jpeg/jpeg.h"
@@ -33,6 +37,15 @@ image::decoding_kind image::decoding_sniff ( const uint8_t* bytes, int64_t size 
 
 	if ( aseprite_is ( bytes, size ) )
 		return decoding_kind::ASEPRITE;
+
+	if ( gif_is ( bytes, size ) )
+		return decoding_kind::GIF;
+
+	if ( exr_is ( bytes, size ) )
+		return decoding_kind::EXR;
+
+	if ( webp_is ( bytes, size ) )
+		return decoding_kind::WEBP;
 
 	return decoding_kind::UNKNOWN;
 
@@ -113,9 +126,9 @@ bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part
 	decoding_kind kind = decoding_sniff ( bytes, size );
 	bool fine = false;
 
-	if ( kind == decoding_kind::ASEPRITE ) {
+	if ( kind == decoding_kind::ASEPRITE || kind == decoding_kind::GIF || webp_moves ( bytes, size ) ) {
 
-		fine = decoding_aseprite ( bytes, size, asked, out, why );
+		fine = decoding_sheet ( bytes, size, asked, out, why );
 
 	} else if ( kind == decoding_kind::PSD ) {
 
@@ -160,11 +173,23 @@ bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part
 
 }
 
-bool image::decoding_aseprite ( const uint8_t* bytes, int64_t size, const decoding_part& part, picture& out, stock::text& why ) {
+bool image::decoding_frames ( const uint8_t* bytes, int64_t size, aseprite_file& out, stock::text& why ) {
+
+	if ( gif_is ( bytes, size ) )
+		return gif_read ( bytes, size, out, why );
+
+	if ( webp_is ( bytes, size ) )
+		return webp_frames ( bytes, size, out, why );
+
+	return aseprite_read ( bytes, size, out, why );
+
+}
+
+bool image::decoding_sheet ( const uint8_t* bytes, int64_t size, const decoding_part& part, picture& out, stock::text& why ) {
 
 	aseprite_file file;
 
-	if ( !aseprite_read ( bytes, size, file, why ) )
+	if ( !decoding_frames ( bytes, size, file, why ) )
 		return false;
 
 	int32_t only = -1;
@@ -199,16 +224,12 @@ bool image::decoding_aseprite ( const uint8_t* bytes, int64_t size, const decodi
 
 bool image::decoding_plain ( const uint8_t* bytes, int64_t size, picture& out, stock::text& why ) {
 
-	status read = png_read ( bytes, size, out );
+	const decoding_reader readers [ ] = { png_read, jpeg_read, webp_read, hdr_read, exr_read, bmp_read, tga_read };
+	status read = status::NOT_THIS_FORMAT;
 
-	if ( read == status::NOT_THIS_FORMAT )
-		read = jpeg_read ( bytes, size, out );
-
-	if ( read == status::NOT_THIS_FORMAT )
-		read = tga_read ( bytes, size, out );
-
-	if ( read == status::NOT_THIS_FORMAT )
-		read = bmp_read ( bytes, size, out );
+	for ( decoding_reader one : readers )
+		if ( read == status::NOT_THIS_FORMAT )
+			read = one ( bytes, size, out );
 
 	if ( read == status::OK && !out.empty ( ) )
 		return true;

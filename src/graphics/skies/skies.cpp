@@ -9,11 +9,7 @@
 #include "stock/math/vectors/vectors.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/trigonometry/trigonometry.h"
-#include "image/png/png.h"
-#include "image/jpeg/jpeg.h"
-#include "image/tga/tga.h"
-#include "image/bmp/bmp.h"
-#include "image/hdr/hdr.h"
+#include "image/decoding/decoding.h"
 #include "os/files/files/files.h"
 #include "stock/math/half/half.h"
 #include "stock/strings/writer/writer.h"
@@ -287,10 +283,10 @@ bool graphics::skies_load ( mesh_drawer& drawer, gpu::commands list, stock::name
 
 	}
 
-	bool decoded = image::hdr_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::png_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::jpeg_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::tga_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::bmp_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK;
+	stock::text why;
 	stock::list < image::picture > levels;
 
-	if ( !decoded || !image::convert ( read, image::layout::RGBA32F, plain ) || !image::recode ( plain, false ) || !image::mip_chain ( plain, image::filter::BOX, levels ) || levels.empty ( ) ) {
+	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, read, why ) || !image::convert ( read, image::layout::RGBA32F, plain ) || !image::recode ( plain, false ) || !image::mip_chain ( plain, image::filter::BOX, levels ) || levels.empty ( ) ) {
 
 		drawer.sky_problem = stock::text ( stock::writer ( ).add ( "the sky picture " ).add ( path.get ( ) ).add ( " is not a picture Lathe reads" ).get ( ) );
 

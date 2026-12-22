@@ -4,8 +4,16 @@
 
 content::asset_kind content::kinds_of ( const stock::text& path ) {
 
-	const char* endings [ KINDS_ENDINGS ] = { "png", "jpg", "jpeg", "tga", "bmp", "hdr", "ase", "aseprite", "psd", "psb", "gltf", "glb", "obj", "fbx", "wav", "ogg", "ttf", "otf", "ttc", "tmx", "tmj", "tsx", "tsj", "ldtk", "ldtkl", "asset" };
-	asset_kind kinds [ KINDS_ENDINGS ] = { asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::MODEL, asset_kind::MODEL, asset_kind::MODEL, asset_kind::MODEL, asset_kind::SOUND, asset_kind::SOUND, asset_kind::FONT, asset_kind::FONT, asset_kind::FONT, asset_kind::MAP, asset_kind::MAP, asset_kind::MAP, asset_kind::MAP, asset_kind::MAP, asset_kind::MAP, asset_kind::NONE };
+	const kind_ending endings [ ] = {
+
+		{ "png", asset_kind::PICTURE }, { "jpg", asset_kind::PICTURE }, { "jpeg", asset_kind::PICTURE }, { "tga", asset_kind::PICTURE }, { "bmp", asset_kind::PICTURE }, { "hdr", asset_kind::PICTURE }, { "exr", asset_kind::PICTURE }, { "webp", asset_kind::PICTURE }, { "gif", asset_kind::PICTURE },
+		{ "ase", asset_kind::PICTURE }, { "aseprite", asset_kind::PICTURE }, { "psd", asset_kind::PICTURE }, { "psb", asset_kind::PICTURE },
+		{ "gltf", asset_kind::MODEL }, { "glb", asset_kind::MODEL }, { "obj", asset_kind::MODEL }, { "fbx", asset_kind::MODEL },
+		{ "wav", asset_kind::SOUND }, { "ogg", asset_kind::SOUND },
+		{ "ttf", asset_kind::FONT }, { "otf", asset_kind::FONT }, { "ttc", asset_kind::FONT },
+		{ "tmx", asset_kind::MAP }, { "tmj", asset_kind::MAP }, { "tsx", asset_kind::MAP }, { "tsj", asset_kind::MAP }, { "ldtk", asset_kind::MAP }, { "ldtkl", asset_kind::MAP }
+
+	};
 	stock::text file;
 	stock::text part;
 
@@ -13,12 +21,9 @@ content::asset_kind content::kinds_of ( const stock::text& path ) {
 
 	stock::text ending = stock::path_extension ( file );
 
-	if ( ending.empty ( ) )
-		return asset_kind::NONE;
-
-	for ( int32_t i = 0; i < KINDS_ENDINGS; i++ )
-		if ( stock::equal_folded ( ending.get ( ), endings [ i ] ) )
-			return kinds [ i ];
+	for ( const kind_ending& one : endings )
+		if ( stock::equal_folded ( ending.get ( ), one.ending ) )
+			return one.kind;
 
 	return asset_kind::NONE;
 

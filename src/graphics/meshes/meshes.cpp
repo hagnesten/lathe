@@ -14,10 +14,7 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/strings/paths/paths.h"
 #include "models/loading/loading.h"
-#include "image/png/png.h"
-#include "image/jpeg/jpeg.h"
-#include "image/tga/tga.h"
-#include "image/bmp/bmp.h"
+#include "image/decoding/decoding.h"
 #include "os/files/files/files.h"
 #include "stock/strings/writer/writer.h"
 #include "image/convert/convert.h"
@@ -1180,14 +1177,13 @@ gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list,
 
 	image::picture read;
 	image::picture plain;
+	stock::text why;
 	gpu::texture made;
 
 	if ( image.bytes.empty ( ) )
 		return made;
 
-	bool fine = image::png_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK || image::jpeg_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK || image::tga_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK || image::bmp_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK;
-
-	if ( !fine || read.empty ( ) || !image::convert ( read, image::layout::RGBA8, plain ) )
+	if ( !image::decoding_read ( image.bytes.data ( ), image.bytes.count ( ), nullptr, read, why ) || !image::convert_for_file ( read, image::layout::RGBA8, plain ) )
 		return made;
 
 	if ( !shown )

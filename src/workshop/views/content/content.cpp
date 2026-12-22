@@ -218,7 +218,7 @@ stock::text workshop::views_content_opener ( const stock::text& path ) {
 	if ( kind == listing_kind::MODEL )
 		return stock::text ( "entity_create_model path=" );
 
-	if ( path.ends ( ".ase" ) || path.ends ( ".aseprite" ) )
+	if ( path.ends ( ".ase" ) || path.ends ( ".aseprite" ) || path.ends ( ".gif" ) )
 		return stock::text ( "entity_create_sheet path=" );
 
 	if ( path.ends ( ".psd" ) || path.ends ( ".psb" ) )

@@ -1,4 +1,5 @@
 #include "workshop/listing/listing.h"
+#include "content/kinds/kinds.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -47,14 +48,35 @@ workshop::listing_kind workshop::listing_kind_of ( const stock::text& name, bool
 	if ( folder )
 		return listing_kind::FOLDER;
 
-	const char* endings [ LISTING_ENDINGS ] = { ".project", ".scene", ".cpp", ".h", ".png", ".tga", ".wav", ".ogg", ".actions", ".replay", ".workspace", ".game", ".pattern", ".shade", ".bmp", ".jpg", ".gltf", ".glb", ".obj", ".fbx", ".ase", ".aseprite", ".psd", ".psb", ".tmx", ".tmj", ".tsx", ".tsj", ".ldtk", ".steps" };
-	listing_kind kinds [ LISTING_ENDINGS ] = { listing_kind::PROJECT, listing_kind::SCENE, listing_kind::CODE, listing_kind::CODE, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::SOUND, listing_kind::SOUND, listing_kind::ACTIONS, listing_kind::REPLAY, listing_kind::WORKSPACE, listing_kind::GAME, listing_kind::PATTERN, listing_kind::CODE, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::MODEL, listing_kind::MODEL, listing_kind::MODEL, listing_kind::MODEL, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::MAP, listing_kind::MAP, listing_kind::MAP, listing_kind::MAP, listing_kind::MAP, listing_kind::CODE };
+	const listing_ending endings [ ] = {
 
-	for ( int32_t i = 0; i < LISTING_ENDINGS; i++ )
-		if ( name.ends ( endings [ i ] ) )
-			return kinds [ i ];
+		{ ".project", listing_kind::PROJECT }, { ".scene", listing_kind::SCENE }, { ".cpp", listing_kind::CODE }, { ".h", listing_kind::CODE }, { ".shade", listing_kind::CODE }, { ".steps", listing_kind::CODE },
+		{ ".actions", listing_kind::ACTIONS }, { ".replay", listing_kind::REPLAY }, { ".workspace", listing_kind::WORKSPACE }, { ".game", listing_kind::GAME }, { ".pattern", listing_kind::PATTERN }
 
-	return listing_kind::OTHER;
+	};
+
+	for ( const listing_ending& one : endings )
+		if ( name.ends ( one.ending ) )
+			return one.kind;
+
+	switch ( content::kinds_of ( name ) ) {
+
+		case content::asset_kind::PICTURE:
+			return listing_kind::PICTURE;
+
+		case content::asset_kind::MODEL:
+			return listing_kind::MODEL;
+
+		case content::asset_kind::SOUND:
+			return listing_kind::SOUND;
+
+		case content::asset_kind::MAP:
+			return listing_kind::MAP;
+
+		default:
+			return listing_kind::OTHER;
+
+	}
 
 }
 

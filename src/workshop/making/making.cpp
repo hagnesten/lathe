@@ -47,7 +47,7 @@ void workshop::making_register ( action_registry& registry ) {
 	actions_register ( registry, made, why );
 
 	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A PNG, JPEG, TGA or BMP picture in the game's folder, relative to it", true, nullptr ) );
+	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A picture in the game's folder, relative to it", true, nullptr ) );
 	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
 	made.name = stock::text ( "entity_create_sprite" );
 	made.title = stock::text ( "Create sprite from picture" );

@@ -4,7 +4,6 @@
 #include "stock/strings/text/text.h"
 
 #define KINDS_COUNT 6
-#define KINDS_ENDINGS 26
 
 namespace content {
 
@@ -16,6 +15,13 @@ namespace content {
 		SOUND,
 		FONT,
 		MAP
+
+	};
+
+	struct kind_ending {
+
+		const char* ending = nullptr;
+		asset_kind kind = asset_kind::NONE;
 
 	};
 

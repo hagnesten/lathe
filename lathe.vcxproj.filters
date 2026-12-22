@@ -946,6 +946,21 @@
     <Filter Include="src\image\decoding">
       <UniqueIdentifier>{6D5B0B59-50E3-F488-F918-32C81F3B0467}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\exr">
+      <UniqueIdentifier>{E560E686-0EDA-9EBB-71C5-101F88405BDE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\exr\piz">
+      <UniqueIdentifier>{232DB766-30EF-8C05-1F1C-3D9AE8791B64}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\exr\reading">
+      <UniqueIdentifier>{F0C0EA56-08C6-22B6-32B9-BDB75C7D9FD2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\exr\unpacking">
+      <UniqueIdentifier>{EA0C7DDA-7EFD-E0F5-E286-979A47065A3F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\gif">
+      <UniqueIdentifier>{9D65B0C5-C807-B794-BBE1-7DE47082F1B4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\hdr">
       <UniqueIdentifier>{BD032F3F-C505-EC65-EF48-B57DDF75DD65}</UniqueIdentifier>
     </Filter>
@@ -981,6 +996,30 @@
     </Filter>
     <Filter Include="src\image\transfer">
       <UniqueIdentifier>{D320C7D8-1474-EC62-63D5-617D5DA3458B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\webp">
+      <UniqueIdentifier>{BB9278EE-36F0-334C-2BD9-5C4A55B30502}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\webp\guessing">
+      <UniqueIdentifier>{928D5113-A93D-857F-58B7-341C74F4D1D9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\webp\lossless">
+      <UniqueIdentifier>{DD66EDBB-F623-783C-C542-9E607E364A03}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\webp\lossy">
+      <UniqueIdentifier>{A7833B4D-7B56-EED3-91D5-F9E9E95FB26A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\webp\reading">
+      <UniqueIdentifier>{A7865CF1-5590-CC2B-46E4-D2F7A20A0FFA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\webp\softening">
+      <UniqueIdentifier>{2920C2EC-5A17-F46E-7E0C-214910A1894E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\webp\tables">
+      <UniqueIdentifier>{3A1E78A3-AB3F-D402-D55F-0D5C04FF2EAB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\webp\transforms">
+      <UniqueIdentifier>{5D09DD5F-BD83-038F-8C6B-32CD839AA750}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\input">
       <UniqueIdentifier>{5878AE34-DF65-6E50-A273-F437FD97BC0F}</UniqueIdentifier>
@@ -2377,6 +2416,12 @@
     <Filter Include="src\tests\evdev_tests">
       <UniqueIdentifier>{27BF3E7D-10EA-BB68-3FB1-C1EB2D2C6A0F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\exr_tests">
+      <UniqueIdentifier>{05413144-35F9-C12E-FDDE-D71990C264C2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\exr_tools">
+      <UniqueIdentifier>{3923852A-687B-1822-5286-75E468C97524}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\fbx_tests">
       <UniqueIdentifier>{E54F5B19-F194-DCFA-1955-0CD10C6517EF}</UniqueIdentifier>
     </Filter>
@@ -2421,6 +2466,9 @@
     </Filter>
     <Filter Include="src\tests\gestures_tests">
       <UniqueIdentifier>{C6123E08-D794-F193-3AF3-8F6E795CEDC3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\gif_tests">
+      <UniqueIdentifier>{1CDEC3FD-F77D-776F-72F2-CF7328B56446}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\glean_tests">
       <UniqueIdentifier>{5B284F1B-EAAB-D312-F2EC-B5CB94E000C1}</UniqueIdentifier>
@@ -2970,6 +3018,12 @@
     </Filter>
     <Filter Include="src\tests\wav_tests">
       <UniqueIdentifier>{93BD5AE5-B32F-E8B0-E26E-F24CAD0311B5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\webp_tests">
+      <UniqueIdentifier>{3698F4D2-D57E-668F-8D10-EA81A24525BE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\webp_tools">
+      <UniqueIdentifier>{ABC0BAB0-A417-1429-A607-3C3835C074DA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\wide_tests">
       <UniqueIdentifier>{B102784B-CB76-A87C-0578-5BC2A7A990E1}</UniqueIdentifier>
@@ -4332,6 +4386,18 @@
     <ClCompile Include="src\image\decoding\decoding.cpp">
       <Filter>src\image\decoding</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\exr\piz\piz.cpp">
+      <Filter>src\image\exr\piz</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\exr\reading\reading.cpp">
+      <Filter>src\image\exr\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\exr\unpacking\unpacking.cpp">
+      <Filter>src\image\exr\unpacking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\gif\gif.cpp">
+      <Filter>src\image\gif</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\hdr\hdr.cpp">
       <Filter>src\image\hdr</Filter>
     </ClCompile>
@@ -4361,6 +4427,27 @@
     </ClCompile>
     <ClCompile Include="src\image\transfer\transfer.cpp">
       <Filter>src\image\transfer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\webp\guessing\guessing.cpp">
+      <Filter>src\image\webp\guessing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\webp\lossless\lossless.cpp">
+      <Filter>src\image\webp\lossless</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\webp\lossy\lossy.cpp">
+      <Filter>src\image\webp\lossy</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\webp\reading\reading.cpp">
+      <Filter>src\image\webp\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\webp\softening\softening.cpp">
+      <Filter>src\image\webp\softening</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\webp\tables\tables.cpp">
+      <Filter>src\image\webp\tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\webp\transforms\transforms.cpp">
+      <Filter>src\image\webp\transforms</Filter>
     </ClCompile>
     <ClCompile Include="src\input\actions\actions.cpp">
       <Filter>src\input\actions</Filter>
@@ -5481,6 +5568,12 @@
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp">
       <Filter>src\tests\evdev_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\exr_tests\exr_tests.cpp">
+      <Filter>src\tests\exr_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\exr_tools\exr_tools.cpp">
+      <Filter>src\tests\exr_tools</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\fbx_tests\fbx_tests.cpp">
       <Filter>src\tests\fbx_tests</Filter>
     </ClCompile>
@@ -5525,6 +5618,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\gestures_tests\gestures_tests.cpp">
       <Filter>src\tests\gestures_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\gif_tests\gif_tests.cpp">
+      <Filter>src\tests\gif_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\glean_tests\glean_tests.cpp">
       <Filter>src\tests\glean_tests</Filter>
@@ -6068,6 +6164,12 @@
     </ClCompile>
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp">
       <Filter>src\tests\wav_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\webp_tests\webp_tests.cpp">
+      <Filter>src\tests\webp_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\webp_tools\webp_tools.cpp">
+      <Filter>src\tests\webp_tools</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\wide_tests\wide_tests.cpp">
       <Filter>src\tests\wide_tests</Filter>
@@ -7388,6 +7490,18 @@
     <ClInclude Include="src\image\decoding\decoding.h">
       <Filter>src\image\decoding</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\exr\piz\piz.h">
+      <Filter>src\image\exr\piz</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\exr\reading\reading.h">
+      <Filter>src\image\exr\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\exr\unpacking\unpacking.h">
+      <Filter>src\image\exr\unpacking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\gif\gif.h">
+      <Filter>src\image\gif</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\hdr\hdr.h">
       <Filter>src\image\hdr</Filter>
     </ClInclude>
@@ -7420,6 +7534,27 @@
     </ClInclude>
     <ClInclude Include="src\image\transfer\transfer.h">
       <Filter>src\image\transfer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\webp\guessing\guessing.h">
+      <Filter>src\image\webp\guessing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\webp\lossless\lossless.h">
+      <Filter>src\image\webp\lossless</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\webp\lossy\lossy.h">
+      <Filter>src\image\webp\lossy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\webp\reading\reading.h">
+      <Filter>src\image\webp\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\webp\softening\softening.h">
+      <Filter>src\image\webp\softening</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\webp\tables\tables.h">
+      <Filter>src\image\webp\tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\webp\transforms\transforms.h">
+      <Filter>src\image\webp\transforms</Filter>
     </ClInclude>
     <ClInclude Include="src\input\actions\actions.h">
       <Filter>src\input\actions</Filter>
@@ -8630,6 +8765,12 @@
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h">
       <Filter>src\tests\evdev_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\exr_tests\exr_tests.h">
+      <Filter>src\tests\exr_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\exr_tools\exr_tools.h">
+      <Filter>src\tests\exr_tools</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\fbx_tests\fbx_tests.h">
       <Filter>src\tests\fbx_tests</Filter>
     </ClInclude>
@@ -8674,6 +8815,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\gestures_tests\gestures_tests.h">
       <Filter>src\tests\gestures_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\gif_tests\gif_tests.h">
+      <Filter>src\tests\gif_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\glean_tests\glean_tests.h">
       <Filter>src\tests\glean_tests</Filter>
@@ -9220,6 +9364,12 @@
     </ClInclude>
     <ClInclude Include="src\tests\wav_tests\wav_tests.h">
       <Filter>src\tests\wav_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\webp_tests\webp_tests.h">
+      <Filter>src\tests\webp_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\webp_tools\webp_tools.h">
+      <Filter>src\tests\webp_tools</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\wide_tests\wide_tests.h">
       <Filter>src\tests\wide_tests</Filter>

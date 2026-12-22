@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "image/picture/picture.h"
+#include "image/aseprite/reading/reading.h"
 
 #define DECODING_MARK '#'
 #define DECODING_GRID_MOST 4096
@@ -17,6 +18,9 @@ namespace image {
 		BMP,
 		HDR,
 		ASEPRITE,
+		GIF,
+		EXR,
+		WEBP,
 		PSD
 
 	};
@@ -36,7 +40,11 @@ namespace image {
 
 	bool decoding_read ( const uint8_t* bytes, int64_t size, const char* part, picture& out, stock::text& why );
 
-	bool decoding_aseprite ( const uint8_t* bytes, int64_t size, const decoding_part& part, picture& out, stock::text& why );
+	bool decoding_frames ( const uint8_t* bytes, int64_t size, aseprite_file& out, stock::text& why );
+
+	bool decoding_sheet ( const uint8_t* bytes, int64_t size, const decoding_part& part, picture& out, stock::text& why );
+
+	typedef status ( *decoding_reader ) ( const uint8_t* bytes, int64_t size, picture& into );
 
 	bool decoding_plain ( const uint8_t* bytes, int64_t size, picture& out, stock::text& why );
 

@@ -89,7 +89,7 @@ bool graphics::slices_read ( const stock::text& root, const stock::text& file, u
 
 	}
 
-	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, read, why ) || read.empty ( ) || !image::convert ( read, image::layout::RGBA8, plain ) )
+	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, read, why ) || read.empty ( ) || !image::convert_for_file ( read, image::layout::RGBA8, plain ) )
 		return false;
 
 	int32_t wide = plain.width / static_cast < int32_t > ( columns );

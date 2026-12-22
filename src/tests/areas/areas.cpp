@@ -51,6 +51,7 @@
 #include "tests/editing_tests/editing_tests.h"
 #include "tests/effects_tests/effects_tests.h"
 #include "tests/evdev_tests/evdev_tests.h"
+#include "tests/exr_tests/exr_tests.h"
 #include "tests/fbx_tests/fbx_tests.h"
 #include "tests/feeding_tests/feeding_tests.h"
 #include "tests/fields_tests/fields_tests.h"
@@ -64,6 +65,7 @@
 #include "tests/function_name_tests/function_name_tests.h"
 #include "tests/generator_tests/generator_tests.h"
 #include "tests/gestures_tests/gestures_tests.h"
+#include "tests/gif_tests/gif_tests.h"
 #include "tests/glean_tests/glean_tests.h"
 #include "tests/global_tests/global_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
@@ -234,6 +236,7 @@
 #include "tests/vorbis_tests/vorbis_tests.h"
 #include "tests/watching_tests/watching_tests.h"
 #include "tests/wav_tests/wav_tests.h"
+#include "tests/webp_tests/webp_tests.h"
 #include "tests/wide_tests/wide_tests.h"
 #include "tests/window_tests/window_tests.h"
 #include "tests/window_icon_tests/window_icon_tests.h"
@@ -298,6 +301,7 @@ void tests::areas_add ( suite& into ) {
 	editing_tests ( into );
 	effects_tests ( into );
 	evdev_tests ( into );
+	exr_tests ( into );
 	fbx_tests ( into );
 	feeding_tests ( into );
 	fields_tests ( into );
@@ -311,6 +315,7 @@ void tests::areas_add ( suite& into ) {
 	function_name_tests ( into );
 	generator_tests ( into );
 	gestures_tests ( into );
+	gif_tests ( into );
 	glean_tests ( into );
 	global_tests ( into );
 	gpu_tests ( into );
@@ -481,6 +486,7 @@ void tests::areas_add ( suite& into ) {
 	vorbis_tests ( into );
 	watching_tests ( into );
 	wav_tests ( into );
+	webp_tests ( into );
 	wide_tests ( into );
 	window_tests ( into );
 	window_icon_tests ( into );

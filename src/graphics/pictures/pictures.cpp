@@ -284,7 +284,7 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 	if ( os::file_size ( file, size ) != os::file_error::NONE || size <= 0 || size > PICTURES_FILE_MOST || os::file_load ( file, bytes ) != os::file_error::NONE )
 		return false;
 
-	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why ) || read.empty ( ) || !image::convert ( read, image::layout::RGBA8, plain ) )
+	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why ) || read.empty ( ) || !image::convert_for_file ( read, image::layout::RGBA8, plain ) )
 		return false;
 
 	width = plain.width;
