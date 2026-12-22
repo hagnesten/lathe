@@ -18,6 +18,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.over_items.clear ( );
 	view.over_lines.clear ( );
 	view.shared.clear ( );
+	view.wind = wind_state ( );
 
 }
 
@@ -841,11 +842,15 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	paint.meshes.content_root = paint.content_root;
 	paint.meshes.shared.clear ( );
+	paint.meshes.wind = wind_state ( );
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ ) {
 
 		for ( const models::material_shared& one : paint.scenes [ s ].view.shared )
 			paint.meshes.shared.push ( one );
+
+		if ( paint.meshes.wind.strength <= 0.0f )
+			paint.meshes.wind = paint.scenes [ s ].view.wind;
 
 		for ( const mesh_item& item : paint.scenes [ s ].view.items ) {
 
@@ -882,6 +887,8 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		scene_target& target = paint.targets [ request.target ];
 		mesh_light light = request.view.light;
+
+		stock::bytes_copy ( paint.meshes.origin, light.origin, sizeof ( light.origin ) );
 
 		fine = ( !request.view.standing || standing_send ( paint.meshes.standing, list, *request.view.standing ) ) && shadows_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && shadows_lamp_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) );
 

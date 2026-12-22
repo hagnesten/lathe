@@ -1,5 +1,7 @@
 #include "graphics/skinning/skinning.h"
 #include "graphics/shaders/shaders.h"
+#include "graphics/wind/wind.h"
+#include "stock/strings/writer/writer.h"
 #include "gpu/frames/frames.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
@@ -72,11 +74,11 @@ constinit const char* const graphics::skinning_mesh_source =
 	"\tfloat3 bent = float3 ( dot ( row0, spot ), dot ( row1, spot ), dot ( row2, spot ) );\n"
 	"\tfloat3 facing = float3 ( dot ( row0.xyz, point.normal ), dot ( row1.xyz, point.normal ), dot ( row2.xyz, point.normal ) );\n"
 	"\tfloat3 leaning = float3 ( dot ( row0.xyz, point.tangent.xyz ), dot ( row1.xyz, point.tangent.xyz ), dot ( row2.xyz, point.tangent.xyz ) );\n"
-	"\tfloat4 world = from.across * bent.x + from.up * bent.y + from.forward * bent.z + from.place;\n"
-	"\tout.position = mesh_camera.view_projection * world;\n"
+	"\tfloat3 world = from.across.xyz * bent.x + from.up.xyz * bent.y + from.forward.xyz * bent.z + from.place.xyz;\n"
 	"\tfloat4 turned = from.across * facing.x + from.up * facing.y + from.forward * facing.z;\n"
 	"\tout.normal = turned.xyz;\n"
-	"\tout.world = world.xyz;\n"
+	"\tout.world = wind_moved ( world, bent, turned.xyz, from.up.xyz, float2 ( from.across.w, from.up.w ), float2 ( from.forward.w, from.place.w ) );\n"
+	"\tout.position = mesh_camera.view_projection * float4 ( out.world, 1 );\n"
 	"\tout.color = from.color;\n"
 	"\tout.uv = point.uv;\n"
 	"\tout.finish = from.surface;\n"
@@ -148,10 +150,13 @@ constinit const char* const graphics::skinning_shadow_source =
 	"\t}\n"
 	"\tfloat4 spot = float4 ( point.position, 1.0 );\n"
 	"\tfloat3 bent = float3 ( dot ( row0, spot ), dot ( row1, spot ), dot ( row2, spot ) );\n"
-	"\tfloat4 world = from.across * bent.x + from.up * bent.y + from.forward * bent.z + from.place;\n"
-	"\tout.position = shadow_camera.view_projection * world;\n"
+	"\tfloat3 facing = float3 ( dot ( row0.xyz, point.normal ), dot ( row1.xyz, point.normal ), dot ( row2.xyz, point.normal ) );\n"
+	"\tfloat3 still = from.across.xyz * bent.x + from.up.xyz * bent.y + from.forward.xyz * bent.z + from.place.xyz;\n"
+	"\tfloat3 turned = from.across.xyz * facing.x + from.up.xyz * facing.y + from.forward.xyz * facing.z;\n"
+	"\tfloat3 world = wind_moved ( still, bent, turned, from.up.xyz, float2 ( from.across.w, from.up.w ), float2 ( from.forward.w, from.place.w ) );\n"
+	"\tout.position = shadow_camera.view_projection * float4 ( world, 1 );\n"
 	"\tout.depth = out.position.z / out.position.w;\n"
-	"\tout.world = world.xyz;\n"
+	"\tout.world = world;\n"
 	"\tout.uv = point.uv;\n"
 	"\tout.cut = from.surface.w;\n"
 	"\tout.alpha = from.color.a;\n"
@@ -171,7 +176,9 @@ bool graphics::skinning_begin ( skin_state& state, gpu::device on, gpu::shader p
 
 	shade::result code;
 
-	if ( !shaders_compile ( skinning_mesh_source, "skinned_vertex", code, state.problem ) )
+	stock::text source = stock::writer ( ).add ( wind_values_source ).add ( wind_source ).add ( skinning_mesh_source ).take ( );
+
+	if ( !shaders_compile ( source.get ( ), "skinned_vertex", code, state.problem ) )
 		return false;
 
 	const shade::reflection* stages [ 1 ] = { &code.reflect };
@@ -238,7 +245,9 @@ bool graphics::skinning_shadows_begin ( skin_state& state, gpu::shader pixel, co
 
 	shade::result code;
 
-	if ( !state.layout.value || !shaders_compile ( skinning_shadow_source, "skinned_shadow_vertex", code, state.problem ) )
+	stock::text source = stock::writer ( ).add ( wind_values_source ).add ( wind_source ).add ( skinning_shadow_source ).take ( );
+
+	if ( !state.layout.value || !shaders_compile ( source.get ( ), "skinned_shadow_vertex", code, state.problem ) )
 		return false;
 
 	state.shadow_vertex = shaders_make ( state.on, code );

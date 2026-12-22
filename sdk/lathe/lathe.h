@@ -247,7 +247,8 @@ namespace lathe {
 		MESH_3D_CYLINDER = 3,
 		MESH_3D_CONE = 4,
 		MESH_3D_CAPSULE = 5,
-		MESH_3D_TORUS = 6
+		MESH_3D_TORUS = 6,
+		MESH_3D_CARD = 7
 
 	};
 
@@ -1668,6 +1669,14 @@ namespace lathe {
 		float damping = 0.15f;
 		vector4 top = { 1.0f, 1.0f, 1.0f, 0.25f };
 		buffer < uint8_t > state;
+
+	};
+
+	struct wind_3d {
+
+		float strength = 1.0f;
+		float gusts = 0.5f;
+		float pace = 0.3f;
 
 	};
 

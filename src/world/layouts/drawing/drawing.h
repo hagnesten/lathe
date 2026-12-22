@@ -5,7 +5,7 @@
 namespace world {
 
 	template < >
-	inline constexpr const char* rows_words < lathe::mesh_3d_shape > [ ] = { "cube", "sphere", "plane", "cylinder", "cone", "capsule", "torus" };
+	inline constexpr const char* rows_words < lathe::mesh_3d_shape > [ ] = { "cube", "sphere", "plane", "cylinder", "cone", "capsule", "torus", "card" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::light_3d_kind > [ ] = { "sun", "point", "spot", "area" };
@@ -154,6 +154,15 @@ namespace world {
 		ROWS_FIELD ( lathe::liquid_3d, damping, .least = 0.0, .most = 1.0, .tip = "How fast it calms down; honey is near 1" ),
 		ROWS_FIELD ( lathe::liquid_3d, top, .color = true, .tip = "The color of its surface seen from above; the opacity says how much of it shows" ),
 		ROWS_FIELD ( lathe::liquid_3d, state )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::wind_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::wind_3d, strength, .least = 0.0, .most = 10.0, .tip = "Multiplies how far materials with sway lean; it blows where the entity faces" ),
+		ROWS_FIELD ( lathe::wind_3d, gusts, .least = 0.0, .most = 1.0, .tip = "How much the wind rises and falls as gusts pass over" ),
+		ROWS_FIELD ( lathe::wind_3d, pace, .least = 0.0, .most = 10.0, .tip = "How many gusts pass in a second" )
 
 	};
 

@@ -85,6 +85,7 @@ namespace graphics {
 		const double* origin = nullptr;
 		const float* eye = nullptr;
 		float pixels_high = 0.0f;
+		float reach = 0.0f;
 		bool shadow = false;
 
 	};

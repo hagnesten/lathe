@@ -31,7 +31,7 @@ Put it on the camera. On any other entity it drives the scene's main camera, the
 On every tick the engine system `lathe_flatten` projects, along the view:
 
 - every `collider_3d` on a layer in `layers`, and
-- with `meshes` on, every `mesh_3d` entity with no collider and no model, as a box, ball, thin board, cylinder or cone of its shape.
+- with `meshes` on, every `mesh_3d` entity with no collider and no model, as a box, ball, thin board, cylinder or cone of its shape; a card does not count.
 
 A box, cylinder or cone becomes the outline of its corners on the screen; a ball becomes a circle; a capsule becomes a 2D capsule, or a circle when it is seen end on. Entities with a `rigid_body_2d` or `collider_2d` never count, so a hero's own mesh is not ground. A sensor gives a 2D sensor. A solid with a dynamic or kinematic `rigid_body_3d` becomes a moving shape that carries its velocity across the screen, so a lift moved by 3D physics carries a 2D hero standing on it.
 

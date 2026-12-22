@@ -161,6 +161,9 @@ bool play::silhouettes_counts ( const world::world& in, world::entity one, uint3
 
 	stock::bytes_copy ( &shape, world::world_read ( in, one, in.types.mesh_3d ), 4 );
 
+	if ( shape == lathe::MESH_3D_CARD )
+		return false;
+
 	lathe::collider_3d made = solids_collider ( shape );
 
 	stock::bytes_copy ( collider, &made, SILHOUETTES_COLLIDER_BYTES );

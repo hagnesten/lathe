@@ -1,5 +1,7 @@
 #include "graphics/standing/standing.h"
 #include "graphics/shaders/shaders.h"
+#include "graphics/wind/wind.h"
+#include "stock/strings/writer/writer.h"
 #include "gpu/drawing/drawing.h"
 #include "gpu/frames/frames.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -51,11 +53,11 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tfloat3 origin = float3 ( mesh_camera.sun.w, mesh_camera.sun_color.w, mesh_camera.ambient.w );\n"
 	"\tfloat3 place = ( standing_rows [ at + 3u ].xyz - origin ) + standing_rows [ at + 4u ].xyz;\n"
 	"\tfloat3 world = across.xyz * point.position.x + up.xyz * point.position.y + forward.xyz * point.position.z + place;\n"
-	"\tout.position = mesh_camera.view_projection * float4 ( world, 1 );\n"
 	"\tfloat3 side = cross ( up.xyz, forward.xyz );\n"
 	"\tfloat3 turned = side * point.normal.x + cross ( forward.xyz, across.xyz ) * point.normal.y + cross ( across.xyz, up.xyz ) * point.normal.z;\n"
 	"\tout.normal = dot ( side, across.xyz ) < 0 ? -turned : turned;\n"
-	"\tout.world = world;\n"
+	"\tout.world = wind_moved ( world, point.position, out.normal, up.xyz, float2 ( standing_rows [ at + 3u ].w, standing_rows [ at + 4u ].w ), standing_rows [ at + 3u ].xz + standing_rows [ at + 4u ].xz );\n"
+	"\tout.position = mesh_camera.view_projection * float4 ( out.world, 1 );\n"
 	"\tout.color = standing_rows [ at + 5u ];\n"
 	"\tout.uv = point.uv;\n"
 	"\tout.finish = float4 ( across.w, up.w, forward.w, 0 );\n"
@@ -101,7 +103,12 @@ constinit const char* const graphics::standing_shadow_source =
 	"\tshadow_to_pixel out;\n"
 	"\tuint at = pick.row * 7u;\n"
 	"\tfloat3 place = ( standing_rows [ at + 3u ].xyz - shadow_camera.origin.xyz ) + standing_rows [ at + 4u ].xyz;\n"
-	"\tfloat3 world = standing_rows [ at ].xyz * point.position.x + standing_rows [ at + 1u ].xyz * point.position.y + standing_rows [ at + 2u ].xyz * point.position.z + place;\n"
+	"\tfloat3 across = standing_rows [ at ].xyz;\n"
+	"\tfloat3 up = standing_rows [ at + 1u ].xyz;\n"
+	"\tfloat3 forward = standing_rows [ at + 2u ].xyz;\n"
+	"\tfloat3 still = across * point.position.x + up * point.position.y + forward * point.position.z + place;\n"
+	"\tfloat3 facing = across * point.normal.x + up * point.normal.y + forward * point.normal.z;\n"
+	"\tfloat3 world = wind_moved ( still, point.position, facing, up, float2 ( standing_rows [ at + 3u ].w, standing_rows [ at + 4u ].w ), standing_rows [ at + 3u ].xz + standing_rows [ at + 4u ].xz );\n"
 	"\tout.position = shadow_camera.view_projection * float4 ( world, 1 );\n"
 	"\tout.depth = out.position.z / out.position.w;\n"
 	"\tout.world = world;\n"
@@ -120,7 +127,9 @@ bool graphics::standing_begin ( standing_state& state, gpu::device on, gpu::shad
 
 	shade::result code;
 
-	if ( !shaders_compile ( standing_mesh_source, "standing_vertex", code, state.problem ) )
+	stock::text source = stock::writer ( ).add ( wind_values_source ).add ( wind_source ).add ( standing_mesh_source ).take ( );
+
+	if ( !shaders_compile ( source.get ( ), "standing_vertex", code, state.problem ) )
 		return false;
 
 	const shade::reflection* stages [ 1 ] = { &code.reflect };
@@ -168,7 +177,9 @@ bool graphics::standing_shadows_begin ( standing_state& state, gpu::shader pixel
 
 	shade::result code;
 
-	if ( !shaders_compile ( standing_shadow_source, "standing_shadow_vertex", code, state.problem ) )
+	stock::text source = stock::writer ( ).add ( wind_values_source ).add ( wind_source ).add ( standing_shadow_source ).take ( );
+
+	if ( !shaders_compile ( source.get ( ), "standing_shadow_vertex", code, state.problem ) )
 		return false;
 
 	state.shadow_vertex = shaders_make ( state.on, code );
@@ -287,6 +298,8 @@ void graphics::standing_row_write ( const solid_spot& spot, const solid_look& lo
 	out.metal = look.metal;
 	out.rough = look.rough;
 	out.bumps = spot.material > 0 ? 1.0f : 0.0f;
+	out.place [ 3 ] = -0.5f;
+	out.rest [ 3 ] = spot.shape == solid::PLANE ? 0.0f : 1.0f;
 
 	for ( int32_t i = 0; i < 3; i++ ) {
 
@@ -367,7 +380,7 @@ bool graphics::standing_send ( standing_state& state, gpu::commands list, const 
 
 const graphics::solid_picks& graphics::standing_pick ( standing_state& state, standing_store& store, const standing_view& view, const float* matrix ) {
 
-	uint64_t key = stock::hash_bytes ( matrix, 64, stock::hash_bytes ( view.origin, 24, stock::hash_bytes ( view.eye, 12, view.batch->change + stock::float_bits ( view.pixels_high ) ) ) );
+	uint64_t key = stock::hash_bytes ( matrix, 64, stock::hash_bytes ( view.origin, 24, stock::hash_bytes ( view.eye, 12, view.batch->change + stock::float_bits ( view.pixels_high ) + ( static_cast < uint64_t > ( stock::float_bits ( view.reach ) ) << 32 ) ) ) );
 
 	if ( !view.shadow && key == store.seen_key )
 		return store.seen;
@@ -376,6 +389,7 @@ const graphics::solid_picks& graphics::standing_pick ( standing_state& state, st
 	solid_cut cut;
 
 	batches_cut ( matrix, view.eye, view.pixels_high, cut );
+	cut.reach = view.reach;
 	batches_pick ( *view.batch, view.origin, cut, into );
 	state.picked++;
 

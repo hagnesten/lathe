@@ -39,7 +39,7 @@ namespace graphics {
 
 	bool shadows_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, float pixels_high, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count );
 
-	gpu::bind_set shadows_material ( mesh_drawer& drawer, gpu::texture picture, gpu::buffer values );
+	gpu::bind_set shadows_material ( mesh_drawer& drawer, gpu::texture picture, gpu::buffer values, gpu::sampler filter );
 
 	void shadows_lamp_tiles ( mesh_light& light );
 

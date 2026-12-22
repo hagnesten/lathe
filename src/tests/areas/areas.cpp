@@ -319,6 +319,7 @@
 #include "tests/web_tests/web_tests.h"
 #include "tests/webp_tests/webp_tests.h"
 #include "tests/wide_tests/wide_tests.h"
+#include "tests/wind_tests/wind_tests.h"
 #include "tests/window_tests/window_tests.h"
 #include "tests/window_icon_tests/window_icon_tests.h"
 #include "tests/window_input_tests/window_input_tests.h"
@@ -653,6 +654,7 @@ void tests::areas_add ( suite& into ) {
 	web_tests ( into );
 	webp_tests ( into );
 	wide_tests ( into );
+	wind_tests ( into );
 	window_tests ( into );
 	window_icon_tests ( into );
 	window_input_tests ( into );

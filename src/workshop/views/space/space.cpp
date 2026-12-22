@@ -51,7 +51,7 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
 
-	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) );
+	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) );
 
 }
 
@@ -402,16 +402,30 @@ void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, worl
 				if ( lamp.kind == lathe::LIGHT_3D_AREA )
 					views_space_panel ( placed, lamp.size, eye, color, out );
 
-				stock::vector3 way = stock::rotate ( placed.rotation, { 0.0f, 0.0f, -SPACE_SUN_ARROW } );
-				double end [ 3 ] = { at [ 0 ] + way.x, at [ 1 ] + way.y, at [ 2 ] + way.z };
-
-				views_space_line ( out, eye, at, end, color );
+				views_space_way ( placed, eye, color, out );
 
 			}
 
 		}
 
+		if ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) {
+
+			views_space_box ( placed, SPACE_GIZMO, eye, color, out );
+			views_space_way ( placed, eye, color, out );
+
+		}
+
 	}
+
+}
+
+void workshop::views_space_way ( const world::placed_transform& placed, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
+
+	stock::vector3 way = stock::rotate ( placed.rotation, { 0.0f, 0.0f, -SPACE_SUN_ARROW } );
+	double at [ 3 ] = { placed.position.x, placed.position.y, placed.position.z };
+	double end [ 3 ] = { at [ 0 ] + way.x, at [ 1 ] + way.y, at [ 2 ] + way.z };
+
+	views_space_line ( out, eye, at, end, color );
 
 }
 
@@ -514,6 +528,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		open.shown_given = &made.hiding;
 		play::drawing_light ( open, origin, view.light );
 		play::drawing_shared_gather ( open, view.shared );
+		play::drawing_wind_read ( open, view.wind );
 		view.light.time = static_cast < float > ( play::drawing_seconds ( open, 0.0 ) );
 		play::solids_gather ( open, made.space_kept.standing );
 		view.standing = &made.space_kept.standing;

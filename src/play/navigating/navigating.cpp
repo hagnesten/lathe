@@ -354,6 +354,9 @@ void play::navigating_sources ( const world::world& in, const navigating_inputs&
 
 		stock::bytes_copy ( &shape, world::world_read ( in, one, in.types.mesh_3d ), 4 );
 
+		if ( shape == lathe::MESH_3D_CARD )
+			continue;
+
 		if ( shape == lathe::MESH_3D_PLANE ) {
 
 			navigation::sources_add_plane ( out, at, stock::abs ( placed.scale.x ), stock::abs ( placed.scale.z ), SOURCES_AREA_WALK, key );

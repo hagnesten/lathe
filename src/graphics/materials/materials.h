@@ -8,11 +8,13 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
 #include "graphics/paints/paints.h"
+#include "graphics/wind/wind.h"
 #include "models/materials/materials.h"
 
 #define MESH_MATERIAL_PICTURES 5
 #define MATERIALS_MOST 1024
 #define MATERIALS_VALUE_BYTES 144
+#define MATERIALS_BUFFER_BYTES ( MATERIALS_VALUE_BYTES + WIND_VALUE_BYTES )
 
 namespace graphics {
 
@@ -38,6 +40,15 @@ namespace graphics {
 
 	static_assert ( sizeof ( material_values ) == MATERIALS_VALUE_BYTES, "the values are read as nine float4 by the shaders" );
 
+	struct material_buffer {
+
+		material_values look;
+		wind_values wind;
+
+	};
+
+	static_assert ( sizeof ( material_buffer ) == MATERIALS_BUFFER_BYTES, "the wind follows the values" );
+
 	struct material_slot {
 
 		stock::name path;
@@ -51,8 +62,12 @@ namespace graphics {
 		gpu::buffer over_values;
 		gpu::bind_set painted;
 		uint64_t painted_version = 0;
+		uint32_t painted_filter = 0;
 		uint32_t painted_pictures [ PAINTS_BOUND_MOST ] = { };
 		uint64_t shared_key = 0;
+		uint64_t wind_key = 0;
+		float sway = 0.0f;
+		float flutter = 0.0f;
 		bool linked = false;
 		bool sent = false;
 		bool failed = false;

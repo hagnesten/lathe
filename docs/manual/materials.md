@@ -35,6 +35,7 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `shade_strength` | 1 | how much the shade picture darkens |
 | `tiling` | 1 1 | how many times the pictures repeat across and down |
 | `offset` | 0 0 | slides the pictures; 1 is a whole picture |
+| `edges` | `repeat` | `clamp` holds the pictures' last pixels past their edges, so a cut-out blade of grass has no line across its top |
 | `cutout` | 0 | parts less opaque than this are cut away, from the surface and from its shadow |
 | `blend` | `solid` | `solid`, `see_through` by its opacity, or `add`, which adds its light to what is behind |
 | `sides` | `front` | which sides of a `see_through` or `add` surface show, `front` or `both`; a solid surface shows both |
@@ -81,6 +82,35 @@ With `soft`, a sun or lamp that casts shadows also reaches into the body: what i
 `glass 1` with `rough 0` makes a window, a bottle, ice or still water, and a higher `rough` frosts it. The color tints the light that passes, and `metal` stops it. Glass is drawn after the solid surfaces, farthest first, and casts no shadow.
 
 Behind the glass shows the picture drawn so far, so it cannot show what lies outside the view or is hidden by something nearer. Pieces of glass seen through each other show, up to four deep; past that, the farthest ones do not show in each other. Pieces side by side do not count toward the four.
+
+## Wind
+
+![A meadow of grass cards and trees of leaf cards with a gust passing over it](../media/wind.png)
+
+Put a `wind_3d` on an entity, or make one with Entity, 3D object, wind, and turn it to where the wind should blow. Every material with one of these two then moves, on solids and models, in the picture and in its shadow:
+
+| Part | Meaning |
+| --- | --- |
+| `sway` | how many meters the top of the mesh leans in a wind of strength 1; the foot stays where it is and the part between bends |
+| `flutter` | how many meters leaves shake out of their surface in the same wind |
+
+```
+picture "pictures/grass.png"
+cutout 0.4
+edges clamp
+through 0.55 0.75 0.2 1
+sway 0.35
+```
+
+| Field of `wind_3d` | Default | Meaning |
+| --- | --- | --- |
+| `strength` | 1 | multiplies both, 0 for still air, up to 10; a script can raise it for a storm |
+| `gusts` | 0.5 | how much the wind rises and falls as gusts travel over the scene, 0 to 1 |
+| `pace` | 0.3 | how many gusts pass in a second |
+
+With several, the one with the smallest stable id is used. The time is the game's own, so the wind stands still while the game does; the Material view always shows a light wind.
+
+For grass and leaves use a `mesh_3d` of shape 7, a card, with a cut-out picture. Thousands of them are drawn in a few calls. A mesh bends only where it has points: a card or a cube slants, a blade with a few rows of points curves. A shadow ring is drawn again for the wind only when the material can move further than one of its texels, so distant shadows cost nothing extra.
 
 ## Liquids
 

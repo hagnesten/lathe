@@ -164,7 +164,7 @@ void graphics::batches_pick ( const solid_batch& from, const double* origin, con
 			bool inside = true;
 
 			for ( int32_t p = 0; inside && p < BATCH_PLANES; p++ )
-				inside = cut.planes [ p ] [ 0 ] * x + cut.planes [ p ] [ 1 ] * y + cut.planes [ p ] [ 2 ] * z + cut.planes [ p ] [ 3 ] >= -spot.radius;
+				inside = cut.planes [ p ] [ 0 ] * x + cut.planes [ p ] [ 1 ] * y + cut.planes [ p ] [ 2 ] * z + cut.planes [ p ] [ 3 ] >= -spot.radius - cut.reach;
 
 			if ( !inside )
 				continue;

@@ -13,7 +13,7 @@
 #define MATERIAL_MASK 5
 #define MATERIAL_LAYERS 3
 #define MATERIAL_CHOICES 3
-#define MATERIAL_FIELDS 34
+#define MATERIAL_FIELDS 37
 #define MATERIAL_KNOBS_MOST 64
 
 namespace models {
@@ -30,6 +30,13 @@ namespace models {
 
 		FRONT,
 		BOTH
+
+	};
+
+	enum class material_edges : int32_t {
+
+		REPEAT,
+		CLAMP
 
 	};
 
@@ -90,8 +97,11 @@ namespace models {
 		float glass = 0.0f;
 		float bend = 1.5f;
 		float thick = 0.1f;
+		float sway = 0.0f;
+		float flutter = 0.0f;
 		material_blend blend = material_blend::SOLID;
 		material_sides sides = material_sides::FRONT;
+		material_edges edges = material_edges::REPEAT;
 		stock::text pictures [ MATERIAL_PICTURES ];
 		stock::text layers [ MATERIAL_LAYERS ];
 		float layer_edge = 0.0f;

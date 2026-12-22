@@ -100,7 +100,7 @@ bool graphics::materials_same ( const mesh_drawer& drawer, const material_slot& 
 	layering_values_of ( one.look, over_before );
 	layering_values_of ( look, over_after );
 
-	if ( !( one.look.code == look.code ) || one.linked || models::material_linked ( look ) || !stock::bytes_equal ( &over_before, &over_after, LAYERING_VALUE_BYTES ) || !stock::bytes_equal ( &before, &after, MATERIALS_VALUE_BYTES ) )
+	if ( one.look.sway != look.sway || one.look.flutter != look.flutter || !( one.look.code == look.code ) || one.linked || models::material_linked ( look ) || !stock::bytes_equal ( &over_before, &over_after, LAYERING_VALUE_BYTES ) || !stock::bytes_equal ( &before, &after, MATERIALS_VALUE_BYTES ) )
 		return false;
 
 	if ( one.paint < 0 )
@@ -196,20 +196,39 @@ void graphics::materials_gather ( mesh_drawer& drawer ) {
 bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 	bool fine = true;
+	uint64_t blowing = wind_key ( drawer.wind );
 	uint64_t key = stock::hash_bytes ( drawer.shared.data ( ), static_cast < int64_t > ( drawer.shared.count ( ) ) * static_cast < int64_t > ( sizeof ( models::material_shared ) ) );
 
 	for ( material_slot& one : drawer.looks ) {
 
-		if ( one.failed || ( one.sent && ( !one.linked || one.shared_key == key ) ) )
+		bool moved = one.sway + one.flutter > 0.0f && one.wind_key != blowing;
+		bool same = one.sent && ( !one.linked || one.shared_key == key );
+
+		if ( one.failed || ( same && !moved ) )
 			continue;
 
-		material_values values;
+		material_buffer values;
+
+		one.wind_key = blowing;
+
+		if ( same ) {
+
+			wind_values_of ( drawer.wind, one.sway, one.flutter, values.wind );
+			fine = gpu::upload_to_buffer ( list, one.values, MATERIALS_VALUE_BYTES, &values.wind, WIND_VALUE_BYTES ) && fine;
+
+			continue;
+
+		}
+
 		models::material look = one.look;
 
 		models::material_share ( look, drawer.shared.data ( ), drawer.shared.count ( ) );
 		one.shared_key = key;
-		materials_values ( look, values );
-		one.sent = materials_send ( drawer, list, &values, MATERIALS_VALUE_BYTES, one.values );
+		one.sway = look.sway;
+		one.flutter = look.flutter;
+		materials_values ( look, values.look );
+		wind_values_of ( drawer.wind, one.sway, one.flutter, values.wind );
+		one.sent = materials_send ( drawer, list, &values, MATERIALS_BUFFER_BYTES, one.values );
 
 		if ( one.paint >= 0 && drawer.paints [ one.paint ].program.value_bytes > 0 ) {
 
@@ -354,10 +373,12 @@ gpu::bind_set graphics::materials_set ( mesh_drawer& drawer, stock::name path, b
 
 	}
 
-	if ( !casters_only && materials_paint ( drawer, path ) >= 0 )
-		return paints_set ( drawer, from, pictures );
+	gpu::sampler filter = from.look.edges == models::material_edges::CLAMP ? drawer.picture_clamp : drawer.picture_filter;
 
-	return casters_only ? shadows_material ( drawer, pictures [ 0 ], from.values ) : meshes_material_set ( drawer, pictures, from.values );
+	if ( !casters_only && materials_paint ( drawer, path ) >= 0 )
+		return paints_set ( drawer, from, pictures, filter );
+
+	return casters_only ? shadows_material ( drawer, pictures [ 0 ], from.values, filter ) : meshes_material_set ( drawer, pictures, from.values, filter );
 
 }
 

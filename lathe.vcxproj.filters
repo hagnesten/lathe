@@ -1024,6 +1024,9 @@
     <Filter Include="src\graphics\turning">
       <UniqueIdentifier>{F551E51C-12A3-9DDA-B915-E6D18DB34C92}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\wind">
+      <UniqueIdentifier>{E6A7ACA4-8190-9767-1F2F-9EAC060A7F12}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui">
       <UniqueIdentifier>{6E9F81A2-0E12-D909-A1D2-8F64FDB6D57B}</UniqueIdentifier>
     </Filter>
@@ -4027,6 +4030,9 @@
     <Filter Include="src\tests\wide_tests">
       <UniqueIdentifier>{B102784B-CB76-A87C-0578-5BC2A7A990E1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\wind_tests">
+      <UniqueIdentifier>{BAFA8470-BF2B-C910-F007-4ABF9FD68FC8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\window_icon_tests">
       <UniqueIdentifier>{85A6AEC4-4FD3-2869-4FCA-93181E3E4328}</UniqueIdentifier>
     </Filter>
@@ -5675,6 +5681,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\turning\turning.cpp">
       <Filter>src\graphics\turning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\wind\wind.cpp">
+      <Filter>src\graphics\wind</Filter>
     </ClCompile>
     <ClCompile Include="src\gui\audit\audit.cpp">
       <Filter>src\gui\audit</Filter>
@@ -8307,6 +8316,9 @@
     <ClCompile Include="src\tests\wide_tests\wide_tests.cpp">
       <Filter>src\tests\wide_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\wind_tests\wind_tests.cpp">
+      <Filter>src\tests\wind_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\window_icon_tests\window_icon_tests.cpp">
       <Filter>src\tests\window_icon_tests</Filter>
     </ClCompile>
@@ -9901,6 +9913,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\turning\turning.h">
       <Filter>src\graphics\turning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\wind\wind.h">
+      <Filter>src\graphics\wind</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\audit\audit.h">
       <Filter>src\gui\audit</Filter>
@@ -12634,6 +12649,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\wide_tests\wide_tests.h">
       <Filter>src\tests\wide_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\wind_tests\wind_tests.h">
+      <Filter>src\tests\wind_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\window_icon_tests\window_icon_tests.h">
       <Filter>src\tests\window_icon_tests</Filter>

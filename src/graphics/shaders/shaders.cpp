@@ -73,6 +73,9 @@ bool graphics::shaders_layouts ( gpu::device on, const shade::reflection* const*
 
 			found->stages |= stage_bits [ static_cast < int32_t > ( stages [ s ]->of ) ];
 
+			if ( each.set == 2 && each.kind == shade::resource_kind::UNIFORM )
+				found->stages |= GPU_STAGE_VERTEX;
+
 		}
 
 	}

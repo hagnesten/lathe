@@ -24,13 +24,14 @@ constinit const workshop::material_group workshop::material_groups [ MATERIAL_VI
 	{ "Color", { 0, 1 }, 2 },
 	{ "Surface", { 2, 3, 4, 5, 6 }, 5 },
 	{ "Glow and shade", { 7, 8, 9, 10, 11 }, 5 },
-	{ "Placing", { 12, 13 }, 2 },
+	{ "Placing", { 12, 13, 36 }, 3 },
 	{ "Blending", { 15, 16, 14 }, 3 },
 	{ "Clear coat", { 17, 18 }, 2 },
 	{ "Cloth", { 19, 20 }, 2 },
 	{ "Light inside", { 21, 22, 23 }, 3 },
 	{ "Stretched highlights", { 24, 25 }, 2 },
 	{ "Glass", { 31, 32, 33 }, 3 },
+	{ "Wind", { 34, 35 }, 2 },
 	{ "Layers", { 26, 27, 28, 29, 30 }, 5 }
 };
 
@@ -629,6 +630,10 @@ void workshop::views_material_draw ( void* given, graphics::canvas& paint, float
 	}
 
 	view.light.time = static_cast < float > ( os::clock_now ( ) / 1000000 % MATERIAL_VIEW_LOOP ) * 0.001f;
+	view.wind.toward [ 0 ] = 1.0f;
+	view.wind.strength = 1.0f;
+	view.wind.gusts = 0.5f;
+	view.wind.turns = static_cast < double > ( view.light.time ) * 0.3;
 	view.light.sky = true;
 	view.light.sky_light = 1.0f;
 	view.light.sun_shadows = true;

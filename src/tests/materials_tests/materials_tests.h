@@ -19,6 +19,9 @@ namespace tests {
 		const char* later = nullptr;
 		int32_t frame = 0;
 		stock::list < models::material_shared > shared;
+		graphics::wind_state wind;
+		double blowing = 0.0;
+		int32_t shadow_draws = 0;
 
 	};
 
@@ -53,6 +56,8 @@ namespace tests {
 	void materials_see_through_mix_from_the_back ( check& report );
 
 	void materials_cut_holes_in_shadows_too ( check& report );
+
+	void materials_hold_their_pictures_at_the_edge ( check& report );
 
 	void materials_change_when_their_file_does ( check& report );
 

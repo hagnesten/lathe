@@ -152,6 +152,8 @@ namespace play {
 
 	void drawing_shared_gather ( world::world& in, stock::list < models::material_shared >& out );
 
+	void drawing_wind_read ( world::world& in, graphics::wind_state& out );
+
 	void drawing_sky_read ( world::world& in, graphics::mesh_light& out );
 
 	void drawing_light ( world::world& in, const stock::vector3d& origin, graphics::mesh_light& out );

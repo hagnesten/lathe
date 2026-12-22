@@ -104,6 +104,9 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	view.light = one.light;
 	view.items = one.items;
 	view.shared = one.shared;
+	view.wind = one.wind;
+	one.wind.turns += one.blowing;
+	one.shadow_draws = paint.meshes.shadow_draws;
 	view.standing = one.kept.used > 0 ? &one.kept : nullptr;
 
 	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, MATERIALS_TEST_SIZE, MATERIALS_TEST_SIZE );
@@ -151,7 +154,7 @@ void tests::materials_say_a_pixel ( const stock::list < uint8_t >& pixels, int32
 
 void tests::materials_files_read_and_write_the_same ( check& report ) {
 
-	const char* words = "lathe material 1\nfrom \"stone.material\"\ncolor 0.5 0.25 1.0 0.75\npicture \"wall.png\"\nmetal 0.25\nrough 0.75\nfinish \"wear.png\"\nbumps \"dents.png\"\nbump_scale -2.0\nglow 1.0 0.5 0.0 1.0\nglow_strength 12.0\nglow_picture \"lamps.png\"\nshade \"corners.png\"\nshade_strength 0.5\ntiling 4.0 2.0\noffset 0.25 -0.5\ncutout 0.125\nblend see_through\nsides both\ncoat 0.5\ncoat_rough 0.25\ncloth 0.5 0.5 1.0 1.0\ncloth_rough 0.75\nthrough 0.25 0.5 0.0 1.0\nsoft 1.0 0.5 0.25 1.0\nsoft_depth 0.0625\nstretch -0.5\nstretch_turn 0.125\nlayer1 \"moss.material\"\nlayer2 \"snow.material\"\nlayer3 \"rust.material\"\nlayers \"where.png\"\nlayer_edge 0.5\nglass 0.75\nbend 1.33\nthick 0.2\n";
+	const char* words = "lathe material 1\nfrom \"stone.material\"\ncolor 0.5 0.25 1.0 0.75\npicture \"wall.png\"\nmetal 0.25\nrough 0.75\nfinish \"wear.png\"\nbumps \"dents.png\"\nbump_scale -2.0\nglow 1.0 0.5 0.0 1.0\nglow_strength 12.0\nglow_picture \"lamps.png\"\nshade \"corners.png\"\nshade_strength 0.5\ntiling 4.0 2.0\noffset 0.25 -0.5\ncutout 0.125\nblend see_through\nsides both\ncoat 0.5\ncoat_rough 0.25\ncloth 0.5 0.5 1.0 1.0\ncloth_rough 0.75\nthrough 0.25 0.5 0.0 1.0\nsoft 1.0 0.5 0.25 1.0\nsoft_depth 0.0625\nstretch -0.5\nstretch_turn 0.125\nlayer1 \"moss.material\"\nlayer2 \"snow.material\"\nlayer3 \"rust.material\"\nlayers \"where.png\"\nlayer_edge 0.5\nglass 0.75\nbend 1.33\nthick 0.2\nsway 0.25\nflutter 0.0625\nedges clamp\n";
 	models::material made;
 	stock::text why;
 
@@ -385,6 +388,43 @@ void tests::materials_cut_holes_in_shadows_too ( check& report ) {
 
 }
 
+void tests::materials_hold_their_pictures_at_the_edge ( check& report ) {
+
+	const uint8_t white [ 4 ] = { 255, 255, 255, 255 };
+	const uint8_t black [ 4 ] = { 0, 0, 0, 255 };
+	const char* codes [ 2 ] = { "", "coat 0.01\n" };
+	const char* ways [ 2 ] = { "edges repeat\n", "edges clamp\n" };
+	const int32_t wanted [ 2 ] = { 191, 255 };
+	materials_case one;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_picture ( one, "band.tga", "abbb", white, black );
+
+	one.items.push ( materials_pane ( "one.material", 2.0f, 0.0f ) );
+
+	for ( int32_t i = 0; written && i < 4; i++ ) {
+
+		stock::writer said;
+
+		written = materials_write ( one, "one.material", stock::writer ( ).add ( "lathe material 1\npicture \"band.tga\"\n" ).add ( codes [ i / 2 ] ).add ( ways [ i % 2 ] ).get ( ) );
+
+		if ( !written || !materials_draw ( report, on, one, pixels ) )
+			break;
+
+		said.add ( i % 2 == 0 ? "a repeated picture mixes its last pixel into its first, 53 parts white to 47 black:" : "a clamped one is all white to its edge:" );
+		materials_say_a_pixel ( pixels, 0, said );
+		report.expect ( materials_near ( pixels, 0, wanted [ i % 2 ], wanted [ i % 2 ], wanted [ i % 2 ], 2 ), said.get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
 void tests::materials_change_when_their_file_does ( check& report ) {
 
 	materials_case one;
@@ -838,6 +878,7 @@ void tests::materials_tests ( suite& into ) {
 	into.add ( "materials_look_the_same_on_every_mesh", materials_look_the_same_on_every_mesh );
 	into.add ( "materials_see_through_mix_from_the_back", materials_see_through_mix_from_the_back );
 	into.add ( "materials_cut_holes_in_shadows_too", materials_cut_holes_in_shadows_too );
+	into.add ( "materials_hold_their_pictures_at_the_edge", materials_hold_their_pictures_at_the_edge );
 	into.add ( "materials_change_when_their_file_does", materials_change_when_their_file_does );
 	into.add ( "materials_match_on_the_graphics_card", materials_match_on_the_graphics_card );
 	into.add ( "materials_are_painted_by_code", materials_are_painted_by_code );

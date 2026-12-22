@@ -40,7 +40,10 @@ constinit const models::material_field models::material_fields [ MATERIAL_FIELDS
 	{ "layer_edge", material_kind::NUMBER, __builtin_offsetof ( material, layer_edge ), 1, 0.0f, 1.0f, "0 fades between layers as the picture does, 1 cuts sharply" },
 	{ "glass", material_kind::NUMBER, __builtin_offsetof ( material, glass ), 1, 0.0f, 1.0f, "How much light passes, bent, through glass, water or ice, tinted by the color" },
 	{ "bend", material_kind::NUMBER, __builtin_offsetof ( material, bend ), 1, 1.0f, 3.0f, "How strongly it bends light: 1.33 for water, 1.5 for glass, 2.4 for diamond" },
-	{ "thick", material_kind::NUMBER, __builtin_offsetof ( material, thick ), 1, 0.0f, 100.0f, "How many meters light travels inside; more moves what is behind further" }
+	{ "thick", material_kind::NUMBER, __builtin_offsetof ( material, thick ), 1, 0.0f, 100.0f, "How many meters light travels inside; more moves what is behind further" },
+	{ "sway", material_kind::NUMBER, __builtin_offsetof ( material, sway ), 1, 0.0f, 100.0f, "How many meters the top leans in a wind of strength 1" },
+	{ "flutter", material_kind::NUMBER, __builtin_offsetof ( material, flutter ), 1, 0.0f, 10.0f, "How many meters leaves shake in the same wind" },
+	{ "edges", material_kind::CHOICE, __builtin_offsetof ( material, edges ), 1, 0.0f, 0.0f, "What shows past the edge of a picture: it again, or its last pixels, as cut-out grass and leaves want", { "repeat", "clamp" } }
 
 };
 

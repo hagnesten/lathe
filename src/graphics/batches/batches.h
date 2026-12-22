@@ -63,6 +63,7 @@ namespace graphics {
 		float eye [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float slack = 0.0f;
 		float slack_far = 0.0f;
+		float reach = 0.0f;
 		float flatness [ SOLIDS_LEVELS ] = { };
 
 	};

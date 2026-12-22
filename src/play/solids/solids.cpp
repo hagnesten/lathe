@@ -236,6 +236,10 @@ lathe::collider_3d play::solids_collider ( uint32_t shape ) {
 		made.shape = lathe::COLLIDER_CYLINDER;
 		made.height = SOLIDS_TORUS_TUBE * 2.0f;
 
+	} else if ( shape == lathe::MESH_3D_CARD ) {
+
+		made.size = { 1.0f, 1.0f, SOLIDS_PLANE_THICKNESS };
+
 	}
 
 	return made;

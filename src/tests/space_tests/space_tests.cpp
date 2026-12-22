@@ -189,6 +189,13 @@ void tests::space_makes_3d_objects ( check& report ) {
 
 	workshop::action_result heaven = workshop::actions_command ( registry, at, "entity_create_3d kind=sky" );
 	workshop::action_result card = workshop::actions_command ( registry, at, "entity_create_3d kind=sprite" );
+	workshop::action_result breeze = workshop::actions_command ( registry, at, "entity_create_3d kind=wind" );
+	workshop::action_result leaf = workshop::actions_command ( registry, at, "entity_create_3d kind=card" );
+	graphics::wind_state wind;
+
+	play::drawing_wind_read ( bench.game, wind );
+	report.expect ( breeze.fine && leaf.fine && wind.strength == 1.0f && wind.toward [ 1 ] == -1.0f, "wind that blows away from the camera, and a card for it to move" );
+
 	world::entity sky = heaven.fine ? world::scenes_find ( bench.game, workshop::actions_id ( heaven.value.get ( ) ) ) : world::entity ( );
 	world::entity sprite = card.fine ? world::scenes_find ( bench.game, workshop::actions_id ( card.value.get ( ) ) ) : world::entity ( );
 	stock::list < graphics::mesh_item > items;

@@ -23,7 +23,7 @@ An entity with a `nav_mesh_3d` holds one navigation mesh for one size of agent:
 What the mesh is built from:
 
 - every `collider_3d` with no rigid body or a static one, unless it is a sensor or its layer is not in `layers`;
-- every `mesh_3d` with neither a rigid body nor a collider, as the shape it shows (a plane as a flat floor), counted as layer 0;
+- every `mesh_3d` with neither a rigid body nor a collider, as the shape it shows (a plane as a flat floor, a card not at all), counted as layer 0;
 - never an entity with a `nav_agent_3d`, and never an entity of another scene.
 
 Dynamic and kinematic bodies are left out, so crates that are pushed around and platforms that move do not change the mesh.

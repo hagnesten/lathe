@@ -8,6 +8,7 @@
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/vectors/vectors.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
+#include "stock/strings/writer/writer.h"
 
 constinit const char* const graphics::shadows_source =
 	"struct shadow_point {\n"
@@ -34,12 +35,6 @@ constinit const char* const graphics::shadows_source =
 	"\n"
 	"[material] texture2d shadow_picture;\n"
 	"[material] sampler shadow_picture_filter;\n"
-	"[material] uniform shadow_material {\n"
-	"\tfloat4 color;\n"
-	"\tfloat4 surface;\n"
-	"\tfloat4 glow;\n"
-	"\tfloat4 tiling;\n"
-	"}\n"
 	"\n"
 	"struct shadow_to_pixel {\n"
 	"\tfloat4 position : position;\n"
@@ -53,24 +48,26 @@ constinit const char* const graphics::shadows_source =
 	"\n"
 	"vertex shadow_to_pixel shadow_vertex ( shadow_point point, shadow_instance from ) {\n"
 	"\tshadow_to_pixel out;\n"
-	"\tfloat4 world = from.across * point.position.x + from.up * point.position.y + from.forward * point.position.z + from.place;\n"
-	"\tout.position = shadow_camera.view_projection * world;\n"
+	"\tfloat3 still = from.across.xyz * point.position.x + from.up.xyz * point.position.y + from.forward.xyz * point.position.z + from.place.xyz;\n"
+	"\tfloat3 facing = from.across.xyz * point.normal.x + from.up.xyz * point.normal.y + from.forward.xyz * point.normal.z;\n"
+	"\tfloat3 world = wind_moved ( still, point.position, facing, from.up.xyz, float2 ( from.across.w, from.up.w ), float2 ( from.forward.w, from.place.w ) );\n"
+	"\tout.position = shadow_camera.view_projection * float4 ( world, 1 );\n"
 	"\tout.depth = out.position.z / out.position.w;\n"
-	"\tout.world = world.xyz;\n"
+	"\tout.world = world;\n"
 	"\tout.uv = point.uv;\n"
 	"\tout.cut = from.surface.w;\n"
 	"\tout.alpha = from.color.a;\n"
-	"\tout.over = dot ( from.fill.xyz, world.xyz ) - from.fill.w;\n"
+	"\tout.over = dot ( from.fill.xyz, world ) - from.fill.w;\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
 	"pixel float4 shadow_pixel ( shadow_to_pixel from ) {\n"
 	"\tif ( from.over > 0 )\n"
 	"\t\tdiscard;\n"
-	"\tfloat cut = max ( from.cut, shadow_material.surface.w );\n"
+	"\tfloat cut = max ( from.cut, mesh_material.surface.w );\n"
 	"\tif ( cut > 0 ) {\n"
-	"\t\tfloat2 uv = from.uv * shadow_material.tiling.xy + shadow_material.tiling.zw;\n"
-	"\t\tif ( sample ( shadow_picture, shadow_picture_filter, uv ).a * from.alpha * shadow_material.color.a < cut )\n"
+	"\t\tfloat2 uv = from.uv * mesh_material.tiling.xy + mesh_material.tiling.zw;\n"
+	"\t\tif ( sample ( shadow_picture, shadow_picture_filter, uv ).a * from.alpha * mesh_material.color.a < cut )\n"
 	"\t\t\tdiscard;\n"
 	"\t}\n"
 	"\tif ( shadow_camera.eye.w > 0 )\n"
@@ -82,8 +79,9 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 
 	shade::result vertex_code;
 	shade::result pixel_code;
+	stock::text source = stock::writer ( ).add ( wind_values_source ).add ( wind_source ).add ( shadows_source ).take ( );
 
-	if ( !shaders_compile ( shadows_source, "shadow_vertex", vertex_code, drawer.problem ) || !shaders_compile ( shadows_source, "shadow_pixel", pixel_code, drawer.problem ) )
+	if ( !shaders_compile ( source.get ( ), "shadow_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "shadow_pixel", pixel_code, drawer.problem ) )
 		return false;
 
 	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &pixel_code.reflect };
@@ -105,7 +103,7 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 
 	drawer.shadow_picture_binding = shaders_binding ( pixel_code.reflect, "shadow_picture" );
 	drawer.shadow_picture_filter_binding = shaders_binding ( pixel_code.reflect, "shadow_picture_filter" );
-	drawer.shadow_values_binding = shaders_binding ( pixel_code.reflect, "shadow_material" );
+	drawer.shadow_values_binding = shaders_binding ( pixel_code.reflect, "mesh_material" );
 	desc.vertex = drawer.shadow_vertex;
 	desc.pixel = drawer.shadow_pixel;
 	desc.layout_count = 3;
@@ -325,7 +323,9 @@ bool graphics::shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 
 		tile.left = ( c & 1 ) * light.ring_size;
 		tile.top = ( c >> 1 ) * light.ring_size;
-		tile.key = stock::hash_bytes ( &casters, 8, shadows_matrix ( light, c, light.shadow_matrices [ c ] ) );
+		uint64_t moving = wind_shadow_key ( drawer, standing, items, count, shadows_ring_span ( light, c ) * 2.0f / static_cast < float > ( light.ring_size ) );
+
+		tile.key = stock::hash_bytes ( &casters, 8, shadows_matrix ( light, c, light.shadow_matrices [ c ] ) ^ moving );
 
 		if ( !shadows_tile ( drawer, list, tile, light.shadow_matrices [ c ], nullptr, light.origin, standing, items, count, drawer.ring_keys [ c ] ) )
 			return false;
@@ -396,6 +396,7 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 		kept.pipelines = &drawer.kept_pipelines;
 		kept.origin = origin;
 		kept.eye = data + 16;
+		kept.reach = wind_reach_most ( drawer, *standing );
 		kept.pixels_high = pixels_high;
 		kept.shadow = true;
 		fine = standing_draw ( drawer.standing, list, kept, data );
@@ -408,10 +409,10 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 
 }
 
-gpu::bind_set graphics::shadows_material ( mesh_drawer& drawer, gpu::texture picture, gpu::buffer values ) {
+gpu::bind_set graphics::shadows_material ( mesh_drawer& drawer, gpu::texture picture, gpu::buffer values, gpu::sampler filter ) {
 
 	for ( const mesh_shadow_set& one : drawer.shadow_sets )
-		if ( one.texture == picture.value && one.values == values.value )
+		if ( one.texture == picture.value && one.values == values.value && one.filter == filter.value )
 			return one.set;
 
 	if ( drawer.shadow_sets.count ( ) >= MESH_SHADOW_SETS_MOST ) {
@@ -429,12 +430,13 @@ gpu::bind_set graphics::shadows_material ( mesh_drawer& drawer, gpu::texture pic
 	items [ 0 ].slot = drawer.shadow_picture_binding;
 	items [ 0 ].picture = gpu::texture_view ( drawer.on, picture );
 	items [ 1 ].slot = drawer.shadow_picture_filter_binding;
-	items [ 1 ].filter = drawer.picture_filter;
+	items [ 1 ].filter = filter;
 	items [ 2 ].slot = drawer.shadow_values_binding;
 	items [ 2 ].data = values;
-	items [ 2 ].size = MATERIALS_VALUE_BYTES;
+	items [ 2 ].size = MATERIALS_BUFFER_BYTES;
 	made.texture = picture.value;
 	made.values = values.value;
+	made.filter = filter.value;
 	made.set = gpu::bind_set_make ( drawer.on, drawer.shadow_layouts [ 2 ], items, 3 );
 
 	if ( made.set.value )
@@ -513,7 +515,7 @@ bool graphics::shadows_lamp_pass ( mesh_drawer& drawer, gpu::commands list, mesh
 	if ( light.lamp_tiles == 0 || ( count <= 0 && !standing ) || !drawer.shadow_pipeline.value || !drawer.lamp_shadow_color.value )
 		return true;
 
-	uint64_t casters = shadows_key ( drawer, light, standing, items, count );
+	uint64_t casters = shadows_key ( drawer, light, standing, items, count ) ^ wind_shadow_key ( drawer, standing, items, count, 0.0f );
 	shadow_tile tile;
 
 	tile.color = drawer.lamp_shadow_color;

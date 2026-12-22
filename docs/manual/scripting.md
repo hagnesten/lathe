@@ -12,7 +12,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `gradient` | Up to eight color keys: `keys` used, `at` (eight places from 0 to 1) and `colors` (eight `vector4`); a field of it gets the gradient editor in the inspector ([play.md](play.md#particles)) |
 | `position`, `rotation`, `scale`, `position_2d`, `rotation_2d`, `scale_2d` | The built-in transform components |
 | `shape_2d`, `camera_2d` | A shape the engine draws for its entity (`kind` `SHAPE_2D_BOX` or `SHAPE_2D_CIRCLE`, `color`), and the 2D camera (`height` in units, `background`, `pixels` for pixel art); see [play.md](play.md#shapes-and-cameras) |
-| `mesh_3d`, `camera_3d`, `light_3d` | A solid the engine draws in 3D (`shape` `MESH_3D_CUBE`, `SPHERE`, `PLANE`, `CYLINDER`, `CONE`, `CAPSULE` or `TORUS`, `color`), the 3D camera (`field_y` in degrees, `near`, `far`, `background`) and lights (`kind` `LIGHT_3D_SUN`, `LIGHT_3D_POINT` or `LIGHT_3D_SPOT`, `color`, `intensity`, `range`, `cone`, `inner`, `shadows`); see [play.md](play.md#solids-and-3d-cameras) |
+| `mesh_3d`, `camera_3d`, `light_3d` | A solid the engine draws in 3D (`shape` `MESH_3D_CUBE`, `SPHERE`, `PLANE`, `CYLINDER`, `CONE`, `CAPSULE`, `TORUS` or `CARD`, `color`), the 3D camera (`field_y` in degrees, `near`, `far`, `background`) and lights (`kind` `LIGHT_3D_SUN`, `LIGHT_3D_POINT` or `LIGHT_3D_SPOT`, `color`, `intensity`, `range`, `cone`, `inner`, `shadows`); see [play.md](play.md#solids-and-3d-cameras) |
 | `sprite_2d` | A picture in a 2D scene, or one cell of a sprite sheet: `picture`, `color`, `size`, `pivot`, `frame`, `columns`, `rows`, `flip_x`, `flip_y`, `smooth`, `normals`; see [play.md](play.md#shapes-and-cameras) |
 | `flipbook` | Steps a `sprite_2d` through cells of its sheet on the tick: `first`, `count`, `rate`, `time`, `loop`, `playing`; see [play.md](play.md#shapes-and-cameras) |
 | `light_2d` | A light for 2D scenes: `kind` (`LIGHT_2D_POINT`, `LIGHT_2D_GLOBAL`), `color`, `intensity`, `radius`, `shadows`, `height`; see [play.md](play.md#lights-in-2d) |
@@ -30,6 +30,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `grading_3d` | Color grading of a 3D camera: `temperature`, `tint`, `red`, `green`, `blue`, `lift`, `gamma`, `gain`, `dark`, `bright`, `balance`, `table`, `table_share`; see [play.md](play.md#color-grading) |
 | `lens_3d` | The lens of a 3D camera: `bend`, `wide`, `fringe`; see [play.md](play.md#lens) |
 | `shared_value` | A number or color materials follow by its `name`: `value`; see [materials.md](materials.md#values-shared-by-the-whole-scene) |
+| `wind_3d` | The wind that moves materials with `sway` or `flutter`, blowing where its entity faces: `strength`, `gusts`, `pace`; see [materials.md](materials.md#wind) |
 | `liquid_3d` | A liquid held by a closed mesh or model: `fill`, `sway`, `pace`, `damping`, `top`; see [materials.md](materials.md#liquids) |
 | `material_3d` | The material a mesh or model wears: `file`, a `.material` file in the game's folder, and `own`, four numbers for its code; see [materials.md](materials.md) |
 | `model_3d`, `animation_3d` | A glTF model drawn from the game's folder (`path`) and the clip it plays (`clip`, `time`, `speed`, `start`, `loop`, `playing`); see [play.md](play.md#playing-clips) |

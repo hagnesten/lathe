@@ -289,7 +289,7 @@ void graphics::reliefs_streams ( gpu::pipeline_desc& desc ) {
 bool graphics::reliefs_cards_begin ( mesh_drawer& drawer ) {
 
 	relief_state& kept = drawer.reliefs;
-	stock::text source ( stock::writer ( ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mesh_shader_source ).add ( liquids_plain_source ).add ( relief_card_source ).get ( ) );
+	stock::text source ( stock::writer ( ).add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mesh_shader_source ).add ( liquids_plain_source ).add ( relief_card_source ).get ( ) );
 	shade::result vertex_code;
 	shade::result card_code;
 	shade::result deep_code;
@@ -453,7 +453,7 @@ gpu::bind_set graphics::reliefs_set ( mesh_drawer& drawer, gpu::bind_layout layo
 	items [ count ].filter = filter;
 	items [ count + 1 ].slot = drawer.values_binding;
 	items [ count + 1 ].data = values;
-	items [ count + 1 ].size = MATERIALS_VALUE_BYTES;
+	items [ count + 1 ].size = MATERIALS_BUFFER_BYTES;
 	made.set = gpu::bind_set_make ( drawer.on, layout, items, values.value ? count + 2 : count + 1 );
 
 	if ( made.set.value )

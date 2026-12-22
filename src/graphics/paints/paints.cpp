@@ -62,7 +62,7 @@ bool graphics::paints_read ( void* context, const char* name, const char* from, 
 
 	if ( path == PAINTS_SURFACE ) {
 
-		source = stock::text ( paints_surface_source );
+		source = stock::writer ( ).add ( wind_values_source ).add ( paints_surface_source ).take ( );
 
 		return true;
 
@@ -164,7 +164,7 @@ bool graphics::paints_compile ( const stock::text& root, const stock::text& code
 	else
 		source.add ( layering_plain_source );
 
-	source.add ( panels_shader_source ).add ( lobes_full_source ).add ( mesh_shader_source ).add ( liquid ? liquids_source : liquids_plain_source );
+	source.add ( wind_source ).add ( panels_shader_source ).add ( lobes_full_source ).add ( mesh_shader_source ).add ( liquid ? liquids_source : liquids_plain_source );
 	asked.file = "built-in.shade";
 	asked.source = source.get ( );
 	asked.entry = "mesh_pixel";
@@ -352,7 +352,7 @@ bool graphics::paints_use ( mesh_drawer& drawer, gpu::commands list, int32_t pai
 
 }
 
-gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, const gpu::texture* pictures ) {
+gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, const gpu::texture* pictures, gpu::sampler filter ) {
 
 	const paint_slot& from = drawer.paints [ look.paint ];
 	const shade::reflection& seen = from.program.made.reflect;
@@ -380,7 +380,7 @@ gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, c
 	if ( from.program.layered )
 		layering_pictures ( drawer, look.look, key + over );
 
-	if ( look.painted.value && look.painted_version == from.version && stock::bytes_equal ( key, look.painted_pictures, sizeof ( key ) ) )
+	if ( look.painted.value && look.painted_version == from.version && look.painted_filter == filter.value && stock::bytes_equal ( key, look.painted_pictures, sizeof ( key ) ) )
 		return look.painted;
 
 	for ( int32_t p = 0; p < bound; p++ ) {
@@ -399,10 +399,10 @@ gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, c
 	}
 
 	items [ count ].slot = shaders_binding ( seen, "mesh_picture_filter" );
-	items [ count++ ].filter = drawer.picture_filter;
+	items [ count++ ].filter = filter;
 	items [ count ].slot = shaders_binding ( seen, "mesh_material" );
 	items [ count ].data = look.values;
-	items [ count++ ].size = MATERIALS_VALUE_BYTES;
+	items [ count++ ].size = MATERIALS_BUFFER_BYTES;
 
 	if ( from.program.value_bytes > 0 ) {
 
@@ -423,6 +423,7 @@ gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, c
 	gpu::bind_set_destroy ( drawer.on, look.painted );
 	look.painted = gpu::bind_set_make ( drawer.on, from.layout, items, count );
 	look.painted_version = from.version;
+	look.painted_filter = filter.value;
 	stock::bytes_copy ( look.painted_pictures, key, sizeof ( key ) );
 
 	return look.painted;

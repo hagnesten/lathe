@@ -323,6 +323,7 @@
     <ClCompile Include="src\graphics\standing\standing.cpp" />
     <ClCompile Include="src\graphics\steadying\steadying.cpp" />
     <ClCompile Include="src\graphics\turning\turning.cpp" />
+    <ClCompile Include="src\graphics\wind\wind.cpp" />
     <ClCompile Include="src\gui\audit\audit.cpp" />
     <ClCompile Include="src\gui\game\focus\focus.cpp" />
     <ClCompile Include="src\gui\game\sheet\sheet.cpp" />
@@ -1200,6 +1201,7 @@
     <ClCompile Include="src\tests\webp_tests\webp_tests.cpp" />
     <ClCompile Include="src\tests\webp_tools\webp_tools.cpp" />
     <ClCompile Include="src\tests\wide_tests\wide_tests.cpp" />
+    <ClCompile Include="src\tests\wind_tests\wind_tests.cpp" />
     <ClCompile Include="src\tests\window_icon_tests\window_icon_tests.cpp" />
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
     <ClCompile Include="src\tests\window_scale_tests\window_scale_tests.cpp" />
@@ -1733,6 +1735,7 @@
     <ClInclude Include="src\graphics\standing\standing.h" />
     <ClInclude Include="src\graphics\steadying\steadying.h" />
     <ClInclude Include="src\graphics\turning\turning.h" />
+    <ClInclude Include="src\graphics\wind\wind.h" />
     <ClInclude Include="src\gui\audit\audit.h" />
     <ClInclude Include="src\gui\game\focus\focus.h" />
     <ClInclude Include="src\gui\game\sheet\sheet.h" />
@@ -2644,6 +2647,7 @@
     <ClInclude Include="src\tests\webp_tests\webp_tests.h" />
     <ClInclude Include="src\tests\webp_tools\webp_tools.h" />
     <ClInclude Include="src\tests\wide_tests\wide_tests.h" />
+    <ClInclude Include="src\tests\wind_tests\wind_tests.h" />
     <ClInclude Include="src\tests\window_icon_tests\window_icon_tests.h" />
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />
     <ClInclude Include="src\tests\window_scale_tests\window_scale_tests.h" />

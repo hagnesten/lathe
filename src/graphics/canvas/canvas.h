@@ -43,6 +43,7 @@ namespace graphics {
 		uint64_t camera = 0;
 		double time = 0.0;
 		stock::list < models::material_shared > shared;
+		wind_state wind;
 
 	};
 

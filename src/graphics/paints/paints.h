@@ -100,6 +100,6 @@ namespace graphics {
 
 	bool paints_use ( mesh_drawer& drawer, gpu::commands list, int32_t paint, sampled_pipeline& plain );
 
-	gpu::bind_set paints_set ( mesh_drawer& drawer, material_slot& look, const gpu::texture* pictures );
+	gpu::bind_set paints_set ( mesh_drawer& drawer, material_slot& look, const gpu::texture* pictures, gpu::sampler filter );
 
 }

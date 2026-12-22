@@ -531,11 +531,11 @@ void tests::bodies_editor_fits_a_collider_to_the_solid ( check& report ) {
 	workshop::actions_builtin ( registry );
 	at.doc = &bench.doc;
 
-	const char* kinds [ 5 ] = { "cube", "sphere", "plane", "capsule", "torus" };
-	const uint32_t wanted [ 5 ] = { TYPES_COLLIDER_BOX, TYPES_COLLIDER_SPHERE, TYPES_COLLIDER_BOX, TYPES_COLLIDER_CAPSULE, TYPES_COLLIDER_CYLINDER };
-	const uint32_t moving [ 5 ] = { TYPES_BODY_DYNAMIC, TYPES_BODY_DYNAMIC, TYPES_BODY_STATIC, TYPES_BODY_DYNAMIC, TYPES_BODY_DYNAMIC };
+	const char* kinds [ 6 ] = { "cube", "sphere", "plane", "capsule", "torus", "card" };
+	const uint32_t wanted [ 6 ] = { TYPES_COLLIDER_BOX, TYPES_COLLIDER_SPHERE, TYPES_COLLIDER_BOX, TYPES_COLLIDER_CAPSULE, TYPES_COLLIDER_CYLINDER, TYPES_COLLIDER_BOX };
+	const uint32_t moving [ 6 ] = { TYPES_BODY_DYNAMIC, TYPES_BODY_DYNAMIC, TYPES_BODY_STATIC, TYPES_BODY_DYNAMIC, TYPES_BODY_DYNAMIC, TYPES_BODY_DYNAMIC };
 
-	for ( int32_t k = 0; k < 5; k++ ) {
+	for ( int32_t k = 0; k < 6; k++ ) {
 
 		workshop::action_result solid = workshop::actions_command ( registry, at, stock::writer ( ).add ( "entity_create_3d kind=" ).add ( kinds [ k ] ).get ( ) );
 		int32_t steps = bench.doc.at;
@@ -561,6 +561,9 @@ void tests::bodies_editor_fits_a_collider_to_the_solid ( check& report ) {
 
 		if ( k == 4 )
 			report.expect ( thin [ 3 ] == 0.5f && thin [ 4 ] == 0.25f, "a torus's is as wide and as thick as the ring" );
+
+		if ( k == 5 )
+			report.expect ( thin [ 1 ] == 1.0f && thin [ 2 ] < 0.05f, "a card gets a thin upright box" );
 
 	}
 

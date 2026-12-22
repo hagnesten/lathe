@@ -329,6 +329,7 @@ SOURCES = \
 	src/graphics/standing/standing.cpp \
 	src/graphics/steadying/steadying.cpp \
 	src/graphics/turning/turning.cpp \
+	src/graphics/wind/wind.cpp \
 	src/gui/audit/audit.cpp \
 	src/gui/game/focus/focus.cpp \
 	src/gui/game/sheet/sheet.cpp \
@@ -1232,6 +1233,7 @@ SOURCES = \
 	src/tests/webp_tests/webp_tests.cpp \
 	src/tests/webp_tools/webp_tools.cpp \
 	src/tests/wide_tests/wide_tests.cpp \
+	src/tests/wind_tests/wind_tests.cpp \
 	src/tests/window_icon_tests/window_icon_tests.cpp \
 	src/tests/window_input_tests/window_input_tests.cpp \
 	src/tests/window_scale_tests/window_scale_tests.cpp \
@@ -1765,6 +1767,7 @@ HEADERS = \
 	src/graphics/standing/standing.h \
 	src/graphics/steadying/steadying.h \
 	src/graphics/turning/turning.h \
+	src/graphics/wind/wind.h \
 	src/gui/audit/audit.h \
 	src/gui/game/focus/focus.h \
 	src/gui/game/sheet/sheet.h \
@@ -2689,6 +2692,7 @@ HEADERS = \
 	src/tests/webp_tests/webp_tests.h \
 	src/tests/webp_tools/webp_tools.h \
 	src/tests/wide_tests/wide_tests.h \
+	src/tests/wind_tests/wind_tests.h \
 	src/tests/window_icon_tests/window_icon_tests.h \
 	src/tests/window_input_tests/window_input_tests.h \
 	src/tests/window_scale_tests/window_scale_tests.h \

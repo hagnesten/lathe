@@ -18,6 +18,7 @@
 #include "graphics/materials/materials.h"
 #include "graphics/liquids/liquids.h"
 #include "graphics/overlaps/overlaps.h"
+#include "graphics/wind/wind.h"
 #include "models/model/model.h"
 #include "models/flesh/flesh.h"
 #include "image/picture/picture.h"
@@ -187,6 +188,7 @@ namespace graphics {
 
 		uint32_t texture = 0;
 		uint32_t values = 0;
+		uint32_t filter = 0;
 		gpu::bind_set set;
 
 	};
@@ -258,6 +260,7 @@ namespace graphics {
 
 		uint32_t pictures [ MESH_MATERIAL_PICTURES ] = { };
 		uint32_t values = 0;
+		uint32_t filter = 0;
 		gpu::bind_set set;
 
 	};
@@ -349,12 +352,15 @@ namespace graphics {
 		gpu::texture flat;
 		gpu::texture dot;
 		gpu::sampler picture_filter;
+		gpu::sampler picture_clamp;
 		bool white_filled = false;
 		stock::list < mesh_material_set > materials;
 		stock::list < material_slot > looks;
 		stock::list < gpu::bind_set > kept_looks;
 		stock::list < gpu::pipeline > kept_pipelines;
 		stock::list < models::material_shared > shared;
+		wind_state wind;
+		double origin [ 3 ] = { };
 		stock::list < paint_slot > paints;
 		stock::list < liquid_look > liquids;
 		stock::list < uint8_t > paint_bytes;
@@ -414,7 +420,7 @@ namespace graphics {
 
 	gpu::bind_set meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, gpu::texture behind );
 
-	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, const gpu::texture* pictures, gpu::buffer values );
+	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, const gpu::texture* pictures, gpu::buffer values, gpu::sampler filter );
 
 	gpu::bind_set meshes_plain_set ( mesh_drawer& drawer, bool casters_only );
 

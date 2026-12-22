@@ -747,6 +747,7 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 	out.camera = eye.camera;
 	drawing_light ( in, eye.place, out.light );
 	drawing_shared_gather ( in, out.shared );
+	drawing_wind_read ( in, out.wind );
 	out.light.time = static_cast < float > ( drawing_seconds ( in, 0.0 ) );
 	solids_gather ( in, kept.standing );
 	out.standing = &kept.standing;
@@ -1054,7 +1055,7 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 
 graphics::solid play::drawing_shape ( uint32_t shape ) {
 
-	return shape <= lathe::MESH_3D_TORUS ? static_cast < graphics::solid > ( shape ) : graphics::solid::CUBE;
+	return shape <= lathe::MESH_3D_CARD ? static_cast < graphics::solid > ( shape ) : graphics::solid::CUBE;
 
 }
 
@@ -1188,6 +1189,41 @@ void play::drawing_shared_gather ( world::world& in, stock::list < models::mater
 			made.name = stock::name ( name ? name : "" );
 			stock::bytes_copy ( made.values, &from.value, 16 );
 			out.push ( made );
+
+		}
+
+	}
+
+}
+
+void play::drawing_wind_read ( world::world& in, graphics::wind_state& out ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+	uint64_t best = ~0ull;
+
+	while ( in.types.wind_3d >= 0 && world::query_each ( in, in.types.wind_3d, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			world::entity one = chunk.ids [ r ];
+			uint64_t key = world::scene_key ( in, one );
+			lathe::wind_3d wind;
+
+			if ( key >= best )
+				continue;
+
+			world::cells_read ( in, one, in.types.wind_3d, wind );
+
+			stock::vector3 toward = stock::rotate ( drawing_place ( in, one ).rotation, { 0.0f, 0.0f, -1.0f } );
+			float level = stock::sqrt ( toward.x * toward.x + toward.z * toward.z );
+
+			out.toward [ 0 ] = level > 0.0001f ? toward.x / level : 0.0f;
+			out.toward [ 1 ] = level > 0.0001f ? toward.z / level : 0.0f;
+			out.strength = stock::clamp ( wind.strength, 0.0f, 10.0f );
+			out.gusts = stock::clamp ( wind.gusts, 0.0f, 1.0f );
+			out.turns = drawing_seconds ( in, 0.0 ) * static_cast < double > ( stock::clamp ( wind.pace, 0.0f, 10.0f ) );
+			best = key;
 
 		}
 
