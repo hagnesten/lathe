@@ -7,6 +7,7 @@
 #include "stock/strings/writer/writer.h"
 #include "world/lines/lines.h"
 #include "os/files/files/files.h"
+#include "os/time/clock/clock.h"
 #include "world/links/transforms/transforms.h"
 
 bool workshop::sharing_begin ( share_session& of, document& doc, const share_opening& how, net::link_settings& linking ) {
@@ -195,6 +196,37 @@ void workshop::sharing_stop ( share_session& of, share_refusal why, int64_t now 
 	}
 
 	of.doc = nullptr;
+
+}
+
+bool workshop::sharing_settled ( const share_session& of ) {
+
+	if ( of.state != share_state::OPEN )
+		return true;
+
+	if ( of.waiting > 0 || !of.doc->sent.empty ( ) )
+		return false;
+
+	for ( const net::link& one : of.link.links )
+		if ( net::reliable_waiting ( one.reliable_out ) > 0 )
+			return false;
+
+	return true;
+
+}
+
+void workshop::sharing_finish ( share_session& of ) {
+
+	int64_t until = os::clock_now ( ) + SHARING_FINISH_MOST;
+
+	while ( !sharing_settled ( of ) && os::clock_now ( ) < until ) {
+
+		sharing_update ( of, os::clock_now ( ) );
+		os::clock_rest ( SHARING_FINISH_STEP );
+
+	}
+
+	sharing_stop ( of, share_refusal::NONE, os::clock_now ( ) );
 
 }
 

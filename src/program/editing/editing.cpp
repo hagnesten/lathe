@@ -1911,6 +1911,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 	}
 
+	workshop::sharing_finish ( made.sharing );
 	state.at.build = nullptr;
 	state.at.build_given = nullptr;
 	code::watch_stop ( watch );

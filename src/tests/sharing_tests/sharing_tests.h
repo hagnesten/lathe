@@ -44,6 +44,8 @@ namespace tests {
 
 	void undo_takes_back_only_what_its_person_did ( check& report );
 
+	void a_change_is_not_settled_until_it_has_arrived ( check& report );
+
 	void two_moves_that_make_a_circle_keep_the_first ( check& report );
 
 	void watching_guests_cannot_change_the_scene ( check& report );

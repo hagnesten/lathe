@@ -12,6 +12,8 @@
 #define SHARING_RATE 4000000
 #define SHARING_TIMEOUT 30000000000ll
 #define SHARING_KNOCK_MOST 5000000000ll
+#define SHARING_FINISH_MOST 1000000000ll
+#define SHARING_FINISH_STEP 2000000ll
 #define SHARING_PLACES_EVERY 100000000ll
 #define SHARING_CHECK_EVERY 2000000000ll
 #define SHARING_GOODBYE 500000000ll
@@ -114,6 +116,10 @@ namespace workshop {
 	bool sharing_join ( share_session& of, document& doc, const char* invite, const share_opening& how, int64_t now, stock::text& why );
 
 	void sharing_stop ( share_session& of, share_refusal why, int64_t now );
+
+	bool sharing_settled ( const share_session& of );
+
+	void sharing_finish ( share_session& of );
 
 	stock::text sharing_invite ( const share_session& of );
 

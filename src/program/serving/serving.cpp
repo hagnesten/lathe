@@ -148,7 +148,7 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 	}
 
 	stock::release ( chunk );
-	workshop::sharing_stop ( sharing, workshop::share_refusal::NONE, os::clock_now ( ) );
+	workshop::sharing_finish ( sharing );
 	workshop::networking_end ( network );
 	stock::destroy ( play );
 	state.at.play = nullptr;

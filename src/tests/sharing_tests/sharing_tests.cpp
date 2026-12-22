@@ -261,6 +261,34 @@ void tests::undo_takes_back_only_what_its_person_did ( check& report ) {
 
 }
 
+void tests::a_change_is_not_settled_until_it_has_arrived ( check& report ) {
+
+	sharing_bench bench;
+
+	if ( !sharing_open ( bench, 1, report ) )
+		return;
+
+	workshop::share_session& host = bench.editors [ 0 ].session;
+	workshop::share_session& guest = bench.editors [ 1 ].session;
+
+	sharing_play ( bench, 0.3 );
+	report.expect ( workshop::sharing_settled ( host ) && workshop::sharing_settled ( guest ), "with nothing under way both may leave" );
+
+	uint64_t made = workshop::journal_create ( bench.editors [ 1 ].scene.doc );
+
+	report.expect ( !workshop::sharing_settled ( guest ), "a guest's change that was not sent holds it" );
+	workshop::sharing_update ( guest, bench.now );
+	report.expect ( !workshop::sharing_settled ( guest ), "and so does one the host has not answered" );
+	sharing_play ( bench, 0.3 );
+	report.expect ( workshop::sharing_settled ( guest ) && workshop::journal_entity ( bench.editors [ 0 ].scene.doc, made ).valid ( ), "the guest may leave when the host has it" );
+	workshop::journal_create ( bench.editors [ 0 ].scene.doc );
+	workshop::sharing_update ( host, bench.now );
+	report.expect ( !workshop::sharing_settled ( host ), "a host waits for its guests in the same way" );
+	sharing_play ( bench, 0.3 );
+	report.expect ( workshop::sharing_settled ( host ) && sharing_agree ( bench, 2 ), "until they have it" );
+
+}
+
 void tests::two_moves_that_make_a_circle_keep_the_first ( check& report ) {
 
 	sharing_bench bench;
@@ -540,6 +568,7 @@ void tests::sharing_tests ( suite& into ) {
 	into.add ( "values_changed_by_two_people_are_both_kept", values_changed_by_two_people_are_both_kept );
 	into.add ( "editors_far_apart_end_with_the_same_scene", editors_far_apart_end_with_the_same_scene );
 	into.add ( "undo_takes_back_only_what_its_person_did", undo_takes_back_only_what_its_person_did );
+	into.add ( "a_change_is_not_settled_until_it_has_arrived", a_change_is_not_settled_until_it_has_arrived );
 	into.add ( "two_moves_that_make_a_circle_keep_the_first", two_moves_that_make_a_circle_keep_the_first );
 	into.add ( "watching_guests_cannot_change_the_scene", watching_guests_cannot_change_the_scene );
 	into.add ( "nobody_gets_in_without_the_invitation_and_the_host", nobody_gets_in_without_the_invitation_and_the_host );
