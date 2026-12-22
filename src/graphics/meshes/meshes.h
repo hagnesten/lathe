@@ -115,6 +115,8 @@ namespace graphics {
 		bool loop = true;
 		stock::list < stock::transform > pose;
 		stock::list < float > weights;
+		stock::list < stock::name > materials;
+		bool others = false;
 
 	};
 
@@ -340,6 +342,8 @@ namespace graphics {
 	void meshes_file_weights ( const mesh_model_slot& file, const mesh_item& item, stock::list < float >& out );
 
 	uint64_t meshes_pose_key ( const mesh_item& item );
+
+	bool meshes_part_drawn ( const mesh_item& item, const models::model_part& part );
 
 	bool meshes_item_points ( mesh_drawer& drawer, int32_t slot, const mesh_item& item, bool bound, gpu::buffer& buffer, int64_t& offset );
 

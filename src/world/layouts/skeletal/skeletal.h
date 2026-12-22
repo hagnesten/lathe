@@ -83,7 +83,8 @@ namespace world {
 
 		ROWS_FIELD ( lathe::stepped_3d, rate, .least = 0.0, .most = 240.0, .tip = "New poses a second: 12 is on twos and 8 on threes of a 24 frame film; 0 moves smoothly" ),
 		ROWS_FIELD ( lathe::stepped_3d, start, .tip = "Seconds that set this one's steps apart from the others'" ),
-		ROWS_FIELD ( lathe::stepped_3d, held )
+		ROWS_FIELD ( lathe::stepped_3d, held ),
+		ROWS_FIELD ( lathe::stepped_3d, materials, .tip = "Only the surfaces with these materials of the model are held, by name with ; between them; empty holds all of it" )
 
 	};
 

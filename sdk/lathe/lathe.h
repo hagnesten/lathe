@@ -1096,6 +1096,7 @@ namespace lathe {
 		float rate = 12.0f;
 		float start = 0.0f;
 		buffer < uint8_t > held;
+		text materials;
 
 	};
 

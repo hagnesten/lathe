@@ -52,6 +52,61 @@ int64_t play::stepping_frame ( double seconds, float rate ) {
 
 }
 
+void play::stepping_materials ( const char* words, stock::list < stock::name >& out ) {
+
+	stock::text all ( words ? words : "" );
+	int32_t start = 0;
+
+	out.clear ( );
+
+	for ( int32_t i = 0; i <= all.size ( ); i++ ) {
+
+		if ( i < all.size ( ) && all [ i ] != ';' )
+			continue;
+
+		int32_t from = start;
+		int32_t to = i;
+
+		while ( from < to && all [ from ] == ' ' )
+			from++;
+
+		while ( to > from && all [ to - 1 ] == ' ' )
+			to--;
+
+		if ( to > from )
+			out.push ( stock::name ( all.part ( from, to - from ) ) );
+
+		start = i + 1;
+
+	}
+
+}
+
+bool play::stepping_split ( const world::world& in, world::entity one, graphics::mesh_item& item, graphics::mesh_item& held ) {
+
+	lathe::stepped_3d stepped;
+
+	if ( !world::cells_read ( in, one, in.types.stepped_3d, stepped ) || !( stepped.rate > 0.0f ) )
+		return false;
+
+	stepping_materials ( world::store_text ( in.data, world::cells_handle ( stepped.materials ) ), item.materials );
+
+	if ( item.materials.empty ( ) ) {
+
+		stepping_drawn ( in, one, item );
+
+		return false;
+
+	}
+
+	held = item;
+	item.others = true;
+	stepping_drawn ( in, one, held );
+
+	return true;
+
+}
+
 void play::stepping_drawn ( const world::world& in, world::entity one, graphics::mesh_item& item ) {
 
 	lathe::stepped_3d stepped;

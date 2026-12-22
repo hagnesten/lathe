@@ -975,9 +975,18 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 			item.file = stock::name ( path );
 			drawing_clip_read ( in, one, item );
 			characters_drawn ( in, one, item );
-			stepping_drawn ( in, one, item );
+
+			graphics::mesh_item held;
+
+			if ( stepping_split ( in, one, item, held ) ) {
+
+				morphs_drawn ( in, one, held );
+				out.push ( stock::move ( held ) );
+
+			}
+
 			morphs_drawn ( in, one, item );
-			out.push ( item );
+			out.push ( stock::move ( item ) );
 
 		}
 

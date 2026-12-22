@@ -14,4 +14,8 @@ namespace play {
 
 	void stepping_drawn ( const world::world& in, world::entity one, graphics::mesh_item& item );
 
+	void stepping_materials ( const char* words, stock::list < stock::name >& out );
+
+	bool stepping_split ( const world::world& in, world::entity one, graphics::mesh_item& item, graphics::mesh_item& held );
+
 }

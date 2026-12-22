@@ -797,6 +797,11 @@ A `stepped_3d` beside a `model_3d` draws it in poses that are held and then jump
 | `rate` | 12 | new poses a second: 12 is on twos of a 24 frame film, 8 on threes; 0 moves smoothly |
 | `start` | 0 | seconds that set this one's steps apart from the others', so a crowd does not jump together |
 | `held` | empty | the pose drawn now, kept with the scene |
+| `materials` | empty | the model's materials to hold, by name with `;` between them, such as `Hair; Long Coat`; empty holds the whole model |
+
+![Three runners at the same moment of the same run: one drawn smoothly, one held on eight poses a second, and one whose orange braid and tail alone are held while the body runs on](../media/step.png)
+
+With `materials` the surfaces that use them are drawn in the held pose and all others in the moving one, so hair or a coat can jump on threes while the face and body stay smooth. A name the model does not have holds nothing. A material that is held should cover a whole piece of the character: where it meets a moving surface the two part by as much as the pose moved since the last step. A clip that travels should play with `root_motion` on, so the travel goes to the entity and not into the pose; without it the held part stays behind by that distance.
 
 Only the drawing steps. The character's own pose goes on moving on every tick under it, with its goals, its feet and its swaying joints, so shots, hit boxes and events are as exact as before, and nothing is blended between two poses. A model without a skeleton, playing an `animation_3d`, draws its clip at whole steps of the rate.
 

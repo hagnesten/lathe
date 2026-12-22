@@ -740,7 +740,7 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 			float color [ 4 ] = { };
 			float placed [ 16 ] = { };
 
-			if ( part.skin >= 0 && file.skinning.skinned )
+			if ( ( part.skin >= 0 && file.skinning.skinned ) || !meshes_part_drawn ( items [ i ], part ) )
 				continue;
 
 			stock::bytes_copy ( placed, items [ i ].model, 64 );
@@ -995,6 +995,16 @@ uint64_t graphics::meshes_pose_key ( const mesh_item& item ) {
 
 }
 
+bool graphics::meshes_part_drawn ( const mesh_item& item, const models::model_part& part ) {
+
+	for ( const stock::name& material : item.materials )
+		if ( material == stock::name ( part.material ) )
+			return !item.others;
+
+	return item.materials.empty ( ) || item.others;
+
+}
+
 bool graphics::meshes_item_points ( mesh_drawer& drawer, int32_t slot, const mesh_item& item, bool bound, gpu::buffer& buffer, int64_t& offset ) {
 
 	const mesh_model_slot& file = drawer.files [ slot ];
@@ -1081,7 +1091,7 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 			const models::model_part& part = file.parts [ p ];
 			float color [ 4 ] = { };
 
-			if ( part.skin < 0 )
+			if ( part.skin < 0 || !meshes_part_drawn ( items [ i ], part ) )
 				continue;
 
 			for ( int32_t c = 0; c < 4; c++ )

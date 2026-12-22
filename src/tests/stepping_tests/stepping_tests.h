@@ -11,6 +11,8 @@ namespace tests {
 
 	void stepped_clips_draw_whole_steps ( check& report );
 
+	void stepped_materials_hold_while_the_rest_moves ( check& report );
+
 	void stepping_tests ( suite& into );
 
 }
