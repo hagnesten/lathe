@@ -224,20 +224,14 @@ code::machine_operand code::select_memory ( select_state& s, int32_t address, ui
 
 		}
 
-		if ( right.op == ir_op::MUL && right.type == ir_type::I64 ) {
+		if ( select_is_scale ( *s.from, right ) ) {
 
-			const ir_instruction& factor = s.from->values [ right.b ];
+			machine_operand made = machine_memory ( select_register ( s, one.a ), 0, size );
 
-			if ( factor.op == ir_op::CONSTANT && ( factor.number == 1 || factor.number == 2 || factor.number == 4 || factor.number == 8 ) ) {
+			made.index = select_register ( s, right.a );
+			made.scale = static_cast < uint8_t > ( s.from->values [ right.b ].number );
 
-				machine_operand made = machine_memory ( select_register ( s, one.a ), 0, size );
-
-				made.index = select_register ( s, right.a );
-				made.scale = static_cast < uint8_t > ( factor.number );
-
-				return made;
-
-			}
+			return made;
 
 		}
 
@@ -577,7 +571,7 @@ void code::select_copy_memory ( select_state& s, const ir_instruction& one ) {
 
 	int64_t size = one.number;
 
-	if ( size <= 128 ) {
+	if ( size <= SELECT_MOST_MOVED ) {
 
 		machine_operand to = select_memory ( s, one.a, 8 );
 		machine_operand from = select_memory ( s, one.b, 8 );
@@ -628,7 +622,7 @@ void code::select_zero_memory ( select_state& s, const ir_instruction& one ) {
 
 	int64_t size = one.number;
 
-	if ( size <= 128 ) {
+	if ( size <= SELECT_MOST_MOVED ) {
 
 		machine_operand to = select_memory ( s, one.a, 8 );
 		int32_t zero = machine_new_register ( *s.into, false );
@@ -666,6 +660,55 @@ void code::select_zero_memory ( select_state& s, const ir_instruction& one ) {
 
 }
 
+bool code::select_is_scale ( const ir_function& from, const ir_instruction& one ) {
+
+	if ( one.op != ir_op::MUL || one.type != ir_type::I64 || from.values [ one.b ].op != ir_op::CONSTANT )
+		return false;
+
+	int64_t factor = from.values [ one.b ].number;
+
+	return factor == 1 || factor == 2 || factor == 4 || factor == 8;
+
+}
+
+void code::select_addresses ( select_state& s ) {
+
+	const ir_function& from = *s.from;
+	stock::list < int32_t > wanted = s.uses;
+
+	for ( const ir_block& block : from.blocks ) {
+
+		for ( int32_t at : block.code ) {
+
+			const ir_instruction& one = from.values [ at ];
+			bool moves = ( one.op == ir_op::COPY_MEMORY || one.op == ir_op::ZERO_MEMORY ) && one.number <= SELECT_MOST_MOVED;
+
+			if ( moves || one.op == ir_op::LOAD || one.op == ir_op::STORE )
+				wanted [ one.a ]--;
+
+			if ( moves && one.op == ir_op::COPY_MEMORY )
+				wanted [ one.b ]--;
+
+		}
+
+	}
+
+	for ( int32_t v = 0; v < from.values.count ( ); v++ ) {
+
+		const ir_instruction& one = from.values [ v ];
+
+		if ( one.op != ir_op::ADD || one.type != ir_type::I64 || one.block < 0 || wanted [ v ] > 0 )
+			continue;
+
+		s.folded [ v ] = 1;
+
+		if ( select_is_scale ( from, from.values [ one.b ] ) && --wanted [ one.b ] == 0 )
+			s.folded [ one.b ] = 1;
+
+	}
+
+}
+
 bool code::select_is_compare_folded ( select_state& s, int32_t branch_value ) {
 
 	const ir_instruction& branch = s.from->values [ branch_value ];
@@ -683,6 +726,9 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 
 	const ir_instruction& one = s.from->values [ value ];
 	uint8_t size = select_size ( one.type );
+
+	if ( s.folded [ value ] )
+		return;
 
 	switch ( one.op ) {
 
@@ -972,9 +1018,6 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 		case ir_op::FLE:
 		case ir_op::FGT:
 		case ir_op::FGE:
-
-			if ( s.folded [ value ] )
-				return;
 
 			select_compare ( s, one, -1, -1, select_vreg ( s, value ) );
 
@@ -1731,6 +1774,9 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 		}
 
 	}
+
+	if ( module.optimize )
+		select_addresses ( s );
 
 	s.current = s.first_block [ from.entry ];
 

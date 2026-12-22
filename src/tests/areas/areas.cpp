@@ -233,6 +233,7 @@
 #include "tests/rehearsing_tests/rehearsing_tests.h"
 #include "tests/relay_tests/relay_tests.h"
 #include "tests/repeating_tests/repeating_tests.h"
+#include "tests/repeats_tests/repeats_tests.h"
 #include "tests/replays_tests/replays_tests.h"
 #include "tests/replication_tests/replication_tests.h"
 #include "tests/retarget_tests/retarget_tests.h"
@@ -585,6 +586,7 @@ void tests::areas_add ( suite& into ) {
 	rehearsing_tests ( into );
 	relay_tests ( into );
 	repeating_tests ( into );
+	repeats_tests ( into );
 	replays_tests ( into );
 	replication_tests ( into );
 	retarget_tests ( into );

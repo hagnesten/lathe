@@ -45,6 +45,7 @@ The code lives in `src/code/compile`:
 | `middle/ssa`, `middle/optimize` | SSA form and the optimizer |
 | `middle/inlining` | Puts small functions in place of their calls |
 | `middle/splitting` | Keeps the fields of small classes in registers |
+| `middle/repeats` | Computes and reads once what a function would compute or read again |
 | `middle/evaluate`, `front/constants` | Running `constexpr` calls at compile time on the IR |
 | `middle/library` | The C library functions that built-ins may call at compile time |
 | `front/statics` | Static locals with their guards, globals set at run time |
@@ -339,9 +340,11 @@ From `-O1` on, `inlining_prepare` then puts small functions in place of their ca
 
 `splitting_run` follows, on local objects of up to 256 bytes whose address only serves to read, write, copy or clear known bytes of them. Such an object is taken apart into the ranges its code reads and writes, at most 32, each a slot of its own that SSA can then turn into values, so a small vector passed between inlined functions never reaches memory. A copy or a clear of the whole becomes one move for each range; when it copies padding, the padding goes along. A range read as both an integer and a floating value changes register without passing through memory, and ranges that overlap stay together in memory.
 
+`repeats_remove` comes last. It walks the dominator tree with a table of what has been computed on the way down, so an operation on the same operands uses the earlier result; floating-point operations count as the same only when operation and operands are, and are never reordered. Along a stretch of code entered from one place only it also remembers what each address holds, up to 64 values, from reads and writes alike, and a read of a remembered address is dropped. A write forgets everything it may overlap: ranges of the same object are compared by offset, different locals never overlap, and pointers the function was given may point anywhere except at a local whose address is not taken. Calls, atomic operations and volatile accesses forget everything except such locals. Volatile accesses themselves are always made.
+
 ## Code generation
 
-Instruction selection walks the SSA blocks and writes x86-64 instructions on virtual registers. Loads and stores fold `address + constant`, `address + index * 1, 2, 4 or 8`, stack slots and globals into one memory operand; `+` with a constant or a second register becomes `lea`; a comparison used only by the branch after it becomes `cmp` and one conditional jump; float comparisons follow the language's rules for NaN (`ucomiss` with the parity flag for `==` and `!=`). Float constants live in read-only data and are loaded relative to the instruction pointer; negation flips the sign bit with `xorps`. `phi`s become copies, with critical edges split.
+Instruction selection walks the SSA blocks and writes x86-64 instructions on virtual registers. Loads and stores fold `address + constant`, `address + index * 1, 2, 4 or 8`, stack slots and globals into one memory operand, and from `-O1` on an address only used that way is not computed on its own; `+` with a constant or a second register becomes `lea`; a comparison used only by the branch after it becomes `cmp` and one conditional jump; float comparisons follow the language's rules for NaN (`ucomiss` with the parity flag for `==` and `!=`). Float constants live in read-only data and are loaded relative to the instruction pointer; negation flips the sign bit with `xorps`. `phi`s become copies, with critical edges split.
 
 Only the functions a unit needs are generated: those with external linkage that are not `inline`, those marked `__declspec ( dllexport )` or `__attribute__ ( ( used ) )`, explicit instantiations, and whatever these and the unit's data refer to. An `inline`, `static` or template function that nothing calls, or that only ran at compile time, leaves nothing in the object.
 

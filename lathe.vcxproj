@@ -227,6 +227,7 @@
     <ClCompile Include="src\code\compile\middle\ir\ir.cpp" />
     <ClCompile Include="src\code\compile\middle\library\library.cpp" />
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp" />
+    <ClCompile Include="src\code\compile\middle\repeats\repeats.cpp" />
     <ClCompile Include="src\code\compile\middle\sequence\sequence.cpp" />
     <ClCompile Include="src\code\compile\middle\splitting\splitting.cpp" />
     <ClCompile Include="src\code\compile\middle\ssa\ssa.cpp" />
@@ -1157,6 +1158,7 @@
     <ClCompile Include="src\tests\rehearsing_tests\rehearsing_tests.cpp" />
     <ClCompile Include="src\tests\relay_tests\relay_tests.cpp" />
     <ClCompile Include="src\tests\repeating_tests\repeating_tests.cpp" />
+    <ClCompile Include="src\tests\repeats_tests\repeats_tests.cpp" />
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
     <ClCompile Include="src\tests\replication_tests\replication_tests.cpp" />
     <ClCompile Include="src\tests\retarget_tests\retarget_tests.cpp" />
@@ -1705,6 +1707,7 @@
     <ClInclude Include="src\code\compile\middle\ir\ir.h" />
     <ClInclude Include="src\code\compile\middle\library\library.h" />
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h" />
+    <ClInclude Include="src\code\compile\middle\repeats\repeats.h" />
     <ClInclude Include="src\code\compile\middle\sequence\sequence.h" />
     <ClInclude Include="src\code\compile\middle\splitting\splitting.h" />
     <ClInclude Include="src\code\compile\middle\ssa\ssa.h" />
@@ -2674,6 +2677,7 @@
     <ClInclude Include="src\tests\rehearsing_tests\rehearsing_tests.h" />
     <ClInclude Include="src\tests\relay_tests\relay_tests.h" />
     <ClInclude Include="src\tests\repeating_tests\repeating_tests.h" />
+    <ClInclude Include="src\tests\repeats_tests\repeats_tests.h" />
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
     <ClInclude Include="src\tests\replication_tests\replication_tests.h" />
     <ClInclude Include="src\tests\retarget_tests\retarget_tests.h" />

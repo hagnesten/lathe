@@ -3,6 +3,8 @@
 #include "code/compile/middle/ir/ir.h"
 #include "code/compile/back/machine/machine.h"
 
+#define SELECT_MOST_MOVED 128
+
 namespace code {
 
 	struct select_state {
@@ -72,6 +74,10 @@ namespace code {
 	void select_phis ( select_state& s );
 
 	void select_landings ( select_state& s );
+
+	bool select_is_scale ( const ir_function& from, const ir_instruction& one );
+
+	void select_addresses ( select_state& s );
 
 	bool select_is_compare_folded ( select_state& s, int32_t branch_value );
 

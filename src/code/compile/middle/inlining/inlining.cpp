@@ -1,5 +1,6 @@
 #include "code/compile/middle/inlining/inlining.h"
 #include "code/compile/middle/optimize/optimize.h"
+#include "code/compile/middle/repeats/repeats.h"
 #include "code/compile/middle/splitting/splitting.h"
 #include "code/compile/middle/ssa/ssa.h"
 #include "code/compile/middle/wide/wide.h"
@@ -488,6 +489,9 @@ void code::inlining_prepare ( ir_module& module, int32_t index, int32_t depth ) 
 		optimize_function ( made );
 
 	}
+
+	if ( repeats_remove ( made ) )
+		optimize_function ( made );
 
 	inlining_join ( made );
 

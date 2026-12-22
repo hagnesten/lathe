@@ -676,6 +676,9 @@
     <Filter Include="src\code\compile\middle\optimize">
       <UniqueIdentifier>{8405F63E-5CED-F76D-5646-AB331169C587}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\middle\repeats">
+      <UniqueIdentifier>{0BBC5AC2-290E-23BD-4D94-9E8BA1B1B6A5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\middle\sequence">
       <UniqueIdentifier>{2E34D941-87FD-C1D6-ED3D-C1713CEAA1A8}</UniqueIdentifier>
     </Filter>
@@ -3910,6 +3913,9 @@
     <Filter Include="src\tests\repeating_tests">
       <UniqueIdentifier>{394FE106-F168-E250-45FB-60D9C79E6BCB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\repeats_tests">
+      <UniqueIdentifier>{A2CE7D42-31C1-1EFA-4457-451FA63C8E7B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\replays_tests">
       <UniqueIdentifier>{608CF00F-6337-8CC2-7F52-F0FF3EC58341}</UniqueIdentifier>
     </Filter>
@@ -5618,6 +5624,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp">
       <Filter>src\code\compile\middle\optimize</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\repeats\repeats.cpp">
+      <Filter>src\code\compile\middle\repeats</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\sequence\sequence.cpp">
       <Filter>src\code\compile\middle\sequence</Filter>
@@ -8409,6 +8418,9 @@
     <ClCompile Include="src\tests\repeating_tests\repeating_tests.cpp">
       <Filter>src\tests\repeating_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\repeats_tests\repeats_tests.cpp">
+      <Filter>src\tests\repeats_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp">
       <Filter>src\tests\replays_tests</Filter>
     </ClCompile>
@@ -10048,6 +10060,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h">
       <Filter>src\code\compile\middle\optimize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\repeats\repeats.h">
+      <Filter>src\code\compile\middle\repeats</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\sequence\sequence.h">
       <Filter>src\code\compile\middle\sequence</Filter>
@@ -12955,6 +12970,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\repeating_tests\repeating_tests.h">
       <Filter>src\tests\repeating_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\repeats_tests\repeats_tests.h">
+      <Filter>src\tests\repeats_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\replays_tests\replays_tests.h">
       <Filter>src\tests\replays_tests</Filter>

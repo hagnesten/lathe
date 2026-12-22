@@ -233,6 +233,7 @@ SOURCES = \
 	src/code/compile/middle/ir/ir.cpp \
 	src/code/compile/middle/library/library.cpp \
 	src/code/compile/middle/optimize/optimize.cpp \
+	src/code/compile/middle/repeats/repeats.cpp \
 	src/code/compile/middle/sequence/sequence.cpp \
 	src/code/compile/middle/splitting/splitting.cpp \
 	src/code/compile/middle/ssa/ssa.cpp \
@@ -1189,6 +1190,7 @@ SOURCES = \
 	src/tests/rehearsing_tests/rehearsing_tests.cpp \
 	src/tests/relay_tests/relay_tests.cpp \
 	src/tests/repeating_tests/repeating_tests.cpp \
+	src/tests/repeats_tests/repeats_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
 	src/tests/replication_tests/replication_tests.cpp \
 	src/tests/retarget_tests/retarget_tests.cpp \
@@ -1737,6 +1739,7 @@ HEADERS = \
 	src/code/compile/middle/ir/ir.h \
 	src/code/compile/middle/library/library.h \
 	src/code/compile/middle/optimize/optimize.h \
+	src/code/compile/middle/repeats/repeats.h \
 	src/code/compile/middle/sequence/sequence.h \
 	src/code/compile/middle/splitting/splitting.h \
 	src/code/compile/middle/ssa/ssa.h \
@@ -2719,6 +2722,7 @@ HEADERS = \
 	src/tests/rehearsing_tests/rehearsing_tests.h \
 	src/tests/relay_tests/relay_tests.h \
 	src/tests/repeating_tests/repeating_tests.h \
+	src/tests/repeats_tests/repeats_tests.h \
 	src/tests/replays_tests/replays_tests.h \
 	src/tests/replication_tests/replication_tests.h \
 	src/tests/retarget_tests/retarget_tests.h \
