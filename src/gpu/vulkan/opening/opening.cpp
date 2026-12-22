@@ -1,4 +1,5 @@
 #include "gpu/vulkan/opening/opening.h"
+#include "gpu/vulkan/keeping/keeping.h"
 #include "gpu/vulkan/surfaces/surfaces.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
@@ -574,6 +575,7 @@ gpu::vulkan_state* gpu::vulkan_open ( const device_options& options, adapter& ch
 	state->swapchain = swapchain;
 	state->hdr_metadata = hdr_metadata;
 	calls.get_queue ( calls.device, pick.family, 0, &state->queue );
+	vulkan_kept_open ( *state, options.kept );
 	pick.swapchain = swapchain;
 	pick.hdr_metadata = hdr_metadata;
 	chosen = pick.facts;
@@ -593,6 +595,7 @@ void gpu::vulkan_close ( vulkan_state* state ) {
 	vulkan_calls& calls = state->calls;
 
 	calls.device_wait ( calls.device );
+	calls.destroy_pipeline_cache ( calls.device, state->kept, nullptr );
 	calls.destroy_device ( calls.device, nullptr );
 	calls.destroy_instance ( calls.instance, nullptr );
 	stock::destruct ( state );

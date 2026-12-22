@@ -51,6 +51,8 @@ namespace gpu {
 		vulkan_queue queue = nullptr;
 		vulkan_physical_device_properties properties;
 		vulkan_memory_properties memory;
+		vulkan_pipeline_cache kept = nullptr;
+		int32_t found = 0;
 		bool swapchain = false;
 		bool hdr_metadata = false;
 

@@ -15,6 +15,7 @@
 #define GPU_FRAMES_IN_FLIGHT 2
 #define GPU_UPLOAD_LEAST 1048576
 #define GPU_UPLOAD_CHUNK 16777216
+#define GPU_KEPT_MOST 268435456
 
 namespace gpu {
 
@@ -44,6 +45,7 @@ namespace gpu {
 		const char* adapter_named = nullptr;
 		bool overlays_off = false;
 		const char* application = "Lathe";
+		const stock::list < uint8_t >* kept = nullptr;
 
 	};
 
@@ -188,6 +190,7 @@ namespace gpu {
 		slots < bind_layout_record > layouts;
 		slots < bind_set_record > sets;
 		slots < pipeline_record > pipelines;
+		int32_t pipelines_made = 0;
 		slots < surface_record > surfaces;
 		stock::list < grave > graves;
 		stock::list < upload_chunk > uploads [ GPU_FRAMES_IN_FLIGHT ];

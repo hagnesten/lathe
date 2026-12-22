@@ -820,6 +820,9 @@
     <Filter Include="src\gpu\handles">
       <UniqueIdentifier>{88C54E12-F583-4AB3-3936-54C0C52326C9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gpu\keeping">
+      <UniqueIdentifier>{5853271D-784C-B80A-4909-6BA00FA3A163}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gpu\pipelines">
       <UniqueIdentifier>{2ABBF469-8405-42A9-D38D-2232F1023B00}</UniqueIdentifier>
     </Filter>
@@ -858,6 +861,9 @@
     </Filter>
     <Filter Include="src\gpu\vulkan\drawing">
       <UniqueIdentifier>{DFEA8556-97E9-6FAC-DB6C-2BF1AE0E6D9B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\vulkan\keeping">
+      <UniqueIdentifier>{952A5489-BB23-7333-B1C6-FD02BCE3C933}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gpu\vulkan\memory">
       <UniqueIdentifier>{799CC6C2-5F18-0D2E-AEC1-62F70CBFEAA7}</UniqueIdentifier>
@@ -5505,6 +5511,9 @@
     <ClCompile Include="src\gpu\frames\frames.cpp">
       <Filter>src\gpu\frames</Filter>
     </ClCompile>
+    <ClCompile Include="src\gpu\keeping\keeping.cpp">
+      <Filter>src\gpu\keeping</Filter>
+    </ClCompile>
     <ClCompile Include="src\gpu\pipelines\pipelines.cpp">
       <Filter>src\gpu\pipelines</Filter>
     </ClCompile>
@@ -5537,6 +5546,9 @@
     </ClCompile>
     <ClCompile Include="src\gpu\vulkan\drawing\drawing.cpp">
       <Filter>src\gpu\vulkan\drawing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\vulkan\keeping\keeping.cpp">
+      <Filter>src\gpu\vulkan\keeping</Filter>
     </ClCompile>
     <ClCompile Include="src\gpu\vulkan\memory\memory.cpp">
       <Filter>src\gpu\vulkan\memory</Filter>
@@ -9743,6 +9755,9 @@
     <ClInclude Include="src\gpu\handles\handles.h">
       <Filter>src\gpu\handles</Filter>
     </ClInclude>
+    <ClInclude Include="src\gpu\keeping\keeping.h">
+      <Filter>src\gpu\keeping</Filter>
+    </ClInclude>
     <ClInclude Include="src\gpu\pipelines\pipelines.h">
       <Filter>src\gpu\pipelines</Filter>
     </ClInclude>
@@ -9775,6 +9790,9 @@
     </ClInclude>
     <ClInclude Include="src\gpu\vulkan\drawing\drawing.h">
       <Filter>src\gpu\vulkan\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\vulkan\keeping\keeping.h">
+      <Filter>src\gpu\vulkan\keeping</Filter>
     </ClInclude>
     <ClInclude Include="src\gpu\vulkan\memory\memory.h">
       <Filter>src\gpu\vulkan\memory</Filter>

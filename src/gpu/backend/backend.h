@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "gpu/resources/resources.h"
 #include "gpu/pipelines/pipelines.h"
@@ -114,6 +115,8 @@ namespace gpu {
 		bool ( *timestamp_write ) ( void* native, void* list, int32_t slot, int32_t index ) = nullptr;
 		bool ( *timestamps_read ) ( void* native, int32_t slot, int32_t count, uint64_t* into ) = nullptr;
 		bool ( *surface_metadata ) ( void* native, void* object, const hdr_metadata& given ) = nullptr;
+		bool ( *pipelines_copy ) ( void* native, stock::list < uint8_t >& out ) = nullptr;
+		int32_t ( *pipelines_found ) ( void* native ) = nullptr;
 
 	};
 

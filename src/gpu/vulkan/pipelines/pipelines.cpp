@@ -274,18 +274,23 @@ void* gpu::vulkan_pipeline_make ( void* native, const pipeline_desc& desc, void*
 		return nullptr;
 
 	vulkan_pipeline pipeline = nullptr;
+	vulkan_pipeline_feedback told;
+	vulkan_pipeline_feedback_create_info feedback;
 	int32_t result = VULKAN_SUCCESS;
+
+	feedback.whole = &told;
 
 	if ( compute ) {
 
 		vulkan_shader_object& stage = *static_cast < vulkan_shader_object* > ( shaders [ 2 ] );
 		vulkan_compute_pipeline_create_info info;
 
+		info.next = &feedback;
 		info.stage.stage = VULKAN_SHADER_STAGE_COMPUTE;
 		info.stage.module = stage.module;
 		info.stage.entry = stage.entry;
 		info.layout = layout;
-		result = calls.create_compute_pipelines ( calls.device, nullptr, 1, &info, nullptr, &pipeline );
+		result = calls.create_compute_pipelines ( calls.device, state.opened->kept, 1, &info, nullptr, &pipeline );
 
 	} else {
 
@@ -384,7 +389,8 @@ void* gpu::vulkan_pipeline_make ( void* native, const pipeline_desc& desc, void*
 
 		vulkan_graphics_pipeline_create_info info;
 
-		info.next = &rendering;
+		feedback.next = &rendering;
+		info.next = &feedback;
 		info.stage_count = stage_count;
 		info.stages = stages;
 		info.vertex_input = &vertex;
@@ -396,7 +402,7 @@ void* gpu::vulkan_pipeline_make ( void* native, const pipeline_desc& desc, void*
 		info.blend = &blend;
 		info.dynamic = &dynamic;
 		info.layout = layout;
-		result = calls.create_graphics_pipelines ( calls.device, nullptr, 1, &info, nullptr, &pipeline );
+		result = calls.create_graphics_pipelines ( calls.device, state.opened->kept, 1, &info, nullptr, &pipeline );
 
 	}
 
@@ -407,6 +413,9 @@ void* gpu::vulkan_pipeline_make ( void* native, const pipeline_desc& desc, void*
 		return nullptr;
 
 	}
+
+	if ( told.flags & VULKAN_PIPELINE_FEEDBACK_VALID && told.flags & VULKAN_PIPELINE_FEEDBACK_FOUND )
+		state.opened->found++;
 
 	vulkan_pipeline_object* made = stock::construct < vulkan_pipeline_object > ( stock::allocate ( sizeof ( vulkan_pipeline_object ), stock::memory_tag::GPU ) );
 

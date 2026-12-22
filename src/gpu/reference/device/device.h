@@ -37,4 +37,8 @@ namespace gpu {
 
 	bool reference_surface_metadata ( void* native, void* object, const hdr_metadata& given );
 
+	bool reference_pipelines_copy ( void* native, stock::list < uint8_t >& out );
+
+	int32_t reference_pipelines_found ( void* native );
+
 }

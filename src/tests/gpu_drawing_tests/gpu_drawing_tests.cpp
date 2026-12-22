@@ -4,6 +4,10 @@
 #include "tests/window_tests/window_tests.h"
 #include "gpu/frames/frames.h"
 #include "gpu/surfaces/surfaces.h"
+#include "gpu/keeping/keeping.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
 #include "os/window/window/window.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -438,8 +442,81 @@ void tests::gpu_surface_presents_frames_to_a_hidden_window ( check& report ) {
 
 }
 
+void tests::gpu_pipelines_are_found_again ( check& report ) {
+
+	gpu_session session;
+	gpu_triangle_kit kit;
+	stock::text folder;
+	stock::list < uint8_t > kept;
+	stock::list < uint8_t > other;
+	gpu::device_options options;
+	stock::text why;
+
+	if ( !gpu_begin ( "gpu_pipelines_are_found_again", report, session ) )
+		return;
+
+	bool made = os::folder_temp_make ( "kept pipelines", folder ) == os::file_error::NONE;
+	stock::text path = stock::path_join ( folder, "deep/pipelines.kept" );
+
+	made = made && gpu_triangle_kit_make ( session.device, kit, 64 );
+	report.expect ( made && gpu::pipelines_made ( session.device ) == 1, "one pipeline is made" );
+	report.expect ( gpu::keeping_write ( session.device, path ) && gpu::keeping_read ( path, kept ), "what the card made of it is kept in a file" );
+	gpu_triangle_kit_drop ( session.device, kit );
+	gpu::device_close ( session.device );
+	options.overlays_off = true;
+	options.kept = &kept;
+	session.device = gpu::device_open ( options, why );
+
+	bool drawn = gpu_triangle_kit_make ( session.device, kit, 64 );
+
+	report.expect ( drawn && gpu::pipelines_made ( session.device ) == 1, "the next run makes it again" );
+	report.expect ( kept.count ( ) > GPU_TEST_KEPT_HEAD || gpu::device_adapter ( session.device ).kind == gpu::adapter_kind::PROCESSOR, "the driver kept more than the head of its file, unless it is a software one" );
+	report.same ( gpu::pipelines_found ( session.device ), kept.count ( ) > GPU_TEST_KEPT_HEAD ? 1 : 0, "and the card finds it in the file instead of compiling it" );
+	gpu_triangle_kit_drop ( session.device, kit );
+	gpu::device_close ( session.device );
+	other = kept;
+	other [ 16 ] ^= 0xff;
+	options.kept = &other;
+	session.device = gpu::device_open ( options, why );
+	drawn = gpu_triangle_kit_make ( session.device, kit, 64 );
+	report.expect ( drawn, "a file of another card or driver is left out, and the pipeline is made as before" );
+	gpu_triangle_kit_drop ( session.device, kit );
+	os::folder_remove_tree ( folder );
+	gpu_end ( session );
+
+}
+
+void tests::gpu_kept_pipelines_are_checked ( check& report ) {
+
+	stock::text folder;
+	stock::list < uint8_t > back;
+	gpu::keeping_head head;
+	stock::list < uint8_t > file;
+	const uint8_t body [ 5 ] = { 1, 2, 3, 4, 5 };
+	bool made = os::folder_temp_make ( "kept checks", folder ) == os::file_error::NONE;
+	stock::text path = stock::path_join ( folder, GPU_KEEPING_FILE );
+
+	head.bytes = 5;
+	head.sum = 0x470b99f4u;
+	file.add ( reinterpret_cast < const uint8_t* > ( &head ), sizeof ( head ) );
+	file.add ( body, 5 );
+	report.expect ( made && !gpu::keeping_read ( path, back ), "no file, nothing kept" );
+	os::file_save ( path, file );
+	report.expect ( gpu::keeping_read ( path, back ) && back.count ( ) == 5 && back [ 4 ] == 5, "a whole file is read" );
+	file.back ( ) = 6;
+	os::file_save ( path, file );
+	report.expect ( !gpu::keeping_read ( path, back ) && back.empty ( ), "a changed byte is noticed" );
+	file.resize ( file.count ( ) - 1 );
+	os::file_save ( path, file );
+	report.expect ( !gpu::keeping_read ( path, back ), "and so is a file cut short" );
+	os::folder_remove_tree ( folder );
+
+}
+
 void tests::gpu_drawing_tests ( suite& into ) {
 
+	into.add ( "gpu_pipelines_are_found_again", gpu_pipelines_are_found_again );
+	into.add ( "gpu_kept_pipelines_are_checked", gpu_kept_pipelines_are_checked );
 	into.add ( "gpu_triangle_lands_with_clip_space_y_up", gpu_triangle_lands_with_clip_space_y_up );
 	into.add ( "gpu_vertex_colors_blend_across_the_triangle", gpu_vertex_colors_blend_across_the_triangle );
 	into.add ( "gpu_passes_over_an_area_leave_the_rest", gpu_passes_over_an_area_leave_the_rest );

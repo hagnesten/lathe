@@ -264,6 +264,12 @@ namespace gpu {
 
 	pipeline pipeline_make ( device on, const pipeline_desc& desc );
 
+	bool pipelines_copy ( device on, stock::list < uint8_t >& out );
+
+	int32_t pipelines_made ( device on );
+
+	int32_t pipelines_found ( device on );
+
 	void pipeline_destroy ( device on, pipeline which );
 
 	blend_desc blend_alpha ( );

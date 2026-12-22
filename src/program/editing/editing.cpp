@@ -24,6 +24,8 @@
 #include "gpu/drawing/drawing.h"
 #include "gpu/surfaces/surfaces.h"
 #include "gpu/timing/timing.h"
+#include "gpu/keeping/keeping.h"
+#include "gpu/pipelines/pipelines.h"
 #include "tools/profiler/marks/marks.h"
 #include "os/devices/pads/pad_hub/pad_hub.h"
 #include "input/devices/devices.h"
@@ -1431,7 +1433,13 @@ bool program::editing_grab ( workshop::shell& made, gpu::device on, int32_t widt
 int32_t program::editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path, int32_t width, int32_t height ) {
 
 	stock::text why;
+	stock::text kept_path;
+	stock::list < uint8_t > kept;
 	gpu::device_options wanted;
+
+	if ( frames <= 0 && gpu::keeping_path ( "Lathe", kept_path ) && gpu::keeping_read ( kept_path, kept ) )
+		wanted.kept = &kept;
+
 	gpu::device on = gpu::device_open ( wanted, why );
 
 	if ( !gpu::device_valid ( on ) ) {
@@ -1871,6 +1879,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		gpu::surface_destroy ( on, screen );
 
 	os::window_close ( shown );
+
+	if ( !kept_path.empty ( ) && gpu::pipelines_made ( on ) > gpu::pipelines_found ( on ) )
+		gpu::keeping_write ( on, kept_path );
+
 	gpu::device_close ( on );
 
 	return 0;

@@ -15,6 +15,8 @@
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
 #include "gpu/surfaces/surfaces.h"
+#include "gpu/keeping/keeping.h"
+#include "gpu/pipelines/pipelines.h"
 #include "input/devices/devices.h"
 #include "play/interface/interface.h"
 #include "stock/memory/allocator/allocator.h"
@@ -276,7 +278,14 @@ void program::running_picture ( running_turn& of, graphics::canvas& paint, int32
 int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 
 	stock::text why;
+	stock::text program;
+	stock::text kept_path;
+	stock::list < uint8_t > kept;
 	gpu::device_options wanted;
+
+	if ( frames <= 0 && os::program_path ( program ) == os::file_error::NONE && gpu::keeping_path ( stock::text ( stock::path_stem ( program ) ).get ( ), kept_path ) && gpu::keeping_read ( kept_path, kept ) )
+		wanted.kept = &kept;
+
 	gpu::device on = gpu::device_open ( wanted, why );
 
 	if ( !gpu::device_valid ( on ) ) {
@@ -419,6 +428,10 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 		gpu::surface_destroy ( on, screen );
 
 	os::window_close ( shown );
+
+	if ( !kept_path.empty ( ) && gpu::pipelines_made ( on ) > gpu::pipelines_found ( on ) )
+		gpu::keeping_write ( on, kept_path );
+
 	gpu::device_close ( on );
 
 	return 0;

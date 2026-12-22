@@ -4,6 +4,8 @@
 #include "gpu/drawing/drawing.h"
 #include "program/triangle/triangle.h"
 
+#define GPU_TEST_KEPT_HEAD 32
+
 namespace tests {
 
 	struct gpu_triangle_kit {
@@ -33,6 +35,10 @@ namespace tests {
 	void gpu_drawing_refuses_misuse ( check& report );
 
 	void gpu_surface_presents_frames_to_a_hidden_window ( check& report );
+
+	void gpu_pipelines_are_found_again ( check& report );
+
+	void gpu_kept_pipelines_are_checked ( check& report );
 
 	void gpu_drawing_tests ( suite& into );
 

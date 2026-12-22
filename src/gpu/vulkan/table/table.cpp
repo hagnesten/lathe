@@ -8,6 +8,7 @@
 #include "gpu/vulkan/drawing/drawing.h"
 #include "gpu/vulkan/surfaces/surfaces.h"
 #include "gpu/vulkan/timing/timing.h"
+#include "gpu/vulkan/keeping/keeping.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/essentials/basics/basics.h"
 
@@ -67,7 +68,9 @@ constinit const gpu::backend_calls gpu::vulkan_table = {
 	gpu::vulkan_timestamps_ready,
 	gpu::vulkan_timestamp_write,
 	gpu::vulkan_timestamps_read,
-	gpu::vulkan_surface_metadata
+	gpu::vulkan_surface_metadata,
+	gpu::vulkan_kept_copy,
+	gpu::vulkan_kept_found
 
 };
 

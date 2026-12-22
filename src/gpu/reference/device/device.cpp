@@ -207,3 +207,20 @@ bool gpu::reference_surface_metadata ( void* native, void* object, const hdr_met
 	return false;
 
 }
+
+bool gpu::reference_pipelines_copy ( void* native, stock::list < uint8_t >& out ) {
+
+	( void ) native;
+	out.clear ( );
+
+	return false;
+
+}
+
+int32_t gpu::reference_pipelines_found ( void* native ) {
+
+	( void ) native;
+
+	return 0;
+
+}

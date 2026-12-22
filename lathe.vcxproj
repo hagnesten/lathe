@@ -261,6 +261,7 @@
     <ClCompile Include="src\gpu\drawing\drawing.cpp" />
     <ClCompile Include="src\gpu\formats\formats.cpp" />
     <ClCompile Include="src\gpu\frames\frames.cpp" />
+    <ClCompile Include="src\gpu\keeping\keeping.cpp" />
     <ClCompile Include="src\gpu\pipelines\pipelines.cpp" />
     <ClCompile Include="src\gpu\reference\commands\commands.cpp" />
     <ClCompile Include="src\gpu\reference\device\device.cpp" />
@@ -272,6 +273,7 @@
     <ClCompile Include="src\gpu\timing\timing.cpp" />
     <ClCompile Include="src\gpu\vulkan\calls\calls.cpp" />
     <ClCompile Include="src\gpu\vulkan\drawing\drawing.cpp" />
+    <ClCompile Include="src\gpu\vulkan\keeping\keeping.cpp" />
     <ClCompile Include="src\gpu\vulkan\memory\memory.cpp" />
     <ClCompile Include="src\gpu\vulkan\objects\objects.cpp" />
     <ClCompile Include="src\gpu\vulkan\opening\opening.cpp" />
@@ -1675,6 +1677,7 @@
     <ClInclude Include="src\gpu\formats\formats.h" />
     <ClInclude Include="src\gpu\frames\frames.h" />
     <ClInclude Include="src\gpu\handles\handles.h" />
+    <ClInclude Include="src\gpu\keeping\keeping.h" />
     <ClInclude Include="src\gpu\pipelines\pipelines.h" />
     <ClInclude Include="src\gpu\reference\commands\commands.h" />
     <ClInclude Include="src\gpu\reference\device\device.h" />
@@ -1686,6 +1689,7 @@
     <ClInclude Include="src\gpu\timing\timing.h" />
     <ClInclude Include="src\gpu\vulkan\calls\calls.h" />
     <ClInclude Include="src\gpu\vulkan\drawing\drawing.h" />
+    <ClInclude Include="src\gpu\vulkan\keeping\keeping.h" />
     <ClInclude Include="src\gpu\vulkan\memory\memory.h" />
     <ClInclude Include="src\gpu\vulkan\objects\objects.h" />
     <ClInclude Include="src\gpu\vulkan\opening\opening.h" />

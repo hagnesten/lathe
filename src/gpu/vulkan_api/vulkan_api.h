@@ -85,6 +85,7 @@
 #define VULKAN_STRUCTURE_HDR_METADATA 1000105000u
 #define VULKAN_STRUCTURE_DEBUG_UTILS_OBJECT_NAME_INFO 1000128000u
 #define VULKAN_STRUCTURE_DEBUG_UTILS_LABEL 1000128002u
+#define VULKAN_STRUCTURE_PIPELINE_FEEDBACK_CREATE_INFO 1000192000u
 #define VULKAN_STRUCTURE_SEMAPHORE_TYPE_CREATE_INFO 1000207002u
 #define VULKAN_STRUCTURE_SEMAPHORE_WAIT_INFO 1000207004u
 #define VULKAN_STRUCTURE_BUFFER_MEMORY_BARRIER_2 1000314001u
@@ -391,6 +392,8 @@
 #define VULKAN_SHADER_STAGE_ALL 0x7FFFFFFFu
 #define VULKAN_COLOR_WRITE_ALL 0xFu
 #define VULKAN_PIPELINE_CACHE_HEADER_ONE 1u
+#define VULKAN_PIPELINE_FEEDBACK_VALID 1u
+#define VULKAN_PIPELINE_FEEDBACK_FOUND 2u
 #define VULKAN_PIPELINE_FAIL_ON_COMPILE_REQUIRED 0x100u
 #define VULKAN_COMMAND_POOL_TRANSIENT 0x1u
 #define VULKAN_COMMAND_POOL_RESET_EACH 0x2u
@@ -1365,6 +1368,23 @@ namespace gpu {
 		vulkan_pipeline_layout layout = nullptr;
 		vulkan_pipeline base_pipeline = nullptr;
 		int32_t base_index = -1;
+
+	};
+
+	struct vulkan_pipeline_feedback {
+
+		uint32_t flags = 0;
+		uint64_t nanoseconds = 0;
+
+	};
+
+	struct vulkan_pipeline_feedback_create_info {
+
+		uint32_t type = VULKAN_STRUCTURE_PIPELINE_FEEDBACK_CREATE_INFO;
+		const void* next = nullptr;
+		vulkan_pipeline_feedback* whole = nullptr;
+		uint32_t stage_count = 0;
+		vulkan_pipeline_feedback* stages = nullptr;
 
 	};
 

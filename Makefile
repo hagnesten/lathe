@@ -267,6 +267,7 @@ SOURCES = \
 	src/gpu/drawing/drawing.cpp \
 	src/gpu/formats/formats.cpp \
 	src/gpu/frames/frames.cpp \
+	src/gpu/keeping/keeping.cpp \
 	src/gpu/pipelines/pipelines.cpp \
 	src/gpu/reference/commands/commands.cpp \
 	src/gpu/reference/device/device.cpp \
@@ -278,6 +279,7 @@ SOURCES = \
 	src/gpu/timing/timing.cpp \
 	src/gpu/vulkan/calls/calls.cpp \
 	src/gpu/vulkan/drawing/drawing.cpp \
+	src/gpu/vulkan/keeping/keeping.cpp \
 	src/gpu/vulkan/memory/memory.cpp \
 	src/gpu/vulkan/objects/objects.cpp \
 	src/gpu/vulkan/opening/opening.cpp \
@@ -1707,6 +1709,7 @@ HEADERS = \
 	src/gpu/formats/formats.h \
 	src/gpu/frames/frames.h \
 	src/gpu/handles/handles.h \
+	src/gpu/keeping/keeping.h \
 	src/gpu/pipelines/pipelines.h \
 	src/gpu/reference/commands/commands.h \
 	src/gpu/reference/device/device.h \
@@ -1718,6 +1721,7 @@ HEADERS = \
 	src/gpu/timing/timing.h \
 	src/gpu/vulkan/calls/calls.h \
 	src/gpu/vulkan/drawing/drawing.h \
+	src/gpu/vulkan/keeping/keeping.h \
 	src/gpu/vulkan/memory/memory.h \
 	src/gpu/vulkan/objects/objects.h \
 	src/gpu/vulkan/opening/opening.h \

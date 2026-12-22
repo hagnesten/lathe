@@ -240,8 +240,33 @@ gpu::pipeline gpu::pipeline_make ( device on, const pipeline_desc& desc ) {
 		return made;
 
 	made.value = record->pipelines.add ( kept );
+	record->pipelines_made++;
 
 	return made;
+
+}
+
+bool gpu::pipelines_copy ( device on, stock::list < uint8_t >& out ) {
+
+	device_record* record = device_find ( on );
+
+	return record && record->calls->pipelines_copy ( record->native, out );
+
+}
+
+int32_t gpu::pipelines_made ( device on ) {
+
+	device_record* record = device_find ( on );
+
+	return record ? record->pipelines_made : 0;
+
+}
+
+int32_t gpu::pipelines_found ( device on ) {
+
+	device_record* record = device_find ( on );
+
+	return record ? record->calls->pipelines_found ( record->native ) : 0;
 
 }
 
