@@ -717,6 +717,7 @@
     <ClCompile Include="src\tests\joints_tests\joints_tests.cpp" />
     <ClCompile Include="src\tests\journal_tests\journal_tests.cpp" />
     <ClCompile Include="src\tests\jpeg_tests\jpeg_tests.cpp" />
+    <ClCompile Include="src\tests\jpeg_tools\jpeg_tools.cpp" />
     <ClCompile Include="src\tests\json_tests\json_tests.cpp" />
     <ClCompile Include="src\tests\keeping_tests\keeping_tests.cpp" />
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp" />
@@ -1766,6 +1767,7 @@
     <ClInclude Include="src\tests\joints_tests\joints_tests.h" />
     <ClInclude Include="src\tests\journal_tests\journal_tests.h" />
     <ClInclude Include="src\tests\jpeg_tests\jpeg_tests.h" />
+    <ClInclude Include="src\tests\jpeg_tools\jpeg_tools.h" />
     <ClInclude Include="src\tests\json_tests\json_tests.h" />
     <ClInclude Include="src\tests\keeping_tests\keeping_tests.h" />
     <ClInclude Include="src\tests\keying_tests\keying_tests.h" />

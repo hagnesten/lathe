@@ -2485,6 +2485,9 @@
     <Filter Include="src\tests\jpeg_tests">
       <UniqueIdentifier>{878EED1F-8989-38BA-624A-F18CDDDF7340}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\jpeg_tools">
+      <UniqueIdentifier>{A44A5485-20A9-913C-DA65-707C981329EA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\json_tests">
       <UniqueIdentifier>{F11A76B1-2EFF-3591-A83B-99BC5777B758}</UniqueIdentifier>
     </Filter>
@@ -5582,6 +5585,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\jpeg_tests\jpeg_tests.cpp">
       <Filter>src\tests\jpeg_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\jpeg_tools\jpeg_tools.cpp">
+      <Filter>src\tests\jpeg_tools</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\json_tests\json_tests.cpp">
       <Filter>src\tests\json_tests</Filter>
@@ -8725,6 +8731,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\jpeg_tests\jpeg_tests.h">
       <Filter>src\tests\jpeg_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\jpeg_tools\jpeg_tools.h">
+      <Filter>src\tests\jpeg_tools</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\json_tests\json_tests.h">
       <Filter>src\tests\json_tests</Filter>

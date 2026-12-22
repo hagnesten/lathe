@@ -6,6 +6,12 @@ Lathe reads the files of the common 2D tools itself, with its own readers: Asepr
 
 The picture above is a new project with four files made for this page in its `art` folder, shown in the Content view, after `entity_create_map path=art/level.tmx pixels=20`, `entity_create_layers path=art/knight.psd pixels=40` and `entity_create_sheet path=art/hero.aseprite clip=walk pixels=20`, taken with `lathe --editor --project Meadow.project --act "..." --content art --shot importing.png --size 1920x1080 --reference`.
 
+## JPEG
+
+`.jpg` and `.jpeg` files are read in baseline and progressive form, in gray, YCbCr, RGB and four inks (CMYK and YCCK, turned into RGB without a color profile), with any chroma sampling and with restart markers. Chroma stored at a lower resolution is blended between its samples. A picture turned by the camera's orientation tag loads the way up it was taken.
+
+Arithmetic-coded, lossless and 12-bit files are refused, and so is a file that ends early, so a file still being saved does not replace the picture on screen.
+
 ## Aseprite
 
 `.ase` and `.aseprite` files are pictures. Anything that takes a picture, a `sprite_2d`, a `tile_map_2d`, a `sprite_3d` or particles, can name one, and the Content view shows it as a tile like a PNG.

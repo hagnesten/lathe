@@ -4,11 +4,13 @@
 #include "stock/containers/list/list.h"
 #include "image/picture/picture.h"
 
-#define JPEG_SIDE_MOST 32768
 #define JPEG_PARTS_MOST 4
 #define JPEG_TABLES 4
+#define JPEG_QUICK_BITS 9
 
 namespace image {
+
+	extern const uint8_t jpeg_order [ 64 ];
 
 	struct jpeg_huffman {
 
@@ -18,6 +20,8 @@ namespace image {
 		int32_t least [ 17 ] = { };
 		int32_t most [ 18 ] = { };
 		int32_t first [ 17 ] = { };
+		uint8_t quick_length [ 1 << JPEG_QUICK_BITS ] = { };
+		uint8_t quick_value [ 1 << JPEG_QUICK_BITS ] = { };
 
 	};
 
@@ -32,7 +36,19 @@ namespace image {
 		int32_t blocks_wide = 0;
 		int32_t blocks_high = 0;
 		int32_t previous = 0;
+		bool stepped = false;
+		uint16_t steps [ 64 ] = { };
 		stock::list < uint8_t > plane;
+		stock::list < int16_t > coefficients;
+
+	};
+
+	struct jpeg_pass {
+
+		int32_t first = 0;
+		int32_t last = 63;
+		int32_t high = 0;
+		int32_t low = 0;
 
 	};
 
@@ -43,7 +59,11 @@ namespace image {
 		int64_t at = 0;
 		uint32_t bits = 0;
 		int32_t bit_count = 0;
+		int32_t padding = 0;
 		bool ended = false;
+		bool progressive = false;
+		int32_t end_run = 0;
+		jpeg_pass pass;
 		uint16_t tables [ JPEG_TABLES ] [ 64 ] = { };
 		jpeg_huffman dc [ JPEG_TABLES ];
 		jpeg_huffman ac [ JPEG_TABLES ];
@@ -57,9 +77,10 @@ namespace image {
 		int32_t mcus_high = 0;
 		int32_t restart = 0;
 		int32_t adobe = -1;
+		int32_t turned = 1;
+		bool jfif = false;
 		bool framed = false;
 		bool scanned = false;
-		float basis [ 64 ] = { };
 
 	};
 
@@ -67,17 +88,21 @@ namespace image {
 
 	status jpeg_read ( const uint8_t* data, int64_t size, picture& into );
 
+	status jpeg_segments ( jpeg_reader& reader );
+
 	status jpeg_tables ( jpeg_reader& reader, const uint8_t* at, int32_t length );
 
 	status jpeg_huffman_tables ( jpeg_reader& reader, const uint8_t* at, int32_t length );
 
-	void jpeg_huffman_build ( jpeg_huffman& table );
+	bool jpeg_huffman_build ( jpeg_huffman& table );
 
 	status jpeg_frame ( jpeg_reader& reader, const uint8_t* at, int32_t length );
 
 	status jpeg_scan ( jpeg_reader& reader, const uint8_t* at, int32_t length );
 
-	uint32_t jpeg_bit ( jpeg_reader& reader );
+	int32_t jpeg_turned ( const uint8_t* at, int32_t length );
+
+	void jpeg_fill ( jpeg_reader& reader );
 
 	int32_t jpeg_bits ( jpeg_reader& reader, int32_t count );
 
@@ -85,12 +110,26 @@ namespace image {
 
 	int32_t jpeg_decode ( jpeg_reader& reader, const jpeg_huffman& table );
 
-	bool jpeg_block ( jpeg_reader& reader, jpeg_part& part, int32_t block_x, int32_t block_y );
+	bool jpeg_block_dc ( jpeg_reader& reader, jpeg_part& part, int16_t* out );
 
-	void jpeg_inverse ( const float* basis, const float* coefficients, uint8_t* out, int32_t stride );
+	bool jpeg_block_ac ( jpeg_reader& reader, jpeg_part& part, int16_t* out );
+
+	bool jpeg_block_refine ( jpeg_reader& reader, jpeg_part& part, int16_t* out );
+
+	void jpeg_refine_one ( jpeg_reader& reader, int16_t& value );
+
+	bool jpeg_unit ( jpeg_reader& reader, jpeg_part& part, int32_t block_x, int32_t block_y );
+
+	void jpeg_inverse_line ( const float* in, int32_t in_step, float* out, int32_t out_step );
+
+	void jpeg_inverse ( const int16_t* coefficients, const uint16_t* steps, uint8_t* out, int32_t stride );
 
 	bool jpeg_restart ( jpeg_reader& reader );
 
-	status jpeg_colors ( const jpeg_reader& reader, picture& into );
+	void jpeg_spread ( const jpeg_reader& reader, const jpeg_part& part, int32_t y, uint8_t* out );
+
+	status jpeg_colors ( jpeg_reader& reader, picture& into );
+
+	bool jpeg_turn ( int32_t turned, picture& into );
 
 }

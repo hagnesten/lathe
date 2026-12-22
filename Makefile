@@ -749,6 +749,7 @@ SOURCES = \
 	src/tests/joints_tests/joints_tests.cpp \
 	src/tests/journal_tests/journal_tests.cpp \
 	src/tests/jpeg_tests/jpeg_tests.cpp \
+	src/tests/jpeg_tools/jpeg_tools.cpp \
 	src/tests/json_tests/json_tests.cpp \
 	src/tests/keeping_tests/keeping_tests.cpp \
 	src/tests/keying_tests/keying_tests.cpp \
@@ -1812,6 +1813,7 @@ HEADERS = \
 	src/tests/joints_tests/joints_tests.h \
 	src/tests/journal_tests/journal_tests.h \
 	src/tests/jpeg_tests/jpeg_tests.h \
+	src/tests/jpeg_tools/jpeg_tools.h \
 	src/tests/json_tests/json_tests.h \
 	src/tests/keeping_tests/keeping_tests.h \
 	src/tests/keying_tests/keying_tests.h \

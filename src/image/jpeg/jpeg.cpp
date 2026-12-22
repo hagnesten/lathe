@@ -1,8 +1,11 @@
 #include "image/jpeg/jpeg.h"
-#include "stock/math/scalar/scalar.h"
-#include "stock/math/trigonometry/trigonometry.h"
+#include "image/arrange/arrange.h"
+#include "stock/essentials/basics/basics.h"
+#include "stock/essentials/endian/endian.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/memory/allocator/allocator.h"
+
+constinit const uint8_t image::jpeg_order [ 64 ] = { 0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28, 35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63 };
 
 bool image::jpeg_is ( const uint8_t* data, int64_t size ) {
 
@@ -12,13 +15,12 @@ bool image::jpeg_is ( const uint8_t* data, int64_t size ) {
 
 image::status image::jpeg_read ( const uint8_t* data, int64_t size, picture& into ) {
 
+	into.reset ( );
+
 	if ( !jpeg_is ( data, size ) )
 		return status::NOT_THIS_FORMAT;
 
 	jpeg_reader* reader = stock::create < jpeg_reader > ( stock::memory_tag::ASSETS );
-	int64_t at = 2;
-	status result = status::OK;
-	bool done = false;
 
 	if ( !reader )
 		return status::NO_MEMORY;
@@ -26,13 +28,30 @@ image::status image::jpeg_read ( const uint8_t* data, int64_t size, picture& int
 	reader->data = data;
 	reader->size = size;
 
-	for ( int32_t x = 0; x < 8; x++ )
-		for ( int32_t u = 0; u < 8; u++ )
-			reader->basis [ x * 8 + u ] = ( u == 0 ? 0.70710678f : 1.0f ) * stock::cos ( static_cast < float > ( ( 2 * x + 1 ) * u ) * stock::pi_float / 16.0f );
+	status result = jpeg_segments ( *reader );
 
-	while ( !done && result == status::OK && at + 1 < size ) {
+	if ( result == status::OK )
+		result = jpeg_colors ( *reader, into );
 
-		if ( data [ at ] != 0xFF ) {
+	stock::destroy ( reader );
+
+	if ( result != status::OK )
+		into.reset ( );
+
+	return result;
+
+}
+
+image::status image::jpeg_segments ( jpeg_reader& reader ) {
+
+	const uint8_t* data = reader.data;
+	int64_t size = reader.size;
+	int64_t at = 2;
+	bool done = false;
+
+	while ( !done && at + 1 < size ) {
+
+		if ( data [ at ] != 0xFF || data [ at + 1 ] == 0xFF ) {
 
 			at++;
 
@@ -42,14 +61,6 @@ image::status image::jpeg_read ( const uint8_t* data, int64_t size, picture& int
 
 		uint8_t marker = data [ at + 1 ];
 
-		if ( marker == 0xFF ) {
-
-			at++;
-
-			continue;
-
-		}
-
 		if ( marker == 0xD9 ) {
 
 			done = true;
@@ -58,7 +69,7 @@ image::status image::jpeg_read ( const uint8_t* data, int64_t size, picture& int
 
 		}
 
-		if ( marker == 0x01 || ( marker >= 0xD0 && marker <= 0xD7 ) ) {
+		if ( marker <= 0x01 || ( marker >= 0xD0 && marker <= 0xD8 ) ) {
 
 			at += 2;
 
@@ -66,75 +77,100 @@ image::status image::jpeg_read ( const uint8_t* data, int64_t size, picture& int
 
 		}
 
-		if ( at + 4 > size ) {
+		if ( at + 4 > size )
+			return status::TRUNCATED;
 
-			result = status::TRUNCATED;
+		int32_t length = stock::read_be16 ( data + at + 2 );
 
-			continue;
-
-		}
-
-		int32_t length = ( static_cast < int32_t > ( data [ at + 2 ] ) << 8 ) | data [ at + 3 ];
-
-		if ( length < 2 || at + 2 + length > size ) {
-
-			result = status::TRUNCATED;
-
-			continue;
-
-		}
+		if ( length < 2 || at + 2 + length > size )
+			return status::TRUNCATED;
 
 		const uint8_t* segment = data + at + 4;
 		int32_t inside = length - 2;
+		status result = status::OK;
+
+		at += 2 + length;
 
 		if ( marker == 0xDB ) {
 
-			result = jpeg_tables ( *reader, segment, inside );
+			result = jpeg_tables ( reader, segment, inside );
 
 		} else if ( marker == 0xC4 ) {
 
-			result = jpeg_huffman_tables ( *reader, segment, inside );
+			result = jpeg_huffman_tables ( reader, segment, inside );
 
-		} else if ( marker == 0xC0 || marker == 0xC1 ) {
+		} else if ( marker >= 0xC0 && marker <= 0xC2 ) {
 
-			result = jpeg_frame ( *reader, segment, inside );
+			reader.progressive = marker == 0xC2;
+			result = jpeg_frame ( reader, segment, inside );
 
-		} else if ( ( marker >= 0xC2 && marker <= 0xC3 ) || ( marker >= 0xC5 && marker <= 0xC7 ) || ( marker >= 0xC9 && marker <= 0xCB ) || ( marker >= 0xCD && marker <= 0xCF ) ) {
+		} else if ( marker >= 0xC3 && marker <= 0xCF ) {
 
 			result = status::UNSUPPORTED;
 
 		} else if ( marker == 0xDD ) {
 
-			reader->restart = inside >= 2 ? ( static_cast < int32_t > ( segment [ 0 ] ) << 8 ) | segment [ 1 ] : 0;
+			reader.restart = inside >= 2 ? stock::read_be16 ( segment ) : 0;
+
+		} else if ( marker == 0xE0 ) {
+
+			reader.jfif = reader.jfif || ( inside >= 5 && stock::bytes_equal ( segment, "JFIF", 5 ) );
+
+		} else if ( marker == 0xE1 ) {
+
+			if ( inside >= 14 && stock::bytes_equal ( segment, "Exif\0", 6 ) )
+				reader.turned = jpeg_turned ( segment + 6, inside - 6 );
 
 		} else if ( marker == 0xEE ) {
 
-			if ( inside >= 12 && segment [ 0 ] == 'A' && segment [ 1 ] == 'd' && segment [ 2 ] == 'o' && segment [ 3 ] == 'b' && segment [ 4 ] == 'e' )
-				reader->adobe = segment [ 11 ];
+			if ( inside >= 12 && stock::bytes_equal ( segment, "Adobe", 5 ) )
+				reader.adobe = segment [ 11 ];
 
 		} else if ( marker == 0xDA ) {
 
-			reader->at = at + 2 + length;
-			result = jpeg_scan ( *reader, segment, inside );
-			at = reader->at;
-
-			continue;
+			reader.at = at;
+			result = jpeg_scan ( reader, segment, inside );
+			at = reader.at;
 
 		}
 
-		at += 2 + length;
+		if ( result != status::OK )
+			return result;
 
 	}
 
-	if ( result == status::OK && ( !reader->framed || !reader->scanned ) )
-		result = reader->framed ? status::TRUNCATED : status::BAD_HEADER;
+	if ( !reader.framed )
+		return status::BAD_HEADER;
 
-	if ( result == status::OK )
-		result = jpeg_colors ( *reader, into );
+	return reader.scanned ? status::OK : status::TRUNCATED;
 
-	stock::destroy ( reader );
+}
 
-	return result;
+int32_t image::jpeg_turned ( const uint8_t* at, int32_t length ) {
+
+	if ( length < 14 )
+		return 1;
+
+	bool little = at [ 0 ] == 'I';
+	uint32_t place = little ? stock::read_le32 ( at + 4 ) : stock::read_be32 ( at + 4 );
+
+	if ( place < 8 || place > static_cast < uint32_t > ( length - 2 ) )
+		return 1;
+
+	int32_t count = little ? stock::read_le16 ( at + place ) : stock::read_be16 ( at + place );
+	int32_t entry = static_cast < int32_t > ( place ) + 2;
+
+	for ( int32_t i = 0; i < count && entry + 12 <= length; i++, entry += 12 ) {
+
+		int32_t tag = little ? stock::read_le16 ( at + entry ) : stock::read_be16 ( at + entry );
+		int32_t value = little ? stock::read_le16 ( at + entry + 8 ) : stock::read_be16 ( at + entry + 8 );
+
+		if ( tag == 0x0112 )
+			return value >= 1 && value <= 8 ? value : 1;
+
+	}
+
+	return 1;
 
 }
 
@@ -151,8 +187,16 @@ image::status image::jpeg_tables ( jpeg_reader& reader, const uint8_t* at, int32
 		if ( index >= JPEG_TABLES || precision > 1 || used + 1 + needed > length )
 			return status::BAD_DATA;
 
-		for ( int32_t k = 0; k < 64; k++ )
-			reader.tables [ index ] [ k ] = precision == 0 ? at [ used + 1 + k ] : static_cast < uint16_t > ( ( at [ used + 1 + k * 2 ] << 8 ) | at [ used + 2 + k * 2 ] );
+		for ( int32_t k = 0; k < 64; k++ ) {
+
+			uint16_t step = precision == 0 ? at [ used + 1 + k ] : stock::read_be16 ( at + used + 1 + k * 2 );
+
+			if ( step == 0 )
+				return status::BAD_DATA;
+
+			reader.tables [ index ] [ jpeg_order [ k ] ] = step;
+
+		}
 
 		used += 1 + needed;
 
@@ -190,7 +234,9 @@ image::status image::jpeg_huffman_tables ( jpeg_reader& reader, const uint8_t* a
 		for ( int32_t i = 0; i < total; i++ )
 			table.values [ i ] = at [ used + 17 + i ];
 
-		jpeg_huffman_build ( table );
+		if ( !jpeg_huffman_build ( table ) )
+			return status::BAD_DATA;
+
 		used += 17 + total;
 
 	}
@@ -199,24 +245,46 @@ image::status image::jpeg_huffman_tables ( jpeg_reader& reader, const uint8_t* a
 
 }
 
-void image::jpeg_huffman_build ( jpeg_huffman& table ) {
+bool image::jpeg_huffman_build ( jpeg_huffman& table ) {
 
 	int32_t code = 0;
 	int32_t index = 0;
+
+	table.present = false;
+	stock::bytes_zero ( table.quick_length, sizeof ( table.quick_length ) );
 
 	for ( int32_t length = 1; length <= 16; length++ ) {
 
 		table.first [ length ] = index;
 		table.least [ length ] = code;
-		code += table.counts [ length ];
-		index += table.counts [ length ];
+
+		for ( int32_t i = 0; i < table.counts [ length ]; i++ ) {
+
+			if ( code >= 1 << length )
+				return false;
+
+			for ( int32_t k = 0; length <= JPEG_QUICK_BITS && k < 1 << ( JPEG_QUICK_BITS - length ); k++ ) {
+
+				int32_t slot = ( code << ( JPEG_QUICK_BITS - length ) ) + k;
+
+				table.quick_length [ slot ] = static_cast < uint8_t > ( length );
+				table.quick_value [ slot ] = table.values [ index ];
+
+			}
+
+			code++;
+			index++;
+
+		}
+
 		table.most [ length ] = table.counts [ length ] > 0 ? code - 1 : -1;
 		code <<= 1;
 
 	}
 
-	table.most [ 17 ] = 0x7FFFFFFF;
 	table.present = true;
+
+	return true;
 
 }
 
@@ -226,19 +294,23 @@ image::status image::jpeg_frame ( jpeg_reader& reader, const uint8_t* at, int32_
 		return status::BAD_HEADER;
 
 	int32_t precision = at [ 0 ];
+	int64_t blocks = 0;
 
-	reader.height = ( at [ 1 ] << 8 ) | at [ 2 ];
-	reader.width = ( at [ 3 ] << 8 ) | at [ 4 ];
+	reader.height = stock::read_be16 ( at + 1 );
+	reader.width = stock::read_be16 ( at + 3 );
 	reader.part_count = at [ 5 ];
 
-	if ( precision != 8 )
+	if ( precision != 8 || reader.height == 0 )
 		return status::UNSUPPORTED;
 
-	if ( reader.width <= 0 || reader.height <= 0 || reader.width > JPEG_SIDE_MOST || reader.height > JPEG_SIDE_MOST )
-		return reader.height == 0 ? status::UNSUPPORTED : status::TOO_LARGE;
+	if ( reader.width == 0 )
+		return status::BAD_HEADER;
 
-	if ( ( reader.part_count != 1 && reader.part_count != 3 ) || length < 6 + reader.part_count * 3 )
-		return reader.part_count == 4 ? status::UNSUPPORTED : status::BAD_HEADER;
+	if ( !size_allowed ( reader.width, reader.height ) )
+		return status::TOO_LARGE;
+
+	if ( ( reader.part_count != 1 && reader.part_count != 3 && reader.part_count != 4 ) || length < 6 + reader.part_count * 3 )
+		return status::BAD_HEADER;
 
 	for ( int32_t i = 0; i < reader.part_count; i++ ) {
 
@@ -266,7 +338,25 @@ image::status image::jpeg_frame ( jpeg_reader& reader, const uint8_t* at, int32_
 
 		part.blocks_wide = reader.mcus_wide * part.wide;
 		part.blocks_high = reader.mcus_high * part.high;
-		part.plane.fill ( part.blocks_wide * 8 * part.blocks_high * 8, 0 );
+		blocks += static_cast < int64_t > ( part.blocks_wide ) * part.blocks_high;
+
+	}
+
+	if ( blocks * 64 > PICTURE_MOST_PIXELS * 4 )
+		return status::TOO_LARGE;
+
+	if ( blocks > reader.size * 16 )
+		return status::TRUNCATED;
+
+	for ( int32_t i = 0; i < reader.part_count; i++ ) {
+
+		jpeg_part& part = reader.parts [ i ];
+		int32_t samples = part.blocks_wide * part.blocks_high * 64;
+
+		part.plane.fill ( samples, 0 );
+
+		if ( reader.progressive )
+			part.coefficients.fill ( samples, 0 );
 
 	}
 
@@ -287,67 +377,98 @@ image::status image::jpeg_scan ( jpeg_reader& reader, const uint8_t* at, int32_t
 	if ( count < 1 || count > reader.part_count || length < 1 + count * 2 + 3 )
 		return status::BAD_HEADER;
 
+	const uint8_t* rest = at + 1 + count * 2;
+
+	reader.pass = jpeg_pass ( );
+
+	if ( reader.progressive ) {
+
+		reader.pass.first = rest [ 0 ];
+		reader.pass.last = rest [ 1 ];
+		reader.pass.high = rest [ 2 ] >> 4;
+		reader.pass.low = rest [ 2 ] & 15;
+
+		bool direct = reader.pass.first == 0;
+
+		if ( reader.pass.last > 63 || reader.pass.first > reader.pass.last || ( direct && reader.pass.last != 0 ) || ( !direct && count != 1 ) || reader.pass.low > 13 || ( reader.pass.high != 0 && reader.pass.high != reader.pass.low + 1 ) )
+			return status::BAD_HEADER;
+
+	}
+
+	bool needs_dc = !reader.progressive || ( reader.pass.first == 0 && reader.pass.high == 0 );
+	bool needs_ac = !reader.progressive || reader.pass.first > 0;
+
 	for ( int32_t i = 0; i < count; i++ ) {
 
 		int32_t id = at [ 1 + i * 2 ];
 
 		for ( int32_t p = 0; p < reader.part_count; p++ )
-			if ( reader.parts [ p ].id == id )
+			if ( reader.parts [ p ].id == id && !chosen [ i ] )
 				chosen [ i ] = &reader.parts [ p ];
 
 		if ( !chosen [ i ] )
 			return status::BAD_HEADER;
 
-		chosen [ i ]->dc_table = at [ 2 + i * 2 ] >> 4;
-		chosen [ i ]->ac_table = at [ 2 + i * 2 ] & 15;
-		chosen [ i ]->previous = 0;
+		for ( int32_t k = 0; k < i; k++ )
+			if ( chosen [ k ] == chosen [ i ] )
+				return status::BAD_HEADER;
 
-		if ( chosen [ i ]->dc_table >= JPEG_TABLES || chosen [ i ]->ac_table >= JPEG_TABLES || !reader.dc [ chosen [ i ]->dc_table ].present || !reader.ac [ chosen [ i ]->ac_table ].present )
+		jpeg_part& part = *chosen [ i ];
+
+		part.dc_table = at [ 2 + i * 2 ] >> 4;
+		part.ac_table = at [ 2 + i * 2 ] & 15;
+		part.previous = 0;
+
+		if ( part.dc_table >= JPEG_TABLES || part.ac_table >= JPEG_TABLES || ( needs_dc && !reader.dc [ part.dc_table ].present ) || ( needs_ac && !reader.ac [ part.ac_table ].present ) )
 			return status::BAD_HEADER;
+
+		if ( part.stepped )
+			continue;
+
+		if ( reader.tables [ part.table ] [ 0 ] == 0 )
+			return status::BAD_HEADER;
+
+		stock::bytes_copy ( part.steps, reader.tables [ part.table ], sizeof ( part.steps ) );
+		part.stepped = true;
 
 	}
 
+	reader.bits = 0;
 	reader.bit_count = 0;
+	reader.padding = 0;
 	reader.ended = false;
+	reader.end_run = 0;
 
+	int32_t across = reader.mcus_wide;
+	int32_t down = reader.mcus_high;
 	int32_t units = 0;
-	bool fine = true;
 
 	if ( count == 1 ) {
 
 		jpeg_part& part = *chosen [ 0 ];
-		int32_t wide = ( ( reader.width * part.wide + reader.wide_most - 1 ) / reader.wide_most + 7 ) / 8;
-		int32_t high = ( ( reader.height * part.high + reader.high_most - 1 ) / reader.high_most + 7 ) / 8;
 
-		for ( int32_t y = 0; fine && y < high; y++ ) {
+		across = ( ( reader.width * part.wide + reader.wide_most - 1 ) / reader.wide_most + 7 ) / 8;
+		down = ( ( reader.height * part.high + reader.high_most - 1 ) / reader.high_most + 7 ) / 8;
 
-			for ( int32_t x = 0; fine && x < wide; x++ ) {
+	}
 
-				if ( reader.restart > 0 && units > 0 && units % reader.restart == 0 )
-					fine = jpeg_restart ( reader );
+	for ( int32_t y = 0; y < down; y++ ) {
 
-				fine = fine && jpeg_block ( reader, part, x, y );
-				units++;
+		for ( int32_t x = 0; x < across; x++ ) {
 
-			}
+			if ( reader.restart > 0 && units > 0 && units % reader.restart == 0 && !jpeg_restart ( reader ) )
+				return status::BAD_DATA;
 
-		}
+			units++;
 
-	} else {
+			for ( int32_t i = 0; i < count; i++ ) {
 
-		for ( int32_t my = 0; fine && my < reader.mcus_high; my++ ) {
+				int32_t wide = count == 1 ? 1 : chosen [ i ]->wide;
+				int32_t high = count == 1 ? 1 : chosen [ i ]->high;
 
-			for ( int32_t mx = 0; fine && mx < reader.mcus_wide; mx++ ) {
-
-				if ( reader.restart > 0 && units > 0 && units % reader.restart == 0 )
-					fine = jpeg_restart ( reader );
-
-				for ( int32_t i = 0; fine && i < count; i++ )
-					for ( int32_t by = 0; fine && by < chosen [ i ]->high; by++ )
-						for ( int32_t bx = 0; fine && bx < chosen [ i ]->wide; bx++ )
-							fine = jpeg_block ( reader, *chosen [ i ], mx * chosen [ i ]->wide + bx, my * chosen [ i ]->high + by );
-
-				units++;
+				for ( int32_t k = 0; k < wide * high; k++ )
+					if ( !jpeg_unit ( reader, *chosen [ i ], x * wide + k % wide, y * high + k / wide ) )
+						return reader.padding > reader.bit_count ? status::TRUNCATED : status::BAD_DATA;
 
 			}
 
@@ -355,10 +476,7 @@ image::status image::jpeg_scan ( jpeg_reader& reader, const uint8_t* at, int32_t
 
 	}
 
-	if ( !fine )
-		return status::BAD_DATA;
-
-	while ( reader.at + 1 < reader.size && !( reader.data [ reader.at ] == 0xFF && reader.data [ reader.at + 1 ] != 0x00 && !( reader.data [ reader.at + 1 ] >= 0xD0 && reader.data [ reader.at + 1 ] <= 0xD7 ) ) )
+	while ( reader.at + 1 < reader.size && ( reader.data [ reader.at ] != 0xFF || reader.data [ reader.at + 1 ] == 0x00 || ( reader.data [ reader.at + 1 ] >= 0xD0 && reader.data [ reader.at + 1 ] <= 0xD7 ) ) )
 		reader.at++;
 
 	reader.scanned = true;
@@ -367,56 +485,58 @@ image::status image::jpeg_scan ( jpeg_reader& reader, const uint8_t* at, int32_t
 
 }
 
-uint32_t image::jpeg_bit ( jpeg_reader& reader ) {
+void image::jpeg_fill ( jpeg_reader& reader ) {
 
-	if ( reader.bit_count == 0 ) {
+	while ( reader.bit_count <= 24 ) {
 
 		uint32_t byte = 0;
 
-		if ( !reader.ended && reader.at < reader.size ) {
+		if ( !reader.ended && reader.at >= reader.size )
+			reader.ended = true;
+
+		if ( !reader.ended ) {
 
 			byte = reader.data [ reader.at ];
 
-			if ( byte == 0xFF ) {
+			if ( byte != 0xFF ) {
 
-				uint8_t next = reader.at + 1 < reader.size ? reader.data [ reader.at + 1 ] : 0;
+				reader.at++;
 
-				if ( next == 0x00 ) {
+			} else if ( reader.at + 1 < reader.size && reader.data [ reader.at + 1 ] == 0x00 ) {
 
-					reader.at += 2;
-
-				} else {
-
-					reader.ended = true;
-					byte = 0;
-
-				}
+				reader.at += 2;
 
 			} else {
 
-				reader.at++;
+				reader.ended = true;
+				byte = 0;
 
 			}
 
 		}
 
-		reader.bits = byte;
-		reader.bit_count = 8;
+		if ( reader.ended )
+			reader.padding += 8;
+
+		reader.bits |= byte << ( 24 - reader.bit_count );
+		reader.bit_count += 8;
 
 	}
-
-	reader.bit_count--;
-
-	return ( reader.bits >> reader.bit_count ) & 1u;
 
 }
 
 int32_t image::jpeg_bits ( jpeg_reader& reader, int32_t count ) {
 
-	int32_t value = 0;
+	if ( count == 0 )
+		return 0;
 
-	for ( int32_t i = 0; i < count; i++ )
-		value = ( value << 1 ) | static_cast < int32_t > ( jpeg_bit ( reader ) );
+	if ( reader.bit_count < count )
+		jpeg_fill ( reader );
+
+	int32_t value = static_cast < int32_t > ( reader.bits >> ( 32 - count ) );
+
+	reader.bits <<= count;
+	reader.bit_count -= count;
 
 	return value;
 
@@ -433,14 +553,32 @@ int32_t image::jpeg_extend ( int32_t value, int32_t count ) {
 
 int32_t image::jpeg_decode ( jpeg_reader& reader, const jpeg_huffman& table ) {
 
-	int32_t code = static_cast < int32_t > ( jpeg_bit ( reader ) );
+	if ( reader.bit_count < 16 )
+		jpeg_fill ( reader );
 
-	for ( int32_t length = 1; length <= 16; length++ ) {
+	uint32_t slot = reader.bits >> ( 32 - JPEG_QUICK_BITS );
+	int32_t quick = table.quick_length [ slot ];
 
-		if ( table.most [ length ] >= 0 && code <= table.most [ length ] && code >= table.least [ length ] )
-			return table.values [ table.first [ length ] + code - table.least [ length ] ];
+	if ( quick > 0 ) {
 
-		code = ( code << 1 ) | static_cast < int32_t > ( jpeg_bit ( reader ) );
+		reader.bits <<= quick;
+		reader.bit_count -= quick;
+
+		return table.quick_value [ slot ];
+
+	}
+
+	for ( int32_t length = JPEG_QUICK_BITS + 1; length <= 16; length++ ) {
+
+		int32_t code = static_cast < int32_t > ( reader.bits >> ( 32 - length ) );
+
+		if ( table.most [ length ] < 0 || code > table.most [ length ] || code < table.least [ length ] )
+			continue;
+
+		reader.bits <<= length;
+		reader.bit_count -= length;
+
+		return table.values [ table.first [ length ] + code - table.least [ length ] ];
 
 	}
 
@@ -448,107 +586,252 @@ int32_t image::jpeg_decode ( jpeg_reader& reader, const jpeg_huffman& table ) {
 
 }
 
-bool image::jpeg_block ( jpeg_reader& reader, jpeg_part& part, int32_t block_x, int32_t block_y ) {
+bool image::jpeg_unit ( jpeg_reader& reader, jpeg_part& part, int32_t block_x, int32_t block_y ) {
 
-	const uint8_t order [ 64 ] = { 0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28, 35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63 };
-	const uint16_t* steps = reader.tables [ part.table ];
-	float coefficients [ 64 ] = { };
+	if ( block_x >= part.blocks_wide || block_y >= part.blocks_high )
+		return false;
+
+	int32_t stride = part.blocks_wide * 8;
+	int16_t whole [ 64 ] = { };
+	int16_t* block = reader.progressive ? part.coefficients.data ( ) + ( static_cast < int64_t > ( block_y ) * part.blocks_wide + block_x ) * 64 : whole;
+
+	if ( reader.pass.first == 0 && !jpeg_block_dc ( reader, part, block ) )
+		return false;
+
+	if ( reader.pass.last > 0 && !( reader.pass.high == 0 ? jpeg_block_ac ( reader, part, block ) : jpeg_block_refine ( reader, part, block ) ) )
+		return false;
+
+	if ( !reader.progressive )
+		jpeg_inverse ( block, part.steps, part.plane.data ( ) + static_cast < int64_t > ( block_y ) * 8 * stride + block_x * 8, stride );
+
+	return reader.padding <= reader.bit_count;
+
+}
+
+bool image::jpeg_block_dc ( jpeg_reader& reader, jpeg_part& part, int16_t* out ) {
+
+	if ( reader.pass.high != 0 ) {
+
+		if ( jpeg_bits ( reader, 1 ) != 0 )
+			out [ 0 ] = static_cast < int16_t > ( out [ 0 ] | ( 1 << reader.pass.low ) );
+
+		return true;
+
+	}
+
 	int32_t size = jpeg_decode ( reader, reader.dc [ part.dc_table ] );
 
 	if ( size < 0 || size > 11 )
 		return false;
 
-	part.previous += jpeg_extend ( jpeg_bits ( reader, size ), size );
-	coefficients [ 0 ] = static_cast < float > ( part.previous * steps [ 0 ] );
-
-	for ( int32_t k = 1; k < 64; ) {
-
-		int32_t symbol = jpeg_decode ( reader, reader.ac [ part.ac_table ] );
-
-		if ( symbol < 0 )
-			return false;
-
-		int32_t run = symbol >> 4;
-		int32_t bits = symbol & 15;
-
-		if ( bits == 0 ) {
-
-			if ( run != 15 )
-				break;
-
-			k += 16;
-
-			continue;
-
-		}
-
-		k += run;
-
-		if ( k > 63 )
-			return false;
-
-		coefficients [ order [ k ] ] = static_cast < float > ( jpeg_extend ( jpeg_bits ( reader, bits ), bits ) * steps [ k ] );
-		k++;
-
-	}
-
-	if ( block_x >= part.blocks_wide || block_y >= part.blocks_high )
-		return true;
-
-	int32_t stride = part.blocks_wide * 8;
-
-	jpeg_inverse ( reader.basis, coefficients, part.plane.data ( ) + static_cast < int64_t > ( block_y ) * 8 * stride + block_x * 8, stride );
+	part.previous = static_cast < int16_t > ( part.previous + jpeg_extend ( jpeg_bits ( reader, size ), size ) );
+	out [ 0 ] = static_cast < int16_t > ( part.previous * ( 1 << reader.pass.low ) );
 
 	return true;
 
 }
 
-void image::jpeg_inverse ( const float* basis, const float* coefficients, uint8_t* out, int32_t stride ) {
+bool image::jpeg_block_ac ( jpeg_reader& reader, jpeg_part& part, int16_t* out ) {
 
-	float rows [ 64 ] = { };
+	const jpeg_huffman& table = reader.ac [ part.ac_table ];
 
-	for ( int32_t y = 0; y < 8; y++ ) {
+	if ( reader.end_run > 0 ) {
 
-		for ( int32_t u = 0; u < 8; u++ ) {
+		reader.end_run--;
 
-			float total = 0.0f;
+		return true;
 
-			for ( int32_t v = 0; v < 8; v++ )
-				total += basis [ y * 8 + v ] * coefficients [ v * 8 + u ];
+	}
 
-			rows [ y * 8 + u ] = total;
+	for ( int32_t k = stock::max ( reader.pass.first, 1 ); k <= reader.pass.last; k++ ) {
+
+		int32_t symbol = jpeg_decode ( reader, table );
+		int32_t run = symbol >> 4;
+		int32_t bits = symbol & 15;
+
+		if ( symbol < 0 )
+			return false;
+
+		if ( bits == 0 && run != 15 ) {
+
+			reader.end_run = ( 1 << run ) - 1 + jpeg_bits ( reader, run );
+
+			return true;
+
+		}
+
+		k += run;
+
+		if ( bits == 0 )
+			continue;
+
+		if ( k > reader.pass.last )
+			return false;
+
+		out [ jpeg_order [ k ] ] = static_cast < int16_t > ( jpeg_extend ( jpeg_bits ( reader, bits ), bits ) * ( 1 << reader.pass.low ) );
+
+	}
+
+	return true;
+
+}
+
+void image::jpeg_refine_one ( jpeg_reader& reader, int16_t& value ) {
+
+	int32_t bit = 1 << reader.pass.low;
+
+	if ( jpeg_bits ( reader, 1 ) == 0 || ( value & bit ) != 0 )
+		return;
+
+	value = static_cast < int16_t > ( value > 0 ? value + bit : value - bit );
+
+}
+
+bool image::jpeg_block_refine ( jpeg_reader& reader, jpeg_part& part, int16_t* out ) {
+
+	const jpeg_huffman& table = reader.ac [ part.ac_table ];
+	int32_t k = reader.pass.first;
+
+	while ( reader.end_run == 0 && k <= reader.pass.last ) {
+
+		int32_t symbol = jpeg_decode ( reader, table );
+		int32_t run = symbol >> 4;
+		int32_t bits = symbol & 15;
+		int32_t made = 0;
+
+		if ( symbol < 0 || bits > 1 )
+			return false;
+
+		if ( bits == 1 )
+			made = jpeg_bits ( reader, 1 ) != 0 ? 1 << reader.pass.low : -( 1 << reader.pass.low );
+
+		if ( bits == 0 && run != 15 ) {
+
+			reader.end_run = ( 1 << run ) + jpeg_bits ( reader, run );
+
+			break;
+
+		}
+
+		for ( ; k <= reader.pass.last; k++ ) {
+
+			int16_t& value = out [ jpeg_order [ k ] ];
+
+			if ( value != 0 ) {
+
+				jpeg_refine_one ( reader, value );
+
+				continue;
+
+			}
+
+			if ( run == 0 ) {
+
+				value = static_cast < int16_t > ( made );
+				k++;
+
+				break;
+
+			}
+
+			run--;
 
 		}
 
 	}
 
-	for ( int32_t y = 0; y < 8; y++ ) {
+	if ( reader.end_run == 0 )
+		return true;
 
-		for ( int32_t x = 0; x < 8; x++ ) {
+	for ( ; k <= reader.pass.last; k++ )
+		if ( out [ jpeg_order [ k ] ] != 0 )
+			jpeg_refine_one ( reader, out [ jpeg_order [ k ] ] );
 
-			float total = 0.0f;
+	reader.end_run--;
 
-			for ( int32_t u = 0; u < 8; u++ )
-				total += basis [ x * 8 + u ] * rows [ y * 8 + u ];
+	return true;
 
-			int32_t value = static_cast < int32_t > ( stock::floor ( total * 0.25f + 128.5f ) );
+}
 
-			out [ y * stride + x ] = static_cast < uint8_t > ( stock::clamp ( value, 0, 255 ) );
+void image::jpeg_inverse_line ( const float* in, int32_t in_step, float* out, int32_t out_step ) {
 
-		}
+	const float c1 = 0.98078528f;
+	const float c2 = 0.92387953f;
+	const float c3 = 0.83146961f;
+	const float c4 = 0.70710678f;
+	const float c5 = 0.55557023f;
+	const float c6 = 0.38268343f;
+	const float c7 = 0.19509032f;
+	float s1 = in [ in_step ];
+	float s2 = in [ in_step * 2 ];
+	float s3 = in [ in_step * 3 ];
+	float s5 = in [ in_step * 5 ];
+	float s6 = in [ in_step * 6 ];
+	float s7 = in [ in_step * 7 ];
+	float e0 = ( in [ 0 ] + in [ in_step * 4 ] ) * c4;
+	float e1 = ( in [ 0 ] - in [ in_step * 4 ] ) * c4;
+	float e2 = s2 * c2 + s6 * c6;
+	float e3 = s2 * c6 - s6 * c2;
+	float even [ 4 ] = { e0 + e2, e1 + e3, e1 - e3, e0 - e2 };
+	float odd [ 4 ] = { s1 * c1 + s3 * c3 + s5 * c5 + s7 * c7, s1 * c3 - s3 * c7 - s5 * c1 - s7 * c5, s1 * c5 - s3 * c1 + s5 * c7 + s7 * c3, s1 * c7 - s3 * c5 + s5 * c3 - s7 * c1 };
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		out [ i * out_step ] = even [ i ] + odd [ i ];
+		out [ ( 7 - i ) * out_step ] = even [ i ] - odd [ i ];
 
 	}
 
 }
 
+void image::jpeg_inverse ( const int16_t* coefficients, const uint16_t* steps, uint8_t* out, int32_t stride ) {
+
+	float scaled [ 64 ];
+	float half [ 64 ];
+	float made [ 64 ];
+	bool flat = true;
+
+	for ( int32_t i = 1; i < 64 && flat; i++ )
+		flat = coefficients [ i ] == 0;
+
+	if ( flat ) {
+
+		float value = static_cast < float > ( coefficients [ 0 ] * steps [ 0 ] ) * 0.125f + 128.5f;
+		uint8_t level = static_cast < uint8_t > ( stock::clamp ( value, 0.0f, 255.0f ) );
+
+		for ( int32_t y = 0; y < 8; y++ )
+			stock::bytes_fill ( out + y * stride, level, 8 );
+
+		return;
+
+	}
+
+	for ( int32_t i = 0; i < 64; i++ )
+		scaled [ i ] = static_cast < float > ( coefficients [ i ] * steps [ i ] );
+
+	for ( int32_t u = 0; u < 8; u++ )
+		jpeg_inverse_line ( scaled + u, 8, half + u, 8 );
+
+	for ( int32_t y = 0; y < 8; y++ )
+		jpeg_inverse_line ( half + y * 8, 1, made + y * 8, 1 );
+
+	for ( int32_t y = 0; y < 8; y++ )
+		for ( int32_t x = 0; x < 8; x++ )
+			out [ y * stride + x ] = static_cast < uint8_t > ( stock::clamp ( made [ y * 8 + x ] * 0.25f + 128.5f, 0.0f, 255.0f ) );
+
+}
+
 bool image::jpeg_restart ( jpeg_reader& reader ) {
 
+	reader.bits = 0;
 	reader.bit_count = 0;
+	reader.padding = 0;
 	reader.ended = false;
+	reader.end_run = 0;
 
 	while ( reader.at + 1 < reader.size && !( reader.data [ reader.at ] == 0xFF && reader.data [ reader.at + 1 ] >= 0xD0 && reader.data [ reader.at + 1 ] <= 0xD7 ) ) {
 
-		if ( reader.data [ reader.at ] == 0xFF && reader.data [ reader.at + 1 ] != 0x00 )
+		if ( reader.data [ reader.at ] == 0xFF && reader.data [ reader.at + 1 ] != 0x00 && reader.data [ reader.at + 1 ] != 0xFF )
 			return false;
 
 		reader.at++;
@@ -567,60 +850,133 @@ bool image::jpeg_restart ( jpeg_reader& reader ) {
 
 }
 
-image::status image::jpeg_colors ( const jpeg_reader& reader, picture& into ) {
+void image::jpeg_spread ( const jpeg_reader& reader, const jpeg_part& part, int32_t y, uint8_t* out ) {
+
+	int32_t stride = part.blocks_wide * 8;
+	int32_t wide = ( reader.width * part.wide + reader.wide_most - 1 ) / reader.wide_most;
+	int32_t high = ( reader.height * part.high + reader.high_most - 1 ) / reader.high_most;
+
+	if ( part.wide == reader.wide_most && part.high == reader.high_most ) {
+
+		stock::bytes_copy ( out, part.plane.data ( ) + static_cast < int64_t > ( y ) * stride, reader.width );
+
+		return;
+
+	}
+
+	int32_t down = stock::clamp ( ( 2 * y + 1 ) * part.high * 128 / reader.high_most - 128, 0, ( high - 1 ) * 256 );
+	int32_t fy = down & 255;
+	const uint8_t* upper = part.plane.data ( ) + static_cast < int64_t > ( down >> 8 ) * stride;
+	const uint8_t* lower = fy != 0 ? upper + stride : upper;
+	int32_t last = ( wide - 1 ) * 256;
+
+	for ( int32_t x = 0; x < reader.width; x++ ) {
+
+		int32_t along = stock::clamp ( ( 2 * x + 1 ) * part.wide * 128 / reader.wide_most - 128, 0, last );
+		int32_t fx = along & 255;
+		int32_t left = along >> 8;
+		int32_t right = fx != 0 ? left + 1 : left;
+		int32_t top = upper [ left ] * ( 256 - fx ) + upper [ right ] * fx;
+		int32_t bottom = lower [ left ] * ( 256 - fx ) + lower [ right ] * fx;
+
+		out [ x ] = static_cast < uint8_t > ( ( top * ( 256 - fy ) + bottom * fy + 32768 ) >> 16 );
+
+	}
+
+}
+
+image::status image::jpeg_colors ( jpeg_reader& reader, picture& into ) {
+
+	for ( int32_t i = 0; i < reader.part_count; i++ ) {
+
+		jpeg_part& part = reader.parts [ i ];
+
+		if ( !part.stepped )
+			return status::TRUNCATED;
+
+		for ( int32_t block = 0; reader.progressive && block < part.blocks_wide * part.blocks_high; block++ )
+			jpeg_inverse ( part.coefficients.data ( ) + static_cast < int64_t > ( block ) * 64, part.steps, part.plane.data ( ) + static_cast < int64_t > ( block / part.blocks_wide ) * part.blocks_wide * 64 + block % part.blocks_wide * 8, part.blocks_wide * 8 );
+
+	}
 
 	if ( !into.create ( reader.width, reader.height, reader.part_count == 1 ? layout::GRAY8 : layout::RGB8 ) )
 		return status::NO_MEMORY;
 
+	bool named_rgb = reader.parts [ 0 ].id == 'R' && reader.parts [ 1 ].id == 'G' && reader.parts [ 2 ].id == 'B';
+	bool luma = reader.part_count == 4 ? reader.adobe == 2 : reader.adobe >= 0 ? reader.adobe != 0 : reader.jfif || !named_rgb;
+	stock::list < uint8_t > lines [ JPEG_PARTS_MOST ];
+
 	into.srgb = true;
+
+	for ( int32_t i = 0; i < reader.part_count; i++ )
+		lines [ i ].resize ( reader.width );
 
 	for ( int32_t y = 0; y < reader.height; y++ ) {
 
 		uint8_t* row = into.row ( y );
 
+		for ( int32_t i = 0; i < reader.part_count; i++ )
+			jpeg_spread ( reader, reader.parts [ i ], y, lines [ i ].data ( ) );
+
+		if ( reader.part_count == 1 ) {
+
+			stock::bytes_copy ( row, lines [ 0 ].data ( ), reader.width );
+
+			continue;
+
+		}
+
 		for ( int32_t x = 0; x < reader.width; x++ ) {
 
-			int32_t samples [ JPEG_PARTS_MOST ] = { };
+			int32_t made [ 3 ] = { lines [ 0 ] [ x ], lines [ 1 ] [ x ], lines [ 2 ] [ x ] };
 
-			for ( int32_t i = 0; i < reader.part_count; i++ ) {
+			if ( luma ) {
 
-				const jpeg_part& part = reader.parts [ i ];
-				int32_t px = x * part.wide / reader.wide_most;
-				int32_t py = y * part.high / reader.high_most;
+				int32_t bright = ( made [ 0 ] << 16 ) + 32768;
+				int32_t blue = made [ 1 ] - 128;
+				int32_t red = made [ 2 ] - 128;
 
-				samples [ i ] = part.plane [ py * part.blocks_wide * 8 + px ];
-
-			}
-
-			if ( reader.part_count == 1 ) {
-
-				row [ x ] = static_cast < uint8_t > ( samples [ 0 ] );
-
-				continue;
+				made [ 0 ] = stock::clamp ( ( bright + 91881 * red ) >> 16, 0, 255 );
+				made [ 1 ] = stock::clamp ( ( bright - 22554 * blue - 46802 * red ) >> 16, 0, 255 );
+				made [ 2 ] = stock::clamp ( ( bright + 116130 * blue ) >> 16, 0, 255 );
 
 			}
 
-			if ( reader.adobe == 0 ) {
-
-				for ( int32_t c = 0; c < 3; c++ )
-					row [ x * 3 + c ] = static_cast < uint8_t > ( samples [ c ] );
-
-				continue;
-
-			}
-
-			float luma = static_cast < float > ( samples [ 0 ] );
-			float blue = static_cast < float > ( samples [ 1 ] ) - 128.0f;
-			float red = static_cast < float > ( samples [ 2 ] ) - 128.0f;
-			float made [ 3 ] = { luma + 1.402f * red, luma - 0.344136f * blue - 0.714136f * red, luma + 1.772f * blue };
+			int32_t flip = reader.part_count == 4 && reader.adobe < 0 ? 255 : 0;
+			int32_t black = reader.part_count == 4 ? lines [ 3 ] [ x ] ^ flip : 255;
 
 			for ( int32_t c = 0; c < 3; c++ )
-				row [ x * 3 + c ] = static_cast < uint8_t > ( stock::clamp ( static_cast < int32_t > ( stock::floor ( made [ c ] + 0.5f ) ), 0, 255 ) );
+				row [ x * 3 + c ] = static_cast < uint8_t > ( ( ( made [ c ] ^ flip ) * black + 127 ) / 255 );
 
 		}
 
 	}
 
-	return status::OK;
+	return jpeg_turn ( reader.turned, into ) ? status::OK : status::NO_MEMORY;
+
+}
+
+bool image::jpeg_turn ( int32_t turned, picture& into ) {
+
+	if ( turned == 2 )
+		flip_columns ( into );
+
+	if ( turned == 4 )
+		flip_rows ( into );
+
+	if ( turned != 3 && turned < 5 )
+		return true;
+
+	picture made;
+
+	if ( !rotate ( into, turned == 3 ? 2 : turned <= 6 ? -1 : 1, made ) )
+		return false;
+
+	if ( turned == 5 || turned == 7 )
+		flip_columns ( made );
+
+	into = stock::move ( made );
+
+	return true;
 
 }

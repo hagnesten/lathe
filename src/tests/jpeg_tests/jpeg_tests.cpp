@@ -1,4 +1,6 @@
 #include "tests/jpeg_tests/jpeg_tests.h"
+#include "tests/image_files_tests/image_files_tests.h"
+#include "tests/jpeg_tools/jpeg_tools.h"
 #include "image/jpeg/jpeg.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -82,7 +84,9 @@ void tests::jpeg_refuses_what_it_cannot_read ( check& report ) {
 	stock::list < uint8_t > progressive = bytes;
 
 	progressive [ 159 ] = 0xC2;
-	report.expect ( image::jpeg_read ( progressive.data ( ), progressive.count ( ), read ) == image::status::UNSUPPORTED, "a progressive JPEG says it is not read yet" );
+	report.expect ( image::jpeg_read ( progressive.data ( ), progressive.count ( ), read ) == image::status::BAD_HEADER, "a progressive JPEG whose scan mixes the averages with the detail is refused" );
+	progressive [ 159 ] = 0xC9;
+	report.expect ( image::jpeg_read ( progressive.data ( ), progressive.count ( ), read ) == image::status::UNSUPPORTED, "arithmetic coding is named as not read" );
 
 	const uint8_t png [ 8 ] = { 0x89, 'P', 'N', 'G', 13, 10, 26, 10 };
 
@@ -90,9 +94,204 @@ void tests::jpeg_refuses_what_it_cannot_read ( check& report ) {
 
 }
 
+void tests::jpeg_test_picture ( image::picture& made, int32_t wide, int32_t high, image::layout form ) {
+
+	int32_t channels = image::layout_channels ( form );
+
+	made.create ( wide, high, form );
+
+	for ( int32_t y = 0; y < high; y++ ) {
+
+		for ( int32_t x = 0; x < wide; x++ ) {
+
+			int32_t dx = x - wide / 2;
+			int32_t dy = y - high / 2;
+			bool inside = dx * dx + dy * dy < wide * high / 16;
+			int32_t color [ 3 ] = { x * 255 / wide, y * 255 / high, inside ? 220 : 40 };
+
+			for ( int32_t c = 0; c < channels; c++ )
+				made.row ( y ) [ x * channels + c ] = static_cast < uint8_t > ( color [ c ] );
+
+		}
+
+	}
+
+}
+
+int32_t tests::jpeg_test_far ( const image::picture& a, const image::picture& b ) {
+
+	int64_t total = 0;
+
+	if ( a.empty ( ) || a.width != b.width || a.height != b.height || a.form != b.form )
+		return 1000;
+
+	for ( int64_t i = 0; i < a.bytes ( ); i++ )
+		total += stock::abs ( a.pixels [ i ] - b.pixels [ i ] );
+
+	return static_cast < int32_t > ( total * 100 / a.bytes ( ) );
+
+}
+
+void tests::jpeg_progressive_and_baseline_give_the_same_picture ( check& report ) {
+
+	const int32_t sizes [ 4 ] [ 2 ] = { { 1, 1 }, { 17, 9 }, { 64, 48 }, { 131, 77 } };
+
+	for ( int32_t i = 0; i < 32; i++ ) {
+
+		jpeg_options options;
+		image::picture source;
+		image::picture plain;
+		image::picture stepped;
+		stock::list < uint8_t > file;
+
+		jpeg_test_picture ( source, sizes [ i % 4 ] [ 0 ], sizes [ i % 4 ] [ 1 ], i & 4 ? image::layout::GRAY8 : image::layout::RGB8 );
+		options.full_color = ( i & 8 ) != 0;
+		options.restart = i & 16 ? 3 : 0;
+		options.quality = 95;
+
+		jpeg_write ( source, options, file );
+		image::jpeg_read ( file.data ( ), file.count ( ), plain );
+		options.progressive = true;
+		jpeg_write ( source, options, file );
+		image::jpeg_read ( file.data ( ), file.count ( ), stepped );
+		report.expect ( !plain.empty ( ) && plain.same ( stepped ), stock::writer ( ).add ( "ten progressive scans rebuild the same pixels as one baseline scan, case " ).number ( i ).get ( ) );
+
+	}
+
+}
+
+void tests::jpeg_decodes_close_to_the_source ( check& report ) {
+
+	jpeg_options options;
+	image::picture source;
+	image::picture read;
+	stock::list < uint8_t > file;
+
+	jpeg_test_picture ( source, 160, 120, image::layout::RGB8 );
+	options.quality = 100;
+	options.full_color = true;
+	jpeg_write ( source, options, file );
+	image::jpeg_read ( file.data ( ), file.count ( ), read );
+
+	int32_t far = jpeg_test_far ( source, read );
+
+	report.expect ( far < 100, stock::writer ( ).add ( "with every step at one, pixels are less than one level off on average, in hundredths: " ).number ( far ).get ( ) );
+
+}
+
+void tests::jpeg_mixes_four_inks ( check& report ) {
+
+	const uint8_t inks [ 4 ] = { 100, 200, 50, 128 };
+	const int32_t wanted [ 2 ] [ 3 ] = { { 77, 27, 102 }, { 50, 100, 25 } };
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		jpeg_options options;
+		image::picture source;
+		image::picture read;
+		stock::list < uint8_t > file;
+
+		source.create ( 8, 8, image::layout::RGBA8 );
+
+		for ( int32_t k = 0; k < 256; k++ )
+			source.pixels [ k ] = inks [ k % 4 ];
+
+		options.quality = 100;
+		options.adobe = i == 1;
+		jpeg_write ( source, options, file );
+
+		if ( !report.expect ( image::jpeg_read ( file.data ( ), file.count ( ), read ) == image::status::OK && read.form == image::layout::RGB8, "a four-ink picture reads as RGB" ) )
+			return;
+
+		bool near = true;
+
+		for ( int32_t c = 0; c < 3; c++ )
+			near = near && stock::abs ( read.pixels [ c ] - wanted [ i ] [ c ] ) <= 1;
+
+		report.expect ( near, i == 0 ? "ink counts darken when no program is named" : "and are stored inverted when Adobe wrote them" );
+
+	}
+
+}
+
+void tests::jpeg_turns_by_the_camera_tag ( check& report ) {
+
+	jpeg_options options;
+	image::picture source;
+	image::picture level;
+	stock::list < uint8_t > file;
+
+	jpeg_test_picture ( source, 32, 16, image::layout::GRAY8 );
+	jpeg_write ( source, options, file );
+	image::jpeg_read ( file.data ( ), file.count ( ), level );
+
+	if ( !report.expect ( level.width == 32 && level.height == 16, "the picture without a tag lies as stored" ) )
+		return;
+
+	for ( int32_t turned = 1; turned <= 8; turned++ ) {
+
+		const uint8_t tag [ 36 ] = { 0xFF, 0xE1, 0, 34, 'E', 'x', 'i', 'f', 0, 0, 'M', 'M', 0, 42, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, static_cast < uint8_t > ( turned ), 0, 0, 0, 0, 0, 0 };
+		stock::list < uint8_t > tagged;
+		image::picture read;
+		bool sideways = turned >= 5;
+
+		tagged.add ( file.data ( ), 2 );
+		tagged.add ( tag, 36 );
+		tagged.add ( file.data ( ) + 2, file.count ( ) - 2 );
+
+		bool right = image::jpeg_read ( tagged.data ( ), tagged.count ( ), read ) == image::status::OK && read.width == ( sideways ? 16 : 32 ) && read.height == ( sideways ? 32 : 16 );
+
+		for ( int32_t y = 0; right && y < read.height; y++ ) {
+
+			for ( int32_t x = 0; right && x < read.width; x++ ) {
+
+				int32_t along = sideways ? y : x;
+				int32_t down = sideways ? x : y;
+
+				if ( turned == 2 || turned == 3 || turned == 7 || turned == 8 )
+					along = 31 - along;
+
+				if ( turned == 3 || turned == 4 || turned == 6 || turned == 7 )
+					down = 15 - down;
+
+				right = read.row ( y ) [ x ] == level.row ( down ) [ along ];
+
+			}
+
+		}
+
+		report.expect ( right, stock::writer ( ).add ( "a camera's turn tag is followed, value " ).number ( turned ).get ( ) );
+
+	}
+
+}
+
+void tests::jpeg_survives_damage ( check& report ) {
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		jpeg_options options;
+		image::picture source;
+		stock::list < uint8_t > file;
+
+		options.progressive = i == 1;
+		options.restart = 5;
+		jpeg_test_picture ( source, 40, 24, image::layout::RGB8 );
+		jpeg_write ( source, options, file );
+		report.expect ( image_files_survive_damage ( file, image::jpeg_read, 77u + static_cast < uint32_t > ( i ) ), i == 0 ? "a baseline file cut anywhere or scrambled 3000 times never harms" : "nor does a progressive one" );
+
+	}
+
+}
+
 void tests::jpeg_tests ( suite& into ) {
 
 	into.add ( "jpeg_reads_a_baseline_picture", jpeg_reads_a_baseline_picture );
 	into.add ( "jpeg_refuses_what_it_cannot_read", jpeg_refuses_what_it_cannot_read );
+	into.add ( "jpeg_progressive_and_baseline_give_the_same_picture", jpeg_progressive_and_baseline_give_the_same_picture );
+	into.add ( "jpeg_decodes_close_to_the_source", jpeg_decodes_close_to_the_source );
+	into.add ( "jpeg_mixes_four_inks", jpeg_mixes_four_inks );
+	into.add ( "jpeg_turns_by_the_camera_tag", jpeg_turns_by_the_camera_tag );
+	into.add ( "jpeg_survives_damage", jpeg_survives_damage );
 
 }
