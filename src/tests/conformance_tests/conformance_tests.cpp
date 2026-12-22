@@ -1,4 +1,5 @@
 #include "tests/conformance_tests/conformance_tests.h"
+#include "tests/compile_front_tests/compile_front_tests.h"
 #include "tests/language_tests/language_tests.h"
 #include "code/compile/front/translate/translate.h"
 #include "stock/memory/allocator/allocator.h"
@@ -11,6 +12,7 @@
 #include "code/compile/link/linker/linker.h"
 #include "code/compile/link/objects/objects.h"
 #include "code/compile/link/system/system.h"
+#include "code/compile/runtime/runtime.h"
 #include "code/compile/start/start.h"
 #include "os/process/spawn/spawn.h"
 
@@ -570,6 +572,7 @@ void tests::class_derived_holds_its_bases ( check& report ) {
 		"struct empty_last : base, empty_base { };\n"
 		"int sizes ( int k ) { return sizeof ( both ) * 100 + sizeof ( with_empty ) * 10 + with_empty ( ).f ( ); }\n"
 		"int empties ( int k ) { two_empty v; empty_last w; char* start = reinterpret_cast < char* > ( &v ); char* last = reinterpret_cast < char* > ( &w ); return sizeof ( two_empty ) * 1000 + static_cast < int > ( reinterpret_cast < char* > ( static_cast < other_empty* > ( &v ) ) - start ) * 100 + static_cast < int > ( reinterpret_cast < char* > ( static_cast < empty_base* > ( &w ) ) - last ) * 10 + sizeof ( empty_last ); }\n";
+	bool windows = os::system_now ( ) == os::system_kind::WINDOWS;
 	back_program program;
 
 	if ( back_build ( letters, program, report ) ) {
@@ -581,7 +584,7 @@ void tests::class_derived_holds_its_bases ( check& report ) {
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "slices(int)" ) ) ( 0 ), 7007, "a base is copied out of a derived object" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "down(int)" ) ) ( 0 ), 9, "[expr.static.cast] static_cast goes back down to the derived class" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sizes(int)" ) ) ( 0 ), 1249, "bases are laid out first and an empty base takes no room, as clang and MSVC do" );
-		report.same ( reinterpret_cast < one_int > ( back_function ( program, "empties(int)" ) ) ( 0 ), 8144, "an empty base sits where the bases before it end, and a second empty base right after an empty one moves a byte on, as MSVC lays them out" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "empties(int)" ) ) ( 0 ), windows ? 8144 : 4004, "an empty base sits where the bases before it end, or at the start on Linux, where one of another class shares its place" );
 
 		const int32_t order [ 8 ] = { 1, 2, 3, 4, -4, -3, -2, -1 };
 		const int32_t implicit_order [ 6 ] = { 1, 2, 5, -5, -2, -1 };
@@ -634,6 +637,7 @@ void tests::class_virtual_bases_are_shared ( check& report ) {
 		"int copies ( int k ) { low a; a.x = 8; a.m = 9; low c = a; base_value& b = c; return b.x * 10 + c.m; }\n"
 		"int sliced ( int k ) { low a; a.x = 3; mid m2 = a; base_value& b = m2; return b.x * 100 + static_cast < int > ( sizeof ( m2 ) ); }\n"
 		"int assigned ( int k ) { low a; low c; a.x = 4; a.z = 2; c = a; return c.x * 10 + c.z; }\n";
+	bool windows = os::system_now ( ) == os::system_kind::WINDOWS;
 	back_program program;
 
 	if ( back_build ( letters, program, report ) ) {
@@ -646,13 +650,13 @@ void tests::class_virtual_bases_are_shared ( check& report ) {
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "shared(int)" ) ) ( 0 ), 991, "[class.mi] both paths reach the one virtual base" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "alone(int)" ) ) ( 0 ), 10050, "a class built on its own uses its own initializer for the virtual base, and its member functions work" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "null_up(int)" ) ) ( 0 ), 1, "[conv.ptr] a null pointer stays null on its way to a virtual base" );
-		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sizes(int)" ) ) ( 0 ), 2448, "a class with virtual bases holds a pointer to its offset table and the virtual bases at its end, as MSVC lays it out" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sizes(int)" ) ) ( 0 ), windows ? 2448 : 1640, "a class with virtual bases holds a pointer to its offset table and the virtual bases at its end, which start in its padding on Linux" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "calls(int)" ) ) ( 0 ), 99951, "[class.virtual] calls through a virtual base reach the overrider in another base or in the class" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "deletes(int)" ) ) ( 0 ), 91, "[expr.delete] deleting through a virtual base frees the whole object once" );
-		report.same ( reinterpret_cast < one_int > ( back_function ( program, "shape_sizes(int)" ) ) ( 0 ), 2440, "a virtual base with virtual functions keeps its table pointer inside it" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "shape_sizes(int)" ) ) ( 0 ), windows ? 2440 : 1632, "a virtual base with virtual functions keeps its table pointer inside it, and on Linux shares the one of the class" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "global_read(int)" ) ) ( 1 ), 568, "a global with a virtual base gets its offset table and its values without code at load" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "copies(int)" ) ) ( 0 ), 89, "a copy copies the virtual base once and keeps its own offset table" );
-		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sliced(int)" ) ) ( 0 ), 324, "a copy out of a more derived object finds the virtual base through that object's table" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sliced(int)" ) ) ( 0 ), windows ? 324 : 316, "a copy out of a more derived object finds the virtual base through that object's table" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "assigned(int)" ) ) ( 0 ), 42, "assignment reaches the virtual base too" );
 
 	}
@@ -789,6 +793,7 @@ void tests::class_virtual_calls_reach_every_base ( check& report ) {
 		"both global_both;\n"
 		"int global_call ( int k ) { right& r = global_both; return r.size ( ) + k; }\n"
 		"int copied ( int k ) { both a; a.b = 8; both c = a; right& r = c; return r.size ( ); }\n";
+	bool windows = os::system_now ( ) == os::system_kind::WINDOWS;
 	back_program program;
 
 	if ( back_build ( letters, program, report ) ) {
@@ -798,9 +803,9 @@ void tests::class_virtual_calls_reach_every_base ( check& report ) {
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "dispatch(int)" ) ) ( 4 ), 2041407, "[class.virtual] a function a second base declares reaches the derived overrider through that base, and its own functions still work" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "deeper(int)" ) ) ( 0 ), 50031, "a class further down overrides it again, through either base" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "first_plain(int)" ) ) ( 0 ), 4949, "a first base without virtual functions leaves the table to the second" );
-		report.same ( reinterpret_cast < one_int > ( back_function ( program, "late_order(int)" ) ) ( 0 ), 1600, "which moves to the front and shares its table pointer with the class, as MSVC lays it out" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "late_order(int)" ) ) ( 0 ), windows ? 1600 : 1200, "which moves to the front and shares its table pointer with the class, with the first one after it" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "deletes(int)" ) ) ( 0 ), 2031, "[expr.delete] deleting through the second base frees the start of the whole object once" );
-		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sizes(int)" ) ) ( 0 ), 404024, "each base with virtual functions keeps its own table pointer" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sizes(int)" ) ) ( 0 ), windows ? 404024 : 323216, "each base with virtual functions keeps its own table pointer" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "global_call(int)" ) ) ( 5 ), 208, "a global object gets both tables without code at load" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "copied(int)" ) ) ( 0 ), 208, "a copy keeps the second table" );
 
@@ -1021,6 +1026,7 @@ bool tests::conform_program ( const char* letters, int32_t& exit_code, check& re
 	code::link_options options;
 	code::problems problems;
 	code::coff_object start;
+	code::coff_object runtime;
 	stock::list < uint8_t > image;
 	code::link_known_import used;
 
@@ -1034,7 +1040,7 @@ bool tests::conform_program ( const char* letters, int32_t& exit_code, check& re
 	used.name = stock::text ( "WaitForSingleObject" );
 	options.known.push ( used );
 
-	if ( !report.expect ( code::start_make ( options, start, problems ), link_problems_text ( problems ).get ( ) ) || !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
+	if ( !report.expect ( code::start_make ( options, start, problems ) && code::runtime_make ( options, runtime, problems ), link_problems_text ( problems ).get ( ) ) || !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
 		return false;
 
 	stock::text root;
@@ -1626,25 +1632,18 @@ void tests::basic_link_names_match_msvc ( check& report ) {
 		"?counter@@3HA", "?where@@3PEAHEA", "?get@?$box@H@@QEBAHXZ", "??$twice@H@@YAHH@Z", "?size@?$fixed@$02@@QEBAHXZ", "?take@@YAXUitem@ns@@@Z",
 		"?both@@YAXUitem@ns@@PEAU12@@Z", "?paint@@YAXW4color@@@Z", "?call@@YAXP6AHH@Z@Z", "?even@@YA_NI@Z", "??Bwrap@@QEBAHXZ", "?go@inner@outer_t@@QEAAXXZ"
 	};
-	back_program program;
+	code::translation* unit = stock::create < code::translation > ( );
 
-	if ( back_build ( letters, program, report ) ) {
+	if ( conform_names_in ( letters, names, 34, "functions, members, constructors, operators, templates, variables and tables get the names MSVC gives them", *unit, report ) ) {
 
-		stock::writer missing;
+		int32_t readable = code::ir_symbol_find ( unit->module, "?len@point@@QEBAHXZ", 19 );
 
-		for ( const char* name : names )
-			if ( code::ir_symbol_find ( program.unit->module, name, stock::length ( name ) ) < 0 )
-				missing.add ( name ).letter ( ' ' );
-
-		int32_t readable = code::ir_symbol_find ( program.unit->module, "?len@point@@QEBAHXZ", 19 );
-
-		report.expect ( missing.empty ( ), missing.empty ( ) ? "functions, members, constructors, operators, templates, variables and tables get the names MSVC gives them" : missing.get ( ) );
-		report.expect ( code::ir_symbol_find ( program.unit->module, "plain_c", 7 ) >= 0, "extern \"C\" functions keep their plain names" );
-		report.expect ( readable >= 0 && program.unit->module.symbols [ readable ].shown == "point::len() const", "and each keeps a readable name for messages and lookups" );
+		report.expect ( code::ir_symbol_find ( unit->module, "plain_c", 7 ) >= 0, "extern \"C\" functions keep their plain names" );
+		report.expect ( unit->module.symbols [ readable ].shown == "point::len() const", "and each keeps a readable name for messages and lookups" );
 
 	}
 
-	back_release ( program );
+	stock::destroy ( unit );
 
 	const char* more =
 		"struct A { virtual void f ( ) { } virtual ~A ( ) { } int a; };\n"
@@ -1672,28 +1671,20 @@ void tests::basic_link_names_match_msvc ( check& report ) {
 		"?g@P@@MEAAHXZ", "?h@P@@EEAAHXZ", "?begin@?$arr@D$0BA@@@QEAAPEADXZ", "?j@deep@inner@outer@@2HA", "?with_holder@@YAX$$QEAUholder@@PEBU1@PEAPEAU1@@Z",
 		"?more_params@@YAXFGJK_KCE_W_S_UO@Z", "?fn_ref@@YAXA6AXXZ@Z", "?nullp@@YAX$$T@Z", "?values@@3PAHA", "?text_ptr@@3PEBDEB", "??_8vmid@@7B@"
 	};
-	back_program second;
+	code::translation* second = stock::create < code::translation > ( );
 
-	if ( back_build ( more, second, report ) ) {
-
-		stock::writer missing;
-
-		for ( const char* name : more_names )
-			if ( code::ir_symbol_find ( second.unit->module, name, stock::length ( name ) ) < 0 )
-				missing.add ( name ).letter ( ' ' );
-
-		report.expect ( missing.empty ( ), missing.empty ( ) ? "thunks, tables for each base, access, nested namespaces, value arguments and every built-in type match MSVC too" : missing.get ( ) );
+	if ( conform_names_in ( more, more_names, 18, "thunks, tables for each base, access, nested namespaces, value arguments and every built-in type match MSVC too", *second, report ) ) {
 
 		bool thunked = false;
 
-		for ( const code::ir_symbol& one : second.unit->module.symbols )
+		for ( const code::ir_symbol& one : second->module.symbols )
 			thunked = thunked || one.name.starts ( "?rf@mixed@@W" );
 
-		report.expect ( code::ir_symbol_find ( second.unit->module, "?rf@mixed@@UEAAHXZ", 18 ) >= 0 && !thunked, "an override of a second base's function takes this at that base and sits in its table without a thunk, as MSVC has it" );
+		report.expect ( code::ir_symbol_find ( second->module, "?rf@mixed@@UEAAHXZ", 18 ) >= 0 && !thunked, "an override of a second base's function takes this at that base and sits in its table without a thunk, as MSVC has it" );
 
 	}
 
-	back_release ( second );
+	stock::destroy ( second );
 
 }
 
@@ -1711,14 +1702,6 @@ void tests::names_of_auto_values_carry_their_type ( check& report ) {
 
 	if ( back_build ( letters, program, report ) ) {
 
-		stock::writer missing;
-
-		for ( const char* name : names )
-			if ( code::ir_symbol_find ( program.unit->module, name, stock::length ( name ) ) < 0 )
-				missing.add ( name ).letter ( ' ' );
-
-		report.expect ( missing.empty ( ), missing.empty ( ) ? "values of auto parameters are named with their type, as MSVC names them" : missing.get ( ) );
-
 		int32_t ( *use ) ( ) = reinterpret_cast < int32_t ( * ) ( ) > ( back_function ( program, "use()" ) );
 
 		report.expect ( use && use ( ) == 49, "[temp.type] equal values of different types make different templates" );
@@ -1726,26 +1709,35 @@ void tests::names_of_auto_values_carry_their_type ( check& report ) {
 	}
 
 	back_release ( program );
+	conform_names ( letters, names, 13, "values of auto parameters are named with their type, as MSVC names them", report );
 
 }
 
 void tests::conform_names ( const char* letters, const char* const* names, int32_t count, const char* what, check& report ) {
 
-	back_program program;
+	code::translation* unit = stock::create < code::translation > ( );
 
-	if ( back_build ( letters, program, report ) ) {
+	conform_names_in ( letters, names, count, what, *unit, report );
+	stock::destroy ( unit );
 
-		stock::writer missing;
+}
 
-		for ( int32_t i = 0; i < count; i++ )
-			if ( code::ir_symbol_find ( program.unit->module, names [ i ], stock::length ( names [ i ] ) ) < 0 )
-				missing.add ( names [ i ] ).letter ( ' ' );
+bool tests::conform_names_in ( const char* letters, const char* const* names, int32_t count, const char* what, code::translation& unit, check& report ) {
 
-		report.expect ( missing.empty ( ), missing.empty ( ) ? what : missing.get ( ) );
+	code::unit_settings settings;
+	code::problems problems;
+	stock::writer missing;
 
-	}
+	settings.system = os::system_kind::WINDOWS;
 
-	back_release ( program );
+	if ( !report.expect ( code::translate_text ( "test.cpp", letters, stock::length ( letters ), settings, unit, problems ), front_first_problem ( problems ).get ( ) ) )
+		return false;
+
+	for ( int32_t i = 0; i < count; i++ )
+		if ( code::ir_symbol_find ( unit.module, names [ i ], stock::length ( names [ i ] ) ) < 0 )
+			missing.add ( names [ i ] ).letter ( ' ' );
+
+	return report.expect ( missing.empty ( ), missing.empty ( ) ? what : missing.get ( ) );
 
 }
 
@@ -1963,7 +1955,13 @@ void tests::dcl_const_parameters_cannot_change ( check& report ) {
 void tests::expr_typeid_and_dynamic_cast_read_msvc_tables ( check& report ) {
 
 	const char* letters =
+		"#ifdef _WIN32\n"
 		"namespace std { class type_info { public: virtual ~type_info ( ); const char* raw_name ( ) const { return decorated; } private: mutable void* undecorated; char decorated [ 1 ]; }; }\n"
+		"const char* const right [ 4 ] = { \".H\", \".?AUsquare@@\", \".?AUshape@@\", \".PEBD\" };\n"
+		"#else\n"
+		"namespace std { class type_info { public: virtual ~type_info ( ); const char* raw_name ( ) const { return held; } private: const char* held; }; }\n"
+		"const char* const right [ 4 ] = { \"i\", \"6square\", \"5shape\", \"PKc\" };\n"
+		"#endif\n"
 		"int same ( const char* a, const char* b ) { while ( *a && *a == *b ) { a++; b++; } return *a == *b; }\n"
 		"struct shape { virtual ~shape ( ) { } virtual int area ( ) const { return 0; } };\n"
 		"struct square : shape { int s = 3; int area ( ) const override { return s * s; } };\n"
@@ -1976,7 +1974,7 @@ void tests::expr_typeid_and_dynamic_cast_read_msvc_tables ( check& report ) {
 		"struct vjoin : vleft, vright { int j = 3; };\n"
 		"class hidden_base { public: virtual ~hidden_base ( ) { } };\n"
 		"class privately : hidden_base { public: int p = 1; hidden_base* inner ( ) { return this; } };\n"
-		"int names ( int k ) { square q; shape& s = q; return same ( typeid ( int ).raw_name ( ), \".H\" ) + same ( typeid ( s ).raw_name ( ), \".?AUsquare@@\" ) * 10 + same ( typeid ( shape ).raw_name ( ), \".?AUshape@@\" ) * 100 + ( &typeid ( s ) == &typeid ( square ) ) * 1000 + same ( typeid ( const char* ).raw_name ( ), \".PEBD\" ) * 10000; }\n"
+		"int names ( int k ) { square q; shape& s = q; return same ( typeid ( int ).raw_name ( ), right [ 0 ] ) + same ( typeid ( s ).raw_name ( ), right [ 1 ] ) * 10 + same ( typeid ( shape ).raw_name ( ), right [ 2 ] ) * 100 + ( &typeid ( s ) == &typeid ( square ) ) * 1000 + same ( typeid ( const char* ).raw_name ( ), right [ 3 ] ) * 10000; }\n"
 		"int casts ( int k ) { square q; circle c; shape* a = &q; shape* b = &c; shape* nothing = nullptr; square* sq = dynamic_cast < square* > ( a ); square* none = dynamic_cast < square* > ( b ); square* from_null = dynamic_cast < square* > ( nothing ); void* whole = dynamic_cast < void* > ( a ); return ( sq == &q ) + ( none == nullptr ) * 10 + ( from_null == nullptr ) * 100 + ( whole == &q ) * 1000 + sq->area ( ) * 10000; }\n"
 		"int across ( int k ) { badge g; named* n = &g; square* s = dynamic_cast < square* > ( n ); badge* back = dynamic_cast < badge* > ( n ); shape* sh = dynamic_cast < shape* > ( n ); void* whole = dynamic_cast < void* > ( n ); return ( back == &g ) + ( s == &g ) * 10 + ( sh == static_cast < shape* > ( &g ) ) * 100 + ( whole == &g ) * 1000 + back->b * 10000; }\n"
 		"int through_virtual ( int k ) { vjoin j; vroot* r = &j; vjoin* back = dynamic_cast < vjoin* > ( r ); vright* side = dynamic_cast < vright* > ( r ); return ( back == &j ) + ( side == static_cast < vright* > ( &j ) ) * 10 + back->j * 100 + side->r * 1000 + ( &typeid ( *r ) == &typeid ( vjoin ) ) * 10000; }\n"
@@ -1991,23 +1989,18 @@ void tests::expr_typeid_and_dynamic_cast_read_msvc_tables ( check& report ) {
 	if ( back_build ( letters, program, report ) ) {
 
 		using one_int = int32_t ( * ) ( int32_t );
-		stock::writer missing;
 
-		for ( const char* name : names )
-			if ( code::ir_symbol_find ( program.unit->module, name, stock::length ( name ) ) < 0 )
-				missing.add ( name ).letter ( ' ' );
-
-		report.same ( reinterpret_cast < one_int > ( back_function ( program, "names(int)" ) ) ( 0 ), 11111, "[expr.typeid] typeid gives the type descriptor MSVC lays out, with its decorated name, read through the table for a polymorphic object" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "names(int)" ) ) ( 0 ), 11111, "[expr.typeid] typeid gives the type descriptor of the system, with its decorated name, read through the table for a polymorphic object" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "casts(int)" ) ) ( 0 ), 91111, "[expr.dynamic.cast] dynamic_cast goes down when the object is of that type, gives null when it is not or the pointer is null, and void* gives the whole object" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "across(int)" ) ) ( 0 ), 51111, "it goes across from a second base to the first and down to the whole class" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "through_virtual(int)" ) ) ( 0 ), 2311 + 10000, "and down from a virtual base" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "references(int)" ) ) ( 0 ), 3, "a reference cast gives the object" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "hidden(int)" ) ) ( 0 ), 1, "a private base is not a way down" );
-		report.expect ( missing.empty ( ), missing.empty ( ) ? "the descriptors, hierarchies, base arrays and locators have the names MSVC gives them" : missing.get ( ) );
 
 	}
 
 	back_release ( program );
+	conform_names ( letters, names, 12, "the descriptors, hierarchies, base arrays and locators have the names MSVC gives them", report );
 	conform_refused ( "void f ( ) {\n\tauto& p = typeid ( int );\n}\n", "typeid needs std::type_info", 2, 12, report );
 	conform_refused ( "struct a { int x; };\nstruct b : a { };\nb* f ( a* p ) { return dynamic_cast < b* > ( p ); }\n", "dynamic_cast down or across needs a class with virtual functions", 3, 24, report );
 

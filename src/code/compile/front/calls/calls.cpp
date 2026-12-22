@@ -278,6 +278,9 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 
 		}
 
+		if ( value.fresh && shape.kind == passed_kind::ADDRESS && t.module.system == os::system_kind::LINUX )
+			return source.value;
+
 		int32_t copy = lower_slot ( t, passing_held ( shape ), scopes_align ( t, type ) );
 
 		initialize_copy ( t, copy, value, type, place );
@@ -392,7 +395,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 		int32_t wanted = t.types.lists [ type.first + i ];
 		int32_t value = calls_pass ( t, arguments [ i ], wanted, place );
 
-		if ( types_is_record ( t.types, wanted ) )
+		if ( types_is_record ( t.types, wanted ) && !linux )
 			cleanup_hold ( t, value, wanted, false, -1 );
 
 		if ( !unmade )

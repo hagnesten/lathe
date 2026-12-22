@@ -14,6 +14,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/statements/blocks/blocks.h"
 #include "code/compile/front/statements/locals/locals.h"
+#include "code/compile/front/system_layout/images/images.h"
 #include "code/compile/front/types/types.h"
 
 void code::tries_statement ( translation& t ) {
@@ -72,6 +73,7 @@ void code::tries_catch ( translation& t, int32_t index, int32_t after, bool pass
 	try_handler made;
 	declarator named;
 	int32_t type = 0;
+	bool linux = t.module.system == os::system_kind::LINUX;
 
 	if ( !read_expect ( t, "(" ) )
 		return;
@@ -104,7 +106,8 @@ void code::tries_catch ( translation& t, int32_t index, int32_t after, bool pass
 		else if ( types_is_record ( t.types, caught ) )
 			scopes_complete ( t, caught, place );
 
-		made.symbol = lower_live ( t ) ? rtti_descriptor ( t, caught ) : -1;
+		if ( lower_live ( t ) )
+			made.symbol = linux ? support_held ( t, rtti_descriptor ( t, type ) ) : rtti_descriptor ( t, caught );
 
 	}
 
@@ -124,6 +127,9 @@ void code::tries_catch ( translation& t, int32_t index, int32_t after, bool pass
 
 		int32_t object = support_call ( t, SUPPORT_CATCH, held.address, pads_slot ( t ) );
 
+		if ( linux && types_is_pointer ( t.types, types_referred ( t.types, type ) ) )
+			object = tries_pointer ( t, type, object );
+
 		t.emissions [ t.emit ].cleanups.push ( held );
 		tries_name ( t, named.name, type, object, place );
 
@@ -141,6 +147,21 @@ void code::tries_catch ( translation& t, int32_t index, int32_t after, bool pass
 	cleanup_leave_scope ( t, t.current, true, t.at );
 	t.current = saved;
 	lower_jump ( t, after );
+
+}
+
+int32_t code::tries_pointer ( translation& t, int32_t type, int32_t pointer ) {
+
+	int32_t pointee = types_at ( t.types, types_referred ( t.types, type ) ).base;
+
+	if ( types_is_reference ( t.types, type ) && !types_is_record ( t.types, pointee ) )
+		return lower_offset ( t, lower_load ( t, ir_type::I64, pads_slot ( t ) ), SUPPORT_THROWN_HEADER );
+
+	int32_t slot = lower_slot ( t, 8, 8 );
+
+	lower_store ( t, slot, pointer );
+
+	return slot;
 
 }
 
@@ -208,21 +229,36 @@ code::operand code::tries_throw ( translation& t ) {
 
 	if ( !read_mark ( t, ";" ) && !read_mark ( t, ")" ) && !read_mark ( t, "," ) && !read_mark ( t, ":" ) ) {
 
+		thrown_room room = tries_room ( t );
 		operand value = expressions_assignment ( t );
+		int32_t type = expressions_is_bad ( value ) ? 0 : types_unqualified ( t.types, lists_decayed ( t, value ) );
 
-		if ( expressions_is_bad ( value ) )
+		if ( type == 0 ) {
+
+			cleanup_let_go ( t, room.depth );
+
 			return value;
 
-		int32_t type = types_unqualified ( t.types, lists_decayed ( t, value ) );
-		init_place at;
+		}
 
 		if ( types_kind ( t.types, type ) == type_kind::VOID || ( types_is_record ( t.types, type ) && !scopes_complete ( t, type, place ) ) ) {
 
 			read_problem ( t, place, "throw needs a value of a complete type" );
+			cleanup_let_go ( t, room.depth );
 
 			return expressions_bad ( );
 
 		}
+
+		if ( t.module.system == os::system_kind::LINUX ) {
+
+			tries_launch ( t, room, type, value, place );
+
+			return made;
+
+		}
+
+		init_place at;
 
 		at.address = lower_slot ( t, scopes_size ( t, type ), scopes_align ( t, type ) );
 		initialize_from ( t, at, type, value, place );
@@ -245,6 +281,49 @@ code::operand code::tries_throw ( translation& t ) {
 	tries_raise ( t, SUPPORT_THROW, object, info );
 
 	return made;
+
+}
+
+code::thrown_room code::tries_room ( translation& t ) {
+
+	thrown_room made;
+	cleanup_entry held;
+
+	made.depth = cleanup_depth ( t );
+
+	if ( t.module.system == os::system_kind::WINDOWS || !lower_live ( t ) )
+		return made;
+
+	made.size = lower_constant ( t, ir_type::I64, 0 );
+	made.object = lower_call ( t, ir_type::I64, -1, images_outside ( t, SUPPORT_ALLOCATE, ir_symbol_kind::FUNCTION ), &made.size, 1 );
+	held.address = made.object;
+	held.kind = cleanup_kind::UNTHROWN;
+	held.scope = t.current;
+	held.only_thrown = true;
+	t.emissions [ t.emit ].cleanups.push ( held );
+
+	return made;
+
+}
+
+void code::tries_launch ( translation& t, const thrown_room& room, int32_t type, const operand& value, int32_t place ) {
+
+	init_place at;
+
+	at.address = room.object;
+	initialize_from ( t, at, type, value, place );
+	cleanup_let_go ( t, room.depth );
+
+	if ( !lower_live ( t ) )
+		return;
+
+	lower_function ( t )->values [ room.size ].number = scopes_size ( t, type );
+
+	int32_t destroy = cleanup_needed ( t, type ) ? lower_symbol ( t, thrown_function ( t, type, function_made::THROWN_DESTROY, place ) ) : lower_constant ( t, ir_type::I64, 0 );
+	int32_t values [ 3 ] = { at.address, lower_symbol ( t, rtti_descriptor ( t, type ) ), destroy };
+
+	pads_guard ( t, lower_call ( t, ir_type::NONE, -1, images_outside ( t, SUPPORT_RAISE, ir_symbol_kind::FUNCTION ), values, 3 ) );
+	lower_add ( t, ir_op::TRAP, ir_type::NONE );
 
 }
 

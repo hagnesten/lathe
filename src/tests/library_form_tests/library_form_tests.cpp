@@ -103,14 +103,19 @@ void tests::null_member_pointers_match_msvc ( check& report ) {
 
 	language_runs ( R"(
 		struct plain { int a; }; struct table { virtual void g ( ) { } int q; }; struct derived : table { int t; }; struct joined : plain, table { int z; }; struct shares : virtual plain { int z; }; struct holds { int table::* p; int plain::* q; };
-		template < class t > int bits ( t m ) { return __builtin_bit_cast ( int, m ); } int derived::* moved ( int table::* m ) { return m; }
+		#ifdef _WIN32
+		typedef int plain_bits; constexpr int with_table = 0; constexpr long long shared = -4294967296ll;
+		#else
+		typedef long long plain_bits; constexpr int with_table = -1; constexpr long long shared = -1;
+		#endif
+		template < class t > plain_bits bits ( t m ) { return __builtin_bit_cast ( plain_bits, m ); } int derived::* moved ( int table::* m ) { return m; }
 		int failed ( ) {
 			int plain::* a = nullptr; int table::* b = nullptr; int derived::* c = nullptr; int joined::* d = nullptr; int shares::* e = nullptr; holds h { };
-			if ( bits ( a ) != -1 || bits ( b ) != 0 || bits ( c ) != 0 || bits ( d ) != 0 || __builtin_bit_cast ( long long, e ) != -4294967296ll ) return 1;
-			if ( bits ( h.p ) != 0 || bits ( h.q ) != -1 || h.p || moved ( b ) ) return 2;
+			if ( bits ( a ) != -1 || bits ( b ) != with_table || bits ( c ) != with_table || bits ( d ) != with_table || __builtin_bit_cast ( long long, e ) != shared ) return 1;
+			if ( bits ( h.p ) != with_table || bits ( h.q ) != -1 || h.p || moved ( b ) ) return 2;
 			b = &table::q; return bits ( b ) == 8 && b && moved ( b ) == &derived::q && ( d = b ) != nullptr ? 0 : 3;
 		}
-	)", "a null pointer to a data member is 0 in a class with virtual functions and -1 in one without", report );
+	)", "a null pointer to a data member is 0 in a class with virtual functions on Windows and -1 everywhere else", report );
 
 }
 

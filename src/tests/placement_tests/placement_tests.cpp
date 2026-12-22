@@ -24,7 +24,11 @@ void tests::placement_alignment_moves_and_pads_fields ( check& report ) {
 		static_assert ( sizeof ( wide ) == 32 && alignof ( wide ) == 32 );
 		static_assert ( sizeof ( holder ) == 96 && AT ( holder, w ) == 32 && AT ( holder, y ) == 64 );
 		static_assert ( sizeof ( line ) == 64 && sizeof ( tail ) == 32 );
+		#ifdef _WIN32
 		static_assert ( sizeof ( after ) == 32 && AT ( after, c ) == 8 );
+		#else
+		static_assert ( sizeof ( after ) == 64 && AT ( after, c ) == 32 );
+		#endif
 		static_assert ( sizeof ( mixed ) == 48 && AT ( mixed, b ) == 16 && AT ( mixed, c ) == 20 && AT ( mixed, d ) == 24 && AT ( mixed, e ) == 25 && AT ( mixed, f ) == 32 );
 		static_assert ( alignof ( twice ) == 64 && sizeof ( either ) == 32 );
 		static_assert ( sizeof ( boxed < int, 32 > ) == 32 && alignof ( like < double > ) == 8 && alignof ( like < int* > ) == 64 && alignof ( like < char > ) == 32 );
@@ -58,7 +62,11 @@ void tests::placement_pack_limits_fields ( check& report ) {
 		struct last { char a; int b; };
 
 		static_assert ( sizeof ( tight ) == 15 && alignof ( tight ) == 1 && AT ( tight, c ) == 5 );
+		#ifdef _WIN32
 		static_assert ( sizeof ( one ) == 13 && sizeof ( keeps ) == 96 && AT ( keeps, w ) == 32 );
+		#else
+		static_assert ( sizeof ( one ) == 13 && sizeof ( keeps ) == 34 && AT ( keeps, w ) == 1 );
+		#endif
 		static_assert ( sizeof ( table ) == 9 && alignof ( table ) == 1 && sizeof ( generic < double > ) == 9 );
 		static_assert ( sizeof ( two ) == 14 && sizeof ( four ) == 16 && alignof ( four ) == 4 );
 		static_assert ( sizeof ( again ) == 3 && sizeof ( plain ) == 16 );

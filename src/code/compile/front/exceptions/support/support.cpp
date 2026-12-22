@@ -1,4 +1,7 @@
 #include "code/compile/front/exceptions/support/support.h"
+#include "code/compile/front/exceptions/pads/pads.h"
+#include "code/compile/front/system_layout/images/images.h"
+#include "code/compile/front/system_rtti/system_rtti.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
@@ -184,6 +187,18 @@ namespace __lathe_thrown {
 }
 )";
 
+constinit const code::support_outside code::support_outside_names [ SUPPORT_OUTSIDE_COUNT ] = {
+
+	{ SUPPORT_CATCH, "__cxa_begin_catch", true },
+	{ SUPPORT_CATCH_END, "__cxa_end_catch", false },
+	{ SUPPORT_RESUME, "_Unwind_Resume", true },
+	{ SUPPORT_THROW, "__cxa_rethrow", false },
+	{ SUPPORT_BAD_CAST, "__cxa_bad_cast", false },
+	{ SUPPORT_BAD_TYPEID, "__cxa_bad_typeid", false },
+	{ SUPPORT_END, "_ZSt9terminatev", false }
+
+};
+
 int32_t code::support_function ( translation& t, const char* name ) {
 
 	int32_t space = t.symbols [ scopes_find_here ( t, ENTITIES_GLOBAL_SCOPE, names_intern ( t.names, SUPPORT_SPACE ) ) ].entity;
@@ -196,6 +211,41 @@ int32_t code::support_call ( translation& t, const char* name, int32_t first, in
 
 	int32_t values [ 2 ] = { first, second };
 
+	if ( t.module.system == os::system_kind::LINUX )
+		return support_call_outside ( t, name );
+
 	return lower_call ( t, ir_type::I64, -1, support_function ( t, name ), values, 2 );
+
+}
+
+int32_t code::support_call_outside ( translation& t, const char* name ) {
+
+	const support_outside* found = support_outside_names;
+
+	while ( !stock::equal ( found->name, name ) )
+		found++;
+
+	int32_t thrown = found->takes_thrown ? lower_load ( t, ir_type::I64, pads_slot ( t ) ) : -1;
+
+	return lower_call ( t, ir_type::I64, -1, images_outside ( t, found->outside, ir_symbol_kind::FUNCTION ), &thrown, found->takes_thrown ? 1 : 0 );
+
+}
+
+int32_t code::support_held ( translation& t, int32_t symbol ) {
+
+	stock::writer name;
+
+	name.add ( t.module.symbols [ symbol ].name ).add ( ".held" );
+
+	int32_t held = ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
+
+	if ( held >= 0 )
+		return held;
+
+	held = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::READ_ONLY );
+	system_rtti_start ( t, held, 8, true );
+	images_aim ( t, held, 0, symbol, 0 );
+
+	return held;
 
 }

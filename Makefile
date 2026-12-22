@@ -91,6 +91,7 @@ SOURCES = \
 	src/code/compile/back/assemble/assemble.cpp \
 	src/code/compile/back/encode/encode.cpp \
 	src/code/compile/back/generate/generate.cpp \
+	src/code/compile/back/landings/landings.cpp \
 	src/code/compile/back/listing/listing.cpp \
 	src/code/compile/back/machine/machine.cpp \
 	src/code/compile/back/select/select.cpp \
@@ -98,6 +99,7 @@ SOURCES = \
 	src/code/compile/debug/codeview/codeview.cpp \
 	src/code/compile/debug/dwarf/dwarf.cpp \
 	src/code/compile/debug/facts/facts.cpp \
+	src/code/compile/debug/frames/frames.cpp \
 	src/code/compile/front/abbreviated/abbreviated.cpp \
 	src/code/compile/front/aggregates/aggregates.cpp \
 	src/code/compile/front/bases/bases.cpp \
@@ -1072,6 +1074,7 @@ SOURCES = \
 	src/tests/keysyms_tests/keysyms_tests.cpp \
 	src/tests/lamps_tests/lamps_tests.cpp \
 	src/tests/lampshades_tests/lampshades_tests.cpp \
+	src/tests/landing_tests/landing_tests.cpp \
 	src/tests/language_tests/language_tests.cpp \
 	src/tests/latency_tests/latency_tests.cpp \
 	src/tests/layering_tests/layering_tests.cpp \
@@ -1586,6 +1589,7 @@ HEADERS = \
 	src/code/compile/back/assemble/assemble.h \
 	src/code/compile/back/encode/encode.h \
 	src/code/compile/back/generate/generate.h \
+	src/code/compile/back/landings/landings.h \
 	src/code/compile/back/listing/listing.h \
 	src/code/compile/back/machine/machine.h \
 	src/code/compile/back/select/select.h \
@@ -1593,6 +1597,7 @@ HEADERS = \
 	src/code/compile/debug/codeview/codeview.h \
 	src/code/compile/debug/dwarf/dwarf.h \
 	src/code/compile/debug/facts/facts.h \
+	src/code/compile/debug/frames/frames.h \
 	src/code/compile/front/abbreviated/abbreviated.h \
 	src/code/compile/front/aggregates/aggregates.h \
 	src/code/compile/front/bases/bases.h \
@@ -2594,6 +2599,7 @@ HEADERS = \
 	src/tests/keysyms_tests/keysyms_tests.h \
 	src/tests/lamps_tests/lamps_tests.h \
 	src/tests/lampshades_tests/lampshades_tests.h \
+	src/tests/landing_tests/landing_tests.h \
 	src/tests/language_tests/language_tests.h \
 	src/tests/latency_tests/latency_tests.h \
 	src/tests/layering_tests/layering_tests.h \

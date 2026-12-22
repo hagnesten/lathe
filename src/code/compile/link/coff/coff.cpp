@@ -63,6 +63,24 @@ void code::coff_push64 ( stock::list < uint8_t >& out, uint64_t value ) {
 
 }
 
+void code::coff_push_natural ( stock::list < uint8_t >& out, uint64_t value ) {
+
+	for ( ; value >= 0x80; value >>= 7 )
+		out.push ( static_cast < uint8_t > ( value | 0x80 ) );
+
+	out.push ( static_cast < uint8_t > ( value ) );
+
+}
+
+void code::coff_push_signed ( stock::list < uint8_t >& out, int64_t value ) {
+
+	for ( ; value < -64 || value > 63; value >>= 7 )
+		out.push ( static_cast < uint8_t > ( value | 0x80 ) );
+
+	out.push ( static_cast < uint8_t > ( value & 0x7F ) );
+
+}
+
 void code::coff_push_zeros ( stock::list < uint8_t >& out, int64_t count ) {
 
 	for ( int64_t i = 0; i < count; i++ )

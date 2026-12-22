@@ -5,7 +5,6 @@
 
 #define DWARF_PRODUCER "Lathe"
 #define DWARF_VERSION 5
-#define DWARF_FRAME_VERSION 4
 #define DWARF_COMPILE_UNIT 1
 #define DWARF_CPP_14 0x21
 
@@ -80,7 +79,6 @@
 #define DWARF_FROM_STACK 0x77
 
 #define DWARF_RANGES_HEADER 12
-#define DWARF_RANGES_HEADER 12
 #define DWARF_RANGE_END 0
 #define DWARF_RANGE_OF 7
 
@@ -96,18 +94,6 @@
 #define DWARF_LINE_FIRST_SHORT 13
 #define DWARF_LINE_PATH 1
 #define DWARF_LINE_FOLDER 2
-
-#define DWARF_FRAME_UNIT 0xFFFFFFFFu
-#define DWARF_FRAME_ADVANCE 0x40
-#define DWARF_FRAME_SAVED 0x80
-#define DWARF_FRAME_RESTORED 0xC0
-#define DWARF_FRAME_ADVANCE_FAR 0x04
-#define DWARF_FRAME_REMEMBER 0x0A
-#define DWARF_FRAME_RECALL 0x0B
-#define DWARF_FRAME_START 0x0C
-#define DWARF_FRAME_DEPTH 0x0E
-#define DWARF_STACK_REGISTER 7
-#define DWARF_RETURN_REGISTER 16
 
 namespace code {
 
@@ -145,8 +131,6 @@ namespace code {
 		int32_t shapes = 0;
 		int32_t lines = 0;
 		int32_t ranges = 0;
-		int32_t frames = 0;
-		int32_t frame_symbol = -1;
 		stock::list < stock::text > known;
 		stock::list < uint8_t > shape;
 		stock::list < uint8_t > values;
@@ -164,10 +148,6 @@ namespace code {
 	void dwarf_write ( const unit_facts& facts, const generated_unit& code, const ir_module& module, const stock::list < int32_t >& placed, coff_object& out );
 
 	int32_t dwarf_section ( coff_object& out, const char* name );
-
-	void dwarf_natural ( stock::list < uint8_t >& out, uint64_t value );
-
-	void dwarf_signed ( stock::list < uint8_t >& out, int64_t value );
 
 	void dwarf_text ( stock::list < uint8_t >& out, const char* letters );
 
@@ -228,11 +208,5 @@ namespace code {
 	void dwarf_line_steps ( dwarf_writing& w, const fact_function& one, coff_section& out );
 
 	void dwarf_ranges ( dwarf_writing& w );
-
-	void dwarf_frames ( dwarf_writing& w );
-
-	void dwarf_frame ( dwarf_writing& w, const generated_function& one );
-
-	int32_t dwarf_register ( int32_t reg );
 
 }

@@ -198,6 +198,7 @@ bool code::assemble_prologue ( encode_output& out, const assemble_frame& frame, 
 		codes.push ( static_cast < uint8_t > ( out.bytes.count ( ) ) );
 		codes.push ( ASSEMBLE_SET_FRAME );
 		codes.push ( 0 );
+		out.moves.push ( { out.bytes.count ( ), frame_move::BASED, MACHINE_RBP } );
 
 	}
 

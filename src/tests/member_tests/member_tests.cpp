@@ -33,7 +33,7 @@ void tests::bitfields_hold_their_bits ( check& report ) {
 
 }
 
-void tests::bitfields_share_units_by_the_windows_rules ( check& report ) {
+void tests::bitfields_share_units_by_the_rules_of_the_system ( check& report ) {
 
 	language_runs ( R"(
 		struct a1 { int a : 3; char b : 2; int c : 4; };
@@ -48,19 +48,26 @@ void tests::bitfields_share_units_by_the_windows_rules ( check& report ) {
 		#pragma pack ( push, 1 )
 		struct a10 { char a; int b : 5; long long c : 60; };
 		#pragma pack ( pop )
-		static_assert ( sizeof ( a1 ) == 12 && sizeof ( a2 ) == 8 && sizeof ( a3 ) == 8 && sizeof ( a4 ) == 8 && alignof ( a4 ) == 4 );
-		static_assert ( sizeof ( a5 ) == 1 && sizeof ( a6 ) == 4 && sizeof ( a7 ) == 16 && sizeof ( a8 ) == 8 && sizeof ( a9 ) == 8 && sizeof ( a10 ) == 13 );
+		#ifdef _WIN32
+		constexpr int sizes [ 11 ] = { 12, 8, 8, 8, 4, 1, 4, 16, 8, 8, 13 };
+		constexpr int late = 4;
+		#else
+		constexpr int sizes [ 11 ] = { 4, 8, 8, 5, 1, 1, 4, 8, 8, 4, 10 };
+		constexpr int late = 1;
+		#endif
+		static_assert ( sizeof ( a1 ) == sizes [ 0 ] && sizeof ( a2 ) == sizes [ 1 ] && sizeof ( a3 ) == sizes [ 2 ] && sizeof ( a4 ) == sizes [ 3 ] && alignof ( a4 ) == sizes [ 4 ] );
+		static_assert ( sizeof ( a5 ) == sizes [ 5 ] && sizeof ( a6 ) == sizes [ 6 ] && sizeof ( a7 ) == sizes [ 7 ] && sizeof ( a8 ) == sizes [ 8 ] && sizeof ( a9 ) == sizes [ 9 ] && sizeof ( a10 ) == sizes [ 10 ] );
 		int bits ( const void* from, int at ) { return static_cast < const unsigned char* > ( from ) [ at ]; }
 		int failed ( ) {
 			a9 nine { 1, 3 };
 			a4 four { 3, 1 };
 			a8 eight;
 			eight.b = 0x1234567890ll;
-			if ( bits ( &nine, 0 ) != 1 || ( bits ( &nine, 4 ) & 0x60 ) != 0x60 ) return 1;
+			if ( bits ( &nine, 0 ) != 1 || ( bits ( &nine, late ) & 0x60 ) != 0x60 ) return 1;
 			if ( ( bits ( &four, 0 ) & 7 ) != 3 || ( bits ( &four, 4 ) & 3 ) != 1 ) return 2;
 			return eight.a == 0 && bits ( &eight, 4 ) == 0x12 ? 0 : 3;
 		}
-	)", "[class.bit] units shared, closed and aligned the way Windows lays them out", report );
+	)", "[class.bit] units shared, closed and aligned the way the system lays them out", report );
 
 }
 
@@ -296,7 +303,7 @@ void tests::references_bind_in_calls_and_returns ( check& report ) {
 void tests::member_tests ( suite& into ) {
 
 	into.add ( "bitfields_hold_their_bits", bitfields_hold_their_bits );
-	into.add ( "bitfields_share_units_by_the_windows_rules", bitfields_share_units_by_the_windows_rules );
+	into.add ( "bitfields_share_units_by_the_rules_of_the_system", bitfields_share_units_by_the_rules_of_the_system );
 	into.add ( "bitfields_convert_and_compare_as_values", bitfields_convert_and_compare_as_values );
 	into.add ( "nameless_members_reach_their_fields", nameless_members_reach_their_fields );
 	into.add ( "constructors_name_bases_and_nameless_members", constructors_name_bases_and_nameless_members );

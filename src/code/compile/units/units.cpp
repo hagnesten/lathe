@@ -3,6 +3,7 @@
 #include "code/compile/back/generate/generate.h"
 #include "code/compile/debug/codeview/codeview.h"
 #include "code/compile/debug/dwarf/dwarf.h"
+#include "code/compile/debug/frames/frames.h"
 #include "code/compile/link/objects/objects.h"
 #include "stock/memory/allocator/allocator.h"
 
@@ -24,6 +25,9 @@ bool code::units_finish ( translation& t, const char* source, const unit_setting
 	stock::list < int32_t > placed;
 
 	objects_from_unit ( t.module, made, source, out, placed );
+
+	if ( t.module.system == os::system_kind::LINUX )
+		frames_load ( made, placed, out );
 
 	if ( t.module.debug ) {
 

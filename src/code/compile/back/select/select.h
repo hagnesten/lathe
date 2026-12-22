@@ -71,6 +71,8 @@ namespace code {
 
 	void select_phis ( select_state& s );
 
+	void select_landings ( select_state& s );
+
 	bool select_is_compare_folded ( select_state& s, int32_t branch_value );
 
 	uint8_t select_condition ( ir_op op );

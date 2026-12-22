@@ -10,6 +10,8 @@ namespace code {
 
 	int32_t pads_chain ( emission& here );
 
+	bool pads_catching ( const emission& here, int32_t step );
+
 	int32_t pads_land ( translation& t, int32_t step );
 
 	void pads_guard ( translation& t, int32_t called );
@@ -23,5 +25,7 @@ namespace code {
 	void pads_enter ( translation& t, int32_t block );
 
 	void pads_finish ( translation& t );
+
+	void pads_end ( translation& t );
 
 }

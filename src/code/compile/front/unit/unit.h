@@ -93,7 +93,8 @@ namespace code {
 		ELEMENTS,
 		MEMORY,
 		GUARD,
-		CAUGHT
+		CAUGHT,
+		UNTHROWN
 
 	};
 

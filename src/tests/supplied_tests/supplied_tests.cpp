@@ -93,7 +93,11 @@ void tests::padding_is_zeroed ( check& report ) {
 			whole x; unsigned char* at = reinterpret_cast < unsigned char* > ( &x );
 			for ( unsigned i = 0; i < sizeof ( x ); i++ ) at [ i ] = 0xFF;
 			__builtin_zero_non_value_bits ( &x );
+			#ifdef _WIN32
 			const unsigned char wanted [ 32 ] = { 255, 0, 0, 0, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 255, 31, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255 };
+			#else
+			const unsigned char wanted [ 32 ] = { 255, 0, 0, 0, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 255, 31, 255, 0, 0, 0, 0, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255 };
+			#endif
 			for ( unsigned i = 0; i < sizeof ( x ); i++ ) if ( at [ i ] != wanted [ i ] ) return 1 + i;
 			return sizeof ( x ) == 32 ? 0 : 100;
 		}

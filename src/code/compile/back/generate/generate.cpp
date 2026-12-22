@@ -4,6 +4,7 @@
 #include "code/compile/middle/optimize/optimize.h"
 #include "code/compile/back/select/select.h"
 #include "code/compile/back/allocate/allocate.h"
+#include "code/compile/back/landings/landings.h"
 
 int32_t code::generate_cookie ( ir_module& module ) {
 
@@ -95,7 +96,10 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 	if ( !assemble_function ( machine, cookie_symbol, out.code, why ) )
 		return false;
 
-	assemble_handler ( from, out.code );
+	if ( module.system == os::system_kind::WINDOWS )
+		assemble_handler ( from, out.code );
+	else if ( from.handler >= 0 && !out.code.landing.empty ( ) )
+		landings_write ( from, out.code );
 
 	return true;
 
@@ -144,6 +148,8 @@ bool code::generate_unit ( ir_module& module, generated_unit& out, stock::writer
 			return false;
 
 		}
+
+		generate_reach ( made.code.handler, reached, seen );
 
 		for ( const assembled_relocation& moved : made.code.unwind_relocations )
 			generate_reach ( moved.symbol, reached, seen );

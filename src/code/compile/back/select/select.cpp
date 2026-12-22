@@ -1509,6 +1509,45 @@ void code::select_phis ( select_state& s ) {
 
 }
 
+void code::select_landings ( select_state& s ) {
+
+	stock::list < int32_t > targets;
+	int32_t blocks = s.into->blocks.count ( );
+
+	for ( int32_t b = 0; b < blocks; b++ ) {
+
+		for ( machine_instruction& one : s.into->blocks [ b ].code ) {
+
+			if ( one.op != machine_op::CALL || one.unwind < 0 )
+				continue;
+
+			int32_t known = targets.find ( one.unwind );
+
+			if ( known < 0 ) {
+
+				known = targets.count ( );
+				targets.push ( one.unwind );
+
+			}
+
+			one.unwind = blocks + known;
+
+		}
+
+	}
+
+	for ( int32_t target : targets ) {
+
+		s.current = s.into->blocks.count ( );
+		s.into->blocks.emplace ( );
+		select_emit ( s, machine_op::MOV, 8, machine_slot_memory ( s.into->exception_slot, 0, 8 ), machine_register ( MACHINE_RAX, 8 ) );
+		select_emit ( s, machine_op::MOV, 4, machine_slot_memory ( s.into->exception_slot, 8, 4 ), machine_register ( MACHINE_RDX, 4 ) );
+		select_emit ( s, machine_op::JMP, 8, machine_operand ( ), machine_operand ( ) ).target = target;
+
+	}
+
+}
+
 void code::select_arguments ( select_state& s ) {
 
 	const ir_function& from = *s.from;
@@ -1708,6 +1747,9 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 	}
 
 	select_phis ( s );
+
+	if ( module.system == os::system_kind::LINUX )
+		select_landings ( s );
 
 	for ( const machine_block& block : out.blocks ) {
 

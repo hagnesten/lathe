@@ -333,14 +333,6 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 	}
 
-	if ( out.exceptions && out.system == os::system_kind::LINUX ) {
-
-		why.add ( "-fexceptions is only for " COMMAND_TARGET " yet" );
-
-		return false;
-
-	}
-
 	if ( out.sources.empty ( ) && out.objects.empty ( ) ) {
 
 		why.add ( "no input files" );

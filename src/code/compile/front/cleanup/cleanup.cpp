@@ -1,5 +1,6 @@
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/system_layout/images/images.h"
 #include "code/compile/front/system_layout/shared/shared.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/calls/calls.h"
@@ -365,6 +366,7 @@ void code::cleanup_run ( translation& t, const cleanup_entry& one, int32_t landi
 		case cleanup_kind::ELEMENTS: dynamic_destroy_each ( t, one.address, one.type, lower_load ( t, ir_type::I64, one.extra ), place ); break;
 		case cleanup_kind::MEMORY: dynamic_give_back ( t, t.emissions [ t.emit ].releases [ one.extra ], place ); break;
 		case cleanup_kind::GUARD: statics_let_guard ( t, one.address ); break;
+		case cleanup_kind::UNTHROWN: lower_call ( t, ir_type::NONE, -1, images_outside ( t, SUPPORT_FREE, ir_symbol_kind::FUNCTION ), &one.address, 1 ); break;
 		case cleanup_kind::CAUGHT: support_call ( t, SUPPORT_CATCH_END, one.address, landing >= 0 ? landing : lower_constant ( t, ir_type::I64, 0 ) ); break;
 
 	}
@@ -428,7 +430,7 @@ void code::cleanup_unwind_list ( translation& t, const stock::list < cleanup_ent
 
 		cleanup_run ( t, live [ i ], -1, place );
 
-		if ( live [ i ].kind == cleanup_kind::CAUGHT )
+		if ( live [ i ].kind == cleanup_kind::CAUGHT && t.module.system == os::system_kind::WINDOWS )
 			cleanup_lift_stack ( t, live, i );
 
 	}

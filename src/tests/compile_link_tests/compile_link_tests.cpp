@@ -2,6 +2,7 @@
 #include "code/compile/units/units.h"
 #include "code/compile/link/archives/archives.h"
 #include "code/compile/link/objects/objects.h"
+#include "code/compile/runtime/runtime.h"
 #include "code/compile/start/start.h"
 #include "code/compile/link/inspect/inspect.h"
 #include "code/compile/link/image/image.h"
@@ -450,6 +451,7 @@ void tests::link_runs ( check& report, const stock::list < code::coff_object >& 
 	code::link_options options;
 	code::problems problems;
 	code::coff_object start;
+	code::coff_object runtime;
 	stock::list < uint8_t > image;
 	stock::text root;
 
@@ -457,7 +459,7 @@ void tests::link_runs ( check& report, const stock::list < code::coff_object >& 
 	options.kind = code::link_kind::EXECUTABLE;
 	options.output = stock::text ( name );
 
-	if ( !report.expect ( code::start_make ( options, start, problems ), link_problems_text ( problems ).get ( ) ) || !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
+	if ( !report.expect ( code::start_make ( options, start, problems ) && code::runtime_make ( options, runtime, problems ), link_problems_text ( problems ).get ( ) ) || !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
 		return;
 
 	if ( !report.expect ( os::folder_temp_make ( "lathe-link", root ) == os::file_error::NONE, "a temporary folder" ) )
@@ -588,7 +590,7 @@ bool tests::link_compile_with_clang ( const code::toolset& tools, const stock::t
 	stock::text source_path = stock::path_join ( root, "made.cpp" );
 	os::process clang;
 	os::spawn_settings settings;
-	const char* arguments [ 10 ] = { system == os::system_kind::LINUX ? "--target=x86_64-linux-gnu" : "--target=x86_64-pc-windows-msvc", "-c", "-O2", "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-stack-protector", "-nostdinc", "-o" };
+	const char* arguments [ 10 ] = { system == os::system_kind::LINUX ? "--target=x86_64-linux-gnu" : "--target=x86_64-pc-windows-msvc", "-c", "-O2", "-std=c++20", "-ffreestanding", "-fno-exceptions", system == os::system_kind::LINUX ? "-frtti" : "-fno-rtti", "-fno-stack-protector", "-nostdinc", "-o" };
 
 	object_path = stock::path_join ( root, "made.obj" );
 	os::file_replace ( source_path, letters, stock::length ( letters ) );

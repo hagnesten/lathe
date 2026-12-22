@@ -248,6 +248,9 @@ bool code::link_add_object ( link_state& s, coff_object&& object, const stock::t
 		if ( ( one.flags & COFF_LINK_INFO ) && one.name == ".drectve" )
 			link_directives ( s, stock::text ( reinterpret_cast < const char* > ( one.bytes.data ( ) ), one.bytes.count ( ) ) );
 
+		if ( one.name == COFF_FRAMES )
+			made->kept [ k ] = 0;
+
 	}
 
 	link_comdats ( s, index );

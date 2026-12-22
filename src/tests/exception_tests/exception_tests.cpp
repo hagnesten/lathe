@@ -2,15 +2,29 @@
 #include "tests/compile_front_tests/compile_front_tests.h"
 #include "tests/compile_link_tests/compile_link_tests.h"
 #include "tests/files_tests/files_tests.h"
+#include "tests/linux_object_tests/linux_object_tests.h"
 #include "code/compile/command/command.h"
 #include "code/compile/units/units.h"
 #include "os/files/files/files.h"
 #include "os/process/library/library.h"
+#include "os/process/spawn/spawn.h"
 #include "stock/memory/bytes/bytes.h"
 
-const char tests::exceptions_head [ ] = R"(
+const char tests::exceptions_shared [ ] = R"(
+	char said [ 2000 ]; int length;
+	unsigned long long kept [ 9 ];
+
+	void say ( char one ) { said [ length++ ] = one; }
+	void say ( const char* text ) { while ( *text ) say ( *text++ ); }
+	void say ( int value ) { if ( value < 0 ) { say ( '-' ); value = -value; } if ( value > 9 ) say ( value / 10 ); say ( ( char ) ( '0' + value % 10 ) ); }
+	struct noted { int id; noted ( int i ) : id ( i ) { say ( '+' ); say ( id ); } noted ( const noted& o ) : id ( o.id ) { say ( 'c' ); say ( id ); } ~noted ( ) { say ( '-' ); say ( id ); } };
+
+	void act ( );
+)";
+
+const char tests::exceptions_windows [ ] = R"(
 	typedef unsigned long long size_t;
-	void* runtime [ 15 ]; char said [ 2000 ]; int length;
+	void* runtime [ 15 ];
 
 	extern "C" void _CxxThrowException ( void* object, void* info ) { ( ( void ( * ) ( void*, void* ) ) runtime [ 0 ] ) ( object, info ); }
 	extern "C" void RtlUnwindEx ( void* a, void* b, void* c, void* d, void* e, void* f ) { ( ( void ( * ) ( void*, void*, void*, void*, void*, void* ) ) runtime [ 1 ] ) ( a, b, c, d, e, f ); }
@@ -27,75 +41,124 @@ const char tests::exceptions_head [ ] = R"(
 	void* operator new ( size_t size ) { return ( ( void* ( * ) ( size_t ) ) runtime [ 12 ] ) ( size ); }
 	void operator delete ( void* at ) noexcept { ( ( void ( * ) ( void* ) noexcept ) runtime [ 13 ] ) ( at ); }
 
-	void say ( char one ) { said [ length++ ] = one; }
-	void say ( const char* text ) { while ( *text ) say ( *text++ ); }
-	void say ( int value ) { if ( value < 0 ) { say ( '-' ); value = -value; } if ( value > 9 ) say ( value / 10 ); say ( ( char ) ( '0' + value % 10 ) ); }
-	struct noted { int id; noted ( int i ) : id ( i ) { say ( '+' ); say ( id ); } noted ( const noted& o ) : id ( o.id ) { say ( 'c' ); say ( id ); } ~noted ( ) { say ( '-' ); say ( id ); } };
-
-	unsigned long long kept [ 9 ];
 	__attribute__ ( ( naked ) ) int remember ( unsigned long long* at ) { asm ( "movq %rbx, (%rcx); movq %rbp, 8(%rcx); movq %rsi, 16(%rcx); movq %rdi, 24(%rcx); movq %r12, 32(%rcx); movq %r13, 40(%rcx); movq %r14, 48(%rcx); movq %r15, 56(%rcx); movq %rsp, 64(%rcx); movl $0, %eax; ret" ); }
 	__attribute__ ( ( naked ) ) void go_back ( unsigned long long* at ) { asm ( "movq (%rcx), %rbx; movq 8(%rcx), %rbp; movq 16(%rcx), %rsi; movq 24(%rcx), %rdi; movq 32(%rcx), %r12; movq 40(%rcx), %r13; movq 48(%rcx), %r14; movq 56(%rcx), %r15; movq 64(%rcx), %rsp; movl $1, %eax; ret" ); }
 	extern "C" void __std_terminate ( ) noexcept { say ( " ended" ); *__processing_throw ( ) = 0; *__current_exception ( ) = nullptr; go_back ( kept ); }
 
-	void act ( );
 	extern "C" __declspec ( dllexport ) const char* run ( void* const* given ) { for ( int i = 0; i < 15; i++ ) runtime [ i ] = given [ i ]; act ( ); said [ length ] = 0; return said; }
+)";
+
+const char tests::exceptions_linux [ ] = R"(
+	typedef unsigned long size_t;
+	extern "C" long write ( int file, const void* from, size_t size );
+	namespace std { int uncaught_exceptions ( ) noexcept; void ( *set_terminate ( void ( *run ) ( ) ) noexcept ) ( ); }
+	int uncaught ( ) { return std::uncaught_exceptions ( ); }
+
+	__attribute__ ( ( naked ) ) int remember ( unsigned long long* at ) { asm ( "movq %rbx, (%rdi); movq %rbp, 8(%rdi); movq %r12, 16(%rdi); movq %r13, 24(%rdi); movq %r14, 32(%rdi); movq %r15, 40(%rdi); movq %rsp, 48(%rdi); movq (%rsp), %rax; movq %rax, 56(%rdi); movl $0, %eax; ret" ); }
+	__attribute__ ( ( naked ) ) void go_back ( unsigned long long* at ) { asm ( "movq (%rdi), %rbx; movq 8(%rdi), %rbp; movq 16(%rdi), %r12; movq 24(%rdi), %r13; movq 32(%rdi), %r14; movq 40(%rdi), %r15; movq 48(%rdi), %rsp; movq 56(%rdi), %rax; movq %rax, (%rsp); movl $1, %eax; ret" ); }
+	void ended ( ) { say ( " ended" ); go_back ( kept ); }
+
+	int main ( ) { std::set_terminate ( ended ); act ( ); return write ( 1, said, length ) == length ? 0 : 1; }
 )";
 
 void tests::exceptions_check ( const char* letters, const char* wanted, int32_t level, const char* clause, check& report ) {
 
-	const char* names [ EXCEPTION_RUNTIME ] = { "_CxxThrowException", "RtlUnwindEx", "__current_exception", "__current_exception_context", "__processing_throw", "_CreateFrameInfo", "_FindAndUnlinkFrame", "_IsExceptionObjectToBeDestroyed", "__DestructExceptionObject", "__RTDynamicCast", "__RTtypeid", "__uncaught_exceptions", "malloc", "free", "strlen" };
-	void* runtime = os::library_open ( "ucrtbase.dll" );
-	void* system = os::library_open ( "ntdll.dll" );
-	void* given [ EXCEPTION_RUNTIME ] = { };
+	bool windows = os::system_now ( ) == os::system_kind::WINDOWS;
+	code::toolset tools;
 	code::command_options options;
 	stock::writer printed;
 	stock::writer whole;
 	stock::text folder;
 
-	for ( int32_t i = 0; runtime && system && i < EXCEPTION_RUNTIME; i++ )
-		given [ i ] = os::library_find ( i == 1 ? system : runtime, names [ i ] );
+	if ( !windows && !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
+
+		report.skip ( "this needs clang to link with the C++ library" );
+		return;
+
+	}
 
 	if ( !files_scratch ( report, folder ) )
 		return;
 
 	stock::text source = files_in ( folder, "thrown.cpp" );
 
-	whole.add ( exceptions_head ).add ( letters );
+	whole.add ( exceptions_shared ).add ( windows ? exceptions_windows : exceptions_linux ).add ( letters );
 	os::file_save ( source, whole.get ( ), whole.size ( ) );
 	options.sources.push ( source );
-	options.output = files_in ( folder, "thrown.dll" );
-	options.system = os::system_kind::WINDOWS;
-	options.dll = true;
+	options.output = files_in ( folder, windows ? "thrown.dll" : "thrown.o" );
+	options.system = os::system_now ( );
+	options.dll = windows;
+	options.compile_only = !windows;
 	options.exceptions = true;
 	options.level = level;
 	options.debug = level == 0;
 
 	bool built = report.expect ( code::command_run ( options, printed ) == 0, printed.get ( ) );
-	void* made = built ? os::library_open ( options.output.get ( ) ) : nullptr;
 
-	if ( built && report.expect ( made != nullptr, "the library loads" ) ) {
+	if ( built && !windows ) {
 
-		const char* ( *run ) ( void* const* ) = reinterpret_cast < const char* ( * ) ( void* const* ) > ( os::library_find ( made, "run" ) );
+		stock::text program = files_in ( folder, "thrown" );
+		os::process child;
+		os::spawn_settings settings;
 
-		report.same ( run ( given ), wanted, clause );
-		os::library_close ( made );
+		settings.program = program;
+
+		if ( exceptions_link ( tools, options.output, "", program, report ) && report.expect ( child.start ( settings ) && child.wait ( 30000000000ll ) && child.exit_code ( ) == 0, "the program runs and ends" ) )
+			report.same ( child.output_text ( ).get ( ), wanted, clause );
 
 	}
 
-	os::library_close ( system );
-	os::library_close ( runtime );
+	if ( built && windows ) {
+
+		void* runtime = os::library_open ( "ucrtbase.dll" );
+		void* system = os::library_open ( "ntdll.dll" );
+		void* made = os::library_open ( options.output.get ( ) );
+		const char* names [ EXCEPTION_RUNTIME ] = { "_CxxThrowException", "RtlUnwindEx", "__current_exception", "__current_exception_context", "__processing_throw", "_CreateFrameInfo", "_FindAndUnlinkFrame", "_IsExceptionObjectToBeDestroyed", "__DestructExceptionObject", "__RTDynamicCast", "__RTtypeid", "__uncaught_exceptions", "malloc", "free", "strlen" };
+		void* given [ EXCEPTION_RUNTIME ] = { };
+
+		for ( int32_t i = 0; runtime && system && i < EXCEPTION_RUNTIME; i++ )
+			given [ i ] = os::library_find ( i == 1 ? system : runtime, names [ i ] );
+
+		if ( report.expect ( made != nullptr, "the library loads" ) ) {
+
+			const char* ( *run ) ( void* const* ) = reinterpret_cast < const char* ( * ) ( void* const* ) > ( os::library_find ( made, "run" ) );
+
+			report.same ( run ( given ), wanted, clause );
+			os::library_close ( made );
+
+		}
+
+		os::library_close ( system );
+		os::library_close ( runtime );
+
+	}
+
 	files_clean ( report, folder );
 
 }
 
+bool tests::exceptions_link ( const code::toolset& tools, const stock::text& object, const stock::text& source, const stock::text& program, check& report ) {
+
+	os::process clang;
+	os::spawn_settings settings;
+
+	settings.program = tools.clang;
+	settings.arguments.push ( stock::text ( "-O2" ) );
+	settings.arguments.push ( stock::text ( "-std=c++20" ) );
+
+	if ( !source.empty ( ) )
+		settings.arguments.push ( source );
+
+	settings.arguments.push ( object );
+	settings.arguments.push ( stock::text ( "-lstdc++" ) );
+	settings.arguments.push ( stock::text ( "-o" ) );
+	settings.arguments.push ( program );
+
+	return report.expect ( clang.start ( settings ) && clang.wait ( 120000000000ll ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) );
+
+}
+
 void tests::exceptions_run ( const char* letters, const char* wanted, const char* clause, check& report ) {
-
-	if ( os::system_now ( ) != os::system_kind::WINDOWS ) {
-
-		report.skip ( "exceptions are only for Windows yet" );
-		return;
-
-	}
 
 	exceptions_check ( letters, wanted, 0, clause, report );
 	exceptions_check ( letters, wanted, 2, clause, report );
@@ -133,10 +196,10 @@ void tests::exceptions_destroy_what_was_built ( check& report ) {
 		void act ( ) {
 			at ( 1, [ ] { top t; } ); at ( 2, [ ] { top t; } ); at ( 5, [ ] { top t; } ); at ( 7, [ ] { top t; } ); at ( 8, [ ] { top t; } ); at ( 0, [ ] { top t ( 1 ); } );
 			at ( 2, [ ] { part list [ ] = { 1, 2, 3 }; } ); at ( 3, [ ] { part list [ 2 ] = { 1, 2 }; part copy ( list [ 0 ] ); } );
-			at ( 2, [ ] { sum ( 1, 2 ); } ); at ( 0, [ ] { say ( sum ( 1, 2 ) ); } ); at ( 3, [ ] { part a ( 1 ), b ( 2 ); auto held = [ a, b ] { }; } );
+			at ( 2, [ ] { sum ( 1, 2 ); } ); at ( 3, [ ] { part a ( 1 ); sum ( a, 2 ); } ); at ( 0, [ ] { int made = sum ( 1, 2 ); say ( made ); } ); at ( 3, [ ] { part a ( 1 ), b ( 2 ); auto held = [ a, b ] { }; } );
 			at ( 0, [ ] { noted a ( 1 ); { noted b ( 2 ); } noted c ( 3 ); throw 4; } );
 		}
-	)", "+1-1 got1\n+1+2-2-1 got2\n+1+2+3+4+5-5-4-3-2-1 got5\n+1+2+3+4+5+6-6-5-4-3-2-1 got100\n+1+2+3+4+5+6-6-5-4-3-2-1 done\n+1+2+3+4+5+6-6-5-4-3-2-1 got200\n+1+2-2-1 got2\n+1+2c1-1-2-1 got91\n+1+2-2-1 got2\n+1+2-2-13 done\n+1+2c1-1-2-1 got91\n+1+2-2+3-3-1 got4\n", "[except.ctor] what was built is destroyed in reverse, and a part that threw is not", report );
+	)", "+1-1 got1\n+1+2-2-1 got2\n+1+2+3+4+5-5-4-3-2-1 got5\n+1+2+3+4+5+6-6-5-4-3-2-1 got100\n+1+2+3+4+5+6-6-5-4-3-2-1 done\n+1+2+3+4+5+6-6-5-4-3-2-1 got200\n+1+2-2-1 got2\n+1+2c1-1-2-1 got91\n+1+2-2-1 got2\n+1c1+2-2-1-1 got2\n+1+2-2-13 done\n+1+2c1-1-2-1 got91\n+1+2-2+3-3-1 got4\n", "[except.ctor] what was built is destroyed in reverse, and a part that threw is not", report );
 
 }
 
@@ -232,7 +295,7 @@ void tests::exceptions_stop_at_noexcept ( check& report ) {
 		void inner ( ) { noted a ( 1 ); throw 1; } void wall ( ) noexcept { inner ( ); } void fine ( ) noexcept { try { inner ( ); } catch ( int ) { say ( " kept" ); } } struct bad { ~bad ( ) { throw 2; } }; struct loud { ~loud ( ) noexcept ( false ) { throw 3; } };
 		template < class F > void end ( F run ) { if ( remember ( kept ) == 0 ) { try { run ( ); } catch ( ... ) { say ( "wrong" ); } } say ( '\n' ); }
 		void act ( ) { fine ( ); say ( '\n' ); end ( [ ] { wall ( ); } ); end ( [ ] { bad b; } ); end ( [ ] { loud l; throw 4; } ); try { loud l; } catch ( int e ) { say ( e ); } }
-	)", "+1-1 kept\n+1 ended\n ended\n ended\n3", "[except.terminate] an exception that would leave a noexcept function or a destructor run by another exception ends the program", report );
+	)", os::system_now ( ) == os::system_kind::WINDOWS ? "+1-1 kept\n+1 ended\n ended\n ended\n3" : "+1-1 kept\n+1-1 ended\n ended\n ended\n3", "[except.terminate] an exception that would leave a noexcept function or a destructor run by another exception ends the program", report );
 
 }
 
@@ -247,6 +310,82 @@ void tests::exceptions_report_failed_casts ( check& report ) {
 			try { ( void ) typeid ( *none ); say ( "wrong" ); } catch ( std::bad_cast& ) { say ( "wrong" ); } catch ( std::exception& ) { say ( "typeid" ); }
 		}
 	)", "3 +1-1 cast typeid", "[expr.dynamic.cast] a reference that cannot be cast throws std::bad_cast, and typeid of a null pointer std::bad_typeid", report );
+
+}
+
+void tests::exceptions_cross_between_compilers ( check& report ) {
+
+	code::toolset tools;
+	stock::text folder;
+
+	if ( os::system_now ( ) != os::system_kind::LINUX || !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
+
+		report.skip ( "this needs Linux with clang" );
+		return;
+
+	}
+
+	const char* classes = R"(
+		struct root { int r = 1; virtual ~root ( ); };
+		struct leaf : root { int l = 20; };
+		struct counts { int* at; ~counts ( ) { ++*at; } };
+		void raise ( int how, int* ended );
+		int take ( int how, int* ended );
+	)";
+	const char* const halves [ 2 ] = {
+		R"(
+		root::~root ( ) { }
+		void raise ( int how, int* ended ) {
+			counts one { ended };
+			switch ( how ) { case 0: throw 5; case 1: throw leaf ( ); case 2: throw static_cast < leaf* > ( nullptr ); case 3: throw; }
+		}
+		)",
+		R"(
+		int take ( int how, int* ended ) {
+			counts one { ended };
+			try { counts two { ended }; raise ( how, ended ); }
+			catch ( int n ) { return n; } catch ( root& r ) { return r.r + static_cast < leaf& > ( r ).l; } catch ( root* p ) { return p ? 1 : 30; }
+			return 40;
+		}
+		)"
+	};
+	const char* check_all = R"(
+		int main ( ) {
+			int ended = 0;
+			int sum = take ( 0, &ended ) + take ( 1, &ended ) + take ( 2, &ended ) + take ( 4, &ended );
+			try { throw 7; } catch ( int ) { sum += take ( 3, &ended ); }
+			return sum == 5 + 21 + 30 + 40 + 7 && ended == 15 ? 74 : 1;
+		}
+	)";
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	for ( int32_t round = 0; round < 2; round++ ) {
+
+		code::command_options options;
+		stock::text source = files_in ( folder, "ours.cpp" );
+		stock::text other = files_in ( folder, "theirs.cpp" );
+		stock::text program = files_in ( folder, "crossed" );
+		stock::writer ours;
+		stock::writer theirs;
+		stock::writer printed;
+
+		ours.add ( classes ).add ( halves [ round ] );
+		theirs.add ( classes ).add ( halves [ 1 - round ] ).add ( check_all );
+		os::file_save ( source, ours.get ( ), ours.size ( ) );
+		os::file_save ( other, theirs.get ( ), theirs.size ( ) );
+		options.sources.push ( source );
+		options.output = files_in ( folder, "ours.o" );
+		options.compile_only = true;
+		options.exceptions = true;
+
+		if ( report.expect ( code::command_run ( options, printed ) == 0, printed.get ( ) ) && exceptions_link ( tools, options.output, other, program, report ) )
+			linux_object_run ( program, 74, report );
+
+	}
+
+	files_clean ( report, folder );
 
 }
 
@@ -305,6 +444,7 @@ void tests::exception_tests ( suite& into ) {
 	into.add ( "exceptions_keep_registers_and_stack", exceptions_keep_registers_and_stack );
 	into.add ( "exceptions_stop_at_noexcept", exceptions_stop_at_noexcept );
 	into.add ( "exceptions_report_failed_casts", exceptions_report_failed_casts );
+	into.add ( "exceptions_cross_between_compilers", exceptions_cross_between_compilers );
 	into.add ( "exceptions_name_what_may_throw", exceptions_name_what_may_throw );
 	into.add ( "exceptions_are_refused_with_reasons", exceptions_are_refused_with_reasons );
 

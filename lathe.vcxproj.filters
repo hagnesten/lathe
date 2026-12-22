@@ -205,6 +205,9 @@
     <Filter Include="src\code\compile\back\generate">
       <UniqueIdentifier>{DD8D19B1-8D93-7623-398E-FC404761804A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\back\landings">
+      <UniqueIdentifier>{8B99D8A8-A810-7E19-19DC-D34619FAD998}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\back\listing">
       <UniqueIdentifier>{4EF4AB75-A901-FB90-748F-0C49F4ACE534}</UniqueIdentifier>
     </Filter>
@@ -228,6 +231,9 @@
     </Filter>
     <Filter Include="src\code\compile\debug\facts">
       <UniqueIdentifier>{6A527316-BA1C-425C-3467-57FA4F80F387}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\debug\frames">
+      <UniqueIdentifier>{E4105960-930D-54FF-F8C8-F8C97606E38C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front">
       <UniqueIdentifier>{6E89C7E8-9FB8-3AF7-06F2-F029F6006DFB}</UniqueIdentifier>
@@ -3553,6 +3559,9 @@
     <Filter Include="src\tests\lampshades_tests">
       <UniqueIdentifier>{A9507F9F-B137-DF30-2FD7-845DBE27A021}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\landing_tests">
+      <UniqueIdentifier>{885E4B4F-56A7-DFBF-8E73-DF2617814C7C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\language_tests">
       <UniqueIdentifier>{743EF7B2-AD1C-A819-6A85-A6C921B1EFB7}</UniqueIdentifier>
     </Filter>
@@ -5172,6 +5181,9 @@
     <ClCompile Include="src\code\compile\back\generate\generate.cpp">
       <Filter>src\code\compile\back\generate</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\back\landings\landings.cpp">
+      <Filter>src\code\compile\back\landings</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\back\listing\listing.cpp">
       <Filter>src\code\compile\back\listing</Filter>
     </ClCompile>
@@ -5192,6 +5204,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\debug\facts\facts.cpp">
       <Filter>src\code\compile\debug\facts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\debug\frames\frames.cpp">
+      <Filter>src\code\compile\debug\frames</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\abbreviated\abbreviated.cpp">
       <Filter>src\code\compile\front\abbreviated</Filter>
@@ -8037,6 +8052,9 @@
     <ClCompile Include="src\tests\lampshades_tests\lampshades_tests.cpp">
       <Filter>src\tests\lampshades_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\landing_tests\landing_tests.cpp">
+      <Filter>src\tests\landing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\language_tests\language_tests.cpp">
       <Filter>src\tests\language_tests</Filter>
     </ClCompile>
@@ -9575,6 +9593,9 @@
     <ClInclude Include="src\code\compile\back\generate\generate.h">
       <Filter>src\code\compile\back\generate</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\back\landings\landings.h">
+      <Filter>src\code\compile\back\landings</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\back\listing\listing.h">
       <Filter>src\code\compile\back\listing</Filter>
     </ClInclude>
@@ -9595,6 +9616,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\debug\facts\facts.h">
       <Filter>src\code\compile\debug\facts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\debug\frames\frames.h">
+      <Filter>src\code\compile\debug\frames</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\abbreviated\abbreviated.h">
       <Filter>src\code\compile\front\abbreviated</Filter>
@@ -12559,6 +12583,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\lampshades_tests\lampshades_tests.h">
       <Filter>src\tests\lampshades_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\landing_tests\landing_tests.h">
+      <Filter>src\tests\landing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\language_tests\language_tests.h">
       <Filter>src\tests\language_tests</Filter>

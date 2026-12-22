@@ -27,12 +27,15 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 	out.language = settings.language;
 	out.system = settings.system;
 	out.predefined = true;
+
 	if ( settings.exceptions ) {
 
-		out.opening = support_text;
+		out.opening = settings.system == os::system_kind::WINDOWS ? support_text : nullptr;
 		out.defines.push ( stock::text ( "__cpp_exceptions=199711L" ) );
 		out.defines.push ( stock::text ( "__EXCEPTIONS=1" ) );
-		out.defines.push ( stock::text ( "_CPPUNWIND=1" ) );
+
+		if ( settings.system == os::system_kind::WINDOWS )
+			out.defines.push ( stock::text ( "_CPPUNWIND=1" ) );
 
 	}
 

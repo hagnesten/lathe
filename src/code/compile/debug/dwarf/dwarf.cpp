@@ -1,27 +1,10 @@
 #include "code/compile/debug/dwarf/dwarf.h"
+#include "code/compile/debug/frames/frames.h"
 #include "code/compile/link/objects/objects.h"
 
 int32_t code::dwarf_section ( coff_object& out, const char* name ) {
 
 	return coff_add_section ( out, name, COFF_INITIALIZED | COFF_DISCARDABLE | COFF_READ, 1 );
-
-}
-
-void code::dwarf_natural ( stock::list < uint8_t >& out, uint64_t value ) {
-
-	for ( ; value >= 0x80; value >>= 7 )
-		out.push ( static_cast < uint8_t > ( value | 0x80 ) );
-
-	out.push ( static_cast < uint8_t > ( value ) );
-
-}
-
-void code::dwarf_signed ( stock::list < uint8_t >& out, int64_t value ) {
-
-	for ( ; value < -64 || value > 63; value >>= 7 )
-		out.push ( static_cast < uint8_t > ( value | 0x80 ) );
-
-	out.push ( static_cast < uint8_t > ( value & 0x7F ) );
 
 }
 
@@ -78,7 +61,7 @@ void code::dwarf_close ( dwarf_writing& w ) {
 
 	}
 
-	dwarf_natural ( out, static_cast < uint64_t > ( number ) + 1 );
+	coff_push_natural ( out, static_cast < uint64_t > ( number ) + 1 );
 
 	for ( const coff_relocation& one : w.moved )
 		dwarf_moved ( w.out->sections [ w.info - 1 ].relocations, static_cast < int32_t > ( one.offset ) + out.count ( ), one.symbol, one.kind );
@@ -122,7 +105,7 @@ void code::dwarf_name ( dwarf_writing& w, uint8_t attribute, const stock::text& 
 void code::dwarf_number ( dwarf_writing& w, uint8_t attribute, uint64_t value ) {
 
 	dwarf_part ( w, attribute, DWARF_FORM_NATURAL );
-	dwarf_natural ( w.values, value );
+	coff_push_natural ( w.values, value );
 
 }
 
@@ -164,7 +147,7 @@ void code::dwarf_span ( dwarf_writing& w, int32_t symbol, int32_t first, int32_t
 void code::dwarf_steps ( dwarf_writing& w, const stock::list < uint8_t >& steps ) {
 
 	dwarf_part ( w, DWARF_LOCATION, DWARF_FORM_STEPS );
-	dwarf_natural ( w.values, static_cast < uint64_t > ( steps.count ( ) ) );
+	coff_push_natural ( w.values, static_cast < uint64_t > ( steps.count ( ) ) );
 	w.values.add ( steps.data ( ), steps.count ( ) );
 
 }
@@ -188,7 +171,7 @@ void code::dwarf_members ( dwarf_writing& w, const fact_type& one ) {
 		if ( member.role == fact_role::NAMED_VALUE ) {
 
 			dwarf_part ( w, DWARF_VALUE, DWARF_FORM_SIGNED );
-			dwarf_signed ( w.values, member.value );
+			coff_push_signed ( w.values, member.value );
 
 		} else {
 
@@ -335,7 +318,7 @@ void code::dwarf_variable ( dwarf_writing& w, const fact_variable& one ) {
 		stock::list < uint8_t > steps;
 
 		steps.push ( DWARF_FROM_STACK );
-		dwarf_signed ( steps, one.offset );
+		coff_push_signed ( steps, one.offset );
 
 		if ( one.indirect )
 			steps.push ( DWARF_FOLLOW );
@@ -472,7 +455,7 @@ void code::dwarf_global ( dwarf_writing& w, int32_t index ) {
 	if ( w.module->symbols [ one.symbol ].kind != ir_symbol_kind::THREAD ) {
 
 		dwarf_part ( w, DWARF_LOCATION, DWARF_FORM_STEPS );
-		dwarf_natural ( w.values, 9 );
+		coff_push_natural ( w.values, 9 );
 		w.values.push ( DWARF_AT_ADDRESS );
 		dwarf_moved ( w.moved, w.values.count ( ), ( *w.placed ) [ one.symbol ], COFF_AMD64_ADDR64 );
 		coff_push64 ( w.values, 0 );
@@ -572,7 +555,7 @@ void code::dwarf_unit ( dwarf_writing& w ) {
 
 	for ( int32_t i = 0; i < w.known.count ( ); i++ ) {
 
-		dwarf_natural ( known.bytes, static_cast < uint64_t > ( i ) + 1 );
+		coff_push_natural ( known.bytes, static_cast < uint64_t > ( i ) + 1 );
 		known.bytes.add ( reinterpret_cast < const uint8_t* > ( w.known [ i ].get ( ) ), w.known [ i ].size ( ) );
 		coff_push16 ( known.bytes, 0 );
 
@@ -599,21 +582,21 @@ void code::dwarf_line_steps ( dwarf_writing& w, const fact_function& one, coff_s
 		if ( at.file != last.file ) {
 
 			out.bytes.push ( DWARF_LINE_FILE );
-			dwarf_natural ( out.bytes, static_cast < uint64_t > ( at.file ) );
+			coff_push_natural ( out.bytes, static_cast < uint64_t > ( at.file ) );
 
 		}
 
 		if ( at.column != last.column ) {
 
 			out.bytes.push ( DWARF_LINE_COLUMN );
-			dwarf_natural ( out.bytes, static_cast < uint64_t > ( at.column ) );
+			coff_push_natural ( out.bytes, static_cast < uint64_t > ( at.column ) );
 
 		}
 
 		if ( further < DWARF_LINE_LEAST || further >= DWARF_LINE_LEAST + DWARF_LINE_SPAN ) {
 
 			out.bytes.push ( DWARF_LINE_MOVE );
-			dwarf_signed ( out.bytes, further );
+			coff_push_signed ( out.bytes, further );
 			further = 0;
 
 		}
@@ -623,7 +606,7 @@ void code::dwarf_line_steps ( dwarf_writing& w, const fact_function& one, coff_s
 		if ( short_step > 255 ) {
 
 			out.bytes.push ( DWARF_LINE_ADVANCE );
-			dwarf_natural ( out.bytes, static_cast < uint64_t > ( step ) );
+			coff_push_natural ( out.bytes, static_cast < uint64_t > ( step ) );
 			short_step = further - DWARF_LINE_LEAST + DWARF_LINE_FIRST_SHORT;
 
 		}
@@ -637,7 +620,7 @@ void code::dwarf_line_steps ( dwarf_writing& w, const fact_function& one, coff_s
 	}
 
 	out.bytes.push ( DWARF_LINE_ADVANCE );
-	dwarf_natural ( out.bytes, static_cast < uint64_t > ( w.code->functions [ one.generated ].code.bytes.count ( ) - last.offset ) );
+	coff_push_natural ( out.bytes, static_cast < uint64_t > ( w.code->functions [ one.generated ].code.bytes.count ( ) - last.offset ) );
 	out.bytes.push ( 0 );
 	out.bytes.push ( 1 );
 	out.bytes.push ( DWARF_LINE_END );
@@ -674,7 +657,7 @@ void code::dwarf_lines ( dwarf_writing& w ) {
 	out.bytes.push ( DWARF_FORM_TEXT );
 	out.bytes.push ( DWARF_LINE_FOLDER );
 	out.bytes.push ( DWARF_FORM_NATURAL );
-	dwarf_natural ( out.bytes, static_cast < uint64_t > ( w.facts->files.count ( ) ) );
+	coff_push_natural ( out.bytes, static_cast < uint64_t > ( w.facts->files.count ( ) ) );
 
 	for ( const fact_file& one : w.facts->files ) {
 
@@ -706,105 +689,12 @@ void code::dwarf_ranges ( dwarf_writing& w ) {
 
 		out.bytes.push ( DWARF_RANGE_OF );
 		dwarf_address ( out, ( *w.placed ) [ one.symbol ] );
-		dwarf_natural ( out.bytes, static_cast < uint64_t > ( one.code.bytes.count ( ) ) );
+		coff_push_natural ( out.bytes, static_cast < uint64_t > ( one.code.bytes.count ( ) ) );
 
 	}
 
 	out.bytes.push ( DWARF_RANGE_END );
 	dwarf_size ( out, 0 );
-
-}
-
-int32_t code::dwarf_register ( int32_t reg ) {
-
-	const int32_t order [ 8 ] = { 0, 2, 1, 3, 7, 6, 4, 5 };
-	int32_t number = encode_number ( reg );
-
-	return number < 8 ? order [ number ] : number;
-
-}
-
-void code::dwarf_frame ( dwarf_writing& w, const generated_function& one ) {
-
-	coff_section& out = w.out->sections [ w.frames - 1 ];
-	int32_t start = out.bytes.count ( );
-	int32_t reached = 0;
-
-	coff_push32 ( out.bytes, 0 );
-	dwarf_moved ( out.relocations, out.bytes.count ( ), w.frame_symbol, COFF_AMD64_SECREL );
-	coff_push32 ( out.bytes, 0 );
-	dwarf_address ( out, ( *w.placed ) [ one.symbol ] );
-	coff_push64 ( out.bytes, static_cast < uint64_t > ( one.code.bytes.count ( ) ) );
-
-	for ( const encoded_move& move : one.code.moves ) {
-
-		int32_t step = move.offset - reached;
-
-		if ( step >= 64 ) {
-
-			out.bytes.push ( DWARF_FRAME_ADVANCE_FAR );
-			coff_push32 ( out.bytes, static_cast < uint32_t > ( step ) );
-
-		} else if ( step > 0 ) {
-
-			out.bytes.push ( static_cast < uint8_t > ( DWARF_FRAME_ADVANCE | step ) );
-
-		}
-
-		reached = move.offset;
-
-		if ( move.move == frame_move::LEAVING || move.move == frame_move::LEFT ) {
-
-			out.bytes.push ( move.move == frame_move::LEAVING ? DWARF_FRAME_REMEMBER : DWARF_FRAME_RECALL );
-
-			continue;
-
-		}
-
-		out.bytes.push ( DWARF_FRAME_DEPTH );
-		dwarf_natural ( out.bytes, static_cast < uint64_t > ( move.depth ) );
-
-		if ( move.move == frame_move::PUSHED ) {
-
-			out.bytes.push ( static_cast < uint8_t > ( DWARF_FRAME_SAVED | dwarf_register ( move.reg ) ) );
-			dwarf_natural ( out.bytes, static_cast < uint64_t > ( move.depth / 8 ) );
-
-		}
-
-		if ( move.move == frame_move::POPPED )
-			out.bytes.push ( static_cast < uint8_t > ( DWARF_FRAME_RESTORED | dwarf_register ( move.reg ) ) );
-
-	}
-
-	coff_push_zeros ( out.bytes, ( start + 4 - out.bytes.count ( ) ) & 7 );
-	dwarf_size ( out, start );
-
-}
-
-void code::dwarf_frames ( dwarf_writing& w ) {
-
-	coff_section& out = w.out->sections [ w.frames - 1 ];
-
-	w.frame_symbol = objects_section_symbol ( *w.out, w.frames );
-	coff_push32 ( out.bytes, 0 );
-	coff_push32 ( out.bytes, DWARF_FRAME_UNIT );
-	out.bytes.push ( DWARF_FRAME_VERSION );
-	out.bytes.push ( 0 );
-	out.bytes.push ( 8 );
-	out.bytes.push ( 0 );
-	out.bytes.push ( 1 );
-	dwarf_signed ( out.bytes, -8 );
-	out.bytes.push ( DWARF_RETURN_REGISTER );
-	out.bytes.push ( DWARF_FRAME_START );
-	out.bytes.push ( DWARF_STACK_REGISTER );
-	out.bytes.push ( 8 );
-	out.bytes.push ( DWARF_FRAME_SAVED | DWARF_RETURN_REGISTER );
-	out.bytes.push ( 1 );
-	coff_push_zeros ( out.bytes, ( 4 - out.bytes.count ( ) ) & 7 );
-	dwarf_size ( out, 0 );
-
-	for ( const generated_function& one : w.code->functions )
-		dwarf_frame ( w, one );
 
 }
 
@@ -821,11 +711,10 @@ void code::dwarf_write ( const unit_facts& facts, const generated_unit& code, co
 	w.shapes = dwarf_section ( out, ".debug_abbrev" );
 	w.lines = dwarf_section ( out, ".debug_line" );
 	w.ranges = dwarf_section ( out, ".debug_rnglists" );
-	w.frames = dwarf_section ( out, ".debug_frame" );
 	dwarf_unit ( w );
 	dwarf_lines ( w );
 	dwarf_ranges ( w );
-	dwarf_frames ( w );
+	frames_note ( code, placed, out );
 
 	for ( coff_section& one : out.sections )
 		if ( coff_is_note ( one ) )

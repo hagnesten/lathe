@@ -336,8 +336,9 @@ void code::lambdas_complete ( translation& t, int32_t record_index ) {
 	made.complete = true;
 	made.leads_zero = made.size == 0;
 	made.ends_zero = made.size == 0;
+	made.data_size = made.size;
 	made.size = made.size == 0 ? 1 : ( made.size + made.align - 1 ) / made.align * made.align;
-	made.nv_size = made.leads_zero ? 0 : made.size;
+	made.nv_size = made.leads_zero ? 0 : t.module.system == os::system_kind::LINUX ? made.data_size : made.size;
 	made.nv_align = made.align;
 
 }

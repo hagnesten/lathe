@@ -248,21 +248,21 @@ void tests::system_layout_mixes_with_clang ( check& report ) {
 		)"
 	};
 	const char* check_all = R"(
-		int main ( ) {
+		extern "C" int main ( ) {
 			moved other;
 			copied* middle = &other;
 			root* kept = new joined ( 1 );
 			joined copy ( *static_cast < joined* > ( dynamic_cast < void* > ( kept ) ) );
 			left alone;
-			if ( copy.r != 30 || alone.r != 202 )
+			if ( copy.r != 25 || alone.r != 202 )
 				return 1;
-			if ( call ( kept, static_cast < joined* > ( &copy ), &root::v ) != 39 + 60 + 39 + 41 || once ( ) != 42 )
+			if ( call ( kept, static_cast < joined* > ( &copy ), &root::v ) != 34 + 55 + 34 + 41 || once ( ) != 42 )
 				return 2;
 			if ( cast ( kept ) != 7 || cast ( &alone ) != 110 || around ( middle ) != middle || other.y != 7 )
 				return 3;
 			ended = 0;
 			delete kept;
-			return ended == 4 * 10 + 30 ? 74 : 4;
+			return ended == 6 * 10 + 25 ? 74 : 4;
 		}
 	)";
 	stock::text folder;

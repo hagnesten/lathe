@@ -10,7 +10,11 @@ void tests::member_pointers_reach_fields_and_functions ( check& report ) {
 		struct wide { long long x [ 3 ]; };
 		struct plain { int n; wide get ( int k ) const { return { { n, k, n + k } }; } };
 		typedef int ( both::*call ) ( );
+		#ifdef _WIN32
 		static_assert ( sizeof ( int one::* ) == 4 && sizeof ( int ( one::* ) ( int ) ) == 8 && sizeof ( call ) == 16 );
+		#else
+		static_assert ( sizeof ( int one::* ) == 8 && sizeof ( int ( one::* ) ( int ) ) == 16 && sizeof ( call ) == 16 );
+		#endif
 		int both::*pick ( int k ) { return k == 0 ? &both::a : k == 1 ? static_cast < int both::* > ( &two::c ) : nullptr; }
 		call choose ( int k ) { return k == 0 ? static_cast < call > ( &one::v ) : k == 1 ? &both::h : nullptr; }
 		int ( both::*shared_call ) ( int ) = &two::w;

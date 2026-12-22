@@ -105,6 +105,8 @@ namespace tests {
 
 	void conform_names ( const char* letters, const char* const* names, int32_t count, const char* what, check& report );
 
+	bool conform_names_in ( const char* letters, const char* const* names, int32_t count, const char* what, code::translation& unit, check& report );
+
 	void names_of_arrays_match_msvc ( check& report );
 
 	void names_of_const_parameters_match_msvc ( check& report );

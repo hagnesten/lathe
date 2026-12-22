@@ -149,6 +149,8 @@ void tests::coroutines_choose_how_a_value_is_awaited ( check& report ) {
 
 void tests::coroutines_build_the_promise_from_parameters ( check& report ) {
 
+	bool windows = os::system_now ( ) == os::system_kind::WINDOWS;
+
 	coroutines_run ( R"(
 		struct told { struct promise_type { int sum; promise_type ( int a, noted& n ) : sum ( a + n.id ) { } template < class T > promise_type ( const T& self, int a ) : sum ( self.base * a ) { } told get_return_object ( ) { return { sum }; } std::suspend_never initial_suspend ( ) noexcept { return { }; } std::suspend_never final_suspend ( ) noexcept { return { }; } void return_void ( ) { } void unhandled_exception ( ) { } }; int sum; };
 		told apart ( int a, noted ) { co_return; }
@@ -159,7 +161,7 @@ void tests::coroutines_build_the_promise_from_parameters ( check& report ) {
 			int k = 5; auto wait = [ &k, v = 3 ] ( int n ) -> task { k++; co_return k * n + v + co_await park { 1 }; }; task t = wait ( 2 ); t.h.resume ( ); parked.resume ( ); say ( t.await_resume ( ) ); say ( ' ' );
 			task all = counted::sum ( 1, 2, 3 ); while ( !all.h.done ( ) ) all.h.resume ( ); say ( all.await_resume ( ) );
 		}
-	)", "+2c2-2-242 13 42 16 123 0", "[dcl.fct.def.coroutine] the promise takes the parameters when it can, *this before them", report );
+	)", windows ? "+2c2-2-242 13 42 16 123 0" : "+2c2-242-2 13 42 16 123 0", "[dcl.fct.def.coroutine] the promise takes the parameters when it can, *this before them", report );
 
 }
 

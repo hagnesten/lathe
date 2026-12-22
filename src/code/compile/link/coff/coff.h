@@ -64,6 +64,7 @@
 #define COFF_PICK_ASSOCIATIVE 5
 #define COFF_PICK_LARGEST 6
 #define COFF_NOTES ".debug"
+#define COFF_FRAMES ".eh_frame"
 
 #define COFF_WEAK_NO_LIBRARY 1
 #define COFF_WEAK_LIBRARY 2
@@ -158,6 +159,10 @@ namespace code {
 	void coff_push64 ( stock::list < uint8_t >& out, uint64_t value );
 
 	void coff_push_zeros ( stock::list < uint8_t >& out, int64_t count );
+
+	void coff_push_natural ( stock::list < uint8_t >& out, uint64_t value );
+
+	void coff_push_signed ( stock::list < uint8_t >& out, int64_t value );
 
 	stock::text coff_name_text ( const uint8_t* bytes, int32_t most );
 

@@ -6,7 +6,7 @@ namespace tests {
 
 	void bitfields_hold_their_bits ( check& report );
 
-	void bitfields_share_units_by_the_windows_rules ( check& report );
+	void bitfields_share_units_by_the_rules_of_the_system ( check& report );
 
 	void bitfields_convert_and_compare_as_values ( check& report );
 

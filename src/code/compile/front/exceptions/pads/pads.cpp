@@ -2,6 +2,7 @@
 #include "code/compile/front/exceptions/support/support.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/system_layout/images/images.h"
 
 int32_t code::pads_slot ( translation& t ) {
 
@@ -9,8 +10,9 @@ int32_t code::pads_slot ( translation& t ) {
 
 	if ( into.exception_slot < 0 ) {
 
-		int32_t handler = support_function ( t, SUPPORT_HANDLER );
-		int32_t slot = lower_slot ( t, SUPPORT_LANDING_SIZE, 16 );
+		bool linux = t.module.system == os::system_kind::LINUX;
+		int32_t handler = linux ? support_held ( t, images_outside ( t, SUPPORT_PERSONALITY, ir_symbol_kind::FUNCTION ) ) : support_function ( t, SUPPORT_HANDLER );
+		int32_t slot = lower_slot ( t, linux ? SUPPORT_ARRIVED_SIZE : SUPPORT_LANDING_SIZE, 16 );
 
 		lower_volatile ( t, slot );
 		lower_function ( t )->exception_slot = slot;
@@ -62,6 +64,15 @@ int32_t code::pads_chain ( emission& here ) {
 
 }
 
+bool code::pads_catching ( const emission& here, int32_t step ) {
+
+	while ( step >= 0 && here.steps [ step ].tried < 0 )
+		step = here.steps [ step ].parent;
+
+	return step >= 0;
+
+}
+
 int32_t code::pads_land ( translation& t, int32_t step ) {
 
 	emission& here = t.emissions [ t.emit ];
@@ -84,6 +95,9 @@ void code::pads_guard ( translation& t, int32_t called ) {
 
 	if ( step < 0 && !here.unwinding && !here.contains )
 		return;
+
+	if ( t.module.system == os::system_kind::LINUX && here.contains && !pads_catching ( here, step ) )
+		step = -1;
 
 	int32_t pad = pads_land ( t, step );
 	int32_t next = lower_block ( t );
@@ -132,7 +146,8 @@ int32_t code::pads_body ( translation& t, int32_t step ) {
 
 void code::pads_choose ( translation& t, const try_entry& one ) {
 
-	int32_t choice = lower_load ( t, ir_type::I32, lower_offset ( t, pads_slot ( t ), SUPPORT_LANDING_CHOICE ) );
+	int32_t held = t.module.system == os::system_kind::LINUX ? SUPPORT_ARRIVED_CHOICE : SUPPORT_LANDING_CHOICE;
+	int32_t choice = lower_load ( t, ir_type::I32, lower_offset ( t, pads_slot ( t ), held ) );
 
 	for ( const try_handler& handler : one.handlers ) {
 
@@ -147,14 +162,19 @@ void code::pads_choose ( translation& t, const try_entry& one ) {
 
 void code::pads_enter ( translation& t, int32_t block ) {
 
+	int32_t slot = pads_slot ( t );
+
 	lower_enter ( t, block );
-	lower_add ( t, ir_op::SET_STACK, ir_type::NONE, lower_load ( t, ir_type::I64, lower_offset ( t, pads_slot ( t ), SUPPORT_LANDING_STACK ) ) );
+
+	if ( t.module.system == os::system_kind::WINDOWS )
+		lower_add ( t, ir_op::SET_STACK, ir_type::NONE, lower_load ( t, ir_type::I64, lower_offset ( t, slot, SUPPORT_LANDING_STACK ) ) );
 
 }
 
 void code::pads_finish ( translation& t ) {
 
 	int32_t place = t.at;
+	bool linux = t.module.system == os::system_kind::LINUX;
 
 	if ( !lower_live ( t ) )
 		return;
@@ -191,16 +211,31 @@ void code::pads_finish ( translation& t ) {
 
 		pads_catches ( t, -1, t.emissions [ t.emit ].ending );
 		pads_enter ( t, t.emissions [ t.emit ].ending );
-		lower_jump ( t, pads_body ( t, -1 ) );
+
+		if ( linux )
+			pads_end ( t );
+		else
+			lower_jump ( t, pads_body ( t, -1 ) );
 
 	}
 
-	if ( t.emissions [ t.emit ].leaving >= 0 ) {
+	if ( t.emissions [ t.emit ].leaving < 0 )
+		return;
 
-		lower_enter ( t, t.emissions [ t.emit ].leaving );
-		support_call ( t, SUPPORT_RESUME, lower_load ( t, ir_type::I64, lower_offset ( t, pads_slot ( t ), SUPPORT_LANDING_BACK ) ), lower_constant ( t, ir_type::I64, 0 ) );
-		lower_add ( t, ir_op::TRAP, ir_type::NONE );
+	lower_enter ( t, t.emissions [ t.emit ].leaving );
 
-	}
+	if ( linux && t.emissions [ t.emit ].contains )
+		return pads_end ( t );
+
+	support_call ( t, SUPPORT_RESUME, linux ? -1 : lower_load ( t, ir_type::I64, lower_offset ( t, pads_slot ( t ), SUPPORT_LANDING_BACK ) ), lower_constant ( t, ir_type::I64, 0 ) );
+	lower_add ( t, ir_op::TRAP, ir_type::NONE );
+
+}
+
+void code::pads_end ( translation& t ) {
+
+	support_call ( t, SUPPORT_CATCH, -1, -1 );
+	support_call ( t, SUPPORT_END, -1, -1 );
+	lower_add ( t, ir_op::TRAP, ir_type::NONE );
 
 }

@@ -85,6 +85,7 @@
     <ClCompile Include="src\code\compile\back\assemble\assemble.cpp" />
     <ClCompile Include="src\code\compile\back\encode\encode.cpp" />
     <ClCompile Include="src\code\compile\back\generate\generate.cpp" />
+    <ClCompile Include="src\code\compile\back\landings\landings.cpp" />
     <ClCompile Include="src\code\compile\back\listing\listing.cpp" />
     <ClCompile Include="src\code\compile\back\machine\machine.cpp" />
     <ClCompile Include="src\code\compile\back\select\select.cpp" />
@@ -92,6 +93,7 @@
     <ClCompile Include="src\code\compile\debug\codeview\codeview.cpp" />
     <ClCompile Include="src\code\compile\debug\dwarf\dwarf.cpp" />
     <ClCompile Include="src\code\compile\debug\facts\facts.cpp" />
+    <ClCompile Include="src\code\compile\debug\frames\frames.cpp" />
     <ClCompile Include="src\code\compile\front\abbreviated\abbreviated.cpp" />
     <ClCompile Include="src\code\compile\front\aggregates\aggregates.cpp" />
     <ClCompile Include="src\code\compile\front\bases\bases.cpp" />
@@ -1040,6 +1042,7 @@
     <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp" />
     <ClCompile Include="src\tests\lamps_tests\lamps_tests.cpp" />
     <ClCompile Include="src\tests\lampshades_tests\lampshades_tests.cpp" />
+    <ClCompile Include="src\tests\landing_tests\landing_tests.cpp" />
     <ClCompile Include="src\tests\language_tests\language_tests.cpp" />
     <ClCompile Include="src\tests\latency_tests\latency_tests.cpp" />
     <ClCompile Include="src\tests\layering_tests\layering_tests.cpp" />
@@ -1554,6 +1557,7 @@
     <ClInclude Include="src\code\compile\back\assemble\assemble.h" />
     <ClInclude Include="src\code\compile\back\encode\encode.h" />
     <ClInclude Include="src\code\compile\back\generate\generate.h" />
+    <ClInclude Include="src\code\compile\back\landings\landings.h" />
     <ClInclude Include="src\code\compile\back\listing\listing.h" />
     <ClInclude Include="src\code\compile\back\machine\machine.h" />
     <ClInclude Include="src\code\compile\back\select\select.h" />
@@ -1561,6 +1565,7 @@
     <ClInclude Include="src\code\compile\debug\codeview\codeview.h" />
     <ClInclude Include="src\code\compile\debug\dwarf\dwarf.h" />
     <ClInclude Include="src\code\compile\debug\facts\facts.h" />
+    <ClInclude Include="src\code\compile\debug\frames\frames.h" />
     <ClInclude Include="src\code\compile\front\abbreviated\abbreviated.h" />
     <ClInclude Include="src\code\compile\front\aggregates\aggregates.h" />
     <ClInclude Include="src\code\compile\front\bases\bases.h" />
@@ -2549,6 +2554,7 @@
     <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h" />
     <ClInclude Include="src\tests\lamps_tests\lamps_tests.h" />
     <ClInclude Include="src\tests\lampshades_tests\lampshades_tests.h" />
+    <ClInclude Include="src\tests\landing_tests\landing_tests.h" />
     <ClInclude Include="src\tests\language_tests\language_tests.h" />
     <ClInclude Include="src\tests\latency_tests\latency_tests.h" />
     <ClInclude Include="src\tests\layering_tests\layering_tests.h" />
