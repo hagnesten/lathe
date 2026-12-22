@@ -1,4 +1,5 @@
 #include "play/moving/moving.h"
+#include "play/sharing/sharing.h"
 #include "play/bodies/bodies.h"
 #include "play/crossing/crossing.h"
 #include "play/enclosing/enclosing.h"
@@ -29,14 +30,18 @@ void play::moving_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 20 ] = { types->tick, types->enclosure, types->physics_state, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->rotation_2d, types->plane_3d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d, types->force_zone_3d, types->force_zone_2d };
+		const int32_t reads [ 3 ] = { types->physics_state, types->force_zone_3d, types->force_zone_2d };
 		const int32_t writes [ 9 ] = { types->position, types->position_2d, types->rotation, types->rigid_body_3d, types->rigid_body_2d, types->walker, types->walker_event, types->thrown, types->thrown_event };
 
+		sharing_reads ( *types, made.reads );
+
 		for ( int32_t type : reads )
-			made.reads.push ( type );
+			if ( type >= 0 )
+				made.reads.push ( type );
 
 		for ( int32_t type : writes )
-			made.writes.push ( type );
+			if ( type >= 0 )
+				made.writes.push ( type );
 
 	}
 

@@ -3,6 +3,7 @@
 #include "play/attaching/attaching.h"
 #include "play/flattening/handover/handover.h"
 #include "play/surfacing/surfacing.h"
+#include "play/sharing/sharing.h"
 #include "play/bodies/bodies.h"
 #include "world/queries/queries.h"
 #include "world/resources/resources.h"
@@ -31,8 +32,10 @@ void play::flatten_add ( world::schedule& plan, const world::type_registry* type
 
 	if ( types ) {
 
-		const int32_t reads [ 13 ] = { types->tick, types->physics_settings, types->collider_3d, types->rigid_body_3d, types->mesh_3d, types->model_3d, types->camera_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->outline_2d };
+		const int32_t reads [ 2 ] = { types->mesh_3d, types->camera_3d };
 		const int32_t writes [ 5 ] = { types->position, types->rotation, types->rigid_body_2d, types->collision_2d, types->flatten_3d };
+
+		sharing_reads ( *types, made.reads );
 
 		for ( int32_t type : reads )
 			if ( type >= 0 )

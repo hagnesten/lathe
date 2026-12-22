@@ -165,7 +165,9 @@ namespace play {
 
 	shared_space& sharing_of ( world::world& in, bool flat );
 
-	void sharing_types ( const world::world& in, bool flat, int32_t* out );
+	void sharing_types ( const world::type_registry& types, bool flat, int32_t* out );
+
+	void sharing_reads ( const world::type_registry& types, stock::list < int32_t >& reads );
 
 	bool sharing_stale ( const world::world& in, const shared_space& of );
 

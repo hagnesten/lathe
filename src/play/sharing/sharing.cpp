@@ -67,9 +67,8 @@ play::shared_space& play::sharing_of ( world::world& in, bool flat ) {
 
 }
 
-void play::sharing_types ( const world::world& in, bool flat, int32_t* out ) {
+void play::sharing_types ( const world::type_registry& types, bool flat, int32_t* out ) {
 
-	const world::type_registry& types = in.types;
 	const int32_t all [ SHARING_TYPES ] = {
 
 		types.position, types.rotation, types.scale, types.position_2d, types.rotation_2d, types.scale_2d, types.parent, types.handover_2d,
@@ -90,6 +89,19 @@ void play::sharing_types ( const world::world& in, bool flat, int32_t* out ) {
 
 }
 
+void play::sharing_reads ( const world::type_registry& types, stock::list < int32_t >& reads ) {
+
+	int32_t all [ SHARING_TYPES * 2 + 3 ] = { types.tick, types.physics_settings, types.children };
+
+	sharing_types ( types, false, all + 3 );
+	sharing_types ( types, true, all + 3 + SHARING_TYPES );
+
+	for ( int32_t type : all )
+		if ( type >= 0 && !reads.has ( type ) )
+			reads.push ( type );
+
+}
+
 bool play::sharing_stale ( const world::world& in, const shared_space& of ) {
 
 	if ( !of.built || ( in.smooth && ( of.smooth != in.smooth || of.blend != in.smooth->blend || of.tick != in.tick ) ) )
@@ -100,7 +112,7 @@ bool play::sharing_stale ( const world::world& in, const shared_space& of ) {
 
 	int32_t types [ SHARING_TYPES ] = { };
 
-	sharing_types ( in, of.flat, types );
+	sharing_types ( in.types, of.flat, types );
 
 	for ( int32_t type : types )
 		if ( world::stamps_open ( in.stamps, type, of.seen ) )
@@ -195,7 +207,7 @@ bool play::sharing_scan ( world::world& in, shared_space& of ) {
 	int32_t types [ SHARING_TYPES ] = { };
 	bool kept = true;
 
-	sharing_types ( in, of.flat, types );
+	sharing_types ( in.types, of.flat, types );
 
 	if ( of.edition != in.edition && !sharing_same_tables ( in, of ) )
 		return false;

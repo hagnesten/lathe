@@ -1,5 +1,6 @@
 #include "play/flattening/handover/handover.h"
 #include "play/flattening/flatten/flatten.h"
+#include "play/sharing/sharing.h"
 #include "play/bodies/bodies.h"
 #include "play/enclosing/enclosing.h"
 #include "world/queries/queries.h"
@@ -24,12 +25,9 @@ void play::handover_add ( world::schedule& plan, const world::type_registry* typ
 
 	if ( types ) {
 
-		const int32_t reads [ 8 ] = { types->tick, types->flatten_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->outline_2d };
 		const int32_t writes [ 8 ] = { types->handover_2d, types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_2d, types->rigid_body_3d, types->collider_3d };
 
-		for ( int32_t type : reads )
-			if ( type >= 0 )
-				made.reads.push ( type );
+		sharing_reads ( *types, made.reads );
 
 		for ( int32_t type : writes )
 			if ( type >= 0 )

@@ -1,6 +1,7 @@
 #include "play/navigating/navigating.h"
 #include "play/attaching/attaching.h"
 #include "play/solids/solids.h"
+#include "play/sharing/sharing.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
 #include "world/queries/queries.h"
@@ -32,8 +33,10 @@ void play::navigating_add ( world::schedule& plan, const world::type_registry* t
 
 	if ( types ) {
 
-		const int32_t reads [ 10 ] = { types->tick, types->collider_3d, types->rigid_body_3d, types->mesh_3d, types->scale, types->parent, types->children, types->scene_entry, types->nav_area_3d, types->nav_link_3d };
+		const int32_t reads [ 4 ] = { types->mesh_3d, types->scene_entry, types->nav_area_3d, types->nav_link_3d };
 		const int32_t writes [ 4 ] = { types->position, types->rotation, types->nav_mesh_3d, types->nav_agent_3d };
+
+		sharing_reads ( *types, made.reads );
 
 		for ( int32_t type : reads )
 			if ( type >= 0 )
