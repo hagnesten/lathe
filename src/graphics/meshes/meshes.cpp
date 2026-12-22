@@ -282,7 +282,7 @@ constinit const char* const graphics::mesh_line_source =
 	"\treturn from.color;\n"
 	"}";
 
-void graphics::meshes_light_head ( const mesh_light& light, int32_t shadow_size, float* out ) {
+void graphics::meshes_light_head ( const mesh_light& light, float* out ) {
 
 	for ( int32_t i = 0; i < MESH_LIGHT_HEAD_BYTES / 4; i++ )
 		out [ i ] = 0.0f;
@@ -309,12 +309,12 @@ void graphics::meshes_light_head ( const mesh_light& light, int32_t shadow_size,
 
 	}
 
-	if ( !light.sun_shadows || !light.shadow_ready || shadow_size <= 0 )
+	if ( !light.sun_shadows || !light.shadow_ready )
 		return;
 
 	for ( int32_t c = 0; c < light.rings; c++ ) {
 
-		float texel = shadows_ring_span ( light, c ) * 2.0f / static_cast < float > ( MESH_RING_SIZE );
+		float texel = shadows_ring_span ( light, c ) * 2.0f / static_cast < float > ( light.ring_size );
 		float* knobs = out + ( MESH_LIGHT_RING_KNOBS + c ) * 4;
 
 		for ( int32_t i = 0; i < 16; i++ )
@@ -323,7 +323,7 @@ void graphics::meshes_light_head ( const mesh_light& light, int32_t shadow_size,
 		knobs [ 0 ] = texel * MESH_SHADOW_NUDGE_TEXELS;
 		knobs [ 1 ] = texel * MESH_SHADOW_BIAS_TEXELS / shadows_ring_depth ( light, c );
 		knobs [ 2 ] = shadows_ring_span ( light, c ) / shadows_ring_reach ( light, c );
-		knobs [ 3 ] = 1.0f / static_cast < float > ( MESH_RING_SIZE );
+		knobs [ 3 ] = 1.0f / static_cast < float > ( light.ring_size );
 
 	}
 
@@ -1236,6 +1236,15 @@ gpu::texture graphics::meshes_picture_plain ( mesh_drawer& drawer, gpu::commands
 
 }
 
+void graphics::meshes_lamp_sets_drop ( mesh_drawer& drawer ) {
+
+	for ( const mesh_lamp_set& one : drawer.lamp_sets )
+		gpu::bind_set_destroy ( drawer.on, one.set );
+
+	drawer.lamp_sets.clear ( );
+
+}
+
 gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset ) {
 
 	uint32_t buffer = drawer.lamp_memory.buffer.value;
@@ -1250,14 +1259,8 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset ) 
 	for ( const mesh_lamp_set& one : drawer.lamp_sets )
 		stale = stale || one.buffer != buffer || one.sky != sky.value;
 
-	if ( stale || drawer.lamp_sets.count ( ) >= MESH_LAMP_SETS_MOST ) {
-
-		for ( const mesh_lamp_set& one : drawer.lamp_sets )
-			gpu::bind_set_destroy ( drawer.on, one.set );
-
-		drawer.lamp_sets.clear ( );
-
-	}
+	if ( stale || drawer.lamp_sets.count ( ) >= MESH_LAMP_SETS_MOST )
+		meshes_lamp_sets_drop ( drawer );
 
 	gpu::bind_item items [ 6 ];
 	mesh_lamp_set made;
@@ -1627,7 +1630,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 	if ( !lamp_into )
 		return false;
 
-	meshes_light_head ( light, drawer.shadow_size, head );
+	meshes_light_head ( light, head );
 
 	if ( panorama ) {
 

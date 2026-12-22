@@ -429,7 +429,7 @@ void tests::drawing_places_meshes_for_a_camera ( check& report ) {
 
 	report.expect ( drawing_near ( seen.first_place [ 0 ], 0.0f ) && drawing_near ( seen.first_place [ 2 ], -5.0f ), "meshes are placed relative to the camera, so far-off worlds keep their precision" );
 	report.expect ( middle.w > 0.0f && drawing_near ( middle.x / middle.w, 0.0f ) && drawing_near ( middle.y / middle.w, 0.0f ) && middle.z / middle.w > 0.0f && middle.z / middle.w < 1.0f, "a mesh straight ahead lands in the middle of the view, inside the depth range" );
-	report.expect ( drawing_near ( seen.clear [ 0 ], 0.2f ) && drawing_near ( seen.clear [ 2 ], 0.4f ), "the camera's background clears the view" );
+	report.expect ( drawing_near ( seen.clear [ 0 ], 0.0331f ) && drawing_near ( seen.clear [ 2 ], 0.1329f ), "the camera's background clears the view, as the light its color stands for" );
 
 }
 
@@ -484,23 +484,26 @@ void tests::drawing_sun_rings_stay_in_bounds ( check& report ) {
 	sun.rings = 2;
 	sun.ring_step = 5.0f;
 	sun.ring_blend = 0.4f;
+	sun.ring_size = 2048;
 	stock::bytes_copy ( cell, &sun, sizeof ( sun ) );
 	play::drawing_light ( game, { }, light );
-	report.expect ( light.shadow_reach == 40.0f && light.rings == 2 && light.ring_step == 5.0f && light.ring_blend == 0.4f, "the sun's shadow settings reach the renderer as the scene gives them" );
+	report.expect ( light.shadow_reach == 40.0f && light.rings == 2 && light.ring_step == 5.0f && light.ring_blend == 0.4f && light.ring_size == 2048, "the sun's shadow settings reach the renderer as the scene gives them" );
 
 	sun.shadow_reach = -5.0f;
 	sun.rings = 0;
 	sun.ring_step = 0.0f;
 	sun.ring_blend = -1.0f;
+	sun.ring_size = 0;
 	stock::bytes_copy ( cell, &sun, sizeof ( sun ) );
 	play::drawing_light ( game, { }, light );
-	report.expect ( light.shadow_reach == 1.0f && light.rings == 1 && light.ring_step == 1.1f && light.ring_blend == 0.0f, "values too low become 1 meter, one ring, a step of 1.1 and no blend" );
+	report.expect ( light.shadow_reach == 1.0f && light.rings == 1 && light.ring_step == 1.1f && light.ring_blend == 0.0f && light.ring_size == 256, "values too low become 1 meter, one ring, a step of 1.1, no blend and 256 texels" );
 
 	sun.rings = 4000000000u;
 	sun.ring_blend = 7.0f;
+	sun.ring_size = 4000000000u;
 	stock::bytes_copy ( cell, &sun, sizeof ( sun ) );
 	play::drawing_light ( game, { }, light );
-	report.expect ( light.rings == 4 && light.ring_blend == 1.0f, "and values too high become four rings and a full blend" );
+	report.expect ( light.rings == 4 && light.ring_blend == 1.0f && light.ring_size == 4096, "and values too high become four rings, a full blend and 4096 texels" );
 
 }
 

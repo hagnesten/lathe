@@ -1077,6 +1077,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 			out.rings = static_cast < int32_t > ( stock::clamp ( light.rings, 1u, static_cast < uint32_t > ( MESH_RINGS ) ) );
 			out.ring_step = stock::clamp ( light.ring_step, 1.1f, 16.0f );
 			out.ring_blend = stock::clamp ( light.ring_blend, 0.0f, 1.0f );
+			out.ring_size = static_cast < int32_t > ( stock::clamp ( light.ring_size, MESH_RING_SIZE_LEAST, MESH_RING_SIZE_MOST ) );
 			stock::bytes_copy ( out.sun_color, color, 12 );
 			best = key;
 			any = true;

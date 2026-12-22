@@ -123,16 +123,10 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 	desc.depth_compare = gpu::compare::GREATER_EQUAL;
 	desc.name = "shadows";
 	drawer.shadow_pipeline = gpu::pipeline_make ( on, desc );
-	color.width = drawer.shadow_size;
-	color.height = drawer.shadow_size;
 	color.pixels = gpu::format::R32_FLOAT;
 	color.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
-	color.name = "sun shadow";
-	depth.width = drawer.shadow_size;
-	depth.height = drawer.shadow_size;
 	depth.pixels = gpu::format::D32_FLOAT;
 	depth.uses = GPU_TEXTURE_DEPTH_TARGET;
-	depth.name = "sun shadow depth";
 	filter.larger = gpu::filter::NEAREST;
 	filter.smaller = gpu::filter::NEAREST;
 	filter.between_mips = gpu::filter::NEAREST;
@@ -140,8 +134,6 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 	filter.v = gpu::address::CLAMP;
 	filter.w = gpu::address::CLAMP;
 	filter.name = "sun shadow filter";
-	drawer.shadow_color = gpu::texture_make ( on, color );
-	drawer.shadow_depth = gpu::texture_make ( on, depth );
 	drawer.shadow_filter = gpu::sampler_make ( on, filter );
 	color.width = MESH_LAMP_SHADOW_SIZE;
 	color.height = MESH_LAMP_SHADOW_SIZE;
@@ -152,7 +144,7 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 	drawer.lamp_shadow_color = gpu::texture_make ( on, color );
 	drawer.lamp_shadow_depth = gpu::texture_make ( on, depth );
 
-	if ( !drawer.shadow_pipeline.value || !drawer.shadow_color.value || !drawer.shadow_depth.value || !drawer.shadow_filter.value || !drawer.lamp_shadow_color.value || !drawer.lamp_shadow_depth.value ) {
+	if ( !drawer.shadow_pipeline.value || !drawer.shadow_filter.value || !drawer.lamp_shadow_color.value || !drawer.lamp_shadow_depth.value || !shadows_resize ( drawer, MESH_RING_SIZE ) ) {
 
 		drawer.problem = stock::text ( "the shadow pipeline, target or filter could not be made" );
 
@@ -180,6 +172,36 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 
 }
 
+bool graphics::shadows_resize ( mesh_drawer& drawer, int32_t ring_size ) {
+
+	if ( ring_size == drawer.ring_size )
+		return true;
+
+	gpu::texture_desc desc;
+
+	meshes_lamp_sets_drop ( drawer );
+	gpu::texture_destroy ( drawer.on, drawer.shadow_color );
+	gpu::texture_destroy ( drawer.on, drawer.shadow_depth );
+	desc.width = ring_size * 2;
+	desc.height = ring_size * 2;
+	desc.pixels = gpu::format::R32_FLOAT;
+	desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
+	desc.name = "sun shadow";
+	drawer.shadow_color = gpu::texture_make ( drawer.on, desc );
+	desc.pixels = gpu::format::D32_FLOAT;
+	desc.uses = GPU_TEXTURE_DEPTH_TARGET;
+	desc.name = "sun shadow depth";
+	drawer.shadow_depth = gpu::texture_make ( drawer.on, desc );
+
+	for ( uint64_t& key : drawer.ring_keys )
+		key = 0;
+
+	drawer.ring_size = drawer.shadow_color.value && drawer.shadow_depth.value ? ring_size : 0;
+
+	return drawer.ring_size != 0;
+
+}
+
 float graphics::shadows_ring_reach ( const mesh_light& light, int32_t ring ) {
 
 	float reach = light.shadow_reach;
@@ -199,7 +221,7 @@ float graphics::shadows_ring_depth ( const mesh_light& light, int32_t ring ) {
 
 float graphics::shadows_ring_span ( const mesh_light& light, int32_t ring ) {
 
-	return shadows_ring_reach ( light, ring ) / ( 1.0f - ( MESH_RING_SLIDE_TEXELS + MESH_RING_MARGIN_TEXELS * 2.0f ) / static_cast < float > ( MESH_RING_SIZE ) );
+	return shadows_ring_reach ( light, ring ) / ( 1.0f - ( MESH_RING_SLIDE_TEXELS + MESH_RING_MARGIN_TEXELS * 2.0f ) / static_cast < float > ( light.ring_size ) );
 
 }
 
@@ -210,7 +232,7 @@ uint64_t graphics::shadows_matrix ( const mesh_light& light, int32_t ring, float
 	stock::vector3 toward = stock::normalize ( stock::vector3 { light.sun [ 0 ], light.sun [ 1 ], light.sun [ 2 ] } );
 	stock::vector3 up = stock::abs ( toward.y ) > 0.95f ? stock::vector3 { 1.0f, 0.0f, 0.0f } : stock::vector3 { 0.0f, 1.0f, 0.0f };
 	stock::matrix4 look = stock::look_at ( { 0.0f, 0.0f, 0.0f }, toward, up );
-	double step = static_cast < double > ( span ) * 2.0 * MESH_RING_SLIDE_TEXELS / MESH_RING_SIZE;
+	double step = static_cast < double > ( span ) * 2.0 * MESH_RING_SLIDE_TEXELS / light.ring_size;
 	double along [ 3 ] = { };
 	double steps [ 3 ] = { };
 	float slide [ 3 ] = { };
@@ -271,18 +293,23 @@ bool graphics::shadows_pass ( mesh_drawer& drawer, gpu::commands list, mesh_ligh
 	if ( !light.sun_shadows || ( count <= 0 && !standing ) || !drawer.shadow_pipeline.value )
 		return true;
 
+	light.ring_size = stock::min ( light.ring_size, gpu::device_limits ( drawer.on ).texture_2d_most / 2 );
+
+	if ( !shadows_resize ( drawer, light.ring_size ) )
+		return false;
+
 	uint64_t casters = shadows_key ( drawer, light, standing, items, count );
 	shadow_tile tile;
 
 	tile.color = drawer.shadow_color;
 	tile.depth = drawer.shadow_depth;
-	tile.size = MESH_RING_SIZE;
+	tile.size = light.ring_size;
 	tile.name = "sun shadow";
 
 	for ( int32_t c = 0; c < light.rings; c++ ) {
 
-		tile.left = ( c & 1 ) * MESH_RING_SIZE;
-		tile.top = ( c >> 1 ) * MESH_RING_SIZE;
+		tile.left = ( c & 1 ) * light.ring_size;
+		tile.top = ( c >> 1 ) * light.ring_size;
 		tile.key = stock::hash_bytes ( &casters, 8, shadows_matrix ( light, c, light.shadow_matrices [ c ] ) );
 
 		if ( !shadows_tile ( drawer, list, tile, light.shadow_matrices [ c ], nullptr, light.origin, standing, items, count, drawer.ring_keys [ c ] ) )

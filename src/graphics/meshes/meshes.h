@@ -38,9 +38,10 @@
 #define MESH_SKY_BRIGHTEST 60000.0f
 #define MESH_SH_TERMS 9
 #define MESH_LAMP_SETS_MOST 16
-#define MESH_SHADOW_SIZE 2048
 #define MESH_RINGS 4
 #define MESH_RING_SIZE 1024
+#define MESH_RING_SIZE_LEAST 256u
+#define MESH_RING_SIZE_MOST 4096u
 #define MESH_SHADOW_REACH 270.0f
 #define MESH_RING_STEP 3.0f
 #define MESH_RING_BLEND 0.15f
@@ -180,6 +181,7 @@ namespace graphics {
 		float shadow_reach = MESH_SHADOW_REACH;
 		float ring_step = MESH_RING_STEP;
 		float ring_blend = MESH_RING_BLEND;
+		int32_t ring_size = MESH_RING_SIZE;
 		double origin [ 3 ] = { 0.0, 0.0, 0.0 };
 		float shadow_matrices [ MESH_RINGS ] [ 16 ] = { };
 		bool shadow_ready = false;
@@ -264,7 +266,7 @@ namespace graphics {
 		stock::text sky_problem;
 		gpu::bind_set panorama_set;
 		uint32_t panorama_texture = 0;
-		int32_t shadow_size = MESH_SHADOW_SIZE;
+		int32_t ring_size = 0;
 		uint64_t ring_keys [ MESH_RINGS ] = { };
 		uint64_t lamp_keys [ MESH_LAMP_TILES ] = { };
 		int32_t shadow_draws = 0;
@@ -367,6 +369,8 @@ namespace graphics {
 
 	void meshes_lamp_write ( const mesh_lamp& lamp, float* out );
 
-	void meshes_light_head ( const mesh_light& light, int32_t shadow_size, float* out );
+	void meshes_light_head ( const mesh_light& light, float* out );
+
+	void meshes_lamp_sets_drop ( mesh_drawer& drawer );
 
 }

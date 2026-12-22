@@ -88,6 +88,15 @@ void gpu::reference_close ( void* native ) {
 	for ( int32_t slot = 0; slot < GPU_FRAMES_IN_FLIGHT; slot++ )
 		reference_slot_reset ( native, slot );
 
+	for ( void* each : device->spare ) {
+
+		reference_list* list = static_cast < reference_list* > ( each );
+
+		stock::destruct ( list );
+		stock::release ( list );
+
+	}
+
 	stock::destruct ( device );
 	stock::release ( device );
 

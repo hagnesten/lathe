@@ -286,6 +286,7 @@ namespace lathe {
 		uint32_t rings = 4;
 		float ring_step = 3.0f;
 		float ring_blend = 0.15f;
+		uint32_t ring_size = 1024;
 
 	};
 

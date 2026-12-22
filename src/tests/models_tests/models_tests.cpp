@@ -1,4 +1,5 @@
 #include "tests/models_tests/models_tests.h"
+#include "tests/meshes_tests/meshes_tests.h"
 #include "models/gltf/gltf.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/journal_tests/journal_tests.h"
@@ -230,7 +231,7 @@ void tests::models_draw_from_files ( check& report ) {
 	stock::writer said;
 
 	said.add ( "the model from the file shows in its material's red: " ).number ( middle [ 0 ] ).letter ( ' ' ).number ( middle [ 1 ] ).letter ( ' ' ).number ( middle [ 2 ] );
-	report.expect ( middle [ 0 ] > 100 && middle [ 0 ] > middle [ 1 ] * 3 && middle [ 0 ] > middle [ 2 ] * 3, said.get ( ) );
+	report.expect ( middle [ 0 ] > 100 && meshes_light ( middle [ 0 ] ) > meshes_light ( middle [ 1 ] ) * 3.0f && meshes_light ( middle [ 0 ] ) > meshes_light ( middle [ 2 ] ) * 3.0f, said.get ( ) );
 	report.expect ( corner [ 0 ] < 40, "and only where it is" );
 
 }
@@ -386,7 +387,7 @@ void tests::models_draw_bumps ( check& report ) {
 	stock::writer said;
 
 	said.add ( "where the normal map leans the surface away from the sun it is darker: " ).number ( left [ 0 ] ).add ( " flat, " ).number ( right [ 0 ] ).add ( " leaning" );
-	report.expect ( left [ 0 ] > right [ 0 ] + 30, said.get ( ) );
+	report.expect ( meshes_light ( left [ 0 ] ) > meshes_light ( right [ 0 ] ) + 0.118f, said.get ( ) );
 
 }
 

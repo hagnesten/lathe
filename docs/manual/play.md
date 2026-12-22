@@ -82,13 +82,13 @@ A low `height` lights mostly the faces turned toward the light across the screen
 | --- | --- |
 | `mesh_3d` | `shape`: 0 a cube, 1 a sphere, 2 a plane facing up, 3 a cylinder, 4 a cone, each one unit across about its middle; `color`; `metal`, 0 for paint, wood or stone up to 1 for bare metal; `rough`, 0 for a mirror finish up to 1 for chalk, 0.5 by default. The default is a white cube |
 | `camera_3d` | `field_y`: the lens's height in degrees, 60 by default; `near` and `far`: the nearest and farthest distances drawn, 0.1 and 1,000; `background`: the color behind everything |
-| `light_3d` | `kind`: 0 the sun, 1 a point light, 2 a spot light; `color` and `intensity`; `range`, how far a point or spot light reaches in meters (10); `cone`, a spot light's full angle in degrees (45), and `inner`, the angle inside it at full strength (30); `shadows`, whether it casts them (on); and for the sun, `shadow_reach`, `rings`, `ring_step` and `ring_blend` ([below](#shadows)). A sun and a spot light shine down their entity's -Z; a point light shines all around its entity |
+| `light_3d` | `kind`: 0 the sun, 1 a point light, 2 a spot light; `color` and `intensity`; `range`, how far a point or spot light reaches in meters (10); `cone`, a spot light's full angle in degrees (45), and `inner`, the angle inside it at full strength (30); `shadows`, whether it casts them (on); and for the sun, `shadow_reach`, `rings`, `ring_step`, `ring_blend` and `ring_size` ([below](#shadows)). A sun and a spot light shine down their entity's -Z; a point light shines all around its entity |
 
 The engine system `lathe_draw_meshes` runs in the draw phase before `lathe_draw_shapes`, so 2D shapes and game code draw over the 3D scene. When the scene has a `camera_3d`, the one with the smallest stable id looks down its entity's -Z with +Y up; every entity with a `mesh_3d` is drawn by its world transform (`position`, `rotation` and `scale` with its parents'), lit by the sun with the smallest stable id (a warm sun from above when there is none) and a soft sky light, with depth so nearer solids hide farther ones. Shading is physically based: each light's reflection follows the GGX microfacet model with Smith visibility and Schlick's Fresnel, so smooth surfaces show small bright highlights and rough ones broad dim ones, and metals take their color in their reflection and have no diffuse light of their own. Every surface also reflects a sky made from the ambient light, bright above and dark toward the ground, more sharply the smoother it is and more strongly at grazing angles, so metals and polished surfaces read as such without an environment picture. Models take `metal` and `rough` from their glTF materials' metallic and roughness factors. Positions are taken relative to the camera before they become 32-bit, so a world far from its origin keeps its precision. Without a 3D camera, nothing 3D is drawn.
 
 ### Shadows
 
-The sun casts shadows while its `shadows` is on and its intensity is above zero. They are drawn as rings around the camera, each a 1024 by 1024 picture of what the sun sees, so shadows are sharp close by and still there far away.
+The sun casts shadows while its `shadows` is on and its intensity is above zero. They are drawn as rings around the camera, each a picture of what the sun sees, so shadows are sharp close by and still there far away.
 
 | Field | Meaning |
 | --- | --- |
@@ -96,12 +96,15 @@ The sun casts shadows while its `shadows` is on and its intensity is above zero.
 | `rings` | How many rings there are, 1 to 4 (4). Every casting solid and model is drawn once for each ring, so fewer cost less |
 | `ring_step` | How many times farther each ring reaches than the one inside it, 1.1 to 16 (3) |
 | `ring_blend` | The share of a ring, in from its edge, over which it fades into the next, 0 to 1 (0.15). The last ring fades to full light the same way; 0 changes over at a line |
+| `ring_size` | The width and height of each ring's picture in texels, 256 to 4096 (1024). Twice the size makes shadows twice as sharp for four times the memory: 32 MB for all four rings at 1024, 128 MB at 2048 |
 
 The defaults reach 10, 30, 90 and 270 meters, with 2 cm to a texel in the innermost ring and 53 cm in the outermost. For a small room, a shorter `shadow_reach` makes every shadow sharper.
 
+A ring is drawn again only when something that casts changes or the camera has gone 32 of the ring's texels from where it was drawn, 65 cm in the innermost ring and 17 meters in the outermost, so still scenery costs its shadows once.
+
 ![A colonnade in low sun with the sun's shadow settings in the inspector: shadows run sharp from the nearest column and carry on down both rows](../media/shadow-rings.png)
 
-Each ring slides only in whole texels as the camera moves, so shadow edges hold still, and takes in casters up to twice its reach toward the sun, at least 100 meters. A point reads nine samples of its ring for a soft edge.
+Each ring slides only in steps of 32 texels as the camera moves, so shadow edges hold still, and takes in casters up to twice its reach toward the sun, at least 100 meters. A point reads nine samples of its ring for a soft edge.
 
 Point and spot lights cast shadows too while their `shadows` is on. They share a second 2048 by 2048 map cut into sixteen 512 by 512 tiles: a spot light takes one tile, looking down its cone with a little room to spare, and a point light takes six, one for each side of a cube around it. The lights the drawer ranked nearest get tiles first, and a light that no longer fits goes without shadows that frame. Each tile keeps the distance from its light to the nearest surface, so the view compares distances rather than depths, nine samples a point, with the point nudged along its surface by a little more the farther it is from the light.
 

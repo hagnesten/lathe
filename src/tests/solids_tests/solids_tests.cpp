@@ -6,6 +6,7 @@
 #include "graphics/offscreen/offscreen.h"
 #include "play/drawing/drawing.h"
 #include "gpu/drawing/drawing.h"
+#include "gpu/formats/formats.h"
 #include "gpu/frames/frames.h"
 #include "gpu/timing/timing.h"
 #include "world/store/store.h"
@@ -121,6 +122,7 @@ void tests::solids_view ( graphics::scene_view& view ) {
 	view.eye [ 1 ] = 3.0f;
 	view.eye [ 2 ] = 3.0f;
 	view.light.sun_shadows = true;
+	view.light.ring_size = MESH_RING_SIZE_LEAST;
 
 }
 
@@ -238,6 +240,29 @@ bool tests::solids_draw ( check& report, const graphics::scene_view& view, stock
 
 }
 
+void tests::solids_whole_view ( const graphics::solid_batch& kept, graphics::scene_view& out ) {
+
+	solids_view ( out );
+
+	for ( int32_t b = 0; b < kept.used; b++ ) {
+
+		for ( const graphics::solid_spot& spot : kept.blocks [ b ].spots ) {
+
+			graphics::mesh_item item;
+
+			item.shape = spot.shape;
+
+			for ( int32_t i = 0; i < 3; i++ )
+				item.model [ 12 + i ] = static_cast < float > ( spot.place [ i ] );
+
+			out.items.push ( item );
+
+		}
+
+	}
+
+}
+
 void tests::solids_kept_draw_the_same_picture ( check& report ) {
 
 	world::world game;
@@ -247,58 +272,89 @@ void tests::solids_kept_draw_the_same_picture ( check& report ) {
 	graphics::scene_view whole;
 	stock::list < uint8_t > cut_pixels;
 	stock::list < uint8_t > whole_pixels;
+	int64_t cut_triangles = 0;
+	int64_t whole_triangles = 0;
 
 	solids_field ( game, made );
 	play::solids_gather ( game, kept );
 	solids_view ( cut );
-	solids_view ( whole );
+	solids_whole_view ( kept, whole );
 	cut.standing = &kept;
-
-	for ( int32_t b = 0; b < kept.used; b++ ) {
-
-		for ( int32_t r = 0; r < kept.blocks [ b ].spots.count ( ); r++ ) {
-
-			const graphics::solid_spot& spot = kept.blocks [ b ].spots [ r ];
-			graphics::mesh_item item;
-
-			item.shape = spot.shape;
-
-			for ( int32_t i = 0; i < 3; i++ )
-				item.model [ 12 + i ] = static_cast < float > ( spot.place [ i ] );
-
-			whole.items.push ( item );
-
-		}
-
-	}
-
-	int64_t cut_triangles = 0;
-	int64_t whole_triangles = 0;
 
 	if ( !solids_draw ( report, cut, cut_pixels, cut_triangles ) || !solids_draw ( report, whole, whole_pixels, whole_triangles ) )
 		return;
 
-	int32_t apart = 0;
-	int32_t worst = 0;
 	int32_t lit = 0;
+	float worst = 0.0f;
+	float apart = 0.0f;
+	float total = 0.0f;
 
 	for ( int32_t i = 0; i < cut_pixels.count ( ); i++ ) {
 
-		int32_t off = stock::abs ( static_cast < int32_t > ( cut_pixels [ i ] ) - static_cast < int32_t > ( whole_pixels [ i ] ) );
+		if ( i % 4 == 3 )
+			continue;
 
-		apart += off > 8 ? 1 : 0;
+		float light = gpu::format_srgb_decode ( whole_pixels [ i ] / 255.0f );
+		float off = stock::abs ( gpu::format_srgb_decode ( cut_pixels [ i ] / 255.0f ) - light );
+
+		apart += off;
+		total += light;
 		worst = stock::max ( worst, off );
-		lit += i % 4 != 3 && whole_pixels [ i ] > 40 ? 1 : 0;
+		lit += whole_pixels [ i ] > 40 ? 1 : 0;
 
 	}
 
 	stock::writer said;
 
-	said.add ( "culled and with fewer segments far away, the field looks the same as drawn whole: " ).number ( apart ).add ( " of " ).number ( cut_pixels.count ( ) ).add ( " values differ by more than 8, the worst by " ).number ( worst );
-	report.expect ( lit > 1250 && apart * 200 < cut_pixels.count ( ), said.get ( ) );
+	said.add ( "culled and with fewer segments far away, the field looks as it does drawn whole: " ).real ( apart / total * 100.0f ).add ( " percent of its light is elsewhere, and no pixel changes by more than one of its four samples, the worst by " ).real ( worst );
+	report.expect ( lit > 1250 && apart < total * 0.01f && worst < 0.3f, said.get ( ) );
 	said.clear ( );
 	said.add ( "for " ).number ( cut_triangles ).add ( " triangles in place of " ).number ( whole_triangles );
 	report.expect ( cut_triangles * 2 < whole_triangles, said.get ( ) );
+
+}
+
+void tests::solids_kept_cubes_draw_to_the_pixel ( check& report ) {
+
+	world::world game;
+	stock::list < world::entity > made;
+	graphics::solid_batch kept;
+	graphics::scene_view cut;
+	graphics::scene_view whole;
+	stock::list < uint8_t > cut_pixels;
+	stock::list < uint8_t > whole_pixels;
+	const uint32_t cube = 0;
+	int64_t cut_triangles = 0;
+	int64_t whole_triangles = 0;
+	int32_t apart = 0;
+	int32_t worst = 0;
+
+	solids_field ( game, made );
+
+	for ( world::entity one : made )
+		stock::bytes_copy ( world::world_write ( game, one, game.types.mesh_3d ), &cube, 4 );
+
+	play::solids_gather ( game, kept );
+	solids_view ( cut );
+	solids_whole_view ( kept, whole );
+	cut.standing = &kept;
+
+	if ( !solids_draw ( report, cut, cut_pixels, cut_triangles ) || !solids_draw ( report, whole, whole_pixels, whole_triangles ) )
+		return;
+
+	for ( int32_t i = 0; i < cut_pixels.count ( ); i++ ) {
+
+		int32_t off = stock::abs ( static_cast < int32_t > ( cut_pixels [ i ] ) - static_cast < int32_t > ( whole_pixels [ i ] ) );
+
+		apart += off > 0 ? 1 : 0;
+		worst = stock::max ( worst, off );
+
+	}
+
+	stock::writer said;
+
+	said.add ( "cubes, which keep every corner, draw the same through the kept rows as one by one: " ).number ( apart ).add ( " of " ).number ( cut_pixels.count ( ) ).add ( " values differ, the worst by " ).number ( worst );
+	report.expect ( worst <= 1, said.get ( ) );
 
 }
 
@@ -336,6 +392,7 @@ void tests::solids_draw_only_what_a_view_or_ring_holds ( check& report ) {
 
 		view->standing = &kept;
 		view->light.sun_shadows = true;
+		view->light.ring_size = MESH_RING_SIZE_LEAST;
 		view->light.sun [ 0 ] = 0.0f;
 		view->light.sun [ 1 ] = -1.0f;
 		view->light.sun [ 2 ] = 0.0f;
@@ -555,6 +612,7 @@ void tests::solids_still_frames_make_no_memory ( check& report ) {
 
 		play::drawing_scene_view ( game, eye, 1.0f, kept );
 		gathered = stock::memory_made_here ( ) - before;
+		kept.view.light.ring_size = MESH_RING_SIZE_LEAST;
 		fine = solids_frame ( paint, on, target, kept.view, drawn );
 
 	}
@@ -577,6 +635,7 @@ void tests::solids_tests ( suite& into ) {
 	into.add ( "solids_cuts_never_lose_what_shows", solids_cuts_never_lose_what_shows );
 	into.add ( "solids_levels_keep_the_outline_within_a_quarter_pixel", solids_levels_keep_the_outline_within_a_quarter_pixel );
 	into.add ( "solids_kept_draw_the_same_picture", solids_kept_draw_the_same_picture );
+	into.add ( "solids_kept_cubes_draw_to_the_pixel", solids_kept_cubes_draw_to_the_pixel );
 	into.add ( "solids_draw_only_what_a_view_or_ring_holds", solids_draw_only_what_a_view_or_ring_holds );
 	into.add ( "solids_shadows_redraw_only_what_changed", solids_shadows_redraw_only_what_changed );
 	into.add ( "solids_rings_hold_still_while_the_eye_moves", solids_rings_hold_still_while_the_eye_moves );

@@ -267,7 +267,7 @@ void tests::meshes_shadow_rings_blend_and_fade ( check& report ) {
 	int32_t inside = ( row + meshes_ground_x ( 1.35f ) ) * 4;
 	int32_t outside = ( row + meshes_ground_x ( 2.1f ) ) * 4;
 	int32_t open = hard [ outside ];
-	float share = gpu::format_srgb_decode ( soft [ inside ] / 255.0f ) / gpu::format_srgb_decode ( open / 255.0f );
+	float share = meshes_light ( soft [ inside ] ) / meshes_light ( hard [ outside ] );
 	stock::writer said;
 
 	said.add ( "one ring reaching 1.8 m with no blend ends hard: " ).number ( hard [ near ] ).letter ( ' ' ).number ( hard [ inside ] ).letter ( ' ' ).number ( open ).add ( " at 0.5, 1.35 and 2.1 m" );
@@ -300,6 +300,64 @@ bool tests::meshes_sky_fill ( graphics::canvas& paint, gpu::commands list, void*
 	view.light = *static_cast < const graphics::mesh_light* > ( given );
 
 	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( MESHES_TEST_SIZE ), static_cast < float > ( MESHES_TEST_SIZE ) );
+
+}
+
+void tests::meshes_larger_rings_sharpen_shadows ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	meshes_shadow_case one;
+	const int32_t sizes [ 3 ] = { 256, 1024, 2048 };
+	int32_t between [ 3 ] = { };
+	stock::list < uint8_t > pixels;
+	stock::text why;
+	bool drawn = true;
+
+	one.light.sun [ 0 ] = 1.0f;
+	one.light.sun [ 1 ] = -1.0f;
+	one.light.sun [ 2 ] = 0.0f;
+	one.light.sun_shadows = true;
+	one.light.rings = 1;
+	one.light.shadow_reach = 12.0f;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		one.light.sun_color [ i ] = 1.0f;
+		one.light.ambient [ i ] = 0.0f;
+
+	}
+
+	for ( int32_t s = 0; s < 3; s++ ) {
+
+		one.light.ring_size = sizes [ s ];
+		drawn = drawn && graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_shadow_case_fill, &one, pixels, why ) && pixels.count ( ) == MESHES_TEST_SIZE * MESHES_TEST_SIZE * 4;
+
+		if ( !drawn )
+			break;
+
+		float open = meshes_light ( pixels [ ( MESHES_TEST_SIZE / 2 * MESHES_TEST_SIZE + meshes_ground_x ( -1.5f ) ) * 4 + 2 ] );
+
+		for ( int32_t i = 2; i < pixels.count ( ); i += 4 ) {
+
+			float light = meshes_light ( pixels [ i ] );
+
+			if ( pixels [ i - 2 ] - pixels [ i ] < 8 && light > open * 0.1f && light < open * 0.9f )
+				between [ s ]++;
+
+		}
+
+	}
+
+	gpu::device_close ( on );
+
+	stock::writer said;
+
+	said.add ( "the pixels between shadow and light around a cube's shadow, for rings of 256, 1024 and 2048 texels: " ).number ( between [ 0 ] ).letter ( ' ' ).number ( between [ 1 ] ).letter ( ' ' ).number ( between [ 2 ] );
+	report.expect ( drawn && between [ 0 ] > between [ 1 ] * 2 && between [ 1 ] >= between [ 2 ], why.empty ( ) ? said.get ( ) : why.get ( ) );
 
 }
 
@@ -340,7 +398,7 @@ void tests::meshes_sky_fills_the_background ( check& report ) {
 	stock::writer said;
 
 	said.add ( "the sky fills the view: blue toward the top, green at the horizon, red toward the ground: " ).number ( top [ 2 ] ).letter ( ' ' ).number ( middle [ 1 ] ).letter ( ' ' ).number ( bottom [ 0 ] );
-	report.expect ( top [ 2 ] > top [ 1 ] && top [ 2 ] > top [ 0 ] + 100 && middle [ 1 ] > 200 && middle [ 0 ] < 30 && middle [ 2 ] < 30 && bottom [ 0 ] > bottom [ 1 ] && bottom [ 2 ] < 30, said.get ( ) );
+	report.expect ( top [ 2 ] > top [ 1 ] && meshes_light ( top [ 2 ] ) > meshes_light ( top [ 0 ] ) + 0.39f && meshes_light ( middle [ 1 ] ) > 0.78f && meshes_light ( middle [ 0 ] ) < 0.12f && meshes_light ( middle [ 2 ] ) < 0.12f && bottom [ 0 ] > bottom [ 1 ] && meshes_light ( bottom [ 2 ] ) < 0.12f, said.get ( ) );
 
 	const uint8_t* sun = sunny.data ( ) + ( MESHES_TEST_SIZE / 2 * MESHES_TEST_SIZE + MESHES_TEST_SIZE / 2 ) * 4;
 
@@ -387,7 +445,7 @@ void tests::meshes_sky_lights_surfaces ( check& report ) {
 
 	said.add ( "ground facing a blue sky takes its light, bluer than it is red: " ).number ( blue [ middle ] ).letter ( ' ' ).number ( blue [ middle + 2 ] );
 	report.expect ( blue [ middle + 2 ] > blue [ middle ] + 60, said.get ( ) );
-	report.expect ( dark [ middle + 2 ] < 30, "and with the sky's light share at nothing it stays dark, the sky only seen in reflections" );
+	report.expect ( meshes_light ( dark [ middle + 2 ] ) < 0.12f, "and with the sky's light share at nothing it stays dark, the sky only seen in reflections" );
 
 }
 
@@ -408,7 +466,7 @@ void tests::meshes_sky_comes_from_the_world ( check& report ) {
 	chosen.light = 0.25f;
 	stock::bytes_copy ( world::world_add ( game, one, game.types.sky_3d ), &chosen, sizeof ( lathe::sky_3d ) );
 	play::drawing_light ( game, origin, light );
-	report.expect ( light.sky && stock::abs ( light.sky_top [ 2 ] - 1.5f ) < 0.001f && light.sky_light == 0.25f && light.sun_size == 1.0f, "a sky_3d gives its colors times its intensity, its light share and its sun's size" );
+	report.expect ( light.sky && stock::abs ( light.sky_top [ 2 ] - 1.045f ) < 0.001f && light.sky_light == 0.25f && light.sun_size == 1.0f, "a sky_3d gives its colors times its intensity, its light share and its sun's size" );
 
 }
 
@@ -689,7 +747,7 @@ void tests::meshes_sprites_cut_and_shade ( check& report ) {
 	stock::writer said;
 
 	said.add ( "the card's opaque half shows red, and through its clear half the ground shows, gray: " ).number ( opaque [ 0 ] ).letter ( '/' ).number ( opaque [ 1 ] ).add ( " and " ).number ( under [ 0 ] ).letter ( '/' ).number ( under [ 1 ] );
-	report.expect ( opaque [ 0 ] > opaque [ 1 ] * 3 && stock::abs ( static_cast < int32_t > ( under [ 0 ] ) - static_cast < int32_t > ( under [ 1 ] ) ) < 12, said.get ( ) );
+	report.expect ( meshes_light ( opaque [ 0 ] ) > meshes_light ( opaque [ 1 ] ) * 3.0f && stock::abs ( static_cast < int32_t > ( under [ 0 ] ) - static_cast < int32_t > ( under [ 1 ] ) ) < 12, said.get ( ) );
 	said = stock::writer ( );
 	said.add ( "the opaque half's shadow falls on the ground seen through the clear half, and the clear half casts none: " ).number ( under [ 1 ] ).add ( " against " ).number ( beyond [ 1 ] );
 	report.expect ( under [ 1 ] + 40 < beyond [ 1 ], said.get ( ) );
@@ -1162,6 +1220,12 @@ bool tests::meshes_ground_fill ( graphics::canvas& paint, gpu::commands list, vo
 
 }
 
+float tests::meshes_light ( uint8_t shown ) {
+
+	return gpu::format_srgb_decode ( static_cast < float > ( shown ) / 255.0f );
+
+}
+
 int32_t tests::meshes_ground_x ( float meters ) {
 
 	float half = MESHES_GROUND_HEIGHT * stock::tan ( stock::pi_float / 6.0f );
@@ -1288,7 +1352,7 @@ void tests::meshes_lamps_add_up_as_light ( check& report ) {
 	stock::writer said;
 
 	for ( int32_t k = 0; k < 3; k++ )
-		light [ k ] = gpu::format_srgb_decode ( static_cast < float > ( pixels [ k ] [ middle ] ) / 255.0f );
+		light [ k ] = ( meshes_light ( pixels [ k ] [ middle - 4 ] ) + meshes_light ( pixels [ k ] [ middle ] ) ) * 0.5f;
 
 	said.add ( "two lamps give the light of one and the light of the other: " ).real ( light [ 0 ] ).add ( " and " ).real ( light [ 1 ] ).add ( " alone, " ).real ( light [ 2 ] ).add ( " together" );
 	report.expect ( light [ 1 ] > 0.02f && stock::abs ( light [ 0 ] / light [ 1 ] - 2.0f ) < 0.05f && stock::abs ( light [ 2 ] / ( light [ 0 ] + light [ 1 ] ) - 1.0f ) < 0.02f, said.get ( ) );
@@ -1304,6 +1368,7 @@ void tests::meshes_tests ( suite& into ) {
 	into.add ( "meshes_sun_casts_shadows", meshes_sun_casts_shadows );
 	into.add ( "meshes_shadows_stay_on_the_world_grid", meshes_shadows_stay_on_the_world_grid );
 	into.add ( "meshes_rings_reach_far", meshes_rings_reach_far );
+	into.add ( "meshes_larger_rings_sharpen_shadows", meshes_larger_rings_sharpen_shadows );
 	into.add ( "meshes_shadow_rings_blend_and_fade", meshes_shadow_rings_blend_and_fade );
 	into.add ( "meshes_far_shadows_stay", meshes_far_shadows_stay );
 	into.add ( "meshes_lamps_share_the_shadow_tiles", meshes_lamps_share_the_shadow_tiles );

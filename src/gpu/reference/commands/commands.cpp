@@ -21,7 +21,18 @@ gpu::reference_command& gpu::reference_record ( void* list, reference_step kind 
 void* gpu::reference_commands_begin ( void* native, int32_t slot ) {
 
 	reference_device& device = *static_cast < reference_device* > ( native );
-	reference_list* made = stock::construct < reference_list > ( stock::allocate ( sizeof ( reference_list ), stock::memory_tag::GPU ) );
+	reference_list* made = nullptr;
+
+	if ( device.spare.empty ( ) ) {
+
+		made = stock::construct < reference_list > ( stock::allocate ( sizeof ( reference_list ), stock::memory_tag::GPU ) );
+
+	} else {
+
+		made = static_cast < reference_list* > ( device.spare.back ( ) );
+		device.spare.pop ( );
+
+	}
 
 	made->device = &device;
 	made->slot = slot;
@@ -49,8 +60,10 @@ void gpu::reference_slot_reset ( void* native, int32_t slot ) {
 
 		reference_list* found = static_cast < reference_list* > ( each );
 
-		stock::destruct ( found );
-		stock::release ( found );
+		found->commands.clear ( );
+		found->passes.clear ( );
+		found->bytes.clear ( );
+		device.spare.push ( found );
 
 	}
 

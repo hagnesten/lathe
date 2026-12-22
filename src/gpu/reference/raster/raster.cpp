@@ -854,10 +854,10 @@ void gpu::reference_draw_run ( reference_drawing& state, int32_t count, int32_t 
 
 	}
 
-	raster.limits [ 0 ] = stock::max ( stock::max ( 0, state.scissor [ 0 ] ), static_cast < int32_t > ( stock::floor ( view [ 0 ] ) ) );
-	raster.limits [ 1 ] = stock::max ( stock::max ( 0, state.scissor [ 1 ] ), static_cast < int32_t > ( stock::floor ( view [ 1 ] ) ) );
-	raster.limits [ 2 ] = stock::min ( stock::min ( state.pass.width, state.scissor [ 0 ] + state.scissor [ 2 ] ), static_cast < int32_t > ( stock::ceil ( view [ 0 ] + view [ 2 ] ) ) );
-	raster.limits [ 3 ] = stock::min ( stock::min ( state.pass.height, state.scissor [ 1 ] + state.scissor [ 3 ] ), static_cast < int32_t > ( stock::ceil ( view [ 1 ] + view [ 3 ] ) ) );
+	raster.limits [ 0 ] = stock::max ( stock::max ( state.pass.left, state.scissor [ 0 ] ), static_cast < int32_t > ( stock::floor ( view [ 0 ] ) ) );
+	raster.limits [ 1 ] = stock::max ( stock::max ( state.pass.top, state.scissor [ 1 ] ), static_cast < int32_t > ( stock::floor ( view [ 1 ] ) ) );
+	raster.limits [ 2 ] = stock::min ( stock::min ( state.pass.left + state.pass.width, state.scissor [ 0 ] + state.scissor [ 2 ] ), static_cast < int32_t > ( stock::ceil ( view [ 0 ] + view [ 2 ] ) ) );
+	raster.limits [ 3 ] = stock::min ( stock::min ( state.pass.top + state.pass.height, state.scissor [ 1 ] + state.scissor [ 3 ] ), static_cast < int32_t > ( stock::ceil ( view [ 1 ] + view [ 3 ] ) ) );
 
 	stock::list < reference_vertex > shaded;
 

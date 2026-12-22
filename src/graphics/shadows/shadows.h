@@ -21,6 +21,8 @@ namespace graphics {
 
 	bool shadows_begin ( mesh_drawer& drawer, gpu::device on );
 
+	bool shadows_resize ( mesh_drawer& drawer, int32_t ring_size );
+
 	float shadows_ring_reach ( const mesh_light& light, int32_t ring );
 
 	float shadows_ring_depth ( const mesh_light& light, int32_t ring );

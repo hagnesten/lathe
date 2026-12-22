@@ -28,7 +28,11 @@ namespace tests {
 
 	void solids_levels_keep_the_outline_within_a_quarter_pixel ( check& report );
 
+	void solids_whole_view ( const graphics::solid_batch& kept, graphics::scene_view& out );
+
 	void solids_kept_draw_the_same_picture ( check& report );
+
+	void solids_kept_cubes_draw_to_the_pixel ( check& report );
 
 	void solids_draw_only_what_a_view_or_ring_holds ( check& report );
 

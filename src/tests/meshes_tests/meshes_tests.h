@@ -58,6 +58,8 @@ namespace tests {
 
 	void meshes_rings_reach_far ( check& report );
 
+	void meshes_larger_rings_sharpen_shadows ( check& report );
+
 	void meshes_shadow_rings_blend_and_fade ( check& report );
 
 	void meshes_far_shadows_stay ( check& report );
@@ -99,6 +101,8 @@ namespace tests {
 	bool meshes_ground_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	void meshes_test_view ( graphics::scene_view& view );
+
+	float meshes_light ( uint8_t shown );
 
 	int32_t meshes_ground_x ( float meters );
 
