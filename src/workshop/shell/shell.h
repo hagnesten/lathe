@@ -489,6 +489,14 @@ namespace workshop {
 
 	void shell_bar ( shell& made );
 
+	void shell_caption ( shell& made );
+
+	void shell_tools_edit ( shell& made );
+
+	void shell_tools_play ( shell& made );
+
+	void shell_tools_game ( shell& made );
+
 	void shell_theme_apply ( shell& made );
 
 	float shell_scale ( const shell& made );

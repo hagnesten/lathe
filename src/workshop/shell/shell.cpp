@@ -922,6 +922,24 @@ bool workshop::shell_caption_button ( shell& made, const char* words, const char
 void workshop::shell_bar ( shell& made ) {
 
 	gui::context& ui = made.ui;
+
+	shell_caption ( made );
+
+	int32_t tools = gui::row ( ui, "tools" );
+
+	ui.nodes [ tools ].inset = made.look.space_small;
+	gui::size ( ui, tools, 0.0f, SHELL_TOOLS_HEIGHT );
+	gui::align ( ui, tools, gui::node_align::CENTER );
+	shell_tools_edit ( made );
+	shell_tools_play ( made );
+	shell_tools_game ( made );
+	gui::end ( ui );
+
+}
+
+void workshop::shell_caption ( shell& made ) {
+
+	gui::context& ui = made.ui;
 	int32_t bar = gui::row ( ui, "bar" );
 
 	made.caption_nodes.clear ( );
@@ -969,12 +987,11 @@ void workshop::shell_bar ( shell& made ) {
 
 	gui::end ( ui );
 
-	int32_t tools = gui::row ( ui, "tools" );
+}
 
-	ui.nodes [ tools ].inset = made.look.space_small;
-	gui::size ( ui, tools, 0.0f, SHELL_TOOLS_HEIGHT );
-	gui::align ( ui, tools, gui::node_align::CENTER );
+void workshop::shell_tools_edit ( shell& made ) {
 
+	gui::context& ui = made.ui;
 	int32_t left = gui::row ( ui, "left", SHELL_TOOL_GAP );
 
 	gui::align ( ui, left, gui::node_align::CENTER );
@@ -1028,6 +1045,11 @@ void workshop::shell_bar ( shell& made ) {
 
 	gui::end ( ui );
 
+}
+
+void workshop::shell_tools_play ( shell& made ) {
+
+	gui::context& ui = made.ui;
 	int32_t middle = gui::row ( ui, "play", SHELL_TOOL_GAP, SHELL_TOOL_GAP );
 
 	gui::align ( ui, middle, gui::node_align::CENTER );
@@ -1059,6 +1081,11 @@ void workshop::shell_bar ( shell& made ) {
 
 	gui::end ( ui );
 
+}
+
+void workshop::shell_tools_game ( shell& made ) {
+
+	gui::context& ui = made.ui;
 	int32_t right = gui::row ( ui, "right", SHELL_TOOL_GAP );
 
 	gui::align ( ui, right, gui::node_align::CENTER );
@@ -1080,7 +1107,6 @@ void workshop::shell_bar ( shell& made ) {
 	if ( !made.hub )
 		shell_workspaces ( made );
 
-	gui::end ( ui );
 	gui::end ( ui );
 
 }
