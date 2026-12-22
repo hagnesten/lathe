@@ -1418,6 +1418,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	editing_hdr hdr;
 	int32_t hdr_kept = made.hdr_range;
 
+	paint.pictures.background = frames <= 0;
+
 	if ( frames > 0 )
 		made.hdr_range = 0;
 

@@ -41,6 +41,7 @@ namespace graphics {
 		int64_t capacity = 0;
 		int64_t used = 0;
 		stock::list < int32_t > pictures;
+		int64_t given_away = 0;
 		gpu::upload_slice waiting;
 		int64_t waiting_at = 0;
 		int64_t waiting_bytes = 0;

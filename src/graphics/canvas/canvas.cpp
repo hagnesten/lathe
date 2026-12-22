@@ -349,8 +349,20 @@ bool graphics::canvas_sheaf ( canvas& paint, const sprite_sheaf& from, const flo
 	canvas_sheaf_draw made;
 	int32_t first = paint.sheaf_draws.count ( );
 
-	while ( slot.pictures.count ( ) < from.name_count )
-		slot.pictures.push ( pictures_named ( paint.pictures, paint.on, from.names [ slot.pictures.count ( ) ], paint.content_root ) );
+	if ( slot.given_away != paint.pictures.given_away )
+		slot.pictures.clear ( );
+
+	for ( int32_t i = 0; i < from.name_count; i++ ) {
+
+		if ( i == slot.pictures.count ( ) )
+			slot.pictures.push ( pictures_named ( paint.pictures, paint.on, from.names [ i ], paint.content_root ) );
+
+		if ( slot.pictures [ i ] >= 0 )
+			paint.pictures.slots [ slot.pictures [ i ] ].used = ++paint.pictures.clock;
+
+	}
+
+	slot.given_away = paint.pictures.given_away;
 
 	canvas_transform_push ( paint, affine );
 

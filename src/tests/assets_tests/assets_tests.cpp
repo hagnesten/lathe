@@ -13,7 +13,8 @@
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/models_tests/models_tests.h"
 #include "workshop/shell/shell.h"
-#include "graphics/pictures/pictures.h"
+#include "gpu/frames/frames.h"
+#include "os/time/clock/clock.h"
 #include "graphics/meshes/meshes.h"
 #include "image/png/png.h"
 #include "image/picture/picture.h"
@@ -354,6 +355,151 @@ bool tests::assets_png ( const stock::text& path, int32_t width, int32_t height,
 
 }
 
+bool tests::assets_pictures_frame ( graphics::picture_cache& cache, gpu::device on ) {
+
+	gpu::frame_begin ( on );
+
+	gpu::commands list = gpu::commands_begin ( on );
+	bool fine = graphics::pictures_upload ( cache, on, list );
+
+	gpu::commands_submit ( on, list );
+	gpu::frame_end ( on );
+
+	return fine;
+
+}
+
+int32_t tests::assets_thumbnail_wait ( graphics::picture_cache& cache, gpu::device on, const stock::text& path ) {
+
+	int64_t late = os::clock_now ( ) + 20000000000ll;
+	int32_t at = graphics::pictures_find ( cache, on, path );
+
+	while ( cache.slots [ *cache.places.find ( path ) ].loading && os::clock_now ( ) < late ) {
+
+		assets_pictures_frame ( cache, on );
+		os::clock_rest ( 1000000 );
+		at = graphics::pictures_find ( cache, on, path );
+
+	}
+
+	return at;
+
+}
+
+void tests::assets_thumbnails_come_a_few_a_frame ( check& report ) {
+
+	stock::text root;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !report.expect ( os::folder_temp_make ( "lathe-thumbnails", root ) == os::file_error::NONE, "a folder is made for the files" ) )
+		return;
+
+	graphics::picture_cache cache;
+	stock::list < stock::text > paths;
+	int64_t late = os::clock_now ( ) + 20000000000ll;
+	int32_t shown = 0;
+	int32_t most = 0;
+
+	cache.background = true;
+
+	for ( int32_t i = 0; i < 40; i++ ) {
+
+		paths.push ( stock::path_join ( root, stock::writer ( ).number ( i ).add ( ".png" ).take ( ) ) );
+		assets_png ( paths [ i ], 8, 8, i );
+
+	}
+
+	while ( shown < 40 && os::clock_now ( ) < late ) {
+
+		int32_t before = shown;
+
+		shown = 0;
+
+		for ( const stock::text& path : paths )
+			shown += graphics::pictures_find ( cache, on, path ) >= 0 ? 1 : 0;
+
+		most = stock::max ( most, shown - before );
+		assets_pictures_frame ( cache, on );
+
+	}
+
+	report.same ( shown, 40, "every picture is shown in the end" );
+	report.same ( most, PICTURES_TAKEN_A_FRAME, "but no frame has to make more than sixteen of them" );
+	graphics::pictures_stop ( cache, on );
+	os::folder_remove_tree ( root );
+	gpu::device_close ( on );
+
+}
+
+void tests::assets_thumbnails_load_in_the_background ( check& report ) {
+
+	stock::text root;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !report.expect ( os::folder_temp_make ( "lathe-thumbnails", root ) == os::file_error::NONE, "a folder is made for the files" ) )
+		return;
+
+	graphics::picture_cache cache;
+	stock::text hero = stock::path_normalize ( stock::path_join ( root, "hero.png" ) );
+	stock::text broken = stock::path_normalize ( stock::path_join ( root, "broken.png" ) );
+
+	cache.background = true;
+	assets_png ( hero, 256, 64, 200 );
+	os::file_save ( broken, "not a picture", 13 );
+
+	report.expect ( graphics::pictures_find ( cache, on, hero ) < 0 && cache.slots [ 0 ].loading, "asking for a thumbnail answers at once, before the file is read" );
+
+	int32_t at = assets_thumbnail_wait ( cache, on, hero );
+
+	report.expect ( at == 0 && cache.slots [ 0 ].width == 128 && cache.slots [ 0 ].height == 32, "it is there some frames later, at most 128 pixels a side" );
+	report.expect ( assets_thumbnail_wait ( cache, on, broken ) < 0 && cache.slots [ 1 ].failed, "a file that is no picture ends as failed" );
+	assets_png ( hero, 16, 48, 50 );
+	report.same ( graphics::pictures_reload ( cache, on, hero ), 1, "a changed file is asked for again" );
+	report.expect ( assets_thumbnail_wait ( cache, on, hero ) == 0 && cache.slots [ 0 ].width == 16 && cache.slots [ 0 ].height == 48, "and shows its new picture" );
+	os::file_replace ( hero, "half", 4 );
+	graphics::pictures_reload ( cache, on, hero );
+	report.expect ( assets_thumbnail_wait ( cache, on, hero ) == 0 && cache.slots [ 0 ].width == 16, "a file caught half written keeps the picture it had" );
+	assets_png ( hero, 20, 20, 50 );
+	graphics::pictures_reload ( cache, on, hero );
+	assets_pictures_frame ( cache, on );
+	assets_png ( hero, 30, 10, 50 );
+	graphics::pictures_reload ( cache, on, hero );
+	report.expect ( assets_thumbnail_wait ( cache, on, hero ) == 0 && cache.slots [ 0 ].width == 30, "a file that changes while it is being read ends with its last picture" );
+	graphics::pictures_find ( cache, on, stock::path_join ( root, "never.png" ) );
+	assets_pictures_frame ( cache, on );
+	graphics::pictures_stop ( cache, on );
+	report.expect ( cache.slots.empty ( ) && !cache.loader, "stopping while a file is being read waits for it" );
+	os::folder_remove_tree ( root );
+	gpu::device_close ( on );
+
+}
+
+void tests::assets_pictures_make_room ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	graphics::picture_cache cache;
+	const uint8_t dot [ 4 ] = { 1, 2, 3, 255 };
+	bool fine = true;
+
+	for ( int32_t i = 0; i < PICTURES_MOST; i++ )
+		fine = graphics::pictures_live ( cache, on, stock::text ( stock::writer ( ).number ( i ).get ( ) ), 1, 1, dot, 1 ) == i && fine;
+
+	report.expect ( fine, "the cache fills up" );
+	report.expect ( graphics::pictures_live ( cache, on, stock::text ( "more" ), 1, 1, dot, 1 ) < 0, "a picture this frame shows never gives up its place" );
+	assets_pictures_frame ( cache, on );
+	report.same ( graphics::pictures_live ( cache, on, stock::text ( "0" ), 1, 1, dot, 1 ), 0, "the first is shown again" );
+	assets_pictures_frame ( cache, on );
+	report.same ( graphics::pictures_live ( cache, on, stock::text ( "more" ), 1, 1, dot, 1 ), 1, "a new one takes the place of the one unused the longest" );
+	report.expect ( graphics::pictures_live ( cache, on, stock::text ( "1" ), 1, 1, dot, 1 ) == 2 && cache.slots.count ( ) == PICTURES_MOST, "which loads again when it is asked for" );
+	graphics::pictures_stop ( cache, on );
+	gpu::device_close ( on );
+
+}
+
 void tests::assets_reload_in_place ( check& report ) {
 
 	stock::text root;
@@ -547,6 +693,9 @@ void tests::assets_tests ( suite& into ) {
 	into.add ( "content_import_action_brings_files_into_the_game", content_import_action_brings_files_into_the_game );
 	into.add ( "dialog_splits_picked_files", dialog_splits_picked_files );
 	into.add ( "assets_reload_in_place", assets_reload_in_place );
+	into.add ( "assets_thumbnails_come_a_few_a_frame", assets_thumbnails_come_a_few_a_frame );
+	into.add ( "assets_thumbnails_load_in_the_background", assets_thumbnails_load_in_the_background );
+	into.add ( "assets_pictures_make_room", assets_pictures_make_room );
 	into.add ( "assets_changes_rescan_and_reload", assets_changes_rescan_and_reload );
 
 }

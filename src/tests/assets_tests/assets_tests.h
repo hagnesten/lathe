@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "graphics/pictures/pictures.h"
 #include "stock/strings/text/text.h"
 
 namespace workshop {
@@ -30,6 +31,15 @@ namespace tests {
 	bool assets_png ( const stock::text& path, int32_t width, int32_t height, uint8_t red );
 
 	void assets_reload_in_place ( check& report );
+	void assets_thumbnails_load_in_the_background ( check& report );
+
+	void assets_thumbnails_come_a_few_a_frame ( check& report );
+
+	void assets_pictures_make_room ( check& report );
+
+	bool assets_pictures_frame ( graphics::picture_cache& cache, gpu::device on );
+
+	int32_t assets_thumbnail_wait ( graphics::picture_cache& cache, gpu::device on, const stock::text& path );
 
 	void assets_settle ( workshop::shell& made );
 
