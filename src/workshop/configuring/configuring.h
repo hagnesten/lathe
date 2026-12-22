@@ -20,6 +20,8 @@ namespace workshop {
 
 	bool configuring_project ( action_context& at, const action_values& given, action_result& out );
 
+	bool configuring_store ( project& game, project& changed, stock::text& why );
+
 	bool configuring_change ( project& changed, const stock::text& field, const stock::text& value, stock::text& why );
 
 	bool configuring_keep ( const action_context& at, project& changed, action_result& out );

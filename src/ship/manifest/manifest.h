@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "stock/formats/lines/lines.h"
+#include "content/parts/parts.h"
 #include "play/timing/timing.h"
 #include "net/sessions/rules/rules.h"
 #include "play/meeting/meeting.h"
@@ -30,6 +31,7 @@ namespace ship {
 		net::session_rules rules;
 		bool server = false;
 		play::meeting_rules layers;
+		stock::list < content::game_part > parts;
 
 	};
 

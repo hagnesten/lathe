@@ -68,7 +68,7 @@ void workshop::linking_register ( action_registry& registry ) {
 		{
 			.name = "content_check",
 			.title = "Check the files",
-			.description = "Looks through every file of the game with the project's checks and lists what is wrong, one per line: the check (missing, unreadable, letters or copies), the file, then what is wrong with it. A second run opens only what changed.",
+			.description = "Looks through every file of the game with the project's checks and lists what is wrong, one per line: the check (missing, unreadable, letters, copies or parts), the file, then what is wrong with it. A second run opens only what changed.",
 			.keywords = "validate verify broken damaged missing duplicate asset",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
@@ -301,7 +301,7 @@ bool workshop::linking_check ( action_context& at, const action_values& given, a
 
 	run.worker.join ( );
 	run.busy = false;
-	content::checking_start ( run, root, at.game->checks );
+	content::checking_start ( run, root, at.game->checks, at.game->parts );
 	run.worker.join ( );
 	run.busy = at.checks != nullptr;
 

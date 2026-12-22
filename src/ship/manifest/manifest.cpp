@@ -61,6 +61,7 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 	stock::lines_integer ( out, game.width );
 	stock::lines_integer ( out, game.height );
 	stock::lines_end ( out );
+	content::parts_write ( game.parts, out );
 	play::timing_write ( game.time, out );
 	play::meeting_write ( game.layers, out );
 	net::rules_write ( game.rules, out );
@@ -154,7 +155,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 			}
 
-		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) || stock::lines_word_is ( document, line, 0, "layer" ) || net::rules_line ( document, line ) ) {
+		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) || stock::lines_word_is ( document, line, 0, "layer" ) || stock::lines_word_is ( document, line, 0, PARTS_WORD ) || net::rules_line ( document, line ) ) {
 
 			stock::text problem;
 			bool read = false;
@@ -165,6 +166,8 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 				read = play::meeting_read ( document, line, out.layers, problem );
 			else if ( stock::lines_word_is ( document, line, 0, "system" ) )
 				read = play::timing_rule_read ( document, line, out.time, problem );
+			else if ( stock::lines_word_is ( document, line, 0, PARTS_WORD ) )
+				read = content::parts_read ( document, line, out.parts, problem );
 			else
 				read = play::timing_read ( document, line, out.time, problem );
 
@@ -189,7 +192,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 		if ( !fine ) {
 
-			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module, actions, style, strings or mixer with a file name beside the game, language with a code, window with a width and height, a physics layer, simulation or network settings, or server alone" );
+			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module, actions, style, strings or mixer with a file name beside the game, language with a code, window with a width and height, a part with a name and a folder, a physics layer, simulation or network settings, or server alone" );
 			why = stock::text ( said.get ( ), said.size ( ) );
 
 			return false;

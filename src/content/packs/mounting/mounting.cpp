@@ -6,7 +6,7 @@
 
 constinit content::mounted_folders content::mounting_now;
 
-bool content::mounting_add ( const stock::text& root, const stock::text& path, stock::text& why ) {
+bool content::mounting_add ( const stock::text& root, const stock::text& path, stock::text& why, const stock::text& part, bool extra ) {
 
 	os::write_hold hold ( mounting_now.lock );
 	stock::text place = stock::path_normalize ( root );
@@ -16,9 +16,10 @@ bool content::mounting_add ( const stock::text& root, const stock::text& path, s
 		if ( ( *mounting_now.list ) [ i ]->root == place )
 			folder = ( *mounting_now.list ) [ i ];
 
+	int32_t at = !folder ? 0 : extra ? folder->billets.count ( ) : folder->own;
 	billet* added = stock::create < billet > ( stock::memory_tag::ASSETS );
 
-	if ( !billet_open ( path, folder ? folder->billets.back ( ) : nullptr, *added, why ) ) {
+	if ( !billet_open ( path, at > 0 ? folder->billets [ at - 1 ] : nullptr, *added, why ) ) {
 
 		stock::destroy ( added );
 
@@ -37,7 +38,9 @@ bool content::mounting_add ( const stock::text& root, const stock::text& path, s
 
 	}
 
-	folder->billets.push ( added );
+	added->part = part;
+	folder->billets.insert ( at, added );
+	folder->own += extra ? 0 : 1;
 
 	return true;
 
@@ -74,6 +77,37 @@ void content::mounting_drop ( const stock::text& root ) {
 
 }
 
+const content::billet_entry* content::mounting_inside ( const mounted_folder& folder, const stock::text& path, const billet*& from ) {
+
+	const billet* gone = nullptr;
+
+	for ( int32_t i = folder.billets.count ( ) - 1; i >= 0; i-- ) {
+
+		const billet* one = folder.billets [ i ];
+		const billet_entry* found = gone && gone->part == one->part ? nullptr : billet_find ( *one, path );
+
+		if ( !found )
+			continue;
+
+		if ( !found->gone ) {
+
+			from = one;
+
+			return found;
+
+		}
+
+		if ( one->part.empty ( ) )
+			return nullptr;
+
+		gone = one;
+
+	}
+
+	return nullptr;
+
+}
+
 const content::billet_entry* content::mounting_find ( const stock::text& path, const billet*& from ) {
 
 	if ( !mounting_now.list )
@@ -88,18 +122,8 @@ const content::billet_entry* content::mounting_find ( const stock::text& path, c
 		if ( !stock::path_relative_to ( whole, folder->root, inside ) )
 			continue;
 
-		for ( int32_t i = folder->billets.count ( ) - 1; i >= 0; i-- ) {
-
-			const billet_entry* found = billet_find ( *folder->billets [ i ], inside );
-
-			if ( !found )
-				continue;
-
-			from = folder->billets [ i ];
-
-			return found->gone ? nullptr : found;
-
-		}
+		if ( const billet_entry* found = mounting_inside ( *folder, inside, from ) )
+			return found;
 
 	}
 
@@ -111,7 +135,6 @@ void content::mounting_entries ( const stock::text& root, stock::list < billet_e
 
 	os::read_hold hold ( mounting_now.lock );
 	stock::text place = stock::path_normalize ( root );
-	stock::group < stock::text > seen;
 
 	out.clear ( );
 
@@ -123,9 +146,14 @@ void content::mounting_entries ( const stock::text& root, stock::list < billet_e
 			continue;
 
 		for ( int32_t k = folder.billets.count ( ) - 1; k >= 0; k-- )
-			for ( const billet_entry& entry : folder.billets [ k ]->list.entries )
-				if ( seen.add ( billet_key ( entry.path ) ) && !entry.gone )
+			for ( const billet_entry& entry : folder.billets [ k ]->list.entries ) {
+
+				const billet* from = nullptr;
+
+				if ( mounting_inside ( folder, entry.path, from ) == &entry )
 					out.push ( entry );
+
+			}
 
 	}
 

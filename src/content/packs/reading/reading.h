@@ -18,10 +18,13 @@ namespace content {
 		stock::table < asset_id, int32_t > ids;
 		stock::table < uint64_t, int32_t > blocks;
 		const billet* below = nullptr;
+		stock::text part;
 
 	};
 
 	bool billet_open ( const stock::text& path, const billet* below, billet& out, stock::text& why );
+
+	bool billet_follows ( const billet* below, uint64_t hash );
 
 	const billet_entry* billet_find ( const billet& in, const stock::text& path );
 

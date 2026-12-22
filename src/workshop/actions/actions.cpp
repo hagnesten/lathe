@@ -19,6 +19,7 @@
 #include "workshop/arranging/arranging.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
+#include "workshop/parting/parting.h"
 #include "workshop/ruling/ruling.h"
 #include "workshop/tuning/tuning.h"
 #include "workshop/weighing/weighing.h"
@@ -922,6 +923,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	imports_register ( registry );
 	tuning_register ( registry );
 	ruling_register ( registry );
+	parting_register ( registry );
 	linking_register ( registry );
 	parcels_register ( registry );
 	exporting_register ( registry );

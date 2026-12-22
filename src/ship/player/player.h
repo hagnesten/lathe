@@ -15,11 +15,20 @@
 #include "match/online/online.h"
 #include "match/feeding/feeding.h"
 #include "play/delays/delays.h"
+#include "content/packs/listing/listing.h"
 #include "ship/manifest/manifest.h"
 
 #define PLAYER_EXTRA "extra"
+#define PLAYER_PARTS_EVERY 1000000000ll
 
 namespace ship {
+
+	struct player_part {
+
+		int32_t packs = 0;
+		bool told = false;
+
+	};
 
 	struct player_state {
 
@@ -36,6 +45,8 @@ namespace ship {
 		code::live_screen screen;
 		match::online online;
 		stock::text trouble;
+		stock::list < player_part > parts;
+		int64_t parts_looked = 0;
 		play::delay_watch presses;
 		match::match_feed feed;
 		play::log_file log;
@@ -54,7 +65,15 @@ namespace ship {
 
 	stock::text player_pack ( const stock::text& folder, const stock::text& name, int32_t number );
 
-	bool player_mount ( const stock::text& folder, const stock::text& name, stock::text& why );
+	bool player_mount ( const stock::text& root, const stock::text& name, stock::text& why, const stock::text& part = stock::text ( ) );
+
+	bool player_extra ( const stock::text& folder, stock::text& why );
+
+	void player_learn ( const stock::list < content::billet_entry >& packed, world::world& into );
+
+	bool player_parts_mount ( player_state& state, int64_t now, stock::list < uint8_t >& fresh, stock::text& said );
+
+	void player_parts ( player_state& state, int64_t now, stock::list < stock::text >& came, stock::text& said );
 
 	bool player_load ( const stock::text& folder, const stock::text& name, stock::list < uint8_t >& bytes, stock::text& why );
 

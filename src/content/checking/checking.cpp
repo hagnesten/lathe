@@ -19,7 +19,8 @@ const content::check_facts content::checking_facts [ CHECKING_RULES ] = {
 	{ "missing", "Missing files", "Files that are named but not there" },
 	{ "unreadable", "Damaged files", "Files of the game that do not open" },
 	{ "letters", "Capital letters", "Names that Windows finds and Linux does not" },
-	{ "copies", "Copies", "Files that hold the same bytes as another" }
+	{ "copies", "Copies", "Files that hold the same bytes as another" },
+	{ "parts", "Use of parts", "Files that need a part of the game which may not be there" }
 
 };
 
@@ -31,7 +32,7 @@ content::check_run::~check_run ( ) {
 
 }
 
-bool content::checking_start ( check_run& run, const stock::text& root, const check_levels& levels ) {
+bool content::checking_start ( check_run& run, const stock::text& root, const check_levels& levels, const stock::list < game_part >& parts ) {
 
 	if ( run.busy )
 		return false;
@@ -45,6 +46,7 @@ bool content::checking_start ( check_run& run, const stock::text& root, const ch
 
 	run.root = root;
 	run.levels = levels;
+	run.parts = parts;
 	run.found.clear ( );
 	run.finished.store ( 0 );
 	run.busy = true;
@@ -93,6 +95,9 @@ void content::checking_work ( void* given ) {
 
 	if ( run.fine )
 		checking_run ( run.links, run.levels, run.memory, run.found );
+
+	if ( run.fine && run.levels.on ( check_rule::APART ) )
+		checking_apart ( run.links, run.parts, run.found );
 
 	run.finished.store ( 1 );
 
@@ -357,6 +362,25 @@ void content::checking_copies ( const asset_links& links, const check_memory& me
 
 }
 
+void content::checking_apart ( const asset_links& links, const stock::list < game_part >& parts, stock::list < check_finding >& out ) {
+
+	stock::list < int32_t > part_of;
+
+	for ( const link_file& one : links.files ) {
+
+		stock::text relative;
+
+		part_of.push ( stock::path_relative_to ( one.path, links.root, relative ) ? parts_of ( parts, relative ) : -1 );
+
+	}
+
+	for ( int32_t i = 0; !parts.empty ( ) && i < links.files.count ( ); i++ )
+		for ( int32_t used : links.files [ i ].uses )
+			if ( links.files [ i ].role != link_role::CODE && part_of [ used ] >= 0 && part_of [ used ] != part_of [ i ] )
+				out.push ( check_finding { check_rule::APART, links.files [ i ].path, stock::writer ( ).add ( stock::path_name ( links.files [ used ].path ) ).add ( " of the part " ).add ( parts [ part_of [ used ] ].name ).take ( ) } );
+
+}
+
 stock::text content::checking_said ( int32_t count ) {
 
 	if ( count == 0 )
@@ -385,6 +409,9 @@ stock::text content::checking_line ( const check_finding& one, const stock::text
 
 		case check_rule::COPIES:
 			return out.add ( " holds the same as " ).add ( stock::path_name ( one.words ) ).take ( );
+
+		case check_rule::APART:
+			return out.add ( " uses " ).add ( one.words ).add ( ", which may not be there" ).take ( );
 
 	}
 

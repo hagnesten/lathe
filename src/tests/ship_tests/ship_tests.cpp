@@ -400,7 +400,7 @@ void tests::ship_packs_and_patches ( check& report ) {
 	more.file = stock::path_join ( game, "coin.png" );
 	extra.push ( more );
 	content::billet_write ( stock::path_join ( stock::path_join ( fresh, PLAYER_EXTRA ), "hats.billet" ), extra, nullptr, made, why );
-	report.expect ( ship::player_mount ( fresh, asked.name, why ) && content::mounting_exists ( stock::path_join ( fresh, "hat.png" ) ) && content::mounting_exists ( hero ), "a pack put into the extra folder adds its files" );
+	report.expect ( ship::player_mount ( fresh, asked.name, why ) && ship::player_extra ( fresh, why ) && content::mounting_exists ( stock::path_join ( fresh, "hat.png" ) ) && content::mounting_exists ( hero ), "a pack put into the extra folder adds its files" );
 	content::mounting_drop ( fresh );
 
 	ship::ship_result whole;

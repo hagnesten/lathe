@@ -96,6 +96,7 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 
 	}
 
+	content::parts_write ( made.parts, out );
 	play::timing_write ( made.time, out );
 	play::meeting_write ( made.layers, out );
 	net::rules_write ( made.online, out );
@@ -193,6 +194,9 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 
 	if ( stock::lines_word_is ( document, line, 0, "simulation" ) )
 		return play::timing_read ( document, line, out.time, why );
+
+	if ( stock::lines_word_is ( document, line, 0, PARTS_WORD ) )
+		return content::parts_read ( document, line, out.parts, why );
 
 	for ( const project_text& one : project_texts )
 		if ( stock::lines_word_is ( document, line, 0, one.field ) )

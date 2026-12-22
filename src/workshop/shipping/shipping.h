@@ -14,7 +14,8 @@ namespace workshop {
 
 		NONE,
 		FOLDER,
-		SINCE
+		SINCE,
+		PART
 
 	};
 

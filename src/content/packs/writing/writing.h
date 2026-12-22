@@ -58,13 +58,15 @@ namespace content {
 
 	};
 
-	bool billet_write ( const stock::text& to, stock::list < billet_source >& files, const billet* below, billet_report& report, stock::text& why );
+	bool billet_write ( const stock::text& to, stock::list < billet_source >& files, const billet* below, billet_report& report, stock::text& why, const stock::text& part = stock::text ( ) );
 
-	bool billet_write_open ( os::file& out, jobs::pool& on, const stock::text& to, stock::list < billet_source >& files, const billet* below, billet_report& report, stock::text& why );
+	bool billet_write_open ( os::file& out, jobs::pool& on, const stock::text& to, stock::list < billet_source >& files, const billet* below, billet_report& report, stock::text& why, const stock::text& part = stock::text ( ) );
 
 	void billet_prepare ( const billet_source& from, const billet* below, const uint64_t* turns, billet_work& out );
 
-	const billet_entry* billet_find_below ( const billet* below, const stock::text& path );
+	const billet_entry* billet_find_below ( const billet* below, const stock::text& path, const stock::text& part );
+
+	void billet_report_add ( const billet_report& one, billet_report& out );
 
 	bool billet_say ( stock::text& why, const char* what, const stock::text& path, os::file_error error );
 

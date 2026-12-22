@@ -36,7 +36,7 @@ namespace program {
 
 	int32_t tailing_frame ( tailing_state& state, ship::player_state& played, graphics::canvas& paint, stock::text& said );
 
-	bool tailing_one ( const tailing_state& state, const stock::text& relative, ship::player_state& played, graphics::canvas& paint );
+	bool tailing_one ( const stock::text& folder, const stock::text& relative, ship::player_state& played, graphics::canvas& paint );
 
 	void tailing_stop ( tailing_state& state );
 

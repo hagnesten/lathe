@@ -49,7 +49,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 	state.folder = stock::path_parent ( stock::path_normalize ( path ) );
 
-	if ( !player_mount ( state.folder, stock::path_stem ( path ), why ) )
+	if ( !player_mount ( state.folder, stock::path_stem ( path ), why ) || !player_extra ( state.folder, why ) )
 		return false;
 
 	if ( !code::load_in_place ( stock::path_join ( state.folder, state.game.module ), state.module, why ) )
@@ -63,11 +63,13 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 		return false;
 
 	stock::list < content::billet_entry > packed;
+	stock::list < uint8_t > fresh;
 
+	state.parts.clear ( );
+	state.parts.resize ( state.game.parts.count ( ) );
+	player_parts_mount ( state, os::clock_now ( ), fresh, state.trouble );
 	content::mounting_entries ( state.folder, packed );
-
-	for ( const content::billet_entry& entry : packed )
-		world::assets_learn ( *state.authored, entry.path, content::ids_empty ( entry.id ) ? stock::text ( ) : content::ids_text ( entry.id ) );
+	player_learn ( packed, *state.authored );
 
 	world::scenes_start ( state.set, 1 );
 
@@ -169,14 +171,22 @@ stock::text ship::player_pack ( const stock::text& folder, const stock::text& na
 
 }
 
-bool ship::player_mount ( const stock::text& folder, const stock::text& name, stock::text& why ) {
+bool ship::player_mount ( const stock::text& root, const stock::text& name, stock::text& why, const stock::text& part ) {
+
+	stock::text folder = part.empty ( ) ? root : stock::path_join ( root, PARTS_FOLDER );
+
+	for ( int32_t i = 0; os::file_exists ( player_pack ( folder, name, i ) ); i++ )
+		if ( !content::mounting_add ( root, player_pack ( folder, name, i ), why, part ) )
+			return false;
+
+	return true;
+
+}
+
+bool ship::player_extra ( const stock::text& folder, stock::text& why ) {
 
 	stock::list < os::folder_entry > found;
 	stock::text extra = stock::path_join ( folder, PLAYER_EXTRA );
-
-	for ( int32_t i = 0; os::file_exists ( player_pack ( folder, name, i ) ); i++ )
-		if ( !content::mounting_add ( folder, player_pack ( folder, name, i ), why ) )
-			return false;
 
 	if ( os::folder_list ( extra, found ) != os::file_error::NONE )
 		return true;
@@ -184,13 +194,91 @@ bool ship::player_mount ( const stock::text& folder, const stock::text& name, st
 	stock::sort_stable ( found, [ ] ( const os::folder_entry& a, const os::folder_entry& b ) { return a.name < b.name; } );
 
 	for ( const os::folder_entry& one : found )
-		if ( !one.folder && one.name.ends ( BILLET_ENDING ) && !content::mounting_add ( folder, stock::path_join ( extra, one.name ), why ) )
+		if ( !one.folder && one.name.ends ( BILLET_ENDING ) && !content::mounting_add ( folder, stock::path_join ( extra, one.name ), why, stock::text ( ), true ) )
 			return false;
 
 	return true;
 
 }
 
+void ship::player_learn ( const stock::list < content::billet_entry >& packed, world::world& into ) {
+
+	for ( const content::billet_entry& entry : packed )
+		world::assets_learn ( into, entry.path, content::ids_empty ( entry.id ) ? stock::text ( ) : content::ids_text ( entry.id ) );
+
+}
+
+bool ship::player_parts_mount ( player_state& state, int64_t now, stock::list < uint8_t >& fresh, stock::text& said ) {
+
+	stock::writer lines;
+	stock::text folder = stock::path_join ( state.folder, PARTS_FOLDER );
+	bool came = false;
+
+	fresh.fill ( state.game.parts.count ( ), 0 );
+
+	if ( state.parts_looked != 0 && now - state.parts_looked < PLAYER_PARTS_EVERY )
+		return false;
+
+	state.parts_looked = now;
+
+	for ( int32_t i = 0; i < state.game.parts.count ( ); i++ ) {
+
+		const content::game_part& part = state.game.parts [ i ];
+		player_part& there = state.parts [ i ];
+		stock::text why;
+
+		while ( os::file_exists ( player_pack ( folder, part.name, there.packs ) ) && content::mounting_add ( state.folder, player_pack ( folder, part.name, there.packs ), why, part.name ) ) {
+
+			there.packs++;
+			there.told = false;
+			fresh [ i ] = 1;
+			came = true;
+
+		}
+
+		if ( why.empty ( ) || there.told )
+			continue;
+
+		there.told = true;
+		lines.add ( lines.empty ( ) ? "" : "; " ).add ( "the part " ).add ( part.name ).add ( " cannot be used: " ).add ( why );
+
+	}
+
+	said = lines.take ( );
+
+	return came;
+
+}
+
+void ship::player_parts ( player_state& state, int64_t now, stock::list < stock::text >& came, stock::text& said ) {
+
+	stock::list < content::billet_entry > packed;
+	stock::list < uint8_t > fresh;
+
+	if ( !player_parts_mount ( state, now, fresh, said ) )
+		return;
+
+	world::world* shown = match::online_shown ( state.online ).in;
+
+	content::mounting_entries ( state.folder, packed );
+	player_learn ( packed, *state.authored );
+
+	if ( state.play.in )
+		player_learn ( packed, *state.play.in );
+
+	if ( shown && shown != state.play.in )
+		player_learn ( packed, *shown );
+
+	for ( const content::billet_entry& entry : packed ) {
+
+		int32_t part = content::parts_of ( state.game.parts, entry.path );
+
+		if ( part >= 0 && fresh [ part ] )
+			came.push ( entry.path );
+
+	}
+
+}
 bool ship::player_load ( const stock::text& folder, const stock::text& name, stock::list < uint8_t >& bytes, stock::text& why ) {
 
 	stock::text path = stock::path_join ( folder, name );
@@ -289,5 +377,6 @@ void ship::player_close ( player_state& state ) {
 		content::mounting_drop ( state.folder );
 
 	state.folder = stock::text ( );
+	state.parts_looked = 0;
 
 }

@@ -278,6 +278,7 @@ SOURCES = \
 	src/content/packs/reading/reading.cpp \
 	src/content/packs/writing/writing.cpp \
 	src/content/parcels/parcels.cpp \
+	src/content/parts/parts.cpp \
 	src/content/replacing/replacing.cpp \
 	src/content/settings/cuts/cuts.cpp \
 	src/content/settings/defaults/defaults.cpp \
@@ -1322,6 +1323,7 @@ SOURCES = \
 	src/tests/panels_tests/panels_tests.cpp \
 	src/tests/panes_tests/panes_tests.cpp \
 	src/tests/parcels_tests/parcels_tests.cpp \
+	src/tests/parts_tests/parts_tests.cpp \
 	src/tests/patterns_tests/patterns_tests.cpp \
 	src/tests/peers_tests/peers_tests.cpp \
 	src/tests/photometry_tests/photometry_tests.cpp \
@@ -1600,6 +1602,7 @@ SOURCES = \
 	src/workshop/overlaying/overlaying.cpp \
 	src/workshop/pacing/pacing.cpp \
 	src/workshop/parcels/parcels.cpp \
+	src/workshop/parting/parting.cpp \
 	src/workshop/picking/picking.cpp \
 	src/workshop/placing/placing.cpp \
 	src/workshop/playing/playing.cpp \
@@ -2005,6 +2008,7 @@ HEADERS = \
 	src/content/packs/reading/reading.h \
 	src/content/packs/writing/writing.h \
 	src/content/parcels/parcels.h \
+	src/content/parts/parts.h \
 	src/content/replacing/replacing.h \
 	src/content/settings/cuts/cuts.h \
 	src/content/settings/defaults/defaults.h \
@@ -3078,6 +3082,7 @@ HEADERS = \
 	src/tests/panels_tests/panels_tests.h \
 	src/tests/panes_tests/panes_tests.h \
 	src/tests/parcels_tests/parcels_tests.h \
+	src/tests/parts_tests/parts_tests.h \
 	src/tests/patterns_tests/patterns_tests.h \
 	src/tests/peers_tests/peers_tests.h \
 	src/tests/photometry_tests/photometry_tests.h \
@@ -3358,6 +3363,7 @@ HEADERS = \
 	src/workshop/overlaying/overlaying.h \
 	src/workshop/pacing/pacing.h \
 	src/workshop/parcels/parcels.h \
+	src/workshop/parting/parting.h \
 	src/workshop/picking/picking.h \
 	src/workshop/placing/placing.h \
 	src/workshop/playing/playing.h \

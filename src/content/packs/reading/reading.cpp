@@ -23,7 +23,7 @@ bool content::billet_open ( const stock::text& path, const billet* below, billet
 
 	}
 
-	if ( out.list.below != 0 && ( !below || below->list.hash != out.list.below ) ) {
+	if ( out.list.below != 0 && !billet_follows ( below, out.list.below ) ) {
 
 		why = stock::writer ( ).add ( path ).add ( " is a patch for another version of the game" ).take ( );
 
@@ -61,6 +61,16 @@ bool content::billet_open ( const stock::text& path, const billet* below, billet
 	}
 
 	return true;
+
+}
+
+bool content::billet_follows ( const billet* below, uint64_t hash ) {
+
+	for ( const billet* under = below; under; under = under->below )
+		if ( under->list.hash == hash )
+			return true;
+
+	return false;
 
 }
 

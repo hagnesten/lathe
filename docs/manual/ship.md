@@ -15,7 +15,7 @@ Every file of the project's folder that the game uses goes into its [pack](#pack
 
 ![The Ship view after Ship Server: the game's parts, the folder, the check and every file with its size](../media/ship-view.png)
 
-The Ship view (`src/workshop/views/ship`), a tab beside the scene in the 2D workspace, shows what a ship takes from the project: the game's name, the target (Windows x64), the window size, and the scene, code and action file, named from the game's folder, with the whole path as a tip. The Folder field picks where it goes; left empty it is `build/ship/<name>` beside Lathe. Patch for takes the folder of an earlier ship, for a [patch](#patches) on top of it. Both have a Browse button; Linux has no folder dialog, so there the path is typed. Its Ship button, and the bar's, run `game_ship` and show the view.
+The Ship view (`src/workshop/views/ship`), a tab beside the scene in the 2D workspace, shows what a ship takes from the project: the game's name, the target (Windows x64), the window size, and the scene, code and action file, named from the game's folder, with the whole path as a tip. The Folder field picks where it goes; left empty it is `build/ship/<name>` beside Lathe. Patch for takes the folder of an earlier ship, for a [patch](#patches) on top of it. [Parts](#parts) lists the folders that ship in packs of their own. All have a Browse button; Linux has no folder dialog, so there the path is typed. Its Ship button, and the bar's, run `game_ship` and show the view.
 
 After a ship it reports how long it took, the world hash after the 60 checking ticks, the folder, and every file written with its size and the total. A ship that fails shows why, with the build's problems by file, line and column. The picture above is a networked game after Ship Server. `lathe --editor --project <game>.project --view ship --act "game_ship server=true" --shot ship.png --size 1920x1080` takes one like it; `--ship` in place of the action ships the game itself before a shot.
 
@@ -34,7 +34,7 @@ Every ship made for a project leaves a record of its sizes in the game's folder,
 1. Checks the name (a plain file name), the scene file, the module folder and the action file.
 2. Builds the module with optimization and without debug information. Its objects go to `build/modules/<name>-ship`.
 3. Copies into the bundle folder (`build/ship/<name>` unless `--out` says otherwise): the module as `game.dll`, the scene, the action file and this program as `<name>.exe`, marked as a windowed program so no console opens beside the game (`os::subsystem_set`); run from a terminal it still prints there. On Linux the module is `game.so` and the player is this program as `<name>`, with no suffix and its run permission kept.
-4. Writes the pack, `<name>.billet`.
+4. Writes the pack, `<name>.billet`, and one for each [part](#parts).
 5. Writes `<name>.game`, the game file below.
 6. Opens the bundle as a player would and runs it for 60 ticks. If that fails, the ship fails. The world hash at the end is printed.
 
@@ -52,6 +52,27 @@ A billet is one file that holds many. Loaders ask it by the path the file has in
 
 `--since` names the folder of an earlier ship (in the editor, the Patch for field or `game_ship since=folder`). The new folder gets that ship's packs and one more, `<name>.1.billet`, `<name>.2.billet` and so on, holding the blocks the earlier packs lack and the names of files that are gone. Players who have the earlier version need only the new pack, the module, the scene and the program. A patch opens only on the version it was made for. A ship without `--since` starts over with one pack and removes older patches from its folder.
 
+### Parts
+
+A game can ship in pieces: the levels of a second chapter, a language's voices, or 4K pictures, each in a pack of its own that players get later or not at all. A part is a name and a folder of the game. Add one in the Ship view under Parts, with Browse or by typing the folder; the project file keeps it as `part "forest" "levels/forest"`. Parts cannot lie inside one another.
+
+![The Ship view of a game with two parts, and the packs of its last ship with their sizes](../media/ship-parts.png)
+
+- Everything in a part's folder that the engine can read ships, whether or not something uses it, except code. It goes to `parts/<name>.billet` beside the game.
+- The game runs without a part. While its pack is missing, its files are missing.
+- A game that is running looks for its parts once a second. When a pack arrives, its files are there from the next frame, and pictures, models and sounds that were missing show up. A pack that is not whole yet is tried again each second.
+- With `--since`, a part whose files changed gets a patch of its own, `parts/<name>.1.billet`. One that did not change gets none.
+- A part opens only on the version of the game it was made with, or on one patched from it, and uses blocks the game's own pack already has. Two parts with the same file each store it.
+- A server's folder has no parts. What it needs from them is in its own pack.
+
+The Checks list warns when a file outside a part uses one inside it ([importing.md](importing.md#checks)).
+
+| Command | Does |
+| --- | --- |
+| `part_list` | Lists the parts with their folders |
+| `part_set folder=levels/forest [name=forest] [was=wood]` | Adds a part, or changes the one named by `was` |
+| `part_drop name=forest` | Ships its files with the rest of the game again |
+
 ### Extra content
 
 Billets in a folder named `extra` beside the game are read after the game's own, in the order of their names. They add files or stand in for the game's.
@@ -67,7 +88,7 @@ actions "Kite.actions"
 window 1920 1080
 ```
 
-Every file it names sits beside it. A name with a folder in it is refused, so a game can never reach outside its own folder. `scene` and `module` are required. `actions` is optional, and so is `style`, the interface's style sheet ([interface.md](interface.md#styles)); shipping copies the sheet beside the game, puts the fonts it names into the pack, and refuses a sheet that does not read or a font outside the folder. `strings` and `language` are the string tables, copied to a `strings` folder beside the game (a table that does not read stops the ship), and the language the game starts in ([interface.md](interface.md#languages)). `window` is the starting size, 64 to 16384 on each side, 1280 by 720 when left out. `simulation`, `system` and `network` lines hold the project's [tick settings](simulation.md#tick-rate) and [network settings](networking.md#network-settings) when they are not the ones a new project starts with.
+Every file it names sits beside it. A name with a folder in it is refused, so a game can never reach outside its own folder. `scene` and `module` are required. `actions` is optional, and so is `style`, the interface's style sheet ([interface.md](interface.md#styles)); shipping copies the sheet beside the game, puts the fonts it names into the pack, and refuses a sheet that does not read or a font outside the folder. `strings` and `language` are the string tables, copied to a `strings` folder beside the game (a table that does not read stops the ship), and the language the game starts in ([interface.md](interface.md#languages)). `part "forest" "levels/forest"` names a [part](#parts) that may come later. `window` is the starting size, 64 to 16384 on each side, 1280 by 720 when left out. `simulation`, `system` and `network` lines hold the project's [tick settings](simulation.md#tick-rate) and [network settings](networking.md#network-settings) when they are not the ones a new project starts with.
 
 ## A server on its own
 

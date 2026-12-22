@@ -100,6 +100,9 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	game.server = asked.server;
 	game.layers = asked.layers;
 
+	if ( !asked.server )
+		game.parts = asked.parts;
+
 	if ( !manifest_file_name ( game.scene ) || ( !asked.actions.empty ( ) && !manifest_file_name ( game.actions ) ) || ( !game.mixer.empty ( ) && !manifest_file_name ( game.mixer ) ) )
 		return ship_fail ( result, "the scene, action and mixer files need plain names: ", asked.scene );
 
@@ -154,7 +157,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	ship_step ( result, "Copy the parts" );
 
-	if ( !ship_files ( asked, scene_text, result ) || !ship_code_files ( asked, result ) || !ship_packs ( asked, result ) || !ship_levels ( asked, result ) )
+	if ( !ship_files ( asked, scene_text, result ) || !ship_part_files ( asked, result ) || !ship_code_files ( asked, result ) || !ship_packs ( asked, result ) || !ship_levels ( asked, result ) )
 		return false;
 
 	ship_step ( result, "Find the files" );
@@ -232,6 +235,9 @@ bool ship::ship_check ( const ship_request& asked, ship_result& result ) {
 		return ship_fail ( result, "cannot walk ", asked.content );
 
 	content::checking_run ( links, stops, memory, found );
+
+	if ( stops.on ( content::check_rule::APART ) )
+		content::checking_apart ( links, asked.parts, found );
 
 	for ( const content::check_finding& one : found ) {
 
@@ -448,46 +454,109 @@ void ship::ship_pack_file ( const ship_request& asked, const stock::text& relati
 
 bool ship::ship_pack ( const ship_request& asked, ship_result& result ) {
 
-	stock::list < content::billet* > before;
-	bool patching = !asked.since.empty ( );
-	bool apart = !( stock::path_normalize ( asked.since ) == stock::path_normalize ( asked.out ) );
-	bool fine = true;
-	int32_t number = 0;
+	stock::list < stock::list < content::billet_source > > split;
+	stock::list < content::billet* > opened;
+	const content::billet* whole = nullptr;
+	stock::list < content::game_part > parts;
 
-	for ( ; patching && fine && os::file_exists ( player_pack ( asked.since, asked.name, number ) ); number++ ) {
+	if ( !asked.server )
+		parts = asked.parts;
 
-		content::billet* one = stock::create < content::billet > ( stock::memory_tag::ASSETS );
-		stock::text from = player_pack ( asked.since, asked.name, number );
+	split.resize ( parts.count ( ) + 1 );
 
-		fine = content::billet_open ( from, number > 0 ? before [ number - 1 ] : nullptr, *one, result.problem ) && ( !apart || ship_copy ( from, asked.out, stock::path_name ( from ), result ) );
-		before.push ( one );
+	for ( const content::billet_source& one : result.packed )
+		split [ content::parts_of ( parts, one.path ) + 1 ].push ( one );
 
-	}
+	bool fine = ship_pack_part ( asked, stock::text ( ), split [ 0 ], whole, opened, result );
 
-	if ( patching && number == 0 )
-		return ship_fail ( result, "there is no pack to patch in ", asked.since );
+	for ( int32_t i = 0; fine && i < parts.count ( ); i++ ) {
 
-	if ( fine && ( patching || !result.packed.empty ( ) ) ) {
+		const content::billet* below = whole;
 
-		stock::text made = player_pack ( asked.out, asked.name, number );
-
-		fine = content::billet_write ( made, result.packed, patching ? before.back ( ) : nullptr, result.pack, result.problem );
-		result.files.push ( made );
-		number++;
+		fine = ship_pack_part ( asked, parts [ i ].name, split [ i + 1 ], below, opened, result );
 
 	}
 
-	for ( content::billet* one : before )
+	for ( content::billet* one : opened )
 		stock::destroy ( one );
-
-	for ( ; fine && os::file_exists ( player_pack ( asked.out, asked.name, number ) ); number++ )
-		if ( os::file_remove ( player_pack ( asked.out, asked.name, number ) ) != os::file_error::NONE )
-			fine = ship_fail ( result, "cannot remove the old pack ", player_pack ( asked.out, asked.name, number ) );
 
 	return fine;
 
 }
 
+bool ship::ship_pack_part ( const ship_request& asked, const stock::text& part, stock::list < content::billet_source >& files, const content::billet*& below, stock::list < content::billet* >& opened, ship_result& result ) {
+
+	bool whole = part.empty ( );
+	bool patching = !asked.since.empty ( );
+	bool apart = !( stock::path_normalize ( asked.since ) == stock::path_normalize ( asked.out ) );
+	bool fine = true;
+	int32_t number = 0;
+	stock::text name = whole ? asked.name : part;
+	stock::text from = whole ? asked.since : stock::path_join ( asked.since, PARTS_FOLDER );
+	stock::text to = whole ? asked.out : stock::path_join ( asked.out, PARTS_FOLDER );
+
+	if ( !os::folder_ready ( to ) )
+		return ship_fail ( result, "cannot make the folder ", to );
+
+	auto open = [ & ] ( const stock::text& file ) {
+
+		content::billet* one = stock::create < content::billet > ( stock::memory_tag::ASSETS );
+
+		opened.push ( one );
+		one->part = part;
+
+		if ( !content::billet_open ( file, below, *one, result.problem ) )
+			return false;
+
+		below = one;
+
+		return true;
+
+	};
+
+	for ( ; patching && fine && os::file_exists ( player_pack ( from, name, number ) ); number++ ) {
+
+		stock::text file = player_pack ( from, name, number );
+
+		fine = open ( file ) && ( !apart || ship_copy ( file, to, stock::path_name ( file ), result ) );
+
+	}
+
+	if ( patching && whole && number == 0 )
+		return ship_fail ( result, "there is no pack to patch in ", asked.since );
+
+	if ( !whole && number == 0 && files.empty ( ) )
+		return ship_fail ( result, "there is nothing to ship in the folder of the part ", part );
+
+	if ( fine && ( number > 0 || !files.empty ( ) || ( whole && !asked.server && !asked.parts.empty ( ) ) ) ) {
+
+		stock::text made = player_pack ( to, name, number );
+		content::billet_report report;
+
+		fine = content::billet_write ( made, files, below, report, result.problem, part );
+		content::billet_report_add ( report, result.pack );
+
+		if ( fine && !whole && number > 0 && report.changed + report.gone == 0 ) {
+
+			fine = os::file_remove ( made ) == os::file_error::NONE;
+
+		} else if ( fine ) {
+
+			result.files.push ( made );
+			number++;
+			fine = !whole || asked.server || asked.parts.empty ( ) || open ( made );
+
+		}
+
+	}
+
+	for ( ; fine && os::file_exists ( player_pack ( to, name, number ) ); number++ )
+		if ( os::file_remove ( player_pack ( to, name, number ) ) != os::file_error::NONE )
+			fine = ship_fail ( result, "cannot remove the old pack ", player_pack ( to, name, number ) );
+
+	return fine;
+
+}
 bool ship::ship_strings ( const ship_request& asked, game_manifest& game, ship_result& result ) {
 
 	stock::list < os::folder_entry > found;
@@ -572,6 +641,36 @@ bool ship::ship_posed ( const content::link_file& one ) {
 	stock::text ending = stock::path_extension ( one.path );
 
 	return stock::equal_folded ( ending.get ( ), "body" ) || stock::equal_folded ( ending.get ( ), "motions" ) || stock::equal_folded ( ending.get ( ), "flesh" );
+
+}
+
+bool ship::ship_part_files ( const ship_request& asked, ship_result& result ) {
+
+	for ( const content::game_part& part : asked.parts ) {
+
+		stock::list < os::folder_entry > found;
+		stock::text folder = stock::path_join ( asked.content, part.folder );
+
+		if ( asked.content.empty ( ) || !os::file_is_folder ( folder ) )
+			return ship_fail ( result, "there is no folder for the part ", stock::writer ( ).add ( part.name ).add ( ": " ).add ( folder ).take ( ) );
+
+		os::folder_walk ( folder, found );
+
+		for ( const os::folder_entry& one : found ) {
+
+			content::link_role role = content::links_role ( one.name );
+
+			if ( one.folder || one.name.starts ( "." ) || one.name.find ( "/." ) >= 0 || role == content::link_role::NONE || role == content::link_role::CODE )
+				continue;
+
+			if ( !ship_named_file ( asked, stock::path_join ( part.folder, one.name ), false, result ) )
+				return false;
+
+		}
+
+	}
+
+	return true;
 
 }
 

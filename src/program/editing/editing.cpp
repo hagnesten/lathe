@@ -594,8 +594,10 @@ void program::editing_export_browse ( const doing_state& state, workshop::shell&
 void program::editing_ship_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
 
 	bool since = made.ship_browse_asked == workshop::ship_browse::SINCE;
+	bool part = made.ship_browse_asked == workshop::ship_browse::PART;
+	stock::text root = part && state.at.game ? stock::path_normalize ( workshop::browsing_root ( *state.at.game ) ) : stock::text ( );
 	stock::text& field = since ? made.ship_since : made.ship_folder;
-	stock::text start = field.empty ( ) ? state.opened.folder : code::build_absolute ( field );
+	stock::text start = part ? root : field.empty ( ) ? state.opened.folder : code::build_absolute ( field );
 	stock::text picked;
 
 	made.ship_browse_asked = workshop::ship_browse::NONE;
@@ -608,8 +610,25 @@ void program::editing_ship_browse ( const doing_state& state, workshop::shell& m
 
 	}
 
-	if ( shown && os::dialog_pick_folder ( shown, since ? "Pick the folder of an earlier ship" : "Pick the folder to ship to", start, picked ) )
+	const char* title = part ? "Pick the folder of the part" : since ? "Pick the folder of an earlier ship" : "Pick the folder to ship to";
+
+	if ( !shown || !os::dialog_pick_folder ( shown, title, start, picked ) )
+		return;
+
+	if ( !part ) {
+
 		field = picked;
+
+		return;
+
+	}
+
+	stock::text inside;
+
+	if ( !stock::path_relative_to ( stock::path_normalize ( picked ), root, inside ) )
+		workshop::shell_say ( made, "pick a folder inside the game's folder" );
+	else
+		workshop::shell_act ( made, stock::writer ( ).add ( "part_set folder=" ).add ( workshop::actions_quoted ( inside ) ).add ( made.ship_part.empty ( ) ? "" : " was=" ).add ( made.ship_part ).get ( ) );
 
 }
 

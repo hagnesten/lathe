@@ -195,10 +195,11 @@ void tests::project_ships_from_the_editor ( check& report ) {
 
 		gui::node first;
 		gui::node second;
+		gui::node third;
 
 		for ( const gui::node& each : made.ui.nodes )
 			if ( each.kind == gui::node_kind::BUTTON && each.words == "Browse..." )
-				( first.words.empty ( ) ? first : second ) = each;
+				( first.words.empty ( ) ? first : second.words.empty ( ) ? second : third ) = each;
 
 		shell_frame_at ( made, &second, false );
 		shell_frame_at ( made, &second, true );
@@ -208,6 +209,10 @@ void tests::project_ships_from_the_editor ( check& report ) {
 		shell_frame_at ( made, &first, true );
 		shell_frame_at ( made, &first, false );
 		report.expect ( made.ship_browse_asked == workshop::ship_browse::FOLDER, "and so does the folder" );
+		shell_frame_at ( made, &third, false );
+		shell_frame_at ( made, &third, true );
+		shell_frame_at ( made, &third, false );
+		report.expect ( made.ship_browse_asked == workshop::ship_browse::PART, "and a new part" );
 		made.ship_since = made.ship_folder;
 		made.ship_folder = stock::path_join ( root, "patched" );
 		shell_frame_at ( made, &own, false );

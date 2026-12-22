@@ -8,7 +8,7 @@
 
 namespace tests {
 
-	bool tailing_ship ( check& report, const char* name, stock::text& root, ship::ship_result& made );
+	bool tailing_ship ( check& report, const char* name, stock::text& root, ship::ship_result& made, const char* part = nullptr );
 
 	void following_stands_in_for_packed_files ( check& report );
 

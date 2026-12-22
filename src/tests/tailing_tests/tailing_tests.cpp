@@ -19,7 +19,7 @@
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
-bool tests::tailing_ship ( check& report, const char* name, stock::text& root, ship::ship_result& made ) {
+bool tests::tailing_ship ( check& report, const char* name, stock::text& root, ship::ship_result& made, const char* part ) {
 
 	code::toolset tools;
 	ship::ship_request asked;
@@ -51,6 +51,9 @@ bool tests::tailing_ship ( check& report, const char* name, stock::text& root, s
 	asked.content = game;
 	asked.out = stock::path_join ( root, "shipped" );
 	asked.build = stock::path_join ( root, "objects" );
+
+	if ( part && !content::parts_add ( asked.parts, stock::text ( part ), stock::text ( part ), why ) )
+		return report.expect ( false, why.get ( ) );
 
 	bool shipped = ship::ship_make ( asked, tools, made );
 	stock::writer said;

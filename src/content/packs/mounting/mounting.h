@@ -13,6 +13,7 @@ namespace content {
 
 		stock::text root;
 		stock::list < billet* > billets;
+		int32_t own = 0;
 
 	};
 
@@ -25,9 +26,11 @@ namespace content {
 
 	extern mounted_folders mounting_now;
 
-	bool mounting_add ( const stock::text& root, const stock::text& path, stock::text& why );
+	bool mounting_add ( const stock::text& root, const stock::text& path, stock::text& why, const stock::text& part = stock::text ( ), bool extra = false );
 
 	void mounting_drop ( const stock::text& root );
+
+	const billet_entry* mounting_inside ( const mounted_folder& folder, const stock::text& path, const billet*& from );
 
 	const billet_entry* mounting_find ( const stock::text& path, const billet*& from );
 

@@ -107,6 +107,7 @@ Pick **Checks** in the Output view and press the check mark beside it to look th
 | Damaged files (`unreadable`) | A picture, model, sound, font or map that does not open, and why | Say so |
 | Capital letters (`letters`) | A file named with other capital letters than its own; Windows finds it, Linux does not | Say so |
 | Copies (`copies`) | Two files of one kind that hold the same bytes | Off |
+| Use of parts (`parts`) | A file outside a [part of the game](ship.md#parts) that uses one inside it, which a player may not have | Say so |
 
 Under File checks in the project's settings each is off, says so, or stops a ship. Shipping then looks at the files the game leads to first, and refuses with the list when one is wrong. The project file keeps what you changed as `check missing stop`. `content_check` gives the same list to scripts.
 

@@ -119,31 +119,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 
 bool workshop::configuring_keep ( const action_context& at, project& changed, action_result& out ) {
 
-	project checked;
-	stock::lines_writer written;
-	stock::text problem;
-
-	project_write ( changed, written );
-
-	if ( !project_read ( written.out.get ( ), written.out.size ( ), checked, problem ) ) {
-
-		out.message = stock::writer ( ).add ( "refused: " ).add ( problem ).take ( );
-
-		return false;
-
-	}
-
-	if ( os::file_replace ( at.game->file, written.out.get ( ), written.out.size ( ) ) != os::file_error::NONE ) {
-
-		out.message = stock::writer ( ).add ( "cannot write " ).add ( at.game->file ).take ( );
-
-		return false;
-
-	}
-
-	*at.game = stock::move ( changed );
-
-	return true;
+	return configuring_store ( *at.game, changed, out.message );
 
 }
 
@@ -397,19 +373,43 @@ bool workshop::configuring_change ( project& changed, const stock::text& field, 
 
 }
 
+bool workshop::configuring_store ( project& game, project& changed, stock::text& why ) {
+
+	project checked;
+	stock::lines_writer written;
+	stock::text problem;
+
+	project_write ( changed, written );
+
+	if ( !project_read ( written.out.get ( ), written.out.size ( ), checked, problem ) ) {
+
+		why = stock::writer ( ).add ( "refused: " ).add ( problem ).take ( );
+
+		return false;
+
+	}
+
+	if ( os::file_replace ( game.file, written.out.get ( ), written.out.size ( ) ) != os::file_error::NONE ) {
+
+		why = stock::writer ( ).add ( "cannot write " ).add ( game.file ).take ( );
+
+		return false;
+
+	}
+
+	game = stock::move ( changed );
+
+	return true;
+
+}
+
 bool workshop::configuring_project ( action_context& at, const action_values& given, action_result& out ) {
 
 	project changed;
 	stock::text field ( given.get ( "field" ) );
 	stock::text value ( given.get ( "value" ) );
 
-	if ( !project_open ( at.game->file, changed, out.message ) )
-		return false;
-
-	if ( !configuring_change ( changed, field, value, out.message ) )
-		return false;
-
-	if ( !configuring_keep ( at, changed, out ) )
+	if ( !project_open ( at.game->file, changed, out.message ) || !configuring_change ( changed, field, value, out.message ) || !configuring_store ( *at.game, changed, out.message ) )
 		return false;
 
 	if ( field == "cache" )

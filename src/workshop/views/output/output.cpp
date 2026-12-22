@@ -59,7 +59,7 @@ void workshop::views_output ( shell& made ) {
 		int32_t again = ui.nodes.count ( );
 
 		if ( gui::button ( ui, "Check now" ) )
-			content::checking_start ( made.checks, browsing_root ( *made.at->game ), made.at->game->checks );
+			content::checking_start ( made.checks, browsing_root ( *made.at->game ), made.at->game->checks, made.at->game->parts );
 
 		gui::with_icon ( ui, again, gui::glyph::CHECK, gui::tone::TEXT_DIM );
 		gui::icon_only ( ui, again );

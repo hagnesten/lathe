@@ -397,6 +397,21 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames, tai
 
 		int64_t now = os::clock_now ( );
 
+		stock::list < stock::text > came;
+		stock::text wrong;
+
+		ship::player_parts ( state, now, came, wrong );
+
+		for ( const stock::text& one : came )
+			tailing_one ( state.folder, one, state, paint );
+
+		if ( !wrong.empty ( ) ) {
+
+			dedicated_fail ( "the game", wrong );
+			state.trouble = wrong;
+
+		}
+
 		if ( pads_on )
 			os::pads_poll ( pads, now );
 

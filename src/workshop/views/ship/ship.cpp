@@ -39,6 +39,7 @@ void workshop::views_ship ( shell& made ) {
 
 	views_ship_field ( made, "Folder", made.ship_folder, stock::writer ( ).add ( "build/ship/" ).add ( game->name ).take ( ).get ( ), "Where the game goes", ship_browse::FOLDER );
 	views_ship_field ( made, "Patch for", made.ship_since, "nothing, a whole new ship", "The folder of an earlier ship: the new one gets its packs and a patch with what changed", ship_browse::SINCE );
+	views_ship_parts ( made );
 	gui::row ( ui, "ship it", made.look.space );
 	gui::size ( ui, gui::label ( ui, "", gui::tone::TEXT_DIM ), SHIP_NAME_WIDTH, 0.0f );
 
@@ -97,6 +98,63 @@ void workshop::views_ship_field ( shell& made, const char* name, stock::text& va
 
 }
 
+void workshop::views_ship_parts ( shell& made ) {
+
+	stock::text wanted;
+	stock::list < content::game_part > parts = made.at->game->parts;
+
+	for ( int32_t i = 0; i < parts.count ( ); i++ )
+		views_ship_part ( made, parts [ i ], i, wanted );
+
+	views_ship_part ( made, content::game_part ( ), parts.count ( ), wanted );
+
+	if ( !wanted.empty ( ) )
+		shell_act ( made, wanted.get ( ) );
+
+}
+
+void workshop::views_ship_part ( shell& made, const content::game_part& part, int32_t index, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	stock::text typed;
+	bool fresh = part.name.empty ( );
+	stock::text was = fresh ? stock::text ( ) : stock::writer ( ).add ( " was=" ).add ( part.name ).take ( );
+	int32_t row = gui::row ( ui, "part", made.look.space, 0.0f, index );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::size ( ui, gui::label ( ui, index == 0 ? "Parts" : "", gui::tone::TEXT_DIM ), SHIP_NAME_WIDTH, 0.0f );
+
+	int32_t folder = ui.nodes.count ( );
+
+	if ( gui::field_kept ( gui::text_field ( ui, "part folder", part.folder.get ( ), typed ) ) && !typed.empty ( ) && !( typed == part.folder ) )
+		wanted = stock::writer ( ).add ( "part_set folder=" ).add ( actions_quoted ( typed ) ).add ( was ).take ( );
+
+	gui::field_hint ( ui, folder, "Add a folder that ships in a pack of its own" );
+	gui::tip ( ui, folder, fresh ? "Players can get this folder's pack later, or play without it" : stock::writer ( ).add ( "Ships as " PARTS_FOLDER "/" ).add ( part.name ).add ( BILLET_ENDING ).get ( ) );
+	gui::grow ( ui, folder, 1.0f );
+
+	if ( gui::button ( ui, "Browse..." ) ) {
+
+		made.ship_browse_asked = ship_browse::PART;
+		made.ship_part = part.name;
+
+	}
+
+	int32_t away = ui.nodes.count ( );
+
+	if ( !fresh && shell_icon_tool ( made, "Ship these files with the rest of the game again", "part_drop", gui::glyph::CLOSE, gui::tone::NONE ) )
+		wanted = stock::writer ( ).add ( "part_drop name=" ).add ( part.name ).take ( );
+
+	if ( !fresh ) {
+
+		ui.nodes [ away ].want_width = made.look.control_height;
+		ui.nodes [ away ].want_height = made.look.control_height;
+
+	}
+
+	gui::end ( ui );
+
+}
 void workshop::views_ship_line ( shell& made, const char* name, const char* value, gui::tone ink, bool path, int32_t index ) {
 
 	gui::context& ui = made.ui;

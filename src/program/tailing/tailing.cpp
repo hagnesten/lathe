@@ -101,7 +101,7 @@ int32_t program::tailing_take ( tailing_state& state, const stock::list < os::wa
 
 		for ( const stock::text& name : names ) {
 
-			if ( !seen.add ( name ) || !tailing_one ( state, name, played, paint ) )
+			if ( !seen.add ( name ) || !tailing_one ( state.folder, name, played, paint ) )
 				continue;
 
 			if ( done == 0 )
@@ -133,9 +133,9 @@ int32_t program::tailing_frame ( tailing_state& state, ship::player_state& playe
 
 }
 
-bool program::tailing_one ( const tailing_state& state, const stock::text& relative, ship::player_state& played, graphics::canvas& paint ) {
+bool program::tailing_one ( const stock::text& folder, const stock::text& relative, ship::player_state& played, graphics::canvas& paint ) {
 
-	stock::text full = stock::path_normalize ( stock::path_join ( state.folder, relative ) );
+	stock::text full = stock::path_normalize ( stock::path_join ( folder, relative ) );
 	bool shelved = animation::shelf_refresh ( full.get ( ) );
 	bool sheet = stock::equal_folded ( stock::path_extension ( full ).get ( ), "json" );
 

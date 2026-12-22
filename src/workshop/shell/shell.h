@@ -439,6 +439,7 @@ namespace workshop {
 		stock::text ship_folder;
 		stock::text ship_since;
 		ship_browse ship_browse_asked = ship_browse::NONE;
+		stock::text ship_part;
 		content_view content;
 		parcel_clash parcel;
 		tuning_state tuning;

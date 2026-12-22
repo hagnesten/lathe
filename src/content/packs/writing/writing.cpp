@@ -7,38 +7,38 @@
 #include "stock/essentials/basics/basics.h"
 #include "stock/strings/writer/writer.h"
 
-bool content::billet_write ( const stock::text& to, stock::list < billet_source >& files, const billet* below, billet_report& report, stock::text& why ) {
+bool content::billet_write ( const stock::text& to, stock::list < billet_source >& files, const billet* below, billet_report& report, stock::text& why, const stock::text& part ) {
 
-	stock::text part = stock::writer ( ).add ( to ).add ( ".part" ).take ( );
+	stock::text unfinished = stock::writer ( ).add ( to ).add ( ".part" ).take ( );
 	os::file out;
 	jobs::pool on;
-	os::file_error made = out.open ( part, os::file_mode::CREATE );
+	os::file_error made = out.open ( unfinished, os::file_mode::CREATE );
 
 	report = billet_report ( );
 
 	if ( made != os::file_error::NONE )
-		return billet_say ( why, "cannot write ", part, made );
+		return billet_say ( why, "cannot write ", unfinished, made );
 
 	on.start ( );
 
-	bool fine = billet_write_open ( out, on, to, files, below, report, why );
+	bool fine = billet_write_open ( out, on, to, files, below, report, why, part );
 
 	on.stop ( );
 	out.close ( );
 
 	if ( fine )
-		made = os::file_rename ( part, to, true );
+		made = os::file_rename ( unfinished, to, true );
 
 	if ( fine && made == os::file_error::NONE )
 		return true;
 
-	os::file_remove ( part );
+	os::file_remove ( unfinished );
 
 	return fine ? billet_say ( why, "cannot write ", to, made ) : false;
 
 }
 
-bool content::billet_write_open ( os::file& out, jobs::pool& on, const stock::text& to, stock::list < billet_source >& files, const billet* below, billet_report& report, stock::text& why ) {
+bool content::billet_write_open ( os::file& out, jobs::pool& on, const stock::text& to, stock::list < billet_source >& files, const billet* below, billet_report& report, stock::text& why, const stock::text& part ) {
 
 	billet_list list;
 	uint64_t turns [ 256 ];
@@ -75,9 +75,9 @@ bool content::billet_write_open ( os::file& out, jobs::pool& on, const stock::te
 			taken += files [ end++ ].size;
 
 		works.resize ( end - from );
-		jobs::parallel_for ( on, works.count ( ), 1, [ & ] ( const jobs::piece& part ) {
+		jobs::parallel_for ( on, works.count ( ), 1, [ & ] ( const jobs::piece& some ) {
 
-			for ( int64_t i = part.begin; i < part.end; i++ )
+			for ( int64_t i = some.begin; i < some.end; i++ )
 				billet_prepare ( files [ from + static_cast < int32_t > ( i ) ], below, turns, works [ static_cast < int32_t > ( i ) ] );
 
 		} );
@@ -86,7 +86,7 @@ bool content::billet_write_open ( os::file& out, jobs::pool& on, const stock::te
 
 			billet_work& work = works [ i ];
 			const billet_source& source = files [ from + i ];
-			const billet_entry* before = billet_find_below ( below, source.path );
+			const billet_entry* before = billet_find_below ( below, source.path, part );
 
 			if ( work.error != os::file_error::NONE )
 				return billet_say ( why, "cannot read ", source.file, work.error );
@@ -157,10 +157,13 @@ bool content::billet_write_open ( os::file& out, jobs::pool& on, const stock::te
 
 	for ( const billet* under = below; under; under = under->below ) {
 
+		if ( !( under->part == part ) )
+			continue;
+
 		for ( const billet_entry& entry : under->list.entries ) {
 
 			stock::text key = billet_key ( entry.path );
-			const billet_entry* now = billet_find_below ( below, entry.path );
+			const billet_entry* now = billet_find_below ( below, entry.path, part );
 
 			if ( !now || there.has ( key ) || !left_out.add ( key ) )
 				continue;
@@ -232,13 +235,31 @@ void content::billet_prepare ( const billet_source& from, const billet* below, c
 
 }
 
-const content::billet_entry* content::billet_find_below ( const billet* below, const stock::text& path ) {
+const content::billet_entry* content::billet_find_below ( const billet* below, const stock::text& path, const stock::text& part ) {
 
-	for ( const billet* under = below; under; under = under->below )
-		if ( const billet_entry* found = billet_find ( *under, path ) )
+	for ( const billet* under = below; under; under = under->below ) {
+
+		const billet_entry* found = under->part == part ? billet_find ( *under, path ) : nullptr;
+
+		if ( found )
 			return found->gone ? nullptr : found;
 
+	}
+
 	return nullptr;
+
+}
+
+void content::billet_report_add ( const billet_report& one, billet_report& out ) {
+
+	out.files += one.files;
+	out.changed += one.changed;
+	out.gone += one.gone;
+	out.raw += one.raw;
+	out.written += one.written;
+	out.blocks += one.blocks;
+	out.shared += one.shared;
+	out.sizes.add ( one.sizes.data ( ), one.sizes.count ( ) );
 
 }
 
