@@ -1,4 +1,5 @@
 #include "workshop/sheets/sheets.h"
+#include "workshop/filling/filling.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/making/making.h"
 #include "workshop/journal/journal.h"
@@ -110,16 +111,12 @@ stock::text workshop::sheets_quoted ( const stock::text& value ) {
 
 bool workshop::sheets_flipbook ( document& doc, uint64_t id, const image::aseprite_clip& clip ) {
 
-	stock::writer first;
-	stock::writer count;
-	stock::writer rate;
+	entity_filler made ( doc, id );
 
-	first.number ( clip.first );
-	count.number ( clip.count );
-	rate.real ( clip.rate );
+	made.number ( "flipbook.first", clip.first ).number ( "flipbook.count", clip.count ).real ( "flipbook.rate", clip.rate ).set ( "flipbook.time", "0" );
+	made.truth ( "flipbook.loop", clip.loop ).truth ( "flipbook.playing", true ).number ( "sprite_2d.frame", clip.first );
 
-	return journal_set ( doc, id, "flipbook.first", first.get ( ) ) && journal_set ( doc, id, "flipbook.count", count.get ( ) ) && journal_set ( doc, id, "flipbook.rate", rate.get ( ) ) && journal_set ( doc, id, "flipbook.time", "0" ) && journal_set ( doc, id, "flipbook.loop", clip.loop ? "true" : "false" ) && journal_set ( doc, id, "flipbook.playing", "true" ) && journal_set ( doc, id, "sprite_2d.frame", first.get ( ) );
-
+	return made.fine;
 }
 
 bool workshop::sheets_create ( action_context& at, const action_values& given, action_result& out ) {
@@ -173,19 +170,17 @@ bool workshop::sheets_create ( action_context& at, const action_values& given, a
 	const image::aseprite_clip& clip = sheet.clips [ chosen ];
 	uint64_t id = journal_create ( *at.doc );
 	stock::writer place;
-	stock::writer size;
-	stock::writer columns;
-	stock::writer rows;
+	entity_filler made ( *at.doc, id );
 	const char* x = given.get ( "x" );
 	const char* y = given.get ( "y" );
 
 	place.add ( x && x [ 0 ] ? x : "0" ).letter ( ' ' ).add ( y && y [ 0 ] ? y : "0" ).add ( " 0" );
-	size.real ( static_cast < double > ( file.width ) / pixels ).letter ( ' ' ).real ( static_cast < double > ( file.height ) / pixels );
-	columns.number ( sheet.columns );
-	rows.number ( sheet.rows );
+	made.text ( "name.value", stock::path_stem ( relative ) ).set ( "position.value", place.get ( ) );
+	made.text ( "sprite_2d.picture", relative ).set ( "sprite_2d.color", "1 1 1 1" );
+	made.pair ( "sprite_2d.size", static_cast < double > ( file.width ) / pixels, static_cast < double > ( file.height ) / pixels );
+	made.number ( "sprite_2d.columns", sheet.columns ).number ( "sprite_2d.rows", sheet.rows );
 
-	bool fine = journal_set ( *at.doc, id, "name.value", sheets_quoted ( stock::path_stem ( relative ) ).get ( ) ) && journal_set ( *at.doc, id, "position.value", place.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.picture", sheets_quoted ( relative ).get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.color", "1 1 1 1" ) && journal_set ( *at.doc, id, "sprite_2d.size", size.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.columns", columns.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.rows", rows.get ( ) ) && sheets_flipbook ( *at.doc, id, clip );
-
+	bool fine = made.fine && sheets_flipbook ( *at.doc, id, clip );
 	if ( fine && parent )
 		fine = journal_move ( *at.doc, id, parent, 0 );
 

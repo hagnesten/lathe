@@ -31,8 +31,6 @@ namespace workshop {
 
 	void levels_note ( levels_run& run, const stock::text& note );
 
-	stock::text levels_place ( double x, double y, double z );
-
 	bool levels_picture ( levels_run& run, const maps::map_tileset& set, stock::text& out );
 
 	bool levels_value ( const world::world& in, int32_t type, const char* field, const maps::map_property& given, stock::text& out );

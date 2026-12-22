@@ -9,7 +9,7 @@
 #include "image/decoding/decoding.h"
 #include "os/files/files/files.h"
 #include "world/types/types.h"
-#include "stock/codecs/hex/hex.h"
+#include "workshop/filling/filling.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -41,12 +41,6 @@ void workshop::levels_note ( levels_run& run, const stock::text& note ) {
 
 	if ( run.notes.count ( ) < LEVELS_NOTES_MOST && run.notes.find ( note ) < 0 )
 		run.notes.push ( note );
-
-}
-
-stock::text workshop::levels_place ( double x, double y, double z ) {
-
-	return stock::writer ( ).real ( x ).letter ( ' ' ).real ( y ).letter ( ' ' ).real ( z ).take ( );
 
 }
 
@@ -272,39 +266,21 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 
 		uint64_t id = journal_create ( doc );
 		stock::text named = sets.count ( ) > 1 && sheet ? stock::writer ( ).add ( layer.name ).add ( " (" ).add ( sheet->name ).letter ( ')' ).take ( ) : layer.name;
-		stock::text cells = stock::writer ( ).letter ( '"' ).add ( stock::hex_write ( bytes.data ( ), bytes.count ( ) ) ).letter ( '"' ).take ( );
 		stock::writer tint;
-		stock::writer cell;
-		stock::writer number;
-		double alpha = layer.visible ? layer.opacity * layer.tint [ 3 ] : 0.0;
+		entity_filler made ( doc, id );
 
-		tint.real ( static_cast < double > ( layer.tint [ 0 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 1 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 2 ] ) ).letter ( ' ' ).real ( alpha );
-		cell.real ( cell_x / run.pixels ).letter ( ' ' ).real ( cell_y / run.pixels );
+		tint.real ( static_cast < double > ( layer.tint [ 0 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 1 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 2 ] ) ).letter ( ' ' ).real ( layer.visible ? layer.opacity * layer.tint [ 3 ] : 0.0 );
+		made.text ( "name.value", named.empty ( ) ? stock::text ( "Tiles" ) : named );
+		made.place ( "position.value", ( layer.offset_x + layer.x * cell_x ) / run.pixels, -( layer.offset_y + ( layer.y + high ) * cell_y ) / run.pixels, z );
+		made.number ( "tile_map_2d.width", wide ).number ( "tile_map_2d.height", high );
+		made.pair ( "tile_map_2d.cell", cell_x / run.pixels, cell_y / run.pixels );
+		made.set ( "tile_map_2d.color", tint.get ( ) ).bytes ( "tile_map_2d.cells", bytes );
 
-		bool fine = journal_set ( doc, id, "name.value", sheets_quoted ( named.empty ( ) ? stock::text ( "Tiles" ) : named ).get ( ) ) && journal_set ( doc, id, "position.value", levels_place ( ( layer.offset_x + layer.x * cell_x ) / run.pixels, -( layer.offset_y + ( layer.y + high ) * cell_y ) / run.pixels, z ).get ( ) );
+		if ( sheet )
+			made.text ( "tile_map_2d.picture", picture ).number ( "tile_map_2d.columns", columns ).number ( "tile_map_2d.rows", rows );
 
-		number.number ( wide );
-		fine = fine && journal_set ( doc, id, "tile_map_2d.width", number.get ( ) );
-		number.clear ( );
-		number.number ( high );
-		fine = fine && journal_set ( doc, id, "tile_map_2d.height", number.get ( ) ) && journal_set ( doc, id, "tile_map_2d.cell", cell.get ( ) ) && journal_set ( doc, id, "tile_map_2d.color", tint.get ( ) ) && journal_set ( doc, id, "tile_map_2d.cells", cells.get ( ) );
-
-		if ( sheet ) {
-
-			number.clear ( );
-			number.number ( columns );
-			fine = fine && journal_set ( doc, id, "tile_map_2d.picture", sheets_quoted ( picture ).get ( ) ) && journal_set ( doc, id, "tile_map_2d.columns", number.get ( ) );
-			number.clear ( );
-			number.number ( rows );
-			fine = fine && journal_set ( doc, id, "tile_map_2d.rows", number.get ( ) );
-
-		}
-
-		fine = fine && journal_move ( doc, id, holder, order++ );
-
-		if ( !fine )
+		if ( !made.under ( holder, order++ ).fine )
 			return false;
-
 		levels_properties ( run, id, layer.properties );
 		run.tile_maps++;
 
@@ -319,8 +295,6 @@ bool workshop::levels_ints ( levels_run& run, const maps::map_layer& layer, uint
 	document& doc = *run.at->doc;
 	int64_t count = static_cast < int64_t > ( layer.width ) * layer.height;
 	stock::list < uint8_t > bytes;
-	stock::writer cell;
-	stock::writer number;
 
 	bytes.fill ( static_cast < int32_t > ( TILING_HEAD + count * 2 ), 0 );
 	stock::write_le16 ( bytes.data ( ), static_cast < uint16_t > ( layer.width ) );
@@ -330,24 +304,18 @@ bool workshop::levels_ints ( levels_run& run, const maps::map_layer& layer, uint
 		for ( int32_t tx = 0; tx < layer.width; tx++ )
 			stock::write_le16 ( bytes.data ( ) + TILING_HEAD + ( static_cast < int64_t > ( layer.height - 1 - ty ) * layer.width + tx ) * 2, static_cast < uint16_t > ( stock::min < uint32_t > ( layer.cells [ ty * layer.width + tx ], 65535u ) ) );
 
-	uint64_t id = journal_create ( doc );
-	stock::text cells = stock::writer ( ).letter ( '"' ).add ( stock::hex_write ( bytes.data ( ), bytes.count ( ) ) ).letter ( '"' ).take ( );
+	entity_filler made ( doc, journal_create ( doc ) );
 
-	cell.real ( static_cast < double > ( layer.cell_width ) / run.pixels ).letter ( ' ' ).real ( static_cast < double > ( layer.cell_height ) / run.pixels );
+	made.text ( "name.value", layer.name.empty ( ) ? stock::text ( "Int grid" ) : layer.name );
+	made.place ( "position.value", layer.offset_x / run.pixels, -( layer.offset_y + layer.height * static_cast < double > ( layer.cell_height ) ) / run.pixels, z );
+	made.number ( "tile_map_2d.width", layer.width ).number ( "tile_map_2d.height", layer.height );
+	made.pair ( "tile_map_2d.cell", static_cast < double > ( layer.cell_width ) / run.pixels, static_cast < double > ( layer.cell_height ) / run.pixels );
+	made.bytes ( "tile_map_2d.cells", bytes ).under ( holder, order++ );
 
-	bool fine = journal_set ( doc, id, "name.value", sheets_quoted ( layer.name.empty ( ) ? stock::text ( "Int grid" ) : layer.name ).get ( ) ) && journal_set ( doc, id, "position.value", levels_place ( layer.offset_x / run.pixels, -( layer.offset_y + layer.height * static_cast < double > ( layer.cell_height ) ) / run.pixels, z ).get ( ) );
-
-	number.number ( layer.width );
-	fine = fine && journal_set ( doc, id, "tile_map_2d.width", number.get ( ) );
-	number.clear ( );
-	number.number ( layer.height );
-	fine = fine && journal_set ( doc, id, "tile_map_2d.height", number.get ( ) ) && journal_set ( doc, id, "tile_map_2d.cell", cell.get ( ) ) && journal_set ( doc, id, "tile_map_2d.cells", cells.get ( ) ) && journal_move ( doc, id, holder, order++ );
-
-	if ( fine )
+	if ( made.fine )
 		run.tile_maps++;
 
-	return fine;
-
+	return made.fine;
 }
 
 bool workshop::levels_image ( levels_run& run, const maps::map_layer& layer, uint64_t holder, double z, int32_t& order ) {
@@ -372,22 +340,21 @@ bool workshop::levels_image ( levels_run& run, const maps::map_layer& layer, uin
 	uint64_t id = journal_create ( doc );
 	double wide = read.width / run.pixels;
 	double high = read.height / run.pixels;
-	stock::writer size;
 	stock::writer tint;
+	entity_filler made ( doc, id );
 
-	size.real ( wide ).letter ( ' ' ).real ( high );
 	tint.add ( "1 1 1 " ).real ( layer.visible ? layer.opacity : 0.0 );
+	made.text ( "name.value", layer.name.empty ( ) ? stock::text ( "Image" ) : layer.name );
+	made.place ( "position.value", layer.offset_x / run.pixels + wide * 0.5, -layer.offset_y / run.pixels - high * 0.5, z );
+	made.text ( "sprite_2d.picture", relative ).pair ( "sprite_2d.size", wide, high ).set ( "sprite_2d.color", tint.get ( ) );
+	made.under ( holder, order++ );
+	if ( !made.fine )
+		return false;
 
-	bool fine = journal_set ( doc, id, "name.value", sheets_quoted ( layer.name.empty ( ) ? stock::text ( "Image" ) : layer.name ).get ( ) ) && journal_set ( doc, id, "position.value", levels_place ( layer.offset_x / run.pixels + wide * 0.5, -layer.offset_y / run.pixels - high * 0.5, z ).get ( ) ) && journal_set ( doc, id, "sprite_2d.picture", sheets_quoted ( relative ).get ( ) ) && journal_set ( doc, id, "sprite_2d.size", size.get ( ) ) && journal_set ( doc, id, "sprite_2d.color", tint.get ( ) ) && journal_move ( doc, id, holder, order++ );
+	levels_properties ( run, id, layer.properties );
+	run.pictures++;
 
-	if ( fine ) {
-
-		levels_properties ( run, id, layer.properties );
-		run.pictures++;
-
-	}
-
-	return fine;
+	return true;
 
 }
 
@@ -417,24 +384,16 @@ bool workshop::levels_object ( levels_run& run, const maps::map_object& object, 
 	double center_y = object.y + local_x * s + local_y * c;
 	uint64_t id = journal_create ( doc );
 	stock::text named = !object.name.empty ( ) ? object.name : !object.kind.empty ( ) ? object.kind : stock::writer ( ).add ( "Object " ).number ( object.id ).take ( );
-	stock::writer size;
-	stock::writer shape;
+	entity_filler made ( doc, id );
 
-	size.real ( object.width / run.pixels ).letter ( ' ' ).real ( object.height / run.pixels );
-	shape.number ( static_cast < int32_t > ( object.shape ) );
+	made.text ( "name.value", named ).place ( "position.value", center_x / run.pixels, -center_y / run.pixels, 0.0 );
+	made.text ( "object_2d.kind", object.kind ).pair ( "object_2d.size", object.width / run.pixels, object.height / run.pixels );
+	made.number ( "object_2d.shape", static_cast < int32_t > ( object.shape ) ).text ( "object_2d.properties", levels_lines ( object.properties, object.words ) );
 
-	bool fine = journal_set ( doc, id, "name.value", sheets_quoted ( named ).get ( ) ) && journal_set ( doc, id, "position.value", levels_place ( center_x / run.pixels, -center_y / run.pixels, 0.0 ).get ( ) ) && journal_set ( doc, id, "object_2d.kind", sheets_quoted ( object.kind ).get ( ) ) && journal_set ( doc, id, "object_2d.size", size.get ( ) ) && journal_set ( doc, id, "object_2d.shape", shape.get ( ) ) && journal_set ( doc, id, "object_2d.properties", sheets_quoted ( levels_lines ( object.properties, object.words ) ).get ( ) );
+	if ( object.rotation != 0.0 )
+		made.real ( "rotation_2d.angle", -turn );
 
-	if ( fine && object.rotation != 0.0 ) {
-
-		stock::writer angle;
-
-		angle.real ( -turn );
-		fine = journal_set ( doc, id, "rotation_2d.angle", angle.get ( ) );
-
-	}
-
-	if ( fine && !object.points.empty ( ) ) {
+	if ( !object.points.empty ( ) ) {
 
 		stock::list < uint8_t > bytes;
 
@@ -446,33 +405,27 @@ bool workshop::levels_object ( levels_run& run, const maps::map_object& object, 
 
 		}
 
-		fine = journal_set ( doc, id, "object_2d.points", stock::writer ( ).letter ( '"' ).add ( stock::hex_write ( bytes.data ( ), bytes.count ( ) ) ).letter ( '"' ).take ( ).get ( ) );
+		made.bytes ( "object_2d.points", bytes );
 
 	}
-
 	int32_t set = object.shape == maps::map_shape::TILE ? maps::map_tileset_of ( map, object.gid ) : -1;
 	stock::text picture;
 
-	if ( fine && set >= 0 && levels_picture ( run, map.tilesets [ set ], picture ) ) {
+	if ( made.fine && set >= 0 && levels_picture ( run, map.tilesets [ set ], picture ) ) {
 
 		const maps::map_tileset& sheet = map.tilesets [ set ];
 		int32_t rows = sheet.columns > 0 ? ( sheet.count + sheet.columns - 1 ) / sheet.columns : 1;
-		stock::writer frame;
-		stock::writer columns;
-		stock::writer down;
 
-		frame.number ( static_cast < int64_t > ( object.gid & MAP_GID_MASK ) - sheet.first );
-		columns.number ( stock::max ( 1, sheet.columns ) );
-		down.number ( stock::max ( 1, rows ) );
-		fine = journal_set ( doc, id, "sprite_2d.picture", sheets_quoted ( picture ).get ( ) ) && journal_set ( doc, id, "sprite_2d.size", size.get ( ) ) && journal_set ( doc, id, "sprite_2d.columns", columns.get ( ) ) && journal_set ( doc, id, "sprite_2d.rows", down.get ( ) ) && journal_set ( doc, id, "sprite_2d.frame", frame.get ( ) ) && journal_set ( doc, id, "sprite_2d.color", object.visible ? "1 1 1 1" : "1 1 1 0" ) && journal_set ( doc, id, "sprite_2d.flip_x", ( object.gid & MAP_FLIP_X ) != 0 ? "true" : "false" ) && journal_set ( doc, id, "sprite_2d.flip_y", ( object.gid & MAP_FLIP_Y ) != 0 ? "true" : "false" );
+		made.text ( "sprite_2d.picture", picture ).pair ( "sprite_2d.size", object.width / run.pixels, object.height / run.pixels );
+		made.number ( "sprite_2d.columns", stock::max ( 1, sheet.columns ) ).number ( "sprite_2d.rows", stock::max ( 1, rows ) );
+		made.number ( "sprite_2d.frame", static_cast < int64_t > ( object.gid & MAP_GID_MASK ) - sheet.first );
+		made.set ( "sprite_2d.color", object.visible ? "1 1 1 1" : "1 1 1 0" );
+		made.truth ( "sprite_2d.flip_x", ( object.gid & MAP_FLIP_X ) != 0 ).truth ( "sprite_2d.flip_y", ( object.gid & MAP_FLIP_Y ) != 0 );
 
 	}
 
-	fine = fine && journal_move ( doc, id, holder, order );
-
-	if ( !fine )
+	if ( !made.under ( holder, order ).fine )
 		return false;
-
 	if ( !object.kind.empty ( ) && journal_type ( doc, object.kind.get ( ) ) >= 0 && !world::world_has ( *doc.in, journal_entity ( doc, id ), journal_type ( doc, object.kind.get ( ) ) ) && !journal_add ( doc, id, object.kind.get ( ) ) )
 		run.unapplied++;
 
@@ -499,11 +452,13 @@ bool workshop::levels_layer ( levels_run& run, int32_t index, uint64_t holder, d
 
 	uint64_t id = journal_create ( doc );
 	stock::text named = layer.name.empty ( ) ? stock::text ( layer.kind == maps::map_layer_kind::GROUP ? "Group" : "Objects" ) : layer.name;
-	bool fine = journal_set ( doc, id, "name.value", sheets_quoted ( named ).get ( ) ) && journal_set ( doc, id, "position.value", levels_place ( layer.offset_x / run.pixels, -layer.offset_y / run.pixels, layer.kind == maps::map_layer_kind::GROUP ? 0.0 : z ).get ( ) ) && journal_move ( doc, id, holder, order++ );
+	entity_filler made ( doc, id );
 
-	if ( !fine )
+	made.text ( "name.value", named );
+	made.place ( "position.value", layer.offset_x / run.pixels, -layer.offset_y / run.pixels, layer.kind == maps::map_layer_kind::GROUP ? 0.0 : z );
+
+	if ( !made.under ( holder, order++ ).fine )
 		return false;
-
 	run.ids [ index ] = id;
 	levels_properties ( run, id, layer.properties );
 
@@ -557,7 +512,7 @@ bool workshop::levels_create ( action_context& at, const action_values& given, a
 	place.add ( x && x [ 0 ] ? x : "0" ).letter ( ' ' ).add ( y && y [ 0 ] ? y : "0" ).add ( " 0" );
 	run.ids.fill ( map.layers.count ( ), 0 );
 
-	bool fine = journal_set ( doc, top, "name.value", sheets_quoted ( stock::path_stem ( relative ) ).get ( ) ) && journal_set ( doc, top, "position.value", place.get ( ) );
+	bool fine = entity_filler ( doc, top ).text ( "name.value", stock::path_stem ( relative ) ).set ( "position.value", place.get ( ) ).fine;
 
 	if ( fine && parent )
 		fine = journal_move ( doc, top, parent, 0 );
@@ -577,7 +532,7 @@ bool workshop::levels_create ( action_context& at, const action_values& given, a
 			const maps::map_level& one = map.levels [ level ];
 
 			holder = journal_create ( doc );
-			fine = journal_set ( doc, holder, "name.value", sheets_quoted ( one.name.empty ( ) ? stock::text ( "Level" ) : one.name ).get ( ) ) && journal_set ( doc, holder, "position.value", levels_place ( one.x / run.pixels, -one.y / run.pixels, 0.0 ).get ( ) ) && journal_move ( doc, holder, top, order++ );
+			fine = entity_filler ( doc, holder ).text ( "name.value", one.name.empty ( ) ? stock::text ( "Level" ) : one.name ).place ( "position.value", one.x / run.pixels, -one.y / run.pixels, 0.0 ).under ( top, order++ ).fine;
 
 			if ( fine )
 				levels_properties ( run, holder, one.properties );

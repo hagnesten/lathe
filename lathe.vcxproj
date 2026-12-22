@@ -1015,6 +1015,7 @@
     <ClCompile Include="src\workshop\editors\editors.cpp" />
     <ClCompile Include="src\workshop\emblem\emblem.cpp" />
     <ClCompile Include="src\workshop\figures\figures.cpp" />
+    <ClCompile Include="src\workshop\filling\filling.cpp" />
     <ClCompile Include="src\workshop\finding\finding.cpp" />
     <ClCompile Include="src\workshop\flattening\flattening.cpp" />
     <ClCompile Include="src\workshop\gestures\gestures.cpp" />
@@ -2186,6 +2187,7 @@
     <ClInclude Include="src\workshop\editors\editors.h" />
     <ClInclude Include="src\workshop\emblem\emblem.h" />
     <ClInclude Include="src\workshop\figures\figures.h" />
+    <ClInclude Include="src\workshop\filling\filling.h" />
     <ClInclude Include="src\workshop\finding\finding.h" />
     <ClInclude Include="src\workshop\flattening\flattening.h" />
     <ClInclude Include="src\workshop\gestures\gestures.h" />

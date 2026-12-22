@@ -1,4 +1,5 @@
 #include "workshop/turning/turning.h"
+#include "workshop/filling/filling.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/calling/calling.h"
 #include "workshop/playing/playing.h"
@@ -687,30 +688,18 @@ bool workshop::turning_use ( action_context& at, const action_values& given, act
 		path = relative;
 
 	float meters = static_cast < float > ( sheet.cell ) / sheet.pixels;
-	stock::writer size;
-	stock::writer pivot;
-	stock::writer columns;
-	stock::writer rows;
-	stock::writer first;
-	stock::writer count;
-	stock::writer rate;
+	int32_t first = row * sheet.columns;
+	entity_filler made ( *at.doc, id );
 
-	size.real ( meters ).letter ( ' ' ).real ( meters );
-	pivot.real ( sheet.pivot [ 0 ] ).letter ( ' ' ).real ( sheet.pivot [ 1 ] );
-	columns.number ( sheet.columns );
-	rows.number ( sheet.rows );
-	first.number ( row * sheet.columns );
-	count.number ( sheet.made [ row ].frames );
-	rate.real ( sheet.rate );
+	made.text ( "sprite_2d.picture", content::turned_output ( path, TURNED_COLOR ) ).text ( "sprite_2d.normals", content::turned_output ( path, TURNED_NORMALS ) );
+	made.number ( "sprite_2d.columns", sheet.columns ).number ( "sprite_2d.rows", sheet.rows );
+	made.set ( "sprite_2d.size", stock::writer ( ).real ( meters ).letter ( ' ' ).real ( meters ).get ( ) );
+	made.set ( "sprite_2d.pivot", stock::writer ( ).real ( sheet.pivot [ 0 ] ).letter ( ' ' ).real ( sheet.pivot [ 1 ] ).get ( ) );
+	made.number ( "sprite_2d.frame", first ).number ( "flipbook.first", first ).number ( "flipbook.count", sheet.made [ row ].frames ).real ( "flipbook.rate", sheet.rate );
 
-	bool fine = journal_set ( *at.doc, id, "sprite_2d.picture", actions_quoted ( content::turned_output ( path, TURNED_COLOR ) ).get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.normals", actions_quoted ( content::turned_output ( path, TURNED_NORMALS ) ).get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.columns", columns.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.rows", rows.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.size", size.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.pivot", pivot.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.frame", first.get ( ) );
-
-	fine = fine && journal_set ( *at.doc, id, "flipbook.first", first.get ( ) ) && journal_set ( *at.doc, id, "flipbook.count", count.get ( ) ) && journal_set ( *at.doc, id, "flipbook.rate", rate.get ( ) );
-
-	if ( fine && world::world_has ( *at.doc->in, journal_entity ( *at.doc, id ), at.doc->in->types.flat_3d ) )
-		fine = journal_set ( *at.doc, id, "depth_3d.picture", actions_quoted ( content::turned_output ( path, TURNED_DEPTH ) ).get ( ) ) && journal_set ( *at.doc, id, "depth_3d.near", stock::writer ( ).real ( sheet.near ).get ( ) ) && journal_set ( *at.doc, id, "depth_3d.far", stock::writer ( ).real ( sheet.far ).get ( ) );
-
-	if ( !fine ) {
+	if ( made.fine && world::world_has ( *at.doc->in, journal_entity ( *at.doc, id ), at.doc->in->types.flat_3d ) )
+		made.text ( "depth_3d.picture", content::turned_output ( path, TURNED_DEPTH ) ).real ( "depth_3d.near", sheet.near ).real ( "depth_3d.far", sheet.far );
+	if ( !made.fine ) {
 
 		out.message = stock::text ( "the entity could not take the sheet" );
 

@@ -1,4 +1,5 @@
 #include "workshop/layers/layers.h"
+#include "workshop/filling/filling.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/making/making.h"
 #include "workshop/sheets/sheets.h"
@@ -91,7 +92,7 @@ bool workshop::layers_create ( action_context& at, const action_values& given, a
 	made.fill ( file.layers.count ( ), 0 );
 	children.fill ( file.layers.count ( ), 0 );
 
-	bool fine = journal_set ( *at.doc, top, "name.value", sheets_quoted ( stock::path_stem ( relative ) ).get ( ) ) && journal_set ( *at.doc, top, "position.value", place.get ( ) );
+	bool fine = entity_filler ( *at.doc, top ).text ( "name.value", stock::path_stem ( relative ) ).set ( "position.value", place.get ( ) ).fine;
 
 	if ( fine && parent )
 		fine = journal_move ( *at.doc, top, parent, 0 );
@@ -108,14 +109,14 @@ bool workshop::layers_create ( action_context& at, const action_values& given, a
 		uint64_t holder = one.parent >= 0 && made [ one.parent ] ? made [ one.parent ] : top;
 		int32_t& order = one.parent >= 0 && made [ one.parent ] ? children [ one.parent ] : under_top;
 		uint64_t id = journal_create ( *at.doc );
-		stock::text named = one.name.empty ( ) ? stock::text ( folder ? "Group" : "Layer" ) : one.name;
+		entity_filler filled ( *at.doc, id );
 
 		made [ i ] = id;
-		fine = journal_set ( *at.doc, id, "name.value", sheets_quoted ( named ).get ( ) );
+		filled.text ( "name.value", one.name.empty ( ) ? stock::text ( folder ? "Group" : "Layer" ) : one.name );
 
 		if ( folder ) {
 
-			fine = fine && journal_set ( *at.doc, id, "position.value", "0 0 0" );
+			filled.set ( "position.value", "0 0 0" );
 			groups++;
 
 		} else {
@@ -124,23 +125,19 @@ bool workshop::layers_create ( action_context& at, const action_values& given, a
 			double height = static_cast < double > ( one.bottom - one.top );
 			double cx = static_cast < double > ( one.left ) + width * 0.5 - static_cast < double > ( file.width ) * 0.5;
 			double cy = static_cast < double > ( file.height ) * 0.5 - static_cast < double > ( one.top ) - height * 0.5;
-			stock::writer spot;
-			stock::writer size_of;
 			stock::writer tint;
-			stock::text picture = stock::writer ( ).add ( relative ).add ( layers_part ( file, i ) ).take ( );
 
-			spot.real ( cx / pixels ).letter ( ' ' ).real ( cy / pixels ).letter ( ' ' ).real ( static_cast < double > ( i ) * LAYERS_DEPTH_STEP );
-			size_of.real ( width / pixels ).letter ( ' ' ).real ( height / pixels );
 			tint.add ( "1 1 1 " ).real ( static_cast < double > ( one.opacity ) / 255.0 );
-			fine = fine && journal_set ( *at.doc, id, "position.value", spot.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.picture", sheets_quoted ( picture ).get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.color", tint.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.size", size_of.get ( ) ) && journal_set ( *at.doc, id, "sprite_2d.smooth", "true" );
-			sprites++;
+			filled.place ( "position.value", cx / pixels, cy / pixels, static_cast < double > ( i ) * LAYERS_DEPTH_STEP );
+			filled.text ( "sprite_2d.picture", stock::writer ( ).add ( relative ).add ( layers_part ( file, i ) ).take ( ) );
+			filled.set ( "sprite_2d.color", tint.get ( ) ).pair ( "sprite_2d.size", width / pixels, height / pixels ).truth ( "sprite_2d.smooth", true );			sprites++;
 
 			if ( one.blend != image::blend_mode::NORMAL && one.blend != image::blend_mode::PASS_THROUGH )
 				blended++;
 
 		}
 
-		fine = fine && journal_move ( *at.doc, id, holder, order );
+		fine = filled.under ( holder, order ).fine;
 		order++;
 
 	}

@@ -1047,6 +1047,7 @@ SOURCES = \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
 	src/workshop/figures/figures.cpp \
+	src/workshop/filling/filling.cpp \
 	src/workshop/finding/finding.cpp \
 	src/workshop/flattening/flattening.cpp \
 	src/workshop/gestures/gestures.cpp \
@@ -2232,6 +2233,7 @@ HEADERS = \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
 	src/workshop/figures/figures.h \
+	src/workshop/filling/filling.h \
 	src/workshop/finding/finding.h \
 	src/workshop/flattening/flattening.h \
 	src/workshop/gestures/gestures.h \

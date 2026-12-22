@@ -3430,6 +3430,9 @@
     <Filter Include="src\workshop\figures">
       <UniqueIdentifier>{0273EE59-A1D8-F8D6-63D7-7AD9AD84CF9B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\filling">
+      <UniqueIdentifier>{DE6473EB-9CE4-8A63-6A69-60343C7C5F16}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\finding">
       <UniqueIdentifier>{40C36414-9C22-2F5A-314B-A8B1F3B856FC}</UniqueIdentifier>
     </Filter>
@@ -6869,6 +6872,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\figures\figures.cpp">
       <Filter>src\workshop\figures</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\filling\filling.cpp">
+      <Filter>src\workshop\filling</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\finding\finding.cpp">
       <Filter>src\workshop\finding</Filter>
@@ -10378,6 +10384,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\figures\figures.h">
       <Filter>src\workshop\figures</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\filling\filling.h">
+      <Filter>src\workshop\filling</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\finding\finding.h">
       <Filter>src\workshop\finding</Filter>

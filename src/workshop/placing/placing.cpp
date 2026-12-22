@@ -1,4 +1,5 @@
 #include "workshop/placing/placing.h"
+#include "workshop/filling/filling.h"
 #include "workshop/making/making.h"
 #include "workshop/browsing/browsing.h"
 #include "content/kinds/kinds.h"
@@ -77,15 +78,16 @@ bool workshop::placing_place ( action_context& at, const action_values& given, a
 	}
 
 	uint64_t id = journal_create ( *at.doc );
-	stock::text named ( stock::writer ( ).letter ( '"' ).add ( stock::path_stem ( relative ) ).letter ( '"' ).get ( ) );
-	stock::text quoted ( stock::writer ( ).letter ( '"' ).add ( relative ).letter ( '"' ).get ( ) );
-	bool fine = journal_set ( *at.doc, id, "name.value", named.get ( ) ) && placing_at ( at, id, given.get ( "x" ), given.get ( "y" ), kind == content::asset_kind::PICTURE ? "0" : given.get ( "z" ) );
+	entity_filler made ( *at.doc, id );
 
-	if ( kind == content::asset_kind::PICTURE )
-		fine = fine && journal_set ( *at.doc, id, "sprite_2d.color", "1 1 1 1" ) && journal_set ( *at.doc, id, "sprite_2d.picture", quoted.get ( ) );
-	else
-		fine = fine && journal_set ( *at.doc, id, "sound_3d.clip", quoted.get ( ) );
+	made.text ( "name.value", stock::path_stem ( relative ) );
 
+	bool fine = made.fine && placing_at ( at, id, given.get ( "x" ), given.get ( "y" ), kind == content::asset_kind::PICTURE ? "0" : given.get ( "z" ) );
+
+	if ( fine && kind == content::asset_kind::PICTURE )
+		fine = made.set ( "sprite_2d.color", "1 1 1 1" ).text ( "sprite_2d.picture", relative ).fine;
+	else if ( fine )
+		fine = made.text ( "sound_3d.clip", relative ).fine;
 	uint64_t under = actions_id ( parent );
 
 	if ( fine && under )
