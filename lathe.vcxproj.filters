@@ -2977,6 +2977,9 @@
     <Filter Include="src\world\layouts\listing">
       <UniqueIdentifier>{0122C4FD-EFF1-0B77-920E-6D28E53B0FD6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\layouts\navigation">
+      <UniqueIdentifier>{19375463-F3BA-B3B2-30B3-8A2A7DFEE0B1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\layouts\own">
       <UniqueIdentifier>{B3962033-A840-20BB-7758-59AA6D24814F}</UniqueIdentifier>
     </Filter>
@@ -8281,6 +8284,9 @@
     </ClInclude>
     <ClInclude Include="src\world\layouts\listing\listing.h">
       <Filter>src\world\layouts\listing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\navigation\navigation.h">
+      <Filter>src\world\layouts\navigation</Filter>
     </ClInclude>
     <ClInclude Include="src\world\layouts\own\own.h">
       <Filter>src\world\layouts\own</Filter>

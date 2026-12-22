@@ -670,49 +670,6 @@ void code::model_builtins ( model& into ) {
 	camera.fields.push ( stock::move ( pixels ) );
 	into.types.push ( stock::move ( camera ) );
 
-	model_type tiles;
-	const char* tile_fields [ 11 ] = { "picture", "cells", "color", "cell", "columns", "rows", "width", "height", "smooth", "solid", "layer" };
-	const model_kind tile_kinds [ 11 ] = { model_kind::TEXT, model_kind::BUFFER, model_kind::RECORD, model_kind::RECORD, model_kind::UINT32, model_kind::UINT32, model_kind::UINT32, model_kind::UINT32, model_kind::BOOLEAN, model_kind::BOOLEAN, model_kind::UINT32 };
-	const int32_t tile_records [ 11 ] = { -1, -1, 2, 0, -1, -1, -1, -1, -1, -1, -1 };
-
-	tiles.name = stock::text ( "lathe::tile_map_2d" );
-	tiles.register_name = stock::text ( "tile_map_2d" );
-	tiles.builtin = true;
-
-	for ( int32_t f = 0; f < 11; f++ ) {
-
-		model_field field;
-
-		field.name = stock::text ( tile_fields [ f ] );
-		field.kind = tile_kinds [ f ];
-		field.record = tile_records [ f ];
-		tiles.fields.push ( stock::move ( field ) );
-
-	}
-
-	into.types.push ( stock::move ( tiles ) );
-
-	model_type glows;
-	const char* glow_fields [ 6 ] = { "kind", "color", "intensity", "radius", "shadows", "height" };
-	const model_kind glow_kinds [ 6 ] = { model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::BOOLEAN, model_kind::FLOAT32 };
-
-	glows.name = stock::text ( "lathe::light_2d" );
-	glows.register_name = stock::text ( "light_2d" );
-	glows.builtin = true;
-
-	for ( int32_t f = 0; f < 6; f++ ) {
-
-		model_field field;
-
-		field.name = stock::text ( glow_fields [ f ] );
-		field.kind = glow_kinds [ f ];
-		field.record = f == 1 ? 2 : -1;
-		glows.fields.push ( stock::move ( field ) );
-
-	}
-
-	into.types.push ( stock::move ( glows ) );
-
 	const char* resources [ 3 ] = { "tick", "input", "view" };
 
 	for ( const char* name : resources ) {
@@ -729,7 +686,6 @@ void code::model_builtins ( model& into ) {
 	}
 
 	model_builtins_listed ( into );
-	model_builtins_navigation ( into );
 	model_builtins_animation ( into );
 	model_builtins_network ( into );
 	model_builtins_skeletal ( into );
@@ -819,9 +775,8 @@ void code::model_builtins_mixing ( model& into ) {
 
 void code::model_builtins_animation ( model& into ) {
 
-	const char* names [ 7 ] = { "object_2d", "bone_2d", "skin_2d", "ik_2d", "clip_2d", "animator_2d", "animation_event_2d" };
-	const char* members [ 7 ] [ 8 ] = {
-		{ "kind", "properties", "points", "size", "shape", "", "", "" },
+	const char* names [ 6 ] = { "bone_2d", "skin_2d", "ik_2d", "clip_2d", "animator_2d", "animation_event_2d" };
+	const char* members [ 6 ] [ 8 ] = {
 		{ "length", "rest_position", "rest_angle", "rest_scale", "", "", "", "" },
 		{ "bones", "weights", "binds", "columns", "rows", "", "", "" },
 		{ "target", "kind", "chain", "iterations", "weight", "order", "flip", "" },
@@ -829,15 +784,15 @@ void code::model_builtins_animation ( model& into ) {
 		{ "clip", "next", "time", "speed", "next_time", "fade", "faded", "playing" },
 		{ "who", "clip", "key", "time", "", "", "", "" }
 	};
-	const char* shapes [ 7 ] = { "ttxvu", "fvfv", "Exxuu", "euuufib", "xtffb", "eefffffb", "eeuf" };
+	const char* shapes [ 6 ] = { "fvfv", "Exxuu", "euuufib", "xtffb", "eefffffb", "eeuf" };
 
-	for ( int32_t t = 0; t < 7; t++ ) {
+	for ( int32_t t = 0; t < 6; t++ ) {
 
 		model_type made;
 
 		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
 		made.register_name = stock::text ( names [ t ] );
-		made.role = t == 6 ? model_role::EVENT : model_role::COMPONENT;
+		made.role = t == 5 ? model_role::EVENT : model_role::COMPONENT;
 		made.builtin = true;
 
 		for ( int32_t f = 0; f < 8 && members [ t ] [ f ] [ 0 ]; f++ ) {
@@ -890,43 +845,6 @@ void code::model_builtins_network ( model& into ) {
 			field.kind = letter == 'u' ? model_kind::UINT32 : letter == 'i' ? model_kind::INT32 : letter == 'f' ? model_kind::FLOAT32 : letter == 'l' ? model_kind::INT64 : letter == 'b' ? model_kind::BOOLEAN : model_kind::RECORD;
 			field.record = letter == 'w' ? 0 : letter == 'E' ? model_find_type ( into, stock::text ( "lathe::input_event" ), stock::text ( ) ) : MODEL_NONE;
 			field.count = letter == 'E' ? LATHE_INPUT_EVENTS : 1;
-			made.fields.push ( stock::move ( field ) );
-
-		}
-
-		into.types.push ( stock::move ( made ) );
-
-	}
-
-}
-
-void code::model_builtins_navigation ( model& into ) {
-
-	const char* names [ 4 ] = { "nav_mesh_3d", "nav_agent_3d", "nav_area_3d", "nav_link_3d" };
-	const char* members [ 4 ] [ 15 ] = {
-		{ "agent_radius", "agent_height", "climb", "slope", "cell_size", "tile_cells", "from", "layers", "built", "baked", "", "", "", "", "" },
-		{ "target", "going", "face", "speed", "acceleration", "radius", "height", "stopping", "lift", "state", "corner", "velocity", "planned", "mesh", "path" },
-		{ "size", "cost", "blocked", "", "", "", "", "", "", "", "", "", "", "", "" },
-		{ "end", "cost", "both_ways", "", "", "", "", "", "", "", "", "", "", "", "" }
-	};
-	const char* shapes [ 4 ] = { "fffffiuuwx", "vbbffffffuivvea", "vfb", "vfb" };
-
-	for ( int32_t t = 0; t < 4; t++ ) {
-
-		model_type made;
-
-		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
-		made.register_name = stock::text ( names [ t ] );
-		made.builtin = true;
-
-		for ( int32_t f = 0; f < 15 && members [ t ] [ f ] [ 0 ]; f++ ) {
-
-			model_field field;
-			char letter = shapes [ t ] [ f ];
-
-			field.name = stock::text ( members [ t ] [ f ] );
-			field.kind = letter == 'f' ? model_kind::FLOAT32 : letter == 'i' ? model_kind::INT32 : letter == 'u' ? model_kind::UINT32 : letter == 'w' ? model_kind::UINT64 : letter == 'x' || letter == 'a' ? model_kind::BUFFER : letter == 'b' ? model_kind::BOOLEAN : letter == 'e' ? model_kind::ENTITY : model_kind::RECORD;
-			field.record = letter == 'v' ? 1 : MODEL_NONE;
 			made.fields.push ( stock::move ( field ) );
 
 		}

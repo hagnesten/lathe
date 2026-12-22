@@ -315,10 +315,6 @@ namespace world {
 
 	void types_add_row ( type_registry& registry, const type_row& row );
 
-	void types_builtin_tiles ( type_registry& registry );
-
-	void types_builtin_navigation ( type_registry& registry );
-
 	void types_builtin_animation ( type_registry& registry );
 
 	void types_builtin_skeletal ( type_registry& registry );

@@ -3,6 +3,7 @@
 #include "world/layouts/drawing_2d/drawing_2d.h"
 #include "world/layouts/hearing/hearing.h"
 #include "world/layouts/physics/physics.h"
+#include "world/layouts/navigation/navigation.h"
 
 constinit const world::type_row world::listing_rows [ ] = {
 
@@ -25,7 +26,14 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::collision_3d, collision_3d, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::collision_2d, collision_2d, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::physics_settings, physics_settings, .role = type_role::RESOURCE ),
-	ROWS_TYPE ( own_physics_state, physics_state, .role = type_role::RESOURCE, .inner = true )
+	ROWS_TYPE ( own_physics_state, physics_state, .role = type_role::RESOURCE, .inner = true ),
+	ROWS_TYPE ( lathe::tile_map_2d, tile_map_2d ),
+	ROWS_TYPE ( lathe::light_2d, light_2d ),
+	ROWS_TYPE ( lathe::object_2d, object_2d ),
+	ROWS_TYPE ( lathe::nav_mesh_3d, nav_mesh_3d ),
+	ROWS_TYPE ( lathe::nav_agent_3d, nav_agent_3d ),
+	ROWS_TYPE ( lathe::nav_area_3d, nav_area_3d ),
+	ROWS_TYPE ( lathe::nav_link_3d, nav_link_3d )
 
 };
 

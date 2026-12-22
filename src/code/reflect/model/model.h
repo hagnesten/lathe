@@ -154,8 +154,6 @@ namespace code {
 
 	void model_builtins_listed ( model& into );
 
-	void model_builtins_navigation ( model& into );
-
 	void model_builtins_animation ( model& into );
 
 	void model_builtins_network ( model& into );
