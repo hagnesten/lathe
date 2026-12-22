@@ -2,6 +2,7 @@
 #include "tests/acting_tests/acting_tests.h"
 #include "tests/actions_tests/actions_tests.h"
 #include "tests/adopting_tests/adopting_tests.h"
+#include "tests/alembic_tests/alembic_tests.h"
 #include "tests/analysis_tests/analysis_tests.h"
 #include "tests/animator_tests/animator_tests.h"
 #include "tests/answering_tests/answering_tests.h"
@@ -420,6 +421,7 @@ void tests::areas_add ( suite& into ) {
 	acting_tests ( into );
 	actions_tests ( into );
 	adopting_tests ( into );
+	alembic_tests ( into );
 	analysis_tests ( into );
 	animator_tests ( into );
 	answering_tests ( into );

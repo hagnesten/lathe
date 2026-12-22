@@ -1,4 +1,5 @@
 #include "models/loading/loading.h"
+#include "models/alembic/reading/reading.h"
 #include "models/collada/reading/reading.h"
 #include "models/dxf/drawing/drawing.h"
 #include "models/fbx/reading/reading.h"
@@ -23,7 +24,7 @@ bool models::loading_known ( const stock::text& path ) {
 
 	stock::text ending = stock::path_extension ( path );
 
-	return stock::equal_folded ( ending.get ( ), "gltf" ) || stock::equal_folded ( ending.get ( ), "glb" ) || stock::equal_folded ( ending.get ( ), "obj" ) || stock::equal_folded ( ending.get ( ), "fbx" ) || stock::equal_folded ( ending.get ( ), "dae" ) || stock::equal_folded ( ending.get ( ), "3ds" ) || stock::equal_folded ( ending.get ( ), "dxf" ) || stock::equal_folded ( ending.get ( ), "stl" ) || stock::equal_folded ( ending.get ( ), "ply" ) || usd_is ( ending );
+	return stock::equal_folded ( ending.get ( ), "gltf" ) || stock::equal_folded ( ending.get ( ), "glb" ) || stock::equal_folded ( ending.get ( ), "obj" ) || stock::equal_folded ( ending.get ( ), "fbx" ) || stock::equal_folded ( ending.get ( ), "dae" ) || stock::equal_folded ( ending.get ( ), "3ds" ) || stock::equal_folded ( ending.get ( ), "dxf" ) || stock::equal_folded ( ending.get ( ), "stl" ) || stock::equal_folded ( ending.get ( ), "ply" ) || stock::equal_folded ( ending.get ( ), "abc" ) || usd_is ( ending );
 
 }
 
@@ -87,6 +88,9 @@ bool models::loading_parse ( const stock::text& path, model& out, stock::text& w
 	if ( stock::equal_folded ( ending.get ( ), "ply" ) )
 		return ply_load ( path, out, why );
 
+	if ( stock::equal_folded ( ending.get ( ), "abc" ) )
+		return alembic_load ( path, out, why );
+
 	if ( usd_is ( ending ) )
 		return usd_load ( path, out, why );
 
@@ -94,7 +98,7 @@ bool models::loading_parse ( const stock::text& path, model& out, stock::text& w
 		return gltf_load ( path, out, why );
 
 	out = model ( );
-	why = stock::writer ( ).add ( "Lathe reads models from .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .stl, .ply, .usd, .usda, .usdc and .usdz files, not " ).add ( stock::path_name ( path ) ).take ( );
+	why = stock::writer ( ).add ( "Lathe reads models from .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .stl, .ply, .abc, .usd, .usda, .usdc and .usdz files, not " ).add ( stock::path_name ( path ) ).take ( );
 
 	return false;
 

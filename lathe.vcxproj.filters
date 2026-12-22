@@ -1618,6 +1618,15 @@
     <Filter Include="src\models">
       <UniqueIdentifier>{499922C2-4078-42CE-3BC3-672DFE0C8A7E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\alembic">
+      <UniqueIdentifier>{8CB9CCD2-8C42-3688-CE8D-3C4F55F5B7AE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\alembic\archive">
+      <UniqueIdentifier>{7B09B330-7D6F-B641-B95C-775334922F66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\alembic\reading">
+      <UniqueIdentifier>{6000ABF0-CC47-1623-DDA5-6D1D0911D0FC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\binding">
       <UniqueIdentifier>{F2B2B592-EAFE-711E-64DD-0C3C5F240591}</UniqueIdentifier>
     </Filter>
@@ -3690,6 +3699,9 @@
     </Filter>
     <Filter Include="src\tests\adopting_tests">
       <UniqueIdentifier>{A68C4618-0FE6-906D-936E-4AAE7C86316B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\alembic_tests">
+      <UniqueIdentifier>{83765197-6C47-DA04-455E-61849454C6E1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\analysis_tests">
       <UniqueIdentifier>{6FEBAE23-5CFB-F3D8-0820-311A2EEA4546}</UniqueIdentifier>
@@ -7203,6 +7215,12 @@
     <ClCompile Include="src\match\voices\voices.cpp">
       <Filter>src\match\voices</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\alembic\archive\archive.cpp">
+      <Filter>src\models\alembic\archive</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\alembic\reading\reading.cpp">
+      <Filter>src\models\alembic\reading</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\binding\binding.cpp">
       <Filter>src\models\binding</Filter>
     </ClCompile>
@@ -8924,6 +8942,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\adopting_tests\adopting_tests.cpp">
       <Filter>src\tests\adopting_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\alembic_tests\alembic_tests.cpp">
+      <Filter>src\tests\alembic_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\analysis_tests\analysis_tests.cpp">
       <Filter>src\tests\analysis_tests</Filter>
@@ -12383,6 +12404,12 @@
     <ClInclude Include="src\match\voices\voices.h">
       <Filter>src\match\voices</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\alembic\archive\archive.h">
+      <Filter>src\models\alembic\archive</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\alembic\reading\reading.h">
+      <Filter>src\models\alembic\reading</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\binding\binding.h">
       <Filter>src\models\binding</Filter>
     </ClInclude>
@@ -14206,6 +14233,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\adopting_tests\adopting_tests.h">
       <Filter>src\tests\adopting_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\alembic_tests\alembic_tests.h">
+      <Filter>src\tests\alembic_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\analysis_tests\analysis_tests.h">
       <Filter>src\tests\analysis_tests</Filter>

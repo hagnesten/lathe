@@ -503,6 +503,8 @@ SOURCES = \
 	src/match/online/online.cpp \
 	src/match/repeating/repeating.cpp \
 	src/match/voices/voices.cpp \
+	src/models/alembic/archive/archive.cpp \
+	src/models/alembic/reading/reading.cpp \
 	src/models/binding/binding.cpp \
 	src/models/collada/document/document.cpp \
 	src/models/collada/looks/looks.cpp \
@@ -1103,6 +1105,7 @@ SOURCES = \
 	src/tests/acting_tests/acting_tests.cpp \
 	src/tests/actions_tests/actions_tests.cpp \
 	src/tests/adopting_tests/adopting_tests.cpp \
+	src/tests/alembic_tests/alembic_tests.cpp \
 	src/tests/analysis_tests/analysis_tests.cpp \
 	src/tests/animator_tests/animator_tests.cpp \
 	src/tests/answering_tests/answering_tests.cpp \
@@ -2257,6 +2260,8 @@ HEADERS = \
 	src/match/online/online.h \
 	src/match/repeating/repeating.h \
 	src/match/voices/voices.h \
+	src/models/alembic/archive/archive.h \
+	src/models/alembic/reading/reading.h \
 	src/models/binding/binding.h \
 	src/models/collada/document/document.h \
 	src/models/collada/looks/looks.h \
@@ -2878,6 +2883,7 @@ HEADERS = \
 	src/tests/acting_tests/acting_tests.h \
 	src/tests/actions_tests/actions_tests.h \
 	src/tests/adopting_tests/adopting_tests.h \
+	src/tests/alembic_tests/alembic_tests.h \
 	src/tests/analysis_tests/analysis_tests.h \
 	src/tests/animator_tests/animator_tests.h \
 	src/tests/answering_tests/answering_tests.h \

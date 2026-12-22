@@ -260,7 +260,7 @@ void tests::content_double_click_names_the_file ( check& report ) {
 		{ "scene", "scene_open path=" }, { "cpp", "code_edit file=" }, { "h", "code_edit file=" }, { "shade", "code_edit file=" }, { "steps", "code_edit file=" }, { "replay", "play_watch path=" },
 		{ "gltf", "entity_create_model path=" }, { "glb", "entity_create_model path=" }, { "obj", "entity_create_model path=" }, { "fbx", "entity_create_model path=" },
 		{ "dae", "entity_create_model path=" }, { "3ds", "entity_create_model path=" }, { "dxf", "entity_create_model path=" }, { "stl", "entity_create_model path=" }, { "ply", "entity_create_model path=" },
-		{ "usd", "entity_create_model path=" }, { "usda", "entity_create_model path=" }, { "usdc", "entity_create_model path=" }, { "usdz", "entity_create_model path=" },
+		{ "usd", "entity_create_model path=" }, { "usda", "entity_create_model path=" }, { "usdc", "entity_create_model path=" }, { "usdz", "entity_create_model path=" }, { "abc", "entity_create_model path=" },
 		{ "gif", "entity_create_sheet path=" }, { "json", "entity_create_sheet path=" }, { "ase", "entity_create_sheet path=" }, { "aseprite", "entity_create_sheet path=" }, { "psd", "entity_create_layers path=" }, { "psb", "entity_create_layers path=" },
 		{ "tmx", "entity_create_map path=" }, { "tmj", "entity_create_map path=" }, { "ldtk", "entity_create_map path=" },
 		{ "wav", "sound_show path=" }, { "ogg", "sound_show path=" }, { "oga", "sound_show path=" }, { "flac", "sound_show path=" }, { "mp3", "sound_show path=" }, { "aif", "sound_show path=" }, { "aiff", "sound_show path=" }, { "aifc", "sound_show path=" },

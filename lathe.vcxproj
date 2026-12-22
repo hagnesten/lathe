@@ -497,6 +497,8 @@
     <ClCompile Include="src\match\online\online.cpp" />
     <ClCompile Include="src\match\repeating\repeating.cpp" />
     <ClCompile Include="src\match\voices\voices.cpp" />
+    <ClCompile Include="src\models\alembic\archive\archive.cpp" />
+    <ClCompile Include="src\models\alembic\reading\reading.cpp" />
     <ClCompile Include="src\models\binding\binding.cpp" />
     <ClCompile Include="src\models\collada\document\document.cpp" />
     <ClCompile Include="src\models\collada\looks\looks.cpp" />
@@ -1071,6 +1073,7 @@
     <ClCompile Include="src\tests\acting_tests\acting_tests.cpp" />
     <ClCompile Include="src\tests\actions_tests\actions_tests.cpp" />
     <ClCompile Include="src\tests\adopting_tests\adopting_tests.cpp" />
+    <ClCompile Include="src\tests\alembic_tests\alembic_tests.cpp" />
     <ClCompile Include="src\tests\analysis_tests\analysis_tests.cpp" />
     <ClCompile Include="src\tests\animator_tests\animator_tests.cpp" />
     <ClCompile Include="src\tests\answering_tests\answering_tests.cpp" />
@@ -2225,6 +2228,8 @@
     <ClInclude Include="src\match\online\online.h" />
     <ClInclude Include="src\match\repeating\repeating.h" />
     <ClInclude Include="src\match\voices\voices.h" />
+    <ClInclude Include="src\models\alembic\archive\archive.h" />
+    <ClInclude Include="src\models\alembic\reading\reading.h" />
     <ClInclude Include="src\models\binding\binding.h" />
     <ClInclude Include="src\models\collada\document\document.h" />
     <ClInclude Include="src\models\collada\looks\looks.h" />
@@ -2833,6 +2838,7 @@
     <ClInclude Include="src\tests\acting_tests\acting_tests.h" />
     <ClInclude Include="src\tests\actions_tests\actions_tests.h" />
     <ClInclude Include="src\tests\adopting_tests\adopting_tests.h" />
+    <ClInclude Include="src\tests\alembic_tests\alembic_tests.h" />
     <ClInclude Include="src\tests\analysis_tests\analysis_tests.h" />
     <ClInclude Include="src\tests\animator_tests\animator_tests.h" />
     <ClInclude Include="src\tests\answering_tests\answering_tests.h" />
