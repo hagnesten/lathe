@@ -137,6 +137,11 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 		wish.server = match::hosted_door ( *of.served );
 
+		bool drawn = i > 0 || net::server_side_host ( of.served->server, wish.asked );
+
+		if ( !drawn )
+			why = stock::text ( "the system gave no random numbers" );
+
 		of.guests.push ( guest );
 		guest->play = i == 0 && setup.first ? setup.first : &guest->own;
 		conditions.seed += 1 + i;
@@ -154,7 +159,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 		}
 
-		if ( !match::joined_open ( *guest, game, conditions, wish, of.hub, of.now, why ) ) {
+		if ( !drawn || !match::joined_open ( *guest, game, conditions, wish, of.hub, of.now, why ) ) {
 
 			networking_end ( of );
 
