@@ -8,9 +8,8 @@
 const char* code::expand_predefined ( ) {
 
 	return
-		"#define __cplusplus 202002L\n"
 		"#define __STDC_HOSTED__ 0\n"
-	"#define __STDCPP_DEFAULT_NEW_ALIGNMENT__ 16ull\n"
+		"#define __STDCPP_DEFAULT_NEW_ALIGNMENT__ 16ull\n"
 		"#define __LATHE_CC__ 1\n"
 		"#define _WIN32 1\n"
 		"#define _WIN64 1\n"
@@ -95,9 +94,10 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 
 	if ( settings.predefined ) {
 
-		const char* text = expand_predefined ( );
+		stock::writer text;
 
-		expand_run_text ( into, EXPAND_BUILT_IN, text, stock::length ( text ), false );
+		text.add ( "#define __cplusplus " ).add ( settings.language ).letter ( '\n' ).add ( expand_predefined ( ) );
+		expand_run_text ( into, EXPAND_BUILT_IN, text.get ( ), text.size ( ), false );
 
 	}
 

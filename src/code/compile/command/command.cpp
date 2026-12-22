@@ -14,7 +14,7 @@ const char* code::command_usage ( ) {
 
 	return "usage: lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target " COMMAND_TARGET "]\n"
 		"                [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]\n"
-		"                [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [@file]\n"
+		"                [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23] [@file]\n"
 		"  .cpp and .c files are compiled; .obj, .o and .lib files are linked with them.\n"
 		"  Without -c the result is linked into an executable, or a DLL with --dll.\n";
 
@@ -113,6 +113,20 @@ bool code::command_jobs ( const stock::text& value, int32_t& out ) {
 	out = static_cast < int32_t > ( count );
 
 	return read.fine && read.used == value.size ( ) && count > 0 && count <= COMMAND_MOST_JOBS;
+
+}
+
+const char* code::command_language ( const stock::text& name ) {
+
+	stock::text year = name.starts ( "gnu" ) ? name.part ( 3, name.size ( ) - 3 ) : name.starts ( "c" ) ? name.part ( 1, name.size ( ) - 1 ) : name;
+
+	if ( year == "++20" || year == "++2a" )
+		return LANGUAGE_CPP_20;
+
+	if ( year == "++23" || year == "++2b" )
+		return LANGUAGE_CPP_23;
+
+	return year == "++26" || year == "++2c" ? LANGUAGE_CPP_26 : nullptr;
 
 }
 
@@ -232,6 +246,24 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 		}
 
+		if ( one.starts ( "-std=" ) ) {
+
+			const char* version = command_language ( one.part ( 5, one.size ( ) - 5 ) );
+
+			if ( !version ) {
+
+				why.add ( "-std= takes c++20, c++23 or c++26, not " ).add ( one.part ( 5, one.size ( ) - 5 ) );
+
+				return false;
+
+			}
+
+			out.language = version;
+
+			continue;
+
+		}
+
 		if ( one.size ( ) == 3 && one [ 0 ] == '-' && one [ 1 ] == 'O' && one [ 2 ] >= '0' && one [ 2 ] <= '3' ) {
 
 			out.level = one [ 2 ] - '0';
@@ -334,6 +366,7 @@ void code::command_compile ( const command_options& options, const stock::text& 
 	settings.folders = options.folders;
 	system_include_folders ( settings.folders );
 	settings.defines = options.defines;
+	settings.language = options.language;
 	settings.optimize = options.level > 0;
 	settings.starts_globals = true;
 	out.fine = translate_file ( source, settings, *t, out.report );

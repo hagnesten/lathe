@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "stock/strings/writer/writer.h"
 #include "code/reflect/problems/problems.h"
+#include "code/compile/front/expand/expand.h"
 #include "code/compile/link/coff/coff.h"
 
 #define COMMAND_TARGET "x86_64-pc-windows-msvc"
@@ -21,6 +22,7 @@ namespace code {
 		stock::list < stock::text > library_folders;
 		stock::list < stock::text > folders;
 		stock::list < stock::text > defines;
+		const char* language = LANGUAGE_CPP_20;
 		stock::list < stock::text > exports;
 		stock::text output;
 		stock::text entry;
@@ -53,6 +55,8 @@ namespace code {
 	bool command_stack ( const stock::text& value, uint64_t& out );
 
 	bool command_jobs ( const stock::text& value, int32_t& out );
+
+	const char* command_language ( const stock::text& name );
 
 	bool command_names_apart ( const command_options& options, stock::writer& why );
 

@@ -201,6 +201,7 @@ namespace code {
 
 		stock::list < stock::text > folders;
 		stock::list < stock::text > defines;
+		const char* language = LANGUAGE_CPP_20;
 		bool optimize = true;
 		bool starts_globals = false;
 

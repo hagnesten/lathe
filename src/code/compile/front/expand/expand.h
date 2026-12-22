@@ -20,6 +20,9 @@
 #define EXPAND_MOST_PARAMETERS 256
 #define EXPAND_MOST_FILE_BYTES 268435456
 #define EXPAND_MOST_EMBED_BYTES 524288ll
+#define LANGUAGE_CPP_20 "202002L"
+#define LANGUAGE_CPP_23 "202302L"
+#define LANGUAGE_CPP_26 "202400L"
 #define EXPAND_BUILT_IN "<built-in>"
 #define EXPAND_COMMAND_LINE "<command line>"
 
@@ -109,6 +112,7 @@ namespace code {
 
 		stock::list < stock::text > folders;
 		stock::list < stock::text > defines;
+		const char* language = LANGUAGE_CPP_20;
 		bool predefined = true;
 
 	};

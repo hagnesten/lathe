@@ -192,12 +192,24 @@ namespace code {
 
 	};
 
+	enum class ir_memory : uint8_t {
+
+		NONE,
+		TAKES,
+		TAKES_ROW,
+		GIVES,
+		GIVES_ROW,
+		PLACES
+
+	};
+
 	struct ir_symbol {
 
 		stock::text name;
 		stock::text shown;
 		stock::text section;
 		ir_symbol_kind kind = ir_symbol_kind::FUNCTION;
+		ir_memory memory = ir_memory::NONE;
 		bool defined = false;
 		bool exported = false;
 		bool local = false;

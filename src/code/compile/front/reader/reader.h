@@ -10,7 +10,8 @@
 #define READ_NAKED 0x20
 #define READ_PACKED 0x40
 #define READ_USED 0x80
-#define READ_ATTRIBUTE_COUNT 8
+#define READ_ALLOCATOR 0x100
+#define READ_ATTRIBUTE_COUNT 9
 #define READ_MOST_ALIGN 8192
 
 namespace code {
@@ -18,13 +19,13 @@ namespace code {
 	struct attribute_name {
 
 		const char* name = "";
-		uint8_t flag = 0;
+		uint16_t flag = 0;
 
 	};
 
 	struct attribute_set {
 
-		uint8_t flags = 0;
+		uint16_t flags = 0;
 		int32_t align = 0;
 		int32_t place = -1;
 		stock::text section;

@@ -101,13 +101,14 @@ bool code::evaluate_symbol ( evaluate_state& s, int32_t symbol, evaluate_value& 
 			s.regions [ region ].tag_regions.push ( target.region );
 
 			for ( int32_t b = 0; b < 8 && moved.offset + b < s.regions [ region ].bytes.count ( ); b++ )
-				s.regions [ region ].bytes [ static_cast < int32_t > ( moved.offset + b ) ] = static_cast < uint8_t > ( static_cast < uint64_t > ( moved.addend ) >> ( b * 8 ) );
+				s.regions [ region ].bytes [ static_cast < int32_t > ( moved.offset + b ) ] = static_cast < uint8_t > ( static_cast < uint64_t > ( target.bits + moved.addend ) >> ( b * 8 ) );
 
 		}
 
 	}
 
 	out.region = s.symbol_regions [ symbol ];
+	out.bits = s.module->symbols [ symbol ].head;
 
 	return true;
 
@@ -117,6 +118,9 @@ bool code::evaluate_reach ( evaluate_state& s, const evaluate_value& address, in
 
 	if ( address.region < 0 )
 		return evaluate_fail ( s, address.bits == 0 && address.function < 0 ? "reads or writes through a null pointer" : "reads or writes memory that is not an object" );
+
+	if ( s.regions [ address.region ].freed )
+		return evaluate_fail ( s, "reads or writes memory after delete" );
 
 	if ( !s.regions [ address.region ].readable )
 		return evaluate_fail ( s, writing ? "changes a global" : "reads a global that is not a constant" );
@@ -577,10 +581,65 @@ bool code::evaluate_convert ( evaluate_state& s, const ir_instruction& one, ir_t
 
 }
 
+bool code::evaluate_memory ( evaluate_state& s, ir_memory role, const evaluate_value* arguments, evaluate_value& result ) {
+
+	const evaluate_value given = arguments [ 0 ];
+
+	result = role == ir_memory::PLACES ? arguments [ 1 ] : evaluate_value ( );
+
+	if ( role == ir_memory::PLACES )
+		return true;
+
+	if ( role == ir_memory::TAKES || role == ir_memory::TAKES_ROW ) {
+
+		result.region = evaluate_region_add ( s, given.bits, true );
+
+		if ( result.region < 0 )
+			return evaluate_fail ( s, "needs more memory than a constant evaluation may use" );
+
+		s.regions [ result.region ].taken = role;
+
+		return true;
+
+	}
+
+	if ( given.region < 0 && given.function < 0 && given.bits == 0 )
+		return true;
+
+	if ( given.region < 0 || given.bits != 0 || s.regions [ given.region ].taken == ir_memory::NONE )
+		return evaluate_fail ( s, "deletes something that new did not make" );
+
+	if ( s.regions [ given.region ].freed )
+		return evaluate_fail ( s, "deletes the same object twice" );
+
+	if ( ( s.regions [ given.region ].taken == ir_memory::TAKES_ROW ) != ( role == ir_memory::GIVES_ROW ) )
+		return evaluate_fail ( s, "mixes new and delete with new [ ] and delete [ ]" );
+
+	s.bytes -= s.regions [ given.region ].bytes.count ( );
+	s.regions [ given.region ].bytes.clear ( );
+	s.regions [ given.region ].freed = true;
+
+	return true;
+
+}
+
+bool code::evaluate_settled ( evaluate_state& s ) {
+
+	for ( const evaluate_region& one : s.regions )
+		if ( one.taken != ir_memory::NONE && !one.freed )
+			return evaluate_fail ( s, "leaves an object from new that nothing deletes" );
+
+	return true;
+
+}
+
 bool code::evaluate_call ( evaluate_state& s, int32_t symbol, const evaluate_value* arguments, int32_t count, evaluate_value& result ) {
 
 	if ( symbol < 0 || symbol >= s.module->symbols.count ( ) )
 		return evaluate_fail ( s, "calls something that is not a function" );
+
+	if ( s.module->symbols [ symbol ].memory != ir_memory::NONE )
+		return evaluate_memory ( s, s.module->symbols [ symbol ].memory, arguments, result );
 
 	if ( s.prepare && !s.prepare ( s.context, symbol ) ) {
 

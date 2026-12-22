@@ -227,6 +227,25 @@ int32_t code::dynamic_new_type ( translation& t, operand& count, bool& counted )
 
 }
 
+code::ir_memory code::dynamic_memory ( translation& t, int32_t function_index ) {
+
+	int32_t name = t.functions [ function_index ].name;
+
+	if ( t.functions [ function_index ].record >= 0 || !dynamic_is_allocation ( t, name ) )
+		return ir_memory::NONE;
+
+	if ( dynamic_reserved_placement ( t, function_index ) )
+		return ir_memory::PLACES;
+
+	bool row = name == dynamic_name ( t, true, true ) || name == dynamic_name ( t, false, true );
+
+	if ( name == dynamic_name ( t, true, row ) )
+		return row ? ir_memory::TAKES_ROW : ir_memory::TAKES;
+
+	return row ? ir_memory::GIVES_ROW : ir_memory::GIVES;
+
+}
+
 bool code::dynamic_reserved_placement ( translation& t, int32_t function_index ) {
 
 	const function& one = t.functions [ function_index ];

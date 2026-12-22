@@ -12,6 +12,8 @@ namespace code {
 
 	bool translate_run ( translation& t );
 
+	void translate_function ( translation& t, int32_t index );
+
 	void translate_drain ( translation& t );
 
 }

@@ -1,4 +1,5 @@
 #include "code/compile/front/constants/constants.h"
+#include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/convert/convert.h"
@@ -8,6 +9,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/translate/translate.h"
 #include "code/compile/middle/optimize/optimize.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -20,15 +22,15 @@ bool code::constants_prepare ( void* context, int32_t symbol ) {
 
 	int32_t function_index = t.symbol_functions [ symbol ];
 
-	if ( ( t.functions [ function_index ].flags & FUNCTION_CONSTEXPR ) == 0 )
+	if ( t.functions [ function_index ].made == function_made::WRITTEN && ( t.functions [ function_index ].flags & FUNCTION_CONSTEXPR ) == 0 )
 		return false;
 
 	if ( !t.functions [ function_index ].emitted ) {
 
-		if ( !calls_has_body ( t, function_index ) || t.functions [ function_index ].made != function_made::WRITTEN )
+		if ( !calls_has_body ( t, function_index ) )
 			return false;
 
-		statements_function ( t, function_index );
+		translate_function ( t, function_index );
 
 	}
 
@@ -107,7 +109,7 @@ bool code::constants_call ( translation& t, int32_t function_index, const stock:
 	state.prepare = constants_prepare;
 	state.context = &t;
 
-	if ( !evaluate_call ( state, calls_symbol ( t, function_index ), values.data ( ), values.count ( ), made ) ) {
+	if ( !evaluate_call ( state, calls_symbol ( t, function_index ), values.data ( ), values.count ( ), made ) || !evaluate_settled ( state ) ) {
 
 		t.evaluated_why = stock::text ( state.why.get ( ), state.why.size ( ) );
 
@@ -168,6 +170,7 @@ bool code::constants_close ( translation& t, const constant_trial& given, int32_
 	int32_t ir = t.emissions [ t.emit ].ir;
 	int32_t entry = t.functions [ given.function ].symbol;
 
+	cleanup_flush ( t, 0, t.functions [ given.function ].place );
 	statements_end ( t );
 	t.emit = given.previous;
 	t.current = given.current;
@@ -189,7 +192,7 @@ bool code::constants_close ( translation& t, const constant_trial& given, int32_
 
 	}
 
-	bool fine = evaluate_function ( state, ir, &address, 1, unused ) && constants_keep ( state, address.region, out );
+	bool fine = evaluate_function ( state, ir, &address, 1, unused ) && evaluate_settled ( state ) && constants_keep ( state, address.region, out );
 
 	if ( !fine )
 		t.evaluated_why = stock::text ( state.why.get ( ), state.why.size ( ) );
@@ -222,6 +225,7 @@ bool code::constants_keep ( evaluate_state& from, int32_t region, ir_symbol& out
 			return evaluate_fail ( from, "keeps the address of something that ends with the evaluation" );
 
 		stock::bytes_copy ( &moved.addend, bytes, 8 );
+		moved.addend -= from.module->symbols [ moved.symbol ].head;
 		stock::bytes_zero ( bytes, 8 );
 
 	}

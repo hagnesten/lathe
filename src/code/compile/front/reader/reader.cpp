@@ -295,7 +295,8 @@ constinit const code::attribute_name code::read_attribute_names [ READ_ATTRIBUTE
 	{ "no_builtin", READ_NO_BUILTIN },
 	{ "naked", READ_NAKED },
 	{ "packed", READ_PACKED },
-	{ "used", READ_USED }
+	{ "used", READ_USED },
+	{ "allocator", READ_ALLOCATOR }
 
 };
 

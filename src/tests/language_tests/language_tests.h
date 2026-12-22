@@ -40,6 +40,8 @@ namespace tests {
 
 	void consteval_calls_run_while_compiling ( check& report );
 
+	void constant_evaluation_makes_and_deletes_objects ( check& report );
+
 	void constant_arrays_come_from_variable_templates ( check& report );
 
 	void constant_locals_are_values ( check& report );

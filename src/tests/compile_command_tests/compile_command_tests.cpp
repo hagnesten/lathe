@@ -13,7 +13,7 @@ void tests::compile_command_reads_options_from_a_file ( check& report ) {
 
 	stock::text path = files_in ( folder, "options.txt" );
 	stock::list < uint8_t > bytes;
-	const char* letters = "one.obj \"two words.obj\"\r\n-o\n\tmade.exe --stack 8388608\n-DNAME=\"a b\"";
+	const char* letters = "one.obj \"two words.obj\"\r\n-o\n\tmade.exe --stack 8388608\n-DNAME=\"a b\"\n-std=c++23";
 
 	bytes.add ( reinterpret_cast < const uint8_t* > ( letters ), stock::length ( letters ) );
 	report.expect ( os::file_replace ( path, bytes ) == os::file_error::NONE, "the file is written" );
@@ -34,6 +34,7 @@ void tests::compile_command_reads_options_from_a_file ( check& report ) {
 	report.expect ( fine && options.objects [ 1 ] == "two words.obj" && options.objects [ 2 ] == "last.obj", "quotes keep a space and the order is kept" );
 	report.expect ( options.output == "made.exe" && options.stack == 8388608, "the output and the stack" );
 	report.expect ( options.defines.count ( ) == 1 && options.defines [ 0 ] == "NAME=a b", "quotes inside a word" );
+	report.expect ( stock::text ( options.language ) == "202302L", "the version of the language" );
 	files_clean ( report, folder );
 
 }
@@ -149,12 +150,13 @@ void tests::compile_command_keeps_objects_apart ( check& report ) {
 
 void tests::compile_command_refuses_wrong_options ( check& report ) {
 
-	const char* cases [ 9 ] [ 3 ] = {
+	const char* cases [ 10 ] [ 3 ] = {
 		{ "--stack", "8k", "--stack needs a number of bytes, not 8k" },
 		{ "--stack", "0", "--stack needs a number of bytes, not 0" },
 		{ "a.cpp", "-o", "-o needs a value after it" },
 		{ "a.cpp", "--fast", "unknown option --fast" },
 		{ "a.cpp", "--target=mips", "the target mips is not one Lathe's compiler writes yet; it writes x86_64-pc-windows-msvc" },
+		{ "a.cpp", "-std=c++17", "-std= takes c++20, c++23 or c++26, not c++17" },
 		{ "a.cpp", "@no such file", "cannot read the options in no such file" },
 		{ "--jobs", "0", "--jobs needs a number from 1 to 64, not 0" },
 		{ "--jobs", "65", "--jobs needs a number from 1 to 64, not 65" },

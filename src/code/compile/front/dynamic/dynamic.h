@@ -33,6 +33,8 @@ namespace code {
 
 	int32_t dynamic_allocate ( translation& t, int32_t found, int32_t size, int32_t align, stock::list < operand >& placement, int32_t& chosen, int32_t place );
 
+	ir_memory dynamic_memory ( translation& t, int32_t function_index );
+
 	bool dynamic_reserved_placement ( translation& t, int32_t function_index );
 
 	void dynamic_initialize ( translation& t, int32_t object, int32_t type, int32_t place );
@@ -64,6 +66,7 @@ namespace code {
 	int32_t dynamic_thunk ( translation& t, int32_t target, int64_t adjust );
 
 	int32_t dynamic_thunk_add ( translation& t, int32_t target, const stock::writer& name, const stock::writer& shown, function_made made, int64_t adjust );
+
 	void dynamic_forward ( translation& t, int32_t function_index );
 
 	void dynamic_free_if ( translation& t, int32_t flags, int32_t record_index, bool array, int32_t pointer, int32_t size, int32_t align, int32_t place );

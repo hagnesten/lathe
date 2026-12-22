@@ -565,6 +565,43 @@ void tests::consteval_calls_run_while_compiling ( check& report ) {
 
 }
 
+void tests::constant_evaluation_makes_and_deletes_objects ( check& report ) {
+
+	language_runs ( R"(
+		alignas ( 16 ) char heap [ 1024 ]; int used = 0; int live = 0; void* take ( unsigned long long size ) { void* made = heap + used; used += static_cast < int > ( size + 15 ) / 16 * 16; live++; return made; }
+		void* operator new ( unsigned long long size ) { return take ( size ); } void* operator new[] ( unsigned long long size ) { return take ( size ); }
+		void operator delete ( void* p ) noexcept { live -= p != nullptr; } void operator delete[] ( void* p ) noexcept { live -= p != nullptr; }
+		void operator delete ( void* p, unsigned long long ) noexcept { live -= p != nullptr; } void operator delete[] ( void* p, unsigned long long ) noexcept { live -= p != nullptr; }
+		struct shape { virtual constexpr ~shape ( ) = default; virtual constexpr int area ( ) const = 0; }; struct box : shape { int w; constexpr box ( int w ) : w ( w ) { } constexpr int area ( ) const override { return w * w; } };
+		constexpr int areas ( int first ) { shape* all [ 3 ] { new box ( first ), new box ( 3 ), new box ( 4 ) }; int sum = 0; for ( shape* one : all ) { sum += one->area ( ); delete one; } return sum; }
+		struct row { int* data; int count; constexpr row ( int n ) : data ( new int [ n ] ), count ( n ) { for ( int i = 0; i < n; i++ ) data [ i ] = i * i; } constexpr ~row ( ) { delete [ ] data; } constexpr int sum ( ) const { int all = 0; for ( int i = 0; i < count; i++ ) all += data [ i ]; return all; } };
+		constexpr int doubled ( int first ) { row* two = new row [ 2 ] { first, 5 }; int sum = two [ 0 ].sum ( ) * 100 + two [ 1 ].sum ( ); delete [ ] two; int* none = nullptr; delete none; return sum; }
+		constexpr int where ( ) { if consteval { return 1; } else { return 2; } } constexpr int other ( ) { if ! consteval { return 3; } return 4; }
+		int failed ( ) {
+			volatile int two = 2;
+			static_assert ( areas ( 2 ) == 29 && doubled ( 3 ) == 530 && row ( 4 ).sum ( ) == 14 && where ( ) == 1 && other ( ) == 4 );
+			return areas ( two ) == 29 && doubled ( two + 1 ) == 530 && live == 0 && used > 0 && where ( ) == 2 && other ( ) == 3 ? 0 : 1; }
+	)", "[expr.const]/5 new, delete, virtual calls and if consteval, the same while compiling and at run time", report );
+
+	const char* cases [ 5 ] [ 2 ] = {
+		{ "return * new int ( 3 );", "expected an integer constant; evaluating the call leaves an object from new that nothing deletes" },
+		{ "int* p = new int ( 3 ); delete p; return *p;", "expected an integer constant; evaluating the call reads or writes memory after delete" },
+		{ "int* p = new int ( 3 ); delete p; delete p; return 1;", "expected an integer constant; evaluating the call deletes the same object twice" },
+		{ "int* p = new int [ 2 ] { }; delete p; return 1;", "expected an integer constant; evaluating the call mixes new and delete with new [ ] and delete [ ]" },
+		{ "int k = 1; delete &k; return 1;", "expected an integer constant; evaluating the call deletes something that new did not make" }
+	};
+
+	for ( const char* const ( &one ) [ 2 ] : cases ) {
+
+		stock::writer letters;
+
+		letters.add ( "constexpr int f ( ) { " ).add ( one [ 0 ] ).add ( " }\nstatic_assert ( f ( ) == 1 );\n" );
+		conform_refused ( letters.get ( ), one [ 1 ], 2, 17, report );
+
+	}
+
+}
+
 void tests::constant_arrays_come_from_variable_templates ( check& report ) {
 
 	language_runs ( R"(
@@ -893,6 +930,7 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "imported_functions_are_called_through_their_slot", imported_functions_are_called_through_their_slot );
 	into.add ( "crowded_loops_keep_their_values", crowded_loops_keep_their_values );
 	into.add ( "consteval_calls_run_while_compiling", consteval_calls_run_while_compiling );
+	into.add ( "constant_evaluation_makes_and_deletes_objects", constant_evaluation_makes_and_deletes_objects );
 	into.add ( "constant_arrays_come_from_variable_templates", constant_arrays_come_from_variable_templates );
 	into.add ( "constant_locals_are_values", constant_locals_are_values );
 	into.add ( "local_declarations_reach_their_namespace", local_declarations_reach_their_namespace );

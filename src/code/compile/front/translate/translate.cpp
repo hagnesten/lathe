@@ -15,6 +15,7 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 
 	out.folders = settings.folders;
 	out.defines = settings.defines;
+	out.language = settings.language;
 	out.predefined = true;
 
 }
@@ -71,30 +72,28 @@ bool code::translate_run ( translation& t ) {
 
 }
 
-void code::translate_drain ( translation& t ) {
+void code::translate_function ( translation& t, int32_t index ) {
 
-	for ( int32_t i = 0; i < t.queue.count ( ) && !t.stopped; i++ ) {
+	switch ( t.functions [ index ].made ) {
 
-		int32_t index = t.queue [ i ];
-
-		if ( t.functions [ index ].emitted || !calls_has_body ( t, index ) )
-			continue;
-
-		if ( t.functions [ index ].made == function_made::DELETING )
-			dynamic_emit_deleting ( t, index );
-		else if ( t.functions [ index ].made == function_made::STATIC_DESTROY )
-			statics_emit_destroyer ( t, index );
-		else if ( t.functions [ index ].made == function_made::GLOBAL_START )
-			statics_emit_starter ( t, index );
-		else if ( t.functions [ index ].made == function_made::CLOSURE_ENTRY )
-			closures_emit_entry ( t, index );
-		else if ( t.functions [ index ].made == function_made::THUNK )
-			dynamic_forward ( t, index );
-		else if ( t.functions [ index ].made == function_made::VIRTUAL_ENTRY )
-			member_pointers_emit_entry ( t, index );
-		else
-			statements_function ( t, index );
+		case function_made::DELETING: dynamic_emit_deleting ( t, index ); break;
+		case function_made::STATIC_DESTROY: statics_emit_destroyer ( t, index ); break;
+		case function_made::GLOBAL_START: statics_emit_starter ( t, index ); break;
+		case function_made::CLOSURE_ENTRY: closures_emit_entry ( t, index ); break;
+		case function_made::THUNK: dynamic_forward ( t, index ); break;
+		case function_made::VIRTUAL_ENTRY: member_pointers_emit_entry ( t, index ); break;
+		default: return statements_function ( t, index );
 
 	}
+
+	t.functions [ index ].finished = true;
+
+}
+
+void code::translate_drain ( translation& t ) {
+
+	for ( int32_t i = 0; i < t.queue.count ( ) && !t.stopped; i++ )
+		if ( !t.functions [ t.queue [ i ] ].emitted && calls_has_body ( t, t.queue [ i ] ) )
+			translate_function ( t, t.queue [ i ] );
 
 }

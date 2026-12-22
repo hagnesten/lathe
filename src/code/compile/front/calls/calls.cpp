@@ -1052,6 +1052,7 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index, int32_t pla
 	calls_mangle ( t, function_index, shown );
 	calls_link_name ( t, function_index, name );
 
+	ir_memory memory = dynamic_memory ( t, function_index );
 	const function& one = t.functions [ function_index ];
 	int32_t symbol = ( one.flags & FUNCTION_INTERNAL ) ? -1 : ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
 
@@ -1076,6 +1077,7 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index, int32_t pla
 
 	ir_symbol& made = t.module.symbols [ symbol ];
 
+	made.memory = memory;
 	made.local = ( one.flags & FUNCTION_INTERNAL ) != 0;
 	made.shared = ( one.flags & FUNCTION_INLINE ) != 0 && !made.local;
 	made.firm = made.firm || !t.soft;

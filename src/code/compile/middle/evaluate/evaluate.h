@@ -26,6 +26,8 @@ namespace code {
 		stock::list < int32_t > tag_regions;
 		bool readable = true;
 		bool writable = true;
+		bool freed = false;
+		ir_memory taken = ir_memory::NONE;
 
 	};
 
@@ -43,6 +45,10 @@ namespace code {
 		stock::writer why;
 
 	};
+
+	bool evaluate_memory ( evaluate_state& s, ir_memory role, const evaluate_value* arguments, evaluate_value& result );
+
+	bool evaluate_settled ( evaluate_state& s );
 
 	bool evaluate_call ( evaluate_state& s, int32_t symbol, const evaluate_value* arguments, int32_t count, evaluate_value& result );
 

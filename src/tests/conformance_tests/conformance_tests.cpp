@@ -856,7 +856,7 @@ void tests::expr_new_and_delete_build_and_free_objects ( check& report ) {
 
 	back_release ( program );
 
-	conform_refused ( "int* global = new int;\n", "no code runs when a module loads: the initializer calls operator new(unsigned long long), which is not constexpr", 1, 6, report );
+	conform_refused ( "int* global = new int;\n", "no code runs when a module loads: the initializer leaves an object from new that nothing deletes", 1, 6, report );
 	conform_refused ( "struct shape { virtual int area ( ) = 0; };\nvoid g ( ) { shape* p = new shape; }\n", "new cannot make a shape: it has pure virtual functions", 2, 29, report );
 	conform_refused ( "void g ( void* p ) { delete p; }\n", "delete cannot run a destructor through void*", 1, 29, report );
 	conform_refused ( "void g ( ) { int* p = new int [ -1 ]; }\n", "the length of an array made by new is negative", 1, 27, report );
