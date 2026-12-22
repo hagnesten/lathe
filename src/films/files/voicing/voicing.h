@@ -19,6 +19,8 @@ namespace films {
 
 		const sound::supply* from = nullptr;
 		const track* of = nullptr;
+		bool ( *more ) ( void* given ) = nullptr;
+		void* given = nullptr;
 		sound::vorbis_decoder decoder;
 		int32_t channels = 0;
 		int32_t rate = 0;
@@ -37,6 +39,8 @@ namespace films {
 	bool voicing_setups ( voicing& to, stock::text& why );
 
 	void voicing_head ( voicing& to );
+
+	bool voicing_more ( voicing& of );
 
 	void voicing_seek ( voicing& of, int64_t frame );
 

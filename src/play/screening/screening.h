@@ -6,6 +6,7 @@
 #include "graphics/canvas/canvas.h"
 #include "play/hearing/hearing.h"
 #include "play/music/music.h"
+#include "os/threading/threads/threads.h"
 #include "sdk/lathe/lathe.h"
 #include "world/schedule/schedule.h"
 #include "world/world/world.h"
@@ -23,12 +24,22 @@ namespace play {
 
 		stock::text path;
 		bool fine = false;
+		bool waiting = false;
 		double length = 0.0;
-		int32_t frames = 0;
 		int32_t channels = 0;
 		int32_t width = 0;
 		int32_t height = 0;
 		stock::text why;
+
+	};
+
+	struct screening_opening {
+
+		stock::text full;
+		screening_file found;
+		os::thread thread;
+		stock::atomic < int32_t > stop;
+		stock::atomic < int32_t > done;
 
 	};
 
@@ -63,6 +74,7 @@ namespace play {
 
 		stock::text root;
 		stock::list < screening_file > files;
+		stock::list < screening_opening* > openings;
 		stock::list < screening_screen > screens;
 		stock::list < screening_voice > voices;
 		music_state sounds;
@@ -83,6 +95,14 @@ namespace play {
 	void screening_run ( world::system_context& context );
 
 	bool screening_read ( const world::world& in, world::entity one, lathe::film& cell, stock::text& file );
+
+	stock::text screening_full ( const screening_state& state, const stock::text& path );
+
+	void screening_open ( screening_file& to, const stock::text& full, const stock::atomic < int32_t >* stop );
+
+	void screening_open_away ( void* given );
+
+	bool screening_opened ( screening_state& state, screening_file& to );
 
 	const screening_file& screening_look ( screening_state& state, const stock::text& path );
 

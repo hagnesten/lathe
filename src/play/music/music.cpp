@@ -1,4 +1,5 @@
 #include "play/music/music.h"
+#include "content/fetching/web/web.h"
 #include "content/kinds/kinds.h"
 #include "content/packs/mounting/mounting.h"
 #include "content/packs/ranging/ranging.h"
@@ -100,7 +101,7 @@ bool play::music_open ( sound::stream_source& source, const stock::text& path, b
 	if ( sound::tracked_known ( path ) )
 		return music_open_tracked ( source, path, looping, why );
 
-	if ( content::kinds_of ( path ) == content::asset_kind::FILM ) {
+	if ( content::web_is ( path ) || content::kinds_of ( path ) == content::asset_kind::FILM ) {
 
 		sound::stream_close ( source );
 

@@ -1,7 +1,4 @@
 #include "films/files/coded/coded.h"
-#include "films/files/boxes/boxes.h"
-#include "films/files/ivf/ivf.h"
-#include "films/files/matroska/matroska.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -21,6 +18,12 @@ void films::coded_close ( coded_reader& of ) {
 	of.picture = nullptr;
 	of.heard = nullptr;
 	of.set = track_set ( );
+	of.ivf = ivf_reading ( );
+	of.boxes = box_reading ( );
+	of.matroska = matroska_reading ( );
+	of.reached = 0;
+	of.indexed = 0;
+	of.done = false;
 	of.shown.clear ( );
 	of.next = 0;
 	of.last = -1;
@@ -35,24 +38,30 @@ bool films::coded_is ( const uint8_t* bytes, int64_t size ) {
 
 }
 
-bool films::coded_open ( coded_reader& to, const sound::supply& from, jobs::pool& on, frame_shape& shape, stock::list < double >& starts, double& length, stock::text& why ) {
+bool films::coded_open ( coded_reader& to, const sound::supply& from, jobs::pool& on, bool early, frame_shape& shape, stock::list < double >& starts, double& length, stock::text& why ) {
 
 	uint8_t mark [ 16 ] = { };
 	int64_t got = 0;
 
 	coded_close ( to );
 	from.read_at ( 0, mark, sizeof ( mark ), got );
+	to.in = ivf_is ( mark, got ) ? coded_box::IVF : boxes_is ( mark, got ) ? coded_box::BOXES : coded_box::MATROSKA;
 
-	if ( !( ivf_is ( mark, got ) ? ivf_open ( from, to.set, why ) : boxes_is ( mark, got ) ? boxes_open ( from, to.set, why ) : matroska_open ( from, to.set, why ) ) )
+	if ( !( to.in == coded_box::IVF ? ivf_open ( to.ivf, from, to.set, why ) : to.in == coded_box::BOXES ? boxes_open ( to.boxes, from, to.set, why ) : matroska_open ( to.matroska, from, to.set, why ) ) )
 		return false;
 
-	packets_settle ( to.set );
+	do {
+
+		coded_reach ( to );
+
+	} while ( !to.done && !( early && coded_enough ( to ) ) );
+
 	to.picture = packets_picture ( to.set );
 	to.heard = packets_heard ( to.set );
 
 	if ( !to.picture || to.picture->packets.empty ( ) ) {
 
-		why = stock::text ( "it has no pictures" );
+		why = stock::text ( to.set.tracks.empty ( ) ? "it has no tracks" : "it has no pictures" );
 		return false;
 
 	}
@@ -64,17 +73,7 @@ bool films::coded_open ( coded_reader& to, const sound::supply& from, jobs::pool
 
 	}
 
-	for ( int32_t i = 0; i < to.picture->packets.count ( ); i++ ) {
-
-		const track_packet& one = to.picture->packets [ i ];
-
-		if ( one.hidden || ( !starts.empty ( ) && one.time <= starts.back ( ) ) )
-			continue;
-
-		to.shown.push ( i );
-		starts.push ( one.time );
-
-	}
+	coded_index ( to, starts );
 
 	if ( to.shown.empty ( ) ) {
 
@@ -83,13 +82,10 @@ bool films::coded_open ( coded_reader& to, const sound::supply& from, jobs::pool
 
 	}
 
-	double first = starts [ 0 ];
-
 	length = to.set.length;
-	starts [ 0 ] = 0.0;
 
 	if ( length <= starts.back ( ) )
-		length = starts.back ( ) + ( starts.count ( ) > 1 ? ( starts.back ( ) - first ) / ( starts.count ( ) - 1 ) : 1.0 / 24.0 );
+		length = starts.back ( ) + ( starts.count ( ) > 1 ? ( starts.back ( ) - to.picture->packets [ to.shown [ 0 ] ].time ) / ( starts.count ( ) - 1 ) : 1.0 / 24.0 );
 
 	for ( int32_t i = 0; i < to.shown.count ( ) && to.held.shape.width == 0; i++ )
 		if ( !coded_read ( to, from, i, on, to.held, why ) && to.damaged > stock::min ( to.shown.count ( ) - 1, 8 ) )
@@ -98,6 +94,63 @@ bool films::coded_open ( coded_reader& to, const sound::supply& from, jobs::pool
 	shape = to.held.shape;
 
 	return shape.width > 0;
+
+}
+
+void films::coded_reach ( coded_reader& of ) {
+
+	of.reached += CODED_STEP;
+
+	switch ( of.in ) {
+
+		case coded_box::IVF: ivf_grow ( of.ivf, of.reached ); of.done = of.ivf.done; break;
+		case coded_box::BOXES: boxes_grow ( of.boxes, of.reached ); of.done = of.boxes.done; break;
+		default: matroska_grow ( of.matroska, of.reached ); of.done = of.matroska.done; break;
+
+	}
+
+	packets_settle ( of.set );
+
+}
+
+void films::coded_index ( coded_reader& of, stock::list < double >& starts ) {
+
+	for ( ; of.indexed < of.picture->packets.count ( ); of.indexed++ ) {
+
+		const track_packet& one = of.picture->packets [ of.indexed ];
+
+		if ( one.hidden || ( !starts.empty ( ) && one.time <= starts.back ( ) ) )
+			continue;
+
+		starts.push ( starts.empty ( ) ? 0.0 : one.time );
+		of.shown.push ( of.indexed );
+
+	}
+
+}
+
+bool films::coded_enough ( const coded_reader& of ) {
+
+	const track* picture = packets_picture ( of.set );
+	bool enough = picture && picture->packets.count ( ) > 1 && of.set.length > 0.0;
+
+	for ( const track& each : of.set.tracks )
+		enough = enough && ( !each.heard || each.codec == track_codec::OTHER || !each.packets.empty ( ) || of.reached >= CODED_EARLY_MOST );
+
+	return enough;
+
+}
+
+bool films::coded_more ( void* given ) {
+
+	coded_reader& of = *static_cast < coded_reader* > ( given );
+
+	if ( of.done )
+		return false;
+
+	coded_reach ( of );
+
+	return true;
 
 }
 

@@ -60,6 +60,8 @@ namespace films {
 		int64_t delay = 0;
 		stock::list < uint8_t > setup;
 		stock::list < track_packet > packets;
+		int32_t settled = 0;
+		double before = 0.0;
 
 	};
 
@@ -77,6 +79,8 @@ namespace films {
 
 		stock::list < track > tracks;
 		double length = 0.0;
+		double first = 0.0;
+		bool begun = false;
 
 	};
 

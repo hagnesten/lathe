@@ -841,6 +841,9 @@
     <Filter Include="src\content\fetching">
       <UniqueIdentifier>{5CB8437C-7ED4-28EE-543E-8D2233F8CB48}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\fetching\distant">
+      <UniqueIdentifier>{24225BFE-8D5E-98C0-D0E3-8461D60CECF4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\fetching\downloads">
       <UniqueIdentifier>{BE6D84D7-C4EB-D85C-495B-FE77124B5B23}</UniqueIdentifier>
     </Filter>
@@ -4174,6 +4177,9 @@
     <Filter Include="src\tests\desk_tests">
       <UniqueIdentifier>{79D7C578-5CF9-DF4B-2698-9AF6A4F95B79}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\distant_tests">
+      <UniqueIdentifier>{B5917949-EF04-A54B-5F57-DC416C4CC2E0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\docking_tests">
       <UniqueIdentifier>{B0EE31AE-9F1E-6A56-1148-655E8FF488AC}</UniqueIdentifier>
     </Filter>
@@ -6950,6 +6956,9 @@
     </ClCompile>
     <ClCompile Include="src\content\depot\speaking\speaking.cpp">
       <Filter>src\content\depot\speaking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\fetching\distant\distant.cpp">
+      <Filter>src\content\fetching\distant</Filter>
     </ClCompile>
     <ClCompile Include="src\content\fetching\downloads\downloads.cpp">
       <Filter>src\content\fetching\downloads</Filter>
@@ -9792,6 +9801,9 @@
     <ClCompile Include="src\tests\desk_tests\desk_tests.cpp">
       <Filter>src\tests\desk_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\distant_tests\distant_tests.cpp">
+      <Filter>src\tests\distant_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp">
       <Filter>src\tests\docking_tests</Filter>
     </ClCompile>
@@ -12490,6 +12502,9 @@
     </ClInclude>
     <ClInclude Include="src\content\depot\speaking\speaking.h">
       <Filter>src\content\depot\speaking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\fetching\distant\distant.h">
+      <Filter>src\content\fetching\distant</Filter>
     </ClInclude>
     <ClInclude Include="src\content\fetching\downloads\downloads.h">
       <Filter>src\content\fetching\downloads</Filter>
@@ -15457,6 +15472,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\desk_tests\desk_tests.h">
       <Filter>src\tests\desk_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\distant_tests\distant_tests.h">
+      <Filter>src\tests\distant_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\docking_tests\docking_tests.h">
       <Filter>src\tests\docking_tests</Filter>

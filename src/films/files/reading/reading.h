@@ -2,6 +2,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "content/fetching/distant/distant.h"
 #include "films/files/coded/coded.h"
 #include "films/files/plain/plain.h"
 #include "films/files/reel/reel.h"
@@ -41,6 +42,7 @@ namespace films {
 
 		reader_kind kind = reader_kind::NONE;
 		sound::supply file;
+		content::distant_hold* away = nullptr;
 		stock::text path;
 		frame_shape shape;
 		int32_t frames = 0;
@@ -66,11 +68,13 @@ namespace films {
 
 	};
 
-	bool reader_open ( reader& to, const stock::text& path, double rate, stock::text& why );
+	bool reader_open ( reader& to, const stock::text& path, double rate, stock::text& why, bool early = false, const stock::atomic < int32_t >* stop = nullptr );
 
-	bool reader_open_file ( reader& to, stock::text& why );
+	bool reader_open_file ( reader& to, bool early, const stock::atomic < int32_t >* stop, stock::text& why );
 
-	bool reader_open_coded ( reader& to, stock::text& why );
+	bool reader_open_away ( reader& to, const stock::atomic < int32_t >* stop, stock::text& why );
+
+	bool reader_open_coded ( reader& to, bool early, stock::text& why );
 
 	bool reader_open_moving ( reader& to, stock::text& why );
 
@@ -81,6 +85,10 @@ namespace films {
 	bool reader_open_wave ( reader& to, stock::text& why );
 
 	void reader_close ( reader& of );
+
+	void reader_leave ( reader& of );
+
+	bool reader_grows ( const reader& of );
 
 	stock::text reader_picture ( const reader& of, int32_t which );
 

@@ -225,6 +225,10 @@ void tests::coded_webm ( const coded_look& look, const coded_film& film, bool pl
 	coded_big ( 0xffffffffull, 4, out );
 	one.clear ( );
 	coded_whole ( 0x2AD7B1, 1000, one );
+
+	if ( film.length > 0.0 )
+		coded_whole ( 0x4489, __builtin_bit_cast ( uint64_t, film.length * 1.0e6 ), one );
+
 	coded_part ( 0x1549A966, one, out );
 	coded_whole ( 0xD7, 1, two );
 	coded_whole ( 0x83, 1, two );
@@ -270,7 +274,7 @@ void tests::coded_webm ( const coded_look& look, const coded_film& film, bool pl
 
 		if ( !plain ) {
 
-			coded_block ( 1, 0, i == 0, true, film.pictures [ i ], out );
+			coded_block ( 1, 0, i % PACKED_FILMS_TESTS_FRAMES == 0, true, film.pictures [ i ], out );
 
 			continue;
 

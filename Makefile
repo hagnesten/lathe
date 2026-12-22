@@ -280,6 +280,7 @@ SOURCES = \
 	src/content/depot/courier/courier.cpp \
 	src/content/depot/keeper/keeper.cpp \
 	src/content/depot/speaking/speaking.cpp \
+	src/content/fetching/distant/distant.cpp \
 	src/content/fetching/downloads/downloads.cpp \
 	src/content/fetching/web/web.cpp \
 	src/content/following/following.cpp \
@@ -1253,6 +1254,7 @@ SOURCES = \
 	src/tests/depot_tests/depot_tests.cpp \
 	src/tests/depth_tests/depth_tests.cpp \
 	src/tests/desk_tests/desk_tests.cpp \
+	src/tests/distant_tests/distant_tests.cpp \
 	src/tests/docking_tests/docking_tests.cpp \
 	src/tests/dolls_tests/dolls_tests.cpp \
 	src/tests/dopesheet_tests/dopesheet_tests.cpp \
@@ -2154,6 +2156,7 @@ HEADERS = \
 	src/content/depot/courier/courier.h \
 	src/content/depot/keeper/keeper.h \
 	src/content/depot/speaking/speaking.h \
+	src/content/fetching/distant/distant.h \
 	src/content/fetching/downloads/downloads.h \
 	src/content/fetching/web/web.h \
 	src/content/following/following.h \
@@ -3156,6 +3159,7 @@ HEADERS = \
 	src/tests/depot_tests/depot_tests.h \
 	src/tests/depth_tests/depth_tests.h \
 	src/tests/desk_tests/desk_tests.h \
+	src/tests/distant_tests/distant_tests.h \
 	src/tests/docking_tests/docking_tests.h \
 	src/tests/dolls_tests/dolls_tests.h \
 	src/tests/dopesheet_tests/dopesheet_tests.h \

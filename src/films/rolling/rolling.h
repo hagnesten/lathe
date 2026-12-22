@@ -39,6 +39,7 @@ namespace films {
 		os::auto_event done;
 		roll_frame frames [ ROLLING_FRAMES ];
 		int32_t wanted = 0;
+		double moment = 0.0;
 		int32_t held = -1;
 		bool looping = false;
 		bool levels = false;
@@ -62,12 +63,14 @@ namespace films {
 
 	int32_t rolling_next ( roll& state, int32_t& into );
 
+	bool rolling_short ( const roll& state );
+
 	int32_t rolling_best ( const roll& state );
 
 	void rolling_paint ( roll& state, roll_frame& into );
 
 	void rolling_halve ( const uint8_t* from, int32_t width, int32_t height, stock::list < uint8_t >& out );
 
-	const roll_frame* rolling_show ( roll& state, int32_t which, bool looping, int64_t patience );
+	const roll_frame* rolling_show ( roll& state, double time, bool looping, int64_t patience );
 
 }

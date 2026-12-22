@@ -47,7 +47,6 @@ stock::text content::web_join ( const stock::text& folder, const stock::text& na
 
 }
 
-
 content::web_said content::web_get ( const stock::text& address, int64_t from, const web_sink& sink, const stock::atomic < int32_t >* stop, stock::text& why ) {
 
 	net::exchange_wish asked;
@@ -185,6 +184,9 @@ content::web_said content::web_get_one ( const net::place& to, net::errand_line&
 
 		if ( kept && !got.body.empty ( ) )
 			kept = sink.take ( sink.given, got.body.data ( ), got.body.count ( ) );
+
+		if ( !got.body.empty ( ) )
+			moved = os::clock_now ( );
 
 		got.body.clear ( );
 

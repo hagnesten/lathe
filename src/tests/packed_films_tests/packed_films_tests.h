@@ -52,6 +52,7 @@ namespace tests {
 		stock::list < uint8_t > setup;
 		const char* codec = "";
 		int32_t channels = 0;
+		double length = 0.0;
 
 	};
 

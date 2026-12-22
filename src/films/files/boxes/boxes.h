@@ -60,12 +60,20 @@ namespace films {
 		double length = 0.0;
 		stock::list < box_track > tracks;
 		int64_t fragment = 0;
+		track_set* out = nullptr;
+		int64_t at = 0;
+		bool split = false;
+		bool done = false;
 
 	};
 
 	bool boxes_is ( const uint8_t* bytes, int64_t size );
 
-	bool boxes_open ( const sound::supply& from, track_set& out, stock::text& why );
+	bool boxes_open ( box_reading& of, const sound::supply& from, track_set& out, stock::text& why );
+
+	void boxes_grow ( box_reading& of, int64_t until );
+
+	void boxes_give ( box_reading& of );
 
 	bool boxes_next ( track_window& from, int64_t& at, int64_t end, box& out );
 
@@ -74,6 +82,8 @@ namespace films {
 	void boxes_take ( box_reading& of, const box& one, box_track* to, int32_t depth );
 
 	void boxes_movie ( box_reading& of, const box& one );
+
+	void boxes_whole ( box_reading& of, const box& one );
 
 	void boxes_scale ( box_reading& of, const box& one, box_track& to );
 

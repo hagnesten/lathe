@@ -2,6 +2,9 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "films/files/boxes/boxes.h"
+#include "films/files/ivf/ivf.h"
+#include "films/files/matroska/matroska.h"
 #include "films/files/packets/packets.h"
 #include "films/frame/frame.h"
 #include "films/vp9/decoding/decoding.h"
@@ -10,11 +13,28 @@
 
 #define CODED_SPACE_RGB 7
 #define CODED_LINES_SHARP 720
+#define CODED_STEP 262144
+#define CODED_EARLY_MOST 16777216
 
 namespace films {
 
+	enum class coded_box : uint8_t {
+
+		IVF,
+		BOXES,
+		MATROSKA
+
+	};
+
 	struct coded_reader {
 
+		coded_box in = coded_box::MATROSKA;
+		ivf_reading ivf;
+		box_reading boxes;
+		matroska_reading matroska;
+		int64_t reached = 0;
+		int32_t indexed = 0;
+		bool done = false;
 		track_set set;
 		const track* picture = nullptr;
 		const track* heard = nullptr;
@@ -37,7 +57,15 @@ namespace films {
 
 	bool coded_is ( const uint8_t* bytes, int64_t size );
 
-	bool coded_open ( coded_reader& to, const sound::supply& from, jobs::pool& on, frame_shape& shape, stock::list < double >& starts, double& length, stock::text& why );
+	bool coded_open ( coded_reader& to, const sound::supply& from, jobs::pool& on, bool early, frame_shape& shape, stock::list < double >& starts, double& length, stock::text& why );
+
+	void coded_reach ( coded_reader& of );
+
+	void coded_index ( coded_reader& of, stock::list < double >& starts );
+
+	bool coded_enough ( const coded_reader& of );
+
+	bool coded_more ( void* given );
 
 	void coded_close ( coded_reader& of );
 

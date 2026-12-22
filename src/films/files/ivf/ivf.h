@@ -11,6 +11,19 @@ namespace films {
 
 	bool ivf_is ( const uint8_t* bytes, int64_t size );
 
-	bool ivf_open ( const sound::supply& from, track_set& out, stock::text& why );
+	struct ivf_reading {
+
+		track_window from;
+		track_set* out = nullptr;
+		double per = 1.0;
+		double rate = 1.0;
+		int64_t at = 0;
+		bool done = false;
+
+	};
+
+	bool ivf_open ( ivf_reading& of, const sound::supply& from, track_set& out, stock::text& why );
+
+	void ivf_grow ( ivf_reading& of, int64_t until );
 
 }

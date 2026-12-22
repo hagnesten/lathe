@@ -13,7 +13,7 @@ bool films::rolling_start ( roll& state, const stock::text& path, double rate, s
 
 	rolling_stop ( state );
 
-	if ( !reader_open ( state.from, path, rate, why ) )
+	if ( !reader_open ( state.from, path, rate, why, true ) )
 		return false;
 
 	os::thread_settings settings;
@@ -40,6 +40,7 @@ void films::rolling_stop ( roll& state ) {
 			os::lock_hold hold ( state.lock );
 
 			state.stopping = true;
+			reader_leave ( state.from );
 
 		}
 
@@ -73,7 +74,7 @@ int32_t films::rolling_next ( roll& state, int32_t& into ) {
 		int32_t which = state.wanted + i;
 		bool here = false;
 
-		if ( which >= state.from.frames && !state.looping )
+		if ( which >= state.from.frames && ( !state.looping || reader_grows ( state.from ) ) )
 			return -1;
 
 		which %= state.from.frames;
@@ -111,6 +112,7 @@ void films::rolling_run ( void* given ) {
 
 		int32_t into = -1;
 		int32_t which = -1;
+		bool grow = false;
 
 		{
 
@@ -119,7 +121,8 @@ void films::rolling_run ( void* given ) {
 			if ( state.stopping )
 				return;
 
-			which = rolling_next ( state, into );
+			grow = rolling_short ( state );
+			which = grow ? -1 : rolling_next ( state, into );
 
 			if ( which >= 0 ) {
 
@@ -128,6 +131,19 @@ void films::rolling_run ( void* given ) {
 				state.frames [ into ].failed = false;
 
 			}
+
+		}
+
+		if ( grow ) {
+
+			coded_reach ( state.from.coded );
+
+			os::lock_hold hold ( state.lock );
+
+			coded_index ( state.from.coded, state.from.starts );
+			state.from.frames = state.from.starts.count ( );
+
+			continue;
 
 		}
 
@@ -209,6 +225,12 @@ void films::rolling_halve ( const uint8_t* from, int32_t width, int32_t height, 
 
 }
 
+bool films::rolling_short ( const roll& state ) {
+
+	return reader_grows ( state.from ) && ( state.wanted + ROLLING_AHEAD >= state.from.frames || state.moment > state.from.starts.back ( ) );
+
+}
+
 int32_t films::rolling_best ( const roll& state ) {
 
 	int32_t best = -1;
@@ -234,7 +256,7 @@ int32_t films::rolling_best ( const roll& state ) {
 
 }
 
-const films::roll_frame* films::rolling_show ( roll& state, int32_t which, bool looping, int64_t patience ) {
+const films::roll_frame* films::rolling_show ( roll& state, double time, bool looping, int64_t patience ) {
 
 	int64_t until = os::clock_now ( ) + patience;
 
@@ -246,13 +268,14 @@ const films::roll_frame* films::rolling_show ( roll& state, int32_t which, bool 
 
 			os::lock_hold hold ( state.lock );
 
-			state.wanted = stock::clamp ( which, 0, state.from.frames - 1 );
+			state.moment = time;
+			state.wanted = reader_at ( state.from, time );
 			state.looping = looping;
 
 			int32_t best = rolling_best ( state );
 
 			for ( const roll_frame& one : state.frames )
-				settled = settled || ( one.which == state.wanted && ( one.ready || one.failed ) );
+				settled = settled || ( one.which == state.wanted && ( one.ready || one.failed ) && !rolling_short ( state ) );
 
 			if ( best >= 0 )
 				state.held = best;

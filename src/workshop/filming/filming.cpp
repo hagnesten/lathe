@@ -1,4 +1,5 @@
 #include "workshop/filming/filming.h"
+#include "content/fetching/web/web.h"
 #include "films/files/reading/reading.h"
 #include "os/files/files/files.h"
 #include "stock/essentials/basics/basics.h"
@@ -23,7 +24,7 @@ void workshop::filming_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = filming_place,
 			.arguments = {
-				{ .name = "path", .tip = "A film, a GIF, or the first of a numbered row of pictures, in the game's folder", .required = true },
+				{ .name = "path", .tip = "A film, a GIF, or the first of a numbered row of pictures, in the game's folder, or a web address", .required = true },
 				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
 				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "0" },
 				{ .name = "z", .kind = argument_kind::NUMBER, .tip = "Where toward the eye, in units", .fallback = "0" },
@@ -101,9 +102,12 @@ bool workshop::filming_place ( action_context& at, const action_values& given, a
 	stock::text relative;
 	films::reader from;
 	bool flat = !given.get ( "space" ) || stock::text ( given.get ( "space" ) ) == "2d";
+	bool away = content::web_is ( stock::text ( given.get ( "path" ) ) );
 	const char* parent = given.get ( "parent" ) ? given.get ( "parent" ) : "none";
 
-	if ( !making_relative ( browsing_root ( *at.game ), stock::text ( given.get ( "path" ) ), relative ) ) {
+	if ( away )
+		relative = stock::text ( given.get ( "path" ) );
+	else if ( !making_relative ( browsing_root ( *at.game ), stock::text ( given.get ( "path" ) ), relative ) ) {
 
 		out.message = stock::writer ( ).add ( "the film must be inside the game's folder, " ).add ( browsing_root ( *at.game ) ).take ( );
 
@@ -111,12 +115,12 @@ bool workshop::filming_place ( action_context& at, const action_values& given, a
 
 	}
 
-	if ( !filming_file ( at, relative.get ( ), full, out.message ) || !films::reader_open ( from, full, 0.0, out.message ) )
+	if ( !away && ( !filming_file ( at, relative.get ( ), full, out.message ) || !films::reader_open ( from, full, 0.0, out.message, true ) ) )
 		return false;
 
 	entity_filler made ( *at.doc, journal_create ( *at.doc ) );
 	uint64_t under = actions_id ( parent );
-	double wide = static_cast < double > ( from.shape.width ) / static_cast < double > ( from.shape.height );
+	double wide = away ? FILMING_WIDE : static_cast < double > ( from.shape.width ) / static_cast < double > ( from.shape.height );
 
 	made.text ( "name.value", stock::path_stem ( relative ) );
 	made.fine = made.fine && placing_at ( at, made.id, given.get ( "x" ), given.get ( "y" ), flat ? "0" : given.get ( "z" ) );
@@ -132,7 +136,10 @@ bool workshop::filming_place ( action_context& at, const action_values& given, a
 		return false;
 
 	out.value = stock::writer ( ).letter ( '@' ).natural ( made.id ).take ( );
-	out.message = stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " from " ).add ( relative ).add ( ", " ).number ( from.shape.width ).letter ( 'x' ).number ( from.shape.height ).add ( ", " ).fixed ( from.length, 1 ).add ( " s" ).take ( );
+	out.message = stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " from " ).add ( relative ).take ( );
+
+	if ( !away )
+		out.message = stock::writer ( ).add ( out.message ).add ( ", " ).number ( from.shape.width ).letter ( 'x' ).number ( from.shape.height ).add ( ", " ).fixed ( from.length, 1 ).add ( " s" ).take ( );
 
 	return true;
 

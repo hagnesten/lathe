@@ -412,26 +412,33 @@ void films::matroska_take ( matroska_reading& of, const matroska_block& block ) 
 
 }
 
-bool films::matroska_open ( const sound::supply& from, track_set& out, stock::text& why ) {
-
-	matroska_reading of;
-	matroska_part one;
-	int64_t at = 0;
+bool films::matroska_open ( matroska_reading& of, const sound::supply& from, track_set& out, stock::text& why ) {
 
 	of.out = &out;
 
-	if ( !packets_window ( of.from, from ) ) {
+	if ( packets_window ( of.from, from ) )
+		return true;
 
-		why = stock::text ( "it cannot be read" );
-		return false;
+	why = stock::text ( "it cannot be read" );
 
-	}
+	return false;
 
-	while ( at < of.from.size && matroska_next ( of.from, at, of.from.size, one ) ) {
+}
+
+void films::matroska_grow ( matroska_reading& of, int64_t until ) {
+
+	matroska_part one;
+
+	while ( of.at < until && !of.done ) {
+
+		of.done = of.at >= of.from.size || !matroska_next ( of.from, of.at, of.from.size, one );
+
+		if ( of.done )
+			return;
 
 		if ( one.id == MATROSKA_INFO )
 			matroska_info ( of, one );
-		else if ( one.id == MATROSKA_TRACKS )
+		else if ( one.id == MATROSKA_TRACKS && of.out->tracks.empty ( ) )
 			matroska_tracks ( of, one );
 		else if ( one.id == MATROSKA_TIME )
 			of.cluster = static_cast < int64_t > ( matroska_whole ( of.from, one ) & 0xffffffffffffull );
@@ -450,9 +457,6 @@ bool films::matroska_open ( const sound::supply& from, track_set& out, stock::te
 
 	}
 
-	if ( out.tracks.empty ( ) )
-		why = stock::text ( "it has no tracks" );
-
-	return !out.tracks.empty ( );
+	of.done = of.done || of.at >= of.from.size;
 
 }

@@ -9,11 +9,10 @@ bool films::ivf_is ( const uint8_t* bytes, int64_t size ) {
 
 }
 
-bool films::ivf_open ( const sound::supply& from, track_set& out, stock::text& why ) {
+bool films::ivf_open ( ivf_reading& of, const sound::supply& from, track_set& out, stock::text& why ) {
 
-	track_window window;
 	track made;
-	const uint8_t* head = packets_window ( window, from ) ? packets_look ( window, 0, IVF_HEAD ) : nullptr;
+	const uint8_t* head = packets_window ( of.from, from ) ? packets_look ( of.from, 0, IVF_HEAD ) : nullptr;
 
 	if ( !head ) {
 
@@ -22,45 +21,51 @@ bool films::ivf_open ( const sound::supply& from, track_set& out, stock::text& w
 
 	}
 
-	int64_t at = stock::max < int64_t > ( stock::read_le16 ( head + 6 ), IVF_HEAD );
-	double rate = stock::read_le32 ( head + 16 );
-	double per = stock::read_le32 ( head + 20 );
-
+	of.out = &out;
+	of.at = stock::max < int64_t > ( stock::read_le16 ( head + 6 ), IVF_HEAD );
+	of.rate = stock::read_le32 ( head + 16 );
+	of.per = stock::read_le32 ( head + 20 );
 	made.name = stock::text ( reinterpret_cast < const char* > ( head + 8 ), 4 );
 	made.codec = made.name == "VP90" ? track_codec::VP9 : made.name == "AV01" ? track_codec::AV1 : track_codec::OTHER;
 	made.picture = true;
 	made.width = stock::read_le16 ( head + 12 );
 	made.height = stock::read_le16 ( head + 14 );
-
-	if ( !( per > 0.0 ) || !( rate > 0.0 ) ) {
-
-		why = stock::text ( "it does not say how fast it runs" );
-		return false;
-
-	}
-
-	for ( const uint8_t* each = packets_look ( window, at, IVF_FRAME_HEAD ); each; each = packets_look ( window, at, IVF_FRAME_HEAD ) ) {
-
-		track_packet one;
-
-		one.at = at + IVF_FRAME_HEAD;
-		one.size = static_cast < int32_t > ( stock::min < uint32_t > ( stock::read_le32 ( each ), FILM_PACKETS_SIZE_MOST + 1 ) );
-		one.time = static_cast < double > ( stock::read_le64 ( each + 4 ) ) * per / rate;
-
-		if ( one.size > window.size - one.at )
-			break;
-
-		const uint8_t* start = packets_look ( window, one.at, 1 );
-
-		one.key = made.packets.empty ( ) || ( made.codec == track_codec::VP9 && start && vp9_begins ( start [ 0 ] ) );
-
-		packets_add ( made, one );
-		at = one.at + one.size;
-
-	}
-
 	out.tracks.push ( stock::move ( made ) );
 
-	return true;
+	if ( of.per > 0.0 && of.rate > 0.0 )
+		return true;
+
+	why = stock::text ( "it does not say how fast it runs" );
+
+	return false;
+
+}
+
+void films::ivf_grow ( ivf_reading& of, int64_t until ) {
+
+	track& made = of.out->tracks [ 0 ];
+
+	while ( of.at < until && !of.done ) {
+
+		const uint8_t* each = packets_look ( of.from, of.at, IVF_FRAME_HEAD );
+		track_packet one;
+
+		one.at = of.at + IVF_FRAME_HEAD;
+		one.size = each ? static_cast < int32_t > ( stock::min < uint32_t > ( stock::read_le32 ( each ), FILM_PACKETS_SIZE_MOST + 1 ) ) : 0;
+		one.time = each ? static_cast < double > ( stock::read_le64 ( each + 4 ) ) * of.per / of.rate : 0.0;
+		of.done = !each || one.size > of.from.size - one.at;
+
+		if ( of.done )
+			return;
+
+		const uint8_t* start = packets_look ( of.from, one.at, 1 );
+
+		one.key = made.packets.empty ( ) || ( made.codec == track_codec::VP9 && start && vp9_begins ( start [ 0 ] ) );
+		packets_add ( made, one );
+		of.at = one.at + one.size;
+
+	}
+
+	of.done = of.done || of.at >= of.from.size;
 
 }

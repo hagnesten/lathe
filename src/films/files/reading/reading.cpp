@@ -11,17 +11,17 @@
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
-bool films::reader_open ( reader& to, const stock::text& path, double rate, stock::text& why ) {
+bool films::reader_open ( reader& to, const stock::text& path, double rate, stock::text& why, bool early, const stock::atomic < int32_t >* stop ) {
 
 	reader_close ( to );
 	to.path = path;
 
 	bool fine = false;
 
-	if ( content::kinds_of ( path ) == content::asset_kind::PICTURE )
+	if ( !content::web_is ( path ) && content::kinds_of ( path ) == content::asset_kind::PICTURE )
 		fine = reader_open_moving ( to, why ) || ( why.empty ( ) && reader_open_pictures ( to, rate, why ) );
 	else
-		fine = reader_open_file ( to, why );
+		fine = reader_open_file ( to, early, stop, why );
 
 	if ( fine )
 		return true;
@@ -37,6 +37,7 @@ void films::reader_close ( reader& of ) {
 
 	of.kind = reader_kind::NONE;
 	of.file.close ( );
+	of.away = nullptr;
 	of.heard.close ( );
 	of.moving = image::aseprite_file ( );
 	coded_close ( of.coded );
@@ -51,13 +52,47 @@ void films::reader_close ( reader& of ) {
 
 }
 
-bool films::reader_open_file ( reader& to, stock::text& why ) {
+void films::reader_leave ( reader& of ) {
+
+	if ( of.away )
+		content::distant_leave ( *of.away );
+
+}
+
+bool films::reader_grows ( const reader& of ) {
+
+	return of.kind == reader_kind::CODED && !of.coded.done;
+
+}
+
+bool films::reader_open_away ( reader& to, const stock::atomic < int32_t >* stop, stock::text& why ) {
+
+	to.away = content::distant_open ( to.path, stop, to.file.length, why );
+
+	if ( !to.away )
+		return false;
+
+	to.file.owner = to.away;
+	to.file.reads = content::distant_read;
+	to.file.drops = content::distant_drop;
+
+	return true;
+
+}
+
+bool films::reader_open_file ( reader& to, bool early, const stock::atomic < int32_t >* stop, stock::text& why ) {
 
 	uint8_t mark [ 16 ] = { };
 	int64_t got = 0;
-	content::mounted_range* packed = content::ranging_open ( to.path );
+	bool away = content::web_is ( to.path );
+	content::mounted_range* packed = away ? nullptr : content::ranging_open ( to.path );
 
-	if ( packed ) {
+	if ( away ) {
+
+		if ( !reader_open_away ( to, stop, why ) )
+			return false;
+
+	} else if ( packed ) {
 
 		to.file.owner = packed;
 		to.file.reads = content::ranging_read;
@@ -104,7 +139,7 @@ bool films::reader_open_file ( reader& to, stock::text& why ) {
 	}
 
 	if ( coded_is ( mark, got ) )
-		return reader_open_coded ( to, why );
+		return reader_open_coded ( to, early, why );
 
 	why = stock::text ( "it is no film Lathe reads" );
 
@@ -112,12 +147,12 @@ bool films::reader_open_file ( reader& to, stock::text& why ) {
 
 }
 
-bool films::reader_open_coded ( reader& to, stock::text& why ) {
+bool films::reader_open_coded ( reader& to, bool early, stock::text& why ) {
 
 	jobs::pool on;
 	stock::text quiet;
 
-	bool fine = on.start ( 1 ) && coded_open ( to.coded, to.file, on, to.shape, to.starts, to.length, why );
+	bool fine = on.start ( 1 ) && coded_open ( to.coded, to.file, on, early, to.shape, to.starts, to.length, why );
 
 	on.stop ( );
 
@@ -126,7 +161,9 @@ bool films::reader_open_coded ( reader& to, stock::text& why ) {
 
 	to.kind = reader_kind::CODED;
 	to.frames = to.starts.count ( );
-	to.rate = to.frames / to.length;
+	to.rate = to.coded.done || to.frames < 2 ? to.frames / to.length : ( to.frames - 1 ) / to.starts.back ( );
+	to.voice.more = coded_more;
+	to.voice.given = &to.coded;
 
 	if ( !to.coded.heard )
 		return true;
@@ -423,7 +460,7 @@ bool films::reader_supply ( const stock::text& path, sound::supply& out, stock::
 
 	reader* made = stock::create < reader > ( stock::memory_tag::SOUND );
 
-	if ( !reader_open ( *made, path, 0.0, why ) || made->samples <= 0 ) {
+	if ( !reader_open ( *made, path, 0.0, why, true ) || made->samples <= 0 ) {
 
 		why = why.empty ( ) ? stock::text ( "it has no sound" ) : why;
 		stock::destroy ( made );
@@ -461,7 +498,7 @@ bool films::reader_poster ( const stock::text& path, int32_t& width, int32_t& he
 	jobs::pool on;
 	stock::text why;
 
-	if ( !reader_open ( from, path, 0.0, why ) || !on.start ( 1 ) )
+	if ( !reader_open ( from, path, 0.0, why, true ) || !on.start ( 1 ) )
 		return false;
 
 	bool fine = reader_read ( from, 0, on, one, why );

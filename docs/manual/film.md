@@ -8,7 +8,7 @@ Drop a film from the Content view on the scene, or double click it. `entity_crea
 
 | Field | What it does |
 | --- | --- |
-| `file` | A `.film`, `.webm`, `.mkv`, `.mp4`, `.m4v`, `.mov`, `.ivf` or `.y4m` file, a GIF, an animated WebP or Aseprite file, or the first of a numbered row of pictures |
+| `file` | A `.film`, `.webm`, `.mkv`, `.mp4`, `.m4v`, `.mov`, `.ivf` or `.y4m` file, a GIF, an animated WebP or Aseprite file, the first of a numbered row of pictures, or the [web address](#from-the-web) of a film |
 | `screen` | The picture name that shows it. Empty is the name of the file. Two screens with names of their own can play the same file at different times |
 | `bus` | The mixer bus its sound plays through; empty is the master |
 | `time` | Seconds from its start. Set it to go to another place; the editor shows the frame there without playing |
@@ -39,6 +39,12 @@ The time is part of the game: it moves with the ticks, is saved in snapshots, go
 WebM, MKV, MP4, M4V, MOV and IVF files play when their pictures are VP9: 8, 10 or 12 bits, every way of storing color, and what is clear when a second picture for it comes with each frame. Pictures of more than 8 bits are shown with 8. Their sound is heard when it is Vorbis or plain samples. A file with other pictures, H.264 or AV1 for example, is refused by the name of what it holds; one with other sound plays silent, and `film_facts` says why.
 
 In these files most frames are kept as what changed since the one before, so going to another place takes the work of every frame since the last whole one. Convert to a `.film` for scenes that jump around, start at once or run backward, and keep the smaller file for ones that play from their start.
+
+## From the web
+
+`file` can be an `http://` or `https://` address of a WebM, MKV, MP4, MOV, IVF or `.film` file. The film is found on a thread of its own: until it is, `length` is 0 and the film's time waits, while the game goes on. Then it plays as it arrives. What is ahead is fetched up to 8 MB before it is needed, going to another place asks the server for that part, and two screens with the same address share what has come. When the network is late the last picture stays and the sound falls silent, but the time goes on. A film that is not there, or a server that does not say how long the file is, is told under Imports in the Output view, like any film that cannot be read.
+
+An MP4 file should have its table of contents at the start, and a WebM file its length, which most programs write; without a length the whole file has to come before it plays. Playlists of the kind `.m3u8` and `.mpd` are not read.
 
 ## Before the first scene
 

@@ -56,13 +56,14 @@ void films::boxes_take ( box_reading& of, const box& one, box_track* to, int32_t
 
 	switch ( one.name ) {
 
+		case BOXES_NAME ( 'm', 'v', 'e', 'x' ): of.split = true; boxes_walk ( of, one, to, depth + 1 ); return;
 		case BOXES_NAME ( 'm', 'o', 'o', 'v' ):
-		case BOXES_NAME ( 'm', 'v', 'e', 'x' ):
 		case BOXES_NAME ( 'm', 'd', 'i', 'a' ):
 		case BOXES_NAME ( 'm', 'i', 'n', 'f' ):
 		case BOXES_NAME ( 's', 't', 'b', 'l' ):
 		case BOXES_NAME ( 'e', 'd', 't', 's' ): boxes_walk ( of, one, to, depth + 1 ); return;
 		case BOXES_NAME ( 'm', 'v', 'h', 'd' ): boxes_movie ( of, one ); return;
+		case BOXES_NAME ( 'm', 'e', 'h', 'd' ): boxes_whole ( of, one ); return;
 		case BOXES_NAME ( 't', 'r', 'e', 'x' ): boxes_usual ( of, one ); return;
 		default: break;
 
@@ -133,6 +134,19 @@ void films::boxes_movie ( box_reading& of, const box& one ) {
 	of.scale = stock::read_be32 ( head + ( wide ? 20 : 12 ) );
 	length = of.scale > 0.0 ? length / of.scale : 0.0;
 	of.length = length < FILM_PACKETS_TIME_MOST ? length : 0.0;
+
+}
+
+void films::boxes_whole ( box_reading& of, const box& one ) {
+
+	const uint8_t* head = one.size >= 8 ? packets_look ( of.from, one.at, static_cast < int32_t > ( stock::min < int64_t > ( one.size, 12 ) ) ) : nullptr;
+
+	if ( !head || ( head [ 0 ] == 1 && one.size < 12 ) || !( of.scale > 0.0 ) )
+		return;
+
+	double length = ( head [ 0 ] == 1 ? static_cast < double > ( stock::read_be64 ( head + 4 ) ) : static_cast < double > ( stock::read_be32 ( head + 4 ) ) ) / of.scale;
+
+	of.length = length < FILM_PACKETS_TIME_MOST ? stock::max ( of.length, length ) : of.length;
 
 }
 
@@ -510,11 +524,12 @@ void films::boxes_run ( box_reading& of, const box& one, box_track& to, const bo
 
 }
 
-bool films::boxes_open ( const sound::supply& from, track_set& out, stock::text& why ) {
+bool films::boxes_open ( box_reading& of, const sound::supply& from, track_set& out, stock::text& why ) {
 
-	box_reading of;
 	box one;
 	int64_t at = 0;
+
+	of.out = &out;
 
 	if ( !packets_window ( of.from, from ) ) {
 
@@ -523,36 +538,64 @@ bool films::boxes_open ( const sound::supply& from, track_set& out, stock::text&
 
 	}
 
-	while ( boxes_next ( of.from, at, of.from.size, one ) )
-		if ( one.name == BOXES_NAME ( 'm', 'o', 'o', 'v' ) && of.tracks.empty ( ) )
+	while ( of.tracks.empty ( ) && boxes_next ( of.from, at, of.from.size, one ) )
+		if ( one.name == BOXES_NAME ( 'm', 'o', 'o', 'v' ) )
 			boxes_take ( of, one, nullptr, 0 );
 
-	for ( box_track& each : of.tracks )
+	if ( of.tracks.empty ( ) ) {
+
+		why = stock::text ( "its table of contents is missing; it may not have been finished" );
+		return false;
+
+	}
+
+	for ( box_track& each : of.tracks ) {
+
 		boxes_samples ( each );
+		out.tracks.push ( each.made );
+		each.made.packets.clear ( );
 
-	at = 0;
+	}
 
-	for ( int64_t start = 0; boxes_next ( of.from, at, of.from.size, one ); start = at ) {
+	out.length = of.length;
+	of.done = !of.split;
 
-		int64_t inside = one.at;
+	return true;
+
+}
+
+void films::boxes_grow ( box_reading& of, int64_t until ) {
+
+	while ( of.at < until && !of.done ) {
+
+		box one;
 		box part;
 
-		of.fragment = start;
+		of.fragment = of.at;
+		of.done = !boxes_next ( of.from, of.at, of.from.size, one );
 
-		while ( one.name == BOXES_NAME ( 'm', 'o', 'o', 'f' ) && boxes_next ( of.from, inside, one.at + one.size, part ) )
+		int64_t inside = one.at;
+
+		while ( !of.done && one.name == BOXES_NAME ( 'm', 'o', 'o', 'f' ) && boxes_next ( of.from, inside, one.at + one.size, part ) )
 			if ( part.name == BOXES_NAME ( 't', 'r', 'a', 'f' ) )
 				boxes_fragment ( of, part );
 
 	}
 
-	out.length = of.length;
+	of.done = of.done || of.at >= of.from.size;
+	boxes_give ( of );
 
-	for ( box_track& each : of.tracks )
-		out.tracks.push ( stock::move ( each.made ) );
+}
 
-	if ( out.tracks.empty ( ) )
-		why = stock::text ( "its table of contents is missing; it may not have been finished" );
+void films::boxes_give ( box_reading& of ) {
 
-	return !out.tracks.empty ( );
+	for ( int32_t i = 0; i < of.tracks.count ( ); i++ ) {
+
+		for ( const track_packet& one : of.tracks [ i ].made.packets )
+			packets_add ( of.out->tracks [ i ], one );
+
+		of.tracks [ i ].made.packets.clear ( );
+
+	}
 
 }

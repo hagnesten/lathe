@@ -266,6 +266,9 @@ void content::links_mentions ( const uint8_t* bytes, int64_t size, bool code, st
 		made.quoted = from > 0 && bytes [ from - 1 ] == '"';
 		made.words = stock::text ( reinterpret_cast < const char* > ( bytes + from ), static_cast < int32_t > ( end - from ) );
 
+		if ( made.words.find ( "://" ) > 0 )
+			continue;
+
 		link_mention side;
 
 		side.quoted = made.quoted;

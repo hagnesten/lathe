@@ -83,25 +83,27 @@ bool films::packets_add ( track& to, const track_packet& one ) {
 
 void films::packets_settle ( track_set& of ) {
 
-	double first = 0.0;
-	bool any = false;
+	double first = FILM_PACKETS_TIME_MOST;
 
 	for ( const track& each : of.tracks )
-		for ( int32_t i = 0; i < each.packets.count ( ) && i < 1; i++ ) {
+		if ( !each.packets.empty ( ) )
+			first = stock::min ( first, each.packets [ 0 ].time );
 
-			first = any ? stock::min ( first, each.packets [ i ].time ) : each.packets [ i ].time;
-			any = true;
+	if ( !of.begun && first < FILM_PACKETS_TIME_MOST ) {
 
-		}
+		of.first = first;
+		of.begun = true;
+
+	}
 
 	for ( track& each : of.tracks ) {
 
-		double before = 0.0;
+		for ( ; each.settled < each.packets.count ( ); each.settled++ ) {
 
-		for ( track_packet& one : each.packets ) {
+			track_packet& one = each.packets [ each.settled ];
 
-			one.time = stock::max ( one.time - first, before );
-			before = one.time;
+			one.time = stock::max ( one.time - of.first, each.before );
+			each.before = one.time;
 
 		}
 

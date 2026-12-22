@@ -1,6 +1,7 @@
 #include "play/screening/screening.h"
 #include "play/drawing/drawing.h"
-#include "content/packs/mounting/mounting.h"
+#include "content/cooking/noting/noting.h"
+#include "content/fetching/distant/distant.h"
 #include "os/time/clock/clock.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -112,29 +113,107 @@ void play::screening_step ( lathe::film& one, double step, double length ) {
 
 }
 
-const play::screening_file& play::screening_look ( screening_state& state, const stock::text& path ) {
+stock::text play::screening_full ( const screening_state& state, const stock::text& path ) {
 
-	for ( const screening_file& one : state.files )
-		if ( one.path == path )
-			return one;
+	return content::web_is ( path ) ? path : stock::path_join ( state.root, path );
 
-	screening_file made;
+}
+
+void play::screening_open ( screening_file& to, const stock::text& full, const stock::atomic < int32_t >* stop ) {
+
 	films::reader from;
 
-	made.path = path;
-	made.fine = films::reader_open ( from, stock::path_join ( state.root, path ), 0.0, made.why );
-	made.length = made.fine ? from.length : 0.0;
-	made.frames = from.frames;
-	made.channels = from.channels;
-	made.width = from.shape.width;
-	made.height = from.shape.height;
+	to.fine = films::reader_open ( from, full, 0.0, to.why, true, stop );
+	to.length = to.fine ? from.length : 0.0;
+	to.channels = from.channels;
+	to.width = from.shape.width;
+	to.height = from.shape.height;
 
-	if ( !made.fine )
-		state.problem = stock::writer ( ).add ( "the film " ).add ( path ).add ( " cannot play: " ).add ( made.why ).take ( );
+}
 
-	state.files.push ( stock::move ( made ) );
+void play::screening_open_away ( void* given ) {
 
-	return state.files.back ( );
+	screening_opening& of = *static_cast < screening_opening* > ( given );
+
+	screening_open ( of.found, of.full, &of.stop );
+	of.done.store ( 1 );
+
+}
+
+bool play::screening_opened ( screening_state& state, screening_file& to ) {
+
+	for ( int32_t i = 0; i < state.openings.count ( ); i++ ) {
+
+		screening_opening* one = state.openings [ i ];
+
+		if ( !( one->found.path == to.path ) )
+			continue;
+
+		if ( one->done.load ( ) == 0 )
+			return false;
+
+		one->thread.join ( );
+		to = stock::move ( one->found );
+		stock::destroy ( one );
+		state.openings.remove ( i );
+
+		return true;
+
+	}
+
+	screening_opening* made = stock::create < screening_opening > ( stock::memory_tag::ASSETS );
+
+	made->full = to.path;
+	made->found.path = to.path;
+
+	if ( made->thread.start ( screening_open_away, made, os::thread_settings { .name = "film opening" } ) ) {
+
+		state.openings.push ( made );
+
+		return false;
+
+	}
+
+	stock::destroy ( made );
+	to.waiting = false;
+	to.why = stock::text ( "no thread could be started to open it" );
+
+	return true;
+
+}
+
+const play::screening_file& play::screening_look ( screening_state& state, const stock::text& path ) {
+
+	screening_file* found = nullptr;
+
+	for ( screening_file& one : state.files )
+		if ( one.path == path )
+			found = &one;
+
+	if ( found && !found->waiting )
+		return *found;
+
+	if ( !found ) {
+
+		state.files.push ( screening_file ( ) );
+		found = &state.files.back ( );
+		found->path = path;
+		found->waiting = content::web_is ( path );
+
+	}
+
+	if ( !found->waiting )
+		screening_open ( *found, screening_full ( state, path ), nullptr );
+	else if ( !screening_opened ( state, *found ) )
+		return *found;
+
+	if ( found->fine )
+		return *found;
+
+	state.problem = stock::writer ( ).add ( "the film " ).add ( path ).add ( " cannot play: " ).add ( found->why ).take ( );
+	content::noting_add ( content::noted_file { .path = screening_full ( state, path ), .kind = content::asset_kind::FILM, .how = content::noted_how::FAILED, .words = found->why } );
+
+	return *found;
 
 }
 
@@ -198,6 +277,8 @@ void play::screening_show_end ( screening_state& state ) {
 
 	}
 
+	content::distant_sweep ( os::clock_now ( ) );
+
 }
 
 stock::text play::screening_key ( const graphics::canvas& paint, const stock::text& name ) {
@@ -236,7 +317,7 @@ void play::screening_show_one ( screening_state& state, const stock::text& path,
 		screen->sent = false;
 		screen->roll->levels = true;
 
-		if ( !films::rolling_start ( *screen->roll, stock::path_join ( state.root, path ), 0.0, why ) ) {
+		if ( !films::rolling_start ( *screen->roll, screening_full ( state, path ), 0.0, why ) ) {
 
 			state.problem = why;
 			stock::destroy ( screen->roll );
@@ -252,13 +333,12 @@ void play::screening_show_one ( screening_state& state, const stock::text& path,
 		return;
 
 	stock::text key = screening_key ( paint, name );
-	int32_t which = films::reader_at ( screen->roll->from, one.time );
 	int64_t patience = paint.pictures.patient ? ROLLING_PATIENCE : screen->shown < 0 ? ROLLING_FIRST_WAIT : 0;
 
 	if ( !screening_watched ( *screen, paint, key ) )
 		return;
 
-	const films::roll_frame* frame = films::rolling_show ( *screen->roll, which, one.loop, patience );
+	const films::roll_frame* frame = films::rolling_show ( *screen->roll, one.time, one.loop, patience );
 
 	if ( !frame )
 		return;
@@ -417,7 +497,7 @@ void play::screening_hear_as ( screening_state& state, hearing_state& hearing, u
 		voice->path = path;
 		voice->paused = false;
 		voice->settling = 0;
-		voice->track = music_begin ( state.sounds, hearing.mixer, stock::path_join ( state.root, path ), how, why, span );
+		voice->track = music_begin ( state.sounds, hearing.mixer, screening_full ( state, path ), how, why, span );
 
 		if ( !voice->track ) {
 
@@ -534,8 +614,18 @@ void play::screening_stop ( screening_state& state ) {
 	for ( screening_screen& one : state.screens )
 		stock::destroy ( one.roll );
 
+	for ( screening_opening* one : state.openings ) {
+
+		one->stop.store ( 1 );
+		one->thread.join ( );
+		stock::destroy ( one );
+
+	}
+
+	state.openings.clear ( );
 	state.screens.clear ( );
 	state.files.clear ( );
 	screening_hush ( state );
+	content::distant_sweep ( os::clock_now ( ) + DISTANT_IDLE );
 
 }

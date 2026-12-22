@@ -102,10 +102,21 @@ void films::voicing_head ( voicing& to ) {
 
 }
 
+bool films::voicing_more ( voicing& of ) {
+
+	return of.more && of.more ( of.given );
+
+}
+
 void films::voicing_seek ( voicing& of, int64_t frame ) {
 
 	const stock::list < track_packet >& packets = of.of->packets;
 	double time = static_cast < double > ( frame ) / of.rate;
+
+	while ( packets.back ( ).time <= time )
+		if ( !voicing_more ( of ) )
+			break;
+
 	int32_t low = 0;
 	int32_t high = packets.count ( );
 
@@ -139,8 +150,9 @@ bool films::voicing_step ( voicing& of ) {
 
 	const stock::list < track_packet >& packets = of.of->packets;
 
-	if ( of.next >= packets.count ( ) )
-		return false;
+	while ( of.next >= packets.count ( ) )
+		if ( !voicing_more ( of ) )
+			return false;
 
 	const track_packet& one = packets [ of.next++ ];
 	int64_t start = static_cast < int64_t > ( one.time * of.rate + 0.5 );

@@ -58,6 +58,8 @@ namespace films {
 		track_set* out = nullptr;
 		double scale = 0.001;
 		int64_t cluster = 0;
+		int64_t at = 0;
+		bool done = false;
 
 	};
 
@@ -74,7 +76,9 @@ namespace films {
 
 	bool matroska_is ( const uint8_t* bytes, int64_t size );
 
-	bool matroska_open ( const sound::supply& from, track_set& out, stock::text& why );
+	bool matroska_open ( matroska_reading& of, const sound::supply& from, track_set& out, stock::text& why );
+
+	void matroska_grow ( matroska_reading& of, int64_t until );
 
 	int32_t matroska_number ( track_window& from, int64_t at, bool marked, int64_t& out );
 

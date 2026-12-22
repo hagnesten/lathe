@@ -274,6 +274,7 @@
     <ClCompile Include="src\content\depot\courier\courier.cpp" />
     <ClCompile Include="src\content\depot\keeper\keeper.cpp" />
     <ClCompile Include="src\content\depot\speaking\speaking.cpp" />
+    <ClCompile Include="src\content\fetching\distant\distant.cpp" />
     <ClCompile Include="src\content\fetching\downloads\downloads.cpp" />
     <ClCompile Include="src\content\fetching\web\web.cpp" />
     <ClCompile Include="src\content\following\following.cpp" />
@@ -1221,6 +1222,7 @@
     <ClCompile Include="src\tests\depot_tests\depot_tests.cpp" />
     <ClCompile Include="src\tests\depth_tests\depth_tests.cpp" />
     <ClCompile Include="src\tests\desk_tests\desk_tests.cpp" />
+    <ClCompile Include="src\tests\distant_tests\distant_tests.cpp" />
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp" />
     <ClCompile Include="src\tests\dolls_tests\dolls_tests.cpp" />
     <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp" />
@@ -2122,6 +2124,7 @@
     <ClInclude Include="src\content\depot\courier\courier.h" />
     <ClInclude Include="src\content\depot\keeper\keeper.h" />
     <ClInclude Include="src\content\depot\speaking\speaking.h" />
+    <ClInclude Include="src\content\fetching\distant\distant.h" />
     <ClInclude Include="src\content\fetching\downloads\downloads.h" />
     <ClInclude Include="src\content\fetching\web\web.h" />
     <ClInclude Include="src\content\following\following.h" />
@@ -3111,6 +3114,7 @@
     <ClInclude Include="src\tests\depot_tests\depot_tests.h" />
     <ClInclude Include="src\tests\depth_tests\depth_tests.h" />
     <ClInclude Include="src\tests\desk_tests\desk_tests.h" />
+    <ClInclude Include="src\tests\distant_tests\distant_tests.h" />
     <ClInclude Include="src\tests\docking_tests\docking_tests.h" />
     <ClInclude Include="src\tests\dolls_tests\dolls_tests.h" />
     <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h" />

@@ -4,6 +4,8 @@
 #include "films/making/making.h"
 #include "workshop/actions/actions.h"
 
+#define FILMING_WIDE ( 16.0 / 9.0 )
+
 namespace workshop {
 
 	void filming_register ( action_registry& registry );
