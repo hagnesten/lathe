@@ -20,39 +20,46 @@ uint64_t play::forming_hash ( const char* path ) {
 
 }
 
-bool play::forming_find ( const char* path, stock::vector3 scale, bool wrapped, forming_form& out ) {
+bool play::forming_find ( const char* path, stock::vector3 scale, const forming_want& want, forming_form& out ) {
 
 	stock::spin_hold held ( forming_now.guard );
 	const forming_model& model = forming_model_of ( path );
 
 	out = forming_form ( );
 
-	if ( model.failed ) {
-
+	if ( model.failed )
 		out.problem = model.problem;
+	else
+		forming_take ( model, scale, want, out );
 
-		return false;
+	return out.problem.empty ( );
 
-	}
+}
+
+void play::forming_take ( const forming_model& from, stock::vector3 scale, const forming_want& want, forming_form& out ) {
 
 	stock::list < forming_form >& forms = forming_now.open->forms;
 
 	for ( const forming_form& one : forms ) {
 
-		if ( one.hash == model.hash && one.scale == scale && one.wrapped == wrapped ) {
+		if ( one.hash == from.hash && one.scale == scale && one.want == want ) {
 
 			out = one;
 
-			return one.problem.empty ( );
+			return;
 
 		}
 
 	}
 
-	out.hash = model.hash;
+	out.hash = from.hash;
 	out.scale = scale;
-	out.wrapped = wrapped;
-	forming_make ( model, out );
+	out.want = want;
+
+	if ( want.kind == forming_kind::PIECES )
+		forming_split ( from, out );
+	else
+		forming_make ( from, out );
 
 	if ( forms.count ( ) == FORMING_FORMS_MOST ) {
 
@@ -68,10 +75,7 @@ bool play::forming_find ( const char* path, stock::vector3 scale, bool wrapped, 
 
 	forms.push ( out );
 
-	return out.problem.empty ( );
-
 }
-
 void play::forming_forget ( const char* path ) {
 
 	stock::text full = animation::shelf_path ( path );
@@ -156,15 +160,14 @@ void play::forming_make ( const forming_model& from, forming_form& made ) {
 	for ( stock::vector3 point : from.points )
 		points.push ( point * made.scale );
 
-	if ( made.wrapped ) {
+	if ( made.want.kind == forming_kind::WRAP ) {
 
 		if ( physics::hulls_wrap ( points.data ( ), points.count ( ), solid, made.problem ) )
-			made.solid = stock::shared < physics::hull > ( stock::move ( solid ), stock::memory_tag::ASSETS );
+			made.solids.push ( stock::move ( solid ) );
 
 		return;
 
 	}
-
 	stock::list < int32_t > corners = from.corners;
 
 	if ( made.scale.x * made.scale.y * made.scale.z < 0.0f )
@@ -173,5 +176,39 @@ void play::forming_make ( const forming_model& from, forming_form& made ) {
 
 	if ( physics::meshes_build ( points.data ( ), points.count ( ), corners.data ( ), corners.count ( ) / 3, ground, made.problem ) )
 		made.ground = stock::shared < physics::mesh > ( stock::move ( ground ), stock::memory_tag::ASSETS );
+
+}
+
+void play::forming_split ( const forming_model& from, forming_form& made ) {
+
+	const stock::vector3 whole = { 1.0f, 1.0f, 1.0f };
+
+	if ( made.scale == whole ) {
+
+		physics::splits_build ( from.points.data ( ), from.points.count ( ), from.corners.data ( ), from.corners.count ( ) / 3, made.want.split, made.solids, made.problem );
+
+		return;
+
+	}
+
+	forming_form plain;
+
+	forming_take ( from, whole, made.want, plain );
+	made.problem = plain.problem;
+
+	for ( const physics::hull& piece : plain.solids ) {
+
+		stock::list < stock::vector3 > points;
+		physics::hull solid;
+
+		for ( stock::vector3 point : piece.points )
+			points.push ( point * made.scale );
+
+		if ( !physics::hulls_build ( points.data ( ), points.count ( ), solid, made.problem ) )
+			return;
+
+		made.solids.push ( stock::move ( solid ) );
+
+	}
 
 }

@@ -9,7 +9,7 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::body_kind > [ ] = { "dynamic", "kinematic", "static" };
 
 	template < >
-	inline constexpr const char* rows_words < lathe::collider_shape > [ ] = { "box", "sphere", "capsule", "cylinder", "cone", "model", "wrap" };
+	inline constexpr const char* rows_words < lathe::collider_shape > [ ] = { "box", "sphere", "capsule", "cylinder", "cone", "model", "wrap", "pieces" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::collider_2d_shape > [ ] = { "box", "circle", "capsule", "outline" };
@@ -67,8 +67,10 @@ namespace world {
 		ROWS_FIELD ( lathe::collider_3d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" ),
 		ROWS_FIELD ( lathe::collider_3d, part, .tip = "Belongs to the body above it in the hierarchy" ),
 		ROWS_FIELD ( lathe::collider_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::collider_3d, pieces, .least = 1.0, .most = 64.0, .tip = "The most pieces the model is split into" ),
+		ROWS_FIELD ( lathe::collider_3d, slack, .least = 0.0, .most = 1.0, .tip = "How deep a hollow may be filled, as a share of the model's longest side" ),
 		ROWS_FIELD ( lathe::collider_3d, surface, .tip = "What it is made of, such as steel; queries give it" ),
-		ROWS_FIELD ( lathe::collider_3d, model, .tip = "The file a model or wrap shape is made from; empty takes the entity's own" )
+		ROWS_FIELD ( lathe::collider_3d, model, .tip = "The file a model, wrap or pieces shape is made from; empty takes the entity's own" )
 
 	};
 

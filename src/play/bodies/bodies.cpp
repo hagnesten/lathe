@@ -148,36 +148,52 @@ void play::bodies_gather ( world::world& in, int32_t body_type, int32_t collider
 
 }
 
-bool play::bodies_shape_of ( const world::world& in, world::entity one, stock::vector3 scale, physics::space& into, physics::shape& out ) {
+bool play::bodies_solids ( const world::world& in, world::entity one, stock::vector3 scale, physics::space& into, stock::list < physics::shape >& out ) {
 
 	const uint8_t* cell = world::world_read ( in, one, in.types.collider_3d );
 	lathe::collider_3d collider;
+	physics::shape made;
 	forming_form form;
 
 	stock::bytes_copy ( &collider, cell, sizeof ( collider ) );
 
-	if ( collider.shape != lathe::COLLIDER_MODEL && collider.shape != lathe::COLLIDER_WRAP )
-		return bodies_shape_3d ( cell, scale, into, out );
+	if ( collider.shape < lathe::COLLIDER_MODEL || collider.shape > lathe::COLLIDER_PIECES ) {
 
-	if ( !forming_find ( bodies_model_of ( in, one, collider ), scale, bodies_wrapped ( in, one, collider ), form ) )
-		return false;
+		if ( !bodies_shape_3d ( cell, scale, into, made ) )
+			return false;
 
-	if ( form.wrapped ) {
+		out.push ( made );
 
-		out.kind = physics::shape_kind::HULL;
-		out.hull = physics::space_keep_hull ( into, physics::hull ( *form.solid.get ( ) ) );
-
-	} else {
-
-		physics::space_keep_mesh ( into, form.ground, out );
+		return true;
 
 	}
 
-	out.offset.position = out.offset.position + stock::vector3 { collider.center.x, collider.center.y, collider.center.z } * scale;
-	out.friction = collider.friction;
-	out.restitution = collider.bounce;
-	out.layer = collider.layer;
-	out.sensor = collider.sensor;
+	if ( !forming_find ( bodies_model_of ( in, one, collider ), scale, bodies_wanted ( in, one, collider ), form ) )
+		return false;
+
+	made.offset.position = stock::vector3 { collider.center.x, collider.center.y, collider.center.z } * scale;
+	made.friction = collider.friction;
+	made.restitution = collider.bounce;
+	made.layer = collider.layer;
+	made.sensor = collider.sensor;
+
+	for ( const physics::hull& solid : form.solids ) {
+
+		made.kind = physics::shape_kind::HULL;
+		made.hull = physics::space_keep_hull ( into, physics::hull ( solid ) );
+		out.push ( made );
+
+	}
+
+	if ( form.want.kind == forming_kind::GROUND ) {
+
+		stock::vector3 center = made.offset.position;
+
+		physics::space_keep_mesh ( into, form.ground, made );
+		made.offset.position = made.offset.position + center;
+		out.push ( made );
+
+	}
 
 	return true;
 
@@ -189,10 +205,13 @@ bool play::bodies_shapes ( const world::world& in, world::entity one, stock::vec
 
 	out.clear ( );
 
-	if ( !( flat ? bodies_shape_2d ( world::world_read ( in, one, in.types.collider_2d ), scale, form ) : bodies_shape_of ( in, one, scale, into, form ) ) )
+	if ( !flat )
+		return bodies_solids ( in, one, scale, into, out );
+
+	if ( !bodies_shape_2d ( world::world_read ( in, one, in.types.collider_2d ), scale, form ) )
 		return false;
 
-	if ( flat && outlining_used ( in, one ) )
+	if ( outlining_used ( in, one ) )
 		return outlining_shapes ( in, one, form, scale, into, out );
 
 	out.push ( form );
@@ -200,7 +219,6 @@ bool play::bodies_shapes ( const world::world& in, world::entity one, stock::vec
 	return true;
 
 }
-
 void play::bodies_fit ( const world::world& in, world::entity one, stock::vector3 scale, bool flat, physics::space& into, physics::body_definition& out ) {
 
 	int32_t type = flat ? in.types.collider_2d : in.types.collider_3d;
@@ -265,15 +283,21 @@ const char* play::bodies_model_of ( const world::world& in, world::entity one, c
 
 }
 
-bool play::bodies_wrapped ( const world::world& in, world::entity one, const lathe::collider_3d& collider ) {
+play::forming_want play::bodies_wanted ( const world::world& in, world::entity one, const lathe::collider_3d& collider ) {
 
 	const uint8_t* rigid = attaching_rigid ( in, one, false );
 	uint32_t kind = lathe::BODY_STATIC;
+	forming_want want;
 
 	if ( rigid )
 		stock::bytes_copy ( &kind, rigid, 4 );
 
-	return collider.shape == lathe::COLLIDER_WRAP || kind == lathe::BODY_DYNAMIC;
+	if ( collider.shape == lathe::COLLIDER_PIECES )
+		want = { forming_kind::PIECES, { collider.pieces, collider.slack } };
+	else if ( collider.shape == lathe::COLLIDER_WRAP || kind == lathe::BODY_DYNAMIC )
+		want.kind = forming_kind::WRAP;
+
+	return want;
 
 }
 
@@ -285,15 +309,22 @@ uint64_t play::bodies_model_hash ( const world::world& in, world::entity one ) {
 	if ( cell )
 		stock::bytes_copy ( &collider, cell, sizeof ( collider ) );
 
-	if ( collider.shape != lathe::COLLIDER_MODEL && collider.shape != lathe::COLLIDER_WRAP )
+	if ( collider.shape < lathe::COLLIDER_MODEL || collider.shape > lathe::COLLIDER_PIECES )
 		return 0;
 
-	uint8_t wrapped = bodies_wrapped ( in, one, collider ) ? 1 : 0;
+	forming_want want = bodies_wanted ( in, one, collider );
+	uint64_t hash = stock::hash_bytes ( &want.kind, 1, forming_hash ( bodies_model_of ( in, one, collider ) ) );
 
-	return stock::hash_bytes ( &wrapped, 1, forming_hash ( bodies_model_of ( in, one, collider ) ) );
+	if ( want.kind == forming_kind::PIECES ) {
+
+		hash = stock::hash_bytes ( &want.split.most, 4, hash );
+		hash = stock::hash_bytes ( &want.split.slack, 4, hash );
+
+	}
+
+	return hash;
 
 }
-
 bool play::bodies_shape_3d ( const uint8_t* collider, stock::vector3 scale, physics::space& into, physics::shape& out ) {
 
 	uint32_t shape = 0;
@@ -924,31 +955,33 @@ bool play::bodies_shape_lines ( const world::world& in, world::entity one, stock
 	if ( !solid && !flat )
 		return bodies_tile_lines ( in, one, out );
 
+	if ( flat && outlining_used ( in, one ) )
+		return outlining_lines ( in, one, out );
+
 	world::placed_transform placed = drawing_place ( in, one );
 	physics::space scratch;
-	physics::shape form;
+	stock::list < physics::shape > forms;
 	physics::pose body;
 	stock::vector3d origin = placed.position;
 
 	body.rotation = stock::normalize ( placed.rotation );
 
-	if ( flat && outlining_used ( in, one ) )
-		return outlining_lines ( in, one, out );
-
-	if ( flat ) {
-
+	if ( flat )
 		origin.z = 0.0;
-		bodies_shape_2d ( world::world_read ( in, one, in.types.collider_2d ), placed.scale, form );
 
-	} else if ( !bodies_shape_of ( in, one, placed.scale, scratch, form ) ) {
+	bodies_shapes ( in, one, placed.scale, flat, scratch, forms );
 
-		return false;
+	for ( const physics::shape& form : forms )
+		bodies_form_lines ( scratch, form, body, origin, out );
 
-	}
+	return !forms.empty ( );
 
+}
+
+void play::bodies_form_lines ( const physics::space& scratch, const physics::shape& form, const physics::pose& body, stock::vector3d origin, stock::list < stock::vector3d >& out ) {
+
+	physics::pose at = physics::pose_multiply ( body, form.offset );
 	if ( const physics::mesh* ground = physics::space_mesh_of ( scratch, form ) ) {
-
-		physics::pose at = physics::pose_multiply ( body, form.offset );
 
 		for ( int32_t f = 0; f < physics::meshes_count ( *ground ); f++ ) {
 
@@ -961,21 +994,20 @@ bool play::bodies_shape_lines ( const world::world& in, world::entity one, stock
 
 		}
 
-		return true;
+		return;
 
 	}
 
-	physics::pose at = physics::pose_multiply ( body, form.offset );
 	stock::vector3 middle;
 
 	if ( form.kind == physics::shape_kind::SPHERE ) {
 
-		for ( int32_t axis = flat ? 2 : 0; axis < 3; axis++ )
+		for ( int32_t axis = form.flat ? 2 : 0; axis < 3; axis++ )
 			bodies_ring ( at, middle, form.radius, axis, origin, out );
 
 	} else if ( form.kind == physics::shape_kind::CAPSULE ) {
 
-		bodies_capsule ( at, form.radius, form.half_height, flat, origin, out );
+		bodies_capsule ( at, form.radius, form.half_height, form.flat, origin, out );
 
 	} else if ( form.kind == physics::shape_kind::BOX ) {
 
@@ -985,12 +1017,12 @@ bool play::bodies_shape_lines ( const world::world& in, world::entity one, stock
 		for ( int32_t c = 0; c < 8; c++ )
 			corners [ c ] = { ( c & 1 ) ? form.half.x : -form.half.x, ( c & 2 ) ? form.half.y : -form.half.y, ( c & 4 ) ? form.half.z : -form.half.z };
 
-		for ( int32_t e = 0; e < ( flat ? 4 : 12 ); e++ ) {
+		for ( int32_t e = 0; e < ( form.flat ? 4 : 12 ); e++ ) {
 
 			stock::vector3 from = corners [ edges [ e ] [ 0 ] ];
 			stock::vector3 to = corners [ edges [ e ] [ 1 ] ];
 
-			if ( flat ) {
+			if ( form.flat ) {
 
 				from.z = 0.0f;
 				to.z = 0.0f;
@@ -1005,9 +1037,6 @@ bool play::bodies_shape_lines ( const world::world& in, world::entity one, stock
 
 		const physics::hull* solid_hull = physics::space_hull_of ( scratch, form );
 
-		if ( !solid_hull )
-			return false;
-
 		for ( int32_t e = 0; e < solid_hull->edges.count ( ); e++ ) {
 
 			const physics::hull_edge& edge = solid_hull->edges [ e ];
@@ -1020,7 +1049,5 @@ bool play::bodies_shape_lines ( const world::world& in, world::entity one, stock
 		}
 
 	}
-
-	return true;
 
 }

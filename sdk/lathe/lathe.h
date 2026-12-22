@@ -793,7 +793,8 @@ namespace lathe {
 		COLLIDER_CYLINDER = 3,
 		COLLIDER_CONE = 4,
 		COLLIDER_MODEL = 5,
-		COLLIDER_WRAP = 6
+		COLLIDER_WRAP = 6,
+		COLLIDER_PIECES = 7
 
 	};
 
@@ -843,6 +844,8 @@ namespace lathe {
 		bool sensor = false;
 		bool part = false;
 		bool spare [ 6 ] = { };
+		int32_t pieces = 16;
+		float slack = 0.02f;
 		text surface;
 		text model;
 

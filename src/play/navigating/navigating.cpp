@@ -344,19 +344,23 @@ void play::navigating_sources ( const world::world& in, const navigating_inputs&
 		uint64_t key = navigating_key ( in, one );
 		physics::pose at;
 		physics::shape form;
+		stock::list < physics::shape > forms;
 
 		at.position = stock::rough ( placed.position );
 		at.rotation = stock::normalize ( placed.rotation );
 
 		if ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) {
 
-			if ( !bodies_shape_of ( in, one, placed.scale, scratch, form ) )
-				continue;
+			bodies_shapes ( in, one, placed.scale, false, scratch, forms );
 
-			if ( form.kind == physics::shape_kind::MESH )
-				navigation::sources_add_mesh ( out, form, scratch.meshes [ form.mesh ], at, SOURCES_AREA_WALK, key );
-			else
-				navigation::sources_add ( out, form, physics::space_hull_of ( scratch, form ), at, SOURCES_AREA_WALK, key );
+			for ( const physics::shape& part : forms ) {
+
+				if ( part.kind == physics::shape_kind::MESH )
+					navigation::sources_add_mesh ( out, part, scratch.meshes [ part.mesh ], at, SOURCES_AREA_WALK, key );
+				else
+					navigation::sources_add ( out, part, physics::space_hull_of ( scratch, part ), at, SOURCES_AREA_WALK, key );
+
+			}
 
 			continue;
 

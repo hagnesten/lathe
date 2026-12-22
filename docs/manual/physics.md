@@ -18,7 +18,7 @@ Two built-in components make an entity take part, each editable in the inspector
 | | `sleep_time`, `asleep` | 0, off | how long the body has been still; a still body falls asleep and costs nothing until something touches it |
 | | `can_sleep` | on | off keeps the body awake |
 | | `lock_rotation` | off | on keeps the body from turning, as for a character |
-| `collider_3d` | `shape` | box | box, sphere, capsule, cylinder, cone, model or wrap |
+| `collider_3d` | `shape` | box | box, sphere, capsule, cylinder, cone, model, wrap or pieces |
 | | `size` | 1 1 1 | a box's full size in meters |
 | | `radius`, `height` | 0.5, 1 | a sphere's, capsule's, cylinder's or cone's radius, and the full height of a capsule (caps included), cylinder or cone, along the entity's y |
 | | `center` | 0 0 0 | where the shape sits from the entity's origin |
@@ -26,8 +26,9 @@ Two built-in components make an entity take part, each editable in the inspector
 | | `layer` | 0 | 0 to 31, filtered by the settings below |
 | | `sensor` | off | a sensor reports what enters and leaves it and pushes nothing |
 | | `part` | off | the collider belongs to the body of an entity above it in the hierarchy, as below |
+| | `pieces`, `slack` | 16, 0.02 | for the shape `pieces`: the most pieces, 1 to 64, and how deep a hollow may be filled, as a share of the model's longest side |
 | | `surface` | empty | a name for what it is made of, such as `steel`; queries give it as `lathe::event_key ( "steel" )` |
-| | `model` | empty | the file a model or wrap shape is made from; empty takes the entity's own `model_3d` |
+| | `model` | empty | the file a model, wrap or pieces shape is made from; empty takes the entity's own `model_3d` |
 
 Collider sizes are multiplied by the entity's world scale, so a `collider_3d` with the defaults fits a `mesh_3d` of any shape and size. A collider with no rigid body is static: the ground, walls and other scenery need nothing else. A rigid body with no collider falls through everything.
 
@@ -49,7 +50,11 @@ The body itself may have a collider or none. Its `layer` and `sensor` are those 
 
 `model` makes every triangle of the model's rest pose solid from its front, for ground, caves and buildings; hollows stay hollow. It is for static and kinematic bodies. On a dynamic body it is taken as `wrap`: the hull around the model, with at most 48 corners, so a very round model is cut slightly small. Give a detailed model a simpler file in `model` to collide with fewer triangles than are drawn.
 
-Things slide across the triangles as over one surface. Where two triangles meet flat or in a hollow, a contact takes the normal of the surface and not of the edge between them, so nothing trips on a seam, and a real corner still pushes back like one. This holds within one model; two models laid side by side are still two shapes.
+`pieces` splits the model into convex pieces that move as one body, so a moving ring keeps its hole and a bowl its hollow. Splitting stops once no hollow is filled deeper than `slack`, or at `pieces` pieces, and pieces that fill nothing together are joined again: a table comes out as its top and four legs. Each piece has at most 48 corners. More pieces follow the model closer and cost more contacts. The model should be closed, with its triangles facing out.
+
+![The scene view paused 62 ticks into a fall: three rings lie stacked on a post, a fourth is landing on them with its pieces outlined in green, a bowl holds seven balls, and a ring with the shape wrap carries a ball over its filled hole](../media/pieces.png)
+
+Things slide across the triangles of a `model` as over one surface. Where two triangles meet flat or in a hollow, a contact takes the normal of the surface and not of the edge between them, so nothing trips on a seam, and a real corner still pushes back like one. This holds within one model; two models laid side by side are still two shapes.
 
 A triangle is solid from one side only: a body behind it passes through, so an open sheet such as a hill needs no thickness but does not hold from below. Mirroring the entity with a negative scale turns the triangles with it. When a model's file is saved again, its colliders follow at the next tick, and a file that cannot be read gives no collider.
 
@@ -425,7 +430,7 @@ Tracing follows the edge of the sprite's frame where the picture is at least hal
 
 ## In the editor
 
-Entity, Physics body (`body_add id=@... kind=dynamic`) gives the selected entity a rigid body and a collider fitted to what it shows: a box for a cube, a sphere, a cylinder, a cone or a capsule for those, a flat cylinder that also fills the hole for a torus, a thin box for a card, a thin static box for a plane, `model` for a static model and `wrap` for a moving one, and a box or a circle for a 2D shape. `kind=part` gives only the collider, as a part of the body above it. A selected collider is drawn as a green outline over the scene view, in 3D and in 2D.
+Entity, Physics body (`body_add id=@... kind=dynamic`) gives the selected entity a rigid body and a collider fitted to what it shows: a box for a cube, a sphere, a cylinder, a cone or a capsule for those, a flat cylinder that also fills the hole for a torus, a thin box for a card, a thin static box for a plane, `model` for a static model and `wrap` for a moving one (`pieces=true` takes `pieces` for either), and a box or a circle for a 2D shape. `kind=part` gives only the collider, as a part of the body above it. A selected collider is drawn as a green outline over the scene view, in 3D and in 2D.
 
 Entity, Joint (`joint_add id=@... kind=hinge to=@...`) joins the selected entity's body to another, or to the world when `to` is left out, at the entity's center; its anchor and axis are then set in the inspector. A gear is made as an entity of its own, with `id` and `to` naming the entities that carry the two joints. A selected joint is drawn in blue: lines from the bodies to the anchor, and the turn, travel or cone it leaves free, with an arm that shows where it is now.
 

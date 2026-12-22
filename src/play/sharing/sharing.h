@@ -10,7 +10,6 @@
 #include "play/strands/strands.h"
 
 #define SHARING_TYPES 16
-#define SHARING_FORM_BYTES 72
 
 namespace play {
 
@@ -21,7 +20,7 @@ namespace play {
 		uint64_t model = 0;
 		uint64_t parts = 0;
 		uint64_t skin = 0;
-		uint8_t collider [ SHARING_FORM_BYTES ] = { };
+		uint8_t collider [ TYPES_COLLIDER_3D_SIZE ] = { };
 
 	};
 

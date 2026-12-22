@@ -8,10 +8,28 @@
 #include "stock/threading/atomic/atomic.h"
 #include "physics/geometry/hulls/hulls.h"
 #include "physics/geometry/meshes/meshes.h"
+#include "physics/geometry/splits/splits.h"
 
 #define FORMING_FORMS_MOST 256
 
 namespace play {
+
+	enum class forming_kind : uint8_t {
+
+		GROUND = 0,
+		WRAP = 1,
+		PIECES = 2
+
+	};
+
+	struct forming_want {
+
+		forming_kind kind = forming_kind::GROUND;
+		physics::split_settings split;
+
+		bool operator== ( const forming_want& other ) const = default;
+
+	};
 
 	struct forming_model {
 
@@ -28,10 +46,10 @@ namespace play {
 
 		uint64_t hash = 0;
 		stock::vector3 scale;
-		bool wrapped = false;
+		forming_want want;
 		stock::text problem;
 		stock::shared < physics::mesh > ground;
-		stock::shared < physics::hull > solid;
+		stock::list < physics::hull > solids;
 
 	};
 
@@ -56,7 +74,9 @@ namespace play {
 
 	uint64_t forming_hash ( const char* path );
 
-	bool forming_find ( const char* path, stock::vector3 scale, bool wrapped, forming_form& out );
+	bool forming_find ( const char* path, stock::vector3 scale, const forming_want& want, forming_form& out );
+
+	void forming_take ( const forming_model& from, stock::vector3 scale, const forming_want& want, forming_form& out );
 
 	void forming_forget ( const char* path );
 
@@ -67,5 +87,7 @@ namespace play {
 	void forming_read ( forming_model& made );
 
 	void forming_make ( const forming_model& from, forming_form& made );
+
+	void forming_split ( const forming_model& from, forming_form& made );
 
 }

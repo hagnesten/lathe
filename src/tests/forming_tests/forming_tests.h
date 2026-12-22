@@ -41,6 +41,8 @@ namespace tests {
 
 	void forming_falling_models_use_their_hull ( check& report );
 
+	void forming_falling_pieces_keep_their_notch ( check& report );
+
 	void forming_changed_files_and_paths_are_followed ( check& report );
 
 	void forming_outlines_only_real_edges ( check& report );

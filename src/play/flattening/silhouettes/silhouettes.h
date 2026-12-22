@@ -6,6 +6,7 @@
 #include "stock/math/positions/positions.h"
 #include "stock/math/polygons/polygons.h"
 #include "world/world/world.h"
+#include "world/links/transforms/transforms.h"
 #include "physics/dynamics/space/space.h"
 
 #define SILHOUETTES_WELD 0.0005f
@@ -76,6 +77,8 @@ namespace play {
 	bool silhouettes_counts ( const world::world& in, world::entity one, uint32_t layers, bool meshes, uint8_t* collider );
 
 	void silhouettes_solid ( const world::world& in, world::entity one, const uint8_t* collider, const flat_view& view, physics::space& scratch, flat_shapes& out );
+
+	void silhouettes_form ( const world::world& in, world::entity one, const world::placed_transform& placed, const physics::shape& form, const flat_view& view, const physics::space& scratch, flat_shapes& out );
 
 	void silhouettes_polygon ( const stock::list < stock::vector2 >& projected, flat_outline made, flat_shapes& out );
 

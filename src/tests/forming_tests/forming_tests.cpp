@@ -217,6 +217,38 @@ void tests::forming_falling_models_use_their_hull ( check& report ) {
 
 }
 
+void tests::forming_falling_pieces_keep_their_notch ( check& report ) {
+
+	forming_bench bench;
+	play::forming_form form;
+
+	if ( !report.expect ( forming_bench_start ( bench ), "a folder with a step model is made" ) )
+		return;
+
+	world::world& game = bench.bodies.game;
+	world::entity step = forming_solid ( bench, 0.0, lathe::COLLIDER_PIECES, "step.obj" );
+
+	bodies_size ( game, bodies_solid ( game, 0.0, -1.5, 0.0, lathe::COLLIDER_BOX, false ), 20.0f, 1.0f, 20.0f );
+	forming_move_kind ( game, step, lathe::BODY_DYNAMIC, 0.0f );
+	forming_near ( report, forming_drop ( game, 1.5, nullptr ), 1.0f, 1.0e-3f, "a step in pieces is a meter high where it steps down" );
+	forming_near ( report, forming_drop ( game, 0.5, nullptr ), 2.0f, 1.0e-3f, "and two meters where it does not" );
+
+	world::entity ball = bodies_solid ( game, 1.5, 1.6, 0.0, lathe::COLLIDER_SPHERE, true );
+	lathe::collider_3d round;
+
+	round.shape = lathe::COLLIDER_SPHERE;
+	round.radius = 0.4f;
+	stock::bytes_copy ( world::world_write ( game, ball, game.types.collider_3d ), &round, sizeof ( round ) );
+	bodies_run ( bench.bodies, 180 );
+	forming_near ( report, static_cast < float > ( bodies_where ( game, step ).y ), -1.0f, 0.01f, "it falls a meter and lies on the floor" );
+	forming_near ( report, static_cast < float > ( bodies_where ( game, ball ).y ), 0.4f, 0.02f, "with a ball of 0.4 m lying in its notch" );
+
+	report.expect ( play::forming_find ( "step.obj", { -3.0f, 1.0f, 0.5f }, { play::forming_kind::PIECES, { } }, form ), "a mirrored and stretched step is split as well" );
+	report.same ( form.solids.count ( ), 2, "in the same two pieces" );
+	forming_near ( report, form.solids [ 0 ].volume + form.solids [ 1 ].volume, 9.0f, 1.0e-3f, "of six cubic meters times one and a half" );
+
+}
+
 void tests::forming_changed_files_and_paths_are_followed ( check& report ) {
 
 	forming_bench bench;
@@ -333,6 +365,14 @@ void tests::forming_editor_fits_models ( check& report ) {
 	if ( report.expect ( loose.fine, loose.message.get ( ) ) )
 		report.same ( shape_of ( step.get ( ) ), lathe::COLLIDER_WRAP, "and a moving one the hull around it" );
 
+	workshop::action_result split = run ( stock::writer ( ).add ( "body_add kind=dynamic pieces=true id=" ).add ( step ).get ( ) );
+
+	if ( report.expect ( split.fine, split.message.get ( ) ) )
+		report.same ( shape_of ( step.get ( ) ), lathe::COLLIDER_PIECES, "or its pieces when asked" );
+
+	stock::text cube = run ( "entity_create_3d kind=cube" ).value;
+
+	report.expect ( !run ( stock::writer ( ).add ( "body_add pieces=true id=" ).add ( cube ).get ( ) ).fine, "a cube without a model has no pieces" );
 	run ( stock::writer ( ).add ( "field_set id=" ).add ( step ).add ( " field=model_3d.path values=\"\\\"missing.obj\\\"\"" ).get ( ) );
 
 	workshop::action_result lost = run ( stock::writer ( ).add ( "body_add kind=static id=" ).add ( step ).get ( ) );
@@ -371,6 +411,7 @@ void tests::forming_tests ( suite& into ) {
 	into.add ( "forming_scales_and_mirrors_the_triangles", forming_scales_and_mirrors_the_triangles );
 	into.add ( "forming_balls_rest_in_the_notch_and_ride_it", forming_balls_rest_in_the_notch_and_ride_it );
 	into.add ( "forming_falling_models_use_their_hull", forming_falling_models_use_their_hull );
+	into.add ( "forming_falling_pieces_keep_their_notch", forming_falling_pieces_keep_their_notch );
 	into.add ( "forming_changed_files_and_paths_are_followed", forming_changed_files_and_paths_are_followed );
 	into.add ( "forming_outlines_only_real_edges", forming_outlines_only_real_edges );
 	into.add ( "forming_reaches_navigation_and_flat_views", forming_reaches_navigation_and_flat_views );

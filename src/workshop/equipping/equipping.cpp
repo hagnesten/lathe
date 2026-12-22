@@ -29,9 +29,10 @@ void workshop::equipping_register ( action_registry& registry ) {
 	made.arguments.clear ( );
 	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity to give a body, as @id", true, nullptr ) );
 	made.arguments.push ( kind_of_body );
+	made.arguments.push ( actions_argument ( "pieces", argument_kind::TRUTH, "true splits its model into convex pieces, so hollows stay open while it moves", false, "false" ) );
 	made.name = stock::text ( "body_add" );
 	made.title = stock::text ( "Add physics body" );
-	made.description = stock::text ( "Gives an entity a rigid body and a collider fitted to what it shows: a box for a cube, a ball for a sphere, a cylinder, cone or capsule for those, a flat cylinder for a torus, a thin box for a card, a thin static box for a plane, a model's own triangles when it is static and a hull around it when it moves, and a box or a circle for a 2D shape. A part gets only the collider, which moves with the body above it. It is one step." );
+	made.description = stock::text ( "Gives an entity a rigid body and a collider fitted to what it shows: a box for a cube, a ball for a sphere, a cylinder, cone or capsule for those, a flat cylinder for a torus, a thin box for a card, a thin static box for a plane, a model's own triangles when it is static and a hull around it when it moves, or convex pieces of it when asked, and a box or a circle for a 2D shape. A part gets only the collider, which moves with the body above it. It is one step." );
 	made.menu = stock::text ( "Entity/Physics body" );
 	made.keywords = stock::text ( "physics rigid body collider collision gravity fall dynamic static kinematic part compound" );
 	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
@@ -145,6 +146,8 @@ bool workshop::equipping_body ( action_context& at, const action_values& given, 
 	world::entity one = journal_entity ( *at.doc, id );
 	const char* kinds [ EQUIPPING_BODY_KINDS ] = { "dynamic", "kinematic", "static", "part" };
 	const char* asked = given.get ( "kind" );
+	const char* split = given.get ( "pieces" );
+	bool pieces = split && stock::equal ( split, "true" );
 	int32_t kind = 0;
 
 	if ( !one.valid ( ) ) {
@@ -162,11 +165,11 @@ bool workshop::equipping_body ( action_context& at, const action_values& given, 
 	bool flat = ( in.types.shape_2d >= 0 && world::world_has ( in, one, in.types.shape_2d ) ) || ( in.types.position_2d >= 0 && world::world_has ( in, one, in.types.position_2d ) );
 
 	if ( kind == EQUIPPING_BODY_PART )
-		return equipping_part ( at, id, flat, out );
+		return equipping_part ( at, id, flat, pieces, out );
 
 	const char* named = "";
 
-	if ( !equipping_collider ( at, id, flat, kind == lathe::BODY_STATIC, named, out ) )
+	if ( !equipping_collider ( at, id, flat, kind == lathe::BODY_STATIC, pieces, named, out ) )
 		return false;
 
 	if ( stock::equal ( named, EQUIPPING_THIN_BOX ) )
@@ -186,7 +189,7 @@ bool workshop::equipping_body ( action_context& at, const action_values& given, 
 
 }
 
-bool workshop::equipping_part ( action_context& at, uint64_t id, bool flat, action_result& out ) {
+bool workshop::equipping_part ( action_context& at, uint64_t id, bool flat, bool pieces, action_result& out ) {
 
 	const world::world& in = *at.doc->in;
 	world::entity one = journal_entity ( *at.doc, id );
@@ -208,7 +211,7 @@ bool workshop::equipping_part ( action_context& at, uint64_t id, bool flat, acti
 
 	stock::bytes_copy ( &kind, world::world_read ( in, above, rigid ), 4 );
 
-	if ( !equipping_collider ( at, id, flat, kind != lathe::BODY_DYNAMIC, named, out ) || !journal_set ( *at.doc, id, flat ? "collider_2d.part" : "collider_3d.part", "true" ) )
+	if ( !equipping_collider ( at, id, flat, kind != lathe::BODY_DYNAMIC, pieces, named, out ) || !journal_set ( *at.doc, id, flat ? "collider_2d.part" : "collider_3d.part", "true" ) )
 		return false;
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
@@ -218,11 +221,19 @@ bool workshop::equipping_part ( action_context& at, uint64_t id, bool flat, acti
 
 }
 
-bool workshop::equipping_collider ( action_context& at, uint64_t id, bool flat, bool still, const char*& named, action_result& out ) {
+bool workshop::equipping_collider ( action_context& at, uint64_t id, bool flat, bool still, bool pieces, const char*& named, action_result& out ) {
 
 	const world::world& in = *at.doc->in;
 	world::entity one = journal_entity ( *at.doc, id );
 	uint32_t look = 0;
+
+	if ( pieces && ( flat || !equipping_model_of ( in, one ) [ 0 ] ) ) {
+
+		out.message = stock::text ( "it shows no model to split into pieces" );
+
+		return false;
+
+	}
 
 	if ( flat ) {
 
@@ -238,8 +249,12 @@ bool workshop::equipping_collider ( action_context& at, uint64_t id, bool flat, 
 	if ( equipping_model_of ( in, one ) [ 0 ] ) {
 
 		play::forming_form form;
+		play::forming_want want;
 
-		if ( !play::forming_find ( equipping_model_of ( in, one ), { 1.0f, 1.0f, 1.0f }, !still, form ) ) {
+		if ( !still || pieces )
+			want.kind = pieces ? play::forming_kind::PIECES : play::forming_kind::WRAP;
+
+		if ( !play::forming_find ( equipping_model_of ( in, one ), { 1.0f, 1.0f, 1.0f }, want, form ) ) {
 
 			out.message = form.problem;
 
@@ -247,9 +262,13 @@ bool workshop::equipping_collider ( action_context& at, uint64_t id, bool flat, 
 
 		}
 
-		named = still ? "collider of its model's triangles" : "hull around its model as the collider";
+		const char* names [ 3 ] = { "collider of its model's triangles", "hull around its model as the collider", "collider of pieces of its model" };
+		const char* shapes [ 3 ] = { "5", "6", "7" };
+		int32_t kind = static_cast < int32_t > ( want.kind );
 
-		return journal_set ( *at.doc, id, "collider_3d.shape", still ? "5" : "6" );
+		named = names [ kind ];
+
+		return journal_set ( *at.doc, id, "collider_3d.shape", shapes [ kind ] );
 
 	}
 
@@ -415,7 +434,7 @@ bool workshop::equipping_zone ( action_context& at, const action_values& given, 
 
 		const char* named = "";
 
-		fine = equipping_collider ( at, id, flat, false, named, out );
+		fine = equipping_collider ( at, id, flat, false, false, named, out );
 
 	}
 
@@ -458,7 +477,7 @@ bool workshop::equipping_surface ( action_context& at, const action_values& give
 		if ( !journal_set ( *at.doc, id, "name.value", one_way ? "\"One-way ground\"" : "\"Conveyor\"" ) || !journal_set ( *at.doc, id, flat ? "position_2d.value" : "position.value", flat ? "0 0" : "0 0 0" ) || !journal_set ( *at.doc, id, flat ? "collider_2d.size" : "collider_3d.size", flat ? "4 0.25" : "4 0.25 2" ) )
 			return false;
 
-	} else if ( !world::world_has ( in, one, flat ? in.types.collider_2d : in.types.collider_3d ) && !world::world_has ( in, one, in.types.tile_map_2d ) && !equipping_collider ( at, id, flat, false, named, out ) ) {
+	} else if ( !world::world_has ( in, one, flat ? in.types.collider_2d : in.types.collider_3d ) && !world::world_has ( in, one, in.types.tile_map_2d ) && !equipping_collider ( at, id, flat, false, false, named, out ) ) {
 
 		return false;
 

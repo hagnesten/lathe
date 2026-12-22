@@ -7,6 +7,7 @@
 #include "world/schedule/schedule.h"
 #include "world/links/transforms/transforms.h"
 #include "physics/dynamics/space/space.h"
+#include "play/forming/forming.h"
 #include "sdk/lathe/lathe.h"
 
 #define BODIES_SYSTEM "lathe_physics"
@@ -38,11 +39,11 @@ namespace play {
 
 	void bodies_gather ( world::world& in, int32_t body_type, int32_t collider_type, stock::list < world::entity >& out );
 
-	bool bodies_shape_of ( const world::world& in, world::entity one, stock::vector3 scale, physics::space& into, physics::shape& out );
+	bool bodies_solids ( const world::world& in, world::entity one, stock::vector3 scale, physics::space& into, stock::list < physics::shape >& out );
 
 	const char* bodies_model_of ( const world::world& in, world::entity one, const lathe::collider_3d& collider );
 
-	bool bodies_wrapped ( const world::world& in, world::entity one, const lathe::collider_3d& collider );
+	forming_want bodies_wanted ( const world::world& in, world::entity one, const lathe::collider_3d& collider );
 
 	uint64_t bodies_model_hash ( const world::world& in, world::entity one );
 
@@ -79,6 +80,8 @@ namespace play {
 	void bodies_post ( world::world& in, const physics::space& from, const stock::list < world::entity >& owners, bool flat );
 
 	bool bodies_shape_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
+
+	void bodies_form_lines ( const physics::space& scratch, const physics::shape& form, const physics::pose& body, stock::vector3d origin, stock::list < stock::vector3d >& out );
 
 	bool bodies_collider_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
 

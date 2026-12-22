@@ -177,13 +177,20 @@ bool play::silhouettes_counts ( const world::world& in, world::entity one, uint3
 void play::silhouettes_solid ( const world::world& in, world::entity one, const uint8_t* collider, const flat_view& view, physics::space& scratch, flat_shapes& out ) {
 
 	world::placed_transform placed = world::transforms_world ( in, one );
-	physics::shape form;
+	stock::list < physics::shape > forms;
+	physics::shape made;
 
-	bool solid = in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ? bodies_shape_of ( in, one, placed.scale, scratch, form ) : bodies_shape_3d ( collider, placed.scale, scratch, form );
+	if ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) )
+		bodies_shapes ( in, one, placed.scale, false, scratch, forms );
+	else if ( bodies_shape_3d ( collider, placed.scale, scratch, made ) )
+		forms.push ( made );
 
-	if ( !solid )
-		return;
+	for ( const physics::shape& form : forms )
+		silhouettes_form ( in, one, placed, form, view, scratch, out );
 
+}
+
+void play::silhouettes_form ( const world::world& in, world::entity one, const world::placed_transform& placed, const physics::shape& form, const flat_view& view, const physics::space& scratch, flat_shapes& out ) {
 	flat_outline made;
 	stock::quaternion turn = stock::normalize ( placed.rotation );
 	stock::vector3 middle = form.offset.position;

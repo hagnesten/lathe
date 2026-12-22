@@ -16,9 +16,9 @@ namespace workshop {
 
 	const char* equipping_model_of ( const world::world& in, world::entity one );
 
-	bool equipping_part ( action_context& at, uint64_t id, bool flat, action_result& out );
+	bool equipping_part ( action_context& at, uint64_t id, bool flat, bool pieces, action_result& out );
 
-	bool equipping_collider ( action_context& at, uint64_t id, bool flat, bool still, const char*& named, action_result& out );
+	bool equipping_collider ( action_context& at, uint64_t id, bool flat, bool still, bool pieces, const char*& named, action_result& out );
 
 	bool equipping_walker ( action_context& at, const action_values& given, action_result& out );
 
