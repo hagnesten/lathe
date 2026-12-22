@@ -7,6 +7,9 @@
 #include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/statics/statics.h"
+#include "code/compile/front/system_layout/images/images.h"
+#include "code/compile/front/system_layout/structors/structors.h"
+#include "code/compile/front/system_layout/thunks/thunks.h"
 #include "code/compile/front/exceptions/support/support.h"
 #include "code/compile/front/exceptions/thrown/thrown.h"
 
@@ -83,7 +86,9 @@ bool code::translate_run ( translation& t ) {
 	scopes_start ( t );
 	t.current = ENTITIES_GLOBAL_SCOPE;
 	declarations_unit ( t );
+	images_finish ( t );
 	translate_drain ( t );
+	member_pointers_settle ( t );
 	t.module.directives = t.source.directives.take ( );
 
 	return t.report->errors == before && !t.stopped;
@@ -92,17 +97,32 @@ bool code::translate_run ( translation& t ) {
 
 void code::translate_function ( translation& t, int32_t index ) {
 
+	bool linux = t.module.system == os::system_kind::LINUX;
+
 	switch ( t.functions [ index ].made ) {
 
-		case function_made::DELETING: dynamic_emit_deleting ( t, index ); break;
+		case function_made::DELETING: linux ? structors_emit ( t, index ) : dynamic_emit_deleting ( t, index ); break;
+		case function_made::BUILD_WHOLE:
+		case function_made::BUILD_PART:
+		case function_made::DESTROY_WHOLE: structors_emit ( t, index ); break;
 		case function_made::STATIC_DESTROY: statics_emit_destroyer ( t, index ); break;
 		case function_made::THROWN_COPY:
 		case function_made::THROWN_DESTROY: thrown_emit ( t, index ); break;
 		case function_made::GLOBAL_START: statics_emit_starter ( t, index ); break;
 		case function_made::CLOSURE_ENTRY: closures_emit_entry ( t, index ); break;
-		case function_made::THUNK: dynamic_forward ( t, index ); break;
+		case function_made::THUNK: linux ? thunks_emit ( t, index ) : dynamic_forward ( t, index ); break;
 		case function_made::VIRTUAL_ENTRY: member_pointers_emit_entry ( t, index ); break;
-		default: return statements_function ( t, index );
+		default:
+
+			if ( linux ) {
+
+				images_keep ( t, index );
+				structors_beside ( t, index );
+				thunks_beside ( t, index );
+
+			}
+
+			return statements_function ( t, index );
 
 	}
 

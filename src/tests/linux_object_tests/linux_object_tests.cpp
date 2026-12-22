@@ -4,6 +4,7 @@
 #include "code/build/tools/tools.h"
 #include "code/compile/command/command.h"
 #include "code/compile/link/elf_object/elf_object.h"
+#include "code/compile/runtime/runtime.h"
 #include "os/files/files/files.h"
 #include "os/process/spawn/spawn.h"
 #include "stock/memory/bytes/bytes.h"
@@ -51,12 +52,16 @@ void tests::linux_objects_link_to_the_same_program ( check& report ) {
 	stock::list < code::coff_object > direct;
 	stock::list < code::coff_object > through;
 	stock::list < uint8_t > images [ 2 ];
+	code::coff_object runtime;
 	code::link_options options;
 	code::problems problems;
 
 	options.system = os::system_kind::LINUX;
 	options.kind = code::link_kind::EXECUTABLE;
 	options.entry = stock::text ( "_start" );
+
+	if ( !report.expect ( code::runtime_make ( options, runtime, problems ), link_problems_text ( problems ).get ( ) ) )
+		return;
 
 	for ( const char* one : letters ) {
 

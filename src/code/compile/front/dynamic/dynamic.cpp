@@ -4,6 +4,7 @@
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/system_layout/tables/tables.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/calls/calls.h"
@@ -137,6 +138,9 @@ int64_t code::dynamic_cookie ( translation& t, int32_t type ) {
 }
 
 bool code::dynamic_abstract ( const translation& t, int32_t record_index ) {
+
+	if ( t.module.system == os::system_kind::LINUX )
+		return t.records [ record_index ].abstract;
 
 	for ( int32_t one : t.records [ record_index ].slots )
 		if ( t.functions [ one ].flags & FUNCTION_PURE )
@@ -1049,6 +1053,18 @@ int32_t code::dynamic_call_deleting ( translation& t, int32_t address, int32_t r
 
 	int32_t moved = calls_table_address ( t, address, record_index, table );
 	int32_t pointer = lower_load ( t, ir_type::I64, moved );
+
+	if ( t.module.system == os::system_kind::LINUX ) {
+
+		bool frees = ( flags & DYNAMIC_DELETE_MEMORY ) != 0;
+		int32_t whole = frees ? address : lower_add ( t, ir_op::ADD, ir_type::I64, address, lower_load ( t, ir_type::I64, lower_offset ( t, pointer, -TABLES_BEFORE * TABLES_ENTRY ) ) );
+
+		lower_call ( t, ir_type::NONE, lower_load ( t, ir_type::I64, lower_offset ( t, pointer, static_cast < int64_t > ( slot + ( frees ? 1 : 0 ) ) * TABLES_ENTRY ) ), -1, &address, 1 );
+
+		return whole;
+
+	}
+
 	int32_t target = lower_load ( t, ir_type::I64, lower_offset ( t, pointer, static_cast < int64_t > ( slot ) * 8 ) );
 	int32_t values [ 2 ] = { moved, lower_constant ( t, ir_type::I32, flags ) };
 
@@ -1216,7 +1232,7 @@ void code::dynamic_forward ( translation& t, int32_t function_index ) {
 	else
 		self = lower_offset ( t, self, -made.adjust );
 
-	lower_return ( t, calls_forward ( t, callee, callee < 0 ? calls_symbol ( t, made.target ) : -1, self, t.emissions [ t.emit ].sret ) );
+	lower_return ( t, calls_forward ( t, callee, callee < 0 ? calls_symbol ( t, made.target ) : -1, self, -1, t.emissions [ t.emit ].sret ) );
 	statements_end ( t );
 	t.emit = previous;
 	templates_restore ( t, before );

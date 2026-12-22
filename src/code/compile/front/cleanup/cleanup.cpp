@@ -1,5 +1,6 @@
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/system_layout/shared/shared.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/dynamic/dynamic.h"
@@ -67,9 +68,17 @@ void code::cleanup_fields ( translation& t, int32_t address, int32_t record_inde
 
 	}
 
-	for ( int32_t i = owner.bases.count ( ) - 1; i >= 0; i-- )
-		if ( !owner.base_virtual [ i ] && cleanup_needed ( t, t.records [ owner.bases [ i ] ].type ) )
-			cleanup_destroy_part ( t, lower_offset ( t, address, owner.base_offsets [ i ] ), t.records [ owner.bases [ i ] ].type, place );
+	for ( int32_t i = owner.bases.count ( ) - 1; i >= 0; i-- ) {
+
+		if ( owner.base_virtual [ i ] || !cleanup_needed ( t, t.records [ owner.bases [ i ] ].type ) )
+			continue;
+
+		shared_tables before = shared_enter ( t, record_index, owner.bases [ i ], address, owner.base_offsets [ i ] );
+
+		cleanup_destroy_part ( t, lower_offset ( t, address, owner.base_offsets [ i ] ), t.records [ owner.bases [ i ] ].type, place );
+		shared_leave ( t, before );
+
+	}
 
 }
 
@@ -133,11 +142,14 @@ void code::cleanup_destroy_as ( translation& t, int32_t address, int32_t type, b
 
 	int32_t destructor = t.records [ one.entity ].user_destructor ? cleanup_destructor ( t, one.entity ) : -1;
 
-	if ( destructor >= 0 && ( t.functions [ destructor ].flags & FUNCTION_DEFAULTED ) == 0 ) {
+	bool written = destructor >= 0 && ( t.functions [ destructor ].flags & FUNCTION_DEFAULTED ) == 0;
+
+	if ( written ) {
 
 		stock::list < operand > none;
 
 		t.direct = true;
+		t.part_next = part;
 		calls_function ( t, destructor, address, plain, none, place );
 
 	} else {
@@ -146,15 +158,27 @@ void code::cleanup_destroy_as ( translation& t, int32_t address, int32_t type, b
 
 	}
 
-	if ( part )
-		return;
+	if ( !part && !( written && t.module.system == os::system_kind::LINUX ) )
+		cleanup_vbases ( t, address, one.entity, place );
 
-	const stock::list < int32_t > vbases = t.records [ one.entity ].vbases;
-	const stock::list < int64_t > offsets = t.records [ one.entity ].vbase_offsets;
+}
 
-	for ( int32_t i = vbases.count ( ) - 1; i >= 0; i-- )
-		if ( cleanup_needed ( t, t.records [ vbases [ i ] ].type ) )
-			cleanup_destroy_part ( t, lower_offset ( t, address, offsets [ i ] ), t.records [ vbases [ i ] ].type, place );
+void code::cleanup_vbases ( translation& t, int32_t address, int32_t record_index, int32_t place ) {
+
+	const stock::list < int32_t > vbases = t.records [ record_index ].vbases;
+	const stock::list < int64_t > offsets = t.records [ record_index ].vbase_offsets;
+
+	for ( int32_t i = vbases.count ( ) - 1; i >= 0; i-- ) {
+
+		if ( !cleanup_needed ( t, t.records [ vbases [ i ] ].type ) )
+			continue;
+
+		shared_tables before = shared_enter ( t, record_index, vbases [ i ], address, offsets [ i ] );
+
+		cleanup_destroy_part ( t, lower_offset ( t, address, offsets [ i ] ), t.records [ vbases [ i ] ].type, place );
+		shared_leave ( t, before );
+
+	}
 
 }
 
@@ -168,6 +192,7 @@ void code::cleanup_push_part ( translation& t, int32_t address, int32_t type ) {
 	made.address = address;
 	made.type = type;
 	made.scope = t.current;
+	made.shared = t.emissions [ t.emit ].shared;
 	made.part = true;
 
 }
@@ -201,6 +226,7 @@ void code::cleanup_hold ( translation& t, int32_t address, int32_t type, bool pa
 	made.address = address;
 	made.type = type;
 	made.scope = t.current;
+	made.shared = t.emissions [ t.emit ].shared;
 	made.part = part;
 	made.flag = flag;
 	made.only_thrown = true;
@@ -302,7 +328,6 @@ bool code::cleanup_release ( translation& t, int32_t address ) {
 
 }
 
-
 int32_t code::cleanup_mark ( const translation& t ) {
 
 	return t.emit >= 0 ? t.emissions [ t.emit ].temporaries.count ( ) : 0;
@@ -325,10 +350,21 @@ void code::cleanup_run ( translation& t, const cleanup_entry& one, int32_t landi
 
 	switch ( one.kind ) {
 
-		case cleanup_kind::OBJECT: cleanup_destroy_as ( t, one.address, one.type, one.part, place ); break;
+		case cleanup_kind::OBJECT: {
+
+			const shared_tables before = t.emissions [ t.emit ].shared;
+
+			t.emissions [ t.emit ].shared = one.shared;
+			cleanup_destroy_as ( t, one.address, one.type, one.part, place );
+			t.emissions [ t.emit ].shared = before;
+
+			break;
+
+		}
+
 		case cleanup_kind::ELEMENTS: dynamic_destroy_each ( t, one.address, one.type, lower_load ( t, ir_type::I64, one.extra ), place ); break;
 		case cleanup_kind::MEMORY: dynamic_give_back ( t, t.emissions [ t.emit ].releases [ one.extra ], place ); break;
-		case cleanup_kind::GUARD: lower_store ( t, one.address, lower_constant ( t, ir_type::I32, STATICS_UNSTARTED ) ); break;
+		case cleanup_kind::GUARD: statics_let_guard ( t, one.address ); break;
 		case cleanup_kind::CAUGHT: support_call ( t, SUPPORT_CATCH_END, one.address, landing >= 0 ? landing : lower_constant ( t, ir_type::I64, 0 ) ); break;
 
 	}

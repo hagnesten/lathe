@@ -8,6 +8,10 @@
 #define STATICS_STARTING 1
 #define STATICS_DONE 2
 #define STATICS_START_SECTION ".CRT$XCU"
+#define STATICS_GUARD_TAKE "__cxa_guard_acquire"
+#define STATICS_GUARD_DONE "__cxa_guard_release"
+#define STATICS_GUARD_DROP "__cxa_guard_abort"
+#define STATICS_GUARD_SIZE 8
 #define STATICS_TLS_INDEX "_tls_index"
 #define STATICS_TLS_USED "_tls_used"
 #define STATICS_TLS_OWN_INDEX "__lathe_tls_index"
@@ -38,6 +42,14 @@ namespace code {
 	int32_t statics_data ( translation& t, const stock::writer& name, int64_t size, int32_t align, int32_t owner );
 
 	bool statics_constant ( translation& t, int32_t symbol, int32_t type, int32_t place );
+
+	void statics_guard_name ( const translation& t, int32_t symbol, stock::writer& out );
+
+	int32_t statics_guard ( translation& t, int32_t symbol, int32_t owner );
+
+	void statics_let_guard ( translation& t, int32_t guard );
+
+	void statics_guarded_called ( translation& t, int32_t variable_index, int32_t symbol, int32_t type, bool has_initializer, int32_t place );
 
 	void statics_guarded ( translation& t, int32_t variable_index, int32_t symbol, int32_t type, bool has_initializer, int32_t place );
 

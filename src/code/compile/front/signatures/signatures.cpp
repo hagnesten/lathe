@@ -335,7 +335,7 @@ void code::signatures_member ( const translation& t, int32_t type, int64_t value
 	int32_t record_index = types_at ( t.types, types_at ( t.types, type ).entity ).entity;
 	int32_t wanted = types_at ( t.types, type ).base;
 	int64_t start = member_pointers_shape ( t, type ) == member_shape::SHARED ? member_pointers_table_start ( t, record_index ) : 0;
-	int64_t offset = start == 0 ? value : member_pointers_adjust ( value ) + start;
+	int64_t offset = start == 0 ? value : member_pointers_adjust ( t, value ) + start;
 
 	for ( int32_t index : t.records [ record_index ].fields ) {
 

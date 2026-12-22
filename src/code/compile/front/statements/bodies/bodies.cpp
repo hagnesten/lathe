@@ -25,6 +25,8 @@
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/system_layout/shared/shared.h"
+#include "code/compile/front/system_layout/structors/structors.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
 
@@ -82,6 +84,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 	bool linux = t.module.system == os::system_kind::LINUX;
 	bool hidden = calls_has_vbases ( t, function_index );
+	bool tables = structors_takes_tables ( t, function_index );
 
 	if ( memory && linux )
 		t.emissions [ index ].sret = passing_take ( t, passed_shape ( ), true );
@@ -94,6 +97,9 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 		t.emissions [ index ].this_type = types_pointer ( t.types, types_qualified ( t.types, record_type, scopes_object_qualifiers ( one.flags ) & ( TYPES_CONST | TYPES_VOLATILE ) ) );
 
 	}
+
+	if ( tables )
+		t.emissions [ index ].given_tables = passing_take ( t, passed_shape ( ), true );
 
 	if ( member && t.module.in_memory ) {
 
@@ -303,6 +309,8 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 
 	}
 
+	structors_begin ( t, function_index );
+
 	int32_t attempt = ( t.functions [ function_index ].flags & FUNCTION_TRY ) ? tries_open ( t, t.functions [ function_index ].body_first ) : -1;
 
 	if ( t.functions [ function_index ].flags & FUNCTION_CONSTRUCTOR )
@@ -315,9 +323,17 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 
 		calls_store_vfptr ( t, self, owner.type );
 
-		for ( int32_t b = 0; b < owner.bases.count ( ); b++ )
-			if ( !owner.base_virtual [ b ] )
-				cleanup_push_part ( t, lower_offset ( t, self, owner.base_offsets [ b ] ), t.records [ owner.bases [ b ] ].type );
+		for ( int32_t b = 0; b < owner.bases.count ( ); b++ ) {
+
+			if ( owner.base_virtual [ b ] )
+				continue;
+
+			shared_tables before = shared_enter ( t, t.functions [ function_index ].record, owner.bases [ b ], self, owner.base_offsets [ b ] );
+
+			cleanup_push_part ( t, lower_offset ( t, self, owner.base_offsets [ b ] ), t.records [ owner.bases [ b ] ].type );
+			shared_leave ( t, before );
+
+		}
 
 		for ( int32_t index : owner.fields )
 			cleanup_push ( t, lower_offset ( t, self, t.fields [ index ].offset ), t.fields [ index ].type );

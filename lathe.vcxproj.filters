@@ -523,6 +523,30 @@
     <Filter Include="src\code\compile\front\supplied">
       <UniqueIdentifier>{EA3F0913-33AF-C6B8-20FA-B9B828F7CA00}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\system_layout">
+      <UniqueIdentifier>{2078151C-05CA-663F-99CE-77A6EB7941C9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\system_layout\images">
+      <UniqueIdentifier>{2558D594-4D1B-E715-8D1A-7D243DB8B42F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\system_layout\overriding">
+      <UniqueIdentifier>{196E4444-11CD-6EFD-F00D-F0433DE1569B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\system_layout\placing">
+      <UniqueIdentifier>{7A12EA83-7E0C-065B-5100-CE707293795B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\system_layout\shared">
+      <UniqueIdentifier>{5E5732BF-EC31-0D27-5B6B-510E73B11C6F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\system_layout\structors">
+      <UniqueIdentifier>{EDB766F5-F44F-5EBD-53D5-1FC0CE4370C8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\system_layout\tables">
+      <UniqueIdentifier>{90743403-BA04-CD9A-FA6D-63BBF3BE1C41}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\system_layout\thunks">
+      <UniqueIdentifier>{B7CFB5C9-4547-4931-3D26-497299EA3827}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\system_names">
       <UniqueIdentifier>{824026B9-98BE-5C96-671F-386473B90EC4}</UniqueIdentifier>
     </Filter>
@@ -540,6 +564,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\system_names\tree">
       <UniqueIdentifier>{8BE27285-1C95-5158-5FB3-EAF4C0517365}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\system_rtti">
+      <UniqueIdentifier>{920904AB-9915-DC21-A90D-D32C84F3C9D2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\templates">
       <UniqueIdentifier>{AB522B9A-3C21-3BF5-C0E3-3478D16A82A7}</UniqueIdentifier>
@@ -651,6 +678,9 @@
     </Filter>
     <Filter Include="src\code\compile\middle\wide">
       <UniqueIdentifier>{B61056F9-986C-5A4A-49F6-3A5E22534055}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\runtime">
+      <UniqueIdentifier>{ADAB082A-B029-824F-B37B-626B14EC64D4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\start">
       <UniqueIdentifier>{A9AA05E1-E4B6-8C64-EA4E-4F763F965335}</UniqueIdentifier>
@@ -4072,6 +4102,9 @@
     <Filter Include="src\tests\swaying_tests">
       <UniqueIdentifier>{BDA7C563-5500-EDB8-B1D2-4FE80379C6B3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\system_layout_tests">
+      <UniqueIdentifier>{D8123FD6-FBEF-5AF3-3AAB-4FD7259184D1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\system_names_tests">
       <UniqueIdentifier>{E3F02778-CDDF-B541-201F-D11DC118BBE9}</UniqueIdentifier>
     </Filter>
@@ -5430,6 +5463,27 @@
     <ClCompile Include="src\code\compile\front\supplied\supplied.cpp">
       <Filter>src\code\compile\front\supplied</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\system_layout\images\images.cpp">
+      <Filter>src\code\compile\front\system_layout\images</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\system_layout\overriding\overriding.cpp">
+      <Filter>src\code\compile\front\system_layout\overriding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\system_layout\placing\placing.cpp">
+      <Filter>src\code\compile\front\system_layout\placing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\system_layout\shared\shared.cpp">
+      <Filter>src\code\compile\front\system_layout\shared</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\system_layout\structors\structors.cpp">
+      <Filter>src\code\compile\front\system_layout\structors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\system_layout\tables\tables.cpp">
+      <Filter>src\code\compile\front\system_layout\tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\system_layout\thunks\thunks.cpp">
+      <Filter>src\code\compile\front\system_layout\thunks</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\system_names\entities\entities.cpp">
       <Filter>src\code\compile\front\system_names\entities</Filter>
     </ClCompile>
@@ -5444,6 +5498,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\system_names\tree\tree.cpp">
       <Filter>src\code\compile\front\system_names\tree</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\system_rtti\system_rtti.cpp">
+      <Filter>src\code\compile\front\system_rtti</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\templates\templates.cpp">
       <Filter>src\code\compile\front\templates</Filter>
@@ -5543,6 +5600,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\wide\wide.cpp">
       <Filter>src\code\compile\middle\wide</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\runtime\runtime.cpp">
+      <Filter>src\code\compile\runtime</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\start\start.cpp">
       <Filter>src\code\compile\start</Filter>
@@ -8520,6 +8580,9 @@
     <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp">
       <Filter>src\tests\swaying_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\system_layout_tests\system_layout_tests.cpp">
+      <Filter>src\tests\system_layout_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\system_names_tests\system_names_tests.cpp">
       <Filter>src\tests\system_names_tests</Filter>
     </ClCompile>
@@ -9806,6 +9869,27 @@
     <ClInclude Include="src\code\compile\front\supplied\supplied.h">
       <Filter>src\code\compile\front\supplied</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\system_layout\images\images.h">
+      <Filter>src\code\compile\front\system_layout\images</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\system_layout\overriding\overriding.h">
+      <Filter>src\code\compile\front\system_layout\overriding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\system_layout\placing\placing.h">
+      <Filter>src\code\compile\front\system_layout\placing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\system_layout\shared\shared.h">
+      <Filter>src\code\compile\front\system_layout\shared</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\system_layout\structors\structors.h">
+      <Filter>src\code\compile\front\system_layout\structors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\system_layout\tables\tables.h">
+      <Filter>src\code\compile\front\system_layout\tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\system_layout\thunks\thunks.h">
+      <Filter>src\code\compile\front\system_layout\thunks</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\system_names\entities\entities.h">
       <Filter>src\code\compile\front\system_names\entities</Filter>
     </ClInclude>
@@ -9820,6 +9904,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\system_names\tree\tree.h">
       <Filter>src\code\compile\front\system_names\tree</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\system_rtti\system_rtti.h">
+      <Filter>src\code\compile\front\system_rtti</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\templates\templates.h">
       <Filter>src\code\compile\front\templates</Filter>
@@ -9922,6 +10009,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\wide\wide.h">
       <Filter>src\code\compile\middle\wide</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\runtime\runtime.h">
+      <Filter>src\code\compile\runtime</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\start\start.h">
       <Filter>src\code\compile\start</Filter>
@@ -13015,6 +13105,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\swaying_tests\swaying_tests.h">
       <Filter>src\tests\swaying_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\system_layout_tests\system_layout_tests.h">
+      <Filter>src\tests\system_layout_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\system_names_tests\system_names_tests.h">
       <Filter>src\tests\system_names_tests</Filter>

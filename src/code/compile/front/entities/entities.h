@@ -88,6 +88,9 @@ namespace code {
 
 		WRITTEN,
 		DELETING,
+		BUILD_WHOLE,
+		BUILD_PART,
+		DESTROY_WHOLE,
 		STATIC_DESTROY,
 		THROWN_COPY,
 		THROWN_DESTROY,
@@ -142,6 +145,7 @@ namespace code {
 
 		int32_t first = 0;
 		int32_t count = 0;
+		int32_t bytes = 0;
 
 	};
 
@@ -169,6 +173,32 @@ namespace code {
 
 	};
 
+	struct empty_part {
+
+		int32_t record = -1;
+		int64_t offset = 0;
+
+	};
+
+	struct table_place {
+
+		int64_t offset = 0;
+		int64_t point = 0;
+		int32_t vbase = -1;
+		int64_t inner = 0;
+		int32_t pointer = -1;
+
+	};
+
+	struct moved_call {
+
+		int64_t offset = 0;
+		int64_t from = 0;
+		int64_t back = 0;
+		int64_t back_from = 0;
+
+	};
+
 	struct field {
 
 		int32_t name = -1;
@@ -181,6 +211,7 @@ namespace code {
 		int32_t place = 0;
 		uint8_t access = ENTITIES_PUBLIC;
 		bool is_mutable = false;
+		bool overlaps = false;
 		bool is_bits = false;
 		bit_span bits;
 		int32_t holder = -1;
@@ -241,6 +272,8 @@ namespace code {
 		stock::list < int32_t > vbptr_classes;
 		stock::list < int32_t > vbptr_symbols;
 		stock::list < int32_t > slots;
+		stock::list < int32_t > virtuals;
+		stock::list < table_place > tables;
 		stock::list < int64_t > table_offsets;
 		stock::list < int32_t > table_vbases;
 		stock::list < int32_t > table_classes;
@@ -254,7 +287,15 @@ namespace code {
 		int64_t vbptr = ENTITIES_NO_VFPTR;
 		int32_t vbptr_base = -1;
 		int32_t primary = -1;
+		int32_t lead = -1;
+		bool lead_virtual = false;
+		bool abstract = false;
+		stock::list < empty_part > empties;
+		int32_t own_empties = 0;
+		int64_t data_size = 0;
 		int32_t vtable = -1;
+		int32_t pointer_table = -1;
+		int32_t destroying = -1;
 		int32_t deleting = -1;
 		int64_t size = 0;
 		int32_t align = 1;
@@ -339,6 +380,9 @@ namespace code {
 		uint8_t access = ENTITIES_PUBLIC;
 		int32_t target = -1;
 		int64_t adjust = 0;
+		moved_call move;
+		int32_t whole = -1;
+		int32_t part = -1;
 		int32_t this_table = -1;
 		stock::text section;
 		int32_t asked_by = -1;

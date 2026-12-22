@@ -3,6 +3,7 @@
 #include "tests/conformance_tests/conformance_tests.h"
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/back/generate/generate.h"
+#include "code/compile/runtime/runtime.h"
 #include "code/compile/units/units.h"
 #include "os/process/machine/machine.h"
 #include "os/threading/threads/threads.h"
@@ -203,7 +204,14 @@ bool tests::back_build ( const char* letters, back_program& out, check& report )
 	settings.system = os::system_now ( );
 	out.unit = stock::create < code::translation > ( );
 
-	bool translated = code::translate_text ( "test.cpp", letters, stock::length ( letters ), settings, *out.unit, problems );
+	stock::writer whole;
+
+	if ( settings.system == os::system_kind::LINUX )
+		whole.add ( code::runtime_linux );
+
+	whole.add ( "#line 1\n" ).add ( letters );
+
+	bool translated = code::translate_text ( "test.cpp", whole.get ( ), whole.size ( ), settings, *out.unit, problems );
 
 	if ( !translated ) {
 

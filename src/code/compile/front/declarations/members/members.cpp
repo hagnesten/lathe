@@ -85,6 +85,7 @@ void code::declarations_field ( translation& t, const specifiers& given, declara
 	made.access = t.records [ record_index ].access;
 	made.is_mutable = given.is_mutable;
 	made.is_bits = is_bits;
+	made.overlaps = ( marks.flags & READ_OVERLAPS ) != 0;
 	made.bits.count = width;
 	t.records [ record_index ].placed.push ( index );
 

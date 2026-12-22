@@ -103,6 +103,7 @@ namespace code {
 		stock::text start_name;
 		stock::text end_name;
 		const coff_object* start = nullptr;
+		const coff_object* runtime = nullptr;
 
 	};
 
@@ -279,6 +280,8 @@ namespace code {
 	bool link_starts_globals ( const link_state& s );
 
 	void link_choose_start ( link_state& s );
+
+	bool link_needs_runtime ( const link_state& s );
 
 	bool link_pull ( link_state& s );
 

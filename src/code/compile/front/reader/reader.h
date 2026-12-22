@@ -12,7 +12,8 @@
 #define READ_USED 0x80
 #define READ_ALLOCATOR 0x100
 #define READ_ANY_COPY 0x200
-#define READ_ATTRIBUTE_COUNT 9
+#define READ_OVERLAPS 0x400
+#define READ_ATTRIBUTE_COUNT 10
 #define READ_MOST_ALIGN 8192
 
 namespace code {

@@ -21,6 +21,9 @@ code::member_shape code::member_pointers_shape ( const translation& t, int32_t t
 
 	int32_t walk = types_at ( t.types, types_at ( t.types, type ).entity ).entity;
 
+	if ( t.module.system == os::system_kind::LINUX )
+		return member_shape::SEVERAL;
+
 	if ( walk < 0 || walk >= t.records.count ( ) || !( t.records [ walk ].complete || t.records [ walk ].defining ) )
 		return member_shape::UNKNOWN;
 
@@ -75,7 +78,7 @@ code::ir_type code::member_pointers_ir ( const translation& t, int32_t type ) {
 	if ( member_pointers_calls ( t, type ) )
 		return shape == member_shape::SINGLE ? ir_type::I64 : ir_type::I128;
 
-	return shape == member_shape::SHARED ? ir_type::I64 : ir_type::I32;
+	return shape == member_shape::SHARED ? ir_type::I64 : member_pointers_width ( t );
 
 }
 
@@ -96,28 +99,112 @@ int64_t code::member_pointers_table_start ( const translation& t, int32_t record
 
 }
 
-int64_t code::member_pointers_pack ( int64_t adjust, int64_t table ) {
+int64_t code::member_pointers_pack ( const translation& t, int64_t adjust, int64_t table ) {
+
+	if ( t.module.system == os::system_kind::LINUX )
+		return adjust;
 
 	return static_cast < int64_t > ( static_cast < uint64_t > ( static_cast < uint32_t > ( adjust ) ) | static_cast < uint64_t > ( table ) << 32 );
 
 }
 
-int64_t code::member_pointers_adjust ( int64_t packed ) {
+int64_t code::member_pointers_adjust ( const translation& t, int64_t packed ) {
 
-	return static_cast < int32_t > ( packed );
+	return t.module.system == os::system_kind::LINUX ? packed : static_cast < int32_t > ( packed );
 
 }
 
-int64_t code::member_pointers_table ( int64_t packed ) {
+int64_t code::member_pointers_table ( const translation& t, int64_t packed ) {
 
-	return packed >> 32;
+	return t.module.system == os::system_kind::LINUX ? 0 : packed >> 32;
+
+}
+
+code::ir_type code::member_pointers_width ( const translation& t ) {
+
+	return t.module.system == os::system_kind::LINUX ? ir_type::I64 : ir_type::I32;
+
+}
+
+int64_t code::member_pointers_entry_word ( const translation& t, int32_t symbol ) {
+
+	int32_t index = symbol < t.symbol_functions.count ( ) ? t.symbol_functions [ symbol ] : -1;
+
+	if ( t.module.system != os::system_kind::LINUX || index < 0 || t.functions [ index ].made != function_made::VIRTUAL_ENTRY )
+		return 0;
+
+	return t.functions [ index ].adjust + 1;
+
+}
+
+int32_t code::member_pointers_aimed ( const translation& t, int32_t record_index, int64_t adjust, int64_t slot ) {
+
+	const record& one = t.records [ record_index ];
+
+	if ( adjust == 0 && slot < one.slots.count ( ) )
+		return one.slots [ static_cast < int32_t > ( slot ) ];
+
+	for ( int32_t b = 0; b < one.bases.count ( ); b++ ) {
+
+		int32_t found = one.base_virtual [ b ] || one.base_offsets [ b ] > adjust ? -1 : member_pointers_aimed ( t, one.bases [ b ], adjust - one.base_offsets [ b ], slot );
+
+		if ( found >= 0 )
+			return found;
+
+	}
+
+	return -1;
+
+}
+
+void code::member_pointers_read ( translation& t, int32_t type, const uint8_t* bytes, int32_t symbol, int64_t& number, int32_t& global ) {
+
+	int64_t size = scopes_size ( t, type );
+	int64_t word = 0;
+
+	number = 0;
+	global = symbol;
+	stock::bytes_copy ( &number, size == 16 ? bytes + 8 : bytes, size == 16 ? 8 : size );
+
+	if ( size == 4 )
+		number = static_cast < int32_t > ( number );
+
+	if ( symbol >= 0 || size != 16 || t.module.system != os::system_kind::LINUX )
+		return;
+
+	stock::bytes_copy ( &word, bytes, 8 );
+
+	int32_t aimed = word == 0 ? -1 : member_pointers_aimed ( t, types_at ( t.types, types_at ( t.types, type ).entity ).entity, number, word / 8 );
+
+	if ( aimed >= 0 )
+		global = member_pointers_entry ( t, aimed, word / 8 );
+
+}
+
+void code::member_pointers_settle ( translation& t ) {
+
+	for ( ir_symbol& one : t.module.symbols ) {
+
+		for ( int32_t r = one.relocations.count ( ) - 1; r >= 0; r-- ) {
+
+			int64_t word = member_pointers_entry_word ( t, one.relocations [ r ].symbol );
+
+			if ( word == 0 )
+				continue;
+
+			stock::bytes_copy ( one.bytes.data ( ) + one.relocations [ r ].offset, &word, 8 );
+			one.relocations.remove ( r );
+
+		}
+
+	}
 
 }
 
 code::operand code::member_pointers_null ( const translation& t, int32_t type ) {
 
-	int64_t offsets = member_pointers_shape ( t, type ) == member_shape::SHARED ? member_pointers_pack ( 0, -1 ) : -1;
-	bool zero = member_pointers_calls ( t, type ) || ( member_pointers_shape ( t, type ) != member_shape::SHARED && rtti_polymorphic ( t, types_at ( t.types, types_at ( t.types, type ).entity ).entity ) );
+	int64_t offsets = member_pointers_shape ( t, type ) == member_shape::SHARED ? member_pointers_pack ( t, 0, -1 ) : -1;
+	bool zero = member_pointers_calls ( t, type ) || ( t.module.system == os::system_kind::WINDOWS && member_pointers_shape ( t, type ) != member_shape::SHARED && rtti_polymorphic ( t, types_at ( t.types, types_at ( t.types, type ).entity ).entity ) );
 
 	return convert_constant ( type, zero ? 0 : offsets );
 
@@ -238,7 +325,7 @@ code::operand code::member_pointers_field ( translation& t, int32_t field_index,
 	}
 
 	bool shared = member_pointers_shape ( t, type ) == member_shape::SHARED;
-	operand made = convert_constant ( type, shared ? member_pointers_pack ( one.offset - member_pointers_table_start ( t, one.record ), 0 ) : one.offset );
+	operand made = convert_constant ( type, shared ? member_pointers_pack ( t, one.offset - member_pointers_table_start ( t, one.record ), 0 ) : one.offset );
 
 	made.place = place;
 
@@ -290,7 +377,7 @@ code::operand code::member_pointers_function ( translation& t, int32_t function_
 	if ( table == 0 && member_pointers_shape ( t, type ) == member_shape::SHARED )
 		adjust -= member_pointers_table_start ( t, owner );
 
-	operand made = convert_constant ( type, member_pointers_pack ( adjust, table ) );
+	operand made = convert_constant ( type, member_pointers_pack ( t, adjust, table ) );
 
 	made.global = symbol;
 	made.place = place;
@@ -358,9 +445,11 @@ int32_t code::member_pointers_materialize ( translation& t, const operand& from 
 	if ( member_pointers_ir ( t, from.type ) != ir_type::I128 )
 		return from.global >= 0 ? lower_symbol ( t, from.global ) : lower_constant ( t, member_pointers_ir ( t, from.type ), from.number );
 
-	parts.first = from.global >= 0 ? lower_symbol ( t, from.global ) : lower_constant ( t, ir_type::I64, 0 );
-	parts.adjust = lower_constant ( t, ir_type::I32, member_pointers_adjust ( from.number ) );
-	parts.table = lower_constant ( t, ir_type::I32, member_pointers_table ( from.number ) );
+	int64_t word = from.global >= 0 ? member_pointers_entry_word ( t, from.global ) : 0;
+
+	parts.first = from.global >= 0 && word == 0 ? lower_symbol ( t, from.global ) : lower_constant ( t, ir_type::I64, word );
+	parts.adjust = lower_constant ( t, member_pointers_width ( t ), member_pointers_adjust ( t, from.number ) );
+	parts.table = lower_constant ( t, ir_type::I32, member_pointers_table ( t, from.number ) );
 
 	return member_pointers_join ( t, from.type, parts );
 
@@ -393,7 +482,7 @@ code::member_parts code::member_pointers_split ( translation& t, const operand& 
 
 	lower_store ( t, slot, value );
 	parts.first = lower_load ( t, ir_type::I64, slot );
-	parts.adjust = lower_load ( t, ir_type::I32, lower_offset ( t, slot, 8 ) );
+	parts.adjust = lower_load ( t, member_pointers_width ( t ), lower_offset ( t, slot, 8 ) );
 	parts.table = shared ? lower_load ( t, ir_type::I32, lower_offset ( t, slot, 12 ) ) : -1;
 
 	return parts;
@@ -410,7 +499,9 @@ int32_t code::member_pointers_join ( translation& t, int32_t type, const member_
 
 		lower_store ( t, slot, parts.first );
 		lower_store ( t, lower_offset ( t, slot, 8 ), parts.adjust );
-		lower_store ( t, lower_offset ( t, slot, 12 ), shared ? parts.table : lower_constant ( t, ir_type::I32, 0 ) );
+
+		if ( t.module.system == os::system_kind::WINDOWS )
+			lower_store ( t, lower_offset ( t, slot, 12 ), shared ? parts.table : lower_constant ( t, ir_type::I32, 0 ) );
 
 		return lower_load ( t, ir_type::I128, slot );
 
@@ -495,20 +586,21 @@ code::operand code::member_pointers_convert ( translation& t, const operand& fro
 	if ( from.kind == operand_kind::CONSTANT && from.global < 0 && from.number == member_pointers_null ( t, from.type ).number )
 		return member_pointers_null ( t, to );
 
-	if ( from.kind == operand_kind::CONSTANT && ( !from_shared || member_pointers_table ( from.number ) == 0 ) ) {
+	if ( from.kind == operand_kind::CONSTANT && ( !from_shared || member_pointers_table ( t, from.number ) == 0 ) ) {
 
-		int64_t adjust = member_pointers_adjust ( from.number ) + offset;
+		int64_t adjust = member_pointers_adjust ( t, from.number ) + offset;
 
-		made.number = calls || to_shared ? member_pointers_pack ( adjust, 0 ) : adjust;
+		made.number = calls || to_shared ? member_pointers_pack ( t, adjust, 0 ) : adjust;
 
 		return made;
 
 	}
 
 	member_parts parts = member_pointers_split ( t, from );
-	int32_t zero = lower_constant ( t, ir_type::I32, 0 );
+	ir_type width = member_pointers_width ( t );
+	int32_t zero = lower_constant ( t, width, 0 );
 	int32_t adjust = parts.adjust >= 0 ? parts.adjust : zero;
-	int32_t moved = lower_add ( t, ir_op::ADD, ir_type::I32, adjust, lower_constant ( t, ir_type::I32, offset ) );
+	int32_t moved = lower_add ( t, ir_op::ADD, width, adjust, lower_constant ( t, width, offset ) );
 
 	parts.adjust = from_shared ? lower_add ( t, ir_op::SELECT, ir_type::I32, lower_add ( t, ir_op::EQ, ir_type::B, parts.table, zero ), moved, adjust ) : moved;
 	parts.table = from_shared ? member_pointers_table_moved ( t, parts.table, types_at ( t.types, source ).entity, types_at ( t.types, target ).entity ) : zero;
@@ -556,9 +648,11 @@ code::operand code::member_pointers_compare ( translation& t, bool equal, const 
 		return expressions_bad ( );
 
 	bool constant = left.kind == operand_kind::CONSTANT && right.kind == operand_kind::CONSTANT;
+	int64_t left_word = constant && left.global >= 0 ? member_pointers_entry_word ( t, left.global ) : 0;
+	bool same = left.global == right.global || ( left_word != 0 && right.global >= 0 && left_word == member_pointers_entry_word ( t, right.global ) );
 
 	if ( constant )
-		return convert_bool ( ( left.global == right.global && ( left.number == right.number || ( member_pointers_calls ( t, type ) && left.global < 0 ) ) ) == equal );
+		return convert_bool ( ( same && ( left.number == right.number || ( member_pointers_calls ( t, type ) && left.global < 0 ) ) ) == equal );
 
 	int32_t value = -1;
 
@@ -639,7 +733,7 @@ code::operand code::member_pointers_apply ( translation& t, const operand& given
 		made.type = shape.base;
 		made.object = member_pointers_object ( t, address, shape.entity, parts );
 		made.object_type = object.type;
-		made.value = parts.first;
+		made.value = t.module.system == os::system_kind::LINUX ? member_pointers_called ( t, made.object, parts.first ) : parts.first;
 
 		return made;
 
@@ -650,6 +744,35 @@ code::operand code::member_pointers_apply ( translation& t, const operand& given
 	made.value = member_pointers_object ( t, address, shape.entity, member_pointers_split ( t, pointer ) );
 
 	return made;
+
+}
+
+int32_t code::member_pointers_called ( translation& t, int32_t object, int32_t first ) {
+
+	if ( !lower_live ( t ) )
+		return first;
+
+	int32_t start = lower_here ( t );
+	int32_t look = lower_block ( t );
+	int32_t done = lower_block ( t );
+	int32_t one = lower_constant ( t, ir_type::I64, 1 );
+	int32_t is_virtual = lower_add ( t, ir_op::AND, ir_type::I64, first, one );
+
+	lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, is_virtual, lower_constant ( t, ir_type::I64, 0 ) ), look, done );
+	lower_enter ( t, look );
+
+	int32_t entry = lower_add ( t, ir_op::SUB, ir_type::I64, first, one );
+	int32_t found = lower_load ( t, ir_type::I64, lower_add ( t, ir_op::ADD, ir_type::I64, lower_load ( t, ir_type::I64, object ), entry ) );
+
+	lower_jump ( t, done );
+	lower_enter ( t, done );
+
+	int32_t called = lower_phi ( t, ir_type::I64 );
+
+	lower_phi_add ( t, called, start, first );
+	lower_phi_add ( t, called, look, found );
+
+	return called;
 
 }
 
@@ -667,7 +790,12 @@ int32_t code::member_pointers_object ( translation& t, int32_t address, int32_t 
 
 	}
 
-	return parts.adjust < 0 ? start : lower_add ( t, ir_op::ADD, ir_type::I64, start, lower_add ( t, ir_op::EXTEND_S, ir_type::I64, parts.adjust ) );
+	if ( parts.adjust < 0 )
+		return start;
+
+	int32_t adjust = member_pointers_width ( t ) == ir_type::I64 ? parts.adjust : lower_add ( t, ir_op::EXTEND_S, ir_type::I64, parts.adjust );
+
+	return lower_add ( t, ir_op::ADD, ir_type::I64, start, adjust );
 
 }
 

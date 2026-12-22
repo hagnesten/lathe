@@ -208,7 +208,7 @@ void code::closures_emit_entry ( translation& t, int32_t function_index ) {
 	bool memory = t.emissions [ t.emit ].memory_result;
 	bool copied = !memory && passing_in_memory ( t, result, true );
 	int32_t held = copied ? lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) ) : -1;
-	int32_t called = calls_forward ( t, -1, calls_symbol ( t, target ), lower_constant ( t, ir_type::I64, 0 ), copied ? held : t.emissions [ t.emit ].sret );
+	int32_t called = calls_forward ( t, -1, calls_symbol ( t, target ), lower_constant ( t, ir_type::I64, 0 ), -1, copied ? held : t.emissions [ t.emit ].sret );
 
 	lower_return ( t, copied ? passing_returned ( t, result, held ) : called );
 	statements_end ( t );

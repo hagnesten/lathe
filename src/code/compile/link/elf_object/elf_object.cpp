@@ -706,20 +706,19 @@ code::elf_symbol_entry code::elf_object_entry_of ( const elf_writing& w, int32_t
 
 	const coff_object& from = *w.from;
 	const coff_symbol& one = from.symbols [ symbol ];
-	const coff_symbol& at = one.storage == COFF_STORAGE_WEAK_EXTERNAL && one.fallback >= 0 ? from.symbols [ one.fallback ] : one;
-	const coff_section* owner = at.section > 0 ? &from.sections [ at.section - 1 ] : nullptr;
-	bool shared = one.storage == COFF_STORAGE_WEAK_EXTERNAL || ( owner && ( owner->flags & COFF_LINK_COMDAT ) );
+	const coff_section* owner = one.section > 0 ? &from.sections [ one.section - 1 ] : nullptr;
+	bool shared = owner && ( owner->flags & COFF_LINK_COMDAT );
 	elf_symbol_entry made;
 
 	made.name = one.definition ? stock::text ( ) : one.name;
 	made.bind = !coff_is_global ( one ) ? ELF_OBJECT_LOCAL : shared ? ELF_OBJECT_WEAK : ELF_OBJECT_GLOBAL;
-	made.section = owner ? w.number_of [ at.section - 1 ] : at.section == COFF_ABSOLUTE ? -ELF_OBJECT_NO_VALUE : at.value > 0 ? -ELF_OBJECT_COMMON : 0;
-	made.value = made.section == -ELF_OBJECT_COMMON ? 16 : at.value;
-	made.size = one.definition ? 0 : owner ? static_cast < uint64_t > ( owner->size - at.value ) : at.value;
+	made.section = owner ? w.number_of [ one.section - 1 ] : one.section == COFF_ABSOLUTE ? -ELF_OBJECT_NO_VALUE : one.value > 0 ? -ELF_OBJECT_COMMON : 0;
+	made.value = made.section == -ELF_OBJECT_COMMON ? 16 : one.value;
+	made.size = one.definition ? 0 : owner ? static_cast < uint64_t > ( owner->size - one.value ) : one.value;
 
 	if ( one.definition )
 		made.kind = ELF_OBJECT_SECTION_SYMBOL;
-	else if ( at.type == COFF_TYPE_FUNCTION )
+	else if ( one.type == COFF_TYPE_FUNCTION )
 		made.kind = ELF_OBJECT_FUNCTION;
 	else if ( owner )
 		made.kind = owner->name.starts ( ".tls" ) ? ELF_OBJECT_THREAD : ELF_OBJECT_DATA;

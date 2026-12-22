@@ -171,7 +171,7 @@ void code::fixed_names_parts ( translation& t, int32_t type, stock::list < objec
 code::fixed_value code::fixed_names_part ( translation& t, const fixed_value& whole, const object_part& part ) {
 
 	fixed_value made;
-	int64_t size = types_is_reference ( t.types, part.type ) ? 8 : scopes_size ( t, part.type );
+	int64_t size = part.bits.count > 0 ? part.bits.bytes : types_is_reference ( t.types, part.type ) ? 8 : scopes_size ( t, part.type );
 	type_kind kind = types_kind ( t.types, part.type );
 
 	made.type = types_unqualified ( t.types, part.type );
@@ -191,6 +191,14 @@ code::fixed_value code::fixed_names_part ( translation& t, const fixed_value& wh
 
 	if ( kind == type_kind::RECORD || kind == type_kind::ARRAY )
 		return made;
+
+	if ( kind == type_kind::MEMBER ) {
+
+		member_pointers_read ( t, made.type, made.bytes.data ( ), made.relocations.empty ( ) ? -1 : made.relocations [ 0 ].symbol, made.number, made.global );
+
+		return made;
+
+	}
 
 	stock::bytes_copy ( &made.number, made.bytes.data ( ), size < 8 ? size : 8 );
 
@@ -216,7 +224,7 @@ code::fixed_value code::fixed_names_part ( translation& t, const fixed_value& wh
 	if ( !made.relocations.empty ( ) ) {
 
 		made.global = made.relocations [ 0 ].symbol;
-		made.number = kind == type_kind::MEMBER ? made.number : made.relocations [ 0 ].addend;
+		made.number = made.relocations [ 0 ].addend;
 
 	}
 
@@ -306,10 +314,10 @@ void code::fixed_names_calls ( translation& t, mangle_state& state, const fixed_
 	if ( nested || shape == member_shape::SINGLE )
 		return;
 
-	mangle_number ( member_pointers_adjust ( value.number ), out );
+	mangle_number ( member_pointers_adjust ( t, value.number ), out );
 
 	if ( shape == member_shape::SHARED )
-		mangle_number ( member_pointers_table ( value.number ), out );
+		mangle_number ( member_pointers_table ( t, value.number ), out );
 
 }
 

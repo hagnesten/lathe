@@ -2,6 +2,8 @@
 
 #include "code/compile/front/passing/passing.h"
 
+#define CALLS_SHARED_BODY ".body"
+
 namespace code {
 
 	operand calls_self ( int32_t object, int32_t object_type, bool lvalue, int32_t place );
@@ -10,7 +12,7 @@ namespace code {
 
 	int32_t calls_resolve ( translation& t, const operand& callee, stock::list < operand >& arguments, int32_t place );
 
-	int32_t calls_forward ( translation& t, int32_t callee, int32_t symbol, int32_t self, int32_t sret );
+	int32_t calls_forward ( translation& t, int32_t callee, int32_t symbol, int32_t self, int32_t hidden, int32_t sret );
 
 	int32_t calls_vtable ( translation& t, int32_t record_index );
 

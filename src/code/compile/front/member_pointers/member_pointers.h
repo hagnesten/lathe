@@ -26,9 +26,19 @@ namespace code {
 	bool member_pointers_known ( translation& t, int32_t type, int32_t place );
 	ir_type member_pointers_ir ( const translation& t, int32_t type );
 	int64_t member_pointers_table_start ( const translation& t, int32_t record_index );
-	int64_t member_pointers_pack ( int64_t adjust, int64_t table );
-	int64_t member_pointers_adjust ( int64_t packed );
-	int64_t member_pointers_table ( int64_t packed );
+	int64_t member_pointers_pack ( const translation& t, int64_t adjust, int64_t table );
+	int64_t member_pointers_adjust ( const translation& t, int64_t packed );
+	int64_t member_pointers_table ( const translation& t, int64_t packed );
+
+	ir_type member_pointers_width ( const translation& t );
+
+	int64_t member_pointers_entry_word ( const translation& t, int32_t symbol );
+
+	int32_t member_pointers_aimed ( const translation& t, int32_t record_index, int64_t adjust, int64_t slot );
+
+	void member_pointers_read ( translation& t, int32_t type, const uint8_t* bytes, int32_t symbol, int64_t& number, int32_t& global );
+
+	void member_pointers_settle ( translation& t );
 
 	operand member_pointers_null ( const translation& t, int32_t type );
 	bool member_pointers_null_zero ( const translation& t, int32_t type );
@@ -53,6 +63,8 @@ namespace code {
 	operand member_pointers_compare ( translation& t, bool equal, const operand& left, const operand& right, int32_t place );
 
 	operand member_pointers_apply ( translation& t, const operand& given, const operand& member, bool arrow, int32_t place );
+	int32_t member_pointers_called ( translation& t, int32_t object, int32_t first );
+
 	int32_t member_pointers_object ( translation& t, int32_t address, int32_t holder, const member_parts& parts );
 	operand member_pointers_call ( translation& t, const operand& bound, stock::list < operand >& arguments, int32_t place );
 

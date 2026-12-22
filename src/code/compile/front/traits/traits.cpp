@@ -8,6 +8,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/reader/reader.h"
+#include "code/compile/front/rtti/rtti.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/supplied/supplied.h"
 #include "code/compile/front/types/types.h"
@@ -233,7 +234,7 @@ bool code::traits_class ( translation& t, trait_kind kind, int32_t type, int32_t
 		case trait_kind::EMPTY: return is_record && !t.records [ one.entity ].is_union && scopes_empty ( t, one.entity );
 		case trait_kind::FINAL: return is_record && t.records [ one.entity ].is_final;
 		case trait_kind::AGGREGATE: return one.kind == type_kind::ARRAY || ( is_record && traits_aggregate ( t, one.entity ) );
-		case trait_kind::POLYMORPHIC: return is_record && ( t.records [ one.entity ].vfptr != ENTITIES_NO_VFPTR || !t.records [ one.entity ].table_slots.empty ( ) );
+		case trait_kind::POLYMORPHIC: return is_record && rtti_polymorphic ( t, one.entity );
 		case trait_kind::ABSTRACT: return is_record && dynamic_abstract ( t, one.entity );
 		case trait_kind::STANDARD_LAYOUT: return traits_standard_layout ( t, type );
 		case trait_kind::LITERAL: return traits_literal ( t, type );
@@ -537,7 +538,6 @@ bool code::traits_literal ( translation& t, int32_t type ) {
 			built = true;
 		else if ( t.functions [ entity ].flags & FUNCTION_DEFAULTED )
 			built = built || types_at ( t.types, t.functions [ entity ].type ).count == 0;
-
 
 	}
 

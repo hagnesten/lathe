@@ -238,7 +238,7 @@ code::operand code::convert_value ( translation& t, const operand& from ) {
 	made.kind = operand_kind::VALUE;
 	made.type = types_unqualified ( t.types, from.type );
 	made.global = -1;
-	made.value = lower_load ( t, lower_type ( t, from.type ), from.value );
+	made.value = lower_load ( t, from.bits.count > 0 ? bitfields_unit ( from.bits ) : lower_type ( t, from.type ), from.value );
 
 	if ( types_qualifiers ( t.types, from.type ) & TYPES_VOLATILE )
 		lower_volatile ( t, made.value );
@@ -494,8 +494,6 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 	return made;
 
 }
-
-
 
 bool code::convert_condition ( translation& t, const operand& given, int32_t place, int32_t& value, int32_t& known ) {
 
@@ -1024,7 +1022,6 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 			return chosen >= 0 && calls_is_member ( t, chosen ) == ( target_entry.kind == type_kind::MEMBER ) ? CONVERT_EXACT : CONVERT_NONE;
 
 		}
-
 
 		return CONVERT_NONE;
 

@@ -43,7 +43,7 @@ bool code::expressions_store ( translation& t, int32_t address, int32_t type, co
 
 		}
 
-		lower_copy ( t, address, convert_address ( t, value ).value, scopes_size ( t, plain ) );
+		lower_copy ( t, address, convert_address ( t, value ).value, scopes_copy_size ( t, plain ) );
 
 		return true;
 

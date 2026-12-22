@@ -311,7 +311,8 @@ constinit const code::attribute_name code::read_attribute_names [ READ_ATTRIBUTE
 	{ "naked", READ_NAKED },
 	{ "packed", READ_PACKED },
 	{ "used", READ_USED },
-	{ "allocator", READ_ALLOCATOR }
+	{ "allocator", READ_ALLOCATOR },
+	{ "no_unique_address", READ_OVERLAPS }
 
 };
 
@@ -323,7 +324,7 @@ code::attribute_set code::read_attributes ( translation& t ) {
 
 		if ( read_mark ( t, "[" ) && read_mark ( t, "[", 1 ) ) {
 
-			read_skip_balanced ( t );
+			read_attribute_list ( t, out );
 
 		} else if ( read_is ( t, KEYWORD_ALIGNAS ) && read_mark ( t, "(", 1 ) ) {
 
@@ -473,6 +474,7 @@ int32_t code::read_pack ( const translation& t, int32_t token ) {
 	return found;
 
 }
+
 bool code::read_names_template ( const translation& t, int32_t at ) {
 
 	const piece& one = t.tokens [ at ];

@@ -11,6 +11,7 @@
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/system_layout/shared/shared.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
 
@@ -31,7 +32,11 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 			int32_t flag = lower_flag ( t );
 
 			lower_store ( t, flag, lower_add ( t, ir_op::TRUNCATE, ir_type::I8, t.emissions [ t.emit ].most_derived ) );
+
+			shared_tables before = shared_enter ( t, one.record, owner.vbases [ i ], at.address, owner.vbase_offsets [ i ] );
+
 			cleanup_hold ( t, initialize_address ( t, initialize_at ( at, owner.vbase_offsets [ i ] ) ), t.records [ owner.vbases [ i ] ].type, true, flag );
+			shared_leave ( t, before );
 
 		}
 
@@ -64,6 +69,8 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 
 		for ( int32_t i = 0; i < owner.vbases.count ( ); i++ ) {
 
+			shared_tables before = shared_enter ( t, one.record, owner.vbases [ i ], at.address, owner.vbase_offsets [ i ] );
+
 			construction_base ( t, initialize_at ( at, owner.vbase_offsets [ i ] ), owner.vbases [ i ], given, one.place );
 
 			if ( t.exceptions ) {
@@ -72,6 +79,8 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 				cleanup_hold ( t, held [ i ].address, t.records [ owner.vbases [ i ] ].type, true, held [ i ].flag );
 
 			}
+
+			shared_leave ( t, before );
 
 		}
 
@@ -85,8 +94,11 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 		if ( owner.base_virtual [ b ] )
 			continue;
 
+		shared_tables before = shared_enter ( t, one.record, owner.bases [ b ], at.address, owner.base_offsets [ b ] );
+
 		construction_base ( t, initialize_at ( at, owner.base_offsets [ b ] ), owner.bases [ b ], given, one.place );
 		initialize_hold ( t, initialize_at ( at, owner.base_offsets [ b ] ), t.records [ owner.bases [ b ] ].type, true );
+		shared_leave ( t, before );
 
 	}
 
@@ -226,7 +238,7 @@ bool code::construction_hands_off ( translation& t, int32_t record_index, const 
 
 		if ( construction_arguments ( t, t.records [ record_index ].type, one, arguments ) ) {
 
-			t.flag_next = t.emissions [ t.emit ].most_derived;
+			t.flag_next = t.module.system == os::system_kind::LINUX ? t.emissions [ t.emit ].given_tables : t.emissions [ t.emit ].most_derived;
 			initialize_construct ( t, t.emissions [ t.emit ].this_value, t.records [ record_index ].type, arguments, false, one.place );
 
 		}

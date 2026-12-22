@@ -18,6 +18,8 @@ namespace code {
 
 	void cleanup_fields ( translation& t, int32_t address, int32_t record_index, int32_t place );
 
+	void cleanup_vbases ( translation& t, int32_t address, int32_t record_index, int32_t place );
+
 	void cleanup_push ( translation& t, int32_t address, int32_t type );
 
 	void cleanup_push_part ( translation& t, int32_t address, int32_t type );

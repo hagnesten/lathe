@@ -9,6 +9,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/system_rtti/system_rtti.h"
 #include "code/compile/front/exceptions/support/support.h"
 #include "code/compile/front/exceptions/tries/tries.h"
 
@@ -93,6 +94,9 @@ int32_t code::rtti_info_table ( translation& t ) {
 }
 
 int32_t code::rtti_descriptor ( translation& t, int32_t type ) {
+
+	if ( t.module.system == os::system_kind::LINUX )
+		return system_rtti_type ( t, type );
 
 	int32_t plain = types_unqualified ( t.types, types_referred ( t.types, type ) );
 	stock::writer inner;
@@ -341,7 +345,17 @@ int32_t code::rtti_locator ( translation& t, int32_t record_index, int32_t k ) {
 
 bool code::rtti_polymorphic ( const translation& t, int32_t record_index ) {
 
-	return t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR || !t.records [ record_index ].table_offsets.empty ( );
+	const record& one = t.records [ record_index ];
+
+	if ( t.module.system == os::system_kind::WINDOWS )
+		return one.vfptr != ENTITIES_NO_VFPTR || !one.table_offsets.empty ( );
+
+	bool inherited = false;
+
+	for ( int32_t base : one.bases )
+		inherited = inherited || rtti_polymorphic ( t, base );
+
+	return inherited || !one.virtuals.empty ( );
 
 }
 
@@ -362,6 +376,9 @@ int32_t code::rtti_image_value ( translation& t, int32_t base, int32_t address )
 
 int32_t code::rtti_dynamic_descriptor ( translation& t, int32_t vfptr_address ) {
 
+	if ( t.module.system == os::system_kind::LINUX )
+		return system_rtti_of ( t, vfptr_address );
+
 	int32_t table = lower_load ( t, ir_type::I64, vfptr_address );
 	int32_t locator = lower_load ( t, ir_type::I64, lower_offset ( t, table, -8 ) );
 	int32_t self = lower_add ( t, ir_op::EXTEND_S, ir_type::I64, lower_load ( t, ir_type::I32, lower_offset ( t, locator, RTTI_LOCATOR_SELF ) ) );
@@ -372,6 +389,9 @@ int32_t code::rtti_dynamic_descriptor ( translation& t, int32_t vfptr_address ) 
 }
 
 int32_t code::rtti_complete_object ( translation& t, int32_t vfptr_address ) {
+
+	if ( t.module.system == os::system_kind::LINUX )
+		return system_rtti_whole ( t, vfptr_address );
 
 	int32_t table = lower_load ( t, ir_type::I64, vfptr_address );
 	int32_t locator = lower_load ( t, ir_type::I64, lower_offset ( t, table, -8 ) );
@@ -783,6 +803,10 @@ code::operand code::rtti_dynamic_cast ( translation& t ) {
 	if ( to_void ) {
 
 		result = rtti_complete_object ( t, vfptr );
+
+	} else if ( t.module.system == os::system_kind::LINUX ) {
+
+		result = system_rtti_cast ( t, address, source, pointee );
 
 	} else {
 

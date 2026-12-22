@@ -30,6 +30,8 @@
 #include "code/compile/front/rtti/rtti.h"
 #include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/throws/throws.h"
+#include "code/compile/front/system_layout/shared/shared.h"
+#include "code/compile/front/system_layout/structors/structors.h"
 #include "code/compile/front/system_names/linked/linked.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
@@ -96,6 +98,7 @@ int32_t code::calls_resolve ( translation& t, const operand& callee, stock::list
 	return -1;
 
 }
+
 code::operand code::calls_default ( translation& t, int32_t function_index, int32_t index, int32_t place ) {
 
 	const function& one = t.functions [ function_index ];
@@ -376,8 +379,8 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	if ( member )
 		passing_give ( t, call, passed_shape ( ), this_value );
 
-	if ( hidden >= 0 && type.variadic )
-		passing_give ( t, call, passing_flag ( ), hidden );
+	if ( hidden >= 0 && ( linux || type.variadic ) )
+		passing_give ( t, call, linux ? passed_shape ( ) : passing_flag ( ), hidden );
 
 	if ( memory && !linux )
 		passing_give ( t, call, passed_shape ( ), sret );
@@ -415,7 +418,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 
 	}
 
-	if ( hidden >= 0 && !type.variadic )
+	if ( hidden >= 0 && !linux && !type.variadic )
 		passing_give ( t, call, passing_flag ( ), hidden );
 
 	passing_finish ( t, call );
@@ -475,7 +478,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 
 }
 
-int32_t code::calls_forward ( translation& t, int32_t callee, int32_t symbol, int32_t self, int32_t sret ) {
+int32_t code::calls_forward ( translation& t, int32_t callee, int32_t symbol, int32_t self, int32_t hidden, int32_t sret ) {
 
 	const type_entry type = types_at ( t.types, t.functions [ t.emissions [ t.emit ].function ].type );
 	const stock::list < int32_t > arrived = t.emissions [ t.emit ].arrived;
@@ -488,6 +491,9 @@ int32_t code::calls_forward ( translation& t, int32_t callee, int32_t symbol, in
 		passing_give ( t, call, passed_shape ( ), sret );
 
 	passing_give ( t, call, passed_shape ( ), self );
+
+	if ( hidden >= 0 )
+		passing_give ( t, call, passed_shape ( ), hidden );
 
 	if ( sret >= 0 && !linux )
 		passing_give ( t, call, passed_shape ( ), sret );
@@ -570,6 +576,14 @@ void code::calls_store_vfptr ( translation& t, int32_t address, int32_t type ) {
 
 	int32_t record_index = one.entity;
 
+	if ( t.module.system == os::system_kind::LINUX ) {
+
+		shared_store ( t, address, record_index );
+
+		return;
+
+	}
+
 	if ( t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR ) {
 
 		int32_t place = lower_offset ( t, address, t.records [ record_index ].vfptr );
@@ -618,7 +632,7 @@ bool code::calls_has_vbases ( const translation& t, int32_t function_index ) {
 
 	const function& one = t.functions [ function_index ];
 
-	return ( one.flags & FUNCTION_CONSTRUCTOR ) && one.record >= 0 && !t.records [ one.record ].vbases.empty ( );
+	return t.module.system == os::system_kind::WINDOWS && ( one.flags & FUNCTION_CONSTRUCTOR ) && one.record >= 0 && !t.records [ one.record ].vbases.empty ( );
 
 }
 
@@ -721,12 +735,27 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	}
 
-	int32_t symbol = t.discard ? -1 : calls_symbol ( t, function_index, place );
 	int32_t slot = owner >= 0 ? t.records [ owner ].slots.find ( function_index ) : -1;
 	int32_t hidden = -1;
+	int32_t called = function_index;
 
-	if ( calls_has_vbases ( t, function_index ) && lower_live ( t ) )
+	if ( structors_takes_tables ( t, function_index ) ) {
+
+		if ( flag < 0 && ( t.functions [ function_index ].flags & FUNCTION_CONSTRUCTOR ) )
+			called = structors_build ( t, function_index, part ? structor_form::PART : structor_form::WHOLE );
+		else if ( !part && flag < 0 )
+			called = structors_destroy ( t, owner, structor_form::WHOLE );
+
+		if ( lower_live ( t ) )
+			hidden = flag >= 0 ? flag : part ? shared_value ( t, owner, object ) : -1;
+
+	} else if ( calls_has_vbases ( t, function_index ) && lower_live ( t ) ) {
+
 		hidden = flag >= 0 ? flag : lower_constant ( t, ir_type::I32, part ? 0 : 1 );
+
+	}
+
+	int32_t symbol = t.discard ? -1 : calls_symbol ( t, called, place );
 
 	if ( member && !direct && slot >= 0 && ( t.functions [ function_index ].flags & FUNCTION_VIRTUAL ) ) {
 
@@ -735,10 +764,11 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 		if ( t.functions [ function_index ].flags & FUNCTION_DESTRUCTOR ) {
 
-			int32_t values [ 2 ] = { object, lower_constant ( t, ir_type::I32, 0 ) };
+			bool linux = t.module.system == os::system_kind::LINUX;
+			int32_t values [ 2 ] = { object, linux ? -1 : lower_constant ( t, ir_type::I32, 0 ) };
 			operand made;
 
-			lower_call ( t, ir_type::I64, target, -1, values, 2 );
+			lower_call ( t, linux ? ir_type::NONE : ir_type::I64, target, -1, values, linux ? 1 : 2 );
 			made.type = types_builtin ( type_kind::VOID );
 			made.place = place;
 
@@ -1004,7 +1034,10 @@ void code::calls_link_name ( translation& t, int32_t function_index, stock::writ
 
 	if ( t.module.system == os::system_kind::LINUX && one.made != function_made::THUNK ) {
 
-		linked_function ( t, function_index, one.made == function_made::DELETING ? structor_form::DELETING : structor_form::WHOLE, out.add ( "_Z" ) );
+		linked_function ( t, function_index, structors_form ( t, function_index ), out.add ( "_Z" ) );
+
+		if ( ( one.flags & FUNCTION_CONSTRUCTOR ) && structors_takes_tables ( t, function_index ) && one.made == function_made::WRITTEN )
+			out.add ( CALLS_SHARED_BODY );
 
 		return;
 
@@ -1139,6 +1172,12 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index, int32_t pla
 bool code::calls_has_body ( const translation& t, int32_t function_index ) {
 
 	const function& one = t.functions [ function_index ];
+
+	if ( t.module.system == os::system_kind::LINUX && ( structors_wraps ( one.made ) || one.made == function_made::THUNK ) && one.target >= 0 )
+		return calls_has_body ( t, one.target );
+
+	if ( t.module.system == os::system_kind::LINUX && one.made == function_made::VIRTUAL_ENTRY )
+		return false;
 
 	return one.body_first >= 0 || one.made != function_made::WRITTEN || comparisons_mark ( t, function_index ) != 0;
 

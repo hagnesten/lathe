@@ -766,6 +766,24 @@ void code::link_choose_start ( link_state& s ) {
 
 }
 
+bool code::link_needs_runtime ( const link_state& s ) {
+
+	if ( !s.options.runtime )
+		return false;
+
+	for ( const coff_symbol& one : s.options.runtime->symbols ) {
+
+		const int32_t* known = coff_is_global ( one ) && one.section > 0 ? s.named.find ( one.name ) : nullptr;
+
+		if ( known && !link_defined ( s.globals [ *known ] ) && s.globals [ *known ].user >= 0 )
+			return true;
+
+	}
+
+	return false;
+
+}
+
 bool code::link_pull ( link_state& s ) {
 
 	bool changed = true;
@@ -821,6 +839,16 @@ bool code::link_pull ( link_state& s ) {
 				break;
 
 			}
+
+		}
+
+		if ( !changed && link_needs_runtime ( s ) ) {
+
+			coff_object own = *s.options.runtime;
+
+			link_add_object ( s, stock::move ( own ), s.options.runtime->path );
+			s.options.runtime = nullptr;
+			changed = true;
 
 		}
 

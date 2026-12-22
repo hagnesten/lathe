@@ -145,8 +145,6 @@ void code::mangle_scope ( translation& t, mangle_state& state, int32_t scope, st
 
 			mangle_piece ( state, names_letters ( t.names, one.name ), names_size ( t.names, one.name ), out );
 
-
-
 		} else if ( one.kind == scope_kind::PARAMETERS || one.kind == scope_kind::BLOCK ) {
 
 			const ir_symbol& holder = t.module.symbols [ t.functions [ linkage_function ( t, walk ) ].symbol ];
@@ -302,10 +300,10 @@ void code::mangle_argument ( translation& t, mangle_state& state, const template
 			bool null = argument.value == member_pointers_null ( t, argument.type ).number;
 
 			out.letter ( null ? '0' : 'F' );
-			mangle_number ( null ? 0 : member_pointers_adjust ( argument.value ), out );
+			mangle_number ( null ? 0 : member_pointers_adjust ( t, argument.value ), out );
 
 			if ( !null )
-				mangle_number ( member_pointers_table ( argument.value ), out );
+				mangle_number ( member_pointers_table ( t, argument.value ), out );
 
 			return;
 

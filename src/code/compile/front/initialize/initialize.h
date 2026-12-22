@@ -24,6 +24,8 @@ namespace code {
 
 	};
 
+	shared_tables initialize_enter ( translation& t, const init_place& at, int32_t owner, int32_t base, int64_t offset );
+
 	init_place initialize_at ( const init_place& base, int64_t offset );
 
 	init_place initialize_field ( const init_place& base, const field& member );

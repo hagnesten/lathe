@@ -1,4 +1,5 @@
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/system_layout/placing/placing.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/reader/reader.h"
@@ -572,7 +573,7 @@ int32_t code::scopes_align ( translation& t, int32_t type ) {
 
 		case type_kind::MEMBER:
 
-			return member_pointers_calls ( t, type ) ? 8 : 4;
+			return member_pointers_calls ( t, type ) || t.module.system == os::system_kind::LINUX ? 8 : 4;
 
 		default: {
 
@@ -628,6 +629,17 @@ bool code::scopes_complete ( translation& t, int32_t type, int32_t place ) {
 	read_problem ( t, place, message );
 
 	return false;
+
+}
+
+int64_t code::scopes_copy_size ( translation& t, int32_t type ) {
+
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
+
+	if ( t.module.system != os::system_kind::LINUX || one.kind != type_kind::RECORD )
+		return scopes_size ( t, type );
+
+	return scopes_empty ( t, one.entity ) ? 0 : t.records [ one.entity ].data_size;
 
 }
 
@@ -839,6 +851,14 @@ void code::scopes_layout ( translation& t, int32_t record_index, const attribute
 	int64_t unit_size = 0;
 	int32_t unit_left = 0;
 
+	if ( t.module.system == os::system_kind::LINUX ) {
+
+		placing_record ( t, record_index, marks );
+
+		return;
+
+	}
+
 	bases_collect ( t, record_index );
 
 	bool own = scopes_virtuals ( t, record_index );
@@ -914,12 +934,14 @@ void code::scopes_layout ( translation& t, int32_t record_index, const attribute
 
 				t.fields [ index ].offset = offset - unit_size;
 				t.fields [ index ].bits.first = static_cast < int32_t > ( unit_size * 8 ) - unit_left;
+				t.fields [ index ].bits.bytes = static_cast < int32_t > ( field_size );
 				unit_left -= width;
 
 				continue;
 
 			}
 
+			t.fields [ index ].bits.bytes = static_cast < int32_t > ( field_size );
 			unit_size = width == 0 ? 0 : field_size;
 			unit_left = static_cast < int32_t > ( field_size * 8 ) - width;
 
@@ -1005,7 +1027,6 @@ void code::scopes_layout ( translation& t, int32_t record_index, const attribute
 
 	if ( own || ( has_vbptr && shared < 0 ) )
 		align = stock::max ( align, scopes_placed_align ( t.records [ record_index ], 8, 1 ) );
-
 
 	for ( int32_t index : t.records [ record_index ].aliases )
 		t.fields [ index ].offset = t.fields [ t.fields [ index ].holder ].offset + t.fields [ t.fields [ index ].inner ].offset;

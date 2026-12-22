@@ -3,6 +3,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/system_layout/tables/tables.h"
 
 void code::bases_collect ( translation& t, int32_t record_index ) {
 
@@ -155,6 +156,9 @@ int32_t code::bases_vbtable ( translation& t, int32_t record_index, int32_t k ) 
 }
 
 int32_t code::bases_vbase_address ( translation& t, int32_t address, int32_t holder, int32_t vbase ) {
+
+	if ( t.module.system == os::system_kind::LINUX )
+		return lower_add ( t, ir_op::ADD, ir_type::I64, address, lower_load ( t, ir_type::I64, lower_offset ( t, lower_load ( t, ir_type::I64, address ), tables_vbase_position ( t, holder, vbase ) ) ) );
 
 	const record& one = t.records [ holder ];
 	int64_t index = one.vbtable_order.find ( vbase ) + 1;

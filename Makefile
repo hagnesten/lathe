@@ -188,11 +188,19 @@ SOURCES = \
 	src/code/compile/front/statics/statics.cpp \
 	src/code/compile/front/suffixes/suffixes.cpp \
 	src/code/compile/front/supplied/supplied.cpp \
+	src/code/compile/front/system_layout/images/images.cpp \
+	src/code/compile/front/system_layout/overriding/overriding.cpp \
+	src/code/compile/front/system_layout/placing/placing.cpp \
+	src/code/compile/front/system_layout/shared/shared.cpp \
+	src/code/compile/front/system_layout/structors/structors.cpp \
+	src/code/compile/front/system_layout/tables/tables.cpp \
+	src/code/compile/front/system_layout/thunks/thunks.cpp \
 	src/code/compile/front/system_names/entities/entities.cpp \
 	src/code/compile/front/system_names/linked/linked.cpp \
 	src/code/compile/front/system_names/ranks/ranks.cpp \
 	src/code/compile/front/system_names/shapes/shapes.cpp \
 	src/code/compile/front/system_names/tree/tree.cpp \
+	src/code/compile/front/system_rtti/system_rtti.cpp \
 	src/code/compile/front/templates/templates.cpp \
 	src/code/compile/front/throws/throws.cpp \
 	src/code/compile/front/trail/trail.cpp \
@@ -226,6 +234,7 @@ SOURCES = \
 	src/code/compile/middle/ssa/ssa.cpp \
 	src/code/compile/middle/suspend/suspend.cpp \
 	src/code/compile/middle/wide/wide.cpp \
+	src/code/compile/runtime/runtime.cpp \
 	src/code/compile/start/start.cpp \
 	src/code/compile/units/units.cpp \
 	src/code/live/checks/checks.cpp \
@@ -1244,6 +1253,7 @@ SOURCES = \
 	src/tests/surfacing_tests/surfacing_tests.cpp \
 	src/tests/surround_tests/surround_tests.cpp \
 	src/tests/swaying_tests/swaying_tests.cpp \
+	src/tests/system_layout_tests/system_layout_tests.cpp \
 	src/tests/system_names_tests/system_names_tests.cpp \
 	src/tests/tabbing_tests/tabbing_tests.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
@@ -1674,11 +1684,19 @@ HEADERS = \
 	src/code/compile/front/statics/statics.h \
 	src/code/compile/front/suffixes/suffixes.h \
 	src/code/compile/front/supplied/supplied.h \
+	src/code/compile/front/system_layout/images/images.h \
+	src/code/compile/front/system_layout/overriding/overriding.h \
+	src/code/compile/front/system_layout/placing/placing.h \
+	src/code/compile/front/system_layout/shared/shared.h \
+	src/code/compile/front/system_layout/structors/structors.h \
+	src/code/compile/front/system_layout/tables/tables.h \
+	src/code/compile/front/system_layout/thunks/thunks.h \
 	src/code/compile/front/system_names/entities/entities.h \
 	src/code/compile/front/system_names/linked/linked.h \
 	src/code/compile/front/system_names/ranks/ranks.h \
 	src/code/compile/front/system_names/shapes/shapes.h \
 	src/code/compile/front/system_names/tree/tree.h \
+	src/code/compile/front/system_rtti/system_rtti.h \
 	src/code/compile/front/templates/templates.h \
 	src/code/compile/front/throws/throws.h \
 	src/code/compile/front/trail/trail.h \
@@ -1713,6 +1731,7 @@ HEADERS = \
 	src/code/compile/middle/ssa/ssa.h \
 	src/code/compile/middle/suspend/suspend.h \
 	src/code/compile/middle/wide/wide.h \
+	src/code/compile/runtime/runtime.h \
 	src/code/compile/start/start.h \
 	src/code/compile/units/units.h \
 	src/code/live/checks/checks.h \
@@ -2757,6 +2776,7 @@ HEADERS = \
 	src/tests/surfacing_tests/surfacing_tests.h \
 	src/tests/surround_tests/surround_tests.h \
 	src/tests/swaying_tests/swaying_tests.h \
+	src/tests/system_layout_tests/system_layout_tests.h \
 	src/tests/system_names_tests/system_names_tests.h \
 	src/tests/tabbing_tests/tabbing_tests.h \
 	src/tests/tables_text_tests/tables_text_tests.h \

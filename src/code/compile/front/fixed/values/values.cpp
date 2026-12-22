@@ -12,6 +12,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
@@ -195,6 +196,16 @@ bool code::fixed_values_finish ( translation& t, const constant_trial& trial, in
 
 	}
 
+	if ( types_kind ( t.types, type ) == type_kind::MEMBER ) {
+
+		int32_t aimed = made.relocations.empty ( ) ? -1 : made.relocations [ 0 ].symbol;
+
+		member_pointers_read ( t, type, made.bytes.data ( ), aimed, out.number, out.global );
+
+		return true;
+
+	}
+
 	stock::bytes_copy ( &out.number, made.bytes.data ( ), made.size < 8 ? made.size : 8 );
 
 	if ( types_kind ( t.types, type ) == type_kind::FLOAT ) {
@@ -210,7 +221,7 @@ bool code::fixed_values_finish ( translation& t, const constant_trial& trial, in
 	} else if ( !made.relocations.empty ( ) ) {
 
 		out.global = made.relocations [ 0 ].symbol;
-		out.number = types_kind ( t.types, type ) == type_kind::MEMBER ? out.number : made.relocations [ 0 ].addend;
+		out.number = made.relocations [ 0 ].addend;
 
 	} else if ( types_is_integer ( t.types, type ) || types_kind ( t.types, type ) == type_kind::ENUM ) {
 

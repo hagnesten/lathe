@@ -97,6 +97,15 @@ namespace code {
 
 	};
 
+	struct shared_tables {
+
+		int32_t record = -1;
+		int32_t root = -1;
+		int64_t offset = 0;
+		int32_t value = -1;
+
+	};
+
 	struct cleanup_entry {
 
 		int32_t address = -1;
@@ -106,6 +115,7 @@ namespace code {
 		int32_t step = -1;
 		int32_t extra = -1;
 		cleanup_kind kind = cleanup_kind::OBJECT;
+		shared_tables shared;
 		bool part = false;
 		bool only_thrown = false;
 
@@ -251,6 +261,8 @@ namespace code {
 		int32_t written_result = 0;
 		int32_t sret = -1;
 		int32_t most_derived = -1;
+		int32_t given_tables = -1;
+		shared_tables shared;
 		passing_state passed;
 		stock::list < passed_shape > shapes;
 		stock::list < int32_t > arrived;
@@ -378,6 +390,7 @@ namespace code {
 		stock::list < emission > emissions;
 		int32_t emit = -1;
 		stock::list < int32_t > queue;
+		stock::list < int32_t > waiting_images;
 		stock::list < pack_index > packs;
 		stock::list < int32_t > pack_variables;
 		stock::list < uint8_t > template_names;

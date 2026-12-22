@@ -4,6 +4,7 @@
 #include "code/compile/link/linker/linker.h"
 #include "code/compile/link/objects/objects.h"
 #include "code/compile/link/pdb/database/database.h"
+#include "code/compile/runtime/runtime.h"
 #include "code/compile/start/start.h"
 #include "code/compile/link/system/system.h"
 #include "jobs/loops/loops.h"
@@ -162,6 +163,7 @@ bool code::command_names_apart ( const command_options& options, stock::writer& 
 	return true;
 
 }
+
 bool code::command_parse ( const stock::list < stock::text >& given, int32_t first, command_options& out, stock::writer& why ) {
 
 	stock::list < stock::text > arguments;
@@ -506,9 +508,10 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 	}
 
 	coff_object start;
+	coff_object runtime;
 
 	if ( linking.entry.empty ( ) )
-		fine = start_make ( linking, start, report );
+		fine = start_make ( linking, start, report ) && runtime_make ( linking, runtime, report );
 
 	for ( const stock::text& path : options.objects ) {
 

@@ -74,6 +74,8 @@ namespace code {
 
 	void scopes_inherit_overrider ( translation& t, int32_t record_index, int32_t k, int32_t e );
 
+	int64_t scopes_copy_size ( translation& t, int32_t type );
+
 	bool scopes_empty ( const translation& t, int32_t record_index );
 
 	bool scopes_base_offset ( const translation& t, int32_t derived, int32_t base, int64_t& offset );

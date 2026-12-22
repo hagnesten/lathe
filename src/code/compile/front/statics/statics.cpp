@@ -12,6 +12,7 @@
 #include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/system_layout/images/images.h"
 #include "code/compile/front/system_names/linked/linked.h"
 
 void code::statics_local ( translation& t, const specifiers& given ) {
@@ -266,31 +267,105 @@ void code::statics_refer ( translation& t, int32_t symbol, int32_t type, int32_t
 
 	} else {
 
+		const stock::text& name = t.module.symbols [ symbol ].name;
 		stock::writer kept;
 		int32_t referred = types_unqualified ( t.types, types_referred ( t.types, type ) );
 		init_place at;
-		kept.add ( t.module.symbols [ symbol ].name ).add ( "@value" );
-		target = lower_symbol ( t, statics_data ( t, kept, scopes_size ( t, referred ), scopes_align ( t, referred ), symbol ) );
+
+		if ( t.module.system == os::system_kind::LINUX && !t.module.symbols [ symbol ].local )
+			kept.add ( "_ZGR" ).add ( name.starts ( "_Z" ) ? name.part ( 2, name.size ( ) - 2 ) : name ).letter ( '_' );
+		else
+			kept.add ( name ).add ( "@value" );
+
+		int32_t holder = statics_data ( t, kept, scopes_size ( t, referred ), scopes_align ( t, referred ), symbol );
+
+		target = lower_symbol ( t, holder );
 		at.address = target;
 		initialize_from ( t, at, referred, value, place );
+
+		if ( cleanup_needed ( t, referred ) ) {
+
+			int32_t index = t.variables.count ( );
+			variable& made = t.variables.emplace ( );
+
+			made.type = referred;
+			made.storage = storage_kind::GLOBAL;
+			made.place = place;
+			made.symbol = holder;
+			statics_at_exit ( t, index, place );
+
+		}
 
 	}
 
 	lower_store ( t, lower_symbol ( t, symbol ), target );
 
 }
-void code::statics_guarded ( translation& t, int32_t variable_index, int32_t symbol, int32_t type, bool has_initializer, int32_t place ) {
 
+void code::statics_guard_name ( const translation& t, int32_t symbol, stock::writer& out ) {
+
+	const stock::text& name = t.module.symbols [ symbol ].name;
+
+	if ( t.module.system != os::system_kind::LINUX || t.module.symbols [ symbol ].local )
+		out.add ( name ).add ( "@guard" );
+	else
+		out.add ( "_ZGV" ).add ( name.starts ( "_Z" ) ? name.part ( 2, name.size ( ) - 2 ) : name );
+
+}
+
+int32_t code::statics_guard ( translation& t, int32_t symbol, int32_t owner ) {
+
+	int32_t size = t.module.system == os::system_kind::LINUX ? STATICS_GUARD_SIZE : 4;
 	stock::writer named;
 	stock::writer shown;
 
-	named.add ( t.module.symbols [ symbol ].name ).add ( "@guard" );
+	statics_guard_name ( t, symbol, named );
 	shown.add ( t.module.symbols [ symbol ].shown ).add ( "@guard" );
 
-	int32_t owner = t.module.functions [ t.emissions [ t.emit ].ir ].symbol;
-	int32_t guard_symbol = statics_data ( t, named, 4, 4, owner );
+	int32_t made = statics_data ( t, named, size, size, owner );
 
-	t.module.symbols [ guard_symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
+	t.module.symbols [ made ].shown = shown.take ( );
+
+	return made;
+
+}
+
+void code::statics_let_guard ( translation& t, int32_t guard ) {
+
+	if ( t.module.system == os::system_kind::LINUX )
+		lower_call ( t, ir_type::NONE, -1, images_outside ( t, STATICS_GUARD_DROP, ir_symbol_kind::FUNCTION ), &guard, 1 );
+	else
+		lower_store ( t, guard, lower_constant ( t, ir_type::I32, STATICS_UNSTARTED ) );
+
+}
+
+void code::statics_guarded_called ( translation& t, int32_t variable_index, int32_t symbol, int32_t type, bool has_initializer, int32_t place ) {
+
+	int32_t guard = lower_symbol ( t, statics_guard ( t, symbol, t.module.functions [ t.emissions [ t.emit ].ir ].symbol ) );
+	int32_t slow = lower_block ( t );
+	int32_t build = lower_block ( t );
+	int32_t done = lower_block ( t );
+
+	lower_branch ( t, lower_add ( t, ir_op::EQ, ir_type::B, lower_load ( t, ir_type::I8, guard ), lower_constant ( t, ir_type::I8, 0 ) ), slow, done );
+	lower_enter ( t, slow );
+
+	int32_t mine = lower_call ( t, ir_type::I32, -1, images_outside ( t, STATICS_GUARD_TAKE, ir_symbol_kind::FUNCTION ), &guard, 1 );
+
+	lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, mine, lower_constant ( t, ir_type::I32, 0 ) ), build, done );
+	lower_enter ( t, build );
+
+	int32_t depth = cleanup_depth ( t );
+
+	cleanup_hold_guard ( t, guard );
+	statics_build ( t, variable_index, symbol, type, has_initializer, place );
+	cleanup_let_go ( t, depth );
+	lower_call ( t, ir_type::NONE, -1, images_outside ( t, STATICS_GUARD_DONE, ir_symbol_kind::FUNCTION ), &guard, 1 );
+	lower_jump ( t, done );
+	lower_enter ( t, done );
+
+}
+
+void code::statics_guarded ( translation& t, int32_t variable_index, int32_t symbol, int32_t type, bool has_initializer, int32_t place ) {
 
 	if ( !lower_live ( t ) ) {
 
@@ -300,6 +375,10 @@ void code::statics_guarded ( translation& t, int32_t variable_index, int32_t sym
 
 	}
 
+	if ( t.module.system == os::system_kind::LINUX )
+		return statics_guarded_called ( t, variable_index, symbol, type, has_initializer, place );
+
+	int32_t guard_symbol = statics_guard ( t, symbol, t.module.functions [ t.emissions [ t.emit ].ir ].symbol );
 	int32_t guard = lower_symbol ( t, guard_symbol );
 	int32_t slow = lower_block ( t );
 	int32_t head = lower_block ( t );
@@ -593,6 +672,21 @@ void code::statics_emit_starter ( translation& t, int32_t function_index ) {
 	t.functions [ function_index ].emitted = true;
 	statements_begin ( t, function_index, -1 );
 	t.at = one.body_first;
+
+	if ( t.module.system == os::system_kind::LINUX && t.module.symbols [ target.symbol ].shared ) {
+
+		int32_t guard = lower_symbol ( t, statics_guard ( t, target.symbol, target.symbol ) );
+		int32_t build = lower_block ( t );
+		int32_t done = lower_block ( t );
+
+		lower_branch ( t, lower_add ( t, ir_op::EQ, ir_type::B, lower_load ( t, ir_type::I8, guard ), lower_constant ( t, ir_type::I8, 0 ) ), build, done );
+		lower_enter ( t, done );
+		lower_return ( t, -1 );
+		lower_enter ( t, build );
+		lower_store ( t, guard, lower_constant ( t, ir_type::I8, 1 ) );
+
+	}
+
 	statics_build ( t, one.target, target.symbol, target.type, one.body_first >= 0, one.place );
 	statements_end ( t );
 	t.emit = previous;

@@ -228,7 +228,7 @@ void code::starting_parameters ( translation& t, const starting_plan& plan, int3
 
 		if ( one.reference || !types_is_record ( t.types, one.type ) ) {
 
-			lower_copy ( t, at.address, one.address, one.reference ? 8 : scopes_size ( t, one.type ) );
+			lower_copy ( t, at.address, one.address, one.reference ? 8 : scopes_copy_size ( t, one.type ) );
 			continue;
 
 		}

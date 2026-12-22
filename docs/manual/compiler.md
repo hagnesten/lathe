@@ -21,6 +21,8 @@ The code lives in `src/code/compile`:
 | `front/exceptions` | `support`: the runtime a unit carries, as source text; `pads`: landing pads and the cleanups they run; `tries`: `try`, `catch` and `throw`; `thrown`: the tables that say what a thrown object can be caught as |
 | `front/coroutines` | `finding`: whether a body suspends; `starting`: the frame, the promise and the function that runs the body; `waiting`: `co_await` and `co_yield`; `running`: resuming and destroying |
 | `front/immediate` | Calls to `consteval` functions, replaced by the bytes of their result |
+| `front/system_layout` | Classes for Linux: `placing` (where members and bases lie), `overriding` (which function a virtual call ends at), `tables` (what a virtual table holds), `images` (the tables as data), `shared` (the tables while bases are built and destroyed), `structors` (the forms of constructors and destructors) and `thunks` (functions that move the object pointer first) |
+| `front/system_rtti` | Type information for Linux |
 | `front/system_names` | The names C++ things have in object files for Linux: `tree` (the parts of a name, and short forms for repeated ones), `ranks` (numbers of lambdas and local names), `shapes` (types and template arguments), `entities` (scopes, classes, functions, variables) and `linked` (what the rest of the front end asks for) |
 | `front/signatures` | The text of `__func__`, `__PRETTY_FUNCTION__` and the names like them |
 | `front/instances`, `front/outside` | Instances of templates; members of class templates defined outside the class, and specializations of variable templates |
@@ -67,6 +69,7 @@ The code lives in `src/code/compile`:
 | `link/map` | The addresses of an image's symbols |
 | `link/system` | Finding the headers and libraries of the Windows SDK and Visual Studio |
 | `start` | The code a program or a DLL starts in when it links no C runtime |
+| `runtime` | What C++ programs for Linux call when they link no C++ library: `dynamic_cast`, type information classes, guards |
 | `units` | One source file to one COFF object, with its dependency list |
 | `command` | `lathe cc` on the command line |
 
@@ -131,7 +134,7 @@ Errors come back as `file:line:column: error: message`, the exit code is 0 when 
 | `__int128` | By address, returned in `xmm0` | In two registers, returned in `rax:rdx` |
 | Arguments after `...` | In order in memory, `va_list` a pointer | Registers saved on entry, `va_list` a record of 24 bytes |
 
-Calls into and out of code built by clang agree on both systems. C++ functions and variables have the names each system's compilers give them, so C++ functions of clang or GCC can be called on Linux too. Class layouts, virtual tables, `typeid` and guards of local statics are still the ones of Windows on both systems: on Linux only plain structs and functions may be shared with another compiler. Two parts of a Linux name are Lathe's own, because they matter only inside one program: a `requires` clause, and the result of a function template whose type depends on an expression. The headers of a C library are not used there.
+Calls into and out of code built by clang agree on both systems. The names of C++ functions and variables, class layouts, virtual tables, constructors and destructors, type information, pointers to members and the guards of local statics are those of each system's compilers, so C++ classes can be shared with code from clang or GCC on Linux too. A virtual table for Linux is written once, beside the first virtual function that is neither pure nor inline, and beside every use when there is none. Two parts of a Linux name are Lathe's own, because they matter only inside one program: a `requires` clause, and the result of a function template whose type depends on an expression. The headers of a C library are not used there.
 
 ## The linker
 
@@ -184,7 +187,7 @@ The same sections become an ELF file that the system's loader (`/lib64/ld-linux-
 | Start | The program's own `_start`, or code Lathe adds: it runs the initializers of globals, calls `main` with the arguments and the environment, runs what `atexit` registered in reverse and ends the process |
 | Libraries | `--dll` makes a shared library: `__declspec ( dllexport )` functions and data are listed with a hash table to find them by. Globals start when it is loaded and end when it is let go. Export `extern "C"` functions to be found from code built by another compiler |
 
-Objects for Linux are x86-64 ELF files that Lathe's linker, `ld` and `lld` all read. A program of several C++ units is best linked by Lathe: `ld` and `lld` take the `@@` in the Windows names of C++ functions for a symbol version and mix up overloads. A program linked from objects has the same bytes as one made from its sources in one command.
+Objects for Linux are x86-64 ELF files that Lathe's linker, `ld` and `lld` all read. Objects with C++ in them can be linked by `gcc` or `clang` with `-lstdc++`. When Lathe links, it adds its own `__dynamic_cast`, type information classes and guard functions if no archive on the command line has them. A program linked from objects has the same bytes as one made from its sources in one command.
 
 | In an object from another compiler | What the linker does |
 | --- | --- |

@@ -37,10 +37,17 @@ bool code::bitfields_width ( translation& t, int32_t type, bool named, int32_t p
 
 }
 
+code::ir_type code::bitfields_unit ( const bit_span& bits ) {
+
+	return bits.bytes == 8 ? ir_type::I64 : bits.bytes == 4 ? ir_type::I32 : bits.bytes == 2 ? ir_type::I16 : ir_type::I8;
+
+}
+
 int32_t code::bitfields_read ( translation& t, int32_t value, int32_t type, const bit_span& bits ) {
 
-	ir_type unit = lower_type ( t, type );
-	ir_type wide = unit == ir_type::I64 ? ir_type::I64 : ir_type::I32;
+	ir_type unit = bitfields_unit ( bits );
+	ir_type made = lower_type ( t, type );
+	ir_type wide = unit == ir_type::I64 || made == ir_type::I64 ? ir_type::I64 : ir_type::I32;
 	int32_t width = wide == ir_type::I64 ? 64 : 32;
 	int32_t whole = types_at ( t.types, type ).kind == type_kind::ENUM ? t.enums [ types_at ( t.types, type ).entity ].underlying : type;
 
@@ -50,7 +57,7 @@ int32_t code::bitfields_read ( translation& t, int32_t value, int32_t type, cons
 	value = lower_add ( t, ir_op::SHL, wide, value, lower_constant ( t, wide, width - bits.first - bits.count ) );
 	value = lower_add ( t, types_is_signed ( t.types, whole ) ? ir_op::SHR_S : ir_op::SHR_U, wide, value, lower_constant ( t, wide, width - bits.count ) );
 
-	return unit == wide ? value : lower_add ( t, ir_op::TRUNCATE, unit, value );
+	return made == wide ? value : lower_add ( t, ir_op::TRUNCATE, made, value );
 
 }
 
@@ -64,17 +71,17 @@ void code::bitfields_store ( translation& t, const operand& target, int32_t valu
 
 	}
 
-	ir_type unit = lower_type ( t, target.type );
-	ir_type wide = unit == ir_type::I64 ? ir_type::I64 : ir_type::I32;
+	ir_type unit = bitfields_unit ( target.bits );
+	ir_type given = lower_type ( t, target.type );
+	ir_type wide = unit == ir_type::I64 || given == ir_type::I64 ? ir_type::I64 : ir_type::I32;
 	uint64_t mask = ~0ull >> ( 64 - target.bits.count );
 	int32_t old = lower_load ( t, unit, target.value );
 
-	if ( unit != wide ) {
-
+	if ( unit != wide )
 		old = lower_add ( t, ir_op::EXTEND_U, wide, old );
-		value = lower_add ( t, ir_op::EXTEND_U, wide, value );
 
-	}
+	if ( given != wide )
+		value = lower_add ( t, ir_op::EXTEND_U, wide, value );
 
 	old = lower_add ( t, ir_op::AND, wide, old, lower_constant ( t, wide, static_cast < int64_t > ( ~( mask << target.bits.first ) ) ) );
 	value = lower_add ( t, ir_op::AND, wide, value, lower_constant ( t, wide, static_cast < int64_t > ( mask ) ) );
@@ -91,14 +98,14 @@ int64_t code::bitfields_number ( int64_t unit, const bit_span& bits, bool is_sig
 
 }
 
-void code::bitfields_write_constant ( uint8_t* bytes, int64_t size, const bit_span& bits, int64_t number ) {
+void code::bitfields_write_constant ( uint8_t* bytes, const bit_span& bits, int64_t number ) {
 
 	uint64_t unit = 0;
 	uint64_t mask = ~0ull >> ( 64 - bits.count );
 
-	stock::bytes_copy ( &unit, bytes, size );
+	stock::bytes_copy ( &unit, bytes, bits.bytes );
 	unit = ( unit & ~( mask << bits.first ) ) | ( ( static_cast < uint64_t > ( number ) & mask ) << bits.first );
-	stock::bytes_copy ( bytes, &unit, size );
+	stock::bytes_copy ( bytes, &unit, bits.bytes );
 
 }
 
