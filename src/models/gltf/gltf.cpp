@@ -1343,8 +1343,10 @@ bool models::gltf_targets ( const gltf_file& file, int32_t primitive, int32_t ba
 
 			if ( world ) {
 
+				const float* normal = out.vertices [ base + v ].normal;
+
 				move = bending * move;
-				bend = turning * bend;
+				bend = model_bend ( turning, { normal [ 0 ], normal [ 1 ], normal [ 2 ] }, bend );
 
 			}
 

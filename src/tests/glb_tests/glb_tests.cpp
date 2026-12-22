@@ -189,6 +189,55 @@ void tests::glb_keeps_morphs_layers_and_mirrors ( check& report ) {
 
 }
 
+void tests::glb_bends_normals_on_stretched_nodes ( check& report ) {
+
+	fbx_out tree;
+	stock::list < uint8_t > file;
+	models::model made;
+	models::model back;
+	stock::text why;
+	stock::matrix4 stretched = stock::scaling ( { 4.0f, 0.5f, 2.0f } );
+	stock::matrix3 turning;
+	stock::vector3 normal = stock::normalize ( stock::vector3 { 1.0f, 2.0f, 3.0f } );
+	stock::vector3 bend = { 0.5f, -0.25f, 0.125f };
+
+	stock::normal_matrix ( stretched, turning );
+
+	stock::vector3 whole = stock::normalize ( turning * ( normal + bend ) );
+	stock::vector3 apart = stock::normalize ( stock::normalize ( turning * normal ) + models::model_bend ( turning, normal, bend ) );
+
+	report.expect ( stock::length ( whole - apart ) < 0.00001f, "a normal bent in a stretched node faces where it would if it were bent first" );
+	fbx_shapes_tree ( tree, false );
+
+	if ( !report.expect ( fbx_tree_read ( tree, 7400, false, stock::text ( ), made, why ), why.empty ( ) ? "a face with blend shapes is read" : why.get ( ) ) )
+		return;
+
+	for ( models::model_node& node : made.nodes ) {
+
+		node.matrix = stretched * node.matrix;
+		node.fixed = true;
+		stock::transform_from_matrix ( node.matrix, node.rest );
+		node.rest_world = node.matrix;
+		stock::invert ( node.rest_world, node.rest_inverse );
+
+	}
+
+	made.clips.clear ( );
+
+	if ( !report.expect ( glb_round ( made, back, file, why ) && back.morphs.count ( ) == made.morphs.count ( ), why.empty ( ) ? "it is written and read back" : why.get ( ) ) )
+		return;
+
+	float most [ 2 ] = { 0.0f, 0.0f };
+
+	for ( int32_t i = 0; i < 2; i++ )
+		for ( const models::model_morph& morph : i == 0 ? made.morphs : back.morphs )
+			for ( float one : morph.normals )
+				most [ i ] = stock::max ( most [ i ], stock::abs ( one ) );
+
+	report.expect ( most [ 0 ] > 0.5f && stock::abs ( most [ 0 ] - most [ 1 ] ) < 0.0001f, "and its normals bend as far as they did" );
+
+}
+
 void tests::glb_keeps_materials_and_pictures ( check& report ) {
 
 	stock::list < uint8_t > file;
@@ -365,6 +414,7 @@ void tests::glb_tests ( suite& into ) {
 
 	into.add ( "glb_keeps_bent_and_moving_models", glb_keeps_bent_and_moving_models );
 	into.add ( "glb_keeps_morphs_layers_and_mirrors", glb_keeps_morphs_layers_and_mirrors );
+	into.add ( "glb_bends_normals_on_stretched_nodes", glb_bends_normals_on_stretched_nodes );
 	into.add ( "glb_keeps_materials_and_pictures", glb_keeps_materials_and_pictures );
 	into.add ( "glb_keeps_cameras_and_lights", glb_keeps_cameras_and_lights );
 	into.add ( "glb_writes_loose_parts_and_side_files", glb_writes_loose_parts_and_side_files );

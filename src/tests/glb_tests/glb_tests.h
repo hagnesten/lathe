@@ -20,6 +20,8 @@ namespace tests {
 
 	void glb_keeps_morphs_layers_and_mirrors ( check& report );
 
+	void glb_bends_normals_on_stretched_nodes ( check& report );
+
 	void glb_keeps_materials_and_pictures ( check& report );
 
 	void glb_keeps_cameras_and_lights ( check& report );

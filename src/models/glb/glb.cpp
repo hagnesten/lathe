@@ -414,8 +414,10 @@ void models::glb_targets ( glb_file& file, const model_part& part, const stock::
 
 				if ( !morph.bound ) {
 
+					const float* normal = from.vertices [ morph.first_vertex + i ].normal;
+
 					move = straight * move;
-					bend = turning * bend;
+					bend = model_bend ( turning, { normal [ 0 ], normal [ 1 ], normal [ 2 ] }, bend );
 
 				}
 

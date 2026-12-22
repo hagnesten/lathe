@@ -185,6 +185,14 @@ void models::model_place ( model& made, int32_t first_vertex, const stock::matri
 
 }
 
+stock::vector3 models::model_bend ( const stock::matrix3& turning, stock::vector3 normal, stock::vector3 bend ) {
+
+	float length = stock::length ( turning * normal );
+
+	return length > 0.0f ? turning * bend / length : turning * bend;
+
+}
+
 int32_t models::model_clip_find ( const model& made, const stock::text& name ) {
 
 	if ( name.empty ( ) )

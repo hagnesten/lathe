@@ -186,6 +186,8 @@ namespace models {
 
 	void model_place ( model& made, int32_t first_vertex, const stock::matrix4& world );
 
+	stock::vector3 model_bend ( const stock::matrix3& turning, stock::vector3 normal, stock::vector3 bend );
+
 	bool model_valid ( const model& made, stock::text& why );
 
 	int32_t model_clip_find ( const model& made, const stock::text& name );
