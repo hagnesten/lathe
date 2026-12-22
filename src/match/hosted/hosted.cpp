@@ -1,4 +1,5 @@
 #include "match/hosted/hosted.h"
+#include "net/sessions/ticking/ticking.h"
 #include "os/time/clock/clock.h"
 #include "world/assets/assets.h"
 #include "world/patterns/patterns.h"
@@ -100,7 +101,7 @@ bool match::hosted_update ( hosted& of, int64_t now ) {
 
 	int64_t step = static_cast < int64_t > ( of.server.step * 1.0e9 );
 
-	if ( of.next_at == 0 || now - of.next_at > step * HOSTED_TICKS_MOST )
+	if ( of.next_at == 0 || now - of.next_at > step * net::ticking_behind ( of.server.step ) )
 		of.next_at = now;
 
 	for ( ; now >= of.next_at; of.next_at += step )

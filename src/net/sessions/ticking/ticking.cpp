@@ -2,6 +2,7 @@
 #include "world/resources/resources.h"
 #include "world/events/events.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/math/scalar/scalar.h"
 
 double net::ticking_step ( const world::world& in ) {
 
@@ -12,6 +13,12 @@ double net::ticking_step ( const world::world& in ) {
 		stock::bytes_copy ( &step, cell, 8 );
 
 	return step > 0.0 ? step : 0.0;
+
+}
+
+int32_t net::ticking_behind ( double interval ) {
+
+	return stock::max ( TICKING_BEHIND_LEAST, static_cast < int32_t > ( TICKING_BEHIND_SECONDS / interval ) );
 
 }
 

@@ -91,6 +91,7 @@ int32_t net::client_side_update ( client_side& of, int64_t now, const input_sour
 		rate = 1.05;
 
 	int64_t step_ns = static_cast < int64_t > ( of.step * 1.0e9 * rate );
+	int32_t most = ticking_behind ( of.step );
 	int32_t ran = 0;
 
 	if ( step_ns < 1 )
@@ -99,7 +100,7 @@ int32_t net::client_side_update ( client_side& of, int64_t now, const input_sour
 	if ( of.next_at == 0 )
 		of.next_at = now;
 
-	while ( now >= of.next_at && ran < CLIENT_SIDE_TICKS_MOST ) {
+	while ( now >= of.next_at && ran < most ) {
 
 		lathe::input given;
 		int64_t start = of.sampled_to > 0 && of.sampled_to < of.next_at ? of.sampled_to : of.next_at - step_ns;
@@ -115,15 +116,14 @@ int32_t net::client_side_update ( client_side& of, int64_t now, const input_sour
 
 	}
 
-	if ( now - of.next_at > step_ns * CLIENT_SIDE_TICKS_MOST )
+	if ( now - of.next_at > step_ns * most )
 		of.next_at = now;
 
-	if ( ran > 0 ) {
+	for ( int32_t left = ran > 0 ? ran + of.settings.repeat - 1 : 0; left > 0; left -= INPUTS_REPEAT_MOST )
+		client_side_inputs ( of, of.tick - stock::max ( left - INPUTS_REPEAT_MOST, 0 ), left, channel::UNRELIABLE );
 
-		client_side_inputs ( of, of.tick, of.settings.repeat, channel::UNRELIABLE );
+	if ( ran > 0 )
 		client_side_lent ( of );
-
-	}
 
 	for ( const remote_out& one : of.events.out ) {
 

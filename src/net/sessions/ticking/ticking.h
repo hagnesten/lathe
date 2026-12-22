@@ -8,6 +8,9 @@
 #include "net/replication/catalog/catalog.h"
 #include "net/sessions/habits/habits.h"
 
+#define TICKING_BEHIND_LEAST 4
+#define TICKING_BEHIND_SECONDS 0.1
+
 namespace net {
 
 	struct network_facts {
@@ -33,6 +36,8 @@ namespace net {
 	};
 
 	double ticking_step ( const world::world& in );
+
+	int32_t ticking_behind ( double interval );
 
 	bool ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on, int64_t number, const net_catalog* catalog, stock::list < peer_command >* asked = nullptr );
 

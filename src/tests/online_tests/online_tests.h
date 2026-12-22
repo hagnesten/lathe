@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "tests/prediction_tests/prediction_tests.h"
 #include "match/online/online.h"
 
 #define ONLINE_TEST_FRAME 4000000ll
@@ -14,6 +15,7 @@ namespace tests {
 		play::play_state alone;
 		match::online game;
 		input::device_frame held;
+		int32_t rate = PREDICTION_RATE;
 
 		bool open ( check& report, code::module_entry entry = online_entry );
 
@@ -60,6 +62,8 @@ namespace tests {
 	bool online_three ( check& report, online_bench* const* three, int64_t& now );
 
 	void players_draw_from_the_seed_of_the_game_they_join ( check& report );
+
+	void a_thousand_ticks_a_second_are_kept_at_sixty_frames ( check& report );
 
 	void a_game_goes_on_when_its_host_leaves ( check& report );
 

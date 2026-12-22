@@ -8,7 +8,6 @@
 #include "net/sessions/server_side/server_side.h"
 #include "net/sessions/rules/rules.h"
 
-#define HOSTED_TICKS_MOST 4
 #define HOSTED_RELAY_PORT 27016
 #define HOSTED_LOAD_HALF 0.5
 

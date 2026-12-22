@@ -1,5 +1,4 @@
 #include "tests/online_tests/online_tests.h"
-#include "tests/prediction_tests/prediction_tests.h"
 #include "tests/sessions_tests/sessions_tests.h"
 #include "workshop/networking/networking.h"
 #include "program/relaying/relaying.h"
@@ -101,7 +100,7 @@ bool tests::online_bench::open ( check& report, code::module_entry entry ) {
 
 	world::world_start ( authored );
 	game.alone = &alone;
-	game.game.time.rate = PREDICTION_RATE;
+	game.game.time.rate = rate;
 	game.game.modules.push ( entry );
 	world::binary_write ( authored, game.game.world );
 	alone.remembering = false;
@@ -656,6 +655,42 @@ void tests::players_draw_from_the_seed_of_the_game_they_join ( check& report ) {
 	world::cells_resource ( there, there.types.random_settings, seeds [ 3 ] );
 	report.expect ( seeds [ 0 ].seed != TIMING_SEED && seeds [ 1 ].seed != TIMING_SEED && seeds [ 0 ].seed != seeds [ 1 ].seed, "each game started with a seed of its own" );
 	report.expect ( seeds [ 2 ].seed == seeds [ 1 ].seed && seeds [ 3 ].seed == seeds [ 1 ].seed, "and both players took over the server's" );
+
+}
+
+void tests::a_thousand_ticks_a_second_are_kept_at_sixty_frames ( check& report ) {
+
+	online_bench host;
+	online_bench guest;
+	online_bench* both [ 2 ] = { &host, &guest };
+	int64_t now = 1000000000ll;
+
+	host.rate = 1000;
+	guest.rate = 1000;
+
+	if ( !host.open ( report ) || !guest.open ( report ) )
+		return;
+
+	host.host ( both, 2, now, nullptr );
+	guest.ask ( lathe::online_act::JOIN, host.door ( ), nullptr );
+	online_steps ( both, 2, now, 250 );
+
+	if ( !report.expect ( host.game.playing && guest.game.playing, "two players are in a game of 1000 ticks a second" ) )
+		return;
+
+	const net::server_side& server = host.game.served->server;
+	const net::seat& seat = server.seats [ guest.game.player->session.slot ];
+	int64_t began = server.tick;
+	int64_t ran = guest.game.player->session.tick;
+	int64_t missing = seat.missing;
+
+	for ( int32_t i = 0; i < 120; i++, now += 1000000000ll / 60 )
+		for ( online_bench* one : both )
+			match::online_update ( one->game, now, &one->held );
+
+	report.expect ( stock::abs ( server.tick - began - 2000 ) <= 17, stock::writer ( ).add ( "a server that is asked 60 times a second for two seconds runs all of its ticks: " ).number ( server.tick - began ).get ( ) );
+	report.expect ( stock::abs ( guest.game.player->session.tick - ran - 2000 ) <= 60, stock::writer ( ).add ( "and so does a player: " ).number ( guest.game.player->session.tick - ran ).get ( ) );
+	report.expect ( seat.missing - missing <= 60, stock::writer ( ).add ( "and the input of every tick reaches the server, but for those until the player is a frame ahead: " ).number ( seat.missing - missing ).add ( " missing" ).get ( ) );
 
 }
 
@@ -1226,6 +1261,7 @@ void tests::online_tests ( suite& into ) {
 	into.add ( "watchers_see_the_game_without_playing", watchers_see_the_game_without_playing );
 	into.add ( "watchers_are_kept_behind_the_players", watchers_are_kept_behind_the_players );
 	into.add ( "players_draw_from_the_seed_of_the_game_they_join", players_draw_from_the_seed_of_the_game_they_join );
+	into.add ( "a_thousand_ticks_a_second_are_kept_at_sixty_frames", a_thousand_ticks_a_second_are_kept_at_sixty_frames );
 	into.add ( "a_game_goes_on_when_its_host_leaves", a_game_goes_on_when_its_host_leaves );
 	into.add ( "a_game_too_busy_to_copy_every_second_is_copied_less_often", a_game_too_busy_to_copy_every_second_is_copied_less_often );
 	into.add ( "a_game_goes_on_when_its_host_is_lost", a_game_goes_on_when_its_host_is_lost );
