@@ -69,14 +69,17 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	const char* shot = record ? record : option_value ( arguments, "--shot" );
 	int32_t width = CAPTURE_WIDTH;
 	int32_t height = CAPTURE_HEIGHT;
+	int32_t frames = option_number ( arguments, "--frames", 0 );
+	bool used = !shot && frames <= 0;
 	int32_t result = 1;
 
 	state.at.opener = doing_opener;
 	state.at.opener_given = &state;
 	state.at.registry = &state.registry;
 
-	if ( !shot && option_number ( arguments, "--frames", 0 ) <= 0 )
+	if ( used )
 		state.at.launch = os::launch;
+
 	made->audit = shot && option_given ( arguments, "--audit" );
 	made->own_frame = true;
 	made->zoom = static_cast < float > ( stock::clamp ( option_number ( arguments, "--zoom", EDITING_ZOOM_SAME ), EDITING_ZOOM_LEAST, EDITING_ZOOM_MOST ) ) / 100.0f;
@@ -106,15 +109,16 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		workshop::shell_start ( *made, nullptr, state.registry, state.at, text, !option_given ( arguments, "--light" ) );
 		editing_theme ( *made, arguments, shot != nullptr );
-		editing_recent ( state, *made, editing_recent_file ( arguments, !shot && option_number ( arguments, "--frames", 0 ) <= 0 ), false );
+		editing_recent ( state, *made, editing_recent_file ( arguments, used ), false );
 		editing_start_page ( *made );
 
 		const char* search = shot ? option_value ( arguments, "--search" ) : nullptr;
 
 		if ( search )
 			made->hub_search = stock::text ( search );
-		editing_arrange ( state, *made, nullptr, !shot && option_number ( arguments, "--frames", 0 ) <= 0, out );
-		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), 0 ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
+
+		editing_arrange ( state, *made, nullptr, used, out );
+		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), 0 ) : editing_window ( state, *made, frames, option_value ( arguments, "--feed" ) );
 
 	} else if ( doing_project ( state, arguments, scene, "editor", out ) ) {
 
@@ -150,7 +154,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		made->authoring_host = &state.live->host;
 		made->authoring_plan = &state.plan;
-		editing_recent ( state, *made, editing_recent_file ( arguments, !shot && option_number ( arguments, "--frames", 0 ) <= 0 ), !shot );
+		editing_recent ( state, *made, editing_recent_file ( arguments, used ), !shot );
 		editing_built ( state, *made );
 
 		if ( shot && !scene && !state.at.game )
@@ -166,9 +170,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		}
 
-		const char* view = option_value ( arguments, "--view" );
-
-		if ( !editing_arrange ( state, *made, option_value ( arguments, "--workspace" ), !shot && option_number ( arguments, "--frames", 0 ) <= 0, out ) ) {
+		if ( !editing_arrange ( state, *made, option_value ( arguments, "--workspace" ), used, out ) ) {
 
 			os::console_write ( out.get ( ), out.size ( ) );
 			stock::destroy ( made );
@@ -178,90 +180,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		}
 
-		if ( view ) {
-
-			made->was_playing = made->play.playing;
-			workshop::dock_show ( made->layout, workshop::dock_view_find ( view ) );
-
-		}
-
-		const char* menu = shot ? option_value ( arguments, "--menu" ) : nullptr;
-		stock::list < stock::text > menus;
-
-		workshop::shell_menu_names ( *made, menus );
-
-		if ( menu )
-			made->menu = menus.find ( stock::text ( menu ) );
-
-		if ( shot && option_given ( arguments, "--ship" ) )
-			workshop::shell_act ( *made, "game_ship" );
-
-		const char* find = shot ? option_value ( arguments, "--find" ) : nullptr;
-
-		if ( find ) {
-
-			made->finder.open = true;
-			made->finder.start = stock::text ( find );
-
-		}
-
-		const char* chosen = shot ? option_value ( arguments, "--select" ) : nullptr;
-		const world::world* opened = workshop::shell_world ( *made );
-
-		if ( chosen && opened && made->doc )
-			made->selected = workshop::naming_find ( *opened, made->doc->scene, chosen );
-
-		const char* tool = shot ? option_value ( arguments, "--tool" ) : nullptr;
-
-		if ( tool )
-			workshop::shell_act ( *made, stock::writer ( ).add ( "tool_" ).add ( tool ).get ( ) );
-
-		bool scripted = shot || option_number ( arguments, "--frames", 0 ) > 0;
-
-		for ( int32_t i = 0; scripted && i + 1 < arguments.count ( ); i++ )
-			if ( arguments [ i ] == "--act" )
-				workshop::shell_act ( *made, arguments [ i + 1 ].get ( ) );
-
-		const char* ramp = shot ? option_value ( arguments, "--gradient" ) : nullptr;
-
-		if ( ramp && made->selected ) {
-
-			stock::text wanted ( ramp );
-			int32_t colon = wanted.find ( ":" );
-			int64_t index = 1;
-
-			if ( colon > 0 )
-				stock::scan_number ( wanted.get ( ) + colon + 1, wanted.size ( ) - colon - 1, index );
-
-			made->ramping.key = workshop::views_inspector_picking ( *made, ( colon > 0 ? wanted.part ( 0, colon ) : wanted ).get ( ) );
-			made->ramping.selected = static_cast < int32_t > ( index ) - 1;
-
-		}
-
-		const char* picker = shot ? option_value ( arguments, "--picker" ) : nullptr;
-
-		if ( picker && made->selected ) {
-
-			made->picking.open = true;
-			made->picking.key = workshop::views_inspector_picking ( *made, picker );
-
-		}
-
-		const char* content = option_value ( arguments, "--content" );
-
-		if ( content && state.at.game ) {
-
-			stock::text place = stock::path_join ( workshop::browsing_root ( *state.at.game ), stock::text ( content ) );
-			bool folder = os::file_is_folder ( place );
-
-			made->content.folder = folder ? place : stock::path_parent ( place );
-
-			if ( !folder )
-				workshop::views_content_pick ( *made, place, workshop::listing_kind_of ( place, false ) );
-
-			workshop::dock_show ( made->layout, static_cast < int32_t > ( workshop::dock_view::CONTENT ) );
-
-		}
+		editing_stage ( state, *made, arguments, shot != nullptr, shot || frames > 0 );
 
 		recording_plan plan;
 
@@ -272,7 +191,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		plan.every = option_number ( arguments, "--record-every", RECORDING_EVERY );
 		plan.tolerance = option_number ( arguments, "--record-tolerance", RECORDING_TOLERANCE );
 		plan.reference = option_given ( arguments, "--reference" );
-		result = record ? recording_run ( *made, plan ) : shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), static_cast < int32_t > ( stock::clamp < int64_t > ( option_number ( arguments, "--profile", 0 ), 0, FRAMES_RING_MOST ) ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
+		result = record ? recording_run ( *made, plan ) : shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), static_cast < int32_t > ( stock::clamp < int64_t > ( option_number ( arguments, "--profile", 0 ), 0, FRAMES_RING_MOST ) ) ) : editing_window ( state, *made, frames, option_value ( arguments, "--feed" ) );
 
 	} else {
 
@@ -284,6 +203,95 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	doing_close ( state );
 
 	return result;
+
+}
+
+void program::editing_stage ( doing_state& state, workshop::shell& made, const stock::list < stock::text >& arguments, bool shot, bool scripted ) {
+
+	const char* view = option_value ( arguments, "--view" );
+
+	if ( view ) {
+
+		made.was_playing = made.play.playing;
+		workshop::dock_show ( made.layout, workshop::dock_view_find ( view ) );
+
+	}
+
+	const char* menu = shot ? option_value ( arguments, "--menu" ) : nullptr;
+	stock::list < stock::text > menus;
+
+	workshop::shell_menu_names ( made, menus );
+
+	if ( menu )
+		made.menu = menus.find ( stock::text ( menu ) );
+
+	if ( shot && option_given ( arguments, "--ship" ) )
+		workshop::shell_act ( made, "game_ship" );
+
+	const char* find = shot ? option_value ( arguments, "--find" ) : nullptr;
+
+	if ( find ) {
+
+		made.finder.open = true;
+		made.finder.start = stock::text ( find );
+
+	}
+
+	const char* chosen = shot ? option_value ( arguments, "--select" ) : nullptr;
+	const world::world* opened = workshop::shell_world ( made );
+
+	if ( chosen && opened && made.doc )
+		made.selected = workshop::naming_find ( *opened, made.doc->scene, chosen );
+
+	const char* tool = shot ? option_value ( arguments, "--tool" ) : nullptr;
+
+	if ( tool )
+		workshop::shell_act ( made, stock::writer ( ).add ( "tool_" ).add ( tool ).get ( ) );
+
+	for ( int32_t i = 0; scripted && i + 1 < arguments.count ( ); i++ )
+		if ( arguments [ i ] == "--act" )
+			workshop::shell_act ( made, arguments [ i + 1 ].get ( ) );
+
+	const char* ramp = shot ? option_value ( arguments, "--gradient" ) : nullptr;
+
+	if ( ramp && made.selected ) {
+
+		stock::text wanted ( ramp );
+		int32_t colon = wanted.find ( ":" );
+		int64_t index = 1;
+
+		if ( colon > 0 )
+			stock::scan_number ( wanted.get ( ) + colon + 1, wanted.size ( ) - colon - 1, index );
+
+		made.ramping.key = workshop::views_inspector_picking ( made, ( colon > 0 ? wanted.part ( 0, colon ) : wanted ).get ( ) );
+		made.ramping.selected = static_cast < int32_t > ( index ) - 1;
+
+	}
+
+	const char* picker = shot ? option_value ( arguments, "--picker" ) : nullptr;
+
+	if ( picker && made.selected ) {
+
+		made.picking.open = true;
+		made.picking.key = workshop::views_inspector_picking ( made, picker );
+
+	}
+
+	const char* content = option_value ( arguments, "--content" );
+
+	if ( content && state.at.game ) {
+
+		stock::text place = stock::path_join ( workshop::browsing_root ( *state.at.game ), stock::text ( content ) );
+		bool folder = os::file_is_folder ( place );
+
+		made.content.folder = folder ? place : stock::path_parent ( place );
+
+		if ( !folder )
+			workshop::views_content_pick ( made, place, workshop::listing_kind_of ( place, false ) );
+
+		workshop::dock_show ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONTENT ) );
+
+	}
 
 }
 
@@ -1057,6 +1065,40 @@ void program::editing_paint ( workshop::shell& made, graphics::canvas& paint ) {
 
 }
 
+void program::editing_draw ( workshop::shell& made, graphics::canvas& paint, gpu::device on, gpu::commands list, gpu::texture into, int32_t width, int32_t height ) {
+
+	const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
+	gpu::pass_desc pass;
+
+	graphics::canvas_begin ( paint, width, height );
+	editing_paint ( made, paint );
+	graphics::canvas_upload ( paint, list );
+	pass.colors [ 0 ].target = gpu::texture_view ( on, into );
+
+	for ( int32_t c = 0; c < 4; c++ )
+		pass.colors [ 0 ].clear.real [ c ] = clear [ c ];
+
+	pass.color_count = 1;
+	pass.width = width;
+	pass.height = height;
+	pass.name = "editor";
+
+	if ( !gpu::pass_begin ( list, pass ) )
+		return;
+
+	graphics::canvas_draw ( paint, list );
+	gpu::pass_end ( list );
+
+}
+
+void program::editing_settle_frames ( workshop::shell& made, int32_t width, int32_t height ) {
+
+	gui::pointer_state away;
+
+	for ( int32_t i = 0; i < 2; i++ )
+		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+
+}
 void program::editing_carry ( doing_state& state, workshop::shell& made, float width, float height, const char* carry ) {
 
 	if ( !carry || !state.at.game || !made.scene_drop.seen || !made.tree_drop.seen )
@@ -1086,7 +1128,6 @@ void program::editing_profile_frames ( workshop::shell& made, int32_t width, int
 	stock::text why;
 	graphics::canvas paint;
 	gpu::texture_desc wanted;
-	const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
 	bool paused = made.play.paused;
 
 	options.overlays_off = true;
@@ -1139,28 +1180,8 @@ void program::editing_profile_frames ( workshop::shell& made, int32_t width, int
 		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
 
 		gpu::commands list = gpu::commands_begin ( on );
-		gpu::pass_desc pass;
 
-		graphics::canvas_begin ( paint, width, height );
-		editing_paint ( made, paint );
-		graphics::canvas_upload ( paint, list );
-		pass.colors [ 0 ].target = gpu::texture_view ( on, target );
-
-		for ( int32_t c = 0; c < 4; c++ )
-			pass.colors [ 0 ].clear.real [ c ] = clear [ c ];
-
-		pass.color_count = 1;
-		pass.width = width;
-		pass.height = height;
-		pass.name = "editor";
-
-		if ( gpu::pass_begin ( list, pass ) ) {
-
-			graphics::canvas_draw ( paint, list );
-			gpu::pass_end ( list );
-
-		}
-
+		editing_draw ( made, paint, on, list, target, width, height );
 		gpu::commands_submit ( on, list );
 		gpu::frame_end ( on );
 
@@ -1177,8 +1198,7 @@ void program::editing_profile_frames ( workshop::shell& made, int32_t width, int
 	if ( count > 3 )
 		workshop::shell_act ( made, workshop::action_line ( "profiler_pick" ).natural ( "frame", tools::capture_at ( made.profiling.capture, count - 3 )->number ) );
 
-	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
-	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+	editing_settle_frames ( made, width, height );
 
 }
 
@@ -1187,14 +1207,12 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 	gpu::device_options options;
 	stock::text why;
 	stock::writer out;
-	gui::pointer_state away;
 	stock::list < uint8_t > pixels;
 
 	options.overlays_off = true;
 	options.backend = reference ? gpu::backend_kind::REFERENCE : gpu::backend_kind::VULKAN;
 
-	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
-	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+	editing_settle_frames ( made, width, height );
 
 	int64_t until = os::clock_now ( ) + EDITING_SHOT_SETTLE;
 
@@ -1206,8 +1224,8 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 	}
 
 	made.tuning.read_for = stock::text ( );
-	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
-	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+	editing_settle_frames ( made, width, height );
+
 	for ( int32_t round = 0; round < 3 && ( made.changes.job_kind != VERSIONING_JOB_NONE || !made.changes.queue.empty ( ) ); round++ ) {
 
 		while ( ( made.changes.job_kind != VERSIONING_JOB_NONE || !made.changes.queue.empty ( ) ) && os::clock_now ( ) < until ) {
@@ -1217,8 +1235,7 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 
 		}
 
-		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
-		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+		editing_settle_frames ( made, width, height );
 
 	}
 
@@ -1237,8 +1254,7 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 	if ( gpu::device_valid ( on ) && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::INTERFACE ) ) ) {
 
 		graphics::offscreen_draw ( on, width, height, clear, editing_fill, &picture, pixels, why );
-		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
-		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+		editing_settle_frames ( made, width, height );
 
 	}
 
@@ -1750,14 +1766,11 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( image.value != 0 ) {
 
 			int32_t width = gpu::surface_width ( on, screen );
-
-			last_width = width;
-			last_height = gpu::surface_height ( on, screen );
 			int32_t height = gpu::surface_height ( on, screen );
 			gpu::commands list = gpu::commands_begin ( on );
-			gpu::pass_desc pass;
-			const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
 
+			last_width = width;
+			last_height = height;
 			pointer.control = os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT );
 			pointer.alt = os::key_down ( shown, os::key::ALT_LEFT ) || os::key_down ( shown, os::key::ALT_RIGHT );
 			pointer.shift = os::key_down ( shown, os::key::SHIFT_LEFT ) || os::key_down ( shown, os::key::SHIFT_RIGHT );
@@ -1805,25 +1818,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			gpu::color_range range = gpu::surface_range ( on, screen );
 			bool encoded = range != gpu::color_range::STANDARD && editing_hdr_frame ( on, hdr, gpu::surface_format ( on, screen ), width, height );
 
-			graphics::canvas_begin ( paint, width, height );
-			editing_paint ( made, paint );
-			graphics::canvas_upload ( paint, list );
-			pass.colors [ 0 ].target = gpu::texture_view ( on, encoded ? hdr.picture : image );
-
-			for ( int32_t c = 0; c < 4; c++ )
-				pass.colors [ 0 ].clear.real [ c ] = clear [ c ];
-
-			pass.color_count = 1;
-			pass.width = width;
-			pass.height = height;
-			pass.name = "editor";
-
-			if ( gpu::pass_begin ( list, pass ) ) {
-
-				graphics::canvas_draw ( paint, list );
-				gpu::pass_end ( list );
-
-			}
+			editing_draw ( made, paint, on, list, encoded ? hdr.picture : image, width, height );
 
 			if ( encoded )
 				graphics::encoding_draw ( hdr.encoder, list, hdr.picture, image, width, height, range, made.hdr_facts.white );

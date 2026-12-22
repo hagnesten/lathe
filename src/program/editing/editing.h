@@ -57,6 +57,8 @@ namespace program {
 
 	int32_t editing_run ( const stock::list < stock::text >& arguments );
 
+	void editing_stage ( doing_state& state, workshop::shell& made, const stock::list < stock::text >& arguments, bool shot, bool scripted );
+
 	bool editing_controls ( workshop::shell& made, const char* path, stock::writer& out );
 
 	bool editing_arrange ( doing_state& state, workshop::shell& made, const char* workspace, bool window, stock::writer& out );
@@ -68,6 +70,10 @@ namespace program {
 	bool editing_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	void editing_paint ( workshop::shell& made, graphics::canvas& paint );
+
+	void editing_draw ( workshop::shell& made, graphics::canvas& paint, gpu::device on, gpu::commands list, gpu::texture into, int32_t width, int32_t height );
+
+	void editing_settle_frames ( workshop::shell& made, int32_t width, int32_t height );
 
 	int32_t editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference, const char* carry, int32_t profile );
 
