@@ -194,7 +194,7 @@ void net::rewind_restore ( world::world& in, const stock::list < rewind_saved >&
 
 }
 
-bool net::rewind_cast ( rewind_history& of, world::world& in, double when, world::entity shooter, const float* from, const float* direction, float distance, uint32_t layers, lathe::hit& out ) {
+bool net::rewind_cast ( rewind_history& of, world::world& in, double when, world::entity shooter, const float* from, const float* direction, float distance, uint32_t layers, lathe::hit& out, shot* noted ) {
 
 	stock::list < rewind_saved > saved;
 
@@ -202,6 +202,19 @@ bool net::rewind_cast ( rewind_history& of, world::world& in, double when, world
 	rewind_apply ( of, in, when, shooter, saved );
 
 	bool hit = play::bodies_ray ( in, false, from, direction, distance, layers, shooter, out );
+
+	if ( noted ) {
+
+		double oldest = static_cast < double > ( rewind_oldest ( of ) );
+
+		noted->limited = when < oldest;
+		noted->seen = stock::clamp ( when, oldest, static_cast < double > ( of.newest ) );
+		shots_land ( *noted, in, hit, out );
+
+		for ( const rewind_saved& kept : saved )
+			shots_near ( *noted, in, kept.who );
+
+	}
 
 	rewind_restore ( in, saved );
 

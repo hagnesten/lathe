@@ -373,7 +373,13 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 	facts.wrong_guesses = of.events.guesses.wrong;
 	ticking_network ( *of.in, facts );
 
-	if ( !ticking_run ( *of.in, *of.plan, of.jobs, of.tick, &of.replicas.catalog ) ) {
+	of.shots.tick = of.tick;
+
+	bool ran = ticking_run ( *of.in, *of.plan, of.jobs, of.tick, &of.replicas.catalog );
+
+	of.shots.tick = -1;
+
+	if ( !ran ) {
 
 		of.problem = of.plan->problem;
 
@@ -702,9 +708,41 @@ bool net::client_side_ray_given ( void* given, world::world& in, world::entity s
 
 	bool hit = play::bodies_ray ( in, false, from, direction, distance, layers, skip, out );
 
+	if ( of->shots.on && of->shots.tick >= 0 ) {
+
+		shot fired = shots_start ( of->shots.tick, of->slot, moment, from, direction, distance, layers );
+
+		fired.seen = of->seen_time + static_cast < double > ( fired.moment );
+		shots_land ( fired, in, hit, out );
+
+		for ( const rewind_saved& kept : of->drawn )
+			shots_near ( fired, in, kept.who );
+
+		shots_add ( of->shots, fired );
+
+	}
+
 	client_side_view_end ( *of );
 
 	return hit;
+
+}
+
+void net::client_side_ask ( client_side& of, const shot& ruled ) {
+
+	const input_command* command = inputs_at ( of.commands, ruled.tick );
+	double kept = of.seen_time;
+	lathe::hit ignored;
+
+	if ( !command || ruled.slot != of.slot || !of.owned.valid ( ) || shots_match ( of.shots, ruled ) )
+		return;
+
+	of.seen_time = static_cast < double > ( command->view_tick ) + inputs_fraction ( command->view_fraction );
+	of.shots.tick = ruled.tick;
+	client_side_ray_given ( &of, *of.in, of.owned, ruled.from, ruled.direction, ruled.distance, ruled.layers, world::entity ( ), ruled.moment, ignored );
+	of.shots.tick = -1;
+	of.seen_time = kept;
+	of.shots.kept.back ( ).asked = true;
 
 }
 

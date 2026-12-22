@@ -363,7 +363,15 @@ bool net::server_side_ray ( server_side& of, world::entity seer, const float* fr
 	const seat& one = of.seats [ owner ];
 	double when = static_cast < double > ( one.view_tick ) + one.view_fraction + stock::clamp ( static_cast < double > ( moment ), 0.0, 1.0 );
 
-	return rewind_cast ( of.history, *of.in, when, skip, from, direction, distance, layers, out );
+	if ( !of.shots.on )
+		return rewind_cast ( of.history, *of.in, when, skip, from, direction, distance, layers, out );
+
+	shot fired = shots_start ( of.tick, owner, moment, from, direction, distance, layers );
+	bool hit = rewind_cast ( of.history, *of.in, when, skip, from, direction, distance, layers, out, &fired );
+
+	shots_add ( of.shots, fired );
+
+	return hit;
 
 }
 

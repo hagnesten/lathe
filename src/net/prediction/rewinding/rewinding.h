@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "world/world/world.h"
+#include "net/prediction/shots/shots.h"
 #include "sdk/lathe/lathe.h"
 
 #define REWINDING_TICKS_MOST 4096
@@ -56,6 +57,6 @@ namespace net {
 
 	void rewind_restore ( world::world& in, const stock::list < rewind_saved >& saved );
 
-	bool rewind_cast ( rewind_history& of, world::world& in, double when, world::entity shooter, const float* from, const float* direction, float distance, uint32_t layers, lathe::hit& out );
+	bool rewind_cast ( rewind_history& of, world::world& in, double when, world::entity shooter, const float* from, const float* direction, float distance, uint32_t layers, lathe::hit& out, shot* noted = nullptr );
 
 }

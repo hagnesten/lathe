@@ -88,6 +88,7 @@ namespace net {
 		world::entity owned;
 		double offset [ 3 ] = { };
 		stock::list < rewind_saved > drawn;
+		shot_log shots;
 		int64_t corrections = 0;
 		int64_t snaps = 0;
 		int64_t resyncs = 0;
@@ -134,6 +135,8 @@ namespace net {
 	void client_side_others ( client_side& of, double time );
 
 	bool client_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out );
+
+	void client_side_ask ( client_side& of, const shot& ruled );
 
 	void client_side_view_begin ( client_side& of, double part );
 

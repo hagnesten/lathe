@@ -56,6 +56,7 @@ namespace workshop {
 		int64_t waited = 0;
 		int64_t counted_sent = 0;
 		int64_t counted_received = 0;
+		net::shot picked;
 
 		network_play ( ) = default;
 
@@ -86,6 +87,8 @@ namespace workshop {
 	bool networking_again ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, stock::text& why );
 
 	void networking_end ( network_play& of );
+
+	int32_t networking_player ( const network_play& of, int32_t slot );
 
 	stock::text networking_report ( const network_play& of );
 

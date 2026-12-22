@@ -204,6 +204,25 @@ To play over a bad connection, `play_network` (Play over the network in the Play
 
 While a networked game plays and the profiler records, each frame keeps the network's numbers and the profiler's network lane shows them for the picked frame: how many clients are in, their average round trip and loss, the bytes the server sent and received since the frame before, the size of its last snapshot and the clients' corrections. Saved profiles keep them.
 
+### Reading a shot
+
+The Network view (`view_show view=network`) lists the newest 256 rays cast with `cast_3d_seen_by` for a player in the networked game being played:
+
+| Column | Meaning |
+| --- | --- |
+| Tick | when it was fired, to a hundredth of a tick |
+| Saw | what it hit in the player's own game, with the others where the player saw them. `(not predicted)` means that the game casts this ray only on the server, so the player's game was asked afterwards, from the eye the server used |
+| Server hit | what it hit on the server, with the others put back |
+| Rewound | how far back the server put them |
+| Result | `Agreed`, or why the two differ: the shooter or the target stood somewhere else on the server and by how much, the player saw further back than the server keeps, or the server fired no such shot |
+
+Click a shot to draw it from above, fired from left to right and centered on its target: the ray, the hit and the bodies nearest to it, once as the player saw them and once as the server did.
+
+| Action | What it does |
+| --- | --- |
+| `network_shots count=20` | Lists the newest shots, one a line |
+| `network_shot tick=812 player=2 order=1` | Picks a shot in the Network view; `order` tells apart the shots of one player in one tick |
+
 ## Network simulation
 
 Every connection can run through a simulator that sits between the transport and the socket and acts on what is sent:

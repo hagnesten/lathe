@@ -1066,6 +1066,9 @@
     <Filter Include="src\net\prediction\rewinding">
       <UniqueIdentifier>{322B9F7B-C9E4-ADC9-E286-F8DA31652EAA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\prediction\shots">
+      <UniqueIdentifier>{C28E4C70-B184-1E6A-F92B-DE06BA0A55A7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\replication">
       <UniqueIdentifier>{34D60F4B-E794-C29A-BCA1-302749685D63}</UniqueIdentifier>
     </Filter>
@@ -2575,6 +2578,9 @@
     <Filter Include="src\tests\ship_tests">
       <UniqueIdentifier>{2A474FEE-DCD2-3273-7BD5-C1B7F8796A50}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\shots_tests">
+      <UniqueIdentifier>{18E36CE4-70C6-BEEE-A1C3-EBE9A8658CE6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\skeleton_tests">
       <UniqueIdentifier>{DE2F9A32-AF0A-C075-BEE0-DFBB2ECF6350}</UniqueIdentifier>
     </Filter>
@@ -2914,6 +2920,9 @@
     <Filter Include="src\workshop\shipping">
       <UniqueIdentifier>{20436E73-5C23-7D77-BEF4-4EB4B8E18EAC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\shooting">
+      <UniqueIdentifier>{BAE2B058-755B-46DB-071A-603F22769A02}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\skeletons">
       <UniqueIdentifier>{DCF1F023-1BC3-6C3D-4178-0D2D1A84C81A}</UniqueIdentifier>
     </Filter>
@@ -3000,6 +3009,9 @@
     </Filter>
     <Filter Include="src\workshop\views\motion">
       <UniqueIdentifier>{998D947A-15A6-2FC0-3ECF-BB82C685222C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\network">
+      <UniqueIdentifier>{807A2B37-3B21-6A61-3373-23F1B0E05F2C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\new_scene">
       <UniqueIdentifier>{46D666F4-3508-2867-4829-4A71AB8F3A4E}</UniqueIdentifier>
@@ -4082,6 +4094,9 @@
     </ClCompile>
     <ClCompile Include="src\net\prediction\rewinding\rewinding.cpp">
       <Filter>src\net\prediction\rewinding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\prediction\shots\shots.cpp">
+      <Filter>src\net\prediction\shots</Filter>
     </ClCompile>
     <ClCompile Include="src\net\replication\catalog\catalog.cpp">
       <Filter>src\net\replication\catalog</Filter>
@@ -5349,6 +5364,9 @@
     <ClCompile Include="src\tests\ship_tests\ship_tests.cpp">
       <Filter>src\tests\ship_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\shots_tests\shots_tests.cpp">
+      <Filter>src\tests\shots_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp">
       <Filter>src\tests\skeleton_tests</Filter>
     </ClCompile>
@@ -5676,6 +5694,9 @@
     <ClCompile Include="src\workshop\shipping\shipping.cpp">
       <Filter>src\workshop\shipping</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\shooting\shooting.cpp">
+      <Filter>src\workshop\shooting</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\skeletons\skeletons.cpp">
       <Filter>src\workshop\skeletons</Filter>
     </ClCompile>
@@ -5759,6 +5780,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\motion\motion.cpp">
       <Filter>src\workshop\views\motion</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\network\network.cpp">
+      <Filter>src\workshop\views\network</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\new_scene\new_scene.cpp">
       <Filter>src\workshop\views\new_scene</Filter>
@@ -6817,6 +6841,9 @@
     </ClInclude>
     <ClInclude Include="src\net\prediction\rewinding\rewinding.h">
       <Filter>src\net\prediction\rewinding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\prediction\shots\shots.h">
+      <Filter>src\net\prediction\shots</Filter>
     </ClInclude>
     <ClInclude Include="src\net\replication\catalog\catalog.h">
       <Filter>src\net\replication\catalog</Filter>
@@ -8177,6 +8204,9 @@
     <ClInclude Include="src\tests\ship_tests\ship_tests.h">
       <Filter>src\tests\ship_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\shots_tests\shots_tests.h">
+      <Filter>src\tests\shots_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h">
       <Filter>src\tests\skeleton_tests</Filter>
     </ClInclude>
@@ -8507,6 +8537,9 @@
     <ClInclude Include="src\workshop\shipping\shipping.h">
       <Filter>src\workshop\shipping</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\shooting\shooting.h">
+      <Filter>src\workshop\shooting</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\skeletons\skeletons.h">
       <Filter>src\workshop\skeletons</Filter>
     </ClInclude>
@@ -8590,6 +8623,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\motion\motion.h">
       <Filter>src\workshop\views\motion</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\network\network.h">
+      <Filter>src\workshop\views\network</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\new_scene\new_scene.h">
       <Filter>src\workshop\views\new_scene</Filter>

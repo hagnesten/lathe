@@ -330,6 +330,7 @@ SOURCES = \
 	src/net/prediction/inputs/inputs.cpp \
 	src/net/prediction/interpolator/interpolator.cpp \
 	src/net/prediction/rewinding/rewinding.cpp \
+	src/net/prediction/shots/shots.cpp \
 	src/net/replication/catalog/catalog.cpp \
 	src/net/replication/guessing/guessing.cpp \
 	src/net/replication/mirror/mirror.cpp \
@@ -778,6 +779,7 @@ SOURCES = \
 	src/tests/shell_tests/shell_tests.cpp \
 	src/tests/shelving_tests/shelving_tests.cpp \
 	src/tests/ship_tests/ship_tests.cpp \
+	src/tests/shots_tests/shots_tests.cpp \
 	src/tests/skeleton_tests/skeleton_tests.cpp \
 	src/tests/skinning_tests/skinning_tests.cpp \
 	src/tests/smoothing_tests/smoothing_tests.cpp \
@@ -887,6 +889,7 @@ SOURCES = \
 	src/workshop/shell/shell.cpp \
 	src/workshop/shelving/shelving.cpp \
 	src/workshop/shipping/shipping.cpp \
+	src/workshop/shooting/shooting.cpp \
 	src/workshop/skeletons/skeletons.cpp \
 	src/workshop/starter/starter.cpp \
 	src/workshop/suggesting/suggesting.cpp \
@@ -915,6 +918,7 @@ SOURCES = \
 	src/workshop/views/machine/machine.cpp \
 	src/workshop/views/mixer/mixer.cpp \
 	src/workshop/views/motion/motion.cpp \
+	src/workshop/views/network/network.cpp \
 	src/workshop/views/new_scene/new_scene.cpp \
 	src/workshop/views/output/output.cpp \
 	src/workshop/views/palette/palette.cpp \
@@ -1269,6 +1273,7 @@ HEADERS = \
 	src/net/prediction/inputs/inputs.h \
 	src/net/prediction/interpolator/interpolator.h \
 	src/net/prediction/rewinding/rewinding.h \
+	src/net/prediction/shots/shots.h \
 	src/net/replication/catalog/catalog.h \
 	src/net/replication/guessing/guessing.h \
 	src/net/replication/messages/messages.h \
@@ -1736,6 +1741,7 @@ HEADERS = \
 	src/tests/shell_tests/shell_tests.h \
 	src/tests/shelving_tests/shelving_tests.h \
 	src/tests/ship_tests/ship_tests.h \
+	src/tests/shots_tests/shots_tests.h \
 	src/tests/skeleton_tests/skeleton_tests.h \
 	src/tests/skinning_tests/skinning_tests.h \
 	src/tests/smoothing_tests/smoothing_tests.h \
@@ -1846,6 +1852,7 @@ HEADERS = \
 	src/workshop/shell/shell.h \
 	src/workshop/shelving/shelving.h \
 	src/workshop/shipping/shipping.h \
+	src/workshop/shooting/shooting.h \
 	src/workshop/skeletons/skeletons.h \
 	src/workshop/starter/starter.h \
 	src/workshop/suggesting/suggesting.h \
@@ -1874,6 +1881,7 @@ HEADERS = \
 	src/workshop/views/machine/machine.h \
 	src/workshop/views/mixer/mixer.h \
 	src/workshop/views/motion/motion.h \
+	src/workshop/views/network/network.h \
 	src/workshop/views/new_scene/new_scene.h \
 	src/workshop/views/output/output.h \
 	src/workshop/views/palette/palette.h \

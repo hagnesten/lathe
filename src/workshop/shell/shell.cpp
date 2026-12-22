@@ -28,6 +28,7 @@
 #include "workshop/views/errors/errors.h"
 #include "workshop/views/output/output.h"
 #include "workshop/views/references/references.h"
+#include "workshop/views/network/network.h"
 #include "workshop/views/changes/changes.h"
 #include "workshop/views/history/history.h"
 #include "workshop/views/settings/settings.h"
@@ -706,6 +707,8 @@ void workshop::shell_view ( shell& made, int32_t view ) {
 		views_turned ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::INTERFACE ) )
 		views_interface ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::NETWORK ) )
+		views_network ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::MACHINE ) )
 		views_machine ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::MIXER ) )
@@ -1110,7 +1113,7 @@ float workshop::shell_list_height ( const shell& made, float top, int32_t rows, 
 
 gui::glyph workshop::shell_view_glyph ( int32_t view ) {
 
-	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::CHART, gui::glyph::LAYERS, gui::glyph::SAVE, gui::glyph::BRANCH, gui::glyph::PIN, gui::glyph::INFO, gui::glyph::PICTURE, gui::glyph::BOX, gui::glyph::SOUND };
+	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::CHART, gui::glyph::LAYERS, gui::glyph::SAVE, gui::glyph::BRANCH, gui::glyph::PIN, gui::glyph::INFO, gui::glyph::PICTURE, gui::glyph::BOX, gui::glyph::SOUND, gui::glyph::SPHERE };
 
 	return view >= 0 && view < DOCK_VIEWS ? shapes [ view ] : gui::glyph::FILE;
 

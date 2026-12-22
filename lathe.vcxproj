@@ -324,6 +324,7 @@
     <ClCompile Include="src\net\prediction\inputs\inputs.cpp" />
     <ClCompile Include="src\net\prediction\interpolator\interpolator.cpp" />
     <ClCompile Include="src\net\prediction\rewinding\rewinding.cpp" />
+    <ClCompile Include="src\net\prediction\shots\shots.cpp" />
     <ClCompile Include="src\net\replication\catalog\catalog.cpp" />
     <ClCompile Include="src\net\replication\guessing\guessing.cpp" />
     <ClCompile Include="src\net\replication\mirror\mirror.cpp" />
@@ -746,6 +747,7 @@
     <ClCompile Include="src\tests\shell_tests\shell_tests.cpp" />
     <ClCompile Include="src\tests\shelving_tests\shelving_tests.cpp" />
     <ClCompile Include="src\tests\ship_tests\ship_tests.cpp" />
+    <ClCompile Include="src\tests\shots_tests\shots_tests.cpp" />
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp" />
     <ClCompile Include="src\tests\skinning_tests\skinning_tests.cpp" />
     <ClCompile Include="src\tests\smoothing_tests\smoothing_tests.cpp" />
@@ -855,6 +857,7 @@
     <ClCompile Include="src\workshop\shell\shell.cpp" />
     <ClCompile Include="src\workshop\shelving\shelving.cpp" />
     <ClCompile Include="src\workshop\shipping\shipping.cpp" />
+    <ClCompile Include="src\workshop\shooting\shooting.cpp" />
     <ClCompile Include="src\workshop\skeletons\skeletons.cpp" />
     <ClCompile Include="src\workshop\starter\starter.cpp" />
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp" />
@@ -883,6 +886,7 @@
     <ClCompile Include="src\workshop\views\machine\machine.cpp" />
     <ClCompile Include="src\workshop\views\mixer\mixer.cpp" />
     <ClCompile Include="src\workshop\views\motion\motion.cpp" />
+    <ClCompile Include="src\workshop\views\network\network.cpp" />
     <ClCompile Include="src\workshop\views\new_scene\new_scene.cpp" />
     <ClCompile Include="src\workshop\views\output\output.cpp" />
     <ClCompile Include="src\workshop\views\palette\palette.cpp" />
@@ -1237,6 +1241,7 @@
     <ClInclude Include="src\net\prediction\inputs\inputs.h" />
     <ClInclude Include="src\net\prediction\interpolator\interpolator.h" />
     <ClInclude Include="src\net\prediction\rewinding\rewinding.h" />
+    <ClInclude Include="src\net\prediction\shots\shots.h" />
     <ClInclude Include="src\net\replication\catalog\catalog.h" />
     <ClInclude Include="src\net\replication\guessing\guessing.h" />
     <ClInclude Include="src\net\replication\messages\messages.h" />
@@ -1690,6 +1695,7 @@
     <ClInclude Include="src\tests\shell_tests\shell_tests.h" />
     <ClInclude Include="src\tests\shelving_tests\shelving_tests.h" />
     <ClInclude Include="src\tests\ship_tests\ship_tests.h" />
+    <ClInclude Include="src\tests\shots_tests\shots_tests.h" />
     <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h" />
     <ClInclude Include="src\tests\skinning_tests\skinning_tests.h" />
     <ClInclude Include="src\tests\smoothing_tests\smoothing_tests.h" />
@@ -1800,6 +1806,7 @@
     <ClInclude Include="src\workshop\shell\shell.h" />
     <ClInclude Include="src\workshop\shelving\shelving.h" />
     <ClInclude Include="src\workshop\shipping\shipping.h" />
+    <ClInclude Include="src\workshop\shooting\shooting.h" />
     <ClInclude Include="src\workshop\skeletons\skeletons.h" />
     <ClInclude Include="src\workshop\starter\starter.h" />
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />
@@ -1828,6 +1835,7 @@
     <ClInclude Include="src\workshop\views\machine\machine.h" />
     <ClInclude Include="src\workshop\views\mixer\mixer.h" />
     <ClInclude Include="src\workshop\views\motion\motion.h" />
+    <ClInclude Include="src\workshop\views\network\network.h" />
     <ClInclude Include="src\workshop\views\new_scene\new_scene.h" />
     <ClInclude Include="src\workshop\views\output\output.h" />
     <ClInclude Include="src\workshop\views\palette\palette.h" />

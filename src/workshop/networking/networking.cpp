@@ -87,6 +87,8 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 	of.waited = 0;
 	of.counted_sent = 0;
 	of.counted_received = 0;
+	of.picked = net::shot ( );
+	of.server->shots.on = true;
 
 	if ( !play::play_open ( *of.served, bytes.data ( ), bytes.count ( ), modules, true ) ) {
 
@@ -156,6 +158,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 	for ( network_guest* guest : of.guests ) {
 
+		guest->session.shots.on = true;
 		guest->session.rerunning = &guest->play->hearing.hushed;
 		guest->play->host.output.rewinder = &guest->session;
 		guest->play->host.output.ray_seen = net::client_side_ray_given;
@@ -193,6 +196,10 @@ bool workshop::networking_tick ( network_play& of, const input::device_frame* he
 		net::client_side_update ( guest.session, of.now, { &hand, networking_sample } );
 		guest.play->hearing.moment = play::hearing_moment::FRAME;
 		play::hearing_tick ( guest.play->hearing, *guest.play->in, of.server->step );
+
+		for ( const net::shot& one : of.server->shots.kept )
+			if ( one.tick == of.server->tick )
+				net::client_side_ask ( guest.session, one );
 
 	}
 
@@ -346,6 +353,16 @@ void workshop::networking_counts ( network_play& of, tools::profile_counts& into
 	into.snapshot = of.server->last_snapshot;
 	of.counted_sent = sent;
 	of.counted_received = received;
+
+}
+
+int32_t workshop::networking_player ( const network_play& of, int32_t slot ) {
+
+	for ( int32_t i = 0; i < of.guests.count ( ); i++ )
+		if ( of.guests [ i ]->session.slot == slot )
+			return i;
+
+	return -1;
 
 }
 

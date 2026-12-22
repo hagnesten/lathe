@@ -3,7 +3,7 @@
 
 const char* workshop::dock_view_title ( int32_t view ) {
 
-	const char* titles [ DOCK_VIEWS ] = { "Hierarchy", "Scene", "Game", "Code", "Console", "Inspector", "Ship", "Content", "Shortcuts", "Error List", "Output", "References", "Git Changes", "History", "Settings", "Animation", "Table", "Profiler", "Layers", "States", "State Machine", "Presets", "Tutorial", "Turned Sprites", "Interface", "Mixer" };
+	const char* titles [ DOCK_VIEWS ] = { "Hierarchy", "Scene", "Game", "Code", "Console", "Inspector", "Ship", "Content", "Shortcuts", "Error List", "Output", "References", "Git Changes", "History", "Settings", "Animation", "Table", "Profiler", "Layers", "States", "State Machine", "Presets", "Tutorial", "Turned Sprites", "Interface", "Mixer", "Network" };
 
 	return view >= 0 && view < DOCK_VIEWS ? titles [ view ] : "";
 
@@ -11,7 +11,7 @@ const char* workshop::dock_view_title ( int32_t view ) {
 
 const char* workshop::dock_view_key ( int32_t view ) {
 
-	const char* keys [ DOCK_VIEWS ] = { "hierarchy", "scene", "game", "code", "console", "inspector", "ship", "content", "shortcuts", "errors", "output", "references", "changes", "history", "settings", "animation", "table", "profiler", "layers", "states", "machine", "presets", "tutorial", "turned", "interface", "mixer" };
+	const char* keys [ DOCK_VIEWS ] = { "hierarchy", "scene", "game", "code", "console", "inspector", "ship", "content", "shortcuts", "errors", "output", "references", "changes", "history", "settings", "animation", "table", "profiler", "layers", "states", "machine", "presets", "tutorial", "turned", "interface", "mixer", "network" };
 
 	return view >= 0 && view < DOCK_VIEWS ? keys [ view ] : "";
 
@@ -283,7 +283,7 @@ void workshop::dock_show ( dock_layout& layout, int32_t view ) {
 
 	}
 
-	bool below = view == static_cast < int32_t > ( dock_view::ERRORS ) || view == static_cast < int32_t > ( dock_view::OUTPUT ) || view == static_cast < int32_t > ( dock_view::REFERENCES ) || view == static_cast < int32_t > ( dock_view::HISTORY ) || view == static_cast < int32_t > ( dock_view::ANIMATION ) || view == static_cast < int32_t > ( dock_view::TABLE ) || view == static_cast < int32_t > ( dock_view::PROFILER ) || view == static_cast < int32_t > ( dock_view::STATES ) || view == static_cast < int32_t > ( dock_view::TUTORIAL );
+	bool below = view == static_cast < int32_t > ( dock_view::ERRORS ) || view == static_cast < int32_t > ( dock_view::OUTPUT ) || view == static_cast < int32_t > ( dock_view::REFERENCES ) || view == static_cast < int32_t > ( dock_view::HISTORY ) || view == static_cast < int32_t > ( dock_view::ANIMATION ) || view == static_cast < int32_t > ( dock_view::TABLE ) || view == static_cast < int32_t > ( dock_view::PROFILER ) || view == static_cast < int32_t > ( dock_view::STATES ) || view == static_cast < int32_t > ( dock_view::TUTORIAL ) || view == static_cast < int32_t > ( dock_view::NETWORK );
 	bool tree = view == static_cast < int32_t > ( dock_view::LAYERS ) && dock_where ( layout, static_cast < int32_t > ( dock_view::HIERARCHY ), group, index );
 
 	tree = tree || ( view == static_cast < int32_t > ( dock_view::PRESETS ) && dock_where ( layout, static_cast < int32_t > ( dock_view::INSPECTOR ), group, index ) );

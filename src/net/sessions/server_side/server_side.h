@@ -55,6 +55,7 @@ namespace net {
 		publisher replicas;
 		remote_box events;
 		rewind_history history;
+		shot_log shots;
 		stock::list < seat > seats;
 		server_settings settings;
 		int64_t tick = 0;
