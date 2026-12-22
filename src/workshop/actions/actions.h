@@ -48,6 +48,8 @@ namespace workshop {
 
 	struct share_session;
 
+	struct assistant_session;
+
 	struct action_registry;
 
 	typedef bool ( *scene_opener ) ( void* given, const char* path, stock::text& why );
@@ -125,6 +127,7 @@ namespace workshop {
 		mixing_sheet* mixing = nullptr;
 		network_play* network = nullptr;
 		share_session* sharing = nullptr;
+		assistant_session* assistant = nullptr;
 		int32_t* window_wanted = nullptr;
 		int32_t* theme = nullptr;
 		stock::list < stock::text >* folded = nullptr;

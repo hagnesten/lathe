@@ -322,7 +322,6 @@
     <ClCompile Include="src\image\arrange\arrange.cpp" />
     <ClCompile Include="src\image\aseprite\reading\reading.cpp" />
     <ClCompile Include="src\image\aseprite\sheet\sheet.cpp" />
-    <ClCompile Include="src\image\basis\basis.cpp" />
     <ClCompile Include="src\image\blending\blending.cpp" />
     <ClCompile Include="src\image\blocks\astc\ends\ends.cpp" />
     <ClCompile Include="src\image\blocks\astc\integers\integers.cpp" />
@@ -333,7 +332,6 @@
     <ClCompile Include="src\image\blocks\colors\colors.cpp" />
     <ClCompile Include="src\image\blocks\etc\etc.cpp" />
     <ClCompile Include="src\image\blocks\surface\surface.cpp" />
-    <ClCompile Include="src\image\blocks\uastc\uastc.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
     <ClCompile Include="src\image\cube\cube.cpp" />
@@ -759,7 +757,7 @@
     <ClCompile Include="src\tests\aseprite_tests\aseprite_tests.cpp" />
     <ClCompile Include="src\tests\assembly_tests\assembly_tests.cpp" />
     <ClCompile Include="src\tests\assets_tests\assets_tests.cpp" />
-    <ClCompile Include="src\tests\basis_tests\basis_tests.cpp" />
+    <ClCompile Include="src\tests\assisting_tests\assisting_tests.cpp" />
     <ClCompile Include="src\tests\billets_tests\billets_tests.cpp" />
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
     <ClCompile Include="src\tests\bit_tools\bit_tools.cpp" />
@@ -1059,6 +1057,7 @@
     <ClCompile Include="src\tools\profiler\summary\summary.cpp" />
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\arranging\arranging.cpp" />
+    <ClCompile Include="src\workshop\assisting\assisting.cpp" />
     <ClCompile Include="src\workshop\bodies\bodies.cpp" />
     <ClCompile Include="src\workshop\bookmarking\bookmarking.cpp" />
     <ClCompile Include="src\workshop\browsing\browsing.cpp" />
@@ -1146,6 +1145,7 @@
     <ClCompile Include="src\workshop\versioning\versioning.cpp" />
     <ClCompile Include="src\workshop\viewing\viewing.cpp" />
     <ClCompile Include="src\workshop\views\animation\animation.cpp" />
+    <ClCompile Include="src\workshop\views\assistant\assistant.cpp" />
     <ClCompile Include="src\workshop\views\body\body.cpp" />
     <ClCompile Include="src\workshop\views\bones\bones.cpp" />
     <ClCompile Include="src\workshop\views\changes\changes.cpp" />
@@ -1532,7 +1532,6 @@
     <ClInclude Include="src\image\arrange\arrange.h" />
     <ClInclude Include="src\image\aseprite\reading\reading.h" />
     <ClInclude Include="src\image\aseprite\sheet\sheet.h" />
-    <ClInclude Include="src\image\basis\basis.h" />
     <ClInclude Include="src\image\blending\blending.h" />
     <ClInclude Include="src\image\blocks\astc\ends\ends.h" />
     <ClInclude Include="src\image\blocks\astc\integers\integers.h" />
@@ -1543,7 +1542,6 @@
     <ClInclude Include="src\image\blocks\colors\colors.h" />
     <ClInclude Include="src\image\blocks\etc\etc.h" />
     <ClInclude Include="src\image\blocks\surface\surface.h" />
-    <ClInclude Include="src\image\blocks\uastc\uastc.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
     <ClInclude Include="src\image\convert\convert.h" />
     <ClInclude Include="src\image\cube\cube.h" />
@@ -2002,7 +2000,7 @@
     <ClInclude Include="src\tests\aseprite_tests\aseprite_tests.h" />
     <ClInclude Include="src\tests\assembly_tests\assembly_tests.h" />
     <ClInclude Include="src\tests\assets_tests\assets_tests.h" />
-    <ClInclude Include="src\tests\basis_tests\basis_tests.h" />
+    <ClInclude Include="src\tests\assisting_tests\assisting_tests.h" />
     <ClInclude Include="src\tests\billets_tests\billets_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
     <ClInclude Include="src\tests\bit_tools\bit_tools.h" />
@@ -2303,6 +2301,7 @@
     <ClInclude Include="src\tools\profiler\summary\summary.h" />
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\arranging\arranging.h" />
+    <ClInclude Include="src\workshop\assisting\assisting.h" />
     <ClInclude Include="src\workshop\bodies\bodies.h" />
     <ClInclude Include="src\workshop\bookmarking\bookmarking.h" />
     <ClInclude Include="src\workshop\browsing\browsing.h" />
@@ -2391,6 +2390,7 @@
     <ClInclude Include="src\workshop\versioning\versioning.h" />
     <ClInclude Include="src\workshop\viewing\viewing.h" />
     <ClInclude Include="src\workshop\views\animation\animation.h" />
+    <ClInclude Include="src\workshop\views\assistant\assistant.h" />
     <ClInclude Include="src\workshop\views\body\body.h" />
     <ClInclude Include="src\workshop\views\bones\bones.h" />
     <ClInclude Include="src\workshop\views\changes\changes.h" />

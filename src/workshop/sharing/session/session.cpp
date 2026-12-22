@@ -74,7 +74,7 @@ bool workshop::sharing_host ( share_session& of, document& doc, const share_open
 	if ( relayed )
 		at = os::address_toward ( relay );
 
-	if ( !sharing_secret ( how, of.secret ) || !sharing_begin ( of, doc, how, linking ) ) {
+	if ( !sharing_secret ( how.entropy, of.secret ) || !sharing_begin ( of, doc, how, linking ) ) {
 
 		why = stock::text ( ENDPOINT_NO_RANDOM );
 
@@ -181,6 +181,8 @@ void workshop::sharing_stop ( share_session& of, share_refusal why, int64_t now 
 	of.heard.clear ( );
 	of.arriving.clear ( );
 	of.place = stock::text ( );
+	of.welcome = stock::text ( );
+	of.welcomed = 0;
 	of.watched = -1;
 
 	if ( !of.note.empty ( ) )
@@ -232,13 +234,43 @@ void workshop::sharing_finish ( share_session& of ) {
 
 stock::text workshop::sharing_invite ( const share_session& of ) {
 
+	return sharing_invite_with ( of, of.secret );
+
+}
+
+bool workshop::sharing_welcome ( share_session& of, stock::text& invite ) {
+
+	of.welcomed = 0;
+
+	if ( !sharing_secret ( os::entropy_fill, of.welcome ) )
+		return false;
+
+	invite = sharing_invite_with ( of, of.welcome );
+
+	return !invite.empty ( );
+
+}
+
+void workshop::sharing_welcome_end ( share_session& of, int64_t now ) {
+
+	of.welcome = stock::text ( );
+
+	if ( of.welcomed )
+		sharing_remove ( of, of.welcomed, now );
+
+	of.welcomed = 0;
+
+}
+
+stock::text workshop::sharing_invite_with ( const share_session& of, const stock::text& secret ) {
+
 	const net::route& through = of.link.wire.through;
 	stock::text place = through.state == net::route_state::OPEN ? words_grouped ( through.code, NOTES_CODE_LETTERS ) : of.place;
 
 	if ( !of.hosting || of.state != share_state::OPEN || place.empty ( ) )
 		return stock::text ( );
 
-	return stock::writer ( ).add ( place ).letter ( '/' ).add ( words_grouped ( of.secret.get ( ), of.secret.size ( ) ) ).take ( );
+	return stock::writer ( ).add ( place ).letter ( '/' ).add ( words_grouped ( secret.get ( ), secret.size ( ) ) ).take ( );
 
 }
 
@@ -557,10 +589,15 @@ void workshop::sharing_knocked ( share_session& of, share_person& from, stock::p
 	uint8_t given [ SHA256_SIZE ] = { };
 	uint8_t proof [ SHA256_SIZE ] = { };
 	stock::pack_writer made;
+	bool whole = in.raw ( given, SHA256_SIZE ) && words_text ( in, from.name, SHARING_NAME_MOST );
+
+	words_proof ( of.welcome, SHARING_GUEST_LABEL, said, proof );
+
+	bool welcome = !of.welcome.empty ( ) && stock::sealing_same ( given, proof, SHA256_SIZE );
 
 	words_proof ( of.secret, SHARING_GUEST_LABEL, said, proof );
 
-	if ( !in.raw ( given, SHA256_SIZE ) || !words_text ( in, from.name, SHARING_NAME_MOST ) || !stock::sealing_same ( given, proof, SHA256_SIZE ) ) {
+	if ( !whole || ( !welcome && !stock::sealing_same ( given, proof, SHA256_SIZE ) ) ) {
 
 		made.u8 ( static_cast < uint8_t > ( share_word::REFUSED ) );
 		made.u8 ( static_cast < uint8_t > ( share_refusal::SECRET ) );
@@ -572,10 +609,17 @@ void workshop::sharing_knocked ( share_session& of, share_person& from, stock::p
 	}
 
 	from.state = share_state::WAITING;
-	words_proof ( of.secret, SHARING_HOST_LABEL, said, proof );
+	words_proof ( welcome ? of.welcome : of.secret, SHARING_HOST_LABEL, said, proof );
 	made.u8 ( static_cast < uint8_t > ( share_word::OPENED ) );
 	made.raw ( proof, SHA256_SIZE );
 	sharing_send ( of, from.link, made );
+
+	if ( !welcome )
+		return;
+
+	of.welcome = stock::text ( );
+	of.welcomed = from.id;
+	sharing_let_in ( of, from.id, true );
 
 }
 
@@ -1005,7 +1049,7 @@ void workshop::sharing_heard_steps ( share_session& of ) {
 		stock::pack_writer made;
 
 		journal_rebase ( *of.doc, given.step, false );
-		given.step.own = false;
+		given.step.own = of.welcomed != 0 && given.person == of.welcomed;
 		of.number++;
 		made.u8 ( static_cast < uint8_t > ( share_word::STEP ) );
 		words_step ( made, given.person, given.step );
@@ -1210,7 +1254,7 @@ void workshop::sharing_forget ( share_session& of, int32_t index ) {
 
 }
 
-bool workshop::sharing_secret ( const share_opening& how, stock::text& out ) {
+bool workshop::sharing_secret ( bool ( *entropy ) ( void* into, int64_t size ), stock::text& out ) {
 
 	stock::writer letters;
 
@@ -1218,7 +1262,7 @@ bool workshop::sharing_secret ( const share_opening& how, stock::text& out ) {
 
 		uint8_t drawn = 0;
 
-		if ( !how.entropy ( &drawn, 1 ) )
+		if ( !entropy ( &drawn, 1 ) )
 			return false;
 
 		drawn &= 31;

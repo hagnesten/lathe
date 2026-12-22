@@ -80,6 +80,8 @@ namespace workshop {
 		stock::text name;
 		stock::text place;
 		stock::text secret;
+		stock::text welcome;
+		uint32_t welcomed = 0;
 		stock::text note;
 		stock::text file;
 		share_opener open = nullptr;
@@ -122,6 +124,12 @@ namespace workshop {
 	void sharing_finish ( share_session& of );
 
 	stock::text sharing_invite ( const share_session& of );
+
+	stock::text sharing_invite_with ( const share_session& of, const stock::text& secret );
+
+	bool sharing_welcome ( share_session& of, stock::text& invite );
+
+	void sharing_welcome_end ( share_session& of, int64_t now );
 
 	bool sharing_let_in ( share_session& of, uint32_t person, bool editing );
 
@@ -189,6 +197,6 @@ namespace workshop {
 
 	void sharing_forget ( share_session& of, int32_t index );
 
-	bool sharing_secret ( const share_opening& how, stock::text& out );
+	bool sharing_secret ( bool ( *entropy ) ( void* into, int64_t size ), stock::text& out );
 
 }

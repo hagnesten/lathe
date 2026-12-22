@@ -24,6 +24,7 @@ constinit const float fonts::icons_program [ ] = {
 	ICONS_GLYPH, 59149, ICONS_PATH, 3, 2.5f, 5.0f, 7.5f, 10.0f, 12.5f, 5.0f,
 	ICONS_GLYPH, 59244, ICONS_PATH, 3, 5.0f, 2.5f, 10.0f, 7.5f, 5.0f, 12.5f,
 	ICONS_GLYPH, 59153, ICONS_LINE, 2.0f, 2.0f, 13.0f, 13.0f, ICONS_LINE, 13.0f, 2.0f, 2.0f, 13.0f,
+	ICONS_GLYPH, 59581, ICONS_LOOP, 7, 1.5f, 2.5f, 14.5f, 2.5f, 14.5f, 11.0f, 7.5f, 11.0f, 4.5f, 14.0f, 4.5f, 11.0f, 1.5f, 11.0f,
 	ICONS_GLYPH, 59752, ICONS_FRAME, 5.0f, 1.5f, 5.0f, 4.0f, 0.5f, ICONS_FRAME, 1.0f, 9.5f, 5.0f, 4.0f, 0.5f, ICONS_FRAME, 9.0f, 9.5f, 5.0f, 4.0f, 0.5f, ICONS_LINE, 7.5f, 5.5f, 7.5f, 7.5f, ICONS_PATH, 4, 3.5f, 9.5f, 3.5f, 7.5f, 11.5f, 7.5f, 11.5f, 9.5f,
 	ICONS_GLYPH, 59336, ICONS_RING, 7.5f, 7.5f, 6.0f, ICONS_DISC, 7.5f, 7.5f, 3.0f,
 	ICONS_GLYPH, 59155, ICONS_GEAR, 7.5f, 7.5f, 5.0f, 6.75f, 8, 0.15f, 0.24f, ICONS_RING, 7.5f, 7.5f, 2.25f,

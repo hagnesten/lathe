@@ -116,7 +116,8 @@ namespace gui {
 		LOCK,
 		LAYERS,
 		CURVE,
-		NETWORK
+		NETWORK,
+		SPEECH
 
 	};
 

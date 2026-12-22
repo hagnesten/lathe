@@ -1408,11 +1408,19 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	graphics::canvas paint;
 	gui::pointer_state pointer;
 	editing_hdr hdr;
+	stock::text settings;
 
 	paint.pictures.background = frames <= 0;
 
 	if ( frames > 0 )
 		made.hdr_range = 0;
+
+	if ( frames <= 0 && os::folder_settings ( "Lathe", settings ) == os::file_error::NONE ) {
+
+		made.assistant.file = stock::path_join ( settings, ASSISTING_FILE );
+		workshop::assisting_read ( made.assistant );
+
+	}
 
 	editing_hdr_facts ( made, shown );
 	hdr.range = -1;
@@ -1911,6 +1919,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 	}
 
+	workshop::assisting_end ( made.assistant, made.sharing, os::clock_now ( ) );
 	workshop::sharing_finish ( made.sharing );
 	state.at.build = nullptr;
 	state.at.build_given = nullptr;

@@ -1027,9 +1027,6 @@
     <Filter Include="src\image\aseprite\sheet">
       <UniqueIdentifier>{2110E479-EF1C-90C4-0B62-5DD30803186C}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\image\basis">
-      <UniqueIdentifier>{DDB0A81A-EC60-A9AB-66D6-6FCAF25014CE}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\image\blending">
       <UniqueIdentifier>{1DF4217F-3F22-A155-D0CF-15449D17FEBB}</UniqueIdentifier>
     </Filter>
@@ -1065,9 +1062,6 @@
     </Filter>
     <Filter Include="src\image\blocks\surface">
       <UniqueIdentifier>{A35877CF-EC32-BA15-043A-59115CDC7862}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\image\blocks\uastc">
-      <UniqueIdentifier>{58748BCE-BB80-2FDB-A15D-A5432575C11A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\bmp">
       <UniqueIdentifier>{78180CA8-1918-E3C0-292F-43B1B62826CD}</UniqueIdentifier>
@@ -2659,8 +2653,8 @@
     <Filter Include="src\tests\assets_tests">
       <UniqueIdentifier>{9F10E8C6-10D4-7055-947C-A6647F891C8F}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\tests\basis_tests">
-      <UniqueIdentifier>{E75982CC-5B9F-184A-7128-FFA75BE78E37}</UniqueIdentifier>
+    <Filter Include="src\tests\assisting_tests">
+      <UniqueIdentifier>{2203D9C3-A904-2F25-B088-21D7B82B1E97}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\billets_tests">
       <UniqueIdentifier>{9CC1B4BB-C8E8-8B45-560E-AD445A71B597}</UniqueIdentifier>
@@ -3574,6 +3568,9 @@
     <Filter Include="src\workshop\arranging">
       <UniqueIdentifier>{44BF300A-FCE4-593B-09D8-C16853D82460}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\assisting">
+      <UniqueIdentifier>{8F3BA647-5A8E-F15F-3B48-1B80FA61C435}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\bodies">
       <UniqueIdentifier>{50A09475-4F0E-93E0-763B-97BC671B096A}</UniqueIdentifier>
     </Filter>
@@ -3843,6 +3840,9 @@
     </Filter>
     <Filter Include="src\workshop\views\animation">
       <UniqueIdentifier>{6B1E0095-07F0-14D9-C2F6-19FE2FA2B3C5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\assistant">
+      <UniqueIdentifier>{ADE4175B-BD4E-6759-18B5-CD9F93962487}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\body">
       <UniqueIdentifier>{2DA19C15-AE1A-2179-3633-E1FFADA2BC2E}</UniqueIdentifier>
@@ -5028,9 +5028,6 @@
     <ClCompile Include="src\image\aseprite\sheet\sheet.cpp">
       <Filter>src\image\aseprite\sheet</Filter>
     </ClCompile>
-    <ClCompile Include="src\image\basis\basis.cpp">
-      <Filter>src\image\basis</Filter>
-    </ClCompile>
     <ClCompile Include="src\image\blending\blending.cpp">
       <Filter>src\image\blending</Filter>
     </ClCompile>
@@ -5060,9 +5057,6 @@
     </ClCompile>
     <ClCompile Include="src\image\blocks\surface\surface.cpp">
       <Filter>src\image\blocks\surface</Filter>
-    </ClCompile>
-    <ClCompile Include="src\image\blocks\uastc\uastc.cpp">
-      <Filter>src\image\blocks\uastc</Filter>
     </ClCompile>
     <ClCompile Include="src\image\bmp\bmp.cpp">
       <Filter>src\image\bmp</Filter>
@@ -6339,8 +6333,8 @@
     <ClCompile Include="src\tests\assets_tests\assets_tests.cpp">
       <Filter>src\tests\assets_tests</Filter>
     </ClCompile>
-    <ClCompile Include="src\tests\basis_tests\basis_tests.cpp">
-      <Filter>src\tests\basis_tests</Filter>
+    <ClCompile Include="src\tests\assisting_tests\assisting_tests.cpp">
+      <Filter>src\tests\assisting_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\billets_tests\billets_tests.cpp">
       <Filter>src\tests\billets_tests</Filter>
@@ -7239,6 +7233,9 @@
     <ClCompile Include="src\workshop\arranging\arranging.cpp">
       <Filter>src\workshop\arranging</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\assisting\assisting.cpp">
+      <Filter>src\workshop\assisting</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\bodies\bodies.cpp">
       <Filter>src\workshop\bodies</Filter>
     </ClCompile>
@@ -7499,6 +7496,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\animation\animation.cpp">
       <Filter>src\workshop\views\animation</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\assistant\assistant.cpp">
+      <Filter>src\workshop\views\assistant</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\body\body.cpp">
       <Filter>src\workshop\views\body</Filter>
@@ -8654,9 +8654,6 @@
     <ClInclude Include="src\image\aseprite\sheet\sheet.h">
       <Filter>src\image\aseprite\sheet</Filter>
     </ClInclude>
-    <ClInclude Include="src\image\basis\basis.h">
-      <Filter>src\image\basis</Filter>
-    </ClInclude>
     <ClInclude Include="src\image\blending\blending.h">
       <Filter>src\image\blending</Filter>
     </ClInclude>
@@ -8686,9 +8683,6 @@
     </ClInclude>
     <ClInclude Include="src\image\blocks\surface\surface.h">
       <Filter>src\image\blocks\surface</Filter>
-    </ClInclude>
-    <ClInclude Include="src\image\blocks\uastc\uastc.h">
-      <Filter>src\image\blocks\uastc</Filter>
     </ClInclude>
     <ClInclude Include="src\image\bmp\bmp.h">
       <Filter>src\image\bmp</Filter>
@@ -10064,8 +10058,8 @@
     <ClInclude Include="src\tests\assets_tests\assets_tests.h">
       <Filter>src\tests\assets_tests</Filter>
     </ClInclude>
-    <ClInclude Include="src\tests\basis_tests\basis_tests.h">
-      <Filter>src\tests\basis_tests</Filter>
+    <ClInclude Include="src\tests\assisting_tests\assisting_tests.h">
+      <Filter>src\tests\assisting_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\billets_tests\billets_tests.h">
       <Filter>src\tests\billets_tests</Filter>
@@ -10967,6 +10961,9 @@
     <ClInclude Include="src\workshop\arranging\arranging.h">
       <Filter>src\workshop\arranging</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\assisting\assisting.h">
+      <Filter>src\workshop\assisting</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\bodies\bodies.h">
       <Filter>src\workshop\bodies</Filter>
     </ClInclude>
@@ -11230,6 +11227,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\animation\animation.h">
       <Filter>src\workshop\views\animation</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\assistant\assistant.h">
+      <Filter>src\workshop\views\assistant</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\body\body.h">
       <Filter>src\workshop\views\body</Filter>

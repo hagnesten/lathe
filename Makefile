@@ -328,7 +328,6 @@ SOURCES = \
 	src/image/arrange/arrange.cpp \
 	src/image/aseprite/reading/reading.cpp \
 	src/image/aseprite/sheet/sheet.cpp \
-	src/image/basis/basis.cpp \
 	src/image/blending/blending.cpp \
 	src/image/blocks/astc/ends/ends.cpp \
 	src/image/blocks/astc/integers/integers.cpp \
@@ -339,7 +338,6 @@ SOURCES = \
 	src/image/blocks/colors/colors.cpp \
 	src/image/blocks/etc/etc.cpp \
 	src/image/blocks/surface/surface.cpp \
-	src/image/blocks/uastc/uastc.cpp \
 	src/image/bmp/bmp.cpp \
 	src/image/convert/convert.cpp \
 	src/image/cube/cube.cpp \
@@ -791,7 +789,7 @@ SOURCES = \
 	src/tests/aseprite_tests/aseprite_tests.cpp \
 	src/tests/assembly_tests/assembly_tests.cpp \
 	src/tests/assets_tests/assets_tests.cpp \
-	src/tests/basis_tests/basis_tests.cpp \
+	src/tests/assisting_tests/assisting_tests.cpp \
 	src/tests/billets_tests/billets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
 	src/tests/bit_tools/bit_tools.cpp \
@@ -1091,6 +1089,7 @@ SOURCES = \
 	src/tools/profiler/summary/summary.cpp \
 	src/workshop/actions/actions.cpp \
 	src/workshop/arranging/arranging.cpp \
+	src/workshop/assisting/assisting.cpp \
 	src/workshop/bodies/bodies.cpp \
 	src/workshop/bookmarking/bookmarking.cpp \
 	src/workshop/browsing/browsing.cpp \
@@ -1178,6 +1177,7 @@ SOURCES = \
 	src/workshop/versioning/versioning.cpp \
 	src/workshop/viewing/viewing.cpp \
 	src/workshop/views/animation/animation.cpp \
+	src/workshop/views/assistant/assistant.cpp \
 	src/workshop/views/body/body.cpp \
 	src/workshop/views/bones/bones.cpp \
 	src/workshop/views/changes/changes.cpp \
@@ -1564,7 +1564,6 @@ HEADERS = \
 	src/image/arrange/arrange.h \
 	src/image/aseprite/reading/reading.h \
 	src/image/aseprite/sheet/sheet.h \
-	src/image/basis/basis.h \
 	src/image/blending/blending.h \
 	src/image/blocks/astc/ends/ends.h \
 	src/image/blocks/astc/integers/integers.h \
@@ -1575,7 +1574,6 @@ HEADERS = \
 	src/image/blocks/colors/colors.h \
 	src/image/blocks/etc/etc.h \
 	src/image/blocks/surface/surface.h \
-	src/image/blocks/uastc/uastc.h \
 	src/image/bmp/bmp.h \
 	src/image/convert/convert.h \
 	src/image/cube/cube.h \
@@ -2047,7 +2045,7 @@ HEADERS = \
 	src/tests/aseprite_tests/aseprite_tests.h \
 	src/tests/assembly_tests/assembly_tests.h \
 	src/tests/assets_tests/assets_tests.h \
-	src/tests/basis_tests/basis_tests.h \
+	src/tests/assisting_tests/assisting_tests.h \
 	src/tests/billets_tests/billets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
 	src/tests/bit_tools/bit_tools.h \
@@ -2348,6 +2346,7 @@ HEADERS = \
 	src/tools/profiler/summary/summary.h \
 	src/workshop/actions/actions.h \
 	src/workshop/arranging/arranging.h \
+	src/workshop/assisting/assisting.h \
 	src/workshop/bodies/bodies.h \
 	src/workshop/bookmarking/bookmarking.h \
 	src/workshop/browsing/browsing.h \
@@ -2436,6 +2435,7 @@ HEADERS = \
 	src/workshop/versioning/versioning.h \
 	src/workshop/viewing/viewing.h \
 	src/workshop/views/animation/animation.h \
+	src/workshop/views/assistant/assistant.h \
 	src/workshop/views/body/body.h \
 	src/workshop/views/bones/bones.h \
 	src/workshop/views/changes/changes.h \

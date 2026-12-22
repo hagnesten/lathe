@@ -19,6 +19,22 @@ Any MCP client that starts a program and talks over standard input and output wo
 
 With `--join here` it works in the scene that an open editor shares on this computer, and with `--join <invitation>` in one shared from elsewhere. Its changes show there as they are made; see [sharing.md](sharing.md#ai-tools-in-a-shared-scene).
 
+## The Assistant view
+
+The Assistant view (Window > Show view: Assistant) asks an assistant from inside the editor. Name its program once, with its arguments: the program reads a request from standard input, answers on standard output, and `{tools}` in an argument becomes the path of a JSON file that names Lathe as an MCP server, in the `mcpServers` form most clients read. For Claude Code:
+
+```
+claude -p --mcp-config {tools} --allowedTools mcp__lathe
+```
+
+Lathe sends nothing anywhere itself; what the program sends, and to whom, is between you and it.
+
+Type a request and press Enter. The open scene and the selected entities are named at its end, so "make this twice as tall" works. The program joins the open scene through [sharing](sharing.md) with an invitation of its own that works once, so it may edit without being let in, and only while it works on the request. If the scene was not shared, only this computer can reach it, and sharing stops when the answer is done. The view shows what the tools did beside what the program said. Its changes are undo steps of your editor, as if you had made them: Ctrl+Z takes them back one at a time.
+
+![The Assistant view after a request: what the tools did, and the program's answer](../media/assistant-view.png)
+
+The same things are actions of the editor: `assistant_command`, `assistant_ask` and `assistant_stop`. `lathe --mcp` refuses them, so a tool cannot start programs through Lathe.
+
 ## What it answers
 
 | Method | Does |

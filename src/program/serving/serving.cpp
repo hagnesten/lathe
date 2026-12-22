@@ -61,6 +61,15 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 
 	workshop::mcp_start ( server, state.registry, state.at );
 
+	int64_t joined_by = os::clock_now ( ) + SERVING_JOIN_WAIT;
+
+	while ( sharing.state != workshop::share_state::OFF && sharing.state != workshop::share_state::OPEN && os::clock_now ( ) < joined_by ) {
+
+		serving_share ( sharing );
+		os::clock_rest ( SERVING_JOIN_STEP );
+
+	}
+
 	while ( true ) {
 
 		if ( sharing.state != workshop::share_state::OFF ) {

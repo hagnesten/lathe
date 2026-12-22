@@ -16,6 +16,7 @@
 #include "play/session/session.h"
 #include "workshop/networking/networking.h"
 #include "workshop/sharing/session/session.h"
+#include "workshop/assisting/assisting.h"
 #include "code/live/screen/screen.h"
 #include "code/reflect/problems/problems.h"
 #include "code/build/checking/checking.h"
@@ -464,6 +465,9 @@ namespace workshop {
 		stock::text sharing_name;
 		stock::text sharing_typed;
 		int64_t sharing_seen = 0;
+		assistant_session assistant;
+		stock::text assistant_typed;
+		int64_t assistant_seen = 0;
 		game_tile tiles [ PROJECT_PLAYERS_MOST ];
 		code::live_screen screen;
 		graphics::scene_keep space_kept;

@@ -327,7 +327,7 @@ void tests::icon_font_has_an_outline_for_every_code_inside_the_em ( check& repor
 	if ( !report.expect ( fonts::icons_font_open ( bytes, icons ), "Lathe's icon font is built and opens" ) )
 		return;
 
-	report.same ( codes.count ( ), 33, "it holds the 33 icons the system icon font would give" );
+	report.same ( codes.count ( ), 34, "it holds the 34 icons the system icon font would give" );
 	report.same ( icons.units_per_em, ICONS_UNITS, "its em" );
 	report.same ( icons.ascender, ICONS_UNITS, "the ascender is the em, so an icon fills its line" );
 	report.same ( icons.descender, 0, "and nothing hangs below" );

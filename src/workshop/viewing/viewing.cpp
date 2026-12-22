@@ -1,5 +1,6 @@
 #include "workshop/viewing/viewing.h"
 #include "workshop/views/animation/animation.h"
+#include "workshop/views/assistant/assistant.h"
 #include "workshop/views/changes/changes.h"
 #include "workshop/views/code/code.h"
 #include "workshop/views/console/console.h"
@@ -56,7 +57,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::INTERFACE, "interface", "Interface", gui::glyph::BOX, view_home::MIDDLE, views_interface },
 	{ dock_view::MIXER, "mixer", "Mixer", gui::glyph::SOUND, view_home::MIDDLE, views_mixer },
 	{ dock_view::NETWORK, "network", "Network", gui::glyph::NETWORK, view_home::BELOW, views_network },
-	{ dock_view::SHARING, "sharing", "Sharing", gui::glyph::EYE, view_home::BELOW, views_sharing }
+	{ dock_view::SHARING, "sharing", "Sharing", gui::glyph::EYE, view_home::BELOW, views_sharing },
+	{ dock_view::ASSISTANT, "assistant", "Assistant", gui::glyph::SPEECH, view_home::BELOW, views_assistant }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

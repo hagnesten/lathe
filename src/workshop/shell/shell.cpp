@@ -66,6 +66,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.play = &made.play;
 	at.network = &made.network;
 	at.sharing = &made.sharing;
+	at.assistant = &made.assistant;
 	at.modules = &made.modules;
 	at.layout = &made.layout;
 	at.zoom = &made.zoom;
@@ -153,7 +154,9 @@ void workshop::shell_sharing ( shell& made ) {
 		if ( one != made.selected && of.mine.chosen.count ( ) < SHARING_CHOSEN_MOST )
 			of.mine.chosen.push ( one );
 
-	sharing_update ( of, os::clock_now ( ) );
+	int64_t now = os::clock_now ( );
+
+	sharing_update ( of, now );
 
 	bool first = !of.shown;
 
@@ -162,6 +165,9 @@ void workshop::shell_sharing ( shell& made ) {
 
 	if ( of.state != before )
 		shell_say ( made, of.problem.empty ( ) ? orders_state ( of ) : of.problem.get ( ) );
+
+	if ( assisting_update ( made.assistant, of, now ) )
+		shell_say ( made, made.assistant.lines.back ( ).voice == assistant_voice::FAILED ? "the assistant's program failed" : "the assistant is done" );
 
 	if ( made.selected && made.doc && of.state == share_state::OPEN && !journal_entity ( *made.doc, made.selected ).valid ( ) )
 		made.selected = 0;
