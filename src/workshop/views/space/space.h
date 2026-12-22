@@ -61,6 +61,8 @@ namespace workshop {
 
 	bool views_space_mode_button ( shell& made, const char* words, bool picked );
 
+	void views_space_panel ( const world::placed_transform& placed, const lathe::vector2& size, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
+
 	void views_space_box ( const world::placed_transform& placed, float size, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
 
 	void views_space_rings ( const stock::vector3d& center, float radius, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );

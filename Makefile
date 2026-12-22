@@ -269,6 +269,7 @@ SOURCES = \
 	src/graphics/lighting/lighting.cpp \
 	src/graphics/meshes/meshes.cpp \
 	src/graphics/offscreen/offscreen.cpp \
+	src/graphics/panels/panels.cpp \
 	src/graphics/pictures/pictures.cpp \
 	src/graphics/post/post.cpp \
 	src/graphics/reflections/reflections.cpp \
@@ -884,6 +885,7 @@ SOURCES = \
 	src/tests/pacing_tests/pacing_tests.cpp \
 	src/tests/pad_hub_tests/pad_hub_tests.cpp \
 	src/tests/pads_tests/pads_tests.cpp \
+	src/tests/panels_tests/panels_tests.cpp \
 	src/tests/panes_tests/panes_tests.cpp \
 	src/tests/patterns_tests/patterns_tests.cpp \
 	src/tests/physics_tests/physics_tests.cpp \
@@ -1415,6 +1417,7 @@ HEADERS = \
 	src/graphics/lighting/lighting.h \
 	src/graphics/meshes/meshes.h \
 	src/graphics/offscreen/offscreen.h \
+	src/graphics/panels/panels.h \
 	src/graphics/pictures/pictures.h \
 	src/graphics/post/post.h \
 	src/graphics/reflections/reflections.h \
@@ -2052,6 +2055,7 @@ HEADERS = \
 	src/tests/pacing_tests/pacing_tests.h \
 	src/tests/pad_hub_tests/pad_hub_tests.h \
 	src/tests/pads_tests/pads_tests.h \
+	src/tests/panels_tests/panels_tests.h \
 	src/tests/panes_tests/panes_tests.h \
 	src/tests/patterns_tests/patterns_tests.h \
 	src/tests/physics_tests/physics_tests.h \

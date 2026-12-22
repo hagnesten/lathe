@@ -431,7 +431,7 @@ void graphics::shadows_lamp_tiles ( mesh_light& light ) {
 	for ( int32_t i = 0; i < light.lamp_count && i < MESH_LAMPS_MOST; i++ ) {
 
 		mesh_lamp& lamp = light.lamps [ i ];
-		int32_t needed = lamp.spot ? 1 : 6;
+		int32_t needed = lamp.kind == MESH_LAMP_SPOT ? 1 : 6;
 
 		lamp.shadow_first = -1;
 		lamp.shadow_tiles = 0;
@@ -443,7 +443,7 @@ void graphics::shadows_lamp_tiles ( mesh_light& light ) {
 		lamp.shadow_tiles = needed;
 
 		for ( int32_t face = 0; face < needed; face++ )
-			shadows_lamp_matrix ( lamp, lamp.spot ? -1 : face, light.lamp_matrices [ light.lamp_tiles + face ] );
+			shadows_lamp_matrix ( lamp, lamp.kind == MESH_LAMP_SPOT ? -1 : face, light.lamp_matrices [ light.lamp_tiles + face ] );
 
 		light.lamp_tiles += needed;
 
@@ -473,12 +473,13 @@ void graphics::shadows_lamp_matrix ( const mesh_lamp& lamp, int32_t face, float*
 uint64_t graphics::shadows_lamp_key ( const mesh_light& light, const mesh_lamp& lamp, int32_t face ) {
 
 	double place [ 3 ] = { };
-	const float cone [ 5 ] = { lamp.range, lamp.outer, lamp.spot ? lamp.toward [ 0 ] : 0.0f, lamp.spot ? lamp.toward [ 1 ] : 0.0f, lamp.spot ? lamp.toward [ 2 ] : 0.0f };
+	bool spot = lamp.kind == MESH_LAMP_SPOT;
+	const float cone [ 5 ] = { lamp.range, spot ? lamp.outer : 0.0f, spot ? lamp.toward [ 0 ] : 0.0f, spot ? lamp.toward [ 1 ] : 0.0f, spot ? lamp.toward [ 2 ] : 0.0f };
 
 	for ( int32_t i = 0; i < 3; i++ )
 		place [ i ] = stock::floor ( ( light.origin [ i ] + lamp.position [ i ] ) * MESH_LAMP_PLACE_STEPS + 0.5 );
 
-	return stock::hash_bytes ( place, sizeof ( place ), stock::hash_bytes ( cone, sizeof ( cone ), static_cast < uint64_t > ( lamp.spot ? 6 : face ) ) );
+	return stock::hash_bytes ( place, sizeof ( place ), stock::hash_bytes ( cone, sizeof ( cone ), static_cast < uint64_t > ( spot ? 6 : face ) ) );
 
 }
 

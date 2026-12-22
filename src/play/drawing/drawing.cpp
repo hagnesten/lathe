@@ -1096,16 +1096,20 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 			world::placed_transform placed = drawing_place ( in, one );
 			stock::vector3 toward = stock::rotate ( placed.rotation, { 0.0f, 0.0f, -1.0f } );
 
-			if ( light.kind == lathe::LIGHT_3D_POINT || light.kind == lathe::LIGHT_3D_SPOT ) {
+			if ( light.kind == lathe::LIGHT_3D_POINT || light.kind == lathe::LIGHT_3D_SPOT || light.kind == lathe::LIGHT_3D_AREA ) {
 
 				drawing_lamp_found found;
+				stock::vector3 across = stock::rotate ( placed.rotation, { 1.0f, 0.0f, 0.0f } );
 
 				found.key = key;
 				found.lamp.position [ 0 ] = static_cast < float > ( placed.position.x - origin.x );
 				found.lamp.position [ 1 ] = static_cast < float > ( placed.position.y - origin.y );
 				found.lamp.position [ 2 ] = static_cast < float > ( placed.position.z - origin.z );
 				found.lamp.range = stock::max ( light.range, 0.0f );
-				found.lamp.spot = light.kind == lathe::LIGHT_3D_SPOT;
+				found.lamp.kind = light.kind == lathe::LIGHT_3D_AREA ? MESH_LAMP_PANEL : light.kind == lathe::LIGHT_3D_SPOT ? MESH_LAMP_SPOT : MESH_LAMP_POINT;
+				stock::bytes_copy ( found.lamp.across, &across, 12 );
+				found.lamp.half_wide = stock::abs ( light.size.x * placed.scale.x ) * 0.5f;
+				found.lamp.half_high = stock::abs ( light.size.y * placed.scale.y ) * 0.5f;
 				found.lamp.toward [ 0 ] = toward.x;
 				found.lamp.toward [ 1 ] = toward.y;
 				found.lamp.toward [ 2 ] = toward.z;

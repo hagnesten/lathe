@@ -4,11 +4,11 @@
 #include "stock/strings/text/text.h"
 #include "workshop/actions/actions.h"
 
-#define MAKING_KINDS 11
+#define MAKING_KINDS 12
 #define MAKING_SUN 6
 #define MAKING_SPOT 8
-#define MAKING_SKY 9
-#define MAKING_SPRITE 10
+#define MAKING_SKY 10
+#define MAKING_SPRITE 11
 #define MAKING_FLAT_KINDS 7
 #define MAKING_FLAT_SPRITE 2
 #define MAKING_FLAT_TILES 3

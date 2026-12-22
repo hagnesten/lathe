@@ -8,7 +8,7 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::mesh_3d_shape > [ ] = { "cube", "sphere", "plane", "cylinder", "cone" };
 
 	template < >
-	inline constexpr const char* rows_words < lathe::light_3d_kind > [ ] = { "sun", "point", "spot" };
+	inline constexpr const char* rows_words < lathe::light_3d_kind > [ ] = { "sun", "point", "spot", "area" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::post_3d_tone > [ ] = { "none", "neutral", "filmic" };
@@ -45,7 +45,7 @@ namespace world {
 		ROWS_FIELD ( lathe::light_3d, kind, .names = rows_names < lathe::light_3d_kind > ( ) ),
 		ROWS_FIELD ( lathe::light_3d, color, .color = true ),
 		ROWS_FIELD ( lathe::light_3d, intensity ),
-		ROWS_FIELD ( lathe::light_3d, range, .tip = "How far a point or spot light reaches, in meters", .shown_for = 1u << lathe::LIGHT_3D_POINT | 1u << lathe::LIGHT_3D_SPOT ),
+		ROWS_FIELD ( lathe::light_3d, range, .tip = "How far a point, spot or area light reaches, in meters", .shown_for = 1u << lathe::LIGHT_3D_POINT | 1u << lathe::LIGHT_3D_SPOT | 1u << lathe::LIGHT_3D_AREA ),
 		ROWS_FIELD ( lathe::light_3d, cone, .least = 1.0, .most = 179.0, .tip = "A spot light's full angle, in degrees", .shown_for = 1u << lathe::LIGHT_3D_SPOT ),
 		ROWS_FIELD ( lathe::light_3d, inner, .least = 0.0, .most = 179.0, .tip = "The angle inside the cone at full strength, in degrees", .shown_for = 1u << lathe::LIGHT_3D_SPOT ),
 		ROWS_FIELD ( lathe::light_3d, shadows, .tip = "Whether the light casts shadows" ),
@@ -54,7 +54,8 @@ namespace world {
 		ROWS_FIELD ( lathe::light_3d, rings, .least = 1.0, .most = 4.0, .tip = "How many shadow pictures lie around the camera, each reaching farther", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
 		ROWS_FIELD ( lathe::light_3d, ring_step, .least = 1.1, .most = 16.0, .tip = "How many times farther each ring reaches than the one inside it", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
 		ROWS_FIELD ( lathe::light_3d, ring_blend, .least = 0.0, .most = 1.0, .tip = "The share of a ring over which it fades into the next", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
-		ROWS_FIELD ( lathe::light_3d, ring_size, .least = 256.0, .most = 4096.0, .tip = "How many texels each shadow picture is across; twice as many are twice as sharp and take four times the memory", .shown_for = 1u << lathe::LIGHT_3D_SUN )
+		ROWS_FIELD ( lathe::light_3d, ring_size, .least = 256.0, .most = 4096.0, .tip = "How many texels each shadow picture is across; twice as many are twice as sharp and take four times the memory", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
+		ROWS_FIELD ( lathe::light_3d, size, .tip = "An area light's width and height, in meters, times the entity's scale", .shown_for = 1u << lathe::LIGHT_3D_AREA )
 
 	};
 

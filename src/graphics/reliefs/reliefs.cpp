@@ -1,5 +1,6 @@
 #include "graphics/reliefs/reliefs.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/panels/panels.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
@@ -294,7 +295,7 @@ void graphics::reliefs_streams ( gpu::pipeline_desc& desc ) {
 bool graphics::reliefs_cards_begin ( mesh_drawer& drawer ) {
 
 	relief_state& kept = drawer.reliefs;
-	stock::text source ( stock::writer ( ).add ( mesh_shader_source ).add ( relief_card_source ).get ( ) );
+	stock::text source ( stock::writer ( ).add ( panels_shader_source ).add ( mesh_shader_source ).add ( relief_card_source ).get ( ) );
 	shade::result vertex_code;
 	shade::result card_code;
 	shade::result deep_code;

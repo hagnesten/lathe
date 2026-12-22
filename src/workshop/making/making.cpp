@@ -12,9 +12,9 @@
 
 void workshop::making_register ( action_registry& registry ) {
 
-	const char* kinds [ MAKING_KINDS ] = { "cube", "sphere", "plane", "cylinder", "cone", "camera", "light", "point_light", "spot_light", "sky", "sprite" };
+	const char* kinds [ MAKING_KINDS ] = { "cube", "sphere", "plane", "cylinder", "cone", "camera", "light", "point_light", "spot_light", "area_light", "sky", "sprite" };
 	stock::list < action_argument > made_of;
-	action_argument kind = actions_argument ( "kind", argument_kind::CHOICE, "What to make: a solid, a 3D camera, a sun (light), a point light, a spot light, a sky or a sprite card", true, nullptr );
+	action_argument kind = actions_argument ( "kind", argument_kind::CHOICE, "What to make: a solid, a 3D camera, a sun (light), a point light, a spot light, an area light, a sky or a sprite card", true, nullptr );
 	action_definition made;
 	stock::text why;
 
@@ -25,9 +25,9 @@ void workshop::making_register ( action_registry& registry ) {
 	made_of.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
 	made.name = stock::text ( "entity_create_3d" );
 	made.title = stock::text ( "Create 3D object" );
-	made.description = stock::text ( "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a point light hanging over the middle, a spot light aimed down at it, a sky, or an upright sprite card. It is selected and is one step." );
+	made.description = stock::text ( "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, or an upright sprite card. It is selected and is one step." );
 	made.menu = stock::text ( "Entity/3D object" );
-	made.keywords = stock::text ( "cube sphere plane cylinder cone camera light sun point spot lamp bulb torch sky skybox sprite card billboard mesh solid primitive add new" );
+	made.keywords = stock::text ( "cube sphere plane cylinder cone camera light sun point spot area lamp bulb torch panel softbox window sky skybox sprite card billboard mesh solid primitive add new" );
 	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
 	made.journaled = true;
 	made.arguments = made_of;
@@ -375,7 +375,7 @@ bool workshop::making_model ( action_context& at, const action_values& given, ac
 
 int32_t workshop::making_kind ( const char* name ) {
 
-	const char* kinds [ MAKING_KINDS ] = { "cube", "sphere", "plane", "cylinder", "cone", "camera", "light", "point_light", "spot_light", "sky", "sprite" };
+	const char* kinds [ MAKING_KINDS ] = { "cube", "sphere", "plane", "cylinder", "cone", "camera", "light", "point_light", "spot_light", "area_light", "sky", "sprite" };
 
 	for ( int32_t i = 0; i < MAKING_KINDS; i++ )
 		if ( name && stock::equal ( name, kinds [ i ] ) )
@@ -387,13 +387,13 @@ int32_t workshop::making_kind ( const char* name ) {
 
 bool workshop::making_object ( action_context& at, const action_values& given, action_result& out ) {
 
-	const char* titles [ MAKING_KINDS ] = { "\"Cube\"", "\"Sphere\"", "\"Plane\"", "\"Cylinder\"", "\"Cone\"", "\"Camera\"", "\"Sun\"", "\"Point light\"", "\"Spot light\"", "\"Sky\"", "\"Sprite\"" };
+	const char* titles [ MAKING_KINDS ] = { "\"Cube\"", "\"Sphere\"", "\"Plane\"", "\"Cylinder\"", "\"Cone\"", "\"Camera\"", "\"Sun\"", "\"Point light\"", "\"Spot light\"", "\"Area light\"", "\"Sky\"", "\"Sprite\"" };
 	int32_t kind = making_kind ( given.get ( "kind" ) );
 	uint64_t parent = actions_id ( given.get ( "parent" ) );
 
 	if ( kind < 0 ) {
 
-		out.message = stock::text ( "the kind is cube, sphere, plane, cylinder, cone, camera, light, point_light, spot_light, sky or sprite" );
+		out.message = stock::text ( "the kind is cube, sphere, plane, cylinder, cone, camera, light, point_light, spot_light, area_light, sky or sprite" );
 
 		return false;
 
@@ -423,6 +423,10 @@ bool workshop::making_object ( action_context& at, const action_values& given, a
 	} else if ( kind == MAKING_SUN + 1 ) {
 
 		fine = fine && journal_set ( *at.doc, id, "position.value", "0 2.5 0" ) && journal_set ( *at.doc, id, "light_3d.kind", "1" ) && journal_set ( *at.doc, id, "light_3d.color", "1 0.86 0.66 1" ) && journal_set ( *at.doc, id, "light_3d.intensity", "1.5" ) && journal_set ( *at.doc, id, "light_3d.range", "8" );
+
+	} else if ( kind == MAKING_SPOT + 1 ) {
+
+		fine = fine && journal_set ( *at.doc, id, "position.value", "0 3 0" ) && journal_set ( *at.doc, id, "rotation.value", "-0.7071068 0 0 0.7071068" ) && journal_set ( *at.doc, id, "light_3d.kind", "3" ) && journal_set ( *at.doc, id, "light_3d.color", "1 1 1 1" ) && journal_set ( *at.doc, id, "light_3d.intensity", "6" ) && journal_set ( *at.doc, id, "light_3d.range", "12" ) && journal_set ( *at.doc, id, "light_3d.size", "2 1" );
 
 	} else if ( kind == MAKING_SKY ) {
 

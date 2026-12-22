@@ -2,6 +2,7 @@
 #include "graphics/shadows/shadows.h"
 #include "graphics/skies/skies.h"
 #include "graphics/reflections/reflections.h"
+#include "graphics/panels/panels.h"
 #include "graphics/slices/slices.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/frames/frames.h"
@@ -75,7 +76,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"}\n"
 	"\n"
 	"float4 mesh_answer ( float across, float row ) {\n"
-	"\treturn sample_level ( mesh_response, mesh_sky_filter, float2 ( ( across * 32.0 + 0.5 ) / 33.0, ( row + 0.5 ) / 34.0 ), 0 );\n"
+	"\treturn sample_level ( mesh_response, mesh_sky_filter, float2 ( ( across * 32.0 + 0.5 ) / 33.0, ( row + 0.5 ) / 67.0 ), 0 );\n"
 	"}\n"
 	"\n"
 	"float3 mesh_shade ( float3 n, float3 v, float3 l, float3 base, float metal, float rough, float3 again ) {\n"
@@ -206,12 +207,13 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat hidden = lerp ( 1.0, sample ( mesh_shade, mesh_picture_filter, from.uv ).r, from.glow.w );\n"
 	"\tfloat3 color = ( lit_sky * base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) + sheen * sky_seen ) * hidden;\n"
 	"\tcolor += mesh_shade ( n, seen, toward, base.rgb, metal, rough, again ) * mesh_camera.sun_color.rgb * unshaded;\n"
+	"\tfloat4 lobe = mesh_answer ( sqrt ( 1.0 - clamp ( dot ( n, seen ), 0.0, 1.0 ) ), 34.0 + rough * 32.0 );\n"
 	"\tuint count = uint ( mesh_camera.eye.w );\n"
 	"\tfor ( uint k = 0u; k < count; k++ ) {\n"
-	"\t\tfloat4 place = mesh_lamps [ 36u + k * 4u ];\n"
-	"\t\tfloat4 tint = mesh_lamps [ 36u + k * 4u + 1u ];\n"
-	"\t\tfloat4 aim = mesh_lamps [ 36u + k * 4u + 2u ];\n"
-	"\t\tfloat4 edge = mesh_lamps [ 36u + k * 4u + 3u ];\n"
+	"\t\tfloat4 place = mesh_lamps [ 36u + k * 5u ];\n"
+	"\t\tfloat4 tint = mesh_lamps [ 36u + k * 5u + 1u ];\n"
+	"\t\tfloat4 aim = mesh_lamps [ 36u + k * 5u + 2u ];\n"
+	"\t\tfloat4 edge = mesh_lamps [ 36u + k * 5u + 3u ];\n"
 	"\t\tfloat3 to_lamp = place.xyz - from.world;\n"
 	"\t\tfloat gap = length ( to_lamp );\n"
 	"\t\tif ( gap >= place.w )\n"
@@ -219,8 +221,12 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tfloat3 l = to_lamp / max ( gap, 0.0001 );\n"
 	"\t\tfloat reach = gap / place.w;\n"
 	"\t\tfloat window = clamp ( 1.0 - reach * reach * reach * reach, 0.0, 1.0 );\n"
-	"\t\tfloat fade = window * window / ( 1.0 + 8.0 * reach * reach );\n"
-	"\t\tif ( tint.w > 0.5 )\n"
+	"\t\tfloat fade = window * window;\n"
+	"\t\tif ( tint.w < 1.5 )\n"
+	"\t\t\tfade = fade / ( 1.0 + 8.0 * reach * reach );\n"
+	"\t\telse if ( dot ( to_lamp, aim.xyz ) >= 0.0 )\n"
+	"\t\t\tcontinue;\n"
+	"\t\tif ( tint.w > 0.5 && tint.w < 1.5 )\n"
 	"\t\t\tfade = fade * smoothstep ( aim.w, edge.x, dot ( -l, aim.xyz ) );\n"
 	"\t\tif ( edge.z > 0.5 && setup.w > 0.5 && fade > 0 ) {\n"
 	"\t\t\tfloat3 probe = from.world + n * ( gap * 0.008 + 0.01 );\n"
@@ -230,7 +236,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\tif ( edge.z > 1.5 )\n"
 	"\t\t\t\tface = size.x >= size.y && size.x >= size.z ? ( away.x > 0 ? 0u : 1u ) : ( size.y >= size.z ? ( away.y > 0 ? 2u : 3u ) : ( away.z > 0 ? 4u : 5u ) );\n"
 	"\t\t\tuint tile = uint ( edge.y ) + face;\n"
-	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ 292u + tile * 4u ], mesh_lamps [ 293u + tile * 4u ], mesh_lamps [ 294u + tile * 4u ], mesh_lamps [ 295u + tile * 4u ] );\n"
+	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ 356u + tile * 4u ], mesh_lamps [ 357u + tile * 4u ], mesh_lamps [ 358u + tile * 4u ], mesh_lamps [ 359u + tile * 4u ] );\n"
 	"\t\t\tfloat4 by_lamp = caster * float4 ( probe, 1 );\n"
 	"\t\t\tfloat2 tile_uv = float2 ( by_lamp.x / by_lamp.w * 0.5 + 0.5, 0.5 - by_lamp.y / by_lamp.w * 0.5 );\n"
 	"\t\t\tfloat2 corner = float2 ( float ( tile & 3u ), float ( tile >> 2u ) ) * 0.25;\n"
@@ -245,7 +251,13 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\t}\n"
 	"\t\t\tfade = fade * open / 9.0;\n"
 	"\t\t}\n"
-	"\t\tcolor += mesh_shade ( n, seen, l, base.rgb, metal, rough, again ) * tint.rgb * fade;\n"
+	"\t\tif ( tint.w > 1.5 ) {\n"
+	"\t\t\tfloat4 side = mesh_lamps [ 36u + k * 5u + 4u ];\n"
+	"\t\t\tfloat2 share = panel_light ( n, seen, lobe, to_lamp, side.xyz * side.w, cross ( side.xyz, aim.xyz ) * edge.x );\n"
+	"\t\t\tcolor += ( base.rgb * ( 1.0 - metal ) * ( float3 ( 1.0 ) - sheen ) * share.x + sheen * share.y ) * tint.rgb * fade;\n"
+	"\t\t} else {\n"
+	"\t\t\tcolor += mesh_shade ( n, seen, l, base.rgb, metal, rough, again ) * tint.rgb * fade;\n"
+	"\t\t}\n"
 	"\t}\n"
 	"\tcolor += from.glow.rgb * sample ( mesh_glow, mesh_picture_filter, from.uv ).rgb;\n"
 	"\treturn float4 ( color, base.a );\n"
@@ -1315,16 +1327,18 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 		out [ i ] = lamp.position [ i ];
 		out [ 4 + i ] = lamp.color [ i ];
 		out [ 8 + i ] = lamp.toward [ i ];
+		out [ 16 + i ] = lamp.across [ i ];
 
 	}
 
 	out [ 3 ] = lamp.range > 0.0f ? lamp.range : 0.0001f;
-	out [ 7 ] = lamp.spot ? 1.0f : 0.0f;
+	out [ 7 ] = static_cast < float > ( lamp.kind );
 	out [ 11 ] = lamp.outer;
-	out [ 12 ] = lamp.inner > lamp.outer ? lamp.inner : lamp.outer + 0.0001f;
+	out [ 12 ] = lamp.kind == MESH_LAMP_PANEL ? lamp.half_high : stock::max ( lamp.inner, lamp.outer + 0.0001f );
 	out [ 13 ] = static_cast < float > ( lamp.shadow_first );
 	out [ 14 ] = lamp.shadow_first >= 0 ? static_cast < float > ( lamp.shadow_tiles ) : 0.0f;
 	out [ 15 ] = 1.0f / static_cast < float > ( MESH_LAMP_TILE_SIZE );
+	out [ 19 ] = lamp.half_wide;
 
 }
 
@@ -1341,8 +1355,11 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 	shade::result vertex_code;
 	shade::result pixel_code;
+	stock::writer source;
 
-	if ( !shaders_compile ( mesh_shader_source, "mesh_vertex", vertex_code, drawer.problem ) || !shaders_compile ( mesh_shader_source, "mesh_pixel", pixel_code, drawer.problem ) )
+	source.add ( panels_shader_source ).add ( mesh_shader_source );
+
+	if ( !shaders_compile ( source.get ( ), "mesh_vertex", vertex_code, drawer.problem ) || !shaders_compile ( source.get ( ), "mesh_pixel", pixel_code, drawer.problem ) )
 		return false;
 
 	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &pixel_code.reflect };
@@ -1459,7 +1476,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	blank.name = "mesh dot";
 	drawer.dot = gpu::texture_make ( on, blank );
 	blank.width = REFLECTIONS_ACROSS;
-	blank.height = REFLECTIONS_ROWS;
+	blank.height = REFLECTIONS_ROWS + PANELS_ROWS;
 	blank.pixels = gpu::format::RGBA16_FLOAT;
 	blank.name = "reflection strengths";
 	drawer.response = gpu::texture_make ( on, blank );
@@ -1603,6 +1620,7 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 		stock::list < uint16_t > response;
 
 		reflections_table ( response );
+		panels_table ( response );
 		drawer.white_filled = gpu::upload_to_texture ( list, drawer.white, 0, 0, white, 4 ) && gpu::upload_to_texture ( list, drawer.flat, 0, 0, flat, 4 ) && gpu::upload_to_texture ( list, drawer.dot, 0, 0, dot, MESH_DOT_SIDE * 4 ) && gpu::upload_to_texture ( list, drawer.response, 0, 0, response.data ( ), REFLECTIONS_ACROSS * 8 );
 
 		if ( !drawer.white_filled )

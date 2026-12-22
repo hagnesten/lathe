@@ -268,7 +268,8 @@ namespace lathe {
 
 		LIGHT_3D_SUN = 0,
 		LIGHT_3D_POINT = 1,
-		LIGHT_3D_SPOT = 2
+		LIGHT_3D_SPOT = 2,
+		LIGHT_3D_AREA = 3
 
 	};
 
@@ -287,6 +288,7 @@ namespace lathe {
 		float ring_step = 3.0f;
 		float ring_blend = 0.15f;
 		uint32_t ring_size = 1024;
+		vector2 size = { 1.0f, 1.0f };
 
 	};
 

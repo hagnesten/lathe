@@ -21,7 +21,7 @@
 #define MESH_DRAW_DATA 128
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 64
-#define MESH_LAMP_BYTES 64
+#define MESH_LAMP_BYTES 80
 #define MESH_LIGHT_HEAD_BYTES 576
 #define MESH_LIGHT_SETUP 16
 #define MESH_LIGHT_RING_KNOBS 17
@@ -56,7 +56,10 @@
 #define MESH_LAMP_TILE_SIZE 512
 #define MESH_LAMP_TILES 16
 #define MESH_LAMP_TILES_ACROSS 4
-#define MESH_LAMP_MATRICES_AT 292
+#define MESH_LAMP_MATRICES_AT 356
+#define MESH_LAMP_POINT 0
+#define MESH_LAMP_SPOT 1
+#define MESH_LAMP_PANEL 2
 #define MESH_LAMP_NEAR 0.05f
 #define MESH_LAMP_FACE_FIELD 1.6929693f
 #define MESH_LAMP_SPOT_SPARE 1.1f
@@ -163,10 +166,13 @@ namespace graphics {
 		float position [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float range = 10.0f;
 		float color [ 3 ] = { 1.0f, 1.0f, 1.0f };
-		bool spot = false;
+		int32_t kind = MESH_LAMP_POINT;
 		float toward [ 3 ] = { 0.0f, 0.0f, -1.0f };
 		float outer = 0.7071068f;
 		float inner = 0.8660254f;
+		float across [ 3 ] = { 1.0f, 0.0f, 0.0f };
+		float half_wide = 0.5f;
+		float half_high = 0.5f;
 		bool shadows = false;
 		int32_t shadow_first = -1;
 		int32_t shadow_tiles = 0;

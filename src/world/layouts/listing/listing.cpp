@@ -147,6 +147,7 @@ static_assert ( TYPES_SWAY_3D_STATE == __builtin_offsetof ( lathe::sway_3d, stat
 static_assert ( TYPES_LIGHT_SUN == lathe::LIGHT_3D_SUN, "the value of LIGHT_3D_SUN" );
 static_assert ( TYPES_LIGHT_POINT == lathe::LIGHT_3D_POINT, "the value of LIGHT_3D_POINT" );
 static_assert ( TYPES_LIGHT_SPOT == lathe::LIGHT_3D_SPOT, "the value of LIGHT_3D_SPOT" );
+static_assert ( TYPES_LIGHT_AREA == lathe::LIGHT_3D_AREA, "the value of LIGHT_3D_AREA" );
 static_assert ( TYPES_BODY_DYNAMIC == lathe::BODY_DYNAMIC, "the value of BODY_DYNAMIC" );
 static_assert ( TYPES_BODY_KINEMATIC == lathe::BODY_KINEMATIC, "the value of BODY_KINEMATIC" );
 static_assert ( TYPES_BODY_STATIC == lathe::BODY_STATIC, "the value of BODY_STATIC" );

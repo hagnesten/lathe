@@ -1,0 +1,77 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "stock/containers/list/list.h"
+#include "stock/math/vectors/vectors.h"
+#include "graphics/canvas/canvas.h"
+
+#define PANELS_TEST_SAMPLES 256
+#define PANELS_TEST_STEPS 120
+#define PANELS_TEST_THIN 0.01f
+#define PANELS_TEST_SIZE 64
+#define PANELS_TEST_POINTS 160
+
+namespace tests {
+
+	struct panels_lobe {
+
+		float wide = 1.0f;
+		float tall = 1.0f;
+		float lean = 0.0f;
+
+	};
+
+	struct panels_target {
+
+		stock::vector3 seen;
+		stock::vector3 middle;
+		float spread = 1.0f;
+		float strength = 1.0f;
+		stock::vector3 rays [ PANELS_TEST_SAMPLES ];
+		int32_t count = 0;
+
+	};
+
+	struct panels_case {
+
+		float metal = 0.0f;
+		float rough = 0.5f;
+		float height = 0.8f;
+		float light = 1.0f;
+		bool away = false;
+
+	};
+
+	float panels_mirror ( stock::vector3 seen, stock::vector3 light, float spread );
+
+	void panels_target_make ( float facing, float rough, panels_target& out );
+
+	void panels_inverse ( const panels_target& target, const panels_lobe& lobe, float* out );
+
+	float panels_stretched ( const float* inverse, stock::vector3 light );
+
+	float panels_apart ( const panels_target& target, const panels_lobe& lobe );
+
+	panels_lobe panels_fit ( const panels_target& target );
+
+	bool panels_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	bool panels_draw ( check& report, gpu::device on, panels_case& one, stock::list < uint8_t >& pixels );
+
+	stock::vector3 panels_floor ( int32_t x, int32_t y );
+
+	float panels_summed ( const panels_case& one, stock::vector3 at );
+
+	void panels_table_fits_the_reflection ( check& report );
+
+	void panels_shine_as_the_sum_of_their_points ( check& report );
+
+	void panels_light_only_what_they_face ( check& report );
+
+	void panels_match_on_the_graphics_card ( check& report );
+
+	void panels_come_from_area_lights ( check& report );
+
+	void panels_tests ( suite& into );
+
+}

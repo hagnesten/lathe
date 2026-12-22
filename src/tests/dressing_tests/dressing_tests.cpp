@@ -113,12 +113,12 @@ bool tests::dressing_rows_are_even ( check& report, dressing_bench& bench, const
 void tests::dressing_lights_show_only_their_fields ( check& report ) {
 
 	dressing_bench bench;
-	const char* kinds [ 3 ] = { "0", "1", "2" };
-	const int32_t rows [ 3 ] = { 9, 5, 7 };
+	const char* kinds [ 4 ] = { "0", "1", "2", "3" };
+	const int32_t rows [ 4 ] = { 9, 5, 7, 6 };
 
 	dressing_open ( bench );
 
-	for ( int32_t k = 0; k < 3; k++ ) {
+	for ( int32_t k = 0; k < 4; k++ ) {
 
 		workshop::journal_set ( bench.scene.doc, bench.entity, "light_3d.kind", kinds [ k ] );
 
@@ -133,6 +133,7 @@ void tests::dressing_lights_show_only_their_fields ( check& report ) {
 
 		report.expect ( ( dressing_row ( bench, "Shadow Reach" ) != NODES_NONE ) == ( k == 0 ), "the shadow rings show for a sun and not for the lamps" );
 		report.expect ( ( dressing_row ( bench, "Cone" ) != NODES_NONE ) == ( k == 2 ), "a cone shows for a spot light alone" );
+		report.expect ( ( dressing_row ( bench, "Size" ) != NODES_NONE ) == ( k == 3 ), "and a size for an area light alone" );
 
 	}
 

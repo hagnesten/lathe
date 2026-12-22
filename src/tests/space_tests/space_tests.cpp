@@ -192,7 +192,7 @@ void tests::space_makes_3d_objects ( check& report ) {
 	stock::vector3d origin = { 0.0, 0.0, 0.0 };
 
 	play::drawing_light ( bench.game, origin, lit );
-	report.expect ( lit.lamp_count == 2 && lit.lamps [ 0 ].range > 0.0f && ( lit.lamps [ 0 ].spot != lit.lamps [ 1 ].spot ), "the drawer gathers both, the sun staying the sun" );
+	report.expect ( lit.lamp_count == 2 && lit.lamps [ 0 ].range > 0.0f && ( lit.lamps [ 0 ].kind != lit.lamps [ 1 ].kind ), "the drawer gathers both, the sun staying the sun" );
 
 	workshop::action_result heaven = workshop::actions_command ( registry, at, "entity_create_3d kind=sky" );
 	workshop::action_result card = workshop::actions_command ( registry, at, "entity_create_3d kind=sprite" );
@@ -460,7 +460,7 @@ void tests::space_inspector_names_light_kinds ( check& report ) {
 	shell_frame_at ( made, &target, false );
 	shell_frame_at ( made, &target, true );
 	shell_frame_at ( made, &target, false );
-	report.expect ( made.ui.popup_id != 0 && made.ui.popup_options.count ( ) == 3 && made.ui.popup_options [ 2 ] == "Spot", "it offers sun, point and spot" );
+	report.expect ( made.ui.popup_id != 0 && made.ui.popup_options.count ( ) == 4 && made.ui.popup_options [ 2 ] == "Spot" && made.ui.popup_options [ 3 ] == "Area", "it offers sun, point, spot and area" );
 
 	made.ui.popup_done = made.ui.popup_id;
 	made.ui.popup_pick = 2;

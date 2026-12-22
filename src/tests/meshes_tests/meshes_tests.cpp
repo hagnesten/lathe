@@ -881,7 +881,7 @@ void tests::meshes_lamps_share_the_shadow_tiles ( check& report ) {
 	}
 
 	light.lamps [ 1 ].shadows = false;
-	light.lamps [ 4 ].spot = true;
+	light.lamps [ 4 ].kind = MESH_LAMP_SPOT;
 	graphics::shadows_lamp_tiles ( light );
 	report.expect ( light.lamps [ 0 ].shadow_first == 0 && light.lamps [ 0 ].shadow_tiles == 6 && light.lamps [ 1 ].shadow_first == -1 && light.lamps [ 2 ].shadow_first == 6, "point lights take six tiles each, in the order the drawer ranked them, and lights without shadows take none" );
 	report.expect ( light.lamps [ 3 ].shadow_first == -1 && light.lamps [ 4 ].shadow_first == 12 && light.lamps [ 4 ].shadow_tiles == 1 && light.lamp_tiles == 13, "a point light that no longer fits in the sixteen tiles goes without, and a spot light after it still gets one" );
@@ -936,7 +936,7 @@ void tests::meshes_lamps_cast_shadows ( check& report ) {
 
 		if ( k == 1 ) {
 
-			lit.light.lamps [ 0 ].spot = true;
+			lit.light.lamps [ 0 ].kind = MESH_LAMP_SPOT;
 			lit.light.lamps [ 0 ].toward [ 0 ] = 0.7071068f;
 			lit.light.lamps [ 0 ].toward [ 1 ] = -0.7071068f;
 			lit.light.lamps [ 0 ].toward [ 2 ] = 0.0f;
@@ -1271,7 +1271,7 @@ void tests::meshes_lamps_light_what_they_reach ( check& report ) {
 	spot.lamp_count = 1;
 	spot.lamps [ 0 ].position [ 1 ] = 2.0f;
 	spot.lamps [ 0 ].range = 10.0f;
-	spot.lamps [ 0 ].spot = true;
+	spot.lamps [ 0 ].kind = MESH_LAMP_SPOT;
 	spot.lamps [ 0 ].toward [ 1 ] = -1.0f;
 	spot.lamps [ 0 ].toward [ 2 ] = 0.0f;
 	spot.lamps [ 0 ].outer = stock::cos ( 20.0f * stock::pi_float / 180.0f );
