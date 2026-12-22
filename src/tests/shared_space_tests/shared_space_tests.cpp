@@ -1,6 +1,9 @@
 #include "tests/shared_space_tests/shared_space_tests.h"
+#include "tests/flatten_tests/flatten_tests.h"
 #include "physics/dynamics/pieces/pieces.h"
+#include "physics/dynamics/queries/queries.h"
 #include "play/bodies/bodies.h"
+#include "play/flattening/flatten/flatten.h"
 #include "play/tiling/tiling.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/queries/queries.h"
@@ -261,6 +264,220 @@ void tests::sharing_keeps_up_with_any_edit ( check& report ) {
 
 }
 
+bool tests::sharing_same_answers ( world::world& game, bool flat, sharing_dice& dice, int32_t& met, stock::text& why ) {
+
+	play::shared_reading kept ( game, flat, true );
+	play::shared_space fresh;
+	physics::query_filter filter;
+	physics::shape probe;
+
+	fresh.flat = flat;
+	fresh.projected = kept.of.projected;
+	play::sharing_refresh ( game, fresh );
+	probe.kind = physics::shape_kind::SPHERE;
+	probe.radius = 0.5f;
+
+	auto coarse = [ & ] ( ) {
+
+		return static_cast < float > ( dice.roll ( 41 ) ) * 0.5f - 10.0f;
+
+	};
+
+	auto same = [ ] ( const physics::query_hit& a, const physics::query_hit& b ) {
+
+		return a.hit == b.hit && a.key == b.key && a.source == b.source && stock::bytes_equal ( &a.fraction, &b.fraction, sizeof ( float ) ) && stock::bytes_equal ( &a.point, &b.point, sizeof ( stock::vector3 ) ) && stock::bytes_equal ( &a.normal, &b.normal, sizeof ( stock::vector3 ) );
+
+	};
+
+	for ( int32_t i = 0; i < SHARING_QUESTIONS; i++ ) {
+
+		stock::vector3 from = { coarse ( ), coarse ( ), flat ? 0.0f : static_cast < float > ( dice.roll ( 5 ) ) - 2.0f };
+		stock::vector3 to = from;
+		uint32_t along = dice.roll ( flat ? 2 : 3 );
+		physics::query_hit first;
+		physics::query_hit second;
+		stock::list < int32_t > near_first;
+		stock::list < int32_t > near_second;
+		physics::pose at;
+
+		( along == 0 ? to.x : along == 1 ? to.y : to.z ) += dice.roll ( 2 ) ? 20.0f : -20.0f;
+		at.position = from;
+		physics::queries_ray ( kept.of.space, from, to, filter, first );
+		physics::queries_ray ( fresh.space, from, to, filter, second );
+		met += first.hit ? 1 : 0;
+
+		bool alike = same ( first, second );
+
+		physics::queries_cast ( kept.of.space, probe, nullptr, at, to - from, filter, first );
+		physics::queries_cast ( fresh.space, probe, nullptr, at, to - from, filter, second );
+		alike = alike && same ( first, second );
+		physics::queries_overlap ( kept.of.space, probe, nullptr, at, filter, near_first );
+		physics::queries_overlap ( fresh.space, probe, nullptr, at, filter, near_second );
+		alike = alike && near_first.count ( ) == near_second.count ( );
+
+		for ( int32_t n = 0; n < near_first.count ( ) && alike; n++ )
+			alike = kept.of.space.bodies [ near_first [ n ] ].key == fresh.space.bodies [ near_second [ n ] ].key;
+
+		if ( alike )
+			continue;
+
+		stock::writer line;
+
+		line.add ( flat ? "2D" : "3D" ).add ( " question " ).number ( i ).add ( " is answered otherwise by a fresh space" );
+		why = line.take ( );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+void tests::sharing_crowd ( world::world& game, stock::list < world::entity >& things, sharing_dice& dice ) {
+
+	things.clear ( );
+
+	for ( int32_t i = 0; i < SHARING_CROWD; i++ ) {
+
+		double x = static_cast < double > ( dice.roll ( 9 ) ) * 2.0 - 8.0;
+		double y = static_cast < double > ( dice.roll ( 9 ) ) * 2.0 - 8.0;
+
+		things.push ( i % 2 ? bodies_solid ( game, x, y, static_cast < double > ( dice.roll ( 3 ) ) * 2.0 - 2.0, TYPES_COLLIDER_BOX, false ) : bodies_flat ( game, x, y, dice.roll ( 2 ), false ) );
+
+	}
+
+	lathe::tile_map_2d tiles;
+	world::entity map = world::world_create ( game );
+	const double corner [ 2 ] = { -8.0, -8.0 };
+
+	tiles.width = 16;
+	tiles.height = 16;
+	tiles.cell = { 1.0f, 1.0f };
+	tiles.solid = true;
+	stock::bytes_copy ( world::world_add ( game, map, game.types.position_2d ), corner, 16 );
+	stock::bytes_copy ( world::world_add ( game, map, game.types.tile_map_2d ), &tiles, sizeof ( tiles ) );
+
+	for ( int32_t i = 0; i < 60; i++ )
+		play::tiling_set ( game, map, static_cast < int32_t > ( dice.roll ( 16 ) ), static_cast < int32_t > ( dice.roll ( 16 ) ), 1 );
+
+	things.push ( map );
+
+}
+
+void tests::sharing_answers_as_a_fresh_space ( check& report ) {
+
+	bodies_bench bench;
+	world::world& game = bench.game;
+	stock::list < world::entity > things;
+	stock::list < world::entity > remembered;
+	world::snapshot before;
+	sharing_dice dice;
+	stock::text why;
+	int32_t met [ 3 ] = { };
+	int32_t round = 0;
+	bool same = true;
+
+	bodies_bench_start ( bench );
+	sharing_crowd ( game, things, dice );
+
+	for ( ; round < SHARING_ROUNDS && same; round++ ) {
+
+		if ( round == SHARING_ROUNDS / 4 ) {
+
+			world::snapshot_take ( game, before );
+			remembered = things;
+
+		}
+
+		if ( round == SHARING_ROUNDS / 2 ) {
+
+			report.expect ( world::snapshot_restore ( game, before ), "the world goes back a hundred rounds" );
+			things = remembered;
+
+		} else if ( round == SHARING_ROUNDS * 3 / 4 ) {
+
+			for ( world::entity one : things )
+				world::world_destroy ( game, one );
+
+			sharing_crowd ( game, things, dice );
+
+		} else {
+
+			world::entity one = things [ static_cast < int32_t > ( dice.roll ( SHARING_CROWD ) ) ];
+			world::entity other = things [ static_cast < int32_t > ( dice.roll ( SHARING_CROWD ) ) ];
+			bool flat = world::world_has ( game, one, game.types.position_2d );
+			int32_t type = flat ? game.types.position_2d : game.types.position;
+
+			if ( flat != world::world_has ( game, other, game.types.position_2d ) )
+				play::tiling_set ( game, things.back ( ), static_cast < int32_t > ( dice.roll ( 16 ) ), static_cast < int32_t > ( dice.roll ( 16 ) ), dice.roll ( 2 ) );
+			else if ( !( one == other ) && dice.roll ( 10 ) == 0 )
+				world::world_remove ( game, one, flat ? game.types.collider_2d : game.types.collider_3d );
+			else if ( world::world_has ( game, other, flat ? game.types.collider_2d : game.types.collider_3d ) ) {
+
+				double place [ 3 ] = { };
+				uint8_t collider [ TYPES_COLLIDER_3D_SIZE ] = { };
+				int32_t shape = flat ? game.types.collider_2d : game.types.collider_3d;
+				int32_t size = flat ? TYPES_COLLIDER_2D_SIZE : TYPES_COLLIDER_3D_SIZE;
+
+				stock::bytes_copy ( place, world::world_read ( game, other, type ), flat ? 16 : 24 );
+				stock::bytes_copy ( collider, world::world_read ( game, other, shape ), size );
+				stock::bytes_copy ( world::world_write ( game, one, type ), place, flat ? 16 : 24 );
+				stock::bytes_copy ( world::world_add ( game, one, shape ), collider, size );
+
+			}
+
+		}
+
+		same = sharing_same_answers ( game, false, dice, met [ 0 ], why ) && sharing_same_answers ( game, true, dice, met [ 1 ], why );
+
+	}
+
+	stock::writer line;
+
+	line.add ( "after each of 400 rounds of stacking bodies in one place, taking colliders away and back, setting tiles, a rewind and another scene, rays, casts and overlaps get a fresh space's answers" );
+
+	if ( !same )
+		line.add ( ": in round " ).number ( round ).add ( " " ).add ( why );
+
+	report.expect ( same, line.get ( ) );
+	line.clear ( );
+	line.add ( "  " ).number ( met [ 0 ] ).add ( " rays met something in 3D, " ).number ( met [ 1 ] ).add ( " in 2D\n" );
+	os::console_write ( line.get ( ), line.size ( ) );
+	report.expect ( met [ 0 ] > 150 && met [ 1 ] > 2000, "and many of them met something, in 3D and in 2D" );
+
+	flatten_bench level;
+	stock::list < world::entity > heroes;
+
+	flatten_scene ( level, heroes );
+	same = true;
+
+	for ( round = 0; round < SHARING_FLATTENED && same; round++ ) {
+
+		if ( round % 20 == 10 )
+			flatten_ask ( level.game, play::flatten_find ( level.game ), 1 );
+
+		flatten_run ( level, 1 );
+		same = sharing_same_answers ( level.game, true, dice, met [ 2 ], why );
+
+	}
+
+	report.expect ( same, same ? "a flattened level answers the same while it turns" : why.get ( ) );
+	report.expect ( met [ 2 ] > 200, "and rays meet its shapes" );
+
+	play::shared_space& projected = play::sharing_of ( level.game, true, true );
+	int64_t builds = projected.builds;
+	const float from [ 3 ] = { 3.0f, 5.0f, 0.0f };
+	const float toward [ 3 ] = { 0.0f, -1.0f, 0.0f };
+	lathe::hit hit;
+
+	for ( int32_t i = 0; i < 20; i++ )
+		play::bodies_ray ( level.game, true, from, toward, 100.0f, 0xFFFFFFFFu, world::entity ( ), hit );
+
+	report.same ( projected.builds, builds, "twenty rays into a level that stands still project it no more" );
+
+}
+
 void tests::sharing_follows_a_world_put_back ( check& report ) {
 
 	bodies_bench bench;
@@ -495,6 +712,7 @@ void tests::sharing_casts_ten_thousand_rays_a_tick ( check& report ) {
 void tests::shared_space_tests ( suite& into ) {
 
 	into.add ( "sharing_keeps_up_with_any_edit", sharing_keeps_up_with_any_edit );
+	into.add ( "sharing_answers_as_a_fresh_space", sharing_answers_as_a_fresh_space );
 	into.add ( "sharing_follows_a_world_put_back", sharing_follows_a_world_put_back );
 	into.add ( "sharing_follows_parents_and_tiles", sharing_follows_parents_and_tiles );
 	into.add ( "sharing_sees_each_write_of_one_system", sharing_sees_each_write_of_one_system );

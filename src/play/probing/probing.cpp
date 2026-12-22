@@ -1,6 +1,5 @@
 #include "play/probing/probing.h"
 #include "play/bodies/bodies.h"
-#include "play/flattening/flatten/flatten.h"
 #include "play/enclosing/enclosing.h"
 #include "jobs/gang/gang.h"
 #include "world/cells/cells.h"
@@ -14,21 +13,12 @@ int32_t play::probing_run ( world::world& in, const lathe::probe& what, lathe::h
 
 	world::entity ignore = probing_ignored ( what );
 
-	if ( what.flat && flatten_find ( in ).valid ( ) ) {
-
-		physics::space space;
-		stock::list < world::entity > owners;
-
-		return flatten_space ( in, space, owners ) ? probing_in ( in, space, owners, what, 0, probing_owned ( owners, ignore ), hits, passages, most ) : 0;
-
-	}
-
-	shared_reading shared ( in, what.flat );
+	shared_reading shared ( in, what.flat, true );
 	stock::list < probing_room > rooms;
 
 	probing_rooms ( in, shared.of, rooms );
 
-	return probing_everywhere ( in, shared.of.space, shared.of.owners, rooms, what, sharing_find ( shared.of, ignore ), hits, passages, most );
+	return probing_everywhere ( in, shared.of.space, shared.of.owners, rooms, what, probing_skipped ( shared.of, ignore ), hits, passages, most );
 
 }
 
@@ -48,23 +38,11 @@ void play::probing_many ( world::world& in, const lathe::probe* list, int32_t co
 		if ( !any )
 			continue;
 
-		physics::space projected;
-		stock::list < world::entity > owners;
-		bool flattened = flat && flatten_find ( in ).valid ( );
-
-		if ( flattened && !flatten_space ( in, projected, owners ) )
-			continue;
-
-		shared_reading shared ( in, flat );
-		const physics::space& space = flattened ? projected : shared.of.space;
-		const stock::list < world::entity >& held = flattened ? owners : shared.of.owners;
+		shared_reading shared ( in, flat, true );
 		stock::list < probing_room > rooms;
 		jobs::gang gang;
 
-		if ( flattened )
-			rooms.emplace ( );
-		else
-			probing_rooms ( in, shared.of, rooms );
+		probing_rooms ( in, shared.of, rooms );
 
 		jobs::gang_add ( gang, count, PROBING_GRAIN );
 		jobs::gang_run ( gang, workers, [ & ] ( int32_t, int32_t block, int32_t ) {
@@ -76,9 +54,7 @@ void play::probing_many ( world::world& in, const lathe::probe* list, int32_t co
 				if ( list [ i ].flat != flat )
 					continue;
 
-				world::entity ignore = probing_ignored ( list [ i ] );
-
-				probing_everywhere ( in, space, held, rooms, list [ i ], flattened ? probing_owned ( owners, ignore ) : sharing_find ( shared.of, ignore ), &hits [ i ], nullptr, 1 );
+				probing_everywhere ( in, shared.of.space, shared.of.owners, rooms, list [ i ], probing_skipped ( shared.of, probing_ignored ( list [ i ] ) ), &hits [ i ], nullptr, 1 );
 
 			}
 
@@ -411,10 +387,13 @@ world::entity play::probing_owner ( const stock::list < world::entity >& owners,
 
 }
 
-int32_t play::probing_owned ( const stock::list < world::entity >& owners, world::entity one ) {
+int32_t play::probing_skipped ( const shared_space& of, world::entity one ) {
 
-	for ( int32_t i = 0; one.valid ( ) && i < owners.count ( ); i++ )
-		if ( owners [ i ] == one )
+	if ( !of.projected )
+		return sharing_find ( of, one );
+
+	for ( int32_t i = 0; one.valid ( ) && i < of.owners.count ( ); i++ )
+		if ( of.owners [ i ] == one )
 			return i;
 
 	return SPACE_NONE;

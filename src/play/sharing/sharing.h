@@ -100,6 +100,8 @@ namespace play {
 		bool flat = false;
 		bool built = false;
 		bool whole = false;
+		bool projected = false;
+		stock::list < int32_t > watched;
 		uint64_t seen = 0;
 		uint64_t edition = 0;
 		uint64_t tick = 0;
@@ -141,6 +143,7 @@ namespace play {
 		shared_space flat;
 		shared_space drawn_solid;
 		shared_space drawn_flat;
+		shared_space projected;
 
 	};
 
@@ -149,7 +152,7 @@ namespace play {
 		shared_space& of;
 		bool alone = false;
 
-		shared_reading ( world::world& in, bool flat );
+		shared_reading ( world::world& in, bool flat, bool projected = false );
 
 		~shared_reading ( );
 
@@ -163,7 +166,9 @@ namespace play {
 
 	void sharing_release ( void* state );
 
-	shared_space& sharing_of ( world::world& in, bool flat );
+	shared_space& sharing_of ( world::world& in, bool flat, bool projected = false );
+
+	void sharing_project ( world::world& in, shared_space& of );
 
 	void sharing_types ( const world::type_registry& types, bool flat, int32_t* out );
 

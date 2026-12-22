@@ -16,7 +16,7 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
 
-play::shared_reading::shared_reading ( world::world& in, bool flat ) : of ( sharing_of ( in, flat ) ) {
+play::shared_reading::shared_reading ( world::world& in, bool flat, bool projected ) : of ( sharing_of ( in, flat, projected ) ) {
 
 	of.guard.take_shared ( );
 
@@ -45,6 +45,8 @@ void* play::sharing_make ( ) {
 
 	made->flat.flat = true;
 	made->drawn_flat.flat = true;
+	made->projected.flat = true;
+	made->projected.projected = true;
 
 	return made;
 
@@ -56,9 +58,12 @@ void play::sharing_release ( void* state ) {
 
 }
 
-play::shared_space& play::sharing_of ( world::world& in, bool flat ) {
+play::shared_space& play::sharing_of ( world::world& in, bool flat, bool projected ) {
 
 	shared_spaces* all = static_cast < shared_spaces* > ( world::world_companion_of ( in, sharing_make, sharing_release ) );
+
+	if ( projected && flat && flatten_find ( in ).valid ( ) )
+		return all->projected;
 
 	if ( in.smooth )
 		return flat ? all->drawn_flat : all->drawn_solid;
@@ -104,11 +109,18 @@ void play::sharing_reads ( const world::type_registry& types, stock::list < int3
 
 bool play::sharing_stale ( const world::world& in, const shared_space& of ) {
 
-	if ( !of.built || ( in.smooth && ( of.smooth != in.smooth || of.blend != in.smooth->blend || of.tick != in.tick ) ) )
+	if ( !of.built || of.smooth != in.smooth || ( in.smooth && ( of.blend != in.smooth->blend || of.tick != in.tick ) ) )
 		return true;
 
-	if ( !of.flat && of.shaped != forming_version ( ) )
+	if ( ( !of.flat || of.projected ) && of.shaped != forming_version ( ) )
 		return true;
+
+	for ( int32_t type : of.watched )
+		if ( world::stamps_open ( in.stamps, type, of.seen ) )
+			return true;
+
+	if ( of.projected )
+		return false;
 
 	int32_t types [ SHARING_TYPES ] = { };
 
@@ -131,21 +143,43 @@ void play::sharing_refresh ( world::world& in, shared_space& of ) {
 	uint32_t shaped = forming_version ( );
 	bool whole = in.smooth || ( of.flat && flatten_find ( in ).valid ( ) );
 
-	if ( whole || of.whole || !of.built || !sharing_scan ( in, of ) || !sharing_follow ( in, of ) ) {
+	if ( of.projected ) {
+
+		sharing_project ( in, of );
+
+	} else if ( whole || of.whole || !of.built || !sharing_scan ( in, of ) || !sharing_follow ( in, of ) ) {
 
 		of.whole = whole;
 		sharing_rebuild ( in, of );
 
 	}
 
-	roping_follow ( in, of );
-	enclosing_ready ( in, of );
+	if ( !of.projected ) {
+
+		roping_follow ( in, of );
+		enclosing_ready ( in, of );
+
+	}
+
 	of.built = true;
 	of.seen = seen;
 	of.shaped = shaped;
 	of.tick = in.tick;
 	of.smooth = in.smooth;
 	of.blend = in.smooth ? in.smooth->blend : 1.0f;
+
+}
+
+void play::sharing_project ( world::world& in, shared_space& of ) {
+
+	of.builds++;
+	of.watched.clear ( );
+	sharing_reads ( in.types, of.watched );
+
+	if ( in.types.mesh_3d >= 0 )
+		of.watched.push ( in.types.mesh_3d );
+
+	flatten_space ( in, of.space, of.owners );
 
 }
 

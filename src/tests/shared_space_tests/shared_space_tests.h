@@ -6,6 +6,9 @@
 
 #define SHARING_ROUNDS 400
 #define SHARING_RAYS 10000
+#define SHARING_CROWD 40
+#define SHARING_QUESTIONS 12
+#define SHARING_FLATTENED 120
 
 namespace tests {
 
@@ -36,6 +39,12 @@ namespace tests {
 	void sharing_cast ( world::system_context& context );
 
 	void sharing_keeps_up_with_any_edit ( check& report );
+
+	bool sharing_same_answers ( world::world& game, bool flat, sharing_dice& dice, int32_t& met, stock::text& why );
+
+	void sharing_crowd ( world::world& game, stock::list < world::entity >& things, sharing_dice& dice );
+
+	void sharing_answers_as_a_fresh_space ( check& report );
 
 	void sharing_follows_a_world_put_back ( check& report );
 
