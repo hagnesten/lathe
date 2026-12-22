@@ -444,8 +444,37 @@ void tests::hearing_sound_3d_has_the_sdk_layout ( check& report ) {
 
 }
 
+void tests::hearing_goes_on_without_a_sound_device ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-unheard", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	play::hearing_state state;
+
+	hearing_tone_file ( stock::path_join ( root, "tone.wav" ) );
+	state.root = root;
+	play::hearing_start ( state, false );
+	play::hearing_play ( state, "tone.wav", nullptr, 1.0f, 1.0f );
+
+	for ( int32_t i = 0; i < 63; i++ )
+		play::hearing_pass ( state, 1.0 / 64.0 );
+
+	report.same ( state.mixer.counts ( ).playing, 1, "a second of sound still plays after 63 ticks of 64 a second" );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		play::hearing_pass ( state, 1.0 / 64.0 );
+
+	report.same ( state.mixer.counts ( ).playing, 0, "and has ended soon after the last, so its voice is free again" );
+	play::hearing_stop ( state );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::hearing_tests ( suite& into ) {
 
+	into.add ( "hearing_goes_on_without_a_sound_device", hearing_goes_on_without_a_sound_device );
 	into.add ( "hearing_shapes_by_distance_and_side", hearing_shapes_by_distance_and_side );
 	into.add ( "hearing_plays_emitters_where_they_are", hearing_plays_emitters_where_they_are );
 	into.add ( "hearing_plays_sounds_from_game_code", hearing_plays_sounds_from_game_code );

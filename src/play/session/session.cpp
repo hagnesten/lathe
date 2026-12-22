@@ -171,6 +171,7 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 	if ( !play_run_tick ( state, &given ) )
 		return false;
 
+	hearing_tick ( state.hearing, *state.in, timing_step ( state.time ) );
 	play_remember ( state, given );
 
 	if ( state.recording )

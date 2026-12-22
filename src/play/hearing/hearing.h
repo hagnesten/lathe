@@ -69,6 +69,9 @@ namespace play {
 		int32_t reloads = 0;
 		stock::text mixer_problem;
 		stock::text mood;
+		stock::list < float > unheard;
+		double owed = 0.0;
+		bool drawn = false;
 
 		hearing_state ( ) = default;
 
@@ -89,6 +92,10 @@ namespace play {
 	void hearing_stop ( hearing_state& state );
 
 	void hearing_fill ( void* given, float* frames, int32_t frame_count, int32_t channels );
+
+	void hearing_tick ( hearing_state& state, world::world& in, double seconds );
+
+	void hearing_pass ( hearing_state& state, double seconds );
 
 	bool hearing_mixer_load ( hearing_state& state );
 

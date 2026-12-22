@@ -156,6 +156,7 @@ void play::hearing_stop ( hearing_state& state ) {
 	state.mixer_looked = 0;
 	state.reloads = 0;
 	state.mood = stock::text ( );
+	state.owed = 0.0;
 
 }
 
@@ -173,6 +174,31 @@ void play::hearing_fill ( void* given, float* frames, int32_t frame_count, int32
 
 	for ( int64_t i = 0; i < static_cast < int64_t > ( frame_count ) * channels; i++ )
 		frames [ i ] = 0.0f;
+
+}
+
+void play::hearing_tick ( hearing_state& state, world::world& in, double seconds ) {
+
+	if ( !state.drawn )
+		hearing_update ( state, in );
+
+	state.drawn = false;
+	hearing_pass ( state, seconds );
+
+}
+
+void play::hearing_pass ( hearing_state& state, double seconds ) {
+
+	if ( state.stream || !state.mixer.started ( ) )
+		return;
+
+	state.owed += seconds * static_cast < double > ( state.mixer.settings.sample_rate );
+
+	int32_t frames = static_cast < int32_t > ( state.owed );
+
+	state.owed -= static_cast < double > ( frames );
+	state.unheard.resize ( frames * state.mixer.settings.channels );
+	state.mixer.mix ( state.unheard.data ( ), frames );
 
 }
 
@@ -506,8 +532,13 @@ void play::hearing_add ( world::schedule& plan, hearing_state* state ) {
 
 void play::hearing_run ( world::system_context& context ) {
 
-	if ( context.in && context.record && context.record->given )
-		hearing_update ( *static_cast < hearing_state* > ( context.record->given ), *context.in );
+	if ( !context.in || !context.record || !context.record->given )
+		return;
+
+	hearing_state& state = *static_cast < hearing_state* > ( context.record->given );
+
+	hearing_update ( state, *context.in );
+	state.drawn = true;
 
 }
 

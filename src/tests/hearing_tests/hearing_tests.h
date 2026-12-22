@@ -33,6 +33,8 @@ namespace tests {
 
 	void hearing_sound_3d_has_the_sdk_layout ( check& report );
 
+	void hearing_goes_on_without_a_sound_device ( check& report );
+
 	void hearing_tests ( suite& into );
 
 }
