@@ -211,7 +211,13 @@ The picture above is `lathe --editor --project <samples>/glean/project/glean.pro
 
 ### What uses what
 
-The scan also reads the names of files out of scenes, patterns, code, models, materials and maps, so the editor knows which file uses which. The inspector shows it for the file picked in the Content view: the files that use it, the files it uses, and names it holds that lead to no file. A click on one goes to it. Searching for `is:unused` lists the pictures, models, sounds, fonts and maps that no scene, code or other file leads to.
+The scan also reads the names of files out of scenes, patterns, code, models, materials and maps, so the editor knows which file uses which. The inspector shows it for the file picked in the Content view: the files that use it, the files it uses, and names it holds that lead to no file. A click on one goes to it.
+
+![A mushroom picture picked in the Content view; the inspector lists the two scenes and the code file that use it](../media/what-uses-what.png)
+
+Searching for `is:unused` lists the pictures, models, sounds, fonts and maps that no scene, code or other file leads to.
+
+![The Content view searching for is:unused: a key, a star, a bush, a sign and a sound that nothing leads to](../media/unused-files.png)
 
 A name in code counts when it is in quotes, as a path or as the name of a sound in the `sounds` folder. A name the game puts together while it runs cannot be seen, so look before deleting an unused file.
 
