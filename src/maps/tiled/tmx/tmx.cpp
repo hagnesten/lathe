@@ -169,6 +169,25 @@ bool maps::tmx_tileset ( const stock::xml_document& xml, int32_t node, map_tiles
 
 		out.collection = true;
 
+		for ( int32_t tile = stock::xml_child ( xml, node, "tile" ); tile >= 0; tile = stock::xml_next_named ( xml, tile ) ) {
+
+			int32_t shown = stock::xml_child ( xml, tile, "image" );
+			const char* source = shown >= 0 ? tmx_text ( xml, shown, "source" ) : nullptr;
+			map_tile_picture one;
+
+			if ( !source )
+				continue;
+
+			one.id = tmx_whole ( xml, tile, "id", 0 );
+			one.image = stock::text ( source );
+			one.width = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, shown, "width", 0 ), 0, 1 << 20 ) );
+			one.height = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, shown, "height", 0 ), 0, 1 << 20 ) );
+
+			if ( !tiled_picture_add ( out, one, tmx_whole ( xml, tile, "width", 0 ), tmx_whole ( xml, tile, "height", 0 ), why ) )
+				return false;
+
+		}
+
 	}
 
 	return tiled_tileset_fine ( out, why );

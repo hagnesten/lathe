@@ -19,6 +19,10 @@ namespace maps {
 
 	bool loading_tileset ( const stock::text& map, map_tileset& set, stock::text& why );
 
+	void loading_pictures ( const stock::text& from, map_tileset& set );
+
+	void loading_set_files ( const map_tileset& set, stock::list < stock::text >& out );
+
 	bool map_load ( const stock::text& path, map_document& out, stock::text& why );
 
 	void loading_add ( stock::list < stock::text >& out, const stock::text& relative );

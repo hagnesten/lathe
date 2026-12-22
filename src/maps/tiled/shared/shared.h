@@ -26,6 +26,8 @@ namespace maps {
 
 	bool tiled_tileset_fine ( map_tileset& made, stock::text& why );
 
+	bool tiled_picture_add ( map_tileset& made, map_tile_picture& one, int64_t wide, int64_t high, stock::text& why );
+
 	bool tiled_tileset_room ( const map_document& document, int64_t first, stock::text& why );
 
 	bool tiled_document_fine ( map_document& made, stock::text& why );

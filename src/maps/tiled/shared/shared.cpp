@@ -1,4 +1,5 @@
 #include "maps/tiled/shared/shared.h"
+#include "stock/containers/sorting/sorting.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/strings/writer/writer.h"
 
@@ -75,7 +76,20 @@ bool maps::tiled_tileset_fine ( map_tileset& made, stock::text& why ) {
 
 	}
 
+	stock::sort_stable ( made.pictures, [ ] ( const map_tile_picture& a, const map_tile_picture& b ) { return a.id < b.id; } );
 	map_tileset_grid ( made );
+
+	return true;
+
+}
+
+bool maps::tiled_picture_add ( map_tileset& made, map_tile_picture& one, int64_t wide, int64_t high, stock::text& why ) {
+
+	if ( made.pictures.count ( ) >= MAP_PICTURES_MOST )
+		return map_most ( "a tileset has", MAP_PICTURES_MOST, "pictures", why );
+
+	one.cut = ( wide > 0 && wide != one.width ) || ( high > 0 && high != one.height );
+	made.pictures.push ( stock::move ( one ) );
 
 	return true;
 

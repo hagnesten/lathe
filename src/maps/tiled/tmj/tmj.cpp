@@ -124,6 +124,26 @@ bool maps::tmj_tileset ( const stock::json_document& json, int32_t node, map_til
 	out.collection = out.image.empty ( );
 	tmj_properties ( json, node, out.properties );
 
+	int32_t tiles = stock::json_member ( json, node, "tiles" );
+
+	for ( int32_t tile = out.collection && stock::json_kind_of ( json, tiles ) == stock::json_kind::LIST ? json.nodes [ tiles ].first : JSON_NO_NODE; tile != JSON_NO_NODE; tile = json.nodes [ tile ].next ) {
+
+		const char* source = tmj_text ( json, tile, "image" );
+		map_tile_picture one;
+
+		if ( !source )
+			continue;
+
+		one.id = tmj_whole ( json, tile, "id", 0, 0, 1 << 28 );
+		one.image = stock::text ( source );
+		one.width = static_cast < int32_t > ( tmj_whole ( json, tile, "imagewidth", 0, 0, 1 << 20 ) );
+		one.height = static_cast < int32_t > ( tmj_whole ( json, tile, "imageheight", 0, 0, 1 << 20 ) );
+
+		if ( !tiled_picture_add ( out, one, tmj_whole ( json, tile, "width", 0, 0, 1 << 20 ), tmj_whole ( json, tile, "height", 0, 0, 1 << 20 ), why ) )
+			return false;
+
+	}
+
 	return tiled_tileset_fine ( out, why );
 
 }

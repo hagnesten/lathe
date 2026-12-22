@@ -1,4 +1,5 @@
 #include "tests/tiled_tests/tiled_tests.h"
+#include "tests/build_tests/build_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/tiling_tests/tiling_tests.h"
 #include "tests/zstd_tests/zstd_tests.h"
@@ -1353,6 +1354,72 @@ void tests::tiled_editor_makes_tile_maps_and_objects ( check& report ) {
 
 }
 
+void tests::tiled_lays_out_tiles_with_their_own_pictures ( check& report ) {
+
+	const char* files [ 2 ] = { "art/yard.tmx", "art/yard.tmj" };
+	stock::text root;
+	stock::list < stock::text > beside;
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::project game;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-yard", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	os::folder_create ( stock::path_join ( root, "art" ) );
+	os::folder_create ( stock::path_join ( root, "project" ) );
+	build_write ( root, files [ 0 ], "<map version=\"1.10\" orientation=\"orthogonal\" width=\"2\" height=\"2\" tilewidth=\"16\" tileheight=\"16\"><tileset firstgid=\"1\" name=\"yard\" tilewidth=\"32\" tileheight=\"48\" tilecount=\"3\" columns=\"0\">"
+		"<tile id=\"7\"><image source=\"tree.png\" width=\"32\" height=\"48\"/></tile><tile id=\"2\"><image source=\"rock.png\" width=\"16\" height=\"8\"/></tile><tile id=\"3\" width=\"8\" height=\"8\"><image source=\"rock.png\" width=\"16\" height=\"8\"/></tile></tileset>"
+		"<layer id=\"1\" name=\"Yard\" width=\"2\" height=\"2\"><data encoding=\"csv\">0,4,8,536870915</data></layer><objectgroup id=\"2\" name=\"Things\"><object id=\"1\" gid=\"8\" x=\"0\" y=\"48\" width=\"64\" height=\"96\"/></objectgroup></map>" );
+	build_write ( root, files [ 1 ], "{ \"orientation\": \"orthogonal\", \"width\": 2, \"height\": 2, \"tilewidth\": 16, \"tileheight\": 16, \"tilesets\": [ { \"firstgid\": 1, \"name\": \"yard\", \"tilewidth\": 32, \"tileheight\": 48, \"tilecount\": 3, \"columns\": 0, \"tiles\": [ "
+		"{ \"id\": 7, \"image\": \"tree.png\", \"imagewidth\": 32, \"imageheight\": 48 }, { \"id\": 2, \"image\": \"rock.png\", \"imagewidth\": 16, \"imageheight\": 8 }, { \"id\": 3, \"image\": \"rock.png\", \"imagewidth\": 16, \"imageheight\": 8, \"width\": 8, \"height\": 8 } ] } ], "
+		"\"layers\": [ { \"type\": \"tilelayer\", \"name\": \"Yard\", \"width\": 2, \"height\": 2, \"data\": [ 0, 4, 8, 536870915 ] }, { \"type\": \"objectgroup\", \"name\": \"Things\", \"objects\": [ { \"id\": 1, \"gid\": 8, \"x\": 0, \"y\": 48, \"width\": 64, \"height\": 96 } ] } ] }" );
+	game.file = stock::path_join ( root, "project/test.project" );
+	game.folder = stock::path_parent ( game.file );
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.game = &game;
+
+	for ( const char* file : files ) {
+
+		world::world& in = bench.game;
+		workshop::action_result made = workshop::actions_command ( registry, at, stock::writer ( ).add ( "entity_create_map path=" ).add ( file ).get ( ) );
+		world::entity top = made.fine ? world::scenes_find ( in, workshop::actions_id ( made.value.get ( ) ) ) : world::entity ( );
+		const world::entity* layers = nullptr;
+		const world::entity* tiles = nullptr;
+
+		if ( !report.expect ( top.valid ( ) && world::hierarchy_children ( in, top, layers ) == 2 && world::hierarchy_children ( in, layers [ 0 ], tiles ) == 2, made.message.get ( ) ) )
+			continue;
+
+		double tree [ 3 ] = { };
+		double rock [ 3 ] = { };
+		float size [ 2 ] = { };
+		float angle = 0.0f;
+		world::store_handle handle;
+		const uint8_t* shown = world::world_read ( in, tiles [ 0 ], in.types.sprite_2d );
+
+		stock::bytes_copy ( tree, world::world_read ( in, tiles [ 0 ], in.types.position ), 24 );
+		stock::bytes_copy ( rock, world::world_read ( in, tiles [ 1 ], in.types.position ), 24 );
+		stock::bytes_copy ( &handle, shown, 8 );
+		stock::bytes_copy ( size, shown + 24, 8 );
+		stock::bytes_copy ( &angle, world::world_read ( in, tiles [ 1 ], in.types.rotation_2d ), 4 );
+		report.expect ( stock::text ( world::store_text ( in.data, handle ) ) == "art/tree.png" && size [ 0 ] == 2.0f && size [ 1 ] == 3.0f && tree [ 0 ] == 1.0 && tree [ 1 ] == -0.5, "a tile with its own picture is a sprite as large as it, standing on its cell's bottom left" );
+		report.expect ( rock [ 0 ] == 1.25 && rock [ 1 ] == -1.5 && stock::abs ( angle + stock::half_pi_float ) < 1e-6f, "a turned one lies on its side in its cell" );
+		report.expect ( made.message.find ( "2 tiles as sprites" ) >= 0 && made.message.find ( "1 tile left out" ) >= 0, "and one cut from a larger picture is counted as left out" );
+		world::hierarchy_children ( in, layers [ 1 ], tiles );
+		stock::bytes_copy ( &handle, world::world_read ( in, tiles [ 0 ], in.types.sprite_2d ), 8 );
+		report.expect ( stock::text ( world::store_text ( in.data, handle ) ) == "art/tree.png", "objects show their tile's picture too" );
+		maps::loading_side_files ( stock::path_join ( root, file ), beside );
+		report.expect ( beside.count ( ) == 2 && beside.find ( stock::text ( "tree.png" ) ) >= 0 && beside.find ( stock::text ( "rock.png" ) ) >= 0, "the pictures come along when the map is imported" );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::tiled_tests ( suite& into ) {
 
 	into.add ( "tiled_reads_tmx_in_every_encoding", tiled_reads_tmx_in_every_encoding );
@@ -1363,5 +1430,6 @@ void tests::tiled_tests ( suite& into ) {
 	into.add ( "tiled_survives_mutated_maps", tiled_survives_mutated_maps );
 	into.add ( "tiled_cells_flip_and_keep_their_flips", tiled_cells_flip_and_keep_their_flips );
 	into.add ( "tiled_editor_makes_tile_maps_and_objects", tiled_editor_makes_tile_maps_and_objects );
+	into.add ( "tiled_lays_out_tiles_with_their_own_pictures", tiled_lays_out_tiles_with_their_own_pictures );
 
 }

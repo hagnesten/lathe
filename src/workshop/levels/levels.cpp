@@ -48,9 +48,9 @@ bool workshop::levels_picture ( levels_run& run, const maps::map_tileset& set, s
 
 	stock::text relative;
 
-	if ( set.collection || set.image.empty ( ) ) {
+	if ( set.image.empty ( ) ) {
 
-		levels_note ( run, stock::writer ( ).add ( "tileset " ).add ( set.name ).add ( " is a collection of pictures, which a tile map cannot show" ).take ( ) );
+		levels_note ( run, stock::writer ( ).add ( "tileset " ).add ( set.name ).add ( " has no picture" ).take ( ) );
 
 		return false;
 
@@ -199,6 +199,16 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 
 		const maps::map_tileset* sheet = set >= 0 ? &map.tilesets [ set ] : nullptr;
 		stock::text picture;
+
+		if ( sheet && sheet->collection && !sheet->pictures.empty ( ) ) {
+
+			if ( !levels_props ( run, layer, set, holder, z, order ) )
+				return false;
+
+			continue;
+
+		}
+
 		int32_t columns = sheet ? sheet->columns : 1;
 		int32_t rows = sheet && sheet->columns > 0 ? ( sheet->count + sheet->columns - 1 ) / sheet->columns : 1;
 
@@ -287,6 +297,80 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 	}
 
 	return true;
+
+}
+
+bool workshop::levels_props ( levels_run& run, const maps::map_layer& layer, int32_t set, uint64_t holder, double z, int32_t& order ) {
+
+	document& doc = *run.at->doc;
+	const maps::map_document& map = *run.document;
+	const maps::map_tileset& sheet = map.tilesets [ set ];
+	uint64_t id = journal_create ( doc );
+	int32_t inside = 0;
+	entity_filler made ( doc, id );
+
+	made.text ( "name.value", layer.name.empty ( ) ? sheet.name : layer.name ).place ( "position.value", layer.offset_x / run.pixels, -layer.offset_y / run.pixels, z ).under ( holder, order++ );
+
+	bool fine = made.fine;
+
+	for ( int32_t cell = 0; fine && cell < layer.cells.count ( ); cell++ ) {
+
+		uint32_t gid = layer.cells [ cell ];
+
+		if ( maps::map_tileset_of ( map, gid ) != set )
+			continue;
+
+		const maps::map_tile_picture* shown = maps::map_tile_picture_of ( map, set, gid );
+		stock::text picture;
+
+		if ( run.sprites >= LEVELS_SPRITES_MOST || !shown || shown->cut || shown->width <= 0 || shown->height <= 0 || !making_relative ( run.root, shown->image, picture ) ) {
+
+			run.skipped++;
+			levels_note ( run, stock::writer ( ).add ( "tileset " ).add ( sheet.name ).add ( run.sprites >= LEVELS_SPRITES_MOST ? " would take more sprites than a map may have" : " has a tile whose picture is outside the game's folder, cut from a larger one or without a size" ).take ( ) );
+
+			continue;
+
+		}
+
+		fine = levels_prop ( run, layer, cell, *shown, picture, id, inside++ );
+
+	}
+
+	if ( fine )
+		levels_properties ( run, id, layer.properties );
+
+	return fine;
+
+}
+
+bool workshop::levels_prop ( levels_run& run, const maps::map_layer& layer, int32_t cell, const maps::map_tile_picture& shown, const stock::text& picture, uint64_t holder, int32_t order ) {
+
+	document& doc = *run.at->doc;
+	uint32_t gid = layer.cells [ cell ];
+	bool across = ( gid & MAP_FLIP_X ) != 0;
+	bool down = ( gid & MAP_FLIP_Y ) != 0;
+	bool turned = ( gid & MAP_FLIP_DIAGONAL ) != 0;
+	double cell_x = layer.cell_width > 0 ? layer.cell_width : run.document->tile_width;
+	double cell_y = layer.cell_height > 0 ? layer.cell_height : run.document->tile_height;
+	double wide = turned ? shown.height : shown.width;
+	double high = turned ? shown.width : shown.height;
+	double left = ( layer.x + cell % layer.width ) * cell_x;
+	double bottom = ( layer.y + cell / layer.width + 1 ) * cell_y;
+	uint64_t id = journal_create ( doc );
+	stock::writer tint;
+	entity_filler made ( doc, id );
+
+	tint.real ( static_cast < double > ( layer.tint [ 0 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 1 ] ) ).letter ( ' ' ).real ( static_cast < double > ( layer.tint [ 2 ] ) ).letter ( ' ' ).real ( layer.visible ? layer.opacity * layer.tint [ 3 ] : 0.0 );
+	made.text ( "name.value", stock::path_stem ( picture ) ).place ( "position.value", ( left + wide * 0.5 ) / run.pixels, ( high * 0.5 - bottom ) / run.pixels, 0.0 );
+	made.text ( "sprite_2d.picture", picture ).pair ( "sprite_2d.size", shown.width / run.pixels, shown.height / run.pixels ).set ( "sprite_2d.color", tint.get ( ) );
+	made.truth ( "sprite_2d.flip_x", turned ? down : across ).truth ( "sprite_2d.flip_y", turned ? !across : down );
+
+	if ( turned )
+		made.real ( "rotation_2d.angle", -90.0 * stock::radians_per_degree );
+
+	run.sprites++;
+
+	return made.under ( holder, order ).fine;
 
 }
 
@@ -412,9 +496,16 @@ bool workshop::levels_object ( levels_run& run, const maps::map_object& object, 
 	}
 
 	int32_t set = object.shape == maps::map_shape::TILE ? maps::map_tileset_of ( map, object.gid ) : -1;
+	const maps::map_tile_picture* own = set >= 0 ? maps::map_tile_picture_of ( map, set, object.gid ) : nullptr;
 	stock::text picture;
 
-	if ( made.fine && set >= 0 && levels_picture ( run, map.tilesets [ set ], picture ) ) {
+	if ( made.fine && own && !own->cut && making_relative ( run.root, own->image, picture ) ) {
+
+		made.text ( "sprite_2d.picture", picture ).pair ( "sprite_2d.size", object.width / run.pixels, object.height / run.pixels );
+		made.set ( "sprite_2d.color", object.visible ? "1 1 1 1" : "1 1 1 0" );
+		made.truth ( "sprite_2d.flip_x", ( object.gid & MAP_FLIP_X ) != 0 ).truth ( "sprite_2d.flip_y", ( object.gid & MAP_FLIP_Y ) != 0 );
+
+	} else if ( made.fine && set >= 0 && levels_picture ( run, map.tilesets [ set ], picture ) ) {
 
 		const maps::map_tileset& sheet = map.tilesets [ set ];
 		int32_t rows = sheet.columns > 0 ? ( sheet.count + sheet.columns - 1 ) / sheet.columns : 1;
@@ -570,6 +661,9 @@ bool workshop::levels_create ( action_context& at, const action_values& given, a
 	stock::writer said;
 
 	said.add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " with " ).number ( run.tile_maps ).add ( run.tile_maps == 1 ? " tile map, " : " tile maps, " ).number ( run.objects ).add ( run.objects == 1 ? " object and " : " objects and " ).number ( run.pictures ).add ( run.pictures == 1 ? " picture" : " pictures" );
+
+	if ( run.sprites > 0 )
+		said.add ( ", " ).number ( run.sprites ).add ( run.sprites == 1 ? " tile as a sprite" : " tiles as sprites" );
 
 	if ( leveled )
 		said.add ( " in " ).number ( map.levels.count ( ) ).add ( map.levels.count ( ) == 1 ? " level" : " levels" );

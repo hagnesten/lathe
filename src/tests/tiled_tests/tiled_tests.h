@@ -53,6 +53,8 @@ namespace tests {
 
 	void tiled_editor_makes_tile_maps_and_objects ( check& report );
 
+	void tiled_lays_out_tiles_with_their_own_pictures ( check& report );
+
 	void tiled_tests ( suite& into );
 
 }

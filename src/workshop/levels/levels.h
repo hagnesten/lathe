@@ -8,6 +8,7 @@
 
 #define LEVELS_DEPTH_STEP 0.01
 #define LEVELS_NOTES_MOST 4
+#define LEVELS_SPRITES_MOST 4096
 
 namespace workshop {
 
@@ -21,6 +22,7 @@ namespace workshop {
 		int32_t tile_maps = 0;
 		int32_t objects = 0;
 		int32_t pictures = 0;
+		int32_t sprites = 0;
 		int32_t skipped = 0;
 		int32_t unapplied = 0;
 		stock::list < stock::text > notes;
@@ -40,6 +42,10 @@ namespace workshop {
 	stock::text levels_lines ( const stock::list < maps::map_property >& given, const stock::text& words );
 
 	bool levels_tiles ( levels_run& run, const maps::map_layer& layer, uint64_t holder, double z, int32_t& order );
+
+	bool levels_props ( levels_run& run, const maps::map_layer& layer, int32_t set, uint64_t holder, double z, int32_t& order );
+
+	bool levels_prop ( levels_run& run, const maps::map_layer& layer, int32_t cell, const maps::map_tile_picture& shown, const stock::text& picture, uint64_t holder, int32_t order );
 
 	bool levels_ints ( levels_run& run, const maps::map_layer& layer, uint64_t holder, double z, int32_t& order );
 

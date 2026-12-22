@@ -100,9 +100,27 @@ bool maps::loading_tileset ( const stock::text& map, map_tileset& set, stock::te
 
 	}
 
-	set.image = loading_near ( file, set.image );
+	loading_pictures ( file, set );
 
 	return true;
+
+}
+
+void maps::loading_pictures ( const stock::text& from, map_tileset& set ) {
+
+	set.image = loading_near ( from, set.image );
+
+	for ( map_tile_picture& one : set.pictures )
+		one.image = loading_near ( from, one.image );
+
+}
+
+void maps::loading_set_files ( const map_tileset& set, stock::list < stock::text >& out ) {
+
+	loading_add ( out, set.image );
+
+	for ( const map_tile_picture& one : set.pictures )
+		loading_add ( out, one.image );
 
 }
 
@@ -133,7 +151,7 @@ bool maps::map_load ( const stock::text& path, map_document& out, stock::text& w
 
 		}
 
-		set.image = loading_near ( path, set.image );
+		loading_pictures ( path, set );
 
 	}
 
@@ -195,7 +213,7 @@ void maps::loading_side_files ( const stock::text& path, stock::list < stock::te
 		bool fine = stock::equal_folded ( stock::path_extension ( path ).get ( ), "tsx" ) ? tsx_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), set, why ) : tsj_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), set, why );
 
 		if ( fine )
-			loading_add ( out, set.image );
+			loading_set_files ( set, out );
 
 		return;
 
@@ -208,7 +226,7 @@ void maps::loading_side_files ( const stock::text& path, stock::list < stock::te
 
 		if ( set.source.empty ( ) ) {
 
-			loading_add ( out, set.image );
+			loading_set_files ( set, out );
 
 			continue;
 

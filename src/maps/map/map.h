@@ -14,6 +14,7 @@
 #define MAP_LAYERS_MOST 4096
 #define MAP_OBJECTS_MOST 262144
 #define MAP_TILESETS_MOST 1024
+#define MAP_PICTURES_MOST 65536
 #define MAP_POINTS_MOST 65536
 #define MAP_DEPTH_MOST 64
 #define MAP_FILE_MOST 268435456ll
@@ -50,6 +51,16 @@ namespace maps {
 
 	};
 
+	struct map_tile_picture {
+
+		int64_t id = 0;
+		stock::text image;
+		int32_t width = 0;
+		int32_t height = 0;
+		bool cut = false;
+
+	};
+
 	struct map_tileset {
 
 		int64_t first = 1;
@@ -66,6 +77,7 @@ namespace maps {
 		int32_t margin = 0;
 		int32_t spacing = 0;
 		bool collection = false;
+		stock::list < map_tile_picture > pictures;
 		stock::list < map_property > properties;
 
 	};
@@ -153,6 +165,8 @@ namespace maps {
 	bool map_most ( const char* what, int64_t most, const char* things, stock::text& why );
 
 	int32_t map_tileset_of ( const map_document& document, uint32_t gid );
+
+	const map_tile_picture* map_tile_picture_of ( const map_document& document, int32_t set, uint32_t gid );
 
 	bool map_cells_fit ( int64_t width, int64_t height, stock::text& why );
 
