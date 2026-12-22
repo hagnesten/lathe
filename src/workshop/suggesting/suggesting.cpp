@@ -343,7 +343,7 @@ void workshop::suggesting_find ( const suggestion_index& index, const text_docum
 				made.name = word;
 				made.kind = suggestion_kind::WORD;
 				found.push ( made );
-				scores.push ( score - 1 );
+				scores.push ( score );
 
 			}
 
