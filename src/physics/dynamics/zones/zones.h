@@ -21,6 +21,7 @@ namespace physics {
 
 		zone_kind kind = zone_kind::PUSH;
 		int32_t body = SPACE_NONE;
+		int32_t frame = 0;
 		pose place;
 		uint32_t layers = 0xFFFFFFFFu;
 		stock::vector3 push;
@@ -45,7 +46,7 @@ namespace physics {
 
 	void zones_wake ( space& in, const zone& of );
 
-	void zones_wake_box ( space& in, const bounds& box );
+	void zones_wake_box ( space& in, int32_t frame, const bounds& box );
 
 	void zones_run ( space& in, const zone& of, float step );
 

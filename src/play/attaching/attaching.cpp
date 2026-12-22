@@ -30,7 +30,7 @@ world::entity play::attaching_holder ( const world::world& in, world::entity one
 	world::entity above = world::hierarchy_parent ( in, one );
 
 	while ( above.valid ( ) && !world::world_has ( in, above, body ) )
-		above = world::hierarchy_parent ( in, above );
+		above = world::world_has ( in, above, in.types.enclosure ) ? world::entity ( ) : world::hierarchy_parent ( in, above );
 
 	return above;
 
@@ -74,7 +74,8 @@ void play::attaching_find ( const world::world& in, world::entity holder, stock:
 
 			next.one = below [ c ];
 			next.place = world::transforms_combine ( open [ i ].place, world::transforms_local ( in, below [ c ] ) );
-			open.push ( next );
+			if ( !world::world_has ( in, below [ c ], in.types.enclosure ) )
+				open.push ( next );
 
 			if ( attaching_marked ( in, below [ c ], flat ) )
 				out.push ( next );

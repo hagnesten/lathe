@@ -18,7 +18,7 @@ namespace play {
 
 	void roping_gather ( const world::world& in, bool flat, stock::list < world::entity >& out );
 
-	void roping_place ( shared_space& of, shared_rope& rope, world::entity one, const strand_settings& how );
+	void roping_place ( const world::world& in, shared_space& of, shared_rope& rope, world::entity one, const strand_settings& how );
 
 	void roping_take_out ( shared_space& of, shared_rope& rope );
 
@@ -26,7 +26,7 @@ namespace play {
 
 	bool roping_cut ( strand& of, float at );
 
-	int32_t roping_holder ( const world::world& in, shared_space& of, world::entity one );
+	int32_t roping_holder ( const world::world& in, shared_space& of, world::entity one, int32_t frame );
 
 	void roping_join ( const world::world& in, shared_space& of, shared_rope& rope, world::entity one, const strand_settings& how, bool wake );
 

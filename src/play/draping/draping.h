@@ -111,9 +111,9 @@ namespace play {
 
 	void draping_body ( const world::world& in, const lathe::soft_body_3d& from, drape_soft& out );
 
-	physics::pose draping_place ( const world::world& in, world::entity one );
+	physics::pose draping_place ( const world::world& in, world::entity within, world::entity one );
 
-	uint64_t draping_set ( const drape_soft& what, const shared_space& of, const physics::soft_state& state );
+	uint64_t draping_set ( uint64_t mark, const physics::soft_rule& rule, const shared_space& of, const physics::soft_state& state );
 
 	void draping_pins ( const world::world& in, stock::list < drape_pin >& out );
 

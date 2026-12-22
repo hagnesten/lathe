@@ -49,6 +49,7 @@ namespace physics {
 		uint64_t key = 0;
 		uint64_t group = 0;
 		stock::vector3 plane;
+		int32_t frame = 0;
 
 	};
 
@@ -82,6 +83,7 @@ namespace physics {
 		int32_t proxy = TREE_NONE;
 		bounds box;
 		int32_t motion = BODIES_FIXED;
+		int32_t frame = 0;
 		stock::vector3 plane;
 
 	};
@@ -101,6 +103,7 @@ namespace physics {
 		stock::vector3 plane;
 		stock::vector3 pull;
 		stock::vector3 twist;
+		int32_t frame = 0;
 
 	};
 
@@ -114,7 +117,7 @@ namespace physics {
 
 	motion bodies_motion ( const body& one );
 
-	void bodies_pull ( const body& one, stock::vector3 gravity, float step, motion& out );
+	void bodies_pull ( const body& one, stock::vector3 pull, float step, motion& out );
 
 	stock::vector3 bodies_linear_free ( uint32_t locks );
 

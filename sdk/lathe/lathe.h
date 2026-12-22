@@ -1292,6 +1292,35 @@ namespace lathe {
 
 	};
 
+	enum enclosure_gravity : uint32_t {
+
+		ENCLOSURE_AROUND = 0,
+		ENCLOSURE_OWN = 1
+
+	};
+
+	struct enclosure {
+
+		uint32_t gravity_from = ENCLOSURE_AROUND;
+		vector3 gravity = { 0.0f, -9.81f, 0.0f };
+		float felt = 0.0f;
+		vector3 size = { 0.0f, 0.0f, 0.0f };
+		vector3 center;
+		bool gathers = false;
+		bool apart = false;
+		bool spare [ 2 ] = { };
+
+	};
+
+	struct enclosure_event {
+
+		entity what;
+		entity enclosure;
+		bool entered = false;
+		bool spare [ 7 ] = { };
+
+	};
+
 	enum zone_kind : uint32_t {
 
 		ZONE_PUSH = 0,
@@ -2678,6 +2707,7 @@ namespace lathe {
 		quaternion turn;
 		entity ignore;
 		entity seer;
+		entity within;
 		float moment = 0.0f;
 
 	};

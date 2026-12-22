@@ -4,6 +4,7 @@
 #include "play/outlining/outlining.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/enclosing/enclosing.h"
 #include "play/roping/roping.h"
 #include "play/forming/forming.h"
 #include "play/surfacing/surfacing.h"
@@ -80,7 +81,8 @@ void play::sharing_types ( const world::world& in, bool flat, int32_t* out ) {
 		flat ? types.conveyor_2d : types.conveyor_3d,
 		flat ? types.one_way_2d : types.one_way_3d,
 		flat ? types.outline_2d : TYPES_NONE,
-		flat ? TYPES_NONE : types.broken_3d
+		flat ? TYPES_NONE : types.broken_3d,
+		types.enclosure
 
 	};
 
@@ -125,6 +127,7 @@ void play::sharing_refresh ( world::world& in, shared_space& of ) {
 	}
 
 	roping_follow ( in, of );
+	enclosing_ready ( in, of );
 	of.built = true;
 	of.seen = seen;
 	of.shaped = shaped;
@@ -145,6 +148,7 @@ void play::sharing_rebuild ( world::world& in, shared_space& of ) {
 	of.owners.clear ( );
 	of.contacts.clear ( );
 	of.ground = SPACE_NONE;
+	of.frames.clear ( );
 	of.ropes.clear ( );
 	of.roped.clear ( );
 	of.forms.clear ( );
@@ -166,7 +170,7 @@ void play::sharing_rebuild ( world::world& in, shared_space& of ) {
 		sharing_put ( in, of, one, SPACE_NONE );
 
 	if ( of.flat )
-		bodies_tiles ( in, of.space, of.owners );
+		bodies_tiles ( in, of );
 
 	of.forms.resize ( of.owners.count ( ) );
 
@@ -357,7 +361,7 @@ uint64_t play::sharing_tiles ( const world::world& in, world::entity map ) {
 	if ( !tiling_read ( in, map, read ) || !read.solid || !read.cells )
 		return 0;
 
-	world::placed_transform placed = drawing_place ( in, map );
+	world::placed_transform placed = enclosing_place ( in, map );
 	const float size [ 2 ] = { read.cell [ 0 ], read.cell [ 1 ] };
 	const uint32_t facts [ 5 ] = { read.width, read.height, read.stored_width, read.stored_height, read.layer };
 	uint64_t skin = surfacing_hash ( in, map, true );
@@ -416,6 +420,9 @@ bool play::sharing_follow ( world::world& in, shared_space& of ) {
 
 		of.asked [ static_cast < int32_t > ( one.index ) ] = 1;
 		sharing_place ( in, of, one.index );
+
+		if ( enclosing_keeps ( in, of, one ) )
+			continue;
 
 		const world::entity* below = nullptr;
 		int32_t count = world::hierarchy_children ( in, world::entities_at ( in.entities, one.index ), below );
@@ -481,11 +488,12 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 	const uint8_t* collider = collider_type >= 0 ? world::world_read ( in, one, collider_type ) : nullptr;
 	physics::body_definition made;
 	shared_form form;
-	world::placed_transform placed = drawing_place ( in, one );
+	world::placed_transform placed = enclosing_place ( in, one );
 	stock::list < attached_part > parts;
 
 	of.reads++;
 	bodies_define ( in, one, placed, body_type, of.flat, made );
+	made.frame = enclosing_index ( in, of, enclosing_of ( in, one ) );
 	form.scale = placed.scale;
 
 	if ( collider )

@@ -15,7 +15,7 @@ void physics::blowing_gather ( const space& in, const soft_form& form, const sof
 
 	for ( const zone& one : zones ) {
 
-		if ( !( one.layers >> rule.layer & 1u ) || !bounds_overlap ( box, zones_box ( in, one ) ) )
+		if ( one.frame != rule.frame || !( one.layers >> rule.layer & 1u ) || !bounds_overlap ( box, zones_box ( in, one ) ) )
 			continue;
 
 		if ( one.kind == zone_kind::WATER )
@@ -80,6 +80,7 @@ void physics::blowing_sink ( const space& in, const soft_form& form, const zone&
 
 	water_line line = zones_surface ( in, from );
 	stock::vector3 flow = pose_vector ( from.place, from.flow );
+	stock::vector3 gravity = space_pull ( in, from.frame, of.from, 1.0f );
 
 	for ( int32_t i = 0; i < form.faces.count ( ); i++ ) {
 
@@ -105,7 +106,7 @@ void physics::blowing_sink ( const space& in, const soft_form& form, const zone&
 			float grip = from.density * cell.volume * 0.25f * form.light [ point ];
 			float held = grip * from.drag / ( 1.0f + grip * from.drag * step );
 
-			run.pulls [ point ] = run.pulls [ point ] - in.settings.gravity * grip + ( flow - of.velocities [ point ] ) * held;
+			run.pulls [ point ] = run.pulls [ point ] - gravity * grip + ( flow - of.velocities [ point ] ) * held;
 
 		}
 

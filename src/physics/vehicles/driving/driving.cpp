@@ -14,6 +14,7 @@ void physics::driving_step ( space& in, vehicle& of, float step ) {
 		return;
 
 	driving_run run;
+	stock::vector3 pull = space_pull ( in, one->frame, one->center, one->gravity_scale );
 	int32_t count = driving_slices ( step );
 	float slice = step / static_cast < float > ( count );
 
@@ -21,7 +22,7 @@ void physics::driving_step ( space& in, vehicle& of, float step ) {
 	run.velocity = one->velocity;
 	run.turning = one->angular_velocity;
 	of.speed = stock::dot ( run.velocity, run.axes.forward );
-	driving_springs ( *one, of, stock::length ( in.settings.gravity * one->gravity_scale ), run );
+	driving_springs ( *one, of, stock::length ( pull ), run );
 	driving_feel ( in, *one, of, run );
 
 	for ( int32_t i = 0; i < count; i++ ) {
@@ -31,7 +32,7 @@ void physics::driving_step ( space& in, vehicle& of, float step ) {
 		driving_choose_gear ( of, run, slice );
 		driving_aim ( of, run );
 		driving_wheels ( *one, of, run, slice );
-		run.velocity = run.velocity + in.settings.gravity * ( one->gravity_scale * slice );
+		run.velocity = run.velocity + pull * slice;
 
 		if ( of.kind == vehicle_kind::HOVER ) {
 
@@ -46,7 +47,7 @@ void physics::driving_step ( space& in, vehicle& of, float step ) {
 		}
 
 		if ( of.balance > 0.0f )
-			driving_balance ( *one, of, in.settings.gravity, run, slice );
+			driving_balance ( *one, of, space_pull ( in, one->frame, one->center, 1.0f ), run, slice );
 
 		driving_air ( *one, of, run, slice );
 		driving_swing ( run, slice );
@@ -305,6 +306,7 @@ void physics::driving_feel ( const space& in, const body& one, vehicle& of, driv
 	query_filter filter;
 
 	filter.skip = of.body;
+	filter.frame = one.frame;
 	filter.layers = in.settings.layers [ one.collider.layer ];
 
 	for ( int32_t i = 0; i < of.wheels.count ( ); i++ ) {

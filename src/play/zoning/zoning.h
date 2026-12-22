@@ -16,6 +16,7 @@ namespace play {
 
 		uint64_t key = 0;
 		uint64_t hash = 0;
+		uint64_t within = 0;
 		physics::bounds box;
 
 	};

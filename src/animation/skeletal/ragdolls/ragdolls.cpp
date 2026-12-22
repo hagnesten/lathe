@@ -264,7 +264,7 @@ void animation::ragdolls_start ( const shelf_model& model, const ragdoll_plan& p
 
 }
 
-void animation::ragdolls_build ( physics::space& space, const ragdoll_plan& plan, const ragdoll_state& state, uint32_t layer, uint64_t key, stock::list < int32_t >& bodies, stock::list < int32_t >& joints ) {
+void animation::ragdolls_build ( physics::space& space, const ragdoll_plan& plan, const ragdoll_state& state, int32_t frame, uint32_t layer, uint64_t key, stock::list < int32_t >& bodies, stock::list < int32_t >& joints ) {
 
 	bodies.clear ( );
 	joints.clear ( );
@@ -276,6 +276,7 @@ void animation::ragdolls_build ( physics::space& space, const ragdoll_plan& plan
 		physics::body_definition made;
 
 		made.kind = physics::body_kind::DYNAMIC;
+		made.frame = frame;
 		made.position = now.position;
 		made.rotation = now.rotation;
 		made.velocity = now.velocity;

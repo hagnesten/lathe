@@ -1,6 +1,7 @@
 #include "play/moving/moving.h"
 #include "play/bodies/bodies.h"
-#include "play/drawing/drawing.h"
+#include "play/crossing/crossing.h"
+#include "play/enclosing/enclosing.h"
 #include "play/zoning/zoning.h"
 #include "world/cells/cells.h"
 #include "world/events/events.h"
@@ -23,11 +24,12 @@ void play::moving_add ( world::schedule& plan, const world::type_registry* types
 	made.when = world::phase::TICK;
 	made.run = moving_tick;
 	made.module = -1;
+	made.after.push ( stock::text ( CROSSING_SYSTEM ) );
 	made.before.push ( stock::text ( BODIES_SYSTEM ) );
 
 	if ( types ) {
 
-		const int32_t reads [ 18 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->rotation_2d, types->plane_3d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d, types->force_zone_3d, types->force_zone_2d };
+		const int32_t reads [ 20 ] = { types->tick, types->enclosure, types->physics_state, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->rotation_2d, types->plane_3d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d, types->force_zone_3d, types->force_zone_2d };
 		const int32_t writes [ 9 ] = { types->position, types->position_2d, types->rotation, types->rigid_body_3d, types->rigid_body_2d, types->walker, types->walker_event, types->thrown, types->thrown_event };
 
 		for ( int32_t type : reads )
@@ -94,6 +96,7 @@ void play::moving_gather ( const world::world& in, int32_t type, stock::list < w
 void play::moving_walk ( world::world& in, world::entity one, double step ) {
 
 	lathe::walker who;
+	world::entity within = enclosing_of ( in, one );
 	moving_place at = moving_read ( in, one );
 	physics::walk_settings how;
 	physics::walk_state state;
@@ -103,7 +106,7 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 
 	stock::bytes_copy ( &who, world::world_read ( in, one, in.types.walker ), sizeof ( who ) );
 
-	stock::vector3 carry = { who.carry.x, who.carry.y, who.carry.z };
+	stock::vector3 carry = enclosing_way_back ( in, within, { who.carry.x, who.carry.y, who.carry.z } );
 	float carried = who.carried;
 
 	who.carry = { };
@@ -127,7 +130,9 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 
 	auto wish_of = [ & ] ( lathe::vector3 wish ) {
 
-		return stock::vector3d { static_cast < double > ( wish.x ), static_cast < double > ( wish.y ), at.flat ? 0.0 : static_cast < double > ( wish.z ) };
+		stock::vector3 turned = enclosing_way_back ( in, within, { wish.x, wish.y, wish.z } );
+
+		return stock::vector3d { static_cast < double > ( turned.x ), static_cast < double > ( turned.y ), at.flat ? 0.0 : static_cast < double > ( turned.z ) };
 
 	};
 
@@ -151,7 +156,7 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 	state.crouched = who.crouched;
 	state.jumped = who.jumped;
 	state.swimming = who.swimming;
-	moving_settings ( who, moving_gravity ( in, at.flat ) * static_cast < double > ( who.gravity_scale ), how );
+	moving_settings ( who, how );
 	how.carry = stock::vector3d { static_cast < double > ( carry.x ), 0.0, at.flat ? 0.0 : static_cast < double > ( carry.z ) } * ( 1.0 / step );
 	how.carried = static_cast < double > ( stock::min ( carried, 1.0f ) );
 
@@ -159,7 +164,9 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 
 		shared_reading shared ( in, at.flat );
 
-		moving_waters ( in, shared.of, waters );
+		how.gravity = stock::max ( -enclosing_pull ( in, shared.of, within, at.position ).y, 0.0 ) * static_cast < double > ( who.gravity_scale );
+		how.filter.frame = enclosing_find ( shared.of, within );
+		moving_waters ( in, shared.of, how.filter.frame, waters );
 		how.waters = waters.data ( );
 		how.water_count = waters.count ( );
 		how.filter.skip = sharing_find ( shared.of, one );
@@ -171,11 +178,13 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 
 		lathe::walker_event told;
 		world::entity other = moving_entity ( met.key );
+		stock::vector3 point = stock::rough ( enclosing_point ( in, within, stock::precise ( met.point ) ) );
+		stock::vector3 normal = enclosing_way ( in, within, met.normal );
 
 		stock::bytes_copy ( &told.walker, &one, 8 );
 		stock::bytes_copy ( &told.other, &other, 8 );
-		told.point = { met.point.x, met.point.y, met.point.z };
-		told.normal = { met.normal.x, met.normal.y, met.normal.z };
+		told.point = { point.x, point.y, point.z };
+		told.normal = { normal.x, normal.y, normal.z };
 		told.speed = static_cast < float > ( met.speed );
 		told.fraction = static_cast < float > ( met.time / step );
 		told.kind = static_cast < uint32_t > ( met.kind );
@@ -205,7 +214,7 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 
 }
 
-void play::moving_waters ( const world::world& in, const shared_space& of, stock::list < physics::walk_water >& out ) {
+void play::moving_waters ( const world::world& in, const shared_space& of, int32_t frame, stock::list < physics::walk_water >& out ) {
 
 	stock::list < world::entity > found;
 
@@ -215,7 +224,7 @@ void play::moving_waters ( const world::world& in, const shared_space& of, stock
 
 		physics::zone made;
 
-		if ( !zoning_read ( in, of, one, made ) || made.kind != physics::zone_kind::WATER )
+		if ( !zoning_read ( in, of, one, made ) || made.kind != physics::zone_kind::WATER || made.frame != frame )
 			continue;
 
 		physics::water_line line = physics::zones_surface ( of.space, made );
@@ -230,6 +239,7 @@ void play::moving_waters ( const world::world& in, const shared_space& of, stock
 void play::moving_fly ( world::world& in, world::entity one, double step ) {
 
 	lathe::thrown what;
+	world::entity within = enclosing_of ( in, one );
 	moving_place at = moving_read ( in, one );
 	physics::fly_settings how;
 	physics::fly_state state;
@@ -255,11 +265,13 @@ void play::moving_fly ( world::world& in, world::entity one, double step ) {
 
 		lathe::thrown_event told;
 		world::entity other = moving_entity ( met.key );
+		stock::vector3 point = stock::rough ( enclosing_point ( in, within, stock::precise ( met.point ) ) );
+		stock::vector3 normal = enclosing_way ( in, within, met.normal );
 
 		stock::bytes_copy ( &told.thrown, &one, 8 );
 		stock::bytes_copy ( &told.other, &other, 8 );
-		told.point = { met.point.x, met.point.y, met.point.z };
-		told.normal = { met.normal.x, met.normal.y, met.normal.z };
+		told.point = { point.x, point.y, point.z };
+		told.normal = { normal.x, normal.y, normal.z };
 		told.speed = static_cast < float > ( met.speed );
 		told.fraction = static_cast < float > ( met.time / step );
 		told.rested = met.rested;
@@ -297,6 +309,7 @@ void play::moving_fly ( world::world& in, world::entity one, double step ) {
 void play::moving_flight ( const world::world& in, const shared_space& of, world::entity one, const lathe::thrown& what, const moving_place& at, physics::fly_settings& how, physics::fly_state& state ) {
 
 	world::entity thrower;
+	world::entity within = enclosing_of ( in, one );
 
 	stock::bytes_copy ( &thrower, &what.thrower, 8 );
 	state.place = at.position;
@@ -305,7 +318,8 @@ void play::moving_flight ( const world::world& in, const shared_space& of, world
 	state.sliding = what.sliding;
 	state.resting = what.resting;
 	how.radius = static_cast < double > ( what.radius );
-	how.gravity = moving_gravity ( in, at.flat ) * static_cast < double > ( what.gravity_scale );
+	how.gravity = enclosing_pull ( in, of, within, at.position ) * static_cast < double > ( what.gravity_scale );
+	how.filter.frame = enclosing_find ( of, within );
 	how.bounce = static_cast < double > ( what.bounce );
 	how.friction = static_cast < double > ( what.friction );
 	how.rest_speed = static_cast < double > ( what.rest_speed );
@@ -319,7 +333,7 @@ void play::moving_flight ( const world::world& in, const shared_space& of, world
 play::moving_place play::moving_read ( const world::world& in, world::entity one ) {
 
 	moving_place made;
-	world::placed_transform placed = drawing_place ( in, one );
+	world::placed_transform placed = enclosing_place ( in, one );
 
 	made.flat = world::world_has ( in, one, in.types.position_2d );
 	made.position = placed.position;
@@ -359,23 +373,13 @@ void play::moving_write ( world::world& in, world::entity one, const moving_plac
 
 }
 
-double play::moving_gravity ( const world::world& in, bool flat ) {
-
-	physics::space_settings settings;
-
-	bodies_settings ( in, flat, settings );
-
-	return stock::max ( -static_cast < double > ( settings.gravity.y ), 0.0 );
-
-}
-
 world::entity play::moving_entity ( uint64_t key ) {
 
 	return key == 0 || ( key & BODIES_TILE_KEY ) != 0 ? world::entity ( ) : world::entity { static_cast < uint32_t > ( key >> 32 ), static_cast < uint32_t > ( key ) };
 
 }
 
-void play::moving_settings ( const lathe::walker& from, double gravity, physics::walk_settings& out ) {
+void play::moving_settings ( const lathe::walker& from, physics::walk_settings& out ) {
 
 	out.radius = static_cast < double > ( from.radius );
 	out.height = static_cast < double > ( from.height );
@@ -387,7 +391,6 @@ void play::moving_settings ( const lathe::walker& from, double gravity, physics:
 	out.quicken = static_cast < double > ( from.acceleration );
 	out.slow = static_cast < double > ( from.braking );
 	out.air_quicken = static_cast < double > ( from.air_acceleration );
-	out.gravity = gravity;
 	out.jump_height = static_cast < double > ( from.jump_height );
 	out.late_jump = static_cast < double > ( from.late_jump );
 	out.early_jump = static_cast < double > ( from.early_jump );

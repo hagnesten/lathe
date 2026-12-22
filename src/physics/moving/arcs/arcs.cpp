@@ -189,7 +189,7 @@ bool physics::arcs_cast ( const space& in, const arc& of, const shape& moving, c
 	path.most = path.most + shape_box.most;
 	out = arc_hit ( );
 	path = bounds_grow ( path, static_cast < float > ( ARCS_SKIN ) * 2.0f );
-	tree_query ( in.broad, path, found );
+	tree_query ( space_tree ( in, filter.frame ), path, found );
 
 	for ( int32_t index : found ) {
 

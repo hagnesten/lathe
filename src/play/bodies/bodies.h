@@ -8,6 +8,7 @@
 #include "world/links/transforms/transforms.h"
 #include "physics/dynamics/space/space.h"
 #include "play/forming/forming.h"
+#include "play/sharing/sharing.h"
 #include "sdk/lathe/lathe.h"
 
 #define BODIES_SYSTEM "lathe_physics"
@@ -27,6 +28,8 @@
 #define BODIES_ROPES_2D 7
 #define BODIES_CLOTHS 8
 #define BODIES_LIQUIDS 9
+#define BODIES_FRAMES_3D 10
+#define BODIES_FRAMES_2D 11
 #define BODIES_TILE_KEY 0x8000000000000000ull
 
 namespace play {
@@ -67,7 +70,7 @@ namespace play {
 
 	bool bodies_ray ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out );
 
-	void bodies_tiles ( world::world& in, physics::space& space, stock::list < world::entity >& owners );
+	void bodies_tiles ( world::world& in, shared_space& of );
 
 	bool bodies_tile_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
 

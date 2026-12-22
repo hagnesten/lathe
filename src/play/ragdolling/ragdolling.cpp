@@ -2,6 +2,7 @@
 #include "play/characters/characters.h"
 #include "play/hitting/hitting.h"
 #include "play/bodies/bodies.h"
+#include "play/enclosing/enclosing.h"
 #include "play/sharing/sharing.h"
 #include "animation/skeletal/poses/poses.h"
 #include "world/events/events.h"
@@ -46,7 +47,7 @@ void play::ragdolling_tick ( world::world& in, float step, jobs::pool* workers )
 
 		made.one = one;
 		made.model = model;
-		made.body = hitting_body ( in, one );
+		made.body = ragdolling_body ( in, one );
 		stock::bytes_copy ( &made.layer, cell + 16, 4 );
 		stock::bytes_copy ( &kept, cell + 40, 8 );
 
@@ -63,6 +64,19 @@ void play::ragdolling_tick ( world::world& in, float step, jobs::pool* workers )
 
 	if ( !dolls.empty ( ) )
 		ragdolling_simulate ( in, dolls, pushes, step, workers );
+
+}
+
+stock::transform play::ragdolling_body ( const world::world& in, world::entity one ) {
+
+	world::placed_transform placed = enclosing_place ( in, one );
+	stock::transform made;
+
+	made.position = stock::rough ( placed.position );
+	made.rotation = stock::normalize ( placed.rotation );
+	made.scale = placed.scale;
+
+	return made;
 
 }
 
@@ -232,7 +246,7 @@ bool play::ragdolling_limp_pose ( const world::world& in, world::entity one, con
 	if ( !ragdolling_plan ( in, cell, model, plan ) || !animation::ragdolls_state_read ( world::store_bytes ( in.data, kept ), world::store_size ( in.data, kept ), plan.parts.count ( ), state ) )
 		return false;
 
-	animation::ragdolls_pose ( model, plan, state, hitting_body ( in, one ), posed );
+	animation::ragdolls_pose ( model, plan, state, ragdolling_body ( in, one ), posed );
 
 	return true;
 
@@ -274,8 +288,12 @@ void play::ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll
 
 		space = around.of.space;
 
-		for ( const ragdolling_doll& doll : dolls )
+		for ( ragdolling_doll& doll : dolls ) {
+
+			doll.frame = enclosing_find ( around.of, enclosing_of ( in, doll.one ) );
 			physics::space_remove_body ( space, sharing_find ( around.of, doll.one ) );
+
+		}
 
 	}
 
@@ -285,19 +303,21 @@ void play::ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll
 
 		uint32_t layer = doll.layer < SHAPES_LAYERS ? doll.layer : SHAPES_LAYERS - 1;
 		uint64_t key = RAGDOLLING_KEY | ( static_cast < uint64_t > ( doll.one.index ) << 8 );
+		world::entity within = enclosing_of ( in, doll.one );
 
 		space.settings.layers [ layer ] &= ~( 1u << layer );
-		animation::ragdolls_build ( space, doll.plan, doll.state, layer, key, doll.bodies, doll.joints );
+		animation::ragdolls_build ( space, doll.plan, doll.state, doll.frame, layer, key, doll.bodies, doll.joints );
 
 		for ( const ragdolling_push& push : pushes ) {
 
 			if ( !( push.who == doll.one ) )
 				continue;
 
-			int32_t part = animation::ragdolls_part_near ( doll.plan, doll.state, push.point );
+			stock::vector3 point = stock::rough ( enclosing_point_back ( in, within, stock::precise ( push.point ) ) );
+			int32_t part = animation::ragdolls_part_near ( doll.plan, doll.state, point );
 
 			if ( part >= 0 && part < doll.bodies.count ( ) )
-				physics::space_impulse ( space, doll.bodies [ part ], push.push, push.point );
+				physics::space_impulse ( space, doll.bodies [ part ], enclosing_way_back ( in, within, push.push ), point );
 
 		}
 

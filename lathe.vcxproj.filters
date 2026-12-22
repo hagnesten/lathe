@@ -2296,6 +2296,9 @@
     <Filter Include="src\play\control">
       <UniqueIdentifier>{021A022B-889D-1317-E49D-27A45CDBBFDA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\crossing">
+      <UniqueIdentifier>{5EDF134F-2772-CC4F-E368-051963A8765E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\delays">
       <UniqueIdentifier>{841A0994-3D63-5B3E-FDC4-E1E05A7CBE93}</UniqueIdentifier>
     </Filter>
@@ -2310,6 +2313,12 @@
     </Filter>
     <Filter Include="src\play\driving">
       <UniqueIdentifier>{DB34E044-13D0-E12D-8CB4-704C811AD42B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\enclosing">
+      <UniqueIdentifier>{A31F75CD-851A-A642-BA35-1EEBCF53E9D0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\enclosure_lines">
+      <UniqueIdentifier>{FCAF9F67-4D44-8BB7-0D2B-AB7E62A50361}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\finishing">
       <UniqueIdentifier>{B76DD2C7-4FC8-2950-D335-FB66DD0AA893}</UniqueIdentifier>
@@ -3537,6 +3546,9 @@
     </Filter>
     <Filter Include="src\tests\effects_tests">
       <UniqueIdentifier>{87483493-216A-A265-1514-DACD2634918D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\enclosing_tests">
+      <UniqueIdentifier>{EEFE5318-D8C8-8D0B-1779-D9E1DF75644F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\encoding_tests">
       <UniqueIdentifier>{979812E3-D306-ACF7-0B7F-BA79F47CCA5C}</UniqueIdentifier>
@@ -7182,6 +7194,9 @@
     <ClCompile Include="src\play\control\control.cpp">
       <Filter>src\play\control</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\crossing\crossing.cpp">
+      <Filter>src\play\crossing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\delays\delays.cpp">
       <Filter>src\play\delays</Filter>
     </ClCompile>
@@ -7196,6 +7211,12 @@
     </ClCompile>
     <ClCompile Include="src\play\driving\driving.cpp">
       <Filter>src\play\driving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\enclosing\enclosing.cpp">
+      <Filter>src\play\enclosing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\enclosure_lines\enclosure_lines.cpp">
+      <Filter>src\play\enclosure_lines</Filter>
     </ClCompile>
     <ClCompile Include="src\play\finishing\finishing.cpp">
       <Filter>src\play\finishing</Filter>
@@ -8264,6 +8285,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\effects_tests\effects_tests.cpp">
       <Filter>src\tests\effects_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\enclosing_tests\enclosing_tests.cpp">
+      <Filter>src\tests\enclosing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\encoding_tests\encoding_tests.cpp">
       <Filter>src\tests\encoding_tests</Filter>
@@ -11912,6 +11936,9 @@
     <ClInclude Include="src\play\control\control.h">
       <Filter>src\play\control</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\crossing\crossing.h">
+      <Filter>src\play\crossing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\delays\delays.h">
       <Filter>src\play\delays</Filter>
     </ClInclude>
@@ -11926,6 +11953,12 @@
     </ClInclude>
     <ClInclude Include="src\play\driving\driving.h">
       <Filter>src\play\driving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\enclosing\enclosing.h">
+      <Filter>src\play\enclosing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\enclosure_lines\enclosure_lines.h">
+      <Filter>src\play\enclosure_lines</Filter>
     </ClInclude>
     <ClInclude Include="src\play\finishing\finishing.h">
       <Filter>src\play\finishing</Filter>
@@ -13039,6 +13072,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\effects_tests\effects_tests.h">
       <Filter>src\tests\effects_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\enclosing_tests\enclosing_tests.h">
+      <Filter>src\tests\enclosing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\encoding_tests\encoding_tests.h">
       <Filter>src\tests\encoding_tests</Filter>

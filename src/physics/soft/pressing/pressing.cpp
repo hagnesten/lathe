@@ -8,7 +8,7 @@ void physics::pressing_near ( const space& in, const soft_rule& rule, const boun
 	stock::list < int32_t > found;
 
 	out.clear ( );
-	tree_query ( in.broad, box, found );
+	tree_query ( space_tree ( in, rule.frame ), box, found );
 
 	for ( int32_t index : found ) {
 

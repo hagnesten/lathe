@@ -2,6 +2,7 @@
 #include "play/bodies/bodies.h"
 #include "play/draping/draping.h"
 #include "play/drawing/drawing.h"
+#include "play/enclosing/enclosing.h"
 #include "play/moving/moving.h"
 #include "world/cells/cells.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -33,6 +34,7 @@ void play::pouring_run ( world::world& in, shared_space& of, float step, jobs::p
 		physics::flow_run run;
 
 		pouring_look_up ( in, one, what );
+		what.rule.touch.frame = enclosing_find ( of, enclosing_of ( in, one ) );
 
 		while ( next < before.count ( ) && before [ next ].head.key < key )
 			next++;
@@ -61,7 +63,7 @@ void play::pouring_run ( world::world& in, shared_space& of, float step, jobs::p
 			if ( spout.liquid == one )
 				pouring_spout ( what, spout, tick, step, made );
 
-		uint64_t set = pouring_set ( what, of, made.state );
+		uint64_t set = draping_set ( what.mark, what.rule.touch, of, made.state );
 
 		if ( made.head.set != set || made.state.points.count ( ) != count )
 			made.state.quiet = 0.0f;
@@ -90,11 +92,12 @@ bool play::pouring_look_up ( const world::world& in, world::entity one, pour_liq
 		return false;
 
 	lathe::liquid_3d& what = out.what;
+	world::entity within = enclosing_of ( in, one );
 
 	stock::bytes_copy ( &what, bytes, sizeof ( what ) );
 	what.spacing = stock::max ( what.spacing, POURING_SPACING_LEAST );
 	what.most = stock::clamp ( what.most, 0, FORMS_POINTS_MOST );
-	out.place = draping_place ( in, one );
+	out.place = draping_place ( in, within, one );
 	out.size = stock::vector3 { what.size.x, what.size.y, what.size.z } * drawing_place ( in, one ).scale;
 	out.rule.spacing = what.spacing;
 	out.rule.density = stock::max ( what.density, POURING_LIGHTEST );
@@ -109,6 +112,9 @@ bool play::pouring_look_up ( const world::world& in, world::entity one, pour_liq
 	out.rule.touch.collide = what.collide;
 	out.box = stock::hash_bytes ( &out.size, sizeof ( out.size ), stock::hash_bytes ( &what.spacing, sizeof ( what.spacing ) ) );
 	out.mark = stock::hash_bytes ( &what, sizeof ( what ) );
+
+	if ( within.valid ( ) )
+		out.box = stock::hash_bytes ( &within, sizeof ( within ), out.box );
 
 	return true;
 
@@ -196,7 +202,7 @@ void play::pouring_spouts ( const world::world& in, stock::list < pour_spout >& 
 			for ( made.liquid = one; made.liquid.valid ( ) && !world::world_has ( in, made.liquid, in.types.liquid_3d ); )
 				made.liquid = world::hierarchy_parent ( in, made.liquid );
 
-		made.place = draping_place ( in, one );
+		made.place = draping_place ( in, enclosing_of ( in, made.liquid ), one );
 		out.push ( made );
 
 	}
@@ -250,20 +256,6 @@ void play::pouring_spout ( const pour_liquid& what, const pour_spout& from, int6
 
 }
 
-uint64_t play::pouring_set ( const pour_liquid& what, const shared_space& of, const physics::soft_state& state ) {
-
-	stock::vector3 gravity = of.space.settings.gravity;
-	uint64_t hash = stock::hash_bytes ( &gravity, sizeof ( gravity ), what.mark );
-	physics::bounds box = physics::softness_box ( state, 0.0f );
-
-	for ( int32_t i = 0; i < of.zones.count ( ); i++ )
-		if ( ( of.zones [ i ].layers >> what.rule.touch.layer & 1u ) && physics::bounds_overlap ( box, physics::zones_box ( of.space, of.zones [ i ] ) ) )
-			hash = stock::hash_bytes ( &of.zone_marks [ i ], 8, hash );
-
-	return hash;
-
-}
-
 void play::pouring_measure ( world::world& in, const stock::list < world::entity >& liquids, const stock::list < pour >& all ) {
 
 	stock::list < world::entity > meters;
@@ -274,7 +266,6 @@ void play::pouring_measure ( world::world& in, const stock::list < world::entity
 
 		lathe::liquid_meter_3d what;
 		world::entity wanted;
-		physics::pose place = draping_place ( in, one );
 		float liters = 0.0f;
 
 		stock::bytes_copy ( &what, world::world_read ( in, one, in.types.liquid_meter_3d ), sizeof ( what ) );
@@ -287,6 +278,8 @@ void play::pouring_measure ( world::world& in, const stock::list < world::entity
 
 			if ( ( wanted.valid ( ) && liquids [ i ] != wanted ) || !pouring_look_up ( in, liquids [ i ], how ) )
 				continue;
+
+			physics::pose place = draping_place ( in, enclosing_of ( in, liquids [ i ] ), one );
 
 			for ( stock::vector3 point : all [ i ].state.points ) {
 

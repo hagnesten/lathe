@@ -47,6 +47,8 @@ namespace workshop {
 
 	bool equipping_thrown ( action_context& at, const action_values& given, action_result& out );
 
+	bool equipping_enclosure ( action_context& at, const action_values& given, action_result& out );
+
 	bool equipping_zone ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_surface ( action_context& at, const action_values& given, action_result& out );

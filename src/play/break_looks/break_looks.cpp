@@ -1,6 +1,7 @@
 #include "play/break_looks/break_looks.h"
 #include "gpu/formats/formats.h"
 #include "play/drawing/drawing.h"
+#include "play/enclosing/enclosing.h"
 #include "play/moving/moving.h"
 #include "world/cells/cells.h"
 #include "stock/math/matrices/matrices.h"
@@ -116,6 +117,8 @@ bool play::break_looks_lines ( const world::world& in, world::entity one, stock:
 		}
 
 	}
+
+	enclosing_lines ( in, enclosing_of ( in, one ), 0, out );
 
 	return true;
 

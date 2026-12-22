@@ -97,6 +97,17 @@ void workshop::equipping_register ( action_registry& registry ) {
 	made.run = equipping_zone;
 	actions_register ( registry, made, why );
 
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity that carries it, as @id; none to make one", false, "none" ) );
+	made.arguments.push ( actions_argument ( "flat", argument_kind::TRUTH, "With no entity, make it for the 2D world", false, "false" ) );
+	made.name = stock::text ( "enclosure_add" );
+	made.title = stock::text ( "Add enclosure" );
+	made.description = stock::text ( "Gives what is under an entity physics of its own that moves along with it: the inside of a ship, a train or a planet. It gathers what comes into its box, which fits the entity's collider, or is 10 meters wide and 4 high. It is one step." );
+	made.menu = stock::text ( "Entity/Enclosure" );
+	made.keywords = stock::text ( "physics enclosure frame local space ship train elevator plane vehicle interior station planet gravity moving platform room world" );
+	made.run = equipping_enclosure;
+	actions_register ( registry, made, why );
+
 	action_argument kind_of_surface = actions_argument ( "kind", argument_kind::CHOICE, "What its surface does: conveyor carries what lies on it, one_way holds bodies from above and lets them pass from every other side", false, "conveyor" );
 
 	kind_of_surface.choices.push ( stock::text ( "conveyor" ) );
@@ -549,6 +560,61 @@ bool workshop::equipping_zone ( action_context& at, const action_values& given, 
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 	out.message = stock::text ( water ? "bodies lighter than its density float in it" : wind ? "cloth blows along its arrow" : kind == lathe::ZONE_DRAW ? "bodies inside are pulled to its middle" : "bodies inside are pushed along its arrow" );
+
+	return true;
+
+}
+
+bool workshop::equipping_enclosure ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	bool flat = id ? world::world_has ( in, one, in.types.position_2d ) : stock::equal ( given.get ( "flat" ), "true" );
+	stock::vector3 size = { 10.0f, 4.0f, flat ? 0.0f : 10.0f };
+	stock::vector3 center;
+	physics::bounds box;
+	stock::writer wide;
+	stock::writer middle;
+
+	auto refuse = [ & ] ( const char* why ) {
+
+		out.message = stock::text ( why );
+
+		return false;
+
+	};
+
+	if ( id && !one.valid ( ) )
+		return refuse ( "there is no entity with that id in the document" );
+
+	if ( id && world::world_has ( in, one, in.types.enclosure ) )
+		return refuse ( "the entity is already an enclosure" );
+
+	if ( id && play::bodies_extent ( in, one, { 1.0f, 1.0f, 1.0f }, flat, box ) ) {
+
+		size = box.most - box.least;
+		center = ( box.most + box.least ) * 0.5f;
+
+	}
+
+	if ( !id ) {
+
+		id = journal_create ( *at.doc );
+
+		if ( !journal_set ( *at.doc, id, "name.value", "\"Enclosure\"" ) || !journal_set ( *at.doc, id, flat ? "position_2d.value" : "position.value", flat ? "0 2" : "0 2 0" ) )
+			return false;
+
+	}
+
+	wide.real ( size.x ).letter ( ' ' ).real ( size.y ).letter ( ' ' ).real ( flat ? 0.0f : size.z );
+	middle.real ( center.x ).letter ( ' ' ).real ( center.y ).letter ( ' ' ).real ( flat ? 0.0f : center.z );
+
+	if ( !journal_set ( *at.doc, id, "enclosure.size", wide.get ( ) ) || !journal_set ( *at.doc, id, "enclosure.center", middle.get ( ) ) || !journal_set ( *at.doc, id, "enclosure.gathers", "true" ) )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( "what is under it moves with it, and it takes in what comes into its box" );
 
 	return true;
 

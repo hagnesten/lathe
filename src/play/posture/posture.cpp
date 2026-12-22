@@ -2,6 +2,7 @@
 #include "play/characters/characters.h"
 #include "play/pacing/pacing.h"
 #include "play/bodies/bodies.h"
+#include "play/enclosing/enclosing.h"
 #include "animation/skeletal/anatomy/anatomy.h"
 #include "animation/skeletal/leaning/leaning.h"
 #include "world/queries/queries.h"
@@ -212,7 +213,7 @@ void play::posture_feet ( world::world& in, world::entity only ) {
 			continue;
 
 		const uint8_t* cell = world::world_read ( in, one, in.types.feet_3d );
-		world::placed_transform body = world::transforms_world ( in, one );
+		world::placed_transform body = enclosing_place ( in, one );
 		const int32_t feet [ 2 ] = { posture_joint ( in, cell, 0, model->bones ), posture_joint ( in, cell, 8, model->bones ) };
 		stock::vector3 wanted [ 2 ];
 		float drops [ 2 ] = { 0.0f, 0.0f };
@@ -224,7 +225,7 @@ void play::posture_feet ( world::world& in, world::entity only ) {
 		stock::bytes_copy ( &pole, cell + 36, 12 );
 
 		for ( int32_t f = 0; f < 2; f++ )
-			found [ f ] = feet [ f ] >= 0 && posture_foot ( around.of, one, *model, body, posed, feet [ f ], cell, wanted [ f ], drops [ f ] );
+			found [ f ] = feet [ f ] >= 0 && posture_foot ( around.of, enclosing_find ( around.of, enclosing_of ( in, one ) ), one, *model, body, posed, feet [ f ], cell, wanted [ f ], drops [ f ] );
 
 		if ( !found [ 0 ] && !found [ 1 ] )
 			continue;
@@ -255,7 +256,7 @@ void play::posture_feet ( world::world& in, world::entity only ) {
 
 }
 
-bool play::posture_foot ( const shared_space& around, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, int32_t foot, const uint8_t* cell, stock::vector3& wanted, float& drop ) {
+bool play::posture_foot ( const shared_space& around, int32_t frame, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, int32_t foot, const uint8_t* cell, stock::vector3& wanted, float& drop ) {
 
 	stock::list < stock::transform > places;
 	float height = 0.0f;
@@ -282,6 +283,7 @@ bool play::posture_foot ( const shared_space& around, world::entity character, c
 
 	filter.layers = layers;
 	filter.skip = sharing_find ( around, character );
+	filter.frame = frame;
 
 	if ( !physics::queries_ray ( around.space, start, end, filter, hit ) || !hit.hit )
 		return false;

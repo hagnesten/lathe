@@ -31,6 +31,7 @@ namespace physics {
 		uint32_t layer = 0;
 		bool collide = true;
 		bool folds = false;
+		int32_t frame = 0;
 
 	};
 

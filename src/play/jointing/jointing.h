@@ -52,7 +52,7 @@ namespace play {
 
 	void jointing_wake_left ( shared_space& of, const uint8_t* records, int32_t count );
 
-	void jointing_place ( const world::world& in, bool flat, world::entity one, world::entity to, physics::joint_definition& made );
+	void jointing_place ( const world::world& in, bool flat, world::entity one, world::entity held, world::entity to, physics::joint_definition& made );
 
 	void jointing_write ( world::world& in, bool flat, world::entity one, const physics::joint& link, float moved, bool broken );
 

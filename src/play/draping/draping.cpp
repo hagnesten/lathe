@@ -1,6 +1,7 @@
 #include "play/draping/draping.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/enclosing/enclosing.h"
 #include "play/moving/moving.h"
 #include "physics/soft/squeezing/squeezing.h"
 #include "world/cells/cells.h"
@@ -34,7 +35,8 @@ void play::draping_run ( world::world& in, shared_space& of, float step, jobs::p
 		drape_soft what;
 		forming_cloth cloth;
 		uint64_t key = bodies_key ( one );
-		physics::pose at = draping_place ( in, one );
+		world::entity within = enclosing_of ( in, one );
+		physics::pose at = draping_place ( in, within, one );
 
 		draping_look_up ( in, one, what );
 
@@ -59,6 +61,7 @@ void play::draping_run ( world::world& in, shared_space& of, float step, jobs::p
 		job.form = cloth.form;
 		job.strength = what.strength;
 		job.rule = what.rule;
+		job.rule.frame = enclosing_find ( of, within );
 		job.rule.time = static_cast < double > ( world::schedule_tick_number ( in ) ) * static_cast < double > ( step );
 		job.one = one;
 		draping_hold ( cloth, what, at, one, pins, made, job.pins );
@@ -66,7 +69,7 @@ void play::draping_run ( world::world& in, shared_space& of, float step, jobs::p
 		if ( !made.head.key && !body )
 			physics::softness_ruffle ( *cloth.form.get ( ), made.state );
 
-		uint64_t set = draping_set ( what, of, made.state );
+		uint64_t set = draping_set ( what.mark, job.rule, of, made.state );
 
 		if ( made.head.set != set )
 			made.state.quiet = 0.0f;
@@ -223,22 +226,22 @@ void play::draping_body ( const world::world& in, const lathe::soft_body_3d& fro
 
 }
 
-physics::pose play::draping_place ( const world::world& in, world::entity one ) {
+physics::pose play::draping_place ( const world::world& in, world::entity within, world::entity one ) {
 
-	world::placed_transform placed = drawing_place ( in, one );
+	world::placed_transform placed = enclosing_seen ( in, within, one );
 
 	return { stock::rough ( placed.position ), stock::normalize ( placed.rotation ) };
 
 }
 
-uint64_t play::draping_set ( const drape_soft& what, const shared_space& of, const physics::soft_state& state ) {
+uint64_t play::draping_set ( uint64_t mark, const physics::soft_rule& rule, const shared_space& of, const physics::soft_state& state ) {
 
-	stock::vector3 gravity = of.space.settings.gravity;
+	stock::vector3 gravity = physics::space_pull ( of.space, rule.frame, { }, 1.0f );
 	physics::bounds box = physics::softness_box ( state, 0.0f );
-	uint64_t hash = stock::hash_bytes ( &gravity, sizeof ( gravity ), what.mark );
+	uint64_t hash = stock::hash_bytes ( &gravity, sizeof ( gravity ), mark );
 
 	for ( int32_t i = 0; i < of.zones.count ( ); i++ )
-		if ( ( of.zones [ i ].layers >> what.rule.layer & 1u ) && physics::bounds_overlap ( box, physics::zones_box ( of.space, of.zones [ i ] ) ) )
+		if ( of.zones [ i ].frame == rule.frame && ( of.zones [ i ].layers >> rule.layer & 1u ) && physics::bounds_overlap ( box, physics::zones_box ( of.space, of.zones [ i ] ) ) )
 			hash = stock::hash_bytes ( &of.zone_marks [ i ], 8, hash );
 
 	return hash;
@@ -264,7 +267,7 @@ void play::draping_pins ( const world::world& in, stock::list < drape_pin >& out
 				made.cloth = world::hierarchy_parent ( in, made.cloth );
 
 		made.key = bodies_key ( one );
-		made.place = draping_place ( in, one );
+		made.place = draping_place ( in, enclosing_of ( in, made.cloth ), one );
 		made.radius = what.radius;
 		out.push ( made );
 
@@ -519,7 +522,7 @@ bool play::draping_shown ( const world::world& in, world::entity one, const stoc
 
 	}
 
-	physics::pose place = draping_place ( in, one );
+	physics::pose place = draping_place ( in, enclosing_of ( in, one ), one );
 
 	for ( stock::vector3 point : cloth.form.get ( )->rest )
 		points.push ( physics::pose_point ( place, point ) );

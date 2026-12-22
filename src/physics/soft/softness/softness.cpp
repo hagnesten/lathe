@@ -100,12 +100,13 @@ void physics::softness_solve ( const space& in, const soft_form& form, const sof
 	if ( rule.folds )
 		folding_gather ( form, rule, of, step, run );
 
-	stock::vector3 gravity = in.settings.gravity;
+	stock::vector3 gravity = space_pull ( in, rule.frame, of.from, 1.0f );
+	stock::vector3 pull = space_pull ( in, rule.frame, of.from, rule.gravity_scale );
 
 	for ( int32_t slice = 1; slice <= run.slices; slice++ ) {
 
 		softness_blow ( form, of, run );
-		softness_move ( rule, gravity * rule.gravity_scale, held, of, run, slice );
+		softness_move ( rule, pull, held, of, run, slice );
 		softness_carry ( gravity, run );
 		softness_links ( form, run );
 		softness_folds ( form.fold_rows, run );

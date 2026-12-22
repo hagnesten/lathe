@@ -90,7 +90,7 @@ float physics::stopping_part ( const space& in, int32_t index, float farthest ) 
 
 	before.least = before.least - back;
 	before.most = before.most - back;
-	tree_query ( in.broad, bounds_grow ( bounds_join ( before, one.box ), farthest ), found );
+	tree_query ( space_tree ( in, one.frame ), bounds_grow ( bounds_join ( before, one.box ), farthest ), found );
 
 	for ( int32_t j : found ) {
 

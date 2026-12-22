@@ -1,6 +1,7 @@
 #include "play/joint_lines/joint_lines.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/enclosing/enclosing.h"
 #include "play/jointing/jointing.h"
 #include "play/serving/serving.h"
 #include "stock/math/scalar/scalar.h"
@@ -34,14 +35,16 @@ bool play::joint_lines ( const world::world& in, world::entity one, bool flat, s
 	if ( !joint_lines_place ( in, link, flat, at ) )
 		return false;
 
-	out.push ( drawing_place ( in, link.body ).position );
+	world::entity within = enclosing_of ( in, link.body );
+
+	out.push ( enclosing_seen ( in, within, link.body ).position );
 	out.push ( stock::offset ( at.origin, at.second.position ) );
 	out.push ( stock::offset ( at.origin, at.first.position ) );
 	out.push ( stock::offset ( at.origin, at.second.position ) );
 
 	if ( link.to.valid ( ) ) {
 
-		out.push ( drawing_place ( in, link.to ).position );
+		out.push ( enclosing_seen ( in, within, link.to ).position );
 		out.push ( stock::offset ( at.origin, at.first.position ) );
 
 	}
@@ -110,6 +113,7 @@ bool play::joint_lines ( const world::world& in, world::entity one, bool flat, s
 
 	joint_lines_servo ( in, one, link.made.kind, at, out );
 	joint_lines_reach ( in, one, flat, out );
+	enclosing_lines ( in, within, 0, out );
 
 	return true;
 
@@ -132,7 +136,7 @@ bool play::joint_lines_place ( const world::world& in, const shared_joint& of, b
 		if ( !which [ i ].valid ( ) )
 			continue;
 
-		world::placed_transform placed = drawing_place ( in, which [ i ] );
+		world::placed_transform placed = enclosing_seen ( in, enclosing_of ( in, of.body ), which [ i ] );
 
 		ends [ i ].place.position = stock::rough ( placed.position );
 		ends [ i ].place.rotation = stock::normalize ( placed.rotation );
@@ -141,7 +145,7 @@ bool play::joint_lines_place ( const world::world& in, const shared_joint& of, b
 
 	if ( !jointing_find ( saved, size / JOINTING_RECORD_BYTES, made.key, kept ) || kept.placed != of.placed ) {
 
-		jointing_place ( in, flat, of.one, of.to, made );
+		jointing_place ( in, flat, of.one, of.body, of.to, made );
 		kept.hold = jointing_make ( made, ends [ 0 ], ends [ 1 ] );
 
 	}
@@ -235,10 +239,10 @@ void play::joint_lines_reach ( const world::world& in, world::entity one, bool f
 
 	stock::bytes_copy ( &what, cell, sizeof ( what ) );
 
-	if ( !what.on || !serving_aim ( in, what, flat, goal ) )
+	if ( !what.on || !serving_aim ( in, what, enclosing_of ( in, one ), flat, goal ) )
 		return;
 
-	world::placed_transform placed = drawing_place ( in, one );
+	world::placed_transform placed = enclosing_place ( in, one );
 	stock::vector3d tip = stock::offset ( placed.position, stock::rotate ( placed.rotation, stock::vector3 { what.tip.x, what.tip.y, flat ? 0.0f : what.tip.z } * placed.scale ) );
 
 	out.push ( tip );

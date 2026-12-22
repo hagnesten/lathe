@@ -257,9 +257,10 @@ void physics::solving_do ( space& in, const solve_step& step, const solve_stage&
 
 				room.motions [ i ] = bodies_motion ( in.bodies [ owner ] );
 				room.motions [ i ].body = owner;
+				room.motions [ i ].frame = in.bodies [ owner ].frame;
 
 				if ( room.motions [ i ].moves )
-					bodies_pull ( in.bodies [ owner ], in.settings.gravity, step.small, room.motions [ i ] );
+					bodies_pull ( in.bodies [ owner ], space_pull ( in, in.bodies [ owner ].frame, in.bodies [ owner ].center, in.bodies [ owner ].gravity_scale ), step.small, room.motions [ i ] );
 
 				break;
 
@@ -390,6 +391,9 @@ void physics::solving_pull ( const space& in, const solve_step& step, motion& on
 	one.velocity = one.velocity * one.linear_keep + one.pull;
 	one.angular_velocity = one.angular_velocity * one.angular_keep + one.twist;
 
+	if ( one.frame > 0 )
+		solving_turn ( in.frames [ one.frame - 1 ], in.bodies [ one.body ].locks, step.small, one );
+
 	float speed = stock::length ( one.velocity );
 	float spin = stock::length ( one.angular_velocity );
 
@@ -398,6 +402,24 @@ void physics::solving_pull ( const space& in, const solve_step& step, motion& on
 
 	if ( spin > step.turn_most )
 		one.angular_velocity = one.angular_velocity * ( step.turn_most / spin );
+
+}
+
+void physics::solving_turn ( const space_frame& of, uint32_t locks, float step, motion& one ) {
+
+	stock::vector3 loose = bodies_angular_free ( locks );
+	float spin = stock::length ( of.spin );
+
+	one.angular_velocity = one.angular_velocity - of.spinning_up * loose * step;
+
+	if ( !( spin > 0.0f ) )
+		return;
+
+	stock::vector3 moved = stock::rotate ( stock::axis_angle ( of.spin / spin, spin * step * -2.0f ), one.velocity ) - one.velocity;
+	stock::vector3 turned = stock::rotate ( stock::axis_angle ( of.spin / spin, -spin * step ), one.angular_velocity ) - one.angular_velocity;
+
+	one.velocity = one.velocity + bodies_held ( one, moved * bodies_linear_free ( locks ) );
+	one.angular_velocity = one.angular_velocity + turned * loose;
 
 }
 

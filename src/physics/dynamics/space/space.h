@@ -86,6 +86,16 @@ namespace physics {
 
 	};
 
+	struct space_frame {
+
+		stock::vector3 gravity;
+		stock::vector3 speeding;
+		stock::vector3 spin;
+		stock::vector3 spinning_up;
+		tree broad;
+
+	};
+
 	struct space {
 
 		space_settings settings;
@@ -98,6 +108,7 @@ namespace physics {
 		stock::list < joint > joints;
 		stock::list < int32_t > free_joints;
 		tree broad;
+		stock::list < space_frame > frames;
 		stock::list < contact > contacts;
 		stock::list < contact_event > events;
 		stock::list < joint_event > broken;
@@ -162,6 +173,14 @@ namespace physics {
 	void space_measure_box ( const space& in, body& one );
 
 	void space_place_box ( space& in, int32_t index );
+
+	tree& space_tree ( space& in, int32_t frame );
+
+	const tree& space_tree ( const space& in, int32_t frame );
+
+	stock::vector3 space_fling ( const space_frame& of, stock::vector3 at );
+
+	stock::vector3 space_pull ( const space& in, int32_t frame, stock::vector3 at, float gravity_scale );
 
 	void space_put_in_order ( space& in );
 

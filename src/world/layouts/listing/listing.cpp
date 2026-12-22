@@ -85,6 +85,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::liquid_3d, liquid_3d ),
 	ROWS_TYPE ( lathe::liquid_spout_3d, liquid_spout_3d ),
 	ROWS_TYPE ( lathe::liquid_meter_3d, liquid_meter_3d ),
+	ROWS_TYPE ( lathe::enclosure, enclosure ),
+	ROWS_TYPE ( lathe::enclosure_event, enclosure_event, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::force_zone_3d, force_zone_3d ),
 	ROWS_TYPE ( lathe::force_zone_2d, force_zone_2d ),
 	ROWS_TYPE ( lathe::walker_order, walker_order, .role = type_role::VALUE ),

@@ -1,6 +1,7 @@
 #include "play/serving/serving.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/enclosing/enclosing.h"
 #include "play/jointing/jointing.h"
 #include "play/moving/moving.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -59,7 +60,7 @@ void play::serving_reach ( world::world& in, shared_space& of, world::entity one
 
 	stock::bytes_copy ( &what, world::world_read ( in, one, in.types.servo_reach ), sizeof ( what ) );
 
-	if ( body == SPACE_NONE || !what.on || !serving_aim ( in, what, of.flat, goal ) )
+	if ( body == SPACE_NONE || !what.on || !serving_aim ( in, what, enclosing_of ( in, one ), of.flat, goal ) )
 		return;
 
 	const physics::pose& from = of.space.bodies [ body ].place;
@@ -87,7 +88,7 @@ void play::serving_reach ( world::world& in, shared_space& of, world::entity one
 
 }
 
-bool play::serving_aim ( const world::world& in, const lathe::servo_reach& what, bool flat, physics::arm_goal& out ) {
+bool play::serving_aim ( const world::world& in, const lathe::servo_reach& what, world::entity within, bool flat, physics::arm_goal& out ) {
 
 	world::entity to;
 
@@ -99,7 +100,7 @@ bool play::serving_aim ( const world::world& in, const lathe::servo_reach& what,
 		if ( !world::entities_alive ( in.entities, to ) )
 			return false;
 
-		world::placed_transform placed = drawing_place ( in, to );
+		world::placed_transform placed = enclosing_seen ( in, within, to );
 
 		out.facing = stock::normalize ( placed.rotation );
 		out.place = stock::rough ( placed.position ) + stock::rotate ( out.facing, out.place * placed.scale );

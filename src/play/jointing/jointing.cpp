@@ -1,6 +1,6 @@
 #include "play/jointing/jointing.h"
 #include "play/bodies/bodies.h"
-#include "play/drawing/drawing.h"
+#include "play/enclosing/enclosing.h"
 #include "play/serving/serving.h"
 #include "world/events/events.h"
 #include "world/resources/resources.h"
@@ -416,8 +416,13 @@ void play::jointing_put ( const world::world& in, shared_space& of, shared_joint
 
 	} else {
 
-		made.a = one.to.valid ( ) ? sharing_find ( of, one.to ) : jointing_ground ( of );
+		bool grounded = !one.to.valid ( ) || ( one.body.valid ( ) && one.to == enclosing_of ( in, one.body ) );
+
+		made.a = grounded ? jointing_ground ( of ) : sharing_find ( of, one.to );
 		made.b = sharing_find ( of, one.body );
+
+		if ( !grounded && made.a != SPACE_NONE && made.b != SPACE_NONE && space.bodies [ made.a ].frame != space.bodies [ made.b ].frame )
+			return;
 
 	}
 
@@ -431,7 +436,7 @@ void play::jointing_put ( const world::world& in, shared_space& of, shared_joint
 	bool same = known && kept.placed == one.placed && kept.ends [ 0 ] == a.key && kept.ends [ 1 ] == b.key;
 
 	if ( !same )
-		jointing_place ( in, of.flat, one.one, one.to, made );
+		jointing_place ( in, of.flat, one.one, one.body, one.to, made );
 
 	physics::joint link = jointing_make ( made, a, b );
 
@@ -481,11 +486,13 @@ void play::jointing_wake_left ( shared_space& of, const uint8_t* records, int32_
 
 }
 
-void play::jointing_place ( const world::world& in, bool flat, world::entity one, world::entity to, physics::joint_definition& made ) {
+void play::jointing_place ( const world::world& in, bool flat, world::entity one, world::entity held, world::entity to, physics::joint_definition& made ) {
+
+	world::entity within = enclosing_of ( in, held );
 
 	auto place_of = [ & ] ( world::entity which ) {
 
-		world::placed_transform placed = drawing_place ( in, which );
+		world::placed_transform placed = enclosing_seen ( in, within, which );
 
 		placed.rotation = stock::normalize ( placed.rotation );
 

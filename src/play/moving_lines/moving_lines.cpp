@@ -1,6 +1,7 @@
 #include "play/moving_lines/moving_lines.h"
 #include "play/moving/moving.h"
 #include "play/bodies/bodies.h"
+#include "play/enclosing/enclosing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -13,6 +14,8 @@ bool play::moving_lines ( world::world& in, world::entity one, stock::list < sto
 
 	if ( world::world_has ( in, one, in.types.thrown ) )
 		moving_lines_thrown ( in, one, out );
+
+	enclosing_lines ( in, enclosing_of ( in, one ), 0, out );
 
 	return !out.empty ( );
 

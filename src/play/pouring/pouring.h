@@ -72,8 +72,6 @@ namespace play {
 
 	void pouring_spout ( const pour_liquid& what, const pour_spout& from, int64_t tick, float step, pour& of );
 
-	uint64_t pouring_set ( const pour_liquid& what, const shared_space& of, const physics::soft_state& state );
-
 	void pouring_measure ( world::world& in, const stock::list < world::entity >& liquids, const stock::list < pour >& all );
 
 	void pouring_read ( const world::world& in, stock::list < pour >& out );

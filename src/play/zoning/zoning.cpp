@@ -1,6 +1,6 @@
 #include "play/zoning/zoning.h"
 #include "play/bodies/bodies.h"
-#include "play/drawing/drawing.h"
+#include "play/enclosing/enclosing.h"
 #include "play/moving/moving.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
@@ -33,6 +33,7 @@ void play::zoning_run ( world::world& in, shared_space& of, float step ) {
 			continue;
 
 		record.key = bodies_key ( one );
+		record.within = bodies_key ( enclosing_of ( in, one ) );
 		record.hash = zoning_hash ( in, of, one, made );
 		record.box = physics::zones_box ( of.space, made );
 		zones.push ( made );
@@ -97,6 +98,7 @@ void play::zoning_settings ( const world::world& in, world::entity one, bool fla
 bool play::zoning_read ( const world::world& in, const shared_space& of, world::entity one, physics::zone& out ) {
 
 	zoning_settings ( in, one, of.flat, out );
+	out.frame = enclosing_find ( of, enclosing_of ( in, one ) );
 
 	if ( world::world_has ( in, one, of.flat ? in.types.collider_2d : in.types.collider_3d ) ) {
 
@@ -111,7 +113,7 @@ bool play::zoning_read ( const world::world& in, const shared_space& of, world::
 
 	}
 
-	world::placed_transform placed = drawing_place ( in, one );
+	world::placed_transform placed = enclosing_place ( in, one );
 
 	out.place.position = stock::rough ( placed.position );
 	out.place.rotation = stock::normalize ( placed.rotation );
@@ -139,10 +141,18 @@ void play::zoning_wake ( shared_space& of, const stock::list < zoning_record >& 
 
 	int32_t old = 0;
 
+	auto wake_old = [ & ] {
+
+		const zoning_record& was = before [ old ];
+
+		physics::zones_wake_box ( of.space, enclosing_find ( of, moving_entity ( was.within ) ), was.box );
+
+	};
+
 	for ( int32_t i = 0; i <= now.count ( ); i++ ) {
 
 		for ( ; old < before.count ( ) && ( i == now.count ( ) || before [ old ].key < now [ i ].key ); old++ )
-			physics::zones_wake_box ( of.space, before [ old ].box );
+			wake_old ( );
 
 		if ( i == now.count ( ) )
 			return;
@@ -157,8 +167,12 @@ void play::zoning_wake ( shared_space& of, const stock::list < zoning_record >& 
 
 		}
 
-		if ( known )
-			physics::zones_wake_box ( of.space, before [ old++ ].box );
+		if ( known ) {
+
+			wake_old ( );
+			old++;
+
+		}
 
 		physics::zones_wake ( of.space, zones [ i ] );
 

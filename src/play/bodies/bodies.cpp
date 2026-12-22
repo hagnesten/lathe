@@ -3,6 +3,8 @@
 #include "play/breaking/breaking.h"
 #include "play/attaching/attaching.h"
 #include "play/drawing/drawing.h"
+#include "play/enclosing/enclosing.h"
+#include "play/crossing/crossing.h"
 #include "play/probing/probing.h"
 #include "play/roping/roping.h"
 #include "play/sharing/sharing.h"
@@ -47,7 +49,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 28 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d, types->cloth_3d, types->soft_body_3d, types->soft_pin_3d, types->liquid_3d, types->liquid_spout_3d, types->breakable_3d, types->broken_3d };
+		const int32_t reads [ 29 ] = { types->enclosure, types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d, types->cloth_3d, types->soft_body_3d, types->soft_pin_3d, types->liquid_3d, types->liquid_spout_3d, types->breakable_3d, types->broken_3d };
 		const int32_t writes [ 19 ] = { types->servo, types->servo_reach, types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d, types->joint_3d, types->joint_2d, types->joint_break, types->vehicle, types->vehicle_wheel, types->rope_3d, types->rope_2d, types->liquid_meter_3d };
 
 		for ( int32_t type : reads )
@@ -61,6 +63,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 	}
 
 	world::schedule_add ( plan, made );
+	crossing_add ( plan, types );
 	breaking_add ( plan, types );
 	plan.built = false;
 
@@ -521,6 +524,7 @@ void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* wo
 	int32_t size = 0;
 	const uint8_t* saved = bodies_saved ( in, slot, size );
 
+	enclosing_measure ( in, shared, step );
 	physics::space_load_contacts ( space, saved, size );
 	jointing_enter ( in, shared );
 	serving_run ( in, shared, step );
@@ -579,7 +583,7 @@ bool play::bodies_ray ( world::world& in, bool flat, const float* from, const fl
 
 }
 
-void play::bodies_tiles ( world::world& in, physics::space& space, stock::list < world::entity >& owners ) {
+void play::bodies_tiles ( world::world& in, shared_space& of ) {
 
 	if ( in.types.tile_map_2d < 0 )
 		return;
@@ -612,7 +616,8 @@ void play::bodies_tiles ( world::world& in, physics::space& space, stock::list <
 
 		tiling_solid_rects ( map, rects );
 
-		world::placed_transform placed = drawing_place ( in, one );
+		int32_t frame = enclosing_index ( in, of, enclosing_of ( in, one ) );
+		world::placed_transform placed = enclosing_place ( in, one );
 		stock::vector3 sizes = stock::abs ( placed.scale );
 
 		for ( int32_t i = 0; i < rects.count ( ); i++ ) {
@@ -628,13 +633,14 @@ void play::bodies_tiles ( world::world& in, physics::space& space, stock::list <
 			made.position = stock::rough ( stock::vector3d { wx, wy, 0.0 } );
 			made.rotation = stock::normalize ( placed.rotation );
 			made.locks = BODIES_PLANE;
+			made.frame = frame;
 			made.has_shape = true;
 			made.collider.kind = physics::shape_kind::BOX;
 			made.collider.half = { stock::max ( static_cast < float > ( one_rect.width ) * map.cell [ 0 ] * sizes.x * 0.5f, BODIES_SMALLEST ), stock::max ( static_cast < float > ( one_rect.height ) * map.cell [ 1 ] * sizes.y * 0.5f, BODIES_SMALLEST ), BODIES_FLAT_DEPTH };
 			made.collider.layer = map.layer;
 			surfacing_skin ( in, one, true, made.collider.skin );
-			physics::space_add_body ( space, made );
-			owners.push ( one );
+			physics::space_add_body ( of.space, made );
+			of.owners.push ( one );
 
 		}
 
@@ -756,7 +762,7 @@ void play::bodies_save ( world::world& in, int32_t slot, const stock::list < uin
 
 void play::bodies_into_parent ( const world::world& in, world::entity above, stock::vector3d& position, stock::quaternion& rotation ) {
 
-	world::placed_transform parent = drawing_place ( in, above );
+	world::placed_transform parent = world::world_has ( in, above, in.types.enclosure ) ? enclosing_seen ( in, above, above ) : enclosing_place ( in, above );
 	stock::quaternion back = stock::conjugate ( parent.rotation );
 	stock::vector3 offset = stock::rotate ( back, stock::relative ( position, parent.position ) );
 	stock::vector3 sizes = { parent.scale.x != 0.0f ? parent.scale.x : 1.0f, parent.scale.y != 0.0f ? parent.scale.y : 1.0f, parent.scale.z != 0.0f ? parent.scale.z : 1.0f };
@@ -791,7 +797,7 @@ void play::bodies_write_back ( world::world& in, world::entity one, const physic
 
 	if ( !flat && handover_plane ( in, one, normal, spin ) ) {
 
-		stock::vector3d before = drawing_place ( in, one ).position;
+		stock::vector3d before = enclosing_place ( in, one ).position;
 		const uint8_t* held = above.valid ( ) ? nullptr : world::world_read ( in, one, in.types.position );
 
 		if ( held )
@@ -870,14 +876,17 @@ void play::bodies_post ( world::world& in, const physics::space& from, const sto
 		uint32_t kind = seen.begin ? 0u : 1u;
 		world::entity a = owners [ seen.a ];
 		world::entity b = owners [ seen.b ];
+		world::entity within = enclosing_of ( in, a );
+		stock::vector3 point = stock::rough ( enclosing_point ( in, within, stock::precise ( seen.point ) ) );
+		stock::vector3 normal = enclosing_way ( in, within, seen.normal );
 
 		stock::bytes_copy ( record, &a, 8 );
 		stock::bytes_copy ( record + 8, &b, 8 );
 
 		if ( flat ) {
 
-			stock::bytes_copy ( record + 16, &seen.point, 8 );
-			stock::bytes_copy ( record + 24, &seen.normal, 8 );
+			stock::bytes_copy ( record + 16, &point, 8 );
+			stock::bytes_copy ( record + 24, &normal, 8 );
 			stock::bytes_copy ( record + 32, &seen.speed, 4 );
 			stock::bytes_copy ( record + 36, &seen.sliding, 4 );
 			stock::bytes_copy ( record + 40, &kind, 4 );
@@ -886,8 +895,8 @@ void play::bodies_post ( world::world& in, const physics::space& from, const sto
 
 		} else {
 
-			stock::bytes_copy ( record + 16, &seen.point, 12 );
-			stock::bytes_copy ( record + 28, &seen.normal, 12 );
+			stock::bytes_copy ( record + 16, &point, 12 );
+			stock::bytes_copy ( record + 28, &normal, 12 );
 			stock::bytes_copy ( record + 40, &seen.speed, 4 );
 			stock::bytes_copy ( record + 44, &seen.sliding, 4 );
 			stock::bytes_copy ( record + 48, &kind, 4 );

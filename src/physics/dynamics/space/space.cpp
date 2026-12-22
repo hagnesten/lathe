@@ -112,11 +112,20 @@ void physics::space_set_body ( space& in, int32_t index, const body_definition& 
 	body& one = in.bodies [ index ];
 	int32_t proxy = one.proxy;
 	int32_t extras = one.extras;
+	int32_t frame = one.frame;
 	uint64_t key = one.key;
 	pose place;
 
+	if ( proxy != TREE_NONE && frame != made.frame ) {
+
+		tree_remove ( space_tree ( in, frame ), proxy );
+		proxy = TREE_NONE;
+
+	}
+
 	one = body ( );
 	one.proxy = proxy;
+	one.frame = made.frame;
 	one.key = made.key != 0 ? made.key : in.next_key++;
 	one.kind = made.kind;
 	one.alive = true;
@@ -182,7 +191,7 @@ bool physics::space_remove_body ( space& from, int32_t index ) {
 			space_remove_joint ( from, j );
 
 	if ( one->proxy != TREE_NONE )
-		tree_remove ( from.broad, one->proxy );
+		tree_remove ( space_tree ( from, one->frame ), one->proxy );
 
 	pieces_drop ( from, *one );
 	*one = body ( );
@@ -375,18 +384,42 @@ void physics::space_place_box ( space& in, int32_t index ) {
 
 	if ( one.has_shape && one.proxy != TREE_NONE ) {
 
-		tree_move ( in.broad, one.proxy, one.box, in.settings.margin );
+		tree_move ( space_tree ( in, one.frame ), one.proxy, one.box, in.settings.margin );
 
 	} else if ( one.has_shape ) {
 
-		one.proxy = tree_insert ( in.broad, bounds_grow ( one.box, in.settings.margin ), index );
+		one.proxy = tree_insert ( space_tree ( in, one.frame ), bounds_grow ( one.box, in.settings.margin ), index );
 
 	} else if ( one.proxy != TREE_NONE ) {
 
-		tree_remove ( in.broad, one.proxy );
+		tree_remove ( space_tree ( in, one.frame ), one.proxy );
 		one.proxy = TREE_NONE;
 
 	}
+
+}
+
+physics::tree& physics::space_tree ( space& in, int32_t frame ) {
+
+	return frame > 0 ? in.frames [ frame - 1 ].broad : in.broad;
+
+}
+
+const physics::tree& physics::space_tree ( const space& in, int32_t frame ) {
+
+	return frame > 0 ? in.frames [ frame - 1 ].broad : in.broad;
+
+}
+
+stock::vector3 physics::space_pull ( const space& in, int32_t frame, stock::vector3 at, float gravity_scale ) {
+
+	return frame <= 0 ? in.settings.gravity * gravity_scale : in.frames [ frame - 1 ].gravity * gravity_scale - space_fling ( in.frames [ frame - 1 ], at );
+
+}
+
+stock::vector3 physics::space_fling ( const space_frame& of, stock::vector3 at ) {
+
+	return of.speeding + stock::cross ( of.spinning_up, at ) + stock::cross ( of.spin, stock::cross ( of.spin, at ) );
 
 }
 

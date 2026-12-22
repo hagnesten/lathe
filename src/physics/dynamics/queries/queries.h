@@ -18,6 +18,7 @@ namespace physics {
 		int32_t skip = SPACE_NONE;
 		int32_t skip_too = SPACE_NONE;
 		one_way_rule one_way = one_way_rule::SOLID;
+		int32_t frame = 0;
 
 	};
 

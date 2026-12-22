@@ -84,7 +84,7 @@ namespace play {
 
 	uint64_t strands_hash ( const strand_settings& how );
 
-	stock::vector3 strands_end ( const world::world& in, world::entity one, bool flat, stock::vector3 at );
+	stock::vector3 strands_end ( const world::world& in, world::entity within, world::entity one, bool flat, stock::vector3 at );
 
 	void strands_lay ( stock::vector3 from, stock::vector3 to, float length, int32_t count, strand& out );
 
@@ -93,6 +93,8 @@ namespace play {
 	void strands_read ( const world::world& in, bool flat, stock::list < strand >& out );
 
 	void strands_shown ( const world::world& in, world::entity one, bool flat, const stock::list < strand >& all, stock::list < strand_spot >& out );
+
+	void strands_outside ( const world::world& in, world::entity one, stock::list < strand_spot >& out );
 
 	void strands_save ( world::world& in, bool flat, const stock::list < strand >& from );
 

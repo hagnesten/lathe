@@ -1,6 +1,7 @@
 #include "play/flattening/handover/handover.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/bodies/bodies.h"
+#include "play/enclosing/enclosing.h"
 #include "world/queries/queries.h"
 #include "world/links/transforms/transforms.h"
 #include "stock/containers/sorting/sorting.h"
@@ -377,7 +378,7 @@ bool play::handover_plane ( const world::world& in, world::entity one, stock::ve
 	if ( !( stock::length_squared ( facing ) > 1.0e-12f ) )
 		return false;
 
-	normal = stock::normalize ( facing );
+	normal = enclosing_way_back ( in, enclosing_of ( in, one ), stock::normalize ( facing ) );
 	spin = plane.spin;
 
 	return true;

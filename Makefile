@@ -701,11 +701,14 @@ SOURCES = \
 	src/play/characters/characters.cpp \
 	src/play/conductor/conductor.cpp \
 	src/play/control/control.cpp \
+	src/play/crossing/crossing.cpp \
 	src/play/delays/delays.cpp \
 	src/play/drape_looks/drape_looks.cpp \
 	src/play/draping/draping.cpp \
 	src/play/drawing/drawing.cpp \
 	src/play/driving/driving.cpp \
+	src/play/enclosing/enclosing.cpp \
+	src/play/enclosure_lines/enclosure_lines.cpp \
 	src/play/finishing/finishing.cpp \
 	src/play/flattening/flats/flats.cpp \
 	src/play/flattening/flatten/flatten.cpp \
@@ -1062,6 +1065,7 @@ SOURCES = \
 	src/tests/drop_tests/drop_tests.cpp \
 	src/tests/editing_tests/editing_tests.cpp \
 	src/tests/effects_tests/effects_tests.cpp \
+	src/tests/enclosing_tests/enclosing_tests.cpp \
 	src/tests/encoding_tests/encoding_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
 	src/tests/evenness_tests/evenness_tests.cpp \
@@ -2292,11 +2296,14 @@ HEADERS = \
 	src/play/characters/characters.h \
 	src/play/conductor/conductor.h \
 	src/play/control/control.h \
+	src/play/crossing/crossing.h \
 	src/play/delays/delays.h \
 	src/play/drape_looks/drape_looks.h \
 	src/play/draping/draping.h \
 	src/play/drawing/drawing.h \
 	src/play/driving/driving.h \
+	src/play/enclosing/enclosing.h \
+	src/play/enclosure_lines/enclosure_lines.h \
 	src/play/finishing/finishing.h \
 	src/play/flattening/flats/flats.h \
 	src/play/flattening/flatten/flatten.h \
@@ -2668,6 +2675,7 @@ HEADERS = \
 	src/tests/drop_tests/drop_tests.h \
 	src/tests/editing_tests/editing_tests.h \
 	src/tests/effects_tests/effects_tests.h \
+	src/tests/enclosing_tests/enclosing_tests.h \
 	src/tests/encoding_tests/encoding_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
 	src/tests/evenness_tests/evenness_tests.h \

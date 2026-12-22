@@ -23,7 +23,7 @@ void physics::flying_step ( const space& in, const fly_settings& how, double fro
 
 double physics::flying_free ( const space& in, const fly_settings& how, double time, double left, fly_state& state, stock::list < fly_event >& events ) {
 
-	arc path = { state.place, state.velocity, { 0.0, -how.gravity, 0.0 }, left };
+	arc path = { state.place, state.velocity, how.gravity, left };
 	arc_hit met;
 	double took = arcs_cast ( in, path, flying_shape ( how ), nullptr, { }, how.filter, met ) ? met.time : left;
 
@@ -40,7 +40,7 @@ double physics::flying_free ( const space& in, const fly_settings& how, double t
 double physics::flying_slide ( const space& in, const fly_settings& how, double time, double left, fly_state& state, stock::list < fly_event >& events ) {
 
 	stock::vector3d normal = stock::precise ( state.ground );
-	stock::vector3d pull = { 0.0, -how.gravity, 0.0 };
+	stock::vector3d pull = how.gravity;
 	double press = -stock::dot ( pull, normal );
 	double speed = stock::length ( state.velocity );
 
@@ -110,8 +110,10 @@ void physics::flying_bounce ( const fly_settings& how, const arc_hit& met, doubl
 	stock::vector3d normal = stock::precise ( met.normal );
 	double into = -stock::dot ( state.velocity, normal );
 	stock::vector3d along = state.velocity + normal * into;
+	double heavy = stock::length ( how.gravity );
+	bool level = ( heavy > 0.0 ? -stock::dot ( how.gravity, normal ) / heavy : normal.y ) > FLYING_LEVEL;
 
-	if ( state.sliding && into < FLYING_FELT && normal.y > FLYING_LEVEL ) {
+	if ( state.sliding && into < FLYING_FELT && level ) {
 
 		state.ground = met.normal;
 		state.velocity = along;
@@ -129,7 +131,7 @@ void physics::flying_bounce ( const fly_settings& how, const arc_hit& met, doubl
 	if ( across > 0.0 )
 		along = along * ( 1.0 - lost / across );
 
-	state.sliding = back < how.rest_speed && normal.y > FLYING_LEVEL;
+	state.sliding = back < how.rest_speed && level;
 
 	if ( state.sliding )
 		state.ground = met.normal;

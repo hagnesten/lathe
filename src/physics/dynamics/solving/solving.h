@@ -41,6 +41,8 @@ namespace physics {
 
 	void solving_pull ( const space& in, const solve_step& step, motion& one );
 
+	void solving_turn ( const space_frame& of, uint32_t locks, float step, motion& one );
+
 	void solving_ready ( space& in, const solve_step& step, int32_t group );
 
 	void solving_finish ( space& in, float step, const motion& state );

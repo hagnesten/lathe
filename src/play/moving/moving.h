@@ -32,7 +32,7 @@ namespace play {
 
 	void moving_walk ( world::world& in, world::entity one, double step );
 
-	void moving_waters ( const world::world& in, const shared_space& of, stock::list < physics::walk_water >& out );
+	void moving_waters ( const world::world& in, const shared_space& of, int32_t frame, stock::list < physics::walk_water >& out );
 
 	void moving_fly ( world::world& in, world::entity one, double step );
 
@@ -42,11 +42,9 @@ namespace play {
 
 	void moving_write ( world::world& in, world::entity one, const moving_place& at );
 
-	double moving_gravity ( const world::world& in, bool flat );
-
 	world::entity moving_entity ( uint64_t key );
 
-	void moving_settings ( const lathe::walker& from, double gravity, physics::walk_settings& out );
+	void moving_settings ( const lathe::walker& from, physics::walk_settings& out );
 
 	void moving_push ( world::world& in, const physics::walk_event& met, float mass, bool flat );
 

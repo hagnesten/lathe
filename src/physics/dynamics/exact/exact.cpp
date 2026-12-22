@@ -197,7 +197,7 @@ void physics::exact_drive ( space& in, const exact_group& of, int32_t at ) {
 		const body& each = in.bodies [ in.room.motions [ room.bodies [ of.first_body + b ].motion ].body ];
 		uint8_t side = room.beyond [ b ];
 		stock::vector3 arm = each.center - anchor;
-		stock::vector3 pull = in.settings.gravity * ( each.gravity_scale * each.mass );
+		stock::vector3 pull = space_pull ( in, each.frame, each.center, each.gravity_scale ) * each.mass;
 		stock::vector3 inside = stock::rotate ( stock::conjugate ( each.place.rotation ), axis );
 		stock::matrix3 inertia;
 

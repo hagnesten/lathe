@@ -1,5 +1,6 @@
 #include "play/vehicles/vehicles.h"
 #include "play/drawing/drawing.h"
+#include "play/enclosing/enclosing.h"
 #include "play/moving/moving.h"
 #include "sdk/lathe/lathe.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -202,7 +203,7 @@ void play::vehicles_write_wheel ( world::world& in, const shared_space& of, worl
 
 	if ( from.ground.hit ) {
 
-		stock::vector3d point = stock::precise ( from.ground.point );
+		stock::vector3d point = enclosing_point ( in, enclosing_of ( in, one ), stock::precise ( from.ground.point ) );
 		world::entity ground = of.owners [ from.ground.body ];
 
 		stock::bytes_copy ( &what.point, &point, sizeof ( point ) );

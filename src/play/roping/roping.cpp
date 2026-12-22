@@ -1,6 +1,7 @@
 #include "play/roping/roping.h"
 #include "physics/dynamics/queries/queries.h"
 #include "play/bodies/bodies.h"
+#include "play/enclosing/enclosing.h"
 #include "play/jointing/jointing.h"
 #include "sdk/lathe/lathe.h"
 #include "world/events/events.h"
@@ -39,7 +40,7 @@ void play::roping_follow ( const world::world& in, shared_space& of ) {
 			continue;
 
 		strands_settings ( in, owner, of.flat, how );
-		roping_place ( of, rope, owner, how );
+		roping_place ( in, of, rope, owner, how );
 
 	}
 
@@ -64,7 +65,7 @@ void play::roping_enter ( const world::world& in, shared_space& of ) {
 		while ( next < before.count ( ) && before [ next ].state.head.key < key )
 			roping_let_go ( of, before [ next++ ] );
 
-		bool known = next < before.count ( ) && before [ next ].state.head.key == key && before [ next ].state.head.count == how.pieces;
+		bool known = next < before.count ( ) && before [ next ].state.head.key == key && before [ next ].state.head.count == how.pieces && of.space.bodies [ before [ next ].bodies [ 0 ] ].frame == enclosing_find ( of, enclosing_of ( in, one ) );
 		shared_rope& rope = of.ropes.emplace ( );
 		uint64_t set = strands_hash ( how );
 
@@ -86,7 +87,7 @@ void play::roping_enter ( const world::world& in, shared_space& of ) {
 			}
 
 			rope.state.head.set = set;
-			roping_place ( of, rope, one, how );
+			roping_place ( in, of, rope, one, how );
 
 		}
 
@@ -145,11 +146,12 @@ void play::roping_gather ( const world::world& in, bool flat, stock::list < worl
 
 }
 
-void play::roping_place ( shared_space& of, shared_rope& rope, world::entity one, const strand_settings& how ) {
+void play::roping_place ( const world::world& in, shared_space& of, shared_rope& rope, world::entity one, const strand_settings& how ) {
 
 	physics::body_definition made;
 	const strand& state = rope.state;
 
+	made.frame = enclosing_index ( in, of, enclosing_of ( in, one ) );
 	made.locks = of.flat ? BODIES_PLANE : 0u;
 	made.mass = how.mass / static_cast < float > ( state.head.count );
 	made.linear_damping = how.damping;
@@ -232,13 +234,13 @@ bool play::roping_cut ( strand& of, float at ) {
 
 }
 
-int32_t play::roping_holder ( const world::world& in, shared_space& of, world::entity one ) {
+int32_t play::roping_holder ( const world::world& in, shared_space& of, world::entity one, int32_t frame ) {
 
 	for ( world::entity at = one; at.valid ( ); at = world::hierarchy_parent ( in, at ) ) {
 
 		int32_t body = sharing_find ( of, at );
 
-		if ( body != SPACE_NONE )
+		if ( body != SPACE_NONE && of.space.bodies [ body ].frame == frame )
 			return body;
 
 	}
@@ -258,6 +260,8 @@ void play::roping_join ( const world::world& in, shared_space& of, shared_rope& 
 	stock::vector3 anchors [ 2 ];
 	int32_t holders [ 2 ] = { SPACE_NONE, SPACE_NONE };
 	int32_t last = head.count - 1;
+	int32_t frame = space.bodies [ rope.bodies [ 0 ] ].frame;
+	world::entity within = enclosing_of ( in, one );
 
 	for ( int32_t e = 0; e < 2; e++ ) {
 
@@ -265,9 +269,9 @@ void play::roping_join ( const world::world& in, shared_space& of, shared_rope& 
 
 		if ( world::entities_alive ( in.entities, ends [ e ] ) && !cut [ e ] ) {
 
-			stock::vector3 point = strands_end ( in, ends [ e ], of.flat, at [ e ] );
+			stock::vector3 point = strands_end ( in, within, ends [ e ], of.flat, at [ e ] );
 
-			holders [ e ] = roping_holder ( in, of, ends [ e ] );
+			holders [ e ] = roping_holder ( in, of, ends [ e ], frame );
 			held = space.bodies [ holders [ e ] ].key;
 			anchors [ e ] = physics::pose_point_back ( space.bodies [ holders [ e ] ].place, point );
 			wake = wake || ( space.bodies [ holders [ e ] ].kind != physics::body_kind::DYNAMIC && !stock::bytes_equal ( &head.ends [ e ], &point, sizeof ( point ) ) );
@@ -350,6 +354,7 @@ void play::roping_part ( shared_space& of, const shared_rope& rope, stock::vecto
 
 	point.kind = physics::shape_kind::SPHERE;
 	point.radius = BODIES_SMALLEST;
+	filter.frame = of.space.bodies [ rope.bodies [ 0 ] ].frame;
 	at.position = tie;
 	physics::queries_overlap ( of.space, point, nullptr, at, filter, inside );
 

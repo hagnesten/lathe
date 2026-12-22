@@ -1,6 +1,6 @@
 #include "play/strands/strands.h"
 #include "play/bodies/bodies.h"
-#include "play/drawing/drawing.h"
+#include "play/enclosing/enclosing.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
@@ -58,9 +58,9 @@ uint64_t play::strands_hash ( const strand_settings& how ) {
 
 }
 
-stock::vector3 play::strands_end ( const world::world& in, world::entity one, bool flat, stock::vector3 at ) {
+stock::vector3 play::strands_end ( const world::world& in, world::entity within, world::entity one, bool flat, stock::vector3 at ) {
 
-	world::placed_transform placed = drawing_place ( in, one );
+	world::placed_transform placed = enclosing_seen ( in, within, one );
 	stock::vector3 made = stock::rough ( placed.position ) + stock::rotate ( stock::normalize ( placed.rotation ), at * placed.scale );
 
 	if ( flat )
@@ -124,13 +124,14 @@ void play::strands_lay ( stock::vector3 from, stock::vector3 to, float length, i
 void play::strands_start ( const world::world& in, world::entity one, bool flat, const strand_settings& how, strand& out ) {
 
 	bool held = world::entities_alive ( in.entities, how.to );
-	stock::vector3 from = strands_end ( in, one, flat, how.from_at );
+	world::entity within = enclosing_of ( in, one );
+	stock::vector3 from = strands_end ( in, within, one, flat, how.from_at );
 	float length = how.length;
 
 	if ( !held && !( length > 0.0f ) )
 		length = STRANDS_FREE_LENGTH;
 
-	stock::vector3 to = held ? strands_end ( in, how.to, flat, how.to_at ) : from - stock::vector3 { 0.0f, length, 0.0f };
+	stock::vector3 to = held ? strands_end ( in, within, how.to, flat, how.to_at ) : from - stock::vector3 { 0.0f, length, 0.0f };
 
 	if ( !( length > 0.0f ) )
 		length = stock::max ( stock::length ( to - from ), BODIES_SMALLEST );
@@ -185,6 +186,7 @@ void play::strands_shown ( const world::world& in, world::entity one, bool flat,
 	if ( at < all.count ( ) && all [ at ].head.key == bodies_key ( one ) ) {
 
 		strands_spots ( all [ at ], in.smooth ? in.smooth->blend : 1.0f, out );
+		strands_outside ( in, one, out );
 
 		return;
 
@@ -196,6 +198,16 @@ void play::strands_shown ( const world::world& in, world::entity one, bool flat,
 	strands_settings ( in, one, flat, how );
 	strands_start ( in, one, flat, how, made );
 	strands_spots ( made, 1.0f, out );
+	strands_outside ( in, one, out );
+
+}
+
+void play::strands_outside ( const world::world& in, world::entity one, stock::list < strand_spot >& out ) {
+
+	world::entity within = enclosing_of ( in, one );
+
+	for ( strand_spot& spot : out )
+		spot.point = stock::rough ( enclosing_point ( in, within, stock::precise ( spot.point ) ) );
 
 }
 

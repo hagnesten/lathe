@@ -20,7 +20,7 @@ namespace physics {
 	struct fly_settings {
 
 		double radius = 0.1;
-		double gravity = 9.81;
+		stock::vector3d gravity = { 0.0, -9.81, 0.0 };
 		double bounce = 0.4;
 		double friction = 0.3;
 		double rest_speed = 0.3;

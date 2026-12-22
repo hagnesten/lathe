@@ -111,11 +111,11 @@ physics::motion physics::bodies_motion ( const body& one ) {
 
 }
 
-void physics::bodies_pull ( const body& one, stock::vector3 gravity, float step, motion& out ) {
+void physics::bodies_pull ( const body& one, stock::vector3 pull, float step, motion& out ) {
 
 	out.linear_keep = 1.0f / ( 1.0f + step * one.linear_damping );
 	out.angular_keep = 1.0f / ( 1.0f + step * one.angular_damping );
-	out.pull = bodies_held ( out, out.inverse_mass * ( one.force + gravity * ( one.mass * one.gravity_scale ) ) * step );
+	out.pull = bodies_held ( out, out.inverse_mass * ( one.force + pull * one.mass ) * step );
 	out.twist = out.inverse_inertia * one.torque * step;
 
 }

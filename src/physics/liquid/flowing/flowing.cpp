@@ -41,9 +41,10 @@ void physics::flowing_solve ( const space& in, const flow_rule& rule, const stoc
 	for ( soft_body& one : soft.bodies )
 		one.place.position = one.place.position - of.from;
 
-	stock::vector3 gravity = in.settings.gravity;
+	stock::vector3 gravity = space_pull ( in, rule.touch.frame, of.from, 1.0f );
+	stock::vector3 pull = space_pull ( in, rule.touch.frame, of.from, rule.touch.gravity_scale );
 
-	run.calm = FLOWING_CALM * stock::sqrt ( stock::length ( gravity ) * stock::abs ( rule.touch.gravity_scale ) * rule.spacing );
+	run.calm = FLOWING_CALM * stock::sqrt ( stock::length ( pull ) * rule.spacing );
 
 	auto each = [ & ] ( auto work ) {
 
@@ -61,7 +62,7 @@ void physics::flowing_solve ( const space& in, const flow_rule& rule, const stoc
 
 	for ( int32_t slice = 1; slice <= soft.slices; slice++ ) {
 
-		softness_move ( rule.touch, gravity * rule.touch.gravity_scale, { }, of, soft, slice );
+		softness_move ( rule.touch, pull, { }, of, soft, slice );
 		softness_carry ( gravity, soft );
 		flowing_sort ( run );
 		each ( [ & ] ( int32_t block ) { flowing_find_block ( run, block ); } );

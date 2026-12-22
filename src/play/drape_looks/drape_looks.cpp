@@ -2,6 +2,7 @@
 #include "gpu/formats/formats.h"
 #include "play/bodies/bodies.h"
 #include "play/draping/draping.h"
+#include "play/enclosing/enclosing.h"
 #include "play/moving/moving.h"
 #include "physics/soft/weaving/weaving.h"
 #include "world/cells/cells.h"
@@ -26,12 +27,12 @@ void play::drape_looks_gather ( const world::world& in, const stock::vector3d& o
 		stock::list < stock::vector3 > points;
 		graphics::mesh_item item;
 		graphics::mesh_sheet sheet;
-		stock::transform shaped;
 
 		if ( !world::world_shown ( in, one ) || !draping_shown ( in, one, all, cloth, points ) )
 			continue;
 
-		stock::vector3 from = draping_place ( in, one ).position;
+		world::entity within = enclosing_of ( in, one );
+		stock::vector3 from = draping_place ( in, within, one ).position;
 
 		draping_look_up ( in, one, what );
 		drape_looks_sheet ( *cloth.form.get ( ), points, from, sheet );
@@ -40,9 +41,8 @@ void play::drape_looks_gather ( const world::world& in, const stock::vector3d& o
 		item.metal = what.metal;
 		item.rough = what.rough;
 		gpu::format_srgb_light ( &what.color.x, item.color );
-		shaped.position = stock::relative ( stock::precise ( from ), origin );
 
-		stock::matrix4 model = stock::transform_matrix ( shaped );
+		stock::matrix4 model = stock::transform_matrix ( enclosing_drawn ( in, within, from, origin ) );
 
 		stock::bytes_copy ( item.model, &model, 64 );
 		out.push ( item );
@@ -112,9 +112,18 @@ bool play::drape_looks_lines ( const world::world& in, world::entity one, stock:
 	out.clear ( );
 	draping_pins ( in, pins );
 
-	for ( const drape_pin& pin : pins )
+	for ( const drape_pin& pin : pins ) {
+
+		int32_t first = out.count ( );
+
 		for ( int32_t axis = 0; axis < 3 && ( pin.key == bodies_key ( one ) || pin.cloth == one ); axis++ )
 			bodies_ring ( { { }, pin.place.rotation }, { }, stock::max ( pin.radius, DRAPE_LOOKS_MARK ), axis, stock::precise ( pin.place.position ), out );
+
+		enclosing_lines ( in, enclosing_of ( in, pin.cloth ), first, out );
+
+	}
+
+	int32_t first = out.count ( );
 
 	if ( !draping_soft ( in, one ) )
 		return !out.empty ( );
@@ -148,6 +157,8 @@ bool play::drape_looks_lines ( const world::world& in, world::entity one, stock:
 		if ( draping_edge ( what, i ) )
 			bodies_ring ( { }, { }, DRAPE_LOOKS_MARK, 2, stock::precise ( points [ i ] ), out );
 
+	enclosing_lines ( in, enclosing_of ( in, one ), first, out );
+
 	return true;
 
 }
@@ -169,7 +180,7 @@ bool play::drape_looks_box ( const world::world& in, world::entity one, physics:
 		return false;
 
 	for ( stock::vector3 point : points )
-		out = physics::bounds_add ( out, point );
+		out = physics::bounds_add ( out, stock::rough ( enclosing_point ( in, enclosing_of ( in, one ), stock::precise ( point ) ) ) );
 
 	return true;
 

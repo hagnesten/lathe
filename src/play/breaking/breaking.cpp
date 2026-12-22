@@ -1,5 +1,6 @@
 #include "play/breaking/breaking.h"
 #include "play/bodies/bodies.h"
+#include "play/enclosing/enclosing.h"
 #include "play/moving/moving.h"
 #include "physics/collision/casting/casting.h"
 #include "physics/dynamics/pieces/pieces.h"
@@ -91,7 +92,7 @@ bool play::breaking_look_up ( const world::world& in, world::entity one, stock::
 
 	out.broken = world::world_has ( in, one, in.types.broken_3d );
 	out.model = stock::text ( out.state.shape == lathe::BROKEN_MODEL ? world::cells_text ( in, out.state.model ) : "" );
-	out.placed = world::transforms_world ( in, one );
+	out.placed = enclosing_place ( in, one );
 	out.placed.scale = scale;
 
 	return true;
@@ -439,7 +440,10 @@ void play::breaking_break ( world::world& in, const shared_space& of, const brea
 	breaking_keep ( in, hits->whole, what, parts [ stays ], density );
 	told.whole = world::cells_entity ( hits->whole );
 	told.by = world::cells_entity ( hardest->by );
-	told.point = { hardest->point.x, hardest->point.y, hardest->point.z };
+
+	stock::vector3 point = stock::rough ( enclosing_point ( in, enclosing_of ( in, hits->whole ), stock::precise ( hardest->point ) ) );
+
+	told.point = { point.x, point.y, point.z };
 	told.impulse = hardest->impulse;
 	world::events_post ( in, in.types.break_3d, &told, sizeof ( told ) );
 
@@ -696,8 +700,7 @@ void play::breaking_spawn ( world::world& in, world::entity from, const break_th
 
 	world::entity made = world::world_create_with ( in, types, 7 );
 
-	bodies_put_place ( in, made, breaking_out ( what, part.center ), what.placed.rotation );
-	world::cells_put ( in, made, in.types.scale, what.placed.scale );
+	enclosing_put ( in, made, enclosing_of ( in, from ), breaking_out ( what, part.center ), what.placed.rotation, what.placed.scale );
 	world::cells_put ( in, made, in.types.rigid_body_3d, rigid );
 	world::cells_put ( in, made, in.types.collider_3d, collider );
 	world::cells_put ( in, made, in.types.breakable_3d, rule );

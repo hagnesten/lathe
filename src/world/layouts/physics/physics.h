@@ -45,6 +45,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::soft_shape > [ ] = { "ball", "box", "model" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::enclosure_gravity > [ ] = { "around", "own" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::zone_kind > [ ] = { "push", "draw", "water" };
 
 	template < >
@@ -507,6 +510,30 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::enclosure > [ ] = {
+
+		ROWS_FIELD ( lathe::enclosure, gravity_from, .names = rows_names < lathe::enclosure_gravity > ( ), .tip = "Around keeps the gravity it is in, so things slide when it tilts; own uses the gravity below, turned with it" ),
+		ROWS_FIELD ( lathe::enclosure, gravity, .tip = "Its own gravity, in its own axes" ),
+		ROWS_FIELD ( lathe::enclosure, felt, .least = 0.0, .most = 1.0, .tip = "How much of its own speeding up, braking and turning is felt inside: 0 is calm, 1 is as in the real world" ),
+		ROWS_FIELD ( lathe::enclosure, size, .least = 0.0, .tip = "The box that gathers, in meters or units" ),
+		ROWS_FIELD ( lathe::enclosure, center, .tip = "The middle of that box, from the entity" ),
+		ROWS_FIELD ( lathe::enclosure, gathers, .tip = "Takes in bodies, walkers and thrown things that come into its box, and lets go of those that leave it" ),
+		ROWS_FIELD ( lathe::enclosure, apart, .tip = "Hides what is inside from rays and other questions that do not name it" ),
+		ROWS_FIELD ( lathe::enclosure, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::enclosure_event > [ ] = {
+
+		ROWS_FIELD ( lathe::enclosure_event, what ),
+		ROWS_FIELD ( lathe::enclosure_event, enclosure ),
+		ROWS_FIELD ( lathe::enclosure_event, entered ),
+		ROWS_FIELD ( lathe::enclosure_event, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::force_zone_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::force_zone_3d, kind, .names = rows_names < lathe::zone_kind > ( ), .tip = "What it does to the bodies inside" ),
@@ -777,7 +804,9 @@ namespace world {
 		ROWS_FIELD ( own_physics_state, ropes_3d ),
 		ROWS_FIELD ( own_physics_state, ropes_2d ),
 		ROWS_FIELD ( own_physics_state, cloths ),
-		ROWS_FIELD ( own_physics_state, liquids )
+		ROWS_FIELD ( own_physics_state, liquids ),
+		ROWS_FIELD ( own_physics_state, frames_3d ),
+		ROWS_FIELD ( own_physics_state, frames_2d )
 
 	};
 

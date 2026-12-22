@@ -75,7 +75,7 @@ void physics::touching_find_of ( const space& in, int32_t index, step_hand& hand
 		return;
 
 	hand.found.clear ( );
-	tree_query ( in.broad, one.box, hand.found );
+	tree_query ( space_tree ( in, one.frame ), one.box, hand.found );
 
 	for ( int32_t j : hand.found ) {
 

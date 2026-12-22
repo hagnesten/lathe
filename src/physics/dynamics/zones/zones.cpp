@@ -45,11 +45,12 @@ void physics::zones_inside ( const space& in, const zone& of, stock::list < int3
 	out.clear ( );
 	filter.layers = of.layers;
 	filter.skip = of.body;
+	filter.frame = of.frame;
 
 	if ( of.body == SPACE_NONE ) {
 
 		for ( int32_t i = 0; i < in.bodies.count ( ); i++ )
-			if ( queries_accepts ( in, i, filter ) )
+			if ( in.bodies [ i ].frame == of.frame && queries_accepts ( in, i, filter ) )
 				out.push ( i );
 
 		return;
@@ -86,11 +87,11 @@ void physics::zones_wake ( space& in, const zone& of ) {
 
 }
 
-void physics::zones_wake_box ( space& in, const bounds& box ) {
+void physics::zones_wake_box ( space& in, int32_t frame, const bounds& box ) {
 
 	stock::list < int32_t > found;
 
-	tree_query ( in.broad, box, found );
+	tree_query ( space_tree ( in, frame ), box, found );
 
 	for ( int32_t i : found )
 		if ( bounds_overlap ( in.bodies [ i ].box, box ) )
@@ -151,7 +152,7 @@ void physics::zones_push ( const space& in, body& one, const zone& of, const wat
 			return;
 
 		grip = of.density * under.volume / one.mass;
-		force = in.settings.gravity * ( -of.density * under.volume );
+		force = space_pull ( in, of.frame, one.center, 1.0f ) * ( -of.density * under.volume );
 		one.torque = one.torque + stock::cross ( under.center - one.center, force );
 
 	} else {

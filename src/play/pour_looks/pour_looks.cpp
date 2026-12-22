@@ -2,6 +2,7 @@
 #include "gpu/formats/formats.h"
 #include "play/bodies/bodies.h"
 #include "play/draping/draping.h"
+#include "play/enclosing/enclosing.h"
 #include "play/moving/moving.h"
 #include "play/pouring/pouring.h"
 #include "play/forming/forming.h"
@@ -24,7 +25,6 @@ void play::pour_looks_gather ( const world::world& in, const stock::vector3d& or
 
 		stock::list < stock::vector3 > points;
 		stock::vector3 from;
-		stock::transform shaped;
 		graphics::mesh_item item;
 		pour_liquid how;
 
@@ -37,9 +37,8 @@ void play::pour_looks_gather ( const world::world& in, const stock::vector3d& or
 		item.rough = how.what.rough;
 		item.blend = how.what.color.w < 1.0f ? MESH_BLEND_ALPHA : MESH_BLEND_OPAQUE;
 		gpu::format_srgb_light ( &how.what.color.x, item.color );
-		shaped.position = stock::relative ( stock::precise ( from ), origin );
 
-		stock::matrix4 model = stock::transform_matrix ( shaped );
+		stock::matrix4 model = stock::transform_matrix ( enclosing_drawn ( in, enclosing_of ( in, one ), from, origin ) );
 
 		stock::bytes_copy ( item.model, &model, 64 );
 		out.push ( item );
@@ -69,7 +68,7 @@ bool play::pour_looks_lines ( const world::world& in, world::entity one, stock::
 	if ( in.types.liquid_spout_3d >= 0 && world::world_has ( in, one, in.types.liquid_spout_3d ) ) {
 
 		lathe::liquid_spout_3d what;
-		physics::pose at = draping_place ( in, one );
+		physics::pose at = draping_place ( in, { }, one );
 		stock::vector3d origin = stock::precise ( at.position );
 
 		stock::bytes_copy ( &what, world::world_read ( in, one, in.types.liquid_spout_3d ), sizeof ( what ) );
@@ -91,7 +90,7 @@ void play::pour_looks_cage ( const world::world& in, world::entity one, stock::v
 
 	physics::space scratch;
 	physics::shape form;
-	physics::pose at = draping_place ( in, one );
+	physics::pose at = draping_place ( in, { }, one );
 	stock::vector3d origin = stock::precise ( at.position );
 
 	form.half = size * 0.5f;
@@ -115,7 +114,7 @@ bool play::pour_looks_box ( const world::world& in, world::entity one, physics::
 		return false;
 
 	for ( stock::vector3 point : points )
-		out = physics::bounds_add ( out, point + from );
+		out = physics::bounds_add ( out, stock::rough ( enclosing_point ( in, enclosing_of ( in, one ), stock::precise ( point + from ) ) ) );
 
 	return !points.empty ( );
 

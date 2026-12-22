@@ -100,7 +100,7 @@ namespace animation {
 
 	void ragdolls_start ( const shelf_model& model, const ragdoll_plan& plan, const pose& posed, const stock::transform& body, ragdoll_state& out );
 
-	void ragdolls_build ( physics::space& space, const ragdoll_plan& plan, const ragdoll_state& state, uint32_t layer, uint64_t key, stock::list < int32_t >& bodies, stock::list < int32_t >& joints );
+	void ragdolls_build ( physics::space& space, const ragdoll_plan& plan, const ragdoll_state& state, int32_t frame, uint32_t layer, uint64_t key, stock::list < int32_t >& bodies, stock::list < int32_t >& joints );
 
 	void ragdolls_take ( physics::space& space, const stock::list < int32_t >& bodies, const stock::list < int32_t >& joints, ragdoll_state& state );
 
