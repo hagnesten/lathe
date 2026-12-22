@@ -1,6 +1,8 @@
 #include "workshop/configuring/configuring.h"
+#include "workshop/browsing/browsing.h"
 #include "workshop/project/project.h"
 #include "workshop/views/settings/settings.h"
+#include "content/cooking/serving/serving.h"
 #include "play/session/session.h"
 #include "os/files/files/files.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -61,7 +63,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 			.run = configuring_project,
 			.arguments = {
 				{ .name = "field", .kind = argument_kind::CHOICE, .tip = "The project setting to change", .required = true, .choices = fields.get ( ) },
-				{ .name = "value", .tip = "Its new value: a name, a path from the project's folder, a whole number of pixels, 1 to 4 for players, clang or lathe, plain, quick, good or best for pictures, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, on or off for smooth, sub_tick and by_sound, a whole number or new for seed, component names with commas between them for feed, an address for relay, or a number for the network settings", .required = true }
+				{ .name = "value", .tip = "Its new value: a name, a path from the project's folder (for cache a folder anywhere, such as a shared one), a whole number of pixels, 1 to 4 for players, clang or lathe, plain, quick, good or best for pictures, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, on or off for smooth, sub_tick and by_sound, a whole number or new for seed, component names with commas between them for feed, an address for relay, or a number for the network settings", .required = true }
 			}
 		},
 		{
@@ -387,6 +389,9 @@ bool workshop::configuring_project ( action_context& at, const action_values& gi
 
 	if ( !configuring_keep ( at, changed, out ) )
 		return false;
+
+	if ( field == "cache" )
+		content::serving_share ( browsing_root ( *at.game ), project_path ( *at.game, at.game->cache ) );
 
 	out.message = stock::writer ( ).add ( "the project's " ).add ( field ).add ( " is " ).add ( value ).take ( );
 

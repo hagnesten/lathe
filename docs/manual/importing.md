@@ -53,6 +53,7 @@ A change shows at once in the scene, the Content view and a running game. A soun
 | Action | Does |
 | --- | --- |
 | `import_settings files=paths [kind=picture\|sound\|model]` | Lists the settings, one per line as name, value and the file or folder that gives it |
+| `import_activity` | Lists what imports did since the project opened, with times and sizes |
 | `import_set files=paths name=... [value=...] [kind=...]` | Sets one. Without a value the folder's counts again. For a folder it sets the default, and `kind` says for what |
 | `import_preset_save files=path name=... [kind=...]` | Keeps the settings of one file or folder as a preset |
 | `import_preset_apply files=paths name=... [kind=...]` | Gives files, or folders as their defaults, a preset's settings |
@@ -63,6 +64,12 @@ Files are named from the game's folder and split by `|`.
 ### The cache
 
 A picture or sound with settings is made once and kept in `.lathe/cache` in the game's folder, under a name taken from the hash of what the file holds and its settings. Moving or copying a file, or going back to earlier settings, makes nothing again. A damaged file in the cache is made again. The folder has its own `.gitignore`, can be deleted at any time, and is cut back to 4 GB when a project opens, oldest files first. Models are not kept there: their settings are applied each time one loads.
+
+A team can share what imports make. Set **Shared cache** in the project's settings (`cache "//server/lathe"` in the project file) to a folder every PC reaches: what one PC makes goes there too, and the others take it from there instead of making it. When the folder cannot be reached the editor goes on without it and looks again after half a minute. Lathe never deletes anything in it.
+
+The same file with the same settings always makes the same bytes, and the same files the same pack.
+
+The Output view's **Imports** lists what each file with settings took: made, from the cache or from the shared cache, with the time and the sizes. `import_activity` gives the same list.
 
 The picture above is `lathe --editor --project Meadow.project --content art/icons/heart.png --shot docs/media/import-settings.png --size 1920x1080 --reference`.
 

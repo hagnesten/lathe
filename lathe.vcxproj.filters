@@ -766,6 +766,9 @@
     <Filter Include="src\content\cooking\cache">
       <UniqueIdentifier>{594A57D6-8D11-92FD-A47C-1E0C39E0DC03}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\cooking\noting">
+      <UniqueIdentifier>{03B848CE-4E40-EDA4-77DA-A2BA04B46B1A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\cooking\pictures">
       <UniqueIdentifier>{D2AE5DD1-3B49-876D-D063-9B7E7079E1E5}</UniqueIdentifier>
     </Filter>
@@ -6192,6 +6195,9 @@
     <ClCompile Include="src\content\cooking\cache\cache.cpp">
       <Filter>src\content\cooking\cache</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\cooking\noting\noting.cpp">
+      <Filter>src\content\cooking\noting</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\cooking\pictures\pictures.cpp">
       <Filter>src\content\cooking\pictures</Filter>
     </ClCompile>
@@ -11092,6 +11098,9 @@
     </ClInclude>
     <ClInclude Include="src\content\cooking\cache\cache.h">
       <Filter>src\content\cooking\cache</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\cooking\noting\noting.h">
+      <Filter>src\content\cooking\noting</Filter>
     </ClInclude>
     <ClInclude Include="src\content\cooking\pictures\pictures.h">
       <Filter>src\content\cooking\pictures</Filter>

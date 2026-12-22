@@ -35,6 +35,8 @@ namespace content {
 
 	bool cache_load ( const stock::text& folder, const cache_key& key, stock::list < uint8_t >& out );
 
+	void cache_ignore ( const stock::text& folder );
+
 	bool cache_save ( const stock::text& folder, const cache_key& key, const stock::list < uint8_t >& bytes );
 
 	int32_t cache_trim ( const stock::text& folder, int64_t most );

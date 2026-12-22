@@ -258,6 +258,7 @@ SOURCES = \
 	src/code/reflect/source/source.cpp \
 	src/code/reflect/tokens/tokens.cpp \
 	src/content/cooking/cache/cache.cpp \
+	src/content/cooking/noting/noting.cpp \
 	src/content/cooking/pictures/pictures.cpp \
 	src/content/cooking/serving/serving.cpp \
 	src/content/cooking/sounds/sounds.cpp \
@@ -1919,6 +1920,7 @@ HEADERS = \
 	src/code/reflect/source/source.h \
 	src/code/reflect/tokens/tokens.h \
 	src/content/cooking/cache/cache.h \
+	src/content/cooking/noting/noting.h \
 	src/content/cooking/pictures/pictures.h \
 	src/content/cooking/serving/serving.h \
 	src/content/cooking/sounds/sounds.h \

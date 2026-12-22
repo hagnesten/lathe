@@ -1,4 +1,9 @@
 #include "workshop/views/output/output.h"
+#include "workshop/browsing/browsing.h"
+#include "workshop/listing/listing.h"
+#include "workshop/querying/querying.h"
+#include "workshop/views/content/content.h"
+#include "content/cooking/noting/noting.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
@@ -8,6 +13,7 @@
 #include "os/time/clock/clock.h"
 #include "stock/calendar/dates/dates.h"
 #include "stock/numbers/parsing/parsing.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::views_output ( shell& made ) {
@@ -18,11 +24,16 @@ void workshop::views_output ( shell& made ) {
 	stock::list < stock::text > sources;
 	int32_t picked = made.output_source;
 	stock::text opening;
+	stock::text shown;
+
+	if ( made.output_source == OUTPUT_SOURCE_IMPORTS )
+		views_output_imports ( made );
 
 	gui::grow ( ui, box, 1.0f );
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	sources.push ( stock::text ( "Build" ) );
 	sources.push ( stock::text ( "Lathe" ) );
+	sources.push ( stock::text ( "Imports" ) );
 	gui::label ( ui, "Show output from:", gui::tone::TEXT_DIM );
 
 	int32_t chooser = ui.nodes.count ( );
@@ -35,21 +46,17 @@ void workshop::views_output ( shell& made ) {
 	}
 
 	ui.nodes [ chooser ].want_width = OUTPUT_CHOICE_WIDTH;
-	gui::space ( ui, "gap", 1.0f );
+
+	int32_t counts = gui::label ( ui, made.output_source == OUTPUT_SOURCE_IMPORTS ? stock::writer ( ).number ( made.output_counts [ 0 ] ).add ( " made, " ).number ( made.output_counts [ 1 ] ).add ( " from the cache, " ).number ( made.output_counts [ 2 ] ).add ( " shared, " ).number ( made.output_counts [ 3 ] ).add ( " failed" ).get ( ) : "", gui::tone::TEXT_DIM );
+
+	ui.nodes [ counts ].cut_end = true;
+	ui.nodes [ counts ].want_width = 1.0f;
+	gui::grow ( ui, counts, 1.0f );
 
 	int32_t clear = ui.nodes.count ( );
 
-	if ( gui::button ( ui, "Clear all" ) ) {
-
-		if ( made.output_source == OUTPUT_SOURCE_BUILD )
-			made.output_build.clear ( );
-		else
-			made.log.clear ( );
-
-		made.log_seen = 0;
-		made.output_seen = -1;
-
-	}
+	if ( gui::button ( ui, "Clear all" ) )
+		views_output_clear ( made );
 
 	gui::with_icon ( ui, clear, gui::glyph::REMOVE, gui::tone::TEXT_DIM );
 	gui::icon_only ( ui, clear );
@@ -57,7 +64,7 @@ void workshop::views_output ( shell& made ) {
 	gui::tip ( ui, clear, "Clear all" );
 	gui::end ( ui );
 
-	const stock::list < stock::text >& lines = made.output_source == OUTPUT_SOURCE_BUILD ? made.output_build : made.log;
+	const stock::list < stock::text >& lines = views_output_lines ( made );
 	int32_t list = gui::scroller ( ui, "output lines", 0.0f, made.look.space_small );
 	bool started = ui.pointer.down && !ui.was_down;
 
@@ -73,7 +80,7 @@ void workshop::views_output ( shell& made ) {
 	}
 
 	if ( lines.empty ( ) )
-		gui::label ( ui, made.output_source == OUTPUT_SOURCE_BUILD ? "No builds yet" : "Nothing has happened yet", gui::tone::TEXT_DIM );
+		gui::label ( ui, made.output_source == OUTPUT_SOURCE_BUILD ? "No builds yet" : made.output_source == OUTPUT_SOURCE_IMPORTS ? "Nothing with import settings has been loaded yet" : "Nothing has happened yet", gui::tone::TEXT_DIM );
 
 	for ( int32_t i = 0; i < lines.count ( ); i++ ) {
 
@@ -84,7 +91,9 @@ void workshop::views_output ( shell& made ) {
 		ui.nodes [ at ].cut_end = true;
 		ui.nodes [ at ].inset = made.look.space_small;
 
-		if ( started && ui.pointer.twice && ui.nodes [ at ].hovered && views_output_place ( lines [ i ], file, number ) )
+		if ( started && ui.pointer.twice && ui.nodes [ at ].hovered && made.output_source == OUTPUT_SOURCE_IMPORTS && i < made.output_files.count ( ) )
+			shown = made.output_files [ i ];
+		else if ( started && ui.pointer.twice && ui.nodes [ at ].hovered && views_output_place ( lines [ i ], file, number ) )
 			opening = action_line ( "code_edit" ).text ( "file", file ).number ( "line", number ).take ( );
 
 	}
@@ -94,6 +103,81 @@ void workshop::views_output ( shell& made ) {
 
 	if ( !opening.empty ( ) )
 		shell_act ( made, opening.get ( ) );
+
+	if ( shown.empty ( ) || !made.at || !made.at->game )
+		return;
+
+	stock::text path = stock::path_join ( browsing_root ( *made.at->game ), shown );
+
+	made.content.folder = stock::path_parent ( path );
+	views_content_pick ( made, path, listing_kind_of ( path, false ) );
+	shell_show ( made, dock_view::CONTENT );
+
+}
+
+const stock::list < stock::text >& workshop::views_output_lines ( const shell& made ) {
+
+	return made.output_source == OUTPUT_SOURCE_BUILD ? made.output_build : made.output_source == OUTPUT_SOURCE_IMPORTS ? made.output_imports : made.log;
+
+}
+
+void workshop::views_output_imports ( shell& made ) {
+
+	stock::list < content::noted_file > fresh;
+	int64_t count = content::noting_since ( made.output_noted, fresh );
+
+	if ( count < made.output_noted ) {
+
+		made.output_imports.clear ( );
+		made.output_files.clear ( );
+		content::noting_since ( 0, fresh );
+
+		for ( int32_t& one : made.output_counts )
+			one = 0;
+
+	}
+
+	made.output_noted = count;
+
+	for ( const content::noted_file& one : fresh ) {
+
+		stock::text shown = made.at && made.at->game ? querying_relative ( browsing_root ( *made.at->game ), one.path ) : one.path;
+
+		made.output_counts [ static_cast < int32_t > ( one.how ) ]++;
+
+		if ( made.output_imports.count ( ) >= SHELL_OUTPUT_MOST ) {
+
+			made.output_imports.remove ( 0 );
+			made.output_files.remove ( 0 );
+
+		}
+
+		made.output_imports.push ( content::noting_line ( one, shown ) );
+		made.output_files.push ( shown );
+
+	}
+
+}
+
+void workshop::views_output_clear ( shell& made ) {
+
+	if ( made.output_source == OUTPUT_SOURCE_BUILD )
+		made.output_build.clear ( );
+	else if ( made.output_source == OUTPUT_SOURCE_LATHE )
+		made.log.clear ( );
+
+	if ( made.output_source == OUTPUT_SOURCE_IMPORTS ) {
+
+		made.output_imports.clear ( );
+		made.output_files.clear ( );
+
+		for ( int32_t& one : made.output_counts )
+			one = 0;
+
+	}
+
+	made.log_seen = 0;
+	made.output_seen = -1;
 
 }
 

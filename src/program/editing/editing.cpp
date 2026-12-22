@@ -715,6 +715,15 @@ void program::editing_settings_browse ( doing_state& state, workshop::shell& mad
 
 	}
 
+	if ( field == "cache" ) {
+
+		if ( shown && os::dialog_pick_folder ( shown, "Pick the folder the team shares", stock::text ( ), chosen ) )
+			workshop::shell_act ( made, stock::writer ( ).add ( "project_set field=cache value=" ).add ( workshop::actions_quoted ( stock::path_normalize ( chosen ) ) ).get ( ) );
+
+		return;
+
+	}
+
 	bool scene = field == "scene";
 	bool actions = field == "actions";
 	bool mixer = field == "mixer";

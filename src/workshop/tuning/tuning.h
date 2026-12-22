@@ -43,6 +43,8 @@ namespace workshop {
 
 	bool tuning_write ( action_context& at, const stock::text& place, const stock::list < content::folder_default >& values, stock::text& why );
 
+	bool tuning_activity ( action_context& at, const action_values& given, action_result& out );
+
 	bool tuning_list ( action_context& at, const action_values& given, action_result& out );
 
 	bool tuning_set ( action_context& at, const action_values& given, action_result& out );

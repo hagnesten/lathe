@@ -535,6 +535,10 @@ namespace workshop {
 		stock::list < stock::text > log;
 		int32_t log_seen = 0;
 		bool errors_hidden [ SHELL_PROBLEM_LEVELS ] = { false, false, false };
+		stock::list < stock::text > output_imports;
+		stock::list < stock::text > output_files;
+		int64_t output_noted = 0;
+		int32_t output_counts [ 4 ] = { };
 		int32_t output_source = 0;
 		int32_t output_seen = -1;
 		int32_t settings_page = 0;

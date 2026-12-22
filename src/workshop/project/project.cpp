@@ -14,7 +14,8 @@ const workshop::project_text workshop::project_texts [ PROJECT_TEXTS ] = {
 	{ "style", &project::style },
 	{ "strings", &project::strings },
 	{ "language", &project::language, false, project_filled },
-	{ "mixer", &project::mixer }
+	{ "mixer", &project::mixer },
+	{ "cache", &project::cache }
 };
 
 bool workshop::project_filled ( const stock::text& value ) {
@@ -52,6 +53,7 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 		stock::lines_end ( out );
 
 	}
+
 
 	stock::lines_word ( out, "window" );
 	stock::lines_integer ( out, made.width );
@@ -192,7 +194,7 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 	}
 
 	if ( !fine )
-		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings or mixer with a path, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, a physics layer, or simulation or network settings" ).take ( );
+		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer or cache with a path, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, a physics layer, or simulation or network settings" ).take ( );
 
 	return fine;
 

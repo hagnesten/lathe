@@ -42,6 +42,12 @@ namespace tests {
 
 	void cooking_does_the_work_once ( check& report );
 
+	void cooking_shares_what_was_made ( check& report );
+
+	void cooking_makes_the_same_bytes_twice ( check& report );
+
+	void cooking_activity_is_told ( check& report );
+
 	void cooking_packs_hold_what_was_made ( check& report );
 
 	void cooking_refuses_damaged_files ( check& report );

@@ -406,6 +406,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	views_settings_text ( made, "module row", "Code", "The folder of the game's C++ code", game.module, "module", true, wanted );
 	views_settings_text ( made, "actions row", "Controls", "The action file that maps keys and pads to actions", game.actions, "actions", true, wanted );
 	views_settings_text ( made, "mixer row", "Mixer", "The file with its buses, effects and moods", game.mixer, "mixer", true, wanted );
+	views_settings_text ( made, "cache row", "Shared cache", "A folder the team shares; what one PC makes from a file, no other has to", game.cache, "cache", true, wanted );
 	views_settings_text ( made, "width row", "Window width", "The shipped game's starting size, in pixels", stock::text ( width.get ( ) ), "width", false, wanted );
 	views_settings_text ( made, "height row", "Window height", "", stock::text ( height.get ( ) ), "height", false, wanted );
 	views_settings_row ( made, "compiler row", "Compiler", "clang, or Lathe's own C++ compiler" );

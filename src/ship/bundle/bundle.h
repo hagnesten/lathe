@@ -36,6 +36,7 @@ namespace ship {
 		stock::text sdk;
 		stock::text program;
 		stock::text content;
+		stock::text cache;
 		stock::text since;
 		int32_t width = 1280;
 		int32_t height = 720;

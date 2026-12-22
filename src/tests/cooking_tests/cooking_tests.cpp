@@ -3,6 +3,7 @@
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "content/cooking/cache/cache.h"
+#include "content/cooking/noting/noting.h"
 #include "content/packs/mounting/mounting.h"
 #include "content/packs/writing/writing.h"
 #include "content/settings/defaults/defaults.h"
@@ -15,6 +16,7 @@
 #include "sound/formats/pressed/pressed.h"
 #include "sound/formats/reading/reading.h"
 #include "sound/formats/wav/wav.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/numbers/random/random.h"
@@ -25,6 +27,7 @@
 #include "workshop/project/project.h"
 #include "workshop/shell/shell.h"
 #include "workshop/views/content/content.h"
+#include "workshop/views/output/output.h"
 
 tests::cooking_bench::~cooking_bench ( ) {
 
@@ -318,6 +321,142 @@ void tests::cooking_does_the_work_once ( check& report ) {
 
 }
 
+void tests::cooking_shares_what_was_made ( check& report ) {
+
+	cooking_bench ours;
+	cooking_bench theirs;
+	image::picture made;
+	stock::list < os::folder_entry > groups;
+	int32_t cooked = content::serving_now.cooked.load ( );
+	int32_t fetched = content::serving_now.fetched.load ( );
+
+	if ( !cooking_make ( ours, report ) || !cooking_make ( theirs, report ) )
+		return;
+
+	stock::text shared = stock::path_join ( ours.root, "team" );
+
+	cooking_set ( ours, "art/hero.png", "largest", "32" );
+	cooking_set ( theirs, "art/hero.png", "largest", "32" );
+	content::serving_share ( ours.game, shared );
+	content::serving_share ( theirs.game, shared );
+	report.expect ( cooking_picture ( ours, "art/hero.png", made ) && made.width == 32 && !os::file_exists ( shared ), "a shared folder that is not there changes nothing and is not made" );
+	os::folder_create ( shared );
+	content::serving_share ( ours.game, shared );
+	cooking_set ( ours, "art/hero.png", "edges", "yes" );
+	cooking_picture ( ours, "art/hero.png", made );
+	os::folder_list ( shared, groups );
+	report.expect ( groups.count ( ) == 1 && content::serving_now.cooked.load ( ) - cooked == 2, "what one PC makes goes to the shared folder" );
+	cooking_set ( theirs, "art/hero.png", "edges", "yes" );
+	report.expect ( cooking_picture ( theirs, "art/hero.png", made ) && made.width == 32 && content::serving_now.cooked.load ( ) - cooked == 2 && content::serving_now.fetched.load ( ) - fetched == 1, "and another takes it from there" );
+	os::folder_remove_tree ( shared );
+	report.expect ( cooking_picture ( theirs, "art/hero.png", made ) && made.width == 32 && content::serving_now.cooked.load ( ) - cooked == 2, "keeping a copy of its own" );
+
+	workshop::project game;
+	workshop::project again;
+	stock::lines_writer written;
+	stock::text why;
+
+	workshop::project_open ( ours.project_file, game, why );
+	game.cache = stock::text ( "//nas/team cache" );
+	workshop::project_write ( game, written );
+	report.expect ( workshop::project_read ( written.out.get ( ), written.out.size ( ), again, why ) && again.cache == game.cache && workshop::project_path ( again, again.cache ) == game.cache, "the project keeps the folder" );
+
+}
+
+void tests::cooking_makes_the_same_bytes_twice ( check& report ) {
+
+	stock::list < uint8_t > packs [ 2 ];
+	const char* names [ 3 ] = { "art/hero.png", "sounds/hum.wav", "art/twin.png" };
+
+	for ( int32_t round = 0; round < 2; round++ ) {
+
+		cooking_bench bench;
+		stock::list < content::billet_source > files;
+		content::billet_report wrote;
+		stock::text why;
+
+		if ( !cooking_make ( bench, report ) )
+			return;
+
+		os::file_copy ( stock::path_join ( bench.game, "art/hero.png" ), stock::path_join ( bench.game, "art/twin.png" ) );
+		cooking_set ( bench, "art/hero.png", "largest", "32" );
+		cooking_set ( bench, "art/hero.png", "edges", "yes" );
+		cooking_set ( bench, "art/twin.png", "green", "yes" );
+		cooking_set ( bench, "sounds/hum.wav", "channels", "one" );
+		cooking_set ( bench, "sounds/hum.wav", "level", "yes" );
+
+		for ( const char* name : names ) {
+
+			content::billet_source one;
+
+			one.path = stock::text ( name );
+			one.file = stock::path_join ( bench.game, one.path );
+			files.push ( one );
+
+		}
+
+		stock::text file = stock::path_join ( bench.root, "game.billet" );
+
+		report.expect ( content::billet_write ( file, files, nullptr, wrote, why ) && os::file_load ( file, packs [ round ] ) == os::file_error::NONE, why.get ( ) );
+
+	}
+
+	report.expect ( packs [ 0 ].count ( ) > 0 && packs [ 0 ].count ( ) == packs [ 1 ].count ( ) && stock::bytes_equal ( packs [ 0 ].data ( ), packs [ 1 ].data ( ), packs [ 0 ].count ( ) ), "the same files with the same settings give the same pack, byte for byte" );
+
+}
+
+void tests::cooking_activity_is_told ( check& report ) {
+
+	cooking_bench bench;
+	journal_bench scene;
+	workshop::project opened;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	stock::writer said;
+	image::picture picture;
+	stock::text why;
+	fonts::face font;
+
+	if ( !cooking_make ( bench, report ) || !report.expect ( workshop::project_open ( bench.project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	cooking_set ( bench, "art/hero.png", "largest", "32" );
+	cooking_picture ( bench, "art/hero.png", picture );
+	cooking_picture ( bench, "art/hero.png", picture );
+	journal_bench_start ( scene );
+	workshop::actions_builtin ( registry );
+	at.doc = &scene.doc;
+	at.game = &opened;
+
+	workshop::action_result done = workshop::actions_command ( registry, at, "import_activity" );
+
+	report.expect ( done.fine && done.message.starts ( "2 imports, " ) && done.value.starts ( "art/hero.png: made in " ) && done.value.find ( "\nart/hero.png: from the cache in " ) > 0, done.value.get ( ) );
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &scene.doc, registry, at, &font, true );
+	made.output_source = OUTPUT_SOURCE_IMPORTS;
+	workshop::shell_show ( made, workshop::dock_view::OUTPUT );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "art/hero.png: made in " ) && made.output_counts [ 0 ] >= 1 && made.output_counts [ 1 ] >= 1, "the Output view lists them, with counts" );
+
+	int32_t notes = shell_audit_notes ( made, 1920.0f, 1080.0f, said ) + shell_audit_notes ( made, 1100.0f, 700.0f, said );
+
+	report.same ( notes, 0, said.get ( ) );
+	shell_click ( made, gui::node_kind::BUTTON, "Clear all" );
+	report.expect ( made.output_imports.empty ( ) && made.output_counts [ 0 ] == 0, "and Clear all empties the list" );
+
+	for ( int32_t i = 0; i < NOTING_MOST + 5; i++ )
+		content::noting_add ( content::noted_file ( ) );
+
+	stock::list < content::noted_file > all;
+
+	content::noting_since ( 0, all );
+	report.same ( all.count ( ), NOTING_MOST, "the newest are kept" );
+
+}
+
 void tests::cooking_packs_hold_what_was_made ( check& report ) {
 
 	cooking_bench bench;
@@ -535,6 +674,10 @@ void tests::cooking_inspector_changes_a_picked_file ( check& report ) {
 
 	int32_t notes = shell_audit_notes ( made, 1920.0f, 1080.0f, said ) + shell_audit_notes ( made, 1100.0f, 700.0f, said );
 
+	for ( const gui::node& one : made.ui.nodes )
+		if ( one.words == "Show output from:" )
+			said.add ( " label " ).fixed ( one.x, 1 ).letter ( ' ' ).fixed ( one.width, 1 ).add ( " bar " ).fixed ( made.ui.nodes [ one.parent ].x, 1 ).letter ( ' ' ).fixed ( made.ui.nodes [ one.parent ].width, 1 );
+
 	report.same ( notes, 0, said.get ( ) );
 	shell_click ( made, gui::node_kind::BUTTON, "Back to the selection" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -548,6 +691,9 @@ void tests::cooking_tests ( suite& into ) {
 	into.add ( "cooking_shapes_pictures_by_their_settings", cooking_shapes_pictures_by_their_settings );
 	into.add ( "cooking_shapes_sounds_by_their_settings", cooking_shapes_sounds_by_their_settings );
 	into.add ( "cooking_does_the_work_once", cooking_does_the_work_once );
+	into.add ( "cooking_shares_what_was_made", cooking_shares_what_was_made );
+	into.add ( "cooking_makes_the_same_bytes_twice", cooking_makes_the_same_bytes_twice );
+	into.add ( "cooking_activity_is_told", cooking_activity_is_told );
 	into.add ( "cooking_packs_hold_what_was_made", cooking_packs_hold_what_was_made );
 	into.add ( "cooking_refuses_damaged_files", cooking_refuses_damaged_files );
 	into.add ( "cooking_actions_set_files_folders_and_presets", cooking_actions_set_files_folders_and_presets );

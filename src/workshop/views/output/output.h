@@ -5,11 +5,18 @@
 
 #define OUTPUT_SOURCE_BUILD 0
 #define OUTPUT_SOURCE_LATHE 1
-#define OUTPUT_CHOICE_WIDTH 160.0f
+#define OUTPUT_SOURCE_IMPORTS 2
+#define OUTPUT_CHOICE_WIDTH 120.0f
 
 namespace workshop {
 
 	void views_output ( shell& made );
+
+	const stock::list < stock::text >& views_output_lines ( const shell& made );
+
+	void views_output_imports ( shell& made );
+
+	void views_output_clear ( shell& made );
 
 	void views_output_add ( shell& made, const stock::text& line );
 

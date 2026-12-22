@@ -46,17 +46,22 @@ bool content::cache_load ( const stock::text& folder, const cache_key& key, stoc
 
 }
 
+void content::cache_ignore ( const stock::text& folder ) {
+
+	stock::text ignore = stock::path_join ( stock::path_parent ( folder ), ".gitignore" );
+
+	if ( !os::file_exists ( ignore ) )
+		os::file_replace ( ignore, CACHE_IGNORE, stock::length ( CACHE_IGNORE ), false );
+
+}
+
 bool content::cache_save ( const stock::text& folder, const cache_key& key, const stock::list < uint8_t >& bytes ) {
 
 	stock::text path = cache_path ( folder, key );
-	stock::text ignore = stock::path_join ( stock::path_parent ( folder ), ".gitignore" );
 	stock::list < uint8_t > held;
 
 	if ( !importing_folders ( stock::path_parent ( path ) ) )
 		return false;
-
-	if ( !os::file_exists ( ignore ) )
-		os::file_replace ( ignore, CACHE_IGNORE, stock::length ( CACHE_IGNORE ), false );
 
 	held.resize ( CACHE_HEAD );
 	stock::write_le64 ( held.data ( ), stock::hash_bytes ( bytes.data ( ), bytes.count ( ) ) );

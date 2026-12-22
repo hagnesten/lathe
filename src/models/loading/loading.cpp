@@ -4,9 +4,12 @@
 #include "models/gltf/gltf.h"
 #include "models/obj/obj.h"
 #include "models/stored/stored.h"
+#include "content/cooking/noting/noting.h"
 #include "content/cooking/serving/serving.h"
 #include "content/packs/mounting/mounting.h"
 #include "tools/profiler/marks/marks.h"
+#include "os/files/files/files.h"
+#include "os/time/clock/clock.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -22,6 +25,7 @@ bool models::model_load ( const stock::text& path, model& out, stock::text& why 
 
 	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
 	stock::list < content::settled_setting > settled;
+	int64_t started = os::clock_now ( );
 
 	if ( content::mounting_holds ( path ) ) {
 
@@ -35,8 +39,18 @@ bool models::model_load ( const stock::text& path, model& out, stock::text& why 
 	if ( !loading_parse ( path, out, why ) )
 		return false;
 
-	if ( content::serving_settled ( path, settled ) )
+	if ( content::serving_settled ( path, settled ) ) {
+
+		content::noted_file note;
+
 		fitting_apply ( out, fitting_of ( settled ) );
+		note.path = path;
+		note.kind = content::asset_kind::MODEL;
+		note.took = os::clock_now ( ) - started;
+		os::file_size ( path, note.from );
+		content::noting_add ( note );
+
+	}
 
 	return true;
 

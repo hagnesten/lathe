@@ -33,7 +33,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	content::serving_hold served;
 
-	served.open ( asked.content );
+	served.open ( asked.content, asked.cache );
 
 	if ( !manifest_file_name ( asked.name ) )
 		return ship_fail ( result, "a game's name must be a plain file name: ", asked.name );

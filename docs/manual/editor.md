@@ -631,7 +631,7 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Editor | Show stats over the Game view | `game_stats shown=on` |
 | Editor | Check code while typing ([above](#the-error-list-and-output)) | `code_checking checking=off` |
 | Editor | Code editor: automatic, Visual Studio or VS Code ([above](#code-in-visual-studio)) | `code_editor_use editor=vscode` |
-| Project | Name, scene, code folder, controls (action file), window width and height, players, compiler | `project_set field=width value=1920` |
+| Project | Name, scene, code folder, controls (action file), mixer, shared cache ([importing.md](importing.md#the-cache)), window width and height, players, compiler | `project_set field=width value=1920` |
 | Project | Pictures: how carefully they are [packed](materials.md#packed-pictures) | `project_set field=pictures value=best` |
 | Project | Tick rate, catch-up and speed of play ([simulation.md](simulation.md)) | `project_set field=tick_rate value=128` |
 
@@ -750,7 +750,7 @@ The code is also checked as it is typed, so mistakes show before a build (`src/c
 
 The Error List has a row for each problem: its mark, the message, the file and the line. The Errors, Warnings and Messages buttons show their counts and hide or show their rows, and the search field keeps the rows whose message or file holds the words. A click picks a row and a double click opens its file at its line.
 
-The Output view shows the output from Build or from Lathe, picked above it. Build has one block per build: when it started, each problem as `file(line,column): level: message`, and how it ended, with the time and the counts. A double click on a problem's line opens it. Lathe is everything the editor said, as in the Console. Clear all empties the one shown; Build keeps its newest 4000 lines.
+The Output view shows the output from Build, from Lathe or from Imports ([importing.md](importing.md#the-cache)), picked above it. Build has one block per build: when it started, each problem as `file(line,column): level: message`, and how it ended, with the time and the counts. A double click on a problem's line opens it. Lathe is everything the editor said, as in the Console. Clear all empties the one shown; Build keeps its newest 4000 lines.
 
 ### The Log
 

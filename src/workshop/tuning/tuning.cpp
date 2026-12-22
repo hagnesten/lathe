@@ -2,6 +2,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
 #include "workshop/querying/querying.h"
+#include "content/cooking/noting/noting.h"
 #include "workshop/revising/revising.h"
 #include "workshop/shelving/shelving.h"
 #include "content/intake/intake.h"
@@ -27,6 +28,16 @@ void workshop::tuning_register ( action_registry& registry ) {
 			.journaled = false,
 			.run = tuning_list,
 			.arguments = { files, kind }
+		},
+
+		{
+			.name = "import_activity",
+			.title = "Import activity",
+			.description = "Lists what imports did since the project opened, one file per line with whether it was made, taken from the cache or failed, how long that took and its size before and after. The newest 1024 are kept.",
+			.keywords = "import cache log time activity cook made slow asset",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = tuning_activity
 		},
 
 		{
@@ -460,5 +471,28 @@ void workshop::tuning_seek ( const action_context& at, tuning_state& state ) {
 			return;
 
 	}
+
+}
+
+bool workshop::tuning_activity ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::list < content::noted_file > all;
+	stock::writer lines;
+	stock::text root = browsing_root ( *at.game );
+	int64_t took = 0;
+
+	content::noting_since ( 0, all );
+
+	for ( const content::noted_file& one : all ) {
+
+		lines.add ( content::noting_line ( one, querying_relative ( root, one.path ) ) ).letter ( '\n' );
+		took += one.took;
+
+	}
+
+	out.value = lines.take ( );
+	out.message = stock::writer ( ).number ( all.count ( ) ).add ( all.count ( ) == 1 ? " import, " : " imports, " ).fixed ( static_cast < double > ( took ) / 1.0e6, 1 ).add ( " ms in all" ).take ( );
+
+	return true;
 
 }

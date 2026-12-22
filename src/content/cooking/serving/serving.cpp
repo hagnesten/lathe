@@ -1,8 +1,10 @@
 #include "content/cooking/serving/serving.h"
 #include "content/cooking/cache/cache.h"
+#include "content/cooking/noting/noting.h"
 #include "content/cooking/pictures/pictures.h"
 #include "content/cooking/sounds/sounds.h"
 #include "content/following/following.h"
+#include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -15,7 +17,7 @@ content::serving_hold::~serving_hold ( ) {
 
 }
 
-void content::serving_hold::open ( const stock::text& folder ) {
+void content::serving_hold::open ( const stock::text& folder, const stock::text& shared ) {
 
 	close ( );
 
@@ -36,11 +38,14 @@ void content::serving_hold::open ( const stock::text& folder ) {
 
 		one.users++;
 
+		if ( !shared.empty ( ) )
+			one.shared = shared;
+
 		return;
 
 	}
 
-	serving_now.list->push ( served_root { root, 1 } );
+	serving_now.list->push ( served_root { root, shared, 1 } );
 
 }
 
@@ -62,10 +67,25 @@ void content::serving_hold::close ( ) {
 
 	stock::destroy ( serving_now.list );
 	serving_now.list = nullptr;
+	noting_clear ( );
 
 }
 
-bool content::serving_root ( const stock::text& path, stock::text& out ) {
+void content::serving_share ( const stock::text& root, const stock::text& shared ) {
+
+	stock::text whole = stock::path_normalize ( root );
+
+	os::write_hold hold ( serving_now.lock );
+
+	serving_now.looked.store ( 0 );
+
+	for ( int32_t i = 0; serving_now.list && i < serving_now.list->count ( ); i++ )
+		if ( ( *serving_now.list ) [ i ].root == whole )
+			( *serving_now.list ) [ i ].shared = shared;
+
+}
+
+bool content::serving_found ( const stock::text& path, served_root& out ) {
 
 	os::read_hold hold ( serving_now.lock );
 
@@ -74,13 +94,50 @@ bool content::serving_root ( const stock::text& path, stock::text& out ) {
 		if ( !stock::path_holds ( ( *serving_now.list ) [ i ].root, path ) )
 			continue;
 
-		out = ( *serving_now.list ) [ i ].root;
+		out = ( *serving_now.list ) [ i ];
 
 		return true;
 
 	}
 
 	return false;
+
+}
+
+bool content::serving_root ( const stock::text& path, stock::text& out ) {
+
+	served_root found;
+
+	if ( !serving_found ( path, found ) )
+		return false;
+
+	out = found.root;
+
+	return true;
+
+}
+
+bool content::serving_there ( const stock::text& shared ) {
+
+	int64_t now = os::clock_now ( );
+
+	if ( shared.empty ( ) )
+		return false;
+
+	if ( serving_now.looked.load ( ) == 0 || now - serving_now.looked.load ( ) > SERVING_LOOK_AGAIN ) {
+
+		serving_now.away.store ( os::file_is_folder ( shared ) ? 0 : 1 );
+		serving_now.looked.store ( now );
+
+	}
+
+	return serving_now.away.load ( ) == 0;
+
+}
+
+bool content::serving_make ( const stock::list < uint8_t >& from, asset_kind kind, const stock::list < settled_setting >& settled, const sound_cut& cut, stock::list < uint8_t >& out ) {
+
+	return kind == asset_kind::PICTURE ? pictures_cook ( from.data ( ), from.count ( ), settled, out ) : sounds_cook ( from.data ( ), from.count ( ), settled, cut, out );
 
 }
 
@@ -131,7 +188,7 @@ os::file_error content::serving_load ( const stock::text& path, stock::list < ui
 	os::file_error loaded = os::file_load ( path, out );
 	asset_kind kind = kinds_of ( path );
 	stock::list < settled_setting > settled;
-	stock::text root;
+	served_root found;
 
 	if ( loaded != os::file_error::NONE || !serving_cooks ( kind ) || ( kind == asset_kind::PICTURE && !pictures_fit ( out.data ( ), out.count ( ) ) ) )
 		return loaded;
@@ -140,29 +197,50 @@ os::file_error content::serving_load ( const stock::text& path, stock::list < ui
 	stock::text words;
 	sound_cut cut;
 
-	if ( !serving_root ( whole, root ) || !serving_words ( root, whole, kind, settled, cut, words ) )
+	if ( !serving_found ( whole, found ) || !serving_words ( found.root, whole, kind, settled, cut, words ) )
 		return loaded;
 
-	stock::text folder = stock::path_join ( root, CACHE_FOLDER );
+	stock::text folder = stock::path_join ( found.root, CACHE_FOLDER );
 	cache_key key = cache_key_of ( out.data ( ), out.count ( ), kind, words );
 	stock::list < uint8_t > made;
+	noted_file note;
+	int64_t started = os::clock_now ( );
+	bool there = false;
 
-	if ( cache_load ( folder, key, made ) ) {
+	note.path = path;
+	note.kind = kind;
+	note.from = out.count ( );
+	note.how = noted_how::KEPT;
 
-		serving_now.reused.add ( 1 );
-		out = stock::move ( made );
+	if ( !cache_load ( folder, key, made ) ) {
 
-		return loaded;
+		there = serving_there ( found.shared );
+		note.how = there && cache_load ( found.shared, key, made ) ? noted_how::SHARED : serving_make ( out, kind, settled, cut, made ) ? noted_how::MADE : noted_how::FAILED;
 
 	}
 
-	bool fine = kind == asset_kind::PICTURE ? pictures_cook ( out.data ( ), out.count ( ), settled, made ) : sounds_cook ( out.data ( ), out.count ( ), settled, cut, made );
+	note.to = made.count ( );
+	note.took = os::clock_now ( ) - started;
+	noting_add ( note );
 
-	if ( !fine )
+	if ( note.how == noted_how::FAILED )
 		return loaded;
 
-	serving_now.cooked.add ( 1 );
-	cache_save ( folder, key, made );
+	if ( note.how == noted_how::KEPT )
+		serving_now.reused.add ( 1 );
+
+	if ( note.how == noted_how::SHARED )
+		serving_now.fetched.add ( 1 );
+
+	if ( note.how == noted_how::MADE )
+		serving_now.cooked.add ( 1 );
+
+	if ( note.how != noted_how::KEPT && cache_save ( folder, key, made ) )
+		cache_ignore ( folder );
+
+	if ( note.how == noted_how::MADE && there )
+		cache_save ( found.shared, key, made );
+
 	out = stock::move ( made );
 
 	return loaded;
