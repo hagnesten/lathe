@@ -27,6 +27,10 @@ namespace workshop {
 
 	bool figures_morph_set ( action_context& at, const action_values& given, action_result& out );
 
+	uint64_t figures_hold ( action_context& at, const action_values& given, const char* type, const char* title, action_result& out );
+
+	bool figures_tie_create ( action_context& at, const action_values& given, action_result& out );
+
 	bool figures_sway_create ( action_context& at, const action_values& given, action_result& out );
 
 	bool figures_ragdoll_create ( action_context& at, const action_values& given, action_result& out );

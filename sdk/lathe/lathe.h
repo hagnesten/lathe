@@ -1210,6 +1210,33 @@ namespace lathe {
 
 	};
 
+	enum tie_3d_kind : uint32_t {
+
+		TIE_3D_FOLLOW = 0,
+		TIE_3D_POINT = 1,
+		TIE_3D_TWIST = 2
+
+	};
+
+	struct tie_3d {
+
+		uint32_t kind = TIE_3D_FOLLOW;
+		int32_t order = 0;
+		text joint;
+		text source;
+		entity target;
+		vector3 offset;
+		vector3 turned;
+		vector3 across = { 1.0f, 1.0f, 1.0f };
+		float turn = 1.0f;
+		vector3 axis = { 0.0f, 0.0f, 1.0f };
+		vector3 up = { 0.0f, 1.0f, 0.0f };
+		float weight = 1.0f;
+		bool keep = true;
+		bool spare [ 3 ] = { };
+
+	};
+
 	struct sway_3d {
 
 		text joint;

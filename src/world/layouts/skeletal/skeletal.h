@@ -8,6 +8,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::ik_3d_kind > [ ] = { "two_bone", "aim", "look", "body", "hold" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::tie_3d_kind > [ ] = { "follow", "point", "twist" };
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::skeleton_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::skeleton_3d, pose ),
@@ -140,6 +143,26 @@ namespace world {
 		ROWS_FIELD ( lathe::feet_3d, pole, .tip = "The way the knees bend, in the character's space" ),
 		ROWS_FIELD ( lathe::feet_3d, hips, .tip = "Lowers the hips when a foot has to reach down" ),
 		ROWS_FIELD ( lathe::feet_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::tie_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::tie_3d, kind, .names = rows_names < lathe::tie_3d_kind > ( ), .tip = "Follow carries the joint along with its source, point turns it toward its source, twist passes on a share of its source's twist" ),
+		ROWS_FIELD ( lathe::tie_3d, order, .tip = "Lower orders are tied first" ),
+		ROWS_FIELD ( lathe::tie_3d, joint, .tip = "The joint that is tied, by its name in the model" ),
+		ROWS_FIELD ( lathe::tie_3d, source, .tip = "The joint it is tied to: this character's own, or the target's when that is another character" ),
+		ROWS_FIELD ( lathe::tie_3d, target, .tip = "The entity it is tied to; with none, the source is a joint of this character", .shown_for = 3 ),
+		ROWS_FIELD ( lathe::tie_3d, offset, .tip = "How far from the source, in the source's own directions and scale", .shown_for = 3 ),
+		ROWS_FIELD ( lathe::tie_3d, turned, .tip = "How far it is turned from where the tie would put it: yaw, pitch and roll in degrees", .shown_for = 3 ),
+		ROWS_FIELD ( lathe::tie_3d, across, .tip = "How much of the source's place it takes along the character's x, y and z; 0 leaves its own", .shown_for = 1 ),
+		ROWS_FIELD ( lathe::tie_3d, turn, .tip = "How much of the turn it takes; below 0 a twist goes the other way" ),
+		ROWS_FIELD ( lathe::tie_3d, axis, .tip = "The direction in the joint's space that points at the source, or that it twists about", .shown_for = 6 ),
+		ROWS_FIELD ( lathe::tie_3d, up, .tip = "The direction in the joint's space kept as upright as it can be; 0 0 0 leaves its roll alone", .shown_for = 2 ),
+		ROWS_FIELD ( lathe::tie_3d, weight, .least = 0.0, .most = 1.0, .tip = "How much of the tie is used" ),
+		ROWS_FIELD ( lathe::tie_3d, keep, .tip = "Keeps the place it has beside a joint of its own character in the rest pose; off puts it on the source", .shown_for = 1 ),
+		ROWS_FIELD ( lathe::tie_3d, spare, .spare = true )
 
 	};
 

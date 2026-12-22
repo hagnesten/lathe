@@ -236,6 +236,7 @@
 #include "tests/text_tests/text_tests.h"
 #include "tests/texture_files_tests/texture_files_tests.h"
 #include "tests/threads_tests/threads_tests.h"
+#include "tests/ties_tests/ties_tests.h"
 #include "tests/tiled_tests/tiled_tests.h"
 #include "tests/tiling_tests/tiling_tests.h"
 #include "tests/timing_tests/timing_tests.h"
@@ -500,6 +501,7 @@ void tests::areas_add ( suite& into ) {
 	text_tests ( into );
 	texture_files_tests ( into );
 	threads_tests ( into );
+	ties_tests ( into );
 	tiled_tests ( into );
 	tiling_tests ( into );
 	timing_tests ( into );

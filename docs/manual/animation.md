@@ -783,6 +783,36 @@ A `feet_3d` on a character stands its feet on the ground under them each tick, a
 
 Each foot casts a ray straight down in the character's space through the 3D physics world, past the character's own body. Where it hits, the ankle is to stand `height` above the hit; when either foot must go down, and `hips` is on, the root joint is lowered by the larger drop, and each leg is then bent by the two-bone solver so its ankle lands there, the foot keeping its angle. A foot whose ray hits nothing keeps its pose. On a step 0.1 up under the left foot and a hole 0.15 down under the right, the hips of a character standing at 0.95 go down to 0.8 and both ankles stand 0.06 over their ground.
 
+## Tying joints
+
+A `tie_3d` on an entity under a character ties one of its joints to another joint or to an entity, on each tick, after the goals and the feet and before anything sways. A character can have any number, and a later tie sees what the earlier ones did.
+
+| Kind | What the joint does |
+| --- | --- |
+| `follow` | goes along with its source: a holster with the hips, a second hand with a rifle, a rider's hips with a saddle |
+| `point` | turns so that `axis` points at its source: eyes at a ball, a turret at a car |
+| `twist` | takes a share of how far its source is twisted about `axis` from the rest pose: a forearm's twist joint takes half of the hand's, so the skin does not pinch at the wrist |
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `kind` | follow | what the tie does |
+| `order` | 0 | lower orders are tied first; equal orders go by stable id |
+| `joint` | empty | the joint that is tied |
+| `source` | empty | the joint it is tied to: this character's own, or the target's when that is another character |
+| `target` | none | the entity it is tied to; with a `source` as well, that joint of it. A twist uses none |
+| `offset` | 0, 0, 0 | how far from the source, in the source's own directions and scale |
+| `turned` | 0, 0, 0 | how far it is turned from where the tie would put it: yaw, pitch and roll in degrees |
+| `across` | 1, 1, 1 | for follow, how much of the source's place it takes along the character's x, y and z |
+| `turn` | 1 | how much of the turn it takes; below 0 a twist goes the other way, which leaves an upper arm's skin behind at the shoulder |
+| `axis` | 0, 0, 1 | for point and twist, a direction in the joint's space |
+| `up` | 0, 1, 0 | for point, the direction in the joint's space kept as upright as it can be; 0, 0, 0 leaves its roll alone |
+| `weight` | 1 | how much of the tie is used, 0 to 1 |
+| `keep` | on | for follow, keeps the place the joint has beside a joint of its own character in the rest pose; off puts it on the source |
+
+Ties are worked out by `order` over all characters together, so give a tie to another character's joint a higher order than the ties that move that joint. A tie whose joint, source or target is missing does nothing.
+
+`tie_create id=@N joint= source= target=@M kind=` adds one under a character, also as Component, Tied joint.
+
 ## Swaying hair, tails and cloth strips
 
 A `sway_3d` on an entity under a character makes a joint, and every joint below it, lag behind the character's movement, swing past and settle again, so hair, tails, straps and strips of cloth need no keys. A character can have any number.
@@ -904,6 +934,7 @@ These actions set a 3D character up; each runs from the Component menu, the cons
 | `character_value_set id=@N name= value=` | Starts a parameter of the character's machine at a value of its own, or at the machine's again without `value`. One step |
 | `ragdoll_create id=@N path= mass=` | Plans a ragdoll from the skeleton as above and writes it as a ragdoll file, beside the model as `hero.ragdoll` unless a path is given, then names it in the character's `ragdoll_3d.description`. Naming it is one step; the file stays |
 | `morph_set id=@N name= value=` | Sets a morph target's weight over the clips, or hands it back to them without `value`. One step |
+| `tie_create id=@N joint= source= target=@M kind=` | Adds an entity under the character with a `tie_3d` for the joint, `follow`, `point` or `twist`. One step |
 | `sway_create id=@N joint=` | Adds an entity under the character with a `sway_3d` for the joint. One step |
 | `machine_create path= id=@N from=` | Writes a state machine with one layer and a state for each of the character's clips, in rows of four, or one made from another machine with `from`, and points its `animator_3d` at it. Pointing at it is one step; the file stays |
 | `animation_edit_3d id=@N clip= state= time= playing=` | Shows the character's clips in the Animation view at a clip or a state of its machine's first layer, a time, playing or paused |

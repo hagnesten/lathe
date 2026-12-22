@@ -100,6 +100,9 @@
     <Filter Include="src\animation\skeletal\swaying">
       <UniqueIdentifier>{C4BB8E0C-F558-80D3-10EF-5E56475C67D5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\ties">
+      <UniqueIdentifier>{8F0BDDCC-87F3-7833-17DB-37D8D2624736}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\variants">
       <UniqueIdentifier>{5DA48341-2CE5-3246-7FBE-D4AF1C1110FA}</UniqueIdentifier>
     </Filter>
@@ -1864,6 +1867,9 @@
     <Filter Include="src\play\timing">
       <UniqueIdentifier>{42B30CCE-FD1B-B4C9-27BC-9FAC17F24C1C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\tying">
+      <UniqueIdentifier>{A8A306D1-3A98-5BD4-235B-D31CB08CD669}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\watching">
       <UniqueIdentifier>{D6C06E55-141B-33FE-1B44-B4AB9384E3F8}</UniqueIdentifier>
     </Filter>
@@ -3193,6 +3199,9 @@
     <Filter Include="src\tests\threads_tests">
       <UniqueIdentifier>{70726F11-B4D7-6AB9-58A3-30DBEA873448}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\ties_tests">
+      <UniqueIdentifier>{CDEEE8EC-3BC0-7C3D-6420-C166275C463C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\tiled_tests">
       <UniqueIdentifier>{B22B4751-E805-1A30-93A6-AB4C4C280DDC}</UniqueIdentifier>
     </Filter>
@@ -3902,6 +3911,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\swaying\swaying.cpp">
       <Filter>src\animation\skeletal\swaying</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\ties\ties.cpp">
+      <Filter>src\animation\skeletal\ties</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\variants\variants.cpp">
       <Filter>src\animation\skeletal\variants</Filter>
@@ -5355,6 +5367,9 @@
     <ClCompile Include="src\play\timing\timing.cpp">
       <Filter>src\play\timing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\tying\tying.cpp">
+      <Filter>src\play\tying</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\watching\watching.cpp">
       <Filter>src\play\watching</Filter>
     </ClCompile>
@@ -6555,6 +6570,9 @@
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp">
       <Filter>src\tests\threads_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\ties_tests\ties_tests.cpp">
+      <Filter>src\tests\ties_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp">
       <Filter>src\tests\tiled_tests</Filter>
     </ClCompile>
@@ -7198,6 +7216,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\swaying\swaying.h">
       <Filter>src\animation\skeletal\swaying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\ties\ties.h">
+      <Filter>src\animation\skeletal\ties</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\variants\variants.h">
       <Filter>src\animation\skeletal\variants</Filter>
@@ -8729,6 +8750,9 @@
     <ClInclude Include="src\play\timing\timing.h">
       <Filter>src\play\timing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\tying\tying.h">
+      <Filter>src\play\tying</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\watching\watching.h">
       <Filter>src\play\watching</Filter>
     </ClInclude>
@@ -9973,6 +9997,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\threads_tests\threads_tests.h">
       <Filter>src\tests\threads_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\ties_tests\ties_tests.h">
+      <Filter>src\tests\ties_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\tiled_tests\tiled_tests.h">
       <Filter>src\tests\tiled_tests</Filter>

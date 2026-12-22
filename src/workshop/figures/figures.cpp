@@ -8,6 +8,7 @@
 #include "animation/skeletal/poses/poses.h"
 #include "animation/skeletal/sampling/sampling.h"
 #include "animation/skeletal/ragdolls/ragdolls.h"
+#include "animation/skeletal/ties/ties.h"
 #include "animation/skeletal/machines/machines.h"
 #include "world/cells/cells.h"
 #include "world/store/store.h"
@@ -89,6 +90,22 @@ void workshop::figures_register ( action_registry& registry ) {
 			.arguments = {
 				character,
 				{ .name = "joint", .tip = "The topmost joint that sways; empty leaves it to pick in the inspector" }
+			}
+		},
+		{
+			.name = "tie_create",
+			.title = "Tie a joint",
+			.description = "Adds an entity under a character with a tie_3d, so a joint follows another joint or an entity, points at it, or passes on a share of a joint's twist. It is one step.",
+			.menu = "Component/Tied joint",
+			.keywords = "tie constraint follow attach parent copy point aim eyes twist forearm roll bone joint character",
+			.needs = editing,
+			.run = figures_tie_create,
+			.arguments = {
+				character,
+				{ .name = "joint", .tip = "The joint that is tied; empty leaves it to pick in the inspector" },
+				{ .name = "source", .tip = "The joint it is tied to, of this character or of the target; empty takes the target itself" },
+				{ .name = "target", .kind = argument_kind::ENTITY, .tip = "The entity it is tied to, as @id; left out, the source is this character's own joint" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What the tie does", .fallback = "follow", .choices = "follow point twist" }
 			}
 		},
 		{
@@ -496,7 +513,7 @@ bool workshop::figures_morph_set ( action_context& at, const action_values& give
 
 }
 
-bool workshop::figures_sway_create ( action_context& at, const action_values& given, action_result& out ) {
+uint64_t workshop::figures_hold ( action_context& at, const action_values& given, const char* type, const char* title, action_result& out ) {
 
 	uint64_t id = actions_id ( given.get ( "id" ) );
 	world::entity one = journal_entity ( *at.doc, id );
@@ -507,39 +524,115 @@ bool workshop::figures_sway_create ( action_context& at, const action_values& gi
 
 		out.message = stock::text ( "no animated character has that id; character_create makes one" );
 
-		return false;
+		return 0;
 
 	}
 
 	const animation::shelf_model* model = figures_model ( *at.doc->in, one, out );
 
 	if ( !model )
-		return false;
+		return 0;
 
 	if ( !named.empty ( ) && animation::skeletons_find ( model->bones, named.get ( ) ) < 0 ) {
 
 		out.message = stock::writer ( ).add ( "the model has no joint named " ).add ( named ).take ( );
 
-		return false;
+		return 0;
 
 	}
 
 	uint64_t made = journal_create ( *at.doc );
-	stock::text title = named.empty ( ) ? stock::text ( "Sway" ) : stock::writer ( ).add ( "Sway " ).add ( named ).take ( );
-	bool fine = made && journal_add ( *at.doc, made, "name" ) && journal_set ( *at.doc, made, "name.value", actions_quoted ( title ).get ( ) ) && journal_move ( *at.doc, made, id, 0 ) && journal_add ( *at.doc, made, "sway_3d" );
+	stock::text called = named.empty ( ) ? stock::text ( title ) : stock::writer ( ).add ( title ).letter ( ' ' ).add ( named ).take ( );
+	stock::text path = stock::writer ( ).add ( type ).add ( ".joint" ).take ( );
+	bool fine = made && journal_add ( *at.doc, made, "name" ) && journal_set ( *at.doc, made, "name.value", actions_quoted ( called ).get ( ) ) && journal_move ( *at.doc, made, id, 0 ) && journal_add ( *at.doc, made, type );
 
-	if ( !fine || ( !named.empty ( ) && !journal_set ( *at.doc, made, "sway_3d.joint", actions_quoted ( named ).get ( ) ) ) ) {
+	if ( !fine || ( !named.empty ( ) && !journal_set ( *at.doc, made, path.get ( ), actions_quoted ( named ).get ( ) ) ) ) {
 
 		out.message = at.doc->problem;
+
+		return 0;
+
+	}
+
+	out.value = stock::writer ( ).letter ( '@' ).natural ( made ).take ( );
+	out.message = stock::writer ( ).add ( "added " ).add ( called ).take ( );
+
+	return made;
+
+}
+
+bool workshop::figures_sway_create ( action_context& at, const action_values& given, action_result& out ) {
+
+	return figures_hold ( at, given, "sway_3d", "Sway", out ) != 0;
+
+}
+
+bool workshop::figures_tie_create ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* kinds [ ] = { "follow", "point", "twist" };
+	const char* source = given.get ( "source" );
+	const char* target = given.get ( "target" );
+	const char* kind = given.get ( "kind" );
+	stock::text named = stock::text ( source ? source : "" );
+	uint64_t to = target ? actions_id ( target ) : 0;
+	uint64_t character = actions_id ( given.get ( "id" ) );
+	uint32_t wanted = 0;
+
+	for ( uint32_t k = 0; kind && k < TIES_KINDS; k++ )
+		if ( stock::text ( kind ) == kinds [ k ] )
+			wanted = k;
+
+	if ( to && !journal_entity ( *at.doc, to ).valid ( ) ) {
+
+		out.message = stock::text ( "there is no entity with the target's id in the document" );
 
 		return false;
 
 	}
 
-	out.value = stock::writer ( ).letter ( '@' ).natural ( made ).take ( );
-	out.message = stock::writer ( ).add ( "added " ).add ( title ).take ( );
+	if ( to && wanted == TIES_TWIST ) {
 
-	return true;
+		out.message = stock::text ( "a twist is taken from a joint of the same character, so it has no target" );
+
+		return false;
+
+	}
+
+	if ( !named.empty ( ) ) {
+
+		world::entity holder = journal_entity ( *at.doc, to ? to : character );
+		const animation::shelf_model* model = figures_model ( *at.doc->in, holder, out );
+
+		if ( !model )
+			return false;
+
+		if ( animation::skeletons_find ( model->bones, named.get ( ) ) < 0 ) {
+
+			out.message = stock::writer ( ).add ( to ? "the target's model has no joint named " : "the model has no joint named " ).add ( named ).take ( );
+
+			return false;
+
+		}
+
+	}
+
+	uint64_t made = figures_hold ( at, given, "tie_3d", "Tie", out );
+
+	if ( !made )
+		return false;
+
+	bool fine = journal_set ( *at.doc, made, "tie_3d.kind", stock::writer ( ).natural ( wanted ).get ( ) );
+
+	if ( fine && !named.empty ( ) )
+		fine = journal_set ( *at.doc, made, "tie_3d.source", actions_quoted ( named ).get ( ) );
+
+	if ( fine && to )
+		fine = journal_set ( *at.doc, made, "tie_3d.target", stock::writer ( ).letter ( '@' ).natural ( to ).get ( ) );
+
+	if ( !fine )
+		out.message = at.doc->problem;
+
+	return fine;
 
 }
 

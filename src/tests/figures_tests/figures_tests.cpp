@@ -6,6 +6,7 @@
 #include "play/characters/characters.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "animation/skeletal/ragdolls/ragdolls.h"
+#include "world/cells/cells.h"
 #include "world/store/store.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -350,6 +351,17 @@ void tests::swaying_joints_are_added_under_a_character ( check& report ) {
 	}
 
 	report.expect ( figures_act ( made, "edit_undo" ).fine && journal_text ( made.bench ) == before, "and one undo takes it away" );
+	lost = figures_act ( made, stock::writer ( ).add ( "tie_create" ).add ( who ).add ( " joint=Head source=Tail" ).get ( ) );
+	report.expect ( !lost.fine && lost.message == "the model has no joint named Tail" && journal_text ( made.bench ) == before, "a tie to a joint the model does not have is refused and nothing is added" );
+	added = figures_act ( made, stock::writer ( ).add ( "tie_create" ).add ( who ).add ( " joint=Head kind=point target=@" ).natural ( made.hero ).get ( ) );
+	holder = world::scenes_find ( game, workshop::actions_id ( added.value.get ( ) ) );
+
+	lathe::tie_3d tie;
+
+	if ( report.expect ( added.fine && holder.valid ( ) && world::cells_read ( game, holder, game.types.tie_3d, tie ), added.message.get ( ) ) )
+		report.expect ( tie.kind == lathe::TIE_3D_POINT && stock::text ( world::cells_text ( game, tie.joint ) ) == "Head" && world::hierarchy_parent ( game, holder ) == world::scenes_find ( game, made.hero ), "tie_create adds a tie_3d that points the head" );
+
+	report.expect ( figures_act ( made, "edit_undo" ).fine && journal_text ( made.bench ) == before, "in one step" );
 	figures_bench_close ( made );
 
 }

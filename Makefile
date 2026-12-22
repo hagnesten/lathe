@@ -61,6 +61,7 @@ SOURCES = \
 	src/animation/skeletal/skeletons/skeletons.cpp \
 	src/animation/skeletal/spaces/spaces.cpp \
 	src/animation/skeletal/swaying/swaying.cpp \
+	src/animation/skeletal/ties/ties.cpp \
 	src/animation/skeletal/variants/variants.cpp \
 	src/animation/skins/skins.cpp \
 	src/animation/weights/weights.cpp \
@@ -571,6 +572,7 @@ SOURCES = \
 	src/play/taping/taping.cpp \
 	src/play/tiling/tiling.cpp \
 	src/play/timing/timing.cpp \
+	src/play/tying/tying.cpp \
 	src/play/watching/watching.cpp \
 	src/program/building/building.cpp \
 	src/program/capture/capture.cpp \
@@ -971,6 +973,7 @@ SOURCES = \
 	src/tests/text_tests/text_tests.cpp \
 	src/tests/texture_files_tests/texture_files_tests.cpp \
 	src/tests/threads_tests/threads_tests.cpp \
+	src/tests/ties_tests/ties_tests.cpp \
 	src/tests/tiled_tests/tiled_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/timing_tests/timing_tests.cpp \
@@ -1187,6 +1190,7 @@ HEADERS = \
 	src/animation/skeletal/skeletons/skeletons.h \
 	src/animation/skeletal/spaces/spaces.h \
 	src/animation/skeletal/swaying/swaying.h \
+	src/animation/skeletal/ties/ties.h \
 	src/animation/skeletal/variants/variants.h \
 	src/animation/skins/skins.h \
 	src/animation/weights/weights.h \
@@ -1711,6 +1715,7 @@ HEADERS = \
 	src/play/taping/taping.h \
 	src/play/tiling/tiling.h \
 	src/play/timing/timing.h \
+	src/play/tying/tying.h \
 	src/play/watching/watching.h \
 	src/program/building/building.h \
 	src/program/capture/capture.h \
@@ -2126,6 +2131,7 @@ HEADERS = \
 	src/tests/text_tests/text_tests.h \
 	src/tests/texture_files_tests/texture_files_tests.h \
 	src/tests/threads_tests/threads_tests.h \
+	src/tests/ties_tests/ties_tests.h \
 	src/tests/tiled_tests/tiled_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/timing_tests/timing_tests.h \
