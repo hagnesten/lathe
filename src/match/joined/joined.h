@@ -9,6 +9,14 @@
 
 namespace match {
 
+	struct join_wish {
+
+		os::net_address server;
+		stock::text password;
+		net::join_message asked;
+
+	};
+
 	struct joined {
 
 		play::play_state own;
@@ -33,7 +41,7 @@ namespace match {
 
 	};
 
-	bool joined_open ( joined& of, const match_game& game, const net::sim_settings& conditions, const os::net_address& server, net::wire_hub* hub, int64_t now, stock::text& why );
+	bool joined_open ( joined& of, const match_game& game, const net::sim_settings& conditions, const join_wish& wish, net::wire_hub* hub, int64_t now, stock::text& why );
 
 	void joined_update ( joined& of, int64_t now, const input::device_frame* held, int64_t ahead );
 

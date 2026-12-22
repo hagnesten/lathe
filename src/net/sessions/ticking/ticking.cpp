@@ -28,6 +28,9 @@ bool net::ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on,
 	if ( in.types.net_peer >= 0 )
 		carried.push ( in.types.net_peer );
 
+	if ( in.types.net_away >= 0 )
+		carried.push ( in.types.net_away );
+
 	if ( in.types.guess_answer >= 0 )
 		carried.push ( in.types.guess_answer );
 
@@ -78,17 +81,18 @@ void net::ticking_network ( world::world& in, const network_facts& facts ) {
 	stock::bytes_copy ( cell + 32, &facts.guesses, 4 );
 	stock::bytes_copy ( cell + 36, &facts.wrong_guesses, 4 );
 	cell [ 40 ] = facts.joining ? 1 : 0;
+	cell [ 41 ] = facts.watching ? 1 : 0;
 	stock::bytes_copy ( cell + 44, &facts.ended, 4 );
 
 }
 
-void net::ticking_peer ( world::world& in, int32_t slot, bool joined ) {
+void net::ticking_tell ( world::world& in, int32_t type, int32_t slot, bool value ) {
 
-	if ( in.types.net_peer < 0 )
+	if ( type < 0 )
 		return;
 
-	uint32_t facts [ 2 ] = { static_cast < uint32_t > ( slot ), joined ? 1u : 0u };
+	uint32_t facts [ 2 ] = { static_cast < uint32_t > ( slot ), value ? 1u : 0u };
 
-	world::events_post ( in, in.types.net_peer, facts, 8 );
+	world::events_post ( in, type, facts, 8 );
 
 }

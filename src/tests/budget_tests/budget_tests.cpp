@@ -54,7 +54,7 @@ void tests::budget_match ( check& report, int32_t rate, double byte_budget ) {
 
 	}
 
-	serving.link.links_most = BUDGET_CLIENTS;
+	serving.players = BUDGET_CLIENTS;
 	serving.link.seed = 77;
 	serving.relevance = 50.0f;
 
@@ -90,7 +90,7 @@ void tests::budget_match ( check& report, int32_t rate, double byte_budget ) {
 
 		for ( int32_t slot = 0; slot < BUDGET_CLIENTS; slot++ ) {
 
-			if ( !made [ slot ] && server->seats [ slot ].active ) {
+			if ( !made [ slot ] && server->seats [ slot ].state == net::seat_state::TAKEN ) {
 
 				world::entity avatar = sessions_avatar ( served->in, slot );
 				const double place [ 3 ] = { ( slot % 8 ) * 4.0 - 16.0, 0.0, ( slot / 8 ) * 4.0 - 16.0 };

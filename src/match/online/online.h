@@ -15,6 +15,7 @@ namespace match {
 		bool asked = false;
 		lathe::online_act act = lathe::online_act::LEAVE;
 		stock::text address;
+		stock::text password;
 		int32_t port = LATHE_ONLINE_PORT;
 		bool only_here = false;
 
@@ -28,6 +29,9 @@ namespace match {
 		void ( *dress ) ( void* given, play::play_state& play ) = nullptr;
 		hosted* served = nullptr;
 		joined* player = nullptr;
+		joined* before = nullptr;
+		join_wish door;
+		int64_t give_up = 0;
 		bool playing = false;
 		lathe::network_end ended = lathe::NETWORK_END_NONE;
 		stock::text problem;
@@ -49,7 +53,11 @@ namespace match {
 
 	bool online_host ( online& of, const os::net_address& at, int64_t now );
 
-	bool online_join ( online& of, const os::net_address& server, int64_t now );
+	bool online_join ( online& of, const join_wish& wish, int64_t now );
+
+	bool online_connect ( online& of, int64_t now );
+
+	bool online_return ( online& of, lathe::network_end why, int64_t now );
 
 	void online_leave ( online& of, lathe::network_end why, int64_t now );
 
@@ -62,6 +70,8 @@ namespace match {
 	void online_tell ( online& of );
 
 	play::play_state& online_shown ( online& of );
+
+	int64_t online_unread ( const online& of, int64_t now );
 
 	bool online_view_begin ( online& of, const input::device_frame& held, int64_t now );
 

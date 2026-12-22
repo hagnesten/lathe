@@ -121,7 +121,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 		}
 
-		if ( !match::joined_open ( *guest, game, conditions, match::hosted_door ( *of.served ), of.hub, of.now, why ) ) {
+		if ( !match::joined_open ( *guest, game, conditions, { match::hosted_door ( *of.served ) }, of.hub, of.now, why ) ) {
 
 			networking_end ( of );
 

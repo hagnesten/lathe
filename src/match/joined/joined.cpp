@@ -9,7 +9,7 @@ match::joined::~joined ( ) {
 
 }
 
-bool match::joined_open ( joined& of, const match_game& game, const net::sim_settings& conditions, const os::net_address& server, net::wire_hub* hub, int64_t now, stock::text& why ) {
+bool match::joined_open ( joined& of, const match_game& game, const net::sim_settings& conditions, const join_wish& wish, net::wire_hub* hub, int64_t now, stock::text& why ) {
 
 	net::client_settings joining;
 
@@ -20,6 +20,8 @@ bool match::joined_open ( joined& of, const match_game& game, const net::sim_set
 	net::rules_join ( game.rules, joining );
 	joining.simulate = hosted_simulated ( conditions );
 	joining.conditions = conditions;
+	joining.password = wish.password;
+	joining.join = wish.asked;
 
 	if ( !play::play_open ( *of.play, game.world.data ( ), game.world.count ( ), game.modules, true ) ) {
 
@@ -29,7 +31,7 @@ bool match::joined_open ( joined& of, const match_game& game, const net::sim_set
 
 	}
 
-	if ( !net::client_side_open ( of.session, *of.play->in, of.play->plan, joining, server, hub, now, why ) ) {
+	if ( !net::client_side_open ( of.session, *of.play->in, of.play->plan, joining, wish.server, hub, now, why ) ) {
 
 		play::play_stop ( *of.play );
 

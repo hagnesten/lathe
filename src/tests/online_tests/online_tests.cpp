@@ -85,6 +85,32 @@ uint32_t tests::online_bench::ended ( ) {
 
 }
 
+void tests::online_bench::ask ( lathe::online_act act, const stock::text& address, const char* password ) {
+
+	lathe::online_request asking;
+
+	asking.act = act;
+	asking.address = address.get ( );
+	asking.password = password;
+	asking.port = 0;
+	asking.only_here = true;
+	match::online_hear ( &game, asking );
+
+}
+
+void tests::online_bench::host ( online_bench* const* benches, int32_t count, int64_t& now, const char* password ) {
+
+	ask ( lathe::online_act::HOST, stock::text ( ), password );
+	online_steps ( benches, count, now, 50 );
+
+}
+
+stock::text tests::online_bench::door ( ) const {
+
+	return game.served ? os::address_print ( match::hosted_door ( *game.served ) ) : stock::text ( );
+
+}
+
 void tests::online_steps ( online_bench* const* benches, int32_t count, int64_t& now, int32_t frames ) {
 
 	for ( int32_t i = 0; i < frames; i++, now += ONLINE_TEST_FRAME )
@@ -203,9 +229,213 @@ void tests::joining_what_is_not_there_says_why ( check& report ) {
 
 }
 
+void tests::a_lost_player_comes_back_to_its_seat ( check& report ) {
+
+	online_bench host;
+	online_bench guest;
+	online_bench* both [ 2 ] = { &host, &guest };
+	online_bench* alone = &host;
+	int64_t now = 1000000000ll;
+
+	if ( !host.open ( report ) || !guest.open ( report ) )
+		return;
+
+	host.host ( both, 2, now, nullptr );
+	guest.ask ( lathe::online_act::JOIN, host.door ( ), nullptr );
+	online_steps ( both, 2, now, 250 );
+
+	if ( !report.expect ( host.game.playing && guest.game.playing, "both are in" ) )
+		return;
+
+	const net::server_side& server = host.game.served->server;
+	int32_t slot = guest.game.player->session.slot;
+
+	online_steps ( &alone, 1, now, 1500 );
+	report.expect ( server.seats [ slot ].state == net::seat_state::AWAY && online_avatars ( *host.game.served->play.in ) == 2, "six seconds of silence empty the guest's seat, and its body stays" );
+	report.same ( net::server_side_clients ( server ), 1, "one player is counted" );
+
+	bool joining = false;
+
+	for ( int32_t i = 0; i < 4000 && server.seats [ slot ].state == net::seat_state::AWAY; i++ ) {
+
+		online_steps ( both, 2, now, 1 );
+
+		if ( guest.game.before )
+			joining = world::resource_read ( *guest.game.before->play->in, guest.game.before->play->in->types.network ) [ __builtin_offsetof ( lathe::network, joining ) ] != 0;
+
+	}
+
+	online_steps ( both, 2, now, 250 );
+	report.expect ( joining, "while the guest finds its way back it is shown the game as it last was, and told that it is joining" );
+
+	if ( !report.expect ( guest.game.playing && !guest.game.before && !guest.alone.in, guest.game.problem.empty ( ) ? "the guest is back without asking" : guest.game.problem.get ( ) ) )
+		return;
+
+	report.expect ( guest.game.player->session.slot == slot && online_avatars ( *guest.game.player->play->in ) == 2 && net::client_side_owned ( guest.game.player->session ).valid ( ), "in the same seat, with the same body" );
+	host.game.served->server.settings.held = 2000000000ll;
+	online_steps ( &alone, 1, now, 2000 );
+	report.expect ( server.seats [ slot ].state == net::seat_state::FREE, "a seat nobody comes back to is given up when its time is over" );
+
+}
+
+void tests::a_password_and_a_full_server_turn_people_away ( check& report ) {
+
+	online_bench host;
+	online_bench guest;
+	online_bench late;
+	online_bench* all [ 3 ] = { &host, &guest, &late };
+	int64_t now = 1000000000ll;
+
+	if ( !host.open ( report ) || !guest.open ( report ) || !late.open ( report ) )
+		return;
+
+	host.game.game.rules.players = 2.0;
+	host.host ( all, 3, now, "open sesame" );
+
+	if ( !report.expect ( host.game.playing, "the host joins its own server with the password it gave" ) )
+		return;
+
+	guest.ask ( lathe::online_act::JOIN, host.door ( ), "open says me" );
+	online_steps ( all, 3, now, 200 );
+	report.expect ( guest.game.player && !guest.game.player->session.welcomed, "a wrong password is not answered at once" );
+	online_steps ( all, 3, now, 100 );
+	report.expect ( !guest.game.player && guest.ended ( ) == lathe::NETWORK_END_PASSWORD && net::server_side_clients ( host.game.served->server ) == 1, "but a second later, with the reason" );
+	guest.ask ( lathe::online_act::JOIN, host.door ( ), "open sesame" );
+	online_steps ( all, 3, now, 100 );
+	report.expect ( guest.game.playing, "the right one lets the guest in" );
+	late.ask ( lathe::online_act::JOIN, host.door ( ), "open sesame" );
+	online_steps ( all, 3, now, 100 );
+	report.expect ( !late.game.player && late.ended ( ) == lathe::NETWORK_END_FULL, "a third is told that a server for two is full" );
+
+}
+
+void tests::watchers_see_the_game_without_playing ( check& report ) {
+
+	online_bench host;
+	online_bench guest;
+	online_bench* both [ 2 ] = { &host, &guest };
+	int64_t now = 1000000000ll;
+
+	if ( !host.open ( report ) || !guest.open ( report ) )
+		return;
+
+	host.game.game.rules.players = 1.0;
+	host.game.game.rules.watchers = 1.0;
+	host.host ( both, 2, now, nullptr );
+	guest.ask ( lathe::online_act::WATCH, host.door ( ), nullptr );
+	online_steps ( both, 2, now, 250 );
+
+	if ( !report.expect ( guest.game.playing, guest.game.problem.empty ( ) ? "a watcher gets in though every player's place is taken" : guest.game.problem.get ( ) ) )
+		return;
+
+	lathe::network told;
+	const world::world& seen = *guest.game.player->play->in;
+
+	stock::bytes_copy ( &told, world::resource_read ( seen, seen.types.network ), sizeof ( told ) );
+	report.expect ( told.watching && told.slot == -1 && told.role == lathe::NETWORK_CLIENT, "and is told that it watches and has no slot" );
+	report.expect ( online_avatars ( *guest.game.player->play->in ) == 1 && online_avatars ( *host.game.served->play.in ) == 1 && net::server_side_clients ( host.game.served->server ) == 1, "the one player is all there is to see, and the game hears of nobody else" );
+
+}
+
+void tests::seating_answers_no_damaged_message ( check& report ) {
+
+	const uint8_t wanted [ SHA256_SIZE ] = {
+		0x15, 0xDC, 0x22, 0xB7, 0x2F, 0x88, 0x10, 0xF6, 0xE2, 0x25, 0x85, 0x14, 0x29, 0x31, 0x8D, 0xB8,
+		0xBE, 0xA8, 0xB7, 0x8B, 0x66, 0x37, 0x87, 0x1D, 0x26, 0xBA, 0x09, 0x5C, 0xEF, 0x22, 0x66, 0x4D
+	};
+	net::handshake_script said;
+	net::join_message given;
+	stock::pack_writer out;
+
+	for ( int32_t i = 0; i < PACKETS_KEY_BYTES; i++ ) {
+
+		said.client [ i ] = 1;
+		said.server [ i ] = 2;
+		said.fresh [ i ] = 3;
+
+	}
+
+	net::seating_proof ( stock::text ( "open sesame" ), said, given.proof );
+	report.expect ( stock::bytes_equal ( given.proof, wanted, SHA256_SIZE ), "the proof is HMAC-SHA256 with the password over the label and the connection's three keys" );
+	given.returning = true;
+	net::seating_write ( given, out );
+
+	int32_t taken = 0;
+
+	for ( int32_t size = 0; size < out.bytes.count ( ); size++ ) {
+
+		stock::pack_reader reader ( out.bytes.data ( ), size );
+		net::join_message read;
+
+		taken += net::seating_read ( reader, read ) ? 1 : 0;
+
+	}
+
+	report.same ( taken, 0, "a message cut short anywhere is refused" );
+
+	stock::pack_reader reader ( out.bytes.data ( ), out.bytes.count ( ) );
+	net::join_message read;
+
+	report.expect ( net::seating_read ( reader, read ) && read.returning && !read.watching && stock::bytes_equal ( read.proof, wanted, SHA256_SIZE ), "and a whole one reads back" );
+
+	sessions_world served;
+	net::server_side server;
+	net::server_settings serving;
+	net::wire_hub hub;
+	net::endpoint rude;
+	stock::text why;
+
+	sessions_prepare ( served, true );
+	serving.players = 1;
+
+	if ( !report.expect ( net::server_side_open ( server, served.in, served.plan, serving, nullptr, &hub, why ), why.get ( ) ) )
+		return;
+
+	int64_t now = 1000000000ll;
+	int32_t ended = 0;
+
+	for ( int32_t round = 0; round < 32; round++ ) {
+
+		uint8_t bytes [ 3 ] = { static_cast < uint8_t > ( round ), 0xFF, 0xFF };
+
+		net::endpoint_open_hub ( rude, net::link_settings ( ), hub, why );
+		net::endpoint_connect ( rude, net::endpoint_address ( server.link ), now, why );
+
+		for ( int32_t t = 0; t < 40 && rude.links [ 0 ].state != net::link_state::ENDED; t++, now += 10000000ll ) {
+
+			net::endpoint_send ( rude, 0, net::channel::RELIABLE, bytes, 3 );
+			net::endpoint_update ( rude, now );
+			net::server_side_tick ( server, now );
+
+		}
+
+		ended += rude.links [ 0 ].ended == net::link_end::DISCONNECTED ? 1 : 0;
+
+	}
+
+	report.same ( ended, 32, "a connection whose first message is anything but a whole request to join is closed" );
+	report.same ( net::server_side_clients ( server ), 0, "without a seat" );
+	net::endpoint_open_hub ( rude, net::link_settings ( ), hub, why );
+	net::endpoint_connect ( rude, net::endpoint_address ( server.link ), now, why );
+
+	for ( int32_t t = 0; t < 600 && rude.links [ 0 ].state != net::link_state::ENDED; t++, now += 10000000ll ) {
+
+		net::endpoint_update ( rude, now );
+		net::server_side_tick ( server, now );
+
+	}
+
+	report.expect ( rude.links [ 0 ].ended == net::link_end::DISCONNECTED, "and one that says nothing is closed after five seconds" );
+
+}
+
 void tests::online_tests ( suite& into ) {
 
 	into.add ( "a_player_hosts_another_joins_and_both_come_back", a_player_hosts_another_joins_and_both_come_back );
 	into.add ( "joining_what_is_not_there_says_why", joining_what_is_not_there_says_why );
+	into.add ( "a_lost_player_comes_back_to_its_seat", a_lost_player_comes_back_to_its_seat );
+	into.add ( "a_password_and_a_full_server_turn_people_away", a_password_and_a_full_server_turn_people_away );
+	into.add ( "watchers_see_the_game_without_playing", watchers_see_the_game_without_playing );
+	into.add ( "seating_answers_no_damaged_message", seating_answers_no_damaged_message );
 
 }

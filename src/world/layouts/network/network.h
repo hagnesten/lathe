@@ -44,6 +44,7 @@ namespace world {
 		ROWS_FIELD ( lathe::network, guesses ),
 		ROWS_FIELD ( lathe::network, wrong_guesses ),
 		ROWS_FIELD ( lathe::network, joining ),
+		ROWS_FIELD ( lathe::network, watching ),
 		ROWS_FIELD ( lathe::network, spare, .spare = true ),
 		ROWS_FIELD ( lathe::network, ended )
 
@@ -80,6 +81,15 @@ namespace world {
 
 		ROWS_FIELD ( lathe::net_wall, size, .tip = "The box that blocks sight; 0 uses its collider_3d" ),
 		ROWS_FIELD ( lathe::net_wall, center, .tip = "The middle of that box, in the entity's own space" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::net_away > [ ] = {
+
+		ROWS_FIELD ( lathe::net_away, slot ),
+		ROWS_FIELD ( lathe::net_away, away ),
+		ROWS_FIELD ( lathe::net_away, spare, .spare = true )
 
 	};
 

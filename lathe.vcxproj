@@ -350,6 +350,7 @@
     <ClCompile Include="src\net\replication\states\states.cpp" />
     <ClCompile Include="src\net\sessions\client_side\client_side.cpp" />
     <ClCompile Include="src\net\sessions\rules\rules.cpp" />
+    <ClCompile Include="src\net\sessions\seating\seating.cpp" />
     <ClCompile Include="src\net\sessions\server_side\server_side.cpp" />
     <ClCompile Include="src\net\sessions\ticking\ticking.cpp" />
     <ClCompile Include="src\net\simulation\simulator\simulator.cpp" />
@@ -1314,6 +1315,7 @@
     <ClInclude Include="src\net\replication\states\states.h" />
     <ClInclude Include="src\net\sessions\client_side\client_side.h" />
     <ClInclude Include="src\net\sessions\rules\rules.h" />
+    <ClInclude Include="src\net\sessions\seating\seating.h" />
     <ClInclude Include="src\net\sessions\server_side\server_side.h" />
     <ClInclude Include="src\net\sessions\ticking\ticking.h" />
     <ClInclude Include="src\net\simulation\simulator\simulator.h" />

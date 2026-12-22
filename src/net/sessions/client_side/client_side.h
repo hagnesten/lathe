@@ -8,6 +8,7 @@
 #include "world/snapshots/snapshots.h"
 #include "jobs/pool/pool.h"
 #include "net/transport/endpoint/endpoint.h"
+#include "net/sessions/seating/seating.h"
 #include "net/replication/mirror/mirror.h"
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
@@ -33,6 +34,8 @@ namespace net {
 		float snap = 1.0f;
 		double settle = 0.05;
 		double close = 0.002;
+		stock::text password;
+		join_message join;
 
 	};
 
@@ -73,6 +76,8 @@ namespace net {
 		bool refused = false;
 		link_end ended = link_end::NONE;
 		int32_t slot = -1;
+		bool watching = false;
+		uint8_t ticket [ SEATING_TICKET_BYTES ] = { };
 		double step = 0.0;
 		int32_t snapshot_every = 1;
 		input::moment_rules moments;

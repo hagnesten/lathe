@@ -88,15 +88,17 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 bool program::running_online ( ship::player_state& state, const stock::list < stock::text >& arguments, stock::text& why ) {
 
 	match::online_wish& wish = state.online.wish;
-	const char* server = option_value ( arguments, "--join" );
+	const char* watched = option_value ( arguments, "--watch" );
+	const char* server = watched ? watched : option_value ( arguments, "--join" );
 	os::net_address at;
 
 	if ( !dedicated_address ( arguments, at, why ) )
 		return false;
 
 	wish.asked = server != nullptr || option_given ( arguments, "--host" );
-	wish.act = server ? lathe::online_act::JOIN : lathe::online_act::HOST;
+	wish.act = watched ? lathe::online_act::WATCH : server ? lathe::online_act::JOIN : lathe::online_act::HOST;
 	wish.address = stock::text ( server ? server : "" );
+	wish.password = stock::text ( option_value ( arguments, "--password" ) );
 	wish.port = at.port;
 	wish.only_here = !os::address_is_every ( at );
 
@@ -278,7 +280,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 		match::online_update ( state.online, now, &held );
 
 		if ( state.online.playing )
-			input::stamps_prune ( held.changes, state.online.player->session.sampled_to );
+			input::stamps_prune ( held.changes, match::online_unread ( state.online, now ) );
 		else
 			play::play_blend ( state.play, frames > 0 ? interval : waiting, interval );
 

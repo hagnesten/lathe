@@ -203,6 +203,8 @@ The Settings view's project page has them under Network, `project_set field=... 
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `server_players` | 16 | the most players a server takes, 1 to 1024 |
+| `server_watchers` | 0 | the most people it lets [watch](#hosting-and-joining-from-the-game) besides its players, 0 to 1024 |
+| `seat_held` | 60 | seconds the slot of a player whose [connection was lost](#losing-the-connection) is kept, 0 to 3600 |
 | `snapshot_every` | 1 | ticks between the snapshots each client is sent, 1 to 64. More saves bandwidth and draws others later |
 | `drawn_behind` | 2 | how many snapshots behind the newest the other players are drawn, 0 to 16. Fewer shows them sooner; a late or lost packet then shows as a stop |
 | `rewind_most` | 300 | how many milliseconds back a shot can put others, 0 to 1000. A shooter needs the round trip plus the time others are drawn behind; past this, shots miss moving targets. A lower cap favors the players shot at, who are hit less often after reaching cover; 0 never puts anyone back |
@@ -214,7 +216,7 @@ The Settings view's project page has them under Network, `project_set field=... 
 A dedicated server runs a project's game with no window:
 
 ```
-lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--ticks n] [--scene file]
+lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--ticks n] [--scene file]
 ```
 
 It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players and the size of its last snapshot.
@@ -241,8 +243,9 @@ void game::party ( lathe::ui out, lathe::online party, const lathe::network& net
 
 | Call | Does |
 | --- | --- |
-| `host ( port, only_here )` | Starts a server in this program and joins it as its first player. The port is 27015 unless given, and 0 takes a free one. `only_here` listens on `127.0.0.1` alone; without it the system's firewall may ask whether to allow the game |
-| `join ( address )` | Joins a server at an IPv4 or IPv6 address, with `:port` when it is not 27015. Host names are not looked up |
+| `host ( port, only_here, password )` | Starts a server in this program and joins it as its first player. The port is 27015 unless given, and 0 takes a free one. `only_here` listens on `127.0.0.1` alone; without it the system's firewall may ask whether to allow the game |
+| `join ( address, password )` | Joins a server at an IPv4 or IPv6 address, with `:port` when it is not 27015. Host names are not looked up |
+| `watch ( address, password )` | Joins as a watcher: it is sent the whole game, has no slot and plays no part. The project's `server_watchers` is how many a server takes |
 | `leave ( )` | Leaves the game. Whoever hosts it ends it for everyone |
 
 The game that asked goes on running while `network.joining` is set, so a menu stays alive. When the first snapshot has arrived, a world of the online game takes its place, made from the same scene and code. When the online game ends for any reason, the scene starts again offline, and `network.ended` says why:
@@ -254,9 +257,20 @@ The game that asked goes on running while `network.joining` is set, so a menu st
 | `NETWORK_END_CLOSED` | was closed by its server |
 | `NETWORK_END_LOST` | was not answered, or stopped being |
 | `NETWORK_END_FULL` | had no place left |
+| `NETWORK_END_PASSWORD` | has another password |
 | `NETWORK_END_VERSION` | has other types or another version than this one |
 | `NETWORK_END_STRANGER` | was not the server it was expected to be |
 | `NETWORK_END_FAILED` | could not start: a bad address or port, or one in use. The console has the reason |
+
+### Losing the connection
+
+When a player's connection is lost rather than left, the server keeps their slot for `seat_held` seconds. It sends the event `lathe::net_away` with `away` set, gives their entity an input with nothing pressed, and leaves the rest to the game: a round-based shooter may let the body stand, another may hand it to a bot. Their own game shows the last thing it had with `network.joining` set, and tries again until it is back or the time is over. Back in time, they get the same slot, and `net_away` comes with `away` clear. After that time, or when a player leaves on purpose, the slot is free and `net_peer` says so.
+
+A slot is kept by a random number of 16 bytes the server gives each player when they join. It is lost with the program, so a player who restarts the game joins as a new one.
+
+### Passwords
+
+A server with a password lets in only those who prove they know it. The password itself is never sent: the proof is an HMAC-SHA256 of the keys of this one connection, so it is of no use on another. A wrong one is answered after a second, which slows down guessing. Someone who runs a false server can still try words against a proof that was sent to them, so do not use a password that is used elsewhere.
 
 The host's own player joins through `127.0.0.1` with its own world, so its game is predicted and drawn as a visitor's is and its shots are checked like anyone's. In the editor these calls only say so in the status line; choose how many players to play with beside Play instead. The code is in `src/match`.
 

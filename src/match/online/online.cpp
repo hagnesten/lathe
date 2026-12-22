@@ -2,7 +2,9 @@
 #include "net/sessions/ticking/ticking.h"
 #include "play/answering/answering.h"
 #include "os/time/clock/clock.h"
+#include "world/resources/resources.h"
 #include "stock/memory/allocator/allocator.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
 match::online::~online ( ) {
@@ -25,6 +27,7 @@ void match::online_hear ( void* given, const lathe::online_request& one ) {
 	wish.asked = true;
 	wish.act = one.act;
 	wish.address = stock::text ( one.address ? one.address : "" );
+	wish.password = stock::text ( one.password ? one.password : "" );
 	wish.port = one.port;
 	wish.only_here = one.only_here;
 
@@ -32,11 +35,20 @@ void match::online_hear ( void* given, const lathe::online_request& one ) {
 
 bool match::online_host ( online& of, const os::net_address& at, int64_t now ) {
 
+	join_wish own;
+
 	online_leave ( of, lathe::NETWORK_END_LEFT, now );
 	of.served = stock::create < hosted > ( stock::memory_tag::NET );
+	own.password = of.game.password;
 
-	if ( hosted_open ( *of.served, of.game, net::sim_settings ( ), &at, nullptr, of.problem ) && online_join ( of, hosted_door ( *of.served ), now ) )
-		return true;
+	if ( hosted_open ( *of.served, of.game, net::sim_settings ( ), &at, nullptr, of.problem ) ) {
+
+		own.server = hosted_door ( *of.served );
+
+		if ( online_join ( of, own, now ) )
+			return true;
+
+	}
 
 	online_leave ( of, lathe::NETWORK_END_FAILED, now );
 
@@ -44,23 +56,15 @@ bool match::online_host ( online& of, const os::net_address& at, int64_t now ) {
 
 }
 
-bool match::online_join ( online& of, const os::net_address& server, int64_t now ) {
+bool match::online_join ( online& of, const join_wish& wish, int64_t now ) {
 
 	if ( of.player )
 		online_leave ( of, lathe::NETWORK_END_LEFT, now );
 
 	of.problem = stock::text ( );
-	of.player = stock::create < joined > ( stock::memory_tag::NET );
+	of.door = wish;
 
-	of.player->own.remembering = false;
-	of.player->own.aloud = of.alone->aloud;
-	of.player->own.controls = of.alone->controls;
-	of.player->own.controlled = of.alone->controlled;
-
-	if ( of.dress )
-		of.dress ( of.given, of.player->own );
-
-	if ( !joined_open ( *of.player, of.game, net::sim_settings ( ), server, nullptr, now, of.problem ) ) {
+	if ( !online_connect ( of, now ) ) {
 
 		online_leave ( of, lathe::NETWORK_END_FAILED, now );
 
@@ -68,11 +72,59 @@ bool match::online_join ( online& of, const os::net_address& server, int64_t now
 
 	}
 
-	online_listen ( of, of.player->own );
 	of.ended = lathe::NETWORK_END_NONE;
 	online_tell ( of );
 
 	return true;
+
+}
+
+bool match::online_connect ( online& of, int64_t now ) {
+
+	of.player = stock::create < joined > ( stock::memory_tag::NET );
+
+	play::play_state& own = of.player->own;
+
+	own.remembering = false;
+	own.aloud = of.alone->aloud;
+	own.controls = of.alone->controls;
+	own.controlled = of.alone->controlled;
+
+	if ( of.dress )
+		of.dress ( of.given, own );
+
+	online_listen ( of, own );
+
+	return joined_open ( *of.player, of.game, net::sim_settings ( ), of.door, nullptr, now, of.problem );
+
+}
+
+bool match::online_return ( online& of, lathe::network_end why, int64_t now ) {
+
+	if ( why != lathe::NETWORK_END_LOST || !of.playing || of.served )
+		return false;
+
+	if ( of.before ) {
+
+		if ( now >= of.give_up )
+			return false;
+
+		joined_close ( *of.player, now );
+		stock::destroy ( of.player );
+
+	} else {
+
+		uint8_t* cell = world::resource_add ( *of.player->play->in, of.player->play->in->types.network );
+
+		of.before = of.player;
+		of.give_up = now + static_cast < int64_t > ( of.game.rules.held * 1.0e9 );
+		of.door.asked.returning = true;
+		stock::bytes_copy ( of.door.asked.ticket, of.player->session.ticket, SEATING_TICKET_BYTES );
+		cell [ __builtin_offsetof ( lathe::network, joining ) ] = 1;
+
+	}
+
+	return online_connect ( of, now );
 
 }
 
@@ -107,11 +159,14 @@ void match::online_update ( online& of, int64_t now, const input::device_frame* 
 	if ( !of.player )
 		return;
 
-	joined_update ( *of.player, now, of.playing ? held : nullptr, 0 );
+	joined_update ( *of.player, now, of.playing && !of.before ? held : nullptr, 0 );
 
 	lathe::network_end why = lathe::NETWORK_END_NONE;
 
 	if ( online_over ( of, why ) ) {
+
+		if ( online_return ( of, why, now ) )
+			return;
 
 		of.problem = of.player->session.problem;
 		online_leave ( of, why, now );
@@ -120,11 +175,16 @@ void match::online_update ( online& of, int64_t now, const input::device_frame* 
 
 	}
 
-	if ( of.playing || !of.player->session.welcomed || of.player->session.replicas.snapshots == 0 )
+	if ( ( of.playing && !of.before ) || !of.player->session.welcomed || of.player->session.replicas.snapshots == 0 )
 		return;
 
+	if ( of.before )
+		stock::destroy ( of.before );
+	else
+		play::play_stop ( *of.alone );
+
+	of.before = nullptr;
 	of.playing = true;
-	play::play_stop ( *of.alone );
 
 }
 
@@ -162,6 +222,7 @@ void match::online_grant ( online& of, int64_t now ) {
 	if ( hosting ) {
 
 		at.port = static_cast < uint16_t > ( wish.port );
+		of.game.password = wish.password;
 		online_host ( of, at, now );
 
 		return;
@@ -171,7 +232,12 @@ void match::online_grant ( online& of, int64_t now ) {
 	if ( at.port == 0 )
 		at.port = LATHE_ONLINE_PORT;
 
-	online_join ( of, at, now );
+	join_wish asked;
+
+	asked.server = at;
+	asked.password = wish.password;
+	asked.asked.watching = wish.act == lathe::online_act::WATCH;
+	online_join ( of, asked, now );
 
 }
 
@@ -205,11 +271,20 @@ void match::online_tell ( online& of ) {
 
 play::play_state& match::online_shown ( online& of ) {
 
-	return of.playing ? *of.player->play : *of.alone;
+	return of.before ? *of.before->play : of.playing ? *of.player->play : *of.alone;
+
+}
+
+int64_t match::online_unread ( const online& of, int64_t now ) {
+
+	return of.before ? now : of.player->session.sampled_to;
 
 }
 
 bool match::online_view_begin ( online& of, const input::device_frame& held, int64_t now ) {
+
+	if ( of.before )
+		return false;
 
 	if ( !of.playing )
 		return play::answering_begin ( *of.alone, held );
@@ -224,7 +299,7 @@ bool match::online_view_begin ( online& of, const input::device_frame& held, int
 
 void match::online_view_end ( online& of, bool ahead ) {
 
-	if ( of.playing )
+	if ( of.playing && !of.before )
 		net::client_side_view_end ( of.player->session );
 
 	if ( ahead )
@@ -248,7 +323,11 @@ void match::online_drop ( online& of, int64_t now ) {
 
 	}
 
+	if ( of.before )
+		stock::destroy ( of.before );
+
 	of.player = nullptr;
+	of.before = nullptr;
 	of.served = nullptr;
 	of.playing = false;
 
@@ -272,6 +351,9 @@ lathe::network_end match::online_end_of ( net::link_end why ) {
 
 		case net::link_end::DENIED_VERSION:
 			return lathe::NETWORK_END_VERSION;
+
+		case net::link_end::WRONG_PASSWORD:
+			return lathe::NETWORK_END_PASSWORD;
 
 		case net::link_end::WRONG_SERVER:
 			return lathe::NETWORK_END_STRANGER;

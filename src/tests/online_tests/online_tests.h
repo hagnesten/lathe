@@ -19,6 +19,12 @@ namespace tests {
 
 		uint32_t ended ( );
 
+		void ask ( lathe::online_act act, const stock::text& address, const char* password );
+
+		void host ( online_bench* const* benches, int32_t count, int64_t& now, const char* password );
+
+		stock::text door ( ) const;
+
 	};
 
 	int32_t online_entry ( lathe::registry* into );
@@ -32,6 +38,14 @@ namespace tests {
 	void a_player_hosts_another_joins_and_both_come_back ( check& report );
 
 	void joining_what_is_not_there_says_why ( check& report );
+
+	void a_lost_player_comes_back_to_its_seat ( check& report );
+
+	void a_password_and_a_full_server_turn_people_away ( check& report );
+
+	void watchers_see_the_game_without_playing ( check& report );
+
+	void seating_answers_no_damaged_message ( check& report );
 
 	void online_tests ( suite& into );
 

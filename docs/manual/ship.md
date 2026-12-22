@@ -49,9 +49,9 @@ A Lathe program that finds a `.game` file with its own name beside it is that ga
 | `Kite.exe` | Plays the game in a window |
 | `Kite.exe --check 60` | Runs 60 ticks without a window and prints the tick and the world hash |
 | `Kite.exe --check 400 --shot kite.png [--reference]` | Runs 400 ticks, then draws one frame at the game's window size into a PNG |
-| `Kite.exe --host [--port n] [--public]` | Opens the window and hosts at once, on `127.0.0.1` unless `--public` is given |
-| `Kite.exe --join <address>` | Opens the window and joins that server |
-| `Kite.exe --serve [--port n] [--public] [--clients n] [--ticks n]` | Runs a dedicated server with no window, as [`lathe serve`](networking.md#servers) does |
+| `Kite.exe --host [--port n] [--public] [--password word]` | Opens the window and hosts at once, on `127.0.0.1` unless `--public` is given |
+| `Kite.exe --join <address> [--password word]` | Opens the window and joins that server; `--watch` in place of `--join` only watches |
+| `Kite.exe --serve [--port n] [--public] [--clients n] [--password word] [--ticks n]` | Runs a dedicated server with no window, as [`lathe serve`](networking.md#servers) does |
 | `lathe --run Kite.game [--check N]` | The same from any Lathe program |
 
 The player loads the module in place, without the copy the editor makes for live code. It registers the module's types, reads the scene, and starts the play world from it as the editor's Play does.

@@ -68,6 +68,7 @@
 #define TYPES_NET_INPUT_SIZE 956
 #define TYPES_NETWORK_SIZE 48
 #define TYPES_NET_PEER_SIZE 8
+#define TYPES_NET_AWAY_SIZE 8
 #define TYPES_GUESS_ANSWER_SIZE 8
 #define TYPES_NET_SIGHT_SIZE 12
 #define TYPES_NET_WALL_SIZE 24
@@ -238,6 +239,7 @@ namespace world {
 		int32_t net_input = TYPES_NONE;
 		int32_t network = TYPES_NONE;
 		int32_t net_peer = TYPES_NONE;
+		int32_t net_away = TYPES_NONE;
 		int32_t guess_answer = TYPES_NONE;
 		int32_t net_sight = TYPES_NONE;
 		int32_t net_wall = TYPES_NONE;

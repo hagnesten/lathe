@@ -22,6 +22,7 @@ bool match::hosted_open ( hosted& of, const match_game& game, const net::sim_set
 	net::server_settings serving;
 
 	net::rules_serve ( game.rules, serving );
+	serving.password = game.password;
 	serving.simulate = hosted_simulated ( conditions );
 	serving.conditions = conditions;
 	serving.moments = game.time.moments;

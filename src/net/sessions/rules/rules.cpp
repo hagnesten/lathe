@@ -5,6 +5,8 @@
 
 constinit const net::rule_setting net::rules_settings [ RULES_COUNT ] = {
 	{ "server_players", "Players", "Most players a server takes", 1.0, 1024.0, true, &session_rules::players },
+	{ "server_watchers", "Watchers", "Most people a server lets watch besides its players", 0.0, 1024.0, true, &session_rules::watchers },
+	{ "seat_held", "Seat held", "Seconds the place of a player whose connection was lost is kept", 0.0, 3600.0, true, &session_rules::held },
 	{ "snapshot_every", "Snapshot every", "Ticks between the snapshots a client is sent", 1.0, 64.0, true, &session_rules::every },
 	{ "drawn_behind", "Drawn behind", "Snapshots other players are drawn behind the newest", 0.0, 16.0, false, &session_rules::behind },
 	{ "rewind_most", "Rewind", "Most milliseconds a shot puts others back, 0 to never", 0.0, 1000.0, true, &session_rules::rewind },
@@ -110,7 +112,9 @@ bool net::rules_read ( const stock::lines_document& document, int32_t line, sess
 
 void net::rules_serve ( const session_rules& with, server_settings& out ) {
 
-	out.link.links_most = static_cast < int32_t > ( with.players );
+	out.players = static_cast < int32_t > ( with.players );
+	out.watchers = static_cast < int32_t > ( with.watchers );
+	out.held = static_cast < int64_t > ( with.held * 1.0e9 );
 	out.link.rate_most = static_cast < int32_t > ( with.rate * 1000.0 );
 	out.link.rate_start = stock::min ( out.link.rate_start, out.link.rate_most );
 	out.link.rate_least = stock::min ( out.link.rate_least, out.link.rate_most );

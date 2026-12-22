@@ -7,6 +7,7 @@
 #include "world/schedule/schedule.h"
 #include "jobs/pool/pool.h"
 #include "net/transport/endpoint/endpoint.h"
+#include "net/sessions/seating/seating.h"
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
@@ -24,6 +25,10 @@ namespace net {
 		link_settings link;
 		sim_settings conditions;
 		bool simulate = false;
+		int32_t players = 64;
+		int32_t watchers = 0;
+		int64_t held = 0;
+		stock::text password;
 		int32_t snapshot_every = 1;
 		float relevance = 0.0f;
 		int64_t history = SERVER_SIDE_HISTORY;
@@ -31,9 +36,21 @@ namespace net {
 
 	};
 
+	enum class seat_state : uint8_t {
+
+		FREE,
+		TAKEN,
+		AWAY
+
+	};
+
 	struct seat {
 
-		bool active = false;
+		seat_state state = seat_state::FREE;
+		int32_t link = ENDPOINT_NONE;
+		int64_t until = 0;
+		bool ticketed = false;
+		uint8_t ticket [ SEATING_TICKET_BYTES ] = { };
 		input_ring inputs;
 		input_command last;
 		int64_t applied = -1;
@@ -57,6 +74,7 @@ namespace net {
 		rewind_history history;
 		shot_log shots;
 		stock::list < seat > seats;
+		stock::list < door > doors;
 		server_settings settings;
 		int64_t tick = 0;
 		double step = 0.0;
@@ -80,6 +98,18 @@ namespace net {
 	bool server_side_tick ( server_side& of, int64_t now );
 
 	void server_side_listen ( server_side& of, int64_t now );
+
+	void server_side_doors ( server_side& of, int64_t now );
+
+	void server_side_ask ( server_side& of, int32_t at, const stock::list < uint8_t >& bytes, int64_t now );
+
+	int32_t server_side_seat ( const server_side& of, const join_message& given );
+
+	void server_side_sit ( server_side& of, int32_t slot, int32_t at, int64_t now );
+
+	void server_side_empty ( server_side& of, int32_t slot );
+
+	bool server_side_watching ( const server_side& of, int32_t slot );
 
 	void server_side_message ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes );
 

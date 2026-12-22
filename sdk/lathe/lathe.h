@@ -1268,7 +1268,8 @@ namespace lathe {
 		NETWORK_END_FULL = 4,
 		NETWORK_END_VERSION = 5,
 		NETWORK_END_STRANGER = 6,
-		NETWORK_END_FAILED = 7
+		NETWORK_END_FAILED = 7,
+		NETWORK_END_PASSWORD = 8
 
 	};
 
@@ -1284,7 +1285,8 @@ namespace lathe {
 		uint32_t guesses = 0;
 		uint32_t wrong_guesses = 0;
 		bool joining = false;
-		bool spare [ 3 ] = { };
+		bool watching = false;
+		bool spare [ 2 ] = { };
 		uint32_t ended = NETWORK_END_NONE;
 
 	};
@@ -1293,6 +1295,14 @@ namespace lathe {
 
 		int32_t slot = -1;
 		bool joined = false;
+
+	};
+
+	struct net_away {
+
+		int32_t slot = -1;
+		bool away = false;
+		bool spare [ 3 ] = { };
 
 	};
 
@@ -1364,6 +1374,7 @@ namespace lathe {
 
 		HOST,
 		JOIN,
+		WATCH,
 		LEAVE
 
 	};
@@ -1372,6 +1383,7 @@ namespace lathe {
 
 		online_act act = online_act::LEAVE;
 		const char* address = nullptr;
+		const char* password = nullptr;
 		int32_t port = LATHE_ONLINE_PORT;
 		bool only_here = false;
 
@@ -2296,23 +2308,36 @@ namespace lathe {
 
 		context* at = nullptr;
 
-		void host ( int32_t port = LATHE_ONLINE_PORT, bool only_here = false ) const {
+		void host ( int32_t port = LATHE_ONLINE_PORT, bool only_here = false, const char* password = nullptr ) const {
 
 			online_request made;
 
 			made.act = online_act::HOST;
 			made.port = port;
 			made.only_here = only_here;
+			made.password = password;
 			ask ( made );
 
 		}
 
-		void join ( const char* address ) const {
+		void join ( const char* address, const char* password = nullptr ) const {
 
 			online_request made;
 
 			made.act = online_act::JOIN;
 			made.address = address;
+			made.password = password;
+			ask ( made );
+
+		}
+
+		void watch ( const char* address, const char* password = nullptr ) const {
+
+			online_request made;
+
+			made.act = online_act::WATCH;
+			made.address = address;
+			made.password = password;
 			ask ( made );
 
 		}

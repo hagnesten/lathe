@@ -1156,6 +1156,9 @@
     <Filter Include="src\net\sessions\rules">
       <UniqueIdentifier>{072D6159-0E88-09A5-876F-AB61E68C16BE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\sessions\seating">
+      <UniqueIdentifier>{3B7F6045-045E-C8CB-8F4F-734FAFDCA164}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\sessions\server_side">
       <UniqueIdentifier>{4BD4CF04-3C01-4B85-D8C3-5614FE29832C}</UniqueIdentifier>
     </Filter>
@@ -4314,6 +4317,9 @@
     <ClCompile Include="src\net\sessions\rules\rules.cpp">
       <Filter>src\net\sessions\rules</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\sessions\seating\seating.cpp">
+      <Filter>src\net\sessions\seating</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\sessions\server_side\server_side.cpp">
       <Filter>src\net\sessions\server_side</Filter>
     </ClCompile>
@@ -7201,6 +7207,9 @@
     </ClInclude>
     <ClInclude Include="src\net\sessions\rules\rules.h">
       <Filter>src\net\sessions\rules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\sessions\seating\seating.h">
+      <Filter>src\net\sessions\seating</Filter>
     </ClInclude>
     <ClInclude Include="src\net\sessions\server_side\server_side.h">
       <Filter>src\net\sessions\server_side</Filter>

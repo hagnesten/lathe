@@ -38,7 +38,7 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 
 	if ( !option_value ( arguments, "--project" ) ) {
 
-		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--ticks n]" ) );
+		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--ticks n]" ) );
 
 		return 1;
 
@@ -93,6 +93,8 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 
 	}
 
+	game.password = stock::text ( option_value ( arguments, "--password" ) );
+
 	if ( !dedicated_address ( arguments, at, why ) ) {
 
 		dedicated_fail ( "the server has no address", why );
@@ -109,7 +111,7 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 		stock::writer said;
 
 		said.add ( "lathe: serving " ).add ( name.empty ( ) ? "the game" : name.get ( ) ).add ( " on " ).add ( os::address_print ( net::endpoint_address ( made->server.link ) ) );
-		said.add ( " at " ).fixed ( 1.0 / made->server.step, 2 ).add ( " ticks a second for up to " ).number ( made->server.settings.link.links_most ).add ( " players\n" );
+		said.add ( " at " ).fixed ( 1.0 / made->server.step, 2 ).add ( " ticks a second for up to " ).number ( made->server.settings.players ).add ( " players\n" );
 		os::console_write ( said.get ( ), said.size ( ) );
 		code = dedicated_loop ( *made, option_number ( arguments, "--ticks", 0 ) );
 		match::hosted_close ( *made, os::clock_now ( ) );

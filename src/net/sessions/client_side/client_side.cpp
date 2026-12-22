@@ -145,10 +145,19 @@ void net::client_side_listen ( client_side& of, int64_t now ) {
 
 	for ( const link_event& happened : of.link.events ) {
 
-		if ( happened.kind != link_event_kind::ENDED )
+		if ( happened.kind == link_event_kind::CONNECTED ) {
+
+			seating_proof ( of.settings.password, endpoint_link ( of.link, 0 )->script, of.settings.join.proof );
+			of.scratch.clear ( );
+			seating_write ( of.settings.join, of.scratch );
+			endpoint_send ( of.link, 0, channel::RELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
+
 			continue;
 
-		of.ended = happened.why;
+		}
+
+		if ( of.ended == link_end::NONE )
+			of.ended = happened.why;
 
 		if ( of.problem.empty ( ) )
 			of.problem = stock::text ( link_end_name ( happened.why ) );
@@ -184,8 +193,10 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		uint64_t every = reader.varint ( );
 		bool stamped = reader.flag ( );
 		uint64_t changes = reader.varint ( );
+		bool watching = reader.flag ( );
+		uint8_t ticket [ SEATING_TICKET_BYTES ] = { };
 
-		if ( reader.failed || !( step > 0.0 ) || step > 10.0 || slot > 0xFFFF || every == 0 || every > 1000 || changes == 0 || changes > LATHE_INPUT_EVENTS )
+		if ( !reader.raw ( ticket, SEATING_TICKET_BYTES ) || !( step > 0.0 ) || step > 10.0 || slot > 0xFFFF || every == 0 || every > 1000 || changes == 0 || changes > LATHE_INPUT_EVENTS )
 			return;
 
 		if ( hash != of.replicas.catalog.hash ) {
@@ -200,6 +211,8 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 		of.step = step;
 		of.slot = static_cast < int32_t > ( slot );
+		of.watching = watching;
+		stock::bytes_copy ( of.ticket, ticket, SEATING_TICKET_BYTES );
 		of.snapshot_every = static_cast < int32_t > ( every );
 		of.replicas.slot = of.slot;
 		of.events.guesses.slot = of.slot;
@@ -220,6 +233,19 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 		if ( cell )
 			stock::bytes_copy ( cell, &step, 8 );
+
+		return;
+
+	}
+
+	if ( bytes [ 0 ] == MESSAGES_REFUSED && !of.welcomed ) {
+
+		if ( seating_refuse_read ( reader, of.ended ) ) {
+
+			of.problem = stock::text ( link_end_name ( of.ended ) );
+			endpoint_disconnect ( of.link, 0, now );
+
+		}
 
 		return;
 
@@ -372,7 +398,8 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 	network_facts facts;
 	const link* server = endpoint_link ( of.link, 0 );
 
-	facts.slot = of.slot;
+	facts.slot = of.watching ? -1 : of.slot;
+	facts.watching = of.watching;
 	facts.role = TYPES_NET_CLIENT;
 	facts.server_tick = of.snapshot_tick;
 	facts.rtt = server ? static_cast < float > ( static_cast < double > ( rtt_value ( server->rtt ) ) / 1.0e9 ) : 0.0f;

@@ -20,6 +20,7 @@ namespace net {
 		uint32_t guesses = 0;
 		uint32_t wrong_guesses = 0;
 		bool joining = false;
+		bool watching = false;
 		uint32_t ended = 0;
 
 	};
@@ -30,6 +31,6 @@ namespace net {
 
 	void ticking_network ( world::world& in, const network_facts& facts );
 
-	void ticking_peer ( world::world& in, int32_t slot, bool joined );
+	void ticking_tell ( world::world& in, int32_t type, int32_t slot, bool value );
 
 }
