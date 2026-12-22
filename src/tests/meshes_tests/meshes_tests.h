@@ -40,6 +40,10 @@ namespace tests {
 
 	void meshes_solids_are_closed_and_unit_sized ( check& report );
 
+	void meshes_solids_lay_pictures_upright ( check& report );
+
+	float meshes_solid_volume ( const graphics::solid_set& of, const graphics::solid_range& range );
+
 	void meshes_draw_lit_solids_with_depth ( check& report );
 
 	void meshes_lamps_light_what_they_reach ( check& report );

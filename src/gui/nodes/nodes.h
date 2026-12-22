@@ -96,6 +96,8 @@ namespace gui {
 		PLANE,
 		CYLINDER,
 		CONE,
+		CAPSULE,
+		TORUS,
 		ZOOM_OUT,
 		MOON,
 		SOURCE,

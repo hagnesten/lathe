@@ -26,11 +26,11 @@ void workshop::making_register ( action_registry& registry ) {
 			.title = "Create 3D object",
 			.description = "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, or an upright sprite card. It is selected and is one step.",
 			.menu = "Entity/3D object",
-			.keywords = "cube sphere plane cylinder cone camera light sun point spot area lamp bulb torch panel softbox window sky skybox sprite card billboard mesh solid primitive add new",
+			.keywords = "cube sphere plane cylinder cone capsule pill torus ring donut camera light sun point spot area lamp bulb torch panel softbox window sky skybox sprite card billboard mesh solid primitive add new",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
 			.run = making_object,
 			.arguments = {
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a solid, a 3D camera, a sun (light), a point light, a spot light, an area light, a sky or a sprite card", .required = true, .choices = "cube sphere plane cylinder cone camera light point_light spot_light area_light sky sprite" },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a solid, a 3D camera, a sun (light), a point light, a spot light, an area light, a sky or a sprite card", .required = true, .choices = "cube sphere plane cylinder cone capsule torus camera light point_light spot_light area_light sky sprite" },
 				parent
 			}
 		},
@@ -55,7 +55,7 @@ void workshop::making_register ( action_registry& registry ) {
 		{
 			.name = "body_add",
 			.title = "Add physics body",
-			.description = "Gives an entity a rigid body and a collider fitted to what it shows: a box for a cube, a ball for a sphere, a cylinder or a cone for those, a thin static box for a plane, and a box or a circle for a 2D shape. It is one step.",
+			.description = "Gives an entity a rigid body and a collider fitted to what it shows: a box for a cube, a ball for a sphere, a cylinder, cone or capsule for those, a flat cylinder for a torus, a thin static box for a plane, and a box or a circle for a 2D shape. It is one step.",
 			.menu = "Entity/Physics body",
 			.keywords = "physics rigid body collider collision gravity fall dynamic static kinematic",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
@@ -115,6 +115,8 @@ workshop::making_starter workshop::making_solid_starter ( const char* kind ) {
 		{ "plane", "\"Plane\"", { { "position.value", "0 0 0" }, { "mesh_3d.shape", "2" }, { "mesh_3d.color", "0.45 0.47 0.5 1" }, { "scale.value", "10 1 10" } } },
 		{ "cylinder", "\"Cylinder\"", { { "position.value", "0 0.5 0" }, { "mesh_3d.shape", "3" }, { "mesh_3d.color", "0.82 0.82 0.84 1" } } },
 		{ "cone", "\"Cone\"", { { "position.value", "0 0.5 0" }, { "mesh_3d.shape", "4" }, { "mesh_3d.color", "0.82 0.82 0.84 1" } } },
+		{ "capsule", "\"Capsule\"", { { "position.value", "0 0.5 0" }, { "mesh_3d.shape", "5" }, { "mesh_3d.color", "0.82 0.82 0.84 1" } } },
+		{ "torus", "\"Torus\"", { { "position.value", "0 0.125 0" }, { "mesh_3d.shape", "6" }, { "mesh_3d.color", "0.82 0.82 0.84 1" } } },
 		{ "camera", "\"Camera\"", { { "position.value", "0 3 8" }, { "rotation.value", "-0.17 0 0 0.985" }, { "camera_3d.field_y", "60" } } },
 		{ "light", "\"Sun\"", { { "position.value", "0 6 0" }, { "rotation.value", "-0.4215 0.2223 0.1074 0.8721" }, { "light_3d.kind", "0" } } },
 		{ "point_light", "\"Point light\"", { { "position.value", "0 2.5 0" }, { "light_3d.kind", "1" }, { "light_3d.color", "1 0.86 0.66 1" }, { "light_3d.intensity", "1.5" }, { "light_3d.range", "8" } } },
@@ -335,7 +337,9 @@ bool workshop::making_body_solid ( action_context& at, uint64_t id, uint32_t kin
 		{ lathe::COLLIDER_SPHERE, "ball" },
 		{ lathe::COLLIDER_BOX, "thin box" },
 		{ lathe::COLLIDER_CYLINDER, "cylinder" },
-		{ lathe::COLLIDER_CONE, "cone" }
+		{ lathe::COLLIDER_CONE, "cone" },
+		{ lathe::COLLIDER_CAPSULE, "capsule" },
+		{ lathe::COLLIDER_CYLINDER, "flat cylinder" }
 	};
 
 	const world::world& in = *at.doc->in;
@@ -345,7 +349,7 @@ bool workshop::making_body_solid ( action_context& at, uint64_t id, uint32_t kin
 	if ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) )
 		stock::bytes_copy ( &look, world::world_read ( in, one, in.types.mesh_3d ), 4 );
 
-	if ( look > lathe::MESH_3D_CONE )
+	if ( look > lathe::MESH_3D_TORUS )
 		look = lathe::MESH_3D_CUBE;
 
 	bool plane = look == lathe::MESH_3D_PLANE;
@@ -356,6 +360,10 @@ bool workshop::making_body_solid ( action_context& at, uint64_t id, uint32_t kin
 
 	if ( plane )
 		body.set ( "collider_3d.size", "1 0.02 1" ).set ( "collider_3d.center", "0 -0.01 0" );
+	else if ( look == lathe::MESH_3D_CAPSULE )
+		body.set ( "collider_3d.radius", "0.25" );
+	else if ( look == lathe::MESH_3D_TORUS )
+		body.set ( "collider_3d.height", "0.25" );
 
 	out.message = stock::writer ( ).add ( "gave it a " ).add ( world::rows_words < lathe::body_kind > [ moves ] ).add ( " body with a " ).add ( colliders [ look ].name ).add ( " collider" ).take ( );
 

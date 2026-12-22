@@ -5,7 +5,7 @@
 namespace world {
 
 	template < >
-	inline constexpr const char* rows_words < lathe::mesh_3d_shape > [ ] = { "cube", "sphere", "plane", "cylinder", "cone" };
+	inline constexpr const char* rows_words < lathe::mesh_3d_shape > [ ] = { "cube", "sphere", "plane", "cylinder", "cone", "capsule", "torus" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::light_3d_kind > [ ] = { "sun", "point", "spot", "area" };

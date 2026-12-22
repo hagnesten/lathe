@@ -3,20 +3,25 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 
-#define SOLIDS_COUNT 6
+#define SOLIDS_COUNT 8
 #define SOLIDS_SEGMENTS 32
 #define SOLIDS_LEVELS 3
 #define SOLIDS_POINT_BYTES 48
+#define SOLIDS_CAPSULE_RADIUS 0.25f
+#define SOLIDS_TORUS_RADIUS 0.375f
+#define SOLIDS_TORUS_TUBE 0.125f
 
 namespace graphics {
 
-	enum class solid : int32_t {
+	enum class solid : int16_t {
 
 		CUBE,
 		SPHERE,
 		PLANE,
 		CYLINDER,
 		CONE,
+		CAPSULE,
+		TORUS,
 		CARD
 
 	};
@@ -59,15 +64,23 @@ namespace graphics {
 
 	void solids_plane ( solid_set& out );
 
+	void solids_disc ( solid_set& out, int32_t segments, float y, float ny );
+
 	void solids_cylinder ( solid_set& out, int32_t segments );
 
 	void solids_cone ( solid_set& out, int32_t segments );
 
+	void solids_capsule ( solid_set& out, int32_t segments );
+
+	void solids_torus ( solid_set& out, int32_t segments );
+
 	void solids_card ( solid_set& out );
+
+	void solids_weave ( solid_set& out, uint32_t first, int32_t rows, int32_t segments );
 
 	void solids_quad ( solid_set& out, const float* corner, const float* across, const float* up, const float* normal );
 
-	uint32_t solids_point ( solid_set& out, float x, float y, float z, float nx, float ny, float nz );
+	uint32_t solids_point ( solid_set& out, float x, float y, float z, float nx, float ny, float nz, float u, float v, float tx, float tz );
 
 	void solids_triangle ( solid_set& out, uint32_t a, uint32_t b, uint32_t c );
 

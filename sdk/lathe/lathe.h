@@ -245,7 +245,9 @@ namespace lathe {
 		MESH_3D_SPHERE = 1,
 		MESH_3D_PLANE = 2,
 		MESH_3D_CYLINDER = 3,
-		MESH_3D_CONE = 4
+		MESH_3D_CONE = 4,
+		MESH_3D_CAPSULE = 5,
+		MESH_3D_TORUS = 6
 
 	};
 

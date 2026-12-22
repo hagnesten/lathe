@@ -1216,7 +1216,7 @@ void workshop::shell_menu_names ( const shell& made, stock::list < stock::text >
 gui::glyph workshop::shell_action_glyph ( const action_definition& one, const stock::text& choice ) {
 
 	const action_mark choices [ ] = {
-		{ "cube", gui::glyph::BOX }, { "sphere", gui::glyph::SPHERE }, { "plane", gui::glyph::PLANE }, { "cylinder", gui::glyph::CYLINDER }, { "cone", gui::glyph::CONE },
+		{ "cube", gui::glyph::BOX }, { "sphere", gui::glyph::SPHERE }, { "plane", gui::glyph::PLANE }, { "cylinder", gui::glyph::CYLINDER }, { "cone", gui::glyph::CONE }, { "capsule", gui::glyph::CAPSULE }, { "torus", gui::glyph::TORUS },
 		{ "camera", gui::glyph::CAMERA }, { "light", gui::glyph::LIGHT }, { "point_light", gui::glyph::LIGHT }, { "spot_light", gui::glyph::LIGHT }, { "area_light", gui::glyph::LIGHT }, { "system", gui::glyph::SETTINGS }, { "dark", gui::glyph::MOON }, { "light", gui::glyph::LIGHT }
 	};
 

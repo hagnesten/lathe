@@ -1,4 +1,5 @@
 #include "play/navigating/navigating.h"
+#include "play/solids/solids.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
 #include "world/queries/queries.h"
@@ -361,10 +362,9 @@ void play::navigating_sources ( const world::world& in, const navigating_inputs&
 
 		}
 
-		lathe::collider_3d fitted;
+		lathe::collider_3d fitted = solids_collider ( shape );
 		uint8_t bytes [ TYPES_COLLIDER_3D_SIZE ] = { };
 
-		fitted.shape = shape == lathe::MESH_3D_SPHERE ? lathe::COLLIDER_SPHERE : shape == lathe::MESH_3D_CYLINDER ? lathe::COLLIDER_CYLINDER : shape == lathe::MESH_3D_CONE ? lathe::COLLIDER_CONE : lathe::COLLIDER_BOX;
 		stock::bytes_copy ( bytes, &fitted, sizeof ( fitted ) );
 
 		if ( bodies_shape_3d ( bytes, placed.scale, scratch, form ) )

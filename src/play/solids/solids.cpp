@@ -153,7 +153,7 @@ void play::solids_fill ( const world::world& in, const world::query_chunk& chunk
 		spot.place [ 1 ] = placed.position.y;
 		spot.place [ 2 ] = placed.position.z;
 		spot.radius = stock::length ( placed.scale ) * 0.5f;
-		spot.shape = meshes [ r ].shape < SOLIDS_COUNT ? static_cast < graphics::solid > ( meshes [ r ].shape ) : graphics::solid::CUBE;
+		spot.shape = meshes [ r ].shape <= lathe::MESH_3D_TORUS ? static_cast < graphics::solid > ( meshes [ r ].shape ) : graphics::solid::CUBE;
 
 		for ( int32_t c = 0; c < 3; c++ ) {
 
@@ -177,5 +177,42 @@ void play::solids_fill ( const world::world& in, const world::query_chunk& chunk
 		out.looks.push ( look );
 
 	}
+
+}
+
+lathe::collider_3d play::solids_collider ( uint32_t shape ) {
+
+	lathe::collider_3d made;
+
+	if ( shape == lathe::MESH_3D_SPHERE ) {
+
+		made.shape = lathe::COLLIDER_SPHERE;
+
+	} else if ( shape == lathe::MESH_3D_PLANE ) {
+
+		made.size = { 1.0f, SOLIDS_PLANE_THICKNESS, 1.0f };
+		made.center = { 0.0f, -SOLIDS_PLANE_THICKNESS * 0.5f, 0.0f };
+
+	} else if ( shape == lathe::MESH_3D_CYLINDER ) {
+
+		made.shape = lathe::COLLIDER_CYLINDER;
+
+	} else if ( shape == lathe::MESH_3D_CONE ) {
+
+		made.shape = lathe::COLLIDER_CONE;
+
+	} else if ( shape == lathe::MESH_3D_CAPSULE ) {
+
+		made.shape = lathe::COLLIDER_CAPSULE;
+		made.radius = SOLIDS_CAPSULE_RADIUS;
+
+	} else if ( shape == lathe::MESH_3D_TORUS ) {
+
+		made.shape = lathe::COLLIDER_CYLINDER;
+		made.height = SOLIDS_TORUS_TUBE * 2.0f;
+
+	}
+
+	return made;
 
 }

@@ -531,11 +531,11 @@ void tests::bodies_editor_fits_a_collider_to_the_solid ( check& report ) {
 	workshop::actions_builtin ( registry );
 	at.doc = &bench.doc;
 
-	const char* kinds [ 3 ] = { "cube", "sphere", "plane" };
-	const uint32_t wanted [ 3 ] = { TYPES_COLLIDER_BOX, TYPES_COLLIDER_SPHERE, TYPES_COLLIDER_BOX };
-	const uint32_t moving [ 3 ] = { TYPES_BODY_DYNAMIC, TYPES_BODY_DYNAMIC, TYPES_BODY_STATIC };
+	const char* kinds [ 5 ] = { "cube", "sphere", "plane", "capsule", "torus" };
+	const uint32_t wanted [ 5 ] = { TYPES_COLLIDER_BOX, TYPES_COLLIDER_SPHERE, TYPES_COLLIDER_BOX, TYPES_COLLIDER_CAPSULE, TYPES_COLLIDER_CYLINDER };
+	const uint32_t moving [ 5 ] = { TYPES_BODY_DYNAMIC, TYPES_BODY_DYNAMIC, TYPES_BODY_STATIC, TYPES_BODY_DYNAMIC, TYPES_BODY_DYNAMIC };
 
-	for ( int32_t k = 0; k < 3; k++ ) {
+	for ( int32_t k = 0; k < 5; k++ ) {
 
 		workshop::action_result solid = workshop::actions_command ( registry, at, stock::writer ( ).add ( "entity_create_3d kind=" ).add ( kinds [ k ] ).get ( ) );
 		int32_t steps = bench.doc.at;
@@ -543,18 +543,24 @@ void tests::bodies_editor_fits_a_collider_to_the_solid ( check& report ) {
 		world::entity one = world::scenes_find ( bench.game, workshop::actions_id ( solid.value.get ( ) ) );
 		uint32_t shape = 9;
 		uint32_t kind = 9;
-		float thin [ 3 ] = { };
+		float thin [ 5 ] = { };
 
 		if ( !report.expect ( body.fine && one.valid ( ) && world::world_has ( bench.game, one, bench.game.types.rigid_body_3d ) && world::world_has ( bench.game, one, bench.game.types.collider_3d ), body.message.empty ( ) ? "body_add gives a solid a rigid body and a collider" : body.message.get ( ) ) )
 			continue;
 
 		stock::bytes_copy ( &kind, world::world_read ( bench.game, one, bench.game.types.rigid_body_3d ), 4 );
 		stock::bytes_copy ( &shape, world::world_read ( bench.game, one, bench.game.types.collider_3d ), 4 );
-		stock::bytes_copy ( thin, world::world_read ( bench.game, one, bench.game.types.collider_3d ) + 4, 12 );
+		stock::bytes_copy ( thin, world::world_read ( bench.game, one, bench.game.types.collider_3d ) + 4, 20 );
 		report.expect ( shape == wanted [ k ] && kind == moving [ k ] && bench.doc.at == steps + 1, "fitted to the solid's shape, as one step" );
 
 		if ( k == 2 )
 			report.expect ( thin [ 1 ] < 0.05f, "a plane gets a thin static box" );
+
+		if ( k == 3 )
+			report.expect ( thin [ 3 ] == 0.25f && thin [ 4 ] == 1.0f, "a capsule's collider is half as wide as it is tall, like the solid" );
+
+		if ( k == 4 )
+			report.expect ( thin [ 3 ] == 0.5f && thin [ 4 ] == 0.25f, "a torus's is as wide and as thick as the ring" );
 
 	}
 

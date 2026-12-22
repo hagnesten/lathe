@@ -53,9 +53,95 @@ void tests::meshes_solids_are_closed_and_unit_sized ( check& report ) {
 	report.expect ( contiguous && whole, "the solids lie one after another and every index names a point" );
 	report.expect ( inside && unit, "every solid fits a unit cube about the origin with normals of length one" );
 
+	const graphics::solid full [ 4 ] = { graphics::solid::CUBE, graphics::solid::SPHERE, graphics::solid::CAPSULE, graphics::solid::TORUS };
+	const float volumes [ 4 ] = { 1.0f, 0.5236f, 0.1636f, 0.1157f };
+	bool filled = true;
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		float volume = meshes_solid_volume ( made, made.ranges [ 0 ] [ static_cast < int32_t > ( full [ i ] ) ] );
+
+		filled = filled && volume <= volumes [ i ] * 1.001f && volume > volumes [ i ] * 0.96f;
+
+	}
+
+	report.expect ( filled, "a cube, a ball, a capsule 0.5 wide and 1 tall and a ring 1 wide and 0.25 thick each hold their volume to 4%, every side facing out" );
+
 	graphics::solid found = graphics::solid::CUBE;
 
 	report.expect ( graphics::solids_find ( "cylinder", found ) && found == graphics::solid::CYLINDER && !graphics::solids_find ( "teapot", found ), "solids are found by name" );
+
+}
+
+void tests::meshes_solids_lay_pictures_upright ( check& report ) {
+
+	graphics::solid_set made;
+
+	graphics::solids_build ( made );
+
+	for ( int32_t i = 0; i < SOLIDS_COUNT; i++ ) {
+
+		const graphics::solid_range& range = made.ranges [ 0 ] [ i ];
+		int32_t bare = 0;
+		int32_t mirrored = 0;
+		int32_t turned = 0;
+
+		for ( int32_t at = range.first_index; at < range.first_index + range.index_count; at += 3 ) {
+
+			const graphics::solid_point& a = made.points [ static_cast < int32_t > ( made.indices [ at ] ) ];
+			const graphics::solid_point& b = made.points [ static_cast < int32_t > ( made.indices [ at + 1 ] ) ];
+			const graphics::solid_point& c = made.points [ static_cast < int32_t > ( made.indices [ at + 2 ] ) ];
+			stock::vector3 from = { a.position [ 0 ], a.position [ 1 ], a.position [ 2 ] };
+			stock::vector3 side = stock::vector3 { b.position [ 0 ], b.position [ 1 ], b.position [ 2 ] } - from;
+			stock::vector3 other = stock::vector3 { c.position [ 0 ], c.position [ 1 ], c.position [ 2 ] } - from;
+			stock::vector3 normal = { a.normal [ 0 ] + b.normal [ 0 ] + c.normal [ 0 ], a.normal [ 1 ] + b.normal [ 1 ] + c.normal [ 1 ], a.normal [ 2 ] + b.normal [ 2 ] + c.normal [ 2 ] };
+			stock::vector3 tangent = { a.tangent [ 0 ] + b.tangent [ 0 ] + c.tangent [ 0 ], a.tangent [ 1 ] + b.tangent [ 1 ] + c.tangent [ 1 ], a.tangent [ 2 ] + b.tangent [ 2 ] + c.tangent [ 2 ] };
+			float u1 = b.uv [ 0 ] - a.uv [ 0 ];
+			float v1 = b.uv [ 1 ] - a.uv [ 1 ];
+			float u2 = c.uv [ 0 ] - a.uv [ 0 ];
+			float v2 = c.uv [ 1 ] - a.uv [ 1 ];
+			float share = u1 * v2 - u2 * v1;
+
+			if ( stock::length ( stock::cross ( side, other ) ) < 0.000001f )
+				continue;
+
+			if ( stock::abs ( share ) < 0.000001f ) {
+
+				bare++;
+
+				continue;
+
+			}
+
+			stock::vector3 across = ( side * v2 - other * v1 ) * ( 1.0f / share );
+			stock::vector3 down = ( other * u1 - side * u2 ) * ( 1.0f / share );
+
+			mirrored += stock::dot ( stock::cross ( down, across ), normal ) > 0.0f ? 0 : 1;
+			turned += stock::dot ( across, tangent ) > stock::length ( across ) * stock::length ( tangent ) * 0.99f && stock::dot ( stock::cross ( normal, tangent ) * a.tangent [ 3 ], down ) > 0.0f ? 0 : 1;
+
+		}
+
+		report.expect ( bare == 0 && mirrored == 0 && turned == 0, stock::writer ( ).add ( graphics::solids_name ( static_cast < graphics::solid > ( i ) ) ).add ( ": every triangle has its part of the picture, unmirrored seen from outside, with its bumps turned the same way; bare " ).natural ( static_cast < uint64_t > ( bare ) ).add ( ", mirrored " ).natural ( static_cast < uint64_t > ( mirrored ) ).add ( ", turned " ).natural ( static_cast < uint64_t > ( turned ) ).take ( ).get ( ) );
+
+	}
+
+}
+float tests::meshes_solid_volume ( const graphics::solid_set& of, const graphics::solid_range& range ) {
+
+	float total = 0.0f;
+
+	for ( int32_t i = range.first_index; i < range.first_index + range.index_count; i += 3 ) {
+
+		stock::vector3 corners [ 3 ];
+
+		for ( int32_t c = 0; c < 3; c++ )
+			stock::bytes_copy ( &corners [ c ], of.points [ static_cast < int32_t > ( of.indices [ i + c ] ) ].position, 12 );
+
+		total += stock::dot ( corners [ 0 ], stock::cross ( corners [ 1 ], corners [ 2 ] ) ) / 6.0f;
+
+	}
+
+	return stock::abs ( total );
 
 }
 
@@ -1362,6 +1448,7 @@ void tests::meshes_lamps_add_up_as_light ( check& report ) {
 void tests::meshes_tests ( suite& into ) {
 
 	into.add ( "meshes_solids_are_closed_and_unit_sized", meshes_solids_are_closed_and_unit_sized );
+	into.add ( "meshes_solids_lay_pictures_upright", meshes_solids_lay_pictures_upright );
 	into.add ( "meshes_draw_lit_solids_with_depth", meshes_draw_lit_solids_with_depth );
 	into.add ( "meshes_lamps_light_what_they_reach", meshes_lamps_light_what_they_reach );
 	into.add ( "meshes_lamps_add_up_as_light", meshes_lamps_add_up_as_light );

@@ -1,4 +1,5 @@
 #include "play/flattening/silhouettes/silhouettes.h"
+#include "play/solids/solids.h"
 #include "play/bodies/bodies.h"
 #include "world/queries/queries.h"
 #include "world/links/transforms/transforms.h"
@@ -156,29 +157,11 @@ bool play::silhouettes_counts ( const world::world& in, world::entity one, uint3
 	if ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) )
 		return false;
 
-	lathe::collider_3d made;
 	uint32_t shape = lathe::MESH_3D_CUBE;
 
 	stock::bytes_copy ( &shape, world::world_read ( in, one, in.types.mesh_3d ), 4 );
 
-	if ( shape == lathe::MESH_3D_SPHERE ) {
-
-		made.shape = lathe::COLLIDER_SPHERE;
-
-	} else if ( shape == lathe::MESH_3D_PLANE ) {
-
-		made.size = { 1.0f, SILHOUETTES_PLANE_THICKNESS, 1.0f };
-		made.center = { 0.0f, -SILHOUETTES_PLANE_THICKNESS * 0.5f, 0.0f };
-
-	} else if ( shape == lathe::MESH_3D_CYLINDER ) {
-
-		made.shape = lathe::COLLIDER_CYLINDER;
-
-	} else if ( shape == lathe::MESH_3D_CONE ) {
-
-		made.shape = lathe::COLLIDER_CONE;
-
-	}
+	lathe::collider_3d made = solids_collider ( shape );
 
 	stock::bytes_copy ( collider, &made, SILHOUETTES_COLLIDER_BYTES );
 
