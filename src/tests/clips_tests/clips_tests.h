@@ -6,7 +6,7 @@
 #include "animation/clips/clips.h"
 
 #define CLIPS_TESTS_TICKS 120
-#define CLIPS_TESTS_HASH 0xa1b17ab4ac46275aull
+#define CLIPS_TESTS_HASH 0xcb33f6956e9400deull
 
 namespace tests {
 

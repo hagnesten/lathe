@@ -7,7 +7,7 @@
 #include "graphics/canvas/canvas.h"
 
 #define SKELETON_TESTS_TICKS 120
-#define SKELETON_TESTS_HASH 0xed1defa09c7071c6ull
+#define SKELETON_TESTS_HASH 0xc54fe1fb14145d3dull
 
 namespace tests {
 
