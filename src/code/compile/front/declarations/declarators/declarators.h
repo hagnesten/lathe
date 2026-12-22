@@ -32,6 +32,7 @@ namespace code {
 		bool pack_parameter = false;
 		stock::list < parameter_pack > packs;
 		int32_t deduced_pack = -1;
+		uint64_t arrays = 0;
 		token_span needs;
 		int32_t template_index = -1;
 		bool has_arguments = false;

@@ -1671,6 +1671,36 @@ void tests::basic_link_names_match_msvc ( check& report ) {
 
 }
 
+void tests::names_of_arrays_match_msvc ( check& report ) {
+
+	const char* letters =
+		"extern const int fixed [ 4 ] = { }; extern const int table [ 4 ] [ 2 ] = { }; int grid [ 4 ] [ 2 ]; extern int* const ends [ 3 ] = { }; const int* texts [ 3 ]; volatile int seen [ 3 ];\n"
+		"extern int* const pairs [ 3 ] [ 2 ] = { }; extern const volatile int both [ 2 ] = { }; const int ( &whole ) [ 4 ] = fixed; const int ( *at ) [ 4 ] = &fixed;\n"
+		"template < class t > struct made { static int v; }; template < class t > int made < t >::v = 1; int use ( ) { return made < const int [ 3 ] >::v + made < int* const [ 3 ] >::v; }\n"
+		"void rows ( const int [ 4 ] [ 2 ] ) { } void ends_of ( int* const ( & ) [ 2 ] ) { } void mixed ( int [ ], int*, int [ 4 ] ) { }\n";
+	const char* names [ 16 ] = {
+		"?fixed@@3QBHB", "?table@@3QAY01$$CBHA", "?grid@@3PAY01HA", "?ends@@3QBQEAHB", "?texts@@3PAPEBHA", "?seen@@3RCHC", "?pairs@@3QAY01QEAHA", "?both@@3SDHD",
+		"?whole@@3AEAY03$$CBHEB", "?at@@3PEAY03$$CBHEB", "?v@?$made@$$BY02$$CBH@@2HA", "?v@?$made@$$BY02QEAH@@2HA",
+		"?rows@@YAXQEAY01$$CBH@Z", "?ends_of@@YAXAEAY01QEAH@Z", "?mixed@@YAXQEAHPEAH0@Z", "?use@@YAHXZ"
+	};
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		stock::writer missing;
+
+		for ( const char* name : names )
+			if ( code::ir_symbol_find ( program.unit->module, name, stock::length ( name ) ) < 0 )
+				missing.add ( name ).letter ( ' ' );
+
+		report.expect ( missing.empty ( ), missing.empty ( ) ? "arrays, references and pointers to them and parameters written as arrays get the names MSVC gives them" : missing.get ( ) );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::expr_typeid_and_dynamic_cast_read_msvc_tables ( check& report ) {
 
 	const char* letters =
@@ -1758,6 +1788,7 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "temp_template_template_parameters", temp_template_template_parameters );
 	into.add ( "basic_thread_local_has_one_copy_per_thread", basic_thread_local_has_one_copy_per_thread );
 	into.add ( "basic_link_names_match_msvc", basic_link_names_match_msvc );
+	into.add ( "names_of_arrays_match_msvc", names_of_arrays_match_msvc );
 	into.add ( "expr_typeid_and_dynamic_cast_read_msvc_tables", expr_typeid_and_dynamic_cast_read_msvc_tables );
 
 }

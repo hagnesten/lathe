@@ -99,6 +99,8 @@ namespace tests {
 
 	void basic_link_names_match_msvc ( check& report );
 
+	void names_of_arrays_match_msvc ( check& report );
+
 	void expr_typeid_and_dynamic_cast_read_msvc_tables ( check& report );
 
 	void conformance_tests ( suite& into );

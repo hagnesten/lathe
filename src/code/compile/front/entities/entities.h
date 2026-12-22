@@ -5,6 +5,8 @@
 #include "stock/containers/lookup/lookup.h"
 #include "code/compile/front/types/types.h"
 
+#define ENTITIES_MOST_ARRAYS 64
+
 #define FUNCTION_CONST 0x0001u
 #define FUNCTION_STATIC 0x0002u
 #define FUNCTION_INLINE 0x0004u
@@ -299,6 +301,7 @@ namespace code {
 		int32_t parameters_first = -1;
 		int32_t noexcept_first = -1;
 		token_span needs;
+		uint64_t arrays = 0;
 		stock::list < int32_t > parameter_names;
 		stock::list < int32_t > defaults_first;
 		stock::list < int32_t > defaults_end;

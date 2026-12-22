@@ -244,7 +244,7 @@ void code::mangle_argument ( translation& t, mangle_state& state, const template
 		if ( one.kind == type_kind::FUNCTION ) {
 
 			out.add ( "$$A6" );
-			mangle_function_type ( t, state, argument.type, false, out );
+			mangle_function_type ( t, state, argument.type, false, 0, out );
 
 			return;
 
@@ -314,17 +314,33 @@ void code::mangle_qualifiers ( uint8_t qualifiers, stock::writer& out ) {
 
 }
 
+void code::mangle_pointer ( uint8_t qualifiers, stock::writer& out ) {
+
+	bool is_const = ( qualifiers & TYPES_CONST ) != 0;
+	bool is_volatile = ( qualifiers & TYPES_VOLATILE ) != 0;
+
+	out.letter ( is_const && is_volatile ? 'S' : is_volatile ? 'R' : is_const ? 'Q' : 'P' );
+
+}
+
+int32_t code::mangle_element ( const translation& t, int32_t type ) {
+
+	int32_t element = type;
+
+	while ( types_kind ( t.types, element ) == type_kind::ARRAY )
+		element = types_at ( t.types, element ).base;
+
+	return element;
+
+}
+
 void code::mangle_array ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
 
 	stock::list < int64_t > lengths;
-	int32_t element = type;
+	const type_entry element = types_at ( t.types, mangle_element ( t, type ) );
 
-	while ( types_kind ( t.types, element ) == type_kind::ARRAY ) {
-
-		lengths.push ( types_at ( t.types, element ).length );
-		element = types_at ( t.types, element ).base;
-
-	}
+	for ( int32_t walk = type; types_kind ( t.types, walk ) == type_kind::ARRAY; walk = types_at ( t.types, walk ).base )
+		lengths.push ( types_at ( t.types, walk ).length );
 
 	out.letter ( 'Y' );
 	mangle_number ( lengths.count ( ), out );
@@ -332,14 +348,14 @@ void code::mangle_array ( translation& t, mangle_state& state, int32_t type, sto
 	for ( int64_t length : lengths )
 		mangle_number ( length == TYPES_LENGTH_OPEN ? 0 : length, out );
 
-	if ( types_at ( t.types, element ).qualifiers != 0 ) {
+	if ( element.qualifiers != 0 && element.kind != type_kind::POINTER && element.kind != type_kind::MEMBER ) {
 
 		out.add ( "$$C" );
-		mangle_qualifiers ( types_at ( t.types, element ).qualifiers, out );
+		mangle_qualifiers ( element.qualifiers, out );
 
 	}
 
-	mangle_type ( t, state, element, out );
+	mangle_type ( t, state, mangle_element ( t, type ), out );
 
 }
 
@@ -350,7 +366,7 @@ void code::mangle_pointee ( translation& t, mangle_state& state, int32_t type, s
 	if ( one.kind == type_kind::FUNCTION ) {
 
 		out.letter ( '6' );
-		mangle_function_type ( t, state, type, false, out );
+		mangle_function_type ( t, state, type, false, 0, out );
 
 		return;
 
@@ -401,33 +417,26 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 		case type_kind::LDOUBLE: out.letter ( 'O' ); return;
 		case type_kind::NULLPTR: out.add ( "$$T" ); return;
 
-		case type_kind::POINTER: {
+		case type_kind::POINTER:
 
-			bool is_const = ( one.qualifiers & TYPES_CONST ) != 0;
-			bool is_volatile = ( one.qualifiers & TYPES_VOLATILE ) != 0;
-
-			out.letter ( is_const && is_volatile ? 'S' : is_volatile ? 'R' : is_const ? 'Q' : 'P' );
+			mangle_pointer ( one.qualifiers, out );
 			mangle_pointee ( t, state, one.base, out );
 
 			return;
-
-		}
 
 		case type_kind::MEMBER: {
 
 			const type_entry pointee = types_at ( t.types, one.base );
 			int32_t members = t.records [ types_at ( t.types, one.entity ).entity ].members;
-			bool is_const = ( one.qualifiers & TYPES_CONST ) != 0;
-			bool is_volatile = ( one.qualifiers & TYPES_VOLATILE ) != 0;
 
-			out.letter ( is_const && is_volatile ? 'S' : is_volatile ? 'R' : is_const ? 'Q' : 'P' );
+			mangle_pointer ( one.qualifiers, out );
 
 			if ( pointee.kind == type_kind::FUNCTION ) {
 
 				out.letter ( '8' );
 				mangle_scope ( t, state, members, out );
 				mangle_object ( pointee.qualifiers, out );
-				mangle_function_type ( t, state, one.base, false, out );
+				mangle_function_type ( t, state, one.base, false, 0, out );
 
 				return;
 
@@ -487,7 +496,7 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 		case type_kind::FUNCTION:
 
 			out.letter ( '6' );
-			mangle_function_type ( t, state, type, false, out );
+			mangle_function_type ( t, state, type, false, 0, out );
 
 			return;
 
@@ -508,7 +517,7 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 
 }
 
-void code::mangle_function_type ( translation& t, mangle_state& state, int32_t function_type, bool structor, stock::writer& out ) {
+void code::mangle_function_type ( translation& t, mangle_state& state, int32_t function_type, bool structor, uint64_t arrays, stock::writer& out ) {
 
 	const type_entry type = types_at ( t.types, function_type );
 	stock::list < int32_t > parameters;
@@ -527,8 +536,8 @@ void code::mangle_function_type ( translation& t, mangle_state& state, int32_t f
 
 	} else {
 
-		for ( int32_t one : parameters )
-			mangle_parameter ( t, state, one, out );
+		for ( int32_t i = 0; i < parameters.count ( ); i++ )
+			mangle_parameter ( t, state, parameters [ i ], i < ENTITIES_MOST_ARRAYS && ( arrays >> i & 1 ) != 0, out );
 
 		out.letter ( type.variadic ? 'Z' : '@' );
 
@@ -538,9 +547,10 @@ void code::mangle_function_type ( translation& t, mangle_state& state, int32_t f
 
 }
 
-void code::mangle_parameter ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
+void code::mangle_parameter ( translation& t, mangle_state& state, int32_t type, bool array, stock::writer& out ) {
 
-	int32_t key = types_unqualified ( t.types, type );
+	int32_t written = types_qualified ( t.types, type, array ? TYPES_CONST : 0 );
+	int32_t key = array ? written : types_unqualified ( t.types, type );
 
 	for ( int32_t i = 0; i < state.types.count ( ); i++ ) {
 
@@ -556,7 +566,7 @@ void code::mangle_parameter ( translation& t, mangle_state& state, int32_t type,
 
 	stock::writer encoded;
 
-	mangle_type ( t, state, type, encoded );
+	mangle_type ( t, state, written, encoded );
 
 	if ( encoded.size ( ) > 1 && state.types.count ( ) < MANGLE_MOST_BACK )
 		state.types.push ( key );
@@ -677,7 +687,7 @@ void code::mangle_function ( translation& t, int32_t function_index, stock::writ
 
 	}
 
-	mangle_function_type ( t, state, one.type, structor, out );
+	mangle_function_type ( t, state, one.type, structor, one.arrays, out );
 
 }
 
@@ -703,14 +713,51 @@ void code::mangle_thunk ( translation& t, int32_t function_index, int64_t adjust
 	out.letter ( one.access == ENTITIES_PRIVATE ? 'G' : one.access == ENTITIES_PROTECTED ? 'O' : 'W' );
 	mangle_number ( adjust, out );
 	mangle_object ( scopes_object_qualifiers ( one.flags ), out );
-	mangle_function_type ( t, state, one.type, structor, out );
+	mangle_function_type ( t, state, one.type, structor, one.arrays, out );
+
+}
+
+void code::mangle_variable_type ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
+
+	const type_entry one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::POINTER || one.kind == type_kind::REFERENCE || one.kind == type_kind::RVALUE ) {
+
+		mangle_type ( t, state, type, out );
+		out.letter ( 'E' );
+		mangle_qualifiers ( types_at ( t.types, mangle_element ( t, one.base ) ).qualifiers, out );
+
+		return;
+
+	}
+
+	if ( one.kind == type_kind::ARRAY ) {
+
+		uint8_t qualifiers = types_at ( t.types, mangle_element ( t, type ) ).qualifiers;
+		bool nested = types_kind ( t.types, one.base ) == type_kind::ARRAY;
+
+		mangle_pointer ( qualifiers, out );
+		mangle_qualifiers ( nested ? 0 : qualifiers, out );
+
+		if ( nested )
+			mangle_array ( t, state, one.base, out );
+		else
+			mangle_type ( t, state, one.base, out );
+
+		mangle_qualifiers ( nested ? 0 : qualifiers, out );
+
+		return;
+
+	}
+
+	mangle_type ( t, state, type, out );
+	mangle_qualifiers ( one.qualifiers, out );
 
 }
 
 void code::mangle_variable ( translation& t, int32_t name, int32_t scope, int32_t type, bool member, uint8_t access, stock::writer& out ) {
 
 	mangle_state state;
-	const type_entry one = types_at ( t.types, type );
 
 	out.letter ( '?' );
 	mangle_piece ( state, names_letters ( t.names, name ), names_size ( t.names, name ), out );
@@ -721,50 +768,7 @@ void code::mangle_variable ( translation& t, int32_t name, int32_t scope, int32_
 	else
 		out.letter ( '3' );
 
-	if ( one.kind == type_kind::POINTER || one.kind == type_kind::REFERENCE || one.kind == type_kind::RVALUE ) {
-
-		mangle_type ( t, state, type, out );
-		out.letter ( 'E' );
-		mangle_qualifiers ( types_at ( t.types, one.base ).qualifiers, out );
-
-		return;
-
-	}
-
-	if ( one.kind == type_kind::ARRAY ) {
-
-		stock::list < int64_t > lengths;
-		int32_t element = one.base;
-
-		while ( types_kind ( t.types, element ) == type_kind::ARRAY ) {
-
-			lengths.push ( types_at ( t.types, element ).length );
-			element = types_at ( t.types, element ).base;
-
-		}
-
-		out.letter ( 'P' );
-		mangle_qualifiers ( types_at ( t.types, element ).qualifiers, out );
-
-		if ( !lengths.empty ( ) ) {
-
-			out.letter ( 'Y' );
-			mangle_number ( lengths.count ( ), out );
-
-			for ( int64_t length : lengths )
-				mangle_number ( length, out );
-
-		}
-
-		mangle_type ( t, state, types_unqualified ( t.types, element ), out );
-		mangle_qualifiers ( types_at ( t.types, element ).qualifiers, out );
-
-		return;
-
-	}
-
-	mangle_type ( t, state, type, out );
-	mangle_qualifiers ( one.qualifiers, out );
+	mangle_variable_type ( t, state, type, out );
 
 }
 
@@ -772,25 +776,13 @@ void code::mangle_variable_template ( translation& t, int32_t template_index, co
 
 	mangle_state state;
 	stock::writer id;
-	const type_entry one = types_at ( t.types, type );
 
 	mangle_template_id ( t, t.templates [ template_index ].name, arguments, count, id );
 	out.letter ( '?' );
 	mangle_piece ( state, id.get ( ), id.size ( ), out );
 	mangle_scope ( t, state, t.templates [ template_index ].scope, out );
 	out.letter ( t.templates [ template_index ].record >= 0 ? '2' : '3' );
-	mangle_type ( t, state, type, out );
-
-	if ( one.kind == type_kind::POINTER || one.kind == type_kind::REFERENCE || one.kind == type_kind::RVALUE ) {
-
-		out.letter ( 'E' );
-		mangle_qualifiers ( types_at ( t.types, one.base ).qualifiers, out );
-
-		return;
-
-	}
-
-	mangle_qualifiers ( one.qualifiers, out );
+	mangle_variable_type ( t, state, type, out );
 
 }
 

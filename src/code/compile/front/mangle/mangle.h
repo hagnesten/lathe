@@ -52,13 +52,17 @@ namespace code {
 
 	void mangle_type ( translation& t, mangle_state& state, int32_t type, stock::writer& out );
 
+	void mangle_pointer ( uint8_t qualifiers, stock::writer& out );
+
+	int32_t mangle_element ( const translation& t, int32_t type );
+
 	void mangle_array ( translation& t, mangle_state& state, int32_t type, stock::writer& out );
 
 	void mangle_pointee ( translation& t, mangle_state& state, int32_t type, stock::writer& out );
 
-	void mangle_function_type ( translation& t, mangle_state& state, int32_t function_type, bool structor, stock::writer& out );
+	void mangle_function_type ( translation& t, mangle_state& state, int32_t function_type, bool structor, uint64_t arrays, stock::writer& out );
 
-	void mangle_parameter ( translation& t, mangle_state& state, int32_t type, stock::writer& out );
+	void mangle_parameter ( translation& t, mangle_state& state, int32_t type, bool array, stock::writer& out );
 
 	void mangle_result ( translation& t, mangle_state& state, int32_t type, stock::writer& out );
 
@@ -75,6 +79,8 @@ namespace code {
 	void mangle_object ( uint8_t qualifiers, stock::writer& out );
 
 	void mangle_thunk ( translation& t, int32_t function_index, int64_t adjust, stock::writer& out );
+
+	void mangle_variable_type ( translation& t, mangle_state& state, int32_t type, stock::writer& out );
 
 	void mangle_variable ( translation& t, int32_t name, int32_t scope, int32_t type, bool member, uint8_t access, stock::writer& out );
 

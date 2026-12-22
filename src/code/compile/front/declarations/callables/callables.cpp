@@ -251,6 +251,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.flags = flags;
 		made.place = named.place;
 		made.parameters_first = named.parameters_first;
+		made.arrays = named.arrays;
 		made.noexcept_first = named.noexcept_first;
 		made.needs = instantiating || specializing ? token_span ( ) : named.needs;
 		made.parameter_names = named.parameter_names;

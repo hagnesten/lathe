@@ -758,6 +758,9 @@ void code::declarations_parameters ( translation& t, declarator& out, stock::lis
 		if ( types_kind ( t.types, type ) == type_kind::VOID )
 			read_problem ( t, place, "a parameter cannot be void" );
 
+		if ( types_kind ( t.types, named.type ) == type_kind::ARRAY && types.count ( ) < ENTITIES_MOST_ARRAYS )
+			out.arrays |= 1ull << types.count ( );
+
 		types.push ( type );
 		out.parameter_names.push ( named.name );
 
