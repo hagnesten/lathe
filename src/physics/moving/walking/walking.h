@@ -1,0 +1,160 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/math/vectors/vectors.h"
+#include "stock/math/positions/positions.h"
+#include "physics/geometry/shapes/shapes.h"
+#include "physics/dynamics/space/space.h"
+#include "physics/dynamics/queries/queries.h"
+#include "physics/moving/arcs/arcs.h"
+
+#define WALKING_PIECES 256
+#define WALKING_HALVINGS 24
+#define WALKING_PLANES 3
+#define WALKING_STILL 0.000001
+#define WALKING_MOMENT 0.000000001
+#define WALKING_NEVER 1000.0
+#define WALKING_THIN 0.05f
+#define WALKING_DEEP 0.005
+#define WALKING_BUMP 0.05
+#define WALKING_NARROW 0.01
+#define WALKING_UPWARD 0.1f
+#define WALKING_REACH 0.15
+#define WALKING_SLIDE 0.02
+#define WALKING_ROUND 0.004
+#define WALKING_SAME 0.000001
+
+namespace physics {
+
+	enum class walk_happening : uint32_t {
+
+		LEFT,
+		JUMPED,
+		LANDED,
+		BUMPED
+
+	};
+
+	struct walk_settings {
+
+		double radius = 0.35;
+		double height = 1.8;
+		double crouch_height = 1.2;
+		double step = 0.35;
+		double slope = 0.64;
+		double speed = 5.0;
+		double crouch_speed = 2.5;
+		double quicken = 50.0;
+		double slow = 50.0;
+		double air_quicken = 10.0;
+		double gravity = 9.81;
+		double jump_height = 1.0;
+		double late_jump = 0.1;
+		double early_jump = 0.1;
+		query_filter filter;
+
+	};
+
+	struct walk_order {
+
+		double time = 0.0;
+		stock::vector3d wish;
+		bool jump = false;
+		bool crouch = false;
+
+	};
+
+	struct walk_state {
+
+		stock::vector3d place;
+		stock::vector3d velocity;
+		stock::vector3 ground;
+		double in_air = 0.0;
+		double jump_asked = WALKING_NEVER;
+		uint64_t stands_on = 0;
+		stock::vector3 stands_at;
+		bool grounded = false;
+		bool crouched = false;
+		bool jumped = false;
+
+	};
+
+	struct walk_event {
+
+		walk_happening kind = walk_happening::LEFT;
+		double time = 0.0;
+		uint64_t key = 0;
+		stock::vector3 point;
+		stock::vector3 normal;
+		double speed = 0.0;
+
+	};
+
+	struct walk_footing {
+
+		bool found = false;
+		int32_t body = SPACE_NONE;
+		double height = 0.0;
+		stock::vector3 point;
+		stock::vector3 normal;
+
+	};
+
+	struct walk_run {
+
+		space& in;
+		const walk_settings& how;
+		walk_state& state;
+		stock::list < walk_event >& events;
+		walk_order order;
+		double time = 0.0;
+		stock::vector3d planes [ WALKING_PLANES ];
+		int32_t plane_count = 0;
+		double slid = 0.0;
+		double hold = WALKING_ROUND;
+		stock::vector3d last;
+
+	};
+
+	shape walking_shape ( const walk_settings& how, bool crouched, double lifted );
+
+	void walking_step ( space& in, const walk_settings& how, const walk_order* orders, int32_t count, double step, walk_state& state, stock::list < walk_event >& events );
+
+	void walking_order ( walk_run& run, const walk_order& now );
+
+	void walking_until ( walk_run& run, double end );
+
+	double walking_wish ( const walk_run& run, double most, arc& out );
+
+	void walking_ground ( walk_run& run, double left );
+
+	void walking_air ( walk_run& run, double left );
+
+	bool walking_land ( walk_run& run, const arc& path, double time );
+
+	void walking_leave ( walk_run& run );
+
+	void walking_jump ( walk_run& run );
+
+	void walking_meet ( walk_run& run, stock::vector3d normal, uint64_t key, stock::vector3 point );
+
+	double walking_reach ( const arc& path, double time, double most );
+
+	void walking_slide ( walk_run& run, double far );
+
+	stock::vector3d walking_along ( const walk_run& run, stock::vector3d way );
+
+	walk_footing walking_footing ( const space& in, const walk_settings& how, stock::vector3d place );
+
+	bool walking_fits ( const space& in, const walk_settings& how, bool crouched, stock::vector3d place );
+
+	void walking_ride ( space& in, walk_state& state );
+
+	void walking_hold ( space& in, walk_state& state );
+
+	stock::vector3d walking_carried ( space& in, const walk_state& state );
+
+	void walking_clear ( const space& in, const walk_settings& how, walk_state& state );
+
+}

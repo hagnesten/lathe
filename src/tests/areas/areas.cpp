@@ -86,6 +86,7 @@
 #include "tests/flatten_tests/flatten_tests.h"
 #include "tests/flesh_tests/flesh_tests.h"
 #include "tests/flow_tests/flow_tests.h"
+#include "tests/flying_tests/flying_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
 #include "tests/font_finding_tests/font_finding_tests.h"
 #include "tests/function_name_tests/function_name_tests.h"
@@ -333,6 +334,7 @@
 #include "tests/variants_tests/variants_tests.h"
 #include "tests/vorbis_tests/vorbis_tests.h"
 #include "tests/vp8_tests/vp8_tests.h"
+#include "tests/walking_tests/walking_tests.h"
 #include "tests/watching_tests/watching_tests.h"
 #include "tests/wav_tests/wav_tests.h"
 #include "tests/weave_tests/weave_tests.h"
@@ -442,6 +444,7 @@ void tests::areas_add ( suite& into ) {
 	flatten_tests ( into );
 	flesh_tests ( into );
 	flow_tests ( into );
+	flying_tests ( into );
 	font_file_tests ( into );
 	font_finding_tests ( into );
 	function_name_tests ( into );
@@ -689,6 +692,7 @@ void tests::areas_add ( suite& into ) {
 	variants_tests ( into );
 	vorbis_tests ( into );
 	vp8_tests ( into );
+	walking_tests ( into );
 	watching_tests ( into );
 	wav_tests ( into );
 	weave_tests ( into );

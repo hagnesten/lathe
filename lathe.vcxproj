@@ -647,6 +647,9 @@
     <ClCompile Include="src\physics\geometry\frames\frames.cpp" />
     <ClCompile Include="src\physics\geometry\hulls\hulls.cpp" />
     <ClCompile Include="src\physics\geometry\shapes\shapes.cpp" />
+    <ClCompile Include="src\physics\moving\arcs\arcs.cpp" />
+    <ClCompile Include="src\physics\moving\flying\flying.cpp" />
+    <ClCompile Include="src\physics\moving\walking\walking.cpp" />
     <ClCompile Include="src\play\animating\animating.cpp" />
     <ClCompile Include="src\play\answering\answering.cpp" />
     <ClCompile Include="src\play\arriving\arriving.cpp" />
@@ -1017,6 +1020,7 @@
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp" />
     <ClCompile Include="src\tests\flesh_tests\flesh_tests.cpp" />
     <ClCompile Include="src\tests\flow_tests\flow_tests.cpp" />
+    <ClCompile Include="src\tests\flying_tests\flying_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
     <ClCompile Include="src\tests\font_finding_tests\font_finding_tests.cpp" />
     <ClCompile Include="src\tests\function_name_tests\function_name_tests.cpp" />
@@ -1278,6 +1282,7 @@
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
     <ClCompile Include="src\tests\vp8_tests\vp8_tests.cpp" />
     <ClCompile Include="src\tests\vp8_tools\vp8_tools.cpp" />
+    <ClCompile Include="src\tests\walking_tests\walking_tests.cpp" />
     <ClCompile Include="src\tests\watching_tests\watching_tests.cpp" />
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp" />
     <ClCompile Include="src\tests\weave_tests\weave_tests.cpp" />
@@ -2171,6 +2176,9 @@
     <ClInclude Include="src\physics\geometry\frames\frames.h" />
     <ClInclude Include="src\physics\geometry\hulls\hulls.h" />
     <ClInclude Include="src\physics\geometry\shapes\shapes.h" />
+    <ClInclude Include="src\physics\moving\arcs\arcs.h" />
+    <ClInclude Include="src\physics\moving\flying\flying.h" />
+    <ClInclude Include="src\physics\moving\walking\walking.h" />
     <ClInclude Include="src\play\animating\animating.h" />
     <ClInclude Include="src\play\answering\answering.h" />
     <ClInclude Include="src\play\arriving\arriving.h" />
@@ -2555,6 +2563,7 @@
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h" />
     <ClInclude Include="src\tests\flesh_tests\flesh_tests.h" />
     <ClInclude Include="src\tests\flow_tests\flow_tests.h" />
+    <ClInclude Include="src\tests\flying_tests\flying_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\font_finding_tests\font_finding_tests.h" />
     <ClInclude Include="src\tests\function_name_tests\function_name_tests.h" />
@@ -2817,6 +2826,7 @@
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />
     <ClInclude Include="src\tests\vp8_tests\vp8_tests.h" />
     <ClInclude Include="src\tests\vp8_tools\vp8_tools.h" />
+    <ClInclude Include="src\tests\walking_tests\walking_tests.h" />
     <ClInclude Include="src\tests\watching_tests\watching_tests.h" />
     <ClInclude Include="src\tests\wav_tests\wav_tests.h" />
     <ClInclude Include="src\tests\weave_tests\weave_tests.h" />

@@ -2221,6 +2221,18 @@
     <Filter Include="src\physics\geometry\shapes">
       <UniqueIdentifier>{D2F7CE45-F383-23CD-803B-3FA7207AF516}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\moving">
+      <UniqueIdentifier>{569BE67D-B91D-2305-4E8B-C987E5D0317C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\moving\arcs">
+      <UniqueIdentifier>{23B4D2A7-F3F9-3CEF-54ED-35DBF288D972}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\moving\flying">
+      <UniqueIdentifier>{C56BB2B9-E95E-C433-75AA-470501A3ABE1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\moving\walking">
+      <UniqueIdentifier>{4305F2DA-5C85-0806-03C7-A28B59EF2331}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play">
       <UniqueIdentifier>{578EE5C5-3542-F676-7648-BD8BA759AAA1}</UniqueIdentifier>
     </Filter>
@@ -3490,6 +3502,9 @@
     <Filter Include="src\tests\flow_tests">
       <UniqueIdentifier>{B3533B4D-EC07-6731-98C2-72156687649E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\flying_tests">
+      <UniqueIdentifier>{EC8CEF26-A0D3-B011-A4C1-89F91501E47F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\font_file_tests">
       <UniqueIdentifier>{6DAC3A44-579A-189F-EBA1-F3981178B72E}</UniqueIdentifier>
     </Filter>
@@ -4278,6 +4293,9 @@
     </Filter>
     <Filter Include="src\tests\vp8_tools">
       <UniqueIdentifier>{9BD5369C-5ADF-10A4-914B-EBC29926CC91}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\walking_tests">
+      <UniqueIdentifier>{AC41EA89-7D25-9C1D-5E3E-B4670BB8C9BC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\watching_tests">
       <UniqueIdentifier>{533B53C5-AA93-DC14-6EC7-946676892814}</UniqueIdentifier>
@@ -6945,6 +6963,15 @@
     <ClCompile Include="src\physics\geometry\shapes\shapes.cpp">
       <Filter>src\physics\geometry\shapes</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\moving\arcs\arcs.cpp">
+      <Filter>src\physics\moving\arcs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\moving\flying\flying.cpp">
+      <Filter>src\physics\moving\flying</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\moving\walking\walking.cpp">
+      <Filter>src\physics\moving\walking</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\animating\animating.cpp">
       <Filter>src\play\animating</Filter>
     </ClCompile>
@@ -8055,6 +8082,9 @@
     <ClCompile Include="src\tests\flow_tests\flow_tests.cpp">
       <Filter>src\tests\flow_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\flying_tests\flying_tests.cpp">
+      <Filter>src\tests\flying_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp">
       <Filter>src\tests\font_file_tests</Filter>
     </ClCompile>
@@ -8837,6 +8867,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\vp8_tools\vp8_tools.cpp">
       <Filter>src\tests\vp8_tools</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\walking_tests\walking_tests.cpp">
+      <Filter>src\tests\walking_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\watching_tests\watching_tests.cpp">
       <Filter>src\tests\watching_tests</Filter>
@@ -11513,6 +11546,15 @@
     <ClInclude Include="src\physics\geometry\shapes\shapes.h">
       <Filter>src\physics\geometry\shapes</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\moving\arcs\arcs.h">
+      <Filter>src\physics\moving\arcs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\moving\flying\flying.h">
+      <Filter>src\physics\moving\flying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\moving\walking\walking.h">
+      <Filter>src\physics\moving\walking</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\animating\animating.h">
       <Filter>src\play\animating</Filter>
     </ClInclude>
@@ -12665,6 +12707,9 @@
     <ClInclude Include="src\tests\flow_tests\flow_tests.h">
       <Filter>src\tests\flow_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\flying_tests\flying_tests.h">
+      <Filter>src\tests\flying_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h">
       <Filter>src\tests\font_file_tests</Filter>
     </ClInclude>
@@ -13450,6 +13495,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\vp8_tools\vp8_tools.h">
       <Filter>src\tests\vp8_tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\walking_tests\walking_tests.h">
+      <Filter>src\tests\walking_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\watching_tests\watching_tests.h">
       <Filter>src\tests\watching_tests</Filter>

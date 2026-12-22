@@ -679,6 +679,9 @@ SOURCES = \
 	src/physics/geometry/frames/frames.cpp \
 	src/physics/geometry/hulls/hulls.cpp \
 	src/physics/geometry/shapes/shapes.cpp \
+	src/physics/moving/arcs/arcs.cpp \
+	src/physics/moving/flying/flying.cpp \
+	src/physics/moving/walking/walking.cpp \
 	src/play/animating/animating.cpp \
 	src/play/answering/answering.cpp \
 	src/play/arriving/arriving.cpp \
@@ -1049,6 +1052,7 @@ SOURCES = \
 	src/tests/flatten_tests/flatten_tests.cpp \
 	src/tests/flesh_tests/flesh_tests.cpp \
 	src/tests/flow_tests/flow_tests.cpp \
+	src/tests/flying_tests/flying_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
 	src/tests/font_finding_tests/font_finding_tests.cpp \
 	src/tests/function_name_tests/function_name_tests.cpp \
@@ -1310,6 +1314,7 @@ SOURCES = \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
 	src/tests/vp8_tests/vp8_tests.cpp \
 	src/tests/vp8_tools/vp8_tools.cpp \
+	src/tests/walking_tests/walking_tests.cpp \
 	src/tests/watching_tests/watching_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
 	src/tests/weave_tests/weave_tests.cpp \
@@ -2216,6 +2221,9 @@ HEADERS = \
 	src/physics/geometry/frames/frames.h \
 	src/physics/geometry/hulls/hulls.h \
 	src/physics/geometry/shapes/shapes.h \
+	src/physics/moving/arcs/arcs.h \
+	src/physics/moving/flying/flying.h \
+	src/physics/moving/walking/walking.h \
 	src/play/animating/animating.h \
 	src/play/answering/answering.h \
 	src/play/arriving/arriving.h \
@@ -2600,6 +2608,7 @@ HEADERS = \
 	src/tests/flatten_tests/flatten_tests.h \
 	src/tests/flesh_tests/flesh_tests.h \
 	src/tests/flow_tests/flow_tests.h \
+	src/tests/flying_tests/flying_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/font_finding_tests/font_finding_tests.h \
 	src/tests/function_name_tests/function_name_tests.h \
@@ -2862,6 +2871,7 @@ HEADERS = \
 	src/tests/vorbis_tests/vorbis_tests.h \
 	src/tests/vp8_tests/vp8_tests.h \
 	src/tests/vp8_tools/vp8_tools.h \
+	src/tests/walking_tests/walking_tests.h \
 	src/tests/watching_tests/watching_tests.h \
 	src/tests/wav_tests/wav_tests.h \
 	src/tests/weave_tests/weave_tests.h \
