@@ -5,6 +5,7 @@
 
 void graphics::overlaps_box ( const mesh_drawer& drawer, const mesh_item& item, const float* matrix, overlap_box& out ) {
 
+	const mesh_sheet* sheet = item.sheet.get ( );
 	int32_t slot = meshes_file_find ( drawer, item.file );
 
 	for ( int32_t i = 0; i < 8; i++ ) {
@@ -16,7 +17,9 @@ void graphics::overlaps_box ( const mesh_drawer& drawer, const mesh_item& item, 
 
 			float side = ( ( i >> c ) & 1 ) ? 0.5f : -0.5f;
 
-			if ( slot >= 0 )
+			if ( sheet )
+				side = ( ( i >> c ) & 1 ) ? sheet->high [ c ] : sheet->low [ c ];
+			else if ( slot >= 0 )
 				side = ( drawer.files [ slot ].low [ c ] + drawer.files [ slot ].high [ c ] ) * 0.5f + ( drawer.files [ slot ].high [ c ] - drawer.files [ slot ].low [ c ] ) * side * OVERLAPS_POSED;
 
 			for ( int32_t r = 0; r < 3; r++ )

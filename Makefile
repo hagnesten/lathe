@@ -671,6 +671,8 @@ SOURCES = \
 	src/physics/geometry/shapes/shapes.cpp \
 	src/physics/geometry/sinking/sinking.cpp \
 	src/physics/geometry/splits/splits.cpp \
+	src/physics/liquid/flowing/flowing.cpp \
+	src/physics/liquid/skinning/skinning.cpp \
 	src/physics/moving/arcs/arcs.cpp \
 	src/physics/moving/flying/flying.cpp \
 	src/physics/moving/walking/walking.cpp \
@@ -732,6 +734,8 @@ SOURCES = \
 	src/play/photometry/photometry.cpp \
 	src/play/picture/picture.cpp \
 	src/play/posture/posture.cpp \
+	src/play/pour_looks/pour_looks.cpp \
+	src/play/pouring/pouring.cpp \
 	src/play/probing/probing.cpp \
 	src/play/ragdolling/ragdolling.cpp \
 	src/play/readying/readying.cpp \
@@ -1079,6 +1083,7 @@ SOURCES = \
 	src/tests/flatten_tests/flatten_tests.cpp \
 	src/tests/flesh_tests/flesh_tests.cpp \
 	src/tests/flow_tests/flow_tests.cpp \
+	src/tests/flowing_tests/flowing_tests.cpp \
 	src/tests/flying_tests/flying_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
 	src/tests/font_finding_tests/font_finding_tests.cpp \
@@ -1211,6 +1216,7 @@ SOURCES = \
 	src/tests/playing_tests/playing_tests.cpp \
 	src/tests/png_tests/png_tests.cpp \
 	src/tests/post_tests/post_tests.cpp \
+	src/tests/pouring_tests/pouring_tests.cpp \
 	src/tests/prediction_tests/prediction_tests.cpp \
 	src/tests/presetting_tests/presetting_tests.cpp \
 	src/tests/pressing_tests/pressing_tests.cpp \
@@ -2253,6 +2259,8 @@ HEADERS = \
 	src/physics/geometry/shapes/shapes.h \
 	src/physics/geometry/sinking/sinking.h \
 	src/physics/geometry/splits/splits.h \
+	src/physics/liquid/flowing/flowing.h \
+	src/physics/liquid/skinning/skinning.h \
 	src/physics/moving/arcs/arcs.h \
 	src/physics/moving/flying/flying.h \
 	src/physics/moving/walking/walking.h \
@@ -2314,6 +2322,8 @@ HEADERS = \
 	src/play/photometry/photometry.h \
 	src/play/picture/picture.h \
 	src/play/posture/posture.h \
+	src/play/pour_looks/pour_looks.h \
+	src/play/pouring/pouring.h \
 	src/play/probing/probing.h \
 	src/play/ragdolling/ragdolling.h \
 	src/play/readying/readying.h \
@@ -2676,6 +2686,7 @@ HEADERS = \
 	src/tests/flatten_tests/flatten_tests.h \
 	src/tests/flesh_tests/flesh_tests.h \
 	src/tests/flow_tests/flow_tests.h \
+	src/tests/flowing_tests/flowing_tests.h \
 	src/tests/flying_tests/flying_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/font_finding_tests/font_finding_tests.h \
@@ -2809,6 +2820,7 @@ HEADERS = \
 	src/tests/playing_tests/playing_tests.h \
 	src/tests/png_tests/png_tests.h \
 	src/tests/post_tests/post_tests.h \
+	src/tests/pouring_tests/pouring_tests.h \
 	src/tests/prediction_tests/prediction_tests.h \
 	src/tests/presetting_tests/presetting_tests.h \
 	src/tests/pressing_tests/pressing_tests.h \

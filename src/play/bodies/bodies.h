@@ -26,6 +26,7 @@
 #define BODIES_ROPES_3D 6
 #define BODIES_ROPES_2D 7
 #define BODIES_CLOTHS 8
+#define BODIES_LIQUIDS 9
 #define BODIES_TILE_KEY 0x8000000000000000ull
 
 namespace play {

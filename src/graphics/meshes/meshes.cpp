@@ -2298,6 +2298,9 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 	while ( fine && from < drawer.blended.count ( ) ) {
 
 		const mesh_item& first = *drawer.leveled [ from ];
+		const mesh_sheet* sheet = first.sheet.get ( );
+		const sheet_place* place = sheet && !sheet->corners.empty ( ) ? sheets_put ( drawer, *sheet ) : nullptr;
+		bool filed = !first.file.empty ( ) && !sheet;
 		int32_t blend = materials_blend ( drawer, first );
 		int32_t sides = materials_sides ( drawer, first );
 		int32_t paint = materials_paint ( drawer, first.material );
@@ -2318,7 +2321,7 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 			until++;
 
 		sampled_pipeline& plain = blend == MESH_BLEND_ADD ? drawer.shine [ sides ] : drawer.glass [ sides ];
-		gpu::bind_set look = first.file.empty ( ) ? meshes_item_set ( drawer, first, false ) : gpu::bind_set ( );
+		gpu::bind_set look = filed ? gpu::bind_set ( ) : meshes_item_set ( drawer, first, false );
 		const solid_range& range = drawer.solids.ranges [ 0 ] [ static_cast < int32_t > ( first.shape ) ];
 		bool mirrored = materials_mirrored ( first );
 
@@ -2329,7 +2332,7 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 			drawer.painting = first.liquid ? liquids_key ( paint ) : paint;
 			fine = gpu::pipeline_set ( list, pipeline ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps );
 
-			if ( !first.file.empty ( ) ) {
+			if ( filed ) {
 
 				fine = fine && meshes_draw_files ( drawer, list, &first, 1, false, blend );
 
@@ -2337,15 +2340,20 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 
 			}
 
-			if ( !look.value )
+			if ( !look.value || ( sheet && !place ) )
 				continue;
 
-			fine = fine && gpu::bind_set_use ( list, 2, look ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, instances, offset ) && gpu::indices_set ( list, drawer.indices, 0, true ) && gpu::draw_indexed ( list, range.index_count, until - from, range.first_index, 0, from );
+			fine = fine && gpu::bind_set_use ( list, 2, look ) && gpu::vertices_set ( list, 1, instances, offset );
+
+			if ( place )
+				fine = fine && gpu::vertices_set ( list, 0, place->buffer, place->points ) && gpu::indices_set ( list, place->buffer, place->corners, true ) && gpu::draw_indexed ( list, first.sheet_count > 0 ? first.sheet_count : sheet->corners.count ( ), 1, first.sheet_first, 0, from );
+			else
+				fine = fine && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::indices_set ( list, drawer.indices, 0, true ) && gpu::draw_indexed ( list, range.index_count, until - from, range.first_index, 0, from );
 			drawer.draws++;
 
 		}
 
-		if ( !first.file.empty ( ) )
+		if ( filed )
 			fine = fine && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamps, &first, 1, false, blend );
 
 		from = until;
@@ -2358,6 +2366,6 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 
 bool graphics::meshes_draw_alike ( const mesh_item& a, const mesh_item& b ) {
 
-	return !a.liquid && !b.liquid && a.blend == b.blend && a.shape == b.shape && a.round == b.round && a.picture == b.picture && a.material == b.material && b.file.empty ( );
+	return !a.liquid && !b.liquid && !a.sheet.get ( ) && !b.sheet.get ( ) && a.blend == b.blend && a.shape == b.shape && a.round == b.round && a.picture == b.picture && a.material == b.material && b.file.empty ( );
 
 }

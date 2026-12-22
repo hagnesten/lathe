@@ -158,6 +158,22 @@ void workshop::equipping_register ( action_registry& registry ) {
 	made.run = equipping_soft;
 	actions_register ( registry, made, why );
 
+	action_argument poured = actions_argument ( "kind", argument_kind::CHOICE, "What to make: a pool that fills a box, a spout that pours, or a meter that measures how much is inside it", false, "pool" );
+
+	for ( const char* one : equipping_liquid_kinds )
+		poured.choices.push ( stock::text ( one ) );
+
+	made.arguments.clear ( );
+	made.arguments.push ( poured );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "For a pool, the box to turn into liquid; for a spout or a meter, the liquid it belongs to, as @id", false, "none" ) );
+	made.name = stock::text ( "liquid_add" );
+	made.title = stock::text ( "Add liquid" );
+	made.description = stock::text ( "Makes a pool of liquid a meter wide, or turns the box an entity shows into liquid. A spout pours into the liquid it is given, or into one of its own; a meter measures the liquid it is given, or all. It is one step." );
+	made.menu = stock::text ( "Entity/Liquid" );
+	made.keywords = stock::text ( "physics liquid fluid water oil honey lava pour fill tank glass tap faucet drain splash particles" );
+	made.run = equipping_liquid;
+	actions_register ( registry, made, why );
+
 	action_argument fixed = actions_argument ( "hold", argument_kind::CHOICE, "Where a thing that does not move is fixed: nowhere, at its bottom, top, two sides or all round", false, "bottom" );
 
 	for ( const char* one : equipping_break_holds )
@@ -811,6 +827,86 @@ bool workshop::equipping_soft ( action_context& at, const action_values& given, 
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 	out.message = stock::text ( "its stiffness says how hard it is to squeeze" );
+
+	return true;
+
+}
+
+bool workshop::equipping_liquid ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	bool pool = stock::equal ( given.get ( "kind" ), equipping_liquid_kinds [ 0 ] );
+	bool spout = stock::equal ( given.get ( "kind" ), equipping_liquid_kinds [ 1 ] );
+	stock::text liquid = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	bool fine = true;
+
+	auto refuse = [ & ] ( const char* why ) {
+
+		out.message = stock::text ( why );
+
+		return false;
+
+	};
+
+	auto set = [ & ] ( const char* field, const char* value ) {
+
+		fine = fine && journal_set ( *at.doc, id, field, value );
+
+	};
+
+	if ( id && !one.valid ( ) )
+		return refuse ( "there is no entity with that id in the document" );
+
+	if ( id && pool == world::world_has ( in, one, in.types.liquid_3d ) )
+		return refuse ( pool ? "the entity is already liquid" : "the entity is no liquid" );
+
+	if ( id && pool ) {
+
+		const uint8_t* bytes = world::world_read ( in, one, in.types.mesh_3d );
+		lathe::mesh_3d shown;
+
+		if ( bytes )
+			stock::bytes_copy ( &shown, bytes, sizeof ( shown ) );
+
+		if ( !bytes || shown.shape != lathe::MESH_3D_CUBE )
+			return refuse ( "the entity shows no box to turn into liquid" );
+
+		const int32_t types [ EQUIPPING_SOFT_PARTS - 1 ] = { in.types.mesh_3d, in.types.rigid_body_3d, in.types.collider_3d };
+		const char* parts [ EQUIPPING_SOFT_PARTS - 1 ] = { "mesh_3d", "rigid_body_3d", "collider_3d" };
+
+		for ( int32_t i = 0; i < EQUIPPING_SOFT_PARTS - 1; i++ )
+			if ( world::world_has ( in, one, types [ i ] ) )
+				fine = fine && journal_remove ( *at.doc, id, parts [ i ] );
+
+		set ( "liquid_3d.color", stock::writer ( ).real ( shown.color.x ).letter ( ' ' ).real ( shown.color.y ).letter ( ' ' ).real ( shown.color.z ).letter ( ' ' ).real ( shown.color.w ).get ( ) );
+
+	} else {
+
+		uint64_t under = pool ? 0 : id;
+
+		id = journal_create ( *at.doc );
+		set ( "name.value", pool ? "\"Liquid\"" : spout ? "\"Spout\"" : "\"Meter\"" );
+		set ( "position.value", pool ? "0 1 0" : spout ? "0 3 0" : "0 0.5 0" );
+
+		if ( pool )
+			set ( "liquid_3d.size", "1 1 1" );
+		else if ( spout && !under )
+			set ( "liquid_3d.size", "0 0 0" );
+
+		if ( under )
+			set ( spout ? "liquid_spout_3d.liquid" : "liquid_meter_3d.liquid", liquid.get ( ) );
+		else if ( !pool )
+			set ( spout ? "liquid_spout_3d.flow" : "liquid_meter_3d.size", spout ? "10" : "1 1 1" );
+
+	}
+
+	if ( !fine )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( pool ? "it needs a tank or a floor to lie in" : spout ? "it pours along its arrow while the game runs" : "its liters say how much is inside" );
 
 	return true;
 

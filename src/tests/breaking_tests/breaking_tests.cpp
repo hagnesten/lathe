@@ -405,15 +405,29 @@ void tests::breaking_clears_its_debris ( check& report ) {
 	report.expect ( loose > 5, "a wall leaves rubble" );
 	report.same ( breaking_all ( game ).count ( ), 6, "of which the project keeps as many pieces as it wants, beside what stands" );
 
-	for ( world::entity one : breaking_all ( game ) )
+	int64_t first = 60;
+	int64_t last = 0;
+
+	for ( world::entity one : breaking_all ( game ) ) {
+
+		lathe::broken_3d state;
+
 		world::cells_edit < lathe::breakable_3d > ( game, one, game.types.breakable_3d )->keep = 2.0f;
+
+		if ( !world::cells_read ( game, one, game.types.broken_3d, state ) || state.since == 0 )
+			continue;
+
+		first = stock::min ( first, state.since );
+		last = stock::max ( last, state.since );
+
+	}
 
 	int64_t* number = reinterpret_cast < int64_t* > ( world::resource_write ( game, game.types.tick ) + 8 );
 
-	*number = 119;
+	*number = first + 118;
 	bodies_run ( bench.bodies, 1 );
 	report.same ( breaking_all ( game ).count ( ), 6, "just before their time they are there" );
-	*number = 120;
+	*number = last + 119;
 	bodies_run ( bench.bodies, 1 );
 	report.same ( breaking_all ( game ).count ( ), 1, "two seconds after they came loose they are gone, and the wall stands" );
 

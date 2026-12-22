@@ -7,6 +7,8 @@
 #include "gpu/device/device.h"
 #include "graphics/instances/instances.h"
 
+#define SHEET_POINT_FLOATS 12
+
 namespace graphics {
 
 	struct mesh_drawer;
@@ -18,6 +20,8 @@ namespace graphics {
 		stock::list < float > points;
 		stock::list < uint32_t > corners;
 		uint64_t key = 0;
+		float low [ 3 ] = { };
+		float high [ 3 ] = { };
 
 	};
 

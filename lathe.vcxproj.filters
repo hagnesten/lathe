@@ -2191,6 +2191,15 @@
     <Filter Include="src\physics\geometry\splits">
       <UniqueIdentifier>{8C34E012-6CC7-32FF-4940-92DCC6504EAA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\liquid">
+      <UniqueIdentifier>{943A7F07-5A7E-E2D3-C837-4CF8A3B243DA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\liquid\flowing">
+      <UniqueIdentifier>{45BF6C70-607E-A67A-0D1C-50F154C8955C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\liquid\skinning">
+      <UniqueIdentifier>{96CBDA10-7A4B-63D4-7736-B543045C1C1B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\moving">
       <UniqueIdentifier>{569BE67D-B91D-2305-4E8B-C987E5D0317C}</UniqueIdentifier>
     </Filter>
@@ -2388,6 +2397,12 @@
     </Filter>
     <Filter Include="src\play\posture">
       <UniqueIdentifier>{FCBC6438-5C09-6375-C89C-4C59F2004FF4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\pour_looks">
+      <UniqueIdentifier>{33B81606-16BE-811F-F6C6-16578DC6672A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\pouring">
+      <UniqueIdentifier>{640203B3-C27B-C76B-DE86-B0BF522FEE4C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\probing">
       <UniqueIdentifier>{A21064EB-6BA2-F093-6C5A-3C3B13359351}</UniqueIdentifier>
@@ -3586,6 +3601,9 @@
     <Filter Include="src\tests\flow_tests">
       <UniqueIdentifier>{B3533B4D-EC07-6731-98C2-72156687649E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\flowing_tests">
+      <UniqueIdentifier>{411D015C-B496-50D2-F17A-0969EBEDB257}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\flying_tests">
       <UniqueIdentifier>{EC8CEF26-A0D3-B011-A4C1-89F91501E47F}</UniqueIdentifier>
     </Filter>
@@ -3987,6 +4005,9 @@
     </Filter>
     <Filter Include="src\tests\post_tests">
       <UniqueIdentifier>{54CB2BA5-145D-EDF2-74FE-1D32767CF261}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\pouring_tests">
+      <UniqueIdentifier>{71B8AA0A-C722-6F1B-176B-34E56EFD12B1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\prediction_tests">
       <UniqueIdentifier>{0B8A186C-A676-6C81-60D2-6D74F6023B65}</UniqueIdentifier>
@@ -7062,6 +7083,12 @@
     <ClCompile Include="src\physics\geometry\splits\splits.cpp">
       <Filter>src\physics\geometry\splits</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\liquid\flowing\flowing.cpp">
+      <Filter>src\physics\liquid\flowing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\liquid\skinning\skinning.cpp">
+      <Filter>src\physics\liquid\skinning</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\moving\arcs\arcs.cpp">
       <Filter>src\physics\moving\arcs</Filter>
     </ClCompile>
@@ -7244,6 +7271,12 @@
     </ClCompile>
     <ClCompile Include="src\play\posture\posture.cpp">
       <Filter>src\play\posture</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\pour_looks\pour_looks.cpp">
+      <Filter>src\play\pour_looks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\pouring\pouring.cpp">
+      <Filter>src\play\pouring</Filter>
     </ClCompile>
     <ClCompile Include="src\play\probing\probing.cpp">
       <Filter>src\play\probing</Filter>
@@ -8286,6 +8319,9 @@
     <ClCompile Include="src\tests\flow_tests\flow_tests.cpp">
       <Filter>src\tests\flow_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\flowing_tests\flowing_tests.cpp">
+      <Filter>src\tests\flowing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\flying_tests\flying_tests.cpp">
       <Filter>src\tests\flying_tests</Filter>
     </ClCompile>
@@ -8681,6 +8717,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\post_tests\post_tests.cpp">
       <Filter>src\tests\post_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\pouring_tests\pouring_tests.cpp">
+      <Filter>src\tests\pouring_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\prediction_tests\prediction_tests.cpp">
       <Filter>src\tests\prediction_tests</Filter>
@@ -11765,6 +11804,12 @@
     <ClInclude Include="src\physics\geometry\splits\splits.h">
       <Filter>src\physics\geometry\splits</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\liquid\flowing\flowing.h">
+      <Filter>src\physics\liquid\flowing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\liquid\skinning\skinning.h">
+      <Filter>src\physics\liquid\skinning</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\moving\arcs\arcs.h">
       <Filter>src\physics\moving\arcs</Filter>
     </ClInclude>
@@ -11947,6 +11992,12 @@
     </ClInclude>
     <ClInclude Include="src\play\posture\posture.h">
       <Filter>src\play\posture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\pour_looks\pour_looks.h">
+      <Filter>src\play\pour_looks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\pouring\pouring.h">
+      <Filter>src\play\pouring</Filter>
     </ClInclude>
     <ClInclude Include="src\play\probing\probing.h">
       <Filter>src\play\probing</Filter>
@@ -13034,6 +13085,9 @@
     <ClInclude Include="src\tests\flow_tests\flow_tests.h">
       <Filter>src\tests\flow_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\flowing_tests\flowing_tests.h">
+      <Filter>src\tests\flowing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\flying_tests\flying_tests.h">
       <Filter>src\tests\flying_tests</Filter>
     </ClInclude>
@@ -13432,6 +13486,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\post_tests\post_tests.h">
       <Filter>src\tests\post_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\pouring_tests\pouring_tests.h">
+      <Filter>src\tests\pouring_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\prediction_tests\prediction_tests.h">
       <Filter>src\tests\prediction_tests</Filter>

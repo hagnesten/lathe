@@ -162,7 +162,7 @@ A rope that snaps sends a `joint_break` event with its entity in `joint` and the
 
 ## Cloth
 
-![The scene view paused while a flag flies from its pole, a ball rolls through a curtain, a tablecloth lies over a crate and a cape follows its wearer](../media/cloth.png)
+![The game view paused while a flag flies from its pole, a curtain hangs from its rail, a cape blows from its wearer and a tablecloth lies over a crate](../media/cloth.png)
 
 A `cloth_3d` turns its entity into cloth: a flat sheet, or a model cut from the same material. It hangs, folds, lies over other bodies and pushes them, flies in the wind and can tear. **Entity > Cloth** (`cloth_add hold=top`) adds a sheet, or makes cloth of the model an entity shows with `id=@...`.
 
@@ -194,7 +194,7 @@ A resting cloth sleeps until its pins, its settings or something it touches move
 
 ## Soft bodies
 
-![Paused in the scene view: soft balls and boxes of different stiffness lie squeezed under crates, the chosen one drawn with the cage of its outer cells](../media/soft-bodies.png)
+![The scene view paused: two soft balls, a crate sunk into a mattress and a soft post bent by a ball; the chosen mattress is drawn with the cage of its outer cells](../media/soft-bodies.png)
 
 A `soft_body_3d` turns its entity into something that gives way: jelly, foam, rubber, flesh. It is a ball, a box or a closed model, filled with a lattice of cells that squeeze, stretch and swell. It lies on other bodies and pushes them, and its entity moves and turns with it, so cameras, lights and children follow. **Entity > Soft body** (`soft_add shape=ball`) adds one, or makes the ball, box or model of an entity soft with `id=@...`; its rigid body and collider go.
 
@@ -218,9 +218,46 @@ A `soft_body_3d` turns its entity into something that gives way: jelly, foam, ru
 
 Soft bodies and cloths pass through each other, and rays and sweeps do not meet them. Each meets rigid bodies at the points of its surface.
 
+## Liquids
+
+![The game view paused: a crate and a ball float in a walled pool, a spout pours honey into a basin and a tap fills another](../media/pouring.png)
+
+A `liquid_3d` is a liquid made of drops: water, oil, honey. It pours, splashes, fills what holds it, runs out through gaps, and carries and pushes other bodies: things lighter than it float at their true depth. **Entity > Liquid** (`liquid_add kind=pool`) makes a pool a meter wide; with `id=@...` it turns the box an entity shows into liquid.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `size` | 1 1 1 | the box around its entity it fills when it appears, in meters; 0 for none, when only spouts pour it |
+| `spacing` | 0.1 | how far its drops lie apart, in meters |
+| `most` | 4000 | the most drops there are at once; a full liquid fills and pours no more |
+| `keep` | 0 | seconds until a drop dries up; 0 keeps them |
+| `color`, `metal`, `rough` | blue, 0, 0.05 | how it looks; the last number of the color is how much it hides what is behind it |
+| `density` | 1000 | kilograms a cubic meter: 1000 for water, 900 for oil, 1400 for honey |
+| `thick` | 1 | how fast drops side by side take on one speed, per second: 1 for water, 20 for oil, 200 for honey |
+| `cling` | 0 | how hard drops pull each other together, in meters a second squared; draws small amounts into beads |
+| `friction` | 0.1 | how it rubs on other bodies |
+| `damping` | 0 | the share of its speed it loses each second |
+| `gravity_scale` | 1 | how much gravity it feels |
+| `rate` | 240 | how many times a second it is solved; more holds deep liquid firmer and costs more |
+| `layer`, `collide` | 0, on | what it touches |
+
+A drop is a liter at a `spacing` of 0.1, and an eighth of one at 0.05: half the spacing shows finer, but takes eight times as many drops. Gaps narrower than a drop let nothing through. A liquid that lies still sleeps until something in it moves.
+
+A `liquid_spout_3d` (`liquid_add kind=spout id=@...`) pours a `liquid_3d`: the one it names, or its own, or the nearest one above it. It pours downward as its entity is turned, so a spout on a tilted entity makes a jet.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `liquid` | none | the liquid it pours |
+| `flow` | 10 | liters a second; below 0 it drains what comes within its `radius` |
+| `speed` | 2 | how fast it leaves, in meters a second; faster when the opening is too small for the flow |
+| `radius` | 0.1 | of its opening, in meters |
+
+A `liquid_meter_3d` (`liquid_add kind=meter id=@...`) says how much liquid is inside its box, so that a glass can be full or a boat can sink. `size` is the box, turned with its entity, `liquid` the liquid it measures, or none for all, and `liters` is what is in it, written every tick.
+
+[Force zones](#force-zones) push and pull liquid, except `water`. Two liquids pass through each other, as do liquid, cloth and soft bodies, and rays and sweeps do not meet it. For a lake that is only swum in and floated on, a `water` zone costs far less.
+
 ## Breaking things
 
-![The scene view paused at tick 45: a ball has gone through a brick wall and a pebble through a pane of glass, a vase lies in shards and a post falls over its broken foot](../media/breaking.png)
+![The game view paused: a ball has gone through a wall and a pebble through a pane of glass, a vase lies in shards and a post falls over its broken foot](../media/breaking.png)
 
 A `breakable_3d` breaks its entity into pieces when something hits it hard enough. It works on what the entity shows: a cube, ball, cylinder, cone or a closed model. **Entity > Breakable** (`breakable_add id=@...`) adds one, with a collider when there is none, or makes a wall when nothing is chosen. The edges of the pieces are drawn while it is selected.
 

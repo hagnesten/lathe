@@ -15,6 +15,7 @@
 #define EQUIPPING_SOFT_SHAPES 2
 #define EQUIPPING_BREAK_HOLDS 5
 #define EQUIPPING_SOFT_PARTS 4
+#define EQUIPPING_LIQUID_KINDS 3
 #define EQUIPPING_VEHICLE_KINDS 3
 #define EQUIPPING_TRACK_WHEELS 5
 
@@ -27,6 +28,8 @@ namespace workshop {
 	inline constexpr const char* equipping_break_holds [ EQUIPPING_BREAK_HOLDS ] = { "loose", "bottom", "top", "sides", "round" };
 
 	inline constexpr const char* equipping_soft_shapes [ EQUIPPING_SOFT_SHAPES ] = { "ball", "box" };
+
+	inline constexpr const char* equipping_liquid_kinds [ EQUIPPING_LIQUID_KINDS ] = { "pool", "spout", "meter" };
 
 	void equipping_register ( action_registry& registry );
 
@@ -51,6 +54,8 @@ namespace workshop {
 	bool equipping_breakable ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_cloth ( action_context& at, const action_values& given, action_result& out );
+
+	bool equipping_liquid ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_vehicle ( action_context& at, const action_values& given, action_result& out );
 

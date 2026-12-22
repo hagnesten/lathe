@@ -1252,6 +1252,46 @@ namespace lathe {
 
 	};
 
+	struct liquid_3d {
+
+		vector3 size = { 1.0f, 1.0f, 1.0f };
+		float spacing = 0.1f;
+		int32_t most = 4000;
+		float keep = 0.0f;
+		vector4 color = { 0.15f, 0.4f, 0.55f, 0.7f };
+		float metal = 0.0f;
+		float rough = 0.05f;
+		float density = 1000.0f;
+		float thick = 1.0f;
+		float cling = 0.0f;
+		float friction = 0.1f;
+		float damping = 0.0f;
+		float gravity_scale = 1.0f;
+		float rate = 240.0f;
+		uint32_t layer = 0;
+		bool collide = true;
+		bool spare [ 3 ] = { };
+
+	};
+
+	struct liquid_spout_3d {
+
+		entity liquid;
+		float flow = 10.0f;
+		float speed = 2.0f;
+		float radius = 0.1f;
+		uint32_t spare = 0;
+
+	};
+
+	struct liquid_meter_3d {
+
+		entity liquid;
+		vector3 size = { 1.0f, 1.0f, 1.0f };
+		float liters = 0.0f;
+
+	};
+
 	enum zone_kind : uint32_t {
 
 		ZONE_PUSH = 0,

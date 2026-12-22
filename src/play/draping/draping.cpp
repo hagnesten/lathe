@@ -5,6 +5,7 @@
 #include "physics/soft/squeezing/squeezing.h"
 #include "world/cells/cells.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/schedule/schedule.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
@@ -58,7 +59,7 @@ void play::draping_run ( world::world& in, shared_space& of, float step, jobs::p
 		job.form = cloth.form;
 		job.strength = what.strength;
 		job.rule = what.rule;
-		job.rule.time = static_cast < double > ( in.tick ) * static_cast < double > ( step );
+		job.rule.time = static_cast < double > ( world::schedule_tick_number ( in ) ) * static_cast < double > ( step );
 		job.one = one;
 		draping_hold ( cloth, what, at, one, pins, made, job.pins );
 

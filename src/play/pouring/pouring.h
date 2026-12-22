@@ -1,0 +1,85 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/math/vectors/vectors.h"
+#include "world/world/world.h"
+#include "physics/geometry/frames/frames.h"
+#include "physics/liquid/flowing/flowing.h"
+#include "play/sharing/sharing.h"
+#include "sdk/lathe/lathe.h"
+
+#define POURING_HEAD_BYTES 48
+#define POURING_SPACING_LEAST 0.01f
+#define POURING_RATE_LEAST 60.0f
+#define POURING_RATE_MOST 1920.0f
+#define POURING_LIGHTEST 0.001f
+#define POURING_TURN 2.399963229728653
+#define POURING_LITERS 1000.0f
+
+namespace play {
+
+	struct pour_head {
+
+		uint64_t key = 0;
+		uint64_t box = 0;
+		uint64_t set = 0;
+		stock::vector3 from;
+		int32_t count = 0;
+		float quiet = 0.0f;
+		int32_t spare = 0;
+
+	};
+
+	struct pour {
+
+		pour_head head;
+		physics::soft_state state;
+		stock::list < float > ages;
+
+	};
+
+	struct pour_liquid {
+
+		lathe::liquid_3d what;
+		physics::flow_rule rule;
+		physics::pose place;
+		stock::vector3 size;
+		uint64_t box = 0;
+		uint64_t mark = 0;
+
+	};
+
+	struct pour_spout {
+
+		world::entity liquid;
+		lathe::liquid_spout_3d what;
+		physics::pose place;
+
+	};
+
+	void pouring_run ( world::world& in, shared_space& of, float step, jobs::pool* workers );
+
+	bool pouring_look_up ( const world::world& in, world::entity one, pour_liquid& out );
+
+	void pouring_fill ( const pour_liquid& what, pour& of );
+
+	void pouring_add ( stock::vector3 at, stock::vector3 velocity, float age, pour& to );
+
+	void pouring_drop ( pour& of, auto&& gone );
+
+	void pouring_spouts ( const world::world& in, stock::list < pour_spout >& out );
+
+	void pouring_spout ( const pour_liquid& what, const pour_spout& from, int64_t tick, float step, pour& of );
+
+	uint64_t pouring_set ( const pour_liquid& what, const shared_space& of, const physics::soft_state& state );
+
+	void pouring_measure ( world::world& in, const stock::list < world::entity >& liquids, const stock::list < pour >& all );
+
+	void pouring_read ( const world::world& in, stock::list < pour >& out );
+
+	void pouring_save ( world::world& in, const stock::list < pour >& from );
+
+	bool pouring_shown ( const world::world& in, world::entity one, const stock::list < pour >& all, stock::list < stock::vector3 >& points, stock::vector3& from );
+
+}

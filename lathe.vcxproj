@@ -639,6 +639,8 @@
     <ClCompile Include="src\physics\geometry\shapes\shapes.cpp" />
     <ClCompile Include="src\physics\geometry\sinking\sinking.cpp" />
     <ClCompile Include="src\physics\geometry\splits\splits.cpp" />
+    <ClCompile Include="src\physics\liquid\flowing\flowing.cpp" />
+    <ClCompile Include="src\physics\liquid\skinning\skinning.cpp" />
     <ClCompile Include="src\physics\moving\arcs\arcs.cpp" />
     <ClCompile Include="src\physics\moving\flying\flying.cpp" />
     <ClCompile Include="src\physics\moving\walking\walking.cpp" />
@@ -700,6 +702,8 @@
     <ClCompile Include="src\play\photometry\photometry.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\posture\posture.cpp" />
+    <ClCompile Include="src\play\pour_looks\pour_looks.cpp" />
+    <ClCompile Include="src\play\pouring\pouring.cpp" />
     <ClCompile Include="src\play\probing\probing.cpp" />
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp" />
     <ClCompile Include="src\play\readying\readying.cpp" />
@@ -1047,6 +1051,7 @@
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp" />
     <ClCompile Include="src\tests\flesh_tests\flesh_tests.cpp" />
     <ClCompile Include="src\tests\flow_tests\flow_tests.cpp" />
+    <ClCompile Include="src\tests\flowing_tests\flowing_tests.cpp" />
     <ClCompile Include="src\tests\flying_tests\flying_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
     <ClCompile Include="src\tests\font_finding_tests\font_finding_tests.cpp" />
@@ -1179,6 +1184,7 @@
     <ClCompile Include="src\tests\playing_tests\playing_tests.cpp" />
     <ClCompile Include="src\tests\png_tests\png_tests.cpp" />
     <ClCompile Include="src\tests\post_tests\post_tests.cpp" />
+    <ClCompile Include="src\tests\pouring_tests\pouring_tests.cpp" />
     <ClCompile Include="src\tests\prediction_tests\prediction_tests.cpp" />
     <ClCompile Include="src\tests\presetting_tests\presetting_tests.cpp" />
     <ClCompile Include="src\tests\pressing_tests\pressing_tests.cpp" />
@@ -2208,6 +2214,8 @@
     <ClInclude Include="src\physics\geometry\shapes\shapes.h" />
     <ClInclude Include="src\physics\geometry\sinking\sinking.h" />
     <ClInclude Include="src\physics\geometry\splits\splits.h" />
+    <ClInclude Include="src\physics\liquid\flowing\flowing.h" />
+    <ClInclude Include="src\physics\liquid\skinning\skinning.h" />
     <ClInclude Include="src\physics\moving\arcs\arcs.h" />
     <ClInclude Include="src\physics\moving\flying\flying.h" />
     <ClInclude Include="src\physics\moving\walking\walking.h" />
@@ -2269,6 +2277,8 @@
     <ClInclude Include="src\play\photometry\photometry.h" />
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\posture\posture.h" />
+    <ClInclude Include="src\play\pour_looks\pour_looks.h" />
+    <ClInclude Include="src\play\pouring\pouring.h" />
     <ClInclude Include="src\play\probing\probing.h" />
     <ClInclude Include="src\play\ragdolling\ragdolling.h" />
     <ClInclude Include="src\play\readying\readying.h" />
@@ -2631,6 +2641,7 @@
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h" />
     <ClInclude Include="src\tests\flesh_tests\flesh_tests.h" />
     <ClInclude Include="src\tests\flow_tests\flow_tests.h" />
+    <ClInclude Include="src\tests\flowing_tests\flowing_tests.h" />
     <ClInclude Include="src\tests\flying_tests\flying_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\font_finding_tests\font_finding_tests.h" />
@@ -2764,6 +2775,7 @@
     <ClInclude Include="src\tests\playing_tests\playing_tests.h" />
     <ClInclude Include="src\tests\png_tests\png_tests.h" />
     <ClInclude Include="src\tests\post_tests\post_tests.h" />
+    <ClInclude Include="src\tests\pouring_tests\pouring_tests.h" />
     <ClInclude Include="src\tests\prediction_tests\prediction_tests.h" />
     <ClInclude Include="src\tests\presetting_tests\presetting_tests.h" />
     <ClInclude Include="src\tests\pressing_tests\pressing_tests.h" />

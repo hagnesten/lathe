@@ -272,7 +272,7 @@ namespace world {
 		ROWS_FIELD ( lathe::breakable_3d, hold, .names = rows_names < lathe::break_hold > ( ), .tip = "Where a static thing is fixed; pieces no longer joined to it there fall" ),
 		ROWS_FIELD ( lathe::breakable_3d, density, .least = 0.001, .tip = "What the pieces of a static thing weigh, in kilograms a cubic meter; a moving one shares out its mass" ),
 		ROWS_FIELD ( lathe::breakable_3d, keep, .least = 0.0, .tip = "Seconds until loose pieces shrink away; 0 keeps them" ),
-		ROWS_FIELD ( lathe::breakable_3d, inside_color, .tip = "The color of the broken sides" ),
+		ROWS_FIELD ( lathe::breakable_3d, inside_color, .color = true, .tip = "The color of the broken sides" ),
 		ROWS_FIELD ( lathe::breakable_3d, inside, .asset = TYPES_ASSET_PICTURE, .tip = "The picture on the broken sides, a meter wide" )
 
 	};
@@ -283,7 +283,7 @@ namespace world {
 		ROWS_FIELD ( lathe::broken_3d, since, .tip = "The tick it came loose at; 0 while it is held" ),
 		ROWS_FIELD ( lathe::broken_3d, model, .asset = TYPES_ASSET_MODEL ),
 		ROWS_FIELD ( lathe::broken_3d, shape, .names = rows_names < lathe::broken_shape > ( ), .tip = "What it was before it broke" ),
-		ROWS_FIELD ( lathe::broken_3d, color ),
+		ROWS_FIELD ( lathe::broken_3d, color, .color = true ),
 		ROWS_FIELD ( lathe::broken_3d, metal ),
 		ROWS_FIELD ( lathe::broken_3d, rough ),
 		ROWS_FIELD ( lathe::broken_3d, hit, .tip = "Where it was first hit, from the middle of what broke" ),
@@ -320,7 +320,7 @@ namespace world {
 		ROWS_FIELD ( lathe::rope_3d, to, .tip = "What its far end is tied to; none leaves that end free" ),
 		ROWS_FIELD ( lathe::rope_3d, start, .tip = "Where it is tied, in the frame of its own entity" ),
 		ROWS_FIELD ( lathe::rope_3d, end, .tip = "Where its far end is tied, in the frame of the other entity" ),
-		ROWS_FIELD ( lathe::rope_3d, color ),
+		ROWS_FIELD ( lathe::rope_3d, color, .color = true ),
 		ROWS_FIELD ( lathe::rope_3d, length, .tip = "Its full length, in meters; -1 for the distance it starts with. Change it to reel the rope in or out" ),
 		ROWS_FIELD ( lathe::rope_3d, pieces, .least = 1.0, .most = 256.0, .tip = "How many straight pieces it bends between; changing it lays the rope again" ),
 		ROWS_FIELD ( lathe::rope_3d, radius, .least = 0.001, .tip = "Half its thickness, in meters" ),
@@ -343,7 +343,7 @@ namespace world {
 		ROWS_FIELD ( lathe::rope_2d, to, .tip = "What its far end is tied to; none leaves that end free" ),
 		ROWS_FIELD ( lathe::rope_2d, start, .tip = "Where it is tied, in the frame of its own entity" ),
 		ROWS_FIELD ( lathe::rope_2d, end, .tip = "Where its far end is tied, in the frame of the other entity" ),
-		ROWS_FIELD ( lathe::rope_2d, color ),
+		ROWS_FIELD ( lathe::rope_2d, color, .color = true ),
 		ROWS_FIELD ( lathe::rope_2d, length, .tip = "Its full length, in units; -1 for the distance it starts with. Change it to reel the rope in or out" ),
 		ROWS_FIELD ( lathe::rope_2d, pieces, .least = 1.0, .most = 256.0, .tip = "How many straight pieces it bends between; changing it lays the rope again" ),
 		ROWS_FIELD ( lathe::rope_2d, radius, .least = 0.001, .tip = "Half its thickness, in units" ),
@@ -623,7 +623,7 @@ namespace world {
 
 		ROWS_FIELD ( lathe::cloth_3d, model, .asset = TYPES_ASSET_MODEL, .tip = "The model it is cut from; empty for a flat sheet" ),
 		ROWS_FIELD ( lathe::cloth_3d, picture, .asset = TYPES_ASSET_PICTURE ),
-		ROWS_FIELD ( lathe::cloth_3d, color ),
+		ROWS_FIELD ( lathe::cloth_3d, color, .color = true ),
 		ROWS_FIELD ( lathe::cloth_3d, metal, .least = 0.0, .most = 1.0 ),
 		ROWS_FIELD ( lathe::cloth_3d, rough, .least = 0.0, .most = 1.0 ),
 		ROWS_FIELD ( lathe::cloth_3d, size, .least = 0.001, .tip = "A sheet's width and height, in meters; changing it lays the sheet again" ),
@@ -654,7 +654,7 @@ namespace world {
 		ROWS_FIELD ( lathe::soft_body_3d, size, .least = 0.001, .tip = "A ball's or box's full size, in meters; changing it makes the body anew" ),
 		ROWS_FIELD ( lathe::soft_body_3d, model, .asset = TYPES_ASSET_MODEL, .tip = "The closed model a model shape fills" ),
 		ROWS_FIELD ( lathe::soft_body_3d, picture, .asset = TYPES_ASSET_PICTURE ),
-		ROWS_FIELD ( lathe::soft_body_3d, color ),
+		ROWS_FIELD ( lathe::soft_body_3d, color, .color = true ),
 		ROWS_FIELD ( lathe::soft_body_3d, metal, .least = 0.0, .most = 1.0 ),
 		ROWS_FIELD ( lathe::soft_body_3d, rough, .least = 0.0, .most = 1.0 ),
 		ROWS_FIELD ( lathe::soft_body_3d, cells, .least = 1.0, .most = 32.0, .tip = "Cells along its longest side; more bend finer and cost more" ),
@@ -681,6 +681,49 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::liquid_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::liquid_3d, size, .least = 0.0, .tip = "The box around its entity it fills when it appears, in meters; 0 for none, when only spouts pour it" ),
+		ROWS_FIELD ( lathe::liquid_3d, spacing, .least = 0.01, .tip = "How far its drops lie apart, in meters; half as far shows finer and takes eight times as many" ),
+		ROWS_FIELD ( lathe::liquid_3d, most, .least = 0.0, .most = 65536.0, .tip = "The most drops there are at once; a full liquid fills and pours no more" ),
+		ROWS_FIELD ( lathe::liquid_3d, keep, .least = 0.0, .tip = "Seconds until a drop dries up; 0 keeps them" ),
+		ROWS_FIELD ( lathe::liquid_3d, color, .color = true, .tip = "The last number is how much it hides what is behind it" ),
+		ROWS_FIELD ( lathe::liquid_3d, metal, .least = 0.0, .most = 1.0 ),
+		ROWS_FIELD ( lathe::liquid_3d, rough, .least = 0.0, .most = 1.0 ),
+		ROWS_FIELD ( lathe::liquid_3d, density, .least = 0.001, .tip = "Kilograms a cubic meter: 1000 water, 900 oil, 1400 honey; what is lighter floats" ),
+		ROWS_FIELD ( lathe::liquid_3d, thick, .least = 0.0, .tip = "How fast drops side by side take on one speed, per second: 1 water, 20 oil, 200 honey" ),
+		ROWS_FIELD ( lathe::liquid_3d, cling, .least = 0.0, .tip = "How hard drops pull each other together, in meters a second squared; draws small amounts into beads" ),
+		ROWS_FIELD ( lathe::liquid_3d, friction, .least = 0.0, .tip = "Two colliders rub with the square root of the product of their frictions" ),
+		ROWS_FIELD ( lathe::liquid_3d, damping, .least = 0.0, .tip = "The share of its speed it loses each second" ),
+		ROWS_FIELD ( lathe::liquid_3d, gravity_scale ),
+		ROWS_FIELD ( lathe::liquid_3d, rate, .least = 60.0, .most = 1920.0, .tip = "How many times a second it is solved; more holds deep liquid firmer and costs more" ),
+		ROWS_FIELD ( lathe::liquid_3d, layer, .layers = field_layers::ONE, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
+		ROWS_FIELD ( lathe::liquid_3d, collide, .tip = "Rests on and pushes other bodies" ),
+		ROWS_FIELD ( lathe::liquid_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::liquid_spout_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::liquid_spout_3d, liquid, .tip = "The liquid it pours; none for the nearest one above it" ),
+		ROWS_FIELD ( lathe::liquid_spout_3d, flow, .tip = "Liters a second; below 0 it drains what comes within its radius" ),
+		ROWS_FIELD ( lathe::liquid_spout_3d, speed, .least = 0.0, .tip = "How fast it leaves, in meters a second, downward as its entity is turned; faster when the opening is too small for the flow" ),
+		ROWS_FIELD ( lathe::liquid_spout_3d, radius, .least = 0.0, .tip = "Of its opening, in meters" ),
+		ROWS_FIELD ( lathe::liquid_spout_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::liquid_meter_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::liquid_meter_3d, liquid, .tip = "The liquid it measures; none for all" ),
+		ROWS_FIELD ( lathe::liquid_meter_3d, size, .least = 0.0, .tip = "The box it measures in, in meters, turned with its entity" ),
+		ROWS_FIELD ( lathe::liquid_meter_3d, liters, .tip = "What is in the box; written every tick" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::physics_settings > [ ] = {
 
 		ROWS_FIELD ( lathe::physics_settings, gravity ),
@@ -703,7 +746,8 @@ namespace world {
 		ROWS_FIELD ( own_physics_state, zones_2d ),
 		ROWS_FIELD ( own_physics_state, ropes_3d ),
 		ROWS_FIELD ( own_physics_state, ropes_2d ),
-		ROWS_FIELD ( own_physics_state, cloths )
+		ROWS_FIELD ( own_physics_state, cloths ),
+		ROWS_FIELD ( own_physics_state, liquids )
 
 	};
 

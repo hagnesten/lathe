@@ -90,6 +90,7 @@
 #include "tests/flatten_tests/flatten_tests.h"
 #include "tests/flesh_tests/flesh_tests.h"
 #include "tests/flow_tests/flow_tests.h"
+#include "tests/flowing_tests/flowing_tests.h"
 #include "tests/flying_tests/flying_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
 #include "tests/font_finding_tests/font_finding_tests.h"
@@ -215,6 +216,7 @@
 #include "tests/playing_tests/playing_tests.h"
 #include "tests/png_tests/png_tests.h"
 #include "tests/post_tests/post_tests.h"
+#include "tests/pouring_tests/pouring_tests.h"
 #include "tests/prediction_tests/prediction_tests.h"
 #include "tests/presetting_tests/presetting_tests.h"
 #include "tests/pressing_tests/pressing_tests.h"
@@ -463,6 +465,7 @@ void tests::areas_add ( suite& into ) {
 	flatten_tests ( into );
 	flesh_tests ( into );
 	flow_tests ( into );
+	flowing_tests ( into );
 	flying_tests ( into );
 	font_file_tests ( into );
 	font_finding_tests ( into );
@@ -588,6 +591,7 @@ void tests::areas_add ( suite& into ) {
 	playing_tests ( into );
 	png_tests ( into );
 	post_tests ( into );
+	pouring_tests ( into );
 	prediction_tests ( into );
 	presetting_tests ( into );
 	pressing_tests ( into );

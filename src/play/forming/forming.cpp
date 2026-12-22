@@ -1,4 +1,5 @@
 #include "play/forming/forming.h"
+#include "physics/liquid/skinning/skinning.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "models/loading/loading.h"
 #include "sdk/lathe/lathe.h"
@@ -105,6 +106,45 @@ bool play::forming_find_cloth ( const char* path, const forming_weave& want, for
 	}
 
 	return out.problem.empty ( );
+
+}
+
+stock::shared < graphics::mesh_sheet > play::forming_find_pool ( const stock::list < stock::vector3 >& drops, float spacing ) {
+
+	uint64_t hash = stock::hash_bytes ( drops.data ( ), drops.count ( ) * static_cast < int32_t > ( sizeof ( stock::vector3 ) ), stock::hash_bytes ( &spacing, sizeof ( spacing ) ) );
+	stock::spin_hold held ( forming_now.guard );
+
+	if ( !forming_now.open )
+		forming_now.open = stock::create < forming_shelf > ( stock::memory_tag::ASSETS );
+
+	stock::list < forming_pool >& pools = forming_now.open->pools;
+
+	for ( const forming_pool& one : pools )
+		if ( one.hash == hash )
+			return one.sheet;
+
+	graphics::mesh_sheet sheet;
+	physics::skin skin;
+
+	physics::skinning_build ( drops, spacing, skin );
+
+	for ( int32_t i = 0; i < skin.points.count ( ); i++ ) {
+
+		const float picture [ 2 ] = { };
+
+		graphics::sheets_point ( sheet, &skin.points [ i ].x, &skin.normals [ i ].x, picture );
+
+	}
+
+	for ( int32_t corner : skin.corners )
+		sheet.corners.push ( static_cast < uint32_t > ( corner ) );
+
+	graphics::sheets_seal ( sheet );
+
+	if ( pools.count ( ) == FORMING_POOLS_MOST )
+		pools.remove ( 0 );
+
+	return pools.push ( { hash, stock::shared < graphics::mesh_sheet > ( stock::move ( sheet ), stock::memory_tag::RENDER ) } ).sheet;
 
 }
 

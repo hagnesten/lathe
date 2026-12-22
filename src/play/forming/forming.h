@@ -15,6 +15,7 @@
 #include "physics/soft/weaving/weaving.h"
 
 #define FORMING_FORMS_MOST 256
+#define FORMING_POOLS_MOST 16
 #define FORMING_ROUND_SIDES 24
 
 namespace play {
@@ -116,12 +117,20 @@ namespace play {
 
 	};
 
+	struct forming_pool {
+
+		uint64_t hash = 0;
+		stock::shared < graphics::mesh_sheet > sheet;
+
+	};
+
 	struct forming_shelf {
 
 		stock::list < forming_model > models;
 		stock::list < forming_form > forms;
 		stock::list < forming_cloth > cloths;
 		stock::list < forming_shards > shards;
+		stock::list < forming_pool > pools;
 
 	};
 
@@ -144,6 +153,8 @@ namespace play {
 	void forming_take ( const forming_model& from, stock::vector3 scale, const forming_want& want, forming_form& out );
 
 	bool forming_find_cloth ( const char* path, const forming_weave& want, forming_cloth& out );
+
+	stock::shared < graphics::mesh_sheet > forming_find_pool ( const stock::list < stock::vector3 >& drops, float spacing );
 
 	bool forming_find_shards ( const char* path, const forming_crack& want, forming_shards& out );
 

@@ -5,6 +5,7 @@
 #include "play/break_looks/break_looks.h"
 #include "play/drape_looks/drape_looks.h"
 #include "play/draping/draping.h"
+#include "play/pour_looks/pour_looks.h"
 #include "play/rope_looks/rope_looks.h"
 #include "play/zone_lines/zone_lines.h"
 #include "play/vehicle_lines/vehicle_lines.h"
@@ -61,7 +62,7 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
 
-	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || world::world_has ( in, one, in.types.joint_3d ) || world::world_has ( in, one, in.types.rope_3d ) || play::draping_soft ( in, one ) || world::world_has ( in, one, in.types.soft_pin_3d ) || world::world_has ( in, one, in.types.vehicle_wheel ) || world::world_has ( in, one, in.types.force_zone_3d ) || ( world::world_has ( in, one, in.types.position ) && ( world::world_has ( in, one, in.types.walker ) || world::world_has ( in, one, in.types.thrown ) ) );
+	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || world::world_has ( in, one, in.types.joint_3d ) || world::world_has ( in, one, in.types.rope_3d ) || play::draping_soft ( in, one ) || world::world_has ( in, one, in.types.soft_pin_3d ) || world::world_has ( in, one, in.types.liquid_3d ) || world::world_has ( in, one, in.types.liquid_spout_3d ) || world::world_has ( in, one, in.types.liquid_meter_3d ) || world::world_has ( in, one, in.types.vehicle_wheel ) || world::world_has ( in, one, in.types.force_zone_3d ) || ( world::world_has ( in, one, in.types.position ) && ( world::world_has ( in, one, in.types.walker ) || world::world_has ( in, one, in.types.thrown ) ) );
 
 }
 
@@ -102,6 +103,7 @@ void workshop::views_space_collider ( world::world& in, world::entity one, const
 	draw ( play::surface_lines ( in, one, false, outline ), acting );
 	draw ( play::rope_looks_lines ( in, one, false, outline ), solid );
 	draw ( play::drape_looks_lines ( in, one, outline ), solid );
+	draw ( play::pour_looks_lines ( in, one, outline ), acting );
 	draw ( play::break_looks_lines ( in, one, outline ), acting );
 	draw ( play::vehicle_lines ( in, one, outline ), acting );
 	draw ( play::moving_lines ( in, one, outline ), solid );
@@ -577,6 +579,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::finishing_gather ( open, origin, view.items );
 		play::rope_looks_gather ( open, origin, view.items );
 		play::drape_looks_gather ( open, origin, view.items );
+		play::pour_looks_gather ( open, origin, view.items );
 		play::break_looks_gather ( open, origin, view.items );
 		play::drawing_sprites_gather ( open, origin, ahead, view.items );
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, view.items );
@@ -826,7 +829,7 @@ void workshop::views_space_focus ( shell& made, const world::world& in ) {
 	if ( world::world_has ( in, chosen, in.types.collider_3d ) && play::bodies_extent ( in, chosen, play::drawing_place ( in, chosen ).scale, false, box ) )
 		reach = stock::max ( reach, stock::length ( box.most - box.least ) );
 
-	if ( play::drape_looks_box ( in, chosen, box ) ) {
+	if ( play::drape_looks_box ( in, chosen, box ) || play::pour_looks_box ( in, chosen, box ) ) {
 
 		reach = stock::length ( box.most - box.least );
 		placed.position = stock::precise ( ( box.least + box.most ) * 0.5f );

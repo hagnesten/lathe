@@ -6,6 +6,7 @@
 #include "play/tiling/tiling.h"
 #include "workshop/actions/actions.h"
 #include "workshop/views/space/space.h"
+#include "world/cells/cells.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
 #include "world/layouts/listing/listing.h"
@@ -91,8 +92,16 @@ void tests::bodies_size ( world::world& game, world::entity one, float x, float 
 
 void tests::bodies_run ( bodies_bench& bench, int32_t ticks ) {
 
-	for ( int32_t i = 0; i < ticks; i++ )
+	for ( int32_t i = 0; i < ticks; i++ ) {
+
+		lathe::tick now;
+
 		world::schedule_tick ( bench.plan, bench.game, nullptr );
+		world::cells_resource ( bench.game, bench.game.types.tick, now );
+		now.number++;
+		stock::bytes_copy ( world::resource_write ( bench.game, bench.game.types.tick ), &now, sizeof ( now ) );
+
+	}
 
 }
 

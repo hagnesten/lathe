@@ -11,6 +11,7 @@
 #include "play/jointing/jointing.h"
 #include "play/zoning/zoning.h"
 #include "play/draping/draping.h"
+#include "play/pouring/pouring.h"
 #include "play/vehicles/vehicles.h"
 #include "play/surfacing/surfacing.h"
 #include "play/tiling/tiling.h"
@@ -45,8 +46,8 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 26 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d, types->cloth_3d, types->soft_body_3d, types->soft_pin_3d, types->breakable_3d, types->broken_3d };
-		const int32_t writes [ 16 ] = { types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d, types->joint_3d, types->joint_2d, types->joint_break, types->vehicle, types->vehicle_wheel, types->rope_3d, types->rope_2d };
+		const int32_t reads [ 28 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d, types->cloth_3d, types->soft_body_3d, types->soft_pin_3d, types->liquid_3d, types->liquid_spout_3d, types->breakable_3d, types->broken_3d };
+		const int32_t writes [ 17 ] = { types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d, types->joint_3d, types->joint_2d, types->joint_break, types->vehicle, types->vehicle_wheel, types->rope_3d, types->rope_2d, types->liquid_meter_3d };
 
 		for ( int32_t type : reads )
 			if ( type >= 0 )
@@ -525,11 +526,13 @@ void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* wo
 	zoning_run ( in, shared, step );
 	vehicles_run ( in, shared, step );
 
-	if ( !flat )
-		draping_run ( in, shared, step, workers );
+	if ( !flat ) {
 
-	if ( !flat )
+		draping_run ( in, shared, step, workers );
+		pouring_run ( in, shared, step, workers );
 		breaking_watch ( in, shared );
+
+	}
 
 	if ( physics::space_count ( space ) > 0 )
 		physics::space_step ( space, step, workers );

@@ -22,6 +22,18 @@ void graphics::sheets_point ( mesh_sheet& into, const float* position, const flo
 
 void graphics::sheets_seal ( mesh_sheet& of ) {
 
+	for ( int32_t i = 0; i < of.points.count ( ); i++ ) {
+
+		int32_t axis = i % SHEET_POINT_FLOATS;
+
+		if ( axis >= 3 )
+			continue;
+
+		of.low [ axis ] = i < 3 ? of.points [ i ] : stock::min ( of.low [ axis ], of.points [ i ] );
+		of.high [ axis ] = i < 3 ? of.points [ i ] : stock::max ( of.high [ axis ], of.points [ i ] );
+
+	}
+
 	of.key = stock::hash_bytes ( of.corners.data ( ), static_cast < int64_t > ( of.corners.count ( ) ) * 4, stock::hash_bytes ( of.points.data ( ), static_cast < int64_t > ( of.points.count ( ) ) * 4 ) );
 
 }
@@ -67,7 +79,7 @@ bool graphics::sheets_draw ( mesh_drawer& drawer, gpu::commands list, const mesh
 
 	auto drawn = [ & ] ( const mesh_item& one ) {
 
-		return one.sheet.get ( ) && !one.sheet.get ( )->corners.empty ( ) && ( !casters_only || one.casts );
+		return one.sheet.get ( ) && !one.sheet.get ( )->corners.empty ( ) && materials_blend ( drawer, one ) == MESH_BLEND_OPAQUE && ( !casters_only || one.casts );
 
 	};
 
