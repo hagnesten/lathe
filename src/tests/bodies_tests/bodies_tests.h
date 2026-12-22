@@ -54,6 +54,8 @@ namespace tests {
 
 	void bodies_editor_fits_a_collider_to_the_solid ( check& report );
 
+	void bodies_editor_gives_flat_shapes_2d_bodies ( check& report );
+
 	void bodies_inspector_names_kinds_and_shapes ( check& report );
 
 	void bodies_thousand_entities_step_within_budget ( check& report );

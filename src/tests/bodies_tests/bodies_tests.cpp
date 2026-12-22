@@ -572,6 +572,36 @@ void tests::bodies_editor_fits_a_collider_to_the_solid ( check& report ) {
 
 }
 
+void tests::bodies_editor_gives_flat_shapes_2d_bodies ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+
+	const world::type_registry& types = bench.game.types;
+	workshop::action_result round = workshop::actions_command ( registry, at, "entity_create_2d kind=circle" );
+	workshop::action_result body = workshop::actions_command ( registry, at, stock::writer ( ).add ( "body_add kind=static id=" ).add ( round.value ).get ( ) );
+	world::entity one = world::scenes_find ( bench.game, workshop::actions_id ( round.value.get ( ) ) );
+
+	if ( !report.expect ( body.fine && one.valid ( ) && world::world_has ( bench.game, one, types.rigid_body_2d ) && world::world_has ( bench.game, one, types.collider_2d ), "body_add gives a flat circle a 2D body and a 2D collider" ) )
+		return;
+
+	uint32_t kind = 9;
+	uint32_t shape = 9;
+
+	stock::bytes_copy ( &kind, world::world_read ( bench.game, one, types.rigid_body_2d ), 4 );
+	stock::bytes_copy ( &shape, world::world_read ( bench.game, one, types.collider_2d ), 4 );
+	report.expect ( kind == lathe::BODY_STATIC, "of the kind asked for" );
+	report.expect ( shape == lathe::COLLIDER_2D_CIRCLE, "and round like the shape" );
+	report.expect ( !world::world_has ( bench.game, one, types.rigid_body_3d ) && !world::world_has ( bench.game, one, types.collider_3d ), "and nothing of 3D" );
+	report.expect ( body.message == "gave it a static 2D body with a circle collider", body.message.get ( ) );
+
+}
+
 void tests::bodies_inspector_names_kinds_and_shapes ( check& report ) {
 
 	journal_bench bench;
@@ -658,6 +688,7 @@ void tests::bodies_tests ( suite& into ) {
 	into.add ( "bodies_children_move_in_their_parents_frame", bodies_children_move_in_their_parents_frame );
 	into.add ( "bodies_outlines_follow_the_collider", bodies_outlines_follow_the_collider );
 	into.add ( "bodies_editor_fits_a_collider_to_the_solid", bodies_editor_fits_a_collider_to_the_solid );
+	into.add ( "bodies_editor_gives_flat_shapes_2d_bodies", bodies_editor_gives_flat_shapes_2d_bodies );
 	into.add ( "bodies_inspector_names_kinds_and_shapes", bodies_inspector_names_kinds_and_shapes );
 	into.add ( "bodies_thousand_entities_step_within_budget", bodies_thousand_entities_step_within_budget );
 
