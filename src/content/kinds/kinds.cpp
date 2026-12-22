@@ -1,19 +1,21 @@
 #include "content/kinds/kinds.h"
 #include "image/decoding/decoding.h"
 #include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+const content::kind_ending content::kinds_endings [ KINDS_ENDINGS ] = {
+
+	{ "png", asset_kind::PICTURE }, { "jpg", asset_kind::PICTURE }, { "jpeg", asset_kind::PICTURE }, { "tga", asset_kind::PICTURE }, { "bmp", asset_kind::PICTURE }, { "hdr", asset_kind::PICTURE }, { "exr", asset_kind::PICTURE }, { "webp", asset_kind::PICTURE }, { "gif", asset_kind::PICTURE }, { "dds", asset_kind::PICTURE }, { "ktx2", asset_kind::PICTURE },
+	{ "ase", asset_kind::PICTURE }, { "aseprite", asset_kind::PICTURE }, { "psd", asset_kind::PICTURE }, { "psb", asset_kind::PICTURE },
+	{ "gltf", asset_kind::MODEL }, { "glb", asset_kind::MODEL }, { "obj", asset_kind::MODEL }, { "fbx", asset_kind::MODEL },
+	{ "wav", asset_kind::SOUND }, { "ogg", asset_kind::SOUND },
+	{ "ttf", asset_kind::FONT }, { "otf", asset_kind::FONT }, { "ttc", asset_kind::FONT },
+	{ "tmx", asset_kind::MAP }, { "tmj", asset_kind::MAP }, { "tsx", asset_kind::MAP }, { "tsj", asset_kind::MAP }, { "ldtk", asset_kind::MAP }, { "ldtkl", asset_kind::MAP }
+
+};
 
 content::asset_kind content::kinds_of ( const stock::text& path ) {
 
-	const kind_ending endings [ ] = {
-
-		{ "png", asset_kind::PICTURE }, { "jpg", asset_kind::PICTURE }, { "jpeg", asset_kind::PICTURE }, { "tga", asset_kind::PICTURE }, { "bmp", asset_kind::PICTURE }, { "hdr", asset_kind::PICTURE }, { "exr", asset_kind::PICTURE }, { "webp", asset_kind::PICTURE }, { "gif", asset_kind::PICTURE },
-		{ "ase", asset_kind::PICTURE }, { "aseprite", asset_kind::PICTURE }, { "psd", asset_kind::PICTURE }, { "psb", asset_kind::PICTURE },
-		{ "gltf", asset_kind::MODEL }, { "glb", asset_kind::MODEL }, { "obj", asset_kind::MODEL }, { "fbx", asset_kind::MODEL },
-		{ "wav", asset_kind::SOUND }, { "ogg", asset_kind::SOUND },
-		{ "ttf", asset_kind::FONT }, { "otf", asset_kind::FONT }, { "ttc", asset_kind::FONT },
-		{ "tmx", asset_kind::MAP }, { "tmj", asset_kind::MAP }, { "tsx", asset_kind::MAP }, { "tsj", asset_kind::MAP }, { "ldtk", asset_kind::MAP }, { "ldtkl", asset_kind::MAP }
-
-	};
 	stock::text file;
 	stock::text part;
 
@@ -21,11 +23,24 @@ content::asset_kind content::kinds_of ( const stock::text& path ) {
 
 	stock::text ending = stock::path_extension ( file );
 
-	for ( const kind_ending& one : endings )
+	for ( const kind_ending& one : kinds_endings )
 		if ( stock::equal_folded ( ending.get ( ), one.ending ) )
 			return one.kind;
 
 	return asset_kind::NONE;
+
+}
+
+stock::text content::kinds_patterns ( ) {
+
+	stock::writer out;
+
+	for ( const kind_ending& one : kinds_endings )
+		out.add ( "*." ).add ( one.ending ).letter ( ';' );
+
+	out.add ( "*.mtl" );
+
+	return stock::text ( out.get ( ) );
 
 }
 

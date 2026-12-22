@@ -34,6 +34,19 @@ Radiance `.hdr` and OpenEXR `.exr` files hold light rather than screen colors, a
 
 Deep parts, DWA and HTJ2K packing, B44 channels marked logarithmic and color stored at a lower resolution than luminance are not read. Of a tiled file with smaller levels, the full size is read.
 
+## DDS and KTX2
+
+`.dds` and `.ktx2` files hold textures already packed for a graphics card. They can be named anywhere a picture is.
+
+| Part | Read |
+| --- | --- |
+| Blocks | BC1 to BC7; in KTX2 also ETC2 with EAC, and ASTC in every flat block size, for screen colors and for light |
+| Plain pixels | 1 to 4 channels of 8, 16 or 32 bits, 16-bit half floats, 10:10:10:2, 11:11:10 floats and shared-exponent colors; in DDS also any 16, 24 or 32 bits a pixel laid out by masks |
+| Packing | Zstandard and zlib, in KTX2 |
+| Direction | A KTX2 file that says its first row is the bottom one is turned over |
+
+Only the full-size level is read; of an array, a cube or a volume, the first picture. BC5 and the two-channel EAC blocks hold normal maps, so their blue is worked out from red and green. Basis Universal KTX2 files, version 1 KTX files and DDS files with a palette are not read.
+
 ## Aseprite
 
 `.ase` and `.aseprite` files are pictures. Anything that takes a picture, a `sprite_2d`, a `tile_map_2d`, a `sprite_3d` or particles, can name one, and the Content view shows it as a tile like a PNG.

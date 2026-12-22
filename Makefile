@@ -301,8 +301,18 @@ SOURCES = \
 	src/image/aseprite/reading/reading.cpp \
 	src/image/aseprite/sheet/sheet.cpp \
 	src/image/blending/blending.cpp \
+	src/image/blocks/astc/ends/ends.cpp \
+	src/image/blocks/astc/integers/integers.cpp \
+	src/image/blocks/astc/texels/texels.cpp \
+	src/image/blocks/bc6/bc6.cpp \
+	src/image/blocks/bc7/bc7.cpp \
+	src/image/blocks/bits/bits.cpp \
+	src/image/blocks/colors/colors.cpp \
+	src/image/blocks/etc/etc.cpp \
+	src/image/blocks/surface/surface.cpp \
 	src/image/bmp/bmp.cpp \
 	src/image/convert/convert.cpp \
+	src/image/dds/dds.cpp \
 	src/image/decoding/decoding.cpp \
 	src/image/exr/piz/piz.cpp \
 	src/image/exr/reading/reading.cpp \
@@ -310,12 +320,14 @@ SOURCES = \
 	src/image/gif/gif.cpp \
 	src/image/hdr/hdr.cpp \
 	src/image/jpeg/jpeg.cpp \
+	src/image/ktx/ktx.cpp \
 	src/image/palette/palette.cpp \
 	src/image/picture/picture.cpp \
 	src/image/png/png.cpp \
 	src/image/psd/pixels/pixels.cpp \
 	src/image/psd/reading/reading.cpp \
 	src/image/resize/resize.cpp \
+	src/image/texels/texels.cpp \
 	src/image/tga/tga.cpp \
 	src/image/transfer/transfer.cpp \
 	src/image/webp/guessing/guessing.cpp \
@@ -633,6 +645,9 @@ SOURCES = \
 	src/stock/codecs/match/match.cpp \
 	src/stock/codecs/packing/packing.cpp \
 	src/stock/codecs/sha/sha.cpp \
+	src/stock/codecs/xxhash/xxhash.cpp \
+	src/stock/codecs/zstd/entropy/entropy.cpp \
+	src/stock/codecs/zstd/unpacking/unpacking.cpp \
 	src/stock/containers/lookup/lookup.cpp \
 	src/stock/containers/sorting/sorting.cpp \
 	src/stock/essentials/check/check.cpp \
@@ -682,6 +697,7 @@ SOURCES = \
 	src/tests/assembly_tests/assembly_tests.cpp \
 	src/tests/assets_tests/assets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
+	src/tests/blocks_tests/blocks_tests.cpp \
 	src/tests/bodies_tests/bodies_tests.cpp \
 	src/tests/bookmarking_tests/bookmarking_tests.cpp \
 	src/tests/borrowing_tests/borrowing_tests.cpp \
@@ -908,6 +924,7 @@ SOURCES = \
 	src/tests/tcp_tests/tcp_tests.cpp \
 	src/tests/templating_tests/templating_tests.cpp \
 	src/tests/text_tests/text_tests.cpp \
+	src/tests/texture_files_tests/texture_files_tests.cpp \
 	src/tests/threads_tests/threads_tests.cpp \
 	src/tests/tiled_tests/tiled_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
@@ -934,6 +951,7 @@ SOURCES = \
 	src/tests/writing_tests/writing_tests.cpp \
 	src/tests/xim_tests/xim_tests.cpp \
 	src/tests/xml_tests/xml_tests.cpp \
+	src/tests/zstd_tests/zstd_tests.cpp \
 	src/tools/profiler/frames/frames.cpp \
 	src/tools/profiler/marks/marks.cpp \
 	src/tools/profiler/saving/saving.cpp \
@@ -1362,9 +1380,19 @@ HEADERS = \
 	src/image/aseprite/reading/reading.h \
 	src/image/aseprite/sheet/sheet.h \
 	src/image/blending/blending.h \
+	src/image/blocks/astc/ends/ends.h \
+	src/image/blocks/astc/integers/integers.h \
+	src/image/blocks/astc/texels/texels.h \
+	src/image/blocks/bc6/bc6.h \
+	src/image/blocks/bc7/bc7.h \
+	src/image/blocks/bits/bits.h \
+	src/image/blocks/colors/colors.h \
+	src/image/blocks/etc/etc.h \
+	src/image/blocks/surface/surface.h \
 	src/image/bmp/bmp.h \
 	src/image/convert/convert.h \
 	src/image/curves/curves.h \
+	src/image/dds/dds.h \
 	src/image/decoding/decoding.h \
 	src/image/exr/piz/piz.h \
 	src/image/exr/reading/reading.h \
@@ -1372,6 +1400,7 @@ HEADERS = \
 	src/image/gif/gif.h \
 	src/image/hdr/hdr.h \
 	src/image/jpeg/jpeg.h \
+	src/image/ktx/ktx.h \
 	src/image/output/output.h \
 	src/image/palette/palette.h \
 	src/image/picture/picture.h \
@@ -1379,6 +1408,7 @@ HEADERS = \
 	src/image/psd/pixels/pixels.h \
 	src/image/psd/reading/reading.h \
 	src/image/resize/resize.h \
+	src/image/texels/texels.h \
 	src/image/tga/tga.h \
 	src/image/transfer/transfer.h \
 	src/image/webp/guessing/guessing.h \
@@ -1703,6 +1733,9 @@ HEADERS = \
 	src/stock/codecs/match/match.h \
 	src/stock/codecs/packing/packing.h \
 	src/stock/codecs/sha/sha.h \
+	src/stock/codecs/xxhash/xxhash.h \
+	src/stock/codecs/zstd/entropy/entropy.h \
+	src/stock/codecs/zstd/unpacking/unpacking.h \
 	src/stock/containers/heap/heap.h \
 	src/stock/containers/list/list.h \
 	src/stock/containers/lookup/lookup.h \
@@ -1763,6 +1796,7 @@ HEADERS = \
 	src/tests/assembly_tests/assembly_tests.h \
 	src/tests/assets_tests/assets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
+	src/tests/blocks_tests/blocks_tests.h \
 	src/tests/bodies_tests/bodies_tests.h \
 	src/tests/bookmarking_tests/bookmarking_tests.h \
 	src/tests/borrowing_tests/borrowing_tests.h \
@@ -1990,6 +2024,7 @@ HEADERS = \
 	src/tests/tcp_tests/tcp_tests.h \
 	src/tests/templating_tests/templating_tests.h \
 	src/tests/text_tests/text_tests.h \
+	src/tests/texture_files_tests/texture_files_tests.h \
 	src/tests/threads_tests/threads_tests.h \
 	src/tests/tiled_tests/tiled_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
@@ -2016,6 +2051,7 @@ HEADERS = \
 	src/tests/writing_tests/writing_tests.h \
 	src/tests/xim_tests/xim_tests.h \
 	src/tests/xml_tests/xml_tests.h \
+	src/tests/zstd_tests/zstd_tests.h \
 	src/tools/profiler/frames/frames.h \
 	src/tools/profiler/marks/marks.h \
 	src/tools/profiler/saving/saving.h \

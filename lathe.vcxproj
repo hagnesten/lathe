@@ -295,8 +295,18 @@
     <ClCompile Include="src\image\aseprite\reading\reading.cpp" />
     <ClCompile Include="src\image\aseprite\sheet\sheet.cpp" />
     <ClCompile Include="src\image\blending\blending.cpp" />
+    <ClCompile Include="src\image\blocks\astc\ends\ends.cpp" />
+    <ClCompile Include="src\image\blocks\astc\integers\integers.cpp" />
+    <ClCompile Include="src\image\blocks\astc\texels\texels.cpp" />
+    <ClCompile Include="src\image\blocks\bc6\bc6.cpp" />
+    <ClCompile Include="src\image\blocks\bc7\bc7.cpp" />
+    <ClCompile Include="src\image\blocks\bits\bits.cpp" />
+    <ClCompile Include="src\image\blocks\colors\colors.cpp" />
+    <ClCompile Include="src\image\blocks\etc\etc.cpp" />
+    <ClCompile Include="src\image\blocks\surface\surface.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
+    <ClCompile Include="src\image\dds\dds.cpp" />
     <ClCompile Include="src\image\decoding\decoding.cpp" />
     <ClCompile Include="src\image\exr\piz\piz.cpp" />
     <ClCompile Include="src\image\exr\reading\reading.cpp" />
@@ -304,12 +314,14 @@
     <ClCompile Include="src\image\gif\gif.cpp" />
     <ClCompile Include="src\image\hdr\hdr.cpp" />
     <ClCompile Include="src\image\jpeg\jpeg.cpp" />
+    <ClCompile Include="src\image\ktx\ktx.cpp" />
     <ClCompile Include="src\image\palette\palette.cpp" />
     <ClCompile Include="src\image\picture\picture.cpp" />
     <ClCompile Include="src\image\png\png.cpp" />
     <ClCompile Include="src\image\psd\pixels\pixels.cpp" />
     <ClCompile Include="src\image\psd\reading\reading.cpp" />
     <ClCompile Include="src\image\resize\resize.cpp" />
+    <ClCompile Include="src\image\texels\texels.cpp" />
     <ClCompile Include="src\image\tga\tga.cpp" />
     <ClCompile Include="src\image\transfer\transfer.cpp" />
     <ClCompile Include="src\image\webp\guessing\guessing.cpp" />
@@ -601,6 +613,9 @@
     <ClCompile Include="src\stock\codecs\match\match.cpp" />
     <ClCompile Include="src\stock\codecs\packing\packing.cpp" />
     <ClCompile Include="src\stock\codecs\sha\sha.cpp" />
+    <ClCompile Include="src\stock\codecs\xxhash\xxhash.cpp" />
+    <ClCompile Include="src\stock\codecs\zstd\entropy\entropy.cpp" />
+    <ClCompile Include="src\stock\codecs\zstd\unpacking\unpacking.cpp" />
     <ClCompile Include="src\stock\containers\lookup\lookup.cpp" />
     <ClCompile Include="src\stock\containers\sorting\sorting.cpp" />
     <ClCompile Include="src\stock\essentials\check\check.cpp" />
@@ -650,6 +665,7 @@
     <ClCompile Include="src\tests\assembly_tests\assembly_tests.cpp" />
     <ClCompile Include="src\tests\assets_tests\assets_tests.cpp" />
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
+    <ClCompile Include="src\tests\blocks_tests\blocks_tests.cpp" />
     <ClCompile Include="src\tests\bodies_tests\bodies_tests.cpp" />
     <ClCompile Include="src\tests\bookmarking_tests\bookmarking_tests.cpp" />
     <ClCompile Include="src\tests\borrowing_tests\borrowing_tests.cpp" />
@@ -876,6 +892,7 @@
     <ClCompile Include="src\tests\tcp_tests\tcp_tests.cpp" />
     <ClCompile Include="src\tests\templating_tests\templating_tests.cpp" />
     <ClCompile Include="src\tests\text_tests\text_tests.cpp" />
+    <ClCompile Include="src\tests\texture_files_tests\texture_files_tests.cpp" />
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
     <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp" />
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp" />
@@ -902,6 +919,7 @@
     <ClCompile Include="src\tests\writing_tests\writing_tests.cpp" />
     <ClCompile Include="src\tests\xim_tests\xim_tests.cpp" />
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp" />
+    <ClCompile Include="src\tests\zstd_tests\zstd_tests.cpp" />
     <ClCompile Include="src\tools\profiler\frames\frames.cpp" />
     <ClCompile Include="src\tools\profiler\marks\marks.cpp" />
     <ClCompile Include="src\tools\profiler\saving\saving.cpp" />
@@ -1330,9 +1348,19 @@
     <ClInclude Include="src\image\aseprite\reading\reading.h" />
     <ClInclude Include="src\image\aseprite\sheet\sheet.h" />
     <ClInclude Include="src\image\blending\blending.h" />
+    <ClInclude Include="src\image\blocks\astc\ends\ends.h" />
+    <ClInclude Include="src\image\blocks\astc\integers\integers.h" />
+    <ClInclude Include="src\image\blocks\astc\texels\texels.h" />
+    <ClInclude Include="src\image\blocks\bc6\bc6.h" />
+    <ClInclude Include="src\image\blocks\bc7\bc7.h" />
+    <ClInclude Include="src\image\blocks\bits\bits.h" />
+    <ClInclude Include="src\image\blocks\colors\colors.h" />
+    <ClInclude Include="src\image\blocks\etc\etc.h" />
+    <ClInclude Include="src\image\blocks\surface\surface.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
     <ClInclude Include="src\image\convert\convert.h" />
     <ClInclude Include="src\image\curves\curves.h" />
+    <ClInclude Include="src\image\dds\dds.h" />
     <ClInclude Include="src\image\decoding\decoding.h" />
     <ClInclude Include="src\image\exr\piz\piz.h" />
     <ClInclude Include="src\image\exr\reading\reading.h" />
@@ -1340,6 +1368,7 @@
     <ClInclude Include="src\image\gif\gif.h" />
     <ClInclude Include="src\image\hdr\hdr.h" />
     <ClInclude Include="src\image\jpeg\jpeg.h" />
+    <ClInclude Include="src\image\ktx\ktx.h" />
     <ClInclude Include="src\image\output\output.h" />
     <ClInclude Include="src\image\palette\palette.h" />
     <ClInclude Include="src\image\picture\picture.h" />
@@ -1347,6 +1376,7 @@
     <ClInclude Include="src\image\psd\pixels\pixels.h" />
     <ClInclude Include="src\image\psd\reading\reading.h" />
     <ClInclude Include="src\image\resize\resize.h" />
+    <ClInclude Include="src\image\texels\texels.h" />
     <ClInclude Include="src\image\tga\tga.h" />
     <ClInclude Include="src\image\transfer\transfer.h" />
     <ClInclude Include="src\image\webp\guessing\guessing.h" />
@@ -1657,6 +1687,9 @@
     <ClInclude Include="src\stock\codecs\match\match.h" />
     <ClInclude Include="src\stock\codecs\packing\packing.h" />
     <ClInclude Include="src\stock\codecs\sha\sha.h" />
+    <ClInclude Include="src\stock\codecs\xxhash\xxhash.h" />
+    <ClInclude Include="src\stock\codecs\zstd\entropy\entropy.h" />
+    <ClInclude Include="src\stock\codecs\zstd\unpacking\unpacking.h" />
     <ClInclude Include="src\stock\containers\heap\heap.h" />
     <ClInclude Include="src\stock\containers\list\list.h" />
     <ClInclude Include="src\stock\containers\lookup\lookup.h" />
@@ -1717,6 +1750,7 @@
     <ClInclude Include="src\tests\assembly_tests\assembly_tests.h" />
     <ClInclude Include="src\tests\assets_tests\assets_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
+    <ClInclude Include="src\tests\blocks_tests\blocks_tests.h" />
     <ClInclude Include="src\tests\bodies_tests\bodies_tests.h" />
     <ClInclude Include="src\tests\bookmarking_tests\bookmarking_tests.h" />
     <ClInclude Include="src\tests\borrowing_tests\borrowing_tests.h" />
@@ -1944,6 +1978,7 @@
     <ClInclude Include="src\tests\tcp_tests\tcp_tests.h" />
     <ClInclude Include="src\tests\templating_tests\templating_tests.h" />
     <ClInclude Include="src\tests\text_tests\text_tests.h" />
+    <ClInclude Include="src\tests\texture_files_tests\texture_files_tests.h" />
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />
     <ClInclude Include="src\tests\tiled_tests\tiled_tests.h" />
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h" />
@@ -1970,6 +2005,7 @@
     <ClInclude Include="src\tests\writing_tests\writing_tests.h" />
     <ClInclude Include="src\tests\xim_tests\xim_tests.h" />
     <ClInclude Include="src\tests\xml_tests\xml_tests.h" />
+    <ClInclude Include="src\tests\zstd_tests\zstd_tests.h" />
     <ClInclude Include="src\tools\profiler\frames\frames.h" />
     <ClInclude Include="src\tools\profiler\marks\marks.h" />
     <ClInclude Include="src\tools\profiler\saving\saving.h" />

@@ -9,6 +9,7 @@
 #include "tests/assembly_tests/assembly_tests.h"
 #include "tests/assets_tests/assets_tests.h"
 #include "tests/binary_tests/binary_tests.h"
+#include "tests/blocks_tests/blocks_tests.h"
 #include "tests/bodies_tests/bodies_tests.h"
 #include "tests/bookmarking_tests/bookmarking_tests.h"
 #include "tests/borrowing_tests/borrowing_tests.h"
@@ -222,6 +223,7 @@
 #include "tests/tcp_tests/tcp_tests.h"
 #include "tests/templating_tests/templating_tests.h"
 #include "tests/text_tests/text_tests.h"
+#include "tests/texture_files_tests/texture_files_tests.h"
 #include "tests/threads_tests/threads_tests.h"
 #include "tests/tiled_tests/tiled_tests.h"
 #include "tests/tiling_tests/tiling_tests.h"
@@ -246,6 +248,7 @@
 #include "tests/writing_tests/writing_tests.h"
 #include "tests/xim_tests/xim_tests.h"
 #include "tests/xml_tests/xml_tests.h"
+#include "tests/zstd_tests/zstd_tests.h"
 
 void tests::areas_add ( suite& into ) {
 
@@ -259,6 +262,7 @@ void tests::areas_add ( suite& into ) {
 	assembly_tests ( into );
 	assets_tests ( into );
 	binary_tests ( into );
+	blocks_tests ( into );
 	bodies_tests ( into );
 	bookmarking_tests ( into );
 	borrowing_tests ( into );
@@ -472,6 +476,7 @@ void tests::areas_add ( suite& into ) {
 	tcp_tests ( into );
 	templating_tests ( into );
 	text_tests ( into );
+	texture_files_tests ( into );
 	threads_tests ( into );
 	tiled_tests ( into );
 	tiling_tests ( into );
@@ -496,5 +501,6 @@ void tests::areas_add ( suite& into ) {
 	writing_tests ( into );
 	xim_tests ( into );
 	xml_tests ( into );
+	zstd_tests ( into );
 
 }

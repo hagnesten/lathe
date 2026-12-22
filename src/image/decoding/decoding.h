@@ -21,6 +21,8 @@ namespace image {
 		GIF,
 		EXR,
 		WEBP,
+		DDS,
+		KTX,
 		PSD
 
 	};

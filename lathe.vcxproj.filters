@@ -934,6 +934,39 @@
     <Filter Include="src\image\blending">
       <UniqueIdentifier>{1DF4217F-3F22-A155-D0CF-15449D17FEBB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\blocks">
+      <UniqueIdentifier>{8F0E7F73-4D4D-D332-E53C-1C4554A72FAE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\astc">
+      <UniqueIdentifier>{33E8CEF3-C67F-93BF-D605-FD7E58847E76}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\astc\ends">
+      <UniqueIdentifier>{C910BC8A-D6E6-79DF-3132-60BD2870321D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\astc\integers">
+      <UniqueIdentifier>{BE4C3E4D-0281-1DE2-CB38-BBDFA8F3035A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\astc\texels">
+      <UniqueIdentifier>{1B240355-3CE7-0D84-FC43-D0244CBAB49C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\bc6">
+      <UniqueIdentifier>{0BDBED16-6AA4-CCB3-F102-3F96FD20F00E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\bc7">
+      <UniqueIdentifier>{79E90A61-2F3E-8E99-02B9-AAE29B4AD795}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\bits">
+      <UniqueIdentifier>{221D3C41-E127-1EB5-ECC7-902DB069892E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\colors">
+      <UniqueIdentifier>{ECBDA8AA-0B83-38E8-4BAF-C2ACE5BABBC0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\etc">
+      <UniqueIdentifier>{6F2AE6CE-3886-D690-1297-9523A3A8B4FB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\surface">
+      <UniqueIdentifier>{A35877CF-EC32-BA15-043A-59115CDC7862}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\bmp">
       <UniqueIdentifier>{78180CA8-1918-E3C0-292F-43B1B62826CD}</UniqueIdentifier>
     </Filter>
@@ -942,6 +975,9 @@
     </Filter>
     <Filter Include="src\image\curves">
       <UniqueIdentifier>{66708FD9-4121-7AD6-E74E-635A7595BA29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\dds">
+      <UniqueIdentifier>{F6E56C11-0FA0-3D3E-A2F3-E52EDC00ADFE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\decoding">
       <UniqueIdentifier>{6D5B0B59-50E3-F488-F918-32C81F3B0467}</UniqueIdentifier>
@@ -967,6 +1003,9 @@
     <Filter Include="src\image\jpeg">
       <UniqueIdentifier>{A974D40C-09E1-3180-F2CA-6FF66290F250}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\ktx">
+      <UniqueIdentifier>{0A623510-178C-BD5A-405A-02EA086BE6DE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\output">
       <UniqueIdentifier>{004976AA-29D6-0651-5AC4-BEB0C09920D8}</UniqueIdentifier>
     </Filter>
@@ -990,6 +1029,9 @@
     </Filter>
     <Filter Include="src\image\resize">
       <UniqueIdentifier>{683EE03C-10C3-ACC7-4698-C8232F7DA166}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\texels">
+      <UniqueIdentifier>{D5D03DD3-CF24-A12E-B78E-8F3B3F92D1C7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\tga">
       <UniqueIdentifier>{D70EB589-9344-6F7A-14BE-8862CC76B7DD}</UniqueIdentifier>
@@ -2083,6 +2125,18 @@
     <Filter Include="src\stock\codecs\sha">
       <UniqueIdentifier>{0904619B-A7D6-49B0-6BE7-7F8C0C55ED0D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\codecs\xxhash">
+      <UniqueIdentifier>{E76ECB00-695F-CE44-4626-B67E011C3CE0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\zstd">
+      <UniqueIdentifier>{1C9CB183-7465-F918-80F5-0ACBC7E3DC5D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\zstd\entropy">
+      <UniqueIdentifier>{5BD4FE6E-6F9F-1BA5-4A01-9FB246CFC892}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\zstd\unpacking">
+      <UniqueIdentifier>{F8AECFD9-3C0E-CFEA-A5D9-9588095B72E1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\containers">
       <UniqueIdentifier>{51F04D8E-28D2-37E1-A472-9E98D2EC6E5D}</UniqueIdentifier>
     </Filter>
@@ -2289,6 +2343,9 @@
     </Filter>
     <Filter Include="src\tests\binary_tests">
       <UniqueIdentifier>{E454E0F5-C58F-4670-27DF-832D29BEC406}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\blocks_tests">
+      <UniqueIdentifier>{DBE97F80-6516-E9BF-20F4-D5C4AF5182C9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\bodies_tests">
       <UniqueIdentifier>{D10147B7-593E-163D-459C-E0D335FAEEBB}</UniqueIdentifier>
@@ -2974,6 +3031,9 @@
     <Filter Include="src\tests\text_tests">
       <UniqueIdentifier>{A2E46A6D-F342-98DB-040D-298A115603A3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\texture_files_tests">
+      <UniqueIdentifier>{17F1F4D5-A096-7F5D-2E9A-DE112C8EA50C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\threads_tests">
       <UniqueIdentifier>{70726F11-B4D7-6AB9-58A3-30DBEA873448}</UniqueIdentifier>
     </Filter>
@@ -3051,6 +3111,9 @@
     </Filter>
     <Filter Include="src\tests\xml_tests">
       <UniqueIdentifier>{76F8A849-F941-1A0D-A22C-58F564EB258F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\zstd_tests">
+      <UniqueIdentifier>{0CFDA098-9505-2723-5E53-8A1F12A8A72A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tools">
       <UniqueIdentifier>{473AA0FD-B1E2-8886-F9F7-66CDCC2D8B92}</UniqueIdentifier>
@@ -4377,11 +4440,41 @@
     <ClCompile Include="src\image\blending\blending.cpp">
       <Filter>src\image\blending</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\blocks\astc\ends\ends.cpp">
+      <Filter>src\image\blocks\astc\ends</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\astc\integers\integers.cpp">
+      <Filter>src\image\blocks\astc\integers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\astc\texels\texels.cpp">
+      <Filter>src\image\blocks\astc\texels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\bc6\bc6.cpp">
+      <Filter>src\image\blocks\bc6</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\bc7\bc7.cpp">
+      <Filter>src\image\blocks\bc7</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\bits\bits.cpp">
+      <Filter>src\image\blocks\bits</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\colors\colors.cpp">
+      <Filter>src\image\blocks\colors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\etc\etc.cpp">
+      <Filter>src\image\blocks\etc</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\surface\surface.cpp">
+      <Filter>src\image\blocks\surface</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\bmp\bmp.cpp">
       <Filter>src\image\bmp</Filter>
     </ClCompile>
     <ClCompile Include="src\image\convert\convert.cpp">
       <Filter>src\image\convert</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\dds\dds.cpp">
+      <Filter>src\image\dds</Filter>
     </ClCompile>
     <ClCompile Include="src\image\decoding\decoding.cpp">
       <Filter>src\image\decoding</Filter>
@@ -4404,6 +4497,9 @@
     <ClCompile Include="src\image\jpeg\jpeg.cpp">
       <Filter>src\image\jpeg</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\ktx\ktx.cpp">
+      <Filter>src\image\ktx</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\palette\palette.cpp">
       <Filter>src\image\palette</Filter>
     </ClCompile>
@@ -4421,6 +4517,9 @@
     </ClCompile>
     <ClCompile Include="src\image\resize\resize.cpp">
       <Filter>src\image\resize</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\texels\texels.cpp">
+      <Filter>src\image\texels</Filter>
     </ClCompile>
     <ClCompile Include="src\image\tga\tga.cpp">
       <Filter>src\image\tga</Filter>
@@ -5295,6 +5394,15 @@
     <ClCompile Include="src\stock\codecs\sha\sha.cpp">
       <Filter>src\stock\codecs\sha</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\codecs\xxhash\xxhash.cpp">
+      <Filter>src\stock\codecs\xxhash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\zstd\entropy\entropy.cpp">
+      <Filter>src\stock\codecs\zstd\entropy</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\zstd\unpacking\unpacking.cpp">
+      <Filter>src\stock\codecs\zstd\unpacking</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\containers\lookup\lookup.cpp">
       <Filter>src\stock\containers\lookup</Filter>
     </ClCompile>
@@ -5441,6 +5549,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp">
       <Filter>src\tests\binary_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\blocks_tests\blocks_tests.cpp">
+      <Filter>src\tests\blocks_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\bodies_tests\bodies_tests.cpp">
       <Filter>src\tests\bodies_tests</Filter>
@@ -6120,6 +6231,9 @@
     <ClCompile Include="src\tests\text_tests\text_tests.cpp">
       <Filter>src\tests\text_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\texture_files_tests\texture_files_tests.cpp">
+      <Filter>src\tests\texture_files_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp">
       <Filter>src\tests\threads_tests</Filter>
     </ClCompile>
@@ -6197,6 +6311,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp">
       <Filter>src\tests\xml_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\zstd_tests\zstd_tests.cpp">
+      <Filter>src\tests\zstd_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tools\profiler\frames\frames.cpp">
       <Filter>src\tools\profiler\frames</Filter>
@@ -7478,6 +7595,33 @@
     <ClInclude Include="src\image\blending\blending.h">
       <Filter>src\image\blending</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\blocks\astc\ends\ends.h">
+      <Filter>src\image\blocks\astc\ends</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\astc\integers\integers.h">
+      <Filter>src\image\blocks\astc\integers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\astc\texels\texels.h">
+      <Filter>src\image\blocks\astc\texels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\bc6\bc6.h">
+      <Filter>src\image\blocks\bc6</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\bc7\bc7.h">
+      <Filter>src\image\blocks\bc7</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\bits\bits.h">
+      <Filter>src\image\blocks\bits</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\colors\colors.h">
+      <Filter>src\image\blocks\colors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\etc\etc.h">
+      <Filter>src\image\blocks\etc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\surface\surface.h">
+      <Filter>src\image\blocks\surface</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\bmp\bmp.h">
       <Filter>src\image\bmp</Filter>
     </ClInclude>
@@ -7486,6 +7630,9 @@
     </ClInclude>
     <ClInclude Include="src\image\curves\curves.h">
       <Filter>src\image\curves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\dds\dds.h">
+      <Filter>src\image\dds</Filter>
     </ClInclude>
     <ClInclude Include="src\image\decoding\decoding.h">
       <Filter>src\image\decoding</Filter>
@@ -7508,6 +7655,9 @@
     <ClInclude Include="src\image\jpeg\jpeg.h">
       <Filter>src\image\jpeg</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\ktx\ktx.h">
+      <Filter>src\image\ktx</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\output\output.h">
       <Filter>src\image\output</Filter>
     </ClInclude>
@@ -7528,6 +7678,9 @@
     </ClInclude>
     <ClInclude Include="src\image\resize\resize.h">
       <Filter>src\image\resize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\texels\texels.h">
+      <Filter>src\image\texels</Filter>
     </ClInclude>
     <ClInclude Include="src\image\tga\tga.h">
       <Filter>src\image\tga</Filter>
@@ -8459,6 +8612,15 @@
     <ClInclude Include="src\stock\codecs\sha\sha.h">
       <Filter>src\stock\codecs\sha</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\codecs\xxhash\xxhash.h">
+      <Filter>src\stock\codecs\xxhash</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\zstd\entropy\entropy.h">
+      <Filter>src\stock\codecs\zstd\entropy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\zstd\unpacking\unpacking.h">
+      <Filter>src\stock\codecs\zstd\unpacking</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\containers\heap\heap.h">
       <Filter>src\stock\containers\heap</Filter>
     </ClInclude>
@@ -8638,6 +8800,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\binary_tests\binary_tests.h">
       <Filter>src\tests\binary_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\blocks_tests\blocks_tests.h">
+      <Filter>src\tests\blocks_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\bodies_tests\bodies_tests.h">
       <Filter>src\tests\bodies_tests</Filter>
@@ -9320,6 +9485,9 @@
     <ClInclude Include="src\tests\text_tests\text_tests.h">
       <Filter>src\tests\text_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\texture_files_tests\texture_files_tests.h">
+      <Filter>src\tests\texture_files_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\threads_tests\threads_tests.h">
       <Filter>src\tests\threads_tests</Filter>
     </ClInclude>
@@ -9397,6 +9565,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\xml_tests\xml_tests.h">
       <Filter>src\tests\xml_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\zstd_tests\zstd_tests.h">
+      <Filter>src\tests\zstd_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tools\profiler\frames\frames.h">
       <Filter>src\tools\profiler\frames</Filter>

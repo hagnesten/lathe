@@ -1,9 +1,11 @@
 #include "image/decoding/decoding.h"
 #include "image/aseprite/reading/reading.h"
 #include "image/aseprite/sheet/sheet.h"
+#include "image/dds/dds.h"
 #include "image/exr/reading/reading.h"
 #include "image/gif/gif.h"
 #include "image/hdr/hdr.h"
+#include "image/ktx/ktx.h"
 #include "image/webp/reading/reading.h"
 #include "image/psd/pixels/pixels.h"
 #include "image/png/png.h"
@@ -46,6 +48,12 @@ image::decoding_kind image::decoding_sniff ( const uint8_t* bytes, int64_t size 
 
 	if ( webp_is ( bytes, size ) )
 		return decoding_kind::WEBP;
+
+	if ( dds_is ( bytes, size ) )
+		return decoding_kind::DDS;
+
+	if ( ktx_is ( bytes, size ) )
+		return decoding_kind::KTX;
 
 	return decoding_kind::UNKNOWN;
 
@@ -224,7 +232,7 @@ bool image::decoding_sheet ( const uint8_t* bytes, int64_t size, const decoding_
 
 bool image::decoding_plain ( const uint8_t* bytes, int64_t size, picture& out, stock::text& why ) {
 
-	const decoding_reader readers [ ] = { png_read, jpeg_read, webp_read, hdr_read, exr_read, bmp_read, tga_read };
+	const decoding_reader readers [ ] = { png_read, jpeg_read, webp_read, hdr_read, exr_read, dds_read, ktx_read, bmp_read, tga_read };
 	status read = status::NOT_THIS_FORMAT;
 
 	for ( decoding_reader one : readers )

@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 
 #define KINDS_COUNT 6
+#define KINDS_ENDINGS 30
 
 namespace content {
 
@@ -25,7 +26,11 @@ namespace content {
 
 	};
 
+	extern const kind_ending kinds_endings [ KINDS_ENDINGS ];
+
 	asset_kind kinds_of ( const stock::text& path );
+
+	stock::text kinds_patterns ( );
 
 	const char* kinds_name ( asset_kind kind );
 

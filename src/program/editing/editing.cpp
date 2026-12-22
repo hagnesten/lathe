@@ -1640,7 +1640,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			made.import_asked = false;
 
-			if ( shown && feed.empty ( ) && os::dialog_open_files ( shown, "Import files", made.content_folder, picked ) )
+			if ( shown && feed.empty ( ) && os::dialog_pick ( shown, "Import files", made.content_folder, "Everything Lathe imports", content::kinds_patterns ( ).get ( ), true, picked ) )
 				workshop::shell_dropped ( made, picked );
 
 		}
@@ -1651,7 +1651,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			made.script_asked = false;
 
-			if ( shown && feed.empty ( ) && os::dialog_open_files ( shown, "Run script", made.content_folder, picked ) )
+			if ( shown && feed.empty ( ) && os::dialog_pick ( shown, "Run script", made.content_folder, "Scripts of editor actions", "*.steps", true, picked ) )
 				for ( const stock::text& one : picked )
 					workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "script_run path=" ).add ( workshop::actions_quoted ( one ) ).get ( ) ).get ( ) );
 
