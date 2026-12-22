@@ -46,7 +46,7 @@
 #define MACHINE_CC_GE 13
 #define MACHINE_CC_LE 14
 #define MACHINE_CC_G 15
-#define MACHINE_OP_COUNT 72
+#define MACHINE_OP_COUNT 73
 #define MACHINE_THREAD_BLOCKS 0x58
 
 namespace code {
@@ -128,6 +128,7 @@ namespace code {
 		PAUSE,
 		MFENCE,
 		GS_LOAD,
+		FS_LOAD,
 		ADD_SECREL,
 		MUL_WIDE,
 		IMUL_WIDE,

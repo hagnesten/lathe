@@ -138,6 +138,8 @@ namespace os {
 
 	file_error file_forget ( const stock::text& path );
 
+	file_error file_make_runnable ( const stock::text& path );
+
 	int64_t handles_open ( );
 
 }

@@ -466,6 +466,9 @@
     <Filter Include="src\code\compile\link\coff">
       <UniqueIdentifier>{D6AB88D3-AC61-CDF1-8918-AFED3DE4C0FF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\link\elf_image">
+      <UniqueIdentifier>{AA1A4FAC-035C-3FDA-5BAE-46EC893A44FD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\link\image">
       <UniqueIdentifier>{703DB207-33D4-9943-71C3-66BE01AD9247}</UniqueIdentifier>
     </Filter>
@@ -2824,6 +2827,9 @@
     <Filter Include="src\tests\links_tests">
       <UniqueIdentifier>{D7E55139-B4A0-44F1-5430-2C74D333EC4A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\linux_program_tests">
+      <UniqueIdentifier>{DB09BA4D-87EC-A909-21C1-94EE4655B26F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\list_tests">
       <UniqueIdentifier>{1404A580-36E1-AE63-9B89-A8175DC7640D}</UniqueIdentifier>
     </Filter>
@@ -4298,6 +4304,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\link\coff\coff.cpp">
       <Filter>src\code\compile\link\coff</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\link\elf_image\elf_image.cpp">
+      <Filter>src\code\compile\link\elf_image</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\link\image\image.cpp">
       <Filter>src\code\compile\link\image</Filter>
@@ -6261,6 +6270,9 @@
     <ClCompile Include="src\tests\links_tests\links_tests.cpp">
       <Filter>src\tests\links_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\linux_program_tests\linux_program_tests.cpp">
+      <Filter>src\tests\linux_program_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\list_tests\list_tests.cpp">
       <Filter>src\tests\list_tests</Filter>
     </ClCompile>
@@ -7669,6 +7681,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\link\coff\coff.h">
       <Filter>src\code\compile\link\coff</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\link\elf_image\elf_image.h">
+      <Filter>src\code\compile\link\elf_image</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\link\image\image.h">
       <Filter>src\code\compile\link\image</Filter>
@@ -9742,6 +9757,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\links_tests\links_tests.h">
       <Filter>src\tests\links_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\linux_program_tests\linux_program_tests.h">
+      <Filter>src\tests\linux_program_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\list_tests\list_tests.h">
       <Filter>src\tests\list_tests</Filter>

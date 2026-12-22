@@ -1,4 +1,5 @@
 #include "tests/language_tests/language_tests.h"
+#include "tests/compile_link_tests/compile_link_tests.h"
 #include "tests/conformance_tests/conformance_tests.h"
 
 void tests::language_runs ( const char* letters, const char* what, check& report ) {
@@ -378,7 +379,10 @@ void tests::function_names_stand_for_pointers ( check& report ) {
 			if ( chosen ( 3 ) != 6 || chosen == thrice || chosen != twice || none ) return 1;
 			if ( run ( half < int >, 8 ) != 4 || run ( half, 6 ) != 3 || call ( half < int >, 10 ) != 5 || call ( thrice, 2 ) != 6 ) return 2;
 			double ( *whole ) ( double ) = scaled;
-			return whole ( 5 ) == 2.5 ? 0 : 3;
+			if ( whole ( 5 ) != 2.5 ) return 3;
+			auto number = reinterpret_cast < unsigned long long > ( twice );
+			if ( reinterpret_cast < int ( * ) ( int ) > ( number ) ( 4 ) != 8 || ( unsigned long long ) half < int > == number ) return 4;
+			return ( void* ) twice == reinterpret_cast < void* > ( &twice ) && static_cast < bool > ( thrice ) ? 0 : 5;
 		}
 	)", "[over.over] a function name or template is the pointer its use asks for", report );
 	conform_refused ( "int f ( int );\nint f ( long );\nfloat ( *p ) ( ) = f;\n", "no f has the type float()", 3, 10, report );
@@ -498,7 +502,7 @@ void tests::imported_functions_are_called_through_their_slot ( check& report ) {
 
 	int32_t exit_code = 0;
 
-	if ( conform_program ( "extern \"C\" __declspec ( dllimport ) unsigned long WaitForSingleObject ( void* thing, unsigned long time );\nint main ( ) {\n\tunsigned long ( *also ) ( void*, unsigned long ) = WaitForSingleObject;\n\treturn WaitForSingleObject ( nullptr, 0 ) == 0xFFFFFFFFu && also ( nullptr, 0 ) == 0xFFFFFFFFu ? 7 : 1;\n}\n", exit_code, report ) )
+	if ( link_windows ( report ) && conform_program ( "extern \"C\" __declspec ( dllimport ) unsigned long WaitForSingleObject ( void* thing, unsigned long time );\nint main ( ) {\n\tunsigned long ( *also ) ( void*, unsigned long ) = WaitForSingleObject;\n\treturn WaitForSingleObject ( nullptr, 0 ) == 0xFFFFFFFFu && also ( nullptr, 0 ) == 0xFFFFFFFFu ? 7 : 1;\n}\n", exit_code, report ) )
 		report.same ( exit_code, 7, "a dllimport function is called, and its address taken, through the import table" );
 
 }

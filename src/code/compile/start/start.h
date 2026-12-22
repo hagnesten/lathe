@@ -10,9 +10,15 @@ namespace code {
 
 	extern const char* const start_imports [ START_IMPORTS ];
 
+	extern const char* const start_windows;
+
+	extern const char* const start_linux;
+
 	extern const char* const start_shared;
 
 	extern const char* const start_program;
+
+	extern const char* const start_linux_program;
 
 	extern const char* const start_library;
 

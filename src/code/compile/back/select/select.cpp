@@ -1270,13 +1270,24 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 		case ir_op::THREAD_ADDRESS: {
 
 			int32_t made = select_vreg ( s, value );
+			machine_operand offset = machine_immediate ( 0, 4 );
+
+			offset.symbol = static_cast < int32_t > ( one.number );
+
+			if ( one.extra < 0 ) {
+
+				select_emit ( s, machine_op::FS_LOAD, 8, machine_register ( made, 8 ), machine_immediate ( 0, 4 ) );
+				select_emit ( s, machine_op::ADD_SECREL, 8, machine_register ( made, 8 ), offset );
+
+				return;
+
+			}
+
 			int32_t index = machine_new_register ( *s.into, false );
 			machine_operand blocks = machine_memory ( made, 0, 8 );
-			machine_operand offset = machine_immediate ( 0, 4 );
 
 			blocks.index = index;
 			blocks.scale = 8;
-			offset.symbol = static_cast < int32_t > ( one.number );
 			select_emit ( s, machine_op::MOV, 4, machine_register ( index, 4 ), machine_symbol_memory ( static_cast < int32_t > ( one.extra ), 0, 4 ) );
 			select_emit ( s, machine_op::GS_LOAD, 8, machine_register ( made, 8 ), machine_immediate ( MACHINE_THREAD_BLOCKS, 4 ) );
 			select_emit ( s, machine_op::MOV, 8, machine_register ( made, 8 ), blocks );

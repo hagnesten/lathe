@@ -1,4 +1,5 @@
 #include "code/compile/link/layout/layout.h"
+#include "code/compile/link/elf_image/elf_image.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
@@ -726,7 +727,8 @@ bool code::layout_relocate ( link_state& s ) {
 				case COFF_AMD64_SECREL: {
 
 					int32_t output = absolute ? -1 : layout_output_at ( s, target );
-					int64_t value = static_cast < int32_t > ( coff_get32 ( at ) ) + target - ( output >= 0 ? s.outputs [ output ].rva : 0 );
+					int64_t offset = s.options.system == os::system_kind::LINUX ? elf_image_thread_offset ( s, target ) : target - ( output >= 0 ? s.outputs [ output ].rva : 0 );
+					int64_t value = static_cast < int32_t > ( coff_get32 ( at ) ) + offset;
 
 					coff_put32 ( at, static_cast < uint32_t > ( value ) );
 
@@ -1090,7 +1092,8 @@ bool code::layout_run ( link_state& s ) {
 	layout_write_exports ( s );
 	layout_write_config ( s );
 	layout_sort_exceptions ( s );
-	layout_base_relocations ( s );
+	if ( s.options.system == os::system_kind::WINDOWS )
+		layout_base_relocations ( s );
 
 	if ( !s.options.entry.empty ( ) ) {
 

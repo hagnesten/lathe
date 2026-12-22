@@ -171,6 +171,7 @@ SOURCES = \
 	src/code/compile/front/types/types.cpp \
 	src/code/compile/link/archives/archives.cpp \
 	src/code/compile/link/coff/coff.cpp \
+	src/code/compile/link/elf_image/elf_image.cpp \
 	src/code/compile/link/image/image.cpp \
 	src/code/compile/link/inspect/inspect.cpp \
 	src/code/compile/link/layout/layout.cpp \
@@ -851,6 +852,7 @@ SOURCES = \
 	src/tests/lines_tests/lines_tests.cpp \
 	src/tests/lineup_tests/lineup_tests.cpp \
 	src/tests/links_tests/links_tests.cpp \
+	src/tests/linux_program_tests/linux_program_tests.cpp \
 	src/tests/list_tests/list_tests.cpp \
 	src/tests/live_tests/live_tests.cpp \
 	src/tests/machining_tests/machining_tests.cpp \
@@ -1322,6 +1324,7 @@ HEADERS = \
 	src/code/compile/front/unit/unit.h \
 	src/code/compile/link/archives/archives.h \
 	src/code/compile/link/coff/coff.h \
+	src/code/compile/link/elf_image/elf_image.h \
 	src/code/compile/link/image/image.h \
 	src/code/compile/link/inspect/inspect.h \
 	src/code/compile/link/layout/layout.h \
@@ -2027,6 +2030,7 @@ HEADERS = \
 	src/tests/lines_tests/lines_tests.h \
 	src/tests/lineup_tests/lineup_tests.h \
 	src/tests/links_tests/links_tests.h \
+	src/tests/linux_program_tests/linux_program_tests.h \
 	src/tests/list_tests/list_tests.h \
 	src/tests/live_tests/live_tests.h \
 	src/tests/machining_tests/machining_tests.h \

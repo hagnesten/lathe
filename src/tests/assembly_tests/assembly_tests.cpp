@@ -160,11 +160,12 @@ void tests::naked_functions_hold_only_their_assembly ( check& report ) {
 		#endif
 		typedef unsigned long long u64;
 		extern "C" int helper ( int a ) { return a * 3 + 1; }
+		u64 add ( u64 a, u64 b );
 		__attribute__ ( ( naked ) ) u64 add ( u64 a, u64 b ) { __asm__ ( "lea (" FIRST "," SECOND "), %rax\n" "ret\n" ); }
 		__attribute__ ( ( naked ) ) int through ( int a ) { asm ( "sub $40, %rsp; call helper; add $40, %rsp; ret" ); }
 		__attribute__ ( ( naked ) ) u64 total ( u64 n ) { __asm__ ( "xorl %eax, %eax\n1: addq " FIRST ", %rax\n\tdecq " FIRST "\n\tjnz 1b\n\tret\n" ); }
 		int failed ( ) { return add ( 3, 4 ) == 7 && through ( 5 ) == 16 && total ( 100 ) == 5050 ? 0 : 1; }
-	)", "naked functions get no prologue and return by themselves", report );
+	)", "naked functions get no prologue, declared before or not, and return by themselves", report );
 
 	conform_refused ( "__attribute__ ( ( naked ) ) int f ( ) {\n\treturn 1;\n}\n", "a naked function holds only asm statements", 2, 2, report );
 	conform_refused ( "__attribute__ ( ( naked ) ) void f ( int a ) {\n\tasm ( \"ret\" : : \"r\" ( a ) );\n}\n", "asm in a naked function takes no operands", 2, 8, report );

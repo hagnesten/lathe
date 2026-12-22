@@ -3,15 +3,42 @@
 
 constinit const char* const code::start_imports [ START_IMPORTS ] = { "ExitProcess", "GetProcessHeap", "HeapAlloc", "Sleep" };
 
-constinit const char* const code::start_shared = R"(
-typedef void ( *action ) ( );
-struct action_block { action_block* before; int count; action actions [ 30 ]; };
+constinit const char* const code::start_windows = R"(
 extern "C" {
 __declspec ( dllimport ) void ExitProcess ( unsigned int );
 __declspec ( dllimport ) void* GetProcessHeap ( );
 __declspec ( dllimport ) void* HeapAlloc ( void*, unsigned int, unsigned long long );
 __declspec ( dllimport ) void Sleep ( unsigned int );
 }
+static void leave ( int result ) { ExitProcess ( static_cast < unsigned int > ( result ) ); }
+static void* zeroed ( unsigned long long size ) { return HeapAlloc ( GetProcessHeap ( ), 8, size ); }
+static void rest ( ) { Sleep ( 0 ); }
+)";
+
+constinit const char* const code::start_linux = R"(
+static long call ( long number, long a, long b, long c, long d, long e ) {
+	long result;
+	__asm__ volatile (
+		"mov %5, %%r10\n"
+		"mov %6, %%r8\n"
+		"xor %%r9d, %%r9d\n"
+		"syscall\n"
+		: "=a" ( result )
+		: "a" ( number ), "D" ( a ), "S" ( b ), "d" ( c ), "r" ( d ), "r" ( e )
+		: "rcx", "r8", "r9", "r10", "r11", "memory" );
+	return result;
+}
+static void leave ( int result ) { call ( 231, result, 0, 0, 0, 0 ); }
+static void* zeroed ( unsigned long size ) {
+	long made = call ( 9, 0, static_cast < long > ( size ), 3, 34, -1 );
+	return made < 0 ? nullptr : reinterpret_cast < void* > ( made );
+}
+static void rest ( ) { call ( 24, 0, 0, 0, 0, 0 ); }
+)";
+
+constinit const char* const code::start_shared = R"(
+typedef void ( *action ) ( );
+struct action_block { action_block* before; int count; action actions [ 30 ]; };
 static action_block first_block;
 static action_block* last_block = &first_block;
 static int adding;
@@ -19,10 +46,10 @@ __declspec ( allocate ( ".CRT$XCA" ) ) static const action first_starter = nullp
 __declspec ( allocate ( ".CRT$XCZ" ) ) static const action last_starter = nullptr;
 extern "C" int atexit ( action given ) {
 	while ( __atomic_exchange_n ( &adding, 1, 2 ) )
-		Sleep ( 0 );
+		rest ( );
 	action_block* block = last_block;
 	if ( block->count == 30 ) {
-		block = static_cast < action_block* > ( HeapAlloc ( GetProcessHeap ( ), 8, sizeof ( action_block ) ) );
+		block = static_cast < action_block* > ( zeroed ( sizeof ( action_block ) ) );
 		if ( block ) {
 			block->before = last_block;
 			last_block = block;
@@ -54,7 +81,28 @@ extern "C" void lathe_start ( ) {
 	start_globals ( );
 	int result = main ( 0, nullptr );
 	end_globals ( );
-	ExitProcess ( static_cast < unsigned int > ( result ) );
+	leave ( result );
+}
+)";
+
+constinit const char* const code::start_linux_program = R"(
+extern "C" int main ( int, char**, char** );
+extern "C" void lathe_run ( long* given ) {
+	int count = static_cast < int > ( *given );
+	char** words = reinterpret_cast < char** > ( given + 1 );
+	start_globals ( );
+	int result = main ( count, words, words + count + 1 );
+	end_globals ( );
+	leave ( result );
+}
+extern "C" __attribute__ ( ( naked ) ) void lathe_start ( ) {
+	__asm__ (
+		"xor %ebp, %ebp\n"
+		"mov %rsp, %rdi\n"
+		"and $-16, %rsp\n"
+		"call lathe_run\n"
+		"ud2\n"
+	);
 }
 )";
 
@@ -74,22 +122,24 @@ extern "C" int lathe_start ( void* library, unsigned int reason, void* reserved 
 
 bool code::start_make ( link_options& options, coff_object& out, problems& report ) {
 
-	for ( const char* name : start_imports ) {
+	bool linux = options.system == os::system_kind::LINUX;
+	unit_settings settings;
+	stock::writer letters;
+
+	for ( int32_t i = 0; i < START_IMPORTS && !linux; i++ ) {
 
 		link_known_import& made = options.known.emplace ( );
 
 		made.dll = stock::text ( START_DLL );
-		made.name = stock::text ( name );
+		made.name = stock::text ( start_imports [ i ] );
 
 	}
-
+	settings.system = options.system;
 	options.start_name = stock::text ( START_SYMBOL );
 	options.start = &out;
+	letters.add ( linux ? start_linux : start_windows ).add ( start_shared );
+	letters.add ( linux ? start_linux_program : options.kind == link_kind::DLL ? start_library : start_program );
 
-	stock::writer letters;
-
-	letters.add ( start_shared ).add ( options.kind == link_kind::DLL ? start_library : start_program );
-
-	return units_compile_text ( "<start>", letters.get ( ), letters.size ( ), unit_settings ( ), out, report );
+	return units_compile_text ( "<start>", letters.get ( ), letters.size ( ), settings, out, report );
 
 }

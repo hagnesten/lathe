@@ -7,8 +7,10 @@
 #include "code/reflect/problems/problems.h"
 #include "code/compile/front/expand/expand.h"
 #include "code/compile/link/coff/coff.h"
+#include "os/process/machine/machine.h"
 
 #define COMMAND_TARGET "x86_64-pc-windows-msvc"
+#define COMMAND_TARGET_LINUX "x86_64-linux-gnu"
 #define COMMAND_STACK 1048576
 #define COMMAND_MOST_JOBS 64
 
@@ -16,6 +18,7 @@ namespace code {
 
 	struct command_options {
 
+		os::system_kind system = os::system_now ( );
 		stock::list < stock::text > sources;
 		stock::list < stock::text > objects;
 		stock::list < stock::text > libraries;
@@ -26,7 +29,6 @@ namespace code {
 		stock::list < stock::text > exports;
 		stock::text output;
 		stock::text entry;
-		stock::text target;
 		stock::text map;
 		uint64_t stack = COMMAND_STACK;
 		int32_t level = 0;
@@ -64,7 +66,7 @@ namespace code {
 
 	int32_t command_run ( const command_options& options, stock::writer& out );
 
-	bool command_target_known ( const stock::text& target );
+	bool command_target ( const stock::text& name, os::system_kind& out );
 
 	bool command_is_source ( const stock::text& path );
 

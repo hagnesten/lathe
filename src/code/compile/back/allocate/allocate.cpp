@@ -146,6 +146,7 @@ void code::allocate_access_of ( const machine_instruction& one, allocate_access&
 			break;
 
 		case machine_op::GS_LOAD:
+		case machine_op::FS_LOAD:
 
 			target ( one.a, false );
 

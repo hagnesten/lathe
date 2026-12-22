@@ -64,7 +64,7 @@ The code lives in `src/code/compile`:
 ## lathe cc
 
 ```
-lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target x86_64-pc-windows-msvc]
+lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target x86_64-pc-windows-msvc|x86_64-linux-gnu]
          [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]
          [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23] [@file]
 ```
@@ -73,12 +73,12 @@ Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is 
 
 | Option | Meaning |
 | --- | --- |
-| `-o file` | The output. Without it an executable or DLL is named after the first input, and `-c` writes `<stem>.obj` in the current folder |
+| `-o file` | The output. Without it an executable or DLL is named after the first input (with no ending for Linux), and `-c` writes `<stem>.obj` in the current folder |
 | `-c` | Compile only; one object per source. `-o` then names the object and needs a single source |
 | `-std=c++20`, `c++23`, `c++26` | The version of the language headers are told (`__cplusplus`), C++20 without it. The compiler takes everything it knows in every version |
 | `-O0` to `-O3` | Accepted and recorded. Every level runs the same passes today (SSA, folding, the identities, dead code); the stages ahead add the rest |
 | `-g` | Accepted; no debug information is written yet |
-| `--target` | `x86_64-pc-windows-msvc` (also spelled `x86_64-windows`, `x86_64-windows-msvc`, `x86_64-pc-windows`). Any other target is refused by name |
+| `--target` | `x86_64-pc-windows-msvc` (also spelled `x86_64-windows`, `x86_64-windows-msvc`, `x86_64-pc-windows`) or `x86_64-linux-gnu` (`x86_64-linux`, `x86_64-pc-linux-gnu`, `x86_64-unknown-linux-gnu`); without it, the system Lathe runs on. Any other target is refused by name |
 | `-I`, `-D` | Include folders, in order, and macros (`NAME` is 1, `NAME=value`), as one argument or two. The headers of the newest Visual Studio tools (or of `VCToolsInstallDir`) and Windows SDK come after them |
 | `--dll` | Link a DLL; `__declspec ( dllexport )` functions and data are its exports |
 | `--export name` | Export one more symbol, in the linker's `/EXPORT` form (`name`, `name=target`, `,DATA`, `,PRIVATE`, `,NONAME`, `,@ordinal`) |
@@ -98,6 +98,12 @@ lathe cc @engine.txt -I src -I . -DUNICODE -D_UNICODE -O2 --entry start --window
          -lkernel32 -luser32 -lgdi32 -lshell32 -lole32 -ladvapi32 -lws2_32 -limm32 -ldwmapi -lshcore -lhid -lsetupapi -lsynchronization
 ```
 
+For Linux, from either system, with the `SOURCES` of the `Makefile` listed in `linux.txt`:
+
+```
+lathe cc @linux.txt -I src -I . -D__stdcall= -O2 --target x86_64-linux -o lathe
+```
+
 Errors come back as `file:line:column: error: message`, the exit code is 0 when everything was written, 1 when compiling or linking failed and 2 for a wrong command line.
 
 ## Systems
@@ -115,7 +121,7 @@ Errors come back as `file:line:column: error: message`, the exit code is 0 when 
 | `__int128` | By address, returned in `xmm0` | In two registers, returned in `rax:rdx` |
 | Arguments after `...` | In order in memory, `va_list` a pointer | Registers saved on entry, `va_list` a record of 24 bytes |
 
-Calls into and out of code built by clang agree on both systems. Files are still written for Windows only.
+Calls into and out of code built by clang agree on both systems. Names are spelled as on Windows, so a program for Linux is made from all its sources in one command, with no objects or libraries, and without the headers of a C library.
 ## The linker
 
 `code::link_image ( objects, options, out, report )` links COFF objects already in memory; `code::link_files` reads them from files. Both search the libraries the options and the objects name.
@@ -140,6 +146,19 @@ The image is PE32+ for x86-64 with 4 KB sections and 512-byte file alignment, ba
 | Base relocations | `DIR64` for every absolute 64-bit address, grouped by 4 KB page |
 | Load configuration | Made when code uses `__security_cookie` and nothing defines it: the cookie is the default value the system loader replaces with a random one when the image loads |
 | Checksum | The PE checksum over the whole file |
+
+### Programs for Linux
+
+The same sections become an ELF file that the system's loader (`/lib64/ld-linux-x86-64.so.2`) can place anywhere:
+
+| Part | How |
+| --- | --- |
+| Segments | Headers, code, read-only data, data and thread variables, each on pages of its own; none can be both written and run |
+| Absolute addresses | One relative relocation each, applied by the loader, which then makes the read-only data read-only |
+| Thread variables | A thread segment with the largest alignment asked for; code reaches them from the thread pointer |
+| Start | The program's own `_start`, or code Lathe adds: it runs the initializers of globals, calls `main` with the arguments and the environment, runs what `atexit` registered in reverse and ends the process |
+
+There are no section headers, symbols or unwind tables yet. The system decides the size of the stack, so `--stack` and `--windows` change nothing there.
 
 What is refused, with an error naming the file: objects for another machine, objects built for link-time code generation (`/GL`), damaged section, symbol and relocation tables, symbols defined twice outside COMDATs, undefined symbols (with the object that used them), exports of undefined symbols, relocations that do not reach their target, relocation kinds not in the table, and images over 2 GB. The first 50 errors are reported.
 

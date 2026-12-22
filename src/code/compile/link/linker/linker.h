@@ -6,6 +6,7 @@
 #include "stock/strings/text/text.h"
 #include "stock/strings/writer/writer.h"
 #include "code/reflect/problems/problems.h"
+#include "os/process/machine/machine.h"
 #include "code/compile/link/coff/coff.h"
 #include "code/compile/link/archives/archives.h"
 
@@ -27,6 +28,7 @@
 #define LINK_START_LIBRARY "_DllMainCRTStartup"
 #define LINK_START_CONSOLE "mainCRTStartup"
 #define LINK_START_WINDOWS "WinMainCRTStartup"
+#define LINK_START_LINUX "_start"
 #define LINK_MOST_ERRORS 50
 #define LINK_MOST_WEAK_STEPS 32
 #define LINK_SUBSYSTEM_WINDOWS 2
@@ -75,6 +77,7 @@ namespace code {
 	struct link_options {
 
 		link_kind kind = link_kind::DLL;
+		os::system_kind system = os::system_kind::WINDOWS;
 		stock::text output;
 		uint64_t base = 0;
 		stock::text entry;

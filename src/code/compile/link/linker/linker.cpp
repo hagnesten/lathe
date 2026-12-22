@@ -1,5 +1,6 @@
 #include "code/compile/link/linker/linker.h"
 #include "code/compile/link/layout/layout.h"
+#include "code/compile/link/elf_image/elf_image.h"
 #include "code/compile/link/image/image.h"
 #include "code/compile/link/map/map.h"
 #include "os/files/files/files.h"
@@ -728,7 +729,7 @@ bool code::link_starts_globals ( const link_state& s ) {
 void code::link_choose_start ( link_state& s ) {
 
 	bool library = s.options.kind == link_kind::DLL;
-	stock::text wanted ( library ? LINK_START_LIBRARY : s.options.subsystem == LINK_SUBSYSTEM_WINDOWS ? LINK_START_WINDOWS : LINK_START_CONSOLE );
+	stock::text wanted ( s.options.system == os::system_kind::LINUX ? LINK_START_LINUX : library ? LINK_START_LIBRARY : s.options.subsystem == LINK_SUBSYSTEM_WINDOWS ? LINK_START_WINDOWS : LINK_START_CONSOLE );
 
 	link_open_defaults ( s );
 
@@ -930,7 +931,9 @@ void code::link_finish_symbols ( link_state& s ) {
 
 bool code::link_run ( link_state& s, stock::list < uint8_t >& out ) {
 
-	s.base = s.options.base != 0 ? s.options.base : s.options.kind == link_kind::DLL ? LINK_BASE_DLL : LINK_BASE_EXECUTABLE;
+	bool linux = s.options.system == os::system_kind::LINUX;
+
+	s.base = linux ? 0 : s.options.base != 0 ? s.options.base : s.options.kind == link_kind::DLL ? LINK_BASE_DLL : LINK_BASE_EXECUTABLE;
 
 	for ( const stock::text& spec : s.options.exports )
 		link_export_spec ( s, spec );
@@ -961,7 +964,10 @@ bool code::link_run ( link_state& s, stock::list < uint8_t >& out ) {
 
 	}
 
-	image_write ( s, out );
+	if ( linux )
+		elf_image_write ( s, out );
+	else
+		image_write ( s, out );
 
 	if ( s.options.map )
 		map_write ( s, *s.options.map );

@@ -169,7 +169,6 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( specializing && linkage_internal_arguments ( t, named.arguments.data ( ), named.arguments.count ( ) ) )
 		flags |= FUNCTION_INTERNAL;
 
-
 	if ( ( given.is_static || ( named.object_flags & FUNCTION_SELF ) || dynamic_is_allocation ( t, named.name ) ) && record >= 0 )
 		flags |= FUNCTION_STATIC;
 
@@ -309,7 +308,6 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 			if ( declared < 0 )
 				declared = scopes_declare ( t, scope, named.name, symbol_kind::FUNCTION );
 
-
 			t.symbols [ declared ].entity = index;
 			t.symbols [ declared ].type = named.type;
 			t.symbols [ declared ].friend_of = given.is_friend ? scopes_record_of ( t, given.friend_scope ) : -1;
@@ -323,7 +321,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 		function& made = t.functions [ index ];
 
-		made.flags |= flags & ( FUNCTION_EXPORT | FUNCTION_USED | FUNCTION_NO_BUILTIN | FUNCTION_INLINE | FUNCTION_NOEXCEPT );
+		made.flags |= flags & ( FUNCTION_EXPORT | FUNCTION_USED | FUNCTION_NAKED | FUNCTION_NO_BUILTIN | FUNCTION_INLINE | FUNCTION_NOEXCEPT );
 		made.flags &= ~FUNCTION_IMPLICIT;
 
 		for ( int32_t walk = instantiating || given.is_friend ? -1 : scopes_head ( t, scope, named.name ); walk >= 0; walk = t.symbols [ walk ].next )

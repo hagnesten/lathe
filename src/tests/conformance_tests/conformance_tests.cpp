@@ -983,12 +983,9 @@ bool tests::conform_dll ( const char* letters, conform_library& out, check& repo
 
 bool tests::conform_program ( const char* letters, int32_t& exit_code, check& report ) {
 
-	if ( !link_windows ( report ) )
-		return false;
-
 	stock::list < code::coff_object > objects;
 
-	if ( !link_compile ( letters, "main.cpp", objects.emplace ( ), report ) )
+	if ( !link_compile ( letters, "main.cpp", objects.emplace ( ), report, os::system_now ( ) ) )
 		return false;
 
 	code::link_options options;
@@ -997,6 +994,7 @@ bool tests::conform_program ( const char* letters, int32_t& exit_code, check& re
 	stock::list < uint8_t > image;
 	code::link_known_import used;
 
+	options.system = os::system_now ( );
 	options.kind = code::link_kind::EXECUTABLE;
 	options.output = stock::text ( "conform.exe" );
 	code::system_library_folders ( options.library_folders );
@@ -1017,7 +1015,7 @@ bool tests::conform_program ( const char* letters, int32_t& exit_code, check& re
 	stock::text path = stock::path_join ( root, "conform.exe" );
 	bool ran = false;
 
-	if ( report.expect ( link_write ( path, image ), "the program is written" ) ) {
+	if ( report.expect ( link_write ( path, image ) && os::file_make_runnable ( path ) == os::file_error::NONE, "the program is written" ) ) {
 
 		os::process child;
 		os::spawn_settings settings;
@@ -1530,7 +1528,7 @@ void tests::basic_thread_local_has_one_copy_per_thread ( check& report ) {
 		"int main ( ) { bump ( 1 ); local_count ( 0 ); int first = bump ( 2 ); int second = local_count ( 1 ); void* thread = CreateThread ( nullptr, 0, worker, nullptr, 0, nullptr ); WaitForSingleObject ( thread, 0xFFFFFFFFu ); int third = bump ( 0 ); return ( first == 832 ) + ( second == 209 ) * 2 + ( other == 831109 ) * 4 + ( third == 833 ) * 8; }\n";
 	int32_t exit_code = -1;
 
-	if ( conform_program ( letters, exit_code, report ) ) {
+	if ( link_windows ( report ) && conform_program ( letters, exit_code, report ) ) {
 
 		report.expect ( ( exit_code & 1 ) != 0, "[basic.stc.thread] a thread_local keeps its value between calls on one thread, static members too" );
 		report.expect ( ( exit_code & 2 ) != 0, "a thread_local local starts once per thread, and arrays and classes set by constants start with their values" );

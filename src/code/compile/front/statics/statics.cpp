@@ -365,6 +365,9 @@ int32_t code::statics_replaceable ( translation& t, const char* name, int32_t ow
 
 int32_t code::statics_thread_support ( translation& t ) {
 
+	if ( t.module.system != os::system_kind::WINDOWS )
+		return -1;
+
 	int32_t index = statics_replaceable ( t, STATICS_TLS_INDEX, statics_support_symbol ( t, STATICS_TLS_OWN_INDEX, ir_symbol_kind::DATA, nullptr, 4, 4 ) );
 	int32_t start = statics_support_symbol ( t, STATICS_TLS_START, ir_symbol_kind::THREAD, ".tls", 1, 1 );
 	int32_t end = statics_support_symbol ( t, STATICS_TLS_END, ir_symbol_kind::THREAD, ".tls$ZZZ", 1, 1 );

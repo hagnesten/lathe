@@ -185,7 +185,7 @@ void tests::placement_a_program_can_bring_its_thread_directory ( check& report )
 	)";
 	int32_t exit_code = -1;
 
-	if ( conform_program ( letters, exit_code, report ) )
+	if ( link_windows ( report ) && conform_program ( letters, exit_code, report ) )
 		report.same ( exit_code, 42, "the callback of the program's own directory ran and its thread variables have their values" );
 
 }

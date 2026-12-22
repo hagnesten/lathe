@@ -632,6 +632,11 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 		}
 
+		operand only = convert_value ( t, given );
+
+		if ( only.kind != operand_kind::OVERLOADS )
+			return convert_to ( t, only, to, place, cast );
+
 		read_problem ( t, place, "a function name is used where a value is needed" );
 
 		return operand ( );

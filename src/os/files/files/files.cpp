@@ -464,6 +464,12 @@ os::file_error os::file_replace ( const stock::text& path, const void* data, int
 
 }
 
+os::file_error os::file_make_runnable ( const stock::text& path ) {
+
+	return file_exists ( path ) ? file_error::NONE : file_error::NOT_FOUND;
+
+}
+
 os::file_error os::file_look ( const stock::text& path, file_facts& out ) {
 
 	stock::list < wchar_t > wide;
@@ -836,6 +842,22 @@ os::file_error os::file_replace ( const stock::text& path, const void* data, int
 
 }
 
+os::file_error os::file_make_runnable ( const stock::text& path ) {
+
+	file_error bad = linux_path ( path );
+	linux_file_facts facts = { };
+
+	if ( bad != file_error::NONE )
+		return bad;
+
+	int64_t result = linux_call ( LINUX_CALL_NEWFSTATAT, LINUX_AT_HERE, path.get ( ), &facts, 0 );
+
+	if ( linux_failed ( result ) )
+		return linux_file_error ( result );
+
+	return linux_file_error ( linux_call ( LINUX_CALL_FCHMODAT, LINUX_AT_HERE, path.get ( ), ( facts.mode & 07777u ) | ( facts.mode & 0444u ) >> 2 ) );
+
+}
 os::file_error os::file_look ( const stock::text& path, file_facts& out ) {
 
 	out = file_facts ( );

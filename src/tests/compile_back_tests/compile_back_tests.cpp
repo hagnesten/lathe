@@ -145,6 +145,7 @@ void tests::encode_matches_the_intel_encodings ( check& report ) {
 		{ back_make ( ops::GS_LOAD, 8, reg ( MACHINE_RAX, 8 ), code::machine_immediate ( 0x58, 4 ) ), "65 48 8b 04 25 58 00 00 00" },
 		{ back_make ( ops::GS_LOAD, 8, reg ( MACHINE_R9, 8 ), code::machine_immediate ( 0x58, 4 ) ), "65 4c 8b 0c 25 58 00 00 00" },
 		{ back_make ( ops::PROBE, 8, code::machine_immediate ( 0x5000, 4 ), none ), "4c 8d 94 24 00 b0 ff ff 49 89 e3 49 81 eb 00 10 00 00 4d 85 1b 4d 39 d3 75 f1" },
+		{ back_make ( ops::FS_LOAD, 8, reg ( MACHINE_RAX, 8 ), code::machine_immediate ( 0, 4 ) ), "64 48 8b 04 25 00 00 00 00" },
 		{ back_make ( ops::ADD_SECREL, 8, reg ( MACHINE_RCX, 8 ), back_symbol_immediate ( 3 ) ), "48 81 c1 00 00 00 00" },
 		{ back_make ( ops::ADD_SECREL, 8, reg ( MACHINE_R10, 8 ), back_symbol_immediate ( 3 ) ), "49 81 c2 00 00 00 00" },
 		{ back_make ( ops::MFENCE, 8, none, none ), "0f ae f0" }

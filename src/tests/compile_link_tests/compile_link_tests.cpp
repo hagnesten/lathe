@@ -38,11 +38,12 @@ stock::text tests::link_problems_text ( const code::problems& report ) {
 
 }
 
-bool tests::link_compile ( const char* letters, const char* name, code::coff_object& out, check& report ) {
+bool tests::link_compile ( const char* letters, const char* name, code::coff_object& out, check& report, os::system_kind system ) {
 
 	code::unit_settings settings;
 	code::problems problems;
 
+	settings.system = system;
 	settings.starts_globals = true;
 
 	bool fine = code::units_compile_text ( name, letters, stock::length ( letters ), settings, out, problems );
@@ -432,7 +433,7 @@ void tests::link_keeps_same_named_types_apart ( check& report ) {
 	first.add ( "#define NUMBER 1\n#define NAME first\n" ).add ( shared ).add ( "int use ( plain* one ) {\n\treturn read ( one );\n}\n" );
 	second.add ( "#define NUMBER 2\n#define NAME second\n" ).add ( shared ).add ( rest );
 
-	if ( link_compile ( first.get ( ), "first.cpp", objects.emplace ( ), report ) && link_compile ( second.get ( ), "second.cpp", objects.emplace ( ), report ) )
+	if ( link_compile ( first.get ( ), "first.cpp", objects.emplace ( ), report, os::system_now ( ) ) && link_compile ( second.get ( ), "second.cpp", objects.emplace ( ), report, os::system_now ( ) ) )
 		link_runs ( report, objects, "apart.exe", 100, "types that only share a name keep their own code, tables and variables, and types two files really share have one of each" );
 
 }
@@ -445,13 +446,14 @@ void tests::link_runs ( check& report, const stock::list < code::coff_object >& 
 	stock::list < uint8_t > image;
 	stock::text root;
 
+	options.system = os::system_now ( );
 	options.kind = code::link_kind::EXECUTABLE;
 	options.output = stock::text ( name );
 
 	if ( !report.expect ( code::start_make ( options, start, problems ), link_problems_text ( problems ).get ( ) ) || !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
 		return;
 
-	if ( !link_windows ( report ) || !report.expect ( os::folder_temp_make ( "lathe-link", root ) == os::file_error::NONE, "a temporary folder" ) )
+	if ( !report.expect ( os::folder_temp_make ( "lathe-link", root ) == os::file_error::NONE, "a temporary folder" ) )
 		return;
 
 	os::process child;
@@ -459,7 +461,7 @@ void tests::link_runs ( check& report, const stock::list < code::coff_object >& 
 
 	settings.program = stock::path_join ( root, name );
 
-	if ( report.expect ( link_write ( settings.program, image ) && child.start ( settings ) && child.wait ( 30000000000ll ), "the program runs and ends" ) )
+	if ( report.expect ( link_write ( settings.program, image ) && os::file_make_runnable ( settings.program ) == os::file_error::NONE && child.start ( settings ) && child.wait ( 30000000000ll ), "the program runs and ends" ) )
 		report.same ( child.exit_code ( ), expected, what );
 
 	os::folder_remove_tree ( root );
@@ -469,7 +471,7 @@ void tests::link_ends_main_with_zero ( check& report ) {
 
 	stock::list < code::coff_object > objects;
 
-	if ( link_compile ( "struct held {\n\t~held ( ) { }\n};\n__declspec ( noinline ) int seven ( int one ) {\n\treturn one + 6;\n}\nint main ( ) {\n\theld one;\n\tseven ( 1 );\n}\n", "main.cpp", objects.emplace ( ), report ) )
+	if ( link_compile ( "struct held {\n\t~held ( ) { }\n};\n__declspec ( noinline ) int seven ( int one ) {\n\treturn one + 6;\n}\nint main ( ) {\n\theld one;\n\tseven ( 1 );\n}\n", "main.cpp", objects.emplace ( ), report, os::system_now ( ) ) )
 		link_runs ( report, objects, "ends.exe", 0, "[basic.start.main] a main that runs off its end returns 0" );
 
 }

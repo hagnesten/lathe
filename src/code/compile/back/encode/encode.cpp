@@ -761,14 +761,15 @@ bool code::encode_one ( encode_output& out, const machine_instruction& one, bool
 
 			return true;
 
-		case machine_op::GS_LOAD: {
+		case machine_op::GS_LOAD:
+		case machine_op::FS_LOAD: {
 
 			if ( a.kind != machine_kind::REGISTER || machine_is_float_register ( a.reg ) || b.kind != machine_kind::IMMEDIATE )
 				return false;
 
 			int32_t number = encode_number ( a.reg );
 
-			encode_byte ( out, 0x65 );
+			encode_byte ( out, one.op == machine_op::GS_LOAD ? 0x65 : 0x64 );
 			encode_byte ( out, static_cast < uint8_t > ( ( wide ? 0x48 : 0x40 ) | ( number >= 8 ? 0x04 : 0x00 ) ) );
 
 			if ( one.size < 4 ) {

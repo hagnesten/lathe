@@ -267,7 +267,7 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 	for ( int32_t s = 0; s < module.symbols.count ( ); s++ ) {
 
-		if ( section_of [ s ] < 0 || module.symbols [ s ].kind != ir_symbol_kind::FUNCTION )
+		if ( module.system != os::system_kind::WINDOWS || section_of [ s ] < 0 || module.symbols [ s ].kind != ir_symbol_kind::FUNCTION )
 			continue;
 
 		const generated_function& generated = code.functions [ code_of [ s ] ];

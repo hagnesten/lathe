@@ -12,17 +12,23 @@
 
 const char* code::command_usage ( ) {
 
-	return "usage: lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target " COMMAND_TARGET "]\n"
+	return "usage: lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target " COMMAND_TARGET "|" COMMAND_TARGET_LINUX "]\n"
 		"                [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]\n"
 		"                [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23] [@file]\n"
 		"  .cpp and .c files are compiled; .obj, .o and .lib files are linked with them.\n"
-		"  Without -c the result is linked into an executable, or a DLL with --dll.\n";
+		"  Without -c the result is linked into an executable, or a DLL with --dll.\n"
+		"  For Linux only source files are taken, and an executable is made.\n";
 
 }
 
-bool code::command_target_known ( const stock::text& target ) {
+bool code::command_target ( const stock::text& name, os::system_kind& out ) {
 
-	return target.empty ( ) || target == COMMAND_TARGET || target == "x86_64-windows" || target == "x86_64-windows-msvc" || target == "x86_64-pc-windows";
+	bool windows = name == COMMAND_TARGET || name == "x86_64-windows" || name == "x86_64-windows-msvc" || name == "x86_64-pc-windows";
+	bool linux = name == COMMAND_TARGET_LINUX || name == "x86_64-linux" || name == "x86_64-pc-linux-gnu" || name == "x86_64-unknown-linux-gnu";
+
+	out = linux ? os::system_kind::LINUX : os::system_kind::WINDOWS;
+
+	return windows || linux;
 
 }
 
@@ -157,6 +163,7 @@ bool code::command_names_apart ( const command_options& options, stock::writer& 
 bool code::command_parse ( const stock::list < stock::text >& given, int32_t first, command_options& out, stock::writer& why ) {
 
 	stock::list < stock::text > arguments;
+	stock::text target;
 
 	out = command_options ( );
 
@@ -191,7 +198,7 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 			else if ( one == "-l" )
 				out.libraries.push ( value );
 			else if ( one == "--target" )
-				out.target = value;
+				target = value;
 			else if ( one == "--map" )
 				out.map = value;
 			else if ( one == "--entry" )
@@ -240,7 +247,7 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 		if ( one.starts ( "--target=" ) ) {
 
-			out.target = one.part ( 9, one.size ( ) - 9 );
+			target = one.part ( 9, one.size ( ) - 9 );
 
 			continue;
 
@@ -310,9 +317,9 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 	}
 
-	if ( !command_target_known ( out.target ) ) {
+	if ( !target.empty ( ) && !command_target ( target, out.system ) ) {
 
-		why.add ( "the target " ).add ( out.target ).add ( " is not one Lathe's compiler writes yet; it writes " COMMAND_TARGET );
+		why.add ( "the target " ).add ( target ).add ( " is not one Lathe's compiler writes yet; it writes " COMMAND_TARGET " and " COMMAND_TARGET_LINUX );
 
 		return false;
 
@@ -321,6 +328,14 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 	if ( out.sources.empty ( ) && out.objects.empty ( ) ) {
 
 		why.add ( "no input files" );
+
+		return false;
+
+	}
+
+	if ( out.system == os::system_kind::LINUX && ( out.compile_only || out.dll || !out.objects.empty ( ) || !out.libraries.empty ( ) ) ) {
+
+		why.add ( "-c, --dll, -l and object files are only for Windows yet; a program for Linux is made from its sources in one command" );
 
 		return false;
 
@@ -354,7 +369,7 @@ stock::text code::command_output_name ( const command_options& options ) {
 
 	const stock::text& first = options.sources.empty ( ) ? options.objects [ 0 ] : options.sources [ 0 ];
 
-	return stock::writer ( ).add ( stock::path_stem ( first ) ).add ( options.dll ? ".dll" : ".exe" ).take ( );
+	return stock::writer ( ).add ( stock::path_stem ( first ) ).add ( options.system == os::system_kind::LINUX ? "" : options.dll ? ".dll" : ".exe" ).take ( );
 
 }
 
@@ -363,8 +378,12 @@ void code::command_compile ( const command_options& options, const stock::text& 
 	unit_settings settings;
 	translation* t = stock::create < translation > ( stock::memory_tag::CODE );
 
+	settings.system = options.system;
 	settings.folders = options.folders;
-	system_include_folders ( settings.folders );
+
+	if ( options.system == os::system_kind::WINDOWS )
+		system_include_folders ( settings.folders );
+
 	settings.defines = options.defines;
 	settings.language = options.language;
 	settings.optimize = options.level > 0;
@@ -451,6 +470,7 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 	stock::list < uint8_t > image;
 	stock::writer map;
 
+	linking.system = options.system;
 	linking.kind = options.dll ? link_kind::DLL : link_kind::EXECUTABLE;
 	linking.output = command_output_name ( options );
 	linking.subsystem = options.windows ? LINK_SUBSYSTEM_WINDOWS : LINK_SUBSYSTEM_CONSOLE;
@@ -460,7 +480,8 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 	linking.entry = options.entry;
 	linking.stack_reserve = options.stack;
 	linking.map = options.map.empty ( ) ? nullptr : &map;
-	system_library_folders ( linking.library_folders );
+	if ( options.system == os::system_kind::WINDOWS )
+		system_library_folders ( linking.library_folders );
 
 	coff_object start;
 
@@ -507,7 +528,7 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 	if ( fine )
 		fine = link_image ( made, linking, image, report );
 
-	if ( fine && os::file_replace ( linking.output, image ) != os::file_error::NONE ) {
+	if ( fine && ( os::file_replace ( linking.output, image ) != os::file_error::NONE || os::file_make_runnable ( linking.output ) != os::file_error::NONE ) ) {
 
 		report.add ( problem_level::ERROR, linking.output.get ( ), 0, 0, "cannot write the linked image" );
 		fine = false;

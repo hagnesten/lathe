@@ -7,7 +7,7 @@
 
 namespace tests {
 
-	bool link_compile ( const char* letters, const char* name, code::coff_object& out, check& report );
+	bool link_compile ( const char* letters, const char* name, code::coff_object& out, check& report, os::system_kind system = os::system_kind::WINDOWS );
 
 	bool link_write ( const stock::text& path, const stock::list < uint8_t >& bytes );
 

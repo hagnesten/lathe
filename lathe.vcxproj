@@ -165,6 +165,7 @@
     <ClCompile Include="src\code\compile\front\types\types.cpp" />
     <ClCompile Include="src\code\compile\link\archives\archives.cpp" />
     <ClCompile Include="src\code\compile\link\coff\coff.cpp" />
+    <ClCompile Include="src\code\compile\link\elf_image\elf_image.cpp" />
     <ClCompile Include="src\code\compile\link\image\image.cpp" />
     <ClCompile Include="src\code\compile\link\inspect\inspect.cpp" />
     <ClCompile Include="src\code\compile\link\layout\layout.cpp" />
@@ -819,6 +820,7 @@
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
     <ClCompile Include="src\tests\lineup_tests\lineup_tests.cpp" />
     <ClCompile Include="src\tests\links_tests\links_tests.cpp" />
+    <ClCompile Include="src\tests\linux_program_tests\linux_program_tests.cpp" />
     <ClCompile Include="src\tests\list_tests\list_tests.cpp" />
     <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp" />
@@ -1290,6 +1292,7 @@
     <ClInclude Include="src\code\compile\front\unit\unit.h" />
     <ClInclude Include="src\code\compile\link\archives\archives.h" />
     <ClInclude Include="src\code\compile\link\coff\coff.h" />
+    <ClInclude Include="src\code\compile\link\elf_image\elf_image.h" />
     <ClInclude Include="src\code\compile\link\image\image.h" />
     <ClInclude Include="src\code\compile\link\inspect\inspect.h" />
     <ClInclude Include="src\code\compile\link\layout\layout.h" />
@@ -1981,6 +1984,7 @@
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />
     <ClInclude Include="src\tests\lineup_tests\lineup_tests.h" />
     <ClInclude Include="src\tests\links_tests\links_tests.h" />
+    <ClInclude Include="src\tests\linux_program_tests\linux_program_tests.h" />
     <ClInclude Include="src\tests\list_tests\list_tests.h" />
     <ClInclude Include="src\tests\live_tests\live_tests.h" />
     <ClInclude Include="src\tests\machining_tests\machining_tests.h" />

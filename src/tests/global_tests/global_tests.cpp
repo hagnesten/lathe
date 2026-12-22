@@ -7,7 +7,11 @@ void tests::globals_start_before_main_and_end_after_it ( check& report ) {
 	int32_t result = 0;
 
 	if ( !conform_program ( R"(
+		#ifdef _WIN32
 		extern "C" __declspec ( dllimport ) void ExitProcess ( unsigned int );
+		#else
+		void ExitProcess ( unsigned int code ) { __asm__ volatile ( "syscall" : : "a" ( 231L ), "D" ( static_cast < long > ( code ) ) : "rcx", "r11", "memory" ); }
+		#endif
 		int steps = 0;
 		int seen [ 40 ];
 		void note ( int value ) { seen [ steps++ ] = value; }
