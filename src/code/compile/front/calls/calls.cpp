@@ -2,6 +2,7 @@
 #include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/immediate/immediate.h"
+#include "code/compile/front/exceptions/thrown/thrown.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/linkage/linkage.h"
@@ -10,6 +11,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/exceptions/pads/pads.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/declarations/special/special.h"
@@ -238,6 +240,7 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 		if ( expressions_is_bad ( made ) || !initialize_construct ( t, made.value, made.type, arguments, true, place ) )
 			return -1;
 
+		cleanup_temporary ( t, made.value, made.type );
 		value = made;
 
 	}
@@ -378,10 +381,15 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	if ( memory && !linux )
 		passing_give ( t, call, passed_shape ( ), sret );
 
+	int32_t depth = cleanup_depth ( t );
+
 	for ( int32_t i = 0; i < arguments.count ( ) && i < type.count; i++ ) {
 
 		int32_t wanted = t.types.lists [ type.first + i ];
 		int32_t value = calls_pass ( t, arguments [ i ], wanted, place );
+
+		if ( types_is_record ( t.types, wanted ) )
+			cleanup_hold ( t, value, wanted, false, -1 );
 
 		if ( !unmade )
 			passing_give ( t, call, passing_shape ( t, wanted ), value );
@@ -410,11 +418,15 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 		passing_give ( t, call, passing_flag ( ), hidden );
 
 	passing_finish ( t, call );
+	cleanup_let_go ( t, depth );
 
 	int32_t called = lower_call ( t, passing_result ( t, result, member ), callee_value, callee_value >= 0 ? -1 : symbol, call.values.data ( ), call.values.count ( ) );
 
 	if ( called >= 0 && linux && type.variadic )
 		lower_function ( t )->values [ called ].flags |= IR_COUNTED;
+
+	if ( ( type.qualifiers & TYPES_NOEXCEPT ) == 0 )
+		pads_guard ( t, called );
 
 	if ( types_kind ( t.types, result ) == type_kind::VOID )
 		return made;
@@ -649,6 +661,9 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 	int32_t type = t.functions [ function_index ].type;
 	int32_t wanted = types_at ( t.types, type ).count;
 
+	if ( t.exceptions && !throws_function ( t, function_index ) )
+		type = types_function_as ( t.types, type, types_at ( t.types, type ).qualifiers | TYPES_NOEXCEPT );
+
 	for ( int32_t i = arguments.count ( ); i < wanted; i++ ) {
 
 		operand value = calls_default ( t, function_index, i, place );
@@ -690,6 +705,18 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 		initialize_assign_members ( t, target, source, owner, place );
 
 		return target;
+
+	}
+
+	if ( thrown_asked ( t, function_index ) ) {
+
+		operand info;
+
+		info.kind = operand_kind::VALUE;
+		info.type = types_at ( t.types, type ).base;
+		info.value = t.discard ? -1 : lower_symbol ( t, thrown_info ( t, arguments [ 0 ].type, place ) );
+
+		return info;
 
 	}
 

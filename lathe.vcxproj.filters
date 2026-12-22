@@ -280,6 +280,21 @@
     <Filter Include="src\code\compile\front\entities">
       <UniqueIdentifier>{29688237-A1C8-0772-5E2E-2BB51A8EDE08}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\exceptions">
+      <UniqueIdentifier>{BD55F4DB-E81E-2D82-5A29-F0F6CBA3E87A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\exceptions\pads">
+      <UniqueIdentifier>{1CC6EB3C-887E-64DA-6B35-7D45B7957CF4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\exceptions\support">
+      <UniqueIdentifier>{179A06AF-DAB3-912F-56F7-4141AE2F4DB1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\exceptions\thrown">
+      <UniqueIdentifier>{22C96A12-486E-C23E-3FEB-8759463A8263}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\exceptions\tries">
+      <UniqueIdentifier>{1EAB8E42-A7B1-C004-60E2-67F1A51F5857}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\expand">
       <UniqueIdentifier>{2E4AD06A-917C-3663-04CB-B47C7EBBF774}</UniqueIdentifier>
     </Filter>
@@ -2848,6 +2863,9 @@
     <Filter Include="src\tests\evdev_tests">
       <UniqueIdentifier>{27BF3E7D-10EA-BB68-3FB1-C1EB2D2C6A0F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\exception_tests">
+      <UniqueIdentifier>{8DD26460-11A5-1217-16A9-486AD1288EEC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\exposure_tests">
       <UniqueIdentifier>{45D33CAF-2300-D108-9C8F-F13604EFB0EE}</UniqueIdentifier>
     </Filter>
@@ -4439,6 +4457,18 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\dynamic\dynamic.cpp">
       <Filter>src\code\compile\front\dynamic</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\exceptions\pads\pads.cpp">
+      <Filter>src\code\compile\front\exceptions\pads</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\exceptions\support\support.cpp">
+      <Filter>src\code\compile\front\exceptions\support</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\exceptions\thrown\thrown.cpp">
+      <Filter>src\code\compile\front\exceptions\thrown</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\exceptions\tries\tries.cpp">
+      <Filter>src\code\compile\front\exceptions\tries</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expand\expand.cpp">
       <Filter>src\code\compile\front\expand</Filter>
@@ -6579,6 +6609,9 @@
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp">
       <Filter>src\tests\evdev_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\exception_tests\exception_tests.cpp">
+      <Filter>src\tests\exception_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\exposure_tests\exposure_tests.cpp">
       <Filter>src\tests\exposure_tests</Filter>
     </ClCompile>
@@ -8098,6 +8131,18 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\entities\entities.h">
       <Filter>src\code\compile\front\entities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\exceptions\pads\pads.h">
+      <Filter>src\code\compile\front\exceptions\pads</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\exceptions\support\support.h">
+      <Filter>src\code\compile\front\exceptions\support</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\exceptions\thrown\thrown.h">
+      <Filter>src\code\compile\front\exceptions\thrown</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\exceptions\tries\tries.h">
+      <Filter>src\code\compile\front\exceptions\tries</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\expand\expand.h">
       <Filter>src\code\compile\front\expand</Filter>
@@ -10354,6 +10399,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h">
       <Filter>src\tests\evdev_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\exception_tests\exception_tests.h">
+      <Filter>src\tests\exception_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\exposure_tests\exposure_tests.h">
       <Filter>src\tests\exposure_tests</Filter>

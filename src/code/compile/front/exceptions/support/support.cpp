@@ -1,0 +1,201 @@
+#include "code/compile/front/exceptions/support/support.h"
+#include "code/compile/front/calls/calls.h"
+#include "code/compile/front/lower/lower.h"
+#include "code/compile/front/names/names.h"
+#include "code/compile/front/scopes/scopes.h"
+
+const char code::support_text [ ] = R"(
+namespace __lathe_thrown {
+
+	typedef unsigned long long address;
+
+	struct record { unsigned code; unsigned flags; record* next; void* at; unsigned count; address given [ 15 ]; };
+	struct landing { address stack; address back; int choice; int spare; record* thrown; char* object; char* pointer; void* frame; };
+	struct catching { address stack; record* thrown; void* before; void* before_context; void* frame; char* pointer; };
+	struct dispatch { address at; address image; const unsigned* entry; address frame; address target; char* context; void* handler; const int* data; void* history; };
+
+	extern "C" void RtlUnwindEx ( void* frame, void* target, void* record, void* result, void* context, void* history );
+	extern "C" void _CxxThrowException ( void* object, void* info );
+	extern "C" void** __current_exception ( ) noexcept;
+	extern "C" void** __current_exception_context ( ) noexcept;
+	extern "C" int* __processing_throw ( ) noexcept;
+	extern "C" void* _CreateFrameInfo ( void* frame, void* object ) noexcept;
+	extern "C" void _FindAndUnlinkFrame ( void* frame ) noexcept;
+	extern "C" int _IsExceptionObjectToBeDestroyed ( void* object ) noexcept;
+	extern "C" void __DestructExceptionObject ( void* record, unsigned char quiet ) noexcept;
+	extern "C" void __std_terminate ( ) noexcept;
+	extern "C" void* __RTDynamicCast ( void* object, long table, void* from, void* to, int reference );
+	extern "C" void* __RTtypeid ( void* object );
+
+	inline bool is_ours ( const record* one ) { return one->code == 0xE06D7363u && one->count >= 4; }
+
+	inline record* original ( record* one ) {
+		if ( one->code == 0x80000029u && one->count >= 9 && one->given [ 8 ] == 0x19930520u ) return ( record* ) one->given [ 6 ];
+		if ( is_ours ( one ) && one->given [ 2 ] == 0 ) return ( record* ) *__current_exception ( );
+		return one;
+	}
+
+	inline bool same_name ( const char* a, const char* b ) {
+		while ( *a && *a == *b ) { a++; b++; }
+		return *a == *b;
+	}
+
+	inline char* adjust ( char* object, const int* by ) {
+		char* moved = object + by [ 0 ];
+		if ( by [ 1 ] >= 0 ) moved += by [ 1 ] + *( const int* ) ( *( char** ) ( object + by [ 1 ] ) + by [ 2 ] );
+		return moved;
+	}
+
+	inline bool match ( const record* thrown, address image, const int* wanted, landing& out ) {
+		const int* info = ( const int* ) thrown->given [ 2 ];
+		const char* base = ( const char* ) thrown->given [ 3 ];
+		out.object = ( char* ) thrown->given [ 1 ];
+		if ( wanted [ 1 ] & 0x40 ) return true;
+		if ( info [ 0 ] & 3 & ~wanted [ 1 ] ) return false;
+		const int* kinds = ( const int* ) ( base + info [ 3 ] );
+		const char* name = ( const char* ) image + wanted [ 0 ] + 16;
+
+		if ( name [ 1 ] == 'P' && ( name [ 2 ] == '6' || ( name [ 2 ] == 'E' && name [ 3 ] <= 'D' ) ) && same_name ( base + ( ( const int* ) ( base + kinds [ 1 ] ) ) [ 1 ] + 16, ".$$T" ) ) {
+			out.object = out.pointer = nullptr;
+			return true;
+		}
+		for ( int i = 1; i <= kinds [ 0 ]; i++ ) {
+			const int* kind = ( const int* ) ( base + kinds [ i ] );
+			if ( !same_name ( base + kind [ 1 ] + 16, name ) ) continue;
+			if ( ( kind [ 0 ] & 2 ) && !( wanted [ 1 ] & 8 ) ) return false;
+			if ( !( kind [ 0 ] & 1 ) ) {
+				out.object = adjust ( out.object, kind + 2 );
+			} else if ( kind [ 2 ] != 0 || kind [ 3 ] >= 0 ) {
+				char* pointer = *( char** ) out.object;
+				out.pointer = pointer ? adjust ( pointer, kind + 2 ) : pointer;
+				out.object = nullptr;
+			}
+			return true;
+		}
+		return false;
+	}
+
+	__attribute__ ( ( naked ) ) inline void enter ( const char* pad, char* context, landing* at, address room ) {
+		asm ( "movq %rsp, 8(%r8); leaq -8(%rsp), %rax; subq %r9, %rax; movq %rax, (%r8)\n"
+			"movups 0x200(%rdx), %xmm6; movups 0x210(%rdx), %xmm7; movups 0x220(%rdx), %xmm8; movups 0x230(%rdx), %xmm9; movups 0x240(%rdx), %xmm10\n"
+			"movups 0x250(%rdx), %xmm11; movups 0x260(%rdx), %xmm12; movups 0x270(%rdx), %xmm13; movups 0x280(%rdx), %xmm14; movups 0x290(%rdx), %xmm15\n"
+			"movq 0x90(%rdx), %rbx; movq 0xa0(%rdx), %rbp; movq 0xa8(%rdx), %rsi; movq 0xb0(%rdx), %rdi\n"
+			"movq 0xd8(%rdx), %r12; movq 0xe0(%rdx), %r13; movq 0xe8(%rdx), %r14; movq 0xf0(%rdx), %r15\n"
+			"jmp *%rcx" );
+	}
+
+	__attribute__ ( ( naked ) ) inline void clean ( const char* pad, char* context, landing* at, address room, void ( *enters ) ( const char*, char*, landing*, address ) ) {
+		asm ( "pushq %rbx; pushq %rbp; pushq %rsi; pushq %rdi; pushq %r12; pushq %r13; pushq %r14; pushq %r15; subq $168, %rsp\n"
+			"movaps %xmm6, (%rsp); movaps %xmm7, 16(%rsp); movaps %xmm8, 32(%rsp); movaps %xmm9, 48(%rsp); movaps %xmm10, 64(%rsp)\n"
+			"movaps %xmm11, 80(%rsp); movaps %xmm12, 96(%rsp); movaps %xmm13, 112(%rsp); movaps %xmm14, 128(%rsp); movaps %xmm15, 144(%rsp)\n"
+			"call *272(%rsp)\n"
+			"movaps (%rsp), %xmm6; movaps 16(%rsp), %xmm7; movaps 32(%rsp), %xmm8; movaps 48(%rsp), %xmm9; movaps 64(%rsp), %xmm10\n"
+			"movaps 80(%rsp), %xmm11; movaps 96(%rsp), %xmm12; movaps 112(%rsp), %xmm13; movaps 128(%rsp), %xmm14; movaps 144(%rsp), %xmm15\n"
+			"addq $168, %rsp; popq %r15; popq %r14; popq %r13; popq %r12; popq %rdi; popq %rsi; popq %rbp; popq %rbx; ret" );
+	}
+
+	__attribute__ ( ( naked ) ) inline void resume ( address back, address ) {
+		asm ( "movq %rcx, %rsp; ret" );
+	}
+
+	inline int handle ( record* thrown, char* frame, char*, dispatch* from ) {
+		const int* data = from->data;
+		const int* call = data + 3;
+		const int* catches = call + data [ 2 ] * 4;
+		landing& at = *( landing* ) ( frame + data [ 0 ] );
+		int offset = ( int ) ( from->at - from->image - *from->entry );
+		while ( call != catches && call [ 0 ] != offset ) call += 4;
+		if ( call == catches ) return 1;
+		const char* pad = ( const char* ) from->image + *from->entry + call [ 1 ];
+		if ( thrown->flags & 0x20 ) {
+			++*__processing_throw ( );
+			return 1;
+		}
+		record* seen = original ( thrown );
+		if ( thrown->flags & 0x66 ) {
+			at.choice = 0;
+			at.thrown = seen;
+			++*__processing_throw ( );
+			clean ( pad, from->context, &at, data [ 1 ], enter );
+			--*__processing_throw ( );
+			return 1;
+		}
+		if ( !is_ours ( thrown ) ) return 1;
+		if ( !seen ) __std_terminate ( );
+		const int* wanted = catches + call [ 2 ] * 3;
+		for ( int i = 0; i < call [ 3 ]; i++, wanted += 3 ) {
+			if ( wanted [ 1 ] & 0x100 ) {
+				*__current_exception ( ) = seen;
+				__std_terminate ( );
+			}
+			if ( !match ( seen, from->image, wanted, at ) ) continue;
+			alignas ( 16 ) char context [ 1232 ];
+			at.choice = wanted [ 2 ];
+			at.thrown = seen;
+			at.stack = ( address ) context - data [ 1 ];
+			at.frame = context;
+			record leaving = *seen;
+			leaving.flags &= ~0x66u;
+			RtlUnwindEx ( frame, ( void* ) pad, &leaving, nullptr, context, from->history );
+		}
+		return 1;
+	}
+
+	inline char* caught ( catching* here, landing* at ) noexcept {
+		void*& current = *__current_exception ( );
+		void*& context = *__current_exception_context ( );
+		here->stack = at->stack;
+		here->thrown = at->thrown;
+		here->before = current;
+		here->before_context = context;
+		here->pointer = at->pointer;
+		here->frame = at->frame;
+		current = at->thrown;
+		context = nullptr;
+		_CreateFrameInfo ( here->frame, ( void* ) at->thrown->given [ 1 ] );
+		--*__processing_throw ( );
+		return at->object ? at->object : ( char* ) &here->pointer;
+	}
+
+	inline void caught_end ( catching* here, landing* at ) noexcept {
+		void* object = ( void* ) here->thrown->given [ 1 ];
+		_FindAndUnlinkFrame ( here->frame );
+		*__current_exception ( ) = here->before;
+		*__current_exception_context ( ) = here->before_context;
+		if ( at && at->thrown && is_ours ( at->thrown ) && ( void* ) at->thrown->given [ 1 ] == object ) return;
+		if ( _IsExceptionObjectToBeDestroyed ( object ) ) __DestructExceptionObject ( here->thrown, 1 );
+	}
+
+	[[noreturn]] inline void raise ( void* object, void* info ) {
+		_CxxThrowException ( object, info );
+		__builtin_unreachable ( );
+	}
+
+	[[noreturn]] inline void bad_cast ( void* object, void* unrelated ) {
+		__RTDynamicCast ( object, 0, unrelated, unrelated, 1 );
+		__builtin_unreachable ( );
+	}
+
+	[[noreturn]] inline void bad_typeid ( void* nothing, void* ) {
+		__RTtypeid ( nothing );
+		__builtin_unreachable ( );
+	}
+
+}
+)";
+
+int32_t code::support_function ( translation& t, const char* name ) {
+
+	int32_t space = t.symbols [ scopes_find_here ( t, ENTITIES_GLOBAL_SCOPE, names_intern ( t.names, SUPPORT_SPACE ) ) ].entity;
+
+	return calls_symbol ( t, t.symbols [ scopes_find_here ( t, space, names_intern ( t.names, name ) ) ].entity );
+
+}
+
+int32_t code::support_call ( translation& t, const char* name, int32_t first, int32_t second ) {
+
+	int32_t values [ 2 ] = { first, second };
+
+	return lower_call ( t, ir_type::I64, -1, support_function ( t, name ), values, 2 );
+
+}

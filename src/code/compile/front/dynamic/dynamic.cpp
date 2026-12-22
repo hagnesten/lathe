@@ -418,6 +418,9 @@ void code::dynamic_each ( translation& t, int32_t object, int32_t element, int32
 	int32_t done = lower_block ( t );
 	init_place at;
 
+	int32_t depth = cleanup_depth ( t );
+
+	cleanup_hold_elements ( t, object, element, counter );
 	lower_store ( t, counter, lower_constant ( t, ir_type::I64, first ) );
 	lower_jump ( t, head );
 	lower_enter ( t, head );
@@ -431,8 +434,69 @@ void code::dynamic_each ( translation& t, int32_t object, int32_t element, int32
 		initialize_default ( t, at, element, place );
 
 	lower_store ( t, counter, lower_add ( t, ir_op::ADD, ir_type::I64, lower_load ( t, ir_type::I64, counter ), lower_constant ( t, ir_type::I64, 1 ) ) );
+	cleanup_let_go ( t, depth );
 	lower_jump ( t, head );
 	lower_enter ( t, done );
+
+}
+
+void code::dynamic_hold_memory ( translation& t, int32_t allocator, const memory_release& given, const stock::list < operand >& placement ) {
+
+	memory_release made = given;
+	const type_entry taken = types_at ( t.types, t.functions [ allocator ].type );
+	int32_t name = dynamic_name ( t, false, given.array );
+	int32_t record = t.functions [ allocator ].record;
+	int32_t found = record >= 0 ? scopes_find_here ( t, t.records [ record ].members, name ) : dynamic_lookup ( t, -1, name, true );
+
+	if ( dynamic_reserved_placement ( t, allocator ) )
+		return;
+
+	for ( int32_t walk = found; walk >= 0 && !placement.empty ( ) && made.function < 0; walk = t.symbols [ walk ].next ) {
+
+		const symbol& one = t.symbols [ walk ];
+
+		if ( one.name != name || one.kind != symbol_kind::FUNCTION )
+			continue;
+
+		const type_entry takes = types_at ( t.types, t.functions [ one.entity ].type );
+		bool same = takes.count == placement.count ( ) + 1 && taken.count == takes.count;
+
+		for ( int32_t i = 1; i < takes.count && same; i++ )
+			same = t.types.lists [ takes.first + i ] == t.types.lists [ taken.first + i ];
+
+		if ( same )
+			made.function = one.entity;
+
+	}
+
+	if ( !placement.empty ( ) && made.function < 0 )
+		return;
+
+	made.given = placement;
+
+	cleanup_entry& entry = t.emissions [ t.emit ].cleanups.emplace ( );
+
+	entry.kind = cleanup_kind::MEMORY;
+	entry.scope = t.current;
+	entry.only_thrown = true;
+	entry.extra = t.emissions [ t.emit ].releases.count ( );
+	t.emissions [ t.emit ].releases.push ( made );
+
+}
+
+void code::dynamic_give_back ( translation& t, const memory_release given, int32_t place ) {
+
+	if ( given.function < 0 )
+		return dynamic_release ( t, given.record, given.array, given.global, given.pointer, given.size, given.align, place );
+
+	stock::list < operand > arguments;
+
+	arguments.push ( dynamic_value ( types_pointer ( t.types, types_builtin ( type_kind::VOID ) ), given.pointer ) );
+
+	for ( const operand& one : given.given )
+		arguments.push ( one );
+
+	calls_function ( t, given.function, -1, 0, arguments, place );
 
 }
 
@@ -688,6 +752,10 @@ code::operand code::dynamic_new ( translation& t, bool global, int32_t place ) {
 	}
 
 	int32_t object = raw;
+	int32_t depth = cleanup_depth ( t );
+
+	if ( t.exceptions && lower_live ( t ) )
+		dynamic_hold_memory ( t, chosen, { record_index, raw, total, align, counted, global }, placement );
 
 	if ( cookie > 0 ) {
 
@@ -701,6 +769,7 @@ code::operand code::dynamic_new ( translation& t, bool global, int32_t place ) {
 	else
 		dynamic_initialize ( t, object, type, place );
 
+	cleanup_let_go ( t, depth );
 	made.value = object;
 
 	if ( done >= 0 ) {

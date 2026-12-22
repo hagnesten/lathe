@@ -7,11 +7,14 @@
 #include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/statics/statics.h"
+#include "code/compile/front/exceptions/support/support.h"
+#include "code/compile/front/exceptions/thrown/thrown.h"
 
 void code::translate_settings ( translation& t, const unit_settings& settings, problems& report, expand_settings& out ) {
 
 	t.report = &report;
 	t.starts_globals = settings.starts_globals;
+	t.exceptions = settings.exceptions;
 	t.module.system = settings.system;
 	t.module.debug = settings.debug;
 	t.module.in_memory = settings.debug && !settings.optimize;
@@ -21,6 +24,15 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 	out.language = settings.language;
 	out.system = settings.system;
 	out.predefined = true;
+	if ( settings.exceptions ) {
+
+		out.opening = support_text;
+		out.defines.push ( stock::text ( "__cpp_exceptions=199711L" ) );
+		out.defines.push ( stock::text ( "__EXCEPTIONS=1" ) );
+		out.defines.push ( stock::text ( "_CPPUNWIND=1" ) );
+
+	}
+
 	out.digests = settings.debug && settings.system == os::system_kind::WINDOWS;
 
 }
@@ -84,6 +96,8 @@ void code::translate_function ( translation& t, int32_t index ) {
 
 		case function_made::DELETING: dynamic_emit_deleting ( t, index ); break;
 		case function_made::STATIC_DESTROY: statics_emit_destroyer ( t, index ); break;
+		case function_made::THROWN_COPY:
+		case function_made::THROWN_DESTROY: thrown_emit ( t, index ); break;
 		case function_made::GLOBAL_START: statics_emit_starter ( t, index ); break;
 		case function_made::CLOSURE_ENTRY: closures_emit_entry ( t, index ); break;
 		case function_made::THUNK: dynamic_forward ( t, index ); break;

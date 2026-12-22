@@ -162,6 +162,7 @@ namespace code {
 		machine_operand b;
 		int32_t target = -1;
 		int32_t unwind = -1;
+		int32_t pad = -1;
 		int32_t place = -1;
 		uint32_t clobbers = 0;
 		uint32_t reads = 0;

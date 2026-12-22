@@ -289,6 +289,10 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 			out.debug = true;
 
+		} else if ( one == "-fexceptions" || one == "-fno-exceptions" ) {
+
+			out.exceptions = one == "-fexceptions";
+
 		} else if ( one == "--dll" ) {
 
 			out.dll = true;
@@ -322,6 +326,14 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 	if ( !target.empty ( ) && !command_target ( target, out.system ) ) {
 
 		why.add ( "the target " ).add ( target ).add ( " is not one Lathe's compiler writes yet; it writes " COMMAND_TARGET " and " COMMAND_TARGET_LINUX );
+
+		return false;
+
+	}
+
+	if ( out.exceptions && out.system == os::system_kind::LINUX ) {
+
+		why.add ( "-fexceptions is only for " COMMAND_TARGET " yet" );
 
 		return false;
 
@@ -382,6 +394,7 @@ void code::command_compile ( const command_options& options, const stock::text& 
 	settings.language = options.language;
 	settings.optimize = options.level > 0;
 	settings.debug = options.debug;
+	settings.exceptions = options.exceptions;
 
 	if ( options.debug )
 		os::folder_current ( settings.folder );

@@ -113,6 +113,10 @@ SOURCES = \
 	src/code/compile/front/declarations/units/units.cpp \
 	src/code/compile/front/deduction/deduction.cpp \
 	src/code/compile/front/dynamic/dynamic.cpp \
+	src/code/compile/front/exceptions/pads/pads.cpp \
+	src/code/compile/front/exceptions/support/support.cpp \
+	src/code/compile/front/exceptions/thrown/thrown.cpp \
+	src/code/compile/front/exceptions/tries/tries.cpp \
 	src/code/compile/front/expand/expand.cpp \
 	src/code/compile/front/expressions/access/access.cpp \
 	src/code/compile/front/expressions/arithmetic/arithmetic.cpp \
@@ -852,6 +856,7 @@ SOURCES = \
 	src/tests/editing_tests/editing_tests.cpp \
 	src/tests/effects_tests/effects_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
+	src/tests/exception_tests/exception_tests.cpp \
 	src/tests/exposure_tests/exposure_tests.cpp \
 	src/tests/exr_tests/exr_tests.cpp \
 	src/tests/exr_tools/exr_tools.cpp \
@@ -1360,6 +1365,10 @@ HEADERS = \
 	src/code/compile/front/deduction/deduction.h \
 	src/code/compile/front/dynamic/dynamic.h \
 	src/code/compile/front/entities/entities.h \
+	src/code/compile/front/exceptions/pads/pads.h \
+	src/code/compile/front/exceptions/support/support.h \
+	src/code/compile/front/exceptions/thrown/thrown.h \
+	src/code/compile/front/exceptions/tries/tries.h \
 	src/code/compile/front/expand/expand.h \
 	src/code/compile/front/expressions/access/access.h \
 	src/code/compile/front/expressions/arithmetic/arithmetic.h \
@@ -2125,6 +2134,7 @@ HEADERS = \
 	src/tests/editing_tests/editing_tests.h \
 	src/tests/effects_tests/effects_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
+	src/tests/exception_tests/exception_tests.h \
 	src/tests/exposure_tests/exposure_tests.h \
 	src/tests/exr_tests/exr_tests.h \
 	src/tests/exr_tools/exr_tools.h \

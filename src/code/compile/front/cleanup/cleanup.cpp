@@ -2,6 +2,9 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/calls/calls.h"
+#include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/exceptions/support/support.h"
+#include "code/compile/front/statics/statics.h"
 #include "code/compile/front/declarations/special/special.h"
 
 bool code::cleanup_needed ( translation& t, int32_t type ) {
@@ -181,6 +184,68 @@ void code::cleanup_push ( translation& t, int32_t address, int32_t type ) {
 
 }
 
+void code::cleanup_hold ( translation& t, int32_t address, int32_t type, bool part, int32_t flag ) {
+
+	if ( !t.exceptions || t.emit < 0 || !lower_live ( t ) || !cleanup_needed ( t, type ) )
+		return;
+
+	cleanup_entry& made = t.emissions [ t.emit ].cleanups.emplace ( );
+
+	made.address = address;
+	made.type = type;
+	made.scope = t.current;
+	made.part = part;
+	made.flag = flag;
+	made.only_thrown = true;
+
+}
+
+void code::cleanup_hold_elements ( translation& t, int32_t address, int32_t element, int32_t counter ) {
+
+	int32_t before = cleanup_depth ( t );
+
+	cleanup_hold ( t, address, element, false, -1 );
+
+	if ( cleanup_depth ( t ) == before )
+		return;
+
+	cleanup_entry& made = t.emissions [ t.emit ].cleanups.back ( );
+
+	made.kind = cleanup_kind::ELEMENTS;
+	made.extra = counter;
+
+}
+
+void code::cleanup_hold_guard ( translation& t, int32_t guard ) {
+
+	if ( !t.exceptions )
+		return;
+
+	cleanup_entry& made = t.emissions [ t.emit ].cleanups.emplace ( );
+
+	made.kind = cleanup_kind::GUARD;
+	made.address = guard;
+	made.scope = t.current;
+	made.only_thrown = true;
+
+}
+
+void code::cleanup_let_go ( translation& t, int32_t depth ) {
+
+	if ( !t.exceptions || t.emit < 0 )
+		return;
+
+	stock::list < cleanup_entry >& live = t.emissions [ t.emit ].cleanups;
+	int32_t kept = depth;
+
+	for ( int32_t i = depth; i < live.count ( ); i++ )
+		if ( !live [ i ].only_thrown )
+			live [ kept++ ] = live [ i ];
+
+	live.cut ( kept );
+
+}
+
 void code::cleanup_temporary ( translation& t, int32_t address, int32_t type ) {
 
 	if ( t.emit < 0 || address < 0 || !lower_live ( t ) || !cleanup_needed ( t, type ) )
@@ -237,6 +302,39 @@ int32_t code::cleanup_mark ( const translation& t ) {
 
 }
 
+void code::cleanup_run ( translation& t, const cleanup_entry& one, int32_t landing, int32_t place ) {
+
+	int32_t after = one.flag >= 0 ? lower_block ( t ) : -1;
+
+	if ( one.flag >= 0 ) {
+
+		int32_t destroy = lower_block ( t );
+
+		lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, lower_load ( t, ir_type::I8, one.flag ), lower_constant ( t, ir_type::I8, 0 ) ), destroy, after );
+		lower_enter ( t, destroy );
+		lower_store ( t, one.flag, lower_constant ( t, ir_type::I8, 0 ) );
+
+	}
+
+	switch ( one.kind ) {
+
+		case cleanup_kind::OBJECT: cleanup_destroy_as ( t, one.address, one.type, one.part, place ); break;
+		case cleanup_kind::ELEMENTS: dynamic_destroy_each ( t, one.address, one.type, lower_load ( t, ir_type::I64, one.extra ), place ); break;
+		case cleanup_kind::MEMORY: dynamic_give_back ( t, t.emissions [ t.emit ].releases [ one.extra ], place ); break;
+		case cleanup_kind::GUARD: lower_store ( t, one.address, lower_constant ( t, ir_type::I32, STATICS_UNSTARTED ) ); break;
+		case cleanup_kind::CAUGHT: support_call ( t, SUPPORT_CATCH_END, one.address, landing >= 0 ? landing : lower_constant ( t, ir_type::I64, 0 ) ); break;
+
+	}
+
+	if ( after >= 0 ) {
+
+		lower_jump ( t, after );
+		lower_enter ( t, after );
+
+	}
+
+}
+
 void code::cleanup_flush ( translation& t, int32_t mark, int32_t place ) {
 
 	if ( t.emit < 0 )
@@ -248,26 +346,8 @@ void code::cleanup_flush ( translation& t, int32_t mark, int32_t place ) {
 
 		t.emissions [ t.emit ].temporaries.pop ( );
 
-		if ( !lower_open ( t ) )
-			continue;
-
-		if ( one.flag < 0 ) {
-
-			cleanup_destroy ( t, one.address, one.type, place );
-
-			continue;
-
-		}
-
-		int32_t destroy = lower_block ( t );
-		int32_t after = lower_block ( t );
-
-		lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, lower_load ( t, ir_type::I8, one.flag ), lower_constant ( t, ir_type::I8, 0 ) ), destroy, after );
-		lower_enter ( t, destroy );
-		lower_store ( t, one.flag, lower_constant ( t, ir_type::I8, 0 ) );
-		cleanup_destroy ( t, one.address, one.type, place );
-		lower_jump ( t, after );
-		lower_enter ( t, after );
+		if ( lower_open ( t ) )
+			cleanup_run ( t, one, -1, place );
 
 	}
 
@@ -286,14 +366,42 @@ void code::cleanup_unwind ( translation& t, int32_t depth, int32_t place ) {
 
 	stock::list < cleanup_entry > live = t.emissions [ t.emit ].cleanups;
 
-	cleanup_unwind_list ( t, live, depth, place );
+	cleanup_unwind_list ( t, live, depth, -1, place );
 
 }
 
-void code::cleanup_unwind_list ( translation& t, const stock::list < cleanup_entry >& live, int32_t keep, int32_t place ) {
+void code::cleanup_unwind_list ( translation& t, const stock::list < cleanup_entry >& live, int32_t keep, int32_t skip, int32_t place ) {
 
-	for ( int32_t i = live.count ( ) - 1; i >= keep && i >= 0; i-- )
-		cleanup_destroy_as ( t, live [ i ].address, live [ i ].type, live [ i ].part, place );
+	const stock::list < cleanup_entry > before = t.emissions [ t.emit ].cleanups;
+
+	t.emissions [ t.emit ].cleanups = live;
+
+	for ( int32_t i = live.count ( ) - 1; i >= keep && i >= 0; i-- ) {
+
+		t.emissions [ t.emit ].cleanups.cut ( i );
+
+		if ( live [ i ].only_thrown || ( skip >= 0 && live [ i ].address == skip ) )
+			continue;
+
+		cleanup_run ( t, live [ i ], -1, place );
+
+		if ( live [ i ].kind == cleanup_kind::CAUGHT )
+			cleanup_lift_stack ( t, live, i );
+
+	}
+
+	t.emissions [ t.emit ].cleanups = before;
+
+}
+
+void code::cleanup_lift_stack ( translation& t, const stock::list < cleanup_entry >& live, int32_t left ) {
+
+	int32_t around = left - 1;
+
+	while ( around >= 0 && live [ around ].kind != cleanup_kind::CAUGHT )
+		around--;
+
+	lower_add ( t, ir_op::SET_STACK, ir_type::NONE, around >= 0 ? lower_load ( t, ir_type::I64, live [ around ].address ) : -1 );
 
 }
 
@@ -309,7 +417,7 @@ void code::cleanup_leave_scope ( translation& t, int32_t scope, bool pop, int32_
 		keep--;
 
 	if ( lower_open ( t ) )
-		cleanup_unwind_list ( t, live, keep, place );
+		cleanup_unwind_list ( t, live, keep, -1, place );
 
 	if ( pop )
 		t.emissions [ t.emit ].cleanups.cut ( keep );

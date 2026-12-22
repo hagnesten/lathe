@@ -30,6 +30,8 @@ namespace code {
 
 	int32_t initialize_address ( translation& t, const init_place& at );
 
+	void initialize_hold ( translation& t, const init_place& at, int32_t type, bool part );
+
 	void initialize_local ( translation& t, int32_t address, int32_t type, int32_t place );
 
 	void initialize_default ( translation& t, const init_place& at, int32_t type, int32_t place );

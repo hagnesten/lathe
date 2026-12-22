@@ -695,7 +695,7 @@ void code::codeview_variable ( codeview_writing& w, const fact_variable& one, st
 
 		coff_push32 ( out, static_cast < uint32_t > ( one.offset ) );
 		coff_push32 ( out, type );
-		coff_push16 ( out, CODEVIEW_STACK_REGISTER );
+		coff_push16 ( out, w.based ? CODEVIEW_BASE_REGISTER : CODEVIEW_STACK_REGISTER );
 
 	} else {
 
@@ -818,7 +818,8 @@ void code::codeview_function ( codeview_writing& w, const fact_function& one ) {
 	coff_push32 ( out.bytes, static_cast < uint32_t > ( saved ) );
 	coff_push32 ( out.bytes, 0 );
 	coff_push16 ( out.bytes, 0 );
-	coff_push32 ( out.bytes, CODEVIEW_STACK_FRAME );
+	coff_push32 ( out.bytes, code.based ? CODEVIEW_BASE_FRAME : CODEVIEW_STACK_FRAME );
+	w.based = code.based;
 	codeview_end ( out.bytes, start );
 
 	for ( ; at < one.variables.count ( ) && one.variables [ at ].first == 0 && one.variables [ at ].end == size; at++ )

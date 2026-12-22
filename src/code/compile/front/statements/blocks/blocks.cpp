@@ -1,4 +1,5 @@
 #include "code/compile/front/statements/blocks/blocks.h"
+#include "code/compile/front/exceptions/tries/tries.h"
 #include "code/compile/front/abbreviated/abbreviated.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/spaces/spaces.h"
@@ -150,9 +151,13 @@ void code::statements_one ( translation& t ) {
 
 		assembly_statement ( t );
 
-	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_TRY || one.name == KEYWORD_CO_RETURN || one.name == KEYWORD_CO_YIELD ) ) {
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_TRY ) {
 
-		read_problem ( t, place, one.name == KEYWORD_TRY ? "exceptions are not supported: errors are return values" : "coroutines are not supported yet" );
+		tries_statement ( t );
+
+	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_CO_RETURN || one.name == KEYWORD_CO_YIELD ) ) {
+
+		read_problem ( t, place, "coroutines are not supported yet" );
 		read_skip_statement ( t );
 
 	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_STATIC_ASSERT ) {
@@ -183,7 +188,7 @@ void code::statements_one ( translation& t ) {
 
 			t.emissions [ t.emit ].gotos.remove ( i-- );
 			lower_enter ( t, waiting.block );
-			cleanup_unwind_list ( t, waiting.live, statements_shared_depth ( waiting.live, t.emissions [ t.emit ].cleanups ), place );
+			cleanup_unwind_list ( t, waiting.live, statements_shared_depth ( waiting.live, t.emissions [ t.emit ].cleanups ), -1, place );
 			lower_jump ( t, block );
 
 		}

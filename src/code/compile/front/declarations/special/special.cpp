@@ -354,6 +354,8 @@ bool code::declarations_special_declarator ( translation& t, uint32_t kind, int3
 
 	named.type = types_function ( t.types, result, types.data ( ), types.count ( ), variadic );
 
+	named.tried = read_take ( t, KEYWORD_TRY );
+
 	if ( kind == FUNCTION_CONSTRUCTOR && read_take_mark ( t, ":" ) ) {
 
 		named.inits_first = t.at;

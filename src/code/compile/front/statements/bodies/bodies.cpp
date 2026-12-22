@@ -17,6 +17,9 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/exceptions/pads/pads.h"
+#include "code/compile/front/exceptions/tries/tries.h"
+#include "code/compile/front/throws/throws.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -71,6 +74,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	here.memory_result = memory;
 	here.deduce_result = deduce;
 	here.passed.system = t.module.system;
+	here.contains = t.exceptions && one.made != function_made::THUNK && !throws_function ( t, function_index );
 	t.emit = index;
 
 	bool linux = t.module.system == os::system_kind::LINUX;
@@ -237,8 +241,16 @@ void code::statements_end ( translation& t ) {
 
 	statements_place_returned ( t );
 
-	if ( !ir_block_open ( made ) )
-		return;
+	if ( ir_block_open ( made ) )
+		statements_run_off ( t, made );
+
+	pads_finish ( t );
+
+}
+
+void code::statements_run_off ( translation& t, ir_function& made ) {
+
+	const emission& here = t.emissions [ t.emit ];
 
 	if ( types_kind ( t.types, here.result_type ) == type_kind::VOID )
 		ir_return ( made, -1 );
@@ -271,6 +283,8 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 
 	}
 
+	int32_t attempt = ( t.functions [ function_index ].flags & FUNCTION_TRY ) ? tries_open ( t, t.functions [ function_index ].body_first ) : -1;
+
 	if ( t.functions [ function_index ].flags & FUNCTION_CONSTRUCTOR )
 		statements_construct ( t, function_index );
 
@@ -301,6 +315,9 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 		statements_block ( t );
 
 	}
+
+	if ( attempt >= 0 )
+		tries_close ( t, attempt, ( t.functions [ function_index ].flags & ( FUNCTION_CONSTRUCTOR | FUNCTION_DESTRUCTOR ) ) != 0 );
 
 	statements_end ( t );
 	t.functions [ function_index ].finished = true;

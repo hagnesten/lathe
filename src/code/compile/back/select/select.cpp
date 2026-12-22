@@ -428,6 +428,11 @@ void code::select_call ( select_state& s, int32_t value ) {
 	call.reads = reads;
 	call.clobbers = rules.volatiles;
 	call.unwind = ( one.flags & IR_INVOKE ) ? s.first_block [ static_cast < int32_t > ( one.extra ) ] : -1;
+
+	for ( int32_t i = 0; i < s.from->pads.count ( ) && call.unwind >= 0 && call.pad < 0; i++ )
+		if ( s.from->pads [ i ].block == one.extra )
+			call.pad = i;
+
 	s.into->calls = true;
 
 	int64_t outgoing = rules.shadow + 8 * used.stacked;
@@ -1312,6 +1317,12 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 		case ir_op::FENCE:
 
 			select_emit ( s, machine_op::MFENCE, 8, machine_operand ( ), machine_operand ( ) );
+
+			return;
+
+		case ir_op::SET_STACK:
+
+			select_emit ( s, machine_op::MOV, 8, machine_register ( MACHINE_RSP, 8 ), machine_register ( one.a >= 0 ? select_register ( s, one.a ) : MACHINE_RBP, 8 ) );
 
 			return;
 

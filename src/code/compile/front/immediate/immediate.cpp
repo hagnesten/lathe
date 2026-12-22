@@ -1,4 +1,5 @@
 #include "code/compile/front/immediate/immediate.h"
+#include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/constants/constants.h"
 #include "code/compile/front/convert/convert.h"
@@ -111,6 +112,7 @@ code::operand code::immediate_call ( translation& t, int32_t function_index, int
 	} else {
 
 		kept = expressions_temporary ( t, type, place );
+		cleanup_temporary ( t, kept.value, kept.type );
 
 	}
 

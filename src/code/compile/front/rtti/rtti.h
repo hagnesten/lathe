@@ -65,6 +65,8 @@ namespace code {
 
 	int32_t rtti_complete_object ( translation& t, int32_t vfptr_address );
 
+	void rtti_refuse ( translation& t, const char* name, int32_t first, int32_t second );
+
 	int32_t rtti_cast_helper ( translation& t );
 
 	int32_t rtti_helper_entry ( ir_function& made, int32_t base, int32_t array, int32_t index );

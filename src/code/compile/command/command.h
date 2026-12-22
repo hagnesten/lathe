@@ -35,6 +35,7 @@ namespace code {
 		int32_t jobs = 0;
 		bool compile_only = false;
 		bool debug = false;
+		bool exceptions = false;
 		bool dll = false;
 		bool ir = false;
 		bool windows = false;

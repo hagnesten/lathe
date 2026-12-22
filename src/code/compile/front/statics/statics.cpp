@@ -315,8 +315,11 @@ void code::statics_guarded ( translation& t, int32_t variable_index, int32_t sym
 	lower_jump ( t, head );
 	lower_enter ( t, build );
 
-	statics_build ( t, variable_index, symbol, type, has_initializer, place );
+	int32_t depth = cleanup_depth ( t );
 
+	cleanup_hold_guard ( t, guard );
+	statics_build ( t, variable_index, symbol, type, has_initializer, place );
+	cleanup_let_go ( t, depth );
 	lower_store ( t, lower_symbol ( t, guard_symbol ), lower_constant ( t, ir_type::I32, STATICS_DONE ) );
 	lower_jump ( t, done );
 	lower_enter ( t, done );

@@ -502,7 +502,7 @@ void tests::translate_refuses_what_it_does_not_support ( check& report ) {
 		"int f ( ) {\n\tthread_local int n = f ( );\n\treturn n;\n}",
 		"void f ( ) {\n\tthrow 1;\n}"
 	};
-	const char* said [ 6 ] = { "cannot override a function of a virtual base yet", "typeid needs std::type_info", "coroutines are not supported", "cannot assemble frobnicate", "a thread_local set at run time is not supported yet", "exceptions are not supported" };
+	const char* said [ 6 ] = { "cannot override a function of a virtual base yet", "typeid needs std::type_info", "coroutines are not supported", "cannot assemble frobnicate", "a thread_local set at run time is not supported yet", "throw needs the option -fexceptions" };
 	int32_t columns [ 6 ] = { 38, 11, 2, 8, 19, 2 };
 
 	for ( int32_t i = 0; i < 6; i++ ) {

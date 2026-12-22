@@ -25,6 +25,7 @@ namespace code {
 		uint32_t special = 0;
 		int32_t inits_first = -1;
 		int32_t inits_end = -1;
+		bool tried = false;
 		bool deleted = false;
 		bool defaulted = false;
 		bool closure = false;

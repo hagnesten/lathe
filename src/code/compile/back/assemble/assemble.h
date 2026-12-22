@@ -11,6 +11,8 @@
 #define ASSEMBLE_MOST_PASSES 32
 #define ASSEMBLE_UNWIND_VERSION 1
 #define ASSEMBLE_EXCEPTION_HANDLER 1
+#define ASSEMBLE_UNWIND_HANDLER 2
+#define ASSEMBLE_SET_FRAME 3
 
 namespace code {
 
@@ -31,11 +33,12 @@ namespace code {
 		stock::list < int64_t > homes;
 		stock::list < uint8_t > unwind;
 		stock::list < int32_t > landing;
+		stock::list < assembled_relocation > unwind_relocations;
 		int32_t prologue = 0;
 		int64_t frame = 0;
+		int64_t outgoing = 0;
 		int64_t exception_offset = -1;
-		int32_t handler = -1;
-		int32_t handler_at = -1;
+		bool based = false;
 
 	};
 
@@ -47,6 +50,8 @@ namespace code {
 		int32_t vector_offsets [ 16 ];
 		int32_t vector_count = 0;
 		int64_t size = 0;
+		int64_t outgoing = 0;
+		int32_t base = MACHINE_RSP;
 		int64_t cookie = -1;
 		int32_t cookie_symbol = -1;
 
@@ -70,10 +75,10 @@ namespace code {
 
 	void assemble_naked ( const machine_function& from, assembled_function& out );
 
-	void assemble_unwind ( const stock::list < uint8_t >& codes, int32_t prologue, stock::list < uint8_t >& out );
+	void assemble_unwind ( const stock::list < uint8_t >& codes, int32_t prologue, bool based, stock::list < uint8_t >& out );
 
 	void assemble_push32 ( stock::list < uint8_t >& out, uint32_t value );
 
-	void assemble_handler ( assembled_function& out, int32_t handler );
+	void assemble_handler ( const ir_function& from, assembled_function& out );
 
 }

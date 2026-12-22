@@ -87,6 +87,7 @@ const char* code::expand_predefined_on ( os::system_kind system ) {
 		"#define _WIN64 1\n"
 		"#define _M_X64 100\n"
 		"#define _M_AMD64 100\n"
+		"#define _CPPRTTI 1\n"
 		"#define __SIZEOF_LONG__ 4\n"
 		"#define __SIZEOF_WCHAR_T__ 2\n"
 		"#define __INT64_TYPE__ long long\n"
@@ -131,6 +132,13 @@ void code::expand_begin ( const expand_settings& settings, name_table& names, ex
 
 		text.add ( "#define __cplusplus " ).add ( settings.language ).letter ( '\n' ).add ( expand_predefined ( ) ).add ( expand_predefined_on ( settings.system ) );
 		expand_run_text ( into, EXPAND_BUILT_IN, text.get ( ), text.size ( ), false );
+
+	}
+
+	if ( settings.opening ) {
+
+		expand_run_text ( into, EXPAND_OPENING, settings.opening, stock::length ( settings.opening ), true );
+		into.out.pop ( );
 
 	}
 

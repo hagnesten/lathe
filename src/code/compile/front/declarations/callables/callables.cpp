@@ -377,6 +377,8 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	}
 
+	bool tried = named.tried || read_take ( t, KEYWORD_TRY );
+
 	if ( !read_mark ( t, "{" ) )
 		return index;
 
@@ -392,7 +394,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	function& made = t.functions [ index ];
 
 	made.body_first = t.at;
-	made.flags = ( made.flags & ~FUNCTION_IMPORT ) | FUNCTION_DEFINED;
+	made.flags = ( made.flags & ~FUNCTION_IMPORT ) | FUNCTION_DEFINED | ( tried ? FUNCTION_TRY : 0u );
 
 	if ( record >= 0 && named.scope < 0 )
 		made.flags |= FUNCTION_INLINE;
@@ -415,7 +417,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( specializing )
 		made.context = record >= 0 ? t.records [ record ].members : scope;
 
-	read_skip_balanced ( t );
+	read_skip_body ( t );
 	t.functions [ index ].body_end = t.at;
 	named.has_body = true;
 

@@ -3,6 +3,7 @@
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/bases/bases.h"
 #include "code/compile/front/calls/calls.h"
+#include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/lists/lists.h"
 #include "code/compile/front/lower/lower.h"
@@ -23,8 +24,22 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 	at.address = t.emissions [ t.emit ].this_value;
 	construction_read ( t, function_index, given );
 
-	if ( construction_hands_off ( t, one.record, given ) )
+	if ( construction_hands_off ( t, one.record, given ) ) {
+
+		for ( int32_t i = 0; i < owner.vbases.count ( ) && t.exceptions && lower_live ( t ); i++ ) {
+
+			int32_t flag = lower_flag ( t );
+
+			lower_store ( t, flag, lower_add ( t, ir_op::TRUNCATE, ir_type::I8, t.emissions [ t.emit ].most_derived ) );
+			cleanup_hold ( t, initialize_address ( t, initialize_at ( at, owner.vbase_offsets [ i ] ) ), t.records [ owner.vbases [ i ] ].type, true, flag );
+
+		}
+
+		cleanup_hold ( t, at.address, owner.type, !owner.vbases.empty ( ), -1 );
+
 		return;
+
+	}
 
 	construction_check ( t, given );
 
@@ -32,22 +47,48 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 
 		int32_t build = lower_block ( t );
 		int32_t after = lower_block ( t );
+		stock::list < cleanup_entry > held;
+
+		for ( int32_t i = 0; i < owner.vbases.count ( ) && t.exceptions; i++ ) {
+
+			cleanup_entry& made = held.emplace ( );
+
+			made.address = initialize_address ( t, initialize_at ( at, owner.vbase_offsets [ i ] ) );
+			made.flag = lower_flag ( t );
+
+		}
 
 		lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, t.emissions [ t.emit ].most_derived, lower_constant ( t, ir_type::I32, 0 ) ), build, after );
 		lower_enter ( t, build );
 		bases_store_vbptrs ( t, at.address, one.record );
 
-		for ( int32_t i = 0; i < owner.vbases.count ( ); i++ )
+		for ( int32_t i = 0; i < owner.vbases.count ( ); i++ ) {
+
 			construction_base ( t, initialize_at ( at, owner.vbase_offsets [ i ] ), owner.vbases [ i ], given, one.place );
+
+			if ( t.exceptions ) {
+
+				lower_store ( t, held [ i ].flag, lower_constant ( t, ir_type::I8, 1 ) );
+				cleanup_hold ( t, held [ i ].address, t.records [ owner.vbases [ i ] ].type, true, held [ i ].flag );
+
+			}
+
+		}
 
 		lower_jump ( t, after );
 		lower_enter ( t, after );
 
 	}
 
-	for ( int32_t b = 0; b < owner.bases.count ( ); b++ )
-		if ( !owner.base_virtual [ b ] )
-			construction_base ( t, initialize_at ( at, owner.base_offsets [ b ] ), owner.bases [ b ], given, one.place );
+	for ( int32_t b = 0; b < owner.bases.count ( ); b++ ) {
+
+		if ( owner.base_virtual [ b ] )
+			continue;
+
+		construction_base ( t, initialize_at ( at, owner.base_offsets [ b ] ), owner.bases [ b ], given, one.place );
+		initialize_hold ( t, initialize_at ( at, owner.base_offsets [ b ] ), t.records [ owner.bases [ b ] ].type, true );
+
+	}
 
 	calls_store_vfptr ( t, at.address, owner.type );
 
@@ -57,6 +98,9 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 
 		if ( owner.is_union && given.empty ( ) && t.fields [ index ].init_first >= 0 )
 			break;
+
+		if ( !owner.is_union )
+			initialize_hold ( t, initialize_field ( at, t.fields [ index ] ), t.fields [ index ].type, false );
 
 	}
 

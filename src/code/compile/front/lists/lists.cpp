@@ -258,7 +258,7 @@ bool code::lists_constants ( translation& t, const stock::list < operand >& valu
 
 }
 
-code::init_place code::lists_storage ( translation& t, const init_place& at, int32_t array, int32_t place ) {
+code::init_place code::lists_storage ( translation& t, const init_place& at, int32_t array, bool& local, int32_t place ) {
 
 	const ir_function* into = lower_function ( t );
 	int64_t size = scopes_size ( t, array );
@@ -266,10 +266,11 @@ code::init_place code::lists_storage ( translation& t, const init_place& at, int
 	int32_t owner = at.symbol >= 0 ? at.symbol : at.address >= 0 && into->values [ at.address ].op == ir_op::SYMBOL ? static_cast < int32_t > ( into->values [ at.address ].number ) : -1;
 	init_place made;
 
-	if ( owner < 0 ) {
+	local = owner < 0;
+
+	if ( local ) {
 
 		made.address = lower_slot ( t, size, align );
-		cleanup_temporary ( t, made.address, array );
 
 		return made;
 
@@ -410,13 +411,17 @@ bool code::lists_build ( translation& t, const init_place& at, int32_t type, int
 	if ( !scopes_complete ( t, array, place ) )
 		return false;
 
-	backing = lists_storage ( t, at, array, place );
+	bool local = false;
+
+	backing = lists_storage ( t, at, array, local, place );
 
 	if ( !aggregates_braced ( t, backing, array, place ) )
 		return false;
 
-	if ( at.keeps )
-		cleanup_keep ( t, backing.address, array );
+	if ( local && at.keeps )
+		cleanup_push ( t, backing.address, array );
+	else if ( local )
+		cleanup_temporary ( t, backing.address, array );
 
 	lists_point ( t, at, type, backing, values.count ( ) );
 
@@ -442,7 +447,13 @@ code::operand code::lists_operand ( translation& t, int32_t type, bool keeps, in
 	at.address = made.value;
 	at.keeps = keeps;
 
-	return !expressions_is_bad ( made ) && lists_build ( t, at, type, place ) ? made : expressions_bad ( );
+
+	if ( expressions_is_bad ( made ) || !lists_build ( t, at, type, place ) )
+		return expressions_bad ( );
+
+	cleanup_temporary ( t, made.value, made.type );
+
+	return made;
 
 }
 

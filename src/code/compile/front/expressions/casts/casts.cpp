@@ -97,6 +97,7 @@ code::operand code::expressions_cast ( translation& t, int32_t type, const opera
 
 			alone.push ( value );
 			aggregates_values ( t, at, made.type, alone, place );
+			cleanup_temporary ( t, made.value, made.type );
 
 			return made;
 
@@ -106,7 +107,12 @@ code::operand code::expressions_cast ( translation& t, int32_t type, const opera
 
 		arguments.push ( value );
 
-		return initialize_construct ( t, made.value, made.type, arguments, false, place ) ? made : expressions_bad ( );
+		if ( !initialize_construct ( t, made.value, made.type, arguments, false, place ) )
+			return expressions_bad ( );
+
+		cleanup_temporary ( t, made.value, made.type );
+
+		return made;
 
 	}
 
@@ -196,7 +202,6 @@ code::operand code::expressions_temporary ( translation& t, int32_t type, int32_
 	made.value = lower_slot ( t, size, scopes_align ( t, type ) );
 	made.place = place;
 	made.fresh = true;
-	cleanup_temporary ( t, made.value, made.type );
 
 	return made;
 
@@ -239,6 +244,7 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t given,
 
 		at.address = made.value;
 		aggregates_braced ( t, at, made.type, place );
+		cleanup_temporary ( t, made.value, made.type );
 
 		return made;
 
@@ -269,6 +275,7 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t given,
 
 		at.address = made.value;
 		initialize_value ( t, at, made.type, place );
+		cleanup_temporary ( t, made.value, made.type );
 
 		return made;
 
@@ -280,6 +287,8 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t given,
 
 		if ( expressions_is_bad ( made ) || !initialize_construct ( t, made.value, made.type, arguments, false, place ) )
 			return expressions_bad ( );
+
+		cleanup_temporary ( t, made.value, made.type );
 
 		return made;
 
@@ -296,6 +305,7 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t given,
 
 		at.address = made.value;
 		aggregates_values ( t, at, made.type, arguments, place );
+		cleanup_temporary ( t, made.value, made.type );
 
 		return made;
 

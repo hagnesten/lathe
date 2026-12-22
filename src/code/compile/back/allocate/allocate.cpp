@@ -520,6 +520,9 @@ void code::allocate_scan ( allocate_state& s ) {
 	for ( int32_t r = 0; r < MACHINE_FIRST_VIRTUAL; r++ )
 		holder [ r ] = -1;
 
+	if ( f.exception_slot >= 0 )
+		holder [ MACHINE_RBP ] = 0;
+
 	for ( int32_t i = 0; i < s.intervals.count ( ); i++ )
 		if ( s.intervals [ i ].end >= 0 )
 			order.push ( i );

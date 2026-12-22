@@ -46,7 +46,7 @@ void code::objects_export_directive ( const stock::text& name, bool data, stock:
 
 }
 
-void code::objects_unwind_sections ( coff_object& out, int32_t function_section, int32_t function_symbol, int64_t code_size, const stock::list < uint8_t >& unwind, bool comdat, int32_t handler_at, int32_t handler_symbol ) {
+void code::objects_unwind_sections ( coff_object& out, int32_t function_section, int32_t function_symbol, int64_t code_size, const stock::list < uint8_t >& unwind, bool comdat, const stock::list < coff_relocation >& relocations ) {
 
 	if ( unwind.empty ( ) )
 		return;
@@ -56,17 +56,7 @@ void code::objects_unwind_sections ( coff_object& out, int32_t function_section,
 
 	out.sections [ xdata - 1 ].bytes = unwind;
 	out.sections [ xdata - 1 ].size = unwind.count ( );
-
-	if ( handler_at >= 0 && handler_symbol >= 0 && handler_at + 4 <= unwind.count ( ) ) {
-
-		coff_relocation handler;
-
-		handler.offset = static_cast < uint32_t > ( handler_at );
-		handler.symbol = handler_symbol;
-		handler.kind = COFF_AMD64_ADDR32NB;
-		out.sections [ xdata - 1 ].relocations.push ( handler );
-
-	}
+	out.sections [ xdata - 1 ].relocations = relocations;
 
 	if ( comdat ) {
 
@@ -288,9 +278,19 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 		const generated_function& generated = code.functions [ code_of [ s ] ];
 		bool comdat = module.symbols [ s ].shared && !module.symbols [ s ].local;
-		int32_t handler = generated.code.handler >= 0 && generated.code.handler_at >= 0 ? symbol_of ( generated.code.handler ) : -1;
+		stock::list < coff_relocation > relocations;
 
-		objects_unwind_sections ( out, section_of [ s ], mine [ s ], generated.code.bytes.count ( ), generated.code.unwind, comdat, generated.code.handler_at, handler );
+		for ( const assembled_relocation& moved : generated.code.unwind_relocations ) {
+
+			coff_relocation& made = relocations.emplace ( );
+
+			made.offset = static_cast < uint32_t > ( moved.offset );
+			made.symbol = symbol_of ( moved.symbol );
+			made.kind = COFF_AMD64_ADDR32NB;
+
+		}
+
+		objects_unwind_sections ( out, section_of [ s ], mine [ s ], generated.code.bytes.count ( ), generated.code.unwind, comdat, relocations );
 
 	}
 

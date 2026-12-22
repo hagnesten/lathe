@@ -1,4 +1,5 @@
 #include "code/compile/front/captures/captures.h"
+#include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -359,6 +360,10 @@ code::operand code::captures_build ( translation& t, int32_t record_index, int32
 
 	const stock::list < capture > captures = t.records [ record_index ].captures;
 	operand closure = expressions_temporary ( t, t.records [ record_index ].type, place );
+	int32_t depth = cleanup_depth ( t );
+	init_place at;
+
+	at.address = closure.value;
 
 	for ( const capture& one : captures ) {
 
@@ -372,7 +377,12 @@ code::operand code::captures_build ( translation& t, int32_t record_index, int32
 		else
 			captures_store ( t, one, address, place );
 
+		initialize_hold ( t, initialize_field ( at, t.fields [ one.field ] ), t.fields [ one.field ].type, false );
+
 	}
+
+	cleanup_let_go ( t, depth );
+	cleanup_temporary ( t, closure.value, closure.type );
 
 	return closure;
 

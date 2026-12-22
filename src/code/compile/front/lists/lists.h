@@ -29,7 +29,7 @@ namespace code {
 
 	bool lists_constants ( translation& t, const stock::list < operand >& values, int32_t element, stock::list < uint8_t >& bytes );
 
-	init_place lists_storage ( translation& t, const init_place& at, int32_t array, int32_t place );
+	init_place lists_storage ( translation& t, const init_place& at, int32_t array, bool& local, int32_t place );
 
 	void lists_point ( translation& t, const init_place& at, int32_t type, const init_place& backing, int64_t count );
 

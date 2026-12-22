@@ -58,6 +58,7 @@
 #include "tests/editing_tests/editing_tests.h"
 #include "tests/effects_tests/effects_tests.h"
 #include "tests/evdev_tests/evdev_tests.h"
+#include "tests/exception_tests/exception_tests.h"
 #include "tests/exposure_tests/exposure_tests.h"
 #include "tests/exr_tests/exr_tests.h"
 #include "tests/fbx_tests/fbx_tests.h"
@@ -350,6 +351,7 @@ void tests::areas_add ( suite& into ) {
 	editing_tests ( into );
 	effects_tests ( into );
 	evdev_tests ( into );
+	exception_tests ( into );
 	exposure_tests ( into );
 	exr_tests ( into );
 	fbx_tests ( into );

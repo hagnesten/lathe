@@ -1,4 +1,6 @@
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/exceptions/tries/tries.h"
 #include "code/compile/front/lists/lists.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/middle/sequence/sequence.h"
@@ -120,11 +122,11 @@ code::operand code::expressions_assignment ( translation& t ) {
 
 	if ( read_is ( t, KEYWORD_THROW ) ) {
 
-		read_problem ( t, t.at, "exceptions are not supported: errors are return values" );
-		read_skip_statement ( t );
+		operand thrown = tries_throw ( t );
+
 		read_leave ( t );
 
-		return expressions_bad ( );
+		return thrown;
 
 	}
 
@@ -169,6 +171,7 @@ code::operand code::expressions_assignment ( translation& t ) {
 
 				at.address = right.value;
 				aggregates_braced ( t, at, right.type, place );
+				cleanup_temporary ( t, right.value, right.type );
 
 			} else {
 

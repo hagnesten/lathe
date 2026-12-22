@@ -119,7 +119,7 @@ code::operand code::expressions_chosen ( translation& t, bool first, int32_t pla
 	if ( type == 0 )
 		return expressions_bad ( );
 
-	if ( expressions_share_object ( t, yes, no, type ) || ( convert_same_unqualified ( t, chosen.type, type ) && !chosen.lvalue ) )
+	if ( chosen.thrown || expressions_share_object ( t, yes, no, type ) || ( convert_same_unqualified ( t, chosen.type, type ) && !chosen.lvalue ) )
 		return chosen;
 
 	if ( !types_is_record ( t.types, type ) )
@@ -130,6 +130,7 @@ code::operand code::expressions_chosen ( translation& t, bool first, int32_t pla
 
 	at.address = made.value;
 	initialize_from ( t, at, type, chosen, place );
+	cleanup_temporary ( t, made.value, made.type );
 
 	return made;
 
@@ -148,6 +149,9 @@ int32_t code::expressions_shared_type ( translation& t, const operand& yes, cons
 		return 0;
 
 	int32_t shared = 0;
+
+	if ( yes.thrown != no.thrown )
+		return yes.thrown ? no.type : yes.type;
 
 	if ( convert_same_unqualified ( t, yes.type, no.type ) && yes.kind != operand_kind::OVERLOADS && no.kind != operand_kind::OVERLOADS && ( types_kind ( t.types, yes.type ) != type_kind::ARRAY || ( yes.lvalue && no.lvalue ) ) )
 		return types_qualified ( t.types, types_unqualified ( t.types, yes.type ), types_qualifiers ( t.types, yes.type ) | types_qualifiers ( t.types, no.type ) );
@@ -266,11 +270,17 @@ bool code::expressions_has_place ( const operand& value ) {
 
 bool code::expressions_share_object ( translation& t, const operand& yes, const operand& no, int32_t type ) {
 
+	if ( yes.thrown != no.thrown )
+		return expressions_has_place ( yes.thrown ? no : yes );
+
 	return expressions_has_place ( yes ) && expressions_has_place ( no ) && convert_same_unqualified ( t, yes.type, type ) && convert_same_unqualified ( t, no.type, type );
 
 }
 
 int32_t code::expressions_side ( translation& t, const operand& given, int32_t type, bool object, int32_t place ) {
+
+	if ( given.thrown && ( object || types_kind ( t.types, type ) != type_kind::VOID ) )
+		return types_is_floating ( t.types, type ) && !object ? lower_real ( t, lower_type ( t, type ), 0.0 ) : lower_constant ( t, object || types_is_record ( t.types, type ) ? ir_type::I64 : lower_type ( t, type ), 0 );
 
 	if ( object )
 		return given.kind == operand_kind::ADDRESS ? given.value : expressions_variable_place ( t, given.named, place ).value;

@@ -21,11 +21,9 @@ void code::statements_leave ( translation& t, int32_t value, int32_t mark, int32
 
 	if ( t.emit >= 0 && lower_open ( t ) ) {
 
-		stock::list < cleanup_entry > live = t.emissions [ t.emit ].cleanups;
+		const stock::list < cleanup_entry > live = t.emissions [ t.emit ].cleanups;
 
-		for ( int32_t i = live.count ( ) - 1; i >= 0; i-- )
-			if ( live [ i ].address != skip )
-				cleanup_destroy_as ( t, live [ i ].address, live [ i ].type, live [ i ].part, place );
+		cleanup_unwind_list ( t, live, 0, skip, place );
 
 	}
 
@@ -58,7 +56,7 @@ void code::statements_goto ( translation& t, int32_t name, int32_t place ) {
 
 		stock::list < cleanup_entry > live = t.emissions [ t.emit ].cleanups;
 
-		cleanup_unwind_list ( t, live, statements_shared_depth ( live, one.live ), place );
+		cleanup_unwind_list ( t, live, statements_shared_depth ( live, one.live ), -1, place );
 		lower_jump ( t, block );
 
 		return;

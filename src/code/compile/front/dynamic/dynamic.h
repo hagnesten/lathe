@@ -43,6 +43,10 @@ namespace code {
 
 	void dynamic_each ( translation& t, int32_t object, int32_t element, int32_t count, int64_t first, bool value, int32_t place );
 
+	void dynamic_hold_memory ( translation& t, int32_t allocator, const memory_release& given, const stock::list < operand >& placement );
+
+	void dynamic_give_back ( translation& t, const memory_release given, int32_t place );
+
 	void dynamic_destroy_each ( translation& t, int32_t object, int32_t element, int32_t count, int32_t place );
 
 	operand dynamic_delete ( translation& t, bool global, int32_t place );

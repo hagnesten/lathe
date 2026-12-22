@@ -27,6 +27,7 @@
 #define LANGUAGE_CPP_26 "202400L"
 #define EXPAND_BUILT_IN "<built-in>"
 #define EXPAND_COMMAND_LINE "<command line>"
+#define EXPAND_OPENING "<support>"
 
 namespace code {
 
@@ -116,6 +117,7 @@ namespace code {
 		stock::list < stock::text > folders;
 		stock::list < stock::text > defines;
 		const char* language = LANGUAGE_CPP_20;
+		const char* opening = nullptr;
 		os::system_kind system = os::system_kind::WINDOWS;
 		bool predefined = true;
 		bool digests = false;

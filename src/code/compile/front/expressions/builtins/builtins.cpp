@@ -73,12 +73,15 @@ code::operand code::expressions_sizeof ( translation& t ) {
 	if ( type == 0 ) {
 
 		bool discard = t.discard;
+		bool asked = t.asks_throws;
 
 		t.discard = true;
+		t.asks_throws = false;
 
 		operand value = expressions_unary ( t );
 
 		t.discard = discard;
+		t.asks_throws = asked;
 
 		if ( expressions_is_bad ( value ) )
 			return value;

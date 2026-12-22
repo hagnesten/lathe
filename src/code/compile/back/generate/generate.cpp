@@ -94,7 +94,7 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 	if ( !assemble_function ( machine, cookie_symbol, out.code, why ) )
 		return false;
 
-	assemble_handler ( out.code, from.handler );
+	assemble_handler ( from, out.code );
 
 	return true;
 
@@ -144,7 +144,8 @@ bool code::generate_unit ( ir_module& module, generated_unit& out, stock::writer
 
 		}
 
-		generate_reach ( made.code.handler, reached, seen );
+		for ( const assembled_relocation& moved : made.code.unwind_relocations )
+			generate_reach ( moved.symbol, reached, seen );
 
 		for ( const assembled_relocation& moved : made.code.relocations )
 			generate_reach ( moved.symbol, reached, seen );

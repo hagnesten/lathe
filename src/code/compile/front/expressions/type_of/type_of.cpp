@@ -95,6 +95,7 @@ int32_t code::expressions_asked_type ( translation& t ) {
 	int32_t first = t.at + 1;
 	int32_t end = read_close_of ( t, t.at );
 	bool discard = t.discard;
+	bool asked = t.asks_throws;
 	bool angle = t.in_angle;
 	int32_t type = 0;
 
@@ -107,12 +108,14 @@ int32_t code::expressions_asked_type ( translation& t ) {
 
 		t.at = first;
 		t.discard = true;
+		t.asks_throws = false;
 		t.in_angle = false;
 		t.declared = 0;
 
 		operand value = expressions_parse ( t );
 
 		t.discard = discard;
+		t.asks_throws = asked;
 		t.in_angle = angle;
 		type = t.at == end ? expressions_type_of ( t, value, first, end ) : 0;
 

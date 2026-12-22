@@ -710,6 +710,8 @@ void tests::assemble_maps_calls_to_landing_pads ( check& report ) {
 	made.values [ caught ].flags |= IR_VOLATILE;
 	made.exception_slot = caught;
 	made.handler = handler;
+	made.catches.push ( { callee, IR_CATCH_CONST, 7 } );
+	made.pads.push ( { pad, 0, 1 } );
 	code::ir_store ( made, kept, given );
 
 	int32_t call = code::ir_call ( made, code::ir_type::I32, -1, callee, &given, 1 );
@@ -759,10 +761,10 @@ void tests::assemble_maps_calls_to_landing_pads ( check& report ) {
 	report.expect ( kept_slot && phis == 1, "the slot the handler writes stays in memory, and a local changed between the two calls meets at the landing pad as a phi" );
 
 	const code::assembled_function& built = out.code;
-	bool calls = built.landing.count ( ) == 4;
+	bool calls = built.landing.count ( ) == 6;
 	bool pads = calls;
 
-	for ( int32_t i = 0; calls && i < 4; i += 2 ) {
+	for ( int32_t i = 0; calls && i < 6; i += 3 ) {
 
 		int32_t back = built.landing [ i ];
 
@@ -772,23 +774,25 @@ void tests::assemble_maps_calls_to_landing_pads ( check& report ) {
 	}
 
 	report.expect ( calls, "each call that may throw is found by the address it returns to" );
-	report.expect ( pads && built.landing [ 1 ] != built.landing [ 3 ], "and leads to its own copies of the phi before the shared landing pad" );
+	report.expect ( pads && built.landing [ 1 ] != built.landing [ 4 ], "and leads to its own copies of the phi before the shared landing pad" );
 
 	int32_t codes = built.unwind.count ( ) > 2 ? built.unwind [ 2 ] : 0;
 	int32_t at = 4 + ( ( codes + 1 ) / 2 ) * 4;
-	bool header = built.unwind.count ( ) > 0 && built.unwind [ 0 ] == ( ASSEMBLE_UNWIND_VERSION | ( ASSEMBLE_EXCEPTION_HANDLER << 3 ) ) && built.handler == handler && built.handler_at == at;
-	bool data = back_word ( built.unwind, at + 4 ) == static_cast < uint32_t > ( built.exception_offset ) && back_word ( built.unwind, at + 8 ) == 2;
+	bool header = built.unwind.count ( ) > 0 && built.unwind [ 0 ] == ( ASSEMBLE_UNWIND_VERSION | ( ( ASSEMBLE_EXCEPTION_HANDLER | ASSEMBLE_UNWIND_HANDLER ) << 3 ) ) && built.unwind [ 3 ] == MACHINE_RBP && built.unwind_relocations.count ( ) == 2 && built.unwind_relocations [ 0 ].symbol == handler && built.unwind_relocations [ 0 ].offset == at;
+	bool data = back_word ( built.unwind, at + 4 ) == static_cast < uint32_t > ( built.exception_offset ) && back_word ( built.unwind, at + 8 ) == built.outgoing && back_word ( built.unwind, at + 12 ) == 2;
 
-	for ( int32_t i = 0; data && i < 4; i++ )
-		data = back_word ( built.unwind, at + 12 + i * 4 ) == static_cast < uint32_t > ( built.landing [ i ] );
+	for ( int32_t i = 0; data && i < 2; i++ )
+		data = back_word ( built.unwind, at + 16 + i * 16 ) == static_cast < uint32_t > ( built.landing [ i * 3 ] ) && back_word ( built.unwind, at + 20 + i * 16 ) == static_cast < uint32_t > ( built.landing [ i * 3 + 1 ] ) && back_word ( built.unwind, at + 24 + i * 16 ) == 0 && back_word ( built.unwind, at + 28 + i * 16 ) == 1;
 
-	report.expect ( header, "the unwind information names a language handler after its unwind codes" );
-	report.expect ( data && built.exception_offset >= 0, "the handler's data holds the frame offset the handler writes the exception to and each return address with its landing pad" );
+	data = data && built.unwind_relocations [ 1 ].symbol == callee && built.unwind_relocations [ 1 ].offset == at + 48 && back_word ( built.unwind, at + 52 ) == IR_CATCH_CONST && back_word ( built.unwind, at + 56 ) == 7;
+
+	report.expect ( header, "the unwind information names the frame register, and a language handler of both passes after its unwind codes" );
+	report.expect ( data && built.exception_offset >= 0, "the handler's data holds the frame offset the handler writes the exception to and each return address with its landing pad and what that catches" );
 
 	code::generated_function quiet;
 
-	code::assemble_handler ( quiet.code, handler );
-	report.expect ( quiet.code.unwind.empty ( ) && quiet.code.handler < 0, "a function without landing pads gets no handler" );
+	code::assemble_handler ( done, quiet.code );
+	report.expect ( quiet.code.unwind.empty ( ) && quiet.code.unwind_relocations.empty ( ), "a function without landing pads gets no handler" );
 
 }
 

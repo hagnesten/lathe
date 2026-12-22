@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/unary/unary.h"
+#include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/access/access.h"
@@ -171,6 +172,7 @@ code::operand code::expressions_assign_record ( translation& t, const operand& l
 
 		at.address = source.value;
 		initialize_from ( t, at, source.type, right, place );
+		cleanup_temporary ( t, source.value, source.type );
 
 	}
 

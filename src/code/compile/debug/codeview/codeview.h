@@ -94,7 +94,9 @@
 
 #define CODEVIEW_LANGUAGE_CPP 1u
 #define CODEVIEW_MACHINE_X64 0xD0
+#define CODEVIEW_BASE_REGISTER 334
 #define CODEVIEW_STACK_REGISTER 335
+#define CODEVIEW_BASE_FRAME ( 2u << 14 | 2u << 16 )
 #define CODEVIEW_STACK_FRAME ( 1u << 14 | 1u << 16 )
 #define CODEVIEW_IS_PARAMETER 0x001
 #define CODEVIEW_IS_GONE 0x100
@@ -114,6 +116,7 @@ namespace code {
 		const unit_facts* facts = nullptr;
 		const generated_unit* code = nullptr;
 		const ir_module* module = nullptr;
+		bool based = false;
 		const stock::list < int32_t >* placed = nullptr;
 		coff_object* out = nullptr;
 		stock::list < uint8_t > types;

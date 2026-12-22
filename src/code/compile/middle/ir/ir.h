@@ -19,6 +19,11 @@
 #define IR_MOST_VALUES 16777216
 #define IR_RELOCATION_ADDRESS 0
 #define IR_RELOCATION_IMAGE 1
+#define IR_CATCH_CONST 0x01
+#define IR_CATCH_VOLATILE 0x02
+#define IR_CATCH_REFERENCE 0x08
+#define IR_CATCH_ANY 0x40
+#define IR_CATCH_ENDS 0x100
 
 namespace code {
 
@@ -121,6 +126,7 @@ namespace code {
 		OUTGOING,
 		LISTING,
 		EVALUATING,
+		SET_STACK,
 		COUNT
 
 	};
@@ -192,6 +198,22 @@ namespace code {
 
 	};
 
+	struct ir_catch {
+
+		int32_t symbol = -1;
+		int32_t flags = 0;
+		int32_t choice = 0;
+
+	};
+
+	struct ir_pad {
+
+		int32_t block = -1;
+		int32_t first = 0;
+		int32_t count = 0;
+
+	};
+
 	struct ir_function {
 
 		stock::list < ir_instruction > values;
@@ -200,6 +222,8 @@ namespace code {
 		stock::list < ir_type > parameters;
 		stock::list < ir_listing > listings;
 		stock::list < ir_home > homes;
+		stock::list < ir_catch > catches;
+		stock::list < ir_pad > pads;
 		ir_type result = ir_type::NONE;
 		uint16_t returning = 0;
 		int32_t symbol = -1;

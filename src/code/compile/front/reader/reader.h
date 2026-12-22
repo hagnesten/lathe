@@ -73,6 +73,8 @@ namespace code {
 
 	void read_skip_balanced ( translation& t );
 
+	void read_skip_body ( translation& t );
+
 	void read_skip_to ( translation& t, const char* mark );
 
 	void read_skip_statement ( translation& t );

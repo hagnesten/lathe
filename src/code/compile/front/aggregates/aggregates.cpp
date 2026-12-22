@@ -1,4 +1,5 @@
 #include "code/compile/front/aggregates/aggregates.h"
+#include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/expressions/packs/packs.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -116,6 +117,7 @@ void code::aggregates_values ( translation& t, const init_place& at, int32_t typ
 	const record made = one.kind == type_kind::RECORD ? t.records [ one.entity ] : record ( );
 	int64_t bases = made.bases.count ( );
 	int64_t limit = one.kind == type_kind::ARRAY ? one.length : made.is_union ? 1 : bases + made.fields.count ( );
+	int32_t depth = cleanup_depth ( t );
 
 	if ( given.count ( ) > limit ) {
 
@@ -138,13 +140,22 @@ void code::aggregates_values ( translation& t, const init_place& at, int32_t typ
 		else
 			initialize_from ( t, inner, inside, given [ i ], place );
 
+		if ( !made.is_union )
+			initialize_hold ( t, inner, inside, one.kind == type_kind::RECORD && i < bases );
+
 	}
 
 	if ( one.kind == type_kind::RECORD )
 		aggregates_rest ( t, at, one.entity, static_cast < int32_t > ( bases ), given.count ( ), static_cast < int32_t > ( limit ), place );
 
-	for ( int64_t i = given.count ( ); one.kind == type_kind::ARRAY && i < one.length; i++ )
+	for ( int64_t i = given.count ( ); one.kind == type_kind::ARRAY && i < one.length; i++ ) {
+
 		initialize_value ( t, initialize_at ( at, i * scopes_size ( t, one.base ) ), one.base, place );
+		initialize_hold ( t, initialize_at ( at, i * scopes_size ( t, one.base ) ), one.base, false );
+
+	}
+
+	cleanup_let_go ( t, depth );
 
 }
 
@@ -254,6 +265,7 @@ bool code::aggregates_array ( translation& t, const init_place& at, int32_t type
 	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
 	int64_t size = scopes_size ( t, one.base );
 	int64_t count = 0;
+	int32_t depth = cleanup_depth ( t );
 	bool more = !( braced && read_mark ( t, "}" ) );
 
 	while ( more ) {
@@ -277,6 +289,7 @@ bool code::aggregates_array ( translation& t, const init_place& at, int32_t type
 			if ( !aggregates_element ( t, initialize_at ( at, count * size ), one.base, from, place ) )
 				return false;
 
+			initialize_hold ( t, initialize_at ( at, count * size ), one.base, false );
 			count++;
 
 		}
@@ -285,14 +298,17 @@ bool code::aggregates_array ( translation& t, const init_place& at, int32_t type
 
 	}
 
-	if ( count >= one.length )
-		return true;
+	if ( count < one.length )
+		initialize_zero ( t, initialize_at ( at, count * size ), one.base, ( one.length - count ) * size );
 
-	initialize_zero ( t, initialize_at ( at, count * size ), one.base, ( one.length - count ) * size );
+	for ( int64_t i = count; i < one.length && initialize_needs_code ( t, one.base ); i++ ) {
 
-	if ( initialize_needs_code ( t, one.base ) )
-		for ( int64_t i = count; i < one.length; i++ )
-			initialize_default ( t, initialize_at ( at, i * size ), one.base, place );
+		initialize_default ( t, initialize_at ( at, i * size ), one.base, place );
+		initialize_hold ( t, initialize_at ( at, i * size ), one.base, false );
+
+	}
+
+	cleanup_let_go ( t, depth );
 
 	return true;
 
@@ -348,6 +364,8 @@ void code::aggregates_rest ( translation& t, const init_place& at, int32_t recor
 		if ( initialize_needs_code ( t, t.records [ base ].type ) )
 			initialize_part ( t, part, t.records [ base ].type, place );
 
+		initialize_hold ( t, part, t.records [ base ].type, true );
+
 	}
 
 	if ( end > bases )
@@ -362,6 +380,7 @@ bool code::aggregates_record ( translation& t, const init_place& at, int32_t rec
 	int32_t bases = plain ? made.bases.count ( ) : 0;
 	int32_t limit = bases + ( made.is_union && !made.fields.empty ( ) ? 1 : made.fields.count ( ) );
 	int32_t count = 0;
+	int32_t depth = cleanup_depth ( t );
 	bool more = !( braced && read_mark ( t, "}" ) );
 
 	if ( !plain ) {
@@ -419,6 +438,9 @@ bool code::aggregates_record ( translation& t, const init_place& at, int32_t rec
 			if ( !aggregates_element ( t, inner, in_base ? t.records [ made.bases [ member ] ].type : target.type, from, place ) )
 				return false;
 
+			if ( !made.is_union && alias < 0 )
+				initialize_hold ( t, inner, in_base ? t.records [ made.bases [ member ] ].type : target.type, in_base );
+
 			count++;
 
 		}
@@ -428,6 +450,7 @@ bool code::aggregates_record ( translation& t, const init_place& at, int32_t rec
 	}
 
 	aggregates_rest ( t, at, record_index, bases, count, limit, place );
+	cleanup_let_go ( t, depth );
 
 	return true;
 

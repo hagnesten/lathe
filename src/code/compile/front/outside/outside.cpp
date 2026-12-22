@@ -202,7 +202,7 @@ void code::outside_skip ( translation& t ) {
 
 		if ( read_mark ( t, "{" ) ) {
 
-			read_skip_balanced ( t );
+			read_skip_body ( t );
 			read_take_mark ( t, ";" );
 
 			return;
@@ -217,7 +217,7 @@ void code::outside_skip ( translation& t ) {
 
 			t.at = templates_statement_end ( t, t.at );
 
-		} else if ( read_mark ( t, ":" ) && piece_mark ( t.tokens [ t.at - 1 ], ")" ) ) {
+		} else if ( read_mark ( t, ":" ) && ( piece_mark ( t.tokens [ t.at - 1 ], ")" ) || t.tokens [ t.at - 1 ].name == KEYWORD_TRY ) ) {
 
 			t.at++;
 			declarations_skip_initializers ( t );

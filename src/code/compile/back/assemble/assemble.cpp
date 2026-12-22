@@ -4,6 +4,13 @@ void code::assemble_layout ( machine_function& from, int32_t cookie_symbol, asse
 
 	const int32_t order [ 8 ] = { MACHINE_RBX, MACHINE_RBP, MACHINE_RSI, MACHINE_RDI, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 };
 
+	if ( from.exception_slot >= 0 ) {
+
+		from.saved |= 1u << MACHINE_RBP;
+		frame.base = MACHINE_RBP;
+
+	}
+
 	frame.push_count = 0;
 	frame.vector_count = 0;
 
@@ -18,6 +25,7 @@ void code::assemble_layout ( machine_function& from, int32_t cookie_symbol, asse
 	int64_t offset = from.calls ? from.outgoing : 0;
 
 	offset = ( offset + 15 ) / 16 * 16;
+	frame.outgoing = offset;
 
 	for ( int32_t i = 0; i < frame.vector_count; i++ ) {
 
@@ -69,7 +77,7 @@ bool code::assemble_resolve ( machine_operand& operand, const machine_function& 
 		if ( operand.slot >= from.slots.count ( ) )
 			return false;
 
-		operand.reg = MACHINE_RSP;
+		operand.reg = frame.base;
 		operand.value += from.slots [ operand.slot ].offset;
 		operand.slot = -1;
 
@@ -77,7 +85,7 @@ bool code::assemble_resolve ( machine_operand& operand, const machine_function& 
 
 	if ( operand.incoming != MACHINE_NOT_INCOMING ) {
 
-		operand.reg = MACHINE_RSP;
+		operand.reg = frame.base;
 		operand.value += frame.size + 8 * frame.push_count + 8 + operand.incoming;
 		operand.incoming = MACHINE_NOT_INCOMING;
 
@@ -173,6 +181,23 @@ bool code::assemble_prologue ( encode_output& out, const assemble_frame& frame, 
 				codes.push ( static_cast < uint8_t > ( ( frame.size >> ( k * 8 ) ) & 0xFF ) );
 
 		}
+
+	}
+
+	if ( frame.base == MACHINE_RBP ) {
+
+		one = machine_instruction ( );
+		one.op = machine_op::MOV;
+		one.size = 8;
+		one.a = machine_register ( MACHINE_RBP, 8 );
+		one.b = machine_register ( MACHINE_RSP, 8 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+		codes.push ( static_cast < uint8_t > ( out.bytes.count ( ) ) );
+		codes.push ( ASSEMBLE_SET_FRAME );
+		codes.push ( 0 );
 
 	}
 
@@ -409,6 +434,7 @@ bool code::assemble_body ( machine_function& from, const assemble_frame& frame, 
 
 				landing.push ( out.bytes.count ( ) );
 				landing.push ( one.unwind );
+				landing.push ( one.pad );
 
 			}
 
@@ -484,7 +510,7 @@ void code::assemble_naked ( const machine_function& from, assembled_function& ou
 
 }
 
-void code::assemble_unwind ( const stock::list < uint8_t >& codes, int32_t prologue, stock::list < uint8_t >& out ) {
+void code::assemble_unwind ( const stock::list < uint8_t >& codes, int32_t prologue, bool based, stock::list < uint8_t >& out ) {
 
 	stock::list < int32_t > starts;
 
@@ -515,7 +541,7 @@ void code::assemble_unwind ( const stock::list < uint8_t >& codes, int32_t prolo
 	out.push ( ASSEMBLE_UNWIND_VERSION );
 	out.push ( static_cast < uint8_t > ( prologue ) );
 	out.push ( static_cast < uint8_t > ( count ) );
-	out.push ( 0 );
+	out.push ( based ? MACHINE_RBP : 0 );
 	out.add ( slots.data ( ), slots.count ( ) );
 
 	if ( count % 2 == 1 ) {
@@ -534,20 +560,39 @@ void code::assemble_push32 ( stock::list < uint8_t >& out, uint32_t value ) {
 
 }
 
-void code::assemble_handler ( assembled_function& out, int32_t handler ) {
+void code::assemble_handler ( const ir_function& from, assembled_function& out ) {
 
-	if ( handler < 0 || out.landing.empty ( ) || out.exception_offset < 0 || out.unwind.empty ( ) )
+	if ( from.handler < 0 || out.landing.empty ( ) )
 		return;
 
-	out.unwind [ 0 ] = static_cast < uint8_t > ( ASSEMBLE_UNWIND_VERSION | ( ASSEMBLE_EXCEPTION_HANDLER << 3 ) );
-	out.handler = handler;
-	out.handler_at = out.unwind.count ( );
+	out.unwind [ 0 ] = static_cast < uint8_t > ( ASSEMBLE_UNWIND_VERSION | ( ( ASSEMBLE_EXCEPTION_HANDLER | ASSEMBLE_UNWIND_HANDLER ) << 3 ) );
+	out.unwind_relocations.push ( { out.unwind.count ( ), from.handler } );
 	assemble_push32 ( out.unwind, 0 );
 	assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.exception_offset ) );
-	assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.landing.count ( ) / 2 ) );
+	assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.outgoing ) );
+	assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.landing.count ( ) / 3 ) );
 
-	for ( int32_t one : out.landing )
-		assemble_push32 ( out.unwind, static_cast < uint32_t > ( one ) );
+	for ( int32_t i = 0; i < out.landing.count ( ); i += 3 ) {
+
+		const ir_pad& pad = from.pads [ out.landing [ i + 2 ] ];
+
+		assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.landing [ i ] ) );
+		assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.landing [ i + 1 ] ) );
+		assemble_push32 ( out.unwind, static_cast < uint32_t > ( pad.first ) );
+		assemble_push32 ( out.unwind, static_cast < uint32_t > ( pad.count ) );
+
+	}
+
+	for ( const ir_catch& one : from.catches ) {
+
+		if ( one.symbol >= 0 )
+			out.unwind_relocations.push ( { out.unwind.count ( ), one.symbol } );
+
+		assemble_push32 ( out.unwind, 0 );
+		assemble_push32 ( out.unwind, static_cast < uint32_t > ( one.flags ) );
+		assemble_push32 ( out.unwind, static_cast < uint32_t > ( one.choice ) );
+
+	}
 
 }
 
@@ -661,14 +706,17 @@ bool code::assemble_function ( machine_function& from, int32_t cookie_symbol, as
 	out.landing.clear ( );
 	out.exception_offset = from.exception_slot >= 0 && from.exception_slot < from.slots.count ( ) ? from.slots [ from.exception_slot ].offset : -1;
 
-	for ( int32_t i = 0; i + 1 < landing.count ( ); i += 2 ) {
+	for ( int32_t i = 0; i < landing.count ( ); i += 3 ) {
 
 		out.landing.push ( landing [ i ] );
 		out.landing.push ( offsets [ landing [ i + 1 ] ] );
+		out.landing.push ( landing [ i + 2 ] );
 
 	}
 
-	assemble_unwind ( codes, prologue, out.unwind );
+	out.outgoing = frame.outgoing;
+	out.based = frame.base == MACHINE_RBP;
+	assemble_unwind ( codes, prologue, out.based, out.unwind );
 
 	return true;
 

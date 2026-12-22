@@ -40,6 +40,7 @@ namespace code {
 		bool fresh = false;
 		bool acted = false;
 		bool through = false;
+		bool thrown = false;
 		int32_t named = -1;
 		int32_t type = 0;
 		int32_t value = -1;
@@ -86,13 +87,68 @@ namespace code {
 
 	};
 
+	enum class cleanup_kind : uint8_t {
+
+		OBJECT,
+		ELEMENTS,
+		MEMORY,
+		GUARD,
+		CAUGHT
+
+	};
+
 	struct cleanup_entry {
 
 		int32_t address = -1;
 		int32_t type = 0;
 		int32_t scope = -1;
 		int32_t flag = -1;
+		int32_t step = -1;
+		int32_t extra = -1;
+		cleanup_kind kind = cleanup_kind::OBJECT;
 		bool part = false;
+		bool only_thrown = false;
+
+	};
+
+	struct memory_release {
+
+		int32_t record = -1;
+		int32_t pointer = -1;
+		int32_t size = -1;
+		int32_t align = 0;
+		bool array = false;
+		bool global = false;
+		int32_t function = -1;
+		stock::list < operand > given;
+
+	};
+
+	struct try_handler {
+
+		int32_t symbol = -1;
+		int32_t flags = 0;
+		int32_t choice = 0;
+		int32_t block = -1;
+
+	};
+
+	struct try_entry {
+
+		int32_t depth = 0;
+		int32_t step = -1;
+		bool done = false;
+		stock::list < try_handler > handlers;
+
+	};
+
+	struct pad_step {
+
+		int32_t parent = -1;
+		cleanup_entry entry;
+		int32_t tried = -1;
+		int32_t land = -1;
+		int32_t body = -1;
 
 	};
 
@@ -207,6 +263,14 @@ namespace code {
 		stock::list < int32_t > break_depths;
 		stock::list < int32_t > continue_depths;
 		int32_t statics = 0;
+		stock::list < try_entry > tries;
+		stock::list < memory_release > releases;
+		stock::list < pad_step > steps;
+		int32_t choices = 0;
+		int32_t ending = -1;
+		int32_t leaving = -1;
+		bool contains = false;
+		bool unwinding = false;
 		bool has_arrays = false;
 
 	};
@@ -249,6 +313,7 @@ namespace code {
 		bool optimize = true;
 		bool debug = false;
 		bool starts_globals = false;
+		bool exceptions = false;
 
 	};
 
@@ -320,6 +385,7 @@ namespace code {
 		bool lenient = false;
 		bool previewing = false;
 		bool starts_globals = false;
+		bool exceptions = false;
 		bool asks_throws = false;
 		bool throws = false;
 		bool direct = false;

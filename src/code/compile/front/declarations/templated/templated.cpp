@@ -478,10 +478,12 @@ void code::templated_function ( translation& t, const stock::list < template_par
 
 	}
 
+	read_take ( t, KEYWORD_TRY );
+
 	bool body = read_mark ( t, "{" );
 
 	if ( body )
-		read_skip_balanced ( t );
+		read_skip_body ( t );
 	else
 		read_skip_statement ( t );
 

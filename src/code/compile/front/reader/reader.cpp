@@ -258,6 +258,21 @@ void code::read_skip_balanced ( translation& t ) {
 
 }
 
+void code::read_skip_body ( translation& t ) {
+
+	read_skip_balanced ( t );
+
+	while ( read_take ( t, KEYWORD_CATCH ) && read_mark ( t, "(" ) ) {
+
+		read_skip_balanced ( t );
+
+		if ( read_mark ( t, "{" ) )
+			read_skip_balanced ( t );
+
+	}
+
+}
+
 void code::read_skip_to ( translation& t, const char* mark ) {
 
 	while ( !read_end ( t ) && !read_mark ( t, mark ) ) {

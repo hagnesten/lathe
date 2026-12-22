@@ -9,6 +9,8 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/exceptions/support/support.h"
+#include "code/compile/front/exceptions/tries/tries.h"
 
 void code::rtti_put32 ( translation& t, int32_t symbol, int64_t at, int64_t value ) {
 
@@ -379,6 +381,15 @@ int32_t code::rtti_complete_object ( translation& t, int32_t vfptr_address ) {
 
 }
 
+void code::rtti_refuse ( translation& t, const char* name, int32_t first, int32_t second ) {
+
+	if ( t.exceptions )
+		tries_raise ( t, name, first, second );
+	else
+		lower_add ( t, ir_op::TRAP, ir_type::NONE );
+
+}
+
 int32_t code::rtti_cast_helper ( translation& t ) {
 
 	const char* name = "(dynamic cast)";
@@ -603,9 +614,11 @@ code::operand code::rtti_typeid ( translation& t ) {
 			int32_t yes = lower_block ( t );
 			int32_t no = lower_block ( t );
 
-			lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, value.value, lower_constant ( t, ir_type::I64, 0 ) ), yes, no );
+			int32_t zero = lower_constant ( t, ir_type::I64, 0 );
+
+			lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, value.value, zero ), yes, no );
 			lower_enter ( t, no );
-			lower_add ( t, ir_op::TRAP, ir_type::NONE );
+			rtti_refuse ( t, SUPPORT_BAD_TYPEID, zero, zero );
 			lower_jump ( t, yes );
 			lower_enter ( t, yes );
 			address = rtti_dynamic_descriptor ( t, rtti_vfptr_address ( t, value.value, record_index ) );
@@ -757,7 +770,11 @@ code::operand code::rtti_dynamic_cast ( translation& t ) {
 	int32_t zero = lower_constant ( t, ir_type::I64, 0 );
 	int32_t start = lower_here ( t );
 
-	lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, address, zero ), yes, done );
+	if ( reference )
+		lower_jump ( t, yes );
+	else
+		lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, address, zero ), yes, done );
+
 	lower_enter ( t, yes );
 
 	int32_t vfptr = rtti_vfptr_address ( t, address, from );
@@ -775,6 +792,21 @@ code::operand code::rtti_dynamic_cast ( translation& t ) {
 
 	}
 
+	if ( reference ) {
+
+		int32_t failed = lower_block ( t );
+
+		lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, result, zero ), done, failed );
+		lower_enter ( t, failed );
+		rtti_refuse ( t, SUPPORT_BAD_CAST, vfptr, lower_symbol ( t, rtti_descriptor ( t, types_builtin ( type_kind::INT ) ) ) );
+		lower_enter ( t, done );
+
+		made.value = result;
+
+		return made;
+
+	}
+
 	int32_t yes_end = lower_here ( t );
 
 	lower_jump ( t, done );
@@ -784,19 +816,6 @@ code::operand code::rtti_dynamic_cast ( translation& t ) {
 
 	lower_phi_add ( t, joined, start, zero );
 	lower_phi_add ( t, joined, yes_end, result );
-
-	if ( reference ) {
-
-		int32_t fine = lower_block ( t );
-		int32_t failed = lower_block ( t );
-
-		lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, joined, zero ), fine, failed );
-		lower_enter ( t, failed );
-		lower_add ( t, ir_op::TRAP, ir_type::NONE );
-		lower_jump ( t, fine );
-		lower_enter ( t, fine );
-
-	}
 
 	made.value = joined;
 

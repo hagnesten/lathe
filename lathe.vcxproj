@@ -107,6 +107,10 @@
     <ClCompile Include="src\code\compile\front\declarations\units\units.cpp" />
     <ClCompile Include="src\code\compile\front\deduction\deduction.cpp" />
     <ClCompile Include="src\code\compile\front\dynamic\dynamic.cpp" />
+    <ClCompile Include="src\code\compile\front\exceptions\pads\pads.cpp" />
+    <ClCompile Include="src\code\compile\front\exceptions\support\support.cpp" />
+    <ClCompile Include="src\code\compile\front\exceptions\thrown\thrown.cpp" />
+    <ClCompile Include="src\code\compile\front\exceptions\tries\tries.cpp" />
     <ClCompile Include="src\code\compile\front\expand\expand.cpp" />
     <ClCompile Include="src\code\compile\front\expressions\access\access.cpp" />
     <ClCompile Include="src\code\compile\front\expressions\arithmetic\arithmetic.cpp" />
@@ -820,6 +824,7 @@
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp" />
     <ClCompile Include="src\tests\effects_tests\effects_tests.cpp" />
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp" />
+    <ClCompile Include="src\tests\exception_tests\exception_tests.cpp" />
     <ClCompile Include="src\tests\exposure_tests\exposure_tests.cpp" />
     <ClCompile Include="src\tests\exr_tests\exr_tests.cpp" />
     <ClCompile Include="src\tests\exr_tools\exr_tools.cpp" />
@@ -1328,6 +1333,10 @@
     <ClInclude Include="src\code\compile\front\deduction\deduction.h" />
     <ClInclude Include="src\code\compile\front\dynamic\dynamic.h" />
     <ClInclude Include="src\code\compile\front\entities\entities.h" />
+    <ClInclude Include="src\code\compile\front\exceptions\pads\pads.h" />
+    <ClInclude Include="src\code\compile\front\exceptions\support\support.h" />
+    <ClInclude Include="src\code\compile\front\exceptions\thrown\thrown.h" />
+    <ClInclude Include="src\code\compile\front\exceptions\tries\tries.h" />
     <ClInclude Include="src\code\compile\front\expand\expand.h" />
     <ClInclude Include="src\code\compile\front\expressions\access\access.h" />
     <ClInclude Include="src\code\compile\front\expressions\arithmetic\arithmetic.h" />
@@ -2080,6 +2089,7 @@
     <ClInclude Include="src\tests\editing_tests\editing_tests.h" />
     <ClInclude Include="src\tests\effects_tests\effects_tests.h" />
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h" />
+    <ClInclude Include="src\tests\exception_tests\exception_tests.h" />
     <ClInclude Include="src\tests\exposure_tests\exposure_tests.h" />
     <ClInclude Include="src\tests\exr_tests\exr_tests.h" />
     <ClInclude Include="src\tests\exr_tools\exr_tools.h" />
