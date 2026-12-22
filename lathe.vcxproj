@@ -462,6 +462,9 @@
     <ClCompile Include="src\net\transport\pacing\pacing.cpp" />
     <ClCompile Include="src\net\transport\packets\packets.cpp" />
     <ClCompile Include="src\net\transport\wires\wires.cpp" />
+    <ClCompile Include="src\net\web\certificates\certificates.cpp" />
+    <ClCompile Include="src\net\web\secrets\secrets.cpp" />
+    <ClCompile Include="src\net\web\secure\secure.cpp" />
     <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp" />
     <ClCompile Include="src\os\devices\pads\evdev\evdev.cpp" />
     <ClCompile Include="src\os\devices\pads\generic\generic.cpp" />
@@ -485,6 +488,7 @@
     <ClCompile Include="src\os\network\addresses\addresses.cpp" />
     <ClCompile Include="src\os\network\sockets\sockets.cpp" />
     <ClCompile Include="src\os\network\tcp\tcp.cpp" />
+    <ClCompile Include="src\os\network\trusted\trusted.cpp" />
     <ClCompile Include="src\os\process\arguments\arguments.cpp" />
     <ClCompile Include="src\os\process\console\console.cpp" />
     <ClCompile Include="src\os\process\control\control.cpp" />
@@ -665,11 +669,15 @@
     <ClCompile Include="src\sound\speech\microphone\microphone.cpp" />
     <ClCompile Include="src\sound\speech\talking\talking.cpp" />
     <ClCompile Include="src\stock\calendar\dates\dates.cpp" />
+    <ClCompile Include="src\stock\ciphers\aes\aes.cpp" />
     <ClCompile Include="src\stock\ciphers\chacha\chacha.cpp" />
+    <ClCompile Include="src\stock\ciphers\counting\counting.cpp" />
     <ClCompile Include="src\stock\ciphers\curve25519\curve25519.cpp" />
+    <ClCompile Include="src\stock\ciphers\curves\curves.cpp" />
     <ClCompile Include="src\stock\ciphers\deriving\deriving.cpp" />
     <ClCompile Include="src\stock\ciphers\poly1305\poly1305.cpp" />
     <ClCompile Include="src\stock\ciphers\sealing\sealing.cpp" />
+    <ClCompile Include="src\stock\ciphers\signing\signing.cpp" />
     <ClCompile Include="src\stock\codecs\adler\adler.cpp" />
     <ClCompile Include="src\stock\codecs\base64\base64.cpp" />
     <ClCompile Include="src\stock\codecs\crc\crc.cpp" />
@@ -692,6 +700,7 @@
     <ClCompile Include="src\stock\containers\sorting\sorting.cpp" />
     <ClCompile Include="src\stock\essentials\check\check.cpp" />
     <ClCompile Include="src\stock\formats\csv\csv.cpp" />
+    <ClCompile Include="src\stock\formats\der\der.cpp" />
     <ClCompile Include="src\stock\formats\ini\ini.cpp" />
     <ClCompile Include="src\stock\formats\json\json.cpp" />
     <ClCompile Include="src\stock\formats\lines\lines.cpp" />
@@ -716,6 +725,7 @@
     <ClCompile Include="src\stock\memory\bytes\bytes.cpp" />
     <ClCompile Include="src\stock\memory\remains\remains.cpp" />
     <ClCompile Include="src\stock\numbers\big\big.cpp" />
+    <ClCompile Include="src\stock\numbers\modular\modular.cpp" />
     <ClCompile Include="src\stock\numbers\parsing\parsing.cpp" />
     <ClCompile Include="src\stock\numbers\printing\printing.cpp" />
     <ClCompile Include="src\stock\numbers\random\random.cpp" />
@@ -941,6 +951,7 @@
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp" />
     <ClCompile Include="src\tests\scripting_tests\scripting_tests.cpp" />
     <ClCompile Include="src\tests\second_program\second_program.cpp" />
+    <ClCompile Include="src\tests\secure_tests\secure_tests.cpp" />
     <ClCompile Include="src\tests\sessions_tests\sessions_tests.cpp" />
     <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp" />
     <ClCompile Include="src\tests\shade_gpu_tests\shade_gpu_tests.cpp" />
@@ -1645,6 +1656,9 @@
     <ClInclude Include="src\net\transport\pacing\pacing.h" />
     <ClInclude Include="src\net\transport\packets\packets.h" />
     <ClInclude Include="src\net\transport\wires\wires.h" />
+    <ClInclude Include="src\net\web\certificates\certificates.h" />
+    <ClInclude Include="src\net\web\secrets\secrets.h" />
+    <ClInclude Include="src\net\web\secure\secure.h" />
     <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h" />
     <ClInclude Include="src\os\devices\pads\evdev\evdev.h" />
     <ClInclude Include="src\os\devices\pads\generic\generic.h" />
@@ -1668,6 +1682,7 @@
     <ClInclude Include="src\os\network\addresses\addresses.h" />
     <ClInclude Include="src\os\network\sockets\sockets.h" />
     <ClInclude Include="src\os\network\tcp\tcp.h" />
+    <ClInclude Include="src\os\network\trusted\trusted.h" />
     <ClInclude Include="src\os\process\arguments\arguments.h" />
     <ClInclude Include="src\os\process\console\console.h" />
     <ClInclude Include="src\os\process\control\control.h" />
@@ -1710,6 +1725,7 @@
     <ClInclude Include="src\os\window\window_peer\window_peer.h" />
     <ClInclude Include="src\os\window\window_xim_peer\window_xim_peer.h" />
     <ClInclude Include="src\os\windows\clipboard\clipboard.h" />
+    <ClInclude Include="src\os\windows\crypto\crypto.h" />
     <ClInclude Include="src\os\windows\desktop\desktop.h" />
     <ClInclude Include="src\os\windows\dialogs\dialogs.h" />
     <ClInclude Include="src\os\windows\dxgi\dxgi.h" />
@@ -1866,11 +1882,15 @@
     <ClInclude Include="src\sound\speech\microphone\microphone.h" />
     <ClInclude Include="src\sound\speech\talking\talking.h" />
     <ClInclude Include="src\stock\calendar\dates\dates.h" />
+    <ClInclude Include="src\stock\ciphers\aes\aes.h" />
     <ClInclude Include="src\stock\ciphers\chacha\chacha.h" />
+    <ClInclude Include="src\stock\ciphers\counting\counting.h" />
     <ClInclude Include="src\stock\ciphers\curve25519\curve25519.h" />
+    <ClInclude Include="src\stock\ciphers\curves\curves.h" />
     <ClInclude Include="src\stock\ciphers\deriving\deriving.h" />
     <ClInclude Include="src\stock\ciphers\poly1305\poly1305.h" />
     <ClInclude Include="src\stock\ciphers\sealing\sealing.h" />
+    <ClInclude Include="src\stock\ciphers\signing\signing.h" />
     <ClInclude Include="src\stock\codecs\adler\adler.h" />
     <ClInclude Include="src\stock\codecs\base64\base64.h" />
     <ClInclude Include="src\stock\codecs\crc\crc.h" />
@@ -1903,6 +1923,7 @@
     <ClInclude Include="src\stock\essentials\endian\endian.h" />
     <ClInclude Include="src\stock\essentials\integers\integers.h" />
     <ClInclude Include="src\stock\formats\csv\csv.h" />
+    <ClInclude Include="src\stock\formats\der\der.h" />
     <ClInclude Include="src\stock\formats\ini\ini.h" />
     <ClInclude Include="src\stock\formats\json\json.h" />
     <ClInclude Include="src\stock\formats\lines\lines.h" />
@@ -1928,6 +1949,7 @@
     <ClInclude Include="src\stock\memory\bytes\bytes.h" />
     <ClInclude Include="src\stock\memory\remains\remains.h" />
     <ClInclude Include="src\stock\numbers\big\big.h" />
+    <ClInclude Include="src\stock\numbers\modular\modular.h" />
     <ClInclude Include="src\stock\numbers\parsing\parsing.h" />
     <ClInclude Include="src\stock\numbers\printing\printing.h" />
     <ClInclude Include="src\stock\numbers\random\random.h" />
@@ -2154,6 +2176,7 @@
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h" />
     <ClInclude Include="src\tests\scripting_tests\scripting_tests.h" />
     <ClInclude Include="src\tests\second_program\second_program.h" />
+    <ClInclude Include="src\tests\secure_tests\secure_tests.h" />
     <ClInclude Include="src\tests\sessions_tests\sessions_tests.h" />
     <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h" />
     <ClInclude Include="src\tests\shade_gpu_tests\shade_gpu_tests.h" />

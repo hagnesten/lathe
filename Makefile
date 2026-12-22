@@ -468,6 +468,9 @@ SOURCES = \
 	src/net/transport/pacing/pacing.cpp \
 	src/net/transport/packets/packets.cpp \
 	src/net/transport/wires/wires.cpp \
+	src/net/web/certificates/certificates.cpp \
+	src/net/web/secrets/secrets.cpp \
+	src/net/web/secure/secure.cpp \
 	src/os/devices/hid/report_descriptor/report_descriptor.cpp \
 	src/os/devices/pads/evdev/evdev.cpp \
 	src/os/devices/pads/generic/generic.cpp \
@@ -518,6 +521,7 @@ SOURCES = \
 	src/os/network/addresses/addresses.cpp \
 	src/os/network/sockets/sockets.cpp \
 	src/os/network/tcp/tcp.cpp \
+	src/os/network/trusted/trusted.cpp \
 	src/os/process/arguments/arguments.cpp \
 	src/os/process/console/console.cpp \
 	src/os/process/control/control.cpp \
@@ -697,11 +701,15 @@ SOURCES = \
 	src/sound/speech/microphone/microphone.cpp \
 	src/sound/speech/talking/talking.cpp \
 	src/stock/calendar/dates/dates.cpp \
+	src/stock/ciphers/aes/aes.cpp \
 	src/stock/ciphers/chacha/chacha.cpp \
+	src/stock/ciphers/counting/counting.cpp \
 	src/stock/ciphers/curve25519/curve25519.cpp \
+	src/stock/ciphers/curves/curves.cpp \
 	src/stock/ciphers/deriving/deriving.cpp \
 	src/stock/ciphers/poly1305/poly1305.cpp \
 	src/stock/ciphers/sealing/sealing.cpp \
+	src/stock/ciphers/signing/signing.cpp \
 	src/stock/codecs/adler/adler.cpp \
 	src/stock/codecs/base64/base64.cpp \
 	src/stock/codecs/crc/crc.cpp \
@@ -724,6 +732,7 @@ SOURCES = \
 	src/stock/containers/sorting/sorting.cpp \
 	src/stock/essentials/check/check.cpp \
 	src/stock/formats/csv/csv.cpp \
+	src/stock/formats/der/der.cpp \
 	src/stock/formats/ini/ini.cpp \
 	src/stock/formats/json/json.cpp \
 	src/stock/formats/lines/lines.cpp \
@@ -748,6 +757,7 @@ SOURCES = \
 	src/stock/memory/bytes/bytes.cpp \
 	src/stock/memory/remains/remains.cpp \
 	src/stock/numbers/big/big.cpp \
+	src/stock/numbers/modular/modular.cpp \
 	src/stock/numbers/parsing/parsing.cpp \
 	src/stock/numbers/printing/printing.cpp \
 	src/stock/numbers/random/random.cpp \
@@ -973,6 +983,7 @@ SOURCES = \
 	src/tests/schedule_tests/schedule_tests.cpp \
 	src/tests/scripting_tests/scripting_tests.cpp \
 	src/tests/second_program/second_program.cpp \
+	src/tests/secure_tests/secure_tests.cpp \
 	src/tests/sessions_tests/sessions_tests.cpp \
 	src/tests/shade_checker_tests/shade_checker_tests.cpp \
 	src/tests/shade_gpu_tests/shade_gpu_tests.cpp \
@@ -1677,6 +1688,9 @@ HEADERS = \
 	src/net/transport/pacing/pacing.h \
 	src/net/transport/packets/packets.h \
 	src/net/transport/wires/wires.h \
+	src/net/web/certificates/certificates.h \
+	src/net/web/secrets/secrets.h \
+	src/net/web/secure/secure.h \
 	src/os/devices/hid/report_descriptor/report_descriptor.h \
 	src/os/devices/pads/evdev/evdev.h \
 	src/os/devices/pads/generic/generic.h \
@@ -1731,6 +1745,7 @@ HEADERS = \
 	src/os/network/addresses/addresses.h \
 	src/os/network/sockets/sockets.h \
 	src/os/network/tcp/tcp.h \
+	src/os/network/trusted/trusted.h \
 	src/os/process/arguments/arguments.h \
 	src/os/process/console/console.h \
 	src/os/process/control/control.h \
@@ -1912,11 +1927,15 @@ HEADERS = \
 	src/sound/speech/microphone/microphone.h \
 	src/sound/speech/talking/talking.h \
 	src/stock/calendar/dates/dates.h \
+	src/stock/ciphers/aes/aes.h \
 	src/stock/ciphers/chacha/chacha.h \
+	src/stock/ciphers/counting/counting.h \
 	src/stock/ciphers/curve25519/curve25519.h \
+	src/stock/ciphers/curves/curves.h \
 	src/stock/ciphers/deriving/deriving.h \
 	src/stock/ciphers/poly1305/poly1305.h \
 	src/stock/ciphers/sealing/sealing.h \
+	src/stock/ciphers/signing/signing.h \
 	src/stock/codecs/adler/adler.h \
 	src/stock/codecs/base64/base64.h \
 	src/stock/codecs/crc/crc.h \
@@ -1949,6 +1968,7 @@ HEADERS = \
 	src/stock/essentials/endian/endian.h \
 	src/stock/essentials/integers/integers.h \
 	src/stock/formats/csv/csv.h \
+	src/stock/formats/der/der.h \
 	src/stock/formats/ini/ini.h \
 	src/stock/formats/json/json.h \
 	src/stock/formats/lines/lines.h \
@@ -1974,6 +1994,7 @@ HEADERS = \
 	src/stock/memory/bytes/bytes.h \
 	src/stock/memory/remains/remains.h \
 	src/stock/numbers/big/big.h \
+	src/stock/numbers/modular/modular.h \
 	src/stock/numbers/parsing/parsing.h \
 	src/stock/numbers/printing/printing.h \
 	src/stock/numbers/random/random.h \
@@ -2200,6 +2221,7 @@ HEADERS = \
 	src/tests/schedule_tests/schedule_tests.h \
 	src/tests/scripting_tests/scripting_tests.h \
 	src/tests/second_program/second_program.h \
+	src/tests/secure_tests/secure_tests.h \
 	src/tests/sessions_tests/sessions_tests.h \
 	src/tests/shade_checker_tests/shade_checker_tests.h \
 	src/tests/shade_gpu_tests/shade_gpu_tests.h \

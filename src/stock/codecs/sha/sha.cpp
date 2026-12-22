@@ -348,6 +348,20 @@ void stock::sha256_of ( const void* data, int64_t size, uint8_t* out ) {
 
 }
 
+void stock::sha384_of ( const void* data, int64_t size, uint8_t* out ) {
+
+	sha512 hash;
+	uint8_t whole [ SHA512_SIZE ] = { };
+
+	for ( int32_t i = 0; i < 8; i++ )
+		hash.state [ i ] = sha_table.start_384 [ i ];
+
+	hash.add ( data, size );
+	hash.finish ( whole );
+	bytes_copy ( out, whole, SHA384_SIZE );
+
+}
+
 void stock::sha512_of ( const void* data, int64_t size, uint8_t* out ) {
 
 	sha512 hash;

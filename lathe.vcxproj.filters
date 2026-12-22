@@ -1528,6 +1528,18 @@
     <Filter Include="src\net\transport\wires">
       <UniqueIdentifier>{AF273039-77EB-17B3-5A90-88AFC1FA583C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\web">
+      <UniqueIdentifier>{85C9BB53-D9CB-E3C9-D003-6CD0422CE655}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\web\certificates">
+      <UniqueIdentifier>{2D41CE75-6E5A-370C-1EEF-5BA7AD643B1D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\web\secrets">
+      <UniqueIdentifier>{96D69516-9CFF-9D34-B6EC-707E90C4F349}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\web\secure">
+      <UniqueIdentifier>{B2FD5E95-3E8E-3671-312C-2E8EC0602A59}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os">
       <UniqueIdentifier>{50075F14-0E23-52A7-593F-06E69900A512}</UniqueIdentifier>
     </Filter>
@@ -1620,6 +1632,9 @@
     </Filter>
     <Filter Include="src\os\network\tcp">
       <UniqueIdentifier>{62D5BF93-13AC-1136-E6E7-FEA653AFF38C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\network\trusted">
+      <UniqueIdentifier>{D1A79DB5-C99C-8DCD-3940-1A2DA26DDE2E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\process">
       <UniqueIdentifier>{7E8788BD-E2AA-4CB6-743F-6D803F75F641}</UniqueIdentifier>
@@ -1767,6 +1782,9 @@
     </Filter>
     <Filter Include="src\os\windows\clipboard">
       <UniqueIdentifier>{3A5C4839-A696-5CD9-48C2-E1560FDE31C0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\crypto">
+      <UniqueIdentifier>{C5D8EBAD-B18E-8BEC-6627-36466B222D2F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\desktop">
       <UniqueIdentifier>{21AC9FB9-8553-BF39-5FA5-C509E4E1D695}</UniqueIdentifier>
@@ -2305,11 +2323,20 @@
     <Filter Include="src\stock\ciphers">
       <UniqueIdentifier>{8937A145-A3D8-4A27-643A-F4070412D448}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\ciphers\aes">
+      <UniqueIdentifier>{505D80A8-FBC9-160E-AD3F-7A4DBA2C9693}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\ciphers\chacha">
       <UniqueIdentifier>{1CB920DB-89BC-9774-A7FD-B99096F45161}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\ciphers\counting">
+      <UniqueIdentifier>{E677F36C-D795-71F0-E2C6-0E2DBDE6CC41}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\ciphers\curve25519">
       <UniqueIdentifier>{9A740D32-1925-C47D-0560-7959874814CF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\ciphers\curves">
+      <UniqueIdentifier>{BF72A065-469F-0AD3-24B9-52A8E03D658D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\ciphers\deriving">
       <UniqueIdentifier>{76B5924A-9E4E-2903-743A-4C2628DD450E}</UniqueIdentifier>
@@ -2319,6 +2346,9 @@
     </Filter>
     <Filter Include="src\stock\ciphers\sealing">
       <UniqueIdentifier>{31E885A0-55D4-38DD-166A-F34909095B61}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\ciphers\signing">
+      <UniqueIdentifier>{7A766948-5B47-F5D0-E90C-DEB62CAE1943}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\codecs">
       <UniqueIdentifier>{00A3838A-E0C2-C295-AAA4-1BA5D3E0F066}</UniqueIdentifier>
@@ -2431,6 +2461,9 @@
     <Filter Include="src\stock\formats\csv">
       <UniqueIdentifier>{82D62232-A57F-4A38-D96E-46F0910693DE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\formats\der">
+      <UniqueIdentifier>{E6A90DFF-5502-9A8F-16C3-9D6FD91A47D2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\formats\ini">
       <UniqueIdentifier>{5CE6A209-7B9A-456D-4CAB-EFE514292258}</UniqueIdentifier>
     </Filter>
@@ -2514,6 +2547,9 @@
     </Filter>
     <Filter Include="src\stock\numbers\big">
       <UniqueIdentifier>{6476E21A-214C-0C09-BC8A-75C534E0C5FA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\numbers\modular">
+      <UniqueIdentifier>{88DE1483-AA6A-35AA-1308-4B5CBDE85668}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\numbers\parsing">
       <UniqueIdentifier>{971E5D67-E3C1-BBA1-1248-4AF0829F27A2}</UniqueIdentifier>
@@ -3204,6 +3240,9 @@
     </Filter>
     <Filter Include="src\tests\second_program">
       <UniqueIdentifier>{DA06BC19-8A22-C6D0-209D-9E9DC60A0EDB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\secure_tests">
+      <UniqueIdentifier>{AE6752C6-B0C9-ED82-CABE-C4C7CAA58AE3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\sessions_tests">
       <UniqueIdentifier>{87DBC070-31BD-98A8-01E8-855C69A0A27A}</UniqueIdentifier>
@@ -5352,6 +5391,15 @@
     <ClCompile Include="src\net\transport\wires\wires.cpp">
       <Filter>src\net\transport\wires</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\web\certificates\certificates.cpp">
+      <Filter>src\net\web\certificates</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\web\secrets\secrets.cpp">
+      <Filter>src\net\web\secrets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\web\secure\secure.cpp">
+      <Filter>src\net\web\secure</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp">
       <Filter>src\os\devices\hid\report_descriptor</Filter>
     </ClCompile>
@@ -5420,6 +5468,9 @@
     </ClCompile>
     <ClCompile Include="src\os\network\tcp\tcp.cpp">
       <Filter>src\os\network\tcp</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\network\trusted\trusted.cpp">
+      <Filter>src\os\network\trusted</Filter>
     </ClCompile>
     <ClCompile Include="src\os\process\arguments\arguments.cpp">
       <Filter>src\os\process\arguments</Filter>
@@ -5961,11 +6012,20 @@
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <Filter>src\stock\calendar\dates</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\ciphers\aes\aes.cpp">
+      <Filter>src\stock\ciphers\aes</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\ciphers\chacha\chacha.cpp">
       <Filter>src\stock\ciphers\chacha</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\ciphers\counting\counting.cpp">
+      <Filter>src\stock\ciphers\counting</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\ciphers\curve25519\curve25519.cpp">
       <Filter>src\stock\ciphers\curve25519</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\ciphers\curves\curves.cpp">
+      <Filter>src\stock\ciphers\curves</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\ciphers\deriving\deriving.cpp">
       <Filter>src\stock\ciphers\deriving</Filter>
@@ -5975,6 +6035,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\ciphers\sealing\sealing.cpp">
       <Filter>src\stock\ciphers\sealing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\ciphers\signing\signing.cpp">
+      <Filter>src\stock\ciphers\signing</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\adler\adler.cpp">
       <Filter>src\stock\codecs\adler</Filter>
@@ -6041,6 +6104,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\formats\csv\csv.cpp">
       <Filter>src\stock\formats\csv</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\formats\der\der.cpp">
+      <Filter>src\stock\formats\der</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\formats\ini\ini.cpp">
       <Filter>src\stock\formats\ini</Filter>
@@ -6113,6 +6179,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\numbers\big\big.cpp">
       <Filter>src\stock\numbers\big</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\numbers\modular\modular.cpp">
+      <Filter>src\stock\numbers\modular</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\parsing\parsing.cpp">
       <Filter>src\stock\numbers\parsing</Filter>
@@ -6788,6 +6857,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\second_program\second_program.cpp">
       <Filter>src\tests\second_program</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\secure_tests\secure_tests.cpp">
+      <Filter>src\tests\secure_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\sessions_tests\sessions_tests.cpp">
       <Filter>src\tests\sessions_tests</Filter>
@@ -8897,6 +8969,15 @@
     <ClInclude Include="src\net\transport\wires\wires.h">
       <Filter>src\net\transport\wires</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\web\certificates\certificates.h">
+      <Filter>src\net\web\certificates</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\web\secrets\secrets.h">
+      <Filter>src\net\web\secrets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\web\secure\secure.h">
+      <Filter>src\net\web\secure</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h">
       <Filter>src\os\devices\hid\report_descriptor</Filter>
     </ClInclude>
@@ -8965,6 +9046,9 @@
     </ClInclude>
     <ClInclude Include="src\os\network\tcp\tcp.h">
       <Filter>src\os\network\tcp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\network\trusted\trusted.h">
+      <Filter>src\os\network\trusted</Filter>
     </ClInclude>
     <ClInclude Include="src\os\process\arguments\arguments.h">
       <Filter>src\os\process\arguments</Filter>
@@ -9091,6 +9175,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\clipboard\clipboard.h">
       <Filter>src\os\windows\clipboard</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\crypto\crypto.h">
+      <Filter>src\os\windows\crypto</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\desktop\desktop.h">
       <Filter>src\os\windows\desktop</Filter>
@@ -9560,11 +9647,20 @@
     <ClInclude Include="src\stock\calendar\dates\dates.h">
       <Filter>src\stock\calendar\dates</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\ciphers\aes\aes.h">
+      <Filter>src\stock\ciphers\aes</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\ciphers\chacha\chacha.h">
       <Filter>src\stock\ciphers\chacha</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\ciphers\counting\counting.h">
+      <Filter>src\stock\ciphers\counting</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\ciphers\curve25519\curve25519.h">
       <Filter>src\stock\ciphers\curve25519</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\ciphers\curves\curves.h">
+      <Filter>src\stock\ciphers\curves</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\ciphers\deriving\deriving.h">
       <Filter>src\stock\ciphers\deriving</Filter>
@@ -9574,6 +9670,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\ciphers\sealing\sealing.h">
       <Filter>src\stock\ciphers\sealing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\ciphers\signing\signing.h">
+      <Filter>src\stock\ciphers\signing</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\codecs\adler\adler.h">
       <Filter>src\stock\codecs\adler</Filter>
@@ -9671,6 +9770,9 @@
     <ClInclude Include="src\stock\formats\csv\csv.h">
       <Filter>src\stock\formats\csv</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\formats\der\der.h">
+      <Filter>src\stock\formats\der</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\formats\ini\ini.h">
       <Filter>src\stock\formats\ini</Filter>
     </ClInclude>
@@ -9745,6 +9847,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\numbers\big\big.h">
       <Filter>src\stock\numbers\big</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\numbers\modular\modular.h">
+      <Filter>src\stock\numbers\modular</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\numbers\parsing\parsing.h">
       <Filter>src\stock\numbers\parsing</Filter>
@@ -10423,6 +10528,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\second_program\second_program.h">
       <Filter>src\tests\second_program</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\secure_tests\secure_tests.h">
+      <Filter>src\tests\secure_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\sessions_tests\sessions_tests.h">
       <Filter>src\tests\sessions_tests</Filter>

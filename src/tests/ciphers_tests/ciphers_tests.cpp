@@ -1,11 +1,18 @@
 #include "tests/ciphers_tests/ciphers_tests.h"
+#include "stock/ciphers/aes/aes.h"
 #include "stock/ciphers/chacha/chacha.h"
+#include "stock/ciphers/counting/counting.h"
+#include "stock/ciphers/curves/curves.h"
 #include "stock/ciphers/curve25519/curve25519.h"
 #include "stock/ciphers/deriving/deriving.h"
 #include "stock/ciphers/poly1305/poly1305.h"
 #include "stock/ciphers/sealing/sealing.h"
 #include "stock/codecs/hex/hex.h"
 #include "stock/codecs/hmac/hmac.h"
+#include "stock/codecs/sha/sha.h"
+#include "stock/numbers/modular/modular.h"
+#include "stock/essentials/endian/endian.h"
+#include "stock/numbers/random/random.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -236,6 +243,225 @@ void tests::curve25519_refuses_points_of_low_order ( check& report ) {
 
 }
 
+void tests::aes_matches_the_fips_197_and_gcm_vectors ( check& report ) {
+
+	stock::list < uint8_t > key = ciphers_run ( 0, AES_KEY_BYTES );
+	stock::list < uint8_t > plain;
+	stock::aes128 cipher;
+	stock::aes_counting counting;
+	uint8_t hidden [ AES_BATCH_BYTES ] = { };
+	uint8_t tag [ COUNTING_TAG_BYTES ] = { };
+
+	for ( int32_t lane = 0; lane < AES_LANES; lane++ )
+		for ( int32_t i = 0; i < AES_BLOCK_BYTES; i++ )
+			plain.push ( static_cast < uint8_t > ( i * 0x11 ) );
+
+	cipher.start ( key.data ( ) );
+	cipher.blocks ( plain.data ( ), hidden );
+	report.same ( stock::hex_write ( hidden, AES_BLOCK_BYTES ), "69c4e0d86a7b0430d8cdb78070b4c55a", "the block of FIPS 197, appendix C.1" );
+	report.expect ( stock::bytes_equal ( hidden, hidden + 3 * AES_BLOCK_BYTES, AES_BLOCK_BYTES ), "in the last of four lanes too" );
+
+	stock::list < uint8_t > zeros;
+
+	zeros.resize ( 16 );
+	stock::bytes_zero ( zeros.data ( ), 16 );
+	counting.start ( zeros.data ( ) );
+	counting.close ( zeros.data ( ), nullptr, 0, nullptr, 0, tag );
+	report.same ( stock::hex_write ( tag, COUNTING_TAG_BYTES ), "58e2fccefa7e3061367f1d57a4e7455a", "GCM test case 1, which has no text" );
+
+	stock::list < uint8_t > said = zeros;
+
+	counting.close ( zeros.data ( ), nullptr, 0, said.data ( ), 16, tag );
+	report.same ( stock::hex_write ( said.data ( ), 16 ), "0388dace60b6a392f328c2b971b2fe78", "the text of test case 2" );
+	report.same ( stock::hex_write ( tag, COUNTING_TAG_BYTES ), "ab6e47d42cec13bdf53a67b21257bddf", "and its tag" );
+
+	stock::list < uint8_t > seen = ciphers_bytes ( "feedfacedeadbeeffeedfacedeadbeefabaddad2" );
+
+	said = ciphers_bytes ( "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39" );
+	counting.start ( ciphers_bytes ( "feffe9928665731c6d6a8f9467308308" ).data ( ) );
+	counting.close ( ciphers_bytes ( "cafebabefacedbaddecaf888" ).data ( ), seen.data ( ), seen.count ( ), said.data ( ), said.count ( ), tag );
+	report.same ( stock::hex_write ( said.data ( ), said.count ( ) ), "42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091", "the text of test case 4, which ends inside a block" );
+	report.same ( stock::hex_write ( tag, COUNTING_TAG_BYTES ), "5bc94fbc3221a5db94fae95ae7121a47", "and its tag, over what is only seen as well" );
+
+}
+
+void tests::aes_counting_refuses_any_changed_bit ( check& report ) {
+
+	stock::list < uint8_t > plain = ciphers_run ( 3, 150 );
+	stock::list < uint8_t > seen = ciphers_run ( 9, 5 );
+	stock::list < uint8_t > hidden = plain;
+	stock::list < uint8_t > key = ciphers_run ( 60, AES_KEY_BYTES );
+	stock::aes_counting counting;
+	uint8_t tag [ COUNTING_TAG_BYTES ] = { };
+	int32_t opened = 0;
+
+	counting.start ( key.data ( ) );
+	counting.close ( seen.data ( ), seen.data ( ), 5, hidden.data ( ), hidden.count ( ), tag );
+
+	stock::list < uint8_t > back = hidden;
+
+	report.expect ( counting.open ( seen.data ( ), seen.data ( ), 5, back.data ( ), back.count ( ), tag ) && stock::bytes_equal ( back.data ( ), plain.data ( ), 150 ), "what is untouched opens" );
+
+	for ( int32_t bit = 0; bit < 150 * 8; bit++ ) {
+
+		stock::list < uint8_t > bad = hidden;
+
+		bad [ bit / 8 ] ^= static_cast < uint8_t > ( 1 << ( bit % 8 ) );
+		opened += counting.open ( seen.data ( ), seen.data ( ), 5, bad.data ( ), bad.count ( ), tag ) ? 1 : 0;
+
+	}
+
+	for ( int32_t bit = 0; bit < COUNTING_TAG_BYTES * 8; bit++ ) {
+
+		stock::list < uint8_t > same = hidden;
+
+		tag [ bit / 8 ] ^= static_cast < uint8_t > ( 1 << ( bit % 8 ) );
+		opened += counting.open ( seen.data ( ), seen.data ( ), 5, same.data ( ), same.count ( ), tag ) ? 1 : 0;
+		tag [ bit / 8 ] ^= static_cast < uint8_t > ( 1 << ( bit % 8 ) );
+
+	}
+
+	report.same ( opened, 0, "and with one bit changed anywhere it does not" );
+
+}
+
+uint64_t tests::ciphers_remainder ( stock::uint128_t of, uint64_t by ) {
+
+	stock::uint128_t left = 0;
+
+	for ( int32_t bit = 127; bit >= 0; bit-- ) {
+
+		left = ( left << 1 ) | ( ( of >> bit ) & 1 );
+		left -= left >= by ? by : 0;
+
+	}
+
+	return static_cast < uint64_t > ( left );
+
+}
+
+void tests::modular_numbers_agree_with_small_sums ( check& report ) {
+
+	stock::random_state random = stock::random_seeded ( 77 );
+	int32_t wrong = 0;
+
+	for ( int32_t i = 0; i < 2000; i++ ) {
+
+		uint64_t value = stock::random_next ( random ) >> ( i % 62 );
+		uint64_t a = 0;
+		uint64_t b = 0;
+		uint8_t bytes [ 8 ];
+		stock::modulus on;
+		stock::modular_number first;
+		stock::modular_number second;
+		stock::modular_number got;
+
+		value |= 1;
+
+		if ( value == 1 )
+			continue;
+
+		a = stock::random_next ( random ) % value;
+		b = stock::random_next ( random ) % value;
+		stock::write_be64 ( bytes, value );
+		wrong += on.start ( bytes, 8 ) ? 0 : 1;
+		first.limbs [ 0 ] = a;
+		second.limbs [ 0 ] = b;
+		on.add ( first, second, got );
+		wrong += got.limbs [ 0 ] == ciphers_remainder ( static_cast < stock::uint128_t > ( a ) + b, value ) ? 0 : 1;
+		on.subtract ( first, second, got );
+		wrong += got.limbs [ 0 ] == ciphers_remainder ( static_cast < stock::uint128_t > ( a ) + value - b, value ) ? 0 : 1;
+		on.enter ( first, first );
+		on.multiply ( first, second, got );
+		wrong += got.limbs [ 0 ] == ciphers_remainder ( static_cast < stock::uint128_t > ( a ) * b, value ) ? 0 : 1;
+
+	}
+
+	report.same ( wrong, 0, "sums, differences and products of 2000 random moduli are what plain 128-bit arithmetic gives" );
+
+	const uint8_t even [ 1 ] = { 100 };
+	const uint8_t unit [ 1 ] = { 1 };
+	stock::modulus on;
+
+	report.expect ( !on.start ( even, 1 ) && !on.start ( unit, 1 ) && !on.start ( unit, 0 ), "an even modulus, one and nothing are refused" );
+
+}
+
+bool tests::ciphers_curve_signed ( bool large, const char* key, const char* message, const char* r, const char* s ) {
+
+	stock::list < uint8_t > point = ciphers_bytes ( key );
+	stock::list < uint8_t > first = ciphers_bytes ( r );
+	stock::list < uint8_t > second = ciphers_bytes ( s );
+	stock::curve on;
+	stock::curve_point at;
+	stock::modular_number a;
+	stock::modular_number b;
+	uint8_t digest [ SHA384_SIZE ] = { };
+
+	stock::curves_make ( large ? stock::curve_kind::P384 : stock::curve_kind::P256, on );
+
+	if ( large )
+		stock::sha384_of ( message, stock::length ( message ), digest );
+	else
+		stock::sha256_of ( message, stock::length ( message ), digest );
+
+	return stock::curves_read ( on, point.data ( ), point.count ( ), at ) && stock::modular_load ( first.data ( ), first.count ( ), a ) && stock::modular_load ( second.data ( ), second.count ( ), b ) && stock::curves_verify ( on, at, digest, large ? SHA384_SIZE : SHA256_SIZE, a, b );
+
+}
+
+void tests::curves_match_the_rfc_6979_signatures ( check& report ) {
+
+	const char* small = "0460fed4ba255a9d31c961eb74c6356d68c049b8923b61fa6ce669622e60f29fb67903fe1008b8bc99a41ae9e95628bc64f2f1b20c2d7e9f5177a3c294d4462299";
+	const char* large = "04ec3a4e415b4e19a4568618029f427fa5da9a8bc4ae92e02e06aae5286b300c64def8f0ea9055866064a254515480bc138015d9b72d7d57244ea8ef9ac0c621896708a59367f9dfb9f54ca84b3f1c9db1288b231c3ae0d4fe7344fd2533264720";
+	const char* small_r = "efd48b2aacb6a8fd1140dd9cd45e81d69d2c877b56aaf991c34d0ea84eaf3716";
+	const char* small_s = "f7cb1c942d657c41d436c7a1b6e29f65f3e900dbb9aff4064dc4ab2f843acda8";
+	const char* large_r = "94edbb92a5ecb8aad4736e56c691916b3f88140666ce9fa73d64c4ea95ad133c81a648152e44acf96e36dd1e80fabe46";
+	const char* large_s = "99ef4aeb15f178cea1fe40db2603138f130e740a19624526203b6351d0a3a94fa329c145786e679e7b82c71a38628ac8";
+	uint8_t digest [ SHA384_SIZE ] = { };
+
+	stock::sha384_of ( "abc", 3, digest );
+	report.same ( stock::hex_write ( digest, SHA384_SIZE ), "cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7", "the SHA-384 example of FIPS 180" );
+	report.expect ( ciphers_curve_signed ( false, small, "sample", small_r, small_s ), "the P-256 signature of appendix A.2.5 holds" );
+	report.expect ( !ciphers_curve_signed ( false, small, "simple", small_r, small_s ) && !ciphers_curve_signed ( false, small, "sample", small_s, small_r ), "for its own message and order only" );
+	report.expect ( ciphers_curve_signed ( true, large, "sample", large_r, large_s ), "so does the P-384 signature of appendix A.2.6" );
+	report.expect ( !ciphers_curve_signed ( true, large, "sampl", large_r, large_s ), "and not for another message" );
+
+}
+
+void tests::curves_refuse_points_and_signatures_out_of_range ( check& report ) {
+
+	stock::curve on;
+	stock::curve_point point;
+	stock::curve_point twice;
+	stock::curve_point sum;
+	stock::modular_number x;
+	stock::modular_number y;
+	stock::modular_number other_x;
+	stock::modular_number other_y;
+	stock::modular_number nothing;
+	uint8_t bytes [ 65 ] = { 4 };
+
+	stock::curves_make ( stock::curve_kind::P256, on );
+	stock::curves_plain ( on, on.base, x, y );
+	on.field.write ( x, bytes + 1 );
+	on.field.write ( y, bytes + 33 );
+	report.expect ( stock::curves_read ( on, bytes, 65, point ), "the base point is on its curve" );
+	bytes [ 64 ] ^= 1;
+	report.expect ( !stock::curves_read ( on, bytes, 65, point ) && !stock::curves_read ( on, bytes, 64, point ), "a point beside the curve and one cut short are refused" );
+	stock::curves_double ( on, on.base, twice );
+	stock::curves_add ( on, on.base, on.base, sum );
+	stock::curves_plain ( on, twice, x, y );
+	stock::curves_plain ( on, sum, other_x, other_y );
+	report.expect ( on.field.same ( x, other_x ) && on.field.same ( y, other_y ), "a point added to itself is doubled" );
+	stock::curves_multiply ( on, on.base, on.order.value, sum );
+	report.expect ( !stock::curves_plain ( on, sum, x, y ), "as many times as the order it is nowhere" );
+	x = on.order.value;
+	y = nothing;
+	y.limbs [ 0 ] = 5;
+	report.expect ( !stock::curves_verify ( on, on.base, bytes, 32, x, y ) && !stock::curves_verify ( on, on.base, bytes, 32, y, x ) && !stock::curves_verify ( on, on.base, bytes, 32, nothing, y ) && !stock::curves_verify ( on, on.base, bytes, 32, y, nothing ), "signatures of zero or past the order are refused" );
+
+}
+
 void tests::ciphers_tests ( suite& into ) {
 
 	into.add ( "chacha20_matches_the_rfc_8439_vectors", chacha20_matches_the_rfc_8439_vectors );
@@ -245,5 +471,10 @@ void tests::ciphers_tests ( suite& into ) {
 	into.add ( "deriving_matches_the_rfc_5869_vectors", deriving_matches_the_rfc_5869_vectors );
 	into.add ( "curve25519_matches_the_rfc_7748_vectors", curve25519_matches_the_rfc_7748_vectors );
 	into.add ( "curve25519_refuses_points_of_low_order", curve25519_refuses_points_of_low_order );
+	into.add ( "aes_matches_the_fips_197_and_gcm_vectors", aes_matches_the_fips_197_and_gcm_vectors );
+	into.add ( "aes_counting_refuses_any_changed_bit", aes_counting_refuses_any_changed_bit );
+	into.add ( "modular_numbers_agree_with_small_sums", modular_numbers_agree_with_small_sums );
+	into.add ( "curves_match_the_rfc_6979_signatures", curves_match_the_rfc_6979_signatures );
+	into.add ( "curves_refuse_points_and_signatures_out_of_range", curves_refuse_points_and_signatures_out_of_range );
 
 }

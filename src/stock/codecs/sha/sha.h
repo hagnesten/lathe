@@ -4,6 +4,7 @@
 
 #define SHA1_SIZE 20
 #define SHA256_SIZE 32
+#define SHA384_SIZE 48
 #define SHA512_SIZE 64
 #define SHA1_ROUND_ONE 0x5A827999u
 #define SHA1_ROUND_TWO 0x6ED9EBA1u
@@ -18,6 +19,7 @@ namespace stock {
 
 		uint64_t rounds [ 80 ] = { };
 		uint64_t start [ 8 ] = { };
+		uint64_t start_384 [ 8 ] = { };
 
 	};
 
@@ -86,6 +88,8 @@ namespace stock {
 
 			if ( found < 8 )
 				made.start [ found ] = sha_root ( value, 2 );
+			else if ( found < 16 )
+				made.start_384 [ found - 8 ] = sha_root ( value, 2 );
 
 			found++;
 
@@ -161,6 +165,8 @@ namespace stock {
 	void sha1_of ( const void* data, int64_t size, uint8_t* out );
 
 	void sha256_of ( const void* data, int64_t size, uint8_t* out );
+
+	void sha384_of ( const void* data, int64_t size, uint8_t* out );
 
 	void sha512_of ( const void* data, int64_t size, uint8_t* out );
 
