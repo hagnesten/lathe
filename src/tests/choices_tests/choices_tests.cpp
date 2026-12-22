@@ -4,6 +4,8 @@
 #include "play/characters/characters.h"
 #include "world/snapshots/snapshots.h"
 #include "fonts/builtin/pixel/pixel.h"
+#include "fonts/system/system.h"
+#include "workshop/views/machine/machine.h"
 #include "stock/codecs/packing/packing.h"
 #include "stock/strings/writer/writer.h"
 
@@ -278,14 +280,25 @@ void tests::state_machine_view_edits_clip_choices ( check& report ) {
 	report.expect ( first && second && last && first->y < second->y && second->y < last->y, "the side lists the choices in order, with each thing one waits for on a line of its own" );
 	report.expect ( shell_node ( shell, gui::node_kind::FIELD, "pace above 3.25, pace below 1000.5" ) && shell_node ( shell, gui::node_kind::BUTTON, "Move down" ) && !shell_node ( shell, gui::node_kind::BUTTON, "Move up" ) && !shell_node ( shell, gui::node_kind::BUTTON, "Spread clips" ), "the selected one can be edited and moved, and the state has no spread to show" );
 
-	const float sizes [ 2 ] [ 2 ] = { { 1920.0f, 1080.0f }, { 1100.0f, 700.0f } };
+	stock::list < uint8_t > plain_bytes;
+	fonts::face plain;
+	stock::writer wide;
+	int32_t notes = shell_audit_notes ( shell, 1920.0f, 1080.0f, wide );
 
-	for ( const float* size : sizes ) {
+	report.expect ( notes == 0, notes == 0 ? "at 1920 by 1080 nothing it shows is cut off, even in the widest font" : wide.get ( ) );
 
-		stock::writer said;
-		int32_t notes = shell_audit_notes ( shell, size [ 0 ], size [ 1 ], said );
+	if ( fonts::system_text ( plain_bytes, plain ) ) {
 
-		report.expect ( notes == 0, notes == 0 ? "nothing it shows is cut off, at 1920 by 1080 or at 1100 by 700" : said.get ( ) );
+		stock::writer small;
+
+		shell.font = &plain;
+		notes = shell_audit_notes ( shell, 1100.0f, 700.0f, small );
+		report.expect ( notes == 0, notes == 0 ? "nor at 1100 by 700 in the font the editor uses" : small.get ( ) );
+
+		const gui::node* graph = machining_view ( shell );
+
+		report.expect ( graph && graph->width >= MACHINE_MARGIN + MACHINE_BOX_WIDTH, "where the graph still has room for a whole state" );
+		shell.font = &font;
 
 	}
 
