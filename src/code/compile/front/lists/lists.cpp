@@ -333,7 +333,10 @@ void code::lists_point ( translation& t, const init_place& at, int32_t type, con
 	int32_t address = initialize_address ( t, at );
 
 	lower_store ( t, lower_offset ( t, address, first.offset ), backing.address );
-	lower_store ( t, lower_offset ( t, address, last.offset ), pointers ? lower_offset ( t, backing.address, end ) : lower_constant ( t, ir_type::I64, count ) );
+
+	int32_t to = lower_offset ( t, address, last.offset );
+
+	lower_store ( t, to, pointers ? lower_offset ( t, backing.address, end ) : lower_constant ( t, ir_type::I64, count ) );
 
 }
 

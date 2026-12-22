@@ -174,8 +174,9 @@ int32_t code::expressions_rest_taken ( translation& t, int32_t list, const passe
 		int32_t counter = lower_offset ( t, list, floating ? REST_FLOATS : REST_INTEGERS );
 		int32_t used = lower_load ( t, ir_type::I32, counter );
 		int32_t from = lower_add ( t, ir_op::ADD, ir_type::I64, area, lower_add ( t, ir_op::EXTEND_U, ir_type::I64, used ) );
+		int32_t to = lower_offset ( t, slot, shape.places [ i ] );
 
-		lower_store ( t, lower_offset ( t, slot, shape.places [ i ] ), lower_load ( t, shape.words [ i ], from ) );
+		lower_store ( t, to, lower_load ( t, shape.words [ i ], from ) );
 		lower_store ( t, counter, lower_add ( t, ir_op::ADD, ir_type::I32, used, lower_constant ( t, ir_type::I32, floating ? REST_FLOAT_STEP : PASSING_WORD ) ) );
 
 	}

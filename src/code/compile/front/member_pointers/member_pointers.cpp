@@ -434,7 +434,9 @@ int32_t code::member_pointers_holds ( translation& t, const operand& from ) {
 	if ( member_pointers_calls ( t, from.type ) )
 		return lower_add ( t, ir_op::NE, ir_type::B, member_pointers_split ( t, from ).first, lower_constant ( t, ir_type::I64, 0 ) );
 
-	return lower_add ( t, ir_op::NE, ir_type::B, convert_materialize ( t, from ), convert_materialize ( t, member_pointers_null ( t, from.type ) ) );
+	int32_t held = convert_materialize ( t, from );
+
+	return lower_add ( t, ir_op::NE, ir_type::B, held, convert_materialize ( t, member_pointers_null ( t, from.type ) ) );
 
 }
 
@@ -562,7 +564,9 @@ code::operand code::member_pointers_compare ( translation& t, bool equal, const 
 
 	if ( member_pointers_ir ( t, type ) != ir_type::I128 ) {
 
-		value = lower_add ( t, ir_op::EQ, ir_type::B, convert_materialize ( t, left ), convert_materialize ( t, right ) );
+		int32_t held = convert_materialize ( t, left );
+
+		value = lower_add ( t, ir_op::EQ, ir_type::B, held, convert_materialize ( t, right ) );
 
 	} else {
 

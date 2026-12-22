@@ -191,7 +191,8 @@ int32_t code::fixed_calls_test_bit ( translation& t, int32_t words, int32_t inde
 		word = lower_add ( t, ir_op::EXTEND_S, ir_type::I64, word );
 
 	int32_t address = lower_add ( t, ir_op::ADD, ir_type::I64, words, lower_add ( t, ir_op::MUL, ir_type::I64, word, lower_constant ( t, ir_type::I64, bits / 8 ) ) );
-	int32_t moved = lower_add ( t, ir_op::SHR_U, width, lower_load ( t, width, address ), lower_add ( t, ir_op::AND, width, index, lower_constant ( t, width, bits - 1 ) ) );
+	int32_t held = lower_load ( t, width, address );
+	int32_t moved = lower_add ( t, ir_op::SHR_U, width, held, lower_add ( t, ir_op::AND, width, index, lower_constant ( t, width, bits - 1 ) ) );
 
 	return fixed_calls_fit ( t, lower_add ( t, ir_op::AND, width, moved, lower_constant ( t, width, 1 ) ), width, ir_type::I8 );
 
@@ -259,7 +260,8 @@ int32_t code::fixed_calls_carry ( translation& t, ir_op op, int32_t carried, int
 	int32_t first = lower_add ( t, op, width, left, right );
 	int32_t whole = lower_add ( t, op, width, first, before );
 	ir_op past = op == ir_op::ADD ? ir_op::LT_U : ir_op::GT_U;
-	int32_t over = lower_add ( t, ir_op::OR, ir_type::B, lower_add ( t, past, ir_type::B, first, left ), lower_add ( t, past, ir_type::B, whole, first ) );
+	int32_t early = lower_add ( t, past, ir_type::B, first, left );
+	int32_t over = lower_add ( t, ir_op::OR, ir_type::B, early, lower_add ( t, past, ir_type::B, whole, first ) );
 
 	lower_store ( t, out, whole );
 
