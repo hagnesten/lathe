@@ -20,6 +20,10 @@ namespace models {
 
 	void fixture_lamp_reach ( model_lamp& lamp, float power, float range );
 
+	float fixture_lamp_power ( const model_lamp& lamp );
+
+	float fixture_fade ( float part );
+
 	void fixture_lamp_settle ( model_lamp& lamp );
 
 	void fixture_camera_settle ( model_camera& camera );

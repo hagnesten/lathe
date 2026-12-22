@@ -499,6 +499,7 @@ SOURCES = \
 	src/models/fitting/fitting.cpp \
 	src/models/fixtures/fixtures.cpp \
 	src/models/flesh/flesh.cpp \
+	src/models/glb/glb.cpp \
 	src/models/gltf/gltf.cpp \
 	src/models/loading/loading.cpp \
 	src/models/materials/materials.cpp \
@@ -1142,6 +1143,7 @@ SOURCES = \
 	src/tests/gestures_tests/gestures_tests.cpp \
 	src/tests/gif_tests/gif_tests.cpp \
 	src/tests/glass_tests/glass_tests.cpp \
+	src/tests/glb_tests/glb_tests.cpp \
 	src/tests/glean_tests/glean_tests.cpp \
 	src/tests/global_tests/global_tests.cpp \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.cpp \
@@ -1475,6 +1477,7 @@ SOURCES = \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
 	src/workshop/equipping/equipping.cpp \
+	src/workshop/exporting/exporting.cpp \
 	src/workshop/faces/faces.cpp \
 	src/workshop/figures/figures.cpp \
 	src/workshop/filling/filling.cpp \
@@ -2145,6 +2148,7 @@ HEADERS = \
 	src/models/fitting/fitting.h \
 	src/models/fixtures/fixtures.h \
 	src/models/flesh/flesh.h \
+	src/models/glb/glb.h \
 	src/models/gltf/gltf.h \
 	src/models/loading/loading.h \
 	src/models/materials/materials.h \
@@ -2809,6 +2813,7 @@ HEADERS = \
 	src/tests/gestures_tests/gestures_tests.h \
 	src/tests/gif_tests/gif_tests.h \
 	src/tests/glass_tests/glass_tests.h \
+	src/tests/glb_tests/glb_tests.h \
 	src/tests/glean_tests/glean_tests.h \
 	src/tests/global_tests/global_tests.h \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.h \
@@ -3144,6 +3149,7 @@ HEADERS = \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
 	src/workshop/equipping/equipping.h \
+	src/workshop/exporting/exporting.h \
 	src/workshop/faces/faces.h \
 	src/workshop/figures/figures.h \
 	src/workshop/filling/filling.h \

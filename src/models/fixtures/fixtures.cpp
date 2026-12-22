@@ -23,12 +23,23 @@ bool models::fixture_place ( const model& made, int32_t node, stock::vector3 ahe
 void models::fixture_lamp_reach ( model_lamp& lamp, float power, float range ) {
 
 	float reach = FIXTURE_REACH * stock::sqrt ( stock::max ( power, 0.0f ) );
-	float part = 1.0f / FIXTURE_REACH;
-	float window = 1.0f - part * part * part * part;
-	float fade = window * window / ( 1.0f + 8.0f * part * part );
 
 	lamp.range = stock::clamp ( range > 0.0f ? stock::min ( range, reach ) : reach, FIXTURE_RANGE_LEAST, FIXTURE_RANGE_MOST );
-	lamp.strength = power * FIXTURE_REACH * FIXTURE_REACH / ( lamp.range * lamp.range * fade );
+	lamp.strength = power * FIXTURE_REACH * FIXTURE_REACH / ( lamp.range * lamp.range * fixture_fade ( 1.0f / FIXTURE_REACH ) );
+
+}
+
+float models::fixture_lamp_power ( const model_lamp& lamp ) {
+
+	return lamp.strength * lamp.range * lamp.range * fixture_fade ( 1.0f / FIXTURE_REACH ) / ( FIXTURE_REACH * FIXTURE_REACH );
+
+}
+
+float models::fixture_fade ( float part ) {
+
+	float window = 1.0f - part * part * part * part;
+
+	return window * window / ( 1.0f + 8.0f * part * part );
 
 }
 

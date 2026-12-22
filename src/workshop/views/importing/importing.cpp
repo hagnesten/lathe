@@ -97,6 +97,9 @@ void workshop::views_importing_head ( shell& made ) {
 	gui::keep_start ( ui, named );
 	ui.nodes [ named ].want_height = made.look.control_height;
 
+	if ( content::kinds_of ( tuning.path ) == content::asset_kind::MODEL && shell_icon_tool ( made, "Export as glTF, beside this file", "model_export", gui::glyph::SAVE, gui::tone::NONE ) )
+		shell_act ( made, stock::writer ( ).add ( "model_export path=" ).add ( actions_quoted ( querying_relative ( browsing_root ( *made.at->game ), tuning.path ) ) ).take ( ).get ( ) );
+
 	if ( shell_icon_tool ( made, "Back to the selection", "", gui::glyph::CLOSE, gui::tone::NONE ) )
 		tuning.path = stock::text ( );
 

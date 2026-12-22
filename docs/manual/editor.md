@@ -237,6 +237,7 @@ A name in code counts when it is in quotes, as a path or as the name of a sound 
 
 | Action | Does |
 | --- | --- |
+| `model_export path=... to=... replace=...` | Writes a model of the game as a `.glb` or `.gltf` file ([play.md](play.md#models-from-files)) |
 | `content_uses file=...` | Lists the files a file names, one path per line |
 | `content_users file=...` | Lists the files that name a file |
 | `content_unused` | Lists the unused files with their sizes in bytes |

@@ -19,6 +19,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
 #include "workshop/tuning/tuning.h"
+#include "workshop/exporting/exporting.h"
 #include "workshop/linking/linking.h"
 #include "workshop/committing/committing.h"
 #include "workshop/history/history.h"
@@ -915,6 +916,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	imports_register ( registry );
 	tuning_register ( registry );
 	linking_register ( registry );
+	exporting_register ( registry );
 	committing_register ( registry );
 	history_register ( registry );
 	configuring_register ( registry );

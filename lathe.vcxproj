@@ -493,6 +493,7 @@
     <ClCompile Include="src\models\fitting\fitting.cpp" />
     <ClCompile Include="src\models\fixtures\fixtures.cpp" />
     <ClCompile Include="src\models\flesh\flesh.cpp" />
+    <ClCompile Include="src\models\glb\glb.cpp" />
     <ClCompile Include="src\models\gltf\gltf.cpp" />
     <ClCompile Include="src\models\loading\loading.cpp" />
     <ClCompile Include="src\models\materials\materials.cpp" />
@@ -1110,6 +1111,7 @@
     <ClCompile Include="src\tests\gestures_tests\gestures_tests.cpp" />
     <ClCompile Include="src\tests\gif_tests\gif_tests.cpp" />
     <ClCompile Include="src\tests\glass_tests\glass_tests.cpp" />
+    <ClCompile Include="src\tests\glb_tests\glb_tests.cpp" />
     <ClCompile Include="src\tests\glean_tests\glean_tests.cpp" />
     <ClCompile Include="src\tests\global_tests\global_tests.cpp" />
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp" />
@@ -1443,6 +1445,7 @@
     <ClCompile Include="src\workshop\editors\editors.cpp" />
     <ClCompile Include="src\workshop\emblem\emblem.cpp" />
     <ClCompile Include="src\workshop\equipping\equipping.cpp" />
+    <ClCompile Include="src\workshop\exporting\exporting.cpp" />
     <ClCompile Include="src\workshop\faces\faces.cpp" />
     <ClCompile Include="src\workshop\figures\figures.cpp" />
     <ClCompile Include="src\workshop\filling\filling.cpp" />
@@ -2113,6 +2116,7 @@
     <ClInclude Include="src\models\fitting\fitting.h" />
     <ClInclude Include="src\models\fixtures\fixtures.h" />
     <ClInclude Include="src\models\flesh\flesh.h" />
+    <ClInclude Include="src\models\glb\glb.h" />
     <ClInclude Include="src\models\gltf\gltf.h" />
     <ClInclude Include="src\models\loading\loading.h" />
     <ClInclude Include="src\models\materials\materials.h" />
@@ -2764,6 +2768,7 @@
     <ClInclude Include="src\tests\gestures_tests\gestures_tests.h" />
     <ClInclude Include="src\tests\gif_tests\gif_tests.h" />
     <ClInclude Include="src\tests\glass_tests\glass_tests.h" />
+    <ClInclude Include="src\tests\glb_tests\glb_tests.h" />
     <ClInclude Include="src\tests\glean_tests\glean_tests.h" />
     <ClInclude Include="src\tests\global_tests\global_tests.h" />
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h" />
@@ -3099,6 +3104,7 @@
     <ClInclude Include="src\workshop\editors\editors.h" />
     <ClInclude Include="src\workshop\emblem\emblem.h" />
     <ClInclude Include="src\workshop\equipping\equipping.h" />
+    <ClInclude Include="src\workshop\exporting\exporting.h" />
     <ClInclude Include="src\workshop\faces\faces.h" />
     <ClInclude Include="src\workshop\figures\figures.h" />
     <ClInclude Include="src\workshop\filling\filling.h" />

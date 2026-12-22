@@ -1603,6 +1603,9 @@
     <Filter Include="src\models\flesh">
       <UniqueIdentifier>{8B119DB4-EE01-3677-00DC-37DA5F1AA511}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\glb">
+      <UniqueIdentifier>{4EF9A548-2479-B0B1-D96A-75C4C0066DED}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\gltf">
       <UniqueIdentifier>{1BD5D5DE-0F6A-677C-897F-4A26F28D5DB2}</UniqueIdentifier>
     </Filter>
@@ -3787,6 +3790,9 @@
     <Filter Include="src\tests\glass_tests">
       <UniqueIdentifier>{59342C2F-7E58-A428-E8EC-4BD42AB528B6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\glb_tests">
+      <UniqueIdentifier>{D5258B31-857B-F29B-4E3F-E3682FDD297C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\glean_tests">
       <UniqueIdentifier>{5B284F1B-EAAB-D312-F2EC-B5CB94E000C1}</UniqueIdentifier>
     </Filter>
@@ -4806,6 +4812,9 @@
     </Filter>
     <Filter Include="src\workshop\equipping">
       <UniqueIdentifier>{ACB73E2A-79F5-640D-0965-3FB50DC385B5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\exporting">
+      <UniqueIdentifier>{A26455D2-F806-1C8C-F2E2-997A8C4B3143}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\faces">
       <UniqueIdentifier>{30BA4ACF-CEB9-C21E-FADF-AA8E8EB99A19}</UniqueIdentifier>
@@ -6846,6 +6855,9 @@
     <ClCompile Include="src\models\flesh\flesh.cpp">
       <Filter>src\models\flesh</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\glb\glb.cpp">
+      <Filter>src\models\glb</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\gltf\gltf.cpp">
       <Filter>src\models\gltf</Filter>
     </ClCompile>
@@ -8697,6 +8709,9 @@
     <ClCompile Include="src\tests\glass_tests\glass_tests.cpp">
       <Filter>src\tests\glass_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\glb_tests\glb_tests.cpp">
+      <Filter>src\tests\glb_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\glean_tests\glean_tests.cpp">
       <Filter>src\tests\glean_tests</Filter>
     </ClCompile>
@@ -9695,6 +9710,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\equipping\equipping.cpp">
       <Filter>src\workshop\equipping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\exporting\exporting.cpp">
+      <Filter>src\workshop\exporting</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\faces\faces.cpp">
       <Filter>src\workshop\faces</Filter>
@@ -11702,6 +11720,9 @@
     <ClInclude Include="src\models\flesh\flesh.h">
       <Filter>src\models\flesh</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\glb\glb.h">
+      <Filter>src\models\glb</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\gltf\gltf.h">
       <Filter>src\models\gltf</Filter>
     </ClInclude>
@@ -13655,6 +13676,9 @@
     <ClInclude Include="src\tests\glass_tests\glass_tests.h">
       <Filter>src\tests\glass_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\glb_tests\glb_tests.h">
+      <Filter>src\tests\glb_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\glean_tests\glean_tests.h">
       <Filter>src\tests\glean_tests</Filter>
     </ClInclude>
@@ -14659,6 +14683,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\equipping\equipping.h">
       <Filter>src\workshop\equipping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\exporting\exporting.h">
+      <Filter>src\workshop\exporting</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\faces\faces.h">
       <Filter>src\workshop\faces</Filter>
