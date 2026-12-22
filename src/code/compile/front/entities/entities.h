@@ -368,6 +368,7 @@ namespace code {
 		int32_t marks_first = -1;
 		token_span needs;
 		token_span needs_after;
+		int32_t parameters_first = -1;
 		int32_t name = -1;
 		int32_t scope = -1;
 		stock::list < template_parameter > parameters;

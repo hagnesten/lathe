@@ -18,7 +18,7 @@ namespace code {
 
 	bool concepts_one ( translation& t, int32_t end );
 
-	bool concepts_check ( translation& t, int32_t first, int32_t end, int32_t bindings );
+	bool concepts_check ( translation& t, const token_span& needs, int32_t bindings, int32_t parameters_first );
 
 	bool concepts_template_holds ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place );
 

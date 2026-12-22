@@ -1,6 +1,7 @@
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/constants/constants.h"
 #include "code/compile/front/constraints/constraints.h"
+#include "code/compile/front/expressions/packs/packs.h"
 #include "code/compile/front/expressions/type_of/type_of.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -201,7 +202,7 @@ bool code::concepts_one ( translation& t, int32_t end ) {
 	int32_t failures = t.quiet_failures;
 	bool holds = false;
 
-	if ( read_mark ( t, "(" ) && read_close_of ( t, start ) + 1 == end ) {
+	if ( read_mark ( t, "(" ) && read_close_of ( t, start ) + 1 == end && expressions_fold_dots ( t, start, end - 1 ) < 0 ) {
 
 		if ( read_enter ( t ) ) {
 
@@ -233,7 +234,7 @@ bool code::concepts_one ( translation& t, int32_t end ) {
 
 }
 
-bool code::concepts_check ( translation& t, int32_t first, int32_t end, int32_t bindings ) {
+bool code::concepts_check ( translation& t, const token_span& needs, int32_t bindings, int32_t parameters_first ) {
 
 	replay_state before;
 
@@ -245,14 +246,25 @@ bool code::concepts_check ( translation& t, int32_t first, int32_t end, int32_t 
 
 	}
 
+	int32_t failures = t.quiet_failures;
+
 	templates_save ( t, before );
+
 	t.current = bindings;
-	t.at = first;
 	t.discard = true;
 	t.pattern = false;
 	t.in_angle = false;
+	t.quiet++;
 
-	bool holds = concepts_any ( t, end );
+	if ( parameters_first >= 0 )
+		t.current = declarations_parameter_scope ( t, parameters_first );
+
+	t.quiet--;
+	t.at = needs.first;
+
+	bool holds = t.quiet_failures == failures && concepts_any ( t, needs.end );
+
+	t.quiet_failures = failures;
 
 	templates_restore ( t, before );
 	read_leave ( t );
@@ -268,14 +280,15 @@ bool code::concepts_satisfied ( translation& t, int32_t concept_index, const tem
 
 	int32_t bindings = templates_bind ( t, concept_index, arguments, count );
 
-	return concepts_check ( t, t.templates [ concept_index ].first, t.templates [ concept_index ].end, bindings );
+	return concepts_check ( t, { t.templates [ concept_index ].first, t.templates [ concept_index ].end }, bindings, -1 );
 
 }
 
 bool code::concepts_template_holds ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
 
 	const stock::list < template_parameter > parameters = t.templates [ template_index ].parameters;
-	const token_span needs [ 2 ] = { t.templates [ template_index ].needs, t.templates [ template_index ].needs_after };
+	const token_span needs = t.templates [ template_index ].needs;
+	const token_span after = t.templates [ template_index ].needs_after;
 
 	for ( int32_t i = 0; i < parameters.count ( ) && i < count; i++ ) {
 
@@ -325,11 +338,10 @@ bool code::concepts_template_holds ( translation& t, int32_t template_index, con
 
 	}
 
-	for ( const token_span& one : needs )
-		if ( one.first >= 0 && !concepts_check ( t, one.first, one.end, templates_bind ( t, template_index, arguments, count ) ) )
-			return false;
+	if ( needs.first >= 0 && !concepts_check ( t, needs, templates_bind ( t, template_index, arguments, count ), -1 ) )
+		return false;
 
-	return true;
+	return after.first < 0 || concepts_check ( t, after, templates_bind ( t, template_index, arguments, count ), t.templates [ template_index ].parameters_first );
 
 }
 
@@ -356,7 +368,7 @@ bool code::concepts_function_holds ( translation& t, int32_t function_index ) {
 
 	const token_span needs = t.functions [ function_index ].needs;
 
-	return needs.first < 0 || concepts_check ( t, needs.first, needs.end, t.functions [ function_index ].context );
+	return needs.first < 0 || concepts_check ( t, needs, t.functions [ function_index ].context, t.functions [ function_index ].parameters_first );
 
 }
 

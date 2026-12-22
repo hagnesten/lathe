@@ -3,7 +3,7 @@
 #include "code/compile/front/possible/possible.h"
 #include "code/compile/front/unit/unit.h"
 
-#define TRAITS_COUNT 56
+#define TRAITS_COUNT 58
 
 namespace code {
 
@@ -14,6 +14,8 @@ namespace code {
 		DESTRUCTIBLE,
 		CONVERTIBLE,
 		BASE_OF,
+		ADDRESS_BASE_OF,
+		LAYOUT,
 		SAME,
 		ENUM,
 		SCOPED_ENUM,
@@ -92,7 +94,11 @@ namespace code {
 
 	bool traits_category ( const translation& t, trait_kind kind, int32_t type );
 
+	void traits_fields ( const translation& t, int32_t record_index, stock::list < int32_t >& out );
+
 	int32_t traits_field_holders ( const translation& t, int32_t record_index );
+
+	bool traits_same_layout ( translation& t, int32_t a, int32_t b );
 
 	bool traits_standard_layout ( translation& t, int32_t type );
 

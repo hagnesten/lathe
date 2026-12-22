@@ -1,4 +1,5 @@
 #include "code/compile/front/aggregates/aggregates.h"
+#include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/expressions/packs/packs.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
@@ -222,9 +223,7 @@ bool code::aggregates_takes ( translation& t, int32_t type, const operand& value
 	if ( one.kind != type_kind::RECORD || initialize_constructors ( t, type ) >= 0 || convert_same_unqualified ( t, value.type, type ) || convert_base_offset ( t, value.type, type, false, offset ) )
 		return true;
 
-	const type_entry given = types_at ( t.types, types_unqualified ( t.types, value.type ) );
-
-	return given.kind == type_kind::RECORD && convert_find_conversion ( t, given.entity, type, false ) >= 0;
+	return conversions_find ( t, value, type, conversion_result::VALUE, false ) >= 0;
 
 }
 

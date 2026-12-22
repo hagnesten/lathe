@@ -6,6 +6,8 @@ namespace code {
 
 	bool expressions_fold_operator ( const translation& t, int32_t at );
 
+	int32_t expressions_fold_dots ( const translation& t, int32_t open, int32_t close );
+
 	operand expressions_fold_operand ( translation& t, int32_t first, int32_t end, const pack_expansion& packs, int32_t index );
 
 	operand expressions_fold ( translation& t, int32_t open, int32_t dots, int32_t close );

@@ -54,6 +54,24 @@ void code::templates_restore ( translation& t, replay_state& from ) {
 	t.previewing = from.previewing;
 
 }
+void code::templates_skip_arguments ( translation& t ) {
+
+	int32_t inner = 0;
+
+	do {
+
+		inner = 0;
+		t.at = read_element_end ( t, t.at + 1, true, inner );
+
+	} while ( read_mark ( t, "," ) );
+
+	if ( inner == 0 )
+		templates_close ( t );
+	else
+		t.at++;
+
+}
+
 bool code::templates_close ( translation& t ) {
 
 	if ( read_mark ( t, ">>" ) ) {

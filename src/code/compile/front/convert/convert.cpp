@@ -1,6 +1,7 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/concepts/concepts.h"
+#include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/deduction/deduction.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/expressions/primary/primary.h"
@@ -497,13 +498,13 @@ bool code::convert_condition ( translation& t, const operand& given, int32_t pla
 	value = -1;
 	known = -1;
 
-	if ( kind == type_kind::RECORD && t.user_conversions == 0 && types_at ( t.types, types_unqualified ( t.types, from.type ) ).entity >= 0 ) {
+	if ( kind == type_kind::RECORD && t.user_conversions == 0 ) {
 
-		int32_t chosen = convert_find_conversion ( t, types_at ( t.types, types_unqualified ( t.types, from.type ) ).entity, types_builtin ( type_kind::BOOL ), true );
+		int32_t chosen = conversions_find ( t, given, types_builtin ( type_kind::BOOL ), conversion_result::VALUE, true );
 
 		if ( chosen >= 0 ) {
 
-			operand result = convert_call_conversion ( t, given, chosen, place );
+			operand result = conversions_call ( t, given, chosen, place );
 
 			if ( result.kind == operand_kind::NONE && result.type == 0 )
 				return false;
@@ -833,13 +834,13 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 	}
 
-	if ( from_kind == type_kind::RECORD && t.user_conversions == 0 && types_at ( t.types, source ).entity >= 0 ) {
+	if ( from_kind == type_kind::RECORD && t.user_conversions == 0 ) {
 
-		int32_t chosen = convert_find_conversion ( t, types_at ( t.types, source ).entity, to, cast );
+		int32_t chosen = conversions_find ( t, given, to, conversion_result::VALUE, cast );
 
 		if ( chosen >= 0 ) {
 
-			operand result = convert_call_conversion ( t, given, chosen, place );
+			operand result = conversions_call ( t, given, chosen, place );
 
 			if ( result.kind == operand_kind::NONE && result.type == 0 )
 				return operand ( );
@@ -865,91 +866,6 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 	read_problem ( t, place, message );
 
 	return operand ( );
-
-}
-
-int32_t code::convert_find_conversion ( translation& t, int32_t record_index, int32_t to, bool allow_explicit ) {
-
-	int32_t target = types_unqualified ( t.types, types_referred ( t.types, to ) );
-	int32_t best = -1;
-	int32_t best_rank = CONVERT_NONE;
-	instances_finish ( t, t.records [ record_index ].type );
-
-	convert_find_in ( t, record_index, target, allow_explicit, best, best_rank, 0 );
-
-	return best;
-
-}
-
-void code::convert_find_in ( translation& t, int32_t record_index, int32_t target, bool allow_explicit, int32_t& best, int32_t& best_rank, int32_t depth ) {
-
-	if ( depth > CONVERT_MOST_BASE_DEPTH )
-		return;
-
-	if ( t.records [ record_index ].is_lambda )
-		closures_pointer ( t, record_index, target );
-
-	stock::list < int32_t > candidates = t.records [ record_index ].conversions;
-	const stock::list < int32_t > templates = t.records [ record_index ].conversion_templates;
-
-	for ( int32_t one : templates ) {
-
-		int32_t failures = t.quiet_failures;
-
-		t.quiet++;
-
-		int32_t made = deduction_conversion ( t, one, target );
-
-		t.quiet--;
-
-		if ( made >= 0 && t.quiet_failures == failures )
-			candidates.push ( made );
-
-		t.quiet_failures = failures;
-
-	}
-
-	for ( int32_t one : candidates ) {
-
-		if ( ( ( t.functions [ one ].flags & FUNCTION_EXPLICIT ) && !allow_explicit ) || !concepts_function_holds ( t, one ) )
-			continue;
-
-		operand made;
-
-		made.kind = operand_kind::VALUE;
-		made.type = types_unqualified ( t.types, types_referred ( t.types, types_at ( t.types, t.functions [ one ].type ).base ) );
-
-		int32_t rank = made.type == target ? CONVERT_EXACT : convert_standard_rank ( t, made, target );
-
-		if ( rank == CONVERT_NONE )
-			continue;
-
-		if ( best < 0 || rank < best_rank ) {
-
-			best = one;
-			best_rank = rank;
-
-		}
-
-	}
-
-	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ )
-		convert_find_in ( t, t.records [ record_index ].bases [ i ], target, allow_explicit, best, best_rank, depth + 1 );
-
-}
-
-code::operand code::convert_call_conversion ( translation& t, const operand& given, int32_t function_index, int32_t place ) {
-
-	operand object = convert_address ( t, given );
-	stock::list < operand > none;
-
-	if ( object.kind == operand_kind::NONE && object.type == 0 )
-		return operand ( );
-
-	if ( t.functions [ function_index ].made == function_made::CLOSURE_POINTER )
-		return calls_pointer ( t, t.functions [ function_index ].target );
-
-	return calls_function ( t, function_index, object.value, types_unqualified ( t.types, given.type ), none, place );
 
 }
 
@@ -1096,7 +1012,7 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 	const type_entry source_entry = types_at ( t.types, source );
 
 	if ( source_entry.kind == type_kind::ARRAY )
-		source = types_pointer ( t.types, source_entry.base );
+		source = types_pointer ( t.types, types_at ( t.types, given.type ).base );
 	else if ( source_entry.kind == type_kind::FUNCTION )
 		source = types_pointer ( t.types, source );
 

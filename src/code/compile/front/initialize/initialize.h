@@ -54,7 +54,7 @@ namespace code {
 
 	bool initialize_reference_fits ( translation& t, int32_t type, const operand& value, int32_t place );
 
-	int32_t initialize_reference ( translation& t, int32_t type, const operand& value, bool keeps, int32_t place );
+	int32_t initialize_reference ( translation& t, int32_t type, const operand& given, bool keeps, int32_t place );
 
 	bool initialize_global ( translation& t, int32_t symbol, int32_t type, int32_t place );
 
@@ -84,6 +84,8 @@ namespace code {
 
 	void initialize_inherited ( translation& t, const init_place& at, int32_t record_index, int32_t constructor, stock::list < operand >& arguments, int32_t place );
 
+	bool initialize_copies ( translation& t, int32_t constructor );
+
 	operand initialize_as_class ( translation& t, int32_t type, const operand& value, bool allow_explicit, int32_t place );
 
 	bool initialize_construct ( translation& t, int32_t address, int32_t type, stock::list < operand >& arguments, bool copying, int32_t place );
@@ -101,6 +103,8 @@ namespace code {
 	void initialize_bases ( translation& t, const init_place& at, int32_t record_index, int32_t place );
 
 	bool initialize_assign_nontrivial ( translation& t, int32_t type );
+
+	void initialize_assign_members ( translation& t, const operand& target, const operand& source, int32_t record_index, int32_t place );
 
 	void initialize_assign ( translation& t, const operand& to, const operand& from, int32_t type, int32_t place );
 

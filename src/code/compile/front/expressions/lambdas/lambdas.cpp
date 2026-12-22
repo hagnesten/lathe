@@ -259,6 +259,7 @@ void code::lambdas_template ( translation& t, int32_t record_index, const stock:
 	lambdas_check ( t, record_index, capture_default, named );
 	entry.name = named.name;
 	entry.needs_after = named.needs;
+	entry.parameters_first = named.parameters_first;
 	entry.end = t.at;
 	entry.has_body = true;
 	entry.object_flags = named.object_flags;

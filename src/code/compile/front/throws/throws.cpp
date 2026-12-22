@@ -16,9 +16,6 @@ bool code::throws_function ( translation& t, int32_t function_index ) {
 		return ( one.flags & ( FUNCTION_DESTRUCTOR | FUNCTION_DEFAULTED ) ) == 0;
 
 	replay_state before;
-	declarator named;
-	stock::list < int32_t > types;
-	bool variadic = false;
 	operand value;
 	int32_t failures = t.quiet_failures;
 
@@ -29,9 +26,7 @@ bool code::throws_function ( translation& t, int32_t function_index ) {
 	t.discard = true;
 	t.in_angle = false;
 	t.quiet++;
-	t.at = one.parameters_first;
-	declarations_parameters ( t, named, types, variadic );
-	t.current = declarations_show_parameters ( t, named, types );
+	t.current = declarations_parameter_scope ( t, one.parameters_first );
 	t.at = one.noexcept_first + 1;
 
 	bool holds = expressions_constant ( t, value ) && t.quiet_failures == failures && value.number != 0;

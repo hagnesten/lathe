@@ -152,6 +152,28 @@ void tests::constraints_check_what_auto_stands_for ( check& report ) {
 
 }
 
+void tests::constraints_name_the_parameters ( check& report ) {
+
+	language_runs ( R"(
+		template < class t > concept any = true; template < class t > concept small = sizeof ( t ) < 4;
+		struct less {
+			template < class a, class b > auto operator ( ) ( const a& l, const b& r ) const requires requires { { l < r } -> any; } { return l < r; }
+			template < class a > static int size ( const a& v ) requires ( sizeof ( v ) == 1 ) { return 1; }
+			template < class a > static int size ( const a& v ) requires ( sizeof ( v ) == 8 ) { return 8; }
+		};
+		struct odd { };
+		template < class a, class b > constexpr bool ordered = requires ( a x, b y ) { less { } ( x, y ); };
+		template < class... t > concept all = ( small < t > && ... );
+		template < class... t > requires ( small < t > && ... ) int kind ( t... ) { return 1; } template < class... t > int kind ( t... ) { return 2; }
+		int failed ( ) {
+			static_assert ( ordered < int, double > && !ordered < int, odd > && all < char, short > && !all < char, int > );
+			auto twice = [ ] ( auto v ) requires requires { v + v; } { return v + v; };
+			return less { } ( 1, 2.5 ) && less::size ( 'a' ) == 1 && less::size ( 2.0 ) == 8 && twice ( 4 ) == 8 && kind ( 'a', 'b' ) == 1 && kind ( 'a', 1 ) == 2 ? 0 : 1;
+		}
+	)", "[temp.constr.decl] a requires clause after the declarator sees the parameters, and a fold in it is one condition", report );
+
+}
+
 void tests::constraints_refuse_what_they_exclude ( check& report ) {
 
 	conform_refused ( "template < class t > concept small = sizeof ( t ) <= 4;\ntemplate < small t > struct box { };\nbox < double > x;\n", "the arguments of box do not meet its constraints", 3, 1, report );
@@ -168,6 +190,7 @@ void tests::constraint_tests ( suite& into ) {
 	into.add ( "constraints_drop_types_that_cannot_be_formed", constraints_drop_types_that_cannot_be_formed );
 	into.add ( "functions_with_auto_parameters_are_templates", functions_with_auto_parameters_are_templates );
 	into.add ( "constraints_check_what_auto_stands_for", constraints_check_what_auto_stands_for );
+	into.add ( "constraints_name_the_parameters", constraints_name_the_parameters );
 	into.add ( "constraints_refuse_what_they_exclude", constraints_refuse_what_they_exclude );
 
 }

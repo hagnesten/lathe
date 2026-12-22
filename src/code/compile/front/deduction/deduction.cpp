@@ -840,6 +840,9 @@ bool code::deduction_bind ( translation& t, int32_t template_index, const templa
 
 		const type_entry function_type = types_at ( t.types, type );
 
+		if ( count > function_type.count && pack_position < 0 && !function_type.variadic )
+			return false;
+
 		for ( int32_t i = 0; i < function_type.count && i < count; i++ ) {
 
 			if ( i == pack_position )

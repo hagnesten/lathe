@@ -1,5 +1,6 @@
 #include "code/compile/front/constraints/constraints.h"
 #include "code/compile/front/concepts/concepts.h"
+#include "code/compile/front/expressions/packs/packs.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -138,7 +139,7 @@ void code::constraints_read_one ( translation& t, int32_t end, constraint_form& 
 	int32_t start = t.at;
 	int32_t stop = constraints_atom_end ( t, end );
 
-	if ( read_mark ( t, "(" ) && read_close_of ( t, start ) + 1 == stop && read_enter ( t ) ) {
+	if ( read_mark ( t, "(" ) && read_close_of ( t, start ) + 1 == stop && expressions_fold_dots ( t, start, stop - 1 ) < 0 && read_enter ( t ) ) {
 
 		t.at++;
 		constraints_read ( t, stop - 1, out );

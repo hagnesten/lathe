@@ -1,0 +1,150 @@
+#include "code/compile/front/conversions/conversions.h"
+#include "code/compile/front/calls/calls.h"
+#include "code/compile/front/closures/closures.h"
+#include "code/compile/front/concepts/concepts.h"
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/deduction/deduction.h"
+#include "code/compile/front/instances/instances.h"
+
+int32_t code::conversions_rank ( translation& t, const conversion_search& search, int32_t function_index ) {
+
+	int32_t type = types_at ( t.types, t.functions [ function_index ].type ).base;
+	bool lvalue = types_kind ( t.types, type ) == type_kind::REFERENCE;
+	int64_t offset = 0;
+	operand made;
+
+	made.kind = operand_kind::VALUE;
+	made.type = types_referred ( t.types, type );
+
+	if ( search.wanted != conversion_result::VALUE && lvalue != ( search.wanted == conversion_result::LVALUE ) )
+		return CONVERT_NONE;
+
+	if ( search.wanted != conversion_result::VALUE && ( types_qualifiers ( t.types, made.type ) & ~types_qualifiers ( t.types, search.target ) ) )
+		return CONVERT_NONE;
+
+	if ( convert_same_unqualified ( t, made.type, search.target ) )
+		return CONVERT_EXACT;
+
+	if ( convert_base_offset ( t, made.type, search.target, false, offset ) )
+		return CONVERT_STANDARD;
+
+	return search.wanted == conversion_result::VALUE ? convert_standard_rank ( t, made, search.target ) : CONVERT_NONE;
+
+}
+
+void code::conversions_consider ( translation& t, const operand& given, int32_t record_index, conversion_search& search ) {
+
+	int32_t plain = types_unqualified ( t.types, search.target );
+
+	if ( t.records [ record_index ].is_lambda )
+		closures_pointer ( t, record_index, plain );
+
+	stock::list < int32_t > candidates = t.records [ record_index ].conversions;
+	const stock::list < int32_t > templates = t.records [ record_index ].conversion_templates;
+	const stock::list < int32_t > bases = t.records [ record_index ].bases;
+
+	for ( int32_t one : templates ) {
+
+		int32_t failures = t.quiet_failures;
+
+		t.quiet++;
+
+		int32_t made = deduction_conversion ( t, one, plain );
+
+		t.quiet--;
+
+		if ( made >= 0 && t.quiet_failures == failures )
+			candidates.push ( made );
+
+		t.quiet_failures = failures;
+
+	}
+
+	for ( int32_t one : candidates ) {
+
+		if ( ( ( t.functions [ one ].flags & FUNCTION_EXPLICIT ) && !search.allow_explicit ) || !concepts_function_holds ( t, one ) )
+			continue;
+
+		argument_fit object = overloads_object_fit ( t, given, one );
+		int32_t rank = conversions_rank ( t, search, one );
+
+		if ( object.rank == CONVERT_NONE || rank == CONVERT_NONE )
+			continue;
+
+		int32_t order = search.best < 0 ? 1 : overloads_compare_fits ( t, object, search.object );
+
+		if ( order > 0 || ( order == 0 && rank < search.rank ) ) {
+
+			search.best = one;
+			search.object = object;
+			search.rank = rank;
+
+		}
+
+	}
+
+	for ( int32_t base : bases )
+		conversions_consider ( t, given, base, search );
+
+}
+
+int32_t code::conversions_find ( translation& t, const operand& given, int32_t type, conversion_result wanted, bool allow_explicit ) {
+
+	const type_entry source = types_at ( t.types, types_unqualified ( t.types, given.type ) );
+	conversion_search search;
+
+	if ( source.kind != type_kind::RECORD || source.entity < 0 )
+		return CONVERSIONS_NONE;
+
+	search.target = types_referred ( t.types, type );
+	search.wanted = wanted;
+	search.allow_explicit = allow_explicit;
+
+	instances_finish ( t, given.type );
+	conversions_consider ( t, given, source.entity, search );
+
+	return search.best;
+
+}
+
+int32_t code::conversions_find_reference ( translation& t, const operand& given, int32_t reference ) {
+
+	int32_t referred = types_referred ( t.types, reference );
+	bool lvalue = types_kind ( t.types, reference ) == type_kind::REFERENCE;
+	int32_t found = lvalue ? conversions_find ( t, given, referred, conversion_result::LVALUE, false ) : CONVERSIONS_NONE;
+
+	if ( found >= 0 || ( lvalue && types_qualifiers ( t.types, referred ) != TYPES_CONST ) || !types_is_record ( t.types, referred ) )
+		return found;
+
+	return conversions_find ( t, given, referred, conversion_result::TEMPORARY, false );
+
+}
+
+code::operand code::conversions_call ( translation& t, const operand& given, int32_t function_index, int32_t place ) {
+
+	operand object = convert_address ( t, given );
+	stock::list < operand > none;
+
+	if ( object.kind == operand_kind::NONE && object.type == 0 )
+		return operand ( );
+
+	if ( t.functions [ function_index ].made == function_made::CLOSURE_POINTER )
+		return calls_pointer ( t, t.functions [ function_index ].target );
+
+	return calls_function ( t, function_index, object.value, types_unqualified ( t.types, given.type ), none, place );
+
+}
+
+code::operand code::conversions_refer ( translation& t, const operand& given, int32_t reference, int32_t place ) {
+
+	int32_t referred = types_referred ( t.types, reference );
+	int64_t offset = 0;
+
+	if ( given.kind != operand_kind::ADDRESS || !types_is_reference ( t.types, reference ) || convert_same_unqualified ( t, given.type, referred ) || convert_base_offset ( t, given.type, referred, false, offset ) )
+		return given;
+
+	int32_t found = conversions_find_reference ( t, given, reference );
+
+	return found < 0 ? given : conversions_call ( t, given, found, place );
+
+}

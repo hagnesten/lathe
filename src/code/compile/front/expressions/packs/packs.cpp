@@ -22,6 +22,27 @@ bool code::expressions_fold_operator ( const translation& t, int32_t at ) {
 
 }
 
+int32_t code::expressions_fold_dots ( const translation& t, int32_t open, int32_t close ) {
+
+	int32_t depth = 0;
+
+	for ( int32_t i = open + 1; i < close; i++ ) {
+
+		const piece& one = t.tokens [ i ];
+
+		if ( piece_mark ( one, "(" ) || piece_mark ( one, "[" ) || piece_mark ( one, "{" ) )
+			depth++;
+		else if ( piece_mark ( one, ")" ) || piece_mark ( one, "]" ) || piece_mark ( one, "}" ) )
+			depth--;
+		else if ( depth == 0 && piece_mark ( one, "..." ) && expressions_fold_operator ( t, i == open + 1 ? i + 1 : i - 1 ) )
+			return i;
+
+	}
+
+	return -1;
+
+}
+
 code::operand code::expressions_fold_operand ( translation& t, int32_t first, int32_t end, const pack_expansion& packs, int32_t index ) {
 
 	if ( index >= 0 )

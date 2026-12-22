@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/unary/unary.h"
+#include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/expressions/arithmetic/arithmetic.h"
@@ -67,7 +68,10 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 	if ( expressions_is_bad ( left ) || expressions_is_bad ( right ) )
 		return expressions_bad ( );
 
-	if ( types_is_record ( t.types, left.type ) && mark != mark_of ( "=" ) ) {
+	if ( types_is_record ( t.types, left.type ) && mark == mark_of ( "=" ) )
+		return expressions_assign_record ( t, convert_address ( t, left ), right, place );
+
+	if ( types_is_record ( t.types, left.type ) ) {
 
 		operand pair [ 2 ] = { left, right };
 		bool found = false;
@@ -96,9 +100,6 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 
 	if ( mark == mark_of ( "=" ) ) {
 
-		if ( types_is_record ( t.types, left.type ) )
-			return expressions_assign_record ( t, left, right, place );
-
 		expressions_store ( t, left.value, left.type, left.bits, right, place );
 
 		return left;
@@ -124,7 +125,7 @@ code::operand code::expressions_assign_record ( translation& t, const operand& l
 
 	bool same = convert_same_unqualified ( t, left.type, right.type );
 
-	if ( !same ) {
+	if ( !same || types_is_const ( t.types, left.type ) ) {
 
 		operand pair [ 2 ] = { left, right };
 		bool found = false;
@@ -132,6 +133,14 @@ code::operand code::expressions_assign_record ( translation& t, const operand& l
 
 		if ( found )
 			return made;
+
+	}
+
+	if ( types_is_const ( t.types, left.type ) ) {
+
+		read_problem ( t, place, "cannot assign to a const value" );
+
+		return expressions_bad ( );
 
 	}
 
@@ -252,15 +261,15 @@ code::operand code::expressions_converted ( translation& t, const operand& value
 	if ( called >= 0 && t.records [ record_index ].is_lambda && t.records [ record_index ].captures.empty ( ) )
 		return convert_to ( t, value, types_pointer ( t.types, t.functions [ called ].type ), place, false );
 
-	int32_t chosen = convert_find_conversion ( t, record_index, types_builtin ( type_kind::INT ), false );
+	int32_t chosen = conversions_find ( t, value, types_builtin ( type_kind::INT ), conversion_result::VALUE, false );
 
 	if ( chosen < 0 )
-		chosen = convert_find_conversion ( t, record_index, types_pointer ( t.types, types_qualified ( t.types, types_builtin ( type_kind::VOID ), TYPES_CONST ) ), false );
+		chosen = conversions_find ( t, value, types_pointer ( t.types, types_qualified ( t.types, types_builtin ( type_kind::VOID ), TYPES_CONST ) ), conversion_result::VALUE, false );
 
 	if ( chosen < 0 )
 		return value;
 
-	return convert_call_conversion ( t, value, chosen, place );
+	return conversions_call ( t, value, chosen, place );
 
 }
 

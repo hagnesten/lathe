@@ -121,10 +121,10 @@ void code::qualify_skip_dependent ( translation& t ) {
 
 	while ( read_mark ( t, "::" ) && read_peek ( t, 1 ).kind == token_kind::NAME ) {
 
-		t.at += 2;
+		t.at += read_is ( t, KEYWORD_TEMPLATE, 1 ) ? 3 : 2;
 
 		if ( read_mark ( t, "<" ) )
-			t.at = read_angle_close ( t, t.at ) + 1;
+			templates_skip_arguments ( t );
 
 	}
 
@@ -444,7 +444,7 @@ bool code::qualify_type ( translation& t, int32_t& type ) {
 	if ( fine && found.kind == symbol_kind::NONE && t.lenient ) {
 
 		if ( read_mark ( t, "<" ) )
-			t.at = read_angle_close ( t, t.at ) + 1;
+			templates_skip_arguments ( t );
 
 		type = types_dependent ( t.types );
 

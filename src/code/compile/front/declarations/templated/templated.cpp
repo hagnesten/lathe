@@ -321,9 +321,24 @@ void code::templated_primary ( translation& t, const class_head& head, stock::li
 
 	bool is_final = read_take ( t, KEYWORD_FINAL );
 
-	templates_keep_defaults ( t, primary, parameters );
-	t.templates [ primary ].needs = head.needs;
-	t.templates [ primary ].parameters = parameters;
+	if ( t.templates [ primary ].has_body && read_mark ( t, ";" ) ) {
+
+		stock::list < template_parameter > defined = t.templates [ primary ].parameters;
+		int32_t later = t.templates.count ( );
+		template_entry& made = t.templates.emplace ( );
+
+		made.scope = t.current;
+		made.parameters = parameters;
+		templates_keep_defaults ( t, later, defined );
+		t.templates [ primary ].parameters = defined;
+
+	} else {
+
+		templates_keep_defaults ( t, primary, parameters );
+		t.templates [ primary ].needs = head.needs;
+		t.templates [ primary ].parameters = parameters;
+
+	}
 
 	if ( read_take_mark ( t, ";" ) )
 		return;
@@ -473,6 +488,7 @@ void code::templated_function ( translation& t, const stock::list < template_par
 	template_entry& entry = t.templates [ index ];
 
 	entry.needs_after = named.needs;
+	entry.parameters_first = named.parameters_first;
 	entry.name = named.name;
 	entry.end = t.at;
 	entry.has_body = body;

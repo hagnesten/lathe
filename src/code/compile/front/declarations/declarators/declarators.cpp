@@ -318,6 +318,19 @@ int32_t code::declarations_inside ( translation& t, int32_t scope ) {
 
 }
 
+int32_t code::declarations_parameter_scope ( translation& t, int32_t parameters_first ) {
+
+	declarator named;
+	stock::list < int32_t > types;
+	bool variadic = false;
+
+	t.at = parameters_first;
+	declarations_parameters ( t, named, types, variadic );
+
+	return declarations_show_parameters ( t, named, types );
+
+}
+
 int32_t code::declarations_show_parameters ( translation& t, const declarator& named, const stock::list < int32_t >& types ) {
 
 	int32_t scope = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );

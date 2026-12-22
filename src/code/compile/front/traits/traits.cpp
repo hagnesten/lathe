@@ -27,6 +27,8 @@ constinit const code::trait code::traits_known [ TRAITS_COUNT ] = {
 	{ "__is_convertible_to", trait_kind::CONVERTIBLE },
 	{ "__is_nothrow_convertible", trait_kind::CONVERTIBLE, trait_degree::NOTHROW },
 	{ "__is_base_of", trait_kind::BASE_OF },
+	{ "__is_pointer_interconvertible_base_of", trait_kind::ADDRESS_BASE_OF },
+	{ "__is_layout_compatible", trait_kind::LAYOUT },
 	{ "__is_same", trait_kind::SAME },
 	{ "__is_same_as", trait_kind::SAME },
 	{ "__is_enum", trait_kind::ENUM },
@@ -96,7 +98,7 @@ code::operand code::traits_ask ( translation& t, const trait& asked ) {
 	int32_t place = t.at;
 	int32_t before = t.asked_types.count ( );
 	bool angle = t.in_angle;
-	bool pairs = asked.kind == trait_kind::ASSIGNABLE || asked.kind == trait_kind::CONVERTIBLE || asked.kind == trait_kind::BASE_OF || asked.kind == trait_kind::SAME;
+	bool pairs = asked.kind == trait_kind::ASSIGNABLE || asked.kind == trait_kind::CONVERTIBLE || asked.kind == trait_kind::BASE_OF || asked.kind == trait_kind::ADDRESS_BASE_OF || asked.kind == trait_kind::LAYOUT || asked.kind == trait_kind::SAME;
 
 	t.at += 2;
 	t.in_angle = false;
@@ -168,14 +170,20 @@ bool code::traits_pair ( translation& t, const trait& asked, const int32_t* type
 	if ( asked.kind == trait_kind::SAME )
 		return types [ 0 ] == types [ 1 ];
 
-	if ( asked.kind == trait_kind::BASE_OF ) {
+	if ( asked.kind == trait_kind::LAYOUT )
+		return traits_same_layout ( t, types [ 0 ], types [ 1 ] );
+
+	if ( asked.kind == trait_kind::BASE_OF || asked.kind == trait_kind::ADDRESS_BASE_OF ) {
 
 		const type_entry second = types_at ( t.types, types [ 1 ] );
 
 		if ( first.kind != type_kind::RECORD || second.kind != type_kind::RECORD || t.records [ first.entity ].is_union || t.records [ second.entity ].is_union )
 			return false;
 
-		return first.entity == second.entity || ( scopes_complete ( t, types [ 1 ], place ) && scopes_is_base ( t, second.entity, first.entity ) );
+		if ( first.entity == second.entity )
+			return true;
+
+		return scopes_complete ( t, types [ 1 ], place ) && scopes_is_base ( t, second.entity, first.entity ) && ( asked.kind == trait_kind::BASE_OF || traits_standard_layout ( t, types [ 1 ] ) );
 
 	}
 
@@ -337,6 +345,16 @@ bool code::traits_category ( const translation& t, trait_kind kind, int32_t type
 
 }
 
+void code::traits_fields ( const translation& t, int32_t record_index, stock::list < int32_t >& out ) {
+
+	for ( int32_t base : t.records [ record_index ].bases )
+		traits_fields ( t, base, out );
+
+	for ( int32_t index : t.records [ record_index ].fields )
+		out.push ( index );
+
+}
+
 int32_t code::traits_field_holders ( const translation& t, int32_t record_index ) {
 
 	int32_t found = t.records [ record_index ].fields.empty ( ) ? 0 : 1;
@@ -345,6 +363,54 @@ int32_t code::traits_field_holders ( const translation& t, int32_t record_index 
 		found += traits_field_holders ( t, base );
 
 	return found;
+
+}
+
+bool code::traits_same_layout ( translation& t, int32_t a, int32_t b ) {
+
+	int32_t left = types_unqualified ( t.types, a );
+	int32_t right = types_unqualified ( t.types, b );
+	const type_entry first = types_at ( t.types, left );
+	const type_entry second = types_at ( t.types, right );
+
+	if ( left == right )
+		return true;
+
+	if ( first.kind != second.kind || ( first.kind != type_kind::ENUM && first.kind != type_kind::RECORD ) )
+		return false;
+
+	if ( first.kind == type_kind::ENUM )
+		return t.enums [ first.entity ].underlying == t.enums [ second.entity ].underlying;
+
+	if ( t.records [ first.entity ].is_union != t.records [ second.entity ].is_union || !traits_standard_layout ( t, left ) || !traits_standard_layout ( t, right ) )
+		return false;
+
+	stock::list < int32_t > ours;
+	stock::list < int32_t > theirs;
+
+	traits_fields ( t, first.entity, ours );
+	traits_fields ( t, second.entity, theirs );
+
+	if ( ours.count ( ) != theirs.count ( ) )
+		return false;
+
+	for ( int32_t index : ours ) {
+
+		const field one = t.fields [ index ];
+		int32_t candidates = t.records [ first.entity ].is_union ? theirs.count ( ) : 1;
+		int32_t at = 0;
+
+		while ( at < candidates && ( one.bits.count != t.fields [ theirs [ at ] ].bits.count || !traits_same_layout ( t, one.type, t.fields [ theirs [ at ] ].type ) ) )
+			at++;
+
+		if ( at == candidates )
+			return false;
+
+		theirs.remove ( at );
+
+	}
+
+	return true;
 
 }
 

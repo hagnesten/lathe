@@ -37,6 +37,8 @@ namespace code {
 
 	bool templates_one_argument ( translation& t, template_argument& out );
 
+	void templates_skip_arguments ( translation& t );
+
 	bool templates_close ( translation& t );
 
 	bool templates_expansion ( translation& t, int32_t start, int32_t end, int32_t dots, pack_expansion& out );

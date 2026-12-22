@@ -1,4 +1,5 @@
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/lists/lists.h"
@@ -602,10 +603,16 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 
 	}
 
+	initialize_assign_members ( t, target, source, one.entity, place );
+
+}
+
+void code::initialize_assign_members ( translation& t, const operand& target, const operand& source, int32_t record_index, int32_t place ) {
+
 	stock::list < object_part > members;
-	int64_t done = t.records [ one.entity ].vfptr != ENTITIES_NO_VFPTR ? 8 : 0;
-	int64_t size = t.records [ one.entity ].size;
-	const stock::list < int32_t > vbases = t.records [ one.entity ].vbases;
+	int64_t done = t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR ? 8 : 0;
+	int64_t size = t.records [ record_index ].size;
+	const stock::list < int32_t > vbases = t.records [ record_index ].vbases;
 	bool gaps = vbases.empty ( );
 
 	for ( int32_t i = 0; i < vbases.count ( ) && lower_live ( t ); i++ ) {
@@ -614,14 +621,14 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 		operand right = source;
 
 		left.type = t.records [ vbases [ i ] ].type;
-		left.value = bases_vbase_address ( t, target.value, one.entity, vbases [ i ] );
+		left.value = bases_vbase_address ( t, target.value, record_index, vbases [ i ] );
 		right.type = left.type;
-		right.value = bases_vbase_address ( t, source.value, one.entity, vbases [ i ] );
+		right.value = bases_vbase_address ( t, source.value, record_index, vbases [ i ] );
 		initialize_assign ( t, left, right, left.type, place );
 
 	}
 
-	initialize_parts ( t, one.entity, members );
+	initialize_parts ( t, record_index, members );
 
 	for ( int32_t i = 0; i < members.count ( ); i++ ) {
 
@@ -680,6 +687,15 @@ void code::initialize_inherited ( translation& t, const init_place& at, int32_t 
 
 }
 
+bool code::initialize_copies ( translation& t, int32_t constructor ) {
+
+	const function& one = t.functions [ constructor ];
+	const type_entry shape = types_at ( t.types, one.type );
+
+	return shape.count > 0 && types_unqualified ( t.types, types_referred ( t.types, t.types.lists [ shape.first ] ) ) == t.records [ one.record ].type;
+
+}
+
 code::operand code::initialize_as_class ( translation& t, int32_t type, const operand& value, bool allow_explicit, int32_t place ) {
 
 	const type_entry given = types_at ( t.types, types_unqualified ( t.types, value.type ) );
@@ -705,9 +721,10 @@ code::operand code::initialize_as_class ( translation& t, int32_t type, const op
 
 	}
 
-	int32_t conversion = possible_resolved ( t, constructors, possible_value ( t, plain ), &value, 1, place ) >= 0 ? -1 : convert_find_conversion ( t, given.entity, plain, allow_explicit );
+	int32_t constructor = possible_resolved ( t, constructors, possible_value ( t, plain ), &value, 1, place );
+	int32_t conversion = constructor >= 0 && !initialize_copies ( t, constructor ) ? -1 : conversions_find ( t, value, plain, conversion_result::VALUE, allow_explicit );
 
-	return conversion < 0 ? value : convert_call_conversion ( t, value, conversion, place );
+	return conversion < 0 ? value : initialize_as_class ( t, type, conversions_call ( t, value, conversion, place ), allow_explicit, place );
 
 }
 
@@ -809,6 +826,7 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 	}
 
 	if ( t.functions [ chosen ].flags & FUNCTION_DEFAULTED ) {
+
 
 		if ( arguments.empty ( ) ) {
 
@@ -1260,18 +1278,20 @@ bool code::initialize_reference_fits ( translation& t, int32_t type, const opera
 
 }
 
-int32_t code::initialize_reference ( translation& t, int32_t type, const operand& value, bool keeps, int32_t place ) {
+int32_t code::initialize_reference ( translation& t, int32_t type, const operand& given, bool keeps, int32_t place ) {
 
 	int32_t referred = types_referred ( t.types, type );
 	int64_t offset = 0;
 
-	if ( value.kind == operand_kind::OVERLOADS && !value.through && types_kind ( t.types, referred ) == type_kind::FUNCTION ) {
+	if ( given.kind == operand_kind::OVERLOADS && !given.through && types_kind ( t.types, referred ) == type_kind::FUNCTION ) {
 
-		operand pointer = convert_to ( t, value, types_pointer ( t.types, referred ), place, false );
+		operand pointer = convert_to ( t, given, types_pointer ( t.types, referred ), place, false );
 
 		return expressions_is_bad ( pointer ) ? -1 : convert_materialize ( t, pointer );
 
 	}
+
+	operand value = conversions_refer ( t, given, type, place );
 
 	if ( !initialize_reference_fits ( t, type, value, place ) )
 		return -1;
@@ -1291,8 +1311,14 @@ int32_t code::initialize_reference ( translation& t, int32_t type, const operand
 
 	}
 
-	if ( value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, referred, false, offset ) )
+	if ( value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, referred, false, offset ) ) {
+
+		if ( value.fresh && keeps )
+			cleanup_keep ( t, value.value, value.type );
+
 		return convert_base_address ( t, value.value, value.type, referred );
+
+	}
 
 	operand temporary = expressions_temporary ( t, referred, place );
 

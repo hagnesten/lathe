@@ -28,6 +28,7 @@ namespace code {
 		int32_t template_index = -1;
 		uint32_t rewritten = 0;
 		bool swapped = false;
+		bool has_object = false;
 		stock::list < argument_fit > fits;
 
 	};
@@ -43,7 +44,9 @@ namespace code {
 
 	argument_fit overloads_reference_fit ( translation& t, const operand& given, int32_t parameter );
 
-	argument_fit overloads_user_fit ( translation& t, const operand& given, int32_t target );
+	void overloads_converted_fit ( translation& t, int32_t conversion, int32_t parameter, argument_fit& out );
+
+	argument_fit overloads_user_fit ( translation& t, const operand& given, int32_t parameter );
 
 	bool overloads_takes_list ( translation& t, const operand& given, int32_t record_index );
 

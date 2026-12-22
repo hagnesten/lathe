@@ -83,6 +83,20 @@ void tests::parentheses_fill_aggregates ( check& report ) {
 
 }
 
+void tests::traits_compare_layouts ( check& report ) {
+
+	language_runs ( R"(
+		struct a { int x; char c; }; struct b { int y; char d; }; struct c { int y; signed char d; }; struct e : a { }; struct f : a { int z; }; struct em { }; struct g : em { int k; };
+		union u { int a; float b; }; union v { float b; int a; }; enum p : char { }; enum class q : char { }; struct h { int k : 3; }; struct i { int k : 4; };
+		static_assert ( __is_layout_compatible ( a, const b ) && !__is_layout_compatible ( a, c ) && __is_layout_compatible ( u, v ) && __is_layout_compatible ( p, q ) );
+		static_assert ( !__is_layout_compatible ( h, i ) && !__is_layout_compatible ( int, unsigned ) && __is_layout_compatible ( a, e ) && !__is_layout_compatible ( a, f ) );
+		static_assert ( __is_pointer_interconvertible_base_of ( a, e ) && !__is_pointer_interconvertible_base_of ( a, f ) && __is_pointer_interconvertible_base_of ( em, g ) );
+		static_assert ( __is_pointer_interconvertible_base_of ( a, const a ) && !__is_pointer_interconvertible_base_of ( int, int ) && !__is_pointer_interconvertible_base_of ( e, a ) );
+		int failed ( ) { return 0; }
+	)", "[basic.types.general] classes, unions and enums with the same members in the same order share a layout", report );
+
+}
+
 void tests::sequences_and_elements_come_from_packs ( check& report ) {
 
 	language_runs ( R"(
@@ -106,6 +120,7 @@ void tests::trait_tests ( suite& into ) {
 	into.add ( "traits_convert_as_the_language_does", traits_convert_as_the_language_does );
 	into.add ( "traits_report_what_they_cannot_answer", traits_report_what_they_cannot_answer );
 	into.add ( "parentheses_fill_aggregates", parentheses_fill_aggregates );
+	into.add ( "traits_compare_layouts", traits_compare_layouts );
 	into.add ( "sequences_and_elements_come_from_packs", sequences_and_elements_come_from_packs );
 
 }

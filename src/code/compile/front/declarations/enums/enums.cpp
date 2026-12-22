@@ -3,6 +3,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/linkage/linkage.h"
+#include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
@@ -18,8 +19,28 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 	read_skip_attributes ( t );
 
 	int32_t name = -1;
+	int32_t known = -1;
 
-	if ( read_peek ( t ).kind == token_kind::NAME && read_peek ( t ).name >= KEYWORD_FINAL ) {
+	if ( read_mark ( t, "::" ) || read_mark ( t, "::", 1 ) ) {
+
+		resolved named;
+
+		if ( !qualify_parse ( t, named, false ) )
+			return 0;
+
+		if ( named.kind != symbol_kind::TYPE || types_kind ( t.types, named.type ) != type_kind::ENUM ) {
+
+			read_problem ( t, place, "this does not name an enum" );
+
+			return 0;
+
+		}
+
+		place = named.place;
+		known = types_at ( t.types, named.type ).entity;
+		name = t.enums [ known ].name;
+
+	} else if ( read_peek ( t ).kind == token_kind::NAME && read_peek ( t ).name >= KEYWORD_FINAL ) {
 
 		name = read_peek ( t ).name;
 		place = t.at;
@@ -47,7 +68,18 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 	}
 
-	if ( !read_mark ( t, "{" ) ) {
+	bool defining = read_mark ( t, "{" );
+
+	if ( name >= 0 && known < 0 ) {
+
+		int32_t found = defining || fixed || scoped ? scopes_visible ( t, scopes_head ( t, t.current, name ) ) : scopes_find ( t, t.current, name );
+
+		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::ENUM )
+			known = types_at ( t.types, t.symbols [ found ].type ).entity;
+
+	}
+
+	if ( !defining ) {
 
 		if ( name < 0 ) {
 
@@ -57,10 +89,8 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 		}
 
-		int32_t found = scopes_find ( t, t.current, name );
-
-		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::ENUM )
-			return t.symbols [ found ].type;
+		if ( known >= 0 )
+			return t.enums [ known ].type;
 
 		if ( !fixed && !scoped ) {
 
@@ -72,32 +102,54 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 	}
 
-	int32_t index = t.enums.count ( );
-	enumeration& made = t.enums.emplace ( );
+	int32_t index = known;
 
-	made.name = name;
-	made.scope = t.current;
-	made.scoped = scoped;
-	made.fixed = fixed;
-	made.underlying = underlying;
-	made.place = place;
-	made.type = types_enum ( t.types, index );
-	made.ordinal = linkage_ordinal ( t, t.current, place );
+	if ( known < 0 ) {
 
-	int32_t members = scopes_add ( t, scope_kind::ENUM, t.current, name, -1 );
+		index = t.enums.count ( );
 
-	t.enums [ index ].members = members;
+		enumeration& made = t.enums.emplace ( );
 
-	if ( name >= 0 ) {
+		made.name = name;
+		made.scope = t.current;
+		made.scoped = scoped;
+		made.fixed = fixed;
+		made.underlying = underlying;
+		made.place = place;
+		made.type = types_enum ( t.types, index );
+		made.ordinal = linkage_ordinal ( t, t.current, place );
 
-		int32_t declared = scopes_declare ( t, t.current, name, symbol_kind::TYPE );
+		int32_t scope = scopes_add ( t, scope_kind::ENUM, t.current, name, -1 );
 
-		t.symbols [ declared ].type = t.enums [ index ].type;
+		t.enums [ index ].members = scope;
+
+		if ( name >= 0 ) {
+
+			int32_t declared = scopes_declare ( t, t.current, name, symbol_kind::TYPE );
+
+			t.symbols [ declared ].type = t.enums [ index ].type;
+
+		}
+
+	} else if ( t.enums [ known ].complete ) {
+
+		read_problem ( t, place, "this enum is defined twice" );
+		read_skip_balanced ( t );
+
+		return t.enums [ known ].type;
+
+	} else if ( t.enums [ known ].underlying != underlying ) {
+
+		read_problem ( t, place, "this enum was declared before with another base type" );
 
 	}
 
 	if ( !read_take_mark ( t, "{" ) )
 		return t.enums [ index ].type;
+
+	int32_t members = t.enums [ index ].members;
+	int32_t around = t.enums [ index ].scope;
+	int32_t current = t.current;
 
 	given.defined_type = true;
 
@@ -130,7 +182,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 			if ( expressions_constant ( t, value ) )
 				next = value.number;
 
-			t.current = t.enums [ index ].scope;
+			t.current = current;
 			t.in_angle = angle;
 
 		}
@@ -148,7 +200,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 		if ( !scoped ) {
 
-			int32_t outside = scopes_declare ( t, t.current, named, symbol_kind::ENUMERATOR );
+			int32_t outside = scopes_declare ( t, around, named, symbol_kind::ENUMERATOR );
 
 			listed.push ( outside );
 			t.symbols [ outside ].type = underlying;

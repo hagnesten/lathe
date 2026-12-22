@@ -1,5 +1,6 @@
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/bitfields/bitfields.h"
+#include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/linkage/linkage.h"
@@ -53,7 +54,7 @@ int32_t code::calls_resolve ( translation& t, const operand& callee, stock::list
 	operand object;
 	overload_set set;
 
-	if ( callee.object >= 0 ) {
+	if ( callee.object_type != 0 ) {
 
 		object.kind = operand_kind::ADDRESS;
 		object.lvalue = callee.lvalue;
@@ -61,7 +62,7 @@ int32_t code::calls_resolve ( translation& t, const operand& callee, stock::list
 
 	}
 
-	bool with_object = of_class && ( callee.object >= 0 || overloads_implicit_object ( t, object ) );
+	bool with_object = of_class && ( callee.object_type != 0 || overloads_implicit_object ( t, object ) );
 
 	overloads_gather ( t, callee, with_object ? &object : nullptr, arguments.data ( ), arguments.count ( ), place, { }, set );
 
@@ -114,7 +115,19 @@ code::operand code::calls_default ( translation& t, int32_t function_index, int3
 	t.current = one.defaults_context >= 0 ? one.defaults_context : one.context;
 	t.at = first;
 
-	operand value = expressions_assignment ( t );
+	operand value;
+
+	if ( read_mark ( t, "{" ) ) {
+
+		int32_t type = t.types.lists [ types_at ( t.types, one.type ).first + index ];
+
+		value = calls_braced ( t, expressions_braced ( t ), types_is_reference ( t.types, type ) ? types_at ( t.types, type ).base : type, place );
+
+	} else {
+
+		value = expressions_assignment ( t );
+
+	}
 
 	if ( t.at != end && !expressions_is_bad ( value ) )
 		read_problem ( t, first, "this default argument does not end where expected" );
@@ -232,6 +245,20 @@ int32_t code::calls_pass_rest ( translation& t, const operand& given, int32_t pl
 
 }
 
+bool code::calls_bind ( translation& t, int32_t function_index, const operand& given, operand& out, int32_t place ) {
+
+	int32_t taken = t.types.lists [ types_at ( t.types, t.functions [ function_index ].type ).first ];
+
+	out.kind = operand_kind::ADDRESS;
+	out.lvalue = true;
+	out.type = types_referred ( t.types, taken );
+	out.value = calls_pass ( t, given, types_is_reference ( t.types, taken ) ? taken : types_reference ( t.types, taken ), place );
+	out.place = place;
+
+	return out.value >= 0 || !lower_live ( t );
+
+}
+
 int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, int32_t place ) {
 
 	operand value = given;
@@ -247,6 +274,8 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 			value = convert_value ( t, value );
 
 	}
+
+	value = conversions_refer ( t, value, type, place );
 
 	int32_t wanted = types_is_reference ( t.types, type ) ? types_at ( t.types, type ).base : type;
 	int64_t slice = 0;
@@ -641,6 +670,7 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	}
 
+	int32_t owner = t.functions [ function_index ].record;
 	operand folded;
 
 	if ( ( t.functions [ function_index ].flags & FUNCTION_CONSTEXPR ) && !member && constants_call ( t, function_index, arguments, place, folded ) )
@@ -657,13 +687,31 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	}
 
-	int32_t symbol = t.discard ? -1 : calls_symbol ( t, function_index, place );
-	int32_t owner = t.functions [ function_index ].record;
 	const type_entry holder = types_at ( t.types, object_type );
 
 	if ( member && owner >= 0 && holder.kind == type_kind::RECORD && holder.entity >= 0 && holder.entity != owner && scopes_is_base ( t, holder.entity, owner ) && lower_live ( t ) )
 		object = bases_address ( t, object, holder.entity, owner );
+	if ( member && owner >= 0 && ( t.functions [ function_index ].flags & FUNCTION_DEFAULTED ) && t.functions [ function_index ].name == names_intern ( t.names, "operator=" ) ) {
 
+		operand target;
+		operand source;
+
+		target.kind = operand_kind::ADDRESS;
+		target.lvalue = true;
+		target.type = t.records [ owner ].type;
+		target.value = object;
+		target.place = place;
+
+		if ( !calls_bind ( t, function_index, arguments [ 0 ], source, place ) )
+			return expressions_bad ( );
+
+		initialize_assign_members ( t, target, source, owner, place );
+
+		return target;
+
+	}
+
+	int32_t symbol = t.discard ? -1 : calls_symbol ( t, function_index, place );
 	int32_t slot = owner >= 0 ? t.records [ owner ].slots.find ( function_index ) : -1;
 	int32_t hidden = -1;
 
@@ -765,7 +813,7 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 		int32_t this_value = -1;
 		int32_t this_type = 0;
 
-		if ( calls_is_member ( t, chosen ) && object < 0 && t.emit >= 0 && t.emissions [ t.emit ].closure_record != t.functions [ chosen ].record && expressions_current_this ( t, place, this_value, this_type ) ) {
+		if ( calls_is_member ( t, chosen ) && object_type == 0 && t.emit >= 0 && t.emissions [ t.emit ].closure_record != t.functions [ chosen ].record && expressions_current_this ( t, place, this_value, this_type ) ) {
 
 			int32_t record_type = types_at ( t.types, this_type ).base;
 			int32_t here = types_at ( t.types, types_unqualified ( t.types, record_type ) ).entity;

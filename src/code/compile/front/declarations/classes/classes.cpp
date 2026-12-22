@@ -72,7 +72,7 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 		}
 
 		bool declares = read_mark ( t, ";" ) && !given.is_friend;
-		int32_t found = declares ? scopes_find_here ( t, t.current, name ) : scopes_find ( t, t.current, name );
+		int32_t found = declares ? scopes_visible ( t, scopes_head ( t, t.current, name ) ) : scopes_find ( t, t.current, name );
 
 		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::RECORD )
 			return t.symbols [ found ].type;
@@ -92,7 +92,7 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 	if ( name >= 0 ) {
 
-		int32_t found = scopes_find_here ( t, holder, name );
+		int32_t found = scopes_visible ( t, scopes_head ( t, holder, name ) );
 
 		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::RECORD ) {
 

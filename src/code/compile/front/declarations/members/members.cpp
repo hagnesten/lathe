@@ -237,8 +237,8 @@ bool code::declarations_each ( translation& t, int32_t holder, bool ( *read_one 
 		int32_t end = start;
 		pack_expansion packs;
 
-		while ( !piece_mark ( t.tokens [ end ], "," ) && !piece_mark ( t.tokens [ end ], "{" ) && !piece_mark ( t.tokens [ end ], ";" ) && !piece_mark ( t.tokens [ end ], "..." ) && t.tokens [ end ].kind != token_kind::END )
-			end = piece_mark ( t.tokens [ end ], "<" ) ? read_angle_close ( t, end ) + 1 : end + 1;
+		while ( !piece_mark ( t.tokens [ end ], "," ) && !piece_mark ( t.tokens [ end ], "{" ) && !piece_mark ( t.tokens [ end ], ")" ) && !piece_mark ( t.tokens [ end ], ";" ) && !piece_mark ( t.tokens [ end ], "..." ) && t.tokens [ end ].kind != token_kind::END )
+			end = ( piece_mark ( t.tokens [ end ], "<" ) ? read_angle_close ( t, end ) : piece_mark ( t.tokens [ end ], "(" ) ? read_close_of ( t, end ) : end ) + 1;
 
 		if ( !piece_mark ( t.tokens [ end ], "..." ) ) {
 

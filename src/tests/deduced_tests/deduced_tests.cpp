@@ -277,6 +277,28 @@ void tests::bindings_copy_or_refer_to_the_whole ( check& report ) {
 
 }
 
+void tests::dependent_names_reach_member_templates ( check& report ) {
+
+	language_runs ( R"(
+		template < bool b > struct choose { template < class t > using type = unsigned; }; template < > struct choose < false > { template < class t > using type = t*; };
+		template < class t > using picked = choose < sizeof ( t ) == 1 >::template type < t >;
+		template < class t > int width ( t, typename choose < sizeof ( t ) == 1 >::template type < t > v ) { return sizeof ( v ); }
+		template < class t > int same ( t, picked < t > v ) { return sizeof ( v ); }
+		template < class... > using nothing = void; struct yes { template < class t > struct rebind { t v; }; };
+		template < class t, class u, class = void > struct rebinds { static constexpr int is = 0; };
+		template < class t, class u > struct rebinds < t, u, nothing < typename t::template rebind < u >>> { static constexpr int is = 1; };
+		template < class t, class u > struct range { using size = choose < sizeof ( t ) == 1 >::template type < t >; range ( t, u ) { } }; template < class t, class u > range ( t, u ) -> range < t, u >;
+		template < class t, class u = t > struct pair; template < class first, class second > struct pair { first a; second b; }; template < class x, class y > struct pair;
+		int two ( int ) { return 1; } template < class t > int two ( t ) { return 2; } template < class t > typename t::none two ( t, int );
+		int failed ( ) {
+			int k = 3; range r ( &k, 2 ); pair < int > p { 4, 5 };
+			static_assert ( rebinds < yes, int >::is == 1 && rebinds < int, int >::is == 0 && sizeof ( decltype ( r )::size ) == 8 );
+			return width ( 'a', 1u ) == 4 && width ( 1, &k ) == 8 && same ( 'a', 1u ) == 4 && same ( 1, &k ) == 8 && p.a + p.b == 9 && two ( 'a' ) == 2 ? 0 : 1;
+		}
+	)", "[temp.names] a dependent class is followed through ::template, also where >> or >>> ends the list", report );
+
+}
+
 void tests::bindings_refuse_the_wrong_count ( check& report ) {
 
 	conform_refused ( "struct s { int a, b; };\nvoid f ( s& x ) {\n\tauto [ one ] = x;\n}\n", "the number of names does not match the class's fields", 3, 2, report );
@@ -295,6 +317,7 @@ void tests::deduced_tests ( suite& into ) {
 	into.add ( "template_parameters_that_are_templates_deduce", template_parameters_that_are_templates_deduce );
 	into.add ( "bindings_name_tuple_elements", bindings_name_tuple_elements );
 	into.add ( "bindings_copy_or_refer_to_the_whole", bindings_copy_or_refer_to_the_whole );
+	into.add ( "dependent_names_reach_member_templates", dependent_names_reach_member_templates );
 	into.add ( "bindings_refuse_the_wrong_count", bindings_refuse_the_wrong_count );
 
 }

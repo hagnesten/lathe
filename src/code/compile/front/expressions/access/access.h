@@ -3,6 +3,8 @@
 #include "code/compile/front/unit/unit.h"
 #include "code/compile/front/qualify/qualify.h"
 
+#define ACCESS_MOST_ARROWS 64
+
 namespace code {
 
 	operand expressions_member ( translation& t, const operand& object, bool arrow, int32_t place );

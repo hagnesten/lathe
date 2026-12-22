@@ -57,6 +57,8 @@ namespace code {
 
 	void declarations_parameters ( translation& t, declarator& out, stock::list < int32_t >& types, bool& variadic );
 
+	int32_t declarations_parameter_scope ( translation& t, int32_t parameters_first );
+
 	int32_t declarations_show_parameters ( translation& t, const declarator& named, const stock::list < int32_t >& types );
 
 	bool declarations_in_pack ( const stock::list < parameter_pack >& packs, int32_t parameter );

@@ -14,6 +14,8 @@ namespace tests {
 
 	void parentheses_fill_aggregates ( check& report );
 
+	void traits_compare_layouts ( check& report );
+
 	void sequences_and_elements_come_from_packs ( check& report );
 
 	void trait_tests ( suite& into );

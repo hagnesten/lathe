@@ -1,6 +1,7 @@
 #include "code/compile/front/possible/possible.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/dynamic/dynamic.h"
@@ -69,7 +70,6 @@ int32_t code::possible_resolved ( translation& t, int32_t symbol, const operand&
 	given.add ( arguments, count );
 	callee.kind = operand_kind::OVERLOADS;
 	callee.symbol = symbol;
-	callee.object = 0;
 	callee.object_type = object.type;
 	callee.lvalue = object.lvalue;
 	callee.type = types_builtin ( type_kind::VOID );
@@ -324,7 +324,7 @@ code::possible_answer code::possible_construct ( translation& t, int32_t type, c
 	if ( one.kind != type_kind::RECORD ) {
 
 		const type_entry from = types_at ( t.types, types_unqualified ( t.types, arguments [ 0 ].type ) );
-		int32_t conversion = count == 1 && from.kind == type_kind::RECORD ? convert_find_conversion ( t, from.entity, type, true ) : -1;
+		int32_t conversion = count == 1 ? conversions_find ( t, arguments [ 0 ], type, conversion_result::VALUE, true ) : CONVERSIONS_NONE;
 
 		if ( conversion >= 0 )
 			return possible_call ( t, conversion, arguments [ 0 ], nullptr, 0, place );
@@ -348,8 +348,7 @@ code::possible_answer code::possible_construct ( translation& t, int32_t type, c
 	} else {
 
 		int32_t chosen = possible_resolved ( t, initialize_constructors ( t, type ), object, arguments, count, place );
-		const type_entry from = types_at ( t.types, types_unqualified ( t.types, arguments [ 0 ].type ) );
-		int32_t conversion = chosen < 0 && count == 1 && from.kind == type_kind::RECORD ? convert_find_conversion ( t, from.entity, object.type, true ) : -1;
+		int32_t conversion = chosen < 0 && count == 1 ? conversions_find ( t, arguments [ 0 ], object.type, conversion_result::VALUE, true ) : CONVERSIONS_NONE;
 
 		if ( chosen >= 0 )
 			made = possible_call ( t, chosen, object, arguments, count, place );

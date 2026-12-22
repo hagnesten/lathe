@@ -90,6 +90,7 @@ SOURCES = \
 	src/code/compile/front/concepts/concepts.cpp \
 	src/code/compile/front/constants/constants.cpp \
 	src/code/compile/front/constraints/constraints.cpp \
+	src/code/compile/front/conversions/conversions.cpp \
 	src/code/compile/front/convert/convert.cpp \
 	src/code/compile/front/declarations/callables/callables.cpp \
 	src/code/compile/front/declarations/classes/classes.cpp \
@@ -673,6 +674,7 @@ SOURCES = \
 	src/tests/constraint_tests/constraint_tests.cpp \
 	src/tests/containers_tests/containers_tests.cpp \
 	src/tests/content_tests/content_tests.cpp \
+	src/tests/conversion_tests/conversion_tests.cpp \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/declarations_tests/declarations_tests.cpp \
 	src/tests/deduced_tests/deduced_tests.cpp \
@@ -1086,6 +1088,7 @@ HEADERS = \
 	src/code/compile/front/concepts/concepts.h \
 	src/code/compile/front/constants/constants.h \
 	src/code/compile/front/constraints/constraints.h \
+	src/code/compile/front/conversions/conversions.h \
 	src/code/compile/front/convert/convert.h \
 	src/code/compile/front/declarations/callables/callables.h \
 	src/code/compile/front/declarations/classes/classes.h \
@@ -1696,6 +1699,7 @@ HEADERS = \
 	src/tests/constraint_tests/constraint_tests.h \
 	src/tests/containers_tests/containers_tests.h \
 	src/tests/content_tests/content_tests.h \
+	src/tests/conversion_tests/conversion_tests.h \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/declarations_tests/declarations_tests.h \
 	src/tests/deduced_tests/deduced_tests.h \

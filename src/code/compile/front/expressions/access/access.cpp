@@ -24,7 +24,15 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 
 	if ( arrow ) {
 
-		operand pointer = convert_value ( t, object );
+		bool found = true;
+
+		for ( int32_t step = 0; found && types_is_record ( t.types, base.type ) && step < ACCESS_MOST_ARROWS; step++ )
+			base = expressions_overloaded ( t, mark_of ( "->" ), &base, 1, place, found );
+
+		if ( expressions_is_bad ( base ) && found )
+			return base;
+
+		operand pointer = convert_value ( t, base );
 
 		if ( !types_is_pointer ( t.types, pointer.type ) ) {
 

@@ -2,6 +2,7 @@
 #include "code/compile/front/captures/captures.h"
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/constraints/constraints.h"
+#include "code/compile/front/conversions/conversions.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/convert/convert.h"
@@ -82,11 +83,40 @@ code::argument_fit code::overloads_reference_fit ( translation& t, const operand
 
 }
 
-code::argument_fit code::overloads_user_fit ( translation& t, const operand& given, int32_t target ) {
+void code::overloads_converted_fit ( translation& t, int32_t conversion, int32_t parameter, argument_fit& out ) {
+
+	int32_t type = types_at ( t.types, t.functions [ conversion ].type ).base;
+	operand result;
+
+	result.kind = operand_kind::VALUE;
+	result.lvalue = types_kind ( t.types, type ) == type_kind::REFERENCE;
+	result.type = types_referred ( t.types, type );
+	out.rank = CONVERT_USER;
+	out.second = overloads_standard_fit ( t, result, parameter ).rank;
+	out.through = conversion;
+
+}
+
+code::argument_fit code::overloads_user_fit ( translation& t, const operand& given, int32_t parameter ) {
 
 	argument_fit best;
 
 	if ( given.kind == operand_kind::OVERLOADS || !read_enter ( t ) ) {
+
+		read_leave ( t );
+
+		return best;
+
+	}
+
+	int32_t target = types_unqualified ( t.types, types_referred ( t.types, parameter ) );
+	bool reference = types_is_reference ( t.types, parameter );
+	int32_t direct = reference && t.user_conversions == 0 ? conversions_find_reference ( t, given, parameter ) : CONVERSIONS_NONE;
+
+	if ( direct >= 0 || ( types_kind ( t.types, parameter ) == type_kind::REFERENCE && types_qualifiers ( t.types, types_referred ( t.types, parameter ) ) != TYPES_CONST ) ) {
+
+		if ( direct >= 0 )
+			overloads_converted_fit ( t, direct, parameter, best );
 
 		read_leave ( t );
 
@@ -122,24 +152,10 @@ code::argument_fit code::overloads_user_fit ( translation& t, const operand& giv
 
 	}
 
-	const type_entry source = types_at ( t.types, types_unqualified ( t.types, given.type ) );
+	int32_t conversion = best.rank == CONVERT_NONE && t.user_conversions == 0 ? conversions_find ( t, given, target, conversion_result::VALUE, false ) : CONVERSIONS_NONE;
 
-	if ( best.rank == CONVERT_NONE && source.kind == type_kind::RECORD && source.entity >= 0 && t.user_conversions == 0 ) {
-
-		best.through = convert_find_conversion ( t, source.entity, target, false );
-
-		if ( best.through >= 0 ) {
-
-			operand result;
-
-			result.kind = operand_kind::VALUE;
-			result.type = types_referred ( t.types, types_at ( t.types, t.functions [ best.through ].type ).base );
-			best.second = overloads_standard_fit ( t, result, target ).rank;
-			best.rank = CONVERT_USER;
-
-		}
-
-	}
+	if ( conversion >= 0 )
+		overloads_converted_fit ( t, conversion, target, best );
 
 	read_leave ( t );
 
@@ -267,13 +283,13 @@ code::argument_fit code::overloads_fit ( translation& t, const operand& given, i
 	int32_t target = types_is_reference ( t.types, parameter ) ? types_at ( t.types, parameter ).base : parameter;
 	int64_t offset = 0;
 
-	if ( made.rank != CONVERT_NONE || ( made.reference == type_kind::REFERENCE && types_qualifiers ( t.types, target ) != TYPES_CONST ) )
+	if ( made.rank != CONVERT_NONE )
 		return made;
 
 	if ( convert_same_unqualified ( t, given.type, target ) || convert_base_offset ( t, given.type, target, false, offset ) )
 		return made;
 
-	argument_fit through = overloads_user_fit ( t, given, types_unqualified ( t.types, target ) );
+	argument_fit through = overloads_user_fit ( t, given, parameter );
 
 	through.reached = made.reached;
 	through.reference = made.reference;
@@ -402,7 +418,8 @@ int32_t code::overloads_compare ( translation& t, const overload_candidate& a, c
 	if ( ( a.template_index < 0 ) != ( b.template_index < 0 ) )
 		return a.template_index < 0 ? 1 : -1;
 
-	int32_t order = a.template_index < 0 ? constraints_order_functions ( t, a.function, b.function ) : ordering_functions ( t, a.template_index, b.template_index, a.fits.count ( ) );
+	int32_t written = a.fits.count ( ) - ( a.has_object && b.has_object ? 1 : 0 );
+	int32_t order = a.template_index < 0 ? constraints_order_functions ( t, a.function, b.function ) : ordering_functions ( t, a.template_index, b.template_index, written );
 
 	if ( order != 0 )
 		return order;
@@ -514,6 +531,7 @@ void code::overloads_gather ( translation& t, const operand& callee, const opera
 			continue;
 
 		into.considered++;
+		made.has_object = object != nullptr;
 
 		if ( overloads_viable ( t, made.function, object, arguments, count, made.fits ) )
 			into.candidates.push ( stock::move ( made ) );

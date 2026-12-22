@@ -34,6 +34,8 @@ namespace code {
 
 	int32_t calls_pass_rest ( translation& t, const operand& given, int32_t place );
 
+	bool calls_bind ( translation& t, int32_t function_index, const operand& given, operand& out, int32_t place );
+
 	int32_t calls_pass ( translation& t, const operand& given, int32_t type, int32_t place );
 
 	operand calls_braced ( translation& t, const operand& value, int32_t type, int32_t place );

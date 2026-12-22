@@ -20,6 +20,8 @@ namespace tests {
 
 	void bindings_copy_or_refer_to_the_whole ( check& report );
 
+	void dependent_names_reach_member_templates ( check& report );
+
 	void bindings_refuse_the_wrong_count ( check& report );
 
 	void deduced_tests ( suite& into );

@@ -785,6 +785,43 @@ void tests::characters_have_the_type_of_their_spelling ( check& report ) {
 
 }
 
+void tests::operators_and_defaults_take_classes ( check& report ) {
+
+	language_runs ( R"(
+		struct in { int v; }; struct inner { in* i; in* operator-> ( ) { return i; } }; struct outer { inner a; inner operator-> ( ) const { return a; } };
+		struct maker { in* i; template < class t = in > t* operator-> ( ) const { return i; } };
+		struct slot { int* p; const slot& operator= ( int k ) const { *p = k; return *this; } }; struct plain { int v; };
+		int sum ( plain a = { }, plain b = { 4 } ) { return a.v * 10 + b.v; } plain made ( ) { return { 3 }; }
+		int text ( char* ) { return 1; } int text ( const char* ) { return 2; }
+		int failed ( ) {
+			in k { 3 }; int n = 0; const slot s { &n };
+			inner { &k }->v++; outer { { &k } }->v++; maker { &k }->v++; s = 8;
+			return k.v == 6 && n == 8 && ( made ( ) = plain { 9 } ).v == 9 && sum ( ) == 4 && sum ( { 2 } ) == 24 && text ( "a" ) == 2 ? 0 : 1;
+		}
+	)", "[over.ref] -> is asked again until it gives a pointer; const and temporary classes are assigned by their own operator", report );
+
+	conform_refused ( "struct s { int v; s& operator-> ( ) { return *this; } };\nint f ( s a ) { return a->v; }\n", "-> needs a pointer", 2, 25, report );
+
+}
+
+void tests::enums_may_be_defined_later ( check& report ) {
+
+	language_runs ( R"(
+		enum class kind : char; struct holds { kind k; enum side : short; side s; }; enum class kind : char { none, some = 5 }; enum holds::side : short { up = 7, down };
+		enum plain { one }; namespace inner { enum plain { one = 3 }; enum plain twice = one; }
+		struct base { struct part { int a = 1; }; }; struct next : base { struct part : base::part { int b = 2; }; part own; };
+		int failed ( ) {
+			holds h { kind::some, { } };
+			return sizeof ( h ) == 4 && static_cast < int > ( h.k ) == 5 && holds::down == 8 && holds::side::up == 7 && inner::twice == 3 && one == 0 && next { }.own.a + next { }.own.b == 3 ? 0 : 1;
+		}
+	)", "[dcl.enum] an enum with a base type is named first and defined later, and a nested name hides the one around it", report );
+
+	conform_refused ( "enum class e : int { a };\nenum class e : int { b };\n", "this enum is defined twice", 2, 12, report );
+	conform_refused ( "struct s { };\nenum s::e : int { a };\n", "e is not declared in s", 2, 9, report );
+	conform_refused ( "enum class e : int;\nenum class e : char { a };\n", "this enum was declared before with another base type", 2, 12, report );
+
+}
+
 void tests::spellings_of_other_compilers_mean_the_same ( check& report ) {
 
 	language_runs ( R"(
@@ -825,6 +862,8 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "final_and_override_are_checked", final_and_override_are_checked );
 	into.add ( "literal_operators_are_called", literal_operators_are_called );
 	into.add ( "characters_have_the_type_of_their_spelling", characters_have_the_type_of_their_spelling );
+	into.add ( "operators_and_defaults_take_classes", operators_and_defaults_take_classes );
+	into.add ( "enums_may_be_defined_later", enums_may_be_defined_later );
 	into.add ( "spellings_of_other_compilers_mean_the_same", spellings_of_other_compilers_mean_the_same );
 
 }

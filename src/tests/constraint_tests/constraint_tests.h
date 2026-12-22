@@ -18,6 +18,8 @@ namespace tests {
 
 	void constraints_check_what_auto_stands_for ( check& report );
 
+	void constraints_name_the_parameters ( check& report );
+
 	void constraints_refuse_what_they_exclude ( check& report );
 
 	void constraint_tests ( suite& into );

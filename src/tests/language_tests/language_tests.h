@@ -58,6 +58,10 @@ namespace tests {
 
 	void characters_have_the_type_of_their_spelling ( check& report );
 
+	void operators_and_defaults_take_classes ( check& report );
+
+	void enums_may_be_defined_later ( check& report );
+
 	void spellings_of_other_compilers_mean_the_same ( check& report );
 
 	void language_tests ( suite& into );

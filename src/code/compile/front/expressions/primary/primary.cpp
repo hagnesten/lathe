@@ -146,19 +146,10 @@ code::operand code::expressions_primary ( translation& t ) {
 
 		bool angle = t.in_angle;
 		int32_t close = read_close_of ( t, t.at );
+		int32_t dots = expressions_fold_dots ( t, t.at, close );
 
-		for ( int32_t i = t.at + 1, depth = 0; i < close; i++ ) {
-
-			const piece& inside = t.tokens [ i ];
-
-			if ( piece_mark ( inside, "(" ) || piece_mark ( inside, "[" ) || piece_mark ( inside, "{" ) )
-				depth++;
-			else if ( piece_mark ( inside, ")" ) || piece_mark ( inside, "]" ) || piece_mark ( inside, "}" ) )
-				depth--;
-			else if ( depth == 0 && piece_mark ( inside, "..." ) && ( ( i == t.at + 1 && expressions_fold_operator ( t, i + 1 ) ) || ( i > t.at + 1 && expressions_fold_operator ( t, i - 1 ) ) ) )
-				return expressions_fold ( t, t.at, i, close );
-
-		}
+		if ( dots >= 0 )
+			return expressions_fold ( t, t.at, dots, close );
 
 		t.at++;
 		t.in_angle = false;
