@@ -58,7 +58,7 @@ void workshop::comparing_split ( const char* letters, int32_t size, stock::list 
 
 			compared_entity& one = out [ last ];
 
-			one.whole = stock::text ( stock::writer ( ).add ( one.whole ).add ( line ).letter ( '\n' ).get ( ) );
+			one.whole = stock::writer ( ).add ( one.whole ).add ( line ).letter ( '\n' ).take ( );
 
 			if ( !( type == "entity" ) ) {
 
@@ -74,7 +74,7 @@ void workshop::comparing_split ( const char* letters, int32_t size, stock::list 
 
 				}
 
-				one.parts [ part ].lines = stock::text ( stock::writer ( ).add ( one.parts [ part ].lines ).add ( line ).letter ( '\n' ).get ( ) );
+				one.parts [ part ].lines = stock::writer ( ).add ( one.parts [ part ].lines ).add ( line ).letter ( '\n' ).take ( );
 
 				const char* named = "name.value ";
 				int32_t value = at;
@@ -249,7 +249,7 @@ stock::text workshop::comparing_only ( const stock::text& lines, const stock::te
 		stock::text line = lines.part ( start, end - start );
 		stock::text whole ( stock::writer ( ).add ( line ).letter ( '\n' ).get ( ) );
 		int32_t found = other.find ( whole.get ( ) );
-		bool kept = found == 0 || ( found > 0 && other.find ( stock::text ( stock::writer ( ).letter ( '\n' ).add ( whole ).get ( ) ).get ( ) ) >= 0 );
+		bool kept = found == 0 || ( found > 0 && other.find ( stock::writer ( ).letter ( '\n' ).add ( whole ).take ( ).get ( ) ) >= 0 );
 
 		if ( !kept && end > start )
 			out.add ( whole );

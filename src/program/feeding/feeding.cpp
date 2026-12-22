@@ -15,7 +15,7 @@ bool program::feeding_read ( const stock::text& path, stock::list < feed_step >&
 
 	if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 		return false;
 
@@ -42,7 +42,7 @@ bool program::feeding_read ( const stock::text& path, stock::list < feed_step >&
 
 		if ( !feeding_line ( words, step, why ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( path ).letter ( ':' ).number ( line ).add ( ": " ).add ( why ).get ( ) );
+			why = stock::writer ( ).add ( path ).letter ( ':' ).number ( line ).add ( ": " ).add ( why ).take ( );
 
 			return false;
 

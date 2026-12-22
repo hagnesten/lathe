@@ -16,7 +16,7 @@ stock::text workshop::recovering_name ( const stock::text& folder, const stock::
 	stock::text normal = stock::path_normalize ( path );
 	uint64_t hash = stock::hash_bytes ( normal.get ( ), normal.size ( ) );
 
-	return stock::path_join ( folder, stock::text ( stock::writer ( ).add ( stock::path_name ( normal ) ).letter ( '.' ).hex ( hash, 16 ).add ( RECOVERING_ENDING ).get ( ) ) );
+	return stock::path_join ( folder, stock::writer ( ).add ( stock::path_name ( normal ) ).letter ( '.' ).hex ( hash, 16 ).add ( RECOVERING_ENDING ).take ( ) );
 
 }
 

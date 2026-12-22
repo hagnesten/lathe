@@ -272,7 +272,7 @@ bool workshop::committing_status ( action_context& at, const action_values& give
 		lines.letter ( one.staged ).letter ( one.worked ).letter ( ' ' ).add ( one.path ).letter ( '\n' );
 
 	out.value = stock::text ( lines.get ( ), lines.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( local.files.count ( ) ).add ( local.files.count ( ) == 1 ? " change on " : " changes on " ).add ( local.branch ).get ( ) );
+	out.message = stock::writer ( ).number ( local.files.count ( ) ).add ( local.files.count ( ) == 1 ? " change on " : " changes on " ).add ( local.branch ).take ( );
 
 	if ( at.changes )
 		versioning_refresh ( *at.changes );
@@ -291,7 +291,7 @@ bool workshop::committing_stage ( action_context& at, const action_values& given
 	add.push ( path );
 	steps.push ( add );
 
-	return committing_steps ( at, steps, "Staging", stock::text ( stock::writer ( ).add ( "staged " ).add ( path ).get ( ) ).get ( ), out );
+	return committing_steps ( at, steps, "Staging", stock::writer ( ).add ( "staged " ).add ( path ).take ( ).get ( ), out );
 
 }
 
@@ -333,7 +333,7 @@ bool workshop::committing_unstage ( action_context& at, const action_values& giv
 	back.push ( path );
 	steps.push ( back );
 
-	return committing_steps ( at, steps, "Unstaging", stock::text ( stock::writer ( ).add ( "unstaged " ).add ( path ).get ( ) ).get ( ), out );
+	return committing_steps ( at, steps, "Unstaging", stock::writer ( ).add ( "unstaged " ).add ( path ).take ( ).get ( ), out );
 
 }
 

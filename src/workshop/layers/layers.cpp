@@ -37,9 +37,9 @@ stock::text workshop::layers_part ( const image::psd_file& file, int32_t layer )
 			same++;
 
 	if ( same == 1 && !one.name.empty ( ) && one.name.find ( "#" ) < 0 && !one.name.starts ( "@" ) )
-		return stock::text ( stock::writer ( ).add ( "#layer=" ).add ( one.name ).get ( ) );
+		return stock::writer ( ).add ( "#layer=" ).add ( one.name ).take ( );
 
-	return stock::text ( stock::writer ( ).add ( "#layer=@" ).number ( layer ).get ( ) );
+	return stock::writer ( ).add ( "#layer=@" ).number ( layer ).take ( );
 
 }
 
@@ -57,7 +57,7 @@ bool workshop::layers_create ( action_context& at, const action_values& given, a
 
 	if ( !path || !making_relative ( root, stock::text ( path ), relative ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the file must be inside the game's folder, " ).add ( root ).get ( ) );
+		out.message = stock::writer ( ).add ( "the file must be inside the game's folder, " ).add ( root ).take ( );
 
 		return false;
 
@@ -70,7 +70,7 @@ bool workshop::layers_create ( action_context& at, const action_values& given, a
 
 	if ( os::file_size ( full, size ) != os::file_error::NONE || size <= 0 || size > LAYERS_FILE_MOST || os::file_load ( full, bytes ) != os::file_error::NONE || !image::psd_read ( bytes.data ( ), bytes.count ( ), file, why ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the file cannot be read: " ).add ( why.empty ( ) ? "it is not there" : why.get ( ) ).get ( ) );
+		out.message = stock::writer ( ).add ( "the file cannot be read: " ).add ( why.empty ( ) ? "it is not there" : why.get ( ) ).take ( );
 
 		return false;
 
@@ -127,7 +127,7 @@ bool workshop::layers_create ( action_context& at, const action_values& given, a
 			stock::writer spot;
 			stock::writer size_of;
 			stock::writer tint;
-			stock::text picture = stock::text ( stock::writer ( ).add ( relative ).add ( layers_part ( file, i ) ).get ( ) );
+			stock::text picture = stock::writer ( ).add ( relative ).add ( layers_part ( file, i ) ).take ( );
 
 			spot.real ( cx / pixels ).letter ( ' ' ).real ( cy / pixels ).letter ( ' ' ).real ( static_cast < double > ( i ) * LAYERS_DEPTH_STEP );
 			size_of.real ( width / pixels ).letter ( ' ' ).real ( height / pixels );
@@ -165,7 +165,7 @@ bool workshop::layers_create ( action_context& at, const action_values& given, a
 	if ( blended > 0 )
 		said.add ( "; " ).number ( blended ).add ( blended == 1 ? " layer uses a blend mode that sprites draw as normal" : " layers use blend modes that sprites draw as normal" );
 
-	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( top ).get ( ) );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( top ).take ( );
 	out.message = stock::text ( said.get ( ) );
 
 	return true;

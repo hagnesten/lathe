@@ -112,7 +112,7 @@ bool workshop::opening_scene ( action_context& at, const action_values& given, a
 		return false;
 
 	at.selection.clear ( );
-	out.message = stock::text ( stock::writer ( ).add ( "opened " ).add ( stock::path_name ( stock::text ( path ) ) ).get ( ) );
+	out.message = stock::writer ( ).add ( "opened " ).add ( stock::path_name ( stock::text ( path ) ) ).take ( );
 
 	return true;
 
@@ -128,7 +128,7 @@ bool workshop::opening_project ( action_context& at, const action_values& given,
 
 	if ( at.game && found.file == at.game->file ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( found.name ).add ( " is already open" ).get ( ) );
+		out.message = stock::writer ( ).add ( found.name ).add ( " is already open" ).take ( );
 
 		return false;
 
@@ -136,7 +136,7 @@ bool workshop::opening_project ( action_context& at, const action_values& given,
 
 	*at.project_wanted = found.file;
 	out.value = found.file;
-	out.message = stock::text ( stock::writer ( ).add ( "opening " ).add ( found.name ).get ( ) );
+	out.message = stock::writer ( ).add ( "opening " ).add ( found.name ).take ( );
 
 	return true;
 
@@ -179,7 +179,7 @@ bool workshop::opening_recent ( action_context& at, const action_values& given, 
 		lines.add ( one.path ).letter ( '\t' ).add ( one.name ).letter ( '\t' ).number ( one.opened ).letter ( '\t' ).add ( one.pinned ? "pinned" : "" ).letter ( '\n' );
 
 	out.value = stock::text ( lines.get ( ), lines.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( entries.count ( ) ).add ( entries.count ( ) == 1 ? " recent project" : " recent projects" ).get ( ) );
+	out.message = stock::writer ( ).number ( entries.count ( ) ).add ( entries.count ( ) == 1 ? " recent project" : " recent projects" ).take ( );
 
 	return true;
 
@@ -193,13 +193,13 @@ bool workshop::opening_pin ( action_context& at, const action_values& given, act
 
 	if ( at.recent.empty ( ) || !hub_pin ( at.recent, path, pinned ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( path ).add ( " is not on the recent list" ).get ( ) );
+		out.message = stock::writer ( ).add ( path ).add ( " is not on the recent list" ).take ( );
 
 		return false;
 
 	}
 
-	out.message = stock::text ( stock::writer ( ).add ( pinned ? "pinned " : "unpinned " ).add ( stock::path_name ( path ) ).get ( ) );
+	out.message = stock::writer ( ).add ( pinned ? "pinned " : "unpinned " ).add ( stock::path_name ( path ) ).take ( );
 
 	return true;
 
@@ -211,13 +211,13 @@ bool workshop::opening_forget ( action_context& at, const action_values& given, 
 
 	if ( at.recent.empty ( ) || !hub_forget ( at.recent, path ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( path ).add ( " is not on the recent list" ).get ( ) );
+		out.message = stock::writer ( ).add ( path ).add ( " is not on the recent list" ).take ( );
 
 		return false;
 
 	}
 
-	out.message = stock::text ( stock::writer ( ).add ( "removed " ).add ( stock::path_name ( path ) ).add ( " from the recent list" ).get ( ) );
+	out.message = stock::writer ( ).add ( "removed " ).add ( stock::path_name ( path ) ).add ( " from the recent list" ).take ( );
 
 	return true;
 

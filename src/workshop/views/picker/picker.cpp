@@ -201,7 +201,7 @@ int32_t workshop::views_picker ( shell& made, double* rgba ) {
 	int32_t number = ui.nodes.count ( );
 	double stops = static_cast < double > ( state.intensity );
 	double changed = stops;
-	int32_t moved = gui::number ( ui, "picker intensity", stock::text ( stock::writer ( ).fixed ( stops, 2 ).get ( ) ).get ( ), stops, PICKER_STEP, changed );
+	int32_t moved = gui::number ( ui, "picker intensity", stock::writer ( ).fixed ( stops, 2 ).take ( ).get ( ), stops, PICKER_STEP, changed );
 
 	if ( ui.nodes [ number ].hovered && !ui.nodes [ number ].focused )
 		made.cursor = SHELL_CURSOR_ACROSS;

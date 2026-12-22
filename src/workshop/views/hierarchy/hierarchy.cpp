@@ -295,7 +295,7 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 		if ( clicked == TREE_PICKED ) {
 
 			choosing_click ( made, id, ui.pointer.control, ui.pointer.shift );
-			made.status = made.chosen.count ( ) > 1 ? stock::text ( stock::writer ( ).number ( made.chosen.count ( ) ).add ( " entities selected" ).get ( ) ) : stock::text ( stock::writer ( ).add ( "Selected " ).add ( name ).get ( ) );
+			made.status = made.chosen.count ( ) > 1 ? stock::writer ( ).number ( made.chosen.count ( ) ).add ( " entities selected" ).take ( ) : stock::writer ( ).add ( "Selected " ).add ( name ).take ( );
 
 		}
 

@@ -261,7 +261,7 @@ int32_t workshop::views_gradient_key ( shell& made, const char* key, world::ramp
 	float shade [ 4 ] = { edited.colors [ index ] [ 0 ], edited.colors [ index ] [ 1 ], edited.colors [ index ] [ 2 ], edited.colors [ index ] [ 3 ] };
 
 	ui.nodes [ lead ].want_width = stock::max ( PAINT_ARROW + made.look.space_small - made.look.space, 0.0f );
-	gui::label ( ui, stock::text ( stock::writer ( ).add ( "Key " ).number ( index + 1 ).add ( " of " ).number ( count ).get ( ) ).get ( ), gui::tone::TEXT_DIM );
+	gui::label ( ui, stock::writer ( ).add ( "Key " ).number ( index + 1 ).add ( " of " ).number ( count ).take ( ).get ( ), gui::tone::TEXT_DIM );
 
 	int32_t swatch = gui::swatch ( ui, "gradient swatch", shade, CHECK_SIZE + 4.0f );
 
@@ -273,7 +273,7 @@ int32_t workshop::views_gradient_key ( shell& made, const char* key, world::ramp
 	int32_t place = ui.nodes.count ( );
 	double percent = stock::round ( static_cast < double > ( edited.at [ index ] ) * 1000.0 ) / 10.0;
 	double changed = percent;
-	int32_t moved = gui::number ( ui, "gradient location", stock::text ( stock::writer ( ).real ( percent ).get ( ) ).get ( ), percent, GRADIENT_STEP, changed );
+	int32_t moved = gui::number ( ui, "gradient location", stock::writer ( ).real ( percent ).take ( ).get ( ), percent, GRADIENT_STEP, changed );
 
 	gui::grow ( ui, place, 1.0f );
 

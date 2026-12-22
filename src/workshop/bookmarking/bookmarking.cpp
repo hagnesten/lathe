@@ -13,7 +13,7 @@ stock::text workshop::bookmarking_file ( const action_context& at ) {
 
 	stock::text stem = stock::path_stem ( at.doc->name );
 
-	return stock::path_join ( stock::path_join ( at.game->folder, BOOKMARKS_FOLDER ), stock::text ( stock::writer ( ).add ( stem.empty ( ) ? stock::text ( "untitled" ) : stem ).add ( ".lines" ).get ( ) ) );
+	return stock::path_join ( stock::path_join ( at.game->folder, BOOKMARKS_FOLDER ), stock::writer ( ).add ( stem.empty ( ) ? stock::text ( "untitled" ) : stem ).add ( ".lines" ).take ( ) );
 
 }
 
@@ -116,7 +116,7 @@ bool workshop::bookmarking_save ( const action_context& at, stock::text& why ) {
 	if ( os::file_replace ( file, out.out.get ( ), out.out.size ( ) ) == os::file_error::NONE )
 		return true;
 
-	why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( file ).get ( ) );
+	why = stock::writer ( ).add ( "cannot write " ).add ( file ).take ( );
 
 	return false;
 
@@ -215,7 +215,7 @@ bool workshop::bookmarking_set ( action_context& at, const action_values& given,
 	if ( !bookmarking_save ( at, out.message ) )
 		return false;
 
-	out.message = stock::text ( stock::writer ( ).add ( "kept the view as bookmark " ).number ( slot ).get ( ) );
+	out.message = stock::writer ( ).add ( "kept the view as bookmark " ).number ( slot ).take ( );
 
 	return true;
 
@@ -232,7 +232,7 @@ bool workshop::bookmarking_go ( action_context& at, const action_values& given, 
 
 	if ( !mark.used ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no bookmark " ).number ( slot ).add ( " in this scene; Ctrl+" ).number ( slot ).add ( " keeps one" ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no bookmark " ).number ( slot ).add ( " in this scene; Ctrl+" ).number ( slot ).add ( " keeps one" ).take ( );
 
 		return false;
 
@@ -249,7 +249,7 @@ bool workshop::bookmarking_go ( action_context& at, const action_values& given, 
 	at.orbit->pitch = static_cast < float > ( mark.pitch );
 	at.orbit->distance = static_cast < float > ( mark.distance );
 	at.orbit->framed = true;
-	out.message = stock::text ( stock::writer ( ).add ( "the scene views went to bookmark " ).number ( slot ).get ( ) );
+	out.message = stock::writer ( ).add ( "the scene views went to bookmark " ).number ( slot ).take ( );
 
 	return true;
 
@@ -283,7 +283,7 @@ bool workshop::bookmarking_list ( action_context& at, const action_values& given
 	}
 
 	out.value = stock::text ( value.get ( ), value.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( count ).add ( count == 1 ? " bookmark" : " bookmarks" ).get ( ) );
+	out.message = stock::writer ( ).number ( count ).add ( count == 1 ? " bookmark" : " bookmarks" ).take ( );
 
 	return true;
 

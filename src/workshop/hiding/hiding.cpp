@@ -164,7 +164,7 @@ bool workshop::hiding_write ( const stock::text& folder, const hiding_state& sta
 	if ( os::file_replace ( file, out.out.get ( ), out.out.size ( ) ) == os::file_error::NONE )
 		return true;
 
-	why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( file ).get ( ) );
+	why = stock::writer ( ).add ( "cannot write " ).add ( file ).take ( );
 
 	return false;
 
@@ -269,7 +269,7 @@ bool workshop::hiding_ids ( action_context& at, const action_values& given, stoc
 
 			if ( !id || !journal_entity ( *at.doc, id ).valid ( ) ) {
 
-				result.message = stock::text ( stock::writer ( ).add ( "there is no entity " ).add ( word ).add ( " in the document" ).get ( ) );
+				result.message = stock::writer ( ).add ( "there is no entity " ).add ( word ).add ( " in the document" ).take ( );
 
 				return false;
 
@@ -344,7 +344,7 @@ bool workshop::hiding_hide ( action_context& at, const action_values& given, act
 	if ( !hiding_keep ( at, out ) )
 		return false;
 
-	out.message = stock::text ( stock::writer ( ).number ( ids.count ( ) ).add ( ids.count ( ) == 1 ? " entity " : " entities " ).add ( hide ? "hidden in the scene views" : "shown in the scene views" ).get ( ) );
+	out.message = stock::writer ( ).number ( ids.count ( ) ).add ( ids.count ( ) == 1 ? " entity " : " entities " ).add ( hide ? "hidden in the scene views" : "shown in the scene views" ).take ( );
 
 	return true;
 
@@ -379,7 +379,7 @@ bool workshop::hiding_lock ( action_context& at, const action_values& given, act
 	if ( !hiding_keep ( at, out ) )
 		return false;
 
-	out.message = stock::text ( stock::writer ( ).number ( ids.count ( ) ).add ( ids.count ( ) == 1 ? " entity " : " entities " ).add ( lock ? "locked" : "unlocked" ).get ( ) );
+	out.message = stock::writer ( ).number ( ids.count ( ) ).add ( ids.count ( ) == 1 ? " entity " : " entities " ).add ( lock ? "locked" : "unlocked" ).take ( );
 
 	return true;
 
@@ -442,7 +442,7 @@ bool workshop::hiding_filter ( action_context& at, const action_values& given, a
 
 			if ( at.doc && at.doc->in && world::types_find ( at.doc->in->types, name.get ( ) ) < 0 ) {
 
-				out.message = stock::text ( stock::writer ( ).add ( "there is no component named " ).add ( name ).get ( ) );
+				out.message = stock::writer ( ).add ( "there is no component named " ).add ( name ).take ( );
 
 				return false;
 
@@ -461,7 +461,7 @@ bool workshop::hiding_filter ( action_context& at, const action_values& given, a
 	if ( !hiding_keep ( at, out ) )
 		return false;
 
-	out.message = names.empty ( ) ? stock::text ( "the scene views pick everything" ) : stock::text ( stock::writer ( ).add ( "the scene views pick only entities with " ).add ( typed ).get ( ) );
+	out.message = names.empty ( ) ? stock::text ( "the scene views pick everything" ) : stock::writer ( ).add ( "the scene views pick only entities with " ).add ( typed ).take ( );
 
 	return true;
 

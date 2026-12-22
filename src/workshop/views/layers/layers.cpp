@@ -87,7 +87,7 @@ void workshop::views_layers_row ( shell& made, const world::world& in, int32_t t
 
 	int32_t count = layering_count ( in, made.doc->scene, type );
 
-	gui::label ( ui, stock::text ( stock::writer ( ).number ( count ).add ( count == 1 ? " entity" : " entities" ).get ( ) ).get ( ), gui::tone::TEXT_DIM );
+	gui::label ( ui, stock::writer ( ).number ( count ).add ( count == 1 ? " entity" : " entities" ).take ( ).get ( ), gui::tone::TEXT_DIM );
 	gui::end ( ui );
 
 }

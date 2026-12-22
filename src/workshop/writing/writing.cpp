@@ -11,7 +11,7 @@ bool workshop::writing_load ( text_document& doc, const stock::text& path, stock
 
 	if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 		return false;
 
@@ -19,7 +19,7 @@ bool workshop::writing_load ( text_document& doc, const stock::text& path, stock
 
 	if ( bytes.count ( ) > WRITING_SIZE_MOST ) {
 
-		why = stock::text ( stock::writer ( ).add ( path ).add ( " is too large to edit" ).get ( ) );
+		why = stock::writer ( ).add ( path ).add ( " is too large to edit" ).take ( );
 
 		return false;
 
@@ -49,7 +49,7 @@ bool workshop::writing_save ( text_document& doc, stock::text& why ) {
 
 	if ( os::file_replace ( doc.path, out.get ( ), out.size ( ) ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( doc.path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot write " ).add ( doc.path ).take ( );
 
 		return false;
 
@@ -232,17 +232,17 @@ void workshop::writing_raw_insert ( text_document& doc, text_spot at, const stoc
 
 	if ( parts.count ( ) == 1 ) {
 
-		doc.lines [ at.line ] = stock::text ( stock::writer ( ).add ( head ).add ( parts [ 0 ] ).add ( tail ).get ( ) );
+		doc.lines [ at.line ] = stock::writer ( ).add ( head ).add ( parts [ 0 ] ).add ( tail ).take ( );
 
 		return;
 
 	}
 
-	doc.lines [ at.line ] = stock::text ( stock::writer ( ).add ( head ).add ( parts [ 0 ] ).get ( ) );
+	doc.lines [ at.line ] = stock::writer ( ).add ( head ).add ( parts [ 0 ] ).take ( );
 
 	for ( int32_t i = 1; i < parts.count ( ); i++ ) {
 
-		stock::text made = i + 1 == parts.count ( ) ? stock::text ( stock::writer ( ).add ( parts [ i ] ).add ( tail ).get ( ) ) : parts [ i ];
+		stock::text made = i + 1 == parts.count ( ) ? stock::writer ( ).add ( parts [ i ] ).add ( tail ).take ( ) : parts [ i ];
 
 		doc.lines.insert ( at.line + i, made );
 
@@ -267,7 +267,7 @@ void workshop::writing_raw_erase ( text_document& doc, text_spot from, text_spot
 	stock::text head = doc.lines [ from.line ].part ( 0, from.column );
 	stock::text tail = doc.lines [ to.line ].part ( to.column, doc.lines [ to.line ].size ( ) - to.column );
 
-	doc.lines [ from.line ] = stock::text ( stock::writer ( ).add ( head ).add ( tail ).get ( ) );
+	doc.lines [ from.line ] = stock::writer ( ).add ( head ).add ( tail ).take ( );
 
 	for ( int32_t line = to.line; line > from.line; line-- )
 		doc.lines.remove ( line );
@@ -317,7 +317,7 @@ void workshop::writing_apply ( text_document& doc, text_spot from, text_spot to,
 
 		text_change& last = doc.undo.back ( );
 
-		last.added = stock::text ( stock::writer ( ).add ( last.added ).add ( added ).get ( ) );
+		last.added = stock::writer ( ).add ( last.added ).add ( added ).take ( );
 		last.caret_after = made.caret_after;
 		doc.redo.clear ( );
 
@@ -744,7 +744,7 @@ void workshop::writing_duplicate ( text_document& doc ) {
 	if ( writing_same ( from, to ) ) {
 
 		text_spot end { from.line, doc.lines [ from.line ].size ( ) };
-		stock::text copy = stock::text ( stock::writer ( ).letter ( '\n' ).add ( doc.lines [ from.line ] ).get ( ) );
+		stock::text copy = stock::writer ( ).letter ( '\n' ).add ( doc.lines [ from.line ] ).take ( );
 		int32_t column = doc.caret.column;
 
 		writing_apply ( doc, end, end, copy, false );

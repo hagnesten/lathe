@@ -59,7 +59,7 @@ bool workshop::pacing_shape ( action_context& at, const action_values& given, ac
 			found = i;
 
 	*at.game_shape = found;
-	out.message = stock::text ( stock::writer ( ).add ( "the Game view is shaped " ).add ( pacing_shape_title ( found ) ).get ( ) );
+	out.message = stock::writer ( ).add ( "the Game view is shaped " ).add ( pacing_shape_title ( found ) ).take ( );
 
 	return true;
 
@@ -116,7 +116,7 @@ bool workshop::pacing_rate ( action_context& at, const action_values& given, act
 			found = i;
 
 	*at.frame_cap = pacing_rate_value ( found );
-	out.message = stock::text ( stock::writer ( ).add ( "drawing at " ).add ( pacing_rate_name ( *at.frame_cap ) ).add ( *at.frame_cap > 0 ? " frames a second at most" : " frames a second" ).get ( ) );
+	out.message = stock::writer ( ).add ( "drawing at " ).add ( pacing_rate_name ( *at.frame_cap ) ).add ( *at.frame_cap > 0 ? " frames a second at most" : " frames a second" ).take ( );
 
 	return true;
 
@@ -145,7 +145,7 @@ stock::text workshop::pacing_rate_name ( int32_t fps ) {
 	if ( fps <= 0 )
 		return stock::text ( "unlimited" );
 
-	return stock::text ( stock::writer ( ).number ( fps ).get ( ) );
+	return stock::writer ( ).number ( fps ).take ( );
 
 }
 

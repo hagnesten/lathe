@@ -66,7 +66,7 @@ void workshop::views_shortcuts ( shell& made ) {
 		gui::align ( ui, row, gui::node_align::CENTER );
 		gui::grow ( ui, title, 1.0f );
 		gui::keep_start ( ui, title );
-		gui::tip ( ui, title, stock::text ( stock::writer ( ).add ( one.name ).add ( ": " ).add ( one.description ).get ( ) ).get ( ) );
+		gui::tip ( ui, title, stock::writer ( ).add ( one.name ).add ( ": " ).add ( one.description ).take ( ).get ( ) );
 
 		int32_t field = ui.nodes.count ( );
 

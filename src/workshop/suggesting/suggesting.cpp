@@ -133,8 +133,8 @@ void workshop::suggesting_file ( suggestion_index& into, const stock::text& path
 
 			for ( const code::declared_value& value : one.values ) {
 
-				suggesting_add ( into, value.name, stock::text ( stock::writer ( ).add ( "= " ).number ( value.value ).get ( ) ), one.name, suggestion_kind::VALUE );
-				suggesting_add ( into, value.name, stock::text ( stock::writer ( ).add ( one.name ).add ( " = " ).number ( value.value ).get ( ) ), space, suggestion_kind::VALUE );
+				suggesting_add ( into, value.name, stock::writer ( ).add ( "= " ).number ( value.value ).take ( ), one.name, suggestion_kind::VALUE );
+				suggesting_add ( into, value.name, stock::writer ( ).add ( one.name ).add ( " = " ).number ( value.value ).take ( ), space, suggestion_kind::VALUE );
 				coloring_name ( into.names, value.name, COLORING_NAME_VALUE );
 
 			}
@@ -302,7 +302,7 @@ void workshop::suggesting_find ( const suggestion_index& index, const text_docum
 	if ( !ask.members && ( ask.owner.empty ( ) ? ask.prefix.size ( ) >= 1 : found.empty ( ) ) ) {
 
 		int32_t words = 0;
-		stock::text after = stock::text ( stock::writer ( ).add ( ask.owner ).add ( "::" ).get ( ) );
+		stock::text after = stock::writer ( ).add ( ask.owner ).add ( "::" ).take ( );
 
 		for ( int32_t line = 0; line < doc.lines.count ( ) && words < SUGGESTING_WORDS_MOST; line++ ) {
 

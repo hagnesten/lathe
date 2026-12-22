@@ -122,7 +122,7 @@ bool workshop::browsing_folder ( const action_context& at, const char* given, st
 
 	if ( !stock::path_holds ( root, folder ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( folder ).add ( " is not inside the game's folder, " ).add ( root ).get ( ) );
+		why = stock::writer ( ).add ( folder ).add ( " is not inside the game's folder, " ).add ( root ).take ( );
 
 		return false;
 
@@ -130,7 +130,7 @@ bool workshop::browsing_folder ( const action_context& at, const char* given, st
 
 	if ( !os::file_is_folder ( folder ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( folder ).add ( " is not a folder" ).get ( ) );
+		why = stock::writer ( ).add ( folder ).add ( " is not a folder" ).take ( );
 
 		return false;
 
@@ -159,7 +159,7 @@ bool workshop::browsing_list ( action_context& at, const action_values& given, a
 	}
 
 	out.value = stock::text ( lines.get ( ), lines.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( folders ).add ( folders == 1 ? " folder and " : " folders and " ).number ( entries.count ( ) - folders ).add ( entries.count ( ) - folders == 1 ? " file in " : " files in " ).add ( folder ).get ( ) );
+	out.message = stock::writer ( ).number ( folders ).add ( folders == 1 ? " folder and " : " folders and " ).number ( entries.count ( ) - folders ).add ( entries.count ( ) - folders == 1 ? " file in " : " files in " ).add ( folder ).take ( );
 
 	return true;
 
@@ -174,7 +174,7 @@ bool workshop::browsing_show ( action_context& at, const action_values& given, a
 
 	*at.content = folder;
 	dock_show ( *at.layout, static_cast < int32_t > ( dock_view::CONTENT ) );
-	out.message = stock::text ( stock::writer ( ).add ( "showing " ).add ( folder ).get ( ) );
+	out.message = stock::writer ( ).add ( "showing " ).add ( folder ).take ( );
 
 	return true;
 

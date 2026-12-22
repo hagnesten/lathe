@@ -61,7 +61,7 @@ bool workshop::tutoring_parse ( const char* letters, int32_t size, const char* n
 
 			tutorial_step& last = out.steps.back ( );
 
-			last.words = last.words.empty ( ) ? line : stock::text ( stock::writer ( ).add ( last.words ).letter ( ' ' ).add ( line ).get ( ) );
+			last.words = last.words.empty ( ) ? line : stock::writer ( ).add ( last.words ).letter ( ' ' ).add ( line ).take ( );
 
 		}
 
@@ -224,7 +224,7 @@ bool workshop::tutoring_start ( action_context& at, const action_values& given, 
 
 	if ( !tutoring_find ( at, name, found ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no tutorial named " ).add ( name ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no tutorial named " ).add ( name ).take ( );
 
 		return false;
 
@@ -235,7 +235,7 @@ bool workshop::tutoring_start ( action_context& at, const action_values& given, 
 	at.tutoring->finished = false;
 	at.tutoring->at = 0;
 	at.tutoring->shown = -1;
-	out.message = stock::text ( stock::writer ( ).add ( "started the tutorial " ).add ( at.tutoring->running.title ).get ( ) );
+	out.message = stock::writer ( ).add ( "started the tutorial " ).add ( at.tutoring->running.title ).take ( );
 
 	return true;
 
@@ -287,7 +287,7 @@ bool workshop::tutoring_tutorials ( action_context& at, const action_values& giv
 		value.add ( i > 0 ? "\n" : "" ).add ( all [ i ].name ).add ( ": " ).add ( all [ i ].title );
 
 	out.value = stock::text ( value.get ( ), value.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( all.count ( ) ).add ( all.count ( ) == 1 ? " tutorial" : " tutorials" ).get ( ) );
+	out.message = stock::writer ( ).number ( all.count ( ) ).add ( all.count ( ) == 1 ? " tutorial" : " tutorials" ).take ( );
 
 	return true;
 

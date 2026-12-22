@@ -205,8 +205,8 @@ bool workshop::rigging_bone_create ( action_context& at, const action_values& gi
 
 	}
 
-	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( "made bone " ).add ( name && name [ 0 ] ? name : "Bone" ).get ( ) );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
+	out.message = stock::writer ( ).add ( "made bone " ).add ( name && name [ 0 ] ? name : "Bone" ).take ( );
 
 	return true;
 
@@ -267,7 +267,7 @@ bool workshop::rigging_skin_bind ( action_context& at, const action_values& give
 
 		if ( !animation::bones_is ( in, bones [ i ] ) ) {
 
-			out.message = stock::text ( stock::writer ( ).letter ( '@' ).natural ( ids [ i ] ).add ( " is not a bone" ).get ( ) );
+			out.message = stock::writer ( ).letter ( '@' ).natural ( ids [ i ] ).add ( " is not a bone" ).take ( );
 
 			return false;
 
@@ -295,7 +295,7 @@ bool workshop::rigging_skin_bind ( action_context& at, const action_values& give
 	}
 
 	journal_record ( *at.doc, id, in.types.skin_2d, before, "Bind skin" );
-	out.message = stock::text ( stock::writer ( ).add ( "bound " ).add ( naming_title ( in, one ) ).add ( " to " ).number ( ids.count ( ) ).add ( ids.count ( ) == 1 ? " bone" : " bones" ).add ( " on a " ).natural ( columns ).add ( " by " ).natural ( rows ).add ( " mesh" ).get ( ) );
+	out.message = stock::writer ( ).add ( "bound " ).add ( naming_title ( in, one ) ).add ( " to " ).number ( ids.count ( ) ).add ( ids.count ( ) == 1 ? " bone" : " bones" ).add ( " on a " ).natural ( columns ).add ( " by " ).natural ( rows ).add ( " mesh" ).take ( );
 
 	return true;
 
@@ -350,7 +350,7 @@ bool workshop::rigging_weights_auto ( action_context& at, const action_values& g
 	}
 
 	journal_record ( *at.doc, id, in.types.skin_2d, before, "Automatic weights" );
-	out.message = stock::text ( stock::writer ( ).add ( "weighted " ).number ( animation::skins_vertex_count ( columns, rows ) ).add ( " points of " ).add ( naming_title ( in, one ) ).add ( " across " ).number ( count ).add ( count == 1 ? " bone" : " bones" ).get ( ) );
+	out.message = stock::writer ( ).add ( "weighted " ).number ( animation::skins_vertex_count ( columns, rows ) ).add ( " points of " ).add ( naming_title ( in, one ) ).add ( " across " ).number ( count ).add ( count == 1 ? " bone" : " bones" ).take ( );
 
 	return true;
 
@@ -442,7 +442,7 @@ bool workshop::rigging_ik_create ( action_context& at, const action_values& give
 	}
 
 	out.value = stock::text ( link.get ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( naming_title ( in, bone ) ).add ( ccd ? " reaches with CCD for " : " reaches as a limb for " ).add ( naming_title ( in, journal_entity ( *at.doc, target ) ) ).get ( ) );
+	out.message = stock::writer ( ).add ( naming_title ( in, bone ) ).add ( ccd ? " reaches with CCD for " : " reaches as a limb for " ).add ( naming_title ( in, journal_entity ( *at.doc, target ) ) ).take ( );
 
 	return true;
 
@@ -493,7 +493,7 @@ bool workshop::rigging_rest ( action_context& at, const action_values& given, ac
 
 	}
 
-	out.message = stock::text ( stock::writer ( ).add ( "put " ).number ( bones.count ( ) ).add ( bones.count ( ) == 1 ? " bone" : " bones" ).add ( " back at rest" ).get ( ) );
+	out.message = stock::writer ( ).add ( "put " ).number ( bones.count ( ) ).add ( bones.count ( ) == 1 ? " bone" : " bones" ).add ( " back at rest" ).take ( );
 
 	return true;
 

@@ -130,7 +130,7 @@ bool workshop::selecting_field ( action_context& at, const action_values& given,
 
 	if ( !found ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no field " ).add ( whole ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no field " ).add ( whole ).take ( );
 
 		return false;
 
@@ -160,7 +160,7 @@ bool workshop::selecting_field ( action_context& at, const action_values& given,
 
 			if ( line.empty ( ) ) {
 
-				out.message = stock::text ( stock::writer ( ).add ( whole ).add ( " has no part " ).number ( part ).get ( ) );
+				out.message = stock::writer ( ).add ( whole ).add ( " has no part " ).number ( part ).take ( );
 
 				return false;
 
@@ -175,7 +175,7 @@ bool workshop::selecting_field ( action_context& at, const action_values& given,
 
 	}
 
-	out.message = stock::text ( stock::writer ( ).add ( "set " ).add ( whole ).add ( " on " ).number ( set ).add ( set == 1 ? " entity" : " entities" ).get ( ) );
+	out.message = stock::writer ( ).add ( "set " ).add ( whole ).add ( " on " ).number ( set ).add ( set == 1 ? " entity" : " entities" ).take ( );
 
 	return true;
 
@@ -189,7 +189,7 @@ bool workshop::selecting_add ( action_context& at, const action_values& given, a
 
 	if ( type == TYPES_NONE ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no component " ).add ( name ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no component " ).add ( name ).take ( );
 
 		return false;
 
@@ -209,7 +209,7 @@ bool workshop::selecting_add ( action_context& at, const action_values& given, a
 
 	}
 
-	out.message = stock::text ( stock::writer ( ).add ( "added " ).add ( name ).add ( " to " ).number ( added ).add ( added == 1 ? " entity" : " entities" ).get ( ) );
+	out.message = stock::writer ( ).add ( "added " ).add ( name ).add ( " to " ).number ( added ).add ( added == 1 ? " entity" : " entities" ).take ( );
 
 	return true;
 
@@ -223,7 +223,7 @@ bool workshop::selecting_remove ( action_context& at, const action_values& given
 
 	if ( type == TYPES_NONE ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no component " ).add ( name ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no component " ).add ( name ).take ( );
 
 		return false;
 
@@ -243,7 +243,7 @@ bool workshop::selecting_remove ( action_context& at, const action_values& given
 
 	}
 
-	out.message = stock::text ( stock::writer ( ).add ( "removed " ).add ( name ).add ( " from " ).number ( removed ).add ( removed == 1 ? " entity" : " entities" ).get ( ) );
+	out.message = stock::writer ( ).add ( "removed " ).add ( name ).add ( " from " ).number ( removed ).add ( removed == 1 ? " entity" : " entities" ).take ( );
 
 	return true;
 
@@ -268,7 +268,7 @@ bool workshop::selecting_set ( action_context& at, const action_values& given, a
 
 			if ( !id || !journal_entity ( *at.doc, id ).valid ( ) ) {
 
-				out.message = stock::text ( stock::writer ( ).add ( "there is no entity " ).add ( word ).add ( " in the document" ).get ( ) );
+				out.message = stock::writer ( ).add ( "there is no entity " ).add ( word ).add ( " in the document" ).take ( );
 
 				return false;
 
@@ -289,7 +289,7 @@ bool workshop::selecting_set ( action_context& at, const action_values& given, a
 		value.add ( i > 0 ? " " : "" ).letter ( '@' ).natural ( ids [ i ] );
 
 	out.value = stock::text ( value.get ( ), value.size ( ) );
-	out.message = ids.empty ( ) ? stock::text ( "nothing selected" ) : stock::text ( stock::writer ( ).number ( ids.count ( ) ).add ( ids.count ( ) == 1 ? " entity selected" : " entities selected" ).get ( ) );
+	out.message = ids.empty ( ) ? stock::text ( "nothing selected" ) : stock::writer ( ).number ( ids.count ( ) ).add ( ids.count ( ) == 1 ? " entity selected" : " entities selected" ).take ( );
 
 	return true;
 
@@ -320,7 +320,7 @@ bool workshop::selecting_destroy ( action_context& at, const action_values& give
 
 			if ( left.find ( world::scene_key ( in, children [ c ] ) ) < 0 ) {
 
-				out.message = stock::text ( stock::writer ( ).add ( naming_title ( in, one ) ).add ( " has a child that is not selected; select it too or move it out first" ).get ( ) );
+				out.message = stock::writer ( ).add ( naming_title ( in, one ) ).add ( " has a child that is not selected; select it too or move it out first" ).take ( );
 
 				return false;
 
@@ -363,7 +363,7 @@ bool workshop::selecting_destroy ( action_context& at, const action_values& give
 	}
 
 	at.selection.clear ( );
-	out.message = stock::text ( stock::writer ( ).add ( "destroyed " ).number ( destroyed ).add ( destroyed == 1 ? " entity" : " entities" ).get ( ) );
+	out.message = stock::writer ( ).add ( "destroyed " ).number ( destroyed ).add ( destroyed == 1 ? " entity" : " entities" ).take ( );
 
 	return true;
 
@@ -441,8 +441,8 @@ bool workshop::selecting_group ( action_context& at, const action_values& given,
 
 	at.selection.clear ( );
 	at.selection.push ( group );
-	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( group ).get ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( "grouped " ).number ( moving.count ( ) ).add ( moving.count ( ) == 1 ? " entity" : " entities" ).get ( ) );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( group ).take ( );
+	out.message = stock::writer ( ).add ( "grouped " ).number ( moving.count ( ) ).add ( moving.count ( ) == 1 ? " entity" : " entities" ).take ( );
 
 	return true;
 

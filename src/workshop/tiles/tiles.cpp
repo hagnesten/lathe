@@ -154,7 +154,7 @@ bool workshop::tiles_paint ( action_context& at, const action_values& given, act
 
 	if ( x < 0 || y < 0 || x + wide > map.width || y + high > map.height ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the cells must be inside the map, " ).number ( map.width ).add ( " across and " ).number ( map.height ).add ( " up" ).get ( ) );
+		out.message = stock::writer ( ).add ( "the cells must be inside the map, " ).number ( map.width ).add ( " across and " ).number ( map.height ).add ( " up" ).take ( );
 
 		return false;
 
@@ -167,7 +167,7 @@ bool workshop::tiles_paint ( action_context& at, const action_values& given, act
 			play::tiling_set ( *at.doc->in, one, static_cast < int32_t > ( column ), static_cast < int32_t > ( row ), static_cast < uint32_t > ( tile ) );
 
 	journal_record ( *at.doc, id, at.doc->in->types.tile_map_2d, before, "Paint tiles" );
-	out.message = stock::text ( stock::writer ( ).add ( tile == 0 ? "erased " : "painted " ).number ( wide * high ).add ( wide * high == 1 ? " cell" : " cells" ).get ( ) );
+	out.message = stock::writer ( ).add ( tile == 0 ? "erased " : "painted " ).number ( wide * high ).add ( wide * high == 1 ? " cell" : " cells" ).take ( );
 
 	return true;
 
@@ -197,7 +197,7 @@ bool workshop::tiles_fill ( action_context& at, const action_values& given, acti
 
 	if ( x < 0 || y < 0 || x >= map.width || y >= map.height ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the cell must be inside the map, " ).number ( map.width ).add ( " across and " ).number ( map.height ).add ( " up" ).get ( ) );
+		out.message = stock::writer ( ).add ( "the cell must be inside the map, " ).number ( map.width ).add ( " across and " ).number ( map.height ).add ( " up" ).take ( );
 
 		return false;
 
@@ -207,7 +207,7 @@ bool workshop::tiles_fill ( action_context& at, const action_values& given, acti
 	int32_t count = tiles_flood ( *at.doc->in, one, static_cast < int32_t > ( x ), static_cast < int32_t > ( y ), static_cast < uint32_t > ( tile ) );
 
 	journal_record ( *at.doc, id, at.doc->in->types.tile_map_2d, before, "Fill tiles" );
-	out.message = stock::text ( stock::writer ( ).add ( "filled " ).number ( count ).add ( count == 1 ? " cell" : " cells" ).get ( ) );
+	out.message = stock::writer ( ).add ( "filled " ).number ( count ).add ( count == 1 ? " cell" : " cells" ).take ( );
 
 	return true;
 
@@ -223,7 +223,7 @@ bool workshop::tiles_pick ( action_context& at, const action_values& given, acti
 	if ( at.brush->tool == BRUSHES_ERASE || at.brush->tool == BRUSHES_NONE )
 		at.brush->tool = BRUSHES_PAINT;
 
-	out.message = stock::text ( stock::writer ( ).add ( "painting with tile " ).number ( tile ).get ( ) );
+	out.message = stock::writer ( ).add ( "painting with tile " ).number ( tile ).take ( );
 
 	return true;
 

@@ -264,8 +264,8 @@ bool workshop::skeletons_create ( action_context& at, const action_values& given
 	while ( first < parts.count ( ) && parts [ first ].rank != 0 )
 		first++;
 
-	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( bone_ids [ first ] ).get ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( "rigged " ).add ( naming_title ( in, root ) ).add ( " with " ).number ( parts.count ( ) ).add ( parts.count ( ) == 1 ? " bone, " : " bones, " ).add ( names [ first ] ).add ( " at the root" ).get ( ) );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( bone_ids [ first ] ).take ( );
+	out.message = stock::writer ( ).add ( "rigged " ).add ( naming_title ( in, root ) ).add ( " with " ).number ( parts.count ( ) ).add ( parts.count ( ) == 1 ? " bone, " : " bones, " ).add ( names [ first ] ).add ( " at the root" ).take ( );
 
 	return true;
 

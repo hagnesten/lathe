@@ -85,7 +85,7 @@ bool workshop::ordering_reorder ( action_context& at, const action_values& given
 		if ( !journal_move ( doc, order [ i ], holder, i ) )
 			return false;
 
-	out.message = stock::text ( stock::writer ( ).add ( "now " ).number ( order.find ( id ) + 1 ).add ( " of " ).number ( order.count ( ) ).add ( " under its parent" ).get ( ) );
+	out.message = stock::writer ( ).add ( "now " ).number ( order.find ( id ) + 1 ).add ( " of " ).number ( order.count ( ) ).add ( " under its parent" ).take ( );
 
 	return true;
 

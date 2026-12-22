@@ -73,7 +73,7 @@ bool workshop::editors_edit ( action_context& at, const action_values& given, ac
 
 	if ( !file || !file [ 0 ] || !os::file_exists ( stock::text ( file ) ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no file " ).add ( file ? file : "" ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no file " ).add ( file ? file : "" ).take ( );
 
 		return false;
 
@@ -81,7 +81,7 @@ bool workshop::editors_edit ( action_context& at, const action_values& given, ac
 
 	at.code_file->push ( stock::path_normalize ( stock::text ( file ) ) );
 	at.code_line->push ( static_cast < int32_t > ( line ) );
-	out.message = stock::text ( stock::writer ( ).add ( "editing " ).add ( stock::path_name ( stock::text ( file ) ) ).get ( ) );
+	out.message = stock::writer ( ).add ( "editing " ).add ( stock::path_name ( stock::text ( file ) ) ).take ( );
 
 	return true;
 
@@ -126,7 +126,7 @@ bool workshop::editors_references ( action_context& at, const action_values& giv
 		dock_show ( *at.layout, static_cast < int32_t > ( dock_view::REFERENCES ) );
 
 	out.value = stock::text ( lines.get ( ), lines.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( hits.count ( ) ).add ( hits.count ( ) == 1 ? " reference to " : " references to " ).add ( name ).add ( " in " ).number ( count ).add ( count == 1 ? " file" : " files" ).get ( ) );
+	out.message = stock::writer ( ).number ( hits.count ( ) ).add ( hits.count ( ) == 1 ? " reference to " : " references to " ).add ( name ).add ( " in " ).number ( count ).add ( count == 1 ? " file" : " files" ).take ( );
 
 	return true;
 

@@ -148,7 +148,7 @@ bool workshop::versioning_run ( const changes_state& state, const stock::list < 
 
 	if ( !run.start ( settings ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot start " ).add ( state.git ).get ( ) );
+		why = stock::writer ( ).add ( "cannot start " ).add ( state.git ).take ( );
 
 		return false;
 
@@ -224,7 +224,7 @@ void workshop::versioning_show_diff ( changes_state& state, const stock::text& p
 		stock::text letters ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 		int32_t from = 0;
 
-		state.diff.push ( stock::text ( stock::writer ( ).add ( "new file " ).add ( path ).get ( ) ) );
+		state.diff.push ( stock::writer ( ).add ( "new file " ).add ( path ).take ( ) );
 
 		for ( int32_t at = 0; at <= letters.size ( ) && state.diff.count ( ) < VERSIONING_DIFF_MOST; at++ ) {
 
@@ -234,7 +234,7 @@ void workshop::versioning_show_diff ( changes_state& state, const stock::text& p
 			int32_t end = at > from && letters [ at - 1 ] == '\r' ? at - 1 : at;
 
 			if ( at < letters.size ( ) || end > from )
-				state.diff.push ( stock::text ( stock::writer ( ).letter ( '+' ).add ( letters.part ( from, end - from ) ).get ( ) ) );
+				state.diff.push ( stock::writer ( ).letter ( '+' ).add ( letters.part ( from, end - from ) ).take ( ) );
 
 			from = at + 1;
 
@@ -285,7 +285,7 @@ bool workshop::versioning_poll ( changes_state& state ) {
 
 	if ( !state.job.start ( settings ) ) {
 
-		state.problem = stock::text ( stock::writer ( ).add ( "cannot start " ).add ( state.git ).get ( ) );
+		state.problem = stock::writer ( ).add ( "cannot start " ).add ( state.git ).take ( );
 		state.queue.clear ( );
 
 		return false;

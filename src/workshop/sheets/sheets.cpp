@@ -64,7 +64,7 @@ bool workshop::sheets_load ( const stock::text& path, image::aseprite_file& file
 
 	if ( os::file_size ( path, size ) != os::file_error::NONE || size <= 0 || size > SHEETS_FILE_MOST || os::file_load ( path, bytes ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 		return false;
 
@@ -136,7 +136,7 @@ bool workshop::sheets_create ( action_context& at, const action_values& given, a
 
 	if ( !path || !making_relative ( root, stock::text ( path ), relative ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the file must be inside the game's folder, " ).add ( root ).get ( ) );
+		out.message = stock::writer ( ).add ( "the file must be inside the game's folder, " ).add ( root ).take ( );
 
 		return false;
 
@@ -147,7 +147,7 @@ bool workshop::sheets_create ( action_context& at, const action_values& given, a
 
 	if ( !sheets_load ( stock::path_join ( root, relative ), file, sheet, why ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the file cannot be read: " ).add ( why ).get ( ) );
+		out.message = stock::writer ( ).add ( "the file cannot be read: " ).add ( why ).take ( );
 
 		return false;
 
@@ -197,8 +197,8 @@ bool workshop::sheets_create ( action_context& at, const action_values& given, a
 
 	}
 
-	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " playing " ).add ( clip.name ).add ( ", " ).number ( clip.count ).add ( clip.count == 1 ? " cell at " : " cells at " ).real ( clip.rate ).add ( " a second, from a " ).number ( sheet.columns ).letter ( 'x' ).number ( sheet.rows ).add ( " sheet" ).get ( ) );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
+	out.message = stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " playing " ).add ( clip.name ).add ( ", " ).number ( clip.count ).add ( clip.count == 1 ? " cell at " : " cells at " ).real ( clip.rate ).add ( " a second, from a " ).number ( sheet.columns ).letter ( 'x' ).number ( sheet.rows ).add ( " sheet" ).take ( );
 
 	return true;
 
@@ -231,7 +231,7 @@ bool workshop::sheets_clip ( action_context& at, const action_values& given, act
 
 	if ( !picture || !picture [ 0 ] || !sheets_load ( stock::path_join ( root, stock::text ( picture ) ), file, sheet, why ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the sprite does not show an Aseprite or GIF file Lathe can read: " ).add ( why.empty ( ) ? "it shows no picture" : why.get ( ) ).get ( ) );
+		out.message = stock::writer ( ).add ( "the sprite does not show an Aseprite or GIF file Lathe can read: " ).add ( why.empty ( ) ? "it shows no picture" : why.get ( ) ).take ( );
 
 		return false;
 
@@ -241,7 +241,7 @@ bool workshop::sheets_clip ( action_context& at, const action_values& given, act
 
 	if ( chosen < 0 ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the file has no tag named " ).add ( asked ).get ( ) );
+		out.message = stock::writer ( ).add ( "the file has no tag named " ).add ( asked ).take ( );
 
 		return false;
 
@@ -255,7 +255,7 @@ bool workshop::sheets_clip ( action_context& at, const action_values& given, act
 
 	}
 
-	out.message = stock::text ( stock::writer ( ).add ( "playing " ).add ( sheet.clips [ chosen ].name ).get ( ) );
+	out.message = stock::writer ( ).add ( "playing " ).add ( sheet.clips [ chosen ].name ).take ( );
 
 	return true;
 
@@ -273,7 +273,7 @@ bool workshop::sheets_list ( action_context& at, const action_values& given, act
 
 	if ( !path || !making_relative ( root, stock::text ( path ), relative ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the file must be inside the game's folder, " ).add ( root ).get ( ) );
+		out.message = stock::writer ( ).add ( "the file must be inside the game's folder, " ).add ( root ).take ( );
 
 		return false;
 
@@ -281,7 +281,7 @@ bool workshop::sheets_list ( action_context& at, const action_values& given, act
 
 	if ( !sheets_load ( stock::path_join ( root, relative ), file, sheet, why ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the file cannot be read: " ).add ( why ).get ( ) );
+		out.message = stock::writer ( ).add ( "the file cannot be read: " ).add ( why ).take ( );
 
 		return false;
 
@@ -302,7 +302,7 @@ bool workshop::sheets_list ( action_context& at, const action_values& given, act
 	}
 
 	out.value = stock::text ( lines.get ( ), lines.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( sheet.clips.count ( ) ).add ( sheet.clips.count ( ) == 1 ? " clip and " : " clips and " ).number ( file.slices.count ( ) ).add ( file.slices.count ( ) == 1 ? " slice in a " : " slices in a " ).number ( sheet.columns ).letter ( 'x' ).number ( sheet.rows ).add ( " sheet of " ).number ( file.width ).letter ( 'x' ).number ( file.height ).add ( " cells" ).get ( ) );
+	out.message = stock::writer ( ).number ( sheet.clips.count ( ) ).add ( sheet.clips.count ( ) == 1 ? " clip and " : " clips and " ).number ( file.slices.count ( ) ).add ( file.slices.count ( ) == 1 ? " slice in a " : " slices in a " ).number ( sheet.columns ).letter ( 'x' ).number ( sheet.rows ).add ( " sheet of " ).number ( file.width ).letter ( 'x' ).number ( file.height ).add ( " cells" ).take ( );
 
 	return true;
 

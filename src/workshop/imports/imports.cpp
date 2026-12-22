@@ -210,7 +210,7 @@ bool workshop::imports_scan ( action_context& at, const action_values& given, ac
 		lines.add ( "problem\t" ).add ( one ).letter ( '\n' );
 
 	out.value = stock::text ( lines.get ( ), lines.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( report.found ).add ( report.found == 1 ? " asset: " : " assets: " ).number ( report.made ).add ( " new, " ).number ( report.adopted ).add ( " moved, " ).number ( report.renewed ).add ( " given new ids, " ).number ( report.dropped ).add ( " left behind removed" ).get ( ) );
+	out.message = stock::writer ( ).number ( report.found ).add ( report.found == 1 ? " asset: " : " assets: " ).number ( report.made ).add ( " new, " ).number ( report.adopted ).add ( " moved, " ).number ( report.renewed ).add ( " given new ids, " ).number ( report.dropped ).add ( " left behind removed" ).take ( );
 
 	return true;
 

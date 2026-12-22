@@ -107,8 +107,8 @@ bool workshop::flattening_depth ( action_context& at, const action_values& given
 	for ( const char* name : numbers )
 		fine = fine && journal_set ( *at.doc, id, stock::writer ( ).add ( "depth_3d." ).add ( name ).get ( ), stock::writer ( ).real ( playing_real ( given.get ( name ) ) ).get ( ) );
 
-	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( "its pixels stand from " ).add ( given.get ( "near" ) ).add ( " to " ).add ( given.get ( "far" ) ).add ( " m behind its plane" ).get ( ) );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
+	out.message = stock::writer ( ).add ( "its pixels stand from " ).add ( given.get ( "near" ) ).add ( " to " ).add ( given.get ( "far" ) ).add ( " m behind its plane" ).take ( );
 
 	return fine;
 
@@ -136,8 +136,8 @@ bool workshop::flattening_flat ( action_context& at, const action_values& given,
 	if ( !journal_set ( *at.doc, id, "flat_3d.thickness", thick.get ( ) ) )
 		return false;
 
-	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( "it is drawn in the 3D scene now, " ).add ( thick.get ( ) ).add ( " m thick" ).get ( ) );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
+	out.message = stock::writer ( ).add ( "it is drawn in the 3D scene now, " ).add ( thick.get ( ) ).add ( " m thick" ).take ( );
 
 	return true;
 
@@ -195,8 +195,8 @@ bool workshop::flattening_hold ( action_context& at, const action_values& given,
 	if ( !journal_set ( *at.doc, id, "plane_3d.across", first.get ( ) ) || !journal_set ( *at.doc, id, "plane_3d.up", second.get ( ) ) )
 		return false;
 
-	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( "held it to the plane facing " ).add ( facing ).get ( ) );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
+	out.message = stock::writer ( ).add ( "held it to the plane facing " ).add ( facing ).take ( );
 
 	return true;
 
@@ -238,7 +238,7 @@ bool workshop::flattening_leave ( action_context& at, const action_values& given
 
 	state.leave = speed;
 	play::handover_write ( in, one, state );
-	out.message = stock::text ( stock::writer ( ).add ( "it leaves its plane on the next tick at " ).real ( speed ).add ( " m/s" ).get ( ) );
+	out.message = stock::writer ( ).add ( "it leaves its plane on the next tick at " ).real ( speed ).add ( " m/s" ).take ( );
 
 	return true;
 
@@ -299,8 +299,8 @@ bool workshop::flattening_turn ( action_context& at, const action_values& given,
 
 		settings.request += steps;
 		play::flatten_write ( in, level, settings );
-		out.message = stock::text ( stock::writer ( ).add ( "the view turns by " ).real ( settings.step * static_cast < float > ( steps ) ).add ( " degrees on the next tick" ).get ( ) );
-		out.value = stock::text ( stock::writer ( ).number ( settings.request ).get ( ) );
+		out.message = stock::writer ( ).add ( "the view turns by " ).real ( settings.step * static_cast < float > ( steps ) ).add ( " degrees on the next tick" ).take ( );
+		out.value = stock::writer ( ).number ( settings.request ).take ( );
 
 		return true;
 
@@ -375,8 +375,8 @@ bool workshop::flattening_turn_stopped ( action_context& at, world::entity level
 	if ( !fine )
 		return false;
 
-	out.message = stock::text ( stock::writer ( ).add ( "the view looks from " ).real ( settings.turn ).add ( " degrees" ).get ( ) );
-	out.value = stock::text ( stock::writer ( ).real ( settings.turn ).get ( ) );
+	out.message = stock::writer ( ).add ( "the view looks from " ).real ( settings.turn ).add ( " degrees" ).take ( );
+	out.value = stock::writer ( ).real ( settings.turn ).take ( );
 
 	return true;
 

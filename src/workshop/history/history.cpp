@@ -38,7 +38,7 @@ bool workshop::history_go ( action_context& at, const action_values& given, acti
 
 	if ( !said || !stock::scan_number ( said, stock::length ( said ), wanted ).fine || wanted < 0 || wanted > at.doc->steps.count ( ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the history has steps 0 to " ).number ( at.doc->steps.count ( ) ).get ( ) );
+		out.message = stock::writer ( ).add ( "the history has steps 0 to " ).number ( at.doc->steps.count ( ) ).take ( );
 
 		return false;
 
@@ -56,15 +56,15 @@ bool workshop::history_go ( action_context& at, const action_values& given, acti
 
 	if ( at.doc->at != wanted ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "stopped at step " ).number ( at.doc->at ).add ( ": " ).add ( at.doc->problem ).get ( ) );
+		out.message = stock::writer ( ).add ( "stopped at step " ).number ( at.doc->at ).add ( ": " ).add ( at.doc->problem ).take ( );
 
 		return false;
 
 	}
 
 	at.selection.clear ( );
-	out.value = stock::text ( stock::writer ( ).number ( wanted ).get ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( wanted < from ? "went back to step " : wanted > from ? "went forward to step " : "already at step " ).number ( wanted ).get ( ) );
+	out.value = stock::writer ( ).number ( wanted ).take ( );
+	out.message = stock::writer ( ).add ( wanted < from ? "went back to step " : wanted > from ? "went forward to step " : "already at step " ).number ( wanted ).take ( );
 
 	return true;
 
@@ -90,7 +90,7 @@ bool workshop::history_list ( action_context& at, const action_values& given, ac
 	}
 
 	out.value = stock::text ( lines.get ( ), lines.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( at.doc->steps.count ( ) ).add ( at.doc->steps.count ( ) == 1 ? " step, at " : " steps, at " ).number ( at.doc->at ).get ( ) );
+	out.message = stock::writer ( ).number ( at.doc->steps.count ( ) ).add ( at.doc->steps.count ( ) == 1 ? " step, at " : " steps, at " ).number ( at.doc->at ).take ( );
 
 	return true;
 

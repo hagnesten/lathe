@@ -142,7 +142,7 @@ void workshop::templating_list ( const stock::text& project_folder, stock::list 
 
 		one.name = entry.name.part ( 0, entry.name.size ( ) - 6 );
 		one.path = stock::path_join ( templating_folder ( project_folder ), entry.name );
-		one.about = stock::text ( stock::writer ( ).add ( TEMPLATING_FOLDER ).letter ( '/' ).add ( entry.name ).get ( ) );
+		one.about = stock::writer ( ).add ( TEMPLATING_FOLDER ).letter ( '/' ).add ( entry.name ).take ( );
 		out.push ( one );
 
 	}
@@ -173,7 +173,7 @@ bool workshop::templating_text ( const scene_template& one, stock::text& out, st
 
 	if ( os::file_load ( one.path, bytes ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( one.path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot read " ).add ( one.path ).take ( );
 
 		return false;
 
@@ -187,7 +187,7 @@ bool workshop::templating_text ( const scene_template& one, stock::text& out, st
 
 stock::text workshop::templating_scene_path ( const stock::text& project_folder, const stock::text& wanted ) {
 
-	stock::text named = wanted.ends ( ".scene" ) ? wanted : stock::text ( stock::writer ( ).add ( wanted ).add ( ".scene" ).get ( ) );
+	stock::text named = wanted.ends ( ".scene" ) ? wanted : stock::writer ( ).add ( wanted ).add ( ".scene" ).take ( );
 
 	return stock::path_is_absolute ( named ) ? named : stock::path_join ( project_folder, named );
 
@@ -221,7 +221,7 @@ bool workshop::templating_new ( action_context& at, const action_values& given, 
 
 	if ( which < 0 ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no template " ).add ( given.get ( "template" ) ).add ( "; scene_templates lists them" ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no template " ).add ( given.get ( "template" ) ).add ( "; scene_templates lists them" ).take ( );
 
 		return false;
 
@@ -231,7 +231,7 @@ bool workshop::templating_new ( action_context& at, const action_values& given, 
 
 	if ( os::file_exists ( path ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( stock::path_name ( path ) ).add ( " is already there; pick another name" ).get ( ) );
+		out.message = stock::writer ( ).add ( stock::path_name ( path ) ).add ( " is already there; pick another name" ).take ( );
 
 		return false;
 
@@ -245,7 +245,7 @@ bool workshop::templating_new ( action_context& at, const action_values& given, 
 
 	at.selection.clear ( );
 	out.value = path;
-	out.message = stock::text ( stock::writer ( ).add ( "made " ).add ( stock::path_name ( path ) ).add ( " from " ).add ( all [ which ].name ).add ( " and opened it" ).get ( ) );
+	out.message = stock::writer ( ).add ( "made " ).add ( stock::path_name ( path ) ).add ( " from " ).add ( all [ which ].name ).add ( " and opened it" ).take ( );
 
 	return true;
 
@@ -267,11 +267,11 @@ bool workshop::templating_save ( action_context& at, const action_values& given,
 
 	}
 
-	stock::text path = stock::path_join ( templating_folder ( at.game->folder ), stock::text ( stock::writer ( ).add ( name ).add ( ".scene" ).get ( ) ) );
+	stock::text path = stock::path_join ( templating_folder ( at.game->folder ), stock::writer ( ).add ( name ).add ( ".scene" ).take ( ) );
 
 	if ( os::file_exists ( path ) && !( replace && stock::text ( replace ) == "true" ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is already a template " ).add ( name ).add ( "; replace=true writes over it" ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is already a template " ).add ( name ).add ( "; replace=true writes over it" ).take ( );
 
 		return false;
 
@@ -287,7 +287,7 @@ bool workshop::templating_save ( action_context& at, const action_values& given,
 		return false;
 
 	out.value = path;
-	out.message = stock::text ( stock::writer ( ).add ( "saved the scene as the template " ).add ( name ).get ( ) );
+	out.message = stock::writer ( ).add ( "saved the scene as the template " ).add ( name ).take ( );
 
 	return true;
 
@@ -304,7 +304,7 @@ bool workshop::templating_listed ( action_context& at, const action_values& give
 		lines.add ( one.name ).letter ( '\t' ).add ( one.about ).letter ( '\n' );
 
 	out.value = stock::text ( lines.get ( ), lines.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( all.count ( ) ).add ( " templates" ).get ( ) );
+	out.message = stock::writer ( ).number ( all.count ( ) ).add ( " templates" ).take ( );
 
 	return true;
 

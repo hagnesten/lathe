@@ -125,7 +125,7 @@ bool workshop::scripting_known ( const action_registry& registry, const stock::l
 		if ( actions_find ( registry, one.action.get ( ) ) )
 			continue;
 
-		why = scripting_said ( one.number, stock::text ( ), stock::text ( stock::writer ( ).add ( "there is no action named " ).add ( one.action ).get ( ) ) );
+		why = scripting_said ( one.number, stock::text ( ), stock::writer ( ).add ( "there is no action named " ).add ( one.action ).take ( ) );
 
 		return false;
 
@@ -172,7 +172,7 @@ bool workshop::scripting_fill ( const script_names& known, const stock::text& va
 
 		if ( found < 0 ) {
 
-			why = stock::text ( stock::writer ( ).add ( "nothing was kept as $" ).add ( name ).add ( "; write $$ for a dollar sign" ).get ( ) );
+			why = stock::writer ( ).add ( "nothing was kept as $" ).add ( name ).add ( "; write $$ for a dollar sign" ).take ( );
 
 			return false;
 
@@ -279,7 +279,7 @@ bool workshop::scripting_lines ( action_context& at, const stock::list < script_
 		journal_end ( *at.doc );
 
 	out.value = stock::text ( answers.get ( ), answers.size ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( "ran " ).number ( lines.count ( ) ).add ( lines.count ( ) == 1 ? " action" : " actions" ).get ( ) );
+	out.message = stock::writer ( ).add ( "ran " ).number ( lines.count ( ) ).add ( lines.count ( ) == 1 ? " action" : " actions" ).take ( );
 
 	return true;
 
@@ -309,7 +309,7 @@ bool workshop::scripting_run ( action_context& at, const action_values& given, a
 
 	if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+		out.message = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 		return false;
 

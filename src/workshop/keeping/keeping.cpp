@@ -52,7 +52,7 @@ bool workshop::keeping_keep ( action_context& at, const action_values& given, ac
 
 	if ( !one.valid ( ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the play world has no entity @" ).natural ( id ).get ( ) );
+		out.message = stock::writer ( ).add ( "the play world has no entity @" ).natural ( id ).take ( );
 
 		return false;
 
@@ -60,7 +60,7 @@ bool workshop::keeping_keep ( action_context& at, const action_values& given, ac
 
 	if ( type == TYPES_NONE || !world::scene_saved ( played, type ) || !world::world_has ( played, one, type ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "that entity has no " ).add ( name ).add ( " to keep" ).get ( ) );
+		out.message = stock::writer ( ).add ( "that entity has no " ).add ( name ).add ( " to keep" ).take ( );
 
 		return false;
 
@@ -84,7 +84,7 @@ bool workshop::keeping_keep ( action_context& at, const action_values& given, ac
 
 	}
 
-	out.message = stock::text ( stock::writer ( ).add ( keep ? "keeping " : "no longer keeping " ).add ( name ).add ( " of " ).add ( naming_title ( played, one ) ).add ( keep ? " for when play stops" : "" ).get ( ) );
+	out.message = stock::writer ( ).add ( keep ? "keeping " : "no longer keeping " ).add ( name ).add ( " of " ).add ( naming_title ( played, one ) ).add ( keep ? " for when play stops" : "" ).take ( );
 
 	return true;
 

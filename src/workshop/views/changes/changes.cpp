@@ -184,7 +184,7 @@ void workshop::views_changes_bar ( shell& made ) {
 
 		int32_t said = gui::label ( ui, counts.get ( ), gui::tone::TEXT_DIM );
 
-		ui.nodes [ said ].tip = stock::text ( stock::writer ( ).number ( state.ahead ).add ( " commits to push to " ).add ( state.upstream ).add ( ", " ).number ( state.behind ).add ( " to pull" ).get ( ) );
+		ui.nodes [ said ].tip = stock::writer ( ).number ( state.ahead ).add ( " commits to push to " ).add ( state.upstream ).add ( ", " ).number ( state.behind ).add ( " to pull" ).take ( );
 
 	}
 

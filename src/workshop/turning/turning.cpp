@@ -108,7 +108,7 @@ bool workshop::turning_palette ( const stock::text& root, const content::turned_
 		if ( image::palette_parse ( sheet.palette.get ( ), out ) )
 			return true;
 
-		why = stock::text ( stock::writer ( ).add ( "the palette is not a list of up to " ).number ( PALETTE_COLORS_MOST ).add ( " colors like #1a1c2c" ).get ( ) );
+		why = stock::writer ( ).add ( "the palette is not a list of up to " ).number ( PALETTE_COLORS_MOST ).add ( " colors like #1a1c2c" ).take ( );
 
 		return false;
 
@@ -120,7 +120,7 @@ bool workshop::turning_palette ( const stock::text& root, const content::turned_
 
 	if ( os::file_load ( file, bytes ) != os::file_error::NONE || !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, made, why ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the palette picture " ).add ( sheet.palette ).add ( " cannot be read" ).get ( ) );
+		why = stock::writer ( ).add ( "the palette picture " ).add ( sheet.palette ).add ( " cannot be read" ).take ( );
 
 		return false;
 
@@ -128,7 +128,7 @@ bool workshop::turning_palette ( const stock::text& root, const content::turned_
 
 	if ( !image::palette_gather ( made, out ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the palette picture has no opaque pixels or more than " ).number ( PALETTE_COLORS_MOST ).add ( " colors" ).get ( ) );
+		why = stock::writer ( ).add ( "the palette picture has no opaque pixels or more than " ).number ( PALETTE_COLORS_MOST ).add ( " colors" ).take ( );
 
 		return false;
 
@@ -263,7 +263,7 @@ bool workshop::turning_write ( const stock::text& file, const image::picture& ma
 
 	if ( !image::png_write ( made, bytes ) || os::file_replace ( file, bytes.data ( ), bytes.count ( ) ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( file ).get ( ) );
+		why = stock::writer ( ).add ( "cannot write " ).add ( file ).take ( );
 
 		return false;
 
@@ -404,7 +404,7 @@ bool workshop::turning_settings ( const action_values& given, content::turned_sh
 
 	if ( sheet.yaws.count ( ) > TURNING_ANGLES_MOST ) {
 
-		why = stock::text ( stock::writer ( ).add ( "at most " ).number ( TURNING_ANGLES_MOST ).add ( " angles" ).get ( ) );
+		why = stock::writer ( ).add ( "at most " ).number ( TURNING_ANGLES_MOST ).add ( " angles" ).take ( );
 
 		return false;
 
@@ -528,7 +528,7 @@ bool workshop::turning_open ( action_context& at, const action_values& given, ac
 		dock_show ( *at.layout, static_cast < int32_t > ( dock_view::TURNED ) );
 
 	out.value = path;
-	out.message = stock::text ( stock::writer ( ).add ( "showing " ).add ( path ).get ( ) );
+	out.message = stock::writer ( ).add ( "showing " ).add ( path ).take ( );
 
 	return true;
 
@@ -558,7 +558,7 @@ bool workshop::turning_make ( action_context& at, const action_values& given, ac
 	}
 
 	out.value = path;
-	out.message = stock::text ( stock::writer ( ).add ( "turned " ).number ( sheet.rows ).add ( sheet.rows == 1 ? " row of " : " rows of " ).number ( sheet.columns ).add ( " frames at " ).number ( sheet.cell ).add ( " pixels into " ).add ( content::turned_output ( path, TURNED_COLOR ) ).add ( ", its normals and its depth" ).get ( ) );
+	out.message = stock::writer ( ).add ( "turned " ).number ( sheet.rows ).add ( sheet.rows == 1 ? " row of " : " rows of " ).number ( sheet.columns ).add ( " frames at " ).number ( sheet.cell ).add ( " pixels into " ).add ( content::turned_output ( path, TURNED_COLOR ) ).add ( ", its normals and its depth" ).take ( );
 
 	return true;
 
@@ -596,7 +596,7 @@ bool workshop::turning_update ( action_context& at, const action_values& given, 
 
 		if ( !turning_turn ( processor, root, path, sheet, why ) ) {
 
-			out.message = stock::text ( stock::writer ( ).add ( path ).add ( ": " ).add ( why ).get ( ) );
+			out.message = stock::writer ( ).add ( path ).add ( ": " ).add ( why ).take ( );
 
 			return false;
 
@@ -606,7 +606,7 @@ bool workshop::turning_update ( action_context& at, const action_values& given, 
 
 	}
 
-	out.value = stock::text ( stock::writer ( ).number ( turned ).get ( ) );
+	out.value = stock::writer ( ).number ( turned ).take ( );
 	out.message = stock::text ( asked.empty ( ) ? stock::writer ( ).add ( "turned " ).number ( turned ).add ( turned == 1 ? " sheet" : " sheets" ).add ( " again" ).get ( ) : stock::writer ( ).add ( "turned " ).add ( asked ).add ( " again" ).get ( ) );
 
 	return true;
@@ -650,7 +650,7 @@ bool workshop::turning_check ( action_context& at, const action_values& given, a
 
 	}
 
-	out.value = asked.empty ( ) ? stock::text ( stock::writer ( ).number ( stale ).get ( ) ) : stock::text ( stale > 0 ? "stale" : "fresh" );
+	out.value = asked.empty ( ) ? stock::writer ( ).number ( stale ).take ( ) : stock::text ( stale > 0 ? "stale" : "fresh" );
 	out.message = stock::text ( said.get ( ) );
 
 	return true;
@@ -718,8 +718,8 @@ bool workshop::turning_use ( action_context& at, const action_values& given, act
 
 	}
 
-	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( "it plays " ).add ( sheet.made [ row ].clip.empty ( ) ? stock::text ( "the model at rest" ) : sheet.made [ row ].clip ).add ( " from " ).real ( sheet.made [ row ].yaw ).add ( " degrees, " ).number ( sheet.made [ row ].frames ).add ( " frames at " ).real ( sheet.rate ).add ( " a second" ).get ( ) );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
+	out.message = stock::writer ( ).add ( "it plays " ).add ( sheet.made [ row ].clip.empty ( ) ? stock::text ( "the model at rest" ) : sheet.made [ row ].clip ).add ( " from " ).real ( sheet.made [ row ].yaw ).add ( " degrees, " ).number ( sheet.made [ row ].frames ).add ( " frames at " ).real ( sheet.rate ).add ( " a second" ).take ( );
 
 	return true;
 
@@ -743,12 +743,12 @@ void workshop::turning_state_load ( turning_state& kept, const stock::text& root
 	kept.clips = turning_joined ( sheet.clips, ", " );
 
 	for ( float yaw : sheet.yaws )
-		angles.push ( stock::text ( stock::writer ( ).real ( yaw ).get ( ) ) );
+		angles.push ( stock::writer ( ).real ( yaw ).take ( ) );
 
 	kept.angles = turning_joined ( angles, " " );
-	kept.pitch = stock::text ( stock::writer ( ).real ( sheet.pitch ).get ( ) );
-	kept.rate = stock::text ( stock::writer ( ).real ( sheet.rate ).get ( ) );
-	kept.cell = stock::text ( stock::writer ( ).number ( sheet.cell ).get ( ) );
+	kept.pitch = stock::writer ( ).real ( sheet.pitch ).take ( );
+	kept.rate = stock::writer ( ).real ( sheet.rate ).take ( );
+	kept.cell = stock::writer ( ).number ( sheet.cell ).take ( );
 	kept.lit = sheet.lit;
 	kept.palette = sheet.palette;
 	kept.outline = sheet.outline;
@@ -785,7 +785,7 @@ void workshop::turning_state_check ( turning_state& kept, const stock::text& roo
 	kept.exists = true;
 	kept.sheet = sheet;
 	kept.stale = content::turned_stale ( root, kept.path, sheet, why );
-	kept.status = stock::text ( stock::writer ( ).add ( kept.stale ? "Out of date: " : "Up to date: " ).add ( why ).get ( ) );
+	kept.status = stock::writer ( ).add ( kept.stale ? "Out of date: " : "Up to date: " ).add ( why ).take ( );
 
 }
 

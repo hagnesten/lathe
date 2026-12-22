@@ -313,7 +313,7 @@ void workshop::views_start_new ( shell& made ) {
 		made.hub_name = typed;
 
 	gui::field_hint ( ui, field, "Name" );
-	gui::keep_end ( ui, gui::label ( ui, stock::text ( stock::writer ( ).add ( "In " ).add ( made.hub_folder ).get ( ) ).get ( ), gui::tone::TEXT_DIM ) );
+	gui::keep_end ( ui, gui::label ( ui, stock::writer ( ).add ( "In " ).add ( made.hub_folder ).take ( ).get ( ), gui::tone::TEXT_DIM ) );
 	gui::row ( ui, "create row", made.look.space );
 	gui::space ( ui, "gap", 1.0f );
 

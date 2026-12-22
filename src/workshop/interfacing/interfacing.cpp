@@ -60,7 +60,7 @@ bool workshop::interfacing_language ( action_context& at, const action_values& g
 
 	const gui::language_table& table = set.tables [ set.current ];
 
-	out.message = stock::text ( stock::writer ( ).add ( "the game speaks " ).add ( table.name ).add ( " (" ).add ( table.code ).add ( ")" ).get ( ) );
+	out.message = stock::writer ( ).add ( "the game speaks " ).add ( table.name ).add ( " (" ).add ( table.code ).add ( ")" ).take ( );
 
 	return true;
 

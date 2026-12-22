@@ -831,7 +831,7 @@ bool workshop::views_code_save ( shell& made, int32_t index ) {
 
 	}
 
-	shell_say ( made, stock::text ( stock::writer ( ).add ( "saved " ).add ( doc.name ).get ( ) ).get ( ) );
+	shell_say ( made, stock::writer ( ).add ( "saved " ).add ( doc.name ).take ( ).get ( ) );
 	made.code.indexed = false;
 
 	return true;
@@ -923,7 +923,7 @@ void workshop::views_code_recovered ( shell& made ) {
 
 		}
 
-		shell_say ( made, stock::text ( stock::writer ( ).add ( "restored " ).number ( count ).add ( count == 1 ? " file; save it to keep it" : " files; save them to keep them" ).get ( ) ).get ( ) );
+		shell_say ( made, stock::writer ( ).add ( "restored " ).number ( count ).add ( count == 1 ? " file; save it to keep it" : " files; save them to keep them" ).take ( ).get ( ) );
 		made.recovery.files.clear ( );
 
 	} else if ( discard ) {
@@ -1151,7 +1151,7 @@ void workshop::views_code_copy ( shell& made, text_document& doc, bool cut ) {
 
 	gui::context& ui = made.ui;
 	bool selected = writing_selected ( doc );
-	stock::text words = selected ? writing_selection ( doc ) : stock::text ( stock::writer ( ).add ( doc.lines [ doc.caret.line ] ).letter ( '\n' ).get ( ) );
+	stock::text words = selected ? writing_selection ( doc ) : stock::writer ( ).add ( doc.lines [ doc.caret.line ] ).letter ( '\n' ).take ( );
 
 	if ( ui.clipboard.write )
 		ui.clipboard.write ( ui.clipboard.given, words );
@@ -1523,7 +1523,7 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 
 				if ( room > 4 ) {
 
-					stock::text detail = one.detail.size ( ) > room ? stock::text ( stock::writer ( ).add ( one.detail.part ( 0, room - 3 ) ).add ( "..." ).get ( ) ) : one.detail;
+					stock::text detail = one.detail.size ( ) > room ? stock::writer ( ).add ( one.detail.part ( 0, room - 3 ) ).add ( "..." ).take ( ) : one.detail;
 					float detail_x = box [ 0 ] + box [ 2 ] - look.space - static_cast < float > ( detail.size ( ) ) * advance;
 
 					views_code_text ( paint, *font, face_id, detail.get ( ), detail.size ( ), detail_x, top + stock::round ( ( CODE_POPUP_ROW - probe.line_height ) * 0.5f ), dim );

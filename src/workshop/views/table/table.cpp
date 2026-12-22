@@ -116,7 +116,7 @@ void workshop::views_table ( shell& made ) {
 
 	ui.nodes [ chooser ].want_width = TABLE_NAME_WIDTH;
 
-	int32_t said = gui::label ( ui, stock::text ( stock::writer ( ).number ( rows.count ( ) ).add ( made.chosen.count ( ) > 1 ? " selected entities" : rows.count ( ) == 1 ? " entity has it" : " entities have it" ).get ( ) ).get ( ), gui::tone::TEXT_DIM );
+	int32_t said = gui::label ( ui, stock::writer ( ).number ( rows.count ( ) ).add ( made.chosen.count ( ) > 1 ? " selected entities" : rows.count ( ) == 1 ? " entity has it" : " entities have it" ).take ( ).get ( ), gui::tone::TEXT_DIM );
 
 	gui::grow ( ui, said, 1.0f );
 	gui::end ( ui );

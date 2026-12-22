@@ -158,7 +158,7 @@ bool workshop::labeling_write ( const stock::text& project_folder, const stock::
 	if ( os::file_replace ( file, out.out.get ( ), out.out.size ( ) ) == os::file_error::NONE )
 		return true;
 
-	why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( file ).get ( ) );
+	why = stock::writer ( ).add ( "cannot write " ).add ( file ).take ( );
 
 	return false;
 
@@ -296,7 +296,7 @@ bool workshop::searching_write ( const stock::text& project_folder, const stock:
 	if ( os::file_replace ( file, out.out.get ( ), out.out.size ( ) ) == os::file_error::NONE )
 		return true;
 
-	why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( file ).get ( ) );
+	why = stock::writer ( ).add ( "cannot write " ).add ( file ).take ( );
 
 	return false;
 
@@ -321,7 +321,7 @@ bool workshop::labeling_label ( action_context& at, const action_values& given, 
 
 	if ( !making_relative ( root, stock::text ( given.get ( "path" ) ), relative ) || !os::file_exists ( stock::path_join ( root, relative ) ) || os::file_is_folder ( stock::path_join ( root, relative ) ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the file must be one in the game's folder, " ).add ( root ).get ( ) );
+		out.message = stock::writer ( ).add ( "the file must be one in the game's folder, " ).add ( root ).take ( );
 
 		return false;
 
@@ -335,7 +335,7 @@ bool workshop::labeling_label ( action_context& at, const action_values& given, 
 		return false;
 
 	out.value = labeling_join ( labels );
-	out.message = labels.empty ( ) ? stock::text ( stock::writer ( ).add ( relative ).add ( " has no labels" ).get ( ) ) : stock::text ( stock::writer ( ).add ( "labeled " ).add ( relative ).add ( " " ).add ( out.value ).get ( ) );
+	out.message = labels.empty ( ) ? stock::writer ( ).add ( relative ).add ( " has no labels" ).take ( ) : stock::writer ( ).add ( "labeled " ).add ( relative ).add ( " " ).add ( out.value ).take ( );
 
 	return true;
 
@@ -357,7 +357,7 @@ bool workshop::labeling_list ( action_context& at, const action_values& given, a
 		const stock::list < stock::text >* found = making_relative ( browsing_root ( *at.game ), stock::text ( path ), relative ) ? labeling_of ( all, relative ) : nullptr;
 
 		out.value = found ? labeling_join ( *found ) : stock::text ( );
-		out.message = stock::text ( stock::writer ( ).number ( found ? found->count ( ) : 0 ).add ( " labels" ).get ( ) );
+		out.message = stock::writer ( ).number ( found ? found->count ( ) : 0 ).add ( " labels" ).take ( );
 
 		return true;
 
@@ -392,7 +392,7 @@ bool workshop::labeling_list ( action_context& at, const action_values& given, a
 		lines.add ( names [ i ] ).letter ( '\t' ).number ( counts [ i ] ).letter ( '\n' );
 
 	out.value = stock::text ( lines.get ( ), lines.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( names.count ( ) ).add ( names.count ( ) == 1 ? " label" : " labels" ).get ( ) );
+	out.message = stock::writer ( ).number ( names.count ( ) ).add ( names.count ( ) == 1 ? " label" : " labels" ).take ( );
 
 	return true;
 
@@ -419,7 +419,7 @@ bool workshop::searching_save ( action_context& at, const action_values& given, 
 
 	if ( found >= 0 && !( replace && stock::text ( replace ) == "true" ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is already a saved search " ).add ( name ).add ( "; replace=true writes over it" ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is already a saved search " ).add ( name ).add ( "; replace=true writes over it" ).take ( );
 
 		return false;
 
@@ -438,7 +438,7 @@ bool workshop::searching_save ( action_context& at, const action_values& given, 
 	if ( !searching_write ( at.game->folder, all, out.message ) )
 		return false;
 
-	out.message = stock::text ( stock::writer ( ).add ( "saved the search " ).add ( name ).get ( ) );
+	out.message = stock::writer ( ).add ( "saved the search " ).add ( name ).take ( );
 
 	return true;
 
@@ -455,7 +455,7 @@ bool workshop::searching_forget ( action_context& at, const action_values& given
 
 	if ( found < 0 ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no saved search " ).add ( name ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no saved search " ).add ( name ).take ( );
 
 		return false;
 
@@ -466,7 +466,7 @@ bool workshop::searching_forget ( action_context& at, const action_values& given
 	if ( !searching_write ( at.game->folder, all, out.message ) )
 		return false;
 
-	out.message = stock::text ( stock::writer ( ).add ( "forgot the search " ).add ( name ).get ( ) );
+	out.message = stock::writer ( ).add ( "forgot the search " ).add ( name ).take ( );
 
 	return true;
 
@@ -483,7 +483,7 @@ bool workshop::searching_list ( action_context& at, const action_values& given, 
 		lines.add ( one.name ).letter ( '\t' ).add ( one.query ).letter ( '\n' );
 
 	out.value = stock::text ( lines.get ( ), lines.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( all.count ( ) ).add ( all.count ( ) == 1 ? " saved search" : " saved searches" ).get ( ) );
+	out.message = stock::writer ( ).number ( all.count ( ) ).add ( all.count ( ) == 1 ? " saved search" : " saved searches" ).take ( );
 
 	return true;
 
@@ -504,7 +504,7 @@ bool workshop::searching_use ( action_context& at, const action_values& given, a
 
 		if ( found < 0 ) {
 
-			out.message = stock::text ( stock::writer ( ).add ( "there is no saved search " ).add ( name ).get ( ) );
+			out.message = stock::writer ( ).add ( "there is no saved search " ).add ( name ).take ( );
 
 			return false;
 
@@ -516,7 +516,7 @@ bool workshop::searching_use ( action_context& at, const action_values& given, a
 
 	*at.content_search = query;
 	out.value = query;
-	out.message = query.empty ( ) ? stock::text ( "showing the folder" ) : stock::text ( stock::writer ( ).add ( "searching for " ).add ( query ).get ( ) );
+	out.message = query.empty ( ) ? stock::text ( "showing the folder" ) : stock::writer ( ).add ( "searching for " ).add ( query ).take ( );
 
 	return true;
 

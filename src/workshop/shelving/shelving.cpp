@@ -84,11 +84,11 @@ stock::text workshop::shelving_scene_text ( const document& doc ) {
 bool workshop::shelving_load ( const stock::text& folder, const stock::text& name, stock::list < compared_entity >& out, stock::text& why ) {
 
 	stock::list < uint8_t > bytes;
-	stock::text file = stock::path_join ( folder, stock::text ( stock::writer ( ).add ( name ).add ( SHELVING_EXTENSION ).get ( ) ) );
+	stock::text file = stock::path_join ( folder, stock::writer ( ).add ( name ).add ( SHELVING_EXTENSION ).take ( ) );
 
 	if ( folder.empty ( ) || os::file_load ( file, bytes ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "there is no state named " ).add ( name ).add ( " for this scene" ).get ( ) );
+		why = stock::writer ( ).add ( "there is no state named " ).add ( name ).add ( " for this scene" ).take ( );
 
 		return false;
 
@@ -255,11 +255,11 @@ bool workshop::shelving_save ( action_context& at, const action_values& given, a
 	os::folder_create ( folder );
 
 	stock::text text = shelving_scene_text ( *at.doc );
-	stock::text file = stock::path_join ( folder, stock::text ( stock::writer ( ).add ( name ).add ( SHELVING_EXTENSION ).get ( ) ) );
+	stock::text file = stock::path_join ( folder, stock::writer ( ).add ( name ).add ( SHELVING_EXTENSION ).take ( ) );
 
 	if ( os::file_replace ( file, text.get ( ), text.size ( ) ) != os::file_error::NONE ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( file ).get ( ) );
+		out.message = stock::writer ( ).add ( "cannot write " ).add ( file ).take ( );
 
 		return false;
 
@@ -273,7 +273,7 @@ bool workshop::shelving_save ( action_context& at, const action_values& given, a
 		shelving_refresh ( at, ignored );
 
 	out.value = name;
-	out.message = stock::text ( stock::writer ( ).add ( "saved the scene as state " ).add ( name ).get ( ) );
+	out.message = stock::writer ( ).add ( "saved the scene as state " ).add ( name ).take ( );
 
 	return true;
 
@@ -293,7 +293,7 @@ bool workshop::shelving_states ( action_context& at, const action_values& given,
 		value.add ( i > 0 ? "\n" : "" ).add ( found [ i ].name );
 
 	out.value = stock::text ( value.get ( ), value.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( found.count ( ) ).add ( found.count ( ) == 1 ? " state" : " states" ).get ( ) );
+	out.message = stock::writer ( ).number ( found.count ( ) ).add ( found.count ( ) == 1 ? " state" : " states" ).take ( );
 
 	return true;
 
@@ -323,8 +323,8 @@ bool workshop::shelving_compare ( action_context& at, const action_values& given
 
 	int32_t count = at.shelving->differences.count ( );
 
-	out.value = stock::text ( stock::writer ( ).number ( count ).get ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( count ).add ( count == 1 ? " difference from " : " differences from " ).add ( name ).get ( ) );
+	out.value = stock::writer ( ).number ( count ).take ( );
+	out.message = stock::writer ( ).number ( count ).add ( count == 1 ? " difference from " : " differences from " ).add ( name ).take ( );
 
 	return true;
 
@@ -355,7 +355,7 @@ bool workshop::shelving_restore ( action_context& at, const action_values& given
 
 			if ( journal_type ( doc, one.get ( ) ) == TYPES_NONE ) {
 
-				out.message = stock::text ( stock::writer ( ).add ( "there is no component named " ).add ( one ).add ( " kept in scenes" ).get ( ) );
+				out.message = stock::writer ( ).add ( "there is no component named " ).add ( one ).add ( " kept in scenes" ).take ( );
 
 				return false;
 
@@ -371,7 +371,7 @@ bool workshop::shelving_restore ( action_context& at, const action_values& given
 
 	bool fine = true;
 
-	journal_begin ( doc, stock::text ( stock::writer ( ).add ( "Restore state " ).add ( name ).get ( ) ).get ( ), at.actor.get ( ) );
+	journal_begin ( doc, stock::writer ( ).add ( "Restore state " ).add ( name ).take ( ).get ( ), at.actor.get ( ) );
 
 	if ( !only.empty ( ) ) {
 
@@ -404,7 +404,7 @@ bool workshop::shelving_restore ( action_context& at, const action_values& given
 			journal_op op;
 
 			op.id = saved [ e ].id;
-			op.after = stock::text ( stock::writer ( ).letter ( '@' ).natural ( saved [ e ].id ).add ( " entity\n" ).get ( ) );
+			op.after = stock::writer ( ).letter ( '@' ).natural ( saved [ e ].id ).add ( " entity\n" ).take ( );
 			fine = shelving_push ( doc, op );
 
 		}
@@ -464,7 +464,7 @@ bool workshop::shelving_restore ( action_context& at, const action_values& given
 	if ( changed == 0 ) {
 
 		journal_cancel ( doc );
-		out.message = stock::text ( stock::writer ( ).add ( "the scene is already as state " ).add ( name ).add ( " was" ).get ( ) );
+		out.message = stock::writer ( ).add ( "the scene is already as state " ).add ( name ).add ( " was" ).take ( );
 
 		return true;
 
@@ -475,7 +475,7 @@ bool workshop::shelving_restore ( action_context& at, const action_values& given
 	stock::text ignored;
 
 	shelving_refresh ( at, ignored );
-	out.message = stock::text ( stock::writer ( ).add ( "restored state " ).add ( name ).add ( ", " ).number ( changed ).add ( changed == 1 ? " change" : " changes" ).get ( ) );
+	out.message = stock::writer ( ).add ( "restored state " ).add ( name ).add ( ", " ).number ( changed ).add ( changed == 1 ? " change" : " changes" ).take ( );
 
 	return true;
 
@@ -488,11 +488,11 @@ bool workshop::shelving_delete ( action_context& at, const action_values& given,
 	if ( !shelving_ready ( at, out ) || !shelving_name_fine ( name, out.message ) )
 		return false;
 
-	stock::text file = stock::path_join ( shelving_folder ( at ), stock::text ( stock::writer ( ).add ( name ).add ( SHELVING_EXTENSION ).get ( ) ) );
+	stock::text file = stock::path_join ( shelving_folder ( at ), stock::writer ( ).add ( name ).add ( SHELVING_EXTENSION ).take ( ) );
 
 	if ( os::file_remove ( file ) != os::file_error::NONE ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no state named " ).add ( name ).add ( " for this scene" ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no state named " ).add ( name ).add ( " for this scene" ).take ( );
 
 		return false;
 
@@ -507,7 +507,7 @@ bool workshop::shelving_delete ( action_context& at, const action_values& given,
 
 	}
 
-	out.message = stock::text ( stock::writer ( ).add ( "deleted state " ).add ( name ).get ( ) );
+	out.message = stock::writer ( ).add ( "deleted state " ).add ( name ).take ( );
 
 	return true;
 

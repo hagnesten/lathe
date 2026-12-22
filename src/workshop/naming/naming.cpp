@@ -36,7 +36,7 @@ stock::text workshop::naming_title ( const world::world& in, world::entity one )
 
 	}
 
-	return stock::text ( stock::writer ( ).add ( "Entity " ).natural ( world::scene_key ( in, one ) % 100000ull ).get ( ) );
+	return stock::writer ( ).add ( "Entity " ).natural ( world::scene_key ( in, one ) % 100000ull ).take ( );
 
 }
 

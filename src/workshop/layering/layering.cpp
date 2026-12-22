@@ -145,7 +145,7 @@ bool workshop::layering_find ( action_context& at, const action_values& given, s
 
 	if ( type < 0 || at.doc->in->types.types [ type ].role != world::type_role::TAG ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no tag named " ).add ( name ).add ( "; a layer is a tag in the game's code" ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no tag named " ).add ( name ).add ( "; a layer is a tag in the game's code" ).take ( );
 
 		return false;
 
@@ -170,7 +170,7 @@ bool workshop::layering_hide ( action_context& at, const action_values& given, a
 	if ( !hiding_keep ( at, out ) )
 		return false;
 
-	out.message = stock::text ( stock::writer ( ).add ( layering_label ( name ) ).add ( hidden ? " hidden in the scene views" : " shown in the scene views" ).get ( ) );
+	out.message = stock::writer ( ).add ( layering_label ( name ) ).add ( hidden ? " hidden in the scene views" : " shown in the scene views" ).take ( );
 
 	return true;
 
@@ -189,7 +189,7 @@ bool workshop::layering_lock ( action_context& at, const action_values& given, a
 	if ( !hiding_keep ( at, out ) )
 		return false;
 
-	out.message = stock::text ( stock::writer ( ).add ( layering_label ( name ) ).add ( locked ? " locked" : " unlocked" ).get ( ) );
+	out.message = stock::writer ( ).add ( layering_label ( name ) ).add ( locked ? " locked" : " unlocked" ).take ( );
 
 	return true;
 
@@ -212,7 +212,7 @@ bool workshop::layering_select ( action_context& at, const action_values& given,
 		value.add ( i > 0 ? " " : "" ).letter ( '@' ).natural ( members [ i ] );
 
 	out.value = stock::text ( value.get ( ), value.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( members.count ( ) ).add ( members.count ( ) == 1 ? " entity selected in " : " entities selected in " ).add ( layering_label ( name ) ).get ( ) );
+	out.message = stock::writer ( ).number ( members.count ( ) ).add ( members.count ( ) == 1 ? " entity selected in " : " entities selected in " ).add ( layering_label ( name ) ).take ( );
 
 	return true;
 

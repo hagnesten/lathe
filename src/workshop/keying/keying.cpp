@@ -89,7 +89,7 @@ bool workshop::keying_reset ( action_registry& registry, const char* action, sto
 
 	if ( !found ) {
 
-		why = stock::text ( stock::writer ( ).add ( "there is no action named " ).add ( action ).get ( ) );
+		why = stock::writer ( ).add ( "there is no action named " ).add ( action ).take ( );
 
 		return false;
 
@@ -141,7 +141,7 @@ stock::text workshop::keying_alias ( const char* chord ) {
 
 		int32_t after = at + stock::length ( from [ i ] );
 
-		made = stock::text ( stock::writer ( ).add ( made.part ( 0, at ) ).add ( to [ i ] ).add ( made.part ( after, made.size ( ) - after ) ).get ( ) );
+		made = stock::writer ( ).add ( made.part ( 0, at ) ).add ( to [ i ] ).add ( made.part ( after, made.size ( ) - after ) ).take ( );
 
 	}
 
@@ -182,7 +182,7 @@ bool workshop::keying_set ( action_registry& registry, const char* action, const
 
 	if ( !found ) {
 
-		why = stock::text ( stock::writer ( ).add ( "there is no action named " ).add ( action ? action : "" ).get ( ) );
+		why = stock::writer ( ).add ( "there is no action named " ).add ( action ? action : "" ).take ( );
 
 		return false;
 
@@ -208,7 +208,7 @@ bool workshop::keying_set ( action_registry& registry, const char* action, const
 
 		if ( &one != found && one.shortcut == keys ) {
 
-			why = stock::text ( stock::writer ( ).add ( keys ).add ( " already runs " ).add ( one.name ).get ( ) );
+			why = stock::writer ( ).add ( keys ).add ( " already runs " ).add ( one.name ).take ( );
 
 			return false;
 
@@ -246,7 +246,7 @@ bool workshop::keying_save ( const action_registry& registry, const stock::text&
 
 	if ( !os::file_is_folder ( folder ) && os::folder_create ( folder ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot make " ).add ( folder ).get ( ) );
+		why = stock::writer ( ).add ( "cannot make " ).add ( folder ).take ( );
 
 		return false;
 
@@ -254,7 +254,7 @@ bool workshop::keying_save ( const action_registry& registry, const stock::text&
 
 	if ( os::file_replace ( path, out.out.get ( ), out.out.size ( ) ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot write " ).add ( path ).take ( );
 
 		return false;
 

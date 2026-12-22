@@ -182,7 +182,7 @@ bool workshop::previewing_size ( action_context& at, const action_values& given,
 		if ( stock::equal ( given.get ( "size" ), previewing_sizes [ i ].name ) )
 			at.previewing->size = i;
 
-	out.message = stock::text ( stock::writer ( ).add ( "the Interface view shows " ).add ( previewing_sizes [ at.previewing->size ].title ).get ( ) );
+	out.message = stock::writer ( ).add ( "the Interface view shows " ).add ( previewing_sizes [ at.previewing->size ].title ).take ( );
 
 	return true;
 

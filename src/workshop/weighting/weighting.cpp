@@ -203,7 +203,7 @@ bool workshop::weighting_pick ( action_context& at, const action_values& given, 
 	if ( at.brush )
 		at.brush->tool = BRUSHES_NONE;
 
-	out.message = stock::text ( stock::writer ( ).add ( "painting weights for " ).add ( naming_title ( *at.doc->in, bone ) ).get ( ) );
+	out.message = stock::writer ( ).add ( "painting weights for " ).add ( naming_title ( *at.doc->in, bone ) ).take ( );
 
 	return true;
 
@@ -244,7 +244,7 @@ bool workshop::weighting_paint ( action_context& at, const action_values& given,
 	}
 
 	journal_record ( *at.doc, id, in.types.skin_2d, before, "Paint weights" );
-	out.message = stock::text ( stock::writer ( ).add ( "painted " ).add ( naming_title ( in, skin ) ).add ( "'s weights for " ).add ( naming_title ( in, bone ) ).get ( ) );
+	out.message = stock::writer ( ).add ( "painted " ).add ( naming_title ( in, skin ) ).add ( "'s weights for " ).add ( naming_title ( in, bone ) ).take ( );
 
 	return true;
 

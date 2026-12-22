@@ -48,7 +48,7 @@ bool workshop::placing_place ( action_context& at, const action_values& given, a
 
 	if ( !making_relative ( root, path, relative ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the file must be inside the game's folder, " ).add ( root ).get ( ) );
+		out.message = stock::writer ( ).add ( "the file must be inside the game's folder, " ).add ( root ).take ( );
 
 		return false;
 
@@ -70,7 +70,7 @@ bool workshop::placing_place ( action_context& at, const action_values& given, a
 
 	if ( kind != content::asset_kind::PICTURE && kind != content::asset_kind::SOUND ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "only pictures, models and sounds can be placed; " ).add ( stock::path_name ( relative ) ).add ( " is " ).add ( kind == content::asset_kind::NONE ? "not one of them" : content::kinds_name ( kind ) ).get ( ) );
+		out.message = stock::writer ( ).add ( "only pictures, models and sounds can be placed; " ).add ( stock::path_name ( relative ) ).add ( " is " ).add ( kind == content::asset_kind::NONE ? "not one of them" : content::kinds_name ( kind ) ).take ( );
 
 		return false;
 
@@ -94,8 +94,8 @@ bool workshop::placing_place ( action_context& at, const action_values& given, a
 	if ( !fine )
 		return false;
 
-	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( "placed " ).add ( stock::path_stem ( relative ) ).add ( kind == content::asset_kind::PICTURE ? " as a sprite" : " as a sound" ).get ( ) );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
+	out.message = stock::writer ( ).add ( "placed " ).add ( stock::path_stem ( relative ) ).add ( kind == content::asset_kind::PICTURE ? " as a sprite" : " as a sound" ).take ( );
 
 	return true;
 

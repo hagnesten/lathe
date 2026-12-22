@@ -20,7 +20,7 @@ bool workshop::starter_make ( const stock::text& folder, const stock::text& name
 
 	if ( os::file_exists ( home ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( home ).add ( " is already there; pick another name" ).get ( ) );
+		why = stock::writer ( ).add ( home ).add ( " is already there; pick another name" ).take ( );
 
 		return false;
 
@@ -105,7 +105,7 @@ bool workshop::starter_make ( const stock::text& folder, const stock::text& name
 		"\n"
 		"}";
 
-	project = stock::path_join ( project_folder, stock::text ( stock::writer ( ).add ( name ).add ( ".project" ).get ( ) ) );
+	project = stock::path_join ( project_folder, stock::writer ( ).add ( name ).add ( ".project" ).take ( ) );
 
 	return starter_folder ( folder, why ) && starter_folder ( home, why ) && starter_folder ( project_folder, why ) && starter_folder ( module, why ) && starter_folder ( stock::path_join ( module, "parts" ), why ) && starter_folder ( stock::path_join ( module, "rules" ), why )
 		&& starter_write ( project, project_file.get ( ), why )
@@ -122,7 +122,7 @@ bool workshop::starter_write ( const stock::text& path, const char* letters, sto
 	if ( os::file_save ( path, letters, stock::length ( letters ) ) == os::file_error::NONE )
 		return true;
 
-	why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( path ).get ( ) );
+	why = stock::writer ( ).add ( "cannot write " ).add ( path ).take ( );
 
 	return false;
 
@@ -133,7 +133,7 @@ bool workshop::starter_folder ( const stock::text& path, stock::text& why ) {
 	if ( os::file_is_folder ( path ) || os::folder_create ( path ) == os::file_error::NONE )
 		return true;
 
-	why = stock::text ( stock::writer ( ).add ( "cannot make the folder " ).add ( path ).get ( ) );
+	why = stock::writer ( ).add ( "cannot make the folder " ).add ( path ).take ( );
 
 	return false;
 

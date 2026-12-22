@@ -46,7 +46,7 @@ void workshop::levels_note ( levels_run& run, const stock::text& note ) {
 
 stock::text workshop::levels_place ( double x, double y, double z ) {
 
-	return stock::text ( stock::writer ( ).real ( x ).letter ( ' ' ).real ( y ).letter ( ' ' ).real ( z ).get ( ) );
+	return stock::writer ( ).real ( x ).letter ( ' ' ).real ( y ).letter ( ' ' ).real ( z ).take ( );
 
 }
 
@@ -56,7 +56,7 @@ bool workshop::levels_picture ( levels_run& run, const maps::map_tileset& set, s
 
 	if ( set.collection || set.image.empty ( ) ) {
 
-		levels_note ( run, stock::text ( stock::writer ( ).add ( "tileset " ).add ( set.name ).add ( " is a collection of pictures, which a tile map cannot show" ).get ( ) ) );
+		levels_note ( run, stock::writer ( ).add ( "tileset " ).add ( set.name ).add ( " is a collection of pictures, which a tile map cannot show" ).take ( ) );
 
 		return false;
 
@@ -64,7 +64,7 @@ bool workshop::levels_picture ( levels_run& run, const maps::map_tileset& set, s
 
 	if ( !making_relative ( run.root, set.image, relative ) ) {
 
-		levels_note ( run, stock::text ( stock::writer ( ).add ( "the picture of tileset " ).add ( set.name ).add ( " is outside the game's folder; import it too" ).get ( ) ) );
+		levels_note ( run, stock::writer ( ).add ( "the picture of tileset " ).add ( set.name ).add ( " is outside the game's folder; import it too" ).take ( ) );
 
 		return false;
 
@@ -73,7 +73,7 @@ bool workshop::levels_picture ( levels_run& run, const maps::map_tileset& set, s
 	int32_t rows = set.columns > 0 ? ( set.count + set.columns - 1 ) / set.columns : 0;
 	bool loose = set.margin != 0 || set.spacing != 0 || ( set.image_width > 0 && set.image_width != set.columns * set.tile_width ) || ( set.image_height > 0 && set.image_height != rows * set.tile_height );
 
-	out = loose ? stock::text ( stock::writer ( ).add ( relative ).add ( "#grid=" ).number ( set.tile_width ).letter ( ',' ).number ( set.tile_height ).letter ( ',' ).number ( set.margin ).letter ( ',' ).number ( set.spacing ).get ( ) ) : relative;
+	out = loose ? stock::writer ( ).add ( relative ).add ( "#grid=" ).number ( set.tile_width ).letter ( ',' ).number ( set.tile_height ).letter ( ',' ).number ( set.margin ).letter ( ',' ).number ( set.spacing ).take ( ) : relative;
 
 	return true;
 
@@ -220,14 +220,14 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 
 		if ( columns < 1 || rows < 1 || columns > static_cast < int32_t > ( TYPES_SPRITE_SHEET_MOST ) || rows > static_cast < int32_t > ( TYPES_SPRITE_SHEET_MOST ) ) {
 
-			levels_note ( run, stock::text ( stock::writer ( ).add ( "tileset " ).add ( sheet ? sheet->name : stock::text ( ) ).add ( " is more than " ).number ( static_cast < int32_t > ( TYPES_SPRITE_SHEET_MOST ) ).add ( " tiles across or down" ).get ( ) ) );
+			levels_note ( run, stock::writer ( ).add ( "tileset " ).add ( sheet ? sheet->name : stock::text ( ) ).add ( " is more than " ).number ( static_cast < int32_t > ( TYPES_SPRITE_SHEET_MOST ) ).add ( " tiles across or down" ).take ( ) );
 
 			continue;
 
 		}
 
 		if ( sheet && ( sheet->tile_width != static_cast < int32_t > ( cell_x ) || sheet->tile_height != static_cast < int32_t > ( cell_y ) ) )
-			levels_note ( run, stock::text ( stock::writer ( ).add ( "tileset " ).add ( sheet->name ).add ( "'s tiles are drawn at the map's cell size" ).get ( ) ) );
+			levels_note ( run, stock::writer ( ).add ( "tileset " ).add ( sheet->name ).add ( "'s tiles are drawn at the map's cell size" ).take ( ) );
 
 		int64_t count = static_cast < int64_t > ( wide ) * high;
 		stock::list < uint8_t > bytes;
@@ -271,8 +271,8 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 			bytes.cut ( static_cast < int32_t > ( TILING_HEAD + count * 2 ) );
 
 		uint64_t id = journal_create ( doc );
-		stock::text named = sets.count ( ) > 1 && sheet ? stock::text ( stock::writer ( ).add ( layer.name ).add ( " (" ).add ( sheet->name ).letter ( ')' ).get ( ) ) : layer.name;
-		stock::text cells = stock::text ( stock::writer ( ).letter ( '"' ).add ( stock::hex_write ( bytes.data ( ), bytes.count ( ) ) ).letter ( '"' ).get ( ) );
+		stock::text named = sets.count ( ) > 1 && sheet ? stock::writer ( ).add ( layer.name ).add ( " (" ).add ( sheet->name ).letter ( ')' ).take ( ) : layer.name;
+		stock::text cells = stock::writer ( ).letter ( '"' ).add ( stock::hex_write ( bytes.data ( ), bytes.count ( ) ) ).letter ( '"' ).take ( );
 		stock::writer tint;
 		stock::writer cell;
 		stock::writer number;
@@ -331,7 +331,7 @@ bool workshop::levels_ints ( levels_run& run, const maps::map_layer& layer, uint
 			stock::write_le16 ( bytes.data ( ) + TILING_HEAD + ( static_cast < int64_t > ( layer.height - 1 - ty ) * layer.width + tx ) * 2, static_cast < uint16_t > ( stock::min < uint32_t > ( layer.cells [ ty * layer.width + tx ], 65535u ) ) );
 
 	uint64_t id = journal_create ( doc );
-	stock::text cells = stock::text ( stock::writer ( ).letter ( '"' ).add ( stock::hex_write ( bytes.data ( ), bytes.count ( ) ) ).letter ( '"' ).get ( ) );
+	stock::text cells = stock::writer ( ).letter ( '"' ).add ( stock::hex_write ( bytes.data ( ), bytes.count ( ) ) ).letter ( '"' ).take ( );
 
 	cell.real ( static_cast < double > ( layer.cell_width ) / run.pixels ).letter ( ' ' ).real ( static_cast < double > ( layer.cell_height ) / run.pixels );
 
@@ -363,7 +363,7 @@ bool workshop::levels_image ( levels_run& run, const maps::map_layer& layer, uin
 
 	if ( !making_relative ( run.root, layer.image, relative ) || os::file_load ( layer.image, bytes ) != os::file_error::NONE || !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, read, why ) ) {
 
-		levels_note ( run, stock::text ( stock::writer ( ).add ( "image layer " ).add ( layer.name ).add ( "'s picture is outside the game's folder or cannot be read" ).get ( ) ) );
+		levels_note ( run, stock::writer ( ).add ( "image layer " ).add ( layer.name ).add ( "'s picture is outside the game's folder or cannot be read" ).take ( ) );
 
 		return true;
 
@@ -416,7 +416,7 @@ bool workshop::levels_object ( levels_run& run, const maps::map_object& object, 
 	double center_x = object.x + local_x * c - local_y * s;
 	double center_y = object.y + local_x * s + local_y * c;
 	uint64_t id = journal_create ( doc );
-	stock::text named = !object.name.empty ( ) ? object.name : !object.kind.empty ( ) ? object.kind : stock::text ( stock::writer ( ).add ( "Object " ).number ( object.id ).get ( ) );
+	stock::text named = !object.name.empty ( ) ? object.name : !object.kind.empty ( ) ? object.kind : stock::writer ( ).add ( "Object " ).number ( object.id ).take ( );
 	stock::writer size;
 	stock::writer shape;
 
@@ -446,7 +446,7 @@ bool workshop::levels_object ( levels_run& run, const maps::map_object& object, 
 
 		}
 
-		fine = journal_set ( doc, id, "object_2d.points", stock::text ( stock::writer ( ).letter ( '"' ).add ( stock::hex_write ( bytes.data ( ), bytes.count ( ) ) ).letter ( '"' ).get ( ) ).get ( ) );
+		fine = journal_set ( doc, id, "object_2d.points", stock::writer ( ).letter ( '"' ).add ( stock::hex_write ( bytes.data ( ), bytes.count ( ) ) ).letter ( '"' ).take ( ).get ( ) );
 
 	}
 
@@ -530,7 +530,7 @@ bool workshop::levels_create ( action_context& at, const action_values& given, a
 
 	if ( !path || !making_relative ( run.root, stock::text ( path ), relative ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the map must be inside the game's folder, " ).add ( run.root ).get ( ) );
+		out.message = stock::writer ( ).add ( "the map must be inside the game's folder, " ).add ( run.root ).take ( );
 
 		return false;
 
@@ -538,7 +538,7 @@ bool workshop::levels_create ( action_context& at, const action_values& given, a
 
 	if ( !maps::map_load ( stock::path_join ( run.root, relative ), map, why ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the map cannot be read: " ).add ( why ).get ( ) );
+		out.message = stock::writer ( ).add ( "the map cannot be read: " ).add ( why ).take ( );
 
 		return false;
 
@@ -626,7 +626,7 @@ bool workshop::levels_create ( action_context& at, const action_values& given, a
 	for ( const stock::text& note : run.notes )
 		said.add ( "; " ).add ( note );
 
-	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( top ).get ( ) );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( top ).take ( );
 	out.message = stock::text ( said.get ( ) );
 
 	return true;

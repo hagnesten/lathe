@@ -72,7 +72,7 @@ bool workshop::presetting_parse ( const char* letters, int32_t size, preset_file
 
 			preset_record& last = out.presets.back ( );
 
-			last.lines = stock::text ( stock::writer ( ).add ( last.lines ).add ( line ).letter ( '\n' ).get ( ) );
+			last.lines = stock::writer ( ).add ( last.lines ).add ( line ).letter ( '\n' ).take ( );
 
 		}
 
@@ -140,7 +140,7 @@ bool workshop::presetting_store ( const stock::text& folder, const preset_file& 
 	if ( os::file_replace ( path, text.get ( ), text.size ( ) ) == os::file_error::NONE )
 		return true;
 
-	why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( path ).get ( ) );
+	why = stock::writer ( ).add ( "cannot write " ).add ( path ).take ( );
 
 	return false;
 
@@ -367,7 +367,7 @@ bool workshop::presetting_ready ( action_context& at, const action_values& given
 
 	if ( kind == TYPES_NONE || at.doc->in->types.types [ kind ].fields.empty ( ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no component named " ).add ( type ).add ( " with fields kept in scenes" ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no component named " ).add ( type ).add ( " with fields kept in scenes" ).take ( );
 
 		return false;
 
@@ -390,7 +390,7 @@ bool workshop::presetting_save ( action_context& at, const action_values& given,
 
 	if ( !one.valid ( ) || !world::world_has ( *at.doc->in, one, kind ) ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "the entity has no " ).add ( type ).get ( ) );
+		out.message = stock::writer ( ).add ( "the entity has no " ).add ( type ).take ( );
 
 		return false;
 
@@ -418,7 +418,7 @@ bool workshop::presetting_save ( action_context& at, const action_values& given,
 	if ( at.presets )
 		at.presets->stale = true;
 
-	out.message = stock::text ( stock::writer ( ).add ( "kept " ).add ( type ).add ( " as preset " ).add ( name ).get ( ) );
+	out.message = stock::writer ( ).add ( "kept " ).add ( type ).add ( " as preset " ).add ( name ).take ( );
 
 	return true;
 
@@ -440,7 +440,7 @@ bool workshop::presetting_apply ( action_context& at, const action_values& given
 
 	if ( found < 0 ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no " ).add ( type ).add ( " preset named " ).add ( name ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no " ).add ( type ).add ( " preset named " ).add ( name ).take ( );
 
 		return false;
 
@@ -479,7 +479,7 @@ bool workshop::presetting_apply ( action_context& at, const action_values& given
 		if ( !presetting_put ( *at.doc, id, type, file.presets [ found ].lines ) )
 			return false;
 
-	out.message = stock::text ( stock::writer ( ).add ( "applied preset " ).add ( name ).add ( " to " ).number ( ids.count ( ) ).add ( ids.count ( ) == 1 ? " entity" : " entities" ).get ( ) );
+	out.message = stock::writer ( ).add ( "applied preset " ).add ( name ).add ( " to " ).number ( ids.count ( ) ).add ( ids.count ( ) == 1 ? " entity" : " entities" ).take ( );
 
 	return true;
 
@@ -500,7 +500,7 @@ bool workshop::presetting_default ( action_context& at, const action_values& giv
 
 	if ( !name.empty ( ) && presetting_find ( file, name ) < 0 ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no " ).add ( type ).add ( " preset named " ).add ( name ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no " ).add ( type ).add ( " preset named " ).add ( name ).take ( );
 
 		return false;
 
@@ -514,7 +514,7 @@ bool workshop::presetting_default ( action_context& at, const action_values& giv
 	if ( at.presets )
 		at.presets->stale = true;
 
-	out.message = name.empty ( ) ? stock::text ( stock::writer ( ).add ( "new " ).add ( type ).add ( " components start from their own defaults" ).get ( ) ) : stock::text ( stock::writer ( ).add ( "new " ).add ( type ).add ( " components start from preset " ).add ( name ).get ( ) );
+	out.message = name.empty ( ) ? stock::writer ( ).add ( "new " ).add ( type ).add ( " components start from their own defaults" ).take ( ) : stock::writer ( ).add ( "new " ).add ( type ).add ( " components start from preset " ).add ( name ).take ( );
 
 	return true;
 
@@ -534,7 +534,7 @@ bool workshop::presetting_delete ( action_context& at, const action_values& give
 
 	if ( found < 0 ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "there is no " ).add ( type ).add ( " preset named " ).add ( name ).get ( ) );
+		out.message = stock::writer ( ).add ( "there is no " ).add ( type ).add ( " preset named " ).add ( name ).take ( );
 
 		return false;
 
@@ -551,7 +551,7 @@ bool workshop::presetting_delete ( action_context& at, const action_values& give
 	if ( at.presets )
 		at.presets->stale = true;
 
-	out.message = stock::text ( stock::writer ( ).add ( "deleted preset " ).add ( name ).get ( ) );
+	out.message = stock::writer ( ).add ( "deleted preset " ).add ( name ).take ( );
 
 	return true;
 
@@ -581,7 +581,7 @@ bool workshop::presetting_presets ( action_context& at, const action_values& giv
 	}
 
 	out.value = stock::text ( value.get ( ), value.size ( ) );
-	out.message = stock::text ( stock::writer ( ).number ( count ).add ( count == 1 ? " preset" : " presets" ).get ( ) );
+	out.message = stock::writer ( ).number ( count ).add ( count == 1 ? " preset" : " presets" ).take ( );
 
 	return true;
 
