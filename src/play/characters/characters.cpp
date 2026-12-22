@@ -8,6 +8,8 @@
 #include "world/queries/queries.h"
 #include "world/events/events.h"
 #include "world/store/store.h"
+#include "world/cells/cells.h"
+#include "world/links/transforms/transforms.h"
 #include "world/lines/lines.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
@@ -341,7 +343,7 @@ void play::characters_work_keep ( world::world& in, const character_work& one ) 
 	characters_work_state ( in, one );
 
 	if ( one.input.root_motion )
-		characters_move ( in, one.one, one.out.moved );
+		characters_move ( in, one.one, one.out.moved, 1.0f );
 
 	stock::bytes_copy ( world::world_write ( in, one.one, in.types.skeleton_3d ) + TYPES_SKELETON_3D_MOVED, &one.out.moved, 12 );
 	characters_heard ( in, one.one, one.out.heard );
@@ -504,10 +506,25 @@ void play::characters_text_set ( world::world& in, world::entity one, int32_t ty
 
 }
 
-void play::characters_move ( world::world& in, world::entity one, stock::vector3 moved ) {
+void play::characters_move ( world::world& in, world::entity one, stock::vector3 moved, float share ) {
 
 	if ( in.types.position < 0 || !world::world_has ( in, one, in.types.position ) )
 		return;
+
+	lathe::walker walks;
+
+	if ( world::cells_read ( in, one, in.types.walker, walks ) ) {
+
+		world::placed_transform at = world::transforms_world ( in, one );
+		stock::vector3 way = stock::rotate ( stock::normalize ( at.rotation ), moved * at.scale );
+
+		walks.carry = { walks.carry.x + way.x, walks.carry.y + way.y, walks.carry.z + way.z };
+		walks.carried = stock::max ( walks.carried, share );
+		world::cells_write ( in, one, in.types.walker, walks );
+
+		return;
+
+	}
 
 	stock::quaternion turn;
 	stock::vector3 size = { 1.0f, 1.0f, 1.0f };

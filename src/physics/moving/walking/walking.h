@@ -70,6 +70,8 @@ namespace physics {
 		double swim_rise = 0.6;
 		double swim_depth = 0.75;
 		double swim_jump_height = 1.6;
+		stock::vector3d carry;
+		double carried = 0.0;
 		const walk_water* waters = nullptr;
 		int32_t water_count = 0;
 		query_filter filter;

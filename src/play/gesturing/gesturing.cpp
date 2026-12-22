@@ -57,7 +57,7 @@ void play::gesturing_tick ( world::world& in, float step ) {
 			if ( !work.input.root_motion )
 				change = work.out.moved * run.weight;
 
-			characters_move ( in, one, change );
+			characters_move ( in, one, change, run.weight );
 			stock::bytes_copy ( world::world_write ( in, one, in.types.skeleton_3d ) + TYPES_SKELETON_3D_MOVED, &whole, 12 );
 
 		}

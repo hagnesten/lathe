@@ -451,6 +451,7 @@ A `walker` is a person or creature that walks, jumps, crouches, climbs steps, sw
 | `drop` | off | fall through one-way ground while on |
 | `order_count`, `orders` | 0 | what is asked inside the next tick, each with its moment; at most 16, used instead of `wish`, `jump`, `crouch` and `drop` when there are any |
 | `grounded`, `crouched`, `swimming`, `velocity`, `ground`, `stands_on` | | written every tick: how it stands, moves and on what |
+| `carry`, `carried` | 0 0 0, 0 | meters it goes in the next tick on the ground, and the share of its own walking they replace, from 0 to 1; used up by that tick |
 
 The remaining fields hold what it remembers from one tick to the next. To launch a walker, set `velocity` and turn `grounded` off.
 
@@ -469,6 +470,8 @@ void game::steer ( lathe::query < lathe::walker& > heroes, const lathe::input& g
 ```
 
 It walks where `move` points as seen along `aim`, -z when the aim is 0, and follows both as they change inside the tick. `JUMP`, `CROUCH` and `DROP` are action bits, as in `buttons`. In water a held `JUMP` swims up and a held `CROUCH` down.
+
+A character's walker goes as far as its clips' [root motion](animation.md#root-motion) does: the animator fills `carry` before each step, and `wish` counts again when the clip lets go or the walker leaves the ground. While a gesture brings the character to its `arrive_3d`, the walker leaves the way to it.
 
 The system `lathe_movement` moves walkers before the physics step. It works each stretch between two orders out as an exact arc, and solves for the moments it meets, leaves or lands on something, so the same timed input takes a walker to the same place at any tick rate. At 30, 60, 64 and 128 ticks a second, a six second run over steps, along walls, up a slope and through four jumps ends within a millimeter of where 1000 ticks a second takes it, with every landing within 0.2 ms. Sliding around a rounded corner, or turning while walking, can differ by up to a centimeter and a half.
 

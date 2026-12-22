@@ -1,8 +1,12 @@
 #include "tests/moving_tests/moving_tests.h"
 #include "tests/zones_tests/zones_tests.h"
+#include "tests/arriving_tests/arriving_tests.h"
+#include "tests/gestures_tests/gestures_tests.h"
+#include "play/bodies/bodies.h"
 #include "play/moving/moving.h"
 #include "play/moving_lines/moving_lines.h"
 #include "workshop/actions/actions.h"
+#include "world/cells/cells.h"
 #include "world/events/events.h"
 #include "world/snapshots/snapshots.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -352,6 +356,82 @@ void tests::moving_swims_in_zones_of_water ( check& report ) {
 
 }
 
+double tests::moving_animated ( check& report, animator_stage& stage, double height, double ahead ) {
+
+	if ( !animator_stage_open ( report, stage, nullptr, "Walk" ) )
+		return -1.0;
+
+	stock::vector3d place;
+
+	play::moving_add ( stage.plan, &stage.game.types );
+	play::bodies_add ( stage.plan, &stage.game.types );
+	report.expect ( world::schedule_build ( stage.plan ), "animation, movement and physics run in one plan" );
+	world::cells_put ( stage.game, stage.hero, stage.game.types.walker, lathe::walker ( ) );
+	world::world_write ( stage.game, stage.hero, stage.game.types.animator_3d ) [ 46 ] = 1;
+	bodies_size ( stage.game, bodies_solid ( stage.game, 0.0, -0.5, 0.0, TYPES_COLLIDER_BOX, false ), 20.0f, 1.0f, 20.0f );
+
+	if ( height > 0.0 )
+		bodies_size ( stage.game, bodies_solid ( stage.game, 0.0, height * 0.5, ahead + 2.0, TYPES_COLLIDER_BOX, false ), 4.0f, static_cast < float > ( height ), 4.0f );
+
+	animator_ticks ( stage, 90 );
+	world::cells_read ( stage.game, stage.hero, stage.game.types.position, place );
+	report.close ( place.y, height > 0.0 && height < 0.3 ? height : 0.0, 0.001, "its feet stay on what is under them" );
+	report.close ( place.x, 0.0, 0.001, "and it keeps its line" );
+
+	return place.z;
+
+}
+
+void tests::moving_follows_the_travel_of_clips ( check& report ) {
+
+	animator_stage stage;
+
+	report.close ( moving_animated ( report, stage, 0.0, 0.0 ), 2.1, 0.01, "a second and a half of a 1.4 m/s walk takes a walker as far as its clip goes, 2.1 m" );
+	report.close ( moving_read ( stage.game, stage.hero ).velocity.z, 1.4, 0.15, "at the clip's own speed, not the walker's 5 m/s" );
+	world::world_write ( stage.game, stage.hero, stage.game.types.animator_3d ) [ 46 ] = 0;
+	animator_ticks ( stage, 10 );
+	report.close ( moving_read ( stage.game, stage.hero ).velocity.z, 0.0, 0.0001, "without root motion it brakes to a stand" );
+	animator_stage_close ( stage );
+	report.close ( moving_animated ( report, stage, 3.0, 1.5 ), 1.15, 0.01, "a wall at 1.5 m stops it with its radius of 0.35 m left" );
+	animator_stage_close ( stage );
+	report.close ( moving_animated ( report, stage, 0.2, 1.0 ), 2.1, 0.01, "a step 0.2 m high does not" );
+	animator_stage_close ( stage );
+
+}
+
+void tests::moving_arrives_where_a_gesture_brings_it ( check& report ) {
+
+	animator_stage stage;
+
+	if ( !animator_stage_open ( report, stage, gestures_machine ( arriving_lunge ).get ( ), nullptr ) ) {
+
+		animator_stage_close ( stage );
+
+		return;
+
+	}
+
+	lathe::arrive_3d to;
+	stock::vector3d place;
+
+	play::moving_add ( stage.plan, &stage.game.types );
+	play::bodies_add ( stage.plan, &stage.game.types );
+	report.expect ( world::schedule_build ( stage.plan ), "animation, movement and physics run in one plan" );
+	world::cells_put ( stage.game, stage.hero, stage.game.types.walker, lathe::walker ( ) );
+	bodies_size ( stage.game, bodies_solid ( stage.game, 0.0, -0.5, 0.0, TYPES_COLLIDER_BOX, false ), 20.0f, 1.0f, 20.0f );
+	bodies_size ( stage.game, bodies_solid ( stage.game, 0.0, 0.5, 3.0, TYPES_COLLIDER_BOX, false ), 4.0f, 1.0f, 4.0f );
+	to.place = { 0.0f, 1.0f, 1.5f };
+	arriving_begin ( stage, to );
+	animator_ticks ( stage, 30 );
+	world::cells_read ( stage.game, stage.hero, stage.game.types.position, place );
+	report.expect ( stock::abs ( place.x ) < 0.001 && stock::abs ( place.y - 1.0 ) < 0.001 && stock::abs ( place.z - 1.5 ) < 0.001, "a climb onto a block 1 m high ends where its gesture says, though the walker alone could not step up" );
+	animator_ticks ( stage, 6 );
+	world::cells_read ( stage.game, stage.hero, stage.game.types.position, place );
+	report.expect ( moving_read ( stage.game, stage.hero ).grounded && stock::abs ( place.y - 1.0 ) < 0.001 && stock::abs ( place.z - 1.64 ) < 0.001, "then it stands on the block and the clip walks it on, 0.14 m in 0.1 s" );
+	animator_stage_close ( stage );
+
+}
+
 uint64_t tests::moving_hash ( const world::world& game ) {
 
 	uint64_t hash = bodies_hash ( game );
@@ -478,6 +558,8 @@ void tests::moving_tests ( suite& into ) {
 	into.add ( "moving_walks_on_a_flat_plane", moving_walks_on_a_flat_plane );
 	into.add ( "moving_throws_land_in_one_spot", moving_throws_land_in_one_spot );
 	into.add ( "moving_swims_in_zones_of_water", moving_swims_in_zones_of_water );
+	into.add ( "moving_follows_the_travel_of_clips", moving_follows_the_travel_of_clips );
+	into.add ( "moving_arrives_where_a_gesture_brings_it", moving_arrives_where_a_gesture_brings_it );
 	into.add ( "moving_gives_the_same_bits_again_and_on_every_worker", moving_gives_the_same_bits_again_and_on_every_worker );
 	into.add ( "moving_editor_adds_walkers_and_throws", moving_editor_adds_walkers_and_throws );
 

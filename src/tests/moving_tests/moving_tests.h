@@ -3,11 +3,12 @@
 #include "tests/suite/suite.h"
 #include "tests/bodies_tests/bodies_tests.h"
 #include "tests/journal_tests/journal_tests.h"
+#include "tests/animator_tests/animator_tests.h"
 #include "sdk/lathe/lathe.h"
 
 #define MOVING_RATES 4
 #define MOVING_STEPS 7
-#define MOVING_SCENE_HASH 0x5A02FE41FFF64263ull
+#define MOVING_SCENE_HASH 0xE9F4F593DE70F02Aull
 
 namespace tests {
 
@@ -40,6 +41,12 @@ namespace tests {
 	void moving_throws_land_in_one_spot ( check& report );
 
 	void moving_swims_in_zones_of_water ( check& report );
+
+	double moving_animated ( check& report, animator_stage& stage, double height, double ahead );
+
+	void moving_follows_the_travel_of_clips ( check& report );
+
+	void moving_arrives_where_a_gesture_brings_it ( check& report );
 
 	uint64_t moving_hash ( const world::world& game );
 

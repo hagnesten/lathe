@@ -2,6 +2,7 @@
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
 #include "play/zoning/zoning.h"
+#include "world/cells/cells.h"
 #include "world/events/events.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/resources/resources.h"
@@ -102,6 +103,26 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 
 	stock::bytes_copy ( &who, world::world_read ( in, one, in.types.walker ), sizeof ( who ) );
 
+	stock::vector3 carry = { who.carry.x, who.carry.y, who.carry.z };
+	float carried = who.carried;
+
+	who.carry = { };
+	who.carried = 0.0f;
+
+	if ( who.placed ) {
+
+		who.placed = false;
+		who.velocity = { };
+		who.in_air = 0.0;
+		who.stands_on = { };
+		who.jump = false;
+		who.order_count = 0;
+		world::cells_write ( in, one, in.types.walker, who );
+
+		return;
+
+	}
+
 	int32_t count = static_cast < int32_t > ( stock::min ( who.order_count, static_cast < uint32_t > ( LATHE_WALKER_ORDERS ) ) );
 
 	auto wish_of = [ & ] ( lathe::vector3 wish ) {
@@ -131,6 +152,8 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 	state.jumped = who.jumped;
 	state.swimming = who.swimming;
 	moving_settings ( who, moving_gravity ( in, at.flat ) * static_cast < double > ( who.gravity_scale ), how );
+	how.carry = stock::vector3d { static_cast < double > ( carry.x ), 0.0, at.flat ? 0.0 : static_cast < double > ( carry.z ) } * ( 1.0 / step );
+	how.carried = static_cast < double > ( stock::min ( carried, 1.0f ) );
 
 	{
 

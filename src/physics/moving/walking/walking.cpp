@@ -79,7 +79,23 @@ double physics::walking_wish ( const walk_run& run, double most, arc& out ) {
 	stock::vector3d wish = { run.order.wish.x, 0.0, run.order.wish.z };
 	double size = stock::length ( wish );
 	double speed = state.grounded && state.crouched ? how.crouch_speed : how.speed;
-	stock::vector3d target = walking_along ( run, wish * ( speed / stock::max ( size, 1.0 ) ) );
+	stock::vector3d wanted = wish * ( speed / stock::max ( size, 1.0 ) );
+
+	if ( state.grounded && how.carried > 0.0 ) {
+
+		stock::vector3d taken = walking_along ( run, how.carry + wanted * ( 1.0 - how.carried ) );
+
+		state.velocity.x = taken.x;
+		state.velocity.z = taken.z;
+		out.from = state.place;
+		out.velocity = state.velocity;
+		out.pull = { };
+
+		return most;
+
+	}
+
+	stock::vector3d target = walking_along ( run, wanted );
 	stock::vector3d off = walking_along ( run, { target.x - state.velocity.x, 0.0, target.z - state.velocity.z } );
 	double rate = !state.grounded ? ( size > 0.0 ? how.air_quicken : 0.0 ) : size > 0.0 ? how.quicken : how.slow;
 

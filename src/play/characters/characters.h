@@ -89,7 +89,7 @@ namespace play {
 
 	void characters_text_set ( world::world& in, world::entity one, int32_t type, int32_t offset, const stock::text& value );
 
-	void characters_move ( world::world& in, world::entity one, stock::vector3 moved );
+	void characters_move ( world::world& in, world::entity one, stock::vector3 moved, float share );
 
 	void characters_heard ( world::world& in, world::entity one, const stock::list < animation::animator_heard >& heard );
 

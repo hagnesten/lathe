@@ -1531,13 +1531,15 @@ namespace lathe {
 		bool jumped = false;
 		bool drop = false;
 		bool swimming = false;
-		bool spare = false;
+		bool placed = false;
 		vector3d velocity;
 		double in_air = 0.0;
 		double jump_asked = 1000.0;
 		entity stands_on;
 		vector3 stands_at;
 		vector3 ground;
+		vector3 carry;
+		float carried = 0.0f;
 
 	};
 

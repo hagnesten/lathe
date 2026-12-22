@@ -560,13 +560,15 @@ namespace world {
 		ROWS_FIELD ( lathe::walker, jumped ),
 		ROWS_FIELD ( lathe::walker, drop, .tip = "Falls through one-way ground while on" ),
 		ROWS_FIELD ( lathe::walker, swimming ),
-		ROWS_FIELD ( lathe::walker, spare, .spare = true ),
+		ROWS_FIELD ( lathe::walker, placed ),
 		ROWS_FIELD ( lathe::walker, velocity, .tip = "Meters a second; written every tick" ),
 		ROWS_FIELD ( lathe::walker, in_air ),
 		ROWS_FIELD ( lathe::walker, jump_asked ),
 		ROWS_FIELD ( lathe::walker, stands_on ),
 		ROWS_FIELD ( lathe::walker, stands_at ),
-		ROWS_FIELD ( lathe::walker, ground )
+		ROWS_FIELD ( lathe::walker, ground ),
+		ROWS_FIELD ( lathe::walker, carry ),
+		ROWS_FIELD ( lathe::walker, carried )
 
 	};
 

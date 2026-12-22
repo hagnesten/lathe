@@ -47,6 +47,20 @@ void play::arriving_move ( world::world& in, world::entity one, const arriving_s
 	world::placed_transform over = parent.valid ( ) ? world::transforms_world ( in, parent ) : world::placed_transform ( );
 	world::placed_transform goal = arriving_target ( in, to );
 	world::placed_transform body = world::transforms_world ( in, one );
+	lathe::walker walks;
+	stock::vector3 carry;
+
+	if ( to.move && world::cells_read ( in, one, in.types.walker, walks ) ) {
+
+		carry = { walks.carry.x, walks.carry.y, walks.carry.z };
+		walks.placed = true;
+		world::cells_write ( in, one, in.types.walker, walks );
+		body.position.x += static_cast < double > ( carry.x );
+		body.position.y += static_cast < double > ( carry.y );
+		body.position.z += static_cast < double > ( carry.z );
+
+	}
+
 	stock::quaternion yaw = stock::axis_angle ( { 0.0f, 1.0f, 0.0f }, arriving_turn ( to, body, goal ) * span.share );
 
 	if ( to.turn != lathe::ARRIVE_3D_KEEP && world::cells_read ( in, one, in.types.rotation, turn ) ) {
@@ -64,9 +78,9 @@ void play::arriving_move ( world::world& in, world::entity one, const arriving_s
 
 	if ( !parent.valid ( ) ) {
 
-		place.x += static_cast < double > ( step.x );
-		place.y += static_cast < double > ( step.y );
-		place.z += static_cast < double > ( step.z );
+		place.x += static_cast < double > ( carry.x + step.x );
+		place.y += static_cast < double > ( carry.y + step.y );
+		place.z += static_cast < double > ( carry.z + step.z );
 
 	} else {
 

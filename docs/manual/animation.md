@@ -864,6 +864,8 @@ The picture is `lathe --editor --project Walker.project --scene poses.scene --se
 
 With `root_motion` on, each tick the root joint's travel through the first layer's clips, the change of its place from the time before the tick to the time after it (across the loop when the clip wrapped), weighted like the clips, is taken in the model's space, kept level, turned and sized by the entity's `rotation` and `scale`, and added to its `position`. The root is then put back over the entity's origin, keeping its height, so the pose does not run away from the entity. A one second walk that carries the hips 1.4 m forward moves its entity 2.1 m in a second and a half.
 
+On an entity with a [`walker`](physics.md#walkers) the travel goes to the walker instead of `position`, so walls stop the character and it climbs steps, follows slopes and pushes what it meets.
+
 ## Reaching, aiming and looking in 3D
 
 An `ik_3d` on an entity under a character (its child in the hierarchy) bends the character's pose after the animators have posed it, on the same tick, so hands stay on a weapon and a gun points where the player aims whatever the clips do.
