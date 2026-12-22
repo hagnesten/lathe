@@ -10,6 +10,21 @@
 
 namespace program {
 
+	struct running_turn {
+
+		ship::player_state& state;
+		bool steady = false;
+		bool sent = false;
+		int64_t began = 0;
+		int64_t previous = 0;
+		int64_t waiting = 0;
+		net::route_state shared = net::route_state::OFF;
+		input::device_frame held;
+
+		running_turn ( ship::player_state& of, bool every );
+
+	};
+
 	stock::text running_beside ( );
 
 	int32_t running_run ( const stock::text& game, const stock::list < stock::text >& arguments );
@@ -19,6 +34,12 @@ namespace program {
 	bool running_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	bool running_shot ( ship::player_state& state, const char* path, bool reference, stock::writer& out );
+
+	void running_event ( running_turn& of, const os::event& got );
+
+	bool running_step ( running_turn& of, int64_t now );
+
+	void running_picture ( running_turn& of, graphics::canvas& paint, int32_t width, int32_t height, int64_t now );
 
 	int32_t running_window ( ship::player_state& state, int32_t frames );
 

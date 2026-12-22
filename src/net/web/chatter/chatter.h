@@ -40,6 +40,7 @@ namespace net {
 
 		int64_t most = 0;
 		int64_t kept = 0;
+		bool serving = false;
 		stock::list < uint8_t > received;
 		web_message building;
 		bool inside = false;
@@ -55,6 +56,8 @@ namespace net {
 	void chatter_frame ( chatter_kind kind, const uint8_t* bytes, int32_t size, const uint8_t* mask, stock::list < uint8_t >& out );
 
 	void chatter_say ( chatter_kind kind, const uint8_t* bytes, int32_t size, stock::list < uint8_t >& out );
+
+	void chatter_reply ( chatter& of, chatter_kind kind, const uint8_t* bytes, int32_t size );
 
 	void chatter_close ( chatter& of, chatter_fault why, const char* problem );
 

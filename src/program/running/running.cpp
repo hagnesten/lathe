@@ -2,6 +2,7 @@
 #include "program/commands/commands.h"
 #include "program/capture/capture.h"
 #include "program/dedicated/dedicated.h"
+#include "program/paging/paging.h"
 #include "graphics/offscreen/offscreen.h"
 #include "os/window/window/window.h"
 #include "os/window/window_events/window_events.h"
@@ -76,7 +77,7 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 	} else if ( running_online ( *state, arguments, why ) ) {
 
-		result = running_window ( *state, option_number ( arguments, "--frames", 0 ) );
+		result = option_given ( arguments, "--page" ) ? paging_run ( *state, arguments ) : running_window ( *state, option_number ( arguments, "--frames", 0 ) );
 
 	} else {
 
@@ -160,6 +161,117 @@ bool program::running_shot ( ship::player_state& state, const char* path, bool r
 
 }
 
+program::running_turn::running_turn ( ship::player_state& of, bool every ) : state ( of ), steady ( every ), sent ( of.online.wish.asked ), began ( os::clock_now ( ) ) {
+
+	previous = began;
+
+}
+
+void program::running_event ( running_turn& of, const os::event& got ) {
+
+	input::stamps_note ( of.held.changes, got );
+	play::interface_event ( match::online_shown ( of.state.online ).stage, got );
+
+}
+
+bool program::running_step ( running_turn& of, int64_t now ) {
+
+	ship::player_state& state = of.state;
+	play::delay_watch& presses = state.presses;
+	play::play_state& steered = match::online_shown ( state.online );
+	int64_t interval = play::timing_interval ( state.play.time );
+	int32_t steps = 0;
+
+	play::delays_read ( presses, of.held.changes, now );
+
+	if ( steered.controlled )
+		play::interface_steer ( steered.stage, steered.controls, steered.steering, of.held, static_cast < double > ( now - of.began ) / 1e9 );
+
+	of.waiting = state.online.playing ? 0 : of.waiting + now - of.previous;
+	of.previous = now;
+
+	if ( of.steady && !state.online.playing )
+		of.waiting = interval;
+
+	while ( of.waiting >= interval && steps < state.play.time.catch_up ) {
+
+		int64_t start = os::clock_now ( );
+
+		input::stamps_window ( of.held.changes, now - of.waiting, interval );
+
+		if ( !ship::player_ticks ( state, 1, &of.held ) ) {
+
+			dedicated_fail ( "the game stopped", state.play.problem );
+
+			return false;
+
+		}
+
+		of.waiting -= interval;
+		play::delays_tick ( presses, now - of.waiting, start, os::clock_now ( ), -1 );
+		input::stamps_prune ( of.held.changes, now - of.waiting );
+		steps++;
+
+	}
+
+	if ( of.waiting >= interval )
+		of.waiting = 0;
+
+	input::stamps_window ( of.held.changes, now - of.waiting, of.steady ? 0 : of.waiting );
+
+	int64_t start = os::clock_now ( );
+
+	match::online_update ( state.online, now, &of.held );
+	match::online_presses ( state.online, presses, start, os::clock_now ( ) );
+
+	if ( state.online.playing )
+		input::stamps_prune ( of.held.changes, match::online_unread ( state.online, now ) );
+	else
+		play::play_blend ( state.play, of.steady ? interval : of.waiting, interval );
+
+	if ( world::world* shown_world = match::online_shown ( state.online ).in )
+		match::feeding_update ( state.feed, *shown_world, now );
+
+	if ( state.online.served )
+		dedicated_code ( state.online.served->server.link.wire.through, of.shared );
+	else
+		of.shared = net::route_state::OFF;
+
+	if ( !state.online.problem.empty ( ) ) {
+
+		dedicated_fail ( "the online game", state.online.problem );
+		state.trouble = state.online.problem;
+		state.online.problem = stock::text ( );
+		state.online.metered = state.online.metered || of.sent;
+
+	} else if ( state.online.playing ) {
+
+		state.trouble = stock::text ( );
+
+	}
+
+	return true;
+
+}
+
+void program::running_picture ( running_turn& of, graphics::canvas& paint, int32_t width, int32_t height, int64_t now ) {
+
+	ship::player_state& state = of.state;
+	play::play_state& drawing = match::online_shown ( state.online );
+	double time = static_cast < double > ( now - of.began ) / 1e9;
+
+	drawing.stage.traced = false;
+	drawing.stage.pointer.time = time;
+
+	bool ahead = match::online_view_begin ( state.online, of.held, now );
+
+	state.presses.ahead = ahead;
+	ship::player_draw ( state, paint, static_cast < float > ( width ), static_cast < float > ( height ), time );
+	match::online_view_end ( state.online, ahead );
+	play::interface_settle ( drawing.stage );
+
+}
+
 int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 
 	stock::text why;
@@ -205,15 +317,9 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 	graphics::canvas paint;
 	bool quit = screen.value == 0 || !graphics::canvas_start ( paint, on, gpu::surface_format ( on, screen ) );
 	bool fullscreen = false;
-	bool sent = state.online.wish.asked;
 	os::pad_hub pads;
 	bool pads_on = frames <= 0 && os::pads_start ( pads );
-	input::device_frame held;
-	play::delay_watch& presses = state.presses;
-	int64_t began = os::clock_now ( );
-	int64_t previous = began;
-	net::route_state shared = net::route_state::OFF;
-	int64_t waiting = 0;
+	running_turn turn ( state, frames > 0 );
 	int64_t drawn = 0;
 
 	while ( !quit ) {
@@ -224,8 +330,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 
 		while ( os::event_next ( got ) ) {
 
-			input::stamps_note ( held.changes, got );
-			play::interface_event ( match::online_shown ( state.online ).stage, got );
+			running_event ( turn, got );
 
 			if ( got.kind == os::event_kind::CLOSE_REQUESTED ) {
 
@@ -248,87 +353,14 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			break;
 
 		int64_t now = os::clock_now ( );
-		int32_t steps = 0;
 
 		if ( pads_on )
 			os::pads_poll ( pads, now );
 
-		int64_t interval = play::timing_interval ( state.play.time );
+		input::devices_sample ( shown, pads_on ? &pads : nullptr, now, turn.held );
 
-		play::play_state& steered = match::online_shown ( state.online );
-
-		input::devices_sample ( shown, pads_on ? &pads : nullptr, now, held );
-		play::delays_read ( presses, held.changes, now );
-
-		if ( steered.controlled )
-			play::interface_steer ( steered.stage, steered.controls, steered.steering, held, static_cast < double > ( now - began ) / 1e9 );
-
-		waiting = state.online.playing ? 0 : waiting + now - previous;
-		previous = now;
-
-		if ( frames > 0 && !state.online.playing )
-			waiting = interval;
-
-		while ( waiting >= interval && steps < state.play.time.catch_up ) {
-
-			int64_t start = os::clock_now ( );
-
-			input::stamps_window ( held.changes, now - waiting, interval );
-
-			if ( !ship::player_ticks ( state, 1, &held ) ) {
-
-				stock::writer out;
-
-				out.add ( "the game stopped: " ).add ( state.play.problem ).letter ( '\n' );
-				os::console_write ( out.get ( ), out.size ( ) );
-				quit = true;
-
-				break;
-
-			}
-
-			waiting -= interval;
-			play::delays_tick ( presses, now - waiting, start, os::clock_now ( ), -1 );
-			input::stamps_prune ( held.changes, now - waiting );
-			steps++;
-
-		}
-
-		if ( waiting >= interval )
-			waiting = 0;
-
-		input::stamps_window ( held.changes, now - waiting, frames > 0 ? 0 : waiting );
-
-		int64_t start = os::clock_now ( );
-
-		match::online_update ( state.online, now, &held );
-		match::online_presses ( state.online, presses, start, os::clock_now ( ) );
-
-		if ( state.online.playing )
-			input::stamps_prune ( held.changes, match::online_unread ( state.online, now ) );
-		else
-			play::play_blend ( state.play, frames > 0 ? interval : waiting, interval );
-
-		if ( world::world* shown_world = match::online_shown ( state.online ).in )
-			match::feeding_update ( state.feed, *shown_world, now );
-
-		if ( state.online.served )
-			dedicated_code ( state.online.served->server.link.wire.through, shared );
-		else
-			shared = net::route_state::OFF;
-
-		if ( !state.online.problem.empty ( ) ) {
-
-			dedicated_fail ( "the online game", state.online.problem );
-			state.trouble = state.online.problem;
-			state.online.problem = stock::text ( );
-			state.online.metered = state.online.metered || sent;
-
-		} else if ( state.online.playing ) {
-
-			state.trouble = stock::text ( );
-
-		}
+		if ( !running_step ( turn, now ) )
+			break;
 
 		int64_t drawing_from = os::clock_now ( );
 
@@ -344,20 +376,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			gpu::pass_desc pass;
 
 			graphics::canvas_begin ( paint, width, height );
-
-			play::play_state& drawing = match::online_shown ( state.online );
-
-			drawing.stage.traced = false;
-			drawing.stage.pointer.time = static_cast < double > ( now - began ) / 1e9;
-
-			bool ahead = match::online_view_begin ( state.online, held, now );
-
-			presses.ahead = ahead;
-
-			ship::player_draw ( state, paint, static_cast < float > ( width ), static_cast < float > ( height ), static_cast < double > ( now - began ) / 1e9 );
-			match::online_view_end ( state.online, ahead );
-			play::interface_settle ( drawing.stage );
-
+			running_picture ( turn, paint, width, height, now );
 			graphics::canvas_upload ( paint, list );
 			pass.colors [ 0 ].target = gpu::texture_view ( on, image );
 			pass.colors [ 0 ].clear.real [ 3 ] = 1.0f;
@@ -377,7 +396,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 		}
 
 		gpu::frame_end ( on );
-		play::delays_picture ( presses, drawing_from, os::clock_now ( ) );
+		play::delays_picture ( state.presses, drawing_from, os::clock_now ( ) );
 		drawn++;
 
 		if ( frames > 0 && drawn >= frames )

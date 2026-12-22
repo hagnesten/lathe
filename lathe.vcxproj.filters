@@ -1108,6 +1108,9 @@
     <Filter Include="src\image\jpeg">
       <UniqueIdentifier>{A974D40C-09E1-3180-F2CA-6FF66290F250}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\jpeg_writing">
+      <UniqueIdentifier>{F4B5D477-6A01-64B9-D8AC-BFEE7BC1DE1D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\ktx">
       <UniqueIdentifier>{0A623510-178C-BD5A-405A-02EA086BE6DE}</UniqueIdentifier>
     </Filter>
@@ -1554,6 +1557,9 @@
     </Filter>
     <Filter Include="src\net\web\secure">
       <UniqueIdentifier>{B2FD5E95-3E8E-3671-312C-2E8EC0602A59}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\web\visits">
+      <UniqueIdentifier>{750592CA-0EB8-349B-6011-A42F6A690EE9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os">
       <UniqueIdentifier>{50075F14-0E23-52A7-593F-06E69900A512}</UniqueIdentifier>
@@ -2046,6 +2052,12 @@
     </Filter>
     <Filter Include="src\program\measure">
       <UniqueIdentifier>{D49AE8E1-31EC-3725-A03F-FE2D03B5836F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\page">
+      <UniqueIdentifier>{7318B134-F6B3-1E67-395B-1538D2F35E8C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\paging">
+      <UniqueIdentifier>{28F9F369-026B-A712-7C20-1074EAF3EE8A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\preferring">
       <UniqueIdentifier>{0A161518-79D4-55F1-1B0E-B1D960744FC4}</UniqueIdentifier>
@@ -3114,6 +3126,9 @@
     </Filter>
     <Filter Include="src\tests\pads_tests">
       <UniqueIdentifier>{B1BC5E45-7CC7-0297-8D66-49842B541794}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\paging_tests">
+      <UniqueIdentifier>{B10F90B9-2780-B5C9-28E8-CAEBD8714D37}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\panels_tests">
       <UniqueIdentifier>{D9489526-5639-0810-6F6F-E74C1CBDB8D5}</UniqueIdentifier>
@@ -5082,6 +5097,9 @@
     <ClCompile Include="src\image\jpeg\jpeg.cpp">
       <Filter>src\image\jpeg</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\jpeg_writing\jpeg_writing.cpp">
+      <Filter>src\image\jpeg_writing</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\ktx\ktx.cpp">
       <Filter>src\image\ktx</Filter>
     </ClCompile>
@@ -5457,6 +5475,9 @@
     <ClCompile Include="src\net\web\secure\secure.cpp">
       <Filter>src\net\web\secure</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\web\visits\visits.cpp">
+      <Filter>src\net\web\visits</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp">
       <Filter>src\os\devices\hid\report_descriptor</Filter>
     </ClCompile>
@@ -5831,6 +5852,12 @@
     </ClCompile>
     <ClCompile Include="src\program\measure\measure.cpp">
       <Filter>src\program\measure</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\page\page.cpp">
+      <Filter>src\program\page</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\paging\paging.cpp">
+      <Filter>src\program\paging</Filter>
     </ClCompile>
     <ClCompile Include="src\program\preferring\preferring.cpp">
       <Filter>src\program\preferring</Filter>
@@ -6773,6 +6800,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp">
       <Filter>src\tests\pads_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\paging_tests\paging_tests.cpp">
+      <Filter>src\tests\paging_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\panels_tests\panels_tests.cpp">
       <Filter>src\tests\panels_tests</Filter>
@@ -8696,6 +8726,9 @@
     <ClInclude Include="src\image\jpeg\jpeg.h">
       <Filter>src\image\jpeg</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\jpeg_writing\jpeg_writing.h">
+      <Filter>src\image\jpeg_writing</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\ktx\ktx.h">
       <Filter>src\image\ktx</Filter>
     </ClInclude>
@@ -9076,6 +9109,9 @@
     </ClInclude>
     <ClInclude Include="src\net\web\secure\secure.h">
       <Filter>src\net\web\secure</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\web\visits\visits.h">
+      <Filter>src\net\web\visits</Filter>
     </ClInclude>
     <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h">
       <Filter>src\os\devices\hid\report_descriptor</Filter>
@@ -9502,6 +9538,12 @@
     </ClInclude>
     <ClInclude Include="src\program\measure\measure.h">
       <Filter>src\program\measure</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\page\page.h">
+      <Filter>src\program\page</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\paging\paging.h">
+      <Filter>src\program\paging</Filter>
     </ClInclude>
     <ClInclude Include="src\program\preferring\preferring.h">
       <Filter>src\program\preferring</Filter>
@@ -10486,6 +10528,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\pads_tests\pads_tests.h">
       <Filter>src\tests\pads_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\paging_tests\paging_tests.h">
+      <Filter>src\tests\paging_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\panels_tests\panels_tests.h">
       <Filter>src\tests\panels_tests</Filter>

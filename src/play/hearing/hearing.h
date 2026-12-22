@@ -23,6 +23,7 @@
 #define HEARING_GLIDE 256
 #define HEARING_MIXER_LOOK 500000000ll
 #define HEARING_COMMANDS 4096
+#define HEARING_KEPT_MOST 0.5
 #define HEARING_FADE_MOST 60.0f
 
 namespace play {
@@ -89,6 +90,7 @@ namespace play {
 		stock::text mixer_problem;
 		stock::text mood;
 		stock::list < float > unheard;
+		bool keeping = false;
 		double owed = 0.0;
 		bool drawn = false;
 		stock::list < hearing_early > early;

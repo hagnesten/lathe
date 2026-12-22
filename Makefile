@@ -351,6 +351,7 @@ SOURCES = \
 	src/image/gif/gif.cpp \
 	src/image/hdr/hdr.cpp \
 	src/image/jpeg/jpeg.cpp \
+	src/image/jpeg_writing/jpeg_writing.cpp \
 	src/image/ktx/ktx.cpp \
 	src/image/palette/palette.cpp \
 	src/image/picture/picture.cpp \
@@ -476,6 +477,7 @@ SOURCES = \
 	src/net/web/places/places.cpp \
 	src/net/web/secrets/secrets.cpp \
 	src/net/web/secure/secure.cpp \
+	src/net/web/visits/visits.cpp \
 	src/os/devices/hid/report_descriptor/report_descriptor.cpp \
 	src/os/devices/pads/evdev/evdev.cpp \
 	src/os/devices/pads/generic/generic.cpp \
@@ -627,6 +629,8 @@ SOURCES = \
 	src/program/entry/entry.cpp \
 	src/program/feeding/feeding.cpp \
 	src/program/measure/measure.cpp \
+	src/program/page/page.cpp \
+	src/program/paging/paging.cpp \
 	src/program/preferring/preferring.cpp \
 	src/program/recording/recording.cpp \
 	src/program/reflecting/reflecting.cpp \
@@ -941,6 +945,7 @@ SOURCES = \
 	src/tests/pacing_tests/pacing_tests.cpp \
 	src/tests/pad_hub_tests/pad_hub_tests.cpp \
 	src/tests/pads_tests/pads_tests.cpp \
+	src/tests/paging_tests/paging_tests.cpp \
 	src/tests/panels_tests/panels_tests.cpp \
 	src/tests/panes_tests/panes_tests.cpp \
 	src/tests/patterns_tests/patterns_tests.cpp \
@@ -1583,6 +1588,7 @@ HEADERS = \
 	src/image/gif/gif.h \
 	src/image/hdr/hdr.h \
 	src/image/jpeg/jpeg.h \
+	src/image/jpeg_writing/jpeg_writing.h \
 	src/image/ktx/ktx.h \
 	src/image/output/output.h \
 	src/image/palette/palette.h \
@@ -1710,6 +1716,7 @@ HEADERS = \
 	src/net/web/places/places.h \
 	src/net/web/secrets/secrets.h \
 	src/net/web/secure/secure.h \
+	src/net/web/visits/visits.h \
 	src/os/devices/hid/report_descriptor/report_descriptor.h \
 	src/os/devices/pads/evdev/evdev.h \
 	src/os/devices/pads/generic/generic.h \
@@ -1865,6 +1872,8 @@ HEADERS = \
 	src/program/entry/entry.h \
 	src/program/feeding/feeding.h \
 	src/program/measure/measure.h \
+	src/program/page/page.h \
+	src/program/paging/paging.h \
 	src/program/preferring/preferring.h \
 	src/program/recording/recording.h \
 	src/program/reflecting/reflecting.h \
@@ -2193,6 +2202,7 @@ HEADERS = \
 	src/tests/pacing_tests/pacing_tests.h \
 	src/tests/pad_hub_tests/pad_hub_tests.h \
 	src/tests/pads_tests/pads_tests.h \
+	src/tests/paging_tests/paging_tests.h \
 	src/tests/panels_tests/panels_tests.h \
 	src/tests/panes_tests/panes_tests.h \
 	src/tests/patterns_tests/patterns_tests.h \

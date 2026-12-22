@@ -205,8 +205,15 @@ void play::hearing_pass ( hearing_state& state, double seconds ) {
 	int32_t frames = static_cast < int32_t > ( state.owed );
 
 	state.owed -= static_cast < double > ( frames );
-	state.unheard.resize ( frames * state.mixer.settings.channels );
-	state.mixer.mix ( state.unheard.data ( ), frames );
+
+	int32_t channels = state.mixer.settings.channels;
+	int32_t kept = state.keeping ? state.unheard.count ( ) : 0;
+
+	if ( kept > static_cast < int32_t > ( HEARING_KEPT_MOST * state.mixer.settings.sample_rate ) * channels )
+		kept = 0;
+
+	state.unheard.resize ( kept + frames * channels );
+	state.mixer.mix ( state.unheard.data ( ) + kept, frames );
 
 }
 

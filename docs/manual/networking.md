@@ -585,6 +585,31 @@ The program listens for web requests there. Each is a `POST /` with JSON:
 
 A player's game sends what that player's computer has been told, so hidden enemies are not in it. A watcher is told everything: set `watch_delay` so that a watcher's overlay cannot give a player away.
 
+### Playing in a web browser
+
+A shipped game can run on one computer and be played from a browser on another:
+
+```
+Kite.exe --page
+lathe: play at http://127.0.0.1:8080/#5f0c6b1d2e...
+```
+
+It opens no window and plays no sound itself. It draws each picture at the project's window size, writes it as a JPEG and sends it to the page over a WebSocket, with the sound, and takes the page's keys, mouse and typed text as if they came from its own window. `--join`, `--host` and the other options work with it.
+
+| Option | Does |
+| --- | --- |
+| `--page [port]` | serves the page, on port 8080 unless told otherwise; 0 picks a free one |
+| `--rate n` | draws at most n pictures a second, 60 unless told otherwise and at most 240 |
+| `--public` | takes other computers too, not only this one |
+
+- The letters after the `#` are a key made anew at every start. Nobody plays or watches without it, and the browser does not put it in its requests.
+- The page that has been open longest plays, and up to seven more watch. When it leaves, its keys are let go and the next one plays.
+- A page gets a new picture once it has shown one of the last two, so a slow connection lowers the rate instead of adding delay; the pictures also become coarser until it keeps up.
+- Click the picture for sound, which browsers hold back until then. Lock the mouse keeps the pointer inside for games that look around with it, and Esc lets go.
+- The page is not encrypted. Past a network you trust, put it behind a web server that speaks HTTPS.
+
+The tests `a_page_is_served_and_its_key_opens_the_game`, `a_page_turns_away_whoever_breaks_its_rules`, `what_a_page_sends_becomes_input`, `the_oldest_page_plays_and_the_rest_watch` and `a_written_jpeg_reads_back_close` cover it.
+
 ### Asking a web server
 
 Any system but a drawing one can take a `lathe::web` parameter and talk to a web server, for accounts, scores or a list of news:

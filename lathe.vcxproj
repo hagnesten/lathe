@@ -345,6 +345,7 @@
     <ClCompile Include="src\image\gif\gif.cpp" />
     <ClCompile Include="src\image\hdr\hdr.cpp" />
     <ClCompile Include="src\image\jpeg\jpeg.cpp" />
+    <ClCompile Include="src\image\jpeg_writing\jpeg_writing.cpp" />
     <ClCompile Include="src\image\ktx\ktx.cpp" />
     <ClCompile Include="src\image\palette\palette.cpp" />
     <ClCompile Include="src\image\picture\picture.cpp" />
@@ -470,6 +471,7 @@
     <ClCompile Include="src\net\web\places\places.cpp" />
     <ClCompile Include="src\net\web\secrets\secrets.cpp" />
     <ClCompile Include="src\net\web\secure\secure.cpp" />
+    <ClCompile Include="src\net\web\visits\visits.cpp" />
     <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp" />
     <ClCompile Include="src\os\devices\pads\evdev\evdev.cpp" />
     <ClCompile Include="src\os\devices\pads\generic\generic.cpp" />
@@ -595,6 +597,8 @@
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\program\feeding\feeding.cpp" />
     <ClCompile Include="src\program\measure\measure.cpp" />
+    <ClCompile Include="src\program\page\page.cpp" />
+    <ClCompile Include="src\program\paging\paging.cpp" />
     <ClCompile Include="src\program\preferring\preferring.cpp" />
     <ClCompile Include="src\program\recording\recording.cpp" />
     <ClCompile Include="src\program\reflecting\reflecting.cpp" />
@@ -909,6 +913,7 @@
     <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp" />
     <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp" />
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp" />
+    <ClCompile Include="src\tests\paging_tests\paging_tests.cpp" />
     <ClCompile Include="src\tests\panels_tests\panels_tests.cpp" />
     <ClCompile Include="src\tests\panes_tests\panes_tests.cpp" />
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp" />
@@ -1551,6 +1556,7 @@
     <ClInclude Include="src\image\gif\gif.h" />
     <ClInclude Include="src\image\hdr\hdr.h" />
     <ClInclude Include="src\image\jpeg\jpeg.h" />
+    <ClInclude Include="src\image\jpeg_writing\jpeg_writing.h" />
     <ClInclude Include="src\image\ktx\ktx.h" />
     <ClInclude Include="src\image\output\output.h" />
     <ClInclude Include="src\image\palette\palette.h" />
@@ -1678,6 +1684,7 @@
     <ClInclude Include="src\net\web\places\places.h" />
     <ClInclude Include="src\net\web\secrets\secrets.h" />
     <ClInclude Include="src\net\web\secure\secure.h" />
+    <ClInclude Include="src\net\web\visits\visits.h" />
     <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h" />
     <ClInclude Include="src\os\devices\pads\evdev\evdev.h" />
     <ClInclude Include="src\os\devices\pads\generic\generic.h" />
@@ -1820,6 +1827,8 @@
     <ClInclude Include="src\program\entry\entry.h" />
     <ClInclude Include="src\program\feeding\feeding.h" />
     <ClInclude Include="src\program\measure\measure.h" />
+    <ClInclude Include="src\program\page\page.h" />
+    <ClInclude Include="src\program\paging\paging.h" />
     <ClInclude Include="src\program\preferring\preferring.h" />
     <ClInclude Include="src\program\recording\recording.h" />
     <ClInclude Include="src\program\reflecting\reflecting.h" />
@@ -2148,6 +2157,7 @@
     <ClInclude Include="src\tests\pacing_tests\pacing_tests.h" />
     <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h" />
     <ClInclude Include="src\tests\pads_tests\pads_tests.h" />
+    <ClInclude Include="src\tests\paging_tests\paging_tests.h" />
     <ClInclude Include="src\tests\panels_tests\panels_tests.h" />
     <ClInclude Include="src\tests\panes_tests\panes_tests.h" />
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h" />
