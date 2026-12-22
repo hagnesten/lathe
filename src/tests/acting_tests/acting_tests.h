@@ -10,6 +10,8 @@
 #define ACTING_APART 30.0
 #define ACTING_RAISED 1.2f
 #define ACTING_ASIDE 1.0
+#define ACTING_TORSO 1.2
+#define ACTING_STRIDE 4.0f
 
 namespace tests {
 
@@ -39,6 +41,8 @@ namespace tests {
 	void a_steady_walk_is_sent_once_a_second ( check& report );
 
 	void a_shot_hits_the_part_the_shooter_saw ( check& report );
+
+	void a_shot_hits_a_walker_without_a_collider_where_it_was_seen ( check& report );
 
 	void a_shot_hits_an_arm_where_what_it_is_tied_to_was_seen ( check& report );
 

@@ -277,6 +277,97 @@ void tests::acting_aim ( acting_bench& bench, const double* at, lathe::input& ou
 
 }
 
+void tests::a_shot_hits_a_walker_without_a_collider_where_it_was_seen ( check& report ) {
+
+	acting_bench bench;
+	net::sim_settings rough;
+	lathe::input idle;
+
+	rough.delay = 100000000ll;
+	rough.seed = 814;
+
+	if ( !acting_open ( report, bench, &rough ) ) {
+
+		acting_close ( bench );
+
+		return;
+
+	}
+
+	world::world& in = bench.duel.server;
+	const double from [ 3 ] = { -3.0, 0.0, ACTING_FAR };
+	const float sideways [ 4 ] = { 0.0f, 0.70710678f, 0.0f, 0.70710678f };
+	animation::animator_input input;
+
+	stock::bytes_copy ( world::world_write ( in, bench.hero, in.types.rotation ), sideways, 16 );
+	play::characters_input_read ( in, world::world_read ( in, bench.hero, in.types.animator_3d ), input );
+	animation::animators_value_set ( input, animation::machines_key ( "speed" ), ACTING_STRIDE );
+	input.root_motion = true;
+	play::characters_input_write ( in, bench.hero, input );
+	report.expect ( !world::world_has ( in, bench.hero, in.types.collider_3d ), "the walker has a skeleton and no collider" );
+
+	for ( int32_t t = 0; t < PREDICTION_RATE; t++ )
+		prediction_step ( bench.duel, idle );
+
+	uint32_t walker = net::ids_net ( bench.duel.authority.replicas.ids, bench.hero );
+
+	for ( int32_t shot = 0; shot < 20; shot++ ) {
+
+		net::pose_sample seen;
+		lathe::input fire;
+		double stands [ 3 ] = { };
+
+		stock::bytes_copy ( world::world_write ( in, bench.hero, in.types.position ), from, 24 );
+
+		for ( int32_t t = 0; t < PREDICTION_RATE; t++ ) {
+
+			prediction_step ( bench.duel, idle );
+			prediction_place ( in, bench.hero, stands );
+
+			if ( net::interpolator_sample ( bench.duel.player.poses, walker, bench.duel.player.view_time, seen ) && seen.place [ 0 ] > -1.6 && seen.place [ 0 ] < -1.4 && stands [ 0 ] > seen.place [ 0 ] )
+				break;
+
+		}
+
+		double at [ 3 ] = { seen.place [ 0 ], ACTING_TORSO, seen.place [ 2 ] };
+
+		if ( shot % 2 == 1 )
+			at [ 0 ] += static_cast < double > ( ACTING_STRIDE ) * ( static_cast < double > ( bench.duel.player.tick + 1 ) - bench.duel.player.view_time ) / PREDICTION_RATE;
+
+		acting_aim ( bench, at, fire );
+		prediction_step ( bench.duel, fire );
+
+		for ( int32_t t = 0; t < PREDICTION_RATE / 2; t++ )
+			prediction_step ( bench.duel, idle );
+
+	}
+
+	int32_t ruled [ 2 ] = { };
+	int32_t plain [ 2 ] = { };
+
+	if ( !report.same ( bench.ruled.count ( ), 20, "every shot reaches the server" ) ) {
+
+		acting_close ( bench );
+
+		return;
+
+	}
+
+	for ( int32_t i = 0; i < 20; i++ ) {
+
+		ruled [ i % 2 ] += bench.ruled [ i ].bone != 0 ? 1 : 0;
+		plain [ i % 2 ] += bench.plain [ i ].bone != 0 ? 1 : 0;
+
+	}
+
+	report.same ( ruled [ 0 ], 10, "ten shots at where the shooter saw the walker hit" );
+	report.same ( plain [ 0 ], 0, "though it stands there no longer when the server judges them" );
+	report.same ( ruled [ 1 ], 0, "ten at where it stands by then miss" );
+	report.same ( plain [ 1 ], 10, "though they would have hit it there" );
+	acting_close ( bench );
+
+}
+
 void tests::a_shot_hits_an_arm_where_what_it_is_tied_to_was_seen ( check& report ) {
 
 	acting_bench bench;
@@ -459,6 +550,7 @@ void tests::acting_tests ( suite& into ) {
 
 	into.add ( "a_steady_walk_is_sent_once_a_second", a_steady_walk_is_sent_once_a_second );
 	into.add ( "a_shot_hits_the_part_the_shooter_saw", a_shot_hits_the_part_the_shooter_saw );
+	into.add ( "a_shot_hits_a_walker_without_a_collider_where_it_was_seen", a_shot_hits_a_walker_without_a_collider_where_it_was_seen );
 	into.add ( "a_shot_hits_an_arm_where_what_it_is_tied_to_was_seen", a_shot_hits_an_arm_where_what_it_is_tied_to_was_seen );
 	into.add ( "damaged_figures_are_refused", damaged_figures_are_refused );
 
