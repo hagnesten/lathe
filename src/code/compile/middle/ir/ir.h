@@ -228,8 +228,6 @@ namespace code {
 
 	bool ir_is_float ( ir_type type );
 
-	bool ir_is_integer ( ir_type type );
-
 	int32_t ir_size ( ir_type type );
 
 	const char* ir_type_name ( ir_type type );

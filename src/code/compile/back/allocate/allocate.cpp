@@ -509,7 +509,7 @@ bool code::allocate_conflicts ( const allocate_state& s, int32_t reg, int32_t st
 
 }
 
-bool code::allocate_scan ( allocate_state& s, stock::writer& why ) {
+void code::allocate_scan ( allocate_state& s ) {
 
 	machine_function& f = *s.into;
 	const int32_t integers [ 13 ] = { MACHINE_RAX, MACHINE_RCX, MACHINE_RDX, MACHINE_R8, MACHINE_R9, MACHINE_RBX, MACHINE_RSI, MACHINE_RDI, MACHINE_RBP, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 };
@@ -635,13 +635,11 @@ bool code::allocate_scan ( allocate_state& s, stock::writer& why ) {
 
 	}
 
-	return true;
-
 }
 
 bool code::allocate_map ( allocate_state& s, machine_operand& operand, bool read, bool write, int32_t& next_integer, int32_t& next_float, stock::list < machine_instruction >& before, stock::list < machine_instruction >& after, stock::writer& why ) {
 
-	auto place = [ & ] ( int32_t& reg, bool reading, bool writing, uint8_t size ) {
+	auto place = [ & ] ( int32_t& reg, bool reading, bool writing ) {
 
 		if ( !machine_is_virtual ( reg ) )
 			return true;
@@ -712,16 +710,16 @@ bool code::allocate_map ( allocate_state& s, machine_operand& operand, bool read
 	};
 
 	if ( operand.kind == machine_kind::REGISTER )
-		return place ( operand.reg, read, write, operand.size );
+		return place ( operand.reg, read, write );
 
 	if ( operand.kind == machine_kind::MEMORY ) {
 
-		if ( operand.reg >= 0 && !place ( operand.reg, true, false, 8 ) )
+		if ( operand.reg >= 0 && !place ( operand.reg, true, false ) )
 			return false;
 
 		int32_t held = next_integer;
 
-		if ( operand.index >= 0 && !place ( operand.index, true, false, 8 ) )
+		if ( operand.index >= 0 && !place ( operand.index, true, false ) )
 			return false;
 
 		if ( held > 0 && next_integer > held ) {
@@ -824,8 +822,7 @@ bool code::allocate_function ( machine_function& into, stock::writer& why ) {
 	allocate_intervals ( s );
 	allocate_fixed ( s );
 
-	if ( !allocate_scan ( s, why ) )
-		return false;
+	allocate_scan ( s );
 
 	return allocate_rewrite ( s, why );
 

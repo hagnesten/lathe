@@ -314,7 +314,7 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 				out.kind = symbol_kind::VALUE;
 				out.type = types_builtin ( type_kind::BOOL );
-				out.value = concepts_satisfied ( t, index, arguments.data ( ), arguments.count ( ), place ) ? 1 : 0;
+				out.value = concepts_satisfied ( t, index, arguments.data ( ), arguments.count ( ) ) ? 1 : 0;
 
 				return true;
 

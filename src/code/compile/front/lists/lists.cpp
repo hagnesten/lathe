@@ -176,7 +176,7 @@ bool code::lists_deduce ( translation& t, int32_t pattern, const operand& given,
 		if ( !deduction_argument ( t, types_unqualified ( t.types, array ? shape.base : element ), value, bound, known ) )
 			return false;
 
-	return !array || deduction_length ( t, shape.length, values.count ( ), bound, known );
+	return !array || deduction_length ( shape.length, values.count ( ), bound, known );
 
 }
 

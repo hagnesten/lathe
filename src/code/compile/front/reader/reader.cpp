@@ -581,11 +581,3 @@ int32_t code::read_angle_close ( const translation& t, int32_t open ) {
 	return t.token_count - 1;
 
 }
-
-stock::text code::read_spelling ( const translation& t, int32_t token ) {
-
-	const piece& one = t.tokens [ token >= 0 && token < t.token_count ? token : t.token_count - 1 ];
-
-	return stock::text ( one.letters, one.size );
-
-}

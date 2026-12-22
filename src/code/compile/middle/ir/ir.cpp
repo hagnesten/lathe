@@ -8,12 +8,6 @@ bool code::ir_is_float ( ir_type type ) {
 
 }
 
-bool code::ir_is_integer ( ir_type type ) {
-
-	return type == ir_type::I8 || type == ir_type::I16 || type == ir_type::I32 || type == ir_type::I64 || type == ir_type::I128 || type == ir_type::B;
-
-}
-
 int32_t code::ir_size ( ir_type type ) {
 
 	switch ( type ) {

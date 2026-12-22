@@ -50,7 +50,7 @@ void code::templated_declaration ( translation& t ) {
 
 	if ( read_is ( t, KEYWORD_CONCEPT ) ) {
 
-		concepts_define ( t, parameters, t.at );
+		concepts_define ( t, parameters );
 
 		return;
 

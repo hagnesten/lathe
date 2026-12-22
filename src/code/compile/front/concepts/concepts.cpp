@@ -124,7 +124,7 @@ int32_t code::concepts_skip_constraint ( translation& t, int32_t from ) {
 
 }
 
-void code::concepts_define ( translation& t, const stock::list < template_parameter >& parameters, int32_t place ) {
+void code::concepts_define ( translation& t, const stock::list < template_parameter >& parameters ) {
 
 	t.at++;
 
@@ -273,7 +273,7 @@ bool code::concepts_check ( translation& t, const token_span& needs, int32_t bin
 
 }
 
-bool code::concepts_satisfied ( translation& t, int32_t concept_index, const template_argument* arguments, int32_t count, int32_t place ) {
+bool code::concepts_satisfied ( translation& t, int32_t concept_index, const template_argument* arguments, int32_t count ) {
 
 	if ( !t.templates [ concept_index ].is_concept )
 		return false;
@@ -331,7 +331,7 @@ bool code::concepts_template_holds ( translation& t, int32_t template_index, con
 
 			stock::list < template_argument > whole;
 
-			if ( !templates_normalize ( t, parameters [ i ].constraint, checked, whole, place ) || !concepts_satisfied ( t, parameters [ i ].constraint, whole.data ( ), whole.count ( ), place ) )
+			if ( !templates_normalize ( t, parameters [ i ].constraint, checked, whole, place ) || !concepts_satisfied ( t, parameters [ i ].constraint, whole.data ( ), whole.count ( ) ) )
 				return false;
 
 		}
@@ -384,7 +384,7 @@ bool code::concepts_type_holds ( translation& t, int32_t type ) {
 
 	given.emplace ( ).type = type;
 
-	return ( !read_mark ( t, "<" ) || templates_argument_list ( t, given ) ) && templates_normalize ( t, concept_index, given, whole, t.at ) && concepts_satisfied ( t, concept_index, whole.data ( ), whole.count ( ), t.at );
+	return ( !read_mark ( t, "<" ) || templates_argument_list ( t, given ) ) && templates_normalize ( t, concept_index, given, whole, t.at ) && concepts_satisfied ( t, concept_index, whole.data ( ), whole.count ( ) );
 
 }
 

@@ -6,7 +6,7 @@
 
 namespace code {
 
-	void optimize_function ( ir_module& module, ir_function& into );
+	void optimize_function ( ir_function& into );
 
 	bool optimize_fold ( ir_function& into );
 

@@ -22,7 +22,7 @@ namespace code {
 
 	bool construction_read_one ( translation& t, int32_t record_index, int32_t open, member_init& out );
 
-	void construction_check ( translation& t, int32_t record_index, const stock::list < member_init >& given );
+	void construction_check ( translation& t, const stock::list < member_init >& given );
 
 	bool construction_hands_off ( translation& t, int32_t record_index, const stock::list < member_init >& given );
 

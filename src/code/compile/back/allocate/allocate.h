@@ -65,7 +65,7 @@ namespace code {
 
 	bool allocate_conflicts ( const allocate_state& s, int32_t reg, int32_t start, int32_t end );
 
-	bool allocate_scan ( allocate_state& s, stock::writer& why );
+	void allocate_scan ( allocate_state& s );
 
 	bool allocate_rewrite ( allocate_state& s, stock::writer& why );
 

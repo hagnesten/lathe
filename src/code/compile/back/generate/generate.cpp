@@ -64,7 +64,7 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 
 	ssa_promote ( from );
 	generate_align_slots ( from );
-	optimize_function ( module, from );
+	optimize_function ( from );
 
 	if ( !ssa_check ( from, why ) )
 		return false;

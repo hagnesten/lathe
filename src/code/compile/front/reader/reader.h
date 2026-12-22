@@ -99,6 +99,4 @@ namespace code {
 
 	int32_t read_angle_close ( const translation& t, int32_t open );
 
-	stock::text read_spelling ( const translation& t, int32_t token );
-
 }

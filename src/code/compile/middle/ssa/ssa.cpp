@@ -405,17 +405,6 @@ void code::ssa_escapes ( const ir_function& from, stock::list < uint8_t >& escap
 
 }
 
-bool code::ssa_promotable ( const ir_function& from, int32_t slot, const stock::list < uint8_t >& escapes, ir_type& type ) {
-
-	if ( escapes [ slot ] )
-		return false;
-
-	type = ir_type::NONE;
-
-	return true;
-
-}
-
 void code::ssa_rename ( ir_function& into, const ssa_graph& graph, int32_t root, const stock::list < int32_t >& slot_index, stock::list < stock::list < int32_t > >& stacks, const stock::list < ir_type >& types, stock::list < int32_t >& phi_slot, stock::list < int32_t >& forward, stock::list < uint8_t >& removed ) {
 
 	stock::list < int32_t > frames;

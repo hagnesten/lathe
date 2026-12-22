@@ -710,7 +710,7 @@ bool code::optimize_branches ( ir_function& into ) {
 
 }
 
-void code::optimize_function ( ir_module& module, ir_function& into ) {
+void code::optimize_function ( ir_function& into ) {
 
 	for ( int32_t round = 0; round < OPTIMIZE_MOST_ROUNDS; round++ ) {
 

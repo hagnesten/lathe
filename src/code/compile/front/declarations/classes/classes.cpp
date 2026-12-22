@@ -212,7 +212,7 @@ void code::declarations_record_body ( translation& t, int32_t record_index ) {
 
 		int32_t before = t.at;
 
-		declarations_member ( t, record_index );
+		declarations_one ( t, true );
 
 		if ( t.at == before )
 			t.at++;
@@ -230,12 +230,6 @@ void code::declarations_record_body ( translation& t, int32_t record_index ) {
 	t.records [ record_index ].pack = ( marks.flags & READ_PACKED ) ? 1 : read_pack ( t, open );
 	scopes_layout ( t, record_index, marks );
 	t.current = saved;
-
-}
-
-void code::declarations_member ( translation& t, int32_t record_index ) {
-
-	declarations_one ( t, true );
 
 }
 

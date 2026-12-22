@@ -26,7 +26,7 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 	if ( construction_hands_off ( t, one.record, given ) )
 		return;
 
-	construction_check ( t, one.record, given );
+	construction_check ( t, given );
 
 	if ( !owner.vbases.empty ( ) && t.emissions [ t.emit ].most_derived >= 0 && lower_live ( t ) ) {
 
@@ -195,7 +195,7 @@ bool code::construction_hands_off ( translation& t, int32_t record_index, const 
 
 }
 
-void code::construction_check ( translation& t, int32_t record_index, const stock::list < member_init >& given ) {
+void code::construction_check ( translation& t, const stock::list < member_init >& given ) {
 
 	for ( int32_t i = 0; i < given.count ( ); i++ ) {
 
