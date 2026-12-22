@@ -41,6 +41,8 @@ namespace tests {
 
 	void paths_longer_than_260_characters_work ( check& report );
 
+	void files_open_everything ( const stock::text& folder );
+
 	void file_work_leaks_no_handles ( check& report );
 
 	void folders_are_created_with_parents_and_removed ( check& report );

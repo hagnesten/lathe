@@ -455,6 +455,27 @@ void tests::paths_longer_than_260_characters_work ( check& report ) {
 
 }
 
+void tests::files_open_everything ( const stock::text& folder ) {
+
+	stock::list < uint8_t > bytes;
+	stock::list < os::folder_entry > entries;
+	os::file holder;
+	os::file other;
+	stock::text path = files_in ( folder, "round.txt" );
+
+	os::file_save ( path, "data", 4 );
+	os::file_load ( path, bytes );
+	os::file_replace ( path, "more", 4 );
+	os::file_copy ( path, files_in ( folder, "copy.txt" ), true );
+	holder.open ( path, os::file_mode::READ, os::file_share::NONE );
+	other.open ( path, os::file_mode::READ );
+	os::file_load ( files_in ( folder, "missing" ), bytes );
+	os::folder_list ( folder, entries );
+	os::folder_list ( files_in ( folder, "missing" ), entries );
+	os::folder_walk ( folder, entries );
+
+}
+
 void tests::file_work_leaks_no_handles ( check& report ) {
 
 	stock::text folder;
@@ -462,34 +483,17 @@ void tests::file_work_leaks_no_handles ( check& report ) {
 	if ( !files_scratch ( report, folder ) )
 		return;
 
-	stock::list < uint8_t > bytes;
-	stock::list < os::folder_entry > entries;
+	files_open_everything ( folder );
+
 	int64_t before = os::handles_open ( );
 
-	for ( int32_t round = 0; round < 20; round++ ) {
+	for ( int32_t round = 0; round < 20; round++ )
+		files_open_everything ( folder );
 
-		os::file holder;
-		os::file other;
-		stock::text path = files_in ( folder, "round.txt" );
-
-		os::file_save ( path, "data", 4 );
-		os::file_load ( path, bytes );
-		os::file_replace ( path, "more", 4 );
-		os::file_copy ( path, files_in ( folder, "copy.txt" ), true );
-		holder.open ( path, os::file_mode::READ, os::file_share::NONE );
-		other.open ( path, os::file_mode::READ );
-		os::file_load ( files_in ( folder, "missing" ), bytes );
-		os::folder_list ( folder, entries );
-		os::folder_list ( files_in ( folder, "missing" ), entries );
-		os::folder_walk ( folder, entries );
-
-	}
-
-	report.same ( os::handles_open ( ), before, "the handle count is the same after many opens and failures" );
+	report.same ( os::handles_open ( ), before, "once Windows has opened what it keeps for copying, the handle count is the same after many opens and failures" );
 	files_clean ( report, folder );
 
 }
-
 void tests::folders_are_created_with_parents_and_removed ( check& report ) {
 
 	stock::text folder;
