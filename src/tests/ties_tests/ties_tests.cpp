@@ -166,27 +166,27 @@ void tests::ties_pass_on_a_share_of_the_twist ( check& report ) {
 
 }
 
-world::entity tests::ties_add ( animator_stage& stage, uint32_t kind, const char* joint, const char* source, world::entity target ) {
+world::entity tests::ties_add ( world::world& in, world::entity hero, uint32_t kind, const char* joint, const char* source, world::entity target ) {
 
-	world::entity made = world::world_create ( stage.game );
+	world::entity made = world::world_create ( in );
 	world::store_handle name;
 	world::store_handle from;
 	lathe::tie_3d tie;
 
-	world::hierarchy_set_parent ( stage.game, made, stage.hero, 0 );
-	world::store_text_set ( stage.game.data, name, joint );
+	world::hierarchy_set_parent ( in, made, hero, 0 );
+	world::store_text_set ( in.data, name, joint );
 	world::cells_hold ( tie.joint, name );
 
 	if ( source [ 0 ] ) {
 
-		world::store_text_set ( stage.game.data, from, source );
+		world::store_text_set ( in.data, from, source );
 		world::cells_hold ( tie.source, from );
 
 	}
 
 	tie.kind = kind;
 	stock::bytes_copy ( &tie.target, &target, sizeof ( target ) );
-	world::cells_put ( stage.game, made, stage.game.types.tie_3d, tie );
+	world::cells_put ( in, made, in.types.tie_3d, tie );
 
 	return made;
 
@@ -215,7 +215,7 @@ void tests::ties_hold_characters_on_the_tick_and_rewind ( check& report ) {
 	stock::bytes_copy ( world::world_write ( stage.game, stage.hero, stage.game.types.position ), place, 8 );
 	stock::bytes_copy ( world::world_add ( stage.game, stage.hero, stage.game.types.rotation ), turn, 16 );
 
-	world::entity holder = ties_add ( stage, TIES_FOLLOW, hand.get ( ), "", post );
+	world::entity holder = ties_add ( stage.game, stage.hero, TIES_FOLLOW, hand.get ( ), "", post );
 
 	world::snapshot_take ( stage.game, kept );
 	animator_ticks ( stage, 12 );

@@ -8,7 +8,7 @@ namespace tests {
 
 	bool ties_arm ( check& report, animation::skeleton& bones );
 
-	world::entity ties_add ( animator_stage& stage, uint32_t kind, const char* joint, const char* source, world::entity target );
+	world::entity ties_add ( world::world& in, world::entity hero, uint32_t kind, const char* joint, const char* source, world::entity target );
 
 	void ties_follow_at_the_resting_distance ( check& report );
 

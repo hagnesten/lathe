@@ -6,6 +6,10 @@
 
 #define ACTING_FAR 3.0
 #define ACTING_KNEE 0.45f
+#define ACTING_BEHIND 1.5
+#define ACTING_APART 30.0
+#define ACTING_RAISED 1.2f
+#define ACTING_ASIDE 1.0
 
 namespace tests {
 
@@ -30,9 +34,13 @@ namespace tests {
 
 	void acting_client_fire ( world::system_context& context );
 
+	void acting_aim ( acting_bench& bench, const double* at, lathe::input& out );
+
 	void a_steady_walk_is_sent_once_a_second ( check& report );
 
 	void a_shot_hits_the_part_the_shooter_saw ( check& report );
+
+	void a_shot_hits_an_arm_where_what_it_is_tied_to_was_seen ( check& report );
 
 	void damaged_figures_are_refused ( check& report );
 
