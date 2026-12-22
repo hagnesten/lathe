@@ -920,6 +920,8 @@ The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/worksh
 
 A replay holds the world of every tick with a description of its types, and for a game that is not networked also the inputs and the hashes. `play_replay` runs the inputs again to see whether the game still does the same. `play_watch` runs no ticks: it shows the worlds as they were kept, with the sounds the ticks played, so a recording can be watched after the game's code has changed. Components and fields are matched by name as in a scene, and one the game no longer has is left out. Only the frame and draw systems run, with today's code. Of a tick's world a recording keeps what changed since the tick before.
 
+![A match watched as player 1 had it: the side is picked in the Game view's bar, and the recording is in the Content view](../media/recording-view.png)
+
 An agent builds a level with the editing actions, then plays it and looks. This is a game with walls and coins, through `lathe --mcp --project <samples>/glean/project/glean.project`:
 
 ```

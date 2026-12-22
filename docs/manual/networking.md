@@ -350,6 +350,8 @@ The game that asked goes on running while `network.joining` is set, so a menu st
 
 ### The connection meter
 
+![A shipped game that joined a server, with the meter in its top right corner](../media/network-meter.png)
+
 A ready-made panel in the top right corner of a shipped game tells the player why online play is rough. `online::meter ( true )` shows it, for example from the game's settings menu, and `--meter` shows it from the start. When a game could not be hosted or joined, or was lost, it says why, and it appears by itself when that was asked for with `--host`, `--join` or `--watch`. It is worked out once a second. The first line names the cause, looking at the player's own computer first, since a computer that draws too slowly also makes the connection look bad:
 
 | First line | When |
