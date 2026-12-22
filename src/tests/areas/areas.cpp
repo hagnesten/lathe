@@ -259,6 +259,7 @@
 #include "tests/score_tests/score_tests.h"
 #include "tests/scripting_tests/scripting_tests.h"
 #include "tests/secure_tests/secure_tests.h"
+#include "tests/serving_tests/serving_tests.h"
 #include "tests/sessions_tests/sessions_tests.h"
 #include "tests/sets_tests/sets_tests.h"
 #include "tests/shade_checker_tests/shade_checker_tests.h"
@@ -634,6 +635,7 @@ void tests::areas_add ( suite& into ) {
 	score_tests ( into );
 	scripting_tests ( into );
 	secure_tests ( into );
+	serving_tests ( into );
 	sessions_tests ( into );
 	sets_tests ( into );
 	shade_checker_tests ( into );

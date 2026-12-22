@@ -1401,6 +1401,32 @@ namespace lathe {
 
 	};
 
+	struct servo {
+
+		float target = 0.0f;
+		float speed = 0.0f;
+		float hertz = 4.0f;
+		float damping = 1.0f;
+		float strength = 0.0f;
+		bool lift = true;
+		bool started = false;
+		bool spare [ 2 ] = { };
+		float goal = 0.0f;
+
+	};
+
+	struct servo_reach {
+
+		entity to;
+		vector3 goal;
+		vector3 tip;
+		bool on = true;
+		bool turns = false;
+		bool spare [ 2 ] = { };
+		float left = 0.0f;
+
+	};
+
 	struct joint_break {
 
 		entity joint;

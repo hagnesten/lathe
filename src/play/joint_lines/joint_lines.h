@@ -28,6 +28,10 @@ namespace play {
 
 	void joint_lines_turn ( const physics::joint_traits& of, const joint_sketch& at, stock::list < stock::vector3d >& out );
 
+	void joint_lines_servo ( const world::world& in, world::entity one, physics::joint_kind kind, const joint_sketch& at, stock::list < stock::vector3d >& out );
+
+	void joint_lines_reach ( const world::world& in, world::entity one, bool flat, stock::list < stock::vector3d >& out );
+
 	void joint_lines_cone ( const physics::joint_traits& of, const joint_sketch& at, stock::list < stock::vector3d >& out );
 
 	void joint_lines_axes ( const physics::joint_traits& of, const joint_sketch& at, stock::list < stock::vector3d >& out );

@@ -2107,6 +2107,9 @@
     <Filter Include="src\physics\dynamics">
       <UniqueIdentifier>{7511B029-E335-5A1F-B1C8-60114EB70F56}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\dynamics\arms">
+      <UniqueIdentifier>{8900A227-1FBF-0656-16C9-3AC5AA4A4FA8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\dynamics\axes">
       <UniqueIdentifier>{2C452130-5F8E-4B8E-1D03-D33675242FF3}</UniqueIdentifier>
     </Filter>
@@ -2424,6 +2427,9 @@
     </Filter>
     <Filter Include="src\play\roving">
       <UniqueIdentifier>{F2541589-96D9-8BF5-594E-5864C611ECA1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\serving">
+      <UniqueIdentifier>{D97D6AF8-2A9E-6E12-45BB-C3660112603C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\session">
       <UniqueIdentifier>{875A6F5F-CCF4-C78C-DFAF-37BF4B45071F}</UniqueIdentifier>
@@ -4140,6 +4146,9 @@
     </Filter>
     <Filter Include="src\tests\secure_tests">
       <UniqueIdentifier>{AE6752C6-B0C9-ED82-CABE-C4C7CAA58AE3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\serving_tests">
+      <UniqueIdentifier>{3669A68F-8B8E-50AD-9267-46C8E9FCC380}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\sessions_tests">
       <UniqueIdentifier>{87DBC070-31BD-98A8-01E8-855C69A0A27A}</UniqueIdentifier>
@@ -7005,6 +7014,9 @@
     <ClCompile Include="src\physics\collision\tree\tree.cpp">
       <Filter>src\physics\collision\tree</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\dynamics\arms\arms.cpp">
+      <Filter>src\physics\dynamics\arms</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\dynamics\axes\axes.cpp">
       <Filter>src\physics\dynamics\axes</Filter>
     </ClCompile>
@@ -7298,6 +7310,9 @@
     </ClCompile>
     <ClCompile Include="src\play\roving\roving.cpp">
       <Filter>src\play\roving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\serving\serving.cpp">
+      <Filter>src\play\serving</Filter>
     </ClCompile>
     <ClCompile Include="src\play\session\session.cpp">
       <Filter>src\play\session</Filter>
@@ -8852,6 +8867,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\secure_tests\secure_tests.cpp">
       <Filter>src\tests\secure_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\serving_tests\serving_tests.cpp">
+      <Filter>src\tests\serving_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\sessions_tests\sessions_tests.cpp">
       <Filter>src\tests\sessions_tests</Filter>
@@ -11723,6 +11741,9 @@
     <ClInclude Include="src\physics\collision\tree\tree.h">
       <Filter>src\physics\collision\tree</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\dynamics\arms\arms.h">
+      <Filter>src\physics\dynamics\arms</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\dynamics\axes\axes.h">
       <Filter>src\physics\dynamics\axes</Filter>
     </ClInclude>
@@ -12019,6 +12040,9 @@
     </ClInclude>
     <ClInclude Include="src\play\roving\roving.h">
       <Filter>src\play\roving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\serving\serving.h">
+      <Filter>src\play\serving</Filter>
     </ClInclude>
     <ClInclude Include="src\play\session\session.h">
       <Filter>src\play\session</Filter>
@@ -13621,6 +13645,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\secure_tests\secure_tests.h">
       <Filter>src\tests\secure_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\serving_tests\serving_tests.h">
+      <Filter>src\tests\serving_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\sessions_tests\sessions_tests.h">
       <Filter>src\tests\sessions_tests</Filter>

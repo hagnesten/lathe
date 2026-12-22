@@ -190,6 +190,17 @@ void workshop::equipping_register ( action_registry& registry ) {
 	made.run = equipping_breakable;
 	actions_register ( registry, made, why );
 
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "joints", argument_kind::WHOLE, "How many joints it has, 2 to 12", false, "5" ) );
+	made.arguments.push ( actions_argument ( "flat", argument_kind::TRUTH, "Make it for the 2D world", false, "false" ) );
+	made.name = stock::text ( "arm_add" );
+	made.title = stock::text ( "Add robot arm" );
+	made.description = stock::text ( "Makes an arm of bars on hinges with servos, and a ball its last bar reaches for. In 3D it stands on a foot that turns. It is one step." );
+	made.menu = stock::text ( "Entity/Robot arm" );
+	made.keywords = stock::text ( "physics robot arm servo motor crane gripper reach machine excavator articulation inverse kinematics" );
+	made.run = equipping_arm;
+	actions_register ( registry, made, why );
+
 	const char* cars [ EQUIPPING_VEHICLE_KINDS ] = { "wheels", "tracks", "hover" };
 	action_argument carried = actions_argument ( "kind", argument_kind::CHOICE, "What carries it: four wheels, two tracks of five wheels, or air under its corners", false, "wheels" );
 
@@ -1037,6 +1048,98 @@ bool workshop::equipping_vehicle_wheel ( action_context& at, uint64_t car, int32
 	fine = fine && journal_set ( *at.doc, look, "mesh_3d.shape", stock::writer ( ).number ( static_cast < int32_t > ( graphics::solid::CYLINDER ) ).get ( ) ) && journal_set ( *at.doc, look, "mesh_3d.color", "0.12 0.12 0.13 1" );
 
 	return fine && journal_move ( *at.doc, look, id, 0 );
+
+}
+
+bool workshop::equipping_arm ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* asked = given.get ( "joints" );
+	bool flat = stock::equal ( given.get ( "flat" ), "true" );
+	double joints = 0.0;
+
+	stock::scan_real ( asked, stock::length ( asked ), joints );
+
+	if ( !( joints >= EQUIPPING_ARM_LEAST && joints <= EQUIPPING_ARM_MOST ) ) {
+
+		out.message = stock::text ( "an arm has 2 to 12 joints" );
+
+		return false;
+
+	}
+
+	int32_t count = static_cast < int32_t > ( joints );
+	uint64_t hand = 0;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		hand = equipping_arm_part ( at, flat, i, hand );
+
+		if ( !hand )
+			return false;
+
+	}
+
+	uint64_t goal = equipping_arm_goal ( at, flat, EQUIPPING_ARM_BAR * count * 0.6 );
+	stock::text named = stock::text ( stock::writer ( ).letter ( '@' ).natural ( goal ).get ( ) );
+
+	if ( !goal || !journal_set ( *at.doc, hand, "servo_reach.tip", "0 0.5 0" ) || !journal_set ( *at.doc, hand, "servo_reach.to", named.get ( ) ) )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( hand ).get ( ) );
+	out.message = stock::text ( "made an arm; move its ball and play to see it reach" );
+
+	return true;
+
+}
+
+uint64_t workshop::equipping_arm_part ( action_context& at, bool flat, int32_t place, uint64_t holder ) {
+
+	uint64_t id = journal_create ( *at.doc );
+	bool foot = place == 0 && !flat;
+	double bottom = flat ? EQUIPPING_ARM_BAR * place : EQUIPPING_ARM_FOOT + EQUIPPING_ARM_BAR * ( place - 1 );
+	stock::writer where;
+	stock::writer named;
+
+	auto set = [ & ] ( const char* field, const char* value ) {
+
+		return journal_set ( *at.doc, id, field, value );
+
+	};
+
+	if ( foot )
+		named.add ( "\"Arm foot\"" );
+	else
+		named.add ( "\"Arm bar " ).number ( flat ? place + 1 : place ).letter ( '"' );
+
+	where.add ( "0 " ).fixed ( foot ? EQUIPPING_ARM_FOOT * 0.5 : bottom + EQUIPPING_ARM_BAR * 0.5, 3 ).add ( flat ? "" : " 0" );
+
+	bool fine = set ( "name.value", named.get ( ) );
+
+	if ( flat )
+		fine = fine && set ( "position_2d.value", where.get ( ) ) && set ( "scale_2d.value", "0.14 0.6" ) && set ( "shape_2d.kind", "0" ) && set ( "shape_2d.color", "0.82 0.82 0.84 1" ) && set ( "rigid_body_2d.kind", "0" ) && set ( "collider_2d.shape", "0" ) && set ( "joint_2d.kind", "1" ) && set ( "joint_2d.anchor", "0 -0.5" );
+	else
+		fine = fine && set ( "position.value", where.get ( ) ) && set ( "scale.value", foot ? "0.5 0.3 0.5" : "0.14 0.6 0.14" ) && set ( "mesh_3d.shape", foot ? "3" : "0" ) && set ( "mesh_3d.color", foot ? "0.3 0.31 0.33 1" : "0.82 0.82 0.84 1" ) && set ( "rigid_body_3d.kind", "0" ) && set ( "collider_3d.shape", foot ? "3" : "0" ) && set ( "joint_3d.kind", "1" ) && set ( "joint_3d.anchor", "0 -0.5 0" ) && set ( "joint_3d.axis", foot ? "0 1 0" : "0 0 1" );
+
+	if ( fine && holder )
+		fine = set ( flat ? "joint_2d.to" : "joint_3d.to", stock::writer ( ).letter ( '@' ).natural ( holder ).get ( ) );
+
+	return fine && set ( "servo.speed", "120" ) ? id : 0;
+
+}
+
+uint64_t workshop::equipping_arm_goal ( action_context& at, bool flat, double height ) {
+
+	uint64_t id = journal_create ( *at.doc );
+	stock::writer where;
+
+	where.add ( "1 " ).fixed ( height, 3 ).add ( flat ? "" : " 0.6" );
+
+	if ( !journal_set ( *at.doc, id, "name.value", "\"Arm goal\"" ) || !journal_set ( *at.doc, id, flat ? "position_2d.value" : "position.value", where.get ( ) ) || !journal_set ( *at.doc, id, flat ? "scale_2d.value" : "scale.value", flat ? "0.16 0.16" : "0.16 0.16 0.16" ) )
+		return 0;
+
+	bool fine = flat ? journal_set ( *at.doc, id, "shape_2d.kind", "1" ) && journal_set ( *at.doc, id, "shape_2d.color", "0.95 0.55 0.15 1" ) : journal_set ( *at.doc, id, "mesh_3d.shape", "1" ) && journal_set ( *at.doc, id, "mesh_3d.color", "0.95 0.55 0.15 1" );
+
+	return fine ? id : 0;
 
 }
 

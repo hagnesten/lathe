@@ -60,6 +60,14 @@ namespace tests {
 
 	void joint_exact_rods_bend_as_a_beam_does ( check& report );
 
+	int32_t joint_bar ( joint_bench& bench, int32_t before, float x, const physics::joint_drive& drive );
+
+	void joint_drives_turn_as_their_springs_say ( check& report );
+
+	void joint_drives_carry_what_hangs_on_them ( check& report );
+
+	void joint_settled_chains_never_come_apart ( check& report );
+
 	void joint_exact_scene_ends_in_fixed_bits ( check& report );
 
 	void joint_tests ( suite& into );

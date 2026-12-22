@@ -268,6 +268,8 @@ namespace world {
 		int32_t joint_2d = TYPES_NONE;
 		int32_t joint_axes_3d = TYPES_NONE;
 		int32_t joint_pose_3d = TYPES_NONE;
+		int32_t servo = TYPES_NONE;
+		int32_t servo_reach = TYPES_NONE;
 		int32_t joint_break = TYPES_NONE;
 		int32_t breakable_3d = TYPES_NONE;
 		int32_t broken_3d = TYPES_NONE;

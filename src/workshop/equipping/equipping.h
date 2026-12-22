@@ -18,6 +18,10 @@
 #define EQUIPPING_LIQUID_KINDS 3
 #define EQUIPPING_VEHICLE_KINDS 3
 #define EQUIPPING_TRACK_WHEELS 5
+#define EQUIPPING_ARM_LEAST 2
+#define EQUIPPING_ARM_MOST 12
+#define EQUIPPING_ARM_BAR 0.6
+#define EQUIPPING_ARM_FOOT 0.3
 
 namespace workshop {
 
@@ -60,6 +64,12 @@ namespace workshop {
 	bool equipping_vehicle ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_vehicle_wheel ( action_context& at, uint64_t car, int32_t kind, const physics::bounds& box, int32_t place );
+
+	bool equipping_arm ( action_context& at, const action_values& given, action_result& out );
+
+	uint64_t equipping_arm_part ( action_context& at, bool flat, int32_t place, uint64_t holder );
+
+	uint64_t equipping_arm_goal ( action_context& at, bool flat, double height );
 
 	bool equipping_joint ( action_context& at, const action_values& given, action_result& out );
 

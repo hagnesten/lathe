@@ -6,6 +6,8 @@
 #include "physics/dynamics/joints/joints.h"
 
 #define EXACT_ROWS 6
+#define EXACT_AXIS 5
+#define EXACT_STOP 1.0e-5f
 #define EXACT_GIVE 1.0e-10
 #define EXACT_HEAVY 0.5f
 
@@ -25,6 +27,7 @@ namespace physics {
 		double inverse [ EXACT_ROWS ] [ EXACT_ROWS ] = { };
 		double wanted [ EXACT_ROWS ] = { };
 		double loose [ EXACT_ROWS ] = { };
+		double push [ EXACT_ROWS ] = { };
 
 	};
 
@@ -59,6 +62,8 @@ namespace physics {
 		stock::list < int32_t > next;
 		stock::list < int32_t > heads;
 		stock::list < int32_t > places;
+		stock::list < uint8_t > beyond;
+		bool settles = false;
 
 	};
 
@@ -70,9 +75,33 @@ namespace physics {
 
 	void exact_grow ( space& in, int32_t root );
 
+	void exact_drive ( space& in, const exact_group& of, int32_t at );
+
 	void exact_pull ( space& in, const exact_group& of, float step );
 
 	void exact_solve ( space& in, const exact_group& of, float step, bool use_bias );
+
+	void exact_fold_all ( space& in, const exact_group& of, float step, bool use_bias );
+
+	void exact_spread ( space& in, const exact_group& of );
+
+	bool exact_unsettled ( space& in, const exact_group& of, float step );
+
+	bool exact_axis_unsettled ( joint& one, const joint_frame& now, motion& a, motion& b, float step );
+
+	void exact_axis_give ( const joint& one, const joint_frame& now, float impulse, motion& a, motion& b );
+
+	float exact_axis_rate ( const joint& one, const joint_frame& now, const motion& a, const motion& b );
+
+	float exact_axis_place ( const joint& one, const joint_frame& now );
+
+	void exact_axis_keep ( joint& one, float impulse );
+
+	bool exact_turns_or_slides ( const joint& one );
+
+	void exact_settle ( space& in, const exact_group& of );
+
+	void exact_settle_link ( space& in, const exact_link& link );
 
 	void exact_body_ready ( const motion& from, exact_body& out );
 
@@ -85,6 +114,10 @@ namespace physics {
 	float exact_steady ( float needed, float ease );
 
 	void exact_rows ( const joint& one, const joint_frame& now, const motion& a, const motion& b, float step, bool use_bias, exact_link& out );
+
+	void exact_slide ( const joint& one, const joint_frame& now, const motion& a, const motion& b, float pull, exact_link& out );
+
+	void exact_axis ( const joint& one, const joint_frame& now, const motion& a, const motion& b, float step, bool use_bias, exact_link& out );
 
 	void exact_row ( exact_link& out, float error, stock::vector3 offset_a, stock::vector3 offset_b, stock::vector3 linear, stock::vector3 angular );
 

@@ -2,8 +2,10 @@
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
 #include "play/jointing/jointing.h"
+#include "play/serving/serving.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
+#include "stock/memory/bytes/bytes.h"
 
 bool play::joint_lines ( const world::world& in, world::entity one, bool flat, stock::list < stock::vector3d >& out ) {
 
@@ -106,6 +108,9 @@ bool play::joint_lines ( const world::world& in, world::entity one, bool flat, s
 
 	}
 
+	joint_lines_servo ( in, one, link.made.kind, at, out );
+	joint_lines_reach ( in, one, flat, out );
+
 	return true;
 
 }
@@ -193,6 +198,55 @@ void play::joint_lines_turn ( const physics::joint_traits& of, const joint_sketc
 
 	bodies_segment ( at.first, { }, point ( 0 ), at.origin, out );
 	bodies_segment ( at.first, { }, point ( JOINT_LINES_STEPS ), at.origin, out );
+
+}
+
+void play::joint_lines_servo ( const world::world& in, world::entity one, physics::joint_kind kind, const joint_sketch& at, stock::list < stock::vector3d >& out ) {
+
+	const uint8_t* cell = world::world_read ( in, one, in.types.servo );
+	lathe::servo what;
+
+	if ( !cell )
+		return;
+
+	stock::bytes_copy ( &what, cell, sizeof ( what ) );
+
+	if ( kind == physics::joint_kind::HINGE ) {
+
+		float angle = stock::radians ( what.target );
+		stock::vector3 toward = { stock::cos ( angle ), stock::sin ( angle ), 0.0f };
+
+		bodies_segment ( at.first, toward * JOINT_LINES_SIZE, toward * ( JOINT_LINES_SIZE * 1.5f ), at.origin, out );
+
+	} else if ( kind == physics::joint_kind::SLIDER )
+		bodies_segment ( at.first, { -JOINT_LINES_SIZE * 0.5f, 0.0f, what.target }, { JOINT_LINES_SIZE * 0.5f, 0.0f, what.target }, at.origin, out );
+
+}
+
+void play::joint_lines_reach ( const world::world& in, world::entity one, bool flat, stock::list < stock::vector3d >& out ) {
+
+	const uint8_t* cell = world::world_read ( in, one, in.types.servo_reach );
+	lathe::servo_reach what;
+	physics::arm_goal goal;
+	physics::pose at;
+
+	if ( !cell )
+		return;
+
+	stock::bytes_copy ( &what, cell, sizeof ( what ) );
+
+	if ( !what.on || !serving_aim ( in, what, flat, goal ) )
+		return;
+
+	world::placed_transform placed = drawing_place ( in, one );
+	stock::vector3d tip = stock::offset ( placed.position, stock::rotate ( placed.rotation, stock::vector3 { what.tip.x, what.tip.y, flat ? 0.0f : what.tip.z } * placed.scale ) );
+
+	out.push ( tip );
+	out.push ( { goal.place.x, goal.place.y, goal.place.z } );
+	at.position = goal.place;
+
+	for ( int32_t axis = 0; axis < 3; axis++ )
+		bodies_ring ( at, { }, JOINT_LINES_SIZE * 0.25f, axis, { }, out );
 
 }
 

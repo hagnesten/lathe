@@ -262,6 +262,34 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::servo > [ ] = {
+
+		ROWS_FIELD ( lathe::servo, target, .tip = "Where to hold the joint: degrees for a hinge, meters or units for a slider" ),
+		ROWS_FIELD ( lathe::servo, speed, .least = 0.0, .tip = "How fast it goes there, in degrees or meters a second; 0 for at once" ),
+		ROWS_FIELD ( lathe::servo, hertz, .least = 0.0, .tip = "How stiffly it holds, whatever weight hangs on it" ),
+		ROWS_FIELD ( lathe::servo, damping, .least = 0.0, .tip = "How fast it settles; 1 without swinging past" ),
+		ROWS_FIELD ( lathe::servo, strength, .least = 0.0, .tip = "The most it pushes, in newton meters or newtons; 0 for no limit" ),
+		ROWS_FIELD ( lathe::servo, lift, .tip = "Carries the weight beyond the joint, so it does not sag" ),
+		ROWS_FIELD ( lathe::servo, started, .tip = "Set once it has begun from where the joint was" ),
+		ROWS_FIELD ( lathe::servo, spare, .spare = true ),
+		ROWS_FIELD ( lathe::servo, goal, .tip = "Where it is holding the joint now, on its way to target" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::servo_reach > [ ] = {
+
+		ROWS_FIELD ( lathe::servo_reach, to, .tip = "The entity to reach for; none for a place in the world" ),
+		ROWS_FIELD ( lathe::servo_reach, goal, .tip = "The place to reach, in the frame of the entity it reaches for or in the world" ),
+		ROWS_FIELD ( lathe::servo_reach, tip, .tip = "The point of this part that should get there" ),
+		ROWS_FIELD ( lathe::servo_reach, on, .tip = "Sets the targets of the servos between this part and the first one that is fixed" ),
+		ROWS_FIELD ( lathe::servo_reach, turns, .tip = "Also turns this part as the entity it reaches for is turned" ),
+		ROWS_FIELD ( lathe::servo_reach, spare, .spare = true ),
+		ROWS_FIELD ( lathe::servo_reach, left, .tip = "How far the tip is from its goal, in meters or units" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::breakable_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::breakable_3d, pieces, .least = 2.0, .most = 256.0, .tip = "The pieces it can break into" ),

@@ -613,6 +613,7 @@
     <ClCompile Include="src\physics\collision\meshing\meshing.cpp" />
     <ClCompile Include="src\physics\collision\tracing\tracing.cpp" />
     <ClCompile Include="src\physics\collision\tree\tree.cpp" />
+    <ClCompile Include="src\physics\dynamics\arms\arms.cpp" />
     <ClCompile Include="src\physics\dynamics\axes\axes.cpp" />
     <ClCompile Include="src\physics\dynamics\bodies\bodies.cpp" />
     <ClCompile Include="src\physics\dynamics\colors\colors.cpp" />
@@ -711,6 +712,7 @@
     <ClCompile Include="src\play\rope_looks\rope_looks.cpp" />
     <ClCompile Include="src\play\roping\roping.cpp" />
     <ClCompile Include="src\play\roving\roving.cpp" />
+    <ClCompile Include="src\play\serving\serving.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
     <ClCompile Include="src\play\settling\settling.cpp" />
     <ClCompile Include="src\play\shadowing\shadowing.cpp" />
@@ -1229,6 +1231,7 @@
     <ClCompile Include="src\tests\scripting_tests\scripting_tests.cpp" />
     <ClCompile Include="src\tests\second_program\second_program.cpp" />
     <ClCompile Include="src\tests\secure_tests\secure_tests.cpp" />
+    <ClCompile Include="src\tests\serving_tests\serving_tests.cpp" />
     <ClCompile Include="src\tests\sessions_tests\sessions_tests.cpp" />
     <ClCompile Include="src\tests\sets_tests\sets_tests.cpp" />
     <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp" />
@@ -2187,6 +2190,7 @@
     <ClInclude Include="src\physics\collision\meshing\meshing.h" />
     <ClInclude Include="src\physics\collision\tracing\tracing.h" />
     <ClInclude Include="src\physics\collision\tree\tree.h" />
+    <ClInclude Include="src\physics\dynamics\arms\arms.h" />
     <ClInclude Include="src\physics\dynamics\axes\axes.h" />
     <ClInclude Include="src\physics\dynamics\bodies\bodies.h" />
     <ClInclude Include="src\physics\dynamics\colors\colors.h" />
@@ -2286,6 +2290,7 @@
     <ClInclude Include="src\play\rope_looks\rope_looks.h" />
     <ClInclude Include="src\play\roping\roping.h" />
     <ClInclude Include="src\play\roving\roving.h" />
+    <ClInclude Include="src\play\serving\serving.h" />
     <ClInclude Include="src\play\session\session.h" />
     <ClInclude Include="src\play\settling\settling.h" />
     <ClInclude Include="src\play\shadowing\shadowing.h" />
@@ -2820,6 +2825,7 @@
     <ClInclude Include="src\tests\scripting_tests\scripting_tests.h" />
     <ClInclude Include="src\tests\second_program\second_program.h" />
     <ClInclude Include="src\tests\secure_tests\secure_tests.h" />
+    <ClInclude Include="src\tests\serving_tests\serving_tests.h" />
     <ClInclude Include="src\tests\sessions_tests\sessions_tests.h" />
     <ClInclude Include="src\tests\sets_tests\sets_tests.h" />
     <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h" />

@@ -645,6 +645,7 @@ SOURCES = \
 	src/physics/collision/meshing/meshing.cpp \
 	src/physics/collision/tracing/tracing.cpp \
 	src/physics/collision/tree/tree.cpp \
+	src/physics/dynamics/arms/arms.cpp \
 	src/physics/dynamics/axes/axes.cpp \
 	src/physics/dynamics/bodies/bodies.cpp \
 	src/physics/dynamics/colors/colors.cpp \
@@ -743,6 +744,7 @@ SOURCES = \
 	src/play/rope_looks/rope_looks.cpp \
 	src/play/roping/roping.cpp \
 	src/play/roving/roving.cpp \
+	src/play/serving/serving.cpp \
 	src/play/session/session.cpp \
 	src/play/settling/settling.cpp \
 	src/play/shadowing/shadowing.cpp \
@@ -1261,6 +1263,7 @@ SOURCES = \
 	src/tests/scripting_tests/scripting_tests.cpp \
 	src/tests/second_program/second_program.cpp \
 	src/tests/secure_tests/secure_tests.cpp \
+	src/tests/serving_tests/serving_tests.cpp \
 	src/tests/sessions_tests/sessions_tests.cpp \
 	src/tests/sets_tests/sets_tests.cpp \
 	src/tests/shade_checker_tests/shade_checker_tests.cpp \
@@ -2232,6 +2235,7 @@ HEADERS = \
 	src/physics/collision/meshing/meshing.h \
 	src/physics/collision/tracing/tracing.h \
 	src/physics/collision/tree/tree.h \
+	src/physics/dynamics/arms/arms.h \
 	src/physics/dynamics/axes/axes.h \
 	src/physics/dynamics/bodies/bodies.h \
 	src/physics/dynamics/colors/colors.h \
@@ -2331,6 +2335,7 @@ HEADERS = \
 	src/play/rope_looks/rope_looks.h \
 	src/play/roping/roping.h \
 	src/play/roving/roving.h \
+	src/play/serving/serving.h \
 	src/play/session/session.h \
 	src/play/settling/settling.h \
 	src/play/shadowing/shadowing.h \
@@ -2865,6 +2870,7 @@ HEADERS = \
 	src/tests/scripting_tests/scripting_tests.h \
 	src/tests/second_program/second_program.h \
 	src/tests/secure_tests/secure_tests.h \
+	src/tests/serving_tests/serving_tests.h \
 	src/tests/sessions_tests/sessions_tests.h \
 	src/tests/sets_tests/sets_tests.h \
 	src/tests/shade_checker_tests/shade_checker_tests.h \

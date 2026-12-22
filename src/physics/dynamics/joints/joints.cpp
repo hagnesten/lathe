@@ -214,17 +214,20 @@ void physics::joints_solve ( joint& one, stock::list < motion >& motions, float 
 			break;
 
 		case joint_kind::HINGE:
-			joints_hinge ( one, a, b, now, step, inverse_step, use_bias );
 
 			if ( one.direct )
 				break;
 
+			joints_hinge ( one, a, b, now, step, inverse_step, use_bias );
 			joints_align ( one, a, b, now, use_bias );
 			joints_point ( one, a, b, now, use_bias );
 			break;
 
 		case joint_kind::SLIDER:
-			joints_slider ( one, a, b, now, step, inverse_step, use_bias );
+
+			if ( !one.direct )
+				joints_slider ( one, a, b, now, step, inverse_step, use_bias );
+
 			break;
 
 		case joint_kind::DISTANCE:
@@ -447,12 +450,12 @@ void physics::joints_hinge ( joint& one, motion& a, motion& b, const joint_frame
 	float axial_k = stock::dot ( now.axis, sum * now.axis );
 	float axial_mass = axial_k > 0.0f ? 1.0f / axial_k : 0.0f;
 
-	if ( one.motor ) {
+	if ( one.motor || one.drive.on ) {
 
-		float rate = stock::dot ( now.axis, b.angular_velocity - a.angular_velocity ) - one.motor_speed;
+		float rate = stock::dot ( now.axis, b.angular_velocity - a.angular_velocity ) - joints_drive_speed ( one, now, step );
 		float impulse = -axial_mass * rate;
 		float before = one.motor_impulse;
-		float most = one.motor_most * step;
+		float most = joints_drive_most ( one ) * step;
 
 		one.motor_impulse = stock::clamp ( before + impulse, -most, most );
 		joints_turn ( a, b, now.axis * ( one.motor_impulse - before ) );
@@ -472,6 +475,49 @@ void physics::joints_hinge ( joint& one, motion& a, motion& b, const joint_frame
 		joints_turn ( a, b, now.axis * -change );
 
 	}
+
+}
+
+bool physics::joints_drives ( const joint& one, const body& a, const body& b ) {
+
+	if ( !one.drive.on )
+		return one.motor && one.motor_speed != 0.0f && one.motor_most > 0.0f;
+
+	stock::vector3 axis = stock::rotate ( a.place.rotation * one.frame_a, { 0.0f, 0.0f, 1.0f } );
+	stock::vector3 rate = one.kind == joint_kind::SLIDER ? b.velocity - a.velocity : b.angular_velocity - a.angular_velocity;
+
+	return stock::abs ( stock::dot ( axis, rate ) ) > JOINTS_STILL;
+
+}
+
+float physics::joints_drive_off ( const joint& one, const joint_frame& now ) {
+
+	if ( one.kind == joint_kind::SLIDER )
+		return stock::dot ( now.axis, now.apart ) - one.drive.target;
+
+	float off = joints_twist ( now.frame_a, now.frame_b ) - one.drive.target;
+
+	if ( one.limit )
+		return off;
+
+	return off > stock::pi_float ? off - 2.0f * stock::pi_float : off < -stock::pi_float ? off + 2.0f * stock::pi_float : off;
+
+}
+
+float physics::joints_drive_most ( const joint& one ) {
+
+	return one.drive.on ? one.drive.most : one.motor_most;
+
+}
+
+float physics::joints_drive_speed ( const joint& one, const joint_frame& now, float step ) {
+
+	if ( !one.drive.on )
+		return one.motor_speed;
+
+	float stiff = step * one.drive_stiff + one.drive_ease;
+
+	return stiff > 0.0f ? -one.drive_stiff * joints_drive_off ( one, now ) / stiff : 0.0f;
 
 }
 
@@ -522,11 +568,11 @@ void physics::joints_slider ( joint& one, motion& a, motion& b, const joint_fram
 
 	float axial_mass = joints_row_mass ( a, b, stock::cross ( offset_a, now.axis ), stock::cross ( now.anchor_b, now.axis ), now.axis );
 
-	if ( one.motor ) {
+	if ( one.motor || one.drive.on ) {
 
-		float impulse = -axial_mass * ( rate ( now.axis ) - one.motor_speed );
+		float impulse = -axial_mass * ( rate ( now.axis ) - joints_drive_speed ( one, now, step ) );
 		float before = one.motor_impulse;
-		float most = one.motor_most * step;
+		float most = joints_drive_most ( one ) * step;
 
 		one.motor_impulse = stock::clamp ( before + impulse, -most, most );
 		bodies_apply ( a, b, offset_a, now.anchor_b, now.axis * ( one.motor_impulse - before ), zero );

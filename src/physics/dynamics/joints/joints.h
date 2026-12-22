@@ -9,6 +9,7 @@
 #include "physics/dynamics/bodies/bodies.h"
 
 #define JOINTS_PHASE_NOW 1.0e30f
+#define JOINTS_STILL 1.0e-4f
 
 namespace physics {
 
@@ -40,6 +41,17 @@ namespace physics {
 
 		bool on = false;
 		float hertz = 0.0f;
+		float damping = 1.0f;
+		float most = FRAMES_HUGE;
+		float target = 0.0f;
+
+	};
+
+	struct joint_drive {
+
+		bool on = false;
+		bool lifts = false;
+		float hertz = 4.0f;
 		float damping = 1.0f;
 		float most = FRAMES_HUGE;
 		float target = 0.0f;
@@ -99,6 +111,8 @@ namespace physics {
 		float damping = 0.0f;
 		bool collide = false;
 		bool exact = false;
+		bool settled = false;
+		joint_drive drive;
 		float bend = 0.0f;
 		float bend_damping = 0.0f;
 		uint64_t key = 0;
@@ -133,6 +147,12 @@ namespace physics {
 
 		bool alive = false;
 		bool direct = false;
+		bool drive_full = false;
+		bool stop_left = false;
+		int8_t stop = 0;
+		float drive_stiff = 0.0f;
+		float drive_ease = 0.0f;
+		float drive_lift = 0.0f;
 		float force = 0.0f;
 		float torque = 0.0f;
 		int32_t motion_a = BODIES_FIXED;
@@ -183,6 +203,14 @@ namespace physics {
 	stock::vector3 joints_lean ( const joint_frame& now );
 
 	stock::vector3 joints_turned ( const joint_frame& now );
+
+	bool joints_drives ( const joint& one, const body& a, const body& b );
+
+	float joints_drive_off ( const joint& one, const joint_frame& now );
+
+	float joints_drive_most ( const joint& one );
+
+	float joints_drive_speed ( const joint& one, const joint_frame& now, float step );
 
 	void joints_align ( joint& one, motion& a, motion& b, const joint_frame& now, bool use_bias );
 

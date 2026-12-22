@@ -682,7 +682,7 @@ void physics::space_sleep ( space& in ) {
 
 	for ( const joint& link : in.joints ) {
 
-		if ( !link.alive || !link.motor || link.motor_speed == 0.0f || link.motor_most <= 0.0f )
+		if ( !link.alive || !joints_drives ( link, in.bodies [ link.a ], in.bodies [ link.b ] ) )
 			continue;
 
 		if ( in.bodies [ link.a ].kind == body_kind::DYNAMIC )

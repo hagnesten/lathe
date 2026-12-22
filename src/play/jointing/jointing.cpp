@@ -1,6 +1,7 @@
 #include "play/jointing/jointing.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/serving/serving.h"
 #include "world/events/events.h"
 #include "world/resources/resources.h"
 #include "world/store/store.h"
@@ -143,6 +144,7 @@ void play::jointing_read ( const world::world& in, world::entity one, bool flat,
 	else
 		jointing_read_3d ( in, one, cell, out );
 
+	serving_read ( in, one, out );
 	out.made.key = bodies_key ( one );
 
 	if ( !out.body.valid ( ) )

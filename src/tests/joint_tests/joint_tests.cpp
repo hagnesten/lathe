@@ -692,6 +692,135 @@ void tests::joint_exact_rods_bend_as_a_beam_does ( check& report ) {
 
 }
 
+int32_t tests::joint_bar ( joint_bench& bench, int32_t before, float x, const physics::joint_drive& drive ) {
+
+	int32_t part = solver_add ( bench.world, physics_box ( 0.25f, 0.05f, 0.05f ), physics_at ( x + 0.25f, 0.0f, 0.0f ), physics::body_kind::DYNAMIC );
+	physics::joint_definition made = joint_between ( physics::joint_kind::HINGE, before, part, { x, 0.0f, 0.0f } );
+
+	made.exact = true;
+	made.settled = true;
+	made.drive = drive;
+	bench.world.bodies [ part ].angular_damping = 0.0f;
+	bench.world.bodies [ part ].linear_damping = 0.0f;
+	physics::space_add_joint ( bench.world, made );
+
+	return part;
+
+}
+
+void tests::joint_drives_turn_as_their_springs_say ( check& report ) {
+
+	joint_bench eased;
+	physics::joint_drive drive;
+
+	drive.on = true;
+	drive.hertz = 1.0f;
+	drive.target = 0.5f;
+	joint_start ( eased, { } );
+
+	int32_t part = joint_bar ( eased, eased.post, 0.0f, drive );
+
+	solver_run ( eased.world, 15 );
+
+	report.close ( static_cast < double > ( joint_turn_z ( eased, part ) ), 0.5 * ( 1.0 - 2.5707963 * 0.2078796 ), 0.01, "a one hertz drive with no overshoot has turned by 1 - (1 + w t) e^(-w t) of the way after a quarter second" );
+	solver_run ( eased.world, 120 );
+	report.close ( static_cast < double > ( joint_turn_z ( eased, part ) ), 0.5, 1.0e-3, "and stops at its target" );
+
+	joint_bench weak;
+
+	drive.target = 3.0f;
+	drive.hertz = 20.0f;
+	joint_start ( weak, { } );
+
+	part = joint_bar ( weak, weak.post, 0.0f, drive );
+
+	const physics::body& bar = weak.world.bodies [ part ];
+	double inertia = 1.0 / static_cast < double > ( bar.inverse_inertia.columns [ 2 ].z ) + static_cast < double > ( bar.mass ) * 0.0625;
+
+	weak.world.joints [ 0 ].drive.most = static_cast < float > ( inertia * 2.0 );
+	solver_run ( weak.world, 60 );
+	report.close ( static_cast < double > ( joint_turn_z ( weak, part ) ), 1.0, 0.02, "a drive that may push no harder than 2 radians a second squared turns its bar by one radian in a second" );
+
+}
+
+void tests::joint_drives_carry_what_hangs_on_them ( check& report ) {
+
+	joint_bench bench;
+	physics::joint_drive drive;
+	int32_t before = 0;
+
+	drive.on = true;
+	drive.lifts = true;
+	drive.hertz = 2.0f;
+	joint_start ( bench, { 0.0f, -9.81f, 0.0f } );
+	before = bench.post;
+
+	for ( int32_t i = 0; i < 6; i++ )
+		before = joint_bar ( bench, before, static_cast < float > ( i ) * 0.5f, drive );
+
+	solver_run ( bench.world, 240 );
+	report.close ( static_cast < double > ( bench.world.bodies [ before ].center.y ), 0.0, 1.0e-3, "six bars in a row stay level when every drive carries the weight beyond it" );
+
+	for ( physics::joint& one : bench.world.joints )
+		one.drive.lifts = false;
+
+	physics::space_wake ( bench.world, before );
+	solver_run ( bench.world, 240 );
+	report.expect ( bench.world.bodies [ before ].center.y < -0.1f, "and hang from springs of two hertz when none does" );
+
+	joint_bench lift;
+	int32_t load = 0;
+
+	joint_start ( lift, { 0.0f, -9.81f, 0.0f } );
+	load = joint_ball ( lift, 0.0f, 0.0f, 0.0f );
+
+	physics::joint_definition rail = joint_between ( physics::joint_kind::SLIDER, lift.post, load, { 0.0f, 0.0f, 0.0f } );
+
+	rail.axis = { 0.0f, 1.0f, 0.0f };
+	rail.exact = true;
+	rail.settled = true;
+	rail.drive = drive;
+	rail.drive.target = 1.5f;
+	physics::space_add_joint ( lift.world, rail );
+	solver_run ( lift.world, 180 );
+
+	stock::vector3 at = lift.world.bodies [ load ].center;
+
+	report.close ( static_cast < double > ( at.y ), 1.5, 1.0e-3, "a slider's drive lifts its load a meter and a half" );
+	report.close ( static_cast < double > ( stock::abs ( at.x ) + stock::abs ( at.z ) ), 0.0, 1.0e-5, "straight along its rail" );
+
+}
+
+void tests::joint_settled_chains_never_come_apart ( check& report ) {
+
+	joint_bench bench;
+	int32_t before = 0;
+	float widest = 0.0f;
+
+	joint_start ( bench, { 0.0f, -9.81f, 0.0f } );
+	before = bench.post;
+
+	for ( int32_t i = 0; i < 20; i++ )
+		before = joint_bar ( bench, before, static_cast < float > ( i ) * 0.5f, physics::joint_drive ( ) );
+
+	physics::body& last = bench.world.bodies [ before ];
+
+	last.mass *= 1000.0f;
+	last.inverse_mass /= 1000.0f;
+
+	for ( int32_t tick = 0; tick < 300; tick++ ) {
+
+		solver_run ( bench.world, 1 );
+
+		for ( const physics::joint& one : bench.world.joints )
+			widest = stock::max ( widest, stock::length ( physics::pose_point ( bench.world.bodies [ one.a ].place, one.local_anchor_a ) - physics::pose_point ( bench.world.bodies [ one.b ].place, one.local_anchor_b ) ) );
+
+	}
+
+	report.close ( static_cast < double > ( widest ), 0.0, 1.0e-5, "twenty swinging links with a thousand times their weight at the end stay on their pins to a hundredth of a millimeter" );
+
+}
+
 void tests::joint_exact_scene_ends_in_fixed_bits ( check& report ) {
 
 	uint64_t hashes [ 2 ] = { };
@@ -726,6 +855,9 @@ void tests::joint_tests ( suite& into ) {
 	into.add ( "joint_exact_arms_do_not_sag", joint_exact_arms_do_not_sag );
 	into.add ( "joint_exact_rings_and_branches_hold", joint_exact_rings_and_branches_hold );
 	into.add ( "joint_exact_rods_bend_as_a_beam_does", joint_exact_rods_bend_as_a_beam_does );
+	into.add ( "joint_drives_turn_as_their_springs_say", joint_drives_turn_as_their_springs_say );
+	into.add ( "joint_drives_carry_what_hangs_on_them", joint_drives_carry_what_hangs_on_them );
+	into.add ( "joint_settled_chains_never_come_apart", joint_settled_chains_never_come_apart );
 	into.add ( "joint_exact_scene_ends_in_fixed_bits", joint_exact_scene_ends_in_fixed_bits );
 
 	into.add ( "joint_cones_stop_a_swing_at_each_width", joint_cones_stop_a_swing_at_each_width );

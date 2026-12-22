@@ -108,7 +108,7 @@ A `joint_3d` joins a body to another body or to the world. It sits on the body i
 
 Where the bodies are when a joint first appears is its rest place; angles and travel count from there. Changing `anchor`, `axis`, `side`, `far_end`, `kind`, `length` or the bodies makes it anew from where they are then. Any other change, a motor turned on for one, applies at once and wakes the bodies.
 
-A long chain or a crane with a heavy load stretches and sags a little, because each joint is solved by itself and passes only part of the pull on. Turn `exact` on for its joints and they are solved together, so the parts stay where they meet however heavy the load is. It works for `fixed`, `hinge`, `ball`, `cone`, a `per_axis` whose moves are all held, and a `distance` without limits; limits and motors on them work as before. Where the joints form a ring, one of them is solved by itself.
+A long chain or a crane with a heavy load stretches and sags a little, because each joint is solved by itself and passes only part of the pull on. Turn `exact` on for its joints and they are solved together, so the parts stay where they meet however heavy the load is. It works for `fixed`, `hinge`, `slider`, `ball`, `cone`, a `per_axis` whose moves are all held, and a `distance` without limits. After every step the parts are put back on their joints, so a chain never opens a gap. Where the joints form a ring, one of them is solved by itself.
 
 A joint that breaks sends a `joint_break` event with the `joint`, `force` and `torque`, read in the after-tick phase like a collision:
 
@@ -122,6 +122,47 @@ void game::snap ( lathe::events < lathe::joint_break > breaks, lathe::sounds out
 ```
 
 `joint_2d` works the same way on 2D bodies: `fixed`, `pin` (a hinge), `slider`, `distance`, `spring`, `gear` and `wheel`, with `axis` the direction a slider moves or a wheel's spring works.
+
+### Servos and arms
+
+![A yellow arm of four bars on a round foot while the scene plays, its tip on an orange ball. The selected bar shows the limits of its joint, and rings mark the goal it reaches for](../media/servos.png)
+
+A `servo` beside a `hinge`, `pin` or `slider` holds the joint where it is told, for robots, cranes, turrets and lifts:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `target` | 0 | where to hold the joint: degrees for a hinge, meters for a slider, from where it was made |
+| `speed` | 0 | how fast it goes there, in degrees or meters a second; 0 for at once |
+| `hertz`, `damping` | 4, 1 | how stiffly it holds, and how fast it settles, 1 without swinging past. The same numbers feel the same whatever hangs on the joint |
+| `strength` | 0 | the most it pushes, in newton meters or newtons; 0 for no limit |
+| `lift` | on | carries the weight beyond the joint, so it does not sag |
+| `goal` | | written every tick: where it is holding the joint now, on its way to `target` |
+
+It takes the place of the joint's motor, and keeps within the joint's limits. A joint with a servo is always `exact`.
+
+```
+void game::close ( lathe::query < lathe::servo& > doors, const lathe::input& given ) {
+
+	for ( auto [ door ] : doors )
+		door.target = given.buttons & USE ? 90.0f : 0.0f;
+
+}
+```
+
+`servo_reach` on the last part of an arm sets the targets for it. Every tick it follows the joints from this part to the first one that is fixed, each from its `body` to its `to`, and turns their servos so that `tip` gets to its goal:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `to` | none | the entity to reach for; none for a place in the world |
+| `goal` | 0 0 0 | the place to reach, in the frame of `to` or in the world |
+| `tip` | 0 0 0 | the point of this part that should get there |
+| `on` | on | off leaves the targets to you |
+| `turns` | off | also turns this part as `to` is turned, which takes six joints to do in every direction |
+| `left` | | written every tick: how far the tip is from its goal |
+
+An arm stretches toward a goal it cannot reach. It does not look out for obstacles.
+
+**Entity > Robot arm** (`arm_add joints=5`, `flat=true` for 2D) makes an arm and a ball for it to reach. A selected joint with a servo draws a short hand at its target, and an arm's last part a line from its tip to its goal.
 
 ## Ropes
 

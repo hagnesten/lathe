@@ -175,6 +175,7 @@ void physics::solving_stages ( space& in ) {
 		solving_add ( in, solve_work::EXACT_SOLVE, 0, exact, 1, true );
 		solving_add_contacts ( in, solve_work::CONTACTS_SOLVE, true );
 		solving_add ( in, solve_work::MOVE, 1, motions, SOLVING_BODIES );
+		solving_add ( in, solve_work::EXACT_SETTLE, 0, room.exact.settles ? exact : 0, 1 );
 		solving_add_joints ( in, solve_work::JOINTS_SOLVE, solve_work::GEARS_SOLVE, false );
 		solving_add ( in, solve_work::EXACT_SOLVE, 0, exact, 1, false );
 		solving_add_contacts ( in, solve_work::CONTACTS_SOLVE, false );
@@ -322,6 +323,12 @@ void physics::solving_do ( space& in, const solve_step& step, const solve_stage&
 			case solve_work::EXACT_SOLVE:
 
 				exact_solve ( in, room.exact.groups [ i ], step.small, stage.use_bias );
+
+				break;
+
+			case solve_work::EXACT_SETTLE:
+
+				exact_settle ( in, room.exact.groups [ i ] );
 
 				break;
 
