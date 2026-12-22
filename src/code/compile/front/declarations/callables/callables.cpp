@@ -115,6 +115,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.is_constexpr )
 		flags |= FUNCTION_CONSTEXPR;
 
+	if ( given.is_consteval )
+		flags |= FUNCTION_CONSTEVAL;
+
 	if ( given.is_extern_c )
 		flags |= FUNCTION_EXTERN_C;
 

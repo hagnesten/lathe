@@ -544,6 +544,46 @@ void tests::crowded_loops_keep_their_values ( check& report ) {
 
 }
 
+void tests::consteval_calls_run_while_compiling ( check& report ) {
+
+	language_runs ( R"(
+		void never ( );
+		struct zero { template < class t > consteval zero ( t v ) { if ( v != 0 ) never ( ); } }; bool equal ( int a, zero ) { return a == 0; }
+		struct point { int x; const char* s; const int* p; }; constexpr int held [ 2 ] = { 4, 5 };
+		consteval point make ( int a ) { return { a, "abc" + 1, held + 1 }; }
+		consteval const char* tail ( const char* s ) { return s + 2; }
+		struct view { const char* s; int n; template < int c > consteval view ( const char ( &t ) [ c ] ) : s ( t ), n ( c - 1 ) { } };
+		int length ( view v ) { return v.n; } constexpr int thrice ( int n ) { return n * [ ] ( ) consteval { return 3; } ( ); }
+		int failed ( ) {
+			point k = make ( 3 ); int n = 2;
+			if ( !equal ( 0, 0 ) || equal ( 1, 0 ) || k.x != 3 || k.s [ 0 ] != 'b' || *k.p != 5 ) return 1;
+			return tail ( "xyz" ) [ 0 ] == 'z' && length ( "hello" ) == 5 && thrice ( n ) == 6 ? 0 : 2;
+		}
+	)", "[expr.const] a consteval function or constructor leaves only its value behind, addresses included", report );
+
+	conform_refused ( "void never ( );\nstruct zero { consteval zero ( int v ) { if ( v != 0 ) never ( ); } }; bool same ( int, zero );\nbool f ( ) { return same ( 1, 2 ); }\n", "this call has to be worked out while compiling, but it calls never(), which is not constexpr", 3, 26, report );
+
+}
+
+void tests::constant_arrays_come_from_variable_templates ( check& report ) {
+
+	language_runs ( R"(
+		struct row { const char* name; int offset; int count; }; template < class t > extern const row rows [ ]; struct a { }; struct b { };
+		template < class t > consteval int total ( ) { int n = 0; for ( const row& one : rows < t > ) n += one.count; return n; }
+		consteval row field ( const char* name, int offset ) { return { name, offset, 2 }; }
+		template < > inline constexpr row rows < a > [ ] = { { "x", 0, 1 }, field ( "y", 4 ) }; template < > inline constexpr row rows < b > [ ] = { field ( "z", 8 ) };
+		template < class t > consteval row whole ( ) { constexpr int n = total < t > ( ); static_assert ( n > 1 ); return { rows < t > [ 0 ].name, n, sizeof ( rows < t > ) / sizeof ( row ) }; }
+		template < int n > constexpr int powers [ ] = { n, n * n, n * n * n };
+		constinit const row all [ ] = { whole < a > ( ), whole < b > ( ) };
+		int failed ( ) {
+			static_assert ( powers < 3 > [ 2 ] == 27 && sizeof ( powers < 3 > ) == 12 );
+			if ( all [ 0 ].offset != 3 || all [ 0 ].count != 2 || all [ 1 ].offset != 2 || all [ 1 ].count != 1 ) return 1;
+			return all [ 0 ].name [ 0 ] == 'x' && all [ 1 ].name [ 0 ] == 'z' ? 0 : 2;
+		}
+	)", "[temp.expl.spec] constexpr arrays made from variable templates are const, take their length from the initializer and can be read while compiling", report );
+
+}
+
 void tests::constant_locals_are_values ( check& report ) {
 
 	language_runs ( R"(
@@ -852,6 +892,8 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "small_classes_return_as_msvc_returns_them", small_classes_return_as_msvc_returns_them );
 	into.add ( "imported_functions_are_called_through_their_slot", imported_functions_are_called_through_their_slot );
 	into.add ( "crowded_loops_keep_their_values", crowded_loops_keep_their_values );
+	into.add ( "consteval_calls_run_while_compiling", consteval_calls_run_while_compiling );
+	into.add ( "constant_arrays_come_from_variable_templates", constant_arrays_come_from_variable_templates );
 	into.add ( "constant_locals_are_values", constant_locals_are_values );
 	into.add ( "local_declarations_reach_their_namespace", local_declarations_reach_their_namespace );
 	into.add ( "switches_take_ranges_and_initializers", switches_take_ranges_and_initializers );

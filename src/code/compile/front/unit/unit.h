@@ -137,6 +137,7 @@ namespace code {
 		int32_t this_value = -1;
 		int32_t this_type = 0;
 		int32_t result_type = 0;
+		int32_t written_result = 0;
 		int32_t sret = -1;
 		int32_t most_derived = -1;
 		bool memory_result = false;
@@ -155,6 +156,7 @@ namespace code {
 		stock::list < return_site > sites;
 		stock::list < captured_variable > captured;
 		bool trial = false;
+		int32_t within = -1;
 		stock::list < label_entry > labels;
 		stock::list < pending_goto > gotos;
 		stock::list < cleanup_entry > cleanups;

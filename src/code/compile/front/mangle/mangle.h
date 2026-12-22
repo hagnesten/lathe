@@ -44,9 +44,11 @@ namespace code {
 
 	void mangle_record_name ( translation& t, mangle_state& state, int32_t record_index, stock::writer& out );
 
-	void mangle_template_id ( translation& t, int32_t name, const template_argument* arguments, int32_t count, stock::writer& out );
+	void mangle_template_id ( translation& t, int32_t template_index, int32_t name, const template_argument* arguments, int32_t count, stock::writer& out );
 
-	void mangle_argument ( translation& t, mangle_state& state, const template_argument& argument, stock::writer& out );
+	bool mangle_typed_value ( translation& t, int32_t template_index, int32_t index );
+
+	void mangle_argument ( translation& t, mangle_state& state, const template_argument& argument, bool typed, stock::writer& out );
 
 	void mangle_qualifiers ( uint8_t qualifiers, stock::writer& out );
 

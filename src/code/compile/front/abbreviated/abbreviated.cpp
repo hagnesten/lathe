@@ -67,7 +67,7 @@ bool code::abbreviated_parameters ( translation& t, int32_t open, stock::list < 
 
 			stock::writer spelled;
 
-			spelled.add ( "auto " ).number ( word );
+			spelled.add ( ABBREVIATED_PREFIX ).number ( word );
 			made.name = names_intern ( t.names, spelled.get ( ), spelled.size ( ) );
 			made.pack = declarations_pack_dots ( t, at, end ) >= 0;
 			t.source.out [ word ].name = made.name;

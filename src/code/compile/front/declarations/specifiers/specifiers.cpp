@@ -87,7 +87,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 		if ( word == KEYWORD_VOLATILE ) { out.qualifiers |= TYPES_VOLATILE; t.at++; continue; }
 		if ( word == KEYWORD_TYPEDEF ) { out.is_typedef = true; t.at++; continue; }
 		if ( word == KEYWORD_INLINE ) { out.is_inline = true; t.at++; continue; }
-		if ( word == KEYWORD_CONSTEXPR || word == KEYWORD_CONSTEVAL ) { out.is_constexpr = true; out.is_inline = true; t.at++; continue; }
+		if ( word == KEYWORD_CONSTEXPR || word == KEYWORD_CONSTEVAL ) { out.is_constexpr = true; out.is_consteval = word == KEYWORD_CONSTEVAL; out.is_inline = true; t.at++; continue; }
 		if ( word == KEYWORD_CONSTINIT ) { out.is_constinit = true; t.at++; continue; }
 		if ( word == KEYWORD_REGISTER ) { t.at++; continue; }
 		if ( word == KEYWORD_MUTABLE ) { out.is_mutable = true; t.at++; continue; }

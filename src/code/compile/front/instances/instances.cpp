@@ -266,8 +266,17 @@ int32_t code::instances_variable ( translation& t, int32_t template_index, const
 
 		if ( closures_has_auto ( t, type ) )
 			type = declarations_deduce ( t, type, given.is_constexpr );
-		else if ( given.is_constexpr && types_kind ( t.types, type ) != type_kind::ARRAY )
-			type = types_qualified ( t.types, type, TYPES_CONST );
+		else if ( given.is_constexpr && !types_is_reference ( t.types, type ) )
+			type = declarations_constant_type ( t, type );
+
+		if ( types_kind ( t.types, type ) == type_kind::ARRAY && types_at ( t.types, type ).length < 0 ) {
+
+			int64_t length = initialize_unsized_length ( t );
+
+			if ( length > 0 )
+				type = types_array ( t.types, types_at ( t.types, type ).base, length );
+
+		}
 
 		stock::writer spelled;
 		int32_t scope = t.templates [ template_index ].scope;

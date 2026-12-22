@@ -148,6 +148,7 @@ bool code::declarations_special_words ( translation& t, specifiers& given ) {
 		} else if ( read_is ( t, KEYWORD_CONSTEXPR ) || read_is ( t, KEYWORD_CONSTEVAL ) ) {
 
 			given.is_constexpr = true;
+			given.is_consteval = read_is ( t, KEYWORD_CONSTEVAL );
 			given.is_inline = true;
 			t.at++;
 

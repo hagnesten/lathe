@@ -2,6 +2,8 @@
 
 #include "code/compile/front/unit/unit.h"
 
+#define ABBREVIATED_PREFIX "auto "
+
 namespace code {
 
 	bool abbreviated_word ( const piece& one );

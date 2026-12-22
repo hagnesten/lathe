@@ -38,6 +38,10 @@ namespace tests {
 
 	void crowded_loops_keep_their_values ( check& report );
 
+	void consteval_calls_run_while_compiling ( check& report );
+
+	void constant_arrays_come_from_variable_templates ( check& report );
+
 	void constant_locals_are_values ( check& report );
 
 	void local_declarations_reach_their_namespace ( check& report );

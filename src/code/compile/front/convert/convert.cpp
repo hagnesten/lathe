@@ -702,6 +702,16 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 	if ( to_kind == type_kind::MEMBER && from_kind == type_kind::MEMBER && ( cast || member_pointers_rank ( t, source, target ) != CONVERT_NONE ) )
 		return member_pointers_convert ( t, from, target, cast, place );
 
+	if ( to_kind == type_kind::NULLPTR && convert_is_null ( t, from ) ) {
+
+		operand made = convert_constant ( target, 0 );
+
+		made.place = place;
+
+		return made;
+
+	}
+
 	if ( to_kind == type_kind::POINTER ) {
 
 		if ( convert_is_null ( t, from ) ) {
@@ -1049,7 +1059,7 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 	if ( to_kind == type_kind::MEMBER && from_kind == type_kind::MEMBER )
 		return member_pointers_rank ( t, source, target );
 
-	if ( ( to_kind == type_kind::POINTER || to_kind == type_kind::MEMBER ) && convert_is_null ( t, given ) )
+	if ( ( to_kind == type_kind::POINTER || to_kind == type_kind::MEMBER || to_kind == type_kind::NULLPTR ) && convert_is_null ( t, given ) )
 		return CONVERT_STANDARD;
 
 	if ( to_kind == type_kind::BOOL && ( from_kind == type_kind::POINTER || from_kind == type_kind::MEMBER || from_kind == type_kind::NULLPTR ) )

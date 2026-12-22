@@ -1671,6 +1671,38 @@ void tests::basic_link_names_match_msvc ( check& report ) {
 
 }
 
+void tests::names_of_auto_values_carry_their_type ( check& report ) {
+
+	const char* letters =
+		"enum class e { x, y }; template < auto v > int f ( ) { return sizeof ( v ); } template < auto... v > void g ( ) { } template < class t, t v > void h ( ) { } template < auto v > int var = 1;\n"
+		"template < decltype ( auto ) v > void d ( ) { } template < auto a, int b, class q > void m ( ) { }\n"
+		"int use ( ) { g < 1, 'c' > ( ); g < > ( ); h < int, 4 > ( ); d < 7 > ( ); m < 1, 2, int > ( ); f < 1u > ( ); f < true > ( ); f < 'a' > ( ); f < e::y > ( ); f < nullptr > ( ); return f < 1 > ( ) * 10 + f < 1ll > ( ) + var < 5 >; }\n";
+	const char* names [ 13 ] = {
+		"??$f@$MH00@@YAHXZ", "??$f@$MI00@@YAHXZ", "??$f@$M_N00@@YAHXZ", "??$f@$MD0GB@@@YAHXZ", "??$f@$MW4e@@00@@YAHXZ", "??$f@$M$$T0A@@@YAHXZ", "??$f@$M_J00@@YAHXZ",
+		"??$g@$MH00$MD0GD@@@YAXXZ", "??$g@$S@@YAXXZ", "??$h@H$03@@YAXXZ", "??$var@$MH04@@3HA", "??$d@$MH06@@YAXXZ", "??$m@$MH00$01H@@YAXXZ"
+	};
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		stock::writer missing;
+
+		for ( const char* name : names )
+			if ( code::ir_symbol_find ( program.unit->module, name, stock::length ( name ) ) < 0 )
+				missing.add ( name ).letter ( ' ' );
+
+		report.expect ( missing.empty ( ), missing.empty ( ) ? "values of auto parameters are named with their type, as MSVC names them" : missing.get ( ) );
+
+		int32_t ( *use ) ( ) = reinterpret_cast < int32_t ( * ) ( ) > ( back_function ( program, "use()" ) );
+
+		report.expect ( use && use ( ) == 49, "[temp.type] equal values of different types make different templates" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::names_of_arrays_match_msvc ( check& report ) {
 
 	const char* letters =
@@ -1788,6 +1820,7 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "temp_template_template_parameters", temp_template_template_parameters );
 	into.add ( "basic_thread_local_has_one_copy_per_thread", basic_thread_local_has_one_copy_per_thread );
 	into.add ( "basic_link_names_match_msvc", basic_link_names_match_msvc );
+	into.add ( "names_of_auto_values_carry_their_type", names_of_auto_values_carry_their_type );
 	into.add ( "names_of_arrays_match_msvc", names_of_arrays_match_msvc );
 	into.add ( "expr_typeid_and_dynamic_cast_read_msvc_tables", expr_typeid_and_dynamic_cast_read_msvc_tables );
 

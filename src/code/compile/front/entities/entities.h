@@ -17,6 +17,7 @@
 #define FUNCTION_DELETED 0x0080u
 #define FUNCTION_DEFAULTED 0x0100u
 #define FUNCTION_NO_BUILTIN 0x0200u
+#define FUNCTION_CONSTEVAL 0x0400u
 #define FUNCTION_INTERNAL 0x0800u
 #define FUNCTION_OPERATOR 0x1000u
 #define FUNCTION_CONSTRUCTOR 0x2000u
@@ -264,6 +265,7 @@ namespace code {
 		int32_t members = -1;
 		int32_t type = 0;
 		int32_t underlying = 0;
+		stock::list < int32_t > values;
 		bool scoped = false;
 		bool fixed = false;
 		bool complete = false;

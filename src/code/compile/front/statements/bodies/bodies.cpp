@@ -87,6 +87,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	here.ir = ir;
 	here.outer = outer;
 	here.result_type = result;
+	here.written_result = result;
 	here.memory_result = memory;
 	here.deduce_result = deduce;
 	t.emit = index;

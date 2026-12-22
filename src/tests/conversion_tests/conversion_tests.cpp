@@ -42,6 +42,19 @@ void tests::conversions_look_at_their_object ( check& report ) {
 
 }
 
+void tests::conversions_make_null_pointers ( check& report ) {
+
+	language_runs ( R"(
+		using null = decltype ( nullptr );
+		int which ( null ) { return 1; } int which ( const char*, int ) { return 2; }
+		null gives ( ) { return 0; }
+		int failed ( ) { null a = 0; int* p = a; return which ( 0 ) == 1 && p == nullptr && gives ( ) == nullptr ? 0 : 1; }
+	)", "[conv.ptr] a literal zero becomes a nullptr_t", report );
+
+	conform_refused ( "using null = decltype ( nullptr );\nnull f ( ) { return 1; }\n", "cannot convert int to decltype(nullptr)", 2, 21, report );
+
+}
+
 void tests::conversions_reach_copies_a_class_defaults ( check& report ) {
 
 	language_runs ( R"(
@@ -71,6 +84,7 @@ void tests::conversion_tests ( suite& into ) {
 
 	into.add ( "conversions_bind_references", conversions_bind_references );
 	into.add ( "conversions_look_at_their_object", conversions_look_at_their_object );
+	into.add ( "conversions_make_null_pointers", conversions_make_null_pointers );
 	into.add ( "conversions_reach_copies_a_class_defaults", conversions_reach_copies_a_class_defaults );
 
 }

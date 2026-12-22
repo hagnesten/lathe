@@ -18,6 +18,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/rtti/rtti.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/signatures/signatures.h"
 #include "code/compile/front/statics/statics.h"
 #include "code/compile/front/suffixes/suffixes.h"
 #include "code/compile/front/supplied/supplied.h"
@@ -214,6 +215,9 @@ code::operand code::expressions_primary ( translation& t ) {
 		}
 
 	}
+
+	if ( one.kind == token_kind::NAME && signatures_named ( one.name ) )
+		return signatures_read ( t );
 
 	if ( one.kind == token_kind::NAME && traits_named ( one.name ) && read_mark ( t, "(", 1 ) )
 		return traits_ask ( t, *traits_named ( one.name ) );

@@ -1,4 +1,5 @@
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -196,7 +197,7 @@ void code::mangle_record_name ( translation& t, mangle_state& state, int32_t rec
 
 		stock::writer id;
 
-		mangle_template_id ( t, one.name, t.types.arguments.data ( ) + one.arguments_first, one.arguments_count, id );
+		mangle_template_id ( t, one.template_index, one.name, t.types.arguments.data ( ) + one.arguments_first, one.arguments_count, id );
 		mangle_piece ( state, id.get ( ), id.size ( ), out );
 
 		return;
@@ -207,7 +208,7 @@ void code::mangle_record_name ( translation& t, mangle_state& state, int32_t rec
 
 }
 
-void code::mangle_template_id ( translation& t, int32_t name, const template_argument* arguments, int32_t count, stock::writer& out ) {
+void code::mangle_template_id ( translation& t, int32_t template_index, int32_t name, const template_argument* arguments, int32_t count, stock::writer& out ) {
 
 	mangle_state fresh;
 	stock::list < template_argument > given;
@@ -220,13 +221,20 @@ void code::mangle_template_id ( translation& t, int32_t name, const template_arg
 	else if ( !mangle_operator ( t, fresh, name, out ) )
 		mangle_piece ( fresh, names_letters ( t.names, name ), names_size ( t.names, name ), out );
 
-
-	for ( const template_argument& one : given )
-		mangle_argument ( t, fresh, one, out );
+	for ( int32_t i = 0; i < given.count ( ); i++ )
+		mangle_argument ( t, fresh, given [ i ], mangle_typed_value ( t, template_index, i ), out );
 
 }
 
-void code::mangle_argument ( translation& t, mangle_state& state, const template_argument& argument, stock::writer& out ) {
+bool code::mangle_typed_value ( translation& t, int32_t template_index, int32_t index ) {
+
+	const template_parameter& one = t.templates [ template_index ].parameters [ index ];
+
+	return !one.is_type && !one.is_template && closures_has_auto ( t, one.value_type );
+
+}
+
+void code::mangle_argument ( translation& t, mangle_state& state, const template_argument& argument, bool typed, stock::writer& out ) {
 
 	if ( argument.kind == argument_kind::TYPE ) {
 
@@ -265,7 +273,18 @@ void code::mangle_argument ( translation& t, mangle_state& state, const template
 
 	if ( argument.kind == argument_kind::VALUE || argument.kind == argument_kind::VALUE_PARAM ) {
 
-		out.add ( "$0" );
+		if ( typed ) {
+
+			out.add ( "$M" );
+			mangle_type ( t, state, argument.type, out );
+
+		} else {
+
+			out.letter ( '$' );
+
+		}
+
+		out.letter ( '0' );
 		mangle_number ( argument.value, out );
 
 		return;
@@ -282,7 +301,7 @@ void code::mangle_argument ( translation& t, mangle_state& state, const template
 			out.add ( "$S" );
 
 		for ( const template_argument& one : inner )
-			mangle_argument ( t, state, one, out );
+			mangle_argument ( t, state, one, typed, out );
 
 		return;
 
@@ -647,7 +666,7 @@ void code::mangle_function_name ( translation& t, mangle_state& state, int32_t f
 
 	} else if ( one.template_index >= 0 && one.template_index < t.templates.count ( ) && t.templates [ one.template_index ].is_function && one.name >= 0 ) {
 
-		mangle_template_id ( t, one.name, t.types.arguments.data ( ) + one.arguments_first, one.arguments_count, out );
+		mangle_template_id ( t, one.template_index, one.name, t.types.arguments.data ( ) + one.arguments_first, one.arguments_count, out );
 		out.letter ( '@' );
 
 	} else if ( !mangle_operator ( t, state, one.name, out ) ) {
@@ -777,7 +796,7 @@ void code::mangle_variable_template ( translation& t, int32_t template_index, co
 	mangle_state state;
 	stock::writer id;
 
-	mangle_template_id ( t, t.templates [ template_index ].name, arguments, count, id );
+	mangle_template_id ( t, template_index, t.templates [ template_index ].name, arguments, count, id );
 	out.letter ( '?' );
 	mangle_piece ( state, id.get ( ), id.size ( ), out );
 	mangle_scope ( t, state, t.templates [ template_index ].scope, out );

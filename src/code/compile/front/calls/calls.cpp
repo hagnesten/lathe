@@ -1,6 +1,7 @@
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/conversions/conversions.h"
+#include "code/compile/front/immediate/immediate.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/linkage/linkage.h"
@@ -675,6 +676,9 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	if ( ( t.functions [ function_index ].flags & FUNCTION_CONSTEXPR ) && !member && constants_call ( t, function_index, arguments, place, folded ) )
 		return folded;
+
+	if ( immediate_applies ( t, function_index, arguments ) )
+		return immediate_call ( t, function_index, object, object_type, arguments, place );
 
 	int32_t compared = comparisons_defaulted_record ( t, function_index );
 

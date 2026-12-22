@@ -194,6 +194,7 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 
 		int32_t member = scopes_declare ( t, members, named, symbol_kind::ENUMERATOR );
 
+		t.enums [ index ].values.push ( member );
 		listed.push ( member );
 		t.symbols [ member ].type = underlying;
 		t.symbols [ member ].value = wrapped;
