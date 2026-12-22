@@ -253,6 +253,7 @@
     <ClCompile Include="src\graphics\batches\batches.cpp" />
     <ClCompile Include="src\graphics\canvas\canvas.cpp" />
     <ClCompile Include="src\graphics\encoding\encoding.cpp" />
+    <ClCompile Include="src\graphics\exposure\exposure.cpp" />
     <ClCompile Include="src\graphics\fans\fans.cpp" />
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
@@ -745,6 +746,7 @@
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp" />
     <ClCompile Include="src\tests\effects_tests\effects_tests.cpp" />
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp" />
+    <ClCompile Include="src\tests\exposure_tests\exposure_tests.cpp" />
     <ClCompile Include="src\tests\exr_tests\exr_tests.cpp" />
     <ClCompile Include="src\tests\exr_tools\exr_tools.cpp" />
     <ClCompile Include="src\tests\fbx_tests\fbx_tests.cpp" />
@@ -1366,6 +1368,7 @@
     <ClInclude Include="src\graphics\batches\batches.h" />
     <ClInclude Include="src\graphics\canvas\canvas.h" />
     <ClInclude Include="src\graphics\encoding\encoding.h" />
+    <ClInclude Include="src\graphics\exposure\exposure.h" />
     <ClInclude Include="src\graphics\fans\fans.h" />
     <ClInclude Include="src\graphics\glyphs\glyphs.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
@@ -1891,6 +1894,7 @@
     <ClInclude Include="src\tests\editing_tests\editing_tests.h" />
     <ClInclude Include="src\tests\effects_tests\effects_tests.h" />
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h" />
+    <ClInclude Include="src\tests\exposure_tests\exposure_tests.h" />
     <ClInclude Include="src\tests\exr_tests\exr_tests.h" />
     <ClInclude Include="src\tests\exr_tools\exr_tools.h" />
     <ClInclude Include="src\tests\fbx_tests\fbx_tests.h" />

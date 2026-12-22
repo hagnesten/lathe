@@ -33,21 +33,27 @@ stock::vector2 graphics::reflections_strength ( float facing, float rough ) {
 	float spread = stock::max ( rough * rough, REFLECTIONS_LEAST_SPREAD );
 	float square = spread * spread;
 	float up = stock::max ( facing, 0.0001f );
+	float hidden = ( stock::sqrt ( 1.0f + square * ( 1.0f / ( up * up ) - 1.0f ) ) - 1.0f ) * 0.5f;
 	stock::vector3 seen = { stock::sqrt ( 1.0f - up * up ), 0.0f, up };
+	stock::vector3 bent = stock::normalize ( stock::vector3 { seen.x * spread, 0.0f, up } );
 	stock::vector2 sum = { };
 
 	for ( int32_t i = 0; i < REFLECTIONS_TABLE_SAMPLES; i++ ) {
 
-		stock::vector3 half = reflections_half ( reflections_spread_point ( i, REFLECTIONS_TABLE_SAMPLES ), rough );
+		stock::vector2 at = reflections_spread_point ( i, REFLECTIONS_TABLE_SAMPLES );
+		float rise = ( 1.0f - at.x ) * ( 1.0f + bent.z ) - bent.z;
+		float out = stock::sqrt ( stock::max ( 1.0f - rise * rise, 0.0f ) );
+		float turn = at.y * 2.0f * stock::pi_float;
+		stock::vector3 half = stock::normalize ( stock::vector3 { ( out * stock::cos ( turn ) + bent.x ) * spread, out * stock::sin ( turn ) * spread, rise + bent.z } );
 		float along = stock::dot ( seen, half );
 		float light = 2.0f * along * half.z - seen.z;
 
-		if ( light <= 0.0f || along <= 0.0f )
+		if ( light <= 0.0f )
 			continue;
 
-		float open = 0.5f / ( light * stock::sqrt ( up * up * ( 1.0f - square ) + square ) + up * stock::sqrt ( light * light * ( 1.0f - square ) + square ) );
-		float part = 4.0f * open * light * along / half.z;
-		float edge = 1.0f - along;
+		float blocked = ( stock::sqrt ( 1.0f + square * ( 1.0f / ( light * light ) - 1.0f ) ) - 1.0f ) * 0.5f;
+		float part = ( 1.0f + hidden ) / ( 1.0f + hidden + blocked );
+		float edge = stock::max ( 1.0f - along, 0.0f );
 		float grazing = edge * edge * edge * edge * edge;
 
 		sum.x += part * ( 1.0f - grazing );

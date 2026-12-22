@@ -584,6 +584,7 @@ void play::drawing_meshes ( world::system_context& context ) {
 	graphics::scene_keep& kept = output->kept ? *output->kept : passing;
 
 	drawing_scene_view ( in, eye, static_cast < float > ( facts.width ) / static_cast < float > ( facts.height ), kept );
+	kept.view.time = facts.time;
 	output->scene ( output->given, kept.view, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
 
 }
@@ -606,27 +607,29 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 				continue;
 
 			world::placed_transform placed = drawing_place ( in, one );
-			const uint8_t* cell = world::world_read ( in, one, in.types.camera_3d );
-			float values [ 7 ] = { };
+			lathe::camera_3d lens;
+			lathe::post_3d post;
+			lathe::exposure_3d exposure;
 
-			stock::bytes_copy ( values, cell, 28 );
+			world::cells_read ( in, one, in.types.camera_3d, lens );
 			out.place = placed.position;
 			out.turn = placed.rotation;
-			out.field_y = values [ 0 ] > 1.0f && values [ 0 ] < 179.0f ? values [ 0 ] : 60.0f;
-			out.near = values [ 1 ] > 0.0f ? values [ 1 ] : 0.1f;
-			out.far = values [ 2 ] > out.near ? values [ 2 ] : out.near * 10000.0f;
-
-			for ( int32_t i = 0; i < 4; i++ )
-				out.background [ i ] = values [ 3 + i ];
-
+			out.field_y = lens.field_y > 1.0f && lens.field_y < 179.0f ? lens.field_y : 60.0f;
+			out.near = lens.near > 0.0f ? lens.near : 0.1f;
+			out.far = lens.far > out.near ? lens.far : out.near * 10000.0f;
+			stock::bytes_copy ( out.background, &lens.background, 16 );
 			out.post = graphics::post_settings ( );
 			out.post.smoothing = 1.0f;
 
-			if ( in.types.post_3d >= 0 && world::world_has ( in, one, in.types.post_3d ) )
-				drawing_post_read ( world::world_read ( in, one, in.types.post_3d ), out.post );
+			if ( world::cells_read ( in, one, in.types.post_3d, post ) )
+				drawing_post_read ( post, out.post );
+
+			if ( world::cells_read ( in, one, in.types.exposure_3d, exposure ) )
+				drawing_exposure_read ( exposure, out.post.eye );
 
 			out.flat = 0.0f;
 			flatten_lens ( in, one, out.flat );
+			out.camera = key + 1;
 			best = key;
 			any = true;
 
@@ -638,24 +641,30 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 
 }
 
-void play::drawing_post_read ( const uint8_t* cell, graphics::post_settings& out ) {
+void play::drawing_post_read ( const lathe::post_3d& from, graphics::post_settings& out ) {
 
-	float values [ 8 ] = { };
-	uint32_t tone = 0;
+	out.exposure = stock::clamp ( from.exposure, -16.0f, 16.0f );
+	out.tone = from.tone <= lathe::POST_3D_FILMIC ? static_cast < int32_t > ( from.tone ) : POST_TONE_NONE;
+	out.bloom = stock::clamp ( from.bloom, 0.0f, 16.0f );
+	out.bloom_threshold = stock::max ( from.bloom_threshold, 0.0f );
+	out.vignette = stock::clamp ( from.vignette, 0.0f, 1.0f );
+	out.saturation = stock::clamp ( from.saturation, 0.0f, 4.0f );
+	out.contrast = stock::clamp ( from.contrast, 0.0f, 4.0f );
+	out.smoothing = stock::clamp ( from.smoothing, 0.0f, 1.0f );
 
-	if ( !cell )
-		return;
+}
 
-	stock::bytes_copy ( values, cell, TYPES_POST_3D_SIZE );
-	stock::bytes_copy ( &tone, cell + 4, 4 );
-	out.exposure = stock::clamp ( values [ 0 ], -16.0f, 16.0f );
-	out.tone = tone <= TYPES_POST_TONE_FILMIC ? static_cast < int32_t > ( tone ) : POST_TONE_NONE;
-	out.bloom = stock::clamp ( values [ 2 ], 0.0f, 16.0f );
-	out.bloom_threshold = stock::max ( values [ 3 ], 0.0f );
-	out.vignette = stock::clamp ( values [ 4 ], 0.0f, 1.0f );
-	out.saturation = stock::clamp ( values [ 5 ], 0.0f, 4.0f );
-	out.contrast = stock::clamp ( values [ 6 ], 0.0f, 4.0f );
-	out.smoothing = stock::clamp ( values [ 7 ], 0.0f, 1.0f );
+void play::drawing_exposure_read ( const lathe::exposure_3d& from, graphics::exposure_settings& out ) {
+
+	out.automatic = from.automatic;
+	out.least = stock::clamp ( from.least, -16.0f, 16.0f );
+	out.most = stock::clamp ( from.most, out.least, 16.0f );
+	out.low_share = stock::clamp ( from.low_share, 0.0f, 1.0f );
+	out.high_share = stock::clamp ( from.high_share, 0.0f, 1.0f );
+	out.brighten = stock::max ( from.brighten, 0.0f );
+	out.darken = stock::max ( from.darken, 0.0f );
+	out.shadows = stock::clamp ( from.shadows, 0.0f, 1.0f );
+	out.highlights = stock::clamp ( from.highlights, 0.0f, 1.0f );
 
 }
 
@@ -686,6 +695,7 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 	gpu::format_srgb_light ( eye.background, out.clear );
 
 	out.post = eye.post;
+	out.camera = eye.camera;
 	drawing_light ( in, eye.place, out.light );
 	solids_gather ( in, kept.standing );
 	out.standing = &kept.standing;
@@ -996,27 +1006,15 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 
 void play::drawing_clip_read ( world::world& in, world::entity one, graphics::mesh_item& item ) {
 
-	if ( in.types.animation_3d < 0 || !world::world_has ( in, one, in.types.animation_3d ) )
+	lathe::animation_3d clip;
+
+	if ( !world::cells_read ( in, one, in.types.animation_3d, clip ) )
 		return;
-
-	const uint8_t* cell = world::world_read ( in, one, in.types.animation_3d );
-	world::store_handle handle;
-	float time = 0.0f;
-	float start = 0.0f;
-
-	if ( !cell )
-		return;
-
-	stock::bytes_copy ( &handle, cell, 8 );
-	stock::bytes_copy ( &time, cell + 8, 4 );
-	stock::bytes_copy ( &start, cell + 16, 4 );
-
-	const char* clip = world::store_text ( in.data, handle );
 
 	item.animated = true;
-	item.clip = stock::name ( clip );
-	item.clip_time = start + time;
-	item.loop = cell [ 20 ] != 0;
+	item.clip = stock::name ( world::cells_text ( in, clip.clip ) );
+	item.clip_time = clip.start + clip.time;
+	item.loop = clip.loop;
 
 }
 
@@ -1116,41 +1114,37 @@ void play::drawing_sky_read ( world::world& in, graphics::mesh_light& out ) {
 
 			world::entity one = chunk.ids [ r ];
 			uint64_t key = world::scene_key ( in, one );
-			const uint8_t* cell = world::world_read ( in, one, in.types.sky_3d );
-			float values [ TYPES_SKY_3D_SIZE / 4 ] = { };
+			lathe::sky_3d sky;
 
-			if ( !cell || ( out.sky && key >= best ) )
+			if ( out.sky && key >= best )
 				continue;
 
-			stock::bytes_copy ( values, cell, TYPES_SKY_3D_SIZE );
+			world::cells_read ( in, one, in.types.sky_3d, sky );
 
-			float bright = stock::clamp ( values [ 12 ], 0.0f, 64.0f );
+			float bright = stock::clamp ( sky.intensity, 0.0f, 64.0f );
 
-			for ( int32_t i = 0; i < 3; i++ ) {
-
-				out.sky_top [ i ] = gpu::format_srgb_decode ( stock::max ( values [ i ], 0.0f ) ) * bright;
-				out.sky_horizon [ i ] = gpu::format_srgb_decode ( stock::max ( values [ 4 + i ], 0.0f ) ) * bright;
-				out.sky_ground [ i ] = gpu::format_srgb_decode ( stock::max ( values [ 8 + i ], 0.0f ) ) * bright;
-
-			}
-
-			world::store_handle handle;
-
-			stock::bytes_copy ( &handle, cell + 64, 8 );
-
-			const char* picture = world::store_text ( in.data, handle );
-
-			out.sun_size = stock::clamp ( values [ 13 ], 0.0f, 20.0f );
-			out.sky_light = stock::clamp ( values [ 14 ], 0.0f, 4.0f );
-			out.sky_turn = values [ 15 ] == values [ 15 ] ? values [ 15 ] : 0.0f;
+			drawing_sky_color ( sky.top, bright, out.sky_top );
+			drawing_sky_color ( sky.horizon, bright, out.sky_horizon );
+			drawing_sky_color ( sky.ground, bright, out.sky_ground );
+			out.sun_size = stock::clamp ( sky.sun_size, 0.0f, 20.0f );
+			out.sky_light = stock::clamp ( sky.light, 0.0f, 4.0f );
+			out.sky_turn = sky.turn == sky.turn ? sky.turn : 0.0f;
 			out.sky_intensity = bright;
-			out.sky_picture = stock::name ( picture );
+			out.sky_picture = stock::name ( world::cells_text ( in, sky.picture ) );
 			out.sky = true;
 			best = key;
 
 		}
 
 	}
+
+}
+
+void play::drawing_sky_color ( const lathe::vector4& shown, float bright, float* out ) {
+
+	out [ 0 ] = gpu::format_srgb_decode ( stock::max ( shown.x, 0.0f ) ) * bright;
+	out [ 1 ] = gpu::format_srgb_decode ( stock::max ( shown.y, 0.0f ) ) * bright;
+	out [ 2 ] = gpu::format_srgb_decode ( stock::max ( shown.z, 0.0f ) ) * bright;
 
 }
 

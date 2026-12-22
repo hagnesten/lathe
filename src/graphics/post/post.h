@@ -13,13 +13,30 @@
 #define POST_TONE_NEUTRAL 1
 #define POST_TONE_FILMIC 2
 #define POST_SETS_MOST 64
+#define POST_PICTURES 4
 #define POST_GLOW_MOST 64.0f
 #define POST_NEUTRAL_START 0.76f
 #define POST_NEUTRAL_FADE 0.15f
 
 namespace graphics {
 
+	extern const char* const post_shader_head;
+
 	extern const char* const post_shader_source;
+
+	struct exposure_settings {
+
+		bool automatic = false;
+		float least = -4.0f;
+		float most = 4.0f;
+		float low_share = 0.1f;
+		float high_share = 0.9f;
+		float brighten = 1.0f;
+		float darken = 3.0f;
+		float shadows = 0.0f;
+		float highlights = 0.0f;
+
+	};
 
 	struct post_settings {
 
@@ -31,13 +48,13 @@ namespace graphics {
 		float saturation = 1.0f;
 		float contrast = 1.0f;
 		float smoothing = 0.0f;
+		exposure_settings eye;
 
 	};
 
 	struct post_set {
 
-		uint32_t source = 0;
-		uint32_t glow = 0;
+		uint32_t pictures [ POST_PICTURES ] = { };
 		gpu::bind_set set;
 
 	};
@@ -51,6 +68,15 @@ namespace graphics {
 
 	};
 
+	struct post_light {
+
+		gpu::texture light;
+		gpu::texture glow;
+		gpu::texture eye;
+		gpu::texture around;
+
+	};
+
 	struct post_drawer {
 
 		gpu::device on;
@@ -59,15 +85,20 @@ namespace graphics {
 		gpu::shader up;
 		gpu::shader finish;
 		gpu::shader over;
+		gpu::shader meter;
+		gpu::shader settle;
+		gpu::shader spread;
 		gpu::bind_layout layouts [ 4 ];
 		gpu::pipeline down_pipeline;
 		gpu::pipeline up_pipeline;
 		gpu::pipeline finish_pipeline;
 		gpu::pipeline over_pipeline;
+		gpu::pipeline meter_pipeline;
+		gpu::pipeline settle_pipeline;
+		gpu::pipeline spread_pipeline;
 		gpu::sampler filter;
 		gpu::format light = gpu::format::RGBA16_FLOAT;
-		int32_t source_binding = 0;
-		int32_t glow_binding = 0;
+		int32_t bindings [ POST_PICTURES ] = { };
 		int32_t filter_binding = 0;
 		stock::list < post_set > sets;
 		int32_t passes = 0;
@@ -85,13 +116,13 @@ namespace graphics {
 
 	void post_chain_drop ( post_drawer& drawer, post_chain& chain );
 
-	gpu::bind_set post_set_for ( post_drawer& drawer, gpu::texture source, gpu::texture glow );
+	gpu::bind_set post_set_for ( post_drawer& drawer, const gpu::texture* pictures );
 
-	bool post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipeline pipeline, gpu::texture into, int32_t width, int32_t height, bool keep, gpu::texture source, gpu::texture glow, const float* knobs, const char* name );
+	bool post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipeline pipeline, gpu::texture into, int32_t width, int32_t height, bool keep, const gpu::texture* pictures, const float* knobs, const char* name );
 
-	bool post_bloom ( post_drawer& drawer, gpu::commands list, gpu::texture light, int32_t width, int32_t height, post_chain& chain, const post_settings& settings );
+	bool post_bloom ( post_drawer& drawer, gpu::commands list, gpu::texture light, gpu::texture eye, int32_t width, int32_t height, post_chain& chain, const post_settings& settings );
 
-	bool post_finish ( post_drawer& drawer, gpu::commands list, gpu::texture light, gpu::texture glow, gpu::texture picture, int32_t width, int32_t height, const post_settings& settings );
+	bool post_finish ( post_drawer& drawer, gpu::commands list, const post_light& from, gpu::texture picture, int32_t width, int32_t height, const post_settings& settings );
 
 	bool post_over ( post_drawer& drawer, gpu::commands list, gpu::texture handles, gpu::texture picture, int32_t width, int32_t height );
 

@@ -63,7 +63,7 @@ stock::vector2 tests::reflections_strength_summed ( float facing, float rough ) 
 
 void tests::reflections_strengths_match_a_plain_sum ( check& report ) {
 
-	const float facings [ 3 ] = { 0.25f, 0.6f, 1.0f };
+	const float facings [ 4 ] = { 0.1f, 0.25f, 0.6f, 1.0f };
 	const float roughs [ 3 ] = { 0.4f, 0.7f, 1.0f };
 	float worst = 0.0f;
 
@@ -82,8 +82,8 @@ void tests::reflections_strengths_match_a_plain_sum ( check& report ) {
 
 	stock::writer said;
 
-	said.add ( "how much a surface reflects, by angle and roughness, matches a sum over 160,000 directions within " ).real ( worst );
-	report.expect ( worst < 0.01f, said.get ( ) );
+	said.add ( "how much a surface reflects, by angle and roughness, matches a sum over 40,000 directions within " ).real ( worst );
+	report.expect ( worst < 0.005f, said.get ( ) );
 
 }
 
@@ -161,8 +161,8 @@ void tests::reflections_levels_match_a_plain_sum ( check& report ) {
 
 	stock::writer said;
 
-	said.add ( "a sky four times as bright above as an even one, spread by each roughness, matches a sum over 160,000 directions within " ).real ( worst );
-	report.expect ( worst < 0.2f, said.get ( ) );
+	said.add ( "a sky four times as bright above as an even one, spread by each roughness, matches a sum over 40,000 directions within " ).real ( worst );
+	report.expect ( worst < 0.15f, said.get ( ) );
 
 }
 
@@ -273,36 +273,64 @@ void tests::reflections_white_ball_vanishes_in_an_even_sky ( check& report ) {
 
 }
 
-void tests::reflections_match_on_the_graphics_card ( check& report ) {
+bool tests::reflections_draw_four ( gpu::device on, reflections_case& one, stock::list < uint8_t >* pixels, stock::text& why ) {
 
-	gpu_session session;
-	reflections_case one;
 	const float roughs [ 4 ] = { 0.05f, 0.2f, 0.45f, 0.9f };
-	stock::list < uint8_t > pixels [ 2 ];
-	stock::text why;
-	int32_t worst = 0;
-	int32_t apart = 0;
-
-	if ( !gpu_begin ( "reflections_match_on_the_graphics_card", report, session ) )
-		return;
-
-	gpu::device plain = reference_device_open ( report );
-	bool drawn = gpu::device_valid ( plain ) && reflections_sky_write ( report, one, true );
 
 	one.light.sky_picture = stock::name ( "sky.hdr" );
 
 	for ( int32_t i = 0; i < 3; i++ )
 		one.light.sun_color [ i ] = 0.5f;
 
-	for ( int32_t k = 0; drawn && k < 4; k++ ) {
+	for ( int32_t k = 0; k < 4; k++ ) {
 
 		one.rough = roughs [ k ];
 		one.metal = k % 2 == 0 ? 1.0f : 0.3f;
-		drawn = graphics::offscreen_draw ( plain, REFLECTIONS_TEST_SIZE, REFLECTIONS_TEST_SIZE, nullptr, reflections_fill, &one, pixels [ 0 ], why ) && graphics::offscreen_draw ( session.device, REFLECTIONS_TEST_SIZE, REFLECTIONS_TEST_SIZE, nullptr, reflections_fill, &one, pixels [ 1 ], why ) && pixels [ 0 ].count ( ) == pixels [ 1 ].count ( );
 
-		for ( int32_t i = 0; drawn && i < pixels [ 0 ].count ( ); i++ ) {
+		if ( !graphics::offscreen_draw ( on, REFLECTIONS_TEST_SIZE, REFLECTIONS_TEST_SIZE, nullptr, reflections_fill, &one, pixels [ k ], why ) || pixels [ k ].count ( ) != REFLECTIONS_TEST_SIZE * REFLECTIONS_TEST_SIZE * 4 )
+			return false;
 
-			int32_t off = stock::abs ( static_cast < int32_t > ( pixels [ 0 ] [ i ] ) - static_cast < int32_t > ( pixels [ 1 ] [ i ] ) );
+	}
+
+	return true;
+
+}
+
+void tests::reflections_match_on_the_graphics_card ( check& report ) {
+
+	gpu_session session;
+	reflections_case one;
+	stock::list < uint8_t > plain [ 4 ];
+	stock::list < uint8_t > pixels [ 4 ];
+	stock::text why;
+	int32_t worst = 0;
+	int32_t apart = 0;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	bool drawn = reflections_sky_write ( report, one, true ) && reflections_draw_four ( on, one, plain, why );
+
+	gpu::device_close ( on );
+
+	if ( !gpu_begin ( "reflections_match_on_the_graphics_card", report, session ) ) {
+
+		os::folder_remove_tree ( one.root );
+
+		return;
+
+	}
+
+	drawn = drawn && reflections_draw_four ( session.device, one, pixels, why );
+	gpu_end ( session );
+	os::folder_remove_tree ( one.root );
+
+	for ( int32_t k = 0; drawn && k < 4; k++ ) {
+
+		for ( int32_t i = 0; i < plain [ k ].count ( ); i++ ) {
+
+			int32_t off = stock::abs ( static_cast < int32_t > ( plain [ k ] [ i ] ) - static_cast < int32_t > ( pixels [ k ] [ i ] ) );
 
 			worst = stock::max ( worst, off );
 			apart += off > 2 ? 1 : 0;
@@ -310,10 +338,6 @@ void tests::reflections_match_on_the_graphics_card ( check& report ) {
 		}
 
 	}
-
-	gpu::device_close ( plain );
-	gpu_end ( session );
-	os::folder_remove_tree ( one.root );
 
 	stock::writer said;
 

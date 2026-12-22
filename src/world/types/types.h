@@ -31,9 +31,6 @@
 #define TYPES_COLLIDER_CAPSULE 2u
 #define TYPES_COLLIDER_CYLINDER 3u
 #define TYPES_COLLIDER_CONE 4u
-#define TYPES_POST_3D_SIZE 32
-#define TYPES_POST_TONE_FILMIC 2u
-#define TYPES_SKY_3D_SIZE 72
 #define TYPES_SOUND_3D_BUS 32
 #define TYPES_PARTICLES_OVER_LIFE 80
 #define TYPES_GRADIENT_KEYS 8
@@ -211,6 +208,7 @@ namespace world {
 		int32_t model_3d = TYPES_NONE;
 		int32_t animation_3d = TYPES_NONE;
 		int32_t post_3d = TYPES_NONE;
+		int32_t exposure_3d = TYPES_NONE;
 		int32_t sky_3d = TYPES_NONE;
 		int32_t sprite_3d = TYPES_NONE;
 		int32_t sound_3d = TYPES_NONE;

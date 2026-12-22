@@ -99,7 +99,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::handover_2d, handover_2d ),
 	ROWS_TYPE ( lathe::flat_3d, flat_3d ),
 	ROWS_TYPE ( lathe::depth_3d, depth_3d ),
-	ROWS_TYPE ( lathe::random_settings, random_settings, .role = type_role::RESOURCE )
+	ROWS_TYPE ( lathe::random_settings, random_settings, .role = type_role::RESOURCE ),
+	ROWS_TYPE ( lathe::exposure_3d, exposure_3d )
 
 };
 
@@ -110,8 +111,6 @@ static_assert ( TYPES_COLLIDER_2D_SIZE == sizeof ( lathe::collider_2d ), "the si
 static_assert ( TYPES_COLLISION_3D_SIZE == sizeof ( lathe::collision_3d ), "the size of collision_3d" );
 static_assert ( TYPES_COLLISION_2D_SIZE == sizeof ( lathe::collision_2d ), "the size of collision_2d" );
 static_assert ( TYPES_PHYSICS_SETTINGS_SIZE == sizeof ( lathe::physics_settings ), "the size of physics_settings" );
-static_assert ( TYPES_POST_3D_SIZE == sizeof ( lathe::post_3d ), "the size of post_3d" );
-static_assert ( TYPES_SKY_3D_SIZE == sizeof ( lathe::sky_3d ), "the size of sky_3d" );
 static_assert ( TYPES_GRADIENT_SIZE == sizeof ( lathe::gradient ), "the size of gradient" );
 static_assert ( TYPES_TILE_MAP_2D_SIZE == sizeof ( lathe::tile_map_2d ), "the size of tile_map_2d" );
 static_assert ( TYPES_ANIMATION_EVENT_2D_SIZE == sizeof ( lathe::animation_event_2d ), "the size of animation_event_2d" );
@@ -154,7 +153,6 @@ static_assert ( TYPES_COLLIDER_SPHERE == lathe::COLLIDER_SPHERE, "the value of C
 static_assert ( TYPES_COLLIDER_CAPSULE == lathe::COLLIDER_CAPSULE, "the value of COLLIDER_CAPSULE" );
 static_assert ( TYPES_COLLIDER_CYLINDER == lathe::COLLIDER_CYLINDER, "the value of COLLIDER_CYLINDER" );
 static_assert ( TYPES_COLLIDER_CONE == lathe::COLLIDER_CONE, "the value of COLLIDER_CONE" );
-static_assert ( TYPES_POST_TONE_FILMIC == lathe::POST_3D_FILMIC, "the value of POST_3D_FILMIC" );
 static_assert ( TYPES_PARTICLES_ALPHA == lathe::PARTICLES_3D_ALPHA, "the value of PARTICLES_3D_ALPHA" );
 static_assert ( TYPES_PARTICLES_ADD == lathe::PARTICLES_3D_ADD, "the value of PARTICLES_3D_ADD" );
 static_assert ( TYPES_LIGHT_2D_POINT == lathe::LIGHT_2D_POINT, "the value of LIGHT_2D_POINT" );

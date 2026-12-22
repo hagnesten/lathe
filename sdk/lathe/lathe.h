@@ -311,6 +311,21 @@ namespace lathe {
 
 	};
 
+	struct exposure_3d {
+
+		bool automatic = true;
+		bool spare [ 3 ] = { };
+		float least = -4.0f;
+		float most = 4.0f;
+		float low_share = 0.1f;
+		float high_share = 0.9f;
+		float brighten = 1.0f;
+		float darken = 3.0f;
+		float shadows = 0.0f;
+		float highlights = 0.0f;
+
+	};
+
 	struct tick {
 
 		double step = 0.0;

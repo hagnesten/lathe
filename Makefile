@@ -259,6 +259,7 @@ SOURCES = \
 	src/graphics/batches/batches.cpp \
 	src/graphics/canvas/canvas.cpp \
 	src/graphics/encoding/encoding.cpp \
+	src/graphics/exposure/exposure.cpp \
 	src/graphics/fans/fans.cpp \
 	src/graphics/glyphs/glyphs.cpp \
 	src/graphics/graph/graph.cpp \
@@ -777,6 +778,7 @@ SOURCES = \
 	src/tests/editing_tests/editing_tests.cpp \
 	src/tests/effects_tests/effects_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
+	src/tests/exposure_tests/exposure_tests.cpp \
 	src/tests/exr_tests/exr_tests.cpp \
 	src/tests/exr_tools/exr_tools.cpp \
 	src/tests/fbx_tests/fbx_tests.cpp \
@@ -1398,6 +1400,7 @@ HEADERS = \
 	src/graphics/batches/batches.h \
 	src/graphics/canvas/canvas.h \
 	src/graphics/encoding/encoding.h \
+	src/graphics/exposure/exposure.h \
 	src/graphics/fans/fans.h \
 	src/graphics/glyphs/glyphs.h \
 	src/graphics/graph/graph.h \
@@ -1937,6 +1940,7 @@ HEADERS = \
 	src/tests/editing_tests/editing_tests.h \
 	src/tests/effects_tests/effects_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
+	src/tests/exposure_tests/exposure_tests.h \
 	src/tests/exr_tests/exr_tests.h \
 	src/tests/exr_tools/exr_tools.h \
 	src/tests/fbx_tests/fbx_tests.h \

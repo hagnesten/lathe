@@ -628,6 +628,7 @@ void tests::solids_still_frames_make_no_memory ( check& report ) {
 	report.expect ( fine && kept.view.items.count ( ) == 100 && gathered == 0 && drawn == 0, said.get ( ) );
 
 }
+
 void tests::solids_tests ( suite& into ) {
 
 	into.add ( "solids_gather_only_what_changed", solids_gather_only_what_changed );

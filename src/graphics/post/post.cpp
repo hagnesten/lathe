@@ -1,12 +1,15 @@
 #include "graphics/post/post.h"
+#include "graphics/exposure/exposure.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/exponential/exponential.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
 
-constinit const char* const graphics::post_shader_source =
+constinit const char* const graphics::post_shader_head =
 	"struct post_to_pixel {\n"
 	"\tfloat4 position : position;\n"
 	"\tfloat2 uv;\n"
@@ -21,6 +24,8 @@ constinit const char* const graphics::post_shader_source =
 	"\n"
 	"[material] texture2d post_source;\n"
 	"[material] texture2d post_glow;\n"
+	"[material] texture2d post_eye;\n"
+	"[material] texture2d post_around;\n"
 	"[material] sampler post_filter;\n"
 	"\n"
 	"vertex post_to_pixel post_vertex ( uint corner : vertex_index ) {\n"
@@ -30,7 +35,9 @@ constinit const char* const graphics::post_shader_source =
 	"\tout.uv = float2 ( at.x, 1.0 - at.y );\n"
 	"\treturn out;\n"
 	"}\n"
-	"\n"
+	"\n";
+
+constinit const char* const graphics::post_shader_source =
 	"pixel float4 post_down ( post_to_pixel from ) {\n"
 	"\tfloat2 t = post_knobs.a.xy;\n"
 	"\tfloat3 sum = sample ( post_source, post_filter, from.uv + float2 ( -t.x, -t.y ) ).rgb;\n"
@@ -40,6 +47,8 @@ constinit const char* const graphics::post_shader_source =
 	"\tsum = sum * 0.25;\n"
 	"\tif ( post_knobs.a.w > 0.5 ) {\n"
 	"\t\tsum = sum * post_knobs.b.x;\n"
+	"\t\tif ( post_knobs.b.z > 0.5 )\n"
+	"\t\t\tsum = sum * exp2 ( load ( post_eye, int2 ( 0, 0 ), 0 ).r );\n"
 	"\t\tfloat bright = max ( max ( sum.r, sum.g ), sum.b );\n"
 	"\t\tfloat knee = post_knobs.a.z * 0.5 + 0.00001;\n"
 	"\t\tfloat soft = clamp ( bright - post_knobs.a.z + knee, 0.0, 2.0 * knee );\n"
@@ -145,7 +154,28 @@ constinit const char* const graphics::post_shader_source =
 	"\t\t\traw = sample ( post_source, post_filter, from.uv + across * blend ).rgb;\n"
 	"\t\t}\n"
 	"\t}\n"
-	"\tfloat3 c = raw * post_knobs.a.x;\n"
+	"\tfloat gain = post_knobs.a.x;\n"
+	"\tif ( post_knobs.d.w > 0.5 )\n"
+	"\t\tgain = gain * exp2 ( load ( post_eye, int2 ( 0, 0 ), 0 ).r );\n"
+	"\tif ( post_knobs.c.z + post_knobs.c.w > 0.0 ) {\n"
+	"\t\tfloat own = log2 ( max ( dot ( raw, float3 ( 0.2126, 0.7152, 0.0722 ) ), 0.0009765625 ) );\n"
+	"\t\tint2 wide = int2 ( size ( post_around ) );\n"
+	"\t\tfloat2 at = from.uv * float2 ( wide ) - float2 ( 0.5 );\n"
+	"\t\tfloat2 first = floor ( at );\n"
+	"\t\tfloat2 part = at - first;\n"
+	"\t\tfloat around = own * 0.001;\n"
+	"\t\tfloat total = 0.001;\n"
+	"\t\tfor ( int i = 0; i < 4; i++ ) {\n"
+	"\t\t\tint2 step_to = int2 ( i % 2, i / 2 );\n"
+	"\t\t\tfloat near = load ( post_around, clamp ( int2 ( first ) + step_to, int2 ( 0 ), wide - int2 ( 1 ) ), 0 ).r;\n"
+	"\t\t\tfloat share = ( step_to.x == 1 ? part.x : 1.0 - part.x ) * ( step_to.y == 1 ? part.y : 1.0 - part.y ) * exp ( ( near - own ) * ( own - near ) * 0.4 );\n"
+	"\t\t\taround += near * share;\n"
+	"\t\t\ttotal += share;\n"
+	"\t\t}\n"
+	"\t\tfloat stops = around / total + log2 ( gain / 0.18 );\n"
+	"\t\tgain = gain * exp2 ( clamp ( -stops, 0.0, 4.0 ) * post_knobs.c.z - clamp ( stops, 0.0, 4.0 ) * post_knobs.c.w );\n"
+	"\t}\n"
+	"\tfloat3 c = raw * gain;\n"
 	"\tif ( post_knobs.a.y > 0 )\n"
 	"\t\tc += sample ( post_glow, post_filter, from.uv ).rgb * post_knobs.a.y;\n"
 	"\tif ( post_knobs.a.z > 1.5 ) {\n"
@@ -191,9 +221,16 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	shade::result up_code;
 	shade::result finish_code;
 	shade::result over_code;
+	shade::result meter_code;
+	shade::result settle_code;
+	shade::result spread_code;
+	stock::text source = stock::text ( stock::writer ( ).add ( post_shader_head ).add ( post_shader_source ).add ( exposure_shader_source ).get ( ) );
+	const char* names [ 8 ] = { "post_vertex", "post_down", "post_up", "post_finish", "post_over", "exposure_meter", "exposure_settle", "exposure_spread" };
+	shade::result* codes [ 8 ] = { &vertex_code, &down_code, &up_code, &finish_code, &over_code, &meter_code, &settle_code, &spread_code };
 
-	if ( !shaders_compile ( post_shader_source, "post_vertex", vertex_code, drawer.problem ) || !shaders_compile ( post_shader_source, "post_down", down_code, drawer.problem ) || !shaders_compile ( post_shader_source, "post_up", up_code, drawer.problem ) || !shaders_compile ( post_shader_source, "post_finish", finish_code, drawer.problem ) || !shaders_compile ( post_shader_source, "post_over", over_code, drawer.problem ) )
-		return false;
+	for ( int32_t i = 0; i < 8; i++ )
+		if ( !shaders_compile ( source.get ( ), names [ i ], *codes [ i ], drawer.problem ) )
+			return false;
 
 	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &finish_code.reflect };
 	gpu::sampler_desc filter;
@@ -203,8 +240,13 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	drawer.up = shaders_make ( on, up_code );
 	drawer.finish = shaders_make ( on, finish_code );
 	drawer.over = shaders_make ( on, over_code );
-	drawer.source_binding = shaders_binding ( finish_code.reflect, "post_source" );
-	drawer.glow_binding = shaders_binding ( finish_code.reflect, "post_glow" );
+	drawer.meter = shaders_make ( on, meter_code );
+	drawer.settle = shaders_make ( on, settle_code );
+	drawer.spread = shaders_make ( on, spread_code );
+	drawer.bindings [ 0 ] = shaders_binding ( finish_code.reflect, "post_source" );
+	drawer.bindings [ 1 ] = shaders_binding ( finish_code.reflect, "post_glow" );
+	drawer.bindings [ 2 ] = shaders_binding ( finish_code.reflect, "post_eye" );
+	drawer.bindings [ 3 ] = shaders_binding ( finish_code.reflect, "post_around" );
 	drawer.filter_binding = shaders_binding ( finish_code.reflect, "post_filter" );
 	filter.larger = gpu::filter::LINEAR;
 	filter.smaller = gpu::filter::LINEAR;
@@ -214,7 +256,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	filter.name = "post";
 	drawer.filter = gpu::sampler_make ( on, filter );
 
-	if ( !shaders_layouts ( on, stages, 2, drawer.layouts ) || !drawer.vertex.value || !drawer.down.value || !drawer.up.value || !drawer.finish.value || !drawer.over.value || !drawer.filter.value ) {
+	if ( !shaders_layouts ( on, stages, 2, drawer.layouts ) || !drawer.vertex.value || !drawer.down.value || !drawer.up.value || !drawer.finish.value || !drawer.over.value || !drawer.meter.value || !drawer.settle.value || !drawer.spread.value || !drawer.filter.value ) {
 
 		drawer.problem = stock::text ( "the post shaders, layouts or sampler could not be made" );
 
@@ -226,8 +268,11 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	drawer.up_pipeline = post_pipeline ( drawer, drawer.up, light, gpu::blend_add ( ), "bloom up" );
 	drawer.finish_pipeline = post_pipeline ( drawer, drawer.finish, picture, gpu::blend_desc ( ), "post finish" );
 	drawer.over_pipeline = post_pipeline ( drawer, drawer.over, picture, gpu::blend_alpha ( ), "post over" );
+	drawer.meter_pipeline = post_pipeline ( drawer, drawer.meter, gpu::format::R32_FLOAT, gpu::blend_desc ( ), "exposure meter" );
+	drawer.settle_pipeline = post_pipeline ( drawer, drawer.settle, gpu::format::R32_FLOAT, gpu::blend_desc ( ), "exposure settle" );
+	drawer.spread_pipeline = post_pipeline ( drawer, drawer.spread, gpu::format::R32_FLOAT, gpu::blend_desc ( ), "exposure spread" );
 
-	if ( !drawer.down_pipeline.value || !drawer.up_pipeline.value || !drawer.finish_pipeline.value || !drawer.over_pipeline.value ) {
+	if ( !drawer.down_pipeline.value || !drawer.up_pipeline.value || !drawer.finish_pipeline.value || !drawer.over_pipeline.value || !drawer.meter_pipeline.value || !drawer.settle_pipeline.value || !drawer.spread_pipeline.value ) {
 
 		drawer.problem = stock::text ( "the post pipelines could not be made" );
 
@@ -271,11 +316,17 @@ void graphics::post_end ( post_drawer& drawer ) {
 	gpu::pipeline_destroy ( drawer.on, drawer.up_pipeline );
 	gpu::pipeline_destroy ( drawer.on, drawer.finish_pipeline );
 	gpu::pipeline_destroy ( drawer.on, drawer.over_pipeline );
+	gpu::pipeline_destroy ( drawer.on, drawer.meter_pipeline );
+	gpu::pipeline_destroy ( drawer.on, drawer.settle_pipeline );
+	gpu::pipeline_destroy ( drawer.on, drawer.spread_pipeline );
 	gpu::shader_destroy ( drawer.on, drawer.vertex );
 	gpu::shader_destroy ( drawer.on, drawer.down );
 	gpu::shader_destroy ( drawer.on, drawer.up );
 	gpu::shader_destroy ( drawer.on, drawer.finish );
 	gpu::shader_destroy ( drawer.on, drawer.over );
+	gpu::shader_destroy ( drawer.on, drawer.meter );
+	gpu::shader_destroy ( drawer.on, drawer.settle );
+	gpu::shader_destroy ( drawer.on, drawer.spread );
 
 	for ( int32_t i = 0; i < 4; i++ )
 		gpu::bind_layout_destroy ( drawer.on, drawer.layouts [ i ] );
@@ -339,10 +390,15 @@ void graphics::post_chain_drop ( post_drawer& drawer, post_chain& chain ) {
 
 }
 
-gpu::bind_set graphics::post_set_for ( post_drawer& drawer, gpu::texture source, gpu::texture glow ) {
+gpu::bind_set graphics::post_set_for ( post_drawer& drawer, const gpu::texture* pictures ) {
+
+	uint32_t wanted [ POST_PICTURES ] = { };
+
+	for ( int32_t i = 0; i < POST_PICTURES; i++ )
+		wanted [ i ] = pictures [ i ].value ? pictures [ i ].value : pictures [ 0 ].value;
 
 	for ( const post_set& one : drawer.sets )
-		if ( one.source == source.value && one.glow == glow.value )
+		if ( stock::bytes_equal ( one.pictures, wanted, sizeof ( wanted ) ) )
 			return one.set;
 
 	if ( drawer.sets.count ( ) >= POST_SETS_MOST ) {
@@ -354,18 +410,20 @@ gpu::bind_set graphics::post_set_for ( post_drawer& drawer, gpu::texture source,
 
 	}
 
-	gpu::bind_item items [ 3 ];
+	gpu::bind_item items [ POST_PICTURES + 1 ];
 	post_set made;
 
-	items [ 0 ].slot = drawer.source_binding;
-	items [ 0 ].picture = gpu::texture_view ( drawer.on, source );
-	items [ 1 ].slot = drawer.glow_binding;
-	items [ 1 ].picture = gpu::texture_view ( drawer.on, glow );
-	items [ 2 ].slot = drawer.filter_binding;
-	items [ 2 ].filter = drawer.filter;
-	made.source = source.value;
-	made.glow = glow.value;
-	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 2 ], items, 3 );
+	for ( int32_t i = 0; i < POST_PICTURES; i++ ) {
+
+		items [ i ].slot = drawer.bindings [ i ];
+		items [ i ].picture = gpu::texture_view ( drawer.on, gpu::texture { wanted [ i ] } );
+		made.pictures [ i ] = wanted [ i ];
+
+	}
+
+	items [ POST_PICTURES ].slot = drawer.filter_binding;
+	items [ POST_PICTURES ].filter = drawer.filter;
+	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 2 ], items, POST_PICTURES + 1 );
 
 	if ( made.set.value )
 		drawer.sets.push ( made );
@@ -374,9 +432,9 @@ gpu::bind_set graphics::post_set_for ( post_drawer& drawer, gpu::texture source,
 
 }
 
-bool graphics::post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipeline pipeline, gpu::texture into, int32_t width, int32_t height, bool keep, gpu::texture source, gpu::texture glow, const float* knobs, const char* name ) {
+bool graphics::post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipeline pipeline, gpu::texture into, int32_t width, int32_t height, bool keep, const gpu::texture* pictures, const float* knobs, const char* name ) {
 
-	gpu::bind_set set = post_set_for ( drawer, source, glow );
+	gpu::bind_set set = post_set_for ( drawer, pictures );
 	gpu::pass_desc pass;
 
 	if ( !set.value )
@@ -404,7 +462,7 @@ bool graphics::post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipelin
 
 }
 
-bool graphics::post_bloom ( post_drawer& drawer, gpu::commands list, gpu::texture light, int32_t width, int32_t height, post_chain& chain, const post_settings& settings ) {
+bool graphics::post_bloom ( post_drawer& drawer, gpu::commands list, gpu::texture light, gpu::texture eye, int32_t width, int32_t height, post_chain& chain, const post_settings& settings ) {
 
 	tools::mark_scope marked ( "bloom", tools::mark_group::PASS );
 
@@ -419,8 +477,10 @@ bool graphics::post_bloom ( post_drawer& drawer, gpu::commands list, gpu::textur
 	knobs [ 3 ] = 1.0f;
 	knobs [ 4 ] = stock::exp2 ( settings.exposure );
 	knobs [ 5 ] = POST_GLOW_MOST;
+	knobs [ 6 ] = eye.value ? 1.0f : 0.0f;
 
-	bool fine = post_pass ( drawer, list, drawer.down_pipeline, chain.levels [ 0 ], chain.widths [ 0 ], chain.heights [ 0 ], false, light, light, knobs, "bloom down" );
+	const gpu::texture first [ POST_PICTURES ] = { light, { }, eye, { } };
+	bool fine = post_pass ( drawer, list, drawer.down_pipeline, chain.levels [ 0 ], chain.widths [ 0 ], chain.heights [ 0 ], false, first, knobs, "bloom down" );
 
 	knobs [ 3 ] = 0.0f;
 
@@ -428,7 +488,10 @@ bool graphics::post_bloom ( post_drawer& drawer, gpu::commands list, gpu::textur
 
 		knobs [ 0 ] = 1.0f / static_cast < float > ( chain.widths [ i - 1 ] );
 		knobs [ 1 ] = 1.0f / static_cast < float > ( chain.heights [ i - 1 ] );
-		fine = post_pass ( drawer, list, drawer.down_pipeline, chain.levels [ i ], chain.widths [ i ], chain.heights [ i ], false, chain.levels [ i - 1 ], chain.levels [ i - 1 ], knobs, "bloom down" );
+
+		const gpu::texture finer [ POST_PICTURES ] = { chain.levels [ i - 1 ] };
+
+		fine = post_pass ( drawer, list, drawer.down_pipeline, chain.levels [ i ], chain.widths [ i ], chain.heights [ i ], false, finer, knobs, "bloom down" );
 
 	}
 
@@ -437,7 +500,10 @@ bool graphics::post_bloom ( post_drawer& drawer, gpu::commands list, gpu::textur
 		knobs [ 0 ] = 1.0f / static_cast < float > ( chain.widths [ i ] );
 		knobs [ 1 ] = 1.0f / static_cast < float > ( chain.heights [ i ] );
 		knobs [ 2 ] = 1.0f;
-		fine = post_pass ( drawer, list, drawer.up_pipeline, chain.levels [ i - 1 ], chain.widths [ i - 1 ], chain.heights [ i - 1 ], true, chain.levels [ i ], chain.levels [ i ], knobs, "bloom up" );
+
+		const gpu::texture coarser [ POST_PICTURES ] = { chain.levels [ i ] };
+
+		fine = post_pass ( drawer, list, drawer.up_pipeline, chain.levels [ i - 1 ], chain.widths [ i - 1 ], chain.heights [ i - 1 ], true, coarser, knobs, "bloom up" );
 
 	}
 
@@ -459,11 +525,13 @@ void graphics::post_finish_knobs ( const post_settings& settings, float* out ) {
 	out [ 6 ] = settings.saturation != 1.0f || settings.contrast != 1.0f || settings.vignette != 0.0f ? 1.0f : 0.0f;
 	out [ 8 ] = POST_NEUTRAL_START;
 	out [ 9 ] = POST_NEUTRAL_FADE;
+	out [ 10 ] = stock::clamp ( settings.eye.shadows, 0.0f, 1.0f );
+	out [ 11 ] = stock::clamp ( settings.eye.highlights, 0.0f, 1.0f );
 	out [ 14 ] = stock::clamp ( settings.smoothing, 0.0f, 1.0f );
 
 }
 
-bool graphics::post_finish ( post_drawer& drawer, gpu::commands list, gpu::texture light, gpu::texture glow, gpu::texture picture, int32_t width, int32_t height, const post_settings& settings ) {
+bool graphics::post_finish ( post_drawer& drawer, gpu::commands list, const post_light& from, gpu::texture picture, int32_t width, int32_t height, const post_settings& settings ) {
 
 	tools::mark_scope marked ( "post finish", tools::mark_group::PASS );
 	float knobs [ 16 ] = { };
@@ -472,22 +540,20 @@ bool graphics::post_finish ( post_drawer& drawer, gpu::commands list, gpu::textu
 	knobs [ 12 ] = 1.0f / static_cast < float > ( stock::max ( width, 1 ) );
 	knobs [ 13 ] = 1.0f / static_cast < float > ( stock::max ( height, 1 ) );
 
-	if ( !glow.value ) {
+	knobs [ 15 ] = from.eye.value ? 1.0f : 0.0f;
 
-		glow = light;
-		knobs [ 1 ] = 0.0f;
+	const gpu::texture pictures [ POST_PICTURES ] = { from.light, from.glow, from.eye, from.around };
 
-	}
-
-	return post_pass ( drawer, list, drawer.finish_pipeline, picture, width, height, false, light, glow, knobs, "post finish" );
+	return post_pass ( drawer, list, drawer.finish_pipeline, picture, width, height, false, pictures, knobs, "post finish" );
 
 }
 
 bool graphics::post_over ( post_drawer& drawer, gpu::commands list, gpu::texture handles, gpu::texture picture, int32_t width, int32_t height ) {
 
+	const gpu::texture pictures [ POST_PICTURES ] = { handles };
 	float knobs [ 16 ] = { };
 
-	return post_pass ( drawer, list, drawer.over_pipeline, picture, width, height, true, handles, handles, knobs, "post over" );
+	return post_pass ( drawer, list, drawer.over_pipeline, picture, width, height, true, pictures, knobs, "post over" );
 
 }
 
@@ -539,6 +605,6 @@ void graphics::post_tone ( int32_t tone, const float* in, float* out ) {
 
 bool graphics::post_plain ( const post_settings& settings ) {
 
-	return settings.exposure == 0.0f && settings.tone == POST_TONE_NONE && !( settings.bloom > 0.0f ) && settings.vignette == 0.0f && settings.saturation == 1.0f && settings.contrast == 1.0f;
+	return settings.exposure == 0.0f && settings.tone == POST_TONE_NONE && !( settings.bloom > 0.0f ) && settings.vignette == 0.0f && settings.saturation == 1.0f && settings.contrast == 1.0f && !settings.eye.automatic && settings.eye.shadows == 0.0f && settings.eye.highlights == 0.0f;
 
 }

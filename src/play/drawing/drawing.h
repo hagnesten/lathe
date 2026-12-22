@@ -27,6 +27,7 @@ namespace play {
 		float background [ 4 ] = { 0.09f, 0.1f, 0.12f, 1.0f };
 		graphics::post_settings post;
 		float flat = 0.0f;
+		uint64_t camera = 0;
 
 	};
 
@@ -137,11 +138,15 @@ namespace play {
 
 	void drawing_points ( const drawing_frame& frame, const stock::list < double >& world_points, stock::list < float >& out );
 
-	void drawing_post_read ( const uint8_t* cell, graphics::post_settings& out );
+	void drawing_post_read ( const lathe::post_3d& from, graphics::post_settings& out );
+
+	void drawing_exposure_read ( const lathe::exposure_3d& from, graphics::exposure_settings& out );
 
 	void drawing_sky_read ( world::world& in, graphics::mesh_light& out );
 
 	void drawing_light ( world::world& in, const stock::vector3d& origin, graphics::mesh_light& out );
+
+	void drawing_sky_color ( const lathe::vector4& shown, float bright, float* out );
 
 	void drawing_lamps_choose ( stock::list < drawing_lamp_found >& lamps, graphics::mesh_light& out );
 

@@ -5,7 +5,7 @@
 #include "gpu/device/device.h"
 
 #define REFLECTIONS_TEST_SIZE 96
-#define REFLECTIONS_TEST_STEPS 400
+#define REFLECTIONS_TEST_STEPS 200
 
 namespace tests {
 
@@ -31,6 +31,8 @@ namespace tests {
 	bool reflections_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	void reflections_white_ball_vanishes_in_an_even_sky ( check& report );
+
+	bool reflections_draw_four ( gpu::device on, reflections_case& one, stock::list < uint8_t >* pixels, stock::text& why );
 
 	void reflections_match_on_the_graphics_card ( check& report );
 

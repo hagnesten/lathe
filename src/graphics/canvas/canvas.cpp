@@ -848,14 +848,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, static_cast < float > ( target.height ), light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.lines.data ( ), request.view.lines.count ( ) );
 		gpu::pass_end ( list );
 
-		bool glowing = request.view.post.bloom > 0.0f;
-
-		if ( fine && glowing )
-			fine = post_bloom ( paint.post, list, target.light, target.width, target.height, target.chain, request.view.post );
-		else if ( !glowing && target.chain.count > 0 )
-			post_chain_drop ( paint.post, target.chain );
-
-		fine = fine && post_finish ( paint.post, list, target.light, glowing ? target.chain.levels [ 0 ] : gpu::texture ( ), target.color, target.width, target.height, request.view.post );
+		fine = fine && canvas_scene_finish ( paint, list, request.view, target );
 
 		if ( !fine || ( request.view.over_items.empty ( ) && request.view.over_lines.empty ( ) ) )
 			continue;
@@ -881,6 +874,80 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	}
 
 	return fine;
+
+}
+
+bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target ) {
+
+	post_light from;
+
+	from.light = target.light;
+
+	if ( view.post.eye.automatic ) {
+
+		exposure_eye* eye = canvas_eye ( paint, view.camera );
+
+		if ( !eye || !exposure_measure ( paint.post, list, target.light, *eye, view.time, view.post.eye ) )
+			return false;
+
+		from.eye = eye->values [ eye->now ];
+
+	}
+
+	if ( view.post.eye.shadows > 0.0f || view.post.eye.highlights > 0.0f ) {
+
+		if ( !exposure_spread ( paint.post, list, target.light, target.width, target.height, target.around ) )
+			return false;
+
+		from.around = target.around.pictures [ 0 ];
+
+	} else if ( target.around.width > 0 ) {
+
+		exposure_around_drop ( paint.post, target.around );
+
+	}
+
+	if ( view.post.bloom > 0.0f ) {
+
+		if ( !post_bloom ( paint.post, list, target.light, from.eye, target.width, target.height, target.chain, view.post ) )
+			return false;
+
+		from.glow = target.chain.levels [ 0 ];
+
+	} else if ( target.chain.count > 0 ) {
+
+		post_chain_drop ( paint.post, target.chain );
+
+	}
+
+	return post_finish ( paint.post, list, from, target.color, target.width, target.height, view.post );
+
+}
+
+graphics::exposure_eye* graphics::canvas_eye ( canvas& paint, uint64_t camera ) {
+
+	for ( exposure_eye& one : paint.eyes ) {
+
+		if ( one.camera == camera ) {
+
+			one.used = paint.frame;
+
+			return &one;
+
+		}
+
+	}
+
+	exposure_eye made;
+
+	if ( !exposure_eye_make ( paint.post, made ) )
+		return nullptr;
+
+	made.camera = camera;
+	made.used = paint.frame;
+	paint.eyes.push ( made );
+
+	return &paint.eyes.back ( );
 
 }
 
@@ -1181,7 +1248,18 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 		gpu::texture_destroy ( paint.on, one.light );
 		gpu::texture_destroy ( paint.on, one.depth );
 		post_chain_drop ( paint.post, one.chain );
+		exposure_around_drop ( paint.post, one.around );
 		paint.targets.remove ( i );
+
+	}
+
+	for ( int32_t i = paint.eyes.count ( ) - 1; i >= 0; i-- ) {
+
+		if ( !everything && paint.frame - paint.eyes [ i ].used < CANVAS_TARGET_IDLE )
+			continue;
+
+		exposure_eye_drop ( paint.post, paint.eyes [ i ] );
+		paint.eyes.remove ( i );
 
 	}
 

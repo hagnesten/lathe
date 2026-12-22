@@ -93,6 +93,22 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::exposure_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::exposure_3d, automatic, .tip = "Whether the camera sets its own exposure from what it sees" ),
+		ROWS_FIELD ( lathe::exposure_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::exposure_3d, least, .least = -16.0, .most = 16.0, .tip = "The fewest stops of light it may add", .shown_for = 1u << 1 ),
+		ROWS_FIELD ( lathe::exposure_3d, most, .least = -16.0, .most = 16.0, .tip = "The most stops of light it may add", .shown_for = 1u << 1 ),
+		ROWS_FIELD ( lathe::exposure_3d, low_share, .least = 0.0, .most = 1.0, .tip = "The share of the darkest pixels it ignores", .shown_for = 1u << 1 ),
+		ROWS_FIELD ( lathe::exposure_3d, high_share, .least = 0.0, .most = 1.0, .tip = "Pixels brighter than this share of the picture are ignored", .shown_for = 1u << 1 ),
+		ROWS_FIELD ( lathe::exposure_3d, brighten, .tip = "How fast the view opens up in the dark: at 1 it covers 63% of the way in a second", .shown_for = 1u << 1 ),
+		ROWS_FIELD ( lathe::exposure_3d, darken, .tip = "How fast the view closes in the light: at 1 it covers 63% of the way in a second", .shown_for = 1u << 1 ),
+		ROWS_FIELD ( lathe::exposure_3d, shadows, .least = 0.0, .most = 1.0, .tip = "How much dark areas are lifted on their own" ),
+		ROWS_FIELD ( lathe::exposure_3d, highlights, .least = 0.0, .most = 1.0, .tip = "How much bright areas are held back on their own" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::sky_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::sky_3d, top, .color = true, .tip = "The color straight up" ),

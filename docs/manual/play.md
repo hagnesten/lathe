@@ -204,9 +204,11 @@ Add a `sky_3d` to any entity to put a sky behind the scene in place of the camer
 | `turn` | 0 | degrees the picture turns about the up axis |
 | `picture` | empty | a panorama in the game's folder to use in place of the three colors: Radiance `.hdr` (Lathe's own reader, `src/image/hdr`, with its run-length lines) or OpenEXR `.exr` for real light levels, or PNG, JPEG, TGA or BMP |
 
-A picture is an equirectangular panorama, twice as wide as it is high, its middle column looking down -Z and its top row straight up. When it is read, it is cut down to at most 4096 wide, sent to the graphics card in half floats with a full chain of smaller copies, and boiled down to nine spherical-harmonic colors that hold how much light reaches a surface from each way it can face. Surfaces then take their sky light from those colors, so a bright sun in the picture lights the side facing it, and reflections look the picture up along the reflected direction, in a smaller copy the rougher the surface. With a picture the sun disc is not drawn; the picture has its own. Without a picture:
+A picture is an equirectangular panorama, twice as wide as it is high, its middle column looking down -Z and its top row straight up. When it is read, it is cut down to at most 4096 wide, sent to the graphics card in half floats with a full chain of smaller copies, and boiled down to nine spherical-harmonic colors that hold how much light reaches a surface from each way it can face. Surfaces then take their sky light from those colors, so a bright sun in the picture lights the side facing it. For reflections Lathe makes five more copies when it reads the picture, each blurred the way a surface of one roughness scatters light, from 0.25 to 1 (the GGX distribution most material files are made for). A smooth surface mirrors the picture itself, and rougher ones blend between those copies. With a picture the sun disc is not drawn; the picture has its own. Without a picture:
 
-The sky is drawn first in each 3D view, from each pixel's direction: from the horizon up toward `top` and down toward `ground` by the square root of how far it points up or down, so the horizon band stays narrow. The same sky then lights everything: surfaces take its color from the directions they face, from `top` for a floor to `horizon` for a wall, times `light`, and reflections show it sharply on smooth surfaces and as its average on rough ones, so polished metal mirrors the sky. Without a `sky_3d` a soft gray sky lights the scene as before. Both the scene view and the Game view show the sky.
+The sky is drawn first in each 3D view, from each pixel's direction: from the horizon up toward `top` and down toward `ground` by the square root of how far it points up or down, so the horizon band stays narrow. The same sky then lights everything: surfaces take its color from the directions they face, from `top` for a floor to `horizon` for a wall, times `light`, and reflections show it spread by the same distribution, sharp on smooth surfaces and wide on rough ones, so polished metal mirrors the sky.
+
+How strongly a surface reflects, by angle and roughness, comes from a table worked out once, and light that bounces more than once inside a rough surface is kept rather than lost: a white ball in an even sky of the same brightness cannot be told from the sky behind it, metal or not. Without a `sky_3d` a soft gray sky lights the scene as before. Both the scene view and the Game view show the sky.
 
 ### Colors and light
 
@@ -234,6 +236,23 @@ Every 3D view is lit into a half-float picture first, so light brighter than whi
 Bloom halves the picture six times, adding the light of each level together on the way back up with a tent filter, so a small bright spot spreads into a wide, soft glow; the first step takes only what is above the threshold and clamps very bright single pixels so they do not flicker. The curves are computed the same way on the graphics card and on the processor (`graphics::post_tone`). Editor handles are drawn after the finishing pass, so the gizmos keep their colors whatever the camera does. The scene view in the editor shows the scene without the camera's effects; the Game view shows them.
 
 Smoothing is the finishing pass's own edge filter, read from the lit picture before the curve. Where the brightness of a pixel and its four neighbors differs by more than a small share, it works out whether the edge runs across or along, walks along it up to about twenty pixels each way to find where the step ends, and samples between the pixel and its neighbor by how far the pixel sits from the nearer end, so a long, nearly flat edge turns into an even ramp instead of stairs. Flat areas are left exactly as they were. It costs one pass that already runs, works the same on every graphics card, and also smooths the scene view.
+
+### Exposure
+
+An eye or a camera opens up in the dark and closes in bright light. Add an `exposure_3d` to the camera's entity and the 3D view does the same:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `automatic` | on | sets the exposure from the picture, so its average light shows as middle gray (18% of white) |
+| `least`, `most` | -4, 4 | how many stops it may darken and brighten |
+| `low_share`, `high_share` | 0.1, 0.9 | the part of the picture that counts, sorted from dark to bright; the darkest and brightest tenth are left out, so a lamp or a black corner does not swing the view |
+| `brighten`, `darken` | 1, 3 | how fast the view opens up in the dark and closes in the light, a second; at 1 it covers 63% of the way in a second, and it slows down as it arrives |
+| `shadows` | 0 | how much large dark areas are lifted toward middle gray, 0 to 1 |
+| `highlights` | 0 | how much large bright areas are held back toward middle gray, 0 to 1 |
+
+`exposure` in `post_3d` is added on top, so use it to make a scene darker or lighter than middle gray. The view settles at once when a game starts, when another camera takes over and in the editor while the game is not running, and it holds still while the game is paused.
+
+`shadows` and `highlights` work without `automatic` too. They look at the light around each pixel rather than the pixel itself, so a window and the dark room around it both show their detail without going flat, and they follow edges, so no glow appears around the window. Each moves an area by at most four stops.
 
 Point and spot lights add to the sun. Each fades smoothly with distance, as 1 / (1 + 8 d²) for d the share of its range, times a window that reaches exactly zero at the range, so a light never pops at its edge; a spot light also fades from `inner` to `cone`. Up to 64 lights shine at once: the ones whose ranges come nearest the camera, the stable id breaking ties. The lights go to the pixel shader in a storage buffer of 64 bytes each, beside the camera's push constants. The Entity menu's 3D object makes a point light (warm, 8 m, over the middle) and a spot light (white, 12 m, a 50 degree cone aimed down at the middle), and the scene view marks them, showing a point light's range as three rings and a spot light's cone when it is selected.
 
