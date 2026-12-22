@@ -1,6 +1,7 @@
 #include "workshop/views/body/body.h"
 #include "workshop/calling/calling.h"
 #include "workshop/views/faces/faces.h"
+#include "workshop/views/fits/fits.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/field/field.h"
@@ -23,6 +24,8 @@ void workshop::views_body ( shell& made, uint64_t id, const animation::shelf_mod
 
 		if ( face )
 			views_faces_sources ( made, id, model, *face, wanted );
+		else if ( model.body.borrowed.find ( made.animation.fit ) >= 0 )
+			views_fits ( made, id, model, wanted );
 		else
 			views_body_joints ( made, id, model, wanted );
 
@@ -155,6 +158,15 @@ void workshop::views_body_borrowed ( shell& made, uint64_t id, const animation::
 
 		const animation::shelf_face* face = animation::shelf_face_find ( model, path.get ( ) );
 		bool shown = face && made.animation.face.path == path;
+		bool fitted = made.animation.fit == path;
+		int32_t fit = ui.nodes.count ( );
+
+		if ( model.body.parts [ ANATOMY_HIPS ] >= 0 && gui::button ( ui, "Fit" ) )
+			wanted = action_line ( "body_fit_edit" ).text ( "path", fitted ? stock::text ( ) : path ).take ( );
+
+		if ( fitted && fit < ui.nodes.count ( ) )
+			ui.nodes [ fit ].fill = gui::tone::ACCENT_SOFT;
+
 		int32_t button = ui.nodes.count ( );
 
 		if ( face && gui::button ( ui, "Face" ) )
@@ -168,17 +180,18 @@ void workshop::views_body_borrowed ( shell& made, uint64_t id, const animation::
 
 		gui::end ( ui );
 
-		if ( !shown )
+		if ( !shown && !fitted )
 			continue;
 
-		int32_t pairs = gui::row ( ui, "face pairs", made.look.space_small, 0.0f, b );
-		int32_t how = gui::label ( ui, face->own ? "Face set by hand" : "Face paired by names", gui::tone::TEXT_DIM );
+		bool own = shown ? face->own : animation::fits_find ( model.body.fits, path.get ( ) ) >= 0;
+		int32_t state = gui::row ( ui, "body borrow state", made.look.space_small, 0.0f, b );
+		int32_t how = gui::label ( ui, shown ? ( own ? "Face set by hand" : "Face paired by names" ) : ( own ? "Fit set by hand" : "Fitted by size" ), gui::tone::TEXT_DIM );
 
-		gui::align ( ui, pairs, gui::node_align::CENTER );
+		gui::align ( ui, state, gui::node_align::CENTER );
 		gui::grow ( ui, how, 1.0f );
 
-		if ( face->own && gui::button ( ui, "Pair by names" ) )
-			wanted = action_line ( "face_map_reset" ).entity ( "id", id ).text ( "path", path ).take ( );
+		if ( own && gui::button ( ui, shown ? "Pair by names" : "Reset fit" ) )
+			wanted = action_line ( shown ? "face_map_reset" : "body_fit_reset" ).entity ( "id", id ).text ( "path", path ).take ( );
 
 		gui::end ( ui );
 

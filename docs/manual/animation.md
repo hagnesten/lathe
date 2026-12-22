@@ -471,6 +471,36 @@ The figures here and in the pictures below have the skeleton and the clips of th
 
 In the Animation view, **Body** shows the parts with their joints on the left, the joints to pick from in the middle and the models borrowed from on the right. `body_part_set`, `body_borrow` and `body_borrow_stop` are the same steps as commands, each undone like any other edit; `body_read` gives the body as JSON, with what keeps a model from being borrowed.
 
+### Hands that touch the body
+
+A hand on the hip, on the chest or on a knee rests on the skin of the first body, and the second may be thicker or thinner there. The engine measures the hips, the trunk, the head and the thighs of both bodies from their skins, sees where on them a hand is, and moves the hand to the same place on the other body, with the elbow following. Nearer than about a seventh of a leg's length it begins to count, and on the skin it counts in full, so a hand that comes near and leaves again moves smoothly. Two hands held together, clapping or around a handle, stay as close as they were by the size of the body. Arms resting on arms, and hands on shins and feet, are not looked at.
+
+### Adjusting the fit
+
+Where a fitted clip still needs a change, `fits` in the `.body` file makes it for all the clips of one model at once:
+
+```json
+{
+	"borrow": [ "art/walks.glb" ],
+	"fits": [ {
+		"of": "art/walks.glb",
+		"rise": -0.04,
+		"apart": 0.1,
+		"parts": [ { "part": "left arm", "turn": [ 0, 0, 12 ] }, { "part": "neck", "weight": 0.5 } ]
+	} ]
+}
+```
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `travel` | 1 | times the hips and feet travel along the ground, on top of the ratio of the legs |
+| `rise` | 0 | meters the hips are higher; the feet stay where they are, so the knees bend or straighten |
+| `apart` | 0 | meters the feet are farther apart |
+| `touch` | 1 | how much of the way hands are moved to touch this body, 0 to 1 |
+| `parts` | | for a part, `weight`, how much of the movement it takes from 0 to 1, and `turn`, degrees about the model's x, y and z it and everything below it are turned |
+
+In the Body page, **Fit** beside a borrowed model shows these for the whole body and for the part picked on the left. `body_fit_set`, `body_fit_part_set` and `body_fit_reset` do the same as commands, each one step to undo, and `body_read` lists what is changed.
+
 ### Borrowed faces
 
 A borrowed clip brings its face along, also where the two faces are controlled differently: one by many morph targets and the other by a few, or by a jaw joint and eye joints. A model with no hips, such as a head on its own, gives and takes only the face.

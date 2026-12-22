@@ -76,6 +76,7 @@
 #include "tests/figures_tests/figures_tests.h"
 #include "tests/files_tests/files_tests.h"
 #include "tests/finding_tests/finding_tests.h"
+#include "tests/fits_tests/fits_tests.h"
 #include "tests/flats_tests/flats_tests.h"
 #include "tests/flatten_tests/flatten_tests.h"
 #include "tests/flow_tests/flow_tests.h"
@@ -398,6 +399,7 @@ void tests::areas_add ( suite& into ) {
 	figures_tests ( into );
 	files_tests ( into );
 	finding_tests ( into );
+	fits_tests ( into );
 	flats_tests ( into );
 	flatten_tests ( into );
 	flow_tests ( into );

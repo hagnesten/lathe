@@ -39,6 +39,7 @@
     <ClCompile Include="src\animation\skeletal\animators\animators.cpp" />
     <ClCompile Include="src\animation\skeletal\carrying\carrying.cpp" />
     <ClCompile Include="src\animation\skeletal\faces\faces.cpp" />
+    <ClCompile Include="src\animation\skeletal\fits\fits.cpp" />
     <ClCompile Include="src\animation\skeletal\gestures\gestures.cpp" />
     <ClCompile Include="src\animation\skeletal\grips\grips.cpp" />
     <ClCompile Include="src\animation\skeletal\hitboxes\hitboxes.cpp" />
@@ -62,6 +63,7 @@
     <ClCompile Include="src\animation\skeletal\striding\striding.cpp" />
     <ClCompile Include="src\animation\skeletal\swaying\swaying.cpp" />
     <ClCompile Include="src\animation\skeletal\ties\ties.cpp" />
+    <ClCompile Include="src\animation\skeletal\touching\touching.cpp" />
     <ClCompile Include="src\animation\skeletal\variants\variants.cpp" />
     <ClCompile Include="src\animation\skeletal\wiring\wiring.cpp" />
     <ClCompile Include="src\animation\skins\skins.cpp" />
@@ -921,6 +923,7 @@
     <ClCompile Include="src\tests\figures_tests\figures_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp" />
+    <ClCompile Include="src\tests\fits_tests\fits_tests.cpp" />
     <ClCompile Include="src\tests\flac_tools\flac_tools.cpp" />
     <ClCompile Include="src\tests\flats_tests\flats_tests.cpp" />
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp" />
@@ -1209,6 +1212,7 @@
     <ClCompile Include="src\workshop\figures\figures.cpp" />
     <ClCompile Include="src\workshop\filling\filling.cpp" />
     <ClCompile Include="src\workshop\finding\finding.cpp" />
+    <ClCompile Include="src\workshop\fits\fits.cpp" />
     <ClCompile Include="src\workshop\flattening\flattening.cpp" />
     <ClCompile Include="src\workshop\gathering\gathering.cpp" />
     <ClCompile Include="src\workshop\gestures\gestures.cpp" />
@@ -1301,6 +1305,7 @@
     <ClCompile Include="src\workshop\views\errors\errors.cpp" />
     <ClCompile Include="src\workshop\views\events\events.cpp" />
     <ClCompile Include="src\workshop\views\faces\faces.cpp" />
+    <ClCompile Include="src\workshop\views\fits\fits.cpp" />
     <ClCompile Include="src\workshop\views\flow\flow.cpp" />
     <ClCompile Include="src\workshop\views\game\game.cpp" />
     <ClCompile Include="src\workshop\views\gestures\gestures.cpp" />
@@ -1394,6 +1399,7 @@
     <ClInclude Include="src\animation\skeletal\animators\animators.h" />
     <ClInclude Include="src\animation\skeletal\carrying\carrying.h" />
     <ClInclude Include="src\animation\skeletal\faces\faces.h" />
+    <ClInclude Include="src\animation\skeletal\fits\fits.h" />
     <ClInclude Include="src\animation\skeletal\gestures\gestures.h" />
     <ClInclude Include="src\animation\skeletal\grips\grips.h" />
     <ClInclude Include="src\animation\skeletal\hitboxes\hitboxes.h" />
@@ -1417,6 +1423,7 @@
     <ClInclude Include="src\animation\skeletal\striding\striding.h" />
     <ClInclude Include="src\animation\skeletal\swaying\swaying.h" />
     <ClInclude Include="src\animation\skeletal\ties\ties.h" />
+    <ClInclude Include="src\animation\skeletal\touching\touching.h" />
     <ClInclude Include="src\animation\skeletal\variants\variants.h" />
     <ClInclude Include="src\animation\skeletal\wiring\wiring.h" />
     <ClInclude Include="src\animation\skins\skins.h" />
@@ -2316,6 +2323,7 @@
     <ClInclude Include="src\tests\figures_tests\figures_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\finding_tests\finding_tests.h" />
+    <ClInclude Include="src\tests\fits_tests\fits_tests.h" />
     <ClInclude Include="src\tests\flac_tools\flac_tools.h" />
     <ClInclude Include="src\tests\flats_tests\flats_tests.h" />
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h" />
@@ -2606,6 +2614,7 @@
     <ClInclude Include="src\workshop\figures\figures.h" />
     <ClInclude Include="src\workshop\filling\filling.h" />
     <ClInclude Include="src\workshop\finding\finding.h" />
+    <ClInclude Include="src\workshop\fits\fits.h" />
     <ClInclude Include="src\workshop\flattening\flattening.h" />
     <ClInclude Include="src\workshop\gathering\gathering.h" />
     <ClInclude Include="src\workshop\gestures\gestures.h" />
@@ -2698,6 +2707,7 @@
     <ClInclude Include="src\workshop\views\errors\errors.h" />
     <ClInclude Include="src\workshop\views\events\events.h" />
     <ClInclude Include="src\workshop\views\faces\faces.h" />
+    <ClInclude Include="src\workshop\views\fits\fits.h" />
     <ClInclude Include="src\workshop\views\flow\flow.h" />
     <ClInclude Include="src\workshop\views\game\game.h" />
     <ClInclude Include="src\workshop\views\gestures\gestures.h" />

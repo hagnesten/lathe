@@ -166,8 +166,9 @@ bool animation::shelf_face_fit ( const anatomy& body, const skeleton& from, int3
 
 }
 
-bool animation::shelf_borrow ( const skeleton& bones, const anatomy& body, const stock::text& path, stock::list < models::model_clip >& out, shelf_face& face, stock::text& why ) {
+bool animation::shelf_borrow ( const shelf_model& into, const anatomy& body, const stock::text& path, stock::list < models::model_clip >& out, shelf_face& face, stock::text& why ) {
 
+	const skeleton& bones = into.bones;
 	models::model from;
 	skeleton from_bones;
 	anatomy from_body;
@@ -191,6 +192,16 @@ bool animation::shelf_borrow ( const skeleton& bones, const anatomy& body, const
 		plan.from.bones = &from_bones;
 		plan.to.bones = &bones;
 		plan.face = stock::move ( worn );
+
+		if ( fine && !faces_only ) {
+
+			int32_t fit = fits_find ( body.fits, path.get ( ) );
+
+			retargeting_fit ( fit >= 0 ? body.fits [ fit ] : body_fit ( ), plan );
+			touching_shape ( from, from_bones, from_body, plan.facing, plan.from_shape );
+			plan.to_shape = into.shape;
+
+		}
 
 	}
 
@@ -217,7 +228,7 @@ void animation::shelf_clips_borrow ( shelf_model& made ) {
 		stock::list < models::model_clip > fitted;
 		shelf_face face;
 
-		if ( !shelf_borrow ( made.bones, made.body, path, fitted, face, made.body_problem ) )
+		if ( !shelf_borrow ( made, made.body, path, fitted, face, made.body_problem ) )
 			continue;
 
 		made.faces.push ( stock::move ( face ) );
@@ -285,6 +296,7 @@ bool animation::shelf_model_load ( shelf_model& made ) {
 	made.motions_full = shelf_beside ( made.full, ".motions" );
 	shelf_body ( made.full, made.bones, made.body, made.body_stamp, made.body_problem );
 	shelf_motions ( made.full, made.motions, made.motions_stamp, made.motions_problem );
+	touching_shape ( data, made.bones, made.body, stock::quaternion ( ), made.shape );
 	shelf_clips_borrow ( made );
 	made.clips_own = made.clips.count ( );
 

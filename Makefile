@@ -45,6 +45,7 @@ SOURCES = \
 	src/animation/skeletal/animators/animators.cpp \
 	src/animation/skeletal/carrying/carrying.cpp \
 	src/animation/skeletal/faces/faces.cpp \
+	src/animation/skeletal/fits/fits.cpp \
 	src/animation/skeletal/gestures/gestures.cpp \
 	src/animation/skeletal/grips/grips.cpp \
 	src/animation/skeletal/hitboxes/hitboxes.cpp \
@@ -68,6 +69,7 @@ SOURCES = \
 	src/animation/skeletal/striding/striding.cpp \
 	src/animation/skeletal/swaying/swaying.cpp \
 	src/animation/skeletal/ties/ties.cpp \
+	src/animation/skeletal/touching/touching.cpp \
 	src/animation/skeletal/variants/variants.cpp \
 	src/animation/skeletal/wiring/wiring.cpp \
 	src/animation/skins/skins.cpp \
@@ -953,6 +955,7 @@ SOURCES = \
 	src/tests/figures_tests/figures_tests.cpp \
 	src/tests/files_tests/files_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
+	src/tests/fits_tests/fits_tests.cpp \
 	src/tests/flac_tools/flac_tools.cpp \
 	src/tests/flats_tests/flats_tests.cpp \
 	src/tests/flatten_tests/flatten_tests.cpp \
@@ -1241,6 +1244,7 @@ SOURCES = \
 	src/workshop/figures/figures.cpp \
 	src/workshop/filling/filling.cpp \
 	src/workshop/finding/finding.cpp \
+	src/workshop/fits/fits.cpp \
 	src/workshop/flattening/flattening.cpp \
 	src/workshop/gathering/gathering.cpp \
 	src/workshop/gestures/gestures.cpp \
@@ -1333,6 +1337,7 @@ SOURCES = \
 	src/workshop/views/errors/errors.cpp \
 	src/workshop/views/events/events.cpp \
 	src/workshop/views/faces/faces.cpp \
+	src/workshop/views/fits/fits.cpp \
 	src/workshop/views/flow/flow.cpp \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/gestures/gestures.cpp \
@@ -1426,6 +1431,7 @@ HEADERS = \
 	src/animation/skeletal/animators/animators.h \
 	src/animation/skeletal/carrying/carrying.h \
 	src/animation/skeletal/faces/faces.h \
+	src/animation/skeletal/fits/fits.h \
 	src/animation/skeletal/gestures/gestures.h \
 	src/animation/skeletal/grips/grips.h \
 	src/animation/skeletal/hitboxes/hitboxes.h \
@@ -1449,6 +1455,7 @@ HEADERS = \
 	src/animation/skeletal/striding/striding.h \
 	src/animation/skeletal/swaying/swaying.h \
 	src/animation/skeletal/ties/ties.h \
+	src/animation/skeletal/touching/touching.h \
 	src/animation/skeletal/variants/variants.h \
 	src/animation/skeletal/wiring/wiring.h \
 	src/animation/skins/skins.h \
@@ -2361,6 +2368,7 @@ HEADERS = \
 	src/tests/figures_tests/figures_tests.h \
 	src/tests/files_tests/files_tests.h \
 	src/tests/finding_tests/finding_tests.h \
+	src/tests/fits_tests/fits_tests.h \
 	src/tests/flac_tools/flac_tools.h \
 	src/tests/flats_tests/flats_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
@@ -2651,6 +2659,7 @@ HEADERS = \
 	src/workshop/figures/figures.h \
 	src/workshop/filling/filling.h \
 	src/workshop/finding/finding.h \
+	src/workshop/fits/fits.h \
 	src/workshop/flattening/flattening.h \
 	src/workshop/gathering/gathering.h \
 	src/workshop/gestures/gestures.h \
@@ -2743,6 +2752,7 @@ HEADERS = \
 	src/workshop/views/errors/errors.h \
 	src/workshop/views/events/events.h \
 	src/workshop/views/faces/faces.h \
+	src/workshop/views/fits/fits.h \
 	src/workshop/views/flow/flow.h \
 	src/workshop/views/game/game.h \
 	src/workshop/views/gestures/gestures.h \

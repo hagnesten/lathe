@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "animation/skeletal/faces/faces.h"
+#include "animation/skeletal/fits/fits.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 
 #define ANATOMY_HIPS 0
@@ -33,6 +34,7 @@ namespace animation {
 		stock::list < int32_t > partners;
 		stock::list < stock::text > borrowed;
 		stock::list < face_map > faces;
+		stock::list < body_fit > fits;
 
 	};
 

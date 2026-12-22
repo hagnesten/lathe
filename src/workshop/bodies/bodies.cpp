@@ -192,7 +192,7 @@ bool workshop::bodies_borrow ( action_context& at, const action_values& given, a
 
 	}
 
-	if ( !animation::shelf_borrow ( edit.model->bones, edit.body, path, fitted, face, out.message ) )
+	if ( !animation::shelf_borrow ( *edit.model, edit.body, path, fitted, face, out.message ) )
 		return false;
 
 	edit.body.borrowed.push ( path );
@@ -224,11 +224,15 @@ bool workshop::bodies_borrow_stop ( action_context& at, const action_values& giv
 	}
 
 	int32_t face = animation::faces_find ( edit.body.faces, given.get ( "path" ) );
+	int32_t fit = animation::fits_find ( edit.body.fits, given.get ( "path" ) );
 
 	edit.body.borrowed.remove ( found );
 
 	if ( face >= 0 )
 		edit.body.faces.remove ( face );
+
+	if ( fit >= 0 )
+		edit.body.fits.remove ( fit );
 
 	return bodies_store ( at, edit, "Stop borrowing clips", out );
 
@@ -270,6 +274,8 @@ bool workshop::bodies_read ( action_context& at, const action_values& given, act
 		stock::json_write_text ( to, path.get ( ) );
 
 	stock::json_end ( to );
+	stock::json_key ( to, "fits" );
+	animation::fits_write ( edit.body.fits, to );
 	stock::json_key ( to, "problem" );
 	stock::json_write_text ( to, edit.model->body_problem.get ( ) );
 	stock::json_end ( to );

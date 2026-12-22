@@ -10,6 +10,8 @@
 #include "animation/skeletal/skeletons/skeletons.h"
 #include "animation/skeletal/anatomy/anatomy.h"
 #include "animation/skeletal/faces/faces.h"
+#include "animation/skeletal/fits/fits.h"
+#include "animation/skeletal/touching/touching.h"
 
 #define RETARGETING_RATE 60.0f
 #define RETARGETING_SAMPLES_MOST 36000
@@ -31,7 +33,9 @@ namespace animation {
 		int32_t low = -1;
 		int32_t high = -1;
 		float share = 0.0f;
+		float weight = 1.0f;
 		stock::quaternion align;
+		stock::quaternion turned;
 
 	};
 
@@ -42,6 +46,9 @@ namespace animation {
 		stock::list < retarget_link > links;
 		stock::quaternion facing;
 		float size = 1.0f;
+		body_fit fit;
+		touch_shape from_shape;
+		touch_shape to_shape;
 		face_plan face;
 
 	};
@@ -55,6 +62,8 @@ namespace animation {
 	void retargeting_trunk ( retarget_plan& into );
 
 	void retargeting_limb ( int32_t part, int32_t next, retarget_plan& into );
+
+	void retargeting_fit ( const body_fit& fit, retarget_plan& into );
 
 	void retargeting_pose ( const retarget_plan& plan, const pose& from, pose& out );
 

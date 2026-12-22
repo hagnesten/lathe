@@ -52,6 +52,9 @@
     <Filter Include="src\animation\skeletal\faces">
       <UniqueIdentifier>{F338429F-3E44-B63C-CEC6-C20CCB9872E6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\fits">
+      <UniqueIdentifier>{05515838-E716-5F6A-ECB8-451A34D66033}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\gestures">
       <UniqueIdentifier>{8B46187A-FC54-F085-4B6A-7B1EAB56893F}</UniqueIdentifier>
     </Filter>
@@ -120,6 +123,9 @@
     </Filter>
     <Filter Include="src\animation\skeletal\ties">
       <UniqueIdentifier>{8F0BDDCC-87F3-7833-17DB-37D8D2624736}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\skeletal\touching">
+      <UniqueIdentifier>{A436C511-90DD-9BB0-8185-6966CEE5033B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\animation\skeletal\variants">
       <UniqueIdentifier>{5DA48341-2CE5-3246-7FBE-D4AF1C1110FA}</UniqueIdentifier>
@@ -3181,6 +3187,9 @@
     <Filter Include="src\tests\finding_tests">
       <UniqueIdentifier>{11F2630A-08E7-3D90-A352-DB38895742DC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\fits_tests">
+      <UniqueIdentifier>{DBA9ECDC-E60F-259B-AAAC-D5689D1606A6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\flac_tools">
       <UniqueIdentifier>{FC3C6C4E-01C6-5D63-68BA-2DD6548B3E58}</UniqueIdentifier>
     </Filter>
@@ -4063,6 +4072,9 @@
     <Filter Include="src\workshop\finding">
       <UniqueIdentifier>{40C36414-9C22-2F5A-314B-A8B1F3B856FC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\fits">
+      <UniqueIdentifier>{332994AD-0F9F-62DE-D381-7DEC167C1996}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\flattening">
       <UniqueIdentifier>{EAB0D5B2-F6B6-B50B-7016-D130E7E278E9}</UniqueIdentifier>
     </Filter>
@@ -4344,6 +4356,9 @@
     </Filter>
     <Filter Include="src\workshop\views\faces">
       <UniqueIdentifier>{EB13A047-5293-9815-04DE-20421E7DDAFD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\fits">
+      <UniqueIdentifier>{3B8EE335-96D8-5A1F-0BE6-F3D3D408855F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\flow">
       <UniqueIdentifier>{222662B3-F1E3-E690-248C-CB117B351A35}</UniqueIdentifier>
@@ -4671,6 +4686,9 @@
     <ClCompile Include="src\animation\skeletal\faces\faces.cpp">
       <Filter>src\animation\skeletal\faces</Filter>
     </ClCompile>
+    <ClCompile Include="src\animation\skeletal\fits\fits.cpp">
+      <Filter>src\animation\skeletal\fits</Filter>
+    </ClCompile>
     <ClCompile Include="src\animation\skeletal\gestures\gestures.cpp">
       <Filter>src\animation\skeletal\gestures</Filter>
     </ClCompile>
@@ -4739,6 +4757,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\ties\ties.cpp">
       <Filter>src\animation\skeletal\ties</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\touching\touching.cpp">
+      <Filter>src\animation\skeletal\touching</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\variants\variants.cpp">
       <Filter>src\animation\skeletal\variants</Filter>
@@ -7317,6 +7338,9 @@
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp">
       <Filter>src\tests\finding_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\fits_tests\fits_tests.cpp">
+      <Filter>src\tests\fits_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\flac_tools\flac_tools.cpp">
       <Filter>src\tests\flac_tools</Filter>
     </ClCompile>
@@ -8181,6 +8205,9 @@
     <ClCompile Include="src\workshop\finding\finding.cpp">
       <Filter>src\workshop\finding</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\fits\fits.cpp">
+      <Filter>src\workshop\fits</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\flattening\flattening.cpp">
       <Filter>src\workshop\flattening</Filter>
     </ClCompile>
@@ -8457,6 +8484,9 @@
     <ClCompile Include="src\workshop\views\faces\faces.cpp">
       <Filter>src\workshop\views\faces</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\fits\fits.cpp">
+      <Filter>src\workshop\views\fits</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\flow\flow.cpp">
       <Filter>src\workshop\views\flow</Filter>
     </ClCompile>
@@ -8732,6 +8762,9 @@
     <ClInclude Include="src\animation\skeletal\faces\faces.h">
       <Filter>src\animation\skeletal\faces</Filter>
     </ClInclude>
+    <ClInclude Include="src\animation\skeletal\fits\fits.h">
+      <Filter>src\animation\skeletal\fits</Filter>
+    </ClInclude>
     <ClInclude Include="src\animation\skeletal\gestures\gestures.h">
       <Filter>src\animation\skeletal\gestures</Filter>
     </ClInclude>
@@ -8800,6 +8833,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\ties\ties.h">
       <Filter>src\animation\skeletal\ties</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\touching\touching.h">
+      <Filter>src\animation\skeletal\touching</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\variants\variants.h">
       <Filter>src\animation\skeletal\variants</Filter>
@@ -11498,6 +11534,9 @@
     <ClInclude Include="src\tests\finding_tests\finding_tests.h">
       <Filter>src\tests\finding_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\fits_tests\fits_tests.h">
+      <Filter>src\tests\fits_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\flac_tools\flac_tools.h">
       <Filter>src\tests\flac_tools</Filter>
     </ClInclude>
@@ -12368,6 +12407,9 @@
     <ClInclude Include="src\workshop\finding\finding.h">
       <Filter>src\workshop\finding</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\fits\fits.h">
+      <Filter>src\workshop\fits</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\flattening\flattening.h">
       <Filter>src\workshop\flattening</Filter>
     </ClInclude>
@@ -12643,6 +12685,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\faces\faces.h">
       <Filter>src\workshop\views\faces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\fits\fits.h">
+      <Filter>src\workshop\views\fits</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\flow\flow.h">
       <Filter>src\workshop\views\flow</Filter>

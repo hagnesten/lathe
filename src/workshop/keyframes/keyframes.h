@@ -159,6 +159,7 @@ namespace workshop {
 		int32_t body_part = 0;
 		bool body_browse = false;
 		face_sheet face;
+		stock::text fit;
 
 	};
 

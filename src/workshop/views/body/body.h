@@ -5,7 +5,7 @@
 #include "animation/skeletal/shelf/shelf.h"
 #include "workshop/shell/shell.h"
 
-#define BODY_PART_WIDTH 116.0f
+#define BODY_PART_WIDTH 148.0f
 #define BODY_NOTE_WIDTH 220.0f
 #define BODY_NARROW 600.0f
 

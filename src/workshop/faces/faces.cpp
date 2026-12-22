@@ -358,6 +358,7 @@ bool workshop::faces_show ( action_context& at, const action_values& given, acti
 
 	at.animation->face = face_sheet ( );
 	at.animation->face.path = stock::text ( given.get ( "path" ) );
+	at.animation->fit = stock::text ( );
 	at.animation->figure_body = true;
 
 	if ( at.layout )

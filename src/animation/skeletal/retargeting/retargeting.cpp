@@ -149,6 +149,38 @@ void animation::retargeting_limb ( int32_t part, int32_t next, retarget_plan& in
 
 }
 
+void animation::retargeting_fit ( const body_fit& fit, retarget_plan& into ) {
+
+	const skeleton& bones = *into.to.bones;
+	const anatomy& body = *into.to.body;
+
+	into.fit = fit;
+
+	for ( int32_t joint : bones.order ) {
+
+		int32_t parent = bones.joints [ joint ].parent;
+		retarget_link& link = into.links [ joint ];
+
+		link.turned = parent >= 0 ? into.links [ parent ].turned : stock::quaternion ( );
+
+		for ( const body_fit_part& one : fit.parts ) {
+
+			if ( body.parts [ one.part ] != joint )
+				continue;
+
+			stock::quaternion x = stock::axis_angle ( { 1.0f, 0.0f, 0.0f }, stock::radians ( one.turn.x ) );
+			stock::quaternion y = stock::axis_angle ( { 0.0f, 1.0f, 0.0f }, stock::radians ( one.turn.y ) );
+			stock::quaternion z = stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, stock::radians ( one.turn.z ) );
+
+			link.turned = stock::normalize ( link.turned * z * y * x );
+			link.weight = one.weight;
+
+		}
+
+	}
+
+}
+
 void animation::retargeting_pose ( const retarget_plan& plan, const pose& from, pose& out ) {
 
 	const skeleton& bones = *plan.to.bones;
@@ -173,7 +205,9 @@ void animation::retargeting_pose ( const retarget_plan& plan, const pose& from, 
 
 		stock::vector3 moved = given [ source.parts [ part ] ].position - plan.from.rest [ source.parts [ part ] ].position;
 
-		return plan.to.rest [ body.parts [ part ] ].position + stock::rotate ( plan.facing, moved ) * plan.size;
+		moved = stock::rotate ( plan.facing, moved ) * plan.size;
+
+		return plan.to.rest [ body.parts [ part ] ].position + stock::vector3 { moved.x * plan.fit.travel, moved.y, moved.z * plan.fit.travel };
 
 	};
 
@@ -184,22 +218,44 @@ void animation::retargeting_pose ( const retarget_plan& plan, const pose& from, 
 		stock::transform above = parent >= 0 ? placed [ parent ] : stock::transform ( );
 
 		if ( joint == body.parts [ ANATOMY_HIPS ] )
-			out.locals [ joint ].position = stock::transform_point ( stock::transform_inverse ( above ), carried ( ANATOMY_HIPS ) );
+			out.locals [ joint ].position = stock::transform_point ( stock::transform_inverse ( above ), carried ( ANATOMY_HIPS ) + stock::vector3 { 0.0f, plan.fit.rise, 0.0f } );
 
-		if ( link.low >= 0 )
-			out.locals [ joint ].rotation = stock::normalize ( stock::conjugate ( above.rotation ) * poses_turn ( turned ( link.low ), turned ( link.high ), link.share ) * link.align * plan.to.rest [ joint ].rotation );
+		if ( link.low >= 0 ) {
+
+			stock::quaternion given_turn = stock::normalize ( stock::conjugate ( above.rotation ) * poses_turn ( turned ( link.low ), turned ( link.high ), link.share ) * link.turned * link.align * plan.to.rest [ joint ].rotation );
+
+			out.locals [ joint ].rotation = link.weight < 1.0f ? poses_turn ( out.locals [ joint ].rotation, given_turn, link.weight ) : given_turn;
+
+		}
 
 		placed [ joint ] = stock::transform_combine ( above, out.locals [ joint ] );
 
 	}
 
+	stock::vector3 out_left = plan.to.rest [ body.parts [ anatomy_part ( 0, ANATOMY_THIGH ) ] ].position - plan.to.rest [ body.parts [ anatomy_part ( 1, ANATOMY_THIGH ) ] ].position;
+
+	out_left = stock::rotate ( turned ( source.parts [ ANATOMY_HIPS ] ), { out_left.x, 0.0f, out_left.z } );
+	out_left.y = 0.0f;
+
+	if ( stock::length ( out_left ) > LIMBS_SHORTEST )
+		out_left = out_left * ( plan.fit.apart * 0.5f / stock::length ( out_left ) );
+
 	for ( int32_t side = 0; side < 2; side++ ) {
 
 		int32_t foot = anatomy_part ( side, ANATOMY_FOOT );
-		stock::vector3 wanted = carried ( foot );
+		stock::vector3 wanted = carried ( foot ) + ( side == 0 ? out_left : -out_left );
 
 		if ( stock::length ( wanted - placed [ body.parts [ foot ] ].position ) > RETARGETING_FOOT_NEAR )
 			limbs_two_bone ( bones, out, body.parts [ foot ], wanted, { 0.0f, 0.0f, 0.0f }, 1.0f );
+
+	}
+
+	if ( plan.fit.touch > 0.0f && plan.from_shape.boxes [ TOUCHING_HIPS ].lead >= 0 && plan.to_shape.boxes [ TOUCHING_HIPS ].lead >= 0 ) {
+
+		const touch_side own = { .bones = plan.from.bones, .body = &source, .shape = &plan.from_shape, .rest = &plan.from.rest };
+		const touch_side other = { .bones = &bones, .body = &body, .shape = &plan.to_shape, .rest = &plan.to.rest };
+
+		touching_lay ( own, given, other, plan.facing, plan.size, plan.from.leg, plan.fit.touch, out );
 
 	}
 

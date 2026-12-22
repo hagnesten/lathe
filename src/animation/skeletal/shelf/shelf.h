@@ -9,6 +9,7 @@
 #include "models/model/model.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 #include "animation/skeletal/anatomy/anatomy.h"
+#include "animation/skeletal/touching/touching.h"
 #include "animation/skeletal/faces/faces.h"
 #include "animation/skeletal/mirroring/mirroring.h"
 #include "animation/skeletal/packing/packing.h"
@@ -60,6 +61,7 @@ namespace animation {
 		stock::list < stock::matrix4 > rest_worlds;
 		int32_t motion_root = -1;
 		anatomy body;
+		touch_shape shape;
 		stock::list < mirror_link > mirrors;
 		stock::text body_full;
 		uint64_t body_stamp = 0;
@@ -146,7 +148,7 @@ namespace animation {
 
 	bool shelf_face_fit ( const anatomy& body, const skeleton& from, int32_t head, const stock::list < models::model_clip >& clips, const skeleton& to, face_plan& out, shelf_face& face, stock::text& why );
 
-	bool shelf_borrow ( const skeleton& bones, const anatomy& body, const stock::text& path, stock::list < models::model_clip >& out, shelf_face& face, stock::text& why );
+	bool shelf_borrow ( const shelf_model& into, const anatomy& body, const stock::text& path, stock::list < models::model_clip >& out, shelf_face& face, stock::text& why );
 
 	void shelf_clips_borrow ( shelf_model& made );
 
