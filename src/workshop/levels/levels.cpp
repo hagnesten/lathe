@@ -19,22 +19,21 @@
 
 void workshop::levels_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A Tiled map (.tmx or .tmj) or an LDtk project (.ldtk) in the game's folder, relative to it", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "pixels", argument_kind::NUMBER, "How many of the map's pixels make one unit; one tile a unit when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where across, in units", false, "0" ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where up, in units", false, "0" ) );
-	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
-	made.name = stock::text ( "entity_create_map" );
-	made.title = stock::text ( "Create from tile map" );
-	made.description = stock::text ( "Makes a 2D entity named after a Tiled map or an LDtk project with a tile map for each tile layer and tileset, an int grid for each LDtk int grid, a sprite for each image layer and an entity for each object, placed as the map places them, the map's top left at the entity's place. It is selected and is one step." );
-	made.keywords = stock::text ( "tiled tmx tmj ldtk level map tilemap tiles import objects place add" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT;
-	made.journaled = true;
-	made.run = levels_create;
-	actions_register ( registry, made, why );
+	actions_row ( registry, {
+		.name = "entity_create_map",
+		.title = "Create from tile map",
+		.description = "Makes a 2D entity named after a Tiled map or an LDtk project with a tile map for each tile layer and tileset, an int grid for each LDtk int grid, a sprite for each image layer and an entity for each object, placed as the map places them, the map's top left at the entity's place. It is selected and is one step.",
+		.keywords = "tiled tmx tmj ldtk level map tilemap tiles import objects place add",
+		.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+		.run = levels_create,
+		.arguments = {
+			{ .name = "path", .tip = "A Tiled map (.tmx or .tmj) or an LDtk project (.ldtk) in the game's folder, relative to it", .required = true },
+			{ .name = "pixels", .kind = argument_kind::NUMBER, .tip = "How many of the map's pixels make one unit; one tile a unit when left out" },
+			{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
+			{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "0" },
+			{ .name = "parent", .kind = argument_kind::ENTITY, .tip = "The entity to make it under, as @id; none for the top", .fallback = "none" }
+		}
+	} );
 
 }
 

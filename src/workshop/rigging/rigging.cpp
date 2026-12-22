@@ -16,96 +16,84 @@
 
 void workshop::rigging_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-	action_argument columns = actions_argument ( "columns", argument_kind::WHOLE, "How many cells across the sprite's mesh is cut into, 1 to 64", false, "1" );
-	action_argument rows = actions_argument ( "rows", argument_kind::WHOLE, "How many cells up the sprite's mesh is cut into, 1 to 64", false, "1" );
-	action_argument falloff = actions_argument ( "falloff", argument_kind::WHOLE, "How fast a bone's pull fades with distance: each point leans on a bone by one over its distance to the power of this, 1 to 16", false, "4" );
+	const argument_row falloff = { .name = "falloff", .kind = argument_kind::WHOLE, .tip = "How fast a bone's pull fades with distance: each point leans on a bone by one over its distance to the power of this, 1 to 16", .fallback = "4", .least = 1.0, .most = 16.0 };
+	const action_row rows [ ] = {
+		{
+			.name = "bone_create",
+			.title = "Create bone",
+			.description = "Makes a 2D bone: an entity with a bone_2d whose place, turn and length start as its rest pose, under a parent when given. It is selected and is one step.",
+			.menu = "Entity/Bone",
+			.keywords = "bone skeleton rig joint 2d animation",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = rigging_bone_create,
+			.arguments = {
+				{ .name = "parent", .kind = argument_kind::ENTITY, .tip = "The entity or bone to make it under, as @id; none for the top", .fallback = "none" },
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units from its parent", .fallback = "0" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units from its parent", .fallback = "0" },
+				{ .name = "angle", .kind = argument_kind::NUMBER, .tip = "Its turn from its parent, in radians; 0 points it along its parent's x", .fallback = "0" },
+				{ .name = "length", .kind = argument_kind::NUMBER, .tip = "How long it is, in units", .fallback = "1" },
+				{ .name = "name", .tip = "Its name", .fallback = "Bone" }
+			}
+		},
+		{
+			.name = "skin_bind",
+			.title = "Bind skin",
+			.description = "Binds a sprite to bones at the pose they are in, so it bends with them: its picture becomes a grid of points, each leaning on up to four of the bones by their distance. One bone moves it whole. It is one step.",
+			.menu = "Component/Bind skin",
+			.keywords = "skin bind bones weights mesh deform rig attach",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = rigging_skin_bind,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the sprite_2d, as @id", .required = true },
+				{ .name = "bones", .tip = "The bones it follows, 1 to 8, as @id separated by spaces", .required = true },
+				{ .name = "columns", .kind = argument_kind::WHOLE, .tip = "How many cells across the sprite's mesh is cut into, 1 to 64", .fallback = "1", .least = 1.0, .most = 64.0 },
+				{ .name = "rows", .kind = argument_kind::WHOLE, .tip = "How many cells up the sprite's mesh is cut into, 1 to 64", .fallback = "1", .least = 1.0, .most = 64.0 },
+				falloff
+			}
+		},
+		{
+			.name = "skin_weights_auto",
+			.title = "Automatic weights",
+			.description = "Binds a skin again at the pose its bones are in and gives every point of its mesh weights from its distance to each bone, the nearest four kept. It is one step.",
+			.menu = "Component/Automatic weights",
+			.keywords = "skin weights automatic auto distance falloff bones mesh",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = rigging_weights_auto,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the skin_2d, as @id", .required = true },
+				{ .name = "columns", .kind = argument_kind::WHOLE, .tip = "How many cells across the mesh is cut into, 1 to 64; 0 keeps the skin's own", .fallback = "0", .least = 0.0, .most = 64.0 },
+				{ .name = "rows", .kind = argument_kind::WHOLE, .tip = "How many cells up the mesh is cut into, 1 to 64; 0 keeps the skin's own", .fallback = "0", .least = 0.0, .most = 64.0 },
+				falloff
+			}
+		},
+		{
+			.name = "ik_create",
+			.title = "Add IK",
+			.description = "Makes a bone reach for a target with an ik_2d: a two-bone solver for limbs or a CCD solver for longer chains, solved on every tick and in the editor. Without a target it makes one at the bone's tip, beside the chain, and selects it. It is one step.",
+			.menu = "Component/Add IK",
+			.keywords = "ik inverse kinematics reach target limb chain ccd two bone",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = rigging_ik_create,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The bone whose tip reaches, as @id", .required = true },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "two_bone bends the bone and its parent like a limb; ccd turns a chain of bones one after another until the tip reaches", .fallback = "two_bone", .choices = "two_bone ccd" },
+				{ .name = "chain", .kind = argument_kind::WHOLE, .tip = "For ccd, how many bones from this one up the chain turn, 1 to 16", .fallback = "2", .least = 1.0, .most = 16.0 },
+				{ .name = "target", .kind = argument_kind::ENTITY, .tip = "The entity it reaches for, as @id; none makes one at the bone's tip", .fallback = "none" }
+			}
+		},
+		{
+			.name = "bones_rest",
+			.title = "Rest pose",
+			.description = "Puts a bone and every bone under it back in its rest pose. It is one step.",
+			.menu = "Entity/Rest pose",
+			.keywords = "bones rest pose reset setup bind skeleton",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = rigging_rest,
+			.arguments = { { .name = "id", .kind = argument_kind::ENTITY, .tip = "A bone, or the entity holding the bones, as @id", .required = true } }
+		}
+	};
 
-	columns.least = 1.0;
-	columns.most = 64.0;
-	rows.least = 1.0;
-	rows.most = 64.0;
-	falloff.least = 1.0;
-	falloff.most = 16.0;
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.journaled = true;
-	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity or bone to make it under, as @id; none for the top", false, "none" ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where across, in units from its parent", false, "0" ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where up, in units from its parent", false, "0" ) );
-	made.arguments.push ( actions_argument ( "angle", argument_kind::NUMBER, "Its turn from its parent, in radians; 0 points it along its parent's x", false, "0" ) );
-	made.arguments.push ( actions_argument ( "length", argument_kind::NUMBER, "How long it is, in units", false, "1" ) );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "Its name", false, "Bone" ) );
-	made.name = stock::text ( "bone_create" );
-	made.title = stock::text ( "Create bone" );
-	made.description = stock::text ( "Makes a 2D bone: an entity with a bone_2d whose place, turn and length start as its rest pose, under a parent when given. It is selected and is one step." );
-	made.menu = stock::text ( "Entity/Bone" );
-	made.keywords = stock::text ( "bone skeleton rig joint 2d animation" );
-	made.run = rigging_bone_create;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with the sprite_2d, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "bones", argument_kind::TEXT, "The bones it follows, 1 to 8, as @id separated by spaces", true, nullptr ) );
-	made.arguments.push ( columns );
-	made.arguments.push ( rows );
-	made.arguments.push ( falloff );
-	made.name = stock::text ( "skin_bind" );
-	made.title = stock::text ( "Bind skin" );
-	made.description = stock::text ( "Binds a sprite to bones at the pose they are in, so it bends with them: its picture becomes a grid of points, each leaning on up to four of the bones by their distance. One bone moves it whole. It is one step." );
-	made.menu = stock::text ( "Component/Bind skin" );
-	made.keywords = stock::text ( "skin bind bones weights mesh deform rig attach" );
-	made.run = rigging_skin_bind;
-	actions_register ( registry, made, why );
-
-	columns.fallback = stock::text ( "0" );
-	rows.fallback = stock::text ( "0" );
-	columns.least = 0.0;
-	rows.least = 0.0;
-	columns.tip = stock::text ( "How many cells across the mesh is cut into, 1 to 64; 0 keeps the skin's own" );
-	rows.tip = stock::text ( "How many cells up the mesh is cut into, 1 to 64; 0 keeps the skin's own" );
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with the skin_2d, as @id", true, nullptr ) );
-	made.arguments.push ( columns );
-	made.arguments.push ( rows );
-	made.arguments.push ( falloff );
-	made.name = stock::text ( "skin_weights_auto" );
-	made.title = stock::text ( "Automatic weights" );
-	made.description = stock::text ( "Binds a skin again at the pose its bones are in and gives every point of its mesh weights from its distance to each bone, the nearest four kept. It is one step." );
-	made.menu = stock::text ( "Component/Automatic weights" );
-	made.keywords = stock::text ( "skin weights automatic auto distance falloff bones mesh" );
-	made.run = rigging_weights_auto;
-	actions_register ( registry, made, why );
-
-	action_argument kind = actions_argument ( "kind", argument_kind::CHOICE, "two_bone bends the bone and its parent like a limb; ccd turns a chain of bones one after another until the tip reaches", false, "two_bone" );
-	action_argument chain = actions_argument ( "chain", argument_kind::WHOLE, "For ccd, how many bones from this one up the chain turn, 1 to 16", false, "2" );
-
-	kind.choices.push ( stock::text ( "two_bone" ) );
-	kind.choices.push ( stock::text ( "ccd" ) );
-	chain.least = 1.0;
-	chain.most = 16.0;
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The bone whose tip reaches, as @id", true, nullptr ) );
-	made.arguments.push ( kind );
-	made.arguments.push ( chain );
-	made.arguments.push ( actions_argument ( "target", argument_kind::ENTITY, "The entity it reaches for, as @id; none makes one at the bone's tip", false, "none" ) );
-	made.name = stock::text ( "ik_create" );
-	made.title = stock::text ( "Add IK" );
-	made.description = stock::text ( "Makes a bone reach for a target with an ik_2d: a two-bone solver for limbs or a CCD solver for longer chains, solved on every tick and in the editor. Without a target it makes one at the bone's tip, beside the chain, and selects it. It is one step." );
-	made.menu = stock::text ( "Component/Add IK" );
-	made.keywords = stock::text ( "ik inverse kinematics reach target limb chain ccd two bone" );
-	made.run = rigging_ik_create;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "A bone, or the entity holding the bones, as @id", true, nullptr ) );
-	made.name = stock::text ( "bones_rest" );
-	made.title = stock::text ( "Rest pose" );
-	made.description = stock::text ( "Puts a bone and every bone under it back in its rest pose. It is one step." );
-	made.menu = stock::text ( "Entity/Rest pose" );
-	made.keywords = stock::text ( "bones rest pose reset setup bind skeleton" );
-	made.run = rigging_rest;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

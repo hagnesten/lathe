@@ -13,44 +13,47 @@
 
 void workshop::sheets_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
+	const argument_row path = { .name = "path", .tip = "An Aseprite file (.ase or .aseprite) or an animated GIF in the game's folder, relative to it", .required = true };
+	const argument_row clip = { .name = "clip", .tip = "The tag to play; every frame when left out" };
+	const action_row rows [ ] = {
+		{
+			.name = "entity_create_sheet",
+			.title = "Create animated sprite",
+			.description = "Makes a 2D entity named after an Aseprite or GIF file that shows its frames as a sprite sheet and plays one of its tags with a flipbook, at the tag's speed and direction. It is selected and is one step.",
+			.keywords = "aseprite ase gif sprite sheet animation flipbook tag pixel art import place add",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+			.run = sheets_create,
+			.arguments = {
+				path,
+				clip,
+				{ .name = "pixels", .kind = argument_kind::NUMBER, .tip = "How many of the file's pixels make one unit", .fallback = "16" },
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "0" },
+				{ .name = "parent", .kind = argument_kind::ENTITY, .tip = "The entity to make it under, as @id; none for the top", .fallback = "none" }
+			}
+		},
+		{
+			.name = "flipbook_clip",
+			.title = "Play clip",
+			.description = "Sets an entity's flipbook to play one tag of the Aseprite or GIF file its sprite shows, from its start. It is one step.",
+			.keywords = "aseprite tag clip animation flipbook play switch",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+			.run = sheets_clip,
+			.arguments = { { .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with a sprite_2d showing an Aseprite or GIF file, as @id", .required = true }, clip }
+		},
+		{
+			.name = "sheet_clips",
+			.title = "List clips",
+			.description = "Lists the clips and slices of an Aseprite or GIF file as Lathe lays it out: each clip's first cell, cell count, rate and whether it loops, and each slice's rectangle.",
+			.keywords = "aseprite tags clips slices frames sheet list",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = sheets_list,
+			.arguments = { path }
+		}
+	};
 
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "An Aseprite file (.ase or .aseprite) or an animated GIF in the game's folder, relative to it", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "The tag to play; every frame when left out", false, "" ) );
-	made.arguments.push ( actions_argument ( "pixels", argument_kind::NUMBER, "How many of the file's pixels make one unit", false, "16" ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where across, in units", false, "0" ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where up, in units", false, "0" ) );
-	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
-	made.name = stock::text ( "entity_create_sheet" );
-	made.title = stock::text ( "Create animated sprite" );
-	made.description = stock::text ( "Makes a 2D entity named after an Aseprite or GIF file that shows its frames as a sprite sheet and plays one of its tags with a flipbook, at the tag's speed and direction. It is selected and is one step." );
-	made.keywords = stock::text ( "aseprite ase gif sprite sheet animation flipbook tag pixel art import place add" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT;
-	made.journaled = true;
-	made.run = sheets_create;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with a sprite_2d showing an Aseprite or GIF file, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "The tag to play; every frame when left out", false, "" ) );
-	made.name = stock::text ( "flipbook_clip" );
-	made.title = stock::text ( "Play clip" );
-	made.description = stock::text ( "Sets an entity's flipbook to play one tag of the Aseprite or GIF file its sprite shows, from its start. It is one step." );
-	made.keywords = stock::text ( "aseprite tag clip animation flipbook play switch" );
-	made.run = sheets_clip;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "An Aseprite file (.ase or .aseprite) or an animated GIF in the game's folder, relative to it", true, nullptr ) );
-	made.name = stock::text ( "sheet_clips" );
-	made.title = stock::text ( "List clips" );
-	made.description = stock::text ( "Lists the clips and slices of an Aseprite or GIF file as Lathe lays it out: each clip's first cell, cell count, rate and whether it loops, and each slice's rectangle." );
-	made.keywords = stock::text ( "aseprite tags clips slices frames sheet list" );
-	made.needs = ACTION_NEEDS_PROJECT;
-	made.journaled = false;
-	made.run = sheets_list;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

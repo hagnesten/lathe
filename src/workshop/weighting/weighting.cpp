@@ -10,63 +10,53 @@
 
 void workshop::weighting_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-	action_argument mode = actions_argument ( "mode", argument_kind::CHOICE, "add leans the points under the brush on the bone, remove takes them off it, smooth evens them with their neighbors", false, "add" );
-	action_argument radius = actions_argument ( "radius", argument_kind::NUMBER, "The brush's reach, in units", false, "0.5" );
-	action_argument strength = actions_argument ( "strength", argument_kind::NUMBER, "How much one dab moves a point's weight at the brush's middle, 0 to 1", false, "0.1" );
+	const argument_row mode = { .name = "mode", .kind = argument_kind::CHOICE, .tip = "add leans the points under the brush on the bone, remove takes them off it, smooth evens them with their neighbors", .fallback = "add", .choices = "add remove smooth" };
+	const action_row rows [ ] = {
+		{
+			.name = "weights_brush",
+			.title = "Weight brush",
+			.description = "Takes up the weight brush for the selected skin in the 2D scene view, or puts it down: dragging over the skin leans its points on the picked bone, takes them off it or smooths them.",
+			.menu = "Edit/Weight brush",
+			.keywords = "skin weights paint brush bones influence",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = weighting_brush,
+			.arguments = { mode }
+		},
+		{
+			.name = "weights_pick",
+			.title = "Pick weight bone",
+			.description = "Chooses the bone the weight brush paints, and its reach and strength when given, and takes up the brush.",
+			.keywords = "skin weights bone brush radius strength choose",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = weighting_pick,
+			.arguments = {
+				{ .name = "bone", .kind = argument_kind::ENTITY, .tip = "The bone the brush paints, as @id", .required = true },
+				{ .name = "radius", .kind = argument_kind::NUMBER, .tip = "The brush's reach, in units", .least = 0.001, .most = 1000.0 },
+				{ .name = "strength", .kind = argument_kind::NUMBER, .tip = "How much one dab moves a point's weight at the brush's middle, 0 to 1", .least = 0.0, .most = 1.0 }
+			}
+		},
+		{
+			.name = "weights_paint",
+			.title = "Paint weights",
+			.description = "Dabs the weight brush once on a skin where it is drawn now: the points within the radius lean more on the bone, less on it, or toward their neighbors, most at the middle. It is one step.",
+			.keywords = "skin weights paint dab brush bone",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = weighting_paint,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the skin_2d, as @id", .required = true },
+				{ .name = "bone", .kind = argument_kind::ENTITY, .tip = "One of the skin's bones, as @id", .required = true },
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across in the world, in units", .required = true },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up in the world, in units", .required = true },
+				{ .name = "radius", .kind = argument_kind::NUMBER, .tip = "The brush's reach, in units", .fallback = "0.5", .least = 0.001, .most = 1000.0 },
+				{ .name = "strength", .kind = argument_kind::NUMBER, .tip = "How much the dab moves a point's weight at its middle, 0 to 1", .fallback = "0.5", .least = 0.0, .most = 1.0 },
+				mode
+			}
+		}
+	};
 
-	mode.choices.push ( stock::text ( "add" ) );
-	mode.choices.push ( stock::text ( "remove" ) );
-	mode.choices.push ( stock::text ( "smooth" ) );
-	radius.least = 0.001;
-	radius.most = 1000.0;
-	strength.least = 0.0;
-	strength.most = 1.0;
-	made.needs = ACTION_NEEDS_WINDOW;
-	made.journaled = false;
-	made.arguments.push ( mode );
-	made.name = stock::text ( "weights_brush" );
-	made.title = stock::text ( "Weight brush" );
-	made.description = stock::text ( "Takes up the weight brush for the selected skin in the 2D scene view, or puts it down: dragging over the skin leans its points on the picked bone, takes them off it or smooths them." );
-	made.menu = stock::text ( "Edit/Weight brush" );
-	made.keywords = stock::text ( "skin weights paint brush bones influence" );
-	made.run = weighting_brush;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "bone", argument_kind::ENTITY, "The bone the brush paints, as @id", true, nullptr ) );
-	radius.fallback = stock::text ( );
-	strength.fallback = stock::text ( );
-	made.arguments.push ( radius );
-	made.arguments.push ( strength );
-	made.name = stock::text ( "weights_pick" );
-	made.title = stock::text ( "Pick weight bone" );
-	made.description = stock::text ( "Chooses the bone the weight brush paints, and its reach and strength when given, and takes up the brush." );
-	made.menu = stock::text ( );
-	made.keywords = stock::text ( "skin weights bone brush radius strength choose" );
-	made.run = weighting_pick;
-	actions_register ( registry, made, why );
-
-	radius.fallback = stock::text ( "0.5" );
-	strength.fallback = stock::text ( "0.5" );
-	strength.tip = stock::text ( "How much the dab moves a point's weight at its middle, 0 to 1" );
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with the skin_2d, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "bone", argument_kind::ENTITY, "One of the skin's bones, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where across in the world, in units", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where up in the world, in units", true, nullptr ) );
-	made.arguments.push ( radius );
-	made.arguments.push ( strength );
-	made.arguments.push ( mode );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.journaled = true;
-	made.name = stock::text ( "weights_paint" );
-	made.title = stock::text ( "Paint weights" );
-	made.description = stock::text ( "Dabs the weight brush once on a skin where it is drawn now: the points within the radius lean more on the bone, less on it, or toward their neighbors, most at the middle. It is one step." );
-	made.keywords = stock::text ( "skin weights paint dab brush bone" );
-	made.run = weighting_paint;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

@@ -9,22 +9,21 @@
 
 void workshop::layers_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A Photoshop file (.psd or .psb) in the game's folder, relative to it", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "pixels", argument_kind::NUMBER, "How many of the file's pixels make one unit", false, "100" ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where across, in units", false, "0" ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where up, in units", false, "0" ) );
-	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
-	made.name = stock::text ( "entity_create_layers" );
-	made.title = stock::text ( "Create from layered art" );
-	made.description = stock::text ( "Makes a 2D entity named after a Photoshop file with one sprite for each visible layer under it, each showing its layer where it sits on the canvas and drawn in the file's order, and one entity for each group holding its layers. It is selected and is one step." );
-	made.keywords = stock::text ( "photoshop psd psb layers character rig parts sprites import place add" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT;
-	made.journaled = true;
-	made.run = layers_create;
-	actions_register ( registry, made, why );
+	actions_row ( registry, {
+		.name = "entity_create_layers",
+		.title = "Create from layered art",
+		.description = "Makes a 2D entity named after a Photoshop file with one sprite for each visible layer under it, each showing its layer where it sits on the canvas and drawn in the file's order, and one entity for each group holding its layers. It is selected and is one step.",
+		.keywords = "photoshop psd psb layers character rig parts sprites import place add",
+		.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+		.run = layers_create,
+		.arguments = {
+			{ .name = "path", .tip = "A Photoshop file (.psd or .psb) in the game's folder, relative to it", .required = true },
+			{ .name = "pixels", .kind = argument_kind::NUMBER, .tip = "How many of the file's pixels make one unit", .fallback = "100" },
+			{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
+			{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "0" },
+			{ .name = "parent", .kind = argument_kind::ENTITY, .tip = "The entity to make it under, as @id; none for the top", .fallback = "none" }
+		}
+	} );
 
 }
 

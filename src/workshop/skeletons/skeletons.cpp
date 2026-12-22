@@ -16,28 +16,21 @@
 
 void workshop::skeletons_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-	action_argument columns = actions_argument ( "columns", argument_kind::WHOLE, "How many cells across each part's mesh is cut into, 1 to 64", false, "1" );
-	action_argument rows = actions_argument ( "rows", argument_kind::WHOLE, "How many cells up each part's mesh is cut into, 1 to 64", false, "1" );
-
-	columns.least = 1.0;
-	columns.most = 64.0;
-	rows.least = 1.0;
-	rows.most = 64.0;
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The character: an entity holding sprites, such as one entity_create_layers made, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "blend", argument_kind::TRUTH, "true also leans each part on its parent bone near the joint, by automatic weights, so joints bend smoothly; false moves each part whole with its own bone", false, "false" ) );
-	made.arguments.push ( columns );
-	made.arguments.push ( rows );
-	made.name = stock::text ( "rig_create" );
-	made.title = stock::text ( "Rig from layers" );
-	made.description = stock::text ( "Adds a bone chain to a character made of sprites, such as layered art: one bone for each sprite from the joint where it meets the part it hangs from to its far end, the largest part at the root, held by a Skeleton entity under the character, and binds each sprite to its bone. It is one step." );
-	made.menu = stock::text ( "Entity/Rig from layers" );
-	made.keywords = stock::text ( "rig bones skeleton layers psd character auto chain bind skin" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.journaled = true;
-	made.run = skeletons_create;
-	actions_register ( registry, made, why );
+	actions_row ( registry, {
+		.name = "rig_create",
+		.title = "Rig from layers",
+		.description = "Adds a bone chain to a character made of sprites, such as layered art: one bone for each sprite from the joint where it meets the part it hangs from to its far end, the largest part at the root, held by a Skeleton entity under the character, and binds each sprite to its bone. It is one step.",
+		.menu = "Entity/Rig from layers",
+		.keywords = "rig bones skeleton layers psd character auto chain bind skin",
+		.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+		.run = skeletons_create,
+		.arguments = {
+			{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The character: an entity holding sprites, such as one entity_create_layers made, as @id", .required = true },
+			{ .name = "blend", .kind = argument_kind::TRUTH, .tip = "true also leans each part on its parent bone near the joint, by automatic weights, so joints bend smoothly; false moves each part whole with its own bone", .fallback = "false" },
+			{ .name = "columns", .kind = argument_kind::WHOLE, .tip = "How many cells across each part's mesh is cut into, 1 to 64", .fallback = "1", .least = 1.0, .most = 64.0 },
+			{ .name = "rows", .kind = argument_kind::WHOLE, .tip = "How many cells up each part's mesh is cut into, 1 to 64", .fallback = "1", .least = 1.0, .most = 64.0 }
+		}
+	} );
 
 }
 

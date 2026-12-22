@@ -7,81 +7,85 @@
 
 void workshop::tiles_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-	action_argument tile = actions_argument ( "tile", argument_kind::WHOLE, "The tile to lay: n shows cell n - 1 of the map's sheet, 0 erases", true, nullptr );
+	const argument_row map = { .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the tile map, as @id", .required = true };
+	const argument_row tile = { .name = "tile", .kind = argument_kind::WHOLE, .tip = "The tile to lay: n shows cell n - 1 of the map's sheet, 0 erases", .required = true, .least = 0.0, .most = 65535.0 };
+	const action_row rows [ ] = {
+		{
+			.name = "tiles_paint",
+			.title = "Paint tiles",
+			.description = "Lays one tile over a rectangle of a tile map's cells, or erases them with tile 0. It is one step.",
+			.keywords = "tile tilemap paint draw lay place brush rectangle erase",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = tiles_paint,
+			.arguments = {
+				map,
+				{ .name = "x", .kind = argument_kind::WHOLE, .tip = "The first column, counted from 0 at the left", .required = true },
+				{ .name = "y", .kind = argument_kind::WHOLE, .tip = "The first row, counted from 0 at the bottom", .required = true },
+				tile,
+				{ .name = "width", .kind = argument_kind::WHOLE, .tip = "How many columns to lay it across", .fallback = "1" },
+				{ .name = "height", .kind = argument_kind::WHOLE, .tip = "How many rows to lay it up", .fallback = "1" }
+			}
+		},
+		{
+			.name = "tiles_fill",
+			.title = "Fill tiles",
+			.description = "Lays one tile over every cell joined to the starting one, side by side, that holds the same tile as it, empty cells included. It is one step.",
+			.keywords = "tile tilemap fill flood bucket area region",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = tiles_fill,
+			.arguments = {
+				map,
+				{ .name = "x", .kind = argument_kind::WHOLE, .tip = "The column to start from", .required = true },
+				{ .name = "y", .kind = argument_kind::WHOLE, .tip = "The row to start from", .required = true },
+				tile
+			}
+		},
+		{
+			.name = "tiles_pick",
+			.title = "Pick tile",
+			.description = "Chooses the tile the brush and the fill lay in the 2D scene view, and takes up the brush if the eraser was in hand.",
+			.keywords = "tile palette choose select swatch",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = tiles_pick,
+			.arguments = { { .name = "tile", .kind = argument_kind::WHOLE, .tip = "The tile to paint with, from 1", .required = true, .least = 1.0, .most = 65535.0 } }
+		},
+		{
+			.name = "tiles_brush",
+			.title = "Tile brush",
+			.description = "Paints the picked tile into the selected tile map where the pointer drags in the 2D scene view.",
+			.menu = "Edit/Tile brush",
+			.shortcut = "B",
+			.keywords = "tile tilemap paint brush pencil draw",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = tiles_tool_paint
+		},
+		{
+			.name = "tiles_eraser",
+			.title = "Tile eraser",
+			.description = "Empties the cells of the selected tile map where the pointer drags in the 2D scene view.",
+			.menu = "Edit/Tile eraser",
+			.shortcut = "D",
+			.keywords = "tile tilemap erase eraser clear remove",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = tiles_tool_erase
+		},
+		{
+			.name = "tiles_bucket",
+			.title = "Tile fill",
+			.description = "Fills the joined cells under a click with the picked tile in the selected tile map in the 2D scene view.",
+			.menu = "Edit/Tile fill",
+			.shortcut = "G",
+			.keywords = "tile tilemap fill flood bucket",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = tiles_tool_fill
+		}
+	};
 
-	tile.least = 0.0;
-	tile.most = 65535.0;
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.journaled = true;
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with the tile map, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::WHOLE, "The first column, counted from 0 at the left", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::WHOLE, "The first row, counted from 0 at the bottom", true, nullptr ) );
-	made.arguments.push ( tile );
-	made.arguments.push ( actions_argument ( "width", argument_kind::WHOLE, "How many columns to lay it across", false, "1" ) );
-	made.arguments.push ( actions_argument ( "height", argument_kind::WHOLE, "How many rows to lay it up", false, "1" ) );
-	made.name = stock::text ( "tiles_paint" );
-	made.title = stock::text ( "Paint tiles" );
-	made.description = stock::text ( "Lays one tile over a rectangle of a tile map's cells, or erases them with tile 0. It is one step." );
-	made.keywords = stock::text ( "tile tilemap paint draw lay place brush rectangle erase" );
-	made.run = tiles_paint;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with the tile map, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::WHOLE, "The column to start from", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::WHOLE, "The row to start from", true, nullptr ) );
-	made.arguments.push ( tile );
-	made.name = stock::text ( "tiles_fill" );
-	made.title = stock::text ( "Fill tiles" );
-	made.description = stock::text ( "Lays one tile over every cell joined to the starting one, side by side, that holds the same tile as it, empty cells included. It is one step." );
-	made.keywords = stock::text ( "tile tilemap fill flood bucket area region" );
-	made.run = tiles_fill;
-	actions_register ( registry, made, why );
-
-	action_argument picked = actions_argument ( "tile", argument_kind::WHOLE, "The tile to paint with, from 1", true, nullptr );
-
-	picked.least = 1.0;
-	picked.most = 65535.0;
-	made.arguments.clear ( );
-	made.arguments.push ( picked );
-	made.needs = ACTION_NEEDS_WINDOW;
-	made.journaled = false;
-	made.name = stock::text ( "tiles_pick" );
-	made.title = stock::text ( "Pick tile" );
-	made.description = stock::text ( "Chooses the tile the brush and the fill lay in the 2D scene view, and takes up the brush if the eraser was in hand." );
-	made.keywords = stock::text ( "tile palette choose select swatch" );
-	made.run = tiles_pick;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "tiles_brush" );
-	made.title = stock::text ( "Tile brush" );
-	made.description = stock::text ( "Paints the picked tile into the selected tile map where the pointer drags in the 2D scene view." );
-	made.menu = stock::text ( "Edit/Tile brush" );
-	made.keywords = stock::text ( "tile tilemap paint brush pencil draw" );
-	made.shortcut = stock::text ( "B" );
-	made.run = tiles_tool_paint;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "tiles_eraser" );
-	made.title = stock::text ( "Tile eraser" );
-	made.description = stock::text ( "Empties the cells of the selected tile map where the pointer drags in the 2D scene view." );
-	made.menu = stock::text ( "Edit/Tile eraser" );
-	made.keywords = stock::text ( "tile tilemap erase eraser clear remove" );
-	made.shortcut = stock::text ( "D" );
-	made.run = tiles_tool_erase;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "tiles_bucket" );
-	made.title = stock::text ( "Tile fill" );
-	made.description = stock::text ( "Fills the joined cells under a click with the picked tile in the selected tile map in the 2D scene view." );
-	made.menu = stock::text ( "Edit/Tile fill" );
-	made.keywords = stock::text ( "tile tilemap fill flood bucket" );
-	made.shortcut = stock::text ( "G" );
-	made.run = tiles_tool_fill;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 
