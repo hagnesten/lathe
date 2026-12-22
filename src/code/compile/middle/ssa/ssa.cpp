@@ -242,7 +242,7 @@ bool code::ssa_dominates ( const ssa_graph& graph, int32_t a, int32_t b ) {
 
 }
 
-void code::ssa_operands ( ir_function& into, int32_t value, int32_t*& slots, int32_t& count, stock::list < int32_t* >& out ) {
+void code::ssa_operands ( ir_function& into, int32_t value, stock::list < int32_t* >& out ) {
 
 	ir_instruction& one = into.values [ value ];
 
@@ -268,9 +268,6 @@ void code::ssa_operands ( ir_function& into, int32_t value, int32_t*& slots, int
 			out.push ( &into.operands [ one.first + i * 2 + 1 ] );
 
 	}
-
-	slots = nullptr;
-	count = out.count ( );
 
 }
 
@@ -335,8 +332,6 @@ int32_t code::ssa_resolve ( stock::list < int32_t >& forward, int32_t value ) {
 void code::ssa_forward ( ir_function& into, stock::list < int32_t >& forward ) {
 
 	stock::list < int32_t* > places;
-	int32_t* slots = nullptr;
-	int32_t count = 0;
 
 	for ( ir_block& block : into.blocks ) {
 
@@ -345,7 +340,7 @@ void code::ssa_forward ( ir_function& into, stock::list < int32_t >& forward ) {
 
 		for ( int32_t at : block.code ) {
 
-			ssa_operands ( into, at, slots, count, places );
+			ssa_operands ( into, at, places );
 
 			for ( int32_t* place : places )
 				*place = ssa_resolve ( forward, *place );

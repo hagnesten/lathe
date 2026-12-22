@@ -539,10 +539,8 @@ bool code::optimize_fold ( ir_function& into ) {
 		for ( int32_t at : block.code ) {
 
 			stock::list < int32_t* > places;
-			int32_t* slots = nullptr;
-			int32_t count = 0;
 
-			ssa_operands ( into, at, slots, count, places );
+			ssa_operands ( into, at, places );
 
 			for ( int32_t* place : places )
 				if ( *place >= 0 && *place < forward.count ( ) )
@@ -585,59 +583,58 @@ bool code::optimize_fold ( ir_function& into ) {
 
 }
 
+bool code::optimize_must_stay ( const ir_function& from, const ir_instruction& one ) {
+
+	int64_t divisor = 0;
+
+	if ( one.op == ir_op::DIV_S || one.op == ir_op::DIV_U || one.op == ir_op::REM_S || one.op == ir_op::REM_U )
+		return !optimize_constant ( from, one.b, divisor ) || divisor == 0;
+
+	return ir_has_effect ( one.op ) || ( one.op == ir_op::LOAD && ( one.flags & IR_VOLATILE ) );
+
+}
+
 bool code::optimize_dead ( ir_function& into ) {
 
+	stock::list < uint8_t > removed;
+	stock::list < int32_t > wanted;
+	stock::list < int32_t* > operands;
 	bool changed = false;
 
-	for ( int32_t round = 0; round < 16; round++ ) {
+	removed.fill ( into.values.count ( ), 1 );
 
-		stock::list < int32_t > uses;
-		stock::list < uint8_t > removed;
-		bool any = false;
+	for ( const ir_block& block : into.blocks )
+		for ( int32_t at : block.code )
+			if ( block.alive && optimize_must_stay ( into, into.values [ at ] ) )
+				wanted.push ( at );
 
-		ssa_uses ( into, uses );
-		removed.fill ( into.values.count ( ), 0 );
+	while ( !wanted.empty ( ) ) {
 
-		for ( const ir_block& block : into.blocks ) {
+		int32_t at = wanted.back ( );
 
-			if ( !block.alive )
-				continue;
+		wanted.pop ( );
 
-			for ( int32_t at : block.code ) {
+		if ( !removed [ at ] )
+			continue;
 
-				const ir_instruction& one = into.values [ at ];
+		removed [ at ] = 0;
+		ssa_operands ( into, at, operands );
 
-				if ( ir_has_effect ( one.op ) || uses [ at ] > 0 || ( one.op == ir_op::LOAD && ( one.flags & IR_VOLATILE ) ) )
-					continue;
-
-				if ( one.op == ir_op::DIV_S || one.op == ir_op::DIV_U || one.op == ir_op::REM_S || one.op == ir_op::REM_U ) {
-
-					int64_t divisor = 0;
-
-					if ( !optimize_constant ( into, one.b, divisor ) || divisor == 0 )
-						continue;
-
-				}
-
-				removed [ at ] = 1;
-				any = true;
-
-			}
-
-		}
-
-		if ( !any )
-			break;
-
-		ssa_remove_marked ( into, removed );
-		changed = true;
+		for ( int32_t* operand : operands )
+			wanted.push ( *operand );
 
 	}
+
+	for ( const ir_block& block : into.blocks )
+		for ( int32_t at : block.code )
+			changed = changed || ( block.alive && removed [ at ] );
+
+	if ( changed )
+		ssa_remove_marked ( into, removed );
 
 	return changed;
 
 }
-
 bool code::optimize_branches ( ir_function& into ) {
 
 	bool changed = false;

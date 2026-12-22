@@ -25,7 +25,7 @@ namespace code {
 
 	void ssa_uses ( const ir_function& from, stock::list < int32_t >& counts );
 
-	void ssa_operands ( ir_function& into, int32_t value, int32_t*& slots, int32_t& count, stock::list < int32_t* >& out );
+	void ssa_operands ( ir_function& into, int32_t value, stock::list < int32_t* >& out );
 
 	void ssa_forward ( ir_function& into, stock::list < int32_t >& forward );
 

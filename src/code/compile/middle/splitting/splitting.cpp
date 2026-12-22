@@ -68,8 +68,6 @@ void code::splitting_check ( splitting_state& s ) {
 
 	ir_function& into = *s.into;
 	stock::list < int32_t* > operands;
-	int32_t* first = nullptr;
-	int32_t count = 0;
 
 	for ( const ir_block& block : into.blocks ) {
 
@@ -83,7 +81,7 @@ void code::splitting_check ( splitting_state& s ) {
 			if ( s.root [ at ] >= 0 )
 				continue;
 
-			ssa_operands ( into, at, first, count, operands );
+			ssa_operands ( into, at, operands );
 
 			for ( int32_t* operand : operands ) {
 

@@ -155,10 +155,32 @@ void tests::addresses_fold_into_the_access ( check& report ) {
 
 }
 
+void tests::unread_work_is_left_out ( check& report ) {
+
+	back_program program;
+
+	if ( back_build ( R"(
+		extern "C" int summed ( const int* list, int count ) { int lost = 1; int sum = 0; for ( int i = 0; i < count; i++ ) { lost = lost * list [ i ] + i; sum += i; } return sum; }
+		extern "C" int faulty ( int a, int b ) { int lost = a / b; return a; }
+	)", program, report ) ) {
+
+		int32_t ( *summed ) ( const int32_t*, int32_t ) = reinterpret_cast < int32_t ( * ) ( const int32_t*, int32_t ) > ( back_function ( program, "summed" ) );
+
+		report.same ( summed ( nullptr, 5 ), 10, "0 + 1 + 2 + 3 + 4, and the list is never read" );
+		report.same ( repeats_count ( program, "summed", code::ir_op::MUL ), 0, "a value that only feeds itself around the loop is gone" );
+		report.same ( repeats_count ( program, "faulty", code::ir_op::DIV_S ), 1, "a division that may stop the program stays" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::repeats_tests ( suite& into ) {
 
 	into.add ( "repeated_work_is_done_once", repeated_work_is_done_once );
 	into.add ( "repeated_reads_see_every_write", repeated_reads_see_every_write );
 	into.add ( "addresses_fold_into_the_access", addresses_fold_into_the_access );
+	into.add ( "unread_work_is_left_out", unread_work_is_left_out );
 
 }

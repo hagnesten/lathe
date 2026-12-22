@@ -207,8 +207,6 @@ void code::suspend_note ( const ir_function& from, suspend_state& state, int32_t
 void code::suspend_find ( ir_function& into, suspend_state& state ) {
 
 	stock::list < int32_t* > operands;
-	int32_t* slots = nullptr;
-	int32_t count = 0;
 
 	state.kept.fill ( into.values.count ( ), -1 );
 	state.fetched.fill ( into.values.count ( ), -1 );
@@ -217,9 +215,9 @@ void code::suspend_find ( ir_function& into, suspend_state& state ) {
 
 		for ( int32_t at : into.blocks [ b ].code ) {
 
-			ssa_operands ( into, at, slots, count, operands );
+			ssa_operands ( into, at, operands );
 
-			for ( int32_t i = 0; i < count; i++ )
+			for ( int32_t i = 0; i < operands.count ( ); i++ )
 				suspend_note ( into, state, *operands [ i ], into.values [ at ].op == ir_op::PHI ? into.operands [ into.values [ at ].first + i * 2 ] : b );
 
 		}
@@ -324,8 +322,6 @@ void code::suspend_rewrite ( ir_function& into, suspend_state& state, int32_t bl
 	int32_t tail = code.count ( ) - ( ir_invoke_pad ( into, block ) >= 0 ? 2 : 1 );
 	int32_t at = 0;
 	stock::list < int32_t* > operands;
-	int32_t* slots = nullptr;
-	int32_t count = 0;
 
 	state.code.clear ( );
 
@@ -344,9 +340,9 @@ void code::suspend_rewrite ( ir_function& into, suspend_state& state, int32_t bl
 		if ( at == tail )
 			suspend_leave ( into, state, block );
 
-		ssa_operands ( into, code [ at ], slots, count, operands );
+		ssa_operands ( into, code [ at ], operands );
 
-		for ( int32_t i = 0; i < count; i++ ) {
+		for ( int32_t i = 0; i < operands.count ( ); i++ ) {
 
 			int32_t value = *operands [ i ];
 
@@ -355,7 +351,7 @@ void code::suspend_rewrite ( ir_function& into, suspend_state& state, int32_t bl
 
 			int32_t fetched = suspend_fetch ( into, state, value, block );
 
-			ssa_operands ( into, code [ at ], slots, count, operands );
+			ssa_operands ( into, code [ at ], operands );
 			*operands [ i ] = fetched;
 
 		}

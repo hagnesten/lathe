@@ -92,8 +92,6 @@ void code::repeats_open ( repeats_state& s ) {
 
 	ir_function& into = *s.into;
 	stock::list < int32_t* > operands;
-	int32_t* first = nullptr;
-	int32_t count = 0;
 
 	s.open.fill ( into.values.count ( ), 1 );
 
@@ -108,7 +106,7 @@ void code::repeats_open ( repeats_state& s ) {
 			bool reaches = !( one.flags & IR_VOLATILE ) && ( one.op == ir_op::LOAD || one.op == ir_op::STORE || one.op == ir_op::COPY_MEMORY || one.op == ir_op::ZERO_MEMORY );
 			bool steps = one.op == ir_op::ADD && into.values [ one.b ].op == ir_op::CONSTANT;
 
-			ssa_operands ( into, at, first, count, operands );
+			ssa_operands ( into, at, operands );
 
 			for ( int32_t* operand : operands )
 				if ( !( steps || ( reaches && ( operand == &one.a || ( one.op == ir_op::COPY_MEMORY && operand == &one.b ) ) ) ) )
@@ -204,15 +202,13 @@ void code::repeats_block ( repeats_state& s, int32_t block ) {
 	ir_function& into = *s.into;
 	stock::list < repeats_held > held;
 	stock::list < int32_t* > operands;
-	int32_t* first = nullptr;
-	int32_t count = 0;
 
 	if ( s.graph.predecessors [ block ].count ( ) == 1 )
 		held = s.held [ s.graph.predecessors [ block ] [ 0 ] ];
 
 	for ( int32_t at : into.blocks [ block ].code ) {
 
-		ssa_operands ( into, at, first, count, operands );
+		ssa_operands ( into, at, operands );
 
 		for ( int32_t* operand : operands )
 			*operand = ssa_resolve ( s.forward, *operand );

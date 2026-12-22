@@ -18,6 +18,8 @@ namespace tests {
 
 	void addresses_fold_into_the_access ( check& report );
 
+	void unread_work_is_left_out ( check& report );
+
 	void repeats_tests ( suite& into );
 
 }

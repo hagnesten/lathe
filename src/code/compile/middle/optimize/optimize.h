@@ -12,6 +12,8 @@ namespace code {
 
 	bool optimize_fold_one ( ir_function& into, int32_t value, int32_t& replacement );
 
+	bool optimize_must_stay ( const ir_function& from, const ir_instruction& one );
+
 	bool optimize_dead ( ir_function& into );
 
 	bool optimize_branches ( ir_function& into );
