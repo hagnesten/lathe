@@ -43,7 +43,7 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 
 	if ( !option_value ( arguments, "--project" ) ) {
 
-		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--record file] [--ticks n]" ) );
+		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--record file] [--share] [--relay address] [--ticks n]" ) );
 
 		return 1;
 
@@ -115,6 +115,7 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 
 	game.password = stock::text ( option_value ( arguments, "--password" ) );
 	game.host_password = stock::text ( option_value ( arguments, "--host-password" ) );
+	dedicated_relay ( arguments, game.rules );
 
 	if ( !dedicated_address ( arguments, at, why ) ) {
 
@@ -141,8 +142,12 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 	if ( match::hosted_open ( *made, game, net::sim_settings ( ), &at, nullptr, why ) ) {
 
 		play::game_tape tape;
+		bool shared = !option_given ( arguments, "--share" ) || match::hosted_share ( *made, game.rules, os::clock_now ( ), why );
 
-		if ( dedicated_tape ( tape, *made, option_value ( arguments, "--record" ) ) ) {
+		if ( !shared )
+			dedicated_fail ( "the game was not shared", why );
+
+		if ( shared && dedicated_tape ( tape, *made, option_value ( arguments, "--record" ) ) ) {
 
 			stock::writer said;
 
@@ -171,6 +176,36 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 	stock::destroy ( made );
 
 	return code;
+
+}
+
+void program::dedicated_relay ( const stock::list < stock::text >& arguments, net::session_rules& rules ) {
+
+	if ( const char* relay = option_value ( arguments, "--relay" ) )
+		rules.relay = stock::text ( relay );
+
+}
+
+void program::dedicated_code ( const net::route& through, net::route_state& known ) {
+
+	stock::writer line;
+	stock::text code;
+
+	if ( through.state == known )
+		return;
+
+	if ( through.state == net::route_state::OPEN ) {
+
+		net::notes_code_say ( through.code, code );
+		line.add ( "lathe: join with the code " ).add ( code ).letter ( '\n' );
+		os::console_write ( line.get ( ), line.size ( ) );
+
+	}
+
+	if ( through.state == net::route_state::FAILED )
+		dedicated_fail ( "the game is not shared", stock::text ( net::notes_refusal_name ( through.refusal ) ) );
+
+	known = through.state;
 
 }
 
@@ -208,6 +243,7 @@ int32_t program::dedicated_loop ( match::hosted& of, match::match_feed& feed, pl
 	int64_t reported = next;
 	int32_t done = 0;
 	bool fine = true;
+	net::route_state shared = net::route_state::OFF;
 
 	os::stopping_begin ( );
 
@@ -217,6 +253,7 @@ int32_t program::dedicated_loop ( match::hosted& of, match::match_feed& feed, pl
 		fine = match::hosted_timed_tick ( of, os::clock_now ( ) );
 		match::feeding_update ( feed, *of.play.in, os::clock_now ( ) );
 		dedicated_note ( tape, of );
+		dedicated_code ( server.link.wire.through, shared );
 		done++;
 		next += step;
 

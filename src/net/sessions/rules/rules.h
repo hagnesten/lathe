@@ -6,7 +6,8 @@
 #include "net/sessions/server_side/server_side.h"
 #include "net/sessions/client_side/client_side.h"
 
-#define RULES_COUNT 15
+#define RULES_COUNT 16
+#define RULES_WORDS 2
 
 namespace net {
 
@@ -27,7 +28,9 @@ namespace net {
 		double together = 0.0;
 		double input_delay = 2.0;
 		double guess_most = 8.0;
+		double relay_only = 0.0;
 		stock::text feed;
+		stock::text relay;
 
 	};
 
@@ -43,7 +46,19 @@ namespace net {
 
 	};
 
+	struct rule_words {
+
+		const char* field;
+		const char* title;
+		const char* note;
+		const char* takes;
+		stock::text session_rules::* value;
+
+	};
+
 	extern const rule_setting rules_settings [ RULES_COUNT ];
+
+	extern const rule_words rules_worded [ RULES_WORDS ];
 
 	const rule_setting* rules_find ( const char* field );
 

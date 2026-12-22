@@ -3,6 +3,7 @@
 #include "stock/ciphers/sealing/sealing.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/strings/writer/writer.h"
 
 net::endpoint::~endpoint ( ) {
 
@@ -85,6 +86,24 @@ void net::endpoint_serve ( endpoint& of ) {
 
 }
 
+bool net::endpoint_offer ( endpoint& of, const os::net_address& relay, bool hidden, int64_t now, stock::text& why ) {
+
+	uint64_t salt = 0;
+
+	if ( !endpoint_draw ( of, &salt, sizeof ( salt ) ) ) {
+
+		why = stock::text ( ENDPOINT_NO_RANDOM );
+
+		return false;
+
+	}
+
+	routes_host ( of.wire.through, relay, hidden, salt, now );
+
+	return true;
+
+}
+
 bool net::endpoint_connect ( endpoint& of, const os::net_address& server, int64_t now, stock::text& why ) {
 
 	uint64_t salt = 0;
@@ -106,6 +125,16 @@ bool net::endpoint_connect ( endpoint& of, const os::net_address& server, int64_
 
 	}
 
+	bool coded = !of.settings.code.empty ( );
+
+	if ( coded && !routes_join ( of.wire.through, server, of.settings.code.get ( ), salt, now ) ) {
+
+		why = stock::writer ( ).add ( of.settings.code ).add ( " is not a join code, which has eight letters and digits" ).take ( );
+
+		return false;
+
+	}
+
 	of.serving = false;
 	of.links.clear ( );
 	of.links.resize ( 1 );
@@ -113,7 +142,7 @@ bool net::endpoint_connect ( endpoint& of, const os::net_address& server, int64_
 	link& made = of.links [ 0 ];
 
 	made.state = link_state::REQUESTING;
-	made.peer = server;
+	made.peer = coded ? routes_address ( ROOMS_HOST ) : server;
 	made.salt = salt;
 	made.script.protocol = of.settings.protocol;
 	made.script.version = of.settings.version;
@@ -137,6 +166,8 @@ int32_t net::endpoint_update ( endpoint& of, int64_t now ) {
 	if ( of.sim.on )
 		sim_flush ( of.sim, now, of.wire );
 
+	wire_update ( of.wire, now );
+
 	while ( taken < ENDPOINT_RECEIVES_MOST && wire_receive ( of.wire, of.room.data ( ), of.room.count ( ), got, from ) ) {
 
 		endpoint_take ( of, of.room.data ( ), got, from, now );
@@ -158,6 +189,14 @@ int32_t net::endpoint_update ( endpoint& of, int64_t now ) {
 		link& one = of.links [ i ];
 
 		if ( one.state == link_state::REQUESTING || one.state == link_state::RESPONDING ) {
+
+			if ( of.wire.through.state == route_state::FAILED ) {
+
+				endpoint_end ( of, i, endpoint_refusal ( of.wire.through.refusal ), now );
+
+				continue;
+
+			}
 
 			if ( now - one.started > of.settings.connect_most ) {
 
@@ -709,6 +748,27 @@ void net::endpoint_close ( endpoint& of, int64_t now ) {
 		sim_flush ( of.sim, 0x7FFFFFFFFFFFFFFFll, of.wire );
 
 	wire_close ( of.wire );
+
+}
+
+net::link_end net::endpoint_refusal ( note_refusal why ) {
+
+	switch ( why ) {
+
+		case note_refusal::NO_SUCH_CODE:
+		case note_refusal::TOO_MANY_TRIES:
+			return link_end::WRONG_CODE;
+
+		case note_refusal::ROOM_FULL:
+			return link_end::DENIED_FULL;
+
+		case note_refusal::VERSION:
+			return link_end::DENIED_VERSION;
+
+		default:
+			return link_end::TIMED_OUT;
+
+	}
 
 }
 

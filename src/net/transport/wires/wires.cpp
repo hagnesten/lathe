@@ -39,6 +39,16 @@ bool net::wire_open_hub ( net_wire& out, wire_hub& hub ) {
 
 }
 
+bool net::hub_admits ( const hub_box& box, const os::net_address& from ) {
+
+	for ( const os::net_address& one : box.spoken )
+		if ( os::address_same ( one, from ) )
+			return true;
+
+	return !box.guarded;
+
+}
+
 int32_t net::hub_box_of ( const wire_hub& hub, const os::net_address& at ) {
 
 	if ( at.family != os::address_family::V4 || !os::address_is_loopback ( at ) || at.port < WIRES_HUB_FIRST_PORT )
@@ -53,7 +63,44 @@ int32_t net::hub_box_of ( const wire_hub& hub, const os::net_address& at ) {
 
 }
 
+void net::wire_update ( net_wire& on, int64_t now ) {
+
+	stock::list < relay_sent > out;
+
+	routes_update ( on.through, now, out );
+
+	for ( const relay_sent& one : out )
+		wire_put ( on, one.to, one.bytes.data ( ), one.bytes.count ( ) );
+
+}
+
 bool net::wire_send ( net_wire& on, const os::net_address& to, const uint8_t* bytes, int32_t size ) {
+
+	relay_sent wrapped;
+
+	if ( on.through.state == route_state::OFF || routes_number ( to ) < 0 )
+		return wire_put ( on, to, bytes, size );
+
+	return !routes_send ( on.through, to, bytes, size, wrapped ) || wire_put ( on, wrapped.to, wrapped.bytes.data ( ), wrapped.bytes.count ( ) );
+
+}
+
+bool net::wire_receive ( net_wire& on, uint8_t* into, int32_t room, int32_t& got, os::net_address& from ) {
+
+	stock::list < relay_sent > answers;
+	bool taken = false;
+
+	while ( !taken && wire_take ( on, into, room, got, from ) )
+		taken = routes_take ( on.through, into, got, from, answers );
+
+	for ( const relay_sent& one : answers )
+		wire_put ( on, one.to, one.bytes.data ( ), one.bytes.count ( ) );
+
+	return taken;
+
+}
+
+bool net::wire_put ( net_wire& on, const os::net_address& to, const uint8_t* bytes, int32_t size ) {
 
 	if ( size < 0 || size > SOCKETS_DATAGRAM_MOST )
 		return false;
@@ -65,8 +112,12 @@ bool net::wire_send ( net_wire& on, const os::net_address& to, const uint8_t* by
 		return false;
 
 	int32_t index = hub_box_of ( *on.hub, to );
+	hub_box& mine = on.hub->boxes [ on.box ];
 
-	if ( index < 0 || !on.hub->boxes [ index ].open || on.hub->boxes [ index ].waiting.count ( ) - on.hub->boxes [ index ].read >= WIRES_HUB_WAITING_MOST ) {
+	if ( mine.guarded && !hub_admits ( mine, to ) )
+		mine.spoken.push ( to );
+
+	if ( index < 0 || !on.hub->boxes [ index ].open || !hub_admits ( on.hub->boxes [ index ], on.address ) || on.hub->boxes [ index ].waiting.count ( ) - on.hub->boxes [ index ].read >= WIRES_HUB_WAITING_MOST ) {
 
 		on.hub->undelivered++;
 
@@ -85,7 +136,7 @@ bool net::wire_send ( net_wire& on, const os::net_address& to, const uint8_t* by
 
 }
 
-bool net::wire_receive ( net_wire& on, uint8_t* into, int32_t room, int32_t& got, os::net_address& from ) {
+bool net::wire_take ( net_wire& on, uint8_t* into, int32_t room, int32_t& got, os::net_address& from ) {
 
 	got = 0;
 
@@ -147,6 +198,13 @@ bool net::wire_is_open ( const net_wire& of ) {
 }
 
 void net::wire_close ( net_wire& of ) {
+
+	stock::list < relay_sent > goodbyes;
+
+	routes_leave ( of.through, goodbyes );
+
+	for ( const relay_sent& one : goodbyes )
+		wire_put ( of, one.to, one.bytes.data ( ), one.bytes.count ( ) );
 
 	if ( of.kind == wire_kind::SOCKET )
 		os::udp_close ( of.socket );

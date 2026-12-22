@@ -421,6 +421,9 @@
     <ClCompile Include="src\net\prediction\interpolator\interpolator.cpp" />
     <ClCompile Include="src\net\prediction\rewinding\rewinding.cpp" />
     <ClCompile Include="src\net\prediction\shots\shots.cpp" />
+    <ClCompile Include="src\net\relay\notes\notes.cpp" />
+    <ClCompile Include="src\net\relay\rooms\rooms.cpp" />
+    <ClCompile Include="src\net\relay\routes\routes.cpp" />
     <ClCompile Include="src\net\replication\catalog\catalog.cpp" />
     <ClCompile Include="src\net\replication\figures\figures.cpp" />
     <ClCompile Include="src\net\replication\guessing\guessing.cpp" />
@@ -575,6 +578,7 @@
     <ClCompile Include="src\program\preferring\preferring.cpp" />
     <ClCompile Include="src\program\recording\recording.cpp" />
     <ClCompile Include="src\program\reflecting\reflecting.cpp" />
+    <ClCompile Include="src\program\relaying\relaying.cpp" />
     <ClCompile Include="src\program\running\running.cpp" />
     <ClCompile Include="src\program\serving\serving.cpp" />
     <ClCompile Include="src\program\shading\shading.cpp" />
@@ -910,6 +914,7 @@
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
     <ClCompile Include="src\tests\reflections_tests\reflections_tests.cpp" />
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
+    <ClCompile Include="src\tests\relay_tests\relay_tests.cpp" />
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
     <ClCompile Include="src\tests\replication_tests\replication_tests.cpp" />
     <ClCompile Include="src\tests\retarget_tests\retarget_tests.cpp" />
@@ -1571,6 +1576,9 @@
     <ClInclude Include="src\net\prediction\interpolator\interpolator.h" />
     <ClInclude Include="src\net\prediction\rewinding\rewinding.h" />
     <ClInclude Include="src\net\prediction\shots\shots.h" />
+    <ClInclude Include="src\net\relay\notes\notes.h" />
+    <ClInclude Include="src\net\relay\rooms\rooms.h" />
+    <ClInclude Include="src\net\relay\routes\routes.h" />
     <ClInclude Include="src\net\replication\catalog\catalog.h" />
     <ClInclude Include="src\net\replication\figures\figures.h" />
     <ClInclude Include="src\net\replication\guessing\guessing.h" />
@@ -1742,6 +1750,7 @@
     <ClInclude Include="src\program\preferring\preferring.h" />
     <ClInclude Include="src\program\recording\recording.h" />
     <ClInclude Include="src\program\reflecting\reflecting.h" />
+    <ClInclude Include="src\program\relaying\relaying.h" />
     <ClInclude Include="src\program\running\running.h" />
     <ClInclude Include="src\program\serving\serving.h" />
     <ClInclude Include="src\program\shading\shading.h" />
@@ -2091,6 +2100,7 @@
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
     <ClInclude Include="src\tests\reflections_tests\reflections_tests.h" />
     <ClInclude Include="src\tests\registry_tests\registry_tests.h" />
+    <ClInclude Include="src\tests\relay_tests\relay_tests.h" />
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
     <ClInclude Include="src\tests\replication_tests\replication_tests.h" />
     <ClInclude Include="src\tests\retarget_tests\retarget_tests.h" />

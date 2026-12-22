@@ -3,6 +3,7 @@
 #include "world/assets/assets.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
 
 match::hosted::~hosted ( ) {
 
@@ -96,6 +97,43 @@ bool match::hosted_update ( hosted& of, int64_t now ) {
 			return false;
 
 	return true;
+
+}
+
+bool match::hosted_relay ( const net::session_rules& rules, os::net_address& out, stock::text& why ) {
+
+	if ( rules.relay.empty ( ) || !os::address_parse ( rules.relay.get ( ), out ) ) {
+
+		why = rules.relay.empty ( ) ? stock::text ( "the project names no relay" ) : stock::writer ( ).add ( rules.relay ).add ( " is not the address of a relay" ).take ( );
+
+		return false;
+
+	}
+
+	if ( out.port == 0 )
+		out.port = HOSTED_RELAY_PORT;
+
+	return true;
+
+}
+
+bool match::hosted_share ( hosted& of, const net::session_rules& rules, int64_t now, stock::text& why ) {
+
+	os::net_address door = net::endpoint_address ( of.server.link );
+	os::net_address relay;
+
+	if ( !hosted_relay ( rules, relay, why ) )
+		return false;
+
+	if ( door.family != relay.family || ( os::address_is_loopback ( door ) && !os::address_is_loopback ( relay ) ) ) {
+
+		why = stock::text ( "a game that listens only on this computer cannot be shared through a relay elsewhere" );
+
+		return false;
+
+	}
+
+	return net::endpoint_offer ( of.server.link, relay, rules.relay_only > 0.0, now, why );
 
 }
 

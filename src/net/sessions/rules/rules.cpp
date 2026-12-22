@@ -9,6 +9,7 @@ constinit const net::rule_setting net::rules_settings [ RULES_COUNT ] = {
 	{ "watch_delay", "Watch delay", "Seconds behind the players that watchers are shown the game", 0.0, 900.0, true, &session_rules::late },
 	{ "seat_held", "Seat held", "Seconds the place of a player whose connection was lost is kept", 0.0, 3600.0, true, &session_rules::held },
 	{ "hand_over", "Hand over", "1 lets another player go on hosting when the host leaves, 0 ends the game", 0.0, 1.0, true, &session_rules::hand_over },
+	{ "relay_only", "Relay only", "1 sends a shared game through the relay alone, so that players never learn each other's addresses", 0.0, 1.0, true, &session_rules::relay_only },
 	{ "snapshot_every", "Snapshot every", "Ticks between the snapshots a client is sent", 1.0, 64.0, true, &session_rules::every },
 	{ "drawn_behind", "Drawn behind", "Snapshots other players are drawn behind the newest", 0.0, 16.0, false, &session_rules::behind },
 	{ "drawn_behind_most", "Drawn behind most", "Most milliseconds others are drawn behind for a player with an uneven connection", 0.0, 1000.0, true, &session_rules::furthest },
@@ -19,6 +20,11 @@ constinit const net::rule_setting net::rules_settings [ RULES_COUNT ] = {
 	{ "together", "Run together", "1 has every player's computer run the whole game from everyone's input, 0 has the server run it and send what changed", 0.0, 1.0, true, &session_rules::together },
 	{ "input_delay", "Input delay", "Ticks a press waits before it acts in a game run together", 0.0, FOLLOWING_TICKS_MOST, true, &session_rules::input_delay },
 	{ "guess_most", "Guess most", "Most ticks a game run together goes on without the others' input, 0 to always wait for it", 0.0, FOLLOWING_TICKS_MOST, true, &session_rules::guess_most }
+};
+
+constinit const net::rule_words net::rules_worded [ RULES_WORDS ] = {
+	{ "feed", "Match feed", "Components sent as JSON to other programs on this computer, with commas between them", "the names of components in one quoted text, with commas between them", &session_rules::feed },
+	{ "relay", "Relay", "Address of the relay that shared games are joined through by a code, such as 203.0.113.4:27016", "the address of a relay in quotes", &session_rules::relay }
 };
 
 const net::rule_setting* net::rules_find ( const char* field ) {
@@ -62,14 +68,18 @@ void net::rules_write ( const session_rules& with, stock::lines_writer& out ) {
 	const session_rules plain;
 	bool changed = false;
 
-	if ( !with.feed.empty ( ) ) {
+	for ( const rule_words& one : rules_worded ) {
 
-		stock::lines_word ( out, "feed" );
-		stock::lines_text ( out, with.feed.get ( ), with.feed.size ( ) );
+		const stock::text& value = with.*one.value;
+
+		if ( value.empty ( ) )
+			continue;
+
+		stock::lines_word ( out, one.field );
+		stock::lines_text ( out, value.get ( ), value.size ( ) );
 		stock::lines_end ( out );
 
 	}
-
 	for ( const rule_setting& one : rules_settings )
 		changed = changed || with.*one.value != plain.*one.value;
 
@@ -95,30 +105,37 @@ void net::rules_write ( const session_rules& with, stock::lines_writer& out ) {
 
 bool net::rules_line ( const stock::lines_document& document, int32_t line ) {
 
-	return stock::lines_word_is ( document, line, 0, "network" ) || stock::lines_word_is ( document, line, 0, "feed" );
+	bool mine = stock::lines_word_is ( document, line, 0, "network" );
+
+	for ( const rule_words& one : rules_worded )
+		mine = mine || stock::lines_word_is ( document, line, 0, one.field );
+
+	return mine;
 
 }
 
 bool net::rules_read ( const stock::lines_document& document, int32_t line, session_rules& out, stock::text& why ) {
 
-	if ( stock::lines_word_is ( document, line, 0, "feed" ) ) {
+	for ( const rule_words& one : rules_worded ) {
 
-		const stock::lines_token* names = stock::lines_token_at ( document, line, 1 );
+		const stock::lines_token* given = stock::lines_token_at ( document, line, 1 );
 
-		if ( !names || names->kind != stock::lines_kind::TEXT || stock::lines_tokens ( document, line ) != 2 ) {
+		if ( !stock::lines_word_is ( document, line, 0, one.field ) )
+			continue;
 
-			why = stock::text ( "feed takes the names of components in one quoted text, with commas between them" );
+		if ( !given || given->kind != stock::lines_kind::TEXT || stock::lines_tokens ( document, line ) != 2 ) {
+
+			why = stock::writer ( ).add ( one.field ).add ( " takes " ).add ( one.takes ).take ( );
 
 			return false;
 
 		}
 
-		out.feed = stock::text ( stock::lines_letters ( document, names ), names->text_size );
+		out.*one.value = stock::text ( stock::lines_letters ( document, given ), given->text_size );
 
 		return true;
 
 	}
-
 	for ( int32_t at = 1; at < stock::lines_tokens ( document, line ); at += 2 ) {
 
 		const stock::lines_token* value = stock::lines_token_at ( document, line, at + 1 );

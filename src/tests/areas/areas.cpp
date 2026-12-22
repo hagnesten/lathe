@@ -188,6 +188,7 @@
 #include "tests/reflect_tokens_tests/reflect_tokens_tests.h"
 #include "tests/reflections_tests/reflections_tests.h"
 #include "tests/registry_tests/registry_tests.h"
+#include "tests/relay_tests/relay_tests.h"
 #include "tests/replays_tests/replays_tests.h"
 #include "tests/replication_tests/replication_tests.h"
 #include "tests/retarget_tests/retarget_tests.h"
@@ -466,6 +467,7 @@ void tests::areas_add ( suite& into ) {
 	reflect_tokens_tests ( into );
 	reflections_tests ( into );
 	registry_tests ( into );
+	relay_tests ( into );
 	replays_tests ( into );
 	replication_tests ( into );
 	retarget_tests ( into );

@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 7u
+#define LATHE_SDK_VERSION 8u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -1402,7 +1402,8 @@ namespace lathe {
 		NETWORK_END_FAILED = 7,
 		NETWORK_END_PASSWORD = 8,
 		NETWORK_END_REMOVED = 9,
-		NETWORK_END_LEVEL = 10
+		NETWORK_END_LEVEL = 10,
+		NETWORK_END_CODE = 11
 
 	};
 
@@ -1561,7 +1562,8 @@ namespace lathe {
 		LEAVE,
 		STEADY,
 		METER,
-		FETCH
+		FETCH,
+		SHARE
 
 	};
 
@@ -1842,6 +1844,7 @@ namespace lathe {
 		uint64_t ( *asset_find ) ( context* at, const char* path ) = nullptr;
 		const char* ( *asset_path ) ( context* at, uint64_t key ) = nullptr;
 		bool ( *ray_cast_parts ) ( context* at, const part_ray* ray, part_hit* out ) = nullptr;
+		const char* ( *online_code ) ( context* at ) = nullptr;
 
 	};
 
@@ -2584,6 +2587,21 @@ namespace lathe {
 			made.address = address;
 			made.password = password;
 			ask ( made );
+
+		}
+
+		void share ( ) const {
+
+			online_request made;
+
+			made.act = online_act::SHARE;
+			ask ( made );
+
+		}
+
+		const char* code ( ) const {
+
+			return at->calls->online_code ? at->calls->online_code ( at ) : "";
 
 		}
 

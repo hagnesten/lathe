@@ -109,6 +109,8 @@ bool program::running_online ( ship::player_state& state, const stock::list < st
 	wish.only_here = !os::address_is_every ( at );
 	wish.level = stock::text ( option_value ( arguments, "--level" ) );
 	state.online.metered = option_given ( arguments, "--meter" );
+	state.online.shared = option_given ( arguments, "--share" );
+	dedicated_relay ( arguments, state.online.game.rules );
 
 	const char* port = option_value ( arguments, "--feed" );
 
@@ -208,6 +210,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 	play::delay_watch& presses = state.presses;
 	int64_t began = os::clock_now ( );
 	int64_t previous = began;
+	net::route_state shared = net::route_state::OFF;
 	int64_t waiting = 0;
 	int64_t drawn = 0;
 
@@ -306,6 +309,11 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 
 		if ( world::world* shown_world = match::online_shown ( state.online ).in )
 			match::feeding_update ( state.feed, *shown_world, now );
+
+		if ( state.online.served )
+			dedicated_code ( state.online.served->server.link.wire.through, shared );
+		else
+			shared = net::route_state::OFF;
 
 		if ( !state.online.problem.empty ( ) ) {
 

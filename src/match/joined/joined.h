@@ -13,6 +13,7 @@ namespace match {
 	struct join_wish {
 
 		os::net_address server;
+		stock::text code;
 		stock::text password;
 		net::join_message asked;
 		uint8_t key [ PACKETS_KEY_BYTES ] = { };

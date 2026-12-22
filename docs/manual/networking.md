@@ -321,6 +321,7 @@ The Settings view's project page has them under Network, `project_set field=... 
 | `server_watchers` | 0 | the most people it lets [watch](#hosting-and-joining-from-the-game) besides its players, 0 to 1024 |
 | `watch_delay` | 0 | seconds behind the players that watchers are shown the game, 0 to 900, so that a watcher cannot tell a player where the others are. The server holds the game back itself: until that long has passed since it started, a watcher is still joining |
 | `seat_held` | 60 | seconds the slot of a player whose [connection was lost](#losing-the-connection) is kept, 0 to 3600 |
+| `relay_only` | 0 | 1 sends a [shared game](#sharing-a-game-by-a-code) through the relay alone, so that players never learn each other's addresses |
 | `hand_over` | 0 | 1 lets another player [go on hosting](#when-the-host-leaves) when the player who hosts leaves; 0 ends the game for everyone |
 | `snapshot_every` | 1 | ticks between the snapshots each client is sent, 1 to 64. More saves bandwidth and draws others later |
 | `drawn_behind` | 2 | how many snapshots behind the newest the other players are drawn, 0 to 16. Fewer shows them sooner; a late or lost packet then shows as a stop |
@@ -338,7 +339,7 @@ The Settings view's project page has them under Network, `project_set field=... 
 A dedicated server runs a project's game with no window:
 
 ```
-lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--record file] [--ticks n] [--scene file]
+lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--record file] [--share] [--relay address] [--ticks n] [--scene file]
 ```
 
 It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players, the size of its last snapshot and how much of its time the ticks take; past 100% it cannot keep its tick rate.
@@ -368,9 +369,11 @@ void game::party ( lathe::ui out, lathe::online party, const lathe::network& net
 | Call | Does |
 | --- | --- |
 | `host ( port, only_here, password )` | Starts a server in this program and joins it as its first player. The port is 27015 unless given, and 0 takes a free one. `only_here` listens on `127.0.0.1` alone; without it the system's firewall may ask whether to allow the game |
-| `join ( address, password )` | Joins a server at an IPv4 or IPv6 address, with `:port` when it is not 27015. Host names are not looked up |
+| `join ( address, password )` | Joins a server at an IPv4 or IPv6 address, with `:port` when it is not 27015, or a shared game by its code. Host names are not looked up |
 | `watch ( address, password )` | Joins as a watcher: it is sent the whole game, has no slot and plays no part. The project's `server_watchers` is how many a server takes |
 | `steady ( milliseconds )` | Draws the other players that far behind the newest snapshot, for a player who wants smoother play over a bad connection, held between the project's `drawn_behind` and `drawn_behind_most`. 0, which it starts with, goes by the connection. It lasts until the program ends; keep the player's choice with the game's other settings |
+| `share ( )` | Asks the project's [relay](#sharing-a-game-by-a-code) for a code that others join the hosted game with |
+| `code ( )` | That code, such as `KWPT-93XH`, or an empty text until there is one |
 | `meter ( shown )` | Shows or hides the [connection meter](#the-connection-meter) |
 | `leave ( )` | Leaves the game. Whoever hosts it ends it for everyone, unless the project lets [another player go on](#when-the-host-leaves) |
 
@@ -388,7 +391,34 @@ The game that asked goes on running while `network.joining` is set, so a menu st
 | `NETWORK_END_STRANGER` | was not the server it was expected to be |
 | `NETWORK_END_REMOVED` | removed this player |
 | `NETWORK_END_LEVEL` | plays a [level](#levels-a-player-does-not-have) this game lacks files of |
+| `NETWORK_END_CODE` | has no such code: it was mistyped, the game is over, or too many wrong ones were tried |
 | `NETWORK_END_FAILED` | could not start: a bad address or port, or one in use. The console has the reason |
+
+### Sharing a game by a code
+
+Most home routers let nobody in who was not asked, so a friend elsewhere cannot join a hosted game by its address. A relay that both can reach leads them together. Run one on any machine with a public address:
+
+```
+lathe relay --public [--port 27016] [--games 1024] [--guests 64] [--rate 512]
+```
+
+Name it in the project (Relay on the Network part of the Project settings, `project_set field=relay value="203.0.113.4:27016"`, or `--relay address` for one run). Then:
+
+```cpp
+party.host ( );
+party.share ( );
+```
+
+`party.code ( )` is a code of eight letters and digits a moment later, and `party.join ( "KWPT-93XH" )` joins with it. Small letters and a missing dash are fine. A dedicated server started with `--share` prints its code.
+
+- **The way.** Players talk through the relay at first, and both sides try each other's addresses at the same time, which most routers let through. When that works they go on without the relay. When that way has been silent for 3 seconds they go back to the relay; what was sent straight in those seconds is lost and sent again as any lost packet is.
+- **Addresses.** To go straight, players have to learn each other's addresses. With `relay_only` at 1 the relay tells nobody any address and carries everything.
+- **What the relay sees.** Packets are encrypted between the players, and the relay does not have the keys. It knows the code and could pretend to be the host, so set a password for a game that must keep strangers out: [the proof](#passwords) fails when someone sits in between.
+- **Limits.** `--games` is how many games it leads to at once, 8 from one address; `--guests` the players in each; `--rate` the kilobytes a second it carries for one game. After ten wrong codes in a minute an address is refused until the minute is over.
+- **When the relay stops.** Players who go straight go on. When it starts again the host asks for the same code and gets it.
+- **When the host leaves.** With `hand_over`, the next host is joined at its address, so it works for players who can reach each other.
+
+The code is in `src/net/relay`. The tests are `players_meet_by_a_code_and_then_talk_straight` and the others in `relay_tests`, and `a_shared_game_is_joined_by_its_code`.
 
 ### The connection meter
 

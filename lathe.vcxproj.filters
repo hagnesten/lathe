@@ -1387,6 +1387,18 @@
     <Filter Include="src\net\prediction\shots">
       <UniqueIdentifier>{C28E4C70-B184-1E6A-F92B-DE06BA0A55A7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\relay">
+      <UniqueIdentifier>{AC3DD650-7EF1-C5D4-EB51-96BE5AD12FA4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\relay\notes">
+      <UniqueIdentifier>{60D158BB-0AD1-34E9-B69B-2C70428BF60C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\relay\rooms">
+      <UniqueIdentifier>{7AED9907-6E61-DCE5-69AF-F94AE197A37C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\relay\routes">
+      <UniqueIdentifier>{EA5FB3AC-6842-777E-68C5-02D7D1F95785}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\replication">
       <UniqueIdentifier>{34D60F4B-E794-C29A-BCA1-302749685D63}</UniqueIdentifier>
     </Filter>
@@ -1977,6 +1989,9 @@
     </Filter>
     <Filter Include="src\program\reflecting">
       <UniqueIdentifier>{0262E771-CE50-EEB7-1AA3-75617AA548D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\relaying">
+      <UniqueIdentifier>{DAEC16C8-DD35-7379-1FC1-82BFD81145A1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\running">
       <UniqueIdentifier>{22934D37-42BE-D2F3-7C6D-FF2C58EF750E}</UniqueIdentifier>
@@ -3105,6 +3120,9 @@
     </Filter>
     <Filter Include="src\tests\registry_tests">
       <UniqueIdentifier>{8E17F9F3-ECAE-573C-693C-BDEE95CFD633}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\relay_tests">
+      <UniqueIdentifier>{32C1D4ED-2FE7-1118-19C8-C5803696787C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\replays_tests">
       <UniqueIdentifier>{608CF00F-6337-8CC2-7F52-F0FF3EC58341}</UniqueIdentifier>
@@ -5124,6 +5142,15 @@
     <ClCompile Include="src\net\prediction\shots\shots.cpp">
       <Filter>src\net\prediction\shots</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\relay\notes\notes.cpp">
+      <Filter>src\net\relay\notes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\relay\rooms\rooms.cpp">
+      <Filter>src\net\relay\rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\relay\routes\routes.cpp">
+      <Filter>src\net\relay\routes</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\replication\catalog\catalog.cpp">
       <Filter>src\net\replication\catalog</Filter>
     </ClCompile>
@@ -5585,6 +5612,9 @@
     </ClCompile>
     <ClCompile Include="src\program\reflecting\reflecting.cpp">
       <Filter>src\program\reflecting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\relaying\relaying.cpp">
+      <Filter>src\program\relaying</Filter>
     </ClCompile>
     <ClCompile Include="src\program\running\running.cpp">
       <Filter>src\program\running</Filter>
@@ -6590,6 +6620,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp">
       <Filter>src\tests\registry_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\relay_tests\relay_tests.cpp">
+      <Filter>src\tests\relay_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp">
       <Filter>src\tests\replays_tests</Filter>
@@ -8570,6 +8603,15 @@
     <ClInclude Include="src\net\prediction\shots\shots.h">
       <Filter>src\net\prediction\shots</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\relay\notes\notes.h">
+      <Filter>src\net\relay\notes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\relay\rooms\rooms.h">
+      <Filter>src\net\relay\rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\relay\routes\routes.h">
+      <Filter>src\net\relay\routes</Filter>
+    </ClInclude>
     <ClInclude Include="src\net\replication\catalog\catalog.h">
       <Filter>src\net\replication\catalog</Filter>
     </ClInclude>
@@ -9082,6 +9124,9 @@
     </ClInclude>
     <ClInclude Include="src\program\reflecting\reflecting.h">
       <Filter>src\program\reflecting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\relaying\relaying.h">
+      <Filter>src\program\relaying</Filter>
     </ClInclude>
     <ClInclude Include="src\program\running\running.h">
       <Filter>src\program\running</Filter>
@@ -10129,6 +10174,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\registry_tests\registry_tests.h">
       <Filter>src\tests\registry_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\relay_tests\relay_tests.h">
+      <Filter>src\tests\relay_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\replays_tests\replays_tests.h">
       <Filter>src\tests\replays_tests</Filter>

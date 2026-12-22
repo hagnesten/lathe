@@ -427,6 +427,9 @@ SOURCES = \
 	src/net/prediction/interpolator/interpolator.cpp \
 	src/net/prediction/rewinding/rewinding.cpp \
 	src/net/prediction/shots/shots.cpp \
+	src/net/relay/notes/notes.cpp \
+	src/net/relay/rooms/rooms.cpp \
+	src/net/relay/routes/routes.cpp \
 	src/net/replication/catalog/catalog.cpp \
 	src/net/replication/figures/figures.cpp \
 	src/net/replication/guessing/guessing.cpp \
@@ -607,6 +610,7 @@ SOURCES = \
 	src/program/preferring/preferring.cpp \
 	src/program/recording/recording.cpp \
 	src/program/reflecting/reflecting.cpp \
+	src/program/relaying/relaying.cpp \
 	src/program/running/running.cpp \
 	src/program/serving/serving.cpp \
 	src/program/shading/shading.cpp \
@@ -942,6 +946,7 @@ SOURCES = \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
 	src/tests/reflections_tests/reflections_tests.cpp \
 	src/tests/registry_tests/registry_tests.cpp \
+	src/tests/relay_tests/relay_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
 	src/tests/replication_tests/replication_tests.cpp \
 	src/tests/retarget_tests/retarget_tests.cpp \
@@ -1603,6 +1608,9 @@ HEADERS = \
 	src/net/prediction/interpolator/interpolator.h \
 	src/net/prediction/rewinding/rewinding.h \
 	src/net/prediction/shots/shots.h \
+	src/net/relay/notes/notes.h \
+	src/net/relay/rooms/rooms.h \
+	src/net/relay/routes/routes.h \
 	src/net/replication/catalog/catalog.h \
 	src/net/replication/figures/figures.h \
 	src/net/replication/guessing/guessing.h \
@@ -1788,6 +1796,7 @@ HEADERS = \
 	src/program/preferring/preferring.h \
 	src/program/recording/recording.h \
 	src/program/reflecting/reflecting.h \
+	src/program/relaying/relaying.h \
 	src/program/running/running.h \
 	src/program/serving/serving.h \
 	src/program/shading/shading.h \
@@ -2137,6 +2146,7 @@ HEADERS = \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.h \
 	src/tests/reflections_tests/reflections_tests.h \
 	src/tests/registry_tests/registry_tests.h \
+	src/tests/relay_tests/relay_tests.h \
 	src/tests/replays_tests/replays_tests.h \
 	src/tests/replication_tests/replication_tests.h \
 	src/tests/retarget_tests/retarget_tests.h \

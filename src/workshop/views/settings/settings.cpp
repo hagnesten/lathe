@@ -342,7 +342,9 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 
 	}
 
-	views_settings_text ( made, "feed row", "Match feed", "Components sent as JSON to other programs on this computer, with commas between them", game.online.feed, "feed", false, wanted );
+	for ( const net::rule_words& one : net::rules_worded )
+		views_settings_text ( made, one.title, one.title, one.note, game.online.*one.value, one.field, false, wanted );
+
 	views_settings_systems ( made, game, wanted );
 
 	stock::text kept ( stock::writer ( ).add ( "Kept in " ).add ( game.file ).add ( ", with paths from its folder. A new scene or code folder is used when the project opens again, simulation and network settings from the next Play." ).get ( ) );

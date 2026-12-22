@@ -2,6 +2,7 @@
 #include "tests/prediction_tests/prediction_tests.h"
 #include "tests/sessions_tests/sessions_tests.h"
 #include "workshop/networking/networking.h"
+#include "program/relaying/relaying.h"
 #include "ship/meter/meter.h"
 #include "play/delays/delays.h"
 #include "world/commands/commands.h"
@@ -275,6 +276,58 @@ void tests::joining_what_is_not_there_says_why ( check& report ) {
 	online_steps ( &one, 1, now, 5000 );
 	report.expect ( !guest.game.player && guest.alone.playing && guest.ended ( ) == lathe::NETWORK_END_LOST, "and is given up within 20 seconds while the game goes on" );
 	os::udp_close ( quiet );
+
+}
+
+void tests::a_shared_game_is_joined_by_its_code ( check& report ) {
+
+	online_bench host;
+	online_bench guest;
+	online_bench* both [ 2 ] = { &host, &guest };
+	int64_t now = 1000000000ll;
+	net::relay relay;
+	net::net_wire post;
+	os::socket_error failed = os::socket_error::NONE;
+	stock::text why;
+
+	if ( !host.open ( report ) || !guest.open ( report ) || !report.expect ( net::rooms_start ( relay, net::relay_settings ( ), why ) && net::wire_open_socket ( post, os::address_loopback ( os::address_family::V4, 0 ), failed ), "a relay opens on this computer" ) )
+		return;
+
+	auto play = [ & ] ( int32_t frames ) {
+
+		for ( int32_t i = 0; i < frames; i++ ) {
+
+			online_steps ( both, 2, now, 1 );
+			program::relaying_pass ( relay, post, now );
+
+		}
+
+	};
+
+	lathe::online_request asking;
+
+	asking.act = lathe::online_act::SHARE;
+	host.game.game.rules.relay = os::address_print ( post.address );
+	guest.game.game.rules.relay = host.game.game.rules.relay;
+	match::online_hear ( &host.game, asking );
+	host.ask ( lathe::online_act::HOST, stock::text ( ), nullptr );
+	play ( 100 );
+
+	stock::text code ( match::online_code ( &host.game ) );
+
+	if ( !report.expect ( host.game.playing && code.size ( ) == NOTES_CODE_LETTERS + 1, host.game.problem.empty ( ) ? "a hosted game that is shared has a code" : host.game.problem.get ( ) ) )
+		return;
+
+	guest.ask ( lathe::online_act::JOIN, stock::text ( "2222-2222" ), nullptr );
+	play ( 100 );
+	report.expect ( !guest.game.player && guest.ended ( ) == lathe::NETWORK_END_CODE, "a code nobody has leads nowhere, and the player is told so" );
+	guest.ask ( lathe::online_act::JOIN, code, nullptr );
+	play ( 400 );
+	report.expect ( guest.game.playing && net::server_side_clients ( host.game.served->server ) == 2, guest.game.problem.empty ( ) ? "the right one leads into the game" : guest.game.problem.get ( ) );
+	host.ask ( lathe::online_act::LEAVE, stock::text ( ), nullptr );
+	play ( 50 );
+	report.expect ( net::rooms_count ( relay ) == 0 && stock::equal ( match::online_code ( &host.game ), "" ), "and is gone when the host leaves" );
+	net::wire_close ( post );
 
 }
 
@@ -992,6 +1045,7 @@ void tests::online_tests ( suite& into ) {
 
 	into.add ( "a_player_hosts_another_joins_and_both_come_back", a_player_hosts_another_joins_and_both_come_back );
 	into.add ( "joining_what_is_not_there_says_why", joining_what_is_not_there_says_why );
+	into.add ( "a_shared_game_is_joined_by_its_code", a_shared_game_is_joined_by_its_code );
 	into.add ( "a_lost_player_comes_back_to_its_seat", a_lost_player_comes_back_to_its_seat );
 	into.add ( "a_password_and_a_full_server_turn_people_away", a_password_and_a_full_server_turn_people_away );
 	into.add ( "watchers_see_the_game_without_playing", watchers_see_the_game_without_playing );

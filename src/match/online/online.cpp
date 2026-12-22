@@ -19,6 +19,7 @@ void match::online_listen ( online& of, play::play_state& play ) {
 
 	play.host.output.party = &of;
 	play.host.output.online_ask = online_hear;
+	play.host.output.online_code = online_code;
 
 }
 
@@ -45,6 +46,14 @@ void match::online_hear ( void* given, const lathe::online_request& one ) {
 
 	}
 
+	if ( one.act == lathe::online_act::SHARE ) {
+
+		of.shared = true;
+
+		return;
+
+	}
+
 	online_wish& wish = of.wish;
 
 	wish.asked = true;
@@ -57,11 +66,41 @@ void match::online_hear ( void* given, const lathe::online_request& one ) {
 
 }
 
+const char* match::online_code ( void* given ) {
+
+	return static_cast < online* > ( given )->code.get ( );
+
+}
+
+void match::online_share ( online& of, int64_t now ) {
+
+	net::route& through = of.served->server.link.wire.through;
+	bool told = !of.code.empty ( );
+
+	if ( of.shared && through.state == net::route_state::OFF )
+		of.shared = hosted_share ( *of.served, of.going.rules, now, of.problem );
+
+	if ( through.state == net::route_state::FAILED && of.shared ) {
+
+		of.problem = stock::text ( net::notes_refusal_name ( through.refusal ) );
+		of.shared = false;
+		through = net::route ( );
+
+	}
+
+	if ( through.state == net::route_state::OPEN && !told )
+		net::notes_code_say ( through.code, of.code );
+
+}
+
 bool match::online_host ( online& of, const os::net_address& at, int64_t now ) {
 
 	join_wish own;
 
+	bool shared = of.shared;
+
 	online_leave ( of, lathe::NETWORK_END_LEFT, now );
+	of.shared = shared;
 	of.served = stock::create < hosted > ( stock::memory_tag::NET );
 	own.password = of.going.password;
 	stock::bytes_copy ( own.asked.level, of.going.level.hash, SHA256_SIZE );
@@ -159,6 +198,7 @@ void match::online_fetch ( online& of, int64_t now ) {
 	net::link_settings linking;
 
 	stock::bytes_copy ( linking.server_key, of.door.key, PACKETS_KEY_BYTES );
+	linking.code = of.door.code;
 	of.fetch = stock::create < net::level_fetch > ( stock::memory_tag::NET );
 	of.fetch->wanted = of.offered;
 	of.fetch->missing = of.missing;
@@ -281,6 +321,7 @@ void match::online_wait ( online& of, int64_t now ) {
 	stock::bytes_copy ( of.door.asked.ticket, session.ticket, SEATING_TICKET_BYTES );
 	of.next = of.door;
 	of.next.server = session.next.known ? session.next.address : os::net_address ( );
+	of.next.code = stock::text ( );
 	stock::bytes_copy ( of.next.key, session.next.key, PACKETS_KEY_BYTES );
 	of.before = of.player;
 	of.player = nullptr;
@@ -307,6 +348,7 @@ bool match::online_take_over ( online& of, bool left, int64_t now ) {
 
 	net::server_side_resume ( of.served->server, kept.copy, of.before->session.slot, left, now );
 	of.door.server = hosted_door ( *of.served );
+	of.door.code = stock::text ( );
 	stock::bytes_zero ( of.door.key, PACKETS_KEY_BYTES );
 
 	return online_connect ( of, now );
@@ -342,6 +384,9 @@ void match::online_update ( online& of, int64_t now, const input::device_frame* 
 		online_leave ( of, lathe::NETWORK_END_FAILED, now );
 
 	}
+
+	if ( of.served )
+		online_share ( of, now );
 
 	if ( of.fetch )
 		online_fetching ( of, now );
@@ -419,11 +464,14 @@ void match::online_grant ( online& of, int64_t now ) {
 	}
 
 	bool hosting = wish.act == lathe::online_act::HOST;
-	bool fine = hosting ? wish.port >= 0 && wish.port <= 65535 : os::address_parse ( wish.address.get ( ), at );
+	char letters [ NOTES_CODE_LETTERS + 1 ] = { };
+	bool coded = !hosting && net::notes_code_read ( wish.address.get ( ), letters );
+	bool fine = hosting ? wish.port >= 0 && wish.port <= 65535 : coded ? hosted_relay ( of.game.rules, at, of.problem ) : os::address_parse ( wish.address.get ( ), at );
 
 	if ( !fine ) {
 
-		of.problem = hosting ? stock::writer ( ).number ( wish.port ).add ( " is not a port" ).take ( ) : stock::writer ( ).add ( wish.address ).add ( " is not an address" ).take ( );
+		if ( !coded )
+			of.problem = hosting ? stock::writer ( ).number ( wish.port ).add ( " is not a port" ).take ( ) : stock::writer ( ).add ( wish.address ).add ( " is neither an address nor a join code" ).take ( );
 		of.ended = lathe::NETWORK_END_FAILED;
 		online_tell ( of );
 
@@ -462,6 +510,7 @@ void match::online_grant ( online& of, int64_t now ) {
 	join_wish asked;
 
 	asked.server = at;
+	asked.code = stock::text ( letters );
 	asked.password = wish.password;
 	asked.asked.watching = wish.act == lathe::online_act::WATCH;
 	online_join ( of, asked, now );
@@ -584,6 +633,8 @@ void match::online_drop ( online& of, int64_t now ) {
 	of.before = nullptr;
 	of.served = nullptr;
 	of.playing = false;
+	of.shared = false;
+	of.code = stock::text ( );
 	of.measured = meter ( );
 
 }
@@ -615,6 +666,9 @@ lathe::network_end match::online_end_of ( net::link_end why ) {
 
 		case net::link_end::OTHER_LEVEL:
 			return lathe::NETWORK_END_LEVEL;
+
+		case net::link_end::WRONG_CODE:
+			return lathe::NETWORK_END_CODE;
 
 		case net::link_end::WRONG_SERVER:
 			return lathe::NETWORK_END_STRANGER;

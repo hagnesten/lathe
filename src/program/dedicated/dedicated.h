@@ -19,6 +19,10 @@ namespace program {
 
 	int32_t dedicated_serve ( const stock::list < stock::text >& arguments, const stock::text& name, match::match_game& game );
 
+	void dedicated_relay ( const stock::list < stock::text >& arguments, net::session_rules& rules );
+
+	void dedicated_code ( const net::route& through, net::route_state& known );
+
 	bool dedicated_tape ( play::game_tape& into, match::hosted& of, const char* path );
 
 	void dedicated_note ( play::game_tape& into, match::hosted& of );

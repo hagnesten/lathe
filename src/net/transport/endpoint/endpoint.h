@@ -79,6 +79,8 @@ namespace net {
 
 	bool endpoint_connect ( endpoint& of, const os::net_address& server, int64_t now, stock::text& why );
 
+	bool endpoint_offer ( endpoint& of, const os::net_address& relay, bool hidden, int64_t now, stock::text& why );
+
 	int32_t endpoint_update ( endpoint& of, int64_t now );
 
 	void endpoint_take ( endpoint& of, const uint8_t* bytes, int32_t size, const os::net_address& from, int64_t now );
@@ -116,6 +118,8 @@ namespace net {
 	void endpoint_disconnect ( endpoint& of, int32_t index, int64_t now );
 
 	void endpoint_close ( endpoint& of, int64_t now );
+
+	link_end endpoint_refusal ( note_refusal why );
 
 	bool endpoint_draw ( endpoint& of, void* into, int32_t size );
 

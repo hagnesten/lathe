@@ -39,7 +39,8 @@ namespace net {
 		WRONG_SERVER,
 		WRONG_PASSWORD,
 		REMOVED,
-		OTHER_LEVEL
+		OTHER_LEVEL,
+		WRONG_CODE
 
 	};
 
@@ -58,6 +59,7 @@ namespace net {
 		int32_t message_most = 1048576;
 		uint8_t identity [ PACKETS_KEY_BYTES ] = { };
 		uint8_t server_key [ PACKETS_KEY_BYTES ] = { };
+		stock::text code;
 		uint64_t seed = 0;
 		bool ( *entropy ) ( void* into, int64_t size ) = os::entropy_fill;
 

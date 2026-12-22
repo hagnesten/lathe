@@ -9,6 +9,7 @@
 #include "net/sessions/rules/rules.h"
 
 #define HOSTED_TICKS_MOST 4
+#define HOSTED_RELAY_PORT 27016
 #define HOSTED_LOAD_HALF 0.5
 
 namespace match {
@@ -53,6 +54,10 @@ namespace match {
 	bool hosted_timed_tick ( hosted& of, int64_t now );
 
 	bool hosted_update ( hosted& of, int64_t now );
+
+	bool hosted_share ( hosted& of, const net::session_rules& rules, int64_t now, stock::text& why );
+
+	bool hosted_relay ( const net::session_rules& rules, os::net_address& out, stock::text& why );
 
 	os::net_address hosted_door ( const hosted& of );
 

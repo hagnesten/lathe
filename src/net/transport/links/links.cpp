@@ -530,6 +530,7 @@ const char* net::link_end_name ( link_end reason ) {
 		case link_end::WRONG_PASSWORD: return "the password is wrong";
 		case link_end::REMOVED: return "the server removed this player";
 		case link_end::OTHER_LEVEL: return "the server plays another level";
+		case link_end::WRONG_CODE: return "no game has that code";
 		default: return "still open";
 
 	}

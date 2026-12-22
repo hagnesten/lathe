@@ -48,6 +48,8 @@ namespace match {
 		double steady = 0.0;
 		meter measured;
 		bool metered = false;
+		bool shared = false;
+		stock::text code;
 		int64_t give_up = 0;
 		int64_t tried_at = 0;
 		bool playing = false;
@@ -68,6 +70,10 @@ namespace match {
 	void online_listen ( online& of, play::play_state& play );
 
 	void online_hear ( void* given, const lathe::online_request& one );
+
+	const char* online_code ( void* given );
+
+	void online_share ( online& of, int64_t now );
 
 	bool online_host ( online& of, const os::net_address& at, int64_t now );
 
