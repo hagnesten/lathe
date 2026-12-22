@@ -3,6 +3,7 @@
 #include "workshop/logbook/logbook.h"
 #include "workshop/playing/playing.h"
 #include "workshop/networking/networking.h"
+#include "workshop/gauging/gauging.h"
 #include "workshop/sharing/orders/orders.h"
 #include "workshop/assisting/assisting.h"
 #include "workshop/early/early.h"
@@ -947,6 +948,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	contouring_register ( registry );
 	keyframes_register ( registry );
 	profiling_register ( registry );
+	gauging_register ( registry );
 	figures_register ( registry );
 	bodies_register ( registry );
 	dolls_register ( registry );

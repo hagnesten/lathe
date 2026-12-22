@@ -1,4 +1,5 @@
 #include "workshop/views/scene/scene.h"
+#include "workshop/views/physics/physics.h"
 #include "play/joint_lines/joint_lines.h"
 #include "play/rope_looks/rope_looks.h"
 #include "play/zone_lines/zone_lines.h"
@@ -482,6 +483,8 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 		views_contour_draw ( made, *in, paint, x, y, width, height );
 
 	}
+
+	views_physics_draw_flat ( made, *in, paint, x, y, width, height );
 
 	if ( made.scene.band.active ) {
 

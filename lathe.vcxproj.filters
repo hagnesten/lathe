@@ -2425,6 +2425,9 @@
     <Filter Include="src\play\ragdolling">
       <UniqueIdentifier>{9BB9A5CC-285B-1484-D3E3-13A2EBDBAB5E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\readout">
+      <UniqueIdentifier>{D6ABE1C7-B086-CA8F-11DD-9FEFDDF54B34}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\readying">
       <UniqueIdentifier>{8DF8681A-F759-D658-8805-B11DD9F65C34}</UniqueIdentifier>
     </Filter>
@@ -4093,6 +4096,9 @@
     <Filter Include="src\tests\reading_tests">
       <UniqueIdentifier>{E3D71AF2-0B0E-DAE2-B724-379BDD46479F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\readout_tests">
+      <UniqueIdentifier>{A743A12E-46E6-C828-8580-293EFDECB11C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\readying_tests">
       <UniqueIdentifier>{04B8D06B-3079-8B85-8187-D20A28439BBF}</UniqueIdentifier>
     </Filter>
@@ -4672,6 +4678,9 @@
     <Filter Include="src\workshop\gathering">
       <UniqueIdentifier>{BB2CF858-FC52-5A53-B255-49B33E25BDBC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\gauging">
+      <UniqueIdentifier>{92E0EEE8-1B30-C369-42C5-E2631D51631D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\gestures">
       <UniqueIdentifier>{F10BD48F-93DA-B0DD-F967-41D8FBB706AF}</UniqueIdentifier>
     </Filter>
@@ -5055,6 +5064,9 @@
     </Filter>
     <Filter Include="src\workshop\views\parameters">
       <UniqueIdentifier>{087FE79F-D34D-E2A4-6BA6-8F9F764E3F27}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\physics">
+      <UniqueIdentifier>{FE1E1ED3-01DB-53D8-2FB3-C6F4A9473384}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\picker">
       <UniqueIdentifier>{AB6C8407-BF41-34C9-E088-44D92EEC0C75}</UniqueIdentifier>
@@ -7332,6 +7344,9 @@
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp">
       <Filter>src\play\ragdolling</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\readout\readout.cpp">
+      <Filter>src\play\readout</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\readying\readying.cpp">
       <Filter>src\play\readying</Filter>
     </ClCompile>
@@ -8838,6 +8853,9 @@
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp">
       <Filter>src\tests\reading_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\readout_tests\readout_tests.cpp">
+      <Filter>src\tests\readout_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\readying_tests\readying_tests.cpp">
       <Filter>src\tests\readying_tests</Filter>
     </ClCompile>
@@ -9402,6 +9420,9 @@
     <ClCompile Include="src\workshop\gathering\gathering.cpp">
       <Filter>src\workshop\gathering</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\gauging\gauging.cpp">
+      <Filter>src\workshop\gauging</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\gestures\gestures.cpp">
       <Filter>src\workshop\gestures</Filter>
     </ClCompile>
@@ -9776,6 +9797,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\parameters\parameters.cpp">
       <Filter>src\workshop\views\parameters</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\physics\physics.cpp">
+      <Filter>src\workshop\views\physics</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\picker\picker.cpp">
       <Filter>src\workshop\views\picker</Filter>
@@ -12086,6 +12110,9 @@
     <ClInclude Include="src\play\ragdolling\ragdolling.h">
       <Filter>src\play\ragdolling</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\readout\readout.h">
+      <Filter>src\play\readout</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\readying\readying.h">
       <Filter>src\play\readying</Filter>
     </ClInclude>
@@ -13640,6 +13667,9 @@
     <ClInclude Include="src\tests\reading_tests\reading_tests.h">
       <Filter>src\tests\reading_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\readout_tests\readout_tests.h">
+      <Filter>src\tests\readout_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\readying_tests\readying_tests.h">
       <Filter>src\tests\readying_tests</Filter>
     </ClInclude>
@@ -14207,6 +14237,9 @@
     <ClInclude Include="src\workshop\gathering\gathering.h">
       <Filter>src\workshop\gathering</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\gauging\gauging.h">
+      <Filter>src\workshop\gauging</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\gestures\gestures.h">
       <Filter>src\workshop\gestures</Filter>
     </ClInclude>
@@ -14584,6 +14617,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\parameters\parameters.h">
       <Filter>src\workshop\views\parameters</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\physics\physics.h">
+      <Filter>src\workshop\views\physics</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\picker\picker.h">
       <Filter>src\workshop\views\picker</Filter>

@@ -19,6 +19,7 @@
 #include "workshop/views/mixer/mixer.h"
 #include "workshop/views/network/network.h"
 #include "workshop/views/output/output.h"
+#include "workshop/views/physics/physics.h"
 #include "workshop/views/presets/presets.h"
 #include "workshop/views/profiler/profiler.h"
 #include "workshop/views/references/references.h"
@@ -72,7 +73,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::ROVE, "rove", "Rove", gui::glyph::MOVE, view_home::MIDDLE, views_roving },
 	{ dock_view::MATERIAL, "material", "Material", gui::glyph::BUCKET, view_home::MIDDLE, views_material },
 	{ dock_view::GRAPH, "graph", "Material Graph", gui::glyph::SHADER, view_home::MIDDLE, views_graph },
-	{ dock_view::LOG, "log", "Log", gui::glyph::SPEECH, view_home::BELOW, views_log }
+	{ dock_view::LOG, "log", "Log", gui::glyph::SPEECH, view_home::BELOW, views_log },
+	{ dock_view::PHYSICS, "physics", "Physics", gui::glyph::SPHERE, view_home::BELOW, views_physics }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

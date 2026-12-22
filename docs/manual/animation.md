@@ -1341,6 +1341,7 @@ The `mass` in the file is the sum of its parts' masses after every change. The l
 | `ragdoll_fit id=@N joint= mirror=` | Fits one part, or all of them without `joint`, to the skin |
 | `ragdoll_read id=@N` | Gives the file's path, the mass and every part with the part it hangs from, as JSON |
 | `ragdoll_edit shown= id=@N joint=` | Shows the ragdoll in the Animation view, or its keys again with `shown=false`, and picks a joint's part |
+
 ## Poses on every machine
 
 A pose never depends on the poses before it. A tick first moves an animator's state on: the times, the states, the fades. Then it works the pose out from that state, the machine's parameters, where the character stands and the scene around it, in the same bits on every system. So a server sends the state and no bones, and every machine that has the state has the pose, with its layers, spreads, reaching hands and planted feet:

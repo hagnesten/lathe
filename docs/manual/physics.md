@@ -719,6 +719,36 @@ Entity, Rope (`rope_add id=@... to=@...`) ties a rope from the selected entity t
 
 Entity, Walker (`walker_add id=@...`) makes the selected entity a walker; with no `id` the action makes a new one, shown as a cylinder. Entity, Thrown object (`thrown_add id=@...`) throws the selected entity as a ball that fits it. A selected walker is drawn as its capsule and a selected throw as the path it will take, both in green.
 
+### The Physics view
+
+![An iron ball in the hole it broke in a wall, the outline of every piece and the force at every contact drawn over them, and the Physics view below listing the bodies by the force on them](../media/physics-view.png)
+
+Profile, Physics (`physics_show`) opens a view that lists what the physics holds: at the tick the game is on while it plays, also after the timeline was moved back, and as the scene stands while it does not. Nothing it reads or draws changes the game.
+
+- **Bodies** gives each body's state, mass and speed, the sum of the forces that press on it, how many others it touches, and its group: the bodies that touch or are joined to each other, which are solved together and fall asleep together.
+- **Contacts** gives every pair that touches: the force between them, the friction, the number of points and how deep they overlap. A sensor has no force.
+- **Joints** gives the force and the torque each joint held in the last tick and, for one with a strength, how much of it that was. The number turns to the warning color over 80 %.
+
+A click on a column's title sorts by it, and another turns the order around. A click on a row selects its entity; on a contact of the selected entity it selects the other side. **Selected only** keeps the rows the selection takes part in.
+
+The names above the list switch what is drawn over the scene view, in 3D and in 2D:
+
+| Name | Draws |
+| --- | --- |
+| Shapes | Every collider: green awake, blue asleep, orange when something else moves it, gray when still |
+| Groups | The same outlines with one color to a group |
+| Contacts | Every contact point with an arrow along the force, 10 cm longer each time the force doubles |
+| Speeds | A line from each body to where it will be in a tenth of a second |
+| Centers | Every center of mass |
+| Joints | Each joint from one body's center through its two ends to the other's |
+| Boxes | The box each body is looked up by |
+
+| Action | What it does |
+| --- | --- |
+| `physics_show page= order= down= only=` | Opens the view on `bodies`, `contacts` or `joints`, sorted by a column |
+| `physics_draw what= shown=` | Draws a part over the scene view: `shapes`, `groups`, `contacts`, `speeds`, `centers`, `joints`, `boxes` or `all` |
+| `physics_read what= id= order= most=` | Gives the same rows as JSON, for one entity with `id` |
+
 ## Not yet
 
 Height fields come later.

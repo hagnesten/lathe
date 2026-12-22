@@ -915,6 +915,23 @@ int32_t physics::space_record_size ( const uint8_t* bytes, int32_t left ) {
 
 }
 
+physics::contact physics::space_record_contact ( const uint8_t* bytes ) {
+
+	contact made;
+
+	stock::bytes_copy ( &made.key_a, bytes, 8 );
+	stock::bytes_copy ( &made.key_b, bytes + 8, 8 );
+	stock::bytes_copy ( &made.found, bytes + 16, 160 );
+	made.touching = bytes [ 176 ] != 0;
+	made.sensor = ( bytes [ 177 ] & SPACE_RECORD_SENSOR ) != 0;
+
+	if ( bytes [ 177 ] & SPACE_RECORD_PART )
+		stock::bytes_copy ( &made.part, bytes + SPACE_RECORD_BYTES, 8 );
+
+	return made;
+
+}
+
 bool physics::space_holds_contacts ( const space& in, const uint8_t* bytes, int32_t size ) {
 
 	for ( const contact& touch : in.contacts ) {
@@ -969,16 +986,7 @@ bool physics::space_load_contacts ( space& in, const uint8_t* bytes, int32_t siz
 
 	for ( int32_t at = 0; at < size; at += space_record_size ( bytes + at, size - at ) ) {
 
-		contact made;
-
-		stock::bytes_copy ( &made.key_a, bytes + at, 8 );
-		stock::bytes_copy ( &made.key_b, bytes + at + 8, 8 );
-		stock::bytes_copy ( &made.found, bytes + at + 16, 160 );
-		made.touching = bytes [ at + 176 ] != 0;
-		made.sensor = ( bytes [ at + 177 ] & SPACE_RECORD_SENSOR ) != 0;
-
-		if ( bytes [ at + 177 ] & SPACE_RECORD_PART )
-			stock::bytes_copy ( &made.part, bytes + at + SPACE_RECORD_BYTES, 8 );
+		contact made = space_record_contact ( bytes + at );
 
 		made.a = space_find ( in, made.key_a );
 		made.b = space_find ( in, made.key_b );

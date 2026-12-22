@@ -15,6 +15,7 @@
 #include "workshop/keyframes/keyframes.h"
 #include "play/session/session.h"
 #include "workshop/networking/networking.h"
+#include "workshop/gauging/gauging.h"
 #include "workshop/sharing/session/session.h"
 #include "workshop/assisting/assisting.h"
 #include "code/live/screen/screen.h"
@@ -493,6 +494,7 @@ namespace workshop {
 		play::play_state play;
 		bool was_playing = false;
 		network_play network;
+		gauging_state gauging;
 		share_session sharing;
 		stock::text sharing_name;
 		stock::text sharing_typed;

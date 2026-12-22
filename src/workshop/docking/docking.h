@@ -6,7 +6,7 @@
 #include "stock/formats/lines/lines.h"
 
 #define DOCK_NONE -1
-#define DOCK_VIEWS 36
+#define DOCK_VIEWS 37
 #define DOCK_WORKSPACES 3
 #define DOCK_NEW_SIZE 320.0f
 #define DOCK_LEAST 120.0f
@@ -53,7 +53,8 @@ namespace workshop {
 		ROVE,
 		MATERIAL,
 		GRAPH,
-		LOG
+		LOG,
+		PHYSICS
 
 	};
 

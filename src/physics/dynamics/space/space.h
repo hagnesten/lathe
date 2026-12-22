@@ -210,6 +210,8 @@ namespace physics {
 
 	int32_t space_record_size ( const uint8_t* bytes, int32_t left );
 
+	contact space_record_contact ( const uint8_t* bytes );
+
 	bool space_load_contacts ( space& in, const uint8_t* bytes, int32_t size );
 
 	bool space_holds_contacts ( const space& in, const uint8_t* bytes, int32_t size );

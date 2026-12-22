@@ -61,6 +61,7 @@ namespace workshop {
 	struct graphing_sheet;
 
 	struct network_play;
+	struct gauging_state;
 
 	struct share_session;
 
@@ -151,6 +152,7 @@ namespace workshop {
 		surfacing_sheet* surfacing = nullptr;
 		graphing_sheet* graphing = nullptr;
 		network_play* network = nullptr;
+		gauging_state* gauging = nullptr;
 		share_session* sharing = nullptr;
 		assistant_session* assistant = nullptr;
 		int32_t* window_wanted = nullptr;

@@ -17,6 +17,7 @@
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/grips/grips.h"
 #include "workshop/views/doll/doll.h"
+#include "workshop/views/physics/physics.h"
 #include "workshop/views/palette/palette.h"
 #include "workshop/views/weights/weights.h"
 #include "workshop/naming/naming.h"
@@ -614,6 +615,8 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 			wayfinding_overlay ( *in, chosen, eye, made.scene.orbit.distance, view.lines, view.over_lines );
 
 		}
+
+		views_physics_draw_solid ( made, open, eye, view.over_lines );
 
 		if ( chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) ) {
 

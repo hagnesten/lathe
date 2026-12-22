@@ -239,6 +239,7 @@
 #include "tests/raster_tests/raster_tests.h"
 #include "tests/reaching_tests/reaching_tests.h"
 #include "tests/reading_tests/reading_tests.h"
+#include "tests/readout_tests/readout_tests.h"
 #include "tests/readying_tests/readying_tests.h"
 #include "tests/records_tests/records_tests.h"
 #include "tests/recovering_tests/recovering_tests.h"
@@ -617,6 +618,7 @@ void tests::areas_add ( suite& into ) {
 	raster_tests ( into );
 	reaching_tests ( into );
 	reading_tests ( into );
+	readout_tests ( into );
 	readying_tests ( into );
 	records_tests ( into );
 	recovering_tests ( into );

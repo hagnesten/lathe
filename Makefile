@@ -743,6 +743,7 @@ SOURCES = \
 	src/play/pouring/pouring.cpp \
 	src/play/probing/probing.cpp \
 	src/play/ragdolling/ragdolling.cpp \
+	src/play/readout/readout.cpp \
 	src/play/readying/readying.cpp \
 	src/play/recording/recording.cpp \
 	src/play/rope_looks/rope_looks.cpp \
@@ -1245,6 +1246,7 @@ SOURCES = \
 	src/tests/raster_tests/raster_tests.cpp \
 	src/tests/reaching_tests/reaching_tests.cpp \
 	src/tests/reading_tests/reading_tests.cpp \
+	src/tests/readout_tests/readout_tests.cpp \
 	src/tests/readying_tests/readying_tests.cpp \
 	src/tests/records_tests/records_tests.cpp \
 	src/tests/recovering_tests/recovering_tests.cpp \
@@ -1433,6 +1435,7 @@ SOURCES = \
 	src/workshop/flattening/flattening.cpp \
 	src/workshop/fleshing/fleshing.cpp \
 	src/workshop/gathering/gathering.cpp \
+	src/workshop/gauging/gauging.cpp \
 	src/workshop/gestures/gestures.cpp \
 	src/workshop/graphing/graphing.cpp \
 	src/workshop/grips/grips.cpp \
@@ -1558,6 +1561,7 @@ SOURCES = \
 	src/workshop/views/output/output.cpp \
 	src/workshop/views/palette/palette.cpp \
 	src/workshop/views/parameters/parameters.cpp \
+	src/workshop/views/physics/physics.cpp \
 	src/workshop/views/picker/picker.cpp \
 	src/workshop/views/picking/picking.cpp \
 	src/workshop/views/presets/presets.cpp \
@@ -2342,6 +2346,7 @@ HEADERS = \
 	src/play/pouring/pouring.h \
 	src/play/probing/probing.h \
 	src/play/ragdolling/ragdolling.h \
+	src/play/readout/readout.h \
 	src/play/readying/readying.h \
 	src/play/recording/recording.h \
 	src/play/rope_looks/rope_looks.h \
@@ -2860,6 +2865,7 @@ HEADERS = \
 	src/tests/raster_tests/raster_tests.h \
 	src/tests/reaching_tests/reaching_tests.h \
 	src/tests/reading_tests/reading_tests.h \
+	src/tests/readout_tests/readout_tests.h \
 	src/tests/readying_tests/readying_tests.h \
 	src/tests/records_tests/records_tests.h \
 	src/tests/recovering_tests/recovering_tests.h \
@@ -3049,6 +3055,7 @@ HEADERS = \
 	src/workshop/flattening/flattening.h \
 	src/workshop/fleshing/fleshing.h \
 	src/workshop/gathering/gathering.h \
+	src/workshop/gauging/gauging.h \
 	src/workshop/gestures/gestures.h \
 	src/workshop/graphing/graphing.h \
 	src/workshop/grips/grips.h \
@@ -3175,6 +3182,7 @@ HEADERS = \
 	src/workshop/views/output/output.h \
 	src/workshop/views/palette/palette.h \
 	src/workshop/views/parameters/parameters.h \
+	src/workshop/views/physics/physics.h \
 	src/workshop/views/picker/picker.h \
 	src/workshop/views/picking/picking.h \
 	src/workshop/views/presets/presets.h \
