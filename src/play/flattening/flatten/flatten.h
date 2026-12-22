@@ -30,7 +30,7 @@ namespace play {
 
 	float flatten_eased ( const lathe::flatten_3d& settings );
 
-	void flatten_step ( world::world& in, world::entity level, float step );
+	void flatten_step ( world::world& in, world::entity level, float step, jobs::pool* workers );
 
 	bool flatten_lives_flat ( const world::world& in, world::entity one );
 

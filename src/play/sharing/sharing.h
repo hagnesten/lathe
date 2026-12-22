@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "os/threading/locks/locks.h"
+#include "jobs/gang/gang.h"
 #include "world/world/world.h"
 #include "world/links/smoothing/smoothing.h"
 #include "physics/dynamics/space/space.h"
@@ -42,6 +43,15 @@ namespace play {
 
 	};
 
+	struct shared_part {
+
+		const world::entity* ids = nullptr;
+		int32_t rows = 0;
+		uint8_t* world [ 3 ] = { };
+		uint8_t* kept [ 3 ] = { };
+
+	};
+
 	struct shared_space {
 
 		os::shared_lock guard;
@@ -54,7 +64,11 @@ namespace play {
 		float blend = 1.0f;
 		physics::space space;
 		stock::list < world::entity > owners;
-		stock::list < uint8_t > resting;
+		stock::list < physics::contact > contacts;
+		stock::list < uint8_t > saved;
+		stock::list < uint8_t > settled;
+		stock::list < shared_part > parts;
+		jobs::gang gang;
 		stock::list < shared_form > forms;
 		stock::list < int32_t > free_hulls;
 		stock::list < int32_t > where;
@@ -62,6 +76,8 @@ namespace play {
 		stock::list < shared_map > maps;
 		stock::list < world::entity > changed;
 		stock::list < uint8_t > asked;
+		int64_t builds = 0;
+		int64_t reads = 0;
 
 	};
 
@@ -123,6 +139,6 @@ namespace play {
 
 	int32_t sharing_find ( const shared_space& of, world::entity one );
 
-	stock::list < int32_t > sharing_order ( const shared_space& of );
+	int32_t sharing_column_at ( const world::table& rows, const shared_table& known, int32_t column );
 
 }

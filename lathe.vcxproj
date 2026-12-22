@@ -686,6 +686,7 @@
     <ClCompile Include="src\play\recording\recording.cpp" />
     <ClCompile Include="src\play\roving\roving.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
+    <ClCompile Include="src\play\settling\settling.cpp" />
     <ClCompile Include="src\play\shadowing\shadowing.cpp" />
     <ClCompile Include="src\play\shaping\shaping.cpp" />
     <ClCompile Include="src\play\sharing\sharing.cpp" />
@@ -2204,6 +2205,7 @@
     <ClInclude Include="src\play\recording\recording.h" />
     <ClInclude Include="src\play\roving\roving.h" />
     <ClInclude Include="src\play\session\session.h" />
+    <ClInclude Include="src\play\settling\settling.h" />
     <ClInclude Include="src\play\shadowing\shadowing.h" />
     <ClInclude Include="src\play\shaping\shaping.h" />
     <ClInclude Include="src\play\sharing\sharing.h" />

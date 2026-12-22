@@ -2344,6 +2344,9 @@
     <Filter Include="src\play\session">
       <UniqueIdentifier>{875A6F5F-CCF4-C78C-DFAF-37BF4B45071F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\settling">
+      <UniqueIdentifier>{2C8CEE58-025C-CA5C-7A5A-FE440CF37484}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\shadowing">
       <UniqueIdentifier>{6D567412-D504-4F75-D9E5-8087ED00E017}</UniqueIdentifier>
     </Filter>
@@ -7044,6 +7047,9 @@
     <ClCompile Include="src\play\session\session.cpp">
       <Filter>src\play\session</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\settling\settling.cpp">
+      <Filter>src\play\settling</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\shadowing\shadowing.cpp">
       <Filter>src\play\shadowing</Filter>
     </ClCompile>
@@ -11593,6 +11599,9 @@
     </ClInclude>
     <ClInclude Include="src\play\session\session.h">
       <Filter>src\play\session</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\settling\settling.h">
+      <Filter>src\play\settling</Filter>
     </ClInclude>
     <ClInclude Include="src\play\shadowing\shadowing.h">
       <Filter>src\play\shadowing</Filter>

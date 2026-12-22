@@ -118,7 +118,7 @@ void play::animating_tick ( world::system_context& context ) {
 	posture_tick ( in );
 	tying_tick ( in );
 	swaying_tick ( in, static_cast < float > ( step ) );
-	ragdolling_tick ( in, static_cast < float > ( step ) );
+	ragdolling_tick ( in, static_cast < float > ( step ), context.workers );
 	stepping_tick ( in );
 	sloshing_tick ( in, static_cast < float > ( step ) );
 

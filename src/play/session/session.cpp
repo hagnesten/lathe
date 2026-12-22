@@ -27,6 +27,7 @@
 play::play_state::~play_state ( ) {
 
 	play_stop ( *this );
+	workers.stop ( );
 
 }
 
@@ -54,6 +55,11 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.in = stock::create < world::world > ( stock::memory_tag::WORLD );
 	world::world_start ( *state.in );
 	state.plan = world::schedule ( );
+	state.plan.workers = &state.workers;
+
+	if ( !state.workers.running ( ) )
+		state.workers.start ( stock::min ( jobs::pool_default_size ( ), GANG_MOST ) );
+
 	code::module_host_start ( state.host, *state.in, state.plan );
 
 	for ( code::module_entry entry : modules ) {
@@ -485,6 +491,7 @@ bool play::play_swap ( play_state& state, const stock::list < code::module_entry
 	blocks_drop ( state.hearing.rack );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );
+	state.plan.workers = &state.workers;
 	world::world_start ( *state.in );
 	code::module_host_start ( state.host, *state.in, state.plan );
 

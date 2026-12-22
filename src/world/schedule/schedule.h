@@ -57,6 +57,7 @@ namespace world {
 		world* in = nullptr;
 		command_list* commands = nullptr;
 		const system_record* record = nullptr;
+		jobs::pool* workers = nullptr;
 		uint32_t position = 0;
 		jobs::pool* on = nullptr;
 		const char* marked = nullptr;
@@ -70,6 +71,7 @@ namespace world {
 		stock::list < int32_t > order [ SCHEDULE_PHASES ];
 		stock::list < command_list > lists;
 		stock::list < system_context > contexts;
+		jobs::pool* workers = nullptr;
 		bool built = false;
 		bool held = false;
 		stock::text problem;

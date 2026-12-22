@@ -106,6 +106,13 @@ void world::commands_apply ( world& in, command_list* const* lists, int32_t coun
 
 	stock::list < command_order > order;
 	stock::list < stock::list < entity > > created;
+	bool any = false;
+
+	for ( int32_t l = 0; l < count; l++ )
+		any = any || lists [ l ]->commands.count ( ) > 0;
+
+	if ( !any )
+		return;
 
 	for ( int32_t l = 0; l < count; l++ ) {
 

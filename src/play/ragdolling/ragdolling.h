@@ -35,7 +35,7 @@ namespace play {
 
 	};
 
-	void ragdolling_tick ( world::world& in, float step );
+	void ragdolling_tick ( world::world& in, float step, jobs::pool* workers );
 
 	void ragdolling_hits ( world::world& in, stock::list < ragdolling_push >& out );
 
@@ -43,7 +43,7 @@ namespace play {
 
 	void ragdolling_calm ( world::world& in, world::entity one, const animation::shelf_model& model, const stock::list < ragdolling_push >& pushes, float step );
 
-	void ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll >& dolls, const stock::list < ragdolling_push >& pushes, float step );
+	void ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll >& dolls, const stock::list < ragdolling_push >& pushes, float step, jobs::pool* workers );
 
 	void ragdolling_repose ( world::world& in );
 

@@ -58,6 +58,10 @@ namespace tests {
 
 	void bodies_inspector_names_kinds_and_shapes ( check& report );
 
+	void bodies_any_number_of_workers_gives_the_same_bits ( check& report );
+
+	void bodies_steady_ticks_take_no_memory ( check& report );
+
 	void bodies_thousand_entities_step_within_budget ( check& report );
 
 	void bodies_tests ( suite& into );

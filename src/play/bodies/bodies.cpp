@@ -1,6 +1,7 @@
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
 #include "play/sharing/sharing.h"
+#include "play/settling/settling.h"
 #include "play/tiling/tiling.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
@@ -61,8 +62,8 @@ void play::bodies_tick ( world::system_context& context ) {
 	if ( !( step > 0.0 ) )
 		return;
 
-	bodies_step ( in, static_cast < float > ( step ), false );
-	bodies_step ( in, static_cast < float > ( step ), true );
+	bodies_step ( in, static_cast < float > ( step ), false, context.workers );
+	bodies_step ( in, static_cast < float > ( step ), true, context.workers );
 
 }
 
@@ -70,26 +71,23 @@ void play::bodies_settings ( const world::world& in, bool flat, physics::space_s
 
 	const uint8_t* cell = in.types.physics_settings >= 0 ? world::resource_read ( in, in.types.physics_settings ) : nullptr;
 	const world::type_record* record = world::types_at ( in.types, in.types.physics_settings );
-	stock::list < uint8_t > held;
 
-	if ( cell )
-		held.add ( cell, TYPES_PHYSICS_SETTINGS_SIZE );
-	else if ( record )
-		held = record->defaults;
+	if ( !cell && record && record->defaults.count ( ) >= TYPES_PHYSICS_SETTINGS_SIZE )
+		cell = record->defaults.data ( );
 
 	out = physics::space_settings ( );
 
-	if ( held.count ( ) < TYPES_PHYSICS_SETTINGS_SIZE )
+	if ( !cell )
 		return;
 
 	stock::vector3 gravity;
 	stock::vector2 flat_gravity;
 	int32_t substeps = 4;
 
-	stock::bytes_copy ( &gravity, held.data ( ), 12 );
-	stock::bytes_copy ( &flat_gravity, held.data ( ) + 12, 8 );
-	stock::bytes_copy ( &substeps, held.data ( ) + 20, 4 );
-	stock::bytes_copy ( out.layers, held.data ( ) + 24, TYPES_PHYSICS_LAYERS * 4 );
+	stock::bytes_copy ( &gravity, cell, 12 );
+	stock::bytes_copy ( &flat_gravity, cell + 12, 8 );
+	stock::bytes_copy ( &substeps, cell + 20, 4 );
+	stock::bytes_copy ( out.layers, cell + 24, TYPES_PHYSICS_LAYERS * 4 );
 	out.gravity = flat ? stock::vector3 { flat_gravity.x, flat_gravity.y, 0.0f } : gravity;
 	out.substeps = stock::clamp ( substeps, 1, 16 );
 
@@ -297,7 +295,7 @@ void play::bodies_define ( const world::world& in, world::entity one, const worl
 
 }
 
-void play::bodies_step ( world::world& in, float step, bool flat ) {
+void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* workers ) {
 
 	int32_t slot = flat ? BODIES_CONTACTS_2D : BODIES_CONTACTS_3D;
 	shared_space& shared = sharing_of ( in, flat );
@@ -306,29 +304,29 @@ void play::bodies_step ( world::world& in, float step, bool flat ) {
 
 	sharing_refresh ( in, shared );
 	bodies_settings ( in, flat, space.settings );
+	stock::swap ( space.contacts, shared.contacts );
 	bodies_load ( in, slot, space );
 
 	if ( physics::space_count ( space ) > 0 )
-		physics::space_step ( space, step );
+		physics::space_step ( space, step, workers );
 
-	for ( int32_t i : sharing_order ( shared ) ) {
+	settling_write ( in, shared, workers );
+	physics::space_put_in_order ( space );
 
-		const physics::body& moved = space.bodies [ i ];
+	for ( int32_t i : space.order ) {
 
-		if ( moved.kind == physics::body_kind::STATIC )
+		if ( shared.settled [ i ] || space.bodies [ i ].motion == BODIES_FIXED )
 			continue;
 
-		if ( moved.motion != BODIES_FIXED )
-			shared.changed.push ( shared.owners [ i ] );
-
-		if ( !shared.resting [ i ] || !moved.sleeping )
-			bodies_write_back ( in, shared.owners [ i ], moved, flat );
+		shared.changed.push ( shared.owners [ i ] );
+		bodies_write_back ( in, shared.owners [ i ], space.bodies [ i ], flat );
 
 	}
 
-	bodies_save ( in, slot, space );
+	physics::space_save_contacts ( space, shared.saved );
+	bodies_save ( in, slot, shared.saved );
 	bodies_post ( in, space, shared.owners, flat );
-	space.contacts.clear ( );
+	stock::swap ( space.contacts, shared.contacts );
 	space.events.clear ( );
 
 }
@@ -370,7 +368,7 @@ bool play::bodies_ray ( world::world& in, bool flat, const float* from, const fl
 
 }
 
-void play::bodies_tiles ( world::world& in, physics::space& space, stock::list < world::entity >& owners, stock::list < uint8_t >& resting ) {
+void play::bodies_tiles ( world::world& in, physics::space& space, stock::list < world::entity >& owners ) {
 
 	if ( in.types.tile_map_2d < 0 )
 		return;
@@ -425,7 +423,6 @@ void play::bodies_tiles ( world::world& in, physics::space& space, stock::list <
 			made.collider.layer = map.layer;
 			physics::space_add_body ( space, made );
 			owners.push ( one );
-			resting.push ( 0 );
 
 		}
 
@@ -490,15 +487,12 @@ void play::bodies_load ( world::world& in, int32_t slot, physics::space& into ) 
 
 }
 
-void play::bodies_save ( world::world& in, int32_t slot, const physics::space& from ) {
+void play::bodies_save ( world::world& in, int32_t slot, const stock::list < uint8_t >& bytes ) {
 
-	stock::list < uint8_t > bytes;
 	world::store_handle handle;
 
 	if ( in.types.physics_state < 0 )
 		return;
-
-	physics::space_save_contacts ( from, bytes );
 
 	const uint8_t* before = world::resource_read ( in, in.types.physics_state );
 

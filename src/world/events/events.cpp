@@ -57,7 +57,7 @@ void world::events_advance ( world& in ) {
 
 	for ( event_queue& queue : in.events ) {
 
-		queue.now = stock::move ( queue.next );
+		stock::swap ( queue.now, queue.next );
 		queue.next.clear ( );
 
 	}

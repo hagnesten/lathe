@@ -37,17 +37,17 @@ namespace play {
 
 	void bodies_define ( const world::world& in, world::entity one, const world::placed_transform& placed, int32_t body_type, bool flat, physics::body_definition& out );
 
-	void bodies_step ( world::world& in, float step, bool flat );
+	void bodies_step ( world::world& in, float step, bool flat, jobs::pool* workers );
 
 	bool bodies_ray ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out );
 
-	void bodies_tiles ( world::world& in, physics::space& space, stock::list < world::entity >& owners, stock::list < uint8_t >& resting );
+	void bodies_tiles ( world::world& in, physics::space& space, stock::list < world::entity >& owners );
 
 	bool bodies_tile_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
 
 	void bodies_load ( world::world& in, int32_t slot, physics::space& into );
 
-	void bodies_save ( world::world& in, int32_t slot, const physics::space& from );
+	void bodies_save ( world::world& in, int32_t slot, const stock::list < uint8_t >& bytes );
 
 	void bodies_write_back ( world::world& in, world::entity one, const physics::body& moved, bool flat );
 

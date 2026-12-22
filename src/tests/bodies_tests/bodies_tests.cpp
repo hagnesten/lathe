@@ -18,6 +18,7 @@
 #include "os/time/clock/clock.h"
 #include "os/process/console/console.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/memory/allocator/allocator.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/quaternions/quaternions.h"
@@ -632,6 +633,54 @@ void tests::bodies_inspector_names_kinds_and_shapes ( check& report ) {
 
 }
 
+void tests::bodies_any_number_of_workers_gives_the_same_bits ( check& report ) {
+
+	const int32_t sizes [ 3 ] = { 1, 3, 8 };
+	bool same = true;
+
+	for ( int32_t size : sizes ) {
+
+		bodies_bench bench;
+		jobs::pool workers;
+
+		bodies_scene ( bench );
+		workers.start ( size );
+		bench.plan.workers = &workers;
+		bodies_run ( bench, 240 );
+		workers.stop ( );
+		same = same && bodies_hash ( bench.game ) == BODIES_SCENE_HASH;
+
+	}
+
+	report.expect ( same, "one, three and eight workers end the scene in the bits it has with none" );
+
+}
+
+void tests::bodies_steady_ticks_take_no_memory ( check& report ) {
+
+	bodies_bench bench;
+	world::world& game = bench.game;
+
+	bodies_bench_start ( bench );
+	bodies_size ( game, bodies_solid ( game, 0.0, -0.5, 0.0, TYPES_COLLIDER_BOX, false ), 100.0f, 1.0f, 100.0f );
+
+	for ( int32_t i = 0; i < 200; i++ ) {
+
+		world::entity one = bodies_solid ( game, ( i % 20 ) * 1.5, 0.5, ( i / 20 ) * 1.5, TYPES_COLLIDER_BOX, true );
+
+		world::world_write ( game, one, game.types.rigid_body_3d ) [ 48 ] = 0;
+
+	}
+
+	bodies_run ( bench, 120 );
+
+	int64_t before = stock::memory_taken_here ( );
+
+	bodies_run ( bench, 60 );
+	report.same ( static_cast < int32_t > ( stock::memory_taken_here ( ) - before ), 0, "sixty ticks of a world with 200 boxes at rest, kept awake, ask for no memory" );
+
+}
+
 void tests::bodies_thousand_entities_step_within_budget ( check& report ) {
 
 	bodies_bench bench;
@@ -691,6 +740,8 @@ void tests::bodies_tests ( suite& into ) {
 	into.add ( "bodies_editor_fits_a_collider_to_the_solid", bodies_editor_fits_a_collider_to_the_solid );
 	into.add ( "bodies_editor_gives_flat_shapes_2d_bodies", bodies_editor_gives_flat_shapes_2d_bodies );
 	into.add ( "bodies_inspector_names_kinds_and_shapes", bodies_inspector_names_kinds_and_shapes );
+	into.add ( "bodies_any_number_of_workers_gives_the_same_bits", bodies_any_number_of_workers_gives_the_same_bits );
+	into.add ( "bodies_steady_ticks_take_no_memory", bodies_steady_ticks_take_no_memory );
 	into.add ( "bodies_thousand_entities_step_within_budget", bodies_thousand_entities_step_within_budget );
 
 }

@@ -11,7 +11,7 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 
-void play::ragdolling_tick ( world::world& in, float step ) {
+void play::ragdolling_tick ( world::world& in, float step, jobs::pool* workers ) {
 
 	if ( in.types.ragdoll_3d < 0 || in.types.skeleton_3d < 0 )
 		return;
@@ -62,7 +62,7 @@ void play::ragdolling_tick ( world::world& in, float step ) {
 	}
 
 	if ( !dolls.empty ( ) )
-		ragdolling_simulate ( in, dolls, pushes, step );
+		ragdolling_simulate ( in, dolls, pushes, step, workers );
 
 }
 
@@ -264,7 +264,7 @@ bool play::ragdolling_calm_pose ( const world::world& in, world::entity one, con
 
 }
 
-void play::ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll >& dolls, const stock::list < ragdolling_push >& pushes, float step ) {
+void play::ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll >& dolls, const stock::list < ragdolling_push >& pushes, float step, jobs::pool* workers ) {
 
 	physics::space space;
 
@@ -303,7 +303,7 @@ void play::ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll
 
 	}
 
-	physics::space_step ( space, step );
+	physics::space_step ( space, step, workers );
 
 	for ( ragdolling_doll& doll : dolls ) {
 

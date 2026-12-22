@@ -45,7 +45,7 @@ bool tests::sharing_same_body ( const play::shared_space& a, int32_t i, const pl
 		&& same ( one.place, two.place ) && same ( one.center, two.center ) && same ( one.velocity, two.velocity ) && same ( one.angular_velocity, two.angular_velocity )
 		&& same ( one.mass, two.mass ) && same ( one.inverse_inertia, two.inverse_inertia ) && same ( one.sleep_time, two.sleep_time ) && same ( one.reach, two.reach )
 		&& same ( one.box, two.box ) && one.collider.kind == two.collider.kind && same ( one.collider.half, two.collider.half ) && same ( one.collider.radius, two.collider.radius )
-		&& one.collider.layer == two.collider.layer && one.collider.sensor == two.collider.sensor && a.resting [ i ] == b.resting [ j ];
+		&& one.collider.layer == two.collider.layer && one.collider.sensor == two.collider.sensor;
 
 }
 
@@ -58,8 +58,11 @@ bool tests::sharing_same ( world::world& game, bool flat, stock::text& why ) {
 	fresh.flat = flat;
 	play::sharing_refresh ( game, fresh );
 
-	stock::list < int32_t > first = play::sharing_order ( kept.of );
-	stock::list < int32_t > second = play::sharing_order ( fresh );
+	physics::space_put_in_order ( kept.of.space );
+	physics::space_put_in_order ( fresh.space );
+
+	const stock::list < int32_t >& first = kept.of.space.order;
+	const stock::list < int32_t >& second = fresh.space.order;
 
 	if ( first.count ( ) != second.count ( ) ) {
 
@@ -382,6 +385,9 @@ void tests::sharing_casts_ten_thousand_rays_a_tick ( check& report ) {
 
 	}
 
+	const play::shared_space& used = play::sharing_of ( bench.game, false );
+	int64_t reads = 0;
+
 	rays.count = SHARING_RAYS;
 	made.name = stock::text ( "looker" );
 	made.given = &rays;
@@ -394,6 +400,9 @@ void tests::sharing_casts_ten_thousand_rays_a_tick ( check& report ) {
 
 		bodies_run ( bench, 1 );
 		times.push ( rays.taken );
+
+		if ( tick == 0 )
+			reads = used.reads;
 
 	}
 
@@ -419,6 +428,9 @@ void tests::sharing_casts_ten_thousand_rays_a_tick ( check& report ) {
 	note.add ( "  " ).add ( line.get ( ) ).letter ( '\n' );
 	os::console_write ( note.get ( ), note.size ( ) );
 	report.expect ( middle < budget, line.get ( ) );
+	line.clear ( );
+	line.add ( "60 ticks of 1000 moving boxes and 600000 rays build the space once, built " ).number ( used.builds ).add ( " times, and after the first tick read no body back from its components, read " ).number ( used.reads - reads );
+	report.expect ( used.builds == 1 && used.reads == reads, line.get ( ) );
 	report.expect ( rays.met > SHARING_RAYS / 2, "most of the rays meet the ground or a box" );
 	report.expect ( bodies_hash ( bench.game ) == bodies_hash ( alone.game ), "and casting them leaves the world in the same bits as never casting" );
 

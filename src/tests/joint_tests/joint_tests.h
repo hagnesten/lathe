@@ -4,7 +4,7 @@
 #include "physics/dynamics/space/space.h"
 
 #define JOINT_FIRM_MOTOR 1.0e6f
-#define JOINT_SCENE_HASH 0xBAB52825C698A008ull
+#define JOINT_SCENE_HASH 0xA8F19D3662E72945ull
 
 namespace tests {
 

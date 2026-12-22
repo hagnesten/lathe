@@ -933,7 +933,7 @@ void tests::solver_groups_never_share_a_moving_body ( check& report ) {
 				const int32_t pushed [ 2 ] = { touch.a, touch.b };
 
 				for ( int32_t one : pushed )
-					if ( world.bodies [ one ].kind == physics::body_kind::DYNAMIC && seen [ one ]++ > 0 )
+					if ( world.bodies [ one ].kind == physics::body_kind::DYNAMIC && world.bodies [ one ].motion != BODIES_FIXED && seen [ one ]++ > 0 )
 						shared++;
 
 				grouped++;

@@ -61,35 +61,35 @@ void play::flatten_tick ( world::system_context& context ) {
 	world::entity level = flatten_find ( in );
 
 	if ( step > 0.0 && level.valid ( ) )
-		flatten_step ( in, level, static_cast < float > ( step ) );
+		flatten_step ( in, level, static_cast < float > ( step ), context.workers );
 
 }
 
 world::entity play::flatten_find ( const world::world& in ) {
 
 	world::entity best;
-
-	if ( in.types.flatten_3d < 0 )
-		return best;
-
-	world::query all;
-	world::query_walk walk;
-	world::query_chunk chunk;
 	uint64_t lowest = 0;
 
-	world::query_add ( all, in.types.flatten_3d, world::query_access::READ );
+	for ( const world::table& rows : in.tables ) {
 
-	while ( world::query_next ( const_cast < world::world& > ( in ), all, walk, chunk ) ) {
+		if ( rows.rows == 0 || world::table_column_of ( rows, in.types.flatten_3d ) == TABLE_NO_COLUMN )
+			continue;
 
-		for ( int32_t r = 0; r < chunk.count; r++ ) {
+		for ( int32_t c = 0; c < rows.chunks.count ( ); c++ ) {
 
-			uint64_t key = world::scene_key ( in, chunk.ids [ r ] );
+			const world::entity* ids = world::table_entities ( rows, c );
 
-			if ( best.valid ( ) && key >= lowest )
-				continue;
+			for ( int32_t r = 0; r < rows.chunks [ c ].rows; r++ ) {
 
-			best = chunk.ids [ r ];
-			lowest = key;
+				uint64_t key = world::scene_key ( in, ids [ r ] );
+
+				if ( best.valid ( ) && key >= lowest )
+					continue;
+
+				best = ids [ r ];
+				lowest = key;
+
+			}
 
 		}
 
@@ -154,7 +154,7 @@ float play::flatten_eased ( const lathe::flatten_3d& settings ) {
 
 }
 
-void play::flatten_step ( world::world& in, world::entity level, float step ) {
+void play::flatten_step ( world::world& in, world::entity level, float step, jobs::pool* workers ) {
 
 	lathe::flatten_3d settings;
 
@@ -224,7 +224,7 @@ void play::flatten_step ( world::world& in, world::entity level, float step ) {
 	flatten_load ( in, level, space );
 
 	if ( count > 0 )
-		physics::space_step ( space, step );
+		physics::space_step ( space, step, workers );
 
 	for ( int32_t i = 0; i < count; i++ ) {
 

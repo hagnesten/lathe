@@ -718,6 +718,7 @@ SOURCES = \
 	src/play/recording/recording.cpp \
 	src/play/roving/roving.cpp \
 	src/play/session/session.cpp \
+	src/play/settling/settling.cpp \
 	src/play/shadowing/shadowing.cpp \
 	src/play/shaping/shaping.cpp \
 	src/play/sharing/sharing.cpp \
@@ -2249,6 +2250,7 @@ HEADERS = \
 	src/play/recording/recording.h \
 	src/play/roving/roving.h \
 	src/play/session/session.h \
+	src/play/settling/settling.h \
 	src/play/shadowing/shadowing.h \
 	src/play/shaping/shaping.h \
 	src/play/sharing/sharing.h \

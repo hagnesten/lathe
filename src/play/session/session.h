@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "jobs/gang/gang.h"
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
 #include "world/snapshots/snapshots.h"
@@ -61,6 +62,7 @@ namespace play {
 
 		world::world* in = nullptr;
 		world::schedule plan;
+		jobs::pool workers;
 		code::module_host host;
 		bool playing = false;
 		bool paused = false;

@@ -204,6 +204,7 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 		system_context& context = of.contexts [ order [ k ] ];
 
 		context.in = &in;
+		context.workers = of.workers;
 		context.position = static_cast < uint32_t > ( k );
 		context.on = on && on->running ( ) ? on : nullptr;
 		commands_at ( *context.commands, context.position, 0, 0 );

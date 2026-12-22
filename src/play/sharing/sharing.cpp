@@ -6,7 +6,6 @@
 #include "play/flattening/handover/handover.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "stock/codecs/hashing/hashing.h"
-#include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
 
@@ -123,10 +122,11 @@ void play::sharing_rebuild ( world::world& in, shared_space& of ) {
 	physics::space_settings settings;
 	stock::list < world::entity > found;
 
+	of.builds++;
 	bodies_settings ( in, of.flat, settings );
 	physics::space_start ( of.space, settings );
 	of.owners.clear ( );
-	of.resting.clear ( );
+	of.contacts.clear ( );
 	of.forms.clear ( );
 	of.free_hulls.clear ( );
 	of.where.clear ( );
@@ -143,7 +143,7 @@ void play::sharing_rebuild ( world::world& in, shared_space& of ) {
 		sharing_put ( in, of, one, SPACE_NONE );
 
 	if ( of.flat )
-		bodies_tiles ( in, of.space, of.owners, of.resting );
+		bodies_tiles ( in, of.space, of.owners );
 
 	of.forms.resize ( of.owners.count ( ) );
 
@@ -394,6 +394,7 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 	world::placed_transform placed = drawing_place ( in, one );
 	int32_t old_hull = SHAPES_NO_HULL;
 
+	of.reads++;
 	bodies_define ( in, one, placed, body_type, of.flat, made );
 	form.scale = placed.scale;
 
@@ -446,10 +447,8 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 	}
 
 	of.owners.resize ( of.space.bodies.count ( ) );
-	of.resting.resize ( of.space.bodies.count ( ) );
 	of.forms.resize ( of.space.bodies.count ( ) );
 	of.owners [ at ] = one;
-	of.resting [ at ] = made.sleeping ? 1 : 0;
 	of.forms [ at ] = form;
 
 	while ( of.where.count ( ) <= static_cast < int32_t > ( one.index ) )
@@ -478,20 +477,13 @@ int32_t play::sharing_find ( const shared_space& of, world::entity one ) {
 
 }
 
-stock::list < int32_t > play::sharing_order ( const shared_space& of ) {
+int32_t play::sharing_column_at ( const world::table& rows, const shared_table& known, int32_t column ) {
 
-	stock::list < int32_t > order;
+	int32_t before = static_cast < int32_t > ( sizeof ( world::entity ) );
 
-	for ( int32_t i = 0; i < of.space.bodies.count ( ); i++ )
-		if ( of.space.bodies [ i ].alive )
-			order.push ( i );
+	for ( int32_t i = 0; known.columns [ i ] != column; i++ )
+		before += rows.columns [ known.columns [ i ] ].size;
 
-	stock::sort_stable ( order, [ & ] ( int32_t a, int32_t b ) {
-
-		return of.space.bodies [ a ].key < of.space.bodies [ b ].key;
-
-	} );
-
-	return order;
+	return before * rows.capacity;
 
 }

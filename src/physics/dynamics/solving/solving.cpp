@@ -399,12 +399,13 @@ void physics::solving_ready ( space& in, const solve_step& step, int32_t group )
 void physics::solving_finish ( space& in, float step, const motion& state ) {
 
 	body& one = in.bodies [ state.body ];
+	pose place;
 
 	one.velocity = state.velocity;
 	one.angular_velocity = state.angular_velocity;
-	one.center = one.center + state.delta_position;
-	one.place.rotation = stock::normalize ( state.delta_rotation * one.place.rotation );
-	one.place.position = one.center - stock::rotate ( one.place.rotation, one.local_center );
+	place.rotation = stock::normalize ( state.delta_rotation * one.place.rotation );
+	place.position = one.center + state.delta_position - stock::rotate ( place.rotation, one.local_center );
+	bodies_place ( one, place );
 	one.force = { 0.0f, 0.0f, 0.0f };
 	one.torque = { 0.0f, 0.0f, 0.0f };
 	space_measure_box ( in, one );
