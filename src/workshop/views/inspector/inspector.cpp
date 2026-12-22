@@ -475,7 +475,7 @@ void workshop::views_inspector_key_tool ( shell& made, const char* field, bool k
 	if ( shell_icon_tool ( made, keyed ? "Key again" : "Key", "animation_key", gui::glyph::RECORD, keyed ? gui::tone::ACCENT : gui::tone::TEXT_DIM ) )
 		pending = stock::writer ( ).add ( "animation_key id=@" ).natural ( made.selected ).add ( " channels=" ).add ( actions_quoted ( stock::text ( field ) ) ).take ( );
 
-	made.ui.nodes [ place ].want_width = made.look.control_height;
+	made.ui.nodes [ place ].want_width = SHELL_TOOL_SIDE;
 	made.ui.nodes [ place ].want_height = made.look.control_height;
 
 }
@@ -500,7 +500,7 @@ void workshop::views_inspector_key ( shell& made, const world::world& in, world:
 
 	int32_t blank = gui::column ( made.ui, "no key" );
 
-	gui::size ( made.ui, blank, made.look.control_height, 0.0f );
+	gui::size ( made.ui, blank, SHELL_TOOL_SIDE, 0.0f );
 	gui::end ( made.ui );
 
 }
