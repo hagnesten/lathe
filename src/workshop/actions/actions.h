@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "stock/strings/writer/writer.h"
 #include "stock/formats/json/json.h"
 #include "workshop/journal/journal.h"
 #include "workshop/project/project.h"
@@ -245,6 +246,18 @@ namespace workshop {
 
 		for ( const action_row& row : rows )
 			actions_row ( registry, row );
+
+	}
+
+	template < typename namer >
+	stock::text actions_choices ( int32_t count, namer name ) {
+
+		stock::writer words;
+
+		for ( int32_t i = 0; i < count; i++ )
+			words.add ( i ? " " : "" ).add ( name ( i ) );
+
+		return words.take ( );
 
 	}
 
