@@ -823,6 +823,56 @@ void tests::gui_scroll_frame ( gui::context& ui, const gui::theme& look, float x
 
 }
 
+void tests::gui_across_frame ( gui::context& ui, const gui::theme& look, float wheel, float wheel_across, bool shift ) {
+
+	gui::pointer_state pointer;
+
+	pointer.x = 50.0f;
+	pointer.y = 20.0f;
+	pointer.inside = true;
+	pointer.wheel = wheel;
+	pointer.wheel_across = wheel_across;
+	pointer.shift = shift;
+	gui::nodes_begin ( ui, look, nullptr, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+	gui::size ( ui, gui::column ( ui, "holder" ), 200.0f, 100.0f );
+	gui::scroller ( ui, "page" );
+	gui::scroller_across ( ui, "strips", 10.0f );
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		gui::size ( ui, gui::column ( ui, "strip", 0.0f, 0.0f, i ), 90.0f, 130.0f );
+		gui::end ( ui );
+
+	}
+
+	gui::end ( ui );
+	gui::end ( ui );
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+}
+
+void tests::gui_scrollers_go_sideways ( check& report ) {
+
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		gui_across_frame ( ui, look, 0.0f, 0.0f, false );
+
+	report.expect ( ui.nodes [ 3 ].width == 194.0f && ui.nodes [ 3 ].content == 490.0f && ui.nodes [ 8 ].x == 400.0f && ui.nodes [ 8 ].y == ui.nodes [ 4 ].y, "strips wider than their room stay in one row" );
+	report.expect ( ui.nodes [ 3 ].height == 136.0f && ui.nodes [ 2 ].content == 136.0f, "with 6 pixels under them for the bar" );
+	gui_across_frame ( ui, look, -0.5f, 0.0f, false );
+	report.expect ( ui.nodes [ 2 ].scroll == 24.0f && ui.nodes [ 3 ].scroll == 0.0f, "the wheel turns the page they are on" );
+	gui_across_frame ( ui, look, -1.0f, 0.0f, true );
+	report.expect ( ui.nodes [ 2 ].scroll == 24.0f && ui.nodes [ 3 ].scroll == 48.0f && ui.nodes [ 8 ].x == 352.0f, "with Shift it turns the strips" );
+	gui_across_frame ( ui, look, 0.0f, 1.0f, false );
+	report.expect ( ui.nodes [ 2 ].scroll == 24.0f && ui.nodes [ 3 ].scroll == 96.0f, "a wheel that tilts turns them too" );
+	gui_across_frame ( ui, look, -20.0f, 0.0f, true );
+	report.expect ( ui.nodes [ 3 ].scroll == 296.0f && ui.nodes [ 8 ].x + ui.nodes [ 8 ].width == ui.nodes [ 3 ].x + ui.nodes [ 3 ].width, "and they stop with the last one whole" );
+
+}
+
 void tests::gui_scrollers_scroll_and_clip ( check& report ) {
 
 	gui::context ui;
@@ -1512,6 +1562,7 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_fields_show_a_hint_while_empty", gui_fields_show_a_hint_while_empty );
 	into.add ( "gui_sliders_follow_the_pointer", gui_sliders_follow_the_pointer );
 	into.add ( "gui_scrollers_scroll_and_clip", gui_scrollers_scroll_and_clip );
+	into.add ( "gui_scrollers_go_sideways", gui_scrollers_go_sideways );
 	into.add ( "gui_viewports_draw_inside_their_box", gui_viewports_draw_inside_their_box );
 	into.add ( "gui_long_words_end_in_dots", gui_long_words_end_in_dots );
 	into.add ( "gui_tabs_grips_and_overlays", gui_tabs_grips_and_overlays );

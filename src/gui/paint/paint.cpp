@@ -42,15 +42,20 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	graphics::canvas_clip_pop ( paint );
 
-	float inner = one.height - one.padding * 2.0f;
+	float hidden = scroller_hidden ( one );
 
-	if ( inner <= 0.0f || one.content <= inner + 0.5f )
+	if ( hidden <= 0.5f || hidden >= one.content )
 		return;
 
-	float tall = stock::max ( SCROLLER_BAR * 6.0f, stock::round ( one.height * inner / one.content ) );
-	float top = one.y + stock::round ( ( one.height - tall ) * ( one.scroll / ( one.content - inner ) ) );
+	bool sideways = one.axis == node_axis::ROW;
+	float whole = sideways ? one.width : one.height;
+	float length = stock::max ( SCROLLER_BAR * 6.0f, stock::round ( whole * ( one.content - hidden ) / one.content ) );
+	float start = stock::round ( ( whole - length ) * ( one.scroll / hidden ) );
 
-	graphics::canvas_rounded ( paint, one.x + one.width - SCROLLER_BAR - 1.0f, top, SCROLLER_BAR, tall, SCROLLER_BAR * 0.5f, style_color ( look, tone::BORDER ) );
+	if ( sideways )
+		graphics::canvas_rounded ( paint, one.x + start, one.y + one.height - SCROLLER_BAR - 1.0f, length, SCROLLER_BAR, SCROLLER_BAR * 0.5f, style_color ( look, tone::BORDER ) );
+	else
+		graphics::canvas_rounded ( paint, one.x + one.width - SCROLLER_BAR - 1.0f, one.y + start, SCROLLER_BAR, length, SCROLLER_BAR * 0.5f, style_color ( look, tone::BORDER ) );
 
 }
 

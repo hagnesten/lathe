@@ -1569,6 +1569,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 				else
 					pointer.wheel += got.delta_y;
 
+				pointer.wheel_across += got.delta_x;
+
 			} else if ( got.kind == os::event_kind::MOUSE_LEFT ) {
 
 				pointer.inside = false;
@@ -1822,6 +1824,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			seen.y = pointer.y / workshop::shell_scale ( made );
 			workshop::shell_frame ( made, static_cast < float > ( width ) / workshop::shell_scale ( made ), static_cast < float > ( height ) / workshop::shell_scale ( made ), seen );
 			pointer.wheel = 0.0f;
+			pointer.wheel_across = 0.0f;
 			pointer.twice = false;
 			pointer.middle = false;
 			editing_settle ( pointer, buttons );

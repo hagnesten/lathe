@@ -34,6 +34,7 @@ namespace gui {
 		bool panning = false;
 		bool control = false;
 		float wheel = 0.0f;
+		float wheel_across = 0.0f;
 		bool twice = false;
 		bool middle = false;
 		bool right = false;

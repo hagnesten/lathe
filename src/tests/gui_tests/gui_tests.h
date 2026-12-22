@@ -73,6 +73,10 @@ namespace tests {
 
 	void gui_scroll_frame ( gui::context& ui, const gui::theme& look, float x, float y, float wheel );
 
+	void gui_across_frame ( gui::context& ui, const gui::theme& look, float wheel, float wheel_across, bool shift );
+
+	void gui_scrollers_go_sideways ( check& report );
+
 	void gui_scrollers_scroll_and_clip ( check& report );
 
 	struct gui_viewport_seen {

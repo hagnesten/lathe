@@ -10,4 +10,10 @@ namespace gui {
 
 	int32_t scroller ( context& ui, const char* key, float gap = 0.0f, float padding = 0.0f, int32_t index = 0 );
 
+	int32_t scroller_across ( context& ui, const char* key, float gap = 0.0f, float padding = 0.0f, int32_t index = 0 );
+
+	void scroller_turn ( context& ui, int32_t at, float notches );
+
+	float scroller_hidden ( const node& one );
+
 }

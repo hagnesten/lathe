@@ -91,12 +91,14 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 
 	}
 
-	if ( one.scrolls && one.axis == node_axis::COLUMN ) {
+	if ( one.scrolls ) {
 
-		content_height = 0.0f;
+		bool sideways = one.axis == node_axis::ROW;
+
+		( sideways ? content_width : content_height ) = 0.0f;
 
 		if ( one.bar_room )
-			content_width += LAYOUT_SCROLL_ROOM;
+			( sideways ? content_height : content_width ) += LAYOUT_SCROLL_ROOM;
 
 	}
 
@@ -151,13 +153,16 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 	float clip_right = one.clip_right;
 	float clip_bottom = one.clip_bottom;
 
-	if ( one.scrolls && !row ) {
+	if ( one.scrolls ) {
+
+		float& beside = row ? inner_height : inner_width;
 
 		one.content = used;
-		one.scroll = layout_snap ( stock::clamp ( one.scroll, 0.0f, stock::max ( 0.0f, used - inner_height ) ) );
+		one.scroll = layout_snap ( stock::clamp ( one.scroll, 0.0f, over ) );
 
-		if ( used > inner_height )
-			inner_width = stock::max ( 0.0f, inner_width - LAYOUT_SCROLL_ROOM );
+		if ( over > 0.0f )
+			beside = stock::max ( 0.0f, beside - LAYOUT_SCROLL_ROOM );
+
 		place -= one.scroll;
 		over = 0.0f;
 		clip_x = stock::max ( clip_x, one.x );
