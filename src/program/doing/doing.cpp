@@ -1,7 +1,6 @@
 #include "program/doing/doing.h"
 #include "program/commands/commands.h"
-#include "content/naming/naming.h"
-#include "world/assets/assets.h"
+#include "workshop/imports/imports.h"
 #include "world/lines/lines.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
@@ -232,7 +231,7 @@ bool program::doing_opener ( void* given, const char* path, stock::text& why ) {
 void program::doing_follow ( doing_state& state ) {
 
 	if ( state.at.intake && !state.at.intake->busy )
-		world::assets_follow ( *state.game, content::naming_look, &state.at.intake->base );
+		workshop::imports_follow ( state.at.intake->base, *state.game );
 
 }
 

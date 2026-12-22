@@ -1,5 +1,6 @@
 #include "play/recording/recording.h"
 #include "os/files/files/files.h"
+#include "world/assets/assets.h"
 #include "world/snapshots/snapshots.h"
 #include "world/resources/resources.h"
 #include "stock/math/scalar/scalar.h"
@@ -172,7 +173,7 @@ bool play::recording_save ( const world::world_replay& tape, const stock::text& 
 
 }
 
-world::replay_check play::recording_check ( const world::world_replay& tape, const timing& time, const stock::list < code::module_entry >& modules ) {
+world::replay_check play::recording_check ( const world::world_replay& tape, const world::world* authored, const timing& time, const stock::list < code::module_entry >& modules ) {
 
 	world::replay_check result;
 	play_state probe;
@@ -203,6 +204,9 @@ world::replay_check play::recording_check ( const world::world_replay& tape, con
 		return result;
 
 	}
+
+	if ( authored )
+		world::assets_share ( *authored, *probe.in );
 
 	for ( int32_t t = 0; t < tape.hashes.count ( ); t++ ) {
 

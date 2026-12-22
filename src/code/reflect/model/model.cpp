@@ -285,6 +285,10 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 				field.kind = model_kind::TEXT;
 
+			} else if ( kind.name == "lathe::asset" ) {
+
+				field.kind = model_kind::ASSET;
+
 			} else if ( kind.name == "lathe::buffer" ) {
 
 				field.kind = model_kind::BUFFER;
@@ -513,6 +517,10 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					if ( !model_tick_phase ( made.when ) )
 						fail ( one.file, one.line, one.column, made.name.get ( ), " does not run on the tick, where a recording is marked", nullptr );
+
+				} else if ( kind.name == "lathe::assets" ) {
+
+					given.kind = parameter_kind::ASSETS;
 
 				} else if ( kind.name == "lathe::rays" ) {
 

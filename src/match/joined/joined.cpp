@@ -3,6 +3,7 @@
 #include "play/answering/answering.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
+#include "world/assets/assets.h"
 
 match::joined::~joined ( ) {
 
@@ -32,6 +33,9 @@ bool match::joined_open ( joined& of, const match_game& game, const net::sim_set
 		return false;
 
 	}
+
+	if ( game.authored )
+		world::assets_share ( *game.authored, *of.play->in );
 
 	if ( !net::client_side_open ( of.session, *of.play->in, of.play->plan, joining, wish.server, hub, now, why ) ) {
 

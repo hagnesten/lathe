@@ -105,6 +105,30 @@ const content::billet_entry* content::mounting_find ( const stock::text& path, c
 
 }
 
+void content::mounting_entries ( const stock::text& root, stock::list < billet_entry >& out ) {
+
+	os::read_hold hold ( mounting_now.lock );
+	stock::text place = stock::path_normalize ( root );
+	stock::group < stock::text > seen;
+
+	out.clear ( );
+
+	for ( int32_t i = 0; mounting_now.list && i < mounting_now.list->count ( ); i++ ) {
+
+		const mounted_folder& folder = *( *mounting_now.list ) [ i ];
+
+		if ( !( folder.root == place ) )
+			continue;
+
+		for ( int32_t k = folder.billets.count ( ) - 1; k >= 0; k-- )
+			for ( const billet_entry& entry : folder.billets [ k ]->list.entries )
+				if ( seen.add ( billet_key ( entry.path ) ) && !entry.gone )
+					out.push ( entry );
+
+	}
+
+}
+
 os::file_error content::mounting_load ( const stock::text& path, stock::list < uint8_t >& out ) {
 
 	os::read_hold hold ( mounting_now.lock );

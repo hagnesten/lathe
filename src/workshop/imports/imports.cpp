@@ -3,6 +3,8 @@
 #include "workshop/listing/listing.h"
 #include "content/importing/importing.h"
 #include "content/database/database.h"
+#include "content/naming/naming.h"
+#include "world/assets/assets.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -110,6 +112,17 @@ bool workshop::imports_folder ( const action_context& at, const char* named, sto
 		named = at.content->get ( );
 
 	return browsing_folder ( at, named, folder, why );
+
+}
+
+int32_t workshop::imports_follow ( const content::asset_database& base, world::world& in ) {
+
+	int32_t followed = world::assets_follow ( in, content::naming_look, &base );
+
+	for ( const content::asset_record& record : base.records )
+		world::assets_learn ( in, content::naming_value ( base, record ), content::ids_text ( record.id ) );
+
+	return followed;
 
 }
 

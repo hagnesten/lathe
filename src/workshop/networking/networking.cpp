@@ -75,6 +75,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 	networking_end ( of );
 	world::binary_write ( authored, game.world );
+	game.authored = &authored;
 	game.modules = modules;
 	game.time = setup.time;
 	game.rules = setup.rules;

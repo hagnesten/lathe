@@ -2626,6 +2626,9 @@
     <Filter Include="src\tests\guide_tests">
       <UniqueIdentifier>{6125D01E-EF26-F20E-1879-9628337C313D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\handles_tests">
+      <UniqueIdentifier>{6823A801-057C-A326-0527-3BF9E9E6C43A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\hdr_tests">
       <UniqueIdentifier>{1383B436-DE78-DB29-78E1-7FB89ABF70B6}</UniqueIdentifier>
     </Filter>
@@ -5876,6 +5879,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\guide_tests\guide_tests.cpp">
       <Filter>src\tests\guide_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\handles_tests\handles_tests.cpp">
+      <Filter>src\tests\handles_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp">
       <Filter>src\tests\hdr_tests</Filter>
@@ -9175,6 +9181,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\guide_tests\guide_tests.h">
       <Filter>src\tests\guide_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\handles_tests\handles_tests.h">
+      <Filter>src\tests\handles_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\hdr_tests\hdr_tests.h">
       <Filter>src\tests\hdr_tests</Filter>

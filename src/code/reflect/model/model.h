@@ -66,6 +66,7 @@ namespace code {
 		ONLINE,
 		SEATS,
 		REPLAY,
+		ASSETS,
 		RAYS,
 		RANDOM,
 		UI

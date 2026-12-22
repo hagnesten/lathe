@@ -17,6 +17,7 @@ namespace match {
 
 		stock::list < uint8_t > world;
 		bool fresh = true;
+		const world::world* authored = nullptr;
 		stock::list < code::module_entry > modules;
 		play::timing time;
 		net::session_rules rules;

@@ -313,7 +313,7 @@ void workshop::views_inspector ( shell& made ) {
 
 				}
 
-				bool pickable = field.count == 1 && ( field.kind == world::field_kind::ENTITY || ( field.kind == world::field_kind::TEXT && field.asset != TYPES_ASSET_NONE ) );
+				bool pickable = field.count == 1 && ( field.kind == world::field_kind::ENTITY || field.kind == world::field_kind::ASSET || ( field.kind == world::field_kind::TEXT && field.asset != TYPES_ASSET_NONE ) );
 
 				int32_t pick = ui.nodes.count ( );
 
@@ -675,7 +675,7 @@ void workshop::views_inspector_toggle_picker ( shell& made, const stock::text& p
 
 stock::text workshop::views_field_typed ( const world::field_record& field, const stock::text& typed ) {
 
-	if ( field.kind != world::field_kind::TEXT || field.count != 1 || typed.starts ( "\"" ) )
+	if ( ( field.kind != world::field_kind::TEXT && field.kind != world::field_kind::ASSET ) || field.count != 1 || typed.starts ( "\"" ) )
 		return typed;
 
 	stock::lines_writer quoted;

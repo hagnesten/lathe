@@ -92,7 +92,7 @@ bool workshop::levels_value ( const world::world& in, int32_t type, const char* 
 		if ( !( one.name == field ) )
 			continue;
 
-		if ( one.kind == world::field_kind::TEXT ) {
+		if ( one.kind == world::field_kind::TEXT || one.kind == world::field_kind::ASSET ) {
 
 			out = sheets_quoted ( given.value );
 

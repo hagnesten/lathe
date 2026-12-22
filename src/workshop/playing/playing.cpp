@@ -367,7 +367,7 @@ bool workshop::playing_replay ( action_context& at, const action_values& given, 
 	if ( !play::recording_load ( playing_tape_path ( at, given.get ( "path" ) ), tape, out.message ) )
 		return false;
 
-	world::replay_check checked = play::recording_check ( tape, at.game ? at.game->time : play::timing ( ), *at.modules );
+	world::replay_check checked = play::recording_check ( tape, at.doc ? at.doc->in : nullptr, at.game ? at.game->time : play::timing ( ), *at.modules );
 
 	if ( !checked.fine ) {
 

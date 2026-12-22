@@ -1,6 +1,7 @@
 #include "world/patterns/patterns.h"
 #include "world/cells/cells.h"
 #include "world/layouts/own/own.h"
+#include "world/assets/assets.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -977,6 +978,26 @@ void world::patterns_copy ( const world& from, const uint8_t* source, world& to,
 					}
 
 					stock::bytes_copy ( b, &mapped, 8 );
+
+					break;
+
+				}
+
+				case field_kind::ASSET: {
+
+					uint64_t key = 0;
+
+					stock::bytes_copy ( &key, a, 8 );
+
+					stock::text path ( assets_path ( from, key ) );
+					const stock::text* id = from.asset_ids.find ( path );
+
+					if ( id )
+						assets_learn ( to, path, stock::text ( *id ) );
+					else if ( !path.empty ( ) )
+						to.asset_paths.set ( key, path );
+
+					stock::bytes_copy ( b, &key, 8 );
 
 					break;
 

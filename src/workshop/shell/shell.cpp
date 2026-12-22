@@ -2155,7 +2155,7 @@ void workshop::shell_brought ( shell& made ) {
 	for ( const stock::text& one : run.scan.problems )
 		made.log.push ( one );
 
-	int32_t followed = made.doc ? world::assets_follow ( *made.doc->in, content::naming_look, &run.base ) : 0;
+	int32_t followed = made.doc ? imports_follow ( run.base, *made.doc->in ) : 0;
 
 	if ( followed > 0 )
 		made.log.push ( stock::text ( stock::writer ( ).add ( "content: " ).number ( followed ).add ( followed == 1 ? " field of the scene follows its moved file" : " fields of the scene follow their moved files" ).get ( ) ) );

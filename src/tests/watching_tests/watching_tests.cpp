@@ -148,7 +148,7 @@ void tests::a_networked_recording_shows_what_each_side_had ( check& report ) {
 	play::play_state shown;
 	world::world_replay kept = playing.tape;
 
-	report.expect ( !play::recording_check ( kept, setup.time, modules ).fine, "it holds no inputs to check" );
+	report.expect ( !play::recording_check ( kept, nullptr, setup.time, modules ).fine, "it holds no inputs to check" );
 
 	if ( !report.expect ( play::watching_open ( shown, stock::move ( kept ), modules, why ) && play::watching_sides ( shown ) == "server, player 1, player 2", why.get ( ) ) )
 		return;

@@ -74,6 +74,7 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 	game.presses = input::actions_rules ( controls->controls );
 	stock::destroy ( controls );
 	world::binary_write ( *state.game, game.world );
+	game.authored = state.game;
 	code::live_entries ( *state.live, LIVE_NONE, nullptr, game.modules );
 	game.time = state.opened.time;
 	game.rules = state.opened.online;

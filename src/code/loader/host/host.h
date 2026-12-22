@@ -176,6 +176,10 @@ namespace code {
 
 	void module_sound_play ( lathe::context* at, const char* name, float volume, float pitch );
 
+	uint64_t module_asset_find ( lathe::context* at, const char* path );
+
+	const char* module_asset_path ( lathe::context* at, uint64_t key );
+
 	void module_sound_ask ( lathe::context* at, const lathe::sound_request* request );
 
 	void module_online_ask ( lathe::context* at, const lathe::online_request* request );

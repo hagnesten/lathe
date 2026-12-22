@@ -106,7 +106,7 @@ bool workshop::finding_pick ( action_context& at, const action_values& given, ac
 	}
 
 	bool link = found->kind == world::field_kind::ENTITY && found->count == 1;
-	bool file = found->kind == world::field_kind::TEXT && found->count == 1 && found->asset != TYPES_ASSET_NONE;
+	bool file = found->count == 1 && ( found->kind == world::field_kind::ASSET || ( found->kind == world::field_kind::TEXT && found->asset != TYPES_ASSET_NONE ) );
 
 	if ( !link && !file ) {
 
@@ -177,14 +177,16 @@ void workshop::finding_search_for ( const world::world* in, uint32_t scene, cons
 		if ( out.count ( ) >= FINDING_PICK_MOST )
 			return;
 
-		if ( static_cast < int32_t > ( content::kinds_of ( file ) ) != target.asset || !stock::contains_folded ( file.get ( ), typed ) )
+		int32_t kind = static_cast < int32_t > ( content::kinds_of ( file ) );
+
+		if ( kind == TYPES_ASSET_NONE || ( target.asset != TYPES_ASSET_NONE && kind != target.asset ) || !stock::contains_folded ( file.get ( ), typed ) )
 			continue;
 
 		find_hit hit;
 
 		hit.kind = FINDING_FILE;
 		hit.words = stock::path_name ( file );
-		hit.detail = stock::text ( stock::writer ( ).add ( targeting_asset_name ( target.asset ) ).add ( "  " ).add ( file ).get ( ) );
+		hit.detail = stock::text ( stock::writer ( ).add ( targeting_asset_name ( kind ) ).add ( "  " ).add ( file ).get ( ) );
 		hit.line = file;
 		out.push ( hit );
 

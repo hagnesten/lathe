@@ -53,6 +53,7 @@ namespace world {
 		entity_shown shown = nullptr;
 		const void* shown_given = nullptr;
 		stock::table < stock::text, stock::text > asset_ids;
+		stock::table < uint64_t, stock::text > asset_paths;
 
 		world ( ) = default;
 

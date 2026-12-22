@@ -787,6 +787,7 @@ SOURCES = \
 	src/tests/guessing_tests/guessing_tests.cpp \
 	src/tests/gui_tests/gui_tests.cpp \
 	src/tests/guide_tests/guide_tests.cpp \
+	src/tests/handles_tests/handles_tests.cpp \
 	src/tests/hdr_tests/hdr_tests.cpp \
 	src/tests/header_form_tests/header_form_tests.cpp \
 	src/tests/hearing_tests/hearing_tests.cpp \
@@ -1902,6 +1903,7 @@ HEADERS = \
 	src/tests/guessing_tests/guessing_tests.h \
 	src/tests/gui_tests/gui_tests.h \
 	src/tests/guide_tests/guide_tests.h \
+	src/tests/handles_tests/handles_tests.h \
 	src/tests/hdr_tests/hdr_tests.h \
 	src/tests/header_form_tests/header_form_tests.h \
 	src/tests/hearing_tests/hearing_tests.h \

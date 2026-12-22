@@ -755,6 +755,7 @@
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp" />
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
     <ClCompile Include="src\tests\guide_tests\guide_tests.cpp" />
+    <ClCompile Include="src\tests\handles_tests\handles_tests.cpp" />
     <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp" />
     <ClCompile Include="src\tests\header_form_tests\header_form_tests.cpp" />
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp" />
@@ -1856,6 +1857,7 @@
     <ClInclude Include="src\tests\guessing_tests\guessing_tests.h" />
     <ClInclude Include="src\tests\gui_tests\gui_tests.h" />
     <ClInclude Include="src\tests\guide_tests\guide_tests.h" />
+    <ClInclude Include="src\tests\handles_tests\handles_tests.h" />
     <ClInclude Include="src\tests\hdr_tests\hdr_tests.h" />
     <ClInclude Include="src\tests\header_form_tests\header_form_tests.h" />
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h" />

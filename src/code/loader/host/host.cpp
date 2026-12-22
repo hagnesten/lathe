@@ -1,4 +1,5 @@
 #include "code/loader/host/host.h"
+#include "world/assets/assets.h"
 #include "world/commands/commands.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
@@ -56,6 +57,8 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.online_ask = module_online_ask;
 	host.calls.seat_ask = module_seat_ask;
 	host.calls.replay_mark = module_replay_mark;
+	host.calls.asset_find = module_asset_find;
+	host.calls.asset_path = module_asset_path;
 
 }
 
@@ -147,7 +150,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 		made.replicate = field.replicate;
 		made.step = field.step;
 		made.color = made.kind == world::field_kind::RECORD && made.record == host->in->types.vector4 && world::field_names_color ( field.name );
-		made.asset = made.kind == world::field_kind::TEXT ? world::field_names_asset ( field.name ) : TYPES_ASSET_NONE;
+		made.asset = made.kind == world::field_kind::TEXT || made.kind == world::field_kind::ASSET ? world::field_names_asset ( field.name ) : TYPES_ASSET_NONE;
 		record.fields.push ( stock::move ( made ) );
 
 	}
@@ -569,6 +572,22 @@ void code::module_replay_mark ( lathe::context* at, const char* name, float befo
 
 	if ( out && out->mark && name )
 		out->mark ( out->recorder, name, before, after );
+
+}
+
+uint64_t code::module_asset_find ( lathe::context* at, const char* path ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	return path && bridge && bridge->system && bridge->system->in ? world::assets_find ( *bridge->system->in, stock::text ( path ) ) : 0;
+
+}
+
+const char* code::module_asset_path ( lathe::context* at, uint64_t key ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	return bridge && bridge->system && bridge->system->in ? world::assets_path ( *bridge->system->in, key ) : "";
 
 }
 

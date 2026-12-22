@@ -188,9 +188,22 @@ void world::scene_write_field ( const world& in, const field_record& field, cons
 
 			}
 
-			case field_kind::INT64:
-			case field_kind::UINT64:
 			case field_kind::ASSET: {
+
+				uint64_t key = 0;
+
+				stock::bytes_copy ( &key, one, 8 );
+
+				stock::text path = assets_write ( in, key );
+
+				stock::lines_text ( out, path.get ( ), path.size ( ) );
+
+				break;
+
+			}
+
+			case field_kind::INT64:
+			case field_kind::UINT64: {
 
 				int64_t value = 0;
 
@@ -740,6 +753,19 @@ bool world::scene_read_field ( scene_reader& reader, const field_record& field, 
 					return scene_fail ( reader, "a link is a reference or none" );
 
 				}
+
+				break;
+
+			}
+
+			case field_kind::ASSET: {
+
+				if ( token->kind != stock::lines_kind::TEXT )
+					return scene_fail ( reader, "a file is written as text" );
+
+				uint64_t key = assets_read ( into, stock::text ( stock::lines_letters ( *reader.document, token ), token->text_size ) );
+
+				stock::bytes_copy ( one, &key, 8 );
 
 				break;
 

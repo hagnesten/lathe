@@ -9,6 +9,7 @@
 #include "play/interface/interface.h"
 #include "os/time/clock/clock.h"
 #include "code/live/session/session.h"
+#include "world/assets/assets.h"
 #include "world/binary/binary.h"
 #include "world/links/smoothing/smoothing.h"
 #include "stock/math/scalar/scalar.h"
@@ -32,7 +33,12 @@ bool play::play_start ( play_state& state, const world::world& authored, const s
 
 	world::binary_write ( authored, bytes );
 
-	return play_open ( state, bytes.data ( ), bytes.count ( ), modules, true );
+	if ( !play_open ( state, bytes.data ( ), bytes.count ( ), modules, true ) )
+		return false;
+
+	world::assets_share ( authored, *state.in );
+
+	return true;
 
 }
 

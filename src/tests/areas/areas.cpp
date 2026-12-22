@@ -79,6 +79,7 @@
 #include "tests/guessing_tests/guessing_tests.h"
 #include "tests/gui_tests/gui_tests.h"
 #include "tests/guide_tests/guide_tests.h"
+#include "tests/handles_tests/handles_tests.h"
 #include "tests/hdr_tests/hdr_tests.h"
 #include "tests/header_form_tests/header_form_tests.h"
 #include "tests/hearing_tests/hearing_tests.h"
@@ -335,6 +336,7 @@ void tests::areas_add ( suite& into ) {
 	guessing_tests ( into );
 	gui_tests ( into );
 	guide_tests ( into );
+	handles_tests ( into );
 	hdr_tests ( into );
 	header_form_tests ( into );
 	hearing_tests ( into );

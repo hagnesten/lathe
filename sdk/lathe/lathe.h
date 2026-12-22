@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 5u
+#define LATHE_SDK_VERSION 6u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -660,6 +660,24 @@ namespace lathe {
 			0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu
 
 		};
+
+	};
+
+	struct asset {
+
+		uint64_t key = 0;
+
+		bool valid ( ) const {
+
+			return key != 0;
+
+		}
+
+		bool operator == ( const asset& other ) const {
+
+			return key == other.key;
+
+		}
 
 	};
 
@@ -1685,6 +1703,8 @@ namespace lathe {
 		void ( *online_ask ) ( context* at, const online_request* request ) = nullptr;
 		bool ( *seat_ask ) ( context* at, const seat_request* request ) = nullptr;
 		void ( *replay_mark ) ( context* at, const char* name, float before, float after ) = nullptr;
+		uint64_t ( *asset_find ) ( context* at, const char* path ) = nullptr;
+		const char* ( *asset_path ) ( context* at, uint64_t key ) = nullptr;
 
 	};
 
@@ -2248,13 +2268,45 @@ namespace lathe {
 
 	};
 
+	struct assets {
+
+		context* at = nullptr;
+
+		asset find ( const char* path ) const {
+
+			return asset { at->calls->asset_find ( at, path ) };
+
+		}
+
+		const char* path ( asset which ) const {
+
+			return at->calls->asset_path ( at, which.key );
+
+		}
+
+	};
+
 	struct sounds {
 
 		context* at = nullptr;
 
+		void play ( asset sound, float volume = 1.0f, float pitch = 1.0f ) const {
+
+			if ( sound.valid ( ) )
+				play ( at->calls->asset_path ( at, sound.key ), volume, pitch );
+
+		}
+
 		void play ( const char* name, float volume = 1.0f, float pitch = 1.0f ) const {
 
 			at->calls->sound_play ( at, name, volume, pitch );
+
+		}
+
+		void play_on ( const char* bus, asset sound, float volume = 1.0f, float pitch = 1.0f ) const {
+
+			if ( sound.valid ( ) )
+				play_on ( bus, at->calls->asset_path ( at, sound.key ), volume, pitch );
 
 		}
 

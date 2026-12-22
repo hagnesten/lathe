@@ -198,7 +198,7 @@ While the editor runs, it watches the game's folder. A picture or model changed 
 | An asset file it cannot read | Says so in the console and writes a new one |
 | An asset file whose file is gone | Removes it |
 
-A scene file starts with a line for each file it uses, holding the id beside the path: `asset "art/hero.png" "da338c6702f824be7394661de440497e"`. When a picture, model or sound has moved with its asset file, or was given the one it left behind, the scene's fields change to its new path as soon as the scan ends, and the console says how many. Without that line, or in a scene written by hand, the path alone is used.
+A scene file starts with a line for each file it uses, holding the id beside the path: `asset "art/hero.png" "da338c6702f824be7394661de440497e"`. When a picture, model or sound has moved with its asset file, or was given the one it left behind, the scene's fields change to its new path as soon as the scan ends, and the console says how many. Without that line, or in a scene written by hand, the path alone is used. Fields of type `lathe::asset` ([scripting.md](scripting.md)) hold the id itself and are written as the path.
 
 | Action | Does |
 | --- | --- |

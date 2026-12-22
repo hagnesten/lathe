@@ -3,6 +3,7 @@
 #include "animation/skeletal/shelf/shelf.h"
 #include "world/snapshots/snapshots.h"
 #include "world/binary/binary.h"
+#include "world/assets/assets.h"
 #include "world/lines/lines.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "play/interface/interface.h"
@@ -60,6 +61,13 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	if ( !code::module_register ( state.authored_host, state.module.entry, why ) || !player_load ( state.folder, state.game.scene, bytes, why ) )
 		return false;
 
+	stock::list < content::billet_entry > packed;
+
+	content::mounting_entries ( state.folder, packed );
+
+	for ( const content::billet_entry& entry : packed )
+		world::assets_learn ( *state.authored, entry.path, content::ids_empty ( entry.id ) ? stock::text ( ) : content::ids_text ( entry.id ) );
+
 	world::scenes_start ( state.set, 1 );
 
 	if ( world::scenes_load ( *state.authored, state.set, state.game.scene.get ( ), reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), problem ) == SCENE_NONE ) {
@@ -106,6 +114,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	state.online.game.rules = state.game.rules;
 	state.online.game.presses = input::actions_rules ( state.play.controls );
 	world::binary_write ( *state.authored, state.online.game.world );
+	state.online.game.authored = state.authored;
 	player_dress ( &state, state.play );
 
 	if ( !state.play.stage.sheet_problem.empty ( ) ) {

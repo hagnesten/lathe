@@ -1,5 +1,6 @@
 #include "match/hosted/hosted.h"
 #include "os/time/clock/clock.h"
+#include "world/assets/assets.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -21,6 +22,9 @@ bool match::hosted_open ( hosted& of, const match_game& game, const net::sim_set
 		return false;
 
 	}
+
+	if ( game.authored )
+		world::assets_share ( *game.authored, *of.play.in );
 
 	net::server_settings serving;
 

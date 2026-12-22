@@ -2,6 +2,7 @@
 #include "net/sessions/ticking/ticking.h"
 #include "play/answering/answering.h"
 #include "os/time/clock/clock.h"
+#include "world/assets/assets.h"
 #include "world/resources/resources.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/math/scalar/scalar.h"
@@ -324,6 +325,8 @@ void match::online_leave ( online& of, lathe::network_end why, int64_t now ) {
 
 	if ( played && !play::play_open ( *of.alone, of.game.world.data ( ), of.game.world.count ( ), of.game.modules, true ) )
 		of.problem = of.alone->problem;
+	else if ( played && of.game.authored )
+		world::assets_share ( *of.game.authored, *of.alone->in );
 
 	online_tell ( of );
 
