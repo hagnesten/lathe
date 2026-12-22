@@ -10,6 +10,9 @@
 
 #define CLIPBOARD_TESTS_LONG 600000
 #define CLIPBOARD_TESTS_WAIT 2000000000ll
+#define CLIPBOARD_TESTS_WINDOW 0x400001u
+#define CLIPBOARD_TESTS_PROPERTY 77u
+#define CLIPBOARD_TESTS_SEQUENCE 9u
 
 namespace tests {
 
@@ -24,6 +27,8 @@ namespace tests {
 	void wayland_primary_selection_is_shared_with_other_programs ( check& report );
 
 	void x11_primary_selection_is_shared_with_other_programs ( check& report );
+
+	void x11_events_behind_a_reply_are_heard_at_once ( check& report );
 
 	void clipboard_narrow_text_follows_its_code_page ( check& report );
 

@@ -772,13 +772,18 @@ bool os::x11_read ( x11_link& link, int64_t nanoseconds ) {
 	if ( link.socket < 0 )
 		return false;
 
+	int32_t had = link.events.count ( );
+
+	x11_sort ( link );
+
+	bool waits = link.events.count ( ) == had;
 	linux_poll wait;
-	linux_time span = linux_span ( nanoseconds < 0 ? 0 : nanoseconds );
+	linux_time span = linux_span ( waits && nanoseconds > 0 ? nanoseconds : 0 );
 
 	wait.file = link.socket;
 	wait.wanted = 0x001;
 
-	bool ready = linux_call ( LINUX_CALL_PPOLL, &wait, 1, nanoseconds < 0 ? nullptr : &span, nullptr, 8 ) > 0;
+	bool ready = linux_call ( LINUX_CALL_PPOLL, &wait, 1, waits && nanoseconds < 0 ? nullptr : &span, nullptr, 8 ) > 0;
 	uint8_t room [ X11_READ_ROOM ];
 
 	while ( ready ) {
@@ -802,6 +807,14 @@ bool os::x11_read ( x11_link& link, int64_t nanoseconds ) {
 		link.in.add ( room, static_cast < int32_t > ( got ) );
 
 	}
+
+	x11_sort ( link );
+
+	return true;
+
+}
+
+void os::x11_sort ( x11_link& link ) {
 
 	while ( link.in.count ( ) - link.in_at >= 32 ) {
 
@@ -846,8 +859,6 @@ bool os::x11_read ( x11_link& link, int64_t nanoseconds ) {
 		link.in_at = 0;
 
 	}
-
-	return true;
 
 }
 

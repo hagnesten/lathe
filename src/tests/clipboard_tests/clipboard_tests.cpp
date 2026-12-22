@@ -6,6 +6,9 @@
 #include "os/time/clock/clock.h"
 #include "os/window/window_null/window_null.h"
 #include "os/window/window_peer/window_peer.h"
+#include "os/linux/x11_selection/x11_selection.h"
+#include "os/linux/kernel/kernel.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "stock/strings/writer/writer.h"
@@ -261,6 +264,45 @@ void tests::x11_primary_selection_is_shared_with_other_programs ( check& report 
 	report.expect ( os::clipboard_select ( opened, stock::text ( "again" ) ) && os::window_peer_paste ( peer, WINDOW_PEER_UTF8, pasted ) && pasted == "again", "selecting in Lathe again takes PRIMARY back" );
 	os::window_peer_stop ( peer );
 	os::window_close ( opened );
+
+}
+
+void tests::x11_events_behind_a_reply_are_heard_at_once ( check& report ) {
+
+#if defined ( __linux__ )
+
+	int32_t ends [ 2 ] = { -1, -1 };
+	uint8_t sent [ 2 * X11_EVENT_SIZE ] = { };
+	uint32_t window = CLIPBOARD_TESTS_WINDOW;
+	uint32_t property = CLIPBOARD_TESTS_PROPERTY;
+	stock::list < uint8_t > reply;
+	os::x11_link link;
+
+	if ( !report.expect ( os::linux_call ( LINUX_CALL_PIPE2, ends, LINUX_O_NONBLOCK ) == 0, "a pipe stands in for the X server" ) )
+		return;
+
+	link.socket = ends [ 0 ];
+	sent [ 0 ] = X11_REPLY;
+	sent [ 2 ] = CLIPBOARD_TESTS_SEQUENCE;
+	sent [ X11_EVENT_SIZE ] = X11_PROPERTY_NOTIFY;
+	stock::bytes_copy ( sent + X11_EVENT_SIZE + 4, &window, 4 );
+	stock::bytes_copy ( sent + X11_EVENT_SIZE + 8, &property, 4 );
+	sent [ X11_EVENT_SIZE + 16 ] = X11_PROPERTY_NEW;
+	report.expect ( os::linux_call ( LINUX_CALL_WRITE, ends [ 1 ], sent, sizeof ( sent ) ) == static_cast < int64_t > ( sizeof ( sent ) ), "it sends a reply and an event in one piece" );
+	report.expect ( os::x11_reply ( link, CLIPBOARD_TESTS_SEQUENCE, reply ) && reply.count ( ) == X11_EVENT_SIZE, "the reply is read" );
+
+	int64_t from = os::clock_now ( );
+	bool heard = os::x11_property_wait ( link, window, property, X11_PROPERTY_NEW, CLIPBOARD_TESTS_WAIT * 5 );
+
+	report.expect ( heard && os::clock_now ( ) - from < CLIPBOARD_TESTS_WAIT, "and the event behind it is heard without waiting for the server to send more" );
+	os::x11_disconnect ( link );
+	os::linux_call ( LINUX_CALL_CLOSE, ends [ 1 ] );
+
+#else
+
+	report.skip ( "X events reach only the Linux window layer" );
+
+#endif
 
 }
 
@@ -531,5 +573,6 @@ void tests::clipboard_tests ( suite& into ) {
 	into.add ( "x11_clipboard_waits_for_slow_programs", x11_clipboard_waits_for_slow_programs );
 	into.add ( "wayland_primary_selection_is_shared_with_other_programs", wayland_primary_selection_is_shared_with_other_programs );
 	into.add ( "x11_primary_selection_is_shared_with_other_programs", x11_primary_selection_is_shared_with_other_programs );
+	into.add ( "x11_events_behind_a_reply_are_heard_at_once", x11_events_behind_a_reply_are_heard_at_once );
 
 }

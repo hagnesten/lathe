@@ -259,6 +259,8 @@ namespace os {
 
 	bool x11_read ( x11_link& link, int64_t nanoseconds );
 
+	void x11_sort ( x11_link& link );
+
 	bool x11_reply ( x11_link& link, uint32_t sequence, stock::list < uint8_t >& reply );
 
 	bool x11_reply_wait ( x11_link& link, uint32_t sequence, stock::list < uint8_t >& reply );
