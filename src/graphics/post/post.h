@@ -25,7 +25,7 @@
 #define POST_SORTED 0
 #define POST_MIXED 1
 #define POST_SETS_MOST 64
-#define POST_PICTURES 7
+#define POST_PICTURES 8
 #define POST_FOCUS_PASSES 6
 #define POST_STREAK_PASSES 4
 #define POST_GLOW_PASSES 5
@@ -168,6 +168,7 @@ namespace graphics {
 		gpu::texture table;
 		gpu::texture dirt;
 		bool shaped = false;
+		gpu::texture palettes;
 
 	};
 

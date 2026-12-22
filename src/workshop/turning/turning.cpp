@@ -3,9 +3,9 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/calling/calling.h"
 #include "workshop/playing/playing.h"
+#include "graphics/texels/texels.h"
 #include "image/palette/palette.h"
 #include "image/png/png.h"
-#include "image/decoding/decoding.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "world/scenes/scenes.h"
@@ -115,27 +115,7 @@ bool workshop::turning_palette ( const stock::text& root, const content::turned_
 
 	}
 
-	stock::list < uint8_t > bytes;
-	image::picture made;
-	stock::text file = turning_full ( root, sheet.palette );
-
-	if ( os::file_load ( file, bytes ) != os::file_error::NONE || !image::decoding_read ( bytes.data ( ), bytes.count ( ), nullptr, made, why ) ) {
-
-		why = stock::writer ( ).add ( "the palette picture " ).add ( sheet.palette ).add ( " cannot be read" ).take ( );
-
-		return false;
-
-	}
-
-	if ( !image::palette_gather ( made, out ) ) {
-
-		why = stock::writer ( ).add ( "the palette picture has no opaque pixels or more than " ).number ( PALETTE_COLORS_MOST ).add ( " colors" ).take ( );
-
-		return false;
-
-	}
-
-	return true;
+	return graphics::texels_palette ( root, sheet.palette, out, why );
 
 }
 

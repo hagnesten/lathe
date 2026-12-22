@@ -157,6 +157,28 @@ The test `depth_sorts_each_pixel_of_a_card` stands cubes among the near and far 
 
 The robots are one model, `<samples>/turned/art/robot.glb`, turned into a sheet from three angles and shown by three `flat_3d` entities; the picture is `lathe --editor --project project/turned.lathe --view game --play-ticks 25 --shot docs/media/depth-sprites.png --size 1920x1080`, run in `<samples>/turned`.
 
+## Pixel meshes
+
+![The Game view of the same robot four times on a floor: smooth, then as pixel art, held to an eight-color palette, and with a dark outline, with a red rail passing behind and in front of its parts](../media/pixel-meshes.png)
+
+A `pixel_3d` beside a `mesh_3d` or `model_3d` draws it live as pixel art. The mesh stays a mesh: it turns, plays its clips, takes the scene's lights and shadows, casts its own smooth shadow, and hides and is hidden by the rest of the scene one pixel at a time.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `palette` | empty | A picture whose opaque pixels are the colors every pixel is held to, up to 256, chosen as [turned sprites](#the-sheet) choose them. Empty, or a picture that cannot be read, keeps the lit colors |
+| `pixels` | 16 | Pixels a meter. At 0 the mesh is drawn plain |
+| `outline` | clear | A color drawn one pixel round the mesh; with an alpha of 0 there is none |
+
+For clips that move in steps as hand-drawn pixel art does, put a [`stepped_3d`](animation.md#stepped-animation) beside it.
+
+A palette is applied last, after exposure, tone and grading, so the colors on screen are exactly those of the picture whatever the camera does. Glow, vignette and local exposure change within a pixel of art, so a mesh with a palette takes none of them. The camera's smoothing, temporal anti-aliasing and sharpening ([play.md](play.md#post-effects)) leave pixel meshes alone, so their pixels keep hard edges. The pixels lie on a grid fixed in the world and turned with the view, so a mesh that moves across the view goes over by whole pixels and its shading does not crawl while it does. Pixels that are the same size in meters keep the same size on screen in a flattened or straight-on view; in perspective, near ones are larger. For pixel art that lands on whole screen pixels, give the view a height at which a pixel of art is a whole number of screen pixels.
+
+Each view keeps up to 64 palettes and one sheet of 2048 by 2048 pixels for all the pixel meshes in sight. A mesh that would be larger than the sheet, or finds it full, is drawn plain, so keep `pixels` to what the art needs: a 2 m figure at 16 pixels a meter takes about 32 by 36.
+
+The picture is `lathe --editor --project project/turned.project --scene project/pixels.scene --view game --play-ticks 25 --shot docs/media/pixel-meshes.png --size 1920x1080 --reference`, run in `<samples>/turned`.
+
+The test `pixeling_draws_whole_palette_pixels` finds a lit ball drawn in whole blocks of its palette's colors and no others, `pixeling_moves_by_whole_pixels` moves a cone by less than half a pixel and by one, and `pixeling_sorts_each_pixel_among_meshes` pushes cubes through a ball's front and side, in perspective and straight on.
+
 ## Plane physics
 
 ![The scene view during play: a blue crate thrown out of the flattened view flies back to a wall, bounces and returns to its plane, while an orange ball held to a turned plane rolls along it](../media/clip-handover.png)

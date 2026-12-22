@@ -33,6 +33,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.moved_over = 0.0;
 	view.running = false;
 	view.surrounds.clear ( );
+	view.looks.clear ( );
 	view.lines.clear ( );
 	view.over_items.clear ( );
 	view.over_lines.clear ( );
@@ -84,6 +85,9 @@ void graphics::canvas_stop ( canvas& paint ) {
 
 	if ( gpu::device_valid ( paint.meshes.on ) )
 		meshes_end ( paint.meshes );
+
+	if ( paint.texels.ready )
+		texels_end ( paint.texels, paint.on );
 
 	if ( gpu::device_valid ( paint.resolving.on ) )
 		resolving_end ( paint.resolving );
@@ -706,6 +710,8 @@ int32_t graphics::canvas_reload ( canvas& paint, const stock::text& path ) {
 
 	int32_t done = pictures_reload ( paint.pictures, paint.on, path );
 
+	paint.texels.palettes.clear ( );
+
 	if ( paint.meshes_tried ) {
 
 		paint.meshes.content_root = paint.content_root;
@@ -983,7 +989,7 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 	scene_request& request = paint.scenes [ paint.scene_count++ ];
 
 	request.view = view;
-	request.view.first_marked = marking_last ( request.view.items );
+	request.view.first_marked = marking_last ( request.view.items, request.view.items.count ( ) - request.view.looks.count ( ) );
 	request.target = target;
 	request.size [ 0 ] = kept ? 0.0f : width * scale;
 	request.size [ 1 ] = kept ? 0.0f : height * scale;
@@ -1211,6 +1217,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		scene_target& target = paint.targets [ request.target ];
 		mesh_light& light = request.view.light;
 
+		int32_t looks = request.view.looks.count ( );
+		mesh_item* boxed = request.view.items.data ( ) + request.view.items.count ( ) - looks;
+
 		stock::bytes_copy ( paint.meshes.origin, light.origin, sizeof ( light.origin ) );
 		paint.meshes.shared = request.view.shared;
 		paint.meshes.wind = request.view.wind;
@@ -1218,8 +1227,16 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		paint.meshes.cloud_shade = gpu::texture ( );
 		paint.meshes.detail = request.view.detail;
 		paint.meshes.finer = stock::log2 ( static_cast < float > ( target.width ) / static_cast < float > ( target.lit_width ) );
+		texels_snap ( request.view.view_projection, light.origin, boxed, request.view.looks.data ( ), looks );
 
 		fine = materials_upload ( paint.meshes, list ) && skies_air ( paint.meshes, list, light ) && ( !request.view.standing || standing_send ( paint.meshes.standing, list, *request.view.standing ) ) && shadows_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && shelves_draw ( paint.meshes, list, light, request.view.view_projection, request.view.eye, static_cast < float > ( target.lit_height ), request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && surrounds_draw ( paint.meshes, list, request.view );
+
+		if ( fine && looks > 0 && ( !meshes_samples ( paint.meshes, 1 ) || !texels_pass ( paint.texels, paint.meshes, list, request.view.view_projection, request.view.eye, light, boxed, request.view.looks.data ( ), looks ) ) ) {
+
+			paint.problem = paint.texels.problem;
+			fine = false;
+
+		}
 
 		if ( !fine )
 			break;
@@ -1498,7 +1515,23 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	paint.meshes.mirror.settings = view.post.mirror;
 	paint.meshes.mirror.before = paint.meshes.nearby && target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;
 
-	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.lit_height ), light, over ? nullptr : view.standing, items.data ( ), items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, view_projection, lines.data ( ), lines.count ( ) );
+	int32_t looks = over ? 0 : view.looks.count ( );
+	int32_t count = items.count ( ) - looks;
+	const stock::list < mesh_item >& plain = paint.texels.plain;
+	float high = static_cast < float > ( target.lit_height );
+	bool fine = meshes_backdrop_draw ( paint.meshes, list, view_projection, view.eye, high, light );
+
+	if ( looks > 0 ) {
+
+		paint.meshes.decals = nullptr;
+		paint.meshes.ribbons.points = nullptr;
+		fine = fine && texels_draw ( paint.texels, paint.meshes, list, view.view_projection, view.eye, items.data ( ) + count, view.looks.data ( ) ) && meshes_bodies_draw ( paint.meshes, list, view_projection, view.eye, high, light, nullptr, plain.data ( ), plain.count ( ) );
+		paint.meshes.decals = over ? nullptr : &view.decals;
+		paint.meshes.ribbons.points = over ? nullptr : &view.ribbons;
+
+	}
+
+	fine = fine && meshes_bodies_draw ( paint.meshes, list, view_projection, view.eye, high, light, over ? nullptr : view.standing, items.data ( ), count ) && meshes_draw_lines ( paint.meshes, list, view_projection, lines.data ( ), lines.count ( ) );
 
 	paint.meshes.behind = nullptr;
 	paint.meshes.mixing = mixing_scene ( );
@@ -1670,6 +1703,7 @@ bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const sc
 	post_light from;
 
 	from.light = light;
+	from.palettes = paint.texels.palette_rows;
 
 	if ( view.post.eye.automatic ) {
 

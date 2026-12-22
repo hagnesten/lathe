@@ -167,6 +167,8 @@ namespace play {
 
 	void drawing_files_gather ( world::world& in, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out );
 
+	void drawing_file_read ( world::world& in, world::entity one, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out );
+
 	void drawing_sprites_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, uint32_t sees, stock::list < graphics::mesh_item >& out );
 
 	void drawing_sprite_place ( const world::placed_transform& placed, const stock::vector3d& origin, const stock::vector3& forward, uint32_t facing, const float* size, const float* pivot, graphics::mesh_item& item );

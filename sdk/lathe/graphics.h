@@ -963,6 +963,15 @@ namespace lathe {
 
 	};
 
+	struct pixel_3d {
+
+		text palette;
+		float pixels = 16.0f;
+		uint32_t spare = 0;
+		vector4 outline;
+
+	};
+
 	enum object_2d_shape : uint32_t {
 
 		OBJECT_2D_RECTANGLE = 0,

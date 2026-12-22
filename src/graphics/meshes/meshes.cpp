@@ -2844,7 +2844,7 @@ bool graphics::meshes_standing_draw ( mesh_drawer& drawer, gpu::commands list, c
 
 }
 
-bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
+bool graphics::meshes_backdrop_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light ) {
 
 	drawer.airy = light.air.on;
 
@@ -2858,6 +2858,22 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	if ( drawer.clouded && !solids && !clouds_draw_sky ( *drawer.clouds, list, *drawer.clouded, drawer.samples ) )
 		return false;
+
+	return true;
+
+}
+
+bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
+
+	return meshes_backdrop_draw ( drawer, list, view_projection, eye, pixels_high, light ) && meshes_bodies_draw ( drawer, list, view_projection, eye, pixels_high, light, standing, items, count );
+
+}
+
+bool graphics::meshes_bodies_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
+
+	bool solids = drawer.surfacing || drawer.spreading || drawer.marking;
+
+	drawer.airy = light.air.on;
 
 	if ( count <= 0 && !standing )
 		return true;

@@ -74,4 +74,14 @@ namespace world {
 
 	};
 
+	template < >
+	inline constexpr field_row rows_fields < lathe::pixel_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::pixel_3d, palette, .asset = TYPES_ASSET_PICTURE, .tip = "A picture of the colors every pixel is held to; empty keeps the lit colors" ),
+		ROWS_FIELD ( lathe::pixel_3d, pixels, .tip = "Pixels a meter; 0 draws the mesh plain" ),
+		ROWS_FIELD ( lathe::pixel_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::pixel_3d, outline, .color = true, .tip = "A line one pixel wide round the mesh; an alpha of 0 is none" )
+
+	};
+
 }

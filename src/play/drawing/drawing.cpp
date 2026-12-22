@@ -31,6 +31,7 @@
 #include "play/glowing/glowing.h"
 #include "play/graining/graining.h"
 #include "play/lineup/lineup.h"
+#include "play/pixeling/pixeling.h"
 #include "play/break_looks/break_looks.h"
 #include "play/drape_looks/drape_looks.h"
 #include "play/pour_looks/pour_looks.h"
@@ -1204,6 +1205,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	drawing_apart ( game, out );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), eye.sees, out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, eye.sees, out.items );
+	pixeling_gather ( in, eye.place, eye.sees, out );
 
 	out.running = world::cells_resource ( in, in.types.tick, clock ) && clock.number > 0;
 
@@ -1445,43 +1447,51 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 
 	while ( world::query_each ( in, in.types.model_3d, walk, chunk ) ) {
 
-		for ( int32_t r = 0; r < chunk.count; r++ ) {
+		const world::table& rows = in.tables [ chunk.table_index ];
 
-			world::entity one = chunk.ids [ r ];
-			lathe::model_3d model;
-			lathe::mesh_3d mesh;
-			graphics::mesh_item item;
+		if ( world::table_column_of ( rows, in.types.pixel_3d ) != TABLE_NO_COLUMN && world::table_column_of ( rows, in.types.liquid_3d ) == TABLE_NO_COLUMN )
+			continue;
 
-			world::cells_read ( in, one, in.types.model_3d, model );
-			item.file = stock::name ( world::cells_text ( in, model.path ) );
-
-			if ( item.file.empty ( ) || !framing_shown ( in, one, sees ) )
-				continue;
-
-			if ( world::cells_read ( in, one, in.types.mesh_3d, mesh ) )
-				gpu::format_srgb_light ( &mesh.color.x, item.color );
-
-			drawing_material ( in, one, item );
-			drawing_item_place ( in, one, origin, item );
-			drawing_clip_read ( in, one, item );
-			characters_drawn ( in, one, item );
-
-			graphics::mesh_item held;
-
-			if ( stepping_split ( in, one, item, held ) ) {
-
-				morphs_drawn ( in, one, held );
-				out.push ( stock::move ( held ) );
-
-			}
-
-			morphs_drawn ( in, one, item );
-			sloshing_drawn ( in, one, item );
-			out.push ( stock::move ( item ) );
-
-		}
+		for ( int32_t r = 0; r < chunk.count; r++ )
+			drawing_file_read ( in, chunk.ids [ r ], origin, sees, out );
 
 	}
+
+}
+
+void play::drawing_file_read ( world::world& in, world::entity one, const stock::vector3d& origin, uint32_t sees, stock::list < graphics::mesh_item >& out ) {
+
+	lathe::model_3d model;
+	lathe::mesh_3d mesh;
+	graphics::mesh_item item;
+	graphics::mesh_item held;
+
+	if ( !world::cells_read ( in, one, in.types.model_3d, model ) )
+		return;
+
+	item.file = stock::name ( world::cells_text ( in, model.path ) );
+
+	if ( item.file.empty ( ) || !framing_shown ( in, one, sees ) )
+		return;
+
+	if ( world::cells_read ( in, one, in.types.mesh_3d, mesh ) )
+		gpu::format_srgb_light ( &mesh.color.x, item.color );
+
+	drawing_material ( in, one, item );
+	drawing_item_place ( in, one, origin, item );
+	drawing_clip_read ( in, one, item );
+	characters_drawn ( in, one, item );
+
+	if ( stepping_split ( in, one, item, held ) ) {
+
+		morphs_drawn ( in, one, held );
+		out.push ( stock::move ( held ) );
+
+	}
+
+	morphs_drawn ( in, one, item );
+	sloshing_drawn ( in, one, item );
+	out.push ( stock::move ( item ) );
 
 }
 

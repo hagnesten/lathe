@@ -12,6 +12,7 @@
 #include "graphics/pictures/pictures.h"
 #include "graphics/shaped/shaped.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/texels/texels.h"
 #include "graphics/post/post.h"
 #include "graphics/probing/probing.h"
 #include "graphics/behind/behind.h"
@@ -69,6 +70,7 @@ namespace graphics {
 		double moved_over = 0.0;
 		bool running = false;
 		stock::list < surround_item > surrounds;
+		stock::list < texel_look > looks;
 		stock::list < mesh_line > lines;
 		mesh_light over_light;
 		stock::list < mesh_item > over_items;
@@ -202,6 +204,7 @@ namespace graphics {
 		glyph_drawer text;
 		picture_cache pictures;
 		mesh_drawer meshes;
+		texel_state texels;
 		bool meshes_tried = false;
 		resolving_drawer resolving;
 		behind_drawer behind;

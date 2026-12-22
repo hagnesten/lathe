@@ -45,6 +45,7 @@
 #include "stock/containers/lookup/lookup.h"
 #include "graphics/sheets/sheets.h"
 #include "stock/containers/shared/shared.h"
+#include "models/boxes/boxes.h"
 #include "models/model/model.h"
 #include "models/flesh/flesh.h"
 #include "image/picture/picture.h"
@@ -207,6 +208,7 @@ namespace graphics {
 		stock::list < models::model_node > nodes;
 		stock::list < models::model_clip > clips;
 		stock::list < models::model_skin > skins;
+		stock::list < models::model_box > boxes;
 		stock::list < int32_t > weight_firsts;
 		models::flesh flesh;
 		stock::list < int32_t > flesh_joints;
@@ -568,7 +570,11 @@ namespace graphics {
 
 	bool meshes_standing_draw ( mesh_drawer& drawer, gpu::commands list, const float* eye, float pixels_high, const mesh_light& light, const solid_batch& standing, gpu::bind_set lamps, const float* constants );
 
+	bool meshes_backdrop_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light );
+
 	bool meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
+
+	bool meshes_bodies_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
 
 	bool meshes_draw_solids ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only );
 

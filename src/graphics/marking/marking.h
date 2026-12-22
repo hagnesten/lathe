@@ -18,7 +18,7 @@ namespace graphics {
 
 	};
 
-	int32_t marking_last ( stock::list < mesh_item >& items );
+	int32_t marking_last ( stock::list < mesh_item >& items, int32_t count );
 
 	bool marking_make ( gpu::device on, int32_t width, int32_t height, mark_picture& out );
 

@@ -53,6 +53,8 @@ constinit const char* const graphics::steadying_shader_source =
 	"\tint2 last = int2 ( post_knobs.g.xy ) - 1;\n"
 	"\tint2 at = clamp ( int2 ( floor ( spot_at + post_knobs.g.zw ) ), int2 ( 0, 0 ), last );\n"
 	"\tfloat4 own = load ( post_source, at, 0 );\n"
+	"\tif ( own.a > 1.5 )\n"
+	"\t\treturn own;\n"
 	"\tfloat3 now = steadying_pressed ( own.rgb );\n"
 	"\tfloat3 sum = float3 ( 0.0 );\n"
 	"\tfloat3 squares = float3 ( 0.0 );\n"

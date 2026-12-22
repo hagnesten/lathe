@@ -22,6 +22,7 @@
 #include "workshop/views/doll/doll.h"
 #include "workshop/views/physics/physics.h"
 #include "workshop/views/measure/measure.h"
+#include "play/pixeling/pixeling.h"
 #include "workshop/views/palette/palette.h"
 #include "workshop/views/pouring/pouring.h"
 #include "workshop/views/weights/weights.h"
@@ -770,6 +771,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::livening_gather ( open, view.living );
 		play::drawing_sprites_gather ( open, origin, ahead, LATHE_LAYERS_ALL, view.items );
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, LATHE_LAYERS_ALL, view.items );
+		play::pixeling_gather ( open, origin, LATHE_LAYERS_ALL, view );
 		open.shown = nullptr;
 		open.shown_given = nullptr;
 		views_space_gizmos ( *in, made.doc->scene, chosen, eye, gizmo, view.lines );
