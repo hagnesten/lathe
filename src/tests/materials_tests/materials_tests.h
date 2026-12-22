@@ -26,6 +26,10 @@ namespace tests {
 		graphics::crease_settings crease;
 		graphics::mirror_settings mirror;
 		graphics::focus_settings focus;
+		graphics::streak_settings motion;
+		stock::list < graphics::streak_mover > movers;
+		double origin_step = 0.0;
+		double time_step = 0.0;
 		int32_t size = MATERIALS_TEST_SIZE;
 		float grain = 0.0f;
 		float grain_size = 1.0f;

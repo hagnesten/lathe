@@ -533,6 +533,15 @@ namespace lathe {
 
 	};
 
+	struct motion_3d {
+
+		float blur = 1.0f;
+		float camera = 1.0f;
+		float most = 0.04f;
+		uint32_t steps = 16;
+
+	};
+
 	struct lens_3d {
 
 		float bend = 0.0f;

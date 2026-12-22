@@ -268,6 +268,7 @@ namespace world {
 		int32_t lens_3d = TYPES_NONE;
 		int32_t crease_3d = TYPES_NONE;
 		int32_t focus_3d = TYPES_NONE;
+		int32_t motion_3d = TYPES_NONE;
 		int32_t mirror_3d = TYPES_NONE;
 		int32_t material_3d = TYPES_NONE;
 		int32_t shared_value = TYPES_NONE;

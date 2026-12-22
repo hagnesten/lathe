@@ -18,6 +18,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.over_light = mesh_light ( );
 	view.standing = nullptr;
 	view.items.clear ( );
+	view.movers.clear ( );
 	view.lines.clear ( );
 	view.over_items.clear ( );
 	view.over_lines.clear ( );
@@ -78,6 +79,9 @@ void graphics::canvas_stop ( canvas& paint ) {
 
 	if ( gpu::device_valid ( paint.creases.on ) )
 		creases_end ( paint.creases );
+
+	if ( gpu::device_valid ( paint.streaks.on ) )
+		streaks_end ( paint.streaks );
 
 	if ( gpu::device_valid ( paint.post.on ) )
 		post_end ( paint.post );
@@ -499,12 +503,14 @@ bool graphics::canvas_scenes_start ( canvas& paint, int32_t samples ) {
 			paint.problem = paint.behind.problem;
 		else if ( !creases_begin ( paint.creases, paint.on ) )
 			paint.problem = paint.creases.problem;
+		else if ( !streaks_begin ( paint.streaks, paint.on ) )
+			paint.problem = paint.streaks.problem;
 		else if ( !post_begin ( paint.post, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::RGBA8_UNORM ) )
 			paint.problem = paint.post.problem;
 
 	}
 
-	return paint.meshes.samples != 0 && paint.resolving.pipeline.value && paint.behind.pipeline.value && paint.creases.smooth_pipeline.value && paint.post.finish_pipeline.value;
+	return paint.meshes.samples != 0 && paint.resolving.pipeline.value && paint.behind.pipeline.value && paint.creases.smooth_pipeline.value && paint.streaks.pipeline.value && paint.post.finish_pipeline.value;
 
 }
 
@@ -1039,7 +1045,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		}
 
-		fine = fine && canvas_scene_finish ( paint, list, request.view, lit, target );
+		fine = fine && canvas_scene_moved ( paint, list, request.view, lit, target ) && canvas_scene_finish ( paint, list, request.view, lit, target );
 
 		if ( fine && ( !request.view.over_items.empty ( ) || !request.view.over_lines.empty ( ) ) )
 			fine = canvas_scene_draw ( paint, list, request.view, target, request.view.view_projection, request.view.over_light, true ) && post_over ( paint.post, list, target.light, target.color, target.width, target.height );
@@ -1050,9 +1056,40 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 }
 
+bool graphics::canvas_scene_moved ( canvas& paint, gpu::commands list, const scene_view& view, gpu::texture& light, scene_target& target ) {
+
+	if ( view.post.motion.shutter <= 0.0f || target.creases.width == 0 ) {
+
+		if ( target.motion.width > 0 )
+			streaks_drop ( paint.on, target.motion );
+
+		return true;
+
+	}
+
+	streak_frame now;
+
+	now.view_projection = view.view_projection;
+	now.eye = view.eye;
+	now.origin = view.light.origin;
+	now.camera = view.camera;
+	now.time = view.time;
+
+	if ( target.motion.width == 0 && !streaks_make ( paint.streaks, paint.post, target.width, target.height, target.creases, target.motion ) )
+		return false;
+
+	if ( !streaks_boxes ( paint.streaks, paint.meshes, list, view.movers, now, target.motion ) || !streaks_draw ( paint.post, list, light, target.creases, now, view.post.motion, target.motion ) )
+		return false;
+
+	light = target.motion.light;
+
+	return true;
+
+}
+
 bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 
-	bool wanted = view.post.crease.strength > 0.0f || view.post.focus.scale > 0.0f || view.post.mirror.strength > 0.0f || view.light.sun_contact > 0.0f;
+	bool wanted = view.post.crease.strength > 0.0f || view.post.focus.scale > 0.0f || view.post.motion.shutter > 0.0f || view.post.mirror.strength > 0.0f || view.light.sun_contact > 0.0f;
 
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f;
@@ -1502,6 +1539,7 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 		behind_drop ( paint.behind, one.behind );
 		creases_drop ( paint.creases, one.creases );
 		focusing_drop ( paint.post, one.focus );
+		streaks_drop ( paint.on, one.motion );
 		mirrors_drop ( paint.behind, one.mirror );
 		exposure_around_drop ( paint.post, one.around );
 		grading_rows_drop ( paint.post, one.grading );

@@ -811,6 +811,7 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 	facts.blend = smooth ? smooth->blend : 1.0f;
 	facts.time = time;
 	in.smooth = smooth && smooth->blend < 1.0f ? smooth : nullptr;
+	in.last = smooth;
 
 	if ( seen )
 		stock::bytes_copy ( seen, &facts, sizeof ( lathe::view ) );
@@ -847,6 +848,7 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 	graphics::canvas_transform_pop ( paint );
 	in.smooth = nullptr;
+	in.last = nullptr;
 
 }
 

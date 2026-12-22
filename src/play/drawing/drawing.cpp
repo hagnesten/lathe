@@ -707,6 +707,7 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 	lathe::lens_3d glass;
 	lathe::crease_3d creases;
 	lathe::focus_3d focus;
+	lathe::motion_3d motion;
 	lathe::mirror_3d mirror;
 
 	world::cells_read ( in, from.one, in.types.camera_3d, lens );
@@ -742,6 +743,15 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 
 	if ( world::cells_read ( in, from.one, in.types.focus_3d, focus ) && lens.height <= 0.0f )
 		drawing_focus_read ( in, focus, out, out.post.focus );
+
+	if ( world::cells_read ( in, from.one, in.types.motion_3d, motion ) ) {
+
+		out.post.motion.shutter = stock::clamp ( motion.blur, 0.0f, 16.0f ) / stock::clamp ( out.photo.shutter, 0.01f, 100000.0f );
+		out.post.motion.camera = stock::clamp ( motion.camera, 0.0f, 1.0f );
+		out.post.motion.most = stock::clamp ( motion.most, 0.0f, 0.05f );
+		out.post.motion.steps = static_cast < int32_t > ( stock::clamp < uint32_t > ( motion.steps, 4, 64 ) );
+
+	}
 
 	if ( world::cells_read ( in, from.one, in.types.mirror_3d, mirror ) ) {
 
@@ -861,6 +871,8 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 
 void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float aspect, const graphics::solid_batch& standing, graphics::scene_view& out ) {
 
+	lathe::tick clock;
+
 	graphics::canvas_scene_clear ( out );
 	drawing_eye_matrix ( eye, aspect, out.view_projection );
 
@@ -887,20 +899,14 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), eye.sees, out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, eye.sees, out.items );
 
+	if ( eye.post.motion.shutter > 0.0f && world::cells_resource ( in, in.types.tick, clock ) )
+		drawing_movers_gather ( in, eye.place, eye.post.motion.shutter, clock.step, out.movers );
+
 }
 
 void play::drawing_item_place ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& item ) {
 
-	world::placed_transform placed = drawing_place ( in, one );
-	stock::transform shaped;
-
-	shaped.position = { static_cast < float > ( placed.position.x - origin.x ), static_cast < float > ( placed.position.y - origin.y ), static_cast < float > ( placed.position.z - origin.z ) };
-	shaped.rotation = placed.rotation;
-	shaped.scale = placed.scale;
-
-	stock::matrix4 model = stock::transform_matrix ( shaped );
-
-	stock::bytes_copy ( item.model, &model, 64 );
+	drawing_mover_place ( drawing_place ( in, one ), origin, item.model );
 	item.layers = drawing_layers ( in, one );
 
 }
@@ -951,18 +957,10 @@ void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& ori
 
 double play::drawing_seconds ( world::world& in, double fallback ) {
 
-	const uint8_t* ticked = in.types.tick >= 0 ? world::resource_read ( in, in.types.tick ) : nullptr;
-	double step = 0.0;
-	int64_t number = 0;
+	lathe::tick clock;
+	bool ticked = world::cells_resource ( in, in.types.tick, clock );
 
-	if ( ticked ) {
-
-		stock::bytes_copy ( &step, ticked, 8 );
-		stock::bytes_copy ( &number, ticked + 8, 8 );
-
-	}
-
-	return number > 0 && step > 0.0 ? static_cast < double > ( number ) * step : fallback;
+	return ticked && clock.number > 0 && clock.step > 0.0 ? static_cast < double > ( clock.number ) * clock.step : fallback;
 
 }
 
@@ -1412,6 +1410,81 @@ void play::drawing_focus_read ( const world::world& in, const lathe::focus_3d& f
 	out.scale = graphics::focusing_scale ( eye.field_y, stock::clamp ( eye.photo.aperture, 0.5f, 64.0f ), out.distance ) * stock::clamp ( from.blur, 0.0f, 100.0f );
 	out.most = stock::clamp ( from.most, 0.0f, 0.1f );
 	out.blades = from.blades < 3 ? 0 : stock::min ( from.blades, 16 );
+
+}
+
+void play::drawing_movers_gather ( world::world& in, const stock::vector3d& origin, float shutter, double step, stock::list < graphics::streak_mover >& out ) {
+
+	const int32_t kinds [ 2 ] = { in.types.mesh_3d, in.types.model_3d };
+
+	if ( !in.last || step <= 0.0 )
+		return;
+
+	double back = static_cast < double > ( shutter ) / step;
+
+	for ( int32_t kind : kinds ) {
+
+		world::query_walk walk;
+		world::query_chunk chunk;
+
+		while ( kind >= 0 && world::query_each ( in, kind, walk, chunk ) ) {
+
+			const world::table& rows = in.tables [ chunk.table_index ];
+			bool held = world::table_column_of ( rows, in.types.parent ) != TABLE_NO_COLUMN;
+			bool twice = kind == in.types.mesh_3d && world::table_column_of ( rows, in.types.model_3d ) != TABLE_NO_COLUMN;
+
+			if ( twice || ( !held && !world::transforms_touched ( in, rows, rows.chunks [ chunk.chunk ], in.last->tick ) ) )
+				continue;
+
+			for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+				world::entity one = chunk.ids [ r ];
+				int32_t at = static_cast < int32_t > ( one.index );
+				lathe::model_3d model;
+				graphics::streak_mover mover;
+
+				if ( at >= in.last->before.count ( ) || in.last->before [ at ].generation != one.generation || world::smoothing_is_exact ( in, *in.last, one ) || !world::world_shown ( in, one ) )
+					continue;
+
+				const world::placed_transform& then = in.last->before [ at ].placed;
+				world::placed_transform now = world::transforms_world ( in, one );
+
+				if ( stock::bytes_equal ( &then, &now, sizeof ( now ) ) )
+					continue;
+
+				world::placed_transform shown = drawing_place ( in, one );
+				world::placed_transform before = shown;
+
+				before.position = shown.position - ( now.position - then.position ) * back;
+				before.rotation = stock::slerp ( shown.rotation, stock::normalize ( then.rotation * stock::conjugate ( now.rotation ) * shown.rotation ), static_cast < float > ( back ) );
+				before.scale = shown.scale - ( now.scale - then.scale ) * static_cast < float > ( back );
+
+				if ( world::cells_read ( in, one, in.types.model_3d, model ) )
+					mover.file = stock::name ( world::cells_text ( in, model.path ) );
+
+				drawing_mover_place ( shown, origin, mover.model );
+				drawing_mover_place ( before, origin, mover.before );
+				out.push ( mover );
+
+			}
+
+		}
+
+	}
+
+}
+
+void play::drawing_mover_place ( const world::placed_transform& placed, const stock::vector3d& origin, float* out ) {
+
+	stock::transform shaped;
+
+	shaped.position = { static_cast < float > ( placed.position.x - origin.x ), static_cast < float > ( placed.position.y - origin.y ), static_cast < float > ( placed.position.z - origin.z ) };
+	shaped.rotation = placed.rotation;
+	shaped.scale = placed.scale;
+
+	stock::matrix4 model = stock::transform_matrix ( shaped );
+
+	stock::bytes_copy ( out, &model, 64 );
 
 }
 

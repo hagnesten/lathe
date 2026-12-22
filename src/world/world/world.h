@@ -87,6 +87,7 @@ namespace world {
 		world_stamps stamps;
 		stock::list < world_companion > companions;
 		const smoothing* smooth = nullptr;
+		const smoothing* last = nullptr;
 		entity_shown shown = nullptr;
 		const void* shown_given = nullptr;
 		stock::table < stock::text, stock::text > asset_ids;

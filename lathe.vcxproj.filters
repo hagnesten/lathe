@@ -1588,6 +1588,9 @@
     <Filter Include="src\graphics\steadying">
       <UniqueIdentifier>{CD9E9CB6-111C-0AC0-B3B6-601D19FABC5B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\streaks">
+      <UniqueIdentifier>{476FAF2D-D608-A1CA-E10E-90AF558E6AC0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\turning">
       <UniqueIdentifier>{F551E51C-12A3-9DDA-B915-E6D18DB34C92}</UniqueIdentifier>
     </Filter>
@@ -5614,6 +5617,9 @@
     <Filter Include="src\tests\storing_tests">
       <UniqueIdentifier>{DC182870-F106-89B6-8C07-B9C4AE4164C3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\streaks_tests">
+      <UniqueIdentifier>{D34224DA-38C9-FC06-8C87-FA2144A6027A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\stream_tests">
       <UniqueIdentifier>{CB4850D1-A929-0910-DA4C-436ADD982E47}</UniqueIdentifier>
     </Filter>
@@ -8204,6 +8210,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\steadying\steadying.cpp">
       <Filter>src\graphics\steadying</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\streaks\streaks.cpp">
+      <Filter>src\graphics\streaks</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\turning\turning.cpp">
       <Filter>src\graphics\turning</Filter>
@@ -11802,6 +11811,9 @@
     <ClCompile Include="src\tests\storing_tests\storing_tests.cpp">
       <Filter>src\tests\storing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\streaks_tests\streaks_tests.cpp">
+      <Filter>src\tests\streaks_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\stream_tests\stream_tests.cpp">
       <Filter>src\tests\stream_tests</Filter>
     </ClCompile>
@@ -14356,6 +14368,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\steadying\steadying.h">
       <Filter>src\graphics\steadying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\streaks\streaks.h">
+      <Filter>src\graphics\streaks</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\turning\turning.h">
       <Filter>src\graphics\turning</Filter>
@@ -18064,6 +18079,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\storing_tests\storing_tests.h">
       <Filter>src\tests\storing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\streaks_tests\streaks_tests.h">
+      <Filter>src\tests\streaks_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\stream_tests\stream_tests.h">
       <Filter>src\tests\stream_tests</Filter>

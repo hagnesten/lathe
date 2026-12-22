@@ -24,6 +24,7 @@
 #define POST_SETS_MOST 64
 #define POST_PICTURES 7
 #define POST_FOCUS_PASSES 6
+#define POST_STREAK_PASSES 4
 #define POST_GLOW_MOST 64.0f
 #define POST_NEUTRAL_START 0.76f
 #define POST_NEUTRAL_FADE 0.15f
@@ -83,6 +84,15 @@ namespace graphics {
 
 	};
 
+	struct streak_settings {
+
+		float shutter = 0.0f;
+		float camera = 1.0f;
+		float most = 0.04f;
+		int32_t steps = 16;
+
+	};
+
 	struct crease_settings {
 
 		float strength = 0.0f;
@@ -108,6 +118,7 @@ namespace graphics {
 		grading_settings grading;
 		lens_settings lens;
 		focus_settings focus;
+		streak_settings motion;
 		crease_settings crease;
 		mirror_settings mirror;
 		float bloom_spread = 0.5f;
@@ -168,6 +179,8 @@ namespace graphics {
 		gpu::pipeline steady_pipeline;
 		gpu::shader focus_shaders [ POST_FOCUS_PASSES ];
 		gpu::pipeline focus_pipelines [ POST_FOCUS_PASSES ];
+		gpu::shader streak_shaders [ POST_STREAK_PASSES ];
+		gpu::pipeline streak_pipelines [ POST_STREAK_PASSES ];
 		gpu::sampler filter;
 		gpu::format light = gpu::format::RGBA16_FLOAT;
 		int32_t bindings [ POST_PICTURES ] = { };

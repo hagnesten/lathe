@@ -31,6 +31,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `crease_3d` | How a 3D camera darkens corners and creases in the light of the sky: `strength`, `reach`; see [play.md](play.md#creases-and-contacts) |
 | `mirror_3d` | What smooth surfaces mirror for a 3D camera: `strength`, `reach`, `thick`, `rough`; see [play.md](play.md#reflections-of-the-scene) |
 | `focus_3d` | What a 3D camera is focused on: `target`, `distance`, `blur`, `most`, `blades`; see [play.md](play.md#focus) |
+| `motion_3d` | How a 3D camera blurs what moves: `blur`, `camera`, `most`, `steps`; see [play.md](play.md#motion-blur) |
 | `lens_3d` | The lens of a 3D camera: `bend`, `wide`, `fringe`; see [play.md](play.md#lens) |
 | `shared_value` | A number or color materials follow by its `name`: `value`; see [materials.md](materials.md#values-shared-by-the-whole-scene) |
 | `wind_3d` | The wind that moves materials with `sway` or `flutter`, blowing where its entity faces: `strength`, `gusts`, `pace`; see [materials.md](materials.md#wind) |

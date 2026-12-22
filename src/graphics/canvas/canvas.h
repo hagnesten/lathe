@@ -17,6 +17,7 @@
 #include "graphics/focusing/focusing.h"
 #include "graphics/resolving/resolving.h"
 #include "graphics/exposure/exposure.h"
+#include "graphics/streaks/streaks.h"
 #include "graphics/steadying/steadying.h"
 #include "graphics/grading/grading.h"
 #include "graphics/lighting/lighting.h"
@@ -39,6 +40,7 @@ namespace graphics {
 		mesh_light light;
 		const solid_batch* standing = nullptr;
 		stock::list < mesh_item > items;
+		stock::list < streak_mover > movers;
 		stock::list < mesh_line > lines;
 		mesh_light over_light;
 		stock::list < mesh_item > over_items;
@@ -69,6 +71,7 @@ namespace graphics {
 		behind_picture behind;
 		crease_picture creases;
 		focus_picture focus;
+		streak_picture motion;
 		mirror_picture mirror;
 		gpu::bind_set drawn_set;
 		int32_t samples = 1;
@@ -143,6 +146,7 @@ namespace graphics {
 		resolving_drawer resolving;
 		behind_drawer behind;
 		crease_drawer creases;
+		streak_drawer streaks;
 		post_drawer post;
 		gpu::format format = gpu::format::RGBA8_UNORM;
 		beam_drawer beams;
@@ -262,6 +266,8 @@ namespace graphics {
 	int32_t canvas_target ( canvas& paint, int32_t width, int32_t height, int32_t samples = 1 );
 
 	void canvas_target_drop ( canvas& paint, const scene_target& target );
+
+	bool canvas_scene_moved ( canvas& paint, gpu::commands list, const scene_view& view, gpu::texture& light, scene_target& target );
 
 	bool canvas_scene_nearby ( const scene_view& view );
 

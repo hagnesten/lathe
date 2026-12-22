@@ -263,6 +263,16 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::motion_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::motion_3d, blur, .least = 0.0, .most = 16.0, .tip = "Multiplies how long the shutter of photo_3d is open; 0 is off" ),
+		ROWS_FIELD ( lathe::motion_3d, camera, .least = 0.0, .most = 1.0, .tip = "How much of the camera's own motion blurs the view" ),
+		ROWS_FIELD ( lathe::motion_3d, most, .least = 0.0, .most = 0.05, .tip = "The longest blur, as a share of the picture's height" ),
+		ROWS_FIELD ( lathe::motion_3d, steps, .least = 4.0, .most = 64.0, .tip = "Places looked at along a blur; more is smoother and slower" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::crease_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::crease_3d, strength, .least = 0.0, .most = 4.0, .tip = "How much corners and creases darken in the light of the sky; 1 is what they really lose, 0 is off" ),

@@ -491,6 +491,7 @@
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
     <ClCompile Include="src\graphics\standing\standing.cpp" />
     <ClCompile Include="src\graphics\steadying\steadying.cpp" />
+    <ClCompile Include="src\graphics\streaks\streaks.cpp" />
     <ClCompile Include="src\graphics\turning\turning.cpp" />
     <ClCompile Include="src\graphics\wind\wind.cpp" />
     <ClCompile Include="src\gui\audit\audit.cpp" />
@@ -1690,6 +1691,7 @@
     <ClCompile Include="src\tests\store_tests\store_tests.cpp" />
     <ClCompile Include="src\tests\stored_tests\stored_tests.cpp" />
     <ClCompile Include="src\tests\storing_tests\storing_tests.cpp" />
+    <ClCompile Include="src\tests\streaks_tests\streaks_tests.cpp" />
     <ClCompile Include="src\tests\stream_tests\stream_tests.cpp" />
     <ClCompile Include="src\tests\streams_tests\streams_tests.cpp" />
     <ClCompile Include="src\tests\strides_tests\strides_tests.cpp" />
@@ -2543,6 +2545,7 @@
     <ClInclude Include="src\graphics\sprites\sprites.h" />
     <ClInclude Include="src\graphics\standing\standing.h" />
     <ClInclude Include="src\graphics\steadying\steadying.h" />
+    <ClInclude Include="src\graphics\streaks\streaks.h" />
     <ClInclude Include="src\graphics\turning\turning.h" />
     <ClInclude Include="src\graphics\wind\wind.h" />
     <ClInclude Include="src\gui\audit\audit.h" />
@@ -3779,6 +3782,7 @@
     <ClInclude Include="src\tests\store_tests\store_tests.h" />
     <ClInclude Include="src\tests\stored_tests\stored_tests.h" />
     <ClInclude Include="src\tests\storing_tests\storing_tests.h" />
+    <ClInclude Include="src\tests\streaks_tests\streaks_tests.h" />
     <ClInclude Include="src\tests\stream_tests\stream_tests.h" />
     <ClInclude Include="src\tests\streams_tests\streams_tests.h" />
     <ClInclude Include="src\tests\strides_tests\strides_tests.h" />

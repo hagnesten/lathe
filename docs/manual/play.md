@@ -343,6 +343,8 @@ How strongly a surface reflects, by angle and roughness, comes from a table work
 
 ### Fog
 
+![A wooded valley at sunrise filled with fog, thick around a church below and thinning up the hills, glowing around the sun](../media/fog.png)
+
 Add a `fog_3d` to an entity, or choose Entity, 3D object, fog, and far things fade into it. The fog is as thick as `density` says at the entity's height and thins above it, so raising the entity raises the fog. With several, the one with the smallest stable id is used.
 
 | Field | Default | Meaning |
@@ -450,6 +452,8 @@ The view always stays filled: corners stay corners with `wide`, and `bend` bring
 
 ### Focus
 
+![A cup in focus on a counter, with a cup close by, a teapot and candles soft around it and far street lights spread into discs](../media/focus.png)
+
 A camera sees everything sharply. Add a `focus_3d` to its entity and only what is as far away as the focus is sharp; things nearer and farther blur as they do in a photograph.
 
 | Field | Default | Meaning |
@@ -463,6 +467,21 @@ A camera sees everything sharply. Add a `focus_3d` to its entity and only what i
 The blur is that of a lens on film 24 mm high: a narrower `field_y` and a lower `aperture` in `photo_3d` (f/4 without one) give more of it. A 60 degree view hardly blurs at all, so use 20 to 35 degrees and f/1.4 to f/2.8 for a portrait, or raise `blur`.
 
 Near things soften over what is sharp behind them, and what is sharp never bleeds into what is not. The distance comes from solid surfaces, so see-through ones blur as much as what is behind them. The blur is added before exposure and bloom, and only for a camera with perspective. The scene view stays sharp.
+
+### Motion blur
+
+![A red train passing a station platform: its windows are smeared along the way it goes while the bench and the column in front stay sharp](../media/motion-blur.png)
+
+A camera freezes what moves. Add a `motion_3d` to its entity and what moves while the shutter is open is smeared along its way, so fast things read as fast.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `blur` | 1 | multiplies the time the `shutter` of `photo_3d` is open, 1/60 of a second without one; 0 is off |
+| `camera` | 1 | how much of the camera's own motion blurs the view, 0 to 1. Lower it where fast turns should stay readable |
+| `most` | 0.04 | the longest blur, as a share of the picture's height, up to 0.05 |
+| `steps` | 16 | places looked at along a blur, 4 to 64 |
+
+The blur depends on the shutter and not on the frame rate. A mesh or model blurs by the way its entity moves, turns and grows from tick to tick, which needs `smooth` in the project's time settings; the bones of a posed model add none of their own. The camera blurs by the way it moved since the last frame, and not in the first frame after a cut to another camera. Sprites, particles and see-through things blur with what is behind them.
 
 ### Lamps
 
@@ -523,7 +542,7 @@ A light's `intensity` is a share of full white unless its `unit` says otherwise.
 
 `kelvin` gives the light the white of that temperature, multiplied by `color`, without changing how bright it is; 0 leaves the color alone. `range` still ends the light, so give a strong lamp a long one.
 
-A `photo_3d` beside the camera holds its settings: `aperture` (the f-number, 4), `shutter` (60 is 1/60 of a second) and `iso` (100). White on the screen is 1.2 * aperture * aperture * shutter * 100 / iso nits, 1152 for the settings above, which a camera without a `photo_3d` uses too. They only set how bright real units look; `aperture` also sets how much a `focus_3d` blurs, and `grain` in `post_3d` adds grain. `exposure_3d` and `exposure` in `post_3d` work on top. Plain lights, glowing materials and skies do not depend on the camera's settings, except a sky with `nits` on, whose `intensity` is its brightness in nits.
+A `photo_3d` beside the camera holds its settings: `aperture` (the f-number, 4), `shutter` (60 is 1/60 of a second) and `iso` (100). White on the screen is 1.2 * aperture * aperture * shutter * 100 / iso nits, 1152 for the settings above, which a camera without a `photo_3d` uses too. They only set how bright real units look; `aperture` also sets how much a `focus_3d` blurs, `shutter` how much a `motion_3d` blurs, and `grain` in `post_3d` adds grain. `exposure_3d` and `exposure` in `post_3d` work on top. Plain lights, glowing materials and skies do not depend on the camera's settings, except a sky with `nits` on, whose `intensity` is its brightness in nits.
 
 ![One room lit by bulbs of 800 and 250 lumens and the dusk outside, through three cameras alike but for their iso: 200, 800 and 3200](../media/light-units.png)
 

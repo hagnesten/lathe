@@ -497,6 +497,7 @@ SOURCES = \
 	src/graphics/sprites/sprites.cpp \
 	src/graphics/standing/standing.cpp \
 	src/graphics/steadying/steadying.cpp \
+	src/graphics/streaks/streaks.cpp \
 	src/graphics/turning/turning.cpp \
 	src/graphics/wind/wind.cpp \
 	src/gui/audit/audit.cpp \
@@ -1724,6 +1725,7 @@ SOURCES = \
 	src/tests/store_tests/store_tests.cpp \
 	src/tests/stored_tests/stored_tests.cpp \
 	src/tests/storing_tests/storing_tests.cpp \
+	src/tests/streaks_tests/streaks_tests.cpp \
 	src/tests/stream_tests/stream_tests.cpp \
 	src/tests/streams_tests/streams_tests.cpp \
 	src/tests/strides_tests/strides_tests.cpp \
@@ -2577,6 +2579,7 @@ HEADERS = \
 	src/graphics/sprites/sprites.h \
 	src/graphics/standing/standing.h \
 	src/graphics/steadying/steadying.h \
+	src/graphics/streaks/streaks.h \
 	src/graphics/turning/turning.h \
 	src/graphics/wind/wind.h \
 	src/gui/audit/audit.h \
@@ -3828,6 +3831,7 @@ HEADERS = \
 	src/tests/store_tests/store_tests.h \
 	src/tests/stored_tests/stored_tests.h \
 	src/tests/storing_tests/storing_tests.h \
+	src/tests/streaks_tests/streaks_tests.h \
 	src/tests/stream_tests/stream_tests.h \
 	src/tests/streams_tests/streams_tests.h \
 	src/tests/strides_tests/strides_tests.h \

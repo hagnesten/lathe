@@ -98,11 +98,14 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	if ( one.frame > 0 && one.later && ( !materials_write ( one, "one.material", one.later ) || graphics::canvas_reload ( paint, stock::path_join ( one.root, "one.material" ) ) != 1 ) )
 		return false;
 
+	view.time = one.frame * one.time_step;
 	one.frame++;
 	stock::bytes_copy ( view.view_projection, &both, 64 );
 	stock::bytes_copy ( view.eye, &one.eye, 12 );
 	view.light = one.light;
+	view.light.origin [ 0 ] += one.frame * one.origin_step;
 	view.items = one.items;
+	view.movers = one.movers;
 	view.shared = one.shared;
 	view.wind = one.wind;
 	one.wind.turns += one.blowing;
@@ -111,6 +114,7 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	view.post.crease = one.crease;
 	view.post.mirror = one.mirror;
 	view.post.focus = one.focus;
+	view.post.motion = one.motion;
 	view.post.grain = one.grain;
 	view.post.grain_size = one.grain_size;
 	view.standing = one.kept.used > 0 ? &one.kept : nullptr;
