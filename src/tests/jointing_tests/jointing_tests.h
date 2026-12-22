@@ -5,7 +5,7 @@
 #include "tests/journal_tests/journal_tests.h"
 #include "sdk/lathe/lathe.h"
 
-#define JOINTING_SCENE_HASH 0x6A15A5122C495A99ull
+#define JOINTING_SCENE_HASH 0x75C270F67BFD4921ull
 
 namespace tests {
 

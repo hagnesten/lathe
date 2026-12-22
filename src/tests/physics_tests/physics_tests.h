@@ -59,6 +59,8 @@ namespace tests {
 
 	void physics_shape_casts_stop_at_the_first_touch ( check& report );
 
+	void physics_shapes_deep_in_boxes_overlap ( check& report );
+
 	void physics_tests ( suite& into );
 
 }

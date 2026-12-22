@@ -722,6 +722,37 @@ void tests::physics_shape_casts_stop_at_the_first_touch ( check& report ) {
 
 }
 
+void tests::physics_shapes_deep_in_boxes_overlap ( check& report ) {
+
+	const float sizes [ 5 ] = { 0.5f, 2.0f, 5.0f, 20.0f, 100.0f };
+	const float places [ 6 ] = { 0.0f, 0.1f, -0.39f, 0.25f, 0.0000001f, -0.4905f };
+	const physics::shape small [ 3 ] = { physics_box ( 0.5f, 0.5f, 0.5f ), physics_sphere ( 0.5f ), physics_capsule ( 0.25f, 0.25f ) };
+	int32_t missed [ 3 ] = { };
+
+	for ( int32_t i = 0; i < 125; i++ ) {
+
+		physics::shape large = physics_box ( sizes [ i % 5 ], sizes [ i / 5 % 5 ], sizes [ i / 25 ] );
+
+		for ( int32_t p = 0; p < 648; p++ ) {
+
+			stock::vector3 normal;
+			stock::vector3 on_a;
+			stock::vector3 on_b;
+			bool overlap = false;
+
+			physics::casting_distance ( large, nullptr, physics_at ( 0.0f, 0.0f, 0.0f ), small [ p / 216 ], nullptr, physics_at ( places [ p % 6 ], places [ p / 6 % 6 ], places [ p / 36 % 6 ] ), normal, on_a, on_b, overlap );
+			missed [ p / 216 ] += overlap ? 0 : 1;
+
+		}
+
+	}
+
+	report.same ( missed [ 0 ], 0, "a box inside a larger one overlaps it, however their sides line up" );
+	report.same ( missed [ 1 ], 0, "so does a ball" );
+	report.same ( missed [ 2 ], 0, "and a capsule" );
+
+}
+
 void tests::physics_tests ( suite& into ) {
 
 	into.add ( "physics_box_topology_is_closed", physics_box_topology_is_closed );
@@ -740,5 +771,6 @@ void tests::physics_tests ( suite& into ) {
 	into.add ( "physics_cores_inside_hulls_push_out_the_short_way", physics_cores_inside_hulls_push_out_the_short_way );
 	into.add ( "physics_rays_hit_every_shape", physics_rays_hit_every_shape );
 	into.add ( "physics_shape_casts_stop_at_the_first_touch", physics_shape_casts_stop_at_the_first_touch );
+	into.add ( "physics_shapes_deep_in_boxes_overlap", physics_shapes_deep_in_boxes_overlap );
 
 }

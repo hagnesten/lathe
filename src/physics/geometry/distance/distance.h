@@ -5,6 +5,8 @@
 #include "physics/geometry/frames/frames.h"
 
 #define DISTANCE_ROUNDS 48
+#define DISTANCE_NOTHING 1.0e-14f
+#define DISTANCE_ROUNDING 1.0e-12f
 #define DISTANCE_PROGRESS 1.0e-5f
 
 namespace physics {

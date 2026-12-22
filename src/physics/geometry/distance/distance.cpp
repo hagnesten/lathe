@@ -242,6 +242,17 @@ stock::vector3 physics::distance_closest ( const simplex& shape ) {
 
 	stock::vector3 point;
 
+	if ( shape.count == 3 ) {
+
+		stock::vector3 a = shape.corners [ 0 ].w;
+		stock::vector3 across = stock::cross ( shape.corners [ 1 ].w - a, shape.corners [ 2 ].w - a );
+		float size = stock::dot ( across, across );
+
+		if ( size > FRAMES_TINY )
+			return across * ( stock::dot ( a, across ) / size );
+
+	}
+
 	for ( int32_t i = 0; i < shape.count; i++ )
 		point = point + shape.corners [ i ].w * shape.corners [ i ].weight;
 
@@ -279,7 +290,12 @@ physics::distance_result physics::distance_between ( const proxy& a, const proxy
 		stock::vector3 closest = distance_closest ( shape );
 		float size = stock::dot ( closest, closest );
 
-		if ( size < 1.0e-14f ) {
+		float extent = 0.0f;
+
+		for ( int32_t i = 0; i < shape.count; i++ )
+			extent = stock::max ( extent, stock::dot ( shape.corners [ i ].w, shape.corners [ i ].w ) );
+
+		if ( size < stock::max ( DISTANCE_NOTHING, DISTANCE_ROUNDING * extent ) ) {
 
 			result.overlap = true;
 

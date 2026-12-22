@@ -3,7 +3,7 @@
 #include "tests/suite/suite.h"
 #include "tests/animator_tests/animator_tests.h"
 
-#define RAGDOLL_TEST_HASH 0xCB8B238DC5443664ull
+#define RAGDOLL_TEST_HASH 0x36B1899653C254DBull
 
 namespace tests {
 
