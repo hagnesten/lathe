@@ -662,6 +662,27 @@ void tests::expr_conditional_reads_only_its_branch ( check& report ) {
 
 }
 
+void tests::expr_conditional_joins_pointer_qualifiers ( check& report ) {
+
+	const char* letters =
+		"template < class a, class b > constexpr bool same = false;\n"
+		"template < class a > constexpr bool same < a, a > = true;\n"
+		"template < class wanted, class given > int is ( given ) { return same < given, wanted > ? 1 : 0; }\n"
+		"int joins ( int first ) {\n\tint x = 7;\n\tint* p = &x;\n\tconst int* q = &x;\n\tvolatile int* w = &x;\n\tint** d = &p;\n\tconst int** e = &q;\n\tvolatile int** f = &w;\n\tint*** g = &d;\n\tint* const* a = &p;\n\tconst int* const* b = &q;\n\tconst int* const* const* h = &b;\n"
+		"\tint right = is < const int* > ( first ? p : q );\n"
+		"\tright += is < const int* const* > ( first ? a : b ) * 2;\n"
+		"\tright += is < const int* const* > ( first ? d : e ) * 4;\n"
+		"\tright += is < const volatile int* const* > ( first ? e : f ) * 8;\n"
+		"\tright += is < const int* const* const* > ( first ? g : h ) * 16;\n"
+		"\treturn right + **( first ? a : b );\n}\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) )
+		report.same ( reinterpret_cast < int32_t ( * ) ( int32_t ) > ( back_function ( program, "joins(int)" ) ) ( 1 ), 38, "[conv.qual] a level that gains const makes every pointer above it const" );
+
+	back_release ( program );
+
+}
 void tests::class_virtual_calls_reach_the_final_overrider ( check& report ) {
 
 	const char* letters =
@@ -1718,6 +1739,7 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "class_derived_holds_its_bases", class_derived_holds_its_bases );
 	into.add ( "class_virtual_bases_are_shared", class_virtual_bases_are_shared );
 	into.add ( "expr_conditional_reads_only_its_branch", expr_conditional_reads_only_its_branch );
+	into.add ( "expr_conditional_joins_pointer_qualifiers", expr_conditional_joins_pointer_qualifiers );
 	into.add ( "class_virtual_calls_reach_the_final_overrider", class_virtual_calls_reach_the_final_overrider );
 	into.add ( "class_virtual_calls_reach_every_base", class_virtual_calls_reach_every_base );
 	into.add ( "expr_new_and_delete_build_and_free_objects", expr_new_and_delete_build_and_free_objects );

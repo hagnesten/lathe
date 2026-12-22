@@ -14,6 +14,8 @@ namespace code {
 
 	int32_t expressions_shared_scalar ( translation& t, const operand& yes, const operand& no );
 
+	int32_t expressions_joined ( translation& t, int32_t a, int32_t b, bool& differs );
+
 	int32_t expressions_shared_pointer ( translation& t, int32_t yes, int32_t no );
 
 	bool expressions_share_object ( translation& t, const operand& yes, const operand& no, int32_t type );

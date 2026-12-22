@@ -205,15 +205,47 @@ int32_t code::expressions_shared_scalar ( translation& t, const operand& yes, co
 
 }
 
+int32_t code::expressions_joined ( translation& t, int32_t a, int32_t b, bool& differs ) {
+
+	uint8_t joined = types_qualifiers ( t.types, a ) | types_qualifiers ( t.types, b );
+	int32_t plain = types_unqualified ( t.types, a );
+	bool deeper = false;
+
+	if ( types_is_pointer ( t.types, a ) && types_is_pointer ( t.types, b ) ) {
+
+		int32_t inner = expressions_joined ( t, types_at ( t.types, a ).base, types_at ( t.types, b ).base, deeper );
+
+		if ( inner == 0 )
+			return 0;
+
+		plain = types_pointer ( t.types, inner );
+		joined |= deeper ? TYPES_CONST : 0;
+
+	} else if ( !convert_same_unqualified ( t, a, b ) ) {
+
+		return 0;
+
+	}
+
+	differs = deeper || joined != types_qualifiers ( t.types, a ) || joined != types_qualifiers ( t.types, b );
+
+	return types_qualified ( t.types, plain, joined );
+
+}
+
 int32_t code::expressions_shared_pointer ( translation& t, int32_t yes, int32_t no ) {
 
 	int32_t yes_to = types_at ( t.types, yes ).base;
 	int32_t no_to = types_at ( t.types, no ).base;
 	uint8_t qualifiers = types_qualifiers ( t.types, yes_to ) | types_qualifiers ( t.types, no_to );
 	int64_t offset = 0;
-	int32_t shared = 0;
+	bool differs = false;
+	int32_t shared = expressions_joined ( t, yes_to, no_to, differs );
 
-	if ( convert_same_unqualified ( t, yes_to, no_to ) || types_kind ( t.types, yes_to ) == type_kind::VOID || convert_base_offset ( t, no_to, yes_to, false, offset ) )
+	if ( shared != 0 )
+		return types_pointer ( t.types, shared );
+
+	if ( types_kind ( t.types, yes_to ) == type_kind::VOID || convert_base_offset ( t, no_to, yes_to, false, offset ) )
 		shared = yes_to;
 	else if ( types_kind ( t.types, no_to ) == type_kind::VOID || convert_base_offset ( t, yes_to, no_to, false, offset ) )
 		shared = no_to;
