@@ -597,6 +597,7 @@ SOURCES = \
 	src/program/entry/entry.cpp \
 	src/program/feeding/feeding.cpp \
 	src/program/measure/measure.cpp \
+	src/program/preferring/preferring.cpp \
 	src/program/recording/recording.cpp \
 	src/program/reflecting/reflecting.cpp \
 	src/program/running/running.cpp \
@@ -1766,6 +1767,7 @@ HEADERS = \
 	src/program/entry/entry.h \
 	src/program/feeding/feeding.h \
 	src/program/measure/measure.h \
+	src/program/preferring/preferring.h \
 	src/program/recording/recording.h \
 	src/program/reflecting/reflecting.h \
 	src/program/running/running.h \

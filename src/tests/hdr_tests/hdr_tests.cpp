@@ -15,7 +15,7 @@
 #include "workshop/actions/actions.h"
 #include "workshop/shell/shell.h"
 #include "workshop/display/display.h"
-#include "program/editing/editing.h"
+#include "program/preferring/preferring.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -548,20 +548,24 @@ void tests::hdr_setting_is_an_action_kept_with_the_appearance ( check& report ) 
 		return;
 
 	stock::text file = stock::path_join ( root, "appearance.lines" );
-	bool stats = true;
-	int32_t cap = 0;
-	bool checking_off = true;
-	int32_t hdr = 0;
+	program::preference_values kept;
+	program::preference_values read;
 	stock::list < uint8_t > written;
 
-	report.expect ( program::editing_theme_keep ( file, 1, false, 60, false, 2 ), "the appearance file is written with HDR in it" );
+	kept.theme = ARRANGING_THEME_LIGHT;
+	kept.stats = true;
+	kept.frame_cap = 60;
+	kept.check_off = true;
+	kept.hdr = 2;
+	report.expect ( program::preferring_keep ( file, kept ), "the appearance file is written with HDR in it" );
 	os::file_load ( file, written );
-	report.expect ( stock::text ( reinterpret_cast < const char* > ( written.data ( ) ), written.count ( ) ).find ( "\nhdr \"scrgb\"\n" ) >= 0, "as a line naming the range" );
-	program::editing_view_read ( file, stats, cap, checking_off, hdr );
-	report.expect ( hdr == 2 && cap == 60 && !stats && !checking_off, "and read back with the other settings" );
-	program::editing_theme_keep ( file, 1, false, 60, false, 1 );
-	program::editing_view_read ( file, stats, cap, checking_off, hdr );
-	report.same ( hdr, 1, "HDR10 reads back too" );
+	report.expect ( stock::text ( reinterpret_cast < const char* > ( written.data ( ) ), written.count ( ) ) == "lathe appearance 1\ntheme \"light\"\nstats \"on\"\nframes 60\nchecking \"off\"\nhdr \"scrgb\"\n", "one setting to a line, HDR as the name of its range" );
+	program::preferring_read ( file, read );
+	report.expect ( read == kept, "and every setting reads back" );
+	kept.hdr = 1;
+	program::preferring_keep ( file, kept );
+	program::preferring_read ( file, read );
+	report.same ( read.hdr, 1, "HDR10 reads back too" );
 	os::file_remove ( file );
 	os::folder_remove ( root );
 

@@ -2,6 +2,7 @@
 #include "program/commands/commands.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "program/capture/capture.h"
+#include "program/preferring/preferring.h"
 #include "program/recording/recording.h"
 #include "gui/paint/paint.h"
 #include "graphics/offscreen/offscreen.h"
@@ -454,102 +455,26 @@ void program::editing_settle ( gui::pointer_state& pointer, editing_buttons& but
 void program::editing_theme ( workshop::shell& made, const stock::list < stock::text >& arguments, bool shot ) {
 
 	stock::text path;
+	preference_values kept = preferring_of ( made );
+
+	kept.theme = ARRANGING_THEME_SYSTEM;
+
+	if ( !shot && preferring_file ( path ) )
+		preferring_read ( path, kept );
 
 	if ( option_given ( arguments, "--light" ) )
 		made.theme_mode = ARRANGING_THEME_LIGHT;
 	else if ( option_given ( arguments, "--dark" ) || shot )
 		made.theme_mode = ARRANGING_THEME_DARK;
 	else
-		made.theme_mode = editing_theme_file ( path ) ? editing_theme_read ( path ) : ARRANGING_THEME_SYSTEM;
+		made.theme_mode = kept.theme;
 
-	if ( !shot && editing_theme_file ( path ) )
-		editing_view_read ( path, made.stats_shown, made.frame_cap, made.check_off, made.hdr_range );
-
+	made.stats_shown = kept.stats;
+	made.frame_cap = kept.frame_cap;
+	made.check_off = kept.check_off;
+	made.hdr_range = kept.hdr;
 	made.system_light = !shot && os::appearance_light ( );
 	workshop::shell_theme_apply ( made );
-
-}
-
-bool program::editing_theme_file ( stock::text& out ) {
-
-	stock::text settings;
-
-	if ( os::folder_settings ( "Lathe", settings ) != os::file_error::NONE )
-		return false;
-
-	out = stock::path_join ( settings, EDITING_APPEARANCE );
-
-	return true;
-
-}
-
-int32_t program::editing_theme_read ( const stock::text& path ) {
-
-	stock::list < uint8_t > bytes;
-
-	if ( os::file_load ( path, bytes ) != os::file_error::NONE )
-		return ARRANGING_THEME_SYSTEM;
-
-	stock::text written ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
-
-	if ( written.find ( "theme \"dark\"" ) >= 0 )
-		return ARRANGING_THEME_DARK;
-
-	if ( written.find ( "theme \"light\"" ) >= 0 )
-		return ARRANGING_THEME_LIGHT;
-
-	return ARRANGING_THEME_SYSTEM;
-
-}
-
-void program::editing_view_read ( const stock::text& path, bool& stats, int32_t& cap, bool& checking_off, int32_t& hdr ) {
-
-	stock::list < uint8_t > bytes;
-
-	if ( os::file_load ( path, bytes ) != os::file_error::NONE )
-		return;
-
-	stock::text written ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
-	int32_t at = written.find ( "\nframes " );
-
-	stats = written.find ( "\nstats \"on\"" ) >= 0;
-	checking_off = written.find ( "\nchecking \"off\"" ) >= 0;
-	hdr = 0;
-
-	for ( int32_t i = 1; i < DISPLAY_RANGES; i++ )
-		if ( written.find ( stock::text ( stock::writer ( ).add ( "\nhdr \"" ).add ( gpu::color_range_name ( static_cast < gpu::color_range > ( i ) ) ).letter ( '"' ).get ( ) ).get ( ) ) >= 0 )
-			hdr = i;
-
-	if ( at < 0 )
-		return;
-
-	int32_t start = at + 8;
-	int32_t end = start;
-	int64_t read = 0;
-
-	while ( end < written.size ( ) && written [ end ] >= '0' && written [ end ] <= '9' )
-		end++;
-
-	if ( end > start && stock::scan_number ( written.get ( ) + start, end - start, read ).fine )
-		cap = workshop::pacing_rate_value ( workshop::pacing_rate_index ( static_cast < int32_t > ( read ) ) );
-
-}
-
-bool program::editing_theme_keep ( const stock::text& path, int32_t mode, bool stats, int32_t cap, bool checking_off, int32_t hdr ) {
-
-	const char* names [ 3 ] = { "system", "dark", "light" };
-	stock::writer lines;
-	stock::text folder = stock::path_parent ( path );
-
-	lines.add ( "lathe appearance 1\ntheme \"" ).add ( names [ stock::clamp ( mode, 0, 2 ) ] ).add ( "\"\n" );
-	lines.add ( "stats \"" ).add ( stats ? "on" : "off" ).add ( "\"\nframes " ).number ( cap ).letter ( '\n' );
-	lines.add ( "checking \"" ).add ( checking_off ? "off" : "on" ).add ( "\"\n" );
-	lines.add ( "hdr \"" ).add ( gpu::color_range_name ( static_cast < gpu::color_range > ( stock::clamp ( hdr, 0, DISPLAY_RANGES - 1 ) ) ) ).add ( "\"\n" );
-
-	if ( !os::file_is_folder ( folder ) && os::folder_create ( folder ) != os::file_error::NONE )
-		return false;
-
-	return os::file_replace ( path, lines.get ( ), lines.size ( ) ) == os::file_error::NONE;
 
 }
 
@@ -1431,7 +1356,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	stock::list < uint32_t > big_icon;
 	stock::list < uint32_t > small_icon;
 	bool framed_dark = !made.dark;
-	int32_t theme_kept = made.theme_mode;
+	preference_values preferred = preferring_of ( made );
 
 	workshop::emblem_pixels ( EDITING_ICON_BIG, big_icon );
 	workshop::emblem_pixels ( EDITING_ICON_SMALL, small_icon );
@@ -1459,7 +1384,6 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	graphics::canvas paint;
 	gui::pointer_state pointer;
 	editing_hdr hdr;
-	int32_t hdr_kept = made.hdr_range;
 
 	paint.pictures.background = frames <= 0;
 
@@ -1484,9 +1408,6 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	int64_t previous = os::clock_now ( );
 	int64_t paced = previous;
 	int64_t waiting = 0;
-	bool stats_kept = made.stats_shown;
-	int32_t cap_kept = made.frame_cap;
-	bool checking_kept = made.check_off;
 	int32_t cursor = SHELL_CURSOR_ARROW;
 	int64_t pressed_at = 0;
 	float zoom_wheel = 0.0f;
@@ -1867,16 +1788,12 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			}
 
 			stock::text appearance;
-			bool changed = made.theme_mode != theme_kept || made.stats_shown != stats_kept || made.frame_cap != cap_kept || made.check_off != checking_kept || made.hdr_range != hdr_kept;
+			preference_values chosen = preferring_of ( made );
 
-			if ( changed && frames <= 0 && editing_theme_file ( appearance ) )
-				editing_theme_keep ( appearance, made.theme_mode, made.stats_shown, made.frame_cap, made.check_off, made.hdr_range );
+			if ( !( chosen == preferred ) && frames <= 0 && preferring_file ( appearance ) )
+				preferring_keep ( appearance, chosen );
 
-			theme_kept = made.theme_mode;
-			stats_kept = made.stats_shown;
-			cap_kept = made.frame_cap;
-			checking_kept = made.check_off;
-			hdr_kept = made.hdr_range;
+			preferred = chosen;
 
 			if ( made.cursor != cursor ) {
 

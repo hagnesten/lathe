@@ -1945,6 +1945,9 @@
     <Filter Include="src\program\measure">
       <UniqueIdentifier>{D49AE8E1-31EC-3725-A03F-FE2D03B5836F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\preferring">
+      <UniqueIdentifier>{0A161518-79D4-55F1-1B0E-B1D960744FC4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\recording">
       <UniqueIdentifier>{0433B0F4-9651-51AF-A6DB-63BAD5EEDEF0}</UniqueIdentifier>
     </Filter>
@@ -5517,6 +5520,9 @@
     <ClCompile Include="src\program\measure\measure.cpp">
       <Filter>src\program\measure</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\preferring\preferring.cpp">
+      <Filter>src\program\preferring</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\recording\recording.cpp">
       <Filter>src\program\recording</Filter>
     </ClCompile>
@@ -8977,6 +8983,9 @@
     </ClInclude>
     <ClInclude Include="src\program\measure\measure.h">
       <Filter>src\program\measure</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\preferring\preferring.h">
+      <Filter>src\program\preferring</Filter>
     </ClInclude>
     <ClInclude Include="src\program\recording\recording.h">
       <Filter>src\program\recording</Filter>

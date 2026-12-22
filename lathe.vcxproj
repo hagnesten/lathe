@@ -565,6 +565,7 @@
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\program\feeding\feeding.cpp" />
     <ClCompile Include="src\program\measure\measure.cpp" />
+    <ClCompile Include="src\program\preferring\preferring.cpp" />
     <ClCompile Include="src\program\recording\recording.cpp" />
     <ClCompile Include="src\program\reflecting\reflecting.cpp" />
     <ClCompile Include="src\program\running\running.cpp" />
@@ -1720,6 +1721,7 @@
     <ClInclude Include="src\program\entry\entry.h" />
     <ClInclude Include="src\program\feeding\feeding.h" />
     <ClInclude Include="src\program\measure\measure.h" />
+    <ClInclude Include="src\program\preferring\preferring.h" />
     <ClInclude Include="src\program\recording\recording.h" />
     <ClInclude Include="src\program\reflecting\reflecting.h" />
     <ClInclude Include="src\program\running\running.h" />

@@ -62,6 +62,8 @@ namespace workshop {
 
 	int32_t arranging_theme_find ( const char* name );
 
+	const char* arranging_theme_name ( int32_t theme );
+
 	bool arranging_file ( const action_context& at, const char* name, stock::text& path, stock::text& why );
 
 	bool arranging_load ( const stock::text& path, dock_layout& out, stock::text& why );

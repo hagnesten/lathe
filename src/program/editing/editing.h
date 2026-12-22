@@ -16,7 +16,6 @@
 
 #define EDITING_ICON_BIG 32
 #define EDITING_ICON_SMALL 16
-#define EDITING_APPEARANCE "appearance.lines"
 #define EDITING_TWICE 450000000ll
 #define EDITING_SAVE_RETRY 60
 #define EDITING_TWICE_REACH 4.0f
@@ -91,14 +90,6 @@ namespace program {
 	void editing_button ( gui::pointer_state& pointer, editing_buttons& buttons, const os::event& got );
 
 	void editing_theme ( workshop::shell& made, const stock::list < stock::text >& arguments, bool shot );
-
-	bool editing_theme_file ( stock::text& out );
-
-	int32_t editing_theme_read ( const stock::text& path );
-
-	void editing_view_read ( const stock::text& path, bool& stats, int32_t& cap, bool& checking_off, int32_t& hdr );
-
-	bool editing_theme_keep ( const stock::text& path, int32_t mode, bool stats, int32_t cap, bool checking_off, int32_t hdr );
 
 	void editing_hdr_facts ( workshop::shell& made, const os::window* shown );
 

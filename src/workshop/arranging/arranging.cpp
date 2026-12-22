@@ -294,13 +294,19 @@ bool workshop::arranging_theme ( action_context& at, const action_values& given,
 
 int32_t workshop::arranging_theme_find ( const char* name ) {
 
-	const char* names [ 3 ] = { "system", "dark", "light" };
-
-	for ( int32_t i = 0; name && i < 3; i++ )
-		if ( stock::text ( name ) == names [ i ] )
+	for ( int32_t i = 0; name && i <= ARRANGING_THEME_LIGHT; i++ )
+		if ( stock::text ( name ) == arranging_theme_name ( i ) )
 			return i;
 
 	return -1;
+
+}
+
+const char* workshop::arranging_theme_name ( int32_t theme ) {
+
+	const char* names [ 3 ] = { "system", "dark", "light" };
+
+	return theme >= ARRANGING_THEME_SYSTEM && theme <= ARRANGING_THEME_LIGHT ? names [ theme ] : names [ ARRANGING_THEME_SYSTEM ];
 
 }
 
