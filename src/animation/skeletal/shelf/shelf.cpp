@@ -1,4 +1,5 @@
 #include "animation/skeletal/shelf/shelf.h"
+#include "animation/skeletal/ragdolls/ragdolls.h"
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
@@ -60,20 +61,11 @@ void animation::shelf_drop ( ) {
 	if ( !shelf_now.open )
 		return;
 
-	for ( shelf_model* one : shelf_now.open->models ) {
+	auto every = [ ] ( const auto& ) { return true; };
 
-		stock::destruct ( one );
-		stock::release ( one );
-
-	}
-
-	for ( shelf_machine* one : shelf_now.open->machines ) {
-
-		stock::destruct ( one );
-		stock::release ( one );
-
-	}
-
+	shelf_remove ( shelf_now.open->ragdolls, every );
+	shelf_remove ( shelf_now.open->models, every );
+	shelf_remove ( shelf_now.open->machines, every );
 	stock::destruct ( shelf_now.open );
 	stock::release ( shelf_now.open );
 	shelf_now.open = nullptr;
@@ -321,6 +313,45 @@ bool animation::shelf_machine_save ( const char* path, const machine& made, stoc
 
 }
 
+const animation::shelf_ragdoll* animation::shelf_ragdoll_find ( const shelf_model& model, const char* path ) {
+
+	stock::spin_hold held ( shelf_now.guard );
+	shelf& kept = shelf_get ( );
+
+	for ( const shelf_ragdoll* one : kept.ragdolls )
+		if ( one->model == &model && one->path == path )
+			return one;
+
+	if ( kept.ragdolls.count ( ) >= SHELF_RAGDOLLS_MOST )
+		return nullptr;
+
+	shelf_ragdoll* made = stock::construct < shelf_ragdoll > ( stock::allocate ( sizeof ( shelf_ragdoll ), stock::memory_tag::ASSETS ) );
+	stock::list < uint8_t > bytes;
+
+	made->path = stock::text ( path );
+	made->full = shelf_full ( path );
+	made->model = &model;
+
+	if ( os::file_load ( made->full, bytes ) != os::file_error::NONE ) {
+
+		made->failed = true;
+		made->problem = stock::writer ( ).add ( "cannot read " ).add ( made->full ).take ( );
+
+	} else {
+
+		const char* letters = reinterpret_cast < const char* > ( bytes.data ( ) );
+
+		made->stamp = machines_stamp ( letters, bytes.count ( ) );
+		made->failed = !ragdolls_read ( letters, bytes.count ( ), model, made->plan, made->problem );
+
+	}
+
+	kept.ragdolls.push ( made );
+
+	return made;
+
+}
+
 void animation::shelf_forget ( const char* path ) {
 
 	stock::spin_hold held ( shelf_now.guard );
@@ -330,42 +361,11 @@ void animation::shelf_forget ( const char* path ) {
 
 	shelf& kept = shelf_get ( );
 	stock::text full = shelf_full ( path );
-	int32_t at = 0;
+	auto named = [ & ] ( const auto& one ) { return one.full == full || one.path == path; };
 
-	for ( int32_t i = 0; i < kept.models.count ( ); i++ ) {
-
-		if ( kept.models [ i ]->full == full || kept.models [ i ]->path == path ) {
-
-			stock::destruct ( kept.models [ i ] );
-			stock::release ( kept.models [ i ] );
-
-			continue;
-
-		}
-
-		kept.models [ at++ ] = kept.models [ i ];
-
-	}
-
-	kept.models.cut ( at );
-	at = 0;
-
-	for ( int32_t i = 0; i < kept.machines.count ( ); i++ ) {
-
-		if ( kept.machines [ i ]->full == full || kept.machines [ i ]->path == path ) {
-
-			stock::destruct ( kept.machines [ i ] );
-			stock::release ( kept.machines [ i ] );
-
-			continue;
-
-		}
-
-		kept.machines [ at++ ] = kept.machines [ i ];
-
-	}
-
-	kept.machines.cut ( at );
+	shelf_remove ( kept.ragdolls, [ & ] ( const shelf_ragdoll& one ) { return named ( one ) || named ( *one.model ); } );
+	shelf_remove ( kept.models, named );
+	shelf_remove ( kept.machines, named );
 
 }
 
@@ -378,21 +378,37 @@ bool animation::shelf_refresh ( const char* path ) {
 	{
 
 		stock::spin_hold held ( shelf_now.guard );
-		const shelf_machine* kept = nullptr;
+		bool kept = false;
 
 		if ( !shelf_now.open )
 			return false;
 
 		full = shelf_full ( path );
 
-		for ( const shelf_machine* one : shelf_now.open->machines )
-			if ( one->full == full )
-				kept = one;
+		for ( const shelf_machine* one : shelf_now.open->machines ) {
+
+			if ( one->full == full ) {
+
+				stamp = one->made.stamp;
+				kept = true;
+
+			}
+
+		}
+
+		for ( const shelf_ragdoll* one : shelf_now.open->ragdolls ) {
+
+			if ( one->full == full ) {
+
+				stamp = one->stamp;
+				kept = true;
+
+			}
+
+		}
 
 		if ( !kept )
 			return false;
-
-		stamp = kept->made.stamp;
 
 	}
 

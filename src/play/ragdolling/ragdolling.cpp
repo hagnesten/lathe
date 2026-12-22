@@ -7,7 +7,6 @@
 #include "world/store/store.h"
 #include "world/links/transforms/transforms.h"
 #include "physics/dynamics/space/space.h"
-#include "os/files/files/files.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -97,16 +96,17 @@ bool play::ragdolling_plan ( const world::world& in, const uint8_t* cell, const 
 
 	const char* path = world::store_text ( in.data, described );
 
-	if ( !path || !path [ 0 ] )
+	if ( !path [ 0 ] )
 		return animation::ragdolls_plan_make ( model, mass, out );
 
-	stock::list < uint8_t > bytes;
-	stock::text why;
+	const animation::shelf_ragdoll* kept = animation::shelf_ragdoll_find ( model, path );
 
-	if ( os::file_load ( animation::shelf_full ( path ), bytes ) != os::file_error::NONE )
+	if ( !kept || kept->failed )
 		return false;
 
-	return animation::ragdolls_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), model, out, why );
+	out = kept->plan;
+
+	return true;
 
 }
 

@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "stock/memory/allocator/allocator.h"
 #include "stock/strings/text/text.h"
 #include "stock/threading/atomic/atomic.h"
 #include "stock/math/vectors/vectors.h"
@@ -12,6 +13,7 @@
 
 #define SHELF_MODELS_MOST 256
 #define SHELF_MACHINES_MOST 256
+#define SHELF_RAGDOLLS_MOST 256
 #define SHELF_LEAN 0.5f
 #define SHELF_ROOT_MOST 2048
 
@@ -55,12 +57,15 @@ namespace animation {
 
 	};
 
+	struct shelf_ragdoll;
+
 	struct shelf {
 
 		stock::text root;
 		packing_limits limits;
 		stock::list < shelf_model* > models;
 		stock::list < shelf_machine* > machines;
+		stock::list < shelf_ragdoll* > ragdolls;
 
 	};
 
@@ -102,6 +107,32 @@ namespace animation {
 	const shelf_machine* shelf_machine_find ( const char* path );
 
 	bool shelf_machine_save ( const char* path, const machine& made, stock::text& why );
+
+	const shelf_ragdoll* shelf_ragdoll_find ( const shelf_model& model, const char* path );
+
+	template < typename type, typename wanted >
+	void shelf_remove ( stock::list < type* >& from, wanted unwanted ) {
+
+		int32_t at = 0;
+
+		for ( type* one : from ) {
+
+			if ( unwanted ( *one ) ) {
+
+				stock::destruct ( one );
+				stock::release ( one );
+
+				continue;
+
+			}
+
+			from [ at++ ] = one;
+
+		}
+
+		from.cut ( at );
+
+	}
 
 	void shelf_forget ( const char* path );
 

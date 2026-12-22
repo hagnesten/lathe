@@ -299,6 +299,8 @@ bool workshop::figures_ragdoll_create ( action_context& at, const action_values&
 
 	}
 
+	animation::shelf_forget ( named.get ( ) );
+
 	if ( !journal_set ( *at.doc, id, "ragdoll_3d.description", actions_quoted ( named ).get ( ) ) ) {
 
 		out.message = at.doc->problem;

@@ -50,6 +50,18 @@ namespace animation {
 
 	};
 
+	struct shelf_ragdoll {
+
+		stock::text path;
+		stock::text full;
+		const shelf_model* model = nullptr;
+		uint64_t stamp = 0;
+		bool failed = false;
+		stock::text problem;
+		ragdoll_plan plan;
+
+	};
+
 	struct ragdoll_body {
 
 		stock::vector3 position;

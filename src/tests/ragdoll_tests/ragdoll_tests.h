@@ -15,6 +15,8 @@ namespace tests {
 
 	void ragdoll_descriptions_write_and_read ( check& report );
 
+	void ragdoll_files_are_read_once_until_they_change ( check& report );
+
 	void ragdolls_fall_and_rest_on_the_ground ( check& report );
 
 	void ragdolls_give_the_same_bits_after_600_ticks ( check& report );

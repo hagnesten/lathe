@@ -9,6 +9,8 @@
 #include "world/store/store.h"
 #include "world/events/events.h"
 #include "world/snapshots/snapshots.h"
+#include "os/files/files/files.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/memory/bytes/bytes.h"
@@ -141,6 +143,41 @@ void tests::ragdoll_descriptions_write_and_read ( check& report ) {
 	stock::text tail = stock::text ( "{ \"parts\": [ { \"joint\": \"Tail\" } ] }" );
 
 	report.expect ( !animation::ragdolls_read ( tail.get ( ), tail.size ( ), *stage.model, again, why ) && why.find ( "joint" ) >= 0, "a part naming a joint the model does not have is refused" );
+	animator_stage_close ( stage );
+
+}
+
+void tests::ragdoll_files_are_read_once_until_they_change ( check& report ) {
+
+	animator_stage stage;
+
+	if ( !animator_stage_open ( report, stage, nullptr, "Aim" ) ) {
+
+		animator_stage_close ( stage );
+
+		return;
+
+	}
+
+	stock::text file = stock::path_join ( stage.root, "hero.ragdoll" );
+	stock::text heavy = stock::text ( "{ \"mass\": 90, \"parts\": [ { \"joint\": \"Hips\", \"b\": [ 0, 0.2, 0 ] } ] }" );
+	stock::text light = stock::text ( "{ \"mass\": 50, \"parts\": [ { \"joint\": \"Hips\", \"b\": [ 0, 0.2, 0 ] } ] }" );
+	stock::text torn = stock::text ( "{ \"mass\": 50, \"parts\": [" );
+
+	os::file_replace ( file, heavy.get ( ), heavy.size ( ) );
+
+	const animation::shelf_ragdoll* kept = animation::shelf_ragdoll_find ( *stage.model, "hero.ragdoll" );
+
+	report.expect ( kept && !kept->failed && kept->plan.mass == 90.0f, "a ragdoll file is read when a character first needs it" );
+	os::file_replace ( file, light.get ( ), light.size ( ) );
+	report.expect ( animation::shelf_ragdoll_find ( *stage.model, "hero.ragdoll" ) == kept, "asked for again it is the same plan, without reading the file" );
+	report.expect ( animation::shelf_refresh ( "hero.ragdoll" ) && !animation::shelf_refresh ( "hero.ragdoll" ), "told the file changed, the shelf drops the plan it held, once" );
+	kept = animation::shelf_ragdoll_find ( *stage.model, "hero.ragdoll" );
+	report.expect ( kept && kept->plan.mass == 50.0f && !animation::shelf_refresh ( "hero.ragdoll" ), "and reads the new one, which stays while the file does" );
+	os::file_replace ( file, torn.get ( ), torn.size ( ) );
+	animation::shelf_refresh ( "hero.ragdoll" );
+	kept = animation::shelf_ragdoll_find ( *stage.model, "hero.ragdoll" );
+	report.expect ( kept && kept->failed && kept->problem == "the ragdoll cannot be read", "a file cut short is kept as failed with its reason" );
 	animator_stage_close ( stage );
 
 }
@@ -330,6 +367,7 @@ void tests::ragdoll_tests ( suite& into ) {
 
 	into.add ( "hit_boxes_follow_the_pose", hit_boxes_follow_the_pose );
 	into.add ( "ragdoll_descriptions_write_and_read", ragdoll_descriptions_write_and_read );
+	into.add ( "ragdoll_files_are_read_once_until_they_change", ragdoll_files_are_read_once_until_they_change );
 	into.add ( "ragdolls_fall_and_rest_on_the_ground", ragdolls_fall_and_rest_on_the_ground );
 	into.add ( "ragdolls_give_the_same_bits_after_600_ticks", ragdolls_give_the_same_bits_after_600_ticks );
 	into.add ( "ragdolls_blend_back_to_animation", ragdolls_blend_back_to_animation );
