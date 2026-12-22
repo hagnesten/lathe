@@ -12,11 +12,13 @@ namespace workshop {
 
 	void views_game ( shell& made );
 
+	void views_game_tile ( shell& made, int32_t player );
+
 	void views_game_bar ( shell& made );
 
 	void views_game_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 
-	bool views_game_show ( shell& made, gui::stage& stage, code::live_screen& screen, graphics::canvas& paint, const float* fit, float width, float height, bool reached, bool steered );
+	bool views_game_show ( const game_tile& tile, gui::stage& stage, code::live_screen& screen, graphics::canvas& paint, const float* fit, float width, float height, bool reached, bool steered );
 
 	void views_game_fit ( const shell& made, float x, float y, float width, float height, float* out );
 

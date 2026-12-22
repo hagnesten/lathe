@@ -9,10 +9,6 @@
 #include "net/sessions/client_side/client_side.h"
 #include "tools/profiler/frames/frames.h"
 
-#define NETWORKING_CLIENTS_MOST 4
-#define NETWORKING_TICKS_MOST 36000
-#define NETWORKING_FRAME_TICKS 4
-
 namespace workshop {
 
 	struct network_setup {
@@ -21,12 +17,14 @@ namespace workshop {
 		net::sim_settings conditions;
 		play::timing time;
 		uint32_t whole = 0;
+		play::play_state* first = nullptr;
 
 	};
 
 	struct network_guest {
 
-		play::play_state play;
+		play::play_state own;
+		play::play_state* play = nullptr;
 		net::client_side session;
 
 		network_guest ( ) = default;
@@ -37,6 +35,14 @@ namespace workshop {
 
 	};
 
+	struct network_hand {
+
+		play::play_state* play = nullptr;
+		const input::device_frame* held = nullptr;
+		int64_t ahead = 0;
+
+	};
+
 	struct network_play {
 
 		bool running = false;
@@ -44,9 +50,10 @@ namespace workshop {
 		play::play_state* served = nullptr;
 		net::server_side* server = nullptr;
 		stock::list < network_guest* > guests;
+		network_setup setup;
+		int32_t steered = 0;
 		int64_t now = 0;
-		int64_t next = 0;
-		int64_t ticks = 0;
+		int64_t waited = 0;
 		int64_t counted_sent = 0;
 		int64_t counted_received = 0;
 
@@ -62,21 +69,25 @@ namespace workshop {
 
 	void networking_register ( action_registry& registry );
 
-	bool networking_start ( action_context& at, const action_values& given, action_result& out );
-
-	bool networking_step ( action_context& at, const action_values& given, action_result& out );
-
-	bool networking_stop ( action_context& at, const action_values& given, action_result& out );
+	bool networking_open ( action_context& at, const action_values& given, action_result& out );
 
 	bool networking_begin ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, const network_setup& setup, stock::text& why );
 
-	bool networking_tick ( network_play& of );
+	bool networking_tick ( network_play& of, const input::device_frame* held );
 
-	void networking_frame ( network_play& of, int64_t now );
+	void networking_sample ( void* given, int64_t start, int64_t length, lathe::input& out );
+
+	int64_t networking_unread ( const network_play& of, int64_t until );
+
+	double networking_part ( const network_play& of, const network_guest& guest );
+
+	bool networking_again ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, stock::text& why );
 
 	void networking_end ( network_play& of );
 
 	stock::text networking_report ( const network_play& of );
+
+	void networking_describe ( const network_guest& guest, stock::writer& out );
 
 	void networking_counts ( network_play& of, tools::profile_counts& into );
 

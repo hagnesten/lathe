@@ -2,6 +2,7 @@
 #include "program/commands/commands.h"
 #include "program/doing/doing.h"
 #include "workshop/mcp/mcp.h"
+#include "workshop/networking/networking.h"
 #include "os/process/console/console.h"
 #include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
@@ -22,12 +23,14 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 	}
 
 	play::play_state* play = stock::create < play::play_state > ( stock::memory_tag::EDITOR );
+	workshop::network_play network;
 	stock::list < code::module_entry > modules;
 
 	for ( code::live_module* one : state.live->modules )
 		modules.push ( one->loaded->entry );
 
 	state.at.play = play;
+	state.at.network = &network;
 	state.at.modules = &modules;
 	state.at.opener = doing_opener;
 	state.at.opener_given = &state;
@@ -115,8 +118,10 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 	}
 
 	stock::release ( chunk );
+	workshop::networking_end ( network );
 	stock::destroy ( play );
 	state.at.play = nullptr;
+	state.at.network = nullptr;
 	doing_close ( state );
 
 	return 0;

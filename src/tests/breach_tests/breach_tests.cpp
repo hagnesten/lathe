@@ -255,7 +255,7 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 				for ( int32_t i = 0; i < playing.guests.count ( ); i++ ) {
 
 					workshop::network_guest& guest = *playing.guests [ i ];
-					lathe::input given = breach_bot ( *guest.play.in, guest.session, t, i, t < ticks );
+					lathe::input given = breach_bot ( *guest.play->in, guest.session, t, i, t < ticks );
 
 					net::client_side_update ( guest.session, playing.now, &given );
 
@@ -272,7 +272,7 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 
 			for ( workshop::network_guest* guest : playing.guests ) {
 
-				breach_board seen = breach_read_board ( *guest->play.in );
+				breach_board seen = breach_read_board ( *guest->play->in );
 
 				agreeing += seen.found && seen.round == truth.round && seen.red == truth.red && seen.blue == truth.blue && seen.frags == truth.frags ? 1 : 0;
 

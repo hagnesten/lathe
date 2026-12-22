@@ -1,5 +1,7 @@
 #include "tests/sessions_tests/sessions_tests.h"
 #include "tests/prediction_tests/prediction_tests.h"
+#include "tests/shell_tests/shell_tests.h"
+#include "fonts/builtin/pixel/pixel.h"
 #include "program/dedicated/dedicated.h"
 #include "workshop/networking/networking.h"
 #include "workshop/views/profiler/profiler.h"
@@ -166,7 +168,7 @@ void tests::editor_plays_a_server_and_clients_in_process ( check& report ) {
 		return;
 
 	for ( int32_t t = 0; t < setup.time.rate * 2; t++ )
-		workshop::networking_tick ( playing );
+		workshop::networking_tick ( playing, nullptr );
 
 	stock::text said = workshop::networking_report ( playing );
 	int32_t mirrored = 0;
@@ -177,10 +179,123 @@ void tests::editor_plays_a_server_and_clients_in_process ( check& report ) {
 	report.same ( net::server_side_clients ( *playing.server ), 2, "both clients join over the in-process network" );
 	report.expect ( playing.server->step == 1.0 / 128.0 && playing.guests [ 1 ]->session.step == 1.0 / 128.0 && playing.guests [ 1 ]->session.moments.most == 12, "server and clients run at the project's 128 ticks a second and keep its 12 changes a tick" );
 	report.same ( mirrored, 2, "and each holds the three replicated entities of the scene, from the server and not from its own copy" );
-	report.expect ( said.find ( "client 2 rtt" ) >= 0 && said.find ( "corrections" ) >= 0, stock::text ( stock::writer ( ).add ( "the status tells each connection's round trip, loss, rates, snapshot and corrections: " ).add ( said ).get ( ) ).get ( ) );
+	report.expect ( said.find ( "player 2 rtt" ) >= 0 && said.find ( "corrections" ) >= 0, stock::text ( stock::writer ( ).add ( "the status tells each connection's round trip, loss, rates, snapshot and corrections: " ).add ( said ).get ( ) ).get ( ) );
 
 	workshop::networking_end ( playing );
 	report.expect ( !playing.running && playing.guests.empty ( ) && !playing.server, "and stopping throws it all away" );
+
+}
+
+void tests::hosted_play_takes_every_press_once ( check& report ) {
+
+	world::world authored;
+	play::play_state first;
+	workshop::network_play playing;
+	stock::list < code::module_entry > modules;
+	workshop::network_setup setup;
+	input::device_frame held;
+	input::device_change key;
+	const char* text = "lathe actions 1\naction fire button 0\nbind fire key \"J\"\n";
+	stock::text why;
+
+	world::world_start ( authored );
+	setup.conditions.delay = 40000000ll;
+	setup.conditions.jitter = 15000000ll;
+	setup.conditions.seed = 31;
+	setup.time.rate = 64;
+	setup.first = &first;
+
+	if ( !report.expect ( play::play_controls ( first, text, stock::length ( text ), why ) && workshop::networking_begin ( playing, authored, modules, setup, why ), why.get ( ) ) )
+		return;
+
+	key.kind = input::change_kind::KEY;
+	key.code = static_cast < int32_t > ( input::devices_key_named ( "J" ) );
+
+	const int64_t step = 15625000ll;
+	const int64_t apart = 21000000ll;
+	const net::client_side& session = playing.guests [ 0 ]->session;
+	int64_t clock = 5000000000000ll;
+	int64_t next = clock + step * 64;
+	int64_t seen = 0;
+	int32_t made = 0;
+	int32_t downs = 0;
+	int32_t ups = 0;
+
+	for ( int32_t t = 0; t < 64 * 5; t++ ) {
+
+		for ( ; next < clock + step && made < 300; next += apart / 2 ) {
+
+			key.down = made % 2 == 0;
+			key.time = next;
+			input::stamps_add ( held.changes, key );
+			held.keys [ key.code ] = key.down;
+			made++;
+
+		}
+
+		input::stamps_window ( held.changes, clock, step );
+		workshop::networking_tick ( playing, &held );
+		clock += step;
+		input::stamps_prune ( held.changes, workshop::networking_unread ( playing, clock ) );
+
+		for ( ; seen < session.tick; seen++ ) {
+
+			const net::input_command* command = net::inputs_at ( session.commands, seen + 1 );
+
+			for ( uint32_t e = 0; command && e < command->given.event_count; e++ ) {
+
+				downs += command->given.events [ e ].down != 0 ? 1 : 0;
+				ups += command->given.events [ e ].down == 0 ? 1 : 0;
+
+			}
+
+		}
+
+	}
+
+	report.expect ( session.welcomed && playing.guests [ 1 ]->play->controlled, "both players join and have the game's keys" );
+	report.expect ( made == 300 && downs == 150 && ups == 150, stock::text ( stock::writer ( ).add ( "150 presses, one every 21 ms while the client's clock speeds up and slows down, reach its commands once each: " ).number ( downs ).add ( " down and " ).number ( ups ).add ( " up" ).get ( ) ).get ( ) );
+	report.same ( static_cast < int32_t > ( first.lost_changes ), 0, "and none is reported lost" );
+
+}
+
+void tests::play_hosts_the_players_of_the_project ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::project game;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	fonts::pixel_font_open ( bytes, font );
+	game.players = 2;
+	at.doc = &bench.doc;
+	at.game = &game;
+	workshop::journal_add ( bench.doc, workshop::journal_create ( bench.doc ), "net_entity" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_frame_at ( made, nullptr, false );
+
+	gui::node play = *shell_node ( made, gui::node_kind::BUTTON, "Play" );
+
+	shell_frame_at ( made, &play, true );
+	shell_frame_at ( made, &play, false );
+	report.expect ( made.play.playing && made.network.running && made.network.guests.count ( ) == 2, made.status.get ( ) );
+
+	if ( !made.network.running )
+		return;
+
+	report.expect ( made.network.guests [ 0 ]->play == &made.play, "one press of Play starts a server and two players, and the first player's game is the one the other views show" );
+	workshop::shell_play_ticks ( made, 60 );
+	shell_frame_at ( made, nullptr, false );
+	report.same ( net::server_side_clients ( *made.network.server ), 2, "both join" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Player 1" ) && shell_node ( made, gui::node_kind::TEXT, "Player 2" ), "the Game view shows a picture for each" );
+	report.expect ( !workshop::actions_command ( registry, at, "play_rewind tick=1" ).fine && !workshop::actions_command ( registry, at, "play_record" ).fine, "going back and recording one player's game are refused" );
+	report.expect ( workshop::actions_command ( registry, at, "play_status" ).message.find ( "player 2 rtt" ) > 0, "the status tells each player's connection" );
+	report.expect ( workshop::actions_command ( registry, at, "play_stop" ).fine && !made.play.playing && !made.network.running && !at.playing, "and Stop ends them all" );
 
 }
 
@@ -210,12 +325,12 @@ void tests::profiler_counts_the_networked_game ( check& report ) {
 	tools::profile_counts second;
 
 	for ( int32_t t = 0; t < 120; t++ )
-		workshop::networking_tick ( playing );
+		workshop::networking_tick ( playing, nullptr );
 
 	workshop::networking_counts ( playing, first );
 
 	for ( int32_t t = 0; t < 60; t++ )
-		workshop::networking_tick ( playing );
+		workshop::networking_tick ( playing, nullptr );
 
 	workshop::networking_counts ( playing, second );
 
@@ -248,6 +363,8 @@ void tests::profiler_counts_the_networked_game ( check& report ) {
 
 void tests::sessions_tests ( suite& into ) {
 
+	into.add ( "hosted_play_takes_every_press_once", hosted_play_takes_every_press_once );
+	into.add ( "play_hosts_the_players_of_the_project", play_hosts_the_players_of_the_project );
 	into.add ( "profiler_counts_the_networked_game", profiler_counts_the_networked_game );
 
 	into.add ( "listen_server_plays_a_local_and_a_remote_client", listen_server_plays_a_local_and_a_remote_client );

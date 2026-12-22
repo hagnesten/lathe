@@ -93,6 +93,8 @@ namespace play {
 
 	void play_apply_presses ( play_state& state );
 
+	void play_input ( play_state& state, const input::device_frame* now, lathe::input& given );
+
 	void play_controls_read ( play_state& state, const input::device_frame* now, lathe::input& given );
 
 	bool play_run_tick ( play_state& state, const lathe::input* given );

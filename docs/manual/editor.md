@@ -585,7 +585,7 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Editor | HDR: off, HDR10 or scRGB, for a display with HDR on in Windows | `display_hdr range=hdr10` |
 | Editor | Show stats over the Game view | `game_stats shown=on` |
 | Editor | Check code while typing ([above](#the-error-list-and-output)) | `code_checking checking=off` |
-| Project | Name, scene, code folder, controls (action file), window width and height, compiler | `project_set field=width value=1920` |
+| Project | Name, scene, code folder, controls (action file), window width and height, players, compiler | `project_set field=width value=1920` |
 | Project | Tick rate, catch-up and speed of play ([simulation.md](simulation.md)) | `project_set field=tick_rate value=128` |
 
 The Editor page is kept in `appearance.lines` in Lathe's settings folder and applies to every project. The Project page is the open project's `.project` file: a change is checked by reading the file back as a project before it is written, so a name that is not a plain file name, an empty scene, a window smaller than 64 pixels or a compiler other than clang or lathe is refused with the reason and the file is left alone. The scene, code folder and controls each have a Browse button for the system's file dialog (for the code folder, pick any file in it); paths are kept from the project's folder. A new scene or code folder is used the next time the project opens.
@@ -883,7 +883,7 @@ The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/worksh
 
 | Action | Does |
 | --- | --- |
-| `play_start [paused=true]` | Copies the scene into a play world with the game's code. The editor's window runs it at the project's tick rate unless paused; without a window, ticks run only when stepped |
+| `play_start [paused=true]` | Copies the scene into a play world with the game's code, or starts a server and its players when the project plays [more than one](networking.md#playing-over-the-network-in-the-editor). The editor's window runs it at the project's tick rate unless paused; without a window, ticks run only when stepped |
 | `play_step [ticks=N]` | Runs N ticks, 1 to 36,000, and returns the world's hash |
 | `play_hold action=name [ticks=N] [x=1] [y=0]` | Holds one of the game's actions for the coming N ticks, as if a player pressed it; `x` and `y` aim a stick. A held button is pressed on its first tick. Needs an action file: the project's, or the editor's `--actions` |
 | `play_rewind tick=N` | Takes the game back to tick N, or forward again within what it has played, and pauses there; returns the world's hash |

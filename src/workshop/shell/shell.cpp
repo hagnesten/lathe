@@ -120,7 +120,6 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 
 	if ( at.game )
 		hiding_read ( at.game->folder, made.hiding );
-	at.project_changed = &made.project_changed;
 	made.scene_seen = doc ? doc->name : stock::text ( );
 	dock_workspace_2d ( made.layout );
 
@@ -1018,6 +1017,9 @@ void workshop::shell_bar ( shell& made ) {
 
 	} else {
 
+		if ( made.at && made.at->game )
+			shell_players ( made, *made.at->game );
+
 		if ( shell_icon_tool ( made, "Play", "play_start", gui::glyph::PLAY, gui::tone::ACCENT ) )
 			shell_play ( made, true );
 
@@ -1053,6 +1055,23 @@ void workshop::shell_bar ( shell& made ) {
 
 	gui::end ( ui );
 	gui::end ( ui );
+
+}
+
+void workshop::shell_players ( shell& made, const project& game ) {
+
+	gui::context& ui = made.ui;
+	stock::list < stock::text > counts;
+	int32_t picked = -1;
+	int32_t at = ui.nodes.count ( );
+
+	for ( int32_t i = 1; i <= PROJECT_PLAYERS_MOST; i++ )
+		counts.push ( stock::text ( stock::writer ( ).number ( i ).add ( i == 1 ? " player" : " players" ).get ( ) ) );
+
+	if ( gui::choice ( ui, "players", counts [ game.players - 1 ].get ( ), counts, picked ) && picked >= 0 && picked < PROJECT_PLAYERS_MOST )
+		shell_act ( made, stock::text ( stock::writer ( ).add ( "project_set field=players value=" ).number ( picked + 1 ).get ( ) ).get ( ) );
+
+	gui::tip ( ui, at, "How many players Play starts; two or more join a server run beside them" );
 
 }
 
@@ -2179,7 +2198,9 @@ void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 
 	for ( int32_t i = 0; i < ticks && made.play.playing; i++ ) {
 
-		if ( !play::play_tick ( made.play, made.captured ? &made.held : nullptr ) ) {
+		const input::device_frame* held = made.captured ? &made.held : nullptr;
+
+		if ( !( made.network.running ? networking_tick ( made.network, held ) : play::play_tick ( made.play, held ) ) ) {
 
 			made.status = made.play.problem;
 			made.play.paused = true;

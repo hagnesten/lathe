@@ -8,9 +8,13 @@
 
 namespace workshop {
 
+	struct network_setup;
+
 	void playing_register ( action_registry& registry );
 
 	bool playing_start ( action_context& at, const action_values& given, action_result& out );
+
+	bool playing_begin ( action_context& at, const network_setup* online, action_result& out );
 
 	bool playing_stop ( action_context& at, const action_values& given, action_result& out );
 

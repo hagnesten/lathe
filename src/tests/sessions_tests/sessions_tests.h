@@ -22,6 +22,10 @@ namespace tests {
 
 	void editor_plays_a_server_and_clients_in_process ( check& report );
 
+	void hosted_play_takes_every_press_once ( check& report );
+
+	void play_hosts_the_players_of_the_project ( check& report );
+
 	void profiler_counts_the_networked_game ( check& report );
 
 	void sessions_tests ( suite& into );

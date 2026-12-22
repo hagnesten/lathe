@@ -216,6 +216,15 @@ namespace workshop {
 
 	};
 
+	struct shell;
+
+	struct game_tile {
+
+		shell* made = nullptr;
+		network_guest* guest = nullptr;
+
+	};
+
 	struct shell {
 
 		document* doc = nullptr;
@@ -243,6 +252,7 @@ namespace workshop {
 		float dpi = 1.0f;
 		play::play_state play;
 		network_play network;
+		game_tile tiles [ PROJECT_PLAYERS_MOST ];
 		stock::list < code::module_entry > modules;
 		code::module_host* authoring_host = nullptr;
 		world::schedule* authoring_plan = nullptr;
@@ -374,7 +384,6 @@ namespace workshop {
 		stock::text state_typed;
 		stock::text settings_browse;
 		bool check_off = false;
-		bool project_changed = false;
 		stock::text references_name;
 		stock::list < reference_hit > references;
 		int32_t references_picked = -1;
@@ -537,6 +546,8 @@ namespace workshop {
 	const world::world* shell_world ( const shell& made );
 
 	void shell_play ( shell& made, bool on );
+
+	void shell_players ( shell& made, const project& game );
 
 	void shell_play_ticks ( shell& made, int32_t ticks );
 

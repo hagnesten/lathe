@@ -1,5 +1,6 @@
 #include "workshop/playing/playing.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/networking/networking.h"
 #include "workshop/project/project.h"
 #include "world/lines/lines.h"
 #include "play/interface/interface.h"
@@ -23,7 +24,7 @@ void workshop::playing_register ( action_registry& registry ) {
 
 	start.push ( actions_argument ( "paused", argument_kind::TRUTH, "true to start paused at tick 0", false, "false" ) );
 	pause.push ( actions_argument ( "paused", argument_kind::TRUTH, "true to pause, false to go on", false, "true" ) );
-	step.push ( actions_argument ( "ticks", argument_kind::WHOLE, "How many ticks to run, at 60 a second", false, "1" ) );
+	step.push ( actions_argument ( "ticks", argument_kind::WHOLE, "How many ticks to run", false, "1" ) );
 	step [ 0 ].least = 1.0;
 	step [ 0 ].most = PLAYING_STEPS_MOST;
 	hold.push ( actions_argument ( "action", argument_kind::TEXT, "The action's name in the game's action file", true, nullptr ) );
@@ -61,7 +62,7 @@ void workshop::playing_register ( action_registry& registry ) {
 	made.journaled = false;
 	made.name = stock::text ( "play_start" );
 	made.title = stock::text ( "Play" );
-	made.description = stock::text ( "Copies the scene into a play world with the game's code and starts it. The editor's window runs it at 60 ticks a second unless it is paused; without a window, ticks run only when stepped." );
+	made.description = stock::text ( "Copies the scene into a play world with the game's code and starts it; with more than one player in the project's settings, a server and that many players start, each with a world of its own. The editor's window runs it at the project's tick rate unless it is paused; without a window, ticks run only when stepped." );
 	made.menu = stock::text ( "Play/Play" );
 	made.shortcut = stock::text ( "Ctrl+P" );
 	made.keywords = stock::text ( "run start test game" );
@@ -184,6 +185,14 @@ void workshop::playing_register ( action_registry& registry ) {
 
 bool workshop::playing_record ( action_context& at, const action_values& given, action_result& out ) {
 
+	if ( at.network && at.network->running ) {
+
+		out.message = stock::text ( "a replay holds one player's game; set the project to one player to record it" );
+
+		return false;
+
+	}
+
 	if ( !play::recording_start ( *at.play, out.message ) )
 		return false;
 
@@ -235,31 +244,66 @@ bool workshop::playing_replay ( action_context& at, const action_values& given, 
 
 bool workshop::playing_start ( action_context& at, const action_values& given, action_result& out ) {
 
+	const char* paused = given.get ( "paused" );
+	network_setup online;
+
+	online.clients = at.game ? at.game->players : 1;
+
+	if ( !playing_begin ( at, online.clients > 1 && at.network ? &online : nullptr, out ) )
+		return false;
+
+	at.play->paused = paused && stock::text ( paused ) == "true";
+
+	if ( at.play->paused )
+		out.message = stock::writer ( ).add ( out.message ).add ( ", paused at tick 0" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::playing_begin ( action_context& at, const network_setup* online, action_result& out ) {
+
+	bool started = false;
+
 	at.play->hearing.root = at.game ? browsing_root ( *at.game ) : stock::text ( );
 	at.play->hearing.mixer_file = at.game ? project_path ( *at.game, at.game->mixer ) : stock::text ( );
 	at.play->time = at.game ? at.game->time : play::timing ( );
 
-	if ( !play::play_start ( *at.play, *at.doc->in, *at.modules ) ) {
+	if ( online ) {
 
+		network_setup setup = *online;
+
+		setup.time = at.play->time;
+		setup.whole = input::actions_whole ( at.play->controls );
+		setup.first = at.play;
+		started = networking_begin ( *at.network, *at.doc->in, *at.modules, setup, out.message );
+
+	} else {
+
+		started = play::play_start ( *at.play, *at.doc->in, *at.modules );
 		out.message = at.play->problem;
-
-		return false;
 
 	}
 
-	stock::text mixing = at.play->hearing.mixer_problem;
-
-	const char* paused = given.get ( "paused" );
+	if ( !started )
+		return false;
 
 	if ( at.kept )
 		at.kept->clear ( );
 
-	at.play->paused = paused && stock::text ( paused ) == "true";
 	at.playing = true;
-	out.message = stock::text ( at.play->paused ? "playing a copy of the scene, paused at tick 0" : "playing a copy of the scene" );
 
-	if ( !mixing.empty ( ) )
-		out.message = stock::writer ( ).add ( out.message ).add ( "; " ).add ( mixing ).take ( );
+	stock::writer said;
+
+	if ( online )
+		said.add ( "a server and " ).number ( at.network->guests.count ( ) ).add ( " players run copies of the scene" );
+	else
+		said.add ( "playing a copy of the scene" );
+
+	if ( !at.play->hearing.mixer_problem.empty ( ) )
+		said.add ( "; " ).add ( at.play->hearing.mixer_problem );
+
+	out.message = said.take ( );
 
 	return true;
 
@@ -274,6 +318,9 @@ bool workshop::playing_stop ( action_context& at, const action_values& given, ac
 
 	if ( at.kept )
 		at.kept->clear ( );
+
+	if ( at.network )
+		networking_end ( *at.network );
 
 	play::play_stop ( *at.play );
 	at.playing = false;
@@ -297,10 +344,11 @@ bool workshop::playing_pause ( action_context& at, const action_values& given, a
 bool workshop::playing_step ( action_context& at, const action_values& given, action_result& out ) {
 
 	int64_t ticks = playing_whole ( given.get ( "ticks" ) );
+	bool online = at.network && at.network->running;
 
 	for ( int64_t i = 0; i < ticks; i++ ) {
 
-		if ( !play::play_tick ( *at.play, nullptr ) ) {
+		if ( !( online ? networking_tick ( *at.network, nullptr ) : play::play_tick ( *at.play, nullptr ) ) ) {
 
 			at.play->paused = true;
 			out.message = stock::text ( stock::writer ( ).add ( "the game stopped at tick " ).number ( at.play->ticks ).add ( ": " ).add ( at.play->problem ).get ( ) );
@@ -342,6 +390,14 @@ bool workshop::playing_rewind ( action_context& at, const action_values& given, 
 	stock::text why;
 	int64_t tick = playing_whole ( given.get ( "tick" ) );
 	int64_t from = at.play->ticks;
+
+	if ( at.network && at.network->running ) {
+
+		out.message = stock::text ( "a networked game cannot go back, because its server and players each keep their own time" );
+
+		return false;
+
+	}
 
 	if ( !play::play_rewind ( *at.play, tick, why ) ) {
 
@@ -440,7 +496,9 @@ bool workshop::playing_status ( action_context& at, const action_values& given, 
 
 	said.add ( at.play->paused ? "paused at tick " : "playing, tick " ).number ( at.play->ticks ).add ( ", " ).number ( world::world_count ( *at.play->in ) ).add ( " entities" );
 
-	if ( at.play->remembering )
+	if ( at.network && at.network->running )
+		said.add ( "; " ).add ( networking_report ( *at.network ) );
+	else if ( at.play->remembering )
 		said.add ( ", rewinds to ticks " ).number ( at.play->past.first ).add ( " to " ).number ( at.play->past.last );
 
 	out.message = stock::text ( said.get ( ), said.size ( ) );

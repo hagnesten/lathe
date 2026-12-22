@@ -149,7 +149,7 @@ void tests::fields_of_settings_keep_what_was_typed ( check& report ) {
 
 	report.expect ( fields_type ( bench, shown.get ( ), "1111", gui::field_end::CANCELED ) && shell_field ( bench.made, shown.get ( ) ) != nullptr, "Escape puts a setting back" );
 	report.expect ( fields_type ( bench, shown.get ( ), "1111", gui::field_end::LEFT ) && workshop::project_open ( bench.game.file, written, why ) && written.width == 1111, "clicking elsewhere writes the typed width to the project" );
-	report.expect ( fields_type ( bench, shown.get ( ), "1222", gui::field_end::ENTERED ) && workshop::project_open ( bench.game.file, written, why ) && written.width == 1222, "and so does Enter" );
+	report.expect ( fields_type ( bench, "1111", "1222", gui::field_end::ENTERED ) && workshop::project_open ( bench.game.file, written, why ) && written.width == 1222, "and so does Enter" );
 
 }
 

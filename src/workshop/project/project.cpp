@@ -67,6 +67,14 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 	stock::lines_integer ( out, made.height );
 	stock::lines_end ( out );
 
+	if ( made.players > 1 ) {
+
+		stock::lines_word ( out, "players" );
+		stock::lines_integer ( out, made.players );
+		stock::lines_end ( out );
+
+	}
+
 	if ( made.compiler != code::build_compiler::CLANG ) {
 
 		stock::lines_word ( out, "compiler" );
@@ -165,6 +173,15 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 
 			}
 
+		} else if ( stock::lines_word_is ( document, line, 0, "players" ) ) {
+
+			const stock::lines_token* many = stock::lines_token_at ( document, line, 1 );
+
+			fine = many && many->whole && many->integer >= 1 && many->integer <= PROJECT_PLAYERS_MOST;
+
+			if ( fine )
+				out.players = static_cast < int32_t > ( many->integer );
+
 		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) ) {
 
 			stock::text problem;
@@ -186,7 +203,7 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 
 		if ( !fine ) {
 
-			why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name with a plain file name, scene, module, actions, style, strings or mixer with a path, language with a code, window with a width and height, compiler lathe or clang, or simulation settings" ).get ( ) );
+			why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name with a plain file name, scene, module, actions, style, strings or mixer with a path, language with a code, window with a width and height, players from 1 to 4, compiler lathe or clang, or simulation settings" ).get ( ) );
 
 			return false;
 

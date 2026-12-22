@@ -341,7 +341,7 @@ void workshop::views_interface_draw ( void* given, graphics::canvas& paint, floa
 	kept.stage.face_first = PREVIEWING_FACES;
 	graphics::canvas_clip_push ( paint, kept.fit [ 0 ], kept.fit [ 1 ], kept.fit [ 2 ], kept.fit [ 3 ] );
 
-	if ( views_game_show ( made, kept.stage, kept.screen, paint, kept.fit, static_cast < float > ( kept.width ), static_cast < float > ( kept.height ), !kept.picking, kept.active ) ) {
+	if ( views_game_show ( { &made, nullptr }, kept.stage, kept.screen, paint, kept.fit, static_cast < float > ( kept.width ), static_cast < float > ( kept.height ), !kept.picking, kept.active ) ) {
 
 		previewing_match ( made.play.stage, kept.stage );
 		gui::stage_take ( kept.stage, pressed );

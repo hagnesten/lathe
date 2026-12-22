@@ -145,6 +145,24 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 		play_forget_after ( state, state.ticks );
 
 	lathe::input given;
+
+	play_input ( state, now, given );
+
+	if ( !play_run_tick ( state, &given ) )
+		return false;
+
+	hearing_tick ( state.hearing, *state.in, timing_step ( state.time ) );
+	play_remember ( state, given );
+
+	if ( state.recording )
+		recording_note ( state, given );
+
+	return true;
+
+}
+
+void play::play_input ( play_state& state, const input::device_frame* now, lathe::input& given ) {
+
 	const uint8_t* place = world::resource_read ( *state.in, world::types_find ( state.in->types, "input" ) );
 
 	if ( state.controlled ) {
@@ -160,18 +178,6 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 
 	state.lost_changes += given.lost;
 	state.stage.pressed.clear ( );
-
-	if ( !play_run_tick ( state, &given ) )
-		return false;
-
-	hearing_tick ( state.hearing, *state.in, timing_step ( state.time ) );
-	play_remember ( state, given );
-
-	if ( state.recording )
-		recording_note ( state, given );
-
-	return true;
-
 }
 
 void play::play_controls_read ( play_state& state, const input::device_frame* now, lathe::input& given ) {

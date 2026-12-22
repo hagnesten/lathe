@@ -313,10 +313,8 @@ void tests::timing_system_set_writes_the_project ( check& report ) {
 	workshop::action_context at;
 	workshop::action_values given;
 	workshop::action_result out;
-	bool changed = false;
 
 	at.game = &game;
-	at.project_changed = &changed;
 	given.names.push ( stock::text ( "name" ) );
 	given.values.push ( stock::text ( "lathe_navigation" ) );
 	given.names.push ( stock::text ( "every" ) );
@@ -324,7 +322,7 @@ void tests::timing_system_set_writes_the_project ( check& report ) {
 	given.names.push ( stock::text ( "on" ) );
 	given.values.push ( stock::text ( "on" ) );
 
-	report.expect ( workshop::configuring_system ( at, given, out ) && changed && out.message == "lathe_navigation runs once every 6 ticks", "system_set writes the rule into the project file" );
+	report.expect ( workshop::configuring_system ( at, given, out ) && play::timing_rule_find ( game.time, stock::text ( "lathe_navigation" ) ) && out.message == "lathe_navigation runs once every 6 ticks", "system_set writes the rule into the project file" );
 
 	workshop::project back;
 	stock::text why;

@@ -18,6 +18,7 @@
 #define CLIENT_SIDE_PREDICTED 128
 #define CLIENT_SIDE_RESYNC 16
 #define CLIENT_SIDE_TICKS_MOST 4
+#define CLIENT_SIDE_CATCH 0.1
 
 namespace net {
 
@@ -76,6 +77,7 @@ namespace net {
 		input::moment_rules moments;
 		int64_t tick = 0;
 		int64_t next_at = 0;
+		int64_t sampled_to = 0;
 		double view_time = 0.0;
 		int64_t snapshot_tick = 0;
 		int32_t snapshot_age = 0;

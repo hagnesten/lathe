@@ -105,7 +105,7 @@ namespace workshop {
 		stock::list < uint64_t > selection;
 		bool playing = false;
 		stock::text actor;
-		const project* game = nullptr;
+		project* game = nullptr;
 		play::play_state* play = nullptr;
 		const stock::list < code::module_entry >* modules = nullptr;
 		dock_layout* layout = nullptr;
@@ -150,7 +150,6 @@ namespace workshop {
 		stock::text* references_name = nullptr;
 		bool* check_off = nullptr;
 		int32_t* settings_page = nullptr;
-		bool* project_changed = nullptr;
 		scene_opener opener = nullptr;
 		void* opener_given = nullptr;
 		code_builder build = nullptr;

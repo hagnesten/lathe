@@ -16,24 +16,81 @@
 void workshop::views_game ( shell& made ) {
 
 	gui::context& ui = made.ui;
+	network_play& network = made.network;
 
 	views_game_bar ( made );
 
-	int32_t at = gui::viewport ( ui, "game", views_game_draw, &made );
-	bool started = ui.pointer.down && !ui.was_down;
+	if ( !network.running ) {
 
-	gui::grow ( ui, at, 1.0f );
+		made.tiles [ 0 ] = { &made, nullptr };
+		views_game_tile ( made, 0 );
 
-	if ( started ) {
-
-		made.previewing.active = made.previewing.active && !ui.nodes [ at ].hovered;
-
-		if ( !made.previewing.active )
-			shell_capture ( made, ui.nodes [ at ].hovered );
+		return;
 
 	}
 
-	ui.nodes [ at ].focused = made.captured && !made.previewing.active;
+	int32_t players = network.guests.count ( );
+
+	for ( int32_t first = 0; first < players; first += 2 ) {
+
+		gui::grow ( ui, gui::row ( ui, "players", made.look.space_small, 0.0f, first ), 1.0f );
+
+		for ( int32_t i = first; i < players && i < first + 2; i++ ) {
+
+			stock::writer name;
+			stock::writer numbers;
+
+			made.tiles [ i ] = { &made, network.guests [ i ] };
+			gui::grow ( ui, gui::column ( ui, "player", 0.0f, 0.0f, i ), 1.0f );
+
+			int32_t bar = gui::row ( ui, "player bar", made.look.space );
+
+			gui::size ( ui, bar, 0.0f, GAME_BAR );
+			gui::align ( ui, bar, gui::node_align::CENTER );
+			ui.nodes [ bar ].inset = made.look.space_small;
+			name.add ( "Player " ).number ( i + 1 );
+			networking_describe ( *network.guests [ i ], numbers );
+			gui::label ( ui, name.get ( ), i == network.steered && made.captured ? gui::tone::ACCENT : gui::tone::TEXT );
+
+			int32_t told = gui::label ( ui, numbers.get ( ), gui::tone::TEXT_DIM, 1 );
+
+			gui::grow ( ui, told, 1.0f );
+			gui::keep_start ( ui, told );
+			gui::tip ( ui, told, numbers.get ( ) );
+			gui::end ( ui );
+			views_game_tile ( made, i );
+			gui::end ( ui );
+
+		}
+
+		gui::end ( ui );
+
+	}
+
+}
+
+void workshop::views_game_tile ( shell& made, int32_t player ) {
+
+	gui::context& ui = made.ui;
+	int32_t at = gui::viewport ( ui, "game", views_game_draw, &made.tiles [ player ] );
+	bool started = ui.pointer.down && !ui.was_down;
+	bool hovered = ui.nodes [ at ].hovered;
+
+	gui::grow ( ui, at, 1.0f );
+
+	if ( started && ( hovered || player == made.network.steered ) ) {
+
+		if ( hovered )
+			made.network.steered = player;
+
+		made.previewing.active = made.previewing.active && !hovered;
+
+		if ( !made.previewing.active )
+			shell_capture ( made, hovered );
+
+	}
+
+	ui.nodes [ at ].focused = made.captured && !made.previewing.active && player == made.network.steered;
 
 }
 
@@ -118,25 +175,31 @@ void workshop::views_game_fit ( const shell& made, float x, float y, float width
 
 void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
 
-	shell& made = *static_cast < shell* > ( given );
+	const game_tile& tile = *static_cast < const game_tile* > ( given );
+	shell& made = *tile.made;
+	gui::stage& stage = tile.guest ? tile.guest->play->stage : made.play.stage;
+	bool steered = !made.previewing.active && ( !tile.guest || tile.guest == made.network.guests [ made.network.steered ] );
+	bool measured = made.stats_shown && ( !tile.guest || tile.guest == made.network.guests [ 0 ] );
 	float fit [ 4 ] = { };
 
 	views_game_fit ( made, x, y, width, height, fit );
 	graphics::canvas_clip_push ( paint, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ] );
 
-	if ( views_game_show ( made, made.play.stage, made.screen, paint, fit, fit [ 2 ], fit [ 3 ], true, !made.previewing.active ) && made.stats_shown )
+	if ( views_game_show ( tile, stage, made.screen, paint, fit, fit [ 2 ], fit [ 3 ], true, steered ) && measured )
 		overlaying_draw ( made, paint, fit [ 0 ] + fit [ 2 ] - OVERLAYING_MARGIN, fit [ 1 ] + OVERLAYING_MARGIN );
 
 	graphics::canvas_clip_pop ( paint );
 
 }
 
-bool workshop::views_game_show ( shell& made, gui::stage& stage, code::live_screen& screen, graphics::canvas& paint, const float* fit, float width, float height, bool reached, bool steered ) {
+bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code::live_screen& screen, graphics::canvas& paint, const float* fit, float width, float height, bool reached, bool steered ) {
 
-	bool playing = made.play.playing && made.play.in;
-	world::world* in = playing ? made.play.in : made.doc ? made.doc->in : nullptr;
-	world::schedule* plan = playing ? &made.play.plan : made.authoring_plan;
-	code::module_host* host = playing ? &made.play.host : made.authoring_host;
+	shell& made = *tile.made;
+	play::play_state& play = tile.guest ? *tile.guest->play : made.play;
+	bool playing = play.playing && play.in;
+	world::world* in = playing ? play.in : made.doc ? made.doc->in : nullptr;
+	world::schedule* plan = playing ? &play.plan : made.authoring_plan;
+	code::module_host* host = playing ? &play.host : made.authoring_host;
 
 	if ( !in || !plan || !host )
 		return false;
@@ -155,13 +218,27 @@ bool workshop::views_game_show ( shell& made, gui::stage& stage, code::live_scre
 	stage.pointer.inside = reached && gui::input_hits ( seen, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ] ) && made.ui.popup_id == 0 && !gui::nodes_over_block ( made.ui );
 	playing_dress ( stage, made.at ? made.at->game : nullptr );
 
-	if ( playing && steered && made.captured && made.play.controlled )
-		play::interface_steer ( stage, made.play.controls, made.play.steering, made.held, seen.time );
+	if ( playing && steered && made.captured && play.controlled )
+		play::interface_steer ( stage, play.controls, play.steering, made.held, seen.time );
+
+	double time = play::play_shown_time ( play );
+
+	if ( tile.guest ) {
+
+		double part = networking_part ( made.network, *tile.guest );
+
+		time += ( part - 1.0 ) * tile.guest->session.step;
+		net::client_side_view_begin ( tile.guest->session, part );
+
+	}
 
 	graphics::canvas_rectangle ( paint, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ], black );
 	graphics::canvas_transform_push ( paint, shift );
-	play::play_draw ( *in, *plan, *host, screen, paint, 0.0f, 0.0f, width, height, play::play_shown_time ( made.play ), playing ? &made.play.smooth : nullptr );
+	play::play_draw ( *in, *plan, *host, screen, paint, 0.0f, 0.0f, width, height, time, playing && !tile.guest ? &play.smooth : nullptr );
 	graphics::canvas_transform_pop ( paint );
+
+	if ( tile.guest )
+		net::client_side_view_end ( tile.guest->session );
 
 	return true;
 

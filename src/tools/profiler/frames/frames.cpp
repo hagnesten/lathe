@@ -132,7 +132,7 @@ void tools::capture_reset ( profile_capture& into, int32_t room ) {
 	into.opened_file = false;
 	into.dropped = 0;
 	into.gpu_note = stock::text ( "No graphics card timings yet: they arrive a frame or two after the frame is drawn" );
-	into.network_note = stock::text ( "No networked game played in this frame; Play over the network (play_network) to see its traffic" );
+	into.network_note = stock::text ( "No networked game played in this frame; pick two or more players beside Play to see its traffic" );
 
 }
 

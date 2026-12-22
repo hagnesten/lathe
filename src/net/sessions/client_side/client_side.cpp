@@ -99,8 +99,10 @@ int32_t net::client_side_update ( client_side& of, int64_t now, const input_sour
 	while ( now >= of.next_at && ran < CLIENT_SIDE_TICKS_MOST ) {
 
 		lathe::input given;
+		int64_t start = of.sampled_to > 0 && of.sampled_to < of.next_at ? of.sampled_to : of.next_at - step_ns;
 
-		from.sample ( from.given, of.next_at - step_ns, step_ns, given );
+		from.sample ( from.given, start, of.next_at - start, given );
+		of.sampled_to = of.next_at;
 
 		if ( !client_side_tick ( of, given ) )
 			break;
@@ -200,6 +202,7 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		of.view_time = static_cast < double > ( tick ) - of.settings.delay * every;
 		of.welcomed = true;
 		of.next_at = now;
+		of.sampled_to = 0;
 
 		uint8_t* cell = of.in->types.tick >= 0 ? world::resource_add ( *of.in, of.in->types.tick ) : nullptr;
 
@@ -386,7 +389,7 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 	if ( stock::abs ( of.view_time - target ) > 4.0 * of.snapshot_every )
 		of.view_time = target;
 	else
-		of.view_time += ( target - of.view_time ) * 0.1;
+		of.view_time += ( target - of.view_time ) * ( 1.0 - stock::exp2 ( -of.step / CLIENT_SIDE_CATCH ) );
 
 	double left = client_side_settled ( of, 1.0 );
 

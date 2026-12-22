@@ -13,8 +13,8 @@ void workshop::configuring_register ( action_registry& registry ) {
 	action_argument percent = actions_argument ( "percent", argument_kind::WHOLE, "How large the interface is, from 50 to 200 percent of its own size", true, nullptr );
 	action_argument checking = actions_argument ( "checking", argument_kind::CHOICE, "on checks code as it is typed, off waits for a save", true, nullptr );
 	action_argument field = actions_argument ( "field", argument_kind::CHOICE, "The project setting to change", true, nullptr );
-	action_argument value = actions_argument ( "value", argument_kind::TEXT, "Its new value: a name, a path from the project's folder, a whole number of pixels, clang or lathe, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, or on or off for smooth and sub_tick", true, nullptr );
-	const char* fields [ 17 ] = { "name", "scene", "module", "actions", "style", "strings", "language", "mixer", "width", "height", "compiler", "tick_rate", "catch_up", "speed", "smooth", "sub_tick", "changes" };
+	action_argument value = actions_argument ( "value", argument_kind::TEXT, "Its new value: a name, a path from the project's folder, a whole number of pixels, 1 to 4 for players, clang or lathe, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, or on or off for smooth and sub_tick", true, nullptr );
+	const char* fields [ 18 ] = { "name", "scene", "module", "actions", "style", "strings", "language", "mixer", "width", "height", "players", "compiler", "tick_rate", "catch_up", "speed", "smooth", "sub_tick", "changes" };
 	action_argument page = actions_argument ( "page", argument_kind::CHOICE, "The page to show: editor for the editor's own settings, project for the open project's", false, "" );
 
 	page.choices.push ( stock::text ( "editor" ) );
@@ -146,8 +146,7 @@ bool workshop::configuring_system ( action_context& at, const action_values& giv
 
 	}
 
-	if ( at.project_changed )
-		*at.project_changed = true;
+	*at.game = stock::move ( changed );
 
 	stock::writer said;
 
@@ -243,6 +242,22 @@ bool workshop::configuring_change ( project& changed, const stock::text& field, 
 
 	}
 
+	if ( field == "players" ) {
+
+		if ( !stock::scan_number ( value.get ( ), value.size ( ), number ).fine || number < 1 || number > PROJECT_PLAYERS_MOST ) {
+
+			why = stock::text ( stock::writer ( ).add ( "the editor plays 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( " players" ).get ( ) );
+
+			return false;
+
+		}
+
+		changed.players = static_cast < int32_t > ( number );
+
+		return true;
+
+	}
+
 	if ( play::timing_field ( field ) )
 		return play::timing_set ( changed.time, field, value, why );
 
@@ -317,9 +332,7 @@ bool workshop::configuring_project ( action_context& at, const action_values& gi
 
 	}
 
-	if ( at.project_changed )
-		*at.project_changed = true;
-
+	*at.game = stock::move ( changed );
 	out.message = stock::text ( stock::writer ( ).add ( "the project's " ).add ( field ).add ( " is " ).add ( value ).get ( ) );
 
 	return true;

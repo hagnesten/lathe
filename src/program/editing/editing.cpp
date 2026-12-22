@@ -717,26 +717,6 @@ void program::editing_profile_browse ( doing_state& state, workshop::shell& made
 
 }
 
-void program::editing_project_reload ( doing_state& state ) {
-
-	workshop::project fresh;
-	stock::text why;
-
-	if ( !workshop::project_open ( state.opened.file, fresh, why ) )
-		return;
-
-	state.opened.name = fresh.name;
-	state.opened.scene = fresh.scene;
-	state.opened.module = fresh.module;
-	state.opened.actions = fresh.actions;
-	state.opened.mixer = fresh.mixer;
-	state.opened.width = fresh.width;
-	state.opened.height = fresh.height;
-	state.opened.compiler = fresh.compiler;
-	state.opened.time = fresh.time;
-
-}
-
 void program::editing_recovery ( doing_state& state, workshop::shell& made ) {
 
 	made.recover_folder = state.at.game ? workshop::recovering_folder ( workshop::browsing_root ( *state.at.game ) ) : stock::text ( );
@@ -1069,7 +1049,9 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 	made.modules.clear ( );
 	code::live_entries ( *state.live, LIVE_NONE, nullptr, made.modules );
 
-	if ( playing && !play::play_swap ( made.play, made.modules, why ) ) {
+	bool online = made.network.running;
+
+	if ( playing && !( online ? workshop::networking_again ( made.network, *made.doc->in, made.modules, why ) : play::play_swap ( made.play, made.modules, why ) ) ) {
 
 		workshop::shell_capture ( made, false );
 		play::play_stop ( made.play );
@@ -1084,7 +1066,7 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 	said.add ( "built in " ).number ( took / 1000000 ).add ( " ms; the new code runs" );
 
 	if ( playing )
-		said.add ( made.play.playing ? ", and the game plays on with everything kept" : stock::text ( stock::writer ( ).add ( ", but the game stopped: " ).add ( why ).get ( ) ).get ( ) );
+		said.add ( made.play.playing ? online ? ", and the networked game started again with it" : ", and the game plays on with everything kept" : stock::text ( stock::writer ( ).add ( ", but the game stopped: " ).add ( why ).get ( ) ).get ( ) );
 
 	workshop::shell_say ( made, stock::text ( said.get ( ), said.size ( ) ).get ( ) );
 	code::watch_done ( watch );
@@ -1684,13 +1666,6 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( made.animation.body_browse && feed.empty ( ) )
 			editing_body_browse ( state, made, shown );
 
-		if ( made.project_changed ) {
-
-			made.project_changed = false;
-			editing_project_reload ( state );
-
-		}
-
 		if ( made.project_asked ) {
 
 			made.project_asked = false;
@@ -1765,7 +1740,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 				input::stamps_window ( made.held.changes, now - waiting, interval );
 				workshop::shell_play_ticks ( made, 1 );
 				waiting -= interval;
-				input::stamps_prune ( made.held.changes, now - waiting );
+				input::stamps_prune ( made.held.changes, workshop::networking_unread ( made.network, now - waiting ) );
 				steps++;
 
 			}
@@ -1775,6 +1750,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			input::stamps_window ( made.held.changes, 0, 0 );
 			play::play_blend ( made.play, frames > 0 ? interval : waiting, interval );
+			made.network.waited = frames > 0 ? 0 : waiting;
 
 		} else {
 
@@ -1783,9 +1759,6 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			play::play_blend ( made.play, 0, 0 );
 
 		}
-
-		if ( made.network.running )
-			workshop::networking_frame ( made.network, os::clock_now ( ) );
 
 		previous = now;
 

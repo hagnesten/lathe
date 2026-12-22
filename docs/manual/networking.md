@@ -171,7 +171,11 @@ A listen server, where one player hosts and plays in the same program, is a serv
 
 ## Playing over the network in the editor
 
-`play_network` starts the open scene as a server and one to four clients inside the editor, each with its own world built from the scene and the game code, joined over an in-process network with the delay, jitter and loss given (`clients`, `delay` and `jitter` in milliseconds, `loss` from 0 to 1, `seed`). The game runs at its tick rate while the editor is open. `play_network_step ticks=n` runs it for that many server ticks and reports, for each client, the round trip, the loss, the bytes a second each way, the last snapshot's size and the number of corrections; `play_network_stop` ends it. All three are actions, so they are menu items under Play, MCP tools and commands.
+Pick `2 players` in the list beside Play (1 to 4), then press Play or Ctrl+P. The scene starts as a server and that many players, each with its own world built from the scene and the game code. The number is kept in the project (`project_set field=players value=2`), so from then on Play alone is enough.
+
+The Game view shows one picture for each player, with its round trip, loss, bytes a second each way and corrections. Click a picture to steer that player. Player 1's world is the one the other views show. Play, pause, step and stop work as in a game for one, and so does swapping new code in, which starts the match again. A networked game cannot be rewound or recorded.
+
+To play over a bad connection, `play_network` (Play over the network in the Play menu) takes `clients`, `delay` and `jitter` in milliseconds each way, `loss` from 0 to 1 and `seed`. Nothing leaves the editor: the packets cross an in-process network. `play_status` answers with the server's tick and every player's numbers, over MCP too.
 
 While a networked game plays and the profiler records, each frame keeps the network's numbers and the profiler's network lane shows them for the picked frame: how many clients are in, their average round trip and loss, the bytes the server sent and received since the frame before, the size of its last snapshot and the clients' corrections. Saved profiles keep them.
 
