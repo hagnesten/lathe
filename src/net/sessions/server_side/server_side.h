@@ -9,6 +9,7 @@
 #include "net/transport/endpoint/endpoint.h"
 #include "net/sessions/seating/seating.h"
 #include "net/sessions/habits/habits.h"
+#include "net/sessions/rights/rights.h"
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
@@ -30,6 +31,7 @@ namespace net {
 		int32_t watchers = 0;
 		int64_t held = 0;
 		stock::text password;
+		stock::text host_password;
 		int32_t snapshot_every = 1;
 		float relevance = 0.0f;
 		int64_t history = SERVER_SIDE_HISTORY;
@@ -63,6 +65,9 @@ namespace net {
 		bool viewing = false;
 		input::press_watch watch;
 		habits hands;
+		rights_held rights;
+		bool rights_told = false;
+		bool removed = false;
 
 	};
 
@@ -78,6 +83,8 @@ namespace net {
 		shot_log shots;
 		stock::list < seat > seats;
 		stock::list < odd_timing > odd;
+		uint8_t host_ticket [ SEATING_TICKET_BYTES ] = { };
+		bool host_expected = false;
 		stock::list < door > doors;
 		server_settings settings;
 		int64_t tick = 0;
@@ -109,7 +116,13 @@ namespace net {
 
 	int32_t server_side_seat ( const server_side& of, const join_message& given );
 
-	void server_side_sit ( server_side& of, int32_t slot, int32_t at, int64_t now );
+	void server_side_sit ( server_side& of, int32_t slot, int32_t at, bool host, int64_t now );
+
+	bool server_side_host ( server_side& of, join_message& out );
+
+	bool server_side_seat_ask ( void* given, const lathe::seat_request& one );
+
+	void server_side_remove ( server_side& of, int32_t slot, int64_t now );
 
 	void server_side_empty ( server_side& of, int32_t slot );
 

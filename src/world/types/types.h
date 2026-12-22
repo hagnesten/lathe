@@ -171,6 +171,7 @@ namespace world {
 		uint8_t flow = TYPES_FLOW_NONE;
 		bool unreliable = false;
 		bool guessed = false;
+		stock::text needs;
 
 	};
 

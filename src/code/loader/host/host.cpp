@@ -54,6 +54,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.sound_ask = module_sound_ask;
 	host.calls.random_start = module_random_start;
 	host.calls.online_ask = module_online_ask;
+	host.calls.seat_ask = module_seat_ask;
 
 }
 
@@ -131,6 +132,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 	record.flow = static_cast < uint8_t > ( info->flow );
 	record.unreliable = info->unreliable;
 	record.guessed = info->guessed;
+	record.needs = stock::text ( info->needs ? info->needs : "" );
 
 	if ( record.role == world::type_role::TAG )
 		record.size = 0;
@@ -160,8 +162,18 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 
 		world::types_ranges ( host->in->types, copy );
 
-		if ( world::types_layout_hash ( host->in->types, copy ) == host->in->types.types [ known ].layout_hash )
+		world::type_record& kept = host->in->types.types [ known ];
+
+		if ( world::types_layout_hash ( host->in->types, copy ) == kept.layout_hash ) {
+
+			kept.flow = record.flow;
+			kept.unreliable = record.unreliable;
+			kept.guessed = record.guessed;
+			kept.needs = record.needs;
+
 			return known;
+
+		}
 
 		stock::writer problem;
 
@@ -539,6 +551,14 @@ void code::module_online_ask ( lathe::context* at, const lathe::online_request* 
 
 	if ( out && out->online_ask && request )
 		out->online_ask ( out->party, *request );
+
+}
+
+bool code::module_seat_ask ( lathe::context* at, const lathe::seat_request* request ) {
+
+	module_output* out = module_output_of ( at );
+
+	return !out || !out->seat_ask || !request || !request->right || out->seat_ask ( out->rewinder, *request );
 
 }
 

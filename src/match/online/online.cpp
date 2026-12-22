@@ -67,7 +67,7 @@ bool match::online_host ( online& of, const os::net_address& at, int64_t now ) {
 
 		own.server = hosted_door ( *of.served );
 
-		if ( online_join ( of, own, now ) )
+		if ( net::server_side_host ( of.served->server, own.asked ) && online_join ( of, own, now ) )
 			return true;
 
 	}
@@ -391,6 +391,9 @@ lathe::network_end match::online_end_of ( net::link_end why ) {
 
 		case net::link_end::WRONG_PASSWORD:
 			return lathe::NETWORK_END_PASSWORD;
+
+		case net::link_end::REMOVED:
+			return lathe::NETWORK_END_REMOVED;
 
 		case net::link_end::WRONG_SERVER:
 			return lathe::NETWORK_END_STRANGER;

@@ -173,6 +173,9 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 	if ( one.guessed )
 		out.add ( "\t\tinfo.guessed = true;\n" );
 
+	if ( !one.needs.empty ( ) )
+		out.add ( "\t\tinfo.needs = \"" ).add ( one.needs ).add ( "\";\n" );
+
 	if ( !one.fields.empty ( ) )
 		out.add ( "\t\tinfo.fields = fields;\n\t\tinfo.field_count = " ).number ( one.fields.count ( ) ).add ( ";\n" );
 
@@ -192,7 +195,7 @@ void code::emit_system ( const model& of, int32_t index, stock::writer& out ) {
 
 	for ( const model_parameter& given : one.parameters ) {
 
-		if ( given.kind == parameter_kind::QUERY || given.kind == parameter_kind::RAYS || given.kind == parameter_kind::RANDOM )
+		if ( given.kind == parameter_kind::QUERY || given.kind == parameter_kind::RAYS || given.kind == parameter_kind::RANDOM || given.kind == parameter_kind::SEATS )
 			for ( const model_term& term : given.terms )
 				( term.write ? writes : reads ).push ( term.type );
 		else if ( given.kind == parameter_kind::RESOURCE_READ || given.kind == parameter_kind::EVENTS )

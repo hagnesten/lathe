@@ -82,8 +82,9 @@ void net::catalog_build ( const world::type_registry& types, net_catalog& out ) 
 		made.sender = catalog_int_field ( record, "sender" );
 		made.target = catalog_int_field ( record, "target" );
 		made.guess = record.guessed && made.target >= 0 ? catalog_int_field ( record, "guess" ) : -1;
+		made.needs = record.needs;
 		out.guessing = out.guessing || made.guess >= 0;
-		facts.add ( made.name ).letter ( ':' ).number ( made.size ).letter ( ':' ).number ( made.flow ).letter ( made.guess >= 0 ? 'g' : made.unreliable ? 'u' : 'r' ).letter ( '|' );
+		facts.add ( made.name ).letter ( ':' ).number ( made.size ).letter ( ':' ).number ( made.flow ).letter ( made.guess >= 0 ? 'g' : made.unreliable ? 'u' : 'r' ).add ( made.needs ).letter ( '|' );
 		out.events_by_world [ i ] = out.events.count ( );
 		out.events.push ( stock::move ( made ) );
 

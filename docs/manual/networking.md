@@ -158,6 +158,31 @@ struct [[lathe::event ( to_clients, unreliable )]] hit_marker {
 
 A `to_server` event emitted on a client arrives on the server the same way it was emitted, read with `lathe::events` by systems in the `tick` phase; an `int32_t sender` field is filled with the slot of the client that sent it, whatever the client wrote there. A `to_clients` event emitted on the server goes to every client, or only to the slot in an `int32_t target` field when that is 0 or more. Events are reliable and ordered unless marked `unreliable`. Entity fields are turned into the other side's entities; text and buffer fields are not carried.
 
+### What a player may do
+
+A request such as changing the map is not for everyone. Name the right it needs:
+
+```cpp
+struct [[lathe::event ( to_server, needs ( change_map ) )]] change_map {
+
+	int32_t sender = -1;
+	int32_t map = 0;
+
+};
+```
+
+The server drops the event unless its sender has that right, whatever the sender's own copy of the game says. A right is any name of up to 64 letters, and a player holds up to 64. A system asks for `lathe::seats` to give, take and check them:
+
+| Call | Does |
+| --- | --- |
+| `seats.allow ( slot, "change_map" )` | gives the player in that slot the right; with `false` as the last argument takes it back. On the server only |
+| `seats.allowed ( slot, "change_map" )` | whether the player has it. A client can ask about its own slot, to show or hide a button |
+| `seats.remove ( slot )` | ends that player's connection, with `NETWORK_END_REMOVED` as the reason. On the server only |
+
+Whoever hosts the game from their own has every right, as does the first player when several play in the editor. A dedicated server started with `--host-password word` gives every right to those who join with that password in place of the game's. Everyone else starts with none. A player who lost the connection and comes back still has theirs. A game that is not networked allows everything.
+
+A removed player can join again; a game that wants to keep them out has to remember them.
+
 ### Hits shown at once
 
 A hit marker that waits for the server comes a round trip late. Mark the event `guessed`, and run the same system on both sides:
@@ -250,7 +275,7 @@ The Settings view's project page has them under Network, `project_set field=... 
 A dedicated server runs a project's game with no window:
 
 ```
-lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--ticks n] [--scene file]
+lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--ticks n] [--scene file]
 ```
 
 It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players, the size of its last snapshot and how much of its time the ticks take; past 100% it cannot keep its tick rate.
@@ -296,6 +321,7 @@ The game that asked goes on running while `network.joining` is set, so a menu st
 | `NETWORK_END_PASSWORD` | has another password |
 | `NETWORK_END_VERSION` | has other types or another version than this one |
 | `NETWORK_END_STRANGER` | was not the server it was expected to be |
+| `NETWORK_END_REMOVED` | removed this player |
 | `NETWORK_END_FAILED` | could not start: a bad address or port, or one in use. The console has the reason |
 
 ### The connection meter

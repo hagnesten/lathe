@@ -1269,7 +1269,8 @@ namespace lathe {
 		NETWORK_END_VERSION = 5,
 		NETWORK_END_STRANGER = 6,
 		NETWORK_END_FAILED = 7,
-		NETWORK_END_PASSWORD = 8
+		NETWORK_END_PASSWORD = 8,
+		NETWORK_END_REMOVED = 9
 
 	};
 
@@ -1408,6 +1409,23 @@ namespace lathe {
 		bool only_here = false;
 		int32_t delay = 0;
 		bool shown = false;
+
+	};
+
+	enum class seat_act : int32_t {
+
+		ALLOWED,
+		ALLOW,
+		FORBID,
+		REMOVE
+
+	};
+
+	struct seat_request {
+
+		seat_act act = seat_act::ALLOWED;
+		int32_t slot = -1;
+		const char* right = "";
 
 	};
 
@@ -1579,6 +1597,7 @@ namespace lathe {
 		net_flow flow = net_flow::NONE;
 		bool unreliable = false;
 		bool guessed = false;
+		const char* needs = nullptr;
 
 	};
 
@@ -1652,6 +1671,7 @@ namespace lathe {
 		void ( *sound_ask ) ( context* at, const sound_request* request ) = nullptr;
 		void ( *random_start ) ( context* at, const entity* one, random_stream* out ) = nullptr;
 		void ( *online_ask ) ( context* at, const online_request* request ) = nullptr;
+		bool ( *seat_ask ) ( context* at, const seat_request* request ) = nullptr;
 
 	};
 
@@ -2394,6 +2414,42 @@ namespace lathe {
 
 			if ( at->calls->online_ask )
 				at->calls->online_ask ( at, &request );
+
+		}
+
+	};
+
+	struct seats {
+
+		context* at = nullptr;
+
+		bool allowed ( int32_t slot, const char* right ) const {
+
+			return ask ( seat_act::ALLOWED, slot, right );
+
+		}
+
+		void allow ( int32_t slot, const char* right, bool on = true ) const {
+
+			ask ( on ? seat_act::ALLOW : seat_act::FORBID, slot, right );
+
+		}
+
+		void remove ( int32_t slot ) const {
+
+			ask ( seat_act::REMOVE, slot, "" );
+
+		}
+
+		bool ask ( seat_act act, int32_t slot, const char* right ) const {
+
+			seat_request made;
+
+			made.act = act;
+			made.slot = slot;
+			made.right = right;
+
+			return !at->calls->seat_ask || at->calls->seat_ask ( at, &made );
 
 		}
 

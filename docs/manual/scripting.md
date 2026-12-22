@@ -56,6 +56,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `sounds.mood ( name, seconds )` | Moves the mix into a mood of the mixer file, or back out with no name; see [sound.md](sound.md#moods) |
 | `sound_request`, `sound_act` | What the `sounds` calls send to the engine through `engine::sound_ask`: the act (`PLAY`, `BUS_GAIN`, `BUS_MUTE`, `EFFECT`, `EFFECT_ENABLE`, `MUSIC`, `MOOD`), a name, a bus, a value, a pitch, a fade in seconds and an effect's setting |
 | `online`, `online_request`, `online_act` | For frame systems: `host ( port, only_here, password )`, `join ( address, password )`, `watch ( address, password )`, `steady ( milliseconds )`, `meter ( shown )` and `leave ( )`; what they send to the engine through `engine::online_ask`; see [networking.md](networking.md#hosting-and-joining-from-the-game) |
+| `seats`, `seat_request`, `seat_act` | For any system but a drawing one: `allow ( slot, right )`, `allowed ( slot, right )` and `remove ( slot )`; what they send to the engine through `engine::seat_ask`; see [networking.md](networking.md#what-a-player-may-do) |
 | `sqrt`, `abs`, `min`, `max`, `clamp`, `sin`, `cos`, `atan2` | Math. `sqrt` is the processor's exact instruction; `sin`, `cos` and `atan2` are the engine's own functions, so a module gets the same bits as the engine on every system |
 | `text`, `buffer < type >` | Handles into the world's store |
 | `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes |

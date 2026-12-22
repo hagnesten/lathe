@@ -9,6 +9,7 @@
 #include "jobs/pool/pool.h"
 #include "net/transport/endpoint/endpoint.h"
 #include "net/sessions/seating/seating.h"
+#include "net/sessions/rights/rights.h"
 #include "net/replication/mirror/mirror.h"
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
@@ -82,6 +83,7 @@ namespace net {
 		int32_t slot = -1;
 		bool watching = false;
 		uint8_t ticket [ SEATING_TICKET_BYTES ] = { };
+		rights_held rights;
 		double step = 0.0;
 		int32_t snapshot_every = 1;
 		input::moment_rules moments;
@@ -149,6 +151,8 @@ namespace net {
 	void client_side_others ( client_side& of, double time );
 
 	bool client_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out );
+
+	bool client_side_seat_ask ( void* given, const lathe::seat_request& one );
 
 	void client_side_ask ( client_side& of, const shot& ruled );
 

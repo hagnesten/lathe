@@ -359,6 +359,7 @@ SOURCES = \
 	src/net/replication/states/states.cpp \
 	src/net/sessions/client_side/client_side.cpp \
 	src/net/sessions/habits/habits.cpp \
+	src/net/sessions/rights/rights.cpp \
 	src/net/sessions/rules/rules.cpp \
 	src/net/sessions/seating/seating.cpp \
 	src/net/sessions/server_side/server_side.cpp \
@@ -1360,6 +1361,7 @@ HEADERS = \
 	src/net/replication/states/states.h \
 	src/net/sessions/client_side/client_side.h \
 	src/net/sessions/habits/habits.h \
+	src/net/sessions/rights/rights.h \
 	src/net/sessions/rules/rules.h \
 	src/net/sessions/seating/seating.h \
 	src/net/sessions/server_side/server_side.h \

@@ -52,6 +52,7 @@ namespace net {
 		int32_t sender = -1;
 		int32_t target = -1;
 		int32_t guess = -1;
+		stock::text needs;
 
 	};
 

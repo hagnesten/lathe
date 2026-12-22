@@ -524,6 +524,7 @@ const char* net::link_end_name ( link_end reason ) {
 		case link_end::DENIED_VERSION: return "the server runs another version";
 		case link_end::WRONG_SERVER: return "the server does not have the expected key";
 		case link_end::WRONG_PASSWORD: return "the password is wrong";
+		case link_end::REMOVED: return "the server removed this player";
 		default: return "still open";
 
 	}

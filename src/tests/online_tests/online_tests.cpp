@@ -26,8 +26,48 @@ int32_t tests::online_entry ( lathe::registry* into ) {
 	seats.run = online_seats;
 	world::schedule_add ( *host->plan, move );
 	world::schedule_add ( *host->plan, seats );
+	online_request_type ( *host->in );
 
 	return 0;
+
+}
+
+int32_t tests::online_request_type ( world::world& in ) {
+
+	int32_t type = world::types_find ( in.types, "test::change_map" );
+	world::type_record made;
+	stock::text why;
+
+	if ( type >= 0 )
+		return type;
+
+	made.name = stock::text ( "test::change_map" );
+	made.role = world::type_role::EVENT;
+	made.size = 4;
+	made.align = 4;
+	made.flow = TYPES_FLOW_TO_SERVER;
+	made.needs = stock::text ( "change map" );
+	made.fields.push ( world::field_make ( "sender", world::field_kind::INT32, 0 ) );
+	world::types_add ( in.types, made, type, why );
+
+	return type;
+
+}
+
+void tests::online_hears ( world::system_context& context ) {
+
+	stock::list < int32_t >& from = *static_cast < stock::list < int32_t >* > ( context.record->given );
+	int32_t count = 0;
+	const uint8_t* requests = world::events_read ( *context.in, online_request_type ( *context.in ), count );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		int32_t sender = -1;
+
+		stock::bytes_copy ( &sender, requests + i * 4, 4 );
+		from.push ( sender );
+
+	}
 
 }
 
@@ -507,6 +547,101 @@ void tests::a_press_online_is_answered_after_the_round_trip ( check& report ) {
 
 }
 
+void tests::requests_need_the_right_the_server_gave ( check& report ) {
+
+	online_bench host;
+	online_bench guest;
+	online_bench* both [ 2 ] = { &host, &guest };
+	stock::list < int32_t > heard;
+	world::system_record hearing;
+	int64_t now = 1000000000ll;
+	const int32_t nobody = 7;
+
+	if ( !host.open ( report ) || !guest.open ( report ) )
+		return;
+
+	host.host ( both, 2, now, nullptr );
+	guest.ask ( lathe::online_act::JOIN, host.door ( ), nullptr );
+	online_steps ( both, 2, now, 200 );
+
+	if ( !report.expect ( host.game.playing && guest.game.playing, "a host and a guest play" ) )
+		return;
+
+	net::server_side& server = host.game.served->server;
+	net::client_side& own = host.game.player->session;
+	net::client_side& other = guest.game.player->session;
+	int32_t type = online_request_type ( *own.in );
+
+	hearing.name = stock::text ( "hear" );
+	hearing.run = online_hears;
+	hearing.given = &heard;
+	world::schedule_add ( host.game.served->play.plan, hearing );
+	report.expect ( net::client_side_seat_ask ( &own, { lathe::seat_act::ALLOWED, own.slot, "change map" } ) && !net::client_side_seat_ask ( &other, { lathe::seat_act::ALLOWED, other.slot, "change map" } ), "the player who hosts has every right and knows it, the guest has none" );
+	world::events_post ( *own.in, type, &nobody, 4 );
+	world::events_post ( *other.in, type, &nobody, 4 );
+	online_steps ( both, 2, now, 50 );
+	report.expect ( heard.count ( ) == 1 && heard [ 0 ] == own.slot && server.events.refused == 1, "both ask for a change of map and only the host's request is heard" );
+	net::client_side_seat_ask ( &other, { lathe::seat_act::ALLOW, other.slot, "change map" } );
+	world::events_post ( *other.in, type, &nobody, 4 );
+	online_steps ( both, 2, now, 50 );
+	report.expect ( heard.count ( ) == 1 && server.events.refused == 2, "a client cannot give itself a right" );
+	net::server_side_seat_ask ( &server, { lathe::seat_act::ALLOW, other.slot, "change map" } );
+	online_steps ( both, 2, now, 50 );
+	report.expect ( net::client_side_seat_ask ( &other, { lathe::seat_act::ALLOWED, other.slot, "change map" } ) && !net::client_side_seat_ask ( &other, { lathe::seat_act::ALLOWED, other.slot, "kick" } ), "the server gives the guest that right and no other, and the guest is told" );
+	world::events_post ( *other.in, type, &nobody, 4 );
+	online_steps ( both, 2, now, 50 );
+	report.expect ( heard.count ( ) == 2 && heard.back ( ) == other.slot, "so its request is heard, under its own slot" );
+	net::server_side_seat_ask ( &server, { lathe::seat_act::FORBID, other.slot, "change map" } );
+	world::events_post ( *other.in, type, &nobody, 4 );
+	online_steps ( both, 2, now, 50 );
+	report.expect ( heard.count ( ) == 2 && server.events.refused == 3, "until the right is taken back" );
+	net::server_side_seat_ask ( &server, { lathe::seat_act::REMOVE, other.slot, "" } );
+	online_steps ( both, 2, now, 50 );
+	report.expect ( !guest.game.player && guest.ended ( ) == lathe::NETWORK_END_REMOVED && net::server_side_clients ( server ) == 1 && host.game.playing, "a player the server removes is told so, and the game goes on" );
+
+}
+
+void tests::the_host_password_opens_every_right ( check& report ) {
+
+	online_bench host;
+	online_bench guest;
+	online_bench* both [ 2 ] = { &host, &guest };
+	int64_t now = 1000000000ll;
+
+	if ( !host.open ( report ) || !guest.open ( report ) )
+		return;
+
+	host.game.game.host_password = stock::text ( "keys" );
+	host.host ( both, 2, now, "door" );
+	guest.ask ( lathe::online_act::JOIN, host.door ( ), "door" );
+	online_steps ( both, 2, now, 200 );
+	report.expect ( guest.game.playing && !guest.game.player->session.rights.every, "the game's password lets a player in without rights" );
+	guest.ask ( lathe::online_act::JOIN, host.door ( ), "keys" );
+	online_steps ( both, 2, now, 200 );
+	report.expect ( guest.game.playing && guest.game.player->session.rights.every, "the host password lets one in with all of them" );
+
+	net::rights_held held;
+	net::rights_held read;
+	stock::pack_writer out;
+
+	report.expect ( net::rights_set ( held, "kick", true ) && !net::rights_set ( held, "kick", true ) && net::rights_set ( held, "change map", true ), "a right is given once" );
+	net::rights_write ( held, out );
+
+	stock::pack_reader whole ( out.bytes.data ( ), out.bytes.count ( ) );
+
+	report.expect ( net::rights_read ( whole, read ) && read.names.count ( ) == 2 && net::rights_has ( read, "change map" ) && !read.every, "rights travel by name" );
+
+	for ( int32_t size = 0; size < out.bytes.count ( ); size++ ) {
+
+		stock::pack_reader cut ( out.bytes.data ( ), size );
+		net::rights_held broken;
+
+		report.expect ( !net::rights_read ( cut, broken ) && broken.names.empty ( ), "a message cut short gives nothing" );
+
+	}
+
+}
+
 void tests::seating_answers_no_damaged_message ( check& report ) {
 
 	const uint8_t wanted [ SHA256_SIZE ] = {
@@ -609,6 +744,8 @@ void tests::online_tests ( suite& into ) {
 	into.add ( "the_meter_names_what_is_wrong", the_meter_names_what_is_wrong );
 	into.add ( "a_press_is_followed_to_the_picture_and_the_answer", a_press_is_followed_to_the_picture_and_the_answer );
 	into.add ( "a_press_online_is_answered_after_the_round_trip", a_press_online_is_answered_after_the_round_trip );
+	into.add ( "requests_need_the_right_the_server_gave", requests_need_the_right_the_server_gave );
+	into.add ( "the_host_password_opens_every_right", the_host_password_opens_every_right );
 	into.add ( "seating_answers_no_damaged_message", seating_answers_no_damaged_message );
 
 }

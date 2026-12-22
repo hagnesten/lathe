@@ -240,7 +240,15 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 	}
 
-	if ( bytes [ 0 ] == MESSAGES_REFUSED && !of.welcomed ) {
+	if ( bytes [ 0 ] == MESSAGES_RIGHTS ) {
+
+		rights_read ( reader, of.rights );
+
+		return;
+
+	}
+
+	if ( bytes [ 0 ] == MESSAGES_REFUSED ) {
 
 		if ( seating_refuse_read ( reader, of.ended ) ) {
 
@@ -775,6 +783,14 @@ bool net::client_side_ray_given ( void* given, world::world& in, world::entity s
 	client_side_view_end ( *of );
 
 	return hit;
+
+}
+
+bool net::client_side_seat_ask ( void* given, const lathe::seat_request& one ) {
+
+	const client_side& of = *static_cast < const client_side* > ( given );
+
+	return one.act == lathe::seat_act::ALLOWED && one.slot == of.slot && rights_has ( of.rights, one.right );
 
 }
 

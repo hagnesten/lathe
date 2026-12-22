@@ -91,6 +91,7 @@ namespace code {
 		void ( *sound_ask ) ( void* listener, const lathe::sound_request& one ) = nullptr;
 		void* party = nullptr;
 		void ( *online_ask ) ( void* party, const lathe::online_request& one ) = nullptr;
+		bool ( *seat_ask ) ( void* rewinder, const lathe::seat_request& one ) = nullptr;
 
 	};
 
@@ -173,6 +174,8 @@ namespace code {
 	void module_sound_ask ( lathe::context* at, const lathe::sound_request* request );
 
 	void module_online_ask ( lathe::context* at, const lathe::online_request* request );
+
+	bool module_seat_ask ( lathe::context* at, const lathe::seat_request* request );
 
 	bool module_ui_add ( lathe::context* at, const lathe::ui_item* item, lathe::ui_result* out );
 

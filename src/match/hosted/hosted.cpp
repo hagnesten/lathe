@@ -25,6 +25,7 @@ bool match::hosted_open ( hosted& of, const match_game& game, const net::sim_set
 
 	net::rules_serve ( game.rules, serving );
 	serving.password = game.password;
+	serving.host_password = game.host_password;
 	serving.simulate = hosted_simulated ( conditions );
 	serving.conditions = conditions;
 	serving.moments = game.time.moments;
@@ -41,6 +42,7 @@ bool match::hosted_open ( hosted& of, const match_game& game, const net::sim_set
 	of.next_at = 0;
 	of.play.host.output.rewinder = &of.server;
 	of.play.host.output.ray_seen = net::server_side_ray_given;
+	of.play.host.output.seat_ask = net::server_side_seat_ask;
 
 	return true;
 
@@ -101,6 +103,7 @@ void match::hosted_close ( hosted& of, int64_t now ) {
 	net::server_side_close ( of.server, now );
 	of.play.host.output.rewinder = nullptr;
 	of.play.host.output.ray_seen = nullptr;
+	of.play.host.output.seat_ask = nullptr;
 	play::play_stop ( of.play );
 
 }

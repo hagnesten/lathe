@@ -92,7 +92,7 @@ void net::remote_write ( const remote_out& one, stock::pack_writer& out ) {
 
 }
 
-bool net::remote_read ( stock::pack_reader& in, world::world& into, remote_box& box, int32_t sender ) {
+bool net::remote_read ( stock::pack_reader& in, world::world& into, remote_box& box, int32_t sender, const rights_held* holds ) {
 
 	if ( in.u8 ( ) != MESSAGES_EVENT )
 		return false;
@@ -109,6 +109,14 @@ bool net::remote_read ( stock::pack_reader& in, world::world& into, remote_box& 
 
 	if ( in.failed || kind.flow == box.flow || size != static_cast < uint64_t > ( kind.size ) || !record )
 		return false;
+
+	if ( !kind.needs.empty ( ) && ( !holds || !rights_has ( *holds, kind.needs.get ( ) ) ) ) {
+
+		box.refused++;
+
+		return false;
+
+	}
 
 	stock::list < uint8_t > bytes;
 

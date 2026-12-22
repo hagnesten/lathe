@@ -64,6 +64,7 @@ namespace code {
 		DRAW,
 		SOUNDS,
 		ONLINE,
+		SEATS,
 		RAYS,
 		RANDOM,
 		UI
@@ -94,6 +95,7 @@ namespace code {
 		uint8_t flow = 0;
 		bool unreliable = false;
 		bool guessed = false;
+		stock::text needs;
 		stock::list < model_field > fields;
 
 	};

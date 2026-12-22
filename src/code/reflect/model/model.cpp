@@ -139,13 +139,18 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 						made.unreliable = true;
 					else if ( argument.name == "guessed" && event )
 						made.guessed = true;
+					else if ( argument.name == "needs" && event && argument.values.count ( ) == 1 )
+						made.needs = argument.values [ 0 ];
 					else
-						fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), event ? " takes only frame, to_server, to_clients, unreliable or guessed" : made.role == model_role::COMPONENT ? " takes only frame or interpolated, or replicated" : " takes only frame or interpolated" );
+						fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), event ? " takes only frame, to_server, to_clients, unreliable, guessed or needs with the name of a right" : made.role == model_role::COMPONENT ? " takes only frame or interpolated, or replicated" : " takes only frame or interpolated" );
 
 				}
 
 				if ( made.unreliable && made.flow == 0 )
 					fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), " is unreliable only when it goes to_server or to_clients" );
+
+				if ( !made.needs.empty ( ) && made.flow != 1 )
+					fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), " needs a right only when it goes to_server" );
 
 				if ( made.guessed && ( made.flow != 2 || made.unreliable ) )
 					fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), " is guessed only when it goes to_clients and is reliable" );
@@ -493,6 +498,14 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					if ( made.when != model_phase::FRAME )
 						fail ( one.file, one.line, one.column, made.name.get ( ), " is not in the frame phase, the only one that can host, join or leave a game", nullptr );
+
+				} else if ( kind.name == "lathe::seats" ) {
+
+					given.kind = parameter_kind::SEATS;
+					given.terms.push ( model_term { model_find_type ( out, stock::text ( "lathe::network" ), one.space ), true } );
+
+					if ( made.when == model_phase::DRAW )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " draws and cannot change what a player may do", nullptr );
 
 				} else if ( kind.name == "lathe::rays" ) {
 

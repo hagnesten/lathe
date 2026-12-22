@@ -34,7 +34,7 @@ bool net::seating_read ( stock::pack_reader& in, join_message& out ) {
 void net::seating_refuse_write ( link_end why, stock::pack_writer& out ) {
 
 	out.u8 ( MESSAGES_REFUSED );
-	out.flag ( why == link_end::WRONG_PASSWORD );
+	out.u8 ( static_cast < uint8_t > ( why ) );
 	out.finish ( );
 
 }
@@ -44,9 +44,14 @@ bool net::seating_refuse_read ( stock::pack_reader& in, link_end& out ) {
 	if ( in.u8 ( ) != MESSAGES_REFUSED )
 		return false;
 
-	out = in.flag ( ) ? link_end::WRONG_PASSWORD : link_end::DENIED_FULL;
+	link_end why = static_cast < link_end > ( in.u8 ( ) );
 
-	return !in.failed;
+	if ( in.failed || ( why != link_end::WRONG_PASSWORD && why != link_end::DENIED_FULL && why != link_end::REMOVED ) )
+		return false;
+
+	out = why;
+
+	return true;
 
 }
 

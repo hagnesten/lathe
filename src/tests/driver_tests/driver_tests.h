@@ -16,6 +16,7 @@ namespace tests {
 		int32_t pops = 0;
 		int32_t sounds = 0;
 		lathe::online_request asked;
+		stock::text right;
 		float last_size = 0.0f;
 		float pitch = 0.0f;
 		stock::text words;
@@ -34,6 +35,8 @@ namespace tests {
 	void driver_record_pop ( void* given );
 
 	void driver_record_online ( void* given, const lathe::online_request& one );
+
+	bool driver_record_seat ( void* given, const lathe::seat_request& one );
 
 	void driver_record_sound ( void* given, const char* name, float volume, float pitch );
 

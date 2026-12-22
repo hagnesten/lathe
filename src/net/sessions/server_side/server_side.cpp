@@ -150,9 +150,14 @@ void net::server_side_listen ( server_side& of, int64_t now ) {
 	of.link.events.clear ( );
 	server_side_doors ( of, now );
 
-	for ( int32_t slot = 0; slot < of.seats.count ( ); slot++ )
-		if ( of.seats [ slot ].state == seat_state::AWAY && now >= of.seats [ slot ].until )
-			server_side_empty ( of, slot );
+	for ( int32_t slot = 0; slot < of.seats.count ( ); slot++ ) {
+
+		const seat& one = of.seats [ slot ];
+
+		if ( one.removed || ( one.state == seat_state::AWAY && now >= one.until ) )
+			server_side_remove ( of, slot, now );
+
+	}
 
 }
 
@@ -211,11 +216,17 @@ void net::server_side_ask ( server_side& of, int32_t at, const stock::list < uin
 	}
 
 	uint8_t proof [ SHA256_SIZE ] = { };
+	uint8_t host_proof [ SHA256_SIZE ] = { };
+	const handshake_script& said = endpoint_link ( of.link, at )->script;
 
+	seating_proof ( of.settings.password, said, proof );
+	seating_proof ( of.settings.host_password, said, host_proof );
 	one.state = door_state::REFUSED;
-	seating_proof ( of.settings.password, endpoint_link ( of.link, at )->script, proof );
 
-	if ( !of.settings.password.empty ( ) && !stock::sealing_same ( proof, given.proof, SHA256_SIZE ) ) {
+	bool ticketed = of.host_expected && given.returning && stock::sealing_same ( of.host_ticket, given.ticket, SEATING_TICKET_BYTES );
+	bool host = ticketed || ( !of.settings.host_password.empty ( ) && stock::sealing_same ( host_proof, given.proof, SHA256_SIZE ) );
+
+	if ( !host && !of.settings.password.empty ( ) && !stock::sealing_same ( proof, given.proof, SHA256_SIZE ) ) {
 
 		one.why = link_end::WRONG_PASSWORD;
 		one.due = now + SEATING_PASSWORD_WAIT;
@@ -228,7 +239,7 @@ void net::server_side_ask ( server_side& of, int32_t at, const stock::list < uin
 
 	if ( slot >= 0 ) {
 
-		server_side_sit ( of, slot, at, now );
+		server_side_sit ( of, slot, at, host, now );
 
 		return;
 
@@ -253,10 +264,13 @@ int32_t net::server_side_seat ( const server_side& of, const join_message& given
 
 }
 
-void net::server_side_sit ( server_side& of, int32_t slot, int32_t at, int64_t now ) {
+void net::server_side_sit ( server_side& of, int32_t slot, int32_t at, bool host, int64_t now ) {
 
 	seat& one = of.seats [ slot ];
 	seat_state before = one.state;
+	rights_held rights = before == seat_state::FREE ? rights_held ( ) : one.rights;
+
+	rights.every = rights.every || host;
 
 	if ( before == seat_state::TAKEN ) {
 
@@ -268,6 +282,7 @@ void net::server_side_sit ( server_side& of, int32_t slot, int32_t at, int64_t n
 	one = seat ( );
 	one.state = seat_state::TAKEN;
 	one.link = at;
+	one.rights = rights;
 	one.ticketed = endpoint_draw ( of.link, one.ticket, SEATING_TICKET_BYTES );
 	inputs_start ( one.inputs );
 	of.doors [ at ] = { door_state::SEATED, slot };
@@ -278,6 +293,61 @@ void net::server_side_sit ( server_side& of, int32_t slot, int32_t at, int64_t n
 		ticking_tell ( *of.in, of.in->types.net_away, slot, false );
 	else if ( before == seat_state::FREE && !server_side_watching ( of, slot ) )
 		ticking_tell ( *of.in, of.in->types.net_peer, slot, true );
+
+}
+
+bool net::server_side_host ( server_side& of, join_message& out ) {
+
+	of.host_expected = endpoint_draw ( of.link, of.host_ticket, SEATING_TICKET_BYTES );
+	out.returning = of.host_expected;
+	stock::bytes_copy ( out.ticket, of.host_ticket, SEATING_TICKET_BYTES );
+
+	return of.host_expected;
+
+}
+
+bool net::server_side_seat_ask ( void* given, const lathe::seat_request& one ) {
+
+	server_side& of = *static_cast < server_side* > ( given );
+
+	if ( one.slot < 0 || one.slot >= of.seats.count ( ) || of.seats [ one.slot ].state == seat_state::FREE )
+		return false;
+
+	seat& who = of.seats [ one.slot ];
+
+	switch ( one.act ) {
+
+		case lathe::seat_act::ALLOWED:
+			return rights_has ( who.rights, one.right );
+
+		case lathe::seat_act::ALLOW:
+		case lathe::seat_act::FORBID:
+
+			if ( rights_set ( who.rights, one.right, one.act == lathe::seat_act::ALLOW ) )
+				who.rights_told = false;
+
+			break;
+
+		case lathe::seat_act::REMOVE:
+
+			who.removed = true;
+
+			break;
+
+	}
+
+	return true;
+
+}
+
+void net::server_side_remove ( server_side& of, int32_t slot, int64_t now ) {
+
+	int32_t at = of.seats [ slot ].link;
+
+	if ( at != ENDPOINT_NONE )
+		of.doors [ at ] = { door_state::REFUSED, -1, now, link_end::REMOVED };
+
+	server_side_empty ( of, slot );
 
 }
 
@@ -352,7 +422,7 @@ void net::server_side_message ( server_side& of, int32_t slot, const stock::list
 	}
 
 	if ( bytes [ 0 ] == MESSAGES_EVENT )
-		remote_read ( reader, *of.in, of.events, slot );
+		remote_read ( reader, *of.in, of.events, slot, &one.rights );
 
 }
 
@@ -493,6 +563,17 @@ void net::server_side_replicate ( server_side& of, int64_t now ) {
 		of.snapshots++;
 		of.snapshot_bytes += of.scratch.bytes.count ( );
 		of.last_snapshot = of.scratch.bytes.count ( );
+
+	}
+
+	for ( seat& one : of.seats ) {
+
+		if ( one.state != seat_state::TAKEN || one.rights_told )
+			continue;
+
+		of.scratch.clear ( );
+		rights_write ( one.rights, of.scratch );
+		one.rights_told = endpoint_send ( of.link, one.link, channel::RELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
 
 	}
 

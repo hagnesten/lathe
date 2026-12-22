@@ -29,6 +29,10 @@ namespace tests {
 
 	int32_t online_entry ( lathe::registry* into );
 
+	void online_hears ( world::system_context& context );
+
+	int32_t online_request_type ( world::world& in );
+
 	void online_seats ( world::system_context& context );
 
 	void online_steps ( online_bench* const* benches, int32_t count, int64_t& now, int32_t frames );
@@ -50,6 +54,10 @@ namespace tests {
 	void a_press_is_followed_to_the_picture_and_the_answer ( check& report );
 
 	void a_press_online_is_answered_after_the_round_trip ( check& report );
+
+	void requests_need_the_right_the_server_gave ( check& report );
+
+	void the_host_password_opens_every_right ( check& report );
 
 	void seating_answers_no_damaged_message ( check& report );
 
