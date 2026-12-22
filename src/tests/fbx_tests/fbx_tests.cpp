@@ -493,6 +493,64 @@ void tests::fbx_bend_tree ( fbx_out& tree, int32_t damage ) {
 
 }
 
+void tests::fbx_shapes_tree ( fbx_out& tree, bool broken ) {
+
+	const double points [ 12 ] = { 0.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 100.0, 0.0, 100.0, 100.0, 0.0 };
+	const int64_t corners [ 4 ] = { 0, 1, 3, -3 };
+	const double facing [ 3 ] = { 0.0, 0.0, 1.0 };
+	const int64_t moved [ 3 ] [ 2 ] = { { 1, broken ? 4 : 3 }, { 2, 2 }, { 2, 3 } };
+	const double places [ 3 ] [ 6 ] = { { 0.0, 0.0, 10.0, 0.0, 0.0, 20.0 }, { 0.0, 50.0, 0.0, 0.0, 50.0, 0.0 }, { 0.0, 0.0, 80.0, 0.0, 0.0, 80.0 } };
+	const double turned [ 6 ] = { 1.0, 0.0, 0.0, 1.0, 0.0, -1.0 };
+	const double still [ 6 ] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+	const double full_one [ 1 ] = { 100.0 };
+	const double full_two [ 2 ] = { 40.0, 100.0 };
+	const char* names [ 3 ] = { "Smile", "OpenHalf", "Open" };
+	const int64_t times [ 2 ] = { 0, FBX_TESTS_SECOND };
+	const double opened [ 2 ] = { 0.0, 100.0 };
+
+	fbx_out_start ( tree, 7400 );
+	fbx_out_settings ( tree, 2, 1, 1, -1, 0, 1, 1.0 );
+
+	int32_t mesh = fbx_mesh_add ( tree, 700, "FaceShape", points, 4, corners, 4 );
+
+	fbx_layer_add ( tree, mesh, "LayerElementNormal", 0, "AllSame", "Direct", "Normals", facing, 3, nullptr, nullptr, 0 );
+	fbx_model_add ( tree, 701, "Face", "Mesh", 0 );
+	fbx_out_link ( tree, 700, 701, nullptr );
+	fbx_out_object ( tree, "Deformer", 702, "", "Deformer", "BlendShape" );
+	fbx_out_link ( tree, 702, 700, nullptr );
+
+	for ( int32_t c = 0; c < 2; c++ ) {
+
+		int32_t channel = fbx_out_object ( tree, "Deformer", 710 + c, c == 0 ? "Smile" : "Open", "SubDeformer", "BlendShapeChannel" );
+
+		fbx_out_number ( tree, fbx_out_properties ( tree, channel ), "DeformPercent", c == 0 ? 25.0 : 0.0 );
+		fbx_out_leaf_reals ( tree, channel, "FullWeights", c == 0 ? full_one : full_two, c == 0 ? 1 : 2 );
+		fbx_out_link ( tree, 710 + c, 702, nullptr );
+
+	}
+
+	for ( int32_t s = 0; s < 3; s++ ) {
+
+		int32_t count = s == 1 ? 1 : 2;
+		int32_t shape = fbx_out_object ( tree, "Geometry", 720 + s, names [ s ], "Geometry", "Shape" );
+
+		fbx_out_leaf_wholes ( tree, shape, "Indexes", moved [ s ], count, 'i' );
+		fbx_out_leaf_reals ( tree, shape, "Vertices", places [ s ], count * 3 );
+		fbx_out_leaf_reals ( tree, shape, "Normals", s == 0 ? turned : still, count * 3 );
+		fbx_out_link ( tree, 720 + s, s == 0 ? 710 : 711, nullptr );
+
+	}
+
+	fbx_out_object ( tree, "AnimationStack", 730, "Talk", "AnimStack", "" );
+	fbx_out_object ( tree, "AnimationLayer", 731, "BaseLayer", "AnimLayer", "" );
+	fbx_out_link ( tree, 731, 730, nullptr );
+	fbx_out_number ( tree, fbx_out_properties ( tree, fbx_out_object ( tree, "AnimationCurveNode", 732, "DeformPercent", "AnimCurveNode", "" ) ), "d|DeformPercent", 0.0 );
+	fbx_out_link ( tree, 732, 731, nullptr );
+	fbx_out_link ( tree, 732, 711, "DeformPercent" );
+	fbx_curve_add ( tree, 733, 732, "d|DeformPercent", times, opened, 2, 4 );
+
+}
+
 void tests::fbx_textures_tree ( fbx_out& tree, const stock::list < uint8_t >& png ) {
 
 	const double points [ 27 ] = { 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 0.0, 3.0, 0.0, 0.0, 2.0, 1.0, 0.0, 4.0, 0.0, 0.0, 5.0, 0.0, 0.0, 4.0, 1.0, 0.0 };
@@ -806,6 +864,47 @@ void tests::fbx_bends_a_skin_with_its_clips ( check& report ) {
 
 }
 
+void tests::fbx_reads_blend_shapes_and_their_clips ( check& report ) {
+
+	fbx_out tree;
+	models::model shape;
+	stock::list < float > weights;
+	stock::text why;
+
+	fbx_shapes_tree ( tree, false );
+
+	if ( !report.expect ( fbx_tree_read ( tree, 7400, false, stock::text ( ), shape, why ), why.empty ( ) ? "a mesh with blend shapes is read" : why.get ( ) ) )
+		return;
+
+	const models::model_node& face = shape.nodes [ 0 ];
+
+	report.expect ( face.morph_names.count ( ) == 3 && face.morph_names [ 0 ] == "Smile" && face.morph_names [ 1 ] == "Open 40" && face.morph_names [ 2 ] == "Open" && face.weights [ 0 ] == 0.25f && face.weights [ 2 ] == 0.0f, "each channel is a morph target with its name and weight, a shape on the way to full one of its own" );
+
+	if ( !report.expect ( shape.morphs.count ( ) == 3 && shape.vertices.count ( ) == 4, "and each shape moves its points" ) )
+		return;
+
+	const models::model_morph& smile = shape.morphs [ 0 ];
+	int32_t right = fbx_vertex_at ( shape, 1.0f, 0.0f, -1.0f, 0 ) - smile.first_vertex;
+	int32_t near = fbx_vertex_at ( shape, 1.0f, 0.0f, 0.0f, 0 ) - smile.first_vertex;
+
+	report.expect ( right >= 0 && right < smile.count && near >= 0 && near < smile.count && fbx_near ( smile.positions.data ( ) + right * 3, 0.0f, 0.2f, 0.0f ) && fbx_near ( smile.positions.data ( ) + near * 3, 0.0f, 0.1f, 0.0f ), "in meters with Y up, as far as the file says" );
+	report.expect ( smile.normals.count ( ) == smile.count * 3 && fbx_near ( smile.normals.data ( ) + right * 3, 1.0f, -1.0f, 0.0f ) && shape.morphs [ 1 ].normals.empty ( ), "their normals turn with them, and are left alone when the file moves none" );
+
+	if ( !report.expect ( shape.clips.count ( ) == 1 && shape.clips [ 0 ].name == "Talk" && shape.clips [ 0 ].length == 1.0f && shape.clips [ 0 ].channels.count ( ) == 1, "the clip moves the weights" ) )
+		return;
+
+	models::model_weights ( shape.nodes, &shape.clips [ 0 ], 0.2f, weights );
+	report.expect ( stock::abs ( weights [ 0 ] - 0.25f ) < 0.001f && stock::abs ( weights [ 1 ] - 0.5f ) < 0.001f && weights [ 2 ] == 0.0f, "halfway to the first shape it alone counts half" );
+	models::model_weights ( shape.nodes, &shape.clips [ 0 ], 0.7f, weights );
+	report.expect ( stock::abs ( weights [ 1 ] - 0.5f ) < 0.001f && stock::abs ( weights [ 2 ] - 0.5f ) < 0.001f, "and halfway between the two each counts half" );
+
+	fbx_out broken;
+
+	fbx_shapes_tree ( broken, true );
+	report.expect ( !fbx_tree_read ( broken, 7400, false, stock::text ( ), shape, why ) && why == "in the blend shape Smile, point 4 of 4 moves", "a shape that moves a point the mesh lacks is refused by name" );
+
+}
+
 void tests::fbx_finds_embedded_and_outside_textures ( check& report ) {
 
 	stock::text root;
@@ -971,6 +1070,7 @@ void tests::fbx_survives_mutated_files ( check& report ) {
 	fbx_out bend;
 	fbx_out cube;
 	fbx_out plate;
+	fbx_out face;
 	stock::random_state dice = stock::random_seeded ( 0xF8C0FFEEull );
 	int32_t read = 0;
 	int32_t refused = 0;
@@ -989,6 +1089,9 @@ void tests::fbx_survives_mutated_files ( check& report ) {
 	fbx_out_ascii ( bend, 7400, bases [ 2 ] );
 	fbx_out_binary ( cube, 7700, bases [ 3 ] );
 	fbx_out_ascii ( plate, 7400, bases [ 4 ] );
+	fbx_shapes_tree ( face, false );
+	fbx_out_binary ( face, 7400, bases [ 5 ] );
+	fbx_out_ascii ( face, 7400, bases [ 6 ] );
 
 	for ( const stock::list < uint8_t >& base : bases ) {
 
@@ -1043,7 +1146,7 @@ void tests::fbx_survives_mutated_files ( check& report ) {
 
 	}
 
-	report.expect ( read + refused == FBX_TESTS_BASES * FBX_TESTS_MUTATIONS && valid, "a thousand damaged files are each either read to a valid model or refused with a reason, never a crash" );
+	report.expect ( read + refused == FBX_TESTS_BASES * FBX_TESTS_MUTATIONS && valid, "damaged files are each either read to a valid model or refused with a reason, never a crash" );
 	report.expect ( refused > 0, "damage is noticed" );
 
 }
@@ -1077,6 +1180,7 @@ void tests::fbx_tests ( suite& into ) {
 	into.add ( "fbx_turns_axes_and_units_into_meters_y_up", fbx_turns_axes_and_units_into_meters_y_up );
 	into.add ( "fbx_places_a_node_tree", fbx_places_a_node_tree );
 	into.add ( "fbx_bends_a_skin_with_its_clips", fbx_bends_a_skin_with_its_clips );
+	into.add ( "fbx_reads_blend_shapes_and_their_clips", fbx_reads_blend_shapes_and_their_clips );
 	into.add ( "fbx_finds_embedded_and_outside_textures", fbx_finds_embedded_and_outside_textures );
 	into.add ( "fbx_refuses_damaged_files", fbx_refuses_damaged_files );
 	into.add ( "fbx_survives_mutated_files", fbx_survives_mutated_files );

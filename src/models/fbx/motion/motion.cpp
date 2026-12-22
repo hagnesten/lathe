@@ -1,4 +1,5 @@
 #include "models/fbx/motion/motion.h"
+#include "models/fbx/morphs/morphs.h"
 #include "models/fbx/nodes/nodes.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/quaternions/quaternions.h"
@@ -12,6 +13,17 @@ bool models::fbx_clips ( fbx_file& file, model& out, stock::text& why ) {
 			return false;
 
 	return true;
+
+}
+
+void models::fbx_range_add ( const fbx_document& from, const fbx_curve& curve, fbx_range& range ) {
+
+	int64_t early = fbx_whole_at ( from, curve.times, 0 );
+	int64_t late = fbx_whole_at ( from, curve.times, curve.keys - 1 );
+
+	range.first = range.keyed ? stock::min ( range.first, early ) : early;
+	range.last = range.keyed ? stock::max ( range.last, late ) : late;
+	range.keyed = true;
 
 }
 
@@ -70,9 +82,8 @@ bool models::fbx_clip ( fbx_file& file, int32_t stack, model& out, stock::text& 
 	int32_t layer = fbx_down ( file, stack, fbx_class::LAYER );
 	stock::list < fbx_track > tracks;
 	stock::list < int32_t > track_of;
-	int64_t first_key = 0;
-	int64_t last_key = 0;
-	bool keyed = false;
+	stock::list < fbx_morph_track > shaped;
+	fbx_range range;
 	model_clip clip;
 
 	clip.name = fbx_object_name ( file, stack );
@@ -85,6 +96,9 @@ bool models::fbx_clip ( fbx_file& file, int32_t stack, model& out, stock::text& 
 
 		if ( file.objects [ holder ].kind != fbx_class::CURVE_NODE )
 			continue;
+
+		if ( !fbx_morph_track_find ( file, holder, shaped, range, why ) )
+			return false;
 
 		int32_t found = fbx_track_find ( file, holder, tracks, track_of, offset );
 
@@ -116,15 +130,8 @@ bool models::fbx_clip ( fbx_file& file, int32_t stack, model& out, stock::text& 
 
 			track.moving [ offset + k ] = loaded.keys > 0;
 
-			if ( loaded.keys == 0 )
-				continue;
-
-			int64_t early = fbx_whole_at ( from, loaded.times, 0 );
-			int64_t late = fbx_whole_at ( from, loaded.times, loaded.keys - 1 );
-
-			first_key = keyed ? stock::min ( first_key, early ) : early;
-			last_key = keyed ? stock::max ( last_key, late ) : late;
-			keyed = true;
+			if ( loaded.keys > 0 )
+				fbx_range_add ( from, loaded, range );
 
 		}
 
@@ -140,10 +147,10 @@ bool models::fbx_clip ( fbx_file& file, int32_t stack, model& out, stock::text& 
 
 	}
 
-	if ( stop <= start && keyed ) {
+	if ( stop <= start && range.keyed ) {
 
-		start = first_key;
-		stop = last_key;
+		start = range.first;
+		stop = range.last;
 
 	}
 
@@ -160,6 +167,10 @@ bool models::fbx_clip ( fbx_file& file, int32_t stack, model& out, stock::text& 
 		fbx_track_bake ( file, track, times, start, clip );
 
 	}
+
+	for ( int32_t node = 0; !shaped.empty ( ) && node < out.nodes.count ( ); node++ )
+		if ( !out.nodes [ node ].weights.empty ( ) )
+			fbx_morph_bake ( file, shaped, node, out.nodes [ node ].weights.count ( ), start, stop, clip );
 
 	out.clips.push ( stock::move ( clip ) );
 

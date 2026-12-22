@@ -480,6 +480,7 @@
     <ClCompile Include="src\models\fbx\document\document.cpp" />
     <ClCompile Include="src\models\fbx\geometry\geometry.cpp" />
     <ClCompile Include="src\models\fbx\materials\materials.cpp" />
+    <ClCompile Include="src\models\fbx\morphs\morphs.cpp" />
     <ClCompile Include="src\models\fbx\motion\motion.cpp" />
     <ClCompile Include="src\models\fbx\nodes\nodes.cpp" />
     <ClCompile Include="src\models\fbx\objects\objects.cpp" />
@@ -2094,6 +2095,7 @@
     <ClInclude Include="src\models\fbx\document\document.h" />
     <ClInclude Include="src\models\fbx\geometry\geometry.h" />
     <ClInclude Include="src\models\fbx\materials\materials.h" />
+    <ClInclude Include="src\models\fbx\morphs\morphs.h" />
     <ClInclude Include="src\models\fbx\motion\motion.h" />
     <ClInclude Include="src\models\fbx\nodes\nodes.h" />
     <ClInclude Include="src\models\fbx\objects\objects.h" />

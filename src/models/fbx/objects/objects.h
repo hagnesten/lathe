@@ -25,7 +25,10 @@ namespace models {
 		STACK,
 		LAYER,
 		CURVE_NODE,
-		CURVE
+		CURVE,
+		BLEND,
+		CHANNEL,
+		SHAPE
 
 	};
 
@@ -72,6 +75,16 @@ namespace models {
 
 	};
 
+	struct fbx_morph_channel {
+
+		int32_t object = -1;
+		int32_t node = -1;
+		int32_t first = 0;
+		double rest = 0.0;
+		stock::list < double > stops;
+
+	};
+
 	struct fbx_file {
 
 		fbx_document document;
@@ -81,6 +94,7 @@ namespace models {
 		stock::list < int32_t > models;
 		stock::list < fbx_placing > placings;
 		stock::list < stock::matrix4 > worlds;
+		stock::list < fbx_morph_channel > morphs;
 		stock::matrix4 turn;
 		stock::matrix4 turn_back;
 		double frames = FBX_FRAMES_DEFAULT;

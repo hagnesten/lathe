@@ -1,5 +1,6 @@
 #include "models/fbx/geometry/geometry.h"
 #include "models/fbx/materials/materials.h"
+#include "models/fbx/morphs/morphs.h"
 #include "models/fbx/nodes/nodes.h"
 #include "models/fbx/skins/skins.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -135,7 +136,7 @@ bool models::fbx_mesh ( fbx_file& file, int32_t geometry, int32_t model_object, 
 	if ( skinned )
 		fbx_binds ( out, run.base, run.point_of, skinning );
 
-	return true;
+	return fbx_morphs ( file, geometry, node, run, placed, skinned, out, why );
 
 }
 

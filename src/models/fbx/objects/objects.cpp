@@ -50,7 +50,7 @@ models::fbx_class models::fbx_class_of ( const fbx_document& from, int32_t eleme
 		return fbx_class::MODEL;
 
 	if ( fbx_is ( from, element, "Geometry" ) )
-		return fbx_value_is ( from, kind, "Mesh" ) ? fbx_class::GEOMETRY : fbx_class::OTHER;
+		return fbx_value_is ( from, kind, "Mesh" ) ? fbx_class::GEOMETRY : fbx_value_is ( from, kind, "Shape" ) ? fbx_class::SHAPE : fbx_class::OTHER;
 
 	if ( fbx_is ( from, element, "Material" ) )
 		return fbx_class::MATERIAL;
@@ -62,7 +62,7 @@ models::fbx_class models::fbx_class_of ( const fbx_document& from, int32_t eleme
 		return fbx_class::VIDEO;
 
 	if ( fbx_is ( from, element, "Deformer" ) )
-		return fbx_value_is ( from, kind, "Skin" ) ? fbx_class::SKIN : fbx_value_is ( from, kind, "Cluster" ) ? fbx_class::CLUSTER : fbx_class::OTHER;
+		return fbx_value_is ( from, kind, "Skin" ) ? fbx_class::SKIN : fbx_value_is ( from, kind, "Cluster" ) ? fbx_class::CLUSTER : fbx_value_is ( from, kind, "BlendShape" ) ? fbx_class::BLEND : fbx_value_is ( from, kind, "BlendShapeChannel" ) ? fbx_class::CHANNEL : fbx_class::OTHER;
 
 	if ( fbx_is ( from, element, "AnimationStack" ) )
 		return fbx_class::STACK;

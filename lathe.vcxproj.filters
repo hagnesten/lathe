@@ -1564,6 +1564,9 @@
     <Filter Include="src\models\fbx\materials">
       <UniqueIdentifier>{DCC2B0B5-BC68-18AB-2AAE-F9CA67744633}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\fbx\morphs">
+      <UniqueIdentifier>{62606F50-F92F-2B3D-12D2-D18D86CD0479}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\fbx\motion">
       <UniqueIdentifier>{A2D89118-FDDA-0CE9-0B75-0A3176E4447C}</UniqueIdentifier>
     </Filter>
@@ -6789,6 +6792,9 @@
     <ClCompile Include="src\models\fbx\materials\materials.cpp">
       <Filter>src\models\fbx\materials</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\fbx\morphs\morphs.cpp">
+      <Filter>src\models\fbx\morphs</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\motion\motion.cpp">
       <Filter>src\models\fbx\motion</Filter>
     </ClCompile>
@@ -11626,6 +11632,9 @@
     </ClInclude>
     <ClInclude Include="src\models\fbx\materials\materials.h">
       <Filter>src\models\fbx\materials</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\morphs\morphs.h">
+      <Filter>src\models\fbx\morphs</Filter>
     </ClInclude>
     <ClInclude Include="src\models\fbx\motion\motion.h">
       <Filter>src\models\fbx\motion</Filter>

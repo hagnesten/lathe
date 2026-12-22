@@ -39,6 +39,16 @@ namespace models {
 
 	};
 
+	struct fbx_range {
+
+		int64_t first = 0;
+		int64_t last = 0;
+		bool keyed = false;
+
+	};
+
+	void fbx_range_add ( const fbx_document& from, const fbx_curve& curve, fbx_range& range );
+
 	bool fbx_clips ( fbx_file& file, model& out, stock::text& why );
 
 	bool fbx_clip ( fbx_file& file, int32_t stack, model& out, stock::text& why );

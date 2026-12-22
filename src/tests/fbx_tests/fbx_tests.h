@@ -8,7 +8,7 @@
 
 #define FBX_TESTS_SECOND 46186158000ll
 #define FBX_TESTS_MUTATIONS 200
-#define FBX_TESTS_BASES 5
+#define FBX_TESTS_BASES 7
 
 namespace tests {
 
@@ -44,6 +44,8 @@ namespace tests {
 
 	void fbx_bend_tree ( fbx_out& tree, int32_t damage );
 
+	void fbx_shapes_tree ( fbx_out& tree, bool broken );
+
 	void fbx_textures_tree ( fbx_out& tree, const stock::list < uint8_t >& png );
 
 	void fbx_pose_vertex ( const models::model& made, int32_t clip, float time, int32_t vertex, float* out );
@@ -59,6 +61,8 @@ namespace tests {
 	void fbx_places_a_node_tree ( check& report );
 
 	void fbx_bends_a_skin_with_its_clips ( check& report );
+
+	void fbx_reads_blend_shapes_and_their_clips ( check& report );
 
 	void fbx_finds_embedded_and_outside_textures ( check& report );
 

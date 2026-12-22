@@ -486,6 +486,7 @@ SOURCES = \
 	src/models/fbx/document/document.cpp \
 	src/models/fbx/geometry/geometry.cpp \
 	src/models/fbx/materials/materials.cpp \
+	src/models/fbx/morphs/morphs.cpp \
 	src/models/fbx/motion/motion.cpp \
 	src/models/fbx/nodes/nodes.cpp \
 	src/models/fbx/objects/objects.cpp \
@@ -2126,6 +2127,7 @@ HEADERS = \
 	src/models/fbx/document/document.h \
 	src/models/fbx/geometry/geometry.h \
 	src/models/fbx/materials/materials.h \
+	src/models/fbx/morphs/morphs.h \
 	src/models/fbx/motion/motion.h \
 	src/models/fbx/nodes/nodes.h \
 	src/models/fbx/objects/objects.h \
