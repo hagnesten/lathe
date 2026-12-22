@@ -1,4 +1,5 @@
 #include "workshop/journal/journal.h"
+#include "world/records/records.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "stock/memory/bytes/bytes.h"
@@ -189,6 +190,44 @@ bool workshop::journal_set ( document& doc, uint64_t id, const char* path, const
 	stock::writer title;
 
 	title.add ( "Set " ).add ( whole );
+
+	return journal_record ( doc, id, type, before, title.get ( ) );
+
+}
+
+bool workshop::journal_fill ( document& doc, uint64_t id, const char* type_name, const char* json ) {
+
+	world::world& in = *doc.in;
+	world::entity one = journal_entity ( doc, id );
+	int32_t type = journal_type ( doc, type_name );
+	stock::json_document given;
+	stock::text why;
+
+	if ( !one.valid ( ) || type == TYPES_NONE )
+		return journal_fail ( doc, "the entity or the type is not known" );
+
+	if ( type == in.types.parent )
+		return journal_fail ( doc, "an entity's parent is changed by moving it" );
+
+	if ( !stock::json_read ( json ? json : "", stock::length ( json ? json : "" ), given ) )
+		return journal_fail ( doc, given.problem.get ( ) );
+
+	stock::text before = journal_capture ( in, one, type );
+	bool had = world::world_has ( in, one, type );
+	uint8_t* cell = had ? world::world_write ( in, one, type ) : world::world_add ( in, one, type );
+
+	if ( !world::record_read ( in, in.types.types [ type ], cell, given, 0, why ) ) {
+
+		if ( !had )
+			world::world_remove ( in, one, type );
+
+		return journal_fail ( doc, why.get ( ) );
+
+	}
+
+	stock::writer title;
+
+	title.add ( "Fill " ).add ( type_name );
 
 	return journal_record ( doc, id, type, before, title.get ( ) );
 

@@ -46,6 +46,7 @@
 #include "workshop/profiling/profiling.h"
 #include "workshop/bodies/bodies.h"
 #include "workshop/figures/figures.h"
+#include "world/records/records.h"
 #include "workshop/machining/machining.h"
 #include "workshop/choices/choices.h"
 #include "workshop/gestures/gestures.h"
@@ -744,6 +745,10 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	field.push ( actions_argument ( "field", argument_kind::TEXT, "The field, as type.field", true, nullptr ) );
 	field.push ( actions_argument ( "values", argument_kind::TEXT, "The value or values, written as in scene files", true, nullptr ) );
 
+	stock::list < action_argument > fill = component;
+
+	fill.push ( actions_argument ( "json", argument_kind::TEXT, "The values as a JSON object of field names; fields left out keep theirs", true, nullptr ) );
+
 	stock::list < action_argument > rename;
 
 	rename.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
@@ -754,7 +759,9 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	add ( "entity_move", "Move entity", "Moves an entity under another, or to the top of the scene.", "Entity/Move", "", "parent reparent hierarchy", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_entity_move, stock::move ( move ) );
 	add ( "entity_rename", "Rename entity", "Names an entity, adding its name component if it has none.", "Entity/Rename", "", "name title label call", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_entity_rename, stock::move ( rename ) );
 	add ( "component_add", "Add component", "Adds a component with its default values.", "Component/Add", "", "attach", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_component_add, component );
-	add ( "component_remove", "Remove component", "Removes a component from an entity.", "Component/Remove", "", "detach delete", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_component_remove, stock::move ( component ) );
+	add ( "component_remove", "Remove component", "Removes a component from an entity.", "Component/Remove", "", "detach delete", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_component_remove, component );
+	add ( "component_json", "Read component as JSON", "Returns a component's values as a JSON object.", "Component/Read as JSON", "", "export copy text", ACTION_NEEDS_DOCUMENT, false, actions_component_json, stock::move ( component ) );
+	add ( "component_fill", "Fill component from JSON", "Sets a component's fields from a JSON object, adding the component if needed. Nothing changes if any value does not fit.", "Component/Fill from JSON", "", "import paste values", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_component_fill, stock::move ( fill ) );
 	add ( "field_set", "Set field", "Sets one field of a component, adding the component if needed.", "Component/Set field", "", "value property change", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_field_set, stock::move ( field ) );
 	add ( "edit_undo", "Undo", "Undoes the last step.", "Edit/Undo", "Ctrl+Z", "back revert", ACTION_NEEDS_DOCUMENT, false, actions_edit_undo, stock::list < action_argument > ( ) );
 	add ( "edit_redo", "Redo", "Redoes the last undone step.", "Edit/Redo", "Ctrl+Y", "again forward", ACTION_NEEDS_DOCUMENT, false, actions_edit_redo, stock::list < action_argument > ( ) );
@@ -981,6 +988,36 @@ bool workshop::actions_entity_rename ( action_context& at, const action_values& 
 		return false;
 
 	out.message = stock::text ( stock::writer ( ).add ( "named " ).add ( name ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::actions_component_json ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	world::entity one = journal_entity ( *at.doc, actions_id ( given.get ( "id" ) ) );
+	int32_t type = journal_type ( *at.doc, given.get ( "type" ) );
+
+	if ( !one.valid ( ) || type == TYPES_NONE || !world::world_has ( in, one, type ) )
+		return journal_fail ( *at.doc, "the entity has no such component" );
+
+	stock::json_writer made;
+
+	world::record_write ( in, in.types.types [ type ], world::world_read ( in, one, type ), made );
+	out.message = stock::text ( "read" );
+	out.value = made.out.take ( );
+
+	return true;
+
+}
+
+bool workshop::actions_component_fill ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !journal_fill ( *at.doc, actions_id ( given.get ( "id" ) ), given.get ( "type" ), given.get ( "json" ) ) )
+		return false;
+
+	out.message = stock::text ( "filled" );
 
 	return true;
 

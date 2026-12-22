@@ -305,6 +305,10 @@ namespace workshop {
 
 	bool actions_field_set ( action_context& at, const action_values& given, action_result& out );
 
+	bool actions_component_json ( action_context& at, const action_values& given, action_result& out );
+
+	bool actions_component_fill ( action_context& at, const action_values& given, action_result& out );
+
 	bool actions_entity_rename ( action_context& at, const action_values& given, action_result& out );
 
 	bool actions_edit_undo ( action_context& at, const action_values& given, action_result& out );

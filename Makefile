@@ -900,6 +900,7 @@ SOURCES = \
 	src/tests/raster_tests/raster_tests.cpp \
 	src/tests/reaching_tests/reaching_tests.cpp \
 	src/tests/reading_tests/reading_tests.cpp \
+	src/tests/records_tests/records_tests.cpp \
 	src/tests/recovering_tests/recovering_tests.cpp \
 	src/tests/reels_tests/reels_tests.cpp \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
@@ -1134,6 +1135,7 @@ SOURCES = \
 	src/world/patterns/patterns.cpp \
 	src/world/queries/queries.cpp \
 	src/world/ramps/ramps.cpp \
+	src/world/records/records.cpp \
 	src/world/reels/reels.cpp \
 	src/world/replays/replays.cpp \
 	src/world/resources/resources.cpp \
@@ -2044,6 +2046,7 @@ HEADERS = \
 	src/tests/raster_tests/raster_tests.h \
 	src/tests/reaching_tests/reaching_tests.h \
 	src/tests/reading_tests/reading_tests.h \
+	src/tests/records_tests/records_tests.h \
 	src/tests/recovering_tests/recovering_tests.h \
 	src/tests/reels_tests/reels_tests.h \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.h \
@@ -2294,6 +2297,7 @@ HEADERS = \
 	src/world/patterns/patterns.h \
 	src/world/queries/queries.h \
 	src/world/ramps/ramps.h \
+	src/world/records/records.h \
 	src/world/reels/reels.h \
 	src/world/replays/replays.h \
 	src/world/resources/resources.h \

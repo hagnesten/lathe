@@ -868,6 +868,7 @@
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp" />
     <ClCompile Include="src\tests\reaching_tests\reaching_tests.cpp" />
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
+    <ClCompile Include="src\tests\records_tests\records_tests.cpp" />
     <ClCompile Include="src\tests\recovering_tests\recovering_tests.cpp" />
     <ClCompile Include="src\tests\reels_tests\reels_tests.cpp" />
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
@@ -1102,6 +1103,7 @@
     <ClCompile Include="src\world\patterns\patterns.cpp" />
     <ClCompile Include="src\world\queries\queries.cpp" />
     <ClCompile Include="src\world\ramps\ramps.cpp" />
+    <ClCompile Include="src\world\records\records.cpp" />
     <ClCompile Include="src\world\reels\reels.cpp" />
     <ClCompile Include="src\world\replays\replays.cpp" />
     <ClCompile Include="src\world\resources\resources.cpp" />
@@ -1998,6 +2000,7 @@
     <ClInclude Include="src\tests\raster_tests\raster_tests.h" />
     <ClInclude Include="src\tests\reaching_tests\reaching_tests.h" />
     <ClInclude Include="src\tests\reading_tests\reading_tests.h" />
+    <ClInclude Include="src\tests\records_tests\records_tests.h" />
     <ClInclude Include="src\tests\recovering_tests\recovering_tests.h" />
     <ClInclude Include="src\tests\reels_tests\reels_tests.h" />
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
@@ -2248,6 +2251,7 @@
     <ClInclude Include="src\world\patterns\patterns.h" />
     <ClInclude Include="src\world\queries\queries.h" />
     <ClInclude Include="src\world\ramps\ramps.h" />
+    <ClInclude Include="src\world\records\records.h" />
     <ClInclude Include="src\world\reels\reels.h" />
     <ClInclude Include="src\world\replays\replays.h" />
     <ClInclude Include="src\world\resources\resources.h" />

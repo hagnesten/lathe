@@ -64,6 +64,8 @@ namespace workshop {
 
 	bool journal_set ( document& doc, uint64_t id, const char* path, const char* values );
 
+	bool journal_fill ( document& doc, uint64_t id, const char* type_name, const char* json );
+
 	bool journal_add ( document& doc, uint64_t id, const char* type_name );
 
 	bool journal_remove ( document& doc, uint64_t id, const char* type_name );

@@ -873,7 +873,30 @@ The same definition is every door:
 | Finder | `actions_search ( registry, context, "undo", ready, found )` matches names, titles and keywords whatever the case, and with `ready` lists only what can run here |
 | Menu and shortcut | Carried by the definition for the shell |
 
-The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `entity_rename`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`, the play tools below, `game_ship`, the content actions and `scene_open` ([above](#the-content-view)), `finder_open` ([above](#the-finder)), `entity_create_3d`, `tool_move`, `tool_turn`, `tool_size` and `view_frame` ([above](#in-3d)), `navigation_create` and `navigation_bake` ([navigation.md](navigation.md#in-the-editor)), the bone and skin actions ([animation.md](animation.md#in-the-editor)), `code_open` ([above](#code-in-visual-studio)), the shortcut actions ([above](#shortcuts)), the zoom actions, and the view and workspace actions ([above](#views-and-workspaces)). `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
+The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `entity_rename`, `component_add`, `component_remove`, `component_json`, `component_fill`, `field_set`, `edit_undo`, `edit_redo`, the play tools below, `game_ship`, the content actions and `scene_open` ([above](#the-content-view)), `finder_open` ([above](#the-finder)), `entity_create_3d`, `tool_move`, `tool_turn`, `tool_size` and `view_frame` ([above](#in-3d)), `navigation_create` and `navigation_bake` ([navigation.md](navigation.md#in-the-editor)), the bone and skin actions ([animation.md](animation.md#in-the-editor)), `code_open` ([above](#code-in-visual-studio)), the shortcut actions ([above](#shortcuts)), the zoom actions, and the view and workspace actions ([above](#views-and-workspaces)). `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
+
+### Components as JSON
+
+`component_json id=@5 type=game::health` returns a component's values as a JSON object, and `component_fill` sets them from one, adding the component if the entity lacks it. A fill is one undo step, and MCP has both as `lathe_component_json` and `lathe_component_fill`.
+
+```
+{"alive":true,"amount":4.5,"where":{"x":1.0,"y":-2.25,"z":0.1},"steps":[1,-2,3],"target":12}
+```
+
+| Field | As JSON |
+|---|---|
+| True or false | `true`, `false` |
+| Number | A number. Whole numbers past 9007199254740992 either way are written as text, since many programs round them; `"inf"`, `"-inf"` and `"nan"` stand for what JSON has no number for |
+| Choice with names | Its name; the number is taken too |
+| Vector, color or other struct | An object of its own fields |
+| Several values | A list, which must hold exactly that many |
+| Link to an entity | The entity's id without the `@`, or `null` |
+| Text | Text |
+| Buffer | Text in hex |
+
+A field that is left out keeps its value, and a field renamed with `was` is still found by its old name. A name the component does not have, a number that does not fit, a fraction for a whole number or an id nobody has refuses the whole fill, and the answer says where: `game::spot.where.y: a number is expected`. Nothing is changed then, not even the fields that were fine. An entity's parent is changed with `entity_move`, not with a fill.
+
+Engine code uses the same reader and writer for any reflected type, resources and events included: `record_write` and `record_read` in `src/world/records`.
 
 ### Scripts of actions
 

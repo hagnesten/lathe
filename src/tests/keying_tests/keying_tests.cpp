@@ -84,9 +84,13 @@ void tests::keying_view_edits_shortcuts ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
+	report.expect ( shell_field ( made, "Ctrl+Z" ) && shell_node ( made, gui::node_kind::TEXT, "Undo" ) && shell_hinted ( made, "Search actions" ), "the Shortcuts view lists every action with its keys in a field" );
+	made.shortcuts_search = stock::text ( "edit_" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
 	const gui::node* undo = shell_field ( made, "Ctrl+Z" );
 
-	if ( !report.expect ( undo != nullptr && shell_node ( made, gui::node_kind::TEXT, "Undo" ) && shell_hinted ( made, "Search actions" ), "the Shortcuts view lists every action with its keys in a field" ) )
+	if ( !report.expect ( undo != nullptr, "searching for edit_ keeps Undo" ) )
 		return;
 
 	gui::node target = *undo;
@@ -153,7 +157,7 @@ void tests::keying_view_edits_shortcuts ( check& report ) {
 	report.expect ( shell_field ( made, "Ctrl+Y" ) && !shell_field ( made, "Ctrl+Z" ), "searching keeps the actions whose title, name or keys hold the words" );
 
 	workshop::shell_act ( made, "view_show view=scene" );
-	made.shortcuts_search = stock::text ( );
+	made.shortcuts_search = stock::text ( "edit_" );
 	workshop::shell_act ( made, "view_show view=shortcuts" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	redo = shell_field ( made, "Ctrl+Y" );
@@ -164,6 +168,7 @@ void tests::keying_view_edits_shortcuts ( check& report ) {
 	target = *redo;
 	shell_frame_at ( made, &target, true );
 	shell_frame_at ( made, &target, false );
+	report.expect ( made.ui.focus != 0 && shell_field ( made, KEYS_WAITING ), "and its keys can be clicked again" );
 	workshop::shell_act ( made, "view_show view=scene" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( made.ui.focus == 0, "a field that is no longer shown gives up the keyboard, so shortcuts work again" );

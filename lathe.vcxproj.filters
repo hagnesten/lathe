@@ -2980,6 +2980,9 @@
     <Filter Include="src\tests\reading_tests">
       <UniqueIdentifier>{E3D71AF2-0B0E-DAE2-B724-379BDD46479F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\records_tests">
+      <UniqueIdentifier>{7700F2D8-9F71-B5AB-95DF-F88AA56EFAF6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\recovering_tests">
       <UniqueIdentifier>{EC9A25DE-14D1-6E41-531F-04158BB80141}</UniqueIdentifier>
     </Filter>
@@ -3750,6 +3753,9 @@
     </Filter>
     <Filter Include="src\world\ramps">
       <UniqueIdentifier>{2D692E1D-4C27-9D9D-79B2-F1CC0CCE362F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\records">
+      <UniqueIdentifier>{473A9566-9F23-6C66-9A82-EB072BDDAFC8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\reels">
       <UniqueIdentifier>{335E8D22-0C26-374D-5269-B49F74CE0785}</UniqueIdentifier>
@@ -6309,6 +6315,9 @@
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp">
       <Filter>src\tests\reading_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\records_tests\records_tests.cpp">
+      <Filter>src\tests\records_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\recovering_tests\recovering_tests.cpp">
       <Filter>src\tests\recovering_tests</Filter>
     </ClCompile>
@@ -7010,6 +7019,9 @@
     </ClCompile>
     <ClCompile Include="src\world\ramps\ramps.cpp">
       <Filter>src\world\ramps</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\records\records.cpp">
+      <Filter>src\world\records</Filter>
     </ClCompile>
     <ClCompile Include="src\world\reels\reels.cpp">
       <Filter>src\world\reels</Filter>
@@ -9695,6 +9707,9 @@
     <ClInclude Include="src\tests\reading_tests\reading_tests.h">
       <Filter>src\tests\reading_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\records_tests\records_tests.h">
+      <Filter>src\tests\records_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\recovering_tests\recovering_tests.h">
       <Filter>src\tests\recovering_tests</Filter>
     </ClInclude>
@@ -10444,6 +10459,9 @@
     </ClInclude>
     <ClInclude Include="src\world\ramps\ramps.h">
       <Filter>src\world\ramps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\records\records.h">
+      <Filter>src\world\records</Filter>
     </ClInclude>
     <ClInclude Include="src\world\reels\reels.h">
       <Filter>src\world\reels</Filter>
