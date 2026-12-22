@@ -6,7 +6,7 @@
 #include "stock/formats/lines/lines.h"
 
 #define DOCK_NONE -1
-#define DOCK_VIEWS 29
+#define DOCK_VIEWS 30
 #define DOCK_WORKSPACES 3
 #define DOCK_NEW_SIZE 320.0f
 #define DOCK_LEAST 120.0f
@@ -46,7 +46,8 @@ namespace workshop {
 		MIXER,
 		NETWORK,
 		SHARING,
-		ASSISTANT
+		ASSISTANT,
+		TONE
 
 	};
 

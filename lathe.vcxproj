@@ -659,6 +659,7 @@
     <ClCompile Include="src\sound\sources\supply\supply.cpp" />
     <ClCompile Include="src\sound\sources\wav_feed\wav_feed.cpp" />
     <ClCompile Include="src\sound\spectrum\fourier\fourier.cpp" />
+    <ClCompile Include="src\sound\tones\mending\mending.cpp" />
     <ClCompile Include="src\sound\tones\tone\tone.cpp" />
     <ClCompile Include="src\sound\tones\weave\weave.cpp" />
     <ClCompile Include="src\stock\calendar\dates\dates.cpp" />
@@ -989,6 +990,7 @@
     <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp" />
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp" />
     <ClCompile Include="src\tests\timing_tests\timing_tests.cpp" />
+    <ClCompile Include="src\tests\toning_tests\toning_tests.cpp" />
     <ClCompile Include="src\tests\trait_tests\trait_tests.cpp" />
     <ClCompile Include="src\tests\transport_tests\transport_tests.cpp" />
     <ClCompile Include="src\tests\trial_tests\trial_tests.cpp" />
@@ -1093,6 +1095,8 @@
     <ClCompile Include="src\workshop\targeting\targeting.cpp" />
     <ClCompile Include="src\workshop\templating\templating.cpp" />
     <ClCompile Include="src\workshop\tiles\tiles.cpp" />
+    <ClCompile Include="src\workshop\toning\toning.cpp" />
+    <ClCompile Include="src\workshop\trying\trying.cpp" />
     <ClCompile Include="src\workshop\tuning\tuning.cpp" />
     <ClCompile Include="src\workshop\turning\turning.cpp" />
     <ClCompile Include="src\workshop\tutoring\tutoring.cpp" />
@@ -1142,6 +1146,7 @@
     <ClCompile Include="src\workshop\views\start\start.cpp" />
     <ClCompile Include="src\workshop\views\states\states.cpp" />
     <ClCompile Include="src\workshop\views\table\table.cpp" />
+    <ClCompile Include="src\workshop\views\tone\tone.cpp" />
     <ClCompile Include="src\workshop\views\turned\turned.cpp" />
     <ClCompile Include="src\workshop\views\tutorial\tutorial.cpp" />
     <ClCompile Include="src\workshop\views\weights\weights.cpp" />
@@ -1838,6 +1843,7 @@
     <ClInclude Include="src\sound\sources\supply\supply.h" />
     <ClInclude Include="src\sound\sources\wav_feed\wav_feed.h" />
     <ClInclude Include="src\sound\spectrum\fourier\fourier.h" />
+    <ClInclude Include="src\sound\tones\mending\mending.h" />
     <ClInclude Include="src\sound\tones\tone\tone.h" />
     <ClInclude Include="src\sound\tones\weave\weave.h" />
     <ClInclude Include="src\stock\calendar\dates\dates.h" />
@@ -2181,6 +2187,7 @@
     <ClInclude Include="src\tests\tiled_tests\tiled_tests.h" />
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h" />
     <ClInclude Include="src\tests\timing_tests\timing_tests.h" />
+    <ClInclude Include="src\tests\toning_tests\toning_tests.h" />
     <ClInclude Include="src\tests\trait_tests\trait_tests.h" />
     <ClInclude Include="src\tests\transport_tests\transport_tests.h" />
     <ClInclude Include="src\tests\trial_tests\trial_tests.h" />
@@ -2286,6 +2293,8 @@
     <ClInclude Include="src\workshop\targeting\targeting.h" />
     <ClInclude Include="src\workshop\templating\templating.h" />
     <ClInclude Include="src\workshop\tiles\tiles.h" />
+    <ClInclude Include="src\workshop\toning\toning.h" />
+    <ClInclude Include="src\workshop\trying\trying.h" />
     <ClInclude Include="src\workshop\tuning\tuning.h" />
     <ClInclude Include="src\workshop\turning\turning.h" />
     <ClInclude Include="src\workshop\tutoring\tutoring.h" />
@@ -2335,6 +2344,7 @@
     <ClInclude Include="src\workshop\views\start\start.h" />
     <ClInclude Include="src\workshop\views\states\states.h" />
     <ClInclude Include="src\workshop\views\table\table.h" />
+    <ClInclude Include="src\workshop\views\tone\tone.h" />
     <ClInclude Include="src\workshop\views\turned\turned.h" />
     <ClInclude Include="src\workshop\views\tutorial\tutorial.h" />
     <ClInclude Include="src\workshop\views\weights\weights.h" />

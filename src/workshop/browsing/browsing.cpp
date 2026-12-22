@@ -112,6 +112,12 @@ stock::text workshop::browsing_root ( const project& game ) {
 
 }
 
+stock::text workshop::browsing_place ( const project& game, const stock::text& path ) {
+
+	return stock::path_is_absolute ( path ) ? path : stock::path_join ( browsing_root ( game ), path );
+
+}
+
 bool workshop::browsing_folder ( const action_context& at, const char* given, stock::text& folder, stock::text& why ) {
 
 	stock::text root = browsing_root ( *at.game );

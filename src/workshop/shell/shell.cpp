@@ -77,6 +77,8 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.profiling = &made.profiling;
 	at.machine = &made.machine;
 	at.mixing = &made.mixing;
+	at.toning = &made.toning;
+	at.trying = &made.trying;
 	at.window_wanted = &made.window_wanted;
 	at.theme = &made.theme_mode;
 	at.folded = &made.folded_sections;
@@ -198,6 +200,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	views_code_check ( made );
 	mixing_listen ( made.mixing, made.play );
+	trying_follow ( made.trying, made.play.playing );
 
 	if ( made.doc && made.doc->in && !made.play.playing )
 		animation::reaching_solve_all ( *made.doc->in );
@@ -347,6 +350,8 @@ bool workshop::shell_leave_project ( shell& made ) {
 
 	networking_end ( made.network );
 	play::play_controls_drop ( made.play );
+	made.toning.path = stock::text ( );
+	play::hearing_stop ( made.trying.hearing );
 	shell_capture ( made, false );
 	content::intake_drop ( made.intake );
 	static_cast < shell_project& > ( made ) = shell_project ( );

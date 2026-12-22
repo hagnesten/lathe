@@ -1580,10 +1580,7 @@ void play::hearing_join ( hearing_way& way, float gain, const stock::vector3& to
 
 }
 
-void play::hearing_update ( hearing_state& state, world::world& in, double seconds ) {
-
-	if ( !state.mixer.started ( ) )
-		return;
+void play::hearing_tend ( hearing_state& state, double seconds ) {
 
 	int64_t now = os::clock_now ( );
 
@@ -1603,6 +1600,15 @@ void play::hearing_update ( hearing_state& state, world::world& in, double secon
 	hearing_conduct ( state );
 	overhearing_follow ( state.ears );
 	hearing_drive ( state, seconds );
+
+}
+
+void play::hearing_update ( hearing_state& state, world::world& in, double seconds ) {
+
+	if ( !state.mixer.started ( ) )
+		return;
+
+	hearing_tend ( state, seconds );
 	state.around = air_find ( in );
 	walls_follow ( state.between, seconds );
 	routes_follow ( state.ways, state.between, seconds );

@@ -608,7 +608,7 @@ void program::editing_mixer_browse ( const doing_state& state, workshop::shell& 
 
 	made.mixing.browse = stock::text ( );
 
-	if ( editing_pick_inside ( state, made, shown, "Pick a recording of a place", "Sounds", EDITING_SOUNDS, relative ) )
+	if ( editing_pick_inside ( state, made, shown, "Pick a sound", "Sounds", EDITING_SOUNDS, relative ) )
 		workshop::shell_act ( made, stock::writer ( ).add ( line ).add ( workshop::actions_quoted ( relative ) ).get ( ) );
 
 }

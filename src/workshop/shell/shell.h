@@ -34,6 +34,8 @@
 #include "play/delays/delays.h"
 #include "workshop/machining/machining.h"
 #include "workshop/mixing/mixing.h"
+#include "workshop/toning/toning.h"
+#include "workshop/trying/trying.h"
 #include "workshop/referencing/referencing.h"
 #include "workshop/versioning/versioning.h"
 #include "workshop/recovering/recovering.h"
@@ -529,6 +531,8 @@ namespace workshop {
 		bool hdr_known = false;
 		os::monitor_hdr hdr_facts;
 		profiling_state profiling;
+		toning_sheet toning;
+		trying_state trying;
 		content::intake intake;
 
 	};

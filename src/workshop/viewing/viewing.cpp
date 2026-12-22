@@ -26,6 +26,7 @@
 #include "workshop/views/shortcuts/shortcuts.h"
 #include "workshop/views/states/states.h"
 #include "workshop/views/table/table.h"
+#include "workshop/views/tone/tone.h"
 #include "workshop/views/turned/turned.h"
 #include "workshop/views/tutorial/tutorial.h"
 
@@ -58,7 +59,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::MIXER, "mixer", "Mixer", gui::glyph::SOUND, view_home::MIDDLE, views_mixer },
 	{ dock_view::NETWORK, "network", "Network", gui::glyph::NETWORK, view_home::BELOW, views_network },
 	{ dock_view::SHARING, "sharing", "Sharing", gui::glyph::EYE, view_home::BELOW, views_sharing },
-	{ dock_view::ASSISTANT, "assistant", "Assistant", gui::glyph::SPEECH, view_home::BELOW, views_assistant }
+	{ dock_view::ASSISTANT, "assistant", "Assistant", gui::glyph::SPEECH, view_home::BELOW, views_assistant },
+	{ dock_view::TONE, "tone", "Tone", gui::glyph::SOUND, view_home::MIDDLE, views_tone }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

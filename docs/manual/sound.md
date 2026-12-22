@@ -384,6 +384,22 @@ An input is a number, or the name of a knob or of a node on a line above, with `
 
 A tone has up to 64 nodes and 8 waves. Its knobs, up to 8, are what the game turns: `out.tune ( "sounds/thud.tone", "weight", 0.9f, 0.2f )` glides one over 0.2 seconds, in every thud that plays and those that start later.
 
+### The Tone view
+
+![The Tone view with a thud: an envelope and a falling line feed a wave and a hiss, a low pass dulls the hiss and a mix adds both, with the picked node's settings on the right and the sound's picture below](../media/tone.png)
+
+A double click on a `.tone` in Content, or `tone_show`, opens it in the Tone view (Window, Tone). Each node is a box with its inputs on the left and what it makes on the right. Drag from a node's right side onto an input to connect them, and pull a wire off an input to disconnect it. Drag a node to move it and the background to look around. The pane on the right has the picked node's settings, where an input is a number or takes a knob or a node, then the tone's length, what is heard, its knobs and its waves. The picture below is the tone as it sounds, or its first 2 seconds, and the play button plays it, without playing the game. Every edit writes the file as one undo step.
+
+| Action | What it does |
+| --- | --- |
+| `tone_make path=...`, `tone_show path=... [node=...]` | Makes a tone with a sine and an envelope, or shows one |
+| `tone_set path=... [length=...] [left=...] [right=...]` | Sets how long it is and which nodes are heard; `right=none` for the same on both sides |
+| `tone_node_add path=... kind=... [name=...] [x=... y=...]`, `tone_node_set path=... node=... [name=...] [x=... y=...] [file=...] [wave=...]` | Adds a node, or renames, moves or changes one |
+| `tone_input_set path=... node=... input=... [value=...] [source=...] [times=...] [plus=...]` | Sets an input to a number, or connects it |
+| `tone_knob_set path=... knob=... [name=...] [usual=...] [least=...] [most=...]`, `tone_wave_set path=... wave=... [name=...] [parts="1 0.5"]` | Adds or changes a knob or a wave |
+| `tone_remove path=... name=...` | Removes a node, knob or wave |
+| `sound_try path=...`, `sound_try_stop` | Plays any sound file, set or tone in the editor. A double click on a sound in Content does too |
+
 ## Microphone
 
 A game hears a microphone only after it asks for one, and lets go of it when it closes it or play stops. The calls belong to the `sounds` parameter:

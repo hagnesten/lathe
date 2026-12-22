@@ -237,6 +237,12 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 	if ( path.ends ( ".ase" ) || path.ends ( ".aseprite" ) || path.ends ( ".gif" ) )
 		return action_line ( "entity_create_sheet" ).text ( "path", path ).take ( );
 
+	if ( path.ends ( TONE_EXTENSION ) )
+		return stock::text ( "tone_show path=" );
+
+	if ( kind == listing_kind::SOUND && !path.ends ( SCORE_EXTENSION ) )
+		return stock::text ( "sound_try path=" );
+
 	if ( path.ends ( ".psd" ) || path.ends ( ".psb" ) )
 		return action_line ( "entity_create_layers" ).text ( "path", path ).take ( );
 

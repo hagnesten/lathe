@@ -318,6 +318,8 @@ namespace play {
 
 	double hearing_since ( hearing_state& state, const world::world& in );
 
+	void hearing_tend ( hearing_state& state, double seconds );
+
 	void hearing_update ( hearing_state& state, world::world& in, double seconds = 0.0 );
 
 	void hearing_emitter ( hearing_state& state, world::world& in, world::entity one, double seconds );

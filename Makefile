@@ -691,6 +691,7 @@ SOURCES = \
 	src/sound/sources/supply/supply.cpp \
 	src/sound/sources/wav_feed/wav_feed.cpp \
 	src/sound/spectrum/fourier/fourier.cpp \
+	src/sound/tones/mending/mending.cpp \
 	src/sound/tones/tone/tone.cpp \
 	src/sound/tones/weave/weave.cpp \
 	src/stock/calendar/dates/dates.cpp \
@@ -1021,6 +1022,7 @@ SOURCES = \
 	src/tests/tiled_tests/tiled_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/timing_tests/timing_tests.cpp \
+	src/tests/toning_tests/toning_tests.cpp \
 	src/tests/trait_tests/trait_tests.cpp \
 	src/tests/transport_tests/transport_tests.cpp \
 	src/tests/trial_tests/trial_tests.cpp \
@@ -1125,6 +1127,8 @@ SOURCES = \
 	src/workshop/targeting/targeting.cpp \
 	src/workshop/templating/templating.cpp \
 	src/workshop/tiles/tiles.cpp \
+	src/workshop/toning/toning.cpp \
+	src/workshop/trying/trying.cpp \
 	src/workshop/tuning/tuning.cpp \
 	src/workshop/turning/turning.cpp \
 	src/workshop/tutoring/tutoring.cpp \
@@ -1174,6 +1178,7 @@ SOURCES = \
 	src/workshop/views/start/start.cpp \
 	src/workshop/views/states/states.cpp \
 	src/workshop/views/table/table.cpp \
+	src/workshop/views/tone/tone.cpp \
 	src/workshop/views/turned/turned.cpp \
 	src/workshop/views/tutorial/tutorial.cpp \
 	src/workshop/views/weights/weights.cpp \
@@ -1884,6 +1889,7 @@ HEADERS = \
 	src/sound/sources/supply/supply.h \
 	src/sound/sources/wav_feed/wav_feed.h \
 	src/sound/spectrum/fourier/fourier.h \
+	src/sound/tones/mending/mending.h \
 	src/sound/tones/tone/tone.h \
 	src/sound/tones/weave/weave.h \
 	src/stock/calendar/dates/dates.h \
@@ -2227,6 +2233,7 @@ HEADERS = \
 	src/tests/tiled_tests/tiled_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/timing_tests/timing_tests.h \
+	src/tests/toning_tests/toning_tests.h \
 	src/tests/trait_tests/trait_tests.h \
 	src/tests/transport_tests/transport_tests.h \
 	src/tests/trial_tests/trial_tests.h \
@@ -2332,6 +2339,8 @@ HEADERS = \
 	src/workshop/targeting/targeting.h \
 	src/workshop/templating/templating.h \
 	src/workshop/tiles/tiles.h \
+	src/workshop/toning/toning.h \
+	src/workshop/trying/trying.h \
 	src/workshop/tuning/tuning.h \
 	src/workshop/turning/turning.h \
 	src/workshop/tutoring/tutoring.h \
@@ -2381,6 +2390,7 @@ HEADERS = \
 	src/workshop/views/start/start.h \
 	src/workshop/views/states/states.h \
 	src/workshop/views/table/table.h \
+	src/workshop/views/tone/tone.h \
 	src/workshop/views/turned/turned.h \
 	src/workshop/views/tutorial/tutorial.h \
 	src/workshop/views/weights/weights.h \

@@ -2287,6 +2287,9 @@
     <Filter Include="src\sound\tones">
       <UniqueIdentifier>{216DA13F-3877-514B-A2F3-DB74EA7D6EFC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\tones\mending">
+      <UniqueIdentifier>{C057AB5C-1342-634C-DEFF-2F79080A9B85}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\tones\tone">
       <UniqueIdentifier>{7F947628-8367-0769-9A84-D128D48A414C}</UniqueIdentifier>
     </Filter>
@@ -3361,6 +3364,9 @@
     <Filter Include="src\tests\timing_tests">
       <UniqueIdentifier>{45E01A3E-AD2F-8EDA-0FD2-30FD1E85D4C1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\toning_tests">
+      <UniqueIdentifier>{B8782904-6639-6B7E-C39F-08AFD10B7F74}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\trait_tests">
       <UniqueIdentifier>{39126717-8460-1C30-F718-F79ABA91ADDB}</UniqueIdentifier>
     </Filter>
@@ -3685,6 +3691,12 @@
     <Filter Include="src\workshop\tiles">
       <UniqueIdentifier>{01C094F5-3CB0-88B7-4DFC-183AE487FD50}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\toning">
+      <UniqueIdentifier>{3449892C-AFF4-4A23-4D4D-22D1360DA1CE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\trying">
+      <UniqueIdentifier>{25CA7BF3-2376-153D-71EF-E81B8C5AF38E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\tuning">
       <UniqueIdentifier>{BE9291B5-6D98-D11E-DB70-05992889C080}</UniqueIdentifier>
     </Filter>
@@ -3834,6 +3846,9 @@
     </Filter>
     <Filter Include="src\workshop\views\table">
       <UniqueIdentifier>{46E2ECE1-AD17-5AED-ED2B-34CBC56B090A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\tone">
+      <UniqueIdentifier>{7989F9BA-2828-D9D4-44EA-B88B97243122}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\turned">
       <UniqueIdentifier>{9BA0396B-7F38-2407-5535-63B55325EE75}</UniqueIdentifier>
@@ -5886,6 +5901,9 @@
     <ClCompile Include="src\sound\spectrum\fourier\fourier.cpp">
       <Filter>src\sound\spectrum\fourier</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\tones\mending\mending.cpp">
+      <Filter>src\sound\tones\mending</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\tones\tone\tone.cpp">
       <Filter>src\sound\tones\tone</Filter>
     </ClCompile>
@@ -6876,6 +6894,9 @@
     <ClCompile Include="src\tests\timing_tests\timing_tests.cpp">
       <Filter>src\tests\timing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\toning_tests\toning_tests.cpp">
+      <Filter>src\tests\toning_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\trait_tests\trait_tests.cpp">
       <Filter>src\tests\trait_tests</Filter>
     </ClCompile>
@@ -7188,6 +7209,12 @@
     <ClCompile Include="src\workshop\tiles\tiles.cpp">
       <Filter>src\workshop\tiles</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\toning\toning.cpp">
+      <Filter>src\workshop\toning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\trying\trying.cpp">
+      <Filter>src\workshop\trying</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\tuning\tuning.cpp">
       <Filter>src\workshop\tuning</Filter>
     </ClCompile>
@@ -7334,6 +7361,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\table\table.cpp">
       <Filter>src\workshop\views\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\tone\tone.cpp">
+      <Filter>src\workshop\views\tone</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\turned\turned.cpp">
       <Filter>src\workshop\views\turned</Filter>
@@ -9419,6 +9449,9 @@
     <ClInclude Include="src\sound\spectrum\fourier\fourier.h">
       <Filter>src\sound\spectrum\fourier</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\tones\mending\mending.h">
+      <Filter>src\sound\tones\mending</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\tones\tone\tone.h">
       <Filter>src\sound\tones\tone</Filter>
     </ClInclude>
@@ -10448,6 +10481,9 @@
     <ClInclude Include="src\tests\timing_tests\timing_tests.h">
       <Filter>src\tests\timing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\toning_tests\toning_tests.h">
+      <Filter>src\tests\toning_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\trait_tests\trait_tests.h">
       <Filter>src\tests\trait_tests</Filter>
     </ClInclude>
@@ -10763,6 +10799,12 @@
     <ClInclude Include="src\workshop\tiles\tiles.h">
       <Filter>src\workshop\tiles</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\toning\toning.h">
+      <Filter>src\workshop\toning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\trying\trying.h">
+      <Filter>src\workshop\trying</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\tuning\tuning.h">
       <Filter>src\workshop\tuning</Filter>
     </ClInclude>
@@ -10909,6 +10951,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\table\table.h">
       <Filter>src\workshop\views\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\tone\tone.h">
+      <Filter>src\workshop\views\tone</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\turned\turned.h">
       <Filter>src\workshop\views\turned</Filter>

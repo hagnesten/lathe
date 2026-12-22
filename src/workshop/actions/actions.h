@@ -44,6 +44,10 @@ namespace workshop {
 
 	struct mixing_sheet;
 
+	struct toning_sheet;
+
+	struct trying_state;
+
 	struct network_play;
 
 	struct share_session;
@@ -125,6 +129,8 @@ namespace workshop {
 		profiling_state* profiling = nullptr;
 		machine_sheet* machine = nullptr;
 		mixing_sheet* mixing = nullptr;
+		toning_sheet* toning = nullptr;
+		trying_state* trying = nullptr;
 		network_play* network = nullptr;
 		share_session* sharing = nullptr;
 		assistant_session* assistant = nullptr;
