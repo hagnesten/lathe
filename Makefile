@@ -632,6 +632,7 @@ SOURCES = \
 	src/play/music/music.cpp \
 	src/play/navigating/navigating.cpp \
 	src/play/overhearing/overhearing.cpp \
+	src/play/pacing/pacing.cpp \
 	src/play/picture/picture.cpp \
 	src/play/posture/posture.cpp \
 	src/play/ragdolling/ragdolling.cpp \
@@ -1050,6 +1051,7 @@ SOURCES = \
 	src/tests/os_tests/os_tests.cpp \
 	src/tests/osc_tests/osc_tests.cpp \
 	src/tests/outputs_tests/outputs_tests.cpp \
+	src/tests/paces_tests/paces_tests.cpp \
 	src/tests/pacing_tests/pacing_tests.cpp \
 	src/tests/pad_hub_tests/pad_hub_tests.cpp \
 	src/tests/pads_tests/pads_tests.cpp \
@@ -2022,6 +2024,7 @@ HEADERS = \
 	src/play/music/music.h \
 	src/play/navigating/navigating.h \
 	src/play/overhearing/overhearing.h \
+	src/play/pacing/pacing.h \
 	src/play/picture/picture.h \
 	src/play/posture/posture.h \
 	src/play/ragdolling/ragdolling.h \
@@ -2454,6 +2457,7 @@ HEADERS = \
 	src/tests/os_tests/os_tests.h \
 	src/tests/osc_tests/osc_tests.h \
 	src/tests/outputs_tests/outputs_tests.h \
+	src/tests/paces_tests/paces_tests.h \
 	src/tests/pacing_tests/pacing_tests.h \
 	src/tests/pad_hub_tests/pad_hub_tests.h \
 	src/tests/pads_tests/pads_tests.h \

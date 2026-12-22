@@ -1,6 +1,7 @@
 #include "play/gesturing/gesturing.h"
 #include "play/arriving/arriving.h"
 #include "play/characters/characters.h"
+#include "play/pacing/pacing.h"
 #include "animation/skeletal/poses/poses.h"
 #include "world/cells/cells.h"
 #include "stock/math/scalar/scalar.h"
@@ -40,7 +41,7 @@ void play::gesturing_tick ( world::world& in, float step ) {
 
 		int32_t found = animation::gestures_find ( *work.made, run.now_gesture );
 
-		if ( found >= 0 && characters_pose_read ( in, one, work.model->bones, posed ) ) {
+		if ( found >= 0 && pacing_poses ( in, one ) && characters_pose_read ( in, one, work.model->bones, posed ) ) {
 
 			gesturing_pose ( *work.model, *work.made, run, scratch, posed );
 			characters_pose_write ( in, one, posed );

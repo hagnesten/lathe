@@ -1428,6 +1428,25 @@ namespace lathe {
 
 	};
 
+	struct pace_3d {
+
+		float near = 10.0f;
+		float far = 50.0f;
+		int32_t slowest = 8;
+		int32_t every = 0;
+		int32_t since = 0;
+		int32_t span = 0;
+		int32_t passed = 0;
+		float shown = 1.0f;
+
+	};
+
+	struct pace_budget {
+
+		int32_t joints = 0;
+
+	};
+
 	enum tie_3d_kind : uint32_t {
 
 		TIE_3D_FOLLOW = 0,

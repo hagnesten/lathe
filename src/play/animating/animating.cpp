@@ -1,6 +1,7 @@
 #include "play/animating/animating.h"
 #include "play/characters/characters.h"
 #include "play/gesturing/gesturing.h"
+#include "play/pacing/pacing.h"
 #include "play/posture/posture.h"
 #include "play/roving/roving.h"
 #include "play/shaping/shaping.h"
@@ -106,6 +107,7 @@ void play::animating_tick ( world::system_context& context ) {
 	animating_clips ( in, step );
 	animation::posing_tick ( in, static_cast < float > ( step ) );
 	animation::reaching_solve_all ( in );
+	pacing_tick ( in );
 	roving_tick ( in, static_cast < float > ( step ) );
 	characters_tick ( in, static_cast < float > ( step ) );
 	gesturing_tick ( in, static_cast < float > ( step ) );
@@ -120,6 +122,7 @@ void play::animating_tick ( world::system_context& context ) {
 
 void play::animating_repose ( world::world& in ) {
 
+	pacing_wake ( in );
 	characters_repose ( in );
 	gesturing_repose ( in );
 	shaping_tick ( in );

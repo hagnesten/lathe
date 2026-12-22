@@ -1202,6 +1202,24 @@ A machine of two layers and three parameters, in the middle of a fade, packs int
 
 A ragdoll's pose is worked out again from its bodies in the same way, but the bodies themselves come from physics and are not in the packed state: a character that must fall the same on every machine is simulated on each, or its `ragdoll_3d` is sent.
 
+## Crowds and budgets
+
+A `pace_3d` on a character lets it be posed less often the farther it is from the nearest camera, for crowds and big levels. Its clips, machine, events and root motion still go on every tick, so it is always where it should be; only the work of bending its joints is spread out, with everything that bends them after the clips: stances, rig graphs, gestures, legs, goals, ties and swaying joints. Between two poses it is drawn on the way from one to the next, so it moves smoothly and a few ticks late.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `near` | 10 | up to this far from a camera it is posed on every tick, in meters |
+| `far` | 50 | from this far on it waits as long as it may |
+| `slowest` | 8 | the most ticks from one pose to the next, up to 64 |
+
+The other fields say how it is doing: `every` is how many ticks it waits now, `since` how many have passed since its last pose. Characters take turns, so a crowd does not pose all at once. A character that is limp, getting up or flinching is posed on every tick, and with no camera in the world so is everyone.
+
+`joints` in the `pace_budget` resource caps the joints posed in a tick, over all characters; it is 0, no limit, until a system sets it. When they would be more, the farthest characters with a `pace_3d` wait twice as long, then the next farthest, and so on around until it fits or all wait as long as they may.
+
+Sixteen characters of 61 joints near a camera with a budget of 366 pose 366 joints a tick instead of 976, the nearest on every second tick and the farthest on every fourth. Hits against a character are tested against its newest pose.
+
+Where a camera is differs from one player's machine to another's, so on each machine the far characters may be a few ticks apart in their poses. Where they are and what they do is not.
+
 ## Animation events
 
 A machine's events fire when the strongest clip of a layer's state passes them while playing forward: the times from before the tick up to, not including, the time after it, and on both sides of the end when the clip loops, so an event at 0 is heard on a state's first tick. Each sends an `animation_event_3d`: `who`, the animator's entity; `clip`, the key of the clip's name; `key`, the key of the event's name (`lathe::event_key ( "step" )`); and `time`, where it sits in the clip. A mirrored clip sends its events with `left` and `right` in their names changed over, so `step_left` arrives as `step_right`.

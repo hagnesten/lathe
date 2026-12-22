@@ -26,6 +26,7 @@ namespace play {
 	struct character_work {
 
 		world::entity one;
+		bool poses = true;
 		const animation::shelf_model* model = nullptr;
 		const animation::machine* made = nullptr;
 		animation::animator_input input;
@@ -39,6 +40,8 @@ namespace play {
 	void characters_repose ( world::world& in );
 
 	void characters_remember ( world::world& in, const stock::list < character_work >& posing );
+
+	void characters_shown ( world::world& in, const character_work& one );
 
 	void characters_gather ( world::world& in, int32_t type, stock::list < world::entity >& out );
 

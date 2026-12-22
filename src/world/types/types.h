@@ -277,6 +277,8 @@ namespace world {
 		int32_t animation_event_3d = TYPES_NONE;
 		int32_t ik_3d = TYPES_NONE;
 		int32_t feet_3d = TYPES_NONE;
+		int32_t pace_3d = TYPES_NONE;
+		int32_t pace_budget = TYPES_NONE;
 		int32_t rig_3d = TYPES_NONE;
 		int32_t stances_3d = TYPES_NONE;
 		int32_t rove_3d = TYPES_NONE;

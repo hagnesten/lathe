@@ -1,4 +1,5 @@
 #include "play/characters/characters.h"
+#include "play/pacing/pacing.h"
 #include "animation/skeletal/poses/poses.h"
 #include "animation/skeletal/sending/sending.h"
 #include "world/links/smoothing/smoothing.h"
@@ -25,7 +26,9 @@ void play::characters_tick ( world::world& in, float step ) {
 	characters_spread ( works, [ & ] ( character_work& one, animation::animator_scratch& scratch, animation::pose& posed ) {
 
 		characters_work_step ( one, step );
-		characters_work_pose ( in, one, scratch, posed );
+
+		if ( one.poses )
+			characters_work_pose ( in, one, scratch, posed );
 
 	} );
 
@@ -65,13 +68,19 @@ void play::characters_remember ( world::world& in, const stock::list < character
 
 	for ( const character_work& one : posing ) {
 
+		swapped [ static_cast < int32_t > ( one.one.index ) ] = 1;
+
+		if ( !one.poses )
+			continue;
+
+		characters_shown ( in, one );
+
 		uint8_t* cell = world::world_write ( in, one.one, in.types.skeleton_3d );
 		uint8_t now [ 8 ];
 
 		stock::bytes_copy ( now, cell, 8 );
 		stock::bytes_copy ( cell, cell + 8, 8 );
 		stock::bytes_copy ( cell + 8, now, 8 );
-		swapped [ static_cast < int32_t > ( one.one.index ) ] = 1;
 
 	}
 
@@ -81,7 +90,7 @@ void play::characters_remember ( world::world& in, const stock::list < character
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
-			if ( swapped [ static_cast < int32_t > ( chunk.ids [ r ].index ) ] )
+			if ( swapped [ static_cast < int32_t > ( chunk.ids [ r ].index ) ] || !pacing_poses ( in, chunk.ids [ r ] ) )
 				continue;
 
 			uint8_t* cell = world::world_write ( in, chunk.ids [ r ], in.types.skeleton_3d );
@@ -103,6 +112,29 @@ void play::characters_remember ( world::world& in, const stock::list < character
 		}
 
 	}
+
+}
+
+void play::characters_shown ( world::world& in, const character_work& one ) {
+
+	lathe::pace_3d pace;
+	lathe::skeleton_3d kept;
+	animation::pose posed;
+	animation::pose before;
+	int32_t joints = one.model->bones.joints.count ( );
+	int32_t weights = one.model->bones.weight_count;
+
+	if ( !world::cells_read ( in, one.one, in.types.pace_3d, pace ) || !( pace.shown < 1.0f ) || !world::cells_read ( in, one.one, in.types.skeleton_3d, kept ) )
+		return;
+
+	world::store_handle now = world::cells_handle ( kept.pose );
+	world::store_handle earlier = world::cells_handle ( kept.before );
+
+	if ( !animation::skeletons_pose_read ( world::store_bytes ( in.data, now ), world::store_size ( in.data, now ), joints, weights, posed ) || !animation::skeletons_pose_read ( world::store_bytes ( in.data, earlier ), world::store_size ( in.data, earlier ), joints, weights, before ) )
+		return;
+
+	animation::poses_blend ( before, posed, pace.shown, nullptr );
+	characters_pose_write ( in, one.one, before );
 
 }
 
@@ -162,6 +194,7 @@ bool play::characters_work_read ( const world::world& in, world::entity one, cha
 	world::store_handle machine;
 
 	out.one = one;
+	out.poses = pacing_poses ( in, one );
 	out.model = characters_model ( in, one );
 
 	if ( !out.model || out.model->failed || !cell || !world::world_has ( in, one, in.types.skeleton_3d ) )
@@ -483,9 +516,11 @@ void play::characters_drawn ( const world::world& in, world::entity one, graphic
 	if ( joints == 0 || !animation::skeletons_pose_read ( world::store_bytes ( in.data, handle ), world::store_size ( in.data, handle ), static_cast < int32_t > ( joints ), static_cast < int32_t > ( weights ), posed ) )
 		return;
 
-	if ( in.smooth && in.smooth->blend < 1.0f && animation::skeletons_pose_read ( world::store_bytes ( in.data, earlier ), world::store_size ( in.data, earlier ), static_cast < int32_t > ( joints ), static_cast < int32_t > ( weights ), before ) ) {
+	float blend = pacing_blend ( in, one, in.smooth ? stock::clamp ( in.smooth->blend, 0.0f, 1.0f ) : 1.0f );
 
-		animation::poses_blend ( before, posed, stock::clamp ( in.smooth->blend, 0.0f, 1.0f ), nullptr );
+	if ( blend < 1.0f && animation::skeletons_pose_read ( world::store_bytes ( in.data, earlier ), world::store_size ( in.data, earlier ), static_cast < int32_t > ( joints ), static_cast < int32_t > ( weights ), before ) ) {
+
+		animation::poses_blend ( before, posed, blend, nullptr );
 		posed = stock::move ( before );
 
 	}

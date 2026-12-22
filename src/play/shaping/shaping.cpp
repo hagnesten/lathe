@@ -1,5 +1,6 @@
 #include "play/shaping/shaping.h"
 #include "play/characters/characters.h"
+#include "play/pacing/pacing.h"
 #include "play/stances/stances.h"
 #include "play/wiring/wiring.h"
 
@@ -45,7 +46,7 @@ void play::shaping_tick ( world::world& in ) {
 
 		const animation::shelf_model* model = characters_model ( in, one );
 
-		if ( !model || model->failed || !world::world_has ( in, one, in.types.skeleton_3d ) )
+		if ( !model || model->failed || !world::world_has ( in, one, in.types.skeleton_3d ) || !pacing_poses ( in, one ) )
 			continue;
 
 		if ( !world::world_has ( in, one, in.types.animator_3d ) )

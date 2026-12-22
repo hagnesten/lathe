@@ -1,4 +1,5 @@
 #include "play/swaying/swaying.h"
+#include "play/pacing/pacing.h"
 #include "play/posture/posture.h"
 #include "play/hitting/hitting.h"
 #include "play/characters/characters.h"
@@ -42,7 +43,7 @@ void play::swaying_tick ( world::world& in, float step ) {
 			swaying_around ( in, one.character, chain, around );
 
 		swaying_tips_read ( in, one.holder, tips );
-		animation::swaying_step ( model->bones, posed, body, placed.position, rule, chain, around, step, tips );
+		animation::swaying_step ( model->bones, posed, body, placed.position, rule, chain, around, pacing_step ( in, one.character, step ), tips );
 		swaying_tips_write ( in, one.holder, tips );
 		characters_pose_write ( in, one.character, posed );
 

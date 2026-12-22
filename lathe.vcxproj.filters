@@ -2068,6 +2068,9 @@
     <Filter Include="src\play\overhearing">
       <UniqueIdentifier>{8955A418-CA51-13C2-DC2E-71C64BB438A7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\pacing">
+      <UniqueIdentifier>{6952A676-907E-A502-B91D-06E019A3C88F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\picture">
       <UniqueIdentifier>{CC2052C9-0F2A-4DD8-9CFA-D5ACA6482439}</UniqueIdentifier>
     </Filter>
@@ -3477,6 +3480,9 @@
     </Filter>
     <Filter Include="src\tests\outputs_tests">
       <UniqueIdentifier>{58B5F740-78E5-8200-8C1A-6A3524070686}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\paces_tests">
+      <UniqueIdentifier>{18E96927-E19D-9A9A-8034-D23393602278}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\pacing_tests">
       <UniqueIdentifier>{E8B79739-940E-F995-94F2-8B8045B6B365}</UniqueIdentifier>
@@ -6339,6 +6345,9 @@
     <ClCompile Include="src\play\overhearing\overhearing.cpp">
       <Filter>src\play\overhearing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\pacing\pacing.cpp">
+      <Filter>src\play\pacing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\picture\picture.cpp">
       <Filter>src\play\picture</Filter>
     </ClCompile>
@@ -7592,6 +7601,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\outputs_tests\outputs_tests.cpp">
       <Filter>src\tests\outputs_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\paces_tests\paces_tests.cpp">
+      <Filter>src\tests\paces_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp">
       <Filter>src\tests\pacing_tests</Filter>
@@ -10466,6 +10478,9 @@
     <ClInclude Include="src\play\overhearing\overhearing.h">
       <Filter>src\play\overhearing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\pacing\pacing.h">
+      <Filter>src\play\pacing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\picture\picture.h">
       <Filter>src\play\picture</Filter>
     </ClInclude>
@@ -11761,6 +11776,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\outputs_tests\outputs_tests.h">
       <Filter>src\tests\outputs_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\paces_tests\paces_tests.h">
+      <Filter>src\tests\paces_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\pacing_tests\pacing_tests.h">
       <Filter>src\tests\pacing_tests</Filter>

@@ -147,6 +147,27 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::pace_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::pace_3d, near, .tip = "Up to this far from the nearest camera it is posed on every tick, in meters" ),
+		ROWS_FIELD ( lathe::pace_3d, far, .tip = "From this far on it is posed as seldom as it may be, in meters" ),
+		ROWS_FIELD ( lathe::pace_3d, slowest, .least = 1.0, .most = 64.0, .tip = "The most ticks from one pose to the next" ),
+		ROWS_FIELD ( lathe::pace_3d, every ),
+		ROWS_FIELD ( lathe::pace_3d, since ),
+		ROWS_FIELD ( lathe::pace_3d, span ),
+		ROWS_FIELD ( lathe::pace_3d, passed ),
+		ROWS_FIELD ( lathe::pace_3d, shown )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::pace_budget > [ ] = {
+
+		ROWS_FIELD ( lathe::pace_budget, joints, .tip = "The most joints to pose in a tick, counted over all characters; the farthest with a pace_3d wait longer to keep to it. 0 is no limit" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::tie_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::tie_3d, kind, .names = rows_names < lathe::tie_3d_kind > ( ), .tip = "Follow carries the joint along with its source, point turns it toward its source, twist passes on a share of its source's twist" ),

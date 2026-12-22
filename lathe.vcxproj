@@ -600,6 +600,7 @@
     <ClCompile Include="src\play\music\music.cpp" />
     <ClCompile Include="src\play\navigating\navigating.cpp" />
     <ClCompile Include="src\play\overhearing\overhearing.cpp" />
+    <ClCompile Include="src\play\pacing\pacing.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\posture\posture.cpp" />
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp" />
@@ -1018,6 +1019,7 @@
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\osc_tests\osc_tests.cpp" />
     <ClCompile Include="src\tests\outputs_tests\outputs_tests.cpp" />
+    <ClCompile Include="src\tests\paces_tests\paces_tests.cpp" />
     <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp" />
     <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp" />
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp" />
@@ -1977,6 +1979,7 @@
     <ClInclude Include="src\play\music\music.h" />
     <ClInclude Include="src\play\navigating\navigating.h" />
     <ClInclude Include="src\play\overhearing\overhearing.h" />
+    <ClInclude Include="src\play\pacing\pacing.h" />
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\posture\posture.h" />
     <ClInclude Include="src\play\ragdolling\ragdolling.h" />
@@ -2409,6 +2412,7 @@
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\osc_tests\osc_tests.h" />
     <ClInclude Include="src\tests\outputs_tests\outputs_tests.h" />
+    <ClInclude Include="src\tests\paces_tests\paces_tests.h" />
     <ClInclude Include="src\tests\pacing_tests\pacing_tests.h" />
     <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h" />
     <ClInclude Include="src\tests\pads_tests\pads_tests.h" />
