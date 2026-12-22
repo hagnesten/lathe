@@ -13,6 +13,8 @@ namespace tests {
 
 	void docking_closes_and_shows_views ( check& report );
 
+	void docking_views_are_all_in_the_table ( check& report );
+
 	void docking_writes_and_reads_workspaces ( check& report );
 
 	void docking_refuses_broken_workspaces ( check& report );

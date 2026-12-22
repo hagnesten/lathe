@@ -3607,6 +3607,9 @@
     <Filter Include="src\workshop\versioning">
       <UniqueIdentifier>{2A9C1EA8-F917-B890-807A-945AB1F5F363}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\viewing">
+      <UniqueIdentifier>{C07B6B57-088B-55FF-DBCD-60C6F48FA095}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views">
       <UniqueIdentifier>{978DBA11-93B2-EBD3-1EF9-72989DFFDEEB}</UniqueIdentifier>
     </Filter>
@@ -7037,6 +7040,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\versioning\versioning.cpp">
       <Filter>src\workshop\versioning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\viewing\viewing.cpp">
+      <Filter>src\workshop\viewing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\animation\animation.cpp">
       <Filter>src\workshop\views\animation</Filter>
@@ -10537,6 +10543,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\versioning\versioning.h">
       <Filter>src\workshop\versioning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\viewing\viewing.h">
+      <Filter>src\workshop\viewing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\animation\animation.h">
       <Filter>src\workshop\views\animation</Filter>

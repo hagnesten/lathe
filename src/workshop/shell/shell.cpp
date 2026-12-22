@@ -1,44 +1,21 @@
 #include "workshop/shell/shell.h"
+#include "workshop/viewing/viewing.h"
 #include "animation/reaching/reaching.h"
 #include "workshop/views/hierarchy/hierarchy.h"
-#include "workshop/views/animation/animation.h"
-#include "workshop/views/profiler/profiler.h"
 #include "tools/profiler/marks/marks.h"
-#include "workshop/views/inspector/inspector.h"
-#include "workshop/views/game/game.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
 #include "content/kinds/kinds.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "content/naming/naming.h"
 #include "world/assets/assets.h"
-#include "workshop/views/console/console.h"
 #include "workshop/views/code/code.h"
 #include "workshop/views/start/start.h"
 #include "workshop/views/leaving/leaving.h"
 #include "workshop/views/new_scene/new_scene.h"
 #include "workshop/choosing/choosing.h"
-#include "workshop/views/table/table.h"
-#include "workshop/views/layers/layers.h"
-#include "workshop/views/states/states.h"
-#include "workshop/views/presets/presets.h"
-#include "workshop/views/tutorial/tutorial.h"
-#include "workshop/views/turned/turned.h"
-#include "workshop/views/interface/interface.h"
 #include "workshop/views/joints/joints.h"
 #include "workshop/views/picking/picking.h"
-#include "workshop/views/machine/machine.h"
-#include "workshop/views/mixer/mixer.h"
-#include "workshop/views/errors/errors.h"
-#include "workshop/views/output/output.h"
-#include "workshop/views/references/references.h"
-#include "workshop/views/network/network.h"
-#include "workshop/views/changes/changes.h"
-#include "workshop/views/history/history.h"
-#include "workshop/views/settings/settings.h"
-#include "workshop/views/ship/ship.h"
-#include "workshop/views/content/content.h"
-#include "workshop/views/shortcuts/shortcuts.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/scenes/scenes.h"
 #include "workshop/browsing/browsing.h"
@@ -618,60 +595,10 @@ void workshop::shell_view ( shell& made, int32_t view ) {
 
 	tools::mark_scope viewing ( dock_view_title ( view ), tools::mark_group::EDITOR );
 
-	if ( view == static_cast < int32_t > ( dock_view::HIERARCHY ) )
-		views_hierarchy ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::SCENE ) )
-		views_scene ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::GAME ) )
-		views_game ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::CODE ) )
-		views_code ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::CONSOLE ) )
-		views_console ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::INSPECTOR ) )
-		views_inspector ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::SHIP ) )
-		views_ship ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::CONTENT ) )
-		views_content ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::SHORTCUTS ) )
-		views_shortcuts ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::ERRORS ) )
-		views_errors ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::OUTPUT ) )
-		views_output ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::REFERENCES ) )
-		views_references ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::CHANGES ) )
-		views_changes ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::HISTORY ) )
-		views_history ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::SETTINGS ) )
-		views_settings ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::ANIMATION ) )
-		views_animation ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::TABLE ) )
-		views_table ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::PROFILER ) )
-		views_profiler ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::LAYERS ) )
-		views_layers ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::STATES ) )
-		views_states ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::PRESETS ) )
-		views_presets ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::TUTORIAL ) )
-		views_tutorial ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::TURNED ) )
-		views_turned ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::INTERFACE ) )
-		views_interface ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::NETWORK ) )
-		views_network ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::MACHINE ) )
-		views_machine ( made );
-	else if ( view == static_cast < int32_t > ( dock_view::MIXER ) )
-		views_mixer ( made );
+	const view_row* row = viewing_row ( view );
+
+	if ( row )
+		row->draw ( made );
 
 }
 
@@ -1092,9 +1019,9 @@ float workshop::shell_list_height ( const shell& made, float top, int32_t rows, 
 
 gui::glyph workshop::shell_view_glyph ( int32_t view ) {
 
-	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::CHART, gui::glyph::LAYERS, gui::glyph::SAVE, gui::glyph::BRANCH, gui::glyph::PIN, gui::glyph::INFO, gui::glyph::PICTURE, gui::glyph::BOX, gui::glyph::SOUND, gui::glyph::SPHERE };
+	const view_row* row = viewing_row ( view );
 
-	return view >= 0 && view < DOCK_VIEWS ? shapes [ view ] : gui::glyph::FILE;
+	return row ? row->shape : gui::glyph::FILE;
 
 }
 

@@ -1106,6 +1106,7 @@ SOURCES = \
 	src/workshop/turning/turning.cpp \
 	src/workshop/tutoring/tutoring.cpp \
 	src/workshop/versioning/versioning.cpp \
+	src/workshop/viewing/viewing.cpp \
 	src/workshop/views/animation/animation.cpp \
 	src/workshop/views/body/body.cpp \
 	src/workshop/views/bones/bones.cpp \
@@ -2288,6 +2289,7 @@ HEADERS = \
 	src/workshop/turning/turning.h \
 	src/workshop/tutoring/tutoring.h \
 	src/workshop/versioning/versioning.h \
+	src/workshop/viewing/viewing.h \
 	src/workshop/views/animation/animation.h \
 	src/workshop/views/body/body.h \
 	src/workshop/views/bones/bones.h \

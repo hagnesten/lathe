@@ -1,19 +1,20 @@
 #include "workshop/docking/docking.h"
+#include "workshop/viewing/viewing.h"
 #include "stock/math/scalar/scalar.h"
 
 const char* workshop::dock_view_title ( int32_t view ) {
 
-	const char* titles [ DOCK_VIEWS ] = { "Hierarchy", "Scene", "Game", "Code", "Console", "Inspector", "Ship", "Content", "Shortcuts", "Error List", "Output", "References", "Git Changes", "History", "Settings", "Animation", "Table", "Profiler", "Layers", "States", "State Machine", "Presets", "Tutorial", "Turned Sprites", "Interface", "Mixer", "Network" };
+	const view_row* row = viewing_row ( view );
 
-	return view >= 0 && view < DOCK_VIEWS ? titles [ view ] : "";
+	return row ? row->title : "";
 
 }
 
 const char* workshop::dock_view_key ( int32_t view ) {
 
-	const char* keys [ DOCK_VIEWS ] = { "hierarchy", "scene", "game", "code", "console", "inspector", "ship", "content", "shortcuts", "errors", "output", "references", "changes", "history", "settings", "animation", "table", "profiler", "layers", "states", "machine", "presets", "tutorial", "turned", "interface", "mixer", "network" };
+	const view_row* row = viewing_row ( view );
 
-	return view >= 0 && view < DOCK_VIEWS ? keys [ view ] : "";
+	return row ? row->key : "";
 
 }
 
@@ -184,7 +185,6 @@ bool workshop::dock_workspace_builtin ( const char* name, dock_layout& layout ) 
 		return true;
 
 	}
-
 
 	if ( name && stock::equal ( name, "2D" ) ) {
 

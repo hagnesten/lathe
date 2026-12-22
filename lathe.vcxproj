@@ -1074,6 +1074,7 @@
     <ClCompile Include="src\workshop\turning\turning.cpp" />
     <ClCompile Include="src\workshop\tutoring\tutoring.cpp" />
     <ClCompile Include="src\workshop\versioning\versioning.cpp" />
+    <ClCompile Include="src\workshop\viewing\viewing.cpp" />
     <ClCompile Include="src\workshop\views\animation\animation.cpp" />
     <ClCompile Include="src\workshop\views\body\body.cpp" />
     <ClCompile Include="src\workshop\views\bones\bones.cpp" />
@@ -2242,6 +2243,7 @@
     <ClInclude Include="src\workshop\turning\turning.h" />
     <ClInclude Include="src\workshop\tutoring\tutoring.h" />
     <ClInclude Include="src\workshop\versioning\versioning.h" />
+    <ClInclude Include="src\workshop\viewing\viewing.h" />
     <ClInclude Include="src\workshop\views\animation\animation.h" />
     <ClInclude Include="src\workshop\views\body\body.h" />
     <ClInclude Include="src\workshop\views\bones\bones.h" />

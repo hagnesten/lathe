@@ -1,4 +1,5 @@
 #include "tests/docking_tests/docking_tests.h"
+#include "workshop/viewing/viewing.h"
 #include "stock/strings/writer/writer.h"
 
 int32_t tests::docking_group_of ( const workshop::dock_layout& layout, workshop::dock_view view ) {
@@ -121,6 +122,21 @@ void tests::docking_closes_and_shows_views ( check& report ) {
 
 }
 
+void tests::docking_views_are_all_in_the_table ( check& report ) {
+
+	for ( int32_t view = 0; view < DOCK_VIEWS; view++ ) {
+
+		const workshop::view_row& row = workshop::viewing_rows [ view ];
+
+		report.expect ( static_cast < int32_t > ( row.view ) == view && row.draw && row.title [ 0 ], row.key );
+		report.same ( workshop::dock_view_find ( row.key ), view, "a view is found by its own key" );
+
+	}
+
+	report.expect ( !workshop::viewing_row ( DOCK_NONE ) && !workshop::viewing_row ( DOCK_VIEWS ), "and no other number is a view" );
+
+}
+
 void tests::docking_writes_and_reads_workspaces ( check& report ) {
 
 	workshop::dock_layout layout;
@@ -220,6 +236,7 @@ void tests::docking_tests ( suite& into ) {
 	into.add ( "docking_moves_views_between_groups", docking_moves_views_between_groups );
 	into.add ( "docking_splits_and_collapses", docking_splits_and_collapses );
 	into.add ( "docking_closes_and_shows_views", docking_closes_and_shows_views );
+	into.add ( "docking_views_are_all_in_the_table", docking_views_are_all_in_the_table );
 	into.add ( "docking_writes_and_reads_workspaces", docking_writes_and_reads_workspaces );
 	into.add ( "docking_refuses_broken_workspaces", docking_refuses_broken_workspaces );
 	into.add ( "docking_finds_where_a_tab_drops", docking_finds_where_a_tab_drops );
