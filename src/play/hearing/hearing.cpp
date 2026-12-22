@@ -12,6 +12,7 @@
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
 #include "tools/profiler/marks/marks.h"
+#include "stock/containers/lookup/lookup.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/memory/allocator/allocator.h"
@@ -169,6 +170,8 @@ void play::hearing_stop ( hearing_state& state ) {
 	state.noted.clear ( );
 	state.listeners.clear ( );
 	state.between.ready = false;
+	state.ways.all.clear ( );
+	state.ways.active = false;
 	state.view_time = -1.0;
 
 }
@@ -777,6 +780,69 @@ play::hearing_way play::hearing_shape ( const listener& ear, const air& around, 
 
 }
 
+void play::hearing_block ( hearing_state& state, world::world& in, const listener& ear, const lathe::sound_3d& one, uint64_t key, world::entity source, const stock::vector3d& place, hearing_way& way ) {
+
+	walls_need ( state.between, in );
+
+	if ( one.walls > 0.0f )
+		walls_muffle ( state.between, place, ear.place, source, one.walls, way.tone );
+
+	if ( !( one.paths > 0.0f ) )
+		return;
+
+	route wanted;
+
+	wanted.source = source;
+	wanted.from = stock::relative ( place, stock::vector3d ( ) );
+	wanted.to = stock::relative ( ear.place, stock::vector3d ( ) );
+	wanted.most = one.far;
+
+	if ( walls_clear ( state.between, wanted.from, wanted.to, source, walls_holding ( state.between, wanted.to, source ) ) )
+		return;
+
+	const route& found = routes_ask ( state.ways, state.between, stock::lookup_mix ( key ) ^ ear.key, wanted );
+
+	if ( !found.found )
+		return;
+
+	sound::band_levels bent;
+
+	air_dull ( state.around, found.length, one.air, bent );
+	routes_bend ( found.extra, state.around.speed, bent );
+	hearing_join ( way, falloff_level ( one, found.length ) * ear.volume * stock::saturate ( one.paths ), stock::clamp ( stock::dot ( found.toward, stock::rotate ( ear.turn, { 1.0f, 0.0f, 0.0f } ) ), -1.0f, 1.0f ), bent );
+
+}
+
+void play::hearing_join ( hearing_way& way, float gain, float pan, const sound::band_levels& tone ) {
+
+	float straight = 0.0f;
+	float round = 0.0f;
+	float levels [ BANDS_COUNT ] = { };
+
+	for ( int32_t b = 0; b < BANDS_COUNT; b++ ) {
+
+		float one = way.gain * way.tone.of [ b ];
+		float two = gain * tone.of [ b ];
+
+		straight += one * one;
+		round += two * two;
+		levels [ b ] = stock::sqrt ( one * one + two * two );
+
+	}
+
+	float most = stock::max ( levels [ 0 ], stock::max ( levels [ 1 ], levels [ 2 ] ) );
+
+	if ( !( most > 0.0f ) )
+		return;
+
+	way.pan = ( way.pan * straight + pan * round ) / ( straight + round );
+	way.gain = most;
+
+	for ( int32_t b = 0; b < BANDS_COUNT; b++ )
+		way.tone.of [ b ] = levels [ b ] / most;
+
+}
+
 void play::hearing_update ( hearing_state& state, world::world& in, double seconds ) {
 
 	if ( !state.mixer.started ( ) )
@@ -796,6 +862,7 @@ void play::hearing_update ( hearing_state& state, world::world& in, double secon
 	hearing_retire ( state );
 	state.around = air_find ( in );
 	walls_follow ( state.between, seconds );
+	routes_follow ( state.ways, state.between, seconds );
 	listeners_follow ( in, state.listeners, seconds, state.around.speed );
 
 	for ( hearing_voice& one : state.voices )
@@ -896,8 +963,8 @@ void play::hearing_emitter ( hearing_state& state, world::world& in, world::enti
 
 		hearing_way way = hearing_shape ( ear, state.around, settings, placed.position, placed.rotation, voice.moving );
 
-		if ( way.gain > 0.0f && settings.walls > 0.0f )
-			walls_muffle ( state.between, in, placed.position, ear.place, one, settings.walls, way.tone );
+		if ( way.gain > 0.0f && ( settings.walls > 0.0f || settings.paths > 0.0f ) )
+			hearing_block ( state, in, ear, settings, voice.key, one, placed.position, way );
 
 		if ( way.gain * way.tone.most ( ) >= best.gain * best.tone.most ( ) )
 			best = way;

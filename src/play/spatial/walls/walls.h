@@ -51,14 +51,18 @@ namespace play {
 
 	void walls_build ( walls& state, world::world& in );
 
+	void walls_need ( walls& state, world::world& in );
+
 	float walls_density ( uint32_t kind );
 
 	float walls_loss ( float density, float thickness, float frequency );
 
 	void walls_crossed ( const walls& state, stock::vector3 from, stock::vector3 to, world::entity skip, stock::list < wall_crossing >& out );
 
-	bool walls_clear ( const walls& state, stock::vector3 from, stock::vector3 to, world::entity skip );
+	bool walls_clear ( const walls& state, stock::vector3 from, stock::vector3 to, world::entity skip, world::entity also = world::entity ( ) );
 
-	void walls_muffle ( walls& state, world::world& in, const stock::vector3d& from, const stock::vector3d& to, world::entity skip, float amount, sound::band_levels& levels );
+	world::entity walls_holding ( const walls& state, stock::vector3 point, world::entity skip );
+
+	void walls_muffle ( const walls& state, const stock::vector3d& from, const stock::vector3d& to, world::entity skip, float amount, sound::band_levels& levels );
 
 }

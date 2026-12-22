@@ -7,6 +7,7 @@
 #include "play/spatial/listeners/listeners.h"
 #include "play/spatial/motion/motion.h"
 #include "play/spatial/air/air.h"
+#include "play/spatial/routes/routes.h"
 #include "play/spatial/walls/walls.h"
 #include "play/speakers/speakers.h"
 #include "sound/mixing/mixer/mixer.h"
@@ -96,6 +97,7 @@ namespace play {
 		stock::list < listener > listeners;
 		air around;
 		walls between;
+		routes ways;
 		double view_time = -1.0;
 		int32_t played = 0;
 		stock::text problem;
@@ -194,6 +196,10 @@ namespace play {
 	void hearing_update ( hearing_state& state, world::world& in, double seconds = 0.0 );
 
 	void hearing_emitter ( hearing_state& state, world::world& in, world::entity one, double seconds );
+
+	void hearing_block ( hearing_state& state, world::world& in, const listener& ear, const lathe::sound_3d& one, uint64_t key, world::entity source, const stock::vector3d& place, hearing_way& way );
+
+	void hearing_join ( hearing_way& way, float gain, float pan, const sound::band_levels& tone );
 
 	hearing_voice& hearing_keep ( hearing_state& state, uint64_t key, const stock::text& path );
 

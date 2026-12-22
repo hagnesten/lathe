@@ -23,6 +23,10 @@ namespace tests {
 
 	void spatial_walls_muffle_an_emitter ( check& report );
 
+	void spatial_paths_bend_round_a_corner ( check& report );
+
+	void spatial_paths_follow_a_door ( check& report );
+
 	void spatial_tests ( suite& into );
 
 }

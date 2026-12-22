@@ -23,6 +23,13 @@ void play::walls_follow ( walls& state, double seconds ) {
 
 }
 
+void play::walls_need ( walls& state, world::world& in ) {
+
+	if ( !state.ready )
+		walls_build ( state, in );
+
+}
+
 void play::walls_build ( walls& state, world::world& in ) {
 
 	stock::list < uint8_t > resting;
@@ -135,7 +142,7 @@ void play::walls_crossed ( const walls& state, stock::vector3 from, stock::vecto
 
 }
 
-bool play::walls_clear ( const walls& state, stock::vector3 from, stock::vector3 to, world::entity skip ) {
+bool play::walls_clear ( const walls& state, stock::vector3 from, stock::vector3 to, world::entity skip, world::entity also ) {
 
 	stock::list < int32_t > found;
 	stock::vector3 way = to - from;
@@ -147,7 +154,7 @@ bool play::walls_clear ( const walls& state, stock::vector3 from, stock::vector3
 		const physics::body& one = state.space->bodies [ index ];
 		physics::ray_hit hit;
 
-		if ( one.has_shape && !one.collider.sensor && !( state.owners [ index ] == skip ) && physics::casting_ray ( one.collider, physics::space_hull_of ( *state.space, one.collider ), physics::bodies_shape_pose ( one ), from, way, hit ) )
+		if ( one.has_shape && !one.collider.sensor && !( state.owners [ index ] == skip ) && !( state.owners [ index ] == also ) && physics::casting_ray ( one.collider, physics::space_hull_of ( *state.space, one.collider ), physics::bodies_shape_pose ( one ), from, way, hit ) )
 			return false;
 
 	}
@@ -156,7 +163,27 @@ bool play::walls_clear ( const walls& state, stock::vector3 from, stock::vector3
 
 }
 
-void play::walls_muffle ( walls& state, world::world& in, const stock::vector3d& from, const stock::vector3d& to, world::entity skip, float amount, sound::band_levels& levels ) {
+world::entity play::walls_holding ( const walls& state, stock::vector3 point, world::entity skip ) {
+
+	stock::list < int32_t > found;
+	physics::bounds here = { point, point };
+
+	physics::tree_query ( state.space->broad, here, found );
+
+	for ( int32_t index : found ) {
+
+		const physics::body& one = state.space->bodies [ index ];
+
+		if ( one.has_shape && !one.collider.sensor && !( state.owners [ index ] == skip ) && physics::casting_closest ( one.collider, physics::space_hull_of ( *state.space, one.collider ), physics::bodies_shape_pose ( one ), point ).inside )
+			return state.owners [ index ];
+
+	}
+
+	return world::entity ( );
+
+}
+
+void play::walls_muffle ( const walls& state, const stock::vector3d& from, const stock::vector3d& to, world::entity skip, float amount, sound::band_levels& levels ) {
 
 	stock::vector3 start = { static_cast < float > ( from.x ), static_cast < float > ( from.y ), static_cast < float > ( from.z ) };
 	stock::vector3 end = { static_cast < float > ( to.x ), static_cast < float > ( to.y ), static_cast < float > ( to.z ) };
@@ -165,9 +192,6 @@ void play::walls_muffle ( walls& state, world::world& in, const stock::vector3d&
 
 	if ( distance < 0.001f )
 		return;
-
-	if ( !state.ready )
-		walls_build ( state, in );
 
 	stock::vector3 along = way * ( 1.0f / distance );
 	stock::vector3 across = stock::normalize ( stock::cross ( along, stock::abs ( along.y ) < 0.9f ? stock::vector3 { 0.0f, 1.0f, 0.0f } : stock::vector3 { 1.0f, 0.0f, 0.0f } ) );

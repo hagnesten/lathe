@@ -1858,6 +1858,9 @@
     <Filter Include="src\play\spatial\motion">
       <UniqueIdentifier>{19E32FA9-528C-1D54-F57C-938676233C3D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\spatial\routes">
+      <UniqueIdentifier>{0BFA5DD1-00B2-765A-D244-006092E8EE73}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\spatial\walls">
       <UniqueIdentifier>{C27880A1-0434-3C9D-82BF-E7301C49A507}</UniqueIdentifier>
     </Filter>
@@ -5379,6 +5382,9 @@
     <ClCompile Include="src\play\spatial\motion\motion.cpp">
       <Filter>src\play\spatial\motion</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\spatial\routes\routes.cpp">
+      <Filter>src\play\spatial\routes</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\spatial\walls\walls.cpp">
       <Filter>src\play\spatial\walls</Filter>
     </ClCompile>
@@ -8779,6 +8785,9 @@
     </ClInclude>
     <ClInclude Include="src\play\spatial\motion\motion.h">
       <Filter>src\play\spatial\motion</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\spatial\routes\routes.h">
+      <Filter>src\play\spatial\routes</Filter>
     </ClInclude>
     <ClInclude Include="src\play\spatial\walls\walls.h">
       <Filter>src\play\spatial\walls</Filter>

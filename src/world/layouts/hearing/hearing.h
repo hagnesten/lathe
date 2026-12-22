@@ -28,7 +28,9 @@ namespace world {
 		ROWS_FIELD ( lathe::sound_3d, priority, .tip = "When more play than the mixer has room for, the lowest go quiet first" ),
 		ROWS_FIELD ( lathe::sound_3d, speed, .least = 0.25, .most = 4.0, .tip = "How fast it plays at its own pitch" ),
 		ROWS_FIELD ( lathe::sound_3d, walls, .tip = "How much what stands between muffles it; 1 is as in life" ),
-		ROWS_FIELD ( lathe::sound_3d, air, .tip = "How much the air_3d of the scene dulls it from afar; 1 is as in life" )
+		ROWS_FIELD ( lathe::sound_3d, air, .tip = "How much the air_3d of the scene dulls it from afar; 1 is as in life" ),
+		ROWS_FIELD ( lathe::sound_3d, paths, .least = 0.0, .most = 1.0, .tip = "How much of it is heard round corners and through openings" ),
+		ROWS_FIELD ( lathe::sound_3d, rest, .spare = true )
 
 	};
 

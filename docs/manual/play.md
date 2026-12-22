@@ -175,6 +175,7 @@ A `sound_3d` plays a WAV, AIFF, FLAC, MP3 or Ogg Vorbis file from where its enti
 | `speed` | 1 | how fast it plays, from 0.25 to 4, at the same pitch. At most 16 voices are stretched this way at once; past that a sound's pitch goes along with its speed |
 | `walls` | 0 | how much the colliders between it and the listener muffle it: 0 not at all, 1 as heavy as real ones, 0.5 half as many decibels |
 | `air` | 1 | how much of the scene's [air loss](#air-and-walls) it takes |
+| `paths` | 0 | how loud it is by [a way round](#ways-round-walls) when a wall stands between, from 0, not heard that way, to 1, as a real sound is |
 
 With `inverse` and `square`, over the last fifth of the way to `far` a sound also fades the rest of the way to nothing, so it never cuts off with a click. It is panned by how far to the listener's right or left it is, at equal power, so it keeps its loudness as it crosses the middle. Volume and pan glide over a few milliseconds each frame, so moving sounds do not crackle. The motion that bends its pitch is taken from where the sound and the listener stand from frame to frame, settled over a twentieth of a second; a move faster than sound counts as a jump, not a speed. A sound that does not loop plays once; set `playing` off and on to play it again. The engine system `lathe_hear` keeps this up to date in the draw phase, so sound never changes what happens on the tick.
 
@@ -203,6 +204,12 @@ A sound with `walls` above 0 is muffled by every 3D collider between it and the 
 | `cloth` | 100 |
 
 `density` above 0 takes the place of the kind's. Two centimeters of wood take 23 dB off the low band and 53 off the high one, and 30 centimeters of stone 58 and 88. Five rays half a meter apart are averaged, so a thin post hardly dulls a sound and one that steps behind a corner fades. The colliders are read twenty times for each second of play, and only while a sound that asks for it is in earshot.
+
+### Ways round walls
+
+A sound with `paths` above 0 that has a collider between it and the listener is also heard round it: through a doorway, over a fence, past the end of a wall. Lathe looks for the way in half meter steps among the scene's 3D colliders and pulls it tight round the corners. The sound then comes from the last corner on the way, as loud as its distance along the way makes it. It loses 10 log ( 3 + 20 N ) decibels for bending, 30 at most, where N is how many half waves the way is longer than the straight line, so the high tones bend least. What the wall itself lets through is added.
+
+A way longer than the sound's `far` is not looked for. Openings must be at least half a meter wide. A sound's first search is made as it starts; after that each is looked for again every tenth of a second, over a few frames, so a door that opens or shuts is heard within a moment. Use it with `walls`: a sound that walls do not muffle has no need of a way round.
 
 ### Sound files
 

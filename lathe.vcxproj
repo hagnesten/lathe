@@ -536,6 +536,7 @@
     <ClCompile Include="src\play\spatial\falloff\falloff.cpp" />
     <ClCompile Include="src\play\spatial\listeners\listeners.cpp" />
     <ClCompile Include="src\play\spatial\motion\motion.cpp" />
+    <ClCompile Include="src\play\spatial\routes\routes.cpp" />
     <ClCompile Include="src\play\spatial\walls\walls.cpp" />
     <ClCompile Include="src\play\stepping\stepping.cpp" />
     <ClCompile Include="src\play\swaying\swaying.cpp" />
@@ -1671,6 +1672,7 @@
     <ClInclude Include="src\play\spatial\falloff\falloff.h" />
     <ClInclude Include="src\play\spatial\listeners\listeners.h" />
     <ClInclude Include="src\play\spatial\motion\motion.h" />
+    <ClInclude Include="src\play\spatial\routes\routes.h" />
     <ClInclude Include="src\play\spatial\walls\walls.h" />
     <ClInclude Include="src\play\stepping\stepping.h" />
     <ClInclude Include="src\play\swaying\swaying.h" />

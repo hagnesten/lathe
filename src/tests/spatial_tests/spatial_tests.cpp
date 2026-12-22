@@ -136,13 +136,14 @@ void tests::spatial_walls_lose_by_weight ( check& report ) {
 
 	world::entity wall = spatial_wall ( game, { 0.0, 1.0, 0.0 }, { 10.0f, 4.0f, 0.02f }, lathe::SURFACE_WOOD );
 
-	play::walls_muffle ( between, game, there, here, world::entity ( ), 1.0f, levels );
+	play::walls_need ( between, game );
+	play::walls_muffle ( between, there, here, world::entity ( ), 1.0f, levels );
 	report.close ( spatial_loss ( levels.of [ 0 ] ), 22.54, 0.05, "a wooden wall in the way loses the same in the scene" );
 	levels = sound::band_levels ( );
-	play::walls_muffle ( between, game, there, here, world::entity ( ), 0.5f, levels );
+	play::walls_muffle ( between, there, here, world::entity ( ), 0.5f, levels );
 	report.close ( spatial_loss ( levels.of [ 0 ] ), 11.27, 0.05, "and half of it at an amount of a half" );
 	levels = sound::band_levels ( );
-	play::walls_muffle ( between, game, there, here, wall, 1.0f, levels );
+	play::walls_muffle ( between, there, here, wall, 1.0f, levels );
 	report.expect ( levels.flat ( ), "an emitter's own collider does not muffle it" );
 
 	const stock::vector3d aside = { 5.25, 1.0, 0.0 };
@@ -150,11 +151,13 @@ void tests::spatial_walls_lose_by_weight ( check& report ) {
 	stock::bytes_copy ( world::world_write ( game, wall, game.types.position ), &aside, 24 );
 	levels = sound::band_levels ( );
 	play::walls_follow ( between, 0.01 );
-	play::walls_muffle ( between, game, there, here, world::entity ( ), 1.0f, levels );
+	play::walls_need ( between, game );
+	play::walls_muffle ( between, there, here, world::entity ( ), 1.0f, levels );
 	report.close ( spatial_loss ( levels.of [ 0 ] ), 22.54, 0.05, "the walls are read twenty times a second" );
 	levels = sound::band_levels ( );
 	play::walls_follow ( between, 0.05 );
-	play::walls_muffle ( between, game, there, here, world::entity ( ), 1.0f, levels );
+	play::walls_need ( between, game );
+	play::walls_muffle ( between, there, here, world::entity ( ), 1.0f, levels );
 	report.close ( spatial_loss ( levels.of [ 2 ] ), 0.969, 0.01, "slid aside so its edge covers one ray of five, it takes a fifth of the power" );
 
 }
@@ -212,11 +215,107 @@ void tests::spatial_walls_muffle_an_emitter ( check& report ) {
 
 }
 
+void tests::spatial_paths_bend_round_a_corner ( check& report ) {
+
+	sound::band_levels levels;
+
+	play::routes_bend ( 2.0f, 343.2f, levels );
+	report.close ( spatial_loss ( levels.of [ 0 ] ), 17.87, 0.02, "a way 2 meters longer round an edge loses 10 log ( 3 + 20 N ) dB, 17.9 at 250 Hz" );
+	report.close ( spatial_loss ( levels.of [ 1 ] ), 25.47, 0.02, "25.5 at 1500 Hz" );
+	report.close ( spatial_loss ( levels.of [ 2 ] ), 30.0, 0.001, "and 30, the most, at 8 kHz" );
+
+	world::world game;
+	play::walls between;
+	play::routes ways;
+	play::route wanted;
+
+	world::world_start ( game );
+	spatial_wall ( game, { -10.0, 0.0, 0.0 }, { 20.0f, 40.0f, 0.02f }, lathe::SURFACE_STONE );
+	play::walls_need ( between, game );
+	wanted.from = { -3.0f, 1.2f, -4.0f };
+	wanted.to = { -3.0f, 1.2f, 4.0f };
+	wanted.most = 30.0f;
+
+	const play::route& got = play::routes_ask ( ways, between, 7, wanted );
+
+	report.expect ( got.known && got.found, "a way round the end of a wall is found when the sound starts" );
+	report.close ( got.length, 10.0, 0.05, "3 meters over and 4 past it on both sides, it is twice a 3-4-5 triangle" );
+	report.close ( got.extra, 2.0, 0.05, "2 meters longer than straight through" );
+	report.close ( got.toward.x, 0.6, 0.02, "and it comes from the wall's end, not from behind the wall" );
+	report.close ( got.toward.z, -0.8, 0.02, "at the angle of that triangle" );
+
+}
+
+void tests::spatial_paths_follow_a_door ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-paths", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	hearing_tone_file ( stock::path_join ( root, "hum.wav" ) );
+
+	world::world game;
+	play::hearing_state state;
+	lathe::sound_3d emitter;
+	world::store_handle clip;
+	const stock::vector3d place = { 0.0, 0.0, -4.0 };
+	const stock::vector3d shut = { 3.0, 0.0, -2.0 };
+	const stock::vector3d open = { 3.0, 0.0, 60.0 };
+	float left = 0.0f;
+	float right = 0.0f;
+
+	world::world_start ( game );
+	state.root = root;
+	play::hearing_start ( state, false );
+	world::store_text_set ( game.data, clip, "hum.wav" );
+	stock::bytes_copy ( &emitter.clip, &clip, 8 );
+	emitter.walls = 1.0f;
+	emitter.paths = 1.0f;
+	emitter.far = 12.0f;
+	spatial_wall ( game, { -8.75, 0.0, -2.0 }, { 22.5f, 40.0f, 0.2f }, lathe::SURFACE_STONE );
+	spatial_wall ( game, { 13.5, 0.0, -2.0 }, { 20.0f, 40.0f, 0.2f }, lathe::SURFACE_STONE );
+
+	world::entity door = spatial_wall ( game, shut, { 1.2f, 40.0f, 0.1f }, lathe::SURFACE_WOOD );
+	world::entity hum = world::world_create ( game );
+
+	stock::bytes_copy ( world::world_add ( game, hum, game.types.position ), &place, 24 );
+	stock::bytes_copy ( world::world_add ( game, hum, game.types.sound_3d ), &emitter, sizeof ( emitter ) );
+
+	auto settle = [ & ] ( ) {
+
+		for ( int32_t i = 0; i < 40; i++ )
+			play::hearing_update ( state, game, 1.0 / 64.0 );
+
+		hearing_energy ( state, left, right );
+		hearing_energy ( state, left, right );
+
+	};
+
+	settle ( );
+
+	float closed = left + right;
+
+	report.expect ( state.ways.all.count ( ) == 1 && !state.ways.all [ 0 ].found, "with the door shut there is no way out of the room" );
+	stock::bytes_copy ( world::world_write ( game, door, game.types.position ), &open, 24 );
+	settle ( );
+	report.expect ( state.ways.all.count ( ) == 1 && state.ways.all [ 0 ].found, "opened, the way through it is found" );
+	report.expect ( left + right > closed * 100.0f && right > left * 4.0f, "and the hum comes from the doorway on the right, over 20 dB louder than through the wall" );
+	stock::bytes_copy ( world::world_write ( game, door, game.types.position ), &shut, 24 );
+	settle ( );
+	report.close ( ( left + right ) / closed, 1.0, 0.02, "and shut again it is as before" );
+	play::hearing_stop ( state );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::spatial_tests ( suite& into ) {
 
 	into.add ( "spatial_bands_sum_to_the_whole", spatial_bands_sum_to_the_whole );
 	into.add ( "spatial_air_dulls_far_sounds", spatial_air_dulls_far_sounds );
 	into.add ( "spatial_walls_lose_by_weight", spatial_walls_lose_by_weight );
 	into.add ( "spatial_walls_muffle_an_emitter", spatial_walls_muffle_an_emitter );
+	into.add ( "spatial_paths_bend_round_a_corner", spatial_paths_bend_round_a_corner );
+	into.add ( "spatial_paths_follow_a_door", spatial_paths_follow_a_door );
 
 }

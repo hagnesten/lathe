@@ -568,6 +568,7 @@ SOURCES = \
 	src/play/spatial/falloff/falloff.cpp \
 	src/play/spatial/listeners/listeners.cpp \
 	src/play/spatial/motion/motion.cpp \
+	src/play/spatial/routes/routes.cpp \
 	src/play/spatial/walls/walls.cpp \
 	src/play/stepping/stepping.cpp \
 	src/play/swaying/swaying.cpp \
@@ -1717,6 +1718,7 @@ HEADERS = \
 	src/play/spatial/falloff/falloff.h \
 	src/play/spatial/listeners/listeners.h \
 	src/play/spatial/motion/motion.h \
+	src/play/spatial/routes/routes.h \
 	src/play/spatial/walls/walls.h \
 	src/play/stepping/stepping.h \
 	src/play/swaying/swaying.h \

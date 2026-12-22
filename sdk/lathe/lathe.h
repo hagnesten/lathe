@@ -595,6 +595,8 @@ namespace lathe {
 		float speed = 1.0f;
 		float walls = 0.0f;
 		float air = 1.0f;
+		float paths = 0.0f;
+		bool rest [ 4 ] = { };
 
 	};
 
