@@ -1,4 +1,5 @@
 #include "workshop/skeletons/skeletons.h"
+#include "workshop/filling/filling.h"
 #include "workshop/rigging/rigging.h"
 #include "workshop/journal/journal.h"
 #include "workshop/naming/naming.h"
@@ -123,6 +124,85 @@ stock::text workshop::skeletons_bone_name ( const world::world& in, world::entit
 
 }
 
+bool workshop::skeletons_bones ( document& doc, uint64_t holder, const stock::list < animation::rig_part >& parts, const stock::list < stock::text >& names, stock::list < uint64_t >& bone_ids, stock::text& why ) {
+
+	for ( int32_t rank = 0; rank < parts.count ( ); rank++ ) {
+
+		int32_t index = 0;
+
+		while ( index < parts.count ( ) && parts [ index ].rank != rank )
+			index++;
+
+		const animation::rig_part& part = parts [ index ];
+		uint64_t parent = part.parent < 0 ? holder : bone_ids [ part.parent ];
+		world::entity above = journal_entity ( doc, parent );
+		animation::affine_2d frame = animation::affine_placed ( world::transforms_world ( *doc.in, above ) );
+		animation::affine_2d back;
+		double local_x = 0.0;
+		double local_y = 0.0;
+		double grow = stock::sqrt ( stock::abs ( static_cast < double > ( frame.m [ 0 ] * frame.m [ 3 ] - frame.m [ 2 ] * frame.m [ 1 ] ) ) );
+		double turn = static_cast < double > ( stock::atan2 ( frame.m [ 1 ], frame.m [ 0 ] ) );
+
+		if ( !animation::affine_invert ( frame, back ) || !( grow > 0.0 ) ) {
+
+			why = stock::text ( "the character is scaled to nothing" );
+
+			return false;
+
+		}
+
+		animation::affine_point ( back, part.joint_x, part.joint_y, local_x, local_y );
+
+		double angle = part.angle - turn;
+
+		while ( angle > stock::pi )
+			angle -= stock::pi * 2.0;
+
+		while ( angle <= -stock::pi )
+			angle += stock::pi * 2.0;
+
+		if ( !rigging_bone_make ( doc, parent, names [ index ].get ( ), local_x, local_y, angle, part.length / grow, bone_ids [ index ] ) ) {
+
+			why = doc.problem;
+
+			return false;
+
+		}
+
+	}
+
+	return true;
+
+}
+
+bool workshop::skeletons_skins ( document& doc, const stock::list < animation::rig_part >& parts, const stock::list < uint64_t >& sprite_ids, const stock::list < uint64_t >& bone_ids, bool blend, uint32_t columns, uint32_t rows, stock::text& why ) {
+
+	world::world& in = *doc.in;
+
+	for ( int32_t i = 0; i < parts.count ( ); i++ ) {
+
+		world::entity sprite = journal_entity ( doc, sprite_ids [ i ] );
+		world::entity bones [ 2 ];
+		int32_t count = 0;
+
+		bones [ count++ ] = journal_entity ( doc, bone_ids [ i ] );
+
+		if ( blend && parts [ i ].parent >= 0 )
+			bones [ count++ ] = journal_entity ( doc, bone_ids [ parts [ i ].parent ] );
+
+		stock::text before = journal_capture ( in, sprite, in.types.skin_2d );
+
+		if ( !animation::skins_bind ( in, sprite, bones, count, why ) || !rigging_weights_make ( doc, sprite_ids [ i ], columns, rows, RIGGING_FALLOFF, why ) )
+			return false;
+
+		journal_record ( doc, sprite_ids [ i ], in.types.skin_2d, before, "Bind skin" );
+
+	}
+
+	return true;
+
+}
+
 bool workshop::skeletons_create ( action_context& at, const action_values& given, action_result& out ) {
 
 	uint64_t id = 0;
@@ -174,7 +254,7 @@ bool workshop::skeletons_create ( action_context& at, const action_values& given
 	int32_t order = world::hierarchy_children ( in, root, children );
 	uint64_t holder = journal_create ( *at.doc );
 
-	if ( !journal_set ( *at.doc, holder, "name.value", "\"" SKELETONS_NAME "\"" ) || !journal_move ( *at.doc, holder, id, order ) || !journal_set ( *at.doc, holder, "position.value", "0 0 0" ) ) {
+	if ( !entity_filler ( *at.doc, holder ).text ( "name.value", stock::text ( SKELETONS_NAME ) ).under ( id, order ).set ( "position.value", "0 0 0" ).fine ) {
 
 		out.message = at.doc->problem;
 
@@ -182,82 +262,16 @@ bool workshop::skeletons_create ( action_context& at, const action_values& given
 
 	}
 
-	for ( int32_t rank = 0; rank < parts.count ( ); rank++ ) {
-
-		int32_t index = 0;
-
-		while ( index < parts.count ( ) && parts [ index ].rank != rank )
-			index++;
-
-		const animation::rig_part& part = parts [ index ];
-		uint64_t parent = part.parent < 0 ? holder : bone_ids [ part.parent ];
-		world::entity above = journal_entity ( *at.doc, parent );
-		animation::affine_2d frame = animation::affine_placed ( world::transforms_world ( in, above ) );
-		animation::affine_2d back;
-		double local_x = 0.0;
-		double local_y = 0.0;
-		double grow = stock::sqrt ( stock::abs ( static_cast < double > ( frame.m [ 0 ] * frame.m [ 3 ] - frame.m [ 2 ] * frame.m [ 1 ] ) ) );
-		double turn = static_cast < double > ( stock::atan2 ( frame.m [ 1 ], frame.m [ 0 ] ) );
-
-		if ( !animation::affine_invert ( frame, back ) || !( grow > 0.0 ) ) {
-
-			out.message = stock::text ( "the character is scaled to nothing" );
-
-			return false;
-
-		}
-
-		animation::affine_point ( back, part.joint_x, part.joint_y, local_x, local_y );
-
-		double angle = part.angle - turn;
-		const double half = 3.14159265358979323846;
-
-		while ( angle > half )
-			angle -= half * 2.0;
-
-		while ( angle <= -half )
-			angle += half * 2.0;
-
-		if ( !rigging_bone_make ( *at.doc, parent, names [ index ].get ( ), local_x, local_y, angle, part.length / grow, bone_ids [ index ] ) ) {
-
-			out.message = at.doc->problem;
-
-			return false;
-
-		}
-
-	}
+	if ( !skeletons_bones ( *at.doc, holder, parts, names, bone_ids, out.message ) )
+		return false;
 
 	const char* blending = given.get ( "blend" );
 	bool blend = blending && stock::equal ( blending, "true" );
 	uint32_t columns = static_cast < uint32_t > ( rigging_number ( given, "columns", 1.0 ) );
 	uint32_t rows = static_cast < uint32_t > ( rigging_number ( given, "rows", 1.0 ) );
-	stock::text why;
 
-	for ( int32_t i = 0; i < parts.count ( ); i++ ) {
-
-		world::entity sprite = journal_entity ( *at.doc, sprite_ids [ i ] );
-		world::entity bones [ 2 ];
-		int32_t count = 0;
-
-		bones [ count++ ] = journal_entity ( *at.doc, bone_ids [ i ] );
-
-		if ( blend && parts [ i ].parent >= 0 )
-			bones [ count++ ] = journal_entity ( *at.doc, bone_ids [ parts [ i ].parent ] );
-
-		stock::text before = journal_capture ( in, sprite, in.types.skin_2d );
-
-		if ( !animation::skins_bind ( in, sprite, bones, count, why ) || !rigging_weights_make ( *at.doc, sprite_ids [ i ], columns, rows, RIGGING_FALLOFF, why ) ) {
-
-			out.message = why;
-
-			return false;
-
-		}
-
-		journal_record ( *at.doc, sprite_ids [ i ], in.types.skin_2d, before, "Bind skin" );
-
-	}
+	if ( !skeletons_skins ( *at.doc, parts, sprite_ids, bone_ids, blend, columns, rows, out.message ) )
+		return false;
 
 	int32_t first = 0;
 
