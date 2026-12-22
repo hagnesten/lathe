@@ -6,13 +6,14 @@
 #include "code/compile/link/system/system.h"
 #include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/paths/paths.h"
 
 const char* code::command_usage ( ) {
 
 	return "usage: lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target " COMMAND_TARGET "]\n"
 		"                [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]\n"
-		"                [-L folder] [-l library] [--ir]\n"
+		"                [--stack bytes] [-L folder] [-l library] [--ir] [@file]\n"
 		"  .cpp and .c files are compiled; .obj, .o and .lib files are linked with them.\n"
 		"  Without -c the result is linked into an executable, or a DLL with --dll.\n";
 
@@ -32,16 +33,92 @@ bool code::command_is_source ( const stock::text& path ) {
 
 }
 
-bool code::command_parse ( const stock::list < stock::text >& arguments, int32_t first, command_options& out, stock::writer& why ) {
+bool code::command_spread ( const stock::list < stock::text >& given, int32_t first, stock::list < stock::text >& out, stock::writer& why ) {
+
+	for ( int32_t i = first; i < given.count ( ); i++ ) {
+
+		if ( !given [ i ].starts ( "@" ) ) {
+
+			out.push ( given [ i ] );
+
+			continue;
+
+		}
+
+		stock::text path = given [ i ].part ( 1, given [ i ].size ( ) - 1 );
+		stock::list < uint8_t > bytes;
+
+		if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
+
+			why.add ( "cannot read the options in " ).add ( path );
+
+			return false;
+
+		}
+
+		command_words ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out );
+
+	}
+
+	return true;
+
+}
+
+void code::command_words ( const char* letters, int32_t size, stock::list < stock::text >& out ) {
+
+	stock::writer word;
+	bool inside = false;
+	bool quoted = false;
+
+	for ( int32_t i = 0; i <= size; i++ ) {
+
+		char one = i < size ? letters [ i ] : '\n';
+		bool space = one == ' ' || one == '\t' || one == '\r' || one == '\n';
+
+		if ( i < size && ( quoted || !space ) ) {
+
+			inside = true;
+
+			if ( one == '"' )
+				quoted = !quoted;
+			else
+				word.letter ( one );
+
+		} else if ( inside ) {
+
+			out.push ( word.take ( ) );
+			word.clear ( );
+			inside = false;
+
+		}
+
+	}
+
+}
+
+bool code::command_stack ( const stock::text& value, uint64_t& out ) {
+
+	stock::scanned read = stock::scan_natural ( value.get ( ), value.size ( ), out );
+
+	return read.fine && read.used == value.size ( ) && out > 0;
+
+}
+
+bool code::command_parse ( const stock::list < stock::text >& given, int32_t first, command_options& out, stock::writer& why ) {
+
+	stock::list < stock::text > arguments;
 
 	out = command_options ( );
 
-	for ( int32_t i = first; i < arguments.count ( ); i++ ) {
+	if ( !command_spread ( given, first, arguments, why ) )
+		return false;
+
+	for ( int32_t i = 0; i < arguments.count ( ); i++ ) {
 
 		const stock::text& one = arguments [ i ];
 		bool more = i + 1 < arguments.count ( );
 
-		if ( one == "-o" || one == "-I" || one == "-D" || one == "-L" || one == "-l" || one == "--target" || one == "--entry" || one == "--export" ) {
+		if ( one == "-o" || one == "-I" || one == "-D" || one == "-L" || one == "-l" || one == "--target" || one == "--entry" || one == "--export" || one == "--stack" ) {
 
 			if ( !more ) {
 
@@ -67,8 +144,15 @@ bool code::command_parse ( const stock::list < stock::text >& arguments, int32_t
 				out.target = value;
 			else if ( one == "--entry" )
 				out.entry = value;
-			else
+			else if ( one == "--export" )
 				out.exports.push ( value );
+			else if ( !command_stack ( value, out.stack ) ) {
+
+				why.add ( "--stack needs a number of bytes, not " ).add ( value );
+
+				return false;
+
+			}
 
 			continue;
 
@@ -274,6 +358,7 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 	linking.libraries = options.libraries;
 	linking.exports = options.exports;
 	linking.entry = options.entry;
+	linking.stack_reserve = options.stack;
 	system_library_folders ( linking.library_folders );
 
 	if ( !options.dll && linking.entry.empty ( ) ) {

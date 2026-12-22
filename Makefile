@@ -609,6 +609,7 @@ SOURCES = \
 	src/tests/clips_tests/clips_tests.cpp \
 	src/tests/codec_tests/codec_tests.cpp \
 	src/tests/compile_back_tests/compile_back_tests.cpp \
+	src/tests/compile_command_tests/compile_command_tests.cpp \
 	src/tests/compile_front_tests/compile_front_tests.cpp \
 	src/tests/compile_link_tests/compile_link_tests.cpp \
 	src/tests/compile_samples_tests/compile_samples_tests.cpp \
@@ -1538,6 +1539,7 @@ HEADERS = \
 	src/tests/clips_tests/clips_tests.h \
 	src/tests/codec_tests/codec_tests.h \
 	src/tests/compile_back_tests/compile_back_tests.h \
+	src/tests/compile_command_tests/compile_command_tests.h \
 	src/tests/compile_front_tests/compile_front_tests.h \
 	src/tests/compile_link_tests/compile_link_tests.h \
 	src/tests/compile_samples_tests/compile_samples_tests.h \

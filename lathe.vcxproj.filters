@@ -2062,6 +2062,9 @@
     <Filter Include="src\tests\compile_back_tests">
       <UniqueIdentifier>{4F57F1B9-809F-3F8C-13AE-351553F8323F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\compile_command_tests">
+      <UniqueIdentifier>{F883487C-53BF-D75B-2BBA-C944437E03BA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\compile_front_tests">
       <UniqueIdentifier>{79A3DB1F-144D-DF95-BDA2-44E77DB9F941}</UniqueIdentifier>
     </Filter>
@@ -4757,6 +4760,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\compile_back_tests\compile_back_tests.cpp">
       <Filter>src\tests\compile_back_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\compile_command_tests\compile_command_tests.cpp">
+      <Filter>src\tests\compile_command_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\compile_front_tests\compile_front_tests.cpp">
       <Filter>src\tests\compile_front_tests</Filter>
@@ -7498,6 +7504,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\compile_back_tests\compile_back_tests.h">
       <Filter>src\tests\compile_back_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\compile_command_tests\compile_command_tests.h">
+      <Filter>src\tests\compile_command_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\compile_front_tests\compile_front_tests.h">
       <Filter>src\tests\compile_front_tests</Filter>

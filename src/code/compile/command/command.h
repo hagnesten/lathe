@@ -8,6 +8,7 @@
 #include "code/compile/link/coff/coff.h"
 
 #define COMMAND_TARGET "x86_64-pc-windows-msvc"
+#define COMMAND_STACK 1048576
 
 namespace code {
 
@@ -23,6 +24,7 @@ namespace code {
 		stock::text output;
 		stock::text entry;
 		stock::text target;
+		uint64_t stack = COMMAND_STACK;
 		int32_t level = 0;
 		bool compile_only = false;
 		bool debug = false;
@@ -32,7 +34,13 @@ namespace code {
 
 	};
 
-	bool command_parse ( const stock::list < stock::text >& arguments, int32_t first, command_options& out, stock::writer& why );
+	bool command_spread ( const stock::list < stock::text >& given, int32_t first, stock::list < stock::text >& out, stock::writer& why );
+
+	void command_words ( const char* letters, int32_t size, stock::list < stock::text >& out );
+
+	bool command_stack ( const stock::text& value, uint64_t& out );
+
+	bool command_parse ( const stock::list < stock::text >& given, int32_t first, command_options& out, stock::writer& why );
 
 	int32_t command_run ( const command_options& options, stock::writer& out );
 

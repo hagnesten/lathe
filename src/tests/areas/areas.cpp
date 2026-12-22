@@ -22,6 +22,7 @@
 #include "tests/clips_tests/clips_tests.h"
 #include "tests/codec_tests/codec_tests.h"
 #include "tests/compile_back_tests/compile_back_tests.h"
+#include "tests/compile_command_tests/compile_command_tests.h"
 #include "tests/compile_front_tests/compile_front_tests.h"
 #include "tests/compile_link_tests/compile_link_tests.h"
 #include "tests/compile_samples_tests/compile_samples_tests.h"
@@ -224,6 +225,7 @@ void tests::areas_add ( suite& into ) {
 	clips_tests ( into );
 	codec_tests ( into );
 	compile_back_tests ( into );
+	compile_command_tests ( into );
 	compile_front_tests ( into );
 	compile_link_tests ( into );
 	compile_samples_tests ( into );

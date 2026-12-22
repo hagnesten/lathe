@@ -44,7 +44,7 @@ The code lives in `src/code/compile`:
 ```
 lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target x86_64-pc-windows-msvc]
          [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]
-         [-L folder] [-l library] [--ir]
+         [--stack bytes] [-L folder] [-l library] [--ir] [@file]
 ```
 
 Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is linked: COFF objects from Lathe or from clang and MSVC, and archives (`.lib`). Without `-c` the result is linked into an executable, or into a DLL with `--dll`.
@@ -61,8 +61,10 @@ Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is 
 | `--export name` | Export one more symbol, in the linker's `/EXPORT` form (`name`, `name=target`, `,DATA`, `,PRIVATE`, `,NONAME`, `,@ordinal`) |
 | `--entry name` | The entry point. An executable without one starts in a small piece of code Lathe adds, which calls `int main ( )` and passes its result to `ExitProcess` |
 | `--windows` | An executable for the Windows subsystem instead of the console |
+| `--stack bytes` | The stack the main thread reserves; 1 MB without it |
 | `-L folder`, `-l name` | Library folders and libraries (`-lkernel32` finds `kernel32.lib`). The Windows SDK's `um` and `ucrt` folders are searched after the given ones |
 | `--ir` | Print each function's IR as the front end wrote it |
+| `@file` | More arguments from a file, separated by spaces or lines; double quotes keep spaces |
 
 Errors come back as `file:line:column: error: message`, the exit code is 0 when everything was written, 1 when compiling or linking failed and 2 for a wrong command line.
 
