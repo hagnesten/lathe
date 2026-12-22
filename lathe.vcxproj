@@ -57,6 +57,7 @@
     <ClCompile Include="src\animation\skeletal\swaying\swaying.cpp" />
     <ClCompile Include="src\animation\skeletal\ties\ties.cpp" />
     <ClCompile Include="src\animation\skeletal\variants\variants.cpp" />
+    <ClCompile Include="src\animation\skeletal\wiring\wiring.cpp" />
     <ClCompile Include="src\animation\skins\skins.cpp" />
     <ClCompile Include="src\animation\weights\weights.cpp" />
     <ClCompile Include="src\code\build\checking\checking.cpp" />
@@ -984,6 +985,7 @@
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
     <ClCompile Include="src\tests\window_scale_tests\window_scale_tests.cpp" />
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
+    <ClCompile Include="src\tests\wiring_tests\wiring_tests.cpp" />
     <ClCompile Include="src\tests\world_tests\world_tests.cpp" />
     <ClCompile Include="src\tests\writing_tests\writing_tests.cpp" />
     <ClCompile Include="src\tests\xim_tests\xim_tests.cpp" />
@@ -1182,6 +1184,7 @@
     <ClInclude Include="src\animation\skeletal\swaying\swaying.h" />
     <ClInclude Include="src\animation\skeletal\ties\ties.h" />
     <ClInclude Include="src\animation\skeletal\variants\variants.h" />
+    <ClInclude Include="src\animation\skeletal\wiring\wiring.h" />
     <ClInclude Include="src\animation\skins\skins.h" />
     <ClInclude Include="src\animation\weights\weights.h" />
     <ClInclude Include="src\code\build\checking\checking.h" />
@@ -2149,6 +2152,7 @@
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />
     <ClInclude Include="src\tests\window_scale_tests\window_scale_tests.h" />
     <ClInclude Include="src\tests\window_tests\window_tests.h" />
+    <ClInclude Include="src\tests\wiring_tests\wiring_tests.h" />
     <ClInclude Include="src\tests\world_tests\world_tests.h" />
     <ClInclude Include="src\tests\writing_tests\writing_tests.h" />
     <ClInclude Include="src\tests\xim_tests\xim_tests.h" />

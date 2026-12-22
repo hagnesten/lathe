@@ -106,6 +106,9 @@
     <Filter Include="src\animation\skeletal\variants">
       <UniqueIdentifier>{5DA48341-2CE5-3246-7FBE-D4AF1C1110FA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\wiring">
+      <UniqueIdentifier>{50B2CFEF-4EA2-359C-69F4-AC6E92812FC9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skins">
       <UniqueIdentifier>{A5DDEA0F-5508-634C-5AC6-FF56EA531C2F}</UniqueIdentifier>
     </Filter>
@@ -3325,6 +3328,9 @@
     <Filter Include="src\tests\window_tests">
       <UniqueIdentifier>{CE249E85-BEEB-0568-0B83-BFACC9D769F4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\wiring_tests">
+      <UniqueIdentifier>{3523605A-E00E-B979-B366-5ECED696F392}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\world_tests">
       <UniqueIdentifier>{566243E3-5D76-06F3-0061-25F50E2F8CFF}</UniqueIdentifier>
     </Filter>
@@ -3980,6 +3986,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\variants\variants.cpp">
       <Filter>src\animation\skeletal\variants</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\wiring\wiring.cpp">
+      <Filter>src\animation\skeletal\wiring</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skins\skins.cpp">
       <Filter>src\animation\skins</Filter>
@@ -6762,6 +6771,9 @@
     <ClCompile Include="src\tests\window_tests\window_tests.cpp">
       <Filter>src\tests\window_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\wiring_tests\wiring_tests.cpp">
+      <Filter>src\tests\wiring_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\world_tests\world_tests.cpp">
       <Filter>src\tests\world_tests</Filter>
     </ClCompile>
@@ -7351,6 +7363,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\variants\variants.h">
       <Filter>src\animation\skeletal\variants</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\wiring\wiring.h">
+      <Filter>src\animation\skeletal\wiring</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skins\skins.h">
       <Filter>src\animation\skins</Filter>
@@ -10252,6 +10267,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\window_tests\window_tests.h">
       <Filter>src\tests\window_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\wiring_tests\wiring_tests.h">
+      <Filter>src\tests\wiring_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\world_tests\world_tests.h">
       <Filter>src\tests\world_tests</Filter>

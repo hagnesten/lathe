@@ -63,6 +63,7 @@ SOURCES = \
 	src/animation/skeletal/swaying/swaying.cpp \
 	src/animation/skeletal/ties/ties.cpp \
 	src/animation/skeletal/variants/variants.cpp \
+	src/animation/skeletal/wiring/wiring.cpp \
 	src/animation/skins/skins.cpp \
 	src/animation/weights/weights.cpp \
 	src/code/build/checking/checking.cpp \
@@ -1016,6 +1017,7 @@ SOURCES = \
 	src/tests/window_input_tests/window_input_tests.cpp \
 	src/tests/window_scale_tests/window_scale_tests.cpp \
 	src/tests/window_tests/window_tests.cpp \
+	src/tests/wiring_tests/wiring_tests.cpp \
 	src/tests/world_tests/world_tests.cpp \
 	src/tests/writing_tests/writing_tests.cpp \
 	src/tests/xim_tests/xim_tests.cpp \
@@ -1214,6 +1216,7 @@ HEADERS = \
 	src/animation/skeletal/swaying/swaying.h \
 	src/animation/skeletal/ties/ties.h \
 	src/animation/skeletal/variants/variants.h \
+	src/animation/skeletal/wiring/wiring.h \
 	src/animation/skins/skins.h \
 	src/animation/weights/weights.h \
 	src/code/build/checking/checking.h \
@@ -2195,6 +2198,7 @@ HEADERS = \
 	src/tests/window_input_tests/window_input_tests.h \
 	src/tests/window_scale_tests/window_scale_tests.h \
 	src/tests/window_tests/window_tests.h \
+	src/tests/wiring_tests/wiring_tests.h \
 	src/tests/world_tests/world_tests.h \
 	src/tests/writing_tests/writing_tests.h \
 	src/tests/xim_tests/xim_tests.h \

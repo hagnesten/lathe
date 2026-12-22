@@ -265,6 +265,7 @@
 #include "tests/window_icon_tests/window_icon_tests.h"
 #include "tests/window_input_tests/window_input_tests.h"
 #include "tests/window_scale_tests/window_scale_tests.h"
+#include "tests/wiring_tests/wiring_tests.h"
 #include "tests/world_tests/world_tests.h"
 #include "tests/writing_tests/writing_tests.h"
 #include "tests/xim_tests/xim_tests.h"
@@ -539,6 +540,7 @@ void tests::areas_add ( suite& into ) {
 	window_icon_tests ( into );
 	window_input_tests ( into );
 	window_scale_tests ( into );
+	wiring_tests ( into );
 	world_tests ( into );
 	writing_tests ( into );
 	xim_tests ( into );
