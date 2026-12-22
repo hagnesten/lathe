@@ -6,6 +6,7 @@
 #include "os/network/addresses/addresses.h"
 #include "match/hosted/hosted.h"
 #include "match/feeding/feeding.h"
+#include "play/taping/taping.h"
 
 #define DEDICATED_REPORT_EVERY 10000000000ll
 #define DEDICATED_BEHIND_MOST 1000000000ll
@@ -18,7 +19,11 @@ namespace program {
 
 	int32_t dedicated_serve ( const stock::list < stock::text >& arguments, const stock::text& name, match::match_game& game );
 
-	int32_t dedicated_loop ( match::hosted& of, match::match_feed& feed, int32_t most );
+	bool dedicated_tape ( play::game_tape& into, match::hosted& of, const char* path );
+
+	void dedicated_note ( play::game_tape& into, match::hosted& of );
+
+	int32_t dedicated_loop ( match::hosted& of, match::match_feed& feed, play::game_tape& tape, int32_t most );
 
 	void dedicated_fail ( const char* what, const stock::text& why );
 

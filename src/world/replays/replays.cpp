@@ -140,14 +140,122 @@ void world::replay_save ( const world_replay& tape, stock::list < uint8_t >& out
 
 	binary_put_u32 ( out, static_cast < uint32_t > ( tape.marks.count ( ) ) );
 
-	for ( const replay_mark& one : tape.marks ) {
+	for ( const replay_mark& one : tape.marks )
+		replay_mark_put ( one, out );
 
-		binary_put_u64 ( out, static_cast < uint64_t > ( one.tick ) );
-		binary_put_u64 ( out, static_cast < uint64_t > ( one.from ) );
-		binary_put_u64 ( out, static_cast < uint64_t > ( one.to ) );
-		binary_put_text ( out, one.name );
+}
+
+void world::replay_mark_put ( const replay_mark& one, stock::list < uint8_t >& out ) {
+
+	binary_put_u64 ( out, static_cast < uint64_t > ( one.tick ) );
+	binary_put_u64 ( out, static_cast < uint64_t > ( one.from ) );
+	binary_put_u64 ( out, static_cast < uint64_t > ( one.to ) );
+	binary_put_text ( out, one.name );
+
+}
+
+bool world::replay_mark_take ( binary_reader& reader, replay_mark& out ) {
+
+	out.tick = static_cast < int64_t > ( binary_take_u64 ( reader ) );
+	out.from = static_cast < int64_t > ( binary_take_u64 ( reader ) );
+	out.to = static_cast < int64_t > ( binary_take_u64 ( reader ) );
+	out.name = binary_take_text ( reader );
+
+	return reader.fine && out.from <= out.tick && out.to >= out.tick;
+
+}
+
+void world::replay_piece ( uint32_t kind, const stock::list < uint8_t >& body, stock::list < uint8_t >& out ) {
+
+	binary_put_u32 ( out, kind );
+	binary_put_u32 ( out, static_cast < uint32_t > ( body.count ( ) ) );
+	binary_put ( out, body.data ( ), body.count ( ) );
+
+}
+
+void world::replay_pieces_begin ( const world_replay& tape, stock::list < uint8_t >& out ) {
+
+	stock::list < uint8_t > body;
+	reel named;
+
+	named.name = tape.reels [ 0 ].name;
+	named.types = tape.reels [ 0 ].types;
+	reel_put ( named, body );
+	binary_put_u32 ( out, REPLAYS_MAGIC );
+	binary_put_u32 ( out, REPLAYS_PIECES );
+	replay_piece ( REPLAYS_PIECE_REEL, body, out );
+
+}
+
+void world::replay_pieces_put ( world_replay& tape, bool all, stock::list < uint8_t >& out ) {
+
+	reel& from = tape.reels [ 0 ];
+	stock::list < uint8_t > body;
+
+	while ( from.stretches.count ( ) > ( all ? 0 : 1 ) ) {
+
+		body.clear ( );
+		reel_stretch_put ( from.stretches [ 0 ], body );
+		replay_piece ( REPLAYS_PIECE_STRETCH, body, out );
+		from.stretches.remove ( 0 );
 
 	}
+
+	for ( const replay_mark& one : tape.marks ) {
+
+		body.clear ( );
+		replay_mark_put ( one, body );
+		replay_piece ( REPLAYS_PIECE_MARK, body, out );
+
+	}
+
+	tape.marks.clear ( );
+
+}
+
+bool world::replay_pieces_read ( binary_reader& reader, world_replay& out ) {
+
+	while ( reader.size - reader.at >= 8 ) {
+
+		uint32_t kind = binary_take_u32 ( reader );
+		uint32_t size = binary_take_u32 ( reader );
+		binary_reader body;
+
+		if ( size > reader.size - reader.at )
+			break;
+
+		body.bytes = reader.bytes + reader.at;
+		body.size = size;
+		reader.at += size;
+
+		reel_stretch stretch;
+		replay_mark mark;
+		bool fine = false;
+
+		if ( kind == REPLAYS_PIECE_REEL && out.reels.empty ( ) ) {
+
+			out.reels.push ( reel ( ) );
+			fine = reel_take ( body, out.reels [ 0 ] );
+
+		} else if ( kind == REPLAYS_PIECE_STRETCH && !out.reels.empty ( ) ) {
+
+			fine = reel_stretch_take ( body, stretch ) && reel_follow ( out.reels [ 0 ], stretch );
+
+		} else if ( kind == REPLAYS_PIECE_MARK && out.marks.count ( ) < REPLAYS_MARKS_MOST ) {
+
+			fine = replay_mark_take ( body, mark );
+			out.marks.push ( stock::move ( mark ) );
+
+		}
+
+		if ( !fine || body.at != body.size )
+			return false;
+
+	}
+
+	reader.at = reader.size;
+
+	return !out.reels.empty ( ) && !out.reels [ 0 ].stretches.empty ( );
 
 }
 
@@ -173,6 +281,9 @@ bool world::replay_read ( binary_reader& reader, world_replay& out ) {
 
 	uint32_t magic = binary_take_u32 ( reader );
 	uint32_t version = binary_take_u32 ( reader );
+
+	if ( reader.fine && magic == REPLAYS_MAGIC && version == REPLAYS_PIECES )
+		return replay_pieces_read ( reader, out );
 
 	if ( magic != REPLAYS_MAGIC || version < 1 || version > REPLAYS_VERSION )
 		return false;
@@ -208,7 +319,7 @@ bool world::replay_read ( binary_reader& reader, world_replay& out ) {
 
 		reel made;
 
-		if ( !reel_take ( reader, made ) )
+		if ( !reel_take ( reader, made ) || made.stretches.empty ( ) )
 			return false;
 
 		out.reels.push ( stock::move ( made ) );
@@ -220,16 +331,11 @@ bool world::replay_read ( binary_reader& reader, world_replay& out ) {
 	if ( marks > REPLAYS_MARKS_MOST )
 		return false;
 
-	for ( uint32_t i = 0; i < marks && reader.fine; i++ ) {
+	for ( uint32_t i = 0; i < marks; i++ ) {
 
 		replay_mark made;
 
-		made.tick = static_cast < int64_t > ( binary_take_u64 ( reader ) );
-		made.from = static_cast < int64_t > ( binary_take_u64 ( reader ) );
-		made.to = static_cast < int64_t > ( binary_take_u64 ( reader ) );
-		made.name = binary_take_text ( reader );
-
-		if ( made.from > made.tick || made.to < made.tick )
+		if ( !replay_mark_take ( reader, made ) )
 			return false;
 
 		out.marks.push ( stock::move ( made ) );

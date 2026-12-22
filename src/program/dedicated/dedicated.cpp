@@ -1,6 +1,7 @@
 #include "program/dedicated/dedicated.h"
 #include "program/commands/commands.h"
 #include "program/doing/doing.h"
+#include "play/recording/recording.h"
 #include "os/process/console/console.h"
 #include "os/process/stopping/stopping.h"
 #include "os/time/clock/clock.h"
@@ -42,7 +43,7 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 
 	if ( !option_value ( arguments, "--project" ) ) {
 
-		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--ticks n]" ) );
+		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--record file] [--ticks n]" ) );
 
 		return 1;
 
@@ -138,16 +139,26 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 
 	if ( match::hosted_open ( *made, game, net::sim_settings ( ), &at, nullptr, why ) ) {
 
-		stock::writer said;
+		play::game_tape tape;
 
-		said.add ( "lathe: serving " ).add ( name.empty ( ) ? "the game" : name.get ( ) ).add ( " on " ).add ( os::address_print ( net::endpoint_address ( made->server.link ) ) );
+		if ( dedicated_tape ( tape, *made, option_value ( arguments, "--record" ) ) ) {
 
-		if ( !game.level.name.empty ( ) )
-			said.add ( ", level " ).add ( game.level.name ).letter ( ',' );
+			stock::writer said;
 
-		said.add ( " at " ).fixed ( 1.0 / made->server.step, 2 ).add ( " ticks a second for up to " ).number ( made->server.settings.players ).add ( " players\n" );
-		os::console_write ( said.get ( ), said.size ( ) );
-		code = dedicated_loop ( *made, feed, option_number ( arguments, "--ticks", 0 ) );
+			said.add ( "lathe: serving " ).add ( name.empty ( ) ? "the game" : name.get ( ) ).add ( " on " ).add ( os::address_print ( net::endpoint_address ( made->server.link ) ) );
+
+			if ( !game.level.name.empty ( ) )
+				said.add ( ", level " ).add ( game.level.name ).letter ( ',' );
+
+			said.add ( " at " ).fixed ( 1.0 / made->server.step, 2 ).add ( " ticks a second for up to " ).number ( made->server.settings.players ).add ( " players\n" );
+			os::console_write ( said.get ( ), said.size ( ) );
+			code = dedicated_loop ( *made, feed, tape, option_number ( arguments, "--ticks", 0 ) );
+
+		}
+
+		if ( !play::taping_close ( tape, why ) )
+			dedicated_fail ( "the end of the recording was not written", why );
+
 		match::hosted_close ( *made, os::clock_now ( ) );
 
 	} else {
@@ -162,7 +173,33 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 
 }
 
-int32_t program::dedicated_loop ( match::hosted& of, match::match_feed& feed, int32_t most ) {
+bool program::dedicated_tape ( play::game_tape& into, match::hosted& of, const char* path ) {
+
+	stock::text why;
+
+	if ( !path || play::taping_open ( into, stock::text ( path ), of.play, RECORDING_SERVER, why ) )
+		return true;
+
+	dedicated_fail ( "the recording did not start", why );
+
+	return false;
+
+}
+
+void program::dedicated_note ( play::game_tape& into, match::hosted& of ) {
+
+	stock::text why;
+
+	if ( !into.out.is_open ( ) || of.server.tick % of.server.settings.snapshot_every != 0 || play::taping_tick ( into, of.play, of.server.tick, why ) )
+		return;
+
+	dedicated_fail ( "the recording ended", why );
+	into.out.close ( );
+	of.play.hearing.noting = false;
+
+}
+
+int32_t program::dedicated_loop ( match::hosted& of, match::match_feed& feed, play::game_tape& tape, int32_t most ) {
 
 	net::server_side& server = of.server;
 	int64_t step = static_cast < int64_t > ( server.step * 1.0e9 );
@@ -178,6 +215,7 @@ int32_t program::dedicated_loop ( match::hosted& of, match::match_feed& feed, in
 		os::clock_rest_until ( next );
 		fine = match::hosted_timed_tick ( of, os::clock_now ( ) );
 		match::feeding_update ( feed, *of.play.in, os::clock_now ( ) );
+		dedicated_note ( tape, of );
 		done++;
 		next += step;
 

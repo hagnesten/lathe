@@ -510,6 +510,7 @@ SOURCES = \
 	src/play/shadowing/shadowing.cpp \
 	src/play/stepping/stepping.cpp \
 	src/play/swaying/swaying.cpp \
+	src/play/taping/taping.cpp \
 	src/play/tiling/tiling.cpp \
 	src/play/timing/timing.cpp \
 	src/play/watching/watching.cpp \
@@ -1524,6 +1525,7 @@ HEADERS = \
 	src/play/shadowing/shadowing.h \
 	src/play/stepping/stepping.h \
 	src/play/swaying/swaying.h \
+	src/play/taping/taping.h \
 	src/play/tiling/tiling.h \
 	src/play/timing/timing.h \
 	src/play/watching/watching.h \

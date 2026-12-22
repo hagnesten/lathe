@@ -72,6 +72,12 @@ namespace world {
 
 	bool reel_pack ( reel_stretch& one );
 
+	void reel_stretch_put ( const reel_stretch& one, stock::list < uint8_t >& out );
+
+	bool reel_stretch_take ( binary_reader& reader, reel_stretch& out );
+
+	bool reel_follow ( reel& of, reel_stretch& next );
+
 	void reel_put ( const reel& of, stock::list < uint8_t >& out );
 
 	bool reel_take ( binary_reader& reader, reel& out );

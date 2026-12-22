@@ -1657,6 +1657,9 @@
     <Filter Include="src\play\swaying">
       <UniqueIdentifier>{F84C9756-34CB-2D15-F010-176A3485C005}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\taping">
+      <UniqueIdentifier>{DA5F01A5-5CC3-D2D5-31A8-273C864E0EF2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\tiling">
       <UniqueIdentifier>{CA252460-8294-4A1A-386D-F901C2CF2797}</UniqueIdentifier>
     </Filter>
@@ -4758,6 +4761,9 @@
     <ClCompile Include="src\play\swaying\swaying.cpp">
       <Filter>src\play\swaying</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\taping\taping.cpp">
+      <Filter>src\play\taping</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\tiling\tiling.cpp">
       <Filter>src\play\tiling</Filter>
     </ClCompile>
@@ -7753,6 +7759,9 @@
     </ClInclude>
     <ClInclude Include="src\play\swaying\swaying.h">
       <Filter>src\play\swaying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\taping\taping.h">
+      <Filter>src\play\taping</Filter>
     </ClInclude>
     <ClInclude Include="src\play\tiling\tiling.h">
       <Filter>src\play\tiling</Filter>

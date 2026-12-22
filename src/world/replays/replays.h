@@ -11,6 +11,10 @@
 #define REPLAYS_VERSION 2u
 #define REPLAYS_REELS_MOST 256
 #define REPLAYS_MARKS_MOST 65536
+#define REPLAYS_PIECES 3u
+#define REPLAYS_PIECE_REEL 1u
+#define REPLAYS_PIECE_STRETCH 2u
+#define REPLAYS_PIECE_MARK 3u
 
 namespace world {
 
@@ -55,6 +59,18 @@ namespace world {
 	replay_check replay_play ( const world_replay& tape, world& into, schedule& plan, jobs::pool* on );
 
 	void replay_save ( const world_replay& tape, stock::list < uint8_t >& out );
+
+	void replay_mark_put ( const replay_mark& one, stock::list < uint8_t >& out );
+
+	bool replay_mark_take ( binary_reader& reader, replay_mark& out );
+
+	void replay_piece ( uint32_t kind, const stock::list < uint8_t >& body, stock::list < uint8_t >& out );
+
+	void replay_pieces_begin ( const world_replay& tape, stock::list < uint8_t >& out );
+
+	void replay_pieces_put ( world_replay& tape, bool all, stock::list < uint8_t >& out );
+
+	bool replay_pieces_read ( binary_reader& reader, world_replay& out );
 
 	bool replay_load ( const uint8_t* bytes, int64_t size, world_replay& out );
 

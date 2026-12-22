@@ -478,6 +478,7 @@
     <ClCompile Include="src\play\shadowing\shadowing.cpp" />
     <ClCompile Include="src\play\stepping\stepping.cpp" />
     <ClCompile Include="src\play\swaying\swaying.cpp" />
+    <ClCompile Include="src\play\taping\taping.cpp" />
     <ClCompile Include="src\play\tiling\tiling.cpp" />
     <ClCompile Include="src\play\timing\timing.cpp" />
     <ClCompile Include="src\play\watching\watching.cpp" />
@@ -1478,6 +1479,7 @@
     <ClInclude Include="src\play\shadowing\shadowing.h" />
     <ClInclude Include="src\play\stepping\stepping.h" />
     <ClInclude Include="src\play\swaying\swaying.h" />
+    <ClInclude Include="src\play\taping\taping.h" />
     <ClInclude Include="src\play\tiling\tiling.h" />
     <ClInclude Include="src\play\timing\timing.h" />
     <ClInclude Include="src\play\watching\watching.h" />

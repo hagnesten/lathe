@@ -8,6 +8,7 @@
 #include "workshop/emblem/emblem.h"
 #include "world/scenes/scenes.h"
 #include "world/resources/resources.h"
+#include "play/recording/recording.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/process/spawn/spawn.h"
@@ -243,11 +244,22 @@ void tests::ship_makes_a_server_without_pictures_or_sounds ( check& report ) {
 		settings.arguments.push ( stock::text ( "32" ) );
 		settings.arguments.push ( stock::text ( "--level" ) );
 		settings.arguments.push ( stock::text ( "yard" ) );
+		settings.arguments.push ( stock::text ( "--record" ) );
+		settings.arguments.push ( stock::path_join ( root, "match.replay" ) );
 
 		bool ran = child.start ( settings ) && child.wait ( BUILD_WAIT ) && child.exit_code ( ) == 0;
 		stock::text said = child.output_text ( );
 
 		report.expect ( ran && said.find ( "serving Mover on 127.0.0.1:" ) >= 0 && said.find ( "at 128.00 ticks a second" ) >= 0 && said.find ( ", level yard" ) >= 0 && said.find ( "stopped after 32 ticks" ) >= 0, ran ? said.get ( ) : "it serves the game when it is run" );
+		child.close ( );
+
+		world::world_replay tape;
+		stock::text why;
+
+		report.expect ( play::recording_load ( stock::path_join ( root, "match.replay" ), tape, why ) && world::reel_count ( tape.reels [ 0 ] ) == 32 && world::reel_tick ( tape.reels [ 0 ], 31 ) == 32, why.empty ( ) ? "and --record keeps each of its ticks in a file the editor plays" : why.get ( ) );
+		ran = child.start ( settings ) && child.wait ( BUILD_WAIT );
+		said = child.error_text ( );
+		report.expect ( ran && child.exit_code ( ) == 1 && said.find ( "never replaces another" ) >= 0, said.get ( ) );
 		child.close ( );
 
 	}

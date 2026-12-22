@@ -4,6 +4,8 @@
 #include "world/snapshots/snapshots.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/random/random.h"
+#include "stock/math/scalar/scalar.h"
+#include "world/binary/binary.h"
 
 void tests::replays_drive ( world::system_context& context ) {
 
@@ -198,10 +200,89 @@ void tests::replays_read_files_from_before_worlds_were_kept ( check& report ) {
 
 }
 
+void tests::a_recording_written_in_pieces_survives_being_cut_short ( check& report ) {
+
+	world::world game;
+	replays_setup setup;
+	world::world_replay kept;
+	world::world_replay loaded;
+	stock::list < uint8_t > file;
+	stock::list < uint8_t > want;
+	stock::list < uint8_t > got;
+	stock::list < int32_t > ends;
+	int32_t held = 0;
+
+	replays_prepare ( game, setup, true );
+	kept.reels.push ( world::reel ( ) );
+	world::reel_start ( kept.reels [ 0 ], "server", game );
+	world::replay_pieces_begin ( kept, file );
+
+	for ( int32_t tick = 1; tick <= 200; tick++ ) {
+
+		float push = static_cast < float > ( tick ) * 0.01f;
+
+		stock::bytes_copy ( world::resource_add ( game, setup.input ), &push, 4 );
+		world::schedule_tick ( setup.plan, game, nullptr );
+		world::reel_add ( kept.reels [ 0 ], game, tick, stock::list < uint8_t > ( ) );
+
+		if ( tick == 100 )
+			kept.marks.push ( { 100, 90, 110, stock::text ( "bomb" ) } );
+
+		if ( tick == 150 )
+			world::binary_write ( game, want );
+
+		int32_t before = file.count ( );
+
+		world::replay_pieces_put ( kept, false, file );
+		held = stock::max ( held, world::reel_count ( kept.reels [ 0 ] ) );
+
+		if ( file.count ( ) != before )
+			ends.push ( file.count ( ) );
+
+	}
+
+	world::replay_pieces_put ( kept, true, file );
+	report.same ( held, 64, "only the 64 newest worlds wait in memory" );
+
+	world::reel_view view;
+
+	if ( !report.expect ( world::replay_load ( file.data ( ), file.count ( ), loaded ) && loaded.reels.count ( ) == 1 && world::reel_count ( loaded.reels [ 0 ] ) == 200 && loaded.marks.count ( ) == 1 && loaded.marks [ 0 ].name == "bomb", "the pieces read back as one recording of 200 ticks with its mark" ) )
+		return;
+
+	world::reel_seek ( loaded.reels [ 0 ], view, 149 );
+	world::reel_world ( loaded.reels [ 0 ], view, got );
+	report.expect ( got.count ( ) == want.count ( ) && stock::bytes_equal ( got.data ( ), want.data ( ), got.count ( ) ), "and tick 150 is the world as it was" );
+
+	int32_t least = 200;
+	int32_t whole = ends [ ends.count ( ) - 1 ];
+
+	for ( int32_t cut = whole; cut < file.count ( ); cut += 7 )
+		least = stock::min ( least, world::replay_load ( file.data ( ), cut, loaded ) ? world::reel_count ( loaded.reels [ 0 ] ) : 0 );
+
+	report.same ( least, 192, "a server that dies leaves everything up to the last whole piece, 192 ticks" );
+
+	stock::random_state random = stock::random_seeded ( 9 );
+
+	for ( int32_t i = 0; i < 3000; i++ ) {
+
+		stock::list < uint8_t > bad = file;
+
+		bad [ static_cast < int32_t > ( stock::random_below ( random, bad.count ( ) ) ) ] = static_cast < uint8_t > ( stock::random_below ( random, 256 ) );
+		bad [ static_cast < int32_t > ( stock::random_below ( random, 400 ) ) ] = static_cast < uint8_t > ( stock::random_below ( random, 256 ) );
+		view = world::reel_view ( );
+
+		if ( world::replay_load ( bad.data ( ), bad.count ( ), loaded ) )
+			world::reel_seek ( loaded.reels [ 0 ], view, world::reel_count ( loaded.reels [ 0 ] ) / 2 );
+
+	}
+
+}
+
 void tests::replays_tests ( suite& into ) {
 	into.add ( "replays_play_back_to_the_same_hashes", replays_play_back_to_the_same_hashes );
 	into.add ( "replays_find_the_first_tick_that_differs", replays_find_the_first_tick_that_differs );
 	into.add ( "replays_refuse_damaged_files", replays_refuse_damaged_files );
+	into.add ( "a_recording_written_in_pieces_survives_being_cut_short", a_recording_written_in_pieces_survives_being_cut_short );
 	into.add ( "replays_read_files_from_before_worlds_were_kept", replays_read_files_from_before_worlds_were_kept );
 
 }

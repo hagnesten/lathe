@@ -207,6 +207,78 @@ bool world::reel_pack ( reel_stretch& one ) {
 
 }
 
+void world::reel_stretch_put ( const reel_stretch& one, stock::list < uint8_t >& out ) {
+
+	reel_stretch open;
+
+	if ( !one.packed ) {
+
+		open = one;
+		reel_pack ( open );
+
+	}
+
+	const reel_stretch& packed = one.packed ? one : open;
+
+	binary_put_u32 ( out, static_cast < uint32_t > ( one.ticks.count ( ) ) );
+
+	for ( int64_t tick : one.ticks )
+		binary_put_u64 ( out, static_cast < uint64_t > ( tick ) );
+
+	binary_put_u32 ( out, static_cast < uint32_t > ( packed.size ) );
+	binary_put_u32 ( out, static_cast < uint32_t > ( packed.steps.count ( ) ) );
+	binary_put ( out, packed.steps.data ( ), packed.steps.count ( ) );
+
+}
+
+bool world::reel_stretch_take ( binary_reader& reader, reel_stretch& out ) {
+
+	uint32_t ticks = binary_take_u32 ( reader );
+	int64_t before = -1;
+
+	out = reel_stretch ( );
+
+	if ( !reader.fine || ticks == 0 || ticks > REELS_STRETCH )
+		return false;
+
+	for ( uint32_t t = 0; t < ticks; t++ ) {
+
+		int64_t tick = static_cast < int64_t > ( binary_take_u64 ( reader ) );
+
+		if ( !reader.fine || tick <= before )
+			return false;
+
+		out.ticks.push ( tick );
+		before = tick;
+
+	}
+
+	uint32_t size = binary_take_u32 ( reader );
+	uint32_t packed = binary_take_u32 ( reader );
+
+	if ( !reader.fine || size > INFLATE_OUT_MOST || reader.at + packed > reader.size )
+		return false;
+
+	out.steps.add ( reader.bytes + reader.at, static_cast < int32_t > ( packed ) );
+	out.size = static_cast < int32_t > ( size );
+	out.packed = true;
+	reader.at += packed;
+
+	return true;
+
+}
+
+bool world::reel_follow ( reel& of, reel_stretch& next ) {
+
+	if ( !of.stretches.empty ( ) && ( of.stretches.back ( ).ticks.count ( ) < REELS_STRETCH || next.ticks [ 0 ] <= of.stretches.back ( ).ticks.back ( ) ) )
+		return false;
+
+	of.stretches.push ( stock::move ( next ) );
+
+	return true;
+
+}
+
 void world::reel_put ( const reel& of, stock::list < uint8_t >& out ) {
 
 	binary_put_text ( out, of.name );
@@ -214,29 +286,8 @@ void world::reel_put ( const reel& of, stock::list < uint8_t >& out ) {
 	binary_put ( out, of.types.data ( ), of.types.count ( ) );
 	binary_put_u32 ( out, static_cast < uint32_t > ( of.stretches.count ( ) ) );
 
-	for ( const reel_stretch& one : of.stretches ) {
-
-		binary_put_u32 ( out, static_cast < uint32_t > ( one.ticks.count ( ) ) );
-
-		for ( int64_t tick : one.ticks )
-			binary_put_u64 ( out, static_cast < uint64_t > ( tick ) );
-
-		reel_stretch open;
-
-		if ( !one.packed ) {
-
-			open = one;
-			reel_pack ( open );
-
-		}
-
-		const reel_stretch& packed = one.packed ? one : open;
-
-		binary_put_u32 ( out, static_cast < uint32_t > ( packed.size ) );
-		binary_put_u32 ( out, static_cast < uint32_t > ( packed.steps.count ( ) ) );
-		binary_put ( out, packed.steps.data ( ), packed.steps.count ( ) );
-
-	}
+	for ( const reel_stretch& one : of.stretches )
+		reel_stretch_put ( one, out );
 
 }
 
@@ -254,43 +305,17 @@ bool world::reel_take ( binary_reader& reader, reel& out ) {
 	reader.at += types;
 
 	uint32_t stretches = binary_take_u32 ( reader );
-	int64_t before = -1;
 
 	for ( uint32_t s = 0; s < stretches; s++ ) {
 
 		reel_stretch made;
-		uint32_t ticks = binary_take_u32 ( reader );
 
-		if ( !reader.fine || ticks == 0 || ticks > REELS_STRETCH || ( ticks < REELS_STRETCH && s + 1 < stretches ) )
+		if ( !reel_stretch_take ( reader, made ) || !reel_follow ( out, made ) )
 			return false;
-
-		for ( uint32_t t = 0; t < ticks; t++ ) {
-
-			int64_t tick = static_cast < int64_t > ( binary_take_u64 ( reader ) );
-
-			if ( !reader.fine || tick <= before )
-				return false;
-
-			made.ticks.push ( tick );
-			before = tick;
-
-		}
-
-		uint32_t size = binary_take_u32 ( reader );
-		uint32_t packed = binary_take_u32 ( reader );
-
-		if ( !reader.fine || size > INFLATE_OUT_MOST || reader.at + packed > reader.size )
-			return false;
-
-		made.steps.add ( reader.bytes + reader.at, static_cast < int32_t > ( packed ) );
-		made.size = static_cast < int32_t > ( size );
-		made.packed = true;
-		reader.at += packed;
-		out.stretches.push ( stock::move ( made ) );
 
 	}
 
-	return reader.fine && !out.stretches.empty ( );
+	return reader.fine;
 
 }
 

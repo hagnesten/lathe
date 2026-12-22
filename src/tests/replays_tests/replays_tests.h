@@ -41,6 +41,8 @@ namespace tests {
 
 	void replays_read_files_from_before_worlds_were_kept ( check& report );
 
+	void a_recording_written_in_pieces_survives_being_cut_short ( check& report );
+
 	void replays_tests ( suite& into );
 
 }
