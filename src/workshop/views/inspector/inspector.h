@@ -53,6 +53,8 @@ namespace workshop {
 
 	bool views_inspector_section_tools ( shell& made, const world::world& in, int32_t type, stock::text& pending );
 
+	bool views_inspector_own_rows ( shell& made, const world::world& in, world::entity one, int32_t type, const world::field_record& field, inspector_keying& keying, stock::text& pending );
+
 	void views_inspector_field ( shell& made, const world::world& in, world::entity one, int32_t type, const world::field_record& field, const uint8_t* cell, inspector_keying& keying, stock::text& pending );
 
 	void views_inspector_read ( const shell& made, const world::world& in, int32_t type, const world::field_record& field, const uint8_t* cell, inspector_value& out );

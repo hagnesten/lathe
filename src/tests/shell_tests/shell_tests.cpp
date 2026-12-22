@@ -245,8 +245,9 @@ void tests::shell_plays_a_copy_of_the_scene ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 
 	gui::node play;
+	gui::node section;
 
-	if ( !shell_take ( report, shell_node ( made, gui::node_kind::BUTTON, "Play" ), "Play", play ) )
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::BUTTON, "Play" ), "Play", play ) || !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "Position" ), "Position", section ) )
 		return;
 
 	shell_frame_at ( made, &play, true );
@@ -266,6 +267,10 @@ void tests::shell_plays_a_copy_of_the_scene ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Playing, tick 3" ) && !shell_hinted ( made, "Add component" ) && !shell_node ( made, gui::node_kind::CHECK, nullptr ), "the views show the play world, read only" );
 	report.expect ( !workshop::actions_command ( registry, at, "entity_create" ).fine, "editing is refused while the game plays" );
+
+	const gui::node* shown = shell_node ( made, gui::node_kind::TEXT, "Position" );
+
+	report.expect ( shown && shown->place_y == section.place_y, "the inspector's rows stay where they were when play starts" );
 
 	gui::node pause;
 

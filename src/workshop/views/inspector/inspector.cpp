@@ -123,6 +123,7 @@ void workshop::views_inspector_head ( shell& made, const world::world& in, world
 	int32_t line = gui::row ( ui, "name", made.look.space_small );
 	int32_t name = gui::label ( ui, named.get ( ) );
 
+	gui::size ( ui, line, 0.0f, SHELL_TOOL_SIDE );
 	gui::align ( ui, line, gui::node_align::CENTER );
 	gui::with_icon ( ui, name, views_hierarchy_glyph ( in, one ), gui::tone::TEXT_DIM );
 	gui::grow ( ui, name, 1.0f );
@@ -240,27 +241,37 @@ bool workshop::views_inspector_section_tools ( shell& made, const world::world& 
 
 }
 
-void workshop::views_inspector_field ( shell& made, const world::world& in, world::entity one, int32_t type, const world::field_record& field, const uint8_t* cell, inspector_keying& keying, stock::text& pending ) {
+bool workshop::views_inspector_own_rows ( shell& made, const world::world& in, world::entity one, int32_t type, const world::field_record& field, inspector_keying& keying, stock::text& pending ) {
 
-	gui::context& ui = made.ui;
 	bool morphs = type == in.types.morph_3d;
 	bool rigged = type == in.types.rig_3d;
 	bool stances = type == in.types.stances_3d;
 
-	if ( ( morphs || rigged || stances || type == in.types.animator_3d ) && ( field.name == "keys" || field.name == "values" ) ) {
+	if ( !morphs && !rigged && !stances && type != in.types.animator_3d )
+		return false;
 
-		if ( field.name == "keys" && morphs )
-			views_morphs ( made, in, one, keying, pending );
-		else if ( field.name == "keys" && rigged )
-			views_controls ( made, in, one, keying, pending );
-		else if ( field.name == "keys" && stances )
-			views_stances ( made, in, one, keying, pending );
-		else if ( field.name == "keys" )
-			views_parameters ( made, in, one, pending );
+	if ( field.name != "keys" )
+		return field.name == "values";
 
+	if ( morphs )
+		views_morphs ( made, in, one, keying, pending );
+	else if ( rigged )
+		views_controls ( made, in, one, keying, pending );
+	else if ( stances )
+		views_stances ( made, in, one, keying, pending );
+	else
+		views_parameters ( made, in, one, pending );
+
+	return true;
+
+}
+
+void workshop::views_inspector_field ( shell& made, const world::world& in, world::entity one, int32_t type, const world::field_record& field, const uint8_t* cell, inspector_keying& keying, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+
+	if ( views_inspector_own_rows ( made, in, one, type, field, keying, pending ) )
 		return;
-
-	}
 
 	if ( type == in.types.gesture_3d && views_gestures_key ( made, in, one, field, pending ) )
 		return;
