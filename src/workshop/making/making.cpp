@@ -1,4 +1,5 @@
 #include "workshop/making/making.h"
+#include "workshop/filling/filling.h"
 #include "workshop/journal/journal.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/listing/listing.h"
@@ -9,123 +10,171 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
+#include "world/layouts/physics/physics.h"
 
 void workshop::making_register ( action_registry& registry ) {
 
-	const char* kinds [ MAKING_KINDS ] = { "cube", "sphere", "plane", "cylinder", "cone", "camera", "light", "point_light", "spot_light", "area_light", "sky", "sprite" };
-	stock::list < action_argument > made_of;
-	action_argument kind = actions_argument ( "kind", argument_kind::CHOICE, "What to make: a solid, a 3D camera, a sun (light), a point light, a spot light, an area light, a sky or a sprite card", true, nullptr );
-	action_definition made;
-	stock::text why;
+	stock::writer kinds;
 
-	for ( const char* one : kinds )
-		kind.choices.push ( stock::text ( one ) );
+	for ( const char* kind : world::rows_words < lathe::body_kind > )
+		kinds.add ( kinds.size ( ) > 0 ? " " : "" ).add ( kind );
 
-	made_of.push ( kind );
-	made_of.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
-	made.name = stock::text ( "entity_create_3d" );
-	made.title = stock::text ( "Create 3D object" );
-	made.description = stock::text ( "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, or an upright sprite card. It is selected and is one step." );
-	made.menu = stock::text ( "Entity/3D object" );
-	made.keywords = stock::text ( "cube sphere plane cylinder cone camera light sun point spot area lamp bulb torch panel softbox window sky skybox sprite card billboard mesh solid primitive add new" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.journaled = true;
-	made.arguments = made_of;
-	made.run = making_object;
-	actions_register ( registry, made, why );
+	const argument_row parent = { .name = "parent", .kind = argument_kind::ENTITY, .tip = "The entity to make it under, as @id; none for the top", .fallback = "none" };
+	const action_row rows [ ] = {
+		{
+			.name = "entity_create_3d",
+			.title = "Create 3D object",
+			.description = "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a point light hanging over the middle, a spot light aimed down at it, an area light like a softbox above it, a sky, or an upright sprite card. It is selected and is one step.",
+			.menu = "Entity/3D object",
+			.keywords = "cube sphere plane cylinder cone camera light sun point spot area lamp bulb torch panel softbox window sky skybox sprite card billboard mesh solid primitive add new",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = making_object,
+			.arguments = {
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a solid, a 3D camera, a sun (light), a point light, a spot light, an area light, a sky or a sprite card", .required = true, .choices = "cube sphere plane cylinder cone camera light point_light spot_light area_light sky sprite" },
+				parent
+			}
+		},
+		{
+			.name = "entity_create_model",
+			.title = "Create from model",
+			.description = "Makes an entity named after a model file that draws the model where it stands, its parts in their materials' colors. It is selected and is one step.",
+			.keywords = "model mesh gltf glb obj fbx import place add",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+			.run = making_model,
+			.arguments = { { .name = "path", .tip = "A .gltf, .glb, .obj or .fbx file in the game's folder, relative to it", .required = true }, parent }
+		},
+		{
+			.name = "entity_create_sprite",
+			.title = "Create sprite from picture",
+			.description = "Makes an entity named after a picture file that shows it as an upright card in the 3D scene, one meter high, lit and casting its shape as a shadow. It is selected and is one step.",
+			.keywords = "sprite picture png card billboard flat place add",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+			.run = making_sprite,
+			.arguments = { { .name = "path", .tip = "A picture in the game's folder, relative to it", .required = true }, parent }
+		},
+		{
+			.name = "body_add",
+			.title = "Add physics body",
+			.description = "Gives an entity a rigid body and a collider fitted to what it shows: a box for a cube, a ball for a sphere, a cylinder or a cone for those, a thin static box for a plane, and a box or a circle for a 2D shape. It is one step.",
+			.menu = "Entity/Physics body",
+			.keywords = "physics rigid body collider collision gravity fall dynamic static kinematic",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = making_body,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to give a body, as @id", .required = true },
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "How the body moves: dynamic falls and is pushed, kinematic moves only at its own velocity, static never moves", .fallback = "dynamic", .choices = kinds.get ( ) }
+			}
+		},
+		{
+			.name = "entity_create_2d",
+			.title = "Create 2D object",
+			.description = "Makes a named entity for a 2D scene where asked: a box or a circle shape, a sprite, a tile map sixteen tiles square, a warm point light, a dim global light or a 2D camera. It is selected and is one step.",
+			.menu = "Entity/2D object",
+			.keywords = "box circle shape sprite picture tile tilemap map light lamp global ambient camera 2d flat add new",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = making_flat,
+			.arguments = {
+				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "What to make: a box or circle shape, a sprite, a tile map, a point light, a global light or a 2D camera", .required = true, .choices = "box circle sprite tile_map light global_light camera" },
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "0" },
+				{ .name = "picture", .tip = "For a sprite or a tile map, a picture in the game's folder, relative to it" },
+				parent
+			}
+		}
+	};
 
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A .gltf, .glb, .obj or .fbx file in the game's folder, relative to it", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
-	made.name = stock::text ( "entity_create_model" );
-	made.title = stock::text ( "Create from model" );
-	made.description = stock::text ( "Makes an entity named after a model file that draws the model where it stands, its parts in their materials' colors. It is selected and is one step." );
-	made.menu = stock::text ( );
-	made.keywords = stock::text ( "model mesh gltf glb obj fbx import place add" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT;
-	made.run = making_model;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A picture in the game's folder, relative to it", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
-	made.name = stock::text ( "entity_create_sprite" );
-	made.title = stock::text ( "Create sprite from picture" );
-	made.description = stock::text ( "Makes an entity named after a picture file that shows it as an upright card in the 3D scene, one meter high, lit and casting its shape as a shadow. It is selected and is one step." );
-	made.keywords = stock::text ( "sprite picture png card billboard flat place add" );
-	made.run = making_sprite;
-	actions_register ( registry, made, why );
-
-	action_argument kind_of_body = actions_argument ( "kind", argument_kind::CHOICE, "How the body moves: dynamic falls and is pushed, kinematic moves only at its own velocity, static never moves", false, "dynamic" );
-
-	kind_of_body.choices.push ( stock::text ( "dynamic" ) );
-	kind_of_body.choices.push ( stock::text ( "kinematic" ) );
-	kind_of_body.choices.push ( stock::text ( "static" ) );
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity to give a body, as @id", true, nullptr ) );
-	made.arguments.push ( kind_of_body );
-	made.name = stock::text ( "body_add" );
-	made.title = stock::text ( "Add physics body" );
-	made.description = stock::text ( "Gives an entity a rigid body and a collider fitted to what it shows: a box for a cube, a ball for a sphere, a cylinder or a cone for those, a thin static box for a plane, and a box or a circle for a 2D shape. It is one step." );
-	made.menu = stock::text ( "Entity/Physics body" );
-	made.keywords = stock::text ( "physics rigid body collider collision gravity fall dynamic static kinematic" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.run = making_body;
-	actions_register ( registry, made, why );
-
-	const char* flats [ MAKING_FLAT_KINDS ] = { "box", "circle", "sprite", "tile_map", "light", "global_light", "camera" };
-	action_argument flat = actions_argument ( "kind", argument_kind::CHOICE, "What to make: a box or circle shape, a sprite, a tile map, a point light, a global light or a 2D camera", true, nullptr );
-
-	for ( const char* one : flats )
-		flat.choices.push ( stock::text ( one ) );
-
-	made.arguments.clear ( );
-	made.arguments.push ( flat );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where across, in units", false, "0" ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where up, in units", false, "0" ) );
-	made.arguments.push ( actions_argument ( "picture", argument_kind::TEXT, "For a sprite or a tile map, a picture in the game's folder, relative to it", false, "" ) );
-	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
-	made.name = stock::text ( "entity_create_2d" );
-	made.title = stock::text ( "Create 2D object" );
-	made.description = stock::text ( "Makes a named entity for a 2D scene where asked: a box or a circle shape, a sprite, a tile map sixteen tiles square, a warm point light, a dim global light or a 2D camera. It is selected and is one step." );
-	made.menu = stock::text ( "Entity/2D object" );
-	made.keywords = stock::text ( "box circle shape sprite picture tile tilemap map light lamp global ambient camera 2d flat add new" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.journaled = true;
-	made.run = making_flat;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 
-int32_t workshop::making_flat_kind ( const char* name ) {
+workshop::making_starter workshop::making_flat_starter ( const char* kind ) {
 
-	const char* flats [ MAKING_FLAT_KINDS ] = { "box", "circle", "sprite", "tile_map", "light", "global_light", "camera" };
+	const making_starter starters [ ] = {
+		{ "box", "\"Box\"", { { "shape_2d.kind", "0" }, { "shape_2d.color", "0.82 0.82 0.84 1" } } },
+		{ "circle", "\"Circle\"", { { "shape_2d.kind", "1" }, { "shape_2d.color", "0.82 0.82 0.84 1" } } },
+		{ "sprite", "\"Sprite\"", { { "sprite_2d.color", "1 1 1 1" } }, "sprite_2d.picture" },
+		{ "tile_map", "\"Tile map\"", { { "tile_map_2d.width", "16" } }, "tile_map_2d.picture" },
+		{ "light", "\"Light\"", { { "light_2d.kind", "0" } } },
+		{ "global_light", "\"Global light\"", { { "light_2d.kind", "1" }, { "light_2d.color", "0.4 0.42 0.5 1" } } },
+		{ "camera", "\"Camera\"", { { "camera_2d.height", "10" } } }
+	};
 
-	for ( int32_t i = 0; name && i < MAKING_FLAT_KINDS; i++ )
-		if ( stock::text ( name ) == flats [ i ] )
-			return i;
+	for ( const making_starter& one : starters )
+		if ( stock::equal ( kind, one.kind ) )
+			return one;
 
-	return -1;
+	return making_starter ( );
+
+}
+
+workshop::making_starter workshop::making_solid_starter ( const char* kind ) {
+
+	const making_starter starters [ ] = {
+		{ "cube", "\"Cube\"", { { "position.value", "0 0.5 0" }, { "mesh_3d.shape", "0" }, { "mesh_3d.color", "0.82 0.82 0.84 1" } } },
+		{ "sphere", "\"Sphere\"", { { "position.value", "0 0.5 0" }, { "mesh_3d.shape", "1" }, { "mesh_3d.color", "0.82 0.82 0.84 1" } } },
+		{ "plane", "\"Plane\"", { { "position.value", "0 0 0" }, { "mesh_3d.shape", "2" }, { "mesh_3d.color", "0.45 0.47 0.5 1" }, { "scale.value", "10 1 10" } } },
+		{ "cylinder", "\"Cylinder\"", { { "position.value", "0 0.5 0" }, { "mesh_3d.shape", "3" }, { "mesh_3d.color", "0.82 0.82 0.84 1" } } },
+		{ "cone", "\"Cone\"", { { "position.value", "0 0.5 0" }, { "mesh_3d.shape", "4" }, { "mesh_3d.color", "0.82 0.82 0.84 1" } } },
+		{ "camera", "\"Camera\"", { { "position.value", "0 3 8" }, { "rotation.value", "-0.17 0 0 0.985" }, { "camera_3d.field_y", "60" } } },
+		{ "light", "\"Sun\"", { { "position.value", "0 6 0" }, { "rotation.value", "-0.4215 0.2223 0.1074 0.8721" }, { "light_3d.kind", "0" } } },
+		{ "point_light", "\"Point light\"", { { "position.value", "0 2.5 0" }, { "light_3d.kind", "1" }, { "light_3d.color", "1 0.86 0.66 1" }, { "light_3d.intensity", "1.5" }, { "light_3d.range", "8" } } },
+		{
+			"spot_light",
+			"\"Spot light\"",
+			{
+				{ "position.value", "0 4 3" },
+				{ "rotation.value", "-0.5 0 0 0.866" },
+				{ "light_3d.kind", "2" },
+				{ "light_3d.color", "1 1 1 1" },
+				{ "light_3d.intensity", "2" },
+				{ "light_3d.range", "12" },
+				{ "light_3d.cone", "50" },
+				{ "light_3d.inner", "35" }
+			}
+		},
+		{
+			"area_light",
+			"\"Area light\"",
+			{
+				{ "position.value", "0 3 0" },
+				{ "rotation.value", "-0.7071068 0 0 0.7071068" },
+				{ "light_3d.kind", "3" },
+				{ "light_3d.color", "1 1 1 1" },
+				{ "light_3d.intensity", "6" },
+				{ "light_3d.range", "12" },
+				{ "light_3d.size", "2 1" }
+			}
+		},
+		{ "sky", "\"Sky\"", { { "sky_3d.intensity", "1" } } },
+		{ "sprite", "\"Sprite\"", { { "position.value", "0 0 0" }, { "sprite_3d.facing", "2" }, { "sprite_3d.color", "0.82 0.82 0.84 1" } } }
+	};
+
+	for ( const making_starter& one : starters )
+		if ( stock::equal ( kind, one.kind ) )
+			return one;
+
+	return making_starter ( );
+
+}
+
+bool workshop::making_fields ( action_context& at, const making_starter& from, uint64_t id ) {
+
+	for ( const making_field& field : from.fields )
+		if ( field.path && !journal_set ( *at.doc, id, field.path, field.value ) )
+			return false;
+
+	return true;
 
 }
 
 bool workshop::making_flat ( action_context& at, const action_values& given, action_result& out ) {
 
-	const char* titles [ MAKING_FLAT_KINDS ] = { "\"Box\"", "\"Circle\"", "\"Sprite\"", "\"Tile map\"", "\"Light\"", "\"Global light\"", "\"Camera\"" };
-	int32_t kind = making_flat_kind ( given.get ( "kind" ) );
+	making_starter from = making_flat_starter ( given.get ( "kind" ) );
 	uint64_t parent = actions_id ( given.get ( "parent" ) );
 	const char* x = given.get ( "x" );
 	const char* y = given.get ( "y" );
 	const char* path = given.get ( "picture" );
 	stock::text picture;
-
-	if ( kind < 0 ) {
-
-		out.message = stock::text ( "the kind is box, circle, sprite, tile_map, light, global_light or camera" );
-
-		return false;
-
-	}
 
 	if ( path && path [ 0 ] ) {
 
@@ -151,24 +200,13 @@ bool workshop::making_flat ( action_context& at, const action_values& given, act
 
 	uint64_t id = journal_create ( *at.doc );
 	stock::writer place;
-	stock::text quoted = stock::text ( stock::writer ( ).letter ( '"' ).add ( picture ).letter ( '"' ).get ( ) );
 
 	place.add ( x && x [ 0 ] ? x : "0" ).letter ( ' ' ).add ( y && y [ 0 ] ? y : "0" ).add ( " 0" );
 
-	bool fine = journal_set ( *at.doc, id, "name.value", titles [ kind ] ) && journal_set ( *at.doc, id, "position.value", place.get ( ) );
+	bool fine = entity_filler ( *at.doc, id ).set ( "name.value", from.title ).set ( "position.value", place.get ( ) ).fine && making_fields ( at, from, id );
 
-	if ( kind < MAKING_FLAT_SPRITE )
-		fine = fine && journal_set ( *at.doc, id, "shape_2d.kind", kind == 0 ? "0" : "1" ) && journal_set ( *at.doc, id, "shape_2d.color", "0.82 0.82 0.84 1" );
-	else if ( kind == MAKING_FLAT_SPRITE )
-		fine = fine && journal_set ( *at.doc, id, "sprite_2d.color", "1 1 1 1" ) && ( picture.empty ( ) || journal_set ( *at.doc, id, "sprite_2d.picture", quoted.get ( ) ) );
-	else if ( kind == MAKING_FLAT_TILES )
-		fine = fine && journal_set ( *at.doc, id, "tile_map_2d.width", "16" ) && ( picture.empty ( ) || journal_set ( *at.doc, id, "tile_map_2d.picture", quoted.get ( ) ) );
-	else if ( kind == MAKING_FLAT_LIGHT )
-		fine = fine && journal_set ( *at.doc, id, "light_2d.kind", "0" );
-	else if ( kind == MAKING_FLAT_GLOBAL )
-		fine = fine && journal_set ( *at.doc, id, "light_2d.kind", "1" ) && journal_set ( *at.doc, id, "light_2d.color", "0.4 0.42 0.5 1" );
-	else
-		fine = fine && journal_set ( *at.doc, id, "camera_2d.height", "10" );
+	if ( fine && from.picture && !picture.empty ( ) )
+		fine = entity_filler ( *at.doc, id ).text ( from.picture, picture ).fine;
 
 	if ( fine && parent )
 		fine = journal_move ( *at.doc, id, parent, 0 );
@@ -217,13 +255,14 @@ bool workshop::making_sprite ( action_context& at, const action_values& given, a
 	}
 
 	uint64_t id = journal_create ( *at.doc );
-	stock::text named = stock::text ( stock::writer ( ).letter ( '"' ).add ( stock::path_stem ( relative ) ).letter ( '"' ).get ( ) );
-	stock::text placed = stock::text ( stock::writer ( ).letter ( '"' ).add ( relative ).letter ( '"' ).get ( ) );
+	entity_filler made ( *at.doc, id );
 	stock::writer size;
 
 	size.fixed ( static_cast < double > ( read.width ) / static_cast < double > ( read.height ), 3 ).add ( " 1" );
+	made.text ( "name.value", stock::path_stem ( relative ) ).set ( "position.value", "0 0 0" );
+	made.text ( "sprite_3d.picture", relative ).set ( "sprite_3d.size", size.get ( ) ).set ( "sprite_3d.facing", "2" );
 
-	bool fine = journal_set ( *at.doc, id, "name.value", named.get ( ) ) && journal_set ( *at.doc, id, "position.value", "0 0 0" ) && journal_set ( *at.doc, id, "sprite_3d.picture", placed.get ( ) ) && journal_set ( *at.doc, id, "sprite_3d.size", size.get ( ) ) && journal_set ( *at.doc, id, "sprite_3d.facing", "2" );
+	bool fine = made.fine;
 
 	if ( fine && parent )
 		fine = journal_move ( *at.doc, id, parent, 0 );
@@ -242,9 +281,9 @@ bool workshop::making_body ( action_context& at, const action_values& given, act
 
 	uint64_t id = actions_id ( given.get ( "id" ) );
 	world::entity one = journal_entity ( *at.doc, id );
-	const char* kinds [ 3 ] = { "dynamic", "kinematic", "static" };
 	const char* asked = given.get ( "kind" );
-	int32_t kind = 0;
+	constexpr world::row_words kinds = world::rows_names < lathe::body_kind > ( );
+	uint32_t kind = lathe::BODY_DYNAMIC;
 
 	if ( !one.valid ( ) ) {
 
@@ -254,61 +293,73 @@ bool workshop::making_body ( action_context& at, const action_values& given, act
 
 	}
 
-	for ( int32_t i = 0; i < 3; i++ )
-		if ( asked && stock::equal ( asked, kinds [ i ] ) )
-			kind = i;
+	for ( int32_t i = 0; i < kinds.count; i++ )
+		if ( asked && stock::equal ( asked, kinds.words [ i ] ) )
+			kind = static_cast < uint32_t > ( i );
 
 	const world::world& in = *at.doc->in;
 	bool flat = ( in.types.shape_2d >= 0 && world::world_has ( in, one, in.types.shape_2d ) ) || ( in.types.position_2d >= 0 && world::world_has ( in, one, in.types.position_2d ) );
-	stock::writer chosen;
-	bool fine = true;
 
-	chosen.number ( kind );
-
-	if ( flat ) {
-
-		uint32_t look = 0;
-
-		if ( world::world_has ( in, one, in.types.shape_2d ) )
-			stock::bytes_copy ( &look, world::world_read ( in, one, in.types.shape_2d ), 4 );
-
-		fine = journal_set ( *at.doc, id, "rigid_body_2d.kind", chosen.get ( ) ) && journal_set ( *at.doc, id, "collider_2d.shape", look == lathe::SHAPE_2D_CIRCLE ? "1" : "0" );
-		out.message = stock::text ( stock::writer ( ).add ( "gave it a " ).add ( kinds [ kind ] ).add ( look == lathe::SHAPE_2D_CIRCLE ? " 2D body with a circle collider" : " 2D body with a box collider" ).get ( ) );
-
-	} else {
-
-		uint32_t look = lathe::MESH_3D_CUBE;
-		const char* shapes [ 5 ] = { "0", "1", "0", "3", "4" };
-		const char* names [ 5 ] = { "box", "ball", "thin box", "cylinder", "cone" };
-
-		if ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) )
-			stock::bytes_copy ( &look, world::world_read ( in, one, in.types.mesh_3d ), 4 );
-
-		if ( look > lathe::MESH_3D_CONE )
-			look = lathe::MESH_3D_CUBE;
-
-		if ( look == lathe::MESH_3D_PLANE ) {
-
-			chosen.clear ( );
-			chosen.number ( 2 );
-
-		}
-
-		fine = journal_set ( *at.doc, id, "rigid_body_3d.kind", chosen.get ( ) ) && journal_set ( *at.doc, id, "collider_3d.shape", shapes [ look ] );
-
-		if ( fine && look == lathe::MESH_3D_PLANE )
-			fine = journal_set ( *at.doc, id, "collider_3d.size", "1 0.02 1" ) && journal_set ( *at.doc, id, "collider_3d.center", "0 -0.01 0" );
-
-		out.message = stock::text ( stock::writer ( ).add ( "gave it a " ).add ( look == lathe::MESH_3D_PLANE ? "static" : kinds [ kind ] ).add ( " body with a " ).add ( names [ look ] ).add ( " collider" ).get ( ) );
-
-	}
-
-	if ( !fine )
+	if ( flat ? !making_body_flat ( at, id, kind, out ) : !making_body_solid ( at, id, kind, out ) )
 		return false;
 
-	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
 
 	return true;
+
+}
+
+bool workshop::making_body_flat ( action_context& at, uint64_t id, uint32_t kind, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	world::entity one = journal_entity ( *at.doc, id );
+	uint32_t look = lathe::SHAPE_2D_BOX;
+
+	if ( in.types.shape_2d >= 0 && world::world_has ( in, one, in.types.shape_2d ) )
+		stock::bytes_copy ( &look, world::world_read ( in, one, in.types.shape_2d ), 4 );
+
+	bool round = look == lathe::SHAPE_2D_CIRCLE;
+	entity_filler body ( *at.doc, id );
+
+	body.number ( "rigid_body_2d.kind", kind ).number ( "collider_2d.shape", round ? lathe::COLLIDER_2D_CIRCLE : lathe::COLLIDER_2D_BOX );
+	out.message = stock::writer ( ).add ( "gave it a " ).add ( world::rows_words < lathe::body_kind > [ kind ] ).add ( " 2D body with a " ).add ( round ? "circle" : "box" ).add ( " collider" ).take ( );
+
+	return body.fine;
+
+}
+
+bool workshop::making_body_solid ( action_context& at, uint64_t id, uint32_t kind, action_result& out ) {
+
+	const making_collider colliders [ ] = {
+		{ lathe::COLLIDER_BOX, "box" },
+		{ lathe::COLLIDER_SPHERE, "ball" },
+		{ lathe::COLLIDER_BOX, "thin box" },
+		{ lathe::COLLIDER_CYLINDER, "cylinder" },
+		{ lathe::COLLIDER_CONE, "cone" }
+	};
+
+	const world::world& in = *at.doc->in;
+	world::entity one = journal_entity ( *at.doc, id );
+	uint32_t look = lathe::MESH_3D_CUBE;
+
+	if ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) )
+		stock::bytes_copy ( &look, world::world_read ( in, one, in.types.mesh_3d ), 4 );
+
+	if ( look > lathe::MESH_3D_CONE )
+		look = lathe::MESH_3D_CUBE;
+
+	bool plane = look == lathe::MESH_3D_PLANE;
+	uint32_t moves = plane ? lathe::BODY_STATIC : kind;
+	entity_filler body ( *at.doc, id );
+
+	body.number ( "rigid_body_3d.kind", moves ).number ( "collider_3d.shape", colliders [ look ].shape );
+
+	if ( plane )
+		body.set ( "collider_3d.size", "1 0.02 1" ).set ( "collider_3d.center", "0 -0.01 0" );
+
+	out.message = stock::writer ( ).add ( "gave it a " ).add ( world::rows_words < lathe::body_kind > [ moves ] ).add ( " body with a " ).add ( colliders [ look ].name ).add ( " collider" ).take ( );
+
+	return body.fine;
 
 }
 
@@ -356,9 +407,7 @@ bool workshop::making_model ( action_context& at, const action_values& given, ac
 	}
 
 	uint64_t id = journal_create ( *at.doc );
-	stock::text named = stock::text ( stock::writer ( ).letter ( '"' ).add ( stock::path_stem ( relative ) ).letter ( '"' ).get ( ) );
-	stock::text placed = stock::text ( stock::writer ( ).letter ( '"' ).add ( relative ).letter ( '"' ).get ( ) );
-	bool fine = journal_set ( *at.doc, id, "name.value", named.get ( ) ) && journal_set ( *at.doc, id, "position.value", "0 0 0" ) && journal_set ( *at.doc, id, "model_3d.path", placed.get ( ) );
+	bool fine = entity_filler ( *at.doc, id ).text ( "name.value", stock::path_stem ( relative ) ).set ( "position.value", "0 0 0" ).text ( "model_3d.path", relative ).fine;
 
 	if ( fine && parent )
 		fine = journal_move ( *at.doc, id, parent, 0 );
@@ -373,74 +422,13 @@ bool workshop::making_model ( action_context& at, const action_values& given, ac
 
 }
 
-int32_t workshop::making_kind ( const char* name ) {
-
-	const char* kinds [ MAKING_KINDS ] = { "cube", "sphere", "plane", "cylinder", "cone", "camera", "light", "point_light", "spot_light", "area_light", "sky", "sprite" };
-
-	for ( int32_t i = 0; i < MAKING_KINDS; i++ )
-		if ( name && stock::equal ( name, kinds [ i ] ) )
-			return i;
-
-	return -1;
-
-}
-
 bool workshop::making_object ( action_context& at, const action_values& given, action_result& out ) {
 
-	const char* titles [ MAKING_KINDS ] = { "\"Cube\"", "\"Sphere\"", "\"Plane\"", "\"Cylinder\"", "\"Cone\"", "\"Camera\"", "\"Sun\"", "\"Point light\"", "\"Spot light\"", "\"Area light\"", "\"Sky\"", "\"Sprite\"" };
-	int32_t kind = making_kind ( given.get ( "kind" ) );
+	making_starter from = making_solid_starter ( given.get ( "kind" ) );
 	uint64_t parent = actions_id ( given.get ( "parent" ) );
 
-	if ( kind < 0 ) {
-
-		out.message = stock::text ( "the kind is cube, sphere, plane, cylinder, cone, camera, light, point_light, spot_light, area_light, sky or sprite" );
-
-		return false;
-
-	}
-
 	uint64_t id = journal_create ( *at.doc );
-	bool fine = journal_set ( *at.doc, id, "name.value", titles [ kind ] );
-
-	if ( kind < 5 ) {
-
-		stock::writer shape;
-
-		shape.number ( kind );
-		fine = fine && journal_set ( *at.doc, id, "position.value", kind == 2 ? "0 0 0" : "0 0.5 0" ) && journal_set ( *at.doc, id, "mesh_3d.shape", shape.get ( ) ) && journal_set ( *at.doc, id, "mesh_3d.color", kind == 2 ? "0.45 0.47 0.5 1" : "0.82 0.82 0.84 1" );
-
-		if ( kind == 2 )
-			fine = fine && journal_set ( *at.doc, id, "scale.value", "10 1 10" );
-
-	} else if ( kind == 5 ) {
-
-		fine = fine && journal_set ( *at.doc, id, "position.value", "0 3 8" ) && journal_set ( *at.doc, id, "rotation.value", "-0.17 0 0 0.985" ) && journal_set ( *at.doc, id, "camera_3d.field_y", "60" );
-
-	} else if ( kind == MAKING_SUN ) {
-
-		fine = fine && journal_set ( *at.doc, id, "position.value", "0 6 0" ) && journal_set ( *at.doc, id, "rotation.value", "-0.4215 0.2223 0.1074 0.8721" ) && journal_set ( *at.doc, id, "light_3d.kind", "0" );
-
-	} else if ( kind == MAKING_SUN + 1 ) {
-
-		fine = fine && journal_set ( *at.doc, id, "position.value", "0 2.5 0" ) && journal_set ( *at.doc, id, "light_3d.kind", "1" ) && journal_set ( *at.doc, id, "light_3d.color", "1 0.86 0.66 1" ) && journal_set ( *at.doc, id, "light_3d.intensity", "1.5" ) && journal_set ( *at.doc, id, "light_3d.range", "8" );
-
-	} else if ( kind == MAKING_SPOT + 1 ) {
-
-		fine = fine && journal_set ( *at.doc, id, "position.value", "0 3 0" ) && journal_set ( *at.doc, id, "rotation.value", "-0.7071068 0 0 0.7071068" ) && journal_set ( *at.doc, id, "light_3d.kind", "3" ) && journal_set ( *at.doc, id, "light_3d.color", "1 1 1 1" ) && journal_set ( *at.doc, id, "light_3d.intensity", "6" ) && journal_set ( *at.doc, id, "light_3d.range", "12" ) && journal_set ( *at.doc, id, "light_3d.size", "2 1" );
-
-	} else if ( kind == MAKING_SKY ) {
-
-		fine = fine && journal_set ( *at.doc, id, "sky_3d.intensity", "1" );
-
-	} else if ( kind == MAKING_SPRITE ) {
-
-		fine = fine && journal_set ( *at.doc, id, "position.value", "0 0 0" ) && journal_set ( *at.doc, id, "sprite_3d.facing", "2" ) && journal_set ( *at.doc, id, "sprite_3d.color", "0.82 0.82 0.84 1" );
-
-	} else {
-
-		fine = fine && journal_set ( *at.doc, id, "position.value", "0 4 3" ) && journal_set ( *at.doc, id, "rotation.value", "-0.5 0 0 0.866" ) && journal_set ( *at.doc, id, "light_3d.kind", "2" ) && journal_set ( *at.doc, id, "light_3d.color", "1 1 1 1" ) && journal_set ( *at.doc, id, "light_3d.intensity", "2" ) && journal_set ( *at.doc, id, "light_3d.range", "12" ) && journal_set ( *at.doc, id, "light_3d.cone", "50" ) && journal_set ( *at.doc, id, "light_3d.inner", "35" );
-
-	}
+	bool fine = journal_set ( *at.doc, id, "name.value", from.title ) && making_fields ( at, from, id );
 
 	if ( fine && parent )
 		fine = journal_move ( *at.doc, id, parent, 0 );
