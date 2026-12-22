@@ -16,11 +16,13 @@ namespace match {
 	struct match_game {
 
 		stock::list < uint8_t > world;
+		bool fresh = true;
 		stock::list < code::module_entry > modules;
 		play::timing time;
 		net::session_rules rules;
 		stock::text password;
 		stock::text host_password;
+		uint8_t identity [ PACKETS_KEY_BYTES ] = { };
 		input::press_rules presses;
 
 	};

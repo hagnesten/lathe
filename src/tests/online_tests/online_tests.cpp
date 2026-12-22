@@ -11,6 +11,7 @@
 #include "world/binary/binary.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/numbers/random/random.h"
 #include "stock/strings/writer/writer.h"
 
 int32_t tests::online_entry ( lathe::registry* into ) {
@@ -458,6 +459,186 @@ void tests::watchers_are_kept_behind_the_players ( check& report ) {
 
 }
 
+bool tests::online_three ( check& report, online_bench* const* three, int64_t& now ) {
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		if ( !three [ i ]->open ( report ) )
+			return false;
+
+		three [ i ]->game.game.rules.hand_over = 1.0;
+
+	}
+
+	three [ 0 ]->host ( three, 3, now, "door" );
+
+	for ( int32_t i = 1; i < 3; i++ ) {
+
+		three [ i ]->ask ( lathe::online_act::JOIN, three [ 0 ]->door ( ), "door" );
+		online_steps ( three, 3, now, 100 );
+
+	}
+
+	three [ 2 ]->held.keys [ static_cast < int32_t > ( input::devices_key_named ( "W" ) ) ] = true;
+	online_steps ( three, 3, now, 600 );
+
+	return report.expect ( three [ 1 ]->game.playing && three [ 2 ]->game.playing && three [ 1 ]->game.player->session.heir.copy.tick > 0 && three [ 2 ]->game.player->session.next.known, "two visitors play; the first is kept ready to host and the second told where" );
+
+}
+
+void tests::a_game_goes_on_when_its_host_leaves ( check& report ) {
+
+	online_bench host;
+	online_bench heir;
+	online_bench other;
+	online_bench* three [ 3 ] = { &host, &heir, &other };
+	int64_t now = 1000000000ll;
+
+	if ( !online_three ( report, three, now ) )
+		return;
+
+	int64_t tick = host.game.served->server.tick;
+	int32_t slot = other.game.player->session.slot;
+	uint32_t net = other.game.player->session.owned_net;
+	double before [ 3 ] = { };
+	double after [ 3 ] = { };
+
+	net::server_side_seat_ask ( &host.game.served->server, { lathe::seat_act::ALLOW, slot, "kick" } );
+	online_steps ( three, 3, now, 300 );
+	prediction_place ( *host.game.served->play.in, net::ids_local ( host.game.served->server.replicas.ids, net ), before );
+	host.ask ( lathe::online_act::LEAVE, stock::text ( ), nullptr );
+	online_steps ( three, 3, now, 100 );
+
+	if ( !report.expect ( heir.game.served && heir.game.playing && !heir.game.before && other.game.playing && !other.game.before, "within 0.4 seconds the first visitor hosts and both play on" ) )
+		return;
+
+	const net::client_side& session = other.game.player->session;
+
+	prediction_place ( *heir.game.served->play.in, net::ids_local ( heir.game.served->server.replicas.ids, session.owned_net ), after );
+	report.expect ( heir.game.served->server.tick > tick && session.slot == slot, "the ticks go on and the other has its own place" );
+	report.expect ( stock::abs ( before [ 2 ] ) > 5.0 && stock::abs ( after [ 2 ] - before [ 2 ] ) < 1.5 * PREDICTION_SPEED, stock::writer ( ).add ( "its player walks on from where it was: " ).fixed ( before [ 2 ], 2 ).add ( " m, then " ).fixed ( after [ 2 ], 2 ).get ( ) );
+	report.expect ( net::rights_has ( session.rights, "kick" ) && !net::rights_has ( session.rights, "ban" ) && heir.game.player->session.rights.every, "with the rights it was given, and the new host has every right" );
+	report.expect ( !host.game.served && host.alone.in && net::server_side_clients ( heir.game.served->server ) == 2, "whoever left plays alone" );
+	online_steps ( three, 3, now, 600 );
+	report.expect ( session.heir.copy.tick > 0, "the other is now the one kept ready" );
+	heir.ask ( lathe::online_act::LEAVE, stock::text ( ), nullptr );
+	online_steps ( three, 3, now, 100 );
+	report.expect ( other.game.served && other.game.playing && other.game.player->session.slot == slot, "and goes on alone when that host leaves too" );
+
+}
+
+void tests::a_game_goes_on_when_its_host_is_lost ( check& report ) {
+
+	online_bench host;
+	online_bench heir;
+	online_bench other;
+	online_bench* three [ 3 ] = { &host, &heir, &other };
+	int64_t now = 1000000000ll;
+
+	if ( !online_three ( report, three, now ) )
+		return;
+
+	int32_t slot = other.game.player->session.slot;
+	int64_t gone = now;
+
+	while ( now - gone < 20000000000ll && !( heir.game.served && !heir.game.before && !other.game.before && other.game.playing ) )
+		online_steps ( three + 1, 2, now, 1 );
+
+	report.expect ( now - gone < 15000000000ll, stock::writer ( ).add ( "a host that stops answering is replaced, " ).fixed ( ( now - gone ) / 1.0e9, 1 ).add ( " s later" ).get ( ) );
+
+	if ( heir.game.served && other.game.player )
+		report.expect ( other.game.player->session.slot == slot && net::server_side_clients ( heir.game.served->server ) == 2, "and both are in the game that goes on" );
+
+}
+
+void tests::a_damaged_copy_for_the_next_host_is_refused ( check& report ) {
+
+	world::world in;
+	net::heir_copy first;
+	net::heir_copy second;
+	net::heir_copy got;
+	stock::pack_writer whole;
+	stock::pack_writer step;
+	stock::list < uint8_t > sent;
+	stock::list < uint8_t > read;
+	stock::random_state random = stock::random_seeded ( 77 );
+
+	world::world_start ( in );
+	prediction_types ( in );
+
+	for ( int32_t i = 0; i < 40; i++ )
+		sessions_avatar ( in, i );
+
+	net::heir_copy* copies [ 2 ] = { &first, &second };
+
+	for ( net::heir_copy* one : copies ) {
+
+		one->tick = one == &first ? 64 : 128;
+		one->host = 0;
+		one->seats.resize ( 3 );
+		one->seats [ 1 ].taken = true;
+		one->seats [ 1 ].ticketed = true;
+		one->seats [ 1 ].ticket [ 5 ] = 9;
+		net::rights_set ( one->seats [ 1 ].rights, "kick", true );
+		world::binary_write_types ( in, one->types );
+		world::binary_write_state ( in, one->state.bytes, &one->state.parts );
+		sessions_avatar ( in, 50 );
+
+	}
+
+	net::heirs_copy_write ( net::heir_copy ( ), first, whole );
+	net::heirs_copy_write ( first, second, step );
+
+	stock::pack_reader early ( step.bytes.data ( ), step.bytes.count ( ) );
+
+	report.expect ( !net::heirs_copy_read ( early, got ), "a change is not taken without what it changes" );
+
+	stock::pack_reader reader ( whole.bytes.data ( ), whole.bytes.count ( ) );
+	stock::pack_reader later ( step.bytes.data ( ), step.bytes.count ( ) );
+
+	report.expect ( net::heirs_copy_read ( reader, got ) && net::heirs_copy_read ( later, got ) && got.tick == 128 && got.seats [ 1 ].ticket [ 5 ] == 9 && net::rights_has ( got.seats [ 1 ].rights, "kick" ), "a whole copy and then a change of it are read" );
+	net::heirs_world ( got, read );
+	net::heirs_world ( second, sent );
+	report.expect ( read.count ( ) == sent.count ( ) && stock::bytes_equal ( read.data ( ), sent.data ( ), sent.count ( ) ), "and give the same world, byte for byte" );
+	report.expect ( step.bytes.count ( ) < whole.bytes.count ( ) / 3, stock::writer ( ).add ( "a change takes " ).number ( step.bytes.count ( ) ).add ( " bytes and the whole " ).number ( whole.bytes.count ( ) ).get ( ) );
+
+	int32_t taken = 0;
+
+	for ( int32_t cut = 0; cut < whole.bytes.count ( ); cut++ ) {
+
+		stock::pack_reader short_one ( whole.bytes.data ( ), cut );
+
+		got = net::heir_copy ( );
+		taken += net::heirs_copy_read ( short_one, got ) ? 1 : 0;
+
+	}
+
+	report.same ( taken, 0, "a copy cut short anywhere is refused" );
+
+	for ( int32_t i = 0; i < 2000; i++ ) {
+
+		stock::list < uint8_t > bad = i % 2 ? whole.bytes : step.bytes;
+		world::world into;
+		stock::text why;
+
+		for ( int32_t k = 0; k < 3; k++ )
+			bad [ static_cast < int32_t > ( stock::random_below ( random, bad.count ( ) ) ) ] = static_cast < uint8_t > ( stock::random_below ( random, 256 ) );
+
+		stock::pack_reader damaged ( bad.data ( ), bad.count ( ) );
+
+		got = i % 2 ? net::heir_copy ( ) : first;
+
+		if ( !net::heirs_copy_read ( damaged, got ) )
+			continue;
+
+		world::world_start ( into );
+		net::heirs_world ( got, read );
+		world::binary_read ( into, read.data ( ), read.count ( ), why );
+
+	}
+
+}
+
 void tests::the_meter_names_what_is_wrong ( check& report ) {
 
 	prediction_bench bench;
@@ -815,6 +996,9 @@ void tests::online_tests ( suite& into ) {
 	into.add ( "a_password_and_a_full_server_turn_people_away", a_password_and_a_full_server_turn_people_away );
 	into.add ( "watchers_see_the_game_without_playing", watchers_see_the_game_without_playing );
 	into.add ( "watchers_are_kept_behind_the_players", watchers_are_kept_behind_the_players );
+	into.add ( "a_game_goes_on_when_its_host_leaves", a_game_goes_on_when_its_host_leaves );
+	into.add ( "a_game_goes_on_when_its_host_is_lost", a_game_goes_on_when_its_host_is_lost );
+	into.add ( "a_damaged_copy_for_the_next_host_is_refused", a_damaged_copy_for_the_next_host_is_refused );
 	into.add ( "the_meter_names_what_is_wrong", the_meter_names_what_is_wrong );
 	into.add ( "a_press_is_followed_to_the_picture_and_the_answer", a_press_is_followed_to_the_picture_and_the_answer );
 	into.add ( "a_press_online_is_answered_after_the_round_trip", a_press_online_is_answered_after_the_round_trip );

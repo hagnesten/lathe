@@ -51,6 +51,14 @@ namespace tests {
 
 	void watchers_are_kept_behind_the_players ( check& report );
 
+	bool online_three ( check& report, online_bench* const* three, int64_t& now );
+
+	void a_game_goes_on_when_its_host_leaves ( check& report );
+
+	void a_game_goes_on_when_its_host_is_lost ( check& report );
+
+	void a_damaged_copy_for_the_next_host_is_refused ( check& report );
+
 	void the_meter_names_what_is_wrong ( check& report );
 
 	void a_press_is_followed_to_the_picture_and_the_answer ( check& report );

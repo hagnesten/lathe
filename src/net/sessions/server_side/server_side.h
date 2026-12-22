@@ -11,6 +11,7 @@
 #include "net/sessions/habits/habits.h"
 #include "net/sessions/rights/rights.h"
 #include "net/sessions/delaying/delaying.h"
+#include "net/sessions/heirs/heirs.h"
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
@@ -35,6 +36,7 @@ namespace net {
 		stock::text password;
 		stock::text host_password;
 		int32_t snapshot_every = 1;
+		bool hand_over = false;
 		float relevance = 0.0f;
 		int64_t history = SERVER_SIDE_HISTORY;
 		input::moment_rules moments;
@@ -71,6 +73,7 @@ namespace net {
 		bool rights_told = false;
 		bool removed = false;
 		bool welcomed = false;
+		bool next_told = false;
 
 	};
 
@@ -89,6 +92,8 @@ namespace net {
 		stock::list < odd_timing > odd;
 		uint8_t host_ticket [ SEATING_TICKET_BYTES ] = { };
 		bool host_expected = false;
+		int32_t host_slot = HEIRS_NOBODY;
+		heir_sending heir;
 		stock::list < door > doors;
 		server_settings settings;
 		int64_t tick = 0;
@@ -118,11 +123,19 @@ namespace net {
 
 	void server_side_ask ( server_side& of, int32_t at, const stock::list < uint8_t >& bytes, int64_t now );
 
-	int32_t server_side_seat ( const server_side& of, const join_message& given );
+	int32_t server_side_seat ( const server_side& of, bool watching );
 
 	void server_side_sit ( server_side& of, int32_t slot, int32_t at, bool host, int64_t now );
 
 	bool server_side_host ( server_side& of, join_message& out );
+
+	void server_side_resume ( server_side& of, const heir_copy& from, int32_t host, bool left, int64_t now );
+
+	void server_side_heir ( server_side& of, int64_t now );
+
+	void server_side_heir_door ( server_side& of, stock::pack_reader& in );
+
+	void server_side_next ( server_side& of );
 
 	bool server_side_seat_ask ( void* given, const lathe::seat_request& one );
 

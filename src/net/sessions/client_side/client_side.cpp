@@ -4,6 +4,7 @@
 #include "play/bodies/bodies.h"
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/ciphers/curve25519/curve25519.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/exponential/exponential.h"
 
@@ -248,8 +249,24 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 	}
 
-	if ( bytes [ 0 ] == MESSAGES_REFUSED ) {
+	if ( bytes [ 0 ] == MESSAGES_HEIR ) {
 
+		client_side_heir ( of, reader );
+
+		return;
+
+	}
+
+	if ( bytes [ 0 ] == MESSAGES_NEXT_HOST ) {
+
+		if ( heirs_next_read ( reader, of.next ) && of.next.beside )
+			of.next.address = os::address_moved ( endpoint_link ( of.link, 0 )->peer, of.next.address.port );
+
+		return;
+
+	}
+
+	if ( bytes [ 0 ] == MESSAGES_REFUSED ) {
 		if ( seating_refuse_read ( reader, of.ended ) ) {
 
 			of.problem = stock::text ( link_end_name ( of.ended ) );
@@ -312,6 +329,26 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 			client_side_snapshot ( of );
 
 	}
+
+}
+
+void net::client_side_heir ( client_side& of, stock::pack_reader& in ) {
+
+	const os::net_address& server = endpoint_link ( of.link, 0 )->peer;
+	os::net_address here = os::address_is_loopback ( server ) ? os::address_loopback ( server.family, 0 ) : os::address_every ( server.family, 0 );
+	heir_door made;
+
+	if ( !of.settings.may_host || !heirs_copy_read ( in, of.heir.copy ) || os::udp_is_open ( of.heir.place ) )
+		return;
+
+	if ( !endpoint_draw ( of.link, of.heir.secret, PACKETS_KEY_BYTES ) || os::udp_open ( of.heir.place, here ) != os::socket_error::NONE || os::udp_local ( of.heir.place, of.heir.at ) != os::socket_error::NONE )
+		return;
+
+	made.port = of.heir.at.port;
+	stock::curve25519_public ( of.heir.secret, made.key );
+	of.scratch.clear ( );
+	heirs_door_write ( made, of.scratch );
+	endpoint_send ( of.link, 0, channel::RELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
 
 }
 

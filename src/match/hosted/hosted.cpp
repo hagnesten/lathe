@@ -1,6 +1,7 @@
 #include "match/hosted/hosted.h"
 #include "os/time/clock/clock.h"
 #include "stock/math/exponential/exponential.h"
+#include "stock/memory/bytes/bytes.h"
 
 match::hosted::~hosted ( ) {
 
@@ -13,7 +14,7 @@ bool match::hosted_open ( hosted& of, const match_game& game, const net::sim_set
 	of.play.time = game.time;
 	of.play.remembering = false;
 
-	if ( !play::play_open ( of.play, game.world.data ( ), game.world.count ( ), game.modules, true ) ) {
+	if ( !play::play_open ( of.play, game.world.data ( ), game.world.count ( ), game.modules, game.fresh ) ) {
 
 		why = of.play.problem;
 
@@ -26,6 +27,7 @@ bool match::hosted_open ( hosted& of, const match_game& game, const net::sim_set
 	net::rules_serve ( game.rules, serving );
 	serving.password = game.password;
 	serving.host_password = game.host_password;
+	stock::bytes_copy ( serving.link.identity, game.identity, PACKETS_KEY_BYTES );
 	serving.simulate = hosted_simulated ( conditions );
 	serving.conditions = conditions;
 	serving.moments = game.time.moments;

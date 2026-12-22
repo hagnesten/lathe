@@ -355,6 +355,7 @@
     <ClCompile Include="src\net\sessions\client_side\client_side.cpp" />
     <ClCompile Include="src\net\sessions\delaying\delaying.cpp" />
     <ClCompile Include="src\net\sessions\habits\habits.cpp" />
+    <ClCompile Include="src\net\sessions\heirs\heirs.cpp" />
     <ClCompile Include="src\net\sessions\rights\rights.cpp" />
     <ClCompile Include="src\net\sessions\rules\rules.cpp" />
     <ClCompile Include="src\net\sessions\seating\seating.cpp" />
@@ -1334,6 +1335,7 @@
     <ClInclude Include="src\net\sessions\client_side\client_side.h" />
     <ClInclude Include="src\net\sessions\delaying\delaying.h" />
     <ClInclude Include="src\net\sessions\habits\habits.h" />
+    <ClInclude Include="src\net\sessions\heirs\heirs.h" />
     <ClInclude Include="src\net\sessions\rights\rights.h" />
     <ClInclude Include="src\net\sessions\rules\rules.h" />
     <ClInclude Include="src\net\sessions\seating\seating.h" />

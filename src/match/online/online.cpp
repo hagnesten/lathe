@@ -104,6 +104,7 @@ bool match::online_join ( online& of, const join_wish& wish, int64_t now ) {
 bool match::online_connect ( online& of, int64_t now ) {
 
 	of.player = stock::create < joined > ( stock::memory_tag::NET );
+	of.tried_at = now;
 
 	play::play_state& own = of.player->own;
 
@@ -129,28 +130,72 @@ bool match::online_connect ( online& of, int64_t now ) {
 
 bool match::online_return ( online& of, lathe::network_end why, int64_t now ) {
 
-	if ( why != lathe::NETWORK_END_LOST || !of.playing || of.served )
+	bool closed = why == lathe::NETWORK_END_CLOSED;
+	bool again = of.before != nullptr;
+	bool heirless = !again && !of.player->session.next.known && of.player->session.heir.copy.tick < 0;
+
+	if ( !of.playing || of.served || ( why != lathe::NETWORK_END_LOST && !closed ) || ( closed && heirless ) || ( again && now >= of.give_up ) )
 		return false;
 
-	if ( of.before ) {
-
-		if ( now >= of.give_up )
-			return false;
+	if ( again ) {
 
 		joined_close ( *of.player, now );
 		stock::destroy ( of.player );
 
 	} else {
 
-		uint8_t* cell = world::resource_add ( *of.player->play->in, of.player->play->in->types.network );
-
-		of.before = of.player;
-		of.give_up = now + static_cast < int64_t > ( of.game.rules.held * 1.0e9 );
-		of.door.asked.returning = true;
-		stock::bytes_copy ( of.door.asked.ticket, of.player->session.ticket, SEATING_TICKET_BYTES );
-		cell [ __builtin_offsetof ( lathe::network, joining ) ] = 1;
+		online_wait ( of, now );
 
 	}
+
+	if ( ( closed || again ) && of.before->session.heir.copy.tick >= 0 )
+		return online_take_over ( of, closed, now );
+
+	if ( closed )
+		of.door = of.next;
+	else if ( again && of.next.server.family != os::address_family::NONE )
+		stock::swap ( of.door, of.next );
+
+	return online_connect ( of, now );
+
+}
+
+void match::online_wait ( online& of, int64_t now ) {
+
+	const net::client_side& session = of.player->session;
+	uint8_t* cell = world::resource_add ( *of.player->play->in, of.player->play->in->types.network );
+
+	of.door.asked.returning = true;
+	stock::bytes_copy ( of.door.asked.ticket, session.ticket, SEATING_TICKET_BYTES );
+	of.next = of.door;
+	of.next.server = session.next.known ? session.next.address : os::net_address ( );
+	stock::bytes_copy ( of.next.key, session.next.key, PACKETS_KEY_BYTES );
+	of.before = of.player;
+	of.player = nullptr;
+	of.give_up = now + static_cast < int64_t > ( of.game.rules.held * 1.0e9 );
+	cell [ __builtin_offsetof ( lathe::network, joining ) ] = 1;
+
+}
+
+bool match::online_take_over ( online& of, bool left, int64_t now ) {
+
+	net::heir_keeping& kept = of.before->session.heir;
+	match_game going = of.game;
+	os::net_address at = kept.at;
+
+	net::heirs_world ( kept.copy, going.world );
+	going.fresh = false;
+	going.password = of.door.password;
+	stock::bytes_copy ( going.identity, kept.secret, PACKETS_KEY_BYTES );
+	os::udp_close ( kept.place );
+	of.served = stock::create < hosted > ( stock::memory_tag::NET );
+
+	if ( !hosted_open ( *of.served, going, net::sim_settings ( ), &at, nullptr, of.problem ) )
+		return false;
+
+	net::server_side_resume ( of.served->server, kept.copy, of.before->session.slot, left, now );
+	of.door.server = hosted_door ( *of.served );
+	stock::bytes_zero ( of.door.key, PACKETS_KEY_BYTES );
 
 	return online_connect ( of, now );
 
@@ -160,7 +205,7 @@ void match::online_leave ( online& of, lathe::network_end why, int64_t now ) {
 
 	bool played = of.playing;
 
-	if ( !of.player && !of.served )
+	if ( !of.player && !of.served && !of.before )
 		return;
 
 	online_drop ( of, now );
@@ -191,13 +236,19 @@ void match::online_update ( online& of, int64_t now, const input::device_frame* 
 	metering_frame ( of.measured, of.player->session, now );
 
 	lathe::network_end why = lathe::NETWORK_END_NONE;
+	bool other_way = of.before && !of.served && ( of.next.server.family != os::address_family::NONE || of.before->session.heir.copy.tick >= 0 );
+
+	if ( other_way && !of.player->session.welcomed && now - of.tried_at >= ONLINE_HEIR_WAIT && online_return ( of, lathe::NETWORK_END_LOST, now ) )
+		return;
 
 	if ( online_over ( of, why ) ) {
 
 		if ( online_return ( of, why, now ) )
 			return;
 
-		of.problem = of.player->session.problem;
+		if ( of.player && of.problem.empty ( ) )
+			of.problem = of.player->session.problem;
+
 		online_leave ( of, why, now );
 
 		return;

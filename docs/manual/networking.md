@@ -280,6 +280,7 @@ The Settings view's project page has them under Network, `project_set field=... 
 | `server_watchers` | 0 | the most people it lets [watch](#hosting-and-joining-from-the-game) besides its players, 0 to 1024 |
 | `watch_delay` | 0 | seconds behind the players that watchers are shown the game, 0 to 900, so that a watcher cannot tell a player where the others are. The server holds the game back itself: until that long has passed since it started, a watcher is still joining |
 | `seat_held` | 60 | seconds the slot of a player whose [connection was lost](#losing-the-connection) is kept, 0 to 3600 |
+| `hand_over` | 0 | 1 lets another player [go on hosting](#when-the-host-leaves) when the player who hosts leaves; 0 ends the game for everyone |
 | `snapshot_every` | 1 | ticks between the snapshots each client is sent, 1 to 64. More saves bandwidth and draws others later |
 | `drawn_behind` | 2 | how many snapshots behind the newest the other players are drawn, 0 to 16. Fewer shows them sooner; a late or lost packet then shows as a stop |
 | `drawn_behind_most` | 150 | the most milliseconds others are drawn behind for a player with an [uneven connection](#interpolation) or who asked for it, 0 to 1000; 0 always keeps to `drawn_behind` |
@@ -324,7 +325,7 @@ void game::party ( lathe::ui out, lathe::online party, const lathe::network& net
 | `watch ( address, password )` | Joins as a watcher: it is sent the whole game, has no slot and plays no part. The project's `server_watchers` is how many a server takes |
 | `steady ( milliseconds )` | Draws the other players that far behind the newest snapshot, for a player who wants smoother play over a bad connection, held between the project's `drawn_behind` and `drawn_behind_most`. 0, which it starts with, goes by the connection. It lasts until the program ends; keep the player's choice with the game's other settings |
 | `meter ( shown )` | Shows or hides the [connection meter](#the-connection-meter) |
-| `leave ( )` | Leaves the game. Whoever hosts it ends it for everyone |
+| `leave ( )` | Leaves the game. Whoever hosts it ends it for everyone, unless the project lets [another player go on](#when-the-host-leaves) |
 
 The game that asked goes on running while `network.joining` is set, so a menu stays alive. When the first snapshot has arrived, a world of the online game takes its place, made from the same scene and code. When the online game ends for any reason, the scene starts again offline, and `network.ended` says why:
 
@@ -396,6 +397,15 @@ A player's game sends what that player's computer has been told, so hidden enemi
 When a player's connection is lost rather than left, the server keeps their slot for `seat_held` seconds. It sends the event `lathe::net_away` with `away` set, gives their entity an input with nothing pressed, and leaves the rest to the game: a round-based shooter may let the body stand, another may hand it to a bot. Their own game shows the last thing it had with `network.joining` set, and tries again until it is back or the time is over. Back in time, they get the same slot, and `net_away` comes with `away` clear. After that time, or when a player leaves on purpose, the slot is free and `net_peer` says so.
 
 A slot is kept by a random number of 16 bytes the server gives each player when they join. It is lost with the program, so a player who restarts the game joins as a new one.
+
+### When the host leaves
+
+A game hosted by one of its players ends when that player leaves, unless the project sets `hand_over` to 1. Then the server keeps one other player ready: once a second it sends that player's computer what has changed in the whole game, and tells everyone else where to find it. When the host leaves, that computer starts a server from the newest copy and the others join it, each with the slot and rights they had. When the host stops answering instead, the others first try to reach it again for three seconds. The new host has every right, and the next player is kept ready in turn.
+
+- At most the last second of play is lost. The game sees `net_away` for each player until they are back, and `net_peer` for a host who left.
+- Only what is in entities, components, resources and events goes on. Anything a module keeps in its own variables is lost.
+- The player kept ready is sent the whole game, hidden players included, so leave this off where cheating matters and use a dedicated server.
+- The others have to be able to reach that player's computer as they reached the first host's.
 
 ### Passwords
 

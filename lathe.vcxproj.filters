@@ -1171,6 +1171,9 @@
     <Filter Include="src\net\sessions\habits">
       <UniqueIdentifier>{6B7EF4DD-9C0C-44AB-874C-A05699D57BA5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\sessions\heirs">
+      <UniqueIdentifier>{A4B24998-7BA4-3C61-E8ED-5B0132DB6E2E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\sessions\rights">
       <UniqueIdentifier>{0839174A-2A0C-AF45-B8E4-891DF8C394B7}</UniqueIdentifier>
     </Filter>
@@ -4374,6 +4377,9 @@
     <ClCompile Include="src\net\sessions\habits\habits.cpp">
       <Filter>src\net\sessions\habits</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\sessions\heirs\heirs.cpp">
+      <Filter>src\net\sessions\heirs</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\sessions\rights\rights.cpp">
       <Filter>src\net\sessions\rights</Filter>
     </ClCompile>
@@ -7306,6 +7312,9 @@
     </ClInclude>
     <ClInclude Include="src\net\sessions\habits\habits.h">
       <Filter>src\net\sessions\habits</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\sessions\heirs\heirs.h">
+      <Filter>src\net\sessions\heirs</Filter>
     </ClInclude>
     <ClInclude Include="src\net\sessions\rights\rights.h">
       <Filter>src\net\sessions\rights</Filter>

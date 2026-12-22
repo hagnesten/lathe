@@ -8,6 +8,7 @@ constinit const net::rule_setting net::rules_settings [ RULES_COUNT ] = {
 	{ "server_watchers", "Watchers", "Most people a server lets watch besides its players", 0.0, 1024.0, true, &session_rules::watchers },
 	{ "watch_delay", "Watch delay", "Seconds behind the players that watchers are shown the game", 0.0, 900.0, true, &session_rules::late },
 	{ "seat_held", "Seat held", "Seconds the place of a player whose connection was lost is kept", 0.0, 3600.0, true, &session_rules::held },
+	{ "hand_over", "Hand over", "1 lets another player go on hosting when the host leaves, 0 ends the game", 0.0, 1.0, true, &session_rules::hand_over },
 	{ "snapshot_every", "Snapshot every", "Ticks between the snapshots a client is sent", 1.0, 64.0, true, &session_rules::every },
 	{ "drawn_behind", "Drawn behind", "Snapshots other players are drawn behind the newest", 0.0, 16.0, false, &session_rules::behind },
 	{ "drawn_behind_most", "Drawn behind most", "Most milliseconds others are drawn behind for a player with an uneven connection", 0.0, 1000.0, true, &session_rules::furthest },
@@ -152,6 +153,7 @@ void net::rules_serve ( const session_rules& with, server_settings& out ) {
 	out.link.rate_most = static_cast < int32_t > ( with.rate * 1000.0 );
 	out.link.rate_start = stock::min ( out.link.rate_start, out.link.rate_most );
 	out.link.rate_least = stock::min ( out.link.rate_least, out.link.rate_most );
+	out.hand_over = with.hand_over > 0.0;
 	out.snapshot_every = static_cast < int32_t > ( with.every );
 	out.relevance = static_cast < float > ( with.distance );
 	out.history = static_cast < int64_t > ( with.rewind * 1.0e6 );
@@ -160,6 +162,7 @@ void net::rules_serve ( const session_rules& with, server_settings& out ) {
 
 void net::rules_join ( const session_rules& with, client_settings& out ) {
 
+	out.may_host = with.hand_over > 0.0;
 	out.delay = with.behind;
 	out.delay_most = with.furthest / 1000.0;
 

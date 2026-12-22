@@ -15,6 +15,7 @@ namespace match {
 		os::net_address server;
 		stock::text password;
 		net::join_message asked;
+		uint8_t key [ PACKETS_KEY_BYTES ] = { };
 
 	};
 

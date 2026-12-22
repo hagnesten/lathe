@@ -10,6 +10,8 @@
 #include "match/joined/joined.h"
 #include "match/metering/metering.h"
 
+#define ONLINE_HEIR_WAIT 3000000000ll
+
 namespace match {
 
 	struct online_wish {
@@ -33,10 +35,12 @@ namespace match {
 		joined* player = nullptr;
 		joined* before = nullptr;
 		join_wish door;
+		join_wish next;
 		double steady = 0.0;
 		meter measured;
 		bool metered = false;
 		int64_t give_up = 0;
+		int64_t tried_at = 0;
 		bool playing = false;
 		lathe::network_end ended = lathe::NETWORK_END_NONE;
 		stock::text problem;
@@ -63,6 +67,10 @@ namespace match {
 	bool online_connect ( online& of, int64_t now );
 
 	bool online_return ( online& of, lathe::network_end why, int64_t now );
+
+	void online_wait ( online& of, int64_t now );
+
+	bool online_take_over ( online& of, bool left, int64_t now );
 
 	void online_leave ( online& of, lathe::network_end why, int64_t now );
 

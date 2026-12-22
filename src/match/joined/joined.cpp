@@ -2,6 +2,7 @@
 #include "input/stamps/stamps.h"
 #include "play/answering/answering.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
 
 match::joined::~joined ( ) {
 
@@ -22,6 +23,7 @@ bool match::joined_open ( joined& of, const match_game& game, const net::sim_set
 	joining.conditions = conditions;
 	joining.password = wish.password;
 	joining.join = wish.asked;
+	stock::bytes_copy ( joining.link.server_key, wish.key, PACKETS_KEY_BYTES );
 
 	if ( !play::play_open ( *of.play, game.world.data ( ), game.world.count ( ), game.modules, true ) ) {
 
