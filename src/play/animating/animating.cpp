@@ -106,6 +106,14 @@ void play::animating_tick ( world::system_context& context ) {
 
 }
 
+void play::animating_repose ( world::world& in ) {
+
+	characters_repose ( in );
+	posture_tick ( in );
+	ragdolling_repose ( in );
+
+}
+
 void play::animating_clips ( world::world& in, double step ) {
 
 	if ( in.types.animation_3d < 0 )

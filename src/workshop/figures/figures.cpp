@@ -171,7 +171,7 @@ bool workshop::figures_edit ( action_context& at, const action_values& given, ac
 	if ( !figures_preview_pose ( *model, figures_machine ( in, one ), shown, posed, out.message ) )
 		return false;
 
-	play::characters_pose_write ( in, one, posed, { 0.0f, 0.0f, 0.0f } );
+	play::characters_pose_write ( in, one, posed );
 	at.animation->figure = shown;
 
 	if ( at.layout )
@@ -462,7 +462,7 @@ bool workshop::figures_preview ( action_context& at, const action_values& given,
 
 	}
 
-	play::characters_pose_write ( in, one, posed, { 0.0f, 0.0f, 0.0f } );
+	play::characters_pose_write ( in, one, posed );
 
 	if ( at.animation )
 		at.animation->figure = shown;
@@ -589,15 +589,14 @@ bool workshop::figures_preview_pose ( const animation::shelf_model& model, const
 	float length = animation::animators_length ( model, *state, weights );
 	float phase = length > ANIMATORS_SHORTEST ? stock::wrap ( shown.time / length, 0.0f, 1.0f ) : 0.0f;
 
-	animation::animators_state_pose ( model, *state, weights, phase, over && layer.additive, scratch, over ? scratch.layer : out );
+	animation::animators_spread_pose ( model, *state, weights, phase, over && layer.additive, scratch, over ? scratch.layer : out );
 
 	if ( !over )
 		return true;
 
 	animation::animator_input input;
 
-	animation::animators_weights ( base.states [ base.start ], kept->made, input, weights );
-	animation::animators_state_pose ( model, base.states [ base.start ], weights, 0.0f, false, scratch, out );
+	animation::animators_state_pose ( model, kept->made, base, base.start, input, 0.0f, scratch, out );
 	animation::poses_mask ( model.bones, layer.mask, scratch.mask );
 
 	if ( layer.additive )

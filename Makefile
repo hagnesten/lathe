@@ -48,6 +48,7 @@ SOURCES = \
 	src/animation/skeletal/poses/poses.cpp \
 	src/animation/skeletal/ragdolls/ragdolls.cpp \
 	src/animation/skeletal/sampling/sampling.cpp \
+	src/animation/skeletal/sending/sending.cpp \
 	src/animation/skeletal/shelf/shelf.cpp \
 	src/animation/skeletal/skeletons/skeletons.cpp \
 	src/animation/skeletal/spaces/spaces.cpp \
@@ -724,6 +725,7 @@ SOURCES = \
 	src/tests/shade_processor_tests/shade_processor_tests.cpp \
 	src/tests/shade_spirv_tests/shade_spirv_tests.cpp \
 	src/tests/shapes_tests/shapes_tests.cpp \
+	src/tests/shared_pose_tests/shared_pose_tests.cpp \
 	src/tests/shell_hierarchy_tests/shell_hierarchy_tests.cpp \
 	src/tests/shell_inspector_tests/shell_inspector_tests.cpp \
 	src/tests/shell_scene_tests/shell_scene_tests.cpp \
@@ -922,6 +924,7 @@ HEADERS = \
 	src/animation/skeletal/poses/poses.h \
 	src/animation/skeletal/ragdolls/ragdolls.h \
 	src/animation/skeletal/sampling/sampling.h \
+	src/animation/skeletal/sending/sending.h \
 	src/animation/skeletal/shelf/shelf.h \
 	src/animation/skeletal/skeletons/skeletons.h \
 	src/animation/skeletal/spaces/spaces.h \
@@ -1626,6 +1629,7 @@ HEADERS = \
 	src/tests/shade_processor_tests/shade_processor_tests.h \
 	src/tests/shade_spirv_tests/shade_spirv_tests.h \
 	src/tests/shapes_tests/shapes_tests.h \
+	src/tests/shared_pose_tests/shared_pose_tests.h \
 	src/tests/shell_hierarchy_tests/shell_hierarchy_tests.h \
 	src/tests/shell_inspector_tests/shell_inspector_tests.h \
 	src/tests/shell_scene_tests/shell_scene_tests.h \

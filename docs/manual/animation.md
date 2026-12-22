@@ -325,7 +325,7 @@ A character is an entity with a `model_3d`, a `skeleton_3d` and an `animator_3d`
 
 When the game draws between two ticks ([simulation.md](simulation.md)), each character is drawn in the pose between `before` and `pose` by how far the frame is from the last tick to the next, every joint's place and size blended in a line and its turn by normalized linear interpolation, so characters move smoothly at any frame rate.
 
-On this machine (a desktop processor, one thread), 200 characters of 60 joints, each blending a walk and a run in a spread under an additive aim layer with root motion, and each then turned into the 60 joint matrices the graphics card bends the mesh with, take 2.8 ms a tick in a release build, 3.9 ms while another build runs beside it; the test that measures it allows 5 ms.
+When the thread that runs the tick has started a pool of workers (`src/jobs/pool`), characters are posed on all of them, eight at a time, and in the same bits however many there are; otherwise on that thread alone. On this machine (a Ryzen 7 5800X, release build, nothing else running), 1,000 characters of 60 joints, each blending a walk and a run in a spread under an additive aim layer with root motion, and each then turned into the 60 joint matrices the graphics card bends the mesh with, take 10.6 ms a tick on one thread (slowest 1%: 13.6 ms) and 2.0 ms on 16 (2.7 ms).
 
 Without a machine the animator plays `clip` like the 2D one: game code fades by setting `next`, and `next_time` and `faded` to 0; when the fade is done `next` becomes `clip`. Clips are found by name in the model's file and packed when it is first loaded.
 
@@ -499,6 +499,20 @@ void game::shots_hit ( lathe::events < shot_landed > shots, lathe::emit < lathe:
 
 }
 ```
+
+## Poses on every machine
+
+A pose never depends on the poses before it. A tick first moves an animator's state on: the times, the states, the fades. Then it works the pose out from that state, the machine's parameters, where the character stands and the scene around it, in the same bits on every system. So a server sends the state and no bones, and every machine that has the state has the pose, with its layers, spreads, reaching hands and planted feet:
+
+| Function | Does |
+| --- | --- |
+| `characters_state_write ( world, entity, writer )` (`src/play/characters`) | Packs an animator's state: for a machine, each layer's state and place in it, any fade under way, and the parameters that are not at the value the file gives them; for a plain animator its clips by number, times and fade |
+| `characters_state_read ( world, entity, reader )` | Puts a packed state on the same character in another world. One cut short, naming a state or clip that is not there, or holding a number out of range is refused, and the character is left as it was |
+| `animating_repose ( world )` (`src/play/animating`) | Works out every 3D character's pose from the state in the world without moving time on |
+
+A machine of two layers and three parameters, in the middle of a fade, packs into 32 bytes; the pose of its 61 joints takes 2,440. Both sides need the same model, the same machine file and the entity's transform, and the entities that goals point at and feet stand on. A machine that missed updates is right again with the next one it gets. Hit capsules are read from the tick's pose and never from the smoothed one a frame draws, so every machine tests a shot against the same shape.
+
+A ragdoll's pose is worked out again from its bodies in the same way, but the bodies themselves come from physics and are not in the packed state: a character that must fall the same on every machine is simulated on each, or its `ragdoll_3d` is sent.
 
 ## Animation events
 

@@ -195,20 +195,16 @@ void animation::skeletons_pose_write ( const pose& from, stock::list < uint8_t >
 
 	out.clear ( );
 	out.resize ( from.locals.count ( ) * SKELETONS_TRANSFORM_BYTES + from.weights.count ( ) * 4 );
+	skeletons_pose_write ( from, out.data ( ) );
 
-	uint8_t* at = out.data ( );
+}
 
-	for ( const stock::transform& one : from.locals ) {
+void animation::skeletons_pose_write ( const pose& from, uint8_t* out ) {
 
-		stock::bytes_copy ( at, &one.position, 12 );
-		stock::bytes_copy ( at + 12, &one.rotation, 16 );
-		stock::bytes_copy ( at + 28, &one.scale, 12 );
-		at += SKELETONS_TRANSFORM_BYTES;
+	int64_t locals = static_cast < int64_t > ( from.locals.count ( ) ) * SKELETONS_TRANSFORM_BYTES;
 
-	}
-
-	if ( !from.weights.empty ( ) )
-		stock::bytes_copy ( at, from.weights.data ( ), static_cast < int64_t > ( from.weights.count ( ) ) * 4 );
+	stock::bytes_copy ( out, from.locals.data ( ), locals );
+	stock::bytes_copy ( out + locals, from.weights.data ( ), static_cast < int64_t > ( from.weights.count ( ) ) * 4 );
 
 }
 
@@ -219,20 +215,8 @@ bool animation::skeletons_pose_read ( const uint8_t* bytes, int32_t size, int32_
 
 	out.locals.resize ( joints );
 	out.weights.resize ( weights );
-
-	for ( int32_t j = 0; j < joints; j++ ) {
-
-		const uint8_t* at = bytes + j * SKELETONS_TRANSFORM_BYTES;
-		stock::transform& one = out.locals [ j ];
-
-		stock::bytes_copy ( &one.position, at, 12 );
-		stock::bytes_copy ( &one.rotation, at + 12, 16 );
-		stock::bytes_copy ( &one.scale, at + 28, 12 );
-
-	}
-
-	if ( weights > 0 )
-		stock::bytes_copy ( out.weights.data ( ), bytes + joints * SKELETONS_TRANSFORM_BYTES, static_cast < int64_t > ( weights ) * 4 );
+	stock::bytes_copy ( out.locals.data ( ), bytes, static_cast < int64_t > ( joints ) * SKELETONS_TRANSFORM_BYTES );
+	stock::bytes_copy ( out.weights.data ( ), bytes + joints * SKELETONS_TRANSFORM_BYTES, static_cast < int64_t > ( weights ) * 4 );
 
 	return true;
 

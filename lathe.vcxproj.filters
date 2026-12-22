@@ -61,6 +61,9 @@
     <Filter Include="src\animation\skeletal\sampling">
       <UniqueIdentifier>{82D69290-588C-2C93-D1B3-5D8F9C686A82}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\sending">
+      <UniqueIdentifier>{AF118380-DE81-9DE8-1DD9-B3592B24B17E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\shelf">
       <UniqueIdentifier>{0AAB2FD1-36B9-64C2-3C1A-B0D7BF5B7647}</UniqueIdentifier>
     </Filter>
@@ -2413,6 +2416,9 @@
     <Filter Include="src\tests\shapes_tests">
       <UniqueIdentifier>{8F66695A-824D-91D8-FE27-38829E26D12C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\shared_pose_tests">
+      <UniqueIdentifier>{BB21CD6B-F987-08E3-863A-02DB6EAC8813}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\shell_hierarchy_tests">
       <UniqueIdentifier>{88225B54-375D-11B2-AFF9-9AC0DE7C1817}</UniqueIdentifier>
     </Filter>
@@ -3020,6 +3026,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\sampling\sampling.cpp">
       <Filter>src\animation\skeletal\sampling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\sending\sending.cpp">
+      <Filter>src\animation\skeletal\sending</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\shelf\shelf.cpp">
       <Filter>src\animation\skeletal\shelf</Filter>
@@ -4971,6 +4980,9 @@
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp">
       <Filter>src\tests\shapes_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\shared_pose_tests\shared_pose_tests.cpp">
+      <Filter>src\tests\shared_pose_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.cpp">
       <Filter>src\tests\shell_hierarchy_tests</Filter>
     </ClCompile>
@@ -5560,6 +5572,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\sampling\sampling.h">
       <Filter>src\animation\skeletal\sampling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\sending\sending.h">
+      <Filter>src\animation\skeletal\sending</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\shelf\shelf.h">
       <Filter>src\animation\skeletal\shelf</Filter>
@@ -7630,6 +7645,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h">
       <Filter>src\tests\shapes_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shared_pose_tests\shared_pose_tests.h">
+      <Filter>src\tests\shared_pose_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.h">
       <Filter>src\tests\shell_hierarchy_tests</Filter>

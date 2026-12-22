@@ -118,13 +118,8 @@ void play::posture_reach ( world::world& in ) {
 		if ( !characters_pose_read ( in, goal.character, model->bones, posed ) || !posture_goal_read ( in, goal.holder, *model, body, limb ) )
 			continue;
 
-		if ( !animation::limbs_solve ( model->bones, posed, limb ) )
-			continue;
-
-		stock::vector3 moved;
-
-		stock::bytes_copy ( &moved, world::world_read ( in, goal.character, in.types.skeleton_3d ) + TYPES_SKELETON_3D_MOVED, 12 );
-		characters_pose_write ( in, goal.character, posed, moved );
+		if ( animation::limbs_solve ( model->bones, posed, limb ) )
+			characters_pose_write ( in, goal.character, posed );
 
 	}
 
@@ -194,10 +189,7 @@ void play::posture_feet ( world::world& in ) {
 			if ( found [ f ] )
 				animation::limbs_two_bone ( model->bones, posed, feet [ f ], wanted [ f ], pole, stock::clamp ( weight, 0.0f, 1.0f ) );
 
-		stock::vector3 moved;
-
-		stock::bytes_copy ( &moved, world::world_read ( in, one, in.types.skeleton_3d ) + TYPES_SKELETON_3D_MOVED, 12 );
-		characters_pose_write ( in, one, posed, moved );
+		characters_pose_write ( in, one, posed );
 
 	}
 

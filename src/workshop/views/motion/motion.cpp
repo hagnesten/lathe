@@ -312,7 +312,7 @@ void workshop::views_motion_pose ( shell& made, world::entity one, const animati
 	world::world& in = *made.doc->in;
 
 	if ( figures_preview_pose ( model, figures_machine ( in, one ), made.animation.figure, posed, why ) )
-		play::characters_pose_write ( in, one, posed, { 0.0f, 0.0f, 0.0f } );
+		play::characters_pose_write ( in, one, posed );
 
 }
 

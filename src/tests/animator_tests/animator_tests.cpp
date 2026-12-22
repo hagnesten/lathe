@@ -228,7 +228,6 @@ uint64_t tests::animator_hash ( animator_stage& stage ) {
 
 void tests::animator_expected ( const animation::shelf_model& model, const char* clip, float time, animation::pose& out ) {
 
-	animation::skeletons_rest ( model.bones, out );
 	animation::animators_sample ( model, animation::shelf_clip_find ( model, clip ), time, out );
 
 }

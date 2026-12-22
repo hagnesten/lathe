@@ -112,54 +112,45 @@ bool play::ragdolling_plan ( const world::world& in, const uint8_t* cell, const 
 
 void play::ragdolling_calm ( world::world& in, world::entity one, const animation::shelf_model& model, const stock::list < ragdolling_push >& pushes, float step ) {
 
-	const uint8_t* cell = world::world_read ( in, one, in.types.ragdoll_3d );
-	world::store_handle kept;
-	world::store_handle back;
+	uint8_t* cell = world::world_write ( in, one, in.types.ragdoll_3d );
 	world::store_handle reacting;
 	stock::list < animation::reaction_joint > reactions;
 	stock::list < uint8_t > bytes;
 	animation::pose posed;
-	animation::pose before;
 	float recover = 0.5f;
 	float faded = 0.0f;
 	float react = 5.0f;
 	float stiffness = 80.0f;
 	float damping = 12.0f;
-	bool changed = false;
 
 	stock::bytes_copy ( &recover, cell + 4, 4 );
 	stock::bytes_copy ( &faded, cell + 8, 4 );
 	stock::bytes_copy ( &react, cell + 20, 4 );
 	stock::bytes_copy ( &stiffness, cell + 24, 4 );
 	stock::bytes_copy ( &damping, cell + 28, 4 );
-	stock::bytes_copy ( &kept, cell + 40, 8 );
-	stock::bytes_copy ( &back, cell + 48, 8 );
 	stock::bytes_copy ( &reacting, cell + 56, 8 );
 	characters_pose_read ( in, one, model.bones, posed );
 
 	if ( cell [ 1 ] ) {
 
-		animation::ragdoll_plan plan;
-		animation::ragdoll_state state;
+		animation::pose left;
 
-		if ( ragdolling_plan ( in, cell, model, plan ) && animation::ragdolls_state_read ( world::store_bytes ( in.data, kept ), world::store_size ( in.data, kept ), plan.parts.count ( ), state ) ) {
+		animation::poses_copy ( posed, left );
 
-			animation::poses_copy ( posed, before );
-			animation::ragdolls_pose ( model, plan, state, hitting_body ( in, one ), before );
-			animation::skeletons_pose_write ( before, bytes );
-			ragdolling_buffer ( in, one, in.types.ragdoll_3d, 48, bytes );
-			stock::bytes_copy ( &back, world::world_read ( in, one, in.types.ragdoll_3d ) + 48, 8 );
+		if ( ragdolling_limp_pose ( in, one, model, left ) ) {
+
+			animation::skeletons_pose_write ( left, bytes );
+			characters_buffer_set ( in, one, in.types.ragdoll_3d, 48, bytes );
 
 		}
 
-		uint8_t* writing = world::world_write ( in, one, in.types.ragdoll_3d );
-		float zero = 0.0f;
-
-		writing [ 1 ] = 0;
-		stock::bytes_copy ( writing + 8, &zero, 4 );
+		cell [ 1 ] = 0;
 		faded = 0.0f;
 
 	}
+
+	faded = stock::min ( faded + step, stock::max ( recover, 0.0f ) );
+	stock::bytes_copy ( cell + 8, &faded, 4 );
 
 	animation::ragdolls_react_read ( world::store_bytes ( in.data, reacting ), world::store_size ( in.data, reacting ), reactions );
 
@@ -192,30 +183,83 @@ void play::ragdolling_calm ( world::world& in, world::entity one, const animatio
 	if ( !reactions.empty ( ) || pushed ) {
 
 		animation::ragdolls_react_step ( reactions, stiffness, damping, step );
-		animation::ragdolls_react_apply ( model.bones, reactions, posed );
 		animation::ragdolls_react_write ( reactions, bytes );
-		ragdolling_buffer ( in, one, in.types.ragdoll_3d, 56, bytes );
-		changed = true;
+		characters_buffer_set ( in, one, in.types.ragdoll_3d, 56, bytes );
 
 	}
 
-	if ( recover > 0.0f && faded < recover && animation::skeletons_pose_read ( world::store_bytes ( in.data, back ), world::store_size ( in.data, back ), model.bones.joints.count ( ), model.bones.weight_count, before ) ) {
+	if ( ragdolling_calm_pose ( in, one, model, posed ) )
+		characters_pose_write ( in, one, posed );
 
-		animation::poses_blend ( before, posed, faded / recover, nullptr );
-		animation::poses_copy ( before, posed );
-		faded = stock::min ( faded + step, recover );
-		stock::bytes_copy ( world::world_write ( in, one, in.types.ragdoll_3d ) + 8, &faded, 4 );
-		changed = true;
+}
 
-	}
+void play::ragdolling_repose ( world::world& in ) {
 
-	if ( !changed )
+	if ( in.types.ragdoll_3d < 0 || in.types.skeleton_3d < 0 )
 		return;
 
-	stock::vector3 moved;
+	stock::list < world::entity > characters;
+	animation::pose posed;
 
-	stock::bytes_copy ( &moved, world::world_read ( in, one, in.types.skeleton_3d ) + TYPES_SKELETON_3D_MOVED, 12 );
-	characters_pose_write ( in, one, posed, moved );
+	characters_gather ( in, in.types.ragdoll_3d, characters );
+
+	for ( world::entity one : characters ) {
+
+		const animation::shelf_model* model = characters_model ( in, one );
+
+		if ( !model || model->failed || !world::world_has ( in, one, in.types.skeleton_3d ) || !characters_pose_read ( in, one, model->bones, posed ) )
+			continue;
+
+		bool limp = world::world_read ( in, one, in.types.ragdoll_3d ) [ 1 ] != 0;
+
+		if ( limp ? ragdolling_limp_pose ( in, one, *model, posed ) : ragdolling_calm_pose ( in, one, *model, posed ) )
+			characters_pose_write ( in, one, posed );
+
+	}
+
+}
+
+bool play::ragdolling_limp_pose ( const world::world& in, world::entity one, const animation::shelf_model& model, animation::pose& posed ) {
+
+	const uint8_t* cell = world::world_read ( in, one, in.types.ragdoll_3d );
+	world::store_handle kept;
+	animation::ragdoll_plan plan;
+	animation::ragdoll_state state;
+
+	stock::bytes_copy ( &kept, cell + 40, 8 );
+
+	if ( !ragdolling_plan ( in, cell, model, plan ) || !animation::ragdolls_state_read ( world::store_bytes ( in.data, kept ), world::store_size ( in.data, kept ), plan.parts.count ( ), state ) )
+		return false;
+
+	animation::ragdolls_pose ( model, plan, state, hitting_body ( in, one ), posed );
+
+	return true;
+
+}
+
+bool play::ragdolling_calm_pose ( const world::world& in, world::entity one, const animation::shelf_model& model, animation::pose& posed ) {
+
+	const uint8_t* cell = world::world_read ( in, one, in.types.ragdoll_3d );
+	world::store_handle left;
+	world::store_handle reacting;
+	stock::list < animation::reaction_joint > reactions;
+	animation::pose before;
+	float recover = 0.0f;
+	float faded = 0.0f;
+
+	stock::bytes_copy ( &recover, cell + 4, 4 );
+	stock::bytes_copy ( &faded, cell + 8, 4 );
+	stock::bytes_copy ( &left, cell + 48, 8 );
+	stock::bytes_copy ( &reacting, cell + 56, 8 );
+	animation::ragdolls_react_read ( world::store_bytes ( in.data, reacting ), world::store_size ( in.data, reacting ), reactions );
+	animation::ragdolls_react_apply ( model.bones, reactions, posed );
+
+	if ( !( faded < recover ) || !animation::skeletons_pose_read ( world::store_bytes ( in.data, left ), world::store_size ( in.data, left ), model.bones.joints.count ( ), model.bones.weight_count, before ) )
+		return !reactions.empty ( );
+
+	animation::poses_blend ( posed, before, 1.0f - faded / recover, nullptr );
+
+	return true;
 
 }
 
@@ -261,31 +305,15 @@ void play::ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll
 
 		animation::pose posed;
 		stock::list < uint8_t > bytes;
-		stock::vector3 moved;
 
 		animation::ragdolls_take ( space, doll.bodies, doll.joints, doll.state );
 		animation::ragdolls_limit ( doll.plan, doll.state );
 		characters_pose_read ( in, doll.one, doll.model->bones, posed );
 		animation::ragdolls_pose ( *doll.model, doll.plan, doll.state, doll.body, posed );
-		stock::bytes_copy ( &moved, world::world_read ( in, doll.one, in.types.skeleton_3d ) + TYPES_SKELETON_3D_MOVED, 12 );
-		characters_pose_write ( in, doll.one, posed, moved );
+		characters_pose_write ( in, doll.one, posed );
 		animation::ragdolls_state_write ( doll.state, bytes );
-		ragdolling_buffer ( in, doll.one, in.types.ragdoll_3d, 40, bytes );
+		characters_buffer_set ( in, doll.one, in.types.ragdoll_3d, 40, bytes );
 
 	}
-
-}
-
-void play::ragdolling_buffer ( world::world& in, world::entity one, int32_t type, int32_t offset, const stock::list < uint8_t >& bytes ) {
-
-	uint8_t* cell = world::world_write ( in, one, type );
-	world::store_handle handle;
-
-	if ( !cell )
-		return;
-
-	stock::bytes_copy ( &handle, cell + offset, 8 );
-	world::store_put ( in.data, handle, bytes.data ( ), bytes.count ( ) );
-	stock::bytes_copy ( cell + offset, &handle, 8 );
 
 }

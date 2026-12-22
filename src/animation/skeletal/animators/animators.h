@@ -10,7 +10,7 @@
 
 #define ANIMATORS_KEYS 16
 #define ANIMATORS_HEAD_BYTES 16
-#define ANIMATORS_LAYER_BYTES 32
+#define ANIMATORS_LAYER_BYTES 24
 #define ANIMATORS_HEARD_MOST 64
 #define ANIMATORS_SHORTEST 0.0001f
 
@@ -24,8 +24,6 @@ namespace animation {
 		float previous_phase = 0.0f;
 		float faded = 0.0f;
 		float blend = 0.0f;
-		float weight = 1.0f;
-		uint32_t spare = 0;
 
 	};
 
@@ -63,7 +61,6 @@ namespace animation {
 
 	struct animator_output {
 
-		pose posed;
 		stock::vector3 moved;
 		stock::list < animator_heard > heard;
 
@@ -71,14 +68,11 @@ namespace animation {
 
 	struct animator_scratch {
 
+		pose rest;
 		pose sample;
-		pose start;
-		pose state;
 		pose fading;
 		pose layer;
 		stock::list < float > mask;
-		stock::list < uint8_t > bytes;
-		float weights [ MACHINES_POINTS_MOST ] = { };
 
 	};
 
@@ -92,15 +86,19 @@ namespace animation {
 
 	void animators_reset ( const machine& made, animator_run& run );
 
+	bool animators_fits ( const machine& made, const animator_run& run );
+
 	int32_t animators_clip ( const shelf_model& model, const char* name );
 
 	void animators_weights ( const machine_state& state, const machine& made, const animator_input& input, float* out );
 
 	float animators_length ( const shelf_model& model, const machine_state& state, const float* weights );
 
-	void animators_sample ( const shelf_model& model, int32_t clip, float time, pose& into );
+	void animators_sample ( const shelf_model& model, int32_t clip, float time, pose& out );
 
-	void animators_state_pose ( const shelf_model& model, const machine_state& state, const float* weights, float phase, bool additive, animator_scratch& scratch, pose& out );
+	void animators_state_pose ( const shelf_model& model, const machine& made, const machine_layer& layer, int32_t state, const animator_input& input, float phase, animator_scratch& scratch, pose& out );
+
+	void animators_spread_pose ( const shelf_model& model, const machine_state& state, const float* weights, float phase, bool additive, animator_scratch& scratch, pose& out );
 
 	bool animators_transition ( const machine& made, const machine_layer& layer, animator_input& input, animator_layer& run );
 
@@ -112,12 +110,26 @@ namespace animation {
 
 	stock::vector3 animators_root_moved ( const shelf_model& model, int32_t clip, int32_t root, float from, float to, bool wrapped );
 
-	void animators_root_take ( const shelf_model& model, int32_t root, pose& posed, stock::vector3& moved );
+	stock::vector3 animators_travel ( const shelf_model& model, const machine_state& state, const float* weights, int32_t root, float from, float to, bool wrapped );
+
+	void animators_root_take ( const shelf_model& model, int32_t root, pose& posed );
 
 	void animators_hear ( const machine& made, const stock::text& clip, float from, float to, bool wrapped, float length, stock::list < animator_heard >& out );
 
-	void animators_step_machine ( const shelf_model& model, const machine& made, animator_input& input, animator_run& run, float step, animator_scratch& scratch, animator_output& out );
+	float animators_share ( const animator_layer& run );
 
-	void animators_step_plain ( const shelf_model& model, animator_input& input, float step, animator_scratch& scratch, animator_output& out );
+	float animators_layer_weight ( const machine& made, const machine_layer& layer, const animator_input& input );
+
+	void animators_step_machine ( const shelf_model& model, const machine& made, animator_input& input, animator_run& run, float step, animator_output& out );
+
+	void animators_pose_machine ( const shelf_model& model, const machine& made, const animator_input& input, const animator_run& run, animator_scratch& scratch, pose& out );
+
+	int32_t animators_plain_clip ( const shelf_model& model, const animator_input& input );
+
+	float animators_plain_share ( const animator_input& input );
+
+	void animators_step_plain ( const shelf_model& model, animator_input& input, float step, animator_output& out );
+
+	void animators_pose_plain ( const shelf_model& model, const animator_input& input, animator_scratch& scratch, pose& out );
 
 }

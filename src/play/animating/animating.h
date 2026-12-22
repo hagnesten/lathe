@@ -13,6 +13,8 @@ namespace play {
 
 	void animating_tick ( world::system_context& context );
 
+	void animating_repose ( world::world& in );
+
 	void animating_pages ( world::world& in, float step );
 
 	void animating_clips ( world::world& in, double step );

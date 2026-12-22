@@ -35,8 +35,6 @@ bool animation::animators_run_read ( const uint8_t* bytes, int32_t size, animato
 		stock::bytes_copy ( &one.previous_phase, at + 12, 4 );
 		stock::bytes_copy ( &one.faded, at + 16, 4 );
 		stock::bytes_copy ( &one.blend, at + 20, 4 );
-		stock::bytes_copy ( &one.weight, at + 24, 4 );
-		stock::bytes_copy ( &one.spare, at + 28, 4 );
 
 	}
 
@@ -66,8 +64,6 @@ void animation::animators_run_write ( const animator_run& from, stock::list < ui
 		stock::bytes_copy ( at + 12, &one.previous_phase, 4 );
 		stock::bytes_copy ( at + 16, &one.faded, 4 );
 		stock::bytes_copy ( at + 20, &one.blend, 4 );
-		stock::bytes_copy ( at + 24, &one.weight, 4 );
-		stock::bytes_copy ( at + 28, &one.spare, 4 );
 
 	}
 
@@ -125,10 +121,28 @@ void animation::animators_reset ( const machine& made, animator_run& run ) {
 		animator_layer one;
 
 		one.state = layer.start;
-		one.weight = layer.weight;
 		run.layers.push ( one );
 
 	}
+
+}
+
+bool animation::animators_fits ( const machine& made, const animator_run& run ) {
+
+	if ( run.stamp != made.stamp || run.layers.count ( ) != made.layers.count ( ) )
+		return false;
+
+	for ( int32_t l = 0; l < run.layers.count ( ); l++ ) {
+
+		const animator_layer& one = run.layers [ l ];
+		int32_t states = made.layers [ l ].states.count ( );
+
+		if ( one.state < 0 || one.state >= states || one.previous < MACHINES_NONE || one.previous >= states )
+			return false;
+
+	}
+
+	return true;
 
 }
 
@@ -168,21 +182,34 @@ float animation::animators_length ( const shelf_model& model, const machine_stat
 
 }
 
-void animation::animators_sample ( const shelf_model& model, int32_t clip, float time, pose& into ) {
-
-	if ( clip >= 0 && clip < model.packed.count ( ) )
-		packing_sample ( model.bones, model.packed [ clip ], time, into );
-
-}
-
-void animation::animators_state_pose ( const shelf_model& model, const machine_state& state, const float* weights, float phase, bool additive, animator_scratch& scratch, pose& out ) {
-
-	float total = 0.0f;
+void animation::animators_sample ( const shelf_model& model, int32_t clip, float time, pose& out ) {
 
 	skeletons_rest ( model.bones, out );
 
+	if ( clip >= 0 && clip < model.packed.count ( ) )
+		packing_sample ( model.bones, model.packed [ clip ], time, out );
+
+}
+
+void animation::animators_state_pose ( const shelf_model& model, const machine& made, const machine_layer& layer, int32_t state, const animator_input& input, float phase, animator_scratch& scratch, pose& out ) {
+
+	float weights [ MACHINES_POINTS_MOST ] = { };
+
+	animators_weights ( layer.states [ state ], made, input, weights );
+	animators_spread_pose ( model, layer.states [ state ], weights, phase, layer.additive, scratch, out );
+
+}
+
+void animation::animators_spread_pose ( const shelf_model& model, const machine_state& state, const float* weights, float phase, bool additive, animator_scratch& scratch, pose& out ) {
+
+	float total = 0.0f;
+
+	skeletons_rest ( model.bones, scratch.rest );
+
 	if ( additive )
-		poses_difference ( out, out, out );
+		poses_difference ( scratch.rest, scratch.rest, out );
+	else
+		poses_copy ( scratch.rest, out );
 
 	for ( int32_t i = 0; i < state.points.count ( ); i++ ) {
 
@@ -191,17 +218,10 @@ void animation::animators_state_pose ( const shelf_model& model, const machine_s
 		if ( clip < 0 || weights [ i ] <= 0.0f )
 			continue;
 
-		float length = model.clips [ clip ].length;
+		animators_sample ( model, clip, phase * model.clips [ clip ].length, scratch.sample );
 
-		skeletons_rest ( model.bones, scratch.sample );
-		animators_sample ( model, clip, phase * length, scratch.sample );
-
-		if ( additive ) {
-
-			skeletons_rest ( model.bones, scratch.start );
-			poses_difference ( scratch.sample, scratch.start, scratch.sample );
-
-		}
+		if ( additive )
+			poses_difference ( scratch.sample, scratch.rest, scratch.sample );
 
 		total += weights [ i ];
 
@@ -317,6 +337,23 @@ stock::vector3 animation::animators_root_at ( const shelf_model& model, int32_t 
 
 }
 
+stock::vector3 animation::animators_travel ( const shelf_model& model, const machine_state& state, const float* weights, int32_t root, float from, float to, bool wrapped ) {
+
+	stock::vector3 moved;
+
+	for ( int32_t i = 0; i < state.points.count ( ); i++ ) {
+
+		int32_t clip = animators_clip ( model, state.points [ i ].clip.get ( ) );
+
+		if ( clip >= 0 && weights [ i ] > 0.0f )
+			moved = moved + animators_root_moved ( model, clip, root, from * model.clips [ clip ].length, to * model.clips [ clip ].length, wrapped ) * weights [ i ];
+
+	}
+
+	return moved;
+
+}
+
 stock::vector3 animation::animators_root_moved ( const shelf_model& model, int32_t clip, int32_t root, float from, float to, bool wrapped ) {
 
 	if ( !wrapped )
@@ -331,9 +368,7 @@ stock::vector3 animation::animators_root_moved ( const shelf_model& model, int32
 
 }
 
-void animation::animators_root_take ( const shelf_model& model, int32_t root, pose& posed, stock::vector3& moved ) {
-
-	moved.y = 0.0f;
+void animation::animators_root_take ( const shelf_model& model, int32_t root, pose& posed ) {
 
 	if ( root < 0 || root >= posed.locals.count ( ) )
 		return;
@@ -380,17 +415,27 @@ void animation::animators_hear ( const machine& made, const stock::text& clip, f
 
 }
 
-void animation::animators_step_machine ( const shelf_model& model, const machine& made, animator_input& input, animator_run& run, float step, animator_scratch& scratch, animator_output& out ) {
+float animation::animators_share ( const animator_layer& run ) {
 
-	if ( run.stamp != made.stamp || run.layers.count ( ) != made.layers.count ( ) )
+	return run.previous >= 0 && run.blend > 0.0f ? stock::clamp ( run.faded / run.blend, 0.0f, 1.0f ) : 1.0f;
+
+}
+
+float animation::animators_layer_weight ( const machine& made, const machine_layer& layer, const animator_input& input ) {
+
+	return stock::clamp ( layer.weight * ( layer.weight_parameter >= 0 ? animators_value ( input, made, layer.weight_parameter ) : 1.0f ), 0.0f, 1.0f );
+
+}
+
+void animation::animators_step_machine ( const shelf_model& model, const machine& made, animator_input& input, animator_run& run, float step, animator_output& out ) {
+
+	if ( !animators_fits ( made, run ) )
 		animators_reset ( made, run );
 
 	int32_t root = animators_root ( model, &made );
-	float played = input.playing ? step : 0.0f;
 
 	out.moved = { 0.0f, 0.0f, 0.0f };
 	out.heard.clear ( );
-	skeletons_rest ( model.bones, out.posed );
 
 	for ( int32_t l = 0; l < made.layers.count ( ); l++ ) {
 
@@ -402,12 +447,6 @@ void animation::animators_step_machine ( const shelf_model& model, const machine
 		bool fading_wrapped = false;
 		float length = 0.0f;
 		float fading_length = 0.0f;
-
-		if ( now.state < 0 || now.state >= layer.states.count ( ) )
-			now = animator_layer ( );
-
-		if ( now.previous >= layer.states.count ( ) )
-			now.previous = MACHINES_NONE;
 
 		animators_transition ( made, layer, input, now );
 
@@ -421,57 +460,24 @@ void animation::animators_step_machine ( const shelf_model& model, const machine
 
 			animators_advance ( model, made, layer, now.previous, input, step, now.previous_phase, fading_wrapped, fading_length );
 			animators_weights ( layer.states [ now.previous ], made, input, fading_weights );
-			now.faded += played;
-
-		}
-
-		float share = now.previous >= 0 && now.blend > 0.0f ? stock::clamp ( now.faded / now.blend, 0.0f, 1.0f ) : 1.0f;
-
-		animators_state_pose ( model, layer.states [ now.state ], weights, now.phase, layer.additive, scratch, scratch.layer );
-
-		if ( now.previous >= 0 ) {
-
-			animators_state_pose ( model, layer.states [ now.previous ], fading_weights, now.previous_phase, layer.additive, scratch, scratch.fading );
-			poses_blend ( scratch.fading, scratch.layer, share, nullptr );
-			poses_copy ( scratch.fading, scratch.layer );
+			now.faded += input.playing ? step : 0.0f;
 
 		}
 
 		if ( l == 0 && input.root_motion && root >= 0 ) {
 
-			const machine_state& state = layer.states [ now.state ];
+			float share = animators_share ( now );
 
-			for ( int32_t i = 0; i < state.points.count ( ); i++ ) {
+			out.moved = animators_travel ( model, layer.states [ now.state ], weights, root, phase_before, now.phase, wrapped ) * share;
 
-				int32_t clip = animators_clip ( model, state.points [ i ].clip.get ( ) );
+			if ( now.previous >= 0 )
+				out.moved = out.moved + animators_travel ( model, layer.states [ now.previous ], fading_weights, root, fading_before, now.previous_phase, fading_wrapped ) * ( 1.0f - share );
 
-				if ( clip >= 0 && weights [ i ] > 0.0f )
-					out.moved = out.moved + animators_root_moved ( model, clip, root, phase_before * model.clips [ clip ].length, now.phase * model.clips [ clip ].length, wrapped ) * ( weights [ i ] * share );
-
-			}
-
-			if ( now.previous >= 0 ) {
-
-				const machine_state& fading = layer.states [ now.previous ];
-
-				for ( int32_t i = 0; i < fading.points.count ( ); i++ ) {
-
-					int32_t clip = animators_clip ( model, fading.points [ i ].clip.get ( ) );
-
-					if ( clip >= 0 && fading_weights [ i ] > 0.0f )
-						out.moved = out.moved + animators_root_moved ( model, clip, root, fading_before * model.clips [ clip ].length, now.previous_phase * model.clips [ clip ].length, fading_wrapped ) * ( fading_weights [ i ] * ( 1.0f - share ) );
-
-				}
-
-			}
+			out.moved.y = 0.0f;
 
 		}
 
-		float weight = stock::clamp ( layer.weight * ( layer.weight_parameter >= 0 ? animators_value ( input, made, layer.weight_parameter ) : 1.0f ), 0.0f, 1.0f );
-
-		now.weight = l == 0 ? 1.0f : weight;
-
-		if ( input.playing && weight > 0.0f && length > ANIMATORS_SHORTEST ) {
+		if ( input.playing && length > ANIMATORS_SHORTEST && animators_layer_weight ( made, layer, input ) > 0.0f ) {
 
 			const machine_state& state = layer.states [ now.state ];
 			int32_t strongest = 0;
@@ -487,40 +493,68 @@ void animation::animators_step_machine ( const shelf_model& model, const machine
 
 		}
 
-		if ( l == 0 ) {
-
-			poses_copy ( scratch.layer, out.posed );
-
-		} else {
-
-			poses_mask ( model.bones, layer.mask, scratch.mask );
-
-			if ( layer.additive )
-				poses_add ( out.posed, scratch.layer, weight, layer.mask.empty ( ) ? nullptr : &scratch.mask );
-			else
-				poses_blend ( out.posed, scratch.layer, weight, layer.mask.empty ( ) ? nullptr : &scratch.mask );
-
-		}
-
 		if ( now.previous >= 0 && now.faded >= now.blend )
 			now.previous = MACHINES_NONE;
 
 	}
 
+}
+
+void animation::animators_pose_machine ( const shelf_model& model, const machine& made, const animator_input& input, const animator_run& run, animator_scratch& scratch, pose& out ) {
+
+	for ( int32_t l = 0; l < made.layers.count ( ); l++ ) {
+
+		const machine_layer& layer = made.layers [ l ];
+		const animator_layer& now = run.layers [ l ];
+		float weight = animators_layer_weight ( made, layer, input );
+		pose& into = l == 0 ? out : scratch.layer;
+
+		if ( l > 0 && weight <= 0.0f )
+			continue;
+
+		animators_state_pose ( model, made, layer, now.state, input, now.phase, scratch, into );
+
+		if ( now.previous >= 0 ) {
+
+			animators_state_pose ( model, made, layer, now.previous, input, now.previous_phase, scratch, scratch.fading );
+			poses_blend ( into, scratch.fading, 1.0f - animators_share ( now ), nullptr );
+
+		}
+
+		if ( l == 0 )
+			continue;
+
+		poses_mask ( model.bones, layer.mask, scratch.mask );
+
+		if ( layer.additive )
+			poses_add ( out, scratch.layer, weight, layer.mask.empty ( ) ? nullptr : &scratch.mask );
+		else
+			poses_blend ( out, scratch.layer, weight, layer.mask.empty ( ) ? nullptr : &scratch.mask );
+
+	}
+
 	if ( input.root_motion )
-		animators_root_take ( model, root, out.posed, out.moved );
+		animators_root_take ( model, animators_root ( model, &made ), out );
 
 }
 
-void animation::animators_step_plain ( const shelf_model& model, animator_input& input, float step, animator_scratch& scratch, animator_output& out ) {
+int32_t animation::animators_plain_clip ( const shelf_model& model, const animator_input& input ) {
 
-	int32_t clip = input.clip.empty ( ) ? ( model.clips.empty ( ) ? -1 : 0 ) : animators_clip ( model, input.clip.get ( ) );
+	if ( input.clip.empty ( ) )
+		return model.clips.empty ( ) ? -1 : 0;
+
+	return animators_clip ( model, input.clip.get ( ) );
+
+}
+
+void animation::animators_step_plain ( const shelf_model& model, animator_input& input, float step, animator_output& out ) {
+
+	int32_t clip = animators_plain_clip ( model, input );
 	int32_t root = animators_root ( model, nullptr );
 	float played = input.playing ? step * input.speed : 0.0f;
 
 	out.moved = { 0.0f, 0.0f, 0.0f };
 	out.heard.clear ( );
-	skeletons_rest ( model.bones, out.posed );
 
 	if ( clip < 0 )
 		return;
@@ -531,7 +565,6 @@ void animation::animators_step_plain ( const shelf_model& model, animator_input&
 	bool wrapped = input.loop && length > 0.0f && ( moved >= length || moved < 0.0f );
 
 	input.time = sampling_time ( moved, length, input.loop );
-	animators_sample ( model, clip, input.time, out.posed );
 
 	float share = 0.0f;
 	int32_t next = input.next.empty ( ) ? -1 : animators_clip ( model, input.next.get ( ) );
@@ -545,10 +578,7 @@ void animation::animators_step_plain ( const shelf_model& model, animator_input&
 
 		input.next_time = sampling_time ( next_moved, next_length, input.loop );
 		input.faded += input.playing ? step : 0.0f;
-		share = input.fade > 0.0f ? stock::clamp ( input.faded / input.fade, 0.0f, 1.0f ) : 1.0f;
-		skeletons_rest ( model.bones, scratch.fading );
-		animators_sample ( model, next, input.next_time, scratch.fading );
-		poses_blend ( out.posed, scratch.fading, share, nullptr );
+		share = animators_plain_share ( input );
 
 		if ( input.root_motion && root >= 0 )
 			out.moved = animators_root_moved ( model, next, root, next_before, input.next_time, next_wrapped ) * share;
@@ -567,9 +597,34 @@ void animation::animators_step_plain ( const shelf_model& model, animator_input&
 
 	if ( input.root_motion && root >= 0 ) {
 
-		out.moved = out.moved + animators_root_moved ( model, clip, root, before, next >= 0 && share >= 1.0f ? sampling_time ( moved, length, input.loop ) : input.time, wrapped ) * ( 1.0f - share );
-		animators_root_take ( model, root, out.posed, out.moved );
+		out.moved = out.moved + animators_root_moved ( model, clip, root, before, sampling_time ( moved, length, input.loop ), wrapped ) * ( 1.0f - share );
+		out.moved.y = 0.0f;
 
 	}
+
+}
+
+float animation::animators_plain_share ( const animator_input& input ) {
+
+	return input.fade > 0.0f ? stock::clamp ( input.faded / input.fade, 0.0f, 1.0f ) : 1.0f;
+
+}
+
+void animation::animators_pose_plain ( const shelf_model& model, const animator_input& input, animator_scratch& scratch, pose& out ) {
+
+	int32_t clip = animators_plain_clip ( model, input );
+	int32_t next = clip < 0 || input.next.empty ( ) ? -1 : animators_clip ( model, input.next.get ( ) );
+
+	animators_sample ( model, clip, input.time, out );
+
+	if ( next >= 0 ) {
+
+		animators_sample ( model, next, input.next_time, scratch.fading );
+		poses_blend ( out, scratch.fading, animators_plain_share ( input ), nullptr );
+
+	}
+
+	if ( input.root_motion && clip >= 0 )
+		animators_root_take ( model, animators_root ( model, nullptr ), out );
 
 }

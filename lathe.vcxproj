@@ -42,6 +42,7 @@
     <ClCompile Include="src\animation\skeletal\poses\poses.cpp" />
     <ClCompile Include="src\animation\skeletal\ragdolls\ragdolls.cpp" />
     <ClCompile Include="src\animation\skeletal\sampling\sampling.cpp" />
+    <ClCompile Include="src\animation\skeletal\sending\sending.cpp" />
     <ClCompile Include="src\animation\skeletal\shelf\shelf.cpp" />
     <ClCompile Include="src\animation\skeletal\skeletons\skeletons.cpp" />
     <ClCompile Include="src\animation\skeletal\spaces\spaces.cpp" />
@@ -692,6 +693,7 @@
     <ClCompile Include="src\tests\shade_processor_tests\shade_processor_tests.cpp" />
     <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp" />
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp" />
+    <ClCompile Include="src\tests\shared_pose_tests\shared_pose_tests.cpp" />
     <ClCompile Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.cpp" />
     <ClCompile Include="src\tests\shell_inspector_tests\shell_inspector_tests.cpp" />
     <ClCompile Include="src\tests\shell_scene_tests\shell_scene_tests.cpp" />
@@ -890,6 +892,7 @@
     <ClInclude Include="src\animation\skeletal\poses\poses.h" />
     <ClInclude Include="src\animation\skeletal\ragdolls\ragdolls.h" />
     <ClInclude Include="src\animation\skeletal\sampling\sampling.h" />
+    <ClInclude Include="src\animation\skeletal\sending\sending.h" />
     <ClInclude Include="src\animation\skeletal\shelf\shelf.h" />
     <ClInclude Include="src\animation\skeletal\skeletons\skeletons.h" />
     <ClInclude Include="src\animation\skeletal\spaces\spaces.h" />
@@ -1580,6 +1583,7 @@
     <ClInclude Include="src\tests\shade_processor_tests\shade_processor_tests.h" />
     <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h" />
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h" />
+    <ClInclude Include="src\tests\shared_pose_tests\shared_pose_tests.h" />
     <ClInclude Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.h" />
     <ClInclude Include="src\tests\shell_inspector_tests\shell_inspector_tests.h" />
     <ClInclude Include="src\tests\shell_scene_tests\shell_scene_tests.h" />

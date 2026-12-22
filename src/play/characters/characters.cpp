@@ -1,5 +1,6 @@
 #include "play/characters/characters.h"
 #include "animation/skeletal/poses/poses.h"
+#include "animation/skeletal/sending/sending.h"
 #include "world/links/smoothing/smoothing.h"
 #include "stock/math/scalar/scalar.h"
 #include "world/queries/queries.h"
@@ -16,15 +17,42 @@ void play::characters_tick ( world::world& in, float step ) {
 	if ( in.types.animator_3d < 0 || in.types.skeleton_3d < 0 )
 		return;
 
-	stock::list < world::entity > animators;
-	animation::animator_scratch scratch;
-	animation::animator_output out;
+	stock::list < character_work > works;
 
 	characters_remember ( in );
-	characters_gather ( in, in.types.animator_3d, animators );
+	characters_works ( in, works );
+	characters_spread ( works, [ & ] ( character_work& one, animation::animator_scratch& scratch, animation::pose& posed ) {
 
-	for ( world::entity one : animators )
-		characters_one ( in, one, step, scratch, out );
+		if ( one.made )
+			animation::animators_step_machine ( *one.model, *one.made, one.input, one.run, step, one.out );
+		else
+			animation::animators_step_plain ( *one.model, one.input, step, one.out );
+
+		characters_work_pose ( in, one, scratch, posed );
+
+	} );
+
+	for ( const character_work& one : works )
+		characters_work_keep ( in, one );
+
+}
+
+void play::characters_repose ( world::world& in ) {
+
+	if ( in.types.animator_3d < 0 || in.types.skeleton_3d < 0 )
+		return;
+
+	stock::list < character_work > works;
+
+	characters_works ( in, works );
+	characters_spread ( works, [ & ] ( character_work& one, animation::animator_scratch& scratch, animation::pose& posed ) {
+
+		if ( one.made && !animation::animators_fits ( *one.made, one.run ) )
+			animation::animators_reset ( *one.made, one.run );
+
+		characters_work_pose ( in, one, scratch, posed );
+
+	} );
 
 }
 
@@ -83,52 +111,168 @@ void play::characters_gather ( world::world& in, int32_t type, stock::list < wor
 
 }
 
-void play::characters_one ( world::world& in, world::entity one, float step, animation::animator_scratch& scratch, animation::animator_output& out ) {
+void play::characters_works ( world::world& in, stock::list < character_work >& out ) {
 
-	const animation::shelf_model* model = characters_model ( in, one );
-	const uint8_t* cell = world::world_read ( in, one, in.types.animator_3d );
+	stock::list < world::entity > animators;
 
-	if ( !model || model->failed || !cell || !world::world_has ( in, one, in.types.skeleton_3d ) )
-		return;
+	characters_gather ( in, in.types.animator_3d, animators );
+	out.reserve ( animators.count ( ) );
 
-	animation::animator_input input;
-	world::store_handle machine_handle;
+	for ( world::entity one : animators ) {
 
-	characters_input_read ( in, cell, input );
-	stock::bytes_copy ( &machine_handle, cell, 8 );
+		character_work made;
 
-	const char* machine_path = world::store_text ( in.data, machine_handle );
+		if ( !characters_work_read ( in, one, made ) )
+			continue;
 
-	if ( machine_path && machine_path [ 0 ] ) {
-
-		const animation::shelf_machine* found = animation::shelf_machine_find ( machine_path );
-
-		if ( !found || found->failed )
-			return;
-
-		world::store_handle run_handle;
-		animation::animator_run run;
-
-		stock::bytes_copy ( &run_handle, cell + TYPES_ANIMATOR_3D_STATE, 8 );
-		animation::animators_run_read ( world::store_bytes ( in.data, run_handle ), world::store_size ( in.data, run_handle ), run );
-		animation::animators_step_machine ( *model, found->made, input, run, step, scratch, out );
-		animation::animators_run_write ( run, scratch.bytes );
-		world::store_put ( in.data, run_handle, scratch.bytes.data ( ), scratch.bytes.count ( ) );
-		stock::bytes_copy ( world::world_write ( in, one, in.types.animator_3d ) + TYPES_ANIMATOR_3D_STATE, &run_handle, 8 );
-
-	} else {
-
-		animation::animators_step_plain ( *model, input, step, scratch, out );
+		characters_pose_room ( in, one, made.model->bones.joints.count ( ), made.model->bones.weight_count );
+		out.push ( stock::move ( made ) );
 
 	}
 
-	characters_input_write ( in, one, input );
+}
 
-	if ( input.root_motion )
-		characters_move ( in, one, out.moved );
+bool play::characters_work_read ( const world::world& in, world::entity one, character_work& out ) {
 
-	characters_pose_write ( in, one, out.posed, out.moved );
-	characters_heard ( in, one, out.heard );
+	const uint8_t* cell = world::world_read ( in, one, in.types.animator_3d );
+	world::store_handle machine;
+
+	out.one = one;
+	out.model = characters_model ( in, one );
+
+	if ( !out.model || out.model->failed || !cell || !world::world_has ( in, one, in.types.skeleton_3d ) )
+		return false;
+
+	characters_input_read ( in, cell, out.input );
+	stock::bytes_copy ( &machine, cell, 8 );
+
+	const char* path = world::store_text ( in.data, machine );
+
+	if ( path [ 0 ] ) {
+
+		const animation::shelf_machine* found = animation::shelf_machine_find ( path );
+		world::store_handle run;
+
+		if ( !found || found->failed )
+			return false;
+
+		out.made = &found->made;
+		stock::bytes_copy ( &run, cell + TYPES_ANIMATOR_3D_STATE, 8 );
+		animation::animators_run_read ( world::store_bytes ( in.data, run ), world::store_size ( in.data, run ), out.run );
+
+	}
+
+	return true;
+
+}
+
+void play::characters_work_pose ( world::world& in, const character_work& one, animation::animator_scratch& scratch, animation::pose& posed ) {
+
+	world::store_handle handle;
+
+	if ( one.made )
+		animation::animators_pose_machine ( *one.model, *one.made, one.input, one.run, scratch, posed );
+	else
+		animation::animators_pose_plain ( *one.model, one.input, scratch, posed );
+
+	stock::bytes_copy ( &handle, world::world_read ( in, one.one, in.types.skeleton_3d ), 8 );
+	animation::skeletons_pose_write ( posed, world::store_bytes ( in.data, handle ) );
+
+}
+
+void play::characters_work_state ( world::world& in, const character_work& one ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( one.made ) {
+
+		animation::animators_run_write ( one.run, bytes );
+		characters_buffer_set ( in, one.one, in.types.animator_3d, TYPES_ANIMATOR_3D_STATE, bytes );
+
+	}
+
+	characters_input_write ( in, one.one, one.input );
+
+}
+
+bool play::characters_state_write ( const world::world& in, world::entity one, stock::pack_writer& out ) {
+
+	character_work work;
+
+	if ( !characters_work_read ( in, one, work ) )
+		return false;
+
+	if ( !work.made )
+		animation::sending_plain_write ( *work.model, work.input, out );
+	else if ( animation::animators_fits ( *work.made, work.run ) )
+		animation::sending_machine_write ( *work.made, work.input, work.run, out );
+	else
+		return false;
+
+	return true;
+
+}
+
+bool play::characters_state_read ( world::world& in, world::entity one, stock::pack_reader& from ) {
+
+	character_work work;
+
+	if ( !characters_work_read ( in, one, work ) || !( work.made ? animation::sending_machine_read ( *work.made, from, work.input, work.run ) : animation::sending_plain_read ( *work.model, from, work.input ) ) )
+		return false;
+
+	characters_work_state ( in, work );
+
+	return true;
+
+}
+
+void play::characters_work_keep ( world::world& in, const character_work& one ) {
+
+	characters_work_state ( in, one );
+
+	if ( one.input.root_motion )
+		characters_move ( in, one.one, one.out.moved );
+
+	stock::bytes_copy ( world::world_write ( in, one.one, in.types.skeleton_3d ) + TYPES_SKELETON_3D_MOVED, &one.out.moved, 12 );
+	characters_heard ( in, one.one, one.out.heard );
+
+}
+
+void play::characters_buffer_set ( world::world& in, world::entity one, int32_t type, int32_t offset, const stock::list < uint8_t >& bytes ) {
+
+	uint8_t* cell = world::world_write ( in, one, type );
+	world::store_handle handle;
+
+	if ( !cell )
+		return;
+
+	stock::bytes_copy ( &handle, cell + offset, 8 );
+	world::store_put ( in.data, handle, bytes.data ( ), bytes.count ( ) );
+	stock::bytes_copy ( cell + offset, &handle, 8 );
+
+}
+
+uint8_t* play::characters_pose_room ( world::world& in, world::entity one, int32_t joints, int32_t weights ) {
+
+	uint8_t* cell = world::world_write ( in, one, in.types.skeleton_3d );
+	world::store_handle handle;
+	int32_t size = joints * SKELETONS_TRANSFORM_BYTES + weights * 4;
+
+	if ( !cell )
+		return nullptr;
+
+	stock::bytes_copy ( &handle, cell, 8 );
+
+	if ( !world::store_bytes ( in.data, handle ) )
+		handle = world::store_make ( in.data, size );
+	else
+		world::store_resize ( in.data, handle, size );
+
+	stock::bytes_copy ( cell, &handle, 8 );
+	stock::bytes_copy ( cell + TYPES_SKELETON_3D_JOINTS, &joints, 4 );
+	stock::bytes_copy ( cell + TYPES_SKELETON_3D_JOINTS + 4, &weights, 4 );
+
+	return world::store_bytes ( in.data, handle );
 
 }
 
@@ -170,24 +314,12 @@ bool play::characters_pose_read ( const world::world& in, world::entity one, con
 
 }
 
-void play::characters_pose_write ( world::world& in, world::entity one, const animation::pose& posed, stock::vector3 moved ) {
+void play::characters_pose_write ( world::world& in, world::entity one, const animation::pose& posed ) {
 
-	uint8_t* cell = world::world_write ( in, one, in.types.skeleton_3d );
-	stock::list < uint8_t > bytes;
-	world::store_handle handle;
-	uint32_t joints = static_cast < uint32_t > ( posed.locals.count ( ) );
-	uint32_t weights = static_cast < uint32_t > ( posed.weights.count ( ) );
+	uint8_t* bytes = characters_pose_room ( in, one, posed.locals.count ( ), posed.weights.count ( ) );
 
-	if ( !cell )
-		return;
-
-	animation::skeletons_pose_write ( posed, bytes );
-	stock::bytes_copy ( &handle, cell, 8 );
-	world::store_put ( in.data, handle, bytes.data ( ), bytes.count ( ) );
-	stock::bytes_copy ( cell, &handle, 8 );
-	stock::bytes_copy ( cell + TYPES_SKELETON_3D_JOINTS, &joints, 4 );
-	stock::bytes_copy ( cell + TYPES_SKELETON_3D_JOINTS + 4, &weights, 4 );
-	stock::bytes_copy ( cell + TYPES_SKELETON_3D_MOVED, &moved, 12 );
+	if ( bytes )
+		animation::skeletons_pose_write ( posed, bytes );
 
 }
 
@@ -225,8 +357,13 @@ void play::characters_input_write ( world::world& in, world::entity one, const a
 		return;
 
 	stock::bytes_copy ( cell + 24, &from.time, 4 );
+	stock::bytes_copy ( cell + 28, &from.speed, 4 );
 	stock::bytes_copy ( cell + 32, &from.next_time, 4 );
+	stock::bytes_copy ( cell + 36, &from.fade, 4 );
 	stock::bytes_copy ( cell + 40, &from.faded, 4 );
+	cell [ 44 ] = from.loop;
+	cell [ 45 ] = from.playing;
+	cell [ 46 ] = from.root_motion;
 	stock::bytes_copy ( cell + 48 + ANIMATORS_KEYS * 4, from.values, ANIMATORS_KEYS * 4 );
 	stock::bytes_copy ( cell + 48, from.keys, ANIMATORS_KEYS * 4 );
 	characters_text_set ( in, one, in.types.animator_3d, 8, from.clip );

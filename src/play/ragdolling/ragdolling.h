@@ -45,6 +45,10 @@ namespace play {
 
 	void ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll >& dolls, const stock::list < ragdolling_push >& pushes, float step );
 
-	void ragdolling_buffer ( world::world& in, world::entity one, int32_t type, int32_t offset, const stock::list < uint8_t >& bytes );
+	void ragdolling_repose ( world::world& in );
+
+	bool ragdolling_limp_pose ( const world::world& in, world::entity one, const animation::shelf_model& model, animation::pose& posed );
+
+	bool ragdolling_calm_pose ( const world::world& in, world::entity one, const animation::shelf_model& model, animation::pose& posed );
 
 }

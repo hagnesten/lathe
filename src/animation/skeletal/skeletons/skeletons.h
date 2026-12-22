@@ -11,6 +11,8 @@
 #define SKELETONS_DEPTH_MOST 64
 #define SKELETONS_TRANSFORM_BYTES 40
 
+static_assert ( sizeof ( stock::transform ) == SKELETONS_TRANSFORM_BYTES );
+
 namespace animation {
 
 	struct skeleton_joint {
@@ -59,6 +61,8 @@ namespace animation {
 	bool skeletons_above ( const skeleton& of, int32_t upper, int32_t lower );
 
 	void skeletons_pose_write ( const pose& from, stock::list < uint8_t >& out );
+
+	void skeletons_pose_write ( const pose& from, uint8_t* out );
 
 	bool skeletons_pose_read ( const uint8_t* bytes, int32_t size, int32_t joints, int32_t weights, pose& out );
 

@@ -9,7 +9,7 @@
 #include "animation/skeletal/shelf/shelf.h"
 
 #define ANIMATOR_TEST_STEP ( 1.0 / 60.0 )
-#define ANIMATOR_TEST_HASH 0x9eace61140e18b5eull
+#define ANIMATOR_TEST_HASH 0x436976c54ce27827ull
 
 namespace tests {
 
