@@ -31,6 +31,8 @@ namespace tests {
 
 	void physics_hulls_build_cubes_and_drop_inner_points ( check& report );
 
+	void physics_hulls_hold_corners_nearly_level_with_a_face ( check& report );
+
 	void physics_hulls_refuse_degenerate_points ( check& report );
 
 	void physics_hulls_of_round_clouds_hold_every_point ( check& report );

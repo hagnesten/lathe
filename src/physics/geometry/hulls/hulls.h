@@ -13,6 +13,9 @@
 #define HULLS_EDGES_MOST 1536
 #define HULLS_SIDES_MOST 64
 #define HULLS_MERGE_COSINE 0.99999f
+#define HULLS_SLIVER 64.0f
+#define HULLS_LEVEL 0.000002f
+#define HULLS_STEPS 1048576.0f
 #define HULLS_WRAP_CORNERS 48
 #define HULLS_WRAP_STEPS 6
 
@@ -67,11 +70,21 @@ namespace physics {
 
 	};
 
+	struct hull_cell {
+
+		int64_t x = 0;
+		int64_t y = 0;
+		int64_t z = 0;
+
+	};
+
 	struct hull_triangle {
 
 		int32_t corners [ 3 ] = { };
+		hull_cell way;
+		double scale = 0.0;
 		stock::vector3 normal;
-		float offset = 0.0f;
+		float width = 0.0f;
 		bool alive = true;
 
 	};
@@ -95,7 +108,13 @@ namespace physics {
 
 	bool hulls_pyramid ( float radius, float height, int32_t sides, hull& out );
 
-	bool hulls_triangle_plane ( const stock::vector3* points, hull_triangle& face );
+	double hulls_cell_length ( const hull_cell& cell );
+
+	bool hulls_triangle_plane ( const hull_cell* cells, float step, hull_triangle& face );
+
+	int64_t hulls_triangle_side ( const hull_cell* cells, const hull_triangle& face, int32_t point );
+
+	float hulls_triangle_above ( const hull_cell* cells, const hull_triangle& face, int32_t point );
 
 	int32_t hulls_triangle_with_edge ( const stock::list < hull_triangle >& faces, int32_t from, int32_t to );
 

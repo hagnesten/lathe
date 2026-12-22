@@ -15,21 +15,54 @@ constinit const physics::hull_edge physics::hulls_box_edges [ 24 ] = {
 
 };
 
-bool physics::hulls_triangle_plane ( const stock::vector3* points, hull_triangle& face ) {
+double physics::hulls_cell_length ( const hull_cell& cell ) {
 
-	stock::vector3 a = points [ face.corners [ 0 ] ];
-	stock::vector3 b = points [ face.corners [ 1 ] ];
-	stock::vector3 c = points [ face.corners [ 2 ] ];
-	stock::vector3 made = stock::cross ( b - a, c - a );
-	float size = stock::length ( made );
+	double x = static_cast < double > ( cell.x );
+	double y = static_cast < double > ( cell.y );
+	double z = static_cast < double > ( cell.z );
 
-	if ( !( size > FRAMES_TINY ) )
+	return stock::sqrt ( x * x + y * y + z * z );
+
+}
+
+bool physics::hulls_triangle_plane ( const hull_cell* cells, float step, hull_triangle& face ) {
+
+	const hull_cell& a = cells [ face.corners [ 0 ] ];
+	const hull_cell& b = cells [ face.corners [ 1 ] ];
+	const hull_cell& c = cells [ face.corners [ 2 ] ];
+	hull_cell first = { b.x - a.x, b.y - a.y, b.z - a.z };
+	hull_cell second = { c.x - a.x, c.y - a.y, c.z - a.z };
+	hull_cell third = { c.x - b.x, c.y - b.y, c.z - b.z };
+
+	face.way = { first.y * second.z - first.z * second.y, first.z * second.x - first.x * second.z, first.x * second.y - first.y * second.x };
+
+	double size = hulls_cell_length ( face.way );
+
+	if ( !( size > 0.0 ) )
 		return false;
 
-	face.normal = made / size;
-	face.offset = stock::dot ( face.normal, a );
+	double longest = stock::max ( hulls_cell_length ( first ), stock::max ( hulls_cell_length ( second ), hulls_cell_length ( third ) ) );
+
+	face.normal = { static_cast < float > ( static_cast < double > ( face.way.x ) / size ), static_cast < float > ( static_cast < double > ( face.way.y ) / size ), static_cast < float > ( static_cast < double > ( face.way.z ) / size ) };
+	face.scale = static_cast < double > ( step ) / size;
+	face.width = static_cast < float > ( size / longest ) * step;
 
 	return true;
+
+}
+
+int64_t physics::hulls_triangle_side ( const hull_cell* cells, const hull_triangle& face, int32_t point ) {
+
+	const hull_cell& from = cells [ face.corners [ 0 ] ];
+	const hull_cell& to = cells [ point ];
+
+	return ( to.x - from.x ) * face.way.x + ( to.y - from.y ) * face.way.y + ( to.z - from.z ) * face.way.z;
+
+}
+
+float physics::hulls_triangle_above ( const hull_cell* cells, const hull_triangle& face, int32_t point ) {
+
+	return static_cast < float > ( static_cast < double > ( hulls_triangle_side ( cells, face, point ) ) * face.scale );
 
 }
 
@@ -94,7 +127,7 @@ bool physics::hulls_build ( const stock::vector3* points, int32_t count, hull& o
 	reach = stock::max ( stock::abs ( box.least.x ), stock::abs ( box.most.x ) ) + stock::max ( stock::abs ( box.least.y ), stock::abs ( box.most.y ) ) + stock::max ( stock::abs ( box.least.z ), stock::abs ( box.most.z ) );
 
 	float size = stock::length ( box.most - box.least );
-	float tolerance = stock::max ( 3.0f * stock::float_epsilon * reach, size * 1.0e-6f );
+	float tolerance = stock::max ( 3.0f * stock::float_epsilon * reach, size * HULLS_LEVEL );
 
 	if ( !( size > tolerance ) ) {
 
@@ -186,10 +219,22 @@ bool physics::hulls_build ( const stock::vector3* points, int32_t count, hull& o
 
 	stock::list < hull_triangle > faces;
 	stock::list < uint8_t > used;
-	stock::vector3 middle = ( points [ first ] + points [ second ] + points [ third ] + points [ fourth ] ) * 0.25f;
+	stock::list < hull_cell > cells;
+	float step = extents [ axis ] / HULLS_STEPS;
 	const int32_t start [ 4 ] [ 3 ] = { { first, second, third }, { first, fourth, second }, { second, fourth, third }, { third, fourth, first } };
+	const int32_t across [ 4 ] = { fourth, third, first, second };
 
 	used.fill ( count, 0 );
+	cells.reserve ( count );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		stock::vector3 from = ( points [ i ] - box.least ) / step;
+
+		cells.push ( { stock::round_to_int64 ( from.x ), stock::round_to_int64 ( from.y ), stock::round_to_int64 ( from.z ) } );
+
+	}
+
 	used [ first ] = 1;
 	used [ second ] = 1;
 	used [ third ] = 1;
@@ -203,18 +248,18 @@ bool physics::hulls_build ( const stock::vector3* points, int32_t count, hull& o
 		made.corners [ 1 ] = start [ f ] [ 1 ];
 		made.corners [ 2 ] = start [ f ] [ 2 ];
 
-		if ( !hulls_triangle_plane ( points, made ) ) {
+		if ( !hulls_triangle_plane ( cells.data ( ), step, made ) || hulls_triangle_side ( cells.data ( ), made, across [ f ] ) == 0 ) {
 
-			why = stock::text ( "the starting corners are flat" );
+			why = stock::text ( "the points lie in one plane" );
 
 			return false;
 
 		}
 
-		if ( stock::dot ( made.normal, middle ) - made.offset > 0.0f ) {
+		if ( hulls_triangle_side ( cells.data ( ), made, across [ f ] ) > 0 ) {
 
 			stock::swap ( made.corners [ 1 ], made.corners [ 2 ] );
-			hulls_triangle_plane ( points, made );
+			hulls_triangle_plane ( cells.data ( ), step, made );
 
 		}
 
@@ -242,7 +287,7 @@ bool physics::hulls_build ( const stock::vector3* points, int32_t count, hull& o
 				if ( !face.alive )
 					continue;
 
-				float above = stock::dot ( face.normal, points [ i ] ) - face.offset;
+				float above = hulls_triangle_above ( cells.data ( ), face, i );
 
 				highest = stock::max ( highest, above );
 
@@ -268,7 +313,7 @@ bool physics::hulls_build ( const stock::vector3* points, int32_t count, hull& o
 		horizon.clear ( );
 
 		for ( int32_t f = 0; f < faces.count ( ); f++ )
-			if ( faces [ f ].alive && stock::dot ( faces [ f ].normal, points [ eye ] ) - faces [ f ].offset > tolerance )
+			if ( faces [ f ].alive && hulls_triangle_side ( cells.data ( ), faces [ f ], eye ) > 0 )
 				visible.push ( f );
 
 		for ( int32_t f : visible ) {
@@ -309,7 +354,7 @@ bool physics::hulls_build ( const stock::vector3* points, int32_t count, hull& o
 			made.corners [ 1 ] = horizon [ h + 1 ];
 			made.corners [ 2 ] = eye;
 
-			if ( !hulls_triangle_plane ( points, made ) ) {
+			if ( !hulls_triangle_plane ( cells.data ( ), step, made ) ) {
 
 				why = stock::text ( "a face of the hull has no area" );
 
@@ -343,9 +388,12 @@ bool physics::hulls_build ( const stock::vector3* points, int32_t count, hull& o
 
 	group.fill ( faces.count ( ), -1 );
 
-	for ( int32_t seed = 0; seed < faces.count ( ); seed++ ) {
+	for ( int32_t turn = 0; turn < faces.count ( ) * 2; turn++ ) {
 
-		if ( !faces [ seed ].alive || group [ seed ] >= 0 )
+		int32_t seed = turn % faces.count ( );
+		bool sliver = faces [ seed ].width <= tolerance * HULLS_SLIVER;
+
+		if ( !faces [ seed ].alive || group [ seed ] >= 0 || ( sliver && turn < faces.count ( ) ) )
 			continue;
 
 		const hull_triangle& base = faces [ seed ];
@@ -362,13 +410,13 @@ bool physics::hulls_build ( const stock::vector3* points, int32_t count, hull& o
 				int32_t b = faces [ members [ m ] ].corners [ ( k + 1 ) % 3 ];
 				int32_t other = hulls_triangle_with_edge ( faces, b, a );
 
-				if ( other < 0 || group [ other ] >= 0 || stock::dot ( faces [ other ].normal, base.normal ) < HULLS_MERGE_COSINE )
+				if ( other < 0 || group [ other ] >= 0 || ( faces [ other ].width > tolerance * HULLS_SLIVER && stock::dot ( faces [ other ].normal, base.normal ) < HULLS_MERGE_COSINE ) )
 					continue;
 
 				bool flat = true;
 
 				for ( int32_t c = 0; c < 3; c++ )
-					flat = flat && stock::abs ( stock::dot ( base.normal, points [ faces [ other ].corners [ c ] ] ) - base.offset ) <= tolerance * 4.0f;
+					flat = flat && stock::abs ( hulls_triangle_above ( cells.data ( ), base, faces [ other ].corners [ c ] ) ) <= tolerance * 4.0f;
 
 				if ( !flat )
 					continue;

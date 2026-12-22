@@ -170,6 +170,62 @@ void tests::physics_hulls_build_cubes_and_drop_inner_points ( check& report ) {
 
 }
 
+void tests::physics_hulls_hold_corners_nearly_level_with_a_face ( check& report ) {
+
+	stock::random_state dice = stock::random_seeded ( 31 );
+	int32_t sound = 0;
+	int32_t held = 0;
+
+	for ( int32_t cloud = 0; cloud < 2000; cloud++ ) {
+
+		stock::list < stock::vector3 > points;
+		stock::vector3 rims [ 2 ] [ 12 ];
+		stock::vector3 along = stock::normalize ( stock::vector3 { stock::random_between ( dice, -1.0f, 1.0f ), stock::random_between ( dice, 0.2f, 1.0f ), stock::random_between ( dice, -1.0f, 1.0f ) } );
+		stock::vector3 across = stock::normalize ( stock::cross ( along, { 1.0f, 0.0f, 0.0f } ) );
+		stock::vector3 over = stock::cross ( along, across );
+		float narrow = stock::random_between ( dice, 0.3f, 1.0f );
+		physics::hull made;
+		stock::text why;
+		float outside = 0.0f;
+
+		for ( int32_t side = 0; side < 12; side++ ) {
+
+			float turn = static_cast < float > ( side ) * 0.5235988f;
+			stock::vector3 out = across * stock::cos ( turn ) + over * stock::sin ( turn );
+
+			rims [ 0 ] [ side ] = out * 0.3f;
+			rims [ 1 ] [ side ] = out * ( 0.3f * narrow ) + along * 0.4f;
+
+		}
+
+		for ( int32_t side = 0; side < 12; side++ ) {
+
+			for ( int32_t rim = 0; rim < 2; rim++ ) {
+
+				float share = stock::random_between ( dice, 0.0f, 1.0f );
+
+				points.push ( rims [ rim ] [ side ] );
+				points.push ( rims [ rim ] [ side ] * ( 1.0f - share ) + rims [ rim ] [ ( side + 1 ) % 12 ] * share );
+				points.push ( rims [ 0 ] [ side ] * ( 1.0f - share ) + rims [ 1 ] [ side ] * share );
+
+			}
+
+		}
+
+		sound += physics::hulls_build ( points.data ( ), points.count ( ), made, why ) && physics::hulls_check ( made, why ) ? 1 : 0;
+
+		for ( stock::vector3 point : points )
+			for ( const physics::hull_face& face : made.faces )
+				outside = stock::max ( outside, stock::dot ( face.normal, point ) - face.offset );
+
+		held += outside < 0.00001f ? 1 : 0;
+
+	}
+
+	report.same ( sound, 2000, "two thousand cones cut short, with corners along their edges, make sound hulls" );
+	report.same ( held, 2000, "and every corner lies inside its hull" );
+
+}
 void tests::physics_hulls_refuse_degenerate_points ( check& report ) {
 
 	physics::hull made;
@@ -757,6 +813,7 @@ void tests::physics_tests ( suite& into ) {
 
 	into.add ( "physics_box_topology_is_closed", physics_box_topology_is_closed );
 	into.add ( "physics_hulls_build_cubes_and_drop_inner_points", physics_hulls_build_cubes_and_drop_inner_points );
+	into.add ( "physics_hulls_hold_corners_nearly_level_with_a_face", physics_hulls_hold_corners_nearly_level_with_a_face );
 	into.add ( "physics_hulls_refuse_degenerate_points", physics_hulls_refuse_degenerate_points );
 	into.add ( "physics_hulls_of_round_clouds_hold_every_point", physics_hulls_of_round_clouds_hold_every_point );
 	into.add ( "physics_prisms_and_pyramids_have_their_volume", physics_prisms_and_pyramids_have_their_volume );
