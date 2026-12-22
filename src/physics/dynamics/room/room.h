@@ -95,6 +95,8 @@ namespace physics {
 		stock::list < solve_stage > stages;
 		stock::list < int32_t > islands;
 		stock::list < uint8_t > island_awake;
+		stock::list < uint8_t > marks;
+		stock::list < uint64_t > apart;
 		stock::list < float > island_rest;
 
 		step_room ( ) = default;

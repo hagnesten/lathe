@@ -2212,6 +2212,9 @@
     <Filter Include="src\physics\dynamics\touching">
       <UniqueIdentifier>{194AF714-79BE-27AE-F526-8753996CCC17}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\dynamics\waking">
+      <UniqueIdentifier>{5579D072-8F6F-9193-5C66-4A4BCA873BAF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\geometry">
       <UniqueIdentifier>{A71E3E87-88A6-8D09-4698-4EBE0F5CD1BB}</UniqueIdentifier>
     </Filter>
@@ -4329,6 +4332,9 @@
     </Filter>
     <Filter Include="src\tests\vp8_tools">
       <UniqueIdentifier>{9BD5369C-5ADF-10A4-914B-EBC29926CC91}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\waking_tests">
+      <UniqueIdentifier>{0646D507-1767-6501-5135-52809DB78BD3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\walking_tests">
       <UniqueIdentifier>{AC41EA89-7D25-9C1D-5E3E-B4670BB8C9BC}</UniqueIdentifier>
@@ -6993,6 +6999,9 @@
     <ClCompile Include="src\physics\dynamics\touching\touching.cpp">
       <Filter>src\physics\dynamics\touching</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\dynamics\waking\waking.cpp">
+      <Filter>src\physics\dynamics\waking</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\geometry\distance\distance.cpp">
       <Filter>src\physics\geometry\distance</Filter>
     </ClCompile>
@@ -8936,6 +8945,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\vp8_tools\vp8_tools.cpp">
       <Filter>src\tests\vp8_tools</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\waking_tests\waking_tests.cpp">
+      <Filter>src\tests\waking_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\walking_tests\walking_tests.cpp">
       <Filter>src\tests\walking_tests</Filter>
@@ -11609,6 +11621,9 @@
     <ClInclude Include="src\physics\dynamics\touching\touching.h">
       <Filter>src\physics\dynamics\touching</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\dynamics\waking\waking.h">
+      <Filter>src\physics\dynamics\waking</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\geometry\distance\distance.h">
       <Filter>src\physics\geometry\distance</Filter>
     </ClInclude>
@@ -13600,6 +13615,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\vp8_tools\vp8_tools.h">
       <Filter>src\tests\vp8_tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\waking_tests\waking_tests.h">
+      <Filter>src\tests\waking_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\walking_tests\walking_tests.h">
       <Filter>src\tests\walking_tests</Filter>

@@ -1004,6 +1004,7 @@ void tests::solver_thousand_boxes_fall_within_budget ( check& report ) {
 		int64_t began = os::clock_now ( );
 
 		world.events.clear ( );
+		physics::space_prepare ( world );
 		physics::touching_find_pairs ( world, nullptr );
 
 		int64_t paired = os::clock_now ( );

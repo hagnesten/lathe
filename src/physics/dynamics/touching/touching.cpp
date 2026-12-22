@@ -48,9 +48,6 @@ bool physics::touching_allowed ( const space& in, int32_t a, int32_t b ) {
 
 void physics::touching_find_pairs ( space& in, jobs::pool* workers ) {
 
-	space_put_in_order ( in );
-	space_find_apart ( in );
-
 	for ( step_hand& hand : in.room.hands )
 		hand.pairs.clear ( );
 
@@ -87,23 +84,8 @@ void physics::touching_find_of ( const space& in, int32_t index, step_hand& hand
 			continue;
 
 		body_pair pair = { first ? index : j, first ? j : index };
-		const mesh* ground = space_mesh_of ( in, one.collider );
-		const body& solid = ground ? other : one;
-		const body& holder = ground ? one : other;
 
-		if ( !ground )
-			ground = space_mesh_of ( in, other.collider );
-
-		if ( !ground ) {
-
-			hand.pairs.push ( pair );
-
-			continue;
-
-		}
-
-		hand.parts.clear ( );
-		meshes_find ( *ground, bounds_grow ( shapes_bounds ( solid.collider, space_hull_of ( in, solid.collider ), pose_between ( bodies_shape_pose ( holder ), solid.place ) ), in.settings.speculative ), hand.parts );
+		touching_parts_of ( in, one, other, hand.parts );
 
 		for ( int32_t part : hand.parts ) {
 
@@ -113,6 +95,24 @@ void physics::touching_find_of ( const space& in, int32_t index, step_hand& hand
 		}
 
 	}
+
+}
+
+void physics::touching_parts_of ( const space& in, const body& one, const body& other, stock::list < int32_t >& out ) {
+
+	const mesh* ground = space_mesh_of ( in, one.collider );
+	const body& solid = ground ? other : one;
+	const body& holder = ground ? one : other;
+
+	out.clear ( );
+
+	if ( !ground )
+		ground = space_mesh_of ( in, other.collider );
+
+	if ( ground )
+		meshes_find ( *ground, bounds_grow ( shapes_bounds ( solid.collider, space_hull_of ( in, solid.collider ), pose_between ( bodies_shape_pose ( holder ), solid.place ) ), in.settings.speculative ), out );
+	else
+		out.push ( SPACE_NONE );
 
 }
 
@@ -252,6 +252,25 @@ void physics::touching_collide ( space& in, jobs::pool* workers ) {
 
 }
 
+void physics::touching_shapes ( const space& in, const body& a, const body& b, int32_t part, collide_room& clip, manifold& out ) {
+
+	if ( const mesh* ground = space_mesh_of ( in, a.collider ) ) {
+
+		meshing_collide ( b.collider, space_hull_of ( in, b.collider ), bodies_shape_pose ( b ), *ground, part, bodies_shape_pose ( a ), in.settings.speculative, clip, out );
+		manifolds_flip ( out );
+
+	} else if ( const mesh* below = space_mesh_of ( in, b.collider ) ) {
+
+		meshing_collide ( a.collider, space_hull_of ( in, a.collider ), bodies_shape_pose ( a ), *below, part, bodies_shape_pose ( b ), in.settings.speculative, clip, out );
+
+	} else {
+
+		manifolds_collide ( a.collider, space_hull_of ( in, a.collider ), bodies_shape_pose ( a ), b.collider, space_hull_of ( in, b.collider ), bodies_shape_pose ( b ), in.settings.speculative, clip, out );
+
+	}
+
+}
+
 void physics::touching_pair ( const space& in, const touch_plan& plan, collide_room& clip, contact& out ) {
 
 	const body_pair& pair = in.room.pairs [ plan.pair ];
@@ -265,21 +284,7 @@ void physics::touching_pair ( const space& in, const touch_plan& plan, collide_r
 	out.part = pair.part;
 	out.sensor = a.collider.sensor || b.collider.sensor;
 	contacts_mix ( out, a.collider, b.collider );
-
-	if ( const mesh* ground = space_mesh_of ( in, a.collider ) ) {
-
-		meshing_collide ( b.collider, space_hull_of ( in, b.collider ), bodies_shape_pose ( b ), *ground, pair.part, bodies_shape_pose ( a ), in.settings.speculative, clip, out.found );
-		manifolds_flip ( out.found );
-
-	} else if ( const mesh* below = space_mesh_of ( in, b.collider ) ) {
-
-		meshing_collide ( a.collider, space_hull_of ( in, a.collider ), bodies_shape_pose ( a ), *below, pair.part, bodies_shape_pose ( b ), in.settings.speculative, clip, out.found );
-
-	} else {
-
-		manifolds_collide ( a.collider, space_hull_of ( in, a.collider ), bodies_shape_pose ( a ), b.collider, space_hull_of ( in, b.collider ), bodies_shape_pose ( b ), in.settings.speculative, clip, out.found );
-
-	}
+	touching_shapes ( in, a, b, pair.part, clip, out.found );
 
 	float deepest = FRAMES_HUGE;
 

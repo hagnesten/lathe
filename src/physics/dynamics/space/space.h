@@ -100,6 +100,7 @@ namespace physics {
 		stock::list < joint_event > broken;
 		stock::list < uint64_t > apart;
 		uint64_t next_key = 1;
+		stock::list < int32_t > placed;
 		int64_t steps = 0;
 		stock::list < int32_t > order;
 		stock::list < int32_t > ranks;
@@ -162,6 +163,8 @@ namespace physics {
 
 	void space_islands ( space& in );
 
+	void space_prepare ( space& in );
+
 	int32_t space_island_root ( space& in, int32_t index );
 
 	void space_island_join ( space& in, int32_t a, int32_t b );
@@ -195,6 +198,8 @@ namespace physics {
 	int32_t space_find_key ( const stock::list < space_key >& keys, uint64_t key );
 
 	void space_find_apart ( space& in );
+
+	void space_place_all ( space& in );
 
 	uint64_t space_pair_key ( int32_t a, int32_t b );
 

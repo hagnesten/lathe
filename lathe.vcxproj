@@ -645,6 +645,7 @@
     <ClCompile Include="src\physics\dynamics\solving\solving.cpp" />
     <ClCompile Include="src\physics\dynamics\space\space.cpp" />
     <ClCompile Include="src\physics\dynamics\touching\touching.cpp" />
+    <ClCompile Include="src\physics\dynamics\waking\waking.cpp" />
     <ClCompile Include="src\physics\geometry\distance\distance.cpp" />
     <ClCompile Include="src\physics\geometry\frames\frames.cpp" />
     <ClCompile Include="src\physics\geometry\hulls\hulls.cpp" />
@@ -1293,6 +1294,7 @@
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
     <ClCompile Include="src\tests\vp8_tests\vp8_tests.cpp" />
     <ClCompile Include="src\tests\vp8_tools\vp8_tools.cpp" />
+    <ClCompile Include="src\tests\waking_tests\waking_tests.cpp" />
     <ClCompile Include="src\tests\walking_tests\walking_tests.cpp" />
     <ClCompile Include="src\tests\watching_tests\watching_tests.cpp" />
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp" />
@@ -2185,6 +2187,7 @@
     <ClInclude Include="src\physics\dynamics\solving\solving.h" />
     <ClInclude Include="src\physics\dynamics\space\space.h" />
     <ClInclude Include="src\physics\dynamics\touching\touching.h" />
+    <ClInclude Include="src\physics\dynamics\waking\waking.h" />
     <ClInclude Include="src\physics\geometry\distance\distance.h" />
     <ClInclude Include="src\physics\geometry\frames\frames.h" />
     <ClInclude Include="src\physics\geometry\hulls\hulls.h" />
@@ -2849,6 +2852,7 @@
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />
     <ClInclude Include="src\tests\vp8_tests\vp8_tests.h" />
     <ClInclude Include="src\tests\vp8_tools\vp8_tools.h" />
+    <ClInclude Include="src\tests\waking_tests\waking_tests.h" />
     <ClInclude Include="src\tests\walking_tests\walking_tests.h" />
     <ClInclude Include="src\tests\watching_tests\watching_tests.h" />
     <ClInclude Include="src\tests\wav_tests\wav_tests.h" />

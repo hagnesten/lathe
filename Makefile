@@ -677,6 +677,7 @@ SOURCES = \
 	src/physics/dynamics/solving/solving.cpp \
 	src/physics/dynamics/space/space.cpp \
 	src/physics/dynamics/touching/touching.cpp \
+	src/physics/dynamics/waking/waking.cpp \
 	src/physics/geometry/distance/distance.cpp \
 	src/physics/geometry/frames/frames.cpp \
 	src/physics/geometry/hulls/hulls.cpp \
@@ -1325,6 +1326,7 @@ SOURCES = \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
 	src/tests/vp8_tests/vp8_tests.cpp \
 	src/tests/vp8_tools/vp8_tools.cpp \
+	src/tests/waking_tests/waking_tests.cpp \
 	src/tests/walking_tests/walking_tests.cpp \
 	src/tests/watching_tests/watching_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
@@ -2230,6 +2232,7 @@ HEADERS = \
 	src/physics/dynamics/solving/solving.h \
 	src/physics/dynamics/space/space.h \
 	src/physics/dynamics/touching/touching.h \
+	src/physics/dynamics/waking/waking.h \
 	src/physics/geometry/distance/distance.h \
 	src/physics/geometry/frames/frames.h \
 	src/physics/geometry/hulls/hulls.h \
@@ -2894,6 +2897,7 @@ HEADERS = \
 	src/tests/vorbis_tests/vorbis_tests.h \
 	src/tests/vp8_tests/vp8_tests.h \
 	src/tests/vp8_tools/vp8_tools.h \
+	src/tests/waking_tests/waking_tests.h \
 	src/tests/walking_tests/walking_tests.h \
 	src/tests/watching_tests/watching_tests.h \
 	src/tests/wav_tests/wav_tests.h \

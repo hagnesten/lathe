@@ -338,6 +338,7 @@
 #include "tests/variants_tests/variants_tests.h"
 #include "tests/vorbis_tests/vorbis_tests.h"
 #include "tests/vp8_tests/vp8_tests.h"
+#include "tests/waking_tests/waking_tests.h"
 #include "tests/walking_tests/walking_tests.h"
 #include "tests/watching_tests/watching_tests.h"
 #include "tests/wav_tests/wav_tests.h"
@@ -700,6 +701,7 @@ void tests::areas_add ( suite& into ) {
 	variants_tests ( into );
 	vorbis_tests ( into );
 	vp8_tests ( into );
+	waking_tests ( into );
 	walking_tests ( into );
 	watching_tests ( into );
 	wav_tests ( into );

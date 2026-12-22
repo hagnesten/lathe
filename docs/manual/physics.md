@@ -32,7 +32,7 @@ Collider sizes are multiplied by the entity's world scale, so a `collider_3d` wi
 
 Each tick the engine system `lathe_physics` places every body by its entity's world transform, steps them all, and writes back `position`, `rotation`, `velocity`, `angular_velocity`, `sleep_time` and `asleep` of the bodies that moved. A body under a parent keeps its place in the parent's frame. The components are the whole truth: a body appears, changes or disappears as soon as its components do, and only the bodies whose components changed are read again. Static bodies are never written.
 
-Kinematic bodies move by their `velocity` and `angular_velocity`, not by setting `position`, so the bodies they carry get the motion too. A sleeping body wakes when something awake touches it, when its velocity is set, or when something it rested on goes away; to move a sleeping body by hand, set `asleep` off too.
+Kinematic bodies move by their `velocity` and `angular_velocity`, not by setting `position`, so the bodies they carry get the motion too. A sleeping body wakes when something awake touches it, when its velocity is set, when something it rested on moves or goes away, when something is put into it, or when it is moved itself. A body placed `asleep` that touches nothing yet waits where it is until something reaches it.
 
 ### Colliders from models
 

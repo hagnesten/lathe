@@ -1,5 +1,6 @@
 #include "physics/dynamics/space/space.h"
 #include "physics/dynamics/touching/touching.h"
+#include "physics/dynamics/waking/waking.h"
 #include "physics/dynamics/solving/solving.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -128,6 +129,7 @@ void physics::space_set_body ( space& in, int32_t index, const body_definition& 
 	in.ordered = in.ordered && one.key == key;
 	space_measure_box ( in, one );
 	space_place_box ( in, index );
+	in.placed.push ( index );
 
 }
 
@@ -402,6 +404,7 @@ uint64_t physics::space_pair_key ( int32_t a, int32_t b ) {
 
 void physics::space_find_apart ( space& in ) {
 
+	stock::swap ( in.apart, in.room.apart );
 	in.apart.clear ( );
 
 	for ( const joint& link : in.joints )
@@ -413,6 +416,19 @@ void physics::space_find_apart ( space& in ) {
 		return x < y;
 
 	} );
+
+	if ( in.apart.count ( ) != in.room.apart.count ( ) || !stock::bytes_equal ( in.apart.data ( ), in.room.apart.data ( ), static_cast < int64_t > ( in.apart.count ( ) ) * 8 ) )
+		space_place_all ( in );
+
+}
+
+void physics::space_place_all ( space& in ) {
+
+	in.placed.clear ( );
+
+	for ( int32_t i = 0; i < in.bodies.count ( ); i++ )
+		if ( in.bodies [ i ].alive )
+			in.placed.push ( i );
 
 }
 
@@ -435,12 +451,21 @@ void physics::space_step ( space& in, float step, jobs::pool* workers ) {
 
 	in.events.clear ( );
 	in.broken.clear ( );
+	space_prepare ( in );
 	touching_find_pairs ( in, workers );
 	touching_collide ( in, workers );
 	space_islands ( in );
 	solving_run ( in, step, workers );
 	space_sleep ( in );
 	in.steps++;
+
+}
+
+void physics::space_prepare ( space& in ) {
+
+	space_put_in_order ( in );
+	space_find_apart ( in );
+	waking_moved ( in );
 
 }
 
@@ -622,6 +647,8 @@ void physics::space_sleep ( space& in ) {
 			in.room.island_rest [ space_island_root ( in, link.b ) ] = 0.0f;
 
 	}
+
+	waking_unsettled ( in );
 
 	for ( int32_t i = 0; i < count; i++ ) {
 

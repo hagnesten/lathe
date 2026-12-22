@@ -23,6 +23,10 @@ namespace physics {
 
 	void touching_collide ( space& in, jobs::pool* workers );
 
+	void touching_parts_of ( const space& in, const body& one, const body& other, stock::list < int32_t >& out );
+
+	void touching_shapes ( const space& in, const body& a, const body& b, int32_t part, collide_room& clip, manifold& out );
+
 	void touching_pair ( const space& in, const touch_plan& plan, collide_room& clip, contact& out );
 
 	int32_t touching_next_of_mesh ( const stock::list < contact >& in, int32_t from, int32_t& touched );

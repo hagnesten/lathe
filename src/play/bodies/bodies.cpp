@@ -392,7 +392,15 @@ void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* wo
 	physics::space& space = shared.space;
 
 	sharing_refresh ( in, shared );
-	bodies_settings ( in, flat, space.settings );
+
+	physics::space_settings settings;
+
+	bodies_settings ( in, flat, settings );
+
+	if ( !stock::bytes_equal ( settings.layers, space.settings.layers, sizeof ( settings.layers ) ) )
+		physics::space_place_all ( space );
+
+	space.settings = settings;
 	stock::swap ( space.contacts, shared.contacts );
 
 	int32_t size = 0;
