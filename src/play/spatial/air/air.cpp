@@ -4,12 +4,6 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 
-float play::air_pitch_of ( int32_t band ) {
-
-	return band == 0 ? 250.0f : band == 1 ? 1500.0f : 8000.0f;
-
-}
-
 double play::air_absorption ( double frequency, double temperature, double humidity, double pressure ) {
 
 	double kelvin = temperature + AIR_ZERO;
@@ -43,7 +37,7 @@ play::air play::air_make ( const lathe::air_3d& facts ) {
 	made.speed = air_sound_speed ( warm );
 
 	for ( int32_t b = 0; b < BANDS_COUNT; b++ )
-		made.loss [ b ] = static_cast < float > ( air_absorption ( static_cast < double > ( air_pitch_of ( b ) ), static_cast < double > ( warm ), wet, press ) ) * stock::max ( facts.loss, 0.0f );
+		made.loss [ b ] = static_cast < float > ( air_absorption ( sound::bands_middle ( b ), static_cast < double > ( warm ), wet, press ) ) * stock::max ( facts.loss, 0.0f );
 
 	return made;
 

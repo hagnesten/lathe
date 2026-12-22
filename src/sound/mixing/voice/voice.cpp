@@ -220,6 +220,7 @@ void sound::voice::skip_ramps ( int32_t frames ) {
 	fader.skip ( frames );
 	presence.skip ( frames );
 	tone.skip ( );
+	echo.skip ( frames );
 
 	for ( int32_t i = 0; i < VOICE_MATRIX_ROOM; i++ )
 		matrix_now [ i ] = matrix_wanted [ i ];

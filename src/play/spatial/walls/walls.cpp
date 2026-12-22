@@ -37,6 +37,7 @@ void play::walls_build ( walls& state, world::world& in ) {
 	stock::destroy ( state.space );
 	state.space = stock::create < physics::space > ( stock::memory_tag::SOUND );
 	state.densities.clear ( );
+	state.kinds.clear ( );
 	bodies_build ( in, false, *state.space, state.owners, resting );
 
 	for ( world::entity one : state.owners ) {
@@ -47,6 +48,7 @@ void play::walls_build ( walls& state, world::world& in ) {
 		if ( cell )
 			stock::bytes_copy ( &surface, cell, sizeof ( surface ) );
 
+		state.kinds.push ( surface.kind );
 		state.densities.push ( surface.density > 0.0f ? surface.density : walls_density ( surface.kind ) );
 
 	}
@@ -214,7 +216,7 @@ void play::walls_muffle ( const walls& state, const stock::vector3d& from, const
 			float lost = 0.0f;
 
 			for ( const wall_crossing& one : crossed )
-				lost += walls_loss ( state.densities [ one.body ], ( one.leave - one.enter ) * distance, air_pitch_of ( b ) );
+				lost += walls_loss ( state.densities [ one.body ], ( one.leave - one.enter ) * distance, static_cast < float > ( sound::bands_middle ( b ) ) );
 
 			power [ b ] += stock::pow ( 10.0f, stock::min ( lost * amount, WALLS_LOSS_MOST ) * -0.1f );
 

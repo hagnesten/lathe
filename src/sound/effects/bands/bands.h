@@ -21,6 +21,21 @@ namespace sound {
 
 	};
 
+	struct band_answer {
+
+		double real [ BANDS_COUNT ] = { };
+		double turned [ BANDS_COUNT ] = { };
+
+		double gain ( const float* levels ) const;
+
+	};
+
+	double bands_share ( double edge, int32_t sample_rate );
+
+	double bands_middle ( int32_t band );
+
+	band_answer bands_answer ( double frequency, int32_t sample_rate );
+
 	struct bands {
 
 		band_levels now;

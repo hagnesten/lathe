@@ -27,6 +27,14 @@ namespace tests {
 
 	void spatial_paths_follow_a_door ( check& report );
 
+	void spatial_box ( world::world& game, uint32_t kind, bool roof );
+
+	void spatial_echoes_match_a_known_room ( check& report );
+
+	void spatial_echoes_turn_on_a_room ( check& report );
+
+	void spatial_echo_points_bake_in_the_editor ( check& report );
+
 	void spatial_tests ( suite& into );
 
 }

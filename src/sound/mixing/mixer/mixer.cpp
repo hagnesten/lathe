@@ -407,6 +407,12 @@ bool sound::mixer::set_tone ( voice_id which, const band_levels& levels, int32_t
 
 }
 
+bool sound::mixer::set_echo ( voice_id which, int32_t bus, float level, int32_t glide_frames ) {
+
+	return level >= 0.0f && voice_command ( which, mixer_order::ECHO, bus, glide_frames, 0, level );
+
+}
+
 bool sound::mixer::set_looping ( voice_id which, bool looping ) {
 
 	return voice_command ( which, mixer_order::LOOPING, looping ? 1 : 0, 0, 0, 0.0f );
@@ -919,6 +925,13 @@ void sound::mixer::obey ( const mixer_command& command ) {
 
 			break;
 
+		case mixer_order::ECHO:
+
+			each.echo_bus = command.number;
+			each.echo.go ( command.value, command.frames );
+
+			break;
+
 		case mixer_order::LOOPING: {
 
 			bool wanted = command.number != 0;
@@ -998,6 +1011,8 @@ void sound::mixer::begin_voice ( const mixer_command& command ) {
 	each.fader.go ( 1.0f, how.fade_in, how.crossfade );
 	each.presence.set ( 1.0f );
 	each.tone.set ( how.tone, 0 );
+	each.echo_bus = how.echo_bus;
+	each.echo.set ( how.echo );
 	each.custom_matrix = command.has_matrix;
 
 	if ( command.has_matrix ) {
@@ -1216,6 +1231,40 @@ void sound::mixer::run_voice ( int32_t slot, int32_t frames ) {
 
 }
 
+void sound::mixer::echo_voice ( voice& each, int32_t offset, int32_t frames ) {
+
+	bool heard = each.echo_bus > MIXER_MASTER && each.echo_bus < settings.buses && buses [ each.echo_bus ].open && ( each.echo.now > 0.0f || each.echo.moving ( ) );
+
+	if ( !heard ) {
+
+		each.echo.skip ( frames );
+
+		return;
+
+	}
+
+	bus& into = buses [ each.echo_bus ];
+	float share = 1.0f / static_cast < float > ( each.in_channels );
+
+	for ( int32_t i = 0; i < frames; i++ ) {
+
+		float sum = 0.0f;
+
+		for ( int32_t c = 0; c < each.in_channels; c++ )
+			sum += staged [ c ] [ i ];
+
+		sum *= share * ( each.echo.moving ( ) ? each.echo.value_at ( i ) : each.echo.now );
+
+		for ( int32_t o = 0; o < settings.channels; o++ )
+			into.planes [ o ] [ offset + i ] += sum;
+
+	}
+
+	each.echo.skip ( frames );
+	into.touched = true;
+
+}
+
 void sound::mixer::set_step ( voice& each ) {
 
 	double pitch = static_cast < double > ( each.pitch ) * static_cast < double > ( each.speed );
@@ -1314,6 +1363,8 @@ void sound::mixer::render_voice ( voice& each, int32_t offset, int32_t frames ) 
 		level = 1.0f;
 
 	}
+
+	echo_voice ( each, offset, frames );
 
 	bus& into = buses [ buses [ each.bus ].open ? each.bus : MIXER_MASTER ];
 	float share = 1.0f / static_cast < float > ( frames );

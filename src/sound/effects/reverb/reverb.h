@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "sound/effects/bands/bands.h"
 
 #define REVERB_LINES 8
 #define REVERB_SPAN_LEAST 0.25
@@ -8,6 +9,9 @@
 #define REVERB_DECAY_MOST 6.0
 #define REVERB_PREDELAY_MOST 0.25
 #define REVERB_DAMPING_MOST 0.85
+#define REVERB_LINE_USUAL 0.0517
+#define REVERB_ROUNDS 6
+#define REVERB_KEPT_MOST 0.9999f
 #define REVERB_SPREAD 0.35355339059327376220
 
 namespace sound {
@@ -21,6 +25,11 @@ namespace sound {
 		int32_t at [ REVERB_LINES ] = { };
 		float gains [ REVERB_LINES ] = { };
 		float lows [ REVERB_LINES ] = { };
+		bool by_band = false;
+		float kept [ REVERB_LINES ] [ BANDS_COUNT ] = { };
+		float belows [ REVERB_LINES ] = { };
+		float low_share = 0.0f;
+		float high_share = 0.0f;
 		float* early = nullptr;
 		int32_t early_room = 0;
 		int32_t early_length = 0;
@@ -49,6 +58,10 @@ namespace sound {
 		void reset ( );
 
 		void shape ( double size, double damping, double mix, double predelay_seconds );
+
+		void shape_bands ( const double* decays, double crossing_seconds, double level );
+
+		void lay_lines ( double span );
 
 		void process ( float* const* planes, int32_t channels, int32_t frames );
 

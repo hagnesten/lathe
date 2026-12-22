@@ -173,6 +173,8 @@ namespace sound {
 
 		bool set_tone ( voice_id which, const band_levels& levels, int32_t glide_frames = 0 );
 
+		bool set_echo ( voice_id which, int32_t bus, float level, int32_t glide_frames = 0 );
+
 		bool set_looping ( voice_id which, bool looping );
 
 		bool set_priority ( voice_id which, int32_t priority );
@@ -248,6 +250,8 @@ namespace sound {
 		bool prime_voice ( voice& each );
 
 		void render_voice ( voice& each, int32_t offset, int32_t frames );
+
+		void echo_voice ( voice& each, int32_t offset, int32_t frames );
 
 		void mix_buses ( int32_t frames );
 

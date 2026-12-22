@@ -565,6 +565,7 @@ SOURCES = \
 	src/play/shadowing/shadowing.cpp \
 	src/play/solids/solids.cpp \
 	src/play/spatial/air/air.cpp \
+	src/play/spatial/echoes/echoes.cpp \
 	src/play/spatial/falloff/falloff.cpp \
 	src/play/spatial/listeners/listeners.cpp \
 	src/play/spatial/motion/motion.cpp \
@@ -1027,6 +1028,7 @@ SOURCES = \
 	src/workshop/configuring/configuring.cpp \
 	src/workshop/display/display.cpp \
 	src/workshop/docking/docking.cpp \
+	src/workshop/echoing/echoing.cpp \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
 	src/workshop/figures/figures.cpp \
@@ -1715,6 +1717,7 @@ HEADERS = \
 	src/play/shadowing/shadowing.h \
 	src/play/solids/solids.h \
 	src/play/spatial/air/air.h \
+	src/play/spatial/echoes/echoes.h \
 	src/play/spatial/falloff/falloff.h \
 	src/play/spatial/listeners/listeners.h \
 	src/play/spatial/motion/motion.h \
@@ -2193,6 +2196,7 @@ HEADERS = \
 	src/workshop/configuring/configuring.h \
 	src/workshop/display/display.h \
 	src/workshop/docking/docking.h \
+	src/workshop/echoing/echoing.h \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
 	src/workshop/figures/figures.h \

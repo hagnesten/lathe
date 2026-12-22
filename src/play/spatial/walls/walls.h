@@ -26,6 +26,7 @@ namespace play {
 		physics::space* space = nullptr;
 		stock::list < world::entity > owners;
 		stock::list < float > densities;
+		stock::list < uint32_t > kinds;
 		double age = 0.0;
 		bool ready = false;
 

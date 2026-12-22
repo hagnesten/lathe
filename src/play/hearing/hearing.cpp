@@ -102,6 +102,7 @@ bool play::hearing_aloud ( hearing_state& state ) {
 		music_stop ( state.music );
 		speakers_stop ( state.speakers );
 		sound::rig_forget ( state.rig );
+		hearing_room_forget ( state );
 
 		if ( !state.mixer.start ( wanted ) ) {
 
@@ -160,6 +161,7 @@ void play::hearing_stop ( hearing_state& state ) {
 	state.played = 0;
 	hearing_retire ( state );
 	sound::rig_forget ( state.rig );
+	hearing_room_forget ( state );
 	state.mixer_stamp = -1;
 	state.mixer_size = -1;
 	state.mixer_looked = 0;
@@ -780,6 +782,106 @@ play::hearing_way play::hearing_shape ( const listener& ear, const air& around, 
 
 }
 
+void play::hearing_room ( hearing_state& state, world::world& in, double seconds ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+	lathe::echoes_3d wanted;
+	bool found = false;
+
+	while ( !found && world::query_each ( in, in.types.echoes_3d, walk, chunk ) ) {
+
+		if ( chunk.count <= 0 )
+			continue;
+
+		stock::bytes_copy ( &wanted, world::world_read ( in, chunk.ids [ 0 ], in.types.echoes_3d ), sizeof ( wanted ) );
+		found = true;
+
+	}
+
+	state.room.now = echo_facts ( );
+
+	if ( !found || state.listeners.empty ( ) )
+		return;
+
+	world::store_handle routed;
+
+	stock::bytes_copy ( &routed, &wanted.bus, 8 );
+
+	if ( !hearing_room_open ( state, hearing_bus ( state, world::store_text ( in.data, routed ) ) ) )
+		return;
+
+	walls_need ( state.between, in );
+
+	const stock::vector3d& ear = state.listeners [ 0 ].place;
+	echo_facts facts = wanted.mode == lathe::ECHOES_LIVE ? echoes_live ( state.room, state.between, ear, state.around, seconds ) : echoes_points ( in, state.between, ear );
+
+	state.room.now = facts;
+
+	if ( !facts.any )
+		return;
+
+	const float values [ 5 ] = { facts.decay [ 0 ], facts.decay [ 1 ], facts.decay [ 2 ], facts.span, facts.level + wanted.level };
+
+	for ( int32_t p = 0; p < 5; p++ )
+		state.mixer.set_effect ( state.room_bus, 0, p, values [ p ], HEARING_GLIDE );
+
+}
+
+float play::hearing_echo ( const hearing_state& state, const lathe::sound_3d& one, const stock::vector3d& place ) {
+
+	if ( !state.room.now.any )
+		return 0.0f;
+
+	float away = stock::length ( stock::relative ( place, state.listeners [ 0 ].place ) );
+
+	return stock::clamp ( one.volume, 0.0f, 4.0f ) * stock::clamp ( one.echoes, 0.0f, 4.0f ) * stock::max ( falloff_edge ( away, stock::max ( one.far, FALLOFF_NEAR_LEAST ) ), 0.0f );
+
+}
+
+bool play::hearing_room_open ( hearing_state& state, int32_t parent ) {
+
+	if ( state.room_bus != RIG_NONE ) {
+
+		if ( state.room_parent != parent && state.mixer.set_bus_parent ( state.room_bus, parent ) )
+			state.room_parent = parent;
+
+		return true;
+
+	}
+
+	sound::effect_unit* unit = stock::create < sound::effect_unit > ( stock::memory_tag::SOUND );
+	bool made = unit && sound::unit_make ( *unit, sound::effect_kind::ROOM, state.mixer.settings.channels, state.mixer.settings.sample_rate );
+	int32_t bus = made ? state.mixer.open_bus ( parent ) : RIG_NONE;
+
+	if ( bus < 0 || !state.mixer.set_bus_insert ( bus, 0, unit ) ) {
+
+		if ( bus >= 0 )
+			state.mixer.close_bus ( bus );
+
+		stock::destroy ( unit );
+
+		return false;
+
+	}
+
+	state.room_unit = unit;
+	state.room_bus = bus;
+	state.room_parent = parent;
+
+	return true;
+
+}
+
+void play::hearing_room_forget ( hearing_state& state ) {
+
+	stock::destroy ( state.room_unit );
+	state.room_unit = nullptr;
+	state.room_bus = RIG_NONE;
+	state.room = echoes ( );
+
+}
+
 void play::hearing_block ( hearing_state& state, world::world& in, const listener& ear, const lathe::sound_3d& one, uint64_t key, world::entity source, const stock::vector3d& place, hearing_way& way ) {
 
 	walls_need ( state.between, in );
@@ -865,6 +967,8 @@ void play::hearing_update ( hearing_state& state, world::world& in, double secon
 	routes_follow ( state.ways, state.between, seconds );
 	listeners_follow ( in, state.listeners, seconds, state.around.speed );
 
+	hearing_room ( state, in, seconds );
+
 	for ( hearing_voice& one : state.voices )
 		one.seen = false;
 
@@ -934,6 +1038,8 @@ void play::hearing_start_voice ( hearing_state& state, hearing_voice& one, const
 	one.route = how.bus;
 	one.speed = how.speed;
 	one.tone = how.tone;
+	one.echo_bus = how.echo_bus;
+	one.echo = how.echo;
 
 }
 
@@ -980,6 +1086,8 @@ void play::hearing_emitter ( hearing_state& state, world::world& in, world::enti
 	how.looping = settings.loop;
 	how.priority = settings.priority;
 	how.tone = best.tone;
+	how.echo_bus = state.room_bus;
+	how.echo = best.gain > 0.0f ? hearing_echo ( state, settings, placed.position ) : 0.0f;
 	how.bus = hearing_bus ( state, world::store_text ( in.data, routed ) );
 	voice.seen = true;
 	voice.gain = how.volume;
@@ -1012,6 +1120,13 @@ void play::hearing_emitter ( hearing_state& state, world::world& in, world::enti
 
 	if ( !voice.tone.same ( how.tone ) && state.mixer.set_tone ( voice.voice, how.tone, HEARING_GLIDE ) )
 		voice.tone = how.tone;
+
+	if ( ( voice.echo != how.echo || voice.echo_bus != how.echo_bus ) && state.mixer.set_echo ( voice.voice, how.echo_bus, how.echo, HEARING_GLIDE ) ) {
+
+		voice.echo = how.echo;
+		voice.echo_bus = how.echo_bus;
+
+	}
 
 	if ( voice.route != how.bus && state.mixer.set_route ( voice.voice, how.bus ) )
 		voice.route = how.bus;

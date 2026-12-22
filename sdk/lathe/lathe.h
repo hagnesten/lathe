@@ -596,7 +596,7 @@ namespace lathe {
 		float walls = 0.0f;
 		float air = 1.0f;
 		float paths = 0.0f;
-		bool rest [ 4 ] = { };
+		float echoes = 1.0f;
 
 	};
 
@@ -635,6 +635,33 @@ namespace lathe {
 		float humidity = 50.0f;
 		float pressure = 101.325f;
 		float loss = 1.0f;
+
+	};
+
+	enum echoes_mode : uint32_t {
+
+		ECHOES_BAKED = 0,
+		ECHOES_LIVE = 1
+
+	};
+
+	struct echoes_3d {
+
+		text bus;
+		uint32_t mode = ECHOES_BAKED;
+		float level = 0.0f;
+
+	};
+
+	struct echo_point_3d {
+
+		float low = 0.05f;
+		float middle = 0.05f;
+		float high = 0.05f;
+		float span = 1.0f;
+		float level = -60.0f;
+		bool baked = false;
+		bool spare [ 3 ] = { };
 
 	};
 

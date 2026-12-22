@@ -1,8 +1,12 @@
 #include "tests/spatial_tests/spatial_tests.h"
 #include "tests/hearing_tests/hearing_tests.h"
+#include "tests/journal_tests/journal_tests.h"
+#include "workshop/actions/actions.h"
+#include "workshop/journal/journal.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "play/spatial/air/air.h"
+#include "play/spatial/echoes/echoes.h"
 #include "play/spatial/walls/walls.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/math/scalar/scalar.h"
@@ -309,6 +313,190 @@ void tests::spatial_paths_follow_a_door ( check& report ) {
 
 }
 
+void tests::spatial_box ( world::world& game, uint32_t kind, bool roof ) {
+
+	spatial_wall ( game, { -5.5, 0.0, 0.0 }, { 1.0f, 8.0f, 6.0f }, kind );
+	spatial_wall ( game, { 5.5, 0.0, 0.0 }, { 1.0f, 8.0f, 6.0f }, kind );
+	spatial_wall ( game, { 0.0, 0.0, -2.5 }, { 12.0f, 8.0f, 1.0f }, kind );
+	spatial_wall ( game, { 0.0, 0.0, 2.5 }, { 12.0f, 8.0f, 1.0f }, kind );
+	spatial_wall ( game, { 0.0, -3.5, 0.0 }, { 12.0f, 1.0f, 6.0f }, kind );
+
+	if ( roof )
+		spatial_wall ( game, { 0.0, 3.5, 0.0 }, { 12.0f, 1.0f, 6.0f }, kind );
+
+}
+
+void tests::spatial_echoes_match_a_known_room ( check& report ) {
+
+	world::world shut;
+	world::world open;
+	play::walls between;
+	play::echo_tally tally;
+	uint64_t turn = 0;
+
+	world::world_start ( shut );
+	spatial_box ( shut, lathe::SURFACE_STONE, true );
+	play::walls_build ( between, shut );
+	play::echoes_trace ( between, { 0.0f, 0.0f, 0.0f }, 4096, turn, tally );
+
+	play::echo_facts facts = play::echoes_sum ( tally, play::air ( ) );
+
+	report.expect ( tally.escaped == 0.0, "nothing leaves a closed room" );
+	report.close ( facts.span, 3.871, 0.06, "in a room 10 by 6 by 4 meters sound runs 4 V / S, 3.87 meters, between walls" );
+	report.close ( facts.decay [ 1 ], 5.116, 0.1, "bare stone rings for 5.1 seconds by the Eyring formula" );
+	report.close ( facts.decay [ 2 ], 3.038, 0.06, "and 3.0 in the high band" );
+	report.close ( facts.level, 8.17, 0.35, "as loud as a source heard at a meter and 8 dB more" );
+
+	lathe::echo_point_3d baked = play::echoes_bake ( between, { 2.0, 1.0, -1.0 }, play::air ( ) );
+
+	report.expect ( baked.baked && stock::abs ( baked.middle - 5.116f ) < 0.35f, "a point off the middle of the room gives the same decay" );
+	world::world_start ( open );
+	spatial_box ( open, lathe::SURFACE_STONE, false );
+	play::walls_build ( between, open );
+	tally = play::echo_tally ( );
+	play::echoes_trace ( between, { 0.0f, 0.0f, 0.0f }, 4096, turn, tally );
+	facts = play::echoes_sum ( tally, play::air ( ) );
+	report.expect ( facts.decay [ 1 ] < 1.2f && facts.level < 0.0f, "without its roof it rings for less than a quarter as long and below the source" );
+
+	world::world field;
+
+	world::world_start ( field );
+	play::walls_build ( between, field );
+	report.expect ( !play::echoes_sum ( play::echo_tally ( ), play::air ( ) ).any && play::echoes_bake ( between, { 0.0, 0.0, 0.0 }, play::air ( ) ).level == -60.0f, "and an open field does not echo" );
+
+}
+
+void tests::spatial_echoes_turn_on_a_room ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-echoes", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	hearing_tone_file ( stock::path_join ( root, "hum.wav" ) );
+
+	world::world game;
+	play::hearing_state state;
+	lathe::sound_3d emitter;
+	lathe::echoes_3d echoes;
+	world::store_handle clip;
+	const stock::vector3d place = { 2.0, 0.0, 0.0 };
+	float left = 0.0f;
+	float right = 0.0f;
+
+	world::world_start ( game );
+	state.root = root;
+	play::hearing_start ( state, false );
+	world::store_text_set ( game.data, clip, "hum.wav" );
+	stock::bytes_copy ( &emitter.clip, &clip, 8 );
+	echoes.mode = lathe::ECHOES_LIVE;
+	spatial_box ( game, lathe::SURFACE_STONE, true );
+
+	world::entity hum = world::world_create ( game );
+	world::entity room = world::world_create ( game );
+
+	stock::bytes_copy ( world::world_add ( game, hum, game.types.position ), &place, 24 );
+	stock::bytes_copy ( world::world_add ( game, hum, game.types.sound_3d ), &emitter, sizeof ( emitter ) );
+
+	auto tail = [ & ] ( ) {
+
+		for ( int32_t i = 0; i < 40; i++ ) {
+
+			play::hearing_update ( state, game, 0.025 );
+			hearing_energy ( state, left, right );
+
+		}
+
+		emitter.playing = false;
+		stock::bytes_copy ( world::world_write ( game, hum, game.types.sound_3d ), &emitter, sizeof ( emitter ) );
+
+		for ( int32_t i = 0; i < 8; i++ ) {
+
+			play::hearing_update ( state, game, 0.025 );
+			hearing_energy ( state, left, right );
+
+		}
+
+		emitter.playing = true;
+		stock::bytes_copy ( world::world_write ( game, hum, game.types.sound_3d ), &emitter, sizeof ( emitter ) );
+
+		return left + right;
+
+	};
+
+	report.expect ( tail ( ) == 0.0f, "in a scene without echoes_3d a sound ends when it stops" );
+	stock::bytes_copy ( world::world_add ( game, room, game.types.echoes_3d ), &echoes, sizeof ( echoes ) );
+	report.expect ( tail ( ) > 1.0f, "with it, live, the stone room goes on ringing" );
+
+	float whole = left + right;
+
+	emitter.echoes = 0.5f;
+	stock::bytes_copy ( world::world_write ( game, hum, game.types.sound_3d ), &emitter, sizeof ( emitter ) );
+
+	for ( int32_t i = 0; i < 1200; i++ )
+		hearing_energy ( state, left, right );
+
+	report.expect ( tail ( ) < whole * 0.5f, "a sound that gives it half as much leaves less behind" );
+	echoes.mode = lathe::ECHOES_BAKED;
+	stock::bytes_copy ( world::world_write ( game, room, game.types.echoes_3d ), &echoes, sizeof ( echoes ) );
+	play::hearing_update ( state, game, 0.025 );
+	report.expect ( !state.room.now.any, "baked, a scene with no points is silent" );
+
+	lathe::echo_point_3d near;
+	lathe::echo_point_3d far;
+	const stock::vector3d beside = { 1.0, 0.0, 0.0 };
+	const stock::vector3d outside = { 30.0, 0.0, 0.0 };
+	world::entity one = world::world_create ( game );
+	world::entity two = world::world_create ( game );
+
+	near.middle = 2.0f;
+	near.baked = true;
+	far.middle = 9.0f;
+	far.baked = true;
+	stock::bytes_copy ( world::world_add ( game, one, game.types.position ), &beside, 24 );
+	stock::bytes_copy ( world::world_add ( game, one, game.types.echo_point_3d ), &near, sizeof ( near ) );
+	stock::bytes_copy ( world::world_add ( game, two, game.types.position ), &outside, 24 );
+	stock::bytes_copy ( world::world_add ( game, two, game.types.echo_point_3d ), &far, sizeof ( far ) );
+	play::hearing_update ( state, game, 0.025 );
+	report.close ( state.room.now.decay [ 1 ], 2.0, 0.001, "and with two, the one in the room counts, not the one behind its wall" );
+	play::hearing_stop ( state );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::spatial_echo_points_bake_in_the_editor ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	lathe::echo_point_3d point;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	spatial_box ( bench.game, lathe::SURFACE_WOOD, true );
+	report.expect ( !workshop::actions_command ( registry, at, "echoes_bake" ).fine, "with no echo point there is nothing to bake" );
+
+	workshop::action_result first = workshop::actions_command ( registry, at, "echo_point_create" );
+	workshop::action_result second = workshop::actions_command ( registry, at, "echo_point_create" );
+	world::entity one = workshop::journal_entity ( bench.doc, workshop::actions_id ( first.value.get ( ) ) );
+	world::entity two = workshop::journal_entity ( bench.doc, workshop::actions_id ( second.value.get ( ) ) );
+
+	report.expect ( first.fine && world::world_has ( bench.game, one, bench.game.types.echo_point_3d ) && world::world_has ( bench.game, one, bench.game.types.echoes_3d ), "the first echo point turns the scene's echoes on" );
+	report.expect ( second.fine && world::world_has ( bench.game, two, bench.game.types.echo_point_3d ) && !world::world_has ( bench.game, two, bench.game.types.echoes_3d ), "and the next one only adds a point" );
+
+	int32_t steps = bench.doc.at;
+	workshop::action_result baked = workshop::actions_command ( registry, at, "echoes_bake" );
+
+	stock::bytes_copy ( &point, world::world_read ( bench.game, one, bench.game.types.echo_point_3d ), sizeof ( point ) );
+	report.expect ( baked.fine && baked.message == "baked 2 echo points" && bench.doc.at == steps + 1, "baking fills every point as one step" );
+	report.close ( point.middle, 1.479, 0.12, "a room 10 by 6 by 4 meters lined with wood rings for 1.5 seconds" );
+	workshop::actions_command ( registry, at, "edit_undo" );
+	stock::bytes_copy ( &point, world::world_read ( bench.game, one, bench.game.types.echo_point_3d ), sizeof ( point ) );
+	report.expect ( !point.baked && point.level == -60.0f, "and undoing it leaves the points unbaked" );
+
+}
+
 void tests::spatial_tests ( suite& into ) {
 
 	into.add ( "spatial_bands_sum_to_the_whole", spatial_bands_sum_to_the_whole );
@@ -317,5 +505,8 @@ void tests::spatial_tests ( suite& into ) {
 	into.add ( "spatial_walls_muffle_an_emitter", spatial_walls_muffle_an_emitter );
 	into.add ( "spatial_paths_bend_round_a_corner", spatial_paths_bend_round_a_corner );
 	into.add ( "spatial_paths_follow_a_door", spatial_paths_follow_a_door );
+	into.add ( "spatial_echoes_match_a_known_room", spatial_echoes_match_a_known_room );
+	into.add ( "spatial_echoes_turn_on_a_room", spatial_echoes_turn_on_a_room );
+	into.add ( "spatial_echo_points_bake_in_the_editor", spatial_echo_points_bake_in_the_editor );
 
 }

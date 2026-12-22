@@ -19,6 +19,7 @@ namespace sound {
 		PITCH,
 		SPEED,
 		TONE,
+		ECHO,
 		LOOPING,
 		PRIORITY,
 		ROUTE,

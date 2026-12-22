@@ -533,6 +533,7 @@
     <ClCompile Include="src\play\shadowing\shadowing.cpp" />
     <ClCompile Include="src\play\solids\solids.cpp" />
     <ClCompile Include="src\play\spatial\air\air.cpp" />
+    <ClCompile Include="src\play\spatial\echoes\echoes.cpp" />
     <ClCompile Include="src\play\spatial\falloff\falloff.cpp" />
     <ClCompile Include="src\play\spatial\listeners\listeners.cpp" />
     <ClCompile Include="src\play\spatial\motion\motion.cpp" />
@@ -995,6 +996,7 @@
     <ClCompile Include="src\workshop\configuring\configuring.cpp" />
     <ClCompile Include="src\workshop\display\display.cpp" />
     <ClCompile Include="src\workshop\docking\docking.cpp" />
+    <ClCompile Include="src\workshop\echoing\echoing.cpp" />
     <ClCompile Include="src\workshop\editors\editors.cpp" />
     <ClCompile Include="src\workshop\emblem\emblem.cpp" />
     <ClCompile Include="src\workshop\figures\figures.cpp" />
@@ -1669,6 +1671,7 @@
     <ClInclude Include="src\play\shadowing\shadowing.h" />
     <ClInclude Include="src\play\solids\solids.h" />
     <ClInclude Include="src\play\spatial\air\air.h" />
+    <ClInclude Include="src\play\spatial\echoes\echoes.h" />
     <ClInclude Include="src\play\spatial\falloff\falloff.h" />
     <ClInclude Include="src\play\spatial\listeners\listeners.h" />
     <ClInclude Include="src\play\spatial\motion\motion.h" />
@@ -2147,6 +2150,7 @@
     <ClInclude Include="src\workshop\configuring\configuring.h" />
     <ClInclude Include="src\workshop\display\display.h" />
     <ClInclude Include="src\workshop\docking\docking.h" />
+    <ClInclude Include="src\workshop\echoing\echoing.h" />
     <ClInclude Include="src\workshop\editors\editors.h" />
     <ClInclude Include="src\workshop\emblem\emblem.h" />
     <ClInclude Include="src\workshop\figures\figures.h" />

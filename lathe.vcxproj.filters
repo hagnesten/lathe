@@ -1849,6 +1849,9 @@
     <Filter Include="src\play\spatial\air">
       <UniqueIdentifier>{3CF3D6BB-0A67-9052-83F3-B34869FEBDE8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\spatial\echoes">
+      <UniqueIdentifier>{64BF8DC3-5EA0-9377-833C-4D76655D449D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\spatial\falloff">
       <UniqueIdentifier>{B611CDB2-2C31-FEEF-E8B3-FC5A004A780D}</UniqueIdentifier>
     </Filter>
@@ -3378,6 +3381,9 @@
     </Filter>
     <Filter Include="src\workshop\docking">
       <UniqueIdentifier>{1E2E8DB1-B670-10A6-AB59-E4323F767C0F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\echoing">
+      <UniqueIdentifier>{C473BA23-32DC-88AE-9B88-083D313FE131}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\editors">
       <UniqueIdentifier>{55BFF9B0-4E1C-0EF7-23DA-06F3CDD6CE51}</UniqueIdentifier>
@@ -5373,6 +5379,9 @@
     <ClCompile Include="src\play\spatial\air\air.cpp">
       <Filter>src\play\spatial\air</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\spatial\echoes\echoes.cpp">
+      <Filter>src\play\spatial\echoes</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\spatial\falloff\falloff.cpp">
       <Filter>src\play\spatial\falloff</Filter>
     </ClCompile>
@@ -6758,6 +6767,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\docking\docking.cpp">
       <Filter>src\workshop\docking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\echoing\echoing.cpp">
+      <Filter>src\workshop\echoing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\editors\editors.cpp">
       <Filter>src\workshop\editors</Filter>
@@ -8777,6 +8789,9 @@
     <ClInclude Include="src\play\spatial\air\air.h">
       <Filter>src\play\spatial\air</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\spatial\echoes\echoes.h">
+      <Filter>src\play\spatial\echoes</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\spatial\falloff\falloff.h">
       <Filter>src\play\spatial\falloff</Filter>
     </ClInclude>
@@ -10210,6 +10225,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\docking\docking.h">
       <Filter>src\workshop\docking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\echoing\echoing.h">
+      <Filter>src\workshop\echoing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\editors\editors.h">
       <Filter>src\workshop\editors</Filter>

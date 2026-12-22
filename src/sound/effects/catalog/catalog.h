@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 
 #define CATALOG_VALUES_MOST 8
-#define CATALOG_KINDS 13
+#define CATALOG_KINDS 14
 
 namespace sound {
 
@@ -21,7 +21,8 @@ namespace sound {
 		DELAY,
 		CHORUS,
 		DISTORTION,
-		PITCH
+		PITCH,
+		ROOM
 
 	};
 

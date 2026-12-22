@@ -1,5 +1,6 @@
 #include "sound/effects/unit/unit.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/math/exponential/exponential.h"
 #include "stock/math/scalar/scalar.h"
 
 bool sound::unit_make ( effect_unit& unit, effect_kind kind, int32_t channels, int32_t sample_rate ) {
@@ -13,7 +14,7 @@ bool sound::unit_make ( effect_unit& unit, effect_kind kind, int32_t channels, i
 	catalog_usual ( kind, unit.values );
 	catalog_usual ( kind, unit.targets );
 
-	if ( kind == effect_kind::REVERB && !unit.room.make ( sample_rate ) )
+	if ( ( kind == effect_kind::REVERB || kind == effect_kind::ROOM ) && !unit.room.make ( sample_rate ) )
 		return false;
 
 	if ( kind == effect_kind::DELAY && !unit.echo.make ( channels, sample_rate ) )
@@ -128,6 +129,16 @@ void sound::unit_apply ( effect_unit& unit ) {
 
 			break;
 
+		case effect_kind::ROOM: {
+
+			const double decays [ BANDS_COUNT ] = { v [ 0 ], v [ 1 ], v [ 2 ] };
+
+			unit.room.shape_bands ( decays, static_cast < double > ( v [ 3 ] ) / UNIT_SOUND_SPEED, stock::pow ( 10.0, static_cast < double > ( v [ 4 ] ) * 0.05 ) );
+
+			break;
+
+		}
+
 		case effect_kind::PITCH:
 
 			unit.pitch.shape ( v [ 0 ] );
@@ -175,6 +186,7 @@ void sound::unit_work ( effect_unit& unit, float* const* planes, const float* co
 			break;
 
 		case effect_kind::REVERB:
+		case effect_kind::ROOM:
 
 			unit.room.process ( planes, unit.channels, frames );
 

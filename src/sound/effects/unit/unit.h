@@ -13,6 +13,7 @@
 
 #define UNIT_ENABLED CATALOG_VALUES_MOST
 #define UNIT_CHUNK 64
+#define UNIT_SOUND_SPEED 343.2
 
 namespace sound {
 

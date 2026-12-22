@@ -7,6 +7,7 @@
 #include "play/spatial/listeners/listeners.h"
 #include "play/spatial/motion/motion.h"
 #include "play/spatial/air/air.h"
+#include "play/spatial/echoes/echoes.h"
 #include "play/spatial/routes/routes.h"
 #include "play/spatial/walls/walls.h"
 #include "play/speakers/speakers.h"
@@ -55,6 +56,8 @@ namespace play {
 		float pan = 0.0f;
 		float speed = 1.0f;
 		sound::band_levels tone;
+		int32_t echo_bus = RIG_NONE;
+		float echo = 0.0f;
 		motion moving;
 
 	};
@@ -98,6 +101,10 @@ namespace play {
 		air around;
 		walls between;
 		routes ways;
+		echoes room;
+		sound::effect_unit* room_unit = nullptr;
+		int32_t room_bus = RIG_NONE;
+		int32_t room_parent = MIXER_MASTER;
 		double view_time = -1.0;
 		int32_t played = 0;
 		stock::text problem;
@@ -200,6 +207,14 @@ namespace play {
 	void hearing_block ( hearing_state& state, world::world& in, const listener& ear, const lathe::sound_3d& one, uint64_t key, world::entity source, const stock::vector3d& place, hearing_way& way );
 
 	void hearing_join ( hearing_way& way, float gain, float pan, const sound::band_levels& tone );
+
+	void hearing_room ( hearing_state& state, world::world& in, double seconds );
+
+	float hearing_echo ( const hearing_state& state, const lathe::sound_3d& one, const stock::vector3d& place );
+
+	bool hearing_room_open ( hearing_state& state, int32_t parent );
+
+	void hearing_room_forget ( hearing_state& state );
 
 	hearing_voice& hearing_keep ( hearing_state& state, uint64_t key, const stock::text& path );
 

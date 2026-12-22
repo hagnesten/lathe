@@ -277,7 +277,7 @@ void play::routes_bend ( float extra, float speed, sound::band_levels& levels ) 
 
 	for ( int32_t b = 0; b < BANDS_COUNT; b++ ) {
 
-		float waves = 2.0f * extra * air_pitch_of ( b ) / speed;
+		float waves = 2.0f * extra * static_cast < float > ( sound::bands_middle ( b ) ) / speed;
 
 		levels.of [ b ] *= stock::pow ( 10.0f, stock::min ( 10.0f * stock::log10 ( 3.0f + 20.0f * waves ), ROUTES_BEND_MOST ) * -0.05f );
 

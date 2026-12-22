@@ -25,6 +25,10 @@ namespace tests {
 
 	void effects_pitch_runs_on_a_bus ( check& report );
 
+	double effects_room_decay ( double frequency, const float* decays );
+
+	void effects_room_rings_by_band ( check& report );
+
 	void effects_units_glide_and_give_fixed_samples ( check& report );
 
 	void effects_tests ( suite& into );

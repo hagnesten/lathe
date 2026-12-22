@@ -22,8 +22,6 @@ namespace play {
 
 	};
 
-	float air_pitch_of ( int32_t band );
-
 	double air_absorption ( double frequency, double temperature, double humidity, double pressure );
 
 	float air_sound_speed ( float temperature );

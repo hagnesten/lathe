@@ -57,6 +57,8 @@ namespace sound {
 		bool crossfade = false;
 		resample_quality quality = resample_quality::SINC;
 		band_levels tone;
+		int32_t echo_bus = -1;
+		float echo = 0.0f;
 
 	};
 
@@ -93,6 +95,8 @@ namespace sound {
 		ramp fader;
 		ramp presence;
 		bands tone;
+		int32_t echo_bus = -1;
+		ramp echo;
 		float matrix_now [ VOICE_MATRIX_ROOM ] = { };
 		float matrix_wanted [ VOICE_MATRIX_ROOM ] = { };
 

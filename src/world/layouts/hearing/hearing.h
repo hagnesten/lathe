@@ -30,7 +30,7 @@ namespace world {
 		ROWS_FIELD ( lathe::sound_3d, walls, .tip = "How much what stands between muffles it; 1 is as in life" ),
 		ROWS_FIELD ( lathe::sound_3d, air, .tip = "How much the air_3d of the scene dulls it from afar; 1 is as in life" ),
 		ROWS_FIELD ( lathe::sound_3d, paths, .least = 0.0, .most = 1.0, .tip = "How much of it is heard round corners and through openings" ),
-		ROWS_FIELD ( lathe::sound_3d, rest, .spare = true )
+		ROWS_FIELD ( lathe::sound_3d, echoes, .least = 0.0, .most = 4.0, .tip = "How much of it the room echoes; 1 is as in life" )
 
 	};
 
@@ -61,6 +61,31 @@ namespace world {
 		ROWS_FIELD ( lathe::air_3d, humidity, .tip = "Relative humidity in percent; dry air dulls more" ),
 		ROWS_FIELD ( lathe::air_3d, pressure, .tip = "In kilopascals" ),
 		ROWS_FIELD ( lathe::air_3d, loss, .tip = "How much of the loss is heard; 1 is as in life" )
+
+	};
+
+	template < >
+	inline constexpr const char* rows_words < lathe::echoes_mode > [ ] = { "baked", "live" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::echoes_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::echoes_3d, bus, .tip = "The mixer bus with a room effect that the echoes play on" ),
+		ROWS_FIELD ( lathe::echoes_3d, mode, .names = rows_names < lathe::echoes_mode > ( ), .tip = "Baked reads the echo points; live traces the level around the listener as it plays" ),
+		ROWS_FIELD ( lathe::echoes_3d, level, .tip = "Decibels added to every echo" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::echo_point_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::echo_point_3d, low, .tip = "Seconds the echo lasts below 500 Hz" ),
+		ROWS_FIELD ( lathe::echo_point_3d, middle, .tip = "Seconds it lasts from 500 Hz to 4 kHz" ),
+		ROWS_FIELD ( lathe::echo_point_3d, high, .tip = "Seconds it lasts above 4 kHz" ),
+		ROWS_FIELD ( lathe::echo_point_3d, span, .tip = "Meters a sound goes between walls, on average" ),
+		ROWS_FIELD ( lathe::echo_point_3d, level, .tip = "Decibels of echo against the sound itself" ),
+		ROWS_FIELD ( lathe::echo_point_3d, baked, .tip = "Set by the bake; off has not been traced yet" ),
+		ROWS_FIELD ( lathe::echo_point_3d, spare, .spare = true )
 
 	};
 

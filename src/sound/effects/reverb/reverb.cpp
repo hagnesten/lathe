@@ -77,6 +77,7 @@ void sound::reverb::reset ( ) {
 		total += rooms [ l ];
 		at [ l ] = 0;
 		lows [ l ] = 0.0f;
+		belows [ l ] = 0.0f;
 
 	}
 
@@ -97,15 +98,11 @@ void sound::reverb::shape ( double size, double damping, double mix, double pred
 	double rate = static_cast < double > ( sample_rate );
 
 	decay = reverb_decay ( size );
+	by_band = false;
+	lay_lines ( span );
 
-	for ( int32_t l = 0; l < REVERB_LINES; l++ ) {
-
-		int32_t wanted = reverb_prime_near ( static_cast < int32_t > ( reverb_base ( l ) * span * rate ) );
-
-		lengths [ l ] = wanted < 2 ? 2 : ( wanted > rooms [ l ] - 1 ? rooms [ l ] - 1 : wanted );
+	for ( int32_t l = 0; l < REVERB_LINES; l++ )
 		gains [ l ] = static_cast < float > ( stock::exp ( -6.90775527898213705205 * static_cast < double > ( lengths [ l ] ) / ( decay * rate ) ) );
-
-	}
 
 	damp = static_cast < float > ( stock::clamp ( damping, 0.0, 1.0 ) * REVERB_DAMPING_MOST );
 	wet = static_cast < float > ( stock::clamp ( mix, 0.0, 1.0 ) );
@@ -113,6 +110,64 @@ void sound::reverb::shape ( double size, double damping, double mix, double pred
 	int32_t delayed = static_cast < int32_t > ( stock::clamp ( predelay_seconds, 0.0, REVERB_PREDELAY_MOST ) * rate );
 
 	early_length = delayed > early_room - 1 ? early_room - 1 : delayed;
+
+}
+
+void sound::reverb::lay_lines ( double span ) {
+
+	for ( int32_t l = 0; l < REVERB_LINES; l++ ) {
+
+		int32_t wanted = reverb_prime_near ( static_cast < int32_t > ( reverb_base ( l ) * span * static_cast < double > ( sample_rate ) ) );
+
+		lengths [ l ] = wanted < 2 ? 2 : ( wanted > rooms [ l ] - 1 ? rooms [ l ] - 1 : wanted );
+
+	}
+
+}
+
+void sound::reverb::shape_bands ( const double* decays, double crossing_seconds, double level ) {
+
+	if ( !memory )
+		return;
+
+	double rate = static_cast < double > ( sample_rate );
+	double lost = 0.0;
+	band_answer answers [ BANDS_COUNT ];
+
+	by_band = true;
+	decay = decays [ 1 ];
+	early_length = 0;
+	lay_lines ( stock::clamp ( crossing_seconds / REVERB_LINE_USUAL, REVERB_SPAN_LEAST, 1.0 ) );
+
+	for ( int32_t b = 0; b < BANDS_COUNT; b++ )
+		answers [ b ] = bands_answer ( bands_middle ( b ), sample_rate );
+
+	for ( int32_t l = 0; l < REVERB_LINES; l++ ) {
+
+		double wanted [ BANDS_COUNT ] = { };
+
+		for ( int32_t b = 0; b < BANDS_COUNT; b++ ) {
+
+			wanted [ b ] = stock::exp ( -6.90775527898213705205 * static_cast < double > ( lengths [ l ] ) / ( decays [ b ] * rate ) );
+			kept [ l ] [ b ] = static_cast < float > ( wanted [ b ] );
+
+		}
+
+		for ( int32_t round = 0; round < REVERB_ROUNDS * BANDS_COUNT; round++ ) {
+
+			int32_t b = round % BANDS_COUNT;
+
+			kept [ l ] [ b ] = stock::min ( kept [ l ] [ b ] * static_cast < float > ( wanted [ b ] / answers [ b ].gain ( kept [ l ] ) ), REVERB_KEPT_MOST );
+
+		}
+
+		lost += ( 1.0 - wanted [ 1 ] * wanted [ 1 ] ) / REVERB_LINES;
+
+	}
+
+	low_share = static_cast < float > ( bands_share ( BANDS_LOW_EDGE, sample_rate ) );
+	high_share = static_cast < float > ( bands_share ( BANDS_HIGH_EDGE, sample_rate ) );
+	wet = static_cast < float > ( level * 2.0 * stock::sqrt ( lost ) );
 
 }
 
@@ -144,7 +199,7 @@ void sound::reverb::process ( float* const* planes, int32_t channels, int32_t fr
 		float in = 0.0f;
 		float along = static_cast < float > ( i + 1 ) * step;
 		float wet_now = wet_before == wet ? wet : wet_before + ( wet - wet_before ) * along;
-		float dry = 1.0f - wet_now;
+		float dry = by_band ? 0.0f : 1.0f - wet_now;
 
 		for ( int32_t c = 0; c < channels; c++ )
 			in += planes [ c ] [ i ];
@@ -181,9 +236,20 @@ void sound::reverb::process ( float* const* planes, int32_t channels, int32_t fr
 
 			}
 
+			taps [ l ] = out;
+
+			if ( by_band ) {
+
+				lows [ l ] += ( out - lows [ l ] ) * low_share;
+				belows [ l ] += ( out - belows [ l ] ) * high_share;
+				values [ l ] = lows [ l ] * kept [ l ] [ 0 ] + ( belows [ l ] - lows [ l ] ) * kept [ l ] [ 1 ] + ( out - belows [ l ] ) * kept [ l ] [ 2 ];
+
+				continue;
+
+			}
+
 			lows [ l ] = out + damp * ( lows [ l ] - out );
 			values [ l ] = lows [ l ] * gains [ l ];
-			taps [ l ] = out;
 
 		}
 
@@ -191,7 +257,7 @@ void sound::reverb::process ( float* const* planes, int32_t channels, int32_t fr
 
 		for ( int32_t l = 0; l < REVERB_LINES; l++ ) {
 
-			lines [ l ] [ at [ l ] ] = values [ l ] + in;
+			lines [ l ] [ at [ l ] ] = values [ l ] + ( by_band && l < 2 ? -in : in );
 			at [ l ] = at [ l ] + 1 < rooms [ l ] ? at [ l ] + 1 : 0;
 
 		}
@@ -218,9 +284,12 @@ void sound::reverb::process ( float* const* planes, int32_t channels, int32_t fr
 	early_before = early_length;
 	wet_before = wet;
 
-	for ( int32_t l = 0; l < REVERB_LINES; l++ )
-		if ( stock::abs ( lows [ l ] ) < 1e-30f )
-			lows [ l ] = 0.0f;
+	for ( int32_t l = 0; l < REVERB_LINES; l++ ) {
+
+		lows [ l ] = stock::abs ( lows [ l ] ) < 1e-30f ? 0.0f : lows [ l ];
+		belows [ l ] = stock::abs ( belows [ l ] ) < 1e-30f ? 0.0f : belows [ l ];
+
+	}
 
 }
 

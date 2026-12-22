@@ -450,6 +450,94 @@ void tests::effects_pitch_runs_on_a_bus ( check& report ) {
 
 }
 
+double tests::effects_room_decay ( double frequency, const float* decays ) {
+
+	sound::effect_unit unit;
+	float left [ 480 ];
+	float right [ 480 ];
+	float* planes [ 2 ] = { left, right };
+	double early = 0.0;
+	double late = 0.0;
+
+	if ( !sound::unit_make ( unit, sound::effect_kind::ROOM, 2, EFFECTS_TESTS_RATE ) )
+		return 0.0;
+
+	for ( int32_t b = 0; b < 3; b++ )
+		sound::unit_set ( unit, b, decays [ b ], 0 );
+
+	for ( int32_t block = 0; block < 200; block++ ) {
+
+		for ( int32_t i = 0; i < 480; i++ ) {
+
+			double at = static_cast < double > ( block * 480 + i ) / EFFECTS_TESTS_RATE;
+			double shape = at < 0.4 ? 0.5 - 0.5 * stock::cos ( 2.0 * stock::pi * at / 0.4 ) : 0.0;
+
+			left [ i ] = static_cast < float > ( shape * stock::sin ( 2.0 * stock::pi * frequency * at ) );
+			right [ i ] = left [ i ];
+
+		}
+
+		sound::unit_run ( unit, planes, nullptr, 480 );
+
+		for ( int32_t i = 0; i < 480; i++ ) {
+
+			double power = static_cast < double > ( left [ i ] * left [ i ] + right [ i ] * right [ i ] );
+
+			early += block >= 50 && block < 80 ? power : 0.0;
+			late += block >= 100 && block < 130 ? power : 0.0;
+
+		}
+
+	}
+
+	return 60.0 * 0.5 / ( 10.0 * stock::log10 ( early / late ) );
+
+}
+
+void tests::effects_room_rings_by_band ( check& report ) {
+
+	const float decays [ 3 ] = { 2.4f, 1.2f, 0.6f };
+
+	report.close ( effects_room_decay ( 250.0, decays ), 2.4, 0.12, "the room effect rings for its low time at 250 Hz" );
+	report.close ( effects_room_decay ( 1500.0, decays ), 1.2, 0.06, "for its middle time at 1500 Hz" );
+	report.close ( effects_room_decay ( 8000.0, decays ), 0.6, 0.03, "and for its high time at 8 kHz" );
+
+	sound::effect_unit unit;
+	float left [ 480 ];
+	float right [ 480 ];
+	float* planes [ 2 ] = { left, right };
+	uint32_t noise = 1;
+	double before = 0.0;
+	double after = 0.0;
+
+	if ( !report.expect ( sound::unit_make ( unit, sound::effect_kind::ROOM, 2, EFFECTS_TESTS_RATE ), "a room is made" ) )
+		return;
+
+	for ( int32_t b = 0; b < 3; b++ )
+		sound::unit_set ( unit, b, 1.0f, 0 );
+
+	for ( int32_t block = 0; block < 600; block++ ) {
+
+		for ( int32_t i = 0; i < 480; i++ ) {
+
+			noise = noise * 1664525u + 1013904223u;
+			left [ i ] = static_cast < float > ( static_cast < int32_t > ( noise ) ) * 1e-10f;
+			right [ i ] = left [ i ];
+			before += block >= 300 ? static_cast < double > ( left [ i ] ) * static_cast < double > ( left [ i ] ) : 0.0;
+
+		}
+
+		sound::unit_run ( unit, planes, nullptr, 480 );
+
+		for ( int32_t i = 0; i < 480 && block >= 300; i++ )
+			after += static_cast < double > ( left [ i ] ) * static_cast < double > ( left [ i ] );
+
+	}
+
+	report.close ( 10.0 * stock::log10 ( after / before ), -6.0, 1.0, "steady noise comes out as far below itself as the level says, 6 dB" );
+
+}
+
 void tests::effects_units_glide_and_give_fixed_samples ( check& report ) {
 
 	sound::effect_unit unit;
@@ -530,6 +618,7 @@ void tests::effects_tests ( suite& into ) {
 	into.add ( "effects_chorus_swings_its_delay", effects_chorus_swings_its_delay );
 	into.add ( "effects_distortion_bends_by_its_curve", effects_distortion_bends_by_its_curve );
 	into.add ( "effects_pitch_runs_on_a_bus", effects_pitch_runs_on_a_bus );
+	into.add ( "effects_room_rings_by_band", effects_room_rings_by_band );
 	into.add ( "effects_units_glide_and_give_fixed_samples", effects_units_glide_and_give_fixed_samples );
 
 }
