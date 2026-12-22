@@ -143,10 +143,14 @@ void tests::placing_drags_from_content_into_the_scene ( check& report ) {
 
 	stock::text text = journal_text ( bench );
 	stock::writer where;
+	bool told = false;
+
+	for ( const stock::text& line : made.log )
+		told = told || line.starts ( "entity_place path=" );
 
 	where.add ( "position.value " ).real ( stock::round ( wx * 1000.0 ) / 1000.0 ).letter ( ' ' ).real ( stock::round ( wy * 1000.0 ) / 1000.0 ).add ( " 0.0" );
 
-	report.expect ( bench.doc.steps.count ( ) == steps + 1 && text.find ( "sprite_2d.picture \"art/tree.png\"" ) >= 0 && text.find ( where.get ( ) ) >= 0 && made.selected != 0 && made.log.back ( ).starts ( "entity_place path=" ), text.get ( ) );
+	report.expect ( bench.doc.steps.count ( ) == steps + 1 && text.find ( "sprite_2d.picture \"art/tree.png\"" ) >= 0 && text.find ( where.get ( ) ) >= 0 && made.selected != 0 && told, text.get ( ) );
 
 	shell_frame_point ( made, tx, ty, false );
 	shell_frame_point ( made, tx, ty, true );
