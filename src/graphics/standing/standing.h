@@ -11,7 +11,7 @@
 #include "graphics/sampling/sampling.h"
 #include "graphics/solids/solids.h"
 
-#define STANDING_ROW_BYTES 96
+#define STANDING_ROW_BYTES 112
 #define STANDING_SEND_ROWS 16384
 #define STANDING_STORES_MOST 4
 #define STANDING_MESH_DRAW_DATA 128
@@ -34,10 +34,11 @@ namespace graphics {
 		float place [ 4 ] = { };
 		float rest [ 4 ] = { };
 		float color [ 4 ] = { };
+		float own [ 4 ] = { };
 
 	};
 
-	static_assert ( sizeof ( standing_row ) == STANDING_ROW_BYTES, "a row is read as six float4 by the shaders" );
+	static_assert ( sizeof ( standing_row ) == STANDING_ROW_BYTES, "a row is read as seven float4 by the shaders" );
 
 	struct standing_store {
 

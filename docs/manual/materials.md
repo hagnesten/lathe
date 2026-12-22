@@ -137,11 +137,24 @@ surface paint ( surface made, surface_place at ) {
 | `toward_eye` | the direction to the camera |
 | `uv` | the place in the picture, after `tiling` and `offset` |
 | `time` | the seconds the game has run |
+| `own` | the four numbers of the entity ([below](#numbers-of-one-entity)) |
 
 A material sets what the code reads by name: `set height 1.5`, `set moss_color 0.2 0.4 0.1` or `set speckle_data "pictures/specks.png"`. What it leaves out is 0, or a white picture. One uniform of `float` to `float4` values and eight pictures fit in a material. A `float3` or `float4` whose name ends in `color` is a color and gets a swatch in the editor; a picture whose name ends in `_data` holds plain numbers instead of colors. `import "shaders/noise.shade";` brings in another file, by its path in the game's folder, and materials made from one another inherit the code and its values.
 
 Saving the file changes the scene at once. When the code has a mistake, the Material view shows its file, line and reason, and the scene keeps the last code that worked. A shadow follows the material's own picture and `cutout`, not what the code makes of the opacity.
 
+## Numbers of one entity
+
+`own` of a `material_3d` holds four numbers that belong to that entity alone, and code reads them as `at.own`. A hundred crates can share one material and still each show their own damage:
+
+```
+surface paint ( surface made, surface_place at ) {
+	made.color.rgb = lerp ( made.color.rgb, float3 ( 0.02 ), at.own.x );
+	return made;
+}
+```
+
+A script or an animation may change them at any time. Meshes with different numbers are still drawn together.
 ## Values shared by the whole scene
 
 A material can follow numbers the scene holds. Add a `shared_value` to any entity, give it a one-word `name` and a `value`, and write that name after the numbers of a field or of a `set` line:

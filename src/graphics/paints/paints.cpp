@@ -41,6 +41,7 @@ constinit const char* const graphics::paints_surface_source =
 	"\tfloat3 toward_eye;\n"
 	"\tfloat2 uv;\n"
 	"\tfloat time;\n"
+	"\tfloat4 own;\n"
 	"}\n"
 	"\n";
 

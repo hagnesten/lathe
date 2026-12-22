@@ -20,7 +20,7 @@
 #include "models/flesh/flesh.h"
 #include "image/picture/picture.h"
 
-#define MESH_INSTANCE_BYTES 112
+#define MESH_INSTANCE_BYTES 128
 #define MESH_DRAW_DATA 128
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 64
@@ -106,6 +106,7 @@ namespace graphics {
 		bool casts = true;
 		stock::name file;
 		stock::name material;
+		float own [ 4 ] = { };
 		stock::name picture;
 		float cutout = 0.0f;
 		stock::name bumps;
@@ -373,7 +374,7 @@ namespace graphics {
 
 	bool meshes_files_upload ( mesh_drawer& drawer, gpu::commands list );
 
-	void meshes_instance_write ( const float* placed, const float* color, const float* surface, const float* glow, uint8_t* into );
+	void meshes_instance_write ( const float* placed, const float* color, const float* surface, const float* glow, const float* own, uint8_t* into );
 
 	bool meshes_file_here ( const mesh_drawer& drawer, const mesh_item& item, bool casters_only, int32_t blend, int32_t& slot );
 

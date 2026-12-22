@@ -12,7 +12,7 @@
 #include "graphics/sampling/sampling.h"
 #include "models/model/model.h"
 
-#define SKINNING_INSTANCE_BYTES 128
+#define SKINNING_INSTANCE_BYTES 144
 #define SKINNING_BONES_BYTES 32
 #define SKINNING_ROW_FLOATS 12
 #define SKINNING_POINT_FLOATS 12
@@ -115,7 +115,7 @@ namespace graphics {
 
 	void skinning_normals ( const stock::list < models::model_morph >& morphs, const stock::list < float >& weights, const stock::list < int32_t >& firsts, bool bound, float* points );
 
-	void skinning_instance ( const float* model, const float* color, const float* surface, const float* glow, int32_t first, uint8_t* out );
+	void skinning_instance ( const float* model, const float* color, const float* surface, const float* glow, const float* own, int32_t first, uint8_t* out );
 
 	uint64_t skinning_hash ( uint64_t hash, const void* bytes, int64_t size );
 

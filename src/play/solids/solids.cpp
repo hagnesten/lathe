@@ -141,6 +141,7 @@ void play::solids_material ( const world::world& in, const lathe::material_3d& f
 	spot.material = static_cast < int16_t > ( graphics::batches_material ( kept, stock::name ( file ) ) );
 	look.metal = 1.0f;
 	look.rough = 1.0f;
+	stock::bytes_copy ( look.own, &from.own, 16 );
 
 }
 

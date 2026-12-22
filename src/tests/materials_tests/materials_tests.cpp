@@ -12,6 +12,7 @@
 #include "os/files/folders/folders.h"
 #include "play/drawing/drawing.h"
 #include "play/solids/solids.h"
+#include "world/cells/cells.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/scalar/scalar.h"
@@ -537,6 +538,75 @@ void tests::materials_are_painted_by_code ( check& report ) {
 
 }
 
+void tests::materials_read_numbers_of_each_entity ( check& report ) {
+
+	materials_case one;
+	lathe::material_3d worn;
+	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	const float half [ 3 ] = { 1.0f, 2.0f, 0.01f };
+	const char* square = "v -0.5 -0.5 0\nv 0.5 -0.5 0\nv 0.5 0.5 0\nv -0.5 0.5 0\nvn 0 0 1\nf 1//1 2//1 3//1 4//1\n";
+	const char* kinds [ 4 ] = { "solids kept between frames", "see-through solids kept between frames", "meshes", "model files" };
+	const char* looks [ 4 ] = { "one.material", "clear.material", "one.material", "one.material" };
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_write ( one, "own.shade", "surface paint ( surface made, surface_place at ) {\n\tmade.color = at.own;\n\treturn made;\n}\n" ) && materials_write ( one, "one.material", "lathe material 1\ncode \"own.shade\"\n" ) && materials_write ( one, "clear.material", "lathe material 1\nfrom \"one.material\"\nblend see_through\n" ) && materials_write ( one, "square.obj", square );
+
+	report.expect ( written, "the materials, their code and a model are written" );
+
+	for ( int32_t kind = 0; written && kind < 4; kind++ ) {
+
+		stock::writer said;
+		world::world game;
+
+		one.items.clear ( );
+		one.kept = graphics::solid_batch ( );
+		world::world_start ( game );
+
+		for ( int32_t side = 0; side < 2; side++ ) {
+
+			const double place [ 3 ] = { side - 0.5, 0.0, 0.0 };
+			world::entity made = materials_kept ( game, looks [ kind ], 0.0f, white );
+
+			stock::bytes_copy ( world::world_write ( game, made, game.types.position ), place, 24 );
+			stock::bytes_copy ( world::world_write ( game, made, game.types.scale ), half, 12 );
+			world::cells_read ( game, made, game.types.material_3d, worn );
+			worn.own = side == 0 ? lathe::vector4 { 0.25f, 0.0f, 1.0f, 1.0f } : lathe::vector4 { 0.0f, 1.0f, 0.25f, 1.0f };
+			stock::bytes_copy ( world::world_write ( game, made, game.types.material_3d ), &worn, sizeof ( worn ) );
+
+			if ( kind < 2 )
+				continue;
+
+			graphics::mesh_item item = materials_pane ( looks [ kind ], 1.0f, 0.0f );
+
+			item.model [ 5 ] = 2.0f;
+			item.model [ 12 ] = static_cast < float > ( place [ 0 ] );
+			item.file = kind == 3 ? stock::name ( "square.obj" ) : stock::name ( );
+			stock::bytes_copy ( item.own, &worn.own, 16 );
+			one.items.push ( item );
+
+		}
+
+		if ( kind < 2 )
+			play::solids_gather ( game, one.kept );
+
+		if ( !materials_draw ( report, on, one, pixels ) )
+			break;
+
+		said.add ( "code paints two " ).add ( kinds [ kind ] ).add ( " of one material by the numbers each carries:" );
+		materials_say_a_pixel ( pixels, 16, said );
+		materials_say_a_pixel ( pixels, 48, said );
+		report.expect ( materials_near ( pixels, 16, 137, 0, 255, 1 ) && materials_near ( pixels, 48, 0, 255, 137, 1 ), said.get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
 void tests::materials_follow_shared_values ( check& report ) {
 
 	materials_case one;
@@ -771,6 +841,7 @@ void tests::materials_tests ( suite& into ) {
 	into.add ( "materials_change_when_their_file_does", materials_change_when_their_file_does );
 	into.add ( "materials_match_on_the_graphics_card", materials_match_on_the_graphics_card );
 	into.add ( "materials_are_painted_by_code", materials_are_painted_by_code );
+	into.add ( "materials_read_numbers_of_each_entity", materials_read_numbers_of_each_entity );
 	into.add ( "materials_follow_shared_values", materials_follow_shared_values );
 	into.add ( "materials_lie_in_layers", materials_lie_in_layers );
 	into.add ( "materials_face_right_on_squashed_shapes", materials_face_right_on_squashed_shapes );

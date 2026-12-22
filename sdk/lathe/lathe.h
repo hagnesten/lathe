@@ -420,6 +420,7 @@ namespace lathe {
 	struct material_3d {
 
 		text file;
+		vector4 own;
 
 	};
 

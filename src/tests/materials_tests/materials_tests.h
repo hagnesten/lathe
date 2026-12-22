@@ -59,6 +59,8 @@ namespace tests {
 
 	void materials_are_painted_by_code ( check& report );
 
+	void materials_read_numbers_of_each_entity ( check& report );
+
 	void materials_follow_shared_values ( check& report );
 
 	void materials_lie_in_layers ( check& report );

@@ -1027,8 +1027,12 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 			if ( world::cells_read ( in, one, in.types.mesh_3d, mesh ) )
 				gpu::format_srgb_light ( &mesh.color.x, item.color );
 
-			if ( world::cells_read ( in, one, in.types.material_3d, material ) )
+			if ( world::cells_read ( in, one, in.types.material_3d, material ) ) {
+
 				item.material = stock::name ( world::cells_text ( in, material.file ) );
+				stock::bytes_copy ( item.own, &material.own, 16 );
+
+			}
 
 			drawing_item_place ( in, one, origin, item );
 			drawing_clip_read ( in, one, item );

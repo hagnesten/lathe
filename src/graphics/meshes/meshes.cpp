@@ -41,6 +41,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 color;\n"
 	"\tfloat4 surface;\n"
 	"\tfloat4 glow;\n"
+	"\tfloat4 own;\n"
 	"}\n"
 	"\n"
 	"[draw] uniform mesh_camera {\n"
@@ -89,6 +90,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 finish;\n"
 	"\tfloat4 tangent;\n"
 	"\tfloat4 glow;\n"
+	"\tfloat4 own;\n"
 	"}\n"
 	"\n"
 	"float4 mesh_answer ( float across, float row ) {\n"
@@ -166,6 +168,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 along = from.across * point.tangent.x + from.up * point.tangent.y + from.forward * point.tangent.z;\n"
 	"\tout.tangent = float4 ( along.xyz, point.tangent.w );\n"
 	"\tout.glow = from.glow;\n"
+	"\tout.own = from.own;\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
@@ -185,6 +188,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tat.toward_eye = normalize ( mesh_camera.eye.xyz - from.world );\n"
 	"\tat.uv = uv;\n"
 	"\tat.time = mesh_lamps [ 27u ].w;\n"
+	"\tat.own = from.own;\n"
 	"\tmade.color = from.color * mesh_material.color * sample ( mesh_picture, mesh_picture_filter, uv );\n"
 	"\tmade.bump = ( sample ( mesh_bumps, mesh_picture_filter, uv ).xyz * 2.0 - 1.0 ) * float3 ( bump_scale, bump_scale, 1.0 );\n"
 	"\tmade.metal = from.finish.x * mesh_material.surface.x * worn.b;\n"
@@ -459,10 +463,7 @@ int32_t graphics::meshes_instances_write ( mesh_drawer& drawer, const mesh_item*
 			float surface [ 4 ] = { items [ i ].metal, items [ i ].rough, 0.0f, 0.0f };
 			float glow [ 4 ] = { items [ i ].glow [ 0 ], items [ i ].glow [ 1 ], items [ i ].glow [ 2 ], 0.0f };
 
-			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, items [ i ].model, 64 );
-			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 64, items [ i ].color, 16 );
-			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 80, surface, 16 );
-			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 96, glow, 16 );
+			meshes_instance_write ( items [ i ].model, items [ i ].color, surface, glow, items [ i ].own, into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES );
 			written++;
 
 		}
@@ -591,12 +592,13 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 }
 
-void graphics::meshes_instance_write ( const float* placed, const float* color, const float* surface, const float* glow, uint8_t* into ) {
+void graphics::meshes_instance_write ( const float* placed, const float* color, const float* surface, const float* glow, const float* own, uint8_t* into ) {
 
 	stock::bytes_copy ( into, placed, 64 );
 	stock::bytes_copy ( into + 64, color, 16 );
 	stock::bytes_copy ( into + 80, surface, 16 );
 	stock::bytes_copy ( into + 96, glow, 16 );
+	stock::bytes_copy ( into + 112, own, 16 );
 
 }
 
@@ -632,7 +634,7 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 		const float glow [ 4 ] = { one.glow [ 0 ], one.glow [ 1 ], one.glow [ 2 ], 0.0f };
 		const solid_range& range = drawer.solids.ranges [ 0 ] [ static_cast < int32_t > ( one.shape ) ];
 
-		meshes_instance_write ( one.model, one.color, surface, glow, into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES );
+		meshes_instance_write ( one.model, one.color, surface, glow, one.own, into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES );
 		fine = ( casters_only || paints_use ( drawer, list, materials_paint ( drawer, one.material ), drawer.opaque ) ) && gpu::bind_set_use ( list, 2, look ) && gpu::draw_indexed ( list, range.index_count, 1, range.first_index, 0, written );
 		written++;
 		drawer.draws++;
@@ -946,7 +948,7 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 			}
 
 			fine = meshes_part_look ( drawer, file, part, items [ i ], casters_only, look );
-			meshes_instance_write ( placed, look.color, look.surface, look.glow, into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES );
+			meshes_instance_write ( placed, look.color, look.surface, look.glow, items [ i ].own, into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES );
 			fine = fine && gpu::bind_set_use ( list, 2, look.set ) && gpu::draw_indexed ( list, part.index_count, 1, part.first_index, 0, written );
 			written++;
 			drawer.draws++;
@@ -1258,7 +1260,7 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 				continue;
 
 			fine = meshes_part_look ( drawer, file, part, items [ i ], casters_only, look );
-			skinning_instance ( items [ i ].model, look.color, look.surface, look.glow, first, into + static_cast < int64_t > ( written ) * SKINNING_INSTANCE_BYTES );
+			skinning_instance ( items [ i ].model, look.color, look.surface, look.glow, items [ i ].own, first, into + static_cast < int64_t > ( written ) * SKINNING_INSTANCE_BYTES );
 			fine = fine && gpu::bind_set_use ( list, 2, look.set ) && gpu::draw_indexed ( list, part.index_count, 1, part.first_index, 0, written );
 			written++;
 			drawer.draws++;
@@ -1538,10 +1540,10 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	desc.attributes [ 2 ] = gpu::vertex_attribute { 2, 0, gpu::vertex_format::FLOAT2, 24 };
 	desc.attributes [ 3 ] = gpu::vertex_attribute { 3, 0, gpu::vertex_format::FLOAT4, 32 };
 
-	for ( int32_t i = 0; i < 7; i++ )
+	for ( int32_t i = 0; i < 8; i++ )
 		desc.attributes [ 4 + i ] = gpu::vertex_attribute { 4 + i, 1, gpu::vertex_format::FLOAT4, i * 16 };
 
-	desc.attribute_count = 11;
+	desc.attribute_count = 12;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = color;
@@ -1943,6 +1945,7 @@ void graphics::meshes_blended_kept ( mesh_drawer& drawer, const double* origin, 
 					}
 
 					stock::bytes_copy ( made.color, kept.color, 16 );
+					stock::bytes_copy ( made.own, kept.own, 16 );
 					made.shape = spot.shape;
 					made.metal = kept.metal;
 					made.rough = kept.rough;
@@ -2018,7 +2021,7 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 		const float surface [ 4 ] = { one.metal, one.rough, 1.0f, one.cutout };
 		const float glow [ 4 ] = { one.glow [ 0 ], one.glow [ 1 ], one.glow [ 2 ], 0.0f };
 
-		meshes_instance_write ( one.model, one.color, surface, glow, into + static_cast < int64_t > ( k ) * MESH_INSTANCE_BYTES );
+		meshes_instance_write ( one.model, one.color, surface, glow, one.own, into + static_cast < int64_t > ( k ) * MESH_INSTANCE_BYTES );
 
 	}
 

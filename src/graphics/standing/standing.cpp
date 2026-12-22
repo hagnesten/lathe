@@ -37,11 +37,12 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tfloat4 finish;\n"
 	"\tfloat4 tangent;\n"
 	"\tfloat4 glow;\n"
+	"\tfloat4 own;\n"
 	"}\n"
 	"\n"
 	"vertex mesh_to_pixel standing_vertex ( standing_point point, standing_pick pick ) {\n"
 	"\tmesh_to_pixel out;\n"
-	"\tuint at = pick.row * 6u;\n"
+	"\tuint at = pick.row * 7u;\n"
 	"\tfloat4 across = standing_rows [ at ];\n"
 	"\tfloat4 up = standing_rows [ at + 1u ];\n"
 	"\tfloat4 forward = standing_rows [ at + 2u ];\n"
@@ -58,6 +59,7 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tout.finish = float4 ( across.w, up.w, forward.w, 0 );\n"
 	"\tout.tangent = float4 ( across.xyz * point.tangent.x + up.xyz * point.tangent.y + forward.xyz * point.tangent.z, point.tangent.w );\n"
 	"\tout.glow = float4 ( 0, 0, 0, 0 );\n"
+	"\tout.own = standing_rows [ at + 6u ];\n"
 	"\treturn out;\n"
 	"}";
 
@@ -92,7 +94,7 @@ constinit const char* const graphics::standing_shadow_source =
 	"\n"
 	"vertex shadow_to_pixel standing_shadow_vertex ( standing_point point, standing_pick pick ) {\n"
 	"\tshadow_to_pixel out;\n"
-	"\tuint at = pick.row * 6u;\n"
+	"\tuint at = pick.row * 7u;\n"
 	"\tfloat3 place = ( standing_rows [ at + 3u ].xyz - shadow_camera.origin.xyz ) + standing_rows [ at + 4u ].xyz;\n"
 	"\tfloat3 world = standing_rows [ at ].xyz * point.position.x + standing_rows [ at + 1u ].xyz * point.position.y + standing_rows [ at + 2u ].xyz * point.position.z + place;\n"
 	"\tout.position = shadow_camera.view_projection * float4 ( world, 1 );\n"
@@ -275,6 +277,7 @@ void graphics::standing_row_write ( const solid_spot& spot, const solid_look& lo
 	stock::bytes_copy ( out.up, look.turn + 3, 12 );
 	stock::bytes_copy ( out.forward, look.turn + 6, 12 );
 	stock::bytes_copy ( out.color, look.color, 16 );
+	stock::bytes_copy ( out.own, look.own, 16 );
 	out.metal = look.metal;
 	out.rough = look.rough;
 	out.bumps = spot.material > 0 ? 1.0f : 0.0f;

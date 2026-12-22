@@ -69,6 +69,7 @@ constinit const char* const graphics::relief_card_source =
 	"\tseen.finish = from.finish;\n"
 	"\tseen.tangent = float4 ( from.across, behind ? -hand : hand );\n"
 	"\tseen.glow = from.glow;\n"
+	"\tseen.own = float4 ( 0, 0, 0, 0 );\n"
 	"\treturn mesh_surface ( seen );\n"
 	"}\n"
 	"\n"
@@ -318,7 +319,7 @@ bool graphics::reliefs_cards_begin ( mesh_drawer& drawer ) {
 		desc.layouts [ i ] = drawer.layouts [ i ];
 
 	desc.draw_data_size = MESH_DRAW_DATA;
-	desc.attribute_count = 11;
+	desc.attribute_count = 12;
 	reliefs_streams ( desc );
 	desc.colors [ 0 ] = kept.color;
 	desc.blends [ 0 ] = gpu::blend_alpha ( );

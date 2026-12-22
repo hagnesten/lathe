@@ -26,6 +26,7 @@ constinit const char* const graphics::skinning_mesh_source =
 	"\tfloat4 surface;\n"
 	"\tfloat4 glow;\n"
 	"\tfloat4 skin;\n"
+	"\tfloat4 own;\n"
 	"}\n"
 	"\n"
 	"[draw] uniform mesh_camera {\n"
@@ -47,6 +48,7 @@ constinit const char* const graphics::skinning_mesh_source =
 	"\tfloat4 finish;\n"
 	"\tfloat4 tangent;\n"
 	"\tfloat4 glow;\n"
+	"\tfloat4 own;\n"
 	"}\n"
 	"\n"
 	"vertex mesh_to_pixel skinned_vertex ( skinned_point point, skinned_bones bones, skinned_instance from ) {\n"
@@ -79,6 +81,7 @@ constinit const char* const graphics::skinning_mesh_source =
 	"\tfloat4 along = from.across * leaning.x + from.up * leaning.y + from.forward * leaning.z;\n"
 	"\tout.tangent = float4 ( along.xyz, point.tangent.w );\n"
 	"\tout.glow = from.glow;\n"
+	"\tout.own = from.own;\n"
 	"\treturn out;\n"
 	"}";
 
@@ -104,6 +107,7 @@ constinit const char* const graphics::skinning_shadow_source =
 	"\tfloat4 surface;\n"
 	"\tfloat4 glow;\n"
 	"\tfloat4 skin;\n"
+	"\tfloat4 own;\n"
 	"}\n"
 	"\n"
 	"[draw] uniform shadow_camera {\n"
@@ -322,10 +326,10 @@ void graphics::skinning_streams ( gpu::pipeline_desc& desc ) {
 	desc.attributes [ 4 ] = gpu::vertex_attribute { 4, 1, gpu::vertex_format::UINT4, 0 };
 	desc.attributes [ 5 ] = gpu::vertex_attribute { 5, 1, gpu::vertex_format::FLOAT4, 16 };
 
-	for ( int32_t i = 0; i < 8; i++ )
+	for ( int32_t i = 0; i < 9; i++ )
 		desc.attributes [ 6 + i ] = gpu::vertex_attribute { 6 + i, 2, gpu::vertex_format::FLOAT4, i * 16 };
 
-	desc.attribute_count = 14;
+	desc.attribute_count = 15;
 
 }
 
@@ -690,7 +694,7 @@ void graphics::skinning_normals ( const stock::list < models::model_morph >& mor
 
 }
 
-void graphics::skinning_instance ( const float* model, const float* color, const float* surface, const float* glow, int32_t first, uint8_t* out ) {
+void graphics::skinning_instance ( const float* model, const float* color, const float* surface, const float* glow, const float* own, int32_t first, uint8_t* out ) {
 
 	float skin [ 4 ] = { static_cast < float > ( first ), 0.0f, 0.0f, 0.0f };
 
@@ -699,6 +703,7 @@ void graphics::skinning_instance ( const float* model, const float* color, const
 	stock::bytes_copy ( out + 80, surface, 16 );
 	stock::bytes_copy ( out + 96, glow, 16 );
 	stock::bytes_copy ( out + 112, skin, 16 );
+	stock::bytes_copy ( out + 128, own, 16 );
 
 }
 

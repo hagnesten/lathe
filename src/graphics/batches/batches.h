@@ -27,6 +27,7 @@ namespace graphics {
 
 		float turn [ 9 ] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float own [ 4 ] = { };
 		float metal = 0.0f;
 		float rough = 0.5f;
 
