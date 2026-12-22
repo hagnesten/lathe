@@ -9,6 +9,54 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
+bool tests::shapes_draw_once ( gpu::device on, graphics::shape_drawer& drawer, uint8_t* pixels ) {
+
+	gpu::texture_desc target_desc;
+
+	target_desc.width = SHAPES_SCENE_SIZE;
+	target_desc.height = SHAPES_SCENE_SIZE;
+	target_desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_COPY_SOURCE;
+
+	gpu::texture target = gpu::texture_make ( on, target_desc );
+	gpu::buffer readback = gpu_readback_buffer ( on, SHAPES_SCENE_SIZE * SHAPES_SCENE_SIZE * 4 );
+	float camera [ 16 ] = { };
+	bool fine = target.value && readback.value;
+
+	graphics::sprites_camera_pixels ( SHAPES_SCENE_SIZE, SHAPES_SCENE_SIZE, true, camera );
+
+	if ( fine ) {
+
+		gpu::frame_begin ( on );
+
+		gpu::commands list = gpu::commands_begin ( on );
+		gpu::pass_desc pass;
+		gpu::texture_copy region;
+
+		pass.colors [ 0 ].target = gpu::texture_view ( on, target );
+		pass.colors [ 0 ].clear.real [ 3 ] = 1.0f;
+		pass.color_count = 1;
+		pass.width = SHAPES_SCENE_SIZE;
+		pass.height = SHAPES_SCENE_SIZE;
+		fine = gpu::pass_begin ( list, pass ) && graphics::shapes_draw ( drawer, list, camera, 1.0f, 1.0f );
+		gpu::pass_end ( list );
+		region.width = SHAPES_SCENE_SIZE;
+		region.height = SHAPES_SCENE_SIZE;
+		fine = fine && gpu::copy_to_buffer ( list, target, readback, region );
+
+		uint64_t ticket = gpu::commands_submit ( on, list );
+
+		gpu::frame_end ( on );
+		fine = fine && gpu::read ( on, readback, ticket, 0, pixels, SHAPES_SCENE_SIZE * SHAPES_SCENE_SIZE * 4, true );
+
+	}
+
+	gpu::texture_destroy ( on, target );
+	gpu::buffer_destroy ( on, readback );
+
+	return fine;
+
+}
+
 bool tests::shapes_scene_draw ( gpu::device on, uint8_t* pixels ) {
 
 	graphics::shape_drawer drawer;
@@ -53,48 +101,9 @@ bool tests::shapes_scene_draw ( gpu::device on, uint8_t* pixels ) {
 	turned.angle = 0.7853981633974483f;
 	graphics::shapes_add ( drawer, turned );
 
-	gpu::texture_desc target_desc;
-
-	target_desc.width = SHAPES_SCENE_SIZE;
-	target_desc.height = SHAPES_SCENE_SIZE;
-	target_desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_COPY_SOURCE;
-
-	gpu::texture target = gpu::texture_make ( on, target_desc );
-	gpu::buffer readback = gpu_readback_buffer ( on, SHAPES_SCENE_SIZE * SHAPES_SCENE_SIZE * 4 );
-	float camera [ 16 ] = { };
-	bool fine = target.value && readback.value;
-
-	graphics::sprites_camera_pixels ( SHAPES_SCENE_SIZE, SHAPES_SCENE_SIZE, true, camera );
-
-	if ( fine ) {
-
-		gpu::frame_begin ( on );
-
-		gpu::commands list = gpu::commands_begin ( on );
-		gpu::pass_desc pass;
-		gpu::texture_copy region;
-
-		pass.colors [ 0 ].target = gpu::texture_view ( on, target );
-		pass.colors [ 0 ].clear.real [ 3 ] = 1.0f;
-		pass.color_count = 1;
-		pass.width = SHAPES_SCENE_SIZE;
-		pass.height = SHAPES_SCENE_SIZE;
-		fine = gpu::pass_begin ( list, pass ) && graphics::shapes_draw ( drawer, list, camera, 1.0f, 1.0f );
-		gpu::pass_end ( list );
-		region.width = SHAPES_SCENE_SIZE;
-		region.height = SHAPES_SCENE_SIZE;
-		fine = fine && gpu::copy_to_buffer ( list, target, readback, region );
-
-		uint64_t ticket = gpu::commands_submit ( on, list );
-
-		gpu::frame_end ( on );
-		fine = fine && gpu::read ( on, readback, ticket, 0, pixels, SHAPES_SCENE_SIZE * SHAPES_SCENE_SIZE * 4, true );
-
-	}
+	bool fine = shapes_draw_once ( on, drawer, pixels );
 
 	graphics::shapes_end ( drawer );
-	gpu::texture_destroy ( on, target );
-	gpu::buffer_destroy ( on, readback );
 
 	return fine;
 
@@ -214,8 +223,58 @@ void tests::shapes_match_vulkan ( check& report ) {
 
 }
 
+void tests::shapes_keep_thin_lines_whole ( check& report ) {
+
+	graphics::shape_drawer drawer;
+	stock::list < uint8_t > pixels;
+	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	gpu::device on = reference_device_open ( report );
+	int32_t least = 255;
+	int32_t most = 0;
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	pixels.resize ( SHAPES_SCENE_SIZE * SHAPES_SCENE_SIZE * 4 );
+
+	bool fine = graphics::shapes_begin ( drawer, on, gpu::format::RGBA8_UNORM );
+
+	for ( int32_t i = 0; i < 8; i++ ) {
+
+		float y = static_cast < float > ( i ) * 8.125f + 3.5f;
+
+		graphics::shapes_add ( drawer, graphics::shape_line ( 4.0f, y, 28.0f, y, 0.7f, i % 2 == 0 ? graphics::line_cap::BUTT : graphics::line_cap::ROUND, white ) );
+
+		graphics::shape ring = graphics::shape_rectangle ( 34.0f, y - 2.0f, 26.0f, 4.0f, white );
+
+		ring.outline = 0.7f;
+		graphics::shapes_add ( drawer, ring );
+
+	}
+
+	fine = fine && shapes_draw_once ( on, drawer, pixels.data ( ) );
+
+	for ( int32_t i = 0; fine && i < 16; i++ ) {
+
+		int32_t sum = 0;
+
+		for ( int32_t row = 0; row < 8; row++ )
+			sum += pixels [ ( ( i / 2 * 65 / 8 + row ) * SHAPES_SCENE_SIZE + ( i % 2 == 0 ? 16 : 46 ) ) * 4 ];
+
+		sum = i % 2 == 0 ? sum : sum / 2;
+		least = stock::min ( least, sum );
+		most = stock::max ( most, sum );
+
+	}
+
+	report.expect ( fine && least >= 173 && most <= 184, stock::writer ( ).add ( "lines and outlines 0.7 of a pixel thick show 179 of 255 wherever they fall between two rows: " ).number ( least ).add ( " to " ).number ( most ).take ( ).get ( ) );
+	graphics::shapes_end ( drawer );
+	gpu::device_close ( on );
+
+}
 void tests::shapes_tests ( suite& into ) {
 
+	into.add ( "shapes_keep_thin_lines_whole", shapes_keep_thin_lines_whole );
 	into.add ( "shape_helpers_place_lines_and_circles", shape_helpers_place_lines_and_circles );
 	into.add ( "shapes_resolve_edges_on_the_reference", shapes_resolve_edges_on_the_reference );
 	into.add ( "shapes_match_vulkan", shapes_match_vulkan );
