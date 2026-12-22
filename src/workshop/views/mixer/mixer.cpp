@@ -1,5 +1,6 @@
 #include "workshop/views/mixer/mixer.h"
 #include "workshop/views/driving/driving.h"
+#include "workshop/views/flow/flow.h"
 #include "workshop/views/profiler/profiler.h"
 #include "workshop/views/space/space.h"
 #include "workshop/naming/naming.h"
@@ -45,13 +46,21 @@ void workshop::views_mixer ( shell& made ) {
 		const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
 		bool below = before && before->width < MIXER_STRIP * 2.0f + MIXER_SIDE + made.look.space * 5.0f;
 
-		if ( below )
+		if ( below && sheet.page == mixing_page::STRIPS )
 			gui::scroller ( ui, "mixer body", made.look.space );
 		else
 			gui::grow ( ui, gui::row ( ui, "mixer body", made.look.space ), 1.0f );
 
-		views_mixer_strips ( made, below, wanted );
-		views_mixer_side ( made, below, wanted );
+		if ( sheet.page == mixing_page::FLOW )
+			views_flow ( made );
+		else if ( sheet.page == mixing_page::LOG )
+			views_flow_log ( made );
+		else
+			views_mixer_strips ( made, below, wanted );
+
+		if ( sheet.page == mixing_page::STRIPS || ( sheet.page == mixing_page::FLOW && !below ) )
+			views_mixer_side ( made, below, wanted );
+
 		gui::end ( ui );
 		gui::end ( ui );
 
@@ -99,6 +108,8 @@ void workshop::views_mixer_bar ( shell& made, stock::text& wanted ) {
 	gui::context& ui = made.ui;
 	mixing_sheet& sheet = made.mixing;
 	int32_t bar = gui::row ( ui, "mixer bar", made.look.space );
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ bar ].id );
+	bool narrow = before && before->width < MIXER_BAR_WIDE;
 	int32_t mood = sound::desk_find_mood ( sheet.file, sheet.mood.get ( ) );
 	stock::list < stock::text > moods;
 	stock::writer said;
@@ -109,13 +120,21 @@ void workshop::views_mixer_bar ( shell& made, stock::text& wanted ) {
 	if ( views_space_tool_button ( made, "Add bus", "mixer_bus_add", gui::glyph::ADD, false ) )
 		wanted = stock::writer ( ).add ( "mixer_bus_add name=" ).add ( views_mixer_free ( made, "bus" ) ).take ( );
 
+	const char* pages [ 3 ] = { "Strips", "Flow", "Log" };
+
+	for ( int32_t p = 0; p < 3; p++ )
+		if ( views_space_mode_button ( made, pages [ p ], sheet.page == static_cast < mixing_page > ( p ) ) )
+			sheet.page = static_cast < mixing_page > ( p );
+
 	moods.push ( stock::text ( MIXER_NO_MOOD ) );
 
 	for ( const sound::desk_mood& one : sheet.file.moods )
 		moods.push ( one.name );
 
 	moods.push ( stock::text ( MIXER_NEW_MOOD ) );
-	gui::label ( ui, "Mood", gui::tone::TEXT_DIM );
+
+	if ( !narrow )
+		gui::label ( ui, "Mood", gui::tone::TEXT_DIM );
 
 	int32_t chosen = ui.nodes.count ( );
 
@@ -139,13 +158,17 @@ void workshop::views_mixer_bar ( shell& made, stock::text& wanted ) {
 
 	gui::tip ( ui, chosen, "A mood is a set of levels and effect settings the game glides into. While one is picked, levels and effects are changed in it alone." );
 
-	if ( made.play.playing )
+	if ( made.play.playing && narrow )
+		said.number ( sheet.counts.mixed ).add ( " heard" );
+	else if ( made.play.playing )
 		said.number ( sheet.counts.mixed ).add ( " heard, " ).number ( sheet.counts.silent_voices ).add ( " silent, limiter " ).fixed ( static_cast < double > ( sound::gain_to_decibels ( sheet.counts.limiter_gain ) ), 1 ).add ( " dB" );
 	else
 		said.add ( stock::path_name ( sheet.path ) );
 
-	gui::space ( ui, "mixer bar room", 1.0f );
-	ui.nodes [ gui::label ( ui, said.get ( ), gui::tone::TEXT_DIM ) ].cut_end = true;
+	int32_t words = gui::label ( ui, said.get ( ), gui::tone::TEXT_DIM );
+
+	views_mixer_fill ( ui, words );
+	ui.nodes [ words ].cut_end = true;
 	gui::end ( ui );
 
 }

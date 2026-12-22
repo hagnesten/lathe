@@ -573,6 +573,7 @@ SOURCES = \
 	src/play/shadowing/shadowing.cpp \
 	src/play/shelf/shelf.cpp \
 	src/play/solids/solids.cpp \
+	src/play/sound_log/sound_log.cpp \
 	src/play/spatial/air/air.cpp \
 	src/play/spatial/ambience/ambience.cpp \
 	src/play/spatial/echoes/echoes.cpp \
@@ -839,6 +840,7 @@ SOURCES = \
 	src/tests/flac_tools/flac_tools.cpp \
 	src/tests/flats_tests/flats_tests.cpp \
 	src/tests/flatten_tests/flatten_tests.cpp \
+	src/tests/flow_tests/flow_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
 	src/tests/font_finding_tests/font_finding_tests.cpp \
 	src/tests/function_name_tests/function_name_tests.cpp \
@@ -1156,6 +1158,7 @@ SOURCES = \
 	src/workshop/views/curve/curve.cpp \
 	src/workshop/views/driving/driving.cpp \
 	src/workshop/views/errors/errors.cpp \
+	src/workshop/views/flow/flow.cpp \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/gestures/gestures.cpp \
 	src/workshop/views/gradient/gradient.cpp \
@@ -1781,6 +1784,7 @@ HEADERS = \
 	src/play/shadowing/shadowing.h \
 	src/play/shelf/shelf.h \
 	src/play/solids/solids.h \
+	src/play/sound_log/sound_log.h \
 	src/play/spatial/air/air.h \
 	src/play/spatial/ambience/ambience.h \
 	src/play/spatial/echoes/echoes.h \
@@ -2061,6 +2065,7 @@ HEADERS = \
 	src/tests/flac_tools/flac_tools.h \
 	src/tests/flats_tests/flats_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
+	src/tests/flow_tests/flow_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/font_finding_tests/font_finding_tests.h \
 	src/tests/function_name_tests/function_name_tests.h \
@@ -2380,6 +2385,7 @@ HEADERS = \
 	src/workshop/views/curve/curve.h \
 	src/workshop/views/driving/driving.h \
 	src/workshop/views/errors/errors.h \
+	src/workshop/views/flow/flow.h \
 	src/workshop/views/game/game.h \
 	src/workshop/views/gestures/gestures.h \
 	src/workshop/views/gradient/gradient.h \

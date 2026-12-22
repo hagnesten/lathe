@@ -11,6 +11,7 @@
 #include "play/blocks/blocks.h"
 #include "play/driving/driving.h"
 #include "play/shelf/shelf.h"
+#include "play/sound_log/sound_log.h"
 #include "play/spatial/listeners/listeners.h"
 #include "play/spatial/motion/motion.h"
 #include "play/spatial/air/air.h"
@@ -159,6 +160,7 @@ namespace play {
 		const stock::list < code::module_block >* coded = nullptr;
 		microphone input;
 		control_desk control;
+		sound_log log;
 		sound_shelf shelf;
 		stock::list < hearing_loose > loose;
 		uint64_t loose_made = 0;

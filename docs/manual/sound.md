@@ -168,6 +168,10 @@ Mood picks one of the file's [moods](#moods). While one is picked, its name and 
 
 With no effect or mood picked, the pane also lists the mixer's [drives](#drives). Add drive picks a gain or a setting that nothing drives yet and gives it two points that leave it where it is; a click on a drive shows what it follows, how long it glides and its points.
 
+Flow and Log, beside Strips in the bar, look at the same mixer in two other ways. Flow draws every bus as a box on the way to the master, with a thick line into the bus it plays into and a thin one for each send. A box shows the bus's level, effects, how many voices play on it and its meter, and a click picks the bus. Log lists what the sound did since play started, the newest on top: each sound that started or ended and how long it lasted, those that went unheard because louder ones took the room and when they were heard again, what the game's code asked for, and what went wrong. Something asked for on every frame is one line with its count. Search keeps the lines with the words in them, and the last 1024 stay after the game stops.
+
+![The Flow page: steps plays into world, and music, world, voice and room into the master, with thin lines from steps and voice to room](../media/flow.png)
+
 The view writes the file whole, so it does not keep `#` comments.
 
 | Action | Does |
@@ -181,6 +185,8 @@ The view writes the file whole, so it does not keep `#` comments.
 | `mixer_mood_add name=... [seconds=0.5]`, `mixer_mood_set name=... [seconds=...] [rename=...]`, `mixer_mood_remove name=...` | Adds, changes or removes a mood |
 | `mixer_mood_clear name=... bus=... [effect=...]` | Takes a bus's gain, or one of its effects, out of a mood |
 | `mixer_mood_play [name=...] [seconds=...]` | Glides the playing game into a mood, or back out with no name |
+| `mixer_page page=...` | Shows the `strips`, the `flow` or the `log` |
+| `sound_log [find=...] [most=50]` | Lists the newest lines of the playing game's sound log |
 | `mixer_drive_add bus=... [effect=... setting=...] [follows=value] [source=...]`, `mixer_drive_remove bus=... [effect=... setting=...]` | Adds or removes a drive; without an effect it drives the bus's gain |
 | `mixer_drive_set bus=... [effect=... setting=...] [follows=...] [source=...] [every=...] [over=...]` | Changes what a drive follows, `value`, `level` or `time`, and how fast |
 | `mixer_drive_point bus=... [effect=... setting=...] at=... to=... [from=...]`, `mixer_drive_point_remove bus=... [effect=... setting=...] at=...` | Adds, changes, moves or removes a point |

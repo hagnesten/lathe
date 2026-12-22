@@ -1870,6 +1870,9 @@
     <Filter Include="src\play\solids">
       <UniqueIdentifier>{EC66C5C3-FEF2-D370-3AFB-31CF024F535A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\sound_log">
+      <UniqueIdentifier>{ACFE6D51-5EB2-40CA-6F83-B569368D1BA2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\spatial">
       <UniqueIdentifier>{D0C4E02A-CC22-BD73-6861-E6076388EE72}</UniqueIdentifier>
     </Filter>
@@ -2814,6 +2817,9 @@
     </Filter>
     <Filter Include="src\tests\flatten_tests">
       <UniqueIdentifier>{7712B3E6-C9CE-98FF-57C9-1186A228A495}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\flow_tests">
+      <UniqueIdentifier>{B3533B4D-EC07-6731-98C2-72156687649E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\font_file_tests">
       <UniqueIdentifier>{6DAC3A44-579A-189F-EBA1-F3981178B72E}</UniqueIdentifier>
@@ -3786,6 +3792,9 @@
     </Filter>
     <Filter Include="src\workshop\views\errors">
       <UniqueIdentifier>{3D405C2D-3D28-DB5A-F51B-6E0D09A7FF22}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\flow">
+      <UniqueIdentifier>{222662B3-F1E3-E690-248C-CB117B351A35}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\game">
       <UniqueIdentifier>{7231C36F-5420-E3AA-7A6C-5E43994688AB}</UniqueIdentifier>
@@ -5589,6 +5598,9 @@
     <ClCompile Include="src\play\solids\solids.cpp">
       <Filter>src\play\solids</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\sound_log\sound_log.cpp">
+      <Filter>src\play\sound_log</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\spatial\air\air.cpp">
       <Filter>src\play\spatial\air</Filter>
     </ClCompile>
@@ -6386,6 +6398,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp">
       <Filter>src\tests\flatten_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\flow_tests\flow_tests.cpp">
+      <Filter>src\tests\flow_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp">
       <Filter>src\tests\font_file_tests</Filter>
@@ -7337,6 +7352,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\errors\errors.cpp">
       <Filter>src\workshop\views\errors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\flow\flow.cpp">
+      <Filter>src\workshop\views\flow</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\game\game.cpp">
       <Filter>src\workshop\views\game</Filter>
@@ -9167,6 +9185,9 @@
     <ClInclude Include="src\play\solids\solids.h">
       <Filter>src\play\solids</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\sound_log\sound_log.h">
+      <Filter>src\play\sound_log</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\spatial\air\air.h">
       <Filter>src\play\spatial\air</Filter>
     </ClInclude>
@@ -10006,6 +10027,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h">
       <Filter>src\tests\flatten_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\flow_tests\flow_tests.h">
+      <Filter>src\tests\flow_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h">
       <Filter>src\tests\font_file_tests</Filter>
@@ -10963,6 +10987,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\errors\errors.h">
       <Filter>src\workshop\views\errors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\flow\flow.h">
+      <Filter>src\workshop\views\flow</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\game\game.h">
       <Filter>src\workshop\views\game</Filter>

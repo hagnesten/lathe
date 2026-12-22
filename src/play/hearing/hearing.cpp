@@ -288,6 +288,7 @@ void play::hearing_tick ( hearing_state& state, world::world& in, double seconds
 	state.drawn = false;
 	hearing_follow_output ( state );
 	hearing_pass ( state, seconds );
+	log_follow ( state );
 
 }
 
@@ -1056,7 +1057,7 @@ stock::text play::hearing_source_name ( const hearing_state& state, uint64_t sou
 
 	for ( const block_voice* one : state.rack.voices )
 		if ( reinterpret_cast < uint64_t > ( &one->source ) == source )
-			return stock::writer ( ).add ( one->kind->name ).add ( BLOCK_EXTENSION ).take ( );
+			return one->kind->filed ? one->kind->name : stock::writer ( ).add ( one->kind->name ).add ( BLOCK_EXTENSION ).take ( );
 
 	return stock::text ( "microphone" );
 
@@ -1068,6 +1069,8 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 		return false;
 
 	sound::mixer_moment moment ( state.mixer, one.when );
+
+	log_asked ( state, one );
 
 	switch ( one.act ) {
 

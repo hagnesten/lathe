@@ -41,6 +41,14 @@ namespace workshop {
 
 	};
 
+	enum class mixing_page : int32_t {
+
+		STRIPS,
+		FLOW,
+		LOG
+
+	};
+
 	struct mixing_sheet {
 
 		stock::text path;
@@ -63,6 +71,10 @@ namespace workshop {
 		stock::list < play::hearing_line > voices;
 		float louds [ MIXING_LOUDS ] = { };
 		int64_t heard = 0;
+		mixing_page page = mixing_page::STRIPS;
+		stock::text find;
+		stock::list < play::log_entry > log;
+		int64_t logged = -1;
 
 	};
 
@@ -113,6 +125,10 @@ namespace workshop {
 	bool mixing_mood_clear ( action_context& at, const action_values& given, action_result& out );
 
 	bool mixing_mood_remove ( action_context& at, const action_values& given, action_result& out );
+
+	bool mixing_page_show ( action_context& at, const action_values& given, action_result& out );
+
+	bool mixing_log ( action_context& at, const action_values& given, action_result& out );
 
 	bool mixing_mood_play ( action_context& at, const action_values& given, action_result& out );
 

@@ -8,6 +8,7 @@
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::mixing_register ( action_registry& registry ) {
@@ -209,6 +210,31 @@ void workshop::mixing_register ( action_registry& registry ) {
 			.arguments = {
 				{ .name = "name", .tip = "The mood, by name; back to the mixer as it is when left out" },
 				{ .name = "seconds", .kind = argument_kind::NUMBER, .tip = "How long the glide takes; the mood's own time when left out" }
+			}
+		},
+		{
+			.name = "mixer_page",
+			.title = "Show mixer page",
+			.description = "Shows the Mixer view on its strips, on the way sound flows between the buses, or on the log of what played.",
+			.keywords = "sound mixer strips flow graph log history events",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = mixing_page_show,
+			.arguments = {
+				{ .name = "page", .tip = "strips, flow or log", .required = true }
+			}
+		},
+		{
+			.name = "sound_log",
+			.title = "Read sound log",
+			.description = "Lists what the playing game's sound did: what started, ended, went unheard, was asked for or went wrong, and when.",
+			.keywords = "sound log history events voices debug",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = mixing_log,
+			.arguments = {
+				{ .name = "find", .tip = "Only lines with this in them, such as a file, a bus or ended" },
+				{ .name = "most", .kind = argument_kind::NUMBER, .tip = "How many of the newest lines, 50 when left out" }
 			}
 		}
 	};
@@ -942,6 +968,61 @@ bool workshop::mixing_mood_remove ( action_context& at, const action_values& giv
 
 }
 
+bool workshop::mixing_page_show ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* names [ 3 ] = { "strips", "flow", "log" };
+
+	for ( int32_t i = 0; at.mixing && at.layout && i < 3; i++ ) {
+
+		if ( !stock::equal ( given.get ( "page" ), names [ i ] ) )
+			continue;
+
+		at.mixing->page = static_cast < mixing_page > ( i );
+		dock_show ( *at.layout, static_cast < int32_t > ( dock_view::MIXER ) );
+		out.message = stock::writer ( ).add ( "showing the mixer's " ).add ( names [ i ] ).take ( );
+
+		return true;
+
+	}
+
+	out.message = stock::text ( at.mixing ? "the page is strips, flow or log" : "there is no Mixer view here" );
+
+	return false;
+
+}
+
+bool workshop::mixing_log ( action_context& at, const action_values& given, action_result& out ) {
+
+	const stock::list < play::log_entry >& entries = at.play->hearing.log.entries;
+	const char* find = given.get ( "find" );
+	stock::text most ( given.get ( "most" ) );
+	stock::writer said;
+	int32_t left = 50;
+	int32_t first = entries.count ( );
+	int32_t shown = 0;
+
+	if ( !most.empty ( ) && ( !stock::scan_number ( most.get ( ), most.size ( ), left ).fine || left < 1 ) ) {
+
+		out.message = stock::text ( "most is a whole number of lines" );
+
+		return false;
+
+	}
+
+	while ( first > 0 && shown < left )
+		shown += play::log_matches ( entries [ --first ], find ) ? 1 : 0;
+
+	for ( int32_t i = first; i < entries.count ( ); i++ )
+		if ( play::log_matches ( entries [ i ], find ) )
+			said.add ( said.size ( ) > 0 ? "\n" : "" ).add ( play::log_line ( entries [ i ] ) );
+
+	out.message = shown > 0 ? said.take ( ) : stock::text ( "nothing in the sound log matches" );
+	out.value = out.message;
+
+	return true;
+
+}
+
 bool workshop::mixing_mood_play ( action_context& at, const action_values& given, action_result& out ) {
 
 	const char* name = given.get ( "name" );
@@ -1005,6 +1086,15 @@ void workshop::mixing_listen ( mixing_sheet& sheet, play::play_state& play ) {
 	float fallen = play.paused ? 0.0f : static_cast < float > ( static_cast < double > ( now - sheet.heard ) / 1.0e9 ) * MIXING_FALL;
 
 	sheet.heard = now;
+
+	if ( !play.playing )
+		sheet.logged = -1;
+	else if ( sheet.page == mixing_page::LOG && sheet.logged != hearing.log.written ) {
+
+		sheet.log = hearing.log.entries;
+		sheet.logged = hearing.log.written;
+
+	}
 
 	if ( !play.playing || !hearing.mixer.started ( ) ) {
 
