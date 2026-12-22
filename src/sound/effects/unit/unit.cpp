@@ -139,6 +139,12 @@ void sound::unit_apply ( effect_unit& unit ) {
 
 		}
 
+		case effect_kind::CONVOLUTION:
+
+			unit.place.shape ( v [ 0 ], stock::pow ( 10.0, static_cast < double > ( v [ 1 ] ) * 0.05 ), static_cast < double > ( v [ 2 ] ) * 0.001 );
+
+			break;
+
 		case effect_kind::PITCH:
 
 			unit.pitch.shape ( v [ 0 ] );
@@ -216,6 +222,12 @@ void sound::unit_work ( effect_unit& unit, float* const* planes, const float* co
 
 			break;
 
+		case effect_kind::CONVOLUTION:
+
+			unit.place.process ( planes, frames );
+
+			break;
+
 		default:
 
 			unit.filter.process ( planes, unit.channels, frames );
@@ -278,6 +290,7 @@ void sound::unit_rest ( effect_unit& unit ) {
 	unit.crowd.reset ( );
 	unit.grit.reset ( );
 	unit.pitch.reset ( );
+	unit.place.reset ( );
 	unit.reduction_shown.store ( stock::float_bits ( 0.0f ) );
 
 }

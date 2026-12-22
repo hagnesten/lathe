@@ -43,6 +43,8 @@ bool play::hearing_start ( hearing_state& state, bool aloud ) {
 
 	}
 
+	state.rig.find_clip = hearing_rig_clip;
+	state.rig.owner = &state;
 	hearing_mixer_apply ( state, 0 );
 
 	return !aloud || hearing_aloud ( state );
@@ -456,6 +458,12 @@ void play::hearing_retire ( hearing_state& state ) {
 		state.retired.remove_fast ( i );
 
 	}
+
+}
+
+const sound::clip* play::hearing_rig_clip ( void* owner, const stock::text& file ) {
+
+	return hearing_clip_of ( *static_cast < hearing_state* > ( owner ), file );
 
 }
 

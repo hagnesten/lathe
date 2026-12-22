@@ -634,6 +634,7 @@ SOURCES = \
 	src/sound/effects/catalog/catalog.cpp \
 	src/sound/effects/chorus/chorus.cpp \
 	src/sound/effects/compressor/compressor.cpp \
+	src/sound/effects/convolver/convolver.cpp \
 	src/sound/effects/delay/delay.cpp \
 	src/sound/effects/distortion/distortion.cpp \
 	src/sound/effects/limiter/limiter.cpp \
@@ -783,6 +784,7 @@ SOURCES = \
 	src/tests/containers_tests/containers_tests.cpp \
 	src/tests/content_tests/content_tests.cpp \
 	src/tests/conversion_tests/conversion_tests.cpp \
+	src/tests/convolver_tests/convolver_tests.cpp \
 	src/tests/cooking_tests/cooking_tests.cpp \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/curve_tests/curve_tests.cpp \
@@ -1804,6 +1806,7 @@ HEADERS = \
 	src/sound/effects/catalog/catalog.h \
 	src/sound/effects/chorus/chorus.h \
 	src/sound/effects/compressor/compressor.h \
+	src/sound/effects/convolver/convolver.h \
 	src/sound/effects/delay/delay.h \
 	src/sound/effects/distortion/distortion.h \
 	src/sound/effects/limiter/limiter.h \
@@ -1965,6 +1968,7 @@ HEADERS = \
 	src/tests/containers_tests/containers_tests.h \
 	src/tests/content_tests/content_tests.h \
 	src/tests/conversion_tests/conversion_tests.h \
+	src/tests/convolver_tests/convolver_tests.h \
 	src/tests/cooking_tests/cooking_tests.h \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/curve_tests/curve_tests.h \

@@ -126,17 +126,13 @@ bool sound::sets_read_span ( stock::lines_scan& reader, float least, float most,
 
 bool sound::sets_read_entry ( stock::lines_scan& reader, sound_set& out ) {
 
-	const stock::lines_token* path = stock::lines_token_at ( *reader.document, reader.line, reader.token );
 	set_entry made;
 
-	if ( !path || path->kind != stock::lines_kind::TEXT || path->text_size == 0 )
-		return stock::scan_fail ( reader, "a sound is a file in quotes" );
+	if ( !stock::scan_file ( reader, made.path ) )
+		return false;
 
 	if ( out.entries.count ( ) >= SETS_ENTRIES_MOST )
 		return stock::scan_fail ( reader, "a set holds at most 1024 sounds" );
-
-	made.path = stock::text ( stock::lines_letters ( *reader.document, path ), path->text_size );
-	reader.token++;
 
 	while ( stock::scan_more ( reader ) ) {
 

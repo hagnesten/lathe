@@ -54,6 +54,7 @@ namespace workshop {
 		stock::text bus;
 		stock::text effect;
 		stock::text held;
+		stock::text browse;
 		float grip = 0.0f;
 		mixing_fader faders [ DESK_BUSES_MOST ];
 		stock::list < mixing_level > levels;

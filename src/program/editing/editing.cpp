@@ -601,6 +601,18 @@ void program::editing_body_browse ( const doing_state& state, workshop::shell& m
 
 }
 
+void program::editing_mixer_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	stock::text line = made.mixing.browse;
+	stock::text relative;
+
+	made.mixing.browse = stock::text ( );
+
+	if ( editing_pick_inside ( state, made, shown, "Pick a recording of a place", "Sounds", EDITING_SOUNDS, relative ) )
+		workshop::shell_act ( made, stock::writer ( ).add ( line ).add ( workshop::actions_quoted ( relative ) ).get ( ) );
+
+}
+
 void program::editing_turned_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
 
 	stock::text field = made.turning.browse;
@@ -1666,6 +1678,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( made.ship_browse_asked != workshop::ship_browse::NONE && feed.empty ( ) )
 			editing_ship_browse ( state, made, shown );
+
+		if ( !made.mixing.browse.empty ( ) && feed.empty ( ) )
+			editing_mixer_browse ( state, made, shown );
 
 		if ( !made.turning.browse.empty ( ) && feed.empty ( ) )
 			editing_turned_browse ( state, made, shown );

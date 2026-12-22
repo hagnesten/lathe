@@ -17,6 +17,7 @@ namespace sound {
 		effect_kind kind = effect_kind::NONE;
 		bool off = false;
 		int32_t key = RIG_NONE;
+		stock::text file;
 		float values [ CATALOG_VALUES_MOST ] = { };
 		effect_unit* unit = nullptr;
 
@@ -50,6 +51,8 @@ namespace sound {
 		stock::list < rig_bus > buses;
 		stock::list < rig_retired > retired;
 		desk applied;
+		const clip* ( *find_clip ) ( void* owner, const stock::text& file ) = nullptr;
+		void* owner = nullptr;
 
 		desk_rig ( ) = default;
 

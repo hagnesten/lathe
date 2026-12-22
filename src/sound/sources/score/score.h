@@ -108,8 +108,6 @@ namespace sound {
 
 	bool score_read_hit ( stock::lines_scan& reader, score& out );
 
-	bool score_read_file ( stock::lines_scan& reader, stock::text& out );
-
 	bool score_read_align ( stock::lines_scan& reader, score_align& out );
 
 	bool score_check ( const score& made, stock::text& why );

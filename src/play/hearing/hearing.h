@@ -213,6 +213,8 @@ namespace play {
 
 	stock::text hearing_path ( const hearing_state& state, const stock::text& path );
 
+	const sound::clip* hearing_rig_clip ( void* owner, const stock::text& file );
+
 	const sound::clip* hearing_clip_of ( hearing_state& state, const stock::text& path );
 
 	void hearing_begin ( hearing_state& state, int64_t tick, hearing_moment moment );

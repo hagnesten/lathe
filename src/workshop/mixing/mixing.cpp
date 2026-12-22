@@ -124,7 +124,7 @@ void workshop::mixing_register ( action_registry& registry ) {
 		{
 			.name = "mixer_effect_set",
 			.title = "Change effect",
-			.description = "Changes a setting of an effect or turns it on or off, in the mixer or in one mood, or changes its name or the bus it listens to. It is one step.",
+			.description = "Changes a setting of an effect or turns it on or off, in the mixer or in one mood, or changes its name, the bus it listens to or the recording it plays through. It is one step.",
 			.keywords = "sound mixer effect setting frequency threshold ducking",
 			.needs = edits,
 			.run = mixing_effect_set,
@@ -136,6 +136,7 @@ void workshop::mixing_register ( action_registry& registry ) {
 				{ .name = "on", .kind = argument_kind::TRUTH, .tip = "Whether the bus goes through it; kept when left out" },
 				{ .name = "name", .tip = "A new name on the bus; kept when left out" },
 				{ .name = "key", .tip = "The bus a compressor listens to in place of its own, or none; kept when left out" },
+				{ .name = "file", .tip = "The sound file a convolution plays through, from the game's folder; kept when left out" },
 				mood
 			}
 		},
@@ -705,6 +706,20 @@ bool workshop::mixing_effect_set ( action_context& at, const action_values& give
 
 	if ( machining_given ( given, "key" ) )
 		effect.key = stock::text ( stock::equal ( given.get ( "key" ), "none" ) ? "" : given.get ( "key" ) );
+
+	if ( machining_given ( given, "file" ) ) {
+
+		if ( !sound::catalog_about ( effect.kind ).filed ) {
+
+			out.message = stock::writer ( ).add ( "a " ).add ( sound::catalog_about ( effect.kind ).name ).add ( " takes no file" ).take ( );
+
+			return false;
+
+		}
+
+		effect.file = stock::text ( given.get ( "file" ) );
+
+	}
 
 	stock::text name = effect.name;
 

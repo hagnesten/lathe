@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 
 #define CATALOG_VALUES_MOST 8
-#define CATALOG_KINDS 14
+#define CATALOG_KINDS 15
 
 namespace sound {
 
@@ -22,7 +22,8 @@ namespace sound {
 		CHORUS,
 		DISTORTION,
 		PITCH,
-		ROOM
+		ROOM,
+		CONVOLUTION
 
 	};
 
@@ -42,6 +43,7 @@ namespace sound {
 		bool keyed = false;
 		int32_t count = 0;
 		effect_parameter parameters [ CATALOG_VALUES_MOST ];
+		bool filed = false;
 
 	};
 

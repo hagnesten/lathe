@@ -27,6 +27,7 @@
 #define EDITING_SHOT_SETTLE 20000000000ll
 #define EDITING_SHOT_REST 2000000
 #define EDITING_MODELS "*.gltf;*.glb;*.obj;*.fbx"
+#define EDITING_SOUNDS "*.wav;*.ogg"
 
 namespace program {
 
@@ -124,6 +125,8 @@ namespace program {
 	void editing_ship_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 
 	void editing_body_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
+
+	void editing_mixer_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 
 	void editing_turned_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 

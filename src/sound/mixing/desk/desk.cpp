@@ -224,6 +224,14 @@ bool sound::desk_read_setting ( desk_reader& reader, desk_effect& made ) {
 
 	}
 
+	if ( about.filed && stock::scan_is ( reader, "file" ) ) {
+
+		reader.token++;
+
+		return stock::scan_file ( reader, made.file );
+
+	}
+
 	if ( stock::scan_is ( reader, "key" ) ) {
 
 		reader.token++;
@@ -235,7 +243,7 @@ bool sound::desk_read_setting ( desk_reader& reader, desk_effect& made ) {
 
 	}
 
-	return desk_read_value ( reader, made.kind, about.keyed ? "key, name or off" : "name or off", made.values ) >= 0;
+	return desk_read_value ( reader, made.kind, about.filed ? "file, name or off" : about.keyed ? "key, name or off" : "name or off", made.values ) >= 0;
 
 }
 
@@ -824,6 +832,13 @@ void sound::desk_write_effect ( const desk_bus& on, const desk_effect& one, stoc
 
 		stock::lines_word ( out, "key" );
 		stock::lines_word ( out, one.key.get ( ) );
+
+	}
+
+	if ( !one.file.empty ( ) ) {
+
+		stock::lines_word ( out, "file" );
+		stock::lines_text ( out, one.file.get ( ), one.file.size ( ) );
 
 	}
 

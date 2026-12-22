@@ -42,6 +42,7 @@ namespace sound {
 		effect_kind kind = effect_kind::NONE;
 		bool off = false;
 		stock::text key;
+		stock::text file;
 		float values [ CATALOG_VALUES_MOST ] = { };
 		int32_t line = 0;
 

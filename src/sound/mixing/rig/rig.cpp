@@ -168,6 +168,7 @@ bool sound::rig_apply ( desk_rig& rig, mixer& into, const desk& wanted, int32_t 
 			next.name = from.name;
 			next.kind = from.kind;
 			next.off = from.off;
+			next.file = from.file;
 			next.key = key >= 0 ? made [ key ].id : RIG_NONE;
 
 			for ( int32_t p = 0; p < CATALOG_VALUES_MOST; p++ )
@@ -336,7 +337,7 @@ bool sound::rig_effects ( desk_rig& rig, rig_bus& now, const rig_bus& wanted, co
 	for ( const rig_effect& one : wanted.effects ) {
 
 		int32_t old = rig_find_effect ( now, one.name.get ( ) );
-		bool kept = old >= 0 && now.effects [ old ].kind == one.kind;
+		bool kept = old >= 0 && now.effects [ old ].kind == one.kind && now.effects [ old ].file == one.file;
 		rig_effect made = kept ? now.effects [ old ] : one;
 
 		if ( !kept ) {
@@ -433,6 +434,11 @@ sound::effect_unit* sound::rig_unit ( const desk_rig& rig, const rig_effect& wan
 		return nullptr;
 
 	}
+
+	const clip* recorded = catalog_about ( wanted.kind ).filed && rig.find_clip && !wanted.file.empty ( ) ? rig.find_clip ( rig.owner, wanted.file ) : nullptr;
+
+	if ( recorded )
+		made->place.make ( *recorded, rig.target->settings.channels, rig.target->settings.sample_rate );
 
 	for ( int32_t p = 0; p < CATALOG_VALUES_MOST; p++ )
 		unit_set ( *made, p, wanted.values [ p ], 0 );

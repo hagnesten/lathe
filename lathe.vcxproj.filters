@@ -2086,6 +2086,9 @@
     <Filter Include="src\sound\effects\compressor">
       <UniqueIdentifier>{A46BE0D6-A5B2-0A16-77C5-44AF9291E588}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\effects\convolver">
+      <UniqueIdentifier>{CBA5350B-9DAC-6A9F-D547-A88C298E7D65}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\effects\delay">
       <UniqueIdentifier>{E2D572D9-7602-957D-81DA-428C4A78C1F5}</UniqueIdentifier>
     </Filter>
@@ -2631,6 +2634,9 @@
     </Filter>
     <Filter Include="src\tests\conversion_tests">
       <UniqueIdentifier>{B9EC2465-2293-736C-B0A5-040F708C900E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\convolver_tests">
+      <UniqueIdentifier>{2640DF3E-73C2-28CE-031F-71DF60982934}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\cooking_tests">
       <UniqueIdentifier>{2ACC4C89-4030-706E-A825-564E2329B73A}</UniqueIdentifier>
@@ -5637,6 +5643,9 @@
     <ClCompile Include="src\sound\effects\compressor\compressor.cpp">
       <Filter>src\sound\effects\compressor</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\effects\convolver\convolver.cpp">
+      <Filter>src\sound\effects\convolver</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\effects\delay\delay.cpp">
       <Filter>src\sound\effects\delay</Filter>
     </ClCompile>
@@ -6083,6 +6092,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\conversion_tests\conversion_tests.cpp">
       <Filter>src\tests\conversion_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\convolver_tests\convolver_tests.cpp">
+      <Filter>src\tests\convolver_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\cooking_tests\cooking_tests.cpp">
       <Filter>src\tests\cooking_tests</Filter>
@@ -9101,6 +9113,9 @@
     <ClInclude Include="src\sound\effects\compressor\compressor.h">
       <Filter>src\sound\effects\compressor</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\effects\convolver\convolver.h">
+      <Filter>src\sound\effects\convolver</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\effects\delay\delay.h">
       <Filter>src\sound\effects\delay</Filter>
     </ClInclude>
@@ -9583,6 +9598,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\conversion_tests\conversion_tests.h">
       <Filter>src\tests\conversion_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\convolver_tests\convolver_tests.h">
+      <Filter>src\tests\convolver_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\cooking_tests\cooking_tests.h">
       <Filter>src\tests\cooking_tests</Filter>

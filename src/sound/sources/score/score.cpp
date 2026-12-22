@@ -107,7 +107,7 @@ bool sound::score_read_part ( stock::lines_scan& reader, score& out ) {
 	first.tempo = out.tempo;
 	made.beats = out.beats;
 
-	if ( !stock::scan_word ( reader, made.name ) || !score_read_file ( reader, base.path ) )
+	if ( !stock::scan_word ( reader, made.name ) || !stock::scan_file ( reader, base.path ) )
 		return false;
 
 	if ( made.name == SCORE_ANY )
@@ -162,7 +162,7 @@ bool sound::score_read_layer ( stock::lines_scan& reader, score& out ) {
 	stock::text part;
 	score_layer made;
 
-	if ( !stock::scan_word ( reader, part ) || !stock::scan_word ( reader, made.name ) || !score_read_file ( reader, made.path ) )
+	if ( !stock::scan_word ( reader, part ) || !stock::scan_word ( reader, made.name ) || !stock::scan_file ( reader, made.path ) )
 		return false;
 
 	int32_t at = score_find_part ( out, part );
@@ -263,7 +263,7 @@ bool sound::score_read_hit ( stock::lines_scan& reader, score& out ) {
 
 	score_hit made;
 
-	if ( !stock::scan_word ( reader, made.name ) || !score_read_file ( reader, made.path ) )
+	if ( !stock::scan_word ( reader, made.name ) || !stock::scan_file ( reader, made.path ) )
 		return false;
 
 	while ( stock::scan_more ( reader ) ) {
@@ -292,20 +292,6 @@ bool sound::score_read_hit ( stock::lines_scan& reader, score& out ) {
 	}
 
 	out.hits.push ( stock::move ( made ) );
-
-	return true;
-
-}
-
-bool sound::score_read_file ( stock::lines_scan& reader, stock::text& out ) {
-
-	const stock::lines_token* path = stock::lines_token_at ( *reader.document, reader.line, reader.token );
-
-	if ( !path || path->kind != stock::lines_kind::TEXT || path->text_size == 0 )
-		return stock::scan_fail ( reader, "a file in quotes is expected here" );
-
-	out = stock::text ( stock::lines_letters ( *reader.document, path ), path->text_size );
-	reader.token++;
 
 	return true;
 

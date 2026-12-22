@@ -21,6 +21,8 @@ namespace stock {
 
 	bool scan_word ( lines_scan& reader, text& out );
 
+	bool scan_file ( lines_scan& reader, text& out );
+
 	bool scan_is ( const lines_scan& reader, const char* word );
 
 	bool scan_number ( lines_scan& reader, float least, float most, const char* what, float& out );

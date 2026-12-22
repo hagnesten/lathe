@@ -31,6 +31,20 @@ bool stock::scan_word ( lines_scan& reader, text& out ) {
 
 }
 
+bool stock::scan_file ( lines_scan& reader, text& out ) {
+
+	const lines_token* token = lines_token_at ( *reader.document, reader.line, reader.token );
+
+	if ( !token || token->kind != lines_kind::TEXT || token->text_size == 0 )
+		return scan_fail ( reader, "a file in quotes is expected here" );
+
+	out = text ( lines_letters ( *reader.document, token ), token->text_size );
+	reader.token++;
+
+	return true;
+
+}
+
 bool stock::scan_is ( const lines_scan& reader, const char* word ) {
 
 	return lines_word_is ( *reader.document, reader.line, reader.token, word );

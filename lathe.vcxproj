@@ -602,6 +602,7 @@
     <ClCompile Include="src\sound\effects\catalog\catalog.cpp" />
     <ClCompile Include="src\sound\effects\chorus\chorus.cpp" />
     <ClCompile Include="src\sound\effects\compressor\compressor.cpp" />
+    <ClCompile Include="src\sound\effects\convolver\convolver.cpp" />
     <ClCompile Include="src\sound\effects\delay\delay.cpp" />
     <ClCompile Include="src\sound\effects\distortion\distortion.cpp" />
     <ClCompile Include="src\sound\effects\limiter\limiter.cpp" />
@@ -751,6 +752,7 @@
     <ClCompile Include="src\tests\containers_tests\containers_tests.cpp" />
     <ClCompile Include="src\tests\content_tests\content_tests.cpp" />
     <ClCompile Include="src\tests\conversion_tests\conversion_tests.cpp" />
+    <ClCompile Include="src\tests\convolver_tests\convolver_tests.cpp" />
     <ClCompile Include="src\tests\cooking_tests\cooking_tests.cpp" />
     <ClCompile Include="src\tests\crowd_tests\crowd_tests.cpp" />
     <ClCompile Include="src\tests\curve_tests\curve_tests.cpp" />
@@ -1758,6 +1760,7 @@
     <ClInclude Include="src\sound\effects\catalog\catalog.h" />
     <ClInclude Include="src\sound\effects\chorus\chorus.h" />
     <ClInclude Include="src\sound\effects\compressor\compressor.h" />
+    <ClInclude Include="src\sound\effects\convolver\convolver.h" />
     <ClInclude Include="src\sound\effects\delay\delay.h" />
     <ClInclude Include="src\sound\effects\distortion\distortion.h" />
     <ClInclude Include="src\sound\effects\limiter\limiter.h" />
@@ -1919,6 +1922,7 @@
     <ClInclude Include="src\tests\containers_tests\containers_tests.h" />
     <ClInclude Include="src\tests\content_tests\content_tests.h" />
     <ClInclude Include="src\tests\conversion_tests\conversion_tests.h" />
+    <ClInclude Include="src\tests\convolver_tests\convolver_tests.h" />
     <ClInclude Include="src\tests\cooking_tests\cooking_tests.h" />
     <ClInclude Include="src\tests\crowd_tests\crowd_tests.h" />
     <ClInclude Include="src\tests\curve_tests\curve_tests.h" />

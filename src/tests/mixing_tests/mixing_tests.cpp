@@ -404,6 +404,22 @@ void tests::mixer_view_edits_effects_and_moods ( check& report ) {
 	report.expect ( mixing_file ( made ).find ( "mood cave gain" ) < 0 && made.made.mixing.laid.buses [ 1 ].decibels == 0.0f, "a level can be left out of it again" );
 	mixing_click ( made, shell_node ( made.made, gui::node_kind::BUTTON, "Remove mood" ) );
 	report.expect ( mixing_file ( made ).find ( "mood" ) < 0 && made.made.mixing.mood.empty ( ), "and the mood removed" );
+	workshop::shell_act ( made.made, "mixer_effect_add bus=echo kind=convolution" );
+	mixing_show ( made, 1920.0f, 1080.0f );
+	mixing_click ( made, shell_node ( made.made, gui::node_kind::BUTTON, "Browse..." ) );
+	report.expect ( made.made.mixing.browse == "mixer_effect_set bus=echo effect=convolution file=", "a convolution's recording has a Browse button for the system's file dialog" );
+
+	const gui::node* browse = shell_node ( made.made, gui::node_kind::BUTTON, "Browse..." );
+	const gui::node* recording = nullptr;
+
+	for ( const gui::node& one : made.made.ui.nodes )
+		if ( one.kind == gui::node_kind::FIELD && one.hint == "sounds/hall.wav" )
+			recording = &one;
+
+	report.expect ( recording && browse && recording->x == browse->x && browse->height == recording->height && browse->y > recording->y, "the button stands under the field, in line with it and as high" );
+	mixing_click ( made, recording );
+	mixing_type ( made, "sounds/hall.wav" );
+	report.expect ( mixing_file ( made ).find ( "effect echo convolution file \"sounds/hall.wav\"\n" ) > 0, "or is typed" );
 	mixing_bench_close ( made );
 
 }

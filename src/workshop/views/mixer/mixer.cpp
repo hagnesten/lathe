@@ -3,6 +3,7 @@
 #include "workshop/views/space/space.h"
 #include "workshop/naming/naming.h"
 #include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/button/button.h"
 #include "gui/widgets/check/check.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
@@ -515,6 +516,31 @@ void workshop::views_mixer_effect ( shell& made, int32_t bus, int32_t effect, st
 			wanted = stock::writer ( ).add ( target ).add ( " key=" ).add ( picked == 0 ? stock::text ( "none" ) : choices [ picked ] ).take ( );
 
 		views_mixer_fill ( ui, key );
+		gui::end ( ui );
+
+	}
+
+	if ( about.filed ) {
+
+		views_mixer_named ( made, "Recording" );
+
+		int32_t file = ui.nodes.count ( );
+
+		if ( gui::field_kept ( gui::text_field ( ui, "effect file", one.file.get ( ), typed ) ) && !( typed == one.file ) )
+			wanted = stock::writer ( ).add ( target ).add ( " file=" ).add ( actions_quoted ( typed ) ).take ( );
+
+		gui::field_hint ( ui, file, "sounds/hall.wav" );
+		gui::tip ( ui, file, "A recorded clap or sweep of the place, from the game's folder; the bus sounds as if it played there" );
+		views_mixer_fill ( ui, file );
+		gui::end ( ui );
+		views_mixer_named ( made, "" );
+
+		int32_t pick = ui.nodes.count ( );
+
+		if ( gui::button ( ui, "Browse..." ) )
+			sheet.browse = stock::writer ( ).add ( target ).add ( " file=" ).take ( );
+
+		gui::tip ( ui, pick, "Pick it with the system's file dialog" );
 		gui::end ( ui );
 
 	}

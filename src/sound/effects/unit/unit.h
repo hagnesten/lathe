@@ -10,6 +10,7 @@
 #include "sound/effects/chorus/chorus.h"
 #include "sound/effects/distortion/distortion.h"
 #include "sound/effects/shifter/shifter.h"
+#include "sound/effects/convolver/convolver.h"
 
 #define UNIT_ENABLED CATALOG_VALUES_MOST
 #define UNIT_CHUNK 64
@@ -38,6 +39,7 @@ namespace sound {
 		chorus crowd;
 		distortion grit;
 		shifter pitch;
+		convolver place;
 		stock::atomic < uint32_t > reduction_shown;
 
 		effect_unit ( ) = default;
