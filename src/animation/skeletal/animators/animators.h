@@ -90,7 +90,11 @@ namespace animation {
 
 	float animators_value ( const animator_input& input, const machine& made, int32_t parameter );
 
+	bool animators_value_own ( const animator_input& input, uint32_t key );
+
 	void animators_value_set ( animator_input& input, uint32_t key, float value );
+
+	void animators_value_clear ( animator_input& input, uint32_t key );
 
 	void animators_reset ( const machine& made, animator_run& run );
 

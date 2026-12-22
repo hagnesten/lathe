@@ -2887,6 +2887,9 @@
     <Filter Include="src\workshop\views\palette">
       <UniqueIdentifier>{568C4817-A899-65CF-D55D-20A9A20BC42F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\parameters">
+      <UniqueIdentifier>{087FE79F-D34D-E2A4-6BA6-8F9F764E3F27}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\picker">
       <UniqueIdentifier>{AB6C8407-BF41-34C9-E088-44D92EEC0C75}</UniqueIdentifier>
     </Filter>
@@ -5516,6 +5519,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\palette\palette.cpp">
       <Filter>src\workshop\views\palette</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\parameters\parameters.cpp">
+      <Filter>src\workshop\views\parameters</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\picker\picker.cpp">
       <Filter>src\workshop\views\picker</Filter>
@@ -8218,6 +8224,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\palette\palette.h">
       <Filter>src\workshop\views\palette</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\parameters\parameters.h">
+      <Filter>src\workshop\views\parameters</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\picker\picker.h">
       <Filter>src\workshop\views\picker</Filter>

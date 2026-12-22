@@ -17,6 +17,9 @@
 #define MACHINES_KEY_START 2166136261u
 #define MACHINES_KEY_STEP 16777619u
 #define MACHINES_FILE_MOST 4194304
+#define MACHINES_ROW 4
+#define MACHINES_ACROSS 200.0f
+#define MACHINES_DOWN 80.0f
 
 namespace animation {
 
@@ -132,6 +135,8 @@ namespace animation {
 	bool machines_read ( const char* letters, int32_t size, machine& out, stock::text& why );
 
 	bool machines_read_layer ( const stock::json_document& json, int32_t node, machine& into, machine_layer& out, stock::text& why );
+
+	void machines_place ( machine_state& state, int32_t index );
 
 	bool machines_read_state ( const stock::json_document& json, int32_t node, const machine& into, machine_state& out, stock::text& why );
 

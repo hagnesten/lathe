@@ -111,6 +111,30 @@ void animation::animators_value_set ( animator_input& input, uint32_t key, float
 
 }
 
+bool animation::animators_value_own ( const animator_input& input, uint32_t key ) {
+
+	for ( uint32_t one : input.keys )
+		if ( one == key )
+			return true;
+
+	return false;
+
+}
+
+void animation::animators_value_clear ( animator_input& input, uint32_t key ) {
+
+	for ( int32_t i = 0; i < ANIMATORS_KEYS; i++ ) {
+
+		if ( input.keys [ i ] != key )
+			continue;
+
+		input.keys [ i ] = 0;
+		input.values [ i ] = 0.0f;
+
+	}
+
+}
+
 void animation::animators_reset ( const machine& made, animator_run& run ) {
 
 	run.stamp = made.stamp;

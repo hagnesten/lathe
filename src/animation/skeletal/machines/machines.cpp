@@ -178,6 +178,8 @@ bool animation::machines_read_layer ( const stock::json_document& json, int32_t 
 
 		}
 
+		machines_place ( state, s );
+
 		if ( !machines_read_state ( json, stock::json_item ( json, states, s ), into, state, why ) )
 			return false;
 
@@ -218,6 +220,13 @@ bool animation::machines_read_layer ( const stock::json_document& json, int32_t 
 
 }
 
+void animation::machines_place ( machine_state& state, int32_t index ) {
+
+	state.place [ 0 ] = static_cast < float > ( index % MACHINES_ROW ) * MACHINES_ACROSS;
+	state.place [ 1 ] = static_cast < float > ( index / MACHINES_ROW ) * MACHINES_DOWN;
+
+}
+
 bool animation::machines_read_state ( const stock::json_document& json, int32_t node, const machine& into, machine_state& out, stock::text& why ) {
 
 	const char* name = stock::json_text_of ( json, stock::json_member ( json, node, "name" ) );
@@ -234,8 +243,8 @@ bool animation::machines_read_state ( const stock::json_document& json, int32_t 
 	out.x = across ? machines_parameter_find ( into, across ) : MACHINES_NONE;
 	out.y = ahead ? machines_parameter_find ( into, ahead ) : MACHINES_NONE;
 	out.speed_parameter = rate ? machines_parameter_find ( into, rate ) : MACHINES_NONE;
-	out.place [ 0 ] = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, place, 0 ), 0.0 ) );
-	out.place [ 1 ] = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, place, 1 ), 0.0 ) );
+	out.place [ 0 ] = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, place, 0 ), static_cast < double > ( out.place [ 0 ] ) ) );
+	out.place [ 1 ] = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, place, 1 ), static_cast < double > ( out.place [ 1 ] ) ) );
 
 	if ( out.name.empty ( ) ) {
 

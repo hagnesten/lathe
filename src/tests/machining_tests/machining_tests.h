@@ -30,6 +30,8 @@ namespace tests {
 
 	void state_machine_view_follows_the_playing_character ( check& report );
 
+	void inspector_lists_machine_parameters_by_name ( check& report );
+
 	void hand_edited_machines_are_read_again ( check& report );
 
 	void machining_tests ( suite& into );

@@ -2,6 +2,7 @@
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/picker/picker.h"
 #include "workshop/views/gradient/gradient.h"
+#include "workshop/views/parameters/parameters.h"
 #include "workshop/ramping/ramping.h"
 #include "world/lines/lines.h"
 #include "world/store/store.h"
@@ -162,6 +163,15 @@ void workshop::views_inspector ( shell& made ) {
 		for ( int32_t f = 0; cell && f < record.fields.count ( ); f++ ) {
 
 			const world::field_record& field = record.fields [ f ];
+
+			if ( type == in.types.animator_3d && ( field.name == "keys" || field.name == "values" ) ) {
+
+				if ( field.name == "keys" )
+					views_parameters ( made, in, one, pending );
+
+				continue;
+
+			}
 
 			int32_t row = gui::row ( ui, field.name.get ( ), made.look.space );
 

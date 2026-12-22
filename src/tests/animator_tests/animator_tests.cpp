@@ -447,6 +447,14 @@ void tests::state_machines_read_write_and_refuse ( check& report ) {
 	animation::machines_write ( made, written );
 	report.expect ( animation::machines_read ( written.get ( ), written.size ( ), again, why ) && again.layers [ 0 ].transitions.count ( ) == 5 && again.layers [ 0 ].states [ 2 ].loop == false && again.events [ 1 ].time == 0.5f && again.root == "Hips", "written out and read again it is the same machine" );
 
+	bool apart = true;
+
+	for ( int32_t a = 0; a < 4; a++ )
+		for ( int32_t b = a + 1; b < 4; b++ )
+			apart = apart && ( made.layers [ 0 ].states [ a ].place [ 0 ] != made.layers [ 0 ].states [ b ].place [ 0 ] || made.layers [ 0 ].states [ a ].place [ 1 ] != made.layers [ 0 ].states [ b ].place [ 1 ] );
+
+	report.expect ( apart, "states written without a place in the graph are laid out side by side" );
+
 	const char* broken [ 5 ] = {
 		"{ \"parameters\": [ { \"name\": \"a\" }, { \"name\": \"a\" } ], \"layers\": [ ] }",
 		"{ \"layers\": [ { \"name\": \"Base\", \"states\": [ { \"name\": \"Idle\", \"clip\": \"Idle\" } ], \"transitions\": [ { \"from\": \"Idle\", \"to\": \"Gone\" } ] } ] }",

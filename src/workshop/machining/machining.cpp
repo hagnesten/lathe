@@ -29,8 +29,8 @@ void workshop::machining_register ( action_registry& registry ) {
 				layer,
 				{ .name = "name", .tip = "The new state's name", .required = true },
 				{ .name = "clip", .tip = "The clip it plays; its name when left out" },
-				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across the graph its box sits", .fallback = "0" },
-				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where down the graph its box sits", .fallback = "0" }
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across the graph its box sits; the next free spot in rows of four when left out" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where down the graph its box sits; the next free spot in rows of four when left out" }
 			}
 		},
 		{
@@ -568,8 +568,9 @@ bool workshop::machining_state_add ( action_context& at, const action_values& gi
 	state.name = stock::text ( name );
 	point.clip = stock::text ( clip [ 0 ] ? clip : name );
 	state.points.push ( point );
-	state.place [ 0 ] = static_cast < float > ( rigging_number ( given, "x", 0.0 ) );
-	state.place [ 1 ] = static_cast < float > ( rigging_number ( given, "y", 0.0 ) );
+	animation::machines_place ( state, layer.states.count ( ) );
+	state.place [ 0 ] = static_cast < float > ( rigging_number ( given, "x", static_cast < double > ( state.place [ 0 ] ) ) );
+	state.place [ 1 ] = static_cast < float > ( rigging_number ( given, "y", static_cast < double > ( state.place [ 1 ] ) ) );
 	layer.states.push ( stock::move ( state ) );
 	out.value = stock::text ( name );
 	out.message = stock::text ( stock::writer ( ).add ( "added state " ).add ( name ).add ( " to layer " ).add ( layer.name ).get ( ) );

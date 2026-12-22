@@ -10,7 +10,7 @@
 #define SPREAD_LEFT 52.0f
 #define SPREAD_RIGHT 24.0f
 #define SPREAD_TOP 32.0f
-#define SPREAD_BOTTOM 32.0f
+#define SPREAD_BOTTOM 40.0f
 #define SPREAD_LEAST 8.0f
 #define SPREAD_ROOM 0.15f
 #define SPREAD_LABEL_GAP 56.0f
@@ -24,6 +24,7 @@
 #define SPREAD_FIELD_Y 2
 #define SPREAD_FIELD_SPEED 3
 #define SPREAD_LABELS 100
+#define SPREAD_SIDES 6
 
 namespace workshop {
 
@@ -36,6 +37,16 @@ namespace workshop {
 		float low [ 2 ] = { 0.0f, 0.0f };
 		float high [ 2 ] = { 1.0f, 1.0f };
 		bool flat = true;
+
+	};
+
+	struct spread_label {
+
+		stock::text words;
+		float x = 0.0f;
+		float y = 0.0f;
+		float width = 0.0f;
+		float height = 0.0f;
 
 	};
 
@@ -78,6 +89,14 @@ namespace workshop {
 	void views_spread_grid ( const shell& made, graphics::canvas& paint, const spread_box& box );
 
 	void views_spread_shares ( const shell& made, graphics::canvas& paint, const spread_box& box, const animation::machine_state& state );
+
+	float views_spread_width ( const shell& made, const char* words );
+
+	bool views_spread_free ( const stock::list < spread_label >& taken, const spread_label& one );
+
+	bool views_spread_alone ( const spread_box& box, const animation::machine_state& state, const spread_label& one, int32_t point );
+
+	void views_spread_labels ( const shell& made, const spread_box& box, const animation::machine_state& state, const float* weights, int32_t picked, const spread_label& view, stock::list < spread_label >& out );
 
 	void views_spread_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 

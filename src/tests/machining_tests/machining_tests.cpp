@@ -433,6 +433,28 @@ void tests::spread_view_moves_clips_and_tries_values ( check& report ) {
 
 	}
 
+	animation::machine_state crowded = kept->layers [ 0 ].states [ 1 ];
+	stock::list < workshop::spread_label > labels;
+	float shares [ MACHINES_POINTS_MOST ] = { 0.0f, 1.0f };
+	bool apart = true;
+
+	crowded.points.push ( crowded.points [ 1 ] );
+	crowded.points [ 1 ].x = 1.4f;
+	workshop::views_spread_labels ( shell, workshop::views_spread_box ( shell, crowded, 0.0f, 0.0f, 160.0f, 280.0f ), crowded, shares, 1, { "share", 0.0f, 0.0f, 160.0f, 280.0f }, labels );
+
+	for ( int32_t a = 0; a < labels.count ( ); a++ )
+		for ( int32_t b = a + 1; b < labels.count ( ); b++ )
+			apart = apart && ( labels [ a ].x + labels [ a ].width <= labels [ b ].x || labels [ b ].x + labels [ b ].width <= labels [ a ].x || labels [ a ].y + labels [ a ].height <= labels [ b ].y || labels [ b ].y + labels [ b ].height <= labels [ a ].y );
+
+	report.expect ( !labels.empty ( ) && labels.count ( ) < 3 && apart, "a view too narrow for every clip's name leaves some to the list beside it, and none covers another" );
+
+	for ( const workshop::spread_label& one : labels )
+		report.expect ( one.x >= SPREAD_LEFT && one.x + one.width <= 160.0f, "every name fits between the numbers and the edge of the view" );
+
+	labels.clear ( );
+	workshop::views_spread_labels ( shell, workshop::views_spread_box ( shell, crowded, 0.0f, 0.0f, 900.0f, 280.0f ), crowded, shares, 1, { "share", 0.0f, 0.0f, 900.0f, 280.0f }, labels );
+	report.expect ( labels.count ( ) == 3 && labels [ 0 ].words == "Run 100%", "a wide one names all three, the picked clip first" );
+
 	gui::node view = *found;
 	workshop::spread_box box = workshop::views_spread_box ( shell, kept->layers [ 0 ].states [ 1 ], view.x, view.y, view.width, view.height );
 	int32_t steps = made.bench.doc.at;
@@ -542,6 +564,60 @@ void tests::state_machine_view_follows_the_playing_character ( check& report ) {
 
 }
 
+void tests::inspector_lists_machine_parameters_by_name ( check& report ) {
+
+	figures_bench made;
+	workshop::shell shell;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	if ( !figures_bench_open ( report, made ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	figures_act ( made, stock::writer ( ).add ( "character_create id=@" ).natural ( made.hero ).get ( ) );
+	figures_act ( made, stock::writer ( ).add ( "machine_create path=hero.machine id=@" ).natural ( made.hero ).get ( ) );
+	figures_act ( made, "machine_parameter_add path=hero.machine name=pace value=1.5" );
+	figures_act ( made, "machine_parameter_add path=hero.machine name=jump kind=trigger" );
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( shell, &made.bench.doc, made.registry, made.at, &font, true );
+	shell.selected = made.hero;
+	shell.chosen.push ( made.hero );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+
+	const gui::node* pace = shell_node ( shell, gui::node_kind::TEXT, "pace" );
+	const gui::node* jump = shell_node ( shell, gui::node_kind::TEXT, "jump" );
+
+	report.expect ( pace && jump && jump->y >= pace->y + pace->height, "each parameter of the character's machine has a row of its own under its name" );
+	report.expect ( shell_node ( shell, gui::node_kind::TEXT, "Keys" ) == nullptr && shell_node ( shell, gui::node_kind::TEXT, "Values" ) == nullptr, "in place of the rows of keys and values the component keeps them in" );
+	report.expect ( shell_node ( shell, gui::node_kind::FIELD, "1.5" ) != nullptr, "and shows what it starts at in the machine" );
+
+	int32_t steps = made.bench.doc.steps.count ( );
+	stock::writer own;
+	play::character_work read;
+
+	own.add ( "character_value_set id=@" ).natural ( made.hero ).add ( " name=pace" );
+	workshop::shell_act ( shell, stock::writer ( ).add ( own.get ( ) ).add ( " value=2.25" ).get ( ) );
+	report.expect ( play::characters_work_read ( made.bench.game, world::scenes_find ( made.bench.game, made.hero ), read ) && animation::animators_value ( read.input, *read.made, 0 ) == 2.25f && read.made->parameters [ 0 ].value == 1.5f, "character_value_set starts pace at 2.25 for this character and leaves the machine's 1.5" );
+	report.expect ( made.bench.doc.steps.count ( ) == steps + 1, "as one step" );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	report.expect ( shell_node ( shell, gui::node_kind::FIELD, "2.25" ) != nullptr, "the row shows the character's own value" );
+	workshop::shell_act ( shell, own.get ( ) );
+	report.expect ( play::characters_work_read ( made.bench.game, world::scenes_find ( made.bench.game, made.hero ), read ) && animation::animators_value ( read.input, *read.made, 0 ) == 1.5f && !animation::animators_value_own ( read.input, read.made->parameters [ 0 ].key ), "and without a value it starts at the machine's again" );
+	workshop::journal_undo ( made.bench.doc );
+	report.expect ( play::characters_work_read ( made.bench.game, world::scenes_find ( made.bench.game, made.hero ), read ) && animation::animators_value ( read.input, *read.made, 0 ) == 2.25f, "undo gives the character its own value back" );
+	workshop::shell_act ( shell, stock::writer ( ).add ( "character_value_set id=@" ).natural ( made.hero ).add ( " name=speed value=1" ).get ( ) );
+	report.expect ( shell.status == "the machine has no parameter named speed", shell.status.get ( ) );
+	figures_bench_close ( made );
+
+}
+
 void tests::hand_edited_machines_are_read_again ( check& report ) {
 
 	figures_bench made;
@@ -587,6 +663,7 @@ void tests::machining_tests ( suite& into ) {
 	into.add ( "animation_view_shows_3d_clips_and_scrubs", animation_view_shows_3d_clips_and_scrubs );
 	into.add ( "spread_view_moves_clips_and_tries_values", spread_view_moves_clips_and_tries_values );
 	into.add ( "state_machine_view_follows_the_playing_character", state_machine_view_follows_the_playing_character );
+	into.add ( "inspector_lists_machine_parameters_by_name", inspector_lists_machine_parameters_by_name );
 	into.add ( "hand_edited_machines_are_read_again", hand_edited_machines_are_read_again );
 
 }

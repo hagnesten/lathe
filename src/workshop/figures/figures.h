@@ -11,9 +11,6 @@
 #include "animation/skeletal/shelf/shelf.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 
-#define FIGURES_ROW 4
-#define FIGURES_ACROSS 200.0f
-#define FIGURES_DOWN 80.0f
 #define FIGURES_FLESH 0.1f
 
 namespace workshop {
@@ -23,6 +20,8 @@ namespace workshop {
 	const animation::shelf_model* figures_model ( const world::world& in, world::entity one, action_result& out );
 
 	bool figures_character_create ( action_context& at, const action_values& given, action_result& out );
+
+	bool figures_value_set ( action_context& at, const action_values& given, action_result& out );
 
 	bool figures_ragdoll_create ( action_context& at, const action_values& given, action_result& out );
 

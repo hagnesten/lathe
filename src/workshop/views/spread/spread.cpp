@@ -460,6 +460,112 @@ void workshop::views_spread_shares ( const shell& made, graphics::canvas& paint,
 
 }
 
+float workshop::views_spread_width ( const shell& made, const char* words ) {
+
+	if ( !made.font )
+		return 0.0f;
+
+	fonts::text_layout laid;
+	fonts::text_style style;
+
+	style.size = made.look.text;
+	fonts::layout_text ( *made.font, words, stock::length ( words ), style, laid );
+
+	return laid.width;
+
+}
+
+bool workshop::views_spread_free ( const stock::list < spread_label >& taken, const spread_label& one ) {
+
+	for ( const spread_label& other : taken )
+		if ( one.x < other.x + other.width && other.x < one.x + one.width && one.y < other.y + other.height && other.y < one.y + one.height )
+			return false;
+
+	return true;
+
+}
+
+bool workshop::views_spread_alone ( const spread_box& box, const animation::machine_state& state, const spread_label& one, int32_t point ) {
+
+	for ( int32_t i = 0; i < state.points.count ( ); i++ ) {
+
+		float x = 0.0f;
+		float y = 0.0f;
+
+		views_spread_dot ( box, state.points [ i ], x, y );
+
+		if ( i != point && x >= one.x && x <= one.x + one.width && stock::abs ( y - one.y - one.height * 0.5f ) < one.height * 2.0f )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+void workshop::views_spread_labels ( const shell& made, const spread_box& box, const animation::machine_state& state, const float* weights, int32_t picked, const spread_label& view, stock::list < spread_label >& out ) {
+
+	stock::list < spread_label > taken;
+	int32_t count = state.points.count ( );
+
+	taken.push ( { view.words, view.x + made.look.space, view.y + made.look.space_small, views_spread_width ( made, view.words.get ( ) ), made.look.text } );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		spread_label dot;
+		float radius = SPREAD_DOT + weights [ i ] * SPREAD_DOT_GROW;
+
+		views_spread_dot ( box, state.points [ i ], dot.x, dot.y );
+		dot.x -= radius;
+		dot.y -= radius;
+		dot.width = radius * 2.0f;
+		dot.height = radius * 2.0f;
+		taken.push ( dot );
+
+	}
+
+	for ( int32_t turn = 0; turn < 3; turn++ ) {
+
+		for ( int32_t i = 0; i < count; i++ ) {
+
+			if ( turn != ( i == picked ? 0 : weights [ i ] > 0.0f ? 1 : 2 ) )
+				continue;
+
+			spread_label one;
+			float cx = 0.0f;
+			float cy = 0.0f;
+			float radius = SPREAD_DOT + weights [ i ] * SPREAD_DOT_GROW;
+			float away = radius + made.look.space_small;
+
+			views_spread_dot ( box, state.points [ i ], cx, cy );
+			one.words = views_spread_words ( state.points [ i ], weights [ i ] );
+			one.width = views_spread_width ( made, one.words.get ( ) );
+			one.height = made.look.text;
+
+			for ( int32_t side = 0; side < SPREAD_SIDES; side++ ) {
+
+				float least = box.x;
+				float most = view.x + view.width - made.look.space_small - one.width;
+
+				one.x = stock::round ( side >= 4 ? stock::max ( stock::min ( cx - one.width * 0.5f, most ), least ) : side % 2 == 0 ? cx + away : cx - away - one.width );
+				one.y = stock::round ( side == 2 || side == 3 || side == 5 ? cy + radius : cy - radius - one.height );
+
+				if ( one.x < least || one.x > most || !views_spread_free ( taken, one ) || !views_spread_alone ( box, state, one, i ) )
+					continue;
+
+				taken.push ( one );
+				out.push ( one );
+
+				break;
+
+			}
+
+		}
+
+	}
+
+}
+
 void workshop::views_spread_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
 
 	shell& made = *static_cast < shell* > ( given );
@@ -485,6 +591,7 @@ void workshop::views_spread_draw ( void* given, graphics::canvas& paint, float x
 	spread_box box = views_spread_box ( made, *kept, x, y, width, height );
 	animation::machine_state state = *kept;
 	int32_t picked = views_spread_moved ( made, box, state );
+	stock::text title = box.flat ? stock::text ( "share" ) : shown->parameters [ kept->y ].name;
 	float weights [ MACHINES_POINTS_MOST ] = { };
 	float probe [ 2 ] = { };
 	float px = 0.0f;
@@ -496,7 +603,7 @@ void workshop::views_spread_draw ( void* given, graphics::canvas& paint, float x
 	graphics::canvas_clip_push ( paint, x, y, width, height );
 	views_spread_grid ( made, paint, box );
 	views_scene_words ( made, paint, shown->parameters [ kept->x ].name.get ( ), box.x, box.y + box.height + made.look.space_small + made.look.text, text );
-	views_scene_words ( made, paint, box.flat ? "share" : shown->parameters [ kept->y ].name.get ( ), x + made.look.space, y + made.look.space_small, text );
+	views_scene_words ( made, paint, title.get ( ), x + made.look.space, y + made.look.space_small, text );
 
 	if ( box.flat ) {
 
@@ -537,9 +644,15 @@ void workshop::views_spread_draw ( void* given, graphics::canvas& paint, float x
 			graphics::canvas_circle ( paint, cx, cy, radius + 2.0f, text );
 
 		graphics::canvas_circle ( paint, cx, cy, radius, weights [ i ] > 0.0f ? accent : dim );
-		views_scene_words ( made, paint, views_spread_words ( state.points [ i ], weights [ i ] ).get ( ), stock::round ( cx + radius + made.look.space_small ), stock::round ( cy - radius - made.look.text ), text );
 
 	}
+
+	stock::list < spread_label > labels;
+
+	views_spread_labels ( made, box, state, weights, picked, { title, x, y, width, height }, labels );
+
+	for ( const spread_label& one : labels )
+		views_scene_words ( made, paint, one.words.get ( ), one.x, one.y, text );
 
 	if ( !box.flat ) {
 

@@ -845,6 +845,7 @@
     <ClCompile Include="src\workshop\views\new_scene\new_scene.cpp" />
     <ClCompile Include="src\workshop\views\output\output.cpp" />
     <ClCompile Include="src\workshop\views\palette\palette.cpp" />
+    <ClCompile Include="src\workshop\views\parameters\parameters.cpp" />
     <ClCompile Include="src\workshop\views\picker\picker.cpp" />
     <ClCompile Include="src\workshop\views\presets\presets.cpp" />
     <ClCompile Include="src\workshop\views\profiler\profiler.cpp" />
@@ -1747,6 +1748,7 @@
     <ClInclude Include="src\workshop\views\new_scene\new_scene.h" />
     <ClInclude Include="src\workshop\views\output\output.h" />
     <ClInclude Include="src\workshop\views\palette\palette.h" />
+    <ClInclude Include="src\workshop\views\parameters\parameters.h" />
     <ClInclude Include="src\workshop\views\picker\picker.h" />
     <ClInclude Include="src\workshop\views\presets\presets.h" />
     <ClInclude Include="src\workshop\views\profiler\profiler.h" />

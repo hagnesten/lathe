@@ -37,6 +37,19 @@ void workshop::figures_register ( action_registry& registry ) {
 			}
 		},
 		{
+			.name = "character_value_set",
+			.title = "Set starting value",
+			.description = "Sets what a parameter of a character's state machine starts at for this character alone, or without a value starts it at the machine's own again. It is one step.",
+			.keywords = "character state machine parameter start value override",
+			.needs = editing,
+			.run = figures_value_set,
+			.arguments = {
+				character,
+				{ .name = "name", .tip = "The parameter", .required = true },
+				{ .name = "value", .kind = argument_kind::NUMBER, .tip = "What it starts at here; the machine's own value when left out" }
+			}
+		},
+		{
 			.name = "ragdoll_create",
 			.title = "Create ragdoll",
 			.description = "Plans a ragdoll from the character's skeleton, a capsule body with a jointed limit for every bone long enough, writes it as a ragdoll file and gives the character a ragdoll_3d naming it. Naming it is one step; the file stays.",
@@ -262,6 +275,72 @@ bool workshop::figures_character_create ( action_context& at, const action_value
 
 }
 
+bool workshop::figures_value_set ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	const char* name = given.get ( "name" );
+	const char* typed = given.get ( "value" );
+	bool own = typed && typed [ 0 ];
+	play::character_work read;
+
+	if ( !one.valid ( ) || !play::characters_work_read ( *at.doc->in, one, read ) || !read.made ) {
+
+		out.message = stock::text ( "no character with a state machine has that id" );
+
+		return false;
+
+	}
+
+	int32_t found = animation::machines_parameter_find ( *read.made, name );
+
+	if ( found < 0 ) {
+
+		out.message = stock::writer ( ).add ( "the machine has no parameter named " ).add ( name ).take ( );
+
+		return false;
+
+	}
+
+	const animation::machine_parameter& parameter = read.made->parameters [ found ];
+
+	if ( own )
+		animation::animators_value_set ( read.input, parameter.key, static_cast < float > ( rigging_number ( given, "value", 0.0 ) ) );
+	else
+		animation::animators_value_clear ( read.input, parameter.key );
+
+	if ( own && !animation::animators_value_own ( read.input, parameter.key ) ) {
+
+		out.message = stock::text ( "the character already keeps a value for 16 parameters, the most it can" );
+
+		return false;
+
+	}
+
+	stock::writer keys;
+	stock::writer values;
+
+	for ( int32_t i = 0; i < ANIMATORS_KEYS; i++ ) {
+
+		keys.add ( i > 0 ? " " : "" ).natural ( read.input.keys [ i ] );
+		values.add ( i > 0 ? " " : "" ).real ( read.input.values [ i ] );
+
+	}
+
+	if ( !journal_set ( *at.doc, id, "animator_3d.keys", keys.get ( ) ) || !journal_set ( *at.doc, id, "animator_3d.values", values.get ( ) ) ) {
+
+		out.message = at.doc->problem;
+
+		return false;
+
+	}
+
+	out.message = stock::writer ( ).add ( name ).add ( own ? " starts at " : " starts at the machine's own " ).real ( animation::animators_value ( read.input, *read.made, found ) ).take ( );
+
+	return true;
+
+}
+
 bool workshop::figures_ragdoll_create ( action_context& at, const action_values& given, action_result& out ) {
 
 	uint64_t id = actions_id ( given.get ( "id" ) );
@@ -363,8 +442,7 @@ bool workshop::figures_machine_create ( action_context& at, const action_values&
 		point.clip = model->clips [ c ].name;
 		state.name = model->clips [ c ].name;
 		state.points.push ( point );
-		state.place [ 0 ] = static_cast < float > ( c % FIGURES_ROW ) * FIGURES_ACROSS;
-		state.place [ 1 ] = static_cast < float > ( c / FIGURES_ROW ) * FIGURES_DOWN;
+		animation::machines_place ( state, c );
 		layer.states.push ( stock::move ( state ) );
 
 	}
