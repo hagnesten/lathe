@@ -24,6 +24,18 @@ namespace tests {
 
 	void desk_is_named_by_the_project_and_the_shipped_game ( check& report );
 
+	void desk_reads_effects_and_their_mistakes ( check& report );
+
+	void rig_runs_effects_from_the_file ( check& report );
+
+	void rig_ducks_a_bus_under_its_key ( check& report );
+
+	void rig_changes_effects_without_clicks ( check& report );
+
+	void mixer_lets_silent_effects_rest ( check& report );
+
+	float desk_roughest ( sound::mixer& mix, int32_t frames, float& last );
+
 	void desk_tests ( suite& into );
 
 }

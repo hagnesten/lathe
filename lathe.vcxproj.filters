@@ -1606,8 +1606,26 @@
     <Filter Include="src\sound\effects">
       <UniqueIdentifier>{E2036E38-0DFE-47C6-A730-7FD06252D5FD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\effects\biquad">
+      <UniqueIdentifier>{C0CB53E9-C4F5-2DEE-D76F-E108CB612649}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\effects\catalog">
+      <UniqueIdentifier>{2D9981CF-8013-8232-C1B2-67CBB779A370}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\effects\compressor">
+      <UniqueIdentifier>{A46BE0D6-A5B2-0A16-77C5-44AF9291E588}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\effects\delay">
+      <UniqueIdentifier>{E2D572D9-7602-957D-81DA-428C4A78C1F5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\effects\limiter">
       <UniqueIdentifier>{C64F043C-CACE-C7C6-1D1E-B95EF4F0A655}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\effects\reverb">
+      <UniqueIdentifier>{7B5159D4-B6D9-9BDF-D3E9-D71A9D8DBE1F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\effects\unit">
+      <UniqueIdentifier>{54FB9F74-4FE2-C756-8E13-E46F317DD1D5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats">
       <UniqueIdentifier>{EEFA6BBA-E5CE-2114-7250-3DB07F7A48F3}</UniqueIdentifier>
@@ -2028,6 +2046,9 @@
     </Filter>
     <Filter Include="src\tests\editing_tests">
       <UniqueIdentifier>{958C5DDF-24FE-C610-CF7A-4EAF19607F83}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\effects_tests">
+      <UniqueIdentifier>{87483493-216A-A265-1514-DACD2634918D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\evdev_tests">
       <UniqueIdentifier>{27BF3E7D-10EA-BB68-3FB1-C1EB2D2C6A0F}</UniqueIdentifier>
@@ -4212,8 +4233,26 @@
     <ClCompile Include="src\ship\stamping\stamping.cpp">
       <Filter>src\ship\stamping</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\effects\biquad\biquad.cpp">
+      <Filter>src\sound\effects\biquad</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\effects\catalog\catalog.cpp">
+      <Filter>src\sound\effects\catalog</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\effects\compressor\compressor.cpp">
+      <Filter>src\sound\effects\compressor</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\effects\delay\delay.cpp">
+      <Filter>src\sound\effects\delay</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\effects\limiter\limiter.cpp">
       <Filter>src\sound\effects\limiter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\effects\reverb\reverb.cpp">
+      <Filter>src\sound\effects\reverb</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\effects\unit\unit.cpp">
+      <Filter>src\sound\effects\unit</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\formats\ogg\ogg.cpp">
       <Filter>src\sound\formats\ogg</Filter>
@@ -4550,6 +4589,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp">
       <Filter>src\tests\editing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\effects_tests\effects_tests.cpp">
+      <Filter>src\tests\effects_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp">
       <Filter>src\tests\evdev_tests</Filter>
@@ -6794,8 +6836,26 @@
     <ClInclude Include="src\ship\stamping\stamping.h">
       <Filter>src\ship\stamping</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\effects\biquad\biquad.h">
+      <Filter>src\sound\effects\biquad</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\effects\catalog\catalog.h">
+      <Filter>src\sound\effects\catalog</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\effects\compressor\compressor.h">
+      <Filter>src\sound\effects\compressor</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\effects\delay\delay.h">
+      <Filter>src\sound\effects\delay</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\effects\limiter\limiter.h">
       <Filter>src\sound\effects\limiter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\effects\reverb\reverb.h">
+      <Filter>src\sound\effects\reverb</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\effects\unit\unit.h">
+      <Filter>src\sound\effects\unit</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\formats\ogg\ogg.h">
       <Filter>src\sound\formats\ogg</Filter>
@@ -7165,6 +7225,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\editing_tests\editing_tests.h">
       <Filter>src\tests\editing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\effects_tests\effects_tests.h">
+      <Filter>src\tests\effects_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h">
       <Filter>src\tests\evdev_tests</Filter>

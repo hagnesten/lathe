@@ -485,7 +485,13 @@ SOURCES = \
 	src/ship/manifest/manifest.cpp \
 	src/ship/player/player.cpp \
 	src/ship/stamping/stamping.cpp \
+	src/sound/effects/biquad/biquad.cpp \
+	src/sound/effects/catalog/catalog.cpp \
+	src/sound/effects/compressor/compressor.cpp \
+	src/sound/effects/delay/delay.cpp \
 	src/sound/effects/limiter/limiter.cpp \
+	src/sound/effects/reverb/reverb.cpp \
+	src/sound/effects/unit/unit.cpp \
 	src/sound/formats/ogg/ogg.cpp \
 	src/sound/formats/reading/reading.cpp \
 	src/sound/formats/vorbis/bits/bits.cpp \
@@ -598,6 +604,7 @@ SOURCES = \
 	src/tests/driver_tests/driver_tests.cpp \
 	src/tests/drop_tests/drop_tests.cpp \
 	src/tests/editing_tests/editing_tests.cpp \
+	src/tests/effects_tests/effects_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
 	src/tests/fbx_tests/fbx_tests.cpp \
 	src/tests/fbx_tools/fbx_tools.cpp \
@@ -1361,7 +1368,13 @@ HEADERS = \
 	src/ship/manifest/manifest.h \
 	src/ship/player/player.h \
 	src/ship/stamping/stamping.h \
+	src/sound/effects/biquad/biquad.h \
+	src/sound/effects/catalog/catalog.h \
+	src/sound/effects/compressor/compressor.h \
+	src/sound/effects/delay/delay.h \
 	src/sound/effects/limiter/limiter.h \
+	src/sound/effects/reverb/reverb.h \
+	src/sound/effects/unit/unit.h \
 	src/sound/formats/ogg/ogg.h \
 	src/sound/formats/reading/reading.h \
 	src/sound/formats/vorbis/bits/bits.h \
@@ -1485,6 +1498,7 @@ HEADERS = \
 	src/tests/driver_tests/driver_tests.h \
 	src/tests/drop_tests/drop_tests.h \
 	src/tests/editing_tests/editing_tests.h \
+	src/tests/effects_tests/effects_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
 	src/tests/fbx_tests/fbx_tests.h \
 	src/tests/fbx_tools/fbx_tools.h \

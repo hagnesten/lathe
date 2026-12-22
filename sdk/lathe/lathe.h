@@ -1126,7 +1126,9 @@ namespace lathe {
 
 		PLAY,
 		BUS_GAIN,
-		BUS_MUTE
+		BUS_MUTE,
+		EFFECT,
+		EFFECT_ENABLE
 
 	};
 
@@ -1138,6 +1140,7 @@ namespace lathe {
 		float value = 1.0f;
 		float pitch = 1.0f;
 		float seconds = 0.0f;
+		const char* setting = nullptr;
 
 	};
 
@@ -1826,6 +1829,33 @@ namespace lathe {
 			made.act = sound_act::BUS_MUTE;
 			made.bus = bus;
 			made.value = mute ? 1.0f : 0.0f;
+			ask ( made );
+
+		}
+
+		void effect ( const char* bus, const char* effect, const char* setting, float value, float seconds = 0.0f ) const {
+
+			sound_request made;
+
+			made.act = sound_act::EFFECT;
+			made.bus = bus;
+			made.name = effect;
+			made.setting = setting;
+			made.value = value;
+			made.seconds = seconds;
+			ask ( made );
+
+		}
+
+		void effect_enable ( const char* bus, const char* effect, bool enabled, float seconds = 0.0f ) const {
+
+			sound_request made;
+
+			made.act = sound_act::EFFECT_ENABLE;
+			made.bus = bus;
+			made.name = effect;
+			made.value = enabled ? 1.0f : 0.0f;
+			made.seconds = seconds;
 			ask ( made );
 
 		}

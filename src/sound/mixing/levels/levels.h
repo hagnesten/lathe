@@ -3,6 +3,8 @@
 #include "stock/essentials/integers/integers.h"
 
 #define LEVELS_SILENT_DECIBELS -1000.0f
+#define LEVELS_NEPERS_IN_DECIBEL 0.11512925464970228420
+#define LEVELS_DECIBELS_IN_NEPER 8.68588963806503655302
 
 namespace sound {
 

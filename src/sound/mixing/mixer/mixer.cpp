@@ -101,6 +101,7 @@ bool sound::mixer::start ( const mixer_settings& wanted ) {
 	order_stale = true;
 	solo_any = false;
 	clock_shown.store ( 0 );
+	blocks_shown.store ( 0 );
 	playing_shown.store ( 0 );
 	real_shown.store ( 0 );
 	refused_shown.store ( 0 );
@@ -514,9 +515,9 @@ bool sound::mixer::set_bus_send ( int32_t from, int32_t place, int32_t to, float
 
 }
 
-bool sound::mixer::set_bus_insert ( int32_t which, int32_t place, insert_run run, void* state ) {
+bool sound::mixer::set_bus_insert ( int32_t which, int32_t place, effect_unit* unit, int32_t key ) {
 
-	if ( !bus_claimed ( which ) || place < 0 || place >= MIXER_INSERTS_MOST )
+	if ( !bus_claimed ( which ) || place < 0 || place >= MIXER_INSERTS_MOST || ( key >= 0 && ( key == which || !bus_claimed ( key ) ) ) )
 		return false;
 
 	mixer_command command;
@@ -524,8 +525,26 @@ bool sound::mixer::set_bus_insert ( int32_t which, int32_t place, insert_run run
 	command.order = mixer_order::BUS_INSERT;
 	command.slot = which;
 	command.number = place;
-	command.run = run;
-	command.thing = state;
+	command.thing = unit;
+	command.at = key;
+
+	return send ( command );
+
+}
+
+bool sound::mixer::set_effect ( int32_t which, int32_t place, int32_t parameter, float value, int32_t glide_frames ) {
+
+	if ( !bus_claimed ( which ) || place < 0 || place >= MIXER_INSERTS_MOST || parameter < 0 || parameter > UNIT_ENABLED || stock::is_nan ( value ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::EFFECT_SET;
+	command.slot = which;
+	command.number = place;
+	command.at = parameter;
+	command.value = value;
+	command.frames = glide_frames;
 
 	return send ( command );
 
@@ -534,6 +553,12 @@ bool sound::mixer::set_bus_insert ( int32_t which, int32_t place, insert_run run
 int64_t sound::mixer::now ( ) const {
 
 	return clock_shown.load ( );
+
+}
+
+int64_t sound::mixer::blocks ( ) const {
+
+	return blocks_shown.load ( );
 
 }
 
@@ -662,6 +687,7 @@ void sound::mixer::mix_block ( int32_t frames ) {
 	playing_shown.store ( playing_now );
 	real_shown.store ( real_now );
 	limiter_shown.store ( stock::float_bits ( master.lowest ) );
+	blocks_shown.add ( 1 );
 
 }
 
@@ -1163,6 +1189,49 @@ void sound::mixer::render_voice ( voice& each, int32_t offset, int32_t frames ) 
 
 }
 
+void sound::mixer::run_inserts ( bus& each, int32_t frames ) {
+
+	bool heard = false;
+	bool keyed = false;
+
+	for ( const bus_insert& one : each.inserts ) {
+
+		heard = heard || ( one.unit && unit_heard ( *one.unit ) );
+		keyed = keyed || ( one.unit && one.key >= 0 );
+
+	}
+
+	if ( each.touched )
+		each.quiet = 0;
+
+	if ( heard && !keyed && !each.touched && each.quiet >= settings.sample_rate * MIXER_TAIL_SECONDS ) {
+
+		for ( const bus_insert& one : each.inserts )
+			if ( one.unit )
+				unit_advance ( *one.unit, frames );
+
+		return;
+
+	}
+
+	for ( const bus_insert& one : each.inserts )
+		if ( one.unit )
+			unit_run ( *one.unit, each.planes, one.key >= 0 ? buses [ one.key ].planes : nullptr, frames );
+
+	if ( each.touched || !heard )
+		return;
+
+	float peak = 0.0f;
+
+	for ( int32_t c = 0; c < settings.channels; c++ )
+		for ( int32_t i = 0; i < frames; i++ )
+			peak = stock::max ( peak, stock::abs ( each.planes [ c ] [ i ] ) );
+
+	each.quiet = peak > MIXER_TAIL_SILENT ? 0 : stock::min ( each.quiet + frames, settings.sample_rate * MIXER_TAIL_SECONDS );
+	each.touched = true;
+
+}
+
 void sound::mixer::mix_buses ( int32_t frames ) {
 
 	int32_t channels = settings.channels;
@@ -1172,15 +1241,7 @@ void sound::mixer::mix_buses ( int32_t frames ) {
 		int32_t id = order [ k ];
 		bus& each = buses [ id ];
 
-		for ( int32_t i = 0; i < MIXER_INSERTS_MOST; i++ ) {
-
-			if ( !each.inserts [ i ].run )
-				continue;
-
-			each.inserts [ i ].run ( each.inserts [ i ].state, each.planes, channels, frames );
-			each.touched = true;
-
-		}
+		run_inserts ( each, frames );
 
 		if ( !each.touched ) {
 
@@ -1416,8 +1477,40 @@ void sound::mixer::obey_bus ( const mixer_command& command ) {
 
 			}
 
-			each.inserts [ command.number ].run = command.run;
-			each.inserts [ command.number ].state = const_cast < void* > ( command.thing );
+			each.inserts [ command.number ].unit = static_cast < effect_unit* > ( const_cast < void* > ( command.thing ) );
+			each.inserts [ command.number ].key = -1;
+			each.quiet = 0;
+			order_stale = true;
+
+			if ( command.at >= 0 ) {
+
+				int32_t key = static_cast < int32_t > ( command.at );
+
+				if ( !command.thing || key >= settings.buses || key == id || !buses [ key ].open || reaches ( id, key ) ) {
+
+					refused_shown.add ( 1 );
+
+					break;
+
+				}
+
+				each.inserts [ command.number ].key = key;
+
+			}
+
+			break;
+
+		case mixer_order::EFFECT_SET:
+
+			if ( command.number < 0 || command.number >= MIXER_INSERTS_MOST || !each.inserts [ command.number ].unit ) {
+
+				refused_shown.add ( 1 );
+
+				break;
+
+			}
+
+			unit_set ( *each.inserts [ command.number ].unit, static_cast < int32_t > ( command.at ), command.value, command.frames );
 
 			break;
 
@@ -1451,6 +1544,10 @@ void sound::mixer::shut_bus ( int32_t id ) {
 
 		}
 
+		for ( bus_insert& one : other.inserts )
+			if ( one.key == id )
+				one.key = -1;
+
 	}
 
 	for ( int32_t slot = 0; slot < settings.voices; slot++ )
@@ -1475,7 +1572,7 @@ void sound::mixer::shut_bus ( int32_t id ) {
 
 bool sound::mixer::reaches ( int32_t from, int32_t to ) const {
 
-	int32_t stack [ MIXER_BUSES_MOST * ( MIXER_SENDS_MOST + 1 ) + 1 ];
+	int32_t stack [ MIXER_BUSES_MOST * ( MIXER_SENDS_MOST + MIXER_INSERTS_MOST + 1 ) + 1 ];
 	bool seen [ MIXER_BUSES_MOST ] = { };
 	int32_t used = 0;
 
@@ -1501,6 +1598,11 @@ bool sound::mixer::reaches ( int32_t from, int32_t to ) const {
 		for ( int32_t s = 0; s < MIXER_SENDS_MOST; s++ )
 			if ( each.sends [ s ].to >= 0 )
 				stack [ used++ ] = each.sends [ s ].to;
+
+		for ( int32_t b = 0; b < settings.buses; b++ )
+			for ( const bus_insert& one : buses [ b ].inserts )
+				if ( buses [ b ].open && one.key == at )
+					stack [ used++ ] = b;
 
 	}
 
@@ -1528,6 +1630,10 @@ void sound::mixer::sort_buses ( ) {
 			if ( each.sends [ s ].to >= 0 )
 				waiting [ each.sends [ s ].to ]++;
 
+		for ( const bus_insert& one : each.inserts )
+			if ( one.key >= 0 )
+				waiting [ b ]++;
+
 	}
 
 	for ( int32_t b = settings.buses - 1; b >= 0; b-- )
@@ -1549,6 +1655,11 @@ void sound::mixer::sort_buses ( ) {
 		for ( int32_t s = 0; s < MIXER_SENDS_MOST; s++ )
 			if ( each.sends [ s ].to >= 0 && --waiting [ each.sends [ s ].to ] == 0 )
 				ready [ ready_count++ ] = each.sends [ s ].to;
+
+		for ( int32_t b = 0; b < settings.buses; b++ )
+			for ( const bus_insert& one : buses [ b ].inserts )
+				if ( buses [ b ].open && one.key == at && --waiting [ b ] == 0 )
+					ready [ ready_count++ ] = b;
 
 	}
 

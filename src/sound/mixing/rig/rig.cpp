@@ -1,12 +1,64 @@
 #include "sound/mixing/rig/rig.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/allocator/allocator.h"
+
+sound::desk_rig::~desk_rig ( ) {
+
+	rig_forget ( *this );
+
+}
 
 void sound::rig_forget ( desk_rig& rig ) {
 
+	for ( rig_bus& each : rig.buses )
+		for ( rig_effect& one : each.effects )
+			stock::destroy ( one.unit );
+
+	for ( rig_retired& one : rig.retired )
+		stock::destroy ( one.unit );
+
 	rig.target = nullptr;
 	rig.buses.clear ( );
+	rig.retired.clear ( );
 	rig.applied = desk ( );
+
+}
+
+void sound::rig_retire ( desk_rig& rig, effect_unit* unit, bool released ) {
+
+	if ( !unit )
+		return;
+
+	rig_retired made;
+
+	made.unit = unit;
+	made.after = released && rig.target ? rig.target->blocks ( ) + 2 : RIG_NEVER;
+	rig.retired.push ( made );
+
+}
+
+int32_t sound::rig_reclaim ( desk_rig& rig ) {
+
+	int32_t freed = 0;
+
+	if ( !rig.target || rig.retired.empty ( ) )
+		return 0;
+
+	int64_t now = rig.target->blocks ( );
+
+	for ( int32_t i = rig.retired.count ( ) - 1; i >= 0; i-- ) {
+
+		if ( rig.retired [ i ].after > now )
+			continue;
+
+		stock::destroy ( rig.retired [ i ].unit );
+		rig.retired.remove ( i );
+		freed++;
+
+	}
+
+	return freed;
 
 }
 
@@ -32,6 +84,7 @@ bool sound::rig_apply ( desk_rig& rig, mixer& into, const desk& wanted, int32_t 
 		rig_forget ( rig );
 
 	rig.target = &into;
+	rig_reclaim ( rig );
 
 	if ( rig.buses.empty ( ) ) {
 
@@ -105,27 +158,38 @@ bool sound::rig_apply ( desk_rig& rig, mixer& into, const desk& wanted, int32_t 
 
 		}
 
+		for ( int32_t e = 0; e < one.effects.count ( ) && e < DESK_EFFECTS_MOST; e++ ) {
+
+			const desk_effect& from = one.effects [ e ];
+			int32_t key = from.key.empty ( ) ? -1 : desk_find ( wanted, from.key.get ( ) );
+			rig_effect next;
+
+			next.name = from.name;
+			next.kind = from.kind;
+			next.off = from.off;
+			next.key = key >= 0 ? made [ key ].id : RIG_NONE;
+
+			for ( int32_t p = 0; p < CATALOG_VALUES_MOST; p++ )
+				next.values [ p ] = from.values [ p ];
+
+			made [ b ].effects.push ( stock::move ( next ) );
+
+		}
+
 	}
 
 	for ( int32_t r = 1; r < rig.buses.count ( ); r++ )
 		shaped = shaped || desk_find ( wanted, rig.buses [ r ].name.get ( ) ) < 0;
 
+	for ( rig_bus& each : rig.buses ) {
+
+		int32_t stays = desk_find ( wanted, each.name.get ( ) );
+
+		rig_unlink ( rig, each, stays >= 0 ? made [ stays ] : each, shaped || stays < 0 );
+
+	}
+
 	if ( shaped ) {
-
-		for ( rig_bus& each : rig.buses ) {
-
-			for ( int32_t s = 0; s < DESK_SENDS_MOST; s++ ) {
-
-				if ( each.sends [ s ] == RIG_NONE )
-					continue;
-
-				into.set_bus_send ( each.id, s, -1, 0.0f, 0 );
-				each.sends [ s ] = RIG_NONE;
-				each.levels [ s ] = 0.0f;
-
-			}
-
-		}
 
 		for ( int32_t b = 1; b < made.count ( ); b++ ) {
 
@@ -144,7 +208,11 @@ bool sound::rig_apply ( desk_rig& rig, mixer& into, const desk& wanted, int32_t 
 			if ( desk_find ( wanted, rig.buses [ r ].name.get ( ) ) >= 0 )
 				continue;
 
-			into.close_bus ( rig.buses [ r ].id );
+			bool closed = into.close_bus ( rig.buses [ r ].id );
+
+			for ( rig_effect& one : rig.buses [ r ].effects )
+				rig_retire ( rig, one.unit, closed );
+
 			rig.buses.remove ( r );
 
 		}
@@ -153,9 +221,18 @@ bool sound::rig_apply ( desk_rig& rig, mixer& into, const desk& wanted, int32_t 
 
 	for ( int32_t b = 0; b < made.count ( ); b++ ) {
 
-		int32_t before = desk_find ( rig.applied, made [ b ].name.get ( ) );
+		rig_bus& each = rig.buses [ rig_find ( rig, made [ b ].name.get ( ) ) ];
+		int32_t was = desk_find ( rig.applied, made [ b ].name.get ( ) );
+		const desk_bus* before = was >= 0 ? &rig.applied.buses [ was ] : nullptr;
 
-		rig_values ( rig, rig.buses [ rig_find ( rig, made [ b ].name.get ( ) ) ], made [ b ], before >= 0 ? &rig.applied.buses [ before ] : nullptr, fade_frames );
+		rig_values ( rig, each, made [ b ], before, fade_frames );
+
+		if ( rig_effects ( rig, each, made [ b ], before, fade_frames ) )
+			continue;
+
+		why = stock::writer ( ).add ( "there is no memory for the effects of the bus " ).add ( made [ b ].name ).take ( );
+
+		return false;
 
 	}
 
@@ -207,6 +284,168 @@ void sound::rig_values ( desk_rig& rig, rig_bus& now, const rig_bus& wanted, con
 		now.levels [ s ] = wanted.levels [ s ];
 
 	}
+
+}
+
+void sound::rig_unlink ( desk_rig& rig, rig_bus& now, const rig_bus& wanted, bool all ) {
+
+	mixer& into = *rig.target;
+
+	for ( int32_t s = 0; s < DESK_SENDS_MOST; s++ ) {
+
+		if ( now.sends [ s ] == RIG_NONE || ( !all && now.sends [ s ] == wanted.sends [ s ] ) )
+			continue;
+
+		into.set_bus_send ( now.id, s, -1, 0.0f, 0 );
+		now.sends [ s ] = RIG_NONE;
+		now.levels [ s ] = 0.0f;
+
+	}
+
+	for ( int32_t e = 0; e < now.effects.count ( ); e++ ) {
+
+		rig_effect& one = now.effects [ e ];
+		int32_t next = rig_find_effect ( wanted, one.name.get ( ) );
+
+		if ( one.key == RIG_NONE || ( !all && next == e && wanted.effects [ next ].key == one.key ) )
+			continue;
+
+		into.set_bus_insert ( now.id, e, one.unit, -1 );
+		one.key = RIG_NONE;
+
+	}
+
+}
+
+bool sound::rig_effects ( desk_rig& rig, rig_bus& now, const rig_bus& wanted, const desk_bus* before, int32_t fade_frames ) {
+
+	mixer& into = *rig.target;
+	stock::list < rig_effect > next;
+	stock::list < effect_unit* > fresh;
+	stock::list < effect_unit* > dropped;
+	bool placed = true;
+
+	for ( const rig_effect& one : wanted.effects ) {
+
+		int32_t old = rig_find_effect ( now, one.name.get ( ) );
+		bool kept = old >= 0 && now.effects [ old ].kind == one.kind;
+		rig_effect made = kept ? now.effects [ old ] : one;
+
+		if ( !kept ) {
+
+			made.unit = rig_unit ( rig, one, fade_frames );
+
+			if ( !made.unit ) {
+
+				for ( effect_unit* unit : fresh )
+					stock::destroy ( unit );
+
+				return false;
+
+			}
+
+			fresh.push ( made.unit );
+
+		}
+
+		next.push ( stock::move ( made ) );
+
+	}
+
+	for ( const rig_effect& old : now.effects ) {
+
+		bool kept = false;
+
+		for ( const rig_effect& one : next )
+			kept = kept || one.unit == old.unit;
+
+		if ( !kept )
+			dropped.push ( old.unit );
+
+	}
+
+	for ( int32_t e = 0; e < DESK_EFFECTS_MOST; e++ ) {
+
+		effect_unit* had = e < now.effects.count ( ) ? now.effects [ e ].unit : nullptr;
+		int32_t had_key = e < now.effects.count ( ) ? now.effects [ e ].key : RIG_NONE;
+		effect_unit* unit = e < next.count ( ) ? next [ e ].unit : nullptr;
+		int32_t key = e < next.count ( ) ? wanted.effects [ e ].key : RIG_NONE;
+
+		if ( had != unit || had_key != key )
+			placed = into.set_bus_insert ( now.id, e, unit, key ) && placed;
+
+		if ( e < next.count ( ) )
+			next [ e ].key = key;
+
+	}
+
+	for ( effect_unit* unit : dropped )
+		rig_retire ( rig, unit, placed );
+
+	now.effects = stock::move ( next );
+
+	for ( int32_t e = 0; e < now.effects.count ( ); e++ ) {
+
+		rig_effect& each = now.effects [ e ];
+		const rig_effect& one = wanted.effects [ e ];
+		int32_t was = before ? desk_find_effect ( *before, one.name.get ( ) ) : -1;
+		const desk_effect* file = was >= 0 && before->effects [ was ].kind == one.kind ? &before->effects [ was ] : nullptr;
+
+		for ( int32_t p = 0; p < CATALOG_VALUES_MOST; p++ ) {
+
+			if ( ( file && file->values [ p ] == one.values [ p ] ) || each.values [ p ] == one.values [ p ] )
+				continue;
+
+			into.set_effect ( now.id, e, p, one.values [ p ], fade_frames );
+			each.values [ p ] = one.values [ p ];
+
+		}
+
+		if ( ( !file || file->off != one.off ) && each.off != one.off ) {
+
+			into.set_effect ( now.id, e, UNIT_ENABLED, one.off ? 0.0f : 1.0f, fade_frames );
+			each.off = one.off;
+
+		}
+
+	}
+
+	return true;
+
+}
+
+sound::effect_unit* sound::rig_unit ( const desk_rig& rig, const rig_effect& wanted, int32_t fade_frames ) {
+
+	effect_unit* made = stock::create < effect_unit > ( stock::memory_tag::SOUND );
+
+	if ( !unit_make ( *made, wanted.kind, rig.target->settings.channels, rig.target->settings.sample_rate ) ) {
+
+		stock::destroy ( made );
+
+		return nullptr;
+
+	}
+
+	for ( int32_t p = 0; p < CATALOG_VALUES_MOST; p++ )
+		unit_set ( *made, p, wanted.values [ p ], 0 );
+
+	if ( wanted.off || fade_frames > 0 )
+		unit_enable ( *made, false, 0 );
+
+	if ( !wanted.off && fade_frames > 0 )
+		unit_enable ( *made, true, fade_frames );
+
+	return made;
+
+}
+
+int32_t sound::rig_find_effect ( const rig_bus& in, const char* name ) {
+
+	for ( int32_t e = 0; e < in.effects.count ( ); e++ )
+		if ( in.effects [ e ].name == name )
+			return e;
+
+	return -1;
 
 }
 
@@ -270,5 +509,39 @@ bool sound::rig_solo ( desk_rig& rig, const char* name, bool solo ) {
 	rig.buses [ at ].solo = solo;
 
 	return rig.target->set_bus_solo ( rig.buses [ at ].id, solo );
+
+}
+
+bool sound::rig_effect_set ( desk_rig& rig, const char* bus, const char* effect, const char* setting, float value, int32_t fade_frames ) {
+
+	int32_t at = rig_find ( rig, bus );
+	int32_t place = at >= 0 && rig.target ? rig_find_effect ( rig.buses [ at ], effect ) : -1;
+
+	if ( place < 0 || stock::is_nan ( value ) )
+		return false;
+
+	rig_effect& one = rig.buses [ at ].effects [ place ];
+	int32_t which = catalog_parameter ( one.kind, setting );
+
+	if ( which < 0 )
+		return false;
+
+	one.values [ which ] = catalog_fit ( one.kind, which, value );
+
+	return rig.target->set_effect ( rig.buses [ at ].id, place, which, one.values [ which ], fade_frames );
+
+}
+
+bool sound::rig_effect_enable ( desk_rig& rig, const char* bus, const char* effect, bool enabled, int32_t fade_frames ) {
+
+	int32_t at = rig_find ( rig, bus );
+	int32_t place = at >= 0 && rig.target ? rig_find_effect ( rig.buses [ at ], effect ) : -1;
+
+	if ( place < 0 )
+		return false;
+
+	rig.buses [ at ].effects [ place ].off = !enabled;
+
+	return rig.target->set_effect ( rig.buses [ at ].id, place, UNIT_ENABLED, enabled ? 1.0f : 0.0f, fade_frames );
 
 }

@@ -3,13 +3,16 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "stock/strings/writer/writer.h"
 #include "stock/formats/lines/lines.h"
+#include "sound/effects/catalog/catalog.h"
 
 #define DESK_VERSION 1
 #define DESK_EXTENSION ".mixer"
 #define DESK_MASTER "master"
 #define DESK_BUSES_MOST 64
 #define DESK_SENDS_MOST 4
+#define DESK_EFFECTS_MOST 4
 #define DESK_SILENT -96.0f
 #define DESK_LOUDEST 24.0f
 #define DESK_VOICES 256
@@ -28,6 +31,17 @@ namespace sound {
 
 	};
 
+	struct desk_effect {
+
+		stock::text name;
+		effect_kind kind = effect_kind::NONE;
+		bool off = false;
+		stock::text key;
+		float values [ CATALOG_VALUES_MOST ] = { };
+		int32_t line = 0;
+
+	};
+
 	struct desk_bus {
 
 		stock::text name;
@@ -36,6 +50,7 @@ namespace sound {
 		bool mute = false;
 		bool solo = false;
 		stock::list < desk_send > sends;
+		stock::list < desk_effect > effects;
 		int32_t line = 0;
 
 	};
@@ -70,6 +85,14 @@ namespace sound {
 
 	bool desk_read_send ( desk_reader& reader );
 
+	bool desk_read_effect ( desk_reader& reader );
+
+	bool desk_read_setting ( desk_reader& reader, desk_effect& made );
+
+	void desk_say ( stock::writer& into, float value );
+
+	bool desk_check ( const desk& made, stock::text& why );
+
 	bool desk_read_voices ( desk_reader& reader );
 
 	bool desk_read_limiter ( desk_reader& reader );
@@ -88,13 +111,17 @@ namespace sound {
 
 	void desk_write ( const desk& made, stock::lines_writer& out );
 
+	void desk_write_effect ( const desk_bus& on, const desk_effect& one, stock::lines_writer& out );
+
 	stock::text desk_text ( const desk& made );
 
 	bool desk_name ( const stock::text& name );
 
 	int32_t desk_find ( const desk& in, const char* name );
 
-	bool desk_reaches ( const desk& in, int32_t from, int32_t to );
+	int32_t desk_find_effect ( const desk_bus& in, const char* name );
+
+	bool desk_reaches ( const desk& in, int32_t from, int32_t to, bool keys = false );
 
 	float desk_gain ( float decibels );
 

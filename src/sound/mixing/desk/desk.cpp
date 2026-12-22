@@ -69,23 +69,57 @@ bool sound::desk_read ( const char* letters, int32_t size, desk& out, stock::tex
 
 	}
 
-	for ( int32_t b = 0; b < out.buses.count ( ); b++ ) {
+	if ( desk_check ( out, why ) )
+		return true;
 
-		for ( const desk_send& one : out.buses [ b ].sends ) {
+	desk_start ( out );
 
-			int32_t to = desk_find ( out, one.to.get ( ) );
+	return false;
+
+}
+
+bool sound::desk_check ( const desk& made, stock::text& why ) {
+
+	for ( int32_t b = 0; b < made.buses.count ( ); b++ ) {
+
+		const desk_bus& each = made.buses [ b ];
+
+		for ( const desk_send& one : each.sends ) {
+
+			int32_t to = desk_find ( made, one.to.get ( ) );
 			stock::writer said;
 
 			if ( to < 0 )
 				said.add ( "line " ).number ( one.line ).add ( ": there is no bus named " ).add ( one.to );
-			else if ( desk_reaches ( out, to, b ) )
-				said.add ( "line " ).number ( one.line ).add ( ": a send from " ).add ( out.buses [ b ].name ).add ( " to " ).add ( one.to ).add ( " would feed " ).add ( out.buses [ b ].name ).add ( " back into itself" );
+			else if ( desk_reaches ( made, to, b ) )
+				said.add ( "line " ).number ( one.line ).add ( ": a send from " ).add ( each.name ).add ( " to " ).add ( one.to ).add ( " would feed " ).add ( each.name ).add ( " back into itself" );
 
 			if ( said.empty ( ) )
 				continue;
 
 			why = said.take ( );
-			desk_start ( out );
+
+			return false;
+
+		}
+
+		for ( const desk_effect& one : each.effects ) {
+
+			if ( one.key.empty ( ) )
+				continue;
+
+			int32_t key = desk_find ( made, one.key.get ( ) );
+			stock::writer said;
+
+			if ( key < 0 )
+				said.add ( "line " ).number ( one.line ).add ( ": there is no bus named " ).add ( one.key );
+			else if ( desk_reaches ( made, b, key, true ) )
+				said.add ( "line " ).number ( one.line ).add ( ": " ).add ( one.key ).add ( " cannot key an effect on " ).add ( each.name ).add ( ", because it hears " ).add ( each.name );
+
+			if ( said.empty ( ) )
+				continue;
+
+			why = said.take ( );
 
 			return false;
 
@@ -110,13 +144,135 @@ bool sound::desk_read_line ( desk_reader& reader ) {
 	if ( head == "send" )
 		return desk_read_send ( reader );
 
+	if ( head == "effect" )
+		return desk_read_effect ( reader );
+
 	if ( head == "voices" )
 		return desk_read_voices ( reader );
 
 	if ( head == "limiter" )
 		return desk_read_limiter ( reader );
 
-	return desk_fail ( reader, "a line starts with bus, send, voices or limiter" );
+	return desk_fail ( reader, "a line starts with bus, send, effect, voices or limiter" );
+
+}
+
+bool sound::desk_read_effect ( desk_reader& reader ) {
+
+	desk& into = *reader.into;
+	stock::text bus;
+	stock::text kind;
+	desk_effect made;
+
+	if ( !desk_word ( reader, bus ) || !desk_word ( reader, kind ) )
+		return false;
+
+	int32_t at = desk_find ( into, bus.get ( ) );
+
+	if ( at < 0 )
+		return desk_fail ( reader, stock::writer ( ).add ( "there is no bus named " ).add ( bus ).add ( " above this line" ).get ( ) );
+
+	made.kind = catalog_named ( kind.get ( ) );
+
+	if ( made.kind == effect_kind::NONE )
+		return desk_fail ( reader, stock::writer ( ).add ( "there is no effect named " ).add ( kind ).get ( ) );
+
+	made.name = kind;
+	made.line = reader.document->lines [ reader.line ].number;
+	catalog_usual ( made.kind, made.values );
+
+	while ( desk_more ( reader ) )
+		if ( !desk_read_setting ( reader, made ) )
+			return false;
+
+	desk_bus& each = into.buses [ at ];
+
+	if ( desk_find_effect ( each, made.name.get ( ) ) >= 0 )
+		return desk_fail ( reader, stock::writer ( ).add ( bus ).add ( " already has an effect named " ).add ( made.name ).add ( "; give this one another with name" ).get ( ) );
+
+	if ( each.effects.count ( ) >= DESK_EFFECTS_MOST )
+		return desk_fail ( reader, "a bus has at most 4 effects" );
+
+	each.effects.push ( stock::move ( made ) );
+
+	return true;
+
+}
+
+bool sound::desk_read_setting ( desk_reader& reader, desk_effect& made ) {
+
+	const effect_about& about = catalog_about ( made.kind );
+	stock::text word;
+
+	if ( !desk_word ( reader, word ) )
+		return false;
+
+	if ( word == "off" ) {
+
+		made.off = true;
+
+		return true;
+
+	}
+
+	if ( word == "name" ) {
+
+		if ( !desk_word ( reader, made.name ) )
+			return false;
+
+		return desk_name ( made.name ) || desk_fail ( reader, "an effect's name is letters, digits and _, starting with a letter" );
+
+	}
+
+	if ( word == "key" ) {
+
+		if ( !about.keyed )
+			return desk_fail ( reader, stock::writer ( ).add ( "a " ).add ( about.name ).add ( " takes no key" ).get ( ) );
+
+		return desk_word ( reader, made.key );
+
+	}
+
+	int32_t which = catalog_parameter ( made.kind, word.get ( ) );
+
+	if ( which < 0 ) {
+
+		stock::writer said;
+
+		said.add ( "a " ).add ( about.name ).add ( " takes " );
+
+		for ( int32_t p = 0; p < about.count; p++ )
+			said.add ( about.parameters [ p ].name ).add ( ", " );
+
+		said.add ( about.keyed ? "key, name or off" : "name or off" );
+
+		return desk_fail ( reader, said.get ( ) );
+
+	}
+
+	const effect_parameter& one = about.parameters [ which ];
+	stock::writer range;
+
+	range.add ( "the " ).add ( about.name ).add ( "'s " ).add ( one.name ).add ( " is from " );
+	desk_say ( range, one.least );
+	range.add ( " to " );
+	desk_say ( range, one.most );
+
+	if ( one.unit [ 0 ] )
+		range.letter ( ' ' ).add ( one.unit );
+
+	return desk_number ( reader, one.least, one.most, range.get ( ), made.values [ which ] );
+
+}
+
+void sound::desk_say ( stock::writer& into, float value ) {
+
+	int64_t whole = static_cast < int64_t > ( value );
+
+	if ( static_cast < float > ( whole ) == value )
+		into.number ( whole );
+	else
+		into.real ( value );
 
 }
 
@@ -409,33 +565,34 @@ void sound::desk_write ( const desk& made, stock::lines_writer& out ) {
 
 		const desk_bus& each = made.buses [ b ];
 
-		if ( b == 0 && each.decibels == 0.0f && !each.mute )
-			continue;
+		if ( b > 0 || each.decibels != 0.0f || each.mute ) {
 
-		stock::lines_word ( out, "bus" );
-		stock::lines_word ( out, each.name.get ( ) );
+			stock::lines_word ( out, "bus" );
+			stock::lines_word ( out, each.name.get ( ) );
 
-		if ( b > 0 && !( each.parent == DESK_MASTER ) ) {
+			if ( b > 0 && !( each.parent == DESK_MASTER ) ) {
 
-			stock::lines_word ( out, "parent" );
-			stock::lines_word ( out, each.parent.get ( ) );
+				stock::lines_word ( out, "parent" );
+				stock::lines_word ( out, each.parent.get ( ) );
+
+			}
+
+			if ( each.decibels != 0.0f ) {
+
+				stock::lines_word ( out, "gain" );
+				stock::lines_number ( out, each.decibels );
+
+			}
+
+			if ( each.mute )
+				stock::lines_word ( out, "mute" );
+
+			if ( each.solo )
+				stock::lines_word ( out, "solo" );
+
+			stock::lines_end ( out );
 
 		}
-
-		if ( each.decibels != 0.0f ) {
-
-			stock::lines_word ( out, "gain" );
-			stock::lines_number ( out, each.decibels );
-
-		}
-
-		if ( each.mute )
-			stock::lines_word ( out, "mute" );
-
-		if ( each.solo )
-			stock::lines_word ( out, "solo" );
-
-		stock::lines_end ( out );
 
 		for ( const desk_send& one : each.sends ) {
 
@@ -454,7 +611,49 @@ void sound::desk_write ( const desk& made, stock::lines_writer& out ) {
 
 		}
 
+		for ( const desk_effect& one : each.effects )
+			desk_write_effect ( each, one, out );
+
 	}
+
+}
+
+void sound::desk_write_effect ( const desk_bus& on, const desk_effect& one, stock::lines_writer& out ) {
+
+	const effect_about& about = catalog_about ( one.kind );
+
+	stock::lines_word ( out, "effect" );
+	stock::lines_word ( out, on.name.get ( ) );
+	stock::lines_word ( out, about.name );
+
+	if ( !( one.name == about.name ) ) {
+
+		stock::lines_word ( out, "name" );
+		stock::lines_word ( out, one.name.get ( ) );
+
+	}
+
+	if ( one.off )
+		stock::lines_word ( out, "off" );
+
+	for ( int32_t p = 0; p < about.count; p++ ) {
+
+		if ( one.values [ p ] == about.parameters [ p ].usual )
+			continue;
+
+		stock::lines_word ( out, about.parameters [ p ].name );
+		stock::lines_number ( out, one.values [ p ] );
+
+	}
+
+	if ( !one.key.empty ( ) ) {
+
+		stock::lines_word ( out, "key" );
+		stock::lines_word ( out, one.key.get ( ) );
+
+	}
+
+	stock::lines_end ( out );
 
 }
 
@@ -498,9 +697,19 @@ int32_t sound::desk_find ( const desk& in, const char* name ) {
 
 }
 
-bool sound::desk_reaches ( const desk& in, int32_t from, int32_t to ) {
+int32_t sound::desk_find_effect ( const desk_bus& in, const char* name ) {
 
-	int32_t stack [ DESK_BUSES_MOST * ( DESK_SENDS_MOST + 1 ) + 1 ];
+	for ( int32_t e = 0; e < in.effects.count ( ); e++ )
+		if ( in.effects [ e ].name == name )
+			return e;
+
+	return -1;
+
+}
+
+bool sound::desk_reaches ( const desk& in, int32_t from, int32_t to, bool keys ) {
+
+	int32_t stack [ DESK_BUSES_MOST * ( DESK_SENDS_MOST + DESK_EFFECTS_MOST + 1 ) + 1 ];
 	bool seen [ DESK_BUSES_MOST ] = { };
 	int32_t used = 0;
 
@@ -525,6 +734,14 @@ bool sound::desk_reaches ( const desk& in, int32_t from, int32_t to ) {
 
 		for ( const desk_send& one : each.sends )
 			stack [ used++ ] = desk_find ( in, one.to.get ( ) );
+
+		if ( !keys )
+			continue;
+
+		for ( int32_t b = 0; b < in.buses.count ( ) && b < DESK_BUSES_MOST; b++ )
+			for ( const desk_effect& one : in.buses [ b ].effects )
+				if ( one.key == each.name )
+					stack [ used++ ] = b;
 
 	}
 

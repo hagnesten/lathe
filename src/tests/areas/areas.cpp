@@ -38,6 +38,7 @@
 #include "tests/driver_tests/driver_tests.h"
 #include "tests/drop_tests/drop_tests.h"
 #include "tests/editing_tests/editing_tests.h"
+#include "tests/effects_tests/effects_tests.h"
 #include "tests/evdev_tests/evdev_tests.h"
 #include "tests/fbx_tests/fbx_tests.h"
 #include "tests/feeding_tests/feeding_tests.h"
@@ -230,6 +231,7 @@ void tests::areas_add ( suite& into ) {
 	driver_tests ( into );
 	drop_tests ( into );
 	editing_tests ( into );
+	effects_tests ( into );
 	evdev_tests ( into );
 	fbx_tests ( into );
 	feeding_tests ( into );

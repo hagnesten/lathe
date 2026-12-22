@@ -8,7 +8,7 @@ float sound::decibels_to_gain ( float decibels ) {
 	if ( decibels <= LEVELS_SILENT_DECIBELS )
 		return 0.0f;
 
-	return static_cast < float > ( stock::exp ( decibels * 0.11512925464970228420 ) );
+	return static_cast < float > ( stock::exp ( decibels * LEVELS_NEPERS_IN_DECIBEL ) );
 
 }
 
@@ -17,7 +17,7 @@ float sound::gain_to_decibels ( float gain ) {
 	if ( !( gain > 0.0f ) )
 		return LEVELS_SILENT_DECIBELS;
 
-	return stock::max ( static_cast < float > ( 8.68588963806503655302 * stock::log ( static_cast < double > ( gain ) ) ), LEVELS_SILENT_DECIBELS );
+	return stock::max ( static_cast < float > ( LEVELS_DECIBELS_IN_NEPER * stock::log ( static_cast < double > ( gain ) ) ), LEVELS_SILENT_DECIBELS );
 
 }
 

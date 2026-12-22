@@ -6,8 +6,6 @@
 
 namespace sound {
 
-	typedef void ( *insert_run ) ( void* state, float* const* planes, int32_t channels, int32_t frames );
-
 	enum class mixer_order : int32_t {
 
 		PLAY,
@@ -28,9 +26,9 @@ namespace sound {
 		BUS_SOLO,
 		BUS_SEND,
 		BUS_INSERT,
-		BUS_REMOVE_INSERT,
 		BUS_CLOSE,
-		BUS_PARENT
+		BUS_PARENT,
+		EFFECT_SET
 
 	};
 
@@ -44,7 +42,6 @@ namespace sound {
 		int64_t at = 0;
 		float value = 0.0f;
 		const void* thing = nullptr;
-		insert_run run = nullptr;
 		voice_settings how;
 		bool has_matrix = false;
 		float matrix [ VOICE_MATRIX_ROOM ] = { };

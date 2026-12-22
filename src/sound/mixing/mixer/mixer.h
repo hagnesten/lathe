@@ -6,6 +6,7 @@
 #include "sound/mixing/voice/voice.h"
 #include "sound/mixing/command_queue/command_queue.h"
 #include "sound/effects/limiter/limiter.h"
+#include "sound/effects/unit/unit.h"
 
 #define MIXER_CHANNELS_MOST 8
 #define MIXER_BUSES_MOST 64
@@ -13,6 +14,8 @@
 #define MIXER_INSERTS_MOST 4
 #define MIXER_BLOCK_MOST 4096
 #define MIXER_SWAP_FRAMES 64
+#define MIXER_TAIL_SECONDS 3
+#define MIXER_TAIL_SILENT 0.000001f
 #define MIXER_MASTER 0
 #define MIXER_NO_SLOT 0xFFFFFFFFu
 
@@ -60,8 +63,8 @@ namespace sound {
 
 	struct bus_insert {
 
-		insert_run run = nullptr;
-		void* state = nullptr;
+		effect_unit* unit = nullptr;
+		int32_t key = -1;
 
 	};
 
@@ -72,6 +75,7 @@ namespace sound {
 		bool mute = false;
 		bool solo = false;
 		bool heard = true;
+		int32_t quiet = 0;
 		int32_t parent = -1;
 		float gain = 1.0f;
 		ramp level;
@@ -115,6 +119,7 @@ namespace sound {
 		stock::atomic < uint32_t > cursor;
 		stock::atomic < int32_t >* claimed = nullptr;
 		stock::atomic < int64_t > clock_shown;
+		stock::atomic < int64_t > blocks_shown;
 		stock::atomic < int32_t > playing_shown;
 		stock::atomic < int32_t > real_shown;
 		stock::atomic < int32_t > refused_shown;
@@ -184,9 +189,13 @@ namespace sound {
 
 		bool set_bus_send ( int32_t from, int32_t place, int32_t to, float level, int32_t fade_frames = 0 );
 
-		bool set_bus_insert ( int32_t which, int32_t place, insert_run run, void* state );
+		bool set_bus_insert ( int32_t which, int32_t place, effect_unit* unit, int32_t key = -1 );
+
+		bool set_effect ( int32_t which, int32_t place, int32_t parameter, float value, int32_t glide_frames = 0 );
 
 		int64_t now ( ) const;
+
+		int64_t blocks ( ) const;
 
 		mixer_counts counts ( ) const;
 
@@ -221,6 +230,8 @@ namespace sound {
 		void render_voice ( voice& each, int32_t offset, int32_t frames );
 
 		void mix_buses ( int32_t frames );
+
+		void run_inserts ( bus& each, int32_t frames );
 
 		void sort_buses ( );
 

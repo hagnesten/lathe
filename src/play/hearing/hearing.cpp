@@ -379,6 +379,14 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 
 			return one.bus && sound::rig_mute ( state.rig, one.bus, one.value != 0.0f );
 
+		case lathe::sound_act::EFFECT:
+
+			return one.bus && one.name && one.setting && sound::rig_effect_set ( state.rig, one.bus, one.name, one.setting, one.value, hearing_frames ( state, one.seconds ) );
+
+		case lathe::sound_act::EFFECT_ENABLE:
+
+			return one.bus && one.name && sound::rig_effect_enable ( state.rig, one.bus, one.name, one.value != 0.0f, stock::max ( hearing_frames ( state, one.seconds ), HEARING_GLIDE ) );
+
 		default:
 
 			return false;
@@ -473,6 +481,7 @@ void play::hearing_update ( hearing_state& state, world::world& in ) {
 
 		state.mixer_wait = HEARING_MIXER_POLL;
 		hearing_mixer_check ( state );
+		sound::rig_reclaim ( state.rig );
 
 	}
 
