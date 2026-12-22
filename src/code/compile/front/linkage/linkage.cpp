@@ -1,4 +1,5 @@
 #include "code/compile/front/linkage/linkage.h"
+#include "code/compile/front/fixed/values/values.h"
 
 bool code::linkage_internal_scope ( const translation& t, int32_t scope ) {
 
@@ -66,6 +67,9 @@ bool code::linkage_internal_arguments ( const translation& t, const template_arg
 		const template_argument& one = arguments [ i ];
 
 		if ( one.kind == argument_kind::TYPE && linkage_internal_type ( t, one.type ) )
+			return true;
+
+		if ( one.kind == argument_kind::OBJECT && fixed_values_internal ( t, static_cast < int32_t > ( one.value ) ) )
 			return true;
 
 		if ( one.kind == argument_kind::TEMPLATE && linkage_internal_scope ( t, t.templates [ one.value ].scope ) )

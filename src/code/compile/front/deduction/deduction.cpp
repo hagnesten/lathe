@@ -1,4 +1,5 @@
 #include "code/compile/front/deduction/deduction.h"
+#include "code/compile/front/closures/closures.h"
 #include "code/compile/front/constraints/constraints.h"
 #include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/expressions/access/access.h"
@@ -222,7 +223,7 @@ bool code::deduction_settle ( translation& t, int32_t template_index, stock::lis
 
 	for ( int32_t i = 0; i < bound.count ( ); i++ ) {
 
-		if ( bound [ i ].kind == argument_kind::VALUE && !templates_settle_value ( t, template_index, i, bound, bound [ i ], t.at ) )
+		if ( templates_unsettled ( bound [ i ].kind ) && !templates_settle_value ( t, template_index, i, bound, bound [ i ], t.at ) )
 			return false;
 
 
@@ -268,16 +269,19 @@ bool code::deduction_arguments ( translation& t, const template_argument* patter
 			if ( a.kind != argument_kind::TYPE || !deduction_type ( t, p.type, a.type, bound, known ) )
 				return false;
 
-		} else if ( p.kind == argument_kind::VALUE ) {
+		} else if ( p.kind == argument_kind::VALUE || p.kind == argument_kind::OBJECT ) {
 
-			if ( a.kind != argument_kind::VALUE || a.value != p.value )
+			if ( a.kind != p.kind || a.value != p.value )
 				return false;
 
 		} else if ( p.kind == argument_kind::VALUE_PARAM ) {
 
-			bool value = a.kind == argument_kind::VALUE || a.kind == argument_kind::VALUE_PARAM || a.kind == argument_kind::EXPRESSION;
+			bool value = a.kind == argument_kind::VALUE || a.kind == argument_kind::OBJECT || a.kind == argument_kind::VALUE_PARAM || a.kind == argument_kind::EXPRESSION;
 
 			if ( !value || !deduction_settle_one ( static_cast < int32_t > ( p.value ), a, bound, known ) )
+				return false;
+
+			if ( a.kind != argument_kind::EXPRESSION && types_is_dependent ( t.types, p.type ) && !closures_has_auto ( t, p.type ) && !deduction_type ( t, p.type, a.type, bound, known ) )
 				return false;
 
 		} else if ( p.kind == argument_kind::TEMPLATE ) {
@@ -411,7 +415,16 @@ int32_t code::deduction_choose_partial ( translation& t, int32_t primary, const 
 		if ( !complete )
 			continue;
 
-		if ( !deduction_settle ( t, partial, found ) )
+		int32_t failures = t.quiet_failures;
+
+		t.quiet++;
+
+		bool settled = deduction_settle ( t, partial, found );
+
+		t.quiet--;
+		t.quiet_failures = failures;
+
+		if ( !settled )
 			continue;
 
 		if ( t.templates [ partial ].checks && !deduction_fits ( t, partial, found, arguments, count ) )
@@ -798,11 +811,23 @@ bool code::deduction_bind ( translation& t, int32_t template_index, const templa
 
 		if ( parameters [ i ].pack ) {
 
+			stock::list < template_argument > held;
+
+			for ( ; used < explicit_count; used++ ) {
+
+				template_argument& given = held.emplace ( );
+
+				given = templates_as_wanted ( t, parameters [ i ], explicit_arguments [ used ] );
+
+				if ( templates_unsettled ( given.kind ) && !templates_settle_value ( t, template_index, i, bound, given, t.at ) )
+					return false;
+
+			}
+
 			bound [ i ].kind = argument_kind::PACK;
-			bound [ i ].first = types_store_arguments ( t.types, explicit_arguments + used, explicit_count - used );
-			bound [ i ].count = explicit_count - used;
+			bound [ i ].first = types_store_arguments ( t.types, held.data ( ), held.count ( ) );
+			bound [ i ].count = held.count ( );
 			known [ i ] = 1;
-			used = explicit_count;
 
 			break;
 
@@ -813,7 +838,7 @@ bool code::deduction_bind ( translation& t, int32_t template_index, const templa
 		if ( ( given.kind == argument_kind::TYPE ) != parameters [ i ].is_type )
 			return false;
 
-		if ( given.kind == argument_kind::VALUE && !templates_settle_value ( t, template_index, i, bound, given, t.at ) )
+		if ( templates_unsettled ( given.kind ) && !templates_settle_value ( t, template_index, i, bound, given, t.at ) )
 			return false;
 
 

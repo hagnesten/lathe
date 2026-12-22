@@ -6,6 +6,14 @@
 
 namespace code {
 
+	enum class spelled_type : uint8_t {
+
+		NEVER,
+		PARTS,
+		ALWAYS
+
+	};
+
 	struct mangle_state {
 
 		stock::list < stock::text > names;
@@ -46,9 +54,9 @@ namespace code {
 
 	void mangle_template_id ( translation& t, int32_t template_index, int32_t name, const template_argument* arguments, int32_t count, stock::writer& out );
 
-	bool mangle_typed_value ( translation& t, int32_t template_index, int32_t index );
+	spelled_type mangle_typed_value ( translation& t, int32_t template_index, int32_t index );
 
-	void mangle_argument ( translation& t, mangle_state& state, const template_argument& argument, bool typed, stock::writer& out );
+	void mangle_argument ( translation& t, mangle_state& state, const template_argument& argument, spelled_type typed, stock::writer& out );
 
 	void mangle_qualifiers ( uint8_t qualifiers, stock::writer& out );
 
@@ -78,6 +86,8 @@ namespace code {
 
 	void mangle_function ( translation& t, int32_t function_index, stock::writer& out );
 
+	void mangle_function_in ( translation& t, mangle_state& state, int32_t function_index, stock::writer& out );
+
 	void mangle_object ( uint8_t qualifiers, stock::writer& out );
 
 	void mangle_thunk ( translation& t, int32_t function_index, int64_t adjust, stock::writer& out );
@@ -85,6 +95,8 @@ namespace code {
 	void mangle_variable_type ( translation& t, mangle_state& state, int32_t type, stock::writer& out );
 
 	void mangle_variable ( translation& t, int32_t name, int32_t scope, int32_t type, bool member, uint8_t access, stock::writer& out );
+
+	void mangle_variable_in ( translation& t, mangle_state& state, int32_t name, int32_t scope, int32_t type, bool member, uint8_t access, stock::writer& out );
 
 	void mangle_variable_template ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t type, stock::writer& out );
 

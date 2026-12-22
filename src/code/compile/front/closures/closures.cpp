@@ -161,7 +161,7 @@ void code::closures_pointer ( translation& t, int32_t record_index, int32_t poin
 		if ( target < 0 || t.functions [ t.functions [ known ].target ].target == target )
 			return;
 
-	if ( target < 0 || !calls_settle ( t, target, holder.place ) )
+	if ( target < 0 || ( t.functions [ target ].flags & FUNCTION_SELF ) || !calls_settle ( t, target, holder.place ) )
 		return;
 
 	int32_t entry = t.functions.count ( );

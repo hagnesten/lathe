@@ -5,6 +5,7 @@
 #include "code/compile/front/expand/expand.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/values/values.h"
+#include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 
@@ -328,6 +329,30 @@ void code::signatures_enumerator ( const translation& t, int32_t type, int64_t v
 
 }
 
+void code::signatures_member ( const translation& t, int32_t type, int64_t value, stock::writer& out ) {
+
+	int32_t record_index = types_at ( t.types, types_at ( t.types, type ).entity ).entity;
+	int32_t wanted = types_at ( t.types, type ).base;
+	int64_t start = member_pointers_shape ( t, type ) == member_shape::SHARED ? member_pointers_table_start ( t, record_index ) : 0;
+	int64_t offset = start == 0 ? value : member_pointers_adjust ( value ) + start;
+
+	for ( int32_t index : t.records [ record_index ].fields ) {
+
+		if ( t.fields [ index ].offset != offset || t.fields [ index ].type != wanted || types_kind ( t.types, wanted ) == type_kind::FUNCTION )
+			continue;
+
+		out.letter ( '&' );
+		signatures_inside ( t, t.records [ record_index ].members, out );
+		out.add ( names_letters ( t.names, t.fields [ index ].name ) );
+
+		return;
+
+	}
+
+	out.add ( "nullptr" );
+
+}
+
 void code::signatures_value ( const translation& t, int32_t type, int64_t value, stock::writer& out ) {
 
 	type_kind kind = types_kind ( t.types, type );
@@ -335,7 +360,9 @@ void code::signatures_value ( const translation& t, int32_t type, int64_t value,
 	switch ( kind ) {
 
 		case type_kind::BOOL: out.add ( value != 0 ? "true" : "false" ); return;
-		case type_kind::NULLPTR: out.add ( "nullptr" ); return;
+		case type_kind::NULLPTR:
+		case type_kind::POINTER: out.add ( "nullptr" ); return;
+		case type_kind::MEMBER: return signatures_member ( t, type, value, out );
 		case type_kind::ENUM: return signatures_enumerator ( t, type, value, out );
 
 		case type_kind::CHAR:
@@ -381,6 +408,7 @@ void code::signatures_arguments ( const translation& t, const template_argument*
 
 			case argument_kind::TYPE: signatures_plain ( t, one.type, pattern, out ); break;
 			case argument_kind::VALUE: signatures_value ( t, one.type, one.value, out ); break;
+			case argument_kind::OBJECT: out.add ( t.fixed_values [ static_cast < int32_t > ( one.value ) ].shown ); break;
 			case argument_kind::VALUE_PARAM: signatures_parameter ( t, pattern, one.value, out ); break;
 			case argument_kind::TEMPLATE: scopes_write_template ( t, static_cast < int32_t > ( one.value ), out ); break;
 			case argument_kind::PACK: signatures_arguments ( t, t.types.arguments.data ( ) + one.first, one.count, pattern, out ); break;

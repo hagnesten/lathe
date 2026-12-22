@@ -311,17 +311,23 @@ code::operand code::member_pointers_function ( translation& t, int32_t function_
 
 }
 
+void code::member_pointers_entry_name ( translation& t, mangle_state& state, int32_t function_index, int64_t offset, stock::writer& out ) {
+
+	out.add ( "??_9" );
+	mangle_scope ( t, state, t.records [ t.functions [ function_index ].record ].members, out );
+	out.add ( "$B" );
+	mangle_number ( offset, out );
+	out.add ( "AA" );
+
+}
+
 int32_t code::member_pointers_entry ( translation& t, int32_t function_index, int64_t slot ) {
 
 	stock::writer name;
 	stock::writer shown;
 	mangle_state state;
 
-	name.add ( "??_9" );
-	mangle_scope ( t, state, t.records [ t.functions [ function_index ].record ].members, name );
-	name.add ( "$B" );
-	mangle_number ( slot * 8, name );
-	name.add ( "AA" );
+	member_pointers_entry_name ( t, state, function_index, slot * 8, name );
 	scopes_write_type ( t, t.records [ t.functions [ function_index ].record ].type, shown );
 	shown.add ( "::(virtual " ).number ( slot ).letter ( ')' );
 

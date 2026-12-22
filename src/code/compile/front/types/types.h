@@ -66,7 +66,9 @@ namespace code {
 		PACK,
 		VALUE_PARAM,
 		TEMPLATE,
-		EXPRESSION
+		EXPRESSION,
+		OBJECT,
+		HELD
 
 	};
 
@@ -80,6 +82,7 @@ namespace code {
 		bool pack = false;
 		bool expands = false;
 		int32_t injected = -1;
+		int32_t named = -1;
 
 	};
 

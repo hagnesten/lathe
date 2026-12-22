@@ -29,6 +29,7 @@ bool code::qualify_symbol_value ( translation& t, int32_t index, resolved& out )
 	out.kind = one.kind;
 	out.type = one.type;
 	out.value = one.value;
+	out.object = one.kind == symbol_kind::VALUE ? one.entity : -1;
 
 	if ( one.kind == symbol_kind::PARAMETER_PACK ) {
 
@@ -63,6 +64,7 @@ bool code::qualify_symbol_value ( translation& t, int32_t index, resolved& out )
 		out.kind = symbol_kind::VALUE;
 		out.type = argument.type;
 		out.value = argument.value;
+		out.object = argument.kind == argument_kind::OBJECT ? static_cast < int32_t > ( argument.value ) : -1;
 
 	}
 

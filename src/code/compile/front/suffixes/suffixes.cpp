@@ -3,8 +3,10 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/values/values.h"
+#include "code/compile/front/fixed/values/values.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
 
 stock::text code::suffixes_of ( const piece& literal ) {
@@ -72,6 +74,33 @@ bool code::suffixes_takes ( const translation& t, int32_t symbol, type_kind kind
 	}
 
 	return false;
+
+}
+
+bool code::suffixes_takes_text ( translation& t, int32_t symbol, const template_argument& text, int32_t place ) {
+
+	int32_t failures = t.quiet_failures;
+	bool taken = false;
+
+	t.quiet++;
+
+	for ( int32_t walk = symbol; walk >= 0 && !taken; walk = t.symbols [ walk ].next ) {
+
+		if ( t.symbols [ walk ].kind != symbol_kind::TEMPLATE )
+			continue;
+
+		int32_t template_index = t.symbols [ walk ].entity;
+		const template_parameter first = t.templates [ template_index ].parameters [ 0 ];
+		template_argument given = text;
+
+		taken = !first.is_type && !first.is_template && !first.pack && templates_settle_value ( t, template_index, 0, { }, given, place );
+
+	}
+
+	t.quiet--;
+	t.quiet_failures = failures;
+
+	return taken;
 
 }
 
@@ -162,12 +191,26 @@ code::operand code::suffixes_string ( translation& t ) {
 	if ( suffix.empty ( ) || expressions_is_bad ( made ) )
 		return made;
 
+	operand callee = suffixes_overloads ( t, suffix, place );
 	stock::list < operand > arguments;
+	template_argument whole;
+
+	whole.kind = argument_kind::HELD;
+	whole.value = fixed_values_hold ( t, made );
+
+	if ( suffixes_takes_text ( t, callee.symbol, whole, place ) ) {
+
+		callee.explicit_first = types_store_arguments ( t.types, &whole, 1 );
+		callee.explicit_count = 1;
+
+		return calls_invoke ( t, callee, arguments, place );
+
+	}
 
 	arguments.push ( made );
 	arguments.push ( convert_constant ( types_builtin ( type_kind::ULLONG ), types_at ( t.types, made.type ).length - 1 ) );
 
-	return calls_invoke ( t, suffixes_overloads ( t, suffix, place ), arguments, place );
+	return calls_invoke ( t, callee, arguments, place );
 
 }
 

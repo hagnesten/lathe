@@ -116,6 +116,8 @@
     <ClCompile Include="src\code\compile\front\expressions\type_of\type_of.cpp" />
     <ClCompile Include="src\code\compile\front\expressions\unary\unary.cpp" />
     <ClCompile Include="src\code\compile\front\expressions\values\values.cpp" />
+    <ClCompile Include="src\code\compile\front\fixed\names\names.cpp" />
+    <ClCompile Include="src\code\compile\front\fixed\values\values.cpp" />
     <ClCompile Include="src\code\compile\front\fixed_calls\fixed_calls.cpp" />
     <ClCompile Include="src\code\compile\front\guides\guides.cpp" />
     <ClCompile Include="src\code\compile\front\immediate\immediate.cpp" />
@@ -926,6 +928,7 @@
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
     <ClCompile Include="src\tests\targeting_tests\targeting_tests.cpp" />
     <ClCompile Include="src\tests\tcp_tests\tcp_tests.cpp" />
+    <ClCompile Include="src\tests\template_value_tests\template_value_tests.cpp" />
     <ClCompile Include="src\tests\templating_tests\templating_tests.cpp" />
     <ClCompile Include="src\tests\text_tests\text_tests.cpp" />
     <ClCompile Include="src\tests\texture_files_tests\texture_files_tests.cpp" />
@@ -1203,6 +1206,8 @@
     <ClInclude Include="src\code\compile\front\expressions\type_of\type_of.h" />
     <ClInclude Include="src\code\compile\front\expressions\unary\unary.h" />
     <ClInclude Include="src\code\compile\front\expressions\values\values.h" />
+    <ClInclude Include="src\code\compile\front\fixed\names\names.h" />
+    <ClInclude Include="src\code\compile\front\fixed\values\values.h" />
     <ClInclude Include="src\code\compile\front\fixed_calls\fixed_calls.h" />
     <ClInclude Include="src\code\compile\front\guides\guides.h" />
     <ClInclude Include="src\code\compile\front\immediate\immediate.h" />
@@ -2053,6 +2058,7 @@
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
     <ClInclude Include="src\tests\targeting_tests\targeting_tests.h" />
     <ClInclude Include="src\tests\tcp_tests\tcp_tests.h" />
+    <ClInclude Include="src\tests\template_value_tests\template_value_tests.h" />
     <ClInclude Include="src\tests\templating_tests\templating_tests.h" />
     <ClInclude Include="src\tests\text_tests\text_tests.h" />
     <ClInclude Include="src\tests\texture_files_tests\texture_files_tests.h" />

@@ -180,6 +180,13 @@ namespace code {
 
 	};
 
+	struct held_value {
+
+		operand given;
+		int32_t scope = -1;
+
+	};
+
 	struct previewed_lambda {
 
 		int32_t place = 0;
@@ -234,6 +241,9 @@ namespace code {
 		stock::list < function > functions;
 		stock::list < template_entry > templates;
 		stock::lookup instances;
+		stock::list < fixed_value > fixed_values;
+		stock::lookup fixed_keys;
+		stock::list < held_value > held_values;
 		stock::lookup strings_seen;
 		stock::lookup local_types;
 		int32_t current = 0;

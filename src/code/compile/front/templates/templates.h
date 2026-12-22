@@ -49,6 +49,8 @@ namespace code {
 
 	void templates_element_end ( translation& t, const pack_expansion& packs );
 
+	bool templates_unsettled ( argument_kind kind );
+
 	bool templates_settle_value ( translation& t, int32_t template_index, int32_t parameter, const stock::list < template_argument >& before, template_argument& value, int32_t place );
 
 	template_argument templates_as_wanted ( const translation& t, const template_parameter& wanted, const template_argument& given );

@@ -83,6 +83,14 @@ void code::bitfields_store ( translation& t, const operand& target, int32_t valu
 
 }
 
+int64_t code::bitfields_number ( int64_t unit, const bit_span& bits, bool is_signed ) {
+
+	uint64_t high = static_cast < uint64_t > ( unit ) << ( 64 - bits.first - bits.count );
+
+	return is_signed ? static_cast < int64_t > ( high ) >> ( 64 - bits.count ) : static_cast < int64_t > ( high >> ( 64 - bits.count ) );
+
+}
+
 void code::bitfields_write_constant ( uint8_t* bytes, int64_t size, const bit_span& bits, int64_t number ) {
 
 	uint64_t unit = 0;

@@ -307,6 +307,15 @@
     <Filter Include="src\code\compile\front\expressions\values">
       <UniqueIdentifier>{1A7A1D8B-7B86-9784-CA70-0AFD44CCE057}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\fixed">
+      <UniqueIdentifier>{EE0DAAF2-675D-41ED-91DD-F449948DCD58}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\fixed\names">
+      <UniqueIdentifier>{C656C898-BCAB-AB62-2A3F-1E6AEF49FFFA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\fixed\values">
+      <UniqueIdentifier>{FF222EFD-498F-305B-A316-6CE8629324D0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\fixed_calls">
       <UniqueIdentifier>{2EBE1394-03B0-9CBE-5791-A6C865BEB612}</UniqueIdentifier>
     </Filter>
@@ -3151,6 +3160,9 @@
     <Filter Include="src\tests\tcp_tests">
       <UniqueIdentifier>{9E258E19-2819-B2C9-716E-1A32319F3680}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\template_value_tests">
+      <UniqueIdentifier>{B3F7F5B4-1AF9-B6E6-D320-2A797AB160A4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\templating_tests">
       <UniqueIdentifier>{1CB8FD99-1852-D432-8F89-4EFB5770E6C1}</UniqueIdentifier>
     </Filter>
@@ -4040,6 +4052,12 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\expressions\values\values.cpp">
       <Filter>src\code\compile\front\expressions\values</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\fixed\names\names.cpp">
+      <Filter>src\code\compile\front\fixed\names</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\fixed\values\values.cpp">
+      <Filter>src\code\compile\front\fixed\values</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\fixed_calls\fixed_calls.cpp">
       <Filter>src\code\compile\front\fixed_calls</Filter>
@@ -6471,6 +6489,9 @@
     <ClCompile Include="src\tests\tcp_tests\tcp_tests.cpp">
       <Filter>src\tests\tcp_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\template_value_tests\template_value_tests.cpp">
+      <Filter>src\tests\template_value_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\templating_tests\templating_tests.cpp">
       <Filter>src\tests\templating_tests</Filter>
     </ClCompile>
@@ -7297,6 +7318,12 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\expressions\values\values.h">
       <Filter>src\code\compile\front\expressions\values</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\fixed\names\names.h">
+      <Filter>src\code\compile\front\fixed\names</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\fixed\values\values.h">
+      <Filter>src\code\compile\front\fixed\values</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\fixed_calls\fixed_calls.h">
       <Filter>src\code\compile\front\fixed_calls</Filter>
@@ -9847,6 +9874,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\tcp_tests\tcp_tests.h">
       <Filter>src\tests\tcp_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\template_value_tests\template_value_tests.h">
+      <Filter>src\tests\template_value_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\templating_tests\templating_tests.h">
       <Filter>src\tests\templating_tests</Filter>

@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/containers/lookup/lookup.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/middle/ir/ir.h"
 
 
 #define FUNCTION_CONST 0x0001u
@@ -92,6 +93,18 @@ namespace code {
 		VIRTUAL_ENTRY,
 		CLOSURE_POINTER,
 		CLOSURE_ENTRY
+
+	};
+
+	struct fixed_value {
+
+		int32_t type = 0;
+		int32_t global = -1;
+		int64_t number = 0;
+		stock::list < uint8_t > bytes;
+		stock::list < ir_relocation > relocations;
+		stock::text shown;
+		int32_t symbol = -1;
 
 	};
 

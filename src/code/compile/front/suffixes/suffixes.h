@@ -12,6 +12,8 @@ namespace code {
 
 	bool suffixes_takes ( const translation& t, int32_t symbol, type_kind kind );
 
+	bool suffixes_takes_text ( translation& t, int32_t symbol, const template_argument& text, int32_t place );
+
 	operand suffixes_overloads ( translation& t, const stock::text& suffix, int32_t place );
 
 	operand suffixes_number ( translation& t, const piece& literal, const number_form& form, int32_t place );

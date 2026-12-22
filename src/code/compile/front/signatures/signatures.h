@@ -26,6 +26,8 @@ namespace code {
 
 	void signatures_enumerator ( const translation& t, int32_t type, int64_t value, stock::writer& out );
 
+	void signatures_member ( const translation& t, int32_t type, int64_t value, stock::writer& out );
+
 	void signatures_value ( const translation& t, int32_t type, int64_t value, stock::writer& out );
 
 	void signatures_arguments ( const translation& t, const template_argument* arguments, int32_t count, int32_t pattern, stock::writer& out );

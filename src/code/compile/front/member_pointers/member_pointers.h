@@ -1,5 +1,6 @@
 #pragma once
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/mangle/mangle.h"
 
 namespace code {
 
@@ -36,6 +37,8 @@ namespace code {
 	bool member_pointers_name ( translation& t, operand& out );
 	operand member_pointers_field ( translation& t, int32_t field_index, int32_t place );
 	operand member_pointers_function ( translation& t, int32_t function_index, int32_t place );
+	void member_pointers_entry_name ( translation& t, mangle_state& state, int32_t function_index, int64_t offset, stock::writer& out );
+
 	int32_t member_pointers_entry ( translation& t, int32_t function_index, int64_t slot );
 	void member_pointers_emit_entry ( translation& t, int32_t function_index );
 

@@ -1,7 +1,9 @@
 #include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/special/special.h"
+#include "code/compile/front/fixed/names/names.h"
 #include "code/compile/front/linkage/linkage.h"
+#include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "stock/codecs/hex/hex.h"
 #include "code/compile/front/suffixes/suffixes.h"
@@ -226,15 +228,18 @@ void code::mangle_template_id ( translation& t, int32_t template_index, int32_t 
 
 }
 
-bool code::mangle_typed_value ( translation& t, int32_t template_index, int32_t index ) {
+code::spelled_type code::mangle_typed_value ( translation& t, int32_t template_index, int32_t index ) {
 
 	const template_parameter& one = t.templates [ template_index ].parameters [ index ];
 
-	return !one.is_type && !one.is_template && closures_has_auto ( t, one.value_type );
+	if ( one.is_type || one.is_template || !closures_has_auto ( t, one.value_type ) )
+		return spelled_type::NEVER;
+
+	return types_is_reference ( t.types, one.value_type ) ? spelled_type::PARTS : spelled_type::ALWAYS;
 
 }
 
-void code::mangle_argument ( translation& t, mangle_state& state, const template_argument& argument, bool typed, stock::writer& out ) {
+void code::mangle_argument ( translation& t, mangle_state& state, const template_argument& argument, spelled_type typed, stock::writer& out ) {
 
 	if ( argument.kind == argument_kind::TYPE ) {
 
@@ -271,9 +276,17 @@ void code::mangle_argument ( translation& t, mangle_state& state, const template
 
 	}
 
+	if ( argument.kind == argument_kind::OBJECT ) {
+
+		fixed_names_argument ( t, state, static_cast < int32_t > ( argument.value ), typed, out );
+
+		return;
+
+	}
+
 	if ( argument.kind == argument_kind::VALUE || argument.kind == argument_kind::VALUE_PARAM ) {
 
-		if ( typed ) {
+		if ( typed != spelled_type::NEVER ) {
 
 			out.add ( "$M" );
 			mangle_type ( t, state, argument.type, out );
@@ -281,6 +294,20 @@ void code::mangle_argument ( translation& t, mangle_state& state, const template
 		} else {
 
 			out.letter ( '$' );
+
+		}
+
+		if ( types_kind ( t.types, argument.type ) == type_kind::MEMBER && member_pointers_shape ( t, argument.type ) == member_shape::SHARED ) {
+
+			bool null = argument.value == member_pointers_null ( t, argument.type ).number;
+
+			out.letter ( null ? '0' : 'F' );
+			mangle_number ( null ? 0 : member_pointers_adjust ( argument.value ), out );
+
+			if ( !null )
+				mangle_number ( member_pointers_table ( argument.value ), out );
+
+			return;
 
 		}
 
@@ -708,8 +735,15 @@ void code::mangle_function_name ( translation& t, mangle_state& state, int32_t f
 
 void code::mangle_function ( translation& t, int32_t function_index, stock::writer& out ) {
 
-	const function one = t.functions [ function_index ];
 	mangle_state state;
+
+	mangle_function_in ( t, state, function_index, out );
+
+}
+
+void code::mangle_function_in ( translation& t, mangle_state& state, int32_t function_index, stock::writer& out ) {
+
+	const function one = t.functions [ function_index ];
 
 	out.letter ( '?' );
 	mangle_function_name ( t, state, function_index, out );
@@ -799,6 +833,12 @@ void code::mangle_variable_type ( translation& t, mangle_state& state, int32_t t
 void code::mangle_variable ( translation& t, int32_t name, int32_t scope, int32_t type, bool member, uint8_t access, stock::writer& out ) {
 
 	mangle_state state;
+
+	mangle_variable_in ( t, state, name, scope, type, member, access, out );
+
+}
+
+void code::mangle_variable_in ( translation& t, mangle_state& state, int32_t name, int32_t scope, int32_t type, bool member, uint8_t access, stock::writer& out ) {
 
 	out.letter ( '?' );
 	mangle_piece ( state, names_letters ( t.names, name ), names_size ( t.names, name ), out );

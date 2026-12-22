@@ -273,8 +273,10 @@ void code::scopes_write_arguments ( const translation& t, const template_argumen
 			out.number ( one.value );
 		else if ( one.kind == argument_kind::VALUE_PARAM )
 			out.letter ( '$' ).number ( one.value );
-		else if ( one.kind == argument_kind::EXPRESSION )
+		else if ( one.kind == argument_kind::EXPRESSION || one.kind == argument_kind::HELD )
 			out.add ( "(expression)" );
+		else if ( one.kind == argument_kind::OBJECT )
+			out.add ( t.fixed_values [ static_cast < int32_t > ( one.value ) ].shown );
 		else if ( one.kind == argument_kind::TEMPLATE )
 			scopes_write_template ( t, static_cast < int32_t > ( one.value ), out );
 		else

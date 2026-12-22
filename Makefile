@@ -122,6 +122,8 @@ SOURCES = \
 	src/code/compile/front/expressions/type_of/type_of.cpp \
 	src/code/compile/front/expressions/unary/unary.cpp \
 	src/code/compile/front/expressions/values/values.cpp \
+	src/code/compile/front/fixed/names/names.cpp \
+	src/code/compile/front/fixed/values/values.cpp \
 	src/code/compile/front/fixed_calls/fixed_calls.cpp \
 	src/code/compile/front/guides/guides.cpp \
 	src/code/compile/front/immediate/immediate.cpp \
@@ -958,6 +960,7 @@ SOURCES = \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
 	src/tests/targeting_tests/targeting_tests.cpp \
 	src/tests/tcp_tests/tcp_tests.cpp \
+	src/tests/template_value_tests/template_value_tests.cpp \
 	src/tests/templating_tests/templating_tests.cpp \
 	src/tests/text_tests/text_tests.cpp \
 	src/tests/texture_files_tests/texture_files_tests.cpp \
@@ -1235,6 +1238,8 @@ HEADERS = \
 	src/code/compile/front/expressions/type_of/type_of.h \
 	src/code/compile/front/expressions/unary/unary.h \
 	src/code/compile/front/expressions/values/values.h \
+	src/code/compile/front/fixed/names/names.h \
+	src/code/compile/front/fixed/values/values.h \
 	src/code/compile/front/fixed_calls/fixed_calls.h \
 	src/code/compile/front/guides/guides.h \
 	src/code/compile/front/immediate/immediate.h \
@@ -2099,6 +2104,7 @@ HEADERS = \
 	src/tests/tables_text_tests/tables_text_tests.h \
 	src/tests/targeting_tests/targeting_tests.h \
 	src/tests/tcp_tests/tcp_tests.h \
+	src/tests/template_value_tests/template_value_tests.h \
 	src/tests/templating_tests/templating_tests.h \
 	src/tests/text_tests/text_tests.h \
 	src/tests/texture_files_tests/texture_files_tests.h \

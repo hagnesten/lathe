@@ -211,7 +211,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		arguments = named.arguments;
 
 		for ( int32_t i = 0; i < arguments.count ( ); i++ )
-			if ( arguments [ i ].kind == argument_kind::VALUE && !templates_settle_value ( t, named.template_index, i, arguments, arguments [ i ], named.place ) )
+			if ( templates_unsettled ( arguments [ i ].kind ) && !templates_settle_value ( t, named.template_index, i, arguments, arguments [ i ], named.place ) )
 				return -1;
 
 		int32_t key = types_template_id ( t.types, named.template_index, arguments.data ( ), arguments.count ( ) );

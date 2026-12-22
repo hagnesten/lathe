@@ -17,6 +17,7 @@ namespace code {
 		stock::list < template_argument > arguments;
 		int64_t value = 0;
 		int32_t pack_element = -1;
+		int32_t object = -1;
 
 	};
 

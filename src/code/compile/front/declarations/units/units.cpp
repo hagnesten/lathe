@@ -157,6 +157,7 @@ void code::declarations_one ( translation& t, bool member ) {
 
 	specifiers given;
 	int32_t start = t.at;
+	int32_t errors = t.errors;
 
 	if ( !declarations_specifiers ( t, given ) ) {
 
@@ -172,12 +173,12 @@ void code::declarations_one ( translation& t, bool member ) {
 		const piece& here = read_peek ( t );
 		stock::writer message;
 
-		if ( here.kind == token_kind::NAME && here.name >= KEYWORD_FINAL ) {
+		if ( t.errors == errors && here.kind == token_kind::NAME && here.name >= KEYWORD_FINAL ) {
 
 			message.add ( "unknown type name " ).add ( here.letters, here.size );
 			read_problem ( t, t.at, message );
 
-		} else {
+		} else if ( t.errors == errors ) {
 
 			read_problem ( t, t.at == start ? t.at : start, "expected a declaration" );
 

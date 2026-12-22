@@ -1,5 +1,7 @@
 #include "code/compile/front/templates/templates.h"
+#include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/special/special.h"
+#include "code/compile/front/fixed/values/values.h"
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/linkage/linkage.h"
@@ -646,23 +648,15 @@ bool code::templates_one_argument ( translation& t, template_argument& out ) {
 
 	t.at = start;
 
-	operand value;
 	bool angle = t.in_angle;
 
 	t.in_angle = true;
 
-	bool fine = expressions_constant ( t, value );
+	bool fine = fixed_values_read ( t, out );
 
 	t.in_angle = angle;
 
-	if ( !fine )
-		return false;
-
-	out.kind = argument_kind::VALUE;
-	out.type = value.type;
-	out.value = value.number;
-
-	return true;
+	return fine;
 
 }
 
@@ -765,12 +759,22 @@ bool code::templates_argument_list ( translation& t, stock::list < template_argu
 
 }
 
+bool code::templates_unsettled ( argument_kind kind ) {
+
+	return kind == argument_kind::VALUE || kind == argument_kind::HELD || kind == argument_kind::OBJECT;
+
+}
+
 bool code::templates_settle_value ( translation& t, int32_t template_index, int32_t parameter, const stock::list < template_argument >& before, template_argument& value, int32_t place ) {
 
-	int32_t type = templates_value_type ( t, template_index, parameter, before, value.type );
+	bool plain = value.kind == argument_kind::VALUE;
+	int32_t type = templates_value_type ( t, template_index, parameter, before, plain ? value.type : 0 );
 
 	if ( type == 0 )
 		return false;
+
+	if ( !plain || closures_has_auto ( t, type ) || types_is_reference ( t.types, type ) || types_is_record ( t.types, type ) || types_is_floating ( t.types, type ) )
+		return fixed_values_settle ( t, type, value, place );
 
 	type_kind kind = types_kind ( t.types, type );
 	bool null = types_kind ( t.types, value.type ) == type_kind::NULLPTR;
@@ -832,7 +836,7 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 
 				template_argument given = templates_as_wanted ( t, one, raw [ used ] );
 
-				if ( given.kind == argument_kind::VALUE && !templates_settle_value ( t, primary, i, out, given, place ) )
+				if ( templates_unsettled ( given.kind ) && !templates_settle_value ( t, primary, i, out, given, place ) )
 					return false;
 
 				held.push ( given );
@@ -868,7 +872,7 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 
 			}
 
-			if ( given.kind == argument_kind::VALUE && !templates_settle_value ( t, primary, i, out, given, place ) )
+			if ( templates_unsettled ( given.kind ) && !templates_settle_value ( t, primary, i, out, given, place ) )
 				return false;
 
 			out.push ( given );
@@ -916,7 +920,7 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 		if ( !fine )
 			return false;
 
-		if ( made.kind == argument_kind::VALUE && !templates_settle_value ( t, primary, i, out, made, place ) )
+		if ( templates_unsettled ( made.kind ) && !templates_settle_value ( t, primary, i, out, made, place ) )
 			return false;
 
 		out.push ( made );
@@ -997,6 +1001,7 @@ int32_t code::templates_bind ( translation& t, int32_t template_index, const tem
 
 			t.symbols [ named ].type = given.type;
 			t.symbols [ named ].value = given.value;
+			t.symbols [ named ].entity = given.kind == argument_kind::OBJECT ? static_cast < int32_t > ( given.value ) : -1;
 
 			if ( given.kind == argument_kind::VALUE_PARAM || given.kind == argument_kind::EXPRESSION )
 				t.symbols [ named ].first = TEMPLATES_PLACEHOLDER;
@@ -1035,7 +1040,7 @@ int32_t code::templates_bind_placeholders ( translation& t, int32_t template_ind
 			t.symbols [ named ].first = given.first;
 			t.symbols [ named ].count = given.count;
 
-			if ( given.kind == argument_kind::TEMPLATE )
+			if ( given.kind == argument_kind::TEMPLATE || given.kind == argument_kind::OBJECT )
 				t.symbols [ named ].entity = static_cast < int32_t > ( given.value );
 
 			continue;

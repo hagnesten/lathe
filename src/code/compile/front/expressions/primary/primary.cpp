@@ -12,6 +12,7 @@
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/fixed/values/values.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/qualify/qualify.h"
@@ -352,6 +353,10 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 
 		case symbol_kind::ENUMERATOR:
 		case symbol_kind::VALUE:
+
+			if ( found.object >= 0 )
+				return fixed_values_operand ( t, found.object, found.place );
+
 
 			made = convert_constant ( found.type, found.value );
 			made.place = found.place;
