@@ -711,6 +711,8 @@ To play over a bad connection, `play_network` (Play over the network in the Play
 
 While a networked game plays and the profiler records, each frame keeps the network's numbers and the profiler's network lane shows them for the picked frame: how many clients are in, their average round trip and loss, the bytes the server sent and received since the frame before, the size of its last snapshot and the clients' corrections. Saved profiles keep them.
 
+![A server and two players in the Profiler: the network lane of the picked frame under the main thread, the graphics card and the memory](../media/network-lane.png)
+
 ### Reading a shot
 
 The Network view (`view_show view=network`, or `network_page page=hidden` for one of its pages: shots, guesses, events, hidden or connections) lists on its Shots page the newest 256 rays cast with `cast_3d_seen_by` for a player in the networked game being played:
