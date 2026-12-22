@@ -49,6 +49,16 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 }
 
+world::placed_transform workshop::views_space_body ( const world::world& in, world::entity one ) {
+
+	world::placed_transform made = play::drawing_place ( in, one );
+
+	figures_box ( in, one, made );
+
+	return made;
+
+}
+
 void workshop::views_space_collider ( const world::world& in, world::entity one, const double* eye, stock::list < graphics::mesh_line >& out ) {
 
 	const float green [ 4 ] = { 0.36f, 0.86f, 0.46f, 0.95f };
@@ -177,7 +187,7 @@ uint64_t workshop::views_space_pick ( const shell& made, const world::world& in,
 		if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene || !views_space_counts ( in, one, solid ) || !hiding_pickable ( made.hiding, in, one ) )
 			continue;
 
-		if ( views_space_hit_box ( play::drawing_place ( in, one ), solid ? 0.0f : SPACE_GIZMO * 2.0f, from, toward, hit ) && hit < distance ) {
+		if ( views_space_hit_box ( views_space_body ( in, one ), solid ? 0.0f : SPACE_GIZMO * 2.0f, from, toward, hit ) && hit < distance ) {
 
 			distance = hit;
 			best = world::scene_key ( in, one );
@@ -413,7 +423,7 @@ void workshop::views_space_frame ( shell& made ) {
 		if ( shaped && shape == lathe::MESH_3D_PLANE )
 			continue;
 
-		world::placed_transform placed = play::drawing_place ( *in, one );
+		world::placed_transform placed = views_space_body ( *in, one );
 		double reach = 0.5 * stock::max ( stock::max ( stock::abs ( placed.scale.x ), stock::abs ( placed.scale.y ) ), stock::abs ( placed.scale.z ) );
 		double at [ 3 ] = { placed.position.x, placed.position.y, placed.position.z };
 
@@ -499,7 +509,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 			world::placed_transform placed = play::drawing_place ( *in, chosen );
 
-			views_space_box ( placed, solid ? 0.0f : SPACE_GIZMO * 2.0f, eye, accent, view.lines );
+			views_space_box ( views_space_body ( *in, chosen ), solid ? 0.0f : SPACE_GIZMO * 2.0f, eye, accent, view.lines );
 
 			if ( !made.play.playing ) {
 
@@ -712,7 +722,7 @@ void workshop::views_space_focus ( shell& made, const world::world& in ) {
 
 	}
 
-	world::placed_transform placed = play::drawing_place ( in, chosen );
+	world::placed_transform placed = views_space_body ( in, chosen );
 	float reach = stock::max ( stock::max ( stock::abs ( placed.scale.x ), stock::abs ( placed.scale.y ) ), stock::abs ( placed.scale.z ) );
 
 	made.orbit.pivot [ 0 ] = placed.position.x;

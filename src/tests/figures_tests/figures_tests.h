@@ -35,6 +35,8 @@ namespace tests {
 
 	void selected_characters_draw_their_skeleton ( check& report );
 
+	void characters_are_picked_and_framed_by_their_body ( check& report );
+
 	void figures_tests ( suite& into );
 
 }

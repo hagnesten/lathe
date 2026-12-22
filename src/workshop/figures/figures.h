@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "world/world/world.h"
+#include "world/links/transforms/transforms.h"
 #include "graphics/meshes/meshes.h"
 #include "workshop/actions/actions.h"
 #include "workshop/keyframes/keyframes.h"
@@ -13,6 +14,7 @@
 #define FIGURES_ROW 4
 #define FIGURES_ACROSS 200.0f
 #define FIGURES_DOWN 80.0f
+#define FIGURES_FLESH 0.1f
 
 namespace workshop {
 
@@ -43,5 +45,7 @@ namespace workshop {
 	bool figures_preview_pose ( const animation::shelf_model& model, const char* machine, const shown_figure& shown, animation::pose& out, stock::text& why );
 
 	void figures_skeleton_lines ( const world::world& in, world::entity one, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
+
+	bool figures_box ( const world::world& in, world::entity one, world::placed_transform& out );
 
 }

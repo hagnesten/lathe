@@ -2,6 +2,7 @@
 #include "tests/figure_tools/figure_tools.h"
 #include "tests/animator_tests/animator_tests.h"
 #include "workshop/figures/figures.h"
+#include "workshop/views/space/space.h"
 #include "play/characters/characters.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "animation/skeletal/ragdolls/ragdolls.h"
@@ -280,10 +281,42 @@ void tests::selected_characters_draw_their_skeleton ( check& report ) {
 
 }
 
+void tests::characters_are_picked_and_framed_by_their_body ( check& report ) {
+
+	figures_bench made;
+	workshop::shell shell;
+
+	if ( !figures_bench_open ( report, made ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	world::world& game = made.bench.game;
+	const double chest [ 3 ] = { 2.0, 1.3, 4.0 };
+	const double over [ 3 ] = { 2.0, 2.3, 4.0 };
+	const float ahead [ 3 ] = { 0.0f, 0.0f, -1.0f };
+	float distance = 0.0f;
+
+	shell.doc = &made.bench.doc;
+	shell.selected = made.hero;
+	report.expect ( workshop::views_space_pick ( shell, game, chest, ahead, distance ) == 0, "a plain model is picked by a box of its scale at its feet, below this ray" );
+	figures_act ( made, stock::writer ( ).add ( "character_create id=@" ).natural ( made.hero ).get ( ) );
+	report.expect ( workshop::views_space_pick ( shell, game, chest, ahead, distance ) == made.hero && distance > 4.0f && distance < 5.0f, "a character is picked by a ray at its chest, between 4 and 5 m away" );
+	report.expect ( workshop::views_space_pick ( shell, game, over, ahead, distance ) == 0, "and not by one over its head" );
+	workshop::views_space_focus ( shell, game );
+	report.expect ( stock::abs ( shell.orbit.pivot [ 0 ] - 2.0 ) < 0.05 && shell.orbit.pivot [ 1 ] > 0.7 && shell.orbit.pivot [ 1 ] < 1.1 && shell.orbit.distance > 3.0f, "Frame turns about its middle, far enough away to show it whole" );
+	figures_bench_close ( made );
+
+}
+
 void tests::figures_tests ( suite& into ) {
 
 	into.add ( "character_actions_animate_preview_and_undo", character_actions_animate_preview_and_undo );
 	into.add ( "ragdoll_and_machine_actions_write_their_files", ragdoll_and_machine_actions_write_their_files );
 	into.add ( "selected_characters_draw_their_skeleton", selected_characters_draw_their_skeleton );
+	into.add ( "characters_are_picked_and_framed_by_their_body", characters_are_picked_and_framed_by_their_body );
 
 }

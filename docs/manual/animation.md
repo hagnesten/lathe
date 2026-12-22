@@ -559,7 +559,7 @@ These actions set a 3D character up; each runs from the Component menu, the cons
 | `animation_edit_3d id=@N clip= state= time= playing=` | Shows the character's clips in the Animation view at a clip or a state of its machine's first layer, a time, playing or paused |
 | `animation_preview_3d id=@N clip= state= time= layer= x= y= playing=` | Poses the character as a clip or a state has it at a time while the game is stopped, or at rest with neither; `x` and `y` pick a place in the state's spread, and a state of a later layer is shown over the first layer's start state. It is not a step |
 
-Selecting a character in the scene view draws its skeleton over the model: a line from each skinned joint to its parent, in the accent color, posed as the character is.
+Selecting a character in the scene view draws its skeleton over the model: a line from each skinned joint to its parent, in the accent color, posed as the character is. The box around the skeleton, 10 cm wider on each side, is what a click picks and what Frame shows.
 
 When the selection is an animated character and no 2D clip is open, the Animation view shows its 3D clips: a ruler in seconds, a row for each joint the clip moves with a mark at each of its keys, and the playhead. For a state, each of its clips is a row, named with the share its spread gives it at the parameters' starting values, and its keys are spread over the state's length. The bar picks a clip or a state, plays it in place and puts the character back at rest. Clicking or dragging along the rows moves the playhead and poses the character in the scene view as it goes; letting go runs `animation_edit_3d` with the time.
 

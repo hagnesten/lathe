@@ -53,6 +53,8 @@ namespace workshop {
 
 	bool views_space_counts ( const world::world& in, world::entity one, bool& solid );
 
+	world::placed_transform views_space_body ( const world::world& in, world::entity one );
+
 	void views_space_grid ( const double* eye, bool dark, stock::list < graphics::mesh_line >& out );
 
 	void views_space_modes ( shell& made, float x, float y );

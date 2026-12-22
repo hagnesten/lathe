@@ -665,3 +665,42 @@ void workshop::figures_skeleton_lines ( const world::world& in, world::entity on
 	}
 
 }
+
+bool workshop::figures_box ( const world::world& in, world::entity one, world::placed_transform& out ) {
+
+	const float color [ 4 ] = { };
+	world::placed_transform placed = world::transforms_world ( in, one );
+	const double at [ 3 ] = { placed.position.x, placed.position.y, placed.position.z };
+	stock::list < graphics::mesh_line > bones;
+	float low [ 3 ] = { };
+	float high [ 3 ] = { };
+
+	figures_skeleton_lines ( in, one, at, color, bones );
+
+	if ( bones.empty ( ) )
+		return false;
+
+	for ( int32_t a = 0; a < 3; a++ ) {
+
+		low [ a ] = bones [ 0 ].from [ a ];
+		high [ a ] = low [ a ];
+
+		for ( const graphics::mesh_line& bone : bones ) {
+
+			low [ a ] = stock::min ( low [ a ], stock::min ( bone.from [ a ], bone.to [ a ] ) );
+			high [ a ] = stock::max ( high [ a ], stock::max ( bone.from [ a ], bone.to [ a ] ) );
+
+		}
+
+		low [ a ] -= FIGURES_FLESH;
+		high [ a ] += FIGURES_FLESH;
+
+	}
+
+	out.position = { at [ 0 ] + ( low [ 0 ] + high [ 0 ] ) * 0.5f, at [ 1 ] + ( low [ 1 ] + high [ 1 ] ) * 0.5f, at [ 2 ] + ( low [ 2 ] + high [ 2 ] ) * 0.5f };
+	out.rotation = stock::quaternion ( );
+	out.scale = { high [ 0 ] - low [ 0 ], high [ 1 ] - low [ 1 ], high [ 2 ] - low [ 2 ] };
+
+	return true;
+
+}
