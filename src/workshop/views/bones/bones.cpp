@@ -54,7 +54,7 @@ bool workshop::views_bones_entity ( const shell& made, const world::world& in, w
 
 				}
 
-				views_bones_label ( made, in, one, paint, right, middle );
+				views_scene_tag ( made, paint, naming_title ( in, one ).get ( ), right + made.look.space, middle, x + width );
 
 			}
 
@@ -72,7 +72,7 @@ bool workshop::views_bones_entity ( const shell& made, const world::world& in, w
 		float ty = 0.0f;
 
 		views_bones_screen ( made, in, one, x, y, width, height, ox, oy, tx, ty );
-		views_bones_label ( made, in, one, paint, stock::max ( ox, tx ), ( oy + ty ) * 0.5f );
+		views_scene_tag ( made, paint, naming_title ( in, one ).get ( ), stock::max ( ox, tx ) + made.look.space, ( oy + ty ) * 0.5f, x + width );
 
 	}
 
@@ -220,12 +220,6 @@ void workshop::views_bones_outline ( const shell& made, const animation::skin_me
 		graphics::canvas_line ( paint, ax, ay, bx, by, thickness, color );
 
 	}
-
-}
-
-void workshop::views_bones_label ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float sx, float sy ) {
-
-	views_scene_words ( made, paint, naming_title ( in, one ).get ( ), stock::round ( sx + made.look.space ), stock::round ( sy - made.look.text * 0.5f ), gui::style_color ( made.look, gui::tone::TEXT ) );
 
 }
 

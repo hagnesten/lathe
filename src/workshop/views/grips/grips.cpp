@@ -245,20 +245,8 @@ void workshop::views_grips_draw ( const shell& made, const world::world& in, con
 		graphics::canvas_rounded ( paint, left - 1.0f, top - 1.0f, GRIPS_SIDE + 2.0f, GRIPS_SIDE + 2.0f, GRIPS_RADIUS + 1.0f, panel );
 		graphics::canvas_rounded ( paint, left, top, GRIPS_SIDE, GRIPS_SIDE, GRIPS_RADIUS, g == lit ? text : accent );
 
-		if ( g != lit )
-			continue;
-
-		const stock::text& name = rig->made.grips [ g ].name;
-		float wide = 0.0f;
-		float tall = 0.0f;
-		float inset = made.look.space_small;
-
-		gui::layout_text ( made.ui, name.get ( ), made.look.text, wide, tall );
-
-		float label = stock::min ( left + GRIPS_SIDE + made.look.space, view.x + view.width - wide - inset * 2.0f );
-
-		graphics::canvas_rounded ( paint, label, stock::round ( sy - tall * 0.5f ) - inset, wide + inset * 2.0f, tall + inset * 2.0f, 4.0f, gui::style_color ( made.look, gui::tone::RAISED ) );
-		views_scene_words ( made, paint, name.get ( ), label + inset, stock::round ( sy - tall * 0.5f ), text );
+		if ( g == lit )
+			views_scene_tag ( made, paint, rig->made.grips [ g ].name.get ( ), left + GRIPS_SIDE + made.look.space, sy, view.x + view.width );
 
 	}
 

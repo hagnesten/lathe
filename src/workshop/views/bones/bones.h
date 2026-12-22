@@ -24,8 +24,6 @@ namespace workshop {
 
 	void views_bones_outline ( const shell& made, const animation::skin_mesh& mesh, graphics::canvas& paint, float x, float y, float width, float height, const float* color, float thickness );
 
-	void views_bones_label ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float sx, float sy );
-
 	int32_t views_bones_hit ( const shell& made, const world::world& in, world::entity one, float x, float y, float width, float height, float px, float py );
 
 	bool views_bones_inside ( const animation::skin_mesh& mesh, double wx, double wy );

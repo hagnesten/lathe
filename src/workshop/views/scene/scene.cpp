@@ -773,7 +773,8 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 	for ( int32_t c = 0; c < 4; c++ )
 		reach = stock::max ( reach, points [ c ] [ 0 ] - sx );
 
-	views_scene_words ( made, paint, naming_title ( in, one ).get ( ), stock::round ( sx + stock::max ( reach, SCENE_MARK * 0.5f ) + made.look.space ), stock::round ( sy - made.look.text * 0.5f ), gui::style_color ( made.look, gui::tone::TEXT ) );
+	if ( sx - reach < x + width )
+		views_scene_tag ( made, paint, naming_title ( in, one ).get ( ), sx + stock::max ( reach, SCENE_MARK * 0.5f ) + made.look.space, sy, x + width );
 
 }
 
@@ -1064,6 +1065,28 @@ void workshop::views_scene_drag ( shell& made, const world::world& in, world::en
 double workshop::views_scene_snap ( double value, double step ) {
 
 	return step > 0.0 ? stock::round ( value / step ) * step : value;
+
+}
+
+void workshop::views_scene_tag ( const shell& made, graphics::canvas& paint, const char* words, float left, float middle, float edge ) {
+
+	if ( !made.font )
+		return;
+
+	fonts::text_layout laid;
+	fonts::text_style style;
+
+	style.size = made.look.text;
+	fonts::layout_text ( *made.font, words, stock::length ( words ), style, laid );
+
+	float inset = made.look.space_small;
+	float wide = stock::ceil ( laid.width ) + inset * 2.0f;
+	float tall = stock::ceil ( laid.height );
+	float at = stock::round ( stock::min ( left, edge - wide - inset ) );
+	float top = stock::round ( middle - tall * 0.5f );
+
+	graphics::canvas_rounded ( paint, at, top - inset, wide, tall + inset * 2.0f, SCENE_TAG_RADIUS, gui::style_color ( made.look, gui::tone::RAISED ) );
+	graphics::canvas_text ( paint, *made.font, made.ui.face, style.size, laid, at + inset, top, gui::style_color ( made.look, gui::tone::TEXT ) );
 
 }
 
