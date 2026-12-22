@@ -241,7 +241,7 @@ void workshop::hiding_register ( action_registry& registry ) {
 
 bool workshop::hiding_ids ( action_context& at, const action_values& given, stock::list < uint64_t >& out, action_result& result ) {
 
-	stock::text typed ( given.get ( "ids" ) ? given.get ( "ids" ) : "" );
+	stock::text typed ( given.get ( "ids" ) );
 	int32_t from = 0;
 
 	out.clear ( );
@@ -416,7 +416,7 @@ bool workshop::hiding_show_all ( action_context& at, const action_values& given,
 
 bool workshop::hiding_filter ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text typed ( given.get ( "components" ) ? given.get ( "components" ) : "" );
+	stock::text typed ( given.get ( "components" ) );
 	stock::list < stock::text > names;
 	int32_t from = 0;
 

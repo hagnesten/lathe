@@ -38,7 +38,7 @@ bool workshop::placing_at ( action_context& at, uint64_t id, const char* x, cons
 
 bool workshop::placing_place ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text path ( given.get ( "path" ) ? given.get ( "path" ) : "" );
+	stock::text path ( given.get ( "path" ) );
 	stock::text root = browsing_root ( *at.game );
 	stock::text relative;
 	content::asset_kind kind = content::kinds_of ( path );

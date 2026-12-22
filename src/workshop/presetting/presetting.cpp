@@ -347,8 +347,8 @@ void workshop::presetting_register ( action_registry& registry ) {
 
 bool workshop::presetting_ready ( action_context& at, const action_values& given, stock::text& type, stock::text& name, bool named, action_result& out ) {
 
-	type = stock::text ( given.get ( "type" ) ? given.get ( "type" ) : "" );
-	name = stock::text ( given.get ( "name" ) ? given.get ( "name" ) : "" );
+	type = stock::text ( given.get ( "type" ) );
+	name = stock::text ( given.get ( "name" ) );
 
 	if ( presetting_folder ( at ).empty ( ) ) {
 
@@ -424,7 +424,7 @@ bool workshop::presetting_apply ( action_context& at, const action_values& given
 	stock::text type;
 	stock::text name;
 	stock::list < uint64_t > ids;
-	stock::text typed ( given.get ( "ids" ) ? given.get ( "ids" ) : "" );
+	stock::text typed ( given.get ( "ids" ) );
 	int32_t from = 0;
 
 	if ( !presetting_ready ( at, given, type, name, true, out ) )
@@ -555,7 +555,7 @@ bool workshop::presetting_delete ( action_context& at, const action_values& give
 bool workshop::presetting_presets ( action_context& at, const action_values& given, action_result& out ) {
 
 	stock::list < preset_file > files;
-	stock::text only ( given.get ( "type" ) ? given.get ( "type" ) : "" );
+	stock::text only ( given.get ( "type" ) );
 	stock::writer value;
 	int32_t count = 0;
 

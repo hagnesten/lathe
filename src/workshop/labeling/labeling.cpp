@@ -319,7 +319,7 @@ bool workshop::labeling_label ( action_context& at, const action_values& given, 
 	stock::list < file_labels > all;
 	stock::list < stock::text > labels;
 
-	if ( !making_relative ( root, stock::text ( given.get ( "path" ) ? given.get ( "path" ) : "" ), relative ) || !os::file_exists ( stock::path_join ( root, relative ) ) || os::file_is_folder ( stock::path_join ( root, relative ) ) ) {
+	if ( !making_relative ( root, stock::text ( given.get ( "path" ) ), relative ) || !os::file_exists ( stock::path_join ( root, relative ) ) || os::file_is_folder ( stock::path_join ( root, relative ) ) ) {
 
 		out.message = stock::text ( stock::writer ( ).add ( "the file must be one in the game's folder, " ).add ( root ).get ( ) );
 
@@ -328,7 +328,7 @@ bool workshop::labeling_label ( action_context& at, const action_values& given, 
 	}
 
 	labeling_read ( at.game->folder, all );
-	labeling_split ( stock::text ( given.get ( "labels" ) ? given.get ( "labels" ) : "" ), labels );
+	labeling_split ( stock::text ( given.get ( "labels" ) ), labels );
 	labeling_set ( all, relative, labels );
 
 	if ( !labeling_write ( at.game->folder, all, out.message ) )
@@ -400,8 +400,8 @@ bool workshop::labeling_list ( action_context& at, const action_values& given, a
 
 bool workshop::searching_save ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text name ( given.get ( "name" ) ? given.get ( "name" ) : "" );
-	stock::text query ( given.get ( "query" ) ? given.get ( "query" ) : "" );
+	stock::text name ( given.get ( "name" ) );
+	stock::text query ( given.get ( "query" ) );
 	const char* replace = given.get ( "replace" );
 	stock::list < saved_search > all;
 
@@ -447,7 +447,7 @@ bool workshop::searching_save ( action_context& at, const action_values& given, 
 bool workshop::searching_forget ( action_context& at, const action_values& given, action_result& out ) {
 
 	stock::list < saved_search > all;
-	stock::text name ( given.get ( "name" ) ? given.get ( "name" ) : "" );
+	stock::text name ( given.get ( "name" ) );
 
 	searching_read ( at.game->folder, all );
 
@@ -491,8 +491,8 @@ bool workshop::searching_list ( action_context& at, const action_values& given, 
 
 bool workshop::searching_use ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text name ( given.get ( "name" ) ? given.get ( "name" ) : "" );
-	stock::text query ( given.get ( "query" ) ? given.get ( "query" ) : "" );
+	stock::text name ( given.get ( "name" ) );
+	stock::text query ( given.get ( "query" ) );
 
 	if ( !at.content_search ) {
 

@@ -46,7 +46,7 @@ bool workshop::keeping_keep ( action_context& at, const action_values& given, ac
 
 	const world::world& played = *at.play->in;
 	uint64_t id = actions_id ( given.get ( "id" ) );
-	const char* name = given.get ( "type" ) ? given.get ( "type" ) : "";
+	const char* name = given.get ( "type" );
 	world::entity one = world::scenes_find ( played, id );
 	int32_t type = world::types_find ( played.types, name );
 

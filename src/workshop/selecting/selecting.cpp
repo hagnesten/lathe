@@ -112,8 +112,8 @@ stock::text workshop::selecting_part ( const stock::text& whole, int32_t part, c
 bool workshop::selecting_field ( action_context& at, const action_values& given, action_result& out ) {
 
 	world::world& in = *at.doc->in;
-	stock::text whole ( given.get ( "field" ) ? given.get ( "field" ) : "" );
-	stock::text values ( given.get ( "values" ) ? given.get ( "values" ) : "" );
+	stock::text whole ( given.get ( "field" ) );
+	stock::text values ( given.get ( "values" ) );
 	int64_t part = -1;
 	int32_t dot = whole.find ( "." );
 	int32_t type = dot > 0 ? journal_type ( *at.doc, whole.part ( 0, dot ).get ( ) ) : TYPES_NONE;
@@ -182,7 +182,7 @@ bool workshop::selecting_field ( action_context& at, const action_values& given,
 
 bool workshop::selecting_add ( action_context& at, const action_values& given, action_result& out ) {
 
-	const char* name = given.get ( "type" ) ? given.get ( "type" ) : "";
+	const char* name = given.get ( "type" );
 	int32_t type = journal_type ( *at.doc, name );
 	int32_t added = 0;
 
@@ -216,7 +216,7 @@ bool workshop::selecting_add ( action_context& at, const action_values& given, a
 
 bool workshop::selecting_remove ( action_context& at, const action_values& given, action_result& out ) {
 
-	const char* name = given.get ( "type" ) ? given.get ( "type" ) : "";
+	const char* name = given.get ( "type" );
 	int32_t type = journal_type ( *at.doc, name );
 	int32_t removed = 0;
 
@@ -250,7 +250,7 @@ bool workshop::selecting_remove ( action_context& at, const action_values& given
 
 bool workshop::selecting_set ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text typed ( given.get ( "ids" ) ? given.get ( "ids" ) : "" );
+	stock::text typed ( given.get ( "ids" ) );
 	stock::list < uint64_t > ids;
 	stock::writer value;
 	int32_t from = 0;

@@ -79,7 +79,7 @@ bool workshop::finding_pick ( action_context& at, const action_values& given, ac
 
 	const world::world& in = *at.doc->in;
 	uint64_t id = actions_id ( given.get ( "id" ) );
-	stock::text whole ( given.get ( "field" ) ? given.get ( "field" ) : "" );
+	stock::text whole ( given.get ( "field" ) );
 	int32_t dot = whole.find ( "." );
 	int32_t type = dot > 0 ? world::types_find ( in.types, whole.part ( 0, dot ).get ( ) ) : TYPES_NONE;
 	const world::type_record* record = world::types_at ( in.types, type );

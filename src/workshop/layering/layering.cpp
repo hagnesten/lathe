@@ -129,7 +129,7 @@ void workshop::layering_register ( action_registry& registry ) {
 
 bool workshop::layering_find ( action_context& at, const action_values& given, stock::text& name, int32_t& type, action_result& out ) {
 
-	name = stock::text ( given.get ( "layer" ) ? given.get ( "layer" ) : "" );
+	name = stock::text ( given.get ( "layer" ) );
 	type = at.doc && at.doc->in ? layering_lookup ( *at.doc->in, name ) : -1;
 
 	if ( !at.hiding ) {

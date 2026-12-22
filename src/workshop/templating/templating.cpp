@@ -195,7 +195,7 @@ stock::text workshop::templating_scene_path ( const stock::text& project_folder,
 
 bool workshop::templating_new ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text wanted ( given.get ( "path" ) ? given.get ( "path" ) : "" );
+	stock::text wanted ( given.get ( "path" ) );
 	stock::list < scene_template > all;
 	stock::text text;
 
@@ -253,7 +253,7 @@ bool workshop::templating_new ( action_context& at, const action_values& given, 
 
 bool workshop::templating_save ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text name ( given.get ( "name" ) ? given.get ( "name" ) : "" );
+	stock::text name ( given.get ( "name" ) );
 	stock::list < scene_template > all;
 	const char* replace = given.get ( "replace" );
 
