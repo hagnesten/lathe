@@ -1273,6 +1273,7 @@ SOURCES = \
 	src/workshop/referencing/referencing.cpp \
 	src/workshop/resting/resting.cpp \
 	src/workshop/rigging/rigging.cpp \
+	src/workshop/roving/roving.cpp \
 	src/workshop/scripting/scripting.cpp \
 	src/workshop/selecting/selecting.cpp \
 	src/workshop/sharing/orders/orders.cpp \
@@ -1344,6 +1345,7 @@ SOURCES = \
 	src/workshop/views/presets/presets.cpp \
 	src/workshop/views/profiler/profiler.cpp \
 	src/workshop/views/references/references.cpp \
+	src/workshop/views/roving/roving.cpp \
 	src/workshop/views/scene/scene.cpp \
 	src/workshop/views/settings/settings.cpp \
 	src/workshop/views/sharing/sharing.cpp \
@@ -2663,6 +2665,7 @@ HEADERS = \
 	src/workshop/referencing/referencing.h \
 	src/workshop/resting/resting.h \
 	src/workshop/rigging/rigging.h \
+	src/workshop/roving/roving.h \
 	src/workshop/scripting/scripting.h \
 	src/workshop/selecting/selecting.h \
 	src/workshop/sharing/orders/orders.h \
@@ -2734,6 +2737,7 @@ HEADERS = \
 	src/workshop/views/presets/presets.h \
 	src/workshop/views/profiler/profiler.h \
 	src/workshop/views/references/references.h \
+	src/workshop/views/roving/roving.h \
 	src/workshop/views/scene/scene.h \
 	src/workshop/views/settings/settings.h \
 	src/workshop/views/sharing/sharing.h \

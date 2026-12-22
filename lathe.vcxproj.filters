@@ -4159,6 +4159,9 @@
     <Filter Include="src\workshop\rigging">
       <UniqueIdentifier>{A14651AC-442C-FEAC-7364-67850E6E52D5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\roving">
+      <UniqueIdentifier>{C9949155-A357-B119-F5E2-3020D320DF2C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\scripting">
       <UniqueIdentifier>{379A4889-428C-42C9-6A94-64724D524548}</UniqueIdentifier>
     </Filter>
@@ -4377,6 +4380,9 @@
     </Filter>
     <Filter Include="src\workshop\views\references">
       <UniqueIdentifier>{B36D0C5F-CF60-2CBA-55AA-606AEBB44A15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\roving">
+      <UniqueIdentifier>{D4EF91F2-66C7-78E4-F750-D75EC39D16D3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\scene">
       <UniqueIdentifier>{0900CF3A-338D-C3B7-D96F-79F93B0D3948}</UniqueIdentifier>
@@ -8217,6 +8223,9 @@
     <ClCompile Include="src\workshop\rigging\rigging.cpp">
       <Filter>src\workshop\rigging</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\roving\roving.cpp">
+      <Filter>src\workshop\roving</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\scripting\scripting.cpp">
       <Filter>src\workshop\scripting</Filter>
     </ClCompile>
@@ -8429,6 +8438,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\references\references.cpp">
       <Filter>src\workshop\views\references</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\roving\roving.cpp">
+      <Filter>src\workshop\views\roving</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\scene\scene.cpp">
       <Filter>src\workshop\views\scene</Filter>
@@ -12344,6 +12356,9 @@
     <ClInclude Include="src\workshop\rigging\rigging.h">
       <Filter>src\workshop\rigging</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\roving\roving.h">
+      <Filter>src\workshop\roving</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\scripting\scripting.h">
       <Filter>src\workshop\scripting</Filter>
     </ClInclude>
@@ -12556,6 +12571,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\references\references.h">
       <Filter>src\workshop\views\references</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\roving\roving.h">
+      <Filter>src\workshop\views\roving</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\scene\scene.h">
       <Filter>src\workshop\views\scene</Filter>

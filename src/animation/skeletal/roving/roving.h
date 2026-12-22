@@ -15,13 +15,15 @@
 #define ROVING_RATE 30.0f
 #define ROVING_AHEAD 3
 #define ROVING_PATH ( ROVING_AHEAD * 2 )
+#define ROVING_MOVES ( ROVING_PATH + 2 )
 #define ROVING_JOINT_PARTS 6
-#define ROVING_WIDTH_MOST ( ROVING_PATH + 2 + ROVING_JOINTS_MOST * ROVING_JOINT_PARTS )
+#define ROVING_WIDTH_MOST ( ROVING_MOVES + ROVING_JOINTS_MOST * ROVING_JOINT_PARTS )
 #define ROVING_BLOCK 16
 #define ROVING_NEAR 0.2f
 #define ROVING_MARGIN ( 2.0f / ROVING_RATE )
 #define ROVING_STILL 1.0e-4f
 #define ROVING_WORTH 0.01f
+#define ROVING_LOOPS 0.02f
 
 namespace animation {
 
@@ -41,7 +43,7 @@ namespace animation {
 		float fade = 0.25f;
 		float response = 0.1f;
 		float keep = 0.15f;
-		float path = 1.0f;
+		float travel = 1.0f;
 		float pose = 0.35f;
 		stock::list < stock::text > joints;
 		stock::list < rove_clip > clips;
@@ -63,6 +65,7 @@ namespace animation {
 		stock::list < int32_t > firsts;
 		stock::list < rove_frame > frames;
 		stock::list < float > values;
+		stock::list < float > moves;
 		stock::list < float > low;
 		stock::list < float > high;
 		float scales [ ROVING_WIDTH_MOST ] = { };
@@ -131,7 +134,9 @@ namespace animation {
 
 	int32_t roving_frame ( const roving& of, const rove_table& in, int32_t clip, float time );
 
-	stock::vector3 roving_going ( const rove_table& in, int32_t frame );
+	stock::vector3 roving_led ( const rove_table& in, int32_t frame, int32_t ahead );
+
+	stock::vector3 roving_going ( const rove_table& in, const rove_ask& ask );
 
 	void roving_lead ( const roving& of, stock::vector3 going, stock::vector3 wanted, float* out );
 
@@ -146,6 +151,10 @@ namespace animation {
 	bool roving_beside ( const roving& of, const rove_table& in, int32_t a, int32_t b );
 
 	rove_pick roving_search ( const roving& of, const rove_table& in, const rove_ask& ask );
+
+	bool roving_loops ( const shelf_model& model, int32_t clip );
+
+	void roving_list ( const shelf_model& model, roving& into );
 
 	const shelf_roving* shelf_roving_find ( const shelf_model* model, const char* path );
 

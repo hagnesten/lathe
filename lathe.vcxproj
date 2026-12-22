@@ -1241,6 +1241,7 @@
     <ClCompile Include="src\workshop\referencing\referencing.cpp" />
     <ClCompile Include="src\workshop\resting\resting.cpp" />
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
+    <ClCompile Include="src\workshop\roving\roving.cpp" />
     <ClCompile Include="src\workshop\scripting\scripting.cpp" />
     <ClCompile Include="src\workshop\selecting\selecting.cpp" />
     <ClCompile Include="src\workshop\sharing\orders\orders.cpp" />
@@ -1312,6 +1313,7 @@
     <ClCompile Include="src\workshop\views\presets\presets.cpp" />
     <ClCompile Include="src\workshop\views\profiler\profiler.cpp" />
     <ClCompile Include="src\workshop\views\references\references.cpp" />
+    <ClCompile Include="src\workshop\views\roving\roving.cpp" />
     <ClCompile Include="src\workshop\views\scene\scene.cpp" />
     <ClCompile Include="src\workshop\views\settings\settings.cpp" />
     <ClCompile Include="src\workshop\views\sharing\sharing.cpp" />
@@ -2618,6 +2620,7 @@
     <ClInclude Include="src\workshop\referencing\referencing.h" />
     <ClInclude Include="src\workshop\resting\resting.h" />
     <ClInclude Include="src\workshop\rigging\rigging.h" />
+    <ClInclude Include="src\workshop\roving\roving.h" />
     <ClInclude Include="src\workshop\scripting\scripting.h" />
     <ClInclude Include="src\workshop\selecting\selecting.h" />
     <ClInclude Include="src\workshop\sharing\orders\orders.h" />
@@ -2689,6 +2692,7 @@
     <ClInclude Include="src\workshop\views\presets\presets.h" />
     <ClInclude Include="src\workshop\views\profiler\profiler.h" />
     <ClInclude Include="src\workshop\views\references\references.h" />
+    <ClInclude Include="src\workshop\views\roving\roving.h" />
     <ClInclude Include="src\workshop\views\scene\scene.h" />
     <ClInclude Include="src\workshop\views\settings\settings.h" />
     <ClInclude Include="src\workshop\views\sharing\sharing.h" />

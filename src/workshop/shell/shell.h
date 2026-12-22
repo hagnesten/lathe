@@ -34,6 +34,7 @@
 #include "play/delays/delays.h"
 #include "workshop/machining/machining.h"
 #include "workshop/wiring/wiring.h"
+#include "workshop/roving/roving.h"
 #include "workshop/grips/grips.h"
 #include "workshop/mixing/mixing.h"
 #include "workshop/toning/toning.h"
@@ -401,6 +402,7 @@ namespace workshop {
 		animation_state animation;
 		machine_sheet machine;
 		wiring_sheet wiring;
+		roving_sheet roving;
 		stock::list < uint64_t > rigged;
 		mixing_sheet mixing;
 		turning_state turning;

@@ -920,7 +920,7 @@ The list is a `.rove` file:
 	"fade": 0.25,
 	"response": 0.1,
 	"keep": 0.15,
-	"path": 1,
+	"travel": 1,
 	"pose": 0.35,
 	"joints": [ "Foot L", "Foot R" ],
 	"clips": [
@@ -938,7 +938,7 @@ The list is a `.rove` file:
 | `fade` | Seconds it takes to go over to a new place |
 | `response` | How soon the character is expected to go as asked: with 0.1 it is 63% of the way there after a tenth of a second. Longer suits a list with clips that start and stop |
 | `keep` | How much closer another place has to be before it is taken, as a share: 0.15 is 15% |
-| `path`, `pose` | How much going where it is asked counts, and how much looking like it does now |
+| `travel`, `pose` | How much going where it is asked counts, and how much looking like it does now |
 | `joints` | Up to 8 joints whose places and speeds are compared; both feet when left out |
 | `loop` | Off for a clip that plays once. It is left before its end, and not entered where less than a fade would be left to play |
 | `bias` | Added to the cost of a clip, so that it is taken only when it fits better by that much |
@@ -947,6 +947,29 @@ The list is a `.rove` file:
 When the file is first used every clip is measured 30 times a second: where the hips will have gone after 0.2, 0.4 and 0.7 seconds, how fast they go, and where each joint is and how fast it moves. Each measure is divided by how much it varies over all the clips, so meters and meters a second weigh the same. A search compares those with the place playing now and the path that is asked for. Measures are kept in blocks of 16 with their least and most, and a block that cannot hold anything closer is passed over whole. The search always finds what comparing every one would.
 
 A rove file can list 256 clips. It is read again when it is saved, and when the model or its clips change.
+
+### The Rove view
+
+The Rove view (`view_show view=rove`, or `rove_edit path=`) shows what the selected character can choose from. The plot looks down on the character, which stands in the middle and faces up. Every dot is one pose of a clip, drawn where it will have gone after 0.7 seconds, and the rings are whole meters a second. A gap between the dots is a speed or a direction no clip has.
+
+Drag the white square to try a speed. The white line is the path that is asked for and the colored one is where the pose the search picks will go; the side names that pose, its cost and how many poses had to be compared. Click a dot to search from that pose, or empty space to search from any. While the game runs the view shows what the character is asked for, what it plays and what it would go to.
+
+![The Rove view: rings of whole meters a second with a dot for each clip, a speed of 2.8 forward and 0.6 to the right tried with the white square, and the run it goes to in blue](../media/rove.png)
+
+The picture is `lathe --editor --project Walker.project --scene rove.scene --select Runner --act "rove_edit path=project/art/braid.rove clip=Walk sideways=0.6 forward=2.8" --view rove --shot rove.png --size 1920x1080`.
+
+The bar adds one of the model's other clips. The side lists the clips, how the selected one is used, and the settings.
+
+Every change is one undo step, and undoing writes the file back byte for byte:
+
+| Action | What it does |
+| --- | --- |
+| `rove_create path= id=@N` | Writes a rove file that lists the clips of the character's model that move its hips, and gives it a `rove_3d` that uses it. Giving it is one step; the file stays |
+| `rove_set path= every= fade= response= keep= travel= pose= joints=` | Changes the settings; what is left out stays. `joints=none` compares both feet |
+| `rove_clip_add path= clip= loop= bias= sideways= forward=` | Adds a clip |
+| `rove_clip_set path= clip= loop= bias= sideways= forward=` | Changes how a clip is used; what is left out stays |
+| `rove_clip_remove path= clip=` | Takes a clip out |
+| `rove_edit path= clip= sideways= forward=` | Shows the file in the view, with a clip selected and a speed tried |
 
 ## Tying joints
 

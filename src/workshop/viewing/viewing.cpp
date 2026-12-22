@@ -19,6 +19,7 @@
 #include "workshop/views/presets/presets.h"
 #include "workshop/views/profiler/profiler.h"
 #include "workshop/views/references/references.h"
+#include "workshop/views/roving/roving.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/settings/settings.h"
 #include "workshop/views/sharing/sharing.h"
@@ -64,7 +65,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::ASSISTANT, "assistant", "Assistant", gui::glyph::SPEECH, view_home::BELOW, views_assistant },
 	{ dock_view::TONE, "tone", "Tone", gui::glyph::SOUND, view_home::MIDDLE, views_tone },
 	{ dock_view::WAVE, "wave", "Wave", gui::glyph::SOUND, view_home::MIDDLE, views_wave },
-	{ dock_view::RIG, "rig", "Rig", gui::glyph::CURVE, view_home::MIDDLE, views_wiring }
+	{ dock_view::RIG, "rig", "Rig", gui::glyph::CURVE, view_home::MIDDLE, views_wiring },
+	{ dock_view::ROVE, "rove", "Rove", gui::glyph::MOVE, view_home::MIDDLE, views_roving }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

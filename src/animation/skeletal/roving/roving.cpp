@@ -24,8 +24,8 @@ bool animation::roving_read ( const char* letters, int32_t size, roving& out, st
 
 	}
 
-	const char* names [ 6 ] = { "every", "fade", "response", "keep", "path", "pose" };
-	float* values [ 6 ] = { &out.every, &out.fade, &out.response, &out.keep, &out.path, &out.pose };
+	const char* names [ 6 ] = { "every", "fade", "response", "keep", "travel", "pose" };
+	float* values [ 6 ] = { &out.every, &out.fade, &out.response, &out.keep, &out.travel, &out.pose };
 	int32_t joints = stock::json_member ( json, 0, "joints" );
 	int32_t clips = stock::json_member ( json, 0, "clips" );
 
@@ -85,9 +85,9 @@ bool animation::roving_fine ( const roving& of, stock::text& why ) {
 
 	}
 
-	if ( !( of.keep >= 0.0f && of.keep < 1.0f ) || !( of.path >= 0.0f && of.path <= 100.0f ) || !( of.pose >= 0.0f && of.pose <= 100.0f ) ) {
+	if ( !( of.keep >= 0.0f && of.keep < 1.0f ) || !( of.travel >= 0.0f && of.travel <= 100.0f ) || !( of.pose >= 0.0f && of.pose <= 100.0f ) ) {
 
-		why = stock::text ( "keep is at least 0 and below 1, and path and pose are 0 to 100" );
+		why = stock::text ( "keep is at least 0 and below 1, and travel and pose are 0 to 100" );
 
 		return false;
 
@@ -124,8 +124,8 @@ bool animation::roving_fine ( const roving& of, stock::text& why ) {
 
 void animation::roving_write ( const roving& from, stock::text& out ) {
 
-	const char* names [ 6 ] = { "every", "fade", "response", "keep", "path", "pose" };
-	const float values [ 6 ] = { from.every, from.fade, from.response, from.keep, from.path, from.pose };
+	const char* names [ 6 ] = { "every", "fade", "response", "keep", "travel", "pose" };
+	const float values [ 6 ] = { from.every, from.fade, from.response, from.keep, from.travel, from.pose };
 	stock::json_writer to;
 
 	stock::json_begin_object ( to );
@@ -278,7 +278,7 @@ bool animation::roving_joints ( const shelf_model& model, const roving& of, rove
 
 	}
 
-	out.width = ROVING_PATH + 2 + out.joints.count ( ) * ROVING_JOINT_PARTS;
+	out.width = ROVING_MOVES + out.joints.count ( ) * ROVING_JOINT_PARTS;
 
 	return true;
 
@@ -378,6 +378,9 @@ void animation::roving_clip_build ( const shelf_model& model, const roving& of, 
 		out.values.push ( going.x );
 		out.values.push ( going.z );
 
+		for ( int32_t v = out.values.count ( ) - ROVING_MOVES; v < out.values.count ( ); v++ )
+			out.moves.push ( out.values [ v ] );
+
 		for ( int32_t j = 0; j < out.joints.count ( ); j++ ) {
 
 			stock::vector3 at = spots [ s * out.joints.count ( ) + j ];
@@ -396,18 +399,18 @@ void animation::roving_clip_build ( const shelf_model& model, const roving& of, 
 
 void animation::roving_scale ( const roving& of, rove_table& out ) {
 
-	float path = of.path / stock::sqrt ( static_cast < float > ( ROVING_AHEAD ) );
+	float travel = of.travel / stock::sqrt ( static_cast < float > ( ROVING_AHEAD ) );
 	float pose = of.pose / stock::sqrt ( static_cast < float > ( 1 + out.joints.count ( ) * 2 ) );
 
 	for ( int32_t a = 0; a < ROVING_AHEAD; a++ )
-		roving_scale_part ( out, a * 2, 2, path );
+		roving_scale_part ( out, a * 2, 2, travel );
 
 	roving_scale_part ( out, ROVING_PATH, 2, pose );
 
 	for ( int32_t j = 0; j < out.joints.count ( ); j++ ) {
 
-		roving_scale_part ( out, ROVING_PATH + 2 + j * ROVING_JOINT_PARTS, 3, pose );
-		roving_scale_part ( out, ROVING_PATH + 5 + j * ROVING_JOINT_PARTS, 3, pose );
+		roving_scale_part ( out, ROVING_MOVES + j * ROVING_JOINT_PARTS, 3, pose );
+		roving_scale_part ( out, ROVING_MOVES + 3 + j * ROVING_JOINT_PARTS, 3, pose );
 
 	}
 
@@ -500,14 +503,17 @@ int32_t animation::roving_frame ( const roving& of, const rove_table& in, int32_
 
 }
 
-stock::vector3 animation::roving_going ( const rove_table& in, int32_t frame ) {
+stock::vector3 animation::roving_led ( const rove_table& in, int32_t frame, int32_t ahead ) {
 
-	if ( frame < 0 || !( in.scales [ ROVING_PATH ] > 0.0f ) )
-		return { 0.0f, 0.0f, 0.0f };
+	const float* row = in.moves.data ( ) + frame * ROVING_MOVES;
 
-	const float* row = in.values.data ( ) + frame * in.width;
+	return { row [ ahead * 2 ], 0.0f, row [ ahead * 2 + 1 ] };
 
-	return { row [ ROVING_PATH ] / in.scales [ ROVING_PATH ], 0.0f, row [ ROVING_PATH + 1 ] / in.scales [ ROVING_PATH ] };
+}
+
+stock::vector3 animation::roving_going ( const rove_table& in, const rove_ask& ask ) {
+
+	return ask.now < 0 ? ask.wanted : roving_led ( in, ask.now, ROVING_AHEAD );
 
 }
 
@@ -529,7 +535,7 @@ int32_t animation::roving_question ( const roving& of, const rove_table& in, con
 	for ( int32_t v = ROVING_PATH; ask.now >= 0 && v < in.width; v++ )
 		out [ v ] = in.values [ ask.now * in.width + v ];
 
-	roving_lead ( of, roving_going ( in, ask.now ), ask.wanted, out );
+	roving_lead ( of, roving_going ( in, ask ), ask.wanted, out );
 
 	for ( int32_t v = 0; v < ROVING_PATH; v++ )
 		out [ v ] *= in.scales [ v ];
@@ -627,6 +633,48 @@ animation::rove_pick animation::roving_search ( const roving& of, const rove_tab
 	}
 
 	return made;
+
+}
+
+bool animation::roving_loops ( const shelf_model& model, int32_t clip ) {
+
+	int32_t root = animators_root ( model, nullptr );
+	pose first;
+	pose last;
+	stock::list < stock::transform > from;
+	stock::list < stock::transform > to;
+
+	animators_sample ( model, clip, 0.0f, first );
+	animators_sample ( model, clip, model.clips [ clip ].length, last );
+	animators_root_take ( model, root, first );
+	animators_root_take ( model, root, last );
+	skeletons_places ( model.bones, first, from );
+	skeletons_places ( model.bones, last, to );
+
+	for ( int32_t j = 0; j < from.count ( ); j++ )
+		if ( stock::length ( to [ j ].position - from [ j ].position ) > ROVING_LOOPS )
+			return false;
+
+	return true;
+
+}
+
+void animation::roving_list ( const shelf_model& model, roving& into ) {
+
+	for ( int32_t c = 0; c < model.clips.count ( ) && into.clips.count ( ) < ROVING_CLIPS_MOST; c++ ) {
+
+		rove_clip made;
+
+		made.clip = model.clips [ c ].name;
+		made.loop = roving_loops ( model, c );
+
+		bool moves = model.motion_root < 0 || shelf_track_find ( model.packed [ c ], model.motion_root, MODEL_MOVE ) >= 0;
+		bool fits = model.clips [ c ].length > 0.0f && ( made.loop || model.clips [ c ].length >= roving_least ( into ) );
+
+		if ( moves && fits && !made.clip.empty ( ) && roving_clip_find ( into, made.clip.get ( ) ) < 0 )
+			into.clips.push ( stock::move ( made ) );
+
+	}
 
 }
 
