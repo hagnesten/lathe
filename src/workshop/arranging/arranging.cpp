@@ -259,14 +259,6 @@ bool workshop::arranging_quit ( action_context& at, const action_values& given, 
 
 bool workshop::arranging_window ( action_context& at, int32_t wanted, const char* said, action_result& out ) {
 
-	if ( !at.window_wanted ) {
-
-		out.message = stock::text ( "there is no editor window here" );
-
-		return false;
-
-	}
-
 	*at.window_wanted = wanted;
 	out.message = stock::text ( said );
 
@@ -277,14 +269,6 @@ bool workshop::arranging_window ( action_context& at, int32_t wanted, const char
 bool workshop::arranging_theme ( action_context& at, const action_values& given, action_result& out ) {
 
 	int32_t picked = arranging_theme_find ( given.get ( "theme" ) );
-
-	if ( !at.theme || picked < 0 ) {
-
-		out.message = stock::text ( at.theme ? "the theme is system, dark or light" : "there is no editor window here" );
-
-		return false;
-
-	}
 
 	*at.theme = picked;
 	out.message = stock::text ( stock::writer ( ).add ( "using the " ).add ( given.get ( "theme" ) ).add ( " theme" ).get ( ) );
@@ -333,14 +317,6 @@ bool workshop::arranging_tool ( action_context& at, handle_tool tool, action_res
 
 	const char* names [ 3 ] = { "using the move tool", "using the turn tool", "using the size tool" };
 
-	if ( !at.handles ) {
-
-		out.message = stock::text ( "there is no scene view here" );
-
-		return false;
-
-	}
-
 	at.handles->tool = tool;
 	out.message = stock::text ( names [ static_cast < int32_t > ( tool ) ] );
 
@@ -349,14 +325,6 @@ bool workshop::arranging_tool ( action_context& at, handle_tool tool, action_res
 }
 
 bool workshop::arranging_frame ( action_context& at, const action_values& given, action_result& out ) {
-
-	if ( !at.handles ) {
-
-		out.message = stock::text ( "there is no scene view here" );
-
-		return false;
-
-	}
 
 	at.handles->frame = true;
 	out.message = stock::text ( "framed the scene view" );
@@ -386,14 +354,6 @@ bool workshop::arranging_zoom_reset ( action_context& at, const action_values& g
 bool workshop::arranging_zoom_step ( action_context& at, int32_t way, action_result& out ) {
 
 	const float levels [ ARRANGING_ZOOMS ] = { 0.5f, 0.67f, 0.75f, 0.8f, 0.9f, 1.0f, 1.1f, 1.25f, 1.5f, 1.75f, 2.0f };
-
-	if ( !at.zoom ) {
-
-		out.message = stock::text ( "there is no interface to zoom here" );
-
-		return false;
-
-	}
 
 	int32_t near = ARRANGING_ZOOM_SAME;
 

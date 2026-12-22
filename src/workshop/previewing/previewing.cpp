@@ -173,14 +173,6 @@ void workshop::previewing_write ( const gui::stage& on, int32_t trace, stock::wr
 
 bool workshop::previewing_size ( action_context& at, const action_values& given, action_result& out ) {
 
-	if ( !at.previewing ) {
-
-		out.message = stock::text ( "there is no Interface view here" );
-
-		return false;
-
-	}
-
 	for ( int32_t i = 0; i < PREVIEWING_SIZES; i++ )
 		if ( stock::equal ( given.get ( "size" ), previewing_sizes [ i ].name ) )
 			at.previewing->size = i;
@@ -192,14 +184,6 @@ bool workshop::previewing_size ( action_context& at, const action_values& given,
 }
 
 bool workshop::previewing_show ( action_context& at, const action_values& given, action_result& out ) {
-
-	if ( !at.previewing ) {
-
-		out.message = stock::text ( "there is no Interface view here" );
-
-		return false;
-
-	}
 
 	previewing_state& kept = *at.previewing;
 	const char* shown = given.get ( "shown" );

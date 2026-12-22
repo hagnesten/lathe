@@ -217,14 +217,7 @@ bool workshop::tiles_pick ( action_context& at, const action_values& given, acti
 
 	int64_t tile = 0;
 
-	if ( !at.brush || !tiles_whole ( given, "tile", 1, tile ) || tile < 1 || tile > 65535 ) {
-
-		out.message = stock::text ( at.brush ? "the tile is a whole number from 1" : "there is no 2D scene view here" );
-
-		return false;
-
-	}
-
+	tiles_whole ( given, "tile", 1, tile );
 	at.brush->tile = static_cast < uint32_t > ( tile );
 
 	if ( at.brush->tool == BRUSHES_ERASE || at.brush->tool == BRUSHES_NONE )
@@ -257,14 +250,6 @@ bool workshop::tiles_tool_fill ( action_context& at, const action_values& given,
 bool workshop::tiles_tool_set ( action_context& at, int32_t tool, action_result& out ) {
 
 	const char* names [ 4 ] = { "", "the tile brush", "the tile eraser", "the tile fill" };
-
-	if ( !at.brush ) {
-
-		out.message = stock::text ( "there is no 2D scene view here" );
-
-		return false;
-
-	}
 
 	at.brush->tool = at.brush->tool == tool ? BRUSHES_NONE : tool;
 	out.message = stock::text ( at.brush->tool == BRUSHES_NONE ? "back to selecting and moving" : stock::writer ( ).add ( "holding " ).add ( names [ tool ] ).get ( ) );

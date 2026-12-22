@@ -78,6 +78,7 @@ void tests::registry_refuses_what_it_cannot_run ( check& report ) {
 
 	report.expect ( refused ( at, "entity_launch", "no action named" ), "an unknown action" );
 	report.expect ( refused ( at, "entity_destroy", "needs id" ), "a missing argument" );
+	report.expect ( refused ( at, "entity_destroy id=\"\"", "needs id" ), "a required argument given empty" );
 	report.expect ( refused ( at, "entity_create colour=red", "no argument named colour" ), "an unknown argument" );
 	report.expect ( refused ( at, "entity_destroy id=abc", "cannot take" ), "an id that is not one" );
 	report.expect ( refused ( at, "entity_move id=@5 order=-1", "cannot take" ), "a number below its least" );

@@ -188,14 +188,7 @@ bool workshop::configuring_zoom ( action_context& at, const action_values& given
 	int64_t percent = 100;
 	const char* said = given.get ( "percent" );
 
-	if ( !at.zoom || !said || !stock::scan_number ( said, stock::length ( said ), percent ).fine ) {
-
-		out.message = stock::text ( "there is no interface to size here" );
-
-		return false;
-
-	}
-
+	stock::scan_number ( said, stock::length ( said ), percent );
 	*at.zoom = static_cast < float > ( percent ) / 100.0f;
 	out.message = stock::text ( stock::writer ( ).add ( "the interface is at " ).number ( percent ).add ( " percent" ).get ( ) );
 
@@ -206,14 +199,6 @@ bool workshop::configuring_zoom ( action_context& at, const action_values& given
 bool workshop::configuring_checking ( action_context& at, const action_values& given, action_result& out ) {
 
 	const char* said = given.get ( "checking" );
-
-	if ( !at.check_off ) {
-
-		out.message = stock::text ( "there is no code editor here" );
-
-		return false;
-
-	}
 
 	*at.check_off = said && stock::text ( said ) == "off";
 	out.message = stock::text ( *at.check_off ? "code is checked when it is saved" : "code is checked as it is typed" );

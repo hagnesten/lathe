@@ -312,14 +312,6 @@ bool workshop::templating_listed ( action_context& at, const action_values& give
 
 bool workshop::templating_ask ( action_context& at, const action_values& given, action_result& out ) {
 
-	if ( !at.scene_asked ) {
-
-		out.message = stock::text ( "the New scene panel is in the editor's window" );
-
-		return false;
-
-	}
-
 	*at.scene_asked = true;
 	out.message = stock::text ( "choose a template and a name" );
 

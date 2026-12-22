@@ -494,14 +494,6 @@ bool workshop::searching_use ( action_context& at, const action_values& given, a
 	stock::text name ( given.get ( "name" ) );
 	stock::text query ( given.get ( "query" ) );
 
-	if ( !at.content_search ) {
-
-		out.message = stock::text ( "the Content view is in the editor's window" );
-
-		return false;
-
-	}
-
 	if ( !name.empty ( ) ) {
 
 		stock::list < saved_search > all;

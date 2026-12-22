@@ -26,14 +26,7 @@ bool workshop::display_hdr ( action_context& at, const action_values& given, act
 	const char* range = given.get ( "range" );
 	gpu::color_range picked = gpu::color_range::STANDARD;
 
-	if ( !at.hdr_range || !range || !gpu::color_range_parse ( range, picked ) ) {
-
-		out.message = stock::text ( at.hdr_range ? "HDR is off, hdr10 or scrgb" : "there is no editor window here" );
-
-		return false;
-
-	}
-
+	gpu::color_range_parse ( range, picked );
 	*at.hdr_range = static_cast < int32_t > ( picked );
 	out.message = stock::text ( picked == gpu::color_range::STANDARD ? "drawing in plain 8-bit sRGB" : picked == gpu::color_range::HDR10 ? "drawing in HDR10 where the display has HDR on" : "drawing in scRGB where the display has HDR on" );
 

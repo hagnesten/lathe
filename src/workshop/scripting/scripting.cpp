@@ -332,14 +332,6 @@ bool workshop::scripting_run ( action_context& at, const action_values& given, a
 
 bool workshop::scripting_pick ( action_context& at, const action_values& given, action_result& out ) {
 
-	if ( !at.script_asked ) {
-
-		out.message = stock::text ( "there is no window to open the file dialog from" );
-
-		return false;
-
-	}
-
 	*at.script_asked = true;
 	out.message = stock::text ( "picking a script to run" );
 

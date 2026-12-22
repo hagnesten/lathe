@@ -122,14 +122,6 @@ bool workshop::opening_project ( action_context& at, const action_values& given,
 	stock::text file;
 	project found;
 
-	if ( !at.project_wanted ) {
-
-		out.message = stock::text ( "projects open in the editor's window" );
-
-		return false;
-
-	}
-
 	if ( !project_locate ( stock::text ( given.get ( "path" ) ), file, out.message ) || !project_open ( file, found, out.message ) )
 		return false;
 
@@ -151,14 +143,6 @@ bool workshop::opening_project ( action_context& at, const action_values& given,
 
 bool workshop::opening_project_pick ( action_context& at, const action_values& given, action_result& out ) {
 
-	if ( !at.project_asked ) {
-
-		out.message = stock::text ( "there is no window to open the file dialog from" );
-
-		return false;
-
-	}
-
 	*at.project_asked = true;
 	out.message = stock::text ( "picking a project to open" );
 
@@ -167,14 +151,6 @@ bool workshop::opening_project_pick ( action_context& at, const action_values& g
 }
 
 bool workshop::opening_start_page ( action_context& at, const action_values& given, action_result& out ) {
-
-	if ( !at.start_wanted ) {
-
-		out.message = stock::text ( "the start page is part of the editor's window" );
-
-		return false;
-
-	}
 
 	*at.start_wanted = true;
 	out.message = stock::text ( "showing the start page" );

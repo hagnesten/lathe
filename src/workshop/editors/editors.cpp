@@ -65,14 +65,6 @@ bool workshop::editors_edit ( action_context& at, const action_values& given, ac
 	const char* line_text = given.get ( "line" );
 	int64_t line = 0;
 
-	if ( !at.code_file || !at.code_line ) {
-
-		out.message = stock::text ( "there is no code editor here" );
-
-		return false;
-
-	}
-
 	if ( line_text )
 		stock::scan_number ( line_text, stock::length ( line_text ), line );
 
@@ -138,14 +130,6 @@ bool workshop::editors_references ( action_context& at, const action_values& giv
 }
 
 bool workshop::editors_save ( action_context& at, const action_values& given, action_result& out ) {
-
-	if ( !at.code_save ) {
-
-		out.message = stock::text ( "there is no code editor here" );
-
-		return false;
-
-	}
 
 	*at.code_save = true;
 	out.message = stock::text ( "saving the code" );

@@ -167,14 +167,8 @@ bool workshop::browsing_show ( action_context& at, const action_values& given, a
 
 	stock::text folder;
 
-	if ( !at.content || !browsing_folder ( at, given.get ( "folder" ), folder, out.message ) ) {
-
-		if ( !at.content )
-			out.message = stock::text ( "there is no Content view to show it in" );
-
+	if ( !browsing_folder ( at, given.get ( "folder" ), folder, out.message ) )
 		return false;
-
-	}
 
 	*at.content = folder;
 	dock_show ( *at.layout, static_cast < int32_t > ( dock_view::CONTENT ) );

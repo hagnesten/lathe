@@ -43,17 +43,7 @@ void workshop::finding_register ( action_registry& registry ) {
 
 bool workshop::finding_open ( action_context& at, const action_values& given, action_result& out ) {
 
-	if ( !at.finding ) {
-
-		out.message = stock::text ( "there is no finder here" );
-
-		return false;
-
-	}
-
-	if ( at.reference )
-		at.reference->active = false;
-
+	at.reference->active = false;
 	*at.finding = true;
 	out.message = stock::text ( "finding" );
 
@@ -63,9 +53,9 @@ bool workshop::finding_open ( action_context& at, const action_values& given, ac
 
 bool workshop::finding_pick ( action_context& at, const action_values& given, action_result& out ) {
 
-	if ( !at.finding || !at.reference || !at.doc || !at.doc->in ) {
+	if ( !at.doc->in ) {
 
-		out.message = stock::text ( "there is no finder here" );
+		out.message = stock::text ( "no scene is open to find entities in" );
 
 		return false;
 

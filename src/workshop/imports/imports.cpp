@@ -218,14 +218,6 @@ bool workshop::imports_scan ( action_context& at, const action_values& given, ac
 
 bool workshop::imports_ask ( action_context& at, const action_values& given, action_result& out ) {
 
-	if ( !at.import_asked ) {
-
-		out.message = stock::text ( "there is no window to open the file dialog from" );
-
-		return false;
-
-	}
-
 	*at.import_asked = true;
 	out.message = stock::text ( "picking files to import" );
 

@@ -317,7 +317,7 @@ bool workshop::actions_check ( const action_definition& one, const action_values
 		stock::text kept ( value ? value : argument.fallback.get ( ) );
 		stock::writer said;
 
-		if ( !value && argument.required ) {
+		if ( argument.required && ( !value || ( kept.empty ( ) && argument.kind != argument_kind::TEXT ) ) ) {
 
 			why = stock::text ( said.add ( one.name ).add ( " needs " ).add ( argument.name ).get ( ) );
 

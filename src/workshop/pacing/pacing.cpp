@@ -55,14 +55,6 @@ bool workshop::pacing_shape ( action_context& at, const action_values& given, ac
 		if ( stock::text ( pacing_shape_name ( i ) ) == wanted )
 			found = i;
 
-	if ( !at.game_shape || found < 0 ) {
-
-		out.message = stock::text ( at.game_shape ? "the aspect is project, free, 16:9, 16:10, 4:3, 21:9, 9:16 or 1:1" : "there is no Game view here" );
-
-		return false;
-
-	}
-
 	*at.game_shape = found;
 	out.message = stock::text ( stock::writer ( ).add ( "the Game view is shaped " ).add ( pacing_shape_title ( found ) ).get ( ) );
 
@@ -104,22 +96,6 @@ bool workshop::pacing_stats ( action_context& at, const action_values& given, ac
 
 	const char* shown = given.get ( "shown" );
 
-	if ( !at.stats_shown ) {
-
-		out.message = stock::text ( "there is no Game view here" );
-
-		return false;
-
-	}
-
-	if ( shown && shown [ 0 ] && !( stock::text ( shown ) == "on" ) && !( stock::text ( shown ) == "off" ) ) {
-
-		out.message = stock::text ( "stats are on or off" );
-
-		return false;
-
-	}
-
 	*at.stats_shown = shown && shown [ 0 ] ? stock::text ( shown ) == "on" : !*at.stats_shown;
 	out.message = stock::text ( *at.stats_shown ? "showing stats over the Game view" : "stats hidden" );
 
@@ -135,14 +111,6 @@ bool workshop::pacing_rate ( action_context& at, const action_values& given, act
 	for ( int32_t i = 0; fps && i < PACING_RATES; i++ )
 		if ( pacing_rate_name ( pacing_rate_value ( i ) ) == fps )
 			found = i;
-
-	if ( !at.frame_cap || found < 0 ) {
-
-		out.message = stock::text ( at.frame_cap ? "the frame rate is unlimited, 30, 60, 120, 144 or 240" : "there is no editor window here" );
-
-		return false;
-
-	}
 
 	*at.frame_cap = pacing_rate_value ( found );
 	out.message = stock::text ( stock::writer ( ).add ( "drawing at " ).add ( pacing_rate_name ( *at.frame_cap ) ).add ( *at.frame_cap > 0 ? " frames a second at most" : " frames a second" ).get ( ) );

@@ -156,14 +156,6 @@ bool workshop::weighting_brush ( action_context& at, const action_values& given,
 	int32_t mode = BRUSHES_WEIGHTS_ADD;
 	const char* named = given.get ( "mode" );
 
-	if ( !at.weights ) {
-
-		out.message = stock::text ( "there is no 2D scene view here" );
-
-		return false;
-
-	}
-
 	weighting_mode ( named && named [ 0 ] ? named : "add", mode );
 
 	if ( at.weights->held && at.weights->mode == mode )
@@ -186,14 +178,6 @@ bool workshop::weighting_pick ( action_context& at, const action_values& given, 
 
 	uint64_t id = actions_id ( given.get ( "bone" ) );
 	world::entity bone = at.doc && at.doc->in ? journal_entity ( *at.doc, id ) : world::entity ( );
-
-	if ( !at.weights ) {
-
-		out.message = stock::text ( "there is no 2D scene view here" );
-
-		return false;
-
-	}
 
 	if ( !bone.valid ( ) || !animation::bones_is ( *at.doc->in, bone ) ) {
 
