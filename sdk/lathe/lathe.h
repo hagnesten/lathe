@@ -790,7 +790,9 @@ namespace lathe {
 		COLLIDER_SPHERE = 1,
 		COLLIDER_CAPSULE = 2,
 		COLLIDER_CYLINDER = 3,
-		COLLIDER_CONE = 4
+		COLLIDER_CONE = 4,
+		COLLIDER_MODEL = 5,
+		COLLIDER_WRAP = 6
 
 	};
 
@@ -839,6 +841,7 @@ namespace lathe {
 		bool sensor = false;
 		bool spare [ 7 ] = { };
 		text surface;
+		text model;
 
 	};
 

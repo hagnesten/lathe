@@ -702,6 +702,7 @@ SOURCES = \
 	src/play/flattening/flatten/flatten.cpp \
 	src/play/flattening/handover/handover.cpp \
 	src/play/flattening/silhouettes/silhouettes.cpp \
+	src/play/forming/forming.cpp \
 	src/play/gesturing/gesturing.cpp \
 	src/play/hearing/hearing.cpp \
 	src/play/hitting/hitting.cpp \
@@ -1061,6 +1062,7 @@ SOURCES = \
 	src/tests/flying_tests/flying_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
 	src/tests/font_finding_tests/font_finding_tests.cpp \
+	src/tests/forming_tests/forming_tests.cpp \
 	src/tests/function_name_tests/function_name_tests.cpp \
 	src/tests/generator_tests/generator_tests.cpp \
 	src/tests/gestures_tests/gestures_tests.cpp \
@@ -1314,6 +1316,7 @@ SOURCES = \
 	src/tests/trait_tests/trait_tests.cpp \
 	src/tests/transport_tests/transport_tests.cpp \
 	src/tests/trial_tests/trial_tests.cpp \
+	src/tests/triangles_tests/triangles_tests.cpp \
 	src/tests/turned_tests/turned_tests.cpp \
 	src/tests/tutoring_tests/tutoring_tests.cpp \
 	src/tests/typing_tests/typing_tests.cpp \
@@ -2252,6 +2255,7 @@ HEADERS = \
 	src/play/flattening/flatten/flatten.h \
 	src/play/flattening/handover/handover.h \
 	src/play/flattening/silhouettes/silhouettes.h \
+	src/play/forming/forming.h \
 	src/play/gesturing/gesturing.h \
 	src/play/hearing/hearing.h \
 	src/play/hitting/hitting.h \
@@ -2480,6 +2484,7 @@ HEADERS = \
 	src/stock/containers/lookup/lookup.h \
 	src/stock/containers/pool/pool.h \
 	src/stock/containers/ring/ring.h \
+	src/stock/containers/shared/shared.h \
 	src/stock/containers/sorting/sorting.h \
 	src/stock/containers/table/table.h \
 	src/stock/essentials/basics/basics.h \
@@ -2625,6 +2630,7 @@ HEADERS = \
 	src/tests/flying_tests/flying_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/font_finding_tests/font_finding_tests.h \
+	src/tests/forming_tests/forming_tests.h \
 	src/tests/function_name_tests/function_name_tests.h \
 	src/tests/generator_tests/generator_tests.h \
 	src/tests/gestures_tests/gestures_tests.h \
@@ -2879,6 +2885,7 @@ HEADERS = \
 	src/tests/trait_tests/trait_tests.h \
 	src/tests/transport_tests/transport_tests.h \
 	src/tests/trial_tests/trial_tests.h \
+	src/tests/triangles_tests/triangles_tests.h \
 	src/tests/turned_tests/turned_tests.h \
 	src/tests/tutoring_tests/tutoring_tests.h \
 	src/tests/typing_tests/typing_tests.h \

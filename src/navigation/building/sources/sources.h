@@ -2,11 +2,13 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "stock/containers/shared/shared.h"
 #include "stock/math/vectors/vectors.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "physics/geometry/frames/frames.h"
 #include "physics/geometry/shapes/shapes.h"
 #include "physics/geometry/hulls/hulls.h"
+#include "physics/geometry/meshes/meshes.h"
 
 #define SOURCES_AREAS 64
 #define SOURCES_AREA_NONE 0
@@ -53,12 +55,19 @@ namespace navigation {
 
 		stock::list < source > solids;
 		stock::list < physics::hull > hulls;
+		stock::list < stock::shared < physics::mesh > > meshes;
 		stock::list < volume > volumes;
 		stock::list < jump > jumps;
 
 	};
 
 	int32_t sources_add ( source_set& into, const physics::shape& form, const physics::hull* solid, const physics::pose& at, uint8_t area, uint64_t key );
+
+	int32_t sources_add_mesh ( source_set& into, const physics::shape& form, const stock::shared < physics::mesh >& ground, const physics::pose& at, uint8_t area, uint64_t key );
+
+	const physics::mesh* sources_mesh ( const source_set& in, const source& one );
+
+	void sources_mesh_faces ( const physics::mesh& ground, const physics::pose& placed, stock::list < stock::vector3 >& out );
 
 	int32_t sources_add_box ( source_set& into, stock::vector3 center, stock::vector3 size, stock::quaternion turn, uint8_t area, uint64_t key );
 

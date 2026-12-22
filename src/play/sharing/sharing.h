@@ -8,14 +8,16 @@
 #include "world/links/smoothing/smoothing.h"
 #include "physics/dynamics/space/space.h"
 
-#define SHARING_TYPES 12
-#define SHARING_FORM_BYTES 64
+#define SHARING_TYPES 13
+#define SHARING_FORM_BYTES 72
 
 namespace play {
 
 	struct shared_form {
 
 		stock::vector3 scale;
+		uint32_t spare = 0;
+		uint64_t model = 0;
 		uint8_t collider [ SHARING_FORM_BYTES ] = { };
 
 	};
@@ -86,6 +88,8 @@ namespace play {
 		jobs::gang gang;
 		stock::list < shared_form > forms;
 		stock::list < int32_t > free_hulls;
+		stock::list < int32_t > free_meshes;
+		uint32_t shaped = 0;
 		stock::list < int32_t > where;
 		stock::list < shared_table > tables;
 		stock::list < shared_map > maps;
@@ -149,6 +153,23 @@ namespace play {
 	void sharing_place ( world::world& in, shared_space& of, uint32_t index );
 
 	void sharing_put ( world::world& in, shared_space& of, world::entity one, int32_t at );
+
+	void sharing_scan_models ( const world::world& in, shared_space& of );
+
+	template < typename type >
+	void sharing_reuse ( stock::list < type >& all, stock::list < int32_t >& open, int32_t& slot ) {
+
+		if ( slot < 0 || open.empty ( ) )
+			return;
+
+		int32_t at = open.back ( );
+
+		open.pop ( );
+		all [ at ] = stock::move ( all.back ( ) );
+		all.pop ( );
+		slot = at;
+
+	}
 
 	void sharing_take_out ( shared_space& of, int32_t at );
 

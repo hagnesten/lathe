@@ -2299,6 +2299,9 @@
     <Filter Include="src\play\flattening\silhouettes">
       <UniqueIdentifier>{8FF3A743-3B56-D166-8234-43E4BE458F3B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\forming">
+      <UniqueIdentifier>{C704E527-8FC2-F803-FBAE-6690DCB7B608}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\gesturing">
       <UniqueIdentifier>{5CA5F31B-9113-F028-86B5-589F01AB1303}</UniqueIdentifier>
     </Filter>
@@ -3070,6 +3073,9 @@
     <Filter Include="src\stock\containers\ring">
       <UniqueIdentifier>{65783485-C4E6-9DE9-3189-FFA829EA3656}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\containers\shared">
+      <UniqueIdentifier>{07C432CC-F850-18DA-8CFD-4981FF1496E9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\containers\sorting">
       <UniqueIdentifier>{E41CB566-3A53-429D-C3B3-3ABD9B932605}</UniqueIdentifier>
     </Filter>
@@ -3528,6 +3534,9 @@
     </Filter>
     <Filter Include="src\tests\font_finding_tests">
       <UniqueIdentifier>{24D4365A-172E-10EF-4B30-5624F52982A5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\forming_tests">
+      <UniqueIdentifier>{B807A7E8-279E-84B7-9988-BA4B17D56FA2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\function_name_tests">
       <UniqueIdentifier>{39341AF6-C359-0E31-F907-20CA97E52B9E}</UniqueIdentifier>
@@ -4293,6 +4302,9 @@
     </Filter>
     <Filter Include="src\tests\trial_tests">
       <UniqueIdentifier>{9BA8601F-B2FE-D99B-2B71-7C6DDD4FD247}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\triangles_tests">
+      <UniqueIdentifier>{CEB4E80D-FAA4-DA70-07D5-2EF89F878899}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\turned_tests">
       <UniqueIdentifier>{9D292FF8-B959-0FB5-7ED5-1DFB0805B927}</UniqueIdentifier>
@@ -7056,6 +7068,9 @@
     <ClCompile Include="src\play\flattening\silhouettes\silhouettes.cpp">
       <Filter>src\play\flattening\silhouettes</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\forming\forming.cpp">
+      <Filter>src\play\forming</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\gesturing\gesturing.cpp">
       <Filter>src\play\gesturing</Filter>
     </ClCompile>
@@ -8133,6 +8148,9 @@
     <ClCompile Include="src\tests\font_finding_tests\font_finding_tests.cpp">
       <Filter>src\tests\font_finding_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\forming_tests\forming_tests.cpp">
+      <Filter>src\tests\forming_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\function_name_tests\function_name_tests.cpp">
       <Filter>src\tests\function_name_tests</Filter>
     </ClCompile>
@@ -8891,6 +8909,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\trial_tests\trial_tests.cpp">
       <Filter>src\tests\trial_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\triangles_tests\triangles_tests.cpp">
+      <Filter>src\tests\triangles_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\turned_tests\turned_tests.cpp">
       <Filter>src\tests\turned_tests</Filter>
@@ -11663,6 +11684,9 @@
     <ClInclude Include="src\play\flattening\silhouettes\silhouettes.h">
       <Filter>src\play\flattening\silhouettes</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\forming\forming.h">
+      <Filter>src\play\forming</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\gesturing\gesturing.h">
       <Filter>src\play\gesturing</Filter>
     </ClInclude>
@@ -12347,6 +12371,9 @@
     <ClInclude Include="src\stock\containers\ring\ring.h">
       <Filter>src\stock\containers\ring</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\containers\shared\shared.h">
+      <Filter>src\stock\containers\shared</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\containers\sorting\sorting.h">
       <Filter>src\stock\containers\sorting</Filter>
     </ClInclude>
@@ -12781,6 +12808,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\font_finding_tests\font_finding_tests.h">
       <Filter>src\tests\font_finding_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\forming_tests\forming_tests.h">
+      <Filter>src\tests\forming_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\function_name_tests\function_name_tests.h">
       <Filter>src\tests\function_name_tests</Filter>
@@ -13543,6 +13573,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\trial_tests\trial_tests.h">
       <Filter>src\tests\trial_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\triangles_tests\triangles_tests.h">
+      <Filter>src\tests\triangles_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\turned_tests\turned_tests.h">
       <Filter>src\tests\turned_tests</Filter>

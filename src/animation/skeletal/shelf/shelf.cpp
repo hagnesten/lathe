@@ -285,6 +285,14 @@ const animation::shelf_face* animation::shelf_face_find ( const shelf_model& in,
 
 }
 
+stock::text animation::shelf_path ( const char* path ) {
+
+	stock::spin_hold held ( shelf_now.guard );
+
+	return shelf_full ( path );
+
+}
+
 const animation::shelf_model* animation::shelf_model_find ( const char* path ) {
 
 	if ( !path || !path [ 0 ] )

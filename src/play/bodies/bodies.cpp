@@ -2,6 +2,7 @@
 #include "play/drawing/drawing.h"
 #include "play/probing/probing.h"
 #include "play/sharing/sharing.h"
+#include "play/forming/forming.h"
 #include "play/settling/settling.h"
 #include "play/jointing/jointing.h"
 #include "play/tiling/tiling.h"
@@ -13,6 +14,8 @@
 #include "world/store/store.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "physics/geometry/hulls/hulls.h"
+#include "physics/geometry/meshes/meshes.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "physics/dynamics/queries/queries.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
@@ -140,6 +143,87 @@ void play::bodies_gather ( world::world& in, int32_t body_type, int32_t collider
 
 }
 
+bool play::bodies_shape_of ( const world::world& in, world::entity one, stock::vector3 scale, physics::space& into, physics::shape& out ) {
+
+	const uint8_t* cell = world::world_read ( in, one, in.types.collider_3d );
+	lathe::collider_3d collider;
+	forming_form form;
+
+	stock::bytes_copy ( &collider, cell, sizeof ( collider ) );
+
+	if ( collider.shape != lathe::COLLIDER_MODEL && collider.shape != lathe::COLLIDER_WRAP )
+		return bodies_shape_3d ( cell, scale, into, out );
+
+	if ( !forming_find ( bodies_model_of ( in, one, collider ), scale, bodies_wrapped ( in, one, collider ), form ) )
+		return false;
+
+	if ( form.wrapped ) {
+
+		out.kind = physics::shape_kind::HULL;
+		out.hull = physics::space_keep_hull ( into, physics::hull ( *form.solid.get ( ) ) );
+
+	} else {
+
+		physics::space_keep_mesh ( into, form.ground, out );
+
+	}
+
+	out.offset.position = out.offset.position + stock::vector3 { collider.center.x, collider.center.y, collider.center.z } * scale;
+	out.friction = collider.friction;
+	out.restitution = collider.bounce;
+	out.layer = collider.layer;
+	out.sensor = collider.sensor;
+
+	return true;
+
+}
+
+const char* play::bodies_model_of ( const world::world& in, world::entity one, const lathe::collider_3d& collider ) {
+
+	world::store_handle handle;
+
+	stock::bytes_copy ( &handle, &collider.model, 8 );
+
+	const char* own = world::store_text ( in.data, handle );
+
+	if ( own [ 0 ] || in.types.model_3d < 0 || !world::world_has ( in, one, in.types.model_3d ) )
+		return own;
+
+	stock::bytes_copy ( &handle, world::world_read ( in, one, in.types.model_3d ), 8 );
+
+	return world::store_text ( in.data, handle );
+
+}
+
+bool play::bodies_wrapped ( const world::world& in, world::entity one, const lathe::collider_3d& collider ) {
+
+	const uint8_t* rigid = in.types.rigid_body_3d >= 0 ? world::world_read ( in, one, in.types.rigid_body_3d ) : nullptr;
+	uint32_t kind = lathe::BODY_STATIC;
+
+	if ( rigid )
+		stock::bytes_copy ( &kind, rigid, 4 );
+
+	return collider.shape == lathe::COLLIDER_WRAP || kind == lathe::BODY_DYNAMIC;
+
+}
+
+uint64_t play::bodies_model_hash ( const world::world& in, world::entity one ) {
+
+	const uint8_t* cell = in.types.collider_3d >= 0 ? world::world_read ( in, one, in.types.collider_3d ) : nullptr;
+	lathe::collider_3d collider;
+
+	if ( cell )
+		stock::bytes_copy ( &collider, cell, sizeof ( collider ) );
+
+	if ( collider.shape != lathe::COLLIDER_MODEL && collider.shape != lathe::COLLIDER_WRAP )
+		return 0;
+
+	uint8_t wrapped = bodies_wrapped ( in, one, collider ) ? 1 : 0;
+
+	return stock::hash_bytes ( &wrapped, 1, forming_hash ( bodies_model_of ( in, one, collider ) ) );
+
+}
+
 bool play::bodies_shape_3d ( const uint8_t* collider, stock::vector3 scale, physics::space& into, physics::shape& out ) {
 
 	uint32_t shape = 0;
@@ -160,6 +244,9 @@ bool play::bodies_shape_3d ( const uint8_t* collider, stock::vector3 scale, phys
 	stock::bytes_copy ( &out.layer, collider + 44, 4 );
 	out.sensor = collider [ 48 ] != 0;
 	out.offset.position = center * scale;
+
+	if ( shape > TYPES_COLLIDER_CONE )
+		return false;
 
 	if ( shape == TYPES_COLLIDER_SPHERE ) {
 
@@ -750,9 +837,22 @@ bool play::bodies_collider_lines ( const world::world& in, world::entity one, st
 		origin.z = 0.0;
 		bodies_shape_2d ( world::world_read ( in, one, in.types.collider_2d ), placed.scale, form );
 
-	} else if ( !bodies_shape_3d ( world::world_read ( in, one, in.types.collider_3d ), placed.scale, scratch, form ) ) {
+	} else if ( !bodies_shape_of ( in, one, placed.scale, scratch, form ) ) {
 
 		return false;
+
+	}
+
+	if ( const physics::mesh* ground = physics::space_mesh_of ( scratch, form ) ) {
+
+		physics::pose at = physics::pose_multiply ( body, form.offset );
+
+		for ( const physics::mesh_face& face : ground->faces )
+			for ( int32_t k = 0; k < 3; k++ )
+				if ( face.edges [ k ] == physics::mesh_edge::OPEN || ( face.corners [ k ] < face.corners [ ( k + 1 ) % 3 ] && stock::dot ( face.normal, face.far [ k ] ) < BODIES_OUTLINE_COSINE ) )
+					bodies_segment ( at, ground->points [ face.corners [ k ] ], ground->points [ face.corners [ ( k + 1 ) % 3 ] ], origin, out );
+
+		return true;
 
 	}
 

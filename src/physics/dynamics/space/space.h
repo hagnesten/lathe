@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
+#include "stock/containers/shared/shared.h"
 #include "stock/strings/text/text.h"
 #include "jobs/pool/pool.h"
 #include "stock/math/vectors/vectors.h"
@@ -90,7 +91,7 @@ namespace physics {
 		stock::list < body > bodies;
 		stock::list < int32_t > free_bodies;
 		stock::list < hull > hulls;
-		stock::list < mesh > meshes;
+		stock::list < stock::shared < mesh > > meshes;
 		stock::list < joint > joints;
 		stock::list < int32_t > free_joints;
 		tree broad;
@@ -116,6 +117,8 @@ namespace physics {
 	const hull* space_hull_of ( const space& in, const shape& one );
 
 	const mesh* space_mesh_of ( const space& in, const shape& one );
+
+	void space_keep_mesh ( space& into, const stock::shared < mesh >& made, shape& out );
 
 	bool space_shape_mesh ( space& into, const stock::vector3* points, int32_t point_count, const int32_t* corners, int32_t face_count, shape& out, stock::text& why );
 

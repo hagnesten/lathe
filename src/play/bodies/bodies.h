@@ -14,6 +14,7 @@
 #define BODIES_ROUND_SIDES 16
 #define BODIES_FLAT_DEPTH 0.5f
 #define BODIES_SMALLEST 0.001f
+#define BODIES_OUTLINE_COSINE 0.9998f
 #define BODIES_RING_STEPS 32
 #define BODIES_CONTACTS_3D 0
 #define BODIES_CONTACTS_2D 1
@@ -32,6 +33,14 @@ namespace play {
 	uint64_t bodies_key ( world::entity one );
 
 	void bodies_gather ( world::world& in, int32_t body_type, int32_t collider_type, stock::list < world::entity >& out );
+
+	bool bodies_shape_of ( const world::world& in, world::entity one, stock::vector3 scale, physics::space& into, physics::shape& out );
+
+	const char* bodies_model_of ( const world::world& in, world::entity one, const lathe::collider_3d& collider );
+
+	bool bodies_wrapped ( const world::world& in, world::entity one, const lathe::collider_3d& collider );
+
+	uint64_t bodies_model_hash ( const world::world& in, world::entity one );
 
 	bool bodies_shape_3d ( const uint8_t* collider, stock::vector3 scale, physics::space& into, physics::shape& out );
 

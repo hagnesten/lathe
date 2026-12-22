@@ -9,7 +9,7 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::body_kind > [ ] = { "dynamic", "kinematic", "static" };
 
 	template < >
-	inline constexpr const char* rows_words < lathe::collider_shape > [ ] = { "box", "sphere", "capsule", "cylinder", "cone" };
+	inline constexpr const char* rows_words < lathe::collider_shape > [ ] = { "box", "sphere", "capsule", "cylinder", "cone", "model", "wrap" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::collider_2d_shape > [ ] = { "box", "circle", "capsule" };
@@ -60,7 +60,8 @@ namespace world {
 		ROWS_FIELD ( lathe::collider_3d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
 		ROWS_FIELD ( lathe::collider_3d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" ),
 		ROWS_FIELD ( lathe::collider_3d, spare, .spare = true ),
-		ROWS_FIELD ( lathe::collider_3d, surface )
+		ROWS_FIELD ( lathe::collider_3d, surface ),
+		ROWS_FIELD ( lathe::collider_3d, model )
 
 	};
 

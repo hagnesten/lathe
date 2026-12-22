@@ -161,6 +161,8 @@ namespace animation {
 
 	const shelf_face* shelf_face_find ( const shelf_model& in, const char* path );
 
+	stock::text shelf_path ( const char* path );
+
 	const shelf_model* shelf_model_find ( const char* path );
 
 	bool shelf_model_load ( shelf_model& made );

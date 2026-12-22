@@ -52,7 +52,7 @@ int32_t physics::hulls_triangle_with_edge ( const stock::list < hull_triangle >&
 
 }
 
-bool physics::hulls_build ( const stock::vector3* points, int32_t count, hull& out, stock::text& why ) {
+bool physics::hulls_build ( const stock::vector3* points, int32_t count, hull& out, stock::text& why, int32_t corners_most ) {
 
 	out = hull ( );
 
@@ -225,7 +225,7 @@ bool physics::hulls_build ( const stock::vector3* points, int32_t count, hull& o
 	stock::list < int32_t > visible;
 	stock::list < int32_t > horizon;
 
-	for ( int32_t round = 0; round < count; round++ ) {
+	for ( int32_t round = 4; round < corners_most; round++ ) {
 
 		int32_t eye = -1;
 		float best = tolerance;
@@ -462,6 +462,51 @@ bool physics::hulls_build ( const stock::vector3* points, int32_t count, hull& o
 	out.tolerance = tolerance;
 
 	return true;
+
+}
+
+bool physics::hulls_wrap ( const stock::vector3* points, int32_t count, hull& out, stock::text& why ) {
+
+	constexpr int32_t around = 2 * HULLS_WRAP_STEPS + 1;
+	stock::list < stock::vector3 > ways;
+	stock::list < stock::vector3 > ends;
+	stock::list < float > reaches;
+
+	for ( int32_t i = 0; i < around * around * around; i++ ) {
+
+		int32_t x = i % around - HULLS_WRAP_STEPS;
+		int32_t y = i / around % around - HULLS_WRAP_STEPS;
+		int32_t z = i / around / around - HULLS_WRAP_STEPS;
+
+		if ( stock::abs ( x ) + stock::abs ( y ) + stock::abs ( z ) == HULLS_WRAP_STEPS )
+			ways.push ( { static_cast < float > ( x ), static_cast < float > ( y ), static_cast < float > ( z ) } );
+
+	}
+
+	if ( count <= ways.count ( ) )
+		return hulls_build ( points, count, out, why, HULLS_WRAP_CORNERS );
+
+	ends.fill ( ways.count ( ), points [ 0 ] );
+	reaches.fill ( ways.count ( ), -FRAMES_HUGE );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		for ( int32_t w = 0; w < ways.count ( ); w++ ) {
+
+			float reach = stock::dot ( ways [ w ], points [ i ] );
+
+			if ( reach > reaches [ w ] ) {
+
+				reaches [ w ] = reach;
+				ends [ w ] = points [ i ];
+
+			}
+
+		}
+
+	}
+
+	return hulls_build ( ends.data ( ), ends.count ( ), out, why, HULLS_WRAP_CORNERS );
 
 }
 

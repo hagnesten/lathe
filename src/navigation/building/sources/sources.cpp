@@ -31,6 +31,23 @@ int32_t navigation::sources_add ( source_set& into, const physics::shape& form, 
 
 }
 
+int32_t navigation::sources_add_mesh ( source_set& into, const physics::shape& form, const stock::shared < physics::mesh >& ground, const physics::pose& at, uint8_t area, uint64_t key ) {
+
+	source made;
+
+	made.form = form;
+	made.form.mesh = into.meshes.count ( );
+	made.at = at;
+	made.area = area;
+	made.key = key;
+	into.meshes.push ( ground );
+	sources_seal ( into, made );
+	into.solids.push ( made );
+
+	return into.solids.count ( ) - 1;
+
+}
+
 int32_t navigation::sources_add_box ( source_set& into, stock::vector3 center, stock::vector3 size, stock::quaternion turn, uint8_t area, uint64_t key ) {
 
 	physics::shape form;
@@ -97,9 +114,16 @@ const physics::hull* navigation::sources_hull ( const source_set& in, const sour
 
 }
 
+const physics::mesh* navigation::sources_mesh ( const source_set& in, const source& one ) {
+
+	return one.form.kind == physics::shape_kind::MESH ? in.meshes [ one.form.mesh ].get ( ) : nullptr;
+
+}
+
 void navigation::sources_seal ( const source_set& in, source& one ) {
 
 	const physics::hull* solid = sources_hull ( in, one );
+	const physics::mesh* ground = sources_mesh ( in, one );
 	physics::pose placed = physics::pose_multiply ( one.at, one.form.offset );
 	uint64_t hash = stock::hash_bytes ( &placed, sizeof ( placed ) );
 	const float facts [ 6 ] = { one.form.radius, one.form.half_height, one.form.half.x, one.form.half.y, one.form.half.z, one.flat ? 1.0f : 0.0f };
@@ -110,6 +134,15 @@ void navigation::sources_seal ( const source_set& in, source& one ) {
 
 	if ( solid )
 		hash = stock::hash_bytes ( solid->points.data ( ), static_cast < int64_t > ( solid->points.count ( ) ) * sizeof ( stock::vector3 ), hash );
+
+	if ( ground ) {
+
+		hash = stock::hash_bytes ( ground->points.data ( ), static_cast < int64_t > ( ground->points.count ( ) ) * sizeof ( stock::vector3 ), hash );
+
+		for ( const physics::mesh_face& face : ground->faces )
+			hash = stock::hash_bytes ( face.corners, sizeof ( face.corners ), hash );
+
+	}
 
 	one.hash = hash;
 
@@ -199,6 +232,21 @@ void navigation::sources_hull_faces ( const physics::hull_view& view, const phys
 
 }
 
+void navigation::sources_mesh_faces ( const physics::mesh& ground, const physics::pose& placed, stock::list < stock::vector3 >& out ) {
+
+	for ( int32_t f = 0; f < ground.faces.count ( ); f++ ) {
+
+		stock::vector3 corners [ 3 ];
+
+		physics::meshes_corners ( ground, f, corners );
+
+		for ( stock::vector3 corner : corners )
+			out.push ( physics::pose_point ( placed, corner ) );
+
+	}
+
+}
+
 void navigation::sources_round ( float radius, float half_height, const physics::pose& placed, stock::list < stock::vector3 >& out ) {
 
 	stock::vector3 ring [ ( SOURCES_ROUND_RINGS + 2 ) * ( SOURCES_ROUND_SIDES + 1 ) ];
@@ -273,6 +321,10 @@ void navigation::sources_triangles ( const source_set& in, const source& one, st
 
 		physics::hulls_box ( one.form.half, room );
 		sources_hull_faces ( physics::hulls_box_view ( room ), placed, out );
+
+	} else if ( const physics::mesh* ground = sources_mesh ( in, one ) ) {
+
+		sources_mesh_faces ( *ground, placed, out );
 
 	} else {
 

@@ -13,6 +13,8 @@
 #define HULLS_EDGES_MOST 1536
 #define HULLS_SIDES_MOST 64
 #define HULLS_MERGE_COSINE 0.99999f
+#define HULLS_WRAP_CORNERS 48
+#define HULLS_WRAP_STEPS 6
 
 namespace physics {
 
@@ -83,7 +85,9 @@ namespace physics {
 
 	extern const hull_edge hulls_box_edges [ 24 ];
 
-	bool hulls_build ( const stock::vector3* points, int32_t count, hull& out, stock::text& why );
+	bool hulls_build ( const stock::vector3* points, int32_t count, hull& out, stock::text& why, int32_t corners_most = HULLS_INPUT_MOST );
+
+	bool hulls_wrap ( const stock::vector3* points, int32_t count, hull& out, stock::text& why );
 
 	bool hulls_from_loops ( const stock::list < stock::vector3 >& points, const stock::list < int32_t >& loops, const stock::list < int32_t >& sizes, hull& out, stock::text& why );
 

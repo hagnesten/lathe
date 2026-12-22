@@ -670,6 +670,7 @@
     <ClCompile Include="src\play\flattening\flatten\flatten.cpp" />
     <ClCompile Include="src\play\flattening\handover\handover.cpp" />
     <ClCompile Include="src\play\flattening\silhouettes\silhouettes.cpp" />
+    <ClCompile Include="src\play\forming\forming.cpp" />
     <ClCompile Include="src\play\gesturing\gesturing.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
     <ClCompile Include="src\play\hitting\hitting.cpp" />
@@ -1029,6 +1030,7 @@
     <ClCompile Include="src\tests\flying_tests\flying_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
     <ClCompile Include="src\tests\font_finding_tests\font_finding_tests.cpp" />
+    <ClCompile Include="src\tests\forming_tests\forming_tests.cpp" />
     <ClCompile Include="src\tests\function_name_tests\function_name_tests.cpp" />
     <ClCompile Include="src\tests\generator_tests\generator_tests.cpp" />
     <ClCompile Include="src\tests\gestures_tests\gestures_tests.cpp" />
@@ -1282,6 +1284,7 @@
     <ClCompile Include="src\tests\trait_tests\trait_tests.cpp" />
     <ClCompile Include="src\tests\transport_tests\transport_tests.cpp" />
     <ClCompile Include="src\tests\trial_tests\trial_tests.cpp" />
+    <ClCompile Include="src\tests\triangles_tests\triangles_tests.cpp" />
     <ClCompile Include="src\tests\turned_tests\turned_tests.cpp" />
     <ClCompile Include="src\tests\tutoring_tests\tutoring_tests.cpp" />
     <ClCompile Include="src\tests\typing_tests\typing_tests.cpp" />
@@ -2207,6 +2210,7 @@
     <ClInclude Include="src\play\flattening\flatten\flatten.h" />
     <ClInclude Include="src\play\flattening\handover\handover.h" />
     <ClInclude Include="src\play\flattening\silhouettes\silhouettes.h" />
+    <ClInclude Include="src\play\forming\forming.h" />
     <ClInclude Include="src\play\gesturing\gesturing.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
     <ClInclude Include="src\play\hitting\hitting.h" />
@@ -2435,6 +2439,7 @@
     <ClInclude Include="src\stock\containers\lookup\lookup.h" />
     <ClInclude Include="src\stock\containers\pool\pool.h" />
     <ClInclude Include="src\stock\containers\ring\ring.h" />
+    <ClInclude Include="src\stock\containers\shared\shared.h" />
     <ClInclude Include="src\stock\containers\sorting\sorting.h" />
     <ClInclude Include="src\stock\containers\table\table.h" />
     <ClInclude Include="src\stock\essentials\basics\basics.h" />
@@ -2580,6 +2585,7 @@
     <ClInclude Include="src\tests\flying_tests\flying_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\font_finding_tests\font_finding_tests.h" />
+    <ClInclude Include="src\tests\forming_tests\forming_tests.h" />
     <ClInclude Include="src\tests\function_name_tests\function_name_tests.h" />
     <ClInclude Include="src\tests\generator_tests\generator_tests.h" />
     <ClInclude Include="src\tests\gestures_tests\gestures_tests.h" />
@@ -2834,6 +2840,7 @@
     <ClInclude Include="src\tests\trait_tests\trait_tests.h" />
     <ClInclude Include="src\tests\transport_tests\transport_tests.h" />
     <ClInclude Include="src\tests\trial_tests\trial_tests.h" />
+    <ClInclude Include="src\tests\triangles_tests\triangles_tests.h" />
     <ClInclude Include="src\tests\turned_tests\turned_tests.h" />
     <ClInclude Include="src\tests\tutoring_tests\tutoring_tests.h" />
     <ClInclude Include="src\tests\typing_tests\typing_tests.h" />

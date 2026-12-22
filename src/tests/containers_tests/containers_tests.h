@@ -32,6 +32,8 @@ namespace tests {
 
 	void arena_hands_out_aligned_memory_and_rewinds ( check& report );
 
+	void shared_values_go_with_their_last_holder ( check& report );
+
 	void hash_bytes_spreads_and_repeats ( check& report );
 
 	void list_fills_plain_values_at_once ( check& report );

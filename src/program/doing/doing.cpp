@@ -1,4 +1,6 @@
 #include "program/doing/doing.h"
+#include "animation/skeletal/shelf/shelf.h"
+#include "workshop/browsing/browsing.h"
 #include "program/commands/commands.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
@@ -156,8 +158,12 @@ bool program::doing_project ( doing_state& state, const stock::list < stock::tex
 	if ( !doing_open ( state, scene, module, actor, out, path ? state.opened.name.get ( ) : nullptr ) )
 		return false;
 
-	if ( path )
+	if ( path ) {
+
 		state.at.game = &state.opened;
+		animation::shelf_root ( workshop::browsing_root ( state.opened ) );
+
+	}
 
 	return true;
 

@@ -14,11 +14,6 @@
 
 void workshop::making_register ( action_registry& registry ) {
 
-	stock::writer kinds;
-
-	for ( const char* kind : world::rows_words < lathe::body_kind > )
-		kinds.add ( kinds.size ( ) > 0 ? " " : "" ).add ( kind );
-
 	const argument_row parent = { .name = "parent", .kind = argument_kind::ENTITY, .tip = "The entity to make it under, as @id; none for the top", .fallback = "none" };
 	const action_row rows [ ] = {
 		{
@@ -51,19 +46,6 @@ void workshop::making_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = making_sprite,
 			.arguments = { { .name = "path", .tip = "A picture in the game's folder, relative to it", .required = true }, parent }
-		},
-		{
-			.name = "body_add",
-			.title = "Add physics body",
-			.description = "Gives an entity a rigid body and a collider fitted to what it shows: a box for a cube, a ball for a sphere, a cylinder, cone or capsule for those, a flat cylinder for a torus, a thin box for a card, a thin static box for a plane, and a box or a circle for a 2D shape. It is one step.",
-			.menu = "Entity/Physics body",
-			.keywords = "physics rigid body collider collision gravity fall dynamic static kinematic",
-			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
-			.run = making_body,
-			.arguments = {
-				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to give a body, as @id", .required = true },
-				{ .name = "kind", .kind = argument_kind::CHOICE, .tip = "How the body moves: dynamic falls and is pushed, kinematic moves only at its own velocity, static never moves", .fallback = "dynamic", .choices = kinds.get ( ) }
-			}
 		},
 		{
 			.name = "entity_create_2d",
@@ -278,101 +260,6 @@ bool workshop::making_sprite ( action_context& at, const action_values& given, a
 	out.message = stock::text ( stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " from " ).add ( relative ).add ( ", " ).number ( read.width ).letter ( 'x' ).number ( read.height ).get ( ) );
 
 	return true;
-
-}
-
-bool workshop::making_body ( action_context& at, const action_values& given, action_result& out ) {
-
-	uint64_t id = actions_id ( given.get ( "id" ) );
-	world::entity one = journal_entity ( *at.doc, id );
-	const char* asked = given.get ( "kind" );
-	constexpr world::row_words kinds = world::rows_names < lathe::body_kind > ( );
-	uint32_t kind = lathe::BODY_DYNAMIC;
-
-	if ( !one.valid ( ) ) {
-
-		out.message = stock::text ( "there is no entity with that id in the document" );
-
-		return false;
-
-	}
-
-	for ( int32_t i = 0; i < kinds.count; i++ )
-		if ( asked && stock::equal ( asked, kinds.words [ i ] ) )
-			kind = static_cast < uint32_t > ( i );
-
-	const world::world& in = *at.doc->in;
-	bool flat = ( in.types.shape_2d >= 0 && world::world_has ( in, one, in.types.shape_2d ) ) || ( in.types.position_2d >= 0 && world::world_has ( in, one, in.types.position_2d ) );
-
-	if ( flat ? !making_body_flat ( at, id, kind, out ) : !making_body_solid ( at, id, kind, out ) )
-		return false;
-
-	out.value = stock::writer ( ).letter ( '@' ).natural ( id ).take ( );
-
-	return true;
-
-}
-
-bool workshop::making_body_flat ( action_context& at, uint64_t id, uint32_t kind, action_result& out ) {
-
-	const world::world& in = *at.doc->in;
-	world::entity one = journal_entity ( *at.doc, id );
-	uint32_t look = lathe::SHAPE_2D_BOX;
-
-	if ( in.types.shape_2d >= 0 && world::world_has ( in, one, in.types.shape_2d ) )
-		stock::bytes_copy ( &look, world::world_read ( in, one, in.types.shape_2d ), 4 );
-
-	bool round = look == lathe::SHAPE_2D_CIRCLE;
-	entity_filler body ( *at.doc, id );
-
-	body.number ( "rigid_body_2d.kind", kind ).number ( "collider_2d.shape", round ? lathe::COLLIDER_2D_CIRCLE : lathe::COLLIDER_2D_BOX );
-	out.message = stock::writer ( ).add ( "gave it a " ).add ( world::rows_words < lathe::body_kind > [ kind ] ).add ( " 2D body with a " ).add ( round ? "circle" : "box" ).add ( " collider" ).take ( );
-
-	return body.fine;
-
-}
-
-bool workshop::making_body_solid ( action_context& at, uint64_t id, uint32_t kind, action_result& out ) {
-
-	const making_collider colliders [ ] = {
-		{ lathe::COLLIDER_BOX, "box" },
-		{ lathe::COLLIDER_SPHERE, "ball" },
-		{ lathe::COLLIDER_BOX, "thin box" },
-		{ lathe::COLLIDER_CYLINDER, "cylinder" },
-		{ lathe::COLLIDER_CONE, "cone" },
-		{ lathe::COLLIDER_CAPSULE, "capsule" },
-		{ lathe::COLLIDER_CYLINDER, "flat cylinder" },
-		{ lathe::COLLIDER_BOX, "thin box" }
-	};
-
-	const world::world& in = *at.doc->in;
-	world::entity one = journal_entity ( *at.doc, id );
-	uint32_t look = lathe::MESH_3D_CUBE;
-
-	if ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) )
-		stock::bytes_copy ( &look, world::world_read ( in, one, in.types.mesh_3d ), 4 );
-
-	if ( look > lathe::MESH_3D_CARD )
-		look = lathe::MESH_3D_CUBE;
-
-	bool plane = look == lathe::MESH_3D_PLANE;
-	uint32_t moves = plane ? lathe::BODY_STATIC : kind;
-	entity_filler body ( *at.doc, id );
-
-	body.number ( "rigid_body_3d.kind", moves ).number ( "collider_3d.shape", colliders [ look ].shape );
-
-	if ( plane )
-		body.set ( "collider_3d.size", "1 0.02 1" ).set ( "collider_3d.center", "0 -0.01 0" );
-	else if ( look == lathe::MESH_3D_CAPSULE )
-		body.set ( "collider_3d.radius", "0.25" );
-	else if ( look == lathe::MESH_3D_TORUS )
-		body.set ( "collider_3d.height", "0.25" );
-	else if ( look == lathe::MESH_3D_CARD )
-		body.set ( "collider_3d.size", "1 1 0.02" );
-
-	out.message = stock::writer ( ).add ( "gave it a " ).add ( world::rows_words < lathe::body_kind > [ moves ] ).add ( " body with a " ).add ( colliders [ look ].name ).add ( " collider" ).take ( );
-
-	return body.fine;
 
 }
 

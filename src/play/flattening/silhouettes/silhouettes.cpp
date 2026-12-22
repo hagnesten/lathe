@@ -1,6 +1,7 @@
 #include "play/flattening/silhouettes/silhouettes.h"
 #include "play/solids/solids.h"
 #include "play/bodies/bodies.h"
+#include "physics/geometry/meshes/meshes.h"
 #include "world/queries/queries.h"
 #include "world/links/transforms/transforms.h"
 #include "stock/containers/sorting/sorting.h"
@@ -177,7 +178,9 @@ void play::silhouettes_solid ( const world::world& in, world::entity one, const 
 	world::placed_transform placed = world::transforms_world ( in, one );
 	physics::shape form;
 
-	if ( !bodies_shape_3d ( collider, placed.scale, scratch, form ) )
+	bool solid = in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ? bodies_shape_of ( in, one, placed.scale, scratch, form ) : bodies_shape_3d ( collider, placed.scale, scratch, form );
+
+	if ( !solid )
 		return;
 
 	flat_outline made;
@@ -209,6 +212,26 @@ void play::silhouettes_solid ( const world::world& in, world::entity one, const 
 		stock::bytes_copy ( &velocity, rigid + 20, 12 );
 		made.moving = kind != TYPES_BODY_STATIC;
 		made.velocity = { stock::dot ( velocity, view.right ), stock::dot ( velocity, view.up ) };
+
+	}
+
+	if ( const physics::mesh* ground = physics::space_mesh_of ( scratch, form ) ) {
+
+		for ( int32_t f = 0; f < ground->faces.count ( ); f++ ) {
+
+			stock::vector3 corners [ 3 ];
+			stock::list < stock::vector2 > projected;
+
+			physics::meshes_corners ( *ground, f, corners );
+
+			for ( stock::vector3 corner : corners )
+				projected.push ( silhouettes_place ( view, spot ( middle + corner ) ) );
+
+			silhouettes_polygon ( projected, made, out );
+
+		}
+
+		return;
 
 	}
 
@@ -244,7 +267,6 @@ void play::silhouettes_solid ( const world::world& in, world::entity one, const 
 	} else {
 
 		stock::list < stock::vector2 > projected;
-		stock::list < stock::vector2 > hull;
 
 		if ( form.kind == physics::shape_kind::BOX ) {
 
@@ -258,25 +280,32 @@ void play::silhouettes_solid ( const world::world& in, world::entity one, const 
 
 		} else {
 
-			const physics::hull* solid = physics::space_hull_of ( scratch, form );
-
-			if ( !solid )
-				return;
-
-			for ( stock::vector3 point : solid->points )
+			for ( stock::vector3 point : physics::space_hull_of ( scratch, form )->points )
 				projected.push ( silhouettes_place ( view, spot ( middle + point ) ) );
 
 		}
 
-		if ( stock::polygon_hull ( projected.data ( ), projected.count ( ), hull ) < 3 )
-			return;
+		silhouettes_polygon ( projected, made, out );
 
-		made.form = flat_form::POLYGON;
-		made.count = hull.count ( );
-		out.points.add ( hull.data ( ), hull.count ( ) );
+		return;
 
 	}
 
+	silhouettes_finish ( out, made );
+
+}
+
+void play::silhouettes_polygon ( const stock::list < stock::vector2 >& projected, flat_outline made, flat_shapes& out ) {
+
+	stock::list < stock::vector2 > hull;
+
+	if ( stock::polygon_hull ( projected.data ( ), projected.count ( ), hull ) < 3 )
+		return;
+
+	made.form = flat_form::POLYGON;
+	made.first = out.points.count ( );
+	made.count = hull.count ( );
+	out.points.add ( hull.data ( ), hull.count ( ) );
 	silhouettes_finish ( out, made );
 
 }

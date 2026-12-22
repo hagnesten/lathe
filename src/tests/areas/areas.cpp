@@ -89,6 +89,7 @@
 #include "tests/flying_tests/flying_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
 #include "tests/font_finding_tests/font_finding_tests.h"
+#include "tests/forming_tests/forming_tests.h"
 #include "tests/function_name_tests/function_name_tests.h"
 #include "tests/generator_tests/generator_tests.h"
 #include "tests/gestures_tests/gestures_tests.h"
@@ -330,6 +331,7 @@
 #include "tests/trait_tests/trait_tests.h"
 #include "tests/transport_tests/transport_tests.h"
 #include "tests/trial_tests/trial_tests.h"
+#include "tests/triangles_tests/triangles_tests.h"
 #include "tests/turned_tests/turned_tests.h"
 #include "tests/tutoring_tests/tutoring_tests.h"
 #include "tests/typing_tests/typing_tests.h"
@@ -449,6 +451,7 @@ void tests::areas_add ( suite& into ) {
 	flying_tests ( into );
 	font_file_tests ( into );
 	font_finding_tests ( into );
+	forming_tests ( into );
 	function_name_tests ( into );
 	generator_tests ( into );
 	gestures_tests ( into );
@@ -690,6 +693,7 @@ void tests::areas_add ( suite& into ) {
 	trait_tests ( into );
 	transport_tests ( into );
 	trial_tests ( into );
+	triangles_tests ( into );
 	turned_tests ( into );
 	tutoring_tests ( into );
 	typing_tests ( into );

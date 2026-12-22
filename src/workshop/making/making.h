@@ -24,13 +24,6 @@ namespace workshop {
 
 	};
 
-	struct making_collider {
-
-		uint32_t shape = 0;
-		const char* name = "";
-
-	};
-
 	void making_register ( action_registry& registry );
 
 	bool making_object ( action_context& at, const action_values& given, action_result& out );
@@ -46,12 +39,6 @@ namespace workshop {
 	bool making_sprite ( action_context& at, const action_values& given, action_result& out );
 
 	bool making_relative ( const stock::text& root, const stock::text& path, stock::text& out );
-
-	bool making_body ( action_context& at, const action_values& given, action_result& out );
-
-	bool making_body_flat ( action_context& at, uint64_t id, uint32_t kind, action_result& out );
-
-	bool making_body_solid ( action_context& at, uint64_t id, uint32_t kind, action_result& out );
 
 	bool making_flat ( action_context& at, const action_values& given, action_result& out );
 

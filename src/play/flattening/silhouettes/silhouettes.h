@@ -77,6 +77,8 @@ namespace play {
 
 	void silhouettes_solid ( const world::world& in, world::entity one, const uint8_t* collider, const flat_view& view, physics::space& scratch, flat_shapes& out );
 
+	void silhouettes_polygon ( const stock::list < stock::vector2 >& projected, flat_outline made, flat_shapes& out );
+
 	void silhouettes_finish ( flat_shapes& out, flat_outline& made );
 
 	void silhouettes_merge ( const flat_shapes& from, flat_shapes& out );

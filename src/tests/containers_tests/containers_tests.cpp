@@ -1,4 +1,5 @@
 #include "tests/containers_tests/containers_tests.h"
+#include "stock/containers/shared/shared.h"
 #include "stock/containers/table/table.h"
 #include "stock/containers/ring/ring.h"
 #include "stock/containers/pool/pool.h"
@@ -243,6 +244,24 @@ void tests::arena_hands_out_aligned_memory_and_rewinds ( check& report ) {
 
 }
 
+void tests::shared_values_go_with_their_last_holder ( check& report ) {
+
+	stock::list < int32_t > numbers;
+
+	numbers.push ( 7 );
+
+	stock::shared < stock::list < int32_t > > first ( stock::move ( numbers ) );
+	stock::shared < stock::list < int32_t > > second = first;
+	stock::shared < stock::list < int32_t > > third;
+
+	report.expect ( first.get ( ) == second.get ( ) && first.holders ( ) == 2 && !third.get ( ), "a copy holds the same value" );
+	third = stock::move ( second );
+	report.expect ( third.holders ( ) == 2 && !second.get ( ), "moving a holder adds none" );
+	first = stock::shared < stock::list < int32_t > > ( );
+	report.expect ( third.holders ( ) == 1 && ( *third.get ( ) ) [ 0 ] == 7, "and the value stays while one is left" );
+
+}
+
 void tests::hash_bytes_spreads_and_repeats ( check& report ) {
 
 	uint8_t bytes [ 64 ] = { };
@@ -386,6 +405,7 @@ void tests::containers_tests ( suite& into ) {
 	into.add ( "ring_wraps_grows_and_keeps_order", ring_wraps_grows_and_keeps_order );
 	into.add ( "pool_handles_go_stale_when_removed", pool_handles_go_stale_when_removed );
 	into.add ( "arena_hands_out_aligned_memory_and_rewinds", arena_hands_out_aligned_memory_and_rewinds );
+	into.add ( "shared_values_go_with_their_last_holder", shared_values_go_with_their_last_holder );
 	into.add ( "hash_bytes_spreads_and_repeats", hash_bytes_spreads_and_repeats );
 	into.add ( "list_fills_plain_values_at_once", list_fills_plain_values_at_once );
 	into.add ( "list_builds_other_values_one_by_one", list_builds_other_values_one_by_one );

@@ -225,10 +225,15 @@ uint64_t play::navigating_gather ( world::world& in, world::entity mesh, const l
 			continue;
 
 		const uint32_t kind = NAVIGATING_SOLID_COLLIDER;
+		uint64_t model = bodies_model_hash ( in, one );
 
 		out.solids.push ( one );
 		hash = stock::hash_bytes ( &kind, 4, hash );
 		hash = stock::hash_bytes ( collider, __builtin_offsetof ( lathe::collider_3d, sensor ) + 1, hash );
+
+		if ( model != 0 )
+			hash = stock::hash_bytes ( &model, 8, hash );
+
 		hash = navigating_hash_place ( in, one, hash );
 
 	}
@@ -343,7 +348,12 @@ void play::navigating_sources ( const world::world& in, const navigating_inputs&
 
 		if ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) {
 
-			if ( bodies_shape_3d ( world::world_read ( in, one, in.types.collider_3d ), placed.scale, scratch, form ) )
+			if ( !bodies_shape_of ( in, one, placed.scale, scratch, form ) )
+				continue;
+
+			if ( form.kind == physics::shape_kind::MESH )
+				navigation::sources_add_mesh ( out, form, scratch.meshes [ form.mesh ], at, SOURCES_AREA_WALK, key );
+			else
 				navigation::sources_add ( out, form, physics::space_hull_of ( scratch, form ), at, SOURCES_AREA_WALK, key );
 
 			continue;

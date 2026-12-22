@@ -195,8 +195,8 @@ rigid_body_3d component tick size 52 align 4 layout 9e4f0d0855865740 defaults 4f
 	can_sleep boolean at 48 count 1
 	asleep boolean at 49 count 1
 	lock_rotation boolean at 50 count 1
-collider_3d component tick size 64 align 8 layout 85b5a22438071f72 defaults e625a6325e8a5197 handles
-	shape uint32 at 0 count 1 "box" "sphere" "capsule" "cylinder" "cone"
+collider_3d component tick size 72 align 8 layout 6ebb88a85bf82300 defaults d794e75eed8aa103 handles
+	shape uint32 at 0 count 1 "box" "sphere" "capsule" "cylinder" "cone" "model" "wrap"
 	size vector3 at 4 count 1
 	radius float32 at 16 count 1
 	height float32 at 20 count 1
@@ -206,6 +206,7 @@ collider_3d component tick size 64 align 8 layout 85b5a22438071f72 defaults e625
 	layer uint32 at 44 count 1
 	sensor boolean at 48 count 1
 	surface text at 56 count 1
+	model text at 64 count 1
 rigid_body_2d component tick size 40 align 4 layout 663a82de3d58d26a defaults db94ab20a76422c7
 	kind uint32 at 0 count 1 "dynamic" "kinematic" "static"
 	mass float32 at 4 count 1

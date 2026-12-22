@@ -1,6 +1,7 @@
 #include "play/sharing/sharing.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/forming/forming.h"
 #include "play/tiling/tiling.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
@@ -69,7 +70,8 @@ void play::sharing_types ( const world::world& in, bool flat, int32_t* out ) {
 		flat ? types.rigid_body_2d : types.rigid_body_3d,
 		flat ? types.collider_2d : types.collider_3d,
 		flat ? types.tile_map_2d : types.plane_3d,
-		flat ? types.flatten_3d : TYPES_NONE
+		flat ? types.flatten_3d : TYPES_NONE,
+		flat ? TYPES_NONE : types.model_3d
 
 	};
 
@@ -80,6 +82,9 @@ void play::sharing_types ( const world::world& in, bool flat, int32_t* out ) {
 bool play::sharing_stale ( const world::world& in, const shared_space& of ) {
 
 	if ( !of.built || ( in.smooth && ( of.smooth != in.smooth || of.blend != in.smooth->blend || of.tick != in.tick ) ) )
+		return true;
+
+	if ( !of.flat && of.shaped != forming_version ( ) )
 		return true;
 
 	int32_t types [ SHARING_TYPES ] = { };
@@ -100,6 +105,7 @@ void play::sharing_refresh ( world::world& in, shared_space& of ) {
 		return;
 
 	uint64_t seen = in.stamps.settled.load ( );
+	uint32_t shaped = forming_version ( );
 	bool whole = in.smooth || ( of.flat && flatten_find ( in ).valid ( ) );
 
 	if ( whole || of.whole || !of.built || !sharing_scan ( in, of ) || !sharing_follow ( in, of ) ) {
@@ -111,6 +117,7 @@ void play::sharing_refresh ( world::world& in, shared_space& of ) {
 
 	of.built = true;
 	of.seen = seen;
+	of.shaped = shaped;
 	of.tick = in.tick;
 	of.smooth = in.smooth;
 	of.blend = in.smooth ? in.smooth->blend : 1.0f;
@@ -130,6 +137,7 @@ void play::sharing_rebuild ( world::world& in, shared_space& of ) {
 	of.ground = SPACE_NONE;
 	of.forms.clear ( );
 	of.free_hulls.clear ( );
+	of.free_meshes.clear ( );
 	of.where.clear ( );
 	of.tables.clear ( );
 	of.maps.clear ( );
@@ -218,7 +226,21 @@ bool play::sharing_scan ( world::world& in, shared_space& of ) {
 
 	}
 
+	if ( of.built && !of.flat )
+		sharing_scan_models ( in, of );
+
 	return kept;
+
+}
+
+void play::sharing_scan_models ( const world::world& in, shared_space& of ) {
+
+	if ( of.shaped == forming_version ( ) && !world::stamps_open ( in.stamps, in.types.collider_3d, of.seen ) && !world::stamps_open ( in.stamps, in.types.model_3d, of.seen ) )
+		return;
+
+	for ( int32_t i = 0; i < of.owners.count ( ); i++ )
+		if ( of.forms [ i ].model != 0 && world::entities_alive ( in.entities, of.owners [ i ] ) && bodies_model_hash ( in, of.owners [ i ] ) != of.forms [ i ].model )
+			of.changed.push ( of.owners [ i ] );
 
 }
 
@@ -394,6 +416,7 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 	shared_form form;
 	world::placed_transform placed = drawing_place ( in, one );
 	int32_t old_hull = SHAPES_NO_HULL;
+	int32_t old_mesh = SHAPES_NO_MESH;
 
 	of.reads++;
 	bodies_define ( in, one, placed, body_type, of.flat, made );
@@ -402,8 +425,15 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 	if ( collider )
 		stock::bytes_copy ( form.collider, collider, size );
 
-	if ( at != SPACE_NONE )
+	if ( !of.flat )
+		form.model = bodies_model_hash ( in, one );
+
+	if ( at != SPACE_NONE ) {
+
 		old_hull = of.space.bodies [ at ].collider.hull;
+		old_mesh = of.space.bodies [ at ].collider.mesh;
+
+	}
 
 	if ( collider && at != SPACE_NONE && of.space.bodies [ at ].has_shape && stock::bytes_equal ( &form, &of.forms [ at ], sizeof ( form ) ) ) {
 
@@ -412,21 +442,16 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 
 	} else {
 
-		made.has_shape = collider && ( of.flat ? bodies_shape_2d ( collider, form.scale, made.collider ) : bodies_shape_3d ( collider, form.scale, of.space, made.collider ) );
+		made.has_shape = collider && ( of.flat ? bodies_shape_2d ( collider, form.scale, made.collider ) : bodies_shape_of ( in, one, form.scale, of.space, made.collider ) );
 
-		if ( made.collider.hull != SHAPES_NO_HULL && !of.free_hulls.empty ( ) ) {
-
-			int32_t open = of.free_hulls.back ( );
-
-			of.free_hulls.pop ( );
-			of.space.hulls [ open ] = stock::move ( of.space.hulls.back ( ) );
-			of.space.hulls.pop ( );
-			made.collider.hull = open;
-
-		}
+		sharing_reuse ( of.space.hulls, of.free_hulls, made.collider.hull );
+		sharing_reuse ( of.space.meshes, of.free_meshes, made.collider.mesh );
 
 		if ( old_hull != SHAPES_NO_HULL )
 			of.free_hulls.push ( old_hull );
+
+		if ( old_mesh != SHAPES_NO_MESH )
+			of.free_meshes.push ( old_mesh );
 
 	}
 
@@ -463,6 +488,9 @@ void play::sharing_take_out ( shared_space& of, int32_t at ) {
 
 	if ( of.space.bodies [ at ].collider.hull != SHAPES_NO_HULL )
 		of.free_hulls.push ( of.space.bodies [ at ].collider.hull );
+
+	if ( of.space.bodies [ at ].collider.mesh != SHAPES_NO_MESH )
+		of.free_meshes.push ( of.space.bodies [ at ].collider.mesh );
 
 	of.where [ static_cast < int32_t > ( of.owners [ at ].index ) ] = SPACE_NONE;
 	of.owners [ at ] = world::entity ( );

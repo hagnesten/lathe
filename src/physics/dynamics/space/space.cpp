@@ -41,7 +41,18 @@ const physics::hull* physics::space_hull_of ( const space& in, const shape& one 
 
 const physics::mesh* physics::space_mesh_of ( const space& in, const shape& one ) {
 
-	return one.kind == shape_kind::MESH && one.mesh >= 0 && one.mesh < in.meshes.count ( ) ? &in.meshes [ one.mesh ] : nullptr;
+	return one.kind == shape_kind::MESH && one.mesh >= 0 && one.mesh < in.meshes.count ( ) ? in.meshes [ one.mesh ].get ( ) : nullptr;
+
+}
+
+void physics::space_keep_mesh ( space& into, const stock::shared < mesh >& made, shape& out ) {
+
+	out.kind = shape_kind::MESH;
+	out.half = made.get ( )->half;
+	out.offset.position = made.get ( )->center;
+	out.offset.rotation = stock::quaternion ( );
+	out.mesh = into.meshes.count ( );
+	into.meshes.push ( made );
 
 }
 
@@ -52,12 +63,7 @@ bool physics::space_shape_mesh ( space& into, const stock::vector3* points, int3
 	if ( !meshes_build ( points, point_count, corners, face_count, made, why ) )
 		return false;
 
-	out.kind = shape_kind::MESH;
-	out.half = made.half;
-	out.offset.position = made.center;
-	out.offset.rotation = stock::quaternion ( );
-	out.mesh = into.meshes.count ( );
-	into.meshes.push ( stock::move ( made ) );
+	space_keep_mesh ( into, stock::shared < mesh > ( stock::move ( made ), stock::memory_tag::WORLD ), out );
 
 	return true;
 
