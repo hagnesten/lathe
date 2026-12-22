@@ -91,7 +91,6 @@ int32_t program::paging_loop ( paging& of, ship::player_state& state, gpu::devic
 
 	running_turn turn ( state, false );
 	stock::list < uint8_t > pixels;
-	stock::list < uint8_t > picture;
 	stock::text why;
 	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 	int64_t next = os::clock_now ( );
@@ -129,8 +128,7 @@ int32_t program::paging_loop ( paging& of, ship::player_state& state, gpu::devic
 
 			}
 
-			image::jpeg_write ( pixels.data ( ), state.game.width, state.game.height, of.quality, of.workers, picture );
-			paging_picture ( of, picture );
+			paging_show ( of, pixels, state.game.width, state.game.height, os::clock_now ( ) );
 			play::delays_picture ( state.presses, drawing_from, os::clock_now ( ) );
 
 		}
@@ -200,6 +198,10 @@ void program::paging_hear ( paging& of, net::visit& from, running_turn& turn ) {
 
 		if ( words.starts ( "seen " ) && stock::scan_natural ( words.get ( ) + 5, words.size ( ) - 5, number ).fine && number > from.seen && number <= from.shown )
 			from.seen = number;
+		else if ( words == "film" )
+			from.film = true;
+		else if ( words == "again" )
+			from.follows = false;
 		else if ( &from == of.player && words == "away" )
 			paging_release ( turn );
 		else if ( &from == of.player && paging_read ( words, turn.state.game, got ) )
@@ -402,13 +404,31 @@ void program::paging_sound ( paging& of, play::hearing_state& heard ) {
 
 }
 
+bool program::paging_ready ( const net::visit& one ) {
+
+	return one.step == net::visit_step::WELCOME && one.shown - one.seen < PAGING_FLYING;
+
+}
+
 bool program::paging_waits ( const paging& of ) {
 
+	const net::visit* leader = paging_leader ( of );
+
 	for ( const net::visit* one : of.desk.visits )
-		if ( one->step == net::visit_step::WELCOME && one->shown - one->seen < PAGING_FLYING )
+		if ( ( !one->film || one == leader ) && paging_ready ( *one ) )
 			return true;
 
 	return false;
+
+}
+
+const net::visit* program::paging_leader ( const paging& of ) {
+
+	for ( const net::visit* one : of.desk.visits )
+		if ( one->step == net::visit_step::WELCOME && one->film )
+			return one;
+
+	return nullptr;
 
 }
 
@@ -422,27 +442,107 @@ bool program::paging_fill ( graphics::canvas& paint, gpu::commands list, void* g
 
 }
 
+void program::paging_show ( paging& of, const stock::list < uint8_t >& pixels, int32_t width, int32_t height, int64_t now ) {
+
+	const net::visit* leader = paging_leader ( of );
+	bool still = false;
+
+	of.drawn++;
+
+	if ( of.player )
+		paging_adapt ( of, paging_ready ( *of.player ) );
+
+	for ( const net::visit* one : of.desk.visits )
+		still = still || ( !one->film && paging_ready ( *one ) );
+
+	if ( still ) {
+
+		stock::list < uint8_t > picture;
+
+		image::jpeg_write ( pixels.data ( ), width, height, of.quality, of.workers, picture );
+		paging_picture ( of, picture );
+
+	}
+
+	if ( leader && paging_ready ( *leader ) )
+		paging_film ( of, pixels, width, height, now );
+
+}
+
 void program::paging_picture ( paging& of, const stock::list < uint8_t >& picture ) {
 
 	stock::list < uint8_t > bytes;
 	uint8_t head [ 5 ] = { static_cast < uint8_t > ( paging_kind::PICTURE ) };
 
-	of.drawn++;
 	stock::write_be32 ( head + 1, of.drawn );
 	bytes.add ( head, 5 );
 	bytes.add ( picture.data ( ), picture.count ( ) );
 
 	for ( net::visit* one : of.desk.visits ) {
 
-		if ( one->step != net::visit_step::WELCOME )
+		if ( one->film || !paging_ready ( *one ) )
 			continue;
 
-		bool ready = one->shown - one->seen < PAGING_FLYING;
+		net::visits_say ( *one, net::chatter_kind::BYTES, bytes.data ( ), bytes.count ( ) );
+		one->shown = of.drawn;
 
-		if ( one == of.player )
-			paging_adapt ( of, ready );
+	}
 
-		if ( !ready )
+}
+
+void program::paging_film ( paging& of, const stock::list < uint8_t >& pixels, int32_t width, int32_t height, int64_t now ) {
+
+	bool waiting = false;
+	bool followed = false;
+
+	for ( const net::visit* one : of.desk.visits ) {
+
+		if ( !one->film || !paging_ready ( *one ) )
+			continue;
+
+		waiting = waiting || !one->follows;
+		followed = followed || one->follows;
+
+	}
+
+	bool whole = waiting && ( !of.film.started || now - of.whole_from >= PAGING_WHOLE_REST );
+	stock::list < uint8_t > written;
+
+	if ( !whole && !followed )
+		return;
+
+	if ( of.film.width != width || of.film.height != height )
+		video::vp8_begin ( of.film, width, height );
+
+	int32_t step = stock::max ( 100 - of.quality - of.finer, PAGING_FINEST );
+
+	if ( !video::vp8_write ( of.film, pixels.data ( ), step, whole, of.workers, written ) )
+		return;
+
+	if ( written.count ( ) > of.film.squares.count ( ) * PAGING_BUSY )
+		of.finer = 0;
+	else if ( written.count ( ) < of.film.squares.count ( ) )
+		of.finer = 100 - of.quality - step + PAGING_FINER_STEP;
+
+	stock::list < uint8_t > bytes;
+	uint8_t head [ 6 ] = { static_cast < uint8_t > ( paging_kind::FILM ) };
+
+	if ( of.film.whole )
+		of.whole_from = now;
+
+	stock::write_be32 ( head + 1, of.drawn );
+	head [ 5 ] = of.film.whole ? 1 : 0;
+	bytes.add ( head, 6 );
+	bytes.add ( written.data ( ), written.count ( ) );
+
+	for ( net::visit* one : of.desk.visits ) {
+
+		if ( !one->film || one->step != net::visit_step::WELCOME )
+			continue;
+
+		one->follows = paging_ready ( *one ) && ( one->follows || of.film.whole );
+
+		if ( !one->follows )
 			continue;
 
 		net::visits_say ( *one, net::chatter_kind::BYTES, bytes.data ( ), bytes.count ( ) );

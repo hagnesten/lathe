@@ -42,6 +42,9 @@ const paint = game.getContext("2d");
 const line = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/play");
 let playing = false;
 let shown = 0;
+let film = null;
+let whole = false;
+let last = 0;
 let speaker = null;
 let next = 0;
 
@@ -57,7 +60,11 @@ function act(words) {
 		say(words);
 }
 
-line.onopen = () => say("open " + location.hash.slice(1));
+line.onopen = async () => {
+	say("open " + location.hash.slice(1));
+	if (await films())
+		say("film");
+};
 
 line.onclose = () => {
 	playing = false;
@@ -75,18 +82,54 @@ line.onmessage = (got) => {
 	const bytes = new DataView(got.data);
 	if (bytes.getUint8(0) === 1)
 		see(bytes.getUint32(1), new Uint8Array(got.data, 5));
+	else if (bytes.getUint8(0) === 3)
+		follow(bytes.getUint32(1), bytes.getUint8(5) === 1, new Uint8Array(got.data, 6));
 	else
 		hear(bytes.getUint8(1), bytes.getUint32(2), new Int16Array(got.data, 6));
 };
 
+const kind = { codec: "vp8", optimizeForLatency: true, colorSpace: { primaries: "bt709", transfer: "iec61966-2-1", matrix: "smpte170m", fullRange: false } };
+
+async function films() {
+	try {
+		return "VideoDecoder" in window && (await VideoDecoder.isConfigSupported(kind)).supported;
+	} catch {
+		return false;
+	}
+}
+
+function follow(number, first, bytes) {
+	last = number;
+	if (first && !whole) {
+		film = new VideoDecoder({
+			output: (picture) => put(picture.timestamp / 1000, picture, picture.displayWidth, picture.displayHeight),
+			error: () => {
+				whole = false;
+				say("again");
+				say("seen " + last);
+			}
+		});
+		film.configure(kind);
+		whole = true;
+	}
+	if (whole)
+		film.decode(new EncodedVideoChunk({ type: first ? "key" : "delta", timestamp: number * 1000, data: bytes }));
+	else
+		say("seen " + number);
+}
+
 async function see(number, bytes) {
 	const picture = await createImageBitmap(new Blob([bytes], { type: "image/jpeg" }));
+	put(number, picture, picture.width, picture.height);
+}
+
+function put(number, picture, width, height) {
 	if (number > shown) {
 		shown = number;
 		note.hidden = true;
-		if (game.width !== picture.width || game.height !== picture.height) {
-			game.width = picture.width;
-			game.height = picture.height;
+		if (game.width !== width || game.height !== height) {
+			game.width = width;
+			game.height = height;
 		}
 		paint.drawImage(picture, 0, 0);
 	}

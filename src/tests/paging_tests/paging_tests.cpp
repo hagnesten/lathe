@@ -276,14 +276,15 @@ void tests::the_oldest_page_plays_and_the_rest_watch ( check& report ) {
 	report.expect ( guests [ 1 ].got.count ( ) == 9 && stock::bytes_equal ( guests [ 1 ].got.data ( ) + 2, "playing", 7 ), "when the first leaves, the second plays" );
 	report.expect ( !turn.held.keys [ static_cast < int32_t > ( os::key::W ) ], "and the key the first held is let go" );
 
-	stock::list < uint8_t > picture;
+	stock::list < uint8_t > pixels;
 
-	picture.resize ( 10 );
+	pixels.fill ( 16 * 16 * 4, 90 );
+	made->workers.start ( );
 	report.expect ( program::paging_waits ( *made ), "a page that has seen everything waits for a picture" );
-	program::paging_picture ( *made, picture );
-	program::paging_picture ( *made, picture );
+	program::paging_show ( *made, pixels, 16, 16, 0 );
+	program::paging_show ( *made, pixels, 16, 16, 0 );
 	report.expect ( !program::paging_waits ( *made ), "with two on their way it does not" );
-	program::paging_picture ( *made, picture );
+	program::paging_show ( *made, pixels, 16, 16, 0 );
 	report.same ( made->quality, PAGING_QUALITY - PAGING_QUALITY_STEP, "and a third in that time makes the pictures coarser" );
 	page_words ( guests [ 1 ], stock::text ( "seen 3" ) );
 	page_words ( guests [ 1 ], stock::text ( "seen 1" ) );
@@ -297,11 +298,196 @@ void tests::the_oldest_page_plays_and_the_rest_watch ( check& report ) {
 
 	report.expect ( made->player && made->player->seen == 1, "a page cannot say it saw what it was not sent" );
 	os::events_end ( );
+	made->workers.stop ( );
 	stock::destroy ( made );
 	stock::destroy ( state );
 
 }
 
+int32_t tests::page_films ( stock::list < uint8_t >& got, vp8_reader& reader, bool& whole, bool& fine ) {
+
+	int32_t at = 0;
+	int32_t count = 0;
+
+	while ( at + 4 <= got.count ( ) ) {
+
+		const uint8_t* from = got.data ( ) + at;
+		bool long_size = from [ 1 ] == 126;
+		int32_t head = long_size ? 4 : 2;
+		int32_t size = long_size ? from [ 2 ] << 8 | from [ 3 ] : from [ 1 ];
+
+		if ( at + head + size > got.count ( ) )
+			break;
+
+		at += head + size;
+
+		if ( from [ 0 ] != 0x82 || from [ head ] != static_cast < uint8_t > ( program::paging_kind::FILM ) )
+			continue;
+
+		stock::list < uint8_t > film;
+
+		film.add ( from + head + 6, size - 6 );
+		whole = from [ head + 5 ] == 1;
+		fine = reader.read ( film ) && whole == ( ( film [ 0 ] & 1 ) == 0 ) && fine;
+		count++;
+
+	}
+
+	stock::list < uint8_t > rest;
+
+	rest.add ( got.data ( ) + at, got.count ( ) - at );
+	got = stock::move ( rest );
+
+	return count;
+
+}
+
+void tests::a_page_that_falls_behind_a_video_joins_at_a_whole_picture ( check& report ) {
+
+	program::paging* made = stock::create < program::paging > ( stock::memory_tag::NET );
+	ship::player_state* state = stock::create < ship::player_state > ( stock::memory_tag::WORLD );
+	page_guest guests [ 2 ];
+	vp8_reader readers [ 2 ];
+	bool whole [ 2 ] = { };
+	bool fine = true;
+	stock::list < uint8_t > rgba;
+	stock::text why;
+
+	state->online.alone = &state->play;
+
+	program::running_turn turn ( *state, false );
+
+	os::events_begin ( );
+	made->workers.start ( );
+	net::visits_open ( made->desk, os::address_loopback ( os::address_family::V4, 0 ), stock::text ( "page" ), why );
+
+	auto settle = [ & ] ( const net::visit* of, uint32_t seen ) {
+
+		for ( int32_t i = 0; i < PAGING_TEST_TURNS && of->seen != seen; i++ ) {
+
+			program::paging_visits ( *made, turn, 0 );
+			os::clock_rest ( 1000000 );
+
+		}
+
+	};
+
+	auto show = [ & ] ( float moment, int64_t now, int32_t first, int32_t second ) {
+
+		int32_t wanted [ 2 ] = { first, second };
+		bool right = true;
+
+		vp8_scene ( 64, 48, moment, rgba );
+		program::paging_show ( *made, rgba, 64, 48, now );
+
+		for ( int32_t i = 0; i < 2; i++ ) {
+
+			int32_t count = 0;
+
+			for ( int32_t k = 0; k < PAGING_TEST_TURNS && count < wanted [ i ] && !guests [ i ].ended; k++ ) {
+
+				page_hear ( made->desk, guests [ i ], guests [ i ].got.count ( ) + 1, 0 );
+				count += page_films ( guests [ i ].got, readers [ i ], whole [ i ], fine );
+
+			}
+
+			right = count == wanted [ i ] && right;
+
+		}
+
+		return right;
+
+	};
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		page_enter ( made->desk, guests [ i ] );
+		page_words ( guests [ i ], stock::writer ( ).add ( "open " ).add ( made->desk.key ).take ( ) );
+		page_words ( guests [ i ], stock::text ( "film" ) );
+
+		for ( int32_t k = 0; k < PAGING_TEST_TURNS && ( made->desk.visits.count ( ) <= i || !made->desk.visits [ i ]->film ); k++ ) {
+
+			program::paging_visits ( *made, turn, 0 );
+			os::clock_rest ( 1000000 );
+
+		}
+
+		page_hear ( made->desk, guests [ i ], 9, 0 );
+		guests [ i ].got.clear ( );
+
+	}
+
+	const net::visit* first = made->desk.visits [ 0 ];
+	const net::visit* second = made->desk.visits [ 1 ];
+
+	report.expect ( show ( 0.0f, 0, 1, 1 ) && whole [ 0 ] && whole [ 1 ], "both start at a whole picture" );
+	page_words ( guests [ 0 ], stock::text ( "seen 1" ) );
+	settle ( first, 1 );
+	report.expect ( show ( 1.0f, 1, 1, 1 ) && !whole [ 0 ] && !whole [ 1 ], "and go on with what changed" );
+	page_words ( guests [ 0 ], stock::text ( "seen 2" ) );
+	settle ( first, 2 );
+	report.expect ( show ( 2.0f, 2, 1, 0 ), "one with two pictures on their way gets no third" );
+	page_words ( guests [ 0 ], stock::text ( "seen 3" ) );
+	page_words ( guests [ 1 ], stock::text ( "seen 2" ) );
+	settle ( first, 3 );
+	settle ( second, 2 );
+	report.expect ( show ( 3.0f, 3, 1, 0 ), "having missed one, it is not sent changes it cannot use" );
+	page_words ( guests [ 0 ], stock::text ( "seen 4" ) );
+	settle ( first, 4 );
+	report.expect ( show ( 4.0f, PAGING_WHOLE_REST, 1, 1 ) && whole [ 0 ] && whole [ 1 ], "a second after the last whole picture there is another, and it joins again" );
+	page_words ( guests [ 0 ], stock::text ( "again" ) );
+	page_words ( guests [ 0 ], stock::text ( "seen 5" ) );
+	page_words ( guests [ 1 ], stock::text ( "seen 5" ) );
+	settle ( first, 5 );
+	settle ( second, 5 );
+	report.expect ( show ( 5.0f, PAGING_WHOLE_REST + 1, 0, 1 ) && !whole [ 1 ], "a page that lost its place waits the second too" );
+	report.expect ( show ( 6.0f, PAGING_WHOLE_REST * 2, 1, 0 ) && whole [ 0 ], "and then gets a whole one" );
+	report.expect ( fine, "every picture sent opens for a reader that got the ones before it" );
+	os::events_end ( );
+	made->workers.stop ( );
+	stock::destroy ( made );
+	stock::destroy ( state );
+
+}
+
+void tests::a_video_that_rests_gets_finer ( check& report ) {
+
+	program::paging* made = stock::create < program::paging > ( stock::memory_tag::NET );
+	net::visit* one = stock::create < net::visit > ( stock::memory_tag::NET );
+	vp8_reader reader;
+	stock::list < uint8_t > rgba;
+	double off [ 2 ] = { };
+	bool whole = false;
+	bool fine = true;
+
+	one->step = net::visit_step::WELCOME;
+	one->film = true;
+	made->desk.visits.push ( one );
+	made->quality = PAGING_QUALITY_LEAST;
+	made->workers.start ( );
+	vp8_scene ( VP8_TEST_WIDTH, VP8_TEST_HEIGHT, 0.0f, rgba );
+
+	for ( int32_t i = 0; i < 101; i++ ) {
+
+		if ( i == 100 )
+			vp8_scene ( VP8_TEST_WIDTH, VP8_TEST_HEIGHT, 9.0f, rgba );
+
+		program::paging_show ( *made, rgba, VP8_TEST_WIDTH, VP8_TEST_HEIGHT, 0 );
+		one->seen = one->shown;
+		fine = page_films ( one->sending, reader, whole, fine ) == 1 && fine;
+
+		if ( i == 0 || i == 99 )
+			off [ i / 99 ] = vp8_off ( reader.frame.planes [ 0 ], made->film.wanted [ 0 ], VP8_TEST_WIDTH, VP8_TEST_HEIGHT );
+
+	}
+
+	report.expect ( fine, "every picture reads back" );
+	report.expect ( off [ 0 ] > 3.0 && off [ 1 ] < 1.5, "a coarse picture that stays the same comes within a level and a half" );
+	report.same ( made->finer, 0, "and much that is new makes it coarse again" );
+	made->workers.stop ( );
+	stock::destroy ( made );
+
+}
 void tests::a_written_jpeg_reads_back_close ( check& report ) {
 
 	jobs::pool workers;
@@ -399,6 +585,8 @@ void tests::paging_tests ( suite& into ) {
 	into.add ( "a_page_turns_away_whoever_breaks_its_rules", a_page_turns_away_whoever_breaks_its_rules );
 	into.add ( "what_a_page_sends_becomes_input", what_a_page_sends_becomes_input );
 	into.add ( "the_oldest_page_plays_and_the_rest_watch", the_oldest_page_plays_and_the_rest_watch );
+	into.add ( "a_page_that_falls_behind_a_video_joins_at_a_whole_picture", a_page_that_falls_behind_a_video_joins_at_a_whole_picture );
+	into.add ( "a_video_that_rests_gets_finer", a_video_that_rests_gets_finer );
 	into.add ( "a_written_jpeg_reads_back_close", a_written_jpeg_reads_back_close );
 	into.add ( "sound_nobody_plays_is_kept_for_the_page", sound_nobody_plays_is_kept_for_the_page );
 

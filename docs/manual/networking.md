@@ -596,7 +596,7 @@ Kite.exe --page
 lathe: play at http://127.0.0.1:8080/#5f0c6b1d2e...
 ```
 
-It opens no window and plays no sound itself. It draws each picture at the project's window size, writes it as a JPEG and sends it to the page over a WebSocket, with the sound, and takes the page's keys, mouse and typed text as if they came from its own window. `--join`, `--host` and the other options work with it. In the meter, [a press](#where-a-press-goes) is timed from when it reached this computer until the picture is handed to the connection, so the way to and from the page is not in it.
+It opens no window and plays no sound itself. It draws each picture at the project's window size, sends it to the page over a WebSocket, with the sound, and takes the page's keys, mouse and typed text as if they came from its own window. `--join`, `--host` and the other options work with it. In the meter, [a press](#where-a-press-goes) is timed from when it reached this computer until the picture is handed to the connection, so the way to and from the page is not in it.
 
 | Option | Does |
 | --- | --- |
@@ -606,11 +606,14 @@ It opens no window and plays no sound itself. It draws each picture at the proje
 
 - The letters after the `#` are a key made anew at every start. Nobody plays or watches without it, and the browser does not put it in its requests.
 - The page that has been open longest plays, and up to seven more watch. When it leaves, its keys are let go and the next one plays.
+- Pictures go out as VP8 video, which sends only what changed. A browser offers its video decoder to pages from this computer and over HTTPS; a page without one gets every picture whole, as a JPEG. The two can watch side by side.
+- While little changes the video gets finer picture by picture, so a scene at rest turns sharp even at a low quality.
+- A page that misses a picture of the video, or opens later, waits for the next whole one, which comes at most once a second and only when a page needs it.
 - A page gets a new picture once it has shown one of the last two, so a slow connection lowers the rate instead of adding delay; the pictures also become coarser until it keeps up.
 - Click the picture for sound, which browsers hold back until then. Lock the mouse keeps the pointer inside for games that look around with it, and Esc lets go.
 - The page is not encrypted. Past a network you trust, put it behind a web server that speaks HTTPS.
 
-The tests `a_page_is_served_and_its_key_opens_the_game`, `a_page_turns_away_whoever_breaks_its_rules`, `what_a_page_sends_becomes_input`, `the_oldest_page_plays_and_the_rest_watch` and `a_written_jpeg_reads_back_close` cover it.
+The tests `a_page_is_served_and_its_key_opens_the_game`, `a_page_turns_away_whoever_breaks_its_rules`, `what_a_page_sends_becomes_input`, `the_oldest_page_plays_and_the_rest_watch`, `a_page_that_falls_behind_a_video_joins_at_a_whole_picture` and `a_written_jpeg_reads_back_close` cover it, and `a_video_reads_back_as_the_writer_saw_it` checks the video with a reader of its own.
 
 ### Asking a web server
 

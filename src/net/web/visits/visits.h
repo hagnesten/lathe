@@ -36,6 +36,8 @@ namespace net {
 		int32_t sent = 0;
 		chatter talk;
 		bool told = false;
+		bool film = false;
+		bool follows = false;
 		uint32_t shown = 0;
 		uint32_t seen = 0;
 

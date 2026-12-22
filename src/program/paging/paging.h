@@ -8,11 +8,16 @@
 #include "jobs/pool/pool.h"
 #include "net/web/visits/visits.h"
 #include "program/running/running.h"
+#include "video/vp8_writing/vp8_writing.h"
 
 #define PAGING_PORT 8080
 #define PAGING_RATE 60
 #define PAGING_RATE_MOST 240
 #define PAGING_FLYING 2
+#define PAGING_WHOLE_REST 1000000000ll
+#define PAGING_FINER_STEP 4
+#define PAGING_FINEST 4
+#define PAGING_BUSY 8
 #define PAGING_QUALITY 80
 #define PAGING_QUALITY_LEAST 30
 #define PAGING_QUALITY_STEP 5
@@ -26,7 +31,8 @@ namespace program {
 	enum class paging_kind : uint8_t {
 
 		PICTURE = 1,
-		SOUND = 2
+		SOUND = 2,
+		FILM = 3
 
 	};
 
@@ -35,6 +41,9 @@ namespace program {
 		net::visit_desk desk;
 		net::visit* player = nullptr;
 		jobs::pool workers;
+		video::vp8_writer film;
+		int64_t whole_from = 0;
+		int32_t finer = 0;
 		uint32_t drawn = 0;
 		int32_t quality = PAGING_QUALITY;
 		int32_t steady = 0;
@@ -63,11 +72,19 @@ namespace program {
 
 	void paging_sound ( paging& of, play::hearing_state& heard );
 
+	bool paging_ready ( const net::visit& one );
+
 	bool paging_waits ( const paging& of );
+
+	const net::visit* paging_leader ( const paging& of );
 
 	bool paging_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
+	void paging_show ( paging& of, const stock::list < uint8_t >& pixels, int32_t width, int32_t height, int64_t now );
+
 	void paging_picture ( paging& of, const stock::list < uint8_t >& picture );
+
+	void paging_film ( paging& of, const stock::list < uint8_t >& pixels, int32_t width, int32_t height, int64_t now );
 
 	void paging_adapt ( paging& of, bool ready );
 

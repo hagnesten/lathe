@@ -4,6 +4,8 @@
 #include "net/web/visits/visits.h"
 #include "os/network/tcp/tcp.h"
 #include "program/paging/paging.h"
+#include "tests/vp8_tests/vp8_tests.h"
+#include "tests/vp8_tools/vp8_tools.h"
 
 #define PAGING_TEST_TURNS 2000
 
@@ -38,6 +40,12 @@ namespace tests {
 	void what_a_page_sends_becomes_input ( check& report );
 
 	void the_oldest_page_plays_and_the_rest_watch ( check& report );
+
+	int32_t page_films ( stock::list < uint8_t >& got, vp8_reader& reader, bool& whole, bool& fine );
+
+	void a_page_that_falls_behind_a_video_joins_at_a_whole_picture ( check& report );
+
+	void a_video_that_rests_gets_finer ( check& report );
 
 	void a_written_jpeg_reads_back_close ( check& report );
 
