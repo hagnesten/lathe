@@ -817,41 +817,64 @@ void net::client_side_lent ( client_side& of ) {
 
 }
 
-void net::client_side_others ( client_side& of, double time ) {
+void net::client_side_seen ( const client_side& of, double time, stock::list < world::moved_transform >& out ) {
 
-	of.drawn.clear ( );
-	of.drawn_time = time;
+	const world::world& in = *of.in;
 
-	if ( !of.welcomed || of.in->types.position < 0 )
+	if ( !of.welcomed || in.types.position < 0 )
 		return;
 
 	for ( const mirrored& one : of.replicas.entities ) {
 
 		pose_sample pose;
 
-		if ( one.net == 0 || !one.spawned || one.owner == of.slot || lending_slot ( *of.in, one.local ) == of.slot || !world::entities_alive ( of.in->entities, one.local ) || !interpolator_sample ( of.poses, one.net, time, pose ) )
+		if ( one.net == 0 || !one.spawned || one.owner == of.slot || lending_slot ( in, one.local ) == of.slot || !world::entities_alive ( in.entities, one.local ) || !interpolator_sample ( of.poses, one.net, time, pose ) )
 			continue;
 
-		uint8_t* cell = world::world_has ( *of.in, one.local, of.in->types.position ) ? world::world_write ( *of.in, one.local, of.in->types.position ) : nullptr;
+		world::moved_transform made;
 
-		if ( !cell )
+		if ( !client_side_place ( in, one.local, &made.position.x ) )
 			continue;
 
-		rewind_saved kept;
-
-		kept.who = one.local;
-		stock::bytes_copy ( kept.place, cell, 24 );
+		made.one = one.local;
+		made.turned = pose.has_turn && world::world_has ( in, one.local, in.types.rotation );
 
 		if ( pose.has_place )
-			stock::bytes_copy ( cell, pose.place, 24 );
+			stock::bytes_copy ( &made.position, pose.place, 24 );
 
-		uint8_t* spin = pose.has_turn && of.in->types.rotation >= 0 && world::world_has ( *of.in, one.local, of.in->types.rotation ) ? world::world_write ( *of.in, one.local, of.in->types.rotation ) : nullptr;
+		if ( made.turned )
+			stock::bytes_copy ( &made.rotation, pose.turn, 16 );
 
-		if ( spin ) {
+		out.push ( made );
 
-			kept.has_turn = true;
+	}
+
+}
+
+void net::client_side_others ( client_side& of, double time ) {
+
+	stock::list < world::moved_transform > seen;
+
+	of.drawn.clear ( );
+	of.drawn_time = time;
+	client_side_seen ( of, time, seen );
+
+	for ( const world::moved_transform& one : seen ) {
+
+		uint8_t* cell = world::world_write ( *of.in, one.one, of.in->types.position );
+		rewind_saved kept;
+
+		kept.who = one.one;
+		kept.has_turn = one.turned;
+		stock::bytes_copy ( kept.place, cell, 24 );
+		stock::bytes_copy ( cell, &one.position, 24 );
+
+		if ( one.turned ) {
+
+			uint8_t* spin = world::world_write ( *of.in, one.one, of.in->types.rotation );
+
 			stock::bytes_copy ( kept.turn, spin, 16 );
-			stock::bytes_copy ( spin, pose.turn, 16 );
+			stock::bytes_copy ( spin, &one.rotation, 16 );
 
 		}
 
@@ -869,7 +892,7 @@ void net::client_side_figures ( client_side& of ) {
 
 		play::character_work then;
 
-		if ( one.net == 0 || !one.spawned || one.owner == of.slot || !world::entities_alive ( of.in->entities, one.local ) || !client_side_figure ( of, one, of.drawn_time, then ) )
+		if ( one.net == 0 || !one.spawned || one.owner == of.slot || !world::entities_alive ( of.in->entities, one.local ) || !client_side_figure ( of, one, of.drawn_time, one.acting, then ) )
 			continue;
 
 		play::characters_work_state ( *of.in, then );
@@ -882,7 +905,7 @@ void net::client_side_figures ( client_side& of ) {
 
 }
 
-bool net::client_side_figure ( client_side& of, mirrored& one, double time, play::character_work& out ) {
+bool net::client_side_figure ( const client_side& of, const mirrored& one, double time, figure_run& run, play::character_work& out ) {
 
 	const figure* seen = nullptr;
 	const figure* first = nullptr;
@@ -905,22 +928,23 @@ bool net::client_side_figure ( client_side& of, mirrored& one, double time, play
 	if ( !first )
 		return false;
 
-	return figures_at ( *of.in, one.local, seen ? *seen : *first, stock::max ( time, static_cast < double > ( first->tick ) ), of.step, one.acting, out );
+	return figures_at ( *of.in, one.local, seen ? *seen : *first, stock::max ( time, static_cast < double > ( first->tick ) ), of.step, run, out );
 
 }
 
 void net::client_side_pose_put ( void* given, world::world& in, world::entity one ) {
 
-	client_side& of = *static_cast < client_side* > ( given );
-	mirrored* known = mirror_find ( of.replicas, ids_net ( of.replicas.ids, one ), false );
+	client_posing& posing = *static_cast < client_posing* > ( given );
+	const mirrored* known = mirror_find ( posing.of->replicas, ids_net ( posing.of->replicas.ids, one ), false );
 	play::character_work then;
+	figure_run run;
 
-	if ( known && client_side_figure ( of, *known, of.drawn_time, then ) )
-		play::animating_pose ( in, then );
+	if ( known && client_side_figure ( *posing.of, *known, posing.time, run, then ) )
+		play::animating_pose ( in, then, &posing.sight );
 
 }
 
-void net::client_side_noted ( client_side& of, float moment, const float* from, const float* direction, float distance, uint32_t layers, bool hit, const lathe::hit& found ) {
+void net::client_side_noted ( client_side& of, float moment, const float* from, const float* direction, float distance, uint32_t layers, bool hit, const lathe::hit& found, const stock::list < world::moved_transform >& others ) {
 
 	if ( !of.shots.on || of.shots.tick < 0 )
 		return;
@@ -930,14 +954,8 @@ void net::client_side_noted ( client_side& of, float moment, const float* from, 
 	fired.seen = of.seen_time + static_cast < double > ( fired.moment );
 	shots_land ( fired, *of.in, hit, found );
 
-	for ( const rewind_saved& kept : of.drawn ) {
-
-		double place [ 3 ] = { };
-
-		if ( client_side_place ( *of.in, kept.who, place ) )
-			shots_near ( fired, *of.in, kept.who, place );
-
-	}
+	for ( const world::moved_transform& one : others )
+		shots_near ( fired, *of.in, one.one, &one.position.x );
 
 	shots_add ( of.shots, fired );
 
@@ -946,7 +964,8 @@ void net::client_side_noted ( client_side& of, float moment, const float* from, 
 bool net::client_side_parts_given ( void* given, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) {
 
 	client_side* of = static_cast < client_side* > ( given );
-	play::hitting_poser poser = { client_side_pose_put, of };
+	client_posing posing;
+	play::hitting_poser poser = { client_side_pose_put, &posing, &posing.sight };
 	world::entity seer;
 
 	stock::bytes_copy ( &seer, &ray.seer, 8 );
@@ -954,12 +973,13 @@ bool net::client_side_parts_given ( void* given, world::world& in, const lathe::
 	if ( !of || of->in != &in || !( seer == of->owned ) )
 		return play::hitting_parts ( in, ray, out );
 
-	client_side_others ( *of, of->seen_time + stock::clamp ( static_cast < double > ( ray.moment ), 0.0, 1.0 ) );
+	posing.of = of;
+	posing.time = of->seen_time + stock::clamp ( static_cast < double > ( ray.moment ), 0.0, 1.0 );
+	client_side_seen ( *of, posing.time, posing.sight.moved );
 
 	bool hit = play::hitting_parts_posed ( in, ray, &poser, out );
 
-	client_side_noted ( *of, ray.moment, &ray.from.x, &ray.direction.x, ray.distance, SHOTS_PARTS, hit, { out.what, out.point, out.normal, out.distance } );
-	client_side_view_end ( *of );
+	client_side_noted ( *of, ray.moment, &ray.from.x, &ray.direction.x, ray.distance, SHOTS_PARTS, hit, { out.what, out.point, out.normal, out.distance }, posing.sight.moved );
 
 	return hit;
 
@@ -975,14 +995,14 @@ int32_t net::client_side_probe ( void* given, world::world& in, const lathe::pro
 	if ( !of || of->in != &in || !( seer == of->owned ) )
 		return play::probing_run ( in, what, hits, passages, most );
 
-	client_side_others ( *of, of->seen_time + stock::clamp ( static_cast < double > ( what.moment ), 0.0, 1.0 ) );
+	stock::list < world::moved_transform > others;
 
-	int32_t found = play::probing_run ( in, what, hits, passages, most );
+	client_side_seen ( *of, of->seen_time + stock::clamp ( static_cast < double > ( what.moment ), 0.0, 1.0 ), others );
+
+	int32_t found = play::probing_seen ( in, what, hits, passages, most, &others );
 
 	if ( shots_wants ( of->shots, what ) )
-		client_side_noted ( *of, what.moment, &what.from.x, &what.direction.x, what.distance, what.layers, found > 0, play::probing_first ( found, hits, passages ) );
-
-	client_side_view_end ( *of );
+		client_side_noted ( *of, what.moment, &what.from.x, &what.direction.x, what.distance, what.layers, found > 0, play::probing_first ( found, hits, passages ), others );
 
 	return found;
 

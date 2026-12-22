@@ -176,7 +176,7 @@ void tests::a_steady_walk_is_sent_once_a_second ( check& report ) {
 		int64_t shown = static_cast < int64_t > ( bench.duel.player.view_time );
 		play::character_work drawn;
 
-		if ( t < PREDICTION_RATE || !there || shown < 0 || shown >= truth.count ( ) || !net::client_side_figure ( bench.duel.player, *there, static_cast < double > ( shown ), drawn ) )
+		if ( t < PREDICTION_RATE || !there || shown < 0 || shown >= truth.count ( ) || !net::client_side_figure ( bench.duel.player, *there, static_cast < double > ( shown ), there->acting, drawn ) )
 			continue;
 
 		compared++;

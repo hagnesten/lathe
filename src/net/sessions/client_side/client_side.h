@@ -137,6 +137,14 @@ namespace net {
 
 	};
 
+	struct client_posing {
+
+		client_side* of = nullptr;
+		double time = 0.0;
+		play::posed_sight sight;
+
+	};
+
 	bool client_side_open ( client_side& of, world::world& in, world::schedule& plan, const client_settings& settings, const os::net_address& server, wire_hub* hub, int64_t now, stock::text& why );
 
 	int32_t client_side_update ( client_side& of, int64_t now, const input_source& from );
@@ -175,15 +183,17 @@ namespace net {
 
 	void client_side_lent ( client_side& of );
 
+	void client_side_seen ( const client_side& of, double time, stock::list < world::moved_transform >& out );
+
 	void client_side_others ( client_side& of, double time );
 
 	void client_side_figures ( client_side& of );
 
-	bool client_side_figure ( client_side& of, mirrored& one, double time, play::character_work& out );
+	bool client_side_figure ( const client_side& of, const mirrored& one, double time, figure_run& run, play::character_work& out );
 
 	void client_side_pose_put ( void* given, world::world& in, world::entity one );
 
-	void client_side_noted ( client_side& of, float moment, const float* from, const float* direction, float distance, uint32_t layers, bool hit, const lathe::hit& found );
+	void client_side_noted ( client_side& of, float moment, const float* from, const float* direction, float distance, uint32_t layers, bool hit, const lathe::hit& found, const stock::list < world::moved_transform >& others );
 
 	bool client_side_parts_given ( void* given, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out );
 
