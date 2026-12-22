@@ -194,7 +194,7 @@ void tests::replays_read_files_from_before_worlds_were_kept ( check& report ) {
 	world::replay_save ( tape, bytes );
 	stock::bytes_copy ( bytes.data ( ) + 4, &first_version, 4 );
 
-	report.expect ( world::replay_load ( bytes.data ( ), bytes.count ( ) - 4, loaded ) && loaded.hashes.count ( ) == 30 && loaded.hashes [ 29 ] == tape.hashes [ 29 ] && loaded.reels.empty ( ), "a file of the first version, which ends after its hashes, still reads" );
+	report.expect ( world::replay_load ( bytes.data ( ), bytes.count ( ) - 8, loaded ) && loaded.hashes.count ( ) == 30 && loaded.hashes [ 29 ] == tape.hashes [ 29 ] && loaded.reels.empty ( ), "a file of the first version, which ends after its hashes, still reads" );
 
 }
 

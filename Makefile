@@ -358,6 +358,7 @@ SOURCES = \
 	src/net/replication/spawns/spawns.cpp \
 	src/net/replication/states/states.cpp \
 	src/net/sessions/client_side/client_side.cpp \
+	src/net/sessions/delaying/delaying.cpp \
 	src/net/sessions/habits/habits.cpp \
 	src/net/sessions/rights/rights.cpp \
 	src/net/sessions/rules/rules.cpp \
@@ -1360,6 +1361,7 @@ HEADERS = \
 	src/net/replication/spawns/spawns.h \
 	src/net/replication/states/states.h \
 	src/net/sessions/client_side/client_side.h \
+	src/net/sessions/delaying/delaying.h \
 	src/net/sessions/habits/habits.h \
 	src/net/sessions/rights/rights.h \
 	src/net/sessions/rules/rules.h \

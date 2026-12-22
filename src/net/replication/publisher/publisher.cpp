@@ -99,8 +99,13 @@ void net::publisher_scan ( publisher& of, world::world& in ) {
 		if ( !cell )
 			continue;
 
-		uint32_t net = of.next_net++;
+		uint32_t net = 0;
 		int32_t row = 0;
+
+		if ( of.numbered )
+			stock::bytes_copy ( &net, cell, 4 );
+		else
+			net = of.next_net++;
 
 		if ( !of.free_rows.empty ( ) ) {
 

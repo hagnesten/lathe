@@ -385,6 +385,79 @@ void tests::watchers_see_the_game_without_playing ( check& report ) {
 
 }
 
+void tests::watchers_are_kept_behind_the_players ( check& report ) {
+
+	online_bench host;
+	online_bench guest;
+	online_bench* both [ 2 ] = { &host, &guest };
+	int64_t now = 1000000000ll;
+	const int64_t late = 3 * PREDICTION_RATE;
+
+	if ( !host.open ( report ) || !guest.open ( report ) )
+		return;
+
+	host.game.game.rules.players = 1.0;
+	host.game.game.rules.watchers = 1.0;
+	host.game.game.rules.late = 3.0;
+	host.host ( both, 2, now, nullptr );
+
+	net::server_side& server = host.game.served->server;
+	net::client_side& own = host.game.player->session;
+
+	guest.ask ( lathe::online_act::WATCH, host.door ( ), nullptr );
+	host.held.keys [ static_cast < int32_t > ( input::devices_key_named ( "W" ) ) ] = true;
+
+	while ( server.tick < late - PREDICTION_RATE / 4 )
+		online_steps ( both, 2, now, 1 );
+
+	if ( !report.expect ( !guest.game.playing && guest.game.player && !guest.game.player->session.welcomed, "for the first three seconds a watcher is told nothing" ) )
+		return;
+
+	stock::list < double > places;
+	int64_t first = server.tick;
+	int32_t shown = 0;
+	double start [ 3 ] = { };
+
+	prediction_place ( *server.in, net::ids_local ( server.replicas.ids, own.owned_net ), start );
+	places.push ( start [ 2 ] );
+
+	int64_t soonest = LATHE_INT64_MOST;
+	double worst = 0.0;
+
+	for ( int32_t i = 0; i < 1500; i++ ) {
+
+		double place [ 3 ] = { };
+
+		online_steps ( both, 2, now, 1 );
+		prediction_place ( *server.in, net::ids_local ( server.replicas.ids, own.owned_net ), place );
+
+		while ( first + places.count ( ) <= server.tick )
+			places.push ( place [ 2 ] );
+
+		if ( !guest.game.playing )
+			continue;
+
+		const net::client_side& seen = guest.game.player->session;
+		int64_t at = seen.replicas.server_tick - first;
+
+		soonest = stock::min ( soonest, server.tick - seen.replicas.server_tick );
+
+		const int32_t* row = seen.poses.index.find ( own.owned_net );
+
+		if ( at < 0 || !row || seen.poses.entities [ *row ].samples.back ( ).tick != seen.replicas.server_tick )
+			continue;
+
+		worst = stock::max ( worst, stock::abs ( seen.poses.entities [ *row ].samples.back ( ).place [ 2 ] - places [ static_cast < int32_t > ( at ) ] ) );
+		shown++;
+
+	}
+
+	report.expect ( shown > 500 && soonest >= late, stock::writer ( ).add ( "after that it sees the game, never less than " ).number ( late ).add ( " ticks behind: " ).number ( soonest ).get ( ) );
+	report.expect ( worst < 0.001 && stock::abs ( places.back ( ) ) > 5.0, stock::writer ( ).add ( "as it was then, to " ).fixed ( worst * 1000.0, 3 ).add ( " mm" ).get ( ) );
+	report.expect ( server.delayed.tape.stretches.count ( ) <= late / REELS_STRETCH + 2, "and the server keeps no more of the game than it still has to show" );
+
+}
+
 void tests::the_meter_names_what_is_wrong ( check& report ) {
 
 	prediction_bench bench;
@@ -741,6 +814,7 @@ void tests::online_tests ( suite& into ) {
 	into.add ( "a_lost_player_comes_back_to_its_seat", a_lost_player_comes_back_to_its_seat );
 	into.add ( "a_password_and_a_full_server_turn_people_away", a_password_and_a_full_server_turn_people_away );
 	into.add ( "watchers_see_the_game_without_playing", watchers_see_the_game_without_playing );
+	into.add ( "watchers_are_kept_behind_the_players", watchers_are_kept_behind_the_players );
 	into.add ( "the_meter_names_what_is_wrong", the_meter_names_what_is_wrong );
 	into.add ( "a_press_is_followed_to_the_picture_and_the_answer", a_press_is_followed_to_the_picture_and_the_answer );
 	into.add ( "a_press_online_is_answered_after_the_round_trip", a_press_online_is_answered_after_the_round_trip );

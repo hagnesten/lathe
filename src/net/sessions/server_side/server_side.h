@@ -10,6 +10,7 @@
 #include "net/sessions/seating/seating.h"
 #include "net/sessions/habits/habits.h"
 #include "net/sessions/rights/rights.h"
+#include "net/sessions/delaying/delaying.h"
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
@@ -29,6 +30,7 @@ namespace net {
 		bool simulate = false;
 		int32_t players = 64;
 		int32_t watchers = 0;
+		double watch_delay = 0.0;
 		int64_t held = 0;
 		stock::text password;
 		stock::text host_password;
@@ -68,6 +70,7 @@ namespace net {
 		rights_held rights;
 		bool rights_told = false;
 		bool removed = false;
+		bool welcomed = false;
 
 	};
 
@@ -78,6 +81,7 @@ namespace net {
 		jobs::pool* jobs = nullptr;
 		endpoint link;
 		publisher replicas;
+		delayed_game delayed;
 		remote_box events;
 		rewind_history history;
 		shot_log shots;
@@ -137,6 +141,14 @@ namespace net {
 	void server_side_view ( const server_side& of, seat& one );
 
 	void server_side_replicate ( server_side& of, int64_t now );
+
+	void server_side_snapshot ( server_side& of, int32_t slot );
+
+	void server_side_delayed ( server_side& of );
+
+	bool server_side_late ( const server_side& of, int32_t slot );
+
+	publisher& server_side_replicas ( server_side& of, int32_t slot );
 
 	bool server_side_tells ( const server_side& of, const remote_out& one, int32_t slot );
 

@@ -56,6 +56,8 @@ namespace world {
 
 	bool reel_cut ( reel& of, int64_t tick );
 
+	void reel_forget ( reel& of, reel_view& view, int64_t tick );
+
 	int32_t reel_count ( const reel& of );
 
 	int64_t reel_tick ( const reel& of, int32_t index );

@@ -352,6 +352,7 @@
     <ClCompile Include="src\net\replication\spawns\spawns.cpp" />
     <ClCompile Include="src\net\replication\states\states.cpp" />
     <ClCompile Include="src\net\sessions\client_side\client_side.cpp" />
+    <ClCompile Include="src\net\sessions\delaying\delaying.cpp" />
     <ClCompile Include="src\net\sessions\habits\habits.cpp" />
     <ClCompile Include="src\net\sessions\rights\rights.cpp" />
     <ClCompile Include="src\net\sessions\rules\rules.cpp" />
@@ -1328,6 +1329,7 @@
     <ClInclude Include="src\net\replication\spawns\spawns.h" />
     <ClInclude Include="src\net\replication\states\states.h" />
     <ClInclude Include="src\net\sessions\client_side\client_side.h" />
+    <ClInclude Include="src\net\sessions\delaying\delaying.h" />
     <ClInclude Include="src\net\sessions\habits\habits.h" />
     <ClInclude Include="src\net\sessions\rights\rights.h" />
     <ClInclude Include="src\net\sessions\rules\rules.h" />

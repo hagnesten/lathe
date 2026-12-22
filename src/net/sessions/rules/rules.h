@@ -6,7 +6,7 @@
 #include "net/sessions/server_side/server_side.h"
 #include "net/sessions/client_side/client_side.h"
 
-#define RULES_COUNT 9
+#define RULES_COUNT 10
 
 namespace net {
 
@@ -14,6 +14,7 @@ namespace net {
 
 		double players = 16.0;
 		double watchers = 0.0;
+		double late = 0.0;
 		double held = 60.0;
 		double every = 1.0;
 		double behind = 2.0;

@@ -1162,6 +1162,9 @@
     <Filter Include="src\net\sessions\client_side">
       <UniqueIdentifier>{7AEFEE61-3C66-75DD-25FA-26FB2B4188C4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\sessions\delaying">
+      <UniqueIdentifier>{FBD071A8-3E16-08FB-EEA9-E584EDD09F9C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\sessions\habits">
       <UniqueIdentifier>{6B7EF4DD-9C0C-44AB-874C-A05699D57BA5}</UniqueIdentifier>
     </Filter>
@@ -4356,6 +4359,9 @@
     <ClCompile Include="src\net\sessions\client_side\client_side.cpp">
       <Filter>src\net\sessions\client_side</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\sessions\delaying\delaying.cpp">
+      <Filter>src\net\sessions\delaying</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\sessions\habits\habits.cpp">
       <Filter>src\net\sessions\habits</Filter>
     </ClCompile>
@@ -7279,6 +7285,9 @@
     </ClInclude>
     <ClInclude Include="src\net\sessions\client_side\client_side.h">
       <Filter>src\net\sessions\client_side</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\sessions\delaying\delaying.h">
+      <Filter>src\net\sessions\delaying</Filter>
     </ClInclude>
     <ClInclude Include="src\net\sessions\habits\habits.h">
       <Filter>src\net\sessions\habits</Filter>

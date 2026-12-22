@@ -105,6 +105,7 @@ namespace net {
 		stock::table < uint32_t, int32_t > by_net;
 		stock::list < int32_t > free_rows;
 		uint32_t next_net = 1;
+		bool numbered = false;
 		uint32_t snapshot = 0;
 		uint64_t captured_stamp = 0;
 		float load = 0.0f;

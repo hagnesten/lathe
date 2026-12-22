@@ -278,6 +278,7 @@ The Settings view's project page has them under Network, `project_set field=... 
 | --- | --- | --- |
 | `server_players` | 16 | the most players a server takes, 1 to 1024 |
 | `server_watchers` | 0 | the most people it lets [watch](#hosting-and-joining-from-the-game) besides its players, 0 to 1024 |
+| `watch_delay` | 0 | seconds behind the players that watchers are shown the game, 0 to 900, so that a watcher cannot tell a player where the others are. The server holds the game back itself: until that long has passed since it started, a watcher is still joining |
 | `seat_held` | 60 | seconds the slot of a player whose [connection was lost](#losing-the-connection) is kept, 0 to 3600 |
 | `snapshot_every` | 1 | ticks between the snapshots each client is sent, 1 to 64. More saves bandwidth and draws others later |
 | `drawn_behind` | 2 | how many snapshots behind the newest the other players are drawn, 0 to 16. Fewer shows them sooner; a late or lost packet then shows as a stop |

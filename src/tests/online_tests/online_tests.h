@@ -49,6 +49,8 @@ namespace tests {
 
 	void watchers_see_the_game_without_playing ( check& report );
 
+	void watchers_are_kept_behind_the_players ( check& report );
+
 	void the_meter_names_what_is_wrong ( check& report );
 
 	void a_press_is_followed_to_the_picture_and_the_answer ( check& report );

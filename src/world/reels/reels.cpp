@@ -80,6 +80,21 @@ bool world::reel_cut ( reel& of, int64_t tick ) {
 
 }
 
+void world::reel_forget ( reel& of, reel_view& view, int64_t tick ) {
+
+	while ( of.stretches.count ( ) > 1 && of.stretches [ 0 ].ticks.back ( ) < tick ) {
+
+		of.stretches.remove ( 0 );
+
+		if ( view.stretch == 0 )
+			view = reel_view ( );
+		else if ( view.stretch > 0 )
+			view.stretch--;
+
+	}
+
+}
+
 int32_t world::reel_count ( const reel& of ) {
 
 	return of.stretches.empty ( ) ? 0 : ( of.stretches.count ( ) - 1 ) * REELS_STRETCH + of.stretches.back ( ).ticks.count ( );
