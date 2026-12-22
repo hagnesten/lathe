@@ -254,6 +254,7 @@ Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the 
 | `view_move view=game to=scene side=right` | Docks a view into the group holding another: `side=middle` (the default) as a tab, `left`, `right`, `top` or `bottom` beside it |
 | `workspace_use name=Code` | Arranges the views as a workspace: 2D, Code and Profile (the game and scene over the Profiler, [profiler.md](profiler.md)) are built in, others are saved ones |
 | `workspace_save name=Mine` | Saves the arrangement as `Mine.workspace` in the `workspaces` folder of Lathe's settings |
+| `component_show type=arrive_3d` | Opens one component of the selected entity in the inspector and folds its others away |
 
 A workspace file names the arrangement and writes the tree from the top, a split before its two sides:
 

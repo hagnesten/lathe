@@ -175,6 +175,48 @@ void workshop::arranging_register ( action_registry& registry ) {
 	made.run = arranging_theme;
 	actions_register ( registry, made, why );
 
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "type", argument_kind::TEXT, "The component's type name", true, nullptr ) );
+	made.name = stock::text ( "component_show" );
+	made.title = stock::text ( "Show in inspector" );
+	made.description = stock::text ( "Opens one component of the selected entity in the inspector and folds its others away." );
+	made.menu = stock::text ( "Component/Show in inspector" );
+	made.keywords = stock::text ( "fold collapse expand section inspector" );
+	made.run = arranging_component;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::arranging_component ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* wanted = given.get ( "type" );
+	world::entity one = at.doc && at.doc->in && !at.selection.empty ( ) ? journal_entity ( *at.doc, at.selection.back ( ) ) : world::entity ( );
+	int32_t type = one.valid ( ) ? journal_type ( *at.doc, wanted ) : TYPES_NONE;
+
+	if ( !at.folded || type == TYPES_NONE || !world::world_has ( *at.doc->in, one, type ) ) {
+
+		out.message = !at.folded || !one.valid ( ) ? stock::text ( "select an entity first" ) : stock::writer ( ).add ( "the selected entity has no " ).add ( wanted ).take ( );
+
+		return false;
+
+	}
+
+	for ( int32_t i = 0; i < at.doc->in->types.types.count ( ); i++ ) {
+
+		const stock::text& name = at.doc->in->types.types [ i ].name;
+		int32_t folded = at.folded->find ( name );
+
+		if ( i == type && folded >= 0 )
+			at.folded->remove ( folded );
+		else if ( i != type && folded < 0 && world::world_has ( *at.doc->in, one, i ) )
+			at.folded->push ( name );
+
+	}
+
+	out.message = stock::writer ( ).add ( "showing " ).add ( wanted ).take ( );
+
+	return true;
+
 }
 
 bool workshop::arranging_minimize ( action_context& at, const action_values& given, action_result& out ) {

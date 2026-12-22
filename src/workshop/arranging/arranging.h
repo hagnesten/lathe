@@ -60,6 +60,8 @@ namespace workshop {
 
 	bool arranging_theme ( action_context& at, const action_values& given, action_result& out );
 
+	bool arranging_component ( action_context& at, const action_values& given, action_result& out );
+
 	int32_t arranging_theme_find ( const char* name );
 
 	bool arranging_file ( const action_context& at, const char* name, stock::text& path, stock::text& why );

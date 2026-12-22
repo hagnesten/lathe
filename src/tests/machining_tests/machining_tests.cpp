@@ -773,6 +773,17 @@ void tests::inspector_rows_are_one_height_and_brief_in_play ( check& report ) {
 	report.expect ( place && place->tip.find ( "-1.1804185886867344" ) >= 0, "a playing position shows three decimals and has every digit in its tip" );
 	shell.play.playing = false;
 	shell.play.in = nullptr;
+	workshop::shell_act ( shell, "component_show type=gesture_3d" );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	report.expect ( shell_node ( shell, gui::node_kind::TEXT, "Animator 3D" ) && !shell_node ( shell, gui::node_kind::TEXT, "pace" ) && shell_node ( shell, gui::node_kind::TEXT, "Section" ), "component_show folds the other components and leaves the gesture's rows open" );
+	workshop::shell_act ( shell, "component_show type=animator_3d" );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	report.expect ( shell_node ( shell, gui::node_kind::TEXT, "pace" ), stock::writer ( ).add ( "and opens the animator's when asked: " ).add ( shell.status ).get ( ) );
+	report.expect ( !shell_node ( shell, gui::node_kind::TEXT, "Section" ), "folding the gesture's" );
+	workshop::shell_act ( shell, "component_show type=light_3d" );
+	report.expect ( shell.status == "the selected entity has no light_3d", shell.status.get ( ) );
 	figures_bench_close ( made );
 
 }
