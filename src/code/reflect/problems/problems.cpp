@@ -33,6 +33,15 @@ void code::problems::add ( problem_level level, const char* file, int32_t line, 
 
 }
 
+void code::problems::join ( const problems& from ) {
+
+	for ( const problem& one : from.items )
+		add ( one.level, one.file.get ( ), one.line, one.column, one.message.get ( ) );
+
+	dropped += from.dropped;
+
+}
+
 int32_t code::problems::count ( ) const {
 
 	return items.count ( );

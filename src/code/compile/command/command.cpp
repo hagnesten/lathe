@@ -4,6 +4,7 @@
 #include "code/compile/link/linker/linker.h"
 #include "code/compile/start/start.h"
 #include "code/compile/link/system/system.h"
+#include "jobs/loops/loops.h"
 #include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -13,7 +14,7 @@ const char* code::command_usage ( ) {
 
 	return "usage: lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target " COMMAND_TARGET "]\n"
 		"                [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]\n"
-		"                [--stack bytes] [--map file] [-L folder] [-l library] [--ir] [@file]\n"
+		"                [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [@file]\n"
 		"  .cpp and .c files are compiled; .obj, .o and .lib files are linked with them.\n"
 		"  Without -c the result is linked into an executable, or a DLL with --dll.\n";
 
@@ -104,6 +105,41 @@ bool code::command_stack ( const stock::text& value, uint64_t& out ) {
 
 }
 
+bool code::command_jobs ( const stock::text& value, int32_t& out ) {
+
+	uint64_t count = 0;
+	stock::scanned read = stock::scan_natural ( value.get ( ), value.size ( ), count );
+
+	out = static_cast < int32_t > ( count );
+
+	return read.fine && read.used == value.size ( ) && count > 0 && count <= COMMAND_MOST_JOBS;
+
+}
+
+bool code::command_names_apart ( const command_options& options, stock::writer& why ) {
+
+	stock::list < stock::text > names;
+
+	for ( const stock::text& source : options.sources ) {
+
+		stock::text name = link_lower ( command_object_name ( source, options.output, false ) );
+		int32_t same = names.find ( name );
+
+		if ( same >= 0 ) {
+
+			why.add ( options.sources [ same ] ).add ( " and " ).add ( source ).add ( " would both be written to " ).add ( name );
+
+			return false;
+
+		}
+
+		names.push ( name );
+
+	}
+
+	return true;
+
+}
 bool code::command_parse ( const stock::list < stock::text >& given, int32_t first, command_options& out, stock::writer& why ) {
 
 	stock::list < stock::text > arguments;
@@ -118,7 +154,7 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 		const stock::text& one = arguments [ i ];
 		bool more = i + 1 < arguments.count ( );
 
-		if ( one == "-o" || one == "-I" || one == "-D" || one == "-L" || one == "-l" || one == "--target" || one == "--entry" || one == "--export" || one == "--stack" || one == "--map" ) {
+		if ( one == "-o" || one == "-I" || one == "-D" || one == "-L" || one == "-l" || one == "--target" || one == "--entry" || one == "--export" || one == "--stack" || one == "--map" || one == "--jobs" ) {
 
 			if ( !more ) {
 
@@ -148,7 +184,17 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 				out.entry = value;
 			else if ( one == "--export" )
 				out.exports.push ( value );
-			else if ( !command_stack ( value, out.stack ) ) {
+			else if ( one == "--jobs" ) {
+
+				if ( !command_jobs ( value, out.jobs ) ) {
+
+					why.add ( "--jobs needs a number from 1 to " ).number ( COMMAND_MOST_JOBS ).add ( ", not " ).add ( value );
+
+					return false;
+
+				}
+
+			} else if ( !command_stack ( value, out.stack ) ) {
 
 				why.add ( "--stack needs a number of bytes, not " ).add ( value );
 
@@ -256,7 +302,7 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 	}
 
-	return true;
+	return !out.compile_only || command_names_apart ( out, why );
 
 }
 
@@ -280,7 +326,7 @@ stock::text code::command_output_name ( const command_options& options ) {
 
 }
 
-bool code::command_compile ( const command_options& options, const stock::text& source, coff_object& out, problems& report, stock::writer& printed ) {
+void code::command_compile ( const command_options& options, const stock::text& source, command_unit& out ) {
 
 	unit_settings settings;
 	translation* t = stock::create < translation > ( stock::memory_tag::CODE );
@@ -290,57 +336,73 @@ bool code::command_compile ( const command_options& options, const stock::text& 
 	settings.defines = options.defines;
 	settings.optimize = options.level > 0;
 	settings.starts_globals = true;
+	out.fine = translate_file ( source, settings, *t, out.report );
 
-	bool fine = translate_file ( source, settings, *t, report );
-
-	if ( fine && options.ir )
+	if ( out.fine && options.ir )
 		for ( const ir_function& one : t->module.functions )
-			ir_write_function ( t->module, one, printed );
+			ir_write_function ( t->module, one, out.printed );
 
-	fine = fine && units_finish ( *t, source.get ( ), out, report );
+	out.fine = out.fine && units_finish ( *t, source.get ( ), out.object, out.report );
 	stock::destroy ( t );
 
-	return fine;
+	if ( !out.fine || !options.compile_only )
+		return;
+
+	stock::list < uint8_t > bytes;
+	stock::text name = command_object_name ( source, options.output, options.sources.count ( ) == 1 );
+
+	coff_write ( out.object, bytes );
+	out.object = coff_object ( );
+
+	if ( os::file_replace ( name, bytes ) != os::file_error::NONE ) {
+
+		out.report.add ( problem_level::ERROR, name.get ( ), 0, 0, "cannot write the object file" );
+		out.fine = false;
+
+	}
+
+}
+
+void code::command_compile_all ( const command_options& options, stock::list < command_unit >& out ) {
+
+	jobs::pool workers;
+
+	out.resize ( options.sources.count ( ) );
+
+	if ( out.count ( ) == 1 || options.jobs == 1 || !workers.start ( options.jobs ) ) {
+
+		for ( int32_t i = 0; i < out.count ( ); i++ )
+			command_compile ( options, options.sources [ i ], out [ i ] );
+
+		return;
+
+	}
+
+	jobs::parallel_for ( workers, out.count ( ), 1, [ & ] ( const jobs::piece& part ) {
+
+		command_compile ( options, options.sources [ static_cast < int32_t > ( part.index ) ], out [ static_cast < int32_t > ( part.index ) ] );
+
+	} );
+
+	workers.stop ( );
 
 }
 
 int32_t code::command_run ( const command_options& options, stock::writer& out ) {
 
 	problems report;
+	stock::list < command_unit > units;
 	stock::list < coff_object > made;
 	bool fine = true;
 
-	for ( const stock::text& source : options.sources ) {
+	command_compile_all ( options, units );
 
-		coff_object object;
+	for ( command_unit& one : units ) {
 
-		if ( !command_compile ( options, source, object, report, out ) ) {
-
-			fine = false;
-
-			continue;
-
-		}
-
-		if ( options.compile_only ) {
-
-			stock::list < uint8_t > bytes;
-			stock::text name = command_object_name ( source, options.output, options.sources.count ( ) == 1 );
-
-			coff_write ( object, bytes );
-
-			if ( os::file_replace ( name, bytes ) != os::file_error::NONE ) {
-
-				report.add ( problem_level::ERROR, name.get ( ), 0, 0, "cannot write the object file" );
-				fine = false;
-
-			}
-
-			continue;
-
-		}
-
-		made.push ( stock::move ( object ) );
+		out.add ( one.printed.get ( ), one.printed.size ( ) );
+		report.join ( one.report );
+		fine = fine && one.fine;
+		made.push ( stock::move ( one.object ) );
 
 	}
 

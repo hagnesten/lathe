@@ -65,7 +65,7 @@ The code lives in `src/code/compile`:
 ```
 lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target x86_64-pc-windows-msvc]
          [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]
-         [--stack bytes] [--map file] [-L folder] [-l library] [--ir] [@file]
+         [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [@file]
 ```
 
 Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is linked: COFF objects from Lathe or from clang and MSVC, and archives (`.lib`). Without `-c` the result is linked into an executable, or into a DLL with `--dll`.
@@ -85,8 +85,16 @@ Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is 
 | `--stack bytes` | The stack the main thread reserves; 1 MB without it |
 | `--map file` | Write the address, name and object of every symbol of the image, sorted by address |
 | `-L folder`, `-l name` | Library folders and libraries (`-lkernel32` finds `kernel32.lib`). The library folders of the Visual Studio tools and of the Windows SDK (`um`, `ucrt`) are searched after the given ones |
+| `--jobs count` | How many files are compiled at once, 1 to 64; every processor is used without it. The output and the order of the errors do not depend on it |
 | `--ir` | Print each function's IR as the front end wrote it |
 | `@file` | More arguments from a file, separated by spaces or lines; double quotes keep spaces |
+
+The engine builds this way too, with neither clang nor lld. From the repository, with every `.cpp` under `src` but `src/os/linux` listed in `engine.txt`:
+
+```
+lathe cc @engine.txt -I src -I . -DUNICODE -D_UNICODE -O2 --entry start --windows --stack 8388608 -o lathe.exe
+         -lkernel32 -luser32 -lgdi32 -lshell32 -lole32 -ladvapi32 -lws2_32 -limm32 -ldwmapi -lshcore -lhid -lsetupapi -lsynchronization
+```
 
 Errors come back as `file:line:column: error: message`, the exit code is 0 when everything was written, 1 when compiling or linking failed and 2 for a wrong command line.
 

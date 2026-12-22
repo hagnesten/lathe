@@ -2,6 +2,7 @@
 #include "tests/files_tests/files_tests.h"
 #include "code/compile/command/command.h"
 #include "os/files/files/files.h"
+#include "stock/memory/bytes/bytes.h"
 
 void tests::compile_command_reads_options_from_a_file ( check& report ) {
 
@@ -37,15 +38,127 @@ void tests::compile_command_reads_options_from_a_file ( check& report ) {
 
 }
 
+void tests::compile_command_makes_the_same_program_with_any_number_of_jobs ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::list < uint8_t > programs [ 2 ];
+	const int32_t jobs [ 2 ] = { 1, 7 };
+	stock::list < stock::text > sources;
+
+	for ( int32_t i = 0; i < COMPILE_COMMAND_FILES; i++ ) {
+
+		stock::writer letters;
+
+		letters.add ( "template < int n > inline int shared ( ) { return n * 2; } int part_" ).number ( i ).add ( " ( ) { return shared < 3 > ( ) + " ).number ( i ).add ( "; }\n" );
+
+		if ( i == 0 ) {
+
+			for ( int32_t k = 1; k < COMPILE_COMMAND_FILES; k++ )
+				letters.add ( "int part_" ).number ( k ).add ( " ( );\n" );
+
+			letters.add ( "extern \"C\" int start ( ) { return part_0 ( )" );
+
+			for ( int32_t k = 1; k < COMPILE_COMMAND_FILES; k++ )
+				letters.add ( " + part_" ).number ( k ).add ( " ( )" );
+
+			letters.add ( "; }\n" );
+
+		}
+
+		sources.push ( files_in ( folder, stock::writer ( ).add ( "part_" ).number ( i ).add ( ".cpp" ).get ( ) ) );
+		report.expect ( os::file_save ( sources.back ( ), letters.get ( ), letters.size ( ) ) == os::file_error::NONE, "a source is written" );
+
+	}
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		code::command_options options;
+		stock::writer printed;
+
+		options.sources = sources;
+		options.jobs = jobs [ i ];
+		options.level = 2;
+		options.entry = stock::text ( "start" );
+		options.output = files_in ( folder, "made.exe" );
+		report.same ( code::command_run ( options, printed ), 0, printed.empty ( ) ? "the files are compiled and linked" : printed.get ( ) );
+		report.expect ( os::file_load ( options.output, programs [ i ] ) == os::file_error::NONE, "the program is there" );
+
+	}
+
+	report.expect ( !programs [ 0 ].empty ( ) && programs [ 0 ].count ( ) == programs [ 1 ].count ( ) && stock::bytes_equal ( programs [ 0 ].data ( ), programs [ 1 ].data ( ), programs [ 0 ].count ( ) ), "one job and seven make the same bytes" );
+	files_clean ( report, folder );
+
+}
+
+void tests::compile_command_tells_errors_in_the_order_of_the_files ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	code::command_options options;
+	stock::writer printed;
+	int32_t from = 0;
+
+	for ( int32_t i = 0; i < COMPILE_COMMAND_FILES; i++ ) {
+
+		stock::writer letters;
+
+		letters.add ( "int f ( ) { return missing_" ).number ( i ).add ( "; }\n" );
+		options.sources.push ( files_in ( folder, stock::writer ( ).add ( "part_" ).number ( i ).add ( ".cpp" ).get ( ) ) );
+		report.expect ( os::file_save ( options.sources.back ( ), letters.get ( ), letters.size ( ) ) == os::file_error::NONE, "a source is written" );
+
+	}
+
+	options.jobs = 7;
+	report.same ( code::command_run ( options, printed ), 1, "files with errors make no program" );
+
+	stock::text told = printed.take ( );
+
+	for ( int32_t i = 0; i < COMPILE_COMMAND_FILES; i++ ) {
+
+		int32_t at = told.find ( stock::writer ( ).add ( "missing_" ).number ( i ).add ( " is not declared" ).get ( ), from );
+
+		report.expect ( at >= from, "each file's error comes after the one before" );
+		from = at < from ? from : at;
+
+	}
+
+	files_clean ( report, folder );
+
+}
+
+void tests::compile_command_keeps_objects_apart ( check& report ) {
+
+	stock::list < stock::text > given;
+	code::command_options options;
+	stock::writer why;
+
+	given.push ( stock::text ( "one/part.cpp" ) );
+	given.push ( stock::text ( "two/Part.cpp" ) );
+	report.expect ( code::command_parse ( given, 0, options, why ), "files with one name can be linked together" );
+	given.push ( stock::text ( "-c" ) );
+	report.expect ( !code::command_parse ( given, 0, options, why ) && stock::text ( why.get ( ) ) == "one/part.cpp and two/Part.cpp would both be written to part.obj", "but not written as two objects" );
+
+}
+
 void tests::compile_command_refuses_wrong_options ( check& report ) {
 
-	const char* cases [ 6 ] [ 3 ] = {
+	const char* cases [ 9 ] [ 3 ] = {
 		{ "--stack", "8k", "--stack needs a number of bytes, not 8k" },
 		{ "--stack", "0", "--stack needs a number of bytes, not 0" },
 		{ "a.cpp", "-o", "-o needs a value after it" },
 		{ "a.cpp", "--fast", "unknown option --fast" },
 		{ "a.cpp", "--target=mips", "the target mips is not one Lathe's compiler writes yet; it writes x86_64-pc-windows-msvc" },
-		{ "a.cpp", "@no such file", "cannot read the options in no such file" }
+		{ "a.cpp", "@no such file", "cannot read the options in no such file" },
+		{ "--jobs", "0", "--jobs needs a number from 1 to 64, not 0" },
+		{ "--jobs", "65", "--jobs needs a number from 1 to 64, not 65" },
+		{ "--jobs", "all", "--jobs needs a number from 1 to 64, not all" }
 	};
 
 	for ( const char* const ( &one ) [ 3 ] : cases ) {
@@ -65,6 +178,9 @@ void tests::compile_command_refuses_wrong_options ( check& report ) {
 void tests::compile_command_tests ( suite& into ) {
 
 	into.add ( "compile_command_reads_options_from_a_file", compile_command_reads_options_from_a_file );
+	into.add ( "compile_command_makes_the_same_program_with_any_number_of_jobs", compile_command_makes_the_same_program_with_any_number_of_jobs );
+	into.add ( "compile_command_tells_errors_in_the_order_of_the_files", compile_command_tells_errors_in_the_order_of_the_files );
+	into.add ( "compile_command_keeps_objects_apart", compile_command_keeps_objects_apart );
 	into.add ( "compile_command_refuses_wrong_options", compile_command_refuses_wrong_options );
 
 }

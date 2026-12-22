@@ -39,6 +39,8 @@ namespace code {
 
 		void add ( problem_level level, const char* file, int32_t line, int32_t column, const stock::writer& message );
 
+		void join ( const problems& from );
+
 		int32_t count ( ) const;
 
 		bool has ( const char* part ) const;

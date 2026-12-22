@@ -9,6 +9,7 @@
 
 #define COMMAND_TARGET "x86_64-pc-windows-msvc"
 #define COMMAND_STACK 1048576
+#define COMMAND_MOST_JOBS 64
 
 namespace code {
 
@@ -27,6 +28,7 @@ namespace code {
 		stock::text map;
 		uint64_t stack = COMMAND_STACK;
 		int32_t level = 0;
+		int32_t jobs = 0;
 		bool compile_only = false;
 		bool debug = false;
 		bool dll = false;
@@ -35,11 +37,24 @@ namespace code {
 
 	};
 
+	struct command_unit {
+
+		coff_object object;
+		problems report;
+		stock::writer printed;
+		bool fine = false;
+
+	};
+
 	bool command_spread ( const stock::list < stock::text >& given, int32_t first, stock::list < stock::text >& out, stock::writer& why );
 
 	void command_words ( const char* letters, int32_t size, stock::list < stock::text >& out );
 
 	bool command_stack ( const stock::text& value, uint64_t& out );
+
+	bool command_jobs ( const stock::text& value, int32_t& out );
+
+	bool command_names_apart ( const command_options& options, stock::writer& why );
 
 	bool command_parse ( const stock::list < stock::text >& given, int32_t first, command_options& out, stock::writer& why );
 
@@ -53,7 +68,9 @@ namespace code {
 
 	stock::text command_output_name ( const command_options& options );
 
-	bool command_compile ( const command_options& options, const stock::text& source, coff_object& out, problems& report, stock::writer& printed );
+	void command_compile ( const command_options& options, const stock::text& source, command_unit& out );
+
+	void command_compile_all ( const command_options& options, stock::list < command_unit >& out );
 
 	const char* command_usage ( );
 
