@@ -727,6 +727,7 @@ void tests::wayland_pointer_moves_presses_and_scrolls ( check& report ) {
 		for ( const os::event& one : got )
 			downs += one.kind == os::event_kind::MOUSE_DOWN ? 1 : 0;
 
+		report.expect ( os::window_null_settle ( ), "the compositor has read what the window asked for" );
 		report.expect ( os::window_null_grabs ( opened, moves, resizes ) && moves == 1 && resizes == 1, "pressing the drawn caption moves the window and pressing its edge resizes it" );
 		report.same ( downs, 1, "only the press on a caption button reaches the window" );
 		os::window_close ( opened );
