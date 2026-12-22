@@ -1096,7 +1096,7 @@ void workshop::shell_players ( shell& made, const project& game ) {
 		counts.push ( stock::text ( stock::writer ( ).number ( i ).add ( i == 1 ? " player" : " players" ).get ( ) ) );
 
 	if ( gui::choice ( ui, "players", counts [ game.players - 1 ].get ( ), counts, picked ) && picked >= 0 && picked < PROJECT_PLAYERS_MOST )
-		shell_act ( made, stock::text ( stock::writer ( ).add ( "project_set field=players value=" ).number ( picked + 1 ).get ( ) ).get ( ) );
+		shell_act ( made, action_line ( "project_set" ).text ( "field", "players" ).text ( "value", stock::writer ( ).number ( picked + 1 ).get ( ) ) );
 
 	gui::tip ( ui, at, "How many players Play starts; two or more join a server run beside them" );
 
