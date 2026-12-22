@@ -10,6 +10,17 @@ stock::text content::sidecars_path ( const stock::text& source ) {
 
 }
 
+bool content::sidecars_sum ( const stock::text& sum ) {
+
+	bool fine = sum.size ( ) == SIDECARS_SUM;
+
+	for ( int32_t i = 0; fine && i < sum.size ( ); i++ )
+		fine = ( sum [ i ] >= '0' && sum [ i ] <= '9' ) || ( sum [ i ] >= 'a' && sum [ i ] <= 'f' );
+
+	return fine;
+
+}
+
 bool content::sidecars_is ( const stock::text& path ) {
 
 	return path.ends ( SIDECARS_ENDING ) && path.size ( ) > stock::length ( SIDECARS_ENDING );
@@ -34,6 +45,15 @@ stock::text content::sidecars_text ( const sidecar& from ) {
 	stock::lines_word ( out, "kind" );
 	stock::lines_word ( out, kinds_name ( from.kind ) );
 	stock::lines_end ( out );
+
+	if ( !from.apart.empty ( ) ) {
+
+		stock::lines_word ( out, "apart" );
+		stock::lines_text ( out, from.apart.get ( ), from.apart.size ( ) );
+		stock::lines_integer ( out, from.apart_size );
+		stock::lines_end ( out );
+
+	}
 
 	for ( const asset_setting& one : from.settings ) {
 
@@ -103,6 +123,17 @@ bool content::sidecars_parse ( const char* letters, int32_t size, sidecar& out, 
 		} else if ( stock::lines_word_is ( read, line, 0, "kind" ) && count == 2 && second && second->kind == stock::lines_kind::WORD ) {
 
 			out.kind = kinds_named ( stock::lines_letters ( read, second ), second->text_size );
+
+		} else if ( stock::lines_word_is ( read, line, 0, "apart" ) && count == 3 && second && second->kind == stock::lines_kind::TEXT ) {
+
+			const stock::lines_token* third = stock::lines_token_at ( read, line, 2 );
+			stock::text sum ( stock::lines_letters ( read, second ), second->text_size );
+
+			if ( !third || !third->whole || third->integer <= 0 || !sidecars_sum ( sum ) )
+				continue;
+
+			out.apart = sum;
+			out.apart_size = third->integer;
 
 		} else if ( stock::lines_word_is ( read, line, 0, "setting" ) && count == 3 && second && second->kind == stock::lines_kind::WORD ) {
 

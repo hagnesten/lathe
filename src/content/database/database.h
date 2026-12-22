@@ -80,6 +80,8 @@ namespace content {
 
 	void database_read ( asset_settling& one );
 
+	bool database_apart ( const stock::text& beside );
+
 	void database_settle ( asset_settling& one, asset_database& base, stock::table < stock::text, stock::list < stock::text > >& orphans, asset_scan& report );
 
 	void database_write ( asset_settling& one );

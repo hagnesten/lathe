@@ -943,6 +943,9 @@
     <Filter Include="src\content\turned">
       <UniqueIdentifier>{26805F84-1489-A021-9E63-FD47CD6A8FBF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\vaulting">
+      <UniqueIdentifier>{E120C9CB-87EE-417E-7F93-EE622725D54E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fonts">
       <UniqueIdentifier>{A589902F-281E-E445-9BA6-4F7960CF26D7}</UniqueIdentifier>
     </Filter>
@@ -5044,6 +5047,9 @@
     <Filter Include="src\tests\variants_tests">
       <UniqueIdentifier>{DD7C3A42-B3DC-DADE-C643-ABFFDE487B7E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\vaults_tests">
+      <UniqueIdentifier>{ACDD12A8-BA03-1FCC-C349-0AE047BA9309}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\vehicles_tests">
       <UniqueIdentifier>{3EB5871F-EB31-2164-3C2D-29FD1F732E68}</UniqueIdentifier>
     </Filter>
@@ -5553,6 +5559,9 @@
     </Filter>
     <Filter Include="src\workshop\unseen">
       <UniqueIdentifier>{CD31D0CA-3373-EE1C-FA3C-0D041319BE61}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\vaults">
+      <UniqueIdentifier>{9C271794-43FB-AE98-AE39-15B52DF4BD0A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\versioning">
       <UniqueIdentifier>{2A9C1EA8-F917-B890-807A-945AB1F5F363}</UniqueIdentifier>
@@ -6785,6 +6794,9 @@
     </ClCompile>
     <ClCompile Include="src\content\turned\turned.cpp">
       <Filter>src\content\turned</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\vaulting\vaulting.cpp">
+      <Filter>src\content\vaulting</Filter>
     </ClCompile>
     <ClCompile Include="src\fonts\builtin\icons\icons.cpp">
       <Filter>src\fonts\builtin\icons</Filter>
@@ -10419,6 +10431,9 @@
     <ClCompile Include="src\tests\variants_tests\variants_tests.cpp">
       <Filter>src\tests\variants_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\vaults_tests\vaults_tests.cpp">
+      <Filter>src\tests\vaults_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\vehicles_tests\vehicles_tests.cpp">
       <Filter>src\tests\vehicles_tests</Filter>
     </ClCompile>
@@ -10907,6 +10922,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\unseen\unseen.cpp">
       <Filter>src\workshop\unseen</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\vaults\vaults.cpp">
+      <Filter>src\workshop\vaults</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\versioning\versioning.cpp">
       <Filter>src\workshop\versioning</Filter>
@@ -12091,6 +12109,9 @@
     </ClInclude>
     <ClInclude Include="src\content\turned\turned.h">
       <Filter>src\content\turned</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\vaulting\vaulting.h">
+      <Filter>src\content\vaulting</Filter>
     </ClInclude>
     <ClInclude Include="src\fonts\builtin\icons\icons.h">
       <Filter>src\fonts\builtin\icons</Filter>
@@ -15851,6 +15872,9 @@
     <ClInclude Include="src\tests\variants_tests\variants_tests.h">
       <Filter>src\tests\variants_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\vaults_tests\vaults_tests.h">
+      <Filter>src\tests\vaults_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\vehicles_tests\vehicles_tests.h">
       <Filter>src\tests\vehicles_tests</Filter>
     </ClInclude>
@@ -16345,6 +16369,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\unseen\unseen.h">
       <Filter>src\workshop\unseen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\vaults\vaults.h">
+      <Filter>src\workshop\vaults</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\versioning\versioning.h">
       <Filter>src\workshop\versioning</Filter>

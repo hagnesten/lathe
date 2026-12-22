@@ -157,6 +157,15 @@ void content::database_read ( asset_settling& one ) {
 
 }
 
+bool content::database_apart ( const stock::text& beside ) {
+
+	sidecar side;
+	stock::text why;
+
+	return sidecars_load ( sidecars_source ( beside ), side, why ) && !side.apart.empty ( );
+
+}
+
 void content::database_settle ( asset_settling& one, asset_database& base, stock::table < stock::text, stock::list < stock::text > >& orphans, asset_scan& report ) {
 
 	if ( one.known && !base.ids.has ( one.record.id ) )
@@ -177,7 +186,7 @@ void content::database_settle ( asset_settling& one, asset_database& base, stock
 
 		one.write = true;
 
-		if ( left && !left->empty ( ) && sidecars_load ( sidecars_source ( ( *left ) [ 0 ] ), old, why ) && !base.ids.has ( old.id ) ) {
+		if ( left && !left->empty ( ) && sidecars_load ( sidecars_source ( ( *left ) [ 0 ] ), old, why ) && !base.ids.has ( old.id ) && ( old.apart.empty ( ) || old.apart_size == one.record.size ) ) {
 
 			one.side = stock::move ( old );
 			os::file_remove ( ( *left ) [ 0 ] );
@@ -313,7 +322,7 @@ bool content::database_scan ( asset_database& base, const stock::text& root, ass
 	}
 
 	for ( const stock::text& one : left )
-		if ( os::file_remove ( one ) == os::file_error::NONE )
+		if ( !database_apart ( one ) && os::file_remove ( one ) == os::file_error::NONE )
 			report.dropped++;
 
 	report.found = made.records.count ( );

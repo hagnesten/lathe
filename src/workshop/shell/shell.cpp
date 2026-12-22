@@ -28,6 +28,7 @@
 #include "workshop/arranging/arranging.h"
 #include "workshop/shaping/shaping.h"
 #include "workshop/keying/keying.h"
+#include "workshop/vaults/vaults.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
 #include "os/files/folders/folders.h"
@@ -114,6 +115,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.script_asked = &made.script_asked;
 	at.intake = &made.intake;
 	at.checks = &made.checks;
+	at.vault = &made.vault;
 	at.project_asked = &made.project_asked;
 	at.project_wanted = &made.hub_choice;
 	at.start_wanted = &made.start_wanted;
@@ -244,6 +246,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	shell_intake ( made );
 	shell_checked ( made );
+	shell_vault ( made );
 
 	if ( made.doc && !( made.doc->name == made.scene_seen ) ) {
 
@@ -377,6 +380,7 @@ bool workshop::shell_leave_project ( shell& made ) {
 	content::intake_drop ( made.intake );
 	made.parcel = parcel_clash ( );
 	content::checking_drop ( made.checks );
+	content::vaulting_drop ( made.vault );
 
 	for ( rehearsal& kept : made.rehearsals )
 		rehearsing_close ( kept );
@@ -2189,6 +2193,7 @@ void workshop::shell_intake ( shell& made ) {
 				made.content.notes.set ( one.path, one.notes );
 
 		shell_brought ( made );
+		shell_vault_start ( made );
 
 	}
 
@@ -2232,6 +2237,56 @@ void workshop::shell_checked ( shell& made ) {
 	made.output_source = OUTPUT_SOURCE_CHECKS;
 	made.output_seen = -1;
 	shell_say ( made, stock::writer ( ).add ( "Checked the project: " ).add ( content::checking_said ( made.checks.found.count ( ) ) ).get ( ) );
+
+}
+
+void workshop::shell_vault_start ( shell& made ) {
+
+	if ( !made.at || !made.at->game || made.at->game->vault.empty ( ) || made.vault.busy )
+		return;
+
+	made.vault.quiet = true;
+	content::vaulting_start ( made.vault, content::vault_verb::GET, browsing_root ( *made.at->game ), project_vault ( *made.at->game ), stock::list < stock::text > ( ) );
+
+}
+
+void workshop::shell_vault ( shell& made ) {
+
+	if ( made.vault.busy && ( !made.vault.quiet || made.vault.total.load ( ) > 0 ) ) {
+
+		made.status = vaults_progress ( made.vault );
+		made.status_wrong = false;
+
+	}
+
+	if ( !content::vaulting_take ( made.vault ) )
+		return;
+
+	stock::text said;
+	bool fine = vaults_said ( made.vault, said );
+	bool moved = false;
+
+	if ( made.vault.files.empty ( ) )
+		made.vault_states.clear ( );
+
+	for ( const content::vault_file& one : made.vault.found ) {
+
+		moved = moved || one.moved;
+		made.vault_states.set ( one.path, one.state );
+
+	}
+
+	if ( !made.vault.quiet || moved || ( !fine && !( said == made.vault_told ) ) ) {
+
+		shell_say ( made, said.get ( ) );
+		made.status_wrong = !fine;
+
+	}
+
+	made.vault_told = fine ? stock::text ( ) : said;
+
+	if ( moved )
+		shell_assets ( made );
 
 }
 

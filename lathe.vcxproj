@@ -305,6 +305,7 @@
     <ClCompile Include="src\content\sidecars\sidecars.cpp" />
     <ClCompile Include="src\content\teaching\teaching.cpp" />
     <ClCompile Include="src\content\turned\turned.cpp" />
+    <ClCompile Include="src\content\vaulting\vaulting.cpp" />
     <ClCompile Include="src\fonts\builtin\icons\icons.cpp" />
     <ClCompile Include="src\fonts\builtin\pixel\pixel.cpp" />
     <ClCompile Include="src\fonts\file\cff\cff.cpp" />
@@ -1516,6 +1517,7 @@
     <ClCompile Include="src\tests\usd_tests\usd_tests.cpp" />
     <ClCompile Include="src\tests\usd_writing_tests\usd_writing_tests.cpp" />
     <ClCompile Include="src\tests\variants_tests\variants_tests.cpp" />
+    <ClCompile Include="src\tests\vaults_tests\vaults_tests.cpp" />
     <ClCompile Include="src\tests\vehicles_tests\vehicles_tests.cpp" />
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp" />
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
@@ -1679,6 +1681,7 @@
     <ClCompile Include="src\workshop\turning\turning.cpp" />
     <ClCompile Include="src\workshop\tutoring\tutoring.cpp" />
     <ClCompile Include="src\workshop\unseen\unseen.cpp" />
+    <ClCompile Include="src\workshop\vaults\vaults.cpp" />
     <ClCompile Include="src\workshop\versioning\versioning.cpp" />
     <ClCompile Include="src\workshop\viewing\viewing.cpp" />
     <ClCompile Include="src\workshop\views\animation\animation.cpp" />
@@ -2075,6 +2078,7 @@
     <ClInclude Include="src\content\sidecars\sidecars.h" />
     <ClInclude Include="src\content\teaching\teaching.h" />
     <ClInclude Include="src\content\turned\turned.h" />
+    <ClInclude Include="src\content\vaulting\vaulting.h" />
     <ClInclude Include="src\fonts\builtin\icons\icons.h" />
     <ClInclude Include="src\fonts\builtin\pixel\pixel.h" />
     <ClInclude Include="src\fonts\file\cff\cff.h" />
@@ -3328,6 +3332,7 @@
     <ClInclude Include="src\tests\usd_tests\usd_tests.h" />
     <ClInclude Include="src\tests\usd_writing_tests\usd_writing_tests.h" />
     <ClInclude Include="src\tests\variants_tests\variants_tests.h" />
+    <ClInclude Include="src\tests\vaults_tests\vaults_tests.h" />
     <ClInclude Include="src\tests\vehicles_tests\vehicles_tests.h" />
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h" />
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />
@@ -3493,6 +3498,7 @@
     <ClInclude Include="src\workshop\turning\turning.h" />
     <ClInclude Include="src\workshop\tutoring\tutoring.h" />
     <ClInclude Include="src\workshop\unseen\unseen.h" />
+    <ClInclude Include="src\workshop\vaults\vaults.h" />
     <ClInclude Include="src\workshop\versioning\versioning.h" />
     <ClInclude Include="src\workshop\viewing\viewing.h" />
     <ClInclude Include="src\workshop\views\animation\animation.h" />

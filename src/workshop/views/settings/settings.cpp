@@ -490,12 +490,6 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	views_settings_text ( made, "module row", "Code", "The folder of the game's C++ code", game.module, "module", true, wanted );
 	views_settings_text ( made, "actions row", "Controls", "The action file that maps keys and pads to actions", game.actions, "actions", true, wanted );
 	views_settings_text ( made, "mixer row", "Mixer", "The file with its buses, effects and moods", game.mixer, "mixer", true, wanted );
-	stock::text answers = content::speaking_is ( game.cache ) ? content::courier_words ( game.cache ) : stock::text ( );
-
-	views_settings_text ( made, "cache row", "Shared cache", answers.empty ( ) ? "A folder the team shares, or a cache server as lathe:// and its address" : answers.get ( ), game.cache, "cache", true, wanted );
-
-	if ( content::speaking_is ( game.cache ) )
-		views_settings_word ( made, wanted );
 	views_settings_text ( made, "width row", "Window width", "The shipped game's starting size, in pixels", stock::text ( width.get ( ) ), "width", false, wanted );
 	views_settings_text ( made, "height row", "Window height", "", stock::text ( height.get ( ) ), "height", false, wanted );
 	views_settings_row ( made, "compiler row", "Compiler", "clang, or Lathe's own C++ compiler" );
@@ -570,6 +564,16 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	views_settings_text ( made, "seed row", "Random seed", "A number, or new for another each start", stock::text ( seed.get ( ) ), "seed", false, wanted );
 	views_settings_text ( made, "posed joints row", "Posed joints", "Most joints posed a tick; 0 is no limit", stock::text ( joints.get ( ) ), "posed_joints", false, wanted );
 	views_settings_text ( made, "keep row", "Keep assets", "Seconds a dropped asset stays loaded", stock::text ( keep.get ( ) ), "keep", false, wanted );
+	gui::label ( ui, "Shared files", gui::tone::TEXT );
+
+	stock::text answers = content::speaking_is ( game.cache ) ? content::courier_words ( game.cache ) : stock::text ( );
+
+	views_settings_text ( made, "cache row", "Shared cache", answers.empty ( ) ? "A folder the team shares, or a cache server as lathe:// and its address" : answers.get ( ), game.cache, "cache", true, wanted );
+
+	if ( content::speaking_is ( game.cache ) )
+		views_settings_word ( made, wanted );
+
+	views_settings_text ( made, "vault row", "Vault", "A folder that large files are kept in, outside version control", game.vault, "vault", true, wanted );
 	gui::label ( ui, "Network", gui::tone::TEXT );
 
 	for ( const net::rule_setting& one : net::rules_settings ) {

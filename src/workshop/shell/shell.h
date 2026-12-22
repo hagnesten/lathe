@@ -445,6 +445,8 @@ namespace workshop {
 		stock::text ship_part;
 		content_view content;
 		parcel_clash parcel;
+		stock::table < stock::text, content::vault_state > vault_states;
+		stock::text vault_told;
 		tuning_state tuning;
 		stock::list < stock::text > defaults_changed;
 		stock::list < content::taught_reader > taught;
@@ -587,6 +589,7 @@ namespace workshop {
 		trying_state trying;
 		content::intake intake;
 		content::check_run checks;
+		content::vault_run vault;
 
 	};
 
@@ -709,6 +712,10 @@ namespace workshop {
 	void shell_intake ( shell& made );
 
 	void shell_checked ( shell& made );
+
+	void shell_vault_start ( shell& made );
+
+	void shell_vault ( shell& made );
 
 	void shell_brought ( shell& made );
 

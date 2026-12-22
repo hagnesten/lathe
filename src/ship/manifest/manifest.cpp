@@ -1,5 +1,5 @@
 #include "ship/manifest/manifest.h"
-#include "stock/numbers/parsing/parsing.h"
+#include "content/fetching/downloads/downloads.h"
 #include "stock/strings/writer/writer.h"
 
 void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out ) {
@@ -74,10 +74,7 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 
 	for ( const manifest_pack& one : game.packs ) {
 
-		stock::writer sum;
-
-		for ( uint8_t part : one.sum )
-			sum.hex ( part, 2 );
+		stock::text sum = content::download_sum_text ( one.sum );
 
 		stock::lines_word ( out, "pack" );
 		stock::lines_text ( out, one.part.get ( ), one.part.size ( ) );
@@ -265,17 +262,8 @@ bool ship::manifest_pack_read ( const stock::lines_document& document, int32_t l
 
 	made.number = static_cast < int32_t > ( number->integer );
 
-	for ( int32_t i = 0; i < MANIFEST_SUM; i++ ) {
-
-		int32_t high = stock::scan_hex_digit ( stock::lines_letters ( document, sum ) [ i * 2 ] );
-		int32_t low = stock::scan_hex_digit ( stock::lines_letters ( document, sum ) [ i * 2 + 1 ] );
-
-		if ( high < 0 || low < 0 )
-			return false;
-
-		made.sum [ i ] = static_cast < uint8_t > ( high * 16 + low );
-
-	}
+	if ( !content::download_sum_read ( stock::text ( stock::lines_letters ( document, sum ), sum->text_size ), made.sum ) )
+		return false;
 
 	out.packs.push ( made );
 

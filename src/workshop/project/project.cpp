@@ -1,5 +1,6 @@
 #include "workshop/project/project.h"
 #include "content/depot/speaking/speaking.h"
+#include "content/fetching/web/web.h"
 #include "ship/manifest/manifest.h"
 #include "code/build/driver/driver.h"
 #include "os/files/files/files.h"
@@ -17,6 +18,7 @@ const workshop::project_text workshop::project_texts [ PROJECT_TEXTS ] = {
 	{ "language", &project::language, false, project_filled },
 	{ "mixer", &project::mixer },
 	{ "cache", &project::cache },
+	{ "vault", &project::vault },
 	{ "host", &project::host }
 };
 
@@ -231,7 +233,7 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 		fine = project_check_read ( document, line, out.checks );
 
 	if ( !fine )
-		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer or cache with a path, host with a web address, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, a physics layer, check with missing, unreadable, letters, copies or parts and off, say or stop, part with a name and a folder, or simulation or network settings" ).take ( );
+		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings, mixer, cache or vault with a path, host with a web address, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, a physics layer, check with missing, unreadable, letters, copies or parts and off, say or stop, part with a name and a folder, or simulation or network settings" ).take ( );
 
 	return fine;
 
@@ -355,6 +357,12 @@ stock::text workshop::project_path ( const project& made, const stock::text& rel
 		return relative;
 
 	return stock::path_join ( made.folder, relative );
+
+}
+
+stock::text workshop::project_vault ( const project& made ) {
+
+	return content::web_is ( made.vault ) ? made.vault : project_path ( made, made.vault );
 
 }
 

@@ -311,6 +311,7 @@ SOURCES = \
 	src/content/sidecars/sidecars.cpp \
 	src/content/teaching/teaching.cpp \
 	src/content/turned/turned.cpp \
+	src/content/vaulting/vaulting.cpp \
 	src/fonts/builtin/icons/icons.cpp \
 	src/fonts/builtin/pixel/pixel.cpp \
 	src/fonts/file/cff/cff.cpp \
@@ -1548,6 +1549,7 @@ SOURCES = \
 	src/tests/usd_tests/usd_tests.cpp \
 	src/tests/usd_writing_tests/usd_writing_tests.cpp \
 	src/tests/variants_tests/variants_tests.cpp \
+	src/tests/vaults_tests/vaults_tests.cpp \
 	src/tests/vehicles_tests/vehicles_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
@@ -1711,6 +1713,7 @@ SOURCES = \
 	src/workshop/turning/turning.cpp \
 	src/workshop/tutoring/tutoring.cpp \
 	src/workshop/unseen/unseen.cpp \
+	src/workshop/vaults/vaults.cpp \
 	src/workshop/versioning/versioning.cpp \
 	src/workshop/viewing/viewing.cpp \
 	src/workshop/views/animation/animation.cpp \
@@ -2107,6 +2110,7 @@ HEADERS = \
 	src/content/sidecars/sidecars.h \
 	src/content/teaching/teaching.h \
 	src/content/turned/turned.h \
+	src/content/vaulting/vaulting.h \
 	src/fonts/builtin/icons/icons.h \
 	src/fonts/builtin/pixel/pixel.h \
 	src/fonts/file/cff/cff.h \
@@ -3373,6 +3377,7 @@ HEADERS = \
 	src/tests/usd_tests/usd_tests.h \
 	src/tests/usd_writing_tests/usd_writing_tests.h \
 	src/tests/variants_tests/variants_tests.h \
+	src/tests/vaults_tests/vaults_tests.h \
 	src/tests/vehicles_tests/vehicles_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \
@@ -3538,6 +3543,7 @@ HEADERS = \
 	src/workshop/turning/turning.h \
 	src/workshop/tutoring/tutoring.h \
 	src/workshop/unseen/unseen.h \
+	src/workshop/vaults/vaults.h \
 	src/workshop/versioning/versioning.h \
 	src/workshop/viewing/viewing.h \
 	src/workshop/views/animation/animation.h \

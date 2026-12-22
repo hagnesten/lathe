@@ -819,10 +819,10 @@ void program::editing_settings_browse ( doing_state& state, workshop::shell& mad
 
 	}
 
-	if ( field == "cache" ) {
+	if ( field == "cache" || field == "vault" ) {
 
-		if ( shown && os::dialog_pick_folder ( shown, "Pick the folder the team shares", stock::text ( ), chosen ) )
-			workshop::shell_act ( made, stock::writer ( ).add ( "project_set field=cache value=" ).add ( workshop::actions_quoted ( stock::path_normalize ( chosen ) ) ).get ( ) );
+		if ( shown && os::dialog_pick_folder ( shown, field == "cache" ? "Pick the folder the team shares" : "Pick the folder large files are kept in", stock::text ( ), chosen ) )
+			workshop::shell_act ( made, workshop::action_line ( "project_set" ).text ( "field", field ).text ( "value", stock::path_normalize ( chosen ) ) );
 
 		return;
 

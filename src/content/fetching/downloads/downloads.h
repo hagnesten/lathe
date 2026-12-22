@@ -76,4 +76,8 @@ namespace content {
 
 	bool download_sum ( const stock::text& path, uint8_t* out, int64_t& size );
 
+	stock::text download_sum_text ( const uint8_t* sum );
+
+	bool download_sum_read ( const stock::text& from, uint8_t* out );
+
 }

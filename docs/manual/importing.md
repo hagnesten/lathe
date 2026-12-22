@@ -105,6 +105,23 @@ The Output view's **Imports** lists what each file with settings took: made, fro
 
 The picture above is `lathe --editor --project Meadow.project --content art/icons/heart.png --shot docs/media/import-settings.png --size 1920x1080 --reference`.
 
+## Large files outside version control
+
+Git slows down when it holds every version of every large file. A vault keeps such files in a folder of its own, a shared one or a disk of yours, under a name made from what they hold. Set it on the Project page of the settings (**Vault**), or with `project_set field=vault value=//server/kite-vault`. Lathe never deletes anything in it.
+
+**Keep there** in a file's inspector puts it in the vault. The file's `.asset` file remembers the version by its SHA-256 sum, and a line in `.gitignore` leaves the file itself out. Commit both. A file that Git already holds has to be taken out of it once with `git rm --cached`.
+
+Everyone else gets the `.asset` file with the next pull, and the editor brings the file in the background when the project opens or the `.asset` file changes. A file you changed yourself is never taken away by that: the inspector says **Changed on this PC**, and **Put** keeps the new version. When both of you changed it, it says so, and Get or Put decides. A file of yours that Get replaces stays in `.lathe/replaced`. To take a kept file out of the game, delete its `.asset` file as well; the vault brings it back otherwise.
+
+A vault can also be read from the web: a build server or a guest needs only `https://files.example.com/kite-vault`, any web server that gives out the same folder. Each file is checked against its sum when it arrives. Pictures, models, sounds, fonts and the other files that have an `.asset` file can be kept in a vault.
+
+| Command | What it does |
+| --- | --- |
+| `vault_put [files=art/city.glb]` | Puts files or folders in the vault; with none named, every kept file that changed |
+| `vault_get [files=art/city.glb]` | Brings what is missing or outdated; a named file also when you changed it |
+| `vault_status` | Lists each kept file as here, missing, outdated, changed or clash |
+| `vault_stop` | Stops either |
+
 ## Editing a file in another program
 
 **Edit** in the inspector of a model, picture or sound opens it in the program picked for its kind on the Editor page of the settings, or in the one the system uses for it. What is saved there comes back into the scene by itself, also while the game plays.

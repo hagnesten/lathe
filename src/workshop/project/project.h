@@ -14,7 +14,7 @@
 #define PROJECT_VERSION 1
 #define PROJECT_EXTENSION ".project"
 #define PROJECT_PLAYERS_MOST 4
-#define PROJECT_TEXTS 10
+#define PROJECT_TEXTS 11
 
 namespace workshop {
 
@@ -32,6 +32,7 @@ namespace workshop {
 		stock::text mixer;
 		stock::text cache;
 		stock::text host;
+		stock::text vault;
 		int32_t width = 1280;
 		int32_t height = 720;
 		int32_t players = 1;
@@ -77,5 +78,7 @@ namespace workshop {
 	stock::text project_path ( const project& made, const stock::text& relative );
 
 	stock::text project_cache ( const project& made );
+
+	stock::text project_vault ( const project& made );
 
 }

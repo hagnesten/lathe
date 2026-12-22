@@ -13,6 +13,7 @@
 #define SIDECARS_NOTES_MOST 32
 #define SIDECARS_NOTE_NAME_MOST 64
 #define SIDECARS_NOTE_MOST 512
+#define SIDECARS_SUM 64
 
 namespace content {
 
@@ -29,10 +30,14 @@ namespace content {
 		asset_kind kind = asset_kind::NONE;
 		stock::list < asset_setting > settings;
 		stock::list < asset_setting > notes;
+		stock::text apart;
+		int64_t apart_size = 0;
 
 	};
 
 	stock::text sidecars_path ( const stock::text& source );
+
+	bool sidecars_sum ( const stock::text& sum );
 
 	bool sidecars_is ( const stock::text& path );
 

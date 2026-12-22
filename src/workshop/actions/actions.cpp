@@ -91,6 +91,7 @@
 #include "workshop/motioning/motioning.h"
 #include "workshop/surfacing/surfacing.h"
 #include "workshop/graphing/graphing.h"
+#include "workshop/vaults/vaults.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -938,6 +939,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	opening_register ( registry );
 	keying_register ( registry );
 	makers_register ( registry );
+	vaults_register ( registry );
 	making_register ( registry );
 	equipping_register ( registry );
 	flattening_register ( registry );

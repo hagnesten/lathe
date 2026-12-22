@@ -129,6 +129,9 @@ void workshop::views_importing_head ( shell& made ) {
 	if ( content::kinds_of ( tuning.path ) == content::asset_kind::MODEL )
 		views_importing_export ( made );
 
+	if ( content::kinds_of ( tuning.path ) != content::asset_kind::NONE && !made.at->game->vault.empty ( ) )
+		views_importing_vault ( made );
+
 	if ( tuning_whole ( tuning.path ) ) {
 
 		stock::text whole = stock::writer ( ).add ( "All in " ).add ( inside.empty ( ) || inside == "." ? stock::text ( "the game" ) : inside ).take ( );
@@ -627,6 +630,46 @@ void workshop::views_importing_instead ( shell& made, const stock::text& lost, s
 
 	if ( here && !tuning.sought.empty ( ) && tuning.others.empty ( ) )
 		gui::label ( ui, "No other file of this kind has that in its name", gui::tone::TEXT_DIM );
+
+}
+
+void workshop::views_importing_vault ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	const char* said [ VAULTING_STATES ] = { "Kept in the vault", "Missing here", "The vault has a newer one", "Changed on this PC", "Changed here and in the vault" };
+	const content::vault_state* state = made.vault_states.find ( made.tuning.path );
+	stock::text file = querying_relative ( browsing_root ( *made.at->game ), made.tuning.path );
+	int32_t line = gui::row ( ui, "file vault", made.look.space_small );
+	bool readable = content::web_is ( made.at->game->vault );
+	bool gets = state && ( *state == content::vault_state::CHANGED || *state == content::vault_state::CLASH || *state == content::vault_state::OUTDATED );
+	bool puts = !readable && ( !state || *state == content::vault_state::CHANGED || *state == content::vault_state::CLASH );
+
+	gui::align ( ui, line, gui::node_align::CENTER );
+	gui::grow ( ui, gui::label ( ui, state ? said [ static_cast < int32_t > ( *state ) ] : "Not in the vault", gui::tone::TEXT_DIM ), 1.0f );
+
+	if ( gets ) {
+
+		int32_t button = ui.nodes.count ( );
+
+		if ( gui::button ( ui, "Get" ) )
+			shell_act ( made, action_line ( "vault_get" ).text ( "files", file ) );
+
+		gui::tip ( ui, button, "Take the vault's file; one of your own that it replaces stays in .lathe/replaced" );
+
+	}
+
+	if ( puts ) {
+
+		int32_t button = ui.nodes.count ( );
+
+		if ( gui::button ( ui, state ? "Put" : "Keep there" ) )
+			shell_act ( made, action_line ( "vault_put" ).text ( "files", file ) );
+
+		gui::tip ( ui, button, state ? "Keep this version in the vault; the others get it with the .asset file" : "Keep this file in the vault instead of in version control" );
+
+	}
+
+	gui::end ( ui );
 
 }
 

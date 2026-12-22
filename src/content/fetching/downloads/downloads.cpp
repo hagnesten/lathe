@@ -3,6 +3,7 @@
 #include "os/time/clock/clock.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -279,6 +280,38 @@ bool content::download_sum ( const stock::text& path, uint8_t* out, int64_t& siz
 	}
 
 	sum.finish ( out );
+
+	return true;
+
+}
+
+stock::text content::download_sum_text ( const uint8_t* sum ) {
+
+	stock::writer made;
+
+	for ( int32_t i = 0; i < DOWNLOADS_SUM; i++ )
+		made.hex ( sum [ i ], 2 );
+
+	return made.take ( );
+
+}
+
+bool content::download_sum_read ( const stock::text& from, uint8_t* out ) {
+
+	if ( from.size ( ) != DOWNLOADS_SUM * 2 )
+		return false;
+
+	for ( int32_t i = 0; i < DOWNLOADS_SUM; i++ ) {
+
+		int32_t high = stock::scan_hex_digit ( from [ i * 2 ] );
+		int32_t low = stock::scan_hex_digit ( from [ i * 2 + 1 ] );
+
+		if ( high < 0 || low < 0 )
+			return false;
+
+		out [ i ] = static_cast < uint8_t > ( high * 16 + low );
+
+	}
 
 	return true;
 
