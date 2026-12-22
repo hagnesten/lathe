@@ -526,6 +526,18 @@ void tests::reference_draws_the_triangle_test ( check& report ) {
 
 }
 
+void tests::reference_passes_over_an_area_leave_the_rest ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	gpu_area_pass_check ( on, report );
+	gpu::device_close ( on );
+
+}
+
 void tests::reference_matches_vulkan_on_scenes ( check& report ) {
 
 	const char* names [ 3 ] = { "depth, culling, strips and scissor", "sprites with a uniform, a texture and alpha blending", "a perspective quad with linear filtering" };
@@ -633,6 +645,7 @@ void tests::gpu_reference_tests ( suite& into ) {
 	into.add ( "reference_device_opens_without_hardware", reference_device_opens_without_hardware );
 	into.add ( "reference_copies_round_trip_exactly", reference_copies_round_trip_exactly );
 	into.add ( "reference_draws_the_triangle_test", reference_draws_the_triangle_test );
+	into.add ( "reference_passes_over_an_area_leave_the_rest", reference_passes_over_an_area_leave_the_rest );
 	into.add ( "reference_matches_vulkan_on_scenes", reference_matches_vulkan_on_scenes );
 
 }

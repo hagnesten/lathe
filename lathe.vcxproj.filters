@@ -760,6 +760,9 @@
     <Filter Include="src\graphics\sprites">
       <UniqueIdentifier>{4EE5F5E9-D294-03E6-88DA-E4F32BAD5EF2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\standing">
+      <UniqueIdentifier>{C4E1DDD7-5FEF-D5BD-454C-A8B837EF65FB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\turning">
       <UniqueIdentifier>{F551E51C-12A3-9DDA-B915-E6D18DB34C92}</UniqueIdentifier>
     </Filter>
@@ -4080,6 +4083,9 @@
     <ClCompile Include="src\graphics\sprites\sprites.cpp">
       <Filter>src\graphics\sprites</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\standing\standing.cpp">
+      <Filter>src\graphics\standing</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\turning\turning.cpp">
       <Filter>src\graphics\turning</Filter>
     </ClCompile>
@@ -7045,6 +7051,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\sprites\sprites.h">
       <Filter>src\graphics\sprites</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\standing\standing.h">
+      <Filter>src\graphics\standing</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\turning\turning.h">
       <Filter>src\graphics\turning</Filter>

@@ -810,7 +810,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		gpu::pass_desc pass;
 		mesh_light light = request.view.light;
 
-		fine = shadows_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && shadows_lamp_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) );
+		fine = ( !request.view.standing || standing_send ( paint.meshes.standing, list, *request.view.standing ) ) && shadows_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && shadows_lamp_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) );
 
 		if ( !fine )
 			break;

@@ -23,6 +23,8 @@ namespace tests {
 
 	void reference_draws_the_triangle_test ( check& report );
 
+	void reference_passes_over_an_area_leave_the_rest ( check& report );
+
 	void reference_matches_vulkan_on_scenes ( check& report );
 
 	void gpu_reference_tests ( suite& into );

@@ -57,13 +57,15 @@ int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
 		solids_fill ( in, chunk, !child && !flat, block );
 		block.source = in.shown ? 0 : place.serial;
 		block.stamp = stamp;
+		block.change = graphics::batches_change ( );
+		block.room = rows.capacity;
 		block.moving = moving;
 		filled++;
 
 	}
 
 	if ( filled > 0 || kept.used != before )
-		kept.change = graphics::batch_changes.add ( 1 ) + 1;
+		graphics::batches_lay ( kept );
 
 	return filled;
 

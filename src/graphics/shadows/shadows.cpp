@@ -160,6 +160,14 @@ bool graphics::shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 
 	}
 
+	if ( !standing_shadows_begin ( drawer.standing, drawer.shadow_pixel, drawer.shadow_layouts ) ) {
+
+		drawer.problem = drawer.standing.problem;
+
+		return false;
+
+	}
+
 	if ( !skinning_shadows_begin ( drawer.skinned, drawer.shadow_pixel, drawer.shadow_layouts ) ) {
 
 		drawer.problem = drawer.skinned.problem;
@@ -332,14 +340,28 @@ bool graphics::shadows_casters ( mesh_drawer& drawer, gpu::commands list, const 
 	if ( eye )
 		stock::bytes_copy ( data + 16, eye, 16 );
 
-	bool fine = plain.value && gpu::pipeline_set ( list, drawer.shadow_pipeline ) && gpu::draw_data ( list, data, MESH_SHADOW_DRAW_DATA ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::indices_set ( list, drawer.indices, 0, true );
+	bool fine = plain.value;
 
-	fine = fine && meshes_draw_solids ( drawer, list, items, count, true );
+	if ( fine && standing ) {
 
-	if ( fine && standing )
-		fine = meshes_draw_batch ( drawer, list, matrix, data + 16, pixels_high, origin, *standing );
+		standing_view kept;
 
-	return fine && meshes_draw_files ( drawer, list, items, count, true ) && meshes_draw_pictures ( drawer, list, items, count, true ) && reliefs_shadow ( drawer, list, data, items, count ) && meshes_draw_skinned ( drawer, list, data, MESH_SHADOW_DRAW_DATA, gpu::bind_set ( ), items, count, true );
+		kept.batch = standing;
+		kept.solids = &drawer.solids;
+		kept.points = drawer.points;
+		kept.indices = drawer.indices;
+		kept.material = plain;
+		kept.origin = origin;
+		kept.eye = data + 16;
+		kept.pixels_high = pixels_high;
+		kept.shadow = true;
+		fine = standing_draw ( drawer.standing, list, kept, data );
+
+	}
+
+	fine = fine && gpu::pipeline_set ( list, drawer.shadow_pipeline ) && gpu::draw_data ( list, data, MESH_SHADOW_DRAW_DATA ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::indices_set ( list, drawer.indices, 0, true );
+
+	return fine && meshes_draw_solids ( drawer, list, items, count, true ) && meshes_draw_files ( drawer, list, items, count, true ) && meshes_draw_pictures ( drawer, list, items, count, true ) && reliefs_shadow ( drawer, list, data, items, count ) && meshes_draw_skinned ( drawer, list, data, MESH_SHADOW_DRAW_DATA, gpu::bind_set ( ), items, count, true );
 
 }
 

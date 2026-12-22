@@ -33,6 +33,9 @@ namespace graphics {
 
 		uint64_t source = 0;
 		uint32_t stamp = 0;
+		uint64_t change = 0;
+		int32_t first = -1;
+		int32_t room = 0;
 		bool moving = false;
 		stock::list < solid_spot > spots;
 		stock::list < solid_look > looks;
@@ -43,6 +46,8 @@ namespace graphics {
 
 		stock::list < solid_block > blocks;
 		int32_t used = 0;
+		int32_t rooms = 0;
+		uint64_t serial = 0;
 		uint64_t change = 0;
 
 	};
@@ -57,28 +62,16 @@ namespace graphics {
 
 	};
 
-	struct solid_pick {
-
-		int32_t block = 0;
-		int32_t row = 0;
-
-	};
-
 	struct solid_picks {
 
-		stock::list < solid_pick > found [ SOLIDS_LEVELS ] [ SOLIDS_COUNT ];
+		stock::list < uint32_t > found [ SOLIDS_LEVELS ] [ SOLIDS_COUNT ];
 		int32_t total = 0;
 
 	};
 
-	struct solid_instance {
+	uint64_t batches_change ( );
 
-		float model [ 16 ] = { };
-		float color [ 4 ] = { };
-		float surface [ 4 ] = { };
-		float glow [ 4 ] = { };
-
-	};
+	void batches_lay ( solid_batch& of );
 
 	int32_t batches_count ( const solid_batch& of );
 
@@ -87,7 +80,5 @@ namespace graphics {
 	int32_t batches_level ( const solid_cut& cut, solid shape, float radius, float away );
 
 	void batches_pick ( const solid_batch& from, const double* origin, const solid_cut& cut, solid_picks& out );
-
-	void batches_write ( const solid_batch& from, const double* origin, const solid_picks& picks, uint8_t* into );
 
 }

@@ -194,6 +194,101 @@ void tests::gpu_vertex_colors_blend_across_the_triangle ( check& report ) {
 
 }
 
+void tests::gpu_area_pass_check ( gpu::device on, check& report ) {
+
+	gpu_triangle_kit kit;
+	program::triangle_corners corners;
+	const float spots [ 3 ] [ 2 ] = { { -1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f } };
+	stock::list < uint8_t > pixels;
+	int32_t wrong = 0;
+
+	pixels.resize ( 32 * 32 * 4 );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		corners.positions [ i ] [ 0 ] = spots [ i ] [ 0 ];
+		corners.positions [ i ] [ 1 ] = spots [ i ] [ 1 ];
+		corners.positions [ i ] [ 3 ] = 1.0f;
+		corners.colors [ i ] [ 1 ] = 1.0f;
+		corners.colors [ i ] [ 3 ] = 1.0f;
+
+	}
+
+	if ( !report.expect ( gpu_triangle_kit_make ( on, kit, 32 ), "the triangle pipeline and a 32 pixel target are made" ) )
+		return;
+
+	gpu::frame_begin ( on );
+
+	gpu::commands list = gpu::commands_begin ( on );
+	gpu::pass_desc whole;
+	gpu::texture_copy region;
+
+	whole.colors [ 0 ].target = gpu::texture_view ( on, kit.target );
+	whole.colors [ 0 ].clear.real [ 0 ] = 1.0f;
+	whole.color_count = 1;
+	whole.width = 32;
+	whole.height = 32;
+	region.width = 32;
+	region.height = 32;
+
+	gpu::pass_desc area = whole;
+
+	area.colors [ 0 ].clear.real [ 0 ] = 0.0f;
+	area.colors [ 0 ].clear.real [ 2 ] = 1.0f;
+	area.left = 8;
+	area.top = 4;
+	area.width = 16;
+	area.height = 12;
+
+	bool drawn = gpu::pass_begin ( list, whole );
+
+	gpu::pass_end ( list );
+	drawn = drawn && gpu::pass_begin ( list, area ) && gpu::pipeline_set ( list, kit.drawn ) && gpu::draw_data ( list, &corners, TRIANGLE_DRAW_DATA ) && gpu::draw ( list, 3 );
+	gpu::pass_end ( list );
+	drawn = drawn && gpu::copy_to_buffer ( list, kit.target, kit.readback, region );
+
+	uint64_t ticket = gpu::commands_submit ( on, list );
+
+	gpu::frame_end ( on );
+	drawn = drawn && gpu::read ( on, kit.readback, ticket, 0, pixels.data ( ), pixels.count ( ), true );
+
+	for ( int32_t y = 0; y < 32; y++ ) {
+
+		for ( int32_t x = 0; x < 32; x++ ) {
+
+			bool inside = x >= 8 && x < 24 && y >= 4 && y < 16;
+			float across = ( static_cast < float > ( x ) - 7.5f ) / 16.0f;
+			float up = 1.0f - ( static_cast < float > ( y ) - 3.5f ) / 12.0f;
+
+			if ( inside && stock::abs ( up - across ) < 0.05f )
+				continue;
+
+			int32_t wanted = !inside ? 0 : up > across ? 1 : 2;
+
+			for ( int32_t i = 0; i < 3; i++ )
+				wrong += pixels [ ( y * 32 + x ) * 4 + i ] != ( i == wanted ? 255 : 0 ) ? 1 : 0;
+
+		}
+
+	}
+
+	report.expect ( drawn && wrong == 0, "a pass over 16 by 12 pixels clears and draws there alone, with clip space spanning the area" );
+	gpu_triangle_kit_drop ( on, kit );
+
+}
+
+void tests::gpu_passes_over_an_area_leave_the_rest ( check& report ) {
+
+	gpu_session session;
+
+	if ( !gpu_begin ( "gpu_passes_over_an_area_leave_the_rest", report, session ) )
+		return;
+
+	gpu_area_pass_check ( session.device, report );
+	gpu_end ( session );
+
+}
+
 void tests::gpu_drawing_refuses_misuse ( check& report ) {
 
 	gpu_session session;
@@ -235,6 +330,9 @@ void tests::gpu_drawing_refuses_misuse ( check& report ) {
 	report.expect ( !gpu::pass_begin ( list, pass ), "a pass larger than its target" );
 	pass.width = 32;
 	pass.height = 32;
+	pass.left = 1;
+	report.expect ( !gpu::pass_begin ( list, pass ), "an area that runs past its target" );
+	pass.left = 0;
 	report.expect ( gpu::pass_begin ( list, pass ), "a pass that fits" );
 	report.expect ( !gpu::pass_begin ( list, pass ), "a pass inside a pass" );
 	report.expect ( !gpu::draw ( list, 3 ), "a draw before a pipeline is set" );
@@ -344,6 +442,7 @@ void tests::gpu_drawing_tests ( suite& into ) {
 
 	into.add ( "gpu_triangle_lands_with_clip_space_y_up", gpu_triangle_lands_with_clip_space_y_up );
 	into.add ( "gpu_vertex_colors_blend_across_the_triangle", gpu_vertex_colors_blend_across_the_triangle );
+	into.add ( "gpu_passes_over_an_area_leave_the_rest", gpu_passes_over_an_area_leave_the_rest );
 	into.add ( "gpu_drawing_refuses_misuse", gpu_drawing_refuses_misuse );
 	into.add ( "gpu_surface_presents_frames_to_a_hidden_window", gpu_surface_presents_frames_to_a_hidden_window );
 

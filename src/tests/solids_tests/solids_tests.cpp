@@ -2,6 +2,7 @@
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "play/solids/solids.h"
 #include "graphics/batches/batches.h"
+#include "graphics/shadows/shadows.h"
 #include "graphics/offscreen/offscreen.h"
 #include "play/drawing/drawing.h"
 #include "gpu/drawing/drawing.h"
@@ -144,13 +145,13 @@ void tests::solids_cuts_never_lose_what_shows ( check& report ) {
 	int32_t showing = 0;
 	int32_t lost = 0;
 
-	picked.fill ( kept.used * kept.blocks [ 0 ].spots.count ( ), false );
+	picked.fill ( kept.rooms, false );
 	stock::bytes_copy ( &both, view.view_projection, 64 );
 
 	for ( const auto& level : picks.found )
-		for ( const stock::list < graphics::solid_pick >& shape : level )
-			for ( const graphics::solid_pick& pick : shape )
-				picked [ pick.block * kept.blocks [ 0 ].spots.count ( ) + pick.row ] = true;
+		for ( const stock::list < uint32_t >& shape : level )
+			for ( uint32_t row : shape )
+				picked [ static_cast < int32_t > ( row ) ] = true;
 
 	for ( int32_t b = 0; b < kept.used; b++ ) {
 
@@ -169,7 +170,7 @@ void tests::solids_cuts_never_lose_what_shows ( check& report ) {
 			}
 
 			showing += shows ? 1 : 0;
-			lost += shows && !picked [ b * kept.blocks [ 0 ].spots.count ( ) + r ] ? 1 : 0;
+			lost += shows && !picked [ kept.blocks [ b ].first + r ] ? 1 : 0;
 
 		}
 
@@ -361,7 +362,10 @@ void tests::solids_shadows_redraw_only_what_changed ( check& report ) {
 	gpu::texture_desc desc;
 	const double steps [ 5 ] = { 0.0, 0.0, 0.3, 0.8, 0.8 };
 	const int32_t wanted [ 5 ] = { 4, 0, 0, 1, 4 };
+	const int32_t wanted_picks [ 5 ] = { 5, 0, 1, 2, 5 };
 	int32_t drawn [ 5 ] = { };
+	int32_t picks [ 5 ] = { };
+	int64_t sent [ 5 ] = { };
 
 	solids_field ( game, made );
 
@@ -387,6 +391,8 @@ void tests::solids_shadows_redraw_only_what_changed ( check& report ) {
 	for ( int32_t f = 0; fine && f < 5; f++ ) {
 
 		int32_t before = paint.meshes.shadow_draws;
+		int32_t picks_before = paint.meshes.standing.picked;
+		int64_t sent_before = paint.meshes.standing.rows_sent;
 
 		if ( f == 4 )
 			solids_place ( game, made [ 0 ], 1.0, 2.0, 3.0 );
@@ -395,6 +401,8 @@ void tests::solids_shadows_redraw_only_what_changed ( check& report ) {
 		play::drawing_scene_view ( game, eye, 1.0f, kept );
 		fine = solids_frame ( paint, on, target, kept.view, memory );
 		drawn [ f ] = paint.meshes.shadow_draws - before;
+		picks [ f ] = paint.meshes.standing.picked - picks_before;
+		sent [ f ] = paint.meshes.standing.rows_sent - sent_before;
 
 	}
 
@@ -417,6 +425,21 @@ void tests::solids_shadows_redraw_only_what_changed ( check& report ) {
 
 	said.add ( "for the first frame, a still one, a step of 30 cm, one of 80 cm that leaves the nearest ring's square, and a moved mesh" );
 	report.expect ( right, said.get ( ) );
+	said.clear ( );
+	right = fine;
+	said.add ( "lists picked over the same frames: " );
+
+	for ( int32_t f = 0; f < 5; f++ ) {
+
+		said.number ( picks [ f ] ).letter ( ' ' );
+		right = right && picks [ f ] == wanted_picks [ f ];
+
+	}
+
+	report.expect ( right, said.get ( ) );
+	said.clear ( );
+	said.add ( "meshes sent to the graphics card: " ).number ( sent [ 0 ] ).add ( " at first, " ).number ( sent [ 1 ] + sent [ 2 ] + sent [ 3 ] ).add ( " while only the eye moves, " ).number ( sent [ 4 ] ).add ( " in the moved mesh's block" );
+	report.expect ( sent [ 0 ] == SOLIDS_TEST_COUNT && sent [ 1 ] + sent [ 2 ] + sent [ 3 ] == 0 && sent [ 4 ] > 0 && sent [ 4 ] < SOLIDS_TEST_COUNT, said.get ( ) );
 
 }
 

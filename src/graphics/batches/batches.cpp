@@ -5,6 +5,38 @@
 
 constinit stock::atomic < uint64_t > graphics::batch_changes;
 
+uint64_t graphics::batches_change ( ) {
+
+	return batch_changes.add ( 1 ) + 1;
+
+}
+
+void graphics::batches_lay ( solid_batch& of ) {
+
+	of.rooms = 0;
+
+	for ( int32_t b = 0; b < of.used; b++ ) {
+
+		solid_block& block = of.blocks [ b ];
+
+		if ( block.first != of.rooms ) {
+
+			block.first = of.rooms;
+			block.change = batches_change ( );
+
+		}
+
+		of.rooms += block.room;
+
+	}
+
+	of.change = batches_change ( );
+
+	if ( of.serial == 0 )
+		of.serial = of.change;
+
+}
+
 int32_t graphics::batches_count ( const solid_batch& of ) {
 
 	int32_t total = 0;
@@ -97,45 +129,8 @@ void graphics::batches_pick ( const solid_batch& from, const double* origin, con
 			float dz = z - cut.eye [ 2 ];
 			int32_t level = batches_level ( cut, spot.shape, spot.radius, stock::sqrt ( dx * dx + dy * dy + dz * dz ) );
 
-			out.found [ level ] [ static_cast < int32_t > ( spot.shape ) ].push ( { b, r } );
+			out.found [ level ] [ static_cast < int32_t > ( spot.shape ) ].push ( static_cast < uint32_t > ( from.blocks [ b ].first + r ) );
 			out.total++;
-
-		}
-
-	}
-
-}
-
-void graphics::batches_write ( const solid_batch& from, const double* origin, const solid_picks& picks, uint8_t* into ) {
-
-	for ( int32_t level = 0; level < SOLIDS_LEVELS; level++ ) {
-
-		for ( int32_t shape = 0; shape < SOLIDS_COUNT; shape++ ) {
-
-			for ( const solid_pick& pick : picks.found [ level ] [ shape ] ) {
-
-				const solid_block& block = from.blocks [ pick.block ];
-				const solid_spot& spot = block.spots [ pick.row ];
-				const solid_look& look = block.looks [ pick.row ];
-				solid_instance made;
-
-				for ( int32_t c = 0; c < 3; c++ ) {
-
-					for ( int32_t i = 0; i < 3; i++ )
-						made.model [ c * 4 + i ] = look.turn [ c * 3 + i ];
-
-					made.model [ 12 + c ] = static_cast < float > ( spot.place [ c ] - origin [ c ] );
-
-				}
-
-				made.model [ 15 ] = 1.0f;
-				stock::bytes_copy ( made.color, look.color, 16 );
-				made.surface [ 0 ] = look.metal;
-				made.surface [ 1 ] = look.rough;
-				stock::bytes_copy ( into, &made, sizeof ( solid_instance ) );
-				into += sizeof ( solid_instance );
-
-			}
 
 		}
 

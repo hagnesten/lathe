@@ -26,6 +26,10 @@ namespace tests {
 
 	void gpu_vertex_colors_blend_across_the_triangle ( check& report );
 
+	void gpu_area_pass_check ( gpu::device on, check& report );
+
+	void gpu_passes_over_an_area_leave_the_rest ( check& report );
+
 	void gpu_drawing_refuses_misuse ( check& report );
 
 	void gpu_surface_presents_frames_to_a_hidden_window ( check& report );

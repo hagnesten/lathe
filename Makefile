@@ -249,6 +249,7 @@ SOURCES = \
 	src/graphics/slices/slices.cpp \
 	src/graphics/solids/solids.cpp \
 	src/graphics/sprites/sprites.cpp \
+	src/graphics/standing/standing.cpp \
 	src/graphics/turning/turning.cpp \
 	src/gui/audit/audit.cpp \
 	src/gui/game/focus/focus.cpp \
@@ -1265,6 +1266,7 @@ HEADERS = \
 	src/graphics/slices/slices.h \
 	src/graphics/solids/solids.h \
 	src/graphics/sprites/sprites.h \
+	src/graphics/standing/standing.h \
 	src/graphics/turning/turning.h \
 	src/gui/audit/audit.h \
 	src/gui/game/focus/focus.h \
