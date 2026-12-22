@@ -158,6 +158,9 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 		if ( !field.was.empty ( ) )
 			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].was = \"" ).add ( field.was ).add ( "\";\n" );
 
+		if ( !field.choices.empty ( ) )
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].choices = \"" ).add ( field.choices ).add ( "\";\n" );
+
 		if ( field.replicate != 0 )
 			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].replicate = " ).number ( field.replicate ).add ( ";\n" );
 
@@ -187,6 +190,9 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 
 	if ( !one.needs.empty ( ) )
 		out.add ( "\t\tinfo.needs = \"" ).add ( one.needs ).add ( "\";\n" );
+
+	if ( !one.rows.empty ( ) )
+		out.add ( "\t\tinfo.rows = \"" ).add ( one.rows ).add ( "\";\n" );
 
 	if ( !one.fields.empty ( ) )
 		out.add ( "\t\tinfo.fields = fields;\n\t\tinfo.field_count = " ).number ( one.fields.count ( ) ).add ( ";\n" );
@@ -450,17 +456,17 @@ stock::text code::emit_bare ( const stock::text& type_text ) {
 
 const char* code::emit_kind_name ( model_kind kind ) {
 
-	const char* names [ 17 ] = { "lathe::field_kind::BOOLEAN", "lathe::field_kind::INT8", "lathe::field_kind::INT16", "lathe::field_kind::INT32", "lathe::field_kind::INT64", "lathe::field_kind::UINT8", "lathe::field_kind::UINT16", "lathe::field_kind::UINT32", "lathe::field_kind::UINT64", "lathe::field_kind::FLOAT32", "lathe::field_kind::FLOAT64", "lathe::field_kind::ENTITY", "lathe::field_kind::TEXT", "lathe::field_kind::BUFFER", "lathe::field_kind::ASSET", "lathe::field_kind::ENUM", "lathe::field_kind::RECORD" };
+	const char* names [ 18 ] = { "lathe::field_kind::BOOLEAN", "lathe::field_kind::INT8", "lathe::field_kind::INT16", "lathe::field_kind::INT32", "lathe::field_kind::INT64", "lathe::field_kind::UINT8", "lathe::field_kind::UINT16", "lathe::field_kind::UINT32", "lathe::field_kind::UINT64", "lathe::field_kind::FLOAT32", "lathe::field_kind::FLOAT64", "lathe::field_kind::ENTITY", "lathe::field_kind::TEXT", "lathe::field_kind::BUFFER", "lathe::field_kind::ASSET", "lathe::field_kind::ENUM", "lathe::field_kind::RECORD", "lathe::field_kind::LABEL" };
 
-	return names [ static_cast < int32_t > ( kind ) % 17 ];
+	return names [ static_cast < int32_t > ( kind ) % 18 ];
 
 }
 
 const char* code::emit_role_name ( model_role role ) {
 
-	const char* names [ 5 ] = { "lathe::type_role::COMPONENT", "lathe::type_role::TAG", "lathe::type_role::RESOURCE", "lathe::type_role::EVENT", "lathe::type_role::VALUE" };
+	const char* names [ 6 ] = { "lathe::type_role::COMPONENT", "lathe::type_role::TAG", "lathe::type_role::RESOURCE", "lathe::type_role::EVENT", "lathe::type_role::VALUE", "lathe::type_role::ROW" };
 
-	return names [ static_cast < int32_t > ( role ) % 5 ];
+	return names [ static_cast < int32_t > ( role ) % 6 ];
 
 }
 

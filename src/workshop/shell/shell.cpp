@@ -90,6 +90,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.trying = &made.trying;
 	at.surfacing = &made.surfacing;
 	at.graphing = &made.graphing;
+	at.rows = &made.table_file;
 	at.window_wanted = &made.window_wanted;
 	at.theme = &made.theme_mode;
 	at.folded = &made.folded_sections;
@@ -2025,7 +2026,7 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 			rescan = true;
 
 		stock::text source = side ? content::sidecars_source ( path ) : path;
-		bool cuts = stock::equal_folded ( stock::path_extension ( path ).get ( ), "json" );
+		bool cuts = stock::equal_folded ( stock::path_extension ( path ).get ( ), "json" ) || stock::equal_folded ( stock::path_extension ( path ).get ( ), "xml" );
 
 		if ( ( cuts || content::kinds_of ( source ) != content::asset_kind::NONE ) && ( side ? os::file_exists ( source ) : one.change != os::watch_change::REMOVED ) && changed.add ( source ) )
 			reload.push ( source );

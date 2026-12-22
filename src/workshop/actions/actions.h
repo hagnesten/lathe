@@ -63,6 +63,8 @@ namespace workshop {
 
 	struct parcel_clash;
 
+	struct rows_sheet;
+
 	struct network_play;
 	struct gauging_state;
 
@@ -154,6 +156,7 @@ namespace workshop {
 		trying_state* trying = nullptr;
 		surfacing_sheet* surfacing = nullptr;
 		graphing_sheet* graphing = nullptr;
+		rows_sheet* rows = nullptr;
 		network_play* network = nullptr;
 		gauging_state* gauging = nullptr;
 		share_session* sharing = nullptr;

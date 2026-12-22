@@ -639,6 +639,11 @@ bool ship::ship_inside ( const stock::text& relative ) {
 
 bool ship::ship_used ( const content::link_file& one ) {
 
+	stock::text ending = stock::path_extension ( one.path );
+
+	if ( stock::equal_folded ( ending.get ( ), "json" ) || stock::equal_folded ( ending.get ( ), "xml" ) )
+		return true;
+
 	return one.role == content::link_role::ASSET || one.role == content::link_role::PART;
 
 }

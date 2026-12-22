@@ -8,11 +8,14 @@
 #include "content/settings/ruling/ruling.h"
 #include "content/settings/known/known.h"
 #include "content/sidecars/sidecars.h"
+#include "play/enrolling/enrolling.h"
 #include "play/hearing/hearing.h"
+#include "os/process/console/console.h"
 #include "play/interface/interface.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "workshop/browsing/browsing.h"
+#include "world/assets/assets.h"
 
 program::tailing_state::~tailing_state ( ) {
 
@@ -140,15 +143,44 @@ bool program::tailing_one ( const stock::text& folder, const stock::text& relati
 	bool shelved = animation::shelf_refresh ( full.get ( ) );
 	bool sheet = stock::equal_folded ( stock::path_extension ( full ).get ( ), "json" );
 
-	if ( content::kinds_of ( full ) == content::asset_kind::NONE && !sheet )
+	if ( content::kinds_of ( full ) == content::asset_kind::NONE && !sheet && !stock::equal_folded ( stock::path_extension ( full ).get ( ), "xml" ) )
 		return shelved;
 
 	animation::shelf_forget ( full.get ( ) );
 	content::holding_again ( full );
 
 	bool heard = play::hearing_reload ( played.play.hearing, full );
+	bool rows = tailing_rows ( folder, stock::path_normalize ( relative ), played );
 
-	return graphics::canvas_reload ( paint, full ) > 0 || heard || shelved;
+	return graphics::canvas_reload ( paint, full ) > 0 || heard || shelved || rows;
+
+}
+
+void program::tailing_say ( const stock::text& words ) {
+
+	stock::text line = stock::writer ( ).add ( "lathe: " ).add ( words ).letter ( '\n' ).take ( );
+
+	os::console_error ( line.get ( ), line.size ( ) );
+
+}
+
+bool program::tailing_rows ( const stock::text& folder, const stock::text& relative, ship::player_state& played ) {
+
+	stock::list < play::enroll_note > notes;
+
+	if ( !played.authored || !play::enrolling_reads ( *played.authored, relative ) )
+		return false;
+
+	bool fine = play::enrolling_load ( *played.authored, folder, relative, notes );
+
+	for ( const play::enroll_note& one : notes )
+		if ( one.failed )
+			tailing_say ( stock::writer ( ).add ( one.path ).add ( ", " ).add ( one.words ).take ( ) );
+
+	if ( played.play.in )
+		world::assets_share ( *played.authored, *played.play.in );
+
+	return fine;
 
 }
 

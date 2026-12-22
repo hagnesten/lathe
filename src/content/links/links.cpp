@@ -134,7 +134,7 @@ content::link_role content::links_role ( const stock::text& path ) {
 bool content::links_names ( const link_file& one ) {
 
 	if ( one.role == link_role::ASSET )
-		return one.kind == asset_kind::MODEL || one.kind == asset_kind::MAP || one.kind == asset_kind::MACHINE || one.kind == asset_kind::MATERIAL || sound::sets_known ( one.path ) || sound::tone_known ( one.path );
+		return one.kind == asset_kind::MODEL || one.kind == asset_kind::MAP || one.kind == asset_kind::TABLE || one.kind == asset_kind::MACHINE || one.kind == asset_kind::MATERIAL || sound::sets_known ( one.path ) || sound::tone_known ( one.path );
 
 	return one.role != link_role::NONE && !stock::equal_folded ( stock::path_extension ( one.path ).get ( ), "bin" );
 
@@ -142,7 +142,7 @@ bool content::links_names ( const link_file& one ) {
 
 bool content::links_ending ( const stock::text& ending ) {
 
-	const char* more [ ] = { "mtl", "bin", "scene", "pattern", "mixer", "turned", "score", "strings", "shade", "wires" };
+	const char* more [ ] = { "mtl", "bin", "scene", "pattern", "mixer", "turned", "score", "strings", "shade", "wires", "json", "xml" };
 
 	for ( const kind_ending& one : kinds_endings )
 		if ( stock::equal_folded ( ending.get ( ), one.ending ) )
@@ -150,6 +150,19 @@ bool content::links_ending ( const stock::text& ending ) {
 
 	for ( const char* one : more )
 		if ( stock::equal_folded ( ending.get ( ), one ) )
+			return true;
+
+	return false;
+
+}
+
+bool content::links_written ( const link_file& from, const stock::text& words ) {
+
+	const char* data [ ] = { "csv", "tsv", "json", "xml" };
+	stock::text ending = stock::path_extension ( words );
+
+	for ( const char* one : data )
+		if ( from.role == link_role::CODE && stock::equal_folded ( ending.get ( ), one ) )
 			return true;
 
 	return false;
@@ -451,7 +464,7 @@ void content::links_join ( asset_links& links ) {
 
 				links_use ( links, i, used );
 
-			} else if ( !mention.cue && !one.binary && mention.words.find ( "://" ) < 0 ) {
+			} else if ( !mention.cue && !one.binary && mention.words.find ( "://" ) < 0 && !links_written ( one, mention.words ) ) {
 
 				int32_t start = 0;
 

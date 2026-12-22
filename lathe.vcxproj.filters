@@ -838,6 +838,9 @@
     <Filter Include="src\content\following">
       <UniqueIdentifier>{9EF0A194-BC9B-8AF9-5CA2-E7A138409B61}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\grids">
+      <UniqueIdentifier>{104E5337-8F83-A3D1-C992-5B6291AE0F81}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\guests">
       <UniqueIdentifier>{9B0F0BC7-096F-52DA-4CF0-E475894DC6CF}</UniqueIdentifier>
     </Filter>
@@ -2716,6 +2719,9 @@
     <Filter Include="src\play\enclosure_lines">
       <UniqueIdentifier>{FCAF9F67-4D44-8BB7-0D2B-AB7E62A50361}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\enrolling">
+      <UniqueIdentifier>{A4878FCD-2A7E-D743-3113-394933DED63D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\filming">
       <UniqueIdentifier>{B5C3F03E-DCCB-C5D9-5F36-37B0DC8C9E1B}</UniqueIdentifier>
     </Filter>
@@ -4006,6 +4012,9 @@
     <Filter Include="src\tests\encoding_tests">
       <UniqueIdentifier>{979812E3-D306-ACF7-0B7F-BA79F47CCA5C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\enrolling_tests">
+      <UniqueIdentifier>{F18D444E-F50F-0E5A-F471-D34CB35F0FAF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\evdev_tests">
       <UniqueIdentifier>{27BF3E7D-10EA-BB68-3FB1-C1EB2D2C6A0F}</UniqueIdentifier>
     </Filter>
@@ -4149,6 +4158,9 @@
     </Filter>
     <Filter Include="src\tests\graphing_tests">
       <UniqueIdentifier>{D2ECBE28-4092-18BE-7366-AF6ECF572DFE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\grids_tests">
+      <UniqueIdentifier>{D953F406-F9D6-F571-0F3F-1AA836555DD9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\grips_tests">
       <UniqueIdentifier>{458F372C-88FB-B486-0313-E817EF070627}</UniqueIdentifier>
@@ -4659,6 +4671,9 @@
     </Filter>
     <Filter Include="src\tests\roving_tests">
       <UniqueIdentifier>{C6E1B15D-0224-D588-75DE-F0298B486AF1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\rows_tests">
+      <UniqueIdentifier>{601A6550-A96B-38DC-D19D-07BA0EEF4102}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\ruling_tests">
       <UniqueIdentifier>{741F4516-735C-9FE5-AB48-D4EB0EEB04EC}</UniqueIdentifier>
@@ -5422,6 +5437,9 @@
     <Filter Include="src\workshop\roving">
       <UniqueIdentifier>{C9949155-A357-B119-F5E2-3020D320DF2C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\rows">
+      <UniqueIdentifier>{B2DD2C29-CCCF-FD0E-24A2-62FF29A45B30}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\ruling">
       <UniqueIdentifier>{15A1B49C-B4E8-C2A7-788D-1FE967B97411}</UniqueIdentifier>
     </Filter>
@@ -5689,6 +5707,9 @@
     <Filter Include="src\workshop\views\roving">
       <UniqueIdentifier>{D4EF91F2-66C7-78E4-F750-D75EC39D16D3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\rows">
+      <UniqueIdentifier>{CC44C08D-1A23-99AA-D742-F02A04D5E312}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\scene">
       <UniqueIdentifier>{0900CF3A-338D-C3B7-D96F-79F93B0D3948}</UniqueIdentifier>
     </Filter>
@@ -5868,6 +5889,9 @@
     </Filter>
     <Filter Include="src\world\resources">
       <UniqueIdentifier>{1B7E37F3-4708-B726-5AA2-9B71F2FC5D2E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\rosters">
+      <UniqueIdentifier>{1C92D594-4ECD-75EA-3231-2AF6BAF82F50}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\scenes">
       <UniqueIdentifier>{1D046FBA-2FD3-7E2B-B86B-FEC506741ECA}</UniqueIdentifier>
@@ -6638,6 +6662,9 @@
     </ClCompile>
     <ClCompile Include="src\content\following\following.cpp">
       <Filter>src\content\following</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\grids\grids.cpp">
+      <Filter>src\content\grids</Filter>
     </ClCompile>
     <ClCompile Include="src\content\guests\bringing\bringing.cpp">
       <Filter>src\content\guests\bringing</Filter>
@@ -8205,6 +8232,9 @@
     <ClCompile Include="src\play\enclosure_lines\enclosure_lines.cpp">
       <Filter>src\play\enclosure_lines</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\enrolling\enrolling.cpp">
+      <Filter>src\play\enrolling</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\filming\filming.cpp">
       <Filter>src\play\filming</Filter>
     </ClCompile>
@@ -9336,6 +9366,9 @@
     <ClCompile Include="src\tests\encoding_tests\encoding_tests.cpp">
       <Filter>src\tests\encoding_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\enrolling_tests\enrolling_tests.cpp">
+      <Filter>src\tests\enrolling_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp">
       <Filter>src\tests\evdev_tests</Filter>
     </ClCompile>
@@ -9479,6 +9512,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\graphing_tests\graphing_tests.cpp">
       <Filter>src\tests\graphing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\grids_tests\grids_tests.cpp">
+      <Filter>src\tests\grids_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\grips_tests\grips_tests.cpp">
       <Filter>src\tests\grips_tests</Filter>
@@ -9983,6 +10019,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\roving_tests\roving_tests.cpp">
       <Filter>src\tests\roving_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\rows_tests\rows_tests.cpp">
+      <Filter>src\tests\rows_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\ruling_tests\ruling_tests.cpp">
       <Filter>src\tests\ruling_tests</Filter>
@@ -10728,6 +10767,9 @@
     <ClCompile Include="src\workshop\roving\roving.cpp">
       <Filter>src\workshop\roving</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\rows\rows.cpp">
+      <Filter>src\workshop\rows</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\ruling\ruling.cpp">
       <Filter>src\workshop\ruling</Filter>
     </ClCompile>
@@ -10989,6 +11031,9 @@
     <ClCompile Include="src\workshop\views\roving\roving.cpp">
       <Filter>src\workshop\views\roving</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\rows\rows.cpp">
+      <Filter>src\workshop\views\rows</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\scene\scene.cpp">
       <Filter>src\workshop\views\scene</Filter>
     </ClCompile>
@@ -11114,6 +11159,9 @@
     </ClCompile>
     <ClCompile Include="src\world\resources\resources.cpp">
       <Filter>src\world\resources</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\rosters\rosters.cpp">
+      <Filter>src\world\rosters</Filter>
     </ClCompile>
     <ClCompile Include="src\world\scenes\scenes.cpp">
       <Filter>src\world\scenes</Filter>
@@ -11893,6 +11941,9 @@
     </ClInclude>
     <ClInclude Include="src\content\following\following.h">
       <Filter>src\content\following</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\grids\grids.h">
+      <Filter>src\content\grids</Filter>
     </ClInclude>
     <ClInclude Include="src\content\guests\bringing\bringing.h">
       <Filter>src\content\guests\bringing</Filter>
@@ -13538,6 +13589,9 @@
     <ClInclude Include="src\play\enclosure_lines\enclosure_lines.h">
       <Filter>src\play\enclosure_lines</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\enrolling\enrolling.h">
+      <Filter>src\play\enrolling</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\filming\filming.h">
       <Filter>src\play\filming</Filter>
     </ClInclude>
@@ -14714,6 +14768,9 @@
     <ClInclude Include="src\tests\encoding_tests\encoding_tests.h">
       <Filter>src\tests\encoding_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\enrolling_tests\enrolling_tests.h">
+      <Filter>src\tests\enrolling_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h">
       <Filter>src\tests\evdev_tests</Filter>
     </ClInclude>
@@ -14857,6 +14914,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\graphing_tests\graphing_tests.h">
       <Filter>src\tests\graphing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\grids_tests\grids_tests.h">
+      <Filter>src\tests\grids_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\grips_tests\grips_tests.h">
       <Filter>src\tests\grips_tests</Filter>
@@ -15364,6 +15424,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\roving_tests\roving_tests.h">
       <Filter>src\tests\roving_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\rows_tests\rows_tests.h">
+      <Filter>src\tests\rows_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\ruling_tests\ruling_tests.h">
       <Filter>src\tests\ruling_tests</Filter>
@@ -16115,6 +16178,9 @@
     <ClInclude Include="src\workshop\roving\roving.h">
       <Filter>src\workshop\roving</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\rows\rows.h">
+      <Filter>src\workshop\rows</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\ruling\ruling.h">
       <Filter>src\workshop\ruling</Filter>
     </ClInclude>
@@ -16376,6 +16442,9 @@
     <ClInclude Include="src\workshop\views\roving\roving.h">
       <Filter>src\workshop\views\roving</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\views\rows\rows.h">
+      <Filter>src\workshop\views\rows</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\scene\scene.h">
       <Filter>src\workshop\views\scene</Filter>
     </ClInclude>
@@ -16546,6 +16615,9 @@
     </ClInclude>
     <ClInclude Include="src\world\resources\resources.h">
       <Filter>src\world\resources</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\rosters\rosters.h">
+      <Filter>src\world\rosters</Filter>
     </ClInclude>
     <ClInclude Include="src\world\scenes\scenes.h">
       <Filter>src\world\scenes</Filter>

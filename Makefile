@@ -280,6 +280,7 @@ SOURCES = \
 	src/content/depot/keeper/keeper.cpp \
 	src/content/depot/speaking/speaking.cpp \
 	src/content/following/following.cpp \
+	src/content/grids/grids.cpp \
 	src/content/guests/bringing/bringing.cpp \
 	src/content/guests/casting/casting.cpp \
 	src/content/guests/census/census.cpp \
@@ -828,6 +829,7 @@ SOURCES = \
 	src/play/driving/driving.cpp \
 	src/play/enclosing/enclosing.cpp \
 	src/play/enclosure_lines/enclosure_lines.cpp \
+	src/play/enrolling/enrolling.cpp \
 	src/play/filming/filming.cpp \
 	src/play/finishing/finishing.cpp \
 	src/play/flattening/flats/flats.cpp \
@@ -1205,6 +1207,7 @@ SOURCES = \
 	src/tests/effects_tests/effects_tests.cpp \
 	src/tests/enclosing_tests/enclosing_tests.cpp \
 	src/tests/encoding_tests/encoding_tests.cpp \
+	src/tests/enrolling_tests/enrolling_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
 	src/tests/evenness_tests/evenness_tests.cpp \
 	src/tests/exception_tests/exception_tests.cpp \
@@ -1253,6 +1256,7 @@ SOURCES = \
 	src/tests/grading_tests/grading_tests.cpp \
 	src/tests/graph_tests/graph_tests.cpp \
 	src/tests/graphing_tests/graphing_tests.cpp \
+	src/tests/grids_tests/grids_tests.cpp \
 	src/tests/grips_tests/grips_tests.cpp \
 	src/tests/guards_tests/guards_tests.cpp \
 	src/tests/guessing_tests/guessing_tests.cpp \
@@ -1421,6 +1425,7 @@ SOURCES = \
 	src/tests/rigs_tests/rigs_tests.cpp \
 	src/tests/ropes_tests/ropes_tests.cpp \
 	src/tests/roving_tests/roving_tests.cpp \
+	src/tests/rows_tests/rows_tests.cpp \
 	src/tests/ruling_tests/ruling_tests.cpp \
 	src/tests/runner/runner.cpp \
 	src/tests/scene_tests/scene_tests.cpp \
@@ -1669,6 +1674,7 @@ SOURCES = \
 	src/workshop/revising/revising.cpp \
 	src/workshop/rigging/rigging.cpp \
 	src/workshop/roving/roving.cpp \
+	src/workshop/rows/rows.cpp \
 	src/workshop/ruling/ruling.cpp \
 	src/workshop/scripting/scripting.cpp \
 	src/workshop/selecting/selecting.cpp \
@@ -1756,6 +1762,7 @@ SOURCES = \
 	src/workshop/views/references/references.cpp \
 	src/workshop/views/rehearsal/rehearsal.cpp \
 	src/workshop/views/roving/roving.cpp \
+	src/workshop/views/rows/rows.cpp \
 	src/workshop/views/scene/scene.cpp \
 	src/workshop/views/settings/settings.cpp \
 	src/workshop/views/sharing/sharing.cpp \
@@ -1798,6 +1805,7 @@ SOURCES = \
 	src/world/reels/reels.cpp \
 	src/world/replays/replays.cpp \
 	src/world/resources/resources.cpp \
+	src/world/rosters/rosters.cpp \
 	src/world/scenes/scenes.cpp \
 	src/world/schedule/schedule.cpp \
 	src/world/snapshots/snapshots.cpp \
@@ -2059,6 +2067,7 @@ HEADERS = \
 	src/content/depot/keeper/keeper.h \
 	src/content/depot/speaking/speaking.h \
 	src/content/following/following.h \
+	src/content/grids/grids.h \
 	src/content/guests/bringing/bringing.h \
 	src/content/guests/casting/casting.h \
 	src/content/guests/census/census.h \
@@ -2620,6 +2629,7 @@ HEADERS = \
 	src/play/driving/driving.h \
 	src/play/enclosing/enclosing.h \
 	src/play/enclosure_lines/enclosure_lines.h \
+	src/play/enrolling/enrolling.h \
 	src/play/filming/filming.h \
 	src/play/finishing/finishing.h \
 	src/play/flattening/flats/flats.h \
@@ -3012,6 +3022,7 @@ HEADERS = \
 	src/tests/effects_tests/effects_tests.h \
 	src/tests/enclosing_tests/enclosing_tests.h \
 	src/tests/encoding_tests/encoding_tests.h \
+	src/tests/enrolling_tests/enrolling_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
 	src/tests/evenness_tests/evenness_tests.h \
 	src/tests/exception_tests/exception_tests.h \
@@ -3060,6 +3071,7 @@ HEADERS = \
 	src/tests/grading_tests/grading_tests.h \
 	src/tests/graph_tests/graph_tests.h \
 	src/tests/graphing_tests/graphing_tests.h \
+	src/tests/grids_tests/grids_tests.h \
 	src/tests/grips_tests/grips_tests.h \
 	src/tests/guards_tests/guards_tests.h \
 	src/tests/guessing_tests/guessing_tests.h \
@@ -3229,6 +3241,7 @@ HEADERS = \
 	src/tests/rigs_tests/rigs_tests.h \
 	src/tests/ropes_tests/ropes_tests.h \
 	src/tests/roving_tests/roving_tests.h \
+	src/tests/rows_tests/rows_tests.h \
 	src/tests/ruling_tests/ruling_tests.h \
 	src/tests/runner/runner.h \
 	src/tests/scene_tests/scene_tests.h \
@@ -3479,6 +3492,7 @@ HEADERS = \
 	src/workshop/revising/revising.h \
 	src/workshop/rigging/rigging.h \
 	src/workshop/roving/roving.h \
+	src/workshop/rows/rows.h \
 	src/workshop/ruling/ruling.h \
 	src/workshop/scripting/scripting.h \
 	src/workshop/selecting/selecting.h \
@@ -3566,6 +3580,7 @@ HEADERS = \
 	src/workshop/views/references/references.h \
 	src/workshop/views/rehearsal/rehearsal.h \
 	src/workshop/views/roving/roving.h \
+	src/workshop/views/rows/rows.h \
 	src/workshop/views/scene/scene.h \
 	src/workshop/views/settings/settings.h \
 	src/workshop/views/sharing/sharing.h \
@@ -3623,6 +3638,7 @@ HEADERS = \
 	src/world/reels/reels.h \
 	src/world/replays/replays.h \
 	src/world/resources/resources.h \
+	src/world/rosters/rosters.h \
 	src/world/scenes/scenes.h \
 	src/world/schedule/schedule.h \
 	src/world/snapshots/snapshots.h \

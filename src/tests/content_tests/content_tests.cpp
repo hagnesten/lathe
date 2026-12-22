@@ -261,7 +261,7 @@ void tests::content_double_click_names_the_file ( check& report ) {
 		{ "gltf", "entity_create_model path=" }, { "glb", "entity_create_model path=" }, { "obj", "entity_create_model path=" }, { "fbx", "entity_create_model path=" }, { "outfit", "entity_create_model path=" },
 		{ "dae", "entity_create_model path=" }, { "3ds", "entity_create_model path=" }, { "dxf", "entity_create_model path=" }, { "stl", "entity_create_model path=" }, { "ply", "entity_create_model path=" },
 		{ "usd", "entity_create_model path=" }, { "usda", "entity_create_model path=" }, { "usdc", "entity_create_model path=" }, { "usdz", "entity_create_model path=" }, { "abc", "entity_create_model path=" },
-		{ "gif", "entity_create_sheet path=" }, { "json", "entity_create_sheet path=" }, { "ase", "entity_create_sheet path=" }, { "aseprite", "entity_create_sheet path=" }, { "psd", "entity_create_layers path=" }, { "psb", "entity_create_layers path=" },
+		{ "gif", "entity_create_sheet path=" }, { "json", "entity_create_sheet path=" }, { "csv", "table_open path=" }, { "tsv", "table_open path=" }, { "ase", "entity_create_sheet path=" }, { "aseprite", "entity_create_sheet path=" }, { "psd", "entity_create_layers path=" }, { "psb", "entity_create_layers path=" },
 		{ "tmx", "entity_create_map path=" }, { "tmj", "entity_create_map path=" }, { "ldtk", "entity_create_map path=" },
 		{ "wav", "sound_show path=" }, { "ogg", "sound_show path=" }, { "oga", "sound_show path=" }, { "flac", "sound_show path=" }, { "mp3", "sound_show path=" }, { "aif", "sound_show path=" }, { "aiff", "sound_show path=" }, { "aifc", "sound_show path=" },
 		{ "tone", "tone_show path=" }, { "sounds", "sound_try path=" }, { "mid", "sound_try path=" }, { "midi", "sound_try path=" }, { "mod", "sound_try path=" }, { "s3m", "sound_try path=" }, { "xm", "sound_try path=" }, { "it", "sound_try path=" },
@@ -293,7 +293,7 @@ void tests::content_double_click_names_the_file ( check& report ) {
 	for ( const content::kind_ending& one : content::kinds_endings )
 		opening += !workshop::views_content_open_line ( stock::writer ( ).add ( "one." ).add ( one.ending ).take ( ) ).empty ( );
 
-	report.same ( opening, 40, "no other picture, model, outfit, sound, font, map, motion or material file opens with one" );
+	report.same ( opening, 42, "no other picture, model, outfit, sound, font, map, motion or material file opens with one" );
 
 	for ( const char* ending : closed )
 		report.expect ( workshop::views_content_open_line ( stock::writer ( ).add ( "one." ).add ( ending ).take ( ) ).empty ( ), stock::writer ( ).add ( "a ." ).add ( ending ).add ( " file is only picked" ).take ( ).get ( ) );

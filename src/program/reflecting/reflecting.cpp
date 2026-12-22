@@ -44,7 +44,7 @@ int32_t program::reflecting_run ( const stock::list < stock::text >& arguments )
 
 	if ( fine ) {
 
-		const char* roles [ 5 ] = { "component", "tag", "resource", "event", "value" };
+		const char* roles [ 6 ] = { "component", "tag", "resource", "event", "value", "row" };
 		const char* phases [ 6 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw" };
 		int32_t types = 0;
 
@@ -58,7 +58,7 @@ int32_t program::reflecting_run ( const stock::list < stock::text >& arguments )
 			if ( one.builtin )
 				continue;
 
-			out.add ( "  " ).add ( roles [ static_cast < int32_t > ( one.role ) % 5 ] ).letter ( ' ' ).add ( one.register_name );
+			out.add ( "  " ).add ( roles [ static_cast < int32_t > ( one.role ) % 6 ] ).letter ( ' ' ).add ( one.register_name );
 
 			if ( !one.fields.empty ( ) )
 				out.add ( "  " ).number ( one.fields.count ( ) ).add ( one.fields.count ( ) == 1 ? " field" : " fields" );

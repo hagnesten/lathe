@@ -271,7 +271,7 @@ bool world::binary_read_types ( binary_reader& reader, const world& into, stock:
 
 		uint32_t fields = binary_take_u32 ( reader );
 
-		if ( fields > 4096 || made.size < 0 || made.size > TYPES_SIZE_MOST || role > 4 || clock > 1 )
+		if ( fields > 4096 || made.size < 0 || made.size > TYPES_SIZE_MOST || role > static_cast < uint8_t > ( type_role::ROW ) || clock > 1 )
 			reader.fine = false;
 
 		for ( uint32_t f = 0; f < fields && reader.fine; f++ ) {
@@ -290,7 +290,7 @@ bool world::binary_read_types ( binary_reader& reader, const world& into, stock:
 			int32_t nested_size = nested && field.record >= 0 && field.record < static_cast < int32_t > ( t ) ? types [ field.record ].size : 0;
 			int64_t bytes = static_cast < int64_t > ( nested ? nested_size : field_size ( field.kind ) ) * field.count;
 
-			if ( kind > static_cast < uint8_t > ( field_kind::RECORD ) || field.count < 1 || field.offset < 0 || field.offset + bytes > made.size || ( nested && nested_size == 0 ) )
+			if ( kind > static_cast < uint8_t > ( field_kind::LABEL ) || field.count < 1 || field.offset < 0 || field.offset + bytes > made.size || ( nested && nested_size == 0 ) )
 				reader.fine = false;
 
 			made.fields.push ( field );

@@ -36,6 +36,10 @@ namespace program {
 
 	int32_t tailing_frame ( tailing_state& state, ship::player_state& played, graphics::canvas& paint, stock::text& said );
 
+	void tailing_say ( const stock::text& words );
+
+	bool tailing_rows ( const stock::text& folder, const stock::text& relative, ship::player_state& played );
+
 	bool tailing_one ( const stock::text& folder, const stock::text& relative, ship::player_state& played, graphics::canvas& paint );
 
 	void tailing_stop ( tailing_state& state );

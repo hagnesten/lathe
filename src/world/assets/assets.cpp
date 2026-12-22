@@ -1,4 +1,5 @@
 #include "world/assets/assets.h"
+#include "world/rosters/rosters.h"
 #include "stock/codecs/hex/hex.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/memory/bytes/bytes.h"
@@ -99,6 +100,7 @@ void world::assets_share ( const world& from, world& into ) {
 
 	into.asset_ids = from.asset_ids;
 	into.asset_paths = from.asset_paths;
+	rosters_share ( from, into );
 
 }
 

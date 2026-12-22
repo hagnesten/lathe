@@ -173,9 +173,13 @@ namespace program {
 
 	bool editing_build ( void* given, bool fresh, stock::text& why );
 
+	bool editing_tables ( doing_state& state, workshop::shell& made, const stock::text& path );
+
+	void editing_tables_say ( const doing_state& state, workshop::shell& made );
+
 	void editing_swap ( doing_state& state, workshop::shell& made, code::live_watch& watch );
 
-	void editing_assets ( workshop::shell& made, graphics::canvas& paint, os::folder_watch& watch, stock::text& root );
+	void editing_assets ( doing_state& state, workshop::shell& made, graphics::canvas& paint, os::folder_watch& watch, stock::text& root );
 
 	bool editing_clipboard_read ( void* given, stock::text& out );
 

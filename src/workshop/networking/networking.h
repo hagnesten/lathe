@@ -95,6 +95,8 @@ namespace workshop {
 
 	bool networking_again ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, stock::text& why );
 
+	void networking_share ( network_play& of, const world::world& authored );
+
 	void networking_end ( network_play& of );
 
 	void networking_keep_logs ( network_play& of );

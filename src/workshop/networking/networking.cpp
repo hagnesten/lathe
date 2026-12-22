@@ -3,6 +3,7 @@
 #include "workshop/project/project.h"
 #include "play/recording/recording.h"
 #include "stock/math/scalar/scalar.h"
+#include "world/assets/assets.h"
 #include "world/binary/binary.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/writer/writer.h"
@@ -310,6 +311,17 @@ void workshop::networking_keep_logs ( network_play& of ) {
 
 	for ( int32_t i = 0; i < of.guests.count ( ); i++ )
 		of.told.push ( { stock::writer ( ).add ( "Player " ).number ( i + 1 ).take ( ), of.guests [ i ]->play->telling.lines } );
+
+}
+
+void workshop::networking_share ( network_play& of, const world::world& authored ) {
+
+	if ( of.served && of.served->play.in )
+		world::assets_share ( authored, *of.served->play.in );
+
+	for ( match::joined* guest : of.guests )
+		if ( guest->play && guest->play->in )
+			world::assets_share ( authored, *guest->play->in );
 
 }
 

@@ -51,6 +51,8 @@ namespace world {
 
 	struct smoothing;
 
+	struct roster;
+
 	struct world;
 
 	typedef bool ( *entity_shown ) ( const void* given, const world& in, entity one );
@@ -76,6 +78,8 @@ namespace world {
 		const void* shown_given = nullptr;
 		stock::table < stock::text, stock::text > asset_ids;
 		stock::table < uint64_t, stock::text > asset_paths;
+		stock::list < roster* > rosters;
+		stock::list < int32_t > roster_places;
 
 		world ( ) = default;
 

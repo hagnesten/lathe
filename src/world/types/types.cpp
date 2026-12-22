@@ -32,6 +32,7 @@ int32_t world::field_size ( field_kind kind ) {
 		case field_kind::TEXT:
 		case field_kind::BUFFER:
 		case field_kind::ASSET:
+		case field_kind::LABEL:
 			return 8;
 
 		case field_kind::RECORD:
@@ -70,19 +71,19 @@ int32_t world::field_bytes ( const type_registry& registry, const field_record& 
 
 const char* world::field_kind_name ( field_kind kind ) {
 
-	const char* names [ 17 ] = { "boolean", "int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64", "float32", "float64", "entity", "text", "buffer", "asset", "enum", "record" };
+	const char* names [ 18 ] = { "boolean", "int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64", "float32", "float64", "entity", "text", "buffer", "asset", "enum", "record", "label" };
 	int32_t at = static_cast < int32_t > ( kind );
 
-	return at >= 0 && at < 17 ? names [ at ] : "unknown";
+	return at >= 0 && at < 18 ? names [ at ] : "unknown";
 
 }
 
 const char* world::type_role_name ( type_role role ) {
 
-	const char* names [ 5 ] = { "component", "tag", "resource", "event", "value" };
+	const char* names [ 6 ] = { "component", "tag", "resource", "event", "value", "row" };
 	int32_t at = static_cast < int32_t > ( role );
 
-	return at >= 0 && at < 5 ? names [ at ] : "unknown";
+	return at >= 0 && at < 6 ? names [ at ] : "unknown";
 
 }
 
@@ -391,7 +392,7 @@ int32_t world::field_names_asset ( const char* name ) {
 
 	stock::text named ( name ? name : "" );
 	const char* words [ 9 ] = { "picture", "model", "sound", "font", "map", "color_table", "material", "profile", "take" };
-	const int32_t kinds [ 9 ] = { TYPES_ASSET_PICTURE, TYPES_ASSET_MODEL, TYPES_ASSET_SOUND, TYPES_ASSET_FONT, TYPES_ASSET_MAP, TYPES_ASSET_TABLE, TYPES_ASSET_MATERIAL, TYPES_ASSET_PROFILE, TYPES_ASSET_TAKE };
+	const int32_t kinds [ 9 ] = { TYPES_ASSET_PICTURE, TYPES_ASSET_MODEL, TYPES_ASSET_SOUND, TYPES_ASSET_FONT, TYPES_ASSET_MAP, TYPES_ASSET_GRADE, TYPES_ASSET_MATERIAL, TYPES_ASSET_PROFILE, TYPES_ASSET_TAKE };
 
 	for ( int32_t i = 0; i < 9; i++ ) {
 

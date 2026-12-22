@@ -472,7 +472,23 @@ An entity is put in a layer by adding the tag in the inspector, like any compone
 
 ![The Table view below the scene: the selected entities a row each, their positions in columns ready to edit](../media/table.png)
 
-The Table view (`src/workshop/views/table`, `view_show view=table`) lays a component out as a table: a row for each entity and a column for each field. With several entities selected the rows are those; with one or none, every entity in the scene that has the component. Component picks which, from those the rows share. Each cell is the field as written in scene files, typed over and set with Enter as one `field_set` step for that entity alone, or a box to check for true and false. A click on a row's name selects that entity when several are not selected already. Columns share the view's width, between 96 and 220 pixels each. The picture is `lathe --editor --act "selection_set ids=\"@4462975888563757426 @14924114975931816810 @6267000023555066739\"" --act "view_show view=table" --shot docs/media/table.png --size 1920x1080 --reference`.
+The Table view (`src/workshop/views/table`, `view_show view=table`) lays a component out as a table: a row for each entity and a column for each field. With several entities selected the rows are those; with one or none, every entity in the scene that has the component. Show picks which, from those the rows share, or a data table ([below](#data-tables)). Each cell is the field as written in scene files, typed over and set with Enter as one `field_set` step for that entity alone, or a box to check for true and false. A click on a row's name selects that entity when several are not selected already. Columns share the view's width, between 96 and 220 pixels each. The picture is `lathe --editor --act "selection_set ids=\"@4462975888563757426 @14924114975931816810 @6267000023555066739\"" --act "view_show view=table" --shot docs/media/table.png --size 1920x1080 --reference`.
+
+### Data tables
+
+![The Table view with weapons.csv open: a row each for its weapons, their title, damage and kind ready to type over](../media/data-table.png)
+
+A double click on a `.csv` or `.tsv` file in the Content view, or the name of any table under Show, opens it in the Table view (`src/workshop/views/rows`). Show lists every table the game's code reads ([scripting.md](scripting.md#data-tables)). Each cell is typed over and set with Enter, true and false are boxes to check, the plus adds a row, the minus takes one away and the field after the last column adds a column. A column the code has no field for is orange, and its tip says so. Search keeps the rows that hold what is typed. Every change is written to the file at once and can be undone, a running game takes it on the next frame, and a change made to the file in another program shows here. A `.json` or `.xml` file with comments in it is only shown, since writing it would lose them.
+
+| Action | Does |
+| --- | --- |
+| `table_create path=data/weapons.csv [columns=name,damage]` | Makes a table with one row |
+| `table_open path=data/weapons.csv` | Shows it in the Table view |
+| `table_read path=data/weapons.csv` | Its rows, one per line with tabs between the values |
+| `table_set path=data/weapons.csv key=sword column=damage [value=12]` | Changes one value; nothing leaves the field at what the code gives it. A new value in the first column renames the row |
+| `table_row_add path=data/weapons.csv key=axe [after=sword] [like=sword]` | Adds a row, after another one and as a copy of one |
+| `table_row_remove path=data/weapons.csv key=axe` | Takes a row away |
+| `table_column_add path=data/weapons.csv column=offset.y`, `table_column_remove` | Adds an empty column, or takes one away with its values |
 
 ### Presets
 

@@ -13,16 +13,17 @@
 #define TYPES_ASSET_FONT 4
 #define TYPES_ASSET_MAP 5
 #define TYPES_ASSET_TABLE 6
-#define TYPES_ASSET_MACHINE 7
-#define TYPES_ASSET_RAGDOLL 8
-#define TYPES_ASSET_RIG 9
-#define TYPES_ASSET_ROVE 10
-#define TYPES_ASSET_STANCES 11
-#define TYPES_ASSET_MATERIAL 12
-#define TYPES_ASSET_PROFILE 13
-#define TYPES_ASSET_TAKE 14
-#define TYPES_ASSET_KINDS 15
-#define TYPES_ASSET_SHADE 15
+#define TYPES_ASSET_GRADE 7
+#define TYPES_ASSET_MACHINE 8
+#define TYPES_ASSET_RAGDOLL 9
+#define TYPES_ASSET_RIG 10
+#define TYPES_ASSET_ROVE 11
+#define TYPES_ASSET_STANCES 12
+#define TYPES_ASSET_MATERIAL 13
+#define TYPES_ASSET_PROFILE 14
+#define TYPES_ASSET_TAKE 15
+#define TYPES_ASSET_KINDS 16
+#define TYPES_ASSET_SHADE 16
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
 #define TYPES_LIGHT_SUN 0u
@@ -123,7 +124,8 @@ namespace world {
 		BUFFER,
 		ASSET,
 		ENUM,
-		RECORD
+		RECORD,
+		LABEL
 
 	};
 
@@ -133,7 +135,8 @@ namespace world {
 		TAG,
 		RESOURCE,
 		EVENT,
-		VALUE
+		VALUE,
+		ROW
 
 	};
 
@@ -168,6 +171,7 @@ namespace world {
 		float step = 0.0f;
 		double least = 0.0;
 		double most = 0.0;
+		stock::text words;
 		const char* tip = "";
 		uint32_t shown_for = 0;
 
@@ -198,6 +202,7 @@ namespace world {
 		bool unreliable = false;
 		bool guessed = false;
 		stock::text needs;
+		stock::text roster;
 
 	};
 

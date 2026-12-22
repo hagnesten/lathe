@@ -11,6 +11,7 @@
 #include "play/watching/watching.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "world/assets/assets.h"
 #include "world/snapshots/snapshots.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -290,6 +291,9 @@ bool workshop::playing_watch ( action_context& at, const action_values& given, a
 
 	if ( !play::watching_open ( *at.play, stock::move ( tape ), *at.modules, out.message ) )
 		return false;
+
+	if ( at.doc && at.doc->in )
+		world::assets_share ( *at.doc->in, *at.play->in );
 
 	at.playing = true;
 	out.message = stock::text ( stock::writer ( ).add ( "watching ticks " ).number ( at.play->past.first ).add ( " to " ).number ( at.play->past.last ).add ( " as " ).add ( play::watching_sides ( *at.play ) ).get ( ) );

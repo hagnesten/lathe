@@ -15,6 +15,8 @@ namespace workshop {
 
 	void views_table ( shell& made );
 
+	int32_t views_table_choice ( shell& made, const world::world* in, const stock::list < int32_t >& types );
+
 	void views_table_rows ( const shell& made, const world::world& in, int32_t type, stock::list < uint64_t >& out );
 
 	void views_table_types ( const shell& made, const world::world& in, stock::list < int32_t >& out );

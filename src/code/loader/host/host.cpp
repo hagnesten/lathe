@@ -1,5 +1,6 @@
 #include "code/loader/host/host.h"
 #include "world/assets/assets.h"
+#include "world/rosters/rosters.h"
 #include "world/commands/commands.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
@@ -74,6 +75,9 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.block_add = module_block_add;
 	host.calls.osc_ask = module_osc_ask;
 	host.calls.asset_ask = module_asset_ask;
+	host.calls.rows_look = module_rows_look;
+	host.calls.rows_find = module_rows_find;
+	host.calls.rows_key = module_rows_key;
 
 }
 
@@ -153,6 +157,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 	record.unreliable = info->unreliable;
 	record.guessed = info->guessed;
 	record.needs = stock::text ( info->needs ? info->needs : "" );
+	record.roster = stock::text ( info->rows ? info->rows : "" );
 
 	if ( record.role == world::type_role::TAG )
 		record.size = 0;
@@ -165,6 +170,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 		made.was = stock::text ( field.was ? field.was : "" );
 		made.replicate = field.replicate;
 		made.step = field.step;
+		module_choices ( field.choices, made.names );
 		made.color = made.kind == world::field_kind::RECORD && made.record == host->in->types.vector4 && world::field_names_color ( field.name );
 		made.asset = made.kind == world::field_kind::TEXT || made.kind == world::field_kind::ASSET ? world::field_names_asset ( field.name ) : TYPES_ASSET_NONE;
 		record.fields.push ( stock::move ( made ) );
@@ -173,6 +179,8 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 
 	if ( info->defaults && record.size > 0 )
 		record.defaults.add ( static_cast < const uint8_t* > ( info->defaults ), record.size );
+
+	module_labels ( record );
 
 	int32_t known = world::types_find ( host->in->types, info->name );
 
@@ -190,6 +198,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 			kept.unreliable = record.unreliable;
 			kept.guessed = record.guessed;
 			kept.needs = record.needs;
+			kept.roster = record.roster;
 
 			return known;
 
@@ -212,7 +221,40 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 
 	}
 
+	world::rosters_link ( *host->in, id );
+
 	return id;
+
+}
+
+void code::module_choices ( const char* words, stock::list < stock::text >& out ) {
+
+	for ( int32_t from = 0, at = 0; words && words [ from ]; at++ ) {
+
+		if ( words [ at ] && words [ at ] != ' ' )
+			continue;
+
+		out.push ( stock::text ( words + from, at - from ) );
+		from = words [ at ] ? at + 1 : at;
+
+	}
+
+}
+
+void code::module_labels ( world::type_record& record ) {
+
+	for ( world::field_record& field : record.fields ) {
+
+		const char* words = nullptr;
+
+		if ( field.kind != world::field_kind::LABEL || field.count != 1 || field.offset < 0 || field.offset + 8 > record.defaults.count ( ) )
+			continue;
+
+		stock::bytes_copy ( &words, record.defaults.data ( ) + field.offset, 8 );
+		stock::bytes_zero ( record.defaults.data ( ) + field.offset, 8 );
+		field.words = stock::text ( words ? words : "" );
+
+	}
 
 }
 
@@ -755,6 +797,35 @@ uint64_t code::module_asset_find ( lathe::context* at, const char* path ) {
 	module_bridge* bridge = module_bridge_of ( at );
 
 	return path && bridge && bridge->system && bridge->system->in ? world::assets_find ( *bridge->system->in, stock::text ( path ) ) : 0;
+
+}
+
+const void* code::module_rows_look ( lathe::context* at, int32_t type, int32_t* count ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	const world::roster* found = bridge && bridge->system && bridge->system->in ? world::rosters_at ( *bridge->system->in, type ) : nullptr;
+
+	*count = found ? found->count : 0;
+
+	return found ? found->first : nullptr;
+
+}
+
+int32_t code::module_rows_find ( lathe::context* at, int32_t type, const char* key ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	const world::roster* found = bridge && bridge->system && bridge->system->in ? world::rosters_at ( *bridge->system->in, type ) : nullptr;
+
+	return found ? world::rosters_find ( *found, key ) : -1;
+
+}
+
+const char* code::module_rows_key ( lathe::context* at, int32_t type, int32_t index ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	const world::roster* found = bridge && bridge->system && bridge->system->in ? world::rosters_at ( *bridge->system->in, type ) : nullptr;
+
+	return found && index >= 0 && index < found->keys.count ( ) ? found->keys [ index ].get ( ) : "";
 
 }
 

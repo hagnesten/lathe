@@ -30,7 +30,9 @@
 #include "os/devices/pads/pad_hub/pad_hub.h"
 #include "input/devices/devices.h"
 #include "play/interface/interface.h"
+#include "play/enrolling/enrolling.h"
 #include "play/keeping/keeping.h"
+#include "world/assets/assets.h"
 #include "world/lines/lines.h"
 #include "play/forming/forming.h"
 #include "play/taking/taking.h"
@@ -887,6 +889,8 @@ void program::editing_recovery ( doing_state& state, workshop::shell& made ) {
 
 void program::editing_built ( doing_state& state, workshop::shell& made ) {
 
+	editing_tables_say ( state, made );
+
 	if ( state.module_folder.empty ( ) && state.built.items.empty ( ) && !state.built_fine )
 		return;
 
@@ -1106,7 +1110,7 @@ bool program::editing_build ( void* given, bool fresh, stock::text& why ) {
 
 }
 
-void program::editing_assets ( workshop::shell& made, graphics::canvas& paint, os::folder_watch& watch, stock::text& root ) {
+void program::editing_assets ( doing_state& state, workshop::shell& made, graphics::canvas& paint, os::folder_watch& watch, stock::text& root ) {
 
 	stock::text wanted = made.at && made.at->game ? workshop::browsing_root ( *made.at->game ) : stock::text ( );
 
@@ -1140,8 +1144,9 @@ void program::editing_assets ( workshop::shell& made, graphics::canvas& paint, o
 		content::holding_again ( one );
 
 		bool heard = play::hearing_reload ( made.play.playing ? made.play.hearing : made.trying.hearing, one );
+		bool rows = editing_tables ( state, made, workshop::querying_relative ( root, one ) );
 
-		if ( graphics::canvas_reload ( paint, one ) <= 0 && !heard )
+		if ( graphics::canvas_reload ( paint, one ) <= 0 && !heard && !rows )
 			continue;
 
 		if ( done == 0 )
@@ -1155,6 +1160,34 @@ void program::editing_assets ( workshop::shell& made, graphics::canvas& paint, o
 		workshop::shell_say ( made, stock::text ( stock::writer ( ).add ( "reloaded " ).add ( first ).get ( ) ).get ( ) );
 	else if ( done > 1 )
 		workshop::shell_say ( made, stock::text ( stock::writer ( ).add ( "reloaded " ).number ( done ).add ( " files" ).get ( ) ).get ( ) );
+
+}
+
+bool program::editing_tables ( doing_state& state, workshop::shell& made, const stock::text& path ) {
+
+	if ( !state.game || !play::enrolling_reads ( *state.game, path ) )
+		return false;
+
+	bool fine = doing_tables ( state, path );
+
+	editing_tables_say ( state, made );
+
+	if ( made.play.playing && made.play.in )
+		world::assets_share ( *state.game, *made.play.in );
+
+	workshop::networking_share ( made.network, *state.game );
+
+	return fine;
+
+}
+
+void program::editing_tables_say ( const doing_state& state, workshop::shell& made ) {
+
+	for ( const play::enroll_note& one : state.tables )
+		workshop::shell_say ( made, doing_table_said ( one ).get ( ) );
+
+	if ( !state.tables.empty ( ) )
+		made.status_wrong = state.tables.back ( ).failed;
 
 }
 
@@ -1203,6 +1236,12 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 
 	stock::text why;
 	bool playing = made.play.playing;
+
+	doing_tables ( state, stock::text ( ) );
+	editing_tables_say ( state, made );
+
+	if ( playing && made.play.in )
+		world::assets_share ( *state.game, *made.play.in );
 
 	workshop::shell_built ( made, report );
 	made.errors.picked = report.items.empty ( ) ? -1 : 0;
@@ -1834,7 +1873,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		made.code.building = watching && code::watch_building ( watch );
 
 		if ( frames <= 0 )
-			editing_assets ( made, paint, assets_watch, assets_root );
+			editing_assets ( state, made, paint, assets_watch, assets_root );
 
 		stock::text outside;
 

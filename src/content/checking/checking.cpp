@@ -1,4 +1,5 @@
 #include "content/checking/checking.h"
+#include "content/grids/grids.h"
 #include "fonts/file/face/face.h"
 #include "image/decoding/decoding.h"
 #include "jobs/loops/loops.h"
@@ -241,6 +242,7 @@ bool content::checking_opens ( const stock::text& path, asset_kind kind, const s
 	fonts::face face;
 	models::model model;
 	maps::map_document map;
+	grid table;
 
 	switch ( kind ) {
 
@@ -255,6 +257,9 @@ bool content::checking_opens ( const stock::text& path, asset_kind kind, const s
 
 		case asset_kind::MAP:
 			return maps::map_load ( path, map, why );
+
+		case asset_kind::TABLE:
+			return grids_read ( path, bytes.data ( ), bytes.count ( ), table, why );
 
 		case asset_kind::FONT:
 

@@ -1,4 +1,5 @@
 #include "world/world/world.h"
+#include "world/rosters/rosters.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -7,6 +8,7 @@ constinit stock::atomic < uint64_t > world::world_editions;
 world::world::~world ( ) {
 
 	world_release ( *this );
+	rosters_drop ( *this );
 
 }
 
@@ -46,6 +48,7 @@ void world::world_release ( world& of ) {
 	of.events.clear ( );
 	of.event_index.clear ( );
 	of.data = store ( );
+	of.roster_places.clear ( );
 
 }
 

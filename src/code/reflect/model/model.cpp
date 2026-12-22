@@ -1,18 +1,37 @@
 #include "code/reflect/model/model.h"
+#include "content/grids/grids.h"
 #include "world/layouts/listing/listing.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/numbers/parsing/parsing.h"
 
+stock::text code::model_choices ( const declaration& one ) {
+
+	stock::writer out;
+
+	for ( int32_t i = 0; i < one.values.count ( ); i++ ) {
+
+		if ( one.values [ i ].value != i || i >= MODEL_CHOICES_MOST )
+			return stock::text ( );
+
+		out.add ( i > 0 ? " " : "" ).add ( one.values [ i ].name );
+
+	}
+
+	return out.take ( );
+
+}
+
 bool code::model_build ( const char* module_name, const stock::list < model_source >& sources, model& out, problems& report ) {
 
 	int32_t errors = report.errors;
-	const char* struct_words [ 6 ] = { "component", "tag", "resource", "event", "value", "sound_block" };
+	const char* struct_words [ 7 ] = { "component", "tag", "resource", "event", "value", "sound_block", "row" };
 	const char* field_words [ 7 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was" };
 	const char* function_words [ 1 ] = { "system" };
 	const char* system_words [ 11 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before", "after", "parallel", "ahead", "always" };
 	stock::list < stock::text > enums;
 	stock::list < model_kind > enum_kinds;
+	stock::list < stock::text > enum_choices;
 
 	out = model ( );
 	out.module = stock::text ( module_name ? module_name : "module" );
@@ -68,6 +87,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 			enums.push ( stock::text ( full.get ( ), full.size ( ) ) );
 			enum_kinds.push ( kind );
+			enum_choices.push ( model_choices ( one ) );
 
 		}
 
@@ -116,18 +136,33 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					made.role = model_role::EVENT;
 				else if ( attribute.name == "value" )
 					made.role = model_role::VALUE;
+				else if ( attribute.name == "row" )
+					made.role = model_role::ROW;
 				else
 					known_role = false;
 
 				if ( !known_role ) {
 
-					unknown ( one, attribute, struct_words, 6 );
+					unknown ( one, attribute, struct_words, 7 );
 
 					continue;
 
 				}
 
 				role_given = true;
+
+				if ( made.role == model_role::ROW ) {
+
+					stock::text path = attribute.arguments.count ( ) == 1 ? attribute.arguments [ 0 ].name : stock::text ( );
+
+					if ( content::grids_format ( path ) == content::grid_format::NONE || path.find ( "\"" ) >= 0 || path.find ( "\\" ) >= 0 || path.find ( ".." ) >= 0 || path.find ( ":" ) >= 0 || path.starts ( "/" ) )
+						fail ( one.file, attribute.line, attribute.column, "lathe::row takes the table's path from the game's folder, a .csv, .tsv, .json or .xml file, as in lathe::row ( \"data/weapons.csv\" )", nullptr, nullptr );
+
+					made.rows = path;
+
+					continue;
+
+				}
 
 				for ( const declared_argument& argument : attribute.arguments ) {
 
@@ -269,6 +304,15 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 			if ( !field.step.empty ( ) && !kind.is_pointer && kind.name != "float" && kind.name != "double" && model_find_type ( out, kind.name, one.space ) == MODEL_NONE )
 				fail ( one.file, member.line, member.column, member.name.get ( ), " has a replication step, which only floating-point fields and records of them take", nullptr );
 
+			if ( kind.is_pointer && kind.is_const && kind.name == "char" && out.types [ index ].role == model_role::ROW && field.count == 1 ) {
+
+				field.kind = model_kind::LABEL;
+				out.types [ index ].fields.push ( stock::move ( field ) );
+
+				continue;
+
+			}
+
 			if ( kind.is_pointer || kind.is_reference ) {
 
 				fail ( one.file, member.line, member.column, member.name.get ( ), " is a pointer or reference; reflected types hold plain data, use lathe::entity or a handle", nullptr );
@@ -319,6 +363,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 				if ( found_enum >= 0 ) {
 
 					field.kind = enum_kinds [ found_enum ];
+					field.choices = enum_choices [ found_enum ];
 
 				} else {
 
@@ -350,6 +395,9 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 			out.types [ index ].fields.push ( stock::move ( field ) );
 
 		}
+
+		if ( out.types [ index ].role == model_role::ROW && model_holds_links ( out, index ) )
+			fail ( one.file, one.line, one.column, one.name.get ( ), " is filled from a table, so it cannot hold a lathe::entity, lathe::text or lathe::buffer; use const char* for words", nullptr );
 
 		if ( out.types [ index ].guessed && ( !model_has_whole ( out.types [ index ], "guess" ) || !model_has_whole ( out.types [ index ], "target" ) ) )
 			fail ( one.file, one.line, one.column, one.name.get ( ), " is guessed, so it needs int32_t guess and int32_t target", nullptr );
@@ -577,6 +625,14 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					}
 
+				} else if ( kind.name == "lathe::rows" && kind.arguments.count ( ) == 1 ) {
+
+					given.kind = parameter_kind::ROWS;
+					given.type = model_find_type ( out, source.unit->types [ kind.arguments [ 0 ] ].name, one.space );
+
+					if ( given.type == MODEL_NONE || out.types [ given.type ].role != model_role::ROW )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " reads rows of a type that is not marked lathe::row: ", source.unit->types [ kind.arguments [ 0 ] ].name.get ( ) );
+
 				} else if ( ( kind.name == "lathe::events" || kind.name == "lathe::emit" ) && kind.arguments.count ( ) == 1 ) {
 
 					given.kind = kind.name == "lathe::events" ? parameter_kind::EVENTS : parameter_kind::EMIT;
@@ -725,6 +781,16 @@ void code::model_read_block ( const declaration& one, const declared_unit& unit,
 	}
 
 	out.blocks.push ( stock::move ( made ) );
+
+}
+
+bool code::model_holds_links ( const model& in, int32_t type ) {
+
+	for ( const model_field& field : in.types [ type ].fields )
+		if ( field.kind == model_kind::ENTITY || field.kind == model_kind::TEXT || field.kind == model_kind::BUFFER || ( field.kind == model_kind::RECORD && field.record != MODEL_NONE && model_holds_links ( in, field.record ) ) )
+			return true;
+
+	return false;
 
 }
 

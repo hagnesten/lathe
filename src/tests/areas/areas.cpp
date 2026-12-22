@@ -82,6 +82,7 @@
 #include "tests/effects_tests/effects_tests.h"
 #include "tests/enclosing_tests/enclosing_tests.h"
 #include "tests/encoding_tests/encoding_tests.h"
+#include "tests/enrolling_tests/enrolling_tests.h"
 #include "tests/evdev_tests/evdev_tests.h"
 #include "tests/evenness_tests/evenness_tests.h"
 #include "tests/exception_tests/exception_tests.h"
@@ -126,6 +127,7 @@
 #include "tests/grading_tests/grading_tests.h"
 #include "tests/graph_tests/graph_tests.h"
 #include "tests/graphing_tests/graphing_tests.h"
+#include "tests/grids_tests/grids_tests.h"
 #include "tests/grips_tests/grips_tests.h"
 #include "tests/guards_tests/guards_tests.h"
 #include "tests/guessing_tests/guessing_tests.h"
@@ -287,6 +289,7 @@
 #include "tests/rigs_tests/rigs_tests.h"
 #include "tests/ropes_tests/ropes_tests.h"
 #include "tests/roving_tests/roving_tests.h"
+#include "tests/rows_tests/rows_tests.h"
 #include "tests/ruling_tests/ruling_tests.h"
 #include "tests/scene_tests/scene_tests.h"
 #include "tests/scenes_tests/scenes_tests.h"
@@ -509,6 +512,7 @@ void tests::areas_add ( suite& into ) {
 	effects_tests ( into );
 	enclosing_tests ( into );
 	encoding_tests ( into );
+	enrolling_tests ( into );
 	evdev_tests ( into );
 	evenness_tests ( into );
 	exception_tests ( into );
@@ -553,6 +557,7 @@ void tests::areas_add ( suite& into ) {
 	grading_tests ( into );
 	graph_tests ( into );
 	graphing_tests ( into );
+	grids_tests ( into );
 	grips_tests ( into );
 	guards_tests ( into );
 	guessing_tests ( into );
@@ -714,6 +719,7 @@ void tests::areas_add ( suite& into ) {
 	rigs_tests ( into );
 	ropes_tests ( into );
 	roving_tests ( into );
+	rows_tests ( into );
 	ruling_tests ( into );
 	scene_tests ( into );
 	scenes_tests ( into );

@@ -244,6 +244,16 @@ namespace code {
 
 	uint32_t module_asset_ask ( lathe::context* at, uint64_t key, lathe::asset_verb verb );
 
+	void module_choices ( const char* words, stock::list < stock::text >& out );
+
+	void module_labels ( world::type_record& record );
+
+	const void* module_rows_look ( lathe::context* at, int32_t type, int32_t* count );
+
+	int32_t module_rows_find ( lathe::context* at, int32_t type, const char* key );
+
+	const char* module_rows_key ( lathe::context* at, int32_t type, int32_t index );
+
 	void module_sound_ask ( lathe::context* at, const lathe::sound_request* request );
 
 	void module_online_ask ( lathe::context* at, const lathe::online_request* request );

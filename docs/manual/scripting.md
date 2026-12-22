@@ -93,6 +93,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `text`, `buffer < type >` | Handles into the world's store |
 | `asset` | A file of the game, held by its id: `valid ( )` and `==`. It is a plain value, so it can be copied, kept, sent and saved, and it still finds its file after the file is moved or renamed. A scene writes it as the file's path, and the inspector picks it from the game's files; a field named `picture`, `model`, `sound`, `font` or `map`, or ending in `_picture` and so on, offers only that kind |
 | `assets` | A parameter of any system: `find ( path )` gives the `asset` of a file, and one that is not valid when the game does not have it; `path ( asset )` gives the path back. A part of a picture (`"hero.png#grid=16x16"`) is found when a scene uses it. `load`, `drop`, `state`, `ready` and `left` load files before they are needed ([below](#loading-files-ahead)) |
+| `rows < type >` | A parameter of any system: the rows of a data table, read from a file of the game ([below](#data-tables)) |
 | `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes |
 | `commands` | Deferred changes: `create < types... > ( )`, `destroy`, `add`, `remove`, `set` |
 | `events < type >`, `emit < type >` | Reading last phase's events, and sending one |
@@ -138,6 +139,51 @@ Loading a `.scene` or a data file loads the pictures, models and sounds it names
 A picture or model that is still loading is not drawn, and a `sound_3d` starts when its file is ready, so the frame never waits for the disk. A sound played by name waits for its file, and so does the animation of a model, which has to give the same result on every run.
 
 How soon a file is ready depends on the disk. Use it for what is shown and heard, not for the rules of a game that has to run the same on every machine or in a replay. On a server without pictures or sound every known asset is `READY`.
+
+## Data tables
+
+Values a designer tunes, such as weapons, waves or prices, belong in a table rather than in code. A struct with the `row` attribute, in a header of the game's code, is one row of a file, and `lathe::rows` reads them:
+
+```cpp
+enum class element : uint8_t { NONE, FIRE, ICE };
+
+struct [[lathe::row ( "data/weapons.csv" )]] weapon {
+
+	const char* title = "";
+	float damage = 1.0f;
+	element kind = element::NONE;
+	lathe::vector3 offset;
+	lathe::asset picture;
+
+};
+
+[[lathe::system ( tick )]]
+void fire ( lathe::query < shooter& > shooters, lathe::rows < weapon > weapons ) {
+
+	const weapon* bow = weapons.find ( "long bow" );
+
+}
+```
+
+```
+name,title,damage,kind,offset.y,picture
+sword,The Blade,12.5,,,art/sword.png
+long bow,,7,fire,0.5,art/bow.png
+```
+
+`count ( )`, a range-based `for` and `find ( key )` reach the rows, and `key ( row )` gives a row's key. A pointer to a row is good for the tick or frame it was asked in.
+
+| File | Rows |
+| --- | --- |
+| `.csv`, `.tsv` | A line each; the first line names the columns, and the first column is the key |
+| `.json` | A list of objects, whose first value is the key, or an object that holds one object for each key. Comments and trailing commas are fine |
+| `.xml` | The elements inside the outermost one; attributes and elements with only text in them are values |
+
+A column fills the field with its name, or the one that had that name before (`lathe::was`). `offset.y` reaches a value inside another, `shots.0` a place in an array, and one column can fill all of them with spaces between the values. A color can be `#ff8000` or `#ff8000c0`, a choice goes by its name in the enum, and a file by its path from the game's folder. An empty value leaves what the code gives the field, and a column no field has is left out with a note. A value that does not fit, a key that is there twice or a file that is missing is an error that names the line, the column and the row.
+
+Rows are read when the project opens and cannot be changed by the game. Saving the file while the game runs gives it the new rows on the next frame; when the file has a mistake, the rows from before stay. The rows are not part of the world, so a recording or a networked game has to run with the same files. Shipping packs the table and every file it names.
+
+The Table view shows and changes a table ([editor.md](editor.md#data-tables)).
 
 ## Registering a module
 

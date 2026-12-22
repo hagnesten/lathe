@@ -8,6 +8,7 @@
 #include "world/schedule/schedule.h"
 #include "world/scenes/scenes.h"
 #include "code/live/session/session.h"
+#include "play/enrolling/enrolling.h"
 #include "play/lineup/lineup.h"
 #include "workshop/actions/actions.h"
 #include "content/cooking/serving/serving.h"
@@ -37,6 +38,7 @@ namespace program {
 		uint32_t scene = 0;
 		workshop::project opened;
 		content::serving_hold served;
+		stock::list < play::enroll_note > tables;
 		stock::text module_folder;
 		stock::text launch;
 		code::problems built;
@@ -48,6 +50,10 @@ namespace program {
 	bool doing_open ( doing_state& state, const char* file, const char* module, const char* actor, stock::writer& out, const char* build_name = nullptr );
 
 	bool doing_project ( doing_state& state, const stock::list < stock::text >& arguments, const char* scene, const char* actor, stock::writer& out );
+
+	bool doing_tables ( doing_state& state, const stock::text& only );
+
+	stock::text doing_table_said ( const play::enroll_note& one );
 
 	void doing_controls ( const doing_state& state, play::play_state& play );
 

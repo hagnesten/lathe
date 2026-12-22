@@ -66,6 +66,8 @@ namespace content {
 
 	bool links_ending ( const stock::text& ending );
 
+	bool links_written ( const link_file& from, const stock::text& words );
+
 	stock::text links_key ( const stock::text& path );
 
 	void links_read ( link_file& one );

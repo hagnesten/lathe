@@ -267,6 +267,9 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 	if ( kind == listing_kind::REPLAY )
 		return action_line ( "play_watch" ).text ( "path", path ).take ( );
 
+	if ( kind == listing_kind::TABLE )
+		return action_line ( "table_open" ).text ( "path", path ).take ( );
+
 	if ( kind == listing_kind::MODEL )
 		return action_line ( "entity_create_model" ).text ( "path", path ).take ( );
 
@@ -638,7 +641,7 @@ bool workshop::views_content_mark ( const stock::text& path, listing_kind kind, 
 
 		tint = solid;
 
-	} else if ( kind == listing_kind::MAP ) {
+	} else if ( kind == listing_kind::MAP || kind == listing_kind::TABLE ) {
 
 		tint = level;
 
@@ -712,7 +715,7 @@ void workshop::views_content_tint ( gui::context& ui, int32_t at, const stock::t
 
 gui::glyph workshop::views_content_glyph ( listing_kind kind ) {
 
-	gui::glyph shapes [ LISTING_KINDS ] = { gui::glyph::FOLDER, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::CODE, gui::glyph::PICTURE, gui::glyph::SOUND, gui::glyph::LIST, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::FILE, gui::glyph::BOX, gui::glyph::PLANE, gui::glyph::SPHERE };
+	gui::glyph shapes [ LISTING_KINDS ] = { gui::glyph::FOLDER, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::CODE, gui::glyph::PICTURE, gui::glyph::SOUND, gui::glyph::LIST, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::FILE, gui::glyph::BOX, gui::glyph::PLANE, gui::glyph::SPHERE, gui::glyph::LIST };
 	int32_t at = static_cast < int32_t > ( kind );
 
 	return at >= 0 && at < LISTING_KINDS ? shapes [ at ] : gui::glyph::FILE;

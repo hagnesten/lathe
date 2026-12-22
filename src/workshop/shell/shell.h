@@ -55,6 +55,7 @@
 #include "workshop/bending/bending.h"
 #include "workshop/labeling/labeling.h"
 #include "content/intake/intake.h"
+#include "workshop/rows/rows.h"
 #include "workshop/tuning/tuning.h"
 #include "os/files/watching/watching.h"
 #include "os/window/monitor_hdr/monitor_hdr.h"
@@ -434,6 +435,7 @@ namespace workshop {
 		changes_state changes;
 		stock::text state_typed;
 		stock::text table_type;
+		rows_sheet table_file;
 		ship_report shipped;
 		weighed_state weighed;
 		stock::text ship_folder;

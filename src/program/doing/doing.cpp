@@ -160,14 +160,31 @@ bool program::doing_project ( doing_state& state, const stock::list < stock::tex
 	if ( !doing_open ( state, scene, module, actor, out, path ? state.opened.name.get ( ) : nullptr ) )
 		return false;
 
-	if ( path ) {
+	if ( !path )
+		return true;
 
-		state.at.game = &state.opened;
-		animation::shelf_root ( workshop::browsing_root ( state.opened ) );
+	state.at.game = &state.opened;
+	animation::shelf_root ( workshop::browsing_root ( state.opened ) );
+	doing_tables ( state, stock::text ( ) );
 
-	}
+	for ( const play::enroll_note& one : state.tables )
+		out.add ( doing_table_said ( one ) ).letter ( '\n' );
 
 	return true;
+
+}
+
+bool program::doing_tables ( doing_state& state, const stock::text& only ) {
+
+	state.tables.clear ( );
+
+	return !state.game || state.opened.file.empty ( ) || play::enrolling_load ( *state.game, workshop::browsing_root ( state.opened ), only, state.tables );
+
+}
+
+stock::text program::doing_table_said ( const play::enroll_note& one ) {
+
+	return stock::writer ( ).add ( one.path ).add ( one.failed ? ", " : ": " ).add ( one.words ).add ( one.failed ? "; the rows from before stay" : "" ).take ( );
 
 }
 

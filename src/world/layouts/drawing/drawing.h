@@ -152,7 +152,7 @@ namespace world {
 		ROWS_FIELD ( lathe::grading_3d, bright, .color = true, .tip = "A tone over the bright parts; middle gray changes nothing, alpha is its strength" ),
 		ROWS_FIELD ( lathe::grading_3d, balance, .least = -1.0, .most = 1.0, .tip = "Above 0 more of the picture counts as bright, below 0 less" ),
 		ROWS_FIELD ( lathe::grading_3d, table_share, .least = 0.0, .most = 1.0, .tip = "How much of the table's look is used" ),
-		ROWS_FIELD ( lathe::grading_3d, table, .asset = TYPES_ASSET_TABLE, .tip = "A color table, an Adobe .cube file" )
+		ROWS_FIELD ( lathe::grading_3d, table, .asset = TYPES_ASSET_GRADE, .tip = "A color table, an Adobe .cube file" )
 
 	};
 

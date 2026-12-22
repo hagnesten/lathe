@@ -261,6 +261,7 @@ void world::scene_write_value ( const world& in, field_kind kind, const uint8_t*
 
 		}
 
+		case field_kind::LABEL:
 		case field_kind::RECORD: break;
 		default: stock::lines_integer ( out, scene_whole ( kind, one ) ); break;
 

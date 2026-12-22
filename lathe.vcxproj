@@ -274,6 +274,7 @@
     <ClCompile Include="src\content\depot\keeper\keeper.cpp" />
     <ClCompile Include="src\content\depot\speaking\speaking.cpp" />
     <ClCompile Include="src\content\following\following.cpp" />
+    <ClCompile Include="src\content\grids\grids.cpp" />
     <ClCompile Include="src\content\guests\bringing\bringing.cpp" />
     <ClCompile Include="src\content\guests\casting\casting.cpp" />
     <ClCompile Include="src\content\guests\census\census.cpp" />
@@ -796,6 +797,7 @@
     <ClCompile Include="src\play\driving\driving.cpp" />
     <ClCompile Include="src\play\enclosing\enclosing.cpp" />
     <ClCompile Include="src\play\enclosure_lines\enclosure_lines.cpp" />
+    <ClCompile Include="src\play\enrolling\enrolling.cpp" />
     <ClCompile Include="src\play\filming\filming.cpp" />
     <ClCompile Include="src\play\finishing\finishing.cpp" />
     <ClCompile Include="src\play\flattening\flats\flats.cpp" />
@@ -1173,6 +1175,7 @@
     <ClCompile Include="src\tests\effects_tests\effects_tests.cpp" />
     <ClCompile Include="src\tests\enclosing_tests\enclosing_tests.cpp" />
     <ClCompile Include="src\tests\encoding_tests\encoding_tests.cpp" />
+    <ClCompile Include="src\tests\enrolling_tests\enrolling_tests.cpp" />
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp" />
     <ClCompile Include="src\tests\evenness_tests\evenness_tests.cpp" />
     <ClCompile Include="src\tests\exception_tests\exception_tests.cpp" />
@@ -1221,6 +1224,7 @@
     <ClCompile Include="src\tests\grading_tests\grading_tests.cpp" />
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\graphing_tests\graphing_tests.cpp" />
+    <ClCompile Include="src\tests\grids_tests\grids_tests.cpp" />
     <ClCompile Include="src\tests\grips_tests\grips_tests.cpp" />
     <ClCompile Include="src\tests\guards_tests\guards_tests.cpp" />
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp" />
@@ -1389,6 +1393,7 @@
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp" />
     <ClCompile Include="src\tests\ropes_tests\ropes_tests.cpp" />
     <ClCompile Include="src\tests\roving_tests\roving_tests.cpp" />
+    <ClCompile Include="src\tests\rows_tests\rows_tests.cpp" />
     <ClCompile Include="src\tests\ruling_tests\ruling_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
@@ -1637,6 +1642,7 @@
     <ClCompile Include="src\workshop\revising\revising.cpp" />
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
     <ClCompile Include="src\workshop\roving\roving.cpp" />
+    <ClCompile Include="src\workshop\rows\rows.cpp" />
     <ClCompile Include="src\workshop\ruling\ruling.cpp" />
     <ClCompile Include="src\workshop\scripting\scripting.cpp" />
     <ClCompile Include="src\workshop\selecting\selecting.cpp" />
@@ -1724,6 +1730,7 @@
     <ClCompile Include="src\workshop\views\references\references.cpp" />
     <ClCompile Include="src\workshop\views\rehearsal\rehearsal.cpp" />
     <ClCompile Include="src\workshop\views\roving\roving.cpp" />
+    <ClCompile Include="src\workshop\views\rows\rows.cpp" />
     <ClCompile Include="src\workshop\views\scene\scene.cpp" />
     <ClCompile Include="src\workshop\views\settings\settings.cpp" />
     <ClCompile Include="src\workshop\views\sharing\sharing.cpp" />
@@ -1766,6 +1773,7 @@
     <ClCompile Include="src\world\reels\reels.cpp" />
     <ClCompile Include="src\world\replays\replays.cpp" />
     <ClCompile Include="src\world\resources\resources.cpp" />
+    <ClCompile Include="src\world\rosters\rosters.cpp" />
     <ClCompile Include="src\world\scenes\scenes.cpp" />
     <ClCompile Include="src\world\schedule\schedule.cpp" />
     <ClCompile Include="src\world\snapshots\snapshots.cpp" />
@@ -2027,6 +2035,7 @@
     <ClInclude Include="src\content\depot\keeper\keeper.h" />
     <ClInclude Include="src\content\depot\speaking\speaking.h" />
     <ClInclude Include="src\content\following\following.h" />
+    <ClInclude Include="src\content\grids\grids.h" />
     <ClInclude Include="src\content\guests\bringing\bringing.h" />
     <ClInclude Include="src\content\guests\casting\casting.h" />
     <ClInclude Include="src\content\guests\census\census.h" />
@@ -2575,6 +2584,7 @@
     <ClInclude Include="src\play\driving\driving.h" />
     <ClInclude Include="src\play\enclosing\enclosing.h" />
     <ClInclude Include="src\play\enclosure_lines\enclosure_lines.h" />
+    <ClInclude Include="src\play\enrolling\enrolling.h" />
     <ClInclude Include="src\play\filming\filming.h" />
     <ClInclude Include="src\play\finishing\finishing.h" />
     <ClInclude Include="src\play\flattening\flats\flats.h" />
@@ -2967,6 +2977,7 @@
     <ClInclude Include="src\tests\effects_tests\effects_tests.h" />
     <ClInclude Include="src\tests\enclosing_tests\enclosing_tests.h" />
     <ClInclude Include="src\tests\encoding_tests\encoding_tests.h" />
+    <ClInclude Include="src\tests\enrolling_tests\enrolling_tests.h" />
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h" />
     <ClInclude Include="src\tests\evenness_tests\evenness_tests.h" />
     <ClInclude Include="src\tests\exception_tests\exception_tests.h" />
@@ -3015,6 +3026,7 @@
     <ClInclude Include="src\tests\grading_tests\grading_tests.h" />
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\graphing_tests\graphing_tests.h" />
+    <ClInclude Include="src\tests\grids_tests\grids_tests.h" />
     <ClInclude Include="src\tests\grips_tests\grips_tests.h" />
     <ClInclude Include="src\tests\guards_tests\guards_tests.h" />
     <ClInclude Include="src\tests\guessing_tests\guessing_tests.h" />
@@ -3184,6 +3196,7 @@
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h" />
     <ClInclude Include="src\tests\ropes_tests\ropes_tests.h" />
     <ClInclude Include="src\tests\roving_tests\roving_tests.h" />
+    <ClInclude Include="src\tests\rows_tests\rows_tests.h" />
     <ClInclude Include="src\tests\ruling_tests\ruling_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />
@@ -3434,6 +3447,7 @@
     <ClInclude Include="src\workshop\revising\revising.h" />
     <ClInclude Include="src\workshop\rigging\rigging.h" />
     <ClInclude Include="src\workshop\roving\roving.h" />
+    <ClInclude Include="src\workshop\rows\rows.h" />
     <ClInclude Include="src\workshop\ruling\ruling.h" />
     <ClInclude Include="src\workshop\scripting\scripting.h" />
     <ClInclude Include="src\workshop\selecting\selecting.h" />
@@ -3521,6 +3535,7 @@
     <ClInclude Include="src\workshop\views\references\references.h" />
     <ClInclude Include="src\workshop\views\rehearsal\rehearsal.h" />
     <ClInclude Include="src\workshop\views\roving\roving.h" />
+    <ClInclude Include="src\workshop\views\rows\rows.h" />
     <ClInclude Include="src\workshop\views\scene\scene.h" />
     <ClInclude Include="src\workshop\views\settings\settings.h" />
     <ClInclude Include="src\workshop\views\sharing\sharing.h" />
@@ -3578,6 +3593,7 @@
     <ClInclude Include="src\world\reels\reels.h" />
     <ClInclude Include="src\world\replays\replays.h" />
     <ClInclude Include="src\world\resources\resources.h" />
+    <ClInclude Include="src\world\rosters\rosters.h" />
     <ClInclude Include="src\world\scenes\scenes.h" />
     <ClInclude Include="src\world\schedule\schedule.h" />
     <ClInclude Include="src\world\snapshots\snapshots.h" />

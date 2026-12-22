@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 21u
+#define LATHE_SDK_VERSION 23u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -43,7 +43,8 @@ namespace lathe {
 		BUFFER,
 		ASSET,
 		ENUM,
-		RECORD
+		RECORD,
+		LABEL
 
 	};
 
@@ -53,7 +54,8 @@ namespace lathe {
 		TAG,
 		RESOURCE,
 		EVENT,
-		VALUE
+		VALUE,
+		ROW
 
 	};
 
@@ -3471,6 +3473,7 @@ namespace lathe {
 		const char* was = "";
 		uint8_t replicate = 0;
 		float step = 0.0f;
+		const char* choices = "";
 
 	};
 
@@ -3490,6 +3493,7 @@ namespace lathe {
 		bool unreliable = false;
 		bool guessed = false;
 		const char* needs = nullptr;
+		const char* rows = nullptr;
 
 	};
 
@@ -3616,6 +3620,9 @@ namespace lathe {
 		int32_t ( *probe_find ) ( context* at, const probe* what, hit* hits, passage* passages, int32_t most ) = nullptr;
 		void ( *probe_many ) ( context* at, const probe* list, int32_t count, hit* hits ) = nullptr;
 		uint32_t ( *asset_ask ) ( context* at, uint64_t key, asset_verb verb ) = nullptr;
+		const void* ( *rows_look ) ( context* at, int32_t type, int32_t* count ) = nullptr;
+		int32_t ( *rows_find ) ( context* at, int32_t type, const char* key ) = nullptr;
+		const char* ( *rows_key ) ( context* at, int32_t type, int32_t index ) = nullptr;
 
 	};
 
@@ -4077,6 +4084,56 @@ namespace lathe {
 			const type* first = static_cast < const type* > ( at->calls->events ( at, id_of < type > ( ), &count ) );
 
 			return first ? first + count : first;
+
+		}
+
+	};
+
+	template < typename type >
+	struct rows {
+
+		context* at = nullptr;
+
+		int32_t count ( ) const {
+
+			int32_t found = 0;
+
+			at->calls->rows_look ( at, id_of < type > ( ), &found );
+
+			return found;
+
+		}
+
+		const type* begin ( ) const {
+
+			int32_t found = 0;
+
+			return static_cast < const type* > ( at->calls->rows_look ( at, id_of < type > ( ), &found ) );
+
+		}
+
+		const type* end ( ) const {
+
+			int32_t found = 0;
+			const type* first = static_cast < const type* > ( at->calls->rows_look ( at, id_of < type > ( ), &found ) );
+
+			return first ? first + found : first;
+
+		}
+
+		const type* find ( const char* key ) const {
+
+			int32_t index = at->calls->rows_find ( at, id_of < type > ( ), key );
+
+			return index >= 0 ? begin ( ) + index : nullptr;
+
+		}
+
+		const char* key ( const type* one ) const {
+
+			const type* first = begin ( );
+
+			return at->calls->rows_key ( at, id_of < type > ( ), one && first ? static_cast < int32_t > ( one - first ) : -1 );
 
 		}
 

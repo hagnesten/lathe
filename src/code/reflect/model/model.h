@@ -9,6 +9,7 @@
 
 #define MODEL_NONE -1
 #define MODEL_KNOBS_MOST 8
+#define MODEL_CHOICES_MOST 256
 
 namespace code {
 
@@ -30,7 +31,8 @@ namespace code {
 		BUFFER,
 		ASSET,
 		ENUM,
-		RECORD
+		RECORD,
+		LABEL
 
 	};
 
@@ -40,7 +42,8 @@ namespace code {
 		TAG,
 		RESOURCE,
 		EVENT,
-		VALUE
+		VALUE,
+		ROW
 
 	};
 
@@ -71,6 +74,7 @@ namespace code {
 		REPLAY,
 		REPORT,
 		ASSETS,
+		ROWS,
 		RAYS,
 		RANDOM,
 		UI
@@ -86,6 +90,7 @@ namespace code {
 		stock::text was;
 		uint8_t replicate = 0;
 		stock::text step;
+		stock::text choices;
 
 	};
 
@@ -102,6 +107,7 @@ namespace code {
 		bool unreliable = false;
 		bool guessed = false;
 		stock::text needs;
+		stock::text rows;
 		stock::list < model_field > fields;
 
 	};
@@ -174,11 +180,15 @@ namespace code {
 
 	};
 
+	stock::text model_choices ( const declaration& one );
+
 	bool model_build ( const char* module_name, const stock::list < model_source >& sources, model& out, problems& report );
 
 	bool model_number ( const stock::text& from, double& out );
 
 	void model_read_block ( const declaration& one, const declared_unit& unit, bool header, model& out, problems& report );
+
+	bool model_holds_links ( const model& in, int32_t type );
 
 	void model_builtins ( model& into );
 

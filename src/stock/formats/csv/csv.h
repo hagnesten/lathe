@@ -52,6 +52,8 @@ namespace stock {
 
 	const char* csv_field ( const csv_table& table, int32_t row, int32_t column );
 
+	int32_t csv_field_size ( const csv_table& table, int32_t row, int32_t column );
+
 	int32_t csv_column ( const csv_table& table, const char* name );
 
 	void csv_write_field ( writer& out, const char* value, int32_t size, char separator, bool first );

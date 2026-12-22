@@ -1,5 +1,8 @@
 #include "workshop/views/table/table.h"
 #include "workshop/views/inspector/inspector.h"
+#include "workshop/views/rows/rows.h"
+#include "workshop/browsing/browsing.h"
+#include "workshop/querying/querying.h"
 #include "workshop/naming/naming.h"
 #include "workshop/choosing/choosing.h"
 #include "world/lines/lines.h"
@@ -11,6 +14,7 @@
 #include "gui/widgets/floating/floating.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::views_table_types ( const shell& made, const world::world& in, stock::list < int32_t >& out ) {
@@ -94,6 +98,58 @@ void workshop::views_table_cell ( shell& made, const world::type_record& record,
 
 }
 
+int32_t workshop::views_table_choice ( shell& made, const world::world* in, const stock::list < int32_t >& types ) {
+
+	gui::context& ui = made.ui;
+	stock::list < stock::text > files;
+	stock::list < stock::text > titles;
+	stock::text shown;
+	int32_t picked = -1;
+
+	views_rows_types ( made, files );
+
+	if ( types.empty ( ) && files.empty ( ) )
+		return -1;
+
+	for ( int32_t one : types ) {
+
+		titles.push ( naming_label ( in->types.types [ one ].name.get ( ) ) );
+
+		if ( shown.empty ( ) || in->types.types [ one ].name == made.table_type )
+			shown = titles.back ( );
+
+	}
+
+	for ( const stock::text& one : files )
+		titles.push ( one );
+
+	if ( !made.table_file.path.empty ( ) )
+		shown = querying_relative ( browsing_root ( *made.at->game ), made.table_file.path );
+
+	int32_t bar = gui::row ( ui, "table bar", made.look.space );
+
+	gui::align ( ui, bar, gui::node_align::CENTER );
+	gui::label ( ui, "Show", gui::tone::TEXT_DIM );
+
+	int32_t chooser = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "table type", shown.empty ( ) ? "Pick a table" : shown.get ( ), titles, picked ) && picked >= 0 ) {
+
+		bool file = picked >= types.count ( );
+
+		made.table_file.path = file ? stock::path_join ( browsing_root ( *made.at->game ), files [ picked - types.count ( ) ] ) : stock::text ( );
+
+		if ( !file )
+			made.table_type = in->types.types [ types [ picked ] ].name;
+
+	}
+
+	ui.nodes [ chooser ].want_width = TABLE_NAME_WIDTH;
+
+	return bar;
+
+}
+
 void workshop::views_table ( shell& made ) {
 
 	gui::context& ui = made.ui;
@@ -107,7 +163,22 @@ void workshop::views_table ( shell& made ) {
 	if ( shown )
 		views_table_types ( made, *shown, types );
 
+	int32_t bar = views_table_choice ( made, shown, types );
+
+	if ( !made.table_file.path.empty ( ) ) {
+
+		rows_look ( made.table_file );
+		views_rows ( made, bar );
+		gui::end ( ui );
+
+		return;
+
+	}
+
 	if ( !shown || types.empty ( ) ) {
+
+		if ( bar >= 0 )
+			gui::end ( ui );
 
 		gui::label ( ui, made.chosen.count ( ) > 1 ? "The selected entities share no component" : "No scene is open, or nothing in it has a component", gui::tone::TEXT_DIM );
 		gui::end ( ui );
@@ -118,35 +189,16 @@ void workshop::views_table ( shell& made ) {
 
 	const world::world& in = *shown;
 	int32_t type = types [ 0 ];
-	stock::list < stock::text > titles;
 
-	for ( int32_t one : types ) {
-
-		titles.push ( naming_label ( in.types.types [ one ].name.get ( ) ) );
-
+	for ( int32_t one : types )
 		if ( in.types.types [ one ].name == made.table_type )
 			type = one;
 
-	}
-
 	const world::type_record& record = in.types.types [ type ];
 	stock::list < uint64_t > rows;
-	int32_t picked = -1;
 
 	made.table_type = record.name;
 	views_table_rows ( made, in, type, rows );
-
-	int32_t bar = gui::row ( ui, "table bar", made.look.space );
-
-	gui::align ( ui, bar, gui::node_align::CENTER );
-	gui::label ( ui, "Component", gui::tone::TEXT_DIM );
-
-	int32_t chooser = ui.nodes.count ( );
-
-	if ( gui::choice ( ui, "table type", naming_label ( record.name.get ( ) ).get ( ), titles, picked ) && picked >= 0 && picked < types.count ( ) )
-		made.table_type = in.types.types [ types [ picked ] ].name;
-
-	ui.nodes [ chooser ].want_width = TABLE_NAME_WIDTH;
 
 	int32_t said = gui::label ( ui, stock::writer ( ).number ( rows.count ( ) ).add ( made.chosen.count ( ) > 1 ? " selected entities" : rows.count ( ) == 1 ? " entity has it" : " entities have it" ).take ( ).get ( ), gui::tone::TEXT_DIM );
 
