@@ -1,4 +1,5 @@
 #include "physics/moving/walking/walking.h"
+#include "physics/collision/tracing/tracing.h"
 #include "stock/math/scalar/scalar.h"
 
 physics::shape physics::walking_shape ( const walk_settings& how, bool crouched, double lifted ) {
@@ -487,7 +488,9 @@ void physics::walking_clear ( const space& in, const walk_settings& how, walk_st
 
 		at.position = stock::rough ( state.place );
 
-		double gap = static_cast < double > ( casting_distance ( thin, nullptr, pose_multiply ( at, thin.offset ), one.collider, space_hull_of ( in, one.collider ), bodies_shape_pose ( one ), normal, on_walker, on_body, overlap ) );
+		const mesh* ground = space_mesh_of ( in, one.collider );
+		pose place = pose_multiply ( at, thin.offset );
+		double gap = static_cast < double > ( ground ? tracing_gap ( thin, nullptr, place, *ground, bodies_shape_pose ( one ), static_cast < float > ( how.radius ), normal, overlap ) : casting_distance ( thin, nullptr, place, one.collider, space_hull_of ( in, one.collider ), bodies_shape_pose ( one ), normal, on_walker, on_body, overlap ) );
 		double deep = how.radius - static_cast < double > ( WALKING_THIN ) - gap;
 
 		if ( !overlap && deep > WALKING_DEEP && stock::abs ( normal.y ) < 0.5f )

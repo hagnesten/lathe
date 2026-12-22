@@ -2164,6 +2164,12 @@
     <Filter Include="src\physics\collision\manifolds">
       <UniqueIdentifier>{16CF3870-DBBF-D299-5A53-8C147C908137}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\collision\meshing">
+      <UniqueIdentifier>{20F46893-0629-EC6C-CC4A-023FED1BF9E7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\collision\tracing">
+      <UniqueIdentifier>{9834E7CF-0281-1420-133E-3928337B5339}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\collision\tree">
       <UniqueIdentifier>{62297124-752D-403F-B567-ABF960563AF9}</UniqueIdentifier>
     </Filter>
@@ -2217,6 +2223,9 @@
     </Filter>
     <Filter Include="src\physics\geometry\hulls">
       <UniqueIdentifier>{7F15209B-3202-C891-7E6A-632584FA0CC8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\geometry\meshes">
+      <UniqueIdentifier>{695A7B80-7453-C145-4073-1AD601764BFD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\physics\geometry\shapes">
       <UniqueIdentifier>{D2F7CE45-F383-23CD-803B-3FA7207AF516}</UniqueIdentifier>
@@ -6930,6 +6939,12 @@
     <ClCompile Include="src\physics\collision\manifolds\manifolds.cpp">
       <Filter>src\physics\collision\manifolds</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\collision\meshing\meshing.cpp">
+      <Filter>src\physics\collision\meshing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\collision\tracing\tracing.cpp">
+      <Filter>src\physics\collision\tracing</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\collision\tree\tree.cpp">
       <Filter>src\physics\collision\tree</Filter>
     </ClCompile>
@@ -6974,6 +6989,9 @@
     </ClCompile>
     <ClCompile Include="src\physics\geometry\hulls\hulls.cpp">
       <Filter>src\physics\geometry\hulls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\geometry\meshes\meshes.cpp">
+      <Filter>src\physics\geometry\meshes</Filter>
     </ClCompile>
     <ClCompile Include="src\physics\geometry\shapes\shapes.cpp">
       <Filter>src\physics\geometry\shapes</Filter>
@@ -11525,6 +11543,12 @@
     <ClInclude Include="src\physics\collision\manifolds\manifolds.h">
       <Filter>src\physics\collision\manifolds</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\collision\meshing\meshing.h">
+      <Filter>src\physics\collision\meshing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\collision\tracing\tracing.h">
+      <Filter>src\physics\collision\tracing</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\collision\tree\tree.h">
       <Filter>src\physics\collision\tree</Filter>
     </ClInclude>
@@ -11572,6 +11596,9 @@
     </ClInclude>
     <ClInclude Include="src\physics\geometry\hulls\hulls.h">
       <Filter>src\physics\geometry\hulls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\geometry\meshes\meshes.h">
+      <Filter>src\physics\geometry\meshes</Filter>
     </ClInclude>
     <ClInclude Include="src\physics\geometry\shapes\shapes.h">
       <Filter>src\physics\geometry\shapes</Filter>

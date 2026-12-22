@@ -42,6 +42,10 @@ namespace physics {
 
 	float casting_distance ( const shape& a, const hull* hull_a, const pose& at_a, const shape& b, const hull* hull_b, const pose& at_b, stock::vector3& normal, stock::vector3& point_a, stock::vector3& point_b, bool& overlap );
 
+	float casting_apart ( const proxy& a, const pose& at_a, const proxy& b, const pose& at_b, stock::vector3& normal, stock::vector3& point_a, stock::vector3& point_b, bool& overlap );
+
+	bool casting_sweep ( const proxy& moving, const pose& start, stock::vector3 translation, const proxy& target, const pose& at, ray_hit& out );
+
 	closest_found casting_closest ( const shape& one, const hull* solid, const pose& at, stock::vector3 point );
 
 }

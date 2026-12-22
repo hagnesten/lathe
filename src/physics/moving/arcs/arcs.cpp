@@ -51,26 +51,47 @@ bool physics::arcs_reach ( double gap, double speed, double pull, double& time )
 
 }
 
-bool physics::arcs_cast_body ( const arc& of, const shape& moving, const hull* moving_hull, stock::quaternion turned, const body& target, const hull* target_hull, arc_hit& out ) {
+bool physics::arcs_cast_body ( const arc& of, const proxy& moving, const pose& held, const proxy& target, const pose& at, const mesh_face* face, arc_hit& out ) {
 
-	pose at = bodies_shape_pose ( target );
+	pose turned;
 	double time = 0.0;
+
+	turned.rotation = held.rotation;
 
 	for ( int32_t round = 1; round <= ARCS_ROUNDS; round++ ) {
 
-		pose body;
+		pose body = turned;
 		stock::vector3 normal;
 		stock::vector3 on_moving;
 		stock::vector3 on_target;
 		bool overlap = false;
 
-		body.position = stock::rough ( arcs_place ( of, time ) );
-		body.rotation = turned;
+		body.position = stock::rough ( arcs_place ( of, time ) ) + held.position;
 
-		double gap = static_cast < double > ( casting_distance ( moving, moving_hull, pose_multiply ( body, moving.offset ), target.collider, target_hull, at, normal, on_moving, on_target, overlap ) );
+		double gap = static_cast < double > ( casting_apart ( moving, body, target, at, normal, on_moving, on_target, overlap ) );
 
 		if ( overlap )
 			return false;
+
+		if ( face && meshes_lean ( *face, pose_vector_back ( at, -normal ) ) == mesh_lean::FACE ) {
+
+			stock::vector3 down = pose_vector_back ( body, pose_vector ( at, -face->normal ) );
+			stock::vector3 lowest = pose_point ( body, moving.points [ distance_support ( moving, down ) ] );
+
+			double above = static_cast < double > ( stock::dot ( face->normal, pose_point_back ( at, lowest ) ) - face->offset - moving.radius );
+			bool beside = above - ARCS_SKIN < ARCS_NEAR && gap - above > ARCS_SKIN;
+
+			if ( beside && gap - ARCS_SKIN < ARCS_NEAR )
+				return false;
+
+			if ( !beside ) {
+
+				normal = pose_vector ( at, -face->normal );
+				gap = above;
+
+			}
+
+		}
 
 		stock::vector3d speed = arcs_velocity ( of, time );
 		double along = speed.x * static_cast < double > ( normal.x ) + speed.y * static_cast < double > ( normal.y ) + speed.z * static_cast < double > ( normal.z );
@@ -114,12 +135,50 @@ bool physics::arcs_cast_body ( const arc& of, const shape& moving, const hull* m
 
 }
 
+bool physics::arcs_cast_mesh ( const arc& of, const proxy& moving, const pose& held, const bounds& path, const mesh& target, const pose& at, arc_hit& out ) {
+
+	stock::list < int32_t > parts;
+	shape box;
+	pose middle;
+	stock::vector3 start = pose_point_back ( at, stock::rough ( of.from ) + held.position );
+
+	box.half = ( path.most - path.least ) * 0.5f;
+	middle.position = ( path.least + path.most ) * 0.5f;
+	meshes_find ( target, shapes_bounds ( box, nullptr, pose_between ( at, middle ) ), parts );
+
+	for ( int32_t part : parts ) {
+
+		const mesh_face& face = target.faces [ part ];
+		stock::vector3 corners [ 3 ];
+		proxy flat;
+		arc_hit made;
+
+		if ( stock::dot ( face.normal, start ) < face.offset )
+			continue;
+
+		meshes_corners ( target, part, corners );
+		flat.points = corners;
+		flat.count = 3;
+
+		if ( arcs_cast_body ( of, moving, held, flat, at, &face, made ) && ( !out.hit || made.time < out.time ) )
+			out = made;
+
+	}
+
+	return out.hit;
+
+}
+
 bool physics::arcs_cast ( const space& in, const arc& of, const shape& moving, const hull* moving_hull, stock::quaternion turned, const query_filter& filter, arc_hit& out ) {
 
 	stock::list < int32_t > found;
+	shape_points room;
 	pose still;
 
 	still.rotation = turned;
+
+	proxy body_proxy = shapes_proxy ( moving, moving_hull, room );
+	pose held = pose_multiply ( still, moving.offset );
 
 	bounds shape_box = shapes_bounds ( moving, moving_hull, still );
 	bounds path = arcs_bounds ( of );
@@ -127,7 +186,8 @@ bool physics::arcs_cast ( const space& in, const arc& of, const shape& moving, c
 	path.least = path.least + shape_box.least;
 	path.most = path.most + shape_box.most;
 	out = arc_hit ( );
-	tree_query ( in.broad, bounds_grow ( path, static_cast < float > ( ARCS_SKIN ) * 2.0f ), found );
+	path = bounds_grow ( path, static_cast < float > ( ARCS_SKIN ) * 2.0f );
+	tree_query ( in.broad, path, found );
 
 	for ( int32_t index : found ) {
 
@@ -137,7 +197,12 @@ bool physics::arcs_cast ( const space& in, const arc& of, const shape& moving, c
 		const body& one = in.bodies [ index ];
 		arc_hit made;
 
-		if ( !arcs_cast_body ( of, moving, moving_hull, turned, one, space_hull_of ( in, one.collider ), made ) )
+		const mesh* ground = space_mesh_of ( in, one.collider );
+		pose at = bodies_shape_pose ( one );
+		shape_points room_target;
+		bool met = ground ? arcs_cast_mesh ( of, body_proxy, held, path, *ground, at, made ) : arcs_cast_body ( of, body_proxy, held, shapes_proxy ( one.collider, space_hull_of ( in, one.collider ), room_target ), at, nullptr, made );
+
+		if ( !met )
 			continue;
 
 		if ( out.hit && ( made.time > out.time || ( made.time == out.time && one.key > out.key ) ) )

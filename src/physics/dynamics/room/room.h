@@ -47,6 +47,7 @@ namespace physics {
 
 		int32_t a = -1;
 		int32_t b = -1;
+		int32_t part = -1;
 
 	};
 
@@ -67,6 +68,7 @@ namespace physics {
 	struct step_hand {
 
 		stock::list < int32_t > found;
+		stock::list < int32_t > parts;
 		stock::list < body_pair > pairs;
 		collide_room clip;
 

@@ -29,7 +29,7 @@ physics::mass_facts physics::shapes_mass ( const shape& one, const hull* solid )
 		made.mass = tube + caps;
 		inertia = stock::diagonal ( { across, along, across } );
 
-	} else if ( one.kind == shape_kind::BOX ) {
+	} else if ( shapes_is_boxed ( one ) ) {
 
 		stock::vector3 h = one.half;
 
@@ -70,7 +70,7 @@ physics::bounds physics::shapes_bounds ( const shape& one, const hull* solid, co
 		made = bounds_add ( bounds_around ( placed.position + along ), placed.position - along );
 		made = bounds_grow ( made, one.radius );
 
-	} else if ( one.kind == shape_kind::BOX ) {
+	} else if ( shapes_is_boxed ( one ) ) {
 
 		stock::matrix3 turn = stock::rotation_matrix ( placed.rotation );
 		stock::vector3 reach;
@@ -116,7 +116,7 @@ float physics::shapes_reach ( const shape& one, const hull* solid, stock::vector
 
 		most = stock::max ( stock::length ( one.offset.position + along - center ), stock::length ( one.offset.position - along - center ) ) + one.radius;
 
-	} else if ( one.kind == shape_kind::BOX ) {
+	} else if ( shapes_is_boxed ( one ) ) {
 
 		for ( int32_t i = 0; i < 8; i++ ) {
 
@@ -156,7 +156,7 @@ physics::proxy physics::shapes_proxy ( const shape& one, const hull* solid, shap
 		made.count = 2;
 		made.radius = one.radius;
 
-	} else if ( one.kind == shape_kind::BOX ) {
+	} else if ( shapes_is_boxed ( one ) ) {
 
 		for ( int32_t i = 0; i < 8; i++ )
 			room.points [ i ] = { ( i & 1 ) ? one.half.x : -one.half.x, ( i & 2 ) ? one.half.y : -one.half.y, ( i & 4 ) ? one.half.z : -one.half.z };
@@ -178,6 +178,12 @@ physics::proxy physics::shapes_proxy ( const shape& one, const hull* solid, shap
 	}
 
 	return made;
+
+}
+
+bool physics::shapes_is_boxed ( const shape& one ) {
+
+	return one.kind == shape_kind::BOX || one.kind == shape_kind::MESH;
 
 }
 

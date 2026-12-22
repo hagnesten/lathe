@@ -11,6 +11,7 @@ namespace physics {
 		int32_t b = -1;
 		uint64_t key_a = 0;
 		uint64_t key_b = 0;
+		int32_t part = -1;
 		manifold found;
 		float friction = 0.6f;
 		float restitution = 0.0f;

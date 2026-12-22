@@ -8,6 +8,7 @@
 #include "physics/geometry/frames/frames.h"
 #include "physics/geometry/hulls/hulls.h"
 #include "physics/geometry/shapes/shapes.h"
+#include "physics/geometry/meshes/meshes.h"
 #include "physics/collision/tree/tree.h"
 #include "physics/collision/manifolds/manifolds.h"
 #include "physics/dynamics/bodies/bodies.h"
@@ -19,6 +20,8 @@
 #define SPACE_NONE -1
 #define SPACE_ROTATION_MOST 0.785398163f
 #define SPACE_RECORD_BYTES 178
+#define SPACE_RECORD_SENSOR 1
+#define SPACE_RECORD_PART 2
 #define SPACE_JOINT_BYTES 136
 
 namespace physics {
@@ -87,6 +90,7 @@ namespace physics {
 		stock::list < body > bodies;
 		stock::list < int32_t > free_bodies;
 		stock::list < hull > hulls;
+		stock::list < mesh > meshes;
 		stock::list < joint > joints;
 		stock::list < int32_t > free_joints;
 		tree broad;
@@ -110,6 +114,10 @@ namespace physics {
 	int32_t space_keep_hull ( space& into, hull&& made );
 
 	const hull* space_hull_of ( const space& in, const shape& one );
+
+	const mesh* space_mesh_of ( const space& in, const shape& one );
+
+	bool space_shape_mesh ( space& into, const stock::vector3* points, int32_t point_count, const int32_t* corners, int32_t face_count, shape& out, stock::text& why );
 
 	int32_t space_add_body ( space& into, const body_definition& made );
 
@@ -159,9 +167,15 @@ namespace physics {
 
 	bool space_pair_before ( uint64_t a1, uint64_t b1, uint64_t a2, uint64_t b2 );
 
+	bool space_contact_before ( const contact& x, const contact& y );
+
 	uint64_t space_hash ( const space& in );
 
 	void space_save_contacts ( const space& in, stock::list < uint8_t >& out );
+
+	uint8_t space_contact_flags ( const contact& touch );
+
+	int32_t space_record_size ( const uint8_t* bytes, int32_t left );
 
 	bool space_load_contacts ( space& in, const uint8_t* bytes, int32_t size );
 

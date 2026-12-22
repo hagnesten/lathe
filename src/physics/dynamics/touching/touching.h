@@ -25,6 +25,10 @@ namespace physics {
 
 	void touching_pair ( const space& in, const touch_plan& plan, collide_room& clip, contact& out );
 
+	int32_t touching_next_of_mesh ( const stock::list < contact >& in, int32_t from, int32_t& touched );
+
+	void touching_parts ( space& in );
+
 	void touching_change ( space& in, const contact& now, const contact* before );
 
 	void touching_end ( space& in, const contact& old );

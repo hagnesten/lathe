@@ -1,4 +1,5 @@
 #include "physics/dynamics/queries/queries.h"
+#include "physics/collision/tracing/tracing.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -36,9 +37,11 @@ bool physics::queries_ray ( const space& in, stock::vector3 from, stock::vector3
 			continue;
 
 		const body& one = in.bodies [ index ];
+		const mesh* ground = space_mesh_of ( in, one.collider );
 		ray_hit hit;
+		bool met = ground ? tracing_ray ( *ground, bodies_shape_pose ( one ), from, way, hit ) : casting_ray ( one.collider, space_hull_of ( in, one.collider ), bodies_shape_pose ( one ), from, way, hit );
 
-		if ( !casting_ray ( one.collider, space_hull_of ( in, one.collider ), bodies_shape_pose ( one ), from, way, hit ) || !queries_better ( out, hit.fraction, one.key ) )
+		if ( !met || !queries_better ( out, hit.fraction, one.key ) )
 			continue;
 
 		out.hit = true;
@@ -72,9 +75,12 @@ bool physics::queries_cast ( const space& in, const shape& moving, const hull* m
 			continue;
 
 		const body& one = in.bodies [ index ];
+		const mesh* ground = space_mesh_of ( in, one.collider );
+		pose from = pose_multiply ( start, moving.offset );
 		ray_hit hit;
+		bool met = ground ? tracing_sweep ( moving, moving_hull, from, translation, *ground, bodies_shape_pose ( one ), hit ) : casting_shape ( moving, moving_hull, from, translation, one.collider, space_hull_of ( in, one.collider ), bodies_shape_pose ( one ), hit );
 
-		if ( !casting_shape ( moving, moving_hull, pose_multiply ( start, moving.offset ), translation, one.collider, space_hull_of ( in, one.collider ), bodies_shape_pose ( one ), hit ) || !queries_better ( out, hit.fraction, one.key ) )
+		if ( !met || !queries_better ( out, hit.fraction, one.key ) )
 			continue;
 
 		out.hit = true;
@@ -108,7 +114,10 @@ int32_t physics::queries_overlap ( const space& in, const shape& probe, const hu
 		stock::vector3 on_body;
 		bool overlap = false;
 
-		casting_distance ( probe, probe_hull, pose_multiply ( at, probe.offset ), one.collider, space_hull_of ( in, one.collider ), bodies_shape_pose ( one ), normal, on_probe, on_body, overlap );
+		if ( const mesh* ground = space_mesh_of ( in, one.collider ) )
+			overlap = tracing_touches ( probe, probe_hull, pose_multiply ( at, probe.offset ), *ground, bodies_shape_pose ( one ) );
+		else
+			casting_distance ( probe, probe_hull, pose_multiply ( at, probe.offset ), one.collider, space_hull_of ( in, one.collider ), bodies_shape_pose ( one ), normal, on_probe, on_body, overlap );
 
 		if ( overlap )
 			out.push ( index );
@@ -138,7 +147,13 @@ bool physics::queries_closest ( const space& in, stock::vector3 point, float rea
 			continue;
 
 		const body& one = in.bodies [ index ];
-		closest_found near = casting_closest ( one.collider, space_hull_of ( in, one.collider ), bodies_shape_pose ( one ), point );
+		const mesh* ground = space_mesh_of ( in, one.collider );
+		closest_found near;
+
+		if ( !ground )
+			near = casting_closest ( one.collider, space_hull_of ( in, one.collider ), bodies_shape_pose ( one ), point );
+		else if ( !tracing_closest ( *ground, bodies_shape_pose ( one ), point, reach, near ) )
+			continue;
 
 		if ( near.distance > reach || !queries_better ( out, near.distance, one.key ) )
 			continue;
@@ -156,6 +171,53 @@ bool physics::queries_closest ( const space& in, stock::vector3 point, float rea
 
 }
 
+void physics::queries_through_mesh ( const mesh& ground, const body& one, int32_t index, stock::vector3 from, stock::vector3 way, stock::list < query_passage >& out ) {
+
+	stock::list < mesh_crossing > crossings;
+	pose at = bodies_shape_pose ( one );
+	bool inside = false;
+
+	tracing_crossings ( ground, at, from, way, crossings );
+
+	for ( int32_t i = 0; i < crossings.count ( ); i++ ) {
+
+		const mesh_crossing& here = crossings [ i ];
+		stock::vector3 normal = pose_vector ( at, ground.faces [ here.face ].normal );
+
+		if ( here.front == inside && i > 0 )
+			continue;
+
+		if ( !inside ) {
+
+			query_passage& made = out.emplace ( );
+
+			made.body = index;
+			made.key = one.key;
+			made.enters = here.front;
+			made.enter = here.front ? here.fraction : 0.0f;
+			made.enter_point = from + way * made.enter;
+			made.enter_normal = here.front ? normal : stock::vector3 ( );
+			made.leave = 1.0f;
+			made.leave_point = from + way;
+
+		}
+
+		inside = here.front;
+
+		if ( inside )
+			continue;
+
+		query_passage& last = out.back ( );
+
+		last.leaves = true;
+		last.leave = here.fraction;
+		last.leave_point = from + way * here.fraction;
+		last.leave_normal = normal;
+
+	}
+
+}
+
 int32_t physics::queries_through ( const space& in, stock::vector3 from, stock::vector3 to, const query_filter& filter, stock::list < query_passage >& out ) {
 
 	stock::list < int32_t > found;
@@ -170,6 +232,15 @@ int32_t physics::queries_through ( const space& in, stock::vector3 from, stock::
 			continue;
 
 		const body& one = in.bodies [ index ];
+
+		if ( const mesh* ground = space_mesh_of ( in, one.collider ) ) {
+
+			queries_through_mesh ( *ground, one, index, from, way, out );
+
+			continue;
+
+		}
+
 		const hull* solid = space_hull_of ( in, one.collider );
 		pose at = bodies_shape_pose ( one );
 		ray_hit enter;

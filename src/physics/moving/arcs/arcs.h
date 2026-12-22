@@ -43,7 +43,9 @@ namespace physics {
 
 	bool arcs_reach ( double gap, double speed, double pull, double& time );
 
-	bool arcs_cast_body ( const arc& of, const shape& moving, const hull* moving_hull, stock::quaternion turned, const body& target, const hull* target_hull, arc_hit& out );
+	bool arcs_cast_body ( const arc& of, const proxy& moving, const pose& held, const proxy& target, const pose& at, const mesh_face* face, arc_hit& out );
+
+	bool arcs_cast_mesh ( const arc& of, const proxy& moving, const pose& held, const bounds& path, const mesh& target, const pose& at, arc_hit& out );
 
 	bool arcs_cast ( const space& in, const arc& of, const shape& moving, const hull* moving_hull, stock::quaternion turned, const query_filter& filter, arc_hit& out );
 

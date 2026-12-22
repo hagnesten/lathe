@@ -229,9 +229,14 @@ float physics::casting_distance ( const shape& a, const hull* hull_a, const pose
 
 	shape_points room_a;
 	shape_points room_b;
-	proxy first = shapes_proxy ( a, hull_a, room_a );
-	proxy second = shapes_proxy ( b, hull_b, room_b );
-	distance_result found = distance_between ( first, second, pose_between ( at_a, at_b ) );
+
+	return casting_apart ( shapes_proxy ( a, hull_a, room_a ), at_a, shapes_proxy ( b, hull_b, room_b ), at_b, normal, point_a, point_b, overlap );
+
+}
+
+float physics::casting_apart ( const proxy& a, const pose& at_a, const proxy& b, const pose& at_b, stock::vector3& normal, stock::vector3& point_a, stock::vector3& point_b, bool& overlap ) {
+
+	distance_result found = distance_between ( a, b, pose_between ( at_a, at_b ) );
 
 	overlap = found.overlap || found.distance <= 0.0f;
 	normal = pose_vector ( at_a, found.normal );
@@ -243,6 +248,15 @@ float physics::casting_distance ( const shape& a, const hull* hull_a, const pose
 }
 
 bool physics::casting_shape ( const shape& moving, const hull* moving_hull, const pose& start, stock::vector3 translation, const shape& target, const hull* target_hull, const pose& at, ray_hit& out ) {
+
+	shape_points room_moving;
+	shape_points room_target;
+
+	return casting_sweep ( shapes_proxy ( moving, moving_hull, room_moving ), start, translation, shapes_proxy ( target, target_hull, room_target ), at, out );
+
+}
+
+bool physics::casting_sweep ( const proxy& moving, const pose& start, stock::vector3 translation, const proxy& target, const pose& at, ray_hit& out ) {
 
 	float t = 0.0f;
 	float travel = stock::length ( translation );
@@ -257,7 +271,7 @@ bool physics::casting_shape ( const shape& moving, const hull* moving_hull, cons
 
 		here.position = start.position + translation * t;
 
-		float gap = casting_distance ( moving, moving_hull, here, target, target_hull, at, normal, on_moving, on_target, overlap );
+		float gap = casting_apart ( moving, here, target, at, normal, on_moving, on_target, overlap );
 
 		if ( overlap || gap < CASTING_TOLERANCE ) {
 

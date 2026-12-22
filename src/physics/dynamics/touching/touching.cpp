@@ -1,4 +1,5 @@
 #include "physics/dynamics/touching/touching.h"
+#include "physics/collision/meshing/meshing.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -14,6 +15,9 @@ bool physics::touching_allowed ( const space& in, int32_t a, int32_t b ) {
 	const body& second = in.bodies [ b ];
 
 	if ( !first.has_shape || !second.has_shape || ( first.collider.sensor && second.collider.sensor ) )
+		return false;
+
+	if ( first.collider.kind == shape_kind::MESH && second.collider.kind == shape_kind::MESH )
 		return false;
 
 	if ( first.kind != body_kind::DYNAMIC && second.kind != body_kind::DYNAMIC ) {
@@ -82,7 +86,31 @@ void physics::touching_find_of ( const space& in, int32_t index, step_hand& hand
 		if ( j == index || !bounds_overlap ( one.box, other.box ) || ( !first && touching_looks ( other ) ) || !touching_allowed ( in, index, j ) )
 			continue;
 
-		hand.pairs.push ( body_pair { first ? index : j, first ? j : index } );
+		body_pair pair = { first ? index : j, first ? j : index };
+		const mesh* ground = space_mesh_of ( in, one.collider );
+		const body& solid = ground ? other : one;
+		const body& holder = ground ? one : other;
+
+		if ( !ground )
+			ground = space_mesh_of ( in, other.collider );
+
+		if ( !ground ) {
+
+			hand.pairs.push ( pair );
+
+			continue;
+
+		}
+
+		hand.parts.clear ( );
+		meshes_find ( *ground, bounds_grow ( shapes_bounds ( solid.collider, space_hull_of ( in, solid.collider ), pose_between ( bodies_shape_pose ( holder ), solid.place ) ), in.settings.speculative ), hand.parts );
+
+		for ( int32_t part : hand.parts ) {
+
+			pair.part = part;
+			hand.pairs.push ( pair );
+
+		}
 
 	}
 
@@ -148,8 +176,11 @@ void physics::touching_plan ( space& in ) {
 			uint64_t key_a = in.bodies [ room.pairs [ i ].a ].key;
 			uint64_t key_b = in.bodies [ room.pairs [ i ].b ].key;
 
-			pair = !space_pair_before ( before.key_a, before.key_b, key_a, key_b );
-			old = !space_pair_before ( key_a, key_b, before.key_a, before.key_b );
+			int32_t part = room.pairs [ i ].part;
+			bool same = before.key_a == key_a && before.key_b == key_b;
+
+			pair = same ? part <= before.part : space_pair_before ( key_a, key_b, before.key_a, before.key_b );
+			old = same ? before.part <= part : space_pair_before ( before.key_a, before.key_b, key_a, key_b );
 
 		}
 
@@ -189,7 +220,7 @@ void physics::touching_collide ( space& in, jobs::pool* workers ) {
 
 			const contact& now = room.fresh [ p ];
 
-			if ( now.touching != ( before && before->touching ) )
+			if ( now.part == SPACE_NONE && now.touching != ( before && before->touching ) )
 				touching_change ( in, now, before );
 
 			if ( now.found.count > 0 ) {
@@ -210,12 +241,13 @@ void physics::touching_collide ( space& in, jobs::pool* workers ) {
 
 		if ( a.key == before->key_a && b.key == before->key_b && a.has_shape && b.has_shape && !touching_looks ( a ) && !touching_looks ( b ) )
 			room.fresh [ used++ ] = *before;
-		else if ( before->touching )
+		else if ( before->touching && before->part == SPACE_NONE )
 			touching_end ( in, *before );
 
 	}
 
 	room.fresh.cut ( used );
+	touching_parts ( in );
 	stock::swap ( in.contacts, room.fresh );
 
 }
@@ -230,9 +262,24 @@ void physics::touching_pair ( const space& in, const touch_plan& plan, collide_r
 	out.b = pair.b;
 	out.key_a = a.key;
 	out.key_b = b.key;
+	out.part = pair.part;
 	out.sensor = a.collider.sensor || b.collider.sensor;
 	contacts_mix ( out, a.collider, b.collider );
-	manifolds_collide ( a.collider, space_hull_of ( in, a.collider ), bodies_shape_pose ( a ), b.collider, space_hull_of ( in, b.collider ), bodies_shape_pose ( b ), in.settings.speculative, clip, out.found );
+
+	if ( const mesh* ground = space_mesh_of ( in, a.collider ) ) {
+
+		meshing_collide ( b.collider, space_hull_of ( in, b.collider ), bodies_shape_pose ( b ), *ground, pair.part, bodies_shape_pose ( a ), in.settings.speculative, clip, out.found );
+		manifolds_flip ( out.found );
+
+	} else if ( const mesh* below = space_mesh_of ( in, b.collider ) ) {
+
+		meshing_collide ( a.collider, space_hull_of ( in, a.collider ), bodies_shape_pose ( a ), *below, pair.part, bodies_shape_pose ( b ), in.settings.speculative, clip, out.found );
+
+	} else {
+
+		manifolds_collide ( a.collider, space_hull_of ( in, a.collider ), bodies_shape_pose ( a ), b.collider, space_hull_of ( in, b.collider ), bodies_shape_pose ( b ), in.settings.speculative, clip, out.found );
+
+	}
 
 	float deepest = FRAMES_HUGE;
 
@@ -243,6 +290,70 @@ void physics::touching_pair ( const space& in, const touch_plan& plan, collide_r
 
 	if ( plan.before != SPACE_NONE && !out.sensor )
 		contacts_remember ( out, in.contacts [ plan.before ] );
+
+}
+
+int32_t physics::touching_next_of_mesh ( const stock::list < contact >& in, int32_t from, int32_t& touched ) {
+
+	int32_t end = from;
+
+	touched = SPACE_NONE;
+
+	while ( end < in.count ( ) && in [ end ].key_a == in [ from ].key_a && in [ end ].key_b == in [ from ].key_b ) {
+
+		if ( touched == SPACE_NONE && in [ end ].touching )
+			touched = end;
+
+		end++;
+
+	}
+
+	return end;
+
+}
+
+void physics::touching_parts ( space& in ) {
+
+	const stock::list < contact >& old = in.contacts;
+	const stock::list < contact >& fresh = in.room.fresh;
+	int32_t i = 0;
+	int32_t j = 0;
+
+	while ( i < fresh.count ( ) || j < old.count ( ) ) {
+
+		if ( i < fresh.count ( ) && fresh [ i ].part == SPACE_NONE ) {
+
+			i++;
+
+			continue;
+
+		}
+
+		if ( j < old.count ( ) && old [ j ].part == SPACE_NONE ) {
+
+			j++;
+
+			continue;
+
+		}
+
+		bool now = i < fresh.count ( ) && ( j == old.count ( ) || !space_pair_before ( old [ j ].key_a, old [ j ].key_b, fresh [ i ].key_a, fresh [ i ].key_b ) );
+		bool before = j < old.count ( ) && ( i == fresh.count ( ) || !space_pair_before ( fresh [ i ].key_a, fresh [ i ].key_b, old [ j ].key_a, old [ j ].key_b ) );
+		int32_t begins = SPACE_NONE;
+		int32_t ended = SPACE_NONE;
+
+		if ( now )
+			i = touching_next_of_mesh ( fresh, i, begins );
+
+		if ( before )
+			j = touching_next_of_mesh ( old, j, ended );
+
+		if ( begins != SPACE_NONE && ended == SPACE_NONE )
+			touching_change ( in, fresh [ begins ], nullptr );
+		else if ( ended != SPACE_NONE && begins == SPACE_NONE )
+			touching_end ( in, old [ ended ] );
+
+	}
 
 }
 

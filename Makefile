@@ -663,6 +663,8 @@ SOURCES = \
 	src/physics/collision/boxes/boxes.cpp \
 	src/physics/collision/casting/casting.cpp \
 	src/physics/collision/manifolds/manifolds.cpp \
+	src/physics/collision/meshing/meshing.cpp \
+	src/physics/collision/tracing/tracing.cpp \
 	src/physics/collision/tree/tree.cpp \
 	src/physics/dynamics/axes/axes.cpp \
 	src/physics/dynamics/bodies/bodies.cpp \
@@ -678,6 +680,7 @@ SOURCES = \
 	src/physics/geometry/distance/distance.cpp \
 	src/physics/geometry/frames/frames.cpp \
 	src/physics/geometry/hulls/hulls.cpp \
+	src/physics/geometry/meshes/meshes.cpp \
 	src/physics/geometry/shapes/shapes.cpp \
 	src/physics/moving/arcs/arcs.cpp \
 	src/physics/moving/flying/flying.cpp \
@@ -2209,6 +2212,8 @@ HEADERS = \
 	src/physics/collision/boxes/boxes.h \
 	src/physics/collision/casting/casting.h \
 	src/physics/collision/manifolds/manifolds.h \
+	src/physics/collision/meshing/meshing.h \
+	src/physics/collision/tracing/tracing.h \
 	src/physics/collision/tree/tree.h \
 	src/physics/dynamics/axes/axes.h \
 	src/physics/dynamics/bodies/bodies.h \
@@ -2225,6 +2230,7 @@ HEADERS = \
 	src/physics/geometry/distance/distance.h \
 	src/physics/geometry/frames/frames.h \
 	src/physics/geometry/hulls/hulls.h \
+	src/physics/geometry/meshes/meshes.h \
 	src/physics/geometry/shapes/shapes.h \
 	src/physics/moving/arcs/arcs.h \
 	src/physics/moving/flying/flying.h \

@@ -631,6 +631,8 @@
     <ClCompile Include="src\physics\collision\boxes\boxes.cpp" />
     <ClCompile Include="src\physics\collision\casting\casting.cpp" />
     <ClCompile Include="src\physics\collision\manifolds\manifolds.cpp" />
+    <ClCompile Include="src\physics\collision\meshing\meshing.cpp" />
+    <ClCompile Include="src\physics\collision\tracing\tracing.cpp" />
     <ClCompile Include="src\physics\collision\tree\tree.cpp" />
     <ClCompile Include="src\physics\dynamics\axes\axes.cpp" />
     <ClCompile Include="src\physics\dynamics\bodies\bodies.cpp" />
@@ -646,6 +648,7 @@
     <ClCompile Include="src\physics\geometry\distance\distance.cpp" />
     <ClCompile Include="src\physics\geometry\frames\frames.cpp" />
     <ClCompile Include="src\physics\geometry\hulls\hulls.cpp" />
+    <ClCompile Include="src\physics\geometry\meshes\meshes.cpp" />
     <ClCompile Include="src\physics\geometry\shapes\shapes.cpp" />
     <ClCompile Include="src\physics\moving\arcs\arcs.cpp" />
     <ClCompile Include="src\physics\moving\flying\flying.cpp" />
@@ -2164,6 +2167,8 @@
     <ClInclude Include="src\physics\collision\boxes\boxes.h" />
     <ClInclude Include="src\physics\collision\casting\casting.h" />
     <ClInclude Include="src\physics\collision\manifolds\manifolds.h" />
+    <ClInclude Include="src\physics\collision\meshing\meshing.h" />
+    <ClInclude Include="src\physics\collision\tracing\tracing.h" />
     <ClInclude Include="src\physics\collision\tree\tree.h" />
     <ClInclude Include="src\physics\dynamics\axes\axes.h" />
     <ClInclude Include="src\physics\dynamics\bodies\bodies.h" />
@@ -2180,6 +2185,7 @@
     <ClInclude Include="src\physics\geometry\distance\distance.h" />
     <ClInclude Include="src\physics\geometry\frames\frames.h" />
     <ClInclude Include="src\physics\geometry\hulls\hulls.h" />
+    <ClInclude Include="src\physics\geometry\meshes\meshes.h" />
     <ClInclude Include="src\physics\geometry\shapes\shapes.h" />
     <ClInclude Include="src\physics\moving\arcs\arcs.h" />
     <ClInclude Include="src\physics\moving\flying\flying.h" />

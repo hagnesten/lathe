@@ -56,6 +56,8 @@ namespace physics {
 
 	bool queries_closest ( const space& in, stock::vector3 point, float reach, const query_filter& filter, query_hit& out );
 
+	void queries_through_mesh ( const mesh& ground, const body& one, int32_t index, stock::vector3 from, stock::vector3 way, stock::list < query_passage >& out );
+
 	int32_t queries_through ( const space& in, stock::vector3 from, stock::vector3 to, const query_filter& filter, stock::list < query_passage >& out );
 
 }

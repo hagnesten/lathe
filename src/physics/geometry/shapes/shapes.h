@@ -8,6 +8,7 @@
 #include "physics/geometry/distance/distance.h"
 
 #define SHAPES_NO_HULL -1
+#define SHAPES_NO_MESH -1
 #define SHAPES_LAYERS 32
 
 namespace physics {
@@ -17,7 +18,8 @@ namespace physics {
 		SPHERE,
 		CAPSULE,
 		BOX,
-		HULL
+		HULL,
+		MESH
 
 	};
 
@@ -29,6 +31,7 @@ namespace physics {
 		float half_height = 0.5f;
 		stock::vector3 half = { 0.5f, 0.5f, 0.5f };
 		int32_t hull = SHAPES_NO_HULL;
+		int32_t mesh = SHAPES_NO_MESH;
 		float density = 1000.0f;
 		float friction = 0.6f;
 		float restitution = 0.0f;
@@ -60,6 +63,8 @@ namespace physics {
 	proxy shapes_proxy ( const shape& one, const hull* solid, shape_points& room );
 
 	bool shapes_is_hull ( const shape& one );
+
+	bool shapes_is_boxed ( const shape& one );
 
 	hull_view shapes_hull_view ( const shape& one, const hull* solid, box_hull& room );
 
