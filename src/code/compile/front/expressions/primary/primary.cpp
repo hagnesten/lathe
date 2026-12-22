@@ -536,30 +536,15 @@ code::operand code::expressions_variable_place ( translation& t, int32_t index, 
 
 		}
 
-		bool by_reference = here.capture_default == 1 || one.reference;
+		bool by_reference = expressions_captures_address ( t, one, here.capture_default == 1, place );
 		int32_t referred = types_referred ( t.types, one.type );
 		int32_t field_type = by_reference ? types_pointer ( t.types, referred ) : types_unqualified ( t.types, referred );
 		int32_t field_index = expressions_closure_field ( t, here.closure_record, one.name, field_type, place );
-		int32_t made_variable = t.variables.count ( );
-		variable& captured = t.variables.emplace ( );
-
-		captured.name = one.name;
-		captured.type = by_reference ? types_reference ( t.types, referred ) : types_qualified ( t.types, referred, TYPES_CONST );
-		captured.storage = storage_kind::CAPTURE;
-		captured.emission = t.emit;
-		captured.reference = by_reference;
-		captured.number = t.fields [ field_index ].offset;
-		captured.place = place;
-
-		int32_t declared = scopes_declare ( t, t.emissions [ t.emit ].closure_scope, one.name, symbol_kind::VARIABLE );
-
-		t.symbols [ declared ].entity = made_variable;
-		t.symbols [ declared ].type = captured.type;
 		t.emissions [ t.emit ].captured.push ( index );
 		t.emissions [ t.emit ].captured.push ( field_index );
 		t.emissions [ t.emit ].captured.push ( by_reference ? 1 : 0 );
 
-		return expressions_variable ( t, made_variable, place );
+		return expressions_variable ( t, expressions_capture ( t, t.emit, index, field_index, by_reference, place ), place );
 
 	}
 

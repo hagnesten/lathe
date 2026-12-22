@@ -466,6 +466,14 @@ void tests::link_runs ( check& report, const stock::list < code::coff_object >& 
 	os::folder_remove_tree ( root );
 
 }
+void tests::link_ends_main_with_zero ( check& report ) {
+
+	stock::list < code::coff_object > objects;
+
+	if ( link_compile ( "struct held {\n\t~held ( ) { }\n};\n__declspec ( noinline ) int seven ( int one ) {\n\treturn one + 6;\n}\nint main ( ) {\n\theld one;\n\tseven ( 1 );\n}\n", "main.cpp", objects.emplace ( ), report ) )
+		link_runs ( report, objects, "ends.exe", 0, "[basic.start.main] a main that runs off its end returns 0" );
+
+}
 void tests::link_imports_from_system_libraries ( check& report ) {
 
 	if ( !link_windows ( report ) )
@@ -958,6 +966,7 @@ void tests::compile_link_tests ( suite& into ) {
 	into.add ( "link_makes_a_dll_the_system_loads", link_makes_a_dll_the_system_loads );
 	into.add ( "link_makes_a_program_that_runs", link_makes_a_program_that_runs );
 	into.add ( "link_keeps_same_named_types_apart", link_keeps_same_named_types_apart );
+	into.add ( "link_ends_main_with_zero", link_ends_main_with_zero );
 	into.add ( "link_imports_from_system_libraries", link_imports_from_system_libraries );
 	into.add ( "link_reads_clang_objects_and_lld_reads_ours", link_reads_clang_objects_and_lld_reads_ours );
 	into.add ( "link_joins_clang_cpp_by_msvc_names", link_joins_clang_cpp_by_msvc_names );

@@ -20,6 +20,8 @@ namespace tests {
 
 	void globals_are_filled_by_constexpr_functions ( check& report );
 
+	void lambdas_copy_what_they_capture ( check& report );
+
 	void lambdas_become_function_pointers ( check& report );
 
 	void function_names_stand_for_pointers ( check& report );

@@ -552,25 +552,30 @@ void code::mangle_access ( uint8_t access, bool is_static, bool is_virtual, stoc
 
 }
 
-bool code::mangle_plain ( const translation& t, int32_t function_index ) {
+bool code::mangle_starts_program ( const translation& t, int32_t function_index ) {
 
 	const function& one = t.functions [ function_index ];
-	const char* plain [ 6 ] = { "main", "wmain", "WinMain", "wWinMain", "DllMain", "DllEntryPoint" };
+	const char* starts [ 6 ] = { "main", "wmain", "WinMain", "wWinMain", "DllMain", "DllEntryPoint" };
 
-	if ( one.record >= 0 || one.made != function_made::WRITTEN )
+	if ( one.record >= 0 || one.scope != ENTITIES_GLOBAL_SCOPE || one.name < 0 )
 		return false;
 
-	if ( one.flags & FUNCTION_EXTERN_C )
-		return true;
-
-	if ( one.scope != ENTITIES_GLOBAL_SCOPE || one.name < 0 )
-		return false;
-
-	for ( const char* name : plain )
+	for ( const char* name : starts )
 		if ( stock::equal ( names_letters ( t.names, one.name ), name ) )
 			return true;
 
 	return false;
+
+}
+
+bool code::mangle_plain ( const translation& t, int32_t function_index ) {
+
+	const function& one = t.functions [ function_index ];
+
+	if ( one.record >= 0 || one.made != function_made::WRITTEN )
+		return false;
+
+	return ( one.flags & FUNCTION_EXTERN_C ) != 0 || mangle_starts_program ( t, function_index );
 
 }
 

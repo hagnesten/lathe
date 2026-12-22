@@ -168,7 +168,7 @@ int32_t code::closures_instance ( translation& t, int32_t generic, const stock::
 	made.context = shape.context;
 	made.record = shape.record;
 	made.type = type;
-	made.flags = FUNCTION_LAMBDA | FUNCTION_CONST | FUNCTION_INLINE | FUNCTION_DEFINED | ( linkage_internal_record ( t, shape.record ) || linkage_internal_type ( t, type ) ? FUNCTION_INTERNAL : 0u );
+	made.flags = FUNCTION_LAMBDA | FUNCTION_INLINE | FUNCTION_DEFINED | ( shape.changes ? 0u : FUNCTION_CONST ) | ( linkage_internal_record ( t, shape.record ) || linkage_internal_type ( t, type ) ? FUNCTION_INTERNAL : 0u );
 	made.body_first = shape.body;
 	made.parameter_names = names;
 	made.place = shape.place;

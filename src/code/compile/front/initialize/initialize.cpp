@@ -1187,6 +1187,14 @@ int32_t code::initialize_reference ( translation& t, int32_t type, const operand
 	int32_t referred = types_referred ( t.types, type );
 	int64_t offset = 0;
 
+	if ( value.kind == operand_kind::OVERLOADS && types_kind ( t.types, referred ) == type_kind::FUNCTION ) {
+
+		operand pointer = convert_to ( t, value, types_pointer ( t.types, referred ), place, false );
+
+		return expressions_is_bad ( pointer ) ? -1 : convert_materialize ( t, pointer );
+
+	}
+
 	if ( !initialize_reference_fits ( t, type, value, place ) )
 		return -1;
 

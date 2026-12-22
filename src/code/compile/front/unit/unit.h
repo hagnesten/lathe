@@ -161,6 +161,7 @@ namespace code {
 		int32_t context = -1;
 		int32_t result = 0;
 		int32_t place = 0;
+		bool changes = false;
 		stock::list < int32_t > captures;
 		stock::list < int32_t > keys;
 		stock::list < int32_t > instances;

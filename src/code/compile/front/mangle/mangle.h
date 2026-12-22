@@ -64,6 +64,8 @@ namespace code {
 
 	void mangle_access ( uint8_t access, bool is_static, bool is_virtual, stock::writer& out );
 
+	bool mangle_starts_program ( const translation& t, int32_t function_index );
+
 	bool mangle_plain ( const translation& t, int32_t function_index );
 
 	void mangle_function_name ( translation& t, mangle_state& state, int32_t function_index, stock::writer& out );

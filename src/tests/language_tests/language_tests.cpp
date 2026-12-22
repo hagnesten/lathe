@@ -295,6 +295,53 @@ void tests::globals_are_filled_by_constexpr_functions ( check& report ) {
 
 }
 
+void tests::lambdas_copy_what_they_capture ( check& report ) {
+
+	language_runs ( R"(
+		int alive = 0;
+		int copies = 0;
+		struct counted {
+			int value;
+			counted ( int given ) : value ( given ) { alive++; }
+			counted ( const counted& other ) : value ( other.value ) { alive++; copies++; }
+			~counted ( ) { alive--; }
+		};
+		struct flags { unsigned low : 4; unsigned high : 28; };
+		int twice ( int x ) { return x * 2; }
+		int through ( int& number, counted& one, int ( &call ) ( int ), int ( &list ) [ 3 ] ) {
+			auto named = [ number, one, call, list ] { return number + one.value + call ( 4 ) + list [ 1 ]; };
+			auto all = [ = ] { return number * 10 + one.value + list [ 2 ]; };
+			auto seen = [ & ] { return number * 10 + one.value + list [ 2 ]; };
+			if ( copies != 2 || alive != 3 ) return 1;
+			number = 50;
+			one.value = 7;
+			list [ 1 ] = 90;
+			list [ 2 ] = 70;
+			return named ( ) == 17 && all ( ) == 19 && seen ( ) == 577 ? 0 : 2;
+		}
+		int failed ( ) {
+			int number = 1;
+			int list [ 3 ] = { 4, 5, 6 };
+			{
+				counted one ( 3 );
+				if ( int wrong = through ( number, one, twice, list ) ) return wrong;
+				if ( alive != 1 ) return 3;
+			}
+			if ( alive != 0 ) return 4;
+			auto counts = [ number ] ( ) mutable { return ++number; };
+			auto adds = [ number ] ( auto step ) mutable { return number += step; };
+			counts ( );
+			adds ( 5 );
+			if ( counts ( ) != 52 || adds ( 5 ) != 60 || number != 50 ) return 5;
+			flags bits { 9, 1 };
+			auto [ low, high ] = bits;
+			return [ low, high ] { return low * 10 + high; } ( ) == 91 ? 0 : 6;
+		}
+	)", "[expr.prim.lambda.capture] a copy takes the value a reference stands for, copies and destroys classes and arrays, and changes only in a mutable lambda", report );
+	conform_refused ( "void f ( int y ) {\n\tauto g = [ y ] { y = 2; };\n}\n", "cannot assign to a const value", 2, 21, report );
+	conform_refused ( "struct s { int a : 3; };\nvoid f ( s& one ) {\n\tauto& [ a ] = one;\n\tauto g = [ &a ] { return a; };\n}\n", "a bit-field cannot be captured by reference", 4, 14, report );
+
+}
 void tests::lambdas_become_function_pointers ( check& report ) {
 
 	language_runs ( R"(
@@ -612,6 +659,7 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "returned_locals_are_built_in_place", returned_locals_are_built_in_place );
 	into.add ( "variadic_functions_read_their_arguments", variadic_functions_read_their_arguments );
 	into.add ( "globals_are_filled_by_constexpr_functions", globals_are_filled_by_constexpr_functions );
+	into.add ( "lambdas_copy_what_they_capture", lambdas_copy_what_they_capture );
 	into.add ( "lambdas_become_function_pointers", lambdas_become_function_pointers );
 	into.add ( "function_names_stand_for_pointers", function_names_stand_for_pointers );
 	into.add ( "braced_arguments_choose_overloads", braced_arguments_choose_overloads );
