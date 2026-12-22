@@ -17,26 +17,26 @@ void workshop::views_references ( shell& made ) {
 
 	gui::grow ( ui, box, 1.0f );
 
-	for ( int32_t i = 0; i < made.references.count ( ); i++ )
-		files += i == 0 || !( made.references [ i ].file == made.references [ i - 1 ].file ) ? 1 : 0;
+	for ( int32_t i = 0; i < made.references.hits.count ( ); i++ )
+		files += i == 0 || !( made.references.hits [ i ].file == made.references.hits [ i - 1 ].file ) ? 1 : 0;
 
-	if ( made.references_name.empty ( ) )
+	if ( made.references.name.empty ( ) )
 		heading.add ( "Put the caret on a name in the code editor and press Shift+F12 to find every place it is used" );
 	else
-		heading.add ( "'" ).add ( made.references_name ).add ( "': " ).number ( made.references.count ( ) ).add ( made.references.count ( ) == 1 ? " reference in " : " references in " ).number ( files ).add ( files == 1 ? " file" : " files" );
+		heading.add ( "'" ).add ( made.references.name ).add ( "': " ).number ( made.references.hits.count ( ) ).add ( made.references.hits.count ( ) == 1 ? " reference in " : " references in " ).number ( files ).add ( files == 1 ? " file" : " files" );
 
-	gui::keep_start ( ui, gui::label ( ui, heading.get ( ), made.references_name.empty ( ) ? gui::tone::TEXT_DIM : gui::tone::TEXT ) );
+	gui::keep_start ( ui, gui::label ( ui, heading.get ( ), made.references.name.empty ( ) ? gui::tone::TEXT_DIM : gui::tone::TEXT ) );
 
 	int32_t list = gui::scroller ( ui, "reference rows", 0.0f );
 	bool started = ui.pointer.down && !ui.was_down;
 
 	gui::grow ( ui, list, 1.0f );
 
-	for ( int32_t i = 0; i < made.references.count ( ); i++ ) {
+	for ( int32_t i = 0; i < made.references.hits.count ( ); i++ ) {
 
-		const reference_hit& one = made.references [ i ];
+		const reference_hit& one = made.references.hits [ i ];
 
-		if ( i == 0 || !( one.file == made.references [ i - 1 ].file ) ) {
+		if ( i == 0 || !( one.file == made.references.hits [ i - 1 ].file ) ) {
 
 			gui::glyph shape = gui::glyph::FILE;
 			float color [ 4 ] = { };
@@ -63,7 +63,7 @@ void workshop::views_references ( shell& made ) {
 
 		gui::align ( ui, row, gui::node_align::CENTER );
 		ui.nodes [ row ].radius = made.look.radius;
-		ui.nodes [ row ].fill = made.references_picked == i ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
+		ui.nodes [ row ].fill = made.references.picked == i ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 		ui.nodes [ row ].want_height = made.look.control_height;
 		gui::size ( ui, gui::row ( ui, "lead" ), made.look.space_large, 0.0f );
 		gui::end ( ui );
@@ -79,7 +79,7 @@ void workshop::views_references ( shell& made ) {
 
 		if ( started && hovered ) {
 
-			made.references_picked = i;
+			made.references.picked = i;
 
 			if ( ui.pointer.twice )
 				opening = action_line ( "code_edit" ).text ( "file", one.file ).number ( "line", one.line ).take ( );

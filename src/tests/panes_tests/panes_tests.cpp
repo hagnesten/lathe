@@ -181,9 +181,9 @@ void tests::errors_view_filters_and_opens ( check& report ) {
 	at.doc = &bench.doc;
 	fonts::pixel_font_open ( bytes, font );
 	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
-	made.problems.add ( code::problem_level::ERROR, rules.get ( ), 2, 9, "expected ';' after return statement" );
-	made.problems.add ( code::problem_level::WARNING, rules.get ( ), 1, 5, "unused function one" );
-	made.problems.add ( code::problem_level::NOTE, rules.get ( ), 1, 1, "declared here" );
+	made.errors.problems.add ( code::problem_level::ERROR, rules.get ( ), 2, 9, "expected ';' after return statement" );
+	made.errors.problems.add ( code::problem_level::WARNING, rules.get ( ), 1, 5, "unused function one" );
+	made.errors.problems.add ( code::problem_level::NOTE, rules.get ( ), 1, 1, "declared here" );
 	workshop::shell_show ( made, workshop::dock_view::ERRORS );
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
@@ -195,15 +195,15 @@ void tests::errors_view_filters_and_opens ( check& report ) {
 	report.expect ( made.errors_hidden [ 1 ] && !shell_node ( made, gui::node_kind::TEXT, "unused function" ) && shell_node ( made, gui::node_kind::TEXT, "expected ';'" ), "a level's button hides its rows" );
 	shell_click ( made, gui::node_kind::BUTTON, "1 Warning" );
 
-	made.errors_search = stock::text ( "DECLARED" );
+	made.errors.search = stock::text ( "DECLARED" );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "declared here" ) && !shell_node ( made, gui::node_kind::TEXT, "expected ';'" ), "searching keeps the matching rows" );
 
-	made.errors_search = stock::text ( "nothing like it" );
+	made.errors.search = stock::text ( "nothing like it" );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "No problem matches" ) != nullptr, "and says when none match" );
 
-	made.errors_search = stock::text ( );
+	made.errors.search = stock::text ( );
 	shell_frame_at ( made, nullptr, false );
 
 	gui::node row = *shell_node ( made, gui::node_kind::TEXT, "expected ';'" );
@@ -211,7 +211,7 @@ void tests::errors_view_filters_and_opens ( check& report ) {
 	shell_frame_at ( made, &row, false );
 	shell_frame_at ( made, &row, true );
 	shell_frame_at ( made, &row, false );
-	report.expect ( made.problem_picked == 0 && made.code.docs.empty ( ), "a click picks a row" );
+	report.expect ( made.errors.picked == 0 && made.code.docs.empty ( ), "a click picks a row" );
 
 	gui::pointer_state pointer;
 
@@ -227,7 +227,7 @@ void tests::errors_view_filters_and_opens ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( made.code.docs.count ( ) == 1 && made.code.docs [ 0 ].caret.line == 1, "and a double click opens its file at its line" );
 
-	made.problems = code::problems ( );
+	made.errors.problems = code::problems ( );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::BUTTON, "0 Errors" ) && shell_node ( made, gui::node_kind::TEXT, "Open a project" ), "with no problems it says why" );
 	os::folder_remove_tree ( root );
@@ -323,7 +323,7 @@ void tests::references_action_and_view_find_uses ( check& report ) {
 
 	workshop::action_result bare = workshop::actions_command ( registry, at, "code_references name=speed" );
 
-	report.expect ( bare.fine && made.references.count ( ) == 2 && made.references_name == "speed" && bare.message == "2 references to speed in 2 files", bare.message.get ( ) );
+	report.expect ( bare.fine && made.references.hits.count ( ) == 2 && made.references.name == "speed" && bare.message == "2 references to speed in 2 files", bare.message.get ( ) );
 	report.expect ( bare.value.find ( "parts.h(2,8): float speed = 5.0f;" ) >= 0 && bare.value.find ( "rules.cpp(2,15)" ) >= 0, "each use is listed with its place and line" );
 	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::REFERENCES ) ), "and the References view shows them" );
 
@@ -333,7 +333,7 @@ void tests::references_action_and_view_find_uses ( check& report ) {
 	open.lines [ 0 ] = stock::text ( "void move ( player& who ) { float speed = who.speed;" );
 	made.code.docs.push ( open );
 	workshop::actions_command ( registry, at, "code_references name=speed" );
-	report.expect ( made.references.count ( ) == 4, "a file open with changes is searched as it is in the editor" );
+	report.expect ( made.references.hits.count ( ) == 4, "a file open with changes is searched as it is in the editor" );
 	report.expect ( !workshop::actions_command ( registry, at, "code_references name=\"a b\"" ).fine, "only a name can be searched" );
 
 	shell_frame_at ( made, nullptr, false );
@@ -368,7 +368,7 @@ void tests::references_action_and_view_find_uses ( check& report ) {
 	made.ui.focus = made.code.editor;
 	made.ui.keys.chords.push ( stock::text ( "Shift+F12" ) );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.references_name == "speed" && made.log.back ( ).starts ( "code_references name=\"speed\"" ), "Shift+F12 in the code editor finds the name under the caret" );
+	report.expect ( made.references.name == "speed" && made.log.back ( ).starts ( "code_references name=\"speed\"" ), "Shift+F12 in the code editor finds the name under the caret" );
 	at.game = nullptr;
 	os::folder_remove_tree ( root );
 

@@ -747,11 +747,11 @@ void program::editing_profile_browse ( doing_state& state, workshop::shell& made
 
 void program::editing_recovery ( doing_state& state, workshop::shell& made ) {
 
-	made.recover_folder = state.at.game ? workshop::recovering_folder ( workshop::browsing_root ( *state.at.game ) ) : stock::text ( );
-	made.recover_mark = -1;
-	workshop::recovering_find ( made.recover_folder, made.recovered );
+	made.recovery.folder = state.at.game ? workshop::recovering_folder ( workshop::browsing_root ( *state.at.game ) ) : stock::text ( );
+	made.recovery.mark = -1;
+	workshop::recovering_find ( made.recovery.folder, made.recovery.files );
 
-	if ( made.recovered.empty ( ) )
+	if ( made.recovery.files.empty ( ) )
 		return;
 
 	workshop::shell_show ( made, workshop::dock_view::CODE );
@@ -1055,7 +1055,7 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 		said.add ( "the change did not build, so the old code keeps running: " ).add ( all.get ( ), end );
 		workshop::shell_say ( made, stock::text ( said.get ( ), said.size ( ) ).get ( ) );
 		workshop::shell_built ( made, report );
-		made.problem_picked = report.items.empty ( ) ? -1 : 0;
+		made.errors.picked = report.items.empty ( ) ? -1 : 0;
 		code::watch_done ( watch );
 
 		return;
@@ -1075,7 +1075,7 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 	bool playing = made.play.playing;
 
 	workshop::shell_built ( made, report );
-	made.problem_picked = report.items.empty ( ) ? -1 : 0;
+	made.errors.picked = report.items.empty ( ) ? -1 : 0;
 	made.code.indexed = false;
 	made.modules.clear ( );
 	code::live_entries ( *state.live, LIVE_NONE, nullptr, made.modules );

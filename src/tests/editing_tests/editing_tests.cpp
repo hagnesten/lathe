@@ -96,7 +96,7 @@ void tests::editing_swaps_new_code_while_playing ( check& report ) {
 		double after = editing_x ( made->play, 9 );
 
 		report.expect ( after > 5.999 && after < 6.001, "and the next ticks run the changed rule, twice as fast" );
-		report.expect ( made->problems.errors == 0, "a build that worked leaves no errors in the Code tab" );
+		report.expect ( made->errors.problems.errors == 0, "a build that worked leaves no errors in the Code tab" );
 
 		build_write ( module, "game.cpp", "#include \"game.h\"\nnamespace game {\nvoid broken ( ) { return 1; }\n}\n" );
 
@@ -109,7 +109,7 @@ void tests::editing_swaps_new_code_while_playing ( check& report ) {
 
 		}
 
-		bool listed = made->problems.errors > 0 && made->problem_picked == 0 && made->problems.items [ 0 ].file.find ( "game.cpp" ) >= 0 && made->problems.items [ 0 ].line == 3;
+		bool listed = made->errors.problems.errors > 0 && made->errors.picked == 0 && made->errors.problems.items [ 0 ].file.find ( "game.cpp" ) >= 0 && made->errors.problems.items [ 0 ].line == 3;
 
 		report.expect ( made->status.starts ( "the change did not build" ) && listed && made->play.playing && editing_x ( made->play, 9 ) == after, listed ? made->status.get ( ) : "a change that does not build lists its problems in the Code tab, with the game still playing the old code" );
 		code::watch_stop ( watch );
@@ -199,14 +199,14 @@ void tests::editing_opens_a_project_from_the_start_page ( check& report ) {
 
 			bool marked = false;
 
-			for ( const code::problem& one : made->problems.items )
+			for ( const code::problem& one : made->errors.problems.items )
 				marked = marked || ( one.level == code::problem_level::ERROR && one.line == 1 && one.message.find ( "nothing_here" ) >= 0 && stock::path_normalize ( one.file ) == stock::path_normalize ( rules ) );
 
-			report.expect ( marked && made->problems.errors >= 1, "an error typed but not saved shows up after a pause, without a build" );
+			report.expect ( marked && made->errors.problems.errors >= 1, "an error typed but not saved shows up after a pause, without a build" );
 
 			workshop::writing_undo ( made->code.docs [ 0 ] );
 			workshop::views_code_check ( *made );
-			report.expect ( made->problems.errors == 0, "and goes when the change is undone" );
+			report.expect ( made->errors.problems.errors == 0, "and goes when the change is undone" );
 
 		}
 
@@ -416,7 +416,7 @@ void tests::editing_leaves_nothing_of_the_last_project ( check& report ) {
 			made->table_type = stock::text ( "position" );
 			made->state_typed = stock::text ( "before the boss" );
 			made->hierarchy.search = stock::text ( "tower" );
-			made->errors_search = stock::text ( "undeclared" );
+			made->errors.search = stock::text ( "undeclared" );
 			made->finder.typed = stock::text ( "tree" );
 			made->new_scene.name = stock::text ( "cave" );
 			made->content.search = stock::text ( "tree" );
@@ -443,7 +443,7 @@ void tests::editing_leaves_nothing_of_the_last_project ( check& report ) {
 			opened = program::editing_open_choice ( state, *made );
 			report.expect ( opened && made->at->game && made->at->game->name == "SecondLeftTest" && made->doc, made->status.get ( ) );
 			report.expect ( !made->network.running && !made->play.controlled, "the networked game ended with its project, and so did its controls" );
-			report.expect ( made->code.docs.empty ( ) && made->code.active < 0 && made->code.find.empty ( ) && made->errors_search.empty ( ) && made->output_build.find ( stock::text ( "the first build" ) ) < 0, "no code, search or build output of the first project is left" );
+			report.expect ( made->code.docs.empty ( ) && made->code.active < 0 && made->code.find.empty ( ) && made->errors.search.empty ( ) && made->output_build.find ( stock::text ( "the first build" ) ) < 0, "no code, search or build output of the first project is left" );
 			report.expect ( made->selected == 0 && made->chosen.empty ( ) && made->hierarchy.folded.empty ( ) && made->hierarchy.search.empty ( ) && made->finder.typed.empty ( ) && made->table_type.empty ( ) && made->carrying.path.empty ( ), "nor a selection, a search or a file being dragged" );
 			report.expect ( made->content.search.empty ( ) && made->content.everything_root.empty ( ) && made->content.everything.empty ( ) && made->content.labels.empty ( ) && made->content.saved.empty ( ), "nor its files, labels and saved searches" );
 			report.expect ( made->animation.clip == 0 && !made->animation.recording && made->machine.path.empty ( ) && made->turning.path.empty ( ), "nor the clip, machine and turned sheet that were being edited" );

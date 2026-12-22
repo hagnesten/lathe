@@ -591,9 +591,9 @@ void tests::shell_code_tab_edits_code ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "No build problems" ) != nullptr, "with nothing wrong the Code tab says so" );
 
-	made.problems.add ( code::problem_level::ERROR, source.get ( ), 6, 3, "something is wrong" );
-	made.problems.add ( code::problem_level::WARNING, source.get ( ), 11, 1, "something is odd" );
-	made.problem_picked = 0;
+	made.errors.problems.add ( code::problem_level::ERROR, source.get ( ), 6, 3, "something is wrong" );
+	made.errors.problems.add ( code::problem_level::WARNING, source.get ( ), 11, 1, "something is odd" );
+	made.errors.picked = 0;
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TAB, "Code (1)" ) != nullptr, "the tab counts the errors" );
@@ -684,10 +684,10 @@ void tests::shell_code_tab_edits_code ( check& report ) {
 
 	shell_click ( made, gui::node_kind::BUTTON, "Close file" );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.code.docs.count ( ) == 1 && made.leaving == SHELL_LEAVE_FILE && shell_node ( made, gui::node_kind::TEXT, "Save changes?" ) && shell_node ( made, gui::node_kind::BUTTON, "Don't save" ), "closing a file with changes asks whether to save them first" );
+	report.expect ( made.code.docs.count ( ) == 1 && made.leaving.what == SHELL_LEAVE_FILE && shell_node ( made, gui::node_kind::TEXT, "Save changes?" ) && shell_node ( made, gui::node_kind::BUTTON, "Don't save" ), "closing a file with changes asks whether to save them first" );
 	shell_click ( made, gui::node_kind::BUTTON, "Cancel" );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.code.docs.count ( ) == 1 && made.leaving == SHELL_LEAVE_NONE && workshop::writing_dirty ( made.code.docs [ 0 ] ) && !shell_node ( made, gui::node_kind::TEXT, "Save changes?" ), "Cancel keeps it open with its changes" );
+	report.expect ( made.code.docs.count ( ) == 1 && made.leaving.what == SHELL_LEAVE_NONE && workshop::writing_dirty ( made.code.docs [ 0 ] ) && !shell_node ( made, gui::node_kind::TEXT, "Save changes?" ), "Cancel keeps it open with its changes" );
 	shell_click ( made, gui::node_kind::BUTTON, "Close file" );
 	shell_frame_at ( made, nullptr, false );
 	shell_click ( made, gui::node_kind::BUTTON, "Don't save" );
@@ -735,19 +735,19 @@ void tests::shell_asks_to_save_before_leaving ( check& report ) {
 	made.code.docs.push ( one );
 	made.code.docs.push ( two );
 	made.code.active = 0;
-	report.expect ( workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) ) && made.leaving == SHELL_LEAVE_NONE, "with nothing changed Lathe closes without asking" );
+	report.expect ( workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) ) && made.leaving.what == SHELL_LEAVE_NONE, "with nothing changed Lathe closes without asking" );
 
 	made.code.docs [ 0 ].caret = workshop::text_spot { 1, 1 };
 	made.code.docs [ 0 ].anchor = made.code.docs [ 0 ].caret;
 	workshop::writing_insert ( made.code.docs [ 0 ], stock::text ( "\treturn 1;\n" ), false );
-	report.expect ( !workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) ) && made.leaving == SHELL_LEAVE_WINDOW && !made.window_closing, "with a changed file closing Lathe asks first" );
+	report.expect ( !workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) ) && made.leaving.what == SHELL_LEAVE_WINDOW && !made.window_closing, "with a changed file closing Lathe asks first" );
 
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "one.cpp" ) && !shell_node ( made, gui::node_kind::TEXT, "two.h" ), "listing only the files that changed" );
 
 	made.ui.keys.escape = true;
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.leaving == SHELL_LEAVE_NONE && !made.window_closing, "Escape cancels" );
+	report.expect ( made.leaving.what == SHELL_LEAVE_NONE && !made.window_closing, "Escape cancels" );
 
 	workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) );
 	shell_frame_at ( made, nullptr, false );

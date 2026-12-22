@@ -121,8 +121,8 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.start_wanted = &made.start_wanted;
 	at.changes = &made.changes;
 	at.code_docs = &made.code.docs;
-	at.references = &made.references;
-	at.references_name = &made.references_name;
+	at.references = &made.references.hits;
+	at.references_name = &made.references.name;
 	at.check_off = &made.check_off;
 	at.settings_page = &made.settings_page;
 	at.hiding = &made.hiding;
@@ -326,9 +326,9 @@ bool workshop::shell_leave_project ( shell& made ) {
 
 void workshop::shell_built ( shell& made, const code::problems& report ) {
 
-	made.built_problems = report;
-	made.problems = report;
-	made.problem_picked = -1;
+	made.errors.built = report;
+	made.errors.problems = report;
+	made.errors.picked = -1;
 	made.code.check_path = stock::text ( );
 	made.code.check_version = -1;
 
@@ -349,9 +349,9 @@ bool workshop::shell_ask_leave ( shell& made, int32_t what, int32_t file, const 
 	if ( !shell_unsaved ( made, what == SHELL_LEAVE_FILE ? file : -1 ) )
 		return true;
 
-	made.leaving = what;
-	made.leaving_file = file;
-	made.leaving_project = project;
+	made.leaving.what = what;
+	made.leaving.file = file;
+	made.leaving.project = project;
 	made.menu = SHELL_MENU_NONE;
 	made.context.open = false;
 	made.finder.open = false;
@@ -365,13 +365,13 @@ bool workshop::shell_ask_leave ( shell& made, int32_t what, int32_t file, const 
 
 void workshop::shell_leave_answer ( shell& made, bool save, bool go ) {
 
-	int32_t what = made.leaving;
-	int32_t file = made.leaving_file;
-	stock::text project = made.leaving_project;
+	int32_t what = made.leaving.what;
+	int32_t file = made.leaving.file;
+	stock::text project = made.leaving.project;
 
-	made.leaving = SHELL_LEAVE_NONE;
-	made.leaving_file = -1;
-	made.leaving_project = stock::text ( );
+	made.leaving.what = SHELL_LEAVE_NONE;
+	made.leaving.file = -1;
+	made.leaving.project = stock::text ( );
 
 	if ( !go ) {
 
@@ -396,7 +396,7 @@ void workshop::shell_leave_answer ( shell& made, bool save, bool go ) {
 	if ( !save ) {
 
 		for ( const text_document& doc : made.code.docs )
-			recovering_drop ( made.recover_folder, doc.path );
+			recovering_drop ( made.recovery.folder, doc.path );
 
 		made.code.docs.clear ( );
 		made.code.active = -1;
@@ -518,8 +518,8 @@ int32_t workshop::shell_group ( shell& made, int32_t group ) {
 
 		title.add ( dock_view_title ( view ) );
 
-		if ( view == static_cast < int32_t > ( dock_view::CODE ) && made.problems.errors > 0 )
-			title.add ( " (" ).number ( made.problems.errors ).letter ( ')' );
+		if ( view == static_cast < int32_t > ( dock_view::CODE ) && made.errors.problems.errors > 0 )
+			title.add ( " (" ).number ( made.errors.problems.errors ).letter ( ')' );
 
 		if ( gui::tab ( ui, dock_view_key ( view ), title.get ( ), view == shown, group == made.marked ) )
 			dock_show ( made.layout, view );

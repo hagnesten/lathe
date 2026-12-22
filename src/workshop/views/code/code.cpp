@@ -36,7 +36,7 @@ void workshop::views_code ( shell& made ) {
 	gui::grow ( ui, stack, 1.0f );
 	views_code_tabs ( made );
 
-	if ( !made.recovered.empty ( ) )
+	if ( !made.recovery.files.empty ( ) )
 		views_code_recovered ( made );
 
 	if ( made.code.active >= 0 && made.code.active < made.code.docs.count ( ) ) {
@@ -55,7 +55,7 @@ void workshop::views_code ( shell& made ) {
 		if ( before )
 			views_code_editor ( made, before->x, before->y, before->width, before->height, id );
 
-		if ( !made.problems.items.empty ( ) )
+		if ( !made.errors.problems.items.empty ( ) )
 			views_code_problems ( made, true );
 
 	} else {
@@ -235,7 +235,7 @@ void workshop::views_code_problems ( shell& made, bool compact ) {
 
 	gui::context& ui = made.ui;
 
-	if ( made.problems.items.empty ( ) ) {
+	if ( made.errors.problems.items.empty ( ) ) {
 
 		if ( !compact ) {
 
@@ -250,7 +250,7 @@ void workshop::views_code_problems ( shell& made, bool compact ) {
 	}
 
 	int32_t list = gui::scroller ( ui, "problems", 0.0f, made.look.space_small );
-	int32_t rows = stock::min ( made.problems.items.count ( ), CODE_PROBLEM_ROWS );
+	int32_t rows = stock::min ( made.errors.problems.items.count ( ), CODE_PROBLEM_ROWS );
 	stock::text opening;
 
 	if ( compact ) {
@@ -264,17 +264,17 @@ void workshop::views_code_problems ( shell& made, bool compact ) {
 
 	}
 
-	for ( int32_t i = 0; i < made.problems.items.count ( ); i++ ) {
+	for ( int32_t i = 0; i < made.errors.problems.items.count ( ); i++ ) {
 
-		const code::problem& one = made.problems.items [ i ];
+		const code::problem& one = made.errors.problems.items [ i ];
 		stock::writer row;
 		int32_t at = ui.nodes.count ( );
 
 		row.add ( stock::path_name ( one.file ) ).letter ( ':' ).number ( one.line ).letter ( ':' ).number ( one.column ).add ( "  " ).add ( code::problem_level_name ( one.level ) ).add ( ": " ).add ( one.message );
 
-		if ( gui::selectable ( ui, row.get ( ), made.problem_picked == i, i ) ) {
+		if ( gui::selectable ( ui, row.get ( ), made.errors.picked == i, i ) ) {
 
-			made.problem_picked = i;
+			made.errors.picked = i;
 			opening = action_line ( "code_edit" ).text ( "file", one.file ).number ( "line", one.line ).take ( );
 
 		}
@@ -419,9 +419,9 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 	doc.scroll_x = stock::max ( 0.0f, doc.scroll_x );
 	made.code.hovered_problem = -1;
 
-	for ( int32_t i = 0; over && i < made.problems.items.count ( ); i++ ) {
+	for ( int32_t i = 0; over && i < made.errors.problems.items.count ( ); i++ ) {
 
-		const code::problem& one = made.problems.items [ i ];
+		const code::problem& one = made.errors.problems.items [ i ];
 		int32_t row = one.line - 1;
 
 		if ( !views_code_same_file ( one.file, doc.path ) || row < 0 || row >= doc.lines.count ( ) )
@@ -850,27 +850,27 @@ void workshop::views_code_close ( shell& made, int32_t index ) {
 
 void workshop::views_code_keep ( shell& made, int64_t now ) {
 
-	if ( made.recover_folder.empty ( ) || now - made.recover_at < RECOVERING_EVERY )
+	if ( made.recovery.folder.empty ( ) || now - made.recovery.saved_at < RECOVERING_EVERY )
 		return;
 
 	int64_t mark = made.code.docs.count ( );
 
-	made.recover_at = now;
+	made.recovery.saved_at = now;
 
 	for ( int32_t i = 0; i < made.code.docs.count ( ); i++ )
 		mark += ( writing_dirty ( made.code.docs [ i ] ) ? made.code.docs [ i ].version + 1 : 0 ) * ( i + 7 );
 
-	if ( mark == made.recover_mark )
+	if ( mark == made.recovery.mark )
 		return;
 
-	made.recover_mark = mark;
+	made.recovery.mark = mark;
 
 	for ( const text_document& doc : made.code.docs ) {
 
 		if ( writing_dirty ( doc ) )
-			recovering_keep ( made.recover_folder, doc );
+			recovering_keep ( made.recovery.folder, doc );
 		else
-			recovering_drop ( made.recover_folder, doc.path );
+			recovering_drop ( made.recovery.folder, doc.path );
 
 	}
 
@@ -880,7 +880,7 @@ void workshop::views_code_recovered ( shell& made ) {
 
 	gui::context& ui = made.ui;
 	stock::writer said;
-	int32_t count = made.recovered.count ( );
+	int32_t count = made.recovery.files.count ( );
 	int32_t bar = gui::row ( ui, "recovered", made.look.space, made.look.space_small );
 
 	gui::align ( ui, bar, gui::node_align::CENTER );
@@ -891,7 +891,7 @@ void workshop::views_code_recovered ( shell& made ) {
 	said.number ( count ).add ( count == 1 ? " file has changes that were not saved when Lathe last closed: " : " files have changes that were not saved when Lathe last closed: " );
 
 	for ( int32_t i = 0; i < count; i++ )
-		said.add ( i == 0 ? "" : ", " ).add ( stock::path_name ( made.recovered [ i ].path ) );
+		said.add ( i == 0 ? "" : ", " ).add ( stock::path_name ( made.recovery.files [ i ].path ) );
 
 	int32_t words = gui::label ( ui, said.get ( ), gui::tone::TEXT );
 
@@ -905,7 +905,7 @@ void workshop::views_code_recovered ( shell& made ) {
 
 	if ( restore ) {
 
-		for ( const recovered_file& one : made.recovered ) {
+		for ( const recovered_file& one : made.recovery.files ) {
 
 			views_code_open ( made, one.path, 0 );
 
@@ -924,12 +924,12 @@ void workshop::views_code_recovered ( shell& made ) {
 		}
 
 		shell_say ( made, stock::text ( stock::writer ( ).add ( "restored " ).number ( count ).add ( count == 1 ? " file; save it to keep it" : " files; save them to keep them" ).get ( ) ).get ( ) );
-		made.recovered.clear ( );
+		made.recovery.files.clear ( );
 
 	} else if ( discard ) {
 
-		recovering_clear ( made.recover_folder );
-		made.recovered.clear ( );
+		recovering_clear ( made.recovery.folder );
+		made.recovery.files.clear ( );
 		shell_say ( made, "the unsaved changes from last time were dropped" );
 
 	}
@@ -972,7 +972,7 @@ void workshop::views_code_check ( shell& made ) {
 
 		if ( doc.path == made.code.check_path ) {
 
-			made.problems = made.built_problems;
+			made.errors.problems = made.errors.built;
 			made.code.check_path = stock::text ( );
 			made.code.check_version = -1;
 
@@ -999,19 +999,19 @@ void workshop::views_code_merge ( shell& made, const stock::text& path, const co
 	code::problems merged;
 	stock::text wanted = stock::path_normalize ( path );
 
-	for ( const code::problem& one : made.built_problems.items )
+	for ( const code::problem& one : made.errors.built.items )
 		if ( !( stock::path_normalize ( one.file ) == wanted ) )
 			merged.add ( one.level, one.file.get ( ), one.line, one.column, one.message.get ( ) );
 
 	for ( const code::problem& one : live.items )
 		merged.add ( one.level, one.file.get ( ), one.line, one.column, one.message.get ( ) );
 
-	made.problems = merged;
+	made.errors.problems = merged;
 
-	if ( made.problem_picked >= made.problems.items.count ( ) )
-		made.problem_picked = -1;
+	if ( made.errors.picked >= made.errors.problems.items.count ( ) )
+		made.errors.picked = -1;
 
-	if ( made.code.hovered_problem >= made.problems.items.count ( ) )
+	if ( made.code.hovered_problem >= made.errors.problems.items.count ( ) )
 		made.code.hovered_problem = -1;
 
 }
@@ -1021,7 +1021,7 @@ void workshop::views_code_drop ( shell& made, int32_t index ) {
 	if ( index < 0 || index >= made.code.docs.count ( ) )
 		return;
 
-	recovering_drop ( made.recover_folder, made.code.docs [ index ].path );
+	recovering_drop ( made.recovery.folder, made.code.docs [ index ].path );
 	made.code.docs.remove ( index );
 	made.code.suggesting = false;
 	made.code.colors_doc = -1;
@@ -1441,7 +1441,7 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 
 	}
 
-	for ( const code::problem& one : made.problems.items ) {
+	for ( const code::problem& one : made.errors.problems.items ) {
 
 		int32_t row = one.line - 1;
 
@@ -1538,9 +1538,9 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 
 	}
 
-	if ( made.code.hovered_problem >= 0 && made.code.hovered_problem < made.problems.items.count ( ) && made.font ) {
+	if ( made.code.hovered_problem >= 0 && made.code.hovered_problem < made.errors.problems.items.count ( ) && made.font ) {
 
-		const code::problem& one = made.problems.items [ made.code.hovered_problem ];
+		const code::problem& one = made.errors.problems.items [ made.code.hovered_problem ];
 		fonts::text_layout said;
 		fonts::text_style small;
 

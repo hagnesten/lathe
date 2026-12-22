@@ -92,20 +92,20 @@ void tests::recovering_offers_to_restore_or_discard ( check& report ) {
 	at.doc = &bench.doc;
 	fonts::pixel_font_open ( bytes, font );
 	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
-	made.recover_folder = workshop::recovering_folder ( root );
+	made.recovery.folder = workshop::recovering_folder ( root );
 	workshop::writing_load ( doc, rules, why );
 	made.code.docs.push ( doc );
 	made.code.active = 0;
 	made.code.docs [ 0 ].caret = workshop::text_spot { 1, 9 };
 	made.code.docs [ 0 ].anchor = made.code.docs [ 0 ].caret;
 	workshop::writing_insert ( made.code.docs [ 0 ], stock::text ( " + 1" ), false );
-	made.recover_at = 0;
+	made.recovery.saved_at = 0;
 	workshop::views_code_check ( made );
-	report.expect ( os::file_exists ( workshop::recovering_name ( made.recover_folder, rules ) ), "the editor keeps a copy of a changed file every few seconds" );
+	report.expect ( os::file_exists ( workshop::recovering_name ( made.recovery.folder, rules ) ), "the editor keeps a copy of a changed file every few seconds" );
 
 	made.code.docs.clear ( );
 	made.code.active = -1;
-	workshop::recovering_find ( made.recover_folder, made.recovered );
+	workshop::recovering_find ( made.recovery.folder, made.recovery.files );
 	workshop::shell_show ( made, workshop::dock_view::CODE );
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
@@ -113,7 +113,7 @@ void tests::recovering_offers_to_restore_or_discard ( check& report ) {
 
 	shell_click ( made, gui::node_kind::BUTTON, "Restore" );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.code.docs.count ( ) == 1 && workshop::writing_dirty ( made.code.docs [ 0 ] ) && workshop::writing_text ( made.code.docs [ 0 ] ).find ( "return 1 + 1;" ) >= 0 && made.recovered.empty ( ), "Restore opens each file with its changes, not saved yet" );
+	report.expect ( made.code.docs.count ( ) == 1 && workshop::writing_dirty ( made.code.docs [ 0 ] ) && workshop::writing_text ( made.code.docs [ 0 ] ).find ( "return 1 + 1;" ) >= 0 && made.recovery.files.empty ( ), "Restore opens each file with its changes, not saved yet" );
 
 	workshop::writing_undo ( made.code.docs [ 0 ] );
 	report.expect ( !workshop::writing_dirty ( made.code.docs [ 0 ] ), "and one undo takes it back to the file on disk" );
@@ -126,16 +126,16 @@ void tests::recovering_offers_to_restore_or_discard ( check& report ) {
 	again.caret = workshop::text_spot { 0, 0 };
 	again.anchor = again.caret;
 	workshop::writing_insert ( again, stock::text ( "// lost\n" ), false );
-	workshop::recovering_keep ( made.recover_folder, again );
-	workshop::recovering_find ( made.recover_folder, made.recovered );
+	workshop::recovering_keep ( made.recovery.folder, again );
+	workshop::recovering_find ( made.recovery.folder, made.recovery.files );
 	shell_frame_at ( made, nullptr, false );
 	shell_click ( made, gui::node_kind::BUTTON, "Discard" );
 	shell_frame_at ( made, nullptr, false );
 
 	stock::list < workshop::recovered_file > left;
 
-	workshop::recovering_find ( made.recover_folder, left );
-	report.expect ( made.recovered.empty ( ) && left.empty ( ) && made.code.docs.empty ( ), "Discard drops the copies and opens nothing" );
+	workshop::recovering_find ( made.recovery.folder, left );
+	report.expect ( made.recovery.files.empty ( ) && left.empty ( ) && made.code.docs.empty ( ), "Discard drops the copies and opens nothing" );
 	os::folder_remove_tree ( root );
 
 }

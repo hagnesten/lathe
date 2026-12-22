@@ -9,14 +9,14 @@
 
 void workshop::views_leaving ( shell& made ) {
 
-	if ( made.leaving == SHELL_LEAVE_NONE )
+	if ( made.leaving.what == SHELL_LEAVE_NONE )
 		return;
 
 	gui::context& ui = made.ui;
 	stock::list < int32_t > files;
 
 	for ( int32_t i = 0; i < made.code.docs.count ( ); i++ )
-		if ( ( made.leaving != SHELL_LEAVE_FILE || i == made.leaving_file ) && writing_dirty ( made.code.docs [ i ] ) )
+		if ( ( made.leaving.what != SHELL_LEAVE_FILE || i == made.leaving.file ) && writing_dirty ( made.code.docs [ i ] ) )
 			files.push ( i );
 
 	if ( files.empty ( ) ) {
@@ -30,7 +30,7 @@ void workshop::views_leaving ( shell& made ) {
 	stock::writer heading;
 
 	heading.add ( "Save the changes to " ).add ( files.count ( ) == 1 ? "this file" : "these files" );
-	heading.add ( made.leaving == SHELL_LEAVE_FILE ? " before closing it?" : made.leaving == SHELL_LEAVE_PROJECT ? " before opening another project?" : " before closing Lathe?" );
+	heading.add ( made.leaving.what == SHELL_LEAVE_FILE ? " before closing it?" : made.leaving.what == SHELL_LEAVE_PROJECT ? " before opening another project?" : " before closing Lathe?" );
 
 	int32_t shade = gui::overlay ( ui, "leaving shade", 0.0f, 0.0f, ui.width, ui.height, gui::tone::NONE );
 

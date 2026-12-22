@@ -19,21 +19,21 @@ void workshop::views_errors ( shell& made ) {
 
 	gui::grow ( ui, box, 1.0f );
 	gui::align ( ui, bar, gui::node_align::CENTER );
-	views_errors_toggle ( made, 0, made.problems.errors, "Error", "Errors" );
-	views_errors_toggle ( made, 1, made.problems.warnings, "Warning", "Warnings" );
-	views_errors_toggle ( made, 2, made.problems.notes, "Message", "Messages" );
+	views_errors_toggle ( made, 0, made.errors.problems.errors, "Error", "Errors" );
+	views_errors_toggle ( made, 1, made.errors.problems.warnings, "Warning", "Warnings" );
+	views_errors_toggle ( made, 2, made.errors.problems.notes, "Message", "Messages" );
 
 	int32_t search = ui.nodes.count ( );
 
-	if ( gui::field_kept ( gui::text_field ( ui, "errors search", made.errors_search.get ( ), typed ) ) )
-		made.errors_search = typed;
+	if ( gui::field_kept ( gui::text_field ( ui, "errors search", made.errors.search.get ( ), typed ) ) )
+		made.errors.search = typed;
 
 	gui::field_hint ( ui, search, "Search Error List" );
 	gui::with_icon ( ui, search, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
 	gui::grow ( ui, search, 1.0f );
 	gui::end ( ui );
 
-	stock::text filter = ui.nodes [ search ].focused ? ui.editing : made.errors_search;
+	stock::text filter = ui.nodes [ search ].focused ? ui.editing : made.errors.search;
 	int32_t head = gui::row ( ui, "errors head", made.look.space, made.look.space_small );
 
 	gui::size ( ui, gui::row ( ui, "icon room" ), ERRORS_ICON, 0.0f );
@@ -53,9 +53,9 @@ void workshop::views_errors ( shell& made ) {
 
 	gui::grow ( ui, list, 1.0f );
 
-	for ( int32_t i = 0; i < made.problems.items.count ( ); i++ ) {
+	for ( int32_t i = 0; i < made.errors.problems.items.count ( ); i++ ) {
 
-		const code::problem& one = made.problems.items [ i ];
+		const code::problem& one = made.errors.problems.items [ i ];
 
 		if ( !views_errors_shows ( made, one, filter ) )
 			continue;
@@ -67,7 +67,7 @@ void workshop::views_errors ( shell& made ) {
 
 		int32_t row = gui::row ( ui, key.get ( ), made.look.space, made.look.space_small );
 		bool hovered = ui.nodes [ row ].hovered;
-		bool picked = made.problem_picked == i;
+		bool picked = made.errors.picked == i;
 
 		gui::align ( ui, row, gui::node_align::CENTER );
 		ui.nodes [ row ].radius = made.look.radius;
@@ -92,7 +92,7 @@ void workshop::views_errors ( shell& made ) {
 
 		if ( started && hovered ) {
 
-			made.problem_picked = i;
+			made.errors.picked = i;
 
 			if ( ui.pointer.twice )
 				opening = views_errors_open_line ( one );
@@ -103,7 +103,7 @@ void workshop::views_errors ( shell& made ) {
 
 	}
 
-	if ( made.problems.items.empty ( ) )
+	if ( made.errors.problems.items.empty ( ) )
 		gui::label ( ui, made.at && made.at->game ? "No problems from the last build" : "Open a project to see its build problems", gui::tone::TEXT_DIM );
 	else if ( shown == 0 )
 		gui::label ( ui, "No problem matches the filters", gui::tone::TEXT_DIM );

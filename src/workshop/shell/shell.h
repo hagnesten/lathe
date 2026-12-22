@@ -313,6 +313,40 @@ namespace workshop {
 
 	};
 
+	struct errors_view {
+
+		code::problems problems;
+		code::problems built;
+		int32_t picked = -1;
+		stock::text search;
+
+	};
+
+	struct references_view {
+
+		stock::text name;
+		stock::list < reference_hit > hits;
+		int32_t picked = -1;
+
+	};
+
+	struct leaving_view {
+
+		int32_t what = SHELL_LEAVE_NONE;
+		int32_t file = -1;
+		stock::text project;
+
+	};
+
+	struct recovery_state {
+
+		stock::text folder;
+		stock::list < recovered_file > files;
+		int64_t saved_at = 0;
+		int64_t mark = -1;
+
+	};
+
 	struct shell_project {
 
 		document* doc = nullptr;
@@ -379,22 +413,12 @@ namespace workshop {
 		new_scene_view new_scene;
 		stock::text settings_browse;
 		int32_t history_seen = -1;
-		code::problems problems;
-		code::problems built_problems;
-		int32_t problem_picked = -1;
-		stock::text errors_search;
+		errors_view errors;
 		stock::list < stock::text > output_build;
-		stock::text references_name;
-		stock::list < reference_hit > references;
-		int32_t references_picked = -1;
+		references_view references;
 		code_view code;
-		int32_t leaving = SHELL_LEAVE_NONE;
-		int32_t leaving_file = -1;
-		stock::text leaving_project;
-		stock::text recover_folder;
-		stock::list < recovered_file > recovered;
-		int64_t recover_at = 0;
-		int64_t recover_mark = -1;
+		leaving_view leaving;
+		recovery_state recovery;
 
 	};
 
