@@ -7,6 +7,7 @@
 #define GAME_ASPECT ( 16.0f / 9.0f )
 #define GAME_FACE 3u
 #define GAME_BAR 30.0f
+#define GAME_NARROW 560.0f
 
 namespace workshop {
 
@@ -15,6 +16,8 @@ namespace workshop {
 	void views_game_tile ( shell& made, int32_t player );
 
 	void views_game_bar ( shell& made );
+
+	void views_game_watch ( shell& made );
 
 	void views_game_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 

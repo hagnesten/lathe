@@ -234,7 +234,9 @@ void kills ( lathe::events < death > deaths, lathe::replay tape ) {
 }
 ```
 
-The two numbers are the seconds to show before and after the moment, 5 and 3 if left out. When a networked game is recorded, only the server's marks are kept, never one a player's computer guessed. Without a recording nothing is kept, so a game can always mark. While watching, turn on Marked parts in the Game view's bar to go from one part to the next.
+The two numbers are the seconds to show before and after the moment, 5 and 3 if left out. When a networked game is recorded, only the server's marks are kept, never one a player's computer guessed. Without a recording nothing is kept, so a game can always mark. While watching, turn on Marked parts in the Game view's bar to go from one part to the next. The timeline shows the parts in orange:
+
+![A recording whose four kills are marked on the timeline](../media/marks-view.png)
 
 ### Hits shown at once
 
