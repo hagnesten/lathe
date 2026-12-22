@@ -53,7 +53,12 @@ bool match::repeating_open ( const world::world_replay& tape, const match_game& 
 	in.raw ( again.world.data ( ), again.world.count ( ) );
 	again.rules.players = static_cast < double > ( players );
 
-	return hosted_open ( out, again, net::sim_settings ( ), nullptr, &nowhere, why );
+	if ( !hosted_open ( out, again, net::sim_settings ( ), nullptr, &nowhere, why ) )
+		return false;
+
+	out.play.asking.closed = true;
+
+	return true;
 
 }
 

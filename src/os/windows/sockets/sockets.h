@@ -62,6 +62,19 @@ namespace os {
 
 	};
 
+	struct win32_name_answer {
+
+		int32_t flags;
+		int32_t family;
+		int32_t kind;
+		int32_t protocol;
+		uint64_t address_size;
+		wchar_t* canonical;
+		const uint8_t* address;
+		win32_name_answer* next;
+
+	};
+
 	struct win32_socket_poll {
 
 		uint64_t socket = 0;
@@ -111,6 +124,10 @@ extern "C" {
 	__declspec ( dllimport ) int32_t __stdcall ioctlsocket ( uint64_t socket, int32_t command, uint32_t* value );
 
 	__declspec ( dllimport ) int32_t __stdcall WSAIoctl ( uint64_t socket, uint32_t code, void* given, uint32_t given_size, void* back, uint32_t back_size, uint32_t* returned, void* overlapped, void* routine );
+
+	__declspec ( dllimport ) int32_t __stdcall GetAddrInfoW ( const wchar_t* name, const wchar_t* service, const os::win32_name_answer* wish, os::win32_name_answer** out );
+
+	__declspec ( dllimport ) void __stdcall FreeAddrInfoW ( os::win32_name_answer* of );
 
 	__declspec ( dllimport ) int32_t __stdcall WSAPoll ( os::win32_socket_poll* sockets, uint32_t count, int32_t milliseconds );
 

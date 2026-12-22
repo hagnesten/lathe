@@ -463,6 +463,10 @@
     <ClCompile Include="src\net\transport\packets\packets.cpp" />
     <ClCompile Include="src\net\transport\wires\wires.cpp" />
     <ClCompile Include="src\net\web\certificates\certificates.cpp" />
+    <ClCompile Include="src\net\web\chatter\chatter.cpp" />
+    <ClCompile Include="src\net\web\errands\errands.cpp" />
+    <ClCompile Include="src\net\web\exchange\exchange.cpp" />
+    <ClCompile Include="src\net\web\places\places.cpp" />
     <ClCompile Include="src\net\web\secrets\secrets.cpp" />
     <ClCompile Include="src\net\web\secure\secure.cpp" />
     <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp" />
@@ -486,6 +490,7 @@
     <ClCompile Include="src\os\memory\pages\pages.cpp" />
     <ClCompile Include="src\os\memory\runnable\runnable.cpp" />
     <ClCompile Include="src\os\network\addresses\addresses.cpp" />
+    <ClCompile Include="src\os\network\naming\naming.cpp" />
     <ClCompile Include="src\os\network\sockets\sockets.cpp" />
     <ClCompile Include="src\os\network\tcp\tcp.cpp" />
     <ClCompile Include="src\os\network\trusted\trusted.cpp" />
@@ -546,6 +551,7 @@
     <ClCompile Include="src\play\animating\animating.cpp" />
     <ClCompile Include="src\play\answering\answering.cpp" />
     <ClCompile Include="src\play\arriving\arriving.cpp" />
+    <ClCompile Include="src\play\asking\asking.cpp" />
     <ClCompile Include="src\play\bodies\bodies.cpp" />
     <ClCompile Include="src\play\characters\characters.cpp" />
     <ClCompile Include="src\play\delays\delays.cpp" />
@@ -1026,6 +1032,7 @@
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
     <ClCompile Include="src\tests\watching_tests\watching_tests.cpp" />
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp" />
+    <ClCompile Include="src\tests\web_tests\web_tests.cpp" />
     <ClCompile Include="src\tests\webp_tests\webp_tests.cpp" />
     <ClCompile Include="src\tests\webp_tools\webp_tools.cpp" />
     <ClCompile Include="src\tests\wide_tests\wide_tests.cpp" />
@@ -1657,6 +1664,10 @@
     <ClInclude Include="src\net\transport\packets\packets.h" />
     <ClInclude Include="src\net\transport\wires\wires.h" />
     <ClInclude Include="src\net\web\certificates\certificates.h" />
+    <ClInclude Include="src\net\web\chatter\chatter.h" />
+    <ClInclude Include="src\net\web\errands\errands.h" />
+    <ClInclude Include="src\net\web\exchange\exchange.h" />
+    <ClInclude Include="src\net\web\places\places.h" />
     <ClInclude Include="src\net\web\secrets\secrets.h" />
     <ClInclude Include="src\net\web\secure\secure.h" />
     <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h" />
@@ -1680,6 +1691,7 @@
     <ClInclude Include="src\os\memory\pages\pages.h" />
     <ClInclude Include="src\os\memory\runnable\runnable.h" />
     <ClInclude Include="src\os\network\addresses\addresses.h" />
+    <ClInclude Include="src\os\network\naming\naming.h" />
     <ClInclude Include="src\os\network\sockets\sockets.h" />
     <ClInclude Include="src\os\network\tcp\tcp.h" />
     <ClInclude Include="src\os\network\trusted\trusted.h" />
@@ -1757,6 +1769,7 @@
     <ClInclude Include="src\play\animating\animating.h" />
     <ClInclude Include="src\play\answering\answering.h" />
     <ClInclude Include="src\play\arriving\arriving.h" />
+    <ClInclude Include="src\play\asking\asking.h" />
     <ClInclude Include="src\play\bodies\bodies.h" />
     <ClInclude Include="src\play\characters\characters.h" />
     <ClInclude Include="src\play\delays\delays.h" />
@@ -2251,6 +2264,7 @@
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />
     <ClInclude Include="src\tests\watching_tests\watching_tests.h" />
     <ClInclude Include="src\tests\wav_tests\wav_tests.h" />
+    <ClInclude Include="src\tests\web_tests\web_tests.h" />
     <ClInclude Include="src\tests\webp_tests\webp_tests.h" />
     <ClInclude Include="src\tests\webp_tools\webp_tools.h" />
     <ClInclude Include="src\tests\wide_tests\wide_tests.h" />

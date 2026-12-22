@@ -546,6 +546,43 @@ The program listens for web requests there. Each is a `POST /` with JSON:
 
 A player's game sends what that player's computer has been told, so hidden enemies are not in it. A watcher is told everything: set `watch_delay` so that a watcher's overlay cannot give a player away.
 
+### Asking a web server
+
+Any system but a drawing one can take a `lathe::web` parameter and talk to a web server, for accounts, scores or a list of news:
+
+```
+[[lathe::system ( frame )]]
+void game::news ( lathe::web net, news_page& page ) {
+
+	if ( page.number == 0 )
+		page.number = net.get ( "https://kite.example/news.txt" );
+
+	lathe::web_answer got = net.look ( page.number );
+
+	if ( got.state == lathe::web_state::DONE && got.status == 200 )
+		page.take ( got.body, got.size );
+}
+```
+
+`get ( address )` and `ask ( request )` return at once with a number, or 0 if 256 are held already. `look ( number )` gives the state, and when it is `DONE` the status, the headers as lines, and the body, which stays until `end ( number )`. `FAILED` comes with a `problem` to show. A page that answers 404 is `DONE` with that status.
+
+| Field of `web_request` | Starts as | |
+| --- | --- | --- |
+| `address` | | `http://` or `https://`, or `ws://` or `wss://` for a socket |
+| `method` | `GET` | any other, such as `POST` |
+| `headers` | none | lines such as `Authorization: Bearer 12`, one after the other |
+| `body`, `size` | none | up to 64 MB |
+| `seconds` | 30 | the longest the whole request may take; for a socket, until it is open |
+| `most` | 16 MB | the largest answer, or message of a socket, that is taken |
+| `trusted` | none | certificates as PEM text to trust instead of the computer's own |
+
+A socket stays open for messages both ways. When its state is `OPEN`, `say ( number, words )` and `send ( number, bytes, size )` send, and `hear ( number, message )` takes the next that has come and returns false when there is none. `end` closes it.
+
+Sixteen run at a time and the others wait their turn. A request follows up to five redirects, never from `https` to `http`, and leaves out `Authorization` and `Cookie` when it is sent to another server.
+
+`https` and `wss` speak TLS 1.3 only, with AES-128-GCM or ChaCha20-Poly1305 over X25519; a server that offers nothing newer than TLS 1.2 is refused. The certificate must be signed, by way of those the server sends, by one the computer trusts: Windows is asked for it, and Linux keeps them in files such as `/etc/ssl/certs/ca-certificates.crt`. Lathe then checks the signatures, dates, names and limits itself. It does not ask whether a certificate was revoked. For a server of one's own, `trusted` takes its certificate and no other.
+
+A key written into a game can be read by whoever has the game, so requests that need a secret belong on a dedicated server. There a system of the tick may use what came back. Running a recording again asks nobody, so a match that depended on an answer differs from the tick in which it came.
 ### Losing the connection
 
 When a player's connection is lost rather than left, the server keeps their slot for `seat_held` seconds. It sends the event `lathe::net_away` with `away` set, gives their entity an input with nothing pressed, and leaves the rest to the game: a round-based shooter may let the body stand, another may hand it to a bot. Their own game shows the last thing it had with `network.joining` set, and tries again until it is back or the time is over. Back in time, they get the same slot, and `net_away` comes with `away` clear. After that time, or when a player leaves on purpose, the slot is free and `net_peer` says so.

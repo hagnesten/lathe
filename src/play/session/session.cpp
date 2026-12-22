@@ -79,6 +79,8 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	navigating_add ( state.plan, &state.in->types );
 	state.host.output.ray = bodies_ray;
 	state.host.output.parts = hitting_parts;
+	state.host.output.desk = &state;
+	state.host.output.web_ask = asking_hear;
 	state.host.output.recorder = &state;
 	state.host.output.mark = recording_mark;
 	timing_apply ( state.time, state.plan );
@@ -613,6 +615,7 @@ double play::play_shown_time ( const play_state& state ) {
 void play::play_stop ( play_state& state ) {
 
 	hearing_stop ( state.hearing );
+	net::errands_drop ( state.asking.errands );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );
 

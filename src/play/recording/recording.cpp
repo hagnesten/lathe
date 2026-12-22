@@ -180,6 +180,7 @@ world::replay_check play::recording_check ( const world::world_replay& tape, con
 
 	probe.remembering = false;
 	probe.time = time;
+	probe.asking.closed = true;
 
 	if ( tape.hashes.empty ( ) ) {
 

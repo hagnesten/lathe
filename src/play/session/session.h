@@ -15,6 +15,7 @@
 #include "gui/game/stage/stage.h"
 #include "input/actions/actions.h"
 #include "input/devices/devices.h"
+#include "play/asking/asking.h"
 #include "play/hearing/hearing.h"
 #include "play/lineup/lineup.h"
 #include "play/timing/timing.h"
@@ -77,6 +78,7 @@ namespace play {
 		stock::list < world::replay_mark > marks;
 		play_watch watch;
 		hearing_state hearing;
+		asking_state asking;
 		bool aloud = false;
 		timing time;
 		world::smoothing smooth;

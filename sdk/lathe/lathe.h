@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 10u
+#define LATHE_SDK_VERSION 11u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -1627,6 +1627,52 @@ namespace lathe {
 
 	};
 
+	enum class web_act : int32_t {
+
+		ASK,
+		LOOK,
+		SAY,
+		HEAR,
+		END
+
+	};
+
+	enum class web_state : int32_t {
+
+		NONE,
+		WAITING,
+		OPEN,
+		DONE,
+		FAILED
+
+	};
+
+	struct web_request {
+
+		const char* address = nullptr;
+		const char* method = "GET";
+		const char* headers = nullptr;
+		const void* body = nullptr;
+		int64_t size = 0;
+		bool words = false;
+		const char* trusted = nullptr;
+		float seconds = 30.0f;
+		int64_t most = 16777216;
+
+	};
+
+	struct web_answer {
+
+		web_state state = web_state::NONE;
+		int32_t status = 0;
+		const char* headers = "";
+		const char* body = "";
+		int64_t size = 0;
+		bool words = false;
+		const char* problem = "";
+
+	};
+
 	enum class seat_act : int32_t {
 
 		ALLOWED,
@@ -1897,6 +1943,7 @@ namespace lathe {
 		const char* ( *online_code ) ( context* at ) = nullptr;
 		int32_t ( *online_listings ) ( context* at, const listing** out ) = nullptr;
 		bool ( *online_speaking ) ( context* at, int32_t slot ) = nullptr;
+		bool ( *web_ask ) ( context* at, web_act act, int32_t* number, const web_request* request, web_answer* out ) = nullptr;
 
 	};
 
@@ -2782,6 +2829,77 @@ namespace lathe {
 
 			if ( at->calls->replay_mark )
 				at->calls->replay_mark ( at, name, before, after );
+
+		}
+
+	};
+
+	struct web {
+
+		context* at = nullptr;
+
+		int32_t ask ( const web_request& request ) const {
+
+			int32_t number = 0;
+
+			return at->calls->web_ask && at->calls->web_ask ( at, web_act::ASK, &number, &request, nullptr ) ? number : 0;
+
+		}
+
+		int32_t get ( const char* address ) const {
+
+			web_request made;
+
+			made.address = address;
+
+			return ask ( made );
+
+		}
+
+		web_answer look ( int32_t number ) const {
+
+			web_answer out;
+
+			if ( at->calls->web_ask )
+				at->calls->web_ask ( at, web_act::LOOK, &number, nullptr, &out );
+
+			return out;
+
+		}
+
+		bool say ( int32_t number, const char* words ) const {
+
+			web_request made;
+
+			made.body = words;
+			made.size = words ? __builtin_strlen ( words ) : 0;
+			made.words = true;
+
+			return at->calls->web_ask && at->calls->web_ask ( at, web_act::SAY, &number, &made, nullptr );
+
+		}
+
+		bool send ( int32_t number, const void* bytes, int64_t size ) const {
+
+			web_request made;
+
+			made.body = bytes;
+			made.size = size;
+
+			return at->calls->web_ask && at->calls->web_ask ( at, web_act::SAY, &number, &made, nullptr );
+
+		}
+
+		bool hear ( int32_t number, web_answer& out ) const {
+
+			return at->calls->web_ask && at->calls->web_ask ( at, web_act::HEAR, &number, nullptr, &out );
+
+		}
+
+		void end ( int32_t number ) const {
+
+			if ( at->calls->web_ask )
+				at->calls->web_ask ( at, web_act::END, &number, nullptr, nullptr );
 
 		}
 

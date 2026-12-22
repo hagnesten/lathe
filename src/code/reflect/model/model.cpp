@@ -511,6 +511,13 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					if ( made.when == model_phase::DRAW )
 						fail ( one.file, one.line, one.column, made.name.get ( ), " draws and cannot change what a player may do", nullptr );
 
+				} else if ( kind.name == "lathe::web" ) {
+
+					given.kind = parameter_kind::WEB;
+
+					if ( made.when == model_phase::DRAW )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " draws and cannot ask the web", nullptr );
+
 				} else if ( kind.name == "lathe::replay" ) {
 
 					given.kind = parameter_kind::REPLAY;

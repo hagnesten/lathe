@@ -269,6 +269,7 @@
 #include "tests/vorbis_tests/vorbis_tests.h"
 #include "tests/watching_tests/watching_tests.h"
 #include "tests/wav_tests/wav_tests.h"
+#include "tests/web_tests/web_tests.h"
 #include "tests/webp_tests/webp_tests.h"
 #include "tests/wide_tests/wide_tests.h"
 #include "tests/window_tests/window_tests.h"
@@ -554,6 +555,7 @@ void tests::areas_add ( suite& into ) {
 	vorbis_tests ( into );
 	watching_tests ( into );
 	wav_tests ( into );
+	web_tests ( into );
 	webp_tests ( into );
 	wide_tests ( into );
 	window_tests ( into );

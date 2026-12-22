@@ -60,6 +60,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.online_code = module_online_code;
 	host.calls.online_listings = module_online_listings;
 	host.calls.online_speaking = module_online_speaking;
+	host.calls.web_ask = module_web_ask;
 	host.calls.seat_ask = module_seat_ask;
 	host.calls.replay_mark = module_replay_mark;
 	host.calls.asset_find = module_asset_find;
@@ -599,6 +600,14 @@ bool code::module_online_speaking ( lathe::context* at, int32_t slot ) {
 	module_output* out = module_output_of ( at );
 
 	return out && out->online_speaking && out->online_speaking ( out->party, slot );
+
+}
+
+bool code::module_web_ask ( lathe::context* at, lathe::web_act act, int32_t* number, const lathe::web_request* request, lathe::web_answer* out ) {
+
+	module_output* output = module_output_of ( at );
+
+	return output && output->web_ask && number && output->web_ask ( output->desk, act, *number, request, out );
 
 }
 

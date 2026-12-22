@@ -469,6 +469,10 @@ SOURCES = \
 	src/net/transport/packets/packets.cpp \
 	src/net/transport/wires/wires.cpp \
 	src/net/web/certificates/certificates.cpp \
+	src/net/web/chatter/chatter.cpp \
+	src/net/web/errands/errands.cpp \
+	src/net/web/exchange/exchange.cpp \
+	src/net/web/places/places.cpp \
 	src/net/web/secrets/secrets.cpp \
 	src/net/web/secure/secure.cpp \
 	src/os/devices/hid/report_descriptor/report_descriptor.cpp \
@@ -519,6 +523,7 @@ SOURCES = \
 	src/os/memory/pages/pages.cpp \
 	src/os/memory/runnable/runnable.cpp \
 	src/os/network/addresses/addresses.cpp \
+	src/os/network/naming/naming.cpp \
 	src/os/network/sockets/sockets.cpp \
 	src/os/network/tcp/tcp.cpp \
 	src/os/network/trusted/trusted.cpp \
@@ -578,6 +583,7 @@ SOURCES = \
 	src/play/animating/animating.cpp \
 	src/play/answering/answering.cpp \
 	src/play/arriving/arriving.cpp \
+	src/play/asking/asking.cpp \
 	src/play/bodies/bodies.cpp \
 	src/play/characters/characters.cpp \
 	src/play/delays/delays.cpp \
@@ -1058,6 +1064,7 @@ SOURCES = \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
 	src/tests/watching_tests/watching_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
+	src/tests/web_tests/web_tests.cpp \
 	src/tests/webp_tests/webp_tests.cpp \
 	src/tests/webp_tools/webp_tools.cpp \
 	src/tests/wide_tests/wide_tests.cpp \
@@ -1689,6 +1696,10 @@ HEADERS = \
 	src/net/transport/packets/packets.h \
 	src/net/transport/wires/wires.h \
 	src/net/web/certificates/certificates.h \
+	src/net/web/chatter/chatter.h \
+	src/net/web/errands/errands.h \
+	src/net/web/exchange/exchange.h \
+	src/net/web/places/places.h \
 	src/net/web/secrets/secrets.h \
 	src/net/web/secure/secure.h \
 	src/os/devices/hid/report_descriptor/report_descriptor.h \
@@ -1743,6 +1754,7 @@ HEADERS = \
 	src/os/memory/pages/pages.h \
 	src/os/memory/runnable/runnable.h \
 	src/os/network/addresses/addresses.h \
+	src/os/network/naming/naming.h \
 	src/os/network/sockets/sockets.h \
 	src/os/network/tcp/tcp.h \
 	src/os/network/trusted/trusted.h \
@@ -1802,6 +1814,7 @@ HEADERS = \
 	src/play/animating/animating.h \
 	src/play/answering/answering.h \
 	src/play/arriving/arriving.h \
+	src/play/asking/asking.h \
 	src/play/bodies/bodies.h \
 	src/play/characters/characters.h \
 	src/play/delays/delays.h \
@@ -2296,6 +2309,7 @@ HEADERS = \
 	src/tests/vorbis_tests/vorbis_tests.h \
 	src/tests/watching_tests/watching_tests.h \
 	src/tests/wav_tests/wav_tests.h \
+	src/tests/web_tests/web_tests.h \
 	src/tests/webp_tests/webp_tests.h \
 	src/tests/webp_tools/webp_tools.h \
 	src/tests/wide_tests/wide_tests.h \
