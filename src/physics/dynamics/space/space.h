@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "jobs/pool/pool.h"
 #include "stock/math/vectors/vectors.h"
 #include "physics/geometry/frames/frames.h"
 #include "physics/geometry/hulls/hulls.h"
@@ -13,6 +14,7 @@
 #include "physics/dynamics/contacts/contacts.h"
 #include "physics/dynamics/joints/joints.h"
 #include "physics/dynamics/gears/gears.h"
+#include "physics/dynamics/room/room.h"
 
 #define SPACE_NONE -1
 #define SPACE_ROTATION_MOST 0.785398163f
@@ -72,15 +74,6 @@ namespace physics {
 
 	};
 
-	struct body_pair {
-
-		int32_t a = -1;
-		int32_t b = -1;
-		uint64_t key_a = 0;
-		uint64_t key_b = 0;
-
-	};
-
 	struct space_key {
 
 		uint64_t key = 0;
@@ -103,17 +96,10 @@ namespace physics {
 		stock::list < uint64_t > apart;
 		uint64_t next_key = 1;
 		int64_t steps = 0;
-		stock::list < body_pair > pairs;
-		stock::list < contact > fresh;
-		stock::list < int32_t > found;
-		stock::list < motion > motions;
-		stock::list < contact_constraint > constraints;
-		stock::list < int32_t > active_joints;
-		stock::list < int32_t > active_gears;
-		stock::list < int32_t > islands;
-		stock::list < uint8_t > island_awake;
-		stock::list < float > island_rest;
-		collide_room room;
+		stock::list < int32_t > order;
+		stock::list < int32_t > ranks;
+		bool ordered = false;
+		step_room room;
 
 	};
 
@@ -135,7 +121,7 @@ namespace physics {
 
 	const body* space_body ( const space& in, int32_t index );
 
-	int32_t space_find ( const space& in, uint64_t key );
+	int32_t space_find ( space& in, uint64_t key );
 
 	int32_t space_count ( const space& in );
 
@@ -155,31 +141,19 @@ namespace physics {
 
 	joint* space_joint ( space& in, int32_t index );
 
-	void space_update_box ( space& in, int32_t index );
+	void space_measure_box ( const space& in, body& one );
 
-	bool space_pair_allowed ( const space& in, int32_t a, int32_t b );
+	void space_place_box ( space& in, int32_t index );
 
-	bool space_queries ( const body& one );
+	void space_put_in_order ( space& in );
 
-	void space_step ( space& in, float step );
-
-	void space_find_pairs ( space& in );
-
-	void space_collide ( space& in );
-
-	void space_collide_pair ( space& in, const body_pair& pair, const contact* before );
+	void space_step ( space& in, float step, jobs::pool* workers = nullptr );
 
 	void space_islands ( space& in );
 
 	int32_t space_island_root ( space& in, int32_t index );
 
 	void space_island_join ( space& in, int32_t a, int32_t b );
-
-	void space_solve ( space& in, float step );
-
-	void space_integrate ( space& in, float step );
-
-	void space_finish ( space& in, float step );
 
 	void space_sleep ( space& in );
 
@@ -190,6 +164,8 @@ namespace physics {
 	void space_save_contacts ( const space& in, stock::list < uint8_t >& out );
 
 	bool space_load_contacts ( space& in, const uint8_t* bytes, int32_t size );
+
+	bool space_holds_contacts ( const space& in, const uint8_t* bytes, int32_t size );
 
 	void space_save_joints ( const space& in, stock::list < uint8_t >& out );
 

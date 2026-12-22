@@ -1465,6 +1465,9 @@
     <Filter Include="src\jobs\crew">
       <UniqueIdentifier>{A669922F-EBEE-6BF4-B2E9-374F6A4F6A9F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\jobs\gang">
+      <UniqueIdentifier>{EE131966-16A3-17EE-8600-B0E2B0BCAF5C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\jobs\graph">
       <UniqueIdentifier>{34E828C7-CCAA-782F-14FF-7A3C1C99C9F2}</UniqueIdentifier>
     </Filter>
@@ -2170,6 +2173,9 @@
     <Filter Include="src\physics\dynamics\bodies">
       <UniqueIdentifier>{2BC2D580-3473-D12C-E7B4-D9ECF9F57017}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\dynamics\colors">
+      <UniqueIdentifier>{80038AF4-1940-CDAF-A81A-F56D613ADBB0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\dynamics\contacts">
       <UniqueIdentifier>{8DB78DBB-0AD1-590C-3CC6-1D848EF2A31F}</UniqueIdentifier>
     </Filter>
@@ -2179,11 +2185,23 @@
     <Filter Include="src\physics\dynamics\joints">
       <UniqueIdentifier>{140637F3-688D-ABD5-6970-0566C582A20C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\dynamics\lanes">
+      <UniqueIdentifier>{24EDBD87-1C2E-6F29-CE60-7E2C618FC43E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\dynamics\queries">
       <UniqueIdentifier>{EDB807CB-ADB0-260E-FB81-4D70FCADE8F2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\dynamics\room">
+      <UniqueIdentifier>{4C5F4543-B642-2CCC-21A0-EE57B68FACD3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\dynamics\solving">
+      <UniqueIdentifier>{AC49CB9E-E891-0C96-E6C8-50C30186FD0D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\dynamics\space">
       <UniqueIdentifier>{A2686825-FC35-D2D2-7B6C-A83FE4E2462A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\dynamics\touching">
+      <UniqueIdentifier>{194AF714-79BE-27AE-F526-8753996CCC17}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\physics\geometry">
       <UniqueIdentifier>{A71E3E87-88A6-8D09-4698-4EBE0F5CD1BB}</UniqueIdentifier>
@@ -3108,6 +3126,9 @@
     </Filter>
     <Filter Include="src\stock\math\vectors">
       <UniqueIdentifier>{46113920-C8E3-B38A-A6FB-3B6E590F3B31}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\math\wide">
+      <UniqueIdentifier>{039C74A7-5542-98D1-4D88-1F2699AD80ED}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\memory">
       <UniqueIdentifier>{CC8AAA7F-90D5-82D8-B901-B814DF916255}</UniqueIdentifier>
@@ -6318,6 +6339,9 @@
     <ClCompile Include="src\jobs\crew\crew.cpp">
       <Filter>src\jobs\crew</Filter>
     </ClCompile>
+    <ClCompile Include="src\jobs\gang\gang.cpp">
+      <Filter>src\jobs\gang</Filter>
+    </ClCompile>
     <ClCompile Include="src\jobs\graph\graph.cpp">
       <Filter>src\jobs\graph</Filter>
     </ClCompile>
@@ -6858,6 +6882,9 @@
     <ClCompile Include="src\physics\dynamics\bodies\bodies.cpp">
       <Filter>src\physics\dynamics\bodies</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\dynamics\colors\colors.cpp">
+      <Filter>src\physics\dynamics\colors</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\dynamics\contacts\contacts.cpp">
       <Filter>src\physics\dynamics\contacts</Filter>
     </ClCompile>
@@ -6867,11 +6894,20 @@
     <ClCompile Include="src\physics\dynamics\joints\joints.cpp">
       <Filter>src\physics\dynamics\joints</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\dynamics\lanes\lanes.cpp">
+      <Filter>src\physics\dynamics\lanes</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\dynamics\queries\queries.cpp">
       <Filter>src\physics\dynamics\queries</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\dynamics\solving\solving.cpp">
+      <Filter>src\physics\dynamics\solving</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\dynamics\space\space.cpp">
       <Filter>src\physics\dynamics\space</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\dynamics\touching\touching.cpp">
+      <Filter>src\physics\dynamics\touching</Filter>
     </ClCompile>
     <ClCompile Include="src\physics\geometry\distance\distance.cpp">
       <Filter>src\physics\geometry\distance</Filter>
@@ -10793,6 +10829,9 @@
     <ClInclude Include="src\jobs\crew\crew.h">
       <Filter>src\jobs\crew</Filter>
     </ClInclude>
+    <ClInclude Include="src\jobs\gang\gang.h">
+      <Filter>src\jobs\gang</Filter>
+    </ClInclude>
     <ClInclude Include="src\jobs\graph\graph.h">
       <Filter>src\jobs\graph</Filter>
     </ClInclude>
@@ -11387,6 +11426,9 @@
     <ClInclude Include="src\physics\dynamics\bodies\bodies.h">
       <Filter>src\physics\dynamics\bodies</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\dynamics\colors\colors.h">
+      <Filter>src\physics\dynamics\colors</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\dynamics\contacts\contacts.h">
       <Filter>src\physics\dynamics\contacts</Filter>
     </ClInclude>
@@ -11396,11 +11438,23 @@
     <ClInclude Include="src\physics\dynamics\joints\joints.h">
       <Filter>src\physics\dynamics\joints</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\dynamics\lanes\lanes.h">
+      <Filter>src\physics\dynamics\lanes</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\dynamics\queries\queries.h">
       <Filter>src\physics\dynamics\queries</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\dynamics\room\room.h">
+      <Filter>src\physics\dynamics\room</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\dynamics\solving\solving.h">
+      <Filter>src\physics\dynamics\solving</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\dynamics\space\space.h">
       <Filter>src\physics\dynamics\space</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\dynamics\touching\touching.h">
+      <Filter>src\physics\dynamics\touching</Filter>
     </ClInclude>
     <ClInclude Include="src\physics\geometry\distance\distance.h">
       <Filter>src\physics\geometry\distance</Filter>
@@ -12220,6 +12274,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\math\vectors\vectors.h">
       <Filter>src\stock\math\vectors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\math\wide\wide.h">
+      <Filter>src\stock\math\wide</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\memory\allocator\allocator.h">
       <Filter>src\stock\memory\allocator</Filter>

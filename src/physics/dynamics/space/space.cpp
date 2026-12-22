@@ -1,4 +1,6 @@
 #include "physics/dynamics/space/space.h"
+#include "physics/dynamics/touching/touching.h"
+#include "physics/dynamics/solving/solving.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/memory/bytes/bytes.h"
@@ -63,6 +65,7 @@ void physics::space_set_body ( space& in, int32_t index, const body_definition& 
 
 	body& one = in.bodies [ index ];
 	int32_t proxy = one.proxy;
+	uint64_t key = one.key;
 	pose place;
 
 	one = body ( );
@@ -92,7 +95,9 @@ void physics::space_set_body ( space& in, int32_t index, const body_definition& 
 
 	}
 
-	space_update_box ( in, index );
+	in.ordered = in.ordered && one.key == key;
+	space_measure_box ( in, one );
+	space_place_box ( in, index );
 
 }
 
@@ -131,6 +136,7 @@ bool physics::space_remove_body ( space& from, int32_t index ) {
 
 	*one = body ( );
 	from.free_bodies.push ( index );
+	from.ordered = false;
 
 	return true;
 
@@ -148,13 +154,17 @@ const physics::body* physics::space_body ( const space& in, int32_t index ) {
 
 }
 
-int32_t physics::space_find ( const space& in, uint64_t key ) {
+int32_t physics::space_find ( space& in, uint64_t key ) {
 
-	for ( int32_t i = 0; i < in.bodies.count ( ); i++ )
-		if ( in.bodies [ i ].alive && in.bodies [ i ].key == key )
-			return i;
+	space_put_in_order ( in );
 
-	return SPACE_NONE;
+	int32_t at = stock::count_below ( in.order, [ & ] ( int32_t i ) {
+
+		return in.bodies [ i ].key < key;
+
+	} );
+
+	return at < in.order.count ( ) && in.bodies [ in.order [ at ] ].key == key ? in.order [ at ] : SPACE_NONE;
 
 }
 
@@ -172,7 +182,8 @@ void physics::space_set_pose ( space& in, int32_t index, const pose& place ) {
 		return;
 
 	bodies_place ( *one, place );
-	space_update_box ( in, index );
+	space_measure_box ( in, *one );
+	space_place_box ( in, index );
 	space_wake ( in, index );
 
 }
@@ -312,68 +323,55 @@ physics::joint* physics::space_joint ( space& in, int32_t index ) {
 
 }
 
-void physics::space_update_box ( space& in, int32_t index ) {
+void physics::space_measure_box ( const space& in, body& one ) {
+
+	one.box = one.has_shape ? bounds_grow ( shapes_bounds ( one.collider, space_hull_of ( in, one.collider ), one.place ), in.settings.speculative ) : bounds_around ( one.place.position );
+
+}
+
+void physics::space_place_box ( space& in, int32_t index ) {
 
 	body& one = in.bodies [ index ];
 
-	if ( !one.has_shape ) {
+	if ( one.has_shape && one.proxy != TREE_NONE ) {
 
-		if ( one.proxy != TREE_NONE )
-			tree_remove ( in.broad, one.proxy );
-
-		one.proxy = TREE_NONE;
-		one.box = bounds_around ( one.place.position );
-
-		return;
-
-	}
-
-	one.box = bounds_grow ( shapes_bounds ( one.collider, space_hull_of ( in, one.collider ), one.place ), in.settings.speculative );
-
-	if ( one.proxy == TREE_NONE )
-		one.proxy = tree_insert ( in.broad, bounds_grow ( one.box, in.settings.margin ), index );
-	else
 		tree_move ( in.broad, one.proxy, one.box, in.settings.margin );
 
-}
+	} else if ( one.has_shape ) {
 
-bool physics::space_queries ( const body& one ) {
+		one.proxy = tree_insert ( in.broad, bounds_grow ( one.box, in.settings.margin ), index );
 
-	return one.alive && one.has_shape && one.kind != body_kind::STATIC && !one.sleeping;
+	} else if ( one.proxy != TREE_NONE ) {
 
-}
-
-bool physics::space_pair_allowed ( const space& in, int32_t a, int32_t b ) {
-
-	const body& first = in.bodies [ a ];
-	const body& second = in.bodies [ b ];
-
-	if ( !first.has_shape || !second.has_shape || ( first.collider.sensor && second.collider.sensor ) )
-		return false;
-
-	if ( first.kind != body_kind::DYNAMIC && second.kind != body_kind::DYNAMIC ) {
-
-		bool watched = ( first.collider.sensor && second.kind == body_kind::KINEMATIC ) || ( second.collider.sensor && first.kind == body_kind::KINEMATIC );
-
-		if ( !watched )
-			return false;
+		tree_remove ( in.broad, one.proxy );
+		one.proxy = TREE_NONE;
 
 	}
 
-	uint32_t layer_a = first.collider.layer % SHAPES_LAYERS;
-	uint32_t layer_b = second.collider.layer % SHAPES_LAYERS;
+}
 
-	if ( ( ( in.settings.layers [ layer_a ] >> layer_b ) & 1u ) == 0 || ( ( in.settings.layers [ layer_b ] >> layer_a ) & 1u ) == 0 )
-		return false;
+void physics::space_put_in_order ( space& in ) {
 
-	uint64_t wanted = space_pair_key ( a, b );
-	int32_t at = stock::count_below ( in.apart, [ & ] ( uint64_t key ) {
+	if ( in.ordered )
+		return;
 
-		return key < wanted;
+	in.order.clear ( );
+	in.ranks.fill ( in.bodies.count ( ), SPACE_NONE );
+
+	for ( int32_t i = 0; i < in.bodies.count ( ); i++ )
+		if ( in.bodies [ i ].alive )
+			in.order.push ( i );
+
+	stock::sort_stable ( in.order, [ & ] ( int32_t a, int32_t b ) {
+
+		return in.bodies [ a ].key < in.bodies [ b ].key;
 
 	} );
 
-	return at == in.apart.count ( ) || in.apart [ at ] != wanted;
+	for ( int32_t r = 0; r < in.order.count ( ); r++ )
+		in.ranks [ in.order [ r ] ] = r;
+
+	in.ordered = true;
 
 }
 
@@ -405,249 +403,19 @@ bool physics::space_pair_before ( uint64_t a1, uint64_t b1, uint64_t a2, uint64_
 
 }
 
-void physics::space_step ( space& in, float step ) {
+void physics::space_step ( space& in, float step, jobs::pool* workers ) {
 
 	if ( !( step > 0.0f ) )
 		return;
 
 	in.events.clear ( );
 	in.broken.clear ( );
-	space_find_pairs ( in );
-	space_collide ( in );
+	touching_find_pairs ( in, workers );
+	touching_collide ( in, workers );
 	space_islands ( in );
-	space_solve ( in, step );
+	solving_run ( in, step, workers );
 	space_sleep ( in );
 	in.steps++;
-
-}
-
-void physics::space_find_pairs ( space& in ) {
-
-	in.pairs.clear ( );
-	space_find_apart ( in );
-
-	for ( int32_t i = 0; i < in.bodies.count ( ); i++ ) {
-
-		const body& one = in.bodies [ i ];
-
-		if ( !space_queries ( one ) )
-			continue;
-
-		in.found.clear ( );
-		tree_query ( in.broad, one.box, in.found );
-
-		for ( int32_t j : in.found ) {
-
-			if ( j == i )
-				continue;
-
-			const body& other = in.bodies [ j ];
-
-			if ( !other.alive || !bounds_overlap ( one.box, other.box ) )
-				continue;
-
-			if ( space_queries ( other ) && ( other.key < one.key || ( other.key == one.key && j < i ) ) )
-				continue;
-
-			if ( !space_pair_allowed ( in, i, j ) )
-				continue;
-
-			body_pair made;
-			bool first = one.key < other.key || ( one.key == other.key && i < j );
-
-			made.a = first ? i : j;
-			made.b = first ? j : i;
-			made.key_a = in.bodies [ made.a ].key;
-			made.key_b = in.bodies [ made.b ].key;
-			in.pairs.push ( made );
-
-		}
-
-	}
-
-	stock::sort_stable ( in.pairs, [ ] ( const body_pair& x, const body_pair& y ) {
-
-		return space_pair_before ( x.key_a, x.key_b, y.key_a, y.key_b ) || ( x.key_a == y.key_a && x.key_b == y.key_b && ( x.a < y.a || ( x.a == y.a && x.b < y.b ) ) );
-
-	} );
-
-}
-
-void physics::space_collide ( space& in ) {
-
-	int32_t i = 0;
-	int32_t j = 0;
-
-	in.fresh.clear ( );
-
-	while ( i < in.pairs.count ( ) || j < in.contacts.count ( ) ) {
-
-		bool take_pair = false;
-		bool take_old = false;
-
-		if ( j >= in.contacts.count ( ) ) {
-
-			take_pair = true;
-
-		} else if ( i >= in.pairs.count ( ) ) {
-
-			take_old = true;
-
-		} else {
-
-			const body_pair& pair = in.pairs [ i ];
-			const contact& old = in.contacts [ j ];
-
-			if ( space_pair_before ( pair.key_a, pair.key_b, old.key_a, old.key_b ) ) {
-
-				take_pair = true;
-
-			} else if ( space_pair_before ( old.key_a, old.key_b, pair.key_a, pair.key_b ) ) {
-
-				take_old = true;
-
-			} else {
-
-				take_pair = true;
-				take_old = true;
-
-			}
-
-		}
-
-		if ( take_pair ) {
-
-			if ( i == 0 || in.pairs [ i - 1 ].key_a != in.pairs [ i ].key_a || in.pairs [ i - 1 ].key_b != in.pairs [ i ].key_b )
-				space_collide_pair ( in, in.pairs [ i ], take_old ? &in.contacts [ j ] : nullptr );
-
-			i++;
-
-			if ( take_old )
-				j++;
-
-			continue;
-
-		}
-
-		const contact& old = in.contacts [ j ];
-		const body* a = space_body ( in, old.a );
-		const body* b = space_body ( in, old.b );
-		bool kept = a && b && a->key == old.key_a && b->key == old.key_b && a->has_shape && b->has_shape && !space_queries ( *a ) && !space_queries ( *b );
-
-		if ( kept ) {
-
-			in.fresh.push ( old );
-
-		} else if ( old.touching ) {
-
-			contact_event ended;
-
-			ended.a = old.a;
-			ended.b = old.b;
-			ended.key_a = old.key_a;
-			ended.key_b = old.key_b;
-			ended.begin = false;
-			ended.sensor = old.sensor;
-			ended.normal = old.found.normal;
-			ended.point = old.found.count > 0 ? old.found.points [ 0 ].point : stock::vector3 ( );
-			in.events.push ( ended );
-
-		}
-
-		j++;
-
-	}
-
-	stock::swap ( in.contacts, in.fresh );
-
-}
-
-void physics::space_collide_pair ( space& in, const body_pair& pair, const contact* before ) {
-
-	const body& a = in.bodies [ pair.a ];
-	const body& b = in.bodies [ pair.b ];
-	contact made;
-
-	made.a = pair.a;
-	made.b = pair.b;
-	made.key_a = pair.key_a;
-	made.key_b = pair.key_b;
-	made.sensor = a.collider.sensor || b.collider.sensor;
-	made.friction = contacts_mix_friction ( a.collider.friction, b.collider.friction );
-	made.restitution = contacts_mix_restitution ( a.collider.restitution, b.collider.restitution );
-	manifolds_collide ( a.collider, space_hull_of ( in, a.collider ), bodies_shape_pose ( a ), b.collider, space_hull_of ( in, b.collider ), bodies_shape_pose ( b ), in.settings.speculative, in.room, made.found );
-
-	float deepest = FRAMES_HUGE;
-
-	for ( int32_t k = 0; k < made.found.count; k++ )
-		deepest = stock::min ( deepest, made.found.points [ k ].separation );
-
-	made.touching = made.found.count > 0 && deepest <= ( made.sensor ? 0.0f : MANIFOLDS_SLOP );
-
-	if ( before && !made.sensor ) {
-
-		for ( int32_t k = 0; k < made.found.count; k++ ) {
-
-			manifold_point& point = made.found.points [ k ];
-
-			for ( int32_t o = 0; o < before->found.count; o++ ) {
-
-				const manifold_point& old = before->found.points [ o ];
-
-				if ( old.id != point.id )
-					continue;
-
-				point.normal_impulse = old.normal_impulse;
-				point.tangent_impulse [ 0 ] = old.tangent_impulse [ 0 ];
-				point.tangent_impulse [ 1 ] = old.tangent_impulse [ 1 ];
-
-				break;
-
-			}
-
-		}
-
-	}
-
-	bool was = before && before->touching;
-
-	if ( made.touching != was ) {
-
-		contact_event change;
-
-		change.a = made.a;
-		change.b = made.b;
-		change.key_a = made.key_a;
-		change.key_b = made.key_b;
-		change.begin = made.touching;
-		change.sensor = made.sensor;
-		change.normal = made.found.normal;
-
-		if ( made.found.count > 0 ) {
-
-			stock::vector3 at = made.found.points [ 0 ].point;
-			stock::vector3 rate_a = a.velocity + stock::cross ( a.angular_velocity, at - a.center );
-			stock::vector3 rate_b = b.velocity + stock::cross ( b.angular_velocity, at - b.center );
-
-			stock::vector3 relative = rate_b - rate_a;
-			float along = stock::dot ( made.found.normal, relative );
-
-			change.point = at;
-			change.speed = -along;
-			change.sliding = stock::length ( relative - made.found.normal * along );
-
-		} else if ( before && before->found.count > 0 ) {
-
-			change.point = before->found.points [ 0 ].point;
-
-		}
-
-		in.events.push ( change );
-
-	}
-
-	if ( made.found.count > 0 )
-		in.fresh.push ( made );
 
 }
 
@@ -655,10 +423,10 @@ int32_t physics::space_island_root ( space& in, int32_t index ) {
 
 	int32_t at = index;
 
-	while ( in.islands [ at ] != at ) {
+	while ( in.room.islands [ at ] != at ) {
 
-		in.islands [ at ] = in.islands [ in.islands [ at ] ];
-		at = in.islands [ at ];
+		in.room.islands [ at ] = in.room.islands [ in.room.islands [ at ] ];
+		at = in.room.islands [ at ];
 
 	}
 
@@ -675,9 +443,9 @@ void physics::space_island_join ( space& in, int32_t a, int32_t b ) {
 		return;
 
 	if ( in.bodies [ first ].key < in.bodies [ second ].key || ( in.bodies [ first ].key == in.bodies [ second ].key && first < second ) )
-		in.islands [ second ] = first;
+		in.room.islands [ second ] = first;
 	else
-		in.islands [ first ] = second;
+		in.room.islands [ first ] = second;
 
 }
 
@@ -685,10 +453,10 @@ void physics::space_islands ( space& in ) {
 
 	int32_t count = in.bodies.count ( );
 
-	in.islands.resize ( count );
+	in.room.islands.resize ( count );
 
 	for ( int32_t i = 0; i < count; i++ )
-		in.islands [ i ] = i;
+		in.room.islands [ i ] = i;
 
 	for ( const contact& touch : in.contacts )
 		if ( touch.touching && !touch.sensor && in.bodies [ touch.a ].kind == body_kind::DYNAMIC && in.bodies [ touch.b ].kind == body_kind::DYNAMIC )
@@ -698,11 +466,11 @@ void physics::space_islands ( space& in ) {
 		if ( link.alive && in.bodies [ link.a ].kind == body_kind::DYNAMIC && in.bodies [ link.b ].kind == body_kind::DYNAMIC )
 			space_island_join ( in, link.a, link.b );
 
-	in.island_awake.fill ( count, 0 );
+	in.room.island_awake.fill ( count, 0 );
 
 	for ( int32_t i = 0; i < count; i++ )
 		if ( in.bodies [ i ].alive && in.bodies [ i ].kind == body_kind::DYNAMIC && !in.bodies [ i ].sleeping )
-			in.island_awake [ space_island_root ( in, i ) ] = 1;
+			in.room.island_awake [ space_island_root ( in, i ) ] = 1;
 
 	auto moving = [ ] ( const body& one ) {
 
@@ -719,10 +487,10 @@ void physics::space_islands ( space& in ) {
 		const body& b = in.bodies [ touch.b ];
 
 		if ( moving ( a ) && b.kind == body_kind::DYNAMIC )
-			in.island_awake [ space_island_root ( in, touch.b ) ] = 1;
+			in.room.island_awake [ space_island_root ( in, touch.b ) ] = 1;
 
 		if ( moving ( b ) && a.kind == body_kind::DYNAMIC )
-			in.island_awake [ space_island_root ( in, touch.a ) ] = 1;
+			in.room.island_awake [ space_island_root ( in, touch.a ) ] = 1;
 
 	}
 
@@ -732,10 +500,10 @@ void physics::space_islands ( space& in ) {
 			continue;
 
 		if ( moving ( in.bodies [ link.a ] ) && in.bodies [ link.b ].kind == body_kind::DYNAMIC )
-			in.island_awake [ space_island_root ( in, link.b ) ] = 1;
+			in.room.island_awake [ space_island_root ( in, link.b ) ] = 1;
 
 		if ( moving ( in.bodies [ link.b ] ) && in.bodies [ link.a ].kind == body_kind::DYNAMIC )
-			in.island_awake [ space_island_root ( in, link.a ) ] = 1;
+			in.room.island_awake [ space_island_root ( in, link.a ) ] = 1;
 
 	}
 
@@ -743,7 +511,7 @@ void physics::space_islands ( space& in ) {
 
 		body& one = in.bodies [ i ];
 
-		if ( one.alive && one.kind == body_kind::DYNAMIC && one.sleeping && in.island_awake [ space_island_root ( in, i ) ] ) {
+		if ( one.alive && one.kind == body_kind::DYNAMIC && one.sleeping && in.room.island_awake [ space_island_root ( in, i ) ] ) {
 
 			one.sleeping = false;
 			one.sleep_time = 0.0f;
@@ -751,153 +519,6 @@ void physics::space_islands ( space& in ) {
 		}
 
 	}
-
-}
-
-void physics::space_solve ( space& in, float step ) {
-
-	int32_t rounds = in.settings.substeps;
-	float small = step / static_cast < float > ( rounds );
-	float inverse = 1.0f / small;
-	motion fixed;
-
-	fixed.inverse_inertia = stock::diagonal ( { 0.0f, 0.0f, 0.0f } );
-	in.motions.clear ( );
-	in.motions.push ( fixed );
-
-	for ( int32_t i = 0; i < in.bodies.count ( ); i++ ) {
-
-		body& one = in.bodies [ i ];
-
-		one.motion = BODIES_FIXED;
-
-		if ( !one.alive || one.kind == body_kind::STATIC || one.sleeping )
-			continue;
-
-		motion made = bodies_motion ( one );
-
-		made.body = i;
-		one.motion = in.motions.count ( );
-		in.motions.push ( made );
-
-	}
-
-	float hertz = stock::min ( in.settings.contact_hertz, 0.25f * inverse );
-	softness soft = frames_soft ( hertz, in.settings.contact_damping, small );
-	softness stiff = frames_soft ( 2.0f * hertz, in.settings.contact_damping, small );
-	softness bound = frames_soft ( in.settings.joint_hertz, in.settings.joint_damping, small );
-
-	auto active = [ ] ( const body& one ) {
-
-		return one.kind == body_kind::DYNAMIC && one.motion != BODIES_FIXED;
-
-	};
-
-	in.constraints.clear ( );
-
-	for ( int32_t c = 0; c < in.contacts.count ( ); c++ ) {
-
-		const contact& touch = in.contacts [ c ];
-		const body& a = in.bodies [ touch.a ];
-		const body& b = in.bodies [ touch.b ];
-
-		if ( touch.sensor || touch.found.count == 0 || !( active ( a ) || active ( b ) ) )
-			continue;
-
-		bool firm = !active ( a ) || !active ( b );
-
-		in.constraints.push ( contact_constraint ( ) );
-		contacts_prepare ( touch, c, a, b, in.motions, firm ? stiff : soft, in.constraints.back ( ) );
-
-	}
-
-	in.active_joints.clear ( );
-	in.active_gears.clear ( );
-
-	for ( int32_t j = 0; j < in.joints.count ( ); j++ ) {
-
-		const joint& link = in.joints [ j ];
-
-		if ( link.alive && ( active ( in.bodies [ link.a ] ) || active ( in.bodies [ link.b ] ) ) )
-			( link.kind == joint_kind::GEAR ? in.active_gears : in.active_joints ).push ( j );
-
-	}
-
-	auto by_key = [ & ] ( int32_t x, int32_t y ) {
-
-		return in.joints [ x ].key < in.joints [ y ].key || ( in.joints [ x ].key == in.joints [ y ].key && x < y );
-
-	};
-
-	stock::sort_stable ( in.active_joints, by_key );
-	stock::sort_stable ( in.active_gears, by_key );
-
-	for ( int32_t j : in.active_joints )
-		joints_prepare ( in.joints [ j ], in.bodies [ in.joints [ j ].a ], in.bodies [ in.joints [ j ].b ], bound, small );
-
-	for ( int32_t j : in.active_gears )
-		gears_prepare ( in.joints [ j ], in.joints, in.bodies, in.motions, bound, small );
-
-	auto solve_joints = [ & ] ( bool use_bias ) {
-
-		for ( int32_t j : in.active_joints )
-			joints_solve ( in.joints [ j ], in.motions, small, inverse, use_bias );
-
-		for ( int32_t j : in.active_gears )
-			gears_solve ( in.joints [ j ], in.joints, in.motions, use_bias );
-
-	};
-
-	for ( int32_t round = 0; round < rounds; round++ ) {
-
-		space_integrate ( in, small );
-
-		for ( int32_t j : in.active_joints )
-			joints_warm ( in.joints [ j ], in.motions );
-
-		for ( int32_t j : in.active_gears )
-			gears_warm ( in.joints [ j ], in.joints, in.motions );
-
-		for ( contact_constraint& one : in.constraints )
-			contacts_warm ( one, in.motions );
-
-		solve_joints ( true );
-
-		for ( contact_constraint& one : in.constraints )
-			contacts_solve ( one, in.motions, inverse, in.settings.push_most, true );
-
-		for ( int32_t m = 1; m < in.motions.count ( ); m++ ) {
-
-			motion& one = in.motions [ m ];
-
-			one.delta_position = one.delta_position + one.velocity * small;
-			one.delta_rotation = frames_integrate ( one.delta_rotation, one.angular_velocity, small );
-
-		}
-
-		solve_joints ( false );
-
-		for ( contact_constraint& one : in.constraints )
-			contacts_solve ( one, in.motions, inverse, in.settings.push_most, false );
-
-	}
-
-	for ( int32_t j : in.active_joints )
-		joints_measure ( in.joints [ j ], in.motions, inverse );
-
-	for ( int32_t j : in.active_gears )
-		gears_measure ( in.joints [ j ], in.joints, inverse );
-
-	for ( contact_constraint& one : in.constraints ) {
-
-		contacts_bounce ( one, in.motions, in.settings.bounce_threshold );
-		contacts_store ( one, in.contacts [ one.contact ] );
-
-	}
-
-	space_finish ( in, step );
-	space_break ( in, in.active_joints );
-	space_break ( in, in.active_gears );
 
 }
 
@@ -925,73 +546,6 @@ void physics::space_break ( space& in, const stock::list < int32_t >& joints ) {
 
 }
 
-void physics::space_integrate ( space& in, float step ) {
-
-	stock::vector3 gravity = in.settings.gravity;
-	float speed_most = in.settings.speed_most;
-	float turn_most = SPACE_ROTATION_MOST / step;
-
-	for ( int32_t m = 1; m < in.motions.count ( ); m++ ) {
-
-		motion& one = in.motions [ m ];
-		const body& owner = in.bodies [ one.body ];
-
-		if ( owner.kind != body_kind::DYNAMIC )
-			continue;
-
-		float linear_keep = 1.0f / ( 1.0f + step * owner.linear_damping );
-		float angular_keep = 1.0f / ( 1.0f + step * owner.angular_damping );
-		stock::vector3 pull = owner.force + gravity * ( owner.mass * owner.gravity_scale );
-
-		one.velocity = one.velocity * linear_keep + bodies_held ( one, one.inverse_mass * pull * step );
-		one.angular_velocity = one.angular_velocity * angular_keep + one.inverse_inertia * owner.torque * step;
-
-		float speed = stock::length ( one.velocity );
-
-		if ( speed > speed_most )
-			one.velocity = one.velocity * ( speed_most / speed );
-
-		float spin = stock::length ( one.angular_velocity );
-
-		if ( spin > turn_most )
-			one.angular_velocity = one.angular_velocity * ( turn_most / spin );
-
-	}
-
-}
-
-void physics::space_finish ( space& in, float step ) {
-
-	for ( int32_t m = 1; m < in.motions.count ( ); m++ ) {
-
-		const motion& state = in.motions [ m ];
-		body& one = in.bodies [ state.body ];
-
-		one.velocity = state.velocity;
-		one.angular_velocity = state.angular_velocity;
-		one.center = one.center + state.delta_position;
-		one.place.rotation = stock::normalize ( state.delta_rotation * one.place.rotation );
-		one.place.position = one.center - stock::rotate ( one.place.rotation, one.local_center );
-		one.force = { 0.0f, 0.0f, 0.0f };
-		one.torque = { 0.0f, 0.0f, 0.0f };
-
-		if ( one.kind == body_kind::DYNAMIC ) {
-
-			float speed = stock::length ( one.velocity ) + one.reach * stock::length ( one.angular_velocity );
-
-			if ( !one.can_sleep || !one.has_shape || !in.settings.sleeping || speed > in.settings.sleep_speed )
-				one.sleep_time = 0.0f;
-			else
-				one.sleep_time += step;
-
-		}
-
-		space_update_box ( in, state.body );
-
-	}
-
-}
-
 void physics::space_sleep ( space& in ) {
 
 	if ( !in.settings.sleeping )
@@ -999,7 +553,7 @@ void physics::space_sleep ( space& in ) {
 
 	int32_t count = in.bodies.count ( );
 
-	in.island_rest.fill ( count, FRAMES_HUGE );
+	in.room.island_rest.fill ( count, FRAMES_HUGE );
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
@@ -1009,7 +563,7 @@ void physics::space_sleep ( space& in ) {
 
 			int32_t root = space_island_root ( in, i );
 
-			in.island_rest [ root ] = stock::min ( in.island_rest [ root ], one.can_sleep ? one.sleep_time : 0.0f );
+			in.room.island_rest [ root ] = stock::min ( in.room.island_rest [ root ], one.can_sleep ? one.sleep_time : 0.0f );
 
 		}
 
@@ -1024,10 +578,10 @@ void physics::space_sleep ( space& in ) {
 		const body& b = in.bodies [ touch.b ];
 
 		if ( a.kind == body_kind::KINEMATIC && b.kind == body_kind::DYNAMIC && ( stock::length_squared ( a.velocity ) > 0.0f || stock::length_squared ( a.angular_velocity ) > 0.0f ) )
-			in.island_rest [ space_island_root ( in, touch.b ) ] = 0.0f;
+			in.room.island_rest [ space_island_root ( in, touch.b ) ] = 0.0f;
 
 		if ( b.kind == body_kind::KINEMATIC && a.kind == body_kind::DYNAMIC && ( stock::length_squared ( b.velocity ) > 0.0f || stock::length_squared ( b.angular_velocity ) > 0.0f ) )
-			in.island_rest [ space_island_root ( in, touch.a ) ] = 0.0f;
+			in.room.island_rest [ space_island_root ( in, touch.a ) ] = 0.0f;
 
 	}
 
@@ -1037,10 +591,10 @@ void physics::space_sleep ( space& in ) {
 			continue;
 
 		if ( in.bodies [ link.a ].kind == body_kind::DYNAMIC )
-			in.island_rest [ space_island_root ( in, link.a ) ] = 0.0f;
+			in.room.island_rest [ space_island_root ( in, link.a ) ] = 0.0f;
 
 		if ( in.bodies [ link.b ].kind == body_kind::DYNAMIC )
-			in.island_rest [ space_island_root ( in, link.b ) ] = 0.0f;
+			in.room.island_rest [ space_island_root ( in, link.b ) ] = 0.0f;
 
 	}
 
@@ -1048,7 +602,7 @@ void physics::space_sleep ( space& in ) {
 
 		body& one = in.bodies [ i ];
 
-		if ( !one.alive || one.kind != body_kind::DYNAMIC || one.sleeping || in.island_rest [ space_island_root ( in, i ) ] < in.settings.sleep_after )
+		if ( !one.alive || one.kind != body_kind::DYNAMIC || one.sleeping || in.room.island_rest [ space_island_root ( in, i ) ] < in.settings.sleep_after )
 			continue;
 
 		one.sleeping = true;
@@ -1208,27 +762,45 @@ void physics::space_save_contacts ( const space& in, stock::list < uint8_t >& ou
 
 }
 
+bool physics::space_holds_contacts ( const space& in, const uint8_t* bytes, int32_t size ) {
+
+	if ( size != in.contacts.count ( ) * SPACE_RECORD_BYTES )
+		return false;
+
+	for ( const contact& touch : in.contacts ) {
+
+		if ( in.bodies [ touch.a ].key != touch.key_a || in.bodies [ touch.b ].key != touch.key_b )
+			return false;
+
+		if ( !stock::bytes_equal ( &touch.key_a, bytes, 8 ) || !stock::bytes_equal ( &touch.key_b, bytes + 8, 8 ) || !stock::bytes_equal ( &touch.found, bytes + 16, 160 ) )
+			return false;
+
+		if ( bytes [ 176 ] != ( touch.touching ? 1 : 0 ) || bytes [ 177 ] != ( touch.sensor ? 1 : 0 ) )
+			return false;
+
+		bytes += SPACE_RECORD_BYTES;
+
+	}
+
+	return true;
+
+}
+
 bool physics::space_load_contacts ( space& in, const uint8_t* bytes, int32_t size ) {
 
 	if ( size < 0 || size % SPACE_RECORD_BYTES != 0 || ( size > 0 && !bytes ) )
 		return false;
 
-	stock::list < space_key > keys;
+	if ( space_holds_contacts ( in, bytes, size ) ) {
 
-	for ( int32_t i = 0; i < in.bodies.count ( ); i++ ) {
+		for ( contact& touch : in.contacts )
+			contacts_mix ( touch, in.bodies [ touch.a ].collider, in.bodies [ touch.b ].collider );
 
-		if ( !in.bodies [ i ].alive )
-			continue;
-
-		space_key made;
-
-		made.key = in.bodies [ i ].key;
-		made.index = i;
-		keys.push ( made );
+		return true;
 
 	}
 
-	space_sort_keys ( keys );
+	space_put_in_order ( in );
 	in.contacts.clear ( );
 
 	for ( int32_t at = 0; at < size; at += SPACE_RECORD_BYTES ) {
@@ -1240,8 +812,8 @@ bool physics::space_load_contacts ( space& in, const uint8_t* bytes, int32_t siz
 		stock::bytes_copy ( &made.found, bytes + at + 16, 160 );
 		made.touching = bytes [ at + 176 ] != 0;
 		made.sensor = bytes [ at + 177 ] != 0;
-		made.a = space_find_key ( keys, made.key_a );
-		made.b = space_find_key ( keys, made.key_b );
+		made.a = space_find ( in, made.key_a );
+		made.b = space_find ( in, made.key_b );
 
 		if ( made.touching && ( made.a < 0 ) != ( made.b < 0 ) )
 			space_wake ( in, made.a < 0 ? made.b : made.a );
@@ -1249,8 +821,7 @@ bool physics::space_load_contacts ( space& in, const uint8_t* bytes, int32_t siz
 		if ( made.a < 0 || made.b < 0 || made.found.count < 0 || made.found.count > MANIFOLDS_POINTS_MOST || !( made.key_a < made.key_b ) )
 			continue;
 
-		made.friction = contacts_mix_friction ( in.bodies [ made.a ].collider.friction, in.bodies [ made.b ].collider.friction );
-		made.restitution = contacts_mix_restitution ( in.bodies [ made.a ].collider.restitution, in.bodies [ made.b ].collider.restitution );
+		contacts_mix ( made, in.bodies [ made.a ].collider, in.bodies [ made.b ].collider );
 		in.contacts.push ( made );
 
 	}

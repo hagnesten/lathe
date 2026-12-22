@@ -1,0 +1,296 @@
+#include "physics/dynamics/touching/touching.h"
+#include "stock/containers/sorting/sorting.h"
+#include "stock/math/scalar/scalar.h"
+
+bool physics::touching_looks ( const body& one ) {
+
+	return one.alive && one.has_shape && one.kind != body_kind::STATIC && !one.sleeping;
+
+}
+
+bool physics::touching_allowed ( const space& in, int32_t a, int32_t b ) {
+
+	const body& first = in.bodies [ a ];
+	const body& second = in.bodies [ b ];
+
+	if ( !first.has_shape || !second.has_shape || ( first.collider.sensor && second.collider.sensor ) )
+		return false;
+
+	if ( first.kind != body_kind::DYNAMIC && second.kind != body_kind::DYNAMIC ) {
+
+		bool watched = ( first.collider.sensor && second.kind == body_kind::KINEMATIC ) || ( second.collider.sensor && first.kind == body_kind::KINEMATIC );
+
+		if ( !watched )
+			return false;
+
+	}
+
+	uint32_t layer_a = first.collider.layer % SHAPES_LAYERS;
+	uint32_t layer_b = second.collider.layer % SHAPES_LAYERS;
+
+	if ( ( ( in.settings.layers [ layer_a ] >> layer_b ) & 1u ) == 0 || ( ( in.settings.layers [ layer_b ] >> layer_a ) & 1u ) == 0 )
+		return false;
+
+	uint64_t wanted = space_pair_key ( a, b );
+	int32_t at = stock::count_below ( in.apart, [ & ] ( uint64_t key ) {
+
+		return key < wanted;
+
+	} );
+
+	return at == in.apart.count ( ) || in.apart [ at ] != wanted;
+
+}
+
+void physics::touching_find_pairs ( space& in, jobs::pool* workers ) {
+
+	space_put_in_order ( in );
+	space_find_apart ( in );
+
+	for ( step_hand& hand : in.room.hands )
+		hand.pairs.clear ( );
+
+	jobs::gang_clear ( in.room.gang );
+	jobs::gang_add ( in.room.gang, in.bodies.count ( ), TOUCHING_BODIES );
+	jobs::gang_run ( in.room.gang, workers, [ & ] ( int32_t, int32_t block, int32_t who ) {
+
+		int32_t end = stock::min ( ( block + 1 ) * TOUCHING_BODIES, in.bodies.count ( ) );
+
+		for ( int32_t i = block * TOUCHING_BODIES; i < end; i++ )
+			touching_find_of ( in, i, in.room.hands [ who ] );
+
+	} );
+	touching_sort_pairs ( in );
+
+}
+
+void physics::touching_find_of ( const space& in, int32_t index, step_hand& hand ) {
+
+	const body& one = in.bodies [ index ];
+
+	if ( !touching_looks ( one ) )
+		return;
+
+	hand.found.clear ( );
+	tree_query ( in.broad, one.box, hand.found );
+
+	for ( int32_t j : hand.found ) {
+
+		const body& other = in.bodies [ j ];
+		bool first = in.ranks [ index ] < in.ranks [ j ];
+
+		if ( j == index || !bounds_overlap ( one.box, other.box ) || ( !first && touching_looks ( other ) ) || !touching_allowed ( in, index, j ) )
+			continue;
+
+		hand.pairs.push ( body_pair { first ? index : j, first ? j : index } );
+
+	}
+
+}
+
+void physics::touching_sort_pairs ( space& in ) {
+
+	step_room& room = in.room;
+	int32_t total = 0;
+
+	for ( const step_hand& hand : room.hands )
+		total += hand.pairs.count ( );
+
+	room.pairs.resize ( total );
+	room.spare.resize ( total );
+	room.counts.fill ( in.bodies.count ( ) + 1, 0 );
+
+	auto places = [ & ] {
+
+		for ( int32_t i = 1; i < room.counts.count ( ); i++ )
+			room.counts [ i ] += room.counts [ i - 1 ];
+
+	};
+
+	for ( const step_hand& hand : room.hands )
+		for ( const body_pair& pair : hand.pairs )
+			room.counts [ in.ranks [ pair.b ] + 1 ]++;
+
+	places ( );
+
+	for ( const step_hand& hand : room.hands )
+		for ( const body_pair& pair : hand.pairs )
+			room.spare [ room.counts [ in.ranks [ pair.b ] ]++ ] = pair;
+
+	room.counts.fill ( in.bodies.count ( ) + 1, 0 );
+
+	for ( const body_pair& pair : room.spare )
+		room.counts [ in.ranks [ pair.a ] + 1 ]++;
+
+	places ( );
+
+	for ( const body_pair& pair : room.spare )
+		room.pairs [ room.counts [ in.ranks [ pair.a ] ]++ ] = pair;
+
+}
+
+void physics::touching_plan ( space& in ) {
+
+	step_room& room = in.room;
+	int32_t i = 0;
+	int32_t j = 0;
+
+	room.plan.clear ( );
+
+	while ( i < room.pairs.count ( ) || j < in.contacts.count ( ) ) {
+
+		bool pair = i < room.pairs.count ( );
+		bool old = j < in.contacts.count ( );
+
+		if ( pair && old ) {
+
+			const contact& before = in.contacts [ j ];
+			uint64_t key_a = in.bodies [ room.pairs [ i ].a ].key;
+			uint64_t key_b = in.bodies [ room.pairs [ i ].b ].key;
+
+			pair = !space_pair_before ( before.key_a, before.key_b, key_a, key_b );
+			old = !space_pair_before ( key_a, key_b, before.key_a, before.key_b );
+
+		}
+
+		room.plan.push ( touch_plan { pair ? i : SPACE_NONE, old ? j : SPACE_NONE } );
+		i += pair ? 1 : 0;
+		j += old ? 1 : 0;
+
+	}
+
+}
+
+void physics::touching_collide ( space& in, jobs::pool* workers ) {
+
+	step_room& room = in.room;
+	int32_t used = 0;
+
+	touching_plan ( in );
+	room.fresh.resize ( room.plan.count ( ) );
+	jobs::gang_clear ( room.gang );
+	jobs::gang_add ( room.gang, room.plan.count ( ), TOUCHING_PAIRS );
+	jobs::gang_run ( room.gang, workers, [ & ] ( int32_t, int32_t block, int32_t who ) {
+
+		int32_t end = stock::min ( ( block + 1 ) * TOUCHING_PAIRS, room.plan.count ( ) );
+
+		for ( int32_t p = block * TOUCHING_PAIRS; p < end; p++ )
+			if ( room.plan [ p ].pair != SPACE_NONE )
+				touching_pair ( in, room.plan [ p ], room.hands [ who ].clip, room.fresh [ p ] );
+
+	} );
+
+	for ( int32_t p = 0; p < room.plan.count ( ); p++ ) {
+
+		const touch_plan& plan = room.plan [ p ];
+		const contact* before = plan.before != SPACE_NONE ? &in.contacts [ plan.before ] : nullptr;
+
+		if ( plan.pair != SPACE_NONE ) {
+
+			const contact& now = room.fresh [ p ];
+
+			if ( now.touching != ( before && before->touching ) )
+				touching_change ( in, now, before );
+
+			if ( now.found.count > 0 ) {
+
+				if ( used != p )
+					room.fresh [ used ] = now;
+
+				used++;
+
+			}
+
+			continue;
+
+		}
+
+		const body& a = in.bodies [ before->a ];
+		const body& b = in.bodies [ before->b ];
+
+		if ( a.key == before->key_a && b.key == before->key_b && a.has_shape && b.has_shape && !touching_looks ( a ) && !touching_looks ( b ) )
+			room.fresh [ used++ ] = *before;
+		else if ( before->touching )
+			touching_end ( in, *before );
+
+	}
+
+	room.fresh.cut ( used );
+	stock::swap ( in.contacts, room.fresh );
+
+}
+
+void physics::touching_pair ( const space& in, const touch_plan& plan, collide_room& clip, contact& out ) {
+
+	const body_pair& pair = in.room.pairs [ plan.pair ];
+	const body& a = in.bodies [ pair.a ];
+	const body& b = in.bodies [ pair.b ];
+
+	out.a = pair.a;
+	out.b = pair.b;
+	out.key_a = a.key;
+	out.key_b = b.key;
+	out.sensor = a.collider.sensor || b.collider.sensor;
+	contacts_mix ( out, a.collider, b.collider );
+	manifolds_collide ( a.collider, space_hull_of ( in, a.collider ), bodies_shape_pose ( a ), b.collider, space_hull_of ( in, b.collider ), bodies_shape_pose ( b ), in.settings.speculative, clip, out.found );
+
+	float deepest = FRAMES_HUGE;
+
+	for ( int32_t k = 0; k < out.found.count; k++ )
+		deepest = stock::min ( deepest, out.found.points [ k ].separation );
+
+	out.touching = out.found.count > 0 && deepest <= ( out.sensor ? 0.0f : MANIFOLDS_SLOP );
+
+	if ( plan.before != SPACE_NONE && !out.sensor )
+		contacts_remember ( out, in.contacts [ plan.before ] );
+
+}
+
+void physics::touching_change ( space& in, const contact& now, const contact* before ) {
+
+	contact_event& change = in.events.emplace ( );
+
+	change.a = now.a;
+	change.b = now.b;
+	change.key_a = now.key_a;
+	change.key_b = now.key_b;
+	change.begin = now.touching;
+	change.sensor = now.sensor;
+	change.normal = now.found.normal;
+
+	if ( now.found.count > 0 ) {
+
+		const body& a = in.bodies [ now.a ];
+		const body& b = in.bodies [ now.b ];
+		stock::vector3 at = now.found.points [ 0 ].point;
+		stock::vector3 rate_a = a.velocity + stock::cross ( a.angular_velocity, at - a.center );
+		stock::vector3 rate_b = b.velocity + stock::cross ( b.angular_velocity, at - b.center );
+		stock::vector3 relative = rate_b - rate_a;
+		float along = stock::dot ( now.found.normal, relative );
+
+		change.point = at;
+		change.speed = -along;
+		change.sliding = stock::length ( relative - now.found.normal * along );
+
+	} else if ( before->found.count > 0 ) {
+
+		change.point = before->found.points [ 0 ].point;
+
+	}
+
+}
+
+void physics::touching_end ( space& in, const contact& old ) {
+
+	contact_event& ended = in.events.emplace ( );
+
+	ended.a = old.a;
+	ended.b = old.b;
+	ended.key_a = old.key_a;
+	ended.key_b = old.key_b;
+	ended.begin = false;
+	ended.sensor = old.sensor;
+	ended.normal = old.found.normal;
+	ended.point = old.found.count > 0 ? old.found.points [ 0 ].point : stock::vector3 ( );
+
+}

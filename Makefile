@@ -458,6 +458,7 @@ SOURCES = \
 	src/input/pressing/pressing.cpp \
 	src/input/stamps/stamps.cpp \
 	src/jobs/crew/crew.cpp \
+	src/jobs/gang/gang.cpp \
 	src/jobs/graph/graph.cpp \
 	src/jobs/loops/loops.cpp \
 	src/jobs/pool/pool.cpp \
@@ -664,11 +665,15 @@ SOURCES = \
 	src/physics/collision/tree/tree.cpp \
 	src/physics/dynamics/axes/axes.cpp \
 	src/physics/dynamics/bodies/bodies.cpp \
+	src/physics/dynamics/colors/colors.cpp \
 	src/physics/dynamics/contacts/contacts.cpp \
 	src/physics/dynamics/gears/gears.cpp \
 	src/physics/dynamics/joints/joints.cpp \
+	src/physics/dynamics/lanes/lanes.cpp \
 	src/physics/dynamics/queries/queries.cpp \
+	src/physics/dynamics/solving/solving.cpp \
 	src/physics/dynamics/space/space.cpp \
+	src/physics/dynamics/touching/touching.cpp \
 	src/physics/geometry/distance/distance.cpp \
 	src/physics/geometry/frames/frames.cpp \
 	src/physics/geometry/hulls/hulls.cpp \
@@ -1977,6 +1982,7 @@ HEADERS = \
 	src/input/pressing/pressing.h \
 	src/input/stamps/stamps.h \
 	src/jobs/crew/crew.h \
+	src/jobs/gang/gang.h \
 	src/jobs/graph/graph.h \
 	src/jobs/loops/loops.h \
 	src/jobs/pool/pool.h \
@@ -2188,11 +2194,16 @@ HEADERS = \
 	src/physics/collision/tree/tree.h \
 	src/physics/dynamics/axes/axes.h \
 	src/physics/dynamics/bodies/bodies.h \
+	src/physics/dynamics/colors/colors.h \
 	src/physics/dynamics/contacts/contacts.h \
 	src/physics/dynamics/gears/gears.h \
 	src/physics/dynamics/joints/joints.h \
+	src/physics/dynamics/lanes/lanes.h \
 	src/physics/dynamics/queries/queries.h \
+	src/physics/dynamics/room/room.h \
+	src/physics/dynamics/solving/solving.h \
 	src/physics/dynamics/space/space.h \
+	src/physics/dynamics/touching/touching.h \
 	src/physics/geometry/distance/distance.h \
 	src/physics/geometry/frames/frames.h \
 	src/physics/geometry/hulls/hulls.h \
@@ -2466,6 +2477,7 @@ HEADERS = \
 	src/stock/math/transforms/transforms.h \
 	src/stock/math/trigonometry/trigonometry.h \
 	src/stock/math/vectors/vectors.h \
+	src/stock/math/wide/wide.h \
 	src/stock/memory/allocator/allocator.h \
 	src/stock/memory/arena/arena.h \
 	src/stock/memory/bytes/bytes.h \

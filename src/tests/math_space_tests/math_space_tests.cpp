@@ -377,6 +377,63 @@ void tests::space_positions_stay_precise_far_away ( check& report ) {
 
 }
 
+void tests::wide_math_matches_one_at_a_time ( check& report ) {
+
+	stock::random_state random = stock::random_seeded ( 53 );
+	bool same = true;
+
+	for ( int32_t round = 0; round < 2000 && same; round++ ) {
+
+		stock::vector3 a [ WIDE_LANES ];
+		stock::vector3 b [ WIDE_LANES ];
+		stock::wide_vector3 wide_a;
+		stock::wide_vector3 wide_b;
+
+		for ( int32_t lane = 0; lane < WIDE_LANES; lane++ ) {
+
+			a [ lane ] = space_random_vector ( random, 100.0f );
+			b [ lane ] = space_random_vector ( random, 100.0f );
+			stock::wide_set ( wide_a, lane, a [ lane ] );
+			stock::wide_set ( wide_b, lane, b [ lane ] );
+
+		}
+
+		stock::wide_vector3 crossed = stock::cross ( wide_a, wide_b );
+		stock::wide_float dotted = stock::dot ( wide_a, wide_b );
+		stock::wide_float root = stock::wide_sqrt ( stock::dot ( wide_a, wide_a ) );
+		stock::wide_float larger = stock::wide_max ( wide_a.x, wide_b.x );
+
+		for ( int32_t lane = 0; lane < WIDE_LANES; lane++ ) {
+
+			stock::vector3 made = { crossed.x [ lane ], crossed.y [ lane ], crossed.z [ lane ] };
+
+			same = same && made == stock::cross ( a [ lane ], b [ lane ] ) && dotted [ lane ] == stock::dot ( a [ lane ], b [ lane ] );
+			same = same && root [ lane ] == stock::length ( a [ lane ] ) && larger [ lane ] == stock::max ( a [ lane ].x, b [ lane ].x );
+
+		}
+
+	}
+
+	report.expect ( same, "products, roots and the larger of two come out bit for bit the same four at a time" );
+
+	float numbers [ 17 ];
+
+	for ( int32_t i = 0; i < 17; i++ )
+		numbers [ i ] = static_cast < float > ( i );
+
+	stock::wide_float rows [ 4 ] = { stock::wide_load ( numbers + 1 ), stock::wide_load ( numbers + 5 ), stock::wide_load ( numbers + 9 ), stock::wide_load ( numbers + 13 ) };
+	bool turned = true;
+
+	stock::wide_turn ( rows [ 0 ], rows [ 1 ], rows [ 2 ], rows [ 3 ] );
+
+	for ( int32_t r = 0; r < 4; r++ )
+		for ( int32_t c = 0; c < 4; c++ )
+			turned = turned && rows [ r ] [ c ] == static_cast < float > ( 1 + c * 4 + r );
+
+	report.expect ( turned, "turning four rows makes them columns, read from any address" );
+
+}
+
 void tests::fixed_point_rounds_like_exact_arithmetic ( check& report ) {
 
 	report.expect ( stock::fixed_of ( 3 ).raw == 3ll << 32 && stock::fixed_of ( -2 ).raw == -2ll * FIXED_ONE && stock::fixed_real ( stock::fixed_of ( 1.25 ) ) == 1.25, "whole numbers and halves are exact" );
@@ -424,6 +481,7 @@ void tests::math_space_tests ( suite& into ) {
 	into.add ( "space_transforms_match_their_matrices", space_transforms_match_their_matrices );
 	into.add ( "space_math_keeps_its_bits", space_math_keeps_its_bits );
 	into.add ( "space_positions_stay_precise_far_away", space_positions_stay_precise_far_away );
+	into.add ( "wide_math_matches_one_at_a_time", wide_math_matches_one_at_a_time );
 	into.add ( "fixed_point_rounds_like_exact_arithmetic", fixed_point_rounds_like_exact_arithmetic );
 
 }

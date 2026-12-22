@@ -8,6 +8,7 @@
 #include "jobs/pool/pool.h"
 #include "jobs/loops/loops.h"
 #include "jobs/graph/graph.h"
+#include "jobs/gang/gang.h"
 
 #define JOBS_PROOF_LIMIT 10000000000ll
 #define JOBS_PROOF_THREADS 8
@@ -124,6 +125,8 @@ namespace tests {
 	void parallel_for_covers_every_index_once ( check& report );
 
 	void parallel_results_are_identical_for_any_worker_count ( check& report );
+
+	void gang_finishes_each_stage_before_the_next ( check& report );
 
 	void graph_orders_conflicting_tasks_as_declared ( check& report );
 

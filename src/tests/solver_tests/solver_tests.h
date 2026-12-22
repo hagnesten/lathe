@@ -4,7 +4,7 @@
 #include "physics/dynamics/space/space.h"
 
 #define SOLVER_STEP ( 1.0f / 60.0f )
-#define SOLVER_SCENE_HASH 0x29C119E3CA3F0075ull
+#define SOLVER_SCENE_HASH 0xE1B96D26D7076EF5ull
 
 namespace tests {
 
@@ -18,9 +18,13 @@ namespace tests {
 
 	void solver_scene ( physics::space& in );
 
+	void solver_crowd ( physics::space& in );
+
 	void solver_a_falling_ball_follows_gravity ( check& report );
 
 	void solver_a_box_stack_settles_and_sleeps ( check& report );
+
+	void solver_a_tall_stack_does_not_lean ( check& report );
 
 	void solver_bounces_follow_restitution ( check& report );
 
@@ -49,6 +53,12 @@ namespace tests {
 	void solver_same_scene_gives_same_bits ( check& report );
 
 	void solver_saved_contacts_resume_the_same_step ( check& report );
+
+	void solver_any_number_of_workers_gives_the_same_bits ( check& report );
+
+	void solver_groups_never_share_a_moving_body ( check& report );
+
+	void solver_steady_ticks_take_no_memory ( check& report );
 
 	void solver_thousand_boxes_fall_within_budget ( check& report );
 

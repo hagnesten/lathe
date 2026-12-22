@@ -5,7 +5,7 @@
 #include "world/schedule/schedule.h"
 #include "stock/math/positions/positions.h"
 
-#define BODIES_SCENE_HASH 0x22D6E1CD11D9154Aull
+#define BODIES_SCENE_HASH 0x119BE2CF5B1B1DFCull
 
 namespace tests {
 

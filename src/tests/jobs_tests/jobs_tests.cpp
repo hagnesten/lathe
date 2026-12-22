@@ -934,6 +934,49 @@ void tests::graph_runs_tasks_that_do_not_conflict_together ( check& report ) {
 
 }
 
+void tests::gang_finishes_each_stage_before_the_next ( check& report ) {
+
+	const int32_t sizes [ 4 ] = { 0, 1, 4, 16 };
+	const int32_t wide = 24;
+	uint32_t ends [ 4 ] = { };
+	bool numbered = true;
+
+	for ( int32_t s = 0; s < 4; s++ ) {
+
+		jobs::pool on;
+		jobs::gang team;
+		stock::list < uint32_t > rows [ 2 ];
+		stock::atomic < int32_t > wrong;
+
+		if ( sizes [ s ] > 0 )
+			on.start ( sizes [ s ] );
+
+		for ( int32_t stage = 0; stage < 300; stage++ )
+			jobs::gang_add ( team, wide, 1 );
+
+		rows [ 0 ].fill ( wide, 1 );
+		rows [ 1 ].fill ( wide, 0 );
+		jobs::gang_run ( team, &on, [ & ] ( int32_t stage, int32_t block, int32_t who ) {
+
+			const stock::list < uint32_t >& from = rows [ stage & 1 ];
+
+			if ( who < 0 || who >= GANG_MOST )
+				wrong.add ( 1 );
+
+			rows [ 1 - ( stage & 1 ) ] [ block ] = from [ block ] * 31u + from [ ( block + 1 ) % wide ] + static_cast < uint32_t > ( stage );
+
+		} );
+		on.stop ( );
+		numbered = numbered && wrong.load ( ) == 0;
+		ends [ s ] = stock::crc32 ( rows [ 0 ].data ( ), wide * 4 );
+
+	}
+
+	report.expect ( ends [ 0 ] == ends [ 1 ] && ends [ 0 ] == ends [ 2 ] && ends [ 0 ] == ends [ 3 ], "300 stages that each read what the one before wrote end the same with no pool and with 1, 4 and 16 workers" );
+	report.expect ( numbered, "and every worker has a number below the most a gang takes" );
+
+}
+
 void tests::jobs_tests ( suite& into ) {
 
 	into.add ( "jobs_queue_pops_newest_and_steals_oldest", jobs_queue_pops_newest_and_steals_oldest );
@@ -946,6 +989,7 @@ void tests::jobs_tests ( suite& into ) {
 	into.add ( "jobs_survive_many_producers_and_stealers", jobs_survive_many_producers_and_stealers );
 	into.add ( "parallel_for_covers_every_index_once", parallel_for_covers_every_index_once );
 	into.add ( "parallel_results_are_identical_for_any_worker_count", parallel_results_are_identical_for_any_worker_count );
+	into.add ( "gang_finishes_each_stage_before_the_next", gang_finishes_each_stage_before_the_next );
 	into.add ( "graph_orders_conflicting_tasks_as_declared", graph_orders_conflicting_tasks_as_declared );
 	into.add ( "graph_runs_tasks_that_do_not_conflict_together", graph_runs_tasks_that_do_not_conflict_together );
 

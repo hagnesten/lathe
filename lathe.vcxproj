@@ -452,6 +452,7 @@
     <ClCompile Include="src\input\pressing\pressing.cpp" />
     <ClCompile Include="src\input\stamps\stamps.cpp" />
     <ClCompile Include="src\jobs\crew\crew.cpp" />
+    <ClCompile Include="src\jobs\gang\gang.cpp" />
     <ClCompile Include="src\jobs\graph\graph.cpp" />
     <ClCompile Include="src\jobs\loops\loops.cpp" />
     <ClCompile Include="src\jobs\pool\pool.cpp" />
@@ -632,11 +633,15 @@
     <ClCompile Include="src\physics\collision\tree\tree.cpp" />
     <ClCompile Include="src\physics\dynamics\axes\axes.cpp" />
     <ClCompile Include="src\physics\dynamics\bodies\bodies.cpp" />
+    <ClCompile Include="src\physics\dynamics\colors\colors.cpp" />
     <ClCompile Include="src\physics\dynamics\contacts\contacts.cpp" />
     <ClCompile Include="src\physics\dynamics\gears\gears.cpp" />
     <ClCompile Include="src\physics\dynamics\joints\joints.cpp" />
+    <ClCompile Include="src\physics\dynamics\lanes\lanes.cpp" />
     <ClCompile Include="src\physics\dynamics\queries\queries.cpp" />
+    <ClCompile Include="src\physics\dynamics\solving\solving.cpp" />
     <ClCompile Include="src\physics\dynamics\space\space.cpp" />
+    <ClCompile Include="src\physics\dynamics\touching\touching.cpp" />
     <ClCompile Include="src\physics\geometry\distance\distance.cpp" />
     <ClCompile Include="src\physics\geometry\frames\frames.cpp" />
     <ClCompile Include="src\physics\geometry\hulls\hulls.cpp" />
@@ -1945,6 +1950,7 @@
     <ClInclude Include="src\input\pressing\pressing.h" />
     <ClInclude Include="src\input\stamps\stamps.h" />
     <ClInclude Include="src\jobs\crew\crew.h" />
+    <ClInclude Include="src\jobs\gang\gang.h" />
     <ClInclude Include="src\jobs\graph\graph.h" />
     <ClInclude Include="src\jobs\loops\loops.h" />
     <ClInclude Include="src\jobs\pool\pool.h" />
@@ -2143,11 +2149,16 @@
     <ClInclude Include="src\physics\collision\tree\tree.h" />
     <ClInclude Include="src\physics\dynamics\axes\axes.h" />
     <ClInclude Include="src\physics\dynamics\bodies\bodies.h" />
+    <ClInclude Include="src\physics\dynamics\colors\colors.h" />
     <ClInclude Include="src\physics\dynamics\contacts\contacts.h" />
     <ClInclude Include="src\physics\dynamics\gears\gears.h" />
     <ClInclude Include="src\physics\dynamics\joints\joints.h" />
+    <ClInclude Include="src\physics\dynamics\lanes\lanes.h" />
     <ClInclude Include="src\physics\dynamics\queries\queries.h" />
+    <ClInclude Include="src\physics\dynamics\room\room.h" />
+    <ClInclude Include="src\physics\dynamics\solving\solving.h" />
     <ClInclude Include="src\physics\dynamics\space\space.h" />
+    <ClInclude Include="src\physics\dynamics\touching\touching.h" />
     <ClInclude Include="src\physics\geometry\distance\distance.h" />
     <ClInclude Include="src\physics\geometry\frames\frames.h" />
     <ClInclude Include="src\physics\geometry\hulls\hulls.h" />
@@ -2421,6 +2432,7 @@
     <ClInclude Include="src\stock\math\transforms\transforms.h" />
     <ClInclude Include="src\stock\math\trigonometry\trigonometry.h" />
     <ClInclude Include="src\stock\math\vectors\vectors.h" />
+    <ClInclude Include="src\stock\math\wide\wide.h" />
     <ClInclude Include="src\stock\memory\allocator\allocator.h" />
     <ClInclude Include="src\stock\memory\arena\arena.h" />
     <ClInclude Include="src\stock\memory\bytes\bytes.h" />

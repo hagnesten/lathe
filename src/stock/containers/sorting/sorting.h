@@ -34,8 +34,12 @@ namespace stock {
 	void sort_stable ( list < type >& items, const before_rule& before ) {
 
 		int32_t count = items.count ( );
+		int32_t sorted = 1;
 
-		if ( count < 2 )
+		while ( sorted < count && !before ( items [ sorted ], items [ sorted - 1 ] ) )
+			sorted++;
+
+		if ( sorted >= count )
 			return;
 
 		list < type > spare;

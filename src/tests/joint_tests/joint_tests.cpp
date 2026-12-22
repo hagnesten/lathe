@@ -501,7 +501,7 @@ void tests::joint_memory_saves_and_resumes_the_same_step ( check& report ) {
 	for ( int32_t i = 0; i < first.world.bodies.count ( ); i++ ) {
 
 		second.world.bodies [ i ] = first.world.bodies [ i ];
-		physics::space_update_box ( second.world, i );
+		physics::space_place_box ( second.world, i );
 
 	}
 

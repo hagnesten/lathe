@@ -1,0 +1,32 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "jobs/pool/pool.h"
+#include "physics/dynamics/space/space.h"
+
+#define TOUCHING_BODIES 32
+#define TOUCHING_PAIRS 16
+
+namespace physics {
+
+	bool touching_looks ( const body& one );
+
+	bool touching_allowed ( const space& in, int32_t a, int32_t b );
+
+	void touching_find_pairs ( space& in, jobs::pool* workers );
+
+	void touching_find_of ( const space& in, int32_t index, step_hand& hand );
+
+	void touching_sort_pairs ( space& in );
+
+	void touching_plan ( space& in );
+
+	void touching_collide ( space& in, jobs::pool* workers );
+
+	void touching_pair ( const space& in, const touch_plan& plan, collide_room& clip, contact& out );
+
+	void touching_change ( space& in, const contact& now, const contact* before );
+
+	void touching_end ( space& in, const contact& old );
+
+}

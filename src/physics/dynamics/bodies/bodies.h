@@ -84,13 +84,18 @@ namespace physics {
 	struct motion {
 
 		stock::vector3 velocity;
+		float linear_keep = 1.0f;
 		stock::vector3 angular_velocity;
+		float angular_keep = 1.0f;
 		stock::vector3 delta_position;
+		int32_t body = -1;
 		stock::quaternion delta_rotation;
 		stock::vector3 inverse_mass;
+		bool moves = false;
 		stock::matrix3 inverse_inertia;
-		int32_t body = -1;
 		stock::vector3 plane;
+		stock::vector3 pull;
+		stock::vector3 twist;
 
 	};
 
@@ -101,6 +106,8 @@ namespace physics {
 	pose bodies_shape_pose ( const body& one );
 
 	motion bodies_motion ( const body& one );
+
+	void bodies_pull ( const body& one, stock::vector3 gravity, float step, motion& out );
 
 	stock::vector3 bodies_linear_free ( uint32_t locks );
 

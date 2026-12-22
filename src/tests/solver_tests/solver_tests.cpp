@@ -1,6 +1,8 @@
 #include "tests/solver_tests/solver_tests.h"
 #include "tests/physics_tests/physics_tests.h"
 #include "physics/dynamics/queries/queries.h"
+#include "physics/dynamics/touching/touching.h"
+#include "physics/dynamics/solving/solving.h"
 #include "os/time/clock/clock.h"
 #include "os/process/console/console.h"
 #include "stock/strings/writer/writer.h"
@@ -166,8 +168,33 @@ void tests::solver_a_box_stack_settles_and_sleeps ( check& report ) {
 
 	line.add ( "a stack of ten boxes settles and every box sleeps within ten seconds, slept at tick " ).number ( slept_at );
 	report.expect ( slept_at > 0, line.get ( ) );
-	report.expect ( stock::abs ( top.place.position.x ) < 0.01f && stock::abs ( top.place.position.z ) < 0.01f, "the top box stays over the bottom one" );
+	line.clear ( );
+	line.add ( "the top box stays over the bottom one, at " ).fixed ( top.place.position.x, 4 ).add ( ", " ).fixed ( top.place.position.z, 4 );
+	report.expect ( stock::abs ( top.place.position.x ) < 0.01f && stock::abs ( top.place.position.z ) < 0.01f, line.get ( ) );
 	report.expect ( stock::abs ( top.place.position.y - 9.5f ) < 0.05f, "and the stack stands at its full height" );
+
+}
+
+void tests::solver_a_tall_stack_does_not_lean ( check& report ) {
+
+	physics::space world;
+	physics::space_settings settings;
+	int32_t top = SPACE_NONE;
+	stock::writer line;
+
+	physics::space_start ( world, settings );
+	solver_ground ( world );
+
+	for ( int32_t i = 0; i < 25; i++ )
+		top = solver_add ( world, physics_box ( 0.5f, 0.5f, 0.5f ), physics_at ( 0.0f, 0.5f + static_cast < float > ( i ), 0.0f ), physics::body_kind::DYNAMIC );
+
+	solver_run ( world, 300 );
+
+	stock::vector3 at = world.bodies [ top ].place.position;
+
+	line.add ( "the top of 25 boxes stays within a millimeter of the middle, at " ).fixed ( at.x, 5 ).add ( ", " ).fixed ( at.z, 5 );
+	report.expect ( stock::abs ( at.x ) < 0.001f && stock::abs ( at.z ) < 0.001f, line.get ( ) );
+	report.expect ( world.bodies [ top ].sleeping, "and the stack sleeps within five seconds" );
 
 }
 
@@ -797,7 +824,8 @@ void tests::solver_saved_contacts_resume_the_same_step ( check& report ) {
 		to.angular_velocity = from.angular_velocity;
 		to.sleeping = from.sleeping;
 		to.sleep_time = from.sleep_time;
-		physics::space_update_box ( second, i );
+		physics::space_measure_box ( second, to );
+		physics::space_place_box ( second, i );
 
 	}
 
@@ -813,6 +841,137 @@ void tests::solver_saved_contacts_resume_the_same_step ( check& report ) {
 	solver_run ( second, 300 );
 	report.expect ( physics::space_hash ( first ) == physics::space_hash ( second ), "and steps on to the same bits" );
 	report.expect ( !physics::space_load_contacts ( second, saved.data ( ), saved.count ( ) - 1 ), "a damaged contact record is refused" );
+
+}
+
+void tests::solver_crowd ( physics::space& in ) {
+
+	solver_scene ( in );
+
+	int32_t before = solver_add ( in, physics_box ( 5.0f, 0.2f, 5.0f ), physics_at ( -14.0f, 1.0f, -12.0f ), physics::body_kind::DYNAMIC );
+
+	for ( int32_t i = 0; i < 100; i++ )
+		solver_add ( in, physics_sphere ( 0.4f ), physics_at ( static_cast < float > ( i % 10 ) - 18.5f, 1.7f, static_cast < float > ( i / 10 ) - 16.5f ), physics::body_kind::DYNAMIC );
+
+	for ( int32_t i = 0; i < 300; i++ )
+		solver_add ( in, physics_box ( 0.4f, 0.4f, 0.4f ), physics_turned ( static_cast < float > ( i % 6 ), 1.0f + 0.9f * static_cast < float > ( i / 36 ), 12.0f + static_cast < float > ( ( i / 6 ) % 6 ), { 0.2f, 1.0f, 0.1f }, 0.05f * static_cast < float > ( i % 11 ) ), physics::body_kind::DYNAMIC );
+
+	for ( int32_t i = 0; i < 40; i++ ) {
+
+		physics::joint_definition link;
+
+		link.kind = physics::joint_kind::BALL;
+		link.a = before;
+		link.b = solver_add ( in, physics_capsule ( 0.1f, 0.2f ), physics_turned ( 0.6f * static_cast < float > ( i ) - 8.6f, 1.0f, -12.0f, { 0.0f, 0.0f, 1.0f }, 0.5f * stock::pi_float ), physics::body_kind::DYNAMIC );
+		link.anchor = { 0.6f * static_cast < float > ( i ) - 8.9f, 1.0f, -12.0f };
+		physics::space_add_joint ( in, link );
+		before = link.b;
+
+	}
+
+}
+
+void tests::solver_any_number_of_workers_gives_the_same_bits ( check& report ) {
+
+	const int32_t sizes [ 4 ] = { 0, 1, 3, 8 };
+	uint64_t hashes [ 4 ] = { };
+	stock::writer line;
+
+	for ( int32_t s = 0; s < 4; s++ ) {
+
+		physics::space world;
+		jobs::pool workers;
+
+		solver_crowd ( world );
+
+		if ( sizes [ s ] > 0 )
+			workers.start ( sizes [ s ] );
+
+		for ( int32_t tick = 0; tick < 240; tick++ )
+			physics::space_step ( world, SOLVER_STEP, &workers );
+
+		workers.stop ( );
+		hashes [ s ] = physics::space_hash ( world );
+
+	}
+
+	line.add ( "a pile, a loaded plate, a chain and every shape, stepped with no pool and with pools of 1, 3 and 8, end in one hash:" );
+
+	for ( uint64_t hash : hashes )
+		line.add ( " 0x" ).hex ( hash, 16 );
+
+	report.expect ( hashes [ 0 ] == hashes [ 1 ] && hashes [ 0 ] == hashes [ 2 ] && hashes [ 0 ] == hashes [ 3 ], line.get ( ) );
+
+}
+
+void tests::solver_groups_never_share_a_moving_body ( check& report ) {
+
+	physics::space world;
+	stock::list < int32_t > seen;
+	int32_t most = 0;
+	int32_t shared = 0;
+	int32_t grouped = 0;
+	int32_t sunk = 0;
+
+	solver_crowd ( world );
+
+	for ( int32_t tick = 0; tick < 240; tick++ ) {
+
+		physics::space_step ( world, SOLVER_STEP );
+
+		const physics::coloring& colors = world.room.contact_colors;
+
+		most = stock::max ( most, physics::colors_count ( colors ) );
+
+		for ( int32_t c = 0; c < physics::colors_count ( colors ) && c < COLORS_MOST; c++ ) {
+
+			seen.fill ( world.bodies.count ( ), 0 );
+
+			for ( int32_t i = colors.starts [ c ]; i < colors.starts [ c + 1 ]; i++ ) {
+
+				const physics::contact& touch = world.contacts [ world.room.pushing [ colors.order [ i ] ] ];
+				const int32_t pushed [ 2 ] = { touch.a, touch.b };
+
+				for ( int32_t one : pushed )
+					if ( world.bodies [ one ].kind == physics::body_kind::DYNAMIC && seen [ one ]++ > 0 )
+						shared++;
+
+				grouped++;
+
+			}
+
+		}
+
+	}
+
+	for ( const physics::body& one : world.bodies )
+		if ( one.alive && one.has_shape && one.kind == physics::body_kind::DYNAMIC && one.place.position.y < 0.05f )
+			sunk++;
+
+	report.expect ( most > COLORS_MOST, "a plate under 100 balls has more contacts at once than there are groups" );
+	report.expect ( grouped > 1000 && shared == 0, "no two contacts of one group push the same moving body" );
+	report.same ( sunk, 0, "and nothing sinks into the ground" );
+
+}
+
+void tests::solver_steady_ticks_take_no_memory ( check& report ) {
+
+	physics::space world;
+	physics::space_settings settings;
+
+	settings.sleeping = false;
+	physics::space_start ( world, settings );
+	solver_ground ( world );
+
+	for ( int32_t i = 0; i < 200; i++ )
+		solver_add ( world, physics_box ( 0.5f, 0.5f, 0.5f ), physics_at ( 1.05f * static_cast < float > ( i % 8 ), 0.5f + 1.01f * static_cast < float > ( i / 64 ), 1.05f * static_cast < float > ( ( i / 8 ) % 8 ) ), physics::body_kind::DYNAMIC );
+
+	solver_run ( world, 120 );
+
+	int64_t before = stock::memory_cache_taken ( );
+
+	solver_run ( world, 60 );
+	report.same ( static_cast < int32_t > ( stock::memory_cache_taken ( ) - before ), 0, "sixty ticks of 200 boxes at rest, kept awake, ask for no memory" );
 
 }
 
@@ -845,17 +1004,17 @@ void tests::solver_thousand_boxes_fall_within_budget ( check& report ) {
 		int64_t began = os::clock_now ( );
 
 		world.events.clear ( );
-		physics::space_find_pairs ( world );
+		physics::touching_find_pairs ( world, nullptr );
 
 		int64_t paired = os::clock_now ( );
 
-		phases [ 3 ] += world.pairs.count ( );
-		physics::space_collide ( world );
+		phases [ 3 ] += world.room.pairs.count ( );
+		physics::touching_collide ( world, nullptr );
 
 		int64_t collided = os::clock_now ( );
 
 		physics::space_islands ( world );
-		physics::space_solve ( world, SOLVER_STEP );
+		physics::solving_run ( world, SOLVER_STEP, nullptr );
 
 		int64_t solved = os::clock_now ( );
 
@@ -924,6 +1083,7 @@ void tests::solver_tests ( suite& into ) {
 
 	into.add ( "solver_a_falling_ball_follows_gravity", solver_a_falling_ball_follows_gravity );
 	into.add ( "solver_a_box_stack_settles_and_sleeps", solver_a_box_stack_settles_and_sleeps );
+	into.add ( "solver_a_tall_stack_does_not_lean", solver_a_tall_stack_does_not_lean );
 	into.add ( "solver_bounces_follow_restitution", solver_bounces_follow_restitution );
 	into.add ( "solver_friction_holds_and_slides_by_coulomb", solver_friction_holds_and_slides_by_coulomb );
 	into.add ( "solver_ball_and_distance_joints_keep_their_length", solver_ball_and_distance_joints_keep_their_length );
@@ -938,6 +1098,9 @@ void tests::solver_tests ( suite& into ) {
 	into.add ( "solver_queries_respect_layers_and_sensors", solver_queries_respect_layers_and_sensors );
 	into.add ( "solver_same_scene_gives_same_bits", solver_same_scene_gives_same_bits );
 	into.add ( "solver_saved_contacts_resume_the_same_step", solver_saved_contacts_resume_the_same_step );
+	into.add ( "solver_any_number_of_workers_gives_the_same_bits", solver_any_number_of_workers_gives_the_same_bits );
+	into.add ( "solver_groups_never_share_a_moving_body", solver_groups_never_share_a_moving_body );
+	into.add ( "solver_steady_ticks_take_no_memory", solver_steady_ticks_take_no_memory );
 	into.add ( "solver_thousand_boxes_fall_within_budget", solver_thousand_boxes_fall_within_budget );
 
 }

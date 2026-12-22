@@ -5,6 +5,7 @@
 #include "stock/math/transforms/transforms.h"
 #include "stock/math/positions/positions.h"
 #include "stock/math/fixed/fixed.h"
+#include "stock/math/wide/wide.h"
 
 #define MATH_SPACE_HASH 0x89986FFC9A240B44ull
 
@@ -29,6 +30,8 @@ namespace tests {
 	void space_math_keeps_its_bits ( check& report );
 
 	void space_positions_stay_precise_far_away ( check& report );
+
+	void wide_math_matches_one_at_a_time ( check& report );
 
 	void fixed_point_rounds_like_exact_arithmetic ( check& report );
 
