@@ -836,7 +836,7 @@ The picture is `lathe --editor --project Walker.project --scene sway.scene --sel
 | `clear` | on | keeps the swaying joints out of the character's [hit capsules](#hit-boxes) |
 | `state` | empty | where each joint's end is and how fast it moves, kept by the engine |
 
-On each tick, after the goals and the feet, every swaying joint's end is drawn back to where the animated pose puts it by a damped spring, solved so that it stays steady at any step and stiffness, then kept at the bone's length, within the limit and out of the capsules. The ends live in the world and not in the character, so running, turning and jumping all move them; a character moved more than 2 m past its joint's length in one tick takes them along instead. The state is saved, undone, rewound and replayed with the scene.
+On each tick, after the goals and the feet, every swaying joint's end is drawn back to where the animated pose puts it by a damped spring, solved so that it stays steady at any step and stiffness, then kept at the bone's length, within the limit and out of the capsules. The ends live in the world and not in the character, so running, turning and jumping all move them; a character moved more than 2 m past its joint's length in one tick takes them along instead. In a networked game each computer sways the characters it draws by itself, and another player, drawn a little behind, trails as much there as on the tick. The state is saved, undone, rewound and replayed with the scene.
 
 `sway_create id=@N joint=` adds one under a character, also as Component, Swaying joint.
 

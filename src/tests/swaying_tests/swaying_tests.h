@@ -34,6 +34,8 @@ namespace tests {
 
 	void sway_streams_out_by_its_share_of_air ( check& report );
 
+	void sway_hangs_the_same_where_its_body_is_drawn ( check& report );
+
 	void sway_keeps_its_limit_and_stays_out_of_the_body ( check& report );
 
 	void sway_moves_characters_on_the_tick_and_rewinds ( check& report );

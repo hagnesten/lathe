@@ -138,6 +138,42 @@ void tests::sway_streams_out_by_its_share_of_air ( check& report ) {
 
 }
 
+void tests::sway_hangs_the_same_where_its_body_is_drawn ( check& report ) {
+
+	const double drawn_behind [ 2 ] = { 0.5, 5.0 };
+	sway_bench made;
+	stock::vector3 now;
+
+	swaying_bench ( report, made );
+	made.rule.air = 1.0f;
+	made.rule.damping = 0.35f;
+
+	for ( int32_t t = 0; t < 300; t++ ) {
+
+		made.origin.z += 5.0 / 60.0;
+		now = swaying_run ( made, 1 );
+
+	}
+
+	stock::list < animation::sway_tip > kept = made.tips;
+	float gap = 0.0f;
+
+	for ( double behind : drawn_behind ) {
+
+		animation::pose posed = made.rest;
+		stock::vector3d drawn = { made.origin.x, made.origin.y, made.origin.z - behind };
+
+		animation::swaying_step ( made.bones, posed, stock::transform ( ), drawn, made.rule, made.chain, made.around, 0.0f, made.tips );
+		gap = stock::max ( gap, stock::length ( limbs_place ( made.bones, posed, 2 ) - limbs_place ( made.bones, posed, 1 ) - now ) );
+
+	}
+
+	report.expect ( now.z < -0.1f, "carried at 5 m/s the rod trails" );
+	report.expect ( gap < 0.0001f, "and trails as far when its body is drawn half a meter or five meters behind where the tick has it" );
+	report.expect ( stock::bytes_equal ( kept.data ( ), made.tips.data ( ), kept.count ( ) * static_cast < int32_t > ( sizeof ( animation::sway_tip ) ) ), "drawing it there leaves the next tick what it would have had" );
+
+}
+
 void tests::sway_keeps_its_limit_and_stays_out_of_the_body ( check& report ) {
 
 	sway_bench made;
@@ -259,6 +295,7 @@ void tests::swaying_tests ( suite& into ) {
 	into.add ( "sway_hangs_where_pull_and_gravity_balance", sway_hangs_where_pull_and_gravity_balance );
 	into.add ( "sway_lags_swings_past_and_comes_back", sway_lags_swings_past_and_comes_back );
 	into.add ( "sway_streams_out_by_its_share_of_air", sway_streams_out_by_its_share_of_air );
+	into.add ( "sway_hangs_the_same_where_its_body_is_drawn", sway_hangs_the_same_where_its_body_is_drawn );
 	into.add ( "sway_keeps_its_limit_and_stays_out_of_the_body", sway_keeps_its_limit_and_stays_out_of_the_body );
 	into.add ( "sway_moves_characters_on_the_tick_and_rewinds", sway_moves_characters_on_the_tick_and_rewinds );
 

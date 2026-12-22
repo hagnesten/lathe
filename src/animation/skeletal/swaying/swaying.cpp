@@ -94,7 +94,7 @@ void animation::swaying_step ( const skeleton& bones, pose& posed, const stock::
 
 		stock::vector3 was = { static_cast < float > ( tip.at.x - origin.x ), static_cast < float > ( tip.at.y - origin.y ), static_cast < float > ( tip.at.z - origin.z ) };
 
-		if ( fresh || stock::length ( was - held.goal ) > held.reach + SWAYING_JUMP ) {
+		if ( fresh || ( step > 0.0f && stock::length ( was - held.goal ) > held.reach + SWAYING_JUMP ) ) {
 
 			was = held.goal;
 			tip.speed = stock::vector3 ( );
@@ -102,7 +102,7 @@ void animation::swaying_step ( const skeleton& bones, pose& posed, const stock::
 
 		}
 
-		stock::vector3 now = was;
+		stock::vector3 now = step > 0.0f ? was : held.goal - tip.trail;
 
 		if ( step > 0.0f ) {
 
@@ -121,9 +121,12 @@ void animation::swaying_step ( const skeleton& bones, pose& posed, const stock::
 		if ( step > 0.0f )
 			tip.speed = ( now - was ) * ( 1.0f / step );
 
-		tip.trail = held.goal - now;
+		if ( step > 0.0f || fresh ) {
 
-		tip.at = { origin.x + static_cast < double > ( now.x ), origin.y + static_cast < double > ( now.y ), origin.z + static_cast < double > ( now.z ) };
+			tip.trail = held.goal - now;
+			tip.at = { origin.x + static_cast < double > ( now.x ), origin.y + static_cast < double > ( now.y ), origin.z + static_cast < double > ( now.z ) };
+
+		}
 
 		stock::quaternion facing = stock::conjugate ( stock::normalize ( body.rotation ) );
 		stock::quaternion turn = limbs_part ( limbs_between ( stock::rotate ( facing, held.goal - held.from ), stock::rotate ( facing, now - held.from ) ), weight );
