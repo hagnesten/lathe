@@ -197,6 +197,7 @@ const animation::shelf_model* animation::shelf_model_find ( const char* path ) {
 bool animation::shelf_model_load ( shelf_model& made ) {
 
 	models::model data;
+	stock::list < stock::transform > places;
 
 	if ( !models::model_load ( made.full, data, made.problem ) )
 		return false;
@@ -212,6 +213,8 @@ bool animation::shelf_model_load ( shelf_model& made ) {
 	shelf_body ( made.full, made.bones, made.body, made.body_stamp, made.body_problem );
 	shelf_clips_borrow ( made );
 	skeletons_rest ( made.bones, made.rest );
+	skeletons_places ( made.bones, made.rest, places );
+	mirroring_plan ( made.bones, places, made.body.partners, made.mirrors );
 
 	for ( const models::model_clip& clip : made.clips ) {
 

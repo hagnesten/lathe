@@ -221,6 +221,13 @@ void animation::animators_spread_pose ( const shelf_model& model, const machine_
 
 		animators_sample ( model, clip, phase * model.clips [ clip ].length, into );
 
+		if ( state.points [ i ].mirror ) {
+
+			mirroring_pose ( model.mirrors, into, scratch.mirrored );
+			stock::swap ( into, scratch.mirrored );
+
+		}
+
 		if ( additive )
 			poses_difference ( into, model.rest, into );
 
@@ -352,8 +359,15 @@ stock::vector3 animation::animators_travel ( const shelf_model& model, const mac
 
 		int32_t clip = animators_clip ( model, state.points [ i ].clip.get ( ) );
 
-		if ( clip >= 0 && weights [ i ] > 0.0f )
-			moved = moved + animators_root_moved ( model, clip, root, from * model.clips [ clip ].length, to * model.clips [ clip ].length, wrapped ) * weights [ i ];
+		if ( clip < 0 || weights [ i ] <= 0.0f )
+			continue;
+
+		stock::vector3 part = animators_root_moved ( model, clip, root, from * model.clips [ clip ].length, to * model.clips [ clip ].length, wrapped ) * weights [ i ];
+
+		if ( state.points [ i ].mirror )
+			part.x = -part.x;
+
+		moved = moved + part;
 
 	}
 

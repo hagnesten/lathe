@@ -9,6 +9,7 @@
 #include "animation/skeletal/spaces/spaces.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/button/button.h"
+#include "gui/widgets/check/check.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
@@ -106,7 +107,7 @@ stock::text workshop::views_spread_words ( const animation::machine_point& point
 
 	stock::writer words;
 
-	words.add ( point.clip );
+	words.add ( point.clip ).add ( point.mirror ? " mirrored" : "" );
 
 	if ( weight > 0.0f )
 		words.letter ( ' ' ).number ( stock::round_to_int64 ( static_cast < double > ( weight ) * 100.0 ) ).letter ( '%' );
@@ -366,6 +367,16 @@ void workshop::views_spread_side ( shell& made, const animation::machine& shown,
 			views_spread_field ( made, "Up", "y", point.y, SPREAD_FIELD_Y, line, wanted );
 
 		views_spread_field ( made, "Speed", "speed", point.speed, SPREAD_FIELD_SPEED, line, wanted );
+
+		int32_t mirror = gui::row ( ui, "spread mirror", made.look.space_small );
+
+		gui::align ( ui, mirror, gui::node_align::CENTER );
+		gui::size ( ui, gui::label ( ui, "Mirrored", gui::tone::TEXT_DIM ), SPREAD_LABEL_GAP, 0.0f );
+
+		if ( gui::check ( ui, "spread mirrored", point.mirror ) )
+			wanted = stock::writer ( ).add ( line ).add ( point.mirror ? " mirror=false" : " mirror=true" ).take ( );
+
+		gui::end ( ui );
 
 		if ( state.points.count ( ) > 1 && gui::button ( ui, "Remove" ) ) {
 

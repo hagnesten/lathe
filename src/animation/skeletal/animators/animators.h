@@ -77,6 +77,7 @@ namespace animation {
 	struct animator_scratch {
 
 		pose sample;
+		pose mirrored;
 		pose fading;
 		pose layer;
 		stock::list < animator_mask > masks;

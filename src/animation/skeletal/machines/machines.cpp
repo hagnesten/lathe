@@ -258,6 +258,7 @@ bool animation::machines_read_state ( const stock::json_document& json, int32_t 
 		machine_point made;
 
 		made.clip = stock::text ( clip );
+		made.mirror = stock::json_truth_of ( json, stock::json_member ( json, node, "mirror" ), false );
 		out.points.push ( made );
 
 	}
@@ -280,6 +281,7 @@ bool animation::machines_read_state ( const stock::json_document& json, int32_t 
 		made.x = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, at, "x" ), 0.0 ) );
 		made.y = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, at, "y" ), 0.0 ) );
 		made.speed = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, at, "speed" ), 1.0 ) );
+		made.mirror = stock::json_truth_of ( json, stock::json_member ( json, at, "mirror" ), false );
 		out.points.push ( stock::move ( made ) );
 
 	}
@@ -589,6 +591,7 @@ void animation::machines_write_state ( stock::json_writer& to, const machine& fr
 
 		stock::json_key ( to, "clip" );
 		stock::json_write_text ( to, state.points [ 0 ].clip.get ( ) );
+		machines_write_mirror ( to, state.points [ 0 ] );
 
 	} else {
 
@@ -631,6 +634,7 @@ void animation::machines_write_state ( stock::json_writer& to, const machine& fr
 
 			}
 
+			machines_write_mirror ( to, point );
 			stock::json_end ( to );
 
 		}
@@ -666,6 +670,16 @@ void animation::machines_write_state ( stock::json_writer& to, const machine& fr
 	stock::json_write_number ( to, state.place [ 1 ] );
 	stock::json_end ( to );
 	stock::json_end ( to );
+
+}
+
+void animation::machines_write_mirror ( stock::json_writer& to, const machine_point& point ) {
+
+	if ( !point.mirror )
+		return;
+
+	stock::json_key ( to, "mirror" );
+	stock::json_write_truth ( to, true );
 
 }
 

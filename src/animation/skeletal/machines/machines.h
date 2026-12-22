@@ -63,6 +63,7 @@ namespace animation {
 		float x = 0.0f;
 		float y = 0.0f;
 		float speed = 1.0f;
+		bool mirror = false;
 
 	};
 
@@ -141,6 +142,8 @@ namespace animation {
 	void machines_write ( const machine& from, stock::text& out );
 
 	void machines_write_state ( stock::json_writer& to, const machine& from, const machine_state& state );
+
+	void machines_write_mirror ( stock::json_writer& to, const machine_point& point );
 
 	void machines_write_transition ( stock::json_writer& to, const machine& from, const machine_layer& layer, const machine_transition& one );
 

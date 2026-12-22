@@ -52,6 +52,9 @@
     <Filter Include="src\animation\skeletal\machines">
       <UniqueIdentifier>{EDA89CEE-28F4-BF71-2DD7-3D4D3458889C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\mirroring">
+      <UniqueIdentifier>{F9443971-7B2C-99AD-CDFD-0DBC1929FE74}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\packing">
       <UniqueIdentifier>{406FF190-DDC7-C1E9-6A80-AE582B70B4DB}</UniqueIdentifier>
     </Filter>
@@ -2251,6 +2254,9 @@
     <Filter Include="src\tests\meshes_tests">
       <UniqueIdentifier>{437800D6-755C-2EA2-B576-F445F18C471C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\mirror_tests">
+      <UniqueIdentifier>{3C5C6D65-88F2-7AAF-40C9-0D760113B066}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\mixer_tests">
       <UniqueIdentifier>{18998480-5599-F0A2-AE73-8A5FCA60B0D8}</UniqueIdentifier>
     </Filter>
@@ -3035,6 +3041,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\machines\machines.cpp">
       <Filter>src\animation\skeletal\machines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\mirroring\mirroring.cpp">
+      <Filter>src\animation\skeletal\mirroring</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\packing\packing.cpp">
       <Filter>src\animation\skeletal\packing</Filter>
@@ -4833,6 +4842,9 @@
     <ClCompile Include="src\tests\meshes_tests\meshes_tests.cpp">
       <Filter>src\tests\meshes_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\mirror_tests\mirror_tests.cpp">
+      <Filter>src\tests\mirror_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp">
       <Filter>src\tests\mixer_tests</Filter>
     </ClCompile>
@@ -5599,6 +5611,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\machines\machines.h">
       <Filter>src\animation\skeletal\machines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\mirroring\mirroring.h">
+      <Filter>src\animation\skeletal\mirroring</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\packing\packing.h">
       <Filter>src\animation\skeletal\packing</Filter>
@@ -7516,6 +7531,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\meshes_tests\meshes_tests.h">
       <Filter>src\tests\meshes_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\mirror_tests\mirror_tests.h">
+      <Filter>src\tests\mirror_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h">
       <Filter>src\tests\mixer_tests</Filter>

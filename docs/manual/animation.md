@@ -422,6 +422,14 @@ A spread lays a state's clips out over one or two parameters.
 
 A state with more than one point blends clips by its parameters. With only `x` the points lie on a line: between two neighbors the weights go linearly from one to the other, and past either end the end point plays alone. With `x` and `y` they lie on a plane and are weighed by gradient bands: each point's weight is the least, over every other point, of one minus how far the parameters have gone from it toward that other point, clamped to 0 to 1, and the weights are scaled to add up to one. On a point its clip plays alone; in the middle of four points around it each weighs a quarter.
 
+A point, or a state with one clip, marked `"mirror": true` plays its clip with left and right swapped, root motion included, so one strafe to the left serves both sides:
+
+```json
+{ "name": "Strafe", "x": "side", "points": [ { "clip": "Strafe Left", "x": -1 }, { "clip": "Strafe Left", "x": 1, "mirror": true } ] }
+```
+
+Joints are paired by the model's body (above) and otherwise by names that differ only in the side. The clip is mirrored across the model's own middle, so both sides may have different joint axes. A joint on one side with nothing across from it, such as a sword in the right hand, keeps its rest place there.
+
 All the clips of a state share one phase, and the state's length is the mean of their lengths, by weight, each over its point's `speed`. So clips that start on the same foot stay in step whatever the blend: a walk of one second and a run of 0.6 seconds blended half and half both take 0.8 seconds a cycle, and both feet pass under the hips together half way through it.
 
 ## Layers, masks and additive layers
@@ -559,7 +567,7 @@ When the selection is an animated character and no 2D clip is open, the Animatio
 
 The State Machine view (`view_show view=machine`, or `machine_edit path= layer=`) shows a machine one layer at a time, the selected character's own when it has one. Each state is a box naming its clips, the one the layer starts in marked with a bar on its left; From anywhere, on the left, stands for every state, and each transition is an arrow. Dragging a box moves it on a 10 pixel grid; Shift+dragging from a box, or dragging from the From anywhere box, to another box adds a transition; clicking an arrow selects it; dragging the empty graph moves it. The side lists the parameters, whose starting values can be typed, and the selected state (its name, clips and speed, Start here, Preview on the selected character, Remove) or transition (its conditions, blend and exit, Keep in step, Remove). The bar picks the layer and adds states, parameters and layers.
 
-Spread clips on a selected state (`machine_edit path= state= spread=true`) shows where its clips sit instead. Over one parameter the plot draws each clip's share from 0 to 100% along it; over two it is a plane, with a line from the value being tried to each clip that plays there, thicker for a larger share. Dragging a clip moves it, snapped to a tenth of a grid line, and a clip dragged past its neighbor changes places with it. Dragging anywhere else tries a value: the shares follow it, and the selected character is posed there, or keeps playing when Play is on. The side picks the parameters and lists the clips with their shares; the selected clip's place, speed and clip can be typed or picked, or the clip removed.
+Spread clips on a selected state (`machine_edit path= state= spread=true`) shows where its clips sit instead. Over one parameter the plot draws each clip's share from 0 to 100% along it; over two it is a plane, with a line from the value being tried to each clip that plays there, thicker for a larger share. Dragging a clip moves it, snapped to a tenth of a grid line, and a clip dragged past its neighbor changes places with it. Dragging anywhere else tries a value: the shares follow it, and the selected character is posed there, or keeps playing when Play is on. The side picks the parameters and lists the clips with their shares; the selected clip's place, speed and clip can be typed or picked, the clip mirrored or removed.
 
 A `.machine` file changed outside the editor is read again when it is saved, and the status line says so. A file that no longer reads shows its problem in the view.
 
@@ -571,8 +579,8 @@ Every change runs an action that rewrites the machine file and is one undo step.
 | `machine_state_set path= layer= state= name= clip= x= y= speed= speed_parameter= loop= blend_x= blend_y=` | Renames, moves or retimes a state, gives it one clip, or sets the parameters its spread reads; what is left out stays |
 | `machine_state_remove path= layer= state=` | Removes a state and the transitions to and from it; a layer keeps one |
 | `machine_start path= layer= state=` | Makes the layer start in a state |
-| `machine_point_add path= layer= state= clip= x= y= speed=` | Adds a clip at a point of the state's spread |
-| `machine_point_set path= layer= state= index= clip= x= y= speed=` | Moves a point, or changes its clip or speed; what is left out stays. Returns the point's index, which changes when it passes another on a line |
+| `machine_point_add path= layer= state= clip= x= y= speed= mirror=` | Adds a clip at a point of the state's spread |
+| `machine_point_set path= layer= state= index= clip= x= y= speed= mirror=` | Moves a point, or changes its clip or speed or whether it is mirrored; what is left out stays. Returns the point's index, which changes when it passes another on a line |
 | `machine_point_remove path= layer= state= index=` | Removes a point; a state keeps one |
 | `machine_transition_add path= layer= from= to= when= blend= exit= sync=` | Adds a transition, from a state or `any` |
 | `machine_transition_set path= layer= index= when= blend= exit= sync=` | Changes a transition; `when=none` makes it always go |

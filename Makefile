@@ -45,6 +45,7 @@ SOURCES = \
 	src/animation/skeletal/hitboxes/hitboxes.cpp \
 	src/animation/skeletal/limbs/limbs.cpp \
 	src/animation/skeletal/machines/machines.cpp \
+	src/animation/skeletal/mirroring/mirroring.cpp \
 	src/animation/skeletal/packing/packing.cpp \
 	src/animation/skeletal/poses/poses.cpp \
 	src/animation/skeletal/ragdolls/ragdolls.cpp \
@@ -670,6 +671,7 @@ SOURCES = \
 	src/tests/mcp_tests/mcp_tests.cpp \
 	src/tests/memory_tests/memory_tests.cpp \
 	src/tests/meshes_tests/meshes_tests.cpp \
+	src/tests/mirror_tests/mirror_tests.cpp \
 	src/tests/mixer_tests/mixer_tests.cpp \
 	src/tests/models_tests/models_tests.cpp \
 	src/tests/modules_tests/modules_tests.cpp \
@@ -927,6 +929,7 @@ HEADERS = \
 	src/animation/skeletal/hitboxes/hitboxes.h \
 	src/animation/skeletal/limbs/limbs.h \
 	src/animation/skeletal/machines/machines.h \
+	src/animation/skeletal/mirroring/mirroring.h \
 	src/animation/skeletal/packing/packing.h \
 	src/animation/skeletal/poses/poses.h \
 	src/animation/skeletal/ragdolls/ragdolls.h \
@@ -1580,6 +1583,7 @@ HEADERS = \
 	src/tests/mcp_tests/mcp_tests.h \
 	src/tests/memory_tests/memory_tests.h \
 	src/tests/meshes_tests/meshes_tests.h \
+	src/tests/mirror_tests/mirror_tests.h \
 	src/tests/mixer_tests/mixer_tests.h \
 	src/tests/models_tests/models_tests.h \
 	src/tests/modules_tests/modules_tests.h \

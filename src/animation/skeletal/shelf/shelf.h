@@ -9,6 +9,7 @@
 #include "models/model/model.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 #include "animation/skeletal/anatomy/anatomy.h"
+#include "animation/skeletal/mirroring/mirroring.h"
 #include "animation/skeletal/packing/packing.h"
 #include "animation/skeletal/machines/machines.h"
 
@@ -46,6 +47,7 @@ namespace animation {
 		stock::list < stock::matrix4 > rest_worlds;
 		int32_t motion_root = -1;
 		anatomy body;
+		stock::list < mirror_link > mirrors;
 		stock::text body_full;
 		uint64_t body_stamp = 0;
 		stock::text body_problem;

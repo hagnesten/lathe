@@ -85,7 +85,8 @@ void workshop::machining_register ( action_registry& registry ) {
 				{ .name = "clip", .tip = "The clip at the point", .required = true },
 				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where the point sits across the spread", .fallback = "0" },
 				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where the point sits down a 2D spread", .fallback = "0" },
-				{ .name = "speed", .kind = argument_kind::NUMBER, .tip = "How fast the clip plays at the point", .fallback = "1" }
+				{ .name = "speed", .kind = argument_kind::NUMBER, .tip = "How fast the clip plays at the point", .fallback = "1" },
+				{ .name = "mirror", .kind = argument_kind::TRUTH, .tip = "Whether it plays with left and right swapped", .fallback = "false" }
 			}
 		},
 		{
@@ -103,7 +104,8 @@ void workshop::machining_register ( action_registry& registry ) {
 				{ .name = "clip", .tip = "The clip at the point; kept when left out" },
 				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where the point sits across the spread; kept when left out" },
 				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where the point sits down a 2D spread; kept when left out" },
-				{ .name = "speed", .kind = argument_kind::NUMBER, .tip = "How fast the clip plays at the point; kept when left out" }
+				{ .name = "speed", .kind = argument_kind::NUMBER, .tip = "How fast the clip plays at the point; kept when left out" },
+				{ .name = "mirror", .kind = argument_kind::TRUTH, .tip = "Whether it plays with left and right swapped; kept when left out" }
 			}
 		},
 		{
@@ -710,6 +712,7 @@ bool workshop::machining_point_add ( action_context& at, const action_values& gi
 	point.x = static_cast < float > ( rigging_number ( given, "x", 0.0 ) );
 	point.y = static_cast < float > ( rigging_number ( given, "y", 0.0 ) );
 	point.speed = static_cast < float > ( rigging_number ( given, "speed", 1.0 ) );
+	point.mirror = stock::equal ( given.get ( "mirror" ), "true" );
 	state.points.push ( point );
 	out.message = stock::text ( stock::writer ( ).add ( state.name ).add ( " blends " ).number ( state.points.count ( ) ).add ( " clips" ).get ( ) );
 
@@ -753,6 +756,9 @@ bool workshop::machining_point_set ( action_context& at, const action_values& gi
 
 	if ( machining_given ( given, "speed" ) )
 		point.speed = static_cast < float > ( rigging_number ( given, "speed", 1.0 ) );
+
+	if ( machining_given ( given, "mirror" ) )
+		point.mirror = stock::equal ( given.get ( "mirror" ), "true" );
 
 	stock::writer said;
 

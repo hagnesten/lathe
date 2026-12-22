@@ -89,6 +89,7 @@
 #include "tests/mcp_tests/mcp_tests.h"
 #include "tests/memory_tests/memory_tests.h"
 #include "tests/meshes_tests/meshes_tests.h"
+#include "tests/mirror_tests/mirror_tests.h"
 #include "tests/mixer_tests/mixer_tests.h"
 #include "tests/models_tests/models_tests.h"
 #include "tests/modules_tests/modules_tests.h"
@@ -286,6 +287,7 @@ void tests::areas_add ( suite& into ) {
 	mcp_tests ( into );
 	memory_tests ( into );
 	meshes_tests ( into );
+	mirror_tests ( into );
 	mixer_tests ( into );
 	models_tests ( into );
 	modules_tests ( into );

@@ -302,7 +302,7 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 			if ( i > 0 )
 				clips.add ( ", " );
 
-			clips.add ( state.points [ i ].clip );
+			clips.add ( state.points [ i ].clip ).add ( state.points [ i ].mirror ? " mirrored" : "" );
 
 			if ( state.x >= 0 )
 				clips.add ( " at " ).real ( state.points [ i ].x );
