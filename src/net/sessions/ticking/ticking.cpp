@@ -31,6 +31,9 @@ bool net::ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on,
 	if ( in.types.net_away >= 0 )
 		carried.push ( in.types.net_away );
 
+	if ( in.types.net_odd >= 0 )
+		carried.push ( in.types.net_odd );
+
 	if ( in.types.guess_answer >= 0 )
 		carried.push ( in.types.guess_answer );
 
@@ -94,5 +97,21 @@ void net::ticking_tell ( world::world& in, int32_t type, int32_t slot, bool valu
 	uint32_t facts [ 2 ] = { static_cast < uint32_t > ( slot ), value ? 1u : 0u };
 
 	world::events_post ( in, type, facts, 8 );
+
+}
+
+void net::ticking_odd ( world::world& in, const odd_timing& found ) {
+
+	if ( in.types.net_odd < 0 )
+		return;
+
+	lathe::net_odd made;
+
+	made.slot = found.slot;
+	made.kind = found.kind;
+	made.action = found.action;
+	made.milliseconds = static_cast < float > ( static_cast < double > ( found.length ) / 1.0e6 );
+	made.spread = static_cast < float > ( static_cast < double > ( found.spread ) / 1.0e6 );
+	world::events_post ( in, in.types.net_odd, &made, sizeof ( made ) );
 
 }

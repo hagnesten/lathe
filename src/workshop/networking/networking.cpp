@@ -78,7 +78,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 	game.modules = modules;
 	game.time = setup.time;
 	game.rules = setup.rules;
-	game.whole = setup.whole;
+	game.presses = setup.presses;
 	of.hub = stock::create < net::wire_hub > ( stock::memory_tag::NET );
 	of.served = stock::create < match::hosted > ( stock::memory_tag::NET );
 	of.setup = setup;
@@ -352,6 +352,13 @@ stock::text workshop::networking_report ( const network_play& of ) {
 
 		out.add ( "; player " ).number ( i + 1 ).letter ( ' ' );
 		networking_describe ( *of.guests [ i ], out );
+
+	}
+
+	for ( const net::odd_timing& one : of.served->server.odd ) {
+
+		out.add ( "; odd timing, " );
+		net::habits_say ( one, out );
 
 	}
 

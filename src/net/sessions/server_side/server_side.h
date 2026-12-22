@@ -8,6 +8,7 @@
 #include "jobs/pool/pool.h"
 #include "net/transport/endpoint/endpoint.h"
 #include "net/sessions/seating/seating.h"
+#include "net/sessions/habits/habits.h"
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
@@ -60,6 +61,8 @@ namespace net {
 		int64_t view_tick = 0;
 		double view_fraction = 0.0;
 		bool viewing = false;
+		input::press_watch watch;
+		habits hands;
 
 	};
 
@@ -74,6 +77,7 @@ namespace net {
 		rewind_history history;
 		shot_log shots;
 		stock::list < seat > seats;
+		stock::list < odd_timing > odd;
 		stock::list < door > doors;
 		server_settings settings;
 		int64_t tick = 0;
@@ -114,6 +118,8 @@ namespace net {
 	void server_side_message ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes );
 
 	void server_side_inputs ( server_side& of );
+
+	void server_side_presses ( server_side& of, int32_t slot );
 
 	void server_side_view ( const server_side& of, seat& one );
 

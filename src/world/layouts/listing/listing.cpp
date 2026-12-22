@@ -80,6 +80,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::net_sight, net_sight ),
 	ROWS_TYPE ( lathe::net_wall, net_wall ),
 	ROWS_TYPE ( lathe::net_away, net_away, .role = type_role::EVENT ),
+	ROWS_TYPE ( lathe::net_odd, net_odd, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::skeleton_3d, skeleton_3d ),
 	ROWS_TYPE ( lathe::animator_3d, animator_3d ),
 	ROWS_TYPE ( lathe::gesture_3d, gesture_3d ),
@@ -125,6 +126,7 @@ static_assert ( TYPES_GUESS_ANSWER_SIZE == sizeof ( lathe::guess_answer ), "the 
 static_assert ( TYPES_NET_SIGHT_SIZE == sizeof ( lathe::net_sight ), "the size of net_sight" );
 static_assert ( TYPES_NET_WALL_SIZE == sizeof ( lathe::net_wall ), "the size of net_wall" );
 static_assert ( TYPES_NET_AWAY_SIZE == sizeof ( lathe::net_away ), "the size of net_away" );
+static_assert ( TYPES_NET_ODD_SIZE == sizeof ( lathe::net_odd ), "the size of net_odd" );
 static_assert ( TYPES_FLATTEN_3D_SIZE == sizeof ( lathe::flatten_3d ), "the size of flatten_3d" );
 static_assert ( TYPES_HANDOVER_2D_SIZE == sizeof ( lathe::handover_2d ), "the size of handover_2d" );
 static_assert ( TYPES_FLAT_3D_SIZE == sizeof ( lathe::flat_3d ), "the size of flat_3d" );

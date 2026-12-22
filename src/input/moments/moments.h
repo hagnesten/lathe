@@ -20,7 +20,7 @@ namespace input {
 
 		bool on = true;
 		int32_t most = MOMENTS_CHANGES;
-		uint32_t whole = 0;
+		press_rules presses;
 
 	};
 

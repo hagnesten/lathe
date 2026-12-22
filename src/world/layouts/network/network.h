@@ -93,4 +93,15 @@ namespace world {
 
 	};
 
+	template < >
+	inline constexpr field_row rows_fields < lathe::net_odd > [ ] = {
+
+		ROWS_FIELD ( lathe::net_odd, slot ),
+		ROWS_FIELD ( lathe::net_odd, kind ),
+		ROWS_FIELD ( lathe::net_odd, action ),
+		ROWS_FIELD ( lathe::net_odd, milliseconds ),
+		ROWS_FIELD ( lathe::net_odd, spread )
+
+	};
+
 }

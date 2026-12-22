@@ -96,7 +96,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	state.online.game.modules.push ( state.module.entry );
 	state.online.game.time = state.game.time;
 	state.online.game.rules = state.game.rules;
-	state.online.game.whole = input::actions_whole ( state.play.controls );
+	state.online.game.presses = input::actions_rules ( state.play.controls );
 	world::binary_write ( *state.authored, state.online.game.world );
 	player_dress ( &state, state.play );
 

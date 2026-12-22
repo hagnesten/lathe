@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "input/devices/devices.h"
+#include "input/pressing/pressing.h"
 #include "sdk/lathe/lathe.h"
 
 #define ACTIONS_NONE -1
@@ -69,6 +70,8 @@ namespace input {
 		int32_t hold = 0;
 		int32_t tap = 0;
 		bool whole = false;
+		bool alone = false;
+		int32_t wait = 0;
 		stock::list < binding > bindings;
 
 	};
@@ -98,6 +101,8 @@ namespace input {
 		stock::list < action_value > values;
 		stock::list < bool > contexts_on;
 		lathe::vector2 aim;
+		press_watch watch;
+		int64_t sampled = 0;
 
 	};
 
@@ -115,7 +120,7 @@ namespace input {
 
 	const action_value* actions_value ( const action_map& map, const action_player& player, const char* name );
 
-	uint32_t actions_whole ( const action_map& map );
+	press_rules actions_rules ( const action_map& map );
 
 	bool actions_live ( const action& one, const action_player& player );
 

@@ -135,6 +135,7 @@
 #include "tests/post_tests/post_tests.h"
 #include "tests/prediction_tests/prediction_tests.h"
 #include "tests/presetting_tests/presetting_tests.h"
+#include "tests/pressing_tests/pressing_tests.h"
 #include "tests/previewing_tests/previewing_tests.h"
 #include "tests/printing_tests/printing_tests.h"
 #include "tests/profiler_tests/profiler_tests.h"
@@ -365,6 +366,7 @@ void tests::areas_add ( suite& into ) {
 	post_tests ( into );
 	prediction_tests ( into );
 	presetting_tests ( into );
+	pressing_tests ( into );
 	previewing_tests ( into );
 	printing_tests ( into );
 	profiler_tests ( into );

@@ -185,9 +185,21 @@ bool input::maps_read_action ( map_reader& reader ) {
 
 			made.whole = true;
 
+		} else if ( option == "alone" ) {
+
+			made.alone = true;
+
+		} else if ( option == "wait" ) {
+
+			if ( !maps_whole ( reader, made.wait ) )
+				return false;
+
+			if ( made.wait < 0 || made.wait > PRESSING_WAIT_MOST )
+				return maps_fail ( reader, "a wait is 0 to 10000 milliseconds" );
+
 		} else {
 
-			return maps_fail ( reader, "an action takes context, hold, tap or whole" );
+			return maps_fail ( reader, "an action takes context, hold, tap, whole, alone or wait" );
 
 		}
 
@@ -568,6 +580,16 @@ void input::maps_write ( const action_map& map, stock::lines_writer& out ) {
 
 		if ( one.whole )
 			stock::lines_word ( out, "whole" );
+
+		if ( one.alone )
+			stock::lines_word ( out, "alone" );
+
+		if ( one.wait > 0 ) {
+
+			stock::lines_word ( out, "wait" );
+			stock::lines_integer ( out, one.wait );
+
+		}
 
 		stock::lines_end ( out );
 

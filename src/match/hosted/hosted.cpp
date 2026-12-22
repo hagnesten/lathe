@@ -28,7 +28,7 @@ bool match::hosted_open ( hosted& of, const match_game& game, const net::sim_set
 	serving.simulate = hosted_simulated ( conditions );
 	serving.conditions = conditions;
 	serving.moments = game.time.moments;
-	serving.moments.whole = game.whole;
+	serving.moments.presses = game.presses;
 
 	if ( !net::server_side_open ( of.server, *of.play.in, of.play.plan, serving, at, hub, why ) ) {
 

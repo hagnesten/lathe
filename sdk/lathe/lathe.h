@@ -1306,6 +1306,24 @@ namespace lathe {
 
 	};
 
+	enum odd_kind : uint32_t {
+
+		ODD_PRESSES = 0,
+		ODD_HOLDS = 1,
+		ODD_SWAPS = 2
+
+	};
+
+	struct net_odd {
+
+		int32_t slot = -1;
+		uint32_t kind = ODD_PRESSES;
+		uint32_t action = 0;
+		float milliseconds = 0.0f;
+		float spread = 0.0f;
+
+	};
+
 	struct guess_answer {
 
 		int32_t guess = 0;

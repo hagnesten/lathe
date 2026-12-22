@@ -371,6 +371,7 @@ void net::server_side_inputs ( server_side& of ) {
 
 			one.last = *given;
 			one.applied = of.tick;
+			server_side_presses ( of, slot );
 
 		} else {
 
@@ -378,6 +379,7 @@ void net::server_side_inputs ( server_side& of ) {
 			one.last.view_tick++;
 			one.last.given.pressed = 0;
 			input::moments_plain ( one.last.given );
+			habits_forget ( one.hands );
 
 		}
 
@@ -397,6 +399,32 @@ void net::server_side_inputs ( server_side& of ) {
 				stock::bytes_copy ( cell, &one.last.given, sizeof ( lathe::input ) );
 
 		}
+
+	}
+
+}
+
+void net::server_side_presses ( server_side& of, int32_t slot ) {
+
+	seat& one = of.seats [ slot ];
+	int64_t length = static_cast < int64_t > ( of.step * 1.0e9 );
+	stock::list < odd_timing > found;
+
+	if ( of.settings.moments.on )
+		habits_read ( one.hands, one.last.given, of.settings.moments.presses.whole, of.tick * length, length, found );
+
+	input::pressing_refuse ( of.settings.moments.presses, one.watch, of.tick * length, length, one.last.given );
+
+	for ( odd_timing& each : found ) {
+
+		each.tick = of.tick;
+		each.slot = slot;
+		ticking_odd ( *of.in, each );
+
+		if ( of.odd.count ( ) == HABITS_KEPT )
+			of.odd.remove ( 0 );
+
+		of.odd.push ( each );
 
 	}
 

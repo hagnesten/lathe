@@ -949,6 +949,9 @@
     <Filter Include="src\input\moments">
       <UniqueIdentifier>{40D0E830-3C0C-B9E8-5FC8-A7695FEED9BC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\input\pressing">
+      <UniqueIdentifier>{DC23EA26-8DD1-6216-D41F-A67442F4C15E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\input\stamps">
       <UniqueIdentifier>{9A85DE06-3365-157F-00DC-C6815D1938D0}</UniqueIdentifier>
     </Filter>
@@ -1158,6 +1161,9 @@
     </Filter>
     <Filter Include="src\net\sessions\client_side">
       <UniqueIdentifier>{7AEFEE61-3C66-75DD-25FA-26FB2B4188C4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\sessions\habits">
+      <UniqueIdentifier>{6B7EF4DD-9C0C-44AB-874C-A05699D57BA5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\net\sessions\rules">
       <UniqueIdentifier>{072D6159-0E88-09A5-876F-AB61E68C16BE}</UniqueIdentifier>
@@ -2571,6 +2577,9 @@
     </Filter>
     <Filter Include="src\tests\presetting_tests">
       <UniqueIdentifier>{5BCA85E3-D8E0-307E-C807-BF976A7772D3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\pressing_tests">
+      <UniqueIdentifier>{119987BF-4D44-F0FA-72E2-624DF7F981C1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\previewing_tests">
       <UniqueIdentifier>{3699D832-BAF7-66BA-9FAF-1384429FB009}</UniqueIdentifier>
@@ -4176,6 +4185,9 @@
     <ClCompile Include="src\input\moments\moments.cpp">
       <Filter>src\input\moments</Filter>
     </ClCompile>
+    <ClCompile Include="src\input\pressing\pressing.cpp">
+      <Filter>src\input\pressing</Filter>
+    </ClCompile>
     <ClCompile Include="src\input\stamps\stamps.cpp">
       <Filter>src\input\stamps</Filter>
     </ClCompile>
@@ -4340,6 +4352,9 @@
     </ClCompile>
     <ClCompile Include="src\net\sessions\client_side\client_side.cpp">
       <Filter>src\net\sessions\client_side</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\sessions\habits\habits.cpp">
+      <Filter>src\net\sessions\habits</Filter>
     </ClCompile>
     <ClCompile Include="src\net\sessions\rules\rules.cpp">
       <Filter>src\net\sessions\rules</Filter>
@@ -5519,6 +5534,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\presetting_tests\presetting_tests.cpp">
       <Filter>src\tests\presetting_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\pressing_tests\pressing_tests.cpp">
+      <Filter>src\tests\pressing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\previewing_tests\previewing_tests.cpp">
       <Filter>src\tests\previewing_tests</Filter>
@@ -7085,6 +7103,9 @@
     <ClInclude Include="src\input\moments\moments.h">
       <Filter>src\input\moments</Filter>
     </ClInclude>
+    <ClInclude Include="src\input\pressing\pressing.h">
+      <Filter>src\input\pressing</Filter>
+    </ClInclude>
     <ClInclude Include="src\input\stamps\stamps.h">
       <Filter>src\input\stamps</Filter>
     </ClInclude>
@@ -7252,6 +7273,9 @@
     </ClInclude>
     <ClInclude Include="src\net\sessions\client_side\client_side.h">
       <Filter>src\net\sessions\client_side</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\sessions\habits\habits.h">
+      <Filter>src\net\sessions\habits</Filter>
     </ClInclude>
     <ClInclude Include="src\net\sessions\rules\rules.h">
       <Filter>src\net\sessions\rules</Filter>
@@ -8521,6 +8545,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\presetting_tests\presetting_tests.h">
       <Filter>src\tests\presetting_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\pressing_tests\pressing_tests.h">
+      <Filter>src\tests\pressing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\previewing_tests\previewing_tests.h">
       <Filter>src\tests\previewing_tests</Filter>

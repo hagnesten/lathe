@@ -195,9 +195,19 @@ The `network` resource tells game code where it runs: `role` is `NETWORK_SERVER`
 
 Each tick the client samples its input into a command for that tick and sends the server its newest commands, the last four repeated, so a lost packet costs nothing. A command holds the tick's `net_input`, with every change at its fraction of the tick ([simulation.md](simulation.md#sub-tick-input)), and the moment (tick and fraction) of the world the player was looking at. Fractions travel to a 65536th of a tick, the aim to 3 millionths of a radian and the movement stick to a 32767th; the client rounds its own copy the same way before it plays the tick, so both sides use the same numbers. The server applies each client's command at the command's own tick by writing it into the `net_input` of every entity that client owns, then runs the tick. A command that has not arrived in time is replaced by what the previous one ended with, with nothing pressed.
 
-The server checks what a command claims. It refuses one whose changes are out of order, name an action that does not exist, or are more than a tick can hold. It keeps no more changes than the project allows, moves actions marked `whole` to the tick's start whatever the client says, and holds a view that claims to show a tick the server has not run yet to the newest one it has.
+The server checks what a command claims. It refuses one whose changes are out of order, name an action that does not exist, or are more than a tick can hold. It keeps no more changes than the project allows, moves actions marked `whole` to the tick's start whatever the client says, leaves out presses that break an action's `wait` or `alone` ([input.md](input.md)), and holds a view that claims to show a tick the server has not run yet to the newest one it has.
 
 The client runs a little ahead of the server so its commands arrive before they are needed: the server reports how early they arrive, and the client ticks slightly faster or slower to keep them two ticks early. If it falls far out of step it jumps back in.
+
+The server also reports timing no hand keeps. Fingers vary by many milliseconds from one press to the next, a script does not. When twelve lengths in a row differ by less than 2 ms, it sends the game code the event `lathe::net_odd`, and a dedicated server prints a line:
+
+| `kind` | What kept the same length | `action` |
+| --- | --- | --- |
+| `ODD_PRESSES` | from one press of a button to the next | the button's bit |
+| `ODD_HOLDS` | from the press to the release | the button's bit |
+| `ODD_SWAPS` | from letting go of one direction to moving the opposite way | 0 left and right, 1 forward and back |
+
+`slot` is the player, `milliseconds` the average length and `spread` how much the twelve differed. The server does nothing else about it. Take it as a reason to look at a recording, not as proof: a gamepad is read once a frame, so its lengths are whole frames and can repeat by chance. With sub-tick off, and for actions marked `whole`, nothing is reported.
 
 ### Prediction
 

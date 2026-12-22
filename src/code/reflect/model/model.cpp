@@ -645,6 +645,7 @@ void code::model_builtins ( model& into ) {
 	}
 
 }
+
 int32_t code::model_find_type ( const model& in, const stock::text& name, const stock::text& space ) {
 
 	if ( name.empty ( ) )

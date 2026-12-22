@@ -5,6 +5,7 @@
 #include "world/schedule/schedule.h"
 #include "jobs/pool/pool.h"
 #include "net/replication/catalog/catalog.h"
+#include "net/sessions/habits/habits.h"
 
 namespace net {
 
@@ -32,5 +33,7 @@ namespace net {
 	void ticking_network ( world::world& in, const network_facts& facts );
 
 	void ticking_tell ( world::world& in, int32_t type, int32_t slot, bool value );
+
+	void ticking_odd ( world::world& in, const odd_timing& found );
 
 }

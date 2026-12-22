@@ -15,6 +15,7 @@ void input::moments_fill ( const action_map& map, action_player& player, const d
 	const change_log& log = now.changes;
 	int64_t end = log.window_start + log.window_length;
 	int32_t most = stock::clamp ( rules.most, 1, LATHE_INPUT_EVENTS );
+	press_rules presses = actions_rules ( map );
 	moment_walk walk;
 
 	walk.map = &map;
@@ -41,9 +42,14 @@ void input::moments_fill ( const action_map& map, action_player& player, const d
 
 	out.aim = player.aim;
 	out.lost = static_cast < uint32_t > ( log.lost );
-	moments_keep ( walk.events, { rules.on, most, actions_whole ( map ) }, out );
+	moments_keep ( walk.events, { rules.on, most, presses }, out );
 	moments_path ( walk.path, walk.events, out, stock::min ( MOMENTS_TURNS, most - walk.events.count ( ) ) );
 	moments_store ( walk.events, rules.on, out );
+
+	int64_t length = static_cast < int64_t > ( step * 1.0e9 );
+
+	pressing_refuse ( presses, player.watch, player.sampled, length, out );
+	player.sampled += length;
 
 }
 
@@ -67,7 +73,7 @@ void input::moments_keep ( stock::list < lathe::input_event >& events, const mom
 
 		lathe::input_event one = events [ i ];
 
-		if ( one.fraction > 0.0f && ( one.action >= ACTIONS_BITS || ( rules.whole >> one.action & 1u ) == 0 ) )
+		if ( one.fraction > 0.0f && ( one.action >= ACTIONS_BITS || ( rules.presses.whole >> one.action & 1u ) == 0 ) )
 			continue;
 
 		if ( one.fraction > 0.0f ) {

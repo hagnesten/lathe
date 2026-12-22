@@ -90,15 +90,26 @@ void input::actions_sample ( const action_map& map, action_player& player, const
 
 }
 
-uint32_t input::actions_whole ( const action_map& map ) {
+input::press_rules input::actions_rules ( const action_map& map ) {
 
-	uint32_t bits = 0;
+	press_rules made;
 
-	for ( const action& one : map.actions )
-		if ( one.whole && one.target == action_target::BUTTON )
-			bits |= 1u << one.bit;
+	for ( const action& one : map.actions ) {
 
-	return bits;
+		if ( one.target != action_target::BUTTON )
+			continue;
+
+		if ( one.whole )
+			made.whole |= 1u << one.bit;
+
+		if ( one.alone )
+			made.alone |= 1u << one.bit;
+
+		made.wait [ one.bit ] = one.wait;
+
+	}
+
+	return made;
 
 }
 

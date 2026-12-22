@@ -17,7 +17,7 @@ namespace workshop {
 		net::sim_settings conditions;
 		play::timing time;
 		net::session_rules rules;
-		uint32_t whole = 0;
+		input::press_rules presses;
 		play::play_state* first = nullptr;
 
 	};

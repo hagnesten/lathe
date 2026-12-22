@@ -302,6 +302,7 @@ SOURCES = \
 	src/input/devices/devices.cpp \
 	src/input/maps/maps.cpp \
 	src/input/moments/moments.cpp \
+	src/input/pressing/pressing.cpp \
 	src/input/stamps/stamps.cpp \
 	src/jobs/graph/graph.cpp \
 	src/jobs/loops/loops.cpp \
@@ -357,6 +358,7 @@ SOURCES = \
 	src/net/replication/spawns/spawns.cpp \
 	src/net/replication/states/states.cpp \
 	src/net/sessions/client_side/client_side.cpp \
+	src/net/sessions/habits/habits.cpp \
 	src/net/sessions/rules/rules.cpp \
 	src/net/sessions/seating/seating.cpp \
 	src/net/sessions/server_side/server_side.cpp \
@@ -776,6 +778,7 @@ SOURCES = \
 	src/tests/post_tests/post_tests.cpp \
 	src/tests/prediction_tests/prediction_tests.cpp \
 	src/tests/presetting_tests/presetting_tests.cpp \
+	src/tests/pressing_tests/pressing_tests.cpp \
 	src/tests/previewing_tests/previewing_tests.cpp \
 	src/tests/printing_tests/printing_tests.cpp \
 	src/tests/profiler_files_tests/profiler_files_tests.cpp \
@@ -1299,6 +1302,7 @@ HEADERS = \
 	src/input/devices/devices.h \
 	src/input/maps/maps.h \
 	src/input/moments/moments.h \
+	src/input/pressing/pressing.h \
 	src/input/stamps/stamps.h \
 	src/jobs/graph/graph.h \
 	src/jobs/loops/loops.h \
@@ -1355,6 +1359,7 @@ HEADERS = \
 	src/net/replication/spawns/spawns.h \
 	src/net/replication/states/states.h \
 	src/net/sessions/client_side/client_side.h \
+	src/net/sessions/habits/habits.h \
 	src/net/sessions/rules/rules.h \
 	src/net/sessions/seating/seating.h \
 	src/net/sessions/server_side/server_side.h \
@@ -1792,6 +1797,7 @@ HEADERS = \
 	src/tests/post_tests/post_tests.h \
 	src/tests/prediction_tests/prediction_tests.h \
 	src/tests/presetting_tests/presetting_tests.h \
+	src/tests/pressing_tests/pressing_tests.h \
 	src/tests/previewing_tests/previewing_tests.h \
 	src/tests/printing_tests/printing_tests.h \
 	src/tests/profiler_files_tests/profiler_files_tests.h \

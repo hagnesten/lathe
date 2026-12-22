@@ -20,7 +20,7 @@ namespace match {
 		play::timing time;
 		net::session_rules rules;
 		stock::text password;
-		uint32_t whole = 0;
+		input::press_rules presses;
 
 	};
 

@@ -60,7 +60,7 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 	play::play_state* controls = stock::create < play::play_state > ( stock::memory_tag::NET );
 
 	doing_controls ( state, *controls );
-	game.whole = input::actions_whole ( controls->controls );
+	game.presses = input::actions_rules ( controls->controls );
 	stock::destroy ( controls );
 	world::binary_write ( *state.game, game.world );
 	code::live_entries ( *state.live, LIVE_NONE, nullptr, game.modules );
@@ -145,6 +145,19 @@ int32_t program::dedicated_loop ( match::hosted& of, int32_t most ) {
 		fine = match::hosted_timed_tick ( of, os::clock_now ( ) );
 		done++;
 		next += step;
+
+		for ( const net::odd_timing& one : server.odd ) {
+
+			stock::writer line;
+
+			line.add ( "lathe: odd timing, " );
+			net::habits_say ( one, line );
+			line.letter ( '\n' );
+			os::console_write ( line.get ( ), line.size ( ) );
+
+		}
+
+		server.odd.clear ( );
 
 		int64_t now = os::clock_now ( );
 
