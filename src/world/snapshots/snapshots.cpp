@@ -156,8 +156,13 @@ uint64_t world::snapshot_hash ( const world& of ) {
 
 	for ( const event_queue& queue : of.events ) {
 
-		hash = stock::hash_bytes ( queue.now.data ( ), queue.now.count ( ), hash );
-		hash = stock::hash_bytes ( queue.next.data ( ), queue.next.count ( ), hash );
+		const type_record* record = types_at ( of.types, queue.type );
+
+		if ( !record )
+			continue;
+
+		hash = snapshot_hash_cells ( *record, queue.now.data ( ), queue.now.count ( ) / queue.size, hash );
+		hash = snapshot_hash_cells ( *record, queue.next.data ( ), queue.next.count ( ) / queue.size, hash );
 
 	}
 
@@ -187,16 +192,20 @@ uint64_t world::snapshot_hash_rows ( const world& of, const table& rows, int32_t
 	if ( !record || at.size == 0 || record->clock != type_clock::TICK || count == 0 )
 		return hash;
 
-	const uint8_t* cells = rows.chunks [ chunk ].memory + at.offset;
+	return snapshot_hash_cells ( *record, rows.chunks [ chunk ].memory + at.offset, count, hash );
 
-	if ( record->ranges.count ( ) == 1 && record->ranges [ 0 ].from == 0 && record->ranges [ 0 ].size == at.size )
-		return stock::hash_bytes ( cells, static_cast < int64_t > ( at.size ) * count, hash );
+}
+
+uint64_t world::snapshot_hash_cells ( const type_record& record, const uint8_t* cells, int32_t count, uint64_t hash ) {
+
+	if ( record.ranges.count ( ) == 1 && record.ranges [ 0 ].from == 0 && record.ranges [ 0 ].size == record.size )
+		return stock::hash_bytes ( cells, static_cast < int64_t > ( record.size ) * count, hash );
 
 	stock::list < uint8_t > packed;
 
-	for ( int32_t r = 0; r < count; r++ )
-		for ( const type_range& range : record->ranges )
-			packed.add ( cells + static_cast < int64_t > ( r ) * at.size + range.from, range.size );
+	for ( int32_t i = 0; i < count; i++ )
+		for ( const type_range& range : record.ranges )
+			packed.add ( cells + static_cast < int64_t > ( i ) * record.size + range.from, range.size );
 
 	return stock::hash_bytes ( packed.data ( ), packed.count ( ), hash );
 

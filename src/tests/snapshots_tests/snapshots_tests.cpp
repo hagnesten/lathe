@@ -1,6 +1,7 @@
 #include "tests/snapshots_tests/snapshots_tests.h"
 #include "world/resources/resources.h"
 #include "world/commands/commands.h"
+#include "world/events/events.h"
 #include "stock/memory/bytes/bytes.h"
 
 void tests::snapshots_build ( world::world& game, world_test_types& types, stock::list < world::entity >& made ) {
@@ -160,6 +161,47 @@ void tests::snapshots_hash_only_tick_data ( check& report ) {
 
 }
 
+void tests::snapshots_hash_only_the_fields_of_events ( check& report ) {
+
+	world::world worlds [ 3 ];
+	world::type_record knock;
+	int32_t types [ 3 ] = { TYPES_NONE, TYPES_NONE, TYPES_NONE };
+	const uint8_t told [ 3 ] [ 8 ] = {
+
+		{ 1, 0, 0, 0, 7, 0, 0, 0 },
+		{ 1, 0xAB, 0xCD, 0xEF, 7, 0, 0, 0 },
+		{ 1, 0, 0, 0, 8, 0, 0, 0 }
+
+	};
+	uint64_t waiting [ 3 ] = { };
+	uint64_t arrived [ 3 ] = { };
+	stock::text why;
+	bool posted = true;
+
+	knock.name = stock::text ( "knock" );
+	knock.role = world::type_role::EVENT;
+	knock.size = 8;
+	knock.align = 4;
+	knock.fields.push ( world::field_make ( "loud", world::field_kind::BOOLEAN, 0 ) );
+	knock.fields.push ( world::field_make ( "door", world::field_kind::INT32, 4 ) );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		world::world_start ( worlds [ i ] );
+		world::types_add ( worlds [ i ].types, knock, types [ i ], why );
+		posted = world::events_post ( worlds [ i ], types [ i ], told [ i ], 8 ) && posted;
+		waiting [ i ] = world::snapshot_hash ( worlds [ i ] );
+		world::events_advance ( worlds [ i ] );
+		arrived [ i ] = world::snapshot_hash ( worlds [ i ] );
+
+	}
+
+	report.expect ( posted, "every world takes its event" );
+	report.expect ( waiting [ 0 ] == waiting [ 1 ] && arrived [ 0 ] == arrived [ 1 ], "the bytes between an event's fields never reach the hash" );
+	report.expect ( waiting [ 0 ] != waiting [ 2 ] && arrived [ 0 ] != arrived [ 2 ], "a changed field of an event does" );
+
+}
+
 void tests::snapshots_compare_finds_changed_rows ( check& report ) {
 
 	world::world game;
@@ -254,6 +296,7 @@ void tests::snapshots_tests ( suite& into ) {
 
 	into.add ( "snapshots_restore_the_world_exactly", snapshots_restore_the_world_exactly );
 	into.add ( "snapshots_hash_only_tick_data", snapshots_hash_only_tick_data );
+	into.add ( "snapshots_hash_only_the_fields_of_events", snapshots_hash_only_the_fields_of_events );
 	into.add ( "snapshots_compare_finds_changed_rows", snapshots_compare_finds_changed_rows );
 	into.add ( "snapshots_rewind_and_replay", snapshots_rewind_and_replay );
 

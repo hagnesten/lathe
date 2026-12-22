@@ -66,6 +66,8 @@ namespace world {
 
 	uint64_t snapshot_hash_rows ( const world& of, const table& rows, int32_t chunk, int32_t column, uint64_t hash );
 
+	uint64_t snapshot_hash_cells ( const type_record& record, const uint8_t* cells, int32_t count, uint64_t hash );
+
 	bool snapshot_same_cell ( const type_record& record, const uint8_t* a, const uint8_t* b );
 
 	void snapshot_compare ( const world& in, const snapshot& before, const snapshot& after, snapshot_diff& out );

@@ -24,6 +24,8 @@ namespace tests {
 
 	void snapshots_hash_only_tick_data ( check& report );
 
+	void snapshots_hash_only_the_fields_of_events ( check& report );
+
 	void snapshots_compare_finds_changed_rows ( check& report );
 
 	void snapshots_rewind_and_replay ( check& report );
