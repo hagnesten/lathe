@@ -7,6 +7,8 @@ namespace tests {
 
 	void project_reads_and_resolves_paths ( check& report );
 
+	void project_texts_are_written_and_read_back ( check& report );
+
 	void project_refuses_mistakes ( check& report );
 
 	void project_ships_from_the_editor ( check& report );

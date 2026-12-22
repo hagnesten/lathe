@@ -8,92 +8,80 @@
 
 void workshop::configuring_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
-	action_argument percent = actions_argument ( "percent", argument_kind::WHOLE, "How large the interface is, from 50 to 200 percent of its own size", true, nullptr );
-	action_argument checking = actions_argument ( "checking", argument_kind::CHOICE, "on checks code as it is typed, off waits for a save", true, nullptr );
-	action_argument field = actions_argument ( "field", argument_kind::CHOICE, "The project setting to change", true, nullptr );
-	action_argument value = actions_argument ( "value", argument_kind::TEXT, "Its new value: a name, a path from the project's folder, a whole number of pixels, 1 to 4 for players, clang or lathe, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, on or off for smooth and sub_tick, component names with commas between them for feed, or a number for the network settings", true, nullptr );
-	const char* fields [ 19 ] = { "name", "scene", "module", "actions", "style", "strings", "language", "mixer", "width", "height", "players", "compiler", "tick_rate", "catch_up", "speed", "smooth", "sub_tick", "changes", "feed" };
-	action_argument page = actions_argument ( "page", argument_kind::CHOICE, "The page to show: editor for the editor's own settings, project for the open project's", false, "" );
+	stock::writer fields;
 
-	page.choices.push ( stock::text ( "editor" ) );
-	page.choices.push ( stock::text ( "project" ) );
-	percent.least = CONFIGURING_ZOOM_LEAST;
-	percent.most = CONFIGURING_ZOOM_MOST;
-	checking.choices.push ( stock::text ( "on" ) );
-	checking.choices.push ( stock::text ( "off" ) );
+	for ( const project_text& one : project_texts )
+		fields.add ( one.field ).letter ( ' ' );
 
-	for ( const char* one : fields )
-		field.choices.push ( stock::text ( one ) );
+	fields.add ( "width height players compiler tick_rate catch_up speed smooth sub_tick changes feed" );
 
 	for ( const net::rule_setting& one : net::rules_settings )
-		field.choices.push ( stock::text ( one.field ) );
+		fields.letter ( ' ' ).add ( one.field );
 
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_WINDOW;
-	made.name = stock::text ( "settings_show" );
-	made.title = stock::text ( "Settings" );
-	made.description = stock::text ( "Shows the Settings view: the editor's own settings, kept for every project, and the open project's settings, kept in its .project file." );
-	made.menu = stock::text ( "File/Settings" );
-	made.shortcut = stock::text ( "Ctrl+," );
-	made.keywords = stock::text ( "preferences options settings project configuration" );
-	made.arguments.push ( page );
-	made.run = configuring_show;
-	actions_register ( registry, made, why );
+	const action_row rows [ ] = {
+		{
+			.name = "settings_show",
+			.title = "Settings",
+			.description = "Shows the Settings view: the editor's own settings, kept for every project, and the open project's settings, kept in its .project file.",
+			.menu = "File/Settings",
+			.shortcut = "Ctrl+,",
+			.keywords = "preferences options settings project configuration",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = configuring_show,
+			.arguments = { { .name = "page", .kind = argument_kind::CHOICE, .tip = "The page to show: editor for the editor's own settings, project for the open project's", .choices = "editor project" } }
+		},
+		{
+			.name = "zoom_set",
+			.title = "Interface size",
+			.description = "Sets how large the whole interface is, from 50 to 200 percent.",
+			.keywords = "zoom scale size interface percent larger smaller",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = configuring_zoom,
+			.arguments = { { .name = "percent", .kind = argument_kind::WHOLE, .tip = "How large the interface is, from 50 to 200 percent of its own size", .required = true, .least = CONFIGURING_ZOOM_LEAST, .most = CONFIGURING_ZOOM_MOST } }
+		},
+		{
+			.name = "code_checking",
+			.title = "Check code while typing",
+			.description = "Turns the checks of code that is not saved yet on or off; the build after a save still reports everything.",
+			.keywords = "intellisense live errors squiggles check typing",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = configuring_checking,
+			.arguments = { { .name = "checking", .kind = argument_kind::CHOICE, .tip = "on checks code as it is typed, off waits for a save", .required = true, .choices = "on off" } }
+		},
+		{
+			.name = "project_set",
+			.title = "Change project setting",
+			.description = "Changes one of the open project's settings and writes its .project file; a setting that would make the project unreadable is refused.",
+			.keywords = "project settings name scene module actions mixer window compiler tick rate hz simulation speed catch up",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = configuring_project,
+			.arguments = {
+				{ .name = "field", .kind = argument_kind::CHOICE, .tip = "The project setting to change", .required = true, .choices = fields.get ( ) },
+				{ .name = "value", .tip = "Its new value: a name, a path from the project's folder, a whole number of pixels, 1 to 4 for players, clang or lathe, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, on or off for smooth and sub_tick, component names with commas between them for feed, or a number for the network settings", .required = true }
+			}
+		},
+		{
+			.name = "system_set",
+			.title = "Set a system's rate",
+			.description = "Runs one of the game's or the engine's systems every tick, once every few ticks, or not at all, kept in the project file and used from the next Play, or at once while playing.",
+			.keywords = "system rate every tick off disable enable throttle schedule",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = configuring_system,
+			.arguments = {
+				{ .name = "name", .tip = "The system's name, as the Settings view and the profiler show it", .required = true },
+				{ .name = "every", .kind = argument_kind::WHOLE, .tip = "Run it once every this many ticks, 1 for every tick", .fallback = "1", .least = 1.0, .most = TIMING_EVERY_MOST },
+				{ .name = "offset", .kind = argument_kind::WHOLE, .tip = "Which of those ticks it runs on, from 0", .fallback = "0", .least = 0.0 },
+				{ .name = "on", .kind = argument_kind::CHOICE, .tip = "off stops it running at all", .fallback = "on", .choices = "on off" }
+			}
+		}
+	};
 
-	made.shortcut = stock::text ( );
-	made.menu = stock::text ( );
-	made.arguments.clear ( );
-	made.arguments.push ( percent );
-	made.name = stock::text ( "zoom_set" );
-	made.title = stock::text ( "Interface size" );
-	made.description = stock::text ( "Sets how large the whole interface is, from 50 to 200 percent." );
-	made.keywords = stock::text ( "zoom scale size interface percent larger smaller" );
-	made.run = configuring_zoom;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( checking );
-	made.name = stock::text ( "code_checking" );
-	made.title = stock::text ( "Check code while typing" );
-	made.description = stock::text ( "Turns the checks of code that is not saved yet on or off; the build after a save still reports everything." );
-	made.keywords = stock::text ( "intellisense live errors squiggles check typing" );
-	made.run = configuring_checking;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( field );
-	made.arguments.push ( value );
-	made.needs = ACTION_NEEDS_PROJECT;
-	made.name = stock::text ( "project_set" );
-	made.title = stock::text ( "Change project setting" );
-	made.description = stock::text ( "Changes one of the open project's settings and writes its .project file; a setting that would make the project unreadable is refused." );
-	made.keywords = stock::text ( "project settings name scene module actions mixer window compiler tick rate hz simulation speed catch up" );
-	made.run = configuring_project;
-	actions_register ( registry, made, why );
-
-	action_argument system = actions_argument ( "name", argument_kind::TEXT, "The system's name, as the Settings view and the profiler show it", true, nullptr );
-	action_argument every = actions_argument ( "every", argument_kind::WHOLE, "Run it once every this many ticks, 1 for every tick", false, "1" );
-	action_argument offset = actions_argument ( "offset", argument_kind::WHOLE, "Which of those ticks it runs on, from 0", false, "0" );
-	action_argument running = actions_argument ( "on", argument_kind::CHOICE, "off stops it running at all", false, "on" );
-
-	every.least = 1.0;
-	every.most = TIMING_EVERY_MOST;
-	offset.least = 0.0;
-	running.choices.push ( stock::text ( "on" ) );
-	running.choices.push ( stock::text ( "off" ) );
-	made.arguments.clear ( );
-	made.arguments.push ( system );
-	made.arguments.push ( every );
-	made.arguments.push ( offset );
-	made.arguments.push ( running );
-	made.name = stock::text ( "system_set" );
-	made.title = stock::text ( "Set a system's rate" );
-	made.description = stock::text ( "Runs one of the game's or the engine's systems every tick, once every few ticks, or not at all, kept in the project file and used from the next Play, or at once while playing." );
-	made.keywords = stock::text ( "system rate every tick off disable enable throttle schedule" );
-	made.run = configuring_system;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 
@@ -268,22 +256,10 @@ bool workshop::configuring_change ( project& changed, const stock::text& field, 
 
 	}
 
-	if ( field == "name" )
-		changed.name = value;
-	else if ( field == "scene" )
-		changed.scene = value;
-	else if ( field == "module" )
-		changed.module = value;
-	else if ( field == "actions" )
-		changed.actions = value;
-	else if ( field == "style" )
-		changed.style = value;
-	else if ( field == "strings" )
-		changed.strings = value;
-	else if ( field == "language" )
-		changed.language = value;
-	else if ( field == "mixer" )
-		changed.mixer = value;
+	const project_text* words = project_text_of ( field );
+
+	if ( words )
+		changed.*words->value = value;
 	else if ( field == "feed" )
 		changed.online.feed = value;
 

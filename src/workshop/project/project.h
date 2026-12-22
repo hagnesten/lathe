@@ -10,6 +10,7 @@
 #define PROJECT_VERSION 1
 #define PROJECT_EXTENSION ".project"
 #define PROJECT_PLAYERS_MOST 4
+#define PROJECT_TEXTS 8
 
 namespace workshop {
 
@@ -34,9 +35,28 @@ namespace workshop {
 
 	};
 
+	struct project_text {
+
+		const char* field = "";
+		stock::text project::* value = nullptr;
+		bool needed = false;
+		bool ( *fits ) ( const stock::text& value ) = nullptr;
+
+	};
+
+	extern const project_text project_texts [ PROJECT_TEXTS ];
+
+	bool project_filled ( const stock::text& value );
+
+	const project_text* project_text_of ( const stock::text& field );
+
 	void project_write ( const project& made, stock::lines_writer& out );
 
 	bool project_read ( const char* letters, int32_t size, project& out, stock::text& why );
+
+	bool project_read_line ( const stock::lines_document& document, int32_t line, project& out, stock::text& why );
+
+	bool project_read_whole ( const stock::lines_document& document, int32_t line, int32_t at, int32_t least, int32_t most, int32_t& out );
 
 	bool project_open ( const stock::text& path, project& out, stock::text& why );
 

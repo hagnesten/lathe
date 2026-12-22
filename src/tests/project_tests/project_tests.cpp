@@ -55,6 +55,28 @@ void tests::project_reads_and_resolves_paths ( check& report ) {
 
 }
 
+void tests::project_texts_are_written_and_read_back ( check& report ) {
+
+	workshop::project made;
+	workshop::project back;
+	stock::lines_writer out;
+	stock::text why;
+
+	for ( const workshop::project_text& one : workshop::project_texts )
+		made.*one.value = stock::text ( one.field );
+
+	workshop::project_write ( made, out );
+
+	if ( !report.expect ( workshop::project_read ( out.out.get ( ), out.out.size ( ), back, why ), why.get ( ) ) )
+		return;
+
+	for ( const workshop::project_text& one : workshop::project_texts )
+		report.expect ( back.*one.value == one.field && workshop::project_text_of ( stock::text ( one.field ) ) == &one, one.field );
+
+	report.expect ( !workshop::project_text_of ( stock::text ( "width" ) ), "a number is not one of the texts" );
+
+}
+
 void tests::project_refuses_mistakes ( check& report ) {
 
 	workshop::project back;
@@ -68,6 +90,17 @@ void tests::project_refuses_mistakes ( check& report ) {
 	report.expect ( !workshop::project_read ( nameless, stock::length ( nameless ), back, why ) && why == "a project names its game, its scene and its module", "a project without a name is refused" );
 	report.expect ( !workshop::project_read ( foldered, stock::length ( foldered ), back, why ) && why.starts ( "line 2:" ), "a name that would make a folder is refused" );
 	report.expect ( !workshop::project_read ( wide, stock::length ( wide ), back, why ) && why.starts ( "line 5:" ), "a window out of range is refused" );
+	const char* wrong [ ] = { "language \"\"", "players 0", "players 5", "players many", "compiler gcc", "compiler lathe clang", "window 640", "colour \"red\"" };
+
+	for ( const char* line : wrong ) {
+
+		stock::writer whole;
+
+		whole.add ( "lathe project 1\nname \"A\"\nscene \"a.scene\"\nmodule \"m\"\n" ).add ( line ).letter ( '\n' );
+		report.expect ( !workshop::project_read ( whole.get ( ), whole.size ( ), back, why ) && why.starts ( "line 5: expected name" ), line );
+
+	}
+
 	report.expect ( !workshop::project_open ( stock::text ( "no such folder/none.project" ), back, why ) && why.starts ( "cannot read the project" ), "a missing project file is named" );
 
 }
@@ -453,6 +486,7 @@ void tests::project_reads_time_zones ( check& report ) {
 void tests::project_tests ( suite& into ) {
 
 	into.add ( "project_reads_and_resolves_paths", project_reads_and_resolves_paths );
+	into.add ( "project_texts_are_written_and_read_back", project_texts_are_written_and_read_back );
 	into.add ( "project_refuses_mistakes", project_refuses_mistakes );
 	into.add ( "project_ships_from_the_editor", project_ships_from_the_editor );
 	into.add ( "project_starter_ships_and_plays", project_starter_ships_and_plays );

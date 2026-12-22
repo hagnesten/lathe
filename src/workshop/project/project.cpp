@@ -6,58 +6,49 @@
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
+const workshop::project_text workshop::project_texts [ PROJECT_TEXTS ] = {
+	{ "name", &project::name, true, ship::manifest_file_name },
+	{ "scene", &project::scene, true, project_filled },
+	{ "module", &project::module, true, project_filled },
+	{ "actions", &project::actions },
+	{ "style", &project::style },
+	{ "strings", &project::strings },
+	{ "language", &project::language, false, project_filled },
+	{ "mixer", &project::mixer }
+};
+
+bool workshop::project_filled ( const stock::text& value ) {
+
+	return !value.empty ( );
+
+}
+
+const workshop::project_text* workshop::project_text_of ( const stock::text& field ) {
+
+	for ( const project_text& one : project_texts )
+		if ( field == one.field )
+			return &one;
+
+	return nullptr;
+
+}
+
 void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 
 	stock::lines_word ( out, "lathe" );
 	stock::lines_word ( out, "project" );
 	stock::lines_integer ( out, PROJECT_VERSION );
 	stock::lines_end ( out );
-	stock::lines_word ( out, "name" );
-	stock::lines_text ( out, made.name.get ( ), made.name.size ( ) );
-	stock::lines_end ( out );
-	stock::lines_word ( out, "scene" );
-	stock::lines_text ( out, made.scene.get ( ), made.scene.size ( ) );
-	stock::lines_end ( out );
-	stock::lines_word ( out, "module" );
-	stock::lines_text ( out, made.module.get ( ), made.module.size ( ) );
-	stock::lines_end ( out );
 
-	if ( !made.actions.empty ( ) ) {
+	for ( const project_text& one : project_texts ) {
 
-		stock::lines_word ( out, "actions" );
-		stock::lines_text ( out, made.actions.get ( ), made.actions.size ( ) );
-		stock::lines_end ( out );
+		const stock::text& value = made.*one.value;
 
-	}
+		if ( !one.needed && value.empty ( ) )
+			continue;
 
-	if ( !made.style.empty ( ) ) {
-
-		stock::lines_word ( out, "style" );
-		stock::lines_text ( out, made.style.get ( ), made.style.size ( ) );
-		stock::lines_end ( out );
-
-	}
-
-	if ( !made.strings.empty ( ) ) {
-
-		stock::lines_word ( out, "strings" );
-		stock::lines_text ( out, made.strings.get ( ), made.strings.size ( ) );
-		stock::lines_end ( out );
-
-	}
-
-	if ( !made.language.empty ( ) ) {
-
-		stock::lines_word ( out, "language" );
-		stock::lines_text ( out, made.language.get ( ), made.language.size ( ) );
-		stock::lines_end ( out );
-
-	}
-
-	if ( !made.mixer.empty ( ) ) {
-
-		stock::lines_word ( out, "mixer" );
-		stock::lines_text ( out, made.mixer.get ( ), made.mixer.size ( ) );
+		stock::lines_word ( out, one.field );
+		stock::lines_text ( out, value.get ( ), value.size ( ) );
 		stock::lines_end ( out );
 
 	}
@@ -120,96 +111,11 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 
 	for ( int32_t line = 1; line < stock::lines_count ( document ); line++ ) {
 
-		bool fine = true;
+		stock::text problem;
 
-		if ( stock::lines_word_is ( document, line, 0, "name" ) ) {
+		if ( !project_read_line ( document, line, out, problem ) ) {
 
-			fine = ship::manifest_text ( document, line, out.name ) && ship::manifest_file_name ( out.name );
-
-		} else if ( stock::lines_word_is ( document, line, 0, "scene" ) ) {
-
-			fine = ship::manifest_text ( document, line, out.scene ) && !out.scene.empty ( );
-
-		} else if ( stock::lines_word_is ( document, line, 0, "module" ) ) {
-
-			fine = ship::manifest_text ( document, line, out.module ) && !out.module.empty ( );
-
-		} else if ( stock::lines_word_is ( document, line, 0, "actions" ) ) {
-
-			fine = ship::manifest_text ( document, line, out.actions );
-
-		} else if ( stock::lines_word_is ( document, line, 0, "style" ) ) {
-
-			fine = ship::manifest_text ( document, line, out.style );
-
-		} else if ( stock::lines_word_is ( document, line, 0, "strings" ) ) {
-
-			fine = ship::manifest_text ( document, line, out.strings );
-
-		} else if ( stock::lines_word_is ( document, line, 0, "language" ) ) {
-
-			fine = ship::manifest_text ( document, line, out.language ) && !out.language.empty ( );
-		} else if ( stock::lines_word_is ( document, line, 0, "mixer" ) ) {
-
-			fine = ship::manifest_text ( document, line, out.mixer );
-
-		} else if ( stock::lines_word_is ( document, line, 0, "compiler" ) ) {
-
-			fine = stock::lines_tokens ( document, line ) == 2 && ( stock::lines_word_is ( document, line, 1, "lathe" ) || stock::lines_word_is ( document, line, 1, "clang" ) );
-			out.compiler = stock::lines_word_is ( document, line, 1, "lathe" ) ? code::build_compiler::LATHE : code::build_compiler::CLANG;
-
-		} else if ( stock::lines_word_is ( document, line, 0, "window" ) ) {
-
-			const stock::lines_token* wide = stock::lines_token_at ( document, line, 1 );
-			const stock::lines_token* tall = stock::lines_token_at ( document, line, 2 );
-
-			fine = wide && tall && wide->whole && tall->whole && wide->integer >= MANIFEST_SMALLEST && tall->integer >= MANIFEST_SMALLEST && wide->integer <= MANIFEST_LARGEST && tall->integer <= MANIFEST_LARGEST;
-
-			if ( fine ) {
-
-				out.width = static_cast < int32_t > ( wide->integer );
-				out.height = static_cast < int32_t > ( tall->integer );
-
-			}
-
-		} else if ( stock::lines_word_is ( document, line, 0, "players" ) ) {
-
-			const stock::lines_token* many = stock::lines_token_at ( document, line, 1 );
-
-			fine = many && many->whole && many->integer >= 1 && many->integer <= PROJECT_PLAYERS_MOST;
-
-			if ( fine )
-				out.players = static_cast < int32_t > ( many->integer );
-
-		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) || net::rules_line ( document, line ) ) {
-
-			stock::text problem;
-			bool read = false;
-
-			if ( net::rules_line ( document, line ) )
-				read = net::rules_read ( document, line, out.online, problem );
-			else if ( stock::lines_word_is ( document, line, 0, "system" ) )
-				read = play::timing_rule_read ( document, line, out.time, problem );
-			else
-				read = play::timing_read ( document, line, out.time, problem );
-
-			if ( !read ) {
-
-				why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": " ).add ( problem ).get ( ) );
-
-				return false;
-
-			}
-
-		} else {
-
-			fine = false;
-
-		}
-
-		if ( !fine ) {
-
-			why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name with a plain file name, scene, module, actions, style, strings or mixer with a path, language with a code, window with a width and height, players from 1 to 4, compiler lathe or clang, or simulation or network settings" ).get ( ) );
+			why = stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": " ).add ( problem ).take ( );
 
 			return false;
 
@@ -217,13 +123,71 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 
 	}
 
-	if ( out.name.empty ( ) || out.scene.empty ( ) || out.module.empty ( ) ) {
+	for ( const project_text& one : project_texts ) {
 
-		why = stock::text ( "a project names its game, its scene and its module" );
+		if ( one.needed && ( out.*one.value ).empty ( ) ) {
 
-		return false;
+			why = stock::text ( "a project names its game, its scene and its module" );
+
+			return false;
+
+		}
 
 	}
+
+	return true;
+
+}
+
+bool workshop::project_read_line ( const stock::lines_document& document, int32_t line, project& out, stock::text& why ) {
+
+	bool fine = false;
+
+	if ( net::rules_line ( document, line ) )
+		return net::rules_read ( document, line, out.online, why );
+
+	if ( stock::lines_word_is ( document, line, 0, "system" ) )
+		return play::timing_rule_read ( document, line, out.time, why );
+
+	if ( stock::lines_word_is ( document, line, 0, "simulation" ) )
+		return play::timing_read ( document, line, out.time, why );
+
+	for ( const project_text& one : project_texts )
+		if ( stock::lines_word_is ( document, line, 0, one.field ) )
+			fine = ship::manifest_text ( document, line, out.*one.value ) && ( !one.fits || one.fits ( out.*one.value ) );
+
+	if ( stock::lines_word_is ( document, line, 0, "compiler" ) ) {
+
+		bool own = stock::lines_word_is ( document, line, 1, "lathe" );
+
+		fine = stock::lines_tokens ( document, line ) == 2 && ( own || stock::lines_word_is ( document, line, 1, "clang" ) );
+		out.compiler = own ? code::build_compiler::LATHE : code::build_compiler::CLANG;
+
+	} else if ( stock::lines_word_is ( document, line, 0, "window" ) ) {
+
+		fine = project_read_whole ( document, line, 1, MANIFEST_SMALLEST, MANIFEST_LARGEST, out.width ) && project_read_whole ( document, line, 2, MANIFEST_SMALLEST, MANIFEST_LARGEST, out.height );
+
+	} else if ( stock::lines_word_is ( document, line, 0, "players" ) ) {
+
+		fine = project_read_whole ( document, line, 1, 1, PROJECT_PLAYERS_MOST, out.players );
+
+	}
+
+	if ( !fine )
+		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings or mixer with a path, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, or simulation or network settings" ).take ( );
+
+	return fine;
+
+}
+
+bool workshop::project_read_whole ( const stock::lines_document& document, int32_t line, int32_t at, int32_t least, int32_t most, int32_t& out ) {
+
+	const stock::lines_token* token = stock::lines_token_at ( document, line, at );
+
+	if ( !token || !token->whole || token->integer < least || token->integer > most )
+		return false;
+
+	out = static_cast < int32_t > ( token->integer );
 
 	return true;
 
