@@ -1,20 +1,12 @@
 #include "play/spatial/walls/walls.h"
-#include "play/bodies/bodies.h"
-#include "play/spatial/air/air.h"
-#include "physics/collision/casting/casting.h"
-#include "physics/dynamics/bodies/bodies.h"
-#include "physics/dynamics/space/space.h"
+#include "play/moving/moving.h"
+#include "physics/dynamics/pieces/pieces.h"
+#include "physics/dynamics/queries/queries.h"
 #include "sdk/lathe/lathe.h"
+#include "world/cells/cells.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/math/scalar/scalar.h"
-#include "stock/memory/allocator/allocator.h"
-#include "stock/memory/bytes/bytes.h"
-
-play::walls::~walls ( ) {
-
-	stock::destroy ( space );
-
-}
+#include "stock/math/quaternions/quaternions.h"
 
 void play::walls_follow ( walls& state, double seconds ) {
 
@@ -32,29 +24,69 @@ void play::walls_need ( walls& state, world::world& in ) {
 
 void play::walls_build ( walls& state, world::world& in ) {
 
-	stock::list < uint8_t > resting;
+	stock::list < world::entity > told;
 
-	stock::destroy ( state.space );
-	state.space = stock::create < physics::space > ( stock::memory_tag::SOUND );
-	state.densities.clear ( );
-	state.kinds.clear ( );
-	bodies_build ( in, false, *state.space, state.owners, resting );
+	if ( state.own.edition != in.edition )
+		state.own.built = false;
 
-	for ( world::entity one : state.owners ) {
+	sharing_refresh ( in, state.own );
+	probing_rooms ( in, state.own, state.rooms );
+	moving_gather ( in, in.types.surface_3d, told );
+	state.matters.clear ( );
+	state.matters.resize ( in.entities.slots.count ( ) );
 
-		const uint8_t* cell = in.types.surface_3d >= 0 ? world::world_read ( in, one, in.types.surface_3d ) : nullptr;
+	for ( world::entity one : told ) {
+
 		lathe::surface_3d surface;
 
-		if ( cell )
-			stock::bytes_copy ( &surface, cell, sizeof ( surface ) );
+		world::cells_read ( in, one, in.types.surface_3d, surface );
+		state.matters [ static_cast < int32_t > ( one.index ) ] = { surface.kind, surface.density > 0.0f ? surface.density : walls_density ( surface.kind ), SPACE_NONE, true };
 
-		state.kinds.push ( surface.kind );
-		state.densities.push ( surface.density > 0.0f ? surface.density : walls_density ( surface.kind ) );
+	}
+
+	for ( int32_t i = 0; i < state.own.owners.count ( ); i++ ) {
+
+		const physics::body* one = physics::space_body ( state.own.space, i );
+
+		for ( int32_t p = 0; one && p < physics::pieces_count ( state.own.space, *one ); p++ )
+			state.matters [ static_cast < int32_t > ( probing_owner ( state.own.owners, i, physics::pieces_at ( state.own.space, *one, p ).source ).index ) ].body = i;
 
 	}
 
 	state.age = 0.0;
 	state.ready = true;
+
+}
+
+play::wall_matter play::walls_matter ( const walls& state, int32_t body, uint64_t source ) {
+
+	const world::entity places [ 2 ] = { probing_owner ( state.own.owners, body, source ), state.own.owners [ body ] };
+
+	for ( world::entity one : places )
+		if ( one.valid ( ) && state.matters [ static_cast < int32_t > ( one.index ) ].told )
+			return state.matters [ static_cast < int32_t > ( one.index ) ];
+
+	return { lathe::SURFACE_STONE, walls_density ( lathe::SURFACE_STONE ) };
+
+}
+
+int32_t play::walls_body ( const walls& state, world::entity one ) {
+
+	int32_t body = sharing_find ( state.own, one );
+
+	if ( body != SPACE_NONE || !one.valid ( ) || static_cast < int32_t > ( one.index ) >= state.matters.count ( ) )
+		return body;
+
+	return state.matters [ static_cast < int32_t > ( one.index ) ].body;
+
+}
+
+stock::vector3 play::walls_into ( const probing_room& room, stock::vector3 point ) {
+
+	if ( !room.one.valid ( ) )
+		return point;
+
+	return stock::rotate ( stock::conjugate ( room.turn ), stock::relative ( stock::precise ( point ), room.place ) );
 
 }
 
@@ -112,72 +144,84 @@ float play::walls_loss ( float density, float thickness, float frequency ) {
 
 void play::walls_crossed ( const walls& state, stock::vector3 from, stock::vector3 to, world::entity skip, stock::list < wall_crossing >& out ) {
 
-	stock::list < int32_t > found;
-	stock::vector3 way = to - from;
+	stock::list < physics::query_passage > found;
+	physics::query_filter filter;
 
+	filter.skip = walls_body ( state, skip );
 	out.clear ( );
-	physics::tree_ray ( state.space->broad, from, way, 1.0f, found );
 
-	for ( int32_t index : found ) {
+	for ( const probing_room& room : state.rooms ) {
 
-		const physics::body& one = state.space->bodies [ index ];
-
-		if ( !one.has_shape || one.collider.sensor || state.owners [ index ] == skip )
+		if ( room.apart )
 			continue;
 
-		const physics::hull* solid = physics::space_hull_of ( *state.space, one.collider );
-		physics::pose at = physics::bodies_shape_pose ( one );
-		physics::ray_hit near;
-		physics::ray_hit far;
+		filter.frame = room.frame;
+		physics::queries_through ( state.own.space, walls_into ( room, from ), walls_into ( room, to ), filter, found );
 
-		if ( !physics::casting_ray ( one.collider, solid, at, from, way, near ) || !physics::casting_ray ( one.collider, solid, at, to, -way, far ) )
-			continue;
-
-		wall_crossing crossed;
-
-		crossed.body = index;
-		crossed.enter = near.fraction;
-		crossed.leave = 1.0f - far.fraction;
-		out.push ( crossed );
+		for ( const physics::query_passage& one : found )
+			if ( one.enters && one.leaves )
+				out.push ( { walls_matter ( state, one.body, one.source ).density, one.enter, one.leave } );
 
 	}
 
 }
 
-bool play::walls_clear ( const walls& state, stock::vector3 from, stock::vector3 to, world::entity skip, world::entity also ) {
+bool play::walls_ray ( const walls& state, stock::vector3 from, stock::vector3 to, world::entity skip, world::entity also, wall_met& out ) {
 
-	stock::list < int32_t > found;
-	stock::vector3 way = to - from;
+	physics::query_filter filter;
+	bool met = false;
 
-	physics::tree_ray ( state.space->broad, from, way, 1.0f, found );
+	filter.skip = walls_body ( state, skip );
+	filter.skip_too = walls_body ( state, also );
 
-	for ( int32_t index : found ) {
+	for ( const probing_room& room : state.rooms ) {
 
-		const physics::body& one = state.space->bodies [ index ];
-		physics::ray_hit hit;
+		physics::query_hit found;
 
-		if ( one.has_shape && !one.collider.sensor && !( state.owners [ index ] == skip ) && !( state.owners [ index ] == also ) && physics::casting_ray ( one.collider, physics::space_hull_of ( *state.space, one.collider ), physics::bodies_shape_pose ( one ), from, way, hit ) )
-			return false;
+		filter.frame = room.frame;
+
+		if ( room.apart || !physics::queries_ray ( state.own.space, walls_into ( room, from ), walls_into ( room, to ), filter, found ) || ( met && found.fraction >= out.fraction ) )
+			continue;
+
+		out.kind = walls_matter ( state, found.body, found.source ).kind;
+		out.fraction = found.fraction;
+		out.point = room.one.valid ( ) ? stock::rough ( stock::offset ( room.place, stock::rotate ( room.turn, found.point ) ) ) : found.point;
+		out.normal = room.one.valid ( ) ? stock::rotate ( room.turn, found.normal ) : found.normal;
+		met = true;
 
 	}
 
-	return true;
+	return met;
+
+}
+
+bool play::walls_clear ( const walls& state, stock::vector3 from, stock::vector3 to, world::entity skip, world::entity also ) {
+
+	wall_met met;
+
+	return !walls_ray ( state, from, to, skip, also, met );
 
 }
 
 world::entity play::walls_holding ( const walls& state, stock::vector3 point, world::entity skip ) {
 
 	stock::list < int32_t > found;
-	physics::bounds here = { point, point };
+	physics::query_filter filter;
+	physics::shape spot;
 
-	physics::tree_query ( state.space->broad, here, found );
+	spot.kind = physics::shape_kind::SPHERE;
+	spot.radius = WALLS_POINT;
+	filter.skip = walls_body ( state, skip );
 
-	for ( int32_t index : found ) {
+	for ( const probing_room& room : state.rooms ) {
 
-		const physics::body& one = state.space->bodies [ index ];
+		physics::pose at;
 
-		if ( one.has_shape && !one.collider.sensor && !( state.owners [ index ] == skip ) && physics::casting_closest ( one.collider, physics::space_hull_of ( *state.space, one.collider ), physics::bodies_shape_pose ( one ), point ).inside )
-			return state.owners [ index ];
+		at.position = walls_into ( room, point );
+		filter.frame = room.frame;
+
+		if ( !room.apart && physics::queries_overlap ( state.own.space, spot, nullptr, at, filter, found ) > 0 )
+			return state.own.owners [ found [ 0 ] ];
 
 	}
 
@@ -216,7 +260,7 @@ void play::walls_muffle ( const walls& state, const stock::vector3d& from, const
 			float lost = 0.0f;
 
 			for ( const wall_crossing& one : crossed )
-				lost += walls_loss ( state.densities [ one.body ], ( one.leave - one.enter ) * distance, static_cast < float > ( sound::bands_middle ( b ) ) );
+				lost += walls_loss ( one.density, ( one.leave - one.enter ) * distance, static_cast < float > ( sound::bands_middle ( b ) ) );
 
 			power [ b ] += stock::pow ( 10.0f, stock::min ( lost * amount, WALLS_LOSS_MOST ) * -0.1f );
 

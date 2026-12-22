@@ -21,6 +21,8 @@ namespace tests {
 
 	void spatial_walls_lose_by_weight ( check& report );
 
+	void spatial_walls_count_every_part_of_a_body_and_of_a_ship ( check& report );
+
 	void spatial_walls_muffle_an_emitter ( check& report );
 
 	void spatial_paths_bend_round_a_corner ( check& report );

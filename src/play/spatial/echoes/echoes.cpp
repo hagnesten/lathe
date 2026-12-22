@@ -1,6 +1,4 @@
 #include "play/spatial/echoes/echoes.h"
-#include "physics/dynamics/queries/queries.h"
-#include "physics/dynamics/space/space.h"
 #include "play/drawing/drawing.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/math/scalar/scalar.h"
@@ -38,8 +36,6 @@ stock::vector3 play::echoes_aim ( stock::random_state& turn ) {
 
 void play::echoes_trace ( const walls& between, stock::vector3 from, int32_t rays, stock::random_state& turn, echo_tally& into ) {
 
-	physics::query_filter filter;
-
 	for ( int32_t r = 0; r < rays; r++ ) {
 
 		stock::vector3 at = from;
@@ -47,9 +43,9 @@ void play::echoes_trace ( const walls& between, stock::vector3 from, int32_t ray
 
 		for ( int32_t bounce = 0; bounce < ECHOES_BOUNCES; bounce++ ) {
 
-			physics::query_hit found;
+			wall_met found;
 
-			if ( !physics::queries_ray ( *between.space, at, at + way * ECHOES_REACH, filter, found ) ) {
+			if ( !walls_ray ( between, at, at + way * ECHOES_REACH, world::entity ( ), world::entity ( ), found ) ) {
 
 				into.escaped += 1.0;
 
@@ -70,7 +66,7 @@ void play::echoes_trace ( const walls& between, stock::vector3 from, int32_t ray
 			}
 
 			for ( int32_t b = 0; b < BANDS_COUNT; b++ )
-				into.soaked [ b ] += static_cast < double > ( echoes_soaks ( between.kinds [ found.body ], b ) );
+				into.soaked [ b ] += static_cast < double > ( echoes_soaks ( found.kind, b ) );
 
 			at = found.point + found.normal * ECHOES_OFF_WALL;
 			way = stock::normalize ( found.normal * 1.0001f + echoes_aim ( turn ) );

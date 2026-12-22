@@ -9,6 +9,7 @@
 #include "play/spatial/echoes/echoes.h"
 #include "play/spatial/walls/walls.h"
 #include "stock/math/exponential/exponential.h"
+#include "stock/math/quaternions/quaternions.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
@@ -164,6 +165,57 @@ void tests::spatial_walls_lose_by_weight ( check& report ) {
 	play::walls_need ( between, game );
 	play::walls_muffle ( between, there, here, world::entity ( ), 1.0f, levels );
 	report.close ( spatial_loss ( levels.of [ 2 ] ), 0.969, 0.01, "slid aside so its edge covers one ray of five, it takes a fifth of the power" );
+
+}
+
+void tests::spatial_walls_count_every_part_of_a_body_and_of_a_ship ( check& report ) {
+
+	world::world game;
+	play::walls between;
+	sound::band_levels levels;
+	const stock::vector3d here = { 0.0, 1.0, 5.0 };
+	const stock::vector3d there = { 0.0, 1.0, -5.0 };
+	const stock::vector3d inner = { 0.0, 1.0, 0.0 };
+	const stock::vector3d far = { 40.0, 0.0, 0.0 };
+	const stock::quaternion quarter = stock::axis_angle ( { 0.0f, 1.0f, 0.0f }, stock::pi_float * 0.5f );
+
+	world::world_start ( game );
+
+	world::entity holder = spatial_wall ( game, { 0.0, 20.0, 0.0 }, { 1.0f, 1.0f, 1.0f }, lathe::SURFACE_STONE );
+	world::entity part = spatial_wall ( game, { 0.0, -19.0, 0.0 }, { 10.0f, 4.0f, 0.02f }, lathe::SURFACE_WOOD );
+
+	world::world_add ( game, holder, game.types.rigid_body_3d );
+	world::hierarchy_set_parent ( game, part, holder, 0 );
+	play::walls_need ( between, game );
+	play::walls_muffle ( between, there, here, world::entity ( ), 1.0f, levels );
+	report.close ( spatial_loss ( levels.of [ 0 ] ), 22.54, 0.05, "a wooden part of a stone body loses what 2 cm of wood lose" );
+	levels = sound::band_levels ( );
+	play::walls_muffle ( between, there, here, part, 1.0f, levels );
+	report.expect ( levels.flat ( ), "an emitter on the part is not muffled by its own body" );
+	stock::bytes_copy ( world::world_write ( game, holder, game.types.position ), &far, 24 );
+
+	world::entity ship = world::world_create ( game );
+	lathe::enclosure room;
+
+	room.size = { 12.0f, 12.0f, 12.0f };
+	world::world_add ( game, ship, game.types.position );
+	stock::bytes_copy ( world::world_add ( game, ship, game.types.rotation ), &quarter, sizeof ( quarter ) );
+	stock::bytes_copy ( world::world_add ( game, ship, game.types.enclosure ), &room, sizeof ( room ) );
+
+	world::entity bulkhead = spatial_wall ( game, inner, { 0.02f, 4.0f, 10.0f }, lathe::SURFACE_WOOD );
+
+	world::hierarchy_set_parent ( game, bulkhead, ship, 0 );
+	play::walls_build ( between, game );
+	levels = sound::band_levels ( );
+	play::walls_muffle ( between, there, here, world::entity ( ), 1.0f, levels );
+	report.close ( spatial_loss ( levels.of [ 0 ] ), 22.54, 0.05, "a wall inside a ship turned a quarter muffles across the way it now stands" );
+
+	play::wall_met met;
+
+	report.expect ( play::walls_ray ( between, { 0.0f, 1.0f, 5.0f }, { 0.0f, 1.0f, -5.0f }, world::entity ( ), world::entity ( ), met ), "and a ray meets it" );
+	report.close ( met.point.z, 0.01, 1.0e-4, "where it stands in the world" );
+	report.close ( met.normal.z, 1.0, 1.0e-4, "facing where the ray came from" );
+	report.expect ( play::walls_holding ( between, { 0.0f, 1.0f, 0.0f }, world::entity ( ) ) == bulkhead, "and a point in it is held by it" );
 
 }
 
@@ -612,6 +664,7 @@ void tests::spatial_tests ( suite& into ) {
 	into.add ( "spatial_bands_sum_to_the_whole", spatial_bands_sum_to_the_whole );
 	into.add ( "spatial_air_dulls_far_sounds", spatial_air_dulls_far_sounds );
 	into.add ( "spatial_walls_lose_by_weight", spatial_walls_lose_by_weight );
+	into.add ( "spatial_walls_count_every_part_of_a_body_and_of_a_ship", spatial_walls_count_every_part_of_a_body_and_of_a_ship );
 	into.add ( "spatial_walls_muffle_an_emitter", spatial_walls_muffle_an_emitter );
 	into.add ( "spatial_paths_bend_round_a_corner", spatial_paths_bend_round_a_corner );
 	into.add ( "spatial_paths_follow_a_door", spatial_paths_follow_a_door );
