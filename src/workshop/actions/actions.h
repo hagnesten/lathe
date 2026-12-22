@@ -15,6 +15,7 @@
 #include "workshop/targeting/targeting.h"
 #include "workshop/keeping/keeping.h"
 #include "world/links/transforms/transforms.h"
+#include "content/intake/intake.h"
 
 #define ACTION_NEEDS_DOCUMENT 0x01u
 #define ACTION_NEEDS_SELECTION 0x02u
@@ -140,6 +141,7 @@ namespace workshop {
 		bool* import_asked = nullptr;
 		bool* script_asked = nullptr;
 		int32_t scripts = 0;
+		content::intake* intake = nullptr;
 		bool* scene_asked = nullptr;
 		bool* project_asked = nullptr;
 		stock::text* project_wanted = nullptr;

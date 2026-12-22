@@ -562,6 +562,9 @@
     <Filter Include="src\content\importing">
       <UniqueIdentifier>{0062EE06-B81C-B912-89D2-C5A3EE2EB462}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\intake">
+      <UniqueIdentifier>{1272B0FA-5F98-C62D-8CF4-4B942916FAA2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\kinds">
       <UniqueIdentifier>{D69A07A8-C424-5813-5FD6-58CCA8277DF5}</UniqueIdentifier>
     </Filter>
@@ -4014,6 +4017,9 @@
     <ClCompile Include="src\content\importing\importing.cpp">
       <Filter>src\content\importing</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\intake\intake.cpp">
+      <Filter>src\content\intake</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\kinds\kinds.cpp">
       <Filter>src\content\kinds</Filter>
     </ClCompile>
@@ -7048,6 +7054,9 @@
     </ClInclude>
     <ClInclude Include="src\content\importing\importing.h">
       <Filter>src\content\importing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\intake\intake.h">
+      <Filter>src\content\intake</Filter>
     </ClInclude>
     <ClInclude Include="src\content\kinds\kinds.h">
       <Filter>src\content\kinds</Filter>

@@ -184,7 +184,9 @@ kind picture
 
 The id is 128 random bits from the system, written as 32 hex digits. It never changes, so check the asset files in with the files they sit beside. Import settings go below it as `setting name "value"` lines. The Content view does not show asset files. A file imported together with its asset file, from another Lathe game, keeps its id and its settings.
 
-The editor scans the game's folder (`content_scan`) when a project opens and after every import. Hidden folders and the `build` folder are left out.
+Dropped and picked files are copied on all cores while the editor stays usable, with the count in the status bar; 1,000 pictures and 100 models come in within a second on the reference PC. A project that closes, or an editor that quits, first lets a running import finish. `content_import` from the console, `lathe do` or MCP returns when its files are in.
+
+The editor scans the game's folder (`content_scan`) when a project opens, after every import and when files come, go or are renamed, also in the background. An asset file is opened again only when its size or date changed. Hidden folders and the `build` folder are left out.
 
 While the editor runs, it watches the game's folder. A picture or model changed by another program, saved again from a paint program or exported again from a modeler, is read again in place. The scene view, the Game view, the Content view's tiles and a game playing in the editor show the new one on the next frame, and the status bar names what was reloaded. A file caught half written keeps the picture it had until it is whole. New, moved and removed files start a scan.
 

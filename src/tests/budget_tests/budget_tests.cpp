@@ -1,17 +1,150 @@
 #include "tests/budget_tests/budget_tests.h"
+#include "tests/content_tests/content_tests.h"
+#include "tests/models_tests/models_tests.h"
 #include "tests/prediction_tests/prediction_tests.h"
 #include "tests/sessions_tests/sessions_tests.h"
 #include "world/resources/resources.h"
+#include "workshop/shell/shell.h"
+#include "fonts/builtin/pixel/pixel.h"
+#include "image/png/png.h"
+#include "jobs/loops/loops.h"
+#include "os/files/folders/folders.h"
 #include "os/time/clock/clock.h"
 #include "os/process/console/console.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 double tests::budget_share ( const stock::list < int64_t >& times, double share ) {
 
 	return static_cast < double > ( times [ static_cast < int32_t > ( ( times.count ( ) - 1 ) * share ) ] ) / 1.0e6;
+
+}
+
+void tests::budget_import_files ( const stock::text& folder ) {
+
+	jobs::pool on;
+
+	os::folder_create ( folder );
+	on.start ( );
+	jobs::parallel_for ( on, BUDGET_PICTURES + BUDGET_MODELS, 1, [ & ] ( const jobs::piece& part ) {
+
+		int64_t which = part.begin;
+		stock::list < uint8_t > bytes;
+
+		if ( which < BUDGET_PICTURES ) {
+
+			image::picture made;
+			uint64_t random = static_cast < uint64_t > ( which + 1 );
+
+			made.create ( BUDGET_PICTURE_SIDE, BUDGET_PICTURE_SIDE, image::layout::RGBA8 );
+
+			for ( int32_t i = 0; i < BUDGET_PICTURE_SIDE * BUDGET_PICTURE_SIDE; i++ ) {
+
+				uint32_t grain = static_cast < uint32_t > ( jobs::pool_random ( random ) & 7 );
+
+				made.pixels [ i * 4 ] = static_cast < uint8_t > ( i % BUDGET_PICTURE_SIDE / 2 + grain );
+				made.pixels [ i * 4 + 1 ] = static_cast < uint8_t > ( i / BUDGET_PICTURE_SIDE / 2 + grain );
+				made.pixels [ i * 4 + 2 ] = static_cast < uint8_t > ( which );
+				made.pixels [ i * 4 + 3 ] = 255;
+
+			}
+
+			image::png_write ( made, bytes );
+
+		} else {
+
+			models_door_glb ( bytes );
+
+		}
+
+		stock::text name ( stock::writer ( ).number ( which ).add ( which < BUDGET_PICTURES ? ".png" : ".glb" ).get ( ) );
+
+		os::file_save ( stock::path_join ( folder, name ), bytes );
+
+	} );
+	on.stop ( );
+
+}
+
+void tests::import_keeps_its_budget_with_1000_pictures_and_100_models ( check& report ) {
+
+	stock::text root;
+	stock::text project_file;
+	stock::text why;
+	workshop::project opened;
+
+	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	stock::text folder = stock::path_join ( root, "Downloads" );
+
+	budget_import_files ( folder );
+
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > font_bytes;
+	fonts::face font;
+	stock::list < stock::text > files;
+	stock::list < int64_t > frames;
+
+	fonts::pixel_font_open ( font_bytes, font );
+	workshop::actions_builtin ( registry );
+	at.game = &opened;
+	workshop::shell_start ( made, nullptr, registry, at, &font, true );
+	files.push ( folder );
+
+	gui::pointer_state still;
+	int64_t started = os::clock_now ( );
+
+	workshop::shell_dropped ( made, files );
+
+	do {
+
+		int64_t before = os::clock_now ( );
+
+		workshop::shell_frame ( made, 1920.0f, 1080.0f, still );
+		frames.push ( os::clock_now ( ) - before );
+		os::clock_rest ( 1000000 );
+
+	} while ( made.intake.busy || !made.intake.waiting.empty ( ) );
+
+	double first = static_cast < double > ( os::clock_now ( ) - started ) / 1.0e6;
+	stock::text game = workshop::browsing_root ( opened );
+	content::asset_database fresh;
+	content::asset_scan scan;
+
+	started = os::clock_now ( );
+	content::database_scan ( fresh, game, scan, why );
+
+	double reopened = static_cast < double > ( os::clock_now ( ) - started ) / 1.0e6;
+
+	report.expect ( scan.found == BUDGET_PICTURES + BUDGET_MODELS + 1 && scan.made == 0 && scan.renewed == 0, "every file came in with its asset file" );
+	started = os::clock_now ( );
+	content::database_scan ( fresh, game, scan, why );
+
+	double unchanged = static_cast < double > ( os::clock_now ( ) - started ) / 1.0e6;
+
+	stock::sort_stable ( frames, [ ] ( int64_t a, int64_t b ) {
+
+		return a < b;
+
+	} );
+
+	double middle = static_cast < double > ( frames [ frames.count ( ) / 2 ] ) / 1.0e6;
+	double slow = static_cast < double > ( frames [ frames.count ( ) * 99 / 100 ] ) / 1.0e6;
+	double worst = static_cast < double > ( frames.back ( ) ) / 1.0e6;
+	stock::writer line;
+	stock::writer note;
+
+	line.add ( "1000 pictures and 100 models: imported in " ).fixed ( first, 1 ).add ( " ms, scanned after a restart in " ).fixed ( reopened, 1 ).add ( " ms and again unchanged in " ).fixed ( unchanged, 1 ).add ( " ms; an editor frame meanwhile took " ).fixed ( middle, 2 ).add ( " ms median, " ).fixed ( slow, 2 ).add ( " ms at 99%, " ).fixed ( worst, 2 ).add ( " ms worst" );
+	note.add ( "  " ).add ( line.get ( ) ).letter ( '\n' );
+	os::console_write ( note.get ( ), note.size ( ) );
+	report.expect ( unchanged < 1000.0 && slow < 16.0, line.get ( ) );
+	os::folder_remove_tree ( root );
 
 }
 
@@ -196,6 +329,7 @@ void tests::server_keeps_its_budget_at_128_ticks_a_second ( check& report ) {
 
 void tests::budget_tests ( suite& into ) {
 
+	into.add ( "import_keeps_its_budget_with_1000_pictures_and_100_models", import_keeps_its_budget_with_1000_pictures_and_100_models );
 	into.add ( "server_keeps_its_budget_with_64_clients_and_1000_entities", server_keeps_its_budget_with_64_clients_and_1000_entities );
 	into.add ( "server_keeps_its_budget_at_128_ticks_a_second", server_keeps_its_budget_at_128_ticks_a_second );
 

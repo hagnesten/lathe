@@ -400,7 +400,7 @@ os::file_error os::win32_move_over ( const wchar_t* from, const wchar_t* onto, u
 
 }
 
-os::file_error os::file_replace ( const stock::text& path, const void* data, int64_t size ) {
+os::file_error os::file_replace ( const stock::text& path, const void* data, int64_t size, bool flushed ) {
 
 	stock::list < wchar_t > wide;
 	file_error bad = win32_path ( path, wide );
@@ -445,13 +445,13 @@ os::file_error os::file_replace ( const stock::text& path, const void* data, int
 		if ( bad == file_error::NONE )
 			win32_move_on ( made, wide.data ( ) );
 
-		if ( bad == file_error::NONE )
+		if ( bad == file_error::NONE && flushed )
 			bad = temp.flush ( );
 
 		temp.close ( );
 
 		if ( bad == file_error::NONE )
-			bad = win32_move_over ( beside.data ( ), wide.data ( ), WIN32_MOVE_REPLACE | WIN32_MOVE_WRITE_THROUGH );
+			bad = win32_move_over ( beside.data ( ), wide.data ( ), flushed ? WIN32_MOVE_REPLACE | WIN32_MOVE_WRITE_THROUGH : WIN32_MOVE_REPLACE );
 
 		if ( bad != file_error::NONE )
 			DeleteFileW ( beside.data ( ) );
@@ -772,7 +772,7 @@ os::file_error os::file::flush ( ) {
 
 }
 
-os::file_error os::file_replace ( const stock::text& path, const void* data, int64_t size ) {
+os::file_error os::file_replace ( const stock::text& path, const void* data, int64_t size, bool flushed ) {
 
 	file_error bad = linux_path ( path );
 
@@ -817,7 +817,7 @@ os::file_error os::file_replace ( const stock::text& path, const void* data, int
 		if ( bad == file_error::NONE && kept )
 			linux_move_on ( made, old );
 
-		if ( bad == file_error::NONE )
+		if ( bad == file_error::NONE && flushed )
 			bad = temp.flush ( );
 
 		temp.close ( );

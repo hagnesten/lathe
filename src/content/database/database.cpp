@@ -1,4 +1,5 @@
 #include "content/database/database.h"
+#include "jobs/loops/loops.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -72,7 +73,7 @@ bool content::database_walk ( const stock::text& root, stock::list < asset_found
 			made.size = one.size;
 			made.modified = one.modified;
 			made.sidecar = side;
-			out.push ( made );
+			out.push ( stock::move ( made ) );
 
 		}
 
@@ -82,82 +83,166 @@ bool content::database_walk ( const stock::text& root, stock::list < asset_found
 
 }
 
-bool content::database_settle ( const stock::text& path, asset_kind kind, asset_database& base, stock::list < asset_found >& orphans, asset_scan& report, asset_record& out ) {
+void content::database_gather ( const asset_database& before, const stock::list < asset_found >& files, stock::list < asset_settling >& out, stock::list < stock::text >& orphans ) {
 
-	sidecar side;
-	stock::text why;
-	bool fine = sidecars_load ( path, side, why );
-	bool write = false;
+	stock::table < stock::text, int32_t > sides;
+	stock::group < stock::text > sources;
 
-	if ( !fine && os::file_exists ( sidecars_path ( path ) ) ) {
+	for ( int32_t i = 0; i < files.count ( ); i++ ) {
 
-		report.problems.push ( stock::text ( stock::writer ( ).add ( sidecars_path ( path ) ).add ( ": " ).add ( why ).add ( "; it gets a new id" ).get ( ) ) );
-		side = sidecar ( );
-		ids_make ( side.id );
-		write = true;
-		report.renewed++;
+		if ( files [ i ].sidecar )
+			sides.set ( files [ i ].path, i );
+		else
+			sources.add ( files [ i ].path );
 
-	} else if ( !fine ) {
+	}
 
-		stock::text name = stock::path_name ( path );
-		int32_t taken = -1;
+	for ( int32_t pass = 0; pass < 2; pass++ ) {
 
-		for ( int32_t i = 0; i < orphans.count ( ) && taken < 0; i++ )
-			if ( stock::path_name ( sidecars_source ( orphans [ i ].path ) ) == name )
-				taken = i;
+		for ( const asset_found& one : files ) {
 
+			if ( one.sidecar )
+				continue;
+
+			const asset_record* old = database_at ( before, one.path );
+
+			if ( ( old != nullptr ) != ( pass == 0 ) )
+				continue;
+
+			const int32_t* side = sides.find ( sidecars_path ( one.path ) );
+			asset_settling made;
+
+			made.record.path = one.path;
+			made.record.kind = kinds_of ( one.path );
+			made.record.size = one.size;
+			made.record.modified = one.modified;
+
+			if ( side ) {
+
+				made.there = true;
+				made.record.side_size = files [ *side ].size;
+				made.record.side_modified = files [ *side ].modified;
+				made.known = old && old->side_size == made.record.side_size && old->side_modified == made.record.side_modified;
+
+			}
+
+			if ( made.known )
+				made.record.id = old->id;
+
+			out.push ( stock::move ( made ) );
+
+		}
+
+	}
+
+	for ( const asset_found& one : files ) {
+
+		stock::text source = sidecars_source ( one.path );
+
+		if ( one.sidecar && !sources.has ( source ) && !os::file_exists ( source ) )
+			orphans.push ( one.path );
+
+	}
+
+}
+
+void content::database_read ( asset_settling& one ) {
+
+	if ( one.there && !one.known )
+		one.fine = sidecars_load ( one.record.path, one.side, one.why );
+
+}
+
+void content::database_settle ( asset_settling& one, asset_database& base, stock::table < stock::text, stock::list < stock::text > >& orphans, asset_scan& report ) {
+
+	if ( one.known && !base.ids.has ( one.record.id ) )
+		return;
+
+	if ( one.known )
+		one.fine = sidecars_load ( one.record.path, one.side, one.why );
+
+	if ( one.there )
+		report.read++;
+
+	if ( !one.fine ) {
+
+		stock::text name = stock::path_name ( one.record.path );
+		stock::list < stock::text >* left = one.there ? nullptr : orphans.find ( name );
 		sidecar old;
+		stock::text why;
 
-		if ( taken >= 0 && sidecars_load ( sidecars_source ( orphans [ taken ].path ), old, why ) && database_find ( base, old.id ) == nullptr ) {
+		one.write = true;
 
-			side = old;
-			os::file_remove ( orphans [ taken ].path );
-			orphans.remove ( taken );
+		if ( left && !left->empty ( ) && sidecars_load ( sidecars_source ( ( *left ) [ 0 ] ), old, why ) && !base.ids.has ( old.id ) ) {
+
+			one.side = stock::move ( old );
+			os::file_remove ( ( *left ) [ 0 ] );
+			left->remove ( 0 );
 			report.adopted++;
 
 		} else {
 
-			side = sidecar ( );
-			ids_make ( side.id );
-			report.made++;
+			one.side = sidecar ( );
+			ids_make ( one.side.id );
+
+			if ( one.there )
+				report.renewed++;
+			else
+				report.made++;
 
 		}
 
-		write = true;
+		if ( one.there )
+			report.problems.push ( stock::text ( stock::writer ( ).add ( sidecars_path ( one.record.path ) ).add ( ": " ).add ( one.why ).add ( "; it gets a new id" ).get ( ) ) );
 
 	}
 
-	if ( database_find ( base, side.id ) ) {
+	if ( base.ids.has ( one.side.id ) ) {
 
-		ids_make ( side.id );
-		write = true;
+		ids_make ( one.side.id );
+		one.write = true;
 		report.renewed++;
 
 	}
 
-	if ( side.kind != kind ) {
+	if ( one.side.kind != one.record.kind ) {
 
-		side.kind = kind;
-		write = true;
+		one.side.kind = one.record.kind;
+		one.write = true;
 
 	}
 
-	if ( write && !sidecars_save ( path, side, why ) )
-		report.problems.push ( why );
+	one.record.id = one.side.id;
 
-	out.id = side.id;
-	out.kind = kind;
-	out.path = path;
+}
 
-	return true;
+void content::database_write ( asset_settling& one ) {
+
+	os::file_facts facts;
+
+	if ( !one.write )
+		return;
+
+	one.fine = sidecars_save ( one.record.path, one.side, one.why, false );
+
+	if ( one.fine )
+		os::file_look ( sidecars_path ( one.record.path ), facts );
+
+	one.record.side_size = facts.size;
+	one.record.side_modified = facts.modified;
 
 }
 
 bool content::database_scan ( asset_database& base, const stock::text& root, asset_scan& report, stock::text& why ) {
 
 	stock::list < asset_found > files;
-	stock::list < asset_found > orphans;
+	stock::list < asset_settling > settling;
+	stock::list < stock::text > left;
+	stock::table < stock::text, stock::list < stock::text > > orphans;
 	stock::text whole = stock::path_normalize ( root );
+	asset_database made;
+	jobs::pool on;
+	int32_t unread = 0;
 
 	report = asset_scan ( );
 
@@ -169,43 +254,57 @@ bool content::database_scan ( asset_database& base, const stock::text& root, ass
 
 	}
 
-	asset_database before = stock::move ( base );
+	database_gather ( base, files, settling, left );
 
-	base = asset_database ( );
-	base.root = whole;
-	base.version = before.version;
+	for ( const stock::text& one : left )
+		orphans.at_or_add ( stock::path_name ( sidecars_source ( one ) ) ).push ( one );
 
-	for ( const asset_found& one : files )
-		if ( one.sidecar && !os::file_exists ( sidecars_source ( one.path ) ) )
-			orphans.push ( one );
+	for ( const asset_settling& one : settling )
+		if ( !one.known )
+			unread++;
 
-	for ( int32_t pass = 0; pass < 2; pass++ ) {
+	on.start ( unread > DATABASE_GRAIN ? 0 : 1 );
+	jobs::parallel_for ( on, settling.count ( ), DATABASE_GRAIN, [ & ] ( const jobs::piece& part ) {
 
-		for ( const asset_found& one : files ) {
+		for ( int64_t i = part.begin; i < part.end; i++ )
+			database_read ( settling [ static_cast < int32_t > ( i ) ] );
 
-			if ( one.sidecar || ( database_index ( before, one.path ) >= 0 ) != ( pass == 0 ) )
-				continue;
+	} );
 
-			asset_record made;
+	made.root = whole;
+	made.version = base.version + 1;
 
-			database_settle ( one.path, kinds_of ( one.path ), base, orphans, report, made );
-			made.size = one.size;
-			made.modified = one.modified;
-			base.records.push ( made );
-			report.found++;
+	for ( asset_settling& one : settling ) {
 
-		}
+		database_settle ( one, made, orphans, report );
+		made.ids.set ( one.record.id, made.ids.count ( ) );
 
 	}
 
-	for ( const asset_found& one : orphans ) {
+	jobs::parallel_for ( on, settling.count ( ), DATABASE_GRAIN, [ & ] ( const jobs::piece& part ) {
 
-		if ( os::file_remove ( one.path ) == os::file_error::NONE )
+		for ( int64_t i = part.begin; i < part.end; i++ )
+			database_write ( settling [ static_cast < int32_t > ( i ) ] );
+
+	} );
+	on.stop ( );
+
+	for ( asset_settling& one : settling ) {
+
+		if ( one.write && !one.fine )
+			report.problems.push ( one.why );
+
+		made.paths.set ( one.record.path, made.records.count ( ) );
+		made.records.push ( stock::move ( one.record ) );
+
+	}
+
+	for ( const stock::text& one : left )
+		if ( os::file_remove ( one ) == os::file_error::NONE )
 			report.dropped++;
 
-	}
-
-	base.version++;
+	report.found = made.records.count ( );
+	base = stock::move ( made );
 
 	return true;
 
@@ -213,30 +312,16 @@ bool content::database_scan ( asset_database& base, const stock::text& root, ass
 
 const content::asset_record* content::database_find ( const asset_database& base, const asset_id& id ) {
 
-	for ( const asset_record& one : base.records )
-		if ( ids_same ( one.id, id ) )
-			return &one;
+	const int32_t* at = base.ids.find ( id );
 
-	return nullptr;
+	return at ? &base.records [ *at ] : nullptr;
 
 }
 
 const content::asset_record* content::database_at ( const asset_database& base, const stock::text& path ) {
 
-	int32_t at = database_index ( base, path );
+	const int32_t* at = base.paths.find ( stock::path_normalize ( path ) );
 
-	return at >= 0 ? &base.records [ at ] : nullptr;
-
-}
-
-int32_t content::database_index ( const asset_database& base, const stock::text& path ) {
-
-	stock::text whole = stock::path_normalize ( path );
-
-	for ( int32_t i = 0; i < base.records.count ( ); i++ )
-		if ( base.records [ i ].path == whole )
-			return i;
-
-	return -1;
+	return at ? &base.records [ *at ] : nullptr;
 
 }

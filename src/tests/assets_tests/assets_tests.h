@@ -3,6 +3,12 @@
 #include "tests/suite/suite.h"
 #include "stock/strings/text/text.h"
 
+namespace workshop {
+
+	struct shell;
+
+}
+
 namespace tests {
 
 	bool assets_bench ( stock::text& root, stock::text& game );
@@ -24,6 +30,8 @@ namespace tests {
 	bool assets_png ( const stock::text& path, int32_t width, int32_t height, uint8_t red );
 
 	void assets_reload_in_place ( check& report );
+
+	void assets_settle ( workshop::shell& made );
 
 	void assets_changes_rescan_and_reload ( check& report );
 

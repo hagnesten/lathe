@@ -1,7 +1,9 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/threading/atomic/atomic.h"
 #include "stock/containers/list/list.h"
+#include "stock/containers/table/table.h"
 #include "stock/strings/text/text.h"
 #include "content/ids/ids.h"
 #include "content/kinds/kinds.h"
@@ -9,6 +11,7 @@
 #define IMPORTING_NAMES_MOST 1000
 #define IMPORTING_DEEPEST 16
 #define IMPORTING_FILES_MOST 10000
+#define IMPORTING_GRAIN 4
 
 namespace content {
 
@@ -20,20 +23,37 @@ namespace content {
 		asset_id id;
 		bool fine = false;
 		bool folder = false;
+		bool waiting = false;
 		stock::text why;
 
 	};
 
-	int32_t importing_files ( const stock::list < stock::text >& files, const stock::text& folder, stock::list < import_result >& out );
+	struct import_progress {
 
-	bool importing_one ( const stock::text& from, const stock::text& folder, int32_t depth, stock::list < import_result >& out );
+		stock::atomic < int32_t > total;
+		stock::atomic < int32_t > done;
 
-	bool importing_file ( const stock::text& from, const stock::text& to, import_result& out );
+	};
 
-	void importing_beside ( const stock::text& from, const stock::text& to, stock::list < import_result >& out );
+	struct import_plan {
+
+		stock::list < import_result >& out;
+		stock::group < stock::text > taken;
+
+	};
+
+	int32_t importing_files ( const stock::list < stock::text >& files, const stock::text& folder, stock::list < import_result >& out, import_progress* seen = nullptr );
+
+	void importing_one ( import_plan& plan, const stock::text& from, const stock::text& folder, int32_t depth );
+
+	void importing_beside ( import_plan& plan, const stock::text& from, const stock::text& to );
+
+	void importing_copy ( import_result& one );
 
 	bool importing_folders ( const stock::text& folder );
 
-	stock::text importing_free_name ( const stock::text& folder, const stock::text& name );
+	bool importing_claim ( import_plan& plan, const stock::text& path );
+
+	stock::text importing_free_name ( import_plan& plan, const stock::text& folder, const stock::text& name );
 
 }

@@ -1,14 +1,17 @@
 #include "content/importing/importing.h"
 #include "content/sidecars/sidecars.h"
+#include "jobs/loops/loops.h"
 #include "maps/loading/loading.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
-int32_t content::importing_files ( const stock::list < stock::text >& files, const stock::text& folder, stock::list < import_result >& out ) {
+int32_t content::importing_files ( const stock::list < stock::text >& files, const stock::text& folder, stock::list < import_result >& out, import_progress* seen ) {
 
 	stock::text into = stock::path_normalize ( folder );
+	import_plan plan = { out };
+	jobs::pool on;
 	int32_t fine = 0;
 
 	out.clear ( );
@@ -18,9 +21,28 @@ int32_t content::importing_files ( const stock::list < stock::text >& files, con
 		if ( out.count ( ) >= IMPORTING_FILES_MOST )
 			break;
 
-		importing_one ( stock::path_normalize ( one ), into, 0, out );
+		importing_one ( plan, stock::path_normalize ( one ), into, 0 );
 
 	}
+
+	if ( seen )
+		seen->total.store ( out.count ( ) );
+
+	on.start ( out.count ( ) > IMPORTING_GRAIN ? 0 : 1 );
+	jobs::parallel_for ( on, out.count ( ), IMPORTING_GRAIN, [ & ] ( const jobs::piece& part ) {
+
+		for ( int64_t i = part.begin; i < part.end; i++ ) {
+
+			if ( out [ static_cast < int32_t > ( i ) ].waiting )
+				importing_copy ( out [ static_cast < int32_t > ( i ) ] );
+
+			if ( seen )
+				seen->done.add ( 1 );
+
+		}
+
+	} );
+	on.stop ( );
 
 	for ( const import_result& one : out )
 		if ( one.fine && !one.folder )
@@ -30,7 +52,7 @@ int32_t content::importing_files ( const stock::list < stock::text >& files, con
 
 }
 
-bool content::importing_one ( const stock::text& from, const stock::text& folder, int32_t depth, stock::list < import_result >& out ) {
+void content::importing_one ( import_plan& plan, const stock::text& from, const stock::text& folder, int32_t depth ) {
 
 	import_result made;
 
@@ -39,156 +61,85 @@ bool content::importing_one ( const stock::text& from, const stock::text& folder
 	if ( from.empty ( ) || !os::file_exists ( from ) ) {
 
 		made.why = stock::text ( stock::writer ( ).add ( from ).add ( " does not exist" ).get ( ) );
-		out.push ( made );
+		plan.out.push ( made );
 
-		return false;
+		return;
 
 	}
 
 	if ( sidecars_is ( from ) && os::file_exists ( sidecars_source ( from ) ) )
-		return true;
+		return;
 
 	if ( !os::file_is_folder ( folder ) ) {
 
 		made.why = stock::text ( stock::writer ( ).add ( folder ).add ( " is not a folder" ).get ( ) );
-		out.push ( made );
+		plan.out.push ( made );
 
-		return false;
+		return;
 
 	}
 
 	if ( !os::file_is_folder ( from ) ) {
 
-		if ( stock::path_normalize ( stock::path_parent ( from ) ) == folder ) {
+		made.waiting = true;
+		made.to = stock::path_normalize ( stock::path_parent ( from ) ) == folder ? from : importing_free_name ( plan, folder, stock::path_name ( from ) );
+		plan.out.push ( made );
 
-			made.to = from;
-			made.kind = kinds_of ( from );
-			made.fine = true;
+		if ( kinds_of ( from ) == asset_kind::MAP && depth == 0 && !( made.to == from ) && !made.to.empty ( ) )
+			importing_beside ( plan, from, made.to );
 
-			sidecar side;
-			stock::text why;
-
-			if ( made.kind != asset_kind::NONE && !sidecars_load ( from, side, why ) ) {
-
-				ids_make ( side.id );
-				side.kind = made.kind;
-				made.fine = sidecars_save ( from, side, made.why );
-
-			}
-
-			made.id = side.id;
-			out.push ( made );
-
-			return made.fine;
-
-		}
-
-		importing_file ( from, importing_free_name ( folder, stock::path_name ( from ) ), made );
-		out.push ( made );
-
-		if ( made.fine && made.kind == asset_kind::MAP && depth == 0 )
-			importing_beside ( from, made.to, out );
-
-		return made.fine;
+		return;
 
 	}
 
-	stock::text inside = stock::path_normalize ( from );
-
-	if ( stock::path_normalize ( folder ).starts ( inside.get ( ) ) && ( folder.size ( ) == inside.size ( ) || folder [ inside.size ( ) ] == '/' ) ) {
+	if ( folder.starts ( from.get ( ) ) && ( folder.size ( ) == from.size ( ) || folder [ from.size ( ) ] == '/' ) ) {
 
 		made.why = stock::text ( stock::writer ( ).add ( from ).add ( " holds the folder it would go into" ).get ( ) );
-		out.push ( made );
+		plan.out.push ( made );
 
-		return false;
+		return;
 
 	}
 
 	if ( depth >= IMPORTING_DEEPEST ) {
 
 		made.why = stock::text ( stock::writer ( ).add ( from ).add ( " is nested too deep" ).get ( ) );
-		out.push ( made );
+		plan.out.push ( made );
 
-		return false;
+		return;
 
 	}
 
-	stock::text to = importing_free_name ( folder, stock::path_name ( from ) );
 	stock::list < os::folder_entry > found;
 
-	made.to = to;
+	made.to = importing_free_name ( plan, folder, stock::path_name ( from ) );
 	made.folder = true;
 
-	if ( os::folder_create ( to ) != os::file_error::NONE || os::folder_list ( from, found ) != os::file_error::NONE ) {
+	if ( os::folder_create ( made.to ) != os::file_error::NONE || os::folder_list ( from, found ) != os::file_error::NONE ) {
 
-		made.why = stock::text ( stock::writer ( ).add ( "cannot make " ).add ( to ).get ( ) );
-		out.push ( made );
+		made.why = stock::text ( stock::writer ( ).add ( "cannot make " ).add ( made.to ).get ( ) );
+		plan.out.push ( made );
 
-		return false;
+		return;
 
 	}
 
 	made.fine = true;
-	out.push ( made );
+	plan.out.push ( made );
 	os::folder_sort ( found );
 
 	for ( const os::folder_entry& one : found ) {
 
-		if ( one.name.empty ( ) || one.name [ 0 ] == '.' || one.link || out.count ( ) >= IMPORTING_FILES_MOST )
+		if ( one.name.empty ( ) || one.name [ 0 ] == '.' || one.link || plan.out.count ( ) >= IMPORTING_FILES_MOST )
 			continue;
 
-		importing_one ( stock::path_join ( from, one.name ), to, depth + 1, out );
+		importing_one ( plan, stock::path_join ( from, one.name ), made.to, depth + 1 );
 
 	}
-
-	return true;
 
 }
 
-bool content::importing_file ( const stock::text& from, const stock::text& to, import_result& out ) {
-
-	sidecar side;
-	stock::text why;
-
-	out.to = to;
-	out.kind = kinds_of ( from );
-
-	if ( to.empty ( ) ) {
-
-		out.why = stock::text ( stock::writer ( ).add ( "no free name for " ).add ( stock::path_name ( from ) ).get ( ) );
-
-		return false;
-
-	}
-
-	if ( os::file_copy ( from, to, false ) != os::file_error::NONE ) {
-
-		out.why = stock::text ( stock::writer ( ).add ( "cannot copy " ).add ( from ).add ( " to " ).add ( to ).get ( ) );
-
-		return false;
-
-	}
-
-	if ( out.kind != asset_kind::NONE ) {
-
-		if ( !sidecars_load ( from, side, why ) )
-			ids_make ( side.id );
-
-		side.kind = out.kind;
-		out.id = side.id;
-
-		if ( !sidecars_save ( to, side, out.why ) )
-			return false;
-
-	}
-
-	out.fine = true;
-
-	return true;
-
-}
-
-void content::importing_beside ( const stock::text& from, const stock::text& to, stock::list < import_result >& out ) {
+void content::importing_beside ( import_plan& plan, const stock::text& from, const stock::text& to ) {
 
 	stock::list < stock::text > beside;
 
@@ -196,22 +147,74 @@ void content::importing_beside ( const stock::text& from, const stock::text& to,
 
 	for ( const stock::text& one : beside ) {
 
-		if ( one.find ( ".." ) >= 0 || one.find ( ":" ) >= 0 || one.starts ( "/" ) || out.count ( ) >= IMPORTING_FILES_MOST )
-			continue;
-
-		stock::text source = stock::path_join ( stock::path_parent ( from ), one );
-		stock::text target = stock::path_join ( stock::path_parent ( to ), one );
-
-		if ( !os::file_exists ( source ) || os::file_exists ( target ) || !importing_folders ( stock::path_parent ( target ) ) )
+		if ( one.find ( ".." ) >= 0 || one.find ( ":" ) >= 0 || one.starts ( "/" ) || plan.out.count ( ) >= IMPORTING_FILES_MOST )
 			continue;
 
 		import_result made;
 
-		made.from = source;
-		importing_file ( source, target, made );
-		out.push ( made );
+		made.from = stock::path_join ( stock::path_parent ( from ), one );
+		made.to = stock::path_join ( stock::path_parent ( to ), one );
+		made.waiting = true;
+
+		if ( os::file_exists ( made.from ) && importing_folders ( stock::path_parent ( made.to ) ) && importing_claim ( plan, made.to ) )
+			plan.out.push ( made );
 
 	}
+
+}
+
+void content::importing_copy ( import_result& one ) {
+
+	sidecar side;
+	stock::text why;
+
+	one.kind = kinds_of ( one.from );
+
+	if ( one.to.empty ( ) ) {
+
+		one.why = stock::text ( stock::writer ( ).add ( "no free name for " ).add ( stock::path_name ( one.from ) ).get ( ) );
+
+		return;
+
+	}
+
+	bool here = one.to == one.from;
+
+	if ( !here && os::file_copy ( one.from, one.to, false ) != os::file_error::NONE ) {
+
+		one.why = stock::text ( stock::writer ( ).add ( "cannot copy " ).add ( one.from ).add ( " to " ).add ( one.to ).get ( ) );
+
+		return;
+
+	}
+
+	if ( one.kind != asset_kind::NONE ) {
+
+		bool named = sidecars_load ( one.from, side, why );
+
+		if ( !named )
+			ids_make ( side.id );
+
+		side.kind = one.kind;
+		one.id = side.id;
+
+		if ( !( named && here ) && !sidecars_save ( one.to, side, one.why, false ) )
+			return;
+
+	}
+
+	one.fine = true;
+
+}
+
+bool content::importing_claim ( import_plan& plan, const stock::text& path ) {
+
+	stock::writer folded;
+
+	for ( int32_t i = 0; i < path.size ( ); i++ )
+		folded.letter ( stock::lower ( path [ i ] ) );
+
+	return !os::file_exists ( path ) && !os::file_exists ( sidecars_path ( path ) ) && plan.taken.add ( stock::text ( folded.get ( ), folded.size ( ) ) );
 
 }
 
@@ -229,11 +232,11 @@ bool content::importing_folders ( const stock::text& folder ) {
 
 }
 
-stock::text content::importing_free_name ( const stock::text& folder, const stock::text& name ) {
+stock::text content::importing_free_name ( import_plan& plan, const stock::text& folder, const stock::text& name ) {
 
 	stock::text first = stock::path_join ( folder, name );
 
-	if ( !os::file_exists ( first ) && !os::file_exists ( sidecars_path ( first ) ) )
+	if ( importing_claim ( plan, first ) )
 		return first;
 
 	stock::text stem = stock::path_stem ( name );
@@ -250,7 +253,7 @@ stock::text content::importing_free_name ( const stock::text& folder, const stoc
 
 		stock::text path = stock::path_join ( folder, stock::text ( named.get ( ) ) );
 
-		if ( !os::file_exists ( path ) && !os::file_exists ( sidecars_path ( path ) ) )
+		if ( importing_claim ( plan, path ) )
 			return path;
 
 	}

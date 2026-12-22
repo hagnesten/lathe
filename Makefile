@@ -199,6 +199,7 @@ SOURCES = \
 	src/content/database/database.cpp \
 	src/content/ids/ids.cpp \
 	src/content/importing/importing.cpp \
+	src/content/intake/intake.cpp \
 	src/content/kinds/kinds.cpp \
 	src/content/sidecars/sidecars.cpp \
 	src/content/turned/turned.cpp \
@@ -1238,6 +1239,7 @@ HEADERS = \
 	src/content/database/database.h \
 	src/content/ids/ids.h \
 	src/content/importing/importing.h \
+	src/content/intake/intake.h \
 	src/content/kinds/kinds.h \
 	src/content/sidecars/sidecars.h \
 	src/content/turned/turned.h \

@@ -193,6 +193,7 @@
     <ClCompile Include="src\content\database\database.cpp" />
     <ClCompile Include="src\content\ids\ids.cpp" />
     <ClCompile Include="src\content\importing\importing.cpp" />
+    <ClCompile Include="src\content\intake\intake.cpp" />
     <ClCompile Include="src\content\kinds\kinds.cpp" />
     <ClCompile Include="src\content\sidecars\sidecars.cpp" />
     <ClCompile Include="src\content\turned\turned.cpp" />
@@ -1206,6 +1207,7 @@
     <ClInclude Include="src\content\database\database.h" />
     <ClInclude Include="src\content\ids\ids.h" />
     <ClInclude Include="src\content\importing\importing.h" />
+    <ClInclude Include="src\content\intake\intake.h" />
     <ClInclude Include="src\content\kinds\kinds.h" />
     <ClInclude Include="src\content\sidecars\sidecars.h" />
     <ClInclude Include="src\content\turned\turned.h" />

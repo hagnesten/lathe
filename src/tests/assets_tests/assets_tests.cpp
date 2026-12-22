@@ -71,14 +71,14 @@ void tests::asset_ids_are_random_and_read_back ( check& report ) {
 
 	stock::text written = content::ids_text ( a );
 
-	report.expect ( !content::ids_empty ( a ) && !content::ids_same ( a, b ) && written.size ( ) == IDS_LETTERS, "ids are 128 random bits written as 32 hex digits" );
-	report.expect ( content::ids_read ( written.get ( ), written.size ( ), back ) && content::ids_same ( back, a ), "and read back the same" );
+	report.expect ( !content::ids_empty ( a ) && !( a == b ) && written.size ( ) == IDS_LETTERS, "ids are 128 random bits written as 32 hex digits" );
+	report.expect ( content::ids_read ( written.get ( ), written.size ( ), back ) && back == a, "and read back the same" );
 	report.expect ( content::ids_text ( content::asset_id { 0x0123456789abcdefull, 0x1ull } ) == "0123456789abcdef0000000000000001", "the high word comes first with leading zeros kept" );
 	report.expect ( !content::ids_read ( "0123", 4, back ) && !content::ids_read ( "0123456789abcdef000000000000000g", 32, back ) && !content::ids_read ( "00000000000000000000000000000000", 32, back ), "short text, a letter that is not hex and the empty id are refused" );
 
 	content::asset_id mesh = content::ids_part ( a, stock::text ( "mesh Body" ) );
 
-	report.expect ( content::ids_same ( mesh, content::ids_part ( a, stock::text ( "mesh Body" ) ) ) && !content::ids_same ( mesh, content::ids_part ( a, stock::text ( "mesh Head" ) ) ) && !content::ids_same ( mesh, content::ids_part ( b, stock::text ( "mesh Body" ) ) ), "a part's id comes from its file's id and its name, the same every time" );
+	report.expect ( mesh == content::ids_part ( a, stock::text ( "mesh Body" ) ) && !( mesh == content::ids_part ( a, stock::text ( "mesh Head" ) ) ) && !( mesh == content::ids_part ( b, stock::text ( "mesh Body" ) ) ), "a part's id comes from its file's id and its name, the same every time" );
 
 }
 
@@ -97,7 +97,7 @@ void tests::asset_sidecars_round_trip_and_refuse_bad_text ( check& report ) {
 	stock::text written = content::sidecars_text ( made );
 
 	report.same ( written, "lathe asset 1\nid \"feedfacecafebeef0011223344556677\"\nkind picture\nsetting filter \"smooth\"\nsetting note \"a \\\"quoted\\\" word\"\n", "an asset file is lines: its id, kind and settings, a setting set twice kept once" );
-	report.expect ( content::sidecars_parse ( written.get ( ), written.size ( ), back, why ) && content::ids_same ( back.id, made.id ) && back.kind == content::asset_kind::PICTURE && back.settings.count ( ) == 2, why.get ( ) );
+	report.expect ( content::sidecars_parse ( written.get ( ), written.size ( ), back, why ) && back.id == made.id && back.kind == content::asset_kind::PICTURE && back.settings.count ( ) == 2, why.get ( ) );
 	report.expect ( stock::text ( content::sidecars_setting ( back, "note", "" ) ) == "a \"quoted\" word" && stock::text ( content::sidecars_setting ( back, "gone", "fallback" ) ) == "fallback", "settings read back, and one that is not there gives the fallback" );
 
 	const char* crlf = "lathe asset 1\r\nid \"feedfacecafebeef0011223344556677\"\r\nkind sound\r\n";
@@ -162,7 +162,7 @@ void tests::content_scan_keeps_asset_ids ( check& report ) {
 
 	report.expect ( content::database_find ( base, hero_id ) == found, "and by its id" );
 	os::file_modified ( content::sidecars_path ( hero ), written );
-	report.expect ( content::database_scan ( base, game, scan, why ) && scan.found == 4 && scan.made == 0 && scan.renewed == 0 && content::ids_same ( content::database_at ( base, hero )->id, hero_id ), "a second scan writes nothing and keeps every id" );
+	report.expect ( content::database_scan ( base, game, scan, why ) && scan.found == 4 && scan.made == 0 && scan.renewed == 0 && scan.read == 0 && content::database_at ( base, hero )->id == hero_id, "a second scan opens and writes no asset file and keeps every id" );
 	os::file_modified ( content::sidecars_path ( hero ), later );
 	report.expect ( later == written, "the asset file is not touched" );
 
@@ -171,7 +171,7 @@ void tests::content_scan_keeps_asset_ids ( check& report ) {
 
 	report.expect ( content::database_scan ( base, game, scan, why ) && scan.adopted == 1 && scan.made == 0 && scan.dropped == 0, "a file moved without its asset file takes the one it left behind" );
 	found = content::database_at ( base, stock::path_join ( game, "art/heroes/hero.png" ) );
-	report.expect ( found && content::ids_same ( found->id, hero_id ) && !os::file_exists ( content::sidecars_path ( hero ) ), "so it keeps its id, and the left one is gone" );
+	report.expect ( found && found->id == hero_id && !os::file_exists ( content::sidecars_path ( hero ) ), "so it keeps its id, and the left one is gone" );
 
 	stock::text copy = stock::path_join ( game, "art/tiles copy.png" );
 	content::asset_id tiles_id = content::database_at ( base, tiles )->id;
@@ -179,7 +179,7 @@ void tests::content_scan_keeps_asset_ids ( check& report ) {
 	os::file_copy ( tiles, copy );
 	os::file_copy ( content::sidecars_path ( tiles ), content::sidecars_path ( copy ) );
 	report.expect ( content::database_scan ( base, game, scan, why ) && scan.renewed == 1 && scan.found == 5, "a file copied with its asset file gets a new id" );
-	report.expect ( content::database_at ( base, copy ) && content::database_at ( base, tiles ) && !content::ids_same ( content::database_at ( base, copy )->id, content::database_at ( base, tiles )->id ) && content::ids_same ( content::database_at ( base, tiles )->id, tiles_id ), "the first one by name keeps the old id" );
+	report.expect ( content::database_at ( base, copy ) && content::database_at ( base, tiles ) && !( content::database_at ( base, copy )->id == content::database_at ( base, tiles )->id ) && content::database_at ( base, tiles )->id == tiles_id, "the first one by name keeps the old id" );
 
 	os::file_remove ( jump );
 	report.expect ( content::database_scan ( base, game, scan, why ) && scan.dropped == 1 && scan.found == 4 && !os::file_exists ( content::sidecars_path ( jump ) ), "an asset file whose file is gone is removed" );
@@ -215,6 +215,7 @@ void tests::content_import_copies_files_with_their_asset_files ( check& report )
 	build_write ( outside, "notes.txt", "notes" );
 	build_write ( outside, "pack/tree.glb", "tree" );
 	build_write ( outside, "pack/.git/head.png", "kept out" );
+	build_write ( outside, "pack/ROCK.png", "another rock" );
 
 	stock::list < stock::text > files;
 	stock::list < content::import_result > done;
@@ -224,10 +225,12 @@ void tests::content_import_copies_files_with_their_asset_files ( check& report )
 	files.push ( stock::path_join ( outside, "notes.txt" ) );
 	files.push ( stock::path_join ( outside, "pack" ) );
 	files.push ( stock::path_join ( outside, "gone.png" ) );
+	files.push ( stock::path_join ( outside, "pack/ROCK.png" ) );
 
 	int32_t fine = content::importing_files ( files, art, done );
 
-	report.same ( fine, 4, "four files come in and the missing one does not" );
+	report.same ( fine, 6, "six files come in and the missing one does not" );
+	report.expect ( os::file_exists ( stock::path_join ( art, "ROCK 2.png" ) ), "two files brought together whose names differ only in case both come in" );
 	report.expect ( os::file_exists ( stock::path_join ( art, "rock.png" ) ) && os::file_exists ( content::sidecars_path ( stock::path_join ( art, "rock.png" ) ) ), "a picture is copied with an asset file beside it" );
 	report.expect ( os::file_exists ( stock::path_join ( art, "hero 2.png" ) ) && os::file_exists ( content::sidecars_path ( stock::path_join ( art, "hero 2.png" ) ) ), "a taken name gets a number" );
 	report.expect ( os::file_exists ( stock::path_join ( art, "notes.txt" ) ) && !os::file_exists ( content::sidecars_path ( stock::path_join ( art, "notes.txt" ) ) ), "a file that is not an asset is copied as it is" );
@@ -253,7 +256,7 @@ void tests::content_import_copies_files_with_their_asset_files ( check& report )
 
 	content::sidecar kept;
 
-	report.expect ( content::sidecars_load ( stock::path_join ( game, "sounds/rock.png" ), kept, why ) && content::ids_same ( kept.id, carried.id ) && stock::text ( content::sidecars_setting ( kept, "filter", "" ) ) == "pixel", "and keeps its id and settings" );
+	report.expect ( content::sidecars_load ( stock::path_join ( game, "sounds/rock.png" ), kept, why ) && kept.id == carried.id && stock::text ( content::sidecars_setting ( kept, "filter", "" ) ) == "pixel", "and keeps its id and settings" );
 
 	files.clear ( );
 	files.push ( stock::path_join ( art, "hero.png" ) );
@@ -293,7 +296,7 @@ void tests::content_import_action_brings_files_into_the_game ( check& report ) {
 	files.push ( stock::path_join ( outside, "coin.png" ) );
 	files.push ( stock::path_join ( outside, "theme.wav" ) );
 
-	stock::text line = workshop::imports_line ( files, stock::text ( "sounds" ) );
+	stock::text line = stock::text ( stock::writer ( ).add ( "content_import folder=sounds files=\"" ).add ( files [ 0 ] ).letter ( IMPORTS_SPLIT ).add ( files [ 1 ] ).letter ( '"' ).get ( ) );
 	workshop::action_result done = workshop::actions_command ( registry, at, line.get ( ) );
 
 	report.expect ( done.fine && done.message.starts ( "imported 2 files into " ) && done.message.ends ( stock::path_join ( game, "sounds" ).get ( ) ), done.message.get ( ) );
@@ -302,7 +305,7 @@ void tests::content_import_action_brings_files_into_the_game ( check& report ) {
 	at.content = &shown;
 	shown = stock::path_join ( game, "art" );
 	files.pop ( );
-	done = workshop::actions_command ( registry, at, workshop::imports_line ( files, stock::text ( ) ).get ( ) );
+	done = workshop::actions_command ( registry, at, stock::writer ( ).add ( "content_import files=\"" ).add ( files [ 0 ] ).letter ( '"' ).get ( ) );
 	report.expect ( done.fine && os::file_exists ( stock::path_join ( game, "art/coin.png" ) ), "with no folder named, files go to the folder the Content view shows" );
 
 	stock::list < workshop::listing_entry > listed;
@@ -442,6 +445,19 @@ void tests::assets_reload_in_place ( check& report ) {
 
 }
 
+void tests::assets_settle ( workshop::shell& made ) {
+
+	workshop::shell_intake ( made );
+
+	while ( made.intake.busy ) {
+
+		made.intake.worker.join ( );
+		workshop::shell_intake ( made );
+
+	}
+
+}
+
 void tests::assets_changes_rescan_and_reload ( check& report ) {
 
 	stock::text root;
@@ -480,8 +496,9 @@ void tests::assets_changes_rescan_and_reload ( check& report ) {
 
 	made.content_read_at = 5;
 	workshop::shell_files_changed ( made, game, changes, reload );
+	assets_settle ( made );
 	report.expect ( reload.count ( ) == 2 && reload [ 0 ] == stock::path_join ( game, "art/new.png" ) && reload [ 1 ] == stock::path_join ( game, "art/hero.png" ), "changed and new pictures are reloaded once each, code and removed files are not" );
-	report.expect ( os::file_exists ( content::sidecars_path ( stock::path_join ( game, "art/new.png" ) ) ) && made.assets.records.count ( ) == 2, "a new file starts a scan that gives it an asset file" );
+	report.expect ( os::file_exists ( content::sidecars_path ( stock::path_join ( game, "art/new.png" ) ) ) && made.intake.base.records.count ( ) == 2, "a new file starts a scan that gives it an asset file" );
 	report.expect ( made.content_read_at < 0, "and the Content view reads its folder again" );
 
 	os::file_remove ( content::sidecars_path ( stock::path_join ( game, "art/hero.png" ) ) );
@@ -493,11 +510,13 @@ void tests::assets_changes_rescan_and_reload ( check& report ) {
 	edited.path = stock::text ( "art/hero.png" );
 	changes.push ( edited );
 	workshop::shell_files_changed ( made, game, changes, reload );
+	assets_settle ( made );
 	report.expect ( reload.count ( ) == 1 && !os::file_exists ( content::sidecars_path ( stock::path_join ( game, "art/hero.png" ) ) ), "a file changed in place is only reloaded, with no scan" );
 
 	changes [ 0 ].change = os::watch_change::OVERFLOW;
 	changes [ 0 ].path = stock::text ( );
 	workshop::shell_files_changed ( made, game, changes, reload );
+	assets_settle ( made );
 	report.expect ( reload.empty ( ) && os::file_exists ( content::sidecars_path ( stock::path_join ( game, "art/hero.png" ) ) ), "when the watcher lost track, everything is scanned" );
 	os::folder_remove_tree ( root );
 

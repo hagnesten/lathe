@@ -111,6 +111,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.scene_asked = &made.scene_asked;
 	at.import_asked = &made.import_asked;
 	at.script_asked = &made.script_asked;
+	at.intake = &made.intake;
 	at.project_asked = &made.project_asked;
 	at.project_wanted = &made.hub_choice;
 	at.start_wanted = &made.start_wanted;
@@ -181,6 +182,8 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 		shell_assets ( made );
 
 	}
+
+	shell_intake ( made );
 
 	if ( made.doc && !( made.doc->name == made.scene_seen ) ) {
 
@@ -358,7 +361,7 @@ bool workshop::shell_leave_project ( shell& made ) {
 	made.previewing.folded.clear ( );
 	made.shipped = ship_report ( );
 	made.ship_folder = stock::text ( );
-	made.assets = content::asset_database ( );
+	content::intake_drop ( made.intake );
 	made.assets_seen = stock::text ( );
 	made.scene_seen = stock::text ( );
 	made.camera = scene_camera ( );
@@ -2023,30 +2026,27 @@ void workshop::shell_dropped ( shell& made, const stock::list < stock::text >& f
 
 	}
 
-	stock::text line = imports_line ( files, stock::text ( ) );
-	action_result done = actions_command ( *made.registry, *made.at, line.get ( ) );
-	stock::writer said;
+	stock::text folder;
+	stock::text why;
 
-	said.add ( "content_import" ).add ( done.fine ? ": " : ": refused, " ).add ( done.message );
-	shell_say ( made, done.message.get ( ) );
-	made.status_wrong = !done.fine;
-	made.log.back ( ) = stock::text ( said.get ( ), said.size ( ) );
+	if ( !imports_folder ( *made.at, "", folder, why ) ) {
 
-	int32_t end = done.value.find ( "\t" );
+		shell_say ( made, why.get ( ) );
+		made.status_wrong = true;
 
-	if ( done.fine && end > 0 )
-		made.content_picked = done.value.part ( 0, end );
+		return;
 
-	made.content_read_at = -1000000;
-	made.content_tree_at = -1000000;
+	}
+
+	content::intake_ask ( made.intake, browsing_root ( *made.at->game ), files, folder );
 	shell_show ( made, dock_view::CONTENT );
-	shell_assets ( made );
 
 }
 
 void workshop::shell_files_changed ( shell& made, const stock::text& root, const stock::list < os::watch_event >& changes, stock::list < stock::text >& reload ) {
 
 	bool rescan = false;
+	stock::group < stock::text > changed;
 
 	reload.clear ( );
 
@@ -2067,7 +2067,7 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 		if ( one.change != os::watch_change::CHANGED && ( side || kind != content::asset_kind::NONE || one.change == os::watch_change::RENAMED ) )
 			rescan = true;
 
-		if ( kind != content::asset_kind::NONE && one.change != os::watch_change::REMOVED && reload.find ( path ) < 0 )
+		if ( kind != content::asset_kind::NONE && one.change != os::watch_change::REMOVED && changed.add ( path ) )
 			reload.push ( path );
 
 		if ( animation::shelf_refresh ( path.get ( ) ) )
@@ -2089,30 +2089,76 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 
 void workshop::shell_assets ( shell& made ) {
 
-	content::asset_scan report;
-	stock::text why;
+	if ( made.at && made.at->game )
+		content::intake_ask ( made.intake, browsing_root ( *made.at->game ), stock::list < stock::text > ( ), stock::text ( ) );
 
-	if ( !made.at || !made.at->game )
+}
+
+void workshop::shell_intake ( shell& made ) {
+
+	if ( content::intake_take ( made.intake ) )
+		shell_brought ( made );
+
+	content::intake_next ( made.intake );
+
+	if ( !made.intake.busy || made.intake.order.files.empty ( ) )
 		return;
 
-	if ( !content::database_scan ( made.assets, browsing_root ( *made.at->game ), report, why ) ) {
+	stock::writer said;
+	int32_t total = made.intake.progress.total.load ( );
 
-		made.log.push ( why );
+	if ( total > 0 )
+		said.add ( "Importing " ).number ( made.intake.progress.done.load ( ) ).add ( " of " ).number ( total );
+	else
+		said.add ( "Looking through the files to import" );
+
+	made.status = stock::text ( said.get ( ) );
+	made.status_wrong = false;
+
+}
+
+void workshop::shell_brought ( shell& made ) {
+
+	const content::intake& run = made.intake;
+
+	if ( !run.order.files.empty ( ) ) {
+
+		action_result done;
+		stock::writer said;
+
+		done.fine = imports_report ( run.brought, run.order.folder, done );
+		said.add ( "content_import" ).add ( done.fine ? ": " : ": refused, " ).add ( done.message );
+		shell_say ( made, done.message.get ( ) );
+		made.status_wrong = !done.fine;
+		made.log.back ( ) = stock::text ( said.get ( ), said.size ( ) );
+
+		int32_t end = done.value.find ( "\t" );
+
+		if ( done.fine && end > 0 )
+			made.content_picked = done.value.part ( 0, end );
+
+		made.content_read_at = -1000000;
+		made.content_tree_at = -1000000;
+
+	}
+
+	if ( !run.fine ) {
+
+		made.log.push ( run.why );
 
 		return;
 
 	}
 
-	for ( const stock::text& one : report.problems )
+	for ( const stock::text& one : run.scan.problems )
 		made.log.push ( one );
 
-	if ( report.made + report.adopted + report.renewed + report.dropped == 0 )
+	if ( run.scan.made + run.scan.adopted + run.scan.renewed + run.scan.dropped == 0 )
 		return;
 
-	made.log.push ( stock::text ( stock::writer ( ).add ( "content: " ).number ( report.found ).add ( " assets, " ).number ( report.made ).add ( " new, " ).number ( report.adopted ).add ( " moved, " ).number ( report.renewed ).add ( " given new ids, " ).number ( report.dropped ).add ( " left behind removed" ).get ( ) ) );
+	made.log.push ( stock::text ( stock::writer ( ).add ( "content: " ).number ( run.scan.found ).add ( " assets, " ).number ( run.scan.made ).add ( " new, " ).number ( run.scan.adopted ).add ( " moved, " ).number ( run.scan.renewed ).add ( " given new ids, " ).number ( run.scan.dropped ).add ( " left behind removed" ).get ( ) ) );
 
 }
-
 void workshop::shell_say ( shell& made, const char* words ) {
 
 	made.status = stock::text ( words ? words : "" );

@@ -142,12 +142,12 @@ bool content::sidecars_load ( const stock::text& source, sidecar& out, stock::te
 
 }
 
-bool content::sidecars_save ( const stock::text& source, const sidecar& from, stock::text& why ) {
+bool content::sidecars_save ( const stock::text& source, const sidecar& from, stock::text& why, bool flushed ) {
 
 	stock::text path = sidecars_path ( source );
 	stock::text written = sidecars_text ( from );
 
-	if ( os::file_replace ( path, written.get ( ), written.size ( ) ) != os::file_error::NONE ) {
+	if ( os::file_replace ( path, written.get ( ), written.size ( ), flushed ) != os::file_error::NONE ) {
 
 		why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( path ).get ( ) );
 

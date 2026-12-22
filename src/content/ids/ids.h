@@ -12,13 +12,15 @@ namespace content {
 		uint64_t high = 0;
 		uint64_t low = 0;
 
+		bool operator == ( const asset_id& other ) const = default;
+
 	};
 
 	bool ids_make ( asset_id& out );
 
 	bool ids_empty ( const asset_id& id );
 
-	bool ids_same ( const asset_id& a, const asset_id& b );
+	uint64_t hash_of ( const asset_id& id );
 
 	stock::text ids_text ( const asset_id& id );
 

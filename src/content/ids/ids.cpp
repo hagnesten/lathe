@@ -34,9 +34,9 @@ bool content::ids_empty ( const asset_id& id ) {
 
 }
 
-bool content::ids_same ( const asset_id& a, const asset_id& b ) {
+uint64_t content::hash_of ( const asset_id& id ) {
 
-	return a.high == b.high && a.low == b.low;
+	return stock::hash_fold ( id.high ^ HASH_FIRST, id.low ^ HASH_SECOND );
 
 }
 

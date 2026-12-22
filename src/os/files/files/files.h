@@ -116,7 +116,7 @@ namespace os {
 
 	file_error file_save ( const stock::text& path, const stock::list < uint8_t >& data );
 
-	file_error file_replace ( const stock::text& path, const void* data, int64_t size );
+	file_error file_replace ( const stock::text& path, const void* data, int64_t size, bool flushed = true );
 
 	file_error file_replace ( const stock::text& path, const stock::list < uint8_t >& data );
 

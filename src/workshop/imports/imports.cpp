@@ -76,36 +76,11 @@ void workshop::imports_split ( const char* given, stock::list < stock::text >& o
 
 }
 
-stock::text workshop::imports_line ( const stock::list < stock::text >& files, const stock::text& folder ) {
-
-	stock::writer joined;
-	stock::writer line;
-
-	for ( int32_t i = 0; i < files.count ( ); i++ ) {
-
-		if ( i > 0 )
-			joined.letter ( IMPORTS_SPLIT );
-
-		joined.add ( files [ i ] );
-
-	}
-
-	line.add ( "content_import files=" ).add ( actions_quoted ( stock::text ( joined.get ( ) ) ) );
-
-	if ( !folder.empty ( ) )
-		line.add ( " folder=" ).add ( actions_quoted ( folder ) );
-
-	return stock::text ( line.get ( ) );
-
-}
-
 bool workshop::imports_files ( action_context& at, const action_values& given, action_result& out ) {
 
 	stock::list < stock::text > files;
 	stock::list < content::import_result > done;
 	stock::text folder;
-	const char* named = given.get ( "folder" );
-	stock::text root = browsing_root ( *at.game );
 
 	imports_split ( given.get ( "files" ), files );
 
@@ -117,13 +92,30 @@ bool workshop::imports_files ( action_context& at, const action_values& given, a
 
 	}
 
-	if ( ( !named || !named [ 0 ] ) && at.content && listing_inside ( root, *at.content ) )
-		named = at.content->get ( );
-
-	if ( !browsing_folder ( at, named, folder, out.message ) )
+	if ( !imports_folder ( at, given.get ( "folder" ), folder, out.message ) )
 		return false;
 
-	int32_t fine = content::importing_files ( files, folder, done );
+	if ( at.intake )
+		at.intake->worker.join ( );
+
+	content::importing_files ( files, folder, done );
+
+	return imports_report ( done, folder, out );
+
+}
+
+bool workshop::imports_folder ( const action_context& at, const char* named, stock::text& folder, stock::text& why ) {
+
+	if ( ( !named || !named [ 0 ] ) && at.content && listing_inside ( browsing_root ( *at.game ), *at.content ) )
+		named = at.content->get ( );
+
+	return browsing_folder ( at, named, folder, why );
+
+}
+
+bool workshop::imports_report ( const stock::list < content::import_result >& done, const stock::text& folder, action_result& out ) {
+
+	int32_t fine = 0;
 	int32_t tried = 0;
 	stock::text first_why;
 	stock::writer lines;
@@ -137,6 +129,7 @@ bool workshop::imports_files ( action_context& at, const action_values& given, a
 
 		if ( one.fine ) {
 
+			fine++;
 			lines.add ( one.to ).letter ( '\t' ).add ( content::kinds_name ( one.kind ) ).letter ( '\t' ).add ( content::ids_empty ( one.id ) ? "-" : content::ids_text ( one.id ).get ( ) ).letter ( '\n' );
 
 			continue;
@@ -177,6 +170,9 @@ bool workshop::imports_scan ( action_context& at, const action_values& given, ac
 	content::asset_database base;
 	content::asset_scan report;
 	stock::text root = browsing_root ( *at.game );
+
+	if ( at.intake )
+		at.intake->worker.join ( );
 
 	if ( !content::database_scan ( base, root, report, out.message ) )
 		return false;

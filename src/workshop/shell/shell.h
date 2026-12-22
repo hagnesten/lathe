@@ -37,7 +37,7 @@
 #include "workshop/picking/picking.h"
 #include "workshop/ramping/ramping.h"
 #include "workshop/labeling/labeling.h"
-#include "content/database/database.h"
+#include "content/intake/intake.h"
 #include "os/files/watching/watching.h"
 #include "os/window/monitor_hdr/monitor_hdr.h"
 
@@ -444,7 +444,7 @@ namespace workshop {
 		mixing_sheet mixing;
 		bool import_asked = false;
 		bool script_asked = false;
-		content::asset_database assets;
+		content::intake intake;
 		stock::text assets_seen;
 
 	};
@@ -546,6 +546,10 @@ namespace workshop {
 	void shell_dropped ( shell& made, const stock::list < stock::text >& files );
 
 	void shell_assets ( shell& made );
+
+	void shell_intake ( shell& made );
+
+	void shell_brought ( shell& made );
 
 	void shell_files_changed ( shell& made, const stock::text& root, const stock::list < os::watch_event >& changes, stock::list < stock::text >& reload );
 

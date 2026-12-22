@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "stock/strings/text/text.h"
 
 #define BUDGET_CLIENTS 64
 #define BUDGET_ENTITIES 1000
@@ -8,8 +9,15 @@
 #define BUDGET_STEER_TICKS 64
 #define BUDGET_WARM_SECONDS 6
 #define BUDGET_MEASURED_SECONDS 10
+#define BUDGET_PICTURES 1000
+#define BUDGET_PICTURE_SIDE 256
+#define BUDGET_MODELS 100
 
 namespace tests {
+
+	void budget_import_files ( const stock::text& folder );
+
+	void import_keeps_its_budget_with_1000_pictures_and_100_models ( check& report );
 
 	double budget_share ( const stock::list < int64_t >& times, double share );
 

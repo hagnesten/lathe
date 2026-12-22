@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "workshop/actions/actions.h"
+#include "content/importing/importing.h"
 
 #define IMPORTS_SPLIT '|'
 
@@ -19,6 +20,8 @@ namespace workshop {
 
 	void imports_split ( const char* given, stock::list < stock::text >& out );
 
-	stock::text imports_line ( const stock::list < stock::text >& files, const stock::text& folder );
+	bool imports_folder ( const action_context& at, const char* named, stock::text& folder, stock::text& why );
+
+	bool imports_report ( const stock::list < content::import_result >& done, const stock::text& folder, action_result& out );
 
 }

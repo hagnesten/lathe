@@ -1,0 +1,49 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/threading/atomic/atomic.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "os/threading/threads/threads.h"
+#include "content/database/database.h"
+#include "content/importing/importing.h"
+
+namespace content {
+
+	struct intake_order {
+
+		stock::text root;
+		stock::list < stock::text > files;
+		stock::text folder;
+
+	};
+
+	struct intake {
+
+		os::thread worker;
+		stock::atomic < int32_t > finished;
+		import_progress progress;
+		stock::list < intake_order > waiting;
+		intake_order order;
+		asset_database base;
+		asset_scan scan;
+		stock::list < import_result > brought;
+		stock::text why;
+		bool busy = false;
+		bool fine = false;
+
+		~intake ( );
+
+	};
+
+	void intake_ask ( intake& run, const stock::text& root, const stock::list < stock::text >& files, const stock::text& folder );
+
+	bool intake_next ( intake& run );
+
+	bool intake_take ( intake& run );
+
+	void intake_drop ( intake& run );
+
+	void intake_work ( void* given );
+
+}
