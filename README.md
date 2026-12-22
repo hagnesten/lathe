@@ -13,7 +13,7 @@ Early. Windows has the whole engine and editor. Linux builds, passes the same se
 **Runtime**
 - A world of entities stored in 16 KB chunks, queried by systems that the scheduler spreads over a work-stealing job pool. Any system, the engine's included, can run once every few ticks or be turned off per project.
 - A fixed tick at the project's rate (60 a second by default, anything from 1 to 1000) that gives the same bits on Windows and Linux, in Debug and Release, so snapshots, replays and rewind are exact; frames draw between the last two ticks, so motion stays smooth at any rate.
-- Scenes with stable ids, several open at once, and patterns with overrides, nesting and variants.
+- Scenes with stable ids, several open at once.
 - Input actions with bindings, chords, holds, taps, dead zones, contexts and rebinding; keyboard, mouse and gamepads. Presses carry the fraction of the tick they happened at.
 - A sound mixer on WASAPI and on the PulseAudio protocol.
 
@@ -21,7 +21,7 @@ Early. Windows has the whole engine and editor. Linux builds, passes the same se
 - A UDP transport with a challenged handshake, reliable, sequenced and unreliable channels, fragments and congestion control, and a seeded network simulator.
 - Server-authoritative replication of marked components as deltas against what each client acknowledged, with relevance, priority and network events.
 - Client prediction with replay, interpolation of others, and lag compensation that rewinds to the tick and fraction the shooter saw.
-- `lathe serve` for dedicated servers, listen servers, and a server with clients played inside the editor, with network stats on the profiler.
+- `lathe serve` for dedicated servers, and a server with clients played inside the editor, with network stats on the profiler.
 
 **Drawing**
 - Vulkan, with a reference renderer on the processor that draws the same pictures for tests.
@@ -31,9 +31,9 @@ Early. Windows has the whole engine and editor. Linux builds, passes the same se
 - Flats: sprites and tile maps standing in a 3D scene as lit paper, with thickness, relief from a height map and shadows both ways.
 
 **Simulation**
-- One deterministic solver for 2D and 3D rigid bodies, colliders, joints, collision events, sleeping and queries.
+- One deterministic solver for 2D and 3D rigid bodies, colliders, collision events, sleeping and queries.
 - Flatten: a 3D scene played as 2D along the camera, its collision made from the scene's outline and made again when the view turns; 3D bodies held to a plane, and 2D bodies that leave their plane for 3D and come back.
-- Navigation meshes baked in tiles, paths over them with areas and links, agents that walk them, grid paths and flow fields.
+- Navigation meshes baked in tiles, paths over them with areas and links, and agents that walk them.
 - 2D bones with skinned sprites, rigs made from layered Photoshop art, two-bone and CCD reaching, and clips played by an animator.
 - 3D characters posed on the tick by animators with state machines, blend spaces, masked and additive layers and root motion; two-bone, aim and look goals, feet placed on the ground, hit capsules that follow the pose, and ragdolls.
 

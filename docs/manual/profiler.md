@@ -56,7 +56,7 @@ Every pass is timed on the graphics card under its name: each `pass_begin` to `p
 
 ## Memory, loading and network
 
-Every memory tag is read at the end of each frame, its bytes and its blocks, the profiler's own lanes under `profiler`. The timeline shows the picked frame's tags as a strip, the largest first, and the frame chart draws the total of each frame as a line. The loading lane shows the `load` markers of every thread. Lathe has no network layer yet, so the network lane says there is no traffic to count.
+Every memory tag is read at the end of each frame, its bytes and its blocks, the profiler's own lanes under `profiler`. The timeline shows the picked frame's tags as a strip, the largest first, and the frame chart draws the total of each frame as a line. The loading lane shows the `load` markers of every thread. The network lane shows the traffic of a server or client that is running, and says so when there is none.
 
 ## Captures
 
