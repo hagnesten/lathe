@@ -19,6 +19,12 @@ namespace tests {
 
 	void effects_delay_repeats_at_its_time ( check& report );
 
+	void effects_chorus_swings_its_delay ( check& report );
+
+	void effects_distortion_bends_by_its_curve ( check& report );
+
+	void effects_pitch_runs_on_a_bus ( check& report );
+
 	void effects_units_glide_and_give_fixed_samples ( check& report );
 
 	void effects_tests ( suite& into );

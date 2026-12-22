@@ -7,6 +7,9 @@
 #include "sound/effects/compressor/compressor.h"
 #include "sound/effects/reverb/reverb.h"
 #include "sound/effects/delay/delay.h"
+#include "sound/effects/chorus/chorus.h"
+#include "sound/effects/distortion/distortion.h"
+#include "sound/effects/shifter/shifter.h"
 
 #define UNIT_ENABLED CATALOG_VALUES_MOST
 #define UNIT_CHUNK 64
@@ -31,6 +34,9 @@ namespace sound {
 		compressor squeeze;
 		reverb room;
 		delay echo;
+		chorus crowd;
+		distortion grit;
+		shifter pitch;
 		stock::atomic < uint32_t > reduction_shown;
 
 		effect_unit ( ) = default;

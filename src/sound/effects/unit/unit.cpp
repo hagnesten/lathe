@@ -19,6 +19,12 @@ bool sound::unit_make ( effect_unit& unit, effect_kind kind, int32_t channels, i
 	if ( kind == effect_kind::DELAY && !unit.echo.make ( channels, sample_rate ) )
 		return false;
 
+	if ( kind == effect_kind::CHORUS && !unit.crowd.make ( channels, sample_rate ) )
+		return false;
+
+	if ( kind == effect_kind::PITCH && !unit.pitch.make ( channels, sample_rate ) )
+		return false;
+
 	return true;
 
 }
@@ -110,6 +116,24 @@ void sound::unit_apply ( effect_unit& unit ) {
 
 			break;
 
+		case effect_kind::CHORUS:
+
+			unit.crowd.shape ( v [ 0 ], static_cast < double > ( v [ 1 ] ) * 0.001, static_cast < double > ( v [ 2 ] ) * 0.001, v [ 3 ], v [ 4 ] );
+
+			break;
+
+		case effect_kind::DISTORTION:
+
+			unit.grit.shape ( v [ 0 ], v [ 1 ], v [ 2 ], v [ 3 ], unit.sample_rate );
+
+			break;
+
+		case effect_kind::PITCH:
+
+			unit.pitch.shape ( v [ 0 ] );
+
+			break;
+
 		default:
 
 			unit.filter.design ( unit_shape ( unit.kind ), v [ 0 ], v [ 1 ], v [ 2 ], unit.sample_rate );
@@ -159,6 +183,24 @@ void sound::unit_work ( effect_unit& unit, float* const* planes, const float* co
 		case effect_kind::DELAY:
 
 			unit.echo.process ( planes, frames );
+
+			break;
+
+		case effect_kind::CHORUS:
+
+			unit.crowd.process ( planes, frames );
+
+			break;
+
+		case effect_kind::DISTORTION:
+
+			unit.grit.process ( planes, unit.channels, frames );
+
+			break;
+
+		case effect_kind::PITCH:
+
+			unit.pitch.process ( planes, frames );
 
 			break;
 
@@ -221,6 +263,9 @@ void sound::unit_rest ( effect_unit& unit ) {
 	unit.squeeze.reset ( );
 	unit.room.reset ( );
 	unit.echo.reset ( );
+	unit.crowd.reset ( );
+	unit.grit.reset ( );
+	unit.pitch.reset ( );
 	unit.reduction_shown.store ( stock::float_bits ( 0.0f ) );
 
 }

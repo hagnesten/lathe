@@ -12,7 +12,10 @@ constinit const sound::effect_about sound::catalog_effects [ CATALOG_KINDS ] = {
 	{ "high_shelf", false, 3, { { "frequency", "Hz", 10.0f, 22000.0f, 4000.0f }, { "q", "", 0.1f, 20.0f, 0.7071f }, { "gain", "dB", -24.0f, 24.0f, 0.0f } } },
 	{ "compressor", true, 6, { { "threshold", "dB", -60.0f, 0.0f, -18.0f }, { "ratio", "", 1.0f, 30.0f, 4.0f }, { "attack", "ms", 0.1f, 500.0f, 10.0f }, { "release", "ms", 5.0f, 5000.0f, 150.0f }, { "knee", "dB", 0.0f, 24.0f, 6.0f }, { "makeup", "dB", 0.0f, 24.0f, 0.0f } } },
 	{ "reverb", false, 4, { { "size", "", 0.0f, 1.0f, 0.5f }, { "damping", "", 0.0f, 1.0f, 0.5f }, { "mix", "", 0.0f, 1.0f, 1.0f }, { "predelay", "ms", 0.0f, 250.0f, 0.0f } } },
-	{ "delay", false, 3, { { "time", "ms", 1.0f, 2000.0f, 250.0f }, { "feedback", "", 0.0f, 0.95f, 0.35f }, { "mix", "", 0.0f, 1.0f, 0.3f } } }
+	{ "delay", false, 3, { { "time", "ms", 1.0f, 2000.0f, 250.0f }, { "feedback", "", 0.0f, 0.95f, 0.35f }, { "mix", "", 0.0f, 1.0f, 0.3f } } },
+	{ "chorus", false, 5, { { "rate", "Hz", 0.05f, 10.0f, 0.8f }, { "depth", "ms", 0.0f, 20.0f, 3.0f }, { "delay", "ms", 1.0f, 50.0f, 12.0f }, { "feedback", "", 0.0f, 0.9f, 0.0f }, { "mix", "", 0.0f, 1.0f, 0.5f } } },
+	{ "distortion", false, 4, { { "drive", "dB", 0.0f, 48.0f, 12.0f }, { "tone", "Hz", 200.0f, 20000.0f, 8000.0f }, { "level", "dB", -24.0f, 24.0f, -6.0f }, { "mix", "", 0.0f, 1.0f, 1.0f } } },
+	{ "pitch", false, 1, { { "semitones", "", -24.0f, 24.0f, 0.0f } } }
 
 };
 

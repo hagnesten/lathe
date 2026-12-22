@@ -1,4 +1,5 @@
 #include "tests/effects_tests/effects_tests.h"
+#include "tests/spectrum_tests/spectrum_tests.h"
 #include "tests/sound_tools/sound_tools.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
@@ -343,6 +344,112 @@ void tests::effects_delay_repeats_at_its_time ( check& report ) {
 
 }
 
+void tests::effects_chorus_swings_its_delay ( check& report ) {
+
+	sound::chorus crowd;
+	sound_take signal ( 2, 24000 );
+	double turn = stock::tau * 1000.0 / EFFECTS_TESTS_RATE;
+	double worst = 0.0;
+
+	if ( !report.expect ( crowd.make ( 2, EFFECTS_TESTS_RATE ), "a chorus is made" ) )
+		return;
+
+	crowd.shape ( 2.0, 0.002, 0.01, 0.0, 1.0 );
+
+	for ( int32_t i = 0; i < 24000; i++ )
+		signal.planes [ 0 ] [ i ] = signal.planes [ 1 ] [ i ] = static_cast < float > ( 0.5 * stock::sin ( turn * i ) );
+
+	for ( int32_t at = 0; at < 24000; at += 480 ) {
+
+		float* part [ 2 ] = { signal.planes [ 0 ] + at, signal.planes [ 1 ] + at };
+
+		crowd.process ( part, 480 );
+
+	}
+
+	for ( int32_t i = 1000; i < 24000; i++ ) {
+
+		double swing = stock::tau * 2.0 * i / EFFECTS_TESTS_RATE;
+		double left = 0.5 * stock::sin ( turn * ( i - 483.0 - 96.0 * stock::sin ( swing ) ) );
+		double right = 0.5 * stock::sin ( turn * ( i - 483.0 - 96.0 * stock::cos ( swing ) ) );
+
+		worst = stock::max ( worst, stock::max ( stock::abs ( left - static_cast < double > ( signal.planes [ 0 ] [ i ] ) ), stock::abs ( right - static_cast < double > ( signal.planes [ 1 ] [ i ] ) ) ) );
+
+	}
+
+	report.close ( worst, 0.0, 5e-4, "a tone comes back 10 ms late, 2 ms either way twice a second, the right side a quarter turn ahead" );
+
+}
+
+void tests::effects_distortion_bends_by_its_curve ( check& report ) {
+
+	sound::distortion grit;
+	sound_take level ( 1, 4800 );
+	float* plane = level.planes [ 0 ];
+
+	for ( int32_t i = 0; i < 4800; i++ )
+		plane [ i ] = 0.5f;
+
+	grit.shape ( 12.0, 20000.0, 0.0, 1.0, EFFECTS_TESTS_RATE );
+	grit.process ( level.planes, 1, 4800 );
+	report.close ( plane [ 4799 ], 0.893569, 1e-5, "0.5 driven by 12 dB is 1.99054, and bends to 0.89357" );
+
+	sound_take tone ( 1, 9600 );
+	sound_take plain ( 1, 9600 );
+	double drive = 31.622776601683793;
+	stock::writer said;
+
+	for ( int32_t i = 0; i < 9600; i++ ) {
+
+		double in = 0.5 * stock::sin ( stock::tau * 5000.0 * i / EFFECTS_TESTS_RATE );
+
+		tone.planes [ 0 ] [ i ] = static_cast < float > ( in );
+		plain.planes [ 0 ] [ i ] = static_cast < float > ( in * drive / stock::sqrt ( 1.0 + in * in * drive * drive ) );
+
+	}
+
+	grit.reset ( );
+	grit.shape ( 30.0, 20000.0, 0.0, 1.0, EFFECTS_TESTS_RATE );
+	grit.process ( tone.planes, 1, 9600 );
+
+	double low = effects_decibels ( spectrum_tone_level ( tone.planes [ 0 ] + 4800, 4800, 3000.0 ) / spectrum_tone_level ( plain.planes [ 0 ] + 4800, 4800, 3000.0 ) );
+	double high = effects_decibels ( spectrum_tone_level ( tone.planes [ 0 ] + 4800, 4800, 13000.0 ) / spectrum_tone_level ( plain.planes [ 0 ] + 4800, 4800, 13000.0 ) );
+
+	said.add ( "the false tones a bent 5000 Hz folds down to are " ).fixed ( -low, 1 ).add ( " dB quieter at 3000 Hz and " ).fixed ( -high, 1 ).add ( " dB at 13000 Hz than the bare curve gives" );
+	report.expect ( low < -18.0 && high < -6.0, said.get ( ) );
+
+}
+
+void tests::effects_pitch_runs_on_a_bus ( check& report ) {
+
+	sound::effect_unit unit;
+	sound_take tone ( 2, 24000 );
+
+	if ( !report.expect ( sound::unit_make ( unit, sound::effect_kind::PITCH, 2, EFFECTS_TESTS_RATE ), "a pitch effect is made" ) )
+		return;
+
+	sound::unit_set ( unit, 0, 12.0f, 0 );
+
+	for ( int32_t i = 0; i < 24000; i++ )
+		tone.planes [ 0 ] [ i ] = tone.planes [ 1 ] [ i ] = static_cast < float > ( 0.5 * stock::sin ( stock::tau * 500.0 * i / EFFECTS_TESTS_RATE ) );
+
+	for ( int32_t at = 0; at < 24000; at += 480 ) {
+
+		float* part [ 2 ] = { tone.planes [ 0 ] + at, tone.planes [ 1 ] + at };
+
+		sound::unit_run ( unit, part, nullptr, 480 );
+
+	}
+
+	double up = effects_decibels ( spectrum_tone_level ( tone.planes [ 1 ] + 14400, 9600, 1000.0 ) / 0.5 );
+	double left = effects_decibels ( spectrum_tone_level ( tone.planes [ 1 ] + 14400, 9600, 500.0 ) / 0.5 );
+	stock::writer said;
+
+	said.add ( "12 semitones turn 500 Hz into 1000 Hz at " ).fixed ( up, 2 ).add ( " dB, with " ).fixed ( left, 1 ).add ( " dB left where it was" );
+	report.expect ( stock::abs ( up ) < 0.6 && left < -50.0, said.get ( ) );
+
+}
+
 void tests::effects_units_glide_and_give_fixed_samples ( check& report ) {
 
 	sound::effect_unit unit;
@@ -420,6 +527,9 @@ void tests::effects_tests ( suite& into ) {
 	into.add ( "effects_compressor_follows_its_curve_and_times", effects_compressor_follows_its_curve_and_times );
 	into.add ( "effects_reverb_decays_at_its_size", effects_reverb_decays_at_its_size );
 	into.add ( "effects_delay_repeats_at_its_time", effects_delay_repeats_at_its_time );
+	into.add ( "effects_chorus_swings_its_delay", effects_chorus_swings_its_delay );
+	into.add ( "effects_distortion_bends_by_its_curve", effects_distortion_bends_by_its_curve );
+	into.add ( "effects_pitch_runs_on_a_bus", effects_pitch_runs_on_a_bus );
 	into.add ( "effects_units_glide_and_give_fixed_samples", effects_units_glide_and_give_fixed_samples );
 
 }
