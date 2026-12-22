@@ -1,4 +1,5 @@
 #include "net/web/exchange/exchange.h"
+#include "stock/codecs/inflate/inflate.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
@@ -74,13 +75,17 @@ const char* net::exchange_fields ( const char* lines, stock::list < web_field >&
 void net::exchange_write ( const place& to, const exchange_wish& wish, const stock::text& socket_key, stock::list < uint8_t >& out ) {
 
 	stock::writer head;
+	bool part = false;
+
+	for ( const web_field& one : wish.fields )
+		part = part || stock::equal_folded ( one.name.get ( ), "Range" );
 
 	head.add ( wish.method ).add ( " " ).add ( to.path ).add ( " HTTP/1.1\r\nHost: " ).add ( place_called ( to ) ).add ( "\r\n" );
 
 	if ( to.socket )
 		head.add ( "Connection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: " ).add ( socket_key ).add ( "\r\n" );
 	else
-		head.add ( "Connection: close\r\nAccept-Encoding: identity\r\n" );
+		head.add ( "Connection: close\r\nAccept-Encoding: " ).add ( part ? "identity" : "gzip" ).add ( "\r\n" );
 
 	if ( !wish.body.empty ( ) || wish.method == "POST" || wish.method == "PUT" || wish.method == "PATCH" )
 		head.add ( "Content-Length: " ).number ( wish.body.count ( ) ).add ( "\r\n" );
@@ -101,6 +106,33 @@ const stock::text* net::exchange_field ( const exchange& of, const char* name ) 
 			return &one.value;
 
 	return nullptr;
+
+}
+
+void net::exchange_done ( exchange& of ) {
+
+	const stock::text* packed = exchange_field ( of, "Content-Encoding" );
+	stock::list < uint8_t > whole;
+
+	of.step = exchange_step::DONE;
+
+	if ( !packed || of.body.empty ( ) || stock::equal_folded ( packed->get ( ), "identity" ) )
+		return;
+
+	if ( !stock::equal_folded ( packed->get ( ), "gzip" ) && !stock::equal_folded ( packed->get ( ), "x-gzip" ) ) {
+
+		exchange_fail ( of, "the answer is packed in a way that was not asked for" );
+
+		return;
+
+	}
+
+	stock::inflate_error error = stock::inflate_gzip ( of.body.data ( ), of.body.count ( ), whole, of.most );
+
+	if ( error == stock::inflate_error::NONE )
+		of.body = stock::move ( whole );
+	else
+		exchange_fail ( of, error == stock::inflate_error::TOO_LARGE ? "the answer is larger than was allowed" : "the packed answer is damaged" );
 
 }
 
@@ -160,8 +192,13 @@ int32_t net::exchange_feed ( exchange& of, const uint8_t* bytes, int32_t size ) 
 			of.left -= step;
 			at += step;
 
-			if ( of.step != exchange_step::OPEN && of.left == 0 )
-				of.step = of.step == exchange_step::COUNTED ? exchange_step::DONE : exchange_step::CHUNK_END;
+			if ( of.step == exchange_step::OPEN || of.left > 0 )
+				continue;
+
+			if ( of.step == exchange_step::COUNTED )
+				exchange_done ( of );
+			else
+				of.step = exchange_step::CHUNK_END;
 
 			continue;
 
@@ -209,9 +246,10 @@ bool net::exchange_line ( exchange& of ) {
 
 	if ( of.step == exchange_step::TRAILER ) {
 
-		of.step = line.empty ( ) ? exchange_step::DONE : of.step;
+		if ( line.empty ( ) )
+			exchange_done ( of );
 
-		return true;
+		return of.step != exchange_step::FAILED;
 
 	}
 
@@ -323,7 +361,7 @@ bool net::exchange_begin_body ( exchange& of ) {
 void net::exchange_end ( exchange& of, bool goodbye ) {
 
 	if ( of.step == exchange_step::OPEN && goodbye )
-		of.step = exchange_step::DONE;
+		exchange_done ( of );
 	else if ( of.step != exchange_step::DONE && of.step != exchange_step::FAILED )
 		exchange_fail ( of, "the connection ended before the whole answer had come" );
 

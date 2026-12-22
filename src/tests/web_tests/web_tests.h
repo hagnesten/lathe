@@ -51,6 +51,8 @@ namespace tests {
 
 	void web_answers_come_whole_however_they_are_cut ( check& report );
 
+	void packed_web_answers_are_unpacked ( check& report );
+
 	void damaged_web_answers_are_refused ( check& report );
 
 	void socket_frames_match_rfc_6455 ( check& report );

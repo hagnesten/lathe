@@ -63,6 +63,8 @@ namespace net {
 
 	const stock::text* exchange_field ( const exchange& of, const char* name );
 
+	void exchange_done ( exchange& of );
+
 	bool exchange_fail ( exchange& of, const char* why );
 
 	int32_t exchange_feed ( exchange& of, const uint8_t* bytes, int32_t size );

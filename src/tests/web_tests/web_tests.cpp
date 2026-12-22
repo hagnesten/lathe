@@ -275,6 +275,83 @@ void tests::web_answers_come_whole_however_they_are_cut ( check& report ) {
 
 }
 
+void tests::packed_web_answers_are_unpacked ( check& report ) {
+
+	const char* packed = "1f8b0800000000000400cbcf4b55282ec9cf4bd5512829cf87308b7514f247b230005b22bcff14010000";
+	const char* heads [ 3 ] = { "HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: 42\r\n\r\n", "HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nTransfer-Encoding: chunked\r\n\r\n2a\r\n", "HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\n\r\n" };
+	const char* tails [ 3 ] = { "", "\r\n0\r\n\r\n", "" };
+	stock::random_state random = stock::random_seeded ( 7 );
+	stock::list < uint8_t > body;
+	int32_t wrong = 0;
+
+	stock::hex_read ( packed, stock::length ( packed ), body );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		stock::list < uint8_t > bytes;
+		net::exchange got;
+		net::exchange small;
+
+		bytes.add ( reinterpret_cast < const uint8_t* > ( heads [ i ] ), stock::length ( heads [ i ] ) );
+		bytes.add ( body.data ( ), body.count ( ) );
+		bytes.add ( reinterpret_cast < const uint8_t* > ( tails [ i ] ), stock::length ( tails [ i ] ) );
+		got.most = 276;
+		small.most = 275;
+
+		for ( uint8_t one : bytes )
+			net::exchange_feed ( got, &one, 1 );
+
+		net::exchange_end ( got, true );
+		net::exchange_feed ( small, bytes.data ( ), bytes.count ( ) );
+		net::exchange_end ( small, true );
+
+		bool same = got.step == net::exchange_step::DONE && got.body.count ( ) == 276;
+
+		for ( int32_t at = 0; same && at < 276; at++ )
+			same = got.body [ at ] == static_cast < uint8_t > ( "one stone, two stones, " [ at % 23 ] );
+
+		wrong += same ? 0 : 1;
+		wrong += small.step == net::exchange_step::FAILED && small.problem == "the answer is larger than was allowed" ? 0 : 1;
+
+	}
+
+	report.same ( wrong, 0, "an answer another program packed comes out whole, with a length, in pieces or open, and never larger than was allowed" );
+
+	for ( int32_t i = 0; i < 5000; i++ ) {
+
+		stock::list < uint8_t > bytes = body;
+		net::exchange got;
+
+		bytes [ static_cast < int32_t > ( stock::random_below ( random, static_cast < uint32_t > ( bytes.count ( ) ) ) ) ] ^= static_cast < uint8_t > ( 1 + stock::random_below ( random, 255 ) );
+		got.most = 1000;
+		net::exchange_feed ( got, reinterpret_cast < const uint8_t* > ( heads [ 2 ] ), stock::length ( heads [ 2 ] ) );
+		net::exchange_feed ( got, bytes.data ( ), bytes.count ( ) - static_cast < int32_t > ( stock::random_below ( random, 3 ) ) );
+		net::exchange_end ( got, true );
+		wrong += got.step == net::exchange_step::FAILED || ( got.step == net::exchange_step::DONE && got.body.count ( ) == 276 ) ? 0 : 1;
+
+	}
+
+	report.same ( wrong, 0, "damage in it ends in the whole answer or a reason" );
+
+	net::exchange other;
+	const char* strange = "HTTP/1.1 200 OK\r\nContent-Encoding: br\r\nContent-Length: 1\r\n\r\nx";
+
+	other.most = 10;
+	net::exchange_feed ( other, reinterpret_cast < const uint8_t* > ( strange ), stock::length ( strange ) );
+	report.expect ( other.step == net::exchange_step::FAILED, "one packed in a way that was not asked for is refused" );
+
+	net::place to;
+	net::exchange_wish wish;
+	stock::list < uint8_t > plain;
+	stock::list < uint8_t > ranged;
+
+	net::exchange_write ( to, wish, stock::text ( ), plain );
+	wish.fields.push ( { stock::text ( "range" ), stock::text ( "bytes=0-9" ) } );
+	net::exchange_write ( to, wish, stock::text ( ), ranged );
+	report.expect ( stock::text ( reinterpret_cast < const char* > ( plain.data ( ) ), plain.count ( ) ).find ( "Accept-Encoding: gzip\r\n" ) > 0 && stock::text ( reinterpret_cast < const char* > ( ranged.data ( ) ), ranged.count ( ) ).find ( "Accept-Encoding: identity\r\n" ) > 0, "a part of a file is asked for as it is, since half a packed file cannot be read" );
+
+}
+
 void tests::damaged_web_answers_are_refused ( check& report ) {
 
 	const char* bad [ 9 ] = { "SSH-2.0-x\r\n", "HTTP/1.1 20 OK\r\n", "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nContent-Length: 6\r\n\r\n", "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nTransfer-Encoding: chunked\r\n\r\n", "HTTP/1.1 200 OK\r\nContent-Length: -5\r\n\r\n", "HTTP/1.1 200 OK\r\nContent-Length: 1001\r\n\r\n", "HTTP/1.1 200 OK\r\nTransfer-Encoding: gzip\r\n\r\n", "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nxyz\r\n", "HTTP/1.1 200 OK\r\nbad name: 1\r\n\r\n" };
@@ -601,6 +678,7 @@ void tests::web_tests ( suite& into ) {
 
 	into.add ( "web_addresses_are_read_and_followed", web_addresses_are_read_and_followed );
 	into.add ( "web_answers_come_whole_however_they_are_cut", web_answers_come_whole_however_they_are_cut );
+	into.add ( "packed_web_answers_are_unpacked", packed_web_answers_are_unpacked );
 	into.add ( "damaged_web_answers_are_refused", damaged_web_answers_are_refused );
 	into.add ( "socket_frames_match_rfc_6455", socket_frames_match_rfc_6455 );
 	into.add ( "damaged_socket_frames_end_the_connection", damaged_socket_frames_end_the_connection );

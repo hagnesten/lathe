@@ -647,7 +647,7 @@ void game::news ( lathe::web net, news_page& page ) {
 
 A socket stays open for messages both ways. When its state is `OPEN`, `say ( number, words )` and `send ( number, bytes, size )` send, and `hear ( number, message )` takes the next that has come and returns false when there is none. `end` closes it.
 
-Sixteen run at a time and the others wait their turn. A request follows up to five redirects, never from `https` to `http`, and leaves out `Authorization` and `Cookie` when it is sent to another server.
+Sixteen run at a time and the others wait their turn. Servers may pack their answers with gzip; the game gets them unpacked, and `most` limits that size too. A request with a `Range` header asks for the bytes as they are. A request follows up to five redirects, never from `https` to `http`, and leaves out `Authorization` and `Cookie` when it is sent to another server.
 
 `https` and `wss` speak TLS 1.3 only, with AES-128-GCM or ChaCha20-Poly1305 over X25519; a server that offers nothing newer than TLS 1.2 is refused. The certificate must be signed, by way of those the server sends, by one the computer trusts: Windows is asked for it, and Linux keeps them in files such as `/etc/ssl/certs/ca-certificates.crt`. Lathe then checks the signatures, dates, names and limits itself. It does not ask whether a certificate was revoked. For a server of one's own, `trusted` takes its certificate and no other.
 
