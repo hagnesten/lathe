@@ -389,10 +389,10 @@ world::field_record world::field_make ( const char* name, field_kind kind, int32
 int32_t world::field_names_asset ( const char* name ) {
 
 	stock::text named ( name ? name : "" );
-	const char* words [ 5 ] = { "picture", "model", "sound", "font", "map" };
-	const int32_t kinds [ 5 ] = { TYPES_ASSET_PICTURE, TYPES_ASSET_MODEL, TYPES_ASSET_SOUND, TYPES_ASSET_FONT, TYPES_ASSET_MAP };
+	const char* words [ 6 ] = { "picture", "model", "sound", "font", "map", "color_table" };
+	const int32_t kinds [ 6 ] = { TYPES_ASSET_PICTURE, TYPES_ASSET_MODEL, TYPES_ASSET_SOUND, TYPES_ASSET_FONT, TYPES_ASSET_MAP, TYPES_ASSET_TABLE };
 
-	for ( int32_t i = 0; i < 5; i++ ) {
+	for ( int32_t i = 0; i < 6; i++ ) {
 
 		stock::text tail ( stock::writer ( ).letter ( '_' ).add ( words [ i ] ).get ( ) );
 

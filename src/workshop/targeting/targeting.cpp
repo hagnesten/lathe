@@ -3,9 +3,9 @@
 
 const char* workshop::targeting_asset_name ( int32_t asset ) {
 
-	const char* names [ 6 ] = { "file", "picture", "model", "sound", "font", "map" };
+	const char* names [ 7 ] = { "file", "picture", "model", "sound", "font", "map", "color table" };
 
-	return asset >= 0 && asset < 6 ? names [ asset ] : names [ 0 ];
+	return asset >= 0 && asset < 7 ? names [ asset ] : names [ 0 ];
 
 }
 

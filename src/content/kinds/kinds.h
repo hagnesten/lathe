@@ -3,8 +3,8 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 
-#define KINDS_COUNT 6
-#define KINDS_ENDINGS 36
+#define KINDS_COUNT 7
+#define KINDS_ENDINGS 37
 
 namespace content {
 
@@ -15,7 +15,8 @@ namespace content {
 		MODEL,
 		SOUND,
 		FONT,
-		MAP
+		MAP,
+		TABLE
 
 	};
 

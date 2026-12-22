@@ -254,6 +254,25 @@ An eye or a camera opens up in the dark and closes in bright light. Add an `expo
 
 `shadows` and `highlights` work without `automatic` too. They look at the light around each pixel rather than the pixel itself, so a window and the dark room around it both show their detail without going flat, and they follow edges, so no glow appears around the window. Each moves an area by at most four stops.
 
+### Color grading
+
+Add a `grading_3d` to the camera's entity to shape the colors of its picture. A new one changes nothing until a field moves:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `temperature` | 6500 | the color, in kelvin, of the light that should look white: 2856 for lamplight, 5500 for sun, more for shade. Below 6500 the picture gets bluer, above it warmer |
+| `tint` | 0 | takes green out above 0 and adds it below, -1 to 1 |
+| `red`, `green`, `blue` | itself | how much of the lit red, green and blue goes into each channel, so `red` of 0 1 0 shows green as red |
+| `lift` | 0 0 0 | raises the dark end of each channel; white stays where it is |
+| `gamma` | 1 1 1 | bends the middle of each channel, brighter above 1; black and white stay |
+| `gain` | 1 1 1 | multiplies what is shown of each channel |
+| `dark`, `bright` | middle gray | a tone laid over the dark and over the bright parts; gray changes nothing, and alpha is how strong it is |
+| `balance` | 0 | what counts as bright: above 0 more of the picture, below 0 less, -1 to 1 |
+| `table` | empty | a color table in the game's folder, an Adobe `.cube` file of 2 to 65 colors a side or a curve of up to 65,536 points, as grading programs save them |
+| `table_share` | 1 | how much of the table's look is used |
+
+White balance and the mixer work on the light, before the `tone` curve of `post_3d`; everything else works on the picture as it is shown. The table comes last, after `saturation` and `contrast`, so it sees the colors a grading program would, and only `vignette` follows it. A table that cannot be read changes nothing.
+
 Point and spot lights add to the sun. Each fades smoothly with distance, as 1 / (1 + 8 d²) for d the share of its range, times a window that reaches exactly zero at the range, so a light never pops at its edge; a spot light also fades from `inner` to `cone`. Up to 64 lights shine at once: the ones whose ranges come nearest the camera, the stable id breaking ties. The lights go to the pixel shader in a storage buffer of 64 bytes each, beside the camera's push constants. The Entity menu's 3D object makes a point light (warm, 8 m, over the middle) and a spot light (white, 12 m, a 50 degree cone aimed down at the middle), and the scene view marks them, showing a point light's range as three rings and a spot light's cone when it is selected.
 
 ### Models from files

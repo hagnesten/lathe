@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "stock/strings/names/names.h"
 #include "gpu/resources/resources.h"
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
@@ -13,7 +14,7 @@
 #define POST_TONE_NEUTRAL 1
 #define POST_TONE_FILMIC 2
 #define POST_SETS_MOST 64
-#define POST_PICTURES 4
+#define POST_PICTURES 6
 #define POST_GLOW_MOST 64.0f
 #define POST_NEUTRAL_START 0.76f
 #define POST_NEUTRAL_FADE 0.15f
@@ -38,6 +39,23 @@ namespace graphics {
 
 	};
 
+	struct grading_settings {
+
+		bool on = false;
+		float temperature = 6500.0f;
+		float tint = 0.0f;
+		float mix [ 3 ] [ 3 ] = { { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f } };
+		float lift [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		float gamma [ 3 ] = { 1.0f, 1.0f, 1.0f };
+		float gain [ 3 ] = { 1.0f, 1.0f, 1.0f };
+		float dark [ 4 ] = { 0.5f, 0.5f, 0.5f, 1.0f };
+		float bright [ 4 ] = { 0.5f, 0.5f, 0.5f, 1.0f };
+		float balance = 0.0f;
+		float table_share = 1.0f;
+		stock::name table;
+
+	};
+
 	struct post_settings {
 
 		float exposure = 0.0f;
@@ -49,6 +67,7 @@ namespace graphics {
 		float contrast = 1.0f;
 		float smoothing = 0.0f;
 		exposure_settings eye;
+		grading_settings grading;
 
 	};
 
@@ -74,6 +93,8 @@ namespace graphics {
 		gpu::texture glow;
 		gpu::texture eye;
 		gpu::texture around;
+		gpu::texture grading;
+		gpu::texture table;
 
 	};
 

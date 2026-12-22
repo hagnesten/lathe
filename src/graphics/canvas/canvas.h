@@ -13,6 +13,7 @@
 #include "graphics/meshes/meshes.h"
 #include "graphics/post/post.h"
 #include "graphics/exposure/exposure.h"
+#include "graphics/grading/grading.h"
 #include "graphics/lighting/lighting.h"
 #include "graphics/fans/fans.h"
 
@@ -56,6 +57,7 @@ namespace graphics {
 		gpu::texture depth;
 		post_chain chain;
 		exposure_around around;
+		grading_rows grading;
 		int32_t width = 0;
 		int32_t height = 0;
 		int64_t used = 0;
@@ -145,6 +147,7 @@ namespace graphics {
 		stock::list < light_layer > layers;
 		stock::list < scene_target > targets;
 		stock::list < exposure_eye > eyes;
+		stock::list < grading_table > tables;
 		stock::list < scene_request > scenes;
 		int32_t scene_count = 0;
 		int64_t frame = 0;
@@ -166,6 +169,8 @@ namespace graphics {
 	bool canvas_scene_finish ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target );
 
 	exposure_eye* canvas_eye ( canvas& paint, uint64_t camera );
+
+	const grading_table* canvas_table ( canvas& paint, gpu::commands list, stock::name path );
 
 	bool canvas_start ( canvas& paint, gpu::device on, gpu::format target );
 

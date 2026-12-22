@@ -262,6 +262,7 @@ SOURCES = \
 	src/graphics/exposure/exposure.cpp \
 	src/graphics/fans/fans.cpp \
 	src/graphics/glyphs/glyphs.cpp \
+	src/graphics/grading/grading.cpp \
 	src/graphics/graph/graph.cpp \
 	src/graphics/instances/instances.cpp \
 	src/graphics/lighting/lighting.cpp \
@@ -331,6 +332,7 @@ SOURCES = \
 	src/image/blocks/surface/surface.cpp \
 	src/image/bmp/bmp.cpp \
 	src/image/convert/convert.cpp \
+	src/image/cube/cube.cpp \
 	src/image/dds/dds.cpp \
 	src/image/decoding/decoding.cpp \
 	src/image/exr/piz/piz.cpp \
@@ -805,6 +807,7 @@ SOURCES = \
 	src/tests/gpu_resources_tests/gpu_resources_tests.cpp \
 	src/tests/gpu_tests/gpu_tests.cpp \
 	src/tests/gradient_tests/gradient_tests.cpp \
+	src/tests/grading_tests/grading_tests.cpp \
 	src/tests/graph_tests/graph_tests.cpp \
 	src/tests/guessing_tests/guessing_tests.cpp \
 	src/tests/gui_tests/gui_tests.cpp \
@@ -1403,6 +1406,7 @@ HEADERS = \
 	src/graphics/exposure/exposure.h \
 	src/graphics/fans/fans.h \
 	src/graphics/glyphs/glyphs.h \
+	src/graphics/grading/grading.h \
 	src/graphics/graph/graph.h \
 	src/graphics/instances/instances.h \
 	src/graphics/lighting/lighting.h \
@@ -1472,6 +1476,7 @@ HEADERS = \
 	src/image/blocks/surface/surface.h \
 	src/image/bmp/bmp.h \
 	src/image/convert/convert.h \
+	src/image/cube/cube.h \
 	src/image/curves/curves.h \
 	src/image/dds/dds.h \
 	src/image/decoding/decoding.h \
@@ -1967,6 +1972,7 @@ HEADERS = \
 	src/tests/gpu_resources_tests/gpu_resources_tests.h \
 	src/tests/gpu_tests/gpu_tests.h \
 	src/tests/gradient_tests/gradient_tests.h \
+	src/tests/grading_tests/grading_tests.h \
 	src/tests/graph_tests/graph_tests.h \
 	src/tests/guessing_tests/guessing_tests.h \
 	src/tests/gui_tests/gui_tests.h \

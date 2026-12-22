@@ -12,6 +12,7 @@
 #define TYPES_ASSET_SOUND 3
 #define TYPES_ASSET_FONT 4
 #define TYPES_ASSET_MAP 5
+#define TYPES_ASSET_TABLE 6
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
 #define TYPES_LIGHT_SUN 0u
@@ -209,6 +210,7 @@ namespace world {
 		int32_t animation_3d = TYPES_NONE;
 		int32_t post_3d = TYPES_NONE;
 		int32_t exposure_3d = TYPES_NONE;
+		int32_t grading_3d = TYPES_NONE;
 		int32_t sky_3d = TYPES_NONE;
 		int32_t sprite_3d = TYPES_NONE;
 		int32_t sound_3d = TYPES_NONE;

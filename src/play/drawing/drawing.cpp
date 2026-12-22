@@ -610,6 +610,7 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 			lathe::camera_3d lens;
 			lathe::post_3d post;
 			lathe::exposure_3d exposure;
+			lathe::grading_3d grading;
 
 			world::cells_read ( in, one, in.types.camera_3d, lens );
 			out.place = placed.position;
@@ -626,6 +627,9 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 
 			if ( world::cells_read ( in, one, in.types.exposure_3d, exposure ) )
 				drawing_exposure_read ( exposure, out.post.eye );
+
+			if ( world::cells_read ( in, one, in.types.grading_3d, grading ) )
+				drawing_grading_read ( in, grading, out.post.grading );
 
 			out.flat = 0.0f;
 			flatten_lens ( in, one, out.flat );
@@ -665,6 +669,25 @@ void play::drawing_exposure_read ( const lathe::exposure_3d& from, graphics::exp
 	out.darken = stock::max ( from.darken, 0.0f );
 	out.shadows = stock::clamp ( from.shadows, 0.0f, 1.0f );
 	out.highlights = stock::clamp ( from.highlights, 0.0f, 1.0f );
+
+}
+
+void play::drawing_grading_read ( const world::world& in, const lathe::grading_3d& from, graphics::grading_settings& out ) {
+
+	out.temperature = from.temperature;
+	out.tint = from.tint;
+	stock::bytes_copy ( out.mix [ 0 ], &from.red, 12 );
+	stock::bytes_copy ( out.mix [ 1 ], &from.green, 12 );
+	stock::bytes_copy ( out.mix [ 2 ], &from.blue, 12 );
+	stock::bytes_copy ( out.lift, &from.lift, 12 );
+	stock::bytes_copy ( out.gamma, &from.gamma, 12 );
+	stock::bytes_copy ( out.gain, &from.gain, 12 );
+	stock::bytes_copy ( out.dark, &from.dark, 16 );
+	stock::bytes_copy ( out.bright, &from.bright, 16 );
+	out.balance = from.balance;
+	out.table_share = from.table_share;
+	out.table = stock::name ( world::cells_text ( in, from.table ) );
+	out.on = true;
 
 }
 

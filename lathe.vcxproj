@@ -256,6 +256,7 @@
     <ClCompile Include="src\graphics\exposure\exposure.cpp" />
     <ClCompile Include="src\graphics\fans\fans.cpp" />
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
+    <ClCompile Include="src\graphics\grading\grading.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
     <ClCompile Include="src\graphics\instances\instances.cpp" />
     <ClCompile Include="src\graphics\lighting\lighting.cpp" />
@@ -325,6 +326,7 @@
     <ClCompile Include="src\image\blocks\surface\surface.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
+    <ClCompile Include="src\image\cube\cube.cpp" />
     <ClCompile Include="src\image\dds\dds.cpp" />
     <ClCompile Include="src\image\decoding\decoding.cpp" />
     <ClCompile Include="src\image\exr\piz\piz.cpp" />
@@ -773,6 +775,7 @@
     <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp" />
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp" />
     <ClCompile Include="src\tests\gradient_tests\gradient_tests.cpp" />
+    <ClCompile Include="src\tests\grading_tests\grading_tests.cpp" />
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp" />
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
@@ -1371,6 +1374,7 @@
     <ClInclude Include="src\graphics\exposure\exposure.h" />
     <ClInclude Include="src\graphics\fans\fans.h" />
     <ClInclude Include="src\graphics\glyphs\glyphs.h" />
+    <ClInclude Include="src\graphics\grading\grading.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
     <ClInclude Include="src\graphics\instances\instances.h" />
     <ClInclude Include="src\graphics\lighting\lighting.h" />
@@ -1440,6 +1444,7 @@
     <ClInclude Include="src\image\blocks\surface\surface.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
     <ClInclude Include="src\image\convert\convert.h" />
+    <ClInclude Include="src\image\cube\cube.h" />
     <ClInclude Include="src\image\curves\curves.h" />
     <ClInclude Include="src\image\dds\dds.h" />
     <ClInclude Include="src\image\decoding\decoding.h" />
@@ -1921,6 +1926,7 @@
     <ClInclude Include="src\tests\gpu_resources_tests\gpu_resources_tests.h" />
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h" />
     <ClInclude Include="src\tests\gradient_tests\gradient_tests.h" />
+    <ClInclude Include="src\tests\grading_tests\grading_tests.h" />
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\guessing_tests\guessing_tests.h" />
     <ClInclude Include="src\tests\gui_tests\gui_tests.h" />

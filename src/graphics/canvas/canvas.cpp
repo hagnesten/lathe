@@ -57,6 +57,9 @@ void graphics::canvas_stop ( canvas& paint ) {
 
 	canvas_targets_settle ( paint, true );
 
+	for ( const grading_table& one : paint.tables )
+		gpu::texture_destroy ( paint.on, one.strip );
+
 	if ( paint.meshes.pipeline.value )
 		meshes_end ( paint.meshes );
 
@@ -920,6 +923,18 @@ bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const sc
 
 	}
 
+	if ( view.post.grading.on ) {
+
+		const grading_table* table = canvas_table ( paint, list, view.post.grading.table );
+
+		if ( !grading_rows_send ( paint.post, list, view.post.grading, table, target.grading ) )
+			return false;
+
+		from.grading = target.grading.rows;
+		from.table = table ? table->strip : gpu::texture ( );
+
+	}
+
 	return post_finish ( paint.post, list, from, target.color, target.width, target.height, view.post );
 
 }
@@ -948,6 +963,25 @@ graphics::exposure_eye* graphics::canvas_eye ( canvas& paint, uint64_t camera ) 
 	paint.eyes.push ( made );
 
 	return &paint.eyes.back ( );
+
+}
+
+const graphics::grading_table* graphics::canvas_table ( canvas& paint, gpu::commands list, stock::name path ) {
+
+	if ( path.empty ( ) )
+		return nullptr;
+
+	for ( const grading_table& one : paint.tables )
+		if ( one.path == path )
+			return &one;
+
+	grading_table made;
+
+	made.path = path;
+	grading_table_load ( paint.post, list, meshes_path ( paint.meshes, stock::text ( path.get ( ) ) ), made );
+	paint.tables.push ( stock::move ( made ) );
+
+	return &paint.tables.back ( );
 
 }
 
@@ -1249,6 +1283,7 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 		gpu::texture_destroy ( paint.on, one.depth );
 		post_chain_drop ( paint.post, one.chain );
 		exposure_around_drop ( paint.post, one.around );
+		grading_rows_drop ( paint.post, one.grading );
 		paint.targets.remove ( i );
 
 	}

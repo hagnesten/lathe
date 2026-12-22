@@ -109,6 +109,25 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::grading_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::grading_3d, temperature, .least = 1700.0, .most = 25000.0, .tip = "The color of the light that should look white, in kelvin: lower turns the picture bluer, higher warmer" ),
+		ROWS_FIELD ( lathe::grading_3d, tint, .least = -1.0, .most = 1.0, .tip = "Takes green out above 0 and adds it below" ),
+		ROWS_FIELD ( lathe::grading_3d, red, .tip = "How much of the lit red, green and blue goes into red" ),
+		ROWS_FIELD ( lathe::grading_3d, green, .tip = "How much of the lit red, green and blue goes into green" ),
+		ROWS_FIELD ( lathe::grading_3d, blue, .tip = "How much of the lit red, green and blue goes into blue" ),
+		ROWS_FIELD ( lathe::grading_3d, lift, .tip = "Raises the dark end of red, green and blue" ),
+		ROWS_FIELD ( lathe::grading_3d, gamma, .tip = "Bends the middle of red, green and blue, brighter above 1" ),
+		ROWS_FIELD ( lathe::grading_3d, gain, .tip = "Multiplies the red, green and blue that are shown" ),
+		ROWS_FIELD ( lathe::grading_3d, dark, .color = true, .tip = "A tone over the dark parts; middle gray changes nothing, alpha is its strength" ),
+		ROWS_FIELD ( lathe::grading_3d, bright, .color = true, .tip = "A tone over the bright parts; middle gray changes nothing, alpha is its strength" ),
+		ROWS_FIELD ( lathe::grading_3d, balance, .least = -1.0, .most = 1.0, .tip = "Above 0 more of the picture counts as bright, below 0 less" ),
+		ROWS_FIELD ( lathe::grading_3d, table_share, .least = 0.0, .most = 1.0, .tip = "How much of the table's look is used" ),
+		ROWS_FIELD ( lathe::grading_3d, table, .asset = TYPES_ASSET_TABLE, .tip = "A color table, an Adobe .cube file" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::sky_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::sky_3d, top, .color = true, .tip = "The color straight up" ),

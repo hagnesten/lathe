@@ -55,7 +55,7 @@ constinit const char* const graphics::exposure_shader_source =
 	"\t\tfloat far = ( float ( i ) + 0.5 ) / 48.0;\n"
 	"\t\tfloat turn = float ( i ) * 2.3999632 + post_knobs.a.z;\n"
 	"\t\tfloat near = sample ( post_source, post_filter, from.uv + float2 ( cos ( turn ), sin ( turn ) ) * post_knobs.a.xy * ( sqrt ( far ) * 14.0 ) ).r;\n"
-	"\t\tfloat share = exp ( far * -2.0 - ( near - own ) * ( near - own ) * 0.4 );\n"
+	"\t\tfloat share = exp ( far * -2.0 - ( near - own ) * ( near - own ) );\n"
 	"\t\tsum += near * share;\n"
 	"\t\ttotal += share;\n"
 	"\t}\n"

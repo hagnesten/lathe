@@ -80,7 +80,7 @@ bool tests::dressing_rows_are_even ( check& report, dressing_bench& bench, const
 
 	}
 
-	bool even = report.same ( counted, rows, "the light has the rows its kind uses" );
+	bool even = report.same ( counted, rows, "the component has the rows its first field asks for" );
 
 	for ( int32_t m = 0; m < DRESSING_MEASURES; m++ ) {
 
@@ -90,6 +90,7 @@ bool tests::dressing_rows_are_even ( check& report, dressing_bench& bench, const
 		even = report.expect ( seen [ m ] && worst [ m ] <= 0.5f, said.get ( ) ) && even;
 
 	}
+
 	stock::list < gui::audit_note > notes;
 
 	gui::audit_run ( bench.made.ui, notes );
@@ -137,8 +138,37 @@ void tests::dressing_lights_show_only_their_fields ( check& report ) {
 
 }
 
+void tests::dressing_camera_effects_line_up ( check& report ) {
+
+	dressing_bench bench;
+	const char* fields [ 3 ] = { "exposure_3d.automatic", "exposure_3d.automatic", "grading_3d.temperature" };
+	const char* values [ 3 ] = { "true", "false", "5000" };
+	const char* labels [ 3 ] = { "Highlights", "Highlights", "Temperature" };
+	const int32_t rows [ 3 ] = { 9, 3, 13 };
+
+	dressing_open ( bench );
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		if ( !report.expect ( workshop::journal_set ( bench.scene.doc, bench.entity, fields [ k ], values [ k ] ), "the camera gets the effect" ) )
+			return;
+
+		for ( int32_t w = 0; w < 2; w++ ) {
+
+			dressing_frame ( bench, w == 0 ? 1920.0f : 1100.0f, w == 0 ? 1080.0f : 700.0f );
+
+			if ( !dressing_rows_are_even ( report, bench, labels [ k ], rows [ k ] ) )
+				return;
+
+		}
+
+	}
+
+}
+
 void tests::dressing_tests ( suite& into ) {
 
 	into.add ( "dressing_lights_show_only_their_fields", dressing_lights_show_only_their_fields );
+	into.add ( "dressing_camera_effects_line_up", dressing_camera_effects_line_up );
 
 }

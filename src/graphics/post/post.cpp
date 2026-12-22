@@ -26,6 +26,8 @@ constinit const char* const graphics::post_shader_head =
 	"[material] texture2d post_glow;\n"
 	"[material] texture2d post_eye;\n"
 	"[material] texture2d post_around;\n"
+	"[material] texture2d post_grading;\n"
+	"[material] texture2d post_table;\n"
 	"[material] sampler post_filter;\n"
 	"\n"
 	"vertex post_to_pixel post_vertex ( uint corner : vertex_index ) {\n"
@@ -82,6 +84,38 @@ constinit const char* const graphics::post_shader_source =
 	"float post_luma ( float3 c ) {\n"
 	"\tfloat l = dot ( max ( c, float3 ( 0.0 ) ), float3 ( 0.2126, 0.7152, 0.0722 ) );\n"
 	"\treturn sqrt ( l / ( 1.0 + l ) );\n"
+	"}\n"
+	"\n"
+	"float4 post_grading_row ( int row ) {\n"
+	"\treturn load ( post_grading, int2 ( row, 0 ), 0 );\n"
+	"}\n"
+	"\n"
+	"float3 post_soft ( float3 c, float4 tone, float share ) {\n"
+	"\tfloat3 soft = c * c * ( float3 ( 1.0 ) - tone.rgb * 2.0 ) + c * tone.rgb * 2.0;\n"
+	"\treturn lerp ( c, soft, tone.a * share );\n"
+	"}\n"
+	"\n"
+	"float3 post_wheels ( float3 shown ) {\n"
+	"\tfloat3 lift = post_grading_row ( 3 ).rgb;\n"
+	"\tfloat3 c = shown * post_grading_row ( 5 ).rgb;\n"
+	"\tc = clamp ( c + lift * ( float3 ( 1.0 ) - c ), float3 ( 0.0 ), float3 ( 1.0 ) );\n"
+	"\tc = pow ( c, post_grading_row ( 4 ).rgb );\n"
+	"\tfloat share = clamp ( dot ( c, float3 ( 0.2126, 0.7152, 0.0722 ) ) + post_grading_row ( 8 ).x * 0.5, 0.0, 1.0 );\n"
+	"\treturn post_soft ( post_soft ( c, post_grading_row ( 6 ), 1.0 - share ), post_grading_row ( 7 ), share );\n"
+	"}\n"
+	"\n"
+	"float3 post_tabled ( float3 c ) {\n"
+	"\tfloat4 how = post_grading_row ( 8 );\n"
+	"\tif ( how.y <= 0.0 )\n"
+	"\t\treturn c;\n"
+	"\tfloat3 least = float3 ( post_grading_row ( 0 ).w, post_grading_row ( 1 ).w, post_grading_row ( 2 ).w );\n"
+	"\tfloat3 scale = float3 ( post_grading_row ( 3 ).w, post_grading_row ( 4 ).w, post_grading_row ( 5 ).w );\n"
+	"\tfloat3 at = clamp ( ( c - least ) * scale, float3 ( 0.0 ), float3 ( 1.0 ) ) * ( how.z - 1.0 );\n"
+	"\tfloat slice = min ( floor ( at.b ), how.z - 2.0 );\n"
+	"\tfloat2 uv = float2 ( ( slice * how.z + at.r + 0.5 ) / ( how.z * how.z ), ( at.g + 0.5 ) / how.z );\n"
+	"\tfloat3 near = sample_level ( post_table, post_filter, uv, 0.0 ).rgb;\n"
+	"\tfloat3 far = sample_level ( post_table, post_filter, uv + float2 ( 1.0 / how.z, 0.0 ), 0.0 ).rgb;\n"
+	"\treturn lerp ( c, lerp ( near, far, at.b - slice ), how.y );\n"
 	"}\n"
 	"\n"
 	"pixel float4 post_finish ( post_to_pixel from ) {\n"
@@ -168,7 +202,7 @@ constinit const char* const graphics::post_shader_source =
 	"\t\tfor ( int i = 0; i < 4; i++ ) {\n"
 	"\t\t\tint2 step_to = int2 ( i % 2, i / 2 );\n"
 	"\t\t\tfloat near = load ( post_around, clamp ( int2 ( first ) + step_to, int2 ( 0 ), wide - int2 ( 1 ) ), 0 ).r;\n"
-	"\t\t\tfloat share = ( step_to.x == 1 ? part.x : 1.0 - part.x ) * ( step_to.y == 1 ? part.y : 1.0 - part.y ) * exp ( ( near - own ) * ( own - near ) * 0.4 );\n"
+	"\t\t\tfloat share = ( step_to.x == 1 ? part.x : 1.0 - part.x ) * ( step_to.y == 1 ? part.y : 1.0 - part.y ) * exp ( ( near - own ) * ( own - near ) );\n"
 	"\t\t\taround += near * share;\n"
 	"\t\t\ttotal += share;\n"
 	"\t\t}\n"
@@ -178,6 +212,8 @@ constinit const char* const graphics::post_shader_source =
 	"\tfloat3 c = raw * gain;\n"
 	"\tif ( post_knobs.a.y > 0 )\n"
 	"\t\tc += sample ( post_glow, post_filter, from.uv ).rgb * post_knobs.a.y;\n"
+	"\tif ( post_knobs.b.w > 0.5 )\n"
+	"\t\tc = max ( float3 ( dot ( post_grading_row ( 0 ).rgb, c ), dot ( post_grading_row ( 1 ).rgb, c ), dot ( post_grading_row ( 2 ).rgb, c ) ), float3 ( 0.0 ) );\n"
 	"\tif ( post_knobs.a.z > 1.5 ) {\n"
 	"\t\tc = max ( c, float3 ( 0.0 ) );\n"
 	"\t\tc = ( c * ( c * 2.51 + 0.03 ) ) / ( c * ( c * 2.43 + 0.59 ) + 0.14 );\n"
@@ -195,10 +231,16 @@ constinit const char* const graphics::post_shader_source =
 	"\t\t}\n"
 	"\t}\n"
 	"\tc = post_shown ( c );\n"
+	"\tif ( post_knobs.b.w > 0.5 )\n"
+	"\t\tc = post_wheels ( c );\n"
 	"\tif ( post_knobs.b.z > 0.5 ) {\n"
 	"\t\tfloat luma = dot ( c, float3 ( 0.2126, 0.7152, 0.0722 ) );\n"
 	"\t\tc = lerp ( float3 ( luma ), c, post_knobs.b.x );\n"
 	"\t\tc = ( c - float3 ( 0.5 ) ) * post_knobs.b.y + float3 ( 0.5 );\n"
+	"\t}\n"
+	"\tif ( post_knobs.b.w > 0.5 )\n"
+	"\t\tc = post_tabled ( c );\n"
+	"\tif ( post_knobs.a.w > 0.0 ) {\n"
 	"\t\tfloat2 off = from.uv - float2 ( 0.5 );\n"
 	"\t\tc = c * ( 1.0 - post_knobs.a.w * smoothstep ( 0.1, 0.5, dot ( off, off ) ) );\n"
 	"\t}\n"
@@ -247,6 +289,8 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	drawer.bindings [ 1 ] = shaders_binding ( finish_code.reflect, "post_glow" );
 	drawer.bindings [ 2 ] = shaders_binding ( finish_code.reflect, "post_eye" );
 	drawer.bindings [ 3 ] = shaders_binding ( finish_code.reflect, "post_around" );
+	drawer.bindings [ 4 ] = shaders_binding ( finish_code.reflect, "post_grading" );
+	drawer.bindings [ 5 ] = shaders_binding ( finish_code.reflect, "post_table" );
 	drawer.filter_binding = shaders_binding ( finish_code.reflect, "post_filter" );
 	filter.larger = gpu::filter::LINEAR;
 	filter.smaller = gpu::filter::LINEAR;
@@ -479,7 +523,7 @@ bool graphics::post_bloom ( post_drawer& drawer, gpu::commands list, gpu::textur
 	knobs [ 5 ] = POST_GLOW_MOST;
 	knobs [ 6 ] = eye.value ? 1.0f : 0.0f;
 
-	const gpu::texture first [ POST_PICTURES ] = { light, { }, eye, { } };
+	const gpu::texture first [ POST_PICTURES ] = { light, { }, eye };
 	bool fine = post_pass ( drawer, list, drawer.down_pipeline, chain.levels [ 0 ], chain.widths [ 0 ], chain.heights [ 0 ], false, first, knobs, "bloom down" );
 
 	knobs [ 3 ] = 0.0f;
@@ -522,7 +566,8 @@ void graphics::post_finish_knobs ( const post_settings& settings, float* out ) {
 	out [ 3 ] = stock::clamp ( settings.vignette, 0.0f, 1.0f );
 	out [ 4 ] = stock::max ( settings.saturation, 0.0f );
 	out [ 5 ] = stock::max ( settings.contrast, 0.0f );
-	out [ 6 ] = settings.saturation != 1.0f || settings.contrast != 1.0f || settings.vignette != 0.0f ? 1.0f : 0.0f;
+	out [ 6 ] = settings.saturation != 1.0f || settings.contrast != 1.0f ? 1.0f : 0.0f;
+	out [ 7 ] = settings.grading.on ? 1.0f : 0.0f;
 	out [ 8 ] = POST_NEUTRAL_START;
 	out [ 9 ] = POST_NEUTRAL_FADE;
 	out [ 10 ] = stock::clamp ( settings.eye.shadows, 0.0f, 1.0f );
@@ -542,7 +587,7 @@ bool graphics::post_finish ( post_drawer& drawer, gpu::commands list, const post
 
 	knobs [ 15 ] = from.eye.value ? 1.0f : 0.0f;
 
-	const gpu::texture pictures [ POST_PICTURES ] = { from.light, from.glow, from.eye, from.around };
+	const gpu::texture pictures [ POST_PICTURES ] = { from.light, from.glow, from.eye, from.around, from.grading, from.table };
 
 	return post_pass ( drawer, list, drawer.finish_pipeline, picture, width, height, false, pictures, knobs, "post finish" );
 
@@ -605,6 +650,6 @@ void graphics::post_tone ( int32_t tone, const float* in, float* out ) {
 
 bool graphics::post_plain ( const post_settings& settings ) {
 
-	return settings.exposure == 0.0f && settings.tone == POST_TONE_NONE && !( settings.bloom > 0.0f ) && settings.vignette == 0.0f && settings.saturation == 1.0f && settings.contrast == 1.0f && !settings.eye.automatic && settings.eye.shadows == 0.0f && settings.eye.highlights == 0.0f;
+	return settings.exposure == 0.0f && settings.tone == POST_TONE_NONE && !( settings.bloom > 0.0f ) && settings.vignette == 0.0f && settings.saturation == 1.0f && settings.contrast == 1.0f && !settings.eye.automatic && settings.eye.shadows == 0.0f && settings.eye.highlights == 0.0f && !settings.grading.on;
 
 }

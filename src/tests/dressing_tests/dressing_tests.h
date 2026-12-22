@@ -31,6 +31,8 @@ namespace tests {
 
 	void dressing_lights_show_only_their_fields ( check& report );
 
+	void dressing_camera_effects_line_up ( check& report );
+
 	void dressing_tests ( suite& into );
 
 }

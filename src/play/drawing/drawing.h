@@ -142,6 +142,8 @@ namespace play {
 
 	void drawing_exposure_read ( const lathe::exposure_3d& from, graphics::exposure_settings& out );
 
+	void drawing_grading_read ( const world::world& in, const lathe::grading_3d& from, graphics::grading_settings& out );
+
 	void drawing_sky_read ( world::world& in, graphics::mesh_light& out );
 
 	void drawing_light ( world::world& in, const stock::vector3d& origin, graphics::mesh_light& out );

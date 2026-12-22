@@ -10,7 +10,8 @@ const content::kind_ending content::kinds_endings [ KINDS_ENDINGS ] = {
 	{ "gltf", asset_kind::MODEL }, { "glb", asset_kind::MODEL }, { "obj", asset_kind::MODEL }, { "fbx", asset_kind::MODEL },
 	{ "wav", asset_kind::SOUND }, { "ogg", asset_kind::SOUND }, { "oga", asset_kind::SOUND }, { "flac", asset_kind::SOUND }, { "mp3", asset_kind::SOUND }, { "aif", asset_kind::SOUND }, { "aiff", asset_kind::SOUND }, { "aifc", asset_kind::SOUND },
 	{ "ttf", asset_kind::FONT }, { "otf", asset_kind::FONT }, { "ttc", asset_kind::FONT },
-	{ "tmx", asset_kind::MAP }, { "tmj", asset_kind::MAP }, { "tsx", asset_kind::MAP }, { "tsj", asset_kind::MAP }, { "ldtk", asset_kind::MAP }, { "ldtkl", asset_kind::MAP }
+	{ "tmx", asset_kind::MAP }, { "tmj", asset_kind::MAP }, { "tsx", asset_kind::MAP }, { "tsj", asset_kind::MAP }, { "ldtk", asset_kind::MAP }, { "ldtkl", asset_kind::MAP },
+	{ "cube", asset_kind::TABLE }
 
 };
 
@@ -46,7 +47,7 @@ stock::text content::kinds_patterns ( ) {
 
 const char* content::kinds_name ( asset_kind kind ) {
 
-	const char* names [ KINDS_COUNT ] = { "none", "picture", "model", "sound", "font", "map" };
+	const char* names [ KINDS_COUNT ] = { "none", "picture", "model", "sound", "font", "map", "table" };
 	int32_t at = static_cast < int32_t > ( kind );
 
 	return at >= 0 && at < KINDS_COUNT ? names [ at ] : "none";

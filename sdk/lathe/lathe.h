@@ -393,6 +393,24 @@ namespace lathe {
 
 	};
 
+	struct grading_3d {
+
+		float temperature = 6500.0f;
+		float tint = 0.0f;
+		vector3 red = { 1.0f, 0.0f, 0.0f };
+		vector3 green = { 0.0f, 1.0f, 0.0f };
+		vector3 blue = { 0.0f, 0.0f, 1.0f };
+		vector3 lift;
+		vector3 gamma = { 1.0f, 1.0f, 1.0f };
+		vector3 gain = { 1.0f, 1.0f, 1.0f };
+		vector4 dark = { 0.5f, 0.5f, 0.5f, 1.0f };
+		vector4 bright = { 0.5f, 0.5f, 0.5f, 1.0f };
+		float balance = 0.0f;
+		float table_share = 1.0f;
+		text table;
+
+	};
+
 	struct sky_3d {
 
 		vector4 top = { 0.22f, 0.4f, 0.75f, 1.0f };
