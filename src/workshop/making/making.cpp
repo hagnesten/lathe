@@ -37,7 +37,7 @@ void workshop::making_register ( action_registry& registry ) {
 			.keywords = "model mesh gltf glb obj fbx import place add",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = making_model,
-			.arguments = { { .name = "path", .tip = "A .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .stl or .ply file in the game's folder, relative to it", .required = true }, parent }
+			.arguments = { { .name = "path", .tip = "A .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .stl, .ply, .usd, .usda, .usdc or .usdz file in the game's folder, relative to it", .required = true }, parent }
 		},
 		{
 			.name = "entity_create_sprite",
@@ -395,17 +395,6 @@ bool workshop::making_lamp ( action_context& at, const models::model& shape, con
 		made.real ( "light_3d.cone", lamp.cone ).real ( "light_3d.inner", lamp.inner );
 
 	return made.fine;
-
-}
-int32_t workshop::making_kind ( const char* name ) {
-
-	const char* kinds [ MAKING_KINDS ] = { "cube", "sphere", "plane", "cylinder", "cone", "camera", "light", "point_light", "spot_light", "area_light", "sky", "sprite" };
-
-	for ( int32_t i = 0; i < MAKING_KINDS; i++ )
-		if ( name && stock::equal ( name, kinds [ i ] ) )
-			return i;
-
-	return -1;
 
 }
 

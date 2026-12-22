@@ -39,10 +39,10 @@ bool models::fbx_write ( const model& from, stock::list < uint8_t >& out, stock:
 
 	out.clear ( );
 
-	if ( !fbx_write_check ( from, why ) )
+	if ( !shell_check ( from, why ) )
 		return false;
 
-	to.from = &from;
+	shell_plan_make ( from, to.plan );
 	fbx_records_start ( to.out );
 	fbx_write_plan ( to );
 	fbx_write_head ( to );
@@ -74,128 +74,29 @@ bool models::fbx_write ( const model& from, stock::list < uint8_t >& out, stock:
 
 }
 
-bool models::fbx_write_check ( const model& from, stock::text& why ) {
-
-	for ( const model_part& part : from.parts ) {
-
-		bool inside = part.first_index >= 0 && part.index_count >= 0 && part.index_count <= from.indices.count ( ) - part.first_index;
-
-		for ( int32_t i = 0; inside && i < part.index_count; i++ )
-			inside = from.indices [ part.first_index + i ] < static_cast < uint32_t > ( from.vertices.count ( ) );
-
-		if ( inside )
-			continue;
-
-		why = stock::text ( "the model names a point it does not have" );
-
-		return false;
-
-	}
-
-	return true;
-
-}
-
 void models::fbx_write_plan ( fbx_writing& to ) {
 
-	const model& from = *to.from;
-	stock::list < stock::transform > locals;
-
-	for ( const model_node& node : from.nodes ) {
-
-		locals.push ( node.rest );
+	for ( int32_t n = 0; n < to.plan.from->nodes.count ( ); n++ )
 		to.nodes.push ( to.next++ );
 
-	}
+	for ( int32_t m = 0; m < to.plan.looks.count ( ); m++ )
+		to.materials.push ( to.next++ );
 
-	model_worlds ( from.nodes, locals, to.worlds );
+	for ( const shell_group& group : to.plan.groups ) {
 
-	for ( const stock::matrix4& world : to.worlds ) {
+		fbx_group made;
+		bool taken = group.node < 0;
 
-		stock::matrix4 back;
+		for ( const fbx_group& other : to.groups )
+			taken = taken || other.node == group.node;
 
-		if ( !stock::invert ( world, back ) )
-			back = stock::matrix4 ( );
-
-		to.backs.push ( back );
-
-	}
-
-	for ( int32_t p = 0; p < from.parts.count ( ); p++ ) {
-
-		const model_part& part = from.parts [ p ];
-		int32_t node = part.node >= 0 && part.node < from.nodes.count ( ) ? part.node : -1;
-		int32_t skin = fbx_bent ( from, part.skin ) ? part.skin : -1;
-		int32_t found = -1;
-		int32_t look = -1;
-		bool taken = node < 0;
-
-		if ( part.index_count < 3 )
-			continue;
-
-		for ( int32_t g = 0; g < to.groups.count ( ); g++ ) {
-
-			taken = taken || to.groups [ g ].node == node;
-
-			if ( to.groups [ g ].node == node && to.groups [ g ].skin == skin )
-				found = g;
-
-		}
-
-		for ( int32_t m = 0; m < to.looks.count ( ) && look < 0; m++ )
-			if ( embedding_same_look ( from.parts [ to.looks [ m ] ], part ) )
-				look = m;
-
-		if ( look < 0 ) {
-
-			look = to.looks.count ( );
-			to.looks.push ( p );
-			to.materials.push ( to.next++ );
-
-		}
-
-		if ( found < 0 ) {
-
-			fbx_group made;
-
-			found = to.groups.count ( );
-			made.node = node;
-			made.skin = skin;
-			made.object = taken ? to.next++ : to.nodes [ node ];
-			to.groups.push ( stock::move ( made ) );
-
-		}
-
-		to.groups [ found ].parts.push ( p );
-
-		if ( to.groups [ found ].looks.find ( look ) < 0 )
-			to.groups [ found ].looks.push ( look );
+		static_cast < shell_group& > ( made ) = group;
+		made.object = taken ? to.next++ : to.nodes [ group.node ];
+		to.groups.push ( stock::move ( made ) );
 
 	}
 
-	to.videos.fill ( from.images.count ( ), -1 );
-
-	if ( !from.morphs.empty ( ) )
-		to.shapes.fill ( from.vertices.count ( ), 0 );
-
-	for ( const model_morph& morph : from.morphs )
-		for ( int32_t i = 0; i < morph.count && morph.first_vertex + i < to.shapes.count ( ); i++ ) {
-
-			float row [ 6 ] = { morph.positions [ i * 3 ], morph.positions [ i * 3 + 1 ], morph.positions [ i * 3 + 2 ], 0.0f, 0.0f, 0.0f };
-			uint64_t& shape = to.shapes [ morph.first_vertex + i ];
-
-			for ( int32_t k = 0; k < 3 && !morph.normals.empty ( ); k++ )
-				row [ 3 + k ] = morph.normals [ i * 3 + k ];
-
-			shape = stock::hash_bytes ( row, sizeof ( row ), stock::hash_fold ( shape + 1, static_cast < uint64_t > ( morph.target ) + 1 ) );
-
-		}
-
-}
-
-bool models::fbx_bent ( const model& from, int32_t skin ) {
-
-	return skin >= 0 && skin < from.skins.count ( ) && from.binds.count ( ) == from.vertices.count ( );
+	to.videos.fill ( to.plan.from->images.count ( ), -1 );
 
 }
 
@@ -236,7 +137,7 @@ void models::fbx_write_head ( fbx_writing& to ) {
 	fbx_property_whole ( out, "TimeMode", "enum", "", 3 );
 	fbx_property_time ( out, "TimeSpanStart", 0 );
 	fbx_property_time ( out, "TimeSpanStop", FBX_TICKS_PER_SECOND );
-	fbx_property_real ( out, "CustomFrameRate", "double", "Number", "", FBX_WRITE_FRAMES );
+	fbx_property_real ( out, "CustomFrameRate", "double", "Number", "", SHELL_FRAMES );
 	fbx_end ( out );
 	fbx_end ( out );
 	fbx_begin ( out, "Documents" );
@@ -346,7 +247,7 @@ void models::fbx_write_ties ( fbx_writing& to ) {
 
 void models::fbx_write_nodes ( fbx_writing& to ) {
 
-	const model& from = *to.from;
+	const model& from = *to.plan.from;
 	stock::list < uint8_t > joints;
 
 	joints.fill ( from.nodes.count ( ), 0 );
@@ -416,7 +317,7 @@ void models::fbx_write_node ( fbx_writing& to, int64_t id, const stock::text& na
 
 void models::fbx_write_fixtures ( fbx_writing& to ) {
 
-	const model& from = *to.from;
+	const model& from = *to.plan.from;
 	const stock::quaternion lamp_turn = stock::axis_angle ( { 1.0f, 0.0f, 0.0f }, stock::pi_float * 0.5f );
 	const stock::quaternion camera_turn = stock::axis_angle ( { 0.0f, 1.0f, 0.0f }, stock::pi_float * 0.5f );
 
@@ -513,12 +414,12 @@ void models::fbx_write_camera ( fbx_writing& to, const model_camera& camera, int
 
 void models::fbx_write_materials ( fbx_writing& to ) {
 
-	const model& from = *to.from;
+	const model& from = *to.plan.from;
 	fbx_records& out = to.out;
 
-	for ( int32_t m = 0; m < to.looks.count ( ); m++ ) {
+	for ( int32_t m = 0; m < to.plan.looks.count ( ); m++ ) {
 
-		const model_part& part = from.parts [ to.looks [ m ] ];
+		const model_part& part = from.parts [ to.plan.looks [ m ] ];
 		double rough = 1.0 - stock::clamp ( static_cast < double > ( part.rough ), 0.0, 1.0 );
 		double lit = stock::max ( stock::max ( part.color [ 0 ], part.color [ 1 ] ), part.color [ 2 ] );
 		double glow = stock::max ( stock::max ( part.glow [ 0 ], part.glow [ 1 ] ), part.glow [ 2 ] );
@@ -556,7 +457,7 @@ void models::fbx_write_materials ( fbx_writing& to ) {
 
 int64_t models::fbx_write_video ( fbx_writing& to, int32_t image ) {
 
-	const model& from = *to.from;
+	const model& from = *to.plan.from;
 	stock::list < uint8_t > bytes;
 	bool jpeg = false;
 
@@ -607,7 +508,7 @@ void models::fbx_write_texture ( fbx_writing& to, int64_t material, int32_t imag
 	if ( video == 0 )
 		return;
 
-	stock::text name = stock::path_stem ( to.from->images [ image ].name );
+	stock::text name = stock::path_stem ( to.plan.from->images [ image ].name );
 	int64_t texture = fbx_object_begin ( to, "Texture", 0, name, "Texture", "" );
 	stock::writer whole;
 
@@ -640,112 +541,23 @@ void models::fbx_write_groups ( fbx_writing& to ) {
 
 }
 
-void models::fbx_shell_make ( fbx_writing& to, const fbx_group& group, fbx_shell& shell ) {
-
-	const model& from = *to.from;
-	stock::matrix4 back = group.node < 0 ? stock::matrix4 ( ) : to.backs [ group.node ];
-	bool mirrored = stock::determinant ( back ) < 0.0f;
-	stock::lookup seen;
-	stock::list < int32_t > chain;
-
-	shell.point_of.fill ( from.vertices.count ( ), -1 );
-
-	for ( int32_t p : group.parts ) {
-
-		const model_part& part = from.parts [ p ];
-
-		for ( int32_t i = 0; i + 2 < part.index_count; i += 3 ) {
-
-			int32_t slot = 0;
-
-			while ( slot < group.looks.count ( ) - 1 && !embedding_same_look ( from.parts [ to.looks [ group.looks [ slot ] ] ], part ) )
-				slot++;
-
-			shell.slots.push ( slot );
-
-			for ( int32_t k = 0; k < 3; k++ )
-				shell.corners.push ( static_cast < int32_t > ( from.indices [ part.first_index + i + ( mirrored && k > 0 ? 3 - k : k ) ] ) );
-
-		}
-
-	}
-
-	for ( int32_t v : shell.corners ) {
-
-		fbx_point made;
-
-		if ( shell.point_of [ v ] >= 0 )
-			continue;
-
-		const float* place = group.skin >= 0 ? from.binds [ v ].position : from.vertices [ v ].position;
-
-		for ( int32_t k = 0; k < 3; k++ )
-			made.place [ k ] = place [ k ];
-
-		for ( int32_t k = 0; group.skin >= 0 && k < MODEL_INFLUENCES; k++ ) {
-
-			made.weights [ k ] = from.binds [ v ].weights [ k ];
-			made.joints [ k ] = made.weights [ k ] > 0.0f ? from.binds [ v ].joints [ k ] : 0;
-
-		}
-
-		if ( !to.shapes.empty ( ) ) {
-
-			made.shape_low = static_cast < uint32_t > ( to.shapes [ v ] );
-			made.shape_high = static_cast < uint32_t > ( to.shapes [ v ] >> 32 );
-
-		}
-
-		uint64_t key = stock::hash_bytes ( &made, sizeof ( made ) );
-		int32_t head = stock::lookup_find ( seen, key );
-		int32_t found = head;
-
-		while ( found >= 0 && !stock::bytes_equal ( &shell.points [ found ], &made, sizeof ( made ) ) )
-			found = chain [ found ];
-
-		if ( found < 0 ) {
-
-			found = shell.points.count ( );
-			shell.points.push ( made );
-			chain.push ( head );
-			stock::lookup_set ( seen, key, found );
-
-		}
-
-		shell.point_of [ v ] = found;
-		shell.used.push ( v );
-
-	}
-
-	for ( fbx_point& point : shell.points ) {
-
-		stock::vector3 local = stock::transform_point ( back, { point.place [ 0 ], point.place [ 1 ], point.place [ 2 ] } );
-
-		point.place [ 0 ] = local.x;
-		point.place [ 1 ] = local.y;
-		point.place [ 2 ] = local.z;
-
-	}
-
-}
-
 void models::fbx_write_mesh ( fbx_writing& to, fbx_group& group ) {
 
-	fbx_shell shell;
+	shell body;
 	fbx_records& out = to.out;
 	stock::list < double > places;
 	stock::list < int32_t > polygons;
-	stock::text name = group.node < 0 ? stock::text ( "Model" ) : to.from->nodes [ group.node ].name;
+	stock::text name = group.node < 0 ? stock::text ( "Model" ) : to.plan.from->nodes [ group.node ].name;
 
-	fbx_shell_make ( to, group, shell );
+	shell_make ( to.plan, group, body );
 
-	for ( const fbx_point& point : shell.points )
+	for ( const shell_point& point : body.points )
 		for ( float part : point.place )
 			places.push ( stock::is_finite ( part ) ? part : 0.0 );
 
-	for ( int32_t i = 0; i < shell.corners.count ( ); i++ ) {
+	for ( int32_t i = 0; i < body.corners.count ( ); i++ ) {
 
-		int32_t point = shell.point_of [ shell.corners [ i ] ];
+		int32_t point = body.point_of [ body.corners [ i ] ];
 
 		polygons.push ( i % 3 == 2 ? ~point : point );
 
@@ -755,15 +567,15 @@ void models::fbx_write_mesh ( fbx_writing& to, fbx_group& group ) {
 	fbx_say ( out, "GeometryVersion", 124 );
 	fbx_say_list ( out, "Vertices", places );
 	fbx_say_list ( out, "PolygonVertexIndex", polygons );
-	fbx_write_corners ( to, group, shell );
+	fbx_write_corners ( to, group, body );
 	fbx_end ( out );
 	fbx_tie_add ( to, group.geometry, group.object, nullptr );
 
 	if ( group.skin >= 0 )
-		fbx_write_skin ( to, group, shell );
+		fbx_write_skin ( to, group, body );
 
 	if ( group.node >= 0 )
-		fbx_write_shapes ( to, group, shell );
+		fbx_write_shapes ( to, group, body );
 
 }
 
@@ -780,13 +592,13 @@ void models::fbx_write_layer ( fbx_writing& to, const char* layer, const char* d
 
 }
 
-void models::fbx_write_corners ( fbx_writing& to, const fbx_group& group, const fbx_shell& shell ) {
+void models::fbx_write_corners ( fbx_writing& to, const fbx_group& group, const shell& body ) {
 
-	const model& from = *to.from;
+	const model& from = *to.plan.from;
 	const char* const layers [ 5 ] = { "LayerElementNormal", "LayerElementBinormal", "LayerElementTangent", "LayerElementUV", "LayerElementMaterial" };
 	fbx_records& out = to.out;
-	stock::matrix3 straight = group.node < 0 ? stock::matrix3 ( ) : stock::upper ( to.backs [ group.node ] );
-	stock::matrix3 turning = group.node < 0 ? stock::matrix3 ( ) : stock::transpose ( stock::upper ( to.worlds [ group.node ] ) );
+	stock::matrix3 straight = group.node < 0 ? stock::matrix3 ( ) : stock::upper ( to.plan.backs [ group.node ] );
+	stock::matrix3 turning = group.node < 0 ? stock::matrix3 ( ) : stock::transpose ( stock::upper ( to.plan.worlds [ group.node ] ) );
 	float hand = stock::determinant ( straight ) < 0.0f ? -1.0f : 1.0f;
 	stock::list < double > normals;
 	stock::list < double > tangents;
@@ -797,17 +609,17 @@ void models::fbx_write_corners ( fbx_writing& to, const fbx_group& group, const 
 
 	row_of.fill ( from.vertices.count ( ), -1 );
 
-	for ( int32_t i = 0; i < shell.used.count ( ); i++ ) {
+	for ( int32_t i = 0; i < body.used.count ( ); i++ ) {
 
-		const float* uv = from.vertices [ shell.used [ i ] ].uv;
+		const float* uv = from.vertices [ body.used [ i ] ].uv;
 
-		row_of [ shell.used [ i ] ] = i;
+		row_of [ body.used [ i ] ] = i;
 		uvs.push ( stock::is_finite ( uv [ 0 ] ) ? uv [ 0 ] : 0.0 );
 		uvs.push ( stock::is_finite ( uv [ 1 ] ) ? 1.0 - uv [ 1 ] : 0.0 );
 
 	}
 
-	for ( int32_t v : shell.corners ) {
+	for ( int32_t v : body.corners ) {
 
 		const float* facing = group.skin >= 0 ? from.binds [ v ].normal : from.vertices [ v ].normal;
 		const float* along = group.skin >= 0 ? from.binds [ v ].tangent : from.vertices [ v ].tangent;
@@ -853,7 +665,7 @@ void models::fbx_write_corners ( fbx_writing& to, const fbx_group& group, const 
 	fbx_say ( out, "Name", "" );
 	fbx_say ( out, "MappingInformationType", "ByPolygon" );
 	fbx_say ( out, "ReferenceInformationType", "IndexToDirect" );
-	fbx_say_list ( out, "Materials", shell.slots );
+	fbx_say_list ( out, "Materials", body.slots );
 	fbx_end ( out );
 	fbx_begin ( out, "Layer" );
 	fbx_put ( out, 0 );
@@ -889,12 +701,12 @@ void models::fbx_write_matrix ( fbx_writing& to, const char* name, const stock::
 
 }
 
-void models::fbx_write_skin ( fbx_writing& to, const fbx_group& group, const fbx_shell& shell ) {
+void models::fbx_write_skin ( fbx_writing& to, const fbx_group& group, const shell& body ) {
 
-	const model_skin& skin = to.from->skins [ group.skin ];
+	const model_skin& skin = to.plan.from->skins [ group.skin ];
 	fbx_records& out = to.out;
 	int32_t count = skin.joints.count ( );
-	stock::matrix4 world = group.node < 0 ? stock::matrix4 ( ) : to.worlds [ group.node ];
+	stock::matrix4 world = group.node < 0 ? stock::matrix4 ( ) : to.plan.worlds [ group.node ];
 	stock::matrix4 back;
 	stock::list < stock::matrix4 > binds;
 	stock::list < stock::list < int32_t > > points;
@@ -911,16 +723,16 @@ void models::fbx_write_skin ( fbx_writing& to, const fbx_group& group, const fbx
 	points.fill ( count, stock::list < int32_t > ( ) );
 	weights.fill ( count, stock::list < double > ( ) );
 
-	for ( int32_t p = 0; p < shell.points.count ( ); p++ )
+	for ( int32_t p = 0; p < body.points.count ( ); p++ )
 		for ( int32_t k = 0; k < MODEL_INFLUENCES; k++ ) {
 
-			int32_t joint = shell.points [ p ].joints [ k ];
+			int32_t joint = body.points [ p ].joints [ k ];
 
-			if ( !( shell.points [ p ].weights [ k ] > 0.0f ) || joint < 0 || joint >= count )
+			if ( !( body.points [ p ].weights [ k ] > 0.0f ) || joint < 0 || joint >= count )
 				continue;
 
 			points [ joint ].push ( p );
-			weights [ joint ].push ( shell.points [ p ].weights [ k ] );
+			weights [ joint ].push ( body.points [ p ].weights [ k ] );
 
 		}
 
@@ -939,9 +751,9 @@ void models::fbx_write_skin ( fbx_writing& to, const fbx_group& group, const fbx
 		}
 
 		if ( !stock::invert ( bind, link ) )
-			link = to.worlds [ node ];
+			link = to.plan.worlds [ node ];
 
-		int64_t cluster = fbx_object_begin ( to, "Deformer", 0, to.from->nodes [ node ].name, "SubDeformer", "Cluster" );
+		int64_t cluster = fbx_object_begin ( to, "Deformer", 0, to.plan.from->nodes [ node ].name, "SubDeformer", "Cluster" );
 
 		binds.push ( link );
 		fbx_say ( out, "Version", 100 );
@@ -990,13 +802,11 @@ void models::fbx_write_skin ( fbx_writing& to, const fbx_group& group, const fbx
 
 }
 
-void models::fbx_write_shapes ( fbx_writing& to, fbx_group& group, const fbx_shell& shell ) {
+void models::fbx_write_shapes ( fbx_writing& to, fbx_group& group, const shell& body ) {
 
-	const model& from = *to.from;
+	const model& from = *to.plan.from;
 	const model_node& node = from.nodes [ group.node ];
 	fbx_records& out = to.out;
-	stock::matrix3 straight = stock::upper ( to.backs [ group.node ] );
-	stock::matrix3 turning = stock::transpose ( stock::upper ( to.worlds [ group.node ] ) );
 	stock::list < double > whole;
 	int64_t blend = 0;
 
@@ -1005,44 +815,9 @@ void models::fbx_write_shapes ( fbx_writing& to, fbx_group& group, const fbx_she
 	for ( int32_t t = 0; t < node.weights.count ( ); t++ ) {
 
 		stock::text name = t < node.morph_names.count ( ) && !node.morph_names [ t ].empty ( ) ? node.morph_names [ t ] : stock::writer ( ).add ( "Shape " ).number ( t + 1 ).take ( );
-		stock::list < uint8_t > given;
-		stock::list < int32_t > indexes;
-		stock::list < double > moves;
-		stock::list < double > bends;
+		shell_shape bent;
 
-		given.fill ( shell.points.count ( ), 0 );
-
-		for ( const model_morph& morph : from.morphs )
-			for ( int32_t i = 0; morph.node == group.node && morph.target == t && i < morph.count; i++ ) {
-
-				int32_t v = morph.first_vertex + i;
-				int32_t point = v < shell.point_of.count ( ) ? shell.point_of [ v ] : -1;
-
-				if ( point < 0 || given [ point ] )
-					continue;
-
-				stock::vector3 move = straight * stock::vector3 { morph.positions [ i * 3 ], morph.positions [ i * 3 + 1 ], morph.positions [ i * 3 + 2 ] };
-				stock::vector3 bend;
-
-				if ( !morph.normals.empty ( ) )
-					bend = turning * stock::vector3 { morph.normals [ i * 3 ], morph.normals [ i * 3 + 1 ], morph.normals [ i * 3 + 2 ] };
-
-				if ( stock::length_squared ( move ) == 0.0f && stock::length_squared ( bend ) == 0.0f )
-					continue;
-
-				const float row [ 6 ] = { move.x, move.y, move.z, bend.x, bend.y, bend.z };
-
-				given [ point ] = 1;
-				indexes.push ( point );
-
-				for ( int32_t k = 0; k < 3; k++ ) {
-
-					moves.push ( row [ k ] );
-					bends.push ( row [ 3 + k ] );
-
-				}
-
-			}
+		shell_shape_make ( to.plan, body, group.node, group.node, t, bent );
 
 		if ( blend == 0 ) {
 
@@ -1068,9 +843,9 @@ void models::fbx_write_shapes ( fbx_writing& to, fbx_group& group, const fbx_she
 		int64_t shape = fbx_object_begin ( to, "Geometry", 0, name, "Geometry", "Shape" );
 
 		fbx_say ( out, "Version", 100 );
-		fbx_say_list ( out, "Indexes", indexes );
-		fbx_say_list ( out, "Vertices", moves );
-		fbx_say_list ( out, "Normals", bends );
+		fbx_say_list ( out, "Indexes", bent.points );
+		fbx_say_list ( out, "Vertices", bent.moves );
+		fbx_say_list ( out, "Normals", bent.bends );
 		fbx_end ( out );
 		fbx_tie_add ( to, shape, channel, nullptr );
 
@@ -1082,7 +857,7 @@ void models::fbx_write_clips ( fbx_writing& to ) {
 
 	fbx_records& out = to.out;
 
-	for ( const model_clip& clip : to.from->clips ) {
+	for ( const model_clip& clip : to.plan.from->clips ) {
 
 		int64_t stop = fbx_ticks ( clip.length );
 		int64_t stack = fbx_object_begin ( to, "AnimationStack", 0, clip.name, "AnimStack", "" );
@@ -1124,7 +899,7 @@ void models::fbx_write_channel ( fbx_writing& to, int64_t layer, const model_cli
 	if ( parts <= 0 || channel.times.empty ( ) )
 		return;
 
-	fbx_channel_times ( channel, times );
+	shell_times ( channel, true, times );
 	row.fill ( parts, 0.0f );
 	values.reserve ( times.count ( ) * parts );
 
@@ -1226,29 +1001,6 @@ void models::fbx_write_curves ( fbx_writing& to, int64_t layer, int64_t object, 
 		fbx_say_list ( out, "KeyAttrRefCount", uses );
 		fbx_end ( out );
 		fbx_tie_add ( to, curve, holder, parts [ k ] );
-
-	}
-
-}
-
-void models::fbx_channel_times ( const model_channel& channel, stock::list < float >& out ) {
-
-	int32_t parts = model_channel_parts ( channel );
-	bool bent = channel.blend == MODEL_CUBIC || ( channel.blend == MODEL_LINEAR && channel.path == MODEL_TURN );
-
-	for ( int32_t i = 0; i < channel.times.count ( ); i++ ) {
-
-		out.push ( channel.times [ i ] );
-
-		if ( !bent || i + 1 >= channel.times.count ( ) )
-			continue;
-
-		float gap = channel.times [ i + 1 ] - channel.times [ i ];
-		bool still = channel.blend == MODEL_LINEAR && channel.values.count ( ) >= ( i + 2 ) * parts && stock::bytes_equal ( channel.values.data ( ) + i * parts, channel.values.data ( ) + ( i + 1 ) * parts, static_cast < int64_t > ( parts ) * 4 );
-		float pieces = still ? 1.0f : stock::ceil ( gap * FBX_WRITE_FRAMES - 0.001f );
-
-		for ( int32_t p = 1; static_cast < float > ( p ) < pieces && out.count ( ) < FBX_WRITE_KEYS_MOST; p++ )
-			out.push ( channel.times [ i ] + gap * static_cast < float > ( p ) / pieces );
 
 	}
 

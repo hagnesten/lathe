@@ -33,6 +33,10 @@ namespace models {
 		stock::text image;
 		stock::text bumps;
 		stock::text glow_image;
+		stock::text finish;
+		stock::text shade_image;
+		float shade_strength = 1.0f;
+		float cutout = 0.0f;
 
 	};
 

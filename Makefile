@@ -541,11 +541,25 @@ SOURCES = \
 	src/models/ply/layout/layout.cpp \
 	src/models/ply/reading/reading.cpp \
 	src/models/polygons/polygons.cpp \
+	src/models/shelling/shelling.cpp \
 	src/models/stl/stl.cpp \
 	src/models/stored/stored.cpp \
 	src/models/tds/tds.cpp \
 	src/models/thinning/thinning.cpp \
 	src/models/unpacking/unpacking.cpp \
+	src/models/usd/crate/crate.cpp \
+	src/models/usd/crating/crating.cpp \
+	src/models/usd/layer/layer.cpp \
+	src/models/usd/lettering/lettering.cpp \
+	src/models/usd/looks/looks.cpp \
+	src/models/usd/motion/motion.cpp \
+	src/models/usd/package/package.cpp \
+	src/models/usd/reading/reading.cpp \
+	src/models/usd/scene/scene.cpp \
+	src/models/usd/shapes/shapes.cpp \
+	src/models/usd/stage/stage.cpp \
+	src/models/usd/writing/writing.cpp \
+	src/models/usd/written/written.cpp \
 	src/models/wires/files/files.cpp \
 	src/models/wires/kinds/kinds.cpp \
 	src/models/wires/weaving/weaving.cpp \
@@ -1021,6 +1035,7 @@ SOURCES = \
 	src/stock/codecs/hmac/hmac.cpp \
 	src/stock/codecs/huffman/huffman.cpp \
 	src/stock/codecs/inflate/inflate.cpp \
+	src/stock/codecs/lz4/lz4.cpp \
 	src/stock/codecs/match/match.cpp \
 	src/stock/codecs/odds/odds.cpp \
 	src/stock/codecs/packing/packing.cpp \
@@ -1471,6 +1486,8 @@ SOURCES = \
 	src/tests/tutoring_tests/tutoring_tests.cpp \
 	src/tests/typing_tests/typing_tests.cpp \
 	src/tests/unpacking_tests/unpacking_tests.cpp \
+	src/tests/usd_tests/usd_tests.cpp \
+	src/tests/usd_writing_tests/usd_writing_tests.cpp \
 	src/tests/variants_tests/variants_tests.cpp \
 	src/tests/vehicles_tests/vehicles_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
@@ -2258,11 +2275,25 @@ HEADERS = \
 	src/models/ply/layout/layout.h \
 	src/models/ply/reading/reading.h \
 	src/models/polygons/polygons.h \
+	src/models/shelling/shelling.h \
 	src/models/stl/stl.h \
 	src/models/stored/stored.h \
 	src/models/tds/tds.h \
 	src/models/thinning/thinning.h \
 	src/models/unpacking/unpacking.h \
+	src/models/usd/crate/crate.h \
+	src/models/usd/crating/crating.h \
+	src/models/usd/layer/layer.h \
+	src/models/usd/lettering/lettering.h \
+	src/models/usd/looks/looks.h \
+	src/models/usd/motion/motion.h \
+	src/models/usd/package/package.h \
+	src/models/usd/reading/reading.h \
+	src/models/usd/scene/scene.h \
+	src/models/usd/shapes/shapes.h \
+	src/models/usd/stage/stage.h \
+	src/models/usd/writing/writing.h \
+	src/models/usd/written/written.h \
 	src/models/wires/files/files.h \
 	src/models/wires/kinds/kinds.h \
 	src/models/wires/weaving/weaving.h \
@@ -2746,6 +2777,7 @@ HEADERS = \
 	src/stock/codecs/hmac/hmac.h \
 	src/stock/codecs/huffman/huffman.h \
 	src/stock/codecs/inflate/inflate.h \
+	src/stock/codecs/lz4/lz4.h \
 	src/stock/codecs/match/match.h \
 	src/stock/codecs/odds/odds.h \
 	src/stock/codecs/packing/packing.h \
@@ -3210,6 +3242,8 @@ HEADERS = \
 	src/tests/tutoring_tests/tutoring_tests.h \
 	src/tests/typing_tests/typing_tests.h \
 	src/tests/unpacking_tests/unpacking_tests.h \
+	src/tests/usd_tests/usd_tests.h \
+	src/tests/usd_writing_tests/usd_writing_tests.h \
 	src/tests/variants_tests/variants_tests.h \
 	src/tests/vehicles_tests/vehicles_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \

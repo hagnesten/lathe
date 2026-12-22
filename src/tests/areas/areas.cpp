@@ -380,6 +380,8 @@
 #include "tests/tutoring_tests/tutoring_tests.h"
 #include "tests/typing_tests/typing_tests.h"
 #include "tests/unpacking_tests/unpacking_tests.h"
+#include "tests/usd_tests/usd_tests.h"
+#include "tests/usd_writing_tests/usd_writing_tests.h"
 #include "tests/variants_tests/variants_tests.h"
 #include "tests/vehicles_tests/vehicles_tests.h"
 #include "tests/vorbis_tests/vorbis_tests.h"
@@ -791,6 +793,8 @@ void tests::areas_add ( suite& into ) {
 	tutoring_tests ( into );
 	typing_tests ( into );
 	unpacking_tests ( into );
+	usd_tests ( into );
+	usd_writing_tests ( into );
 	variants_tests ( into );
 	vehicles_tests ( into );
 	vorbis_tests ( into );

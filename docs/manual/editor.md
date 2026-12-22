@@ -120,7 +120,7 @@ The Content view (`src/workshop/views/content`) shows the open project's game fo
 | Double click a folder | Opens it, through `content_show`, so the console shows it |
 | Double click a scene | Opens it in the editor in place of the open scene, through `scene_open`: the open scene is saved first, the new one comes with an empty undo history, the selection is dropped and the scene view frames it |
 | Double click code | Opens a `.cpp` or `.h` file in the code editor through `code_edit` ([below](#the-code-editor)); a `.cpp` shows the C++ logo, a `.h` a purple page |
-| Double click a model | Makes an entity showing a `.gltf`, `.glb`, `.fbx`, `.obj`, `.dae`, `.3ds`, `.dxf`, `.stl` or `.ply` file through `entity_create_model` ([play.md](play.md#models-from-files)) |
+| Double click a model | Makes an entity showing a `.gltf`, `.glb`, `.fbx`, `.obj`, `.dae`, `.3ds`, `.dxf`, `.stl`, `.ply` or USD (`.usd`, `.usda`, `.usdc`, `.usdz`) file through `entity_create_model` ([play.md](play.md#models-from-files)) |
 | Double click an Aseprite or GIF file | Makes an animated sprite from it through `entity_create_sheet` ([importing.md](importing.md#aseprite)) |
 | Double click a Photoshop file | Makes a character with a sprite for each visible layer through `entity_create_layers` ([importing.md](importing.md#characters-from-layered-art)) |
 | Double click a Tiled map or an LDtk project | Lays its layers, objects and levels out as entities through `entity_create_map` ([importing.md](importing.md#tile-maps-from-tiled-and-ldtk)) |
@@ -199,7 +199,7 @@ Files come into the game in three ways, all through the `content_import` action:
 
 A folder comes in whole with its subfolders, leaving out names that start with a dot. A name already taken gets a number (`hero 2.png`). A file already in the folder is not copied again. A folder is never imported into itself. Files Lathe has no reader for, like `notes.txt`, are copied as they are.
 
-Every picture (PNG, JPEG, WebP, GIF, TGA, BMP, HDR, EXR, DDS, KTX2, TIFF, IFF, PCX, PICT, and Aseprite and Photoshop as [importing.md](importing.md) tells), model (glTF, GLB, FBX, OBJ, COLLADA's DAE, 3DS, DXF, STL, PLY), sound (WAV, AIFF, FLAC, MP3, Ogg Vorbis, and MOD, S3M, XM and IT songs), font (TTF, OTF, TTC) and map (Tiled's TMX, TMJ, TSX and TSJ, LDtk's LDTK and LDTKL) gets an asset file beside it, with `.asset` added to its name:
+Every picture (PNG, JPEG, WebP, GIF, TGA, BMP, HDR, EXR, DDS, KTX2, TIFF, IFF, PCX, PICT, and Aseprite and Photoshop as [importing.md](importing.md) tells), model (glTF, GLB, FBX, OBJ, COLLADA's DAE, 3DS, DXF, STL, PLY, USD), sound (WAV, AIFF, FLAC, MP3, Ogg Vorbis, and MOD, S3M, XM and IT songs), font (TTF, OTF, TTC) and map (Tiled's TMX, TMJ, TSX and TSJ, LDtk's LDTK and LDTKL) gets an asset file beside it, with `.asset` added to its name:
 
 ```
 lathe asset 1
@@ -268,7 +268,7 @@ A name in code counts when it is in quotes, as a path or as the name of a sound 
 
 | Action | Does |
 | --- | --- |
-| `model_export path=... to=... as=... replace=...` | Writes a model of the game as a `.glb`, `.gltf` or `.fbx` file ([play.md](play.md#models-from-files)) |
+| `model_export path=... to=... as=... motion=... replace=...` | Writes a model of the game as a `.glb`, `.gltf`, `.fbx`, `.usda`, `.usdc` or `.usdz` file ([play.md](play.md#models-from-files)) |
 | `content_uses file=...` | Lists the files a file names, one path per line |
 | `content_users file=...` | Lists the files that name a file |
 | `content_replace file=... with=...` | Makes every file that names the first name the second instead; the first may be missing |

@@ -4,6 +4,7 @@
 #include "models/fbx/writing/writing.h"
 #include "models/glb/glb.h"
 #include "models/loading/loading.h"
+#include "models/usd/writing/writing.h"
 #include "os/files/files/files.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -15,15 +16,16 @@ void workshop::exporting_register ( action_registry& registry ) {
 		{
 			.name = "model_export",
 			.title = "Export a model",
-			.description = "Writes a model of the game as a glTF 2.0 or FBX file any other tool can read, the way its import settings make it: its parts, materials and pictures, nodes, skins, morph targets, clips, cameras and lights.",
-			.keywords = "gltf glb fbx convert save write model mesh share",
+			.description = "Writes a model of the game as a glTF 2.0, FBX or USD file any other tool can read, the way its import settings make it: its parts, materials and pictures, nodes, skins, morph targets, clips, cameras and lights.",
+			.keywords = "gltf glb fbx usd usda usdc usdz convert save write model mesh share",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = exporting_model,
 			.arguments = {
 				{ .name = "path", .tip = "A model in the game's folder, relative to it", .required = true },
-				{ .name = "to", .tip = "The .glb, .gltf or .fbx file to write, relative to the game's folder; none for a new file beside the model", .fallback = "" },
-				{ .name = "as", .tip = "The kind of new file to write beside the model: glb, gltf or fbx", .fallback = "glb" },
+				{ .name = "to", .tip = "The .glb, .gltf, .fbx, .usda, .usdc or .usdz file to write, relative to the game's folder; none for a new file beside the model", .fallback = "" },
+				{ .name = "as", .tip = "The kind of new file to write beside the model: glb, gltf, fbx, usda, usdc or usdz", .fallback = "glb" },
+				{ .name = "motion", .tip = "The motion a USD file carries, since it holds one; none for the first", .fallback = "" },
 				{ .name = "replace", .kind = argument_kind::TRUTH, .tip = "Whether to write over a file that is there", .fallback = "false" }
 			}
 		}
@@ -66,6 +68,7 @@ bool workshop::exporting_model ( action_context& at, const action_values& given,
 	stock::text from;
 	stock::text to;
 	models::model shape;
+	stock::writer said;
 	stock::text why;
 
 	if ( !making_relative ( root, stock::text ( given.get ( "path" ) ), from ) ) {
@@ -76,9 +79,9 @@ bool workshop::exporting_model ( action_context& at, const action_values& given,
 
 	}
 
-	if ( !( kind == "glb" || kind == "gltf" || kind == "fbx" ) ) {
+	if ( !( kind == "glb" || kind == "gltf" || kind == "fbx" || kind == "usda" || kind == "usdc" || kind == "usdz" ) ) {
 
-		out.message = stock::text ( "a model is written as glb, gltf or fbx" );
+		out.message = stock::text ( "a model is written as glb, gltf, fbx, usda, usdc or usdz" );
 
 		return false;
 
@@ -111,13 +114,19 @@ bool workshop::exporting_model ( action_context& at, const action_values& given,
 	}
 
 	bool fbx = stock::equal_folded ( stock::path_extension ( to ).get ( ), "fbx" );
-	bool written = fbx ? models::fbx_save ( shape, stock::path_join ( root, to ), out.message ) : models::glb_save ( shape, stock::path_join ( root, to ), out.message );
+	bool usd = models::usd_file_of ( to ) != models::usd_file::NONE;
+	bool written = usd ? models::usd_save ( shape, stock::path_join ( root, to ), stock::text ( given.get ( "motion" ) ), out.message ) : fbx ? models::fbx_save ( shape, stock::path_join ( root, to ), out.message ) : models::glb_save ( shape, stock::path_join ( root, to ), out.message );
 
 	if ( !written )
 		return false;
 
 	out.value = to;
-	out.message = stock::writer ( ).add ( "wrote " ).add ( to ).add ( ", " ).number ( shape.vertices.count ( ) ).add ( " points in " ).number ( shape.parts.count ( ) ).add ( shape.parts.count ( ) == 1 ? " part" : " parts" ).take ( );
+	said.add ( "wrote " ).add ( to ).add ( ", " ).number ( shape.vertices.count ( ) ).add ( " points in " ).number ( shape.parts.count ( ) ).add ( shape.parts.count ( ) == 1 ? " part" : " parts" );
+
+	if ( usd && shape.clips.count ( ) > 1 )
+		said.add ( "; a USD file holds one motion, so " ).number ( shape.clips.count ( ) - 1 ).add ( " of " ).number ( shape.clips.count ( ) ).add ( " are left out, and motion= picks which one goes in" );
+
+	out.message = said.take ( );
 
 	return true;
 

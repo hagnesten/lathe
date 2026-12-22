@@ -1741,6 +1741,9 @@
     <Filter Include="src\models\polygons">
       <UniqueIdentifier>{5884A88A-3663-6B80-6C56-0AACB88D5641}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\shelling">
+      <UniqueIdentifier>{AE22BC9D-7611-28FE-FD83-15FD2791D678}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\stl">
       <UniqueIdentifier>{8C7C6452-C5D8-4FA7-187B-EE75582F2AFE}</UniqueIdentifier>
     </Filter>
@@ -1755,6 +1758,48 @@
     </Filter>
     <Filter Include="src\models\unpacking">
       <UniqueIdentifier>{1898FFB7-DA06-C150-902D-A415797D6A51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd">
+      <UniqueIdentifier>{3F6FEB9E-B7AE-ADDE-E544-ECA5FFDA1919}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\crate">
+      <UniqueIdentifier>{A4CBDDD5-F733-E6DE-02BD-41562338C65F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\crating">
+      <UniqueIdentifier>{5CF5482F-0F13-15F6-5AAB-C934CCA5CE15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\layer">
+      <UniqueIdentifier>{106A52A3-B990-3289-CCE2-25F21DDA7B14}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\lettering">
+      <UniqueIdentifier>{FEA20029-571A-D664-26F1-E5E0A1BCD854}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\looks">
+      <UniqueIdentifier>{67B18794-A711-AAFD-4F7A-B13ECBDAD2C7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\motion">
+      <UniqueIdentifier>{401EE4CE-0DFE-8A79-9921-EB66D5A7A637}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\package">
+      <UniqueIdentifier>{21F83B9D-8830-E387-2C1A-1000745126D0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\reading">
+      <UniqueIdentifier>{136C17EF-A05D-77AF-2DA4-2F7695D8EF2F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\scene">
+      <UniqueIdentifier>{43A3E701-FC16-95E7-EFF8-DE31591C53D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\shapes">
+      <UniqueIdentifier>{148F051B-005C-0BBB-BECA-D944076EF36C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\stage">
+      <UniqueIdentifier>{7D647BC4-6C6F-BFC3-A394-E55515B2DD58}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\writing">
+      <UniqueIdentifier>{5CBCC323-6DCF-2CD3-667E-B3AC12F643B3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\usd\written">
+      <UniqueIdentifier>{9E932843-6624-77F3-1698-9A1A72AAA4B3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\wires">
       <UniqueIdentifier>{4C02ADF4-E91F-D99A-8D1A-C37529933466}</UniqueIdentifier>
@@ -3367,6 +3412,9 @@
     <Filter Include="src\stock\codecs\inflate">
       <UniqueIdentifier>{05A6AFEF-D466-1EE3-A586-196CEDC0C578}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\codecs\lz4">
+      <UniqueIdentifier>{C654E5AA-6378-5FF2-006A-84258858EE0B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\codecs\match">
       <UniqueIdentifier>{DE4683EC-E6E6-C518-54A2-7C166C44DFAA}</UniqueIdentifier>
     </Filter>
@@ -4791,6 +4839,12 @@
     </Filter>
     <Filter Include="src\tests\unpacking_tests">
       <UniqueIdentifier>{44AB3E26-687E-9CC9-DFDA-C633F526C83C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\usd_tests">
+      <UniqueIdentifier>{9FD69E0A-8473-0513-98AF-F8846AAC94B1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\usd_writing_tests">
+      <UniqueIdentifier>{05E7A0BF-FFE3-DE84-13E5-4498B2943595}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\variants_tests">
       <UniqueIdentifier>{DD7C3A42-B3DC-DADE-C643-ABFFDE487B7E}</UniqueIdentifier>
@@ -7197,6 +7251,9 @@
     <ClCompile Include="src\models\polygons\polygons.cpp">
       <Filter>src\models\polygons</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\shelling\shelling.cpp">
+      <Filter>src\models\shelling</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\stl\stl.cpp">
       <Filter>src\models\stl</Filter>
     </ClCompile>
@@ -7211,6 +7268,45 @@
     </ClCompile>
     <ClCompile Include="src\models\unpacking\unpacking.cpp">
       <Filter>src\models\unpacking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\crate\crate.cpp">
+      <Filter>src\models\usd\crate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\crating\crating.cpp">
+      <Filter>src\models\usd\crating</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\layer\layer.cpp">
+      <Filter>src\models\usd\layer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\lettering\lettering.cpp">
+      <Filter>src\models\usd\lettering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\looks\looks.cpp">
+      <Filter>src\models\usd\looks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\motion\motion.cpp">
+      <Filter>src\models\usd\motion</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\package\package.cpp">
+      <Filter>src\models\usd\package</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\reading\reading.cpp">
+      <Filter>src\models\usd\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\scene\scene.cpp">
+      <Filter>src\models\usd\scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\shapes\shapes.cpp">
+      <Filter>src\models\usd\shapes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\stage\stage.cpp">
+      <Filter>src\models\usd\stage</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\writing\writing.cpp">
+      <Filter>src\models\usd\writing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\usd\written\written.cpp">
+      <Filter>src\models\usd\written</Filter>
     </ClCompile>
     <ClCompile Include="src\models\wires\files\files.cpp">
       <Filter>src\models\wires\files</Filter>
@@ -8558,6 +8654,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\codecs\inflate\inflate.cpp">
       <Filter>src\stock\codecs\inflate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\lz4\lz4.cpp">
+      <Filter>src\stock\codecs\lz4</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\match\match.cpp">
       <Filter>src\stock\codecs\match</Filter>
@@ -9908,6 +10007,12 @@
     </ClCompile>
     <ClCompile Include="src\tests\unpacking_tests\unpacking_tests.cpp">
       <Filter>src\tests\unpacking_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\usd_tests\usd_tests.cpp">
+      <Filter>src\tests\usd_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\usd_writing_tests\usd_writing_tests.cpp">
+      <Filter>src\tests\usd_writing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\variants_tests\variants_tests.cpp">
       <Filter>src\tests\variants_tests</Filter>
@@ -12266,6 +12371,9 @@
     <ClInclude Include="src\models\polygons\polygons.h">
       <Filter>src\models\polygons</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\shelling\shelling.h">
+      <Filter>src\models\shelling</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\stl\stl.h">
       <Filter>src\models\stl</Filter>
     </ClInclude>
@@ -12280,6 +12388,45 @@
     </ClInclude>
     <ClInclude Include="src\models\unpacking\unpacking.h">
       <Filter>src\models\unpacking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\crate\crate.h">
+      <Filter>src\models\usd\crate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\crating\crating.h">
+      <Filter>src\models\usd\crating</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\layer\layer.h">
+      <Filter>src\models\usd\layer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\lettering\lettering.h">
+      <Filter>src\models\usd\lettering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\looks\looks.h">
+      <Filter>src\models\usd\looks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\motion\motion.h">
+      <Filter>src\models\usd\motion</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\package\package.h">
+      <Filter>src\models\usd\package</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\reading\reading.h">
+      <Filter>src\models\usd\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\scene\scene.h">
+      <Filter>src\models\usd\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\shapes\shapes.h">
+      <Filter>src\models\usd\shapes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\stage\stage.h">
+      <Filter>src\models\usd\stage</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\writing\writing.h">
+      <Filter>src\models\usd\writing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\usd\written\written.h">
+      <Filter>src\models\usd\written</Filter>
     </ClInclude>
     <ClInclude Include="src\models\wires\files\files.h">
       <Filter>src\models\wires\files</Filter>
@@ -13691,6 +13838,9 @@
     <ClInclude Include="src\stock\codecs\inflate\inflate.h">
       <Filter>src\stock\codecs\inflate</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\codecs\lz4\lz4.h">
+      <Filter>src\stock\codecs\lz4</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\codecs\match\match.h">
       <Filter>src\stock\codecs\match</Filter>
     </ClInclude>
@@ -15082,6 +15232,12 @@
     </ClInclude>
     <ClInclude Include="src\tests\unpacking_tests\unpacking_tests.h">
       <Filter>src\tests\unpacking_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\usd_tests\usd_tests.h">
+      <Filter>src\tests\usd_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\usd_writing_tests\usd_writing_tests.h">
+      <Filter>src\tests\usd_writing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\variants_tests\variants_tests.h">
       <Filter>src\tests\variants_tests</Filter>

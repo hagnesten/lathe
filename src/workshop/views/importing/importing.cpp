@@ -629,15 +629,15 @@ void workshop::views_importing_instead ( shell& made, const stock::text& lost, s
 void workshop::views_importing_export ( shell& made ) {
 
 	gui::context& ui = made.ui;
-	const char* const kinds [ 2 ] = { "glb", "fbx" };
-	const char* const titles [ 2 ] = { "glTF", "FBX" };
-	const char* const tips [ 2 ] = { "Export as glTF, beside this file", "Export as FBX, beside this file" };
+	const char* const kinds [ 3 ] = { "glb", "fbx", "usdz" };
+	const char* const titles [ 3 ] = { "glTF", "FBX", "USD" };
+	const char* const tips [ 3 ] = { "Export as glTF, beside this file", "Export as FBX, beside this file", "Export as USD in one .usdz file, beside this file" };
 	int32_t line = gui::row ( ui, "file export", made.look.space_small );
 
 	gui::align ( ui, line, gui::node_align::CENTER );
 	gui::grow ( ui, gui::label ( ui, "Export beside this file", gui::tone::TEXT_DIM ), 1.0f );
 
-	for ( int32_t k = 0; k < 2; k++ ) {
+	for ( int32_t k = 0; k < 3; k++ ) {
 
 		int32_t button = ui.nodes.count ( );
 

@@ -188,6 +188,11 @@ int32_t models::gather_image ( const stock::text& folder, const stock::text& fil
 
 	model_image one;
 	stock::text path;
+	stock::text named = gather_name ( file );
+
+	for ( int32_t i = 0; i < made.images.count ( ) && !named.empty ( ); i++ )
+		if ( made.images [ i ].name == named )
+			return i;
 
 	if ( file.empty ( ) || !gather_place ( folder, file, one.name, path ) )
 		return -1;
@@ -210,7 +215,7 @@ void models::gather_sides ( const gathering& state, const stock::text& folder, s
 
 	for ( const gathered_look& one : state.looks ) {
 
-		const stock::text* maps [ 3 ] = { &one.image, &one.bumps, &one.glow_image };
+		const stock::text* maps [ 5 ] = { &one.image, &one.bumps, &one.glow_image, &one.finish, &one.shade_image };
 
 		for ( const stock::text* map : maps ) {
 
@@ -331,6 +336,10 @@ bool models::gather_build ( gathering& state, const stock::text& folder, int32_t
 		part.image = gather_image ( folder, look.image, out );
 		part.bumps = gather_image ( folder, look.bumps, out );
 		part.glow_image = gather_image ( folder, look.glow_image, out );
+		part.finish = gather_image ( folder, look.finish, out );
+		part.shade_image = gather_image ( folder, look.shade_image, out );
+		part.shade_strength = look.shade_strength;
+		part.cutout = look.cutout;
 		out.parts.push ( part );
 
 	}
