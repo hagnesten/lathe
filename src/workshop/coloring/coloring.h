@@ -169,6 +169,8 @@ namespace workshop {
 
 	void coloring_lex_line ( const stock::text& line, int32_t row, code_lexing& state, stock::list < code_token >& out );
 
+	int32_t coloring_comment ( const stock::text& line, int32_t row, int32_t at, code_lexing& state, bool directive, stock::list < code_token >& out );
+
 	int32_t coloring_literal ( const char* letters, int32_t size, int32_t at, int32_t row, int32_t prefix, code_lexing& state, bool directive, stock::list < code_token >& out );
 
 	void coloring_token ( stock::list < code_token >& out, int32_t row, int32_t from, int32_t to, code_token_kind kind, code_tone tone, bool directive );
@@ -189,6 +191,12 @@ namespace workshop {
 
 	bool coloring_condition_primary ( code_condition& state, bool& value );
 
+	bool coloring_condition_defined ( code_condition& state, bool& value );
+
+	bool coloring_condition_macro ( const code_condition& state, const stock::text& name );
+
+	stock::text coloring_condition_text ( const code_condition& state, int32_t at );
+
 	void coloring_brackets ( code_reading& reading );
 
 	int32_t coloring_scope_of ( code_reading& reading, int32_t brace );
@@ -208,6 +216,12 @@ namespace workshop {
 	void coloring_declare ( code_reading& reading );
 
 	void coloring_classify ( code_reading& reading );
+
+	void coloring_classify_mark ( code_reading& reading, int32_t at, stock::list < code_frame >& frames, stock::list < code_local >& locals );
+
+	void coloring_open_scope ( code_reading& reading, int32_t brace, stock::list < code_frame >& frames, stock::list < code_local >& locals );
+
+	void coloring_bindings ( code_reading& reading, int32_t open, stock::list < code_local >& locals );
 
 	code_tone coloring_word ( code_reading& reading, int32_t at, stock::list < code_local >& locals, const stock::list < code_frame >& frames );
 

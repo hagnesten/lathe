@@ -300,31 +300,9 @@ void workshop::coloring_lex_line ( const stock::text& line, int32_t row, code_le
 
 		}
 
-		if ( c == '/' && at + 1 < size && letters [ at + 1 ] == '/' ) {
+		if ( c == '/' && at + 1 < size && ( letters [ at + 1 ] == '/' || letters [ at + 1 ] == '*' ) ) {
 
-			coloring_token ( out, row, at, size, code_token_kind::COMMENT, code_tone::COMMENT, directive );
-			at = size;
-
-			break;
-
-		}
-
-		if ( c == '/' && at + 1 < size && letters [ at + 1 ] == '*' ) {
-
-			int32_t end = line.find ( "*/", at + 2 );
-
-			if ( end < 0 ) {
-
-				coloring_token ( out, row, at, size, code_token_kind::COMMENT, code_tone::COMMENT, directive );
-				state.in_comment = true;
-				at = size;
-
-				break;
-
-			}
-
-			coloring_token ( out, row, at, end + 2, code_token_kind::COMMENT, code_tone::COMMENT, directive );
-			at = end + 2;
+			at = coloring_comment ( line, row, at, state, directive, out );
 
 			continue;
 
@@ -414,6 +392,25 @@ void workshop::coloring_lex_line ( const stock::text& line, int32_t row, code_le
 		last--;
 
 	state.in_directive = directive && last >= 0 && letters [ last ] == '\\' && !state.in_comment;
+
+}
+
+int32_t workshop::coloring_comment ( const stock::text& line, int32_t row, int32_t at, code_lexing& state, bool directive, stock::list < code_token >& out ) {
+
+	int32_t end = line.size ( );
+
+	if ( line [ at + 1 ] == '*' ) {
+
+		int32_t close = line.find ( "*/", at + 2 );
+
+		state.in_comment = close < 0;
+		end = close < 0 ? end : close + 2;
+
+	}
+
+	coloring_token ( out, row, at, end, code_token_kind::COMMENT, code_tone::COMMENT, directive );
+
+	return end;
 
 }
 
@@ -532,7 +529,7 @@ bool workshop::coloring_condition_primary ( code_condition& state, bool& value )
 		return false;
 
 	const code_token& one = ( *state.tokens ) [ state.at ];
-	stock::text word ( ( *state.lines ) [ one.line ].get ( ) + one.from, one.to - one.from );
+	stock::text word = coloring_condition_text ( state, state.at );
 
 	if ( one.kind == code_token_kind::COMMENT ) {
 
@@ -546,12 +543,7 @@ bool workshop::coloring_condition_primary ( code_condition& state, bool& value )
 
 		state.at++;
 
-		if ( !coloring_condition_or ( state, value ) || state.at >= state.end )
-			return false;
-
-		const code_token& close = ( *state.tokens ) [ state.at ];
-
-		if ( !( stock::text ( ( *state.lines ) [ close.line ].get ( ) + close.from, close.to - close.from ) == ")" ) )
+		if ( !coloring_condition_or ( state, value ) || state.at >= state.end || !( coloring_condition_text ( state, state.at ) == ")" ) )
 			return false;
 
 		state.at++;
@@ -585,49 +577,8 @@ bool workshop::coloring_condition_primary ( code_condition& state, bool& value )
 	if ( one.kind != code_token_kind::WORD )
 		return false;
 
-	uint32_t kind = 0;
-
-	if ( word == "defined" ) {
-
-		state.at++;
-
-		bool wrapped = false;
-
-		if ( state.at < state.end ) {
-
-			const code_token& open = ( *state.tokens ) [ state.at ];
-
-			wrapped = open.kind == code_token_kind::MARK && stock::text ( ( *state.lines ) [ open.line ].get ( ) + open.from, open.to - open.from ) == "(";
-
-		}
-
-		if ( wrapped )
-			state.at++;
-
-		if ( state.at >= state.end || ( *state.tokens ) [ state.at ].kind != code_token_kind::WORD )
-			return false;
-
-		const code_token& named = ( *state.tokens ) [ state.at ];
-		stock::text name ( ( *state.lines ) [ named.line ].get ( ) + named.from, named.to - named.from );
-		const uint32_t* own = state.file->kinds.find ( name );
-		const uint32_t* known = state.names ? state.names->kinds.find ( name ) : nullptr;
-
-		kind = ( own ? *own : 0u ) | ( known ? *known : 0u );
-		value = ( kind & COLORING_NAME_MACRO ) != 0;
-		state.at++;
-
-		if ( wrapped ) {
-
-			if ( state.at >= state.end )
-				return false;
-
-			state.at++;
-
-		}
-
-		return true;
-
-	}
+	if ( word == "defined" )
+		return coloring_condition_defined ( state, value );
 
 	if ( word == "true" || word == "false" ) {
 
@@ -638,18 +589,55 @@ bool workshop::coloring_condition_primary ( code_condition& state, bool& value )
 
 	}
 
-	const uint32_t* own = state.file->kinds.find ( word );
-	const uint32_t* known = state.names ? state.names->kinds.find ( word ) : nullptr;
-
-	kind = ( own ? *own : 0u ) | ( known ? *known : 0u );
-
-	if ( kind & COLORING_NAME_MACRO )
-		state.unknown = true;
-
-	value = ( kind & COLORING_NAME_MACRO ) != 0;
+	value = coloring_condition_macro ( state, word );
+	state.unknown = state.unknown || value;
 	state.at++;
 
 	return true;
+
+}
+
+bool workshop::coloring_condition_defined ( code_condition& state, bool& value ) {
+
+	state.at++;
+
+	bool wrapped = state.at < state.end && ( *state.tokens ) [ state.at ].kind == code_token_kind::MARK && coloring_condition_text ( state, state.at ) == "(";
+
+	if ( wrapped )
+		state.at++;
+
+	if ( state.at >= state.end || ( *state.tokens ) [ state.at ].kind != code_token_kind::WORD )
+		return false;
+
+	value = coloring_condition_macro ( state, coloring_condition_text ( state, state.at ) );
+	state.at++;
+
+	if ( !wrapped )
+		return true;
+
+	if ( state.at >= state.end )
+		return false;
+
+	state.at++;
+
+	return true;
+
+}
+
+bool workshop::coloring_condition_macro ( const code_condition& state, const stock::text& name ) {
+
+	const uint32_t* own = state.file->kinds.find ( name );
+	const uint32_t* known = state.names ? state.names->kinds.find ( name ) : nullptr;
+
+	return ( ( ( own ? *own : 0u ) | ( known ? *known : 0u ) ) & COLORING_NAME_MACRO ) != 0;
+
+}
+
+stock::text workshop::coloring_condition_text ( const code_condition& state, int32_t at ) {
+
+	const code_token& one = ( *state.tokens ) [ at ];
+
+	return stock::text ( ( *state.lines ) [ one.line ].get ( ) + one.from, one.to - one.from );
 
 }
 
@@ -1765,92 +1753,7 @@ void workshop::coloring_classify ( code_reading& reading ) {
 
 		if ( one.kind == code_token_kind::MARK ) {
 
-			stock::text mark = coloring_text ( reading, i );
-
-			if ( mark == "{" ) {
-
-				code_frame made;
-
-				made.kind = one.scope >= 0 ? one.scope : COLORING_SCOPE_BLOCK;
-				made.first = locals.count ( );
-				frames.push ( made );
-				reading.declaring = -1;
-
-				if ( made.kind == COLORING_SCOPE_FUNCTION ) {
-
-					int32_t signature = coloring_signature ( reading, i );
-
-					if ( coloring_mark ( reading, signature, "(" ) ) {
-
-						for ( int32_t k = signature + 1; k < tokens [ signature ].mate; k++ ) {
-
-							if ( tokens [ k ].kind != code_token_kind::WORD || tokens [ k ].tone != code_tone::PARAMETER )
-								continue;
-
-							code_local param;
-
-							param.name = coloring_text ( reading, k );
-							param.parameter = true;
-							locals.push ( param );
-
-						}
-
-					}
-
-				}
-
-			} else if ( mark == "}" ) {
-
-				if ( frames.count ( ) > 1 ) {
-
-					locals.resize ( frames.back ( ).first );
-					frames.pop ( );
-
-				}
-
-				reading.declaring = -1;
-
-			} else if ( mark == "(" || mark == "[" ) {
-
-				int32_t before = coloring_previous ( reading, i );
-
-				while ( coloring_mark ( reading, before, "&" ) || coloring_mark ( reading, before, "&&" ) )
-					before = coloring_previous ( reading, before );
-
-				int32_t after = one.mate >= 0 ? coloring_next ( reading, one.mate ) : -1;
-
-				if ( mark == "[" && coloring_is ( reading, before, "auto" ) && ( coloring_mark ( reading, after, "=" ) || coloring_mark ( reading, after, ":" ) ) ) {
-
-					for ( int32_t k = i + 1; k < one.mate; k++ ) {
-
-						if ( tokens [ k ].kind != code_token_kind::WORD )
-							continue;
-
-						code_local bound;
-
-						bound.name = coloring_text ( reading, k );
-						locals.push ( bound );
-						tokens [ k ].tone = code_tone::LOCAL;
-						tokens [ k ].settled = true;
-
-					}
-
-				}
-
-				reading.depth++;
-
-			} else if ( mark == ")" || mark == "]" ) {
-
-				reading.depth--;
-
-				if ( reading.declaring > reading.depth )
-					reading.declaring = -1;
-
-			} else if ( mark == ";" && reading.declaring >= reading.depth ) {
-
-				reading.declaring = -1;
-
-			}
+			coloring_classify_mark ( reading, i, frames, locals );
 
 			continue;
 
@@ -1861,6 +1764,110 @@ void workshop::coloring_classify ( code_reading& reading ) {
 
 		one.tone = coloring_word ( reading, i, locals, frames );
 		one.settled = true;
+
+	}
+
+}
+
+void workshop::coloring_classify_mark ( code_reading& reading, int32_t at, stock::list < code_frame >& frames, stock::list < code_local >& locals ) {
+
+	stock::text mark = coloring_text ( reading, at );
+
+	if ( mark == "{" ) {
+
+		coloring_open_scope ( reading, at, frames, locals );
+
+	} else if ( mark == "}" ) {
+
+		if ( frames.count ( ) > 1 ) {
+
+			locals.resize ( frames.back ( ).first );
+			frames.pop ( );
+
+		}
+
+		reading.declaring = -1;
+
+	} else if ( mark == "(" || mark == "[" ) {
+
+		if ( mark == "[" )
+			coloring_bindings ( reading, at, locals );
+
+		reading.depth++;
+
+	} else if ( mark == ")" || mark == "]" ) {
+
+		reading.depth--;
+
+		if ( reading.declaring > reading.depth )
+			reading.declaring = -1;
+
+	} else if ( mark == ";" && reading.declaring >= reading.depth ) {
+
+		reading.declaring = -1;
+
+	}
+
+}
+
+void workshop::coloring_open_scope ( code_reading& reading, int32_t brace, stock::list < code_frame >& frames, stock::list < code_local >& locals ) {
+
+	const stock::list < code_token >& tokens = reading.tokens;
+	code_frame made;
+
+	made.kind = tokens [ brace ].scope >= 0 ? tokens [ brace ].scope : COLORING_SCOPE_BLOCK;
+	made.first = locals.count ( );
+	frames.push ( made );
+	reading.declaring = -1;
+
+	if ( made.kind != COLORING_SCOPE_FUNCTION )
+		return;
+
+	int32_t signature = coloring_signature ( reading, brace );
+
+	if ( !coloring_mark ( reading, signature, "(" ) )
+		return;
+
+	for ( int32_t k = signature + 1; k < tokens [ signature ].mate; k++ ) {
+
+		if ( tokens [ k ].kind != code_token_kind::WORD || tokens [ k ].tone != code_tone::PARAMETER )
+			continue;
+
+		code_local param;
+
+		param.name = coloring_text ( reading, k );
+		param.parameter = true;
+		locals.push ( param );
+
+	}
+
+}
+
+void workshop::coloring_bindings ( code_reading& reading, int32_t open, stock::list < code_local >& locals ) {
+
+	stock::list < code_token >& tokens = reading.tokens;
+	int32_t before = coloring_previous ( reading, open );
+	int32_t mate = tokens [ open ].mate;
+
+	while ( coloring_mark ( reading, before, "&" ) || coloring_mark ( reading, before, "&&" ) )
+		before = coloring_previous ( reading, before );
+
+	int32_t after = mate >= 0 ? coloring_next ( reading, mate ) : -1;
+
+	if ( !coloring_is ( reading, before, "auto" ) || !( coloring_mark ( reading, after, "=" ) || coloring_mark ( reading, after, ":" ) ) )
+		return;
+
+	for ( int32_t k = open + 1; k < mate; k++ ) {
+
+		if ( tokens [ k ].kind != code_token_kind::WORD )
+			continue;
+
+		code_local bound;
+
+		bound.name = coloring_text ( reading, k );
+		locals.push ( bound );
+		tokens [ k ].tone = code_tone::LOCAL;
+		tokens [ k ].settled = true;
 
 	}
 
