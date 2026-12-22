@@ -65,6 +65,7 @@ namespace net {
 
 		int64_t tick = -1;
 		entity_state state;
+		play::character_work acting;
 
 	};
 
@@ -101,6 +102,7 @@ namespace net {
 		double behind = 0.0;
 		double view_time = 0.0;
 		double seen_time = 0.0;
+		double drawn_time = 0.0;
 		int64_t snapshot_tick = 0;
 		int32_t snapshot_age = 0;
 		int64_t slack = 0;
@@ -163,6 +165,16 @@ namespace net {
 	double client_side_settled ( const client_side& of, double ticks );
 
 	void client_side_others ( client_side& of, double time );
+
+	void client_side_figures ( client_side& of );
+
+	bool client_side_figure ( client_side& of, mirrored& one, double time, play::character_work& out );
+
+	void client_side_pose_put ( void* given, world::world& in, world::entity one );
+
+	void client_side_noted ( client_side& of, float moment, const float* from, const float* direction, float distance, uint32_t layers, bool hit, const lathe::hit& found );
+
+	bool client_side_parts_given ( void* given, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out );
 
 	bool client_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out );
 

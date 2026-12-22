@@ -8,6 +8,7 @@
 #define SHOTS_KEPT 256
 #define SHOTS_NEAR 8
 #define SHOTS_APART 0.01
+#define SHOTS_PARTS 0u
 
 namespace net {
 

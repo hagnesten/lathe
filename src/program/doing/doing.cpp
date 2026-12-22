@@ -5,6 +5,7 @@
 #include "world/lines/lines.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
+#include "play/hitting/hitting.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
 #include "play/navigating/navigating.h"
@@ -41,6 +42,7 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 	play::flatten_add ( state.plan, &state.game->types );
 	play::navigating_add ( state.plan, &state.game->types );
 	state.live->host.output.ray = play::bodies_ray;
+	state.live->host.output.parts = play::hitting_parts;
 
 	if ( module ) {
 

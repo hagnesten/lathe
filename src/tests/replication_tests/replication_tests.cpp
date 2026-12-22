@@ -57,7 +57,7 @@ void tests::replication_tick ( replication_bench& bench ) {
 
 	bench.server.tick++;
 	net::publisher_scan ( bench.publisher, bench.server );
-	net::publisher_capture ( bench.publisher, bench.server );
+	net::publisher_capture ( bench.publisher, bench.server, bench.tick, 1.0 / 60.0 );
 	net::publisher_views ( bench.publisher, bench.server, 0 );
 
 	for ( const net::outgoing& one : bench.publisher.reliable )

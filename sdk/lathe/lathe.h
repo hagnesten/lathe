@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 6u
+#define LATHE_SDK_VERSION 7u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
@@ -1493,6 +1493,34 @@ namespace lathe {
 
 	};
 
+	struct part_ray {
+
+		entity seer;
+		entity ignore;
+		vector3 from;
+		vector3 direction;
+		float distance = 0.0f;
+		float moment = 0.0f;
+		bool seen = false;
+
+	};
+
+	struct part_hit {
+
+		entity what;
+		uint32_t bone = 0;
+		vector3 point;
+		vector3 normal;
+		float distance = 0.0f;
+
+		bool is ( const char* name ) const {
+
+			return bone != 0 && bone == event_key ( name );
+
+		}
+
+	};
+
 	struct chunk_view {
 
 		int32_t count = 0;
@@ -1813,6 +1841,7 @@ namespace lathe {
 		void ( *replay_mark ) ( context* at, const char* name, float before, float after ) = nullptr;
 		uint64_t ( *asset_find ) ( context* at, const char* path ) = nullptr;
 		const char* ( *asset_path ) ( context* at, uint64_t key ) = nullptr;
+		bool ( *ray_cast_parts ) ( context* at, const part_ray* ray, part_hit* out ) = nullptr;
 
 	};
 
@@ -2682,6 +2711,35 @@ namespace lathe {
 				return cast_3d ( from, direction, distance, out, layers, ignore.valid ( ) ? ignore : seer );
 
 			return at->calls->ray_cast_seen ( at, &seer, start, toward, distance, layers, &ignore, moment, &out );
+
+		}
+
+		bool cast_parts ( vector3 from, vector3 direction, float distance, part_hit& out, entity ignore = entity ( ) ) const {
+
+			part_ray made;
+
+			made.ignore = ignore;
+			made.from = from;
+			made.direction = direction;
+			made.distance = distance;
+
+			return at->calls->ray_cast_parts && at->calls->ray_cast_parts ( at, &made, &out );
+
+		}
+
+		bool cast_parts_seen_by ( entity seer, vector3 from, vector3 direction, float distance, part_hit& out, float moment = 0.0f ) const {
+
+			part_ray made;
+
+			made.seer = seer;
+			made.ignore = seer;
+			made.from = from;
+			made.direction = direction;
+			made.distance = distance;
+			made.moment = moment;
+			made.seen = true;
+
+			return at->calls->ray_cast_parts && at->calls->ray_cast_parts ( at, &made, &out );
 
 		}
 

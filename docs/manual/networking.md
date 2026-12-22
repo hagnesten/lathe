@@ -221,7 +221,7 @@ The client emits it while it predicts the shot, and its own systems hear it that
 - An event the server emits that the client did not guess arrives as usual, with `guess` 0.
 - A guess is right when every whole number, true or false, and entity in it matches. Numbers with a fraction may differ. When they do not match, the guess is wrong and the server's event arrives as its own.
 - An event another player would get is not guessed.
-- `cast_3d_seen_by` on the client casts against the others where the player sees them, as the server will.
+- `cast_3d_seen_by` and `cast_parts_seen_by` on the client cast against the others where the player sees them, as the server will.
 - The `network` resource counts `guesses` and `wrong_guesses`.
 
 A snapshot carries 2 more bytes when a game has guessed events. The tests `a_hit_shows_at_once_and_is_confirmed`, `a_wrong_guess_is_withdrawn_and_counted` and `a_hit_the_client_missed_comes_from_the_server` cover it at 100 ms each way with 2% loss.
@@ -271,6 +271,23 @@ rays.cast_3d_seen_by ( shooter, eye, aim, 100.0f, found );
 ```
 
 first puts those entities back where that player saw them when they fired (the tick and fraction carried by the command, plus the fraction of the tick given as the last argument, usually the fire event's `fraction`, blended between the two kept ticks around it), casts, and puts them back. The shooter itself is never moved. A player whose view is older than the kept history is held to the oldest pose kept, so a shot at where a target no longer is misses. On a client, a cast for its own player is against the others as that player sees them; offline it is an ordinary ray cast at the present.
+
+To tell a hit on the head from one on the arm, cast against the capsules around a character's bones instead ([animation.md](animation.md)):
+
+```cpp
+lathe::part_hit found;
+
+if ( rays.cast_parts_seen_by ( shooter, eye, aim, 100.0f, found, part.from ) )
+	damage = found.is ( "Head" ) ? 100.0f : 25.0f;
+```
+
+`found` names the character in `what` and the bone in `bone`, with the point, the normal and the distance. Every character near the ray is posed as the shooter saw it at that moment, then put back. `cast_parts` casts against the characters as they are now. Walls do not stop either one: cast a ray at the colliders too and keep the nearer hit.
+
+### Characters over the network
+
+The server does not send poses. It sends what a character's animator is doing (its states, how far through them it is, its parameters) with the tick that was true at, and the client runs the same animator on from there. A state is sent again when the server's animator does something the client's copy would not, such as taking a transition or getting a new parameter, and once a second in any case. A character that walks steadily costs one state a second. The tests `a_steady_walk_is_sent_once_a_second` and `a_shot_hits_the_part_the_shooter_saw` cover it, the second with a runner's legs at 100 ms each way.
+
+The client draws the others' characters, and casts against their parts, at the moment it draws their positions. Its own character's animator is predicted and corrected with the rest of its entity. A state larger than 256 bytes is not sent, and that character animates on its own on each computer.
 
 ## Running the game on every computer
 

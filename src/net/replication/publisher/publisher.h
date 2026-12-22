@@ -50,6 +50,7 @@ namespace net {
 		uint32_t changed_at = 0;
 		int32_t table = -1;
 		int32_t chunk = -1;
+		figure_run acting;
 
 	};
 
@@ -127,7 +128,7 @@ namespace net {
 
 	void publisher_drop ( publisher& of, int32_t row );
 
-	void publisher_capture ( publisher& of, const world::world& in );
+	void publisher_capture ( publisher& of, const world::world& in, int64_t tick, double step );
 
 	bool publisher_chunk_dirty ( const publisher& of, const world::world& in, int32_t table, int32_t chunk );
 

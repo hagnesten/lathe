@@ -24,6 +24,7 @@ namespace net {
 		stock::list < published_state > received;
 		uint32_t applied = 0;
 		uint32_t newest = 0;
+		figure_run acting;
 
 	};
 

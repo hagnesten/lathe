@@ -24,7 +24,7 @@ namespace play {
 
 	};
 
-	void posture_tick ( world::world& in );
+	void posture_tick ( world::world& in, world::entity only = world::entity ( ) );
 
 	void posture_goals ( world::world& in, int32_t type, int32_t order_offset, stock::list < posture_goal >& out );
 
@@ -32,9 +32,9 @@ namespace play {
 
 	bool posture_lean ( const world::world& in, const stock::list < posture_goal >& goals, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed );
 
-	void posture_reach ( world::world& in );
+	void posture_reach ( world::world& in, world::entity only );
 
-	void posture_feet ( world::world& in );
+	void posture_feet ( world::world& in, world::entity only );
 
 	bool posture_foot ( world::world& in, physics::space& space, const stock::list < world::entity >& owners, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, int32_t foot, const uint8_t* cell, stock::vector3& wanted, float& drop );
 

@@ -13,10 +13,10 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/quaternions/quaternions.h"
 
-void play::posture_tick ( world::world& in ) {
+void play::posture_tick ( world::world& in, world::entity only ) {
 
-	posture_reach ( in );
-	posture_feet ( in );
+	posture_reach ( in, only );
+	posture_feet ( in, only );
 
 }
 
@@ -144,7 +144,7 @@ bool play::posture_lean ( const world::world& in, const stock::list < posture_go
 
 }
 
-void play::posture_reach ( world::world& in ) {
+void play::posture_reach ( world::world& in, world::entity only ) {
 
 	stock::list < posture_goal > goals;
 	stock::list < world::entity > leaned;
@@ -157,7 +157,7 @@ void play::posture_reach ( world::world& in ) {
 		const animation::shelf_model* model = characters_model ( in, goal.character );
 		animation::limb_goal limb;
 
-		if ( !model || model->failed )
+		if ( !model || model->failed || ( only.valid ( ) && goal.character != only ) )
 			continue;
 
 		world::placed_transform body = world::transforms_world ( in, goal.character );
@@ -185,14 +185,17 @@ void play::posture_reach ( world::world& in ) {
 
 }
 
-void play::posture_feet ( world::world& in ) {
+void play::posture_feet ( world::world& in, world::entity only ) {
 
 	if ( in.types.feet_3d < 0 || in.types.skeleton_3d < 0 )
 		return;
 
 	stock::list < world::entity > walkers;
 
-	characters_gather ( in, in.types.feet_3d, walkers );
+	if ( !only.valid ( ) )
+		characters_gather ( in, in.types.feet_3d, walkers );
+	else if ( world::world_has ( in, only, in.types.feet_3d ) )
+		walkers.push ( only );
 
 	if ( walkers.empty ( ) )
 		return;

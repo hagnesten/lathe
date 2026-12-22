@@ -24,11 +24,7 @@ void play::characters_tick ( world::world& in, float step ) {
 	characters_rooms ( in, works );
 	characters_spread ( works, [ & ] ( character_work& one, animation::animator_scratch& scratch, animation::pose& posed ) {
 
-		if ( one.made )
-			animation::animators_step_machine ( *one.model, *one.made, one.input, one.run, step, one.out );
-		else
-			animation::animators_step_plain ( *one.model, one.input, step, one.out );
-
+		characters_work_step ( one, step );
 		characters_work_pose ( in, one, scratch, posed );
 
 	} );
@@ -223,17 +219,21 @@ void play::characters_work_state ( world::world& in, const character_work& one )
 
 }
 
-bool play::characters_state_write ( const world::world& in, world::entity one, stock::pack_writer& out ) {
+void play::characters_work_step ( character_work& one, float step ) {
 
-	character_work work;
+	if ( one.made )
+		animation::animators_step_machine ( *one.model, *one.made, one.input, one.run, step, one.out );
+	else
+		animation::animators_step_plain ( *one.model, one.input, step, one.out );
 
-	if ( !characters_work_read ( in, one, work ) )
-		return false;
+}
 
-	if ( !work.made )
-		animation::sending_plain_write ( *work.model, work.input, out );
-	else if ( animation::animators_fits ( *work.made, work.run ) )
-		animation::sending_machine_write ( *work.made, work.input, work.run, out );
+bool play::characters_work_write ( const character_work& one, stock::pack_writer& out ) {
+
+	if ( !one.made )
+		animation::sending_plain_write ( *one.model, one.input, out );
+	else if ( animation::animators_fits ( *one.made, one.run ) )
+		animation::sending_machine_write ( *one.made, one.input, one.run, out );
 	else
 		return false;
 
@@ -241,11 +241,25 @@ bool play::characters_state_write ( const world::world& in, world::entity one, s
 
 }
 
+bool play::characters_work_take ( character_work& one, stock::pack_reader& from ) {
+
+	return one.made ? animation::sending_machine_read ( *one.made, from, one.input, one.run ) : animation::sending_plain_read ( *one.model, from, one.input );
+
+}
+
+bool play::characters_state_write ( const world::world& in, world::entity one, stock::pack_writer& out ) {
+
+	character_work work;
+
+	return characters_work_read ( in, one, work ) && characters_work_write ( work, out );
+
+}
+
 bool play::characters_state_read ( world::world& in, world::entity one, stock::pack_reader& from ) {
 
 	character_work work;
 
-	if ( !characters_work_read ( in, one, work ) || !( work.made ? animation::sending_machine_read ( *work.made, from, work.input, work.run ) : animation::sending_plain_read ( *work.model, from, work.input ) ) )
+	if ( !characters_work_read ( in, one, work ) || !characters_work_take ( work, from ) )
 		return false;
 
 	characters_work_state ( in, work );

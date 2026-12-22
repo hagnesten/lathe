@@ -46,6 +46,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.arc_tangent = module_arc_tangent;
 	host.calls.ray_cast = module_ray_cast;
 	host.calls.ray_cast_seen = module_ray_cast_seen;
+	host.calls.ray_cast_parts = module_ray_cast_parts;
 	host.calls.ui_add = module_ui_add;
 	host.calls.ui_set = module_ui_set;
 	host.calls.ui_press = module_ui_press;
@@ -530,6 +531,20 @@ bool code::module_ray_cast_seen ( lathe::context* at, const lathe::entity* seer,
 		return false;
 
 	return output->ray ( *bridge->system->in, false, from, direction, distance, layers, skip.valid ( ) ? skip : who, *out );
+
+}
+
+bool code::module_ray_cast_parts ( lathe::context* at, const lathe::part_ray* ray, lathe::part_hit* out ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	module_output* output = module_output_of ( at );
+
+	if ( !ray || !out || !bridge || !bridge->system || !bridge->system->in || !output || !output->parts )
+		return false;
+
+	*out = lathe::part_hit ( );
+
+	return ray->seen && output->parts_seen ? output->parts_seen ( output->rewinder, *bridge->system->in, *ray, *out ) : output->parts ( *bridge->system->in, *ray, *out );
 
 }
 

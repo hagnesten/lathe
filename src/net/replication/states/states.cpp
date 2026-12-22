@@ -80,7 +80,7 @@ void net::state_read ( const world::world& in, const net_catalog& catalog, world
 
 bool net::state_same ( const entity_state& a, const entity_state& b ) {
 
-	if ( a.types.count ( ) != b.types.count ( ) || a.values.count ( ) != b.values.count ( ) )
+	if ( a.types.count ( ) != b.types.count ( ) || a.values.count ( ) != b.values.count ( ) || !figures_same ( a.acting, b.acting ) )
 		return false;
 
 	for ( int32_t i = 0; i < a.types.count ( ); i++ )
@@ -449,6 +449,8 @@ void net::state_encode ( stock::pack_writer& out, const net_catalog& catalog, co
 
 	}
 
+	figures_write ( now.acting, base ? &base->acting : nullptr, out );
+
 }
 
 bool net::state_decode ( stock::pack_reader& in, const net_catalog& catalog, const entity_state* base, entity_state& out ) {
@@ -545,7 +547,7 @@ bool net::state_decode ( stock::pack_reader& in, const net_catalog& catalog, con
 
 	}
 
-	return !in.failed;
+	return figures_read ( in, base ? &base->acting : nullptr, out.acting ) && !in.failed;
 
 }
 

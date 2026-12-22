@@ -1,6 +1,7 @@
 #include "play/session/session.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
+#include "play/hitting/hitting.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
 #include "play/navigating/navigating.h"
@@ -77,6 +78,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	flatten_add ( state.plan, &state.in->types );
 	navigating_add ( state.plan, &state.in->types );
 	state.host.output.ray = bodies_ray;
+	state.host.output.parts = hitting_parts;
 	state.host.output.recorder = &state;
 	state.host.output.mark = recording_mark;
 	timing_apply ( state.time, state.plan );

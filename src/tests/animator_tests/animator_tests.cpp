@@ -45,55 +45,57 @@ constinit const char* const tests::animator_layered_machine =
 	"\"layers\": [ { \"name\": \"Base\", \"states\": [ { \"name\": \"Walk\", \"clip\": \"Walk\" } ] }, "
 	"{ \"name\": \"Upper\", \"mask\": [ \"Spine\" ], \"weight_parameter\": \"aim\", \"states\": [ { \"name\": \"Aim\", \"clip\": \"Aim\" } ] } ] }";
 
-bool tests::animator_stage_open ( check& report, animator_stage& stage, const char* machine, const char* clip ) {
+const animation::shelf_model* tests::animator_shelf ( check& report, const char* machine, stock::text& root ) {
 
-	if ( !report.expect ( os::folder_temp_make ( "lathe-animator", stage.root ) == os::file_error::NONE, "a temporary folder is made" ) )
-		return false;
+	if ( !report.expect ( os::folder_temp_make ( "lathe-animator", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return nullptr;
 
 	stock::list < uint8_t > file;
-	const double step [ 2 ] = { ANIMATOR_TEST_STEP, 0.0 };
-	const double place [ 3 ] = { 0.0, 0.0, 0.0 };
+
+	figure_humanoid ( file );
+	os::file_replace ( stock::path_join ( root, "hero.glb" ), file.data ( ), file.count ( ) );
+
+	if ( machine )
+		os::file_replace ( stock::path_join ( root, "hero.machine" ), reinterpret_cast < const uint8_t* > ( machine ), stock::text ( machine ).size ( ) );
+
+	animation::shelf_open ( root );
+
+	const animation::shelf_model* model = animation::shelf_model_find ( "hero.glb" );
+
+	if ( !report.expect ( model && !model->failed, model && !model->problem.empty ( ) ? model->problem.get ( ) : "the generated humanoid loads into the animation shelf" ) )
+		return nullptr;
+
+	return model;
+
+}
+
+world::entity tests::animator_hero ( world::world& in, const double* place, bool machine, const char* clip ) {
+
+	world::entity made = world::world_create ( in );
 	world::store_handle model_path;
 	world::store_handle machine_path;
 	world::store_handle clip_name;
-
-	figure_humanoid ( file );
-	os::file_replace ( stock::path_join ( stage.root, "hero.glb" ), file.data ( ), file.count ( ) );
-
-	if ( machine )
-		os::file_replace ( stock::path_join ( stage.root, "hero.machine" ), reinterpret_cast < const uint8_t* > ( machine ), stock::text ( machine ).size ( ) );
-
-	animation::shelf_open ( stage.root );
-	stage.model = animation::shelf_model_find ( "hero.glb" );
-
-	if ( !report.expect ( stage.model && !stage.model->failed, stage.model && !stage.model->problem.empty ( ) ? stage.model->problem.get ( ) : "the generated humanoid loads into the animation shelf" ) )
-		return false;
-
-	world::world_start ( stage.game );
-	play::animating_add ( stage.plan );
-	world::schedule_build ( stage.plan );
-	stock::bytes_copy ( world::resource_add ( stage.game, stage.game.types.tick ), step, 16 );
-	stage.hero = world::world_create ( stage.game );
-	stock::bytes_copy ( world::world_add ( stage.game, stage.hero, stage.game.types.position ), place, 24 );
-	world::world_add ( stage.game, stage.hero, stage.game.types.rotation );
-	world::store_text_set ( stage.game.data, model_path, "hero.glb" );
-	stock::bytes_copy ( world::world_add ( stage.game, stage.hero, stage.game.types.model_3d ), &model_path, 8 );
-	world::world_add ( stage.game, stage.hero, stage.game.types.skeleton_3d );
-
-	uint8_t* animator = world::world_add ( stage.game, stage.hero, stage.game.types.animator_3d );
 	const float speed = 1.0f;
 	const float fade = 0.25f;
 
+	stock::bytes_copy ( world::world_add ( in, made, in.types.position ), place, 24 );
+	world::world_add ( in, made, in.types.rotation );
+	world::store_text_set ( in.data, model_path, "hero.glb" );
+	stock::bytes_copy ( world::world_add ( in, made, in.types.model_3d ), &model_path, 8 );
+	world::world_add ( in, made, in.types.skeleton_3d );
+
+	uint8_t* animator = world::world_add ( in, made, in.types.animator_3d );
+
 	if ( machine ) {
 
-		world::store_text_set ( stage.game.data, machine_path, "hero.machine" );
+		world::store_text_set ( in.data, machine_path, "hero.machine" );
 		stock::bytes_copy ( animator, &machine_path, 8 );
 
 	}
 
 	if ( clip ) {
 
-		world::store_text_set ( stage.game.data, clip_name, clip );
+		world::store_text_set ( in.data, clip_name, clip );
 		stock::bytes_copy ( animator + 8, &clip_name, 8 );
 
 	}
@@ -103,10 +105,29 @@ bool tests::animator_stage_open ( check& report, animator_stage& stage, const ch
 	animator [ 44 ] = 1;
 	animator [ 45 ] = 1;
 
-	return true;
+	return made;
 
 }
 
+bool tests::animator_stage_open ( check& report, animator_stage& stage, const char* machine, const char* clip ) {
+
+	const double step [ 2 ] = { ANIMATOR_TEST_STEP, 0.0 };
+	const double place [ 3 ] = { };
+
+	stage.model = animator_shelf ( report, machine, stage.root );
+
+	if ( !stage.model )
+		return false;
+
+	world::world_start ( stage.game );
+	play::animating_add ( stage.plan );
+	world::schedule_build ( stage.plan );
+	stock::bytes_copy ( world::resource_add ( stage.game, stage.game.types.tick ), step, 16 );
+	stage.hero = animator_hero ( stage.game, place, machine != nullptr, clip );
+
+	return true;
+
+}
 void tests::animator_stage_close ( animator_stage& stage ) {
 
 	animation::shelf_close ( );

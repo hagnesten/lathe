@@ -29,6 +29,10 @@ namespace tests {
 
 	extern const char* const animator_layered_machine;
 
+	const animation::shelf_model* animator_shelf ( check& report, const char* machine, stock::text& root );
+
+	world::entity animator_hero ( world::world& in, const double* place, bool machine, const char* clip );
+
 	bool animator_stage_open ( check& report, animator_stage& stage, const char* machine, const char* clip );
 
 	void animator_stage_close ( animator_stage& stage );

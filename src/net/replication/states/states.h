@@ -6,6 +6,7 @@
 #include "stock/codecs/packing/packing.h"
 #include "world/world/world.h"
 #include "net/replication/catalog/catalog.h"
+#include "net/replication/figures/figures.h"
 
 #define STATES_TYPES_MOST 64
 #define STATES_VALUES_MOST 4096
@@ -25,6 +26,7 @@ namespace net {
 
 		stock::list < uint16_t > types;
 		stock::list < int64_t > values;
+		figure acting;
 
 	};
 

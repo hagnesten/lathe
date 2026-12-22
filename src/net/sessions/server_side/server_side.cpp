@@ -763,7 +763,8 @@ void net::server_side_view ( const server_side& of, seat& one ) {
 void net::server_side_replicate ( server_side& of, int64_t now ) {
 
 	publisher_scan ( of.replicas, *of.in );
-	publisher_capture ( of.replicas, *of.in );
+	publisher_capture ( of.replicas, *of.in, of.tick, of.step );
+	rewind_figures_take ( of.history, of.replicas );
 
 	int32_t every = of.settings.snapshot_every > 0 ? of.settings.snapshot_every : 1;
 	bool sending = of.tick % every == 0;
@@ -948,43 +949,91 @@ void net::server_side_close ( server_side& of, int64_t now ) {
 
 }
 
-bool net::server_side_ray ( server_side& of, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) {
+bool net::server_side_seen ( server_side& of, world::entity seer, float moment, int32_t& owner, double& when, bool& limited ) {
 
-	int32_t owner = -1;
 	const uint8_t* tag = of.in && of.in->types.net_entity >= 0 ? world::world_read ( *of.in, seer, of.in->types.net_entity ) : nullptr;
+
+	owner = -1;
 
 	if ( tag )
 		stock::bytes_copy ( &owner, tag + 4, 4 );
 
-	world::entity skip = ignore.valid ( ) ? ignore : seer;
-
 	if ( owner < 0 || owner >= of.seats.count ( ) || !of.seats [ owner ].viewing )
-		return play::bodies_ray ( *of.in, false, from, direction, distance, layers, skip, out );
+		return false;
 
 	const seat& one = of.seats [ owner ];
 	double part = stock::clamp ( static_cast < double > ( moment ), 0.0, 1.0 );
-	double when = static_cast < double > ( one.view_tick ) + one.view_fraction + part;
 	double oldest = static_cast < double > ( of.tick - 1 ) + part - static_cast < double > ( of.settings.history ) / 1.0e9 / of.step;
-	bool limited = when < oldest;
+
+	when = static_cast < double > ( one.view_tick ) + one.view_fraction + part;
+	limited = when < oldest;
 
 	if ( limited )
 		of.history.clamped++;
 
 	when = stock::max ( when, oldest );
 
-	if ( !of.shots.on )
-		return rewind_cast ( of.history, *of.in, when, skip, from, direction, distance, layers, out );
+	return true;
+
+}
+
+bool net::server_side_ray ( server_side& of, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) {
+
+	world::entity skip = ignore.valid ( ) ? ignore : seer;
+	int32_t owner = -1;
+	double when = 0.0;
+	bool limited = false;
+
+	if ( !server_side_seen ( of, seer, moment, owner, when, limited ) )
+		return play::bodies_ray ( *of.in, false, from, direction, distance, layers, skip, out );
 
 	shot fired = shots_start ( of.tick, owner, moment, from, direction, distance, layers );
-	bool hit = rewind_cast ( of.history, *of.in, when, skip, from, direction, distance, layers, out, &fired );
+	bool hit = rewind_cast ( of.history, *of.in, when, skip, from, direction, distance, layers, out, of.shots.on ? &fired : nullptr );
 
-	fired.limited = fired.limited || limited;
-	shots_add ( of.shots, fired );
+	server_side_fired ( of, fired, limited );
 
 	return hit;
 
 }
 
+bool net::server_side_parts ( server_side& of, const lathe::part_ray& ray, lathe::part_hit& out ) {
+
+	world::entity seer;
+	int32_t owner = -1;
+	double when = 0.0;
+	bool limited = false;
+
+	stock::bytes_copy ( &seer, &ray.seer, 8 );
+
+	if ( !server_side_seen ( of, seer, ray.moment, owner, when, limited ) )
+		return play::hitting_parts ( *of.in, ray, out );
+
+	shot fired = shots_start ( of.tick, owner, ray.moment, &ray.from.x, &ray.direction.x, ray.distance, SHOTS_PARTS );
+	bool hit = rewind_parts ( of.history, *of.in, when, of.step, ray, out, of.shots.on ? &fired : nullptr );
+
+	server_side_fired ( of, fired, limited );
+
+	return hit;
+
+}
+
+void net::server_side_fired ( server_side& of, shot& fired, bool limited ) {
+
+	if ( !of.shots.on )
+		return;
+
+	fired.limited = fired.limited || limited;
+	shots_add ( of.shots, fired );
+
+}
+
+bool net::server_side_parts_given ( void* given, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) {
+
+	server_side* of = static_cast < server_side* > ( given );
+
+	return of && of->in == &in ? server_side_parts ( *of, ray, out ) : play::hitting_parts ( in, ray, out );
+
+}
 bool net::server_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) {
 
 	server_side* of = static_cast < server_side* > ( given );

@@ -81,6 +81,8 @@ namespace code {
 		bool ( *ray ) ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out ) = nullptr;
 		void* rewinder = nullptr;
 		bool ( *ray_seen ) ( void* rewinder, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) = nullptr;
+		bool ( *parts ) ( world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
+		bool ( *parts_seen ) ( void* rewinder, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
 		void ( *lights ) ( void* given, const float* ambient, const graphics::flat_light* lights, int32_t count, const float* points, int32_t point_count, float width, float height ) = nullptr;
 		void ( *mesh ) ( void* given, const module_mesh& one ) = nullptr;
 		void* stage = nullptr;
@@ -213,6 +215,8 @@ namespace code {
 	bool module_ray_cast_seen ( lathe::context* at, const lathe::entity* seer, const float* from, const float* direction, float distance, uint32_t layers, const lathe::entity* ignore, float moment, lathe::hit* out );
 
 	void module_random_start ( lathe::context* at, const lathe::entity* one, lathe::random_stream* out );
+
+	bool module_ray_cast_parts ( lathe::context* at, const lathe::part_ray* ray, lathe::part_hit* out );
 
 	world::entity module_entity ( lathe::entity which );
 

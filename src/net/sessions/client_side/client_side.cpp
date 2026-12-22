@@ -1,6 +1,7 @@
 #include "net/sessions/client_side/client_side.h"
 #include "net/sessions/ticking/ticking.h"
 #include "net/replication/messages/messages.h"
+#include "play/animating/animating.h"
 #include "play/bodies/bodies.h"
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
@@ -532,6 +533,8 @@ bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 
 		kept.tick = of.tick;
 		state_read ( *of.in, of.replicas.catalog, owned, of.replicas.ids, kept.state );
+		kept.acting = play::character_work ( );
+		play::characters_work_read ( *of.in, owned, kept.acting );
 
 	}
 
@@ -584,14 +587,23 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 
 	predicted& kept = of.history [ static_cast < int32_t > ( tick % CLIENT_SIDE_PREDICTED ) ];
 
-	if ( kept.tick == tick && client_side_close_enough ( of, kept.state, truth ) )
+	mirrored* known = mirror_find ( of.replicas, of.owned_net, false );
+	play::character_work acting;
+	bool acts = known && truth.acting.tick >= 0 && truth.acting.tick <= tick && figures_at ( *of.in, owned, truth.acting, static_cast < double > ( tick ), of.step, known->acting, acting );
+
+	if ( kept.tick == tick && client_side_close_enough ( of, kept.state, truth ) && ( !acts || figures_close ( acting, kept.acting ) ) )
 		return;
 
 	if ( tick >= of.tick ) {
 
 		state_write ( *of.in, of.replicas.catalog, owned, truth, of.replicas.ids );
+
+		if ( acts )
+			play::characters_work_state ( *of.in, acting );
+
 		kept.tick = tick;
 		kept.state = truth;
+		kept.acting = acting;
 
 		return;
 
@@ -609,8 +621,13 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 
 	world::snapshot_take ( *of.in, saved );
 	state_write ( *of.in, of.replicas.catalog, owned, truth, of.replicas.ids );
+
+	if ( acts )
+		play::characters_work_state ( *of.in, acting );
+
 	kept.tick = tick;
 	kept.state = truth;
+	kept.acting = acting;
 	of.events.muted = true;
 
 	if ( of.rerunning )
@@ -632,6 +649,8 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 
 		again.tick = t;
 		state_read ( *of.in, of.replicas.catalog, owned, of.replicas.ids, again.state );
+		again.acting = play::character_work ( );
+		play::characters_work_read ( *of.in, owned, again.acting );
 
 	}
 
@@ -643,8 +662,13 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 	entity_state result;
 
 	state_read ( *of.in, of.replicas.catalog, owned, of.replicas.ids, result );
+	acts = play::characters_work_read ( *of.in, owned, acting );
 	world::snapshot_restore ( *of.in, saved );
 	state_write ( *of.in, of.replicas.catalog, owned, result, of.replicas.ids );
+
+	if ( acts )
+		play::characters_work_state ( *of.in, acting );
+
 	client_side_place ( *of.in, owned, after );
 
 	double size = 0.0;
@@ -806,6 +830,7 @@ double net::client_side_settled ( const client_side& of, double ticks ) {
 void net::client_side_others ( client_side& of, double time ) {
 
 	of.drawn.clear ( );
+	of.drawn_time = time;
 
 	if ( !of.welcomed || of.in->types.position < 0 )
 		return;
@@ -846,6 +871,104 @@ void net::client_side_others ( client_side& of, double time ) {
 
 }
 
+void net::client_side_figures ( client_side& of ) {
+
+	bool posed = false;
+
+	for ( mirrored& one : of.replicas.entities ) {
+
+		play::character_work then;
+
+		if ( one.net == 0 || !one.spawned || one.owner == of.slot || !world::entities_alive ( of.in->entities, one.local ) || !client_side_figure ( of, one, of.drawn_time, then ) )
+			continue;
+
+		play::characters_work_state ( *of.in, then );
+		posed = true;
+
+	}
+
+	if ( posed )
+		play::animating_repose ( *of.in );
+
+}
+
+bool net::client_side_figure ( client_side& of, mirrored& one, double time, play::character_work& out ) {
+
+	const figure* seen = nullptr;
+	const figure* first = nullptr;
+
+	for ( const published_state& kept : one.received ) {
+
+		const figure& each = kept.state.acting;
+
+		if ( each.tick < 0 )
+			continue;
+
+		if ( !first || each.tick < first->tick )
+			first = &each;
+
+		if ( static_cast < double > ( each.tick ) <= time && ( !seen || each.tick > seen->tick ) )
+			seen = &each;
+
+	}
+
+	if ( !first )
+		return false;
+
+	return figures_at ( *of.in, one.local, seen ? *seen : *first, stock::max ( time, static_cast < double > ( first->tick ) ), of.step, one.acting, out );
+
+}
+
+void net::client_side_pose_put ( void* given, world::world& in, world::entity one ) {
+
+	client_side& of = *static_cast < client_side* > ( given );
+	mirrored* known = mirror_find ( of.replicas, ids_net ( of.replicas.ids, one ), false );
+	play::character_work then;
+
+	if ( known && client_side_figure ( of, *known, of.drawn_time, then ) )
+		play::animating_pose ( in, then );
+
+}
+
+void net::client_side_noted ( client_side& of, float moment, const float* from, const float* direction, float distance, uint32_t layers, bool hit, const lathe::hit& found ) {
+
+	if ( !of.shots.on || of.shots.tick < 0 )
+		return;
+
+	shot fired = shots_start ( of.shots.tick, of.slot, moment, from, direction, distance, layers );
+
+	fired.seen = of.seen_time + static_cast < double > ( fired.moment );
+	shots_land ( fired, *of.in, hit, found );
+
+	for ( const rewind_saved& kept : of.drawn )
+		shots_near ( fired, *of.in, kept.who );
+
+	shots_add ( of.shots, fired );
+
+}
+
+bool net::client_side_parts_given ( void* given, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) {
+
+	client_side* of = static_cast < client_side* > ( given );
+	play::hitting_poser poser = { client_side_pose_put, of };
+	world::entity seer;
+
+	stock::bytes_copy ( &seer, &ray.seer, 8 );
+
+	if ( !of || of->in != &in || !( seer == of->owned ) )
+		return play::hitting_parts ( in, ray, out );
+
+	client_side_others ( *of, of->seen_time + stock::clamp ( static_cast < double > ( ray.moment ), 0.0, 1.0 ) );
+
+	bool hit = play::hitting_parts_posed ( in, ray, &poser, out );
+
+	client_side_noted ( *of, ray.moment, &ray.from.x, &ray.direction.x, ray.distance, SHOTS_PARTS, hit, { out.what, out.point, out.normal, out.distance } );
+	client_side_view_end ( *of );
+
+	return hit;
+
+}
+
 bool net::client_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) {
 
 	client_side* of = static_cast < client_side* > ( given );
@@ -858,26 +981,12 @@ bool net::client_side_ray_given ( void* given, world::world& in, world::entity s
 
 	bool hit = play::bodies_ray ( in, false, from, direction, distance, layers, skip, out );
 
-	if ( of->shots.on && of->shots.tick >= 0 ) {
-
-		shot fired = shots_start ( of->shots.tick, of->slot, moment, from, direction, distance, layers );
-
-		fired.seen = of->seen_time + static_cast < double > ( fired.moment );
-		shots_land ( fired, in, hit, out );
-
-		for ( const rewind_saved& kept : of->drawn )
-			shots_near ( fired, in, kept.who );
-
-		shots_add ( of->shots, fired );
-
-	}
-
+	client_side_noted ( *of, moment, from, direction, distance, layers, hit, out );
 	client_side_view_end ( *of );
 
 	return hit;
 
 }
-
 bool net::client_side_seat_ask ( void* given, const lathe::seat_request& one ) {
 
 	const client_side& of = *static_cast < const client_side* > ( given );
@@ -897,7 +1006,26 @@ void net::client_side_ask ( client_side& of, const shot& ruled ) {
 
 	of.seen_time = static_cast < double > ( command->view_tick ) + inputs_fraction ( command->view_fraction );
 	of.shots.tick = ruled.tick;
-	client_side_ray_given ( &of, *of.in, of.owned, ruled.from, ruled.direction, ruled.distance, ruled.layers, world::entity ( ), ruled.moment, ignored );
+
+	if ( ruled.layers == SHOTS_PARTS ) {
+
+		lathe::part_ray ray;
+		lathe::part_hit found;
+
+		stock::bytes_copy ( &ray.seer, &of.owned, 8 );
+		ray.ignore = ray.seer;
+		stock::bytes_copy ( &ray.from, ruled.from, 12 );
+		stock::bytes_copy ( &ray.direction, ruled.direction, 12 );
+		ray.distance = ruled.distance;
+		ray.moment = ruled.moment;
+		client_side_parts_given ( &of, *of.in, ray, found );
+
+	} else {
+
+		client_side_ray_given ( &of, *of.in, of.owned, ruled.from, ruled.direction, ruled.distance, ruled.layers, world::entity ( ), ruled.moment, ignored );
+
+	}
+
 	of.shots.tick = -1;
 	of.seen_time = kept;
 	of.shots.kept.back ( ).asked = true;
@@ -916,6 +1044,7 @@ void net::client_side_view_begin ( client_side& of, double part ) {
 	}
 
 	client_side_others ( of, of.view_time + part );
+	client_side_figures ( of );
 
 	double left = client_side_settled ( of, part );
 	double place [ 3 ] = { };

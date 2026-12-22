@@ -6,7 +6,7 @@
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/math/scalar/scalar.h"
 
-void play::tying_tick ( world::world& in ) {
+void play::tying_tick ( world::world& in, world::entity only ) {
 
 	stock::list < posture_goal > holders;
 	animation::pose posed;
@@ -18,7 +18,7 @@ void play::tying_tick ( world::world& in ) {
 		const animation::shelf_model* model = characters_model ( in, one.character );
 		animation::tie_rule rule;
 
-		if ( !model || model->failed || !tying_rule ( in, one.holder, one.character, model->bones, rule ) || !characters_pose_read ( in, one.character, model->bones, posed ) )
+		if ( !model || model->failed || ( only.valid ( ) && one.character != only ) || !tying_rule ( in, one.holder, one.character, model->bones, rule ) || !characters_pose_read ( in, one.character, model->bones, posed ) )
 			continue;
 
 		if ( animation::ties_solve ( model->bones, posed, rule ) )

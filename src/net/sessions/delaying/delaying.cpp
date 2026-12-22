@@ -1,4 +1,5 @@
 #include "net/sessions/delaying/delaying.h"
+#include "net/sessions/ticking/ticking.h"
 
 void net::delaying_start ( delayed_game& of, const world::world& from, int64_t ticks, int32_t slots ) {
 
@@ -77,7 +78,7 @@ bool net::delaying_show ( delayed_game& of, int64_t now ) {
 
 	of.tick = wanted;
 	publisher_scan ( of.replicas, of.in );
-	publisher_capture ( of.replicas, of.in );
+	publisher_capture ( of.replicas, of.in, of.tick, ticking_step ( of.in ) );
 
 	return true;
 

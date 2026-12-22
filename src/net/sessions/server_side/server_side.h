@@ -186,7 +186,15 @@ namespace net {
 
 	void server_side_close ( server_side& of, int64_t now );
 
+	bool server_side_seen ( server_side& of, world::entity seer, float moment, int32_t& owner, double& when, bool& limited );
+
 	bool server_side_ray ( server_side& of, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out );
+
+	bool server_side_parts ( server_side& of, const lathe::part_ray& ray, lathe::part_hit& out );
+
+	void server_side_fired ( server_side& of, shot& fired, bool limited );
+
+	bool server_side_parts_given ( void* given, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out );
 
 	bool server_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out );
 

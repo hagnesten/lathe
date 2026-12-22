@@ -9,7 +9,7 @@
 
 namespace play {
 
-	void tying_tick ( world::world& in );
+	void tying_tick ( world::world& in, world::entity only = world::entity ( ) );
 
 	bool tying_rule ( const world::world& in, world::entity holder, world::entity character, const animation::skeleton& bones, animation::tie_rule& out );
 

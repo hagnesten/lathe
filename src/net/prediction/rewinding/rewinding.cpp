@@ -1,5 +1,7 @@
 #include "net/prediction/rewinding/rewinding.h"
+#include "play/animating/animating.h"
 #include "play/bodies/bodies.h"
+#include "play/characters/characters.h"
 #include "world/queries/queries.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
@@ -194,6 +196,19 @@ void net::rewind_restore ( world::world& in, const stock::list < rewind_saved >&
 
 }
 
+void net::rewind_note ( const rewind_history& of, const world::world& in, double when, bool hit, const lathe::hit& found, const stock::list < rewind_saved >& saved, shot& out ) {
+
+	double oldest = static_cast < double > ( rewind_oldest ( of ) );
+
+	out.limited = when < oldest;
+	out.seen = stock::clamp ( when, oldest, static_cast < double > ( of.newest ) );
+	shots_land ( out, in, hit, found );
+
+	for ( const rewind_saved& kept : saved )
+		shots_near ( out, in, kept.who );
+
+}
+
 bool net::rewind_cast ( rewind_history& of, world::world& in, double when, world::entity shooter, const float* from, const float* direction, float distance, uint32_t layers, lathe::hit& out, shot* noted ) {
 
 	stock::list < rewind_saved > saved;
@@ -203,18 +218,95 @@ bool net::rewind_cast ( rewind_history& of, world::world& in, double when, world
 
 	bool hit = play::bodies_ray ( in, false, from, direction, distance, layers, shooter, out );
 
-	if ( noted ) {
+	if ( noted )
+		rewind_note ( of, in, when, hit, out, saved, *noted );
 
-		double oldest = static_cast < double > ( rewind_oldest ( of ) );
+	rewind_restore ( in, saved );
 
-		noted->limited = when < oldest;
-		noted->seen = stock::clamp ( when, oldest, static_cast < double > ( of.newest ) );
-		shots_land ( *noted, in, hit, out );
+	return hit;
 
-		for ( const rewind_saved& kept : saved )
-			shots_near ( *noted, in, kept.who );
+}
+
+void net::rewind_figures_take ( rewind_history& of, const publisher& from ) {
+
+	of.figures.resize ( from.entities.count ( ) );
+
+	for ( int32_t row = 0; row < from.entities.count ( ); row++ ) {
+
+		const published& one = from.entities [ row ];
+		rewind_figures& into = of.figures [ row ];
+
+		if ( !( into.who == one.local ) )
+			into = { one.local };
+
+		if ( !one.alive || one.history.empty ( ) || one.history.back ( ).state.acting.tick < 0 )
+			continue;
+
+		const figure& now = one.history.back ( ).state.acting;
+
+		if ( into.kept.empty ( ) || into.kept.back ( ).tick != now.tick )
+			into.kept.push ( now );
+
+		while ( into.kept.count ( ) > 1 && into.kept [ 1 ].tick <= of.newest - of.frames.count ( ) )
+			into.kept.remove ( 0 );
 
 	}
+
+}
+void net::rewind_pose_put ( void* given, world::world& in, world::entity one ) {
+
+	rewind_posing& posing = *static_cast < rewind_posing* > ( given );
+	const animation::shelf_model* model = play::characters_model ( in, one );
+
+	for ( const rewind_figures& acting : posing.of->figures ) {
+
+		const figure* seen = nullptr;
+		figure_run run;
+		play::character_work then;
+		rewind_posed kept;
+
+		if ( !( acting.who == one ) )
+			continue;
+
+		for ( const figure& each : acting.kept )
+			if ( !seen || static_cast < double > ( each.tick ) <= posing.when )
+				seen = &each;
+
+		if ( !seen || !model || !figures_at ( in, one, *seen, posing.when, posing.step, run, then ) )
+			return;
+
+		kept.who = one;
+		play::characters_pose_read ( in, one, model->bones, kept.posed );
+		posing.saved.push ( stock::move ( kept ) );
+		play::animating_pose ( in, then );
+
+		return;
+
+	}
+
+}
+
+bool net::rewind_parts ( rewind_history& of, world::world& in, double when, double step, const lathe::part_ray& ray, lathe::part_hit& out, shot* noted ) {
+
+	stock::list < rewind_saved > saved;
+	rewind_posing posing;
+	play::hitting_poser poser = { rewind_pose_put, &posing };
+	world::entity shooter;
+
+	stock::bytes_copy ( &shooter, &ray.seer, 8 );
+	of.casts++;
+	posing.of = &of;
+	posing.when = stock::clamp ( when, static_cast < double > ( rewind_oldest ( of ) ), static_cast < double > ( of.newest ) );
+	posing.step = step;
+	rewind_apply ( of, in, when, shooter, saved );
+
+	bool hit = play::hitting_parts_posed ( in, ray, &poser, out );
+
+	if ( noted )
+		rewind_note ( of, in, when, hit, { out.what, out.point, out.normal, out.distance }, saved, *noted );
+
+	for ( const rewind_posed& kept : posing.saved )
+		play::characters_pose_write ( in, kept.who, kept.posed );
 
 	rewind_restore ( in, saved );
 

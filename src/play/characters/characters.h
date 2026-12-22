@@ -54,6 +54,12 @@ namespace play {
 
 	void characters_work_keep ( world::world& in, const character_work& one );
 
+	void characters_work_step ( character_work& one, float step );
+
+	bool characters_work_write ( const character_work& one, stock::pack_writer& out );
+
+	bool characters_work_take ( character_work& one, stock::pack_reader& from );
+
 	bool characters_state_write ( const world::world& in, world::entity one, stock::pack_writer& out );
 
 	bool characters_state_read ( world::world& in, world::entity one, stock::pack_reader& from );

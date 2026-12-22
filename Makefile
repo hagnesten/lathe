@@ -428,6 +428,7 @@ SOURCES = \
 	src/net/prediction/rewinding/rewinding.cpp \
 	src/net/prediction/shots/shots.cpp \
 	src/net/replication/catalog/catalog.cpp \
+	src/net/replication/figures/figures.cpp \
 	src/net/replication/guessing/guessing.cpp \
 	src/net/replication/mirror/mirror.cpp \
 	src/net/replication/publisher/publisher.cpp \
@@ -739,6 +740,7 @@ SOURCES = \
 	src/stock/strings/utf/utf.cpp \
 	src/stock/strings/writer/writer.cpp \
 	src/stock/threading/atomic/atomic.cpp \
+	src/tests/acting_tests/acting_tests.cpp \
 	src/tests/actions_tests/actions_tests.cpp \
 	src/tests/animator_tests/animator_tests.cpp \
 	src/tests/answering_tests/answering_tests.cpp \
@@ -1602,6 +1604,7 @@ HEADERS = \
 	src/net/prediction/rewinding/rewinding.h \
 	src/net/prediction/shots/shots.h \
 	src/net/replication/catalog/catalog.h \
+	src/net/replication/figures/figures.h \
 	src/net/replication/guessing/guessing.h \
 	src/net/replication/messages/messages.h \
 	src/net/replication/mirror/mirror.h \
@@ -1931,6 +1934,7 @@ HEADERS = \
 	src/stock/strings/utf/utf.h \
 	src/stock/strings/writer/writer.h \
 	src/stock/threading/atomic/atomic.h \
+	src/tests/acting_tests/acting_tests.h \
 	src/tests/actions_tests/actions_tests.h \
 	src/tests/animator_tests/animator_tests.h \
 	src/tests/answering_tests/answering_tests.h \

@@ -172,7 +172,7 @@ void net::publisher_drop ( publisher& of, int32_t row ) {
 
 }
 
-void net::publisher_capture ( publisher& of, const world::world& in ) {
+void net::publisher_capture ( publisher& of, const world::world& in, int64_t tick, double step ) {
 
 	of.snapshot++;
 
@@ -188,7 +188,15 @@ void net::publisher_capture ( publisher& of, const world::world& in ) {
 		if ( !slot )
 			continue;
 
-		bool dirty = one.history.empty ( ) || slot->table != one.table || slot->chunk != one.chunk || publisher_chunk_dirty ( of, in, slot->table, slot->chunk );
+		figure acting;
+
+		if ( !one.history.empty ( ) )
+			acting = one.history.back ( ).state.acting;
+
+		if ( in.types.animator_3d >= 0 && world::world_has ( in, one.local, in.types.animator_3d ) )
+			figures_capture ( in, one.local, tick, step, one.acting, acting );
+
+		bool dirty = one.history.empty ( ) || !figures_same ( one.history.back ( ).state.acting, acting ) || slot->table != one.table || slot->chunk != one.chunk || publisher_chunk_dirty ( of, in, slot->table, slot->chunk );
 
 		if ( !dirty )
 			continue;
@@ -196,6 +204,7 @@ void net::publisher_capture ( publisher& of, const world::world& in ) {
 		one.table = slot->table;
 		one.chunk = slot->chunk;
 		state_read ( in, of.catalog, one.local, of.ids, read );
+		read.acting = acting;
 
 		if ( in.types.position >= 0 ) {
 

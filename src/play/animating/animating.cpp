@@ -125,6 +125,18 @@ void play::animating_repose ( world::world& in ) {
 
 }
 
+void play::animating_pose ( world::world& in, const character_work& one ) {
+
+	animation::animator_scratch scratch;
+	animation::pose posed;
+
+	characters_pose_room ( in, one.one, one.model->bones.joints.count ( ), one.model->bones.weight_count );
+	characters_work_pose ( in, one, scratch, posed );
+	posture_tick ( in, one.one );
+	tying_tick ( in, one.one );
+
+}
+
 void play::animating_clips ( world::world& in, double step ) {
 
 	if ( in.types.animation_3d < 0 )
