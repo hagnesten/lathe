@@ -72,7 +72,7 @@ bool code::encode_rm ( encode_output& out, int32_t reg_field, const machine_oper
 
 	}
 
-	if ( rm.kind != machine_kind::MEMORY || rm.slot >= 0 || rm.incoming >= 0 )
+	if ( rm.kind != machine_kind::MEMORY || rm.slot >= 0 || rm.incoming != MACHINE_NOT_INCOMING )
 		return false;
 
 	if ( rm.symbol >= 0 ) {

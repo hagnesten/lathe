@@ -122,6 +122,20 @@ void tests::signaling_nans_keep_their_bits ( check& report ) {
 	conform_refused ( "double x = __builtin_nan ( \"a\" );\n", "this built-in function takes a whole number in a string, or an empty string", 1, 28, report );
 
 }
+
+void tests::functions_know_their_caller ( check& report ) {
+
+	language_runs ( R"(
+		__declspec ( noinline ) unsigned char* where ( int a, int b, int c, int d, int e ) { volatile int room [ 20 ]; room [ a ] = e; void* held = _ReturnAddress ( ); return *static_cast < void** > ( _AddressOfReturnAddress ( ) ) == held && room [ a ] == 5 ? static_cast < unsigned char* > ( held ) : nullptr; }
+		__declspec ( noinline ) int stops ( int n ) { if ( n ) __debugbreak ( ); return 7; }
+		int failed ( ) {
+			unsigned char* first = where ( 1, 2, 3, 4, 5 ); unsigned char* second = where ( 1, 2, 3, 4, 5 ); if ( !first || !second || first == second || first [ -5 ] != 0xE8 || second [ -5 ] != 0xE8 ) return 1;
+			const unsigned char* code = reinterpret_cast < const unsigned char* > ( &stops ); while ( *code != 0xCC && *code != 0xC3 ) code++; return *code == 0xCC && stops ( 0 ) == 7 ? 0 : 2;
+		}
+	)", "the return address lies after the call that pushed it, and a breakpoint is one int3", report );
+
+}
+
 void tests::supplied_tests ( suite& into ) {
 
 	into.add ( "library_functions_run_at_compile_time", library_functions_run_at_compile_time );
@@ -132,5 +146,6 @@ void tests::supplied_tests ( suite& into ) {
 	into.add ( "padding_is_zeroed", padding_is_zeroed );
 	into.add ( "code_knows_when_it_runs_at_compile_time", code_knows_when_it_runs_at_compile_time );
 	into.add ( "signaling_nans_keep_their_bits", signaling_nans_keep_their_bits );
+	into.add ( "functions_know_their_caller", functions_know_their_caller );
 
 }

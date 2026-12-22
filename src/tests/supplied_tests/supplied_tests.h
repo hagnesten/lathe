@@ -20,6 +20,8 @@ namespace tests {
 
 	void signaling_nans_keep_their_bits ( check& report );
 
+	void functions_know_their_caller ( check& report );
+
 	void supplied_tests ( suite& into );
 
 }

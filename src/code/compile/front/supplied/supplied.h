@@ -3,7 +3,7 @@
 #include "code/compile/front/types/types.h"
 #include "code/compile/middle/ir/ir.h"
 
-#define SUPPLIED_COUNT 206
+#define SUPPLIED_COUNT 209
 #define SUPPLIED_STRICT_ORDER 5
 
 namespace code {
@@ -48,6 +48,8 @@ namespace code {
 		PLAIN_LOAD,
 		PLAIN_STORE,
 		BARRIER,
+		BREAK,
+		RETURN_PLACE,
 		FIND_BIT,
 		TEST_BIT,
 		COUNT_BITS,

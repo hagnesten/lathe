@@ -47,6 +47,7 @@
 #define MACHINE_CC_LE 14
 #define MACHINE_CC_G 15
 #define MACHINE_OP_COUNT 73
+#define MACHINE_NOT_INCOMING -1
 #define MACHINE_THREAD_BLOCKS 0x58
 
 namespace code {
@@ -148,7 +149,7 @@ namespace code {
 		int64_t value = 0;
 		int32_t symbol = -1;
 		int32_t slot = -1;
-		int64_t incoming = -1;
+		int64_t incoming = MACHINE_NOT_INCOMING;
 
 	};
 

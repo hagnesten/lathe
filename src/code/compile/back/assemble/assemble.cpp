@@ -75,11 +75,11 @@ bool code::assemble_resolve ( machine_operand& operand, const machine_function& 
 
 	}
 
-	if ( operand.incoming >= 0 ) {
+	if ( operand.incoming != MACHINE_NOT_INCOMING ) {
 
 		operand.reg = MACHINE_RSP;
 		operand.value += frame.size + 8 * frame.push_count + 8 + operand.incoming;
-		operand.incoming = -1;
+		operand.incoming = MACHINE_NOT_INCOMING;
 
 	}
 

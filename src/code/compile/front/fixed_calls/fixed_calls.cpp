@@ -131,6 +131,31 @@ int32_t code::fixed_calls_lower ( translation& t, const supplied_function& calle
 
 		}
 
+		case supplied_kind::BREAK: {
+
+			ir_listing stop;
+
+			if ( !lower_live ( t ) )
+				return -1;
+
+			stop.bytes.push ( 0xCC );
+			ir_list ( *lower_function ( t ), stock::move ( stop ), values );
+
+			return -1;
+
+		}
+
+		case supplied_kind::RETURN_PLACE: {
+
+			if ( !lower_live ( t ) )
+				return -1;
+
+			int32_t held = ir_incoming ( *lower_function ( t ), -8 );
+
+			return called.op == ir_op::LOAD ? lower_load ( t, result, held ) : held;
+
+		}
+
 		case supplied_kind::PLAIN_STORE:
 
 			lower_store ( t, values [ 0 ], values [ 1 ] );
