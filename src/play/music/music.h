@@ -13,6 +13,13 @@
 
 namespace play {
 
+	struct music_span {
+
+		bool looping = true;
+		double seconds = 0.0;
+
+	};
+
 	struct music_track {
 
 		stock::text path;
@@ -38,7 +45,9 @@ namespace play {
 
 	bool music_play ( music_state& state, sound::mixer& mixer, const stock::text& path, const sound::voice_settings& how, stock::text& why );
 
-	music_track* music_begin ( music_state& state, sound::mixer& mixer, const stock::text& path, const sound::voice_settings& how, stock::text& why );
+	music_track* music_begin ( music_state& state, sound::mixer& mixer, const stock::text& path, const sound::voice_settings& how, stock::text& why, const music_span& span = music_span ( ) );
+
+	bool music_cut ( sound::stream_source& source, double seconds, stock::text& why );
 
 	void music_leave ( music_track& track, sound::mixer& mixer, int32_t fade_frames );
 

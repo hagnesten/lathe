@@ -10,6 +10,7 @@
 #include "gui/game/sheet/sheet.h"
 #include "gui/languages/strings/strings.h"
 #include "image/decoding/decoding.h"
+#include "sound/sources/score/score.h"
 #include "sound/sources/sets/sets.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -381,6 +382,9 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 
 	ship_scene_files ( scene, named );
 
+	if ( !asked.server )
+		ship_sound_files ( asked, named );
+
 	for ( int32_t n = 0; n < named.count ( ); n++ ) {
 
 		stock::text relative = named [ n ];
@@ -465,6 +469,30 @@ bool ship::ship_shown ( const stock::text& path ) {
 	content::asset_kind kind = content::kinds_of ( path );
 
 	return kind == content::asset_kind::PICTURE || kind == content::asset_kind::SOUND || kind == content::asset_kind::FONT;
+
+}
+
+void ship::ship_sound_files ( const ship_request& asked, stock::list < stock::text >& out ) {
+
+	stock::list < os::folder_entry > found;
+	stock::text shipped = stock::writer ( ).add ( stock::path_normalize ( asked.out ) ).letter ( '/' ).take ( );
+
+	if ( asked.content.empty ( ) )
+		return;
+
+	os::folder_walk ( asked.content, found );
+
+	for ( const os::folder_entry& one : found ) {
+
+		bool sound = content::kinds_of ( one.name ) == content::asset_kind::SOUND || one.name.ends ( SCORE_EXTENSION );
+
+		if ( one.folder || !sound || one.name.starts ( "." ) || one.name.find ( "/." ) >= 0 )
+			continue;
+
+		if ( !stock::path_normalize ( stock::path_join ( asked.content, one.name ) ).starts ( shipped.get ( ) ) && out.find ( one.name ) < 0 )
+			out.push ( one.name );
+
+	}
 
 }
 

@@ -23,6 +23,7 @@ namespace sound {
 		LOOPING,
 		PRIORITY,
 		ROUTE,
+		FORGET,
 		BUS_OPEN,
 		BUS_GAIN,
 		BUS_MUTE,
@@ -44,6 +45,7 @@ namespace sound {
 		int32_t number = 0;
 		int32_t frames = 0;
 		int64_t at = 0;
+		int64_t due = -1;
 		float value = 0.0f;
 		const void* thing = nullptr;
 		stream_source* stream = nullptr;

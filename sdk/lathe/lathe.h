@@ -1697,7 +1697,12 @@ namespace lathe {
 		MUSIC,
 		MOOD,
 		PLAY_AT,
-		CHOOSE
+		CHOOSE,
+		SCORE,
+		SCORE_END,
+		PART,
+		LAYER,
+		HIT
 
 	};
 
@@ -1715,6 +1720,26 @@ namespace lathe {
 		float near = 1.0f;
 		float far = 40.0f;
 		float walls = 0.0f;
+		int64_t when = -1;
+
+	};
+
+	struct sound_facts {
+
+		int64_t frame = 0;
+		int32_t sample_rate = 0;
+		int32_t bar = 0;
+		double beat = 0.0;
+		float tempo = 0.0f;
+		char part [ 32 ] = { };
+		int64_t next_beat = 0;
+		int64_t next_bar = 0;
+
+		int64_t after ( double seconds ) const {
+
+			return frame + static_cast < int64_t > ( seconds * sample_rate );
+
+		}
 
 	};
 
@@ -2133,6 +2158,7 @@ namespace lathe {
 		bool ( *online_speaking ) ( context* at, int32_t slot ) = nullptr;
 		bool ( *web_ask ) ( context* at, web_act act, int32_t* number, const web_request* request, web_answer* out ) = nullptr;
 		int32_t ( *microphone_ask ) ( context* at, const microphone_request* request, microphone_facts* facts ) = nullptr;
+		void ( *sound_look ) ( context* at, sound_facts* facts ) = nullptr;
 
 	};
 
@@ -2764,6 +2790,85 @@ namespace lathe {
 			made.near = near;
 			made.far = far;
 			made.walls = walls;
+			ask ( made );
+
+		}
+
+		void play_when ( int64_t frame, const char* name, float volume = 1.0f, float pitch = 1.0f, const char* bus = nullptr ) const {
+
+			sound_request made;
+
+			made.name = name;
+			made.value = volume;
+			made.pitch = pitch;
+			made.bus = bus;
+			made.when = frame;
+			ask ( made );
+
+		}
+
+		sound_facts look ( ) const {
+
+			sound_facts facts;
+
+			if ( at->calls->sound_look )
+				at->calls->sound_look ( at, &facts );
+
+			return facts;
+
+		}
+
+		void score ( const char* file, const char* part = nullptr ) const {
+
+			sound_request made;
+
+			made.act = sound_act::SCORE;
+			made.name = file;
+			made.setting = part;
+			ask ( made );
+
+		}
+
+		void score_end ( float seconds = 0.0f ) const {
+
+			sound_request made;
+
+			made.act = sound_act::SCORE_END;
+			made.seconds = seconds;
+			ask ( made );
+
+		}
+
+		void part ( const char* name, const char* start = nullptr ) const {
+
+			sound_request made;
+
+			made.act = sound_act::PART;
+			made.name = name;
+			made.setting = start;
+			ask ( made );
+
+		}
+
+		void layer ( const char* name, float decibels, float seconds = 0.0f, const char* start = nullptr ) const {
+
+			sound_request made;
+
+			made.act = sound_act::LAYER;
+			made.name = name;
+			made.value = decibels;
+			made.seconds = seconds;
+			made.setting = start;
+			ask ( made );
+
+		}
+
+		void hit ( const char* name ) const {
+
+			sound_request made;
+
+			made.act = sound_act::HIT;
+			made.name = name;
 			ask ( made );
 
 		}

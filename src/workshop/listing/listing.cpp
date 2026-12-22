@@ -53,7 +53,7 @@ workshop::listing_kind workshop::listing_kind_of ( const stock::text& name, bool
 	const listing_ending endings [ ] = {
 
 		{ ".project", listing_kind::PROJECT }, { ".scene", listing_kind::SCENE }, { ".cpp", listing_kind::CODE }, { ".h", listing_kind::CODE }, { ".shade", listing_kind::CODE }, { ".steps", listing_kind::CODE },
-		{ ".actions", listing_kind::ACTIONS }, { ".replay", listing_kind::REPLAY }, { ".workspace", listing_kind::WORKSPACE }, { ".game", listing_kind::GAME }, { ".pattern", listing_kind::PATTERN }
+		{ ".actions", listing_kind::ACTIONS }, { ".replay", listing_kind::REPLAY }, { ".workspace", listing_kind::WORKSPACE }, { ".game", listing_kind::GAME }, { ".pattern", listing_kind::PATTERN }, { ".score", listing_kind::SOUND }
 
 	};
 

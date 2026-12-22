@@ -106,6 +106,7 @@ bool play::hearing_aloud ( hearing_state& state ) {
 		state.mixer.finish ( );
 		music_stop ( state.music );
 		speakers_stop ( state.speakers );
+		conductor_stop ( state.band );
 		ambience_stop ( state.places );
 		sound::rig_forget ( state.rig );
 		hearing_room_forget ( state );
@@ -159,6 +160,7 @@ void play::hearing_stop ( hearing_state& state ) {
 
 	music_stop ( state.music );
 	speakers_stop ( state.speakers );
+	conductor_stop ( state.band );
 	ambience_stop ( state.places );
 	microphone_forget ( state.input );
 	state.shelf = sound_shelf ( );
@@ -669,10 +671,121 @@ bool play::hearing_music ( hearing_state& state, const lathe::sound_request& one
 
 }
 
+bool play::hearing_score ( hearing_state& state, const lathe::sound_request& one ) {
+
+	stock::text why;
+	const char* named = one.act == lathe::sound_act::PART ? one.name : one.setting;
+	const char* start = one.act == lathe::sound_act::PART ? one.setting : nullptr;
+	bool fine = true;
+
+	if ( one.act == lathe::sound_act::SCORE ) {
+
+		stock::text path = hearing_path ( state, stock::text ( one.name ) );
+
+		if ( !( state.band.path == path ) ) {
+
+			conductor_end ( state.band, state.mixer, static_cast < float > ( CONDUCTOR_CUT_SECONDS ) );
+			fine = conductor_load ( state.band, path, why );
+			state.band.bus = hearing_bus ( state, state.band.made.bus.get ( ) );
+
+		}
+
+	}
+
+	if ( fine && conductor_part ( state.band, state.mixer, state.root, stock::text ( named ), start, why ) )
+		return true;
+
+	state.problem = stock::writer ( ).add ( "the score " ).add ( state.band.path.empty ( ) ? stock::text ( one.name ) : stock::path_name ( state.band.path ) ).add ( ": " ).add ( why ).take ( );
+
+	return false;
+
+}
+
+void play::hearing_conduct ( hearing_state& state ) {
+
+	stock::text why;
+
+	conductor_follow ( state.band, state.mixer, state.root, why );
+
+	if ( !why.empty ( ) )
+		state.problem = stock::writer ( ).add ( "the score " ).add ( stock::path_name ( state.band.path ) ).add ( ": " ).add ( why ).take ( );
+
+}
+
+bool play::hearing_layer ( hearing_state& state, const lathe::sound_request& one ) {
+
+	sound::score_align align = sound::score_align::NOW;
+
+	if ( !one.name || ( one.setting && !conductor_align ( one.setting, align ) ) )
+		return false;
+
+	conductor_layer ( state.band, state.mixer, stock::text ( one.name ), one.value, one.seconds, align );
+
+	return true;
+
+}
+
+bool play::hearing_hit ( hearing_state& state, const char* name ) {
+
+	int32_t at = sound::score_find_hit ( state.band.made, stock::text ( name ) );
+
+	if ( at < 0 )
+		return false;
+
+	const sound::score_hit& hit = state.band.made.hits [ at ];
+	sound::voice_settings how;
+
+	how.volume = sound::desk_gain ( hit.decibels );
+	how.bus = state.band.bus;
+	how.priority = MUSIC_PRIORITY;
+	how.start_at = conductor_when ( state.band, state.mixer, hit.at );
+
+	return hearing_once ( state, hit.path, how );
+
+}
+
+lathe::sound_facts play::hearing_look ( const hearing_state& state ) {
+
+	lathe::sound_facts out;
+
+	if ( !state.mixer.started ( ) )
+		return out;
+
+	conductor_place place = conductor_look ( state.band, state.mixer );
+
+	out.frame = state.mixer.now ( );
+	out.sample_rate = state.mixer.settings.sample_rate;
+	out.next_beat = out.frame;
+	out.next_bar = out.frame;
+
+	if ( !place.part )
+		return out;
+
+	out.bar = place.at.bar;
+	out.beat = place.at.beat;
+	out.tempo = place.at.tempo;
+	out.next_beat = place.next_beat;
+	out.next_bar = place.next_bar;
+
+	for ( int32_t i = 0; i < static_cast < int32_t > ( sizeof ( out.part ) ) - 1 && place.part [ i ]; i++ )
+		out.part [ i ] = place.part [ i ];
+
+	return out;
+
+}
+
+void play::hearing_output_look ( void* listener, lathe::sound_facts& facts ) {
+
+	facts = hearing_look ( *static_cast < hearing_state* > ( listener ) );
+
+}
+
 bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one ) {
 
 	if ( !state.mixer.started ( ) )
 		return false;
+
+	sound::mixer_moment moment ( state.mixer, one.when );
 
 	switch ( one.act ) {
 
@@ -710,6 +823,25 @@ bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one )
 				sound::sets_choose ( state.shelf.choices, one.name, one.setting );
 
 			return one.name && one.setting;
+
+		case lathe::sound_act::SCORE:
+		case lathe::sound_act::PART:
+
+			return hearing_score ( state, one );
+
+		case lathe::sound_act::SCORE_END:
+
+			conductor_end ( state.band, state.mixer, one.seconds );
+
+			return true;
+
+		case lathe::sound_act::LAYER:
+
+			return hearing_layer ( state, one );
+
+		case lathe::sound_act::HIT:
+
+			return hearing_hit ( state, one.name );
 
 		case lathe::sound_act::MOOD:
 
@@ -1195,6 +1327,7 @@ void play::hearing_update ( hearing_state& state, world::world& in, double secon
 
 	music_reclaim ( state.music );
 	hearing_retire ( state );
+	hearing_conduct ( state );
 	state.around = air_find ( in );
 	walls_follow ( state.between, seconds );
 	routes_follow ( state.ways, state.between, seconds );

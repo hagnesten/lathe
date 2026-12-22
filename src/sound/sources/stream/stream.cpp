@@ -249,7 +249,7 @@ void sound::stream_restart ( stream_source& source, int64_t frame ) {
 
 int32_t sound::stream_produce ( stream_source& source, int32_t count ) {
 
-	bool looped = source.looping.load ( ) != 0 && source.at < source.loop_end;
+	bool looped = source.looping.load ( ) != 0 && source.loop_end > 0 && source.at <= source.loop_end;
 	int64_t stop = looped ? source.loop_end : source.frames;
 	int32_t wanted = count;
 

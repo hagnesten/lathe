@@ -105,6 +105,7 @@ namespace code {
 		void* recorder = nullptr;
 		void ( *mark ) ( void* recorder, const char* name, float before, float after ) = nullptr;
 		int32_t ( *microphone_ask ) ( void* listener, const lathe::microphone_request& one, lathe::microphone_facts* facts ) = nullptr;
+		void ( *sound_look ) ( void* listener, lathe::sound_facts& facts ) = nullptr;
 
 	};
 
@@ -187,6 +188,8 @@ namespace code {
 	uint64_t module_asset_find ( lathe::context* at, const char* path );
 
 	const char* module_asset_path ( lathe::context* at, uint64_t key );
+
+	void module_sound_look ( lathe::context* at, lathe::sound_facts* facts );
 
 	void module_sound_ask ( lathe::context* at, const lathe::sound_request* request );
 

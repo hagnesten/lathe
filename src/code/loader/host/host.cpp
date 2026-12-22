@@ -66,6 +66,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.asset_find = module_asset_find;
 	host.calls.asset_path = module_asset_path;
 	host.calls.microphone_ask = module_microphone_ask;
+	host.calls.sound_look = module_sound_look;
 
 }
 
@@ -567,6 +568,15 @@ int32_t code::module_microphone_ask ( lathe::context* at, const lathe::microphon
 	module_output* out = module_output_of ( at );
 
 	return out && out->microphone_ask && out->listener && request ? out->microphone_ask ( out->listener, *request, facts ) : 0;
+
+}
+
+void code::module_sound_look ( lathe::context* at, lathe::sound_facts* facts ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->sound_look && out->listener && facts )
+		out->sound_look ( out->listener, *facts );
 
 }
 

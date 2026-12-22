@@ -543,6 +543,7 @@ SOURCES = \
 	src/play/arriving/arriving.cpp \
 	src/play/bodies/bodies.cpp \
 	src/play/characters/characters.cpp \
+	src/play/conductor/conductor.cpp \
 	src/play/delays/delays.cpp \
 	src/play/drawing/drawing.cpp \
 	src/play/flattening/flats/flats.cpp \
@@ -668,6 +669,7 @@ SOURCES = \
 	src/sound/mixing/voice/voice.cpp \
 	src/sound/sources/clip/clip.cpp \
 	src/sound/sources/ogg_feed/ogg_feed.cpp \
+	src/sound/sources/score/score.cpp \
 	src/sound/sources/sets/sets.cpp \
 	src/sound/sources/stream/stream.cpp \
 	src/sound/sources/wav_feed/wav_feed.cpp \
@@ -934,6 +936,7 @@ SOURCES = \
 	src/tests/scene_tests/scene_tests.cpp \
 	src/tests/scenes_tests/scenes_tests.cpp \
 	src/tests/schedule_tests/schedule_tests.cpp \
+	src/tests/score_tests/score_tests.cpp \
 	src/tests/scripting_tests/scripting_tests.cpp \
 	src/tests/second_program/second_program.cpp \
 	src/tests/sessions_tests/sessions_tests.cpp \
@@ -1703,6 +1706,7 @@ HEADERS = \
 	src/play/arriving/arriving.h \
 	src/play/bodies/bodies.h \
 	src/play/characters/characters.h \
+	src/play/conductor/conductor.h \
 	src/play/delays/delays.h \
 	src/play/drawing/drawing.h \
 	src/play/flattening/flats/flats.h \
@@ -1830,6 +1834,7 @@ HEADERS = \
 	src/sound/mixing/voice/voice.h \
 	src/sound/sources/clip/clip.h \
 	src/sound/sources/ogg_feed/ogg_feed.h \
+	src/sound/sources/score/score.h \
 	src/sound/sources/sets/sets.h \
 	src/sound/sources/stream/stream.h \
 	src/sound/sources/wav_feed/wav_feed.h \
@@ -2109,6 +2114,7 @@ HEADERS = \
 	src/tests/scene_tests/scene_tests.h \
 	src/tests/scenes_tests/scenes_tests.h \
 	src/tests/schedule_tests/schedule_tests.h \
+	src/tests/score_tests/score_tests.h \
 	src/tests/scripting_tests/scripting_tests.h \
 	src/tests/second_program/second_program.h \
 	src/tests/sessions_tests/sessions_tests.h \

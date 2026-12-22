@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "play/conductor/conductor.h"
 #include "play/microphone/microphone.h"
 #include "play/music/music.h"
 #include "play/shelf/shelf.h"
@@ -121,6 +122,7 @@ namespace play {
 		stock::list < hearing_voice > voices;
 		music_state music;
 		speakers_state speakers;
+		conductor band;
 		microphone input;
 		sound_shelf shelf;
 		stock::list < hearing_loose > loose;
@@ -223,6 +225,18 @@ namespace play {
 	void hearing_output_play ( void* listener, const char* name, float volume, float pitch );
 
 	bool hearing_music ( hearing_state& state, const lathe::sound_request& one );
+
+	bool hearing_score ( hearing_state& state, const lathe::sound_request& one );
+
+	void hearing_conduct ( hearing_state& state );
+
+	bool hearing_layer ( hearing_state& state, const lathe::sound_request& one );
+
+	bool hearing_hit ( hearing_state& state, const char* name );
+
+	lathe::sound_facts hearing_look ( const hearing_state& state );
+
+	void hearing_output_look ( void* listener, lathe::sound_facts& facts );
 
 	bool hearing_ask ( hearing_state& state, const lathe::sound_request& one );
 

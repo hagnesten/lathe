@@ -511,6 +511,7 @@
     <ClCompile Include="src\play\arriving\arriving.cpp" />
     <ClCompile Include="src\play\bodies\bodies.cpp" />
     <ClCompile Include="src\play\characters\characters.cpp" />
+    <ClCompile Include="src\play\conductor\conductor.cpp" />
     <ClCompile Include="src\play\delays\delays.cpp" />
     <ClCompile Include="src\play\drawing\drawing.cpp" />
     <ClCompile Include="src\play\flattening\flats\flats.cpp" />
@@ -636,6 +637,7 @@
     <ClCompile Include="src\sound\mixing\voice\voice.cpp" />
     <ClCompile Include="src\sound\sources\clip\clip.cpp" />
     <ClCompile Include="src\sound\sources\ogg_feed\ogg_feed.cpp" />
+    <ClCompile Include="src\sound\sources\score\score.cpp" />
     <ClCompile Include="src\sound\sources\sets\sets.cpp" />
     <ClCompile Include="src\sound\sources\stream\stream.cpp" />
     <ClCompile Include="src\sound\sources\wav_feed\wav_feed.cpp" />
@@ -902,6 +904,7 @@
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
     <ClCompile Include="src\tests\scenes_tests\scenes_tests.cpp" />
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp" />
+    <ClCompile Include="src\tests\score_tests\score_tests.cpp" />
     <ClCompile Include="src\tests\scripting_tests\scripting_tests.cpp" />
     <ClCompile Include="src\tests\second_program\second_program.cpp" />
     <ClCompile Include="src\tests\sessions_tests\sessions_tests.cpp" />
@@ -1657,6 +1660,7 @@
     <ClInclude Include="src\play\arriving\arriving.h" />
     <ClInclude Include="src\play\bodies\bodies.h" />
     <ClInclude Include="src\play\characters\characters.h" />
+    <ClInclude Include="src\play\conductor\conductor.h" />
     <ClInclude Include="src\play\delays\delays.h" />
     <ClInclude Include="src\play\drawing\drawing.h" />
     <ClInclude Include="src\play\flattening\flats\flats.h" />
@@ -1784,6 +1788,7 @@
     <ClInclude Include="src\sound\mixing\voice\voice.h" />
     <ClInclude Include="src\sound\sources\clip\clip.h" />
     <ClInclude Include="src\sound\sources\ogg_feed\ogg_feed.h" />
+    <ClInclude Include="src\sound\sources\score\score.h" />
     <ClInclude Include="src\sound\sources\sets\sets.h" />
     <ClInclude Include="src\sound\sources\stream\stream.h" />
     <ClInclude Include="src\sound\sources\wav_feed\wav_feed.h" />
@@ -2063,6 +2068,7 @@
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />
     <ClInclude Include="src\tests\scenes_tests\scenes_tests.h" />
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h" />
+    <ClInclude Include="src\tests\score_tests\score_tests.h" />
     <ClInclude Include="src\tests\scripting_tests\scripting_tests.h" />
     <ClInclude Include="src\tests\second_program\second_program.h" />
     <ClInclude Include="src\tests\sessions_tests\sessions_tests.h" />

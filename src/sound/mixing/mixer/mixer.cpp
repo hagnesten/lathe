@@ -28,7 +28,7 @@ bool sound::mixer::start ( const mixer_settings& wanted ) {
 	if ( wanted.voices < 1 || wanted.voices > 131071 || wanted.mixed_voices < 1 || wanted.mixed_voices > wanted.voices )
 		return false;
 
-	if ( wanted.buses < 1 || wanted.buses > MIXER_BUSES_MOST || wanted.block_frames < 16 || wanted.block_frames > MIXER_BLOCK_MOST || wanted.commands < 16 || wanted.stretched_voices < 0 )
+	if ( wanted.buses < 1 || wanted.buses > MIXER_BUSES_MOST || wanted.block_frames < 16 || wanted.block_frames > MIXER_BLOCK_MOST || wanted.commands < 16 || wanted.later < 1 || wanted.stretched_voices < 0 )
 		return false;
 
 	settings = wanted;
@@ -66,6 +66,11 @@ bool sound::mixer::start ( const mixer_settings& wanted ) {
 		stock::construct < voice_report > ( reports + i );
 
 	}
+
+	later = static_cast < mixer_command* > ( stock::allocate ( static_cast < int64_t > ( settings.later ) * sizeof ( mixer_command ), stock::memory_tag::SOUND ) );
+
+	for ( int32_t i = 0; i < settings.later; i++ )
+		stock::construct < mixer_command > ( later + i );
 
 	float* next = memory;
 
@@ -168,6 +173,10 @@ void sound::mixer::finish ( ) {
 	master.clear ( );
 	commands.clear ( );
 	stretches.clear ( );
+	stock::release ( later );
+	later = nullptr;
+	later_count = 0;
+	due = -1;
 
 }
 
@@ -252,6 +261,7 @@ sound::voice_id sound::mixer::launch ( mixer_command& command, stock::atomic < i
 		reports [ slot ].stretched.store ( command.number );
 		cursor.store ( slot + 1 );
 		command.order = mixer_order::PLAY;
+		command.how.start_at = how.start_at < 0 ? due : how.start_at;
 		command.slot = static_cast < int32_t > ( slot );
 		command.generation = generation;
 		users.add ( 1 );
@@ -282,7 +292,16 @@ bool sound::mixer::send ( const mixer_command& command ) {
 	if ( !started ( ) )
 		return false;
 
-	return commands.push ( command );
+	bool waits = command.order != mixer_order::PLAY && command.order != mixer_order::FORGET && command.order != mixer_order::BUS_OPEN && command.order != mixer_order::BUS_INSERT && command.order != mixer_order::BUS_CLOSE;
+
+	if ( due < 0 || !waits )
+		return commands.push ( command );
+
+	mixer_command timed = command;
+
+	timed.due = due;
+
+	return commands.push ( timed );
 
 }
 
@@ -302,6 +321,12 @@ bool sound::mixer::voice_command ( voice_id which, mixer_order what, int32_t num
 	command.value = value;
 
 	return send ( command );
+
+}
+
+bool sound::mixer::forget ( voice_id which ) {
+
+	return voice_command ( which, mixer_order::FORGET, 0, 0, 0, 0.0f );
 
 }
 
@@ -684,7 +709,7 @@ void sound::mixer::mix ( float* frames, int32_t frame_count ) {
 
 	while ( frame_count > 0 ) {
 
-		int32_t count = stock::min ( frame_count, settings.block_frames );
+		int32_t count = next_block ( frame_count );
 
 		mix_block ( count );
 
@@ -713,7 +738,7 @@ void sound::mixer::mix_planes ( float* const* planes, int32_t frame_count ) {
 
 	while ( done < frame_count ) {
 
-		int32_t count = stock::min ( frame_count - done, settings.block_frames );
+		int32_t count = next_block ( frame_count - done );
 
 		mix_block ( count );
 
@@ -726,9 +751,20 @@ void sound::mixer::mix_planes ( float* const* planes, int32_t frame_count ) {
 
 }
 
-void sound::mixer::mix_block ( int32_t frames ) {
+int32_t sound::mixer::next_block ( int32_t frames ) {
 
 	take_commands ( );
+
+	while ( later_count > 0 && later [ later_count - 1 ].due <= clock )
+		obey ( later [ --later_count ] );
+
+	int32_t count = stock::min ( frames, settings.block_frames );
+
+	return later_count > 0 ? static_cast < int32_t > ( stock::min ( static_cast < int64_t > ( count ), later [ later_count - 1 ].due - clock ) ) : count;
+
+}
+
+void sound::mixer::mix_block ( int32_t frames ) {
 
 	if ( order_stale )
 		sort_buses ( );
@@ -788,9 +824,42 @@ void sound::mixer::take_commands ( ) {
 		if ( !commands.pop ( command ) )
 			return;
 
-		obey ( command );
+		if ( command.due > clock && later_count < settings.later )
+			put_off ( command );
+		else
+			obey ( command );
 
 	}
+
+}
+
+void sound::mixer::put_off ( const mixer_command& command ) {
+
+	int32_t place = later_count++;
+
+	for ( ; place > 0 && later [ place - 1 ].due <= command.due; place-- )
+		later [ place ] = later [ place - 1 ];
+
+	later [ place ] = command;
+
+}
+
+void sound::mixer::forget_later ( int32_t slot, uint32_t generation ) {
+
+	int32_t kept = 0;
+
+	for ( int32_t i = 0; i < later_count; i++ ) {
+
+		const mixer_command& each = later [ i ];
+
+		if ( each.order < mixer_order::BUS_OPEN && each.slot == slot && each.generation == generation )
+			continue;
+
+		later [ kept++ ] = each;
+
+	}
+
+	later_count = kept;
 
 }
 
@@ -829,6 +898,12 @@ void sound::mixer::obey ( const mixer_command& command ) {
 	int32_t out = settings.channels;
 
 	switch ( command.order ) {
+
+		case mixer_order::FORGET:
+
+			forget_later ( command.slot, command.generation );
+
+			break;
 
 		case mixer_order::STOP:
 
@@ -2041,5 +2116,17 @@ void sound::mixer::refresh_levels ( int32_t frames ) {
 			each.level.go ( wanted, frames );
 
 	}
+
+}
+
+sound::mixer_moment::mixer_moment ( mixer& mixing, int64_t frame ) : of ( mixing ), before ( mixing.due ) {
+
+	of.due = frame;
+
+}
+
+sound::mixer_moment::~mixer_moment ( ) {
+
+	of.due = before;
 
 }

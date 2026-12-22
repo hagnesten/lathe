@@ -1777,6 +1777,9 @@
     <Filter Include="src\play\characters">
       <UniqueIdentifier>{A44A5C61-BC78-D60C-2B81-A6501BA229C3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\conductor">
+      <UniqueIdentifier>{58866A93-84BD-1DB0-BAB9-82B2B55F9C04}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\delays">
       <UniqueIdentifier>{841A0994-3D63-5B3E-FDC4-E1E05A7CBE93}</UniqueIdentifier>
     </Filter>
@@ -2202,6 +2205,9 @@
     </Filter>
     <Filter Include="src\sound\sources\ogg_feed">
       <UniqueIdentifier>{244D85C2-142B-400A-6571-7D7710AF3B99}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\sources\score">
+      <UniqueIdentifier>{EEDAF18A-E8F1-65C9-EA62-D3A50191D5A2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\sources\sets">
       <UniqueIdentifier>{5DE1E2AC-377D-1F09-1B38-ACAFFD652916}</UniqueIdentifier>
@@ -3087,6 +3093,9 @@
     </Filter>
     <Filter Include="src\tests\schedule_tests">
       <UniqueIdentifier>{2E97B2F8-66C6-6FA8-120C-3A96A1169363}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\score_tests">
+      <UniqueIdentifier>{A4EDFDDA-4A50-1DF3-3313-B164B0A80FD0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\scripting_tests">
       <UniqueIdentifier>{91394645-ED09-EA87-E4A7-0DD8C66664C2}</UniqueIdentifier>
@@ -5337,6 +5346,9 @@
     <ClCompile Include="src\play\characters\characters.cpp">
       <Filter>src\play\characters</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\conductor\conductor.cpp">
+      <Filter>src\play\conductor</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\delays\delays.cpp">
       <Filter>src\play\delays</Filter>
     </ClCompile>
@@ -5711,6 +5723,9 @@
     </ClCompile>
     <ClCompile Include="src\sound\sources\ogg_feed\ogg_feed.cpp">
       <Filter>src\sound\sources\ogg_feed</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\sources\score\score.cpp">
+      <Filter>src\sound\sources\score</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\sources\sets\sets.cpp">
       <Filter>src\sound\sources\sets</Filter>
@@ -6509,6 +6524,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp">
       <Filter>src\tests\schedule_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\score_tests\score_tests.cpp">
+      <Filter>src\tests\score_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\scripting_tests\scripting_tests.cpp">
       <Filter>src\tests\scripting_tests</Filter>
@@ -8771,6 +8789,9 @@
     <ClInclude Include="src\play\characters\characters.h">
       <Filter>src\play\characters</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\conductor\conductor.h">
+      <Filter>src\play\conductor</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\delays\delays.h">
       <Filter>src\play\delays</Filter>
     </ClInclude>
@@ -9151,6 +9172,9 @@
     </ClInclude>
     <ClInclude Include="src\sound\sources\ogg_feed\ogg_feed.h">
       <Filter>src\sound\sources\ogg_feed</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\sources\score\score.h">
+      <Filter>src\sound\sources\score</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\sources\sets\sets.h">
       <Filter>src\sound\sources\sets</Filter>
@@ -9988,6 +10012,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h">
       <Filter>src\tests\schedule_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\score_tests\score_tests.h">
+      <Filter>src\tests\score_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\scripting_tests\scripting_tests.h">
       <Filter>src\tests\scripting_tests</Filter>

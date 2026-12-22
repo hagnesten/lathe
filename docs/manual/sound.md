@@ -173,6 +173,56 @@ The action `sound_set_make path=steps sounds=sounds/step_*,sounds/scuff.wav orde
 
 When other music is playing, the two crossfade over `seconds` at even power, so the loudness does not dip in the middle. Asking for the music that is already playing leaves it running and only sets its volume and bus. `music_end` fades out what is playing.
 
+## Scores
+
+`music` plays one file and crossfades to another whenever it is told. A score knows the beat: it holds several parts, repeats each over its own number of bars, and changes from one to another on the beat, the bar or the end of the part, to the exact sample.
+
+```
+lathe score 1
+bus music
+tempo 96
+beats 4
+part intro "music/intro.ogg" bars 2 then calm
+part calm "music/calm.ogg" bars 8
+part fight "music/fight.ogg" bars 8 tempo 140
+layer fight choir "music/choir.ogg" gain -96
+go calm fight at beat
+go any calm at bar fade 1.5
+hit gong "music/gong.wav" at beat gain -3
+```
+
+| Line | Says |
+| --- | --- |
+| `bus` | The bus all of it plays on, the master when left out |
+| `tempo`, `beats` | Beats a minute and beats in a bar, for the parts below that do not say otherwise |
+| `part` | A name, a file and how many bars it holds. It repeats after those bars, even in the middle of its file, so a file may ring out past them. `then` plays it once and goes on to another part; `once` plays it once and stops; both let what is left of the file ring out. `tempo`, `beats` and `gain` are its own |
+| `layer` | Another file that plays along with a part, sample for sample, with a name and a level |
+| `change` | A new tempo from one bar of a part on: `change fight bar 5 tempo 150` |
+| `go` | How the music goes from one part to another: `at` `now`, `beat`, `bar` or `end`, and over how long the two `fade`. Either may be `any`. Without a line for it, a change waits for the bar and cuts |
+| `hit` | A sound played over the music on its next beat, or where `at` says |
+
+Game code starts a score with `score`, moves it with `part`, and turns layers up and down with `layer`. A layer's level is kept by its name, so the choir turned up in one part is up in the next that has one. Asking for another part before the first change has come takes the first one back.
+
+A file that ends before its bars do is refused, with the reason in the Console.
+
+## Exact timing
+
+The mixer counts every frame it has mixed since the game started: that count is the sound clock, and `look` reads it. A sound, or any other request, can be given a frame of that clock and then happens on it, to the sample, however late or early the game's own frame is:
+
+```
+void game::warn ( lathe::sounds out, lathe::query < const bomb > bombs ) {
+
+	lathe::sound_facts now = out.look ( );
+
+	for ( auto [ one ] : bombs )
+		for ( int32_t i = 1; i <= 3 && one.just_armed; i++ )
+			out.play_when ( now.after ( 0.125 * i ), "tick" );
+
+}
+```
+
+A frame that has passed is played at once. `when` in a `sound_request` does the same for a gain, an effect, a mute, a layer or the end of the music. A game that keeps time with its music draws from `beat` and `bar`, or from `frame`, rather than from its own clock.
+
 ## Microphone
 
 A game hears a microphone only after it asks for one, and lets go of it when it closes it or play stops. The calls belong to the `sounds` parameter:
@@ -223,6 +273,12 @@ void game::menu_music ( lathe::sounds out, lathe::query < const menu& > menus ) 
 | `play ( name, volume, pitch )` | Plays `sounds/<name>.wav`, or the file itself when the name has an extension or is an `asset`, on the master bus |
 | `play_on ( bus, name, volume, pitch, speed )` | The same, on a bus. `speed`, from 0.25 to 4, plays it faster or slower at the same pitch |
 | `play_at ( place, name, volume, pitch, bus, near, far, walls )` | Plays a sound once at a place in the world, by the same rules as a `sound_3d`: in full within `near`, silent past `far`. With `walls` above 0 walls muffle it, and it is heard round corners too |
+| `play_when ( frame, name, volume, pitch, bus )` | Plays a sound on a frame of the [sound clock](#exact-timing) |
+| `look ( )` | The sound clock: its `frame` and `sample_rate`, and the [score](#scores) that plays: its `part`, `bar`, `beat`, `tempo`, and the frames of the `next_beat` and `next_bar` |
+| `score ( file, part )`, `score_end ( seconds )` | Starts a [score](#scores) at a part, or at its first, or fades it out |
+| `part ( name, start )` | Goes on to another part as the score says, or at `start`: `now`, `beat`, `bar` or `end` |
+| `layer ( name, decibels, seconds, start )` | Sets the level of a layer, gliding there over `seconds`, at once or at `start` |
+| `hit ( name )` | Plays one of the score's hits over it |
 | `choose ( name, value )` | Makes a choice for [sound sets](#sound-sets), such as the ground under the player |
 | `music ( file, seconds, bus, volume )` | Plays a file as [music](#music), crossfading from the music that was playing |
 | `mood ( name, seconds )` | Moves the mix into a [mood](#moods), or with no name back out of it, over `seconds`, or over the mood's own time when left out |

@@ -33,6 +33,7 @@ namespace sound {
 		int32_t buses = 16;
 		int32_t block_frames = 256;
 		int32_t commands = 1024;
+		int32_t later = 512;
 		int32_t limiter_frames = -1;
 		float limiter_ceiling = 1.0f;
 		float limiter_release = 0.08f;
@@ -119,6 +120,9 @@ namespace sound {
 		int32_t scratch_room = 0;
 		limiter master;
 		command_queue commands;
+		mixer_command* later = nullptr;
+		int32_t later_count = 0;
+		int64_t due = -1;
 		stretch_pool stretches;
 		bool solo_any = false;
 		uint32_t births = 0;
@@ -157,6 +161,8 @@ namespace sound {
 		voice_id launch ( mixer_command& command, stock::atomic < int32_t >& users );
 
 		bool stop ( voice_id which, int32_t fade_frames = 0, bool crossfade = false );
+
+		bool forget ( voice_id which );
 
 		bool pause ( voice_id which, int32_t fade_frames = 0 );
 
@@ -230,7 +236,13 @@ namespace sound {
 
 		void mix_planes ( float* const* planes, int32_t frame_count );
 
+		int32_t next_block ( int32_t frames );
+
 		void mix_block ( int32_t frames );
+
+		void put_off ( const mixer_command& command );
+
+		void forget_later ( int32_t slot, uint32_t generation );
 
 		void take_commands ( );
 
@@ -277,6 +289,21 @@ namespace sound {
 		bool feeds ( int32_t from, int32_t above ) const;
 
 		void select_top ( int32_t count, int32_t wanted );
+
+	};
+
+	struct mixer_moment {
+
+		mixer& of;
+		int64_t before = -1;
+
+		mixer_moment ( mixer& mixing, int64_t frame );
+
+		~mixer_moment ( );
+
+		mixer_moment ( const mixer_moment& ) = delete;
+
+		mixer_moment& operator = ( const mixer_moment& ) = delete;
 
 	};
 
