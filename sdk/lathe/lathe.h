@@ -512,6 +512,15 @@ namespace lathe {
 
 	};
 
+	struct mirror_3d {
+
+		float strength = 1.0f;
+		float reach = 20.0f;
+		float thick = 0.3f;
+		float rough = 0.5f;
+
+	};
+
 	struct lens_3d {
 
 		float bend = 0.0f;

@@ -61,6 +61,8 @@ namespace graphics {
 
 	void behind_drop ( behind_drawer& drawer, behind_picture& which );
 
+	bool behind_fill ( gpu::commands list, behind_drawer& drawer, behind_picture& into );
+
 	bool behind_take ( gpu::commands list, behind_scene& scene );
 
 }

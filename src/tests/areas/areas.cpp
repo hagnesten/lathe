@@ -235,6 +235,7 @@
 #include "tests/meshes_tests/meshes_tests.h"
 #include "tests/microphone_tests/microphone_tests.h"
 #include "tests/mirror_tests/mirror_tests.h"
+#include "tests/mirrors_tests/mirrors_tests.h"
 #include "tests/mixer_tests/mixer_tests.h"
 #include "tests/mixing_tests/mixing_tests.h"
 #include "tests/models_tests/models_tests.h"
@@ -732,6 +733,7 @@ void tests::areas_add ( suite& into ) {
 	meshes_tests ( into );
 	microphone_tests ( into );
 	mirror_tests ( into );
+	mirrors_tests ( into );
 	mixer_tests ( into );
 	mixing_tests ( into );
 	models_tests ( into );

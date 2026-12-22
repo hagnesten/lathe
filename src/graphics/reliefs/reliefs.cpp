@@ -290,7 +290,7 @@ void graphics::reliefs_streams ( gpu::pipeline_desc& desc ) {
 bool graphics::reliefs_cards_begin ( mesh_drawer& drawer ) {
 
 	relief_state& kept = drawer.reliefs;
-	stock::text source ( stock::writer ( ).add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mesh_shader_source ).add ( liquids_plain_source ).add ( relief_card_source ).get ( ) );
+	stock::text source ( stock::writer ( ).add ( wind_values_source ).add ( wind_source ).add ( panels_shader_source ).add ( paints_surface_source ).add ( paints_plain_source ).add ( layering_plain_source ).add ( lobes_plain_source ).add ( mirrors_source ).add ( mesh_shader_source ).add ( liquids_plain_source ).add ( relief_card_source ).get ( ) );
 	shade::result vertex_code;
 	shade::result card_code;
 	shade::result deep_code;

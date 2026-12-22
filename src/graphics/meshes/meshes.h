@@ -9,6 +9,7 @@
 #include "gpu/device/device.h"
 #include "graphics/behind/behind.h"
 #include "graphics/creases/creases.h"
+#include "graphics/mirrors/mirrors.h"
 #include "graphics/instances/instances.h"
 #include "graphics/lamps/lamps.h"
 #include "graphics/lampshades/lampshades.h"
@@ -37,7 +38,7 @@
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 4096
 #define MESH_LAMP_BYTES 96
-#define MESH_LIGHT_HEAD_BYTES 640
+#define MESH_LIGHT_HEAD_BYTES 720
 #define MESH_LIGHT_SETUP 16
 #define MESH_LIGHT_RING_KNOBS 17
 #define MESH_LIGHT_SH 24
@@ -50,6 +51,7 @@
 #define MESH_LIGHT_OUTPUT 34
 #define MESH_LIGHT_GRID 36
 #define MESH_LIGHT_NEARBY 38
+#define MESH_LIGHT_MIRROR 40
 #define MESH_OUTPUT_LIT 0
 #define MESH_OUTPUT_ALBEDO 1
 #define MESH_OUTPUT_NORMAL 2
@@ -76,8 +78,8 @@
 #define MESH_LAMP_TILE_SIZE 512
 #define MESH_LAMP_TILES 16
 #define MESH_LAMP_TILES_ACROSS 4
-#define MESH_LAMP_MATRICES_AT 40
-#define MESH_LAMPS_AT 104
+#define MESH_LAMP_MATRICES_AT 45
+#define MESH_LAMPS_AT 109
 #define MESH_LAYERS_ALL 0xffffu
 #define MESH_LAMP_REAL 65536.0f
 #define MESH_LAMP_POINT 0
@@ -309,6 +311,7 @@ namespace graphics {
 		uint32_t sky = 0;
 		uint32_t behind = 0;
 		uint32_t deep = 0;
+		uint32_t before = 0;
 		gpu::bind_set set;
 
 	};
@@ -347,6 +350,8 @@ namespace graphics {
 		bool surfacing = false;
 		int32_t deep_binding = 0;
 		int32_t open_binding = 0;
+		mirror_view mirror;
+		int32_t before_binding = 0;
 		stock::list < mesh_lamp > no_lamps;
 		stock::list < const mesh_item* > blended;
 		stock::list < const mesh_item* > leveled;

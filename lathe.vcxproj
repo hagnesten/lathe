@@ -459,6 +459,7 @@
     <ClCompile Include="src\graphics\lobes\lobes.cpp" />
     <ClCompile Include="src\graphics\materials\materials.cpp" />
     <ClCompile Include="src\graphics\meshes\meshes.cpp" />
+    <ClCompile Include="src\graphics\mirrors\mirrors.cpp" />
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
     <ClCompile Include="src\graphics\overlaps\overlaps.cpp" />
     <ClCompile Include="src\graphics\packing\packing.cpp" />
@@ -1501,6 +1502,7 @@
     <ClCompile Include="src\tests\meshes_tests\meshes_tests.cpp" />
     <ClCompile Include="src\tests\microphone_tests\microphone_tests.cpp" />
     <ClCompile Include="src\tests\mirror_tests\mirror_tests.cpp" />
+    <ClCompile Include="src\tests\mirrors_tests\mirrors_tests.cpp" />
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp" />
     <ClCompile Include="src\tests\mixing_tests\mixing_tests.cpp" />
     <ClCompile Include="src\tests\models_tests\models_tests.cpp" />
@@ -2500,6 +2502,7 @@
     <ClInclude Include="src\graphics\lobes\lobes.h" />
     <ClInclude Include="src\graphics\materials\materials.h" />
     <ClInclude Include="src\graphics\meshes\meshes.h" />
+    <ClInclude Include="src\graphics\mirrors\mirrors.h" />
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
     <ClInclude Include="src\graphics\overlaps\overlaps.h" />
     <ClInclude Include="src\graphics\packing\packing.h" />
@@ -3579,6 +3582,7 @@
     <ClInclude Include="src\tests\meshes_tests\meshes_tests.h" />
     <ClInclude Include="src\tests\microphone_tests\microphone_tests.h" />
     <ClInclude Include="src\tests\mirror_tests\mirror_tests.h" />
+    <ClInclude Include="src\tests\mirrors_tests\mirrors_tests.h" />
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h" />
     <ClInclude Include="src\tests\mixing_tests\mixing_tests.h" />
     <ClInclude Include="src\tests\models_tests\models_tests.h" />

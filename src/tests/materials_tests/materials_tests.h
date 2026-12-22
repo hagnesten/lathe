@@ -24,6 +24,7 @@ namespace tests {
 		int32_t shadow_draws = 0;
 		int32_t anti_aliasing = POST_SAMPLES_4;
 		graphics::crease_settings crease;
+		graphics::mirror_settings mirror;
 
 	};
 

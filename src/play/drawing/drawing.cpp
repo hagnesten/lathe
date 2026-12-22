@@ -705,6 +705,7 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 	lathe::grading_3d grading;
 	lathe::lens_3d glass;
 	lathe::crease_3d creases;
+	lathe::mirror_3d mirror;
 
 	world::cells_read ( in, from.one, in.types.camera_3d, lens );
 	out.place = placed.position;
@@ -734,6 +735,15 @@ void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawin
 
 		out.post.crease.strength = stock::clamp ( creases.strength, 0.0f, 4.0f );
 		out.post.crease.reach = stock::clamp ( creases.reach, 0.01f, 100.0f );
+
+	}
+
+	if ( world::cells_read ( in, from.one, in.types.mirror_3d, mirror ) ) {
+
+		out.post.mirror.strength = stock::clamp ( mirror.strength, 0.0f, 1.0f );
+		out.post.mirror.reach = stock::clamp ( mirror.reach, 0.1f, 1000.0f );
+		out.post.mirror.thick = stock::clamp ( mirror.thick, 0.001f, 100.0f );
+		out.post.mirror.rough = stock::clamp ( mirror.rough, 0.05f, 1.0f );
 
 	}
 

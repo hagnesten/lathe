@@ -462,6 +462,21 @@ Shadow pictures miss what is smaller than their texels, so a pebble or a foot ca
 
 Both work from what the camera sees. Something hidden behind another thing or outside the picture neither darkens nor shades, and see-through materials do neither. With either in use, the solid parts of the scene are drawn once more, to learn how far away each pixel is and which way it faces; with both off, nothing is drawn for them.
 
+### Reflections of the scene
+
+![A wet street at night whose road mirrors the lamps, windows and signs beside it](../media/mirrors.png)
+
+Smooth surfaces mirror the sky. Add a `mirror_3d` to the camera's entity and they mirror the scene around them too: a wet street its lamps, a polished floor its columns.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `strength` | 1 | how much of what is found replaces the sky, 0 to 1; 0 is off |
+| `reach` | 20 | how far a surface looks, in meters; a reflection fades out over the last third |
+| `thick` | 0.3 | how thick things are taken to be, in meters. Raise it if thin gaps show in reflections, lower it if things leave streaks |
+| `rough` | 0.5 | surfaces rougher than this mirror only the sky; they fade over to it from three fifths of it |
+
+A reflection is found in the camera's own picture, so only what the camera sees can be mirrored, by its near side. A surface partly hidden behind something else is taken to go on behind it; what is off the picture gives way to the sky, and reflections fade toward the picture's edges for that reason. Rougher surfaces blur what they mirror, more so the farther away it is. The light comes from the frame before, moved with the camera; a first frame, or the first after a cut to another camera, is drawn twice to have it. A clear coat mirrors only the sky.
+
 ### Real light units
 A light's `intensity` is a share of full white unless its `unit` says otherwise. With a real unit it is measured the way lamps are sold and light meters read, it fades with the square of the distance, and the camera decides how bright that looks.
 

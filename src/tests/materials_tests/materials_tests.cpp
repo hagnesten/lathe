@@ -109,6 +109,7 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	one.shadow_draws = paint.meshes.shadow_draws;
 	view.post.anti_aliasing = one.anti_aliasing;
 	view.post.crease = one.crease;
+	view.post.mirror = one.mirror;
 	view.standing = one.kept.used > 0 ? &one.kept : nullptr;
 
 	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, MATERIALS_TEST_SIZE, MATERIALS_TEST_SIZE );

@@ -245,6 +245,16 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::mirror_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::mirror_3d, strength, .least = 0.0, .most = 1.0, .tip = "How much of the light of nearby things smooth surfaces mirror in place of the sky; 0 is off" ),
+		ROWS_FIELD ( lathe::mirror_3d, reach, .least = 0.1, .most = 1000.0, .tip = "How far a surface looks for what it mirrors, in meters" ),
+		ROWS_FIELD ( lathe::mirror_3d, thick, .least = 0.001, .most = 100.0, .tip = "How thick things are taken to be, in meters; the camera sees only their front" ),
+		ROWS_FIELD ( lathe::mirror_3d, rough, .least = 0.05, .most = 1.0, .tip = "Surfaces rougher than this mirror only the sky" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::lens_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::lens_3d, bend, .least = -1.0, .most = 1.0, .tip = "Above 0 bulges the picture out, below pinches it in" ),

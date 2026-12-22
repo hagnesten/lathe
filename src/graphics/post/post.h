@@ -7,6 +7,7 @@
 #include "gpu/resources/resources.h"
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
+#include "graphics/mirrors/mirrors.h"
 
 #define POST_BLOOM_LEVELS 6
 #define POST_KNOBS 32
@@ -95,6 +96,7 @@ namespace graphics {
 		grading_settings grading;
 		lens_settings lens;
 		crease_settings crease;
+		mirror_settings mirror;
 		float bloom_spread = 0.5f;
 		float bloom_tint [ 3 ] = { 1.0f, 1.0f, 1.0f };
 		float dirt_strength = 0.0f;

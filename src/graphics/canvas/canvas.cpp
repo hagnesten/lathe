@@ -1012,7 +1012,13 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		else if ( target.creases.width > 0 )
 			creases_drop ( paint.creases, target.creases );
 
-		fine = fine && meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, seen, light, false );
+		bool mirrored = request.view.post.mirror.strength > 0.0f;
+
+		if ( !mirrored && target.mirror.light.mips > 0 )
+			mirrors_drop ( paint.behind, target.mirror );
+
+		for ( int32_t turn = mirrored && ( !target.mirror.known || target.mirror.camera != request.view.camera ) ? 0 : 1; fine && turn < 2; turn++ )
+			fine = meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, seen, light, false ) && ( !mirrored || mirrors_keep ( paint.behind, list, target.light, target.width, target.height, request.view.view_projection, light.origin, request.view.camera, target.mirror ) );
 
 		if ( fine && steady )
 			fine = steadying_mix ( paint.post, list, target.light, target.depth, request.view.view_projection, request.view.time, stock::exp2 ( request.view.post.exposure ), *steady );
@@ -1030,7 +1036,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 
-	bool wanted = view.post.crease.strength > 0.0f || view.light.sun_contact > 0.0f;
+	bool wanted = view.post.crease.strength > 0.0f || view.post.mirror.strength > 0.0f || view.light.sun_contact > 0.0f;
 
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f;
@@ -1096,11 +1102,14 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	behind.pass = pass;
 	paint.meshes.behind = over ? nullptr : &behind;
 	paint.meshes.nearby = over || target.creases.width == 0 ? nullptr : &target.creases;
+	paint.meshes.mirror.settings = view.post.mirror;
+	paint.meshes.mirror.before = paint.meshes.nearby && target.mirror.known && target.mirror.camera == view.camera ? &target.mirror : nullptr;
 
 	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.height ), light, over ? nullptr : view.standing, items.data ( ), items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, view_projection, lines.data ( ), lines.count ( ) );
 
 	paint.meshes.behind = nullptr;
 	paint.meshes.nearby = nullptr;
+	paint.meshes.mirror.before = nullptr;
 	gpu::pass_end ( list );
 
 	if ( !fine || target.samples == 1 )
@@ -1476,6 +1485,7 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 		post_chain_drop ( paint.post, one.chain );
 		behind_drop ( paint.behind, one.behind );
 		creases_drop ( paint.creases, one.creases );
+		mirrors_drop ( paint.behind, one.mirror );
 		exposure_around_drop ( paint.post, one.around );
 		grading_rows_drop ( paint.post, one.grading );
 		paint.targets.remove ( i );

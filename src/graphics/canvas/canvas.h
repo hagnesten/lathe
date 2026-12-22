@@ -67,6 +67,7 @@ namespace graphics {
 		gpu::texture drawn;
 		behind_picture behind;
 		crease_picture creases;
+		mirror_picture mirror;
 		gpu::bind_set drawn_set;
 		int32_t samples = 1;
 		post_chain chain;

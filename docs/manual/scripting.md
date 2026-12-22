@@ -29,6 +29,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `exposure_3d` | Exposure of a 3D camera: `automatic`, `least`, `most`, `low_share`, `high_share`, `brighten`, `darken`, `shadows`, `highlights`; see [play.md](play.md#exposure) |
 | `grading_3d` | Color grading of a 3D camera: `temperature`, `tint`, `red`, `green`, `blue`, `lift`, `gamma`, `gain`, `dark`, `bright`, `balance`, `table`, `table_share`; see [play.md](play.md#color-grading) |
 | `crease_3d` | How a 3D camera darkens corners and creases in the light of the sky: `strength`, `reach`; see [play.md](play.md#creases-and-contacts) |
+| `mirror_3d` | What smooth surfaces mirror for a 3D camera: `strength`, `reach`, `thick`, `rough`; see [play.md](play.md#reflections-of-the-scene) |
 | `lens_3d` | The lens of a 3D camera: `bend`, `wide`, `fringe`; see [play.md](play.md#lens) |
 | `shared_value` | A number or color materials follow by its `name`: `value`; see [materials.md](materials.md#values-shared-by-the-whole-scene) |
 | `wind_3d` | The wind that moves materials with `sway` or `flutter`, blowing where its entity faces: `strength`, `gusts`, `pace`; see [materials.md](materials.md#wind) |

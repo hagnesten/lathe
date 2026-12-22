@@ -155,16 +155,10 @@ void graphics::behind_drop ( behind_drawer& drawer, behind_picture& which ) {
 
 }
 
-bool graphics::behind_take ( gpu::commands list, behind_scene& scene ) {
-
-	behind_drawer& drawer = *scene.by;
-	behind_picture& into = *scene.into;
-
-	gpu::pass_end ( list );
-
-	bool fine = ( into.mips > 0 || behind_make ( drawer, scene.light, scene.pass.width, scene.pass.height, into ) ) && ( scene.samples == 1 || resolving_draw ( *scene.resolving, list, scene.samples_set, scene.light, scene.pass.width, scene.pass.height, scene.samples, scene.gain ) );
+bool graphics::behind_fill ( gpu::commands list, behind_drawer& drawer, behind_picture& into ) {
 
 	tools::mark_scope marked ( "behind glass", tools::mark_group::PASS );
+	bool fine = true;
 
 	for ( int32_t i = 0; fine && i < into.mips; i++ ) {
 
@@ -192,6 +186,20 @@ bool graphics::behind_take ( gpu::commands list, behind_scene& scene ) {
 
 	}
 
+	return fine;
+
+}
+
+bool graphics::behind_take ( gpu::commands list, behind_scene& scene ) {
+
+	behind_drawer& drawer = *scene.by;
+	behind_picture& into = *scene.into;
+
+	gpu::pass_end ( list );
+
+	bool fine = ( into.mips > 0 || behind_make ( drawer, scene.light, scene.pass.width, scene.pass.height, into ) ) && ( scene.samples == 1 || resolving_draw ( *scene.resolving, list, scene.samples_set, scene.light, scene.pass.width, scene.pass.height, scene.samples, scene.gain ) );
+
+	fine = fine && behind_fill ( list, drawer, into );
 	scene.pass.colors [ 0 ].load = gpu::load_choice::LOAD;
 	scene.pass.depth.load = gpu::load_choice::LOAD;
 

@@ -465,6 +465,7 @@ SOURCES = \
 	src/graphics/lobes/lobes.cpp \
 	src/graphics/materials/materials.cpp \
 	src/graphics/meshes/meshes.cpp \
+	src/graphics/mirrors/mirrors.cpp \
 	src/graphics/offscreen/offscreen.cpp \
 	src/graphics/overlaps/overlaps.cpp \
 	src/graphics/packing/packing.cpp \
@@ -1535,6 +1536,7 @@ SOURCES = \
 	src/tests/meshes_tests/meshes_tests.cpp \
 	src/tests/microphone_tests/microphone_tests.cpp \
 	src/tests/mirror_tests/mirror_tests.cpp \
+	src/tests/mirrors_tests/mirrors_tests.cpp \
 	src/tests/mixer_tests/mixer_tests.cpp \
 	src/tests/mixing_tests/mixing_tests.cpp \
 	src/tests/models_tests/models_tests.cpp \
@@ -2534,6 +2536,7 @@ HEADERS = \
 	src/graphics/lobes/lobes.h \
 	src/graphics/materials/materials.h \
 	src/graphics/meshes/meshes.h \
+	src/graphics/mirrors/mirrors.h \
 	src/graphics/offscreen/offscreen.h \
 	src/graphics/overlaps/overlaps.h \
 	src/graphics/packing/packing.h \
@@ -3628,6 +3631,7 @@ HEADERS = \
 	src/tests/meshes_tests/meshes_tests.h \
 	src/tests/microphone_tests/microphone_tests.h \
 	src/tests/mirror_tests/mirror_tests.h \
+	src/tests/mirrors_tests/mirrors_tests.h \
 	src/tests/mixer_tests/mixer_tests.h \
 	src/tests/mixing_tests/mixing_tests.h \
 	src/tests/models_tests/models_tests.h \

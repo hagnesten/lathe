@@ -61,7 +61,7 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 
 	}
 
-	bool nearby = readying_holds ( in, in.types.crease_3d );
+	bool nearby = readying_holds ( in, in.types.crease_3d ) || readying_holds ( in, in.types.mirror_3d );
 
 	walk = world::query_walk ( );
 
@@ -100,7 +100,7 @@ void play::readying_scene ( const stock::text& path, graphics::ready_wish& out )
 	stock::text words ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
 	out.liquids = out.liquids || words.find ( " liquid_3d" ) >= 0;
-	out.surfaces = out.surfaces || words.find ( " crease_3d" ) >= 0 || words.find ( " light_3d.contact" ) >= 0;
+	out.surfaces = out.surfaces || words.find ( " crease_3d" ) >= 0 || words.find ( " mirror_3d" ) >= 0 || words.find ( " light_3d.contact" ) >= 0;
 	out.reliefs = out.reliefs || words.find ( " sprite_3d" ) >= 0;
 	out.lights = out.lights || words.find ( " light_2d" ) >= 0;
 	out.skins = out.skins || words.find ( " skin_2d" ) >= 0;
