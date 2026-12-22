@@ -8,6 +8,7 @@
 #include "graphics/slices/slices.h"
 #include "graphics/wind/wind.h"
 #include "graphics/shaders/shaders.h"
+#include "gpu/blocks/blocks.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
 #include "tools/profiler/marks/marks.h"
@@ -19,11 +20,8 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/strings/paths/paths.h"
 #include "models/loading/loading.h"
-#include "image/decoding/decoding.h"
 #include "content/packs/mounting/mounting.h"
 #include "stock/strings/writer/writer.h"
-#include "image/convert/convert.h"
-#include "image/resize/resize.h"
 #include "gpu/device/device.h"
 
 constinit const char* const graphics::mesh_shader_source =
@@ -193,7 +191,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat3 n = normalize ( from.normal );\n"
 	"\tat.world = from.world + float3 ( mesh_lamps [ 24u ].w, mesh_lamps [ 25u ].w, mesh_lamps [ 26u ].w );\n"
 	"\tat.normal = n;\n"
-	"\tat.toward_eye = normalize ( mesh_camera.eye.xyz - from.world );\n"
+	"\tfloat reach;\n"
+	"\tat.toward_eye = -mesh_ray ( from.world, reach );\n"
 	"\tat.uv = uv;\n"
 	"\tat.time = mesh_lamps [ 27u ].w;\n"
 	"\tat.own = from.own;\n"
@@ -521,11 +520,20 @@ stock::text graphics::meshes_path ( const mesh_drawer& drawer, const stock::text
 
 }
 
-int32_t graphics::meshes_picture_file ( mesh_drawer& drawer, stock::name path, bool shown ) {
+int32_t graphics::meshes_picture_file ( mesh_drawer& drawer, stock::name path, bool shown, models::material_packing how ) {
 
-	for ( int32_t i = 0; i < drawer.picture_files.count ( ); i++ )
-		if ( drawer.picture_files [ i ].path == path && drawer.picture_files [ i ].shown == shown )
-			return drawer.picture_files [ i ].failed ? -1 : i;
+	for ( int32_t i = 0; i < drawer.picture_files.count ( ); i++ ) {
+
+		mesh_picture_slot& one = drawer.picture_files [ i ];
+
+		if ( one.path != path || one.shown != shown )
+			continue;
+
+		one.how = stock::max ( one.how, how );
+
+		return one.failed ? -1 : i;
+
+	}
 
 	if ( path.empty ( ) || drawer.picture_files.count ( ) >= MESH_PICTURE_FILES_MOST )
 		return -1;
@@ -534,6 +542,7 @@ int32_t graphics::meshes_picture_file ( mesh_drawer& drawer, stock::name path, b
 
 	made.path = path;
 	made.shown = shown;
+	made.how = how;
 	drawer.picture_files.push ( stock::move ( made ) );
 
 	return drawer.picture_files.count ( ) - 1;
@@ -552,15 +561,19 @@ gpu::texture graphics::meshes_picture_found ( const mesh_drawer& drawer, stock::
 
 bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
+	meshes_packs_take ( drawer, list );
+
 	for ( mesh_picture_slot& one : drawer.picture_files ) {
 
-		if ( one.failed || one.uploaded )
+		if ( one.failed || ( one.uploaded && one.made == one.how ) )
 			continue;
 
 		tools::mark_scope loading ( one.path.get ( ), tools::mark_group::LOAD );
 		slice_spec sliced;
 
 		drawer.loads++;
+		one.made = one.how;
+		meshes_picture_drop ( drawer, one.texture );
 
 		if ( slices_spec ( stock::text ( one.path.get ( ) ), sliced ) ) {
 
@@ -591,7 +604,7 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 		}
 
-		one.texture = meshes_picture ( drawer, list, read, one.shown );
+		one.texture = meshes_picture ( drawer, list, read, one.shown, one.how, one.packing );
 		one.uploaded = one.texture.value != 0;
 		one.failed = !one.uploaded;
 
@@ -790,8 +803,7 @@ int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path )
 		skinning_file_drop ( drawer.skinned, one.skinning );
 
 		for ( gpu::texture& picture : one.pictures )
-			if ( picture.value )
-				gpu::texture_destroy ( drawer.on, picture );
+			meshes_picture_drop ( drawer, picture );
 
 		mesh_model_slot fresh;
 
@@ -808,10 +820,8 @@ int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path )
 		if ( !( stock::path_normalize ( meshes_path ( drawer, stock::text ( one.path.get ( ) ) ) ) == wanted ) )
 			continue;
 
-		if ( one.texture.value )
-			gpu::texture_destroy ( drawer.on, one.texture );
-
-		one.texture = gpu::texture ( );
+		meshes_picture_drop ( drawer, one.texture );
+		one.packing = stock::text ( );
 		one.failed = false;
 		one.uploaded = false;
 		one.problem = stock::text ( );
@@ -856,8 +866,14 @@ bool graphics::meshes_files_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		for ( int32_t v = 0; v < one.data.vertices.count ( ); v++ )
 			meshes_point_write ( one.data.vertices [ v ], points.data ( ) + static_cast < int64_t > ( v ) * MESH_POINT_FLOATS );
 
-		for ( int32_t p = 0; p < one.data.images.count ( ); p++ )
-			one.pictures.push ( meshes_picture ( drawer, list, one.data.images [ p ], meshes_file_shows ( one, p ) ) );
+		for ( int32_t p = 0; p < one.data.images.count ( ); p++ ) {
+
+			stock::text packing;
+
+			one.pictures.push ( meshes_picture ( drawer, list, one.data.images [ p ], meshes_parts_show ( one.parts, p ), models::material_packing::FINE, packing ) );
+			one.packing.push ( stock::move ( packing ) );
+
+		}
 
 		one.uploaded = gpu::upload_to_buffer ( list, one.points, 0, points.data ( ), static_cast < int64_t > ( points.count ( ) ) * 4 ) && gpu::upload_to_buffer ( list, one.indices, 0, one.data.indices.data ( ), static_cast < int64_t > ( one.data.indices.count ( ) ) * 4 ) && skinning_file_upload ( drawer.skinned, one.skinning, list, one.data, points );
 		one.failed = !one.uploaded;
@@ -1370,9 +1386,9 @@ gpu::bind_set graphics::meshes_material_set ( mesh_drawer& drawer, const gpu::te
 
 }
 
-bool graphics::meshes_file_shows ( const mesh_model_slot& file, int32_t image ) {
+bool graphics::meshes_parts_show ( const stock::list < models::model_part >& parts, int32_t image ) {
 
-	for ( const models::model_part& part : file.parts )
+	for ( const models::model_part& part : parts )
 		if ( part.image == image || part.glow_image == image )
 			return true;
 
@@ -1380,61 +1396,33 @@ bool graphics::meshes_file_shows ( const mesh_model_slot& file, int32_t image ) 
 
 }
 
-gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown ) {
+gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing ) {
 
-	image::picture read;
 	image::picture plain;
-	stock::text why;
-	gpu::texture made;
+	packed_picture packed;
+	stock::text key;
+
+	packing = stock::text ( );
 
 	if ( image.bytes.empty ( ) )
-		return made;
+		return gpu::texture ( );
 
-	if ( !image::decoding_read ( image.bytes.data ( ), image.bytes.count ( ), nullptr, read, why ) || !image::convert_for_file ( read, image::layout::RGBA8, plain ) )
-		return made;
+	if ( drawer.packs && drawer.packs->care != pack_care::PLAIN && how != models::material_packing::PLAIN && gpu::device_features ( drawer.on ).compression_bc )
+		key = packs_key ( image.bytes, shown, how );
 
-	if ( !shown )
-		plain.srgb = false;
-	else if ( !image::recode ( plain, true ) )
-		return made;
+	if ( !key.empty ( ) && packs_find ( *drawer.packs, key, packed ) )
+		return meshes_picture_packed ( drawer, list, packed );
 
-	return meshes_picture_plain ( drawer, list, plain );
+	if ( !packs_open ( image.bytes, shown, plain ) )
+		return gpu::texture ( );
 
-}
+	gpu::texture made = meshes_picture_plain ( drawer, list, plain );
 
-gpu::texture graphics::meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain ) {
+	if ( made.value && !key.empty ( ) && drawer.packs->count > 0 ) {
 
-	gpu::texture made;
-
-	if ( plain.empty ( ) || plain.width > MESH_PICTURE_SIDE || plain.height > MESH_PICTURE_SIDE )
-		return made;
-
-	stock::list < image::picture > levels;
-	gpu::texture_desc desc;
-
-	if ( !image::mip_chain ( plain, image::filter::BOX, levels ) || levels.empty ( ) )
-		return made;
-
-	if ( plain.srgb )
-		image::mip_spread ( levels );
-
-	desc.width = plain.width;
-	desc.height = plain.height;
-	desc.mips = levels.count ( );
-	desc.pixels = plain.srgb ? gpu::format::RGBA8_SRGB : gpu::format::RGBA8_UNORM;
-	desc.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
-	desc.name = "model picture";
-	made = gpu::texture_make ( drawer.on, desc );
-
-	bool sent = made.value != 0;
-
-	for ( int32_t level = 0; sent && level < levels.count ( ); level++ )
-		sent = gpu::upload_to_texture ( list, made, level, 0, levels [ level ].pixels, levels [ level ].row_bytes ( ) );
-
-	if ( made.value && !sent ) {
-
-		gpu::texture_destroy ( drawer.on, made );
-		made = gpu::texture ( );
+		packs_ask ( *drawer.packs, key, image.bytes, shown, how );
+		packing = stock::move ( key );
+		drawer.packs_seen = -1;
 
 	}
 
@@ -1442,6 +1430,111 @@ gpu::texture graphics::meshes_picture_plain ( mesh_drawer& drawer, gpu::commands
 
 }
 
+gpu::texture graphics::meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain ) {
+
+	stock::list < image::picture > levels;
+	stock::list < const uint8_t* > from;
+
+	if ( !packs_levels ( plain, levels ) )
+		return gpu::texture ( );
+
+	for ( const image::picture& level : levels )
+		from.push ( level.pixels );
+
+	return meshes_picture_send ( drawer, list, plain.srgb ? gpu::format::RGBA8_SRGB : gpu::format::RGBA8_UNORM, plain.width, plain.height, from );
+
+}
+
+gpu::texture graphics::meshes_picture_packed ( mesh_drawer& drawer, gpu::commands list, const packed_picture& packed ) {
+
+	const pack_head& head = packed.head;
+	image::block_kind kind = static_cast < image::block_kind > ( head.kind );
+	const uint8_t* at = packed.bytes.data ( );
+	stock::list < const uint8_t* > from;
+
+	for ( int32_t level = 0; level < head.levels; level++ ) {
+
+		from.push ( at );
+		at += image::packing_bytes ( kind, gpu::texture_mip_size ( head.width, level ), gpu::texture_mip_size ( head.height, level ) );
+
+	}
+
+	return meshes_picture_send ( drawer, list, gpu::blocks_format ( kind, head.srgb != 0 ), head.width, head.height, from );
+
+}
+
+gpu::texture graphics::meshes_picture_send ( mesh_drawer& drawer, gpu::commands list, gpu::format pixels, int32_t width, int32_t height, const stock::list < const uint8_t* >& levels ) {
+
+	gpu::texture_desc desc;
+
+	desc.width = width;
+	desc.height = height;
+	desc.mips = levels.count ( );
+	desc.pixels = pixels;
+	desc.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
+	desc.name = "model picture";
+
+	gpu::texture made = gpu::texture_make ( drawer.on, desc );
+	bool sent = made.value != 0;
+
+	for ( int32_t level = 0; sent && level < levels.count ( ); level++ )
+		sent = gpu::upload_to_texture ( list, made, level, 0, levels [ level ], 0 );
+
+	if ( sent )
+		return made;
+
+	if ( made.value )
+		gpu::texture_destroy ( drawer.on, made );
+
+	return gpu::texture ( );
+
+}
+
+void graphics::meshes_picture_drop ( mesh_drawer& drawer, gpu::texture& which ) {
+
+	if ( !which.value )
+		return;
+
+	finishes_forget ( drawer, which );
+	gpu::texture_destroy ( drawer.on, which );
+	which = gpu::texture ( );
+
+}
+
+void graphics::meshes_picture_take ( mesh_drawer& drawer, gpu::commands list, stock::text& packing, gpu::texture& texture ) {
+
+	packed_picture packed;
+
+	if ( packing.empty ( ) || packs_step ( *drawer.packs, packing ) < pack_step::DONE )
+		return;
+
+	gpu::texture made = packs_find ( *drawer.packs, packing, packed ) ? meshes_picture_packed ( drawer, list, packed ) : gpu::texture ( );
+
+	packing = stock::text ( );
+
+	if ( !made.value )
+		return;
+
+	meshes_picture_drop ( drawer, texture );
+	texture = made;
+
+}
+
+void graphics::meshes_packs_take ( mesh_drawer& drawer, gpu::commands list ) {
+
+	if ( !drawer.packs || drawer.packs->finished.load ( ) == drawer.packs_seen )
+		return;
+
+	drawer.packs_seen = drawer.packs->finished.load ( );
+
+	for ( mesh_picture_slot& one : drawer.picture_files )
+		meshes_picture_take ( drawer, list, one.packing, one.texture );
+
+	for ( mesh_model_slot& one : drawer.files )
+		for ( int32_t p = 0; p < one.packing.count ( ); p++ )
+			meshes_picture_take ( drawer, list, one.packing [ p ], one.pictures [ p ] );
+
+}
 void graphics::meshes_lamp_sets_drop ( mesh_drawer& drawer ) {
 
 	for ( const mesh_lamp_set& one : drawer.lamp_sets )

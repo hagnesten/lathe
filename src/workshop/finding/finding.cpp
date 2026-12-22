@@ -259,6 +259,7 @@ void workshop::finding_settings ( const char* query, bool project, stock::list <
 		{ "Mixer", "sound audio buses effects" },
 		{ "Window size", "resolution width height" },
 		{ "Compiler", "clang lathe cc" },
+		{ "Pictures", "textures packing compression quality" },
 		{ "Tick rate", "ticks per second hz rate fixed step" },
 		{ "Catch-up", "catch up slow frames" },
 		{ "Speed", "time scale slow motion" },

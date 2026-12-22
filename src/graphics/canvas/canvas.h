@@ -173,6 +173,7 @@ namespace graphics {
 		float camera [ 16 ] = { };
 		stock::text problem;
 		stock::text content_root;
+		pack_crew* packs = nullptr;
 
 	};
 

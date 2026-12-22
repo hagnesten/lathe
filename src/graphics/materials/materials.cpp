@@ -156,6 +156,16 @@ bool graphics::materials_same ( const mesh_drawer& drawer, const material_slot& 
 
 }
 
+void graphics::materials_repack ( mesh_drawer& drawer ) {
+
+	for ( mesh_picture_slot& one : drawer.picture_files )
+		one.how = models::material_packing::SMALL;
+
+	for ( material_slot& one : drawer.looks )
+		one.gathered = false;
+
+}
+
 void graphics::materials_show ( mesh_drawer& drawer, stock::name path, const models::material& look ) {
 
 	int32_t at = materials_file ( drawer, path );
@@ -164,6 +174,9 @@ void graphics::materials_show ( mesh_drawer& drawer, stock::name path, const mod
 		return;
 
 	material_slot& one = drawer.looks [ at ];
+
+	if ( one.look.packing != look.packing )
+		materials_repack ( drawer );
 
 	one.sent = one.sent && materials_same ( drawer, one, look );
 	one.linked = models::material_linked ( look );
@@ -222,7 +235,7 @@ void graphics::materials_gather ( mesh_drawer& drawer ) {
 		one.gathered = true;
 
 		for ( int32_t p = 0; p < MATERIAL_COVER; p++ )
-			meshes_picture_file ( drawer, one.pictures [ p ], materials_shows ( p ) );
+			meshes_picture_file ( drawer, one.pictures [ p ], materials_shows ( p ), one.look.packing );
 
 		if ( one.finish.wanted )
 			finishes_gather ( drawer, one );
@@ -233,7 +246,7 @@ void graphics::materials_gather ( mesh_drawer& drawer ) {
 		layering_gather ( drawer, one.look );
 
 		for ( const paint_picture& picture : drawer.paints [ one.paint ].program.pictures )
-			meshes_picture_file ( drawer, stock::name ( paints_picture ( one.look, picture ) ), picture.shown );
+			meshes_picture_file ( drawer, stock::name ( paints_picture ( one.look, picture ) ), picture.shown, one.look.packing );
 
 	}
 

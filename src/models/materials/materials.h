@@ -15,7 +15,7 @@
 #define MATERIAL_WORN 7
 #define MATERIAL_LAYERS 3
 #define MATERIAL_CHOICES 3
-#define MATERIAL_FIELDS 43
+#define MATERIAL_FIELDS 44
 #define MATERIAL_KNOBS_MOST 64
 
 namespace models {
@@ -39,6 +39,14 @@ namespace models {
 
 		REPEAT,
 		CLAMP
+
+	};
+
+	enum class material_packing : int32_t {
+
+		SMALL,
+		FINE,
+		PLAIN
 
 	};
 
@@ -104,6 +112,7 @@ namespace models {
 		material_blend blend = material_blend::SOLID;
 		material_sides sides = material_sides::FRONT;
 		material_edges edges = material_edges::REPEAT;
+		material_packing packing = material_packing::FINE;
 		stock::text pictures [ MATERIAL_PICTURES ];
 		stock::text layers [ MATERIAL_LAYERS ];
 		float layer_edge = 0.0f;

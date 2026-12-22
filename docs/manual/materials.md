@@ -36,6 +36,7 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `tiling` | 1 1 | how many times the pictures repeat across and down |
 | `offset` | 0 0 | slides the pictures; 1 is a whole picture |
 | `edges` | `repeat` | `clamp` holds the pictures' last pixels past their edges, so a cut-out blade of grass has no line across its top |
+| `packing` | `fine` | how its pictures are [packed](#packed-pictures): `fine`, `small` or `plain` |
 | `cutout` | 0 | parts less opaque than this are cut away, from the surface and from its shadow |
 | `blend` | `solid` | `solid`, `see_through` by its opacity, or `add`, which adds its light to what is behind |
 | `sides` | `front` | which sides of a `see_through` or `add` surface show, `front` or `both`; a solid surface shows both |
@@ -56,6 +57,20 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `layer_edge` | 0 | 0 follows the picture's soft edges, toward 1 cuts them sharp at half |
 
 Paths start at the game's folder. See-through and added surfaces are drawn after the solid ones, farthest first, and cast no shadow.
+
+## Packed pictures
+
+Graphics cards read pictures packed in blocks of 4 by 4 pixels, which take less of their memory and are drawn faster. Lathe packs the pictures of materials and models itself:
+
+| `packing` | Bytes a pixel | For |
+| --- | --- | --- |
+| `fine` | 1 (BC7) | nearly every picture; hard to tell from the original |
+| `small` | 0.5 (BC1), or 1 (BC3) when any of it is see-through | surfaces seen from afar; gradients may show steps |
+| `plain` | 4 | pictures that must stay exact, such as pixel art |
+
+A new or changed picture is shown as it is at once and packed in the background, on all but two of the processor's cores at low priority; it changes places when it is ready. Packed pictures are kept in the game's `.lathe/packed` folder, named by what is in them, so each is packed once and Git leaves them out. When two materials ask for the same picture packed differently, the finer one is used by both. Pictures of sprites, particles, sprites in depth and liquids' and skies' own pictures stay plain, and so does everything on a graphics card that cannot read these blocks.
+
+How long the packer searches is the project's `pictures` setting: `quick`, `good` (the default), `best`, or `plain` to pack nothing (`project_set field=pictures value=best`, or Pictures on the Project page of the Settings view). More care never makes a picture worse and never makes it larger. The setting is used the next time the project opens. Shipping packs what is not packed yet and puts the packed pictures into the game's [pack](ship.md#packs) beside the originals.
 
 ## Special surfaces
 
@@ -231,21 +246,6 @@ A material sets what the code reads by name: `set height 1.5`, `set moss_color 0
 
 Saving the file changes the scene at once. When the code has a mistake, the Material view shows its file, line and reason, and the scene keeps the last code that worked. A shadow follows the material's own picture and `cutout`, not what the code makes of the opacity.
 
-## Numbers of one entity
-
-`own` of a `material_3d` holds four numbers that belong to that entity alone, and code reads them as `at.own`. A hundred crates can share one material and still each show their own damage:
-
-```
-surface paint ( surface made, surface_place at ) {
-	made.color.rgb = lerp ( made.color.rgb, float3 ( 0.02 ), at.own.x );
-	return made;
-}
-```
-
-A script or an animation may change them at any time. Meshes with different numbers are still drawn together.
-## Values shared by the whole scene
-
-A material can follow numbers the scene holds. Add a `shared_value` to any entity, give it a one-word `name` and a `value`, and write that name after the numbers of a field or of a `set` line:
 ## Material graphs
 
 ![The Material Graph view with a mossy stone: noise and cells mixed into its color, roughness and bumps](../media/material-graph.png)
@@ -305,6 +305,22 @@ Window > Material Graph shows a graph beside a list of every node. Click a name 
 | `graph_move path=graphs/moss.wires node=2 x=300 y=40` | Moves a node |
 | `graph_remove path=graphs/moss.wires node=4` | Takes a node and its wires out |
 
+## Numbers of one entity
+
+`own` of a `material_3d` holds four numbers that belong to that entity alone, and code reads them as `at.own`. A hundred crates can share one material and still each show their own damage:
+
+```
+surface paint ( surface made, surface_place at ) {
+	made.color.rgb = lerp ( made.color.rgb, float3 ( 0.02 ), at.own.x );
+	return made;
+}
+```
+
+A script or an animation may change them at any time. Meshes with different numbers are still drawn together.
+
+## Values shared by the whole scene
+
+A material can follow numbers the scene holds. Add a `shared_value` to any entity, give it a one-word `name` and a `value`, and write that name after the numbers of a field or of a `set` line:
 
 ```
 rough 0.8 shared wetness
@@ -317,7 +333,6 @@ When the value changes, in the editor or from a script, every material that name
 ## Materials made from others
 
 `from "materials/brick.material"` starts from another material: every field the file does not set comes from that one, and so on up. A wall that differs from the brick only in its tiling is three lines long, and follows when the brick changes. A material cannot be made from itself, directly or through others.
-
 
 ## The Material view
 

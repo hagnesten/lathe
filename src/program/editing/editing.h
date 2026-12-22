@@ -85,6 +85,8 @@ namespace program {
 
 	bool editing_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
+	void editing_packs ( const workshop::shell& made, graphics::pack_crew& packs );
+
 	void editing_paint ( workshop::shell& made, graphics::canvas& paint );
 
 	void editing_draw ( workshop::shell& made, graphics::canvas& paint, gpu::device on, gpu::commands list, gpu::texture into, int32_t width, int32_t height );
@@ -151,9 +153,9 @@ namespace program {
 
 	void editing_material_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
 
-	void editing_profile_browse ( doing_state& state, workshop::shell& made, os::window* shown );
-
 	void editing_graph_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
+
+	void editing_profile_browse ( doing_state& state, workshop::shell& made, os::window* shown );
 
 	stock::text editing_recent_file ( const stock::list < stock::text >& arguments, bool window );
 

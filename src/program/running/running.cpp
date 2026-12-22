@@ -315,9 +315,15 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 	surface_wanted.mode = gpu::present_mode::MAILBOX;
 
 	gpu::surface screen = gpu::surface_make ( on, surface_wanted );
+	graphics::pack_crew packs;
 	graphics::canvas paint;
 	bool quit = screen.value == 0 || !graphics::canvas_start ( paint, on, gpu::surface_format ( on, screen ) );
 	bool fullscreen = false;
+
+	packs.folder = stock::path_join ( state.folder, PACKS_SHIPPED );
+	packs.care = graphics::pack_care::BEST;
+	paint.packs = &packs;
+
 	os::pad_hub pads;
 	bool pads_on = frames <= 0 && os::pads_start ( pads );
 	running_turn turn ( state, frames > 0 );

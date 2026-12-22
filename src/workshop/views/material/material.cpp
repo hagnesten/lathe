@@ -24,7 +24,7 @@ constinit const workshop::material_group workshop::material_groups [ MATERIAL_VI
 	{ "Color", { 0, 1 }, 2 },
 	{ "Surface", { 2, 3, 4, 5, 6 }, 5 },
 	{ "Glow and shade", { 7, 8, 9, 10, 11 }, 5 },
-	{ "Placing", { 12, 13, 36 }, 3 },
+	{ "Placing", { 12, 13, 36, 37 }, 4 },
 	{ "Blending", { 15, 16, 14 }, 3 },
 	{ "Clear coat", { 17, 18 }, 2 },
 	{ "Cloth", { 19, 20 }, 2 },
@@ -33,7 +33,7 @@ constinit const workshop::material_group workshop::material_groups [ MATERIAL_VI
 	{ "Glass", { 31, 32, 33 }, 3 },
 	{ "Wind", { 34, 35 }, 2 },
 	{ "Layers", { 26, 27, 28, 29, 30 }, 5 },
-	{ "Painted on items", { 37, 38, 39, 40, 41, 42 }, 6 }
+	{ "Painted on items", { 38, 39, 40, 41, 42, 43 }, 6 }
 };
 
 void workshop::views_material ( shell& made ) {

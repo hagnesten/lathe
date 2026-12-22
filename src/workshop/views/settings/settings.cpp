@@ -318,6 +318,22 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	gui::grow ( ui, at, 1.0f );
 	gui::end ( ui );
 
+	int32_t care = -1;
+
+	views_settings_row ( made, "pictures row", "Pictures", "How carefully they are packed for the graphics card" );
+	options.clear ( );
+
+	for ( const char* one : graphics::pack_care_names )
+		options.push ( stock::text ( one ) );
+
+	at = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "pictures", graphics::pack_care_names [ static_cast < int32_t > ( game.pictures ) ], options, care ) && care >= 0 && care < options.count ( ) )
+		wanted = stock::text ( stock::writer ( ).add ( "project_set field=pictures value=" ).add ( options [ care ] ).get ( ) );
+
+	ui.nodes [ at ].want_width = views_settings_control_width ( made );
+	gui::end ( ui );
+
 	stock::writer rate;
 	stock::writer catch_up;
 	stock::writer speed;
@@ -389,7 +405,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 
 	views_settings_systems ( made, game, wanted );
 
-	stock::text kept ( stock::writer ( ).add ( "Kept in " ).add ( game.file ).add ( ", with paths from its folder. A new scene or code folder is used when the project opens again, simulation and network settings from the next Play." ).get ( ) );
+	stock::text kept ( stock::writer ( ).add ( "Kept in " ).add ( game.file ).add ( ", with paths from its folder. A new scene, code folder or way to pack pictures is used when the project opens again, simulation and network settings from the next Play." ).get ( ) );
 	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;
 
 	gui::label ( ui, gui::floating_wrap ( ui, kept, most ).get ( ), gui::tone::TEXT_DIM );

@@ -952,6 +952,12 @@
     <Filter Include="src\graphics\overlaps">
       <UniqueIdentifier>{92C434B3-DDDB-214B-4DF6-4C52C5BC301C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\packing">
+      <UniqueIdentifier>{0F322958-487A-BFF4-70C4-2C21B8BAE9FE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\packs">
+      <UniqueIdentifier>{1B96E90A-5D2C-25C6-65D4-352F82F00CF3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\paints">
       <UniqueIdentifier>{92F264C9-AF47-EE85-8AC3-8A89EC6D35AF}</UniqueIdentifier>
     </Filter>
@@ -3604,6 +3610,9 @@
     <Filter Include="src\tests\pacing_tests">
       <UniqueIdentifier>{E8B79739-940E-F995-94F2-8B8045B6B365}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\packs_tests">
+      <UniqueIdentifier>{689126A9-F1A5-B80C-626F-86EB3556F96C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\pad_hub_tests">
       <UniqueIdentifier>{B5076763-8752-F0E2-49CF-C3155B7B4067}</UniqueIdentifier>
     </Filter>
@@ -5609,6 +5618,12 @@
     </ClCompile>
     <ClCompile Include="src\graphics\overlaps\overlaps.cpp">
       <Filter>src\graphics\overlaps</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\packing\packing.cpp">
+      <Filter>src\graphics\packing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\packs\packs.cpp">
+      <Filter>src\graphics\packs</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\paints\paints.cpp">
       <Filter>src\graphics\paints</Filter>
@@ -7887,6 +7902,9 @@
     <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp">
       <Filter>src\tests\pacing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\packs_tests\packs_tests.cpp">
+      <Filter>src\tests\packs_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp">
       <Filter>src\tests\pad_hub_tests</Filter>
     </ClCompile>
@@ -9841,6 +9859,12 @@
     </ClInclude>
     <ClInclude Include="src\graphics\overlaps\overlaps.h">
       <Filter>src\graphics\overlaps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\packing\packing.h">
+      <Filter>src\graphics\packing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\packs\packs.h">
+      <Filter>src\graphics\packs</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\paints\paints.h">
       <Filter>src\graphics\paints</Filter>
@@ -12220,6 +12244,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\pacing_tests\pacing_tests.h">
       <Filter>src\tests\pacing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\packs_tests\packs_tests.h">
+      <Filter>src\tests\packs_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h">
       <Filter>src\tests\pad_hub_tests</Filter>

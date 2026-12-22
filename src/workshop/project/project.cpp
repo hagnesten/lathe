@@ -74,6 +74,14 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 
 	}
 
+	if ( made.pictures != graphics::pack_care::GOOD ) {
+
+		stock::lines_word ( out, "pictures" );
+		stock::lines_word ( out, graphics::pack_care_names [ static_cast < int32_t > ( made.pictures ) ] );
+		stock::lines_end ( out );
+
+	}
+
 	play::timing_write ( made.time, out );
 	net::rules_write ( made.online, out );
 
@@ -163,6 +171,12 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 		fine = stock::lines_tokens ( document, line ) == 2 && ( own || stock::lines_word_is ( document, line, 1, "clang" ) );
 		out.compiler = own ? code::build_compiler::LATHE : code::build_compiler::CLANG;
 
+	} else if ( stock::lines_word_is ( document, line, 0, "pictures" ) ) {
+
+		const stock::lines_token* said = stock::lines_token_at ( document, line, 1 );
+
+		fine = said && stock::lines_tokens ( document, line ) == 2 && graphics::packs_care_read ( stock::text ( stock::lines_letters ( document, said ), said->text_size ), out.pictures );
+
 	} else if ( stock::lines_word_is ( document, line, 0, "window" ) ) {
 
 		fine = project_read_whole ( document, line, 1, MANIFEST_SMALLEST, MANIFEST_LARGEST, out.width ) && project_read_whole ( document, line, 2, MANIFEST_SMALLEST, MANIFEST_LARGEST, out.height );
@@ -174,7 +188,7 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 	}
 
 	if ( !fine )
-		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings or mixer with a path, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, or simulation or network settings" ).take ( );
+		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings or mixer with a path, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, or simulation or network settings" ).take ( );
 
 	return fine;
 

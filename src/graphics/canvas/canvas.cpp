@@ -841,6 +841,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	bool fine = meshes_fill ( paint.meshes, list );
 
 	paint.meshes.content_root = paint.content_root;
+	paint.meshes.packs = paint.packs;
 	paint.meshes.shared.clear ( );
 	paint.meshes.wind = wind_state ( );
 

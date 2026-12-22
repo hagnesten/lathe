@@ -44,6 +44,7 @@ constinit const models::material_field models::material_fields [ MATERIAL_FIELDS
 	{ "sway", material_kind::NUMBER, __builtin_offsetof ( material, sway ), 1, 0.0f, 100.0f, "How many meters the top leans in a wind of strength 1" },
 	{ "flutter", material_kind::NUMBER, __builtin_offsetof ( material, flutter ), 1, 0.0f, 10.0f, "How many meters leaves shake in the same wind" },
 	{ "edges", material_kind::CHOICE, __builtin_offsetof ( material, edges ), 1, 0.0f, 0.0f, "What shows past the edge of a picture: it again, or its last pixels, as cut-out grass and leaves want", { "repeat", "clamp" } },
+	{ "packing", material_kind::CHOICE, __builtin_offsetof ( material, packing ), 1, 0.0f, 0.0f, "How its pictures are kept in the graphics card's memory: fine at a quarter of their size, small at an eighth when nothing in them is clear, or plain as they are", { "small", "fine", "plain" } },
 	{ "cover", material_kind::PICTURE, MATERIAL_COVER, 1, 0.0f, 0.0f, "Where it may be painted on an item, in its red" },
 	{ "worn", material_kind::PICTURE, MATERIAL_WORN, 1, 0.0f, 0.0f, "Where the paint wears off first, white before black; without one it wears in specks" },
 	{ "worn_edge", material_kind::NUMBER, __builtin_offsetof ( material, worn_edge ), 1, 0.0f, 1.0f, "0 chips off with a sharp edge, 1 fades away" },

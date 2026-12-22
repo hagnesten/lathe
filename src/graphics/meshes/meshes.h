@@ -18,6 +18,7 @@
 #include "graphics/materials/materials.h"
 #include "graphics/liquids/liquids.h"
 #include "graphics/overlaps/overlaps.h"
+#include "graphics/packs/packs.h"
 #include "graphics/wind/wind.h"
 #include "stock/containers/lookup/lookup.h"
 #include "models/model/model.h"
@@ -82,7 +83,6 @@
 #define MESH_DOT_SIDE 32
 #define MESH_SHADOW_SETS_MOST 128
 #define MESH_FILES_MOST 256
-#define MESH_PICTURE_SIDE 8192
 #define MESH_POINT_FLOATS 12
 
 namespace graphics {
@@ -159,6 +159,7 @@ namespace graphics {
 		gpu::buffer indices;
 		stock::list < models::model_part > parts;
 		stock::list < gpu::texture > pictures;
+		stock::list < stock::text > packing;
 		stock::list < models::model_node > nodes;
 		stock::list < models::model_clip > clips;
 		stock::list < models::model_skin > skins;
@@ -178,6 +179,9 @@ namespace graphics {
 
 		stock::name path;
 		bool shown = true;
+		models::material_packing how = models::material_packing::SMALL;
+		models::material_packing made = models::material_packing::SMALL;
+		stock::text packing;
 		gpu::texture texture;
 		bool failed = false;
 		bool uploaded = false;
@@ -312,6 +316,8 @@ namespace graphics {
 		int32_t shadow_values_binding = 0;
 		stock::list < mesh_shadow_set > shadow_sets;
 		stock::list < mesh_picture_slot > picture_files;
+		pack_crew* packs = nullptr;
+		int32_t packs_seen = 0;
 		gpu::shader sky_vertex;
 		gpu::shader sky_pixel;
 		gpu::bind_layout sky_layouts [ 4 ];
@@ -447,7 +453,7 @@ namespace graphics {
 
 	void meshes_point_write ( const models::model_vertex& vertex, float* out );
 
-	int32_t meshes_picture_file ( mesh_drawer& drawer, stock::name path, bool shown = true );
+	int32_t meshes_picture_file ( mesh_drawer& drawer, stock::name path, bool shown = true, models::material_packing how = models::material_packing::PLAIN );
 
 	gpu::texture meshes_picture_found ( const mesh_drawer& drawer, stock::name path, bool shown = true );
 
@@ -467,9 +473,19 @@ namespace graphics {
 
 	void meshes_blended_order ( mesh_drawer& drawer, const float* eye, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count );
 
-	bool meshes_file_shows ( const mesh_model_slot& file, int32_t image );
+	bool meshes_parts_show ( const stock::list < models::model_part >& parts, int32_t image );
 
-	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown );
+	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing );
+
+	gpu::texture meshes_picture_send ( mesh_drawer& drawer, gpu::commands list, gpu::format pixels, int32_t width, int32_t height, const stock::list < const uint8_t* >& levels );
+
+	gpu::texture meshes_picture_packed ( mesh_drawer& drawer, gpu::commands list, const packed_picture& packed );
+
+	void meshes_picture_drop ( mesh_drawer& drawer, gpu::texture& which );
+
+	void meshes_picture_take ( mesh_drawer& drawer, gpu::commands list, stock::text& packing, gpu::texture& texture );
+
+	void meshes_packs_take ( mesh_drawer& drawer, gpu::commands list );
 
 	gpu::texture meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain );
 

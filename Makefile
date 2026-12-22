@@ -306,6 +306,8 @@ SOURCES = \
 	src/graphics/meshes/meshes.cpp \
 	src/graphics/offscreen/offscreen.cpp \
 	src/graphics/overlaps/overlaps.cpp \
+	src/graphics/packing/packing.cpp \
+	src/graphics/packs/packs.cpp \
 	src/graphics/paints/paints.cpp \
 	src/graphics/panels/panels.cpp \
 	src/graphics/pictures/pictures.cpp \
@@ -1091,6 +1093,7 @@ SOURCES = \
 	src/tests/outputs_tests/outputs_tests.cpp \
 	src/tests/paces_tests/paces_tests.cpp \
 	src/tests/pacing_tests/pacing_tests.cpp \
+	src/tests/packs_tests/packs_tests.cpp \
 	src/tests/pad_hub_tests/pad_hub_tests.cpp \
 	src/tests/pads_tests/pads_tests.cpp \
 	src/tests/paging_tests/paging_tests.cpp \
@@ -1744,6 +1747,8 @@ HEADERS = \
 	src/graphics/meshes/meshes.h \
 	src/graphics/offscreen/offscreen.h \
 	src/graphics/overlaps/overlaps.h \
+	src/graphics/packing/packing.h \
+	src/graphics/packs/packs.h \
 	src/graphics/paints/paints.h \
 	src/graphics/panels/panels.h \
 	src/graphics/pictures/pictures.h \
@@ -2550,6 +2555,7 @@ HEADERS = \
 	src/tests/outputs_tests/outputs_tests.h \
 	src/tests/paces_tests/paces_tests.h \
 	src/tests/pacing_tests/pacing_tests.h \
+	src/tests/packs_tests/packs_tests.h \
 	src/tests/pad_hub_tests/pad_hub_tests.h \
 	src/tests/pads_tests/pads_tests.h \
 	src/tests/paging_tests/paging_tests.h \

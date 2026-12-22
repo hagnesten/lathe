@@ -101,7 +101,7 @@ void graphics::layering_gather ( mesh_drawer& drawer, const models::material& lo
 
 	for ( const models::material& layer : look.over )
 		for ( int32_t p = 0; p < MESH_MATERIAL_PICTURES; p++ )
-			meshes_picture_file ( drawer, stock::name ( layer.pictures [ p ] ), materials_shows ( p ) );
+			meshes_picture_file ( drawer, stock::name ( layer.pictures [ p ] ), materials_shows ( p ), layer.packing );
 
 }
 

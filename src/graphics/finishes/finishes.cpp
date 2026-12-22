@@ -337,13 +337,13 @@ void graphics::finishes_gather ( mesh_drawer& drawer, const material_slot& one )
 
 	const models::material& paint = one.finish.paint;
 
-	meshes_picture_file ( drawer, stock::name ( paint.pictures [ 0 ] ), true );
-	meshes_picture_file ( drawer, stock::name ( paint.pictures [ 2 ] ), false );
-	meshes_picture_file ( drawer, stock::name ( paint.pictures [ MATERIAL_COVER ] ), false );
-	meshes_picture_file ( drawer, stock::name ( paint.pictures [ MATERIAL_WORN ] ), false );
+	meshes_picture_file ( drawer, stock::name ( paint.pictures [ 0 ] ), true, paint.packing );
+	meshes_picture_file ( drawer, stock::name ( paint.pictures [ 2 ] ), false, paint.packing );
+	meshes_picture_file ( drawer, stock::name ( paint.pictures [ MATERIAL_COVER ] ), false, paint.packing );
+	meshes_picture_file ( drawer, stock::name ( paint.pictures [ MATERIAL_WORN ] ), false, paint.packing );
 
 	for ( const models::finishing_sticker& sticker : one.finish.asked.stickers )
-		meshes_picture_file ( drawer, sticker.picture, true );
+		meshes_picture_file ( drawer, sticker.picture, true, paint.packing );
 
 }
 

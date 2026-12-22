@@ -6,6 +6,7 @@
 #include "code/build/tools/tools.h"
 #include "code/reflect/problems/problems.h"
 #include "content/packs/writing/writing.h"
+#include "graphics/packs/packs.h"
 #include "ship/manifest/manifest.h"
 
 #define BUNDLE_MODULE "game"
@@ -40,6 +41,7 @@ namespace ship {
 		net::session_rules rules;
 		bool server = false;
 		code::build_compiler compiler = code::build_compiler::CLANG;
+		graphics::pack_care pictures = graphics::pack_care::PLAIN;
 
 	};
 
@@ -67,6 +69,8 @@ namespace ship {
 	void ship_scene_files ( const stock::text& scene, stock::list < stock::text >& out );
 
 	void ship_material ( const stock::text& content, const stock::text& file, stock::list < stock::text >& named );
+
+	bool ship_packs ( const ship_request& asked, const stock::list < stock::text >& named, ship_result& result );
 
 	bool ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result );
 

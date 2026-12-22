@@ -5,6 +5,7 @@
 #include "models/loading/loading.h"
 #include "animation/skeletal/carrying/carrying.h"
 #include "graphics/paints/paints.h"
+#include "graphics/packing/packing.h"
 #include "models/materials/materials.h"
 #include "maps/loading/loading.h"
 #include "content/cooking/serving/serving.h"
@@ -18,6 +19,7 @@
 #include "sound/sources/sets/sets.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "os/process/control/control.h"
 #include "os/process/subsystem/subsystem.h"
 #include "os/process/machine/machine.h"
 #include "stock/memory/allocator/allocator.h"
@@ -409,12 +411,12 @@ void ship::ship_material ( const stock::text& content, const stock::text& file, 
 		if ( named.find ( code ) < 0 )
 			named.push ( code );
 
-	for ( const models::material_knob& one : made.knobs )
-		if ( !one.picture.empty ( ) && named.find ( one.picture ) < 0 )
 	for ( const models::wire_usual& one : paint.usual )
 		if ( !one.picture.empty ( ) && named.find ( one.picture ) < 0 )
 			named.push ( one.picture );
 
+	for ( const models::material_knob& one : made.knobs )
+		if ( !one.picture.empty ( ) && named.find ( one.picture ) < 0 )
 			named.push ( one.picture );
 
 }
@@ -504,6 +506,44 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 			}
 
 		}
+
+	}
+
+	return asked.server || asked.pictures == graphics::pack_care::PLAIN || ship_packs ( asked, named, result );
+
+}
+
+bool ship::ship_packs ( const ship_request& asked, const stock::list < stock::text >& named, ship_result& result ) {
+
+	graphics::pack_crew crew;
+	stock::list < stock::text > keys;
+
+	if ( !graphics::packs_start ( crew, stock::path_join ( asked.content, PACKS_FOLDER ), asked.pictures, os::processor_count ( ) ) )
+		return ship_fail ( result, "cannot start packing the pictures of ", asked.content );
+
+	for ( const stock::text& one : named ) {
+
+		content::asset_kind kind = content::kinds_of ( one );
+
+		if ( kind == content::asset_kind::MATERIAL )
+			graphics::packing_material ( crew, asked.content, one, keys );
+		else if ( kind == content::asset_kind::MODEL )
+			graphics::packing_model ( crew, asked.content, one, keys );
+
+	}
+
+	graphics::packs_wait ( crew );
+	graphics::packs_stop ( crew );
+
+	for ( const stock::text& key : keys ) {
+
+		content::billet_source source;
+
+		source.path = graphics::packs_path ( stock::text ( PACKS_SHIPPED ), key );
+		source.file = graphics::packs_path ( crew.folder, key );
+
+		if ( os::file_exists ( source.file ) )
+			result.packed.push ( stock::move ( source ) );
 
 	}
 

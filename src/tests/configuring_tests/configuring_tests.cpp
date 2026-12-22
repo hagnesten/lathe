@@ -65,13 +65,14 @@ void tests::configuring_changes_project_settings ( check& report ) {
 	report.expect ( workshop::actions_command ( registry, at, "project_set field=players value=2" ).fine && workshop::project_open ( file, read, why ) && read.players == 2 && game.players == 2, "so has the number of players Play starts" );
 	report.expect ( workshop::actions_command ( registry, at, "project_set field=rewind_most value=200" ).fine && workshop::project_open ( file, read, why ) && read.online.rewind == 200.0 && game.online.rewind == 200.0, "and a network setting" );
 	report.expect ( workshop::actions_command ( registry, at, "project_set field=compiler value=lathe" ).fine && workshop::project_open ( file, read, why ) && read.compiler == code::build_compiler::LATHE, "the compiler is chosen" );
+	report.expect ( workshop::actions_command ( registry, at, "project_set field=pictures value=best" ).fine && workshop::project_open ( file, read, why ) && read.pictures == graphics::pack_care::BEST, "and how pictures are packed" );
 	report.expect ( workshop::actions_command ( registry, at, "project_set field=actions value=\"kite.actions\"" ).fine && workshop::project_open ( file, read, why ) && read.actions == "kite.actions", "and the action file named" );
 
 	stock::list < uint8_t > before;
 
 	os::file_load ( file, before );
 
-	const char* refused [ 7 ] = { "project_set field=rewind_most value=2000", "project_set field=width value=wide", "project_set field=width value=4", "project_set field=compiler value=gcc", "project_set field=name value=\"a/b\"", "project_set field=scene value=\"\"", "project_set field=color value=red" };
+	const char* refused [ 8 ] = { "project_set field=rewind_most value=2000", "project_set field=width value=wide", "project_set field=width value=4", "project_set field=compiler value=gcc", "project_set field=pictures value=fine", "project_set field=name value=\"a/b\"", "project_set field=scene value=\"\"", "project_set field=color value=red" };
 	int32_t count = 0;
 
 	for ( const char* line : refused )
@@ -80,7 +81,7 @@ void tests::configuring_changes_project_settings ( check& report ) {
 	stock::list < uint8_t > after;
 
 	os::file_load ( file, after );
-	report.same ( count, 7, "a setting that would break the project is refused" );
+	report.same ( count, 8, "a setting that would break the project is refused" );
 	report.expect ( before.count ( ) == after.count ( ), "and the file is left as it was" );
 
 	workshop::action_context bare;

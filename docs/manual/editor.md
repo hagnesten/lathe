@@ -626,9 +626,10 @@ The Settings view (`src/workshop/views/settings`) keeps the editor's own setting
 | Editor | Check code while typing ([above](#the-error-list-and-output)) | `code_checking checking=off` |
 | Editor | Code editor: automatic, Visual Studio or VS Code ([above](#code-in-visual-studio)) | `code_editor_use editor=vscode` |
 | Project | Name, scene, code folder, controls (action file), window width and height, players, compiler | `project_set field=width value=1920` |
+| Project | Pictures: how carefully they are [packed](materials.md#packed-pictures) | `project_set field=pictures value=best` |
 | Project | Tick rate, catch-up and speed of play ([simulation.md](simulation.md)) | `project_set field=tick_rate value=128` |
 
-The Editor page is kept in `appearance.lines` in Lathe's settings folder and applies to every project. The Project page is the open project's `.project` file: a change is checked by reading the file back as a project before it is written, so a name that is not a plain file name, an empty scene, a window smaller than 64 pixels or a compiler other than clang or lathe is refused with the reason and the file is left alone. The scene, code folder and controls each have a Browse button for the system's file dialog (for the code folder, pick any file in it); paths are kept from the project's folder. A new scene or code folder is used the next time the project opens.
+The Editor page is kept in `appearance.lines` in Lathe's settings folder and applies to every project. The Project page is the open project's `.project` file: a change is checked by reading the file back as a project before it is written, so a name that is not a plain file name, an empty scene, a window smaller than 64 pixels or a compiler other than clang or lathe is refused with the reason and the file is left alone. The scene, code folder and controls each have a Browse button for the system's file dialog (for the code folder, pick any file in it); paths are kept from the project's folder. A new scene, code folder or way to pack pictures is used the next time the project opens.
 
 ### Saving before closing
 

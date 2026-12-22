@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "stock/formats/lines/lines.h"
 #include "code/build/tools/tools.h"
+#include "graphics/packs/packs.h"
 #include "play/timing/timing.h"
 #include "net/sessions/rules/rules.h"
 
@@ -30,6 +31,7 @@ namespace workshop {
 		int32_t height = 720;
 		int32_t players = 1;
 		code::build_compiler compiler = code::build_compiler::CLANG;
+		graphics::pack_care pictures = graphics::pack_care::GOOD;
 		play::timing time;
 		net::session_rules online;
 
