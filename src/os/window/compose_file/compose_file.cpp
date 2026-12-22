@@ -22,12 +22,13 @@ void os::compose_table_clear ( compose_table& into ) {
 
 bool os::compose_file_read ( compose_table& into, const stock::text& path, const compose_where& where, int32_t depth ) {
 
+	int64_t size = 0;
 	stock::list < uint8_t > bytes;
 
 	if ( into.nodes.empty ( ) )
 		compose_table_clear ( into );
 
-	if ( depth > COMPOSE_FILE_DEPTH || path.empty ( ) || file_load ( path, bytes ) != file_error::NONE || bytes.count ( ) > COMPOSE_FILE_MOST )
+	if ( depth > COMPOSE_FILE_DEPTH || path.empty ( ) || file_size ( path, size ) != file_error::NONE || size > COMPOSE_FILE_MOST || file_load ( path, bytes ) != file_error::NONE )
 		return false;
 
 	into.files++;

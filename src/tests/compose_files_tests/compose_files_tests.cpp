@@ -146,6 +146,13 @@ void tests::compose_files_read_sequences_includes_and_overrides ( check& report 
 	report.same ( compose_files_typed ( &table, plain, 3 ), "xY", "keys that start nothing type as they are" );
 	report.expect ( os::compose_file_read ( looped, stock::path_join ( where.home, stock::text ( "a.compose" ) ), where, 0 ), "two files that include each other are read" );
 	report.expect ( looped.files == COMPOSE_FILE_DEPTH + 1 && compose_files_typed ( &looped, loop_a, 3 ) == "A" && compose_files_typed ( &looped, loop_b, 3 ) == "B", "and the loop stops at the include depth with both files' sequences" );
+
+	stock::text long_path = stock::path_join ( where.home, stock::text ( "more.compose" ) );
+	os::file made;
+
+	report.expect ( made.open ( long_path, os::file_mode::WRITE ) == os::file_error::NONE && made.truncate ( COMPOSE_FILE_MOST + 1 ) == os::file_error::NONE, "an included file grows past what Lathe reads" );
+	made.close ( );
+	report.expect ( !os::compose_file_read ( looped, long_path, where, 0 ), "a file past the limit is refused" );
 	report.expect ( os::folder_remove_tree ( folder ) == os::file_error::NONE, "the scratch folder is removed" );
 
 }

@@ -2,6 +2,7 @@
 #include "workshop/writing/writing.h"
 #include "workshop/coloring/coloring.h"
 #include "workshop/suggesting/suggesting.h"
+#include "workshop/referencing/referencing.h"
 #include "code/build/driver/driver.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -170,6 +171,18 @@ void tests::writing_indents_comments_and_saves ( check& report ) {
 	workshop::writing_undo ( file );
 	workshop::writing_insert ( file, stock::text ( "d" ), true );
 	report.expect ( workshop::writing_dirty ( file ), "undoing past a save and typing again is a change, though the step count matches" );
+
+	stock::text long_path = stock::path_join ( root, "long.cpp" );
+	stock::list < stock::text > files;
+	stock::list < workshop::reference_hit > hits;
+	os::file made;
+
+	report.expect ( made.open ( long_path, os::file_mode::WRITE ) == os::file_error::NONE && made.write ( "speed", 5 ) == os::file_error::NONE && made.truncate ( WRITING_SIZE_MOST + 1048576 ) == os::file_error::NONE, "a file of 17 MB with one word in it is made" );
+	made.close ( );
+	report.expect ( !workshop::writing_load ( file, long_path, why ) && file.path == path, "a file past the limit is refused, and the open one stays" );
+	report.same ( why, stock::writer ( ).add ( long_path ).add ( " is 17 MB; a file to edit is at most 16 MB" ).get ( ), "and the reason names its size and the limit" );
+	files.push ( long_path );
+	report.same ( workshop::referencing_find ( files, nullptr, stock::text ( "speed" ), hits ), 0, "a search for a name passes over it" );
 	os::folder_remove_tree ( root );
 
 }

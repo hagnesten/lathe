@@ -119,10 +119,11 @@ int32_t workshop::referencing_find ( const stock::list < stock::text >& files, c
 
 		}
 
+		int64_t size = 0;
 		stock::list < uint8_t > bytes;
 		stock::list < stock::text > lines;
 
-		if ( os::file_load ( file, bytes ) != os::file_error::NONE || bytes.count ( ) > WRITING_SIZE_MOST )
+		if ( os::file_size ( file, size ) != os::file_error::NONE || size > WRITING_SIZE_MOST || os::file_load ( file, bytes ) != os::file_error::NONE )
 			continue;
 
 		coloring_split ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), lines );

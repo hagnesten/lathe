@@ -7,19 +7,20 @@
 
 bool workshop::writing_load ( text_document& doc, const stock::text& path, stock::text& why ) {
 
+	int64_t size = 0;
 	stock::list < uint8_t > bytes;
 
-	if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
+	if ( os::file_size ( path, size ) == os::file_error::NONE && size > WRITING_SIZE_MOST ) {
 
-		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
+		why = stock::writer ( ).add ( path ).add ( " is " ).bytes ( size ).add ( "; a file to edit is at most " ).bytes ( WRITING_SIZE_MOST ).take ( );
 
 		return false;
 
 	}
 
-	if ( bytes.count ( ) > WRITING_SIZE_MOST ) {
+	if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
 
-		why = stock::writer ( ).add ( path ).add ( " is too large to edit" ).take ( );
+		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 		return false;
 
