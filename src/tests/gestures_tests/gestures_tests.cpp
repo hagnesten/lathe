@@ -1,7 +1,10 @@
 #include "tests/gestures_tests/gestures_tests.h"
 #include "tests/figure_tools/figure_tools.h"
 #include "tests/variants_tests/variants_tests.h"
+#include "tests/machining_tests/machining_tests.h"
+#include "workshop/views/gestures/gestures.h"
 #include "animation/skeletal/gestures/gestures.h"
+#include "fonts/builtin/pixel/pixel.h"
 #include "world/cells/cells.h"
 #include "world/snapshots/snapshots.h"
 #include "stock/math/scalar/scalar.h"
@@ -321,6 +324,72 @@ void tests::gesture_actions_edit_the_file_and_undo ( check& report ) {
 
 }
 
+void tests::gesture_view_picks_sections_and_moves_their_ends ( check& report ) {
+
+	figures_bench made;
+	workshop::shell shell;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	if ( !figures_bench_open ( report, made ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	figures_act ( made, stock::writer ( ).add ( "character_create id=@" ).natural ( made.hero ).get ( ) );
+	figures_act ( made, stock::writer ( ).add ( "machine_create path=hero.machine id=@" ).natural ( made.hero ).get ( ) );
+	figures_act ( made, "machine_gesture_add path=hero.machine name=Swing clip=Walk" );
+	figures_act ( made, "machine_section_set path=hero.machine gesture=Swing section=Walk name=Up to=0.5" );
+	figures_act ( made, "machine_section_add path=hero.machine gesture=Swing name=Down clip=Walk from=0.5" );
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( shell, &made.bench.doc, made.registry, made.at, &font, true );
+	shell.selected = made.hero;
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	workshop::shell_act ( shell, "machine_edit path=hero.machine gesture=Swing" );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+
+	const gui::node* found = nullptr;
+
+	for ( const gui::node& one : shell.ui.nodes )
+		if ( one.kind == gui::node_kind::VIEWPORT && one.draw == workshop::views_gestures_draw )
+			found = &one;
+
+	const animation::machine* kept = machining_kept ( );
+
+	if ( !report.expect ( found && kept && kept->gestures.count ( ) == 1 && shell.machine.gesture == 0, "machine_edit shows the gesture and picks it" ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	gui::node view = *found;
+	workshop::gesture_box up = workshop::views_gestures_box ( shell, *kept, 0, 0, view.x, view.y, view.width );
+	workshop::gesture_box down = workshop::views_gestures_box ( shell, *kept, 0, 1, view.x, view.y, view.width );
+	int32_t steps = made.bench.doc.at;
+	float y = down.top + GESTURES_STRIP * 0.5f;
+
+	report.expect ( stock::abs ( up.width - down.width ) <= 1.0f && stock::abs ( up.left + up.width - down.left ) <= 1.0f, "two halves of a clip are as wide as each other, side by side" );
+	machining_pointer ( shell, down.left + down.width * 0.5f, y, false, false );
+	machining_pointer ( shell, down.left + down.width * 0.5f, y, true, false );
+	machining_pointer ( shell, down.left + down.width * 0.5f, y, false, false );
+	report.expect ( shell.machine.section == 1 && made.bench.doc.at == steps, "a click picks the second, which is not a step" );
+	machining_pointer ( shell, up.left + up.width - 1.0f, y, false, false );
+	machining_pointer ( shell, up.left + up.width - 1.0f, y, true, false );
+	machining_pointer ( shell, up.left + up.width - 1.0f - 0.2f * up.scale, y, true, false );
+	machining_pointer ( shell, up.left + up.width - 1.0f - 0.2f * up.scale, y, false, false );
+	kept = machining_kept ( );
+	report.expect ( kept && stock::abs ( kept->gestures [ 0 ].sections [ 0 ].to - 0.3f ) < 0.011f && made.bench.doc.at == steps + 1, "dragging the first one's end back 0.2 s ends it at 0.3 s, in one step" );
+	report.expect ( shell.log.back ( ).starts ( "machine_section_set" ), "through machine_section_set" );
+	figures_bench_close ( made );
+
+}
+
 void tests::gestures_tests ( suite& into ) {
 
 	into.add ( "gestures_play_once_over_the_states", gestures_play_once_over_the_states );
@@ -330,5 +399,6 @@ void tests::gestures_tests ( suite& into ) {
 	into.add ( "gestures_are_rewound_with_the_world", gestures_are_rewound_with_the_world );
 	into.add ( "gesture_files_read_write_and_refuse", gesture_files_read_write_and_refuse );
 	into.add ( "gesture_actions_edit_the_file_and_undo", gesture_actions_edit_the_file_and_undo );
+	into.add ( "gesture_view_picks_sections_and_moves_their_ends", gesture_view_picks_sections_and_moves_their_ends );
 
 }

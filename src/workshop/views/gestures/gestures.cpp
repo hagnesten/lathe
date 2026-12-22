@@ -191,16 +191,15 @@ void workshop::views_gestures_draw ( void* given, graphics::canvas& paint, float
 			bool picked = mine && s == sheet.section;
 			float line = stock::round ( box.top + ( GESTURES_STRIP - made.look.text * 2.0f ) * 0.5f ) - 2.0f;
 			float wide = stock::max ( box.width - 1.0f, 1.0f );
+			float room = stock::max ( wide - made.look.space * 2.0f, 0.0f );
 
 			if ( s == 0 )
 				views_scene_words ( made, paint, one.layer.name.get ( ), box.left, box.top - GESTURES_TITLE, mine ? text : dim );
 
 			graphics::canvas_rounded ( paint, box.left, box.top, wide, GESTURES_STRIP, 4.0f, raised );
 			graphics::canvas_frame ( paint, box.left, box.top, wide, GESTURES_STRIP, 4.0f, picked ? 2.0f : 1.0f, picked ? accent : border );
-			graphics::canvas_clip_push ( paint, box.left, box.top, stock::max ( wide - made.look.space_small, 0.0f ), GESTURES_STRIP );
-			views_scene_words ( made, paint, section.name.get ( ), box.left + made.look.space, line, text );
-			views_scene_words ( made, paint, views_gestures_words ( one, s ).get ( ), box.left + made.look.space, line + made.look.text, dim );
-			graphics::canvas_clip_pop ( paint );
+			views_scene_words ( made, paint, gui::paint_fit ( made.ui, section.name, made.look.text, room ).get ( ), box.left + made.look.space, line, text );
+			views_scene_words ( made, paint, gui::paint_fit ( made.ui, views_gestures_words ( one, s ), made.look.text, room ).get ( ), box.left + made.look.space, line + made.look.text, dim );
 
 			if ( run.now_gesture == one.key && run.now_section == section.key )
 				graphics::canvas_rectangle ( paint, stock::round ( box.left + ( run.time - section.from ) / section.speed * box.scale ), box.top - 2.0f, 2.0f, GESTURES_STRIP + 4.0f, accent );
@@ -303,7 +302,6 @@ void workshop::views_gestures_bar ( shell& made, const animation::machine& shown
 	stock::list < stock::text > clips;
 	int32_t bar = gui::row ( ui, "gestures bar", made.look.space_small );
 	bool own = shown.from.empty ( );
-	bool picked = sheet.gesture >= 0 && sheet.gesture < shown.gestures.count ( );
 
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	views_spread_clips ( made, shown, clips );
@@ -325,19 +323,6 @@ void workshop::views_gestures_bar ( shell& made, const animation::machine& shown
 
 	}
 
-	if ( own && picked && views_space_tool_button ( made, "Add section", "machine_section_add", gui::glyph::KEYS, false ) ) {
-
-		const animation::machine_gesture& gesture = shown.gestures [ sheet.gesture ];
-		stock::text name = views_machine_free_name ( "Section ", gesture.sections.count ( ) + 1, [ & ] ( const char* tried ) {
-
-			return animation::gestures_section_find ( gesture, animation::machines_key ( tried ) ) >= 0;
-
-		} );
-
-		wanted = stock::writer ( ).add ( "machine_section_add path=" ).add ( path ).add ( " gesture=" ).add ( actions_quoted ( gesture.layer.name ) ).add ( " name=" ).add ( actions_quoted ( name ) ).add ( " clip=" ).add ( actions_quoted ( gesture.sections.back ( ).clip ) ).take ( );
-
-	}
-
 	gui::end ( ui );
 
 }
@@ -350,8 +335,10 @@ bool workshop::views_gestures_field ( shell& made, const char* title, const char
 	gui::align ( ui, line, gui::node_align::CENTER );
 	gui::size ( ui, gui::label ( ui, title, gui::tone::TEXT_DIM, GESTURES_LABELS + index ), SPREAD_LABEL_GAP, 0.0f );
 
+	int32_t place = ui.nodes.count ( );
 	bool changed = views_machine_typed ( made, "gesture value", value, held, GESTURES_LABELS + index, typed );
 
+	gui::grow ( ui, place, 1.0f );
 	gui::end ( ui );
 
 	return changed;
@@ -440,6 +427,18 @@ void workshop::views_gestures_side ( shell& made, const animation::machine& show
 
 	}
 
+	if ( !held && !made.play.playing && gui::button ( ui, "Add section" ) ) {
+
+		stock::text name = views_machine_free_name ( "Section ", one.sections.count ( ) + 1, [ & ] ( const char* tried ) {
+
+			return animation::gestures_section_find ( one, animation::machines_key ( tried ) ) >= 0;
+
+		} );
+
+		wanted = stock::writer ( ).add ( "machine_section_add path=" ).add ( actions_quoted ( sheet.path ) ).add ( " gesture=" ).add ( actions_quoted ( one.layer.name ) ).add ( " name=" ).add ( actions_quoted ( name ) ).add ( " clip=" ).add ( actions_quoted ( one.sections.back ( ).clip ) ).take ( );
+
+	}
+
 	if ( !held && !made.play.playing && gui::button ( ui, "Remove", GESTURES_LABELS ) ) {
 
 		wanted = stock::writer ( ).add ( "machine_gesture_remove path=" ).add ( actions_quoted ( sheet.path ) ).add ( " gesture=" ).add ( actions_quoted ( one.layer.name ) ).take ( );
@@ -516,8 +515,8 @@ void workshop::views_gestures_section ( shell& made, const animation::machine& s
 	const animation::machine_section& section = gesture.sections [ sheet.section ];
 	bool held = !shown.from.empty ( );
 	uint64_t character = views_machine_character ( made );
-	stock::text place = stock::writer ( ).add ( " path=" ).add ( actions_quoted ( sheet.path ) ).add ( " gesture=" ).add ( actions_quoted ( gesture.layer.name ) ).add ( " section=" ).add ( actions_quoted ( section.name ) ).take ( );
-	stock::text target = stock::writer ( ).add ( "machine_section_set" ).add ( place ).take ( );
+	stock::text named = stock::writer ( ).add ( " path=" ).add ( actions_quoted ( sheet.path ) ).add ( " gesture=" ).add ( actions_quoted ( gesture.layer.name ) ).add ( " section=" ).add ( actions_quoted ( section.name ) ).take ( );
+	stock::text target = stock::writer ( ).add ( "machine_section_set" ).add ( named ).take ( );
 	stock::text typed;
 	stock::list < stock::text > clips;
 	stock::list < stock::text > names;
@@ -540,11 +539,14 @@ void workshop::views_gestures_section ( shell& made, const animation::machine& s
 	gui::size ( ui, gui::label ( ui, "Clip", gui::tone::TEXT_DIM, GESTURES_LABELS + 11 ), SPREAD_LABEL_GAP, 0.0f );
 	picked = clips.find ( section.clip );
 
+	int32_t place = ui.nodes.count ( );
+
 	if ( held )
 		gui::label ( ui, section.clip.get ( ) );
 	else if ( gui::choice ( ui, "gesture section clip", section.clip.get ( ), clips, picked ) && picked >= 0 && picked < clips.count ( ) )
 		wanted = stock::writer ( ).add ( target ).add ( " clip=" ).add ( actions_quoted ( clips [ picked ] ) ).add ( " from=0 to=0" ).take ( );
 
+	gui::grow ( ui, place, 1.0f );
 	gui::end ( ui );
 	views_gestures_number ( made, "From", "from", section.from, held, 12, target, wanted );
 	views_gestures_number ( made, "To", "to", views_gestures_end ( views_gestures_model ( made ), section ), held, 13, target, wanted );
@@ -553,12 +555,14 @@ void workshop::views_gestures_section ( shell& made, const animation::machine& s
 	gui::align ( ui, line, gui::node_align::CENTER );
 	gui::size ( ui, gui::label ( ui, "Then", gui::tone::TEXT_DIM, GESTURES_LABELS + 15 ), SPREAD_LABEL_GAP, 0.0f );
 	picked = section.next + 1;
+	place = ui.nodes.count ( );
 
 	if ( held )
 		gui::label ( ui, names [ picked ].get ( ), gui::tone::TEXT, 1 );
 	else if ( gui::choice ( ui, "gesture section next", names [ picked ].get ( ), names, picked ) && picked >= 0 && picked < names.count ( ) )
 		wanted = stock::writer ( ).add ( target ).add ( " next=" ).add ( picked == 0 ? stock::text ( "none" ) : actions_quoted ( names [ picked ] ) ).take ( );
 
+	gui::grow ( ui, place, 1.0f );
 	gui::end ( ui );
 	gui::row ( ui, "gesture section buttons", made.look.space_small );
 
@@ -567,7 +571,7 @@ void workshop::views_gestures_section ( shell& made, const animation::machine& s
 
 	if ( !held && !made.play.playing && gesture.sections.count ( ) > 1 && gui::button ( ui, "Remove", GESTURES_LABELS + 1 ) ) {
 
-		wanted = stock::writer ( ).add ( "machine_section_remove" ).add ( place ).take ( );
+		wanted = stock::writer ( ).add ( "machine_section_remove" ).add ( named ).take ( );
 		sheet.section = -1;
 
 	}

@@ -31,6 +31,8 @@ namespace tests {
 
 	void gesture_actions_edit_the_file_and_undo ( check& report );
 
+	void gesture_view_picks_sections_and_moves_their_ends ( check& report );
+
 	void gestures_tests ( suite& into );
 
 }
