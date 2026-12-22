@@ -94,6 +94,13 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 	}
 
+	if ( !shot && !option_value ( arguments, "--size" ) ) {
+
+		width = EDITING_WIDTH;
+		height = EDITING_HEIGHT;
+
+	}
+
 	const fonts::face* text = fonts::system_text ( font_bytes, font ) ? &font : &pixel;
 
 	made->icons = fonts::system_icons ( icon_bytes, icons ) ? &icons : nullptr;
@@ -118,7 +125,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 			made->hub_search = stock::text ( search );
 
 		editing_arrange ( state, *made, nullptr, used, out );
-		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), 0 ) : editing_window ( state, *made, frames, option_value ( arguments, "--feed" ) );
+		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), 0 ) : editing_window ( state, *made, frames, option_value ( arguments, "--feed" ), width, height );
 
 	} else if ( doing_project ( state, arguments, scene, "editor", out ) ) {
 
@@ -191,7 +198,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		plan.every = option_number ( arguments, "--record-every", RECORDING_EVERY );
 		plan.tolerance = option_number ( arguments, "--record-tolerance", RECORDING_TOLERANCE );
 		plan.reference = option_given ( arguments, "--reference" );
-		result = record ? recording_run ( *made, plan ) : shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), static_cast < int32_t > ( stock::clamp < int64_t > ( option_number ( arguments, "--profile", 0 ), 0, FRAMES_RING_MOST ) ) ) : editing_window ( state, *made, frames, option_value ( arguments, "--feed" ) );
+		result = record ? recording_run ( *made, plan ) : shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), static_cast < int32_t > ( stock::clamp < int64_t > ( option_number ( arguments, "--profile", 0 ), 0, FRAMES_RING_MOST ) ) ) : editing_window ( state, *made, frames, option_value ( arguments, "--feed" ), width, height );
 
 	} else {
 
@@ -1341,7 +1348,7 @@ bool program::editing_grab ( workshop::shell& made, gpu::device on, int32_t widt
 
 }
 
-int32_t program::editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path ) {
+int32_t program::editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path, int32_t width, int32_t height ) {
 
 	stock::text why;
 	gpu::device_options wanted;
@@ -1361,8 +1368,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	os::window_options shape;
 
 	shape.title = "Lathe";
-	shape.width = 1600;
-	shape.height = 900;
+	shape.width = width;
+	shape.height = height;
 	shape.activate = frames <= 0;
 	shape.focusable = frames <= 0;
 	shape.behind = frames > 0;

@@ -14,6 +14,8 @@
 #include "os/window/window/window.h"
 #include "program/feeding/feeding.h"
 
+#define EDITING_WIDTH 1600
+#define EDITING_HEIGHT 900
 #define EDITING_ICON_BIG 32
 #define EDITING_ICON_SMALL 16
 #define EDITING_TWICE 450000000ll
@@ -81,7 +83,7 @@ namespace program {
 
 	void editing_profile_frames ( workshop::shell& made, int32_t width, int32_t height, int32_t frames );
 
-	int32_t editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path );
+	int32_t editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path, int32_t width, int32_t height );
 
 	bool editing_grab ( workshop::shell& made, gpu::device on, int32_t width, int32_t height, const stock::text& path );
 
