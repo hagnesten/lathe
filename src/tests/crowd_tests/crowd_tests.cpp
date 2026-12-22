@@ -7,11 +7,13 @@
 #include "world/store/store.h"
 #include "jobs/pool/pool.h"
 #include "jobs/loops/loops.h"
+#include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
 #include "os/process/console/console.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 constinit const char* const tests::crowd_machine =
@@ -87,7 +89,9 @@ bool tests::crowd_run ( check& report, int32_t characters, int32_t workers, crow
 	int32_t ticks = CROWD_TICKS;
 #endif
 
-	figure_humanoid ( file );
+	figure_humanoid ( file, true );
+	os::file_replace ( stock::path_join ( stage.root, "hero.glb" ), file.data ( ), file.count ( ) );
+	animation::shelf_forget ( "hero.glb" );
 	models::gltf_read ( file.data ( ), file.count ( ), stock::text ( ), read, why );
 	world::world_destroy ( stage.game, stage.hero );
 	joints.resize ( characters );
@@ -175,7 +179,7 @@ void tests::crowd_poses_characters_within_budget ( check& report ) {
 		stock::writer line;
 		stock::writer note;
 
-		line.number ( sizes [ s ] ).add ( " characters of 60 joints, each blending a walk and a run with an additive aim layer and root motion, then skinned to 60 joint matrices, take under " ).fixed ( budgets [ s ], 1 ).add ( " ms a tick on one core: median " ).fixed ( alone.median, 2 ).add ( " ms, slowest 1% " ).fixed ( alone.slowest, 2 ).add ( " ms, " ).fixed ( alone.joints, 2 ).add ( " ms of the median for the joint matrices; on " ).number ( jobs::pool_default_size ( ) ).add ( " workers " ).fixed ( shared.median, 2 ).add ( " ms, " ).fixed ( shared.slowest, 2 ).add ( " ms and " ).fixed ( shared.joints, 2 ).add ( " ms" );
+		line.number ( sizes [ s ] ).add ( " characters of 60 joints, all of them turning at 30 keys a second, each blending a walk and a run with an additive aim layer and root motion, then skinned to 60 joint matrices, take under " ).fixed ( budgets [ s ], 1 ).add ( " ms a tick on one core: median " ).fixed ( alone.median, 2 ).add ( " ms, slowest 1% " ).fixed ( alone.slowest, 2 ).add ( " ms, " ).fixed ( alone.joints, 2 ).add ( " ms of the median for the joint matrices; on " ).number ( jobs::pool_default_size ( ) ).add ( " workers " ).fixed ( shared.median, 2 ).add ( " ms, " ).fixed ( shared.slowest, 2 ).add ( " ms and " ).fixed ( shared.joints, 2 ).add ( " ms" );
 		note.add ( "  " ).add ( line.get ( ) ).letter ( '\n' );
 		os::console_write ( note.get ( ), note.size ( ) );
 		report.expect ( alone.median < budgets [ s ] && alone.whole && shared.whole, line.get ( ) );

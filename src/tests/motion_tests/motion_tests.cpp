@@ -408,6 +408,65 @@ void tests::motion_packed_clips_pose_like_their_source ( check& report ) {
 
 }
 
+void tests::motion_still_tracks_are_worked_out_once ( check& report ) {
+
+	models::model made;
+	models::model_clip clip;
+	models::model_channel still = motion_channel ( 0, MODEL_MOVE, MODEL_LINEAR, 3 );
+	models::model_channel moving = motion_channel ( 1, MODEL_MOVE, MODEL_LINEAR, 3 );
+	animation::skeleton bones;
+	animation::pose posed;
+	animation::packing_limits limits;
+	animation::packed_clip packed;
+	stock::text why;
+	const float held [ 3 ] = { 4.0f, 5.0f, 6.0f };
+	const float near [ 3 ] = { 0.0f, 0.0f, 0.0f };
+	const float far [ 3 ] = { 2.0f, 0.0f, 0.0f };
+
+	motion_chain ( 2, made );
+	animation::skeletons_make ( made, bones, why );
+	motion_key ( still, 0.0f, held );
+	motion_key ( still, 1.0f, held );
+	motion_key ( moving, 0.0f, near );
+	motion_key ( moving, 1.0f, far );
+	clip.length = 1.0f;
+	clip.channels.push ( still );
+	clip.channels.push ( moving );
+	animation::packing_pack ( clip, limits, packed );
+	animation::skeletons_rest ( bones, posed );
+	animation::packing_hold ( bones, packed, posed );
+	report.expect ( stock::near ( posed.locals [ 0 ].position, { 4.0f, 5.0f, 6.0f }, 0.001f ) && stock::near ( posed.locals [ 1 ].position, bones.joints [ 1 ].rest.position, 0.0f ), "the held pose has the still joint in place and the moving one at rest" );
+	posed.locals [ 0 ].position = { 9.0f, 9.0f, 9.0f };
+	animation::packing_move ( bones, packed, 0.25f, posed );
+	report.expect ( posed.locals [ 0 ].position.x == 9.0f && stock::near ( posed.locals [ 1 ].position, { 0.5f, 0.0f, 0.0f }, 0.001f ), "sampling writes the joint that moves and does not touch the still one" );
+
+}
+
+void tests::motion_keys_are_found_however_they_are_spaced ( check& report ) {
+
+	const float even [ 5 ] = { 0.0f, 0.25f, 0.5f, 0.75f, 1.0f };
+	const float bunched [ 7 ] = { 0.0f, 0.01f, 0.02f, 0.03f, 0.5f, 0.9f, 1.0f };
+	const float* lists [ 2 ] = { even, bunched };
+	const int32_t counts [ 2 ] = { 5, 7 };
+	bool right = true;
+
+	for ( int32_t l = 0; l < 2; l++ ) {
+
+		for ( int32_t i = 0; i < 1000; i++ ) {
+
+			float time = static_cast < float > ( i ) / 1000.0f;
+			int32_t low = animation::packing_low ( lists [ l ], counts [ l ], time );
+
+			right = right && low >= 0 && low < counts [ l ] - 1 && lists [ l ] [ low ] <= time && time < lists [ l ] [ low + 1 ];
+
+		}
+
+	}
+
+	report.expect ( right, "at a thousand times the key before is found, with keys evenly spread and bunched at the start" );
+
+}
+
 void tests::motion_tests ( suite& into ) {
 
 	into.add ( "motion_samples_moves_turns_and_sizes_by_hand", motion_samples_moves_turns_and_sizes_by_hand );
@@ -418,5 +477,7 @@ void tests::motion_tests ( suite& into ) {
 	into.add ( "motion_packing_drops_keys_a_line_rebuilds", motion_packing_drops_keys_a_line_rebuilds );
 	into.add ( "motion_packing_keeps_within_its_stated_error", motion_packing_keeps_within_its_stated_error );
 	into.add ( "motion_packed_clips_pose_like_their_source", motion_packed_clips_pose_like_their_source );
+	into.add ( "motion_still_tracks_are_worked_out_once", motion_still_tracks_are_worked_out_once );
+	into.add ( "motion_keys_are_found_however_they_are_spaced", motion_keys_are_found_however_they_are_spaced );
 
 }

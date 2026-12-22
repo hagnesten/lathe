@@ -19,8 +19,9 @@ void play::characters_tick ( world::world& in, float step ) {
 
 	stock::list < character_work > works;
 
-	characters_remember ( in );
 	characters_works ( in, works );
+	characters_remember ( in, works );
+	characters_rooms ( in, works );
 	characters_spread ( works, [ & ] ( character_work& one, animation::animator_scratch& scratch, animation::pose& posed ) {
 
 		if ( one.made )
@@ -45,6 +46,7 @@ void play::characters_repose ( world::world& in ) {
 	stock::list < character_work > works;
 
 	characters_works ( in, works );
+	characters_rooms ( in, works );
 	characters_spread ( works, [ & ] ( character_work& one, animation::animator_scratch& scratch, animation::pose& posed ) {
 
 		if ( one.made && !animation::animators_fits ( *one.made, one.run ) )
@@ -56,17 +58,35 @@ void play::characters_repose ( world::world& in ) {
 
 }
 
-void play::characters_remember ( world::world& in ) {
+void play::characters_remember ( world::world& in, const stock::list < character_work >& posing ) {
 
 	world::query all;
 	world::query_walk walk;
 	world::query_chunk chunk;
+	stock::list < uint8_t > swapped;
+
+	swapped.fill ( in.entities.slots.count ( ), 0 );
+
+	for ( const character_work& one : posing ) {
+
+		uint8_t* cell = world::world_write ( in, one.one, in.types.skeleton_3d );
+		uint8_t now [ 8 ];
+
+		stock::bytes_copy ( now, cell, 8 );
+		stock::bytes_copy ( cell, cell + 8, 8 );
+		stock::bytes_copy ( cell + 8, now, 8 );
+		swapped [ static_cast < int32_t > ( one.one.index ) ] = 1;
+
+	}
 
 	world::query_add ( all, in.types.skeleton_3d, world::query_access::WRITE );
 
 	while ( world::query_next ( in, all, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			if ( swapped [ static_cast < int32_t > ( chunk.ids [ r ].index ) ] )
+				continue;
 
 			uint8_t* cell = world::world_write ( in, chunk.ids [ r ], in.types.skeleton_3d );
 			world::store_handle now;
@@ -95,19 +115,23 @@ void play::characters_gather ( world::world& in, int32_t type, stock::list < wor
 	world::query all;
 	world::query_walk walk;
 	world::query_chunk chunk;
+	stock::list < character_key > keyed;
 
 	out.clear ( );
 	world::query_add ( all, type, world::query_access::READ );
 
 	while ( world::query_next ( in, all, walk, chunk ) )
 		for ( int32_t r = 0; r < chunk.count; r++ )
-			out.push ( chunk.ids [ r ] );
+			keyed.push ( { world::scene_key ( in, chunk.ids [ r ] ), chunk.ids [ r ] } );
 
-	stock::sort_stable ( out, [ & ] ( world::entity a, world::entity b ) {
+	stock::sort_stable ( keyed, [ ] ( const character_key& a, const character_key& b ) {
 
-		return world::scene_key ( in, a ) < world::scene_key ( in, b );
+		return a.key < b.key;
 
 	} );
+
+	for ( const character_key& one : keyed )
+		out.push ( one.one );
 
 }
 
@@ -122,13 +146,17 @@ void play::characters_works ( world::world& in, stock::list < character_work >& 
 
 		character_work made;
 
-		if ( !characters_work_read ( in, one, made ) )
-			continue;
-
-		characters_pose_room ( in, one, made.model->bones.joints.count ( ), made.model->bones.weight_count );
-		out.push ( stock::move ( made ) );
+		if ( characters_work_read ( in, one, made ) )
+			out.push ( stock::move ( made ) );
 
 	}
+
+}
+
+void play::characters_rooms ( world::world& in, const stock::list < character_work >& works ) {
+
+	for ( const character_work& one : works )
+		characters_pose_room ( in, one.one, one.model->bones.joints.count ( ), one.model->bones.weight_count );
 
 }
 

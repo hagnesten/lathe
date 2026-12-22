@@ -366,39 +366,75 @@ void animation::packing_store ( packed_clip& into, packed_track& track, float to
 
 }
 
-void animation::packing_key ( const packed_clip& clip, const packed_track& track, int32_t key, float* out ) {
+void animation::packing_values ( const packed_clip& clip, const packed_track& track, int32_t key, float* out ) {
 
 	int32_t parts = track.parts;
-	int64_t size = track.form == PACKING_FLOATS ? 4 : 2;
-	const uint8_t* at = clip.values.data ( ) + track.values_at + static_cast < int64_t > ( key ) * parts * size;
+	int64_t first = static_cast < int64_t > ( key ) * parts;
+	const uint8_t* at = clip.values.data ( ) + track.values_at;
 
-	for ( int32_t p = 0; p < parts; p++ ) {
+	if ( track.form == PACKING_FLOATS ) {
 
-		if ( track.form == PACKING_FLOATS ) {
+		stock::bytes_copy ( out, at + first * 4, static_cast < int64_t > ( parts ) * 4 );
 
-			stock::bytes_copy ( &out [ p ], at + p * 4, 4 );
-
-			continue;
-
-		}
-
-		uint32_t whole = static_cast < uint32_t > ( at [ p * 2 ] ) | ( static_cast < uint32_t > ( at [ p * 2 + 1 ] ) << 8 );
-
-		if ( track.path == MODEL_TURN )
-			out [ p ] = static_cast < float > ( whole ) / PACKING_WHOLE * 2.0f - 1.0f;
-		else
-			out [ p ] = clip.ranges [ track.first_range + p * 2 ] + static_cast < float > ( whole ) * clip.ranges [ track.first_range + p * 2 + 1 ];
+		return;
 
 	}
+
+	uint16_t whole [ MODEL_MORPHS_MOST ];
+
+	stock::bytes_copy ( whole, at + first * 2, static_cast < int64_t > ( parts ) * 2 );
 
 	if ( track.path == MODEL_TURN ) {
 
-		float length = stock::sqrt ( out [ 0 ] * out [ 0 ] + out [ 1 ] * out [ 1 ] + out [ 2 ] * out [ 2 ] + out [ 3 ] * out [ 3 ] );
+		for ( int32_t p = 0; p < 4; p++ )
+			out [ p ] = static_cast < float > ( whole [ p ] ) * ( 2.0f / PACKING_WHOLE ) - 1.0f;
 
-		for ( int32_t p = 0; p < 4 && length > 0.0f; p++ )
-			out [ p ] /= length;
+		return;
 
 	}
+
+	const float* ranges = clip.ranges.data ( ) + track.first_range;
+
+	for ( int32_t p = 0; p < parts; p++ )
+		out [ p ] = ranges [ p * 2 ] + static_cast < float > ( whole [ p ] ) * ranges [ p * 2 + 1 ];
+
+}
+
+void animation::packing_key ( const packed_clip& clip, const packed_track& track, int32_t key, float* out ) {
+
+	packing_values ( clip, track, key, out );
+
+	if ( track.path != MODEL_TURN )
+		return;
+
+	stock::quaternion unit = stock::normalize ( stock::quaternion { out [ 0 ], out [ 1 ], out [ 2 ], out [ 3 ] } );
+
+	stock::bytes_copy ( out, &unit, 16 );
+
+}
+
+int32_t animation::packing_low ( const float* times, int32_t keys, float time ) {
+
+	int32_t low = 0;
+	int32_t high = keys - 1;
+	int32_t at = static_cast < int32_t > ( ( time - times [ 0 ] ) / ( times [ high ] - times [ 0 ] ) * static_cast < float > ( high ) );
+	bool near = true;
+
+	while ( high - low > 1 ) {
+
+		at = stock::clamp ( at, low + 1, high - 1 );
+
+		if ( times [ at ] <= time )
+			low = at;
+		else
+			high = at;
+
+		at = near ? ( low == at ? at + 1 : at - 1 ) : ( low + high ) / 2;
+		near = false;
+
+	}
+
+	return low;
 
 }
 
@@ -427,19 +463,8 @@ void animation::packing_track_sample ( const packed_clip& clip, const packed_tra
 
 	}
 
-	int32_t low = 0;
-	int32_t high = keys - 1;
-
-	while ( high - low > 1 ) {
-
-		int32_t half = ( low + high ) / 2;
-
-		if ( times [ half ] <= time )
-			low = half;
-		else
-			high = half;
-
-	}
+	int32_t low = packing_low ( times, keys, time );
+	int32_t high = low + 1;
 
 	if ( track.blend == MODEL_STEP ) {
 
@@ -449,29 +474,52 @@ void animation::packing_track_sample ( const packed_clip& clip, const packed_tra
 
 	}
 
-	float a [ MODEL_MORPHS_MOST ] = { };
-	float b [ MODEL_MORPHS_MOST ] = { };
+	float a [ MODEL_MORPHS_MOST ];
+	float b [ MODEL_MORPHS_MOST ];
 	float gap = times [ high ] - times [ low ];
 
-	packing_key ( clip, track, low, a );
-	packing_key ( clip, track, high, b );
+	packing_values ( clip, track, low, a );
+	packing_values ( clip, track, high, b );
 	packing_between ( track.path, a, b, gap > 0.0f ? ( time - times [ low ] ) / gap : 0.0f, track.parts, out );
 
 }
 
-void animation::packing_sample ( const skeleton& on, const packed_clip& clip, float time, pose& into ) {
+void animation::packing_hold ( const skeleton& on, const packed_clip& clip, pose& into ) {
 
 	float value [ MODEL_MORPHS_MOST ] = { };
 
 	for ( const packed_track& track : clip.tracks ) {
 
-		if ( track.keys <= 0 )
+		if ( track.keys != 1 )
+			continue;
+
+		packing_key ( clip, track, 0, value );
+		sampling_value ( on, track.node, track.path, value, track.parts, into );
+
+	}
+
+}
+
+void animation::packing_move ( const skeleton& on, const packed_clip& clip, float time, pose& into ) {
+
+	float value [ MODEL_MORPHS_MOST ];
+
+	for ( const packed_track& track : clip.tracks ) {
+
+		if ( track.keys < 2 )
 			continue;
 
 		packing_track_sample ( clip, track, time, value );
 		sampling_value ( on, track.node, track.path, value, track.parts, into );
 
 	}
+
+}
+
+void animation::packing_sample ( const skeleton& on, const packed_clip& clip, float time, pose& into ) {
+
+	packing_hold ( on, clip, into );
+	packing_move ( on, clip, time, into );
 
 }
 

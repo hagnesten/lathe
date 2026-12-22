@@ -143,18 +143,19 @@ bool animation::shelf_model_load ( shelf_model& made ) {
 
 	made.clips = data.clips;
 	made.skins = data.skins;
-	made.packed.clear ( );
+	skeletons_rest ( made.bones, made.rest );
 
 	for ( const models::model_clip& clip : made.clips ) {
 
 		packed_clip packed;
+		pose held = made.rest;
 
 		packing_pack ( clip, limits, packed );
+		packing_hold ( made.bones, packed, held );
 		made.packed.push ( stock::move ( packed ) );
+		made.held.push ( stock::move ( held ) );
 
 	}
-
-	made.rest_worlds.clear ( );
 
 	for ( const models::model_node& node : data.nodes )
 		made.rest_worlds.push ( node.rest_world );

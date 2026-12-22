@@ -32,6 +32,7 @@
 #define FIGURE_FOOT_R 51
 #define FIGURE_HIP_HEIGHT 0.95f
 #define FIGURE_KEYS_A_SECOND 10
+#define FIGURE_LIVELY_KEYS_A_SECOND 30
 #define FIGURE_WALK_SPEED 1.4f
 #define FIGURE_RUN_SPEED 4.0f
 #define FIGURE_WALK_LENGTH 1.0f
@@ -81,12 +82,12 @@ namespace tests {
 
 	void figure_turn ( float x, float y, float z, float angle, float* out );
 
-	void figure_clip ( figure_gltf& made, figure_body& body, const char* name, float length, float forward, float side, float swing, stock::writer& animations );
+	void figure_clip ( figure_gltf& made, const char* name, float length, float forward, float side, float swing, bool lively, stock::writer& animations );
 
 	void figure_pose_clip ( figure_gltf& made, const char* name, const int32_t* joints, const float* turns, int32_t count, stock::writer& animations );
 
 	void figure_falling_clip ( figure_gltf& made, stock::writer& animations );
 
-	void figure_humanoid ( stock::list < uint8_t >& file );
+	void figure_humanoid ( stock::list < uint8_t >& file, bool lively = false );
 
 }

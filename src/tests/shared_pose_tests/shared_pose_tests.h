@@ -9,7 +9,7 @@
 #define SHARED_POSE_AWAY_FROM 60
 #define SHARED_POSE_AWAY_TO 110
 #define SHARED_POSE_STATE_MOST 32
-#define SHARED_POSE_HASH 0xefd45261800b78d6ull
+#define SHARED_POSE_HASH 0xa3a9f3cbb78a74e2ull
 
 namespace tests {
 

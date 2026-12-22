@@ -1,4 +1,5 @@
 #include "animation/skeletal/poses/poses.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/quaternions/quaternions.h"
 
@@ -144,11 +145,7 @@ void animation::poses_copy ( const pose& from, pose& into ) {
 
 	into.locals.resize ( from.locals.count ( ) );
 	into.weights.resize ( from.weights.count ( ) );
-
-	for ( int32_t j = 0; j < from.locals.count ( ); j++ )
-		into.locals [ j ] = from.locals [ j ];
-
-	for ( int32_t w = 0; w < from.weights.count ( ); w++ )
-		into.weights [ w ] = from.weights [ w ];
+	stock::bytes_copy ( into.locals.data ( ), from.locals.data ( ), static_cast < int64_t > ( from.locals.count ( ) ) * SKELETONS_TRANSFORM_BYTES );
+	stock::bytes_copy ( into.weights.data ( ), from.weights.data ( ), static_cast < int64_t > ( from.weights.count ( ) ) * 4 );
 
 }

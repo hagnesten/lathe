@@ -535,7 +535,7 @@ void workshop::figures_weights ( const animation::machine& in, const animation::
 
 bool workshop::figures_preview_pose ( const animation::shelf_model& model, const char* machine, const shown_figure& shown, animation::pose& out, stock::text& why ) {
 
-	animation::skeletons_rest ( model.bones, out );
+	animation::poses_copy ( model.rest, out );
 
 	if ( !shown.clip.empty ( ) ) {
 
@@ -597,12 +597,7 @@ bool workshop::figures_preview_pose ( const animation::shelf_model& model, const
 	animation::animator_input input;
 
 	animation::animators_state_pose ( model, kept->made, base, base.start, input, 0.0f, scratch, out );
-	animation::poses_mask ( model.bones, layer.mask, scratch.mask );
-
-	if ( layer.additive )
-		animation::poses_add ( out, scratch.layer, 1.0f, layer.mask.empty ( ) ? nullptr : &scratch.mask );
-	else
-		animation::poses_blend ( out, scratch.layer, 1.0f, layer.mask.empty ( ) ? nullptr : &scratch.mask );
+	animation::animators_lay ( model, layer, 1.0f, scratch, out );
 
 	return true;
 

@@ -34,6 +34,10 @@ namespace tests {
 
 	void motion_packed_clips_pose_like_their_source ( check& report );
 
+	void motion_still_tracks_are_worked_out_once ( check& report );
+
+	void motion_keys_are_found_however_they_are_spaced ( check& report );
+
 	void motion_tests ( suite& into );
 
 }

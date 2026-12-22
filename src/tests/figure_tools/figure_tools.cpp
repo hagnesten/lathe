@@ -298,18 +298,28 @@ void tests::figure_turn ( float x, float y, float z, float angle, float* out ) {
 
 }
 
-void tests::figure_clip ( figure_gltf& made, figure_body& body, const char* name, float length, float forward, float side, float swing, stock::writer& animations ) {
+void tests::figure_clip ( figure_gltf& made, const char* name, float length, float forward, float side, float swing, bool lively, stock::writer& animations ) {
 
-	int32_t keys = static_cast < int32_t > ( length * FIGURE_KEYS_A_SECOND + 0.5f ) + 1;
+	int32_t rate = lively ? FIGURE_LIVELY_KEYS_A_SECOND : FIGURE_KEYS_A_SECOND;
+	int32_t keys = static_cast < int32_t > ( length * static_cast < float > ( rate ) + 0.5f ) + 1;
 	const int32_t limbs [ 6 ] = { FIGURE_THIGH_L, FIGURE_THIGH_R, FIGURE_SHIN_L, FIGURE_SHIN_R, FIGURE_ARM_L, FIGURE_ARM_R };
+	stock::list < int32_t > turning;
 	stock::list < float > times;
 	stock::list < float > moves;
-	stock::list < float > turns [ 6 ];
+	stock::list < stock::list < float > > turns;
 	bool sideways = side != 0.0f;
+
+	turning.add ( limbs, 6 );
+
+	for ( int32_t j = FIGURE_HIPS; lively && j < FIGURE_JOINTS; j++ )
+		if ( turning.find ( j ) < 0 )
+			turning.push ( j );
+
+	turns.resize ( turning.count ( ) );
 
 	for ( int32_t k = 0; k < keys; k++ ) {
 
-		float time = stock::min ( static_cast < float > ( k ) / static_cast < float > ( FIGURE_KEYS_A_SECOND ), length );
+		float time = stock::min ( static_cast < float > ( k ) / static_cast < float > ( rate ), length );
 		float phase = time / length;
 		float wave = stock::sin ( stock::pi_float * 2.0f * phase );
 		float bend = ( 1.0f - stock::cos ( stock::pi_float * 2.0f * phase ) ) * 0.5f;
@@ -329,6 +339,15 @@ void tests::figure_clip ( figure_gltf& made, figure_body& body, const char* name
 
 		}
 
+		for ( int32_t l = 6; l < turning.count ( ); l++ ) {
+
+			float value [ 4 ] = { };
+
+			figure_turn ( 0.0f, 0.0f, 1.0f, 0.1f * stock::sin ( stock::pi_float * 2.0f * phase + static_cast < float > ( l ) ), value );
+			turns [ l ].add ( value, 4 );
+
+		}
+
 	}
 
 	int32_t timed = figure_accessor ( made, times.data ( ), times.count ( ) * 4, FIGURE_FLOAT, keys, "SCALAR" );
@@ -336,9 +355,9 @@ void tests::figure_clip ( figure_gltf& made, figure_body& body, const char* name
 
 	animations.add ( "{ \"name\": \"" ).add ( name ).add ( "\", \"samplers\": [ { \"input\": " ).number ( timed ).add ( ", \"output\": " ).number ( moved ).add ( " }" );
 
-	for ( int32_t l = 0; l < 6; l++ ) {
+	for ( const stock::list < float >& one : turns ) {
 
-		int32_t turned = figure_accessor ( made, turns [ l ].data ( ), turns [ l ].count ( ) * 4, FIGURE_FLOAT, keys, "VEC4" );
+		int32_t turned = figure_accessor ( made, one.data ( ), one.count ( ) * 4, FIGURE_FLOAT, keys, "VEC4" );
 
 		animations.add ( ", { \"input\": " ).number ( timed ).add ( ", \"output\": " ).number ( turned ).add ( " }" );
 
@@ -346,8 +365,8 @@ void tests::figure_clip ( figure_gltf& made, figure_body& body, const char* name
 
 	animations.add ( " ], \"channels\": [ { \"sampler\": 0, \"target\": { \"node\": " ).number ( FIGURE_HIPS ).add ( ", \"path\": \"translation\" } }" );
 
-	for ( int32_t l = 0; l < 6; l++ )
-		animations.add ( ", { \"sampler\": " ).number ( l + 1 ).add ( ", \"target\": { \"node\": " ).number ( limbs [ l ] ).add ( ", \"path\": \"rotation\" } }" );
+	for ( int32_t l = 0; l < turning.count ( ); l++ )
+		animations.add ( ", { \"sampler\": " ).number ( l + 1 ).add ( ", \"target\": { \"node\": " ).number ( turning [ l ] ).add ( ", \"path\": \"rotation\" } }" );
 
 	animations.add ( " ] }" );
 
@@ -399,7 +418,7 @@ void tests::figure_falling_clip ( figure_gltf& made, stock::writer& animations )
 
 }
 
-void tests::figure_humanoid ( stock::list < uint8_t >& file ) {
+void tests::figure_humanoid ( stock::list < uint8_t >& file, bool lively ) {
 
 	figure_body body;
 	figure_gltf made;
@@ -444,17 +463,17 @@ void tests::figure_humanoid ( stock::list < uint8_t >& file ) {
 	float aims [ 16 ] = { };
 	const int32_t aimed [ 4 ] = { FIGURE_SPINE, FIGURE_CHEST, FIGURE_ARM_L, FIGURE_ARM_R };
 
-	figure_clip ( made, body, "Idle", 2.0f, 0.0f, 0.0f, 0.02f, animations );
+	figure_clip ( made, "Idle", 2.0f, 0.0f, 0.0f, 0.02f, lively, animations );
 	animations.add ( ", " );
-	figure_clip ( made, body, "Walk", FIGURE_WALK_LENGTH, FIGURE_WALK_SPEED, 0.0f, 0.4f, animations );
+	figure_clip ( made, "Walk", FIGURE_WALK_LENGTH, FIGURE_WALK_SPEED, 0.0f, 0.4f, lively, animations );
 	animations.add ( ", " );
-	figure_clip ( made, body, "Run", FIGURE_RUN_LENGTH, FIGURE_RUN_SPEED, 0.0f, 0.65f, animations );
+	figure_clip ( made, "Run", FIGURE_RUN_LENGTH, FIGURE_RUN_SPEED, 0.0f, 0.65f, lively, animations );
 	animations.add ( ", " );
-	figure_clip ( made, body, "Strafe Left", 1.0f, 0.0f, -1.0f, 0.3f, animations );
+	figure_clip ( made, "Strafe Left", 1.0f, 0.0f, -1.0f, 0.3f, lively, animations );
 	animations.add ( ", " );
-	figure_clip ( made, body, "Strafe Right", 1.0f, 0.0f, 1.0f, 0.3f, animations );
+	figure_clip ( made, "Strafe Right", 1.0f, 0.0f, 1.0f, 0.3f, lively, animations );
 	animations.add ( ", " );
-	figure_clip ( made, body, "Back", 1.0f, -FIGURE_WALK_SPEED, 0.0f, 0.4f, animations );
+	figure_clip ( made, "Back", 1.0f, -FIGURE_WALK_SPEED, 0.0f, 0.4f, lively, animations );
 	animations.add ( ", " );
 	figure_turn ( 0.0f, 1.0f, 0.0f, 0.4f, aims );
 	figure_turn ( 0.0f, 1.0f, 0.0f, 0.4f, aims + 4 );

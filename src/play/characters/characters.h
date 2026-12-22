@@ -16,6 +16,13 @@
 
 namespace play {
 
+	struct character_key {
+
+		uint64_t key = 0;
+		world::entity one;
+
+	};
+
 	struct character_work {
 
 		world::entity one;
@@ -31,11 +38,13 @@ namespace play {
 
 	void characters_repose ( world::world& in );
 
-	void characters_remember ( world::world& in );
+	void characters_remember ( world::world& in, const stock::list < character_work >& posing );
 
 	void characters_gather ( world::world& in, int32_t type, stock::list < world::entity >& out );
 
 	void characters_works ( world::world& in, stock::list < character_work >& out );
+
+	void characters_rooms ( world::world& in, const stock::list < character_work >& works );
 
 	bool characters_work_read ( const world::world& in, world::entity one, character_work& out );
 

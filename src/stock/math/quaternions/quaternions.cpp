@@ -1,36 +1,6 @@
 #include "stock/math/quaternions/quaternions.h"
-#include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
-
-float stock::dot ( quaternion a, quaternion b ) {
-
-	return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
-
-}
-
-float stock::length ( quaternion a ) {
-
-	return sqrt ( dot ( a, a ) );
-
-}
-
-stock::quaternion stock::normalize ( quaternion a ) {
-
-	float size = length ( a );
-
-	if ( !( size > 0.0f ) || !is_finite ( size ) )
-		return quaternion ( );
-
-	return { a.x / size, a.y / size, a.z / size, a.w / size };
-
-}
-
-stock::quaternion stock::conjugate ( quaternion a ) {
-
-	return { -a.x, -a.y, -a.z, a.w };
-
-}
 
 stock::quaternion stock::inverse ( quaternion a ) {
 
@@ -128,15 +98,6 @@ stock::quaternion stock::slerp ( quaternion a, quaternion b, float amount ) {
 	float second = sin ( amount * whole ) / sine;
 
 	return normalize ( quaternion { a.x * first + b.x * second, a.y * first + b.y * second, a.z * first + b.z * second, a.w * first + b.w * second } );
-
-}
-
-stock::quaternion stock::nlerp ( quaternion a, quaternion b, float amount ) {
-
-	if ( dot ( a, b ) < 0.0f )
-		b = { -b.x, -b.y, -b.z, -b.w };
-
-	return normalize ( quaternion { lerp ( a.x, b.x, amount ), lerp ( a.y, b.y, amount ), lerp ( a.z, b.z, amount ), lerp ( a.w, b.w, amount ) } );
 
 }
 

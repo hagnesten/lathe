@@ -35,7 +35,9 @@ namespace animation {
 		stock::text problem;
 		skeleton bones;
 		stock::list < models::model_clip > clips;
+		pose rest;
 		stock::list < packed_clip > packed;
+		stock::list < pose > held;
 		stock::list < models::model_skin > skins;
 		stock::list < shelf_bone > sizes;
 		stock::list < stock::matrix4 > rest_worlds;

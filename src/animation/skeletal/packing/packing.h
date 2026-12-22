@@ -66,9 +66,17 @@ namespace animation {
 
 	void packing_store ( packed_clip& into, packed_track& track, float tolerance, const stock::list < float >& times, const stock::list < float >& values, const stock::list < int32_t >& kept );
 
+	void packing_values ( const packed_clip& clip, const packed_track& track, int32_t key, float* out );
+
 	void packing_key ( const packed_clip& clip, const packed_track& track, int32_t key, float* out );
 
+	int32_t packing_low ( const float* times, int32_t keys, float time );
+
 	void packing_track_sample ( const packed_clip& clip, const packed_track& track, float time, float* out );
+
+	void packing_hold ( const skeleton& on, const packed_clip& clip, pose& into );
+
+	void packing_move ( const skeleton& on, const packed_clip& clip, float time, pose& into );
 
 	void packing_sample ( const skeleton& on, const packed_clip& clip, float time, pose& into );
 

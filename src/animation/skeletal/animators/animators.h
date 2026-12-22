@@ -66,13 +66,20 @@ namespace animation {
 
 	};
 
+	struct animator_mask {
+
+		const shelf_model* on = nullptr;
+		const machine_layer* of = nullptr;
+		stock::list < float > shares;
+
+	};
+
 	struct animator_scratch {
 
-		pose rest;
 		pose sample;
 		pose fading;
 		pose layer;
-		stock::list < float > mask;
+		stock::list < animator_mask > masks;
 
 	};
 
@@ -121,6 +128,10 @@ namespace animation {
 	float animators_layer_weight ( const machine& made, const machine_layer& layer, const animator_input& input );
 
 	void animators_step_machine ( const shelf_model& model, const machine& made, animator_input& input, animator_run& run, float step, animator_output& out );
+
+	const stock::list < float >* animators_mask_of ( const shelf_model& model, const machine_layer& layer, animator_scratch& scratch );
+
+	void animators_lay ( const shelf_model& model, const machine_layer& layer, float weight, animator_scratch& scratch, pose& out );
 
 	void animators_pose_machine ( const shelf_model& model, const machine& made, const animator_input& input, const animator_run& run, animator_scratch& scratch, pose& out );
 

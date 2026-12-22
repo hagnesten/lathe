@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/math/vectors/vectors.h"
 #include "stock/math/matrices/matrices.h"
 
@@ -37,13 +38,43 @@ namespace stock {
 
 	}
 
-	float dot ( quaternion a, quaternion b );
+	constexpr float dot ( quaternion a, quaternion b ) {
 
-	float length ( quaternion a );
+		return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
 
-	quaternion normalize ( quaternion a );
+	}
 
-	quaternion conjugate ( quaternion a );
+	inline float length ( quaternion a ) {
+
+		return sqrt ( dot ( a, a ) );
+
+	}
+
+	inline quaternion normalize ( quaternion a ) {
+
+		float size = length ( a );
+
+		if ( !( size > 0.0f ) || !is_finite ( size ) )
+			return quaternion ( );
+
+		return { a.x / size, a.y / size, a.z / size, a.w / size };
+
+	}
+
+	constexpr quaternion conjugate ( quaternion a ) {
+
+		return { -a.x, -a.y, -a.z, a.w };
+
+	}
+
+	inline quaternion nlerp ( quaternion a, quaternion b, float amount ) {
+
+		if ( dot ( a, b ) < 0.0f )
+			b = { -b.x, -b.y, -b.z, -b.w };
+
+		return normalize ( quaternion { lerp ( a.x, b.x, amount ), lerp ( a.y, b.y, amount ), lerp ( a.z, b.z, amount ), lerp ( a.w, b.w, amount ) } );
+
+	}
 
 	quaternion inverse ( quaternion a );
 
@@ -56,8 +87,6 @@ namespace stock {
 	void to_euler ( quaternion q, float& yaw, float& pitch, float& roll );
 
 	quaternion slerp ( quaternion a, quaternion b, float amount );
-
-	quaternion nlerp ( quaternion a, quaternion b, float amount );
 
 	quaternion rotation_between ( vector3 from, vector3 to );
 
