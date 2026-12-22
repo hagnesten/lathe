@@ -224,8 +224,8 @@ void workshop::views_space_line ( stock::list < graphics::mesh_line >& out, cons
 
 void workshop::views_space_grid ( const double* eye, bool dark, stock::list < graphics::mesh_line >& out ) {
 
-	const float minor [ 4 ] = { dark ? 0.6f : 0.2f, dark ? 0.62f : 0.22f, dark ? 0.66f : 0.26f, 0.16f };
-	const float major [ 4 ] = { dark ? 0.6f : 0.2f, dark ? 0.62f : 0.22f, dark ? 0.66f : 0.26f, 0.34f };
+	const float minor [ 4 ] = { dark ? 0.6f : 0.2f, dark ? 0.62f : 0.22f, dark ? 0.66f : 0.26f, dark ? 0.07f : 0.27f };
+	const float major [ 4 ] = { dark ? 0.6f : 0.2f, dark ? 0.62f : 0.22f, dark ? 0.66f : 0.26f, dark ? 0.19f : 0.52f };
 	const float x_axis [ 4 ] = { 0.86f, 0.32f, 0.3f, 0.8f };
 	const float z_axis [ 4 ] = { 0.3f, 0.52f, 0.92f, 0.8f };
 	double reach = static_cast < double > ( SPACE_GRID_HALF );
