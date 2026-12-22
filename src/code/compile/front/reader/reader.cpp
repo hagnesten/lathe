@@ -291,7 +291,7 @@ constinit const code::attribute_name code::read_attribute_names [ READ_ATTRIBUTE
 	{ "dllexport", READ_EXPORT },
 	{ "dllimport", READ_IMPORT },
 	{ "noinline", READ_NO_INLINE },
-	{ "always_inline", READ_FORCE_INLINE },
+	{ "selectany", READ_ANY_COPY },
 	{ "no_builtin", READ_NO_BUILTIN },
 	{ "naked", READ_NAKED },
 	{ "packed", READ_PACKED },
@@ -323,7 +323,7 @@ code::attribute_set code::read_attributes ( translation& t ) {
 		} else if ( read_is ( t, KEYWORD_FORCEINLINE ) || read_is ( t, KEYWORD_CDECL ) || read_is ( t, KEYWORD_STDCALL ) ) {
 
 			if ( read_is ( t, KEYWORD_FORCEINLINE ) )
-				out.flags |= READ_FORCE_INLINE;
+				out.flags |= READ_INLINE;
 
 			t.at++;
 

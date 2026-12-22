@@ -302,6 +302,9 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 	if ( given.marks.flags & READ_EXPORT )
 		t.module.symbols [ t.variables [ index ].symbol ].exported = true;
 
+	if ( given.marks.flags & READ_ANY_COPY )
+		t.module.symbols [ t.variables [ index ].symbol ].shared = true;
+
 	if ( !defining )
 		return;
 

@@ -31,6 +31,8 @@ namespace tests {
 
 	void link_ends_main_with_zero ( check& report );
 
+	void link_lets_files_share_one_copy ( check& report );
+
 	void link_imports_from_system_libraries ( check& report );
 
 	bool link_compile_with_clang ( const code::toolset& tools, const stock::text& root, const char* letters, stock::text& object_path, check& report, os::system_kind system = os::system_kind::WINDOWS );

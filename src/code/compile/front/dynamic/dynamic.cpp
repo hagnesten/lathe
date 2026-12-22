@@ -768,7 +768,7 @@ int32_t code::dynamic_trap ( translation& t ) {
 
 	t.module.symbols [ symbol ].function = ir;
 	t.module.symbols [ symbol ].defined = true;
-	t.module.symbols [ symbol ].local = true;
+	t.module.symbols [ symbol ].shared = true;
 	t.module.symbols [ symbol ].firm = true;
 	made.symbol = symbol;
 	made.entry = ir_block_add ( made );

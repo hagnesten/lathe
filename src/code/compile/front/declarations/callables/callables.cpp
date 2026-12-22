@@ -133,7 +133,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	uint32_t flags = 0;
 
-	if ( given.is_inline || given.is_constexpr || ( record >= 0 && scopes_templated ( t, record ) ) )
+	if ( given.is_inline || given.is_constexpr || ( given.marks.flags & READ_INLINE ) || ( record >= 0 && scopes_templated ( t, record ) ) )
 		flags |= FUNCTION_INLINE;
 
 	if ( given.is_constexpr || ( given.marks.flags & READ_ALLOCATOR ) )

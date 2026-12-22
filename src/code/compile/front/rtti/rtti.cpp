@@ -74,7 +74,7 @@ int32_t code::rtti_info_table ( translation& t ) {
 
 		fallback = ir_symbol_add ( t.module, spare, stock::length ( spare ), ir_symbol_kind::READ_ONLY );
 		t.module.symbols [ fallback ].defined = true;
-		t.module.symbols [ fallback ].local = true;
+		t.module.symbols [ fallback ].shared = true;
 		t.module.symbols [ fallback ].align = 8;
 		t.module.symbols [ fallback ].size = 8;
 		t.module.symbols [ fallback ].bytes.fill ( 8, 0 );

@@ -482,6 +482,38 @@ void tests::link_ends_main_with_zero ( check& report ) {
 		link_runs ( report, objects, "ends.exe", 0, "[basic.start.main] a main that runs off its end returns 0" );
 
 }
+void tests::link_lets_files_share_one_copy ( check& report ) {
+
+	const char* shared =
+		"extern \"C\" __declspec ( selectany ) int any = 5;\n"
+		"extern \"C\" __forceinline int forced ( int one ) {\n\treturn one * any;\n}\n"
+		"struct shape {\n\tvirtual ~shape ( ) { }\n};\n";
+	stock::writer first;
+	stock::writer second;
+	stock::list < code::coff_object > objects;
+	int32_t weak = 0;
+
+	first.add ( shared ).add ( "int first ( ) {\n\tshape one;\n\tany++;\n\treturn forced ( 1 );\n}\n" );
+	second.add ( shared ).add ( "int first ( );\nint main ( ) {\n\tshape one;\n\tint before = first ( );\n\treturn before * 10 + forced ( 1 );\n}\n" );
+
+	if ( !link_compile ( first.get ( ), "first.cpp", objects.emplace ( ), report, os::system_now ( ) ) || !link_compile ( second.get ( ), "second.cpp", objects.emplace ( ), report, os::system_now ( ) ) )
+		return;
+
+	for ( const code::coff_symbol& one : objects [ 0 ].symbols ) {
+
+		if ( one.storage != COFF_STORAGE_WEAK_EXTERNAL )
+			continue;
+
+		weak++;
+		report.expect ( one.fallback >= 0 && objects [ 0 ].symbols [ one.fallback ].storage == COFF_STORAGE_EXTERNAL, "a weak name falls back to one that link.exe can see too" );
+
+	}
+
+	report.expect ( weak > 0, "the unit has weak names" );
+	link_runs ( report, objects, "shared.exe", 66, "selectany data and __forceinline functions are one object in the program" );
+
+}
+
 void tests::link_imports_from_system_libraries ( check& report ) {
 
 	if ( !link_windows ( report ) )
@@ -1060,6 +1092,7 @@ void tests::compile_link_tests ( suite& into ) {
 	into.add ( "link_makes_a_program_that_runs", link_makes_a_program_that_runs );
 	into.add ( "link_keeps_same_named_types_apart", link_keeps_same_named_types_apart );
 	into.add ( "link_ends_main_with_zero", link_ends_main_with_zero );
+	into.add ( "link_lets_files_share_one_copy", link_lets_files_share_one_copy );
 	into.add ( "link_imports_from_system_libraries", link_imports_from_system_libraries );
 	into.add ( "link_reads_clang_objects_and_lld_reads_ours", link_reads_clang_objects_and_lld_reads_ours );
 	into.add ( "link_joins_clang_cpp_by_msvc_names", link_joins_clang_cpp_by_msvc_names );
