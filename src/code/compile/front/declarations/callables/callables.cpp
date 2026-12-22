@@ -32,6 +32,29 @@ int32_t code::declarations_borrowed ( translation& t, int32_t scope, int32_t nam
 
 }
 
+void code::declarations_check_object ( translation& t, const specifiers& given, const declarator& named, int32_t record ) {
+
+	if ( named.object_flags == 0 )
+		return;
+
+	if ( ( named.object_flags & FUNCTION_SELF ) == 0 ) {
+
+		if ( record < 0 )
+			read_problem ( t, named.place, "only member functions can be followed by const, volatile, & or &&" );
+
+		return;
+
+	}
+
+	if ( record < 0 )
+		read_problem ( t, named.place, "only a member function can take its object as a parameter" );
+	else if ( given.is_static || given.is_virtual || named.is_static )
+		read_problem ( t, named.place, "a function that takes its object as a parameter cannot be static or virtual" );
+	else if ( named.object_flags != FUNCTION_SELF || named.changes )
+		read_problem ( t, named.place, "const, volatile, &, && and mutable belong to the object parameter of this function" );
+
+}
+
 int32_t code::declarations_find_function ( translation& t, int32_t scope, int32_t name, int32_t type, uint32_t object_flags, const token_span& needs ) {
 
 	for ( int32_t walk = scopes_head ( t, scope, name ); walk >= 0; walk = t.symbols [ walk ].next ) {
@@ -147,7 +170,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		flags |= FUNCTION_INTERNAL;
 
 
-	if ( ( given.is_static || dynamic_is_allocation ( t, named.name ) ) && record >= 0 )
+	if ( ( given.is_static || ( named.object_flags & FUNCTION_SELF ) || dynamic_is_allocation ( t, named.name ) ) && record >= 0 )
 		flags |= FUNCTION_STATIC;
 
 	if ( named.no_throw )
@@ -159,13 +182,12 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.is_virtual && record < 0 )
 		read_problem ( t, named.place, "only member functions can be virtual" );
 
-	flags |= named.object_flags | named.virtual_flags;
+	flags |= ( record >= 0 ? named.object_flags : 0 ) | named.virtual_flags;
 
 	if ( names_letters ( t.names, named.name ) [ 0 ] == 'o' && stock::starts ( names_letters ( t.names, named.name ), "operator" ) && names_size ( t.names, named.name ) > 8 && !( names_letters ( t.names, named.name ) [ 8 ] == '_' || ( names_letters ( t.names, named.name ) [ 8 ] >= 'a' && names_letters ( t.names, named.name ) [ 8 ] <= 'z' ) ) )
 		flags |= FUNCTION_OPERATOR;
 
-	if ( named.object_flags != 0 && record < 0 )
-		read_problem ( t, named.place, "only member functions can be followed by const, volatile, & or &&" );
+	declarations_check_object ( t, given, named, record );
 
 	if ( instantiating || specializing )
 		flags |= FUNCTION_INLINE;
@@ -260,6 +282,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.parameter_names = named.parameter_names;
 		made.parameter_types = named.parameter_types;
 		made.spelled_types = named.spelled_types;
+		made.spelled_result = types_at ( t.types, named.type ).base;
 		made.defaults_first = named.defaults_first;
 		made.defaults_end = named.defaults_end;
 		made.packs = named.packs;

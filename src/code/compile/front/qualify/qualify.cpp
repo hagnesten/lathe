@@ -434,6 +434,15 @@ bool code::qualify_type ( translation& t, int32_t& type ) {
 	int32_t start = t.at;
 	const piece& first = read_peek ( t );
 
+	if ( read_is ( t, KEYWORD_DECLTYPE ) && read_mark ( t, "(", 1 ) && !qualify_decltype_head ( t ) ) {
+
+		t.at++;
+		type = qualify_decltype ( t );
+
+		return type != 0;
+
+	}
+
 	if ( !( first.kind == token_kind::NAME && first.name >= KEYWORD_FINAL ) && !read_mark ( t, "::" ) && !qualify_decltype_head ( t ) )
 		return false;
 

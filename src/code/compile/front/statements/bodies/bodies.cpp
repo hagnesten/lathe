@@ -3,6 +3,7 @@
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/lambdas/lambdas.h"
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/expressions/primary/primary.h"
 #include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/statements/blocks/blocks.h"
 #include "code/compile/front/statements/construction/construction.h"
@@ -123,6 +124,8 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	t.emissions [ index ].closure_scope = scope;
 
 	int32_t pack_start = t.pack_variables.count ( );
+	int32_t first_variable = t.variables.count ( );
+	bool closure_self = ( one.flags & FUNCTION_SELF ) != 0 && t.records [ one.record ].is_lambda;
 
 	for ( int32_t i = 0; i < type.count; i++ ) {
 
@@ -131,7 +134,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 		int32_t value = ir_parameter ( t.module.functions [ ir ], next + i );
 		bool in_pack = declarations_in_pack ( one.packs, i );
 
-		if ( name < 0 && !in_pack && comparisons_mark ( t, function_index ) == 0 )
+		if ( name < 0 && !in_pack && !closure_self && comparisons_mark ( t, function_index ) == 0 )
 			continue;
 
 		int32_t variable_index = t.variables.count ( );
@@ -206,6 +209,16 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	}
 
 	declarations_show_packs ( t, scope, one.packs, pack_start );
+
+	if ( closure_self ) {
+
+		operand self = expressions_variable ( t, first_variable, one.place );
+		const type_entry held = types_at ( t.types, self.type );
+
+		t.emissions [ index ].this_type = types_pointer ( t.types, types_qualified ( t.types, t.records [ one.record ].type, held.qualifiers ) );
+		t.emissions [ index ].this_value = held.entity == one.record ? self.value : bases_address ( t, self.value, held.entity, one.record );
+
+	}
 
 	return index;
 

@@ -36,7 +36,8 @@
 #define FUNCTION_OVERRIDE 0x8000000u
 #define FUNCTION_FINAL 0x10000000u
 #define FUNCTION_USED 0x20000000u
-#define FUNCTION_OBJECT ( FUNCTION_CONST | FUNCTION_VOLATILE | FUNCTION_ON_LVALUE | FUNCTION_ON_TEMPORARY )
+#define FUNCTION_SELF 0x40000000u
+#define FUNCTION_OBJECT ( FUNCTION_CONST | FUNCTION_VOLATILE | FUNCTION_ON_LVALUE | FUNCTION_ON_TEMPORARY | FUNCTION_SELF )
 #define ENTITIES_NO_VFPTR -1
 #define ENTITIES_GLOBAL_SCOPE 0
 #define ENTITIES_PUBLIC 0
@@ -305,6 +306,7 @@ namespace code {
 		stock::list < int32_t > parameter_names;
 		stock::list < int32_t > parameter_types;
 		stock::list < int32_t > spelled_types;
+		int32_t spelled_result = 0;
 		stock::list < int32_t > defaults_first;
 		stock::list < int32_t > defaults_end;
 		int32_t template_index = -1;

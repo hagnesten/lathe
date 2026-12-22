@@ -61,7 +61,8 @@ bool code::abbreviated_parameters ( translation& t, int32_t open, stock::list < 
 
 		template_parameter made;
 		int32_t end = read_element_end ( t, at, true );
-		int32_t word = abbreviated_placeholder ( t, at, made );
+		bool self = t.tokens [ at ].kind == token_kind::NAME && t.tokens [ at ].name == KEYWORD_THIS;
+		int32_t word = abbreviated_placeholder ( t, self ? at + 1 : at, made );
 
 		if ( word >= 0 ) {
 

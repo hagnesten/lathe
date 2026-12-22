@@ -302,6 +302,10 @@ code::argument_fit code::overloads_fit ( translation& t, const operand& given, i
 code::argument_fit code::overloads_object_fit ( translation& t, const operand& object, int32_t function_index ) {
 
 	const function& one = t.functions [ function_index ];
+
+	if ( one.flags & FUNCTION_SELF )
+		return overloads_fit ( t, object, t.types.lists [ types_at ( t.types, one.type ).first ] );
+
 	uint8_t taken = scopes_object_qualifiers ( one.flags ) & ( TYPES_CONST | TYPES_VOLATILE );
 	argument_fit made;
 
@@ -503,11 +507,31 @@ bool code::overloads_viable ( translation& t, int32_t function_index, const oper
 
 }
 
+bool code::overloads_object_in_list ( const translation& t, const symbol& one ) {
+
+	uint32_t flags = one.kind == symbol_kind::FUNCTION ? t.functions [ one.entity ].flags : one.kind == symbol_kind::TEMPLATE ? t.templates [ one.entity ].object_flags : 0;
+
+	return ( flags & FUNCTION_SELF ) != 0;
+
+}
+
 void code::overloads_gather ( translation& t, const operand& callee, const operand* object, const operand* arguments, int32_t count, int32_t place, const stock::list < int32_t >& befriending, overload_set& into ) {
+
+	stock::list < operand > listed;
+
+	if ( object != nullptr ) {
+
+		listed.push ( *object );
+		listed.add ( arguments, count );
+
+	}
 
 	for ( int32_t walk = callee.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
 
 		const symbol one = t.symbols [ walk ];
+		bool in_list = object != nullptr && overloads_object_in_list ( t, one );
+		const operand* values = in_list ? listed.data ( ) : arguments;
+		int32_t values_count = in_list ? listed.count ( ) : count;
 		overload_candidate made;
 
 		if ( one.friend_of >= 0 && !befriending.has ( one.friend_of ) )
@@ -518,7 +542,7 @@ void code::overloads_gather ( translation& t, const operand& callee, const opera
 		else if ( one.kind == symbol_kind::TEMPLATE && t.templates [ one.entity ].is_function ) {
 
 			made.template_index = one.entity;
-			made.function = overloads_from_template ( t, one.entity, callee, arguments, count, place );
+			made.function = overloads_from_template ( t, one.entity, callee, values, values_count, place );
 
 		}
 
@@ -531,9 +555,9 @@ void code::overloads_gather ( translation& t, const operand& callee, const opera
 			continue;
 
 		into.considered++;
-		made.has_object = object != nullptr;
+		made.has_object = object != nullptr && !in_list;
 
-		if ( overloads_viable ( t, made.function, object, arguments, count, made.fits ) )
+		if ( overloads_viable ( t, made.function, in_list ? nullptr : object, values, values_count, made.fits ) )
 			into.candidates.push ( stock::move ( made ) );
 
 	}

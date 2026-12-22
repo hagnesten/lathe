@@ -548,7 +548,7 @@ void code::signatures_whole ( translation& t, int32_t emission, bool conventions
 	if ( one.flags & FUNCTION_VIRTUAL )
 		out.add ( "virtual " );
 
-	if ( one.record >= 0 && ( one.flags & FUNCTION_STATIC ) )
+	if ( one.record >= 0 && ( one.flags & ( FUNCTION_STATIC | FUNCTION_SELF ) ) == FUNCTION_STATIC )
 		out.add ( "static " );
 
 	if ( one.flags & ( FUNCTION_CONSTRUCTOR | FUNCTION_DESTRUCTOR ) )

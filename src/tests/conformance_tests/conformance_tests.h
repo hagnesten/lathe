@@ -111,6 +111,8 @@ namespace tests {
 
 	void subscripts_take_any_number_of_values ( check& report );
 
+	void object_parameters_are_named_and_deduced ( check& report );
+
 	void dcl_const_parameters_cannot_change ( check& report );
 
 	void expr_typeid_and_dynamic_cast_read_msvc_tables ( check& report );

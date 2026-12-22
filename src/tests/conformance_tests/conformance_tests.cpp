@@ -1868,6 +1868,49 @@ void tests::subscripts_take_any_number_of_values ( check& report ) {
 
 }
 
+void tests::object_parameters_are_named_and_deduced ( check& report ) {
+
+	const char* names [ 4 ] = { "?f@s@@SAH_VU1@H@Z", "?g@s@@SA?A?<auto>@@_VAEAU1@@Z", "?h@@YA?A?<auto>@@PEAH@Z", "?k@@YA?A?<decltype-auto>@@XZ" };
+
+	language_runs ( R"(
+		template < class a, class b > constexpr bool same = false;
+		template < class a > constexpr bool same < a, a > = true;
+		struct chain { int v = 4;
+			template < class self > auto&& get ( this self&& me ) { return static_cast < self&& > ( me ).v; }
+			int copy ( this chain c, int n = 2 ) { c.v += n; return c.v; }
+			int kind ( this const chain& ) { return 1; } int kind ( this chain& ) { return 2; } int kind ( this chain&& ) { return 3; }
+			int inside ( ) { return copy ( 1 ) * 10 + kind ( ); }
+			int outside ( this chain& c, int k );
+			int operator+ ( this const chain& a, int b ) { return a.v + b; } int operator() ( this chain a, int x ) { return a.v * x; } int operator[] ( this chain& a, int i ) { return a.v - i; }
+			explicit operator bool ( this const chain& a ) { return a.v != 0; } };
+		int chain::outside ( this chain& c, int k ) { return c.v = k; }
+		struct pad { int p = 9; }; struct derived : pad, chain { int w = 7; };
+		struct root { template < class self > int twice ( this const self& me ) { return me.count ( ) * 2; } }; struct leaf : root { int count ( ) const { return 5; } };
+		struct mixed { int f ( int ) { return 1; } int f ( this mixed&, long long ) { return 2; } };
+		int failed ( ) { chain c; const chain fixed; derived d; mixed m; int ( *free ) ( chain, int ) = &chain::copy;
+			static_assert ( same < decltype ( c.get ( ) ), int& > && same < decltype ( fixed.get ( ) ), const int& > && same < decltype ( chain { }.get ( ) ), int&& > );
+			if ( c.copy ( ) != 6 || c.v != 4 || c.kind ( ) != 2 || fixed.kind ( ) != 1 || chain { }.kind ( ) != 3 || c.inside ( ) != 52 ) return 1;
+			if ( d.get ( ) != 4 || d.outside ( 8 ) != 8 || d.v != 8 || d.p != 9 || leaf { }.twice ( ) != 10 || free ( c, 3 ) != 7 ) return 2;
+			return c + 1 == 5 && c ( 3 ) == 12 && c [ 1 ] == 3 && ( c ? 1 : 0 ) == 1 && m.f ( 1 ) == 1 && m.f ( 1ll ) == 2 ? 0 : 3; }
+	)", "[dcl.fct]/6 members that take their object as a parameter", report );
+	language_runs ( R"(
+		int failed ( ) { int n = 5;
+			auto factorial = [ ] ( this auto self, int k ) -> int { return k < 2 ? 1 : k * self ( k - 1 ); };
+			auto climbs = [ n ] ( this const auto& self, int k ) -> int { return k == 0 ? n : 1 + self ( k - 1 ); };
+			auto counts = [ & ] ( this auto ) { return n++; };
+			struct wider : decltype ( climbs ) { int more = 3; }; wider w { climbs };
+			counts ( );
+			return factorial ( 5 ) == 120 && climbs ( 6 ) == 11 && n == 6 && w ( 2 ) == 7 ? 0 : 1; }
+	)", "[expr.prim.lambda] a lambda calls itself through its object parameter and still reaches its captures", report );
+	conform_names ( "struct s { int f ( this s, int ) { return 1; } auto&& g ( this s& me ) { return me.v; } int v; };\nauto* h ( int* p ) { return p; }\ndecltype ( auto ) k ( ) { return 1; }\nint use ( s a, int* p ) { return a.f ( 1 ) + a.g ( ) + *h ( p ) + k ( ); }\n",
+		names, 4, "the object parameter and results written with auto get the names clang gives them on Windows", report );
+	conform_refused ( "int f ( this int a ) { return a; }\n", "only a member function can take its object as a parameter", 1, 5, report );
+	conform_refused ( "struct s {\n\tint f ( this s& a ) const;\n};\n", "const, volatile, &, && and mutable belong to the object parameter of this function", 2, 6, report );
+	conform_refused ( "struct s {\n\tstatic int f ( this s& a );\n};\n", "a function that takes its object as a parameter cannot be static or virtual", 2, 13, report );
+	conform_refused ( "auto f = [ ] ( this auto a ) mutable { };\n", "const, volatile, &, && and mutable belong to the object parameter of this function", 1, 10, report );
+
+}
+
 void tests::dcl_const_parameters_cannot_change ( check& report ) {
 
 	conform_refused ( "void f ( const int x ) {\n\tx = 1;\n}\n", "cannot assign to a const value", 2, 4, report );
@@ -1981,6 +2024,7 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "names_of_const_parameters_match_msvc", names_of_const_parameters_match_msvc );
 	into.add ( "comparisons_follow_the_standard", comparisons_follow_the_standard );
 	into.add ( "subscripts_take_any_number_of_values", subscripts_take_any_number_of_values );
+	into.add ( "object_parameters_are_named_and_deduced", object_parameters_are_named_and_deduced );
 	into.add ( "dcl_const_parameters_cannot_change", dcl_const_parameters_cannot_change );
 	into.add ( "expr_typeid_and_dynamic_cast_read_msvc_tables", expr_typeid_and_dynamic_cast_read_msvc_tables );
 

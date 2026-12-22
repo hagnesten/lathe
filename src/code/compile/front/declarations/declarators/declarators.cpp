@@ -748,6 +748,9 @@ void code::declarations_parameters ( translation& t, declarator& out, stock::lis
 		specifiers given;
 		int32_t place = t.at;
 
+		if ( types.empty ( ) && read_take ( t, KEYWORD_THIS ) )
+			out.object_flags |= FUNCTION_SELF;
+
 		if ( declarations_pack_parameter ( t, out, types ) ) {
 
 			if ( read_failed ( t ) )
@@ -860,6 +863,18 @@ int32_t code::declarations_try_type ( translation& t ) {
 }
 
 bool code::declarations_starts_parameter ( translation& t ) {
+
+	if ( read_is ( t, KEYWORD_THIS ) ) {
+
+		t.at++;
+
+		bool starts = qualify_starts_type ( t );
+
+		t.at--;
+
+		return starts;
+
+	}
 
 	int32_t end = read_element_end ( t, t.at, true );
 	int32_t dots = declarations_pack_dots ( t, t.at, end );

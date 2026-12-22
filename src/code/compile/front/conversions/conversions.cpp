@@ -123,7 +123,7 @@ int32_t code::conversions_find_reference ( translation& t, const operand& given,
 code::operand code::conversions_call ( translation& t, const operand& given, int32_t function_index, int32_t place ) {
 
 	operand object = convert_address ( t, given );
-	stock::list < operand > none;
+	stock::list < operand > arguments;
 
 	if ( object.kind == operand_kind::NONE && object.type == 0 )
 		return operand ( );
@@ -131,7 +131,10 @@ code::operand code::conversions_call ( translation& t, const operand& given, int
 	if ( t.functions [ function_index ].made == function_made::CLOSURE_POINTER )
 		return calls_pointer ( t, t.functions [ function_index ].target );
 
-	return calls_function ( t, function_index, object.value, types_unqualified ( t.types, given.type ), none, place );
+	if ( t.functions [ function_index ].flags & FUNCTION_SELF )
+		arguments.push ( calls_self ( object.value, given.type, given.lvalue, place ) );
+
+	return calls_function ( t, function_index, object.value, types_unqualified ( t.types, given.type ), arguments, place );
 
 }
 

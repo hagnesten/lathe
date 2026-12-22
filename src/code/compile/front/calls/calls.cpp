@@ -788,6 +788,20 @@ code::operand code::calls_through ( translation& t, int32_t function_type, int32
 
 }
 
+code::operand code::calls_self ( int32_t object, int32_t object_type, bool lvalue, int32_t place ) {
+
+	operand made;
+
+	made.kind = operand_kind::ADDRESS;
+	made.type = object_type;
+	made.value = object;
+	made.lvalue = lvalue;
+	made.place = place;
+
+	return made;
+
+}
+
 code::operand code::calls_invoke ( translation& t, const operand& callee, stock::list < operand >& arguments, int32_t place ) {
 
 	for ( const operand& one : arguments )
@@ -807,7 +821,9 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 		int32_t this_value = -1;
 		int32_t this_type = 0;
 
-		if ( calls_is_member ( t, chosen ) && object_type == 0 && t.emit >= 0 && t.emissions [ t.emit ].closure_record != t.functions [ chosen ].record && expressions_current_this ( t, place, this_value, this_type ) ) {
+		bool listed = ( t.functions [ chosen ].flags & FUNCTION_SELF ) != 0;
+
+		if ( ( listed || calls_is_member ( t, chosen ) ) && object_type == 0 && t.emit >= 0 && t.emissions [ t.emit ].closure_record != t.functions [ chosen ].record && expressions_current_this ( t, place, this_value, this_type ) ) {
 
 			int32_t record_type = types_at ( t.types, this_type ).base;
 			int32_t here = types_at ( t.types, types_unqualified ( t.types, record_type ) ).entity;
@@ -820,6 +836,9 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 			}
 
 		}
+
+		if ( listed && object_type != 0 )
+			arguments.insert ( 0, calls_self ( object, object_type, callee.object_type == 0 || callee.lvalue, place ) );
 
 		t.direct = callee.condition;
 

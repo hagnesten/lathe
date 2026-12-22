@@ -458,6 +458,7 @@ void code::comparisons_imply_equal ( translation& t, int32_t record_index ) {
 
 		parameters.add ( t.types.lists.data ( ) + shape.first, shape.count );
 		made.name = name;
+		made.spelled_result = types_builtin ( type_kind::BOOL );
 		made.type = types_function ( t.types, types_builtin ( type_kind::BOOL ), parameters.data ( ), parameters.count ( ), false, shape.qualifiers );
 		t.functions.push ( made );
 

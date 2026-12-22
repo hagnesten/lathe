@@ -64,6 +64,8 @@ namespace code {
 
 	bool overloads_viable ( translation& t, int32_t function_index, const operand* object, const operand* arguments, int32_t count, stock::list < argument_fit >& fits );
 
+	bool overloads_object_in_list ( const translation& t, const symbol& one );
+
 	void overloads_gather ( translation& t, const operand& callee, const operand* object, const operand* arguments, int32_t count, int32_t place, const stock::list < int32_t >& befriending, overload_set& into );
 
 	void overloads_space ( const translation& t, int32_t scope, stock::list < int32_t >& spaces );

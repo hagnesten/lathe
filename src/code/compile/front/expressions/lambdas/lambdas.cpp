@@ -166,7 +166,7 @@ bool code::lambdas_signature ( translation& t, specifiers& given, declarator& na
 	named.name = names_intern ( t.names, "operator()" );
 	given.is_static = named.is_static;
 
-	if ( !named.changes && !named.is_static )
+	if ( !named.changes && !named.is_static && ( named.object_flags & FUNCTION_SELF ) == 0 )
 		named.object_flags |= FUNCTION_CONST;
 
 	return types_kind ( t.types, named.type ) == type_kind::FUNCTION;
@@ -256,7 +256,9 @@ void code::lambdas_template ( translation& t, int32_t record_index, const stock:
 
 	template_entry& entry = t.templates [ index ];
 
+	named.place = t.records [ record_index ].place;
 	lambdas_check ( t, record_index, capture_default, named );
+	declarations_check_object ( t, given, named, record_index );
 	entry.name = named.name;
 	entry.needs_after = named.needs;
 	entry.parameters_first = named.parameters_first;

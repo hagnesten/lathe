@@ -252,7 +252,7 @@ void code::mangle_argument ( translation& t, mangle_state& state, const template
 		if ( one.kind == type_kind::FUNCTION ) {
 
 			out.add ( "$$A6" );
-			mangle_function_type ( t, state, argument.type, false, { }, out );
+			mangle_function_type ( t, state, argument.type, nullptr, out );
 
 			return;
 
@@ -385,7 +385,7 @@ void code::mangle_pointee ( translation& t, mangle_state& state, int32_t type, s
 	if ( one.kind == type_kind::FUNCTION ) {
 
 		out.letter ( '6' );
-		mangle_function_type ( t, state, type, false, { }, out );
+		mangle_function_type ( t, state, type, nullptr, out );
 
 		return;
 
@@ -455,7 +455,7 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 				out.letter ( '8' );
 				mangle_scope ( t, state, members, out );
 				mangle_object ( pointee.qualifiers, out );
-				mangle_function_type ( t, state, one.base, false, { }, out );
+				mangle_function_type ( t, state, one.base, nullptr, out );
 
 				return;
 
@@ -515,7 +515,7 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 		case type_kind::FUNCTION:
 
 			out.letter ( '6' );
-			mangle_function_type ( t, state, type, false, { }, out );
+			mangle_function_type ( t, state, type, nullptr, out );
 
 			return;
 
@@ -536,10 +536,14 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 
 }
 
-void code::mangle_function_type ( translation& t, mangle_state& state, int32_t function_type, bool structor, const stock::list < int32_t >& spelled, stock::writer& out ) {
+void code::mangle_function_type ( translation& t, mangle_state& state, int32_t function_type, const function* written, stock::writer& out ) {
 
 	const type_entry type = types_at ( t.types, function_type );
-	stock::list < int32_t > parameters = spelled;
+	bool structor = written != nullptr && written->made == function_made::WRITTEN && ( written->flags & ( FUNCTION_CONSTRUCTOR | FUNCTION_DESTRUCTOR ) ) != 0;
+	stock::list < int32_t > parameters;
+
+	if ( written != nullptr )
+		parameters = written->spelled_types;
 
 	if ( parameters.empty ( ) )
 		parameters.add ( t.types.lists.data ( ) + type.first, type.count );
@@ -549,13 +553,16 @@ void code::mangle_function_type ( translation& t, mangle_state& state, int32_t f
 	if ( structor )
 		out.letter ( '@' );
 	else
-		mangle_result ( t, state, type.base, out );
+		mangle_result ( t, state, written != nullptr && written->spelled_result != 0 ? written->spelled_result : type.base, out );
 
 	if ( parameters.empty ( ) && !type.variadic ) {
 
 		out.letter ( 'X' );
 
 	} else {
+
+		if ( written != nullptr && ( written->flags & FUNCTION_SELF ) )
+			out.add ( "_V" );
 
 		for ( int32_t parameter : parameters )
 			mangle_parameter ( t, state, parameter, out );
@@ -596,6 +603,24 @@ void code::mangle_parameter ( translation& t, mangle_state& state, int32_t type,
 void code::mangle_result ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
 
 	const type_entry one = types_at ( t.types, type );
+	int32_t word = type;
+
+	while ( types_at ( t.types, word ).kind == type_kind::POINTER || types_at ( t.types, word ).kind == type_kind::REFERENCE || types_at ( t.types, word ).kind == type_kind::RVALUE )
+		word = types_at ( t.types, word ).base;
+
+	if ( types_at ( t.types, word ).kind == type_kind::AUTO ) {
+
+		const char* spelled = types_at ( t.types, word ).entity == TYPES_AUTO_EXACT ? "<decltype-auto>" : "<auto>";
+
+		out.letter ( '?' );
+		mangle_qualifiers ( one.qualifiers, out );
+		out.letter ( '?' );
+		mangle_piece ( state, spelled, stock::length ( spelled ), out );
+		out.letter ( '@' );
+
+		return;
+
+	}
 
 	if ( one.kind == type_kind::RECORD || one.kind == type_kind::ENUM || ( one.qualifiers != 0 && one.kind != type_kind::POINTER ) ) {
 
@@ -685,7 +710,6 @@ void code::mangle_function ( translation& t, int32_t function_index, stock::writ
 
 	const function one = t.functions [ function_index ];
 	mangle_state state;
-	bool structor = one.made == function_made::WRITTEN && ( one.flags & ( FUNCTION_CONSTRUCTOR | FUNCTION_DESTRUCTOR ) ) != 0;
 
 	out.letter ( '?' );
 	mangle_function_name ( t, state, function_index, out );
@@ -705,7 +729,7 @@ void code::mangle_function ( translation& t, int32_t function_index, stock::writ
 
 	}
 
-	mangle_function_type ( t, state, one.type, structor, one.spelled_types, out );
+	mangle_function_type ( t, state, one.type, &one, out );
 
 }
 
@@ -724,14 +748,13 @@ void code::mangle_thunk ( translation& t, int32_t function_index, int64_t adjust
 
 	const function one = t.functions [ function_index ];
 	mangle_state state;
-	bool structor = one.made == function_made::WRITTEN && ( one.flags & ( FUNCTION_CONSTRUCTOR | FUNCTION_DESTRUCTOR ) ) != 0;
 
 	out.letter ( '?' );
 	mangle_function_name ( t, state, function_index, out );
 	out.letter ( one.access == ENTITIES_PRIVATE ? 'G' : one.access == ENTITIES_PROTECTED ? 'O' : 'W' );
 	mangle_number ( adjust, out );
 	mangle_object ( scopes_object_qualifiers ( one.flags ), out );
-	mangle_function_type ( t, state, one.type, structor, one.spelled_types, out );
+	mangle_function_type ( t, state, one.type, &one, out );
 
 }
 

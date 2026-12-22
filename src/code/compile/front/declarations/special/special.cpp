@@ -347,7 +347,9 @@ bool code::declarations_special_declarator ( translation& t, uint32_t kind, int3
 	declarations_needs ( t, named );
 	t.current = outside;
 
-	if ( kind != FUNCTION_CONSTRUCTOR && ( !types.empty ( ) || variadic ) )
+	int32_t allowed = kind == FUNCTION_CONVERSION && ( named.object_flags & FUNCTION_SELF ) ? 1 : 0;
+
+	if ( kind != FUNCTION_CONSTRUCTOR && ( types.count ( ) > allowed || variadic ) )
 		read_problem ( t, named.place, kind == FUNCTION_DESTRUCTOR ? "a destructor takes no parameters" : "a conversion function takes no parameters" );
 
 	named.type = types_function ( t.types, result, types.data ( ), types.count ( ), variadic );

@@ -326,14 +326,19 @@ code::operand code::expressions_field ( translation& t, const operand& object, i
 
 code::operand code::expressions_subscript ( translation& t, const operand& base, stock::list < operand >& values, int32_t place ) {
 
-	bool member = types_is_record ( t.types, base.type );
+	int32_t record_index = types_is_record ( t.types, base.type ) ? types_at ( t.types, types_unqualified ( t.types, base.type ) ).entity : -1;
+	bool declared = false;
 
-	if ( member )
+	if ( record_index >= 0 ) {
+
 		instances_finish ( t, base.type );
+		declared = scopes_find_here ( t, t.records [ record_index ].members, names_intern ( t.names, "operator[]" ) ) >= 0;
 
-	operand object = expressions_converted ( t, base, place );
+	}
 
-	if ( member && types_is_record ( t.types, object.type ) )
+	operand object = declared ? base : expressions_converted ( t, base, place );
+
+	if ( declared || types_is_record ( t.types, object.type ) )
 		return calls_object ( t, convert_address ( t, base ), "operator[]", values, place );
 
 	if ( values.count ( ) != 1 || values [ 0 ].kind == operand_kind::BRACED ) {

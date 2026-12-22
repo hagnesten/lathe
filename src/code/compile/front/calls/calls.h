@@ -4,6 +4,8 @@
 
 namespace code {
 
+	operand calls_self ( int32_t object, int32_t object_type, bool lvalue, int32_t place );
+
 	operand calls_invoke ( translation& t, const operand& callee, stock::list < operand >& arguments, int32_t place );
 
 	int32_t calls_resolve ( translation& t, const operand& callee, stock::list < operand >& arguments, int32_t place );
