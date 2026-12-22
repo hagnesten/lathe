@@ -13,6 +13,7 @@
 #include "code/live/screen/screen.h"
 #include "graphics/canvas/canvas.h"
 #include "gui/game/stage/stage.h"
+#include "jobs/pool/pool.h"
 #include "input/actions/actions.h"
 #include "input/devices/devices.h"
 #include "play/asking/asking.h"
@@ -85,6 +86,7 @@ namespace play {
 		lineup_state lineup;
 		world::ahead_state ahead;
 		gui::stage stage;
+		jobs::pool* crew = nullptr;
 
 		play_state ( ) = default;
 

@@ -196,6 +196,12 @@ namespace code {
 
 	bool model_tick_phase ( model_phase which );
 
+	bool model_outside ( parameter_kind which );
+
+	bool model_rays ( parameter_kind which );
+
+	bool model_takes ( const model_system& of, bool ( *kind ) ( parameter_kind which ) );
+
 	bool model_splits ( const model& in, const model_system& of, stock::writer& why );
 
 }

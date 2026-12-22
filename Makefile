@@ -402,6 +402,7 @@ SOURCES = \
 	src/input/moments/moments.cpp \
 	src/input/pressing/pressing.cpp \
 	src/input/stamps/stamps.cpp \
+	src/jobs/crew/crew.cpp \
 	src/jobs/graph/graph.cpp \
 	src/jobs/loops/loops.cpp \
 	src/jobs/pool/pool.cpp \
@@ -1802,6 +1803,7 @@ HEADERS = \
 	src/input/moments/moments.h \
 	src/input/pressing/pressing.h \
 	src/input/stamps/stamps.h \
+	src/jobs/crew/crew.h \
 	src/jobs/graph/graph.h \
 	src/jobs/loops/loops.h \
 	src/jobs/pool/pool.h \

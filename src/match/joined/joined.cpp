@@ -46,6 +46,7 @@ bool match::joined_open ( joined& of, const match_game& game, const net::sim_set
 
 	}
 
+	of.session.jobs = of.play->crew;
 	of.session.rerunning = &of.play->hearing.hushed;
 	of.session.peers.drawn = game.time.smooth ? &of.play->smooth : nullptr;
 	of.play->host.output.rewinder = &of.session;
@@ -140,6 +141,7 @@ double match::joined_part ( const joined& of, int64_t now ) {
 void match::joined_close ( joined& of, int64_t now ) {
 
 	net::client_side_close ( of.session, now );
+	of.session.jobs = nullptr;
 	play::play_stop ( *of.play );
 	of.play->host.output.rewinder = nullptr;
 	of.play->host.output.ray_seen = nullptr;

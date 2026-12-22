@@ -202,11 +202,16 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 
 		context.in = &in;
 		context.position = static_cast < uint32_t > ( k );
+		context.on = on && on->running ( ) ? on : nullptr;
 		commands_at ( *context.commands, context.position, 0, 0 );
 
 	}
 
 	int64_t now = schedule_tick_number ( in );
+
+	for ( int32_t s : order )
+		if ( !schedule_alone ( of.systems [ s ] ) && schedule_runs_now ( of.systems [ s ], now ) )
+			schedule_resources ( in, of.systems [ s ] );
 
 	if ( on && on->running ( ) && order.count ( ) > 1 ) {
 
@@ -221,15 +226,7 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 			if ( !schedule_runs_now ( one, now ) )
 				continue;
 
-			reads.clear ( );
-			writes.clear ( );
-
-			for ( int32_t type : one.reads )
-				reads.push ( static_cast < uint32_t > ( type ) );
-
-			for ( int32_t type : one.writes )
-				writes.push ( static_cast < uint32_t > ( type ) );
-
+			schedule_touches ( in, one, reads, writes );
 			tasks.add ( schedule_system_job, &of.contexts [ s ], reads.data ( ), reads.count ( ), writes.data ( ), writes.count ( ) );
 
 		}
@@ -267,8 +264,58 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 
 }
 
-int64_t world::schedule_tick_number ( const world& in ) {
+bool world::schedule_alone ( const system_record& one ) {
 
+	return one.alone || one.module < 0 || ( one.reads.empty ( ) && one.writes.empty ( ) );
+
+}
+
+void world::schedule_resources ( world& in, const system_record& one ) {
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+
+		for ( int32_t type : side == 0 ? one.reads : one.writes ) {
+
+			const type_record* record = types_at ( in.types, type );
+
+			if ( record && record->role == type_role::RESOURCE && !resource_find ( in, type ) )
+				resource_add ( in, type );
+
+		}
+
+	}
+
+}
+
+void world::schedule_touches ( const world& in, const system_record& one, stock::list < uint32_t >& reads, stock::list < uint32_t >& writes ) {
+
+	reads.clear ( );
+	writes.clear ( );
+	( schedule_alone ( one ) ? writes : reads ).push ( SCHEDULE_ALL );
+
+	if ( one.ordered )
+		writes.push ( SCHEDULE_OUTSIDE );
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+
+		stock::list < uint32_t >& into = side == 0 ? reads : writes;
+
+		for ( int32_t type : side == 0 ? one.reads : one.writes ) {
+
+			const type_record* record = types_at ( in.types, type );
+
+			into.push ( static_cast < uint32_t > ( type ) );
+
+			if ( record && record->holds_handles && !into.has ( SCHEDULE_BUFFERS ) )
+				into.push ( SCHEDULE_BUFFERS );
+
+		}
+
+	}
+
+}
+
+int64_t world::schedule_tick_number ( const world& in ) {
 	lathe::tick told;
 
 	cells_resource ( in, in.types.tick, told );

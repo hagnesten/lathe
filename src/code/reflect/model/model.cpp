@@ -718,6 +718,28 @@ void code::model_read_block ( const declaration& one, const declared_unit& unit,
 
 }
 
+bool code::model_outside ( parameter_kind which ) {
+
+	return which == parameter_kind::SOUNDS || which == parameter_kind::ONLINE || which == parameter_kind::SEATS || which == parameter_kind::WEB || which == parameter_kind::REPLAY || which == parameter_kind::UI;
+
+}
+
+bool code::model_rays ( parameter_kind which ) {
+
+	return which == parameter_kind::RAYS;
+
+}
+
+bool code::model_takes ( const model_system& of, bool ( *kind ) ( parameter_kind which ) ) {
+
+	for ( const model_parameter& given : of.parameters )
+		if ( kind ( given.kind ) )
+			return true;
+
+	return false;
+
+}
+
 bool code::model_splits ( const model& in, const model_system& of, stock::writer& why ) {
 
 	const model_parameter* first = nullptr;
@@ -732,7 +754,7 @@ bool code::model_splits ( const model& in, const model_system& of, stock::writer
 
 	for ( const model_parameter& given : of.parameters ) {
 
-		bool ordered = given.kind == parameter_kind::SOUNDS || given.kind == parameter_kind::ONLINE || given.kind == parameter_kind::SEATS || given.kind == parameter_kind::REPLAY || given.kind == parameter_kind::UI;
+		bool ordered = model_outside ( given.kind ) || model_rays ( given.kind );
 
 		if ( ordered || given.kind == parameter_kind::RESOURCE_WRITE ) {
 

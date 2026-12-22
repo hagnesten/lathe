@@ -9,6 +9,9 @@
 #include "jobs/graph/graph.h"
 
 #define SCHEDULE_PHASES 6
+#define SCHEDULE_ALL 0x40000000u
+#define SCHEDULE_BUFFERS 0x40000001u
+#define SCHEDULE_OUTSIDE 0x40000002u
 
 namespace world {
 
@@ -43,6 +46,8 @@ namespace world {
 		int32_t offset = 0;
 		bool off = false;
 		bool ahead = false;
+		bool ordered = false;
+		bool alone = false;
 
 	};
 
@@ -52,6 +57,7 @@ namespace world {
 		command_list* commands = nullptr;
 		const system_record* record = nullptr;
 		uint32_t position = 0;
+		jobs::pool* on = nullptr;
 		const char* marked = nullptr;
 		uint32_t marked_in = 0;
 
@@ -81,6 +87,12 @@ namespace world {
 	bool schedule_run_phase ( schedule& of, world& in, phase which, jobs::pool* on );
 
 	bool schedule_run_order ( schedule& of, world& in, const stock::list < int32_t >& order, jobs::pool* on );
+
+	bool schedule_alone ( const system_record& one );
+
+	void schedule_resources ( world& in, const system_record& one );
+
+	void schedule_touches ( const world& in, const system_record& one, stock::list < uint32_t >& reads, stock::list < uint32_t >& writes );
 
 	int64_t schedule_tick_number ( const world& in );
 

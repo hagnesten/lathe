@@ -268,6 +268,8 @@ int32_t code::module_system_add ( lathe::registry* into, const lathe::system_inf
 		record.after.push ( stock::text ( info->after [ i ] ) );
 
 	record.ahead = info->ahead;
+	record.ordered = info->ordered;
+	record.alone = info->alone;
 
 	for ( int32_t type : record.writes ) {
 

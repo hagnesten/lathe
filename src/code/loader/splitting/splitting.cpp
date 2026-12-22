@@ -2,7 +2,6 @@
 #include "code/loader/host/host.h"
 #include "jobs/loops/loops.h"
 #include "tools/profiler/marks/marks.h"
-#include "world/resources/resources.h"
 
 void code::splitting_ready ( world::system_context& context ) {
 
@@ -16,15 +15,6 @@ void code::splitting_ready ( world::system_context& context ) {
 
 	for ( world::query& query : owner->queries )
 		world::query_update ( in, query );
-
-	for ( int32_t type : context.record->reads ) {
-
-		const world::type_record* record = world::types_at ( in.types, type );
-
-		if ( record && record->role == world::type_role::RESOURCE && !world::resource_find ( in, type ) )
-			world::resource_add ( in, type );
-
-	}
 
 	while ( world::query_next ( in, owner->queries [ 0 ], walk, block ) )
 		split.blocks.push ( block );
@@ -61,7 +51,6 @@ void code::splitting_run ( world::system_context& context ) {
 	splitting_ready ( context );
 
 	int32_t count = split.blocks.count ( );
-	jobs::pool* crew = jobs::pool_here ( );
 
 	auto some = [ & ] ( const jobs::piece& part ) {
 
@@ -70,8 +59,8 @@ void code::splitting_run ( world::system_context& context ) {
 
 	};
 
-	if ( crew && count > 1 )
-		jobs::parallel_for ( *crew, count, 1, some );
+	if ( context.on && count > 1 )
+		jobs::parallel_for ( *context.on, count, 1, some );
 	else
 		some ( jobs::piece { 0, 0, count } );
 

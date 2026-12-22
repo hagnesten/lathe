@@ -396,6 +396,7 @@
     <ClCompile Include="src\input\moments\moments.cpp" />
     <ClCompile Include="src\input\pressing\pressing.cpp" />
     <ClCompile Include="src\input\stamps\stamps.cpp" />
+    <ClCompile Include="src\jobs\crew\crew.cpp" />
     <ClCompile Include="src\jobs\graph\graph.cpp" />
     <ClCompile Include="src\jobs\loops\loops.cpp" />
     <ClCompile Include="src\jobs\pool\pool.cpp" />
@@ -1770,6 +1771,7 @@
     <ClInclude Include="src\input\moments\moments.h" />
     <ClInclude Include="src\input\pressing\pressing.h" />
     <ClInclude Include="src\input\stamps\stamps.h" />
+    <ClInclude Include="src\jobs\crew\crew.h" />
     <ClInclude Include="src\jobs\graph\graph.h" />
     <ClInclude Include="src\jobs\loops\loops.h" />
     <ClInclude Include="src\jobs\pool\pool.h" />

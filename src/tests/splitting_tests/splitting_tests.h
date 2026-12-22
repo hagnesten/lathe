@@ -19,6 +19,7 @@ namespace tests {
 		int32_t size = -1;
 		stock::atomic < int32_t > runs;
 		stock::atomic < int32_t > seen;
+		stock::atomic < int32_t > threads;
 
 	};
 
@@ -47,6 +48,10 @@ namespace tests {
 	void splitting_draws_other_numbers_in_each_block ( check& report );
 
 	void splitting_joins_commands_in_order ( check& report );
+
+	void splitting_keeps_systems_in_order ( check& report );
+
+	void splitting_reaches_a_running_game ( check& report );
 
 	void splitting_refuses_what_depends_on_order ( check& report );
 

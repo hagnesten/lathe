@@ -328,6 +328,12 @@ void code::emit_system ( const model& of, int32_t index, stock::writer& out ) {
 	if ( one.parallel )
 		out.add ( "\t\tinfo.parallel = true;\n" );
 
+	if ( model_takes ( one, model_outside ) )
+		out.add ( "\t\tinfo.ordered = true;\n" );
+
+	if ( model_takes ( one, model_rays ) )
+		out.add ( "\t\tinfo.alone = true;\n" );
+
 	out.add ( "\t\tfine = fine && calls->system_add ( into, &info ) >= 0;\n\n\t}\n\n" );
 
 }

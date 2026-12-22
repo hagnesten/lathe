@@ -17,6 +17,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "world/resources/resources.h"
 #include "input/maps/maps.h"
+#include "jobs/crew/crew.h"
 #include "input/moments/moments.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/memory/allocator/allocator.h"
@@ -49,6 +50,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	stock::text why;
 
 	play_stop ( state );
+	state.crew = jobs::crew_hold ( );
 	state.in = stock::create < world::world > ( stock::memory_tag::WORLD );
 	world::world_start ( *state.in );
 	state.plan = world::schedule ( );
@@ -250,7 +252,7 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 
 	hearing_begin ( state.hearing, state.ticks + 1, hearing_moment::TICK );
 
-	bool ran = world::schedule_run_phase ( state.plan, *state.in, world::phase::INPUT, nullptr ) && world::schedule_tick ( state.plan, *state.in, nullptr );
+	bool ran = world::schedule_run_phase ( state.plan, *state.in, world::phase::INPUT, state.crew ) && world::schedule_tick ( state.plan, *state.in, state.crew );
 
 	state.hearing.moment = hearing_moment::FRAME;
 
@@ -628,6 +630,7 @@ void play::play_stop ( play_state& state ) {
 	net::errands_drop ( state.asking.errands );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );
+	jobs::crew_release ( state.crew );
 
 	if ( state.in )
 		stock::destroy ( state.in );
