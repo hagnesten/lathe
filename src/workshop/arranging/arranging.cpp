@@ -12,7 +12,9 @@ void workshop::arranging_register ( action_registry& registry ) {
 	const stock::text views = actions_choices ( DOCK_VIEWS, dock_view_key );
 	const stock::text sides = actions_choices ( static_cast < int32_t > ( dock_side::BOTTOM ) + 1, [ ] ( int32_t i ) { return dock_side_key ( static_cast < dock_side > ( i ) ); } );
 	const argument_row view = { .name = "view", .kind = argument_kind::CHOICE, .tip = "The view", .required = true, .choices = views.get ( ) };
-	const argument_row workspace = { .name = "name", .tip = "The workspace's name: 2D and Code are built in", .required = true };
+	const stock::text workspace_tip = stock::writer ( ).add ( "The workspace's name: " ).add ( dock_workspace_names ( " and " ) ).add ( " are built in" ).take ( );
+	const stock::text workspace_told = stock::writer ( ).add ( "Arranges the views as a workspace: a built-in one, " ).add ( dock_workspace_names ( " or " ) ).add ( ", or one saved with workspace_save." ).take ( );
+	const argument_row workspace = { .name = "name", .tip = workspace_tip.get ( ), .required = true };
 	const action_row rows [ ] = {
 		{
 			.name = "view_show",
@@ -54,7 +56,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "workspace_use",
 			.title = "Use workspace",
-			.description = "Arranges the views as a workspace: a built-in one, 2D or Code, or one saved with workspace_save.",
+			.description = workspace_told.get ( ),
 			.menu = "Window/Use workspace",
 			.keywords = "layout arrange switch preset",
 			.needs = ACTION_NEEDS_WINDOW,

@@ -1075,10 +1075,10 @@ void workshop::shell_workspaces ( shell& made ) {
 		stock::list < os::folder_entry > found;
 
 		made.workspace_names.clear ( );
-		made.workspace_names.push ( stock::text ( "2D" ) );
-		made.workspace_names.push ( stock::text ( "Code" ) );
-		made.workspace_names.push ( stock::text ( "Profile" ) );
 		made.workspace_read_at = ui.frame;
+
+		for ( const dock_workspace& one : dock_workspaces )
+			made.workspace_names.push ( stock::text ( one.name ) );
 
 		if ( made.at && !made.at->workspaces.empty ( ) && os::folder_list ( made.at->workspaces, found ) == os::file_error::NONE ) {
 

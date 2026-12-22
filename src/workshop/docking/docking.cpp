@@ -1,6 +1,7 @@
 #include "workshop/docking/docking.h"
 #include "workshop/viewing/viewing.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
 
 const char* workshop::dock_view_title ( int32_t view ) {
 
@@ -176,29 +177,23 @@ void workshop::dock_workspace_profile ( dock_layout& layout ) {
 
 }
 
+const workshop::dock_workspace workshop::dock_workspaces [ DOCK_WORKSPACES ] = {
+	{ "2D", dock_workspace_2d },
+	{ "Code", dock_workspace_code },
+	{ "Profile", dock_workspace_profile }
+};
+
 bool workshop::dock_workspace_builtin ( const char* name, dock_layout& layout ) {
 
-	if ( name && stock::equal ( name, "Profile" ) ) {
+	for ( const dock_workspace& one : dock_workspaces ) {
 
-		dock_workspace_profile ( layout );
+		if ( name && stock::equal ( name, one.name ) ) {
 
-		return true;
+			one.build ( layout );
 
-	}
+			return true;
 
-	if ( name && stock::equal ( name, "2D" ) ) {
-
-		dock_workspace_2d ( layout );
-
-		return true;
-
-	}
-
-	if ( name && stock::equal ( name, "Code" ) ) {
-
-		dock_workspace_code ( layout );
-
-		return true;
+		}
 
 	}
 
@@ -206,6 +201,16 @@ bool workshop::dock_workspace_builtin ( const char* name, dock_layout& layout ) 
 
 }
 
+stock::text workshop::dock_workspace_names ( const char* last ) {
+
+	stock::writer out;
+
+	for ( int32_t i = 0; i < DOCK_WORKSPACES; i++ )
+		out.add ( i == 0 ? "" : i + 1 < DOCK_WORKSPACES ? ", " : last ).add ( dock_workspaces [ i ].name );
+
+	return out.take ( );
+
+}
 bool workshop::dock_where ( const dock_layout& layout, int32_t view, int32_t& group, int32_t& index ) {
 
 	for ( int32_t at = 0; at < layout.parts.count ( ); at++ ) {

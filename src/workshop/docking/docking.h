@@ -7,6 +7,7 @@
 
 #define DOCK_NONE -1
 #define DOCK_VIEWS 27
+#define DOCK_WORKSPACES 3
 #define DOCK_NEW_SIZE 320.0f
 #define DOCK_LEAST 120.0f
 #define DOCK_MOST 8192.0f
@@ -80,6 +81,13 @@ namespace workshop {
 
 	};
 
+	struct dock_workspace {
+
+		const char* name = "";
+		void ( *build ) ( dock_layout& layout ) = nullptr;
+
+	};
+
 	struct dock_box {
 
 		float x = 0.0f;
@@ -88,6 +96,8 @@ namespace workshop {
 		float height = 0.0f;
 
 	};
+
+	extern const dock_workspace dock_workspaces [ DOCK_WORKSPACES ];
 
 	dock_side dock_side_at ( const dock_box& box, float head, float x, float y );
 
@@ -118,6 +128,8 @@ namespace workshop {
 	void dock_workspace_profile ( dock_layout& layout );
 
 	bool dock_workspace_builtin ( const char* name, dock_layout& layout );
+
+	stock::text dock_workspace_names ( const char* last );
 
 	bool dock_where ( const dock_layout& layout, int32_t view, int32_t& group, int32_t& index );
 

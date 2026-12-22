@@ -156,7 +156,7 @@ void tests::docking_writes_and_reads_workspaces ( check& report ) {
 	workshop::dock_layout two;
 
 	workshop::dock_workspace_2d ( two );
-	report.expect ( !workshop::dock_same ( layout, two ) && workshop::dock_workspace_builtin ( "2D", back ) && workshop::dock_same ( back, two ) && !workshop::dock_workspace_builtin ( "3D", back ), "the built-in workspaces are 2D and Code" );
+	report.expect ( !workshop::dock_same ( layout, two ) && workshop::dock_workspace_builtin ( "2D", back ) && workshop::dock_same ( back, two ) && !workshop::dock_workspace_builtin ( "3D", back ) && workshop::dock_workspace_names ( " and " ) == "2D, Code and Profile", "the built-in workspaces are 2D, Code and Profile" );
 
 }
 

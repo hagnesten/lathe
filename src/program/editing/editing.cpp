@@ -319,7 +319,7 @@ bool program::editing_arrange ( doing_state& state, workshop::shell& made, const
 
 	}
 
-	out.add ( "no workspace " ).add ( workspace ).add ( ": the built-in ones are 2D and Code" );
+	out.add ( "no workspace " ).add ( workspace ).add ( ": the built-in ones are " ).add ( workshop::dock_workspace_names ( " and " ) );
 
 	if ( window )
 		out.add ( ", and saved ones are in " ).add ( state.at.workspaces );

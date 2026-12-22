@@ -34,7 +34,7 @@ bool workshop::shelving_name_fine ( const stock::text& name, stock::text& why ) 
 	}
 
 	if ( !fine )
-		why = stock::text ( "a state's name is 1 to 64 letters, digits, spaces, dashes or underscores, with no space at either end" );
+		why = stock::writer ( ).add ( "a state's name is 1 to " ).number ( SHELVING_NAME_MOST ).add ( " letters, digits, spaces, dashes or underscores, with no space at either end" ).take ( );
 
 	return fine;
 
@@ -237,7 +237,7 @@ bool workshop::shelving_ready ( action_context& at, action_result& out ) {
 
 bool workshop::shelving_save ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text name ( given.get ( "name" ) ? given.get ( "name" ) : "" );
+	stock::text name ( given.get ( "name" ) );
 
 	if ( !shelving_ready ( at, out ) || !shelving_name_fine ( name, out.message ) )
 		return false;
@@ -296,7 +296,7 @@ bool workshop::shelving_states ( action_context& at, const action_values& given,
 
 bool workshop::shelving_compare ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text name ( given.get ( "name" ) ? given.get ( "name" ) : "" );
+	stock::text name ( given.get ( "name" ) );
 
 	if ( !shelving_ready ( at, out ) )
 		return false;
@@ -327,8 +327,8 @@ bool workshop::shelving_compare ( action_context& at, const action_values& given
 
 bool workshop::shelving_restore ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text name ( given.get ( "name" ) ? given.get ( "name" ) : "" );
-	stock::text typed ( given.get ( "components" ) ? given.get ( "components" ) : "" );
+	stock::text name ( given.get ( "name" ) );
+	stock::text typed ( given.get ( "components" ) );
 	stock::list < compared_entity > saved;
 	stock::list < stock::text > only;
 	int32_t from = 0;
@@ -478,7 +478,7 @@ bool workshop::shelving_restore ( action_context& at, const action_values& given
 
 bool workshop::shelving_delete ( action_context& at, const action_values& given, action_result& out ) {
 
-	stock::text name ( given.get ( "name" ) ? given.get ( "name" ) : "" );
+	stock::text name ( given.get ( "name" ) );
 
 	if ( !shelving_ready ( at, out ) || !shelving_name_fine ( name, out.message ) )
 		return false;

@@ -220,7 +220,7 @@ bool workshop::levels_tiles ( levels_run& run, const maps::map_layer& layer, uin
 
 		if ( columns < 1 || rows < 1 || columns > static_cast < int32_t > ( TYPES_SPRITE_SHEET_MOST ) || rows > static_cast < int32_t > ( TYPES_SPRITE_SHEET_MOST ) ) {
 
-			levels_note ( run, stock::text ( stock::writer ( ).add ( "tileset " ).add ( sheet ? sheet->name : stock::text ( ) ).add ( " is more than 256 tiles across or down" ).get ( ) ) );
+			levels_note ( run, stock::text ( stock::writer ( ).add ( "tileset " ).add ( sheet ? sheet->name : stock::text ( ) ).add ( " is more than " ).number ( static_cast < int32_t > ( TYPES_SPRITE_SHEET_MOST ) ).add ( " tiles across or down" ).get ( ) ) );
 
 			continue;
 

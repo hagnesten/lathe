@@ -153,7 +153,7 @@ bool workshop::skeletons_create ( action_context& at, const action_values& given
 
 	if ( sprites.empty ( ) || sprites.count ( ) > RIGS_PARTS_MOST ) {
 
-		out.message = stock::text ( sprites.empty ( ) ? "there are no sprites under it to rig" : "a rig has at most 256 parts" );
+		out.message = sprites.empty ( ) ? stock::text ( "there are no sprites under it to rig" ) : stock::writer ( ).add ( "a rig has at most " ).number ( RIGS_PARTS_MOST ).add ( " parts" ).take ( );
 
 		return false;
 
