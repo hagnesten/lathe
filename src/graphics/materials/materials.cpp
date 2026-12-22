@@ -156,13 +156,19 @@ bool graphics::materials_same ( const mesh_drawer& drawer, const material_slot& 
 
 }
 
+void graphics::materials_claim ( mesh_drawer& drawer ) {
+
+	for ( material_slot& one : drawer.looks )
+		one.gathered = false;
+
+}
+
 void graphics::materials_repack ( mesh_drawer& drawer ) {
 
 	for ( mesh_picture_slot& one : drawer.picture_files )
 		one.how = models::material_packing::SMALL;
 
-	for ( material_slot& one : drawer.looks )
-		one.gathered = false;
+	materials_claim ( drawer );
 
 }
 

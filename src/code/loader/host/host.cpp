@@ -73,6 +73,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.bus_look = module_bus_look;
 	host.calls.block_add = module_block_add;
 	host.calls.osc_ask = module_osc_ask;
+	host.calls.asset_ask = module_asset_ask;
 
 }
 
@@ -754,6 +755,23 @@ uint64_t code::module_asset_find ( lathe::context* at, const char* path ) {
 	module_bridge* bridge = module_bridge_of ( at );
 
 	return path && bridge && bridge->system && bridge->system->in ? world::assets_find ( *bridge->system->in, stock::text ( path ) ) : 0;
+
+}
+
+uint32_t code::module_asset_ask ( lathe::context* at, uint64_t key, lathe::asset_verb verb ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	module_output* out = module_output_of ( at );
+
+	if ( !bridge || !bridge->system || !bridge->system->in )
+		return static_cast < uint32_t > ( verb == lathe::asset_verb::LEFT ? lathe::asset_state::ABSENT : lathe::asset_state::MISSING );
+
+	if ( out && out->asset_ask && out->listener )
+		return out->asset_ask ( out->listener, *bridge->system->in, key, verb );
+
+	bool known = world::assets_path ( *bridge->system->in, key ) [ 0 ] != 0;
+
+	return verb == lathe::asset_verb::LEFT ? 0 : static_cast < uint32_t > ( known ? lathe::asset_state::READY : lathe::asset_state::MISSING );
 
 }
 

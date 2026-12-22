@@ -1712,6 +1712,24 @@ namespace lathe {
 
 	};
 
+	enum class asset_state : uint32_t {
+
+		ABSENT,
+		LOADING,
+		READY,
+		MISSING
+
+	};
+
+	enum class asset_verb : uint32_t {
+
+		STATE,
+		LOAD,
+		DROP,
+		LEFT
+
+	};
+
 	struct asset {
 
 		uint64_t key = 0;
@@ -3597,6 +3615,7 @@ namespace lathe {
 		void ( *report_say ) ( context* at, report_level level, const char* words, const report_value* given, int32_t count ) = nullptr;
 		int32_t ( *probe_find ) ( context* at, const probe* what, hit* hits, passage* passages, int32_t most ) = nullptr;
 		void ( *probe_many ) ( context* at, const probe* list, int32_t count, hit* hits ) = nullptr;
+		uint32_t ( *asset_ask ) ( context* at, uint64_t key, asset_verb verb ) = nullptr;
 
 	};
 
@@ -4200,6 +4219,36 @@ namespace lathe {
 		const char* path ( asset which ) const {
 
 			return at->calls->asset_path ( at, which.key );
+
+		}
+
+		asset_state load ( asset which ) const {
+
+			return static_cast < asset_state > ( at->calls->asset_ask ( at, which.key, asset_verb::LOAD ) );
+
+		}
+
+		void drop ( asset which ) const {
+
+			at->calls->asset_ask ( at, which.key, asset_verb::DROP );
+
+		}
+
+		asset_state state ( asset which ) const {
+
+			return static_cast < asset_state > ( at->calls->asset_ask ( at, which.key, asset_verb::STATE ) );
+
+		}
+
+		bool ready ( asset which ) const {
+
+			return state ( which ) == asset_state::READY;
+
+		}
+
+		int32_t left ( ) const {
+
+			return static_cast < int32_t > ( at->calls->asset_ask ( at, 0, asset_verb::LEFT ) );
 
 		}
 

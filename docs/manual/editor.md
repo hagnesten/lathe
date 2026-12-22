@@ -273,6 +273,7 @@ A name in code counts when it is in quotes, as a path or as the name of a sound 
 | `content_users file=...` | Lists the files that name a file |
 | `content_replace file=... with=...` | Makes every file that names the first name the second instead; the first may be missing |
 | `content_unused` | Lists the unused files with their sizes in bytes |
+| `content_held` | While the game plays, lists the files its code loaded ahead with `assets.load`, each loading, ready, failed (and why) or no longer wanted |
 | `content_missing` | Lists names that lead to no file, each after the file that holds it |
 | `content_check` | Runs the project's [checks](importing.md#checks) and lists what is wrong: the check, the file, then what is wrong with it |
 

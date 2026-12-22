@@ -53,7 +53,7 @@ bool play::timing_default ( const timing& with ) {
 
 	timing plain;
 
-	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.by_sound == plain.by_sound && with.seed == plain.seed && with.posed_joints == plain.posed_joints && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most;
+	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.by_sound == plain.by_sound && with.seed == plain.seed && with.posed_joints == plain.posed_joints && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most && with.keep == plain.keep;
 
 }
 
@@ -107,6 +107,14 @@ bool play::timing_check ( const timing& with, stock::text& why ) {
 
 	}
 
+	if ( !( with.keep >= 0.0 && with.keep <= TIMING_KEEP_MOST ) ) {
+
+		why = stock::text ( "assets no longer used are kept from 0 seconds to a day" );
+
+		return false;
+
+	}
+
 	return true;
 
 }
@@ -143,6 +151,14 @@ void play::timing_write ( const timing& with, stock::lines_writer& out ) {
 
 			stock::lines_word ( out, "posed_joints" );
 			stock::lines_integer ( out, with.posed_joints );
+
+		}
+
+
+		if ( with.keep != TIMING_KEEP ) {
+
+			stock::lines_word ( out, "keep" );
+			stock::lines_number ( out, with.keep );
 
 		}
 
@@ -381,9 +397,13 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 			out.posed_joints = static_cast < int32_t > ( stock::clamp ( value->integer, static_cast < int64_t > ( -1 ), static_cast < int64_t > ( TIMING_POSED_JOINTS_MOST + 1 ) ) );
 
+		} else if ( stock::lines_word_is ( document, line, at, "keep" ) ) {
+
+			out.keep = whole ? static_cast < double > ( value->integer ) : value->number;
+
 		} else {
 
-			why = stock::text ( "simulation knows rate, catch_up, changes, seed and posed_joints as whole numbers, speed, and smooth, sub_tick and by_sound as 0 or 1" );
+			why = stock::text ( "simulation knows rate, catch_up, changes, seed and posed_joints as whole numbers, speed, smooth, sub_tick and by_sound as 0 or 1, and keep in seconds" );
 
 			return false;
 
@@ -397,7 +417,7 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 bool play::timing_field ( const stock::text& field ) {
 
-	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes" || field == "seed" || field == "posed_joints";
+	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes" || field == "seed" || field == "posed_joints" || field == "keep";
 
 }
 
@@ -424,17 +444,17 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 	}
 
-	if ( field == "speed" ) {
+	if ( field == "speed" || field == "keep" ) {
 
 		if ( !stock::scan_real ( value.get ( ), value.size ( ), real ).fine ) {
 
-			why = stock::text ( "the speed is a number, 1 for real time" );
+			why = stock::text ( field == "keep" ? "assets are kept for a number of seconds" : "the speed is a number, 1 for real time" );
 
 			return false;
 
 		}
 
-		changed.speed = real;
+		( field == "keep" ? changed.keep : changed.speed ) = real;
 
 	} else if ( field == "seed" ) {
 
@@ -472,7 +492,7 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 	} else {
 
-		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound, changes, seed and posed_joints" );
+		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound, changes, seed, posed_joints and keep" );
 
 		return false;
 

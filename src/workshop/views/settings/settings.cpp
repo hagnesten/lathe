@@ -530,6 +530,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	stock::writer catch_up;
 	stock::writer speed;
 	stock::writer changes;
+	stock::writer keep;
 	stock::writer seed;
 	stock::writer joints;
 
@@ -543,6 +544,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	rate.number ( game.time.rate );
 	catch_up.number ( game.time.catch_up );
 	speed.fixed ( game.time.speed, 2 );
+	keep.fixed ( game.time.keep, 1 );
 	views_settings_text ( made, "tick rate row", "Tick rate", "Ticks a second, in the editor and shipped", stock::text ( rate.get ( ) ), "tick_rate", false, wanted );
 	views_settings_text ( made, "catch up row", "Catch-up", "Most ticks one late frame runs", stock::text ( catch_up.get ( ) ), "catch_up", false, wanted );
 	views_settings_text ( made, "speed row", "Speed", "Against the clock; 0.5 is slow motion", stock::text ( speed.get ( ) ), "speed", false, wanted );
@@ -567,6 +569,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	views_settings_text ( made, "changes row", "Changes a tick", "Most input changes one tick keeps, 1 to 32", stock::text ( changes.get ( ) ), "changes", false, wanted );
 	views_settings_text ( made, "seed row", "Random seed", "A number, or new for another each start", stock::text ( seed.get ( ) ), "seed", false, wanted );
 	views_settings_text ( made, "posed joints row", "Posed joints", "Most joints posed a tick; 0 is no limit", stock::text ( joints.get ( ) ), "posed_joints", false, wanted );
+	views_settings_text ( made, "keep row", "Keep assets", "Seconds a dropped asset stays loaded", stock::text ( keep.get ( ) ), "keep", false, wanted );
 	gui::label ( ui, "Network", gui::tone::TEXT );
 
 	for ( const net::rule_setting& one : net::rules_settings ) {

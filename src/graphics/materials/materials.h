@@ -91,6 +91,8 @@ namespace graphics {
 
 	bool materials_same ( const mesh_drawer& drawer, const material_slot& one, const models::material& look );
 
+	void materials_claim ( mesh_drawer& drawer );
+
 	void materials_repack ( mesh_drawer& drawer );
 
 	void materials_show ( mesh_drawer& drawer, stock::name path, const models::material& look );

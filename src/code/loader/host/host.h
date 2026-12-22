@@ -97,6 +97,7 @@ namespace code {
 		void ( *sound ) ( void* listener, const char* name, float volume, float pitch ) = nullptr;
 		int32_t ( *probe ) ( world::world& in, const lathe::probe& what, lathe::hit* hits, lathe::passage* passages, int32_t most ) = nullptr;
 		void ( *probe_many ) ( world::world& in, const lathe::probe* list, int32_t count, lathe::hit* hits, jobs::pool* workers ) = nullptr;
+		uint32_t ( *asset_ask ) ( void* listener, world::world& in, uint64_t key, lathe::asset_verb verb ) = nullptr;
 		void* rewinder = nullptr;
 		bool ( *parts ) ( world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
 		bool ( *parts_seen ) ( void* rewinder, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
@@ -240,6 +241,8 @@ namespace code {
 	void module_sound_look ( lathe::context* at, lathe::sound_facts* facts );
 
 	void module_bus_look ( lathe::context* at, const char* bus, lathe::bus_facts* facts );
+
+	uint32_t module_asset_ask ( lathe::context* at, uint64_t key, lathe::asset_verb verb );
 
 	void module_sound_ask ( lathe::context* at, const lathe::sound_request* request );
 

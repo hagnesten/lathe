@@ -19,6 +19,7 @@ The tick rate is how many ticks run each second, from 1 to 1000; 60 by default. 
 | `changes` | 16 | The most input changes one tick keeps, from 1 to 32 |
 | `seed` | 1 | What [random numbers](#random-numbers) follow from: a whole number from 1, or `new` for another one at every start |
 | `posed_joints` | 0 | The most joints posed in a tick over all characters; far characters with a `pace_3d` wait longer to keep to it ([animation.md](animation.md#crowds-and-budgets)). 0 is no limit |
+| `keep` | 10 | Seconds an asset stays loaded after the game drops it ([loading ahead](scripting.md#loading-files-ahead)), from 0 to 86400 |
 
 Change them on the Project page of the Settings view (`settings_show page=project`; the picture above is `lathe --editor --project <file> --act "settings_show page=project" --shot docs/media/settings-project.png --size 1920x1080`), or with `project_set field=tick_rate value=128` from the console, `lathe do` or MCP. They are kept in the project file as one line, written only when something differs from the defaults:
 

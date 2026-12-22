@@ -10,6 +10,7 @@
 #include "world/lines/lines.h"
 #include "world/store/store.h"
 #include "world/types/types.h"
+#include "content/holding/holding.h"
 #include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
@@ -565,6 +566,53 @@ void play::hearing_again ( hearing_state& state, const stock::text& path ) {
 
 }
 
+void play::hearing_shed ( hearing_state& state ) {
+
+	int64_t changes = content::holding_changes ( );
+
+	for ( int32_t i = state.clips.count ( ) - 1; i >= 0; i-- ) {
+
+		hearing_clip& one = state.clips [ i ];
+
+		if ( changes != state.held_seen ) {
+
+			stock::text full = hearing_path ( state, one.path );
+			content::held_state held = content::holding_state ( full );
+
+			if ( held == content::held_state::READY && !one.held && one.clip )
+				content::holding_settle ( full );
+
+			one.spare = !one.fixed && held == content::held_state::ABSENT && ( one.held || one.spare );
+			one.held = held != content::held_state::ABSENT;
+
+		}
+
+		if ( !one.spare || ( one.clip && one.clip->in_use ( ) ) )
+			continue;
+
+		bool named = false;
+
+		for ( const hearing_voice& voice : state.voices ) {
+
+			named = named || voice.path == one.path;
+
+			for ( const hearing_part& part : voice.parts )
+				named = named || part.path == one.path;
+
+		}
+
+		if ( named )
+			continue;
+
+		stock::destroy ( one.clip );
+		state.clips.remove ( i );
+
+	}
+
+	state.held_seen = changes;
+
+}
+
 bool play::hearing_reload ( hearing_state& state, const stock::text& full ) {
 
 	stock::text wanted = stock::path_normalize ( full );
@@ -627,7 +675,7 @@ void play::hearing_code ( hearing_state& state ) {
 
 }
 
-sound::voice_id play::hearing_voice_of ( hearing_state& state, const stock::text& path, const sound::voice_settings& how, bool& known ) {
+sound::voice_id play::hearing_voice_of ( hearing_state& state, const stock::text& path, const sound::voice_settings& how, bool wait, bool& known ) {
 
 	if ( sound::block_named ( path ) ) {
 
@@ -674,9 +722,9 @@ sound::voice_id play::hearing_voice_of ( hearing_state& state, const stock::text
 
 	}
 
-	const sound::clip* source = hearing_clip_of ( state, path );
+	const sound::clip* source = hearing_clip_of ( state, path, wait );
 
-	known = source != nullptr;
+	known = source || ( !wait && content::holding_state ( hearing_path ( state, path ) ) == content::held_state::WAITING );
 
 	return source ? state.mixer.play ( *source, how ) : sound::voice_id ( );
 
@@ -690,11 +738,17 @@ sound::block_kind* play::hearing_rig_block ( void* owner, const stock::text& nam
 
 const sound::clip* play::hearing_rig_clip ( void* owner, const stock::text& file ) {
 
-	return hearing_clip_of ( *static_cast < hearing_state* > ( owner ), file );
+	hearing_state& state = *static_cast < hearing_state* > ( owner );
+	const sound::clip* found = hearing_clip_of ( state, file, true );
+
+	for ( hearing_clip& one : state.clips )
+		one.fixed = one.fixed || one.path == file;
+
+	return found;
 
 }
 
-const sound::clip* play::hearing_clip_of ( hearing_state& state, const stock::text& path ) {
+const sound::clip* play::hearing_clip_of ( hearing_state& state, const stock::text& path, bool wait ) {
 
 	for ( const hearing_clip& one : state.clips )
 		if ( one.path == path )
@@ -703,14 +757,21 @@ const sound::clip* play::hearing_clip_of ( hearing_state& state, const stock::te
 	if ( path.empty ( ) || state.clips.count ( ) >= HEARING_CLIPS_MOST )
 		return nullptr;
 
+	void* data = nullptr;
+	content::held_state held = content::holding_take ( hearing_path ( state, path ), data, wait );
+
+	if ( held == content::held_state::WAITING )
+		return nullptr;
+
 	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
 	hearing_clip made;
 	stock::list < uint8_t > bytes;
 	stock::text why;
 
 	made.path = path;
-	made.clip = stock::create < sound::clip > ( stock::memory_tag::SOUND );
-	made.failed = content::mounting_load ( hearing_path ( state, path ), bytes ) != os::file_error::NONE || !sound::reading_clip ( bytes.data ( ), bytes.count ( ), *made.clip, why );
+	made.held = held == content::held_state::READY;
+	made.clip = data ? static_cast < sound::clip* > ( data ) : stock::create < sound::clip > ( stock::memory_tag::SOUND );
+	made.failed = !data && ( content::mounting_load ( hearing_path ( state, path ), bytes ) != os::file_error::NONE || !sound::reading_clip ( bytes.data ( ), bytes.count ( ), *made.clip, why ) );
 
 	if ( made.failed ) {
 
@@ -806,7 +867,7 @@ bool play::hearing_once ( hearing_state& state, const stock::text& path, const s
 		part.volume = how.volume * each.gain;
 		part.pitch = stock::clamp ( how.pitch * each.pitch, HEARING_PITCH_LEAST, HEARING_PITCH_MOST );
 
-		state.latest = hearing_voice_of ( state, each.path, part, known );
+		state.latest = hearing_voice_of ( state, each.path, part, true, known );
 		state.played += state.latest.valid ( ) ? 1 : 0;
 
 	}
@@ -1744,6 +1805,7 @@ void play::hearing_tend ( hearing_state& state, double seconds ) {
 	music_reclaim ( state.music );
 	music_reclaim ( state.songs );
 	hearing_retire ( state );
+	hearing_shed ( state );
 	blocks_reclaim ( state.rack );
 	hearing_conduct ( state );
 	overhearing_follow ( state.ears );
@@ -1836,6 +1898,7 @@ void play::hearing_start_voice ( hearing_state& state, hearing_voice& one, const
 	stock::list < sound::set_pick > picked;
 	sound::voice_settings part = how;
 	bool set = sound::sets_known ( one.path );
+	bool wait = set || ( one.key & HEARING_LOOSE ) != 0;
 	bool readable = false;
 
 	hearing_pick ( state, one.path, picked );
@@ -1860,7 +1923,7 @@ void play::hearing_start_voice ( hearing_state& state, hearing_voice& one, const
 
 		part.volume = how.volume * each.gain;
 		part.pitch = stock::clamp ( how.pitch * each.pitch, HEARING_PITCH_LEAST, HEARING_PITCH_MOST );
-		made.voice = hearing_voice_of ( state, each.path, part, known );
+		made.voice = hearing_voice_of ( state, each.path, part, wait, known );
 		readable = readable || known;
 		made.path = each.path;
 		made.gain = each.gain;

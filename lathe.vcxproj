@@ -279,6 +279,7 @@
     <ClCompile Include="src\content\guests\census\census.cpp" />
     <ClCompile Include="src\content\guests\sheets\sheets.cpp" />
     <ClCompile Include="src\content\guests\turning\turning.cpp" />
+    <ClCompile Include="src\content\holding\holding.cpp" />
     <ClCompile Include="src\content\ids\ids.cpp" />
     <ClCompile Include="src\content\importing\importing.cpp" />
     <ClCompile Include="src\content\intake\intake.cpp" />
@@ -808,6 +809,7 @@
     <ClCompile Include="src\play\interface\interface.cpp" />
     <ClCompile Include="src\play\joint_lines\joint_lines.cpp" />
     <ClCompile Include="src\play\jointing\jointing.cpp" />
+    <ClCompile Include="src\play\keeping\keeping.cpp" />
     <ClCompile Include="src\play\latency\latency.cpp" />
     <ClCompile Include="src\play\lineup\lineup.cpp" />
     <ClCompile Include="src\play\logging\logging.cpp" />
@@ -1232,6 +1234,7 @@
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp" />
     <ClCompile Include="src\tests\hiding_tests\hiding_tests.cpp" />
     <ClCompile Include="src\tests\history_tests\history_tests.cpp" />
+    <ClCompile Include="src\tests\holding_tests\holding_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp" />
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp" />
@@ -2029,6 +2032,7 @@
     <ClInclude Include="src\content\guests\census\census.h" />
     <ClInclude Include="src\content\guests\sheets\sheets.h" />
     <ClInclude Include="src\content\guests\turning\turning.h" />
+    <ClInclude Include="src\content\holding\holding.h" />
     <ClInclude Include="src\content\ids\ids.h" />
     <ClInclude Include="src\content\importing\importing.h" />
     <ClInclude Include="src\content\intake\intake.h" />
@@ -2584,6 +2588,7 @@
     <ClInclude Include="src\play\interface\interface.h" />
     <ClInclude Include="src\play\joint_lines\joint_lines.h" />
     <ClInclude Include="src\play\jointing\jointing.h" />
+    <ClInclude Include="src\play\keeping\keeping.h" />
     <ClInclude Include="src\play\latency\latency.h" />
     <ClInclude Include="src\play\lineup\lineup.h" />
     <ClInclude Include="src\play\logging\logging.h" />
@@ -3023,6 +3028,7 @@
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h" />
     <ClInclude Include="src\tests\hiding_tests\hiding_tests.h" />
     <ClInclude Include="src\tests\history_tests\history_tests.h" />
+    <ClInclude Include="src\tests\holding_tests\holding_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\inlining_tests\inlining_tests.h" />
     <ClInclude Include="src\tests\interface_tests\interface_tests.h" />

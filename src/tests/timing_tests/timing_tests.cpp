@@ -74,11 +74,12 @@ void tests::timing_settings_read_write_and_refuse ( check& report ) {
 	fast.speed = 0.5;
 	fast.moments.on = false;
 	fast.moments.most = 24;
+	fast.keep = 2.5;
 	play::timing_write ( fast, written );
 	report.expect ( stock::lines_read ( written.out.get ( ), written.out.size ( ), document ) && play::timing_read ( document, 0, read, why ), "a changed rate is written as one simulation line and read back" );
-	report.expect ( read.rate == 128 && read.catch_up == 8 && read.speed == 0.5 && !read.moments.on && read.moments.most == 24, "with every setting as it was" );
+	report.expect ( read.rate == 128 && read.catch_up == 8 && read.speed == 0.5 && !read.moments.on && read.moments.most == 24 && read.keep == 2.5, "with every setting as it was" );
 
-	const char* refused [ 10 ] = { "simulation sub_tick 2", "simulation changes 0", "simulation changes 33", "simulation rate 0", "simulation rate 5000", "simulation rate 60.5", "simulation catch_up 0", "simulation speed 0", "simulation tempo 3", "simulation rate" };
+	const char* refused [ 12 ] = { "simulation keep -1", "simulation keep 90000", "simulation sub_tick 2", "simulation changes 0", "simulation changes 33", "simulation rate 0", "simulation rate 5000", "simulation rate 60.5", "simulation catch_up 0", "simulation speed 0", "simulation tempo 3", "simulation rate" };
 	int32_t accepted = 0;
 
 	for ( const char* line : refused ) {

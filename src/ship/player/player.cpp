@@ -1,4 +1,5 @@
 #include "ship/player/player.h"
+#include "ship/fetching/fetching.h"
 #include "ship/meter/meter.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "world/snapshots/snapshots.h"
@@ -6,14 +7,17 @@
 #include "world/assets/assets.h"
 #include "world/lines/lines.h"
 #include "fonts/builtin/pixel/pixel.h"
+#include "play/enrolling/enrolling.h"
 #include "play/interface/interface.h"
 #include "play/readying/readying.h"
+#include "content/holding/holding.h"
 #include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
 #include "os/files/folders/folders.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/allocator/allocator.h"
+#include "play/keeping/keeping.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -65,11 +69,25 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	stock::list < content::billet_entry > packed;
 	stock::list < uint8_t > fresh;
 
-	state.parts.clear ( );
 	state.parts.resize ( state.game.parts.count ( ) );
+
+	if ( !state.game.host.empty ( ) && os::folder_settings ( state.game.name.get ( ), state.parts_own ) == os::file_error::NONE )
+		state.parts_own = stock::path_join ( state.parts_own, PARTS_FOLDER );
 	player_parts_mount ( state, os::clock_now ( ), fresh, state.trouble );
 	content::mounting_entries ( state.folder, packed );
 	player_learn ( packed, *state.authored );
+
+	stock::list < play::enroll_note > tables;
+
+	if ( !play::enrolling_load ( *state.authored, state.folder, stock::text ( ), tables ) ) {
+
+		for ( const play::enroll_note& one : tables )
+			if ( one.failed && why.empty ( ) )
+				why = stock::writer ( ).add ( one.path ).add ( ", " ).add ( one.words ).take ( );
+
+		return false;
+
+	}
 
 	world::scenes_start ( state.set, 1 );
 
@@ -152,6 +170,8 @@ void ship::player_dress ( void* given, play::play_state& play ) {
 	const player_state& state = *static_cast < const player_state* > ( given );
 
 	play.hearing.root = state.folder;
+	play.host.output.packer = state.game.server ? nullptr : given;
+	play.host.output.part_ask = fetching_ask;
 	play.hearing.mixer_file = state.game.mixer.empty ( ) ? stock::text ( ) : stock::path_join ( state.folder, state.game.mixer );
 	play::interface_style_load ( play.stage, state.folder, state.game.style );
 	play::interface_strings_load ( play.stage, state.folder, state.game.strings, state.game.language );
@@ -168,6 +188,14 @@ stock::text ship::player_pack ( const stock::text& folder, const stock::text& na
 		file.letter ( '.' ).number ( number );
 
 	return stock::path_join ( folder, file.add ( BILLET_ENDING ).take ( ) );
+
+}
+
+stock::text ship::player_part_file ( const player_state& state, const stock::text& part, int32_t number ) {
+
+	stock::text beside = player_pack ( stock::path_join ( state.folder, PARTS_FOLDER ), part, number );
+
+	return state.parts_own.empty ( ) || os::file_exists ( beside ) ? beside : player_pack ( state.parts_own, part, number );
 
 }
 
@@ -211,7 +239,6 @@ void ship::player_learn ( const stock::list < content::billet_entry >& packed, w
 bool ship::player_parts_mount ( player_state& state, int64_t now, stock::list < uint8_t >& fresh, stock::text& said ) {
 
 	stock::writer lines;
-	stock::text folder = stock::path_join ( state.folder, PARTS_FOLDER );
 	bool came = false;
 
 	fresh.fill ( state.game.parts.count ( ), 0 );
@@ -227,7 +254,7 @@ bool ship::player_parts_mount ( player_state& state, int64_t now, stock::list < 
 		player_part& there = state.parts [ i ];
 		stock::text why;
 
-		while ( os::file_exists ( player_pack ( folder, part.name, there.packs ) ) && content::mounting_add ( state.folder, player_pack ( folder, part.name, there.packs ), why, part.name ) ) {
+		while ( os::file_exists ( player_part_file ( state, part.name, there.packs ) ) && content::mounting_add ( state.folder, player_part_file ( state, part.name, there.packs ), why, part.name ) ) {
 
 			there.packs++;
 			there.told = false;
@@ -255,7 +282,16 @@ void ship::player_parts ( player_state& state, int64_t now, stock::list < stock:
 	stock::list < content::billet_entry > packed;
 	stock::list < uint8_t > fresh;
 
-	if ( !player_parts_mount ( state, now, fresh, said ) )
+	stock::text apart;
+	stock::writer lines;
+
+	fetching_step ( state, lines );
+
+	bool arrived = player_parts_mount ( state, now, fresh, apart );
+
+	said = lines.add ( lines.empty ( ) || apart.empty ( ) ? "" : "; " ).add ( apart ).take ( );
+
+	if ( !arrived )
 		return;
 
 	world::world* shown = match::online_shown ( state.online ).in;
@@ -345,6 +381,7 @@ void ship::player_draw ( player_state& state, graphics::canvas& paint, float wid
 
 	paint.content_root = state.folder;
 	animation::shelf_root ( state.folder );
+	play::keeping_frame ( );
 
 	play::play_state& shown = match::online_shown ( state.online );
 
@@ -363,6 +400,8 @@ void ship::player_close ( player_state& state ) {
 
 	match::online_drop ( state.online, os::clock_now ( ) );
 	play::play_stop ( state.play );
+	content::holding_stop ( );
+	fetching_close ( state );
 	state.play.controlled = false;
 	code::module_host_stop ( state.authored_host );
 	state.authored_plan = world::schedule ( );

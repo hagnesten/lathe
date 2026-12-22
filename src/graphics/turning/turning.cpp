@@ -319,6 +319,7 @@ bool graphics::turning_pass ( mesh_drawer& drawer, const turning_request& asked,
 		gpu::texture_copy region;
 
 		drawer.content_root = asked.root;
+		drawer.patient = true;
 		fine = meshes_fill ( drawer, list );
 
 		int32_t slot = meshes_file ( drawer, asked.model );

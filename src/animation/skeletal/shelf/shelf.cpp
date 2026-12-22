@@ -7,6 +7,7 @@
 #include "animation/skeletal/wiring/wiring.h"
 #include "models/loading/loading.h"
 #include "models/outfits/joining/joining.h"
+#include "content/holding/holding.h"
 #include "content/packs/mounting/mounting.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/math/scalar/scalar.h"
@@ -330,11 +331,23 @@ bool animation::shelf_model_load ( shelf_model& made ) {
 	models::model data;
 	stock::list < stock::transform > places;
 
+	void* held = nullptr;
+
 	if ( models::outfits_is ( made.full ) && models::outfits_file ( models::outfits_bare ( made.full ), made.outfit, made.outfit_problem ) )
 		models::outfits_worn ( made.outfit, models::outfits_words ( made.full ), made.worn, made.outfit_problem );
 
-	if ( !models::model_load ( made.full, data, made.problem ) )
+	content::holding_take ( made.full, held, true );
+
+	if ( held ) {
+
+		data = stock::move ( *static_cast < models::model* > ( held ) );
+		stock::destroy ( static_cast < models::model* > ( held ) );
+
+	} else if ( !models::model_load ( made.full, data, made.problem ) ) {
+
 		return false;
+
+	}
 
 	if ( !skeletons_make ( data, made.bones, made.problem ) )
 		return false;

@@ -29,4 +29,6 @@ namespace workshop {
 
 	bool linking_check ( action_context& at, const action_values& given, action_result& out );
 
+	bool linking_held ( action_context& at, const action_values& given, action_result& out );
+
 }

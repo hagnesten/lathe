@@ -30,6 +30,7 @@
 #include "os/devices/pads/pad_hub/pad_hub.h"
 #include "input/devices/devices.h"
 #include "play/interface/interface.h"
+#include "play/keeping/keeping.h"
 #include "world/lines/lines.h"
 #include "play/forming/forming.h"
 #include "play/taking/taking.h"
@@ -1136,6 +1137,7 @@ void program::editing_assets ( workshop::shell& made, graphics::canvas& paint, o
 		animation::shelf_forget ( one.get ( ) );
 		play::forming_forget ( one.get ( ) );
 		play::taking_forget ( one.get ( ) );
+		content::holding_again ( one );
 
 		bool heard = play::hearing_reload ( made.play.playing ? made.play.hearing : made.trying.hearing, one );
 
@@ -1261,6 +1263,7 @@ void program::editing_paint ( workshop::shell& made, graphics::canvas& paint ) {
 		paint.content_root = workshop::browsing_root ( *made.at->game );
 
 	animation::shelf_root ( paint.content_root );
+	play::keeping_frame ( );
 
 	graphics::canvas_transform_push ( paint, scale );
 	gui::paint_all ( made.ui, paint );
@@ -2023,6 +2026,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		gpu::keeping_write ( on, kept_path );
 
 	gpu::device_close ( on );
+	content::holding_stop ( );
 
 	return 0;
 

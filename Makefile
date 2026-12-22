@@ -285,6 +285,7 @@ SOURCES = \
 	src/content/guests/census/census.cpp \
 	src/content/guests/sheets/sheets.cpp \
 	src/content/guests/turning/turning.cpp \
+	src/content/holding/holding.cpp \
 	src/content/ids/ids.cpp \
 	src/content/importing/importing.cpp \
 	src/content/intake/intake.cpp \
@@ -840,6 +841,7 @@ SOURCES = \
 	src/play/interface/interface.cpp \
 	src/play/joint_lines/joint_lines.cpp \
 	src/play/jointing/jointing.cpp \
+	src/play/keeping/keeping.cpp \
 	src/play/latency/latency.cpp \
 	src/play/lineup/lineup.cpp \
 	src/play/logging/logging.cpp \
@@ -1264,6 +1266,7 @@ SOURCES = \
 	src/tests/hearing_tests/hearing_tests.cpp \
 	src/tests/hiding_tests/hiding_tests.cpp \
 	src/tests/history_tests/history_tests.cpp \
+	src/tests/holding_tests/holding_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
 	src/tests/inlining_tests/inlining_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
@@ -2061,6 +2064,7 @@ HEADERS = \
 	src/content/guests/census/census.h \
 	src/content/guests/sheets/sheets.h \
 	src/content/guests/turning/turning.h \
+	src/content/holding/holding.h \
 	src/content/ids/ids.h \
 	src/content/importing/importing.h \
 	src/content/intake/intake.h \
@@ -2629,6 +2633,7 @@ HEADERS = \
 	src/play/interface/interface.h \
 	src/play/joint_lines/joint_lines.h \
 	src/play/jointing/jointing.h \
+	src/play/keeping/keeping.h \
 	src/play/latency/latency.h \
 	src/play/lineup/lineup.h \
 	src/play/logging/logging.h \
@@ -3068,6 +3073,7 @@ HEADERS = \
 	src/tests/hearing_tests/hearing_tests.h \
 	src/tests/hiding_tests/hiding_tests.h \
 	src/tests/history_tests/history_tests.h \
+	src/tests/holding_tests/holding_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
 	src/tests/inlining_tests/inlining_tests.h \
 	src/tests/interface_tests/interface_tests.h \

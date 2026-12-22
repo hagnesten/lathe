@@ -12,6 +12,7 @@
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
 #include "tools/profiler/marks/marks.h"
+#include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/matrices/matrices.h"
@@ -21,7 +22,9 @@
 #include "stock/strings/paths/paths.h"
 #include "models/loading/loading.h"
 #include "models/outfits/joining/joining.h"
+#include "content/holding/holding.h"
 #include "content/packs/mounting/mounting.h"
+#include "graphics/pictures/pictures.h"
 #include "stock/strings/writer/writer.h"
 #include "gpu/device/device.h"
 
@@ -600,6 +603,7 @@ int32_t graphics::meshes_picture_file ( mesh_drawer& drawer, stock::name path, b
 			continue;
 
 		one.how = stock::max ( one.how, how );
+		one.used = drawer.turn;
 
 		return one.failed ? -1 : i;
 
@@ -613,6 +617,7 @@ int32_t graphics::meshes_picture_file ( mesh_drawer& drawer, stock::name path, b
 	made.path = path;
 	made.shown = shown;
 	made.how = how;
+	made.used = drawer.turn;
 	drawer.picture_files.push ( stock::move ( made ) );
 
 	return drawer.picture_files.count ( ) - 1;
@@ -641,13 +646,13 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 		tools::mark_scope loading ( one.path.get ( ), tools::mark_group::LOAD );
 		slice_spec sliced;
 
-		drawer.loads++;
-		one.made = one.how;
-		meshes_picture_drop ( drawer, one.texture );
-
 		if ( slices_spec ( stock::text ( one.path.get ( ) ), sliced ) ) {
 
 			image::picture cut;
+
+			drawer.loads++;
+			one.made = one.how;
+			meshes_picture_drop ( drawer, one.texture );
 
 			if ( slices_make ( drawer.content_root, sliced, cut, one.problem ) ) {
 
@@ -663,9 +668,37 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 		}
 
+		stock::text full = meshes_path ( drawer, stock::text ( one.path.get ( ) ) );
 		models::model_image read;
+		void* data = nullptr;
+		content::held_state held = content::holding_take ( full, data, drawer.patient );
 
-		if ( content::mounting_load ( meshes_path ( drawer, stock::text ( one.path.get ( ) ) ), read.bytes ) != os::file_error::NONE ) {
+		if ( held == content::held_state::WAITING )
+			continue;
+
+		image::picture plain;
+		bool ready = false;
+
+		drawer.loads++;
+		one.made = one.how;
+		one.held = held == content::held_state::READY;
+		meshes_picture_drop ( drawer, one.texture );
+
+		if ( data ) {
+
+			picture_load* taken = static_cast < picture_load* > ( data );
+
+			ready = plain.create ( taken->width, taken->height, image::layout::RGBA8 ) && plain.bytes ( ) == taken->pixels.count ( );
+
+			if ( ready )
+				stock::bytes_copy ( plain.pixels, taken->pixels.data ( ), plain.bytes ( ) );
+
+			plain.srgb = one.shown;
+			stock::destroy ( taken );
+
+		}
+
+		if ( content::mounting_load ( full, read.bytes ) != os::file_error::NONE ) {
 
 			one.failed = true;
 			one.problem = stock::text ( stock::writer ( ).add ( "the picture " ).add ( one.path.get ( ) ).add ( " cannot be read" ).get ( ) );
@@ -674,7 +707,7 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 		}
 
-		one.texture = meshes_picture ( drawer, list, read, one.shown, one.how, one.packing );
+		one.texture = meshes_picture ( drawer, list, read, one.shown, one.how, one.packing, ready ? &plain : nullptr );
 		one.uploaded = one.texture.value != 0;
 		one.failed = !one.uploaded;
 
@@ -802,9 +835,24 @@ int32_t graphics::meshes_file ( mesh_drawer& drawer, stock::name path ) {
 		return -1;
 
 	mesh_model_slot made;
+	void* data = nullptr;
+	content::held_state held = content::holding_take ( meshes_path ( drawer, stock::text ( path.get ( ) ) ), data, drawer.patient );
+
+	if ( held == content::held_state::WAITING )
+		return -1;
+
+	if ( data ) {
+
+		models::model* taken = static_cast < models::model* > ( data );
+
+		made.data = stock::move ( *taken );
+		stock::destroy ( taken );
+
+	}
 
 	made.path = path;
 	made.used = drawer.turn;
+	made.held = held == content::held_state::READY;
 	meshes_file_fill ( drawer, made );
 
 	if ( at < drawer.files.count ( ) ) {
@@ -822,9 +870,75 @@ int32_t graphics::meshes_file ( mesh_drawer& drawer, stock::name path ) {
 
 }
 
+void graphics::meshes_follow ( mesh_drawer& drawer ) {
+
+	int64_t changes = content::holding_changes ( );
+	bool changed = changes != drawer.held_seen;
+
+	drawer.held_seen = changes;
+	drawer.turn++;
+
+	for ( int32_t i = drawer.files.count ( ) - 1; i >= 0; i-- ) {
+
+		mesh_model_slot& one = drawer.files [ i ];
+
+		if ( changed ) {
+
+			stock::text full = meshes_path ( drawer, stock::text ( one.path.get ( ) ) );
+			content::held_state held = content::holding_state ( full );
+
+			if ( held == content::held_state::READY && !one.held && !one.failed )
+				content::holding_settle ( full );
+
+			one.spare = held == content::held_state::ABSENT && ( one.held || one.spare );
+			one.held = held != content::held_state::ABSENT;
+
+		}
+
+		if ( !one.spare || drawer.turn - one.used < HOLDING_IDLE )
+			continue;
+
+		meshes_file_drop ( drawer, one );
+		drawer.files.remove ( i );
+
+	}
+
+	for ( int32_t i = drawer.picture_files.count ( ) - 1; i >= 0; i-- ) {
+
+		mesh_picture_slot& one = drawer.picture_files [ i ];
+
+		if ( changed ) {
+
+			stock::text full = meshes_path ( drawer, stock::text ( one.path.get ( ) ) );
+			content::held_state held = content::holding_state ( full );
+
+			if ( held == content::held_state::READY && one.uploaded && !one.held )
+				content::holding_settle ( full );
+
+			if ( held == content::held_state::ABSENT && one.held )
+				one.used = drawer.turn;
+
+			one.spare = held == content::held_state::ABSENT && ( one.held || one.spare );
+			one.held = held != content::held_state::ABSENT;
+
+		}
+
+		if ( one.spare && drawer.turn - one.used == HOLDING_IDLE - 1 )
+			materials_claim ( drawer );
+
+		if ( !one.spare || drawer.turn - one.used < HOLDING_IDLE )
+			continue;
+
+		meshes_picture_drop ( drawer, one.texture );
+		drawer.picture_files.remove ( i );
+
+	}
+
+}
+
 void graphics::meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made ) {
 
-	made.failed = !models::model_load ( meshes_path ( drawer, stock::text ( made.path.get ( ) ) ), made.data, made.problem );
+	made.failed = made.data.vertices.empty ( ) && !models::model_load ( meshes_path ( drawer, stock::text ( made.path.get ( ) ) ), made.data, made.problem );
 
 	if ( !made.failed ) {
 
@@ -918,6 +1032,7 @@ int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path )
 
 		fresh.path = one.path;
 		fresh.used = one.used;
+		fresh.held = one.held;
 		one = stock::move ( fresh );
 		meshes_file_fill ( drawer, one );
 		done++;
@@ -1505,9 +1620,9 @@ bool graphics::meshes_parts_show ( const stock::list < models::model_part >& par
 
 }
 
-gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing ) {
+gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing, image::picture* ready ) {
 
-	image::picture plain;
+	image::picture read;
 	packed_picture packed;
 	stock::text key;
 	const gpu::features& can = gpu::device_features ( drawer.on );
@@ -1524,10 +1639,10 @@ gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list,
 	if ( !key.empty ( ) && packs_find ( *drawer.packs, key, packed ) )
 		return meshes_picture_packed ( drawer, list, packed );
 
-	if ( !packs_open ( image.bytes, shown, plain ) )
+	if ( !ready && !packs_open ( image.bytes, shown, read ) )
 		return gpu::texture ( );
 
-	gpu::texture made = meshes_picture_plain ( drawer, list, plain );
+	gpu::texture made = meshes_picture_plain ( drawer, list, ready ? *ready : read );
 
 	if ( made.value && !key.empty ( ) && drawer.packs->count > 0 ) {
 

@@ -188,6 +188,8 @@ namespace graphics {
 		bool uploaded = false;
 		stock::text problem;
 		int64_t used = 0;
+		bool held = false;
+		bool spare = false;
 
 	};
 
@@ -202,6 +204,9 @@ namespace graphics {
 		bool failed = false;
 		bool uploaded = false;
 		stock::text problem;
+		int64_t used = 0;
+		bool held = false;
+		bool spare = false;
 
 	};
 
@@ -387,6 +392,8 @@ namespace graphics {
 		int32_t lampshade_filter_binding = 0;
 		stock::list < mesh_lamp_set > lamp_sets;
 		stock::list < mesh_model_slot > files;
+		int64_t held_seen = 0;
+		bool patient = false;
 		skin_state skinned;
 		relief_state reliefs;
 		sheet_state sheets;
@@ -442,6 +449,8 @@ namespace graphics {
 	int32_t meshes_instances_write ( mesh_drawer& drawer, const mesh_item* items, int32_t count, bool casters_only, int32_t* firsts, int32_t* counts, int64_t& offset );
 
 	int32_t meshes_file ( mesh_drawer& drawer, stock::name path );
+
+	void meshes_follow ( mesh_drawer& drawer );
 
 	void meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made );
 
@@ -515,7 +524,7 @@ namespace graphics {
 
 	bool meshes_parts_show ( const stock::list < models::model_part >& parts, int32_t image );
 
-	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing );
+	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown, models::material_packing how, stock::text& packing, image::picture* ready = nullptr );
 
 	gpu::texture meshes_picture_send ( mesh_drawer& drawer, gpu::commands list, gpu::format pixels, int32_t width, int32_t height, const stock::list < const uint8_t* >& levels );
 

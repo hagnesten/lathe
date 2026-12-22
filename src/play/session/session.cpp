@@ -11,6 +11,7 @@
 #include "play/recording/recording.h"
 #include "play/watching/watching.h"
 #include "play/interface/interface.h"
+#include "play/keeping/keeping.h"
 #include "os/time/clock/clock.h"
 #include "code/live/session/session.h"
 #include "world/assets/assets.h"
@@ -88,6 +89,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.sound_look = hearing_output_look;
 	state.host.output.bus_look = hearing_output_listen;
 	state.hearing.coded = &state.host.blocks;
+	state.host.output.asset_ask = keeping_ask;
 	hearing_start ( state.hearing, state.aloud );
 	handover_add ( state.plan, &state.in->types );
 	bodies_add ( state.plan, &state.in->types );
@@ -104,6 +106,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.probe = probing_run;
 	state.host.output.probe_many = probing_many;
 	timing_apply ( state.time, state.plan );
+	content::holding_grace ( static_cast < int64_t > ( state.time.keep * 1.0e9 ) );
 
 	if ( !world::binary_read ( *state.in, bytes, size, why ) || !world::schedule_build ( state.plan ) ) {
 
@@ -673,6 +676,7 @@ double play::play_shown_time ( const play_state& state ) {
 
 void play::play_stop ( play_state& state ) {
 
+	content::holding_leave ( &state.hearing, os::clock_now ( ) );
 	hearing_stop ( state.hearing );
 	net::errands_drop ( state.asking.errands );
 	code::module_host_stop ( state.host );

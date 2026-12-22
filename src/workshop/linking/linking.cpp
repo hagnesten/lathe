@@ -3,6 +3,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/querying/querying.h"
 #include "workshop/revising/revising.h"
+#include "content/holding/holding.h"
 #include "content/intake/intake.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -73,6 +74,16 @@ void workshop::linking_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = linking_check
+		},
+
+		{
+			.name = "content_held",
+			.title = "Files loaded ahead",
+			.description = "Lists the files game code has loaded with assets.load while it plays, one per line: the file, whether it is loading, ready, failed or no longer wanted, and what went wrong if it failed.",
+			.keywords = "assets load memory held streaming handle asset",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = linking_held
 		}
 
 	};
@@ -323,6 +334,34 @@ bool workshop::linking_check ( action_context& at, const action_values& given, a
 
 	out.value = lines.take ( );
 	out.message = content::checking_said ( run.found.count ( ) );
+
+	return true;
+
+}
+
+bool workshop::linking_held ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::list < content::held_line > held;
+	stock::text root = browsing_root ( *at.game );
+	stock::writer lines;
+
+	content::holding_lines ( held );
+
+	for ( const content::held_line& one : held ) {
+
+		const char* state = one.wanted == 0 ? "no longer wanted" : one.state == content::held_state::READY ? "ready" : one.state == content::held_state::FAILED ? "failed" : "loading";
+
+		lines.add ( querying_relative ( root, one.path ) ).letter ( '\t' ).add ( state );
+
+		if ( !one.why.empty ( ) )
+			lines.letter ( '\t' ).add ( one.why );
+
+		lines.letter ( '\n' );
+
+	}
+
+	out.value = lines.take ( );
+	out.message = stock::writer ( ).number ( held.count ( ) ).add ( held.count ( ) == 1 ? " file is loaded ahead" : " files are loaded ahead" ).take ( );
 
 	return true;
 

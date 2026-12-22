@@ -56,6 +56,9 @@ namespace play {
 		stock::text path;
 		sound::clip* clip = nullptr;
 		bool failed = false;
+		bool held = false;
+		bool spare = false;
+		bool fixed = false;
 
 	};
 
@@ -181,6 +184,7 @@ namespace play {
 		double view_time = -1.0;
 		int32_t played = 0;
 		sound::voice_id latest;
+		int64_t held_seen = 0;
 		stock::text problem;
 		stock::text mixer_file;
 		sound::desk desk;
@@ -248,7 +252,7 @@ namespace play {
 
 	void hearing_code ( hearing_state& state );
 
-	sound::voice_id hearing_voice_of ( hearing_state& state, const stock::text& path, const sound::voice_settings& how, bool& known );
+	sound::voice_id hearing_voice_of ( hearing_state& state, const stock::text& path, const sound::voice_settings& how, bool wait, bool& known );
 
 	sound::block_kind* hearing_rig_block ( void* owner, const stock::text& name );
 
@@ -266,7 +270,9 @@ namespace play {
 
 	const sound::clip* hearing_rig_clip ( void* owner, const stock::text& file );
 
-	const sound::clip* hearing_clip_of ( hearing_state& state, const stock::text& path );
+	const sound::clip* hearing_clip_of ( hearing_state& state, const stock::text& path, bool wait = false );
+
+	void hearing_shed ( hearing_state& state );
 
 	void hearing_begin ( hearing_state& state, int64_t tick, hearing_moment moment );
 

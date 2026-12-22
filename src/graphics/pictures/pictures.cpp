@@ -70,6 +70,12 @@ int32_t graphics::pictures_named ( picture_cache& cache, gpu::device on, const s
 
 	if ( at < 0 ) {
 
+		picture_load taken;
+		content::held_state held = path.empty ( ) ? content::held_state::ABSENT : pictures_take ( cache, whole, taken );
+
+		if ( held == content::held_state::WAITING )
+			return -1;
+
 		at = path.empty ( ) ? -1 : pictures_room ( cache, on, key );
 
 		if ( at < 0 )
@@ -77,7 +83,14 @@ int32_t graphics::pictures_named ( picture_cache& cache, gpu::device on, const s
 
 		picture_slot& made = cache.slots [ at ];
 
-		made.failed = !pictures_load ( whole, PICTURES_FULL_SIDE, made.width, made.height, made.pixels ) || !pictures_texture ( cache, on, made );
+		if ( !taken.fine )
+			taken.fine = pictures_load ( whole, PICTURES_FULL_SIDE, taken.width, taken.height, taken.pixels );
+
+		made.width = taken.width;
+		made.height = taken.height;
+		made.pixels = stock::move ( taken.pixels );
+		made.held = held == content::held_state::READY;
+		made.failed = !taken.fine || !pictures_texture ( cache, on, made );
 
 	}
 
@@ -200,11 +213,84 @@ int32_t graphics::pictures_known ( picture_cache& cache, const stock::text& key 
 
 }
 
+content::held_state graphics::pictures_take ( picture_cache& cache, const stock::text& whole, picture_load& out ) {
+
+	void* data = nullptr;
+	content::held_state held = content::holding_take ( whole, data, cache.patient );
+
+	if ( data ) {
+
+		picture_load* taken = static_cast < picture_load* > ( data );
+
+		out = stock::move ( *taken );
+		stock::destroy ( taken );
+
+	}
+
+	return held;
+
+}
+
+void graphics::pictures_follow ( picture_cache& cache, gpu::device on ) {
+
+	int64_t changes = content::holding_changes ( );
+
+	for ( int32_t i = 0; changes != cache.held_seen && i < cache.slots.count ( ); i++ ) {
+
+		picture_slot& slot = cache.slots [ i ];
+
+		if ( !slot.path.starts ( "full:" ) )
+			continue;
+
+		stock::text whole = slot.path.part ( 5, slot.path.size ( ) - 5 );
+		content::held_state held = content::holding_state ( whole );
+
+		if ( held == content::held_state::READY && !slot.failed )
+			content::holding_settle ( whole );
+
+		slot.spare = held == content::held_state::ABSENT && ( slot.held || slot.spare );
+		slot.held = held != content::held_state::ABSENT;
+
+	}
+
+	if ( changes != cache.held_seen )
+		cache.given_away++;
+
+	cache.held_seen = changes;
+
+	for ( int32_t i = 0; i < cache.slots.count ( ); i++ )
+		if ( cache.slots [ i ].spare && cache.slots [ i ].used <= cache.shown_before )
+			pictures_free ( cache, on, i );
+
+}
+
+void graphics::pictures_free ( picture_cache& cache, gpu::device on, int32_t at ) {
+
+	if ( cache.slots [ at ].cell >= 0 )
+		cache.cells.push ( cache.slots [ at ].cell );
+	else if ( cache.slots [ at ].texture.value )
+		gpu::texture_destroy ( on, cache.slots [ at ].texture );
+
+	cache.places.remove ( cache.slots [ at ].path );
+	cache.named.clear ( );
+	cache.given_away++;
+	cache.slots [ at ] = picture_slot ( );
+
+}
+
 int32_t graphics::pictures_room ( picture_cache& cache, gpu::device on, const stock::text& key ) {
 
 	int32_t at = -1;
 
-	if ( cache.slots.count ( ) < PICTURES_MOST ) {
+	for ( int32_t i = 0; at < 0 && i < cache.slots.count ( ); i++ )
+		if ( cache.slots [ i ].path.empty ( ) )
+			at = i;
+
+	if ( at >= 0 ) {
+
+		cache.slots [ at ] = picture_slot ( );
+
+	} else if ( cache.slots.count ( ) < PICTURES_MOST ) {
 
 		at = cache.slots.count ( );
 		cache.slots.push ( picture_slot ( ) );
@@ -218,15 +304,7 @@ int32_t graphics::pictures_room ( picture_cache& cache, gpu::device on, const st
 		if ( at < 0 )
 			return -1;
 
-		if ( cache.slots [ at ].cell >= 0 )
-			cache.cells.push ( cache.slots [ at ].cell );
-		else if ( cache.slots [ at ].texture.value )
-			gpu::texture_destroy ( on, cache.slots [ at ].texture );
-
-		cache.places.remove ( cache.slots [ at ].path );
-		cache.named.clear ( );
-		cache.given_away++;
-		cache.slots [ at ] = picture_slot ( );
+		pictures_free ( cache, on, at );
 
 	}
 
@@ -595,6 +673,7 @@ bool graphics::pictures_upload ( picture_cache& cache, gpu::device on, gpu::comm
 	cache.uploads = 0;
 	cache.uploaded = 0;
 	pictures_batch ( cache, on );
+	pictures_follow ( cache, on );
 
 	for ( picture_slot& slot : cache.slots ) {
 

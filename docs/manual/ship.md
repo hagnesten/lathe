@@ -59,7 +59,7 @@ A game can ship in pieces: the levels of a second chapter, a language's voices, 
 ![The Ship view of a game with two parts, and the packs of its last ship with their sizes](../media/ship-parts.png)
 
 - Everything in a part's folder that the engine can read ships, whether or not something uses it, except code. It goes to `parts/<name>.billet` beside the game.
-- The game runs without a part. While its pack is missing, its files are missing.
+- The game runs without a part. While its pack is missing, its files are missing: `assets.load` answers `asset_state::MISSING` ([scripting.md](scripting.md)).
 - A game that is running looks for its parts once a second. When a pack arrives, its files are there from the next frame, and pictures, models and sounds that were missing show up. A pack that is not whole yet is tried again each second.
 - With `--since`, a part whose files changed gets a patch of its own, `parts/<name>.1.billet`. One that did not change gets none.
 - A part opens only on the version of the game it was made with, or on one patched from it, and uses blocks the game's own pack already has. Two parts with the same file each store it.

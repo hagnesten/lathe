@@ -7,6 +7,7 @@
 #include "gpu/resources/resources.h"
 #include "gpu/device/device.h"
 #include "jobs/pool/pool.h"
+#include "content/holding/holding.h"
 #include "os/threading/threads/threads.h"
 #include "stock/threading/atomic/atomic.h"
 
@@ -60,6 +61,8 @@ namespace graphics {
 		bool loading = false;
 		bool again = false;
 		int32_t cell = -1;
+		bool held = false;
+		bool spare = false;
 
 	};
 
@@ -83,6 +86,8 @@ namespace graphics {
 		int64_t shown = 0;
 		int64_t shown_before = 0;
 		bool background = false;
+		bool patient = false;
+		int64_t held_seen = 0;
 
 	};
 
@@ -111,6 +116,12 @@ namespace graphics {
 	void pictures_want ( picture_cache& cache, picture_slot& slot );
 
 	void pictures_batch_take ( picture_cache& cache, gpu::device on );
+
+	content::held_state pictures_take ( picture_cache& cache, const stock::text& whole, picture_load& out );
+
+	void pictures_follow ( picture_cache& cache, gpu::device on );
+
+	void pictures_free ( picture_cache& cache, gpu::device on, int32_t at );
 
 	int32_t pictures_room ( picture_cache& cache, gpu::device on, const stock::text& key );
 

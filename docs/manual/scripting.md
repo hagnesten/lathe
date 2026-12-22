@@ -92,7 +92,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `sqrt`, `abs`, `min`, `max`, `clamp`, `sin`, `cos`, `atan2` | Math. `sqrt` is the processor's exact instruction; `sin`, `cos` and `atan2` are the engine's own functions, so a module gets the same bits as the engine on every system |
 | `text`, `buffer < type >` | Handles into the world's store |
 | `asset` | A file of the game, held by its id: `valid ( )` and `==`. It is a plain value, so it can be copied, kept, sent and saved, and it still finds its file after the file is moved or renamed. A scene writes it as the file's path, and the inspector picks it from the game's files; a field named `picture`, `model`, `sound`, `font` or `map`, or ending in `_picture` and so on, offers only that kind |
-| `assets` | A parameter of any system: `find ( path )` gives the `asset` of a file, and one that is not valid when the game does not have it; `path ( asset )` gives the path back. A part of a picture (`"hero.png#grid=16x16"`) is found when a scene uses it |
+| `assets` | A parameter of any system: `find ( path )` gives the `asset` of a file, and one that is not valid when the game does not have it; `path ( asset )` gives the path back. A part of a picture (`"hero.png#grid=16x16"`) is found when a scene uses it. `load`, `drop`, `state`, `ready` and `left` load files before they are needed ([below](#loading-files-ahead)) |
 | `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes |
 | `commands` | Deferred changes: `create < types... > ( )`, `destroy`, `add`, `remove`, `set` |
 | `events < type >`, `emit < type >` | Reading last phase's events, and sending one |
@@ -107,6 +107,37 @@ for ( auto [ at, how ] : things )
 ```
 
 Rows are walked chunk by chunk; inside a chunk each part is a plain array, so the loop is a loop over arrays and never calls the engine. The header declares `std::tuple_size` and `std::tuple_element` itself for its own row type, which is all structured bindings need.
+
+## Loading files ahead
+
+A picture, model or sound is read from disk the first time something shows or plays it. To have it there beforehand, load it by its handle:
+
+```cpp
+[[lathe::system ( tick )]]
+void load_ahead ( lathe::query < arena& > arenas, lathe::assets files ) {
+
+	for ( auto [ one ] : arenas ) {
+
+		one.boss_ready = files.load ( one.boss ) == lathe::asset_state::READY;
+		one.left = files.left ( );
+
+	}
+
+}
+```
+
+| Call | What it does |
+| --- | --- |
+| `load ( asset )` | Asks for the file and returns its state at once. Asking every tick is fine; the file is read once, on other threads |
+| `state ( asset )`, `ready ( asset )` | The state without asking for it: `ABSENT`, `LOADING`, `READY`, or `MISSING` when the file is not there or cannot be read |
+| `left ( )` | How many of the files the game asked for are still loading, for a loading screen |
+| `drop ( asset )` | Says the game no longer needs it. It stays for the `keep` time of the [project](simulation.md), so going back and forth does not load it again, and is freed once nothing draws or plays it |
+
+Loading a `.scene` or a data file loads the pictures, models and sounds it names, and those are dropped with it. The scenes a scene leads to are not loaded. Stopping the game drops everything it loaded.
+
+A picture or model that is still loading is not drawn, and a `sound_3d` starts when its file is ready, so the frame never waits for the disk. A sound played by name waits for its file, and so does the animation of a model, which has to give the same result on every run.
+
+How soon a file is ready depends on the disk. Use it for what is shown and heard, not for the rules of a game that has to run the same on every machine or in a replay. On a server without pictures or sound every known asset is `READY`.
 
 ## Registering a module
 

@@ -13,6 +13,8 @@
 #define TIMING_CATCH_UP 5
 #define TIMING_CATCH_UP_MOST 120
 #define TIMING_SPEED_LEAST 0.01
+#define TIMING_KEEP 10.0
+#define TIMING_KEEP_MOST 86400.0
 #define TIMING_SPEED_MOST 100.0
 #define TIMING_SECOND 1000000000.0
 #define TIMING_EVERY_MOST 1000
@@ -41,6 +43,7 @@ namespace play {
 		int64_t seed = TIMING_SEED;
 		int32_t posed_joints = 0;
 		input::moment_rules moments;
+		double keep = TIMING_KEEP;
 		stock::list < system_rule > rules;
 
 	};

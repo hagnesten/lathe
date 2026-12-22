@@ -42,7 +42,7 @@ bool play::tones_load ( hearing_state& state, tone_file& one ) {
 
 		bool grains = node.kind == sound::tone_kind::GRAINS;
 
-		files.push ( grains ? hearing_clip_of ( state, node.from ) : nullptr );
+		files.push ( grains ? hearing_rig_clip ( &state, node.from ) : nullptr );
 
 		if ( grains )
 			one.grains.push ( node.from );
