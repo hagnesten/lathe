@@ -2194,6 +2194,18 @@
     <Filter Include="src\physics\moving\walking">
       <UniqueIdentifier>{4305F2DA-5C85-0806-03C7-A28B59EF2331}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\vehicles">
+      <UniqueIdentifier>{91779298-41DA-9BA3-E8BE-E480D3603F38}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\vehicles\driving">
+      <UniqueIdentifier>{82232CFC-1BC1-2225-4F12-E21B5EE3C6C7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\vehicles\engines">
+      <UniqueIdentifier>{E46E8256-F7AF-5F22-3ADD-7445942BD425}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\vehicles\tires">
+      <UniqueIdentifier>{97E22000-9B7E-9F95-0311-2AD7C02A754F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play">
       <UniqueIdentifier>{578EE5C5-3542-F676-7648-BD8BA759AAA1}</UniqueIdentifier>
     </Filter>
@@ -2442,6 +2454,12 @@
     </Filter>
     <Filter Include="src\play\tying">
       <UniqueIdentifier>{A8A306D1-3A98-5BD4-235B-D31CB08CD669}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\vehicle_lines">
+      <UniqueIdentifier>{0E35480F-0B40-5FB3-C0D3-D0281DCB6456}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\vehicles">
+      <UniqueIdentifier>{36F8AB61-A966-1A88-D191-0E1562972489}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\watching">
       <UniqueIdentifier>{D6C06E55-141B-33FE-1B44-B4AB9384E3F8}</UniqueIdentifier>
@@ -3427,6 +3445,9 @@
     <Filter Include="src\tests\drives_tests">
       <UniqueIdentifier>{DFCF4666-874C-47FB-AFE7-34E1B87993E9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\driving_tests">
+      <UniqueIdentifier>{90761FD2-2487-021A-BE99-0E9D77185458}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\drop_tests">
       <UniqueIdentifier>{EFDB0870-B3D6-DA39-F886-5933D30C4F63}</UniqueIdentifier>
     </Filter>
@@ -4302,6 +4323,9 @@
     </Filter>
     <Filter Include="src\tests\variants_tests">
       <UniqueIdentifier>{DD7C3A42-B3DC-DADE-C643-ABFFDE487B7E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\vehicles_tests">
+      <UniqueIdentifier>{3EB5871F-EB31-2164-3C2D-29FD1F732E68}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\vorbis_data">
       <UniqueIdentifier>{6EC0CB01-2618-9B38-58CA-40B7F3152964}</UniqueIdentifier>
@@ -6975,6 +6999,15 @@
     <ClCompile Include="src\physics\moving\walking\walking.cpp">
       <Filter>src\physics\moving\walking</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\vehicles\driving\driving.cpp">
+      <Filter>src\physics\vehicles\driving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\vehicles\engines\engines.cpp">
+      <Filter>src\physics\vehicles\engines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\vehicles\tires\tires.cpp">
+      <Filter>src\physics\vehicles\tires</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\animating\animating.cpp">
       <Filter>src\play\animating</Filter>
     </ClCompile>
@@ -7214,6 +7247,12 @@
     </ClCompile>
     <ClCompile Include="src\play\tying\tying.cpp">
       <Filter>src\play\tying</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\vehicle_lines\vehicle_lines.cpp">
+      <Filter>src\play\vehicle_lines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\vehicles\vehicles.cpp">
+      <Filter>src\play\vehicles</Filter>
     </ClCompile>
     <ClCompile Include="src\play\watching\watching.cpp">
       <Filter>src\play\watching</Filter>
@@ -8045,6 +8084,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\drives_tests\drives_tests.cpp">
       <Filter>src\tests\drives_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\driving_tests\driving_tests.cpp">
+      <Filter>src\tests\driving_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\drop_tests\drop_tests.cpp">
       <Filter>src\tests\drop_tests</Filter>
@@ -8915,6 +8957,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\variants_tests\variants_tests.cpp">
       <Filter>src\tests\variants_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\vehicles_tests\vehicles_tests.cpp">
+      <Filter>src\tests\vehicles_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp">
       <Filter>src\tests\vorbis_data</Filter>
@@ -11597,6 +11642,15 @@
     <ClInclude Include="src\physics\moving\walking\walking.h">
       <Filter>src\physics\moving\walking</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\vehicles\driving\driving.h">
+      <Filter>src\physics\vehicles\driving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\vehicles\engines\engines.h">
+      <Filter>src\physics\vehicles\engines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\vehicles\tires\tires.h">
+      <Filter>src\physics\vehicles\tires</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\animating\animating.h">
       <Filter>src\play\animating</Filter>
     </ClInclude>
@@ -11836,6 +11890,12 @@
     </ClInclude>
     <ClInclude Include="src\play\tying\tying.h">
       <Filter>src\play\tying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\vehicle_lines\vehicle_lines.h">
+      <Filter>src\play\vehicle_lines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\vehicles\vehicles.h">
+      <Filter>src\play\vehicles</Filter>
     </ClInclude>
     <ClInclude Include="src\play\watching\watching.h">
       <Filter>src\play\watching</Filter>
@@ -12713,6 +12773,9 @@
     <ClInclude Include="src\tests\drives_tests\drives_tests.h">
       <Filter>src\tests\drives_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\driving_tests\driving_tests.h">
+      <Filter>src\tests\driving_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\drop_tests\drop_tests.h">
       <Filter>src\tests\drop_tests</Filter>
     </ClInclude>
@@ -13585,6 +13648,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\variants_tests\variants_tests.h">
       <Filter>src\tests\variants_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\vehicles_tests\vehicles_tests.h">
+      <Filter>src\tests\vehicles_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h">
       <Filter>src\tests\vorbis_data</Filter>

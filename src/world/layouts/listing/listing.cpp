@@ -72,6 +72,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::conveyor_2d, conveyor_2d ),
 	ROWS_TYPE ( lathe::one_way_3d, one_way_3d ),
 	ROWS_TYPE ( lathe::one_way_2d, one_way_2d ),
+	ROWS_TYPE ( lathe::vehicle, vehicle ),
+	ROWS_TYPE ( lathe::vehicle_wheel, vehicle_wheel ),
 	ROWS_TYPE ( lathe::force_zone_3d, force_zone_3d ),
 	ROWS_TYPE ( lathe::force_zone_2d, force_zone_2d ),
 	ROWS_TYPE ( lathe::walker_order, walker_order, .role = type_role::VALUE ),

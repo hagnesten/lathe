@@ -64,6 +64,7 @@
 #include "tests/dressing_tests/dressing_tests.h"
 #include "tests/driver_tests/driver_tests.h"
 #include "tests/drives_tests/drives_tests.h"
+#include "tests/driving_tests/driving_tests.h"
 #include "tests/drop_tests/drop_tests.h"
 #include "tests/editing_tests/editing_tests.h"
 #include "tests/effects_tests/effects_tests.h"
@@ -338,6 +339,7 @@
 #include "tests/tutoring_tests/tutoring_tests.h"
 #include "tests/typing_tests/typing_tests.h"
 #include "tests/variants_tests/variants_tests.h"
+#include "tests/vehicles_tests/vehicles_tests.h"
 #include "tests/vorbis_tests/vorbis_tests.h"
 #include "tests/vp8_tests/vp8_tests.h"
 #include "tests/waking_tests/waking_tests.h"
@@ -430,6 +432,7 @@ void tests::areas_add ( suite& into ) {
 	dressing_tests ( into );
 	driver_tests ( into );
 	drives_tests ( into );
+	driving_tests ( into );
 	drop_tests ( into );
 	editing_tests ( into );
 	effects_tests ( into );
@@ -704,6 +707,7 @@ void tests::areas_add ( suite& into ) {
 	tutoring_tests ( into );
 	typing_tests ( into );
 	variants_tests ( into );
+	vehicles_tests ( into );
 	vorbis_tests ( into );
 	vp8_tests ( into );
 	waking_tests ( into );

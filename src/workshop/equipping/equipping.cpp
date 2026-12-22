@@ -1,10 +1,12 @@
 #include "workshop/equipping/equipping.h"
 #include "play/drawing/drawing.h"
 #include "play/forming/forming.h"
+#include "play/bodies/bodies.h"
 #include "play/strands/strands.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/store/store.h"
 #include "workshop/journal/journal.h"
+#include "graphics/solids/solids.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -122,6 +124,23 @@ void workshop::equipping_register ( action_registry& registry ) {
 	made.menu = stock::text ( "Entity/Rope" );
 	made.keywords = stock::text ( "physics rope cable chain wire cord string crane winch hang swing bridge cut snap" );
 	made.run = equipping_rope;
+	actions_register ( registry, made, why );
+
+	const char* cars [ EQUIPPING_VEHICLE_KINDS ] = { "wheels", "tracks", "hover" };
+	action_argument carried = actions_argument ( "kind", argument_kind::CHOICE, "What carries it: four wheels, two tracks of five wheels, or air under its corners", false, "wheels" );
+
+	for ( const char* one : cars )
+		carried.choices.push ( stock::text ( one ) );
+
+	made.arguments.clear ( );
+	made.arguments.push ( carried );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity to drive, as @id; none to make one 4 meters long", false, "none" ) );
+	made.name = stock::text ( "vehicle_add" );
+	made.title = stock::text ( "Add vehicle" );
+	made.description = stock::text ( "Makes an entity a vehicle that faces its -z: a dynamic body with a collider that fits what it shows, and wheels under it that fit its size. With no entity it makes a plain car. It is one step." );
+	made.menu = stock::text ( "Entity/Vehicle" );
+	made.keywords = stock::text ( "physics vehicle car truck tank tracks hover wheels suspension tire engine gearbox drive steer" );
+	made.run = equipping_vehicle;
 	actions_register ( registry, made, why );
 
 }
@@ -557,6 +576,134 @@ bool workshop::equipping_rope ( action_context& at, const action_values& given, 
 	out.message = stock::text ( to ? "tied the two with a rope" : "tied a rope that hangs free" );
 
 	return true;
+
+}
+
+bool workshop::equipping_vehicle ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	physics::bounds box = { { -0.9f, -0.25f, -2.0f }, { 0.9f, 0.25f, 2.0f } };
+	int32_t kind = stock::equal ( given.get ( "kind" ), "tracks" ) ? lathe::VEHICLE_TRACKS : stock::equal ( given.get ( "kind" ), "hover" ) ? lathe::VEHICLE_HOVER : lathe::VEHICLE_WHEELS;
+
+	auto refuse = [ & ] ( const char* why ) {
+
+		out.message = stock::text ( why );
+
+		return false;
+
+	};
+
+	if ( id && !one.valid ( ) )
+		return refuse ( "there is no entity with that id in the document" );
+
+	if ( id && world::world_has ( in, one, in.types.vehicle ) )
+		return refuse ( "the entity is already a vehicle" );
+
+	if ( id && !world::world_has ( in, one, in.types.position ) )
+		return refuse ( "a vehicle is a 3D entity" );
+
+	auto set = [ & ] ( uint64_t to, const char* field, const char* value ) {
+
+		return journal_set ( *at.doc, to, field, value );
+
+	};
+
+	if ( !id ) {
+
+		id = journal_create ( *at.doc );
+
+		uint64_t look = journal_create ( *at.doc );
+		bool fine = set ( id, "name.value", "\"Vehicle\"" ) && set ( id, "position.value", "0 0.6 0" ) && set ( id, "collider_3d.size", "1.8 0.5 4" );
+
+		fine = fine && set ( look, "name.value", "\"Body\"" ) && set ( look, "scale.value", "1.8 0.5 4" ) && set ( look, "mesh_3d.shape", "0" ) && set ( look, "mesh_3d.color", "0.82 0.82 0.84 1" );
+
+		if ( !fine || !journal_move ( *at.doc, look, id, 0 ) )
+			return false;
+
+	} else {
+
+		const char* named = "";
+
+		if ( !world::world_has ( in, one, in.types.collider_3d ) && !equipping_collider ( at, id, false, false, false, named, out ) )
+			return false;
+
+		play::bodies_extent ( in, one, play::drawing_place ( in, one ).scale, false, box );
+
+	}
+
+	if ( !set ( id, "rigid_body_3d.kind", "0" ) || !set ( id, "rigid_body_3d.mass", kind == lathe::VEHICLE_TRACKS ? "8000" : "1200" ) || !set ( id, "vehicle.kind", stock::writer ( ).number ( kind ).get ( ) ) )
+		return false;
+
+	if ( kind == lathe::VEHICLE_TRACKS && ( !set ( id, "vehicle.torque", "900" ) || !set ( id, "vehicle.turn_torque", "60000" ) || !set ( id, "vehicle.turn_speed", "40" ) || !set ( id, "vehicle.final_gear", "8" ) ) )
+		return false;
+
+	for ( int32_t i = 0; i < ( kind == lathe::VEHICLE_TRACKS ? EQUIPPING_TRACK_WHEELS * 2 : 4 ); i++ )
+		if ( !equipping_vehicle_wheel ( at, id, kind, box, i ) )
+			return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( "set throttle, steer and brake on its vehicle to drive it" );
+
+	return true;
+
+}
+
+bool workshop::equipping_vehicle_wheel ( action_context& at, uint64_t car, int32_t kind, const physics::bounds& box, int32_t place ) {
+
+	const world::world& in = *at.doc->in;
+	stock::vector3 scale = play::drawing_place ( in, journal_entity ( *at.doc, car ) ).scale;
+	stock::vector3 size = box.most - box.least;
+	bool hover = kind == lathe::VEHICLE_HOVER;
+	bool tracks = kind == lathe::VEHICLE_TRACKS;
+	int32_t rows = tracks ? EQUIPPING_TRACK_WHEELS : 2;
+	float radius = size.z * ( tracks ? 0.09f : hover ? 0.03f : 0.0875f );
+	float width = size.x * ( tracks ? 0.2f : 0.12f );
+	float inset = hover ? radius : tracks ? radius : size.z * 0.17f;
+	float along = box.least.z + inset + ( size.z - 2.0f * inset ) * static_cast < float > ( place / 2 ) / static_cast < float > ( rows - 1 );
+	float across = place % 2 == 0 ? box.least.x + width * 0.5f : box.most.x - width * 0.5f;
+	uint64_t id = journal_create ( *at.doc );
+	uint64_t look = 0;
+
+	auto set = [ & ] ( uint64_t to, const char* field, stock::vector3 value, int32_t count ) {
+
+		const float parts [ 3 ] = { value.x, value.y, value.z };
+		stock::writer text;
+
+		for ( int32_t i = 0; i < count; i++ )
+			text.add ( i > 0 ? " " : "" ).fixed ( static_cast < double > ( parts [ i ] ), 4 );
+
+		return journal_set ( *at.doc, to, field, text.get ( ) );
+
+	};
+
+	auto number = [ & ] ( const char* field, float value ) {
+
+		return set ( id, field, { value, 0.0f, 0.0f }, 1 );
+
+	};
+
+	bool front = place / 2 == 0;
+	bool fine = journal_set ( *at.doc, id, "name.value", hover ? "\"Lift\"" : "\"Wheel\"" ) && set ( id, "position.value", { across / scale.x, ( hover ? box.least.y - radius : box.least.y ) / scale.y, along / scale.z }, 3 );
+
+	fine = fine && journal_move ( *at.doc, id, car, place ) && number ( "vehicle_wheel.radius", radius ) && number ( "vehicle_wheel.width", width );
+
+	if ( hover )
+		return fine && number ( "vehicle_wheel.up", radius * 2.0f ) && number ( "vehicle_wheel.down", radius * 6.0f ) && number ( "vehicle_wheel.hertz", 1.0f );
+
+	if ( tracks )
+		fine = fine && journal_set ( *at.doc, id, "vehicle_wheel.driven", "true" ) && number ( "vehicle_wheel.mass", 60.0f ) && number ( "vehicle_wheel.brake", 8000.0f ) && number ( "vehicle_wheel.side_grip", 0.6f );
+	else if ( front )
+		fine = fine && number ( "vehicle_wheel.turn", 35.0f );
+	else
+		fine = fine && journal_set ( *at.doc, id, "vehicle_wheel.driven", "true" ) && number ( "vehicle_wheel.hold", 3000.0f );
+
+	look = journal_create ( *at.doc );
+	fine = fine && journal_set ( *at.doc, look, "name.value", "\"Tire\"" ) && journal_set ( *at.doc, look, "rotation.value", "0 0 0.70710677 0.70710677" ) && set ( look, "scale.value", { radius * 2.0f / scale.y, width / scale.x, radius * 2.0f / scale.z }, 3 );
+	fine = fine && journal_set ( *at.doc, look, "mesh_3d.shape", stock::writer ( ).number ( static_cast < int32_t > ( graphics::solid::CYLINDER ) ).get ( ) ) && journal_set ( *at.doc, look, "mesh_3d.color", "0.12 0.12 0.13 1" );
+
+	return fine && journal_move ( *at.doc, look, id, 0 );
 
 }
 

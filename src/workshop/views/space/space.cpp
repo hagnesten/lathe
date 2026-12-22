@@ -4,6 +4,7 @@
 #include "play/joint_lines/joint_lines.h"
 #include "play/rope_looks/rope_looks.h"
 #include "play/zone_lines/zone_lines.h"
+#include "play/vehicle_lines/vehicle_lines.h"
 #include "play/surface_lines/surface_lines.h"
 #include "play/moving_lines/moving_lines.h"
 #include "workshop/choosing/choosing.h"
@@ -57,7 +58,7 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
 
-	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || world::world_has ( in, one, in.types.joint_3d ) || world::world_has ( in, one, in.types.rope_3d ) || world::world_has ( in, one, in.types.force_zone_3d ) || ( world::world_has ( in, one, in.types.position ) && ( world::world_has ( in, one, in.types.walker ) || world::world_has ( in, one, in.types.thrown ) ) );
+	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || world::world_has ( in, one, in.types.joint_3d ) || world::world_has ( in, one, in.types.rope_3d ) || world::world_has ( in, one, in.types.vehicle_wheel ) || world::world_has ( in, one, in.types.force_zone_3d ) || ( world::world_has ( in, one, in.types.position ) && ( world::world_has ( in, one, in.types.walker ) || world::world_has ( in, one, in.types.thrown ) ) );
 
 }
 
@@ -73,24 +74,32 @@ world::placed_transform workshop::views_space_body ( const world::world& in, wor
 
 void workshop::views_space_collider ( world::world& in, world::entity one, const double* eye, stock::list < graphics::mesh_line >& out ) {
 
-	const float colors [ 7 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.98f, 0.72f, 0.26f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f } };
+	const float solid [ 4 ] = { 0.36f, 0.86f, 0.46f, 0.95f };
+	const float flat [ 4 ] = { 0.98f, 0.72f, 0.26f, 0.95f };
+	const float acting [ 4 ] = { 0.36f, 0.74f, 0.98f, 0.95f };
 	stock::list < stock::vector3d > outline;
 
-	for ( int32_t pass = 0; pass < 7; pass++ ) {
+	auto draw = [ & ] ( bool found, const float* color ) {
 
-		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::flatten_lines ( in, one, outline ) : pass == 2 ? play::joint_lines ( in, one, false, outline ) : pass == 3 ? play::zone_lines ( in, one, false, outline ) : pass == 4 ? play::surface_lines ( in, one, false, outline ) : pass == 5 ? play::rope_looks_lines ( in, one, false, outline ) : play::moving_lines ( in, one, outline ) ) )
-			continue;
-
-		for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {
+		for ( int32_t i = 0; found && i + 1 < outline.count ( ); i += 2 ) {
 
 			const double from [ 3 ] = { outline [ i ].x, outline [ i ].y, outline [ i ].z };
 			const double to [ 3 ] = { outline [ i + 1 ].x, outline [ i + 1 ].y, outline [ i + 1 ].z };
 
-			views_space_line ( out, eye, from, to, colors [ pass ] );
+			views_space_line ( out, eye, from, to, color );
 
 		}
 
-	}
+	};
+
+	draw ( play::bodies_collider_lines ( in, one, outline ), solid );
+	draw ( play::flatten_lines ( in, one, outline ), flat );
+	draw ( play::joint_lines ( in, one, false, outline ), acting );
+	draw ( play::zone_lines ( in, one, false, outline ), acting );
+	draw ( play::surface_lines ( in, one, false, outline ), acting );
+	draw ( play::rope_looks_lines ( in, one, false, outline ), solid );
+	draw ( play::vehicle_lines ( in, one, outline ), acting );
+	draw ( play::moving_lines ( in, one, outline ), solid );
 
 }
 
@@ -805,6 +814,10 @@ void workshop::views_space_focus ( shell& made, const world::world& in ) {
 
 	world::placed_transform placed = views_space_body ( in, chosen );
 	float reach = stock::max ( stock::max ( stock::abs ( placed.scale.x ), stock::abs ( placed.scale.y ) ), stock::abs ( placed.scale.z ) );
+	physics::bounds box;
+
+	if ( world::world_has ( in, chosen, in.types.collider_3d ) && play::bodies_extent ( in, chosen, play::drawing_place ( in, chosen ).scale, false, box ) )
+		reach = stock::max ( reach, stock::length ( box.most - box.least ) );
 
 	made.scene.orbit.pivot [ 0 ] = placed.position.x;
 	made.scene.orbit.pivot [ 1 ] = placed.position.y;

@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
+#include "physics/geometry/frames/frames.h"
 #include "workshop/actions/actions.h"
 
 #define EQUIPPING_BODY_KINDS 4
@@ -9,6 +10,8 @@
 #define EQUIPPING_THIN_BOX "thin box collider"
 #define EQUIPPING_JOINT_KINDS 11
 #define EQUIPPING_ZONE_KINDS 3
+#define EQUIPPING_VEHICLE_KINDS 3
+#define EQUIPPING_TRACK_WHEELS 5
 
 namespace workshop {
 
@@ -29,6 +32,10 @@ namespace workshop {
 	bool equipping_surface ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_rope ( action_context& at, const action_values& given, action_result& out );
+
+	bool equipping_vehicle ( action_context& at, const action_values& given, action_result& out );
+
+	bool equipping_vehicle_wheel ( action_context& at, uint64_t car, int32_t kind, const physics::bounds& box, int32_t place );
 
 	bool equipping_joint ( action_context& at, const action_values& given, action_result& out );
 

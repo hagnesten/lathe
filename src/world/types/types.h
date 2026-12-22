@@ -276,6 +276,8 @@ namespace world {
 		int32_t conveyor_2d = TYPES_NONE;
 		int32_t one_way_3d = TYPES_NONE;
 		int32_t one_way_2d = TYPES_NONE;
+		int32_t vehicle = TYPES_NONE;
+		int32_t vehicle_wheel = TYPES_NONE;
 		int32_t force_zone_3d = TYPES_NONE;
 		int32_t force_zone_2d = TYPES_NONE;
 		int32_t walker_order = TYPES_NONE;

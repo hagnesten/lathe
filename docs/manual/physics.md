@@ -215,6 +215,82 @@ Both work on a collider of its own and on a part of a larger body, where each pa
 
 Entity, Conveyor (`surface_add kind=conveyor` or `kind=one_way`) makes a slab of either kind, or adds one to the entity named with `id=@...`. A selected one draws an arrow along its speed or toward the side that holds, and a ring when it turns.
 
+## Vehicles
+
+![The scene view paused at tick 145: a red car leaves a ramp with its wheels hanging, each drawn as two rings with the way its spring moves](../media/vehicles.png)
+
+A `vehicle` on an entity with a dynamic body drives it: on wheels, on tracks or on air. It faces its entity's -z. Each wheel is an entity directly below it with a `vehicle_wheel`, placed where the wheel should stand while the vehicle rests; the springs are set to hold it there whatever it weighs. **Entity > Vehicle** adds a whole one.
+
+Game code sets the first five fields:
+
+| Field | Meaning |
+| --- | --- |
+| `throttle` | the pedal, 0 to 1; below 0 brakes, and backs up once it stands |
+| `steer` | -1 fully left to 1 fully right |
+| `brake` | 0 to 1, on every wheel |
+| `hold` | 0 to 1, the hand brake |
+| `gear` | with `automatic` off, the gear to drive in: 0 is neutral, -1 reverse |
+
+```
+void game::drive ( lathe::query < lathe::vehicle& > cars, const lathe::input& given ) {
+
+	for ( auto [ car ] : cars ) {
+
+		car.throttle = given.move.y;
+		car.steer = given.move.x;
+		car.hold = given.buttons & HAND_BRAKE ? 1.0f : 0.0f;
+
+	}
+
+}
+```
+
+The rest of a `vehicle` says how it is built:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `kind` | wheels | wheels; tracks, where the wheels of a side turn as one and the sides run apart to steer; or hover, where each wheel is a cushion of air |
+| `steer_rate`, `steer_ease` | 3, 30 | how fast it steers, in full turns a second from straight, and the speed in meters a second at which it steers half as far |
+| `torque`, `idle`, `peak`, `limit` | 300, 900, 4000, 6500 | the engine's greatest torque in newton meters, and its speeds with the pedal up, at the greatest torque and at most, in turns a minute |
+| `engine_inertia`, `engine_drag` | 0.2, 0.2 | how slowly the engine changes speed, and how hard it slows the car with the pedal up, as a share of its torque |
+| `gears`, `low_gear`, `high_gear`, `reverse_gear`, `final_gear` | 5, 3.6, 0.8, 3.4, 3.7 | how many gears, turns of the engine for one of the axle in the first, the highest and reverse, and turns of the axle for one of the wheels |
+| `shift_up`, `shift_down`, `shift_time` | 5700, 2200, 0.25 | the engine speeds at which it changes gear, and the seconds that takes |
+| `split`, `split_torque` | open, 400 | how the driven wheels share the torque: open gives each the same, limited holds their speeds together with up to `split_torque`, locked always |
+| `assist` | 1 | how far it eases the engine and the brakes to keep the wheels from slipping: 1 pulls away and stops hardest, 0 lets them spin and lock; the hand brake always locks |
+| `drag`, `press` | 0.45, 0 | the air's drag and its push down, in newtons at 1 meter a second; both grow with the square of speed |
+| `lean`, `sway` | 0.6, 0.3 | how far cornering tips it, 1 for as far as its height says, and how stiffly a bar between the two wheels of an axle holds it level |
+| `balance` | 0 | above 0 it is held upright and leans into curves as a rider does it, for bicycles and motorcycles; 1 is a sure hand |
+| `turn_torque`, `turn_speed` | 20000, 70 | what turns tracks and hovers, in newton meters, and how fast at most, in degrees a second |
+| `thrust`, `glide` | 12000, 2 | what drives a hover, in newtons, and how fast it stops sliding sideways, per second |
+| `engine_speed`, `speed` | | written every tick: turns a minute, and meters a second forward |
+
+A `vehicle_wheel`:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `radius`, `width`, `mass` | 0.35, 0.22, 18 | the wheel, in meters and kilograms |
+| `up`, `down` | 0.1, 0.15 | how far it rises and drops from where it was placed |
+| `hertz`, `damping` | 1.7, 0.5 | how often a second the body swings on its spring, and how soon that dies away; 1 does not swing |
+| `turn` | 0 | how far it turns at full steering, in degrees; below 0 for a rear wheel that turns against the front. The wheel inside a curve turns further by itself |
+| `driven` | off | the engine drives it |
+| `brake`, `hold` | 1500, 0 | the torque of the brake and of the hand brake, in newton meters |
+| `grip`, `side_grip` | 1.1, 1 | the most it pushes along and holds sideways, as a share of the weight on it; set them from what is in `ground` for ice or mud |
+| `peak_slip`, `side_peak_slip`, `slide` | 0.1, 0.14, 0.8 | how far it slips when it grips most, and what is left of the grip once it slides |
+| `rolling` | 0.015 | how hard the ground slows its rolling, as a share of the weight on it: sand is about 0.3 |
+| `touching`, `ground`, `point`, `load`, `slip`, `skid` | | written every tick: whether, on what and where it touches, the weight on it in newtons, its slip with 1 where the grip is greatest, and how fast it slides over the ground, for smoke, marks and sound |
+
+The step moves, steers and rolls the wheel's entity, so put what it looks like on an entity below it.
+
+Vehicles can be built and broken up while the game runs. A new `vehicle_wheel` below a vehicle is a wheel from the next tick on, and all springs are set anew for what they then carry. One that is taken away, moved out of the vehicle or destroyed leaves the other springs as they are, so the car sinks at that corner. To move a wheel, set its position and turn `homed` off.
+
+Springs, tires and engine run in steps of their own of about 1/480 of a second inside every tick, so a car drives nearly alike at any tick rate: a six second course of pulling away, two curves and braking ends within 5 cm of the same place at 30 to 1000 ticks a second. A parked car stays where it is on a slope with `hold` on, and sleeps. Wheels push back on what they stand on, so a car rocks the ferry it drives onto.
+
+On a hover, `up`, `down`, `hertz` and `damping` say how it floats, and a cushion reaches `radius` below itself; `brake` slows it with its thrust.
+
+Entity, Vehicle (`vehicle_add kind=wheels`, `tracks` or `hover`) makes a plain one, or gives the entity named with `id=@...` a body, a collider and wheels that fit its size. A selected vehicle draws every wheel as two rings, the way its spring moves, and while the game runs a line at each wheel as long as the load on it.
+
+A car in 2D is made of a 2D body and two circles on joints of kind `wheel`, each with its own spring and motor.
+
 ## Walkers
 
 ![The scene view paused at tick 70: a blue walker climbs steps, a crouched one rides a lift, and the selected ball's path is drawn ahead of it in green, down to the ground and up again](../media/movement.png)

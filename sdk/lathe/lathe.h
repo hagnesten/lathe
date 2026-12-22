@@ -1075,6 +1075,106 @@ namespace lathe {
 
 	};
 
+	enum vehicle_kind : uint32_t {
+
+		VEHICLE_WHEELS = 0,
+		VEHICLE_TRACKS = 1,
+		VEHICLE_HOVER = 2
+
+	};
+
+	enum vehicle_split : uint32_t {
+
+		SPLIT_OPEN = 0,
+		SPLIT_LIMITED = 1,
+		SPLIT_LOCKED = 2
+
+	};
+
+	struct vehicle {
+
+		uint32_t kind = VEHICLE_WHEELS;
+		float throttle = 0.0f;
+		float steer = 0.0f;
+		float brake = 0.0f;
+		float hold = 0.0f;
+		float steer_rate = 3.0f;
+		float steer_ease = 30.0f;
+		float torque = 300.0f;
+		float idle = 900.0f;
+		float peak = 4000.0f;
+		float limit = 6500.0f;
+		float engine_inertia = 0.2f;
+		float engine_drag = 0.2f;
+		uint32_t gears = 5;
+		float low_gear = 3.6f;
+		float high_gear = 0.8f;
+		float reverse_gear = 3.4f;
+		float final_gear = 3.7f;
+		float shift_up = 5700.0f;
+		float shift_down = 2200.0f;
+		float shift_time = 0.25f;
+		uint32_t split = SPLIT_OPEN;
+		float split_torque = 400.0f;
+		float assist = 1.0f;
+		float drag = 0.45f;
+		float press = 0.0f;
+		float lean = 0.6f;
+		float sway = 0.3f;
+		float balance = 0.0f;
+		float turn_torque = 20000.0f;
+		float turn_speed = 70.0f;
+		float thrust = 12000.0f;
+		float glide = 2.0f;
+		bool automatic = true;
+		bool spare [ 3 ] = { };
+		int32_t gear = 0;
+		float engine_speed = 0.0f;
+		float shifting = 0.0f;
+		float steered = 0.0f;
+		float carried = 0.0f;
+		float speed = 0.0f;
+
+	};
+
+	struct vehicle_wheel {
+
+		float radius = 0.35f;
+		float width = 0.22f;
+		float mass = 18.0f;
+		float up = 0.1f;
+		float down = 0.15f;
+		float hertz = 1.7f;
+		float damping = 0.5f;
+		float turn = 0.0f;
+		float brake = 1500.0f;
+		float hold = 0.0f;
+		float grip = 1.1f;
+		float side_grip = 1.0f;
+		float peak_slip = 0.1f;
+		float side_peak_slip = 0.14f;
+		float slide = 0.8f;
+		float rolling = 0.015f;
+		bool driven = false;
+		bool homed = false;
+		bool touching = false;
+		bool spare = false;
+		vector3 home;
+		float carries = 0.0f;
+		float spin = 0.0f;
+		float roll = 0.0f;
+		float lift = 0.0f;
+		float bend = 0.0f;
+		float side_bend = 0.0f;
+		float turned = 0.0f;
+		float load = 0.0f;
+		float slip = 0.0f;
+		float skid = 0.0f;
+		entity ground;
+		vector3d point;
+
+	};
+
 	enum zone_kind : uint32_t {
 
 		ZONE_PUSH = 0,

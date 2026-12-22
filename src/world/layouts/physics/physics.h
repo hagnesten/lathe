@@ -27,6 +27,12 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::walker_moment > [ ] = { "left", "jumped", "landed", "bumped", "swim_began", "swim_ended" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::vehicle_kind > [ ] = { "wheels", "tracks", "hover" };
+
+	template < >
+	inline constexpr const char* rows_words < lathe::vehicle_split > [ ] = { "open", "limited", "locked" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::zone_kind > [ ] = { "push", "draw", "water" };
 
 	template < >
@@ -327,6 +333,92 @@ namespace world {
 
 		ROWS_FIELD ( lathe::one_way_2d, open, .tip = "The side that holds, turned with the entity; bodies pass from every other side" ),
 		ROWS_FIELD ( lathe::one_way_2d, spread, .least = 0.0, .most = 89.0, .tip = "How far from open a surface may lean and still hold, in degrees" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::vehicle > [ ] = {
+
+		ROWS_FIELD ( lathe::vehicle, kind, .names = rows_names < lathe::vehicle_kind > ( ), .tip = "What carries it: wheels, tracks that turn by running apart, or air under its wheels" ),
+		ROWS_FIELD ( lathe::vehicle, throttle, .least = -1.0f, .most = 1.0f, .tip = "How far the pedal is down; below 0 backs up" ),
+		ROWS_FIELD ( lathe::vehicle, steer, .least = -1.0f, .most = 1.0f, .tip = "1 steers fully right, -1 fully left" ),
+		ROWS_FIELD ( lathe::vehicle, brake, .least = 0.0f, .most = 1.0f, .tip = "How hard every wheel is braked" ),
+		ROWS_FIELD ( lathe::vehicle, hold, .least = 0.0f, .most = 1.0f, .tip = "How far the hand brake is pulled" ),
+		ROWS_FIELD ( lathe::vehicle, steer_rate, .tip = "How fast it steers, in full turns of the wheels from straight a second" ),
+		ROWS_FIELD ( lathe::vehicle, steer_ease, .tip = "The speed at which it steers half as far, in meters a second; 0 steers fully at any speed" ),
+		ROWS_FIELD ( lathe::vehicle, torque, .tip = "The engine's greatest torque, in newton meters" ),
+		ROWS_FIELD ( lathe::vehicle, idle, .tip = "Turns a minute with the pedal up" ),
+		ROWS_FIELD ( lathe::vehicle, peak, .tip = "Turns a minute at the greatest torque" ),
+		ROWS_FIELD ( lathe::vehicle, limit, .tip = "The most turns a minute" ),
+		ROWS_FIELD ( lathe::vehicle, engine_inertia, .tip = "How slowly the engine changes speed, in kilogram square meters" ),
+		ROWS_FIELD ( lathe::vehicle, engine_drag, .tip = "How hard it slows the car with the pedal up, as a share of its torque" ),
+		ROWS_FIELD ( lathe::vehicle, gears, .least = 1, .most = 12, .tip = "How many gears drive it forward" ),
+		ROWS_FIELD ( lathe::vehicle, low_gear, .tip = "Turns of the engine for one of the axle in first" ),
+		ROWS_FIELD ( lathe::vehicle, high_gear, .tip = "The same in the highest gear; the others are spread evenly by speed" ),
+		ROWS_FIELD ( lathe::vehicle, reverse_gear, .tip = "The same in reverse" ),
+		ROWS_FIELD ( lathe::vehicle, final_gear, .tip = "Turns of the axle for one of the wheels" ),
+		ROWS_FIELD ( lathe::vehicle, shift_up, .tip = "Turns a minute above which it takes the next gear" ),
+		ROWS_FIELD ( lathe::vehicle, shift_down, .tip = "Turns a minute below which it takes the one before" ),
+		ROWS_FIELD ( lathe::vehicle, shift_time, .tip = "Seconds without drive while it shifts" ),
+		ROWS_FIELD ( lathe::vehicle, split, .names = rows_names < lathe::vehicle_split > ( ), .tip = "How driven wheels share the torque: open gives each the same, limited holds their speeds together up to split torque, locked always" ),
+		ROWS_FIELD ( lathe::vehicle, split_torque, .tip = "The torque a limited split can hold, in newton meters" ),
+		ROWS_FIELD ( lathe::vehicle, assist, .least = 0.0f, .most = 1.0f, .tip = "How far it eases the engine and the brakes to keep the wheels from slipping" ),
+		ROWS_FIELD ( lathe::vehicle, drag, .tip = "The force of the air at 1 meter a second, in newtons; it grows with the square of speed" ),
+		ROWS_FIELD ( lathe::vehicle, press, .tip = "How hard the air presses it down at 1 meter a second, in newtons" ),
+		ROWS_FIELD ( lathe::vehicle, lean, .least = 0.0f, .most = 1.0f, .tip = "How far cornering tips it: 1 as its mass and height say, 0 not at all" ),
+		ROWS_FIELD ( lathe::vehicle, sway, .tip = "How stiffly the bar between two wheels of an axle holds it level, as a share of their springs" ),
+		ROWS_FIELD ( lathe::vehicle, balance, .least = 0.0f, .most = 1.0f, .tip = "Holds it upright and leans it into curves as a rider does, for two wheels" ),
+		ROWS_FIELD ( lathe::vehicle, turn_torque, .tip = "What turns tracks and hovers, in newton meters" ),
+		ROWS_FIELD ( lathe::vehicle, turn_speed, .tip = "How fast tracks and hovers turn, in degrees a second" ),
+		ROWS_FIELD ( lathe::vehicle, thrust, .tip = "What drives a hover, in newtons" ),
+		ROWS_FIELD ( lathe::vehicle, glide, .tip = "How fast a hover loses speed sideways, per second" ),
+		ROWS_FIELD ( lathe::vehicle, automatic, .tip = "Picks its own gears and brakes with the pedal before it backs up" ),
+		ROWS_FIELD ( lathe::vehicle, spare, .spare = true ),
+		ROWS_FIELD ( lathe::vehicle, gear, .tip = "0 is neutral, -1 reverse; it picks its own while automatic is on" ),
+		ROWS_FIELD ( lathe::vehicle, engine_speed, .tip = "Turns a minute; written every tick" ),
+		ROWS_FIELD ( lathe::vehicle, shifting ),
+		ROWS_FIELD ( lathe::vehicle, steered ),
+		ROWS_FIELD ( lathe::vehicle, carried ),
+		ROWS_FIELD ( lathe::vehicle, speed, .tip = "Meters a second forward; written every tick" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::vehicle_wheel > [ ] = {
+
+		ROWS_FIELD ( lathe::vehicle_wheel, radius, .tip = "In meters" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, width, .tip = "In meters" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, mass, .tip = "In kilograms; heavy wheels take longer to spin up" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, up, .tip = "How far the spring lets it rise above where it was placed, in meters" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, down, .tip = "How far it drops below where it was placed, in meters" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, hertz, .tip = "How often a second the body swings on its spring; higher is stiffer" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, damping, .tip = "0 swings on and on, 1 settles without swinging" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, turn, .tip = "How far it turns at full steering, in degrees; below 0 turns the other way" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, brake, .tip = "The brake's torque, in newton meters" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, hold, .tip = "The hand brake's torque, in newton meters" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, grip, .tip = "The most it pushes along, as a share of the weight on it" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, side_grip, .tip = "The most it holds sideways, as a share of the weight on it" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, peak_slip, .tip = "How much faster than the ground it turns when it pushes hardest, as a share of its speed" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, side_peak_slip, .tip = "How far it drifts to the side when it holds hardest, as a share of its speed" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, slide, .tip = "What is left of the grip once it slides" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, rolling, .tip = "How hard the ground slows its rolling, as a share of the weight on it; sand is 0.3" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, driven, .tip = "The engine drives it" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, homed ),
+		ROWS_FIELD ( lathe::vehicle_wheel, touching ),
+		ROWS_FIELD ( lathe::vehicle_wheel, spare, .spare = true ),
+		ROWS_FIELD ( lathe::vehicle_wheel, home ),
+		ROWS_FIELD ( lathe::vehicle_wheel, carries, .tip = "The mass its spring is set to hold; worked out when a wheel is new" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, spin, .tip = "Radians a second; written every tick" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, roll ),
+		ROWS_FIELD ( lathe::vehicle_wheel, lift ),
+		ROWS_FIELD ( lathe::vehicle_wheel, bend ),
+		ROWS_FIELD ( lathe::vehicle_wheel, side_bend ),
+		ROWS_FIELD ( lathe::vehicle_wheel, turned ),
+		ROWS_FIELD ( lathe::vehicle_wheel, load, .tip = "Newtons on the ground; written every tick" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, slip, .tip = "1 where the grip is greatest, more slides; written every tick" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, skid, .tip = "Meters a second it slides over the ground; written every tick" ),
+		ROWS_FIELD ( lathe::vehicle_wheel, ground ),
+		ROWS_FIELD ( lathe::vehicle_wheel, point )
 
 	};
 

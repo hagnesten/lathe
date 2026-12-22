@@ -672,6 +672,9 @@ SOURCES = \
 	src/physics/moving/arcs/arcs.cpp \
 	src/physics/moving/flying/flying.cpp \
 	src/physics/moving/walking/walking.cpp \
+	src/physics/vehicles/driving/driving.cpp \
+	src/physics/vehicles/engines/engines.cpp \
+	src/physics/vehicles/tires/tires.cpp \
 	src/play/animating/animating.cpp \
 	src/play/answering/answering.cpp \
 	src/play/arriving/arriving.cpp \
@@ -752,6 +755,8 @@ SOURCES = \
 	src/play/timing/timing.cpp \
 	src/play/tones/tones.cpp \
 	src/play/tying/tying.cpp \
+	src/play/vehicle_lines/vehicle_lines.cpp \
+	src/play/vehicles/vehicles.cpp \
 	src/play/watching/watching.cpp \
 	src/play/wiring/wiring.cpp \
 	src/play/zone_lines/zone_lines.cpp \
@@ -1029,6 +1034,7 @@ SOURCES = \
 	src/tests/dressing_tests/dressing_tests.cpp \
 	src/tests/driver_tests/driver_tests.cpp \
 	src/tests/drives_tests/drives_tests.cpp \
+	src/tests/driving_tests/driving_tests.cpp \
 	src/tests/drop_tests/drop_tests.cpp \
 	src/tests/editing_tests/editing_tests.cpp \
 	src/tests/effects_tests/effects_tests.cpp \
@@ -1319,6 +1325,7 @@ SOURCES = \
 	src/tests/tutoring_tests/tutoring_tests.cpp \
 	src/tests/typing_tests/typing_tests.cpp \
 	src/tests/variants_tests/variants_tests.cpp \
+	src/tests/vehicles_tests/vehicles_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
 	src/tests/vp8_tests/vp8_tests.cpp \
@@ -2227,6 +2234,9 @@ HEADERS = \
 	src/physics/moving/arcs/arcs.h \
 	src/physics/moving/flying/flying.h \
 	src/physics/moving/walking/walking.h \
+	src/physics/vehicles/driving/driving.h \
+	src/physics/vehicles/engines/engines.h \
+	src/physics/vehicles/tires/tires.h \
 	src/play/animating/animating.h \
 	src/play/answering/answering.h \
 	src/play/arriving/arriving.h \
@@ -2307,6 +2317,8 @@ HEADERS = \
 	src/play/timing/timing.h \
 	src/play/tones/tones.h \
 	src/play/tying/tying.h \
+	src/play/vehicle_lines/vehicle_lines.h \
+	src/play/vehicles/vehicles.h \
 	src/play/watching/watching.h \
 	src/play/wiring/wiring.h \
 	src/play/zone_lines/zone_lines.h \
@@ -2599,6 +2611,7 @@ HEADERS = \
 	src/tests/dressing_tests/dressing_tests.h \
 	src/tests/driver_tests/driver_tests.h \
 	src/tests/drives_tests/drives_tests.h \
+	src/tests/driving_tests/driving_tests.h \
 	src/tests/drop_tests/drop_tests.h \
 	src/tests/editing_tests/editing_tests.h \
 	src/tests/effects_tests/effects_tests.h \
@@ -2890,6 +2903,7 @@ HEADERS = \
 	src/tests/tutoring_tests/tutoring_tests.h \
 	src/tests/typing_tests/typing_tests.h \
 	src/tests/variants_tests/variants_tests.h \
+	src/tests/vehicles_tests/vehicles_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \
 	src/tests/vp8_tests/vp8_tests.h \
