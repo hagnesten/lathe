@@ -7,35 +7,33 @@
 
 void workshop::keying_register ( action_registry& registry ) {
 
-	stock::text why;
-	stock::list < action_argument > set;
-	action_definition made;
+	const action_row rows [ ] = {
+		{
+			.name = "shortcut_set",
+			.title = "Set shortcut",
+			.description = "Gives an action the keys that run it, or takes them away; keys another action has are refused. The editor keeps them for next time.",
+			.menu = "Edit/Set shortcut",
+			.keywords = "keys keyboard bind chord hotkey",
+			.journaled = false,
+			.run = keying_run,
+			.arguments = {
+				{ .name = "action", .tip = "The action's name, such as edit_undo", .required = true },
+				{ .name = "keys", .tip = "The keys, such as Ctrl+Shift+U; none takes the shortcut away" }
+			}
+		},
+		{
+			.name = "shortcut_reset",
+			.title = "Reset shortcuts",
+			.description = "Gives an action its own shortcut back, or every action when none is named. The editor keeps them for next time.",
+			.menu = "Edit/Reset shortcuts",
+			.keywords = "keys keyboard default restore",
+			.journaled = false,
+			.run = keying_reset_run,
+			.arguments = { { .name = "action", .tip = "The action's name; every action when left out" } }
+		}
+	};
 
-	set.push ( actions_argument ( "action", argument_kind::TEXT, "The action's name, such as edit_undo", true, nullptr ) );
-	set.push ( actions_argument ( "keys", argument_kind::TEXT, "The keys, such as Ctrl+Shift+U; none takes the shortcut away", false, "" ) );
-	made.journaled = false;
-	made.name = stock::text ( "shortcut_set" );
-	made.title = stock::text ( "Set shortcut" );
-	made.description = stock::text ( "Gives an action the keys that run it, or takes them away; keys another action has are refused. The editor keeps them for next time." );
-	made.menu = stock::text ( "Edit/Set shortcut" );
-	made.keywords = stock::text ( "keys keyboard bind chord hotkey" );
-	made.arguments = set;
-	made.run = keying_run;
-	actions_register ( registry, made, why );
-
-	stock::list < action_argument > reset;
-	action_definition back;
-
-	reset.push ( actions_argument ( "action", argument_kind::TEXT, "The action's name; every action when left out", false, "" ) );
-	back.journaled = false;
-	back.name = stock::text ( "shortcut_reset" );
-	back.title = stock::text ( "Reset shortcuts" );
-	back.description = stock::text ( "Gives an action its own shortcut back, or every action when none is named. The editor keeps them for next time." );
-	back.menu = stock::text ( "Edit/Reset shortcuts" );
-	back.keywords = stock::text ( "keys keyboard default restore" );
-	back.arguments = reset;
-	back.run = keying_reset_run;
-	actions_register ( registry, back, why );
+	actions_rows ( registry, rows );
 
 }
 

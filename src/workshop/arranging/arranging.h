@@ -20,8 +20,6 @@ namespace workshop {
 
 	void arranging_register ( action_registry& registry );
 
-	action_argument arranging_view_argument ( const char* name, const char* tip );
-
 	bool arranging_show ( action_context& at, const action_values& given, action_result& out );
 
 	bool arranging_close ( action_context& at, const action_values& given, action_result& out );

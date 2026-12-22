@@ -9,171 +9,191 @@
 
 void workshop::arranging_register ( action_registry& registry ) {
 
-	stock::text why;
-	stock::list < action_argument > one;
-	stock::list < action_argument > move;
-	stock::list < action_argument > named;
-	action_argument side = actions_argument ( "side", argument_kind::CHOICE, "Where it goes: middle joins the group's tabs, the others split the group that way", false, "middle" );
+	const stock::text views = actions_choices ( DOCK_VIEWS, dock_view_key );
+	const stock::text sides = actions_choices ( static_cast < int32_t > ( dock_side::BOTTOM ) + 1, [ ] ( int32_t i ) { return dock_side_key ( static_cast < dock_side > ( i ) ); } );
+	const argument_row view = { .name = "view", .kind = argument_kind::CHOICE, .tip = "The view", .required = true, .choices = views.get ( ) };
+	const argument_row workspace = { .name = "name", .tip = "The workspace's name: 2D and Code are built in", .required = true };
+	const action_row rows [ ] = {
+		{
+			.name = "view_show",
+			.title = "Show view",
+			.description = "Shows a view, picking its tab, or opens it as a tab beside the scene view when it is closed.",
+			.menu = "Window/Show view",
+			.keywords = "open tab window panel pick",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_show,
+			.arguments = { view }
+		},
+		{
+			.name = "view_close",
+			.title = "Close view",
+			.description = "Closes a view; a group left empty goes away. The last open view stays open.",
+			.menu = "Window/Close view",
+			.keywords = "hide remove tab panel",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_close,
+			.arguments = { view }
+		},
+		{
+			.name = "view_move",
+			.title = "Move view",
+			.description = "Docks a view into the group that holds another: as one of its tabs, or beside it on the left, right, top or bottom, splitting the group.",
+			.menu = "Window/Move view",
+			.keywords = "dock split tab drag arrange layout",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_move,
+			.arguments = {
+				{ .name = "view", .kind = argument_kind::CHOICE, .tip = "The view to move", .required = true, .choices = views.get ( ) },
+				{ .name = "to", .kind = argument_kind::CHOICE, .tip = "A view in the group to dock it into", .required = true, .choices = views.get ( ) },
+				{ .name = "side", .kind = argument_kind::CHOICE, .tip = "Where it goes: middle joins the group's tabs, the others split the group that way", .fallback = "middle", .choices = sides.get ( ) }
+			}
+		},
+		{
+			.name = "workspace_use",
+			.title = "Use workspace",
+			.description = "Arranges the views as a workspace: a built-in one, 2D or Code, or one saved with workspace_save.",
+			.menu = "Window/Use workspace",
+			.keywords = "layout arrange switch preset",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_use,
+			.arguments = { workspace }
+		},
+		{
+			.name = "workspace_save",
+			.title = "Save workspace",
+			.description = "Saves how the views are arranged now as a workspace of that name, for workspace_use.",
+			.menu = "Window/Save workspace",
+			.keywords = "layout keep store preset",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_save,
+			.arguments = { workspace }
+		},
+		{
+			.name = "zoom_in",
+			.title = "Zoom in",
+			.description = "Makes the whole interface larger, a step at a time up to twice its size. Ctrl and the wheel do the same.",
+			.menu = "Window/Zoom in",
+			.shortcut = "Ctrl+=",
+			.keywords = "larger bigger scale size interface magnify",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_zoom_in
+		},
+		{
+			.name = "zoom_out",
+			.title = "Zoom out",
+			.description = "Makes the whole interface smaller, a step at a time down to half its size. Ctrl and the wheel do the same.",
+			.menu = "Window/Zoom out",
+			.shortcut = "Ctrl+-",
+			.keywords = "smaller scale size interface shrink",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_zoom_out
+		},
+		{
+			.name = "zoom_reset",
+			.title = "Actual size",
+			.description = "Puts the interface back at its own size.",
+			.menu = "Window/Actual size",
+			.shortcut = "Ctrl+0",
+			.keywords = "zoom reset scale size interface normal",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_zoom_reset
+		},
+		{
+			.name = "tool_move",
+			.title = "Move tool",
+			.description = "Shows the move handles on the selected entity in the 3D scene view: an arrow moves it along its axis, a square across two axes, the middle across the view.",
+			.menu = "Edit/Move tool",
+			.shortcut = "W",
+			.keywords = "translate position handle gizmo arrows",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_tool_move
+		},
+		{
+			.name = "tool_turn",
+			.title = "Turn tool",
+			.description = "Shows the turn handles on the selected entity in the 3D scene view: dragging an axis's ring turns it about that axis.",
+			.menu = "Edit/Turn tool",
+			.shortcut = "E",
+			.keywords = "rotate rotation handle gizmo rings",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_tool_turn
+		},
+		{
+			.name = "tool_size",
+			.title = "Size tool",
+			.description = "Shows the size handles on the selected entity in the 3D scene view: a knob sizes it along its own axis, the middle sizes it evenly.",
+			.menu = "Edit/Size tool",
+			.shortcut = "R",
+			.keywords = "scale handle gizmo stretch grow",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_tool_size
+		},
+		{
+			.name = "view_frame",
+			.title = "Frame selected",
+			.description = "Moves the scene view to look at the selected entity, or at the whole scene when nothing is selected.",
+			.menu = "Edit/Frame selected",
+			.shortcut = "F",
+			.keywords = "focus look center zoom fit view",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_frame
+		},
+		{
+			.name = "window_minimize",
+			.title = "Minimize",
+			.description = "Minimizes the editor's window to the taskbar.",
+			.menu = "Window/Minimize",
+			.keywords = "hide taskbar window",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_minimize
+		},
+		{
+			.name = "window_maximize",
+			.title = "Maximize",
+			.description = "Fills the screen with the editor's window, or gives it back its size when it already fills it.",
+			.menu = "Window/Maximize",
+			.keywords = "restore full screen window size",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_maximize
+		},
+		{
+			.name = "window_close",
+			.title = "Exit",
+			.description = "Closes the editor, saving the scene and the arrangement of the views as closing the window does.",
+			.menu = "Window/Exit",
+			.keywords = "quit close leave window",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_quit
+		},
+		{
+			.name = "theme_use",
+			.title = "Theme",
+			.description = "Colors the editor dark or light, or as Windows is set, which is the default.",
+			.menu = "Window/Theme",
+			.keywords = "dark light mode colors appearance system",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = arranging_theme,
+			.arguments = { { .name = "theme", .kind = argument_kind::CHOICE, .tip = "system follows Windows' light or dark setting", .required = true, .choices = "system dark light" } }
+		}
+	};
 
-	for ( int32_t at = 0; at < 5; at++ )
-		side.choices.push ( stock::text ( dock_side_key ( static_cast < dock_side > ( at ) ) ) );
-
-	one.push ( arranging_view_argument ( "view", "The view" ) );
-	move.push ( arranging_view_argument ( "view", "The view to move" ) );
-	move.push ( arranging_view_argument ( "to", "A view in the group to dock it into" ) );
-	move.push ( side );
-	named.push ( actions_argument ( "name", argument_kind::TEXT, "The workspace's name: 2D and Code are built in", true, nullptr ) );
-
-	action_definition made;
-
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_WINDOW;
-	made.name = stock::text ( "view_show" );
-	made.title = stock::text ( "Show view" );
-	made.description = stock::text ( "Shows a view, picking its tab, or opens it as a tab beside the scene view when it is closed." );
-	made.menu = stock::text ( "Window/Show view" );
-	made.keywords = stock::text ( "open tab window panel pick" );
-	made.arguments = one;
-	made.run = arranging_show;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "view_close" );
-	made.title = stock::text ( "Close view" );
-	made.description = stock::text ( "Closes a view; a group left empty goes away. The last open view stays open." );
-	made.menu = stock::text ( "Window/Close view" );
-	made.keywords = stock::text ( "hide remove tab panel" );
-	made.run = arranging_close;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "view_move" );
-	made.title = stock::text ( "Move view" );
-	made.description = stock::text ( "Docks a view into the group that holds another: as one of its tabs, or beside it on the left, right, top or bottom, splitting the group." );
-	made.menu = stock::text ( "Window/Move view" );
-	made.keywords = stock::text ( "dock split tab drag arrange layout" );
-	made.arguments = move;
-	made.run = arranging_move;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "workspace_use" );
-	made.title = stock::text ( "Use workspace" );
-	made.description = stock::text ( "Arranges the views as a workspace: a built-in one, 2D or Code, or one saved with workspace_save." );
-	made.menu = stock::text ( "Window/Use workspace" );
-	made.keywords = stock::text ( "layout arrange switch preset" );
-	made.arguments = named;
-	made.run = arranging_use;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "workspace_save" );
-	made.title = stock::text ( "Save workspace" );
-	made.description = stock::text ( "Saves how the views are arranged now as a workspace of that name, for workspace_use." );
-	made.menu = stock::text ( "Window/Save workspace" );
-	made.keywords = stock::text ( "layout keep store preset" );
-	made.run = arranging_save;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "zoom_in" );
-	made.title = stock::text ( "Zoom in" );
-	made.description = stock::text ( "Makes the whole interface larger, a step at a time up to twice its size. Ctrl and the wheel do the same." );
-	made.menu = stock::text ( "Window/Zoom in" );
-	made.keywords = stock::text ( "larger bigger scale size interface magnify" );
-	made.shortcut = stock::text ( "Ctrl+=" );
-	made.run = arranging_zoom_in;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "zoom_out" );
-	made.title = stock::text ( "Zoom out" );
-	made.description = stock::text ( "Makes the whole interface smaller, a step at a time down to half its size. Ctrl and the wheel do the same." );
-	made.menu = stock::text ( "Window/Zoom out" );
-	made.keywords = stock::text ( "smaller scale size interface shrink" );
-	made.shortcut = stock::text ( "Ctrl+-" );
-	made.run = arranging_zoom_out;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "zoom_reset" );
-	made.title = stock::text ( "Actual size" );
-	made.description = stock::text ( "Puts the interface back at its own size." );
-	made.menu = stock::text ( "Window/Actual size" );
-	made.keywords = stock::text ( "zoom reset scale size interface normal" );
-	made.shortcut = stock::text ( "Ctrl+0" );
-	made.run = arranging_zoom_reset;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "tool_move" );
-	made.title = stock::text ( "Move tool" );
-	made.description = stock::text ( "Shows the move handles on the selected entity in the 3D scene view: an arrow moves it along its axis, a square across two axes, the middle across the view." );
-	made.menu = stock::text ( "Edit/Move tool" );
-	made.keywords = stock::text ( "translate position handle gizmo arrows" );
-	made.shortcut = stock::text ( "W" );
-	made.run = arranging_tool_move;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "tool_turn" );
-	made.title = stock::text ( "Turn tool" );
-	made.description = stock::text ( "Shows the turn handles on the selected entity in the 3D scene view: dragging an axis's ring turns it about that axis." );
-	made.menu = stock::text ( "Edit/Turn tool" );
-	made.keywords = stock::text ( "rotate rotation handle gizmo rings" );
-	made.shortcut = stock::text ( "E" );
-	made.run = arranging_tool_turn;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "tool_size" );
-	made.title = stock::text ( "Size tool" );
-	made.description = stock::text ( "Shows the size handles on the selected entity in the 3D scene view: a knob sizes it along its own axis, the middle sizes it evenly." );
-	made.menu = stock::text ( "Edit/Size tool" );
-	made.keywords = stock::text ( "scale handle gizmo stretch grow" );
-	made.shortcut = stock::text ( "R" );
-	made.run = arranging_tool_size;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "view_frame" );
-	made.title = stock::text ( "Frame selected" );
-	made.description = stock::text ( "Moves the scene view to look at the selected entity, or at the whole scene when nothing is selected." );
-	made.menu = stock::text ( "Edit/Frame selected" );
-	made.keywords = stock::text ( "focus look center zoom fit view" );
-	made.shortcut = stock::text ( "F" );
-	made.run = arranging_frame;
-	actions_register ( registry, made, why );
-
-	made.shortcut = stock::text ( );
-	made.name = stock::text ( "window_minimize" );
-	made.title = stock::text ( "Minimize" );
-	made.description = stock::text ( "Minimizes the editor's window to the taskbar." );
-	made.menu = stock::text ( "Window/Minimize" );
-	made.keywords = stock::text ( "hide taskbar window" );
-	made.run = arranging_minimize;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "window_maximize" );
-	made.title = stock::text ( "Maximize" );
-	made.description = stock::text ( "Fills the screen with the editor's window, or gives it back its size when it already fills it." );
-	made.menu = stock::text ( "Window/Maximize" );
-	made.keywords = stock::text ( "restore full screen window size" );
-	made.run = arranging_maximize;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "window_close" );
-	made.title = stock::text ( "Exit" );
-	made.description = stock::text ( "Closes the editor, saving the scene and the arrangement of the views as closing the window does." );
-	made.menu = stock::text ( "Window/Exit" );
-	made.keywords = stock::text ( "quit close leave window" );
-	made.run = arranging_quit;
-	actions_register ( registry, made, why );
-
-	action_argument chosen = actions_argument ( "theme", argument_kind::CHOICE, "system follows Windows' light or dark setting", true, nullptr );
-
-	chosen.choices.push ( stock::text ( "system" ) );
-	chosen.choices.push ( stock::text ( "dark" ) );
-	chosen.choices.push ( stock::text ( "light" ) );
-	made.arguments.clear ( );
-	made.arguments.push ( chosen );
-	made.name = stock::text ( "theme_use" );
-	made.title = stock::text ( "Theme" );
-	made.description = stock::text ( "Colors the editor dark or light, or as Windows is set, which is the default." );
-	made.menu = stock::text ( "Window/Theme" );
-	made.keywords = stock::text ( "dark light mode colors appearance system" );
-	made.run = arranging_theme;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 	made.arguments.clear ( );
 	made.arguments.push ( actions_argument ( "type", argument_kind::TEXT, "The component's type name", true, nullptr ) );
@@ -387,17 +407,6 @@ bool workshop::arranging_zoom_step ( action_context& at, int32_t way, action_res
 	out.message = stock::text ( stock::writer ( ).add ( "zoom " ).number ( stock::round_to_int64 ( static_cast < double > ( levels [ picked ] ) * 100.0 ) ).letter ( '%' ).get ( ) );
 
 	return true;
-
-}
-
-workshop::action_argument workshop::arranging_view_argument ( const char* name, const char* tip ) {
-
-	action_argument made = actions_argument ( name, argument_kind::CHOICE, tip, true, nullptr );
-
-	for ( int32_t view = 0; view < DOCK_VIEWS; view++ )
-		made.choices.push ( stock::text ( dock_view_key ( view ) ) );
-
-	return made;
 
 }
 

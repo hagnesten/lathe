@@ -86,6 +86,7 @@ void workshop::opening_register ( action_registry& registry ) {
 	actions_rows ( registry, rows );
 
 }
+
 bool workshop::opening_scene ( action_context& at, const action_values& given, action_result& out ) {
 
 	const char* path = given.get ( "path" );

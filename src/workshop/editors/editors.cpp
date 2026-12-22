@@ -8,59 +8,54 @@
 
 void workshop::editors_register ( action_registry& registry ) {
 
-	stock::list < action_argument > place;
-	action_definition made;
-	stock::text why;
+	const argument_row line = { .name = "line", .kind = argument_kind::WHOLE, .tip = "The line to go to in the file", .fallback = "0", .least = 0.0 };
+	const action_row rows [ ] = {
+		{
+			.name = "code_open",
+			.title = "Open in Visual Studio",
+			.description = "Opens the game's code in Visual Studio: its solution, which builds with Lathe and starts the editor under the debugger, or one file at a line.",
+			.menu = "Game/Open in Visual Studio",
+			.keywords = "visual studio ide code script edit solution sln debug",
+			.journaled = false,
+			.run = editors_open,
+			.arguments = { { .name = "file", .tip = "A file of the game's code to open; the game's whole solution when left out" }, line }
+		},
+		{
+			.name = "code_edit",
+			.title = "Edit code",
+			.description = "Opens a file of the game's code in the Code view's editor, at a line when one is given.",
+			.menu = "Game/Edit code",
+			.keywords = "code script edit source file open ide",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = editors_edit,
+			.arguments = { { .name = "file", .tip = "A file of the game's code to open in Lathe's code editor", .required = true }, line }
+		},
+		{
+			.name = "code_references",
+			.title = "Find All References",
+			.description = "Finds every place the game's code uses a name, outside comments and text, including changes not saved yet, and lists them in the References view. Shift+F12 in the code editor finds the name under the caret.",
+			.menu = "Game/Find All References",
+			.keywords = "references usages find uses symbol name where used callers",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = editors_references,
+			.arguments = { { .name = "name", .tip = "The name to find, as the code writes it", .required = true } }
+		},
+		{
+			.name = "code_save",
+			.title = "Save code",
+			.description = "Saves the file shown in the Code view's editor; the game's code builds again and swaps in while it runs.",
+			.menu = "Game/Save code",
+			.shortcut = "Ctrl+S",
+			.keywords = "code save write file",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = editors_save
+		}
+	};
 
-	place.push ( actions_argument ( "file", argument_kind::TEXT, "A file of the game's code to open; the game's whole solution when left out", false, "" ) );
-	place.push ( actions_argument ( "line", argument_kind::WHOLE, "The line to go to in the file", false, "0" ) );
-	place [ 1 ].least = 0.0;
-	made.journaled = false;
-	made.name = stock::text ( "code_open" );
-	made.title = stock::text ( "Open in Visual Studio" );
-	made.description = stock::text ( "Opens the game's code in Visual Studio: its solution, which builds with Lathe and starts the editor under the debugger, or one file at a line." );
-	made.menu = stock::text ( "Game/Open in Visual Studio" );
-	made.keywords = stock::text ( "visual studio ide code script edit solution sln debug" );
-	made.arguments = place;
-	made.run = editors_open;
-	actions_register ( registry, made, why );
-
-	stock::list < action_argument > edit = place;
-
-	edit [ 0 ] = actions_argument ( "file", argument_kind::TEXT, "A file of the game's code to open in Lathe's code editor", true, nullptr );
-	made.needs = ACTION_NEEDS_WINDOW;
-	made.name = stock::text ( "code_edit" );
-	made.title = stock::text ( "Edit code" );
-	made.description = stock::text ( "Opens a file of the game's code in the Code view's editor, at a line when one is given." );
-	made.menu = stock::text ( "Game/Edit code" );
-	made.keywords = stock::text ( "code script edit source file open ide" );
-	made.arguments = edit;
-	made.run = editors_edit;
-	actions_register ( registry, made, why );
-
-	stock::list < action_argument > find;
-
-	find.push ( actions_argument ( "name", argument_kind::TEXT, "The name to find, as the code writes it", true, nullptr ) );
-	made.needs = ACTION_NEEDS_PROJECT;
-	made.name = stock::text ( "code_references" );
-	made.title = stock::text ( "Find All References" );
-	made.description = stock::text ( "Finds every place the game's code uses a name, outside comments and text, including changes not saved yet, and lists them in the References view. Shift+F12 in the code editor finds the name under the caret." );
-	made.menu = stock::text ( "Game/Find All References" );
-	made.keywords = stock::text ( "references usages find uses symbol name where used callers" );
-	made.arguments = find;
-	made.run = editors_references;
-	actions_register ( registry, made, why );
-
-	made.needs = ACTION_NEEDS_WINDOW;
-	made.arguments.clear ( );
-	made.name = stock::text ( "code_save" );
-	made.title = stock::text ( "Save code" );
-	made.description = stock::text ( "Saves the file shown in the Code view's editor; the game's code builds again and swaps in while it runs." );
-	made.menu = stock::text ( "Game/Save code" );
-	made.keywords = stock::text ( "code save write file" );
-	made.shortcut = stock::text ( "Ctrl+S" );
-	made.run = editors_save;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

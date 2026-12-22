@@ -9,41 +9,34 @@
 
 void workshop::finding_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
+	const action_row rows [ ] = {
+		{
+			.name = "finder_open",
+			.title = "Find",
+			.description = "Opens the finder over the editor: typing finds actions to run, entities to select and the game's files.",
+			.menu = "Edit/Find",
+			.shortcut = "Ctrl+K",
+			.keywords = "search look go quick open palette",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = finding_open
+		},
+		{
+			.name = "field_pick",
+			.title = "Pick for field",
+			.description = "Opens the finder to pick what a field points at: an entity for a link, or a file of the right kind for a picture, model, sound, font or map.",
+			.keywords = "reference link object picker choose target",
+			.needs = ACTION_NEEDS_WINDOW | ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = finding_pick,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "the entity whose field it fills", .required = true },
+				{ .name = "field", .tip = "the field, as type.field", .required = true }
+			}
+		}
+	};
 
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_WINDOW;
-	made.name = stock::text ( "finder_open" );
-	made.title = stock::text ( "Find" );
-	made.description = stock::text ( "Opens the finder over the editor: typing finds actions to run, entities to select and the game's files." );
-	made.menu = stock::text ( "Edit/Find" );
-	made.shortcut = stock::text ( "Ctrl+K" );
-	made.keywords = stock::text ( "search look go quick open palette" );
-	made.run = finding_open;
-	actions_register ( registry, made, why );
-
-	action_definition pick;
-	action_argument id;
-	action_argument field;
-
-	pick.journaled = false;
-	pick.needs = ACTION_NEEDS_WINDOW | ACTION_NEEDS_DOCUMENT;
-	pick.name = stock::text ( "field_pick" );
-	pick.title = stock::text ( "Pick for field" );
-	pick.description = stock::text ( "Opens the finder to pick what a field points at: an entity for a link, or a file of the right kind for a picture, model, sound, font or map." );
-	pick.keywords = stock::text ( "reference link object picker choose target" );
-	id.name = stock::text ( "id" );
-	id.kind = argument_kind::ENTITY;
-	id.tip = stock::text ( "the entity whose field it fills" );
-	id.required = true;
-	field.name = stock::text ( "field" );
-	field.tip = stock::text ( "the field, as type.field" );
-	field.required = true;
-	pick.arguments.push ( id );
-	pick.arguments.push ( field );
-	pick.run = finding_pick;
-	actions_register ( registry, pick, why );
+	actions_rows ( registry, rows );
 
 }
 

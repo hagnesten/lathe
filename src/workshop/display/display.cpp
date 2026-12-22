@@ -5,23 +5,19 @@
 
 void workshop::display_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-	action_argument range = actions_argument ( "range", argument_kind::CHOICE, "off draws plain 8-bit sRGB, hdr10 10-bit PQ in BT.2020, scrgb 16-bit floating point", true, nullptr );
+	const stock::text ranges = actions_choices ( DISPLAY_RANGES, [ ] ( int32_t i ) { return gpu::color_range_name ( static_cast < gpu::color_range > ( i ) ); } );
 
-	for ( int32_t i = 0; i < DISPLAY_RANGES; i++ )
-		range.choices.push ( stock::text ( gpu::color_range_name ( static_cast < gpu::color_range > ( i ) ) ) );
-
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_WINDOW;
-	made.arguments.push ( range );
-	made.name = stock::text ( "display_hdr" );
-	made.title = stock::text ( "HDR" );
-	made.description = stock::text ( "Draws the editor's window in HDR on a display that has HDR turned on in Windows: hdr10 as 10-bit PQ in BT.2020, scrgb as 16-bit floating point linear light. The interface keeps the brightness Windows gives SDR content, and a display without HDR keeps plain 8-bit sRGB." );
-	made.menu = stock::text ( "Window/HDR" );
-	made.keywords = stock::text ( "hdr high dynamic range hdr10 pq scrgb display monitor nits brightness" );
-	made.run = display_hdr;
-	actions_register ( registry, made, why );
+	actions_row ( registry, {
+		.name = "display_hdr",
+		.title = "HDR",
+		.description = "Draws the editor's window in HDR on a display that has HDR turned on in Windows: hdr10 as 10-bit PQ in BT.2020, scrgb as 16-bit floating point linear light. The interface keeps the brightness Windows gives SDR content, and a display without HDR keeps plain 8-bit sRGB.",
+		.menu = "Window/HDR",
+		.keywords = "hdr high dynamic range hdr10 pq scrgb display monitor nits brightness",
+		.needs = ACTION_NEEDS_WINDOW,
+		.journaled = false,
+		.run = display_hdr,
+		.arguments = { { .name = "range", .kind = argument_kind::CHOICE, .tip = "off draws plain 8-bit sRGB, hdr10 10-bit PQ in BT.2020, scrgb 16-bit floating point", .required = true, .choices = ranges.get ( ) } }
+	} );
 
 }
 
