@@ -447,6 +447,9 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 	kept.state = truth;
 	of.events.muted = true;
 
+	if ( of.rerunning )
+		*of.rerunning = true;
+
 	for ( int64_t t = tick + 1; t <= of.tick; t++ ) {
 
 		const input_command* command = inputs_at ( of.commands, t );
@@ -464,6 +467,9 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 	}
 
 	of.events.muted = false;
+
+	if ( of.rerunning )
+		*of.rerunning = false;
 
 	entity_state result;
 

@@ -79,6 +79,8 @@ namespace workshop {
 
 	int64_t networking_unread ( const network_play& of, int64_t until );
 
+	bool networking_ahead ( network_play& of, network_guest& guest, const input::device_frame& held );
+
 	double networking_part ( const network_play& of, const network_guest& guest );
 
 	bool networking_again ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, stock::text& why );

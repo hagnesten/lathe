@@ -231,6 +231,17 @@ int32_t code::module_system_add ( lathe::registry* into, const lathe::system_inf
 	for ( int32_t i = 0; i < info->after_count; i++ )
 		record.after.push ( stock::text ( info->after [ i ] ) );
 
+	record.ahead = info->ahead;
+
+	for ( int32_t type : record.writes ) {
+
+		const world::type_record* written = world::types_at ( host->in->types, type );
+
+		if ( record.ahead && written && written->holds_handles )
+			host->problem = stock::text ( stock::writer ( ).add ( record.name ).add ( " runs ahead, so it cannot write " ).add ( written->name ).add ( ", which holds a buffer" ).get ( ) );
+
+	}
+
 	made->index = world::schedule_add ( *host->plan, record );
 	host->systems.push ( made );
 

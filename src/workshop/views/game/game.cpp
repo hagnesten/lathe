@@ -9,6 +9,8 @@
 #include "workshop/pacing/pacing.h"
 #include "workshop/playing/playing.h"
 #include "play/interface/interface.h"
+#include "play/answering/answering.h"
+#include "input/stamps/stamps.h"
 #include "world/world/world.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -222,6 +224,14 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 		play::interface_steer ( stage, play.controls, play.steering, made.held, seen.time );
 
 	double time = play::play_shown_time ( play );
+	input::device_frame held;
+
+	if ( steered && made.captured )
+		held = made.held;
+	else
+		input::stamps_window ( held.changes, made.held.changes.window_start, made.held.changes.window_length );
+
+	bool ahead = playing && ( tile.guest ? networking_ahead ( made.network, *tile.guest, held ) : play::answering_begin ( play, held ) );
 
 	if ( tile.guest ) {
 
@@ -239,6 +249,9 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 
 	if ( tile.guest )
 		net::client_side_view_end ( tile.guest->session );
+
+	if ( ahead )
+		play::answering_end ( play );
 
 	return true;
 

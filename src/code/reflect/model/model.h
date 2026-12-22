@@ -121,6 +121,7 @@ namespace code {
 		stock::list < stock::text > before;
 		stock::list < stock::text > after;
 		bool parallel = false;
+		bool ahead = false;
 		stock::list < model_parameter > parameters;
 		int32_t queries = 0;
 

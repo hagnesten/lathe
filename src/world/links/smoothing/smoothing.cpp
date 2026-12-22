@@ -1,4 +1,5 @@
 #include "world/links/smoothing/smoothing.h"
+#include "world/links/hierarchy/hierarchy.h"
 #include "world/queries/queries.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/vectors/vectors.h"
@@ -53,6 +54,36 @@ void world::smoothing_capture ( smoothing& into, world& in ) {
 
 }
 
+void world::smoothing_exact ( smoothing& into, const stock::list < entity >& moved ) {
+
+	for ( entity one : moved ) {
+
+		int32_t at = static_cast < int32_t > ( one.index );
+
+		if ( at >= into.exact.count ( ) )
+			into.exact.resize ( at + 1 );
+
+		into.exact [ at ] = one.generation;
+
+	}
+
+}
+
+bool world::smoothing_is_exact ( const world& in, const smoothing& of, entity one ) {
+
+	for ( ; one.valid ( ); one = hierarchy_parent ( in, one ) ) {
+
+		int32_t at = static_cast < int32_t > ( one.index );
+
+		if ( at < of.exact.count ( ) && of.exact [ at ] == one.generation )
+			return true;
+
+	}
+
+	return false;
+
+}
+
 world::placed_transform world::smoothing_mix ( const placed_transform& from, const placed_transform& to, float blend ) {
 
 	placed_transform made = to;
@@ -76,7 +107,7 @@ world::placed_transform world::smoothing_place ( const world& in, entity one ) {
 
 	const smoothing_entry& kept = smooth->before [ static_cast < int32_t > ( one.index ) ];
 
-	if ( kept.generation != one.generation )
+	if ( kept.generation != one.generation || smoothing_is_exact ( in, *smooth, one ) )
 		return now;
 
 	return smoothing_mix ( kept.placed, now, smooth->blend );

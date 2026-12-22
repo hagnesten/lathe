@@ -146,6 +146,7 @@ void tests::generator_model_reports_mistakes ( check& report ) {
 	report.expect ( generator_refuses ( plain, "[[lathe::system]] void f ( lathe::commands make ) { }", "needs its phase" ), "a system without a phase" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tik )]] void f ( ) { }", "did you mean tick?" ), "a misspelled phase" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick, draw )]] void f ( ) { }", "names two phases" ), "two phases" );
+	report.expect ( generator_refuses ( plain, "[[lathe::system ( draw, ahead )]] void f ( ) { }", "only a system of a tick phase can also run ahead" ), "a draw system running ahead" );
 	report.expect ( generator_refuses ( plain, "[[lathe::sytem ( tick )]] void f ( ) { }", "did you mean lathe::system?" ), "a misspelled system attribute" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::query < const game::glow& > q ) { }", "cannot see frame state" ), "a tick system reading frame state" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( draw )]] void f ( lathe::query < lathe::position& > q ) { }", "draws and cannot write" ), "a draw system writing" );

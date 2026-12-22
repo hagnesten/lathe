@@ -1748,7 +1748,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			if ( waiting >= interval )
 				waiting = 0;
 
-			input::stamps_window ( made.held.changes, 0, 0 );
+			input::stamps_window ( made.held.changes, now - waiting, frames > 0 ? 0 : waiting );
 			play::play_blend ( made.play, frames > 0 ? interval : waiting, interval );
 			made.network.waited = frames > 0 ? 0 : waiting;
 
@@ -1756,6 +1756,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			waiting = 0;
 			made.held.changes.count = 0;
+			input::stamps_window ( made.held.changes, 0, 0 );
 			play::play_blend ( made.play, 0, 0 );
 
 		}

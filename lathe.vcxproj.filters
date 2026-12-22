@@ -1474,6 +1474,9 @@
     <Filter Include="src\play\animating">
       <UniqueIdentifier>{F3988872-6C26-CDA2-4F7F-FD27D4C490FA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\answering">
+      <UniqueIdentifier>{0D115EBE-FF73-3996-244B-1E1F9553E237}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\bodies">
       <UniqueIdentifier>{4669E987-1394-7D5D-0E2B-3A779BEA507A}</UniqueIdentifier>
     </Filter>
@@ -2037,6 +2040,9 @@
     </Filter>
     <Filter Include="src\tests\animator_tests">
       <UniqueIdentifier>{712CFC36-F3E2-C939-E37E-498DC340A043}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\answering_tests">
+      <UniqueIdentifier>{BD3DDCF0-9905-0569-1617-4BFA8EF2D170}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\apng_tests">
       <UniqueIdentifier>{53794204-3C5B-A5E7-9586-FA0FE79D1391}</UniqueIdentifier>
@@ -3060,6 +3066,9 @@
     </Filter>
     <Filter Include="src\world">
       <UniqueIdentifier>{89DA478C-DBE9-E9BF-1D6C-9B804DEEC543}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\ahead">
+      <UniqueIdentifier>{0B140C1A-91ED-16FE-C35C-96100FB2E94A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\binary">
       <UniqueIdentifier>{2F358FDC-19E6-E931-B26C-0BF974E898D7}</UniqueIdentifier>
@@ -4353,6 +4362,9 @@
     <ClCompile Include="src\play\animating\animating.cpp">
       <Filter>src\play\animating</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\answering\answering.cpp">
+      <Filter>src\play\answering</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\bodies\bodies.cpp">
       <Filter>src\play\bodies</Filter>
     </ClCompile>
@@ -4802,6 +4814,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\animator_tests\animator_tests.cpp">
       <Filter>src\tests\animator_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\answering_tests\answering_tests.cpp">
+      <Filter>src\tests\answering_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\apng_tests\apng_tests.cpp">
       <Filter>src\tests\apng_tests</Filter>
@@ -5801,6 +5816,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\writing\writing.cpp">
       <Filter>src\workshop\writing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\ahead\ahead.cpp">
+      <Filter>src\world\ahead</Filter>
     </ClCompile>
     <ClCompile Include="src\world\binary\binary.cpp">
       <Filter>src\world\binary</Filter>
@@ -7124,6 +7142,9 @@
     <ClInclude Include="src\play\animating\animating.h">
       <Filter>src\play\animating</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\answering\answering.h">
+      <Filter>src\play\answering</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\bodies\bodies.h">
       <Filter>src\play\bodies</Filter>
     </ClInclude>
@@ -7612,6 +7633,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\animator_tests\animator_tests.h">
       <Filter>src\tests\animator_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\answering_tests\answering_tests.h">
+      <Filter>src\tests\answering_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\apng_tests\apng_tests.h">
       <Filter>src\tests\apng_tests</Filter>
@@ -8617,6 +8641,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\writing\writing.h">
       <Filter>src\workshop\writing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\ahead\ahead.h">
+      <Filter>src\world\ahead</Filter>
     </ClInclude>
     <ClInclude Include="src\world\binary\binary.h">
       <Filter>src\world\binary</Filter>

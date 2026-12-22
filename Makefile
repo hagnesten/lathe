@@ -451,6 +451,7 @@ SOURCES = \
 	src/physics/geometry/hulls/hulls.cpp \
 	src/physics/geometry/shapes/shapes.cpp \
 	src/play/animating/animating.cpp \
+	src/play/answering/answering.cpp \
 	src/play/bodies/bodies.cpp \
 	src/play/characters/characters.cpp \
 	src/play/drawing/drawing.cpp \
@@ -601,6 +602,7 @@ SOURCES = \
 	src/stock/strings/writer/writer.cpp \
 	src/tests/actions_tests/actions_tests.cpp \
 	src/tests/animator_tests/animator_tests.cpp \
+	src/tests/answering_tests/answering_tests.cpp \
 	src/tests/apng_tests/apng_tests.cpp \
 	src/tests/areas/areas.cpp \
 	src/tests/arranging_tests/arranging_tests.cpp \
@@ -934,6 +936,7 @@ SOURCES = \
 	src/workshop/wayfinding/wayfinding.cpp \
 	src/workshop/weighting/weighting.cpp \
 	src/workshop/writing/writing.cpp \
+	src/world/ahead/ahead.cpp \
 	src/world/binary/binary.cpp \
 	src/world/commands/commands.cpp \
 	src/world/entities/entities.cpp \
@@ -1390,6 +1393,7 @@ HEADERS = \
 	src/physics/geometry/hulls/hulls.h \
 	src/physics/geometry/shapes/shapes.h \
 	src/play/animating/animating.h \
+	src/play/answering/answering.h \
 	src/play/bodies/bodies.h \
 	src/play/characters/characters.h \
 	src/play/drawing/drawing.h \
@@ -1553,6 +1557,7 @@ HEADERS = \
 	src/stock/threading/atomic/atomic.h \
 	src/tests/actions_tests/actions_tests.h \
 	src/tests/animator_tests/animator_tests.h \
+	src/tests/answering_tests/answering_tests.h \
 	src/tests/apng_tests/apng_tests.h \
 	src/tests/areas/areas.h \
 	src/tests/arranging_tests/arranging_tests.h \
@@ -1888,6 +1893,7 @@ HEADERS = \
 	src/workshop/wayfinding/wayfinding.h \
 	src/workshop/weighting/weighting.h \
 	src/workshop/writing/writing.h \
+	src/world/ahead/ahead.h \
 	src/world/binary/binary.h \
 	src/world/cells/cells.h \
 	src/world/commands/commands.h \

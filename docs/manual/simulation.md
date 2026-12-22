@@ -99,6 +99,25 @@ A tick keeps up to `changes` changes. When more arrive, it drops the shortest-li
 
 Events are part of the input, so rewinding, replay files and the commands clients send all keep them.
 
+### Answering before the tick
+
+A press waits for its tick to end, 31 ms at 32 ticks a second. Marking a tick system `ahead` answers it on the next picture instead:
+
+```cpp
+[[lathe::system ( tick, ahead )]]
+void run_players ( lathe::query < lathe::position&, const runner& > all, const lathe::input& given, const lathe::tick& now, lathe::sounds noise );
+```
+
+Before each picture the marked systems run once more, on the input since the last tick and with `now.step` cut to that much time. The picture is drawn from the result, then everything they wrote is put back, so the tick runs as if nothing had happened. A system that walks `lathe::stretches` needs no other change.
+
+- What a marked system moves is drawn where it is at that moment, not blended between ticks, so mark every system that moves the player, and only those that answer input.
+- A sound it plays is heard at once. The tick that asks for the same cue does not play it again.
+- Events it sends and entities it makes or removes wait for the tick.
+- It cannot write a component that holds a buffer; the game code build says which one.
+- In a networked game it runs for the player's own prediction, before the server has heard of the press.
+
+The tests `a_press_shows_on_the_next_picture`, `running_ahead_leaves_the_game_as_it_was` and `a_sound_played_ahead_plays_once` cover it.
+
 ### What a higher tick rate still improves
 
 Sub-tick input makes movement, aim and shots land at the moment of the press at any rate. A higher rate still shortens the wait until other players hear about it, and runs collisions, physics and everything the game does once a tick more often.

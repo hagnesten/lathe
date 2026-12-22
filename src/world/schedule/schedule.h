@@ -42,6 +42,7 @@ namespace world {
 		int32_t every = 1;
 		int32_t offset = 0;
 		bool off = false;
+		bool ahead = false;
 
 	};
 

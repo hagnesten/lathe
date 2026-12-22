@@ -10,7 +10,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 	const char* struct_words [ 5 ] = { "component", "tag", "resource", "event", "value" };
 	const char* field_words [ 7 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was" };
 	const char* function_words [ 1 ] = { "system" };
-	const char* system_words [ 9 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before", "after", "parallel" };
+	const char* system_words [ 10 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before", "after", "parallel", "ahead" };
 	stock::list < stock::text > enums;
 	stock::list < model_kind > enum_kinds;
 
@@ -389,10 +389,14 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					made.parallel = true;
 
+				} else if ( argument.name == "ahead" ) {
+
+					made.ahead = true;
+
 				} else {
 
 					stock::writer message;
-					stock::text suggestion = model_suggest ( argument.name.get ( ), system_words, 9 );
+					stock::text suggestion = model_suggest ( argument.name.get ( ), system_words, 10 );
 
 					message.add ( argument.name ).add ( " is not a system option" );
 
@@ -407,6 +411,8 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 			if ( !phased )
 				fail ( one.file, one.line, one.column, made.name.get ( ), " needs its phase, as in lathe::system ( tick )", nullptr );
+			else if ( made.ahead && !model_tick_phase ( made.when ) )
+				fail ( one.file, one.line, one.column, made.name.get ( ), " runs every frame already; only a system of a tick phase can also run ahead", nullptr );
 
 			for ( const declared_parameter& parameter : one.parameters ) {
 

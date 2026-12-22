@@ -18,6 +18,7 @@ namespace world {
 
 		stock::list < smoothing_entry > before;
 		float blend = 1.0f;
+		stock::list < uint32_t > exact;
 		uint64_t edition = 0;
 		uint64_t tick = 0;
 		int64_t captured = 0;
@@ -25,6 +26,10 @@ namespace world {
 	};
 
 	void smoothing_capture ( smoothing& into, world& in );
+
+	void smoothing_exact ( smoothing& into, const stock::list < entity >& moved );
+
+	bool smoothing_is_exact ( const world& in, const smoothing& of, entity one );
 
 	placed_transform smoothing_mix ( const placed_transform& from, const placed_transform& to, float blend );
 

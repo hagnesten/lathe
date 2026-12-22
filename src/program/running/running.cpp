@@ -15,6 +15,7 @@
 #include "gpu/surfaces/surfaces.h"
 #include "input/devices/devices.h"
 #include "play/interface/interface.h"
+#include "play/answering/answering.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -243,7 +244,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 		if ( waiting >= interval )
 			waiting = 0;
 
-		input::stamps_window ( held.changes, 0, 0 );
+		input::stamps_window ( held.changes, now - waiting, frames > 0 ? 0 : waiting );
 		play::play_blend ( state.play, frames > 0 ? interval : waiting, interval );
 
 		gpu::frame_begin ( on );
@@ -260,7 +261,13 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			graphics::canvas_begin ( paint, width, height );
 			state.play.stage.traced = false;
 			state.play.stage.pointer.time = static_cast < double > ( now - began ) / 1e9;
+			bool ahead = play::answering_begin ( state.play, held );
+
 			ship::player_draw ( state, paint, static_cast < float > ( width ), static_cast < float > ( height ), static_cast < double > ( now - began ) / 1e9 );
+
+			if ( ahead )
+				play::answering_end ( state.play );
+
 			play::interface_settle ( state.play.stage );
 			graphics::canvas_upload ( paint, list );
 			pass.colors [ 0 ].target = gpu::texture_view ( on, image );

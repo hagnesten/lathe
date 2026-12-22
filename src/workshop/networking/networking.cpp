@@ -2,6 +2,7 @@
 #include "workshop/playing/playing.h"
 #include "workshop/project/project.h"
 #include "input/stamps/stamps.h"
+#include "play/answering/answering.h"
 #include "stock/math/scalar/scalar.h"
 #include "world/binary/binary.h"
 #include "stock/memory/allocator/allocator.h"
@@ -153,6 +154,9 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 	}
 
+	for ( network_guest* guest : of.guests )
+		guest->session.rerunning = &guest->play->hearing.hushed;
+
 	of.running = true;
 
 	return true;
@@ -182,6 +186,8 @@ bool workshop::networking_tick ( network_play& of, const input::device_frame* he
 		hand.held = i == of.steered ? held : nullptr;
 		hand.ahead = held ? held->changes.window_start + held->changes.window_length - of.now : 0;
 		net::client_side_update ( guest.session, of.now, { &hand, networking_sample } );
+		guest.play->hearing.moment = play::hearing_moment::FRAME;
+		play::hearing_tick ( guest.play->hearing, *guest.play->in, of.server->step );
 
 	}
 
@@ -205,6 +211,7 @@ void workshop::networking_sample ( void* given, int64_t start, int64_t length, l
 
 	play::play_input ( *hand.play, &frame, out );
 	hand.play->ticks++;
+	play::hearing_begin ( hand.play->hearing, hand.play->ticks, play::hearing_moment::TICK );
 
 }
 
@@ -216,6 +223,29 @@ int64_t workshop::networking_unread ( const network_play& of, int64_t until ) {
 	int64_t last = of.now - static_cast < int64_t > ( of.server->step * 1.0e9 );
 
 	return until - stock::max ( last - of.guests [ of.steered ]->session.sampled_to, 0ll );
+
+}
+
+bool workshop::networking_ahead ( network_play& of, network_guest& guest, const input::device_frame& held ) {
+
+	net::client_side& session = guest.session;
+	int64_t until = of.now + of.waited - static_cast < int64_t > ( of.server->step * 1.0e9 );
+	int64_t real = held.changes.window_start + held.changes.window_length;
+	input::device_frame frame = held;
+	lathe::input given;
+
+	if ( session.sampled_to == 0 || until <= session.sampled_to )
+		return false;
+
+	input::stamps_window ( frame.changes, session.sampled_to + real - until, until - session.sampled_to );
+
+	if ( !play::answering_prepare ( *guest.play, frame, given ) )
+		return false;
+
+	net::client_side_give ( session, net::client_side_owned ( session ), given );
+	play::answering_run ( *guest.play );
+
+	return true;
 
 }
 

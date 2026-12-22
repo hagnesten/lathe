@@ -48,6 +48,22 @@ namespace play {
 
 	};
 
+	enum class hearing_moment : uint8_t {
+
+		FRAME,
+		AHEAD,
+		TICK,
+
+	};
+
+	struct hearing_early {
+
+		uint64_t sound = 0;
+		int32_t played = 0;
+		int32_t met = 0;
+
+	};
+
 	struct hearing_state {
 
 		sound::mixer mixer;
@@ -72,6 +88,10 @@ namespace play {
 		stock::list < float > unheard;
 		double owed = 0.0;
 		bool drawn = false;
+		stock::list < hearing_early > early;
+		int64_t early_tick = 0;
+		hearing_moment moment = hearing_moment::FRAME;
+		bool hushed = false;
 
 		hearing_state ( ) = default;
 
@@ -114,6 +134,10 @@ namespace play {
 	stock::text hearing_path ( const hearing_state& state, const stock::text& path );
 
 	const sound::clip* hearing_clip_of ( hearing_state& state, const stock::text& path );
+
+	void hearing_begin ( hearing_state& state, int64_t tick, hearing_moment moment );
+
+	bool hearing_heard ( hearing_state& state, uint64_t sound );
 
 	bool hearing_play ( hearing_state& state, const char* name, const char* bus, float volume, float pitch );
 

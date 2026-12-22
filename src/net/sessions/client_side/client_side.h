@@ -92,6 +92,7 @@ namespace net {
 		int64_t resyncs = 0;
 		double correction_most = 0.0;
 		double correction_last = 0.0;
+		bool* rerunning = nullptr;
 		stock::pack_writer scratch;
 		stock::text problem;
 

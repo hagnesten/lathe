@@ -13,6 +13,7 @@
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -396,12 +397,59 @@ const sound::clip* play::hearing_clip_of ( hearing_state& state, const stock::te
 
 }
 
+void play::hearing_begin ( hearing_state& state, int64_t tick, hearing_moment moment ) {
+
+	if ( tick != state.early_tick )
+		state.early.clear ( );
+
+	state.early_tick = tick;
+	state.moment = moment;
+
+	for ( hearing_early& one : state.early )
+		one.met = 0;
+
+}
+
+bool play::hearing_heard ( hearing_state& state, uint64_t sound ) {
+
+	if ( state.moment == hearing_moment::FRAME )
+		return false;
+
+	bool ahead = state.moment == hearing_moment::AHEAD;
+	hearing_early* known = nullptr;
+
+	for ( hearing_early& one : state.early )
+		if ( one.sound == sound )
+			known = &one;
+
+	if ( !known && !ahead )
+		return false;
+
+	if ( !known ) {
+
+		state.early.push ( { sound, 0, 0 } );
+		known = &state.early.back ( );
+
+	}
+
+	bool heard = ++known->met <= known->played;
+
+	if ( !heard && ahead )
+		known->played = known->met;
+
+	return heard;
+
+}
+
 bool play::hearing_play ( hearing_state& state, const char* name, const char* bus, float volume, float pitch ) {
 
-	if ( !name || !name [ 0 ] || !state.mixer.started ( ) )
+	if ( !name || !name [ 0 ] || state.hushed || !state.mixer.started ( ) )
 		return false;
 
 	stock::text path = stock::text ( name );
+
+	if ( hearing_heard ( state, stock::hash_bytes ( path.get ( ), path.size ( ) ) ) )
+		return true;
 
 	if ( path.find ( "." ) < 0 )
 		path = stock::writer ( ).add ( HEARING_FOLDER ).letter ( '/' ).add ( name ).add ( ".wav" ).take ( );
@@ -434,6 +482,9 @@ void play::hearing_output_play ( void* listener, const char* name, float volume,
 }
 
 bool play::hearing_music ( hearing_state& state, const lathe::sound_request& one ) {
+
+	if ( state.hushed || hearing_heard ( state, stock::hash_bytes ( one.name, one.name ? stock::length ( one.name ) : 0 ) ) )
+		return true;
 
 	int32_t fade = hearing_frames ( state, one.seconds );
 

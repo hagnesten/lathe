@@ -167,7 +167,7 @@ void play::play_input ( play_state& state, const input::device_frame* now, lathe
 
 	if ( state.controlled ) {
 
-		play_controls_read ( state, now, given );
+		play_controls_read ( state, now, timing_step ( state.time ), given );
 
 	} else if ( place ) {
 
@@ -178,9 +178,10 @@ void play::play_input ( play_state& state, const input::device_frame* now, lathe
 
 	state.lost_changes += given.lost;
 	state.stage.pressed.clear ( );
+
 }
 
-void play::play_controls_read ( play_state& state, const input::device_frame* now, lathe::input& given ) {
+void play::play_controls_read ( play_state& state, const input::device_frame* now, double step, lathe::input& given ) {
 
 	input::device_frame idle;
 	input::device_state ended;
@@ -192,7 +193,7 @@ void play::play_controls_read ( play_state& state, const input::device_frame* no
 	play_apply_presses ( state );
 	play_apply_holds ( state );
 	input::actions_fill ( state.controls, state.player, given );
-	input::moments_fill ( state.controls, state.player, held, state.time.moments, timing_step ( state.time ), given );
+	input::moments_fill ( state.controls, state.player, held, state.time.moments, step, given );
 
 }
 
@@ -216,7 +217,13 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 	if ( state.time.smooth )
 		world::smoothing_capture ( state.smooth, *state.in );
 
-	if ( !world::schedule_run_phase ( state.plan, *state.in, world::phase::INPUT, nullptr ) || !world::schedule_tick ( state.plan, *state.in, nullptr ) ) {
+	hearing_begin ( state.hearing, state.ticks + 1, hearing_moment::TICK );
+
+	bool ran = world::schedule_run_phase ( state.plan, *state.in, world::phase::INPUT, nullptr ) && world::schedule_tick ( state.plan, *state.in, nullptr );
+
+	state.hearing.moment = hearing_moment::FRAME;
+
+	if ( !ran ) {
 
 		state.problem = state.plan.problem;
 

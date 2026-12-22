@@ -1353,6 +1353,7 @@ namespace lathe {
 		int32_t after_count = 0;
 		const query_info* queries = nullptr;
 		int32_t query_count = 0;
+		bool ahead = false;
 
 	};
 

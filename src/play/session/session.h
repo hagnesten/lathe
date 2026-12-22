@@ -8,6 +8,7 @@
 #include "world/snapshots/snapshots.h"
 #include "world/replays/replays.h"
 #include "world/links/smoothing/smoothing.h"
+#include "world/ahead/ahead.h"
 #include "code/loader/host/host.h"
 #include "code/live/screen/screen.h"
 #include "graphics/canvas/canvas.h"
@@ -67,6 +68,7 @@ namespace play {
 		timing time;
 		world::smoothing smooth;
 		lineup_state lineup;
+		world::ahead_state ahead;
 		gui::stage stage;
 
 		play_state ( ) = default;
@@ -95,7 +97,7 @@ namespace play {
 
 	void play_input ( play_state& state, const input::device_frame* now, lathe::input& given );
 
-	void play_controls_read ( play_state& state, const input::device_frame* now, lathe::input& given );
+	void play_controls_read ( play_state& state, const input::device_frame* now, double step, lathe::input& given );
 
 	bool play_run_tick ( play_state& state, const lathe::input* given );
 
