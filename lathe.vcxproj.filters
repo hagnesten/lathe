@@ -1555,11 +1555,17 @@
     <Filter Include="src\models\fbx\binary">
       <UniqueIdentifier>{8C4331BD-6D9F-3537-72DB-3A7E3749AB7F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\fbx\curves">
+      <UniqueIdentifier>{B1FE5487-7884-5CDA-46F2-263DA9CE4F3C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\fbx\document">
       <UniqueIdentifier>{75EAC145-859E-14EB-FE33-98D0EF971085}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\fbx\geometry">
       <UniqueIdentifier>{A693A659-C705-30D3-88FA-673FA5666EC9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\layers">
+      <UniqueIdentifier>{7A80907D-A02E-248D-D980-DB5B2745CA4C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\fbx\materials">
       <UniqueIdentifier>{DCC2B0B5-BC68-18AB-2AAE-F9CA67744633}</UniqueIdentifier>
@@ -6783,11 +6789,17 @@
     <ClCompile Include="src\models\fbx\binary\binary.cpp">
       <Filter>src\models\fbx\binary</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\fbx\curves\curves.cpp">
+      <Filter>src\models\fbx\curves</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\document\document.cpp">
       <Filter>src\models\fbx\document</Filter>
     </ClCompile>
     <ClCompile Include="src\models\fbx\geometry\geometry.cpp">
       <Filter>src\models\fbx\geometry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\layers\layers.cpp">
+      <Filter>src\models\fbx\layers</Filter>
     </ClCompile>
     <ClCompile Include="src\models\fbx\materials\materials.cpp">
       <Filter>src\models\fbx\materials</Filter>
@@ -11624,11 +11636,17 @@
     <ClInclude Include="src\models\fbx\binary\binary.h">
       <Filter>src\models\fbx\binary</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\fbx\curves\curves.h">
+      <Filter>src\models\fbx\curves</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\fbx\document\document.h">
       <Filter>src\models\fbx\document</Filter>
     </ClInclude>
     <ClInclude Include="src\models\fbx\geometry\geometry.h">
       <Filter>src\models\fbx\geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\layers\layers.h">
+      <Filter>src\models\fbx\layers</Filter>
     </ClInclude>
     <ClInclude Include="src\models\fbx\materials\materials.h">
       <Filter>src\models\fbx\materials</Filter>

@@ -1,6 +1,8 @@
 #include "tests/fbx_tests/fbx_tests.h"
 #include "tests/assets_tests/assets_tests.h"
 #include "content/kinds/kinds.h"
+#include "models/fbx/layers/layers.h"
+#include "models/fbx/nodes/nodes.h"
 #include "models/fbx/reading/reading.h"
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
@@ -551,6 +553,136 @@ void tests::fbx_shapes_tree ( fbx_out& tree, bool broken ) {
 
 }
 
+void tests::fbx_layers_tree ( fbx_out& tree, int32_t kind ) {
+
+	const double points [ 9 ] = { 0.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 100.0, 0.0 };
+	const int64_t corners [ 3 ] = { 0, 1, -3 };
+	const int64_t times [ 2 ] = { 0, FBX_TESTS_SECOND };
+	const double moved [ 2 ] = { 0.0, 100.0 };
+	const double turned [ 2 ] = { 0.0, 90.0 };
+	const double grown [ 2 ] = { 4.0, 4.0 };
+	const double faded [ 2 ] = { 0.0, 100.0 };
+
+	fbx_out_start ( tree, 7400 );
+	fbx_out_settings ( tree, 1, 1, 2, 1, 0, 1, 1.0 );
+	fbx_mesh_add ( tree, 700, "Flag", points, 3, corners, 3 );
+	fbx_model_add ( tree, 701, "Flag", "Mesh", 0 );
+	fbx_out_link ( tree, 700, 701, nullptr );
+	fbx_out_object ( tree, "AnimationStack", 730, "Fly", "AnimStack", "" );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		int32_t layer = fbx_out_object ( tree, "AnimationLayer", 731 + i, i == 0 ? "Base" : "Above", "AnimLayer", "" );
+		int32_t properties = fbx_out_properties ( tree, layer );
+
+		fbx_out_link ( tree, 731 + i, 730, nullptr );
+
+		if ( i == 0 )
+			continue;
+
+		fbx_out_number ( tree, properties, "Weight", 50.0 );
+		fbx_out_integer ( tree, properties, "BlendMode", kind == FBX_LAYERS_OVER ? 1 : 0 );
+		fbx_out_integer ( tree, properties, "Mute", kind == FBX_LAYERS_MUTED ? 1 : 0 );
+		fbx_out_integer ( tree, properties, "Solo", kind == FBX_LAYERS_ALONE ? 1 : 0 );
+		fbx_out_integer ( tree, properties, "RotationAccumulationMode", kind == FBX_LAYERS_SUMS ? 1 : 0 );
+		fbx_out_integer ( tree, properties, "ScaleAccumulationMode", kind == FBX_LAYERS_SUMS ? 1 : 0 );
+
+	}
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		int64_t id = 740 + i * 20;
+
+		fbx_out_object ( tree, "AnimationCurveNode", id, "T", "AnimCurveNode", "" );
+		fbx_out_link ( tree, id, 731 + i, nullptr );
+		fbx_out_link ( tree, id, 701, "Lcl Translation" );
+		fbx_curve_add ( tree, id + 1, id, i == 0 ? "d|X" : "d|Y", times, moved, 2, FBX_KEY_LINEAR );
+		fbx_out_object ( tree, "AnimationCurveNode", id + 2, "R", "AnimCurveNode", "" );
+		fbx_out_link ( tree, id + 2, 731 + i, nullptr );
+		fbx_out_link ( tree, id + 2, 701, "Lcl Rotation" );
+		fbx_curve_add ( tree, id + 3, id + 2, i == 0 ? "d|X" : "d|Z", times, turned, 2, FBX_KEY_LINEAR );
+
+	}
+
+	fbx_out_object ( tree, "AnimationCurveNode", 764, "S", "AnimCurveNode", "" );
+	fbx_out_link ( tree, 764, 732, nullptr );
+	fbx_out_link ( tree, 764, 701, "Lcl Scaling" );
+	fbx_curve_add ( tree, 765, 764, "d|X", times, grown, 2, FBX_KEY_LINEAR );
+
+	if ( kind != FBX_LAYERS_FADES )
+		return;
+
+	fbx_out_object ( tree, "AnimationCurveNode", 770, "Weight", "AnimCurveNode", "" );
+	fbx_out_link ( tree, 770, 732, "Weight" );
+	fbx_curve_add ( tree, 771, 770, "d|Weight", times, faded, 2, FBX_KEY_LINEAR );
+
+}
+
+void tests::fbx_layers_add_up ( check& report ) {
+
+	const double ends [ 6 ] [ 3 ] = { { 1.0, 0.5, 2.0 }, { 0.5, 0.5, 2.0 }, { 1.0, 0.0, 1.0 }, { 0.0, 0.5, 2.0 }, { 1.0, 0.5, 3.0 }, { 1.0, 1.0, 4.0 } };
+	const char* says [ 6 ] = { "a layer above adds its moves, turns and sizes at its weight", "one that replaces is mixed in at its weight", "a muted layer counts for nothing", "a layer alone is the only one heard", "sizes and angles add up when the layer says so", "a layer's weight can move too" };
+
+	for ( int32_t kind = 0; kind < 6; kind++ ) {
+
+		fbx_out tree;
+		models::model shape;
+		stock::list < stock::matrix4 > deltas;
+		stock::text why;
+
+		fbx_layers_tree ( tree, kind );
+
+		if ( !report.expect ( fbx_tree_read ( tree, 7400, false, stock::text ( ), shape, why ) && shape.clips.count ( ) == 1, why.empty ( ) ? "a stack of two layers is one clip" : why.get ( ) ) )
+			return;
+
+		models::model_pose ( shape.nodes, &shape.clips [ 0 ], 1.0f, deltas );
+
+		stock::vector3 origin = stock::transform_point ( deltas [ 0 ], { 0.0f, 0.0f, 0.0f } );
+		stock::vector3 right = stock::transform_vector ( deltas [ 0 ], { 1.0f, 0.0f, 0.0f } );
+		bool placed = stock::abs ( origin.x - ends [ kind ] [ 0 ] ) < 0.0001 && stock::abs ( origin.y - ends [ kind ] [ 1 ] ) < 0.0001;
+		bool sized = stock::abs ( stock::length ( right ) - ends [ kind ] [ 2 ] ) < 0.0001;
+
+		report.expect ( placed && sized, says [ kind ] );
+
+		if ( kind != FBX_LAYERS_ADDS && kind != FBX_LAYERS_SUMS )
+			continue;
+
+		stock::vector3 facing = stock::normalize ( right );
+		float half = 0.70710678f;
+		bool turned = kind == FBX_LAYERS_ADDS ? stock::length ( facing - stock::vector3 { half, 0.0f, half } ) < 0.0001f : stock::length ( facing - stock::vector3 { half, half, 0.0f } ) < 0.0001f;
+
+		report.expect ( turned, kind == FBX_LAYERS_ADDS ? "a turn is added in the frame of the turn under it" : "and angles are summed before they turn" );
+
+	}
+
+}
+
+void tests::fbx_degrees_undo_every_order ( check& report ) {
+
+	const double given [ 4 ] [ 3 ] = { { 20.0, -35.0, 75.0 }, { -120.0, 60.0, 10.0 }, { 5.0, 89.9, -170.0 }, { 0.0, 90.0, 40.0 } };
+	double worst = 0.0;
+
+	for ( int32_t order = 0; order < 6; order++ )
+		for ( int32_t g = 0; g < 4; g++ )
+			for ( int32_t shift = 0; shift < 3; shift++ ) {
+
+				double degrees [ 3 ] = { given [ g ] [ shift ], given [ g ] [ ( shift + 1 ) % 3 ], given [ g ] [ ( shift + 2 ) % 3 ] };
+				double back [ 3 ] = { };
+				stock::matrix4 made = models::fbx_euler ( degrees, order );
+
+				models::fbx_degrees ( made, order, back );
+
+				stock::matrix4 again = models::fbx_euler ( back, order );
+
+				for ( int32_t c = 0; c < 3; c++ )
+					worst = stock::max ( worst, static_cast < double > ( stock::length ( stock::vector3 { again.columns [ c ].x - made.columns [ c ].x, again.columns [ c ].y - made.columns [ c ].y, again.columns [ c ].z - made.columns [ c ].z } ) ) );
+
+			}
+
+	report.expect ( worst < 0.0001, "the angles taken from a turn make the same turn, in all six orders and at the poles" );
+
+}
+
 void tests::fbx_textures_tree ( fbx_out& tree, const stock::list < uint8_t >& png ) {
 
 	const double points [ 27 ] = { 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 0.0, 3.0, 0.0, 0.0, 2.0, 1.0, 0.0, 4.0, 0.0, 0.0, 5.0, 0.0, 0.0, 4.0, 1.0, 0.0 };
@@ -1071,6 +1203,7 @@ void tests::fbx_survives_mutated_files ( check& report ) {
 	fbx_out cube;
 	fbx_out plate;
 	fbx_out face;
+	fbx_out flag;
 	stock::random_state dice = stock::random_seeded ( 0xF8C0FFEEull );
 	int32_t read = 0;
 	int32_t refused = 0;
@@ -1092,6 +1225,8 @@ void tests::fbx_survives_mutated_files ( check& report ) {
 	fbx_shapes_tree ( face, false );
 	fbx_out_binary ( face, 7400, bases [ 5 ] );
 	fbx_out_ascii ( face, 7400, bases [ 6 ] );
+	fbx_layers_tree ( flag, FBX_LAYERS_FADES );
+	fbx_out_binary ( flag, 7400, bases [ 7 ] );
 
 	for ( const stock::list < uint8_t >& base : bases ) {
 
@@ -1181,6 +1316,8 @@ void tests::fbx_tests ( suite& into ) {
 	into.add ( "fbx_places_a_node_tree", fbx_places_a_node_tree );
 	into.add ( "fbx_bends_a_skin_with_its_clips", fbx_bends_a_skin_with_its_clips );
 	into.add ( "fbx_reads_blend_shapes_and_their_clips", fbx_reads_blend_shapes_and_their_clips );
+	into.add ( "fbx_layers_add_up", fbx_layers_add_up );
+	into.add ( "fbx_degrees_undo_every_order", fbx_degrees_undo_every_order );
 	into.add ( "fbx_finds_embedded_and_outside_textures", fbx_finds_embedded_and_outside_textures );
 	into.add ( "fbx_refuses_damaged_files", fbx_refuses_damaged_files );
 	into.add ( "fbx_survives_mutated_files", fbx_survives_mutated_files );

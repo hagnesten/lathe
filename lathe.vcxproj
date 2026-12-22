@@ -477,8 +477,10 @@
     <ClCompile Include="src\match\voices\voices.cpp" />
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp" />
     <ClCompile Include="src\models\fbx\binary\binary.cpp" />
+    <ClCompile Include="src\models\fbx\curves\curves.cpp" />
     <ClCompile Include="src\models\fbx\document\document.cpp" />
     <ClCompile Include="src\models\fbx\geometry\geometry.cpp" />
+    <ClCompile Include="src\models\fbx\layers\layers.cpp" />
     <ClCompile Include="src\models\fbx\materials\materials.cpp" />
     <ClCompile Include="src\models\fbx\morphs\morphs.cpp" />
     <ClCompile Include="src\models\fbx\motion\motion.cpp" />
@@ -2092,8 +2094,10 @@
     <ClInclude Include="src\match\voices\voices.h" />
     <ClInclude Include="src\models\fbx\ascii\ascii.h" />
     <ClInclude Include="src\models\fbx\binary\binary.h" />
+    <ClInclude Include="src\models\fbx\curves\curves.h" />
     <ClInclude Include="src\models\fbx\document\document.h" />
     <ClInclude Include="src\models\fbx\geometry\geometry.h" />
+    <ClInclude Include="src\models\fbx\layers\layers.h" />
     <ClInclude Include="src\models\fbx\materials\materials.h" />
     <ClInclude Include="src\models\fbx\morphs\morphs.h" />
     <ClInclude Include="src\models\fbx\motion\motion.h" />

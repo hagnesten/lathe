@@ -1,4 +1,5 @@
 #include "models/fbx/morphs/morphs.h"
+#include "models/fbx/motion/motion.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -225,7 +226,7 @@ void models::fbx_morph_weights ( const fbx_morph_channel& channel, double percen
 
 }
 
-bool models::fbx_morph_track_find ( const fbx_file& file, int32_t holder, stock::list < fbx_morph_track >& tracks, fbx_range& keyed, stock::text& why ) {
+bool models::fbx_morph_track_find ( const fbx_file& file, int32_t holder, int32_t layer, stock::list < fbx_morph_track >& tracks, fbx_range& keyed, stock::text& why ) {
 
 	for ( int32_t up = file.objects [ holder ].first_up; up >= 0; up = file.links [ up ].next_up ) {
 
@@ -249,6 +250,7 @@ bool models::fbx_morph_track_find ( const fbx_file& file, int32_t holder, stock:
 				continue;
 
 			made.channel = channel;
+			made.layer = layer;
 			fbx_range_add ( file.document, made.curve, keyed );
 			tracks.push ( stock::move ( made ) );
 
@@ -303,11 +305,10 @@ void models::fbx_morph_times ( const fbx_document& from, const stock::list < fbx
 
 }
 
-void models::fbx_morph_bake ( const fbx_file& file, const stock::list < fbx_morph_track >& tracks, int32_t node, int32_t targets, int64_t start, int64_t stop, model_clip& clip ) {
+void models::fbx_morph_bake ( const fbx_file& file, const stock::list < fbx_motion_layer >& layers, const stock::list < fbx_morph_track >& tracks, int32_t node, int32_t targets, int64_t start, int64_t stop, model_clip& clip ) {
 
 	const fbx_document& from = file.document;
 	stock::list < fbx_morph_track > own;
-	stock::list < const fbx_morph_channel* > channels;
 	stock::list < int64_t > times;
 	model_channel made;
 	bool bent = false;
@@ -320,9 +321,8 @@ void models::fbx_morph_bake ( const fbx_file& file, const stock::list < fbx_morp
 				continue;
 
 			own.push ( tracks [ i ] );
-			channels.push ( &channel );
-			bent = bent || channel.stops.count ( ) > 1;
-			stepped = stepped && tracks [ i ].curve.stepped;
+			bent = bent || channel.stops.count ( ) > 1 || layers [ tracks [ i ].layer ].fading;
+			stepped = stepped && tracks [ i ].curve.stepped && !layers [ tracks [ i ].layer ].fading;
 
 		}
 
@@ -342,15 +342,22 @@ void models::fbx_morph_bake ( const fbx_file& file, const stock::list < fbx_morp
 		made.times.push ( static_cast < float > ( static_cast < double > ( time - start ) / static_cast < double > ( FBX_TICKS_PER_SECOND ) ) );
 		made.values.resize ( row + targets );
 
-		for ( const fbx_morph_channel& channel : file.morphs )
+		for ( const fbx_morph_channel& channel : file.morphs ) {
+
+			double percent = channel.rest;
+
+			for ( int32_t i = 0; channel.node == node && i < own.count ( ); i++ ) {
+
+				double over = own [ i ].channel == channel.object ? fbx_curve_value ( from, own [ i ].curve, time ) : 0.0;
+				const fbx_motion_layer& layer = layers [ own [ i ].layer ];
+
+				if ( own [ i ].channel == channel.object && stock::is_finite ( over ) )
+					percent = fbx_layer_mix ( layer, fbx_layer_weight ( from, layer, time ), percent, over );
+
+			}
+
 			if ( channel.node == node )
-				fbx_morph_weights ( channel, channel.rest, made.values.data ( ) + row + channel.first );
-
-		for ( int32_t i = 0; i < own.count ( ); i++ ) {
-
-			double percent = fbx_curve_value ( from, own [ i ].curve, time );
-
-			fbx_morph_weights ( *channels [ i ], stock::is_finite ( percent ) ? percent : channels [ i ]->rest, made.values.data ( ) + row + channels [ i ]->first );
+				fbx_morph_weights ( channel, percent, made.values.data ( ) + row + channel.first );
 
 		}
 

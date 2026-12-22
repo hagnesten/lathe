@@ -8,7 +8,13 @@
 
 #define FBX_TESTS_SECOND 46186158000ll
 #define FBX_TESTS_MUTATIONS 200
-#define FBX_TESTS_BASES 7
+#define FBX_TESTS_BASES 8
+#define FBX_LAYERS_ADDS 0
+#define FBX_LAYERS_OVER 1
+#define FBX_LAYERS_MUTED 2
+#define FBX_LAYERS_ALONE 3
+#define FBX_LAYERS_SUMS 4
+#define FBX_LAYERS_FADES 5
 
 namespace tests {
 
@@ -46,6 +52,8 @@ namespace tests {
 
 	void fbx_shapes_tree ( fbx_out& tree, bool broken );
 
+	void fbx_layers_tree ( fbx_out& tree, int32_t kind );
+
 	void fbx_textures_tree ( fbx_out& tree, const stock::list < uint8_t >& png );
 
 	void fbx_pose_vertex ( const models::model& made, int32_t clip, float time, int32_t vertex, float* out );
@@ -63,6 +71,10 @@ namespace tests {
 	void fbx_bends_a_skin_with_its_clips ( check& report );
 
 	void fbx_reads_blend_shapes_and_their_clips ( check& report );
+
+	void fbx_layers_add_up ( check& report );
+
+	void fbx_degrees_undo_every_order ( check& report );
 
 	void fbx_finds_embedded_and_outside_textures ( check& report );
 

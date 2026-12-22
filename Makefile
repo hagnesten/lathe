@@ -483,8 +483,10 @@ SOURCES = \
 	src/match/voices/voices.cpp \
 	src/models/fbx/ascii/ascii.cpp \
 	src/models/fbx/binary/binary.cpp \
+	src/models/fbx/curves/curves.cpp \
 	src/models/fbx/document/document.cpp \
 	src/models/fbx/geometry/geometry.cpp \
+	src/models/fbx/layers/layers.cpp \
 	src/models/fbx/materials/materials.cpp \
 	src/models/fbx/morphs/morphs.cpp \
 	src/models/fbx/motion/motion.cpp \
@@ -2124,8 +2126,10 @@ HEADERS = \
 	src/match/voices/voices.h \
 	src/models/fbx/ascii/ascii.h \
 	src/models/fbx/binary/binary.h \
+	src/models/fbx/curves/curves.h \
 	src/models/fbx/document/document.h \
 	src/models/fbx/geometry/geometry.h \
+	src/models/fbx/layers/layers.h \
 	src/models/fbx/materials/materials.h \
 	src/models/fbx/morphs/morphs.h \
 	src/models/fbx/motion/motion.h \
