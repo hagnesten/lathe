@@ -271,6 +271,14 @@ void tests::stance_actions_edit_the_file_and_undo ( check& report ) {
 	animator_expected ( *model, "Run", 0.15f, wanted );
 	animation::stances_lay ( animation::shelf_stances_find ( model, "hero.stances" )->made.stances [ 0 ], model->bones, 1.0f, posed );
 	report.expect ( figures_pose_gap ( posed, wanted ) < 1.0e-4f, "a stance taken from a clip is the clip's pose at that time" );
+	figures_act ( made, stock::writer ( ).add ( "stance_add path=hero.stances name=Over clip=Run time=0.15 over=Walk" ).add ( hero ).get ( ) );
+	animator_expected ( *model, "Walk", 0.0f, posed );
+	animation::stances_lay ( animation::shelf_stances_find ( model, "hero.stances" )->made.stances [ 1 ], model->bones, 1.0f, posed );
+	report.expect ( figures_pose_gap ( posed, wanted ) < 1.0e-4f, "one measured from another clip gives that pose over that clip" );
+	report.expect ( !figures_act ( made, stock::writer ( ).add ( "stance_add path=hero.stances name=Same clip=Walk over=Walk" ).add ( hero ).get ( ) ).fine && !figures_act ( made, stock::writer ( ).add ( "stance_add path=hero.stances name=Same way=hold clip=Run over=Walk" ).add ( hero ).get ( ) ).fine, "a clip over itself has nothing to add, and a hold stance goes over none" );
+	report.expect ( figures_act ( made, "stance_add path=hero.stances name=Blank" ).fine && stances_kept ( )->stances.back ( ).joints.empty ( ), "without a character a stance starts empty" );
+	figures_act ( made, "stance_remove path=hero.stances stance=Blank" );
+	figures_act ( made, "stance_remove path=hero.stances stance=Over" );
 	report.expect ( !figures_act ( made, stock::writer ( ).add ( "stance_add path=hero.stances name=Rest" ).add ( hero ).get ( ) ).fine, "the model at rest gives an add stance nothing" );
 	report.expect ( !figures_act ( made, stock::writer ( ).add ( "stance_add path=hero.stances name=Odd joints=Tail clip=Run" ).add ( hero ).get ( ) ).fine, "a joint the model does not have is refused" );
 	figures_act ( made, stock::writer ( ).add ( "stance_add path=hero.stances name=Look way=hold clip=Run time=0.15 joints=" ).add ( head ).add ( hero ).get ( ) );
@@ -390,7 +398,31 @@ void tests::stances_show_in_the_inspector ( check& report ) {
 	figures_pose ( made, posed );
 	animator_expected ( *model, "Run", 0.15f, wanted );
 	report.expect ( figures_pose_gap ( posed, wanted ) < 1.0e-4f, "setting a stance poses the character while the game is stopped" );
-	report.expect ( shell_node ( shell, gui::node_kind::TEXT, "Stances" ) && shell_node ( shell, gui::node_kind::TEXT, "Stride" ), "and the inspector lists it by name" );
+	report.expect ( shell_node ( shell, gui::node_kind::TEXT, "Amounts" ) && shell_node ( shell, gui::node_kind::TEXT, "Stride" ), "and the inspector lists it by name" );
+
+	const gui::node* amount = nullptr;
+	const gui::node* file = nullptr;
+	const gui::node* reset = nullptr;
+	const gui::node* pick = nullptr;
+
+	for ( const gui::node& one : shell.ui.nodes ) {
+
+		if ( one.kind == gui::node_kind::FIELD && one.words == "1.0" )
+			amount = &one;
+
+		if ( one.kind == gui::node_kind::FIELD && one.words.find ( "hero.stances" ) >= 0 )
+			file = &one;
+
+		if ( one.kind == gui::node_kind::BUTTON && one.shape == gui::glyph::REPLAY )
+			reset = &one;
+
+		if ( one.kind == gui::node_kind::BUTTON && one.shape == gui::glyph::SEARCH )
+			pick = &one;
+
+	}
+
+	report.expect ( amount && file && amount->x == file->x && amount->padding == file->padding, "an amount starts where the fields above it start" );
+	report.expect ( reset && pick && reset->x == pick->x && reset->width == pick->width, "and its reset button stands below the button that picks the file" );
 	shell.stance = stock::text ( "Stride" );
 	machining_pointer ( shell, 0.0f, 0.0f, false, false );
 	machining_pointer ( shell, 0.0f, 0.0f, false, false );

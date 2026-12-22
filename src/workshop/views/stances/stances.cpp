@@ -124,7 +124,7 @@ void workshop::views_stances ( shell& made, const world::world& in, world::entit
 		views_controls_note ( made, shown->problem, shown->failed );
 
 	if ( many || !shown || !shown->failed )
-		views_parameters_title ( made, many ? "Select one character to see its stances" : !shown ? "Pick a stances file to see its stances" : any ? "Stances" : "The file has no stances yet" );
+		views_parameters_title ( made, many ? "Select one character to see its stances" : !shown ? "Pick a stances file to see its stances" : any ? "Amounts" : "The file has no stances yet" );
 
 	if ( many || !shown || shown->failed )
 		return;

@@ -27,6 +27,8 @@ namespace workshop {
 
 	const animation::shelf_model* stances_model ( const action_context& at, const action_values& given, world::entity& one, action_result& out );
 
+	bool stances_clip_pose ( const animation::shelf_model& model, const char* name, float time, animation::pose& out, action_result& result );
+
 	bool stances_shown ( const action_context& at, const action_values& given, animation::stance& into, action_result& out );
 
 	bool stances_create ( action_context& at, const action_values& given, action_result& out );

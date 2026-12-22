@@ -822,15 +822,19 @@ A stance keeps how far it takes joints and morph targets from rest, and only the
 | `add` | Moves each joint on from wherever the clip has it, as a lean over a walk |
 | `hold` | Brings each joint to the stance's own pose, whatever the clip does with it, as a fist around a sword |
 
+An add stance is measured from the model at rest unless `over` names the clip it is meant for. A model that rests with its arms out needs that for a whole body: a slump measured from rest holds the turn that brings the arms down, and would bring them down twice over a clip that already has, while one made with `over=Stand` keeps only what differs from standing.
+
 Stances go on in the order of the file, after the clips and gestures and before the character's [rig](#rig-graphs), so a rig still keeps its feet planted. A character without an `animator_3d` is posed from its rest pose. A joint or morph target the model does not have is left out, and the inspector says which. A `morph_3d` has the last word on the targets it sets. A `.stances` file changed outside the editor is read again when it is saved.
 
 In the inspector a Stances 3D lists the stances by name: drag or type how much is shown, and the arrow at the end shows none of it. `Add shown pose` makes a stance of the pose the character has right now, so a clip in the Animation view, a rig's grips or other stances can all be used to make one. `Edit` picks a stance to rename, to change the way it goes on, to take again or to remove. When the Animation view is recording, an amount changed there is keyed, as `stances_3d.Smile`.
 
+![Three characters that share a stances file: one in mid stride looking aside, one cheering, and one staggering, whose amounts of each stance are listed in the inspector](../media/stances.png)
+
 | Action | What it does |
 | --- | --- |
 | `stances_create path= id=@N` | Writes an empty stances file and gives a character a `stances_3d` that uses it. Giving it is one step; the file stays |
-| `stance_add path= name= id=@N clip= time= joints= way=` | Adds a stance from the pose the character is shown in, or from a time in a clip; `joints` keeps only those and all below them |
-| `stance_take path= stance= id=@N clip= time= joints=` | Puts another pose in a stance |
+| `stance_add path= name= id=@N clip= time= over= joints= way=` | Adds a stance from the pose the character is shown in, or from a time in a clip; `joints` keeps only those and all below them, and without `id` it starts empty |
+| `stance_take path= stance= id=@N clip= time= over= joints=` | Puts another pose in a stance |
 | `stance_set path= stance= name= way=` | Renames a stance or changes the way it goes on; what is left out stays |
 | `stance_joint_set path= stance= joint= yaw= pitch= roll= x= y= z= size=` | Sets how far it takes one joint, in degrees and meters |
 | `stance_morph_set path= stance= morph= weight=` | Sets how far it takes one morph target, or takes the target out without `weight` |

@@ -26,6 +26,7 @@ void workshop::stances_register ( action_registry& registry ) {
 	const argument_row clip = { .name = "clip", .tip = "A clip to take it from; the pose the character is shown in when left out" };
 	const argument_row time = { .name = "time", .kind = argument_kind::NUMBER, .tip = "Where in the clip, in seconds", .fallback = "0" };
 	const argument_row joints = { .name = "joints", .tip = "Only these joints and all below them, split by commas; every joint and morph target when left out" };
+	const argument_row over = { .name = "over", .tip = "The clip an add stance is meant to go over: what differs from its first frame is kept, instead of what differs from rest" };
 	const action_row rows [ ] = {
 		{
 			.name = "stances_create",
@@ -43,16 +44,17 @@ void workshop::stances_register ( action_registry& registry ) {
 		{
 			.name = "stance_add",
 			.title = "Add stance",
-			.description = "Adds a named pose to a stances file, taken from a character as it is shown or from a clip. It is one step.",
+			.description = "Adds a named pose to a stances file, taken from a character as it is shown or from a clip, or without a character an empty one to set joint by joint. It is one step.",
 			.keywords = "stance pose take capture face hand",
 			.needs = editing,
 			.run = stances_add,
 			.arguments = {
 				path,
 				{ .name = "name", .tip = "The new stance's name", .required = true },
-				character,
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The character it is taken from, as @id; the stance starts empty when left out", .fallback = "none" },
 				clip,
 				time,
+				over,
 				joints,
 				{ .name = "way", .kind = argument_kind::CHOICE, .tip = "add moves joints on from wherever they are; hold brings them to the stance", .fallback = "add", .choices = "add hold" }
 			}
@@ -78,7 +80,7 @@ void workshop::stances_register ( action_registry& registry ) {
 			.keywords = "stance pose replace capture",
 			.needs = editing,
 			.run = stances_take,
-			.arguments = { path, stance, character, clip, time, joints }
+			.arguments = { path, stance, character, clip, time, over, joints }
 		},
 		{
 			.name = "stance_joint_set",
@@ -215,12 +217,32 @@ const animation::shelf_model* workshop::stances_model ( const action_context& at
 
 }
 
+bool workshop::stances_clip_pose ( const animation::shelf_model& model, const char* name, float time, animation::pose& out, action_result& result ) {
+
+	int32_t clip = animation::shelf_clip_find ( model, name );
+
+	if ( clip < 0 ) {
+
+		result.message = stock::writer ( ).add ( "the model has no clip named " ).add ( name ).take ( );
+
+		return false;
+
+	}
+
+	out = model.rest;
+	animation::animators_sample ( model, clip, animation::sampling_time ( time, model.clips [ clip ].length, false ), out );
+
+	return true;
+
+}
+
 bool workshop::stances_shown ( const action_context& at, const action_values& given, animation::stance& into, action_result& out ) {
 
 	world::entity one;
 	const animation::shelf_model* model = stances_model ( at, given, one, out );
 	stock::list < stock::text > joints;
 	animation::pose posed;
+	animation::pose below;
 
 	if ( !model )
 		return false;
@@ -239,33 +261,32 @@ bool workshop::stances_shown ( const action_context& at, const action_values& gi
 
 	}
 
-	if ( machining_given ( given, "clip" ) ) {
-
-		int32_t clip = animation::shelf_clip_find ( *model, given.get ( "clip" ) );
-
-		if ( clip < 0 ) {
-
-			out.message = stock::writer ( ).add ( "the model has no clip named " ).add ( given.get ( "clip" ) ).take ( );
-
-			return false;
-
-		}
-
-		posed = model->rest;
-		animation::animators_sample ( *model, clip, animation::sampling_time ( static_cast < float > ( rigging_number ( given, "time", 0.0 ) ), model->clips [ clip ].length, false ), posed );
-
-	} else {
-
+	if ( !machining_given ( given, "clip" ) )
 		shaping_shown ( *at.doc->in, one, *model, at.animation ? at.animation->figure : shown_figure ( ), posed );
+	else if ( !stances_clip_pose ( *model, given.get ( "clip" ), static_cast < float > ( rigging_number ( given, "time", 0.0 ) ), posed, out ) )
+		return false;
+
+	bool over = machining_given ( given, "over" );
+
+	if ( over && into.way == animation::stance_way::HOLD ) {
+
+		out.message = stock::text ( "a hold stance keeps its own pose, so it goes over no clip" );
+
+		return false;
 
 	}
 
-	animation::stances_take ( model->bones, posed, model->rest, joints, into );
+	if ( !over )
+		below = model->rest;
+	else if ( !stances_clip_pose ( *model, given.get ( "over" ), 0.0f, below, out ) )
+		return false;
+
+	animation::stances_take ( model->bones, posed, below, joints, into );
 
 	if ( !into.joints.empty ( ) || !into.morphs.empty ( ) )
 		return true;
 
-	out.message = stock::text ( "that pose is the model at rest, which an add stance has nothing to take from" );
+	out.message = stock::text ( over ? "that pose is the same as the clip it goes over, so there is nothing to add" : "that pose is the model at rest, so there is nothing to add" );
 
 	return false;
 
@@ -322,7 +343,7 @@ bool workshop::stances_add ( action_context& at, const action_values& given, act
 	made.key = animation::machines_key ( name );
 	animation::stances_way_find ( given.get ( "way" ), made.way );
 
-	if ( !stances_shown ( at, given, made, out ) )
+	if ( actions_id ( given.get ( "id" ) ) && !stances_shown ( at, given, made, out ) )
 		return false;
 
 	out.value = made.name;
