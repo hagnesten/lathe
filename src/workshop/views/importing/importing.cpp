@@ -285,7 +285,7 @@ void workshop::views_importing_links ( shell& made, const char* words, const sto
 
 		if ( gui::selectable ( ui, relative.get ( ), false, i ) && there ) {
 
-			made.content_folder = stock::path_parent ( one );
+			made.content.folder = stock::path_parent ( one );
 			views_content_pick ( made, one, listing_kind_of ( one, false ) );
 
 		}

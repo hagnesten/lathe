@@ -78,6 +78,7 @@
 #define SHELL_LEAVE_WINDOW 3
 #define SHELL_PROBLEM_LEVELS 3
 #define SHELL_OUTPUT_MOST 4000
+#define SHELL_NEVER -1000000
 
 namespace workshop {
 
@@ -220,12 +221,27 @@ namespace workshop {
 
 	};
 
-	struct shell;
+	struct content_view {
 
-	struct game_tile {
-
-		shell* made = nullptr;
-		match::joined* guest = nullptr;
+		stock::text folder;
+		stock::text listed;
+		stock::text picked;
+		stock::list < listing_entry > entries;
+		int32_t read_at = SHELL_NEVER;
+		stock::list < folder_row > tree;
+		stock::list < stock::text > opened;
+		stock::text opened_to;
+		stock::text tree_root;
+		int32_t tree_at = SHELL_NEVER;
+		stock::text search;
+		stock::list < listing_entry > everything;
+		stock::text everything_root;
+		int32_t everything_at = SHELL_NEVER;
+		stock::list < file_labels > labels;
+		stock::list < saved_search > saved;
+		int32_t labels_at = SHELL_NEVER;
+		stock::text log_last;
+		stock::group < stock::text > unused;
 
 	};
 
@@ -279,27 +295,9 @@ namespace workshop {
 		stock::text ship_folder;
 		stock::text ship_since;
 		ship_browse ship_browse_asked = ship_browse::NONE;
-		stock::text content_folder;
-		stock::text content_listed;
-		stock::text content_picked;
-		stock::list < listing_entry > content_entries;
-		int32_t content_read_at = -1000000;
-		stock::list < folder_row > content_tree;
-		stock::list < stock::text > content_opened;
-		stock::text content_opened_to;
-		stock::text content_tree_root;
-		int32_t content_tree_at = -1000000;
-		stock::text content_search;
-		stock::list < listing_entry > content_everything;
-		stock::text content_everything_root;
-		int32_t content_everything_at = -1000000;
-		stock::list < file_labels > content_labels;
-		stock::list < saved_search > content_saved;
-		int32_t content_labels_at = -1000000;
-		stock::text content_log_last;
+		content_view content;
 		tuning_state tuning;
 		stock::list < stock::text > defaults_changed;
-		stock::group < stock::text > content_unused;
 		bool import_asked = false;
 		bool script_asked = false;
 		bool scrubbing = false;
@@ -374,6 +372,15 @@ namespace workshop {
 
 	};
 
+	struct shell;
+
+	struct game_tile {
+
+		shell* made = nullptr;
+		match::joined* guest = nullptr;
+
+	};
+
 	struct shell : shell_project {
 
 		const action_registry* registry = nullptr;
@@ -425,7 +432,7 @@ namespace workshop {
 		stock::list < stock::text > workspace_names;
 		stock::text shortcuts_search;
 		stock::text shortcut_picked;
-		int32_t workspace_read_at = -1000000;
+		int32_t workspace_read_at = SHELL_NEVER;
 		stock::list < stock::text > log;
 		int32_t log_seen = 0;
 		bool errors_hidden [ SHELL_PROBLEM_LEVELS ] = { false, false, false };

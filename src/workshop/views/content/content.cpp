@@ -37,34 +37,34 @@ void workshop::views_content ( shell& made ) {
 
 	stock::text root = browsing_root ( *made.at->game );
 
-	if ( made.content_folder.empty ( ) || !stock::path_holds ( root, made.content_folder ) )
-		made.content_folder = root;
+	if ( made.content.folder.empty ( ) || !stock::path_holds ( root, made.content.folder ) )
+		made.content.folder = root;
 
-	if ( !( made.content_listed == made.content_folder ) || ui.frame - made.content_read_at >= CONTENT_REFRESH ) {
+	if ( !( made.content.listed == made.content.folder ) || ui.frame - made.content.read_at >= CONTENT_REFRESH ) {
 
 		stock::text why;
 
-		if ( !listing_read ( made.content_folder, made.content_entries, why ) )
-			made.content_entries.clear ( );
+		if ( !listing_read ( made.content.folder, made.content.entries, why ) )
+			made.content.entries.clear ( );
 
-		made.content_listed = made.content_folder;
-		made.content_read_at = ui.frame;
-
-	}
-
-	if ( !( made.content_opened_to == made.content_folder ) ) {
-
-		browsing_open_to ( root, made.content_folder, made.content_opened );
-		made.content_opened_to = made.content_folder;
-		made.content_tree_at = -1000000;
+		made.content.listed = made.content.folder;
+		made.content.read_at = ui.frame;
 
 	}
 
-	if ( !( made.content_tree_root == root ) || ui.frame - made.content_tree_at >= CONTENT_REFRESH ) {
+	if ( !( made.content.opened_to == made.content.folder ) ) {
 
-		browsing_tree ( root, made.content_opened, made.content_tree );
-		made.content_tree_root = root;
-		made.content_tree_at = ui.frame;
+		browsing_open_to ( root, made.content.folder, made.content.opened );
+		made.content.opened_to = made.content.folder;
+		made.content.tree_at = SHELL_NEVER;
+
+	}
+
+	if ( !( made.content.tree_root == root ) || ui.frame - made.content.tree_at >= CONTENT_REFRESH ) {
+
+		browsing_tree ( root, made.content.opened, made.content.tree );
+		made.content.tree_root = root;
+		made.content.tree_at = ui.frame;
 
 	}
 
@@ -80,8 +80,8 @@ void workshop::views_content ( shell& made ) {
 	int32_t search = ui.nodes.count ( );
 	stock::text typed;
 
-	if ( gui::field_kept ( gui::text_field ( ui, "content search", made.content_search.get ( ), typed ) ) )
-		made.content_search = typed;
+	if ( gui::field_kept ( gui::text_field ( ui, "content search", made.content.search.get ( ), typed ) ) )
+		made.content.search = typed;
 
 	gui::field_hint ( ui, search, "Search" );
 	gui::with_icon ( ui, search, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
@@ -89,7 +89,7 @@ void workshop::views_content ( shell& made ) {
 
 	ui.nodes [ search ].want_width = before && before->width < CONTENT_DETAILS_WIDE ? CONTENT_SEARCH_NARROW : CONTENT_SEARCH_WIDTH;
 
-	stock::text filter = ui.nodes [ search ].focused ? ui.editing : made.content_search;
+	stock::text filter = ui.nodes [ search ].focused ? ui.editing : made.content.search;
 	content_query query;
 
 	querying_parse ( filter, query );
@@ -101,26 +101,26 @@ void workshop::views_content ( shell& made ) {
 
 	stock::text last = made.log.empty ( ) ? stock::text ( ) : made.log.back ( );
 
-	if ( ui.frame - made.content_labels_at >= CONTENT_REFRESH || !( last == made.content_log_last ) ) {
+	if ( ui.frame - made.content.labels_at >= CONTENT_REFRESH || !( last == made.content.log_last ) ) {
 
-		labeling_read ( made.at->game->folder, made.content_labels );
-		searching_read ( made.at->game->folder, made.content_saved );
-		made.content_labels_at = ui.frame;
-		made.content_log_last = last;
+		labeling_read ( made.at->game->folder, made.content.labels );
+		searching_read ( made.at->game->folder, made.content.saved );
+		made.content.labels_at = ui.frame;
+		made.content.log_last = last;
 
 	}
 
 	bool everywhere = !querying_empty ( query ) && !query.here;
 
-	if ( everywhere && ( !( made.content_everything_root == root ) || ui.frame - made.content_everything_at >= CONTENT_REFRESH ) ) {
+	if ( everywhere && ( !( made.content.everything_root == root ) || ui.frame - made.content.everything_at >= CONTENT_REFRESH ) ) {
 
-		querying_walk ( root, made.content_everything );
-		made.content_everything_root = root;
-		made.content_everything_at = ui.frame;
+		querying_walk ( root, made.content.everything );
+		made.content.everything_root = root;
+		made.content.everything_at = ui.frame;
 
 	}
 
-	const stock::list < listing_entry >& entries = everywhere ? made.content_everything : made.content_entries;
+	const stock::list < listing_entry >& entries = everywhere ? made.content.everything : made.content.entries;
 	int32_t split = gui::row ( ui, "split" );
 
 	gui::grow ( ui, split, 1.0f );
@@ -145,14 +145,14 @@ void workshop::views_content ( shell& made ) {
 		const listing_entry& one = entries [ i ];
 		stock::text relative = querying_relative ( root, one.path );
 
-		if ( !querying_empty ( query ) && !querying_matches ( query, one, everywhere ? relative : one.name, labeling_of ( made.content_labels, relative ) ) )
+		if ( !querying_empty ( query ) && !querying_matches ( query, one, everywhere ? relative : one.name, labeling_of ( made.content.labels, relative ) ) )
 			continue;
 
-		if ( query.unused && !made.content_unused.has ( stock::path_normalize ( one.path ) ) )
+		if ( query.unused && !made.content.unused.has ( stock::path_normalize ( one.path ) ) )
 			continue;
 
 		int32_t place = ui.nodes.count ( );
-		int32_t done = gui::tile ( ui, one.path.get ( ), one.name.get ( ), views_content_glyph ( one.kind ), made.content_picked == one.path, i, one.kind == listing_kind::PICTURE ? one.path.get ( ) : nullptr );
+		int32_t done = gui::tile ( ui, one.path.get ( ), one.name.get ( ), views_content_glyph ( one.kind ), made.content.picked == one.path, i, one.kind == listing_kind::PICTURE ? one.path.get ( ) : nullptr );
 
 		if ( everywhere )
 			ui.nodes [ place ].tip = relative;
@@ -211,7 +211,7 @@ void workshop::views_content ( shell& made ) {
 
 void workshop::views_content_pick ( shell& made, const stock::text& path, listing_kind kind ) {
 
-	made.content_picked = path;
+	made.content.picked = path;
 	made.tuning.path = kind == listing_kind::FOLDER ? stock::text ( ) : stock::path_normalize ( path );
 	made.tuning.over = made.selected;
 	made.tuning.read_for = stock::text ( );
@@ -251,7 +251,7 @@ void workshop::views_content_crumbs ( shell& made, const stock::text& root ) {
 
 	gui::context& ui = made.ui;
 	stock::list < stock::text > folders;
-	stock::text at = made.content_folder;
+	stock::text at = made.content.folder;
 	int32_t row = gui::row ( ui, "crumbs", 0.0f );
 
 	gui::align ( ui, row, gui::node_align::CENTER );
@@ -276,7 +276,7 @@ void workshop::views_content_crumbs ( shell& made, const stock::text& root ) {
 		int32_t more = ui.nodes.count ( );
 
 		if ( gui::selectable ( ui, CONTENT_CRUMBS_MORE, false, folders.count ( ) ) )
-			made.content_folder = folders [ first + 1 ];
+			made.content.folder = folders [ first + 1 ];
 
 		ui.nodes [ more ].ink = gui::tone::TEXT_DIM;
 		ui.nodes [ more ].padding = made.look.space_small;
@@ -305,7 +305,7 @@ void workshop::views_content_crumbs ( shell& made, const stock::text& root ) {
 		int32_t step = ui.nodes.count ( );
 
 		if ( gui::selectable ( ui, name.get ( ), false, i ) )
-			made.content_folder = folders [ i ];
+			made.content.folder = folders [ i ];
 
 		ui.nodes [ step ].ink = gui::tone::TEXT_DIM;
 		ui.nodes [ step ].padding = made.look.space_small;
@@ -356,11 +356,11 @@ stock::text workshop::views_content_folders ( shell& made ) {
 	ui.nodes [ side ].grow = 0.0f;
 	ui.nodes [ side ].want_width = CONTENT_TREE_WIDTH;
 
-	for ( int32_t i = 0; i < made.content_saved.count ( ); i++ ) {
+	for ( int32_t i = 0; i < made.content.saved.count ( ); i++ ) {
 
-		const saved_search& one = made.content_saved [ i ];
+		const saved_search& one = made.content.saved [ i ];
 		int32_t at = ui.nodes.count ( );
-		int32_t done = gui::tree_row ( ui, one.name.get ( ), gui::glyph::SEARCH, 0, TREE_LEAF, made.content_search == one.query, CONTENT_SAVED_KEYS + i );
+		int32_t done = gui::tree_row ( ui, one.name.get ( ), gui::glyph::SEARCH, 0, TREE_LEAF, made.content.search == one.query, CONTENT_SAVED_KEYS + i );
 
 		ui.nodes [ at ].tip = one.query;
 
@@ -369,7 +369,7 @@ stock::text workshop::views_content_folders ( shell& made ) {
 
 	}
 
-	if ( !made.content_saved.empty ( ) ) {
+	if ( !made.content.saved.empty ( ) ) {
 
 		int32_t line = gui::column ( ui, "saved line" );
 
@@ -379,11 +379,11 @@ stock::text workshop::views_content_folders ( shell& made ) {
 
 	}
 
-	for ( int32_t i = 0; i < made.content_tree.count ( ); i++ ) {
+	for ( int32_t i = 0; i < made.content.tree.count ( ); i++ ) {
 
-		const folder_row& one = made.content_tree [ i ];
+		const folder_row& one = made.content.tree [ i ];
 		int32_t fold = !one.folder || !one.inner ? TREE_LEAF : one.open ? TREE_OPEN : TREE_CLOSED;
-		bool picked = one.folder ? made.content_folder == one.path && made.content_picked.empty ( ) && made.content_search.empty ( ) : made.content_picked == one.path;
+		bool picked = one.folder ? made.content.folder == one.path && made.content.picked.empty ( ) && made.content.search.empty ( ) : made.content.picked == one.path;
 		int32_t at = ui.nodes.count ( );
 		int32_t done = gui::tree_row ( ui, one.name.get ( ), one.folder ? gui::glyph::FOLDER : views_content_glyph ( one.kind ), one.depth, fold, picked, i );
 		bool twice = started && ui.pointer.twice && at < ui.nodes.count ( ) && ui.nodes [ at ].hovered;
@@ -392,20 +392,20 @@ stock::text workshop::views_content_folders ( shell& made ) {
 
 		if ( done == TREE_PICKED && one.folder ) {
 
-			made.content_folder = one.path;
-			made.content_picked = stock::text ( );
+			made.content.folder = one.path;
+			made.content.picked = stock::text ( );
 
-			if ( one.inner && !one.open && made.content_opened.find ( one.path ) < 0 ) {
+			if ( one.inner && !one.open && made.content.opened.find ( one.path ) < 0 ) {
 
-				made.content_opened.push ( one.path );
-				made.content_tree_at = -1000000;
+				made.content.opened.push ( one.path );
+				made.content.tree_at = SHELL_NEVER;
 
 			}
 
 		} else if ( done == TREE_PICKED ) {
 
-			made.content_folder = stock::path_parent ( one.path );
-			made.content_opened_to = made.content_folder;
+			made.content.folder = stock::path_parent ( one.path );
+			made.content.opened_to = made.content.folder;
 			views_content_pick ( made, one.path, one.kind );
 
 		}
@@ -415,14 +415,14 @@ stock::text workshop::views_content_folders ( shell& made ) {
 
 		if ( done == TREE_FOLDED && one.folder ) {
 
-			int32_t place = made.content_opened.find ( one.path );
+			int32_t place = made.content.opened.find ( one.path );
 
 			if ( place >= 0 )
-				made.content_opened.remove ( place );
+				made.content.opened.remove ( place );
 			else
-				made.content_opened.push ( one.path );
+				made.content.opened.push ( one.path );
 
-			made.content_tree_at = -1000000;
+			made.content.tree_at = SHELL_NEVER;
 
 		}
 
@@ -439,13 +439,13 @@ void workshop::views_content_details ( shell& made, bool searching, int32_t foun
 	gui::context& ui = made.ui;
 	const listing_entry* picked = nullptr;
 
-	for ( const listing_entry& one : made.content_entries )
-		if ( one.path == made.content_picked )
+	for ( const listing_entry& one : made.content.entries )
+		if ( one.path == made.content.picked )
 			picked = &one;
 
-	for ( int32_t i = 0; !picked && i < made.content_everything.count ( ); i++ )
-		if ( made.content_everything [ i ].path == made.content_picked )
-			picked = &made.content_everything [ i ];
+	for ( int32_t i = 0; !picked && i < made.content.everything.count ( ); i++ )
+		if ( made.content.everything [ i ].path == made.content.picked )
+			picked = &made.content.everything [ i ];
 
 	int32_t row = gui::row ( ui, "details", made.look.space );
 
@@ -456,7 +456,7 @@ void workshop::views_content_details ( shell& made, bool searching, int32_t foun
 
 	if ( !picked ) {
 
-		int32_t count = searching ? found : made.content_entries.count ( );
+		int32_t count = searching ? found : made.content.entries.count ( );
 
 		gui::label ( ui, stock::text ( stock::writer ( ).number ( count ).add ( searching ? " found" : count == 1 ? " item" : " items" ).get ( ) ).get ( ), gui::tone::TEXT_DIM );
 		gui::end ( ui );
@@ -488,7 +488,7 @@ void workshop::views_content_details ( shell& made, bool searching, int32_t foun
 	if ( picked->kind != listing_kind::FOLDER && made.at && made.at->game ) {
 
 		stock::text relative = querying_relative ( browsing_root ( *made.at->game ), picked->path );
-		const stock::list < stock::text >* labels = labeling_of ( made.content_labels, relative );
+		const stock::list < stock::text >* labels = labeling_of ( made.content.labels, relative );
 		stock::text shown = labels ? labeling_join ( *labels ) : stock::text ( );
 		stock::text typed;
 

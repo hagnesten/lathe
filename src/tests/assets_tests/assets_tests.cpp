@@ -771,12 +771,12 @@ void tests::assets_changes_rescan_and_reload ( check& report ) {
 
 	}
 
-	made.content_read_at = 5;
+	made.content.read_at = 5;
 	workshop::shell_files_changed ( made, game, changes, reload );
 	assets_settle ( made );
 	report.expect ( reload.count ( ) == 2 && reload [ 0 ] == stock::path_join ( game, "art/new.png" ) && reload [ 1 ] == stock::path_join ( game, "art/hero.png" ), "changed and new pictures are reloaded once each, code and removed files are not" );
 	report.expect ( os::file_exists ( content::sidecars_path ( stock::path_join ( game, "art/new.png" ) ) ) && made.intake.base.records.count ( ) == 2, "a new file starts a scan that gives it an asset file" );
-	report.expect ( made.content_read_at < 0, "and the Content view reads its folder again" );
+	report.expect ( made.content.read_at < 0, "and the Content view reads its folder again" );
 
 	os::file_remove ( content::sidecars_path ( stock::path_join ( game, "art/hero.png" ) ) );
 	changes.clear ( );

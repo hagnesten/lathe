@@ -106,8 +106,8 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.game_shape = &made.game_shape;
 	at.hdr_range = &made.hdr_range;
 	at.shipped = &made.shipped;
-	at.content = &made.content_folder;
-	at.content_search = &made.content_search;
+	at.content = &made.content.folder;
+	at.content_search = &made.content.search;
 	at.finding = &made.finding;
 	at.reference = &made.reference;
 	at.kept = &made.kept;
@@ -1767,8 +1767,8 @@ void workshop::shell_finder_pick ( shell& made, const find_hit& hit ) {
 
 	if ( hit.kind == FINDING_FILE ) {
 
-		made.content_folder = stock::path_parent ( hit.path );
-		made.content_picked = hit.path;
+		made.content.folder = stock::path_parent ( hit.path );
+		made.content.picked = hit.path;
 		shell_show ( made, dock_view::CONTENT );
 
 		return;
@@ -2055,8 +2055,8 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 
 	if ( !changes.empty ( ) ) {
 
-		made.content_read_at = -1000000;
-		made.content_tree_at = -1000000;
+		made.content.read_at = SHELL_NEVER;
+		made.content.tree_at = SHELL_NEVER;
 
 	}
 
@@ -2105,11 +2105,11 @@ void workshop::shell_intake ( shell& made ) {
 
 	if ( content::intake_take ( made.intake ) ) {
 
-		made.content_unused.clear ( );
+		made.content.unused.clear ( );
 
 		for ( const content::link_file& one : made.intake.links.files )
 			if ( content::links_unused ( one ) )
-				made.content_unused.add ( one.path );
+				made.content.unused.add ( one.path );
 
 		shell_brought ( made );
 
@@ -2151,10 +2151,10 @@ void workshop::shell_brought ( shell& made ) {
 		int32_t end = done.value.find ( "\t" );
 
 		if ( done.fine && end > 0 )
-			made.content_picked = done.value.part ( 0, end );
+			made.content.picked = done.value.part ( 0, end );
 
-		made.content_read_at = -1000000;
-		made.content_tree_at = -1000000;
+		made.content.read_at = SHELL_NEVER;
+		made.content.tree_at = SHELL_NEVER;
 
 	}
 

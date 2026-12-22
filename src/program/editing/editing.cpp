@@ -253,7 +253,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 			stock::text place = stock::path_join ( workshop::browsing_root ( *state.at.game ), stock::text ( content ) );
 			bool folder = os::file_is_folder ( place );
 
-			made->content_folder = folder ? place : stock::path_parent ( place );
+			made->content.folder = folder ? place : stock::path_parent ( place );
 
 			if ( !folder )
 				workshop::views_content_pick ( *made, place, workshop::listing_kind_of ( place, false ) );
@@ -1683,7 +1683,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			made.import_asked = false;
 
-			if ( shown && feed.empty ( ) && os::dialog_pick ( shown, "Import files", made.content_folder, "Everything Lathe imports", content::kinds_patterns ( ).get ( ), true, picked ) )
+			if ( shown && feed.empty ( ) && os::dialog_pick ( shown, "Import files", made.content.folder, "Everything Lathe imports", content::kinds_patterns ( ).get ( ), true, picked ) )
 				workshop::shell_dropped ( made, picked );
 
 		}
@@ -1694,7 +1694,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			made.script_asked = false;
 
-			if ( shown && feed.empty ( ) && os::dialog_pick ( shown, "Run script", made.content_folder, "Scripts of editor actions", "*.steps", true, picked ) )
+			if ( shown && feed.empty ( ) && os::dialog_pick ( shown, "Run script", made.content.folder, "Scripts of editor actions", "*.steps", true, picked ) )
 				for ( const stock::text& one : picked )
 					workshop::shell_act ( made, workshop::action_line ( "script_run" ).text ( "path", one ) );
 

@@ -107,7 +107,7 @@ void tests::placing_drags_from_content_into_the_scene ( check& report ) {
 	at.game = &opened;
 	fonts::pixel_font_open ( bytes, font );
 	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
-	made.content_folder = stock::path_normalize ( stock::path_join ( game, "art" ) );
+	made.content.folder = stock::path_normalize ( stock::path_join ( game, "art" ) );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

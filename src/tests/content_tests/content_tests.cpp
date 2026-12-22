@@ -179,7 +179,7 @@ void tests::content_view_browses_the_game_folder ( check& report ) {
 
 	}
 
-	if ( !report.expect ( tiles == 4 && module.kind == gui::node_kind::TILE && made.content_folder == game && shell_node ( made, gui::node_kind::TEXT, "4 items" ), "the Content view opens on the game's folder, a tile for each entry" ) )
+	if ( !report.expect ( tiles == 4 && module.kind == gui::node_kind::TILE && made.content.folder == game && shell_node ( made, gui::node_kind::TEXT, "4 items" ), "the Content view opens on the game's folder, a tile for each entry" ) )
 		return;
 
 	float x = module.x + module.width * 0.5f;
@@ -189,7 +189,7 @@ void tests::content_view_browses_the_game_folder ( check& report ) {
 	shell_frame_point ( made, x, y, true );
 	shell_frame_point ( made, x, y, false );
 	shell_frame_point ( made, x, y, false );
-	report.expect ( made.content_picked == stock::path_join ( game, "module" ) && shell_node ( made, gui::node_kind::TEXT, "folder" ) && made.content_folder == game, "a click picks an entry and shows what it is" );
+	report.expect ( made.content.picked == stock::path_join ( game, "module" ) && shell_node ( made, gui::node_kind::TEXT, "folder" ) && made.content.folder == game, "a click picks an entry and shows what it is" );
 
 	gui::pointer_state twice;
 
@@ -201,12 +201,12 @@ void tests::content_view_browses_the_game_folder ( check& report ) {
 	workshop::shell_frame ( made, 1280.0f, 720.0f, twice );
 	shell_frame_point ( made, x, y, false );
 	shell_frame_point ( made, x, y, false );
-	report.expect ( made.content_folder == stock::path_join ( game, "module" ) && made.log.back ( ).starts ( "content_show folder=" ) && shell_node ( made, gui::node_kind::TEXT, "rules.cpp" ), "a double click on a folder opens it, through content_show" );
+	report.expect ( made.content.folder == stock::path_join ( game, "module" ) && made.log.back ( ).starts ( "content_show folder=" ) && shell_node ( made, gui::node_kind::TEXT, "rules.cpp" ), "a double click on a folder opens it, through content_show" );
 	report.expect ( shell_node ( made, gui::node_kind::SELECTABLE, "Bench" ) && shell_node ( made, gui::node_kind::TEXT, "module" ), "the path above it leads back up" );
 
 	shell_click ( made, gui::node_kind::SELECTABLE, "Bench" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( made.content_folder == game, "and a click on a folder in the path goes there" );
+	report.expect ( made.content.folder == game, "and a click on a folder in the path goes there" );
 
 	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "content_show folder=\"" ).add ( stock::path_join ( game, "art" ) ).letter ( '"' ).get ( ) ).get ( ) );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -217,7 +217,7 @@ void tests::content_view_browses_the_game_folder ( check& report ) {
 	steps.push ( stock::path_join ( game, "art" ) );
 	steps.push ( game );
 	report.expect ( workshop::views_content_crumbs_shown ( made, steps, 1000.0f ) == 3 && workshop::views_content_crumbs_shown ( made, steps, 1.0f ) == 1, "a narrow view keeps the folder shown and leaves out the ones furthest up" );
-	report.expect ( made.content_folder == stock::path_join ( game, "art" ) && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONTENT ) ) && shell_node ( made, gui::node_kind::TEXT, "hero.png" ), "content_show opens a folder in the view from the console or an agent" );
+	report.expect ( made.content.folder == stock::path_join ( game, "art" ) && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONTENT ) ) && shell_node ( made, gui::node_kind::TEXT, "hero.png" ), "content_show opens a folder in the view from the console or an agent" );
 	os::folder_remove_tree ( root );
 
 }
@@ -301,7 +301,7 @@ void tests::content_finder_finds_actions_entities_and_files ( check& report ) {
 
 	shell_click ( made, gui::node_kind::MENU_ITEM, "hero.png" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( !made.finding && made.content_picked == stock::path_join ( game, "art/hero.png" ) && made.content_folder == stock::path_join ( game, "art" ) && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONTENT ) ), "a file is shown in the Content view, picked, even when the finder opens again right after a pick" );
+	report.expect ( !made.finding && made.content.picked == stock::path_join ( game, "art/hero.png" ) && made.content.folder == stock::path_join ( game, "art" ) && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONTENT ) ), "a file is shown in the Content view, picked, even when the finder opens again right after a pick" );
 
 	workshop::shell_shortcut ( made, "Ctrl+K" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

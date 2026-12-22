@@ -419,11 +419,11 @@ void tests::editing_leaves_nothing_of_the_last_project ( check& report ) {
 			made->errors_search = stock::text ( "undeclared" );
 			made->finder_typed = stock::text ( "tree" );
 			made->scene_name = stock::text ( "cave" );
-			made->content_search = stock::text ( "tree" );
-			made->content_everything_root = root;
-			made->content_everything.push ( workshop::listing_entry ( ) );
-			made->content_labels.push ( workshop::file_labels ( ) );
-			made->content_saved.push ( workshop::saved_search ( ) );
+			made->content.search = stock::text ( "tree" );
+			made->content.everything_root = root;
+			made->content.everything.push ( workshop::listing_entry ( ) );
+			made->content.labels.push ( workshop::file_labels ( ) );
+			made->content.saved.push ( workshop::saved_search ( ) );
 			made->output_build.push ( stock::text ( "the first build" ) );
 			made->animation.clip = 5;
 			made->animation.recording = true;
@@ -445,7 +445,7 @@ void tests::editing_leaves_nothing_of_the_last_project ( check& report ) {
 			report.expect ( !made->network.running && !made->play.controlled, "the networked game ended with its project, and so did its controls" );
 			report.expect ( made->code_docs.empty ( ) && made->code_active < 0 && made->code_find.empty ( ) && made->errors_search.empty ( ) && made->output_build.find ( stock::text ( "the first build" ) ) < 0, "no code, search or build output of the first project is left" );
 			report.expect ( made->selected == 0 && made->chosen.empty ( ) && made->folded.empty ( ) && made->hierarchy_search.empty ( ) && made->finder_typed.empty ( ) && made->table_type.empty ( ) && made->carrying.path.empty ( ), "nor a selection, a search or a file being dragged" );
-			report.expect ( made->content_search.empty ( ) && made->content_everything_root.empty ( ) && made->content_everything.empty ( ) && made->content_labels.empty ( ) && made->content_saved.empty ( ), "nor its files, labels and saved searches" );
+			report.expect ( made->content.search.empty ( ) && made->content.everything_root.empty ( ) && made->content.everything.empty ( ) && made->content.labels.empty ( ) && made->content.saved.empty ( ), "nor its files, labels and saved searches" );
 			report.expect ( made->animation.clip == 0 && !made->animation.recording && made->machine.path.empty ( ) && made->turning.path.empty ( ), "nor the clip, machine and turned sheet that were being edited" );
 			report.expect ( made->state_typed.empty ( ) && made->presets.typed.empty ( ) && made->scene_name.empty ( ) && made->shelving.compared.empty ( ), "nor a name typed for a state, a preset or a scene" );
 			report.expect ( !made->bookmarks.marks [ 1 ].used && made->hiding.hidden.empty ( ) && made->brush.tool == BRUSHES_NONE && !made->weights.held && made->weights.bone == 0, "nor bookmarks, hidden entities or a brush in the scene views" );

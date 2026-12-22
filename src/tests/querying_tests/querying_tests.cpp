@@ -113,7 +113,7 @@ void tests::querying_content_view_searches_the_whole_game ( check& report ) {
 	workshop::shell_act ( made, "content_search query=kind:picture" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( made.content_search == "kind:picture" && shell_node ( made, gui::node_kind::TEXT, "hero.png" ) && !shell_node ( made, gui::node_kind::TEXT, "rules.cpp" ) && shell_node ( made, gui::node_kind::BUTTON, "Save search" ), "a query searches the whole game, the pictures in every folder, and can be saved" );
+	report.expect ( made.content.search == "kind:picture" && shell_node ( made, gui::node_kind::TEXT, "hero.png" ) && !shell_node ( made, gui::node_kind::TEXT, "rules.cpp" ) && shell_node ( made, gui::node_kind::BUTTON, "Save search" ), "a query searches the whole game, the pictures in every folder, and can be saved" );
 
 	workshop::shell_act ( made, "content_search query=kind:nope" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -132,9 +132,9 @@ void tests::querying_content_view_searches_the_whole_game ( check& report ) {
 
 	shell_click ( made, gui::node_kind::SELECTABLE, "Fruit" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( made.content_search == "label:fruit" && shell_node ( made, gui::node_kind::TEXT, "hero.png" ) != nullptr, "picking it searches for it, finding the labeled picture" );
+	report.expect ( made.content.search == "label:fruit" && shell_node ( made, gui::node_kind::TEXT, "hero.png" ) != nullptr, "picking it searches for it, finding the labeled picture" );
 
-	made.content_picked = stock::path_normalize ( stock::path_join ( stock::path_join ( root, "Bench" ), "art/hero.png" ) );
+	made.content.picked = stock::path_normalize ( stock::path_join ( stock::path_join ( root, "Bench" ), "art/hero.png" ) );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( shell_field ( made, "fruit" ) != nullptr, "the picked file's labels show below the tiles, ready to change" );
 	os::folder_remove_tree ( root );

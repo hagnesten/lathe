@@ -225,7 +225,7 @@ void tests::needs_show_in_the_inspector_and_the_search ( check& report ) {
 	shell_click ( made, gui::node_kind::SELECTABLE, "project/bench.scene" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( made.content_picked == stock::path_join ( bench.game, "project/bench.scene" ) && made.content_folder == stock::path_join ( bench.game, "project" ), "a click on one goes to it" );
+	report.expect ( made.content.picked == stock::path_join ( bench.game, "project/bench.scene" ) && made.content.folder == stock::path_join ( bench.game, "project" ), "a click on one goes to it" );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Named but missing 1 file" ) && shell_node ( made, gui::node_kind::SELECTABLE, "art/lost.png" ), "where the names of missing files are listed" );
 
 	int32_t notes = shell_audit_notes ( made, 1920.0f, 1080.0f, said ) + shell_audit_notes ( made, 1100.0f, 700.0f, said );
@@ -235,7 +235,7 @@ void tests::needs_show_in_the_inspector_and_the_search ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "old.wav" ) && shell_node ( made, gui::node_kind::TEXT, "level.tmx" ) && !shell_node ( made, gui::node_kind::TEXT, "coin.wav" ), "the search finds what nothing uses" );
-	report.expect ( workshop::shell_leave_project ( made ) && made.content_unused.count ( ) == 0 && made.content_everything.empty ( ) && made.content_labels.empty ( ), "another project starts without this one's files and labels" );
+	report.expect ( workshop::shell_leave_project ( made ) && made.content.unused.count ( ) == 0 && made.content.everything.empty ( ) && made.content.labels.empty ( ), "another project starts without this one's files and labels" );
 
 }
 
