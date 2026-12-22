@@ -37,7 +37,7 @@ int32_t ship::meter_rows ( const match::meter_facts* online, const play::delay_w
 
 }
 
-void ship::meter_draw ( const match::meter_facts* online, const play::delay_watch& presses, const fonts::face& font, graphics::canvas& paint, float width, float height ) {
+void ship::meter_draw ( const match::meter_facts* online, const stock::text& trouble, const play::delay_watch& presses, const fonts::face& font, graphics::canvas& paint, float width, float height ) {
 
 	const float back [ 4 ] = { 0.05f, 0.05f, 0.05f, 0.8f };
 	const float dim [ 4 ] = { 0.65f, 0.65f, 0.65f, 1.0f };
@@ -55,15 +55,27 @@ void ship::meter_draw ( const match::meter_facts* online, const play::delay_watc
 
 	if ( online )
 		match::metering_say ( *online, said );
-	else
+	else if ( trouble.empty ( ) )
 		said.add ( "Not online" );
+	else
+		said.letter ( stock::upper ( trouble.get ( ) [ 0 ] ) ).add ( trouble.get ( ) + 1 );
 
-	graphics::canvas_rounded ( paint, left, top, wide, line * static_cast < float > ( count + 1 ) + padding * 2.0f, 4.0f * scale, back );
-	meter_words ( paint, font, METER_TEXT * scale, said.get ( ), left + padding, top + padding, false, online && match::metering_cause ( *online ) != match::meter_cause::NONE ? wrong : bright );
+	fonts::text_layout first;
+	fonts::text_style style;
+	bool good = online ? match::metering_cause ( *online ) == match::meter_cause::NONE : trouble.empty ( );
+
+	style.size = METER_TEXT * scale;
+	style.wrap = wide - padding * 2.0f;
+	fonts::layout_text ( font, said.get ( ), said.size ( ), style, first );
+
+	float under = top + padding + line * static_cast < float > ( first.lines );
+
+	graphics::canvas_rounded ( paint, left, top, wide, under + line * static_cast < float > ( count ) + padding - top, 4.0f * scale, back );
+	graphics::canvas_text ( paint, font, SCREEN_FACE, style.size, first, stock::round ( left + padding ), stock::round ( top + padding ), good ? bright : wrong );
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
-		float y = top + padding + line * static_cast < float > ( i + 1 );
+		float y = under + line * static_cast < float > ( i );
 		stock::writer value;
 
 		value.fixed ( rows [ i ].value, rows [ i ].decimals ).add ( rows [ i ].unit );
@@ -73,6 +85,7 @@ void ship::meter_draw ( const match::meter_facts* online, const play::delay_watc
 	}
 
 }
+
 void ship::meter_words ( graphics::canvas& paint, const fonts::face& font, float size, const char* words, float x, float y, bool from_right, const float* color ) {
 
 	fonts::text_layout layout;

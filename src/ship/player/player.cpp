@@ -211,7 +211,7 @@ void ship::player_draw ( player_state& state, graphics::canvas& paint, float wid
 		play::play_draw ( *shown.in, shown.plan, shown.host, state.screen, paint, 0.0f, 0.0f, width, height, time, state.online.playing ? nullptr : &shown.smooth );
 
 	if ( state.online.metered )
-		meter_draw ( state.online.playing && state.online.measured.known ? &state.online.measured.facts : nullptr, state.presses, state.font, paint, width, height );
+		meter_draw ( state.online.playing && state.online.measured.known ? &state.online.measured.facts : nullptr, state.trouble, state.presses, state.font, paint, width, height );
 
 }
 

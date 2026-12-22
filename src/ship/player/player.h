@@ -32,6 +32,7 @@ namespace ship {
 		fonts::face font;
 		code::live_screen screen;
 		match::online online;
+		stock::text trouble;
 		play::delay_watch presses;
 		match::match_feed feed;
 

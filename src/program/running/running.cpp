@@ -201,6 +201,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 	graphics::canvas paint;
 	bool quit = screen.value == 0 || !graphics::canvas_start ( paint, on, gpu::surface_format ( on, screen ) );
 	bool fullscreen = false;
+	bool sent = state.online.wish.asked;
 	os::pad_hub pads;
 	bool pads_on = frames <= 0 && os::pads_start ( pads );
 	input::device_frame held;
@@ -309,7 +310,13 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 		if ( !state.online.problem.empty ( ) ) {
 
 			dedicated_fail ( "the online game", state.online.problem );
+			state.trouble = state.online.problem;
 			state.online.problem = stock::text ( );
+			state.online.metered = state.online.metered || sent;
+
+		} else if ( state.online.playing ) {
+
+			state.trouble = stock::text ( );
 
 		}
 
