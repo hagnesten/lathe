@@ -1846,6 +1846,9 @@
     <Filter Include="src\play\spatial">
       <UniqueIdentifier>{D0C4E02A-CC22-BD73-6861-E6076388EE72}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\spatial\air">
+      <UniqueIdentifier>{3CF3D6BB-0A67-9052-83F3-B34869FEBDE8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\spatial\falloff">
       <UniqueIdentifier>{B611CDB2-2C31-FEEF-E8B3-FC5A004A780D}</UniqueIdentifier>
     </Filter>
@@ -1854,6 +1857,9 @@
     </Filter>
     <Filter Include="src\play\spatial\motion">
       <UniqueIdentifier>{19E32FA9-528C-1D54-F57C-938676233C3D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\spatial\walls">
+      <UniqueIdentifier>{C27880A1-0434-3C9D-82BF-E7301C49A507}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\stepping">
       <UniqueIdentifier>{0251765D-348B-AE0D-835E-7DAFB922C0F0}</UniqueIdentifier>
@@ -2031,6 +2037,9 @@
     </Filter>
     <Filter Include="src\sound\effects">
       <UniqueIdentifier>{E2036E38-0DFE-47C6-A730-7FD06252D5FD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\effects\bands">
+      <UniqueIdentifier>{33088C5B-34AD-CB1C-A1B2-7D2B3B539091}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\effects\biquad">
       <UniqueIdentifier>{C0CB53E9-C4F5-2DEE-D76F-E108CB612649}</UniqueIdentifier>
@@ -3147,6 +3156,9 @@
     </Filter>
     <Filter Include="src\tests\space_tests">
       <UniqueIdentifier>{3E871D71-DD25-F9A1-528C-96E8CA687880}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\spatial_tests">
+      <UniqueIdentifier>{7D4E9A07-DCB2-6130-2BE6-D971760F1F5F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\spawn_tests">
       <UniqueIdentifier>{DA570A91-94ED-5933-CA44-43DD6AEFD5F9}</UniqueIdentifier>
@@ -5355,6 +5367,9 @@
     <ClCompile Include="src\play\solids\solids.cpp">
       <Filter>src\play\solids</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\spatial\air\air.cpp">
+      <Filter>src\play\spatial\air</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\spatial\falloff\falloff.cpp">
       <Filter>src\play\spatial\falloff</Filter>
     </ClCompile>
@@ -5363,6 +5378,9 @@
     </ClCompile>
     <ClCompile Include="src\play\spatial\motion\motion.cpp">
       <Filter>src\play\spatial\motion</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\spatial\walls\walls.cpp">
+      <Filter>src\play\spatial\walls</Filter>
     </ClCompile>
     <ClCompile Include="src\play\stepping\stepping.cpp">
       <Filter>src\play\stepping</Filter>
@@ -5513,6 +5531,9 @@
     </ClCompile>
     <ClCompile Include="src\ship\stamping\stamping.cpp">
       <Filter>src\ship\stamping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\effects\bands\bands.cpp">
+      <Filter>src\sound\effects\bands</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\effects\biquad\biquad.cpp">
       <Filter>src\sound\effects\biquad</Filter>
@@ -6524,6 +6545,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\space_tests\space_tests.cpp">
       <Filter>src\tests\space_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\spatial_tests\spatial_tests.cpp">
+      <Filter>src\tests\spatial_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp">
       <Filter>src\tests\spawn_tests</Filter>
@@ -8744,6 +8768,9 @@
     <ClInclude Include="src\play\solids\solids.h">
       <Filter>src\play\solids</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\spatial\air\air.h">
+      <Filter>src\play\spatial\air</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\spatial\falloff\falloff.h">
       <Filter>src\play\spatial\falloff</Filter>
     </ClInclude>
@@ -8752,6 +8779,9 @@
     </ClInclude>
     <ClInclude Include="src\play\spatial\motion\motion.h">
       <Filter>src\play\spatial\motion</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\spatial\walls\walls.h">
+      <Filter>src\play\spatial\walls</Filter>
     </ClInclude>
     <ClInclude Include="src\play\stepping\stepping.h">
       <Filter>src\play\stepping</Filter>
@@ -8908,6 +8938,9 @@
     </ClInclude>
     <ClInclude Include="src\ship\stamping\stamping.h">
       <Filter>src\ship\stamping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\effects\bands\bands.h">
+      <Filter>src\sound\effects\bands</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\effects\biquad\biquad.h">
       <Filter>src\sound\effects\biquad</Filter>
@@ -9958,6 +9991,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\space_tests\space_tests.h">
       <Filter>src\tests\space_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\spatial_tests\spatial_tests.h">
+      <Filter>src\tests\spatial_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h">
       <Filter>src\tests\spawn_tests</Filter>

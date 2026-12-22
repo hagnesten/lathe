@@ -219,6 +219,7 @@ void sound::voice::skip_ramps ( int32_t frames ) {
 	volume.skip ( frames );
 	fader.skip ( frames );
 	presence.skip ( frames );
+	tone.skip ( );
 
 	for ( int32_t i = 0; i < VOICE_MATRIX_ROOM; i++ )
 		matrix_now [ i ] = matrix_wanted [ i ];
@@ -292,6 +293,6 @@ float sound::voice::loudness ( ) const {
 	for ( int32_t i = 0; i < VOICE_MATRIX_ROOM; i++ )
 		most = stock::max ( most, stock::abs ( matrix_wanted [ i ] ) );
 
-	return volume.target * fader.target * most;
+	return volume.target * fader.target * most * tone.wanted.most ( );
 
 }

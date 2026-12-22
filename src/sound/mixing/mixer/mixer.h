@@ -171,6 +171,8 @@ namespace sound {
 
 		bool set_speed ( voice_id which, float speed );
 
+		bool set_tone ( voice_id which, const band_levels& levels, int32_t glide_frames = 0 );
+
 		bool set_looping ( voice_id which, bool looping );
 
 		bool set_priority ( voice_id which, int32_t priority );

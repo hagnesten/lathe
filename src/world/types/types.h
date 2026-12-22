@@ -221,6 +221,8 @@ namespace world {
 		int32_t sprite_3d = TYPES_NONE;
 		int32_t sound_3d = TYPES_NONE;
 		int32_t listener_3d = TYPES_NONE;
+		int32_t surface_3d = TYPES_NONE;
+		int32_t air_3d = TYPES_NONE;
 		int32_t curve = TYPES_NONE;
 		int32_t rigid_body_3d = TYPES_NONE;
 		int32_t collider_3d = TYPES_NONE;

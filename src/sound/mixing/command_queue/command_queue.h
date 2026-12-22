@@ -18,6 +18,7 @@ namespace sound {
 		MATRIX,
 		PITCH,
 		SPEED,
+		TONE,
 		LOOPING,
 		PRIORITY,
 		ROUTE,

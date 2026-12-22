@@ -564,9 +564,11 @@ SOURCES = \
 	src/play/session/session.cpp \
 	src/play/shadowing/shadowing.cpp \
 	src/play/solids/solids.cpp \
+	src/play/spatial/air/air.cpp \
 	src/play/spatial/falloff/falloff.cpp \
 	src/play/spatial/listeners/listeners.cpp \
 	src/play/spatial/motion/motion.cpp \
+	src/play/spatial/walls/walls.cpp \
 	src/play/stepping/stepping.cpp \
 	src/play/swaying/swaying.cpp \
 	src/play/taping/taping.cpp \
@@ -617,6 +619,7 @@ SOURCES = \
 	src/ship/meter/meter.cpp \
 	src/ship/player/player.cpp \
 	src/ship/stamping/stamping.cpp \
+	src/sound/effects/bands/bands.cpp \
 	src/sound/effects/biquad/biquad.cpp \
 	src/sound/effects/catalog/catalog.cpp \
 	src/sound/effects/chorus/chorus.cpp \
@@ -954,6 +957,7 @@ SOURCES = \
 	src/tests/sound_tests/sound_tests.cpp \
 	src/tests/sound_tools/sound_tools.cpp \
 	src/tests/space_tests/space_tests.cpp \
+	src/tests/spatial_tests/spatial_tests.cpp \
 	src/tests/spawn_tests/spawn_tests.cpp \
 	src/tests/specializing_tests/specializing_tests.cpp \
 	src/tests/spectrum_tests/spectrum_tests.cpp \
@@ -1709,9 +1713,11 @@ HEADERS = \
 	src/play/session/session.h \
 	src/play/shadowing/shadowing.h \
 	src/play/solids/solids.h \
+	src/play/spatial/air/air.h \
 	src/play/spatial/falloff/falloff.h \
 	src/play/spatial/listeners/listeners.h \
 	src/play/spatial/motion/motion.h \
+	src/play/spatial/walls/walls.h \
 	src/play/stepping/stepping.h \
 	src/play/swaying/swaying.h \
 	src/play/taping/taping.h \
@@ -1764,6 +1770,7 @@ HEADERS = \
 	src/ship/meter/meter.h \
 	src/ship/player/player.h \
 	src/ship/stamping/stamping.h \
+	src/sound/effects/bands/bands.h \
 	src/sound/effects/biquad/biquad.h \
 	src/sound/effects/catalog/catalog.h \
 	src/sound/effects/chorus/chorus.h \
@@ -2114,6 +2121,7 @@ HEADERS = \
 	src/tests/sound_tests/sound_tests.h \
 	src/tests/sound_tools/sound_tools.h \
 	src/tests/space_tests/space_tests.h \
+	src/tests/spatial_tests/spatial_tests.h \
 	src/tests/spawn_tests/spawn_tests.h \
 	src/tests/specializing_tests/specializing_tests.h \
 	src/tests/spectrum_tests/spectrum_tests.h \

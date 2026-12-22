@@ -26,7 +26,9 @@ namespace world {
 		ROWS_FIELD ( lathe::sound_3d, cone_level, .least = 0.0, .most = 1.0, .tip = "What is heard from behind it" ),
 		ROWS_FIELD ( lathe::sound_3d, doppler, .tip = "How much motion bends its pitch; 1 is as in life" ),
 		ROWS_FIELD ( lathe::sound_3d, priority, .tip = "When more play than the mixer has room for, the lowest go quiet first" ),
-		ROWS_FIELD ( lathe::sound_3d, speed, .least = 0.25, .most = 4.0, .tip = "How fast it plays at its own pitch" )
+		ROWS_FIELD ( lathe::sound_3d, speed, .least = 0.25, .most = 4.0, .tip = "How fast it plays at its own pitch" ),
+		ROWS_FIELD ( lathe::sound_3d, walls, .tip = "How much what stands between muffles it; 1 is as in life" ),
+		ROWS_FIELD ( lathe::sound_3d, air, .tip = "How much the air_3d of the scene dulls it from afar; 1 is as in life" )
 
 	};
 
@@ -36,6 +38,27 @@ namespace world {
 		ROWS_FIELD ( lathe::listener_3d, volume, .tip = "How loud this listener hears everything" ),
 		ROWS_FIELD ( lathe::listener_3d, active ),
 		ROWS_FIELD ( lathe::listener_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr const char* rows_words < lathe::surface_kind > [ ] = { "stone", "brick", "wood", "plaster", "glass", "metal", "earth", "water", "cloth" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::surface_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::surface_3d, kind, .names = rows_names < lathe::surface_kind > ( ), .tip = "What it is made of, for how it blocks and echoes sound" ),
+		ROWS_FIELD ( lathe::surface_3d, density, .tip = "Kilograms in a cubic meter; 0 is the usual for its kind" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::air_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::air_3d, temperature, .tip = "Degrees Celsius" ),
+		ROWS_FIELD ( lathe::air_3d, humidity, .tip = "Relative humidity in percent; dry air dulls more" ),
+		ROWS_FIELD ( lathe::air_3d, pressure, .tip = "In kilopascals" ),
+		ROWS_FIELD ( lathe::air_3d, loss, .tip = "How much of the loss is heard; 1 is as in life" )
 
 	};
 

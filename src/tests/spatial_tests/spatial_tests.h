@@ -1,0 +1,28 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "play/hearing/hearing.h"
+#include "sound/effects/bands/bands.h"
+
+#define SPATIAL_TESTS_RATE 48000
+#define SPATIAL_TESTS_FRAMES 48000
+
+namespace tests {
+
+	double spatial_tone_gain ( const sound::band_levels& levels, double frequency );
+
+	double spatial_loss ( float level );
+
+	world::entity spatial_wall ( world::world& game, stock::vector3d place, stock::vector3 size, uint32_t kind );
+
+	void spatial_bands_sum_to_the_whole ( check& report );
+
+	void spatial_air_dulls_far_sounds ( check& report );
+
+	void spatial_walls_lose_by_weight ( check& report );
+
+	void spatial_walls_muffle_an_emitter ( check& report );
+
+	void spatial_tests ( suite& into );
+
+}

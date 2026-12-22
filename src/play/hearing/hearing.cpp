@@ -168,6 +168,7 @@ void play::hearing_stop ( hearing_state& state ) {
 	state.noting = false;
 	state.noted.clear ( );
 	state.listeners.clear ( );
+	state.between.ready = false;
 	state.view_time = -1.0;
 
 }
@@ -754,7 +755,7 @@ double play::hearing_since ( hearing_state& state, const world::world& in ) {
 
 }
 
-play::hearing_way play::hearing_shape ( const listener& ear, const lathe::sound_3d& one, const stock::vector3d& place, const stock::quaternion& turn, const motion& moving ) {
+play::hearing_way play::hearing_shape ( const listener& ear, const air& around, const lathe::sound_3d& one, const stock::vector3d& place, const stock::quaternion& turn, const motion& moving ) {
 
 	stock::vector3 away = stock::relative ( place, ear.place );
 	float distance = stock::length ( away );
@@ -769,7 +770,8 @@ play::hearing_way play::hearing_shape ( const listener& ear, const lathe::sound_
 
 	made.gain *= falloff_cone ( one, stock::rotate ( turn, { 0.0f, 0.0f, -1.0f } ), -toward );
 	made.pan = stock::clamp ( stock::dot ( toward, stock::rotate ( ear.turn, { 1.0f, 0.0f, 0.0f } ) ), -1.0f, 1.0f );
-	made.bend = motion_doppler ( ear.moving.velocity, moving.velocity, toward, one.doppler, HEARING_SOUND_SPEED );
+	made.bend = motion_doppler ( ear.moving.velocity, moving.velocity, toward, one.doppler, around.speed );
+	air_dull ( around, distance, one.air, made.tone );
 
 	return made;
 
@@ -792,7 +794,9 @@ void play::hearing_update ( hearing_state& state, world::world& in, double secon
 
 	music_reclaim ( state.music );
 	hearing_retire ( state );
-	listeners_follow ( in, state.listeners, seconds, HEARING_SOUND_SPEED );
+	state.around = air_find ( in );
+	walls_follow ( state.between, seconds );
+	listeners_follow ( in, state.listeners, seconds, state.around.speed );
 
 	for ( hearing_voice& one : state.voices )
 		one.seen = false;
@@ -862,6 +866,7 @@ void play::hearing_start_voice ( hearing_state& state, hearing_voice& one, const
 	one.voice = state.mixer.play ( *source, how );
 	one.route = how.bus;
 	one.speed = how.speed;
+	one.tone = how.tone;
 
 }
 
@@ -885,13 +890,16 @@ void play::hearing_emitter ( hearing_state& state, world::world& in, world::enti
 	hearing_voice& voice = hearing_keep ( state, world::scene_key ( in, one ), stock::text ( named ? named : "" ) );
 	hearing_way best;
 
-	motion_follow ( voice.moving, placed.position, seconds, HEARING_SOUND_SPEED );
+	motion_follow ( voice.moving, placed.position, seconds, state.around.speed );
 
 	for ( const listener& ear : state.listeners ) {
 
-		hearing_way way = hearing_shape ( ear, settings, placed.position, placed.rotation, voice.moving );
+		hearing_way way = hearing_shape ( ear, state.around, settings, placed.position, placed.rotation, voice.moving );
 
-		if ( way.gain >= best.gain )
+		if ( way.gain > 0.0f && settings.walls > 0.0f )
+			walls_muffle ( state.between, in, placed.position, ear.place, one, settings.walls, way.tone );
+
+		if ( way.gain * way.tone.most ( ) >= best.gain * best.tone.most ( ) )
 			best = way;
 
 	}
@@ -904,6 +912,7 @@ void play::hearing_emitter ( hearing_state& state, world::world& in, world::enti
 	how.speed = hearing_speed ( settings.speed );
 	how.looping = settings.loop;
 	how.priority = settings.priority;
+	how.tone = best.tone;
 	how.bus = hearing_bus ( state, world::store_text ( in.data, routed ) );
 	voice.seen = true;
 	voice.gain = how.volume;
@@ -933,6 +942,9 @@ void play::hearing_emitter ( hearing_state& state, world::world& in, world::enti
 	state.mixer.set_pan ( voice.voice, how.pan );
 	state.mixer.set_pitch ( voice.voice, how.pitch );
 	state.mixer.set_priority ( voice.voice, how.priority );
+
+	if ( !voice.tone.same ( how.tone ) && state.mixer.set_tone ( voice.voice, how.tone, HEARING_GLIDE ) )
+		voice.tone = how.tone;
 
 	if ( voice.route != how.bus && state.mixer.set_route ( voice.voice, how.bus ) )
 		voice.route = how.bus;

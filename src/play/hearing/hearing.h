@@ -6,6 +6,8 @@
 #include "play/music/music.h"
 #include "play/spatial/listeners/listeners.h"
 #include "play/spatial/motion/motion.h"
+#include "play/spatial/air/air.h"
+#include "play/spatial/walls/walls.h"
 #include "play/speakers/speakers.h"
 #include "sound/mixing/mixer/mixer.h"
 #include "sound/mixing/desk/desk.h"
@@ -20,7 +22,6 @@
 #define HEARING_RATE 48000
 #define HEARING_PERIOD 480
 #define HEARING_CLIPS_MOST 256
-#define HEARING_SOUND_SPEED 343.2f
 #define HEARING_PITCH_LEAST 0.05f
 #define HEARING_PITCH_MOST 8.0f
 #define HEARING_FOLDER "sounds"
@@ -52,6 +53,7 @@ namespace play {
 		float gain = 0.0f;
 		float pan = 0.0f;
 		float speed = 1.0f;
+		sound::band_levels tone;
 		motion moving;
 
 	};
@@ -61,6 +63,7 @@ namespace play {
 		float gain = 0.0f;
 		float pan = 0.0f;
 		float bend = 1.0f;
+		sound::band_levels tone;
 
 	};
 
@@ -91,6 +94,8 @@ namespace play {
 		music_state music;
 		speakers_state speakers;
 		stock::list < listener > listeners;
+		air around;
+		walls between;
 		double view_time = -1.0;
 		int32_t played = 0;
 		stock::text problem;
@@ -194,6 +199,6 @@ namespace play {
 
 	void hearing_start_voice ( hearing_state& state, hearing_voice& one, const sound::voice_settings& how );
 
-	hearing_way hearing_shape ( const listener& ear, const lathe::sound_3d& one, const stock::vector3d& place, const stock::quaternion& turn, const motion& moving );
+	hearing_way hearing_shape ( const listener& ear, const air& around, const lathe::sound_3d& one, const stock::vector3d& place, const stock::quaternion& turn, const motion& moving );
 
 }

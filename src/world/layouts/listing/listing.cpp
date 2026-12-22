@@ -105,7 +105,9 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::exposure_3d, exposure_3d ),
 	ROWS_TYPE ( lathe::grading_3d, grading_3d ),
 	ROWS_TYPE ( lathe::lens_3d, lens_3d ),
-	ROWS_TYPE ( lathe::listener_3d, listener_3d )
+	ROWS_TYPE ( lathe::listener_3d, listener_3d ),
+	ROWS_TYPE ( lathe::surface_3d, surface_3d ),
+	ROWS_TYPE ( lathe::air_3d, air_3d )
 
 };
 

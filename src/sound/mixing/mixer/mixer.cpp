@@ -390,6 +390,23 @@ bool sound::mixer::set_speed ( voice_id which, float speed ) {
 
 }
 
+bool sound::mixer::set_tone ( voice_id which, const band_levels& levels, int32_t glide_frames ) {
+
+	if ( !playing ( which ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::TONE;
+	command.slot = static_cast < int32_t > ( which.slot );
+	command.generation = which.generation;
+	command.frames = glide_frames;
+	command.how.tone = levels;
+
+	return send ( command );
+
+}
+
 bool sound::mixer::set_looping ( voice_id which, bool looping ) {
 
 	return voice_command ( which, mixer_order::LOOPING, looping ? 1 : 0, 0, 0, 0.0f );
@@ -896,6 +913,12 @@ void sound::mixer::obey ( const mixer_command& command ) {
 
 			break;
 
+		case mixer_order::TONE:
+
+			each.tone.set ( command.how.tone, command.frames );
+
+			break;
+
 		case mixer_order::LOOPING: {
 
 			bool wanted = command.number != 0;
@@ -974,6 +997,7 @@ void sound::mixer::begin_voice ( const mixer_command& command ) {
 	each.fader.set ( how.fade_in > 0 ? 0.0f : 1.0f );
 	each.fader.go ( 1.0f, how.fade_in, how.crossfade );
 	each.presence.set ( 1.0f );
+	each.tone.set ( how.tone, 0 );
 	each.custom_matrix = command.has_matrix;
 
 	if ( command.has_matrix ) {
@@ -1269,6 +1293,8 @@ void sound::mixer::render_voice ( voice& each, int32_t offset, int32_t frames ) 
 
 	if ( each.stretch != STRETCHES_NONE )
 		stretches.slots [ each.stretch ].unit.process ( staged, frames );
+
+	each.tone.process ( staged, channels, frames, settings.sample_rate );
 
 	float level = each.volume.now * each.fader.now * each.presence.now;
 

@@ -57,24 +57,24 @@ void tests::hearing_shapes_by_distance_and_side ( check& report ) {
 
 	one.far = 20.0f;
 
-	play::hearing_way way = play::hearing_shape ( ear, one, { 0.5, 0.0, 0.0 }, ahead, still );
+	play::hearing_way way = play::hearing_shape ( ear, play::air ( ), one, { 0.5, 0.0, 0.0 }, ahead, still );
 
 	report.expect ( way.gain == 1.0f && way.pan == 1.0f, "inside its near distance a sound is at full volume, and one to the right is all in the right ear" );
-	way = play::hearing_shape ( ear, one, { -4.0, 0.0, 0.0 }, ahead, still );
+	way = play::hearing_shape ( ear, play::air ( ), one, { -4.0, 0.0, 0.0 }, ahead, still );
 	report.close ( way.gain, 0.25, 0.0001, "four meters out it is a quarter as loud, falling as one over distance" );
 	report.expect ( way.pan == -1.0f, "and one to the left is in the left ear" );
-	way = play::hearing_shape ( ear, one, { 0.0, 0.0, -10.0 }, ahead, still );
+	way = play::hearing_shape ( ear, play::air ( ), one, { 0.0, 0.0, -10.0 }, ahead, still );
 	report.close ( way.gain, 0.1, 0.0001, "ten meters out it is a tenth as loud" );
 	report.expect ( way.pan == 0.0f, "and one straight ahead is in both ears alike" );
-	way = play::hearing_shape ( ear, one, { 0.0, 0.0, -18.0 }, ahead, still );
+	way = play::hearing_shape ( ear, play::air ( ), one, { 0.0, 0.0, -18.0 }, ahead, still );
 	report.close ( way.gain, 1.0 / 36.0, 0.0001, "past four fifths of its far distance it fades to nothing" );
-	way = play::hearing_shape ( ear, one, { 0.0, 25.0, 0.0 }, ahead, still );
+	way = play::hearing_shape ( ear, play::air ( ), one, { 0.0, 25.0, 0.0 }, ahead, still );
 	report.expect ( way.gain == 0.0f, "and beyond it, it is silent" );
 
 	stock::quaternion west = { 0.0f, 0.70710678f, 0.0f, 0.70710678f };
 
 	ear.turn = west;
-	way = play::hearing_shape ( ear, one, { 0.0, 0.0, -1.0 }, ahead, still );
+	way = play::hearing_shape ( ear, play::air ( ), one, { 0.0, 0.0, -1.0 }, ahead, still );
 	report.close ( way.pan, 1.0, 0.0001, "turned to the west, a listener hears the north on the right" );
 
 }
@@ -204,6 +204,7 @@ void tests::hearing_hears_with_every_listener ( check& report ) {
 	os::folder_remove_tree ( root );
 
 }
+
 void tests::hearing_plays_emitters_where_they_are ( check& report ) {
 
 	stock::text root;

@@ -593,6 +593,8 @@ namespace lathe {
 		float doppler = 0.0f;
 		int32_t priority = 0;
 		float speed = 1.0f;
+		float walls = 0.0f;
+		float air = 1.0f;
 
 	};
 
@@ -601,6 +603,36 @@ namespace lathe {
 		float volume = 1.0f;
 		bool active = true;
 		bool spare [ 3 ] = { };
+
+	};
+
+	enum surface_kind : uint32_t {
+
+		SURFACE_STONE = 0,
+		SURFACE_BRICK = 1,
+		SURFACE_WOOD = 2,
+		SURFACE_PLASTER = 3,
+		SURFACE_GLASS = 4,
+		SURFACE_METAL = 5,
+		SURFACE_EARTH = 6,
+		SURFACE_WATER = 7,
+		SURFACE_CLOTH = 8
+
+	};
+
+	struct surface_3d {
+
+		uint32_t kind = SURFACE_STONE;
+		float density = 0.0f;
+
+	};
+
+	struct air_3d {
+
+		float temperature = 20.0f;
+		float humidity = 50.0f;
+		float pressure = 101.325f;
+		float loss = 1.0f;
 
 	};
 

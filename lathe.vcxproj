@@ -532,9 +532,11 @@
     <ClCompile Include="src\play\session\session.cpp" />
     <ClCompile Include="src\play\shadowing\shadowing.cpp" />
     <ClCompile Include="src\play\solids\solids.cpp" />
+    <ClCompile Include="src\play\spatial\air\air.cpp" />
     <ClCompile Include="src\play\spatial\falloff\falloff.cpp" />
     <ClCompile Include="src\play\spatial\listeners\listeners.cpp" />
     <ClCompile Include="src\play\spatial\motion\motion.cpp" />
+    <ClCompile Include="src\play\spatial\walls\walls.cpp" />
     <ClCompile Include="src\play\stepping\stepping.cpp" />
     <ClCompile Include="src\play\swaying\swaying.cpp" />
     <ClCompile Include="src\play\taping\taping.cpp" />
@@ -585,6 +587,7 @@
     <ClCompile Include="src\ship\meter\meter.cpp" />
     <ClCompile Include="src\ship\player\player.cpp" />
     <ClCompile Include="src\ship\stamping\stamping.cpp" />
+    <ClCompile Include="src\sound\effects\bands\bands.cpp" />
     <ClCompile Include="src\sound\effects\biquad\biquad.cpp" />
     <ClCompile Include="src\sound\effects\catalog\catalog.cpp" />
     <ClCompile Include="src\sound\effects\chorus\chorus.cpp" />
@@ -922,6 +925,7 @@
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
     <ClCompile Include="src\tests\sound_tools\sound_tools.cpp" />
     <ClCompile Include="src\tests\space_tests\space_tests.cpp" />
+    <ClCompile Include="src\tests\spatial_tests\spatial_tests.cpp" />
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp" />
     <ClCompile Include="src\tests\specializing_tests\specializing_tests.cpp" />
     <ClCompile Include="src\tests\spectrum_tests\spectrum_tests.cpp" />
@@ -1663,9 +1667,11 @@
     <ClInclude Include="src\play\session\session.h" />
     <ClInclude Include="src\play\shadowing\shadowing.h" />
     <ClInclude Include="src\play\solids\solids.h" />
+    <ClInclude Include="src\play\spatial\air\air.h" />
     <ClInclude Include="src\play\spatial\falloff\falloff.h" />
     <ClInclude Include="src\play\spatial\listeners\listeners.h" />
     <ClInclude Include="src\play\spatial\motion\motion.h" />
+    <ClInclude Include="src\play\spatial\walls\walls.h" />
     <ClInclude Include="src\play\stepping\stepping.h" />
     <ClInclude Include="src\play\swaying\swaying.h" />
     <ClInclude Include="src\play\taping\taping.h" />
@@ -1718,6 +1724,7 @@
     <ClInclude Include="src\ship\meter\meter.h" />
     <ClInclude Include="src\ship\player\player.h" />
     <ClInclude Include="src\ship\stamping\stamping.h" />
+    <ClInclude Include="src\sound\effects\bands\bands.h" />
     <ClInclude Include="src\sound\effects\biquad\biquad.h" />
     <ClInclude Include="src\sound\effects\catalog\catalog.h" />
     <ClInclude Include="src\sound\effects\chorus\chorus.h" />
@@ -2068,6 +2075,7 @@
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
     <ClInclude Include="src\tests\sound_tools\sound_tools.h" />
     <ClInclude Include="src\tests\space_tests\space_tests.h" />
+    <ClInclude Include="src\tests\spatial_tests\spatial_tests.h" />
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h" />
     <ClInclude Include="src\tests\specializing_tests\specializing_tests.h" />
     <ClInclude Include="src\tests\spectrum_tests\spectrum_tests.h" />

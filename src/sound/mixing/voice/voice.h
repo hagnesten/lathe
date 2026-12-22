@@ -4,6 +4,7 @@
 #include "sound/sources/clip/clip.h"
 #include "sound/sources/stream/stream.h"
 #include "sound/mixing/resampler/resampler.h"
+#include "sound/effects/bands/bands.h"
 
 #define VOICE_CHANNELS_MOST 8
 #define VOICE_MATRIX_ROOM 64
@@ -55,6 +56,7 @@ namespace sound {
 		int32_t fade_in = 0;
 		bool crossfade = false;
 		resample_quality quality = resample_quality::SINC;
+		band_levels tone;
 
 	};
 
@@ -90,6 +92,7 @@ namespace sound {
 		ramp volume;
 		ramp fader;
 		ramp presence;
+		bands tone;
 		float matrix_now [ VOICE_MATRIX_ROOM ] = { };
 		float matrix_wanted [ VOICE_MATRIX_ROOM ] = { };
 
