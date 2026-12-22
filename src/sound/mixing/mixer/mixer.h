@@ -5,6 +5,7 @@
 #include "sound/sources/clip/clip.h"
 #include "sound/mixing/voice/voice.h"
 #include "sound/mixing/command_queue/command_queue.h"
+#include "sound/mixing/stretches/stretches.h"
 #include "sound/effects/limiter/limiter.h"
 #include "sound/effects/unit/unit.h"
 
@@ -27,6 +28,7 @@ namespace sound {
 		int32_t sample_rate = 48000;
 		int32_t voices = 256;
 		int32_t mixed_voices = 64;
+		int32_t stretched_voices = 16;
 		int32_t buses = 16;
 		int32_t block_frames = 256;
 		int32_t commands = 1024;
@@ -51,6 +53,8 @@ namespace sound {
 		stock::atomic < uint32_t > generation;
 		stock::atomic < int64_t > position;
 		stock::atomic < int32_t > mixed;
+		stock::atomic < int32_t > channels;
+		stock::atomic < int32_t > stretched;
 
 	};
 
@@ -113,6 +117,7 @@ namespace sound {
 		int32_t scratch_room = 0;
 		limiter master;
 		command_queue commands;
+		stretch_pool stretches;
 		bool solo_any = false;
 		bool order_stale = true;
 		int64_t clock = 0;
@@ -163,6 +168,8 @@ namespace sound {
 		bool set_matrix ( voice_id which, const float* gains );
 
 		bool set_pitch ( voice_id which, float pitch );
+
+		bool set_speed ( voice_id which, float speed );
 
 		bool set_looping ( voice_id which, bool looping );
 
@@ -231,6 +238,12 @@ namespace sound {
 		void pick_mixed ( int32_t frames );
 
 		void run_voice ( int32_t slot, int32_t frames );
+
+		void set_step ( voice& each );
+
+		void fetch_voice ( voice& each, int32_t frames );
+
+		bool prime_voice ( voice& each );
 
 		void render_voice ( voice& each, int32_t offset, int32_t frames );
 

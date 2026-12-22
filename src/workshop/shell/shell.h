@@ -39,6 +39,7 @@
 #include "workshop/recovering/recovering.h"
 #include "workshop/picking/picking.h"
 #include "workshop/ramping/ramping.h"
+#include "workshop/bending/bending.h"
 #include "workshop/labeling/labeling.h"
 #include "content/intake/intake.h"
 #include "workshop/tuning/tuning.h"
@@ -412,6 +413,7 @@ namespace workshop {
 		bool scrubbing = false;
 		color_picking picking;
 		ramp_editing ramping;
+		curve_editing bending;
 		stock::list < stock::text > folded_sections;
 		hierarchy_view hierarchy;
 		context_menu context;

@@ -15,6 +15,12 @@ namespace tests {
 
 	void hearing_shapes_by_distance_and_side ( check& report );
 
+	void hearing_falls_off_by_the_chosen_curve ( check& report );
+
+	void hearing_bends_pitch_by_motion ( check& report );
+
+	void hearing_hears_with_every_listener ( check& report );
+
 	void hearing_plays_emitters_where_they_are ( check& report );
 
 	void hearing_plays_sounds_from_game_code ( check& report );

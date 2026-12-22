@@ -42,6 +42,7 @@
 #include "tests/conversion_tests/conversion_tests.h"
 #include "tests/cooking_tests/cooking_tests.h"
 #include "tests/crowd_tests/crowd_tests.h"
+#include "tests/curve_tests/curve_tests.h"
 #include "tests/declarations_tests/declarations_tests.h"
 #include "tests/deduced_tests/deduced_tests.h"
 #include "tests/depth_tests/depth_tests.h"
@@ -318,6 +319,7 @@ void tests::areas_add ( suite& into ) {
 	conversion_tests ( into );
 	cooking_tests ( into );
 	crowd_tests ( into );
+	curve_tests ( into );
 	declarations_tests ( into );
 	deduced_tests ( into );
 	depth_tests ( into );

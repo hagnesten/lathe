@@ -1,5 +1,7 @@
 #include "tests/mixer_tests/mixer_tests.h"
 #include "tests/sound_tools/sound_tools.h"
+#include "tests/effects_tests/effects_tests.h"
+#include "tests/spectrum_tests/spectrum_tests.h"
 #include "sound/mixing/levels/levels.h"
 #include "sound/mixing/resampler/resampler.h"
 #include "stock/math/scalar/scalar.h"
@@ -437,6 +439,80 @@ void tests::mixer_pitch_moves_through_the_clip_faster ( check& report ) {
 
 }
 
+void tests::mixer_speed_keeps_the_pitch ( check& report ) {
+
+	const float speeds [ 3 ] = { 2.0f, 0.5f, 0.8f };
+	sound::clip tone;
+
+	sound_fill_tone ( tone, 48000, 48000, 600.0, 0.5f );
+
+	for ( float speed : speeds ) {
+
+		sound::mixer desk;
+		sound::voice_settings how;
+		sound_take heard ( 1, 100800 );
+		int32_t lasted = 0;
+
+		desk.start ( sound_plain_settings ( 1, 48000 ) );
+		how.speed = speed;
+
+		sound::voice_id one = desk.play ( tone, how );
+
+		for ( ; lasted < 100800 && desk.playing ( one ); lasted += 240 ) {
+
+			float* part [ 1 ] = { heard.planes [ 0 ] + lasted };
+
+			desk.mix_planes ( part, 240 );
+
+		}
+
+		double wanted = 48000.0 / static_cast < double > ( speed );
+		double pitch = spectrum_tone_hertz ( heard.planes [ 0 ] + 7200, 9600, 600.0 );
+		double level = effects_decibels ( spectrum_tone_level ( heard.planes [ 0 ] + 7200, 9600, 600.0 ) / 0.5 );
+		double start = effects_decibels ( spectrum_tone_level ( heard.planes [ 0 ] + 480, 2400, 600.0 ) / 0.5 );
+		stock::writer said;
+
+		said.add ( "at a speed of " ).fixed ( static_cast < double > ( speed ), 1 ).add ( " a second of 600 Hz lasts " ).number ( lasted ).add ( " frames, at " ).fixed ( pitch, 2 ).add ( " Hz and " ).fixed ( level, 2 ).add ( " dB, " ).fixed ( start, 2 ).add ( " dB from the start" );
+		report.expect ( stock::abs ( static_cast < double > ( lasted ) - wanted ) <= 480.0 && stock::abs ( pitch - 600.0 ) < 0.3 && stock::abs ( level ) < 0.6 && stock::abs ( start ) < 1.5, said.get ( ) );
+
+	}
+
+	sound::mixer desk;
+	sound::mixer_settings small = sound_plain_settings ( 1, 48000 );
+	sound::voice_settings how;
+	sound_take heard ( 1, 24000 );
+
+	small.stretched_voices = 1;
+	desk.start ( small );
+	how.looping = true;
+
+	sound::voice_id one = desk.play ( tone, how );
+
+	desk.mix_planes ( heard.planes, 2400 );
+	report.expect ( desk.set_speed ( one, 1.5f ), "a playing voice takes a new speed" );
+	desk.mix_planes ( heard.planes, 24000 );
+
+	double pitch = spectrum_tone_hertz ( heard.planes [ 0 ] + 12000, 9600, 600.0 );
+
+	report.close ( pitch, 600.0, 0.3, "and keeps its pitch" );
+	report.close ( static_cast < double > ( desk.position ( one ) ), 2400.0 + 36000.0, 480.0, "moving through its clip half as fast again" );
+	how.speed = 2.0f;
+
+	sound::voice_id other = desk.play ( tone, how );
+
+	desk.stop ( one );
+	desk.mix_planes ( heard.planes, 24000 );
+	pitch = spectrum_tone_hertz ( heard.planes [ 0 ] + 12000, 9600, 1200.0 );
+	report.close ( pitch, 1200.0, 0.3, "past the most voices the mixer stretches at once, a voice's pitch rises with its speed" );
+	desk.stop ( other );
+	desk.mix_planes ( heard.planes, 240 );
+	desk.play ( tone, how );
+	desk.mix_planes ( heard.planes, 24000 );
+	pitch = spectrum_tone_hertz ( heard.planes [ 0 ] + 12000, 9600, 600.0 );
+	report.close ( pitch, 600.0, 0.3, "and the place of a voice that ended is used again" );
+
+}
+
 void tests::mixer_mix_never_allocates ( check& report ) {
 
 	sound::clip tone;
@@ -656,6 +732,7 @@ void tests::mixer_tests ( suite& into ) {
 	into.add ( "mixer_buses_apply_gain_mute_solo_and_sends", mixer_buses_apply_gain_mute_solo_and_sends );
 	into.add ( "mixer_refuses_send_cycles_and_bad_voices", mixer_refuses_send_cycles_and_bad_voices );
 	into.add ( "mixer_pitch_moves_through_the_clip_faster", mixer_pitch_moves_through_the_clip_faster );
+	into.add ( "mixer_speed_keeps_the_pitch", mixer_speed_keeps_the_pitch );
 	into.add ( "mixer_mix_never_allocates", mixer_mix_never_allocates );
 	into.add ( "mixer_queue_keeps_order_across_threads", mixer_queue_keeps_order_across_threads );
 	into.add ( "resampler_round_trip_keeps_a_sweep_clean", resampler_round_trip_keeps_a_sweep_clean );

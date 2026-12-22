@@ -4,6 +4,8 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "play/music/music.h"
+#include "play/spatial/listeners/listeners.h"
+#include "play/spatial/motion/motion.h"
 #include "play/speakers/speakers.h"
 #include "sound/mixing/mixer/mixer.h"
 #include "sound/mixing/desk/desk.h"
@@ -18,7 +20,9 @@
 #define HEARING_RATE 48000
 #define HEARING_PERIOD 480
 #define HEARING_CLIPS_MOST 256
-#define HEARING_FADE_FROM 0.8f
+#define HEARING_SOUND_SPEED 343.2f
+#define HEARING_PITCH_LEAST 0.05f
+#define HEARING_PITCH_MOST 8.0f
 #define HEARING_FOLDER "sounds"
 #define HEARING_GLIDE 256
 #define HEARING_MIXER_LOOK 500000000ll
@@ -47,6 +51,16 @@ namespace play {
 		bool done = false;
 		float gain = 0.0f;
 		float pan = 0.0f;
+		float speed = 1.0f;
+		motion moving;
+
+	};
+
+	struct hearing_way {
+
+		float gain = 0.0f;
+		float pan = 0.0f;
+		float bend = 1.0f;
 
 	};
 
@@ -76,8 +90,8 @@ namespace play {
 		stock::list < hearing_voice > voices;
 		music_state music;
 		speakers_state speakers;
-		double listener [ 3 ] = { 0.0, 0.0, 0.0 };
-		float right [ 3 ] = { 1.0f, 0.0f, 0.0f };
+		stock::list < listener > listeners;
+		double view_time = -1.0;
 		int32_t played = 0;
 		stock::text problem;
 		stock::text mixer_file;
@@ -138,6 +152,8 @@ namespace play {
 
 	int32_t hearing_frames ( const hearing_state& state, float seconds );
 
+	float hearing_speed ( float speed );
+
 	stock::text hearing_path ( const hearing_state& state, const stock::text& path );
 
 	const sound::clip* hearing_clip_of ( hearing_state& state, const stock::text& path );
@@ -150,7 +166,7 @@ namespace play {
 
 	void hearing_retire ( hearing_state& state );
 
-	bool hearing_play ( hearing_state& state, const char* name, const char* bus, float volume, float pitch );
+	bool hearing_play ( hearing_state& state, const char* name, const char* bus, float volume, float pitch, float speed = 1.0f );
 
 	void hearing_output_play ( void* listener, const char* name, float volume, float pitch );
 
@@ -168,10 +184,16 @@ namespace play {
 
 	void hearing_run ( world::system_context& context );
 
-	void hearing_listen ( world::world& in, hearing_state& state );
+	double hearing_since ( hearing_state& state, const world::world& in );
 
-	void hearing_update ( hearing_state& state, world::world& in );
+	void hearing_update ( hearing_state& state, world::world& in, double seconds = 0.0 );
 
-	void hearing_shape ( const double* listener, const float* right, const double* source, float near, float far, float& gain, float& pan );
+	void hearing_emitter ( hearing_state& state, world::world& in, world::entity one, double seconds );
+
+	hearing_voice& hearing_keep ( hearing_state& state, uint64_t key, const stock::text& path );
+
+	void hearing_start_voice ( hearing_state& state, hearing_voice& one, const sound::voice_settings& how );
+
+	hearing_way hearing_shape ( const listener& ear, const lathe::sound_3d& one, const stock::vector3d& place, const stock::quaternion& turn, const motion& moving );
 
 }

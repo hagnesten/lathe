@@ -21,6 +21,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::vector2d, vector2d, .role = type_role::VALUE ),
 	ROWS_TYPE ( lathe::vector3d, vector3d, .role = type_role::VALUE ),
 	ROWS_TYPE ( lathe::gradient, gradient, .role = type_role::VALUE ),
+	ROWS_TYPE ( lathe::curve, curve, .role = type_role::VALUE ),
 	ROWS_TYPE ( lathe::input_event, input_event, .role = type_role::VALUE ),
 	ROWS_TYPE ( own_parent, parent, .inner = true ),
 	ROWS_TYPE ( own_children, children, .inner = true ),
@@ -103,7 +104,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::random_settings, random_settings, .role = type_role::RESOURCE ),
 	ROWS_TYPE ( lathe::exposure_3d, exposure_3d ),
 	ROWS_TYPE ( lathe::grading_3d, grading_3d ),
-	ROWS_TYPE ( lathe::lens_3d, lens_3d )
+	ROWS_TYPE ( lathe::lens_3d, lens_3d ),
+	ROWS_TYPE ( lathe::listener_3d, listener_3d )
 
 };
 
@@ -115,6 +117,7 @@ static_assert ( TYPES_COLLISION_3D_SIZE == sizeof ( lathe::collision_3d ), "the 
 static_assert ( TYPES_COLLISION_2D_SIZE == sizeof ( lathe::collision_2d ), "the size of collision_2d" );
 static_assert ( TYPES_PHYSICS_SETTINGS_SIZE == sizeof ( lathe::physics_settings ), "the size of physics_settings" );
 static_assert ( TYPES_GRADIENT_SIZE == sizeof ( lathe::gradient ), "the size of gradient" );
+static_assert ( TYPES_CURVE_SIZE == sizeof ( lathe::curve ), "the size of curve" );
 static_assert ( TYPES_TILE_MAP_2D_SIZE == sizeof ( lathe::tile_map_2d ), "the size of tile_map_2d" );
 static_assert ( TYPES_ANIMATION_EVENT_2D_SIZE == sizeof ( lathe::animation_event_2d ), "the size of animation_event_2d" );
 static_assert ( TYPES_SKELETON_3D_SIZE == sizeof ( lathe::skeleton_3d ), "the size of skeleton_3d" );
@@ -136,6 +139,7 @@ static_assert ( TYPES_FLAT_3D_SIZE == sizeof ( lathe::flat_3d ), "the size of fl
 static_assert ( TYPES_DEPTH_3D_SIZE == sizeof ( lathe::depth_3d ), "the size of depth_3d" );
 
 static_assert ( TYPES_SOUND_3D_BUS == __builtin_offsetof ( lathe::sound_3d, bus ), "the place of sound_3d.bus" );
+static_assert ( TYPES_SOUND_3D_LEVELS == __builtin_offsetof ( lathe::sound_3d, levels ), "the place of sound_3d.levels" );
 static_assert ( TYPES_PARTICLES_OVER_LIFE == __builtin_offsetof ( lathe::particles_3d, color_over_life ), "the place of particles_3d.color_over_life" );
 static_assert ( TYPES_GRADIENT_COLORS == __builtin_offsetof ( lathe::gradient, colors ), "the place of gradient.colors" );
 static_assert ( TYPES_SKELETON_3D_JOINTS == __builtin_offsetof ( lathe::skeleton_3d, joints ), "the place of skeleton_3d.joints" );

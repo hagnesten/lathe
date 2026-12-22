@@ -34,10 +34,13 @@
 #define TYPES_COLLIDER_CYLINDER 3u
 #define TYPES_COLLIDER_CONE 4u
 #define TYPES_SOUND_3D_BUS 32
+#define TYPES_SOUND_3D_LEVELS 44
 #define TYPES_PARTICLES_OVER_LIFE 80
 #define TYPES_GRADIENT_KEYS 8
 #define TYPES_GRADIENT_SIZE 164
 #define TYPES_GRADIENT_COLORS 36
+#define TYPES_CURVE_KEYS 8
+#define TYPES_CURVE_SIZE 68
 #define TYPES_PARTICLES_ALPHA 0u
 #define TYPES_PARTICLES_ADD 1u
 #define TYPES_PARTICLES_MOST 4096
@@ -217,6 +220,8 @@ namespace world {
 		int32_t sky_3d = TYPES_NONE;
 		int32_t sprite_3d = TYPES_NONE;
 		int32_t sound_3d = TYPES_NONE;
+		int32_t listener_3d = TYPES_NONE;
+		int32_t curve = TYPES_NONE;
 		int32_t rigid_body_3d = TYPES_NONE;
 		int32_t collider_3d = TYPES_NONE;
 		int32_t rigid_body_2d = TYPES_NONE;

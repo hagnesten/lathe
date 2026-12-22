@@ -50,6 +50,8 @@ namespace match {
 
 	void voices_place ( world::world& in, play::hearing_state& ears, float range );
 
+	void voices_shape ( const play::hearing_state& ears, const stock::vector3d& place, float range, play::speaker& one );
+
 	bool voices_speaking ( const voices& of, const joined& at, int32_t slot );
 
 }

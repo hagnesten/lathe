@@ -260,20 +260,13 @@ void program::editing_stage ( doing_state& state, workshop::shell& made, const s
 			workshop::shell_act ( made, arguments [ i + 1 ].get ( ) );
 
 	const char* ramp = shot ? option_value ( arguments, "--gradient" ) : nullptr;
+	const char* bend = shot ? option_value ( arguments, "--curve" ) : nullptr;
 
-	if ( ramp && made.selected ) {
+	if ( ramp && made.selected )
+		editing_pick_key ( made, stock::text ( ramp ), made.ramping.key, made.ramping.selected );
 
-		stock::text wanted ( ramp );
-		int32_t colon = wanted.find ( ":" );
-		int64_t index = 1;
-
-		if ( colon > 0 )
-			stock::scan_number ( wanted.get ( ) + colon + 1, wanted.size ( ) - colon - 1, index );
-
-		made.ramping.key = workshop::views_inspector_picking ( made, ( colon > 0 ? wanted.part ( 0, colon ) : wanted ).get ( ) );
-		made.ramping.selected = static_cast < int32_t > ( index ) - 1;
-
-	}
+	if ( bend && made.selected )
+		editing_pick_key ( made, stock::text ( bend ), made.bending.key, made.bending.selected );
 
 	const char* picker = shot ? option_value ( arguments, "--picker" ) : nullptr;
 
@@ -402,6 +395,19 @@ void program::editing_demo ( doing_state& state, workshop::shell& made ) {
 	editing_set ( made, child, "shape_2d.kind", "1" );
 	editing_set ( made, child, "shape_2d.color", "0.3 0.6 1 1" );
 	made.status = stock::text ( "Ready" );
+
+}
+
+void program::editing_pick_key ( const workshop::shell& made, const stock::text& wanted, stock::text& key, int32_t& selected ) {
+
+	int32_t colon = wanted.find ( ":" );
+	int64_t index = 1;
+
+	if ( colon > 0 )
+		stock::scan_number ( wanted.get ( ) + colon + 1, wanted.size ( ) - colon - 1, index );
+
+	key = workshop::views_inspector_picking ( made, ( colon > 0 ? wanted.part ( 0, colon ) : wanted ).get ( ) );
+	selected = static_cast < int32_t > ( index ) - 1;
 
 }
 

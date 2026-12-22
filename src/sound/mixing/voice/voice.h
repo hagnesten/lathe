@@ -46,6 +46,7 @@ namespace sound {
 		float volume = 1.0f;
 		float pan = 0.0f;
 		float pitch = 1.0f;
+		float speed = 1.0f;
 		bool looping = false;
 		int32_t priority = 0;
 		int32_t bus = 0;
@@ -82,6 +83,9 @@ namespace sound {
 		uint64_t cursor = 0;
 		uint64_t step = RESAMPLER_UNIT;
 		float pitch = 1.0f;
+		float speed = 1.0f;
+		int32_t stretch = -1;
+		int32_t lag = 0;
 		float pan = 0.0f;
 		ramp volume;
 		ramp fader;
@@ -92,6 +96,8 @@ namespace sound {
 		int64_t whole ( ) const;
 
 		int64_t ahead ( int32_t frames ) const;
+
+		int64_t heard ( ) const;
 
 		int64_t loop_start ( ) const;
 

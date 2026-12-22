@@ -28,11 +28,12 @@ bool sound::mixer::start ( const mixer_settings& wanted ) {
 	if ( wanted.voices < 1 || wanted.voices > 131071 || wanted.mixed_voices < 1 || wanted.mixed_voices > wanted.voices )
 		return false;
 
-	if ( wanted.buses < 1 || wanted.buses > MIXER_BUSES_MOST || wanted.block_frames < 16 || wanted.block_frames > MIXER_BLOCK_MOST || wanted.commands < 16 )
+	if ( wanted.buses < 1 || wanted.buses > MIXER_BUSES_MOST || wanted.block_frames < 16 || wanted.block_frames > MIXER_BLOCK_MOST || wanted.commands < 16 || wanted.stretched_voices < 0 )
 		return false;
 
 	settings = wanted;
 	resampler_prepare ( );
+	stretches.make ( settings.stretched_voices );
 
 	int32_t block = settings.block_frames;
 	int32_t lookahead = settings.limiter_frames < 0 ? settings.sample_rate / 1000 : settings.limiter_frames;
@@ -166,6 +167,7 @@ void sound::mixer::finish ( ) {
 
 	master.clear ( );
 	commands.clear ( );
+	stretches.clear ( );
 
 }
 
@@ -223,9 +225,10 @@ sound::voice_id sound::mixer::launch ( mixer_command& command, stock::atomic < i
 	const voice_settings& how = command.how;
 	voice_id made;
 
-	if ( !started ( ) || how.offset < 0 || !( how.pitch > 0.0f ) || !( how.volume >= 0.0f ) )
+	if ( !started ( ) || how.offset < 0 || !( how.pitch > 0.0f ) || !( how.volume >= 0.0f ) || !( how.speed > 0.0f ) )
 		return made;
 
+	int32_t channels = command.stream ? command.stream->channels : static_cast < const clip* > ( command.thing )->channels;
 	uint32_t begin = cursor.load ( );
 
 	for ( int32_t tries = 0; tries < settings.voices; tries++ ) {
@@ -244,6 +247,9 @@ sound::voice_id sound::mixer::launch ( mixer_command& command, stock::atomic < i
 		reports [ slot ].generation.store ( generation );
 		reports [ slot ].position.store ( how.offset );
 		reports [ slot ].mixed.store ( 0 );
+		reports [ slot ].channels.store ( channels );
+		command.number = how.speed != 1.0f ? stretches.take ( channels, settings.sample_rate ) : STRETCHES_NONE;
+		reports [ slot ].stretched.store ( command.number );
 		cursor.store ( slot + 1 );
 		command.order = mixer_order::PLAY;
 		command.slot = static_cast < int32_t > ( slot );
@@ -253,6 +259,7 @@ sound::voice_id sound::mixer::launch ( mixer_command& command, stock::atomic < i
 		if ( !send ( command ) ) {
 
 			users.subtract ( 1 );
+			stretches.give ( command.number );
 			reports [ slot ].taken.store ( 0 );
 
 			return made;
@@ -356,6 +363,30 @@ bool sound::mixer::set_matrix ( voice_id which, const float* gains ) {
 bool sound::mixer::set_pitch ( voice_id which, float pitch ) {
 
 	return pitch > 0.0f && voice_command ( which, mixer_order::PITCH, 0, 0, 0, pitch );
+
+}
+
+bool sound::mixer::set_speed ( voice_id which, float speed ) {
+
+	if ( !( speed > 0.0f ) || !playing ( which ) )
+		return false;
+
+	voice_report& report = reports [ which.slot ];
+	int32_t taken = STRETCHES_NONE;
+
+	if ( speed != 1.0f && report.stretched.load ( ) == STRETCHES_NONE ) {
+
+		taken = stretches.take ( report.channels.load ( ), settings.sample_rate );
+		report.stretched.store ( taken );
+
+	}
+
+	if ( voice_command ( which, mixer_order::SPEED, taken, 0, 0, speed ) )
+		return true;
+
+	stretches.give ( taken );
+
+	return false;
 
 }
 
@@ -748,8 +779,14 @@ void sound::mixer::obey ( const mixer_command& command ) {
 
 	voice& each = voices [ command.slot ];
 
-	if ( !each.active || each.generation != command.generation )
+	if ( !each.active || each.generation != command.generation ) {
+
+		if ( command.order == mixer_order::SPEED )
+			stretches.give ( command.number );
+
 		return;
+
+	}
 
 	int32_t out = settings.channels;
 
@@ -812,6 +849,7 @@ void sound::mixer::obey ( const mixer_command& command ) {
 			}
 
 			each.cursor = static_cast < uint64_t > ( command.at ) << 32;
+			each.lag = 0;
 			each.wrap ( );
 
 			break;
@@ -840,16 +878,23 @@ void sound::mixer::obey ( const mixer_command& command ) {
 
 			break;
 
-		case mixer_order::PITCH: {
-
-			uint64_t step = resampler_step ( each.sample_rate, settings.sample_rate, command.value );
+		case mixer_order::PITCH:
 
 			each.pitch = command.value;
-			each.step = stock::clamp ( step, 1ull, static_cast < uint64_t > ( VOICE_STEP_MOST ) << 32 );
+			set_step ( each );
 
 			break;
 
-		}
+		case mixer_order::SPEED:
+
+			each.speed = command.value;
+
+			if ( command.number != STRETCHES_NONE )
+				each.stretch = command.number;
+
+			set_step ( each );
+
+			break;
 
 		case mixer_order::LOOPING: {
 
@@ -921,7 +966,9 @@ void sound::mixer::begin_voice ( const mixer_command& command ) {
 	each.start_at = how.start_at < 0 ? clock : how.start_at;
 	each.cursor = static_cast < uint64_t > ( how.offset ) << 32;
 	each.pitch = how.pitch;
-	each.step = stock::clamp ( resampler_step ( each.sample_rate, settings.sample_rate, how.pitch ), 1ull, static_cast < uint64_t > ( VOICE_STEP_MOST ) << 32 );
+	each.speed = how.speed;
+	each.stretch = command.number;
+	set_step ( each );
 	each.pan = how.pan;
 	each.volume.set ( how.volume );
 	each.fader.set ( how.fade_in > 0 ? 0.0f : 1.0f );
@@ -958,6 +1005,7 @@ void sound::mixer::end_voice ( int32_t slot ) {
 	each.active = false;
 	each.mixed = false;
 	( each.stream ? each.stream->users : each.source->users ).subtract ( 1 );
+	stretches.give ( each.stretch );
 	each.source = nullptr;
 	each.stream = nullptr;
 	reports [ slot ].mixed.store ( 0 );
@@ -1108,6 +1156,7 @@ void sound::mixer::run_voice ( int32_t slot, int32_t frames ) {
 
 		} else {
 
+			each.lag = 0;
 			each.advance ( count );
 			each.skip_ramps ( count );
 
@@ -1143,10 +1192,46 @@ void sound::mixer::run_voice ( int32_t slot, int32_t frames ) {
 
 }
 
-void sound::mixer::render_voice ( voice& each, int32_t offset, int32_t frames ) {
+void sound::mixer::set_step ( voice& each ) {
+
+	double pitch = static_cast < double > ( each.pitch ) * static_cast < double > ( each.speed );
+
+	each.step = stock::clamp ( resampler_step ( each.sample_rate, settings.sample_rate, pitch ), 1ull, static_cast < uint64_t > ( VOICE_STEP_MOST ) << 32 );
+
+	if ( each.stretch != STRETCHES_NONE )
+		stretches.slots [ each.stretch ].unit.shape ( stretches_semitones ( each.speed ) );
+
+}
+
+bool sound::mixer::prime_voice ( voice& each ) {
+
+	shifter& unit = stretches.slots [ each.stretch ].unit;
+	int32_t lag = unit.latency ( );
+
+	if ( each.waits ( lag ) )
+		return false;
+
+	unit.reset ( );
+
+	for ( int32_t done = 0; done < lag; ) {
+
+		int32_t count = stock::min ( settings.block_frames, lag - done );
+
+		fetch_voice ( each, count );
+		unit.process ( staged, count );
+		done += count;
+
+	}
+
+	each.lag = lag;
+
+	return true;
+
+}
+
+void sound::mixer::fetch_voice ( voice& each, int32_t frames ) {
 
 	int32_t channels = each.in_channels;
-	int32_t out = settings.channels;
 	int64_t at = each.whole ( );
 
 	if ( each.step == RESAMPLER_UNIT && static_cast < uint32_t > ( each.cursor ) == 0 ) {
@@ -1169,6 +1254,21 @@ void sound::mixer::render_voice ( voice& each, int32_t offset, int32_t frames ) 
 	}
 
 	each.advance ( frames );
+
+}
+
+void sound::mixer::render_voice ( voice& each, int32_t offset, int32_t frames ) {
+
+	int32_t channels = each.in_channels;
+	int32_t out = settings.channels;
+
+	if ( each.stretch != STRETCHES_NONE && each.lag == 0 && !prime_voice ( each ) )
+		return;
+
+	fetch_voice ( each, frames );
+
+	if ( each.stretch != STRETCHES_NONE )
+		stretches.slots [ each.stretch ].unit.process ( staged, frames );
 
 	float level = each.volume.now * each.fader.now * each.presence.now;
 

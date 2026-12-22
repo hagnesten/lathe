@@ -1,5 +1,7 @@
 #include "tests/hearing_tests/hearing_tests.h"
 #include "play/drawing/drawing.h"
+#include "play/spatial/falloff/falloff.h"
+#include "play/spatial/motion/motion.h"
 #include "sound/formats/wav/wav.h"
 #include "world/store/store.h"
 #include "world/types/types.h"
@@ -48,29 +50,160 @@ void tests::hearing_energy ( play::hearing_state& state, float& left, float& rig
 
 void tests::hearing_shapes_by_distance_and_side ( check& report ) {
 
-	const double listener [ 3 ] = { 0.0, 0.0, 0.0 };
-	const float right [ 3 ] = { 1.0f, 0.0f, 0.0f };
-	const double near_right [ 3 ] = { 0.5, 0.0, 0.0 };
-	const double far_left [ 3 ] = { -4.0, 0.0, 0.0 };
-	const double ahead [ 3 ] = { 0.0, 0.0, -10.0 };
-	const double fading [ 3 ] = { 0.0, 0.0, -18.0 };
-	const double gone [ 3 ] = { 0.0, 25.0, 0.0 };
-	float gain = 0.0f;
-	float pan = 0.0f;
+	play::listener ear;
+	play::motion still;
+	lathe::sound_3d one;
+	stock::quaternion ahead;
 
-	play::hearing_shape ( listener, right, near_right, 1.0f, 20.0f, gain, pan );
-	report.expect ( gain == 1.0f && pan == 1.0f, "inside its near distance a sound is at full volume, and one to the right is all in the right ear" );
-	play::hearing_shape ( listener, right, far_left, 1.0f, 20.0f, gain, pan );
-	report.expect ( stock::abs ( gain - 0.25f ) < 0.0001f && pan == -1.0f, "four meters out it is a quarter as loud, falling as one over distance, and one to the left is in the left ear" );
-	play::hearing_shape ( listener, right, ahead, 1.0f, 20.0f, gain, pan );
-	report.expect ( stock::abs ( gain - 0.1f ) < 0.0001f && pan == 0.0f, "one straight ahead is in both ears alike" );
-	play::hearing_shape ( listener, right, fading, 1.0f, 20.0f, gain, pan );
-	report.expect ( stock::abs ( gain - 1.0f / 36.0f ) < 0.0001f, "past four fifths of its far distance it fades to nothing" );
-	play::hearing_shape ( listener, right, gone, 1.0f, 20.0f, gain, pan );
-	report.expect ( gain == 0.0f, "and beyond it, it is silent" );
+	one.far = 20.0f;
+
+	play::hearing_way way = play::hearing_shape ( ear, one, { 0.5, 0.0, 0.0 }, ahead, still );
+
+	report.expect ( way.gain == 1.0f && way.pan == 1.0f, "inside its near distance a sound is at full volume, and one to the right is all in the right ear" );
+	way = play::hearing_shape ( ear, one, { -4.0, 0.0, 0.0 }, ahead, still );
+	report.close ( way.gain, 0.25, 0.0001, "four meters out it is a quarter as loud, falling as one over distance" );
+	report.expect ( way.pan == -1.0f, "and one to the left is in the left ear" );
+	way = play::hearing_shape ( ear, one, { 0.0, 0.0, -10.0 }, ahead, still );
+	report.close ( way.gain, 0.1, 0.0001, "ten meters out it is a tenth as loud" );
+	report.expect ( way.pan == 0.0f, "and one straight ahead is in both ears alike" );
+	way = play::hearing_shape ( ear, one, { 0.0, 0.0, -18.0 }, ahead, still );
+	report.close ( way.gain, 1.0 / 36.0, 0.0001, "past four fifths of its far distance it fades to nothing" );
+	way = play::hearing_shape ( ear, one, { 0.0, 25.0, 0.0 }, ahead, still );
+	report.expect ( way.gain == 0.0f, "and beyond it, it is silent" );
+
+	stock::quaternion west = { 0.0f, 0.70710678f, 0.0f, 0.70710678f };
+
+	ear.turn = west;
+	way = play::hearing_shape ( ear, one, { 0.0, 0.0, -1.0 }, ahead, still );
+	report.close ( way.pan, 1.0, 0.0001, "turned to the west, a listener hears the north on the right" );
 
 }
 
+void tests::hearing_falls_off_by_the_chosen_curve ( check& report ) {
+
+	lathe::sound_3d one;
+
+	one.near = 2.0f;
+	one.far = 10.0f;
+	one.falloff = lathe::SOUND_LINEAR;
+	report.close ( play::falloff_level ( one, 1.0f ), 1.0, 0.0, "linear is full inside near" );
+	report.close ( play::falloff_level ( one, 4.0f ), 0.75, 1e-6, "three quarters a quarter of the way out" );
+	report.close ( play::falloff_level ( one, 10.0f ), 0.0, 0.0, "and nothing at far" );
+	one.falloff = lathe::SOUND_SQUARE;
+	report.close ( play::falloff_level ( one, 4.0f ), 0.25, 1e-6, "square loses 12 dB each time the distance doubles" );
+	one.falloff = lathe::SOUND_CURVE;
+	report.close ( play::falloff_level ( one, 9.0f ), 1.0, 0.0, "a curve with no keys holds the sound level up to far" );
+	one.levels.keys = 3;
+	one.levels.at [ 0 ] = 0.0f;
+	one.levels.at [ 1 ] = 1.0f;
+	one.levels.at [ 2 ] = 0.5f;
+	one.levels.level [ 0 ] = 1.0f;
+	one.levels.level [ 1 ] = 0.0f;
+	one.levels.level [ 2 ] = 0.2f;
+	report.close ( play::falloff_level ( one, 5.0f ), 0.2, 1e-6, "a curve passes through its keys, in order of where they stand" );
+
+	float last = 2.0f;
+	bool falls = true;
+
+	for ( int32_t i = 0; i < 100; i++ ) {
+
+		float next = play::falloff_level ( one, static_cast < float > ( i ) * 0.1f );
+
+		falls = falls && next < last && next >= 0.0f;
+		last = next;
+
+	}
+
+	report.expect ( falls, "and falls all the way between keys that fall, never past them" );
+
+	const stock::vector3 facing = { 0.0f, 0.0f, -1.0f };
+	const stock::vector3 side = { 1.0f, 0.0f, 0.0f };
+
+	report.close ( play::falloff_cone ( one, facing, side ), 1.0, 0.0, "a sound without a cone is as loud on every side" );
+	one.cone_inner = 60.0f;
+	one.cone_outer = 300.0f;
+	one.cone_level = 0.2f;
+	report.close ( play::falloff_cone ( one, facing, facing ), 1.0, 0.0, "in front of its cone it is full" );
+	report.close ( play::falloff_cone ( one, facing, side ), 0.6, 1e-5, "at its side, 180 of a cone from 60 to 300 degrees, it is halfway to 0.2" );
+	report.close ( play::falloff_cone ( one, facing, -facing ), 0.2, 1e-6, "and behind it, at the outer level" );
+
+}
+
+void tests::hearing_bends_pitch_by_motion ( check& report ) {
+
+	const stock::vector3 none;
+	const stock::vector3 north = { 0.0f, 0.0f, -1.0f };
+
+	report.close ( play::motion_doppler ( none, north * -34.32f, north, 1.0f, 343.2f ), 1.0 / 0.9, 1e-5, "a source coming at a tenth of the speed of sound is heard 1/0.9 as high" );
+	report.close ( play::motion_doppler ( none, north * 34.32f, north, 1.0f, 343.2f ), 1.0 / 1.1, 1e-5, "and going away, 1/1.1" );
+	report.close ( play::motion_doppler ( north * 34.32f, none, north, 1.0f, 343.2f ), 1.1, 1e-5, "a listener driving at it hears 1.1" );
+	report.close ( play::motion_doppler ( none, north * -34.32f, north, 0.0f, 343.2f ), 1.0, 0.0, "an amount of 0 leaves the pitch" );
+	report.close ( play::motion_doppler ( none, north * -900.0f, north, 1.0f, 343.2f ), 4.0, 1e-5, "and past the speed of sound it stops at four" );
+
+	play::motion moving;
+
+	for ( int32_t i = 0; i < 100; i++ )
+		play::motion_follow ( moving, { 0.1 * i, 0.0, 0.0 }, 1.0 / 128.0, 343.2f );
+
+	report.close ( moving.velocity.x, 12.8, 0.01, "a tenth of a meter each 128th of a second is 12.8 m/s" );
+	play::motion_follow ( moving, { 5000.0, 0.0, 0.0 }, 1.0 / 128.0, 343.2f );
+	report.close ( moving.velocity.x, 0.0, 0.0, "and a jump across the level is not a speed" );
+
+}
+
+void tests::hearing_hears_with_every_listener ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-ears", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	hearing_tone_file ( stock::path_join ( root, "hum.wav" ) );
+
+	world::world game;
+	play::hearing_state state;
+	lathe::sound_3d emitter;
+	lathe::listener_3d ears;
+	world::store_handle clip;
+	const double places [ 3 ] [ 3 ] = { { 0.0, 0.0, 0.0 }, { 100.0, 0.0, 0.0 }, { 96.0, 0.0, 0.0 } };
+	world::entity made [ 3 ];
+	float left = 0.0f;
+	float right = 0.0f;
+
+	world::world_start ( game );
+	state.root = root;
+	play::hearing_start ( state, false );
+	world::store_text_set ( game.data, clip, "hum.wav" );
+	stock::bytes_copy ( &emitter.clip, &clip, 8 );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		made [ i ] = world::world_create ( game );
+		stock::bytes_copy ( world::world_add ( game, made [ i ], game.types.position ), places [ i ], 24 );
+
+	}
+
+	stock::bytes_copy ( world::world_add ( game, made [ 0 ], game.types.listener_3d ), &ears, sizeof ( ears ) );
+	stock::bytes_copy ( world::world_add ( game, made [ 2 ], game.types.sound_3d ), &emitter, sizeof ( emitter ) );
+	play::hearing_update ( state, game );
+	hearing_energy ( state, left, right );
+	report.expect ( state.listeners.count ( ) == 1 && left + right == 0.0f, "one listener 96 meters from a sound that reaches 40 does not hear it" );
+	stock::bytes_copy ( world::world_add ( game, made [ 1 ], game.types.listener_3d ), &ears, sizeof ( ears ) );
+	play::hearing_update ( state, game );
+	hearing_energy ( state, left, right );
+	hearing_energy ( state, left, right );
+	report.close ( left, 300.0 * 2.0 / 16.0, 0.5, "with a second view 4 meters to its right it is heard at a quarter, in that view's left ear" );
+	report.expect ( state.listeners.count ( ) == 2 && right < left * 0.01f, "and the first view does not turn it down" );
+	ears.active = false;
+	stock::bytes_copy ( world::world_write ( game, made [ 1 ], game.types.listener_3d ), &ears, sizeof ( ears ) );
+	play::hearing_update ( state, game );
+	hearing_energy ( state, left, right );
+	hearing_energy ( state, left, right );
+	report.expect ( state.listeners.count ( ) == 1 && left + right == 0.0f, "a listener that is switched off hears nothing" );
+	play::hearing_stop ( state );
+	os::folder_remove_tree ( root );
+
+}
 void tests::hearing_plays_emitters_where_they_are ( check& report ) {
 
 	stock::text root;
@@ -476,11 +609,13 @@ void tests::hearing_sound_3d_has_the_sdk_layout ( check& report ) {
 	lathe::sound_3d one;
 	const uint8_t* start = reinterpret_cast < const uint8_t* > ( &one );
 	int64_t bus = reinterpret_cast < const uint8_t* > ( &one.bus ) - start;
+	int64_t levels = reinterpret_cast < const uint8_t* > ( &one.levels ) - start;
 
 	stock::writer said;
 
 	said.add ( "sound_3d has the SDK's layout, with its bus after playing: " ).number ( sound ? sound->size : -1 ).add ( " bytes here, " ).number ( static_cast < int64_t > ( sizeof ( lathe::sound_3d ) ) ).add ( " in the SDK, the bus at " ).number ( bus );
-	report.expect ( sound && sound->size == static_cast < int32_t > ( sizeof ( lathe::sound_3d ) ) && bus == TYPES_SOUND_3D_BUS, said.get ( ) );
+	report.expect ( sound && sound->size == static_cast < int32_t > ( sizeof ( lathe::sound_3d ) ) && bus == TYPES_SOUND_3D_BUS && levels == TYPES_SOUND_3D_LEVELS, said.get ( ) );
+	report.expect ( sound && stock::bytes_equal ( sound->defaults.data ( ), start, reinterpret_cast < const uint8_t* > ( &one.speed ) + 4 - start ), "and starts out as the SDK's does" );
 
 }
 
@@ -516,6 +651,9 @@ void tests::hearing_tests ( suite& into ) {
 
 	into.add ( "hearing_goes_on_without_a_sound_device", hearing_goes_on_without_a_sound_device );
 	into.add ( "hearing_shapes_by_distance_and_side", hearing_shapes_by_distance_and_side );
+	into.add ( "hearing_falls_off_by_the_chosen_curve", hearing_falls_off_by_the_chosen_curve );
+	into.add ( "hearing_bends_pitch_by_motion", hearing_bends_pitch_by_motion );
+	into.add ( "hearing_hears_with_every_listener", hearing_hears_with_every_listener );
 	into.add ( "hearing_plays_emitters_where_they_are", hearing_plays_emitters_where_they_are );
 	into.add ( "hearing_plays_sounds_from_game_code", hearing_plays_sounds_from_game_code );
 	into.add ( "hearing_takes_up_a_changed_file", hearing_takes_up_a_changed_file );

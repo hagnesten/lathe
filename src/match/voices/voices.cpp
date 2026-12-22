@@ -104,9 +104,10 @@ void match::voices_place ( world::world& in, play::hearing_state& ears, float ra
 
 	for ( play::speaker* one : ears.speakers.lines ) {
 
-		const double above [ 3 ] = { ears.listener [ 0 ], ears.listener [ 1 ] + one->away * range / 255.0, ears.listener [ 2 ] };
+		stock::vector3d above = ears.listeners.empty ( ) ? stock::vector3d ( ) : ears.listeners [ 0 ].place;
 
-		play::hearing_shape ( ears.listener, ears.right, above, SPEAKERS_NEAR, range, one->gain, one->pan );
+		above.y += one->away * range / 255.0;
+		voices_shape ( ears, above, range, *one );
 
 	}
 
@@ -127,9 +128,35 @@ void match::voices_place ( world::world& in, play::hearing_state& ears, float ra
 			play::speaker* one = play::speakers_find ( ears.speakers, who.owner );
 
 			if ( one )
-				play::hearing_shape ( ears.listener, ears.right, place, SPEAKERS_NEAR, range, one->gain, one->pan );
+				voices_shape ( ears, { place [ 0 ], place [ 1 ], place [ 2 ] }, range, *one );
 
 		}
+
+	}
+
+}
+
+void match::voices_shape ( const play::hearing_state& ears, const stock::vector3d& place, float range, play::speaker& one ) {
+
+	const play::listener nobody;
+	int32_t count = stock::max ( ears.listeners.count ( ), 1 );
+	lathe::sound_3d shape;
+
+	shape.near = SPEAKERS_NEAR;
+	shape.far = range;
+	one.gain = 0.0f;
+	one.pan = 0.0f;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const play::listener& ear = ears.listeners.empty ( ) ? nobody : ears.listeners [ i ];
+		play::hearing_way way = play::hearing_shape ( ear, ears.around, shape, place, stock::quaternion ( ), play::motion ( ) );
+
+		if ( way.gain <= one.gain )
+			continue;
+
+		one.gain = way.gain;
+		one.pan = way.toward.x;
 
 	}
 

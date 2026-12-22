@@ -9,6 +9,7 @@
 #include "workshop/resting/resting.h"
 #include "animation/posing/posing.h"
 #include "workshop/views/parameters/parameters.h"
+#include "workshop/views/curve/curve.h"
 #include "workshop/ramping/ramping.h"
 #include "world/lines/lines.h"
 #include "world/store/store.h"
@@ -35,6 +36,7 @@ void workshop::views_inspector ( shell& made ) {
 
 	gui::grow ( ui, side, 1.0f );
 	made.ramping.seen_count = 0;
+	made.bending.seen_count = 0;
 
 	if ( made.scrubbing && !ui.pointer.down && !ui.was_down ) {
 
@@ -232,7 +234,7 @@ void workshop::views_inspector ( shell& made ) {
 
 			key.add ( record.name ).letter ( '.' ).add ( field.name );
 
-			if ( style != INSPECTOR_GRADIENT )
+			if ( style != INSPECTOR_GRADIENT && style != INSPECTOR_CURVE )
 				gui::size ( ui, row, 0.0f, made.look.control_height );
 
 			if ( differs && style != INSPECTOR_NUMBERS )
@@ -251,6 +253,13 @@ void workshop::views_inspector ( shell& made ) {
 
 				world::ramp_read ( cell + field.offset, played );
 				views_gradient_shown ( made, played, -1 );
+
+			} else if ( made.play.playing && style == INSPECTOR_CURVE ) {
+
+				world::curve played;
+
+				world::curve_read ( cell + field.offset, played );
+				views_curve_shown ( made, played, -1 );
 
 			} else if ( made.play.playing ) {
 
@@ -308,6 +317,17 @@ void workshop::views_inspector ( shell& made ) {
 
 				if ( done != PICKER_NONE )
 					views_inspector_apply ( made, views_field_line ( made, key.get ( ), ramping_values ( edited_ramp ) ), done, pending );
+
+			} else if ( style == INSPECTOR_CURVE ) {
+
+				world::curve edited_curve;
+
+				world::curve_read ( cell + field.offset, edited_curve );
+
+				int32_t done = views_curve_graph ( made, key.get ( ), edited_curve );
+
+				if ( done != PICKER_NONE )
+					views_inspector_apply ( made, views_field_line ( made, key.get ( ), bending_values ( edited_curve ) ), done, pending );
 
 			} else if ( style == INSPECTOR_NAMED ) {
 
@@ -372,6 +392,19 @@ void workshop::views_inspector ( shell& made ) {
 
 				if ( done != PICKER_NONE )
 					views_inspector_apply ( made, views_field_line ( made, key.get ( ), ramping_values ( edited_ramp ) ), done, pending );
+
+			}
+
+			if ( style == INSPECTOR_CURVE && !made.play.playing ) {
+
+				world::curve edited_curve;
+
+				world::curve_read ( cell + field.offset, edited_curve );
+
+				int32_t done = views_curve_key ( made, key.get ( ), edited_curve );
+
+				if ( done != PICKER_NONE )
+					views_inspector_apply ( made, views_field_line ( made, key.get ( ), bending_values ( edited_curve ) ), done, pending );
 
 			}
 
@@ -523,6 +556,9 @@ int32_t workshop::views_field_style ( const world::world& in, const world::field
 
 	if ( field.kind == world::field_kind::RECORD && field.count == 1 && field.record >= 0 && field.record == in.types.gradient )
 		return INSPECTOR_GRADIENT;
+
+	if ( field.kind == world::field_kind::RECORD && field.count == 1 && field.record >= 0 && field.record == in.types.curve )
+		return INSPECTOR_CURVE;
 
 	if ( field.kind == world::field_kind::BOOLEAN && field.count == 1 )
 		return INSPECTOR_CHECK;

@@ -40,6 +40,8 @@ namespace tests {
 
 	void mixer_pitch_moves_through_the_clip_faster ( check& report );
 
+	void mixer_speed_keeps_the_pitch ( check& report );
+
 	void mixer_mix_never_allocates ( check& report );
 
 	void mixer_queue_feed ( void* given );

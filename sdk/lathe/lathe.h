@@ -536,6 +536,14 @@ namespace lathe {
 
 	};
 
+	struct curve {
+
+		uint32_t keys = 0;
+		float at [ 8 ] = { };
+		float level [ 8 ] = { };
+
+	};
+
 	struct particles_3d {
 
 		text picture;
@@ -557,6 +565,15 @@ namespace lathe {
 
 	};
 
+	enum sound_falloff : uint32_t {
+
+		SOUND_INVERSE = 0,
+		SOUND_LINEAR = 1,
+		SOUND_SQUARE = 2,
+		SOUND_CURVE = 3
+
+	};
+
 	struct sound_3d {
 
 		text clip;
@@ -568,6 +585,22 @@ namespace lathe {
 		bool playing = true;
 		bool spare [ 6 ] = { };
 		text bus;
+		uint32_t falloff = SOUND_INVERSE;
+		curve levels;
+		float cone_inner = 360.0f;
+		float cone_outer = 360.0f;
+		float cone_level = 0.0f;
+		float doppler = 0.0f;
+		int32_t priority = 0;
+		float speed = 1.0f;
+
+	};
+
+	struct listener_3d {
+
+		float volume = 1.0f;
+		bool active = true;
+		bool spare [ 3 ] = { };
 
 	};
 
@@ -1571,6 +1604,7 @@ namespace lathe {
 		float pitch = 1.0f;
 		float seconds = 0.0f;
 		const char* setting = nullptr;
+		float speed = 1.0f;
 
 	};
 
@@ -2549,14 +2583,14 @@ namespace lathe {
 
 		}
 
-		void play_on ( const char* bus, asset sound, float volume = 1.0f, float pitch = 1.0f ) const {
+		void play_on ( const char* bus, asset sound, float volume = 1.0f, float pitch = 1.0f, float speed = 1.0f ) const {
 
 			if ( sound.valid ( ) )
-				play_on ( bus, at->calls->asset_path ( at, sound.key ), volume, pitch );
+				play_on ( bus, at->calls->asset_path ( at, sound.key ), volume, pitch, speed );
 
 		}
 
-		void play_on ( const char* bus, const char* name, float volume = 1.0f, float pitch = 1.0f ) const {
+		void play_on ( const char* bus, const char* name, float volume = 1.0f, float pitch = 1.0f, float speed = 1.0f ) const {
 
 			sound_request made;
 
@@ -2564,6 +2598,7 @@ namespace lathe {
 			made.bus = bus;
 			made.value = volume;
 			made.pitch = pitch;
+			made.speed = speed;
 			ask ( made );
 
 		}

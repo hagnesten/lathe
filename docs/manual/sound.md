@@ -157,7 +157,7 @@ void game::menu_music ( lathe::sounds out, lathe::query < const menu& > menus ) 
 | Call | Does |
 | --- | --- |
 | `play ( name, volume, pitch )` | Plays `sounds/<name>.wav`, or the file itself when the name has an extension or is an `asset`, on the master bus |
-| `play_on ( bus, name, volume, pitch )` | The same, on a bus |
+| `play_on ( bus, name, volume, pitch, speed )` | The same, on a bus. `speed`, from 0.25 to 4, plays it faster or slower at the same pitch |
 | `music ( file, seconds, bus, volume )` | Plays a file as [music](#music), crossfading from the music that was playing |
 | `mood ( name, seconds )` | Moves the mix into a [mood](#moods), or with no name back out of it, over `seconds`, or over the mood's own time when left out |
 | `music_end ( seconds )` | Fades the music out |

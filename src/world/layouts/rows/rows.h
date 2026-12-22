@@ -140,6 +140,9 @@ namespace world {
 	inline constexpr row_shape rows_shape < lathe::gradient > = { field_kind::RECORD, &type_registry::gradient };
 
 	template < >
+	inline constexpr row_shape rows_shape < lathe::curve > = { field_kind::RECORD, &type_registry::curve };
+
+	template < >
 	inline constexpr row_shape rows_shape < lathe::input_event > = { field_kind::RECORD, &type_registry::input_event };
 
 	template < typename type, int32_t count >

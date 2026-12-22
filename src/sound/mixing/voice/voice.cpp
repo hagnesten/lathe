@@ -118,6 +118,12 @@ int64_t sound::voice::ahead ( int32_t frames ) const {
 
 }
 
+int64_t sound::voice::heard ( ) const {
+
+	return whole ( ) - static_cast < int64_t > ( ( static_cast < uint64_t > ( lag ) * step ) >> 32 );
+
+}
+
 int64_t sound::voice::loop_start ( ) const {
 
 	return source->has_loop ( ) ? source->loop_start : 0;
@@ -231,6 +237,7 @@ bool sound::voice::waits ( int32_t frames ) {
 		epoch = reached;
 		cursor = 0;
 		passed = 0;
+		lag = 0;
 
 	}
 
@@ -241,15 +248,15 @@ bool sound::voice::waits ( int32_t frames ) {
 bool sound::voice::ended ( ) const {
 
 	if ( stream )
-		return epoch == stream->epoch_done.load ( ) && stream_ended ( *stream, whole ( ) );
+		return epoch == stream->epoch_done.load ( ) && stream_ended ( *stream, heard ( ) );
 
-	return !looping && whole ( ) >= source->frames;
+	return !looping && heard ( ) >= source->frames;
 
 }
 
 int64_t sound::voice::position ( ) const {
 
-	return stream ? stream_position ( *stream, whole ( ) ) : whole ( );
+	return stream ? stream_position ( *stream, heard ( ) ) : stock::max ( heard ( ), 0ll );
 
 }
 

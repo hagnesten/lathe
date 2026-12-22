@@ -17,6 +17,7 @@ namespace sound {
 		PAN,
 		MATRIX,
 		PITCH,
+		SPEED,
 		LOOPING,
 		PRIORITY,
 		ROUTE,

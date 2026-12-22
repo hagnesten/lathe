@@ -68,6 +68,15 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::curve > [ ] = {
+
+		ROWS_FIELD ( lathe::curve, keys ),
+		ROWS_FIELD ( lathe::curve, at ),
+		ROWS_FIELD ( lathe::curve, level )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::input_event > [ ] = {
 
 		ROWS_FIELD ( lathe::input_event, action ),

@@ -31,7 +31,6 @@
     <ClCompile Include="src\animation\bones\bones.cpp" />
     <ClCompile Include="src\animation\channels\channels.cpp" />
     <ClCompile Include="src\animation\clips\clips.cpp" />
-    <ClCompile Include="src\animation\fields\fields.cpp" />
     <ClCompile Include="src\animation\posing\posing.cpp" />
     <ClCompile Include="src\animation\reaching\reaching.cpp" />
     <ClCompile Include="src\animation\rigs\rigs.cpp" />
@@ -39,7 +38,6 @@
     <ClCompile Include="src\animation\skeletal\animators\animators.cpp" />
     <ClCompile Include="src\animation\skeletal\gestures\gestures.cpp" />
     <ClCompile Include="src\animation\skeletal\hitboxes\hitboxes.cpp" />
-    <ClCompile Include="src\animation\skeletal\leaning\leaning.cpp" />
     <ClCompile Include="src\animation\skeletal\limbs\limbs.cpp" />
     <ClCompile Include="src\animation\skeletal\machines\machines.cpp" />
     <ClCompile Include="src\animation\skeletal\marks\marks.cpp" />
@@ -55,9 +53,7 @@
     <ClCompile Include="src\animation\skeletal\skeletons\skeletons.cpp" />
     <ClCompile Include="src\animation\skeletal\spaces\spaces.cpp" />
     <ClCompile Include="src\animation\skeletal\swaying\swaying.cpp" />
-    <ClCompile Include="src\animation\skeletal\ties\ties.cpp" />
     <ClCompile Include="src\animation\skeletal\variants\variants.cpp" />
-    <ClCompile Include="src\animation\skeletal\wiring\wiring.cpp" />
     <ClCompile Include="src\animation\skins\skins.cpp" />
     <ClCompile Include="src\animation\weights\weights.cpp" />
     <ClCompile Include="src\code\build\checking\checking.cpp" />
@@ -139,7 +135,6 @@
     <ClCompile Include="src\code\compile\front\outside\outside.cpp" />
     <ClCompile Include="src\code\compile\front\overloads\overloads.cpp" />
     <ClCompile Include="src\code\compile\front\padding\padding.cpp" />
-    <ClCompile Include="src\code\compile\front\passing\passing.cpp" />
     <ClCompile Include="src\code\compile\front\possible\possible.cpp" />
     <ClCompile Include="src\code\compile\front\qualify\qualify.cpp" />
     <ClCompile Include="src\code\compile\front\reader\reader.cpp" />
@@ -166,7 +161,6 @@
     <ClCompile Include="src\code\compile\front\types\types.cpp" />
     <ClCompile Include="src\code\compile\link\archives\archives.cpp" />
     <ClCompile Include="src\code\compile\link\coff\coff.cpp" />
-    <ClCompile Include="src\code\compile\link\elf_image\elf_image.cpp" />
     <ClCompile Include="src\code\compile\link\image\image.cpp" />
     <ClCompile Include="src\code\compile\link\inspect\inspect.cpp" />
     <ClCompile Include="src\code\compile\link\layout\layout.cpp" />
@@ -256,23 +250,16 @@
     <ClCompile Include="src\graphics\batches\batches.cpp" />
     <ClCompile Include="src\graphics\canvas\canvas.cpp" />
     <ClCompile Include="src\graphics\encoding\encoding.cpp" />
-    <ClCompile Include="src\graphics\exposure\exposure.cpp" />
     <ClCompile Include="src\graphics\fans\fans.cpp" />
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
-    <ClCompile Include="src\graphics\grading\grading.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
     <ClCompile Include="src\graphics\instances\instances.cpp" />
-    <ClCompile Include="src\graphics\lens\lens.cpp" />
     <ClCompile Include="src\graphics\lighting\lighting.cpp" />
     <ClCompile Include="src\graphics\meshes\meshes.cpp" />
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
-    <ClCompile Include="src\graphics\panels\panels.cpp" />
     <ClCompile Include="src\graphics\pictures\pictures.cpp" />
     <ClCompile Include="src\graphics\post\post.cpp" />
-    <ClCompile Include="src\graphics\reflections\reflections.cpp" />
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp" />
-    <ClCompile Include="src\graphics\resolving\resolving.cpp" />
-    <ClCompile Include="src\graphics\sampling\sampling.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shadows\shadows.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
@@ -283,7 +270,6 @@
     <ClCompile Include="src\graphics\solids\solids.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
     <ClCompile Include="src\graphics\standing\standing.cpp" />
-    <ClCompile Include="src\graphics\steadying\steadying.cpp" />
     <ClCompile Include="src\graphics\turning\turning.cpp" />
     <ClCompile Include="src\gui\audit\audit.cpp" />
     <ClCompile Include="src\gui\game\focus\focus.cpp" />
@@ -334,7 +320,6 @@
     <ClCompile Include="src\image\blocks\surface\surface.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
-    <ClCompile Include="src\image\cube\cube.cpp" />
     <ClCompile Include="src\image\dds\dds.cpp" />
     <ClCompile Include="src\image\decoding\decoding.cpp" />
     <ClCompile Include="src\image\exr\piz\piz.cpp" />
@@ -547,12 +532,14 @@
     <ClCompile Include="src\play\session\session.cpp" />
     <ClCompile Include="src\play\shadowing\shadowing.cpp" />
     <ClCompile Include="src\play\solids\solids.cpp" />
+    <ClCompile Include="src\play\spatial\falloff\falloff.cpp" />
+    <ClCompile Include="src\play\spatial\listeners\listeners.cpp" />
+    <ClCompile Include="src\play\spatial\motion\motion.cpp" />
     <ClCompile Include="src\play\stepping\stepping.cpp" />
     <ClCompile Include="src\play\swaying\swaying.cpp" />
     <ClCompile Include="src\play\taping\taping.cpp" />
     <ClCompile Include="src\play\tiling\tiling.cpp" />
     <ClCompile Include="src\play\timing\timing.cpp" />
-    <ClCompile Include="src\play\tying\tying.cpp" />
     <ClCompile Include="src\play\watching\watching.cpp" />
     <ClCompile Include="src\program\building\building.cpp" />
     <ClCompile Include="src\program\capture\capture.cpp" />
@@ -637,6 +624,7 @@
     <ClCompile Include="src\sound\mixing\mixer\mixer.cpp" />
     <ClCompile Include="src\sound\mixing\resampler\resampler.cpp" />
     <ClCompile Include="src\sound\mixing\rig\rig.cpp" />
+    <ClCompile Include="src\sound\mixing\stretches\stretches.cpp" />
     <ClCompile Include="src\sound\mixing\voice\voice.cpp" />
     <ClCompile Include="src\sound\sources\clip\clip.cpp" />
     <ClCompile Include="src\sound\sources\ogg_feed\ogg_feed.cpp" />
@@ -704,7 +692,6 @@
     <ClCompile Include="src\stock\strings\text\text.cpp" />
     <ClCompile Include="src\stock\strings\utf\utf.cpp" />
     <ClCompile Include="src\stock\strings\writer\writer.cpp" />
-    <ClCompile Include="src\stock\threading\atomic\atomic.cpp" />
     <ClCompile Include="src\tests\actions_tests\actions_tests.cpp" />
     <ClCompile Include="src\tests\animator_tests\animator_tests.cpp" />
     <ClCompile Include="src\tests\answering_tests\answering_tests.cpp" />
@@ -726,7 +713,6 @@
     <ClCompile Include="src\tests\budget_tests\budget_tests.cpp" />
     <ClCompile Include="src\tests\build_tests\build_tests.cpp" />
     <ClCompile Include="src\tests\building_tests\building_tests.cpp" />
-    <ClCompile Include="src\tests\calling_tests\calling_tests.cpp" />
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
     <ClCompile Include="src\tests\choices_tests\choices_tests.cpp" />
@@ -750,6 +736,7 @@
     <ClCompile Include="src\tests\conversion_tests\conversion_tests.cpp" />
     <ClCompile Include="src\tests\cooking_tests\cooking_tests.cpp" />
     <ClCompile Include="src\tests\crowd_tests\crowd_tests.cpp" />
+    <ClCompile Include="src\tests\curve_tests\curve_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
     <ClCompile Include="src\tests\deduced_tests\deduced_tests.cpp" />
     <ClCompile Include="src\tests\depth_tests\depth_tests.cpp" />
@@ -763,7 +750,6 @@
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp" />
     <ClCompile Include="src\tests\effects_tests\effects_tests.cpp" />
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp" />
-    <ClCompile Include="src\tests\exposure_tests\exposure_tests.cpp" />
     <ClCompile Include="src\tests\exr_tests\exr_tests.cpp" />
     <ClCompile Include="src\tests\exr_tools\exr_tools.cpp" />
     <ClCompile Include="src\tests\fbx_tests\fbx_tests.cpp" />
@@ -790,7 +776,6 @@
     <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp" />
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp" />
     <ClCompile Include="src\tests\gradient_tests\gradient_tests.cpp" />
-    <ClCompile Include="src\tests\grading_tests\grading_tests.cpp" />
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp" />
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
@@ -816,9 +801,7 @@
     <ClCompile Include="src\tests\layering_tests\layering_tests.cpp" />
     <ClCompile Include="src\tests\layouts_tests\layouts_tests.cpp" />
     <ClCompile Include="src\tests\ldtk_tests\ldtk_tests.cpp" />
-    <ClCompile Include="src\tests\leaning_tests\leaning_tests.cpp" />
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp" />
-    <ClCompile Include="src\tests\lens_tests\lens_tests.cpp" />
     <ClCompile Include="src\tests\level_tests\level_tests.cpp" />
     <ClCompile Include="src\tests\library_form_tests\library_form_tests.cpp" />
     <ClCompile Include="src\tests\lighting_tests\lighting_tests.cpp" />
@@ -826,7 +809,6 @@
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
     <ClCompile Include="src\tests\lineup_tests\lineup_tests.cpp" />
     <ClCompile Include="src\tests\links_tests\links_tests.cpp" />
-    <ClCompile Include="src\tests\linux_program_tests\linux_program_tests.cpp" />
     <ClCompile Include="src\tests\list_tests\list_tests.cpp" />
     <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp" />
@@ -867,7 +849,6 @@
     <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp" />
     <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp" />
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp" />
-    <ClCompile Include="src\tests\panels_tests\panels_tests.cpp" />
     <ClCompile Include="src\tests\panes_tests\panes_tests.cpp" />
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp" />
     <ClCompile Include="src\tests\physics_tests\physics_tests.cpp" />
@@ -891,7 +872,6 @@
     <ClCompile Include="src\tests\profiler_tests\profiler_tests.cpp" />
     <ClCompile Include="src\tests\profiler_view_tests\profiler_view_tests.cpp" />
     <ClCompile Include="src\tests\project_tests\project_tests.cpp" />
-    <ClCompile Include="src\tests\property_tests\property_tests.cpp" />
     <ClCompile Include="src\tests\psd_tests\psd_tests.cpp" />
     <ClCompile Include="src\tests\querying_tests\querying_tests.cpp" />
     <ClCompile Include="src\tests\ragdoll_tests\ragdoll_tests.cpp" />
@@ -902,7 +882,6 @@
     <ClCompile Include="src\tests\recovering_tests\recovering_tests.cpp" />
     <ClCompile Include="src\tests\reels_tests\reels_tests.cpp" />
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
-    <ClCompile Include="src\tests\reflections_tests\reflections_tests.cpp" />
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
     <ClCompile Include="src\tests\replication_tests\replication_tests.cpp" />
@@ -920,7 +899,6 @@
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp" />
     <ClCompile Include="src\tests\shade_processor_tests\shade_processor_tests.cpp" />
     <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp" />
-    <ClCompile Include="src\tests\shadow_edges_tests\shadow_edges_tests.cpp" />
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp" />
     <ClCompile Include="src\tests\shared_pose_tests\shared_pose_tests.cpp" />
     <ClCompile Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.cpp" />
@@ -949,7 +927,6 @@
     <ClCompile Include="src\tests\spectrum_tests\spectrum_tests.cpp" />
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp" />
     <ClCompile Include="src\tests\squeezing_tests\squeezing_tests.cpp" />
-    <ClCompile Include="src\tests\steadying_tests\steadying_tests.cpp" />
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
     <ClCompile Include="src\tests\store_tests\store_tests.cpp" />
@@ -961,7 +938,6 @@
     <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp" />
     <ClCompile Include="src\tests\tabbing_tests\tabbing_tests.cpp" />
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
-    <ClCompile Include="src\tests\takes_tests\takes_tests.cpp" />
     <ClCompile Include="src\tests\targeting_tests\targeting_tests.cpp" />
     <ClCompile Include="src\tests\tcp_tests\tcp_tests.cpp" />
     <ClCompile Include="src\tests\template_value_tests\template_value_tests.cpp" />
@@ -969,7 +945,6 @@
     <ClCompile Include="src\tests\text_tests\text_tests.cpp" />
     <ClCompile Include="src\tests\texture_files_tests\texture_files_tests.cpp" />
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
-    <ClCompile Include="src\tests\ties_tests\ties_tests.cpp" />
     <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp" />
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp" />
     <ClCompile Include="src\tests\timing_tests\timing_tests.cpp" />
@@ -991,7 +966,6 @@
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
     <ClCompile Include="src\tests\window_scale_tests\window_scale_tests.cpp" />
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
-    <ClCompile Include="src\tests\wiring_tests\wiring_tests.cpp" />
     <ClCompile Include="src\tests\world_tests\world_tests.cpp" />
     <ClCompile Include="src\tests\writing_tests\writing_tests.cpp" />
     <ClCompile Include="src\tests\xim_tests\xim_tests.cpp" />
@@ -1003,11 +977,11 @@
     <ClCompile Include="src\tools\profiler\summary\summary.cpp" />
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\arranging\arranging.cpp" />
+    <ClCompile Include="src\workshop\bending\bending.cpp" />
     <ClCompile Include="src\workshop\bodies\bodies.cpp" />
     <ClCompile Include="src\workshop\bookmarking\bookmarking.cpp" />
     <ClCompile Include="src\workshop\browsing\browsing.cpp" />
     <ClCompile Include="src\workshop\building\building.cpp" />
-    <ClCompile Include="src\workshop\calling\calling.cpp" />
     <ClCompile Include="src\workshop\choices\choices.cpp" />
     <ClCompile Include="src\workshop\choosing\choosing.cpp" />
     <ClCompile Include="src\workshop\coloring\coloring.cpp" />
@@ -1060,7 +1034,6 @@
     <ClCompile Include="src\workshop\ramping\ramping.cpp" />
     <ClCompile Include="src\workshop\recovering\recovering.cpp" />
     <ClCompile Include="src\workshop\referencing\referencing.cpp" />
-    <ClCompile Include="src\workshop\resting\resting.cpp" />
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
     <ClCompile Include="src\workshop\scripting\scripting.cpp" />
     <ClCompile Include="src\workshop\selecting\selecting.cpp" />
@@ -1072,7 +1045,6 @@
     <ClCompile Include="src\workshop\skeletons\skeletons.cpp" />
     <ClCompile Include="src\workshop\starter\starter.cpp" />
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp" />
-    <ClCompile Include="src\workshop\takes\takes.cpp" />
     <ClCompile Include="src\workshop\targeting\targeting.cpp" />
     <ClCompile Include="src\workshop\templating\templating.cpp" />
     <ClCompile Include="src\workshop\tiles\tiles.cpp" />
@@ -1089,7 +1061,7 @@
     <ClCompile Include="src\workshop\views\console\console.cpp" />
     <ClCompile Include="src\workshop\views\content\content.cpp" />
     <ClCompile Include="src\workshop\views\cues\cues.cpp" />
-    <ClCompile Include="src\workshop\views\curving\curving.cpp" />
+    <ClCompile Include="src\workshop\views\curve\curve.cpp" />
     <ClCompile Include="src\workshop\views\errors\errors.cpp" />
     <ClCompile Include="src\workshop\views\game\game.cpp" />
     <ClCompile Include="src\workshop\views\gestures\gestures.cpp" />
@@ -1112,7 +1084,6 @@
     <ClCompile Include="src\workshop\views\palette\palette.cpp" />
     <ClCompile Include="src\workshop\views\parameters\parameters.cpp" />
     <ClCompile Include="src\workshop\views\picker\picker.cpp" />
-    <ClCompile Include="src\workshop\views\picking\picking.cpp" />
     <ClCompile Include="src\workshop\views\presets\presets.cpp" />
     <ClCompile Include="src\workshop\views\profiler\profiler.cpp" />
     <ClCompile Include="src\workshop\views\references\references.cpp" />
@@ -1135,6 +1106,7 @@
     <ClCompile Include="src\world\assets\assets.cpp" />
     <ClCompile Include="src\world\binary\binary.cpp" />
     <ClCompile Include="src\world\commands\commands.cpp" />
+    <ClCompile Include="src\world\curves\curves.cpp" />
     <ClCompile Include="src\world\entities\entities.cpp" />
     <ClCompile Include="src\world\events\events.cpp" />
     <ClCompile Include="src\world\layouts\listing\listing.cpp" />
@@ -1164,7 +1136,6 @@
     <ClInclude Include="src\animation\bones\bones.h" />
     <ClInclude Include="src\animation\channels\channels.h" />
     <ClInclude Include="src\animation\clips\clips.h" />
-    <ClInclude Include="src\animation\fields\fields.h" />
     <ClInclude Include="src\animation\posing\posing.h" />
     <ClInclude Include="src\animation\reaching\reaching.h" />
     <ClInclude Include="src\animation\rigs\rigs.h" />
@@ -1172,7 +1143,6 @@
     <ClInclude Include="src\animation\skeletal\animators\animators.h" />
     <ClInclude Include="src\animation\skeletal\gestures\gestures.h" />
     <ClInclude Include="src\animation\skeletal\hitboxes\hitboxes.h" />
-    <ClInclude Include="src\animation\skeletal\leaning\leaning.h" />
     <ClInclude Include="src\animation\skeletal\limbs\limbs.h" />
     <ClInclude Include="src\animation\skeletal\machines\machines.h" />
     <ClInclude Include="src\animation\skeletal\marks\marks.h" />
@@ -1188,9 +1158,7 @@
     <ClInclude Include="src\animation\skeletal\skeletons\skeletons.h" />
     <ClInclude Include="src\animation\skeletal\spaces\spaces.h" />
     <ClInclude Include="src\animation\skeletal\swaying\swaying.h" />
-    <ClInclude Include="src\animation\skeletal\ties\ties.h" />
     <ClInclude Include="src\animation\skeletal\variants\variants.h" />
-    <ClInclude Include="src\animation\skeletal\wiring\wiring.h" />
     <ClInclude Include="src\animation\skins\skins.h" />
     <ClInclude Include="src\animation\weights\weights.h" />
     <ClInclude Include="src\code\build\checking\checking.h" />
@@ -1273,7 +1241,6 @@
     <ClInclude Include="src\code\compile\front\outside\outside.h" />
     <ClInclude Include="src\code\compile\front\overloads\overloads.h" />
     <ClInclude Include="src\code\compile\front\padding\padding.h" />
-    <ClInclude Include="src\code\compile\front\passing\passing.h" />
     <ClInclude Include="src\code\compile\front\possible\possible.h" />
     <ClInclude Include="src\code\compile\front\qualify\qualify.h" />
     <ClInclude Include="src\code\compile\front\reader\reader.h" />
@@ -1301,7 +1268,6 @@
     <ClInclude Include="src\code\compile\front\unit\unit.h" />
     <ClInclude Include="src\code\compile\link\archives\archives.h" />
     <ClInclude Include="src\code\compile\link\coff\coff.h" />
-    <ClInclude Include="src\code\compile\link\elf_image\elf_image.h" />
     <ClInclude Include="src\code\compile\link\image\image.h" />
     <ClInclude Include="src\code\compile\link\inspect\inspect.h" />
     <ClInclude Include="src\code\compile\link\layout\layout.h" />
@@ -1396,23 +1362,16 @@
     <ClInclude Include="src\graphics\batches\batches.h" />
     <ClInclude Include="src\graphics\canvas\canvas.h" />
     <ClInclude Include="src\graphics\encoding\encoding.h" />
-    <ClInclude Include="src\graphics\exposure\exposure.h" />
     <ClInclude Include="src\graphics\fans\fans.h" />
     <ClInclude Include="src\graphics\glyphs\glyphs.h" />
-    <ClInclude Include="src\graphics\grading\grading.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
     <ClInclude Include="src\graphics\instances\instances.h" />
-    <ClInclude Include="src\graphics\lens\lens.h" />
     <ClInclude Include="src\graphics\lighting\lighting.h" />
     <ClInclude Include="src\graphics\meshes\meshes.h" />
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
-    <ClInclude Include="src\graphics\panels\panels.h" />
     <ClInclude Include="src\graphics\pictures\pictures.h" />
     <ClInclude Include="src\graphics\post\post.h" />
-    <ClInclude Include="src\graphics\reflections\reflections.h" />
     <ClInclude Include="src\graphics\reliefs\reliefs.h" />
-    <ClInclude Include="src\graphics\resolving\resolving.h" />
-    <ClInclude Include="src\graphics\sampling\sampling.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shadows\shadows.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
@@ -1423,7 +1382,6 @@
     <ClInclude Include="src\graphics\solids\solids.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
     <ClInclude Include="src\graphics\standing\standing.h" />
-    <ClInclude Include="src\graphics\steadying\steadying.h" />
     <ClInclude Include="src\graphics\turning\turning.h" />
     <ClInclude Include="src\gui\audit\audit.h" />
     <ClInclude Include="src\gui\game\focus\focus.h" />
@@ -1474,7 +1432,6 @@
     <ClInclude Include="src\image\blocks\surface\surface.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
     <ClInclude Include="src\image\convert\convert.h" />
-    <ClInclude Include="src\image\cube\cube.h" />
     <ClInclude Include="src\image\curves\curves.h" />
     <ClInclude Include="src\image\dds\dds.h" />
     <ClInclude Include="src\image\decoding\decoding.h" />
@@ -1706,12 +1663,14 @@
     <ClInclude Include="src\play\session\session.h" />
     <ClInclude Include="src\play\shadowing\shadowing.h" />
     <ClInclude Include="src\play\solids\solids.h" />
+    <ClInclude Include="src\play\spatial\falloff\falloff.h" />
+    <ClInclude Include="src\play\spatial\listeners\listeners.h" />
+    <ClInclude Include="src\play\spatial\motion\motion.h" />
     <ClInclude Include="src\play\stepping\stepping.h" />
     <ClInclude Include="src\play\swaying\swaying.h" />
     <ClInclude Include="src\play\taping\taping.h" />
     <ClInclude Include="src\play\tiling\tiling.h" />
     <ClInclude Include="src\play\timing\timing.h" />
-    <ClInclude Include="src\play\tying\tying.h" />
     <ClInclude Include="src\play\watching\watching.h" />
     <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\capture\capture.h" />
@@ -1798,6 +1757,7 @@
     <ClInclude Include="src\sound\mixing\mixer\mixer.h" />
     <ClInclude Include="src\sound\mixing\resampler\resampler.h" />
     <ClInclude Include="src\sound\mixing\rig\rig.h" />
+    <ClInclude Include="src\sound\mixing\stretches\stretches.h" />
     <ClInclude Include="src\sound\mixing\voice\voice.h" />
     <ClInclude Include="src\sound\sources\clip\clip.h" />
     <ClInclude Include="src\sound\sources\ogg_feed\ogg_feed.h" />
@@ -1898,7 +1858,6 @@
     <ClInclude Include="src\tests\budget_tests\budget_tests.h" />
     <ClInclude Include="src\tests\build_tests\build_tests.h" />
     <ClInclude Include="src\tests\building_tests\building_tests.h" />
-    <ClInclude Include="src\tests\calling_tests\calling_tests.h" />
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
     <ClInclude Include="src\tests\choices_tests\choices_tests.h" />
@@ -1922,6 +1881,7 @@
     <ClInclude Include="src\tests\conversion_tests\conversion_tests.h" />
     <ClInclude Include="src\tests\cooking_tests\cooking_tests.h" />
     <ClInclude Include="src\tests\crowd_tests\crowd_tests.h" />
+    <ClInclude Include="src\tests\curve_tests\curve_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />
     <ClInclude Include="src\tests\deduced_tests\deduced_tests.h" />
     <ClInclude Include="src\tests\depth_tests\depth_tests.h" />
@@ -1935,7 +1895,6 @@
     <ClInclude Include="src\tests\editing_tests\editing_tests.h" />
     <ClInclude Include="src\tests\effects_tests\effects_tests.h" />
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h" />
-    <ClInclude Include="src\tests\exposure_tests\exposure_tests.h" />
     <ClInclude Include="src\tests\exr_tests\exr_tests.h" />
     <ClInclude Include="src\tests\exr_tools\exr_tools.h" />
     <ClInclude Include="src\tests\fbx_tests\fbx_tests.h" />
@@ -1962,7 +1921,6 @@
     <ClInclude Include="src\tests\gpu_resources_tests\gpu_resources_tests.h" />
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h" />
     <ClInclude Include="src\tests\gradient_tests\gradient_tests.h" />
-    <ClInclude Include="src\tests\grading_tests\grading_tests.h" />
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\guessing_tests\guessing_tests.h" />
     <ClInclude Include="src\tests\gui_tests\gui_tests.h" />
@@ -1988,9 +1946,7 @@
     <ClInclude Include="src\tests\layering_tests\layering_tests.h" />
     <ClInclude Include="src\tests\layouts_tests\layouts_tests.h" />
     <ClInclude Include="src\tests\ldtk_tests\ldtk_tests.h" />
-    <ClInclude Include="src\tests\leaning_tests\leaning_tests.h" />
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h" />
-    <ClInclude Include="src\tests\lens_tests\lens_tests.h" />
     <ClInclude Include="src\tests\level_tests\level_tests.h" />
     <ClInclude Include="src\tests\library_form_tests\library_form_tests.h" />
     <ClInclude Include="src\tests\lighting_tests\lighting_tests.h" />
@@ -1998,7 +1954,6 @@
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />
     <ClInclude Include="src\tests\lineup_tests\lineup_tests.h" />
     <ClInclude Include="src\tests\links_tests\links_tests.h" />
-    <ClInclude Include="src\tests\linux_program_tests\linux_program_tests.h" />
     <ClInclude Include="src\tests\list_tests\list_tests.h" />
     <ClInclude Include="src\tests\live_tests\live_tests.h" />
     <ClInclude Include="src\tests\machining_tests\machining_tests.h" />
@@ -2040,7 +1995,6 @@
     <ClInclude Include="src\tests\pacing_tests\pacing_tests.h" />
     <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h" />
     <ClInclude Include="src\tests\pads_tests\pads_tests.h" />
-    <ClInclude Include="src\tests\panels_tests\panels_tests.h" />
     <ClInclude Include="src\tests\panes_tests\panes_tests.h" />
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h" />
     <ClInclude Include="src\tests\physics_tests\physics_tests.h" />
@@ -2064,7 +2018,6 @@
     <ClInclude Include="src\tests\profiler_tests\profiler_tests.h" />
     <ClInclude Include="src\tests\profiler_view_tests\profiler_view_tests.h" />
     <ClInclude Include="src\tests\project_tests\project_tests.h" />
-    <ClInclude Include="src\tests\property_tests\property_tests.h" />
     <ClInclude Include="src\tests\psd_tests\psd_tests.h" />
     <ClInclude Include="src\tests\querying_tests\querying_tests.h" />
     <ClInclude Include="src\tests\ragdoll_tests\ragdoll_tests.h" />
@@ -2075,7 +2028,6 @@
     <ClInclude Include="src\tests\recovering_tests\recovering_tests.h" />
     <ClInclude Include="src\tests\reels_tests\reels_tests.h" />
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
-    <ClInclude Include="src\tests\reflections_tests\reflections_tests.h" />
     <ClInclude Include="src\tests\registry_tests\registry_tests.h" />
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
     <ClInclude Include="src\tests\replication_tests\replication_tests.h" />
@@ -2093,7 +2045,6 @@
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h" />
     <ClInclude Include="src\tests\shade_processor_tests\shade_processor_tests.h" />
     <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h" />
-    <ClInclude Include="src\tests\shadow_edges_tests\shadow_edges_tests.h" />
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h" />
     <ClInclude Include="src\tests\shared_pose_tests\shared_pose_tests.h" />
     <ClInclude Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.h" />
@@ -2122,7 +2073,6 @@
     <ClInclude Include="src\tests\spectrum_tests\spectrum_tests.h" />
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h" />
     <ClInclude Include="src\tests\squeezing_tests\squeezing_tests.h" />
-    <ClInclude Include="src\tests\steadying_tests\steadying_tests.h" />
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
     <ClInclude Include="src\tests\store_tests\store_tests.h" />
@@ -2134,7 +2084,6 @@
     <ClInclude Include="src\tests\swaying_tests\swaying_tests.h" />
     <ClInclude Include="src\tests\tabbing_tests\tabbing_tests.h" />
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
-    <ClInclude Include="src\tests\takes_tests\takes_tests.h" />
     <ClInclude Include="src\tests\targeting_tests\targeting_tests.h" />
     <ClInclude Include="src\tests\tcp_tests\tcp_tests.h" />
     <ClInclude Include="src\tests\template_value_tests\template_value_tests.h" />
@@ -2142,7 +2091,6 @@
     <ClInclude Include="src\tests\text_tests\text_tests.h" />
     <ClInclude Include="src\tests\texture_files_tests\texture_files_tests.h" />
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />
-    <ClInclude Include="src\tests\ties_tests\ties_tests.h" />
     <ClInclude Include="src\tests\tiled_tests\tiled_tests.h" />
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h" />
     <ClInclude Include="src\tests\timing_tests\timing_tests.h" />
@@ -2164,7 +2112,6 @@
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />
     <ClInclude Include="src\tests\window_scale_tests\window_scale_tests.h" />
     <ClInclude Include="src\tests\window_tests\window_tests.h" />
-    <ClInclude Include="src\tests\wiring_tests\wiring_tests.h" />
     <ClInclude Include="src\tests\world_tests\world_tests.h" />
     <ClInclude Include="src\tests\writing_tests\writing_tests.h" />
     <ClInclude Include="src\tests\xim_tests\xim_tests.h" />
@@ -2176,12 +2123,12 @@
     <ClInclude Include="src\tools\profiler\summary\summary.h" />
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\arranging\arranging.h" />
+    <ClInclude Include="src\workshop\bending\bending.h" />
     <ClInclude Include="src\workshop\bodies\bodies.h" />
     <ClInclude Include="src\workshop\bookmarking\bookmarking.h" />
     <ClInclude Include="src\workshop\browsing\browsing.h" />
     <ClInclude Include="src\workshop\brushes\brushes.h" />
     <ClInclude Include="src\workshop\building\building.h" />
-    <ClInclude Include="src\workshop\calling\calling.h" />
     <ClInclude Include="src\workshop\choices\choices.h" />
     <ClInclude Include="src\workshop\choosing\choosing.h" />
     <ClInclude Include="src\workshop\coloring\coloring.h" />
@@ -2234,7 +2181,6 @@
     <ClInclude Include="src\workshop\ramping\ramping.h" />
     <ClInclude Include="src\workshop\recovering\recovering.h" />
     <ClInclude Include="src\workshop\referencing\referencing.h" />
-    <ClInclude Include="src\workshop\resting\resting.h" />
     <ClInclude Include="src\workshop\rigging\rigging.h" />
     <ClInclude Include="src\workshop\scripting\scripting.h" />
     <ClInclude Include="src\workshop\selecting\selecting.h" />
@@ -2246,7 +2192,6 @@
     <ClInclude Include="src\workshop\skeletons\skeletons.h" />
     <ClInclude Include="src\workshop\starter\starter.h" />
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />
-    <ClInclude Include="src\workshop\takes\takes.h" />
     <ClInclude Include="src\workshop\targeting\targeting.h" />
     <ClInclude Include="src\workshop\templating\templating.h" />
     <ClInclude Include="src\workshop\tiles\tiles.h" />
@@ -2263,7 +2208,7 @@
     <ClInclude Include="src\workshop\views\console\console.h" />
     <ClInclude Include="src\workshop\views\content\content.h" />
     <ClInclude Include="src\workshop\views\cues\cues.h" />
-    <ClInclude Include="src\workshop\views\curving\curving.h" />
+    <ClInclude Include="src\workshop\views\curve\curve.h" />
     <ClInclude Include="src\workshop\views\errors\errors.h" />
     <ClInclude Include="src\workshop\views\game\game.h" />
     <ClInclude Include="src\workshop\views\gestures\gestures.h" />
@@ -2286,7 +2231,6 @@
     <ClInclude Include="src\workshop\views\palette\palette.h" />
     <ClInclude Include="src\workshop\views\parameters\parameters.h" />
     <ClInclude Include="src\workshop\views\picker\picker.h" />
-    <ClInclude Include="src\workshop\views\picking\picking.h" />
     <ClInclude Include="src\workshop\views\presets\presets.h" />
     <ClInclude Include="src\workshop\views\profiler\profiler.h" />
     <ClInclude Include="src\workshop\views\references\references.h" />
@@ -2310,6 +2254,7 @@
     <ClInclude Include="src\world\binary\binary.h" />
     <ClInclude Include="src\world\cells\cells.h" />
     <ClInclude Include="src\world\commands\commands.h" />
+    <ClInclude Include="src\world\curves\curves.h" />
     <ClInclude Include="src\world\entities\entities.h" />
     <ClInclude Include="src\world\events\events.h" />
     <ClInclude Include="src\world\layouts\animation_2d\animation_2d.h" />

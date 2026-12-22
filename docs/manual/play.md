@@ -154,22 +154,31 @@ See-through things are drawn after everything solid, farthest first, without wri
 
 ### Sound in 3D
 
-A `sound_3d` plays a WAV, AIFF, FLAC, MP3 or Ogg Vorbis file from where its entity stands, heard from the 3D camera with the smallest stable id (from the origin facing -Z when there is none).
+A `sound_3d` plays a WAV, AIFF, FLAC, MP3 or Ogg Vorbis file from where its entity stands, heard by every active `listener_3d`, or, when there is none, from the 3D camera with the smallest stable id (from the origin facing -Z when there is no camera either).
 
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `clip` | empty | a sound file in the game's folder ([below](#sound-files)), of any rate, which the mixer resamples |
 | `volume` | 1 | how loud, before distance |
-| `pitch` | 1 | playback speed, so 2 is an octave up |
+| `pitch` | 1 | how high and how fast it plays, so 2 is an octave up and half as long |
 | `near` | 1 | within this many meters it plays at full volume |
 | `far` | 40 | beyond this it is silent |
 | `loop` | on | plays again from the start (or the file's loop points) when it ends |
 | `playing` | on | off stops it; turning it on again starts it over |
 | `bus` | empty | the bus of the game's mixer file it plays through ([sound.md](sound.md)); empty, or a name the file does not have, is the master bus. Changing it moves the playing sound without starting it over |
+| `falloff` | inverse | how it loses level past `near`: `inverse` as one over the distance, 6 dB each time it doubles; `linear` in a straight line to nothing at `far`; `square` as one over the distance squared, 12 dB each time; `curve` by the keys of `levels` |
+| `levels` | no keys | a curve of up to eight keys, 0 at the sound and 1 at `far`, edited as [a graph in the Inspector](editor.md#editing-curves); with no keys the level holds up to `far` |
+| `cone_inner`, `cone_outer` | 360, 360 | the sound faces its entity's -Z: inside the inner cone, in degrees across, it is at full level, and it falls in a line to `cone_level` at the outer one. 360 has no cone |
+| `cone_level` | 0 | the level outside the outer cone, from 0 to 1 |
+| `doppler` | 0 | how much motion bends its pitch: 1 as real sound does at 343.2 m/s, 0 not at all, more for effect |
+| `priority` | 0 | when more sounds play than are mixed, higher ones are kept first, then louder ones |
+| `speed` | 1 | how fast it plays, from 0.25 to 4, at the same pitch. At most 16 voices are stretched this way at once; past that a sound's pitch goes along with its speed |
 
-Past `near`, a sound falls off as one over distance, as real sounds do, and over the last fifth of the way to `far` it fades the rest of the way to nothing, so it never cuts off with a click. It is panned by how far to the camera's right or left it is, at equal power, so it keeps its loudness as it crosses the middle. Volume and pan glide over a few milliseconds each frame, so moving sounds do not crackle. A sound that does not loop plays once; set `playing` off and on to play it again. The engine system `lathe_hear` keeps this up to date in the draw phase, so sound never changes what happens on the tick.
+With `inverse` and `square`, over the last fifth of the way to `far` a sound also fades the rest of the way to nothing, so it never cuts off with a click. It is panned by how far to the listener's right or left it is, at equal power, so it keeps its loudness as it crosses the middle. Volume and pan glide over a few milliseconds each frame, so moving sounds do not crackle. The motion that bends its pitch is taken from where the sound and the listener stand from frame to frame, settled over a twentieth of a second; a move faster than sound counts as a jump, not a speed. A sound that does not loop plays once; set `playing` off and on to play it again. The engine system `lathe_hear` keeps this up to date in the draw phase, so sound never changes what happens on the tick.
 
 Game code plays one-off sounds with `sounds.play ( "coin" )`, which plays `sounds/coin.wav` from the game's folder, centered and not placed in the world. Every sound goes through Lathe's own mixer (`src/sound`), at most 64 voices mixed out of 256 playing, the quietest kept silent but in step, into the system's sound device at its own rate and channels. The game's mixer file shapes the mix: buses, sends and voices, see [sound.md](sound.md). The editor plays sound only while you play the game in its own window; the self-tests and fed runs never open the sound device.
+
+A `listener_3d` hears from where its entity stands, with `volume` (1) and `active` (on). A game with one view needs none. A game that splits the screen gives each view's camera or player one, up to eight: a sound is then heard as the listener that hears it loudest does, so a sound beside one player is not turned down for being far from the other.
 
 ### Sound files
 

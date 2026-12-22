@@ -67,6 +67,8 @@ namespace program {
 
 	void editing_demo ( doing_state& state, workshop::shell& made );
 
+	void editing_pick_key ( const workshop::shell& made, const stock::text& wanted, stock::text& key, int32_t& selected );
+
 	void editing_set ( workshop::shell& made, uint64_t id, const char* field, const char* values );
 
 	bool editing_fill ( graphics::canvas& paint, gpu::commands list, void* given );
