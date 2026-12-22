@@ -364,6 +364,7 @@ bool workshop::shell_leave_project ( shell& made ) {
 	made.shipped = ship_report ( );
 	made.ship_folder = stock::text ( );
 	content::intake_drop ( made.intake );
+	made.tuning = tuning_state ( );
 	made.assets_seen = stock::text ( );
 	made.scene_seen = stock::text ( );
 	made.camera = scene_camera ( );
@@ -2069,8 +2070,13 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 		if ( one.change != os::watch_change::CHANGED && ( side || kind != content::asset_kind::NONE || one.change == os::watch_change::RENAMED ) )
 			rescan = true;
 
-		if ( kind != content::asset_kind::NONE && one.change != os::watch_change::REMOVED && changed.add ( path ) )
-			reload.push ( path );
+		stock::text source = side ? content::sidecars_source ( path ) : path;
+
+		if ( content::kinds_of ( source ) != content::asset_kind::NONE && ( side ? os::file_exists ( source ) : one.change != os::watch_change::REMOVED ) && changed.add ( source ) )
+			reload.push ( source );
+
+		if ( stock::path_name ( path ) == DEFAULTS_FILE )
+			made.defaults_changed.push ( stock::path_parent ( path ) );
 
 		if ( animation::shelf_refresh ( path.get ( ) ) )
 			shell_say ( made, stock::text ( stock::writer ( ).add ( "reloaded " ).add ( stock::path_name ( path ) ).get ( ) ).get ( ) );
@@ -2086,6 +2092,38 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 		made.content_tree_at = -1000000;
 
 	}
+
+}
+
+void workshop::shell_defaults_changed ( shell& made, stock::list < stock::text >& reload ) {
+
+	if ( made.intake.busy )
+		return;
+
+	stock::group < stock::text > folders;
+	stock::group < stock::text > listed;
+
+	for ( const stock::text& one : reload )
+		listed.add ( one );
+
+	for ( const stock::text& folder : made.defaults_changed ) {
+
+		stock::list < content::folder_default > given;
+		stock::text why;
+
+		if ( !folders.add ( folder ) )
+			continue;
+
+		if ( !content::defaults_load ( folder, given, why ) )
+			shell_say ( made, why.get ( ) );
+
+		for ( const content::asset_record& record : made.intake.base.records )
+			if ( content::known_has ( record.kind ) && stock::path_holds ( folder, record.path ) && listed.add ( record.path ) )
+				reload.push ( record.path );
+
+	}
+
+	made.defaults_changed.clear ( );
 
 }
 

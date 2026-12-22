@@ -1,4 +1,5 @@
 #include "content/packs/mounting/mounting.h"
+#include "content/cooking/serving/serving.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
 
@@ -136,7 +137,7 @@ os::file_error content::mounting_load ( const stock::text& path, stock::list < u
 	const billet_entry* found = mounting_find ( path, from );
 
 	if ( !found )
-		return os::file_load ( path, out );
+		return serving_load ( path, out );
 
 	return billet_load ( *from, *found, out ) ? os::file_error::NONE : os::file_error::FAILED;
 

@@ -171,22 +171,21 @@ const char* content::sidecars_setting ( const sidecar& from, const char* name, c
 
 void content::sidecars_set ( sidecar& into, const char* name, const char* value ) {
 
-	for ( asset_setting& one : into.settings ) {
+	for ( int32_t i = 0; i < into.settings.count ( ); i++ ) {
 
-		if ( one.name == name ) {
+		if ( !( into.settings [ i ].name == name ) )
+			continue;
 
-			one.value = stock::text ( value ? value : "" );
+		if ( value [ 0 ] )
+			into.settings [ i ].value = stock::text ( value );
+		else
+			into.settings.remove ( i );
 
-			return;
-
-		}
+		return;
 
 	}
 
-	asset_setting made;
-
-	made.name = stock::text ( name ? name : "" );
-	made.value = stock::text ( value ? value : "" );
-	into.settings.push ( made );
+	if ( value [ 0 ] )
+		into.settings.push ( asset_setting { stock::text ( name ), stock::text ( value ) } );
 
 }

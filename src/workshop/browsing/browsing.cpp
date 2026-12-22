@@ -96,7 +96,7 @@ void workshop::browsing_open_to ( const stock::text& root, const stock::text& fo
 
 	stock::text at = folder;
 
-	for ( int32_t step = 0; step < BROWSING_TREE_DEEPEST && listing_inside ( root, at ) && !( at == root ); step++ ) {
+	for ( int32_t step = 0; step < BROWSING_TREE_DEEPEST && stock::path_holds ( root, at ) && !( at == root ); step++ ) {
 
 		if ( opened.find ( at ) < 0 )
 			opened.push ( at );
@@ -121,7 +121,7 @@ bool workshop::browsing_folder ( const action_context& at, const char* given, st
 
 	folder = named.empty ( ) ? root : stock::path_normalize ( stock::path_is_absolute ( named ) ? named : stock::path_join ( root, named ) );
 
-	if ( !listing_inside ( root, folder ) ) {
+	if ( !stock::path_holds ( root, folder ) ) {
 
 		why = stock::text ( stock::writer ( ).add ( folder ).add ( " is not inside the game's folder, " ).add ( root ).get ( ) );
 

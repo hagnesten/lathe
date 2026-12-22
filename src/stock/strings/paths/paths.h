@@ -22,6 +22,8 @@ namespace stock {
 
 	bool path_relative_to ( const text& path, const text& base, text& out );
 
+	bool path_holds ( const text& folder, const text& path );
+
 	int32_t path_root ( const text& path );
 
 	bool path_root_same ( const text& a, int32_t a_size, const text& b, int32_t b_size );

@@ -6,6 +6,52 @@ Lathe reads the files of the common 2D tools itself, with its own readers: Asepr
 
 The picture above is a new project with four files made for this page in its `art` folder, shown in the Content view, after `entity_create_map path=art/level.tmx pixels=20`, `entity_create_layers path=art/knight.psd pixels=40` and `entity_create_sheet path=art/hero.aseprite clip=walk pixels=20`, taken with `lathe --editor --project Meadow.project --act "..." --content art --shot importing.png --size 1920x1080 --reference`.
 
+## Import settings
+
+![The heart picture picked in the Content view, and its import settings in the inspector: its own largest side of 64, a fill for clear pixels from its folder, and a preset to apply](../media/import-settings.png)
+
+A picture or sound picked in the Content view shows its import settings in the inspector. They change what the game loads. The file itself is never written to.
+
+| Kind | Setting | Values | Does |
+| --- | --- | --- | --- |
+| Picture | `largest` | `full`, `32` to `4096` | Brings the longest side down to this many pixels, averaging in linear light. Smaller pictures stay as they are |
+| Picture | `edges` | `no`, `yes` | Gives fully clear pixels the color of the nearest visible one, so no dark rim shows when the picture is drawn scaled |
+| Picture | `green` | `no`, `yes` | Turns the green channel over, for normal maps made for the other direction |
+| Sound | `channels` | `all`, `one` | Mixes the channels into one |
+| Sound | `rate` | `full`, `8000` to `48000` | Lowers the sample rate |
+| Sound | `level` | `no`, `yes` | Raises or lowers the sound so its loudest sample is 1 dB below the top |
+| Sound | `loop` | `file`, `none`, `whole` | Keeps the loop the file has, leaves it out, or loops all of it |
+
+Aseprite, GIF, Photoshop and moving WebP files are used as they are.
+
+A setting comes from the file, else from the nearest folder above it that sets it, else it is the first value in the table. The second page in the inspector sets the folder's defaults, which reach files added later too. Bright names are set right here; the arrow beside one goes back to what the folder says. A folder's defaults are in a file named `import.defaults`:
+
+```
+lathe defaults 1
+picture largest "1024"
+sound channels "one"
+```
+
+A preset keeps every setting of a file or folder under a name, and is saved with the project.
+
+A change shows at once in the scene, the Content view and a running game. A sound already playing ends as it was, and one placed in the scene starts again with the new settings. A shipped game's pack holds the finished files.
+
+| Action | Does |
+| --- | --- |
+| `import_settings files=paths [kind=picture\|sound]` | Lists the settings, one per line as name, value and the file or folder that gives it |
+| `import_set files=paths name=... [value=...] [kind=...]` | Sets one. Without a value the folder's counts again. For a folder it sets the default, and `kind` says for what |
+| `import_preset_save files=path name=... [kind=...]` | Keeps the settings of one file or folder as a preset |
+| `import_preset_apply files=paths name=... [kind=...]` | Gives files, or folders as their defaults, a preset's settings |
+| `import_preset_delete kind=... name=...` | Deletes a preset |
+
+Files are named from the game's folder and split by `|`.
+
+### The cache
+
+A picture or sound with settings is made once and kept in `.lathe/cache` in the game's folder, under a name taken from the hash of what the file holds and its settings. Moving or copying a file, or going back to earlier settings, makes nothing again. A damaged file in the cache is made again. The folder has its own `.gitignore`, can be deleted at any time, and is cut back to 4 GB when a project opens, oldest files first.
+
+The picture above is `lathe --editor --project Meadow.project --content art/icons/heart.png --shot docs/media/import-settings.png --size 1920x1080 --reference`.
+
 ## JPEG
 
 `.jpg` and `.jpeg` files are read in baseline and progressive form, in gray, YCbCr, RGB and four inks (CMYK and YCCK, turned into RGB without a color profile), with any chroma sampling and with restart markers. Chroma stored at a lower resolution is blended between its samples. A picture turned by the camera's orientation tag loads the way up it was taken.

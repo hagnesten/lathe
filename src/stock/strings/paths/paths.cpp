@@ -290,3 +290,15 @@ bool stock::path_relative_to ( const text& path, const text& base, text& out ) {
 	return true;
 
 }
+
+bool stock::path_holds ( const text& folder, const text& path ) {
+
+	text base = path_normalize ( folder );
+	text checked = path_normalize ( path );
+
+	if ( checked == base )
+		return true;
+
+	return checked.size ( ) > base.size ( ) && checked.starts ( base.get ( ) ) && ( base.ends ( "/" ) || checked [ base.size ( ) ] == '/' );
+
+}

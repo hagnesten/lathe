@@ -49,6 +49,4 @@ namespace workshop {
 
 	const char* listing_kind_name ( listing_kind kind );
 
-	bool listing_inside ( const stock::text& root, const stock::text& path );
-
 }

@@ -228,7 +228,7 @@ bool content::importing_folders ( const stock::text& folder ) {
 	if ( parent == folder || !importing_folders ( parent ) )
 		return false;
 
-	return os::folder_create ( folder ) == os::file_error::NONE;
+	return os::folder_create ( folder ) == os::file_error::NONE || os::file_is_folder ( folder );
 
 }
 

@@ -1,4 +1,6 @@
 #include "content/intake/intake.h"
+#include "content/cooking/cache/cache.h"
+#include "stock/strings/paths/paths.h"
 
 content::intake::~intake ( ) {
 
@@ -72,6 +74,9 @@ void content::intake_work ( void* given ) {
 
 	if ( !run.order.files.empty ( ) )
 		importing_files ( run.order.files, run.order.folder, run.brought, &run.progress );
+
+	if ( run.base.records.empty ( ) )
+		cache_trim ( stock::path_join ( run.order.root, CACHE_FOLDER ), CACHE_BYTES_MOST );
 
 	run.fine = database_scan ( run.base, run.order.root, run.scan, run.why );
 	run.finished.store ( 1 );

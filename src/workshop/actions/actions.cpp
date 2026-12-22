@@ -10,6 +10,7 @@
 #include "workshop/arranging/arranging.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
+#include "workshop/tuning/tuning.h"
 #include "workshop/committing/committing.h"
 #include "workshop/history/history.h"
 #include "workshop/configuring/configuring.h"
@@ -774,6 +775,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	arranging_register ( registry );
 	browsing_register ( registry );
 	imports_register ( registry );
+	tuning_register ( registry );
 	committing_register ( registry );
 	history_register ( registry );
 	configuring_register ( registry );

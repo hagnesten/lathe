@@ -1,5 +1,6 @@
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/hierarchy/hierarchy.h"
+#include "workshop/views/importing/importing.h"
 #include "workshop/views/picker/picker.h"
 #include "workshop/views/gradient/gradient.h"
 #include "workshop/views/morphs/morphs.h"
@@ -38,6 +39,14 @@ void workshop::views_inspector ( shell& made ) {
 			workshop::journal_end ( *made.doc );
 
 		made.scrubbing = false;
+
+	}
+
+	if ( views_importing ( made ) ) {
+
+		gui::end ( ui );
+
+		return;
 
 	}
 

@@ -4,6 +4,7 @@
 #include "code/build/driver/driver.h"
 #include "models/loading/loading.h"
 #include "maps/loading/loading.h"
+#include "content/cooking/serving/serving.h"
 #include "content/kinds/kinds.h"
 #include "content/sidecars/sidecars.h"
 #include "gui/game/sheet/sheet.h"
@@ -22,6 +23,10 @@
 bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, ship_result& result ) {
 
 	result = ship_result ( );
+
+	content::serving_hold served;
+
+	served.open ( asked.content );
 
 	if ( !manifest_file_name ( asked.name ) )
 		return ship_fail ( result, "a game's name must be a plain file name: ", asked.name );

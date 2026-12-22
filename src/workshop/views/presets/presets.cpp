@@ -63,6 +63,9 @@ void workshop::views_presets ( shell& made ) {
 
 		for ( const preset_file& file : kept.files ) {
 
+			if ( file.type.starts ( TUNING_PRESETS ) )
+				continue;
+
 			int32_t head = gui::label ( ui, naming_label ( file.type.get ( ) ).get ( ), gui::tone::TEXT_DIM, file.presets.count ( ) );
 
 			ui.nodes [ head ].cut_end = true;

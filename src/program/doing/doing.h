@@ -10,6 +10,7 @@
 #include "code/live/session/session.h"
 #include "play/lineup/lineup.h"
 #include "workshop/actions/actions.h"
+#include "content/cooking/serving/serving.h"
 
 namespace program {
 
@@ -26,6 +27,7 @@ namespace program {
 		stock::text file;
 		uint32_t scene = 0;
 		workshop::project opened;
+		content::serving_hold served;
 		stock::text module_folder;
 		stock::text launch;
 		code::problems built;

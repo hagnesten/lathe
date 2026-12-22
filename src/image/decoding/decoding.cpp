@@ -7,6 +7,7 @@
 #include "image/hdr/hdr.h"
 #include "image/ktx/ktx.h"
 #include "image/webp/reading/reading.h"
+#include "image/pressed/pressed.h"
 #include "image/psd/pixels/pixels.h"
 #include "image/png/png.h"
 #include "image/jpeg/jpeg.h"
@@ -232,7 +233,7 @@ bool image::decoding_sheet ( const uint8_t* bytes, int64_t size, const decoding_
 
 bool image::decoding_plain ( const uint8_t* bytes, int64_t size, picture& out, stock::text& why ) {
 
-	const decoding_reader readers [ ] = { png_read, jpeg_read, webp_read, hdr_read, exr_read, dds_read, ktx_read, bmp_read, tga_read };
+	const decoding_reader readers [ ] = { png_read, jpeg_read, webp_read, hdr_read, exr_read, dds_read, ktx_read, pressed_read, bmp_read, tga_read };
 	status read = status::NOT_THIS_FORMAT;
 
 	for ( decoding_reader one : readers )

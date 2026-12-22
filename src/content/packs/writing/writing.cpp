@@ -1,4 +1,5 @@
 #include "content/packs/writing/writing.h"
+#include "content/cooking/serving/serving.h"
 #include "jobs/loops/loops.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/codecs/pressing/pressing.h"
@@ -189,7 +190,7 @@ void content::billet_prepare ( const billet_source& from, const billet* below, c
 
 	stock::list < uint8_t > bytes;
 
-	out.error = os::file_load ( from.file, bytes );
+	out.error = serving_load ( from.file, bytes );
 	out.hash = stock::hash_bytes ( bytes.data ( ), bytes.count ( ) );
 	out.size = bytes.count ( );
 

@@ -1,0 +1,259 @@
+#include "workshop/views/importing/importing.h"
+#include "workshop/browsing/browsing.h"
+#include "workshop/naming/naming.h"
+#include "workshop/querying/querying.h"
+#include "workshop/views/content/content.h"
+#include "workshop/views/inspector/inspector.h"
+#include "gui/paint/paint.h"
+#include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/check/check.h"
+#include "gui/widgets/field/field.h"
+#include "gui/widgets/floating/floating.h"
+#include "gui/widgets/icon/icon.h"
+#include "gui/widgets/label/label.h"
+#include "gui/widgets/scroller/scroller.h"
+#include "gui/widgets/tab/tab.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+bool workshop::views_importing ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	tuning_state& tuning = made.tuning;
+	stock::text wanted;
+
+	if ( tuning.over != made.selected )
+		tuning.path = stock::text ( );
+
+	if ( tuning.path.empty ( ) || !made.at || !made.at->game )
+		return false;
+
+	views_importing_head ( made );
+
+	int32_t body = gui::scroller ( ui, "import rows", INSPECTOR_ROW_GAP, made.look.space );
+	const gui::node* last = gui::nodes_before ( ui, ui.nodes [ body ].id );
+	float most = last && last->width > 0.0f ? last->width - made.look.space * 2.0f : INSPECTOR_NAME_WIDTH * 2.0f;
+
+	gui::grow ( ui, body, 1.0f );
+
+	if ( !tuning_whole ( tuning.path ) ) {
+
+		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( content::known_has ( content::kinds_of ( tuning.path ) ) ? "Aseprite, GIF and Photoshop files are used as they are, with their layers and frames" : "This kind of file has no import settings" ), most ).get ( ), gui::tone::TEXT_DIM );
+		gui::end ( ui );
+
+		return true;
+
+	}
+
+	if ( !( tuning.read_for == tuning.path ) || ui.frame - tuning.read_at >= TUNING_REFRESH ) {
+
+		tuning_read ( *made.at, tuning );
+		tuning.read_for = tuning.path;
+		tuning.read_at = ui.frame;
+
+	}
+
+	views_importing_rows ( made, wanted );
+	views_importing_presets ( made, wanted );
+	gui::end ( ui );
+
+	if ( wanted.empty ( ) )
+		return true;
+
+	shell_act ( made, wanted.get ( ) );
+	tuning.read_for = stock::text ( );
+
+	return true;
+
+}
+
+void workshop::views_importing_head ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	tuning_state& tuning = made.tuning;
+	stock::text folder = stock::path_parent ( tuning.path );
+	stock::text inside = querying_relative ( browsing_root ( *made.at->game ), folder );
+	gui::glyph shape = gui::glyph::FILE;
+	float color [ 4 ] = { };
+
+	views_content_mark ( tuning.path, listing_kind_of ( tuning.path, false ), shape, color );
+
+	int32_t head = gui::column ( ui, "file head", 0.0f, made.look.space_small );
+
+	ui.nodes [ head ].inset = made.look.space_small;
+
+	int32_t line = gui::row ( ui, "file name", made.look.space_small );
+	int32_t named = gui::label ( ui, stock::path_name ( tuning.path ).get ( ) );
+
+	gui::align ( ui, line, gui::node_align::CENTER );
+	gui::with_icon ( ui, named, shape, gui::tone::TEXT_DIM );
+	gui::grow ( ui, named, 1.0f );
+	gui::keep_start ( ui, named );
+	ui.nodes [ named ].want_height = made.look.control_height;
+
+	if ( shell_icon_tool ( made, "Back to the selection", "", gui::glyph::CLOSE, gui::tone::NONE ) )
+		tuning.path = stock::text ( );
+
+	gui::end ( ui );
+
+	if ( tuning_whole ( tuning.path ) ) {
+
+		stock::text whole = stock::writer ( ).add ( "All in " ).add ( inside.empty ( ) || inside == "." ? stock::text ( "the game" ) : inside ).take ( );
+		bool before = tuning.folder;
+
+		gui::row ( ui, "file or folder", 2.0f );
+
+		if ( gui::tab ( ui, "file page", "This file", !tuning.folder, false ) )
+			tuning.folder = false;
+
+		if ( gui::tab ( ui, "folder page", whole.get ( ), tuning.folder, false ) )
+			tuning.folder = true;
+
+		gui::end ( ui );
+
+		if ( before != tuning.folder )
+			tuning.read_for = stock::text ( );
+
+	}
+
+	gui::end ( ui );
+
+}
+
+stock::text workshop::views_importing_place ( const shell& made ) {
+
+	const tuning_state& tuning = made.tuning;
+	stock::text place = tuning.folder ? stock::path_parent ( tuning.path ) : tuning.path;
+
+	return stock::writer ( ).add ( " files=" ).add ( actions_quoted ( place ) ).add ( " kind=" ).add ( content::kinds_name ( content::kinds_of ( tuning.path ) ) ).take ( );
+
+}
+
+void workshop::views_importing_rows ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	const tuning_state& tuning = made.tuning;
+	stock::text here = tuning.folder ? stock::path_parent ( tuning.path ) : tuning.path;
+	stock::text place = views_importing_place ( made );
+
+	for ( const content::settled_setting& one : tuning.settled ) {
+
+		bool own = one.from == here;
+		bool truth = stock::text ( one.rule->options [ 0 ] ) == "no";
+		int32_t row = gui::row ( ui, one.rule->name, made.look.space );
+		int32_t name = gui::label ( ui, one.rule->title, own ? gui::tone::TEXT : gui::tone::TEXT_DIM );
+
+		gui::align ( ui, row, gui::node_align::CENTER );
+		gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
+		gui::keep_start ( ui, name );
+		ui.nodes [ name ].tip = stock::text ( one.rule->tip );
+
+		int32_t control = ui.nodes.count ( );
+		stock::text chosen;
+
+		if ( truth ) {
+
+			if ( gui::check ( ui, one.rule->name, one.value == "yes" ) )
+				chosen = stock::text ( one.value == "yes" ? "no" : "yes" );
+
+			gui::space ( ui, "after", 1.0f );
+
+		} else {
+
+			stock::list < stock::text > titles;
+			int32_t picked = -1;
+			int32_t now = content::known_option ( *one.rule, one.value.get ( ) );
+
+			for ( int32_t i = 0; i < KNOWN_OPTIONS_MOST && one.rule->options [ i ]; i++ )
+				titles.push ( naming_label ( one.rule->options [ i ] ) );
+
+			if ( gui::choice ( ui, one.rule->name, titles [ now ].get ( ), titles, picked ) && picked >= 0 && picked != now )
+				chosen = stock::text ( one.rule->options [ picked ] );
+
+			gui::grow ( ui, control, 1.0f );
+
+		}
+
+		if ( !own && !one.from.empty ( ) )
+			ui.nodes [ control ].tip = stock::writer ( ).add ( "Set for all in " ).add ( stock::path_name ( one.from ) ).take ( );
+
+		if ( !chosen.empty ( ) )
+			wanted = stock::writer ( ).add ( "import_set name=" ).add ( one.rule->name ).add ( " value=" ).add ( chosen ).add ( place ).take ( );
+
+		int32_t undo = ui.nodes.count ( );
+
+		if ( shell_icon_tool ( made, "Use the folder's setting", "import_set", gui::glyph::UNDO, gui::tone::NONE, own ) )
+			wanted = stock::writer ( ).add ( "import_set name=" ).add ( one.rule->name ).add ( place ).take ( );
+
+		ui.nodes [ undo ].want_width = made.look.control_height;
+		ui.nodes [ undo ].want_height = made.look.control_height;
+		gui::end ( ui );
+
+	}
+
+}
+
+void workshop::views_importing_presets ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	tuning_state& tuning = made.tuning;
+	stock::text place = views_importing_place ( made );
+	stock::list < stock::text > names;
+	stock::text typed;
+	int32_t picked = -1;
+
+	for ( const preset_record& one : tuning.presets.presets )
+		names.push ( one.name );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		int32_t line = gui::column ( ui, "presets line", 0.0f, 0.0f, i );
+
+		ui.nodes [ line ].fill = i == 1 ? gui::tone::BORDER : gui::tone::NONE;
+		ui.nodes [ line ].want_height = i == 1 ? 1.0f : made.look.space_small;
+		gui::end ( ui );
+
+	}
+
+	if ( !names.empty ( ) ) {
+
+		int32_t row = gui::row ( ui, "preset row", made.look.space );
+		int32_t name = gui::label ( ui, "Preset", gui::tone::TEXT_DIM );
+
+		gui::align ( ui, row, gui::node_align::CENTER );
+		gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
+		gui::keep_start ( ui, name );
+
+		int32_t control = ui.nodes.count ( );
+
+		if ( gui::choice ( ui, "import preset", "Apply a preset", names, picked ) && picked >= 0 && picked < names.count ( ) )
+			wanted = stock::writer ( ).add ( "import_preset_apply name=" ).add ( actions_quoted ( names [ picked ] ) ).add ( place ).take ( );
+
+		gui::grow ( ui, control, 1.0f );
+		gui::end ( ui );
+
+	}
+
+	int32_t row = gui::row ( ui, "preset save", made.look.space );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+
+	int32_t field = ui.nodes.count ( );
+	gui::field_end how = gui::text_field ( ui, "import preset name", tuning.typed.get ( ), typed );
+
+	gui::field_hint ( ui, field, "Name of a new preset" );
+	gui::grow ( ui, field, 1.0f );
+
+	if ( gui::field_kept ( how ) )
+		tuning.typed = typed;
+
+	if ( ( shell_button ( made, "Save preset", "import_preset_save" ) || how == gui::field_end::ENTERED ) && !tuning.typed.empty ( ) ) {
+
+		wanted = stock::writer ( ).add ( "import_preset_save name=" ).add ( actions_quoted ( tuning.typed ) ).add ( place ).take ( );
+		tuning.typed = stock::text ( );
+
+	}
+
+	gui::end ( ui );
+
+}

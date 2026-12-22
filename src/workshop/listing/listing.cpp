@@ -1,5 +1,7 @@
 #include "workshop/listing/listing.h"
 #include "content/kinds/kinds.h"
+#include "content/settings/defaults/defaults.h"
+#include "content/sidecars/sidecars.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -24,7 +26,7 @@ bool workshop::listing_read ( const stock::text& folder, stock::list < listing_e
 
 		for ( const os::folder_entry& one : found ) {
 
-			if ( one.name.empty ( ) || one.name [ 0 ] == '.' || one.folder != ( pass == 0 ) || ( !one.folder && one.name.ends ( ".asset" ) ) )
+			if ( one.name.empty ( ) || one.name [ 0 ] == '.' || one.folder != ( pass == 0 ) || ( !one.folder && ( content::sidecars_is ( one.name ) || one.name == DEFAULTS_FILE ) ) )
 				continue;
 
 			listing_entry made;
@@ -86,22 +88,5 @@ const char* workshop::listing_kind_name ( listing_kind kind ) {
 	int32_t at = static_cast < int32_t > ( kind );
 
 	return at >= 0 && at < LISTING_KINDS ? names [ at ] : "file";
-
-}
-
-bool workshop::listing_inside ( const stock::text& root, const stock::text& path ) {
-
-	stock::text base = stock::path_normalize ( root );
-	stock::text checked = stock::path_normalize ( path );
-
-	if ( checked == base )
-		return true;
-
-	if ( checked.size ( ) <= base.size ( ) || !checked.starts ( base.get ( ) ) )
-		return false;
-
-	char after = checked [ base.size ( ) ];
-
-	return after == '/' || after == '\\';
 
 }

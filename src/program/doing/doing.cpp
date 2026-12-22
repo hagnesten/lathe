@@ -1,5 +1,6 @@
 #include "program/doing/doing.h"
 #include "program/commands/commands.h"
+#include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
 #include "world/lines/lines.h"
 #include "play/drawing/drawing.h"
@@ -137,6 +138,7 @@ bool program::doing_project ( doing_state& state, const stock::list < stock::tex
 
 		}
 
+		state.served.open ( workshop::browsing_root ( state.opened ) );
 		scene_path = scene ? stock::text ( scene ) : workshop::project_path ( state.opened, state.opened.scene );
 		module_path = module ? stock::text ( module ) : workshop::project_path ( state.opened, state.opened.module );
 		scene = scene_path.get ( );
@@ -285,6 +287,7 @@ void program::doing_reset ( doing_state& state ) {
 	state.file = stock::text ( );
 	state.scene = 0;
 	state.opened = workshop::project ( );
+	state.served.close ( );
 	state.module_folder = stock::text ( );
 	state.launch = stock::text ( );
 	state.at.game = nullptr;

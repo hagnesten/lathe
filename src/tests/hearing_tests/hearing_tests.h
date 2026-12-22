@@ -19,6 +19,8 @@ namespace tests {
 
 	void hearing_plays_sounds_from_game_code ( check& report );
 
+	void hearing_takes_up_a_changed_file ( check& report );
+
 	void hearing_write ( const stock::text& path, const char* letters );
 
 	void hearing_reads_the_mixer_file_and_reloads_it ( check& report );

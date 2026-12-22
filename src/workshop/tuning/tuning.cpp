@@ -1,0 +1,393 @@
+#include "workshop/tuning/tuning.h"
+#include "workshop/browsing/browsing.h"
+#include "workshop/imports/imports.h"
+#include "workshop/shelving/shelving.h"
+#include "content/sidecars/sidecars.h"
+#include "os/files/files/files.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+void workshop::tuning_register ( action_registry& registry ) {
+
+	const argument_row files = { .name = "files", .tip = "Files of one kind, or folders to set the defaults of, named from the game's folder and split by |", .required = true };
+	const argument_row kind = { .name = "kind", .tip = "picture or sound; needed for a folder" };
+	const argument_row preset = { .name = "name", .tip = "The preset's name: letters, digits, spaces, dashes and underscores", .required = true };
+
+	const action_row rows [ ] = {
+
+		{
+			.name = "import_settings",
+			.title = "Import settings",
+			.description = "Lists the settings a picture or sound is made with, one per line as name, value and the file or folder that gives it; nothing gives a value Lathe starts with.",
+			.keywords = "import settings asset picture sound size quality",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = tuning_list,
+			.arguments = { files, kind }
+		},
+
+		{
+			.name = "import_set",
+			.title = "Set an import setting",
+			.description = "Changes how pictures or sounds are made from their files, or the default for every one in a folder and the folders inside it. The source files stay as they are.",
+			.keywords = "import setting largest size mono rate edges normal map green loop default folder",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = tuning_set,
+			.arguments = {
+				files,
+				{ .name = "name", .tip = "The setting, as import_settings lists it", .required = true },
+				{ .name = "value", .tip = "One of the setting's values; left out, the folder's default counts again" },
+				kind
+			}
+		},
+
+		{
+			.name = "import_preset_save",
+			.title = "Save import preset",
+			.description = "Keeps a file's import settings, or a folder's defaults, as a named preset in the project's presets folder.",
+			.keywords = "import preset save keep settings",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = tuning_preset_save,
+			.arguments = { files, preset, kind }
+		},
+
+		{
+			.name = "import_preset_apply",
+			.title = "Apply import preset",
+			.description = "Gives files, or folders as their defaults, the settings of a preset.",
+			.keywords = "import preset apply use settings",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = tuning_preset_apply,
+			.arguments = { files, preset, kind }
+		},
+
+		{
+			.name = "import_preset_delete",
+			.title = "Delete import preset",
+			.description = "Deletes a preset. Files it was applied to keep their settings.",
+			.keywords = "import preset delete remove",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = tuning_preset_delete,
+			.arguments = { preset, { .name = "kind", .tip = "picture or sound", .required = true } }
+		}
+
+	};
+
+	actions_rows ( registry, rows );
+
+}
+
+bool workshop::tuning_whole ( const stock::text& path ) {
+
+	const char* layered [ ] = { ".ase", ".aseprite", ".gif", ".psd", ".psb" };
+
+	for ( const char* ending : layered )
+		if ( path.ends ( ending ) )
+			return false;
+
+	return content::known_has ( content::kinds_of ( path ) );
+
+}
+
+content::asset_kind workshop::tuning_kind ( const stock::text& path, const char* given ) {
+
+	stock::text named ( given );
+
+	return os::file_is_folder ( path ) ? content::kinds_named ( named.get ( ), named.size ( ) ) : content::kinds_of ( path );
+
+}
+
+bool workshop::tuning_places ( const action_context& at, const action_values& given, stock::list < stock::text >& out, stock::text& why ) {
+
+	stock::text root = browsing_root ( *at.game );
+	stock::list < stock::text > named;
+
+	imports_split ( given.get ( "files" ), named );
+	out.clear ( );
+
+	for ( const stock::text& one : named ) {
+
+		stock::text place = stock::path_normalize ( stock::path_is_absolute ( one ) ? one : stock::path_join ( root, one ) );
+		content::asset_kind kind = tuning_kind ( place, given.get ( "kind" ) );
+
+		if ( !stock::path_holds ( root, place ) || !os::file_exists ( place ) )
+			why = stock::writer ( ).add ( "there is no " ).add ( one ).add ( " in the game's folder" ).take ( );
+		else if ( os::file_is_folder ( place ) && !content::known_has ( kind ) )
+			why = stock::text ( "name the kind of file the folder's defaults are for: kind=picture or kind=sound" );
+		else if ( !os::file_is_folder ( place ) && !tuning_whole ( place ) )
+			why = stock::writer ( ).add ( stock::path_name ( place ) ).add ( " has no import settings; plain pictures and sounds do" ).take ( );
+		else if ( !out.empty ( ) && kind != tuning_kind ( out [ 0 ], given.get ( "kind" ) ) )
+			why = stock::text ( "name files of one kind at a time" );
+		else
+			out.push ( place );
+
+		if ( !why.empty ( ) )
+			return false;
+
+	}
+
+	if ( out.empty ( ) )
+		why = stock::text ( "no files were named" );
+
+	return !out.empty ( );
+
+}
+
+bool workshop::tuning_write ( const stock::text& place, const stock::list < content::folder_default >& values, stock::text& why ) {
+
+	content::sidecar side;
+	stock::list < content::folder_default > defaults;
+
+	if ( os::file_is_folder ( place ) ) {
+
+		if ( !content::defaults_load ( place, defaults, why ) )
+			return false;
+
+		for ( const content::folder_default& one : values )
+			content::defaults_set ( defaults, one.kind, one.name.get ( ), one.value.get ( ) );
+
+		return content::defaults_save ( place, defaults, why );
+
+	}
+
+	if ( !content::sidecars_load ( place, side, why ) )
+		return false;
+
+	for ( const content::folder_default& one : values )
+		content::sidecars_set ( side, one.name.get ( ), one.value.get ( ) );
+
+	return content::sidecars_save ( place, side, why );
+
+}
+
+bool workshop::tuning_list ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::list < stock::text > places;
+	stock::text root = browsing_root ( *at.game );
+	stock::writer lines;
+
+	if ( !tuning_places ( at, given, places, out.message ) )
+		return false;
+
+	for ( const stock::text& place : places ) {
+
+		stock::list < content::settled_setting > settled;
+		stock::text asked = os::file_is_folder ( place ) ? stock::path_join ( place, DEFAULTS_FILE ) : place;
+
+		content::defaults_settle ( root, asked, tuning_kind ( place, given.get ( "kind" ) ), settled );
+
+		for ( const content::settled_setting& one : settled ) {
+
+			stock::text from;
+
+			if ( !one.from.empty ( ) )
+				stock::path_relative_to ( one.from, root, from );
+
+			lines.add ( one.rule->name ).letter ( '\t' ).add ( one.value ).letter ( '\t' ).add ( from ).letter ( '\n' );
+
+		}
+
+	}
+
+	out.value = lines.take ( );
+	out.message = stock::writer ( ).add ( "the settings of " ).number ( places.count ( ) ).add ( places.count ( ) == 1 ? " place" : " places" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::tuning_set ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::list < stock::text > places;
+	stock::text value ( given.get ( "value" ) );
+
+	if ( !tuning_places ( at, given, places, out.message ) )
+		return false;
+
+	content::asset_kind kind = tuning_kind ( places [ 0 ], given.get ( "kind" ) );
+	const content::known_setting* rule = content::known_find ( kind, given.get ( "name" ) );
+	stock::writer said;
+
+	if ( !rule ) {
+
+		said.add ( "a " ).add ( content::kinds_name ( kind ) ).add ( " has these settings:" );
+
+		for ( const content::known_setting& one : content::known_settings )
+			if ( one.kind == kind )
+				said.letter ( ' ' ).add ( one.name );
+
+		out.message = said.take ( );
+
+		return false;
+
+	}
+
+	if ( !value.empty ( ) && content::known_option ( *rule, value.get ( ) ) < 0 ) {
+
+		said.add ( rule->name ).add ( " is one of:" );
+
+		for ( int32_t i = 0; i < KNOWN_OPTIONS_MOST && rule->options [ i ]; i++ )
+			said.letter ( ' ' ).add ( rule->options [ i ] );
+
+		out.message = said.take ( );
+
+		return false;
+
+	}
+
+	stock::list < content::folder_default > values;
+
+	values.push ( content::folder_default { kind, stock::text ( rule->name ), value } );
+
+	for ( const stock::text& place : places )
+		if ( !tuning_write ( place, values, out.message ) )
+			return false;
+
+	said.add ( rule->name ).add ( value.empty ( ) ? " follows the folder again for " : " is " ).add ( value ).add ( value.empty ( ) ? "" : " for " );
+
+	if ( places.count ( ) == 1 )
+		said.add ( stock::path_name ( places [ 0 ] ) );
+	else
+		said.number ( places.count ( ) ).add ( " places" );
+
+	out.message = said.take ( );
+
+	return true;
+
+}
+
+bool workshop::tuning_preset_load ( const action_context& at, const action_values& given, content::asset_kind kind, preset_file& file, action_result& out ) {
+
+	if ( !shelving_name_fine ( stock::text ( given.get ( "name" ) ), out.message ) )
+		return false;
+
+	presetting_load ( presetting_folder ( at ), stock::writer ( ).add ( TUNING_PRESETS ).add ( content::kinds_name ( kind ) ).take ( ), file );
+
+	return true;
+
+}
+
+bool workshop::tuning_preset_save ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::list < stock::text > places;
+	stock::list < content::settled_setting > settled;
+	preset_file file;
+	preset_record made;
+	stock::writer lines;
+
+	if ( !tuning_places ( at, given, places, out.message ) )
+		return false;
+
+	if ( places.count ( ) != 1 ) {
+
+		out.message = stock::text ( "a preset is kept from one file or folder" );
+
+		return false;
+
+	}
+
+	content::asset_kind kind = tuning_kind ( places [ 0 ], given.get ( "kind" ) );
+	stock::text asked = os::file_is_folder ( places [ 0 ] ) ? stock::path_join ( places [ 0 ], DEFAULTS_FILE ) : places [ 0 ];
+
+	if ( !tuning_preset_load ( at, given, kind, file, out ) )
+		return false;
+
+	content::defaults_settle ( browsing_root ( *at.game ), asked, kind, settled );
+
+	for ( const content::settled_setting& one : settled )
+		lines.add ( one.rule->name ).letter ( ' ' ).add ( one.value ).letter ( '\n' );
+
+	made.name = stock::text ( given.get ( "name" ) );
+	made.lines = lines.take ( );
+	out.message = stock::writer ( ).add ( "kept the " ).add ( content::kinds_name ( kind ) ).add ( " settings as preset " ).add ( made.name ).take ( );
+
+	int32_t found = presetting_find ( file, made.name );
+
+	if ( found >= 0 )
+		file.presets [ found ] = stock::move ( made );
+	else
+		file.presets.push ( stock::move ( made ) );
+
+	return presetting_store ( presetting_folder ( at ), file, out.message );
+
+}
+
+bool workshop::tuning_preset_apply ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::list < stock::text > places;
+	stock::list < content::folder_default > values;
+	stock::text name ( given.get ( "name" ) );
+	preset_file file;
+
+	if ( !tuning_places ( at, given, places, out.message ) )
+		return false;
+
+	content::asset_kind kind = tuning_kind ( places [ 0 ], given.get ( "kind" ) );
+
+	if ( !tuning_preset_load ( at, given, kind, file, out ) )
+		return false;
+
+	int32_t found = presetting_find ( file, name );
+
+	if ( found < 0 ) {
+
+		out.message = stock::writer ( ).add ( "there is no " ).add ( content::kinds_name ( kind ) ).add ( " preset named " ).add ( name ).take ( );
+
+		return false;
+
+	}
+
+	for ( const content::known_setting& rule : content::known_settings )
+		for ( int32_t i = 0; rule.kind == kind && i < KNOWN_OPTIONS_MOST && rule.options [ i ]; i++ )
+			if ( stock::writer ( ).letter ( '\n' ).add ( file.presets [ found ].lines ).take ( ).find ( stock::writer ( ).letter ( '\n' ).add ( rule.name ).letter ( ' ' ).add ( rule.options [ i ] ).letter ( '\n' ).get ( ) ) >= 0 )
+				values.push ( content::folder_default { kind, stock::text ( rule.name ), stock::text ( rule.options [ i ] ) } );
+
+	for ( const stock::text& place : places )
+		if ( !tuning_write ( place, values, out.message ) )
+			return false;
+
+	out.message = stock::writer ( ).add ( "applied import preset " ).add ( name ).add ( " to " ).number ( places.count ( ) ).add ( places.count ( ) == 1 ? " place" : " places" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::tuning_preset_delete ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text name ( given.get ( "name" ) );
+	stock::text kind ( given.get ( "kind" ) );
+	preset_file file;
+
+	if ( !tuning_preset_load ( at, given, content::kinds_named ( kind.get ( ), kind.size ( ) ), file, out ) )
+		return false;
+
+	int32_t found = presetting_find ( file, name );
+
+	if ( found < 0 ) {
+
+		out.message = stock::writer ( ).add ( "there is no " ).add ( kind ).add ( " preset named " ).add ( name ).take ( );
+
+		return false;
+
+	}
+
+	file.presets.remove ( found );
+	out.message = stock::writer ( ).add ( "deleted import preset " ).add ( name ).take ( );
+
+	return presetting_store ( presetting_folder ( at ), file, out.message );
+
+}
+
+void workshop::tuning_read ( const action_context& at, tuning_state& state ) {
+
+	content::asset_kind kind = content::kinds_of ( state.path );
+	stock::text why;
+
+	content::defaults_settle ( browsing_root ( *at.game ), state.folder ? stock::path_join ( stock::path_parent ( state.path ), DEFAULTS_FILE ) : state.path, kind, state.settled );
+	presetting_load ( presetting_folder ( at ), stock::writer ( ).add ( TUNING_PRESETS ).add ( content::kinds_name ( kind ) ).take ( ), state.presets );
+
+}

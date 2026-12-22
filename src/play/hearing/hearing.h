@@ -70,6 +70,7 @@ namespace play {
 		os::sound_stream* stream = nullptr;
 		stock::text root;
 		stock::list < hearing_clip > clips;
+		stock::list < sound::clip* > retired;
 		stock::list < hearing_voice > voices;
 		music_state music;
 		double listener [ 3 ] = { 0.0, 0.0, 0.0 };
@@ -140,6 +141,10 @@ namespace play {
 	void hearing_begin ( hearing_state& state, int64_t tick, hearing_moment moment );
 
 	bool hearing_heard ( hearing_state& state, uint64_t sound );
+
+	bool hearing_reload ( hearing_state& state, const stock::text& full );
+
+	void hearing_retire ( hearing_state& state );
 
 	bool hearing_play ( hearing_state& state, const char* name, const char* bus, float volume, float pitch );
 

@@ -1,0 +1,134 @@
+#include "content/cooking/pictures/pictures.h"
+#include "image/convert/convert.h"
+#include "image/decoding/decoding.h"
+#include "image/pressed/pressed.h"
+#include "image/resize/resize.h"
+#include "image/webp/reading/reading.h"
+#include "stock/essentials/basics/basics.h"
+#include "stock/numbers/parsing/parsing.h"
+
+bool content::pictures_fit ( const uint8_t* bytes, int64_t size ) {
+
+	image::decoding_kind kind = image::decoding_sniff ( bytes, size );
+
+	return kind != image::decoding_kind::ASEPRITE && kind != image::decoding_kind::GIF && kind != image::decoding_kind::PSD && !image::webp_moves ( bytes, size );
+
+}
+
+bool content::pictures_cook ( const uint8_t* bytes, int64_t size, const stock::list < settled_setting >& settled, stock::list < uint8_t >& out ) {
+
+	image::picture made;
+	stock::text why;
+
+	if ( !image::decoding_plain ( bytes, size, made, why ) )
+		return false;
+
+	for ( const settled_setting& one : settled ) {
+
+		stock::text name ( one.rule->name );
+		int32_t largest = 0;
+
+		if ( name == "largest" && stock::scan_number ( one.value.get ( ), one.value.size ( ), largest ).fine && !pictures_shrink ( made, largest ) )
+			return false;
+
+		if ( name == "edges" && one.value == "yes" && !pictures_fill_clear ( made ) )
+			return false;
+
+		if ( name == "green" && one.value == "yes" )
+			pictures_turn_green ( made );
+
+	}
+
+	if ( made.bytes ( ) > COOKED_BYTES_MOST )
+		return false;
+
+	image::pressed_write ( made, out );
+
+	return true;
+
+}
+
+bool content::pictures_shrink ( image::picture& changed, int32_t largest ) {
+
+	int32_t side = stock::max ( changed.width, changed.height );
+	image::picture smaller;
+
+	if ( side <= largest )
+		return true;
+
+	int32_t width = stock::max ( 1, static_cast < int32_t > ( ( static_cast < int64_t > ( changed.width ) * largest + side / 2 ) / side ) );
+	int32_t height = stock::max ( 1, static_cast < int32_t > ( ( static_cast < int64_t > ( changed.height ) * largest + side / 2 ) / side ) );
+
+	if ( !image::resize ( changed, width, height, image::filter::BOX, smaller ) )
+		return false;
+
+	changed = stock::move ( smaller );
+
+	return true;
+
+}
+
+bool content::pictures_fill_clear ( image::picture& changed ) {
+
+	if ( !image::layout_has_alpha ( changed.form ) )
+		return true;
+
+	if ( ( changed.premultiplied && !image::unpremultiply ( changed ) ) || !image::convert_in_place ( changed, image::layout::RGBA8 ) )
+		return false;
+
+	stock::list < int32_t > waiting;
+	stock::list < uint8_t > colored;
+	int32_t count = changed.width * changed.height;
+
+	colored.resize ( count );
+	waiting.reserve ( count );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		colored [ i ] = changed.pixels [ static_cast < int64_t > ( i ) * 4 + 3 ] != 0;
+
+		if ( colored [ i ] )
+			waiting.push ( i );
+
+	}
+
+	for ( int32_t next = 0; next < waiting.count ( ); next++ ) {
+
+		int32_t at = waiting [ next ];
+		int32_t x = at % changed.width;
+		int32_t beside [ 4 ] = { x > 0 ? at - 1 : -1, x + 1 < changed.width ? at + 1 : -1, at - changed.width, at + changed.width };
+
+		for ( int32_t one : beside ) {
+
+			if ( one < 0 || one >= count || colored [ one ] )
+				continue;
+
+			stock::bytes_copy ( changed.pixels + static_cast < int64_t > ( one ) * 4, changed.pixels + static_cast < int64_t > ( at ) * 4, 3 );
+			colored [ one ] = 1;
+			waiting.push ( one );
+
+		}
+
+	}
+
+	return true;
+
+}
+
+void content::pictures_turn_green ( image::picture& changed ) {
+
+	if ( changed.channels ( ) < 3 )
+		return;
+
+	for ( int32_t y = 0; y < changed.height; y++ )
+		for ( int32_t x = 0; x < changed.width; x++ ) {
+
+			float color [ 4 ];
+
+			changed.read ( x, y, color );
+			color [ 1 ] = 1.0f - color [ 1 ];
+			changed.write ( x, y, color );
+
+		}
+
+}

@@ -38,6 +38,7 @@
 #include "workshop/ramping/ramping.h"
 #include "workshop/labeling/labeling.h"
 #include "content/intake/intake.h"
+#include "workshop/tuning/tuning.h"
 #include "os/files/watching/watching.h"
 #include "os/window/monitor_hdr/monitor_hdr.h"
 
@@ -311,6 +312,8 @@ namespace workshop {
 		stock::list < saved_search > content_saved;
 		int32_t content_labels_at = -1000000;
 		stock::text content_log_last;
+		tuning_state tuning;
+		stock::list < stock::text > defaults_changed;
 		bool scrubbing = false;
 		color_picking picking;
 		ramp_editing ramping;
@@ -544,6 +547,8 @@ namespace workshop {
 	void shell_act ( shell& made, const char* line );
 
 	void shell_dropped ( shell& made, const stock::list < stock::text >& files );
+
+	void shell_defaults_changed ( shell& made, stock::list < stock::text >& reload );
 
 	void shell_assets ( shell& made );
 

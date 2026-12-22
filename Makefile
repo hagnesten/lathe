@@ -195,6 +195,10 @@ SOURCES = \
 	src/code/reflect/problems/problems.cpp \
 	src/code/reflect/source/source.cpp \
 	src/code/reflect/tokens/tokens.cpp \
+	src/content/cooking/cache/cache.cpp \
+	src/content/cooking/pictures/pictures.cpp \
+	src/content/cooking/serving/serving.cpp \
+	src/content/cooking/sounds/sounds.cpp \
 	src/content/database/database.cpp \
 	src/content/ids/ids.cpp \
 	src/content/importing/importing.cpp \
@@ -205,6 +209,8 @@ SOURCES = \
 	src/content/packs/mounting/mounting.cpp \
 	src/content/packs/reading/reading.cpp \
 	src/content/packs/writing/writing.cpp \
+	src/content/settings/defaults/defaults.cpp \
+	src/content/settings/known/known.cpp \
 	src/content/sidecars/sidecars.cpp \
 	src/content/turned/turned.cpp \
 	src/fonts/builtin/icons/icons.cpp \
@@ -328,6 +334,7 @@ SOURCES = \
 	src/image/palette/palette.cpp \
 	src/image/picture/picture.cpp \
 	src/image/png/png.cpp \
+	src/image/pressed/pressed.cpp \
 	src/image/psd/pixels/pixels.cpp \
 	src/image/psd/reading/reading.cpp \
 	src/image/resize/resize.cpp \
@@ -620,6 +627,7 @@ SOURCES = \
 	src/sound/formats/mp3/synthesis/synthesis.cpp \
 	src/sound/formats/ogg/ogg.cpp \
 	src/sound/formats/packed/packed.cpp \
+	src/sound/formats/pressed/pressed.cpp \
 	src/sound/formats/reading/reading.cpp \
 	src/sound/formats/vorbis/bits/bits.cpp \
 	src/sound/formats/vorbis/books/books.cpp \
@@ -743,6 +751,7 @@ SOURCES = \
 	src/tests/containers_tests/containers_tests.cpp \
 	src/tests/content_tests/content_tests.cpp \
 	src/tests/conversion_tests/conversion_tests.cpp \
+	src/tests/cooking_tests/cooking_tests.cpp \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/declarations_tests/declarations_tests.cpp \
 	src/tests/deduced_tests/deduced_tests.cpp \
@@ -1044,6 +1053,7 @@ SOURCES = \
 	src/workshop/targeting/targeting.cpp \
 	src/workshop/templating/templating.cpp \
 	src/workshop/tiles/tiles.cpp \
+	src/workshop/tuning/tuning.cpp \
 	src/workshop/turning/turning.cpp \
 	src/workshop/tutoring/tutoring.cpp \
 	src/workshop/versioning/versioning.cpp \
@@ -1061,6 +1071,7 @@ SOURCES = \
 	src/workshop/views/gradient/gradient.cpp \
 	src/workshop/views/hierarchy/hierarchy.cpp \
 	src/workshop/views/history/history.cpp \
+	src/workshop/views/importing/importing.cpp \
 	src/workshop/views/inspector/inspector.cpp \
 	src/workshop/views/interface/interface.cpp \
 	src/workshop/views/layers/layers.cpp \
@@ -1285,6 +1296,10 @@ HEADERS = \
 	src/code/reflect/problems/problems.h \
 	src/code/reflect/source/source.h \
 	src/code/reflect/tokens/tokens.h \
+	src/content/cooking/cache/cache.h \
+	src/content/cooking/pictures/pictures.h \
+	src/content/cooking/serving/serving.h \
+	src/content/cooking/sounds/sounds.h \
 	src/content/database/database.h \
 	src/content/ids/ids.h \
 	src/content/importing/importing.h \
@@ -1295,6 +1310,8 @@ HEADERS = \
 	src/content/packs/mounting/mounting.h \
 	src/content/packs/reading/reading.h \
 	src/content/packs/writing/writing.h \
+	src/content/settings/defaults/defaults.h \
+	src/content/settings/known/known.h \
 	src/content/sidecars/sidecars.h \
 	src/content/turned/turned.h \
 	src/fonts/builtin/icons/icons.h \
@@ -1425,6 +1442,7 @@ HEADERS = \
 	src/image/palette/palette.h \
 	src/image/picture/picture.h \
 	src/image/png/png.h \
+	src/image/pressed/pressed.h \
 	src/image/psd/pixels/pixels.h \
 	src/image/psd/reading/reading.h \
 	src/image/resize/resize.h \
@@ -1724,6 +1742,7 @@ HEADERS = \
 	src/sound/formats/mp3/synthesis/synthesis.h \
 	src/sound/formats/ogg/ogg.h \
 	src/sound/formats/packed/packed.h \
+	src/sound/formats/pressed/pressed.h \
 	src/sound/formats/reading/reading.h \
 	src/sound/formats/vorbis/bits/bits.h \
 	src/sound/formats/vorbis/books/books.h \
@@ -1859,6 +1878,7 @@ HEADERS = \
 	src/tests/containers_tests/containers_tests.h \
 	src/tests/content_tests/content_tests.h \
 	src/tests/conversion_tests/conversion_tests.h \
+	src/tests/cooking_tests/cooking_tests.h \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/declarations_tests/declarations_tests.h \
 	src/tests/deduced_tests/deduced_tests.h \
@@ -2162,6 +2182,7 @@ HEADERS = \
 	src/workshop/targeting/targeting.h \
 	src/workshop/templating/templating.h \
 	src/workshop/tiles/tiles.h \
+	src/workshop/tuning/tuning.h \
 	src/workshop/turning/turning.h \
 	src/workshop/tutoring/tutoring.h \
 	src/workshop/versioning/versioning.h \
@@ -2179,6 +2200,7 @@ HEADERS = \
 	src/workshop/views/gradient/gradient.h \
 	src/workshop/views/hierarchy/hierarchy.h \
 	src/workshop/views/history/history.h \
+	src/workshop/views/importing/importing.h \
 	src/workshop/views/inspector/inspector.h \
 	src/workshop/views/interface/interface.h \
 	src/workshop/views/layers/layers.h \

@@ -1,0 +1,22 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "content/settings/defaults/defaults.h"
+#include "image/picture/picture.h"
+
+#define COOKED_BYTES_MOST 0x40000000
+
+namespace content {
+
+	bool pictures_fit ( const uint8_t* bytes, int64_t size );
+
+	bool pictures_cook ( const uint8_t* bytes, int64_t size, const stock::list < settled_setting >& settled, stock::list < uint8_t >& out );
+
+	bool pictures_shrink ( image::picture& changed, int32_t largest );
+
+	bool pictures_fill_clear ( image::picture& changed );
+
+	void pictures_turn_green ( image::picture& changed );
+
+}

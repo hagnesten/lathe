@@ -4,6 +4,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/finding/finding.h"
 #include "workshop/project/project.h"
+#include "workshop/views/content/content.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -48,7 +49,7 @@ void tests::content_lists_folders_first_with_kinds ( check& report ) {
 	report.expect ( workshop::listing_read ( stock::path_join ( game, "project" ), found, why ) && found.count ( ) == 2 && found [ 0 ].kind == workshop::listing_kind::PROJECT && found [ 1 ].kind == workshop::listing_kind::SCENE && found [ 1 ].size == 14, "files carry their kind and size" );
 	report.expect ( workshop::listing_kind_of ( stock::text ( "rules.h" ), false ) == workshop::listing_kind::CODE && workshop::listing_kind_of ( stock::text ( "hero.png" ), false ) == workshop::listing_kind::PICTURE && workshop::listing_kind_of ( stock::text ( "SKY.HDR" ), false ) == workshop::listing_kind::PICTURE && workshop::listing_kind_of ( stock::text ( "run.replay" ), false ) == workshop::listing_kind::REPLAY && workshop::listing_kind_of ( stock::text ( "notes.txt" ), false ) == workshop::listing_kind::OTHER, "a file's kind comes from its ending" );
 	report.expect ( stock::text ( workshop::listing_kind_name ( workshop::listing_kind::OTHER ) ) == "file" && stock::text ( workshop::listing_kind_name ( workshop::listing_kind::SCENE ) ) == "scene", "and each kind has a name" );
-	report.expect ( workshop::listing_inside ( game, stock::path_join ( game, "art" ) ) && workshop::listing_inside ( game, game ) && !workshop::listing_inside ( game, root ) && !workshop::listing_inside ( game, stock::text ( stock::writer ( ).add ( game ).add ( "Two" ).get ( ) ) ), "a folder is inside the game only below it, not beside it" );
+	report.expect ( stock::path_holds ( game, stock::path_join ( game, "art" ) ) && stock::path_holds ( game, game ) && !stock::path_holds ( game, root ) && !stock::path_holds ( game, stock::text ( stock::writer ( ).add ( game ).add ( "Two" ).get ( ) ) ), "a folder is inside the game only below it, not beside it" );
 	report.expect ( !workshop::listing_read ( stock::path_join ( game, "gone" ), found, why ) && !why.empty ( ), "a folder that is not there is refused" );
 	os::folder_remove_tree ( root );
 
@@ -206,6 +207,12 @@ void tests::content_view_browses_the_game_folder ( check& report ) {
 	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "content_show folder=\"" ).add ( stock::path_join ( game, "art" ) ).letter ( '"' ).get ( ) ).get ( ) );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
+	stock::list < stock::text > steps;
+
+	steps.push ( stock::path_join ( game, "art/icons" ) );
+	steps.push ( stock::path_join ( game, "art" ) );
+	steps.push ( game );
+	report.expect ( workshop::views_content_crumbs_shown ( made, steps, 1000.0f ) == 3 && workshop::views_content_crumbs_shown ( made, steps, 1.0f ) == 1, "a narrow view keeps the folder shown and leaves out the ones furthest up" );
 	report.expect ( made.content_folder == stock::path_join ( game, "art" ) && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONTENT ) ) && shell_node ( made, gui::node_kind::TEXT, "hero.png" ), "content_show opens a folder in the view from the console or an agent" );
 	os::folder_remove_tree ( root );
 

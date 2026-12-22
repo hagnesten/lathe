@@ -162,6 +162,46 @@ void tests::hearing_plays_sounds_from_game_code ( check& report ) {
 
 }
 
+void tests::hearing_takes_up_a_changed_file ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-changed", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::text file = stock::path_join ( root, "sounds/coin.wav" );
+	play::hearing_state state;
+	sound::clip quiet;
+	stock::list < uint8_t > bytes;
+	float left = 0.0f;
+	float right = 0.0f;
+
+	os::folder_create ( stock::path_join ( root, "sounds" ) );
+	hearing_tone_file ( file );
+	state.root = root;
+	play::hearing_start ( state, false );
+	play::hearing_output_play ( &state, "coin", 1.0f, 1.0f );
+	hearing_energy ( state, left, right );
+	report.expect ( left > 1.0f && !play::hearing_reload ( state, stock::path_join ( root, "sounds/other.wav" ) ), "a file no sound came from changes nothing" );
+	quiet.make ( 1, HEARING_RATE, HEARING_RATE );
+	sound::wav_write ( quiet, sound::wav_kind::FLOAT_32, bytes );
+	os::file_save ( file, bytes );
+	report.expect ( play::hearing_reload ( state, file ) && state.retired.count ( ) == 1, "the old sound is kept while it still plays" );
+	hearing_energy ( state, left, right );
+	report.expect ( left > 1.0f, "and is heard to its end" );
+
+	for ( int32_t i = 0; i < 12; i++ )
+		hearing_energy ( state, left, right );
+
+	play::hearing_output_play ( &state, "coin", 1.0f, 1.0f );
+	hearing_energy ( state, left, right );
+	play::hearing_retire ( state );
+	report.expect ( left == 0.0f && state.retired.empty ( ), "the next one plays the new file and the old sound is let go" );
+	play::hearing_stop ( state );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::hearing_write ( const stock::text& path, const char* letters ) {
 
 	os::file_replace ( path, letters, stock::length ( letters ) );
@@ -478,6 +518,7 @@ void tests::hearing_tests ( suite& into ) {
 	into.add ( "hearing_shapes_by_distance_and_side", hearing_shapes_by_distance_and_side );
 	into.add ( "hearing_plays_emitters_where_they_are", hearing_plays_emitters_where_they_are );
 	into.add ( "hearing_plays_sounds_from_game_code", hearing_plays_sounds_from_game_code );
+	into.add ( "hearing_takes_up_a_changed_file", hearing_takes_up_a_changed_file );
 	into.add ( "hearing_reads_the_mixer_file_and_reloads_it", hearing_reads_the_mixer_file_and_reloads_it );
 	into.add ( "hearing_routes_emitters_by_their_bus", hearing_routes_emitters_by_their_bus );
 	into.add ( "hearing_music_loops_and_crossfades", hearing_music_loops_and_crossfades );

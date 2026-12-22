@@ -10,6 +10,7 @@
 #include "gui/widgets/tree/tree.h"
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/field/field.h"
+#include "gui/layout/layout.h"
 #include "gui/paint/paint.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -36,7 +37,7 @@ void workshop::views_content ( shell& made ) {
 
 	stock::text root = browsing_root ( *made.at->game );
 
-	if ( made.content_folder.empty ( ) || !listing_inside ( root, made.content_folder ) )
+	if ( made.content_folder.empty ( ) || !stock::path_holds ( root, made.content_folder ) )
 		made.content_folder = root;
 
 	if ( !( made.content_listed == made.content_folder ) || ui.frame - made.content_read_at >= CONTENT_REFRESH ) {
@@ -159,7 +160,7 @@ void workshop::views_content ( shell& made ) {
 		shown++;
 
 		if ( done == TILE_PICKED )
-			made.content_picked = one.path;
+			views_content_pick ( made, one.path, one.kind );
 
 		if ( ui.pointer.down && !ui.was_down && ui.nodes [ place ].hovered && one.kind != listing_kind::FOLDER ) {
 
@@ -202,6 +203,15 @@ void workshop::views_content ( shell& made ) {
 
 }
 
+void workshop::views_content_pick ( shell& made, const stock::text& path, listing_kind kind ) {
+
+	made.content_picked = path;
+	made.tuning.path = kind == listing_kind::PICTURE || kind == listing_kind::SOUND ? path : stock::text ( );
+	made.tuning.over = made.selected;
+	made.tuning.read_for = stock::text ( );
+
+}
+
 stock::text workshop::views_content_opener ( const stock::text& path ) {
 
 	listing_kind kind = listing_kind_of ( path, false );
@@ -241,7 +251,7 @@ void workshop::views_content_crumbs ( shell& made, const stock::text& root ) {
 	gui::align ( ui, row, gui::node_align::CENTER );
 	gui::grow ( ui, row, 1.0f );
 
-	while ( listing_inside ( root, at ) ) {
+	while ( stock::path_holds ( root, at ) ) {
 
 		folders.push ( at );
 
@@ -252,7 +262,24 @@ void workshop::views_content_crumbs ( shell& made, const stock::text& root ) {
 
 	}
 
-	for ( int32_t i = folders.count ( ) - 1; i >= 0; i-- ) {
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ row ].id );
+	int32_t first = views_content_crumbs_shown ( made, folders, before && before->width > 0.0f ? before->width : 1.0e9f ) - 1;
+
+	if ( first < folders.count ( ) - 1 ) {
+
+		int32_t more = ui.nodes.count ( );
+
+		if ( gui::selectable ( ui, CONTENT_CRUMBS_MORE, false, folders.count ( ) ) )
+			made.content_folder = folders [ first + 1 ];
+
+		ui.nodes [ more ].ink = gui::tone::TEXT_DIM;
+		ui.nodes [ more ].padding = made.look.space_small;
+		ui.nodes [ more ].tip = stock::path_name ( folders [ first + 1 ] );
+		gui::icon ( ui, "step", gui::glyph::RIGHT, PAINT_ARROW, gui::tone::TEXT_DIM, folders.count ( ) );
+
+	}
+
+	for ( int32_t i = first; i >= 0; i-- ) {
 
 		stock::text name = stock::path_name ( folders [ i ] );
 
@@ -262,6 +289,7 @@ void workshop::views_content_crumbs ( shell& made, const stock::text& root ) {
 
 			ui.nodes [ here ].inset = made.look.space_small;
 			ui.nodes [ here ].want_height = made.look.control_height;
+			ui.nodes [ here ].shrink = 1.0f;
 			gui::keep_start ( ui, here );
 
 			break;
@@ -280,6 +308,35 @@ void workshop::views_content_crumbs ( shell& made, const stock::text& root ) {
 	}
 
 	gui::end ( ui );
+
+}
+
+int32_t workshop::views_content_crumbs_shown ( const shell& made, const stock::list < stock::text >& folders, float room ) {
+
+	float around = made.look.space_small * 2.0f;
+	float used = 0.0f;
+	float tall = 0.0f;
+	float more = 0.0f;
+	int32_t shown = 0;
+
+	gui::layout_text ( made.ui, CONTENT_CRUMBS_MORE, made.look.text, more, tall );
+	more += around + PAINT_ARROW;
+
+	for ( const stock::text& one : folders ) {
+
+		float width = 0.0f;
+
+		gui::layout_text ( made.ui, stock::path_name ( one ).get ( ), made.look.text, width, tall );
+		used += width + around + ( shown > 0 ? PAINT_ARROW : 0.0f );
+
+		if ( shown > 0 && used + ( shown + 1 < folders.count ( ) ? more : 0.0f ) > room )
+			break;
+
+		shown++;
+
+	}
+
+	return shown;
 
 }
 
@@ -343,7 +400,7 @@ stock::text workshop::views_content_folders ( shell& made ) {
 
 			made.content_folder = stock::path_parent ( one.path );
 			made.content_opened_to = made.content_folder;
-			made.content_picked = one.path;
+			views_content_pick ( made, one.path, one.kind );
 
 		}
 

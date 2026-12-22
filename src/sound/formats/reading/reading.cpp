@@ -2,11 +2,15 @@
 #include "sound/formats/aiff/aiff.h"
 #include "sound/formats/flac/reading/reading.h"
 #include "sound/formats/mp3/reading/reading.h"
+#include "sound/formats/pressed/pressed.h"
 #include "sound/formats/vorbis/decoding/decoding.h"
 #include "sound/formats/wav/wav.h"
 #include "stock/memory/bytes/bytes.h"
 
 bool sound::reading_clip ( const uint8_t* bytes, int64_t size, clip& out, stock::text& why ) {
+
+	if ( pressed_is ( bytes, size ) )
+		return pressed_read ( bytes, size, out, why );
 
 	if ( flac_is ( bytes, size ) )
 		return flac_read ( bytes, size, out, why );

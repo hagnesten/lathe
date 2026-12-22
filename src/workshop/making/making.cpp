@@ -317,7 +317,7 @@ bool workshop::making_relative ( const stock::text& root, const stock::text& pat
 	stock::text base = stock::path_normalize ( root );
 	stock::text full = stock::path_normalize ( stock::path_is_absolute ( path ) ? path : stock::path_join ( root, path ) );
 
-	if ( full.size ( ) <= base.size ( ) + 1 || !listing_inside ( base, full ) )
+	if ( full.size ( ) <= base.size ( ) + 1 || !stock::path_holds ( base, full ) )
 		return false;
 
 	out = full.part ( base.size ( ) + 1, full.size ( ) - base.size ( ) - 1 );

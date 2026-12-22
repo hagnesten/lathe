@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "workshop/shell/shell.h"
 
+#define CONTENT_CRUMBS_MORE "\xe2\x80\xa6"
 #define CONTENT_TILE_WIDTH 104.0f
 #define CONTENT_TILE_HEIGHT 96.0f
 #define CONTENT_REFRESH 60
@@ -19,9 +20,13 @@ namespace workshop {
 
 	void views_content_crumbs ( shell& made, const stock::text& root );
 
+	int32_t views_content_crumbs_shown ( const shell& made, const stock::list < stock::text >& folders, float room );
+
 	stock::text views_content_folders ( shell& made );
 
 	void views_content_details ( shell& made, bool searching, int32_t found );
+
+	void views_content_pick ( shell& made, const stock::text& path, listing_kind kind );
 
 	stock::text views_content_opener ( const stock::text& path );
 

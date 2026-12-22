@@ -35,6 +35,7 @@
 #include "workshop/naming/naming.h"
 #include "workshop/emblem/emblem.h"
 #include "workshop/views/output/output.h"
+#include "workshop/views/content/content.h"
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/motion/motion.h"
 #include "os/window/appearance/appearance.h"
@@ -248,7 +249,14 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		if ( content && state.at.game ) {
 
-			made->content_folder = stock::path_join ( workshop::browsing_root ( *state.at.game ), stock::text ( content ) );
+			stock::text place = stock::path_join ( workshop::browsing_root ( *state.at.game ), stock::text ( content ) );
+			bool folder = os::file_is_folder ( place );
+
+			made->content_folder = folder ? place : stock::path_parent ( place );
+
+			if ( !folder )
+				workshop::views_content_pick ( *made, place, workshop::listing_kind_of ( place, false ) );
+
 			workshop::dock_show ( made->layout, static_cast < int32_t > ( workshop::dock_view::CONTENT ) );
 
 		}
@@ -968,10 +976,11 @@ void program::editing_assets ( workshop::shell& made, graphics::canvas& paint, o
 	stock::list < os::watch_event > changes;
 	stock::list < stock::text > reload;
 
-	if ( !watch.watching ( ) || watch.poll ( changes ) != os::file_error::NONE || changes.empty ( ) )
+	if ( !watch.watching ( ) || watch.poll ( changes ) != os::file_error::NONE || ( changes.empty ( ) && made.defaults_changed.empty ( ) ) )
 		return;
 
 	workshop::shell_files_changed ( made, root, changes, reload );
+	workshop::shell_defaults_changed ( made, reload );
 
 	int32_t done = 0;
 	stock::text first;
@@ -980,7 +989,9 @@ void program::editing_assets ( workshop::shell& made, graphics::canvas& paint, o
 
 		animation::shelf_forget ( one.get ( ) );
 
-		if ( graphics::canvas_reload ( paint, one ) <= 0 )
+		bool heard = made.play.playing && play::hearing_reload ( made.play.hearing, one );
+
+		if ( graphics::canvas_reload ( paint, one ) <= 0 && !heard )
 			continue;
 
 		if ( done == 0 )

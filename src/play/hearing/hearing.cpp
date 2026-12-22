@@ -153,6 +153,7 @@ void play::hearing_stop ( hearing_state& state ) {
 
 	state.clips.clear ( );
 	state.played = 0;
+	hearing_retire ( state );
 	sound::rig_forget ( state.rig );
 	state.mixer_stamp = -1;
 	state.mixer_size = -1;
@@ -366,6 +367,56 @@ stock::text play::hearing_path ( const hearing_state& state, const stock::text& 
 	bool rooted = path.find ( ":" ) >= 0 || path.starts ( "/" ) || state.root.empty ( );
 
 	return rooted ? path : stock::path_join ( state.root, path );
+
+}
+
+bool play::hearing_reload ( hearing_state& state, const stock::text& full ) {
+
+	stock::text wanted = stock::path_normalize ( full );
+	bool found = false;
+
+	for ( int32_t i = state.clips.count ( ) - 1; i >= 0; i-- ) {
+
+		const hearing_clip& one = state.clips [ i ];
+
+		if ( !( stock::path_normalize ( hearing_path ( state, one.path ) ) == wanted ) )
+			continue;
+
+		for ( hearing_voice& voice : state.voices ) {
+
+			if ( !( voice.path == one.path ) )
+				continue;
+
+			state.mixer.stop ( voice.voice );
+			voice.voice = sound::voice_id ( );
+			voice.started = false;
+			voice.done = false;
+
+		}
+
+		if ( one.clip )
+			state.retired.push ( one.clip );
+
+		state.clips.remove ( i );
+		found = true;
+
+	}
+
+	return found;
+
+}
+
+void play::hearing_retire ( hearing_state& state ) {
+
+	for ( int32_t i = state.retired.count ( ) - 1; i >= 0; i-- ) {
+
+		if ( state.retired [ i ]->in_use ( ) )
+			continue;
+
+		stock::destroy ( state.retired [ i ] );
+		state.retired.remove_fast ( i );
+
+	}
 
 }
 
@@ -727,6 +778,7 @@ void play::hearing_update ( hearing_state& state, world::world& in ) {
 	}
 
 	music_reclaim ( state.music );
+	hearing_retire ( state );
 	hearing_listen ( in, state );
 
 	for ( hearing_voice& one : state.voices )

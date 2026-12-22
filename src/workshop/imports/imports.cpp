@@ -108,7 +108,7 @@ bool workshop::imports_files ( action_context& at, const action_values& given, a
 
 bool workshop::imports_folder ( const action_context& at, const char* named, stock::text& folder, stock::text& why ) {
 
-	if ( ( !named || !named [ 0 ] ) && at.content && listing_inside ( browsing_root ( *at.game ), *at.content ) )
+	if ( ( !named || !named [ 0 ] ) && at.content && stock::path_holds ( browsing_root ( *at.game ), *at.content ) )
 		named = at.content->get ( );
 
 	return browsing_folder ( at, named, folder, why );
