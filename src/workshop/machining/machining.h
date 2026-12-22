@@ -13,6 +13,7 @@
 #define MACHINING_DRAG_PAN 3
 #define MACHINING_DRAG_POINT 4
 #define MACHINING_DRAG_PROBE 5
+#define MACHINING_DRAG_EDGE 6
 
 namespace workshop {
 
@@ -38,6 +39,10 @@ namespace workshop {
 		float drag_x = 0.0f;
 		float drag_y = 0.0f;
 		bool spread = false;
+		bool gestures = false;
+		int32_t gesture = -1;
+		int32_t section = -1;
+		float edge = 0.0f;
 		int32_t point = -1;
 		bool probed = false;
 		float probe [ 2 ] = { 0.0f, 0.0f };

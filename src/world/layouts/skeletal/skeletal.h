@@ -41,6 +41,28 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::gesture_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::gesture_3d, gesture, .tip = "The gesture of the character's state machine that plays" ),
+		ROWS_FIELD ( lathe::gesture_3d, section, .tip = "The section it starts from" ),
+		ROWS_FIELD ( lathe::gesture_3d, next, .tip = "The section that follows the one playing, once" ),
+		ROWS_FIELD ( lathe::gesture_3d, speed, .least = 0.0, .tip = "2 plays twice as fast" ),
+		ROWS_FIELD ( lathe::gesture_3d, start, .tip = "Starts it on the next tick" ),
+		ROWS_FIELD ( lathe::gesture_3d, playing ),
+		ROWS_FIELD ( lathe::gesture_3d, ending, .spare = true ),
+		ROWS_FIELD ( lathe::gesture_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::gesture_3d, weight, .tip = "How far in it is, from 0 to 1" ),
+		ROWS_FIELD ( lathe::gesture_3d, time, .tip = "Where it is in its clip, in seconds" ),
+		ROWS_FIELD ( lathe::gesture_3d, now_gesture, .spare = true ),
+		ROWS_FIELD ( lathe::gesture_3d, now_section, .spare = true ),
+		ROWS_FIELD ( lathe::gesture_3d, left_gesture, .spare = true ),
+		ROWS_FIELD ( lathe::gesture_3d, left_section, .spare = true ),
+		ROWS_FIELD ( lathe::gesture_3d, left_time, .spare = true ),
+		ROWS_FIELD ( lathe::gesture_3d, faded, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::stepped_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::stepped_3d, rate, .least = 0.0, .most = 240.0, .tip = "New poses a second: 12 is on twos and 8 on threes of a 24 frame film; 0 moves smoothly" ),

@@ -475,6 +475,47 @@ In the State Machine view a shared machine shows its source's graph, which is ch
 
 ![A machine made from another in the State Machine view, its walk swapped for a run](../media/machine-shared.png)
 
+## Gestures
+
+A gesture is a move that plays once over whatever the states pose, such as a reload, an attack or a wave. It is kept in the machine's file, in sections, each a stretch of a clip:
+
+```
+"gestures": [ {
+	"name": "Reload", "mask": [ "Spine" ], "blend_in": 0.1, "blend_out": 0.2, "blend": 0.1,
+	"sections": [
+		{ "name": "Open", "clip": "Reload", "to": 0.4, "next": "Load" },
+		{ "name": "Load", "clip": "Reload", "from": 0.4, "to": 0.9, "next": "Load" },
+		{ "name": "Close", "clip": "Reload", "from": 0.9 }
+	]
+} ]
+```
+
+| Part | Default | Meaning |
+| --- | --- | --- |
+| `mask`, `additive` | every joint, off | which joints it moves and whether it adds to the pose, as for a [layer](#layers-masks-and-additive-layers) |
+| `blend_in`, `blend_out` | 0.15, 0.2 | seconds it takes to come in, and to go: it starts to go that long before its last section ends |
+| `blend` | 0.1 | seconds from one section, or one gesture, to another; a section that carries straight on in the same clip, or repeats, is not blended |
+| `root_motion` | off | the travel of its clips' root moves the character, in place of the states' root motion by as much as the gesture is in |
+| Section | | a `name`, a `clip`, `from` and `to` in seconds (the whole clip without them), a `speed` (1), and `next`, the section that follows: itself to repeat, none to end the gesture; 32 a gesture |
+
+Game code plays one through a `gesture_3d` beside the `animator_3d`:
+
+```
+if ( lathe::gesture_3d* hands = world.get < lathe::gesture_3d > ( hero ) ) {
+
+	if ( input.pressed ( RELOAD ) )
+		hands->play ( "Reload" );
+
+	if ( rounds == full )
+		hands->then ( "Close" );
+
+}
+```
+
+`play ( gesture, section )` starts it from a section, the first without one; played again while it is still going, or over another gesture, it blends from where that one was. `then ( section )` chooses what follows the section playing now, once, so a shell-by-shell reload repeats `Load` until the last shell is in. `stop ( )` ends it over `blend_out`. `is_playing ( )` holds until it starts to go, and `weight` is how far in it is. Its clips send the machine's [events](#animation-events). Everything it needs is in the component, so it is saved, rewound and replayed with the scene. A machine [made from another](#sharing-machines) has the other's gestures, with its own clips in them.
+
+The Gestures button in the State Machine view's bar (`machine_edit path= gestures=true`) shows them one a row, each section as wide as it is long and named with what follows it. Dragging a section's right edge moves its end. The side has the picked gesture's and section's settings; Preview poses the selected character at the section's start, and while the game plays Play runs it on the character, with a line for where it is.
+
 ## Spreads
 
 A spread lays a state's clips out over one or two parameters.
@@ -667,6 +708,7 @@ These actions set a 3D character up; each runs from the Component menu, the cons
 | `character_create id=@N machine= clip=` | Gives an entity with a skinned model a `skeleton_3d` and an `animator_3d`, driven by a machine or playing a clip. One step |
 | `character_value_set id=@N name= value=` | Starts a parameter of the character's machine at a value of its own, or at the machine's again without `value`. One step |
 | `ragdoll_create id=@N path= mass=` | Plans a ragdoll from the skeleton as above and writes it as a ragdoll file, beside the model as `hero.ragdoll` unless a path is given, then names it in the character's `ragdoll_3d.description`. Naming it is one step; the file stays |
+| `morph_set id=@N name= value=` | Sets a morph target's weight over the clips, or hands it back to them without `value`. One step |
 | `sway_create id=@N joint=` | Adds an entity under the character with a `sway_3d` for the joint. One step |
 | `machine_create path= id=@N from=` | Writes a state machine with one layer and a state for each of the character's clips, in rows of four, or one made from another machine with `from`, and points its `animator_3d` at it. Pointing at it is one step; the file stays |
 | `animation_edit_3d id=@N clip= state= time= playing=` | Shows the character's clips in the Animation view at a clip or a state of its machine's first layer, a time, playing or paused |
@@ -717,6 +759,13 @@ Every change runs an action that rewrites the machine file and is one undo step.
 | `machine_layer_add path= name= clip= from= mask= additive= weight= weight_parameter=` | Adds a layer with one state playing `clip`, or with the states of the machine `from` |
 | `machine_layer_set path= layer= name= mask= additive= weight= weight_parameter=` | Changes a layer; `mask=all` moves every joint |
 | `machine_layer_remove path= layer=` | Removes a layer; a machine keeps one |
+| `machine_gesture_add path= name= clip= mask= additive= root_motion= blend_in= blend_out= blend=` | Adds a gesture with one section playing a clip |
+| `machine_gesture_set path= gesture= name= mask= …` | Changes a gesture; what is left out stays |
+| `machine_gesture_remove path= gesture=` | Removes a gesture |
+| `machine_section_add path= gesture= name= clip= from= to= speed= next=` | Adds a section; the last one, when it ended the gesture, goes on to it |
+| `machine_section_set path= gesture= section= name= clip= from= to= speed= next=` | Changes a section; `next=none` ends the gesture after it |
+| `machine_section_remove path= gesture= section=` | Removes a section; those that led to it go on to what followed it |
+| `gesture_play id=@N gesture= section=` | While the game plays, plays a gesture on a character, or ends the one playing without `gesture` |
 | `machine_event_add path= kind= clip= time= name=` | Puts an event on a clip, or a mark with `kind=mark`. Returns its index |
 | `machine_event_set path= kind= index= time= name=` | Moves or renames an event or a mark |
 | `machine_event_remove path= kind= index=` | Removes an event or a mark |

@@ -43,6 +43,9 @@
     <Filter Include="src\animation\skeletal\animators">
       <UniqueIdentifier>{2D440D3E-3188-7A1A-C9F7-4B456B3BCC45}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\gestures">
+      <UniqueIdentifier>{8B46187A-FC54-F085-4B6A-7B1EAB56893F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\hitboxes">
       <UniqueIdentifier>{B6643B2B-A486-7BBE-4066-834A3A220A97}</UniqueIdentifier>
     </Filter>
@@ -1546,6 +1549,9 @@
     <Filter Include="src\play\flattening\silhouettes">
       <UniqueIdentifier>{8FF3A743-3B56-D166-8234-43E4BE458F3B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\gesturing">
+      <UniqueIdentifier>{5CA5F31B-9113-F028-86B5-589F01AB1303}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\hearing">
       <UniqueIdentifier>{033B5809-93E2-5470-7E70-C8E6F55077E8}</UniqueIdentifier>
     </Filter>
@@ -2272,6 +2278,9 @@
     <Filter Include="src\tests\generator_tests">
       <UniqueIdentifier>{F5F9285E-3DBF-17E1-DF92-DBED25BD93E5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\gestures_tests">
+      <UniqueIdentifier>{C6123E08-D794-F193-3AF3-8F6E795CEDC3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\glean_tests">
       <UniqueIdentifier>{5B284F1B-EAAB-D312-F2EC-B5CB94E000C1}</UniqueIdentifier>
     </Filter>
@@ -2872,6 +2881,9 @@
     <Filter Include="src\workshop\flattening">
       <UniqueIdentifier>{EAB0D5B2-F6B6-B50B-7016-D130E7E278E9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\gestures">
+      <UniqueIdentifier>{F10BD48F-93DA-B0DD-F967-41D8FBB706AF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\handling">
       <UniqueIdentifier>{1BEE0929-57EC-260E-AA8C-B67FA77A5510}</UniqueIdentifier>
     </Filter>
@@ -3063,6 +3075,9 @@
     </Filter>
     <Filter Include="src\workshop\views\game">
       <UniqueIdentifier>{7231C36F-5420-E3AA-7A6C-5E43994688AB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\gestures">
+      <UniqueIdentifier>{CF4F243B-05BF-1057-3E61-8C21AB34E640}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\gradient">
       <UniqueIdentifier>{A47FD37A-7B97-9831-D74A-1C147EF57F2E}</UniqueIdentifier>
@@ -3317,6 +3332,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\animators\animators.cpp">
       <Filter>src\animation\skeletal\animators</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\gestures\gestures.cpp">
+      <Filter>src\animation\skeletal\gestures</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\hitboxes\hitboxes.cpp">
       <Filter>src\animation\skeletal\hitboxes</Filter>
@@ -4536,6 +4554,9 @@
     <ClCompile Include="src\play\flattening\silhouettes\silhouettes.cpp">
       <Filter>src\play\flattening\silhouettes</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\gesturing\gesturing.cpp">
+      <Filter>src\play\gesturing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\hearing\hearing.cpp">
       <Filter>src\play\hearing</Filter>
     </ClCompile>
@@ -5151,6 +5172,9 @@
     <ClCompile Include="src\tests\generator_tests\generator_tests.cpp">
       <Filter>src\tests\generator_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\gestures_tests\gestures_tests.cpp">
+      <Filter>src\tests\gestures_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\glean_tests\glean_tests.cpp">
       <Filter>src\tests\glean_tests</Filter>
     </ClCompile>
@@ -5733,6 +5757,9 @@
     <ClCompile Include="src\workshop\flattening\flattening.cpp">
       <Filter>src\workshop\flattening</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\gestures\gestures.cpp">
+      <Filter>src\workshop\gestures</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\handling\handling.cpp">
       <Filter>src\workshop\handling</Filter>
     </ClCompile>
@@ -5921,6 +5948,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\game\game.cpp">
       <Filter>src\workshop\views\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\gestures\gestures.cpp">
+      <Filter>src\workshop\views\gestures</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\gradient\gradient.cpp">
       <Filter>src\workshop\views\gradient</Filter>
@@ -6124,6 +6154,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\animators\animators.h">
       <Filter>src\animation\skeletal\animators</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\gestures\gestures.h">
+      <Filter>src\animation\skeletal\gestures</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\hitboxes\hitboxes.h">
       <Filter>src\animation\skeletal\hitboxes</Filter>
@@ -7421,6 +7454,9 @@
     <ClInclude Include="src\play\flattening\silhouettes\silhouettes.h">
       <Filter>src\play\flattening\silhouettes</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\gesturing\gesturing.h">
+      <Filter>src\play\gesturing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\hearing\hearing.h">
       <Filter>src\play\hearing</Filter>
     </ClInclude>
@@ -8075,6 +8111,9 @@
     <ClInclude Include="src\tests\generator_tests\generator_tests.h">
       <Filter>src\tests\generator_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\gestures_tests\gestures_tests.h">
+      <Filter>src\tests\gestures_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\glean_tests\glean_tests.h">
       <Filter>src\tests\glean_tests</Filter>
     </ClInclude>
@@ -8663,6 +8702,9 @@
     <ClInclude Include="src\workshop\flattening\flattening.h">
       <Filter>src\workshop\flattening</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\gestures\gestures.h">
+      <Filter>src\workshop\gestures</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\handling\handling.h">
       <Filter>src\workshop\handling</Filter>
     </ClInclude>
@@ -8851,6 +8893,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\game\game.h">
       <Filter>src\workshop\views\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\gestures\gestures.h">
+      <Filter>src\workshop\views\gestures</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\gradient\gradient.h">
       <Filter>src\workshop\views\gradient</Filter>

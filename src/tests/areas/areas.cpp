@@ -57,6 +57,7 @@
 #include "tests/font_file_tests/font_file_tests.h"
 #include "tests/font_finding_tests/font_finding_tests.h"
 #include "tests/generator_tests/generator_tests.h"
+#include "tests/gestures_tests/gestures_tests.h"
 #include "tests/glean_tests/glean_tests.h"
 #include "tests/global_tests/global_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
@@ -280,6 +281,7 @@ void tests::areas_add ( suite& into ) {
 	font_file_tests ( into );
 	font_finding_tests ( into );
 	generator_tests ( into );
+	gestures_tests ( into );
 	glean_tests ( into );
 	global_tests ( into );
 	gpu_tests ( into );

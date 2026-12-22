@@ -119,6 +119,31 @@ namespace animation {
 
 	};
 
+	struct machine_section {
+
+		stock::text name;
+		uint32_t key = 0;
+		stock::text clip;
+		stock::text leads;
+		float from = 0.0f;
+		float to = 0.0f;
+		float speed = 1.0f;
+		int32_t next = MACHINES_NONE;
+
+	};
+
+	struct machine_gesture {
+
+		uint32_t key = 0;
+		machine_layer layer;
+		float in = 0.15f;
+		float out = 0.2f;
+		float between = 0.1f;
+		bool root_motion = false;
+		stock::list < machine_section > sections;
+
+	};
+
 	struct machine_swap {
 
 		stock::text clip;
@@ -132,6 +157,7 @@ namespace animation {
 		stock::list < machine_swap > swaps;
 		stock::list < machine_parameter > parameters;
 		stock::list < machine_layer > layers;
+		stock::list < machine_gesture > gestures;
 		stock::list < machine_event > events;
 		stock::list < machine_event > marks;
 		int32_t own_events = 0;

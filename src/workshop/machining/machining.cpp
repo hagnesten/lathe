@@ -3,6 +3,7 @@
 #include "workshop/rigging/rigging.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "animation/skeletal/variants/variants.h"
+#include "animation/skeletal/gestures/gestures.h"
 #include "play/characters/characters.h"
 #include "world/lines/lines.h"
 #include "os/files/files/files.h"
@@ -326,7 +327,10 @@ void workshop::machining_register ( action_registry& registry ) {
 				path,
 				layer,
 				{ .name = "state", .tip = "A state to select; the selection is kept when left out" },
-				{ .name = "spread", .kind = argument_kind::TRUTH, .tip = "true shows the state's spread, false the graph; kept when left out" }
+				{ .name = "spread", .kind = argument_kind::TRUTH, .tip = "true shows the state's spread, false the graph; kept when left out" },
+				{ .name = "gestures", .kind = argument_kind::TRUTH, .tip = "true shows the machine's gestures, false its states; kept when left out" },
+				{ .name = "gesture", .tip = "A gesture to show and select" },
+				{ .name = "section", .tip = "One of its sections to select" }
 			}
 		}
 	};
@@ -467,7 +471,9 @@ bool workshop::machining_store ( action_context& at, machine_edit& edit, const c
 
 bool workshop::machining_given ( const action_values& given, const char* name ) {
 
-	return given.get ( name ) [ 0 ] != 0;
+	const char* value = given.get ( name );
+
+	return value && value [ 0 ];
 
 }
 
@@ -1557,6 +1563,9 @@ bool workshop::machining_edit ( action_context& at, const action_values& given, 
 		at.machine->transition = -1;
 		at.machine->point = -1;
 		at.machine->spread = false;
+		at.machine->gestures = false;
+		at.machine->gesture = -1;
+		at.machine->section = -1;
 		at.machine->probed = false;
 		at.machine->drag = MACHINING_DRAG_NONE;
 
@@ -1583,6 +1592,32 @@ bool workshop::machining_edit ( action_context& at, const action_values& given, 
 
 	if ( machining_given ( given, "spread" ) )
 		at.machine->spread = stock::equal ( given.get ( "spread" ), "true" );
+
+	if ( machining_given ( given, "gestures" ) ) {
+
+		at.machine->gestures = stock::equal ( given.get ( "gestures" ), "true" );
+		at.machine->pan [ 0 ] = 0.0f;
+		at.machine->pan [ 1 ] = 0.0f;
+
+	}
+
+	if ( machining_given ( given, "gesture" ) ) {
+
+		int32_t found = animation::gestures_find ( edit.made, animation::machines_key ( given.get ( "gesture" ) ) );
+
+		if ( found < 0 ) {
+
+			out.message = stock::writer ( ).add ( edit.path ).add ( " has no gesture named " ).add ( given.get ( "gesture" ) ).take ( );
+
+			return false;
+
+		}
+
+		at.machine->gestures = true;
+		at.machine->gesture = found;
+		at.machine->section = animation::gestures_section_find ( edit.made.gestures [ found ], animation::machines_key ( given.get ( "section" ) ) );
+
+	}
 
 	at.machine->path = edit.path;
 	at.machine->layer = edit.layer;

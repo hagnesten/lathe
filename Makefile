@@ -42,6 +42,7 @@ SOURCES = \
 	src/animation/rigs/rigs.cpp \
 	src/animation/skeletal/anatomy/anatomy.cpp \
 	src/animation/skeletal/animators/animators.cpp \
+	src/animation/skeletal/gestures/gestures.cpp \
 	src/animation/skeletal/hitboxes/hitboxes.cpp \
 	src/animation/skeletal/limbs/limbs.cpp \
 	src/animation/skeletal/machines/machines.cpp \
@@ -474,6 +475,7 @@ SOURCES = \
 	src/play/flattening/flatten/flatten.cpp \
 	src/play/flattening/handover/handover.cpp \
 	src/play/flattening/silhouettes/silhouettes.cpp \
+	src/play/gesturing/gesturing.cpp \
 	src/play/hearing/hearing.cpp \
 	src/play/hitting/hitting.cpp \
 	src/play/interface/interface.cpp \
@@ -679,6 +681,7 @@ SOURCES = \
 	src/tests/font_file_tests/font_file_tests.cpp \
 	src/tests/font_finding_tests/font_finding_tests.cpp \
 	src/tests/generator_tests/generator_tests.cpp \
+	src/tests/gestures_tests/gestures_tests.cpp \
 	src/tests/glean_tests/glean_tests.cpp \
 	src/tests/global_tests/global_tests.cpp \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.cpp \
@@ -873,6 +876,7 @@ SOURCES = \
 	src/workshop/figures/figures.cpp \
 	src/workshop/finding/finding.cpp \
 	src/workshop/flattening/flattening.cpp \
+	src/workshop/gestures/gestures.cpp \
 	src/workshop/handling/handling.cpp \
 	src/workshop/hiding/hiding.cpp \
 	src/workshop/history/history.cpp \
@@ -936,6 +940,7 @@ SOURCES = \
 	src/workshop/views/cues/cues.cpp \
 	src/workshop/views/errors/errors.cpp \
 	src/workshop/views/game/game.cpp \
+	src/workshop/views/gestures/gestures.cpp \
 	src/workshop/views/gradient/gradient.cpp \
 	src/workshop/views/hierarchy/hierarchy.cpp \
 	src/workshop/views/history/history.cpp \
@@ -1005,6 +1010,7 @@ HEADERS = \
 	src/animation/rigs/rigs.h \
 	src/animation/skeletal/anatomy/anatomy.h \
 	src/animation/skeletal/animators/animators.h \
+	src/animation/skeletal/gestures/gestures.h \
 	src/animation/skeletal/hitboxes/hitboxes.h \
 	src/animation/skeletal/limbs/limbs.h \
 	src/animation/skeletal/machines/machines.h \
@@ -1451,6 +1457,7 @@ HEADERS = \
 	src/play/flattening/flatten/flatten.h \
 	src/play/flattening/handover/handover.h \
 	src/play/flattening/silhouettes/silhouettes.h \
+	src/play/gesturing/gesturing.h \
 	src/play/hearing/hearing.h \
 	src/play/hitting/hitting.h \
 	src/play/interface/interface.h \
@@ -1669,6 +1676,7 @@ HEADERS = \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/font_finding_tests/font_finding_tests.h \
 	src/tests/generator_tests/generator_tests.h \
+	src/tests/gestures_tests/gestures_tests.h \
 	src/tests/glean_tests/glean_tests.h \
 	src/tests/global_tests/global_tests.h \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.h \
@@ -1865,6 +1873,7 @@ HEADERS = \
 	src/workshop/figures/figures.h \
 	src/workshop/finding/finding.h \
 	src/workshop/flattening/flattening.h \
+	src/workshop/gestures/gestures.h \
 	src/workshop/handling/handling.h \
 	src/workshop/hiding/hiding.h \
 	src/workshop/history/history.h \
@@ -1928,6 +1937,7 @@ HEADERS = \
 	src/workshop/views/cues/cues.h \
 	src/workshop/views/errors/errors.h \
 	src/workshop/views/game/game.h \
+	src/workshop/views/gestures/gestures.h \
 	src/workshop/views/gradient/gradient.h \
 	src/workshop/views/hierarchy/hierarchy.h \
 	src/workshop/views/history/history.h \

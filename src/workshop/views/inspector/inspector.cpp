@@ -3,6 +3,7 @@
 #include "workshop/views/picker/picker.h"
 #include "workshop/views/gradient/gradient.h"
 #include "workshop/views/morphs/morphs.h"
+#include "workshop/views/gestures/gestures.h"
 #include "workshop/views/parameters/parameters.h"
 #include "workshop/ramping/ramping.h"
 #include "world/lines/lines.h"
@@ -175,6 +176,9 @@ void workshop::views_inspector ( shell& made ) {
 				continue;
 
 			}
+
+			if ( type == in.types.gesture_3d && views_gestures_key ( made, in, one, field, pending ) )
+				continue;
 
 			int32_t row = gui::row ( ui, field.name.get ( ), made.look.space );
 

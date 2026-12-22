@@ -991,6 +991,55 @@ namespace lathe {
 
 	};
 
+	struct gesture_3d {
+
+		uint32_t gesture = 0;
+		uint32_t section = 0;
+		uint32_t next = 0;
+		float speed = 1.0f;
+		bool start = true;
+		bool playing = false;
+		bool ending = false;
+		bool spare = false;
+		float weight = 0.0f;
+		float time = 0.0f;
+		uint32_t now_gesture = 0;
+		uint32_t now_section = 0;
+		uint32_t left_gesture = 0;
+		uint32_t left_section = 0;
+		float left_time = 0.0f;
+		float faded = 0.0f;
+
+		void play ( const char* name, const char* from = "" ) {
+
+			gesture = event_key ( name );
+			section = from && from [ 0 ] ? event_key ( from ) : 0;
+			next = 0;
+			start = true;
+
+		}
+
+		void then ( const char* name ) {
+
+			next = event_key ( name );
+
+		}
+
+		void stop ( ) {
+
+			start = false;
+			playing = false;
+
+		}
+
+		bool is_playing ( ) const {
+
+			return playing || start;
+
+		}
+
+	};
+
 	struct stepped_3d {
 
 		float rate = 12.0f;

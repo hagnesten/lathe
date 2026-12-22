@@ -3,6 +3,7 @@
 #include "workshop/views/space/space.h"
 #include "workshop/views/motion/motion.h"
 #include "workshop/views/spread/spread.h"
+#include "workshop/views/gestures/gestures.h"
 #include "workshop/machining/machining.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "animation/skeletal/variants/variants.h"
@@ -31,11 +32,16 @@ void workshop::views_machine ( shell& made ) {
 	int32_t box = gui::panel ( ui, "machine", gui::tone::PANEL, made.look.space_small, made.look.space_small );
 	stock::text wanted;
 
-	const animation::machine_state* spread = shown ? views_spread_state ( made, *shown ) : nullptr;
+	bool moves = shown && made.machine.gestures;
+	const animation::machine_state* spread = shown && !moves ? views_spread_state ( made, *shown ) : nullptr;
 
 	gui::grow ( ui, box, 1.0f );
 
-	if ( spread ) {
+	if ( moves ) {
+
+		views_gestures_bar ( made, *shown, wanted );
+
+	} else if ( spread ) {
 
 		views_motion_play ( made );
 		views_spread_bar ( made, *shown, *spread, wanted );
@@ -52,12 +58,14 @@ void workshop::views_machine ( shell& made ) {
 
 	gui::grow ( ui, body, 1.0f );
 
-	int32_t at = spread ? gui::viewport ( ui, "spread plot", views_spread_draw, &made ) : gui::viewport ( ui, "machine graph", views_machine_draw, &made );
+	int32_t at = gui::viewport ( ui, moves ? "gesture strips" : spread ? "spread plot" : "machine graph", moves ? views_gestures_draw : spread ? views_spread_draw : views_machine_draw, &made );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ at ].id );
 
 	gui::grow ( ui, at, 1.0f );
 
-	if ( spread )
+	if ( moves )
+		views_gestures_side ( made, *shown, side, wanted );
+	else if ( spread )
 		views_spread_side ( made, *shown, *spread, side, wanted );
 	else if ( shown )
 		views_machine_side ( made, *shown, side, wanted );
@@ -73,7 +81,9 @@ void workshop::views_machine ( shell& made ) {
 
 	}
 
-	if ( before && spread )
+	if ( before && moves )
+		views_gestures_input ( made, before->x, before->y, before->width, before->height );
+	else if ( before && spread )
 		views_spread_input ( made, before->x, before->y, before->width, before->height );
 	else if ( before )
 		views_machine_input ( made, before->x, before->y, before->width, before->height );
@@ -114,6 +124,9 @@ void workshop::views_machine_follow ( shell& made ) {
 	sheet.transition = -1;
 	sheet.point = -1;
 	sheet.spread = false;
+	sheet.gestures = false;
+	sheet.gesture = -1;
+	sheet.section = -1;
 	sheet.probed = false;
 	sheet.drag = MACHINING_DRAG_NONE;
 
@@ -312,6 +325,9 @@ void workshop::views_machine_bar ( shell& made, const animation::machine* shown,
 		wanted = stock::writer ( ).add ( "machine_layer_add path=" ).add ( path ).add ( " name=" ).add ( actions_quoted ( name ) ).add ( " clip=" ).add ( clip ).take ( );
 
 	}
+
+	if ( views_space_tool_button ( made, "Gestures", "machine_edit", gui::glyph::PLAY, false ) )
+		wanted = stock::writer ( ).add ( "machine_edit path=" ).add ( path ).add ( " gestures=true" ).take ( );
 
 	const gui::node* room = gui::nodes_before ( ui, ui.nodes [ bar ].id );
 
