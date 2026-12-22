@@ -2260,6 +2260,18 @@
     <Filter Include="src\sound\sources\wav_feed">
       <UniqueIdentifier>{DF5BD196-B2DA-AEB3-F31D-29382F48C1E7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\speech">
+      <UniqueIdentifier>{D478BB35-4ACE-1A85-D83B-4BD76125999E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\speech\bands">
+      <UniqueIdentifier>{97819DE7-E1FD-4B9F-A653-D697DCABF6B2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\speech\listening">
+      <UniqueIdentifier>{571B5FD2-816E-B5D0-AF5C-AE62164789B1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\speech\talking">
+      <UniqueIdentifier>{68ADAD00-3771-75DD-9ECA-8392265727DF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock">
       <UniqueIdentifier>{E4814B69-F3B5-1435-CE51-8C8DE1CF6020}</UniqueIdentifier>
     </Filter>
@@ -2319,6 +2331,9 @@
     </Filter>
     <Filter Include="src\stock\codecs\match">
       <UniqueIdentifier>{DE4683EC-E6E6-C518-54A2-7C166C44DFAA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\odds">
+      <UniqueIdentifier>{FB436B3B-B8DF-186C-90E1-9F51B21CB047}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\codecs\packing">
       <UniqueIdentifier>{1A57A023-76B0-F0BD-0D44-8B67D608619A}</UniqueIdentifier>
@@ -3267,6 +3282,9 @@
     </Filter>
     <Filter Include="src\tests\specializing_tests">
       <UniqueIdentifier>{9153FB25-D8FF-7A17-7D88-98C8FCDEABEC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\speech_tests">
+      <UniqueIdentifier>{54EC4900-5F5A-56C3-E8FC-1C96B282DE12}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\sprites_tests">
       <UniqueIdentifier>{2471F326-A05D-ADE1-14A9-1C912C75986E}</UniqueIdentifier>
@@ -5883,6 +5901,15 @@
     <ClCompile Include="src\sound\sources\wav_feed\wav_feed.cpp">
       <Filter>src\sound\sources\wav_feed</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\speech\bands\bands.cpp">
+      <Filter>src\sound\speech\bands</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\speech\listening\listening.cpp">
+      <Filter>src\sound\speech\listening</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\speech\talking\talking.cpp">
+      <Filter>src\sound\speech\talking</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <Filter>src\stock\calendar\dates</Filter>
     </ClCompile>
@@ -5930,6 +5957,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\codecs\match\match.cpp">
       <Filter>src\stock\codecs\match</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\odds\odds.cpp">
+      <Filter>src\stock\codecs\odds</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\packing\packing.cpp">
       <Filter>src\stock\codecs\packing</Filter>
@@ -6809,6 +6839,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\specializing_tests\specializing_tests.cpp">
       <Filter>src\tests\specializing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\speech_tests\speech_tests.cpp">
+      <Filter>src\tests\speech_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp">
       <Filter>src\tests\sprites_tests</Filter>
@@ -9440,6 +9473,15 @@
     <ClInclude Include="src\sound\sources\wav_feed\wav_feed.h">
       <Filter>src\sound\sources\wav_feed</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\speech\bands\bands.h">
+      <Filter>src\sound\speech\bands</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\speech\listening\listening.h">
+      <Filter>src\sound\speech\listening</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\speech\talking\talking.h">
+      <Filter>src\sound\speech\talking</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\calendar\dates\dates.h">
       <Filter>src\stock\calendar\dates</Filter>
     </ClInclude>
@@ -9487,6 +9529,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\codecs\match\match.h">
       <Filter>src\stock\codecs\match</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\odds\odds.h">
+      <Filter>src\stock\codecs\odds</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\codecs\packing\packing.h">
       <Filter>src\stock\codecs\packing</Filter>
@@ -10402,6 +10447,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\specializing_tests\specializing_tests.h">
       <Filter>src\tests\specializing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\speech_tests\speech_tests.h">
+      <Filter>src\tests\speech_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h">
       <Filter>src\tests\sprites_tests</Filter>

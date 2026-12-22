@@ -654,6 +654,9 @@
     <ClCompile Include="src\sound\sources\ogg_feed\ogg_feed.cpp" />
     <ClCompile Include="src\sound\sources\stream\stream.cpp" />
     <ClCompile Include="src\sound\sources\wav_feed\wav_feed.cpp" />
+    <ClCompile Include="src\sound\speech\bands\bands.cpp" />
+    <ClCompile Include="src\sound\speech\listening\listening.cpp" />
+    <ClCompile Include="src\sound\speech\talking\talking.cpp" />
     <ClCompile Include="src\stock\calendar\dates\dates.cpp" />
     <ClCompile Include="src\stock\ciphers\chacha\chacha.cpp" />
     <ClCompile Include="src\stock\ciphers\curve25519\curve25519.cpp" />
@@ -670,6 +673,7 @@
     <ClCompile Include="src\stock\codecs\huffman\huffman.cpp" />
     <ClCompile Include="src\stock\codecs\inflate\inflate.cpp" />
     <ClCompile Include="src\stock\codecs\match\match.cpp" />
+    <ClCompile Include="src\stock\codecs\odds\odds.cpp" />
     <ClCompile Include="src\stock\codecs\packing\packing.cpp" />
     <ClCompile Include="src\stock\codecs\pressing\pressing.cpp" />
     <ClCompile Include="src\stock\codecs\rans\rans.cpp" />
@@ -963,6 +967,7 @@
     <ClCompile Include="src\tests\space_tests\space_tests.cpp" />
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp" />
     <ClCompile Include="src\tests\specializing_tests\specializing_tests.cpp" />
+    <ClCompile Include="src\tests\speech_tests\speech_tests.cpp" />
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp" />
     <ClCompile Include="src\tests\squeezing_tests\squeezing_tests.cpp" />
     <ClCompile Include="src\tests\steadying_tests\steadying_tests.cpp" />
@@ -1841,6 +1846,9 @@
     <ClInclude Include="src\sound\sources\ogg_feed\ogg_feed.h" />
     <ClInclude Include="src\sound\sources\stream\stream.h" />
     <ClInclude Include="src\sound\sources\wav_feed\wav_feed.h" />
+    <ClInclude Include="src\sound\speech\bands\bands.h" />
+    <ClInclude Include="src\sound\speech\listening\listening.h" />
+    <ClInclude Include="src\sound\speech\talking\talking.h" />
     <ClInclude Include="src\stock\calendar\dates\dates.h" />
     <ClInclude Include="src\stock\ciphers\chacha\chacha.h" />
     <ClInclude Include="src\stock\ciphers\curve25519\curve25519.h" />
@@ -1857,6 +1865,7 @@
     <ClInclude Include="src\stock\codecs\huffman\huffman.h" />
     <ClInclude Include="src\stock\codecs\inflate\inflate.h" />
     <ClInclude Include="src\stock\codecs\match\match.h" />
+    <ClInclude Include="src\stock\codecs\odds\odds.h" />
     <ClInclude Include="src\stock\codecs\packing\packing.h" />
     <ClInclude Include="src\stock\codecs\pressing\pressing.h" />
     <ClInclude Include="src\stock\codecs\rans\rans.h" />
@@ -2162,6 +2171,7 @@
     <ClInclude Include="src\tests\space_tests\space_tests.h" />
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h" />
     <ClInclude Include="src\tests\specializing_tests\specializing_tests.h" />
+    <ClInclude Include="src\tests\speech_tests\speech_tests.h" />
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h" />
     <ClInclude Include="src\tests\squeezing_tests\squeezing_tests.h" />
     <ClInclude Include="src\tests\steadying_tests\steadying_tests.h" />

@@ -104,11 +104,10 @@ void sound::transform_fft ( const vorbis_transform& plan, float* real, float* im
 
 }
 
-void sound::transform_inverse ( vorbis_transform& plan, const float* spectrum, float* out ) {
+void sound::transform_turn ( vorbis_transform& plan, const float* spectrum ) {
 
-	int32_t size = plan.size;
-	int32_t half = size / 2;
-	int32_t quarter = size / 4;
+	int32_t half = plan.size / 2;
+	int32_t quarter = plan.size / 4;
 	float* real = plan.real.data ( );
 	float* imaginary = plan.imaginary.data ( );
 	float* folded = plan.folded.data ( );
@@ -136,6 +135,35 @@ void sound::transform_inverse ( vorbis_transform& plan, const float* spectrum, f
 		folded [ half - 1 - 2 * p ] = real [ p ] * s + imaginary [ p ] * c;
 
 	}
+
+}
+
+void sound::transform_forward ( vorbis_transform& plan, const float* block, float* spectrum ) {
+
+	int32_t half = plan.size / 2;
+	int32_t quarter = plan.size / 4;
+
+	for ( int32_t k = 0; k < quarter; k++ ) {
+
+		spectrum [ k ] = -block [ half + quarter - 1 - k ] - block [ half + quarter + k ];
+		spectrum [ quarter + k ] = block [ k ] - block [ half - 1 - k ];
+
+	}
+
+	transform_turn ( plan, spectrum );
+
+	for ( int32_t k = 0; k < half; k++ )
+		spectrum [ k ] = plan.folded [ k ] / static_cast < float > ( quarter );
+
+}
+
+void sound::transform_inverse ( vorbis_transform& plan, const float* spectrum, float* out ) {
+
+	int32_t size = plan.size;
+	int32_t half = size / 2;
+	const float* folded = plan.folded.data ( );
+
+	transform_turn ( plan, spectrum );
 
 	for ( int32_t n = 0; n < size; n++ ) {
 

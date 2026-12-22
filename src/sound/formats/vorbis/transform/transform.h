@@ -23,6 +23,10 @@ namespace sound {
 
 	void transform_fft ( const vorbis_transform& plan, float* real, float* imaginary );
 
+	void transform_turn ( vorbis_transform& plan, const float* spectrum );
+
+	void transform_forward ( vorbis_transform& plan, const float* block, float* spectrum );
+
 	void transform_inverse ( vorbis_transform& plan, const float* spectrum, float* out );
 
 	void transform_slope ( int32_t length, stock::list < float >& out );

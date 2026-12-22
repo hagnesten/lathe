@@ -686,6 +686,9 @@ SOURCES = \
 	src/sound/sources/ogg_feed/ogg_feed.cpp \
 	src/sound/sources/stream/stream.cpp \
 	src/sound/sources/wav_feed/wav_feed.cpp \
+	src/sound/speech/bands/bands.cpp \
+	src/sound/speech/listening/listening.cpp \
+	src/sound/speech/talking/talking.cpp \
 	src/stock/calendar/dates/dates.cpp \
 	src/stock/ciphers/chacha/chacha.cpp \
 	src/stock/ciphers/curve25519/curve25519.cpp \
@@ -702,6 +705,7 @@ SOURCES = \
 	src/stock/codecs/huffman/huffman.cpp \
 	src/stock/codecs/inflate/inflate.cpp \
 	src/stock/codecs/match/match.cpp \
+	src/stock/codecs/odds/odds.cpp \
 	src/stock/codecs/packing/packing.cpp \
 	src/stock/codecs/pressing/pressing.cpp \
 	src/stock/codecs/rans/rans.cpp \
@@ -995,6 +999,7 @@ SOURCES = \
 	src/tests/space_tests/space_tests.cpp \
 	src/tests/spawn_tests/spawn_tests.cpp \
 	src/tests/specializing_tests/specializing_tests.cpp \
+	src/tests/speech_tests/speech_tests.cpp \
 	src/tests/sprites_tests/sprites_tests.cpp \
 	src/tests/squeezing_tests/squeezing_tests.cpp \
 	src/tests/steadying_tests/steadying_tests.cpp \
@@ -1887,6 +1892,9 @@ HEADERS = \
 	src/sound/sources/ogg_feed/ogg_feed.h \
 	src/sound/sources/stream/stream.h \
 	src/sound/sources/wav_feed/wav_feed.h \
+	src/sound/speech/bands/bands.h \
+	src/sound/speech/listening/listening.h \
+	src/sound/speech/talking/talking.h \
 	src/stock/calendar/dates/dates.h \
 	src/stock/ciphers/chacha/chacha.h \
 	src/stock/ciphers/curve25519/curve25519.h \
@@ -1903,6 +1911,7 @@ HEADERS = \
 	src/stock/codecs/huffman/huffman.h \
 	src/stock/codecs/inflate/inflate.h \
 	src/stock/codecs/match/match.h \
+	src/stock/codecs/odds/odds.h \
 	src/stock/codecs/packing/packing.h \
 	src/stock/codecs/pressing/pressing.h \
 	src/stock/codecs/rans/rans.h \
@@ -2208,6 +2217,7 @@ HEADERS = \
 	src/tests/space_tests/space_tests.h \
 	src/tests/spawn_tests/spawn_tests.h \
 	src/tests/specializing_tests/specializing_tests.h \
+	src/tests/speech_tests/speech_tests.h \
 	src/tests/sprites_tests/sprites_tests.h \
 	src/tests/squeezing_tests/squeezing_tests.h \
 	src/tests/steadying_tests/steadying_tests.h \

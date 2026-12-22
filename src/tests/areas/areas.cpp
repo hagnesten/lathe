@@ -229,6 +229,7 @@
 #include "tests/space_tests/space_tests.h"
 #include "tests/spawn_tests/spawn_tests.h"
 #include "tests/specializing_tests/specializing_tests.h"
+#include "tests/speech_tests/speech_tests.h"
 #include "tests/sprites_tests/sprites_tests.h"
 #include "tests/squeezing_tests/squeezing_tests.h"
 #include "tests/steadying_tests/steadying_tests.h"
@@ -510,6 +511,7 @@ void tests::areas_add ( suite& into ) {
 	space_tests ( into );
 	spawn_tests ( into );
 	specializing_tests ( into );
+	speech_tests ( into );
 	sprites_tests ( into );
 	squeezing_tests ( into );
 	steadying_tests ( into );
