@@ -19,6 +19,8 @@ namespace tests {
 
 	void x11_clipboard_copies_and_pastes_with_other_programs ( check& report );
 
+	void x11_clipboard_waits_for_slow_programs ( check& report );
+
 	void wayland_primary_selection_is_shared_with_other_programs ( check& report );
 
 	void x11_primary_selection_is_shared_with_other_programs ( check& report );

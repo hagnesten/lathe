@@ -22,6 +22,7 @@ namespace os {
 		uint32_t target = 0;
 		bool primary = false;
 		bool fetched = false;
+		int64_t slow = 0;
 		uint32_t drag_to = 0;
 		int32_t drag_x = 0;
 		int32_t drag_y = 0;
@@ -59,6 +60,8 @@ namespace os {
 	void window_peer_stop ( window_peer& peer );
 
 	bool window_peer_copy ( window_peer& peer, const stock::text& words, uint32_t offered );
+
+	int64_t window_peer_patience ( int64_t nanoseconds );
 
 	bool window_peer_paste ( window_peer& peer, uint32_t offered, stock::text& out );
 

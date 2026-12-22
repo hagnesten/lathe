@@ -129,6 +129,52 @@ void tests::x11_clipboard_copies_and_pastes_with_other_programs ( check& report 
 
 }
 
+void tests::x11_clipboard_waits_for_slow_programs ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 100 ) );
+	os::window_peer peer;
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	if ( !os::window_peer_start ( peer ) ) {
+
+		os::window_close ( opened );
+		report.skip ( "another program shares the clipboard only through an X server, and this window is not on one" );
+
+		return;
+
+	}
+
+	stock::text read;
+
+	peer.slow = 800000000ll;
+	report.expect ( os::window_peer_copy ( peer, stock::text ( "slow words" ), WINDOW_PEER_UTF8 ), "a program that takes most of a second to answer copies" );
+	report.expect ( os::clipboard_read ( opened, read ) && read == "slow words", "and Lathe waits for it" );
+
+	int64_t patience = os::window_peer_patience ( 100000000ll );
+
+	peer.slow = 300000000ll;
+	report.expect ( os::window_peer_copy ( peer, stock::text ( "late words" ), WINDOW_PEER_UTF8 ), "a program slower than Lathe waits copies" );
+	report.expect ( !os::clipboard_read ( opened, read ) && read.empty ( ), "a paste gives up on it" );
+
+	int64_t until = os::clock_now ( ) + CLIPBOARD_TESTS_WAIT * 5;
+
+	while ( peer.answered.load ( ) < 2 && os::clock_now ( ) < until )
+		os::clock_rest ( 2000000ll );
+
+	os::window_peer_patience ( patience );
+	peer.slow = 0;
+	report.expect ( peer.answered.load ( ) == 2 && os::window_peer_copy ( peer, stock::text ( "fresh words" ), WINDOW_PEER_UTF8 ), "its answers come too late, and it copies again" );
+	report.expect ( os::clipboard_read ( opened, read ) && read == "fresh words", "the late answers are not taken for the new one" );
+	os::window_peer_stop ( peer );
+	os::window_close ( opened );
+
+}
+
 void tests::wayland_primary_selection_is_shared_with_other_programs ( check& report ) {
 
 	stock::text folder;
@@ -482,6 +528,7 @@ void tests::clipboard_tests ( suite& into ) {
 	into.add ( "windows_clipboard_copies_and_pastes_in_the_service_window_station", windows_clipboard_copies_and_pastes_in_the_service_window_station );
 	into.add ( "wayland_clipboard_copies_and_pastes_with_other_programs", wayland_clipboard_copies_and_pastes_with_other_programs );
 	into.add ( "x11_clipboard_copies_and_pastes_with_other_programs", x11_clipboard_copies_and_pastes_with_other_programs );
+	into.add ( "x11_clipboard_waits_for_slow_programs", x11_clipboard_waits_for_slow_programs );
 	into.add ( "wayland_primary_selection_is_shared_with_other_programs", wayland_primary_selection_is_shared_with_other_programs );
 	into.add ( "x11_primary_selection_is_shared_with_other_programs", x11_primary_selection_is_shared_with_other_programs );
 

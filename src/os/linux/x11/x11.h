@@ -114,7 +114,7 @@
 #define X11_EVENT_SIZE 32
 #define X11_CURSOR_GLYPHS 13
 #define X11_PROPERTY_HEAD 24
-#define X11_SELECTION_WAIT 500000000ll
+#define X11_SELECTION_WAIT 2000000000ll
 
 namespace os {
 
@@ -185,6 +185,7 @@ namespace os {
 		uint32_t text = 0;
 		uint32_t incremental = 0;
 		uint32_t pasted = 0;
+		int64_t patience = X11_SELECTION_WAIT;
 		uint32_t plain = 0;
 		uint32_t plain_utf8 = 0;
 		stock::list < x11_transfer > transfers;

@@ -36,6 +36,12 @@ bool os::window_peer_copy ( window_peer& peer, const stock::text& words, uint32_
 
 }
 
+int64_t os::window_peer_patience ( int64_t nanoseconds ) {
+
+	return 0;
+
+}
+
 bool os::window_peer_paste ( window_peer& peer, uint32_t offered, stock::text& out ) {
 
 	out = stock::text ( );
@@ -740,12 +746,26 @@ void os::window_peer_answering ( void* given ) {
 			uint32_t target = x11_read32 ( event + 20 );
 			bool given_out = target == link.targets || ( target == link.utf8 && ( peer.offered & WINDOW_PEER_UTF8 ) != 0 ) || ( target == X11_ATOM_STRING && ( peer.offered & WINDOW_PEER_STRING ) != 0 );
 
+			if ( peer.slow > 0 )
+				clock_rest ( peer.slow );
+
 			x11_selection_answer ( link, event, given_out ? peer.words.get ( ) : nullptr, given_out ? peer.words.size ( ) : 0 );
 			peer.answered.add ( 1 );
 
 		}
 
 	}
+
+}
+
+int64_t os::window_peer_patience ( int64_t nanoseconds ) {
+
+	int64_t before = linux_windows_now.link ? linux_windows_now.link->patience : 0;
+
+	if ( linux_windows_now.link )
+		linux_windows_now.link->patience = nanoseconds;
+
+	return before;
 
 }
 

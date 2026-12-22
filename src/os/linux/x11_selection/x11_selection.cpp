@@ -119,6 +119,11 @@ bool os::x11_selection_convert_at ( x11_link& link, uint32_t window, uint32_t se
 
 	out.clear ( );
 	kind = 0;
+	x11_read ( link, 0 );
+
+	while ( x11_take_event ( link, X11_SELECTION_NOTIFY, window, notice, 0 ) )
+		continue;
+
 	x11_begin ( link, X11_CONVERT_SELECTION, 0, 6 );
 	x11_put32 ( link.out, window );
 	x11_put32 ( link.out, selection );
@@ -126,7 +131,16 @@ bool os::x11_selection_convert_at ( x11_link& link, uint32_t window, uint32_t se
 	x11_put32 ( link.out, link.pasted );
 	x11_put32 ( link.out, time );
 
-	if ( !x11_take_event ( link, X11_SELECTION_NOTIFY, window, notice, X11_SELECTION_WAIT ) || x11_read32 ( notice + 20 ) == 0 )
+	int64_t patient = clock_now ( ) + link.patience;
+
+	do {
+
+		if ( !x11_take_event ( link, X11_SELECTION_NOTIFY, window, notice, patient - clock_now ( ) ) )
+			return false;
+
+	} while ( x11_read32 ( notice + 12 ) != selection || x11_read32 ( notice + 16 ) != target );
+
+	if ( x11_read32 ( notice + 20 ) == 0 )
 		return false;
 
 	if ( !x11_property_take ( link, window, link.pasted, out, kind ) )
