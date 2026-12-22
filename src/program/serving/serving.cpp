@@ -172,6 +172,7 @@ void program::serving_share ( workshop::share_session& sharing ) {
 
 	workshop::share_state before = sharing.state;
 
+	workshop::sharing_place_changed ( sharing );
 	workshop::sharing_update ( sharing, os::clock_now ( ) );
 
 	if ( sharing.state == before )

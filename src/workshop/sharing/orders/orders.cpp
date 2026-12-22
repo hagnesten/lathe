@@ -26,6 +26,12 @@ void workshop::orders_register ( action_registry& registry ) {
 		{ .name = "share_remove", .title = "Remove someone", .description = "Turns away a person who asked to join, or takes one who is in out of the session. Only the host can.", .keywords = "live together session kick refuse guest", .needs = ACTION_NEEDS_DOCUMENT, .journaled = false, .run = orders_remove, .arguments = {
 			{ .name = "person", .kind = argument_kind::WHOLE, .tip = "The person's number, as share_status lists it", .required = true, .least = 1.0 }
 		} },
+		{ .name = "share_look", .title = "Look where someone looks", .description = "Moves the scene view to where a person in the shared scene looks. For a tool, which has no view, it selects and frames what the tool changed last.", .keywords = "live together session view camera person agent", .needs = ACTION_NEEDS_DOCUMENT, .journaled = false, .run = orders_look, .arguments = {
+			{ .name = "person", .kind = argument_kind::WHOLE, .tip = "The person's number, as share_status lists it", .required = true, .least = 0.0 }
+		} },
+		{ .name = "share_follow", .title = "Follow someone", .description = "Keeps the scene view where a person in the shared scene looks, or on what a tool changes, until it is run again without a person.", .keywords = "live together session watch view camera person agent track", .needs = ACTION_NEEDS_DOCUMENT, .journaled = false, .run = orders_follow, .arguments = {
+			{ .name = "person", .kind = argument_kind::WHOLE, .tip = "The person's number, as share_status lists it; without it nobody is followed", .least = 0.0 }
+		} },
 		{ .name = "share_status", .title = "Sharing status", .description = "Says whether the scene is shared, with the invitation when this editor is the host, and lists who is there with their number and whether they may edit.", .keywords = "live together session people who list", .needs = ACTION_NEEDS_DOCUMENT, .journaled = false, .run = orders_status }
 	};
 
@@ -155,6 +161,53 @@ bool workshop::orders_remove ( action_context& at, const action_values& given, a
 	}
 
 	out.message = stock::text ( "removed" );
+
+	return true;
+
+}
+
+bool workshop::orders_look ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint32_t person = static_cast < uint32_t > ( playing_whole ( given.get ( "person" ) ) );
+
+	if ( !at.sharing || !sharing_look ( *at.sharing, person, false ) ) {
+
+		out.message = stock::text ( "nobody else with that number is in the scene" );
+
+		return false;
+
+	}
+
+	out.message = stock::writer ( ).add ( "looking where " ).add ( sharing_person ( *at.sharing, person )->name ).add ( " looks" ).take ( );
+
+	return true;
+
+}
+
+bool workshop::orders_follow ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text wanted ( given.get ( "person" ) );
+
+	if ( at.sharing && wanted.empty ( ) ) {
+
+		at.sharing->watched = -1;
+		out.message = stock::text ( "following nobody" );
+
+		return true;
+
+	}
+
+	uint32_t person = static_cast < uint32_t > ( playing_whole ( wanted.get ( ) ) );
+
+	if ( !at.sharing || !sharing_look ( *at.sharing, person, true ) ) {
+
+		out.message = stock::text ( "nobody else with that number is in the scene" );
+
+		return false;
+
+	}
+
+	out.message = stock::writer ( ).add ( "following " ).add ( sharing_person ( *at.sharing, person )->name ).take ( );
 
 	return true;
 

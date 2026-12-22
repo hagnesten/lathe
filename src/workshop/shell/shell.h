@@ -665,4 +665,6 @@ namespace workshop {
 
 	void shell_say ( shell& made, const char* words );
 
+	stock::text shell_sentence ( const stock::text& words );
+
 }

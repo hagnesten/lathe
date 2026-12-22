@@ -54,6 +54,8 @@ namespace tests {
 
 	void people_and_what_their_tools_do_are_seen_by_all ( check& report );
 
+	void a_followed_person_is_kept_in_view ( check& report );
+
 	void damaged_sharing_messages_change_nothing ( check& report );
 
 	void sharing_tests ( suite& into );

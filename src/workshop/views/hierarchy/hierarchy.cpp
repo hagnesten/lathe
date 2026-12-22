@@ -302,8 +302,14 @@ void workshop::views_hierarchy_pick ( shell& made, world::entity one, const stoc
 
 	gui::grow ( ui, before, 1.0f );
 
-	if ( !others.empty ( ) )
-		gui::tip ( ui, gui::label ( ui, others.get ( ), gui::tone::TEXT_DIM ), "Selected by" );
+	if ( !others.empty ( ) ) {
+
+		int32_t choosers = gui::label ( ui, others.get ( ), gui::tone::TEXT_DIM );
+
+		ui.nodes [ choosers ].inset = made.look.space;
+		gui::tip ( ui, choosers, "Selected by" );
+
+	}
 
 	views_hierarchy_marks ( made, row, id );
 	gui::end ( ui );

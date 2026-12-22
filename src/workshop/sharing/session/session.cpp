@@ -6,6 +6,7 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 #include "world/lines/lines.h"
+#include "world/links/transforms/transforms.h"
 
 bool workshop::sharing_begin ( share_session& of, document& doc, const share_opening& how, net::link_settings& linking ) {
 
@@ -173,6 +174,7 @@ void workshop::sharing_stop ( share_session& of, share_refusal why, int64_t now 
 	of.heard.clear ( );
 	of.arriving.clear ( );
 	of.place = stock::text ( );
+	of.watched = -1;
 
 	if ( of.doc ) {
 
@@ -239,6 +241,91 @@ bool workshop::sharing_remove ( share_session& of, uint32_t person, int64_t now 
 	one->editing = false;
 
 	return true;
+
+}
+
+bool workshop::sharing_look ( share_session& of, uint32_t person, bool follow ) {
+
+	const share_person* one = sharing_person ( of, person );
+
+	if ( !one || one->state != share_state::OPEN || ( !of.hosting && person == of.me ) )
+		return false;
+
+	of.watched = person;
+	of.following = follow;
+	of.shown = false;
+
+	return true;
+
+}
+
+const workshop::share_place* workshop::sharing_look_next ( share_session& of ) {
+
+	if ( of.watched < 0 )
+		return nullptr;
+
+	const share_person* one = sharing_person ( of, static_cast < uint32_t > ( of.watched ) );
+
+	if ( !one || one->state != share_state::OPEN ) {
+
+		of.watched = -1;
+
+		return nullptr;
+
+	}
+
+	const share_place& at = one->place;
+	bool ready = at.reach > 0.0f || ( !at.chosen.empty ( ) && journal_entity ( *of.doc, at.chosen [ 0 ] ).valid ( ) );
+
+	if ( !ready || ( of.shown && sharing_place_same ( at, of.seen ) ) )
+		return nullptr;
+
+	of.seen = at;
+	of.shown = true;
+
+	if ( !of.following )
+		of.watched = -1;
+
+	return &of.seen;
+
+}
+
+bool workshop::sharing_place_same ( const share_place& a, const share_place& b ) {
+
+	bool same = a.space == b.space && a.yaw == b.yaw && a.pitch == b.pitch && a.reach == b.reach && a.chosen.count ( ) == b.chosen.count ( );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		same = same && a.at [ i ] == b.at [ i ];
+
+	for ( int32_t i = 0; same && i < a.chosen.count ( ); i++ )
+		same = a.chosen [ i ] == b.chosen [ i ];
+
+	return same;
+
+}
+
+void workshop::sharing_place_changed ( share_session& of ) {
+
+	if ( !of.doc || of.doc->sent.empty ( ) )
+		return;
+
+	of.mine.chosen.clear ( );
+
+	for ( const journal_op& op : of.doc->sent.back ( ).ops )
+		if ( op.id && of.mine.chosen.find ( op.id ) < 0 && of.mine.chosen.count ( ) < SHARING_CHOSEN_MOST )
+			of.mine.chosen.push ( op.id );
+
+	world::entity first = of.mine.chosen.empty ( ) ? world::entity ( ) : journal_entity ( *of.doc, of.mine.chosen [ 0 ] );
+
+	if ( first.valid ( ) ) {
+
+		stock::vector3d at = world::transforms_world ( *of.doc->in, first ).position;
+
+		of.mine.at [ 0 ] = at.x;
+		of.mine.at [ 1 ] = at.y;
+		of.mine.at [ 2 ] = at.z;
+
+	}
 
 }
 

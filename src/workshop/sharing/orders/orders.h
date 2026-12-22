@@ -20,6 +20,10 @@ namespace workshop {
 
 	bool orders_remove ( action_context& at, const action_values& given, action_result& out );
 
+	bool orders_look ( action_context& at, const action_values& given, action_result& out );
+
+	bool orders_follow ( action_context& at, const action_values& given, action_result& out );
+
 	bool orders_status ( action_context& at, const action_values& given, action_result& out );
 
 	bool orders_open ( void* given, const stock::text& file, stock::text& why );

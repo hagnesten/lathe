@@ -7,6 +7,7 @@
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/floating/floating.h"
 #include "gui/widgets/scroller/scroller.h"
+#include "gui/widgets/tree/tree.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -101,7 +102,7 @@ void workshop::views_sharing_start ( shell& made, stock::text& wanted ) {
 	gui::end ( ui );
 
 	if ( made.sharing.ended != share_refusal::NONE )
-		gui::keep_start ( ui, gui::label ( ui, words_refusal ( made.sharing.ended ), gui::tone::WARNING ) );
+		gui::keep_start ( ui, gui::label ( ui, shell_sentence ( stock::text ( words_refusal ( made.sharing.ended ) ) ).get ( ), gui::tone::WARNING ) );
 
 }
 
@@ -116,7 +117,7 @@ void workshop::views_sharing_people ( shell& made, stock::text& wanted ) {
 
 	if ( invite.empty ( ) ) {
 
-		gui::grow ( ui, gui::label ( ui, of.hosting ? "Asking the relay for a code" : orders_state ( of ), gui::tone::TEXT_DIM ), 1.0f );
+		gui::grow ( ui, gui::label ( ui, of.hosting ? "Asking the relay for a code" : shell_sentence ( stock::text ( orders_state ( of ) ) ).get ( ), gui::tone::TEXT_DIM ), 1.0f );
 
 	} else {
 
@@ -156,7 +157,7 @@ void workshop::views_sharing_person ( shell& made, const share_person& one, stoc
 	bool waiting = one.state == share_state::WAITING;
 	bool mine = !of.hosting && one.id == of.me;
 	int32_t index = static_cast < int32_t > ( one.id );
-	int32_t row = gui::row ( ui, key.get ( ), made.look.space, made.look.space_small );
+	int32_t row = gui::row ( ui, key.get ( ), made.look.space );
 
 	gui::align ( ui, row, gui::node_align::CENTER );
 	ui.nodes [ row ].want_height = made.look.control_height;
@@ -167,8 +168,24 @@ void workshop::views_sharing_person ( shell& made, const share_person& one, stoc
 	ui.nodes [ named ].cut_end = true;
 	gui::grow ( ui, gui::label ( ui, mine ? "you" : waiting ? "asks to join" : one.state == share_state::KNOCKING ? "is connecting" : !of.hosting && one.id == 0 ? "host" : one.editing ? "edits" : "watches", waiting ? gui::tone::WARNING : gui::tone::TEXT_DIM ), 1.0f );
 
-	if ( one.state == share_state::OPEN && !mine && gui::button ( ui, "Look", index ) )
-		views_sharing_look ( made, one.place );
+	if ( one.state == share_state::OPEN && !mine ) {
+
+		bool followed = of.watched == static_cast < int64_t > ( one.id ) && of.following;
+		int32_t look = ui.nodes.count ( );
+
+		if ( gui::button ( ui, "Look", index ) )
+			wanted = stock::writer ( ).add ( "share_look person=" ).natural ( one.id ).take ( );
+
+		gui::tip ( ui, look, shell_tip ( made, "share_look" ).get ( ) );
+
+		int32_t follow = ui.nodes.count ( );
+
+		if ( gui::button ( ui, followed ? "Stop Following" : "Follow", index ) )
+			wanted = followed ? stock::text ( "share_follow" ) : stock::writer ( ).add ( "share_follow person=" ).natural ( one.id ).take ( );
+
+		gui::tip ( ui, follow, shell_tip ( made, "share_follow" ).get ( ) );
+
+	}
 
 	if ( of.hosting && one.state != share_state::KNOCKING ) {
 
@@ -198,6 +215,9 @@ void workshop::views_sharing_activity ( shell& made ) {
 
 	gui::grow ( ui, list, 1.0f );
 
+	const gui::node* last = gui::nodes_before ( ui, ui.nodes [ list ].id );
+	bool wide = !last || last->width >= SHARING_WIDE;
+
 	if ( made.sharing_seen != of.activities ) {
 
 		ui.nodes [ list ].scroll = NODES_FAR;
@@ -210,25 +230,34 @@ void workshop::views_sharing_activity ( shell& made ) {
 		const share_activity& one = of.activity [ i ];
 		const share_person* person = sharing_person ( of, one.person );
 		stock::text key = stock::writer ( ).add ( "sharing call " ).number ( of.activities - of.activity.count ( ) + i ).take ( );
-		stock::text words = stock::writer ( ).add ( one.summary ).add ( one.summary.empty ( ) ? "" : ": " ).add ( one.result ).take ( );
+		stock::text words = stock::writer ( ).add ( wide ? "" : one.tool.get ( ) ).add ( wide ? "" : " " ).add ( one.summary ).add ( one.summary.empty ( ) ? "" : ": " ).add ( one.result ).take ( );
 		stock::text who = one.actor;
 
 		if ( person && person->name != one.actor )
 			who = stock::writer ( ).add ( one.actor ).add ( " for " ).add ( person->name ).take ( );
 
-		int32_t row = gui::row ( ui, key.get ( ), made.look.space, made.look.space_small );
+		int32_t row = gui::row ( ui, key.get ( ), made.look.space );
 
 		gui::align ( ui, row, gui::node_align::CENTER );
+		ui.nodes [ row ].want_height = TREE_ROW;
 
 		int32_t actor = gui::label ( ui, who.get ( ), gui::tone::TEXT );
-		int32_t tool = gui::label ( ui, one.tool.get ( ), gui::tone::TEXT_DIM );
-		int32_t said = gui::label ( ui, words.get ( ), one.fine ? gui::tone::TEXT : gui::tone::DANGER );
 
 		gui::size ( ui, actor, SHARING_NAME_WIDTH, 0.0f );
-		gui::size ( ui, tool, SHARING_TOOL_WIDTH, 0.0f );
-		gui::grow ( ui, said, 1.0f );
 		ui.nodes [ actor ].cut_end = true;
-		ui.nodes [ tool ].cut_end = true;
+
+		if ( wide ) {
+
+			int32_t tool = gui::label ( ui, one.tool.get ( ), gui::tone::TEXT_DIM );
+
+			gui::size ( ui, tool, SHARING_TOOL_WIDTH, 0.0f );
+			ui.nodes [ tool ].cut_end = true;
+
+		}
+
+		int32_t said = gui::label ( ui, words.get ( ), one.fine ? gui::tone::TEXT : gui::tone::DANGER );
+
+		gui::grow ( ui, said, 1.0f );
 		ui.nodes [ said ].cut_end = true;
 		gui::tip ( ui, said, words.get ( ) );
 		gui::end ( ui );
@@ -239,12 +268,18 @@ void workshop::views_sharing_activity ( shell& made ) {
 
 }
 
-void workshop::views_sharing_look ( shell& made, const share_place& at ) {
+void workshop::views_sharing_look ( shell& made, const share_place& at, bool show ) {
 
-	made.scene.space = at.space;
-	made.scene.chosen = true;
+	if ( at.reach <= 0.0f ) {
 
-	if ( at.space ) {
+		made.selected = at.chosen [ 0 ];
+		made.chosen.clear ( );
+		made.handles.frame = true;
+
+	} else if ( at.space ) {
+
+		made.scene.space = true;
+		made.scene.chosen = true;
 
 		stock::bytes_copy ( made.scene.orbit.pivot, at.at, sizeof ( at.at ) );
 		made.scene.orbit.yaw = at.yaw;
@@ -252,8 +287,10 @@ void workshop::views_sharing_look ( shell& made, const share_place& at ) {
 		made.scene.orbit.distance = at.reach;
 		made.scene.orbit.framed = true;
 
-	} else if ( at.reach > 0.0f ) {
+	} else {
 
+		made.scene.space = false;
+		made.scene.chosen = true;
 		made.scene.camera.x = at.at [ 0 ];
 		made.scene.camera.y = at.at [ 1 ];
 		made.scene.camera.scale = static_cast < double > ( at.reach );
@@ -261,7 +298,8 @@ void workshop::views_sharing_look ( shell& made, const share_place& at ) {
 
 	}
 
-	shell_show ( made, dock_view::SCENE );
+	if ( show )
+		shell_show ( made, dock_view::SCENE );
 
 }
 

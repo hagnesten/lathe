@@ -16,6 +16,7 @@
 #include "workshop/choosing/choosing.h"
 #include "workshop/views/joints/joints.h"
 #include "workshop/views/picking/picking.h"
+#include "workshop/views/sharing/sharing.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/scenes/scenes.h"
 #include "workshop/browsing/browsing.h"
@@ -153,6 +154,11 @@ void workshop::shell_sharing ( shell& made ) {
 			of.mine.chosen.push ( one );
 
 	sharing_update ( of, os::clock_now ( ) );
+
+	bool first = !of.shown;
+
+	if ( const share_place* place = sharing_look_next ( of ) )
+		views_sharing_look ( made, *place, first );
 
 	if ( of.state != before )
 		shell_say ( made, of.problem.empty ( ) ? orders_state ( of ) : of.problem.get ( ) );
@@ -1826,12 +1832,7 @@ void workshop::shell_status ( shell& made ) {
 	ui.nodes [ bar ].inset = made.look.space + made.look.space_small;
 	gui::size ( ui, bar, 0.0f, SHELL_STATUS_HEIGHT );
 	gui::align ( ui, bar, gui::node_align::CENTER );
-	stock::text said = made.status;
-
-	if ( !said.empty ( ) && said [ 0 ] >= 'a' && said [ 0 ] <= 'z' )
-		said = stock::text ( stock::writer ( ).letter ( static_cast < char > ( said [ 0 ] - 32 ) ).add ( said.get ( ) + 1 ).get ( ) );
-
-	int32_t message = gui::label ( ui, said.get ( ), made.status_wrong ? gui::tone::TEXT : gui::tone::TEXT_DIM );
+	int32_t message = gui::label ( ui, shell_sentence ( made.status ).get ( ), made.status_wrong ? gui::tone::TEXT : gui::tone::TEXT_DIM );
 
 	gui::with_icon ( ui, message, made.status_wrong ? gui::glyph::WARNING : gui::glyph::CHECK, made.status_wrong ? gui::tone::WARNING : gui::tone::TEXT_DIM );
 	gui::grow ( ui, message, 1.0f );
@@ -2149,6 +2150,15 @@ void workshop::shell_say ( shell& made, const char* words ) {
 	}
 
 	made.log.push ( made.status );
+
+}
+
+stock::text workshop::shell_sentence ( const stock::text& words ) {
+
+	if ( words.empty ( ) || words [ 0 ] < 'a' || words [ 0 ] > 'z' )
+		return words;
+
+	return stock::writer ( ).letter ( static_cast < char > ( words [ 0 ] - 32 ) ).add ( words.get ( ) + 1 ).take ( );
 
 }
 

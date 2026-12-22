@@ -5,6 +5,7 @@
 
 #define SHARING_NAME_WIDTH 160.0f
 #define SHARING_TOOL_WIDTH 160.0f
+#define SHARING_WIDE 640.0f
 
 namespace workshop {
 
@@ -18,7 +19,7 @@ namespace workshop {
 
 	void views_sharing_activity ( shell& made );
 
-	void views_sharing_look ( shell& made, const share_place& at );
+	void views_sharing_look ( shell& made, const share_place& at, bool show );
 
 	stock::text views_sharing_choosers ( const shell& made, uint64_t id );
 

@@ -380,6 +380,56 @@ void tests::people_and_what_their_tools_do_are_seen_by_all ( check& report ) {
 
 }
 
+void tests::a_followed_person_is_kept_in_view ( check& report ) {
+
+	sharing_bench bench;
+
+	if ( !sharing_open ( bench, 2, report ) )
+		return;
+
+	workshop::share_session& watcher = bench.editors [ 2 ].session;
+	workshop::share_session& walker = bench.editors [ 1 ].session;
+
+	walker.mine.space = true;
+	walker.mine.reach = 8.0f;
+	walker.mine.at [ 0 ] = 3.0;
+	sharing_play ( bench, 0.5 );
+	report.expect ( !workshop::sharing_look ( watcher, 9, true ) && !workshop::sharing_look ( watcher, watcher.me, true ), "someone who is not there cannot be followed, nor can oneself" );
+	report.expect ( workshop::sharing_look ( watcher, 1, false ), "another guest can be looked at" );
+
+	const workshop::share_place* at = workshop::sharing_look_next ( watcher );
+
+	report.expect ( at && at->at [ 0 ] == 3.0 && at->reach == 8.0f, "a look goes to where that guest looks" );
+	walker.mine.at [ 0 ] = 4.0;
+	sharing_play ( bench, 0.5 );
+	report.expect ( !workshop::sharing_look_next ( watcher ), "and only once" );
+	workshop::sharing_look ( watcher, 1, true );
+	at = workshop::sharing_look_next ( watcher );
+	report.expect ( at && at->at [ 0 ] == 4.0 && !workshop::sharing_look_next ( watcher ), "one who is followed and keeps still leaves the view alone" );
+	walker.mine.at [ 0 ] = 5.0;
+	sharing_play ( bench, 0.5 );
+	at = workshop::sharing_look_next ( watcher );
+	report.expect ( at && at->at [ 0 ] == 5.0, "and takes it along when moving" );
+
+	workshop::document& doc = bench.editors [ 1 ].scene.doc;
+	uint64_t made = workshop::journal_create ( doc );
+
+	workshop::sharing_place_changed ( walker );
+	sharing_play ( bench, 0.5 );
+	at = workshop::sharing_look_next ( watcher );
+	report.expect ( at && at->chosen.count ( ) == 1 && at->chosen [ 0 ] == made && workshop::journal_entity ( bench.editors [ 2 ].scene.doc, made ).valid ( ), "what a tool changed last is named as its place, and is there to be shown" );
+	workshop::journal_add ( doc, made, "position" );
+	workshop::journal_set ( doc, made, "position.value", "0 2 0" );
+	workshop::sharing_place_changed ( walker );
+	sharing_play ( bench, 0.5 );
+	at = workshop::sharing_look_next ( watcher );
+	report.expect ( at && at->chosen [ 0 ] == made && at->at [ 1 ] == 2.0, "and shown again when the tool moves it" );
+	workshop::sharing_stop ( walker, workshop::share_refusal::CLOSED, bench.now );
+	sharing_play ( bench, 0.5 );
+	report.expect ( !workshop::sharing_look_next ( watcher ) && watcher.watched < 0, "following ends when the person leaves" );
+
+}
+
 void tests::damaged_sharing_messages_change_nothing ( check& report ) {
 
 	workshop::journal_step step;
@@ -445,6 +495,7 @@ void tests::sharing_tests ( suite& into ) {
 	into.add ( "nobody_gets_in_without_the_invitation_and_the_host", nobody_gets_in_without_the_invitation_and_the_host );
 	into.add ( "a_scene_that_drifted_apart_is_sent_again", a_scene_that_drifted_apart_is_sent_again );
 	into.add ( "people_and_what_their_tools_do_are_seen_by_all", people_and_what_their_tools_do_are_seen_by_all );
+	into.add ( "a_followed_person_is_kept_in_view", a_followed_person_is_kept_in_view );
 	into.add ( "damaged_sharing_messages_change_nothing", damaged_sharing_messages_change_nothing );
 
 }

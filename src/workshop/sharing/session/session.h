@@ -88,6 +88,10 @@ namespace workshop {
 		stock::list < share_activity > activity;
 		int64_t activities = 0;
 		share_place mine;
+		int64_t watched = -1;
+		bool following = false;
+		bool shown = false;
+		share_place seen;
 		int32_t waiting = 0;
 		int64_t number = 0;
 		int64_t checked = 0;
@@ -114,6 +118,14 @@ namespace workshop {
 	bool sharing_let_in ( share_session& of, uint32_t person, bool editing );
 
 	bool sharing_remove ( share_session& of, uint32_t person, int64_t now );
+
+	bool sharing_look ( share_session& of, uint32_t person, bool follow );
+
+	const share_place* sharing_look_next ( share_session& of );
+
+	bool sharing_place_same ( const share_place& a, const share_place& b );
+
+	void sharing_place_changed ( share_session& of );
 
 	bool sharing_editable ( const share_session& of );
 
