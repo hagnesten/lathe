@@ -500,6 +500,7 @@
     <ClCompile Include="src\models\model\model.cpp" />
     <ClCompile Include="src\models\obj\obj.cpp" />
     <ClCompile Include="src\models\stored\stored.cpp" />
+    <ClCompile Include="src\models\unpacking\unpacking.cpp" />
     <ClCompile Include="src\models\wires\files\files.cpp" />
     <ClCompile Include="src\models\wires\kinds\kinds.cpp" />
     <ClCompile Include="src\models\wires\weaving\weaving.cpp" />
@@ -1379,6 +1380,7 @@
     <ClCompile Include="src\tests\turned_tests\turned_tests.cpp" />
     <ClCompile Include="src\tests\tutoring_tests\tutoring_tests.cpp" />
     <ClCompile Include="src\tests\typing_tests\typing_tests.cpp" />
+    <ClCompile Include="src\tests\unpacking_tests\unpacking_tests.cpp" />
     <ClCompile Include="src\tests\variants_tests\variants_tests.cpp" />
     <ClCompile Include="src\tests\vehicles_tests\vehicles_tests.cpp" />
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp" />
@@ -2123,6 +2125,7 @@
     <ClInclude Include="src\models\model\model.h" />
     <ClInclude Include="src\models\obj\obj.h" />
     <ClInclude Include="src\models\stored\stored.h" />
+    <ClInclude Include="src\models\unpacking\unpacking.h" />
     <ClInclude Include="src\models\wires\files\files.h" />
     <ClInclude Include="src\models\wires\kinds\kinds.h" />
     <ClInclude Include="src\models\wires\weaving\weaving.h" />
@@ -3037,6 +3040,7 @@
     <ClInclude Include="src\tests\turned_tests\turned_tests.h" />
     <ClInclude Include="src\tests\tutoring_tests\tutoring_tests.h" />
     <ClInclude Include="src\tests\typing_tests\typing_tests.h" />
+    <ClInclude Include="src\tests\unpacking_tests\unpacking_tests.h" />
     <ClInclude Include="src\tests\variants_tests\variants_tests.h" />
     <ClInclude Include="src\tests\vehicles_tests\vehicles_tests.h" />
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h" />

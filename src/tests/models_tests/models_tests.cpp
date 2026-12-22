@@ -153,7 +153,7 @@ void tests::models_refuse_broken_gltf ( check& report ) {
 	report.expect ( !models::gltf_read ( reinterpret_cast < const uint8_t* > ( past.get ( ) ), past.size ( ), stock::text ( ), made, why ) && why.find ( "index" ) >= 0, "an index past the positions is refused" );
 	report.expect ( !models::gltf_read ( reinterpret_cast < const uint8_t* > ( outside.get ( ) ), outside.size ( ), stock::text ( "C:/games/glean" ), made, why ) && why.find ( "outside" ) >= 0, "a buffer file outside the glTF's folder is not read" );
 	report.expect ( !models::gltf_read ( reinterpret_cast < const uint8_t* > ( old.get ( ) ), old.size ( ), stock::text ( ), made, why ) && why.find ( "2.0" ) >= 0, "glTF 1.0 is refused" );
-	report.expect ( !models::gltf_read ( reinterpret_cast < const uint8_t* > ( sparsed.get ( ) ), sparsed.size ( ), stock::text ( ), made, why ) && why.find ( "sparse" ) >= 0, "sparse accessors say they are not read yet" );
+	report.expect ( !models::gltf_read ( reinterpret_cast < const uint8_t* > ( sparsed.get ( ) ), sparsed.size ( ), stock::text ( ), made, why ) && why.find ( "sparse" ) >= 0, "a sparse accessor with nothing to read is refused" );
 
 	const uint8_t short_glb [ 8 ] = { 'g', 'l', 'T', 'F', 2, 0, 0, 0 };
 

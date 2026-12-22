@@ -1624,6 +1624,9 @@
     <Filter Include="src\models\stored">
       <UniqueIdentifier>{22E2631D-1DD2-6676-32DE-BB54E2545C01}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\unpacking">
+      <UniqueIdentifier>{1898FFB7-DA06-C150-902D-A415797D6A51}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\wires">
       <UniqueIdentifier>{4C02ADF4-E91F-D99A-8D1A-C37529933466}</UniqueIdentifier>
     </Filter>
@@ -4600,6 +4603,9 @@
     <Filter Include="src\tests\typing_tests">
       <UniqueIdentifier>{45450CD8-DCE1-D678-4904-E37350358EBC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\unpacking_tests">
+      <UniqueIdentifier>{44AB3E26-687E-9CC9-DFDA-C633F526C83C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\variants_tests">
       <UniqueIdentifier>{DD7C3A42-B3DC-DADE-C643-ABFFDE487B7E}</UniqueIdentifier>
     </Filter>
@@ -6875,6 +6881,9 @@
     </ClCompile>
     <ClCompile Include="src\models\stored\stored.cpp">
       <Filter>src\models\stored</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\unpacking\unpacking.cpp">
+      <Filter>src\models\unpacking</Filter>
     </ClCompile>
     <ClCompile Include="src\models\wires\files\files.cpp">
       <Filter>src\models\wires\files</Filter>
@@ -9513,6 +9522,9 @@
     <ClCompile Include="src\tests\typing_tests\typing_tests.cpp">
       <Filter>src\tests\typing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\unpacking_tests\unpacking_tests.cpp">
+      <Filter>src\tests\unpacking_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\variants_tests\variants_tests.cpp">
       <Filter>src\tests\variants_tests</Filter>
     </ClCompile>
@@ -11740,6 +11752,9 @@
     </ClInclude>
     <ClInclude Include="src\models\stored\stored.h">
       <Filter>src\models\stored</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\unpacking\unpacking.h">
+      <Filter>src\models\unpacking</Filter>
     </ClInclude>
     <ClInclude Include="src\models\wires\files\files.h">
       <Filter>src\models\wires\files</Filter>
@@ -14482,6 +14497,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\typing_tests\typing_tests.h">
       <Filter>src\tests\typing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\unpacking_tests\unpacking_tests.h">
+      <Filter>src\tests\unpacking_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\variants_tests\variants_tests.h">
       <Filter>src\tests\variants_tests</Filter>

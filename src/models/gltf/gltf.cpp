@@ -1,8 +1,10 @@
 #include "models/gltf/gltf.h"
 #include "models/fixtures/fixtures.h"
+#include "models/unpacking/unpacking.h"
 #include "content/packs/mounting/mounting.h"
 #include "stock/codecs/base64/base64.h"
 #include "stock/math/transforms/transforms.h"
+#include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -58,7 +60,7 @@ bool models::gltf_read ( const uint8_t* bytes, int64_t size, const stock::text& 
 
 	}
 
-	if ( !gltf_buffers ( file, binary, binary_size, why ) )
+	if ( !gltf_needs_met ( file, why ) || !gltf_buffers ( file, binary, binary_size, why ) || !gltf_unpack ( file, why ) || !gltf_fill ( file, why ) )
 		return false;
 
 	gltf_nodes ( file, out );
@@ -284,6 +286,10 @@ bool models::gltf_buffers ( gltf_file& file, const uint8_t* binary, int64_t bina
 
 			bytes.add ( binary, static_cast < int32_t > ( binary_size ) );
 
+		} else if ( !uri && gltf_packing ( file, buffer ) >= 0 ) {
+
+			length = 0;
+
 		} else if ( !uri || !gltf_uri_bytes ( file, uri, bytes, why ) ) {
 
 			if ( why.empty ( ) )
@@ -429,18 +435,6 @@ bool models::gltf_accessor ( const gltf_file& file, int32_t index, gltf_view& ou
 
 	}
 
-	if ( stock::json_member ( json, accessor, "sparse" ) >= 0 ) {
-
-		why = stock::text ( "sparse accessors are not read yet" );
-
-		return false;
-
-	}
-
-	int32_t chosen_view = gltf_child ( json, accessor, "bufferView", -1 );
-	int32_t view = stock::json_item ( json, stock::json_member ( json, 0, "bufferViews" ), chosen_view );
-	int32_t chosen_buffer = gltf_child ( json, view, "buffer", -1 );
-
 	out.component = gltf_child ( json, accessor, "componentType", 0 );
 	out.components = gltf_type_size ( stock::json_text_of ( json, stock::json_member ( json, accessor, "type" ) ) );
 	out.count = gltf_child ( json, accessor, "count", 0 );
@@ -448,31 +442,247 @@ bool models::gltf_accessor ( const gltf_file& file, int32_t index, gltf_view& ou
 
 	int32_t element = gltf_component_size ( out.component ) * out.components;
 
-	out.stride = gltf_child ( json, view, "byteStride", 0 );
+	if ( element <= 0 || out.count < 0 ) {
+
+		why = stock::text ( stock::writer ( ).add ( "accessor " ).number ( index ).add ( " has no readable type, component or count" ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( index < file.filled.count ( ) && file.filled [ index ] >= 0 ) {
+
+		out.data = file.buffers [ file.filled [ index ] ].data ( );
+		out.stride = element;
+
+		return true;
+
+	}
+
+	if ( gltf_span ( file, gltf_child ( json, accessor, "bufferView", -1 ), gltf_child ( json, accessor, "byteOffset", 0 ), out.count, out ) )
+		return true;
+
+	why = stock::text ( stock::writer ( ).add ( "accessor " ).number ( index ).add ( " reaches past its buffer" ).get ( ) );
+
+	return false;
+
+}
+
+bool models::gltf_span ( const gltf_file& file, int32_t view, int64_t offset, int32_t count, gltf_view& out ) {
+
+	const stock::json_document& json = file.json;
+	int32_t found = view < 0 ? -1 : stock::json_item ( json, stock::json_member ( json, 0, "bufferViews" ), view );
+	int32_t element = gltf_component_size ( out.component ) * out.components;
+	bool unpacked = view >= 0 && view < file.unpacked.count ( ) && file.unpacked [ view ] >= 0;
+	int32_t buffer = unpacked ? file.unpacked [ view ] : gltf_child ( json, found, "buffer", -1 );
+
+	if ( found < 0 || buffer < 0 || buffer >= file.buffers.count ( ) || element <= 0 || count < 0 || offset < 0 )
+		return false;
+
+	int64_t start = unpacked ? 0 : gltf_child ( json, found, "byteOffset", 0 );
+	int64_t length = unpacked ? file.buffers [ buffer ].count ( ) : gltf_child ( json, found, "byteLength", 0 );
+
+	out.stride = gltf_child ( json, unpacked ? gltf_packing ( file, found ) : found, "byteStride", 0 );
 	out.stride = out.stride > 0 ? out.stride : element;
 
-	if ( chosen_view < 0 || view < 0 || chosen_buffer < 0 || chosen_buffer >= file.buffers.count ( ) || element <= 0 || out.count < 0 || out.stride < element ) {
+	int64_t needed = count > 0 ? static_cast < int64_t > ( out.stride ) * ( count - 1 ) + element : 0;
 
-		why = stock::text ( stock::writer ( ).add ( "accessor " ).number ( index ).add ( " has no readable view, type or component" ).get ( ) );
-
+	if ( out.stride < element || start < 0 || length < 0 || offset + needed > length || start + length > file.buffers [ buffer ].count ( ) )
 		return false;
+
+	out.data = file.buffers [ buffer ].data ( ) + start + offset;
+
+	return true;
+
+}
+
+int32_t models::gltf_packing ( const gltf_file& file, int32_t object ) {
+
+	int32_t extensions = stock::json_member ( file.json, object, "extensions" );
+	int32_t found = stock::json_member ( file.json, extensions, "EXT_meshopt_compression" );
+
+	return found >= 0 ? found : stock::json_member ( file.json, extensions, "KHR_meshopt_compression" );
+
+}
+
+bool models::gltf_needs_met ( const gltf_file& file, stock::text& why ) {
+
+	const char* const met [ ] = { "KHR_lights_punctual", "KHR_mesh_quantization", "KHR_texture_transform", "EXT_meshopt_compression", "KHR_meshopt_compression", "EXT_texture_webp", "MSFT_texture_dds" };
+	int32_t needs = stock::json_member ( file.json, 0, "extensionsRequired" );
+
+	for ( int32_t one = stock::json_item ( file.json, needs, 0 ); one >= 0; one = file.json.nodes [ one ].next ) {
+
+		const char* name = stock::json_text_of ( file.json, one );
+		stock::text need ( name ? name : "" );
+		bool fine = need.empty ( ) || need.starts ( "KHR_materials_" );
+
+		for ( const char* known : met )
+			fine = fine || need == known;
+
+		if ( !fine ) {
+
+			why = stock::writer ( ).add ( "the file needs " ).add ( need ).add ( ", which Lathe does not read; export it without that extension" ).take ( );
+
+			return false;
+
+		}
 
 	}
 
-	int64_t start = static_cast < int64_t > ( gltf_child ( json, view, "byteOffset", 0 ) ) + gltf_child ( json, accessor, "byteOffset", 0 );
-	int64_t length = gltf_child ( json, view, "byteLength", 0 );
-	int64_t needed = out.count > 0 ? static_cast < int64_t > ( out.stride ) * ( out.count - 1 ) + element : 0;
-	const stock::list < uint8_t >& bytes = file.buffers [ chosen_buffer ];
+	return true;
 
-	if ( start < 0 || gltf_child ( json, accessor, "byteOffset", 0 ) + needed > length || static_cast < int64_t > ( gltf_child ( json, view, "byteOffset", 0 ) ) + length > bytes.count ( ) ) {
+}
 
-		why = stock::text ( stock::writer ( ).add ( "accessor " ).number ( index ).add ( " reaches past its buffer" ).get ( ) );
+bool models::gltf_unpack ( gltf_file& file, stock::text& why ) {
 
-		return false;
+	const char* const filters [ ] = { "NONE", "OCTAHEDRAL", "QUATERNION", "EXPONENTIAL", "COLOR" };
+	const stock::json_document& json = file.json;
+	int32_t views = stock::json_member ( json, 0, "bufferViews" );
+	int32_t given = file.buffers.count ( );
+	int64_t total = 0;
+
+	for ( int32_t view = stock::json_item ( json, views, 0 ), i = 0; view >= 0; view = json.nodes [ view ].next, i++ ) {
+
+		int32_t packed = gltf_packing ( file, view );
+
+		file.unpacked.push ( -1 );
+
+		if ( packed < 0 )
+			continue;
+
+		int32_t buffer = gltf_child ( json, packed, "buffer", -1 );
+		int64_t start = gltf_child ( json, packed, "byteOffset", 0 );
+		int64_t size = gltf_child ( json, packed, "byteLength", 0 );
+		int32_t stride = gltf_child ( json, packed, "byteStride", 0 );
+		int32_t count = gltf_child ( json, packed, "count", 0 );
+		const char* named = stock::json_text_of ( json, stock::json_member ( json, packed, "mode" ) );
+		const char* filtered = stock::json_text_of ( json, stock::json_member ( json, packed, "filter" ) );
+		stock::text mode ( named ? named : "" );
+		stock::text filter ( filtered ? filtered : "NONE" );
+		int32_t chosen = -1;
+
+		for ( int32_t f = 0; f < 5; f++ )
+			if ( filter == filters [ f ] )
+				chosen = f;
+
+		int64_t bytes = static_cast < int64_t > ( stride ) * count;
+		bool fine = buffer >= 0 && buffer < given && start >= 0 && size > 0 && start + size <= file.buffers [ buffer ].count ( ) && stride > 0 && stride <= UNPACK_STRIDE_MOST && count >= 0 && bytes <= size * UNPACK_RATIO_MOST && chosen >= 0;
+
+		total += fine ? bytes : 0;
+
+		if ( fine && total <= GLTF_FILLED_MOST ) {
+
+			stock::list < uint8_t > made;
+			const uint8_t* from = file.buffers [ buffer ].data ( ) + start;
+
+			made.fill ( static_cast < int32_t > ( bytes ), 0 );
+
+			if ( mode == "ATTRIBUTES" )
+				fine = unpack_filter_fits ( static_cast < unpack_filter > ( chosen ), stride ) && unpack_attributes ( from, size, count, stride, made.data ( ) );
+			else if ( mode == "TRIANGLES" )
+				fine = chosen == 0 && unpack_triangles ( from, size, count, stride, made.data ( ) );
+			else
+				fine = chosen == 0 && mode == "INDICES" && unpack_sequence ( from, size, count, stride, made.data ( ) );
+
+			if ( fine )
+				unpack_filtered ( static_cast < unpack_filter > ( chosen ), count, stride, made.data ( ) );
+
+			file.unpacked.back ( ) = file.buffers.count ( );
+			file.buffers.push ( stock::move ( made ) );
+
+		}
+
+		if ( !fine || total > GLTF_FILLED_MOST ) {
+
+			why = stock::writer ( ).add ( "the packed buffer view " ).number ( i ).add ( fine ? " unpacks to more than Lathe takes" : " is damaged" ).take ( );
+
+			return false;
+
+		}
 
 	}
 
-	out.data = bytes.data ( ) + start;
+	return true;
+
+}
+
+bool models::gltf_fill ( gltf_file& file, stock::text& why ) {
+
+	const stock::json_document& json = file.json;
+	int32_t accessors = stock::json_member ( json, 0, "accessors" );
+	int64_t total = 0;
+
+	for ( int32_t accessor = stock::json_item ( json, accessors, 0 ), i = 0; accessor >= 0; accessor = json.nodes [ accessor ].next, i++ ) {
+
+		int32_t sparse = stock::json_member ( json, accessor, "sparse" );
+		int32_t under = gltf_child ( json, accessor, "bufferView", -1 );
+		int32_t count = gltf_child ( json, accessor, "count", 0 );
+		gltf_view values;
+
+		file.filled.push ( -1 );
+		values.component = gltf_child ( json, accessor, "componentType", 0 );
+		values.components = gltf_type_size ( stock::json_text_of ( json, stock::json_member ( json, accessor, "type" ) ) );
+
+		int32_t element = gltf_component_size ( values.component ) * values.components;
+
+		if ( ( sparse < 0 && under >= 0 ) || element <= 0 || count < 0 )
+			continue;
+
+		total += static_cast < int64_t > ( element ) * count;
+
+		if ( total > GLTF_FILLED_MOST ) {
+
+			why = stock::text ( "the sparse accessors hold more than Lathe takes" );
+
+			return false;
+
+		}
+
+		stock::list < uint8_t > made;
+		gltf_view base = values;
+		gltf_view places;
+		int32_t indices = stock::json_member ( json, sparse, "indices" );
+		int32_t changed = stock::json_member ( json, sparse, "values" );
+		int32_t changes = gltf_child ( json, sparse, "count", 0 );
+		bool fine = under < 0 || gltf_span ( file, under, gltf_child ( json, accessor, "byteOffset", 0 ), count, base );
+
+		made.fill ( element * count, 0 );
+
+		for ( int32_t e = 0; fine && under >= 0 && e < count; e++ )
+			stock::bytes_copy ( made.data ( ) + static_cast < int64_t > ( e ) * element, base.data + static_cast < int64_t > ( e ) * base.stride, element );
+
+		if ( fine && sparse >= 0 ) {
+
+			places.component = gltf_child ( json, indices, "componentType", 0 );
+			fine = changes >= 0 && ( places.component == GLTF_UNSIGNED_BYTE || places.component == GLTF_UNSIGNED_SHORT || places.component == GLTF_UNSIGNED_INT );
+			fine = fine && gltf_span ( file, gltf_child ( json, indices, "bufferView", -1 ), gltf_child ( json, indices, "byteOffset", 0 ), changes, places );
+			fine = fine && gltf_span ( file, gltf_child ( json, changed, "bufferView", -1 ), gltf_child ( json, changed, "byteOffset", 0 ), changes, values );
+
+			for ( int32_t e = 0; fine && e < changes; e++ ) {
+
+				uint32_t place = gltf_index ( places, e );
+
+				fine = place < static_cast < uint32_t > ( count );
+
+				if ( fine )
+					stock::bytes_copy ( made.data ( ) + static_cast < int64_t > ( place ) * element, values.data + static_cast < int64_t > ( e ) * values.stride, element );
+
+			}
+
+		}
+
+		if ( !fine ) {
+
+			why = stock::writer ( ).add ( "the sparse accessor " ).number ( i ).add ( " reaches past its buffer or its own count" ).take ( );
+
+			return false;
+
+		}
+
+		file.filled.back ( ) = file.buffers.count ( );
+		file.buffers.push ( stock::move ( made ) );
+
+	}
 
 	return true;
 
@@ -694,7 +904,14 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 	gltf_view weights [ 2 ];
 	bool has_tangents = gltf_child ( json, attributes, "TANGENT", -1 ) >= 0;
 	bool has_normals = gltf_child ( json, attributes, "NORMAL", -1 ) >= 0;
-	bool has_uvs = gltf_child ( json, attributes, "TEXCOORD_0", -1 ) >= 0;
+	int32_t material = gltf_child ( json, primitive, "material", -1 );
+	gltf_unwrap unwrap;
+
+	gltf_unwrap_of ( file, material, unwrap );
+
+	stock::text uv_name = stock::writer ( ).add ( "TEXCOORD_" ).number ( unwrap.set ).take ( );
+	int32_t uv_at = gltf_child ( json, attributes, uv_name.get ( ), -1 );
+	bool has_uvs = uv_at >= 0;
 	bool has_indices = gltf_child ( json, primitive, "indices", -1 ) >= 0;
 	int32_t sets = 0;
 
@@ -730,9 +947,9 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 	if ( !gltf_accessor ( file, gltf_child ( json, attributes, "POSITION", -1 ), positions, why ) )
 		return false;
 
-	if ( positions.components != 3 || positions.component != GLTF_FLOAT ) {
+	if ( positions.components != 3 || positions.component == GLTF_UNSIGNED_INT ) {
 
-		why = stock::text ( "positions must be three floats" );
+		why = stock::text ( "positions must be three floats, shorts or bytes" );
 
 		return false;
 
@@ -747,7 +964,7 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 
 	}
 
-	if ( ( has_normals && !gltf_accessor ( file, gltf_child ( json, attributes, "NORMAL", -1 ), normals, why ) ) || ( has_uvs && !gltf_accessor ( file, gltf_child ( json, attributes, "TEXCOORD_0", -1 ), uvs, why ) ) || ( has_indices && !gltf_accessor ( file, gltf_child ( json, primitive, "indices", -1 ), indices, why ) ) )
+	if ( ( has_normals && !gltf_accessor ( file, gltf_child ( json, attributes, "NORMAL", -1 ), normals, why ) ) || ( has_uvs && !gltf_accessor ( file, uv_at, uvs, why ) ) || ( has_indices && !gltf_accessor ( file, gltf_child ( json, primitive, "indices", -1 ), indices, why ) ) )
 		return false;
 
 	if ( ( has_normals && ( normals.components != 3 || normals.count != positions.count ) ) || ( has_uvs && ( uvs.components != 2 || uvs.count != positions.count ) ) || ( has_indices && indices.components != 1 ) ) {
@@ -793,8 +1010,15 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 
 		}
 
-		for ( int32_t a = 0; has_uvs && a < 2; a++ )
-			one.uv [ a ] = gltf_value ( uvs, v, a );
+		if ( has_uvs ) {
+
+			float u = gltf_value ( uvs, v, 0 );
+			float d = gltf_value ( uvs, v, 1 );
+
+			one.uv [ 0 ] = unwrap.across [ 0 ] * u + unwrap.across [ 1 ] * d + unwrap.across [ 2 ];
+			one.uv [ 1 ] = unwrap.down [ 0 ] * u + unwrap.down [ 1 ] * d + unwrap.down [ 2 ];
+
+		}
 
 		for ( int32_t a = 0; has_tangents && a < 4; a++ )
 			one.tangent [ a ] = gltf_value ( tangents, v, a );
@@ -885,7 +1109,7 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 	part.first_index = first_index;
 	part.index_count = out.indices.count ( ) - first_index;
 	part.skin = skin;
-	gltf_material ( file, gltf_child ( json, primitive, "material", -1 ), part, out );
+	gltf_material ( file, material, unwrap.set, part, out );
 
 	if ( part.index_count > 0 )
 		out.parts.push ( part );
@@ -1171,7 +1395,77 @@ bool models::gltf_skins ( const gltf_file& file, model& out, stock::text& why ) 
 
 }
 
-void models::gltf_material ( const gltf_file& file, int32_t material, model_part& part, model& made ) {
+int32_t models::gltf_uv_set ( const gltf_file& file, int32_t use ) {
+
+	int32_t placed = stock::json_member ( file.json, stock::json_member ( file.json, use, "extensions" ), "KHR_texture_transform" );
+
+	return gltf_child ( file.json, placed, "texCoord", gltf_child ( file.json, use, "texCoord", 0 ) );
+
+}
+
+int32_t models::gltf_source ( const gltf_file& file, int32_t use, int32_t set ) {
+
+	const stock::json_document& json = file.json;
+	int32_t index = gltf_child ( json, use, "index", -1 );
+	int32_t texture = index < 0 ? -1 : stock::json_item ( json, stock::json_member ( json, 0, "textures" ), index );
+	int32_t extensions = stock::json_member ( json, texture, "extensions" );
+
+	if ( texture < 0 || gltf_uv_set ( file, use ) != set )
+		return -1;
+
+	int32_t dds = gltf_child ( json, stock::json_member ( json, extensions, "MSFT_texture_dds" ), "source", -1 );
+	int32_t webp = gltf_child ( json, stock::json_member ( json, extensions, "EXT_texture_webp" ), "source", dds );
+
+	return gltf_child ( json, texture, "source", webp );
+
+}
+
+void models::gltf_unwrap_of ( const gltf_file& file, int32_t material, gltf_unwrap& out ) {
+
+	const stock::json_document& json = file.json;
+	int32_t found = material >= 0 ? stock::json_item ( json, stock::json_member ( json, 0, "materials" ), material ) : -1;
+	int32_t surface = stock::json_member ( json, found, "pbrMetallicRoughness" );
+	const int32_t uses [ ] = { stock::json_member ( json, surface, "baseColorTexture" ), stock::json_member ( json, found, "normalTexture" ), stock::json_member ( json, surface, "metallicRoughnessTexture" ), stock::json_member ( json, found, "emissiveTexture" ), stock::json_member ( json, found, "occlusionTexture" ) };
+
+	for ( int32_t use : uses ) {
+
+		if ( use < 0 )
+			continue;
+
+		int32_t placed = stock::json_member ( json, stock::json_member ( json, use, "extensions" ), "KHR_texture_transform" );
+		int32_t offset = stock::json_member ( json, placed, "offset" );
+		int32_t scale = stock::json_member ( json, placed, "scale" );
+		float size [ 2 ] = { 1.0f, 1.0f };
+		float move [ 2 ] = { 0.0f, 0.0f };
+		float turned = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, placed, "rotation" ), 0.0 ) );
+		float sine = 0.0f;
+		float cosine = 1.0f;
+
+		for ( int32_t a = 0; a < 2; a++ ) {
+
+			size [ a ] = scale < 0 ? 1.0f : static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, scale, a ), 1.0 ) );
+			move [ a ] = offset < 0 ? 0.0f : static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, offset, a ), 0.0 ) );
+
+		}
+
+		if ( turned != 0.0f )
+			stock::sin_cos ( turned, sine, cosine );
+
+		out.set = stock::max ( gltf_uv_set ( file, use ), 0 );
+		out.across [ 0 ] = cosine * size [ 0 ];
+		out.across [ 1 ] = sine * size [ 1 ];
+		out.across [ 2 ] = move [ 0 ];
+		out.down [ 0 ] = -sine * size [ 0 ];
+		out.down [ 1 ] = cosine * size [ 1 ];
+		out.down [ 2 ] = move [ 1 ];
+
+		return;
+
+	}
+
+}
+
+void models::gltf_material ( const gltf_file& file, int32_t material, int32_t set, model_part& part, model& made ) {
 
 	const stock::json_document& json = file.json;
 	int32_t found = material >= 0 ? stock::json_item ( json, stock::json_member ( json, 0, "materials" ), material ) : -1;
@@ -1190,12 +1484,10 @@ void models::gltf_material ( const gltf_file& file, int32_t material, model_part
 	for ( int32_t i = 0; base >= 0 && i < 4; i++ )
 		part.color [ i ] = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, base, i ), 1.0 ) );
 
-	int32_t textures = stock::json_member ( json, 0, "textures" );
-	int32_t texture = gltf_child ( json, stock::json_member ( json, surface, "baseColorTexture" ), "index", -1 );
-	int32_t source = gltf_child ( json, stock::json_item ( json, textures, texture ), "source", -1 );
+	int32_t source = gltf_source ( file, stock::json_member ( json, surface, "baseColorTexture" ), set );
 	int32_t bumpy = stock::json_member ( json, found, "normalTexture" );
-	int32_t bump_source = gltf_child ( json, stock::json_item ( json, textures, gltf_child ( json, bumpy, "index", -1 ) ), "source", -1 );
-	int32_t finish_source = gltf_child ( json, stock::json_item ( json, textures, gltf_child ( json, stock::json_member ( json, surface, "metallicRoughnessTexture" ), "index", -1 ) ), "source", -1 );
+	int32_t bump_source = gltf_source ( file, bumpy, set );
+	int32_t finish_source = gltf_source ( file, stock::json_member ( json, surface, "metallicRoughnessTexture" ), set );
 
 	if ( source >= 0 )
 		part.image = gltf_image ( file, source, made );
@@ -1223,9 +1515,9 @@ void models::gltf_material ( const gltf_file& file, int32_t material, model_part
 	for ( int32_t i = 0; glowing >= 0 && i < 3; i++ )
 		part.glow [ i ] = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, glowing, i ), 0.0 ) ) * boost;
 
-	int32_t glow_source = gltf_child ( json, stock::json_item ( json, textures, gltf_child ( json, stock::json_member ( json, found, "emissiveTexture" ), "index", -1 ) ), "source", -1 );
+	int32_t glow_source = gltf_source ( file, stock::json_member ( json, found, "emissiveTexture" ), set );
 	int32_t shaded = stock::json_member ( json, found, "occlusionTexture" );
-	int32_t shade_source = gltf_child ( json, stock::json_item ( json, textures, gltf_child ( json, shaded, "index", -1 ) ), "source", -1 );
+	int32_t shade_source = gltf_source ( file, shaded, set );
 
 	if ( glow_source >= 0 )
 		part.glow_image = gltf_image ( file, glow_source, made );

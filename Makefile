@@ -506,6 +506,7 @@ SOURCES = \
 	src/models/model/model.cpp \
 	src/models/obj/obj.cpp \
 	src/models/stored/stored.cpp \
+	src/models/unpacking/unpacking.cpp \
 	src/models/wires/files/files.cpp \
 	src/models/wires/kinds/kinds.cpp \
 	src/models/wires/weaving/weaving.cpp \
@@ -1411,6 +1412,7 @@ SOURCES = \
 	src/tests/turned_tests/turned_tests.cpp \
 	src/tests/tutoring_tests/tutoring_tests.cpp \
 	src/tests/typing_tests/typing_tests.cpp \
+	src/tests/unpacking_tests/unpacking_tests.cpp \
 	src/tests/variants_tests/variants_tests.cpp \
 	src/tests/vehicles_tests/vehicles_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
@@ -2155,6 +2157,7 @@ HEADERS = \
 	src/models/model/model.h \
 	src/models/obj/obj.h \
 	src/models/stored/stored.h \
+	src/models/unpacking/unpacking.h \
 	src/models/wires/files/files.h \
 	src/models/wires/kinds/kinds.h \
 	src/models/wires/weaving/weaving.h \
@@ -3082,6 +3085,7 @@ HEADERS = \
 	src/tests/turned_tests/turned_tests.h \
 	src/tests/tutoring_tests/tutoring_tests.h \
 	src/tests/typing_tests/typing_tests.h \
+	src/tests/unpacking_tests/unpacking_tests.h \
 	src/tests/variants_tests/variants_tests.h \
 	src/tests/vehicles_tests/vehicles_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \

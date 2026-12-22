@@ -11,6 +11,7 @@
 #define GLTF_JSON_CHUNK 0x4E4F534Au
 #define GLTF_BIN_CHUNK 0x004E4942u
 #define GLTF_FILE_MOST 1073741824ll
+#define GLTF_FILLED_MOST 268435456ll
 #define GLTF_DEPTH_MOST 64
 #define GLTF_BYTE 5120
 #define GLTF_UNSIGNED_BYTE 5121
@@ -30,7 +31,17 @@ namespace models {
 
 		stock::json_document json;
 		stock::list < stock::list < uint8_t > > buffers;
+		stock::list < int32_t > unpacked;
+		stock::list < int32_t > filled;
 		stock::text folder;
+
+	};
+
+	struct gltf_unwrap {
+
+		int32_t set = 0;
+		float across [ 3 ] = { 1.0f, 0.0f, 0.0f };
+		float down [ 3 ] = { 0.0f, 1.0f, 0.0f };
 
 	};
 
@@ -58,6 +69,22 @@ namespace models {
 	int32_t gltf_component_size ( int32_t component );
 
 	int32_t gltf_type_size ( const char* type );
+
+	int32_t gltf_packing ( const gltf_file& file, int32_t object );
+
+	bool gltf_needs_met ( const gltf_file& file, stock::text& why );
+
+	bool gltf_unpack ( gltf_file& file, stock::text& why );
+
+	bool gltf_fill ( gltf_file& file, stock::text& why );
+
+	bool gltf_span ( const gltf_file& file, int32_t view, int64_t offset, int32_t count, gltf_view& out );
+
+	int32_t gltf_source ( const gltf_file& file, int32_t use, int32_t set );
+
+	int32_t gltf_uv_set ( const gltf_file& file, int32_t use );
+
+	void gltf_unwrap_of ( const gltf_file& file, int32_t material, gltf_unwrap& out );
 
 	bool gltf_accessor ( const gltf_file& file, int32_t index, gltf_view& out, stock::text& why );
 
@@ -93,7 +120,7 @@ namespace models {
 
 	void gltf_lamps_measure ( model& out );
 
-	void gltf_material ( const gltf_file& file, int32_t material, model_part& part, model& made );
+	void gltf_material ( const gltf_file& file, int32_t material, int32_t set, model_part& part, model& made );
 
 	int32_t gltf_image ( const gltf_file& file, int32_t source, model& made );
 
