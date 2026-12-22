@@ -226,7 +226,7 @@ int32_t sound::ogg_feed_read ( ogg_feed& feed, const supply& from, float* const*
 		int32_t taken = static_cast < int32_t > ( wanted );
 
 		for ( int32_t c = 0; c < channels; c++ )
-			stock::bytes_copy ( planes [ c ] + done, feed.decoder.planes [ c ].data ( ) + feed.pending, static_cast < int64_t > ( taken ) * static_cast < int64_t > ( sizeof ( float ) ) );
+			stock::bytes_copy ( planes [ setup_channel ( channels, c ) ] + done, feed.decoder.planes [ c ].data ( ) + feed.pending, static_cast < int64_t > ( taken ) * static_cast < int64_t > ( sizeof ( float ) ) );
 
 		feed.pending += taken;
 		feed.produced += taken;

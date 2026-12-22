@@ -207,7 +207,9 @@ bool tests::stream_drain ( sound::stream_source& source, const sound::clip& whol
 
 				int64_t at = from + done + i;
 
-				if ( wrap )
+				if ( wrap && whole.has_loop ( ) && at >= whole.loop_end )
+					at = whole.loop_start + ( at - whole.loop_start ) % ( whole.loop_end - whole.loop_start );
+				else if ( wrap )
 					at %= whole.frames;
 
 				float wanted = at < whole.frames ? whole.plane ( c ) [ at ] : 0.0f;

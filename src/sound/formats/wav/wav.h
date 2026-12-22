@@ -12,6 +12,7 @@
 #define WAV_FORMAT_IMA 17u
 #define WAV_FORMAT_EXTENSIBLE 0xFFFEu
 #define WAV_FRAMES_MOST 0x7FFFFFFF
+#define WAV_LOOP_SIZE 68
 
 namespace sound {
 
@@ -69,6 +70,8 @@ namespace sound {
 	void wav_read_loop ( const uint8_t* at, uint32_t size, clip& out );
 
 	bool wav_write ( const clip& source, wav_kind kind, stock::list < uint8_t >& out );
+
+	void wav_put_loop ( uint8_t* at, const clip& source );
 
 	void wav_put_sample ( uint8_t* at, float value, wav_kind kind );
 

@@ -10,6 +10,8 @@
 #define OGG_FIRST 0x02u
 #define OGG_LAST 0x04u
 #define OGG_FILE_MOST 1073741824ll
+#define OGG_LACES_MOST 255
+#define OGG_PAGE_FULL 4096
 
 namespace sound {
 
@@ -43,6 +45,17 @@ namespace sound {
 
 	};
 
+	struct ogg_writer {
+
+		uint32_t serial = 0;
+		int32_t number = 0;
+		int64_t granule = -1;
+		bool continued = false;
+		stock::list < uint8_t > laces;
+		stock::list < uint8_t > body;
+
+	};
+
 	uint32_t ogg_crc ( const uint8_t* bytes, int64_t size, uint32_t crc );
 
 	uint32_t ogg_page_crc ( const uint8_t* page, int64_t size );
@@ -50,6 +63,10 @@ namespace sound {
 	int64_t ogg_find ( const uint8_t* bytes, int64_t size, int64_t from );
 
 	bool ogg_take ( ogg_pager& pager, const uint8_t* page, stock::list < uint8_t >& bytes, stock::list < ogg_packet >& packets );
+
+	void ogg_page ( ogg_writer& pages, bool last, stock::list < uint8_t >& out );
+
+	void ogg_put ( ogg_writer& pages, const stock::list < uint8_t >& packet, int64_t granule, bool flush, bool last, stock::list < uint8_t >& out );
 
 	bool ogg_read ( const uint8_t* bytes, int64_t size, ogg_stream& out, stock::text& why );
 

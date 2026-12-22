@@ -11,6 +11,7 @@
 #define SETUP_FLOOR1_PARTITIONS_MOST 32
 #define SETUP_FLOOR1_CLASSES 16
 #define SETUP_SUBMAPS_MOST 16
+#define SETUP_COMMENT_MOST 64
 #define SETUP_BLOCK_LEAST 64
 #define SETUP_BLOCK_MOST 8192
 
@@ -72,6 +73,8 @@ namespace sound {
 
 		int32_t channels = 0;
 		int32_t sample_rate = 0;
+		int64_t loop_start = 0;
+		int64_t loop_end = 0;
 		int32_t blocks [ 2 ] = { 0, 0 };
 		stock::list < vorbis_book > books;
 		stock::list < vorbis_floor > floors;
@@ -83,7 +86,9 @@ namespace sound {
 
 	bool setup_identity ( const uint8_t* bytes, int64_t size, vorbis_setup& out, stock::text& why );
 
-	bool setup_comments ( const uint8_t* bytes, int64_t size, stock::text& why );
+	bool setup_comments ( const uint8_t* bytes, int64_t size, vorbis_setup& out, stock::text& why );
+
+	bool setup_comment ( const uint8_t* bytes, int32_t size, const char* name, int64_t& out );
 
 	bool setup_read ( const uint8_t* bytes, int64_t size, vorbis_setup& out, stock::text& why );
 
@@ -92,6 +97,10 @@ namespace sound {
 	bool setup_residue ( vorbis_bits& from, const vorbis_setup& setup, vorbis_residue& out, stock::text& why );
 
 	bool setup_mapping ( vorbis_bits& from, const vorbis_setup& setup, vorbis_mapping& out, stock::text& why );
+
+	int32_t setup_channel ( int32_t channels, int32_t index );
+
+	void setup_pairs ( int32_t channels, vorbis_mapping& mapping );
 
 	void setup_floor_order ( vorbis_floor& floor );
 

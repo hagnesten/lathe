@@ -9,7 +9,9 @@ const content::known_setting content::known_settings [ KNOWN_SETTINGS ] = {
 	{ asset_kind::SOUND, "channels", "Channels", "One mixes every channel into one", { "all", "one" } },
 	{ asset_kind::SOUND, "rate", "Highest rate", "Samples a second; a faster sound is resampled to it", { "full", "8000", "11025", "16000", "22050", "32000", "44100" } },
 	{ asset_kind::SOUND, "level", "Raise to full level", "Makes the loudest sample 1 dB below the top", { "no", "yes" } },
-	{ asset_kind::SOUND, "loop", "Loop", "The file's own loop, none, or the whole sound", { "file", "none", "whole" } }
+	{ asset_kind::SOUND, "loop", "Loop", "The file's own loop, none, or the whole sound", { "file", "none", "whole" } },
+	{ asset_kind::SOUND, "keep", "Keep as", "Exact is 16-bit samples; packed is ADPCM, a quarter of them and next to no work to play; Vorbis takes about a tenth", { "exact", "packed", "vorbis" } },
+	{ asset_kind::SOUND, "quality", "Quality", "How close to the original Vorbis stays, and so how much it takes", { "middle", "low", "high", "highest" } }
 
 };
 

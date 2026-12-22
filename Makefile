@@ -662,14 +662,18 @@ SOURCES = \
 	src/sound/formats/mp3/synthesis/synthesis.cpp \
 	src/sound/formats/ogg/ogg.cpp \
 	src/sound/formats/packed/packed.cpp \
+	src/sound/formats/packing/packing.cpp \
 	src/sound/formats/pressed/pressed.cpp \
 	src/sound/formats/reading/reading.cpp \
 	src/sound/formats/vorbis/bits/bits.cpp \
 	src/sound/formats/vorbis/books/books.cpp \
 	src/sound/formats/vorbis/decoding/decoding.cpp \
+	src/sound/formats/vorbis/encoding/encoding.cpp \
 	src/sound/formats/vorbis/floors/floors.cpp \
+	src/sound/formats/vorbis/masking/masking.cpp \
 	src/sound/formats/vorbis/residues/residues.cpp \
 	src/sound/formats/vorbis/setup/setup.cpp \
+	src/sound/formats/vorbis/sink/sink.cpp \
 	src/sound/formats/vorbis/transform/transform.cpp \
 	src/sound/formats/wav/wav.cpp \
 	src/sound/mixing/altering/altering.cpp \
@@ -826,6 +830,7 @@ SOURCES = \
 	src/tests/drop_tests/drop_tests.cpp \
 	src/tests/editing_tests/editing_tests.cpp \
 	src/tests/effects_tests/effects_tests.cpp \
+	src/tests/encoding_tests/encoding_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
 	src/tests/exr_tests/exr_tests.cpp \
 	src/tests/exr_tools/exr_tools.cpp \
@@ -1875,14 +1880,18 @@ HEADERS = \
 	src/sound/formats/mp3/synthesis/synthesis.h \
 	src/sound/formats/ogg/ogg.h \
 	src/sound/formats/packed/packed.h \
+	src/sound/formats/packing/packing.h \
 	src/sound/formats/pressed/pressed.h \
 	src/sound/formats/reading/reading.h \
 	src/sound/formats/vorbis/bits/bits.h \
 	src/sound/formats/vorbis/books/books.h \
 	src/sound/formats/vorbis/decoding/decoding.h \
+	src/sound/formats/vorbis/encoding/encoding.h \
 	src/sound/formats/vorbis/floors/floors.h \
+	src/sound/formats/vorbis/masking/masking.h \
 	src/sound/formats/vorbis/residues/residues.h \
 	src/sound/formats/vorbis/setup/setup.h \
+	src/sound/formats/vorbis/sink/sink.h \
 	src/sound/formats/vorbis/transform/transform.h \
 	src/sound/formats/wav/wav.h \
 	src/sound/mixing/altering/altering.h \
@@ -2051,6 +2060,7 @@ HEADERS = \
 	src/tests/drop_tests/drop_tests.h \
 	src/tests/editing_tests/editing_tests.h \
 	src/tests/effects_tests/effects_tests.h \
+	src/tests/encoding_tests/encoding_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
 	src/tests/exr_tests/exr_tests.h \
 	src/tests/exr_tools/exr_tools.h \

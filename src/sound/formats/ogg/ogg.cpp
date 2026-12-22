@@ -181,3 +181,59 @@ bool sound::ogg_read ( const uint8_t* bytes, int64_t size, ogg_stream& out, stoc
 	return true;
 
 }
+
+void sound::ogg_page ( ogg_writer& pages, bool last, stock::list < uint8_t >& out ) {
+
+	int32_t at = out.count ( );
+	int32_t size = OGG_HEADER + pages.laces.count ( ) + pages.body.count ( );
+	const char* mark = "OggS";
+
+	out.resize ( at + OGG_HEADER );
+
+	uint8_t* head = out.data ( ) + at;
+
+	for ( int32_t i = 0; i < 4; i++ )
+		head [ i ] = static_cast < uint8_t > ( mark [ i ] );
+
+	head [ 5 ] = static_cast < uint8_t > ( ( pages.continued ? OGG_CONTINUED : 0 ) | ( pages.number == 0 ? OGG_FIRST : 0 ) | ( last ? OGG_LAST : 0 ) );
+	stock::write_le64 ( head + 6, static_cast < uint64_t > ( pages.granule ) );
+	stock::write_le32 ( head + 14, pages.serial );
+	stock::write_le32 ( head + 18, static_cast < uint32_t > ( pages.number ) );
+	head [ 26 ] = static_cast < uint8_t > ( pages.laces.count ( ) );
+	out.add ( pages.laces.data ( ), pages.laces.count ( ) );
+	out.add ( pages.body.data ( ), pages.body.count ( ) );
+	stock::write_le32 ( out.data ( ) + at + 22, ogg_page_crc ( out.data ( ) + at, size ) );
+	pages.laces.clear ( );
+	pages.body.clear ( );
+	pages.number++;
+	pages.granule = -1;
+	pages.continued = false;
+
+}
+
+void sound::ogg_put ( ogg_writer& pages, const stock::list < uint8_t >& packet, int64_t granule, bool flush, bool last, stock::list < uint8_t >& out ) {
+
+	int32_t laces = packet.count ( ) / 255 + 1;
+
+	for ( int32_t i = 0; i < laces; i++ ) {
+
+		int32_t lace = i + 1 < laces ? 255 : packet.count ( ) % 255;
+
+		if ( pages.laces.count ( ) == OGG_LACES_MOST ) {
+
+			ogg_page ( pages, false, out );
+			pages.continued = i > 0;
+
+		}
+
+		pages.laces.push ( static_cast < uint8_t > ( lace ) );
+		pages.body.add ( packet.data ( ) + i * 255, lace );
+
+	}
+
+	pages.granule = granule;
+
+	if ( flush || last || pages.body.count ( ) >= OGG_PAGE_FULL )
+		ogg_page ( pages, last, out );
+
+}

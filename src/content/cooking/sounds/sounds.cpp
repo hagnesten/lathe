@@ -1,6 +1,8 @@
 #include "content/cooking/sounds/sounds.h"
+#include "sound/formats/packing/packing.h"
 #include "sound/formats/pressed/pressed.h"
 #include "sound/formats/reading/reading.h"
+#include "sound/formats/vorbis/encoding/encoding.h"
 #include "sound/mixing/levels/levels.h"
 #include "sound/mixing/resampler/resampler.h"
 #include "stock/essentials/basics/basics.h"
@@ -12,6 +14,8 @@ bool content::sounds_cook ( const uint8_t* bytes, int64_t size, const stock::lis
 
 	sound::clip made;
 	stock::text why;
+	stock::text keep ( "exact" );
+	stock::text quality ( "middle" );
 
 	if ( !sound::reading_clip ( bytes, size, made, why ) || made.frames == 0 || static_cast < int64_t > ( made.frames ) * made.channels > SOUNDS_SAMPLES_MOST )
 		return false;
@@ -39,9 +43,28 @@ bool content::sounds_cook ( const uint8_t* bytes, int64_t size, const stock::lis
 		if ( name == "loop" && one.value == "whole" )
 			made.set_loop ( 0, made.frames );
 
+		if ( name == "keep" )
+			keep = one.value;
+
+		if ( name == "quality" )
+			quality = one.value;
+
 	}
 
 	sounds_turn ( made, cut.gain );
+
+	return sounds_keep ( made, keep, quality, out );
+
+}
+
+bool content::sounds_keep ( const sound::clip& made, const stock::text& keep, const stock::text& quality, stock::list < uint8_t >& out ) {
+
+	if ( keep == "vorbis" )
+		return sound::encoding_ogg ( made, quality == "low" ? 2 : quality == "high" ? 7 : quality == "highest" ? 9 : 5, out );
+
+	if ( keep == "packed" )
+		return sound::packing_wav ( made, out );
+
 	sound::pressed_write ( made, out );
 
 	return true;

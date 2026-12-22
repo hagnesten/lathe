@@ -21,6 +21,10 @@ A picture or sound picked in the Content view shows its import settings in the i
 | Sound | `rate` | `full`, `8000` to `48000` | Lowers the sample rate |
 | Sound | `level` | `no`, `yes` | Raises or lowers the sound so its loudest sample is 1 dB below the top |
 | Sound | `loop` | `file`, `none`, `whole` | Keeps the loop the file has, leaves it out, or loops all of it |
+| Sound | `keep` | `exact`, `packed`, `vorbis` | How the sound is kept: every 16-bit sample, ADPCM at 4 bits a sample, or Vorbis |
+| Sound | `quality` | `middle`, `low`, `high`, `highest` | How close to the original Vorbis stays. In stereo, about 160, 100, 200 and 240 kbit a second |
+
+`exact` suits short sounds. `packed` takes a quarter of the space and very little work to play, with a faint hiss that follows loud sounds. `vorbis` is the smallest and suits music and speech. Music streams from the file in all three, and a loop stays on its exact samples. A file with no setting is used as it is, so an Ogg Vorbis, MP3 or FLAC file needs none of this; packing an Ogg Vorbis or MP3 file again loses a little more.
 
 Aseprite, GIF, Photoshop and moving WebP files are used as they are.
 

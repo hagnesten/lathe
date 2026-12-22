@@ -274,8 +274,8 @@ bool sound::wav_write ( const clip& source, wav_kind kind, stock::list < uint8_t
 	int64_t data = block * source.frames;
 	bool extensible = source.channels > 2 || kind == wav_kind::PCM_24;
 	int64_t format_size = extensible ? 40 : 16;
-	int64_t loop_size = source.has_loop ( ) ? 60 : 0;
-	int64_t total = 12 + 8 + format_size + 8 + data + ( data & 1 ) + ( loop_size ? 8 + loop_size : 0 );
+	int64_t loop_size = source.has_loop ( ) ? WAV_LOOP_SIZE : 0;
+	int64_t total = 12 + 8 + format_size + 8 + data + ( data & 1 ) + loop_size;
 
 	if ( total > 0x7FFFFFFFll )
 		return false;
@@ -321,24 +321,24 @@ bool sound::wav_write ( const clip& source, wav_kind kind, stock::list < uint8_t
 		for ( int32_t c = 0; c < source.channels; c++ )
 			wav_put_sample ( body + f * block + c * width, source.plane ( c ) [ f ], kind );
 
-	if ( loop_size ) {
-
-		uint8_t* loop = body + data + ( data & 1 );
-
-		stock::write_le32 ( loop, 0x6C706D73u );
-		stock::write_le32 ( loop + 4, static_cast < uint32_t > ( loop_size ) );
-		stock::write_le32 ( loop + 8 + 8, static_cast < uint32_t > ( 1000000000ll / source.sample_rate ) );
-		stock::write_le32 ( loop + 8 + 12, 60 );
-		stock::write_le32 ( loop + 8 + 28, 1 );
-		stock::write_le32 ( loop + 8 + 36 + 8, static_cast < uint32_t > ( source.loop_start ) );
-		stock::write_le32 ( loop + 8 + 36 + 12, static_cast < uint32_t > ( source.loop_end - 1 ) );
-
-	}
+	if ( loop_size )
+		wav_put_loop ( body + data + ( data & 1 ), source );
 
 	return true;
 
 }
 
+void sound::wav_put_loop ( uint8_t* at, const clip& source ) {
+
+	stock::write_le32 ( at, 0x6C706D73u );
+	stock::write_le32 ( at + 4, WAV_LOOP_SIZE - 8 );
+	stock::write_le32 ( at + 8 + 8, static_cast < uint32_t > ( 1000000000ll / source.sample_rate ) );
+	stock::write_le32 ( at + 8 + 12, 60 );
+	stock::write_le32 ( at + 8 + 28, 1 );
+	stock::write_le32 ( at + 8 + 36 + 8, static_cast < uint32_t > ( source.loop_start ) );
+	stock::write_le32 ( at + 8 + 36 + 12, static_cast < uint32_t > ( source.loop_end - 1 ) );
+
+}
 void sound::wav_put_sample ( uint8_t* at, float value, wav_kind kind ) {
 
 	if ( kind == wav_kind::FLOAT_32 ) {

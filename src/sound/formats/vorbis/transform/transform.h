@@ -23,7 +23,7 @@ namespace sound {
 
 	void transform_fft ( const vorbis_transform& plan, float* real, float* imaginary );
 
-	void transform_turn ( vorbis_transform& plan, const float* spectrum );
+	void transform_core ( vorbis_transform& plan, const float* in, float* out );
 
 	void transform_forward ( vorbis_transform& plan, const float* block, float* spectrum );
 

@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "content/kinds/kinds.h"
 
-#define KNOWN_SETTINGS 7
+#define KNOWN_SETTINGS 9
 #define KNOWN_OPTIONS_MOST 10
 
 namespace content {

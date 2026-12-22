@@ -104,18 +104,17 @@ void sound::transform_fft ( const vorbis_transform& plan, float* real, float* im
 
 }
 
-void sound::transform_turn ( vorbis_transform& plan, const float* spectrum ) {
+void sound::transform_core ( vorbis_transform& plan, const float* in, float* out ) {
 
 	int32_t half = plan.size / 2;
 	int32_t quarter = plan.size / 4;
 	float* real = plan.real.data ( );
 	float* imaginary = plan.imaginary.data ( );
-	float* folded = plan.folded.data ( );
 
 	for ( int32_t m = 0; m < quarter; m++ ) {
 
-		float a = spectrum [ 2 * m ];
-		float b = -spectrum [ half - 1 - 2 * m ];
+		float a = in [ 2 * m ];
+		float b = -in [ half - 1 - 2 * m ];
 		float c = plan.shift_cos [ m ];
 		float s = plan.shift_sin [ m ];
 
@@ -131,8 +130,8 @@ void sound::transform_turn ( vorbis_transform& plan, const float* spectrum ) {
 		float c = plan.shift_cos [ p ];
 		float s = plan.shift_sin [ p ];
 
-		folded [ 2 * p ] = real [ p ] * c - imaginary [ p ] * s;
-		folded [ half - 1 - 2 * p ] = real [ p ] * s + imaginary [ p ] * c;
+		out [ 2 * p ] = real [ p ] * c - imaginary [ p ] * s;
+		out [ half - 1 - 2 * p ] = real [ p ] * s + imaginary [ p ] * c;
 
 	}
 
@@ -142,18 +141,13 @@ void sound::transform_forward ( vorbis_transform& plan, const float* block, floa
 
 	int32_t half = plan.size / 2;
 	int32_t quarter = plan.size / 4;
+	float scale = 2.0f / static_cast < float > ( half );
+	float* folded = plan.folded.data ( );
 
-	for ( int32_t k = 0; k < quarter; k++ ) {
+	for ( int32_t t = 0; t < half; t++ )
+		folded [ t ] = scale * ( ( t < quarter ? -block [ t + 3 * quarter ] : block [ t - quarter ] ) - block [ 3 * quarter - 1 - t ] );
 
-		spectrum [ k ] = -block [ half + quarter - 1 - k ] - block [ half + quarter + k ];
-		spectrum [ quarter + k ] = block [ k ] - block [ half - 1 - k ];
-
-	}
-
-	transform_turn ( plan, spectrum );
-
-	for ( int32_t k = 0; k < half; k++ )
-		spectrum [ k ] = plan.folded [ k ] / static_cast < float > ( quarter );
+	transform_core ( plan, folded, spectrum );
 
 }
 
@@ -163,7 +157,7 @@ void sound::transform_inverse ( vorbis_transform& plan, const float* spectrum, f
 	int32_t half = size / 2;
 	const float* folded = plan.folded.data ( );
 
-	transform_turn ( plan, spectrum );
+	transform_core ( plan, spectrum, plan.folded.data ( ) );
 
 	for ( int32_t n = 0; n < size; n++ ) {
 

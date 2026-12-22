@@ -53,6 +53,13 @@ bool sound::stream_begin ( stream_source& source, bool looping, int64_t start, s
 		source.sample_rate = source.ogg.decoder.setup.sample_rate;
 		source.frames = source.ogg.total;
 
+		if ( source.ogg.decoder.setup.loop_end <= source.frames ) {
+
+			source.loop_start = source.ogg.decoder.setup.loop_start;
+			source.loop_end = source.ogg.decoder.setup.loop_end;
+
+		}
+
 	} else if ( !stream_open_held ( source, why ) ) {
 
 		stream_close ( source );

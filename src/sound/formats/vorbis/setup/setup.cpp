@@ -1,4 +1,7 @@
 #include "sound/formats/vorbis/setup/setup.h"
+#include "stock/essentials/basics/basics.h"
+#include "stock/essentials/endian/endian.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 
 bool sound::setup_identity ( const uint8_t* bytes, int64_t size, vorbis_setup& out, stock::text& why ) {
@@ -37,7 +40,16 @@ bool sound::setup_identity ( const uint8_t* bytes, int64_t size, vorbis_setup& o
 
 }
 
-bool sound::setup_comments ( const uint8_t* bytes, int64_t size, stock::text& why ) {
+bool sound::setup_comment ( const uint8_t* bytes, int32_t size, const char* name, int64_t& out ) {
+
+	stock::text words ( reinterpret_cast < const char* > ( bytes ), size );
+	int32_t named = words.find ( "=" );
+
+	return named > 0 && stock::equal_folded ( stock::text ( words.get ( ), named ).get ( ), name ) && stock::scan_number ( words.get ( ) + named + 1, size - named - 1, out ).fine && out >= 0;
+
+}
+
+bool sound::setup_comments ( const uint8_t* bytes, int64_t size, vorbis_setup& out, stock::text& why ) {
 
 	vorbis_bits from = vorbis_bits_over ( bytes, size );
 
@@ -48,6 +60,31 @@ bool sound::setup_comments ( const uint8_t* bytes, int64_t size, stock::text& wh
 		return false;
 
 	}
+
+	int64_t at = 7;
+	int64_t length = 0;
+
+	if ( at + 4 > size )
+		return true;
+
+	at += 4 + static_cast < int64_t > ( stock::read_le32 ( bytes + at ) ) + 4;
+
+	for ( ; at + 4 <= size; at += stock::read_le32 ( bytes + at ) + 4ll ) {
+
+		int64_t room = size - at - 4;
+		int32_t held = static_cast < int32_t > ( stock::min < int64_t > ( stock::read_le32 ( bytes + at ), SETUP_COMMENT_MOST ) );
+
+		if ( held > room || held == SETUP_COMMENT_MOST )
+			continue;
+
+		setup_comment ( bytes + at + 4, held, "LOOPSTART", out.loop_start );
+		setup_comment ( bytes + at + 4, held, "LOOPEND", out.loop_end );
+		setup_comment ( bytes + at + 4, held, "LOOPLENGTH", length );
+
+	}
+
+	if ( length > 0 )
+		out.loop_end = out.loop_start + length;
 
 	return true;
 
@@ -536,5 +573,32 @@ bool sound::setup_read ( const uint8_t* bytes, int64_t size, vorbis_setup& out, 
 	}
 
 	return true;
+
+}
+
+int32_t sound::setup_channel ( int32_t channels, int32_t index ) {
+
+	const int8_t orders [ 9 ] [ 8 ] = { { }, { 0 }, { 0, 1 }, { 0, 2, 1 }, { 0, 1, 2, 3 }, { 0, 2, 1, 3, 4 }, { 0, 2, 1, 4, 5, 3 }, { 0, 2, 1, 5, 6, 4, 3 }, { 0, 2, 1, 6, 7, 4, 5, 3 } };
+
+	return channels > 8 ? index : orders [ channels ] [ index ];
+
+}
+
+void sound::setup_pairs ( int32_t channels, vorbis_mapping& mapping ) {
+
+	int32_t sides = channels == 2 || channels == 4 ? 0 : 1;
+
+	if ( channels < 2 || channels > 8 )
+		return;
+
+	mapping.magnitudes.push ( 0 );
+	mapping.angles.push ( 1 + sides );
+
+	for ( int32_t c = 2 + sides; c + 1 < channels; c += 2 ) {
+
+		mapping.magnitudes.push ( c );
+		mapping.angles.push ( c + 1 );
+
+	}
 
 }

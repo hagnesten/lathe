@@ -2185,6 +2185,9 @@
     <Filter Include="src\sound\formats\packed">
       <UniqueIdentifier>{1C07F363-373D-00AA-4EF0-83448B351C6E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\formats\packing">
+      <UniqueIdentifier>{5F85D263-23C0-3765-E540-E6D8B5783348}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\formats\pressed">
       <UniqueIdentifier>{5D86E273-6A86-AC3F-5684-F02599636B07}</UniqueIdentifier>
     </Filter>
@@ -2203,14 +2206,23 @@
     <Filter Include="src\sound\formats\vorbis\decoding">
       <UniqueIdentifier>{B4BF9381-DDF4-F2C3-05D7-3069ADA5D23C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\formats\vorbis\encoding">
+      <UniqueIdentifier>{15BE5FA2-87F2-37AC-8CCC-7A687EBC7A6E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\formats\vorbis\floors">
       <UniqueIdentifier>{FC64A810-B2E2-8462-A12A-98C6ADD8A05B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\vorbis\masking">
+      <UniqueIdentifier>{C1EE9364-B56F-933A-D632-736F94855645}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\vorbis\residues">
       <UniqueIdentifier>{3E2F7CEE-7846-CE98-0E73-1CDCE9AC4362}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\vorbis\setup">
       <UniqueIdentifier>{297E5553-370D-EBA1-2AC0-380AD8F5BA1B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\vorbis\sink">
+      <UniqueIdentifier>{1C82105A-EDD3-5776-A5B2-E0C314721E85}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\formats\vorbis\transform">
       <UniqueIdentifier>{01E10D4B-75BE-1864-BC15-5CF74D5FB67A}</UniqueIdentifier>
@@ -2775,6 +2787,9 @@
     </Filter>
     <Filter Include="src\tests\effects_tests">
       <UniqueIdentifier>{87483493-216A-A265-1514-DACD2634918D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\encoding_tests">
+      <UniqueIdentifier>{979812E3-D306-ACF7-0B7F-BA79F47CCA5C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\evdev_tests">
       <UniqueIdentifier>{27BF3E7D-10EA-BB68-3FB1-C1EB2D2C6A0F}</UniqueIdentifier>
@@ -5865,6 +5880,9 @@
     <ClCompile Include="src\sound\formats\packed\packed.cpp">
       <Filter>src\sound\formats\packed</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\formats\packing\packing.cpp">
+      <Filter>src\sound\formats\packing</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\formats\pressed\pressed.cpp">
       <Filter>src\sound\formats\pressed</Filter>
     </ClCompile>
@@ -5880,14 +5898,23 @@
     <ClCompile Include="src\sound\formats\vorbis\decoding\decoding.cpp">
       <Filter>src\sound\formats\vorbis\decoding</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\formats\vorbis\encoding\encoding.cpp">
+      <Filter>src\sound\formats\vorbis\encoding</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\floors\floors.cpp">
       <Filter>src\sound\formats\vorbis\floors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\vorbis\masking\masking.cpp">
+      <Filter>src\sound\formats\vorbis\masking</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\residues\residues.cpp">
       <Filter>src\sound\formats\vorbis\residues</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\setup\setup.cpp">
       <Filter>src\sound\formats\vorbis\setup</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\vorbis\sink\sink.cpp">
+      <Filter>src\sound\formats\vorbis\sink</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\formats\vorbis\transform\transform.cpp">
       <Filter>src\sound\formats\vorbis\transform</Filter>
@@ -6356,6 +6383,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\effects_tests\effects_tests.cpp">
       <Filter>src\tests\effects_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\encoding_tests\encoding_tests.cpp">
+      <Filter>src\tests\encoding_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp">
       <Filter>src\tests\evdev_tests</Filter>
@@ -9458,6 +9488,9 @@
     <ClInclude Include="src\sound\formats\packed\packed.h">
       <Filter>src\sound\formats\packed</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\formats\packing\packing.h">
+      <Filter>src\sound\formats\packing</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\formats\pressed\pressed.h">
       <Filter>src\sound\formats\pressed</Filter>
     </ClInclude>
@@ -9473,14 +9506,23 @@
     <ClInclude Include="src\sound\formats\vorbis\decoding\decoding.h">
       <Filter>src\sound\formats\vorbis\decoding</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\formats\vorbis\encoding\encoding.h">
+      <Filter>src\sound\formats\vorbis\encoding</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\formats\vorbis\floors\floors.h">
       <Filter>src\sound\formats\vorbis\floors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\vorbis\masking\masking.h">
+      <Filter>src\sound\formats\vorbis\masking</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\formats\vorbis\residues\residues.h">
       <Filter>src\sound\formats\vorbis\residues</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\formats\vorbis\setup\setup.h">
       <Filter>src\sound\formats\vorbis\setup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\vorbis\sink\sink.h">
+      <Filter>src\sound\formats\vorbis\sink</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\formats\vorbis\transform\transform.h">
       <Filter>src\sound\formats\vorbis\transform</Filter>
@@ -9985,6 +10027,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\effects_tests\effects_tests.h">
       <Filter>src\tests\effects_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\encoding_tests\encoding_tests.h">
+      <Filter>src\tests\encoding_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h">
       <Filter>src\tests\evdev_tests</Filter>

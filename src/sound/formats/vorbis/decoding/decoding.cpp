@@ -6,7 +6,7 @@ bool sound::decoding_start ( vorbis_decoder& decoder, const uint8_t* identity, i
 
 	decoder = vorbis_decoder ( );
 
-	if ( !setup_identity ( identity, identity_size, decoder.setup, why ) || !setup_comments ( comments, comments_size, why ) || !setup_read ( setup, setup_size, decoder.setup, why ) )
+	if ( !setup_identity ( identity, identity_size, decoder.setup, why ) || !setup_comments ( comments, comments_size, decoder.setup, why ) || !setup_read ( setup, setup_size, decoder.setup, why ) )
 		return false;
 
 	int32_t channels = decoder.setup.channels;
@@ -295,13 +295,16 @@ bool sound::decoding_ogg ( const uint8_t* bytes, int64_t size, clip& out, stock:
 
 	for ( int32_t c = 0; c < decoder.setup.channels; c++ ) {
 
-		float* plane = out.plane ( c );
+		float* plane = out.plane ( setup_channel ( decoder.setup.channels, c ) );
 		const stock::list < float >& from = decoder.planes [ c ];
 
 		for ( int64_t i = 0; i < frames; i++ )
 			plane [ i ] = i < from.count ( ) ? from [ static_cast < int32_t > ( i ) ] : 0.0f;
 
 	}
+
+	if ( decoder.setup.loop_end > decoder.setup.loop_start && decoder.setup.loop_end <= frames )
+		out.set_loop ( static_cast < int32_t > ( decoder.setup.loop_start ), static_cast < int32_t > ( decoder.setup.loop_end ) );
 
 	return true;
 
