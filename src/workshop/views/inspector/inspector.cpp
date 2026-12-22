@@ -154,7 +154,7 @@ void workshop::views_inspector ( shell& made ) {
 			animation::fields_list ( in.types, record.name.get ( ), numbers );
 
 		if ( !numbers.empty ( ) && shell_icon_tool ( made, going ? "Stop recording" : "Record into a clip", "play_take", gui::glyph::RECORD, going ? gui::tone::ACCENT : gui::tone::NONE ) )
-			pending = stock::text ( stock::writer ( ).add ( "play_take id=@" ).natural ( made.selected ).add ( " fields=" ).add ( record.name ).get ( ) );
+			pending = action_line ( "play_take" ).entity ( "id", made.selected ).text ( "fields", record.name ).take ( );
 
 		bool on_taking = !numbers.empty ( ) && ui.nodes [ taking ].hovered;
 		int32_t pin = ui.nodes.count ( );
@@ -484,7 +484,7 @@ void workshop::views_inspector_key_tool ( shell& made, const char* field, bool k
 	int32_t place = made.ui.nodes.count ( );
 
 	if ( shell_icon_tool ( made, keyed ? "Key again" : "Key", "animation_key", gui::glyph::RECORD, keyed ? gui::tone::ACCENT : gui::tone::TEXT_DIM ) )
-		pending = stock::writer ( ).add ( "animation_key id=@" ).natural ( made.selected ).add ( " channels=" ).add ( actions_quoted ( stock::text ( field ) ) ).take ( );
+		pending = action_line ( "animation_key" ).entity ( "id", made.selected ).text ( "channels", field ).take ( );
 
 	made.ui.nodes [ place ].want_width = SHELL_TOOL_SIDE;
 	made.ui.nodes [ place ].want_height = made.look.control_height;
