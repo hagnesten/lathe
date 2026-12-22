@@ -1318,6 +1318,29 @@ void game::shots_hit ( lathe::events < shot_landed > shots, lathe::emit < lathe:
 }
 ```
 
+### Fitting a ragdoll
+
+![A character's ragdoll over it in the scene view: the left upper arm is picked and shows its two ends, its radius and the cone its joint allows, and the Animation view lists the parts beside the values of the picked one](../media/ragdoll-fit.png)
+
+**Ragdoll** in the Animation view shows the parts of the selected character's ragdoll file, and the scene view draws each part's capsule over the character. A character without a file has **Create ragdoll** there. The scene view also draws the capsules of any selected character with a `ragdoll_3d` while the view shows something else.
+
+- Pick a part in the list or by clicking it in the scene view. It is drawn in orange, and what its joint allows in blue: a cone around the part for a ball joint, an arc from the lower to the upper angle for a hinge.
+- Drag the squares at the two ends of the picked capsule to move them, and the one at its side to change its radius. The drawing follows, and letting go is one step to undo.
+- The fields beside the list hold the same values and the mass, in kilograms, the kind of joint and its limits, in degrees. A ball joint has one limit, how far it swings; a hinge has an axis and two angles.
+- **Fit to skin** sizes the picked capsule to the skin its joint moves and keeps its mass and joint. **Remove part** takes it out, and the parts that hung from it hang from the next one above. **Add a part for** gives another joint one.
+- **Frame** in the scene view turns about the picked part.
+- While **Both sides** is on, each of these changes the part on the other side of the body as well, mirrored across the middle of the model as its [body](#bodies-and-borrowed-clips) pairs the joints.
+
+The `mass` in the file is the sum of its parts' masses after every change. The limits are measured from the pose the model rests in.
+
+| Action | What it does |
+| --- | --- |
+| `ragdoll_part_set id=@N joint= a= b= radius= mass= kind= swing= axis= lower= upper= mirror=` | Changes one part; what is left out is kept. `a`, `b` and `axis` are three numbers in the joint's space, angles are in degrees |
+| `ragdoll_part_add id=@N joint= mirror=` | Gives a joint a part fitted to its skin |
+| `ragdoll_part_remove id=@N joint= mirror=` | Takes a part out; one stays |
+| `ragdoll_fit id=@N joint= mirror=` | Fits one part, or all of them without `joint`, to the skin |
+| `ragdoll_read id=@N` | Gives the file's path, the mass and every part with the part it hangs from, as JSON |
+| `ragdoll_edit shown= id=@N joint=` | Shows the ragdoll in the Animation view, or its keys again with `shown=false`, and picks a joint's part |
 ## Poses on every machine
 
 A pose never depends on the poses before it. A tick first moves an animator's state on: the times, the states, the fades. Then it works the pose out from that state, the machine's parameters, where the character stands and the scene around it, in the same bits on every system. So a server sends the state and no bones, and every machine that has the state has the pose, with its layers, spreads, reaching hands and planted feet:

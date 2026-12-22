@@ -671,6 +671,7 @@
     <ClCompile Include="src\play\control\control.cpp" />
     <ClCompile Include="src\play\crossing\crossing.cpp" />
     <ClCompile Include="src\play\delays\delays.cpp" />
+    <ClCompile Include="src\play\doll_lines\doll_lines.cpp" />
     <ClCompile Include="src\play\drape_looks\drape_looks.cpp" />
     <ClCompile Include="src\play\draping\draping.cpp" />
     <ClCompile Include="src\play\drawing\drawing.cpp" />
@@ -1023,6 +1024,7 @@
     <ClCompile Include="src\tests\depth_tests\depth_tests.cpp" />
     <ClCompile Include="src\tests\desk_tests\desk_tests.cpp" />
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp" />
+    <ClCompile Include="src\tests\dolls_tests\dolls_tests.cpp" />
     <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp" />
     <ClCompile Include="src\tests\draping_tests\draping_tests.cpp" />
     <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp" />
@@ -1384,6 +1386,7 @@
     <ClCompile Include="src\workshop\cutting\cutting.cpp" />
     <ClCompile Include="src\workshop\display\display.cpp" />
     <ClCompile Include="src\workshop\docking\docking.cpp" />
+    <ClCompile Include="src\workshop\dolls\dolls.cpp" />
     <ClCompile Include="src\workshop\driving\driving.cpp" />
     <ClCompile Include="src\workshop\early\early.cpp" />
     <ClCompile Include="src\workshop\echoing\echoing.cpp" />
@@ -1490,6 +1493,7 @@
     <ClCompile Include="src\workshop\views\cues\cues.cpp" />
     <ClCompile Include="src\workshop\views\curve\curve.cpp" />
     <ClCompile Include="src\workshop\views\curving\curving.cpp" />
+    <ClCompile Include="src\workshop\views\doll\doll.cpp" />
     <ClCompile Include="src\workshop\views\driving\driving.cpp" />
     <ClCompile Include="src\workshop\views\errors\errors.cpp" />
     <ClCompile Include="src\workshop\views\events\events.cpp" />
@@ -2253,6 +2257,7 @@
     <ClInclude Include="src\play\control\control.h" />
     <ClInclude Include="src\play\crossing\crossing.h" />
     <ClInclude Include="src\play\delays\delays.h" />
+    <ClInclude Include="src\play\doll_lines\doll_lines.h" />
     <ClInclude Include="src\play\drape_looks\drape_looks.h" />
     <ClInclude Include="src\play\draping\draping.h" />
     <ClInclude Include="src\play\drawing\drawing.h" />
@@ -2620,6 +2625,7 @@
     <ClInclude Include="src\tests\depth_tests\depth_tests.h" />
     <ClInclude Include="src\tests\desk_tests\desk_tests.h" />
     <ClInclude Include="src\tests\docking_tests\docking_tests.h" />
+    <ClInclude Include="src\tests\dolls_tests\dolls_tests.h" />
     <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h" />
     <ClInclude Include="src\tests\draping_tests\draping_tests.h" />
     <ClInclude Include="src\tests\drawing_tests\drawing_tests.h" />
@@ -2983,6 +2989,7 @@
     <ClInclude Include="src\workshop\cutting\cutting.h" />
     <ClInclude Include="src\workshop\display\display.h" />
     <ClInclude Include="src\workshop\docking\docking.h" />
+    <ClInclude Include="src\workshop\dolls\dolls.h" />
     <ClInclude Include="src\workshop\driving\driving.h" />
     <ClInclude Include="src\workshop\early\early.h" />
     <ClInclude Include="src\workshop\echoing\echoing.h" />
@@ -3090,6 +3097,7 @@
     <ClInclude Include="src\workshop\views\cues\cues.h" />
     <ClInclude Include="src\workshop\views\curve\curve.h" />
     <ClInclude Include="src\workshop\views\curving\curving.h" />
+    <ClInclude Include="src\workshop\views\doll\doll.h" />
     <ClInclude Include="src\workshop\views\driving\driving.h" />
     <ClInclude Include="src\workshop\views\errors\errors.h" />
     <ClInclude Include="src\workshop\views\events\events.h" />

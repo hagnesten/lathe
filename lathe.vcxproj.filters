@@ -2302,6 +2302,9 @@
     <Filter Include="src\play\delays">
       <UniqueIdentifier>{841A0994-3D63-5B3E-FDC4-E1E05A7CBE93}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\doll_lines">
+      <UniqueIdentifier>{7FC16B4E-F467-324B-7178-B2B360B25171}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\drape_looks">
       <UniqueIdentifier>{38B56826-7C6C-99D6-8F7A-BF2A46454565}</UniqueIdentifier>
     </Filter>
@@ -3517,6 +3520,9 @@
     <Filter Include="src\tests\docking_tests">
       <UniqueIdentifier>{B0EE31AE-9F1E-6A56-1148-655E8FF488AC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\dolls_tests">
+      <UniqueIdentifier>{8850230B-7779-C5A2-D4CA-9648443CDFEE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\dopesheet_tests">
       <UniqueIdentifier>{3330465B-7EED-F767-8B3E-F69CFF6AF6F1}</UniqueIdentifier>
     </Filter>
@@ -4621,6 +4627,9 @@
     <Filter Include="src\workshop\docking">
       <UniqueIdentifier>{1E2E8DB1-B670-10A6-AB59-E4323F767C0F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\dolls">
+      <UniqueIdentifier>{21728E47-3465-2EBA-CE93-504D550C6077}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\driving">
       <UniqueIdentifier>{C76BB225-1455-DB11-66E4-25AE4B7DCA37}</UniqueIdentifier>
     </Filter>
@@ -4947,6 +4956,9 @@
     </Filter>
     <Filter Include="src\workshop\views\curving">
       <UniqueIdentifier>{F8CDFCB8-C672-97F4-AFCA-5DECEDA3260A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\doll">
+      <UniqueIdentifier>{ABD80CF8-873F-1DC3-C339-FF76618D4769}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\driving">
       <UniqueIdentifier>{CFA050F6-4D45-6B36-817D-4AE8C5ACF63A}</UniqueIdentifier>
@@ -7200,6 +7212,9 @@
     <ClCompile Include="src\play\delays\delays.cpp">
       <Filter>src\play\delays</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\doll_lines\doll_lines.cpp">
+      <Filter>src\play\doll_lines</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\drape_looks\drape_looks.cpp">
       <Filter>src\play\drape_looks</Filter>
     </ClCompile>
@@ -8255,6 +8270,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp">
       <Filter>src\tests\docking_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\dolls_tests\dolls_tests.cpp">
+      <Filter>src\tests\dolls_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp">
       <Filter>src\tests\dopesheet_tests</Filter>
@@ -9339,6 +9357,9 @@
     <ClCompile Include="src\workshop\docking\docking.cpp">
       <Filter>src\workshop\docking</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\dolls\dolls.cpp">
+      <Filter>src\workshop\dolls</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\driving\driving.cpp">
       <Filter>src\workshop\driving</Filter>
     </ClCompile>
@@ -9656,6 +9677,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\curving\curving.cpp">
       <Filter>src\workshop\views\curving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\doll\doll.cpp">
+      <Filter>src\workshop\views\doll</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\driving\driving.cpp">
       <Filter>src\workshop\views\driving</Filter>
@@ -11942,6 +11966,9 @@
     <ClInclude Include="src\play\delays\delays.h">
       <Filter>src\play\delays</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\doll_lines\doll_lines.h">
+      <Filter>src\play\doll_lines</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\drape_looks\drape_looks.h">
       <Filter>src\play\drape_looks</Filter>
     </ClInclude>
@@ -13043,6 +13070,9 @@
     <ClInclude Include="src\tests\docking_tests\docking_tests.h">
       <Filter>src\tests\docking_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\dolls_tests\dolls_tests.h">
+      <Filter>src\tests\dolls_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h">
       <Filter>src\tests\dopesheet_tests</Filter>
     </ClInclude>
@@ -14132,6 +14162,9 @@
     <ClInclude Include="src\workshop\docking\docking.h">
       <Filter>src\workshop\docking</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\dolls\dolls.h">
+      <Filter>src\workshop\dolls</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\driving\driving.h">
       <Filter>src\workshop\driving</Filter>
     </ClInclude>
@@ -14452,6 +14485,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\curving\curving.h">
       <Filter>src\workshop\views\curving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\doll\doll.h">
+      <Filter>src\workshop\views\doll</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\driving\driving.h">
       <Filter>src\workshop\views\driving</Filter>

@@ -359,7 +359,7 @@ bool workshop::faces_show ( action_context& at, const action_values& given, acti
 	at.animation->face = face_sheet ( );
 	at.animation->face.path = stock::text ( given.get ( "path" ) );
 	at.animation->fit = stock::text ( );
-	at.animation->figure_body = true;
+	at.animation->page = figure_page::BODY;
 
 	if ( at.layout )
 		dock_show ( *at.layout, static_cast < int32_t > ( dock_view::ANIMATION ) );

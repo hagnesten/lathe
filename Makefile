@@ -703,6 +703,7 @@ SOURCES = \
 	src/play/control/control.cpp \
 	src/play/crossing/crossing.cpp \
 	src/play/delays/delays.cpp \
+	src/play/doll_lines/doll_lines.cpp \
 	src/play/drape_looks/drape_looks.cpp \
 	src/play/draping/draping.cpp \
 	src/play/drawing/drawing.cpp \
@@ -1055,6 +1056,7 @@ SOURCES = \
 	src/tests/depth_tests/depth_tests.cpp \
 	src/tests/desk_tests/desk_tests.cpp \
 	src/tests/docking_tests/docking_tests.cpp \
+	src/tests/dolls_tests/dolls_tests.cpp \
 	src/tests/dopesheet_tests/dopesheet_tests.cpp \
 	src/tests/draping_tests/draping_tests.cpp \
 	src/tests/drawing_tests/drawing_tests.cpp \
@@ -1416,6 +1418,7 @@ SOURCES = \
 	src/workshop/cutting/cutting.cpp \
 	src/workshop/display/display.cpp \
 	src/workshop/docking/docking.cpp \
+	src/workshop/dolls/dolls.cpp \
 	src/workshop/driving/driving.cpp \
 	src/workshop/early/early.cpp \
 	src/workshop/echoing/echoing.cpp \
@@ -1522,6 +1525,7 @@ SOURCES = \
 	src/workshop/views/cues/cues.cpp \
 	src/workshop/views/curve/curve.cpp \
 	src/workshop/views/curving/curving.cpp \
+	src/workshop/views/doll/doll.cpp \
 	src/workshop/views/driving/driving.cpp \
 	src/workshop/views/errors/errors.cpp \
 	src/workshop/views/events/events.cpp \
@@ -2298,6 +2302,7 @@ HEADERS = \
 	src/play/control/control.h \
 	src/play/crossing/crossing.h \
 	src/play/delays/delays.h \
+	src/play/doll_lines/doll_lines.h \
 	src/play/drape_looks/drape_looks.h \
 	src/play/draping/draping.h \
 	src/play/drawing/drawing.h \
@@ -2665,6 +2670,7 @@ HEADERS = \
 	src/tests/depth_tests/depth_tests.h \
 	src/tests/desk_tests/desk_tests.h \
 	src/tests/docking_tests/docking_tests.h \
+	src/tests/dolls_tests/dolls_tests.h \
 	src/tests/dopesheet_tests/dopesheet_tests.h \
 	src/tests/draping_tests/draping_tests.h \
 	src/tests/drawing_tests/drawing_tests.h \
@@ -3028,6 +3034,7 @@ HEADERS = \
 	src/workshop/cutting/cutting.h \
 	src/workshop/display/display.h \
 	src/workshop/docking/docking.h \
+	src/workshop/dolls/dolls.h \
 	src/workshop/driving/driving.h \
 	src/workshop/early/early.h \
 	src/workshop/echoing/echoing.h \
@@ -3135,6 +3142,7 @@ HEADERS = \
 	src/workshop/views/cues/cues.h \
 	src/workshop/views/curve/curve.h \
 	src/workshop/views/curving/curving.h \
+	src/workshop/views/doll/doll.h \
 	src/workshop/views/driving/driving.h \
 	src/workshop/views/errors/errors.h \
 	src/workshop/views/events/events.h \

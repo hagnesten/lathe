@@ -98,7 +98,7 @@ bool workshop::words_op_fine ( const journal_op& given ) {
 
 bool workshop::words_path_fine ( const stock::text& path ) {
 
-	return ( path.ends ( ".body" ) || path.ends ( ".machine" ) ) && words_file_fine ( path );
+	return ( path.ends ( ".body" ) || path.ends ( ".machine" ) || path.ends ( ".ragdoll" ) ) && words_file_fine ( path );
 
 }
 

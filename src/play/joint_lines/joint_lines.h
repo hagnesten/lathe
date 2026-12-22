@@ -17,6 +17,7 @@ namespace play {
 		physics::pose first;
 		physics::pose second;
 		stock::vector3d origin;
+		float size = JOINT_LINES_SIZE;
 
 	};
 

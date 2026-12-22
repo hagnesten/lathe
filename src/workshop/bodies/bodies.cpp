@@ -296,7 +296,7 @@ bool workshop::bodies_show ( action_context& at, const action_values& given, act
 
 	}
 
-	at.animation->figure_body = stock::equal ( given.get ( "shown" ), "true" );
+	at.animation->page = stock::equal ( given.get ( "shown" ), "true" ) ? figure_page::BODY : figure_page::KEYS;
 
 	if ( at.layout )
 		dock_show ( *at.layout, static_cast < int32_t > ( dock_view::ANIMATION ) );

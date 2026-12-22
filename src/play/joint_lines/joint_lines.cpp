@@ -160,7 +160,7 @@ bool play::joint_lines_place ( const world::world& in, const shared_joint& of, b
 void play::joint_lines_range ( const physics::joint_traits& of, const joint_sketch& at, stock::list < stock::vector3d >& out ) {
 
 	bool wheel = of.kind == physics::joint_kind::WHEEL;
-	float ends [ 2 ] = { of.limit ? of.lower : -JOINT_LINES_SIZE, of.limit ? of.upper : JOINT_LINES_SIZE };
+	float ends [ 2 ] = { of.limit ? of.lower : -at.size, of.limit ? of.upper : at.size };
 
 	auto along = [ & ] ( float far, float across ) {
 
@@ -172,18 +172,18 @@ void play::joint_lines_range ( const physics::joint_traits& of, const joint_sket
 
 	if ( of.limit )
 		for ( float end : ends )
-			bodies_segment ( at.first, along ( end, -JOINT_LINES_SIZE * 0.25f ), along ( end, JOINT_LINES_SIZE * 0.25f ), at.origin, out );
+			bodies_segment ( at.first, along ( end, -at.size * 0.25f ), along ( end, at.size * 0.25f ), at.origin, out );
 
 }
 
 void play::joint_lines_turn ( const physics::joint_traits& of, const joint_sketch& at, stock::list < stock::vector3d >& out ) {
 
-	bodies_segment ( at.first, { 0.0f, 0.0f, -JOINT_LINES_SIZE }, { 0.0f, 0.0f, JOINT_LINES_SIZE }, at.origin, out );
-	bodies_segment ( at.second, { }, { JOINT_LINES_SIZE, 0.0f, 0.0f }, at.origin, out );
+	bodies_segment ( at.first, { 0.0f, 0.0f, -at.size }, { 0.0f, 0.0f, at.size }, at.origin, out );
+	bodies_segment ( at.second, { }, { at.size, 0.0f, 0.0f }, at.origin, out );
 
 	if ( !of.limit ) {
 
-		bodies_ring ( at.first, { }, JOINT_LINES_SIZE, 2, at.origin, out );
+		bodies_ring ( at.first, { }, at.size, 2, at.origin, out );
 
 		return;
 
@@ -193,7 +193,7 @@ void play::joint_lines_turn ( const physics::joint_traits& of, const joint_sketc
 
 		float angle = of.lower + ( of.upper - of.lower ) * static_cast < float > ( step ) / static_cast < float > ( JOINT_LINES_STEPS );
 
-		return stock::vector3 { stock::cos ( angle ) * JOINT_LINES_SIZE, stock::sin ( angle ) * JOINT_LINES_SIZE, 0.0f };
+		return stock::vector3 { stock::cos ( angle ) * at.size, stock::sin ( angle ) * at.size, 0.0f };
 
 	};
 
@@ -220,10 +220,10 @@ void play::joint_lines_servo ( const world::world& in, world::entity one, physic
 		float angle = stock::radians ( what.target );
 		stock::vector3 toward = { stock::cos ( angle ), stock::sin ( angle ), 0.0f };
 
-		bodies_segment ( at.first, toward * JOINT_LINES_SIZE, toward * ( JOINT_LINES_SIZE * 1.5f ), at.origin, out );
+		bodies_segment ( at.first, toward * at.size, toward * ( at.size * 1.5f ), at.origin, out );
 
 	} else if ( kind == physics::joint_kind::SLIDER )
-		bodies_segment ( at.first, { -JOINT_LINES_SIZE * 0.5f, 0.0f, what.target }, { JOINT_LINES_SIZE * 0.5f, 0.0f, what.target }, at.origin, out );
+		bodies_segment ( at.first, { -at.size * 0.5f, 0.0f, what.target }, { at.size * 0.5f, 0.0f, what.target }, at.origin, out );
 
 }
 
@@ -256,7 +256,7 @@ void play::joint_lines_reach ( const world::world& in, world::entity one, bool f
 
 void play::joint_lines_cone ( const physics::joint_traits& of, const joint_sketch& at, stock::list < stock::vector3d >& out ) {
 
-	const stock::vector3 tip = { 0.0f, 0.0f, JOINT_LINES_SIZE * 2.0f };
+	const stock::vector3 tip = { 0.0f, 0.0f, at.size * 2.0f };
 
 	auto rim = [ & ] ( int32_t step ) {
 
@@ -289,8 +289,8 @@ void play::joint_lines_axes ( const physics::joint_traits& of, const joint_sketc
 			continue;
 
 		bool ranged = of.axes.move [ axis ] == physics::axis_hold::RANGED;
-		float low = ranged ? of.axes.move_low [ axis ] : -JOINT_LINES_SIZE;
-		float high = ranged ? of.axes.move_high [ axis ] : JOINT_LINES_SIZE;
+		float low = ranged ? of.axes.move_low [ axis ] : -at.size;
+		float high = ranged ? of.axes.move_high [ axis ] : at.size;
 
 		auto along = [ & ] ( float far ) {
 

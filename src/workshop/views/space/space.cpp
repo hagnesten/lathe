@@ -1,6 +1,7 @@
 #include "workshop/views/space/space.h"
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
+#include "play/doll_lines/doll_lines.h"
 #include "play/joint_lines/joint_lines.h"
 #include "play/break_looks/break_looks.h"
 #include "play/drape_looks/drape_looks.h"
@@ -15,6 +16,7 @@
 #include "workshop/choosing/choosing.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/grips/grips.h"
+#include "workshop/views/doll/doll.h"
 #include "workshop/views/palette/palette.h"
 #include "workshop/views/weights/weights.h"
 #include "workshop/naming/naming.h"
@@ -77,6 +79,19 @@ world::placed_transform workshop::views_space_body ( const world::world& in, wor
 
 }
 
+void workshop::views_space_outline ( stock::list < graphics::mesh_line >& out, const double* eye, const stock::list < stock::vector3d >& outline, const float* color ) {
+
+	for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {
+
+		const double from [ 3 ] = { outline [ i ].x, outline [ i ].y, outline [ i ].z };
+		const double to [ 3 ] = { outline [ i + 1 ].x, outline [ i + 1 ].y, outline [ i + 1 ].z };
+
+		views_space_line ( out, eye, from, to, color );
+
+	}
+
+}
+
 void workshop::views_space_collider ( world::world& in, world::entity one, const double* eye, stock::list < graphics::mesh_line >& out ) {
 
 	const float solid [ 4 ] = { 0.36f, 0.86f, 0.46f, 0.95f };
@@ -86,14 +101,8 @@ void workshop::views_space_collider ( world::world& in, world::entity one, const
 
 	auto draw = [ & ] ( bool found, const float* color ) {
 
-		for ( int32_t i = 0; found && i + 1 < outline.count ( ); i += 2 ) {
-
-			const double from [ 3 ] = { outline [ i ].x, outline [ i ].y, outline [ i ].z };
-			const double to [ 3 ] = { outline [ i + 1 ].x, outline [ i + 1 ].y, outline [ i + 1 ].z };
-
-			views_space_line ( out, eye, from, to, color );
-
-		}
+		if ( found )
+			views_space_outline ( out, eye, outline, color );
 
 	};
 
@@ -541,8 +550,10 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 	world::world* in = shell_world ( made );
 	graphics::scene_view& view = made.space_kept.view;
 	double eye [ 3 ] = { };
+	stock::list < stock::vector3d > outline;
 	const float dark_sky [ 4 ] = { 0.15f, 0.155f, 0.165f, 1.0f };
 	const float light_sky [ 4 ] = { 0.8f, 0.81f, 0.83f, 1.0f };
+	const float doll [ 4 ] = { 0.36f, 0.86f, 0.46f, 0.45f };
 	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
 	const float gizmo [ 4 ] = { made.dark ? 0.78f : 0.25f, made.dark ? 0.8f : 0.27f, made.dark ? 0.84f : 0.3f, 0.9f };
 
@@ -562,6 +573,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		stock::vector3d origin = { eye [ 0 ], eye [ 1 ], eye [ 2 ] };
 		world::entity chosen = made.selected ? world::scenes_find ( *in, made.selected ) : world::entity ( );
 		bool solid = false;
+		bool fitting = false;
 
 		stock::vector3 ahead = { static_cast < float > ( made.scene.orbit.pivot [ 0 ] - eye [ 0 ] ), static_cast < float > ( made.scene.orbit.pivot [ 1 ] - eye [ 1 ] ), static_cast < float > ( made.scene.orbit.pivot [ 2 ] - eye [ 2 ] ) };
 
@@ -592,6 +604,12 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		if ( chosen.valid ( ) ) {
 
 			views_space_collider ( *in, chosen, eye, view.over_lines );
+
+			fitting = views_doll_draw ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), view.over_lines );
+
+			if ( !fitting && play::doll_lines ( *in, chosen, outline ) )
+				views_space_outline ( view.over_lines, eye, outline, doll );
+
 			figures_skeleton_lines ( *in, chosen, eye, accent, view.over_lines );
 			wayfinding_overlay ( *in, chosen, eye, made.scene.orbit.distance, view.lines, view.over_lines );
 
@@ -603,7 +621,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 			views_space_box ( views_space_body ( *in, chosen ), solid ? 0.0f : SPACE_GIZMO * 2.0f, eye, accent, view.lines );
 
-			if ( !made.play.playing ) {
+			if ( !made.play.playing && !fitting ) {
 
 				const float sun [ 3 ] = { -0.3f, -1.0f, -0.45f };
 
@@ -703,9 +721,10 @@ void workshop::views_space ( shell& made, float x, float y, float width, float h
 	made.scene.hot = handle_part::NONE;
 
 	world::entity chosen = made.selected ? world::scenes_find ( *in, made.selected ) : world::entity ( );
+	doll_scene fitting;
 	bool solid = false;
 
-	if ( over && !made.scene.orbiting && made.scene.handling.id == 0 && !made.play.playing && chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) )
+	if ( over && !made.scene.orbiting && made.scene.handling.id == 0 && !made.play.playing && chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) && !views_doll_scene ( made, *in, fitting ) )
 		made.scene.hot = handling_hit ( views_space_view ( made.scene.orbit, x, y, width, height ), made.handles.tool, play::drawing_place ( *in, chosen ), px, py );
 
 	if ( !views_grips_move ( made, *in, views_space_view ( made.scene.orbit, x, y, width, height ), over ) )
@@ -838,6 +857,18 @@ void workshop::views_space_focus ( shell& made, const world::world& in ) {
 
 	}
 
+	lathe::enclosure around;
+
+	if ( world::cells_read ( in, chosen, in.types.enclosure, around ) && around.size.x * around.size.y > 0.0f ) {
+
+		world::placed_transform held = play::drawing_place ( in, chosen );
+
+		reach = stock::length ( stock::vector3 { around.size.x, around.size.y, around.size.z } * held.scale );
+		placed.position = stock::offset ( held.position, stock::rotate ( held.rotation, stock::vector3 { around.center.x, around.center.y, around.center.z } * held.scale ) );
+
+	}
+
+	views_doll_focus ( made, in, placed.position, reach );
 	made.scene.orbit.pivot [ 0 ] = placed.position.x;
 	made.scene.orbit.pivot [ 1 ] = placed.position.y;
 	made.scene.orbit.pivot [ 2 ] = placed.position.z;
@@ -1059,6 +1090,9 @@ void workshop::views_space_move ( shell& made, const world::world& in, float x, 
 	views_space_ray ( made.scene.orbit, x, y, width, height, px, py, from, toward );
 
 	handle_view seen = views_space_view ( made.scene.orbit, x, y, width, height );
+
+	if ( views_doll_drag ( made, in, seen, started && over && !ui.pointer.alt && made.scene.lifting.id == 0 && made.scene.handling.id == 0 ) )
+		return;
 
 	if ( started && over && !ui.pointer.alt && made.scene.lifting.id == 0 && made.scene.handling.id == 0 && made.scene.hot != handle_part::NONE && !made.play.playing && views_space_grab ( made, in, seen, px, py ) )
 		started = false;

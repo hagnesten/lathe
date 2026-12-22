@@ -61,6 +61,7 @@
 #include "tests/depth_tests/depth_tests.h"
 #include "tests/desk_tests/desk_tests.h"
 #include "tests/docking_tests/docking_tests.h"
+#include "tests/dolls_tests/dolls_tests.h"
 #include "tests/dopesheet_tests/dopesheet_tests.h"
 #include "tests/draping_tests/draping_tests.h"
 #include "tests/drawing_tests/drawing_tests.h"
@@ -438,6 +439,7 @@ void tests::areas_add ( suite& into ) {
 	depth_tests ( into );
 	desk_tests ( into );
 	docking_tests ( into );
+	dolls_tests ( into );
 	dopesheet_tests ( into );
 	draping_tests ( into );
 	drawing_tests ( into );

@@ -1,6 +1,7 @@
 #include "workshop/views/motion/motion.h"
 #include "workshop/views/animation/animation.h"
 #include "workshop/views/body/body.h"
+#include "workshop/views/doll/doll.h"
 #include "workshop/views/picking/picking.h"
 #include "workshop/views/cues/cues.h"
 #include "workshop/views/curving/curving.h"
@@ -285,7 +286,7 @@ void workshop::views_motion ( shell& made ) {
 
 	}
 
-	if ( shown && !made.animation.figure_body )
+	if ( shown && made.animation.page == figure_page::KEYS )
 		views_joints_bar ( made, one, *model, wanted );
 
 	const gui::node* before = nullptr;
@@ -296,9 +297,13 @@ void workshop::views_motion ( shell& made ) {
 	gui::grow ( ui, stage, 1.0f );
 	gui::grow ( ui, gui::column ( ui, "motion main" ), MOTION_MAIN );
 
-	if ( shown && made.animation.figure_body ) {
+	if ( shown && made.animation.page == figure_page::BODY ) {
 
 		views_body ( made, key, *model, wanted );
+
+	} else if ( shown && made.animation.page == figure_page::RAGDOLL ) {
+
+		views_doll ( made, one, *model, wanted );
 
 	} else {
 
@@ -387,14 +392,17 @@ void workshop::views_motion_bar ( shell& made, world::entity one, const animatio
 	when.fixed ( mine ? state.figure.time : 0.0f, 2 ).add ( " s / " ).fixed ( views_motion_length ( made, one, model ), 2 ).add ( " s" );
 	gui::label ( ui, when.get ( ), gui::tone::TEXT_DIM, 1 );
 
-	if ( !state.figure_body )
+	if ( state.page == figure_page::KEYS )
 		views_cues_bar ( made, views_cues_sheet ( made, one, model ), wanted );
 
 	gui::space ( ui, "motion gap", 1.0f );
 	views_rehearsal_button ( made, REHEARSAL_ANIMATION, wanted );
 
-	if ( views_space_tool_button ( made, "Body", "body_edit", gui::glyph::HIERARCHY, state.figure_body ) )
-		wanted = stock::text ( state.figure_body ? "body_edit shown=false" : "body_edit" );
+	if ( views_space_tool_button ( made, "Body", "body_edit", gui::glyph::HIERARCHY, state.page == figure_page::BODY ) )
+		wanted = stock::text ( state.page == figure_page::BODY ? "body_edit shown=false" : "body_edit" );
+
+	if ( views_space_tool_button ( made, "Ragdoll", "ragdoll_edit", gui::glyph::CYLINDER, state.page == figure_page::RAGDOLL ) )
+		wanted = stock::text ( state.page == figure_page::RAGDOLL ? "ragdoll_edit shown=false" : "ragdoll_edit" );
 
 	if ( views_space_tool_button ( made, "Rest pose", "animation_preview_3d", gui::glyph::UNDO, false ) )
 		wanted = stock::text ( stock::writer ( ).add ( "animation_preview_3d id=@" ).natural ( key ).get ( ) );

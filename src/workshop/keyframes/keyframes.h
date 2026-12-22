@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "workshop/actions/actions.h"
+#include "workshop/dolls/dolls.h"
 #include "workshop/faces/faces.h"
 #include "animation/clips/clips.h"
 #include "animation/fields/fields.h"
@@ -17,6 +18,14 @@
 #define KEYFRAMES_DRAG_BOX 5
 
 namespace workshop {
+
+	enum class figure_page : uint8_t {
+
+		KEYS,
+		BODY,
+		RAGDOLL
+
+	};
 
 	struct key_pick {
 
@@ -155,7 +164,8 @@ namespace workshop {
 		double figure_clock = 0.0;
 		cue_pick figure_cue;
 		joint_sheet joints;
-		bool figure_body = false;
+		figure_page page = figure_page::KEYS;
+		doll_sheet doll;
 		int32_t body_part = 0;
 		bool body_browse = false;
 		face_sheet face;
