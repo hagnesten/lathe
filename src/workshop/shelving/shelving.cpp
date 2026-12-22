@@ -330,127 +330,150 @@ bool workshop::shelving_compare ( action_context& at, const action_values& given
 
 }
 
-bool workshop::shelving_restore ( action_context& at, const action_values& given, action_result& out ) {
+bool workshop::shelving_components ( const document& doc, const stock::text& typed, stock::list < stock::text >& only, stock::text& why ) {
 
-	stock::text name ( given.get ( "name" ) );
-	stock::text typed ( given.get ( "components" ) );
-	stock::list < compared_entity > saved;
-	stock::list < stock::text > only;
 	int32_t from = 0;
-
-	if ( !shelving_ready ( at, out ) || !shelving_load ( shelving_folder ( at ), name, saved, out.message ) )
-		return false;
-
-	document& doc = *at.doc;
-	world::world& in = *doc.in;
 
 	for ( int32_t i = 0; i <= typed.size ( ); i++ ) {
 
 		if ( i < typed.size ( ) && typed [ i ] != ' ' && typed [ i ] != ',' )
 			continue;
 
-		if ( i > from ) {
-
-			stock::text one = typed.part ( from, i - from );
-
-			if ( journal_type ( doc, one.get ( ) ) == TYPES_NONE ) {
-
-				out.message = stock::writer ( ).add ( "there is no component named " ).add ( one ).add ( " kept in scenes" ).take ( );
-
-				return false;
-
-			}
-
-			only.push ( one );
-
-		}
+		stock::text one = typed.part ( from, i - from );
 
 		from = i + 1;
 
+		if ( one.empty ( ) )
+			continue;
+
+		if ( journal_type ( doc, one.get ( ) ) == TYPES_NONE ) {
+
+			why = stock::writer ( ).add ( "there is no component named " ).add ( one ).add ( " kept in scenes" ).take ( );
+
+			return false;
+
+		}
+
+		only.push ( one );
+
 	}
 
-	bool fine = true;
+	return true;
+
+}
+
+bool workshop::shelving_restore_parts ( document& doc, const stock::list < compared_entity >& saved, const stock::list < stock::text >& only ) {
+
+	for ( const compared_entity& kept : saved ) {
+
+		world::entity one = journal_entity ( doc, kept.id );
+
+		if ( !one.valid ( ) )
+			continue;
+
+		for ( const stock::text& name : only ) {
+
+			int32_t part = comparing_part ( kept, name.get ( ) );
+			journal_op op;
+
+			op.id = kept.id;
+			op.type = name;
+			op.before = journal_capture ( *doc.in, one, journal_type ( doc, name.get ( ) ) );
+			op.after = part >= 0 ? kept.parts [ part ].lines : stock::text ( );
+
+			if ( !shelving_push ( doc, op ) )
+				return false;
+
+		}
+
+	}
+
+	return true;
+
+}
+
+bool workshop::shelving_restore_scene ( document& doc, const stock::list < compared_entity >& saved ) {
+
+	const world::world& in = *doc.in;
+	stock::list < uint64_t > extra;
+
+	for ( const compared_entity& kept : saved ) {
+
+		if ( journal_entity ( doc, kept.id ).valid ( ) )
+			continue;
+
+		journal_op op;
+
+		op.id = kept.id;
+		op.after = stock::writer ( ).letter ( '@' ).natural ( kept.id ).add ( " entity\n" ).take ( );
+
+		if ( !shelving_push ( doc, op ) )
+			return false;
+
+	}
+
+	for ( const compared_entity& kept : saved ) {
+
+		journal_op op;
+
+		op.id = kept.id;
+		op.before = journal_capture ( in, journal_entity ( doc, kept.id ), TYPES_NONE );
+		op.after = kept.whole;
+
+		if ( !shelving_push ( doc, op ) )
+			return false;
+
+	}
+
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+		uint64_t key = one.valid ( ) && world::scene_of ( in, one ) == doc.scene ? world::scene_key ( in, one ) : 0;
+
+		if ( key && comparing_find ( saved, key ) < 0 )
+			extra.push ( key );
+
+	}
+
+	stock::sort_stable ( extra, [ & ] ( uint64_t a, uint64_t b ) {
+
+		return shelving_depth ( in, journal_entity ( doc, a ) ) > shelving_depth ( in, journal_entity ( doc, b ) );
+
+	} );
+
+	for ( uint64_t id : extra ) {
+
+		journal_op op;
+
+		op.id = id;
+		op.before = journal_capture ( in, journal_entity ( doc, id ), TYPES_NONE );
+
+		if ( !shelving_push ( doc, op ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+bool workshop::shelving_restore ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text name ( given.get ( "name" ) );
+	stock::list < compared_entity > saved;
+	stock::list < stock::text > only;
+
+	if ( !shelving_ready ( at, out ) || !shelving_load ( shelving_folder ( at ), name, saved, out.message ) )
+		return false;
+
+	document& doc = *at.doc;
+
+	if ( !shelving_components ( doc, stock::text ( given.get ( "components" ) ), only, out.message ) )
+		return false;
 
 	journal_begin ( doc, stock::writer ( ).add ( "Restore state " ).add ( name ).take ( ).get ( ), at.actor.get ( ) );
 
-	if ( !only.empty ( ) ) {
-
-		for ( int32_t e = 0; fine && e < saved.count ( ); e++ ) {
-
-			world::entity one = journal_entity ( doc, saved [ e ].id );
-
-			for ( int32_t t = 0; fine && one.valid ( ) && t < only.count ( ); t++ ) {
-
-				int32_t part = comparing_part ( saved [ e ], only [ t ].get ( ) );
-				journal_op op;
-
-				op.id = saved [ e ].id;
-				op.type = only [ t ];
-				op.before = journal_capture ( in, one, journal_type ( doc, only [ t ].get ( ) ) );
-				op.after = part >= 0 ? saved [ e ].parts [ part ].lines : stock::text ( );
-				fine = shelving_push ( doc, op );
-
-			}
-
-		}
-
-	} else {
-
-		for ( int32_t e = 0; fine && e < saved.count ( ); e++ ) {
-
-			if ( journal_entity ( doc, saved [ e ].id ).valid ( ) )
-				continue;
-
-			journal_op op;
-
-			op.id = saved [ e ].id;
-			op.after = stock::writer ( ).letter ( '@' ).natural ( saved [ e ].id ).add ( " entity\n" ).take ( );
-			fine = shelving_push ( doc, op );
-
-		}
-
-		for ( int32_t e = 0; fine && e < saved.count ( ); e++ ) {
-
-			journal_op op;
-
-			op.id = saved [ e ].id;
-			op.before = journal_capture ( in, journal_entity ( doc, saved [ e ].id ), TYPES_NONE );
-			op.after = saved [ e ].whole;
-			fine = shelving_push ( doc, op );
-
-		}
-
-		stock::list < uint64_t > extra;
-
-		for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
-
-			world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
-			uint64_t key = one.valid ( ) && world::scene_of ( in, one ) == doc.scene ? world::scene_key ( in, one ) : 0;
-
-			if ( key && comparing_find ( saved, key ) < 0 )
-				extra.push ( key );
-
-		}
-
-		stock::sort_stable ( extra, [ & ] ( uint64_t a, uint64_t b ) {
-
-			return shelving_depth ( in, journal_entity ( doc, a ) ) > shelving_depth ( in, journal_entity ( doc, b ) );
-
-		} );
-
-		for ( int32_t e = 0; fine && e < extra.count ( ); e++ ) {
-
-			journal_op op;
-
-			op.id = extra [ e ];
-			op.before = journal_capture ( in, journal_entity ( doc, extra [ e ] ), TYPES_NONE );
-			fine = shelving_push ( doc, op );
-
-		}
-
-	}
-
-	if ( !fine ) {
+	if ( !( only.empty ( ) ? shelving_restore_scene ( doc, saved ) : shelving_restore_parts ( doc, saved, only ) ) ) {
 
 		out.message = doc.problem.empty ( ) ? stock::text ( "the state could not be put back" ) : doc.problem;
 		journal_cancel ( doc );

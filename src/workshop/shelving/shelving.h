@@ -59,6 +59,12 @@ namespace workshop {
 
 	bool shelving_compare ( action_context& at, const action_values& given, action_result& out );
 
+	bool shelving_components ( const document& doc, const stock::text& typed, stock::list < stock::text >& only, stock::text& why );
+
+	bool shelving_restore_parts ( document& doc, const stock::list < compared_entity >& saved, const stock::list < stock::text >& only );
+
+	bool shelving_restore_scene ( document& doc, const stock::list < compared_entity >& saved );
+
 	bool shelving_restore ( action_context& at, const action_values& given, action_result& out );
 
 	bool shelving_delete ( action_context& at, const action_values& given, action_result& out );
