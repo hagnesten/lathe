@@ -47,6 +47,7 @@
 #include "tests/constraint_tests/constraint_tests.h"
 #include "tests/containers_tests/containers_tests.h"
 #include "tests/content_tests/content_tests.h"
+#include "tests/contouring_tests/contouring_tests.h"
 #include "tests/conversion_tests/conversion_tests.h"
 #include "tests/convolver_tests/convolver_tests.h"
 #include "tests/cooking_tests/cooking_tests.h"
@@ -189,6 +190,7 @@
 #include "tests/online_tests/online_tests.h"
 #include "tests/os_tests/os_tests.h"
 #include "tests/osc_tests/osc_tests.h"
+#include "tests/outlining_tests/outlining_tests.h"
 #include "tests/outputs_tests/outputs_tests.h"
 #include "tests/paces_tests/paces_tests.h"
 #include "tests/pacing_tests/pacing_tests.h"
@@ -276,6 +278,7 @@
 #include "tests/ship_tests/ship_tests.h"
 #include "tests/shots_tests/shots_tests.h"
 #include "tests/sight_tests/sight_tests.h"
+#include "tests/silhouette_tests/silhouette_tests.h"
 #include "tests/skeleton_tests/skeleton_tests.h"
 #include "tests/skinning_tests/skinning_tests.h"
 #include "tests/smoothing_tests/smoothing_tests.h"
@@ -416,6 +419,7 @@ void tests::areas_add ( suite& into ) {
 	constraint_tests ( into );
 	containers_tests ( into );
 	content_tests ( into );
+	contouring_tests ( into );
 	conversion_tests ( into );
 	convolver_tests ( into );
 	cooking_tests ( into );
@@ -558,6 +562,7 @@ void tests::areas_add ( suite& into ) {
 	online_tests ( into );
 	os_tests ( into );
 	osc_tests ( into );
+	outlining_tests ( into );
 	outputs_tests ( into );
 	paces_tests ( into );
 	pacing_tests ( into );
@@ -645,6 +650,7 @@ void tests::areas_add ( suite& into ) {
 	ship_tests ( into );
 	shots_tests ( into );
 	sight_tests ( into );
+	silhouette_tests ( into );
 	skeleton_tests ( into );
 	skinning_tests ( into );
 	smoothing_tests ( into );

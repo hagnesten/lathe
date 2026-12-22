@@ -9,7 +9,7 @@
 #include "physics/dynamics/space/space.h"
 #include "play/strands/strands.h"
 
-#define SHARING_TYPES 15
+#define SHARING_TYPES 16
 #define SHARING_FORM_BYTES 72
 
 namespace play {

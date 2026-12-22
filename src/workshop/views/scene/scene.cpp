@@ -14,6 +14,7 @@
 #include "workshop/views/space/space.h"
 #include "workshop/views/bones/bones.h"
 #include "workshop/views/weights/weights.h"
+#include "workshop/views/contour/contour.h"
 #include "workshop/keyframes/keyframes.h"
 #include "workshop/resting/resting.h"
 #include "workshop/overlaying/overlaying.h"
@@ -198,6 +199,9 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 		return;
 
 	if ( made.scene.drag.id == 0 && views_palette_input ( made, x, y, width, height ) )
+		return;
+
+	if ( made.scene.drag.id == 0 && views_contour_input ( made, x, y, width, height ) )
 		return;
 
 	bool started = ui.pointer.down && !ui.was_down;
@@ -474,6 +478,7 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 
 		views_scene_entity ( made, *in, chosen, paint, x, y, width, height, true );
 		views_scene_collider ( made, *in, chosen, paint, x, y, width, height );
+		views_contour_draw ( made, *in, paint, x, y, width, height );
 
 	}
 

@@ -1405,6 +1405,9 @@
     <Filter Include="src\image\resize">
       <UniqueIdentifier>{683EE03C-10C3-ACC7-4698-C8232F7DA166}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\silhouette">
+      <UniqueIdentifier>{2CF128F5-350F-BC91-FDB9-15F3CB17F2C4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\texels">
       <UniqueIdentifier>{D5D03DD3-CF24-A12E-B78E-8F3B3F92D1C7}</UniqueIdentifier>
     </Filter>
@@ -2245,6 +2248,9 @@
     <Filter Include="src\physics\geometry\meshes">
       <UniqueIdentifier>{695A7B80-7453-C145-4073-1AD601764BFD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\geometry\outlines">
+      <UniqueIdentifier>{FE920A60-0DDA-0B49-4773-45122BEAA988}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\geometry\shapes">
       <UniqueIdentifier>{D2F7CE45-F383-23CD-803B-3FA7207AF516}</UniqueIdentifier>
     </Filter>
@@ -2373,6 +2379,9 @@
     </Filter>
     <Filter Include="src\play\navigating">
       <UniqueIdentifier>{F7C5E17F-4066-476E-CB69-5CAB22F5B375}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\outlining">
+      <UniqueIdentifier>{3DFB1988-A644-FA17-3EC0-7ABBE433C793}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\overhearing">
       <UniqueIdentifier>{8955A418-CA51-13C2-DC2E-71C64BB438A7}</UniqueIdentifier>
@@ -3442,6 +3451,9 @@
     <Filter Include="src\tests\content_tests">
       <UniqueIdentifier>{D12E377F-5467-4EF1-9B1A-B887715A079A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\contouring_tests">
+      <UniqueIdentifier>{E15167AA-34AC-3FFC-FB46-ACE011047E0A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\conversion_tests">
       <UniqueIdentifier>{B9EC2465-2293-736C-B0A5-040F708C900E}</UniqueIdentifier>
     </Filter>
@@ -3907,6 +3919,9 @@
     <Filter Include="src\tests\osc_tests">
       <UniqueIdentifier>{9E8DA2BC-FE52-4596-573D-5D43F4091F19}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\outlining_tests">
+      <UniqueIdentifier>{0C99A795-929B-B941-C09D-19973292ACC4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\outputs_tests">
       <UniqueIdentifier>{58B5F740-78E5-8200-8C1A-6A3524070686}</UniqueIdentifier>
     </Filter>
@@ -4176,6 +4191,9 @@
     </Filter>
     <Filter Include="src\tests\sight_tests">
       <UniqueIdentifier>{42F61EC7-786A-17D7-151B-8A3EAEF0B15F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\silhouette_tests">
+      <UniqueIdentifier>{BDA3CF95-15B4-E19B-CF89-A292E1669B15}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\skeleton_tests">
       <UniqueIdentifier>{DE2F9A32-AF0A-C075-BEE0-DFBB2ECF6350}</UniqueIdentifier>
@@ -4552,6 +4570,9 @@
     <Filter Include="src\workshop\configuring">
       <UniqueIdentifier>{FBBC9BC2-0155-90CF-62DC-34E20BC60545}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\contouring">
+      <UniqueIdentifier>{8262C62D-D74B-33A1-C366-A076DD43B960}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\cutting">
       <UniqueIdentifier>{98CCE916-504B-BD7D-48CF-113E454E9C0F}</UniqueIdentifier>
     </Filter>
@@ -4872,6 +4893,9 @@
     </Filter>
     <Filter Include="src\workshop\views\content">
       <UniqueIdentifier>{DFB287A3-9C52-0F1E-F8C3-7A9545226019}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\contour">
+      <UniqueIdentifier>{9C7F6870-F2A2-C058-DE73-F404E6298B74}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\controls">
       <UniqueIdentifier>{B282824D-4EE4-1033-05E5-7D9AD7CE47DB}</UniqueIdentifier>
@@ -6429,6 +6453,9 @@
     <ClCompile Include="src\image\resize\resize.cpp">
       <Filter>src\image\resize</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\silhouette\silhouette.cpp">
+      <Filter>src\image\silhouette</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\texels\texels.cpp">
       <Filter>src\image\texels</Filter>
     </ClCompile>
@@ -7089,6 +7116,9 @@
     <ClCompile Include="src\physics\geometry\meshes\meshes.cpp">
       <Filter>src\physics\geometry\meshes</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\geometry\outlines\outlines.cpp">
+      <Filter>src\physics\geometry\outlines</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\geometry\shapes\shapes.cpp">
       <Filter>src\physics\geometry\shapes</Filter>
     </ClCompile>
@@ -7208,6 +7238,9 @@
     </ClCompile>
     <ClCompile Include="src\play\navigating\navigating.cpp">
       <Filter>src\play\navigating</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\outlining\outlining.cpp">
+      <Filter>src\play\outlining</Filter>
     </ClCompile>
     <ClCompile Include="src\play\overhearing\overhearing.cpp">
       <Filter>src\play\overhearing</Filter>
@@ -8121,6 +8154,9 @@
     <ClCompile Include="src\tests\content_tests\content_tests.cpp">
       <Filter>src\tests\content_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\contouring_tests\contouring_tests.cpp">
+      <Filter>src\tests\contouring_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\conversion_tests\conversion_tests.cpp">
       <Filter>src\tests\conversion_tests</Filter>
     </ClCompile>
@@ -8580,6 +8616,9 @@
     <ClCompile Include="src\tests\osc_tests\osc_tests.cpp">
       <Filter>src\tests\osc_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\outlining_tests\outlining_tests.cpp">
+      <Filter>src\tests\outlining_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\outputs_tests\outputs_tests.cpp">
       <Filter>src\tests\outputs_tests</Filter>
     </ClCompile>
@@ -8849,6 +8888,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\sight_tests\sight_tests.cpp">
       <Filter>src\tests\sight_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\silhouette_tests\silhouette_tests.cpp">
+      <Filter>src\tests\silhouette_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp">
       <Filter>src\tests\skeleton_tests</Filter>
@@ -9210,6 +9252,9 @@
     <ClCompile Include="src\workshop\configuring\configuring.cpp">
       <Filter>src\workshop\configuring</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\contouring\contouring.cpp">
+      <Filter>src\workshop\contouring</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\cutting\cutting.cpp">
       <Filter>src\workshop\cutting</Filter>
     </ClCompile>
@@ -9521,6 +9566,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\content\content.cpp">
       <Filter>src\workshop\views\content</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\contour\contour.cpp">
+      <Filter>src\workshop\views\contour</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\controls\controls.cpp">
       <Filter>src\workshop\views\controls</Filter>
@@ -11054,6 +11102,9 @@
     <ClInclude Include="src\image\resize\resize.h">
       <Filter>src\image\resize</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\silhouette\silhouette.h">
+      <Filter>src\image\silhouette</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\texels\texels.h">
       <Filter>src\image\texels</Filter>
     </ClInclude>
@@ -11771,6 +11822,9 @@
     <ClInclude Include="src\physics\geometry\meshes\meshes.h">
       <Filter>src\physics\geometry\meshes</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\geometry\outlines\outlines.h">
+      <Filter>src\physics\geometry\outlines</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\geometry\shapes\shapes.h">
       <Filter>src\physics\geometry\shapes</Filter>
     </ClInclude>
@@ -11890,6 +11944,9 @@
     </ClInclude>
     <ClInclude Include="src\play\navigating\navigating.h">
       <Filter>src\play\navigating</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\outlining\outlining.h">
+      <Filter>src\play\outlining</Filter>
     </ClInclude>
     <ClInclude Include="src\play\overhearing\overhearing.h">
       <Filter>src\play\overhearing</Filter>
@@ -12848,6 +12905,9 @@
     <ClInclude Include="src\tests\content_tests\content_tests.h">
       <Filter>src\tests\content_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\contouring_tests\contouring_tests.h">
+      <Filter>src\tests\contouring_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\conversion_tests\conversion_tests.h">
       <Filter>src\tests\conversion_tests</Filter>
     </ClInclude>
@@ -13310,6 +13370,9 @@
     <ClInclude Include="src\tests\osc_tests\osc_tests.h">
       <Filter>src\tests\osc_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\outlining_tests\outlining_tests.h">
+      <Filter>src\tests\outlining_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\outputs_tests\outputs_tests.h">
       <Filter>src\tests\outputs_tests</Filter>
     </ClInclude>
@@ -13579,6 +13642,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\sight_tests\sight_tests.h">
       <Filter>src\tests\sight_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\silhouette_tests\silhouette_tests.h">
+      <Filter>src\tests\silhouette_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h">
       <Filter>src\tests\skeleton_tests</Filter>
@@ -13943,6 +14009,9 @@
     <ClInclude Include="src\workshop\configuring\configuring.h">
       <Filter>src\workshop\configuring</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\contouring\contouring.h">
+      <Filter>src\workshop\contouring</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\cutting\cutting.h">
       <Filter>src\workshop\cutting</Filter>
     </ClInclude>
@@ -14257,6 +14326,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\content\content.h">
       <Filter>src\workshop\views\content</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\contour\contour.h">
+      <Filter>src\workshop\views\contour</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\controls\controls.h">
       <Filter>src\workshop\views\controls</Filter>

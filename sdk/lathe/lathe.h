@@ -21,6 +21,7 @@ typedef __SIZE_TYPE__ size_t;
 #define LATHE_OSC_VALUES_MOST 16
 #define LATHE_OSC_WORDS_MOST 256
 #define LATHE_WALKER_ORDERS 16
+#define LATHE_OUTLINE_POINTS 32
 
 namespace lathe {
 
@@ -800,7 +801,8 @@ namespace lathe {
 
 		COLLIDER_2D_BOX = 0,
 		COLLIDER_2D_CIRCLE = 1,
-		COLLIDER_2D_CAPSULE = 2
+		COLLIDER_2D_CAPSULE = 2,
+		COLLIDER_2D_OUTLINE = 3
 
 	};
 
@@ -877,6 +879,15 @@ namespace lathe {
 		bool part = false;
 		bool spare [ 6 ] = { };
 		text surface;
+
+	};
+
+	struct outline_2d {
+
+		vector2 points [ LATHE_OUTLINE_POINTS ] = { { -0.5f, -0.5f }, { 0.5f, -0.5f }, { 0.5f, 0.5f }, { -0.5f, 0.5f } };
+		uint32_t count = 4;
+		bool closed = true;
+		bool spare [ 3 ] = { };
 
 	};
 

@@ -1,4 +1,5 @@
 #include "play/shadowing/shadowing.h"
+#include "play/outlining/outlining.h"
 #include "play/tiling/tiling.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
@@ -61,6 +62,14 @@ void play::shadowing_edges ( world::world& in, stock::list < shadow_edge >& out 
 
 				}
 
+				if ( outlining_used ( in, one ) ) {
+
+					shadowing_outline ( in, one, placed, caster, out );
+
+					continue;
+
+				}
+
 				physics::shape form;
 
 				bodies_shape_2d ( world::world_read ( in, one, in.types.collider_2d ), placed.scale, form );
@@ -118,6 +127,51 @@ void play::shadowing_edges ( world::world& in, stock::list < shadow_edge >& out 
 			}
 
 		}
+
+	}
+
+}
+
+void play::shadowing_outline ( const world::world& in, world::entity one, const world::placed_transform& placed, int32_t& caster, stock::list < shadow_edge >& out ) {
+
+	const uint8_t* collider = world::world_read ( in, one, in.types.collider_2d );
+	stock::list < stock::vector2 > points;
+	stock::list < physics::outline_loop > loops;
+	double turn = static_cast < double > ( drawing_turn ( placed.rotation ) );
+	double c = stock::cos ( turn );
+	double s = stock::sin ( turn );
+	bool closed = true;
+
+	if ( collider [ __builtin_offsetof ( lathe::collider_2d, sensor ) ] != 0 || !outlining_points ( in, one, placed.scale, points, closed ) )
+		return;
+
+	if ( closed )
+		physics::outlines_split ( points, loops );
+
+	for ( int32_t i = 0; !closed && i + 1 < points.count ( ); i++ ) {
+
+		physics::outline_loop& made = loops.emplace ( );
+
+		made.corners.push ( i );
+		made.corners.push ( i + 1 );
+
+	}
+
+	for ( const physics::outline_loop& loop : loops ) {
+
+		double xs [ LATHE_OUTLINE_POINTS ] = { };
+		double ys [ LATHE_OUTLINE_POINTS ] = { };
+
+		for ( int32_t i = 0; i < loop.corners.count ( ); i++ ) {
+
+			stock::vector2 point = points [ loop.corners [ i ] ];
+
+			xs [ i ] = placed.position.x + point.x * c - point.y * s;
+			ys [ i ] = placed.position.y + point.x * s + point.y * c;
+
+		}
+
+		shadowing_shape ( xs, ys, loop.corners.count ( ), caster++, out );
 
 	}
 

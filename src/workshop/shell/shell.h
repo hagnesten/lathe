@@ -201,6 +201,17 @@ namespace workshop {
 
 	};
 
+	struct contour_drag {
+
+		uint64_t id = 0;
+		int32_t index = -1;
+		bool between = false;
+		bool moved = false;
+		float from_x = 0.0f;
+		float from_y = 0.0f;
+
+	};
+
 	struct scene_band {
 
 		bool active = false;
@@ -232,6 +243,7 @@ namespace workshop {
 		bool chosen = false;
 		scene_band band;
 		scene_drag drag;
+		contour_drag contour;
 		space_drag lifting;
 		handle_drag handling;
 		handle_part hot = handle_part::NONE;

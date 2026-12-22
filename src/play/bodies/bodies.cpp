@@ -1,3 +1,4 @@
+#include "play/outlining/outlining.h"
 #include "play/bodies/bodies.h"
 #include "play/attaching/attaching.h"
 #include "play/drawing/drawing.h"
@@ -41,7 +42,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 20 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d };
+		const int32_t reads [ 21 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d };
 		const int32_t writes [ 14 ] = { types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d, types->joint_3d, types->joint_2d, types->joint_break, types->rope_3d, types->rope_2d };
 
 		for ( int32_t type : reads )
@@ -177,6 +178,71 @@ bool play::bodies_shape_of ( const world::world& in, world::entity one, stock::v
 	out.restitution = collider.bounce;
 	out.layer = collider.layer;
 	out.sensor = collider.sensor;
+
+	return true;
+
+}
+
+bool play::bodies_shapes ( const world::world& in, world::entity one, stock::vector3 scale, bool flat, physics::space& into, stock::list < physics::shape >& out ) {
+
+	physics::shape form;
+
+	out.clear ( );
+
+	if ( !( flat ? bodies_shape_2d ( world::world_read ( in, one, in.types.collider_2d ), scale, form ) : bodies_shape_of ( in, one, scale, into, form ) ) )
+		return false;
+
+	if ( flat && outlining_used ( in, one ) )
+		return outlining_shapes ( in, one, form, scale, into, out );
+
+	out.push ( form );
+
+	return true;
+
+}
+
+void play::bodies_fit ( const world::world& in, world::entity one, stock::vector3 scale, bool flat, physics::space& into, physics::body_definition& out ) {
+
+	int32_t type = flat ? in.types.collider_2d : in.types.collider_3d;
+	stock::list < physics::shape > forms;
+
+	out.has_shape = false;
+
+	if ( type < 0 || !world::world_has ( in, one, type ) || !bodies_shapes ( in, one, scale, flat, into, forms ) )
+		return;
+
+	for ( physics::shape& form : forms ) {
+
+		surfacing_skin ( in, one, flat, form.skin );
+		bodies_give ( form, out );
+
+	}
+
+}
+
+void play::bodies_give ( const physics::shape& form, physics::body_definition& out ) {
+
+	if ( out.has_shape )
+		out.extras.push ( form );
+	else
+		out.collider = form;
+
+	out.has_shape = true;
+
+}
+
+bool play::bodies_extent ( const world::world& in, world::entity one, stock::vector3 scale, bool flat, physics::bounds& out ) {
+
+	physics::space scratch;
+	stock::list < physics::shape > forms;
+
+	if ( !bodies_shapes ( in, one, scale, flat, scratch, forms ) )
+		return false;
+
+	out = physics::bounds ( );
+
+	for ( const physics::shape& form : forms )
+		out = physics::bounds_join ( out, physics::shapes_bounds ( form, physics::space_hull_of ( scratch, form ), physics::pose ( ) ) );
 
 	return true;
 
@@ -865,6 +931,9 @@ bool play::bodies_shape_lines ( const world::world& in, world::entity one, stock
 	stock::vector3d origin = placed.position;
 
 	body.rotation = stock::normalize ( placed.rotation );
+
+	if ( flat && outlining_used ( in, one ) )
+		return outlining_lines ( in, one, out );
 
 	if ( flat ) {
 

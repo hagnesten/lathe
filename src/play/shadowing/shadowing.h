@@ -24,6 +24,8 @@ namespace play {
 
 	void shadowing_edges ( world::world& in, stock::list < shadow_edge >& out );
 
+	void shadowing_outline ( const world::world& in, world::entity one, const world::placed_transform& placed, int32_t& caster, stock::list < shadow_edge >& out );
+
 	void shadowing_shape ( const double* xs, const double* ys, int32_t count, int32_t caster, stock::list < shadow_edge >& out );
 
 	bool shadowing_holds ( const stock::list < shadow_edge >& edges, int32_t caster, double x, double y );

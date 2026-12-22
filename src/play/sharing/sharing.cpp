@@ -1,6 +1,7 @@
 #include "play/sharing/sharing.h"
 #include "play/attaching/attaching.h"
 #include "physics/dynamics/pieces/pieces.h"
+#include "play/outlining/outlining.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
 #include "play/roping/roping.h"
@@ -77,7 +78,8 @@ void play::sharing_types ( const world::world& in, bool flat, int32_t* out ) {
 		flat ? types.flatten_3d : TYPES_NONE,
 		flat ? TYPES_NONE : types.model_3d,
 		flat ? types.conveyor_2d : types.conveyor_3d,
-		flat ? types.one_way_2d : types.one_way_3d
+		flat ? types.one_way_2d : types.one_way_3d,
+		flat ? types.outline_2d : TYPES_NONE
 
 	};
 
@@ -469,8 +471,7 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 	if ( collider )
 		stock::bytes_copy ( form.collider, collider, size );
 
-	if ( !of.flat )
-		form.model = bodies_model_hash ( in, one );
+	form.model = of.flat ? outlining_hash ( in, one ) : bodies_model_hash ( in, one );
 
 	attaching_find ( in, one, placed.scale, of.flat, parts );
 	form.parts = attaching_hash ( in, parts, of.flat );
@@ -489,8 +490,7 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 
 	} else {
 
-		made.has_shape = collider && ( of.flat ? bodies_shape_2d ( collider, form.scale, made.collider ) : bodies_shape_of ( in, one, form.scale, of.space, made.collider ) );
-		surfacing_skin ( in, one, of.flat, made.collider.skin );
+		bodies_fit ( in, one, form.scale, of.flat, of.space, made );
 		attaching_shapes ( in, parts, of.flat, of.space, made );
 		sharing_reuse_all ( of, made );
 

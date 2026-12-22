@@ -12,7 +12,7 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::collider_shape > [ ] = { "box", "sphere", "capsule", "cylinder", "cone", "model", "wrap" };
 
 	template < >
-	inline constexpr const char* rows_words < lathe::collider_2d_shape > [ ] = { "box", "circle", "capsule" };
+	inline constexpr const char* rows_words < lathe::collider_2d_shape > [ ] = { "box", "circle", "capsule", "outline" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::collision_kind > [ ] = { "begin", "end" };
@@ -87,6 +87,16 @@ namespace world {
 		ROWS_FIELD ( lathe::rigid_body_2d, asleep ),
 		ROWS_FIELD ( lathe::rigid_body_2d, lock_rotation, .tip = "Keeps the body from turning, as for a character" ),
 		ROWS_FIELD ( lathe::rigid_body_2d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::outline_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::outline_2d, points, .tip = "The corners, in the entity's frame" ),
+		ROWS_FIELD ( lathe::outline_2d, count, .least = 2.0, .most = 32.0, .tip = "How many of the points are used" ),
+		ROWS_FIELD ( lathe::outline_2d, closed, .tip = "Joins the last point to the first and fills the inside; off for a line of ground, which holds what is on its left as it is drawn" ),
+		ROWS_FIELD ( lathe::outline_2d, spare, .spare = true )
 
 	};
 

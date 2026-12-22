@@ -12,6 +12,7 @@
 #include "animation/posing/posing.h"
 #include "workshop/views/parameters/parameters.h"
 #include "workshop/views/curve/curve.h"
+#include "workshop/views/contour/contour.h"
 #include "workshop/ramping/ramping.h"
 #include "world/lines/lines.h"
 #include "world/store/store.h"
@@ -279,6 +280,15 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 
 	if ( !views_field_wanted ( in.types.types [ type ], field, cell ) )
 		return;
+
+	if ( type == in.types.outline_2d && ( field.name == "points" || field.name == "count" ) ) {
+
+		if ( field.name == "count" )
+			views_contour_rows ( made, in, one, pending );
+
+		return;
+
+	}
 
 	int32_t row = gui::row ( ui, field.name.get ( ), made.look.space );
 

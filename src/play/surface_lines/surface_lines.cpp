@@ -7,8 +7,7 @@
 bool play::surface_lines ( const world::world& in, world::entity one, bool flat, stock::list < stock::vector3d >& out ) {
 
 	physics::surface skin;
-	physics::space scratch;
-	physics::shape form;
+	physics::bounds box;
 	physics::pose at;
 	bool solid = world::world_has ( in, one, flat ? in.types.collider_2d : in.types.collider_3d );
 
@@ -23,13 +22,8 @@ bool play::surface_lines ( const world::world& in, world::entity one, bool flat,
 	if ( flat )
 		placed.position.z = 0.0;
 
-	if ( solid && ( flat ? bodies_shape_2d ( world::world_read ( in, one, in.types.collider_2d ), placed.scale, form ) : bodies_shape_of ( in, one, placed.scale, scratch, form ) ) ) {
-
-		physics::bounds box = physics::shapes_bounds ( form, physics::space_hull_of ( scratch, form ), physics::pose ( ) );
-
+	if ( solid && bodies_extent ( in, one, placed.scale, flat, box ) )
 		top = { ( box.least.x + box.most.x ) * 0.5f, box.most.y, ( box.least.z + box.most.z ) * 0.5f };
-
-	}
 
 	zone_lines_arrow ( at, top, skin.run, flat, placed.position, out );
 	zone_lines_arrow ( at, top, skin.open, flat, placed.position, out );

@@ -1,4 +1,5 @@
 #include "play/flattening/flatten/flatten.h"
+#include "play/outlining/outlining.h"
 #include "play/attaching/attaching.h"
 #include "play/flattening/handover/handover.h"
 #include "play/surfacing/surfacing.h"
@@ -30,7 +31,7 @@ void play::flatten_add ( world::schedule& plan, const world::type_registry* type
 
 	if ( types ) {
 
-		const int32_t reads [ 12 ] = { types->tick, types->physics_settings, types->collider_3d, types->rigid_body_3d, types->mesh_3d, types->model_3d, types->camera_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children };
+		const int32_t reads [ 13 ] = { types->tick, types->physics_settings, types->collider_3d, types->rigid_body_3d, types->mesh_3d, types->model_3d, types->camera_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->outline_2d };
 		const int32_t writes [ 5 ] = { types->position, types->rotation, types->rigid_body_2d, types->collision_2d, types->flatten_3d };
 
 		for ( int32_t type : reads )
@@ -416,15 +417,14 @@ bool play::flatten_build ( world::world& in, const lathe::flatten_3d& settings, 
 	for ( world::entity one : found ) {
 
 		physics::body_definition made;
-		const uint8_t* collider = in.types.collider_2d >= 0 ? world::world_read ( in, one, in.types.collider_2d ) : nullptr;
 		world::placed_transform placed = world::transforms_world ( in, one );
 		stock::vector2 at = silhouettes_place ( view, placed.position );
 
 		bodies_define ( in, one, placed, in.types.rigid_body_2d, true, made );
 		made.position = { at.x, at.y, 0.0f };
 		made.rotation = stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, flatten_roll ( placed.rotation ) );
-		made.has_shape = collider && bodies_shape_2d ( collider, placed.scale, made.collider );
-	surfacing_skin ( in, one, true, made.collider.skin );
+		bodies_fit ( in, one, placed.scale, true, space, made );
+
 		attaching_find ( in, one, placed.scale, true, parts );
 		attaching_shapes ( in, parts, true, space, made );
 		made.sleeping = made.sleeping && made.has_shape;
@@ -463,6 +463,11 @@ float play::flatten_bottom ( const world::world& in, world::entity one, stock::v
 
 	if ( !collider || !bodies_shape_2d ( collider, world::transforms_world ( in, one ).scale, form ) )
 		return 0.0f;
+
+	physics::bounds box;
+
+	if ( outlining_used ( in, one ) )
+		return bodies_extent ( in, one, world::transforms_world ( in, one ).scale, true, box ) ? box.least.y : 0.0f;
 
 	middle = { form.offset.position.x, form.offset.position.y };
 

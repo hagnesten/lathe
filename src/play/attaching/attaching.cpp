@@ -1,5 +1,6 @@
 #include "play/attaching/attaching.h"
 #include "play/bodies/bodies.h"
+#include "play/outlining/outlining.h"
 #include "play/surfacing/surfacing.h"
 #include "physics/dynamics/surfaces/surfaces.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -97,7 +98,7 @@ uint64_t play::attaching_hash ( const world::world& in, const stock::list < atta
 	for ( const attached_part& part : parts ) {
 
 		uint64_t key = bodies_key ( part.one );
-		uint64_t model = flat ? 0 : bodies_model_hash ( in, part.one );
+		uint64_t model = flat ? outlining_hash ( in, part.one ) : bodies_model_hash ( in, part.one );
 		uint64_t skin = surfacing_hash ( in, part.one, flat );
 
 		hash = stock::hash_bytes ( &key, 8, hash );
@@ -118,11 +119,10 @@ void play::attaching_shapes ( const world::world& in, const stock::list < attach
 
 	for ( const attached_part& part : parts ) {
 
-		physics::shape form;
+		stock::list < physics::shape > forms;
 		physics::pose place;
-		bool fine = flat ? bodies_shape_2d ( world::world_read ( in, part.one, in.types.collider_2d ), part.place.scale, form ) : bodies_shape_of ( in, part.one, part.place.scale, into, form );
 
-		if ( !fine )
+		if ( !bodies_shapes ( in, part.one, part.place.scale, flat, into, forms ) )
 			continue;
 
 		place.position = stock::rough ( part.place.position );
@@ -131,17 +131,15 @@ void play::attaching_shapes ( const world::world& in, const stock::list < attach
 		if ( flat )
 			place.position.z = 0.0f;
 
-		form.offset = physics::pose_multiply ( place, form.offset );
-		form.source = bodies_key ( part.one );
-		surfacing_skin ( in, part.one, flat, form.skin );
-		physics::surfaces_under ( place, form );
+		for ( physics::shape& form : forms ) {
 
-		if ( out.has_shape )
-			out.extras.push ( form );
-		else
-			out.collider = form;
+			form.offset = physics::pose_multiply ( place, form.offset );
+			form.source = bodies_key ( part.one );
+			surfacing_skin ( in, part.one, flat, form.skin );
+			physics::surfaces_under ( place, form );
+			bodies_give ( form, out );
 
-		out.has_shape = true;
+		}
 
 	}
 

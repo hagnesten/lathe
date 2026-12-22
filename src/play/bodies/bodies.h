@@ -46,6 +46,14 @@ namespace play {
 
 	uint64_t bodies_model_hash ( const world::world& in, world::entity one );
 
+	bool bodies_shapes ( const world::world& in, world::entity one, stock::vector3 scale, bool flat, physics::space& into, stock::list < physics::shape >& out );
+
+	void bodies_fit ( const world::world& in, world::entity one, stock::vector3 scale, bool flat, physics::space& into, physics::body_definition& out );
+
+	void bodies_give ( const physics::shape& form, physics::body_definition& out );
+
+	bool bodies_extent ( const world::world& in, world::entity one, stock::vector3 scale, bool flat, physics::bounds& out );
+
 	bool bodies_shape_3d ( const uint8_t* collider, stock::vector3 scale, physics::space& into, physics::shape& out );
 
 	bool bodies_shape_2d ( const uint8_t* collider, stock::vector3 scale, physics::shape& out );

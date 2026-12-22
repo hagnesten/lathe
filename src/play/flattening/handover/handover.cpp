@@ -23,7 +23,7 @@ void play::handover_add ( world::schedule& plan, const world::type_registry* typ
 
 	if ( types ) {
 
-		const int32_t reads [ 7 ] = { types->tick, types->flatten_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children };
+		const int32_t reads [ 8 ] = { types->tick, types->flatten_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->outline_2d };
 		const int32_t writes [ 8 ] = { types->handover_2d, types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_2d, types->rigid_body_3d, types->collider_3d };
 
 		for ( int32_t type : reads )
@@ -198,6 +198,16 @@ void play::handover_solid ( const world::world& in, world::entity one, lathe::co
 	out.radius = flat.radius;
 	out.height = flat.height;
 	out.center = { flat.center.x, flat.center.y, 0.0f };
+
+	physics::bounds box;
+
+	if ( flat.shape == lathe::COLLIDER_2D_OUTLINE && bodies_extent ( in, one, { 1.0f, 1.0f, 1.0f }, true, box ) ) {
+
+		out.size = { box.most.x - box.least.x, box.most.y - box.least.y, box.most.x - box.least.x };
+		out.center = { ( box.least.x + box.most.x ) * 0.5f, ( box.least.y + box.most.y ) * 0.5f, 0.0f };
+
+	}
+
 	out.friction = flat.friction;
 	out.bounce = flat.bounce;
 	out.layer = flat.layer;

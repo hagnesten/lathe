@@ -49,6 +49,7 @@
 #include "workshop/echoing/echoing.h"
 #include "workshop/rigging/rigging.h"
 #include "workshop/weighting/weighting.h"
+#include "workshop/contouring/contouring.h"
 #include "workshop/skeletons/skeletons.h"
 #include "workshop/keyframes/keyframes.h"
 #include "workshop/resting/resting.h"
@@ -942,6 +943,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	rigging_register ( registry );
 	skeletons_register ( registry );
 	weighting_register ( registry );
+	contouring_register ( registry );
 	keyframes_register ( registry );
 	profiling_register ( registry );
 	figures_register ( registry );

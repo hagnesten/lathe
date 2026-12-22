@@ -441,6 +441,7 @@ SOURCES = \
 	src/image/psd/pixels/pixels.cpp \
 	src/image/psd/reading/reading.cpp \
 	src/image/resize/resize.cpp \
+	src/image/silhouette/silhouette.cpp \
 	src/image/texels/texels.cpp \
 	src/image/tga/tga.cpp \
 	src/image/transfer/transfer.cpp \
@@ -687,6 +688,7 @@ SOURCES = \
 	src/physics/geometry/frames/frames.cpp \
 	src/physics/geometry/hulls/hulls.cpp \
 	src/physics/geometry/meshes/meshes.cpp \
+	src/physics/geometry/outlines/outlines.cpp \
 	src/physics/geometry/shapes/shapes.cpp \
 	src/physics/geometry/sinking/sinking.cpp \
 	src/physics/moving/arcs/arcs.cpp \
@@ -727,6 +729,7 @@ SOURCES = \
 	src/play/moving_lines/moving_lines.cpp \
 	src/play/music/music.cpp \
 	src/play/navigating/navigating.cpp \
+	src/play/outlining/outlining.cpp \
 	src/play/overhearing/overhearing.cpp \
 	src/play/pacing/pacing.cpp \
 	src/play/passing/passing.cpp \
@@ -1031,6 +1034,7 @@ SOURCES = \
 	src/tests/constraint_tests/constraint_tests.cpp \
 	src/tests/containers_tests/containers_tests.cpp \
 	src/tests/content_tests/content_tests.cpp \
+	src/tests/contouring_tests/contouring_tests.cpp \
 	src/tests/conversion_tests/conversion_tests.cpp \
 	src/tests/convolver_tests/convolver_tests.cpp \
 	src/tests/cooking_tests/cooking_tests.cpp \
@@ -1184,6 +1188,7 @@ SOURCES = \
 	src/tests/online_tests/online_tests.cpp \
 	src/tests/os_tests/os_tests.cpp \
 	src/tests/osc_tests/osc_tests.cpp \
+	src/tests/outlining_tests/outlining_tests.cpp \
 	src/tests/outputs_tests/outputs_tests.cpp \
 	src/tests/paces_tests/paces_tests.cpp \
 	src/tests/pacing_tests/pacing_tests.cpp \
@@ -1274,6 +1279,7 @@ SOURCES = \
 	src/tests/ship_tests/ship_tests.cpp \
 	src/tests/shots_tests/shots_tests.cpp \
 	src/tests/sight_tests/sight_tests.cpp \
+	src/tests/silhouette_tests/silhouette_tests.cpp \
 	src/tests/skeleton_tests/skeleton_tests.cpp \
 	src/tests/skinning_tests/skinning_tests.cpp \
 	src/tests/smoothing_tests/smoothing_tests.cpp \
@@ -1394,6 +1400,7 @@ SOURCES = \
 	src/workshop/comparing/comparing.cpp \
 	src/workshop/composing/composing.cpp \
 	src/workshop/configuring/configuring.cpp \
+	src/workshop/contouring/contouring.cpp \
 	src/workshop/cutting/cutting.cpp \
 	src/workshop/display/display.cpp \
 	src/workshop/docking/docking.cpp \
@@ -1498,6 +1505,7 @@ SOURCES = \
 	src/workshop/views/connections/connections.cpp \
 	src/workshop/views/console/console.cpp \
 	src/workshop/views/content/content.cpp \
+	src/workshop/views/contour/contour.cpp \
 	src/workshop/views/controls/controls.cpp \
 	src/workshop/views/cues/cues.cpp \
 	src/workshop/views/curve/curve.cpp \
@@ -2010,6 +2018,7 @@ HEADERS = \
 	src/image/psd/pixels/pixels.h \
 	src/image/psd/reading/reading.h \
 	src/image/resize/resize.h \
+	src/image/silhouette/silhouette.h \
 	src/image/texels/texels.h \
 	src/image/tga/tga.h \
 	src/image/transfer/transfer.h \
@@ -2262,6 +2271,7 @@ HEADERS = \
 	src/physics/geometry/frames/frames.h \
 	src/physics/geometry/hulls/hulls.h \
 	src/physics/geometry/meshes/meshes.h \
+	src/physics/geometry/outlines/outlines.h \
 	src/physics/geometry/shapes/shapes.h \
 	src/physics/geometry/sinking/sinking.h \
 	src/physics/moving/arcs/arcs.h \
@@ -2302,6 +2312,7 @@ HEADERS = \
 	src/play/moving_lines/moving_lines.h \
 	src/play/music/music.h \
 	src/play/navigating/navigating.h \
+	src/play/outlining/outlining.h \
 	src/play/overhearing/overhearing.h \
 	src/play/pacing/pacing.h \
 	src/play/passing/passing.h \
@@ -2621,6 +2632,7 @@ HEADERS = \
 	src/tests/constraint_tests/constraint_tests.h \
 	src/tests/containers_tests/containers_tests.h \
 	src/tests/content_tests/content_tests.h \
+	src/tests/contouring_tests/contouring_tests.h \
 	src/tests/conversion_tests/conversion_tests.h \
 	src/tests/convolver_tests/convolver_tests.h \
 	src/tests/cooking_tests/cooking_tests.h \
@@ -2775,6 +2787,7 @@ HEADERS = \
 	src/tests/online_tests/online_tests.h \
 	src/tests/os_tests/os_tests.h \
 	src/tests/osc_tests/osc_tests.h \
+	src/tests/outlining_tests/outlining_tests.h \
 	src/tests/outputs_tests/outputs_tests.h \
 	src/tests/paces_tests/paces_tests.h \
 	src/tests/pacing_tests/pacing_tests.h \
@@ -2865,6 +2878,7 @@ HEADERS = \
 	src/tests/ship_tests/ship_tests.h \
 	src/tests/shots_tests/shots_tests.h \
 	src/tests/sight_tests/sight_tests.h \
+	src/tests/silhouette_tests/silhouette_tests.h \
 	src/tests/skeleton_tests/skeleton_tests.h \
 	src/tests/skinning_tests/skinning_tests.h \
 	src/tests/smoothing_tests/smoothing_tests.h \
@@ -2986,6 +3000,7 @@ HEADERS = \
 	src/workshop/comparing/comparing.h \
 	src/workshop/composing/composing.h \
 	src/workshop/configuring/configuring.h \
+	src/workshop/contouring/contouring.h \
 	src/workshop/cutting/cutting.h \
 	src/workshop/display/display.h \
 	src/workshop/docking/docking.h \
@@ -3091,6 +3106,7 @@ HEADERS = \
 	src/workshop/views/connections/connections.h \
 	src/workshop/views/console/console.h \
 	src/workshop/views/content/content.h \
+	src/workshop/views/contour/contour.h \
 	src/workshop/views/controls/controls.h \
 	src/workshop/views/cues/cues.h \
 	src/workshop/views/curve/curve.h \

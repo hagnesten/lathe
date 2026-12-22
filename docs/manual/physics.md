@@ -390,7 +390,32 @@ In the file each named layer is a line: `layer 3 "bullets" apart 3 5` is layer 3
 
 ## 2D bodies
 
-`rigid_body_2d` and `collider_2d` work the same way on `position_2d` and `rotation_2d`, with `velocity` as a `vector2`, `angular_velocity` in radians a second and `collision_2d` events. A `collider_2d` is a box (`size`), a circle (`radius`) or a capsule (`radius` and `height`, upright). 2D bodies run on the same solver as 3D ones, held to the plane z = 0 and turning only about z, in a world of their own: 2D and 3D bodies do not touch each other. A `tile_map_2d` with `solid` on adds its painted tiles to the 2D world as static boxes, merged across runs of cells ([play.md](play.md#tile-maps)).
+`rigid_body_2d` and `collider_2d` work the same way on `position_2d` and `rotation_2d`, with `velocity` as a `vector2`, `angular_velocity` in radians a second and `collision_2d` events. A `collider_2d` is a box (`size`), a circle (`radius`) a capsule (`radius` and `height`, upright) or an outline of your own (below). 2D bodies run on the same solver as 3D ones, held to the plane z = 0 and turning only about z, in a world of their own: 2D and 3D bodies do not touch each other. A `tile_map_2d` with `solid` on adds its painted tiles to the 2D world as static boxes, merged across runs of cells ([play.md](play.md#tile-maps)).
+
+### Outlines
+
+![The 2D scene view with a traced hill selected: its points lie along the edge of its picture, under cups, rocks and stars that are about to fall](../media/outlines.png)
+
+`shape = outline` takes its shape from an `outline_2d` on the same entity:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `points` | a unit square | up to 32 corners, in the entity's frame, in either direction |
+| `count` | 4 | how many are used |
+| `closed` | on | joins the last to the first and fills the inside; off for a line of ground |
+
+A closed outline can have hollows: a cup holds what falls into it. A moving one is split into convex pieces that act as one body. Its sides must not cross; one whose sides do has no collider.
+
+An open outline is ground of any length: a hill, a cave floor, the wall of a level. It holds what is on the left of the direction it is drawn in, so ground drawn from left to right carries what stands on it, and what comes from below passes through. It needs a still or kinematic body. Things slide over the corners of an outline as over one surface, and do not trip on them.
+
+| To | Do this |
+| --- | --- |
+| Add one | Entity, 2D outline (`outline_add`, `open=true` for ground) |
+| Shape it | drag its points in the 2D scene view; drag the middle of a side to add one, Alt+click a point to remove it, hold Ctrl to snap to a quarter unit |
+| Edit one point | the rows in the inspector, or `outline_point id=@... index=2 x=1 y=0.5`, with `edit=insert` or `edit=remove` |
+| Fit it to a sprite | Entity, Trace sprite outline (`outline_trace id=@...`) |
+
+Tracing follows the edge of the sprite's frame where the picture is at least half opaque, around its largest piece and over its holes. `tolerance` is how many pixels the outline may stray, 1.5 at first; it grows until 32 points are enough.
 
 ## In the editor
 

@@ -24,16 +24,8 @@ bool play::zone_lines ( const world::world& in, world::entity one, bool flat, st
 	if ( flat )
 		origin.z = 0.0;
 
-	if ( world::world_has ( in, one, flat ? in.types.collider_2d : in.types.collider_3d ) ) {
-
-		physics::space scratch;
-		physics::shape form;
-		bool fine = flat ? bodies_shape_2d ( world::world_read ( in, one, in.types.collider_2d ), placed.scale, form ) : bodies_shape_of ( in, one, placed.scale, scratch, form );
-
-		if ( fine )
-			box = physics::shapes_bounds ( form, physics::space_hull_of ( scratch, form ), physics::pose ( ) );
-
-	}
+	if ( world::world_has ( in, one, flat ? in.types.collider_2d : in.types.collider_3d ) )
+		bodies_extent ( in, one, placed.scale, flat, box );
 
 	if ( what.kind == physics::zone_kind::PUSH )
 		zone_lines_arrow ( at, { }, what.push, flat, origin, out );
