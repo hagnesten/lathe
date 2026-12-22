@@ -78,6 +78,8 @@ namespace tests {
 
 	void generated_code_guards_stack_arrays ( check& report );
 
+	void large_frames_touch_every_page ( check& report );
+
 	uint32_t back_word ( const stock::list < uint8_t >& bytes, int32_t at );
 
 	void assemble_maps_calls_to_landing_pads ( check& report );

@@ -4,6 +4,7 @@
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/back/generate/generate.h"
 #include "os/process/machine/machine.h"
+#include "os/threading/threads/threads.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -143,6 +144,7 @@ void tests::encode_matches_the_intel_encodings ( check& report ) {
 		{ back_make ( ops::PAUSE, 8, none, none ), "f3 90" },
 		{ back_make ( ops::GS_LOAD, 8, reg ( MACHINE_RAX, 8 ), code::machine_immediate ( 0x58, 4 ) ), "65 48 8b 04 25 58 00 00 00" },
 		{ back_make ( ops::GS_LOAD, 8, reg ( MACHINE_R9, 8 ), code::machine_immediate ( 0x58, 4 ) ), "65 4c 8b 0c 25 58 00 00 00" },
+		{ back_make ( ops::PROBE, 8, code::machine_immediate ( 0x5000, 4 ), none ), "4c 8d 94 24 00 b0 ff ff 49 89 e3 49 81 eb 00 10 00 00 4d 85 1b 4d 39 d3 75 f1" },
 		{ back_make ( ops::ADD_SECREL, 8, reg ( MACHINE_RCX, 8 ), back_symbol_immediate ( 3 ) ), "48 81 c1 00 00 00 00" },
 		{ back_make ( ops::ADD_SECREL, 8, reg ( MACHINE_R10, 8 ), back_symbol_immediate ( 3 ) ), "49 81 c2 00 00 00 00" },
 		{ back_make ( ops::MFENCE, 8, none, none ), "0f ae f0" }
@@ -635,6 +637,30 @@ uint32_t tests::back_word ( const stock::list < uint8_t >& bytes, int32_t at ) {
 
 }
 
+void tests::large_frames_touch_every_page ( check& report ) {
+
+	const char* letters =
+		"int small ( int k ) { volatile char block [ 20000 ]; block [ 0 ] = 1; block [ 19999 ] = 2; return block [ 0 ] + block [ 19999 ] + k; }\n"
+		"int large ( int k ) { volatile char block [ 600000 ]; block [ 0 ] = 3; block [ 599999 ] = 4; return block [ 0 ] + block [ 599999 ] + small ( k ); }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		conform_race race;
+		os::thread fresh;
+
+		race.run = reinterpret_cast < int32_t ( * ) ( int32_t ) > ( back_function ( program, "large(int)" ) );
+		race.argument = 32;
+
+		if ( report.expect ( race.run && fresh.start ( conform_race_entry, &race ) && fresh.join ( ), "a thread whose stack is new runs it" ) )
+			report.same ( race.result, 42, "and both ends of both blocks are there" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::assemble_maps_calls_to_landing_pads ( check& report ) {
 
 	code::ir_module module;
@@ -869,6 +895,7 @@ void tests::compile_back_tests ( suite& into ) {
 	into.add ( "generated_code_keeps_values_across_calls_and_spills", generated_code_keeps_values_across_calls_and_spills );
 	into.add ( "generated_code_keeps_floats_and_saved_registers_across_calls", generated_code_keeps_floats_and_saved_registers_across_calls );
 	into.add ( "generated_code_guards_stack_arrays", generated_code_guards_stack_arrays );
+	into.add ( "large_frames_touch_every_page", large_frames_touch_every_page );
 	into.add ( "assemble_maps_calls_to_landing_pads", assemble_maps_calls_to_landing_pads );
 	into.add ( "only_reached_functions_are_generated", only_reached_functions_are_generated );
 	into.add ( "volatile_objects_are_read_every_time", volatile_objects_are_read_every_time );

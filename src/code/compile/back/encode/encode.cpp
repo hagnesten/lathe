@@ -790,6 +790,21 @@ bool code::encode_one ( encode_output& out, const machine_instruction& one, bool
 
 		}
 
+		case machine_op::PROBE: {
+
+			const uint8_t loop [ 18 ] = { 0x49, 0x89, 0xE3, 0x49, 0x81, 0xEB, 0x00, 0x10, 0x00, 0x00, 0x4D, 0x85, 0x1B, 0x4D, 0x39, 0xD3, 0x75, 0xF1 };
+
+			encode_byte ( out, 0x4C );
+			encode_byte ( out, 0x8D );
+			encode_byte ( out, 0x94 );
+			encode_byte ( out, 0x24 );
+			encode_value ( out, -a.value, 4 );
+			out.bytes.add ( loop, 18 );
+
+			return true;
+
+		}
+
 		case machine_op::ADD_SECREL: {
 
 			if ( a.kind != machine_kind::REGISTER || machine_is_float_register ( a.reg ) || b.symbol < 0 )

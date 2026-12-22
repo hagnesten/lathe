@@ -110,7 +110,22 @@ bool code::assemble_prologue ( encode_output& out, const assemble_frame& frame, 
 
 	if ( frame.size > 0 ) {
 
-		for ( int64_t probe = ASSEMBLE_PAGE; probe <= frame.size; probe += ASSEMBLE_PAGE ) {
+		int64_t pages = frame.size / ASSEMBLE_PAGE;
+
+		if ( pages > ASSEMBLE_SINGLE_PROBES ) {
+
+			one = machine_instruction ( );
+			one.op = machine_op::PROBE;
+			one.a = machine_immediate ( pages * ASSEMBLE_PAGE, 4 );
+
+			if ( !encode_one ( out, one, false ) )
+				return false;
+
+			pages = 0;
+
+		}
+
+		for ( int64_t probe = ASSEMBLE_PAGE; probe <= pages * ASSEMBLE_PAGE; probe += ASSEMBLE_PAGE ) {
 
 			one = machine_instruction ( );
 			one.op = machine_op::MOV;
