@@ -2215,6 +2215,9 @@
     <Filter Include="src\physics\dynamics\stopping">
       <UniqueIdentifier>{245907C7-BD10-E886-B9A7-42FFF97B20FE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\dynamics\surfaces">
+      <UniqueIdentifier>{81088AB7-BCEF-86F0-6E1D-F3874CD3902A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\dynamics\touching">
       <UniqueIdentifier>{194AF714-79BE-27AE-F526-8753996CCC17}</UniqueIdentifier>
     </Filter>
@@ -2463,6 +2466,12 @@
     </Filter>
     <Filter Include="src\play\striding">
       <UniqueIdentifier>{8F44144D-FB41-EAFA-319A-971EFF026D05}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\surface_lines">
+      <UniqueIdentifier>{0852CBBE-BEFD-E3B6-100A-F4CAB4B0BC81}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\surfacing">
+      <UniqueIdentifier>{E2BBEB45-F7FB-A345-D2A0-4FD55283187A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\swaying">
       <UniqueIdentifier>{F84C9756-34CB-2D15-F010-176A3485C005}</UniqueIdentifier>
@@ -4248,6 +4257,9 @@
     </Filter>
     <Filter Include="src\tests\supplied_tests">
       <UniqueIdentifier>{2F426C2E-C4EC-F082-3167-E79DE0BD2BA3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\surfaces_tests">
+      <UniqueIdentifier>{E896A03A-35B5-1ADA-7926-F2E209FC5748}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\surfacing_tests">
       <UniqueIdentifier>{00F38DBF-FCBE-5103-A869-4198F1F3DA24}</UniqueIdentifier>
@@ -7029,6 +7041,9 @@
     <ClCompile Include="src\physics\dynamics\stopping\stopping.cpp">
       <Filter>src\physics\dynamics\stopping</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\dynamics\surfaces\surfaces.cpp">
+      <Filter>src\physics\dynamics\surfaces</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\dynamics\touching\touching.cpp">
       <Filter>src\physics\dynamics\touching</Filter>
     </ClCompile>
@@ -7262,6 +7277,12 @@
     </ClCompile>
     <ClCompile Include="src\play\striding\striding.cpp">
       <Filter>src\play\striding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\surface_lines\surface_lines.cpp">
+      <Filter>src\play\surface_lines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\surfacing\surfacing.cpp">
+      <Filter>src\play\surfacing</Filter>
     </ClCompile>
     <ClCompile Include="src\play\swaying\swaying.cpp">
       <Filter>src\play\swaying</Filter>
@@ -8888,6 +8909,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\supplied_tests\supplied_tests.cpp">
       <Filter>src\tests\supplied_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\surfaces_tests\surfaces_tests.cpp">
+      <Filter>src\tests\surfaces_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\surfacing_tests\surfacing_tests.cpp">
       <Filter>src\tests\surfacing_tests</Filter>
@@ -11678,6 +11702,9 @@
     <ClInclude Include="src\physics\dynamics\stopping\stopping.h">
       <Filter>src\physics\dynamics\stopping</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\dynamics\surfaces\surfaces.h">
+      <Filter>src\physics\dynamics\surfaces</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\dynamics\touching\touching.h">
       <Filter>src\physics\dynamics\touching</Filter>
     </ClInclude>
@@ -11911,6 +11938,12 @@
     </ClInclude>
     <ClInclude Include="src\play\striding\striding.h">
       <Filter>src\play\striding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\surface_lines\surface_lines.h">
+      <Filter>src\play\surface_lines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\surfacing\surfacing.h">
+      <Filter>src\play\surfacing</Filter>
     </ClInclude>
     <ClInclude Include="src\play\swaying\swaying.h">
       <Filter>src\play\swaying</Filter>
@@ -13585,6 +13618,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\supplied_tests\supplied_tests.h">
       <Filter>src\tests\supplied_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\surfaces_tests\surfaces_tests.h">
+      <Filter>src\tests\surfaces_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\surfacing_tests\surfacing_tests.h">
       <Filter>src\tests\surfacing_tests</Filter>

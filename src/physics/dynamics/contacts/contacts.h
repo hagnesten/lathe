@@ -17,6 +17,7 @@ namespace physics {
 		float restitution = 0.0f;
 		bool touching = false;
 		bool sensor = false;
+		bool driven = false;
 
 	};
 

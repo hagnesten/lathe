@@ -1,6 +1,7 @@
 #include "physics/moving/walking/walking.h"
 #include "physics/collision/tracing/tracing.h"
 #include "physics/dynamics/pieces/pieces.h"
+#include "physics/dynamics/surfaces/surfaces.h"
 #include "stock/math/scalar/scalar.h"
 
 physics::shape physics::walking_shape ( const walk_settings& how, bool crouched, double lifted ) {
@@ -39,6 +40,7 @@ void physics::walking_step ( space& in, const walk_settings& how, const walk_ord
 void physics::walking_order ( walk_run& run, const walk_order& now ) {
 
 	run.order = now;
+	run.how.filter.one_way = now.drop ? one_way_rule::IGNORE : one_way_rule::OBEY;
 
 	if ( now.crouch )
 		run.state.crouched = true;
@@ -110,7 +112,9 @@ void physics::walking_ground ( walk_run& run, double left ) {
 	arc path;
 	arc_hit wall;
 	double time = walking_wish ( run, left, path );
+	stock::vector3d belt = walking_along ( run, walking_belt ( run.in, run.how, state, time ) );
 
+	path.velocity = path.velocity + belt;
 	time = walking_reach ( path, time, run.plane_count > 0 ? run.hold : WALKING_REACH );
 	path.time = time;
 
@@ -153,7 +157,7 @@ void physics::walking_ground ( walk_run& run, double left ) {
 	}
 
 	state.place = arcs_place ( path, time );
-	state.velocity = arcs_velocity ( path, time );
+	state.velocity = arcs_velocity ( path, time ) - belt;
 	state.jump_asked += time;
 	run.time += time;
 
@@ -254,7 +258,7 @@ bool physics::walking_land ( walk_run& run, const arc& path, double left, double
 	state.place = place;
 	state.ground = below.normal;
 	state.stands_on = run.in.bodies [ below.body ].key;
-	state.velocity = velocity - walking_carried ( run.in, state );
+	state.velocity = velocity - walking_carried ( run.in, run.how, state );
 	run.events.push ( { walk_happening::LANDED, run.time, state.stands_on, below.point, below.normal, -state.velocity.y } );
 	state.velocity.y = 0.0;
 	state.grounded = true;
@@ -274,7 +278,7 @@ void physics::walking_leave ( walk_run& run ) {
 
 	walk_state& state = run.state;
 
-	state.velocity = state.velocity + walking_carried ( run.in, state );
+	state.velocity = state.velocity + walking_carried ( run.in, run.how, state );
 	state.grounded = false;
 	state.in_air = 0.0;
 	state.stands_on = 0;
@@ -396,6 +400,7 @@ physics::walk_footing physics::walking_footing ( const space& in, const walk_set
 		return made;
 
 	made.body = hit.body;
+	made.source = hit.source;
 	made.point = hit.point;
 	made.normal = hit.normal;
 	made.height = static_cast < double > ( hit.point.y + ( hit.normal.y - 1.0f ) * radius );
@@ -454,14 +459,46 @@ void physics::walking_hold ( space& in, walk_state& state ) {
 
 }
 
-stock::vector3d physics::walking_carried ( space& in, const walk_state& state ) {
+stock::vector3d physics::walking_belt ( space& in, const walk_settings& how, const walk_state& state, double time ) {
 
 	const body* under = space_body ( in, space_find ( in, state.stands_on ) );
+	const shape* belt = nullptr;
+	int32_t count = under ? pieces_count ( in, *under ) : 0;
 
-	if ( !under || under->kind == body_kind::STATIC )
+	for ( int32_t p = 0; p < count; p++ )
+		if ( surfaces_run ( pieces_at ( in, *under, p ) ) )
+			belt = &pieces_at ( in, *under, p );
+
+	if ( belt && count > 1 ) {
+
+		uint64_t source = walking_footing ( in, how, state.place ).source;
+
+		belt = nullptr;
+
+		for ( int32_t p = 0; p < count; p++ )
+			if ( pieces_at ( in, *under, p ).source == source )
+				belt = &pieces_at ( in, *under, p );
+
+	}
+
+	if ( !belt )
 		return { };
 
-	return stock::precise ( under->velocity + stock::cross ( under->angular_velocity, stock::rough ( state.place ) - under->center ) );
+	stock::vector3 rate = surfaces_rate ( *under, *belt, stock::rough ( state.place ), static_cast < float > ( time ) );
+
+	return { rate.x, 0.0, rate.z };
+
+}
+
+stock::vector3d physics::walking_carried ( space& in, const walk_settings& how, const walk_state& state ) {
+
+	const body* under = space_body ( in, space_find ( in, state.stands_on ) );
+	stock::vector3d belt = walking_belt ( in, how, state, 0.0 );
+
+	if ( !under || under->kind == body_kind::STATIC )
+		return belt;
+
+	return belt + stock::precise ( under->velocity + stock::cross ( under->angular_velocity, stock::rough ( state.place ) - under->center ) );
 
 }
 

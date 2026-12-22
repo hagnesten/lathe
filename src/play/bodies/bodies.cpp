@@ -7,6 +7,7 @@
 #include "play/settling/settling.h"
 #include "play/jointing/jointing.h"
 #include "play/zoning/zoning.h"
+#include "play/surfacing/surfacing.h"
 #include "play/tiling/tiling.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
@@ -39,7 +40,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 16 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d };
+		const int32_t reads [ 20 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d };
 		const int32_t writes [ 12 ] = { types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d, types->joint_3d, types->joint_2d, types->joint_break };
 
 		for ( int32_t type : reads )
@@ -507,6 +508,7 @@ void play::bodies_tiles ( world::world& in, physics::space& space, stock::list <
 			made.collider.kind = physics::shape_kind::BOX;
 			made.collider.half = { stock::max ( static_cast < float > ( one_rect.width ) * map.cell [ 0 ] * sizes.x * 0.5f, BODIES_SMALLEST ), stock::max ( static_cast < float > ( one_rect.height ) * map.cell [ 1 ] * sizes.y * 0.5f, BODIES_SMALLEST ), BODIES_FLAT_DEPTH };
 			made.collider.layer = map.layer;
+			surfacing_skin ( in, one, true, made.collider.skin );
 			physics::space_add_body ( space, made );
 			owners.push ( one );
 

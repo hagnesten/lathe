@@ -1,6 +1,7 @@
 #include "physics/dynamics/touching/touching.h"
 #include "physics/collision/meshing/meshing.h"
 #include "physics/dynamics/pieces/pieces.h"
+#include "physics/dynamics/surfaces/surfaces.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -163,10 +164,14 @@ void physics::touching_mix ( const space& in, contact& out ) {
 
 	piece_part part = pieces_unpack ( out.part );
 
-	if ( pieces_hold ( in, out ) )
-		contacts_mix ( out, pieces_at ( in, in.bodies [ out.a ], part.a ), pieces_at ( in, in.bodies [ out.b ], part.b ) );
+	if ( !pieces_hold ( in, out ) )
+		return;
+
+	contacts_mix ( out, pieces_at ( in, in.bodies [ out.a ], part.a ), pieces_at ( in, in.bodies [ out.b ], part.b ) );
+	out.driven = surfaces_driven ( in, out );
 
 }
+
 void physics::touching_sort_pairs ( space& in ) {
 
 	step_room& room = in.room;
@@ -327,6 +332,7 @@ void physics::touching_shapes ( const space& in, const body& a, const body& b, i
 	}
 
 }
+
 void physics::touching_pair ( const space& in, const touch_plan& plan, collide_room& clip, contact& out ) {
 
 	const body_pair& pair = in.room.pairs [ plan.pair ];
@@ -341,6 +347,9 @@ void physics::touching_pair ( const space& in, const touch_plan& plan, collide_r
 	out.sensor = a.collider.sensor || b.collider.sensor;
 	touching_mix ( in, out );
 	touching_shapes ( in, a, b, pair.part, clip, out.found );
+
+	if ( !out.sensor && surfaces_pass ( in, out, plan.before != SPACE_NONE ) )
+		out.found.count = 0;
 
 	float deepest = FRAMES_HUGE;
 
@@ -438,6 +447,10 @@ void physics::touching_change ( space& in, const contact& now, const contact* be
 		stock::vector3 rate_a = a.velocity + stock::cross ( a.angular_velocity, at - a.center );
 		stock::vector3 rate_b = b.velocity + stock::cross ( b.angular_velocity, at - b.center );
 		stock::vector3 relative = rate_b - rate_a;
+
+		if ( now.driven )
+			relative = relative + surfaces_slip ( in, now, at );
+
 		float along = stock::dot ( now.found.normal, relative );
 
 		change.point = at;

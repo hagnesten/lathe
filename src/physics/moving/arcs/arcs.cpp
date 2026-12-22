@@ -206,6 +206,9 @@ bool physics::arcs_cast ( const space& in, const arc& of, const shape& moving, c
 			arc_hit made;
 			bool met = ground ? arcs_cast_mesh ( of, body_proxy, held, path, *ground, at, made ) : arcs_cast_body ( of, body_proxy, held, shapes_proxy ( form, space_hull_of ( in, form ), room_target ), at, nullptr, made );
 
+			if ( met && surfaces_one_way ( form ) )
+				met = filter.one_way == one_way_rule::SOLID || ( filter.one_way == one_way_rule::OBEY && surfaces_block ( one, form, made.normal, stock::rough ( arcs_velocity ( of, made.time ) ) ) );
+
 			if ( !met || ( out.hit && ( made.time > out.time || ( made.time == out.time && one.key >= out.key ) ) ) )
 				continue;
 

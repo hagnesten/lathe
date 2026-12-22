@@ -1,6 +1,7 @@
 #include "play/flattening/flatten/flatten.h"
 #include "play/attaching/attaching.h"
 #include "play/flattening/handover/handover.h"
+#include "play/surfacing/surfacing.h"
 #include "play/bodies/bodies.h"
 #include "world/queries/queries.h"
 #include "world/resources/resources.h"
@@ -423,6 +424,7 @@ bool play::flatten_build ( world::world& in, const lathe::flatten_3d& settings, 
 		made.position = { at.x, at.y, 0.0f };
 		made.rotation = stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, flatten_roll ( placed.rotation ) );
 		made.has_shape = collider && bodies_shape_2d ( collider, placed.scale, made.collider );
+	surfacing_skin ( in, one, true, made.collider.skin );
 		attaching_find ( in, one, placed.scale, true, parts );
 		attaching_shapes ( in, parts, true, space, made );
 		made.sleeping = made.sleeping && made.has_shape;

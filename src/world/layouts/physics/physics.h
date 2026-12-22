@@ -237,6 +237,38 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::conveyor_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::conveyor_3d, speed, .tip = "How fast the collider's surface runs, in meters a second, turned with the entity" ),
+		ROWS_FIELD ( lathe::conveyor_3d, turn, .tip = "How fast the surface turns about the entity's own up, in degrees a second" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::conveyor_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::conveyor_2d, speed, .tip = "How fast the collider's surface runs, in units a second, turned with the entity" ),
+		ROWS_FIELD ( lathe::conveyor_2d, turn, .tip = "How fast the surface turns about the entity's middle, in degrees a second" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::one_way_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::one_way_3d, open, .tip = "The side that holds, turned with the entity; bodies pass from every other side" ),
+		ROWS_FIELD ( lathe::one_way_3d, spread, .least = 0.0, .most = 89.0, .tip = "How far from open a surface may lean and still hold, in degrees" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::one_way_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::one_way_2d, open, .tip = "The side that holds, turned with the entity; bodies pass from every other side" ),
+		ROWS_FIELD ( lathe::one_way_2d, spread, .least = 0.0, .most = 89.0, .tip = "How far from open a surface may lean and still hold, in degrees" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::force_zone_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::force_zone_3d, kind, .names = rows_names < lathe::zone_kind > ( ), .tip = "What it does to the bodies inside" ),
@@ -308,6 +340,7 @@ namespace world {
 		ROWS_FIELD ( lathe::walker, order_count ),
 		ROWS_FIELD ( lathe::walker, orders ),
 		ROWS_FIELD ( lathe::walker, jumped ),
+		ROWS_FIELD ( lathe::walker, drop, .tip = "Falls through one-way ground while on" ),
 		ROWS_FIELD ( lathe::walker, spare, .spare = true ),
 		ROWS_FIELD ( lathe::walker, velocity, .tip = "Meters a second; written every tick" ),
 		ROWS_FIELD ( lathe::walker, in_air ),

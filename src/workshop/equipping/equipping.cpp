@@ -92,6 +92,22 @@ void workshop::equipping_register ( action_registry& registry ) {
 	made.run = equipping_zone;
 	actions_register ( registry, made, why );
 
+	action_argument kind_of_surface = actions_argument ( "kind", argument_kind::CHOICE, "What its surface does: conveyor carries what lies on it, one_way holds bodies from above and lets them pass from every other side", false, "conveyor" );
+
+	kind_of_surface.choices.push ( stock::text ( "conveyor" ) );
+	kind_of_surface.choices.push ( stock::text ( "one_way" ) );
+	made.arguments.clear ( );
+	made.arguments.push ( kind_of_surface );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with a collider or a tile map, as @id; none to make one", false, "none" ) );
+	made.arguments.push ( actions_argument ( "flat", argument_kind::TRUTH, "With no entity, make it for the 2D world", false, "false" ) );
+	made.name = stock::text ( "surface_add" );
+	made.title = stock::text ( "Add conveyor or one-way ground" );
+	made.description = stock::text ( "Makes the collider of an entity a conveyor or one-way ground, and gives it a collider that fits what it shows when it has none. With no entity it makes a slab 4 meters wide. It is one step." );
+	made.menu = stock::text ( "Entity/Conveyor" );
+	made.keywords = stock::text ( "physics surface conveyor belt treadmill turntable escalator one-way platform jump through pass drop" );
+	made.run = equipping_surface;
+	actions_register ( registry, made, why );
+
 }
 
 const char* workshop::equipping_model_of ( const world::world& in, world::entity one ) {
@@ -398,6 +414,46 @@ bool workshop::equipping_zone ( action_context& at, const action_values& given, 
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 	out.message = stock::text ( water ? "bodies lighter than its density float in it" : kind == lathe::ZONE_DRAW ? "bodies inside are pulled to its middle" : "bodies inside are pushed along its arrow" );
+
+	return true;
+
+}
+
+bool workshop::equipping_surface ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	bool flat = id ? world::world_has ( in, one, in.types.position_2d ) : stock::equal ( given.get ( "flat" ), "true" );
+	bool one_way = stock::equal ( given.get ( "kind" ), "one_way" );
+	const char* named = "";
+
+	if ( id && !one.valid ( ) ) {
+
+		out.message = stock::text ( "there is no entity with that id in the document" );
+
+		return false;
+
+	}
+
+	if ( !id ) {
+
+		id = journal_create ( *at.doc );
+
+		if ( !journal_set ( *at.doc, id, "name.value", one_way ? "\"One-way ground\"" : "\"Conveyor\"" ) || !journal_set ( *at.doc, id, flat ? "position_2d.value" : "position.value", flat ? "0 0" : "0 0 0" ) || !journal_set ( *at.doc, id, flat ? "collider_2d.size" : "collider_3d.size", flat ? "4 0.25" : "4 0.25 2" ) )
+			return false;
+
+	} else if ( !world::world_has ( in, one, flat ? in.types.collider_2d : in.types.collider_3d ) && !world::world_has ( in, one, in.types.tile_map_2d ) && !equipping_collider ( at, id, flat, false, named, out ) ) {
+
+		return false;
+
+	}
+
+	if ( !( one_way ? journal_set ( *at.doc, id, flat ? "one_way_2d.open" : "one_way_3d.open", flat ? "0 1" : "0 1 0" ) : journal_set ( *at.doc, id, flat ? "conveyor_2d.speed" : "conveyor_3d.speed", flat ? "1 0" : "1 0 0" ) ) )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( one_way ? "bodies stand on it and pass through it from below" : "it carries what lies on it along its arrow" );
 
 	return true;
 

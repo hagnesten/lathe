@@ -678,6 +678,7 @@ SOURCES = \
 	src/physics/dynamics/solving/solving.cpp \
 	src/physics/dynamics/space/space.cpp \
 	src/physics/dynamics/stopping/stopping.cpp \
+	src/physics/dynamics/surfaces/surfaces.cpp \
 	src/physics/dynamics/touching/touching.cpp \
 	src/physics/dynamics/waking/waking.cpp \
 	src/physics/dynamics/zones/zones.cpp \
@@ -756,6 +757,8 @@ SOURCES = \
 	src/play/stances/stances.cpp \
 	src/play/stepping/stepping.cpp \
 	src/play/striding/striding.cpp \
+	src/play/surface_lines/surface_lines.cpp \
+	src/play/surfacing/surfacing.cpp \
 	src/play/swaying/swaying.cpp \
 	src/play/taping/taping.cpp \
 	src/play/telling/telling.cpp \
@@ -1298,6 +1301,7 @@ SOURCES = \
 	src/tests/subtick_tests/subtick_tests.cpp \
 	src/tests/suite/suite.cpp \
 	src/tests/supplied_tests/supplied_tests.cpp \
+	src/tests/surfaces_tests/surfaces_tests.cpp \
 	src/tests/surfacing_tests/surfacing_tests.cpp \
 	src/tests/surround_tests/surround_tests.cpp \
 	src/tests/swaying_tests/swaying_tests.cpp \
@@ -2242,6 +2246,7 @@ HEADERS = \
 	src/physics/dynamics/solving/solving.h \
 	src/physics/dynamics/space/space.h \
 	src/physics/dynamics/stopping/stopping.h \
+	src/physics/dynamics/surfaces/surfaces.h \
 	src/physics/dynamics/touching/touching.h \
 	src/physics/dynamics/waking/waking.h \
 	src/physics/dynamics/zones/zones.h \
@@ -2320,6 +2325,8 @@ HEADERS = \
 	src/play/stances/stances.h \
 	src/play/stepping/stepping.h \
 	src/play/striding/striding.h \
+	src/play/surface_lines/surface_lines.h \
+	src/play/surfacing/surfacing.h \
 	src/play/swaying/swaying.h \
 	src/play/taping/taping.h \
 	src/play/telling/telling.h \
@@ -2878,6 +2885,7 @@ HEADERS = \
 	src/tests/subtick_tests/subtick_tests.h \
 	src/tests/suite/suite.h \
 	src/tests/supplied_tests/supplied_tests.h \
+	src/tests/surfaces_tests/surfaces_tests.h \
 	src/tests/surfacing_tests/surfacing_tests.h \
 	src/tests/surround_tests/surround_tests.h \
 	src/tests/swaying_tests/swaying_tests.h \

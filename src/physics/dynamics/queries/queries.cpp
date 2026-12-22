@@ -62,7 +62,8 @@ bool physics::queries_ray ( const space& in, stock::vector3 from, stock::vector3
 			ray_hit hit;
 
 			if ( ground ? tracing_ray ( *ground, at, from, way, hit ) : casting_ray ( form, space_hull_of ( in, form ), at, from, way, hit ) )
-				queries_take ( out, one, index, form, hit.fraction, hit.point, hit.normal );
+				if ( surfaces_meet ( one, form, filter.one_way, hit, way ) )
+					queries_take ( out, one, index, form, hit.fraction, hit.point, hit.normal );
 
 		}
 
@@ -100,7 +101,8 @@ bool physics::queries_cast ( const space& in, const shape& moving, const hull* m
 			ray_hit hit;
 
 			if ( ground ? tracing_sweep ( moving, moving_hull, from, translation, *ground, at, hit ) : casting_shape ( moving, moving_hull, from, translation, form, space_hull_of ( in, form ), at, hit ) )
-				queries_take ( out, one, index, form, hit.fraction, hit.point, hit.normal );
+				if ( surfaces_meet ( one, form, filter.one_way, hit, translation ) )
+					queries_take ( out, one, index, form, hit.fraction, hit.point, hit.normal );
 
 		}
 
@@ -134,6 +136,9 @@ int32_t physics::queries_overlap ( const space& in, const shape& probe, const hu
 
 			const shape& form = pieces_at ( in, one, p );
 			pose there = pose_multiply ( one.place, form.offset );
+
+			if ( filter.one_way != one_way_rule::SOLID && surfaces_one_way ( form ) )
+				continue;
 
 			if ( const mesh* ground = space_mesh_of ( in, form ) )
 				overlap = tracing_touches ( probe, probe_hull, placed, *ground, there );

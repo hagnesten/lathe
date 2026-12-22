@@ -7,6 +7,7 @@
 #include "physics/geometry/shapes/shapes.h"
 #include "physics/collision/casting/casting.h"
 #include "physics/dynamics/space/space.h"
+#include "physics/dynamics/surfaces/surfaces.h"
 
 namespace physics {
 
@@ -16,6 +17,7 @@ namespace physics {
 		bool sensors = false;
 		int32_t skip = SPACE_NONE;
 		int32_t skip_too = SPACE_NONE;
+		one_way_rule one_way = one_way_rule::SOLID;
 
 	};
 

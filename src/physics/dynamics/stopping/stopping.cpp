@@ -1,6 +1,7 @@
 #include "physics/dynamics/stopping/stopping.h"
 #include "physics/collision/tracing/tracing.h"
 #include "physics/dynamics/pieces/pieces.h"
+#include "physics/dynamics/surfaces/surfaces.h"
 #include "physics/dynamics/touching/touching.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -127,6 +128,11 @@ bool physics::stopping_meets ( const space& in, const body& one, const shape& fo
 		return false;
 
 	fraction = hit.fraction;
+
+	bool one_way = surfaces_one_way ( form ) || surfaces_one_way ( target );
+
+	if ( one_way && ( fraction <= 0.0f || !surfaces_block ( other, target, hit.normal, way ) || !surfaces_block ( one, form, -hit.normal, -way ) ) )
+		return false;
 
 	if ( fraction <= 0.0f )
 		return stopping_presses ( in, middle.position, core.radius, way, target, at );

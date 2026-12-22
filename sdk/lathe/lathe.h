@@ -987,6 +987,34 @@ namespace lathe {
 
 	};
 
+	struct conveyor_3d {
+
+		vector3 speed = { 1.0f, 0.0f, 0.0f };
+		float turn = 0.0f;
+
+	};
+
+	struct conveyor_2d {
+
+		vector2 speed = { 1.0f, 0.0f };
+		float turn = 0.0f;
+
+	};
+
+	struct one_way_3d {
+
+		vector3 open = { 0.0f, 1.0f, 0.0f };
+		float spread = 60.0f;
+
+	};
+
+	struct one_way_2d {
+
+		vector2 open = { 0.0f, 1.0f };
+		float spread = 60.0f;
+
+	};
+
 	enum zone_kind : uint32_t {
 
 		ZONE_PUSH = 0,
@@ -1103,7 +1131,8 @@ namespace lathe {
 	enum walker_key : uint32_t {
 
 		WALKER_JUMP = 1,
-		WALKER_CROUCH = 2
+		WALKER_CROUCH = 2,
+		WALKER_DROP = 4
 
 	};
 
@@ -1150,7 +1179,8 @@ namespace lathe {
 		uint32_t order_count = 0;
 		walker_order orders [ LATHE_WALKER_ORDERS ];
 		bool jumped = false;
-		bool spare [ 3 ] = { };
+		bool drop = false;
+		bool spare [ 2 ] = { };
 		vector3d velocity;
 		double in_air = 0.0;
 		double jump_asked = 1000.0;
@@ -3270,7 +3300,7 @@ namespace lathe {
 
 	};
 
-	inline void walker_steer ( walker& who, const input& given, double step, uint32_t jump, uint32_t crouch = 0 ) {
+	inline void walker_steer ( walker& who, const input& given, double step, uint32_t jump, uint32_t crouch = 0, uint32_t drop = 0 ) {
 
 		vector2 before;
 
@@ -3290,7 +3320,7 @@ namespace lathe {
 
 			made.wish = { part.move.x * c - part.move.y * s, 0.0f, part.move.x * s + part.move.y * c };
 			made.at = part.from;
-			made.keys = ( part.pressed & jump ? WALKER_JUMP : 0u ) | ( part.buttons & crouch ? WALKER_CROUCH : 0u );
+			made.keys = ( part.pressed & jump ? WALKER_JUMP : 0u ) | ( part.buttons & crouch ? WALKER_CROUCH : 0u ) | ( part.buttons & drop ? WALKER_DROP : 0u );
 			before = part.move;
 
 		}

@@ -1,5 +1,6 @@
 #include "physics/dynamics/solving/solving.h"
 #include "physics/dynamics/stopping/stopping.h"
+#include "physics/dynamics/surfaces/surfaces.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -395,6 +396,9 @@ void physics::solving_ready ( space& in, const solve_step& step, int32_t group )
 		one.contacts [ lane ] = room.pushing [ room.contact_colors.order [ from.first + lane ] ];
 
 	lanes_prepare ( in.contacts, in.bodies, room.motions, step.contact, one );
+
+	if ( one.driven )
+		surfaces_lanes ( in, one );
 
 }
 

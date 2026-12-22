@@ -646,6 +646,7 @@
     <ClCompile Include="src\physics\dynamics\solving\solving.cpp" />
     <ClCompile Include="src\physics\dynamics\space\space.cpp" />
     <ClCompile Include="src\physics\dynamics\stopping\stopping.cpp" />
+    <ClCompile Include="src\physics\dynamics\surfaces\surfaces.cpp" />
     <ClCompile Include="src\physics\dynamics\touching\touching.cpp" />
     <ClCompile Include="src\physics\dynamics\waking\waking.cpp" />
     <ClCompile Include="src\physics\dynamics\zones\zones.cpp" />
@@ -724,6 +725,8 @@
     <ClCompile Include="src\play\stances\stances.cpp" />
     <ClCompile Include="src\play\stepping\stepping.cpp" />
     <ClCompile Include="src\play\striding\striding.cpp" />
+    <ClCompile Include="src\play\surface_lines\surface_lines.cpp" />
+    <ClCompile Include="src\play\surfacing\surfacing.cpp" />
     <ClCompile Include="src\play\swaying\swaying.cpp" />
     <ClCompile Include="src\play\taping\taping.cpp" />
     <ClCompile Include="src\play\telling\telling.cpp" />
@@ -1266,6 +1269,7 @@
     <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
     <ClCompile Include="src\tests\supplied_tests\supplied_tests.cpp" />
+    <ClCompile Include="src\tests\surfaces_tests\surfaces_tests.cpp" />
     <ClCompile Include="src\tests\surfacing_tests\surfacing_tests.cpp" />
     <ClCompile Include="src\tests\surround_tests\surround_tests.cpp" />
     <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp" />
@@ -2197,6 +2201,7 @@
     <ClInclude Include="src\physics\dynamics\solving\solving.h" />
     <ClInclude Include="src\physics\dynamics\space\space.h" />
     <ClInclude Include="src\physics\dynamics\stopping\stopping.h" />
+    <ClInclude Include="src\physics\dynamics\surfaces\surfaces.h" />
     <ClInclude Include="src\physics\dynamics\touching\touching.h" />
     <ClInclude Include="src\physics\dynamics\waking\waking.h" />
     <ClInclude Include="src\physics\dynamics\zones\zones.h" />
@@ -2275,6 +2280,8 @@
     <ClInclude Include="src\play\stances\stances.h" />
     <ClInclude Include="src\play\stepping\stepping.h" />
     <ClInclude Include="src\play\striding\striding.h" />
+    <ClInclude Include="src\play\surface_lines\surface_lines.h" />
+    <ClInclude Include="src\play\surfacing\surfacing.h" />
     <ClInclude Include="src\play\swaying\swaying.h" />
     <ClInclude Include="src\play\taping\taping.h" />
     <ClInclude Include="src\play\telling\telling.h" />
@@ -2833,6 +2840,7 @@
     <ClInclude Include="src\tests\subtick_tests\subtick_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
     <ClInclude Include="src\tests\supplied_tests\supplied_tests.h" />
+    <ClInclude Include="src\tests\surfaces_tests\surfaces_tests.h" />
     <ClInclude Include="src\tests\surfacing_tests\surfacing_tests.h" />
     <ClInclude Include="src\tests\surround_tests\surround_tests.h" />
     <ClInclude Include="src\tests\swaying_tests\swaying_tests.h" />

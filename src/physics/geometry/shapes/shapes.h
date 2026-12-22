@@ -23,6 +23,15 @@ namespace physics {
 
 	};
 
+	struct surface {
+
+		stock::vector3 run;
+		stock::vector3 turn;
+		stock::vector3 open;
+		float lean = 0.0f;
+
+	};
+
 	struct shape {
 
 		shape_kind kind = shape_kind::BOX;
@@ -39,6 +48,7 @@ namespace physics {
 		bool sensor = false;
 		bool flat = false;
 		uint64_t source = 0;
+		surface skin;
 
 	};
 

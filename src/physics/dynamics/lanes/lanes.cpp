@@ -8,6 +8,7 @@ void physics::lanes_prepare ( const stock::list < contact >& contacts, const sto
 
 	one.count = 0;
 	one.bounces = false;
+	one.driven = false;
 
 	for ( int32_t lane = 0; lane < WIDE_LANES && one.contacts [ lane ] >= 0; lane++ ) {
 
@@ -35,6 +36,7 @@ void physics::lanes_prepare ( const stock::list < contact >& contacts, const sto
 		one.impulse_scale [ lane ] = held.impulse_scale;
 		one.count = stock::max ( one.count, from.found.count );
 		one.bounces = one.bounces || from.restitution != 0.0f;
+		one.driven = one.driven || from.driven;
 
 		for ( int32_t k = 0; k < from.found.count; k++ ) {
 
@@ -319,6 +321,14 @@ void physics::lanes_solve ( contact_lanes& one, stock::list < motion >& motions,
 		stock::wide_vector3 sliding = lanes_rate ( point, a, b );
 		stock::wide_float first = point.impulses [ 1 ] - point.masses [ 1 ] * stock::dot ( one.directions [ 1 ], sliding );
 		stock::wide_float second = point.impulses [ 2 ] - point.masses [ 2 ] * stock::dot ( one.directions [ 2 ], sliding );
+
+		if ( one.driven ) {
+
+			first -= point.masses [ 1 ] * point.drive [ 0 ];
+			second -= point.masses [ 2 ] * point.drive [ 1 ];
+
+		}
+
 		stock::wide_float limit = one.friction * point.impulses [ 0 ];
 		stock::wide_float size = stock::wide_sqrt ( first * first + second * second );
 		stock::wide_float scale = stock::wide_pick ( size > limit, limit / size, whole );

@@ -8,7 +8,7 @@
 #include "world/links/smoothing/smoothing.h"
 #include "physics/dynamics/space/space.h"
 
-#define SHARING_TYPES 13
+#define SHARING_TYPES 15
 #define SHARING_FORM_BYTES 72
 
 namespace play {
@@ -19,6 +19,7 @@ namespace play {
 		uint32_t spare = 0;
 		uint64_t model = 0;
 		uint64_t parts = 0;
+		uint64_t skin = 0;
 		uint8_t collider [ SHARING_FORM_BYTES ] = { };
 
 	};

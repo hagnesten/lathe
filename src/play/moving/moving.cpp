@@ -25,7 +25,7 @@ void play::moving_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 11 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->rotation_2d, types->plane_3d };
+		const int32_t reads [ 15 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->rotation_2d, types->plane_3d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d };
 		const int32_t writes [ 9 ] = { types->position, types->position_2d, types->rotation, types->rigid_body_3d, types->rigid_body_2d, types->walker, types->walker_event, types->thrown, types->thrown_event };
 
 		for ( int32_t type : reads )
@@ -109,10 +109,10 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 	};
 
 	if ( count == 0 )
-		orders [ count++ ] = { 0.0, wish_of ( who.wish ), who.jump, who.crouch };
+		orders [ count++ ] = { 0.0, wish_of ( who.wish ), who.jump, who.crouch, who.drop };
 	else
 		for ( int32_t i = 0; i < count; i++ )
-			orders [ i ] = { static_cast < double > ( who.orders [ i ].at ) * step, wish_of ( who.orders [ i ].wish ), ( who.orders [ i ].keys & lathe::WALKER_JUMP ) != 0, ( who.orders [ i ].keys & lathe::WALKER_CROUCH ) != 0 };
+			orders [ i ] = { static_cast < double > ( who.orders [ i ].at ) * step, wish_of ( who.orders [ i ].wish ), ( who.orders [ i ].keys & lathe::WALKER_JUMP ) != 0, ( who.orders [ i ].keys & lathe::WALKER_CROUCH ) != 0, ( who.orders [ i ].keys & lathe::WALKER_DROP ) != 0 };
 
 	world::entity stands_on;
 
@@ -258,6 +258,7 @@ void play::moving_flight ( const world::world& in, const shared_space& of, world
 	how.friction = static_cast < double > ( what.friction );
 	how.rest_speed = static_cast < double > ( what.rest_speed );
 	how.filter.layers = what.layers;
+	how.filter.one_way = physics::one_way_rule::OBEY;
 	how.filter.skip = sharing_find ( of, one );
 	how.filter.skip_too = sharing_find ( of, thrower );
 
@@ -339,6 +340,7 @@ void play::moving_settings ( const lathe::walker& from, double gravity, physics:
 	out.late_jump = static_cast < double > ( from.late_jump );
 	out.early_jump = static_cast < double > ( from.early_jump );
 	out.filter.layers = from.layers;
+	out.filter.one_way = physics::one_way_rule::OBEY;
 
 }
 

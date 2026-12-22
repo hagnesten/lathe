@@ -1,6 +1,7 @@
 #include "physics/dynamics/space/space.h"
 #include "physics/dynamics/touching/touching.h"
 #include "physics/dynamics/pieces/pieces.h"
+#include "physics/dynamics/surfaces/surfaces.h"
 #include "physics/dynamics/waking/waking.h"
 #include "physics/dynamics/solving/solving.h"
 #include "stock/containers/sorting/sorting.h"
@@ -455,6 +456,8 @@ void physics::space_step ( space& in, float step, jobs::pool* workers ) {
 
 	in.events.clear ( );
 	in.broken.clear ( );
+	in.room.step = step;
+	surfaces_wake ( in );
 	space_prepare ( in );
 	touching_find_pairs ( in, workers );
 	touching_collide ( in, workers );
@@ -630,6 +633,9 @@ void physics::space_sleep ( space& in ) {
 
 		const body& a = in.bodies [ touch.a ];
 		const body& b = in.bodies [ touch.b ];
+
+		if ( touch.driven )
+			in.room.island_rest [ space_island_root ( in, a.kind == body_kind::DYNAMIC ? touch.a : touch.b ) ] = 0.0f;
 
 		if ( a.kind == body_kind::KINEMATIC && b.kind == body_kind::DYNAMIC && ( stock::length_squared ( a.velocity ) > 0.0f || stock::length_squared ( a.angular_velocity ) > 0.0f ) )
 			in.room.island_rest [ space_island_root ( in, touch.b ) ] = 0.0f;

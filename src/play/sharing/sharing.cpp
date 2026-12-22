@@ -4,6 +4,7 @@
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
 #include "play/forming/forming.h"
+#include "play/surfacing/surfacing.h"
 #include "play/tiling/tiling.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
@@ -73,7 +74,9 @@ void play::sharing_types ( const world::world& in, bool flat, int32_t* out ) {
 		flat ? types.collider_2d : types.collider_3d,
 		flat ? types.tile_map_2d : types.plane_3d,
 		flat ? types.flatten_3d : TYPES_NONE,
-		flat ? TYPES_NONE : types.model_3d
+		flat ? TYPES_NONE : types.model_3d,
+		flat ? types.conveyor_2d : types.conveyor_3d,
+		flat ? types.one_way_2d : types.one_way_3d
 
 	};
 
@@ -331,8 +334,10 @@ uint64_t play::sharing_tiles ( const world::world& in, world::entity map ) {
 	world::placed_transform placed = drawing_place ( in, map );
 	const float size [ 2 ] = { read.cell [ 0 ], read.cell [ 1 ] };
 	const uint32_t facts [ 5 ] = { read.width, read.height, read.stored_width, read.stored_height, read.layer };
+	uint64_t skin = surfacing_hash ( in, map, true );
 	uint64_t hash = stock::hash_bytes ( &placed, sizeof ( placed ), 1 );
 
+	hash = stock::hash_bytes ( &skin, 8, hash );
 	hash = stock::hash_bytes ( size, sizeof ( size ), hash );
 	hash = stock::hash_bytes ( facts, sizeof ( facts ), hash );
 
@@ -465,6 +470,7 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 
 	attaching_find ( in, one, placed.scale, of.flat, parts );
 	form.parts = attaching_hash ( in, parts, of.flat );
+	form.skin = surfacing_hash ( in, one, of.flat );
 
 	for ( const attached_part& part : parts )
 		sharing_hold ( of, part.one.index, one );
@@ -480,6 +486,7 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 	} else {
 
 		made.has_shape = collider && ( of.flat ? bodies_shape_2d ( collider, form.scale, made.collider ) : bodies_shape_of ( in, one, form.scale, of.space, made.collider ) );
+		surfacing_skin ( in, one, of.flat, made.collider.skin );
 		attaching_shapes ( in, parts, of.flat, of.space, made );
 		sharing_reuse_all ( of, made );
 

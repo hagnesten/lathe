@@ -3,6 +3,7 @@
 #include "gpu/formats/formats.h"
 #include "play/joint_lines/joint_lines.h"
 #include "play/zone_lines/zone_lines.h"
+#include "play/surface_lines/surface_lines.h"
 #include "play/moving_lines/moving_lines.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/views/scene/scene.h"
@@ -71,12 +72,12 @@ world::placed_transform workshop::views_space_body ( const world::world& in, wor
 
 void workshop::views_space_collider ( world::world& in, world::entity one, const double* eye, stock::list < graphics::mesh_line >& out ) {
 
-	const float colors [ 5 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.98f, 0.72f, 0.26f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f } };
+	const float colors [ 6 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.98f, 0.72f, 0.26f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f } };
 	stock::list < stock::vector3d > outline;
 
-	for ( int32_t pass = 0; pass < 5; pass++ ) {
+	for ( int32_t pass = 0; pass < 6; pass++ ) {
 
-		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::flatten_lines ( in, one, outline ) : pass == 2 ? play::joint_lines ( in, one, false, outline ) : pass == 3 ? play::zone_lines ( in, one, false, outline ) : play::moving_lines ( in, one, outline ) ) )
+		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::flatten_lines ( in, one, outline ) : pass == 2 ? play::joint_lines ( in, one, false, outline ) : pass == 3 ? play::zone_lines ( in, one, false, outline ) : pass == 4 ? play::surface_lines ( in, one, false, outline ) : play::moving_lines ( in, one, outline ) ) )
 			continue;
 
 		for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {

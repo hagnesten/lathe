@@ -62,6 +62,7 @@ namespace physics {
 		stock::vector3d wish;
 		bool jump = false;
 		bool crouch = false;
+		bool drop = false;
 
 	};
 
@@ -95,6 +96,7 @@ namespace physics {
 
 		bool found = false;
 		int32_t body = SPACE_NONE;
+		uint64_t source = 0;
 		double height = 0.0;
 		stock::vector3 point;
 		stock::vector3 normal;
@@ -104,7 +106,7 @@ namespace physics {
 	struct walk_run {
 
 		space& in;
-		const walk_settings& how;
+		walk_settings how;
 		walk_state& state;
 		stock::list < walk_event >& events;
 		walk_order order;
@@ -149,11 +151,13 @@ namespace physics {
 
 	bool walking_fits ( const space& in, const walk_settings& how, bool crouched, stock::vector3d place );
 
+	stock::vector3d walking_belt ( space& in, const walk_settings& how, const walk_state& state, double time );
+
 	void walking_ride ( space& in, walk_state& state );
 
 	void walking_hold ( space& in, walk_state& state );
 
-	stock::vector3d walking_carried ( space& in, const walk_state& state );
+	stock::vector3d walking_carried ( space& in, const walk_settings& how, const walk_state& state );
 
 	void walking_clear ( const space& in, const walk_settings& how, walk_state& state );
 

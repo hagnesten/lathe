@@ -144,6 +144,32 @@ A resting body sleeps in a zone as it does elsewhere, and wakes when the zone ch
 
 Entity, Force zone (`zone_add kind=water`) makes a zone, or turns the space of an entity into one with `id=@...`. A selected zone draws the arrow of its push or flow, the ring where its pull is full, or its water level.
 
+## Conveyors and one-way ground
+
+![The scene view with a conveyor selected: crates ride the belt onto a turntable, and a crate and a ball stand on a shelf they were thrown up through](../media/conveyors.png)
+
+A `conveyor_3d` on the entity of a collider makes the collider's surface run while the collider itself stays where it is. Whatever touches it is carried by friction, so a slippery crate takes longer to come up to speed and a heavy push still slides it.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `speed` | 1 0 0 | how fast the surface runs, in meters a second, turned with the entity |
+| `turn` | 0 | how fast it turns about the entity's own up, in degrees a second: a turntable |
+
+Every side of the collider runs the same way. Changing the speed wakes what lies on the belt; bodies do not fall asleep on one that runs.
+
+A `one_way_3d` lets bodies through its collider from every side but one, for ledges to jump up through.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `open` | 0 1 0 | the side that holds, turned with the entity |
+| `spread` | 60 | how far from `open` a surface may lean and still hold, in degrees |
+
+A body that turns back while it is still partly inside falls out again. Rays and shape casts from game code meet one-way ground from both sides.
+
+Both work on a collider of its own and on a part of a larger body, where each part runs by itself. `conveyor_2d` and `one_way_2d` do the same for 2D bodies, and on the solid tiles of a tile map; in 2D `turn` spins the surface about the entity's middle, as a roller does.
+
+Entity, Conveyor (`surface_add kind=conveyor` or `kind=one_way`) makes a slab of either kind, or adds one to the entity named with `id=@...`. A selected one draws an arrow along its speed or toward the side that holds, and a ring when it turns.
+
 ## Walkers
 
 ![The scene view paused at tick 70: a blue walker climbs steps, a crouched one rides a lift, and the selected ball's path is drawn ahead of it in green, down to the ground and up again](../media/movement.png)
@@ -163,7 +189,8 @@ A `walker` is a person or creature that walks, jumps, crouches, climbs steps, sl
 | `layers` | all | the layers it collides with |
 | `wish` | 0 0 0 | where it should go, level, 1 long for full speed |
 | `jump`, `crouch` | off | jump at the start of the next tick; crouch while on, and stand up when there is room |
-| `order_count`, `orders` | 0 | what is asked inside the next tick, each with its moment; at most 16, used instead of `wish`, `jump` and `crouch` when there are any |
+| `drop` | off | fall through one-way ground while on |
+| `order_count`, `orders` | 0 | what is asked inside the next tick, each with its moment; at most 16, used instead of `wish`, `jump`, `crouch` and `drop` when there are any |
 | `grounded`, `crouched`, `velocity`, `ground`, `stands_on` | | written every tick: how it stands, moves and on what |
 
 The remaining fields hold what it remembers from one tick to the next. To launch a walker, set `velocity` and turn `grounded` off.
@@ -177,12 +204,12 @@ void steer ( lathe::query < lathe::walker& > heroes, const lathe::input& given, 
 void game::steer ( lathe::query < lathe::walker& > heroes, const lathe::input& given, const lathe::tick& now ) {
 
 	for ( auto [ who ] : heroes )
-		lathe::walker_steer ( who, given, now.step, JUMP, CROUCH );
+		lathe::walker_steer ( who, given, now.step, JUMP, CROUCH, DROP );
 
 }
 ```
 
-It walks where `move` points as seen along `aim`, -z when the aim is 0, and follows both as they change inside the tick. `JUMP` and `CROUCH` are action bits, as in `buttons`.
+It walks where `move` points as seen along `aim`, -z when the aim is 0, and follows both as they change inside the tick. `JUMP`, `CROUCH` and `DROP` are action bits, as in `buttons`.
 
 The system `lathe_movement` moves walkers before the physics step. It works each stretch between two orders out as an exact arc, and solves for the moments it meets, leaves or lands on something, so the same timed input takes a walker to the same place at any tick rate. At 30, 60, 64 and 128 ticks a second, a six second run over steps, along walls, up a slope and through four jumps ends within a millimeter of where 1000 ticks a second takes it, with every landing within 0.2 ms. Sliding around a rounded corner, or turning while walking, can differ by up to a centimeter and a half.
 

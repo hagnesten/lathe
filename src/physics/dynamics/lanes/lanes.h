@@ -50,6 +50,7 @@ namespace physics {
 		stock::wide_float impulses [ 3 ] = { };
 		stock::wide_float most_impulse = { };
 		stock::wide_float approach = { };
+		stock::wide_float drive [ 2 ] = { };
 
 	};
 
@@ -58,6 +59,7 @@ namespace physics {
 		int32_t contacts [ WIDE_LANES ] = { -1, -1, -1, -1 };
 		int32_t count = 0;
 		bool bounces = false;
+		bool driven = false;
 		lane_body a;
 		lane_body b;
 		stock::wide_vector3 directions [ 3 ];

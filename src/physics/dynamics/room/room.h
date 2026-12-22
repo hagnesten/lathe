@@ -84,6 +84,7 @@ namespace physics {
 
 	struct step_room {
 
+		float step = 0.0f;
 		jobs::gang gang;
 		step_hand hands [ GANG_MOST ];
 		stock::list < body_pair > pairs;

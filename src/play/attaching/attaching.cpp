@@ -1,5 +1,7 @@
 #include "play/attaching/attaching.h"
 #include "play/bodies/bodies.h"
+#include "play/surfacing/surfacing.h"
+#include "physics/dynamics/surfaces/surfaces.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/containers/sorting/sorting.h"
@@ -96,9 +98,11 @@ uint64_t play::attaching_hash ( const world::world& in, const stock::list < atta
 
 		uint64_t key = bodies_key ( part.one );
 		uint64_t model = flat ? 0 : bodies_model_hash ( in, part.one );
+		uint64_t skin = surfacing_hash ( in, part.one, flat );
 
 		hash = stock::hash_bytes ( &key, 8, hash );
 		hash = stock::hash_bytes ( &model, 8, hash );
+		hash = stock::hash_bytes ( &skin, 8, hash );
 		hash = stock::hash_bytes ( &part.place.position, 24, hash );
 		hash = stock::hash_bytes ( &part.place.rotation, 16, hash );
 		hash = stock::hash_bytes ( &part.place.scale, 12, hash );
@@ -129,6 +133,8 @@ void play::attaching_shapes ( const world::world& in, const stock::list < attach
 
 		form.offset = physics::pose_multiply ( place, form.offset );
 		form.source = bodies_key ( part.one );
+		surfacing_skin ( in, part.one, flat, form.skin );
+		physics::surfaces_under ( place, form );
 
 		if ( out.has_shape )
 			out.extras.push ( form );
