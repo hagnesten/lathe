@@ -95,6 +95,9 @@ bool play::music_open ( sound::stream_source& source, const stock::text& path, b
 	if ( sound::notes_known ( path ) )
 		return music_open_song ( source, path, looping, why );
 
+	if ( sound::tracked_known ( path ) )
+		return music_open_tracked ( source, path, looping, why );
+
 	content::mounted_range* packed = content::ranging_open ( path );
 
 	if ( !packed )
@@ -134,6 +137,19 @@ bool play::music_open_song ( sound::stream_source& source, const stock::text& pa
 	}
 
 	return sound::stream_open_song ( source, song, bank, MUSIC_SONG_RATE, looping, why );
+
+}
+
+bool play::music_open_tracked ( sound::stream_source& source, const stock::text& path, bool looping, stock::text& why ) {
+
+	stock::list < uint8_t > module;
+
+	if ( content::mounting_load ( path, module ) == os::file_error::NONE )
+		return sound::stream_open_tracked ( source, module, MUSIC_SONG_RATE, looping, why );
+
+	why = stock::text ( "the file is missing" );
+
+	return false;
 
 }
 

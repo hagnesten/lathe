@@ -176,6 +176,33 @@ bool sound::stream_open_song ( stream_source& source, const stock::list < uint8_
 
 }
 
+bool sound::stream_open_tracked ( stream_source& source, const stock::list < uint8_t >& module, int32_t sample_rate, bool looping, stock::text& why ) {
+
+	stream_close ( source );
+	source.tracked = stock::create < tracked_feed > ( stock::memory_tag::SOUND );
+	source.kind = stream_kind::TRACKED;
+	source.channels = 2;
+	source.sample_rate = sample_rate;
+
+	if ( !tracked_feed_open ( *source.tracked, module, sample_rate, why ) || !stream_ring_make ( source ) ) {
+
+		stream_close ( source );
+
+		return false;
+
+	}
+
+	source.frames = source.tracked->last + TRACKED_FALL;
+	source.loop_start = source.tracked->loop_start;
+	source.loop_end = source.tracked->last;
+	source.looping.store ( looping ? 1 : 0 );
+	stream_restart ( source, 0 );
+	stream_fill ( source, STREAM_CHUNKS_OPENING );
+
+	return true;
+
+}
+
 bool sound::stream_open_live ( stream_source& source, int32_t channels, int32_t sample_rate, int32_t lead ) {
 
 	stream_close ( source );
@@ -398,7 +425,9 @@ void sound::stream_close ( stream_source& source ) {
 	source.flac = flac_feed ( );
 	mp3_feed_close ( source.mp3 );
 	stock::destroy ( source.song );
+	stock::destroy ( source.tracked );
 	source.song = nullptr;
+	source.tracked = nullptr;
 	source.held.clear ( );
 
 }
@@ -452,6 +481,8 @@ void sound::stream_restart ( stream_source& source, int64_t frame, bool around )
 		mp3_feed_seek ( source.mp3, source.at );
 	else if ( source.kind == stream_kind::SONG )
 		song_feed_seek ( *source.song, source.at, around );
+	else if ( source.kind == stream_kind::TRACKED )
+		tracked_feed_seek ( *source.tracked, source.at, around );
 
 }
 
@@ -476,6 +507,8 @@ int32_t sound::stream_produce ( stream_source& source, int32_t count ) {
 		got = mp3_feed_read ( source.mp3, source.scratch, wanted );
 	else if ( source.kind == stream_kind::SONG )
 		got = song_feed_read ( *source.song, source.scratch, wanted );
+	else if ( source.kind == stream_kind::TRACKED )
+		got = tracked_feed_read ( *source.tracked, source.scratch, wanted );
 	else
 		for ( int32_t c = 0; c < source.channels; c++ )
 			stock::bytes_copy ( source.scratch [ c ], source.held.plane ( c ) + source.at, static_cast < int64_t > ( wanted ) * static_cast < int64_t > ( sizeof ( float ) ) );

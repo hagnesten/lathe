@@ -10,6 +10,7 @@
 #include "sound/sources/flac_feed/flac_feed.h"
 #include "sound/sources/mp3_feed/mp3_feed.h"
 #include "sound/sources/song_feed/song_feed.h"
+#include "sound/sources/tracked_feed/tracked_feed.h"
 #include "sound/blocks/block/block.h"
 
 #define STREAM_CHANNELS_MOST 16
@@ -29,6 +30,7 @@ namespace sound {
 		MP3,
 		CLIP,
 		SONG,
+		TRACKED,
 		LIVE,
 		BLOCK
 
@@ -54,6 +56,7 @@ namespace sound {
 		flac_feed flac;
 		mp3_feed mp3;
 		song_feed* song = nullptr;
+		tracked_feed* tracked = nullptr;
 		clip held;
 		block_unit code;
 		int32_t glides [ BLOCK_KNOBS_MOST ] = { };
@@ -85,6 +88,8 @@ namespace sound {
 	bool stream_open_held ( stream_source& source, stock::text& why );
 
 	bool stream_open_song ( stream_source& source, const stock::list < uint8_t >& song, stock::list < uint8_t >& bank, int32_t sample_rate, bool looping, stock::text& why );
+
+	bool stream_open_tracked ( stream_source& source, const stock::list < uint8_t >& module, int32_t sample_rate, bool looping, stock::text& why );
 
 	bool stream_open_live ( stream_source& source, int32_t channels, int32_t sample_rate, int32_t lead );
 

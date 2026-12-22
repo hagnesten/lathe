@@ -240,6 +240,14 @@ Songs are read with one track or many, with tempo changes, and timed in beats or
 
 A looping song goes round between the markers `loopStart` and `loopEnd`, or from control 111 to the end, or as a whole. Going round, notes still held at the start of the loop sound again, and those that ring out keep ringing. A song that does not loop ends when its last note has died away, at most 10 seconds after its last event.
 
+### Songs from trackers
+
+A `.mod`, `.s3m`, `.xm` or `.it` file holds its notes and its own samples, so it needs no sound bank. It plays wherever a MIDI file can, and is made in any program that saves one of the four kinds.
+
+Every module goes round the way it was written: from its last row back to the row it names, with the notes that ring at the end carried into the next round. The point is found by reading the whole song when it opens, so `music` knows its length and its loop. A module that does not loop ends where it would first play a row again.
+
+Read are up to 64 channels, 16 bit and packed samples, loops there and back, volume, pan and pitch envelopes, notes that sound on behind the next one, the filter of `.it` files, and the commands of each kind's columns. What each row does follows the kind of file it is in. Pan keeps the loudness even across the two sides. Samples in stereo, plugins and MIDI commands inside a module are not read, nor are `.xm` files from before version 1.04 and the instruments of `.it` files from before 2.00; the Console says so.
+
 ## Scores
 
 `music` plays one file and crossfades to another whenever it is told. A score knows the beat: it holds several parts, repeats each over its own number of bars, and changes from one to another on the beat, the bar or the end of the part, to the exact sample.

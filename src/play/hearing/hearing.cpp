@@ -654,7 +654,7 @@ sound::voice_id play::hearing_voice_of ( hearing_state& state, const stock::text
 
 	}
 
-	if ( sound::notes_known ( path ) ) {
+	if ( sound::notes_known ( path ) || sound::tracked_known ( path ) ) {
 
 		stock::text why;
 		music_span span;

@@ -2323,6 +2323,9 @@
     <Filter Include="src\sound\sources\supply">
       <UniqueIdentifier>{A10987CE-601C-931B-245E-5388EACF9656}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\sources\tracked_feed">
+      <UniqueIdentifier>{312B1225-9EC3-3ECA-7654-6EB42F3A2B2C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\sources\wav_feed">
       <UniqueIdentifier>{DF5BD196-B2DA-AEB3-F31D-29382F48C1E7}</UniqueIdentifier>
     </Filter>
@@ -2343,6 +2346,33 @@
     </Filter>
     <Filter Include="src\sound\tones\weave">
       <UniqueIdentifier>{06D703A8-00D6-004F-3469-B5FC1EB97274}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\tracked">
+      <UniqueIdentifier>{6C564A61-2959-936C-D376-03290D2D6C57}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\tracked\it_file">
+      <UniqueIdentifier>{4E72DE13-B2BD-6F58-1549-3B0C882CEC9D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\tracked\letters">
+      <UniqueIdentifier>{8498E2D6-2973-1F43-BB74-5B51C4E3FFC3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\tracked\mod_file">
+      <UniqueIdentifier>{CB9429AA-3659-E57B-869F-064F161F983C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\tracked\module">
+      <UniqueIdentifier>{B002176D-9A9B-D220-6552-EB603C0190EA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\tracked\player">
+      <UniqueIdentifier>{1C1C026F-E0C0-2835-2C0F-9476CF878B47}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\tracked\s3m_file">
+      <UniqueIdentifier>{E74487AB-029C-5D46-A247-61DB94AE2DF4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\tracked\voices">
+      <UniqueIdentifier>{83235215-258E-3CCF-2CC3-ED0602C553A2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\tracked\xm_file">
+      <UniqueIdentifier>{6349A632-BAEC-E1FF-944C-3C756ED78800}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock">
       <UniqueIdentifier>{E4814B69-F3B5-1435-CE51-8C8DE1CF6020}</UniqueIdentifier>
@@ -3435,6 +3465,9 @@
     </Filter>
     <Filter Include="src\tests\toning_tests">
       <UniqueIdentifier>{B8782904-6639-6B7E-C39F-08AFD10B7F74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\tracked_tests">
+      <UniqueIdentifier>{A9B8DCB8-C0CA-E36B-5AC8-0539ADF829C9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\trait_tests">
       <UniqueIdentifier>{39126717-8460-1C30-F718-F79ABA91ADDB}</UniqueIdentifier>
@@ -6015,6 +6048,9 @@
     <ClCompile Include="src\sound\sources\supply\supply.cpp">
       <Filter>src\sound\sources\supply</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\sources\tracked_feed\tracked_feed.cpp">
+      <Filter>src\sound\sources\tracked_feed</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\sources\wav_feed\wav_feed.cpp">
       <Filter>src\sound\sources\wav_feed</Filter>
     </ClCompile>
@@ -6029,6 +6065,30 @@
     </ClCompile>
     <ClCompile Include="src\sound\tones\weave\weave.cpp">
       <Filter>src\sound\tones\weave</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\tracked\it_file\it_file.cpp">
+      <Filter>src\sound\tracked\it_file</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\tracked\letters\letters.cpp">
+      <Filter>src\sound\tracked\letters</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\tracked\mod_file\mod_file.cpp">
+      <Filter>src\sound\tracked\mod_file</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\tracked\module\module.cpp">
+      <Filter>src\sound\tracked\module</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\tracked\player\player.cpp">
+      <Filter>src\sound\tracked\player</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\tracked\s3m_file\s3m_file.cpp">
+      <Filter>src\sound\tracked\s3m_file</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\tracked\voices\voices.cpp">
+      <Filter>src\sound\tracked\voices</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\tracked\xm_file\xm_file.cpp">
+      <Filter>src\sound\tracked\xm_file</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\calendar\dates\dates.cpp">
       <Filter>src\stock\calendar\dates</Filter>
@@ -7037,6 +7097,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\toning_tests\toning_tests.cpp">
       <Filter>src\tests\toning_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\tracked_tests\tracked_tests.cpp">
+      <Filter>src\tests\tracked_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\trait_tests\trait_tests.cpp">
       <Filter>src\tests\trait_tests</Filter>
@@ -9635,6 +9698,9 @@
     <ClInclude Include="src\sound\sources\supply\supply.h">
       <Filter>src\sound\sources\supply</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\sources\tracked_feed\tracked_feed.h">
+      <Filter>src\sound\sources\tracked_feed</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\sources\wav_feed\wav_feed.h">
       <Filter>src\sound\sources\wav_feed</Filter>
     </ClInclude>
@@ -9649,6 +9715,30 @@
     </ClInclude>
     <ClInclude Include="src\sound\tones\weave\weave.h">
       <Filter>src\sound\tones\weave</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\tracked\it_file\it_file.h">
+      <Filter>src\sound\tracked\it_file</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\tracked\letters\letters.h">
+      <Filter>src\sound\tracked\letters</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\tracked\mod_file\mod_file.h">
+      <Filter>src\sound\tracked\mod_file</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\tracked\module\module.h">
+      <Filter>src\sound\tracked\module</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\tracked\player\player.h">
+      <Filter>src\sound\tracked\player</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\tracked\s3m_file\s3m_file.h">
+      <Filter>src\sound\tracked\s3m_file</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\tracked\voices\voices.h">
+      <Filter>src\sound\tracked\voices</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\tracked\xm_file\xm_file.h">
+      <Filter>src\sound\tracked\xm_file</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\calendar\dates\dates.h">
       <Filter>src\stock\calendar\dates</Filter>
@@ -10696,6 +10786,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\toning_tests\toning_tests.h">
       <Filter>src\tests\toning_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tracked_tests\tracked_tests.h">
+      <Filter>src\tests\tracked_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\trait_tests\trait_tests.h">
       <Filter>src\tests\trait_tests</Filter>

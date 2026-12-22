@@ -703,11 +703,20 @@ SOURCES = \
 	src/sound/sources/song_feed/song_feed.cpp \
 	src/sound/sources/stream/stream.cpp \
 	src/sound/sources/supply/supply.cpp \
+	src/sound/sources/tracked_feed/tracked_feed.cpp \
 	src/sound/sources/wav_feed/wav_feed.cpp \
 	src/sound/spectrum/fourier/fourier.cpp \
 	src/sound/tones/mending/mending.cpp \
 	src/sound/tones/tone/tone.cpp \
 	src/sound/tones/weave/weave.cpp \
+	src/sound/tracked/it_file/it_file.cpp \
+	src/sound/tracked/letters/letters.cpp \
+	src/sound/tracked/mod_file/mod_file.cpp \
+	src/sound/tracked/module/module.cpp \
+	src/sound/tracked/player/player.cpp \
+	src/sound/tracked/s3m_file/s3m_file.cpp \
+	src/sound/tracked/voices/voices.cpp \
+	src/sound/tracked/xm_file/xm_file.cpp \
 	src/stock/calendar/dates/dates.cpp \
 	src/stock/ciphers/chacha/chacha.cpp \
 	src/stock/ciphers/curve25519/curve25519.cpp \
@@ -1044,6 +1053,7 @@ SOURCES = \
 	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/timing_tests/timing_tests.cpp \
 	src/tests/toning_tests/toning_tests.cpp \
+	src/tests/tracked_tests/tracked_tests.cpp \
 	src/tests/trait_tests/trait_tests.cpp \
 	src/tests/transport_tests/transport_tests.cpp \
 	src/tests/trial_tests/trial_tests.cpp \
@@ -1925,11 +1935,20 @@ HEADERS = \
 	src/sound/sources/song_feed/song_feed.h \
 	src/sound/sources/stream/stream.h \
 	src/sound/sources/supply/supply.h \
+	src/sound/sources/tracked_feed/tracked_feed.h \
 	src/sound/sources/wav_feed/wav_feed.h \
 	src/sound/spectrum/fourier/fourier.h \
 	src/sound/tones/mending/mending.h \
 	src/sound/tones/tone/tone.h \
 	src/sound/tones/weave/weave.h \
+	src/sound/tracked/it_file/it_file.h \
+	src/sound/tracked/letters/letters.h \
+	src/sound/tracked/mod_file/mod_file.h \
+	src/sound/tracked/module/module.h \
+	src/sound/tracked/player/player.h \
+	src/sound/tracked/s3m_file/s3m_file.h \
+	src/sound/tracked/voices/voices.h \
+	src/sound/tracked/xm_file/xm_file.h \
 	src/stock/calendar/dates/dates.h \
 	src/stock/ciphers/chacha/chacha.h \
 	src/stock/ciphers/curve25519/curve25519.h \
@@ -2279,6 +2298,7 @@ HEADERS = \
 	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/timing_tests/timing_tests.h \
 	src/tests/toning_tests/toning_tests.h \
+	src/tests/tracked_tests/tracked_tests.h \
 	src/tests/trait_tests/trait_tests.h \
 	src/tests/transport_tests/transport_tests.h \
 	src/tests/trial_tests/trial_tests.h \

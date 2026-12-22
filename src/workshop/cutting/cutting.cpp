@@ -84,7 +84,7 @@ bool workshop::cutting_load ( const stock::text& full, sound::clip& out, stock::
 
 bool workshop::cutting_takes ( const stock::text& path ) {
 
-	return content::kinds_of ( path ) == content::asset_kind::SOUND && !sound::tone_known ( path ) && !sound::sets_known ( path ) && !sound::notes_known ( path ) && !path.ends ( SCORE_EXTENSION );
+	return content::kinds_of ( path ) == content::asset_kind::SOUND && !sound::tone_known ( path ) && !sound::sets_known ( path ) && !sound::notes_known ( path ) && !sound::tracked_known ( path ) && !path.ends ( SCORE_EXTENSION );
 
 }
 

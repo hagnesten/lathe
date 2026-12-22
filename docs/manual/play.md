@@ -271,6 +271,7 @@ A field is made for the speakers the game plays through, those above included, a
 | `.mp3` | Layer III of MPEG-1, 2 and 2.5 at 8 to 48 kHz, mono and stereo, any bit rate but free format. The silence an encoder adds at both ends is left out when the file says how long it is; a damaged frame plays as silence |
 | `.ogg` | Vorbis, as told below |
 | `.mid`, `.midi` | Notes, played by the instruments of an `.sf2` file beside them ([sound.md](sound.md#songs-in-midi-files)) |
+| `.mod`, `.s3m`, `.xm`, `.it` | Tracker modules: notes with their own samples ([sound.md](sound.md#songs-from-trackers)) |
 
 A file is read by what it holds, so one with the wrong ending still plays.
 
