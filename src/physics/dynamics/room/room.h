@@ -74,6 +74,13 @@ namespace physics {
 
 	};
 
+	struct body_stop {
+
+		int32_t body = -1;
+		float part = 1.0f;
+
+	};
+
 	struct step_room {
 
 		jobs::gang gang;
@@ -96,6 +103,7 @@ namespace physics {
 		stock::list < int32_t > islands;
 		stock::list < uint8_t > island_awake;
 		stock::list < uint8_t > marks;
+		stock::list < body_stop > stops;
 		stock::list < uint64_t > apart;
 		stock::list < float > island_rest;
 

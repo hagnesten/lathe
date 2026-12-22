@@ -676,6 +676,7 @@ SOURCES = \
 	src/physics/dynamics/queries/queries.cpp \
 	src/physics/dynamics/solving/solving.cpp \
 	src/physics/dynamics/space/space.cpp \
+	src/physics/dynamics/stopping/stopping.cpp \
 	src/physics/dynamics/touching/touching.cpp \
 	src/physics/dynamics/waking/waking.cpp \
 	src/physics/geometry/distance/distance.cpp \
@@ -1283,6 +1284,7 @@ SOURCES = \
 	src/tests/steadying_tests/steadying_tests.cpp \
 	src/tests/stepping_tests/stepping_tests.cpp \
 	src/tests/stock_tests/stock_tests.cpp \
+	src/tests/stopping_tests/stopping_tests.cpp \
 	src/tests/store_tests/store_tests.cpp \
 	src/tests/stream_tests/stream_tests.cpp \
 	src/tests/streams_tests/streams_tests.cpp \
@@ -2231,6 +2233,7 @@ HEADERS = \
 	src/physics/dynamics/room/room.h \
 	src/physics/dynamics/solving/solving.h \
 	src/physics/dynamics/space/space.h \
+	src/physics/dynamics/stopping/stopping.h \
 	src/physics/dynamics/touching/touching.h \
 	src/physics/dynamics/waking/waking.h \
 	src/physics/geometry/distance/distance.h \
@@ -2854,6 +2857,7 @@ HEADERS = \
 	src/tests/steadying_tests/steadying_tests.h \
 	src/tests/stepping_tests/stepping_tests.h \
 	src/tests/stock_tests/stock_tests.h \
+	src/tests/stopping_tests/stopping_tests.h \
 	src/tests/store_tests/store_tests.h \
 	src/tests/stream_tests/stream_tests.h \
 	src/tests/streams_tests/streams_tests.h \

@@ -46,7 +46,7 @@ A triangle is solid from one side only: a body behind it passes through, so an o
 
 ## How it steps
 
-Each tick is split into four substeps. Contacts are found by a bounding-volume tree and exact tests per shape pair: separating axes with face clipping for boxes, cylinders and cones, closest points for spheres and capsules. A pair gets up to four contact points with ids that last from tick to tick, so the impulses of the last tick start the next one and stacks stand still. Contacts begin 2 cm before two surfaces meet, which keeps fast bodies from passing through thin ones at ordinary speeds. The solver is a soft-step sequential impulse solver: soft contacts and joints, a relax pass, restitution after the substeps, and friction in a circle against the normal force. Bodies resting together form islands, and an island whose bodies have all been still for half a second sleeps.
+Each tick is split into four substeps. Contacts are found by a bounding-volume tree and exact tests per shape pair: separating axes with face clipping for boxes, cylinders and cones, closest points for spheres and capsules. A pair gets up to four contact points with ids that last from tick to tick, so the impulses of the last tick start the next one and stacks stand still. Contacts begin 2 cm before two surfaces meet. A dynamic body that moves farther in one tick than its own thickness is swept along its path and stops at the first surface it reaches, so a bullet does not pass through a thin wall or a sheet of triangles; two such bodies meet where their paths do. It bounces or slides on from there at the next tick. Sensors do not stop it, and one passed within a single tick may miss it. The solver is a soft-step sequential impulse solver: soft contacts and joints, a relax pass, restitution after the substeps, and friction in a circle against the normal force. Bodies resting together form islands, and an island whose bodies have all been still for half a second sleeps.
 
 Separate groups of touching bodies are solved on all cores at once, and give the same bits however many there are.
 
@@ -286,4 +286,4 @@ Entity, Walker (`walker_add id=@...`) makes the selected entity a walker; with n
 
 ## Not yet
 
-Height fields, compound bodies and time of impact for very fast bodies come later.
+Height fields and compound bodies come later.

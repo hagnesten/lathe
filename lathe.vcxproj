@@ -644,6 +644,7 @@
     <ClCompile Include="src\physics\dynamics\queries\queries.cpp" />
     <ClCompile Include="src\physics\dynamics\solving\solving.cpp" />
     <ClCompile Include="src\physics\dynamics\space\space.cpp" />
+    <ClCompile Include="src\physics\dynamics\stopping\stopping.cpp" />
     <ClCompile Include="src\physics\dynamics\touching\touching.cpp" />
     <ClCompile Include="src\physics\dynamics\waking\waking.cpp" />
     <ClCompile Include="src\physics\geometry\distance\distance.cpp" />
@@ -1251,6 +1252,7 @@
     <ClCompile Include="src\tests\steadying_tests\steadying_tests.cpp" />
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
+    <ClCompile Include="src\tests\stopping_tests\stopping_tests.cpp" />
     <ClCompile Include="src\tests\store_tests\store_tests.cpp" />
     <ClCompile Include="src\tests\stream_tests\stream_tests.cpp" />
     <ClCompile Include="src\tests\streams_tests\streams_tests.cpp" />
@@ -2186,6 +2188,7 @@
     <ClInclude Include="src\physics\dynamics\room\room.h" />
     <ClInclude Include="src\physics\dynamics\solving\solving.h" />
     <ClInclude Include="src\physics\dynamics\space\space.h" />
+    <ClInclude Include="src\physics\dynamics\stopping\stopping.h" />
     <ClInclude Include="src\physics\dynamics\touching\touching.h" />
     <ClInclude Include="src\physics\dynamics\waking\waking.h" />
     <ClInclude Include="src\physics\geometry\distance\distance.h" />
@@ -2809,6 +2812,7 @@
     <ClInclude Include="src\tests\steadying_tests\steadying_tests.h" />
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
+    <ClInclude Include="src\tests\stopping_tests\stopping_tests.h" />
     <ClInclude Include="src\tests\store_tests\store_tests.h" />
     <ClInclude Include="src\tests\stream_tests\stream_tests.h" />
     <ClInclude Include="src\tests\streams_tests\streams_tests.h" />

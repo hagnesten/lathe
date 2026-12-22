@@ -298,6 +298,7 @@
 #include "tests/steadying_tests/steadying_tests.h"
 #include "tests/stepping_tests/stepping_tests.h"
 #include "tests/stock_tests/stock_tests.h"
+#include "tests/stopping_tests/stopping_tests.h"
 #include "tests/store_tests/store_tests.h"
 #include "tests/stream_tests/stream_tests.h"
 #include "tests/streams_tests/streams_tests.h"
@@ -661,6 +662,7 @@ void tests::areas_add ( suite& into ) {
 	steadying_tests ( into );
 	stepping_tests ( into );
 	stock_tests ( into );
+	stopping_tests ( into );
 	store_tests ( into );
 	stream_tests ( into );
 	streams_tests ( into );

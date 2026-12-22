@@ -1,4 +1,5 @@
 #include "physics/dynamics/solving/solving.h"
+#include "physics/dynamics/stopping/stopping.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -33,6 +34,7 @@ void physics::solving_run ( space& in, float step, jobs::pool* workers ) {
 	for ( int32_t m = 1; m < room.motions.count ( ); m++ )
 		space_place_box ( in, room.motions [ m ].body );
 
+	stopping_run ( in );
 	space_break ( in, room.active_joints );
 	space_break ( in, room.active_gears );
 

@@ -2209,6 +2209,9 @@
     <Filter Include="src\physics\dynamics\space">
       <UniqueIdentifier>{A2686825-FC35-D2D2-7B6C-A83FE4E2462A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\dynamics\stopping">
+      <UniqueIdentifier>{245907C7-BD10-E886-B9A7-42FFF97B20FE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\dynamics\touching">
       <UniqueIdentifier>{194AF714-79BE-27AE-F526-8753996CCC17}</UniqueIdentifier>
     </Filter>
@@ -4203,6 +4206,9 @@
     </Filter>
     <Filter Include="src\tests\stock_tests">
       <UniqueIdentifier>{461DAFD1-C85D-1C2F-DC69-FAD39A5042E9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\stopping_tests">
+      <UniqueIdentifier>{3042C6BC-D744-B872-BE42-A53E3CE9319D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\store_tests">
       <UniqueIdentifier>{875231F3-2BBD-9857-5271-11AA14F27AAC}</UniqueIdentifier>
@@ -6996,6 +7002,9 @@
     <ClCompile Include="src\physics\dynamics\space\space.cpp">
       <Filter>src\physics\dynamics\space</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\dynamics\stopping\stopping.cpp">
+      <Filter>src\physics\dynamics\stopping</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\dynamics\touching\touching.cpp">
       <Filter>src\physics\dynamics\touching</Filter>
     </ClCompile>
@@ -8816,6 +8825,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp">
       <Filter>src\tests\stock_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\stopping_tests\stopping_tests.cpp">
+      <Filter>src\tests\stopping_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\store_tests\store_tests.cpp">
       <Filter>src\tests\store_tests</Filter>
@@ -11618,6 +11630,9 @@
     <ClInclude Include="src\physics\dynamics\space\space.h">
       <Filter>src\physics\dynamics\space</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\dynamics\stopping\stopping.h">
+      <Filter>src\physics\dynamics\stopping</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\dynamics\touching\touching.h">
       <Filter>src\physics\dynamics\touching</Filter>
     </ClInclude>
@@ -13486,6 +13501,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\stock_tests\stock_tests.h">
       <Filter>src\tests\stock_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\stopping_tests\stopping_tests.h">
+      <Filter>src\tests\stopping_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\store_tests\store_tests.h">
       <Filter>src\tests\store_tests</Filter>
