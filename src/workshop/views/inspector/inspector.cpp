@@ -188,6 +188,7 @@ void workshop::views_inspector_section_head ( shell& made, const world::world& i
 
 	int32_t heading = gui::label ( ui, naming_label ( name.get ( ) ).get ( ) );
 
+	gui::tip ( ui, heading, name.get ( ) );
 	gui::grow ( ui, heading, 1.0f );
 	gui::keep_start ( ui, heading );
 

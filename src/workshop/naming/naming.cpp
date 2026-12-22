@@ -62,7 +62,7 @@ stock::text workshop::naming_label ( const char* name ) {
 
 		if ( letter == ':' ) {
 
-			out.letter ( letter );
+			out.clear ( );
 			start = true;
 			digits = false;
 

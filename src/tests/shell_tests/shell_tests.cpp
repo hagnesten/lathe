@@ -154,7 +154,7 @@ void tests::shell_lists_and_inspects_the_scene ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( shell_node ( made, gui::node_kind::SELECTABLE, child_name.get ( ) ) != nullptr, "and clicking it again shows them" );
 	report.expect ( workshop::naming_label ( "shape_2d" ) == "Shape 2D" && workshop::naming_label ( "world_transform" ) == "World Transform" && workshop::naming_label ( "value" ) == "Value" && workshop::naming_label ( "" ).empty ( ), "names are shown in title case, with 2d as 2D" );
-	report.expect ( workshop::naming_label ( "glean::player" ) == "Glean::Player" && workshop::naming_label ( "game::fast_mover" ) == "Game::Fast Mover", "a module's component is in title case after its namespace too" );
+	report.expect ( workshop::naming_label ( "glean::player" ) == "Player" && workshop::naming_label ( "game::fast_mover" ) == "Fast Mover", "a component from the game's code is shown without its namespace" );
 
 }
 
