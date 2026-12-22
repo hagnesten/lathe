@@ -1,49 +1,11 @@
 #include "image/psd/pixels/pixels.h"
 #include "image/blending/blending.h"
+#include "image/runs/runs.h"
 #include "stock/codecs/inflate/inflate.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
-
-bool image::psd_unpack ( const uint8_t* from, int64_t size, int64_t want, stock::list < uint8_t >& out ) {
-
-	int64_t start = out.count ( );
-	int64_t at = 0;
-
-	while ( out.count ( ) - start < want && at < size ) {
-
-		int32_t head = static_cast < int8_t > ( from [ at++ ] );
-
-		if ( head >= 0 ) {
-
-			int64_t count = head + 1;
-
-			if ( at + count > size || out.count ( ) - start + count > want )
-				return false;
-
-			out.add ( from + at, static_cast < int32_t > ( count ) );
-			at += count;
-
-		} else if ( head != -128 ) {
-
-			int64_t count = 1 - head;
-
-			if ( at >= size || out.count ( ) - start + count > want )
-				return false;
-
-			uint8_t value = from [ at++ ];
-
-			for ( int64_t i = 0; i < count; i++ )
-				out.push ( value );
-
-		}
-
-	}
-
-	return out.count ( ) - start == want;
-
-}
 
 bool image::psd_rows ( const uint8_t* bytes, int64_t at, int64_t end, int32_t compression, int32_t width, int32_t height, int32_t depth, bool wide, const uint8_t* counts, stock::list < uint8_t >& plane, stock::text& why ) {
 
@@ -75,9 +37,10 @@ bool image::psd_rows ( const uint8_t* bytes, int64_t at, int64_t end, int32_t co
 
 		for ( int32_t y = 0; y < height; y++ ) {
 
+			int64_t used = 0;
 			int64_t size = wide ? stock::read_be32 ( counts + y * 4 ) : stock::read_be16 ( counts + y * 2 );
 
-			if ( size > end - at || !psd_unpack ( bytes + at, size, row, plane ) ) {
+			if ( size > end - at || !runs_unpack ( bytes + at, size, row, plane, used ) ) {
 
 				why = stock::writer ( ).add ( "row " ).number ( y ).add ( " of run-length pixels is damaged" ).take ( );
 

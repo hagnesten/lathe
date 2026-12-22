@@ -1,0 +1,96 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "image/picture/picture.h"
+
+#define PICT_LEAD 512
+#define PICT_HEAD 14
+#define PICT_FIXED 160
+#define PICT_WORDS 0x10000
+#define PICT_LONGS 0x10001
+#define PICT_SHAPE 0x10002
+#define PICT_LETTERS 0x10003
+#define PICT_SHORT_ROW 250
+#define PICT_COLORS_MOST 256
+#define PICT_THIN 8
+#define PICT_MOST_PIXELS 67108864ll
+#define PICT_MOST_DRAWN 1073741824ll
+
+namespace image {
+
+	struct pict_box {
+
+		int32_t top = 0;
+		int32_t left = 0;
+		int32_t bottom = 0;
+		int32_t right = 0;
+
+		int32_t wide ( ) const;
+
+		int32_t high ( ) const;
+
+	};
+
+	struct pict_file {
+
+		const uint8_t* data = nullptr;
+		int64_t size = 0;
+		int64_t at = 0;
+		bool second = false;
+		bool broken = false;
+		int64_t drawn = 0;
+		pict_box frame;
+		picture work;
+
+		const uint8_t* take ( int64_t bytes );
+
+		int32_t word ( );
+
+		int64_t length ( );
+
+		pict_box box ( );
+
+	};
+
+	struct pict_pixels {
+
+		int32_t line = 0;
+		int32_t bits = 1;
+		int32_t packing = 0;
+		int32_t parts = 1;
+		bool direct = false;
+		bool packed = false;
+		pict_box bounds;
+		pict_box from;
+		pict_box to;
+		uint8_t colors [ PICT_COLORS_MOST * 3 ] = { };
+		stock::list < uint8_t > row;
+
+	};
+
+	int64_t pict_place ( const uint8_t* bytes, int64_t size );
+
+	bool pict_is ( const uint8_t* bytes, int64_t size );
+
+	status pict_read ( const uint8_t* bytes, int64_t size, picture& into );
+
+	int32_t pict_room ( int32_t code, bool second );
+
+	bool pict_skip ( pict_file& file, int32_t code );
+
+	status pict_draw ( pict_file& file, int32_t code );
+
+	status pict_head ( pict_file& file, int32_t code, pict_pixels& out );
+
+	void pict_colors ( pict_file& file, pict_pixels& out );
+
+	status pict_canvas ( pict_file& file, const pict_pixels& pixels );
+
+	bool pict_row ( pict_file& file, pict_pixels& pixels );
+
+	void pict_color ( const pict_pixels& pixels, int32_t x, uint8_t out [ 4 ] );
+
+	void pict_put ( pict_file& file, const pict_pixels& pixels, int32_t y );
+
+}

@@ -24,7 +24,9 @@ namespace image {
 		WEBP,
 		DDS,
 		KTX,
-		PSD
+		PSD,
+		TIFF,
+		IFF
 
 	};
 

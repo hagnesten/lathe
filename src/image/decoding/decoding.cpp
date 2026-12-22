@@ -6,13 +6,17 @@
 #include "image/exr/reading/reading.h"
 #include "image/gif/gif.h"
 #include "image/hdr/hdr.h"
+#include "image/iff/iff.h"
 #include "image/ktx/ktx.h"
 #include "image/webp/reading/reading.h"
+#include "image/pcx/pcx.h"
+#include "image/pict/pict.h"
 #include "image/pressed/pressed.h"
 #include "image/psd/pixels/pixels.h"
 #include "image/png/png.h"
 #include "image/jpeg/jpeg.h"
 #include "image/tga/tga.h"
+#include "image/tiff/tiff.h"
 #include "image/bmp/bmp.h"
 #include "image/convert/convert.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -57,6 +61,12 @@ image::decoding_kind image::decoding_sniff ( const uint8_t* bytes, int64_t size 
 
 	if ( ktx_is ( bytes, size ) )
 		return decoding_kind::KTX;
+
+	if ( tiff_is ( bytes, size ) )
+		return decoding_kind::TIFF;
+
+	if ( iff_is ( bytes, size ) )
+		return decoding_kind::IFF;
 
 	return decoding_kind::UNKNOWN;
 
@@ -278,7 +288,7 @@ bool image::decoding_sheet ( const uint8_t* bytes, int64_t size, const decoding_
 
 bool image::decoding_plain ( const uint8_t* bytes, int64_t size, picture& out, stock::text& why ) {
 
-	const decoding_reader readers [ ] = { png_read, jpeg_read, webp_read, hdr_read, exr_read, dds_read, ktx_read, pressed_read, bmp_read, tga_read };
+	const decoding_reader readers [ ] = { png_read, jpeg_read, webp_read, hdr_read, exr_read, dds_read, ktx_read, pressed_read, bmp_read, tiff_read, iff_read, pcx_read, tga_read, pict_read };
 	status read = status::NOT_THIS_FORMAT;
 
 	for ( decoding_reader one : readers )

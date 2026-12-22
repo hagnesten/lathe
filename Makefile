@@ -435,20 +435,25 @@ SOURCES = \
 	src/image/exr/unpacking/unpacking.cpp \
 	src/image/gif/gif.cpp \
 	src/image/hdr/hdr.cpp \
+	src/image/iff/iff.cpp \
 	src/image/jpeg/jpeg.cpp \
 	src/image/jpeg_writing/jpeg_writing.cpp \
 	src/image/ktx/ktx.cpp \
 	src/image/luminaire/luminaire.cpp \
 	src/image/palette/palette.cpp \
+	src/image/pcx/pcx.cpp \
+	src/image/pict/pict.cpp \
 	src/image/picture/picture.cpp \
 	src/image/png/png.cpp \
 	src/image/pressed/pressed.cpp \
 	src/image/psd/pixels/pixels.cpp \
 	src/image/psd/reading/reading.cpp \
 	src/image/resize/resize.cpp \
+	src/image/runs/runs.cpp \
 	src/image/silhouette/silhouette.cpp \
 	src/image/texels/texels.cpp \
 	src/image/tga/tga.cpp \
+	src/image/tiff/tiff.cpp \
 	src/image/transfer/transfer.cpp \
 	src/image/webp/guessing/guessing.cpp \
 	src/image/webp/lossless/lossless.cpp \
@@ -1259,6 +1264,7 @@ SOURCES = \
 	src/tests/needs_tests/needs_tests.cpp \
 	src/tests/numbers_tests/numbers_tests.cpp \
 	src/tests/obj_tests/obj_tests.cpp \
+	src/tests/older_pictures_tests/older_pictures_tests.cpp \
 	src/tests/online_tests/online_tests.cpp \
 	src/tests/os_tests/os_tests.cpp \
 	src/tests/osc_tests/osc_tests.cpp \
@@ -1415,6 +1421,7 @@ SOURCES = \
 	src/tests/texture_files_tests/texture_files_tests.cpp \
 	src/tests/threads_tests/threads_tests.cpp \
 	src/tests/ties_tests/ties_tests.cpp \
+	src/tests/tiff_tests/tiff_tests.cpp \
 	src/tests/tiled_tests/tiled_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/timing_tests/timing_tests.cpp \
@@ -2103,21 +2110,26 @@ HEADERS = \
 	src/image/exr/unpacking/unpacking.h \
 	src/image/gif/gif.h \
 	src/image/hdr/hdr.h \
+	src/image/iff/iff.h \
 	src/image/jpeg/jpeg.h \
 	src/image/jpeg_writing/jpeg_writing.h \
 	src/image/ktx/ktx.h \
 	src/image/luminaire/luminaire.h \
 	src/image/output/output.h \
 	src/image/palette/palette.h \
+	src/image/pcx/pcx.h \
+	src/image/pict/pict.h \
 	src/image/picture/picture.h \
 	src/image/png/png.h \
 	src/image/pressed/pressed.h \
 	src/image/psd/pixels/pixels.h \
 	src/image/psd/reading/reading.h \
 	src/image/resize/resize.h \
+	src/image/runs/runs.h \
 	src/image/silhouette/silhouette.h \
 	src/image/texels/texels.h \
 	src/image/tga/tga.h \
+	src/image/tiff/tiff.h \
 	src/image/transfer/transfer.h \
 	src/image/webp/guessing/guessing.h \
 	src/image/webp/lossless/lossless.h \
@@ -2950,6 +2962,7 @@ HEADERS = \
 	src/tests/needs_tests/needs_tests.h \
 	src/tests/numbers_tests/numbers_tests.h \
 	src/tests/obj_tests/obj_tests.h \
+	src/tests/older_pictures_tests/older_pictures_tests.h \
 	src/tests/online_tests/online_tests.h \
 	src/tests/os_tests/os_tests.h \
 	src/tests/osc_tests/osc_tests.h \
@@ -3106,6 +3119,7 @@ HEADERS = \
 	src/tests/texture_files_tests/texture_files_tests.h \
 	src/tests/threads_tests/threads_tests.h \
 	src/tests/ties_tests/ties_tests.h \
+	src/tests/tiff_tests/tiff_tests.h \
 	src/tests/tiled_tests/tiled_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/timing_tests/timing_tests.h \

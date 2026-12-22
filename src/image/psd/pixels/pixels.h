@@ -10,8 +10,6 @@
 
 namespace image {
 
-	bool psd_unpack ( const uint8_t* from, int64_t size, int64_t want, stock::list < uint8_t >& out );
-
 	bool psd_rows ( const uint8_t* bytes, int64_t at, int64_t end, int32_t compression, int32_t width, int32_t height, int32_t depth, bool wide, const uint8_t* counts, stock::list < uint8_t >& plane, stock::text& why );
 
 	bool psd_plane ( const psd_file& file, const uint8_t* bytes, const psd_channel& channel, int32_t width, int32_t height, stock::list < uint8_t >& plane, stock::text& why );
