@@ -50,6 +50,8 @@ namespace tests {
 
 	void reliable_messages_survive_loss_reordering_and_duplicates ( check& report );
 
+	void a_link_learns_a_delay_that_suddenly_grows ( check& report );
+
 	void fragments_carry_a_256_kb_message ( check& report );
 
 	void sequenced_channel_keeps_only_the_newest ( check& report );

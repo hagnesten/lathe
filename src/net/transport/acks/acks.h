@@ -28,6 +28,7 @@ namespace net {
 		uint16_t sequence = 0;
 		bool used = false;
 		bool acked = false;
+		bool lost = false;
 		bool eliciting = false;
 		int64_t time = 0;
 		int32_t size = 0;

@@ -62,7 +62,7 @@ Each connection has three channels:
 | Sequenced | the newest state of one thing | may be lost; an older message never arrives after a newer one, and a message replaced before it was sent is never sent |
 | Reliable | spawns, chat, commands, anything that must arrive | arrives exactly once and in order; resent when not acknowledged within about 1.25 round trips; messages over 1024 bytes are split into parts and put back together, up to `message_most` |
 
-Round-trip time and loss are measured from acknowledgments. Each connection has a sending budget, a token bucket refilled at its rate: when more than a tenth of the packets in a round trip go missing the rate drops to 70%, at most once per round trip, and while nothing is lost and the game wants to send more it grows by 3% of `rate_most` each round trip. Packets carrying only acknowledgments are never held back by the budget and never ask for an answer.
+Round-trip time and loss are measured from acknowledgments. Each connection has a sending budget, a token bucket refilled at its rate: when more than a tenth of the packets in a round trip go missing the rate drops to 70%, at most once per round trip, and while nothing is lost and the game wants to send more it grows by 3% of `rate_most` each round trip. An acknowledgment that arrives after its packet was given up still counts, so a connection whose delay suddenly grows learns the new round trip. Packets carrying only acknowledgments are never held back by the budget and never ask for an answer.
 
 ## Replication
 

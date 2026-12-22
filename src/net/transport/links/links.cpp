@@ -88,7 +88,7 @@ void net::link_build ( link& of, int64_t now, bool messages, stock::list < uint8
 
 	sent_record& record = of.records [ of.next_number % ACKS_RECORDS ];
 
-	if ( record.used && !record.acked && record.eliciting ) {
+	if ( record.used && !record.acked && !record.lost && record.eliciting ) {
 
 		loss_note ( of.rtt, true );
 		pace_outcome ( of.pace, true, record.time );
@@ -391,7 +391,10 @@ void net::link_acks ( link& of, uint16_t ack, uint32_t bits, int64_t now ) {
 
 			rtt_note ( of.rtt, now - record.time );
 			loss_note ( of.rtt, false );
-			pace_outcome ( of.pace, false, record.time );
+			of.counters.lost -= record.lost ? 1 : 0;
+
+			if ( !record.lost )
+				pace_outcome ( of.pace, false, record.time );
 
 		}
 
@@ -411,10 +414,10 @@ void net::link_resolve ( link& of, int64_t now, const link_settings& settings ) 
 
 	for ( sent_record& record : of.records ) {
 
-		if ( !record.used || record.acked || now - record.time < wait )
+		if ( !record.used || record.acked || record.lost || now - record.time < wait )
 			continue;
 
-		record.acked = true;
+		record.lost = true;
 
 		if ( !record.eliciting )
 			continue;

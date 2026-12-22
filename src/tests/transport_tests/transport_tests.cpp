@@ -445,6 +445,48 @@ void tests::reliable_messages_survive_loss_reordering_and_duplicates ( check& re
 
 }
 
+void tests::a_link_learns_a_delay_that_suddenly_grows ( check& report ) {
+
+	transport_pair pair;
+	net::endpoint* both [ 2 ] = { &pair.server, &pair.client };
+	net::sim_settings far;
+	int32_t arrived = 0;
+
+	if ( !report.expect ( transport_pair_open ( pair, net::link_settings ( ), nullptr ) && transport_pair_wait ( pair, 1000000000ll ), "a client connects over a network without delay" ) )
+		return;
+
+	for ( int32_t i = 0; i < 50; i++ ) {
+
+		net::endpoint_send ( pair.client, 0, net::channel::RELIABLE, &i, 4 );
+		transport_step ( both, 2, pair.now, TRANSPORT_STEP );
+
+	}
+
+	report.expect ( net::rtt_value ( pair.client.links [ 0 ].rtt ) < 30000000ll, "and measures next to none" );
+	far.delay = 150000000ll;
+	net::endpoint_simulate ( pair.server, far );
+	net::endpoint_simulate ( pair.client, far );
+
+	for ( int32_t i = 50; i < 150; i++ ) {
+
+		net::endpoint_send ( pair.client, 0, net::channel::RELIABLE, &i, 4 );
+		transport_step ( both, 2, pair.now, 20000000ll );
+
+	}
+
+	for ( int32_t i = 0; i < 50; i++ )
+		transport_step ( both, 2, pair.now, 20000000ll );
+
+	for ( net::delivered got; net::endpoint_receive ( pair.server, 0, got ); arrived++ )
+		report.expect ( got.bytes.count ( ) == 4 && stock::bytes_equal ( got.bytes.data ( ), &arrived, 4 ), "each message arrives once and in order" );
+
+	report.same ( arrived, 150, "all of them, those sent before and after the delay grew to 150 ms each way" );
+	report.same ( net::reliable_waiting ( pair.client.links [ 0 ].reliable_out ), 0, "and the sender knows that they did" );
+	report.expect ( net::rtt_value ( pair.client.links [ 0 ].rtt ) > 290000000ll, "it has learned the new round trip" );
+	report.expect ( pair.client.links [ 0 ].counters.lost == 0, "and counts nothing as lost, for nothing was" );
+
+}
+
 void tests::fragments_carry_a_256_kb_message ( check& report ) {
 
 	transport_pair pair;
@@ -1218,6 +1260,7 @@ void tests::transport_tests ( suite& into ) {
 	into.add ( "transport_connects_over_udp_loopback", transport_connects_over_udp_loopback );
 	into.add ( "transport_refuses_another_version", transport_refuses_another_version );
 	into.add ( "reliable_messages_survive_loss_reordering_and_duplicates", reliable_messages_survive_loss_reordering_and_duplicates );
+	into.add ( "a_link_learns_a_delay_that_suddenly_grows", a_link_learns_a_delay_that_suddenly_grows );
 	into.add ( "fragments_carry_a_256_kb_message", fragments_carry_a_256_kb_message );
 	into.add ( "sequenced_channel_keeps_only_the_newest", sequenced_channel_keeps_only_the_newest );
 	into.add ( "links_time_out_when_the_other_side_goes_quiet", links_time_out_when_the_other_side_goes_quiet );
