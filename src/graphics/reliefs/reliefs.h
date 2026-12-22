@@ -5,6 +5,7 @@
 #include "gpu/resources/resources.h"
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
+#include "graphics/sampling/sampling.h"
 
 #define RELIEFS_SETS_MOST 1024
 #define RELIEFS_PICTURES 5
@@ -43,8 +44,8 @@ namespace graphics {
 		gpu::shader shadow_vertex;
 		gpu::shader shadow_pixel;
 		gpu::bind_layout shadow_layouts [ 4 ];
-		gpu::pipeline card;
-		gpu::pipeline deep;
+		sampled_pipeline card;
+		sampled_pipeline deep;
 		gpu::pipeline shadow;
 		gpu::sampler crisp;
 		gpu::sampler smooth;

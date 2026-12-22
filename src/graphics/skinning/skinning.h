@@ -9,6 +9,7 @@
 #include "gpu/device/device.h"
 #include "gpu/drawing/drawing.h"
 #include "graphics/instances/instances.h"
+#include "graphics/sampling/sampling.h"
 #include "models/model/model.h"
 
 #define SKINNING_INSTANCE_BYTES 128
@@ -65,7 +66,7 @@ namespace graphics {
 		gpu::shader vertex;
 		gpu::shader shadow_vertex;
 		gpu::bind_layout layout;
-		gpu::pipeline mesh;
+		sampled_pipeline mesh;
 		gpu::pipeline shadow;
 		int32_t binding = 0;
 		instance_memory rows;

@@ -939,7 +939,7 @@ uint32_t shade::emit_texture_call ( emitter& out, node* made ) {
 
 			}
 
-			out.code.op ( 95u, result_type, result, image, emit_value ( out, source->next ), 2u, emit_value ( out, source->next->next ) );
+			out.code.op ( 95u, result_type, result, image, emit_value ( out, source->next ), source->of->shape == texture_shape::TWO_D_SAMPLES ? 64u : 2u, emit_value ( out, source->next->next ) );
 
 			return result;
 
@@ -953,7 +953,7 @@ uint32_t shade::emit_texture_call ( emitter& out, node* made ) {
 
 			out.query = true;
 
-			if ( source->of->kind == type_kind::IMAGE )
+			if ( source->of->kind == type_kind::IMAGE || source->of->shape == texture_shape::TWO_D_SAMPLES )
 				out.code.op ( 104u, result_type, result, image );
 			else
 				out.code.op ( 103u, result_type, result, image, emit_whole ( out, 0 ) );

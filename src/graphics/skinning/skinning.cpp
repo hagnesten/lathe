@@ -205,15 +205,7 @@ bool graphics::skinning_begin ( skin_state& state, gpu::device on, gpu::shader p
 	desc.depth_write = true;
 	desc.depth_compare = gpu::compare::GREATER_EQUAL;
 	desc.name = "skinned meshes";
-	state.mesh = gpu::pipeline_make ( on, desc );
-
-	if ( !state.mesh.value ) {
-
-		state.problem = stock::text ( "the skinned mesh pipeline could not be made" );
-
-		return false;
-
-	}
+	state.mesh.desc = desc;
 
 	return true;
 
@@ -284,7 +276,7 @@ void graphics::skinning_end ( skin_state& state ) {
 	for ( const skin_set& one : state.sets )
 		gpu::bind_set_destroy ( state.on, one.set );
 
-	gpu::pipeline_destroy ( state.on, state.mesh );
+	sampling_drop ( state.on, state.mesh );
 	gpu::pipeline_destroy ( state.on, state.shadow );
 	gpu::shader_destroy ( state.on, state.vertex );
 	gpu::shader_destroy ( state.on, state.shadow_vertex );

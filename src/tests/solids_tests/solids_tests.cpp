@@ -280,6 +280,8 @@ void tests::solids_kept_draw_the_same_picture ( check& report ) {
 	solids_view ( cut );
 	solids_whole_view ( kept, whole );
 	cut.standing = &kept;
+	cut.post.anti_aliasing = POST_SUPERSAMPLE;
+	whole.post.anti_aliasing = POST_SUPERSAMPLE;
 
 	if ( !solids_draw ( report, cut, cut_pixels, cut_triangles ) || !solids_draw ( report, whole, whole_pixels, whole_triangles ) )
 		return;
@@ -311,6 +313,17 @@ void tests::solids_kept_draw_the_same_picture ( check& report ) {
 	said.clear ( );
 	said.add ( "for " ).number ( cut_triangles ).add ( " triangles in place of " ).number ( whole_triangles );
 	report.expect ( cut_triangles * 2 < whole_triangles, said.get ( ) );
+
+	int64_t sampled_triangles = 0;
+
+	cut.post.anti_aliasing = POST_SAMPLES_4;
+	said.clear ( );
+
+	if ( !solids_draw ( report, cut, cut_pixels, sampled_triangles ) )
+		return;
+
+	said.add ( "four samples a pixel keep as many segments as four shaded pixels for one, and take one more triangle to mix: " ).number ( sampled_triangles );
+	report.same ( sampled_triangles, cut_triangles + 1, said.get ( ) );
 
 }
 

@@ -292,6 +292,16 @@ namespace lathe {
 
 	};
 
+	enum post_3d_anti_aliasing : uint32_t {
+
+		POST_3D_ALIASED = 0,
+		POST_3D_SAMPLES_2 = 1,
+		POST_3D_SAMPLES_4 = 2,
+		POST_3D_SAMPLES_8 = 3,
+		POST_3D_SUPERSAMPLE = 4
+
+	};
+
 	enum post_3d_tone : uint32_t {
 
 		POST_3D_NONE = 0,
@@ -391,7 +401,9 @@ namespace lathe {
 		float vignette = 0.0f;
 		float saturation = 1.0f;
 		float contrast = 1.0f;
+		uint32_t anti_aliasing = POST_3D_SAMPLES_4;
 		float smoothing = 1.0f;
+		float sharpness = 0.0f;
 		float bloom_spread = 0.5f;
 		vector4 bloom_color = { 1.0f, 1.0f, 1.0f, 1.0f };
 		float dirt_strength = 1.0f;

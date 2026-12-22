@@ -14,6 +14,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::post_3d_tone > [ ] = { "none", "neutral", "filmic" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::post_3d_anti_aliasing > [ ] = { "aliased", "samples_2", "samples_4", "samples_8", "supersample" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::sprite_3d_facing > [ ] = { "flat", "camera", "upright" };
 
 	template < >
@@ -89,7 +92,9 @@ namespace world {
 		ROWS_FIELD ( lathe::post_3d, vignette, .least = 0.0, .most = 1.0, .tip = "How much the corners darken" ),
 		ROWS_FIELD ( lathe::post_3d, saturation, .least = 0.0, .most = 4.0, .tip = "0 is gray, above 1 more colorful" ),
 		ROWS_FIELD ( lathe::post_3d, contrast, .least = 0.0, .most = 4.0, .tip = "How far light and dark spread around middle gray" ),
+		ROWS_FIELD ( lathe::post_3d, anti_aliasing, .names = rows_names < lathe::post_3d_anti_aliasing > ( ), .tip = "How many points of a pixel tell what covers it; supersample shades four times the pixels" ),
 		ROWS_FIELD ( lathe::post_3d, smoothing, .least = 0.0, .most = 1.0, .tip = "How much stair-stepped edges are smoothed" ),
+		ROWS_FIELD ( lathe::post_3d, sharpness, .least = 0.0, .most = 1.0, .tip = "How much fine detail is brought out" ),
 		ROWS_FIELD ( lathe::post_3d, bloom_spread, .least = 0.0, .most = 1.0, .tip = "Where the glow goes: near 0 tight around the light, near 1 far" ),
 		ROWS_FIELD ( lathe::post_3d, bloom_color, .color = true, .tip = "Tints the glow" ),
 		ROWS_FIELD ( lathe::post_3d, dirt_strength, .tip = "How strongly the dirt lights up" ),

@@ -864,15 +864,7 @@ bool graphics::meshes_lines_begin ( mesh_drawer& drawer, gpu::device on, gpu::fo
 	desc.depth_write = false;
 	desc.depth_compare = gpu::compare::GREATER_EQUAL;
 	desc.name = "lines";
-	drawer.lines = gpu::pipeline_make ( on, desc );
-
-	if ( !drawer.lines.value ) {
-
-		drawer.problem = stock::text ( "the line pipeline could not be made" );
-
-		return false;
-
-	}
+	drawer.lines.desc = desc;
 
 	return true;
 
@@ -880,7 +872,7 @@ bool graphics::meshes_lines_begin ( mesh_drawer& drawer, gpu::device on, gpu::fo
 
 bool graphics::meshes_draw_lines ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const mesh_line* lines, int32_t count ) {
 
-	if ( count <= 0 || !drawer.lines.value )
+	if ( count <= 0 )
 		return true;
 
 	int64_t offset = 0;
@@ -902,7 +894,7 @@ bool graphics::meshes_draw_lines ( mesh_drawer& drawer, gpu::commands list, cons
 
 	drawer.draws++;
 
-	return gpu::pipeline_set ( list, drawer.lines ) && gpu::draw_data ( list, view_projection, 64 ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, offset ) && gpu::draw ( list, count * 2 );
+	return gpu::pipeline_set ( list, sampling_take ( drawer.on, drawer.lines, drawer.samples ) ) && gpu::draw_data ( list, view_projection, 64 ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, offset ) && gpu::draw ( list, count * 2 );
 
 }
 
@@ -1064,7 +1056,7 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 
 	}
 
-	gpu::pipeline pipeline = casters_only ? drawer.skinned.shadow : drawer.skinned.mesh;
+	gpu::pipeline pipeline = casters_only ? drawer.skinned.shadow : sampling_take ( drawer.on, drawer.skinned.mesh, drawer.samples );
 
 	if ( wanted == 0 || !pipeline.value )
 		return true;
@@ -1342,7 +1334,7 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 
 }
 
-bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth ) {
+bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth, int32_t samples ) {
 
 	drawer = mesh_drawer ( );
 	drawer.on = on;
@@ -1420,24 +1412,16 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	desc.depth_write = true;
 	desc.depth_compare = gpu::compare::GREATER_EQUAL;
 	desc.name = "meshes";
-	drawer.pipeline = gpu::pipeline_make ( on, desc );
+	drawer.opaque.desc = desc;
 	desc.depth_write = false;
 	desc.name = "glass";
-	drawer.glass = gpu::pipeline_make ( on, desc );
+	drawer.glass.desc = desc;
 	desc.blends [ 0 ].color_from = gpu::blend_factor::SOURCE_ALPHA;
 	desc.blends [ 0 ].color_to = gpu::blend_factor::ONE;
 	desc.blends [ 0 ].alpha_from = gpu::blend_factor::ZERO;
 	desc.blends [ 0 ].alpha_to = gpu::blend_factor::ONE;
 	desc.name = "shine";
-	drawer.shine = gpu::pipeline_make ( on, desc );
-
-	if ( !drawer.pipeline.value || !drawer.glass.value || !drawer.shine.value ) {
-
-		drawer.problem = stock::text ( "the mesh pipeline could not be made" );
-
-		return false;
-
-	}
+	drawer.shine.desc = desc;
 
 	if ( !skinning_begin ( drawer.skinned, on, drawer.pixel, drawer.layouts, color, depth ) ) {
 
@@ -1510,19 +1494,43 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 	}
 
-	return shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth ) && skies_begin ( drawer, on, color, depth );
+	return shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth ) && skies_begin ( drawer, on, color, depth ) && meshes_samples ( drawer, samples );
+
+}
+
+bool graphics::meshes_samples ( mesh_drawer& drawer, int32_t samples ) {
+
+	sampled_pipeline* all [ 7 ] = { &drawer.opaque, &drawer.glass, &drawer.shine, &drawer.lines, &drawer.sky_pipeline, &drawer.skinned.mesh, &drawer.standing.mesh };
+
+	if ( drawer.samples == samples )
+		return true;
+
+	for ( sampled_pipeline* one : all ) {
+
+		if ( sampling_take ( drawer.on, *one, samples ).value )
+			continue;
+
+		drawer.problem = stock::writer ( ).add ( "the pipeline for " ).add ( one->desc.name ).add ( " could not be made with " ).number ( samples ).add ( " samples" ).take ( );
+
+		return false;
+
+	}
+
+	drawer.samples = samples;
+
+	return true;
 
 }
 
 void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 	standing_end ( drawer.standing );
-	gpu::pipeline_destroy ( drawer.on, drawer.pipeline );
-	gpu::pipeline_destroy ( drawer.on, drawer.glass );
-	gpu::pipeline_destroy ( drawer.on, drawer.shine );
-	gpu::pipeline_destroy ( drawer.on, drawer.lines );
+	sampling_drop ( drawer.on, drawer.opaque );
+	sampling_drop ( drawer.on, drawer.glass );
+	sampling_drop ( drawer.on, drawer.shine );
+	sampling_drop ( drawer.on, drawer.lines );
 	gpu::pipeline_destroy ( drawer.on, drawer.shadow_pipeline );
-	gpu::pipeline_destroy ( drawer.on, drawer.sky_pipeline );
+	sampling_drop ( drawer.on, drawer.sky_pipeline );
 	gpu::shader_destroy ( drawer.on, drawer.sky_vertex );
 	gpu::shader_destroy ( drawer.on, drawer.sky_pixel );
 	gpu::bind_set_destroy ( drawer.on, drawer.panorama_set );
@@ -1644,7 +1652,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 	bool panorama = skies_ready ( drawer, light );
 	float turn = light.sky_turn * stock::pi_float / 180.0f;
 
-	if ( light.sky && drawer.sky_pipeline.value ) {
+	if ( light.sky ) {
 
 		float sky [ MESH_SKY_DRAW_DATA / 4 ] = { };
 		gpu::bind_set pictured = skies_set ( drawer );
@@ -1660,7 +1668,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 		}
 
-		if ( !pictured.value || !gpu::pipeline_set ( list, drawer.sky_pipeline ) || !gpu::bind_set_use ( list, 1, pictured ) || !gpu::draw_data ( list, sky, MESH_SKY_DRAW_DATA ) || !gpu::draw ( list, 3 ) )
+		if ( !pictured.value || !gpu::pipeline_set ( list, sampling_take ( drawer.on, drawer.sky_pipeline, drawer.samples ) ) || !gpu::bind_set_use ( list, 1, pictured ) || !gpu::draw_data ( list, sky, MESH_SKY_DRAW_DATA ) || !gpu::draw ( list, 3 ) )
 			return false;
 
 	}
@@ -1736,12 +1744,13 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 		kept.material = plain;
 		kept.origin = light.origin;
 		kept.eye = eye;
-		kept.pixels_high = pixels_high;
+		kept.pixels_high = pixels_high * stock::sqrt ( static_cast < float > ( drawer.samples ) );
+		kept.samples = drawer.samples;
 		fine = standing_draw ( drawer.standing, list, kept, constants );
 
 	}
 
-	fine = fine && gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamp_set ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::indices_set ( list, drawer.indices, 0, true );
+	fine = fine && gpu::pipeline_set ( list, sampling_take ( drawer.on, drawer.opaque, drawer.samples ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamp_set ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
 	fine = fine && meshes_draw_solids ( drawer, list, items, count, false );
 
@@ -1830,7 +1839,7 @@ bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, co
 			gpu::bind_set look = meshes_material_set ( drawer, pictures );
 			const solid_range& range = drawer.solids.ranges [ 0 ] [ static_cast < int32_t > ( first.shape ) ];
 
-			fine = look.value && gpu::pipeline_set ( list, first.blend == MESH_BLEND_ADD ? drawer.shine : drawer.glass ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::bind_set_use ( list, 2, look ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, instances, offset ) && gpu::indices_set ( list, drawer.indices, 0, true ) && gpu::draw_indexed ( list, range.index_count, until - from, range.first_index, 0, from );
+			fine = look.value && gpu::pipeline_set ( list, sampling_take ( drawer.on, first.blend == MESH_BLEND_ADD ? drawer.shine : drawer.glass, drawer.samples ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::bind_set_use ( list, 2, look ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, instances, offset ) && gpu::indices_set ( list, drawer.indices, 0, true ) && gpu::draw_indexed ( list, range.index_count, until - from, range.first_index, 0, from );
 			drawer.draws++;
 
 		}

@@ -15,6 +15,7 @@ namespace tests {
 		bool ball = false;
 		bool handle = false;
 		bool tilted = false;
+		bool dim = false;
 
 	};
 
@@ -39,6 +40,12 @@ namespace tests {
 	void post_settings_come_from_the_camera ( check& report );
 
 	void post_smoothing_softens_only_edges ( check& report );
+
+	void post_samples_weigh_an_edge_by_its_coverage ( check& report );
+
+	void post_samples_match_on_the_graphics_card ( check& report );
+
+	void post_sharpness_stays_between_its_neighbors ( check& report );
 
 	void post_tests ( suite& into );
 

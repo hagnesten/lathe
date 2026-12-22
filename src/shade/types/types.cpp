@@ -338,7 +338,7 @@ int32_t shade::image_format_channels ( image_format format ) {
 
 int32_t shade::texture_shape_coordinates ( texture_shape shape ) {
 
-	const int32_t counts [ static_cast < int32_t > ( texture_shape::COUNT ) ] = { 0, 2, 3, 3, 3, 4 };
+	const int32_t counts [ static_cast < int32_t > ( texture_shape::COUNT ) ] = { 0, 2, 3, 3, 3, 4, 2 };
 
 	return counts [ static_cast < int32_t > ( shape ) ];
 
@@ -397,8 +397,8 @@ void shade::type_write ( stock::writer& out, const type* of ) {
 
 		case type_kind::TEXTURE: {
 
-			const char* plain [ static_cast < int32_t > ( texture_shape::COUNT ) ] = { "texture", "texture2d", "texture2d_array", "texture3d", "texture_cube", "texture_cube_array" };
-			const char* deep [ static_cast < int32_t > ( texture_shape::COUNT ) ] = { "depth", "depth2d", "depth2d_array", "depth3d", "depth_cube", "depth_cube_array" };
+			const char* plain [ static_cast < int32_t > ( texture_shape::COUNT ) ] = { "texture", "texture2d", "texture2d_array", "texture3d", "texture_cube", "texture_cube_array", "texture2d_samples" };
+			const char* deep [ static_cast < int32_t > ( texture_shape::COUNT ) ] = { "depth", "depth2d", "depth2d_array", "depth3d", "depth_cube", "depth_cube_array", "depth2d_samples" };
 
 			out.add ( ( of->depth ? deep : plain ) [ static_cast < int32_t > ( of->shape ) ] );
 

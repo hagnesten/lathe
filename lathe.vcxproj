@@ -268,6 +268,8 @@
     <ClCompile Include="src\graphics\post\post.cpp" />
     <ClCompile Include="src\graphics\reflections\reflections.cpp" />
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp" />
+    <ClCompile Include="src\graphics\resolving\resolving.cpp" />
+    <ClCompile Include="src\graphics\sampling\sampling.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shadows\shadows.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
@@ -1390,6 +1392,8 @@
     <ClInclude Include="src\graphics\post\post.h" />
     <ClInclude Include="src\graphics\reflections\reflections.h" />
     <ClInclude Include="src\graphics\reliefs\reliefs.h" />
+    <ClInclude Include="src\graphics\resolving\resolving.h" />
+    <ClInclude Include="src\graphics\sampling\sampling.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shadows\shadows.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />

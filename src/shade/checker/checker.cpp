@@ -195,10 +195,10 @@ const shade::type* shade::type_named ( checker& state, slice name, node* inner, 
 		if ( slice_same ( each->name, name ) )
 			return each;
 
-	const char* shapes [ 5 ] = { "texture2d", "texture2d_array", "texture3d", "texture_cube", "texture_cube_array" };
-	const texture_shape kinds [ 5 ] = { texture_shape::TWO_D, texture_shape::TWO_D_ARRAY, texture_shape::THREE_D, texture_shape::CUBE, texture_shape::CUBE_ARRAY };
+	const char* shapes [ 6 ] = { "texture2d", "texture2d_array", "texture3d", "texture_cube", "texture_cube_array", "texture2d_samples" };
+	const texture_shape kinds [ 6 ] = { texture_shape::TWO_D, texture_shape::TWO_D_ARRAY, texture_shape::THREE_D, texture_shape::CUBE, texture_shape::CUBE_ARRAY, texture_shape::TWO_D_SAMPLES };
 
-	for ( int32_t i = 0; i < 5; i++ ) {
+	for ( int32_t i = 0; i < 6; i++ ) {
 
 		if ( !slice_is ( name, shapes [ i ] ) )
 			continue;

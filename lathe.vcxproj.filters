@@ -847,6 +847,12 @@
     <Filter Include="src\graphics\reliefs">
       <UniqueIdentifier>{FCF0D8CF-FCF4-90DE-A305-5C3A2C8D7FC3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\resolving">
+      <UniqueIdentifier>{09E4B2BE-F385-A771-4582-0416F59EAB79}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\sampling">
+      <UniqueIdentifier>{DF9B5939-581E-1BA6-EE50-BFE18F1E9D7F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\shaders">
       <UniqueIdentifier>{79256836-F8C7-6FCD-D628-9C9DDAC869A9}</UniqueIdentifier>
     </Filter>
@@ -4587,6 +4593,12 @@
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp">
       <Filter>src\graphics\reliefs</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\resolving\resolving.cpp">
+      <Filter>src\graphics\resolving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\sampling\sampling.cpp">
+      <Filter>src\graphics\sampling</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\shaders\shaders.cpp">
       <Filter>src\graphics\shaders</Filter>
     </ClCompile>
@@ -7948,6 +7960,12 @@
     </ClInclude>
     <ClInclude Include="src\graphics\reliefs\reliefs.h">
       <Filter>src\graphics\reliefs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\resolving\resolving.h">
+      <Filter>src\graphics\resolving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\sampling\sampling.h">
+      <Filter>src\graphics\sampling</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\shaders\shaders.h">
       <Filter>src\graphics\shaders</Filter>

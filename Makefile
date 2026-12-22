@@ -274,6 +274,8 @@ SOURCES = \
 	src/graphics/post/post.cpp \
 	src/graphics/reflections/reflections.cpp \
 	src/graphics/reliefs/reliefs.cpp \
+	src/graphics/resolving/resolving.cpp \
+	src/graphics/sampling/sampling.cpp \
 	src/graphics/shaders/shaders.cpp \
 	src/graphics/shadows/shadows.cpp \
 	src/graphics/shapes/shapes.cpp \
@@ -1422,6 +1424,8 @@ HEADERS = \
 	src/graphics/post/post.h \
 	src/graphics/reflections/reflections.h \
 	src/graphics/reliefs/reliefs.h \
+	src/graphics/resolving/resolving.h \
+	src/graphics/sampling/sampling.h \
 	src/graphics/shaders/shaders.h \
 	src/graphics/shadows/shadows.h \
 	src/graphics/shapes/shapes.h \

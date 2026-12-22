@@ -14,7 +14,7 @@ int64_t gpu::reference_texel_at ( const reference_texture& texture, int32_t x, i
 
 	const texture_desc& desc = texture.desc;
 
-	if ( mip < 0 || mip >= desc.mips || layer < 0 || layer >= desc.layers )
+	if ( mip < 0 || mip >= desc.mips || layer < 0 || layer >= texture.planes )
 		return -1;
 
 	int32_t width = reference_mip_size ( desc.width, mip );
@@ -72,13 +72,14 @@ void* gpu::reference_texture_make ( void* native, const texture_desc& desc, cons
 
 	reference_device& device = *static_cast < reference_device* > ( native );
 
-	if ( desc.mips > REFERENCE_MIPS_MOST || desc.samples != 1 || format_compressed ( desc.pixels ) )
+	if ( desc.mips > REFERENCE_MIPS_MOST || format_compressed ( desc.pixels ) )
 		return nullptr;
 
 	reference_texture* made = stock::construct < reference_texture > ( stock::allocate ( sizeof ( reference_texture ), stock::memory_tag::GPU ) );
 	int64_t total = 0;
 
 	made->desc = desc;
+	made->planes = desc.layers * desc.samples;
 
 	for ( int32_t mip = 0; mip < desc.mips; mip++ ) {
 
@@ -88,8 +89,8 @@ void* gpu::reference_texture_make ( void* native, const texture_desc& desc, cons
 	}
 
 	made->layer_bytes = total;
-	made->bytes.fill ( static_cast < int32_t > ( total * desc.layers ), 0 );
-	device.used.bytes [ static_cast < int32_t > ( memory_kind::GPU ) ] += total * desc.layers;
+	made->bytes.fill ( static_cast < int32_t > ( total * made->planes ), 0 );
+	device.used.bytes [ static_cast < int32_t > ( memory_kind::GPU ) ] += total * made->planes;
 
 	return made;
 
@@ -249,9 +250,6 @@ void* gpu::reference_pipeline_make ( void* native, const pipeline_desc& desc, vo
 
 	( void ) native;
 	( void ) name;
-
-	if ( desc.samples != 1 && !shaders [ 2 ] )
-		return nullptr;
 
 	reference_pipeline* made = stock::construct < reference_pipeline > ( stock::allocate ( sizeof ( reference_pipeline ), stock::memory_tag::GPU ) );
 

@@ -8,6 +8,7 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
 #include "graphics/instances/instances.h"
+#include "graphics/sampling/sampling.h"
 #include "graphics/solids/solids.h"
 #include "graphics/batches/batches.h"
 #include "graphics/standing/standing.h"
@@ -235,15 +236,16 @@ namespace graphics {
 		gpu::shader vertex;
 		gpu::shader pixel;
 		gpu::bind_layout layouts [ 4 ];
-		gpu::pipeline pipeline;
-		gpu::pipeline glass;
-		gpu::pipeline shine;
+		int32_t samples = 0;
+		sampled_pipeline opaque;
+		sampled_pipeline glass;
+		sampled_pipeline shine;
 		stock::list < int32_t > blended;
 		stock::list < float > blended_far;
 		gpu::shader line_vertex;
 		gpu::shader line_pixel;
 		gpu::bind_layout line_layouts [ 4 ];
-		gpu::pipeline lines;
+		sampled_pipeline lines;
 		gpu::shader shadow_vertex;
 		gpu::shader shadow_pixel;
 		gpu::bind_layout shadow_layouts [ 4 ];
@@ -261,7 +263,7 @@ namespace graphics {
 		gpu::shader sky_vertex;
 		gpu::shader sky_pixel;
 		gpu::bind_layout sky_layouts [ 4 ];
-		gpu::pipeline sky_pipeline;
+		sampled_pipeline sky_pipeline;
 		gpu::sampler sky_filter;
 		int32_t sky_binding = 0;
 		int32_t sky_rough_binding = 0;
@@ -311,7 +313,9 @@ namespace graphics {
 
 	};
 
-	bool meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth );
+	bool meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth, int32_t samples = 1 );
+
+	bool meshes_samples ( mesh_drawer& drawer, int32_t samples );
 
 	void meshes_end ( mesh_drawer& drawer );
 

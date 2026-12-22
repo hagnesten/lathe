@@ -140,7 +140,8 @@ int32_t shade::texture_coordinates ( const type* texture, bool with_layer ) {
 
 	switch ( texture->shape ) {
 
-		case texture_shape::TWO_D: return 2;
+		case texture_shape::TWO_D:
+		case texture_shape::TWO_D_SAMPLES: return 2;
 		case texture_shape::TWO_D_ARRAY: return with_layer ? 3 : 2;
 		case texture_shape::THREE_D: return 3;
 		case texture_shape::CUBE: return 3;
@@ -473,6 +474,14 @@ const shade::type* shade::intrinsic_check ( checker& state, node*& slot, intrins
 
 			}
 
+			if ( texture->shape == texture_shape::TWO_D_SAMPLES ) {
+
+				fail ( *state.report, arg ( 0 )->where, "% cannot filter %; load reads one of its samples", intrinsic_name ( which ), texture );
+
+				return made->of = broken_type;
+
+			}
+
 			if ( filter->kind != type_kind::SAMPLER || filter->compare != compare ) {
 
 				fail ( *state.report, arg ( 1 )->where, "% needs a % here, not %", intrinsic_name ( which ), compare ? "sampler_compare" : "sampler", filter );
@@ -563,6 +572,14 @@ const shade::type* shade::intrinsic_check ( checker& state, node*& slot, intrins
 			if ( source->kind != type_kind::TEXTURE && source->kind != type_kind::IMAGE ) {
 
 				fail ( *state.report, made->where, "% takes a texture or an image, not %", intrinsic_name ( which ), source );
+
+				return made->of = broken_type;
+
+			}
+
+			if ( which == intrinsic::LEVELS && source->shape == texture_shape::TWO_D_SAMPLES ) {
+
+				fail ( *state.report, made->where, "% has one level", source );
 
 				return made->of = broken_type;
 

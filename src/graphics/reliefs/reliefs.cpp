@@ -322,12 +322,12 @@ bool graphics::reliefs_cards_begin ( mesh_drawer& drawer ) {
 	desc.blends [ 0 ] = gpu::blend_alpha ( );
 	desc.depth = kept.depth;
 	desc.name = "relief cards";
-	kept.card = gpu::pipeline_make ( drawer.on, desc );
+	kept.card.desc = desc;
 	desc.pixel = kept.deep_pixel;
 	desc.name = "reliefs";
-	kept.deep = gpu::pipeline_make ( drawer.on, desc );
+	kept.deep.desc = desc;
 
-	return kept.card.value && kept.deep.value;
+	return sampling_take ( drawer.on, kept.card, drawer.samples ).value && sampling_take ( drawer.on, kept.deep, drawer.samples ).value;
 
 }
 
@@ -405,8 +405,8 @@ void graphics::reliefs_end ( mesh_drawer& drawer ) {
 	for ( const relief_set& one : kept.sets )
 		gpu::bind_set_destroy ( drawer.on, one.set );
 
-	gpu::pipeline_destroy ( drawer.on, kept.card );
-	gpu::pipeline_destroy ( drawer.on, kept.deep );
+	sampling_drop ( drawer.on, kept.card );
+	sampling_drop ( drawer.on, kept.deep );
 	gpu::pipeline_destroy ( drawer.on, kept.shadow );
 	gpu::shader_destroy ( drawer.on, kept.vertex );
 	gpu::shader_destroy ( drawer.on, kept.card_pixel );
@@ -510,7 +510,7 @@ bool graphics::reliefs_draw ( mesh_drawer& drawer, gpu::commands list, const flo
 		gpu::bind_set look = reliefs_set ( drawer, drawer.layouts [ 2 ], drawer.material_bindings, pictures, RELIEFS_PICTURES, drawer.picture_filter_binding, one.crisp ? kept.crisp : kept.smooth );
 
 		if ( k == 0 || deep != was_deep )
-			fine = gpu::pipeline_set ( list, deep ? kept.deep : kept.card ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
+			fine = gpu::pipeline_set ( list, sampling_take ( drawer.on, deep ? kept.deep : kept.card, drawer.samples ) ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
 		was_deep = deep;
 

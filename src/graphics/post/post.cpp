@@ -195,6 +195,15 @@ constinit const char* const graphics::post_shader_source =
 	"\t\t\traw = sample ( post_source, post_filter, place + across * blend ).rgb;\n"
 	"\t\t}\n"
 	"\t}\n"
+	"\tif ( post_knobs.h.x > 0.0 ) {\n"
+	"\t\tfloat3 up = sample ( post_source, post_filter, place + float2 ( 0.0, -post_knobs.d.y ) ).rgb;\n"
+	"\t\tfloat3 down = sample ( post_source, post_filter, place + float2 ( 0.0, post_knobs.d.y ) ).rgb;\n"
+	"\t\tfloat3 left = sample ( post_source, post_filter, place + float2 ( -post_knobs.d.x, 0.0 ) ).rgb;\n"
+	"\t\tfloat3 right = sample ( post_source, post_filter, place + float2 ( post_knobs.d.x, 0.0 ) ).rgb;\n"
+	"\t\tfloat3 low = min ( min ( min ( up, down ), min ( left, right ) ), raw );\n"
+	"\t\tfloat3 high = max ( max ( max ( up, down ), max ( left, right ) ), raw );\n"
+	"\t\traw = clamp ( raw + ( raw * 4.0 - up - down - left - right ) * post_knobs.h.x * 0.25, low, high );\n"
+	"\t}\n"
 	"\tif ( post_knobs.f.z > 0.0 )\n"
 	"\t\traw += lens_fringe ( place, seen.rgb );\n"
 	"\tfloat gain = post_knobs.a.x;\n"
@@ -258,7 +267,7 @@ constinit const char* const graphics::post_shader_source =
 	"\n"
 	"pixel float4 post_over ( post_to_pixel from ) {\n"
 	"\tfloat4 seen = sample ( post_source, post_filter, from.uv );\n"
-	"\treturn float4 ( post_shown ( seen.rgb ), clamp ( seen.a, 0.0, 1.0 ) );\n"
+	"\treturn float4 ( post_shown ( seen.rgb / max ( seen.a, 0.0001 ) ), clamp ( seen.a, 0.0, 1.0 ) );\n"
 	"}";
 
 bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format light, gpu::format picture ) {
@@ -605,6 +614,7 @@ void graphics::post_finish_knobs ( const post_settings& settings, float* out ) {
 	out [ 16 ] = settings.bloom_tint [ 0 ];
 	out [ 17 ] = settings.bloom_tint [ 1 ];
 	out [ 18 ] = settings.bloom_tint [ 2 ];
+	out [ 28 ] = stock::clamp ( settings.sharpness, 0.0f, 1.0f );
 
 }
 
@@ -684,6 +694,6 @@ void graphics::post_tone ( int32_t tone, const float* in, float* out ) {
 
 bool graphics::post_plain ( const post_settings& settings ) {
 
-	return settings.exposure == 0.0f && settings.tone == POST_TONE_NONE && !( settings.bloom > 0.0f ) && settings.vignette == 0.0f && settings.saturation == 1.0f && settings.contrast == 1.0f && !settings.eye.automatic && settings.eye.shadows == 0.0f && settings.eye.highlights == 0.0f && !settings.grading.on && lens_plain ( settings.lens );
+	return settings.exposure == 0.0f && settings.tone == POST_TONE_NONE && !( settings.bloom > 0.0f ) && settings.vignette == 0.0f && settings.saturation == 1.0f && settings.contrast == 1.0f && !settings.eye.automatic && settings.eye.shadows == 0.0f && settings.eye.highlights == 0.0f && !settings.grading.on && settings.sharpness == 0.0f && lens_plain ( settings.lens );
 
 }

@@ -422,7 +422,7 @@ void gpu::reference_clear_view ( reference_texture& texture, int32_t first_mip, 
 
 	}
 
-	for ( int32_t layer = first_layer; layer < first_layer + layers; layer++ ) {
+	for ( int32_t plane = first_layer * texture.desc.samples; plane < ( first_layer + layers ) * texture.desc.samples; plane++ ) {
 
 		for ( int32_t mip = first_mip; mip < first_mip + mips; mip++ ) {
 
@@ -440,7 +440,7 @@ void gpu::reference_clear_view ( reference_texture& texture, int32_t first_mip, 
 
 					for ( int32_t x = left; x < right; x++ ) {
 
-						int64_t at = reference_texel_at ( texture, x, y, z, layer, mip );
+						int64_t at = reference_texel_at ( texture, x, y, z, plane, mip );
 
 						if ( at >= 0 )
 							stock::bytes_copy ( texture.bytes.data ( ) + at, encoded, facts.block_bytes );
@@ -517,6 +517,7 @@ void gpu::reference_execute ( reference_list& list ) {
 
 			case reference_step::PASS_END:
 
+				reference_pass_resolve ( state.pass );
 				state.in_pass = false;
 				state.pass = pass_native ( );
 

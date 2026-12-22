@@ -1,6 +1,8 @@
 #include "tests/post_tests/post_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "tests/gpu_tests/gpu_tests.h"
 #include "graphics/offscreen/offscreen.h"
+#include "graphics/sampling/sampling.h"
 #include "gpu/formats/formats.h"
 #include "play/drawing/drawing.h"
 #include "world/resources/resources.h"
@@ -28,7 +30,7 @@ bool tests::post_fill ( graphics::canvas& paint, gpu::commands list, void* given
 	for ( int32_t c = 0; c < 3; c++ ) {
 
 		view.light.sun [ c ] = c == 2 ? -1.0f : 0.0f;
-		view.light.sun_color [ c ] = 20.0f;
+		view.light.sun_color [ c ] = one.dim ? 0.0f : 20.0f;
 		view.light.ambient [ c ] = 0.0f;
 
 	}
@@ -56,6 +58,9 @@ bool tests::post_fill ( graphics::canvas& paint, gpu::commands list, void* given
 		box.model [ 4 ] = -1.2f * stock::sin ( turn );
 		box.model [ 5 ] = 1.2f * stock::cos ( turn );
 		box.model [ 10 ] = 1.2f;
+
+		for ( int32_t c = 0; one.dim && c < 3; c++ )
+			box.glow [ c ] = 1.0f;
 		view.items.push ( box );
 
 	}
@@ -327,6 +332,7 @@ void tests::post_smoothing_softens_only_edges ( check& report ) {
 	stock::list < uint8_t > smooth;
 
 	one.tilted = true;
+	one.post.anti_aliasing = POST_ALIASED;
 
 	bool fine = post_draw ( report, on, one, sharp );
 
@@ -375,6 +381,175 @@ void tests::post_smoothing_softens_only_edges ( check& report ) {
 
 }
 
+void tests::post_samples_weigh_an_edge_by_its_coverage ( check& report ) {
+
+	const int32_t shown [ 5 ] = { 0, 106, 156, 203, 255 };
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	post_case one;
+	stock::list < uint8_t > hard;
+	stock::list < uint8_t > soft;
+	stock::list < uint8_t > shaded;
+
+	one.tilted = true;
+	one.dim = true;
+	one.post.anti_aliasing = POST_ALIASED;
+
+	bool fine = post_draw ( report, on, one, hard );
+
+	one.post.anti_aliasing = POST_SAMPLES_4;
+	fine = fine && post_draw ( report, on, one, soft );
+	one.post.anti_aliasing = POST_SUPERSAMPLE;
+	fine = fine && post_draw ( report, on, one, shaded );
+	gpu::device_close ( on );
+
+	if ( !fine )
+		return;
+
+	int32_t seen [ 5 ] = { };
+	int32_t strays = 0;
+	int32_t between_hard = 0;
+	int32_t between_shaded = 0;
+
+	for ( int32_t y = 0; y < POST_TESTS_SIZE; y++ ) {
+
+		for ( int32_t x = 0; x < POST_TESTS_SIZE; x++ ) {
+
+			int32_t now = post_at ( soft, x, y, 0 );
+			int32_t covered = 0;
+
+			while ( covered < 5 && stock::abs ( now - shown [ covered ] ) > 1 )
+				covered++;
+
+			if ( covered < 5 )
+				seen [ covered ]++;
+			else
+				strays++;
+
+			between_hard += post_at ( hard, x, y, 0 ) > 1 && post_at ( hard, x, y, 0 ) < 254 ? 1 : 0;
+			between_shaded += post_at ( shaded, x, y, 0 ) > 1 && post_at ( shaded, x, y, 0 ) < 254 ? 1 : 0;
+
+		}
+
+	}
+
+	stock::writer said;
+
+	said.add ( "with four samples every pixel shows none, 1/7, 1/3, 3/5 or all of the light, as 0 to 4 covered samples give: " );
+
+	for ( int32_t count : seen )
+		said.number ( count ).letter ( ' ' );
+
+	said.add ( "and " ).number ( strays ).add ( " others" );
+	report.expect ( strays == 0 && seen [ 1 ] > 0 && seen [ 2 ] > 0 && seen [ 3 ] > 0, said.get ( ) );
+	report.expect ( between_hard == 0 && between_shaded > 8, "without samples the edge has only hard steps, and supersampling blends it too" );
+
+}
+
+void tests::post_samples_match_on_the_graphics_card ( check& report ) {
+
+	const int32_t ways [ 4 ] = { POST_SAMPLES_2, POST_SAMPLES_4, POST_SAMPLES_8, POST_SUPERSAMPLE };
+	post_case one;
+	gpu_session session;
+	stock::list < uint8_t > wanted [ 4 ];
+	gpu::device on = reference_device_open ( report );
+	bool fine = gpu::device_valid ( on );
+
+	one.tilted = true;
+	one.handle = true;
+	one.dim = true;
+
+	for ( int32_t w = 0; fine && w < 4; w++ ) {
+
+		one.post.anti_aliasing = ways [ w ];
+		fine = post_draw ( report, on, one, wanted [ w ] );
+
+	}
+
+	gpu::device_close ( on );
+
+	if ( !fine || !gpu_begin ( "post_samples_match_on_the_graphics_card", report, session ) )
+		return;
+
+	for ( int32_t w = 0; w < 4; w++ ) {
+
+		stock::list < uint8_t > pixels;
+		int32_t apart = 0;
+		int32_t samples = ways [ w ] == POST_SUPERSAMPLE ? 1 : 1 << ways [ w ];
+
+		one.post.anti_aliasing = ways [ w ];
+
+		if ( graphics::sampling_fit ( session.device, samples ) != samples || !post_draw ( report, session.device, one, pixels ) )
+			continue;
+
+		for ( int64_t i = 0; i < pixels.count ( ); i++ )
+			apart += stock::abs ( pixels [ i ] - wanted [ w ] [ i ] ) > 3 ? 1 : 0;
+
+		report.expect ( apart <= 24, stock::writer ( ).add ( "way " ).number ( ways [ w ] ).add ( " of smoothing gives the reference's picture, but for " ).number ( apart ).add ( " bytes where a sample sits on an edge" ).get ( ) );
+
+	}
+
+	gpu_end ( session );
+
+}
+
+void tests::post_sharpness_stays_between_its_neighbors ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	post_case one;
+	stock::list < uint8_t > plain;
+	stock::list < uint8_t > sharp;
+
+	one.tilted = true;
+	one.dim = true;
+
+	bool fine = post_draw ( report, on, one, plain );
+
+	one.post.sharpness = 1.0f;
+	fine = fine && post_draw ( report, on, one, sharp );
+	gpu::device_close ( on );
+
+	if ( !fine )
+		return;
+
+	int32_t moved = 0;
+	int32_t outside = 0;
+
+	for ( int32_t y = 1; y < POST_TESTS_SIZE - 1; y++ ) {
+
+		for ( int32_t x = 1; x < POST_TESTS_SIZE - 1; x++ ) {
+
+			int32_t around [ 5 ] = { post_at ( plain, x, y, 0 ), post_at ( plain, x - 1, y, 0 ), post_at ( plain, x + 1, y, 0 ), post_at ( plain, x, y - 1, 0 ), post_at ( plain, x, y + 1, 0 ) };
+			int32_t now = post_at ( sharp, x, y, 0 );
+			int32_t low = 255;
+			int32_t high = 0;
+
+			for ( int32_t value : around ) {
+
+				low = stock::min ( low, value );
+				high = stock::max ( high, value );
+
+			}
+
+			moved += stock::abs ( now - around [ 0 ] ) > 8 ? 1 : 0;
+			outside += now < low - 1 || now > high + 1 ? 1 : 0;
+
+		}
+
+	}
+
+	report.expect ( moved > 8 && outside == 0, stock::writer ( ).add ( "sharpening changes " ).number ( moved ).add ( " edge pixels and leaves " ).number ( outside ).add ( " brighter or darker than all their neighbors" ).get ( ) );
+
+}
+
 void tests::post_tests ( suite& into ) {
 
 	into.add ( "post_tone_curves_bend_bright_light", post_tone_curves_bend_bright_light );
@@ -385,5 +560,8 @@ void tests::post_tests ( suite& into ) {
 	into.add ( "post_handles_skip_the_effects", post_handles_skip_the_effects );
 	into.add ( "post_settings_come_from_the_camera", post_settings_come_from_the_camera );
 	into.add ( "post_smoothing_softens_only_edges", post_smoothing_softens_only_edges );
+	into.add ( "post_samples_weigh_an_edge_by_its_coverage", post_samples_weigh_an_edge_by_its_coverage );
+	into.add ( "post_samples_match_on_the_graphics_card", post_samples_match_on_the_graphics_card );
+	into.add ( "post_sharpness_stays_between_its_neighbors", post_sharpness_stays_between_its_neighbors );
 
 }

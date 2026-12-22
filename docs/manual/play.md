@@ -231,12 +231,18 @@ Every 3D view is lit into a half-float picture first, so light brighter than whi
 | `vignette` | 0 | how much the corners darken, 0 to 1 |
 | `saturation` | 1 | 0 is gray, above 1 more colorful |
 | `contrast` | 1 | spread around middle gray |
+| `anti_aliasing` | `samples_4` | how many points of a pixel tell what covers it: `aliased` (one), `samples_2`, `samples_4`, `samples_8`, or `supersample`, which shades four pixels for each one shown |
 | `smoothing` | 1 | how much stair-stepped edges are smoothed, 0 to 1; a camera without `post_3d` smooths fully |
+| `sharpness` | 0 | how much fine detail is brought out, 0 to 1 |
 | `bloom_spread` | 0.5 | where the glow goes: near 0 it stays tight around the light, near 1 it reaches far; the amount of glow stays the same |
 | `bloom_color` | white | tints the glow |
 | `dirt`, `dirt_strength` | empty, 1 | a picture of smudges and dust on the glass, stretched over the view, which lights up where glow falls on it, and how strongly |
 
 Bloom halves the picture six times, adding the light of each level together on the way back up with a tent filter, so a small bright spot spreads into a wide, soft glow; the first step takes only what is above the threshold and clamps very bright single pixels so they do not flicker. The curves are computed the same way on the graphics card and on the processor (`graphics::post_tone`). Editor handles are drawn after the finishing pass, so the gizmos keep their colors whatever the camera does. The scene view in the editor shows the scene without the camera's effects; the Game view shows them.
+
+With samples, a pixel on the edge of a mesh mixes what each point sees while it is shaded once, so edges are smooth for little more than one sample's work. Light brighter than white is weighed down in the mix, or a bright edge would stay stepped. The samples do not see edges inside a texture, such as a cutout leaf; `smoothing` and `supersample` do. A graphics card without the asked count uses the next one below it. Cameras without `post_3d` and the scene view take four samples.
+
+`sharpness`, from 0 to 1, brings out fine detail by moving a pixel away from its four neighbors, never past the darkest or brightest of them, so edges get no halos.
 
 Smoothing is the finishing pass's own edge filter, read from the lit picture before the curve. Where the brightness of a pixel and its four neighbors differs by more than a small share, it works out whether the edge runs across or along, walks along it up to about twenty pixels each way to find where the step ends, and samples between the pixel and its neighbor by how far the pixel sits from the nearer end, so a long, nearly flat edge turns into an even ramp instead of stairs. Flat areas are left exactly as they were. It costs one pass that already runs, works the same on every graphics card, and also smooths the scene view.
 

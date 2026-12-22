@@ -5,6 +5,7 @@
 #include "tools/profiler/marks/marks.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/exponential/exponential.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 
 void graphics::canvas_scene_clear ( scene_view& view ) {
@@ -60,10 +61,13 @@ void graphics::canvas_stop ( canvas& paint ) {
 	for ( const grading_table& one : paint.tables )
 		gpu::texture_destroy ( paint.on, one.strip );
 
-	if ( paint.meshes.pipeline.value )
+	if ( gpu::device_valid ( paint.meshes.on ) )
 		meshes_end ( paint.meshes );
 
-	if ( paint.post.finish_pipeline.value )
+	if ( gpu::device_valid ( paint.resolving.on ) )
+		resolving_end ( paint.resolving );
+
+	if ( gpu::device_valid ( paint.post.on ) )
 		post_end ( paint.post );
 
 	if ( paint.lights_ready ) {
@@ -687,8 +691,10 @@ bool graphics::canvas_upload ( canvas& paint, gpu::commands list ) {
 bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height ) {
 
 	float scale = canvas_scale ( paint );
-	int32_t pixels_wide = static_cast < int32_t > ( stock::round ( width * scale ) ) * CANVAS_SCENE_SAMPLES;
-	int32_t pixels_high = static_cast < int32_t > ( stock::round ( height * scale ) ) * CANVAS_SCENE_SAMPLES;
+	int32_t across = view.post.anti_aliasing == POST_SUPERSAMPLE ? 2 : 1;
+	int32_t pixels_wide = static_cast < int32_t > ( stock::round ( width * scale ) ) * across;
+	int32_t pixels_high = static_cast < int32_t > ( stock::round ( height * scale ) ) * across;
+	int32_t samples = sampling_fit ( paint.on, view.post.anti_aliasing >= POST_SAMPLES_2 && view.post.anti_aliasing <= POST_SAMPLES_8 ? 1 << view.post.anti_aliasing : 1 );
 
 	if ( pixels_wide <= 0 || pixels_high <= 0 )
 		return false;
@@ -697,17 +703,19 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 
 		paint.meshes_tried = true;
 
-		if ( !meshes_begin ( paint.meshes, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::D32_FLOAT ) )
+		if ( !meshes_begin ( paint.meshes, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::D32_FLOAT, samples ) )
 			paint.problem = paint.meshes.problem;
+		else if ( !resolving_begin ( paint.resolving, paint.on, gpu::format::RGBA16_FLOAT ) )
+			paint.problem = paint.resolving.problem;
 		else if ( !post_begin ( paint.post, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::RGBA8_UNORM ) )
 			paint.problem = paint.post.problem;
 
 	}
 
-	if ( !paint.meshes.pipeline.value || !paint.post.finish_pipeline.value )
+	if ( paint.meshes.samples == 0 || !paint.resolving.pipeline.value || !paint.post.finish_pipeline.value )
 		return false;
 
-	int32_t target = canvas_target ( paint, pixels_wide, pixels_high );
+	int32_t target = canvas_target ( paint, pixels_wide, pixels_high, samples );
 
 	if ( target < 0 )
 		return false;
@@ -725,13 +733,13 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 
 }
 
-int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height ) {
+int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height, int32_t samples ) {
 
 	for ( int32_t i = 0; i < paint.targets.count ( ); i++ ) {
 
 		scene_target& one = paint.targets [ i ];
 
-		if ( one.taken || one.width != width || one.height != height )
+		if ( one.taken || one.width != width || one.height != height || one.samples != samples )
 			continue;
 
 		one.taken = true;
@@ -760,21 +768,30 @@ int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height )
 	depth.width = width;
 	depth.height = height;
 	depth.pixels = gpu::format::D32_FLOAT;
+	depth.samples = samples;
 	depth.uses = GPU_TEXTURE_DEPTH_TARGET;
 	depth.name = "scene depth";
 	made.color = gpu::texture_make ( paint.on, color );
 	made.light = gpu::texture_make ( paint.on, light );
 	made.depth = gpu::texture_make ( paint.on, depth );
+	made.samples = samples;
 	made.width = width;
 	made.height = height;
 	made.used = paint.frame;
 	made.taken = true;
 
-	if ( !made.color.value || !made.light.value || !made.depth.value ) {
+	if ( samples > 1 ) {
 
-		gpu::texture_destroy ( paint.on, made.color );
-		gpu::texture_destroy ( paint.on, made.light );
-		gpu::texture_destroy ( paint.on, made.depth );
+		light.samples = samples;
+		light.name = "scene samples";
+		made.drawn = gpu::texture_make ( paint.on, light );
+		made.drawn_set = resolving_set ( paint.resolving, made.drawn );
+
+	}
+
+	if ( !made.color.value || !made.light.value || !made.depth.value || ( samples > 1 && !made.drawn_set.value ) ) {
+
+		canvas_target_drop ( paint, made );
 
 		return -1;
 
@@ -783,6 +800,16 @@ int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height )
 	paint.targets.push ( made );
 
 	return paint.targets.count ( ) - 1;
+
+}
+
+void graphics::canvas_target_drop ( canvas& paint, const scene_target& target ) {
+
+	gpu::bind_set_destroy ( paint.on, target.drawn_set );
+	gpu::texture_destroy ( paint.on, target.drawn );
+	gpu::texture_destroy ( paint.on, target.color );
+	gpu::texture_destroy ( paint.on, target.light );
+	gpu::texture_destroy ( paint.on, target.depth );
 
 }
 
@@ -824,7 +851,6 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		const scene_request& request = paint.scenes [ s ];
 
 		scene_target& target = paint.targets [ request.target ];
-		gpu::pass_desc pass;
 		mesh_light light = request.view.light;
 
 		fine = ( !request.view.standing || standing_send ( paint.meshes.standing, list, *request.view.standing ) ) && shadows_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && shadows_lamp_pass ( paint.meshes, list, light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) );
@@ -832,53 +858,49 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		if ( !fine )
 			break;
 
-		pass.colors [ 0 ].target = gpu::texture_view ( paint.on, target.light );
+		fine = meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, light, false ) && canvas_scene_finish ( paint, list, request.view, target );
 
-		for ( int32_t c = 0; c < 4; c++ )
-			pass.colors [ 0 ].clear.real [ c ] = request.view.clear [ c ];
-
-		pass.color_count = 1;
-		pass.depth.target = gpu::texture_view ( paint.on, target.depth );
-		pass.depth.clear.depth = 0.0f;
-		pass.width = target.width;
-		pass.height = target.height;
-		pass.name = "scene";
-		fine = gpu::pass_begin ( list, pass );
-
-		if ( !fine )
-			break;
-
-		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) );
-		gpu::scissor_set ( list, 0, 0, target.width, target.height );
-		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, static_cast < float > ( target.height ), light, request.view.standing, request.view.items.data ( ), request.view.items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.lines.data ( ), request.view.lines.count ( ) );
-		gpu::pass_end ( list );
-
-		fine = fine && canvas_scene_finish ( paint, list, request.view, target );
-
-		if ( !fine || ( request.view.over_items.empty ( ) && request.view.over_lines.empty ( ) ) )
-			continue;
-
-		pass.colors [ 0 ].target = gpu::texture_view ( paint.on, target.light );
-		pass.colors [ 0 ].load = gpu::load_choice::CLEAR;
-
-		for ( int32_t c = 0; c < 4; c++ )
-			pass.colors [ 0 ].clear.real [ c ] = 0.0f;
-
-		pass.name = "scene handles";
-		fine = gpu::pass_begin ( list, pass );
-
-		if ( !fine )
-			break;
-
-		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) );
-		gpu::scissor_set ( list, 0, 0, target.width, target.height );
-		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, static_cast < float > ( target.height ), request.view.over_light, nullptr, request.view.over_items.data ( ), request.view.over_items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.over_lines.data ( ), request.view.over_lines.count ( ) );
-		gpu::pass_end ( list );
-		fine = fine && post_over ( paint.post, list, target.light, target.color, target.width, target.height );
+		if ( fine && ( !request.view.over_items.empty ( ) || !request.view.over_lines.empty ( ) ) )
+			fine = canvas_scene_draw ( paint, list, request.view, target, request.view.over_light, true ) && post_over ( paint.post, list, target.light, target.color, target.width, target.height );
 
 	}
 
 	return fine;
+
+}
+
+bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, const scene_target& target, const mesh_light& light, bool over ) {
+
+	const stock::list < mesh_item >& items = over ? view.over_items : view.items;
+	const stock::list < mesh_line >& lines = over ? view.over_lines : view.lines;
+	gpu::pass_desc pass;
+
+	pass.colors [ 0 ].target = gpu::texture_view ( paint.on, target.samples > 1 ? target.drawn : target.light );
+
+	for ( int32_t c = 0; !over && c < 4; c++ )
+		pass.colors [ 0 ].clear.real [ c ] = view.clear [ c ];
+
+	pass.color_count = 1;
+	pass.depth.target = gpu::texture_view ( paint.on, target.depth );
+	pass.depth.clear.depth = 0.0f;
+	pass.width = target.width;
+	pass.height = target.height;
+	pass.name = over ? "scene handles" : "scene";
+
+	if ( !gpu::pass_begin ( list, pass ) )
+		return false;
+
+	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) );
+	gpu::scissor_set ( list, 0, 0, target.width, target.height );
+
+	bool fine = meshes_draw ( paint.meshes, list, view.view_projection, view.eye, static_cast < float > ( target.height ), light, over ? nullptr : view.standing, items.data ( ), items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, view.view_projection, lines.data ( ), lines.count ( ) );
+
+	gpu::pass_end ( list );
+
+	if ( !fine || target.samples == 1 )
+		return fine;
+
+	return resolving_draw ( paint.resolving, list, target.drawn_set, target.light, target.width, target.height, target.samples, over ? 0.0f : stock::exp2 ( view.post.exposure ) );
 
 }
 
@@ -1281,9 +1303,7 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 
 		}
 
-		gpu::texture_destroy ( paint.on, one.color );
-		gpu::texture_destroy ( paint.on, one.light );
-		gpu::texture_destroy ( paint.on, one.depth );
+		canvas_target_drop ( paint, one );
 		post_chain_drop ( paint.post, one.chain );
 		exposure_around_drop ( paint.post, one.around );
 		grading_rows_drop ( paint.post, one.grading );

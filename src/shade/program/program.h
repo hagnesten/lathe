@@ -76,6 +76,7 @@ namespace shade {
 		THREE_D,
 		CUBE,
 		CUBE_ARRAY,
+		TWO_D_SAMPLES,
 		COUNT
 
 	};

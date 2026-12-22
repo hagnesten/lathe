@@ -23,6 +23,7 @@ namespace shade {
 		int32_t offset [ 3 ] = { };
 		bool gather = false;
 		int32_t component = 0;
+		int32_t sample = 0;
 
 	};
 

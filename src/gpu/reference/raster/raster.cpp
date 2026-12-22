@@ -7,6 +7,13 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
 
+constinit const uint8_t gpu::reference_sample_places [ 4 ] [ REFERENCE_SAMPLES_MOST ] [ 2 ] = {
+	{ { 8, 8 } },
+	{ { 12, 12 }, { 4, 4 } },
+	{ { 6, 2 }, { 14, 6 }, { 2, 10 }, { 10, 14 } },
+	{ { 9, 5 }, { 7, 11 }, { 13, 9 }, { 5, 3 }, { 3, 13 }, { 1, 7 }, { 11, 15 }, { 15, 1 } }
+};
+
 void gpu::reference_pass_start ( reference_drawing& state ) {
 
 	pass_native& pass = state.pass;
@@ -38,11 +45,68 @@ void gpu::reference_pass_start ( reference_drawing& state ) {
 
 }
 
+void gpu::reference_pass_resolve ( const pass_native& pass ) {
+
+	for ( int32_t i = 0; i < pass.color_count; i++ )
+		if ( pass.colors [ i ].resolve_view )
+			reference_view_resolve ( pass.colors [ i ], format_is_integer ( static_cast < reference_view* > ( pass.colors [ i ].view_object )->desc.pixels ) );
+
+	if ( pass.has_depth && pass.depth.resolve_view )
+		reference_view_resolve ( pass.depth, true );
+
+}
+
+void gpu::reference_view_resolve ( const target_native& from, bool first_only ) {
+
+	const reference_view& source = *static_cast < const reference_view* > ( from.view_object );
+	const reference_view& target = *static_cast < const reference_view* > ( from.resolve_view );
+	const reference_texture& samples = *source.texture;
+	reference_texture& into = *target.texture;
+	int32_t bytes = format_about ( source.desc.pixels ).block_bytes;
+	int32_t count = samples.desc.samples;
+
+	for ( int32_t y = 0; y < samples.desc.height; y++ ) {
+
+		for ( int32_t x = 0; x < samples.desc.width; x++ ) {
+
+			int64_t first = reference_texel_at ( samples, x, y, 0, source.desc.first_layer * count, source.desc.first_mip );
+			int64_t to = reference_texel_at ( into, x, y, 0, target.desc.first_layer, target.desc.first_mip );
+			clear_value sum;
+			uint8_t encoded [ 16 ] = { };
+
+			if ( first_only ) {
+
+				stock::bytes_copy ( into.bytes.data ( ) + to, samples.bytes.data ( ) + first, bytes );
+
+				continue;
+
+			}
+
+			for ( int32_t s = 0; s < count; s++ ) {
+
+				clear_value one;
+
+				format_decode ( source.desc.pixels, samples.bytes.data ( ) + first + s * samples.layer_bytes, one );
+
+				for ( int32_t c = 0; c < 4; c++ )
+					sum.real [ c ] += one.real [ c ] / static_cast < float > ( count );
+
+			}
+
+			format_encode ( target.desc.pixels, sum, encoded );
+			stock::bytes_copy ( into.bytes.data ( ) + to, encoded, bytes );
+
+		}
+
+	}
+
+}
+
 void gpu::reference_texel_read ( void* context, int32_t x, int32_t y, int32_t z, int32_t layer, int32_t mip, uint32_t* texel ) {
 
 	const reference_view& view = *static_cast < const reference_picture_access* > ( context )->view;
 	const reference_texture& texture = *view.texture;
-	int64_t at = reference_texel_at ( texture, x, y, z, view.desc.first_layer + layer, view.desc.first_mip + mip );
+	int64_t at = reference_texel_at ( texture, x, y, z, view.desc.first_layer * texture.desc.samples + layer, view.desc.first_mip + mip );
 	clear_value value;
 
 	if ( at < 0 || !format_decode ( view.desc.pixels, texture.bytes.data ( ) + at, value ) )
@@ -157,7 +221,7 @@ void gpu::reference_bindings_fill ( reference_drawing& state, shade::processor_b
 				made.width = reference_mip_size ( texture.width, view->desc.first_mip );
 				made.height = reference_mip_size ( texture.height, view->desc.first_mip );
 				made.depth = reference_mip_size ( texture.depth, view->desc.first_mip );
-				made.layers = view->desc.layers;
+				made.layers = view->desc.layers * texture.samples;
 				made.mips = view->desc.mips;
 				made.context = &entry;
 				made.read = reference_texel_read;
@@ -394,7 +458,7 @@ float gpu::reference_blend_factor ( blend_factor factor, const float* source, co
 
 }
 
-void gpu::reference_pixel_store ( reference_raster& raster, int32_t x, int32_t y, const shade::processor_stage_values& lane, double depth ) {
+void gpu::reference_pixel_store ( reference_raster& raster, int32_t x, int32_t y, int32_t sample, const shade::processor_stage_values& lane, double depth ) {
 
 	reference_drawing& state = *raster.state;
 	const pipeline_desc& desc = state.pipeline->desc;
@@ -405,7 +469,7 @@ void gpu::reference_pixel_store ( reference_raster& raster, int32_t x, int32_t y
 
 		reference_view& view = *static_cast < reference_view* > ( pass.depth.view_object );
 		reference_texture& texture = *view.texture;
-		int64_t at = reference_texel_at ( texture, x, y, 0, view.desc.first_layer, view.desc.first_mip );
+		int64_t at = reference_texel_at ( texture, x, y, 0, view.desc.first_layer * texture.desc.samples + sample, view.desc.first_mip );
 		clear_value stored;
 
 		if ( at >= 0 ) {
@@ -435,7 +499,7 @@ void gpu::reference_pixel_store ( reference_raster& raster, int32_t x, int32_t y
 		format pixels = view.desc.pixels;
 		const format_facts& facts = format_about ( pixels );
 		const blend_desc& blend = desc.blends [ t ];
-		int64_t at = reference_texel_at ( texture, x, y, 0, view.desc.first_layer, view.desc.first_mip );
+		int64_t at = reference_texel_at ( texture, x, y, 0, view.desc.first_layer * texture.desc.samples + sample, view.desc.first_mip );
 		clear_value old;
 		clear_value written;
 		uint8_t encoded [ 16 ] = { };
@@ -572,6 +636,21 @@ void gpu::reference_triangle ( reference_raster& raster, const reference_vertex&
 
 	}
 
+	int32_t samples = state.pipeline->desc.samples;
+	const uint8_t ( &places ) [ REFERENCE_SAMPLES_MOST ] [ 2 ] = reference_sample_places [ samples == 1 ? 0 : samples == 2 ? 1 : samples == 4 ? 2 : 3 ];
+	double depth_across = 0.0;
+	double depth_down = 0.0;
+
+	for ( int32_t e = 0; e < 3; e++ ) {
+
+		const reference_corner& from = corners [ ( e + 1 ) % 3 ];
+		const reference_corner& to = corners [ ( e + 2 ) % 3 ];
+
+		depth_across -= static_cast < double > ( to.y - from.y ) / static_cast < double > ( area ) * corners [ e ].depth;
+		depth_down += static_cast < double > ( to.x - from.x ) / static_cast < double > ( area ) * corners [ e ].depth;
+
+	}
+
 	auto edge = [ & ] ( int32_t e, int64_t px, int64_t py ) {
 
 		const reference_corner& from = corners [ ( e + 1 ) % 3 ];
@@ -585,7 +664,7 @@ void gpu::reference_triangle ( reference_raster& raster, const reference_vertex&
 
 		for ( int32_t qx = x0 & ~1; qx < x1; qx += 2 ) {
 
-			bool covered [ 4 ] = { };
+			uint32_t covered [ 4 ] = { };
 			double weights [ 4 ] [ 3 ] = { };
 			bool any = false;
 
@@ -595,19 +674,30 @@ void gpu::reference_triangle ( reference_raster& raster, const reference_vertex&
 				int32_t py = qy + ( l >> 1 );
 				int64_t sx = static_cast < int64_t > ( px ) * REFERENCE_SUBPIXEL + REFERENCE_SUBPIXEL / 2;
 				int64_t sy = static_cast < int64_t > ( py ) * REFERENCE_SUBPIXEL + REFERENCE_SUBPIXEL / 2;
-				bool inside = px >= x0 && px < x1 && py >= y0 && py < y1;
 
-				for ( int32_t e = 0; e < 3; e++ ) {
+				for ( int32_t e = 0; e < 3; e++ )
+					weights [ l ] [ e ] = static_cast < double > ( edge ( e, sx, sy ) ) / static_cast < double > ( area );
 
-					int64_t value = edge ( e, sx, sy );
+				if ( px < x0 || px >= x1 || py < y0 || py >= y1 )
+					continue;
 
-					inside = inside && ( value > 0 || ( value == 0 && top_left [ e ] ) );
-					weights [ l ] [ e ] = static_cast < double > ( value ) / static_cast < double > ( area );
+				for ( int32_t s = 0; s < samples; s++ ) {
+
+					bool inside = true;
+
+					for ( int32_t e = 0; e < 3; e++ ) {
+
+						int64_t value = edge ( e, sx + ( places [ s ] [ 0 ] - 8 ) * REFERENCE_SUBPIXEL / 16, sy + ( places [ s ] [ 1 ] - 8 ) * REFERENCE_SUBPIXEL / 16 );
+
+						inside = inside && ( value > 0 || ( value == 0 && top_left [ e ] ) );
+
+					}
+
+					covered [ l ] |= inside ? 1u << s : 0u;
 
 				}
 
-				covered [ l ] = inside;
-				any = any || inside;
+				any = any || covered [ l ] != 0;
 
 			}
 
@@ -633,7 +723,7 @@ void gpu::reference_triangle ( reference_raster& raster, const reference_vertex&
 				lanes [ l ].position [ 2 ] = static_cast < float > ( depths [ l ] );
 				lanes [ l ].position [ 3 ] = static_cast < float > ( denominator );
 				lanes [ l ].front_facing = front;
-				lanes [ l ].helper = !covered [ l ];
+				lanes [ l ].helper = covered [ l ] == 0;
 
 				for ( int32_t k = 0; k < raster.input_count; k++ ) {
 
@@ -671,12 +761,32 @@ void gpu::reference_triangle ( reference_raster& raster, const reference_vertex&
 			}
 
 			for ( int32_t l = 0; l < 4; l++ )
-				if ( covered [ l ] && !lanes [ l ].killed )
-					reference_pixel_store ( raster, qx + ( l & 1 ), qy + ( l >> 1 ), lanes [ l ], depths [ l ] );
+				for ( int32_t s = 0; s < samples; s++ )
+					if ( ( covered [ l ] & 1u << s ) != 0 && !lanes [ l ].killed )
+						reference_pixel_store ( raster, qx + ( l & 1 ), qy + ( l >> 1 ), s, lanes [ l ], depths [ l ] + ( ( places [ s ] [ 0 ] - 8 ) * depth_across + ( places [ s ] [ 1 ] - 8 ) * depth_down ) * REFERENCE_SUBPIXEL / 16 );
 
 		}
 
 	}
+
+}
+
+void gpu::reference_band ( reference_raster& raster, const reference_vertex& from, const reference_vertex& to, double across_x, double across_y ) {
+
+	const float* view = raster.state->viewport;
+	reference_vertex corners [ 4 ] = { from, from, to, to };
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		double side = i == 0 || i == 3 ? 1.0 : -1.0;
+
+		corners [ i ].clip [ 0 ] += side * across_x / view [ 2 ] * corners [ i ].clip [ 3 ];
+		corners [ i ].clip [ 1 ] -= side * across_y / view [ 3 ] * corners [ i ].clip [ 3 ];
+
+	}
+
+	reference_triangle ( raster, corners [ 0 ], corners [ 1 ], corners [ 2 ], from, true );
+	reference_triangle ( raster, corners [ 0 ], corners [ 2 ], corners [ 3 ], from, true );
 
 }
 
@@ -688,6 +798,19 @@ void gpu::reference_point ( reference_raster& raster, const reference_vertex& at
 
 	if ( !( w > 0.0 ) || at.clip [ 2 ] < 0.0 || at.clip [ 2 ] > w )
 		return;
+
+	if ( state.pipeline->desc.samples > 1 ) {
+
+		reference_vertex left = at;
+		reference_vertex right = at;
+
+		left.clip [ 0 ] -= w / view [ 2 ];
+		right.clip [ 0 ] += w / view [ 2 ];
+		reference_band ( raster, left, right, 0.0, 1.0 );
+
+		return;
+
+	}
 
 	int32_t x = static_cast < int32_t > ( stock::floor ( view [ 0 ] + ( at.clip [ 0 ] / w + 1.0 ) * view [ 2 ] * 0.5 ) );
 	int32_t y = static_cast < int32_t > ( stock::floor ( view [ 1 ] + ( 1.0 - at.clip [ 1 ] / w ) * view [ 3 ] * 0.5 ) );
@@ -716,7 +839,7 @@ void gpu::reference_point ( reference_raster& raster, const reference_vertex& at
 	}
 
 	if ( !lane.killed )
-		reference_pixel_store ( raster, x, y, lane, depth );
+		reference_pixel_store ( raster, x, y, 0, lane, depth );
 
 }
 
@@ -752,6 +875,17 @@ void gpu::reference_line ( reference_raster& raster, const reference_vertex& giv
 	double ay = view [ 1 ] + ( 1.0 - from.clip [ 1 ] / w0 ) * view [ 3 ] * 0.5;
 	double bx = view [ 0 ] + ( to.clip [ 0 ] / w1 + 1.0 ) * view [ 2 ] * 0.5;
 	double by = view [ 1 ] + ( 1.0 - to.clip [ 1 ] / w1 ) * view [ 3 ] * 0.5;
+	if ( state.pipeline->desc.samples > 1 ) {
+
+		double far = stock::sqrt ( ( bx - ax ) * ( bx - ax ) + ( by - ay ) * ( by - ay ) );
+
+		if ( far > 0.0 )
+			reference_band ( raster, from, to, ( ay - by ) / far, ( bx - ax ) / far );
+
+		return;
+
+	}
+
 	bool along_x = stock::abs ( bx - ax ) >= stock::abs ( by - ay );
 	double start = along_x ? ax : ay;
 	double end = along_x ? bx : by;
@@ -805,7 +939,7 @@ void gpu::reference_line ( reference_raster& raster, const reference_vertex& giv
 		}
 
 		if ( !lane.killed )
-			reference_pixel_store ( raster, x, y, lane, depth );
+			reference_pixel_store ( raster, x, y, 0, lane, depth );
 
 	}
 

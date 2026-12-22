@@ -107,11 +107,11 @@ bool graphics::skies_begin ( mesh_drawer& drawer, gpu::device on, gpu::format co
 	desc.depth_test = false;
 	desc.depth_write = false;
 	desc.name = "sky";
-	drawer.sky_pipeline = gpu::pipeline_make ( on, desc );
+	drawer.sky_pipeline.desc = desc;
 
-	if ( !drawer.sky_pipeline.value || !drawer.sky_filter.value ) {
+	if ( !drawer.sky_filter.value ) {
 
-		drawer.problem = stock::text ( "the sky pipeline could not be made" );
+		drawer.problem = stock::text ( "the sky filter could not be made" );
 
 		return false;
 

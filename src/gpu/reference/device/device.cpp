@@ -62,8 +62,8 @@ void* gpu::reference_open ( const device_options& options, adapter& chosen, limi
 	limit.viewport_most [ 0 ] = 16384;
 	limit.viewport_most [ 1 ] = 16384;
 	limit.anisotropy_most = 1.0f;
-	limit.color_sample_counts = 1;
-	limit.depth_sample_counts = 1;
+	limit.color_sample_counts = 15;
+	limit.depth_sample_counts = 15;
 	limit.uniform_offset_alignment = 16;
 	limit.storage_offset_alignment = 16;
 	limit.copy_offset_alignment = 4;

@@ -195,7 +195,15 @@ bool shade::processor_image_operands ( processor_run& run, processor_lane& lane,
 
 	}
 
-	if ( mask & ~0x1Fu ) {
+	if ( mask & 0x40u ) {
+
+		const uint32_t* sample = next ( );
+
+		asked.sample = sample ? static_cast < int32_t > ( sample [ 0 ] ) : 0;
+
+	}
+
+	if ( mask & ~0x5Fu ) {
 
 		processor_fail ( run, "an image operand is not supported", 0 );
 
@@ -327,7 +335,7 @@ void shade::processor_image_step ( processor_run& run, int32_t lane_index, const
 			if ( !processor_image_operands ( run, lane, operand, at.count, 4, asked, mip ) )
 				return;
 
-			int32_t layer = shape.arrayed ? place [ size - 1 ] : 0;
+			int32_t layer = shape.arrayed ? place [ size - 1 ] : asked.sample;
 			int32_t width = stock::max ( 1, picture.width >> stock::max ( mip, 0 ) );
 			int32_t height = stock::max ( 1, picture.height >> stock::max ( mip, 0 ) );
 			int32_t depth = stock::max ( 1, picture.depth >> stock::max ( mip, 0 ) );

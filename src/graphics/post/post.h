@@ -13,6 +13,11 @@
 #define POST_TONE_NONE 0
 #define POST_TONE_NEUTRAL 1
 #define POST_TONE_FILMIC 2
+#define POST_ALIASED 0
+#define POST_SAMPLES_2 1
+#define POST_SAMPLES_4 2
+#define POST_SAMPLES_8 3
+#define POST_SUPERSAMPLE 4
 #define POST_SETS_MOST 64
 #define POST_PICTURES 7
 #define POST_GLOW_MOST 64.0f
@@ -74,7 +79,9 @@ namespace graphics {
 		float vignette = 0.0f;
 		float saturation = 1.0f;
 		float contrast = 1.0f;
+		int32_t anti_aliasing = POST_SAMPLES_4;
 		float smoothing = 0.0f;
+		float sharpness = 0.0f;
 		exposure_settings eye;
 		grading_settings grading;
 		lens_settings lens;

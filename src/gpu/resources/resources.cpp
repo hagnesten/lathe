@@ -90,6 +90,8 @@ bool gpu::texture_desc_valid ( const texture_desc& desc, stock::text& why ) {
 		why = stock::text ( "samples must be 1, 2, 4 or 8" );
 	else if ( desc.samples > 1 && desc.mips > 1 )
 		why = stock::text ( "a multisampled texture has one mip" );
+	else if ( desc.samples > 1 && ( desc.kind != texture_kind::FLAT || ( desc.uses & GPU_TEXTURE_STORAGE ) != 0 ) )
+		why = stock::text ( "a multisampled texture is flat and only drawn into or read" );
 	else if ( desc.kind != texture_kind::VOLUME && desc.depth != 1 )
 		why = stock::text ( "only volume textures have depth" );
 	else if ( desc.kind == texture_kind::VOLUME && desc.layers != 1 )

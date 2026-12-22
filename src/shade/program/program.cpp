@@ -164,7 +164,7 @@ const char* shade::resource_kind_name ( resource_kind of ) {
 
 const char* shade::texture_shape_name ( texture_shape of ) {
 
-	const char* names [ static_cast < int32_t > ( texture_shape::COUNT ) ] = { "none", "2d", "2d_array", "3d", "cube", "cube_array" };
+	const char* names [ static_cast < int32_t > ( texture_shape::COUNT ) ] = { "none", "2d", "2d_array", "3d", "cube", "cube_array", "2d_samples" };
 
 	return names [ static_cast < int32_t > ( of ) ];
 

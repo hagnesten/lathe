@@ -30,6 +30,7 @@ namespace gpu {
 	struct reference_texture {
 
 		texture_desc desc;
+		int32_t planes = 1;
 		stock::list < uint8_t > bytes;
 		int64_t layer_bytes = 0;
 		int64_t mip_at [ REFERENCE_MIPS_MOST ] = { };

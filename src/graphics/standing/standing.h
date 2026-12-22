@@ -8,6 +8,7 @@
 #include "gpu/device/device.h"
 #include "graphics/batches/batches.h"
 #include "graphics/instances/instances.h"
+#include "graphics/sampling/sampling.h"
 #include "graphics/solids/solids.h"
 
 #define STANDING_ROW_BYTES 96
@@ -57,7 +58,7 @@ namespace graphics {
 		gpu::shader vertex;
 		gpu::shader shadow_vertex;
 		gpu::bind_layout layout;
-		gpu::pipeline mesh;
+		sampled_pipeline mesh;
 		gpu::pipeline shadow;
 		int32_t binding = 0;
 		instance_memory indices;
@@ -83,6 +84,7 @@ namespace graphics {
 		const float* eye = nullptr;
 		float pixels_high = 0.0f;
 		bool shadow = false;
+		int32_t samples = 1;
 
 	};
 

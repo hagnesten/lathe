@@ -12,6 +12,7 @@
 #include "graphics/pictures/pictures.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/post/post.h"
+#include "graphics/resolving/resolving.h"
 #include "graphics/exposure/exposure.h"
 #include "graphics/grading/grading.h"
 #include "graphics/lighting/lighting.h"
@@ -21,7 +22,6 @@
 #define CANVAS_SAME_SCALE 0.001f
 #define CANVAS_TARGETS_MOST 8
 #define CANVAS_TARGET_IDLE 120
-#define CANVAS_SCENE_SAMPLES 2
 
 namespace graphics {
 
@@ -55,6 +55,9 @@ namespace graphics {
 		gpu::texture color;
 		gpu::texture light;
 		gpu::texture depth;
+		gpu::texture drawn;
+		gpu::bind_set drawn_set;
+		int32_t samples = 1;
 		post_chain chain;
 		exposure_around around;
 		grading_rows grading;
@@ -123,6 +126,7 @@ namespace graphics {
 		picture_cache pictures;
 		mesh_drawer meshes;
 		bool meshes_tried = false;
+		resolving_drawer resolving;
 		post_drawer post;
 		gpu::format format = gpu::format::RGBA8_UNORM;
 		sprite_drawer glow;
@@ -222,7 +226,11 @@ namespace graphics {
 
 	bool canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height );
 
-	int32_t canvas_target ( canvas& paint, int32_t width, int32_t height );
+	int32_t canvas_target ( canvas& paint, int32_t width, int32_t height, int32_t samples = 1 );
+
+	void canvas_target_drop ( canvas& paint, const scene_target& target );
+
+	bool canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, const scene_target& target, const mesh_light& light, bool over );
 
 	bool canvas_scenes_render ( canvas& paint, gpu::commands list );
 

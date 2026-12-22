@@ -160,7 +160,7 @@ uint32_t shade::emit_type_of ( emitter& out, const type* of, int32_t layout ) {
 			}
 
 			made = emit_id ( out );
-			out.globals.op ( SPIRV_OP_TYPE_IMAGE, made, component, dimension, of->depth ? 1 : 0, arrayed ? 1 : 0, 0, image ? 2 : 1, format );
+			out.globals.op ( SPIRV_OP_TYPE_IMAGE, made, component, dimension, of->depth ? 1 : 0, arrayed ? 1 : 0, of->shape == texture_shape::TWO_D_SAMPLES ? 1 : 0, image ? 2 : 1, format );
 
 			break;
 

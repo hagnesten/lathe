@@ -662,7 +662,9 @@ void play::drawing_post_read ( const world::world& in, const lathe::post_3d& fro
 	out.vignette = stock::clamp ( from.vignette, 0.0f, 1.0f );
 	out.saturation = stock::clamp ( from.saturation, 0.0f, 4.0f );
 	out.contrast = stock::clamp ( from.contrast, 0.0f, 4.0f );
+	out.anti_aliasing = static_cast < int32_t > ( stock::min < uint32_t > ( from.anti_aliasing, POST_SUPERSAMPLE ) );
 	out.smoothing = stock::clamp ( from.smoothing, 0.0f, 1.0f );
+	out.sharpness = stock::clamp ( from.sharpness, 0.0f, 1.0f );
 	out.bloom_spread = stock::clamp ( from.bloom_spread, 0.0f, 1.0f );
 	out.bloom_tint [ 0 ] = gpu::format_srgb_decode ( from.bloom_color.x );
 	out.bloom_tint [ 1 ] = gpu::format_srgb_decode ( from.bloom_color.y );

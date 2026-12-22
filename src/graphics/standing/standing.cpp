@@ -148,12 +148,9 @@ bool graphics::standing_begin ( standing_state& state, gpu::device on, gpu::shad
 	desc.blends [ 0 ] = gpu::blend_alpha ( );
 	desc.depth = depth;
 	desc.name = "kept meshes";
-	state.mesh = gpu::pipeline_make ( on, desc );
+	state.mesh.desc = desc;
 
-	if ( !state.mesh.value )
-		state.problem = stock::text ( "the kept mesh pipeline could not be made" );
-
-	return state.mesh.value != 0;
+	return true;
 
 }
 
@@ -222,7 +219,7 @@ void graphics::standing_end ( standing_state& state ) {
 
 		}
 
-		gpu::pipeline_destroy ( state.on, state.mesh );
+		sampling_drop ( state.on, state.mesh );
 		gpu::pipeline_destroy ( state.on, state.shadow );
 		gpu::shader_destroy ( state.on, state.vertex );
 		gpu::shader_destroy ( state.on, state.shadow_vertex );
@@ -412,7 +409,7 @@ bool graphics::standing_draw ( standing_state& state, gpu::commands list, const 
 
 	}
 
-	bool fine = gpu::pipeline_set ( list, view.shadow ? state.shadow : state.mesh ) && gpu::draw_data ( list, data, size ) && ( view.shadow || gpu::bind_set_use ( list, 1, view.lamps ) ) && gpu::bind_set_use ( list, 2, view.material ) && gpu::bind_set_use ( list, 3, store->set );
+	bool fine = gpu::pipeline_set ( list, view.shadow ? state.shadow : sampling_take ( state.on, state.mesh, view.samples ) ) && gpu::draw_data ( list, data, size ) && ( view.shadow || gpu::bind_set_use ( list, 1, view.lamps ) ) && gpu::bind_set_use ( list, 2, view.material ) && gpu::bind_set_use ( list, 3, store->set );
 	int32_t first = 0;
 
 	fine = fine && gpu::vertices_set ( list, 0, view.points, 0 ) && gpu::vertices_set ( list, 1, state.indices.buffer, offset ) && gpu::indices_set ( list, view.indices, 0, true );
