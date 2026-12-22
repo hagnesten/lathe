@@ -20,6 +20,11 @@ namespace world {
 		ROWS_FIELD ( lathe::input, look ),
 		ROWS_FIELD ( lathe::input, buttons ),
 		ROWS_FIELD ( lathe::input, pressed ),
+		ROWS_FIELD ( lathe::input, aim ),
+		ROWS_FIELD ( lathe::input, start_move ),
+		ROWS_FIELD ( lathe::input, start_aim ),
+		ROWS_FIELD ( lathe::input, start_buttons ),
+		ROWS_FIELD ( lathe::input, lost ),
 		ROWS_FIELD ( lathe::input, event_count ),
 		ROWS_FIELD ( lathe::input, events )
 

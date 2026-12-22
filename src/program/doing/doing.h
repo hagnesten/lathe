@@ -38,6 +38,8 @@ namespace program {
 
 	bool doing_project ( doing_state& state, const stock::list < stock::text >& arguments, const char* scene, const char* actor, stock::writer& out );
 
+	void doing_controls ( const doing_state& state, play::play_state& play );
+
 	bool doing_save ( doing_state& state, stock::text& why );
 
 	bool doing_switch ( doing_state& state, const char* file, stock::text& why );

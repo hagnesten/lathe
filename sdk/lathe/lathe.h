@@ -10,9 +10,12 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 2u
+#define LATHE_SDK_VERSION 3u
 #define LATHE_QUERY_TERMS 16
-#define LATHE_INPUT_EVENTS 8
+#define LATHE_INPUT_EVENTS 32
+#define LATHE_INPUT_NO_ACTION 32u
+#define LATHE_STRETCH_TURNING 0.004
+#define LATHE_PI 3.14159265f
 
 namespace lathe {
 
@@ -314,7 +317,8 @@ namespace lathe {
 		uint32_t action = 0;
 		uint32_t down = 0;
 		float fraction = 0.0f;
-		vector2 look;
+		vector2 move;
+		vector2 aim;
 
 	};
 
@@ -324,6 +328,11 @@ namespace lathe {
 		vector2 look;
 		uint32_t buttons = 0;
 		uint32_t pressed = 0;
+		vector2 aim;
+		vector2 start_move;
+		vector2 start_aim;
+		uint32_t start_buttons = 0;
+		uint32_t lost = 0;
 		uint32_t event_count = 0;
 		input_event events [ LATHE_INPUT_EVENTS ];
 
@@ -1075,6 +1084,11 @@ namespace lathe {
 		vector2 look;
 		uint32_t buttons = 0;
 		uint32_t pressed = 0;
+		vector2 aim;
+		vector2 start_move;
+		vector2 start_aim;
+		uint32_t start_buttons = 0;
+		uint32_t lost = 0;
 		uint32_t event_count = 0;
 		input_event events [ LATHE_INPUT_EVENTS ];
 
@@ -1447,6 +1461,160 @@ namespace lathe {
 		return engine_calls->arc_tangent ( y, x );
 
 	}
+
+	inline float turn_between ( float from, float to ) {
+
+		float turn = to - from;
+
+		return turn > LATHE_PI ? turn - 2.0f * LATHE_PI : turn < -LATHE_PI ? turn + 2.0f * LATHE_PI : turn;
+
+	}
+
+	struct stretch {
+
+		float from = 0.0f;
+		float to = 0.0f;
+		float seconds = 0.0f;
+		vector2 move;
+		vector2 aim;
+		vector2 aim_to;
+		uint32_t buttons = 0;
+		uint32_t pressed = 0;
+		uint32_t released = 0;
+
+		vector2 aim_at ( float part ) const {
+
+			return { aim.x + turn_between ( aim.x, aim_to.x ) * part, aim.y + ( aim_to.y - aim.y ) * part };
+
+		}
+
+	};
+
+	struct stretch_walk {
+
+		const input_event* events = nullptr;
+		uint32_t count = 0;
+		uint32_t at = 0;
+		double step = 0.0;
+		int32_t piece = 0;
+		int32_t pieces = 1;
+		vector2 aim_end;
+		stretch whole;
+
+		void enter ( ) {
+
+			bool last = at >= count;
+
+			whole.to = last ? 1.0f : events [ at ].fraction;
+			whole.aim_to = last ? aim_end : events [ at ].aim;
+
+			double seconds = static_cast < double > ( whole.to - whole.from ) * step;
+			bool turning = whole.aim.x != whole.aim_to.x || whole.aim.y != whole.aim_to.y;
+
+			whole.seconds = static_cast < float > ( seconds );
+			piece = 0;
+			pieces = turning ? static_cast < int32_t > ( seconds / LATHE_STRETCH_TURNING ) + 1 : 1;
+
+		}
+
+		stretch operator * ( ) const {
+
+			if ( pieces == 1 )
+				return whole;
+
+			stretch part = whole;
+			float share = 1.0f / static_cast < float > ( pieces );
+			float begin = share * static_cast < float > ( piece );
+			float end = piece + 1 == pieces ? 1.0f : share * static_cast < float > ( piece + 1 );
+
+			part.from = whole.from + ( whole.to - whole.from ) * begin;
+			part.to = whole.from + ( whole.to - whole.from ) * end;
+			part.seconds = whole.seconds * share;
+			part.aim = whole.aim_at ( begin );
+			part.aim_to = whole.aim_at ( end );
+
+			if ( piece > 0 ) {
+
+				part.pressed = 0;
+				part.released = 0;
+
+			}
+
+			return part;
+
+		}
+
+		stretch_walk& operator ++ ( ) {
+
+			if ( ++piece < pieces )
+				return *this;
+
+			if ( at < count ) {
+
+				const input_event& change = events [ at ];
+				uint32_t bit = change.action < LATHE_INPUT_NO_ACTION ? 1u << change.action : 0u;
+
+				whole.pressed = change.down != 0 ? bit : 0u;
+				whole.released = change.down != 0 ? 0u : bit;
+				whole.buttons = ( whole.buttons | whole.pressed ) & ~whole.released;
+				whole.move = change.move;
+				whole.aim = change.aim;
+				whole.from = change.fraction;
+
+			}
+
+			at++;
+
+			if ( at <= count )
+				enter ( );
+
+			return *this;
+
+		}
+
+		bool operator != ( const stretch_walk& other ) const {
+
+			return at != other.at;
+
+		}
+
+	};
+
+	struct stretches {
+
+		stretch_walk first;
+
+		template < typename given_input >
+		stretches ( const given_input& given, double seconds ) {
+
+			first.events = given.events;
+			first.count = given.event_count < LATHE_INPUT_EVENTS ? given.event_count : LATHE_INPUT_EVENTS;
+			first.step = seconds;
+			first.aim_end = given.aim;
+			first.whole.move = given.start_move;
+			first.whole.aim = given.start_aim;
+			first.whole.buttons = given.start_buttons;
+			first.enter ( );
+
+		}
+
+		stretch_walk begin ( ) const {
+
+			return first;
+
+		}
+
+		stretch_walk end ( ) const {
+
+			stretch_walk made;
+
+			made.at = first.count + 1;
+
+			return made;
+
+		}
+
+	};
 
 	template < typename type >
 	int32_t id_of ( );

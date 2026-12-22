@@ -1,4 +1,5 @@
 #include "code/reflect/source/source.h"
+#include "sdk/lathe/lathe.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -12,7 +13,8 @@ constinit const code::known_macro code::source_known_macros [ SOURCE_KNOWN_MACRO
 	{ "__clang__", 1 },
 	{ "__cplusplus", 202002 },
 	{ "LATHE", 1 },
-	{ "LATHE_REFLECT", 1 }
+	{ "LATHE_REFLECT", 1 },
+	{ "LATHE_SDK_VERSION", LATHE_SDK_VERSION }
 
 };
 

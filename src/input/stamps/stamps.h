@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "os/window/window_events/window_events.h"
 
-#define STAMPS_MOST 256
+#define STAMPS_MOST 512
 
 namespace input {
 
@@ -11,7 +11,9 @@ namespace input {
 
 		KEY,
 		MOUSE,
-		MOTION
+		MOTION,
+		PAD_BUTTON,
+		PAD_AXIS
 
 	};
 
@@ -20,9 +22,12 @@ namespace input {
 		int64_t time = 0;
 		change_kind kind = change_kind::KEY;
 		int32_t code = 0;
+		int32_t pad = 0;
 		bool down = false;
 		float dx = 0.0f;
 		float dy = 0.0f;
+		float before = 0.0f;
+		float after = 0.0f;
 
 	};
 
@@ -30,6 +35,7 @@ namespace input {
 
 		device_change changes [ STAMPS_MOST ];
 		int32_t count = 0;
+		int32_t lost = 0;
 		int64_t window_start = 0;
 		int64_t window_length = 0;
 
@@ -38,6 +44,8 @@ namespace input {
 	bool stamps_note ( change_log& log, const os::event& got );
 
 	void stamps_add ( change_log& log, const device_change& one );
+
+	void stamps_make_room ( change_log& log );
 
 	void stamps_prune ( change_log& log, int64_t before );
 

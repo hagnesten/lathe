@@ -4,6 +4,7 @@
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/exponential/exponential.h"
 
 bool net::client_side_open ( client_side& of, world::world& in, world::schedule& plan, const client_settings& settings, const os::net_address& server, wire_hub* hub, int64_t now, stock::text& why ) {
 
@@ -39,7 +40,32 @@ bool net::client_side_open ( client_side& of, world::world& in, world::schedule&
 
 }
 
-int32_t net::client_side_update ( client_side& of, int64_t now, const uint8_t* local ) {
+int32_t net::client_side_update ( client_side& of, int64_t now, const lathe::input* local ) {
+
+	steady_input kept;
+
+	if ( local )
+		kept.given = *local;
+
+	return client_side_update ( of, now, { &kept, client_side_steady } );
+
+}
+
+void net::client_side_steady ( void* given, int64_t, int64_t, lathe::input& out ) {
+
+	steady_input& kept = *static_cast < steady_input* > ( given );
+
+	out = kept.given;
+
+	if ( out.event_count == 0 )
+		input::moments_plain ( out );
+
+	kept.given.pressed = 0;
+	kept.given.event_count = 0;
+
+}
+
+int32_t net::client_side_update ( client_side& of, int64_t now, const input_source& from ) {
 
 	if ( !of.open )
 		return 0;
@@ -72,7 +98,11 @@ int32_t net::client_side_update ( client_side& of, int64_t now, const uint8_t* l
 
 	while ( now >= of.next_at && ran < CLIENT_SIDE_TICKS_MOST ) {
 
-		if ( !client_side_tick ( of, local, 0 ) )
+		lathe::input given;
+
+		from.sample ( from.given, of.next_at - step_ns, step_ns, given );
+
+		if ( !client_side_tick ( of, given ) )
 			break;
 
 		of.next_at += step_ns;
@@ -139,8 +169,10 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		uint64_t tick = reader.varint ( );
 		uint64_t slot = reader.varint ( );
 		uint64_t every = reader.varint ( );
+		bool stamped = reader.flag ( );
+		uint64_t changes = reader.varint ( );
 
-		if ( reader.failed || !( step > 0.0 ) || step > 10.0 || slot > 0xFFFF || every == 0 || every > 1000 )
+		if ( reader.failed || !( step > 0.0 ) || step > 10.0 || slot > 0xFFFF || every == 0 || every > 1000 || changes == 0 || changes > LATHE_INPUT_EVENTS )
 			return;
 
 		if ( hash != of.replicas.catalog.hash ) {
@@ -157,6 +189,8 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 		of.slot = static_cast < int32_t > ( slot );
 		of.snapshot_every = static_cast < int32_t > ( every );
 		of.replicas.slot = of.slot;
+		of.moments.on = stamped;
+		of.moments.most = static_cast < int32_t > ( changes );
 
 		const link* server = endpoint_link ( of.link, 0 );
 		int64_t ahead = server ? static_cast < int64_t > ( static_cast < double > ( rtt_value ( server->rtt ) ) / ( step * 1.0e9 ) + 0.5 ) : 0;
@@ -196,8 +230,8 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 
 		mirrored* known = reader.failed ? nullptr : mirror_find ( of.replicas, static_cast < uint32_t > ( net ), false );
 
-		if ( known && known->owner != of.slot && of.in->types.net_input >= 0 && world::world_has ( *of.in, known->local, of.in->types.net_input ) )
-			stock::bytes_zero ( world::world_write ( *of.in, known->local, of.in->types.net_input ), INPUTS_BYTES );
+		if ( known && known->owner != of.slot )
+			client_side_give ( of, known->local, lathe::input ( ) );
 
 		return;
 
@@ -294,17 +328,16 @@ void net::client_side_snapshot ( client_side& of ) {
 
 }
 
-bool net::client_side_tick ( client_side& of, const uint8_t* local, uint16_t fraction ) {
+bool net::client_side_tick ( client_side& of, const lathe::input& local ) {
 
 	of.tick++;
 
 	input_command command;
 
 	command.tick = of.tick;
-	command.fraction = fraction;
-
-	if ( local )
-		stock::bytes_copy ( command.bytes, local, INPUTS_BYTES );
+	command.given = local;
+	input::moments_fit ( command.given, of.moments );
+	inputs_settle ( command.given );
 
 	double view = of.view_time < 0.0 ? 0.0 : of.view_time;
 
@@ -314,8 +347,7 @@ bool net::client_side_tick ( client_side& of, const uint8_t* local, uint16_t fra
 
 	world::entity owned = client_side_owned ( of );
 
-	if ( owned.valid ( ) && of.in->types.net_input >= 0 && world::world_has ( *of.in, owned, of.in->types.net_input ) )
-		stock::bytes_copy ( world::world_write ( *of.in, owned, of.in->types.net_input ), command.bytes, INPUTS_BYTES );
+	client_side_give ( of, owned, command.given );
 
 	network_facts facts;
 	const link* server = endpoint_link ( of.link, 0 );
@@ -356,10 +388,21 @@ bool net::client_side_tick ( client_side& of, const uint8_t* local, uint16_t fra
 	else
 		of.view_time += ( target - of.view_time ) * 0.1;
 
+	double left = client_side_settled ( of, 1.0 );
+
 	for ( int32_t i = 0; i < 3; i++ )
-		of.offset [ i ] *= of.settings.settle;
+		of.offset [ i ] *= left;
 
 	return true;
+
+}
+
+void net::client_side_give ( client_side& of, world::entity who, const lathe::input& given ) {
+
+	uint8_t* cell = who.valid ( ) && of.in->types.net_input >= 0 && world::world_has ( *of.in, who, of.in->types.net_input ) ? world::world_write ( *of.in, who, of.in->types.net_input ) : nullptr;
+
+	if ( cell )
+		stock::bytes_copy ( cell, &given, sizeof ( lathe::input ) );
 
 }
 
@@ -405,16 +448,7 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 
 		const input_command* command = inputs_at ( of.commands, t );
 
-		if ( of.in->types.net_input >= 0 && world::world_has ( *of.in, owned, of.in->types.net_input ) ) {
-
-			uint8_t* cell = world::world_write ( *of.in, owned, of.in->types.net_input );
-
-			if ( command )
-				stock::bytes_copy ( cell, command->bytes, INPUTS_BYTES );
-			else
-				stock::bytes_zero ( cell, INPUTS_BYTES );
-
-		}
+		client_side_give ( of, owned, command ? command->given : lathe::input ( ) );
 
 		if ( !ticking_run ( *of.in, *of.plan, of.jobs, t, &of.replicas.catalog ) )
 			break;
@@ -585,6 +619,12 @@ world::entity net::client_side_owned ( client_side& of ) {
 
 }
 
+double net::client_side_settled ( const client_side& of, double ticks ) {
+
+	return of.settings.settle > 0.0 ? stock::exp2 ( -ticks * of.step / of.settings.settle ) : 0.0;
+
+}
+
 void net::client_side_view_begin ( client_side& of, double part ) {
 
 	of.drawn.clear ( );
@@ -593,6 +633,7 @@ void net::client_side_view_begin ( client_side& of, double part ) {
 		return;
 
 	double time = of.view_time + part;
+	double left = client_side_settled ( of, part );
 
 	for ( const mirrored& one : of.replicas.entities ) {
 
@@ -622,7 +663,7 @@ void net::client_side_view_begin ( client_side& of, double part ) {
 			stock::bytes_copy ( place, cell, 24 );
 
 			for ( int32_t i = 0; i < 3; i++ )
-				place [ i ] += of.offset [ i ];
+				place [ i ] += of.offset [ i ] * left;
 
 			stock::bytes_copy ( cell, place, 24 );
 			of.drawn.push ( kept );

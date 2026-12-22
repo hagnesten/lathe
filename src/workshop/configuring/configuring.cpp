@@ -13,8 +13,8 @@ void workshop::configuring_register ( action_registry& registry ) {
 	action_argument percent = actions_argument ( "percent", argument_kind::WHOLE, "How large the interface is, from 50 to 200 percent of its own size", true, nullptr );
 	action_argument checking = actions_argument ( "checking", argument_kind::CHOICE, "on checks code as it is typed, off waits for a save", true, nullptr );
 	action_argument field = actions_argument ( "field", argument_kind::CHOICE, "The project setting to change", true, nullptr );
-	action_argument value = actions_argument ( "value", argument_kind::TEXT, "Its new value: a name, a path from the project's folder, a whole number of pixels, clang or lathe, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, or on or off for smooth", true, nullptr );
-	const char* fields [ 15 ] = { "name", "scene", "module", "actions", "style", "strings", "language", "mixer", "width", "height", "compiler", "tick_rate", "catch_up", "speed", "smooth" };
+	action_argument value = actions_argument ( "value", argument_kind::TEXT, "Its new value: a name, a path from the project's folder, a whole number of pixels, clang or lathe, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, or on or off for smooth and sub_tick", true, nullptr );
+	const char* fields [ 17 ] = { "name", "scene", "module", "actions", "style", "strings", "language", "mixer", "width", "height", "compiler", "tick_rate", "catch_up", "speed", "smooth", "sub_tick", "changes" };
 	action_argument page = actions_argument ( "page", argument_kind::CHOICE, "The page to show: editor for the editor's own settings, project for the open project's", false, "" );
 
 	page.choices.push ( stock::text ( "editor" ) );

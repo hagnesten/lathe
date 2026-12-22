@@ -1,48 +1,183 @@
 #include "input/moments/moments.h"
+#include "stock/math/scalar/scalar.h"
 
-void input::moments_fill ( const action_map& map, const change_log& log, lathe::input& out ) {
+void input::moments_state ( const device_frame& now, int64_t at, device_state& out ) {
 
-	out.event_count = 0;
+	out = now;
 
-	if ( log.window_length <= 0 )
-		return;
+	for ( int32_t i = now.changes.count - 1; i >= 0 && now.changes.window_length > 0 && now.changes.changes [ i ].time >= at; i-- )
+		devices_apply ( out, now.changes.changes [ i ], false );
 
+}
+
+void input::moments_fill ( const action_map& map, action_player& player, const device_frame& now, const moment_rules& rules, double step, lathe::input& out ) {
+
+	const change_log& log = now.changes;
 	int64_t end = log.window_start + log.window_length;
-	float look_x = 0.0f;
-	float look_y = 0.0f;
+	int32_t most = stock::clamp ( rules.most, 1, LATHE_INPUT_EVENTS );
+	moment_walk walk;
+
+	walk.map = &map;
+	walk.player = &player;
+	walk.step = step;
+	walk.turned_at = log.window_start - MOMENTS_QUIET - 1;
+	moments_state ( now, log.count > 0 ? log.changes [ 0 ].time : end, walk.state );
+	moments_begin ( walk, out );
 
 	for ( int32_t i = 0; i < log.count && log.changes [ i ].time < end; i++ ) {
 
-		const device_change& one = log.changes [ i ];
+		float fraction = moments_fraction ( log.changes [ i ].time, log.window_start, log.window_length );
 
-		if ( one.kind == change_kind::MOTION ) {
+		moments_steer ( walk, fraction );
 
-			look_x += one.dx;
-			look_y += one.dy;
+		if ( log.changes [ i ].kind == change_kind::MOTION )
+			moments_turn ( walk, log.changes [ i ], log, fraction );
+		else
+			moments_change ( walk, log.changes [ i ], fraction );
 
+	}
+
+	moments_steer ( walk, 1.0f );
+
+	out.aim = player.aim;
+	out.lost = static_cast < uint32_t > ( log.lost );
+	moments_keep ( walk.events, { rules.on, most, actions_whole ( map ) }, out );
+	moments_path ( walk.path, walk.events, out, stock::min ( MOMENTS_TURNS, most - walk.events.count ( ) ) );
+	moments_store ( walk.events, rules.on, out );
+
+}
+
+void input::moments_fit ( lathe::input& of, const moment_rules& rules ) {
+
+	stock::list < lathe::input_event > events;
+
+	for ( uint32_t e = 0; e < of.event_count && e < LATHE_INPUT_EVENTS; e++ )
+		events.push ( of.events [ e ] );
+
+	moments_keep ( events, rules, of );
+	moments_store ( events, rules.on, of );
+
+}
+
+void input::moments_keep ( stock::list < lathe::input_event >& events, const moment_rules& rules, lathe::input& of ) {
+
+	int32_t first = 0;
+
+	for ( int32_t i = 0; i < events.count ( ); i++ ) {
+
+		lathe::input_event one = events [ i ];
+
+		if ( one.fraction > 0.0f && ( one.action >= ACTIONS_BITS || ( rules.whole >> one.action & 1u ) == 0 ) )
 			continue;
+
+		if ( one.fraction > 0.0f ) {
+
+			one.fraction = 0.0f;
+			one.move = first > 0 ? events [ first - 1 ].move : of.start_move;
+			one.aim = first > 0 ? events [ first - 1 ].aim : of.start_aim;
+			events.remove ( i );
+			events.insert ( first, one );
 
 		}
 
-		for ( const action& each : map.actions ) {
+		first++;
 
-			if ( each.kind != action_kind::BUTTON || each.bit < 0 || each.bit >= ACTIONS_BITS || out.event_count >= LATHE_INPUT_EVENTS )
-				continue;
+	}
 
-			bool matched = false;
+	of.lost += moments_limit ( events, stock::clamp ( rules.most, 1, LATHE_INPUT_EVENTS ) );
 
-			for ( const binding& bound : each.bindings )
-				matched = matched || moments_bound ( bound, one );
+}
 
-			if ( !matched )
-				continue;
+void input::moments_store ( const stock::list < lathe::input_event >& events, bool stamped, lathe::input& of ) {
 
-			lathe::input_event& made = out.events [ out.event_count++ ];
+	of.event_count = static_cast < uint32_t > ( events.count ( ) );
+	of.pressed = 0;
 
-			made.action = static_cast < uint32_t > ( each.bit );
-			made.down = one.down ? 1u : 0u;
-			made.fraction = moments_fraction ( one.time, log.window_start, log.window_length );
-			made.look = { look_x, look_y };
+	for ( int32_t e = 0; e < events.count ( ); e++ ) {
+
+		of.events [ e ] = events [ e ];
+
+		if ( events [ e ].down != 0 )
+			of.pressed |= 1u << events [ e ].action;
+
+	}
+
+	if ( !stamped )
+		moments_flatten ( of );
+
+}
+
+void input::moments_begin ( moment_walk& walk, lathe::input& out ) {
+
+	const action_map& map = *walk.map;
+
+	walk.down.fill ( map.actions.count ( ), false );
+	walk.move = out.move;
+	walk.path.push ( { 0.0f, walk.player->aim } );
+	out.start_aim = walk.player->aim;
+	out.start_buttons = 0;
+
+	for ( int32_t a = 0; a < map.actions.count ( ); a++ ) {
+
+		const action& one = map.actions [ a ];
+		const action_value& value = walk.player->values [ a ];
+		bool steady = moments_steady ( one, value );
+		float x = 0.0f;
+		float y = 0.0f;
+		bool raw = actions_live ( one, *walk.player ) && actions_read ( one, walk.state, x, y );
+
+		if ( one.target == action_target::MOVE && !steady )
+			walk.move = { x, y };
+
+		if ( one.target != action_target::BUTTON )
+			continue;
+
+		bool before = value.released || ( value.held && !value.pressed );
+
+		walk.down [ a ] = steady ? value.held : raw;
+
+		if ( before )
+			out.start_buttons |= 1u << one.bit;
+
+		if ( walk.down [ a ] != before )
+			moments_event ( walk, static_cast < uint32_t > ( one.bit ), !before, 0.0f );
+
+	}
+
+	for ( lathe::input_event& first : walk.events )
+		first.move = walk.move;
+
+	out.start_move = walk.move;
+
+}
+
+void input::moments_change ( moment_walk& walk, const device_change& one, float fraction ) {
+
+	devices_apply ( walk.state, one, true );
+
+	for ( int32_t a = 0; a < walk.map->actions.count ( ); a++ ) {
+
+		const action& each = walk.map->actions [ a ];
+
+		if ( each.target != action_target::BUTTON && each.target != action_target::MOVE )
+			continue;
+
+		float x = 0.0f;
+		float y = 0.0f;
+		bool raw = actions_live ( each, *walk.player ) && actions_read ( each, walk.state, x, y );
+
+		if ( moments_steady ( each, walk.player->values [ a ] ) )
+			continue;
+
+		if ( each.target == action_target::BUTTON && raw != walk.down [ a ] ) {
+
+			walk.down [ a ] = raw;
+			moments_event ( walk, static_cast < uint32_t > ( each.bit ), raw, fraction );
+
+		} else if ( each.target == action_target::MOVE && ( x != walk.move.x || y != walk.move.y ) ) {
+
+			walk.move = { x, y };
+			moments_event ( walk, LATHE_INPUT_NO_ACTION, false, fraction );
 
 		}
 
@@ -50,28 +185,253 @@ void input::moments_fill ( const action_map& map, const change_log& log, lathe::
 
 }
 
-bool input::moments_bound ( const binding& bound, const device_change& one ) {
+void input::moments_steer ( moment_walk& walk, float fraction ) {
 
-	if ( bound.chorded )
-		return false;
+	float seconds = static_cast < float > ( static_cast < double > ( fraction - walk.reached ) * walk.step );
+	lathe::vector2& aim = walk.player->aim;
 
-	if ( one.kind == change_kind::KEY && bound.source == bind_source::KEY )
-		return bound.codes [ 0 ] == one.code;
+	walk.reached = fraction;
 
-	if ( one.kind == change_kind::MOUSE && bound.source == bind_source::MOUSE )
-		return bound.codes [ 0 ] == one.code;
+	for ( int32_t a = 0; a < walk.map->actions.count ( ); a++ ) {
 
-	return false;
+		const action& one = walk.map->actions [ a ];
+		const action_value& value = walk.player->values [ a ];
+		float x = value.x;
+		float y = value.y;
+
+		if ( one.target != action_target::LOOK || ( !moments_steady ( one, value ) && !( actions_live ( one, *walk.player ) && actions_read ( one, walk.state, x, y ) ) ) )
+			continue;
+
+		moments_aim ( aim, x * seconds, y * seconds );
+		walk.path.push ( { fraction, aim } );
+
+	}
+
+}
+
+void input::moments_turn ( moment_walk& walk, const device_change& one, const change_log& log, float fraction ) {
+
+	lathe::vector2& aim = walk.player->aim;
+
+	for ( const action& each : walk.map->actions ) {
+
+		if ( each.target != action_target::LOOK || !actions_live ( each, *walk.player ) )
+			continue;
+
+		for ( const binding& bound : each.bindings ) {
+
+			if ( bound.source != bind_source::MOTION || !actions_chord_held ( bound, walk.state ) )
+				continue;
+
+			float still = moments_fraction ( one.time - MOMENTS_STILL, log.window_start, log.window_length );
+
+			if ( one.time - walk.turned_at > MOMENTS_QUIET && still > walk.path.back ( ).fraction )
+				walk.path.push ( { still, aim } );
+
+			walk.turned_at = one.time;
+			moments_aim ( aim, one.dx * bound.scale, ( bound.flip_y ? one.dy : -one.dy ) * bound.scale );
+			walk.path.push ( { fraction, aim } );
+
+		}
+
+	}
+
+}
+
+void input::moments_aim ( lathe::vector2& aim, float yaw, float pitch ) {
+
+	aim.x += yaw;
+	aim.y = stock::clamp ( aim.y + pitch, -MOMENTS_PITCH, MOMENTS_PITCH );
+
+	if ( aim.x < -LATHE_PI || aim.x >= LATHE_PI )
+		aim.x = stock::wrap ( aim.x, -LATHE_PI, LATHE_PI );
+
+}
+
+void input::moments_event ( moment_walk& walk, uint32_t action, bool down, float fraction ) {
+
+	lathe::input_event made;
+
+	made.action = action;
+	made.down = down ? 1u : 0u;
+	made.fraction = fraction;
+	made.move = walk.move;
+	made.aim = walk.player->aim;
+
+	int32_t at = walk.events.count ( );
+
+	while ( at > 0 && walk.events [ at - 1 ].fraction > fraction )
+		at--;
+
+	walk.events.insert ( at, made );
+
+}
+
+bool input::moments_steady ( const action& one, const action_value& value ) {
+
+	return ( one.whole && one.target != action_target::BUTTON ) || one.hold > 0 || one.tap > 0 || value.forced;
+
+}
+
+uint32_t input::moments_limit ( stock::list < lathe::input_event >& events, int32_t most ) {
+
+	uint32_t lost = 0;
+
+	while ( events.count ( ) > most ) {
+
+		int32_t from = -1;
+		int32_t to = -1;
+		float shortest = 2.0f;
+
+		for ( int32_t i = 0; i + 1 < events.count ( ); i++ ) {
+
+			float lasted = events [ i + 1 ].fraction - events [ i ].fraction;
+
+			if ( events [ i ].action != LATHE_INPUT_NO_ACTION || lasted >= shortest )
+				continue;
+
+			from = i;
+			shortest = lasted;
+
+		}
+
+		for ( int32_t i = 0; i < events.count ( ) && ( from < 0 || to >= 0 ); i++ ) {
+
+			int32_t later = i + 1;
+
+			while ( later < events.count ( ) && events [ later ].action != events [ i ].action )
+				later++;
+
+			if ( later == events.count ( ) || events [ later ].fraction - events [ i ].fraction >= shortest )
+				continue;
+
+			from = i;
+			to = later;
+			shortest = events [ later ].fraction - events [ i ].fraction;
+
+		}
+
+		if ( to >= 0 ) {
+
+			events.remove ( to );
+			lost++;
+
+		}
+
+		events.remove ( from >= 0 ? from : events.count ( ) - 1 );
+		lost++;
+
+	}
+
+	return lost;
+
+}
+
+void input::moments_path ( const stock::list < aim_sample >& path, stock::list < lathe::input_event >& events, const lathe::input& ends, int32_t most ) {
+
+	for ( int32_t added = 0; added < most; added++ ) {
+
+		int32_t next = 0;
+		int32_t place = 0;
+		float furthest = MOMENTS_TURN_LEAST;
+		const aim_sample* taken = nullptr;
+
+		for ( const aim_sample& one : path ) {
+
+			while ( next < events.count ( ) && events [ next ].fraction <= one.fraction )
+				next++;
+
+			float from = next > 0 ? events [ next - 1 ].fraction : 0.0f;
+			float to = next < events.count ( ) ? events [ next ].fraction : 1.0f;
+			lathe::vector2 first = next > 0 ? events [ next - 1 ].aim : ends.start_aim;
+			lathe::vector2 last = next < events.count ( ) ? events [ next ].aim : ends.aim;
+			float part = to > from ? ( one.fraction - from ) / ( to - from ) : 0.0f;
+			float off_x = lathe::turn_between ( first.x + lathe::turn_between ( first.x, last.x ) * part, one.aim.x );
+			float off_y = one.aim.y - first.y - ( last.y - first.y ) * part;
+			float off = stock::max ( stock::abs ( off_x ), stock::abs ( off_y ) );
+
+			if ( off <= furthest )
+				continue;
+
+			furthest = off;
+			place = next;
+			taken = &one;
+
+		}
+
+		if ( !taken )
+			return;
+
+		lathe::input_event made;
+
+		made.action = LATHE_INPUT_NO_ACTION;
+		made.fraction = taken->fraction;
+		made.move = place > 0 ? events [ place - 1 ].move : ends.start_move;
+		made.aim = taken->aim;
+		events.insert ( place, made );
+
+	}
+
+}
+
+void input::moments_flatten ( lathe::input& of ) {
+
+	uint32_t kept = 0;
+
+	for ( uint32_t e = 0; e < of.event_count; e++ ) {
+
+		if ( of.events [ e ].action == LATHE_INPUT_NO_ACTION )
+			continue;
+
+		of.events [ kept ].action = of.events [ e ].action;
+		of.events [ kept ].down = of.events [ e ].down;
+		of.events [ kept ].fraction = 0.0f;
+		of.events [ kept ].move = of.move;
+		of.events [ kept ].aim = of.aim;
+		kept++;
+
+	}
+
+	of.event_count = kept;
+	of.start_move = of.move;
+	of.start_aim = of.aim;
+
+}
+
+void input::moments_plain ( lathe::input& of ) {
+
+	of.start_move = of.move;
+	of.start_aim = of.aim;
+	of.start_buttons = of.buttons & ~of.pressed;
+	of.lost = 0;
+	of.event_count = 0;
+
+	for ( uint32_t bit = 0; bit < ACTIONS_BITS && of.event_count < LATHE_INPUT_EVENTS; bit++ ) {
+
+		if ( ( of.pressed & ( 1u << bit ) ) == 0 )
+			continue;
+
+		lathe::input_event& made = of.events [ of.event_count++ ];
+
+		made.action = bit;
+		made.down = 1;
+		made.fraction = 0.0f;
+		made.move = of.move;
+		made.aim = of.aim;
+
+	}
+
+	of.buttons |= of.pressed;
 
 }
 
 float input::moments_fraction ( int64_t time, int64_t start, int64_t length ) {
 
-	if ( length <= 0 || time <= start )
+	if ( time <= start )
 		return 0.0f;
 
-	double part = static_cast < double > ( time - start ) / static_cast < double > ( length );
+	double part = stock::floor ( static_cast < double > ( time - start ) / static_cast < double > ( length ) * MOMENTS_ONE );
 
-	return part >= 1.0 ? 1.0f : static_cast < float > ( part );
+	return static_cast < float > ( stock::min ( part, MOMENTS_ONE - 1.0 ) / MOMENTS_ONE );
 
 }

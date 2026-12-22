@@ -73,7 +73,8 @@ namespace world {
 		ROWS_FIELD ( lathe::input_event, action ),
 		ROWS_FIELD ( lathe::input_event, down ),
 		ROWS_FIELD ( lathe::input_event, fraction ),
-		ROWS_FIELD ( lathe::input_event, look )
+		ROWS_FIELD ( lathe::input_event, move ),
+		ROWS_FIELD ( lathe::input_event, aim )
 
 	};
 

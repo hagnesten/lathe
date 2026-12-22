@@ -33,22 +33,7 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 	state.at.opener_given = &state;
 	state.at.registry = &state.registry;
 
-	if ( state.at.game && !state.opened.actions.empty ( ) ) {
-
-		stock::list < uint8_t > bytes;
-		stock::text why;
-		stock::text path = workshop::project_path ( state.opened, state.opened.actions );
-
-		if ( os::file_load ( path, bytes ) != os::file_error::NONE || !play::play_controls ( *play, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), why ) ) {
-
-			stock::writer note;
-
-			note.add ( "lathe: the action file " ).add ( path ).add ( " was not read" ).add ( why.empty ( ) ? "" : ": " ).add ( why ).letter ( '\n' );
-			os::console_error ( note.get ( ), note.size ( ) );
-
-		}
-
-	}
+	doing_controls ( state, *play );
 
 	workshop::mcp_server server;
 	stock::list < char > pending;

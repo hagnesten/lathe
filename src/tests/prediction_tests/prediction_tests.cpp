@@ -7,6 +7,8 @@
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/trigonometry/trigonometry.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/strings/writer/writer.h"
 #include "os/process/console/console.h"
 
@@ -63,14 +65,10 @@ void tests::prediction_move ( world::system_context& context ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
-			const uint8_t* input = static_cast < const uint8_t* > ( chunk.arrays [ 0 ] ) + static_cast < int64_t > ( r ) * TYPES_NET_INPUT_SIZE;
+			lathe::vector2 move = reinterpret_cast < const lathe::net_input* > ( chunk.arrays [ 0 ] ) [ r ].move;
 			double* place = reinterpret_cast < double* > ( static_cast < uint8_t* > ( chunk.arrays [ 1 ] ) + static_cast < int64_t > ( r ) * 24 );
 			float* velocity = reinterpret_cast < float* > ( static_cast < uint8_t* > ( chunk.arrays [ 2 ] ) + static_cast < int64_t > ( r ) * 12 );
-			float move [ 2 ] = { };
-
-			stock::bytes_copy ( move, input, 8 );
-
-			float wish [ 3 ] = { move [ 0 ] * PREDICTION_SPEED, 0.0f, move [ 1 ] * PREDICTION_SPEED };
+			float wish [ 3 ] = { move.x * PREDICTION_SPEED, 0.0f, move.y * PREDICTION_SPEED };
 
 			for ( int32_t k = 0; k < 3; k++ ) {
 
@@ -138,11 +136,7 @@ void tests::prediction_fire ( world::system_context& context ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
-			uint32_t pressed = 0;
-
-			stock::bytes_copy ( &pressed, static_cast < const uint8_t* > ( chunk.arrays [ 0 ] ) + static_cast < int64_t > ( r ) * TYPES_NET_INPUT_SIZE + 20, 4 );
-
-			if ( ( pressed & 1u ) != 0 )
+			if ( ( reinterpret_cast < const lathe::net_input* > ( chunk.arrays [ 0 ] ) [ r ].pressed & 1u ) != 0 )
 				shooters.push ( chunk.ids [ r ] );
 
 		}
@@ -151,15 +145,13 @@ void tests::prediction_fire ( world::system_context& context ) {
 
 	for ( world::entity shooter : shooters ) {
 
-		const uint8_t* input = world::world_read ( in, shooter, in.types.net_input );
+		float yaw = reinterpret_cast < const lathe::net_input* > ( world::world_read ( in, shooter, in.types.net_input ) )->aim.x;
 		double place [ 3 ] = { };
-		float look [ 2 ] = { };
 
 		stock::bytes_copy ( place, world::world_read ( in, shooter, in.types.position ), 24 );
-		stock::bytes_copy ( look, input + 8, 8 );
 
 		const float from [ 3 ] = { static_cast < float > ( place [ 0 ] ), static_cast < float > ( place [ 1 ] ) + 1.0f, static_cast < float > ( place [ 2 ] ) };
-		const float toward [ 3 ] = { look [ 0 ], 0.0f, look [ 1 ] };
+		const float toward [ 3 ] = { stock::sin ( yaw ), 0.0f, stock::cos ( yaw ) };
 		lathe::hit seen;
 		lathe::hit now_hit;
 		bool hit = net::server_side_ray ( *authority, shooter, from, toward, 100.0f, 0xFFFFFFFFu, world::entity ( ), 0.0f, seen );
@@ -237,7 +229,7 @@ bool tests::prediction_open ( prediction_bench& bench, const net::sim_settings* 
 	if ( !net::client_side_open ( bench.player, bench.client, bench.client_plan, joining, net::endpoint_address ( bench.authority.link ), &bench.hub, bench.now, why ) )
 		return false;
 
-	prediction_input idle;
+	lathe::input idle;
 
 	for ( int32_t i = 0; i < PREDICTION_RATE * 3 && !bench.player.welcomed; i++ )
 		prediction_step ( bench, idle );
@@ -258,14 +250,8 @@ bool tests::prediction_open ( prediction_bench& bench, const net::sim_settings* 
 
 }
 
-void tests::prediction_step ( prediction_bench& bench, const prediction_input& given ) {
+void tests::prediction_step ( prediction_bench& bench, const lathe::input& given ) {
 
-	uint8_t bytes [ INPUTS_BYTES ] = { };
-
-	stock::bytes_copy ( bytes, given.move, 8 );
-	stock::bytes_copy ( bytes + 8, given.look, 8 );
-	stock::bytes_copy ( bytes + 16, &given.buttons, 4 );
-	stock::bytes_copy ( bytes + 20, &given.pressed, 4 );
 	net::server_side_tick ( bench.authority, bench.now );
 
 	if ( bench.avatar.valid ( ) ) {
@@ -281,7 +267,7 @@ void tests::prediction_step ( prediction_bench& bench, const prediction_input& g
 
 	}
 
-	net::client_side_update ( bench.player, bench.now, bytes );
+	net::client_side_update ( bench.player, bench.now, &given );
 	bench.now += bench.step;
 
 }
@@ -330,6 +316,20 @@ void tests::prediction_tally ( const prediction_bench& bench, int32_t& shots, in
 
 }
 
+lathe::input tests::prediction_shot ( prediction_bench& bench, const net::pose_sample& seen ) {
+
+	double self [ 3 ] = { };
+	lathe::input shot;
+
+	prediction_place ( bench.client, net::client_side_owned ( bench.player ), self );
+	shot.aim.x = static_cast < float > ( stock::atan2 ( seen.place [ 0 ] - self [ 0 ], seen.place [ 2 ] - self [ 2 ] ) );
+	shot.buttons = 1;
+	shot.pressed = 1;
+
+	return shot;
+
+}
+
 void tests::inputs_carry_repeats_and_views ( check& report ) {
 
 	net::input_ring ring;
@@ -342,8 +342,8 @@ void tests::inputs_carry_repeats_and_views ( check& report ) {
 		net::input_command one;
 
 		one.tick = t;
-		one.bytes [ 0 ] = static_cast < uint8_t > ( t );
-		one.fraction = static_cast < uint16_t > ( t * 100 );
+		one.given.buttons = static_cast < uint32_t > ( t );
+		one.given.start_buttons = static_cast < uint32_t > ( t );
 		one.view_tick = t - 7;
 		one.view_fraction = 0x8000;
 
@@ -359,8 +359,8 @@ void tests::inputs_carry_repeats_and_views ( check& report ) {
 
 	report.expect ( net::inputs_read ( in, read ), "an input message reads back" );
 	report.expect ( read.snapshot == 55 && read.snapshot_bits == 0xF0F0F0F0u, "with the snapshot acknowledgment riding along" );
-	report.expect ( read.commands.count ( ) == 3 && read.commands [ 0 ].tick == 109 && read.commands [ 2 ].tick == 106, "the newest command and the ones before it, minus the one never made" );
-	report.expect ( read.commands [ 0 ].bytes [ 0 ] == 109 && read.commands [ 0 ].fraction == 10900 && read.commands [ 0 ].view_tick == 102 && net::inputs_fraction ( read.commands [ 0 ].view_fraction ) == 0.5, "each with its input, its fraction of the tick and the moment the player was looking at" );
+	report.expect ( read.commands.count ( ) == 3 && read.commands [ 0 ].tick == 106 && read.commands [ 2 ].tick == 109, "the newest command and the ones before it, oldest first, minus the one never made" );
+	report.expect ( read.commands [ 2 ].given.buttons == 109 && read.commands [ 2 ].view_tick == 102 && net::inputs_fraction ( read.commands [ 2 ].view_fraction ) == 0.5, "each with its input and the moment the player was looking at" );
 	report.expect ( !net::inputs_at ( ring, 107 ) && net::inputs_at ( ring, 108 ) && !net::inputs_at ( ring, 108 + INPUTS_RING ), "the ring answers only for the ticks it holds" );
 
 	out.bytes [ 1 ] = 0xFF;
@@ -389,14 +389,13 @@ void tests::predicted_player_tracks_the_server ( check& report ) {
 	if ( !report.expect ( prediction_open ( bench, &rough, 2.0 ), "a server and a predicting client connect through 100 ms each way" ) )
 		return;
 
-	prediction_input given;
+	lathe::input given;
 	double worst_steady = 0.0;
 	int64_t steady_corrections = 0;
 
 	for ( int32_t t = 0; t < PREDICTION_RATE * 6; t++ ) {
 
-		given.move [ 0 ] = t < PREDICTION_RATE * 2 ? 0.0f : t < PREDICTION_RATE * 4 ? 0.7f : -0.7f;
-		given.move [ 1 ] = 1.0f;
+		given.move = { t < PREDICTION_RATE * 2 ? 0.0f : t < PREDICTION_RATE * 4 ? 0.7f : -0.7f, 1.0f };
 
 		int64_t before = bench.player.corrections;
 
@@ -417,7 +416,7 @@ void tests::predicted_player_tracks_the_server ( check& report ) {
 
 	prediction_place ( bench.server, bench.avatar, moved );
 
-	given = prediction_input ( );
+	given = lathe::input ( );
 
 	for ( int32_t t = 0; t < PREDICTION_RATE * 2; t++ )
 		prediction_step ( bench, given );
@@ -460,7 +459,7 @@ void tests::interpolation_draws_others_at_a_delay ( check& report ) {
 
 	world::entity mover = prediction_target ( bench, 0.0, 10.0, 4.0f, 1000.0f );
 	stock::list < double > path;
-	prediction_input idle;
+	lathe::input idle;
 
 	for ( int32_t t = 0; t < PREDICTION_RATE * 2; t++ ) {
 
@@ -532,7 +531,7 @@ void tests::lag_compensation_lands_the_hit_the_client_saw ( check& report ) {
 		return;
 
 	world::entity runner = prediction_target ( bench, -6.0, 12.0, 8.0f, 6.0f );
-	prediction_input idle;
+	lathe::input idle;
 
 	for ( int32_t t = 0; t < PREDICTION_RATE * 2; t++ )
 		prediction_step ( bench, idle );
@@ -546,23 +545,11 @@ void tests::lag_compensation_lands_the_hit_the_client_saw ( check& report ) {
 			prediction_step ( bench, idle );
 
 		net::pose_sample seen;
-		double self [ 3 ] = { };
 
 		if ( !net::interpolator_sample ( bench.player.poses, net, bench.player.view_time, seen ) )
 			continue;
 
-		prediction_place ( bench.client, net::client_side_owned ( bench.player ), self );
-
-		double dx = seen.place [ 0 ] - self [ 0 ];
-		double dz = seen.place [ 2 ] - self [ 2 ];
-		double length = stock::sqrt ( dx * dx + dz * dz );
-		prediction_input shot;
-
-		shot.look [ 0 ] = static_cast < float > ( dx / length );
-		shot.look [ 1 ] = static_cast < float > ( dz / length );
-		shot.buttons = 1;
-		shot.pressed = 1;
-		prediction_step ( bench, shot );
+		prediction_step ( bench, prediction_shot ( bench, seen ) );
 		fired++;
 
 	}
@@ -597,7 +584,7 @@ void tests::lag_compensation_refuses_views_older_than_the_history ( check& repor
 		return;
 
 	world::entity runner = prediction_target ( bench, -6.0, 12.0, 8.0f, 6.0f );
-	prediction_input idle;
+	lathe::input idle;
 
 	for ( int32_t t = 0; t < PREDICTION_RATE * 2; t++ )
 		prediction_step ( bench, idle );
@@ -611,23 +598,11 @@ void tests::lag_compensation_refuses_views_older_than_the_history ( check& repor
 			prediction_step ( bench, idle );
 
 		net::pose_sample seen;
-		double self [ 3 ] = { };
 
 		if ( !net::interpolator_sample ( bench.player.poses, net, bench.player.view_time, seen ) )
 			continue;
 
-		prediction_place ( bench.client, net::client_side_owned ( bench.player ), self );
-
-		double dx = seen.place [ 0 ] - self [ 0 ];
-		double dz = seen.place [ 2 ] - self [ 2 ];
-		double length = stock::sqrt ( dx * dx + dz * dz );
-		prediction_input shot;
-
-		shot.look [ 0 ] = static_cast < float > ( dx / length );
-		shot.look [ 1 ] = static_cast < float > ( dz / length );
-		shot.buttons = 1;
-		shot.pressed = 1;
-		prediction_step ( bench, shot );
+		prediction_step ( bench, prediction_shot ( bench, seen ) );
 		fired++;
 
 	}
@@ -643,6 +618,73 @@ void tests::lag_compensation_refuses_views_older_than_the_history ( check& repor
 	report.expect ( shots == fired && fired == 5, "the five shots reached the server" );
 	report.same ( hits, 0, "but a view older than the 250 ms history is not rewound to, so shots at where the target no longer is miss" );
 	report.expect ( bench.authority.history.clamped >= fired, "each one was held to the oldest moment kept" );
+
+}
+
+void tests::corrections_fade_without_a_jump ( check& report ) {
+
+	prediction_bench bench;
+
+	if ( !report.expect ( prediction_open ( bench, nullptr, 2.0 ), "a client connects" ) )
+		return;
+
+	world::entity owned = net::client_side_owned ( bench.player );
+	int64_t first = bench.player.tick;
+	double drawn [ 9 ] = { };
+	double most = 0.0;
+
+	bench.player.settings.settle = 0.0625;
+	bench.player.offset [ 0 ] = 0.4;
+
+	for ( int32_t i = 0; i < 9; i++ ) {
+
+		while ( bench.player.tick < first + i / 2 )
+			prediction_step ( bench, lathe::input ( ) );
+
+		double held [ 3 ] = { };
+		double place [ 3 ] = { };
+
+		prediction_place ( bench.client, owned, held );
+		net::client_side_view_begin ( bench.player, i % 2 * 0.5 );
+		prediction_place ( bench.client, owned, place );
+		net::client_side_view_end ( bench.player );
+		drawn [ i ] = place [ 0 ] - held [ 0 ];
+		most = i > 0 ? stock::max ( most, drawn [ i - 1 ] - drawn [ i ] ) : 0.0;
+
+	}
+
+	report.expect ( stock::abs ( drawn [ 0 ] - 0.4 ) < 1.0e-9 && stock::abs ( drawn [ 8 ] - 0.2 ) < 1.0e-9, "a correction of 40 cm is drawn as 20 cm after the 62.5 ms it is set to halve in, four ticks of 1/64 s" );
+	report.expect ( most < 0.034, "and every half tick takes the same small share of it, 3.4 cm at first" );
+
+}
+
+void tests::server_holds_a_view_from_the_future_to_its_present ( check& report ) {
+
+	prediction_bench bench;
+
+	if ( !report.expect ( prediction_open ( bench, nullptr, 2.0 ), "a client connects" ) )
+		return;
+
+	for ( int32_t i = 0; i < PREDICTION_RATE; i++ )
+		prediction_step ( bench, lathe::input ( ) );
+
+	net::seat& seat = bench.authority.seats [ bench.player.slot ];
+	net::input_ring forged;
+	net::input_command one;
+	stock::pack_writer out;
+
+	report.expect ( seat.early_views == 0 && seat.viewing && seat.view_tick < bench.authority.tick, "an honest client looks at the past" );
+	net::inputs_start ( forged );
+	one.tick = bench.player.tick + 8;
+	one.view_tick = one.tick;
+	net::inputs_put ( forged, one );
+	net::inputs_write ( out, 0, 0, forged, one.tick, 1 );
+	net::endpoint_send ( bench.player.link, 0, net::channel::UNRELIABLE, out.bytes.data ( ), out.bytes.count ( ) );
+
+	while ( bench.authority.tick < one.tick )
+		prediction_step ( bench, lathe::input ( ) );
+
+	report.expect ( seat.early_views == 1 && seat.view_tick == one.tick - 1 && seat.view_fraction == 0.0, "one that claims to see a tick that has not run is held to the last one that has, and counted" );
 
 }
 
@@ -698,6 +740,8 @@ void tests::prediction_tests ( suite& into ) {
 	into.add ( "interpolation_draws_others_at_a_delay", interpolation_draws_others_at_a_delay );
 	into.add ( "lag_compensation_lands_the_hit_the_client_saw", lag_compensation_lands_the_hit_the_client_saw );
 	into.add ( "lag_compensation_refuses_views_older_than_the_history", lag_compensation_refuses_views_older_than_the_history );
+	into.add ( "corrections_fade_without_a_jump", corrections_fade_without_a_jump );
+	into.add ( "server_holds_a_view_from_the_future_to_its_present", server_holds_a_view_from_the_future_to_its_present );
 	into.add ( "client_refuses_a_server_with_other_game_code", client_refuses_a_server_with_other_game_code );
 
 }

@@ -1,5 +1,4 @@
 #include "tests/subtick_tests/subtick_tests.h"
-#include "input/moments/moments.h"
 #include "input/maps/maps.h"
 #include "net/prediction/inputs/inputs.h"
 #include "net/prediction/rewinding/rewinding.h"
@@ -9,75 +8,307 @@
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/numbers/random/random.h"
 #include "stock/strings/writer/writer.h"
 
-void tests::subtick_events_land_in_their_ticks ( check& report ) {
+bool tests::subtick_bench::open ( check& report ) {
 
-	const char* text = "lathe actions 1\naction move stick move\naction fire button 0\naction jump button 1\nbind fire key \"J\"\nbind jump key \"Space\"\n";
-	input::action_map map;
 	stock::text why;
 
-	if ( !report.expect ( input::maps_read ( text, stock::length ( text ), map, why ), why.get ( ) ) )
-		return;
+	return report.expect ( input::maps_read ( SUBTICK_ACTIONS, stock::length ( SUBTICK_ACTIONS ), map, why ), why.get ( ) );
 
-	input::change_log log;
-	int64_t start = 1000000000ll;
-	int32_t fire = static_cast < int32_t > ( input::devices_key_named ( "J" ) );
-	int32_t jump = static_cast < int32_t > ( input::devices_key_named ( "Space" ) );
+}
+
+void tests::subtick_bench::key ( const char* name, bool down, int64_t at ) {
+
+	input::device_change one;
+
+	one.kind = input::change_kind::KEY;
+	one.code = static_cast < int32_t > ( input::devices_key_named ( name ) );
+	one.down = down;
+	one.time = SUBTICK_START + at;
+	input::stamps_add ( frame.changes, one );
+	input::devices_apply ( frame, one, true );
+
+}
+
+void tests::subtick_bench::motion ( float dx, float dy, int64_t at ) {
+
 	input::device_change one;
 
 	one.kind = input::change_kind::MOTION;
-	one.time = start + SUBTICK_LENGTH / 10;
-	one.dx = 3.0f;
-	one.dy = -1.0f;
-	input::stamps_add ( log, one );
-	one.time = start + SUBTICK_LENGTH / 5;
-	one.dx = 2.0f;
-	one.dy = 0.5f;
-	input::stamps_add ( log, one );
-	one = input::device_change ( );
-	one.kind = input::change_kind::KEY;
-	one.code = fire;
-	one.down = true;
-	one.time = start + SUBTICK_LENGTH / 4;
-	input::stamps_add ( log, one );
-	one.down = false;
-	one.time = start + SUBTICK_LENGTH + SUBTICK_LENGTH * 3 / 5;
-	input::stamps_add ( log, one );
-	one.code = jump;
-	one.down = true;
-	one.time = start + SUBTICK_LENGTH * 2 + SUBTICK_LENGTH * 9 / 10;
-	input::stamps_add ( log, one );
-	one.code = 9999;
-	one.time = start + SUBTICK_LENGTH * 2 + SUBTICK_LENGTH / 2;
-	input::stamps_add ( log, one );
+	one.dx = dx;
+	one.dy = dy;
+	one.time = SUBTICK_START + at;
+	input::stamps_add ( frame.changes, one );
+
+}
+
+lathe::input tests::subtick_bench::tick ( int64_t length ) {
+
+	lathe::input out;
+	input::device_state ended;
+
+	input::stamps_window ( frame.changes, now, length );
+	input::moments_state ( frame, now + length, ended );
+	input::actions_sample ( map, player, ended );
+	input::actions_fill ( map, player, out );
+	input::moments_fill ( map, player, frame, rules, static_cast < double > ( length ) / 1.0e9, out );
+	now += length;
+	input::stamps_prune ( frame.changes, now );
+
+	return out;
+
+}
+
+bool tests::subtick_near ( float value, double wanted, double off ) {
+
+	return stock::abs ( static_cast < double > ( value ) - wanted ) <= off;
+
+}
+
+void tests::subtick_events_land_in_their_ticks ( check& report ) {
+
+	subtick_bench bench;
+
+	if ( !bench.open ( report ) )
+		return;
+
+	bench.key ( "J", true, SUBTICK_LENGTH / 4 );
+	bench.key ( "J", false, SUBTICK_LENGTH + SUBTICK_LENGTH * 3 / 5 );
+	bench.key ( "P", true, SUBTICK_LENGTH * 2 + SUBTICK_LENGTH / 2 );
+	bench.key ( "Space", true, SUBTICK_LENGTH * 2 + SUBTICK_LENGTH * 9 / 10 );
 
 	lathe::input ticks [ 3 ];
 
-	for ( int32_t t = 0; t < 3; t++ ) {
+	for ( lathe::input& one : ticks )
+		one = bench.tick ( SUBTICK_LENGTH );
 
-		input::stamps_window ( log, start + t * SUBTICK_LENGTH, SUBTICK_LENGTH );
-		input::moments_fill ( map, log, ticks [ t ] );
-		input::stamps_prune ( log, start + ( t + 1 ) * SUBTICK_LENGTH );
+	report.expect ( ticks [ 0 ].event_count == 1 && ticks [ 0 ].events [ 0 ].action == 0 && ticks [ 0 ].events [ 0 ].down == 1 && ticks [ 0 ].events [ 0 ].fraction == 0.25f, "a press a quarter into the first tick lands there at 0.25, even when the ticks run in one batch" );
+	report.expect ( ticks [ 0 ].start_buttons == 0 && ticks [ 0 ].buttons == 1 && ticks [ 0 ].pressed == 1, "the button is up at the tick's start and down at its end" );
+	report.expect ( ticks [ 1 ].event_count == 1 && ticks [ 1 ].events [ 0 ].down == 0 && subtick_near ( ticks [ 1 ].events [ 0 ].fraction, 0.6, 2.0e-5 ) && ticks [ 1 ].start_buttons == 1 && ticks [ 1 ].buttons == 0, "the release is in the second tick at 0.6" );
+	report.expect ( ticks [ 2 ].event_count == 1 && ticks [ 2 ].events [ 0 ].action == 1 && subtick_near ( ticks [ 2 ].events [ 0 ].fraction, 0.9, 2.0e-5 ), "the jump in the third at 0.9, and a key bound to nothing makes no event" );
+	report.same ( bench.frame.changes.count, 0, "and nothing is left over" );
+
+	bench.key ( "J", true, 0 );
+
+	lathe::input late = bench.tick ( SUBTICK_LENGTH );
+
+	report.expect ( late.event_count == 1 && late.events [ 0 ].fraction == 0.0f, "a change that comes in after its tick ran lands at the start of the next one" );
+
+}
+
+void tests::walking_covers_the_same_ground_at_every_tick_rate ( check& report ) {
+
+	const int64_t lengths [ 4 ] = { 31250000ll, 15625000ll, 7812500ll, 3333333ll };
+	const char* names [ 4 ] = { "32", "64", "128", "300" };
+
+	for ( int32_t r = 0; r < 4; r++ ) {
+
+		subtick_bench bench;
+
+		if ( !bench.open ( report ) )
+			return;
+
+		bench.key ( "W", true, 10300000ll );
+		bench.key ( "J", true, 33300000ll );
+		bench.key ( "J", false, 34100000ll );
+		bench.key ( "W", false, 57900000ll );
+		bench.key ( "D", true, 60100000ll );
+		bench.key ( "D", false, 81700000ll );
+
+		double x = 0.0;
+		double y = 0.0;
+		double fired_at = 0.0;
+
+		while ( bench.now < SUBTICK_START + 90000000ll ) {
+
+			lathe::input given = bench.tick ( lengths [ r ] );
+
+			for ( lathe::stretch one : lathe::stretches ( given, static_cast < double > ( lengths [ r ] ) / 1.0e9 ) ) {
+
+				fired_at = ( one.pressed & 1u ) != 0 ? y : fired_at;
+				x += static_cast < double > ( one.move.x * one.seconds );
+				y += static_cast < double > ( one.move.y * one.seconds );
+
+			}
+
+		}
+
+		report.expect ( stock::abs ( y + 0.0476 ) < 2.0e-6 && stock::abs ( x - 0.0216 ) < 2.0e-6, stock::text ( stock::writer ( ).add ( "at " ).add ( names [ r ] ).add ( " ticks a second, 47.6 ms forward and 21.6 ms right at 1 m/s move " ).fixed ( -y * 1000.0, 3 ).add ( " and " ).fixed ( x * 1000.0, 3 ).add ( " mm" ).get ( ) ).get ( ) );
+		report.expect ( stock::abs ( fired_at + 0.023 ) < 2.0e-6, "and the shot 23 ms into the run leaves from 23 mm along it" );
 
 	}
 
-	report.expect ( ticks [ 0 ].event_count == 1 && ticks [ 0 ].events [ 0 ].action == 0 && ticks [ 0 ].events [ 0 ].down == 1 && ticks [ 0 ].events [ 0 ].fraction == 0.25f, "a press a quarter into the first tick lands there at 0.25, even when the ticks run in one batch" );
-	report.expect ( ticks [ 0 ].events [ 0 ].look.x == 5.0f && ticks [ 0 ].events [ 0 ].look.y == -0.5f, "carrying the mouse movement from the tick's start to that moment" );
-	report.expect ( ticks [ 1 ].event_count == 1 && ticks [ 1 ].events [ 0 ].down == 0 && stock::abs ( ticks [ 1 ].events [ 0 ].fraction - 0.6f ) < 1.0e-6f, "the release in the second tick at 0.6" );
-	report.expect ( ticks [ 2 ].event_count == 1 && ticks [ 2 ].events [ 0 ].action == 1 && stock::abs ( ticks [ 2 ].events [ 0 ].fraction - 0.9f ) < 1.0e-6f, "the jump in the third at 0.9, and a key bound to nothing makes no event" );
-	report.same ( log.count, 0, "and nothing is left over" );
+}
 
-	one.code = fire;
-	one.down = true;
-	one.time = start;
-	input::stamps_add ( log, one );
+void tests::a_press_during_a_flick_keeps_the_exact_aim ( check& report ) {
 
-	lathe::input late;
+	const int64_t lengths [ 2 ] = { SUBTICK_LENGTH * 2, SUBTICK_LENGTH };
 
-	input::stamps_window ( log, start + SUBTICK_LENGTH * 5, SUBTICK_LENGTH );
-	input::moments_fill ( map, log, late );
-	report.expect ( late.event_count == 1 && late.events [ 0 ].fraction == 0.0f, "a change that comes in after its tick ran lands at the start of the next one" );
+	for ( int64_t length : lengths ) {
+
+		subtick_bench bench;
+
+		if ( !bench.open ( report ) )
+			return;
+
+		for ( int64_t i = 1; i <= 15; i++ )
+			bench.motion ( 8.0f, -2.0f, i * 1000000ll );
+
+		bench.key ( "J", true, 5500000ll );
+
+		lathe::input given = bench.tick ( length );
+		const lathe::input_event* press = nullptr;
+
+		for ( uint32_t e = 0; e < given.event_count; e++ )
+			if ( given.events [ e ].action == 0 )
+				press = &given.events [ e ];
+
+		report.expect ( press && subtick_near ( press->aim.x, 0.040, 1.0e-6 ) && subtick_near ( press->aim.y, 0.010, 1.0e-6 ), "a press after 5 of 15 mouse reports carries those 5 reports of turning and no more" );
+		report.expect ( subtick_near ( given.aim.x, 0.120, 1.0e-6 ) && subtick_near ( given.aim.y, 0.030, 1.0e-6 ), "and the tick ends with all 15" );
+
+		lathe::input next = bench.tick ( length );
+
+		report.expect ( next.start_aim.x == given.aim.x && next.start_aim.y == given.aim.y, "where the next one starts" );
+
+	}
+
+}
+
+void tests::changes_past_the_limit_are_counted ( check& report ) {
+
+	subtick_bench bench;
+
+	if ( !bench.open ( report ) )
+		return;
+
+	bench.rules.most = 4;
+
+	for ( int64_t i = 0; i < 5; i++ ) {
+
+		bench.key ( "J", true, ( i * 2 + 1 ) * 1000000ll );
+		bench.key ( "J", false, ( i * 2 + 2 ) * 1000000ll );
+
+	}
+
+	lathe::input given = bench.tick ( SUBTICK_LENGTH );
+
+	report.expect ( given.event_count == 4 && given.lost == 6, "with room for 4 changes, 10 leave 4 and report 6 lost" );
+	report.expect ( given.events [ 0 ].down == 1 && given.events [ 1 ].down == 0 && given.events [ 2 ].down == 1 && given.events [ 3 ].down == 0 && given.buttons == 0, "in whole presses, so the button still ends up" );
+	report.same ( static_cast < int32_t > ( bench.tick ( SUBTICK_LENGTH ).lost ), 0, "and the next tick starts counting again" );
+
+}
+
+void tests::whole_actions_and_sub_tick_off_start_with_the_tick ( check& report ) {
+
+	subtick_bench bench;
+
+	if ( !bench.open ( report ) )
+		return;
+
+	bench.key ( "J", true, SUBTICK_LENGTH / 4 );
+	bench.key ( "E", true, SUBTICK_LENGTH / 2 );
+	bench.key ( "E", false, SUBTICK_LENGTH * 3 / 4 );
+
+	lathe::input given = bench.tick ( SUBTICK_LENGTH );
+
+	report.expect ( given.event_count == 3 && given.events [ 0 ].action == 2 && given.events [ 0 ].down == 1 && given.events [ 0 ].fraction == 0.0f && given.events [ 1 ].action == 2 && given.events [ 1 ].down == 0 && given.events [ 1 ].fraction == 0.0f, "an action marked whole happens at the tick's start, a press and release inside one tick included" );
+	report.expect ( given.events [ 2 ].action == 0 && given.events [ 2 ].fraction == 0.25f && given.pressed == 5 && given.buttons == 1, "while the others keep their moment" );
+
+	bench.rules.on = false;
+	bench.key ( "J", false, SUBTICK_LENGTH + SUBTICK_LENGTH / 3 );
+	bench.key ( "W", true, SUBTICK_LENGTH + SUBTICK_LENGTH / 2 );
+	given = bench.tick ( SUBTICK_LENGTH );
+	report.expect ( given.event_count == 1 && given.events [ 0 ].action == 0 && given.events [ 0 ].fraction == 0.0f && given.start_move.y == -1.0f && given.move.y == -1.0f, "with sub-tick off every change counts for the whole tick" );
+
+}
+
+void tests::input_commands_refuse_forged_moments ( check& report ) {
+
+	const auto refused = [ ] ( const lathe::input& given ) {
+
+		stock::pack_writer out;
+		lathe::input back;
+
+		net::inputs_pack ( out, given, nullptr );
+		out.finish ( );
+
+		stock::pack_reader in ( out.bytes.data ( ), out.bytes.count ( ) );
+
+		return !net::inputs_unpack ( in, nullptr, back );
+
+	};
+
+	lathe::input honest;
+
+	honest.event_count = 2;
+	honest.events [ 0 ].fraction = 0.25f;
+	honest.events [ 0 ].down = 1;
+	honest.events [ 1 ].fraction = 0.75f;
+	report.expect ( !refused ( honest ), "changes in order are taken" );
+
+	lathe::input forged = honest;
+
+	forged.events [ 1 ].fraction = 0.125f;
+	report.expect ( refused ( forged ), "a change that claims to come before the one ahead of it refuses the command" );
+	forged = honest;
+	forged.events [ 1 ].action = 40;
+	report.expect ( refused ( forged ), "so does an action that does not exist" );
+	forged = honest;
+	forged.events [ 1 ].action = LATHE_INPUT_NO_ACTION;
+	forged.events [ 1 ].down = 1;
+	report.expect ( refused ( forged ), "and a press of no action" );
+
+	stock::pack_writer many;
+	lathe::input back;
+
+	many.flag ( false );
+	many.varint ( 0 );
+	many.flag ( false );
+	many.bits ( 0, INPUTS_YAW_BITS );
+	many.bits ( 0, INPUTS_PITCH_BITS );
+	many.bits ( LATHE_INPUT_EVENTS + 1, INPUTS_COUNT_BITS );
+
+	for ( int32_t i = 0; i < 200; i++ )
+		many.u8 ( 0 );
+
+	stock::pack_reader counted ( many.bytes.data ( ), many.bytes.count ( ) );
+
+	report.expect ( !net::inputs_unpack ( counted, nullptr, back ), "and more changes than a command can hold" );
+
+	stock::random_state chance = stock::random_seeded ( 21, 4 );
+	int32_t taken = 0;
+	int32_t unsound = 0;
+
+	for ( int32_t round = 0; round < 20000; round++ ) {
+
+		uint8_t bytes [ 64 ];
+
+		for ( uint8_t& one : bytes )
+			one = static_cast < uint8_t > ( stock::random_next ( chance ) & ( round % 2 == 0 ? 0xFFu : 0x11u ) );
+
+		stock::pack_reader in ( bytes, 64 );
+
+		if ( !net::inputs_unpack ( in, &honest, back ) )
+			continue;
+
+		float reached = 0.0f;
+		bool sound = back.event_count <= LATHE_INPUT_EVENTS && stock::abs ( back.move.x ) <= 1.0f && stock::abs ( back.move.y ) <= 1.0f && stock::abs ( back.aim.x ) <= LATHE_PI && stock::abs ( back.aim.y ) <= LATHE_PI * 0.5f;
+
+		for ( uint32_t e = 0; e < back.event_count && sound; e++ ) {
+
+			sound = back.events [ e ].fraction >= reached && back.events [ e ].fraction < 1.0f && stock::abs ( back.events [ e ].move.x ) <= 1.0f && stock::abs ( back.events [ e ].aim.y ) <= LATHE_PI * 0.5f;
+			reached = back.events [ e ].fraction;
+
+		}
+
+		taken++;
+		unsound += sound ? 0 : 1;
+
+	}
+
+	report.expect ( taken > 100 && unsound == 0, stock::text ( stock::writer ( ).add ( "of 20,000 random commands " ).number ( taken ).add ( " are read and " ).number ( unsound ).add ( " of those hold a value out of range" ).get ( ) ).get ( ) );
 
 }
 
@@ -111,7 +342,7 @@ void tests::play_ticks_fill_sub_tick_events ( check& report ) {
 	lathe::input seen;
 
 	stock::bytes_copy ( &seen, world::resource_read ( *played.in, played.in->types.input ), sizeof ( lathe::input ) );
-	report.expect ( seen.event_count == 1 && stock::abs ( seen.events [ 0 ].fraction - 0.37f ) < 1.0e-6f && ( seen.buttons & 1u ) != 0, "the tick's input holds the press at 0.37 of the tick" );
+	report.expect ( seen.event_count == 1 && subtick_near ( seen.events [ 0 ].fraction, 0.37, 2.0e-5 ) && ( seen.buttons & 1u ) != 0, "the tick's input holds the press at 0.37 of the tick" );
 	report.expect ( !played.past.inputs.empty ( ) && played.past.inputs.back ( ).event_count == 1, "and the rewind history keeps it" );
 
 }
@@ -130,7 +361,7 @@ void tests::replays_keep_sub_tick_events ( check& report ) {
 	given.events [ 0 ].action = 3;
 	given.events [ 0 ].down = 1;
 	given.events [ 0 ].fraction = 0.37f;
-	given.events [ 0 ].look = { 1.5f, -2.0f };
+	given.events [ 0 ].aim = { 1.5f, -1.25f };
 
 	for ( int32_t t = 0; t < 4; t++ )
 		world::replay_tick ( tape, start, plan, nullptr, &given );
@@ -146,7 +377,7 @@ void tests::replays_keep_sub_tick_events ( check& report ) {
 	if ( loaded.inputs.count ( ) >= static_cast < int32_t > ( sizeof ( lathe::input ) ) )
 		stock::bytes_copy ( &back, loaded.inputs.data ( ), sizeof ( lathe::input ) );
 
-	report.expect ( back.event_count == 1 && back.events [ 0 ].fraction == 0.37f && back.events [ 0 ].look.y == -2.0f, "and reads them back exactly" );
+	report.expect ( back.event_count == 1 && back.events [ 0 ].fraction == 0.37f && back.events [ 0 ].aim.y == -1.25f, "and reads them back exactly" );
 
 	world::world again;
 
@@ -157,38 +388,45 @@ void tests::replays_keep_sub_tick_events ( check& report ) {
 
 void tests::input_commands_carry_sub_tick_events ( check& report ) {
 
+	subtick_bench bench;
 	net::input_ring ring;
-	net::input_command one;
-	lathe::input given;
 	stock::pack_writer out;
 
+	if ( !bench.open ( report ) )
+		return;
+
+	bench.key ( "W", true, SUBTICK_LENGTH / 5 );
+	bench.motion ( 100.0f, -40.0f, SUBTICK_LENGTH / 4 );
+	bench.key ( "J", true, SUBTICK_LENGTH * 37 / 100 );
+	bench.key ( "J", false, SUBTICK_LENGTH * 9 / 10 );
+	bench.key ( "D", true, SUBTICK_LENGTH + SUBTICK_LENGTH / 2 );
 	net::inputs_start ( ring );
-	given.buttons = 1;
-	given.pressed = 1;
-	given.event_count = 2;
-	given.events [ 0 ].action = 0;
-	given.events [ 0 ].down = 1;
-	given.events [ 0 ].fraction = 0.37f;
-	given.events [ 0 ].look = { 4.0f, -1.0f };
-	given.events [ 1 ].action = 0;
-	given.events [ 1 ].down = 0;
-	given.events [ 1 ].fraction = 0.9f;
-	one.tick = 50;
-	stock::bytes_copy ( one.bytes, &given, sizeof ( lathe::input ) );
-	net::inputs_put ( ring, one );
-	net::inputs_write ( out, 1, 0, ring, 50, 2 );
+
+	for ( int64_t t = 50; t < 52; t++ ) {
+
+		net::input_command one;
+
+		one.tick = t;
+		one.view_tick = t;
+		one.given = bench.tick ( SUBTICK_LENGTH );
+		net::inputs_settle ( one.given );
+		net::inputs_put ( ring, one );
+
+	}
+
+	net::inputs_write ( out, 1, 0, ring, 51, 2 );
 
 	stock::pack_reader in ( out.bytes.data ( ), out.bytes.count ( ) );
 	net::input_message read;
-	lathe::input back;
 
-	report.expect ( net::inputs_read ( in, read ) && read.commands.count ( ) == 1, "a command with two events reads back" );
+	if ( !report.expect ( net::inputs_read ( in, read ) && read.commands.count ( ) == 2, "two commands with their changes read back" ) )
+		return;
 
-	if ( read.commands.count ( ) == 1 )
-		stock::bytes_copy ( &back, read.commands [ 0 ].bytes, sizeof ( lathe::input ) );
+	const lathe::input& first = read.commands [ 0 ].given;
 
-	report.expect ( back.event_count == 2 && stock::abs ( back.events [ 0 ].fraction - 0.37f ) < 2.0e-5f && back.events [ 0 ].look.x == 4.0f && back.events [ 1 ].down == 0 && stock::abs ( back.events [ 1 ].fraction - 0.9f ) < 2.0e-5f, "with each event's action, edge, look intact and its fraction to a 65536th of the tick" );
-	report.expect ( out.bytes.count ( ) < 80, stock::text ( stock::writer ( ).add ( "and only the events used are sent: " ).number ( out.bytes.count ( ) ).add ( " bytes" ).get ( ) ).get ( ) );
+	report.expect ( stock::bytes_equal ( &first, &net::inputs_at ( ring, 50 )->given, sizeof ( lathe::input ) ) && stock::bytes_equal ( &read.commands [ 1 ].given, &net::inputs_at ( ring, 51 )->given, sizeof ( lathe::input ) ), "the server reads exactly the bits the client played" );
+	report.expect ( first.events [ 0 ].action == LATHE_INPUT_NO_ACTION && first.events [ 0 ].move.y == -1.0f && subtick_near ( first.aim.x, 0.1, 2.0e-6 ) && subtick_near ( first.aim.y, 0.04, 2.0e-6 ), "with the start of a walk, and the aim to three millionths of a radian" );
+	report.expect ( out.bytes.count ( ) < 100, stock::text ( stock::writer ( ).add ( "two ticks with five changes and the turning between them take " ).number ( out.bytes.count ( ) ).add ( " bytes" ).get ( ) ).get ( ) );
 
 }
 
@@ -208,7 +446,7 @@ void tests::lag_compensation_rewinds_to_the_fraction ( check& report ) {
 
 	stock::bytes_copy ( box + 4, size, 12 );
 	stock::bytes_copy ( box + 24, center, 12 );
-	net::rewind_start ( history, 32 );
+	net::rewind_start ( history, 32, 1 );
 
 	const double places [ 3 ] = { 0.0, 4.0, 8.0 };
 
@@ -225,8 +463,8 @@ void tests::lag_compensation_rewinds_to_the_fraction ( check& report ) {
 	const float toward [ 3 ] = { 0.0f, 0.0f, 1.0f };
 	lathe::hit found;
 
-	report.expect ( net::rewind_cast ( history, in, 10, 0.37, shooter, from, toward, 30.0f, 0xFFFFFFFFu, found ), "a shot at 0.37 of tick 10 hits the target where it was at that moment, 1.48 m along" );
-	report.expect ( !net::rewind_cast ( history, in, 10, 0.0, shooter, from, toward, 30.0f, 0xFFFFFFFFu, found ), "the same shot at the tick's start misses it" );
+	report.expect ( net::rewind_cast ( history, in, 10.37, shooter, from, toward, 30.0f, 0xFFFFFFFFu, found ), "a shot at 0.37 of tick 10 hits the target where it was at that moment, 1.48 m along" );
+	report.expect ( !net::rewind_cast ( history, in, 10.0, shooter, from, toward, 30.0f, 0xFFFFFFFFu, found ), "the same shot at the tick's start misses it" );
 	report.expect ( !play::bodies_ray ( in, false, from, toward, 30.0f, 0xFFFFFFFFu, shooter, found ), "and so does one at the present" );
 
 	double now [ 3 ] = { };
@@ -234,14 +472,26 @@ void tests::lag_compensation_rewinds_to_the_fraction ( check& report ) {
 	stock::bytes_copy ( now, world::world_read ( in, target, in.types.position ), 24 );
 	report.expect ( now [ 0 ] == 8.0, "the target is back where it is after the cast" );
 
+	const float middle [ 3 ] = { 6.0f, 1.0f, -10.0f };
+
+	history.every = 2;
+	report.expect ( net::rewind_cast ( history, in, 11.5, shooter, middle, toward, 30.0f, 0xFFFFFFFFu, found ), "with a snapshot every second tick, a client at tick 11.5 shows it three quarters of the way from tick 10 to tick 12, 6 m along" );
+	stock::bytes_copy ( &history.frames [ 11 ].poses [ 0 ].place, &places [ 0 ], 8 );
+	report.expect ( net::rewind_cast ( history, in, 11.5, shooter, middle, toward, 30.0f, 0xFFFFFFFFu, found ), "whatever it did in tick 11, which the client never saw" );
+
 }
 
 void tests::subtick_tests ( suite& into ) {
 
 	into.add ( "subtick_events_land_in_their_ticks", subtick_events_land_in_their_ticks );
+	into.add ( "walking_covers_the_same_ground_at_every_tick_rate", walking_covers_the_same_ground_at_every_tick_rate );
+	into.add ( "a_press_during_a_flick_keeps_the_exact_aim", a_press_during_a_flick_keeps_the_exact_aim );
+	into.add ( "changes_past_the_limit_are_counted", changes_past_the_limit_are_counted );
+	into.add ( "whole_actions_and_sub_tick_off_start_with_the_tick", whole_actions_and_sub_tick_off_start_with_the_tick );
 	into.add ( "play_ticks_fill_sub_tick_events", play_ticks_fill_sub_tick_events );
 	into.add ( "replays_keep_sub_tick_events", replays_keep_sub_tick_events );
 	into.add ( "input_commands_carry_sub_tick_events", input_commands_carry_sub_tick_events );
+	into.add ( "input_commands_refuse_forged_moments", input_commands_refuse_forged_moments );
 	into.add ( "lag_compensation_rewinds_to_the_fraction", lag_compensation_rewinds_to_the_fraction );
 
 }

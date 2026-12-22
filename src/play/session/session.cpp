@@ -96,6 +96,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.playing = true;
 	state.paused = false;
 	state.ticks = fresh ? 0 : step.number;
+	state.lost_changes = 0;
 	state.problem = stock::text ( );
 	state.past = play_past ( );
 	state.smooth = world::smoothing ( );
@@ -148,24 +149,16 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 
 	if ( state.controlled ) {
 
-		input::device_frame idle;
-
-		input::actions_context ( state.controls, state.player, state.stage.styled.steer.blocks.get ( ), state.stage.screens.empty ( ) );
-		input::actions_sample ( state.controls, state.player, now ? *now : idle );
-		play_apply_presses ( state );
-		play_apply_holds ( state );
-		input::actions_fill ( state.controls, state.player, given );
-
-		if ( now )
-			input::moments_fill ( state.controls, now->changes, given );
+		play_controls_read ( state, now, given );
 
 	} else if ( place ) {
 
 		stock::bytes_copy ( &given, place, sizeof ( lathe::input ) );
-		given.event_count = 0;
+		input::moments_plain ( given );
 
 	}
 
+	state.lost_changes += given.lost;
 	state.stage.pressed.clear ( );
 
 	if ( !play_run_tick ( state, &given ) )
@@ -178,6 +171,22 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 		recording_note ( state, given );
 
 	return true;
+
+}
+
+void play::play_controls_read ( play_state& state, const input::device_frame* now, lathe::input& given ) {
+
+	input::device_frame idle;
+	input::device_state ended;
+	const input::device_frame& held = now ? *now : idle;
+
+	input::moments_state ( held, held.changes.window_start + held.changes.window_length, ended );
+	input::actions_context ( state.controls, state.player, state.stage.styled.steer.blocks.get ( ), state.stage.screens.empty ( ) );
+	input::actions_sample ( state.controls, state.player, ended );
+	play_apply_presses ( state );
+	play_apply_holds ( state );
+	input::actions_fill ( state.controls, state.player, given );
+	input::moments_fill ( state.controls, state.player, held, state.time.moments, timing_step ( state.time ), given );
 
 }
 
@@ -312,6 +321,9 @@ bool play::play_rewind ( play_state& state, int64_t tick, stock::text& why ) {
 
 	}
 
+	if ( tick > past.first )
+		state.player.aim = past.inputs [ static_cast < int32_t > ( tick - past.first - 1 ) ].aim;
+
 	return true;
 
 }
@@ -375,6 +387,7 @@ void play::play_apply_holds ( play_state& state ) {
 		value.held = true;
 		value.released = false;
 		value.raw = true;
+		value.forced = true;
 		value.x = one.x;
 		value.y = one.y;
 		one.started = true;

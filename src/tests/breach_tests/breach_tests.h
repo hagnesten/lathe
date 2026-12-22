@@ -22,7 +22,7 @@ namespace tests {
 
 	stock::text breach_state_hash ( const net::server_side& server );
 
-	void breach_bot ( world::world& in, net::client_side& session, int64_t tick, int32_t index, bool firing, uint8_t* out );
+	lathe::input breach_bot ( world::world& in, net::client_side& session, int64_t tick, int32_t index, bool firing );
 
 	void breach_bots_agree_on_the_score ( check& report );
 

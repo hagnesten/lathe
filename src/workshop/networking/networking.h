@@ -15,6 +15,15 @@
 
 namespace workshop {
 
+	struct network_setup {
+
+		int32_t clients = 2;
+		net::sim_settings conditions;
+		play::timing time;
+		uint32_t whole = 0;
+
+	};
+
 	struct network_guest {
 
 		play::play_state play;
@@ -35,7 +44,6 @@ namespace workshop {
 		play::play_state* served = nullptr;
 		net::server_side* server = nullptr;
 		stock::list < network_guest* > guests;
-		net::sim_settings conditions;
 		int64_t now = 0;
 		int64_t next = 0;
 		int64_t ticks = 0;
@@ -60,11 +68,11 @@ namespace workshop {
 
 	bool networking_stop ( action_context& at, const action_values& given, action_result& out );
 
-	bool networking_begin ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, int32_t clients, const net::sim_settings& conditions, stock::text& why );
+	bool networking_begin ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, const network_setup& setup, stock::text& why );
 
-	bool networking_tick ( network_play& of, const lathe::input* local );
+	bool networking_tick ( network_play& of );
 
-	void networking_frame ( network_play& of, int64_t now, const lathe::input* local );
+	void networking_frame ( network_play& of, int64_t now );
 
 	void networking_end ( network_play& of );
 

@@ -4,7 +4,7 @@
 
 ## Devices
 
-`input::devices_sample ( window, pads, frame )` (`src/input/devices`) copies every key, mouse button and connected pad into a `device_frame` for one tick. Actions read only from frames, so a test builds frames by hand and no input is ever sent to the system.
+`input::devices_sample ( window, pads, now, frame )` (`src/input/devices`) copies every key, mouse button and connected pad into a `device_frame`, and stamps the pads' changes with the time `now`; the window stamps keys and the mouse itself. Actions read only from frames, so a test builds frames by hand and no input is ever sent to the system.
 
 Pads come from XInput on Windows. On Linux every pad the kernel shows as an event device (`/dev/input/event*`) is read: Xbox, PlayStation, Switch and generic pads, wheels and flight sticks. A pad plugged in or pulled out while the game runs is seen at once, since Lathe watches `/dev/input`. Buttons are named by where they sit, so `south` is A on an Xbox pad and cross on a PlayStation pad, and `west` is X and square. Pads that offer force feedback rumble. The player needs read access to the pad's event device, which desktop Linux gives the signed-in user for game controllers; write access as well for rumble.
 
@@ -22,14 +22,15 @@ An action map (`input::action_map`) holds named contexts and actions. Each actio
 | `keys "A" "D" "W" "S"` | Four keys (left, right, up, down) as a stick, kept to length one. Like every stick it counts down the screen as positive y, so up gives -1; a game whose world counts up, as Lathe's 2D scenes do, moves by minus the stick's y |
 | `stick left_x left_y` | Two pad axes as a stick |
 | `buttons dpad_left dpad_right dpad_up dpad_down` | Four pad buttons as a stick |
+| `motion scale 0.002` | Mouse movement that turns the aim, on the stick marked look; `scale` is radians for each count, and `flip_y` looks up when the mouse is pulled back |
 
 Options after a binding: `dead` (a dead zone; round for sticks), `curve` (a power applied past the dead zone), `scale`, `threshold` (where an axis holds a button), `flip_y` (pads count up as positive, screens count down), `pad_number` (one pad seat instead of any) and `chord key "Left Control"` (another key, pad or mouse button that must be held).
 
-`input::actions_sample ( map, player, frame )` works out every action for the tick. A button is held while any binding is down, pressed on the tick it starts and released on the tick it ends. An axis adds its bindings and is clamped; a stick takes whichever binding is pushed furthest. Past its dead zone a stick is scaled back to full range, so a small push still reaches small speeds. An action with `hold N` presses after N ticks held; one with `tap N` presses on release if it was held at most N ticks.
+`input::actions_sample ( map, player, frame )` works out every action for the tick. A button is held while any binding is down, pressed on the tick it starts and released on the tick it ends. An axis adds its bindings and is clamped; a stick takes whichever binding is pushed furthest. Past its dead zone a stick is scaled back to full range, so a small push still reaches small speeds. An action with `hold N` presses after N ticks held; one with `tap N` presses on release if it was held at most N ticks. An action marked `whole` happens at the start of its tick instead of at the moment of the press ([simulation.md](simulation.md#sub-tick-input)).
 
 Each action belongs to a context, `game` unless named; `actions_context ( map, player, "menu", false )` turns a context off, and its actions read nothing until it is back on.
 
-`input::actions_fill ( map, player, input )` writes the tick's `lathe::input`: a stick aimed at `move` or `look` fills that stick, and a button with a bit sets that bit in `buttons` while held and in `pressed` on the tick it is pressed.
+`input::actions_fill ( map, player, input )` writes the tick's `lathe::input`: a stick aimed at `move` or `look` fills that stick, and a button with a bit sets that bit in `buttons` while held and in `pressed` on the tick it is pressed. `input::moments_fill` then adds the tick's changes at their moments and turns the aim: a stick marked look turns it by its scaled reading, in radians a second, and `motion` by the mouse.
 
 ## The action file
 

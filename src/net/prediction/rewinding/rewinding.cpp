@@ -4,9 +4,10 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 
-void net::rewind_start ( rewind_history& of, int32_t ticks ) {
+void net::rewind_start ( rewind_history& of, int32_t ticks, int32_t every ) {
 
 	of = rewind_history ( );
+	of.every = stock::max ( every, 1 );
 	of.frames.resize ( stock::clamp ( ticks, 2, REWINDING_TICKS_MOST ) );
 
 }
@@ -77,7 +78,7 @@ int64_t net::rewind_oldest ( const rewind_history& of ) {
 
 }
 
-int32_t net::rewind_apply ( rewind_history& of, world::world& in, int64_t tick, double fraction, world::entity keep, stock::list < rewind_saved >& saved ) {
+int32_t net::rewind_apply ( rewind_history& of, world::world& in, double when, world::entity keep, stock::list < rewind_saved >& saved ) {
 
 	saved.clear ( );
 
@@ -86,23 +87,19 @@ int32_t net::rewind_apply ( rewind_history& of, world::world& in, int64_t tick, 
 
 	int64_t oldest = rewind_oldest ( of );
 
-	if ( tick < oldest ) {
-
-		tick = oldest;
-		fraction = 0.0;
+	if ( when < static_cast < double > ( oldest ) )
 		of.clamped++;
 
-	}
+	when = stock::clamp ( when, static_cast < double > ( oldest ), static_cast < double > ( of.newest ) );
 
-	if ( tick >= of.newest ) {
+	int64_t tick = static_cast < int64_t > ( when ) / of.every * of.every;
 
-		tick = of.newest;
-		fraction = 0.0;
+	if ( tick < oldest )
+		tick += of.every;
 
-	}
-
+	double fraction = stock::max ( 0.0, ( when - static_cast < double > ( tick ) ) / of.every );
 	const rewind_frame* first = rewind_frame_at ( of, tick );
-	const rewind_frame* second = fraction > 0.0 ? rewind_frame_at ( of, tick + 1 ) : nullptr;
+	const rewind_frame* second = fraction > 0.0 ? rewind_frame_at ( of, tick + of.every ) : nullptr;
 
 	if ( !first )
 		return 0;
@@ -197,12 +194,12 @@ void net::rewind_restore ( world::world& in, const stock::list < rewind_saved >&
 
 }
 
-bool net::rewind_cast ( rewind_history& of, world::world& in, int64_t tick, double fraction, world::entity shooter, const float* from, const float* direction, float distance, uint32_t layers, lathe::hit& out ) {
+bool net::rewind_cast ( rewind_history& of, world::world& in, double when, world::entity shooter, const float* from, const float* direction, float distance, uint32_t layers, lathe::hit& out ) {
 
 	stock::list < rewind_saved > saved;
 
 	of.casts++;
-	rewind_apply ( of, in, tick, fraction, shooter, saved );
+	rewind_apply ( of, in, when, shooter, saved );
 
 	bool hit = play::bodies_ray ( in, false, from, direction, distance, layers, shooter, out );
 

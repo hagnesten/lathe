@@ -11,6 +11,7 @@
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
 #include "net/prediction/rewinding/rewinding.h"
+#include "input/moments/moments.h"
 #include "sdk/lathe/lathe.h"
 
 #define SERVER_SIDE_HISTORY 250000000ll
@@ -26,6 +27,7 @@ namespace net {
 		int32_t snapshot_every = 1;
 		float relevance = 0.0f;
 		int64_t history = SERVER_SIDE_HISTORY;
+		input::moment_rules moments;
 
 	};
 
@@ -37,6 +39,7 @@ namespace net {
 		int64_t applied = -1;
 		int64_t newest = -1;
 		int64_t missing = 0;
+		int64_t early_views = 0;
 		int64_t view_tick = 0;
 		double view_fraction = 0.0;
 		bool viewing = false;
@@ -80,6 +83,8 @@ namespace net {
 	void server_side_message ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes );
 
 	void server_side_inputs ( server_side& of );
+
+	void server_side_view ( const server_side& of, seat& one );
 
 	void server_side_replicate ( server_side& of, int64_t now );
 

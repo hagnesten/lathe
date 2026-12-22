@@ -13,17 +13,26 @@
 
 namespace input {
 
-	struct device_frame {
+	struct device_state {
 
 		bool keys [ DEVICES_KEYS ] = { };
 		bool mouse [ DEVICES_MOUSE ] = { };
 		os::pad_state pads [ DEVICES_PADS ];
 		bool connected [ DEVICES_PADS ] = { };
+
+	};
+
+	struct device_frame : device_state {
+
 		change_log changes;
 
 	};
 
-	void devices_sample ( const os::window* shown, const os::pad_hub* hub, device_frame& out );
+	void devices_sample ( const os::window* shown, const os::pad_hub* hub, int64_t now, device_frame& out );
+
+	void devices_pad ( const os::pad_state& before, const os::pad_state& after, int32_t pad, int64_t now, change_log& log );
+
+	void devices_apply ( device_state& to, const device_change& one, bool forward );
 
 	os::key devices_key_named ( const char* name );
 

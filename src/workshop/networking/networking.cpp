@@ -77,15 +77,22 @@ bool workshop::networking_start ( action_context& at, const action_values& given
 
 	}
 
-	net::sim_settings conditions;
+	network_setup setup;
 	stock::text why;
 
-	conditions.delay = playing_whole ( given.get ( "delay" ) ) * 1000000ll;
-	conditions.jitter = playing_whole ( given.get ( "jitter" ) ) * 1000000ll;
-	conditions.loss = playing_real ( given.get ( "loss" ) );
-	conditions.seed = static_cast < uint64_t > ( playing_whole ( given.get ( "seed" ) ) );
+	setup.clients = static_cast < int32_t > ( playing_whole ( given.get ( "clients" ) ) );
+	setup.conditions.delay = playing_whole ( given.get ( "delay" ) ) * 1000000ll;
+	setup.conditions.jitter = playing_whole ( given.get ( "jitter" ) ) * 1000000ll;
+	setup.conditions.loss = playing_real ( given.get ( "loss" ) );
+	setup.conditions.seed = static_cast < uint64_t > ( playing_whole ( given.get ( "seed" ) ) );
 
-	if ( !networking_begin ( *at.network, *at.doc->in, *at.modules, static_cast < int32_t > ( playing_whole ( given.get ( "clients" ) ) ), conditions, why ) ) {
+	if ( at.game )
+		setup.time = at.game->time;
+
+	if ( at.play )
+		setup.whole = input::actions_whole ( at.play->controls );
+
+	if ( !networking_begin ( *at.network, *at.doc->in, *at.modules, setup, why ) ) {
 
 		out.message = why;
 
@@ -113,7 +120,7 @@ bool workshop::networking_step ( action_context& at, const action_values& given,
 
 	for ( int64_t i = 0; i < ticks; i++ ) {
 
-		if ( !networking_tick ( *at.network, nullptr ) ) {
+		if ( !networking_tick ( *at.network ) ) {
 
 			out.message = at.network->server->problem;
 
@@ -147,7 +154,7 @@ bool workshop::networking_stop ( action_context& at, const action_values& given,
 
 }
 
-bool workshop::networking_begin ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, int32_t clients, const net::sim_settings& conditions, stock::text& why ) {
+bool workshop::networking_begin ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, const network_setup& setup, stock::text& why ) {
 
 	networking_end ( of );
 
@@ -157,7 +164,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 	of.hub = stock::create < net::wire_hub > ( stock::memory_tag::NET );
 	of.served = stock::create < play::play_state > ( stock::memory_tag::NET );
 	of.server = stock::create < net::server_side > ( stock::memory_tag::NET );
-	of.conditions = conditions;
+	of.served->time = setup.time;
 	of.now = 1000000000ll;
 	of.ticks = 0;
 	of.counted_sent = 0;
@@ -174,8 +181,10 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 	net::server_settings serving;
 
-	serving.simulate = conditions.delay > 0 || conditions.jitter > 0 || conditions.loss > 0.0f;
-	serving.conditions = conditions;
+	serving.simulate = setup.conditions.delay > 0 || setup.conditions.jitter > 0 || setup.conditions.loss > 0.0f;
+	serving.conditions = setup.conditions;
+	serving.moments = setup.time.moments;
+	serving.moments.whole = setup.whole;
 
 	if ( !net::server_side_open ( *of.server, *of.served->in, of.served->plan, serving, nullptr, of.hub, why ) ) {
 
@@ -188,15 +197,16 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 	of.served->host.output.rewinder = of.server;
 	of.served->host.output.ray_seen = net::server_side_ray_given;
 
-	for ( int32_t i = 0; i < clients && i < NETWORKING_CLIENTS_MOST; i++ ) {
+	for ( int32_t i = 0; i < setup.clients && i < NETWORKING_CLIENTS_MOST; i++ ) {
 
 		network_guest* guest = stock::create < network_guest > ( stock::memory_tag::NET );
 		net::client_settings joining;
 
 		of.guests.push ( guest );
 		joining.simulate = serving.simulate;
-		joining.conditions = conditions;
-		joining.conditions.seed = conditions.seed + 1 + i;
+		joining.conditions = setup.conditions;
+		joining.conditions.seed = setup.conditions.seed + 1 + i;
+		guest->play.time = setup.time;
 
 		if ( !play::play_open ( guest->play, bytes.data ( ), bytes.count ( ), modules, true ) || !net::client_side_open ( guest->session, *guest->play.in, guest->play.plan, joining, net::endpoint_address ( of.server->link ), of.hub, of.now, why ) ) {
 
@@ -217,7 +227,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 }
 
-bool workshop::networking_tick ( network_play& of, const lathe::input* local ) {
+bool workshop::networking_tick ( network_play& of ) {
 
 	if ( !of.running )
 		return false;
@@ -225,8 +235,8 @@ bool workshop::networking_tick ( network_play& of, const lathe::input* local ) {
 	if ( !net::server_side_tick ( *of.server, of.now ) )
 		return false;
 
-	for ( int32_t i = 0; i < of.guests.count ( ); i++ )
-		net::client_side_update ( of.guests [ i ]->session, of.now, i == 0 && local ? reinterpret_cast < const uint8_t* > ( local ) : nullptr );
+	for ( network_guest* guest : of.guests )
+		net::client_side_update ( guest->session, of.now, nullptr );
 
 	of.now += static_cast < int64_t > ( of.server->step * 1.0e9 );
 	of.ticks++;
@@ -235,7 +245,7 @@ bool workshop::networking_tick ( network_play& of, const lathe::input* local ) {
 
 }
 
-void workshop::networking_frame ( network_play& of, int64_t now, const lathe::input* local ) {
+void workshop::networking_frame ( network_play& of, int64_t now ) {
 
 	if ( !of.running )
 		return;
@@ -247,7 +257,7 @@ void workshop::networking_frame ( network_play& of, int64_t now, const lathe::in
 
 	for ( int32_t ran = 0; now >= of.next && ran < NETWORKING_FRAME_TICKS; ran++ ) {
 
-		if ( !networking_tick ( of, local ) ) {
+		if ( !networking_tick ( of ) ) {
 
 			of.running = false;
 

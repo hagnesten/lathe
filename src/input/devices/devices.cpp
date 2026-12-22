@@ -1,35 +1,75 @@
 #include "input/devices/devices.h"
 #include "os/window/window_input/window_input.h"
 #include "stock/strings/text/text.h"
+#include "stock/essentials/bits/bits.h"
 
-void input::devices_sample ( const os::window* shown, const os::pad_hub* hub, device_frame& out ) {
+void input::devices_sample ( const os::window* shown, const os::pad_hub* hub, int64_t now, device_frame& out ) {
 
-	change_log kept = out.changes;
+	for ( int32_t i = 1; i < DEVICES_KEYS; i++ )
+		out.keys [ i ] = shown && os::key_down ( shown, static_cast < os::key > ( i ) );
 
-	out = device_frame ( );
-	out.changes = kept;
-
-	if ( shown ) {
-
-		for ( int32_t i = 1; i < DEVICES_KEYS; i++ )
-			out.keys [ i ] = os::key_down ( shown, static_cast < os::key > ( i ) );
-
-		for ( int32_t i = 0; i < DEVICES_MOUSE; i++ )
-			out.mouse [ i ] = os::mouse_down ( shown, static_cast < os::mouse_button > ( i ) );
-
-	}
-
-	if ( !hub )
-		return;
+	for ( int32_t i = 0; i < DEVICES_MOUSE; i++ )
+		out.mouse [ i ] = shown && os::mouse_down ( shown, static_cast < os::mouse_button > ( i ) );
 
 	for ( int32_t i = 0; i < DEVICES_PADS; i++ ) {
 
-		out.connected [ i ] = hub->seats [ i ].connected;
+		os::pad_state fresh;
+
+		out.connected [ i ] = hub && hub->seats [ i ].connected;
 
 		if ( out.connected [ i ] )
-			out.pads [ i ] = hub->seats [ i ].now;
+			fresh = hub->seats [ i ].now;
+
+		devices_pad ( out.pads [ i ], fresh, i, now, out.changes );
+		out.pads [ i ] = fresh;
 
 	}
+
+}
+
+void input::devices_pad ( const os::pad_state& before, const os::pad_state& after, int32_t pad, int64_t now, change_log& log ) {
+
+	device_change made;
+
+	made.time = now;
+	made.pad = pad;
+	made.kind = change_kind::PAD_BUTTON;
+
+	for ( uint64_t differ = before.buttons ^ after.buttons; differ != 0; differ &= differ - 1 ) {
+
+		made.code = stock::trailing_zeros ( differ );
+		made.down = os::pad_held ( after, static_cast < os::pad_button > ( made.code ) );
+		stamps_add ( log, made );
+
+	}
+
+	made.kind = change_kind::PAD_AXIS;
+	made.down = false;
+
+	for ( made.code = 0; made.code < static_cast < int32_t > ( os::pad_axis::COUNT ); made.code++ ) {
+
+		made.before = before.axes [ made.code ];
+		made.after = after.axes [ made.code ];
+
+		if ( made.before != made.after )
+			stamps_add ( log, made );
+
+	}
+
+}
+
+void input::devices_apply ( device_state& to, const device_change& one, bool forward ) {
+
+	bool down = one.down == forward;
+
+	if ( one.kind == change_kind::KEY && one.code > 0 && one.code < DEVICES_KEYS )
+		to.keys [ one.code ] = down;
+	else if ( one.kind == change_kind::MOUSE && one.code >= 0 && one.code < DEVICES_MOUSE )
+		to.mouse [ one.code ] = down;
+	else if ( one.kind == change_kind::PAD_BUTTON )
+		os::pad_press ( to.pads [ one.pad ], static_cast < os::pad_button > ( one.code ), down );
+	else if ( one.kind == change_kind::PAD_AXIS )
+		os::pad_move ( to.pads [ one.pad ], static_cast < os::pad_axis > ( one.code ), forward ? one.after : one.before );
 
 }
 

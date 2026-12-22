@@ -117,7 +117,7 @@ void tests::server_keeps_its_budget_with_64_clients_and_1000_entities ( check& r
 			lathe::input given;
 
 			given.move = { ( ( t / 64 + i ) % 2 == 0 ? 0.5f : -0.5f ), 0.5f };
-			net::client_side_update ( *clients [ i ], now, reinterpret_cast < const uint8_t* > ( &given ) );
+			net::client_side_update ( *clients [ i ], now, &given );
 
 		}
 

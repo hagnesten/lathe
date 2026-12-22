@@ -154,6 +154,25 @@ bool program::doing_project ( doing_state& state, const stock::list < stock::tex
 
 }
 
+void program::doing_controls ( const doing_state& state, play::play_state& play ) {
+
+	if ( state.opened.actions.empty ( ) )
+		return;
+
+	stock::list < uint8_t > bytes;
+	stock::text why;
+	stock::text path = workshop::project_path ( state.opened, state.opened.actions );
+
+	if ( os::file_load ( path, bytes ) == os::file_error::NONE && play::play_controls ( play, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), why ) )
+		return;
+
+	stock::writer note;
+
+	note.add ( "lathe: the action file " ).add ( path ).add ( " was not read" ).add ( why.empty ( ) ? "" : ": " ).add ( why ).letter ( '\n' );
+	os::console_error ( note.get ( ), note.size ( ) );
+
+}
+
 bool program::doing_switch ( doing_state& state, const char* file, stock::text& why ) {
 
 	stock::list < uint8_t > bytes;

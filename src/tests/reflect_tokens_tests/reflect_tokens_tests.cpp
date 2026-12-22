@@ -357,7 +357,8 @@ void tests::source_reads_only_the_taken_branches ( check& report ) {
 		"#if 0\ndon't care about ' this or \" that\n#error not here\n#endif\n"
 		"#define DEEP LEVEL_TWO + 1\n#define LEVEL_TWO 2\n#if DEEP == 3\nkept_g\n#endif\n"
 		"#define SELF SELF\n#if SELF\nskipped_j\n#endif\n"
-		"#if 0\n#elifdef _WIN64\nkept_h\n#endif\n";
+		"#if 0\n#elifdef _WIN64\nkept_h\n#endif\n"
+		"#if LATHE_SDK_VERSION >= 3\nkept_i\n#else\nskipped_k\n#endif\n";
 	code::source_file file;
 	code::problems problems;
 	stock::writer names;
@@ -371,7 +372,7 @@ void tests::source_reads_only_the_taken_branches ( check& report ) {
 
 	}
 
-	report.same ( names.take ( ), "kept_a kept_b kept_c kept_d kept_e kept_f kept_g kept_h ", "only the taken branches are read" );
+	report.same ( names.take ( ), "kept_a kept_b kept_c kept_d kept_e kept_f kept_g kept_h kept_i ", "only the taken branches are read" );
 	report.same ( problems.errors, 0, "no errors" );
 	report.same ( problems.notes, 1, "a macro defined as itself is noted as unknown" );
 

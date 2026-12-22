@@ -181,9 +181,13 @@ bool input::maps_read_action ( map_reader& reader ) {
 
 			( option == "hold" ? made.hold : made.tap ) = ticks;
 
+		} else if ( option == "whole" ) {
+
+			made.whole = true;
+
 		} else {
 
-			return maps_fail ( reader, "an action takes context, hold or tap" );
+			return maps_fail ( reader, "an action takes context, hold, tap or whole" );
 
 		}
 
@@ -261,9 +265,16 @@ bool input::maps_read_binding ( map_reader& reader ) {
 		for ( int32_t i = 0; i < 4 && fine; i++ )
 			fine = maps_pad_button ( reader, bound.codes [ i ] );
 
+	} else if ( source == "motion" ) {
+
+		bound.source = bind_source::MOTION;
+
+		if ( reader.into->actions [ found ].target != action_target::LOOK )
+			return maps_fail ( reader, "motion turns a stick marked look" );
+
 	} else {
 
-		return maps_fail ( reader, "a binding is key, mouse, pad, axis, pair, keys, stick or buttons" );
+		return maps_fail ( reader, "a binding is key, mouse, motion, pad, axis, pair, keys, stick or buttons" );
 
 	}
 
@@ -555,6 +566,9 @@ void input::maps_write ( const action_map& map, stock::lines_writer& out ) {
 
 		}
 
+		if ( one.whole )
+			stock::lines_word ( out, "whole" );
+
 		stock::lines_end ( out );
 
 	}
@@ -639,6 +653,12 @@ void input::maps_write_binding ( const action& one, const binding& bound, stock:
 
 			for ( int32_t i = 0; i < 4; i++ )
 				stock::lines_word ( out, os::pad_button_name ( static_cast < os::pad_button > ( bound.codes [ i ] ) ) );
+
+			break;
+
+		case bind_source::MOTION:
+
+			stock::lines_word ( out, "motion" );
 
 			break;
 

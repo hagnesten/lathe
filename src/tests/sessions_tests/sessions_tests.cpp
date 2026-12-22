@@ -65,16 +65,16 @@ void tests::listen_server_plays_a_local_and_a_remote_client ( check& report ) {
 
 	bool made [ 2 ] = { false, false };
 	int64_t deadline = os::clock_now ( ) + 4000000000ll;
-	lathe::input forward;
-
-	forward.move = { 0.0f, 1.0f };
+	net::steady_input forward;
 	double walked = 0.0;
+
+	forward.given.move = { 0.0f, 1.0f };
 
 	while ( os::clock_now ( ) < deadline ) {
 
 		int64_t now = os::clock_now ( );
 
-		net::listen_update ( listening, now, reinterpret_cast < const uint8_t* > ( &forward ) );
+		net::listen_update ( listening, now, { &forward, net::client_side_steady } );
 		net::client_side_update ( visitor, now, nullptr );
 
 		for ( int32_t slot = 0; slot < 2; slot++ ) {
@@ -145,30 +145,28 @@ void tests::editor_plays_a_server_and_clients_in_process ( check& report ) {
 	world::world authored;
 	workshop::network_play playing;
 	stock::list < code::module_entry > modules;
-	net::sim_settings conditions;
+	workshop::network_setup setup;
 	stock::text why;
 
 	world::world_start ( authored );
-
-	double step = 1.0 / PREDICTION_RATE;
-
-	stock::bytes_copy ( world::resource_add ( authored, authored.types.tick ), &step, 8 );
 
 	const int32_t types [ 3 ] = { authored.types.position, authored.types.rotation, authored.types.net_entity };
 
 	for ( int32_t i = 0; i < 3; i++ )
 		world::world_create_with ( authored, types, 3 );
 
-	conditions.delay = 50000000ll;
-	conditions.jitter = 5000000ll;
-	conditions.loss = 0.02f;
-	conditions.seed = 9;
+	setup.conditions.delay = 50000000ll;
+	setup.conditions.jitter = 5000000ll;
+	setup.conditions.loss = 0.02f;
+	setup.conditions.seed = 9;
+	setup.time.rate = 128;
+	setup.time.moments.most = 12;
 
-	if ( !report.expect ( workshop::networking_begin ( playing, authored, modules, 2, conditions, why ), why.empty ( ) ? "the editor starts a server and two clients" : why.get ( ) ) )
+	if ( !report.expect ( workshop::networking_begin ( playing, authored, modules, setup, why ), why.empty ( ) ? "the editor starts a server and two clients" : why.get ( ) ) )
 		return;
 
-	for ( int32_t t = 0; t < PREDICTION_RATE * 2; t++ )
-		workshop::networking_tick ( playing, nullptr );
+	for ( int32_t t = 0; t < setup.time.rate * 2; t++ )
+		workshop::networking_tick ( playing );
 
 	stock::text said = workshop::networking_report ( playing );
 	int32_t mirrored = 0;
@@ -177,6 +175,7 @@ void tests::editor_plays_a_server_and_clients_in_process ( check& report ) {
 		mirrored += guest->session.welcomed && guest->session.replicas.spawns == 3 ? 1 : 0;
 
 	report.same ( net::server_side_clients ( *playing.server ), 2, "both clients join over the in-process network" );
+	report.expect ( playing.server->step == 1.0 / 128.0 && playing.guests [ 1 ]->session.step == 1.0 / 128.0 && playing.guests [ 1 ]->session.moments.most == 12, "server and clients run at the project's 128 ticks a second and keep its 12 changes a tick" );
 	report.same ( mirrored, 2, "and each holds the three replicated entities of the scene, from the server and not from its own copy" );
 	report.expect ( said.find ( "client 2 rtt" ) >= 0 && said.find ( "corrections" ) >= 0, stock::text ( stock::writer ( ).add ( "the status tells each connection's round trip, loss, rates, snapshot and corrections: " ).add ( said ).get ( ) ).get ( ) );
 
@@ -190,7 +189,7 @@ void tests::profiler_counts_the_networked_game ( check& report ) {
 	world::world authored;
 	workshop::network_play playing;
 	stock::list < code::module_entry > modules;
-	net::sim_settings conditions;
+	workshop::network_setup setup;
 	stock::text why;
 
 	world::world_start ( authored );
@@ -200,23 +199,23 @@ void tests::profiler_counts_the_networked_game ( check& report ) {
 	for ( int32_t i = 0; i < 20; i++ )
 		world::world_create_with ( authored, types, 3 );
 
-	conditions.delay = 40000000ll;
-	conditions.loss = 0.05f;
-	conditions.seed = 12;
+	setup.conditions.delay = 40000000ll;
+	setup.conditions.loss = 0.05f;
+	setup.conditions.seed = 12;
 
-	if ( !report.expect ( workshop::networking_begin ( playing, authored, modules, 2, conditions, why ), why.get ( ) ) )
+	if ( !report.expect ( workshop::networking_begin ( playing, authored, modules, setup, why ), why.get ( ) ) )
 		return;
 
 	tools::profile_counts first;
 	tools::profile_counts second;
 
 	for ( int32_t t = 0; t < 120; t++ )
-		workshop::networking_tick ( playing, nullptr );
+		workshop::networking_tick ( playing );
 
 	workshop::networking_counts ( playing, first );
 
 	for ( int32_t t = 0; t < 60; t++ )
-		workshop::networking_tick ( playing, nullptr );
+		workshop::networking_tick ( playing );
 
 	workshop::networking_counts ( playing, second );
 

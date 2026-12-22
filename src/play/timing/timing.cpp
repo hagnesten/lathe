@@ -20,7 +20,7 @@ bool play::timing_default ( const timing& with ) {
 
 	timing plain;
 
-	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth;
+	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most;
 
 }
 
@@ -50,6 +50,14 @@ bool play::timing_check ( const timing& with, stock::text& why ) {
 
 	}
 
+	if ( with.moments.most < 1 || with.moments.most > LATHE_INPUT_EVENTS ) {
+
+		why = stock::text ( stock::writer ( ).add ( "a tick keeps from 1 to " ).number ( LATHE_INPUT_EVENTS ).add ( " changes" ).get ( ) );
+
+		return false;
+
+	}
+
 	return true;
 
 }
@@ -67,6 +75,10 @@ void play::timing_write ( const timing& with, stock::lines_writer& out ) {
 		stock::lines_number ( out, with.speed );
 		stock::lines_word ( out, "smooth" );
 		stock::lines_integer ( out, with.smooth ? 1 : 0 );
+		stock::lines_word ( out, "sub_tick" );
+		stock::lines_integer ( out, with.moments.on ? 1 : 0 );
+		stock::lines_word ( out, "changes" );
+		stock::lines_integer ( out, with.moments.most );
 		stock::lines_end ( out );
 
 	}
@@ -282,9 +294,17 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 			out.smooth = value->integer == 1;
 
+		} else if ( stock::lines_word_is ( document, line, at, "sub_tick" ) && whole && ( value->integer == 0 || value->integer == 1 ) ) {
+
+			out.moments.on = value->integer == 1;
+
+		} else if ( stock::lines_word_is ( document, line, at, "changes" ) && whole ) {
+
+			out.moments.most = static_cast < int32_t > ( value->integer );
+
 		} else {
 
-			why = stock::text ( "simulation knows rate and catch_up as whole numbers, speed, and smooth as 0 or 1" );
+			why = stock::text ( "simulation knows rate, catch_up and changes as whole numbers, speed, and smooth and sub_tick as 0 or 1" );
 
 			return false;
 
@@ -298,7 +318,7 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 bool play::timing_field ( const stock::text& field ) {
 
-	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth";
+	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "changes";
 
 }
 
@@ -309,17 +329,17 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 	double real = 0.0;
 	bool counted = stock::scan_number ( value.get ( ), value.size ( ), whole ).fine;
 
-	if ( field == "smooth" ) {
+	if ( field == "smooth" || field == "sub_tick" ) {
 
 		if ( !( value == "on" ) && !( value == "off" ) ) {
 
-			why = stock::text ( "smooth is on or off" );
+			why = stock::text ( stock::writer ( ).add ( field ).add ( " is on or off" ).get ( ) );
 
 			return false;
 
 		}
 
-		into.smooth = value == "on";
+		( field == "smooth" ? into.smooth : into.moments.on ) = value == "on";
 
 		return true;
 
@@ -351,9 +371,13 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 		changed.catch_up = static_cast < int32_t > ( whole );
 
+	} else if ( field == "changes" ) {
+
+		changed.moments.most = static_cast < int32_t > ( stock::clamp ( whole, static_cast < int64_t > ( 0 ), static_cast < int64_t > ( LATHE_INPUT_EVENTS + 1 ) ) );
+
 	} else {
 
-		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed and smooth" );
+		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick and changes" );
 
 		return false;
 

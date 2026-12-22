@@ -305,7 +305,9 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	stock::writer rate;
 	stock::writer catch_up;
 	stock::writer speed;
+	stock::writer changes;
 
+	changes.number ( game.time.moments.most );
 	rate.number ( game.time.rate );
 	catch_up.number ( game.time.catch_up );
 	speed.fixed ( game.time.speed, 2 );
@@ -318,6 +320,13 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 		wanted = stock::text ( game.time.smooth ? "project_set field=smooth value=off" : "project_set field=smooth value=on" );
 
 	gui::end ( ui );
+	views_settings_row ( made, "sub tick row", "Sub-tick input", "Keep the moment inside a tick at which input changed" );
+
+	if ( gui::check ( ui, "sub tick", game.time.moments.on ) )
+		wanted = stock::text ( game.time.moments.on ? "project_set field=sub_tick value=off" : "project_set field=sub_tick value=on" );
+
+	gui::end ( ui );
+	views_settings_text ( made, "changes row", "Changes a tick", "Most input changes one tick keeps, 1 to 32", stock::text ( changes.get ( ) ), "changes", false, wanted );
 	views_settings_systems ( made, game, wanted );
 
 	stock::text kept ( stock::writer ( ).add ( "Kept in " ).add ( game.file ).add ( ", with paths from its folder. A new scene or code folder is used when the project opens again, simulation settings from the next Play." ).get ( ) );

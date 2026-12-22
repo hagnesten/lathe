@@ -48,7 +48,7 @@ bool net::server_side_open ( server_side& of, world::world& in, world::schedule&
 	int64_t step_ns = static_cast < int64_t > ( of.step * 1.0e9 );
 	int32_t ticks = step_ns > 0 ? static_cast < int32_t > ( ( settings.history + step_ns - 1 ) / step_ns ) + 2 : 2;
 
-	rewind_start ( of.history, ticks );
+	rewind_start ( of.history, ticks + settings.snapshot_every, settings.snapshot_every );
 	of.seats.clear ( );
 	of.seats.resize ( settings.link.links_most > 0 ? settings.link.links_most : 1 );
 
@@ -161,8 +161,14 @@ void net::server_side_message ( server_side& of, int32_t slot, const stock::list
 			if ( command.tick <= of.tick || command.tick > of.tick + INPUTS_RING / 2 )
 				continue;
 
-			if ( !inputs_at ( one.inputs, command.tick ) )
-				inputs_put ( one.inputs, command );
+			if ( !inputs_at ( one.inputs, command.tick ) ) {
+
+				input_command kept = command;
+
+				input::moments_fit ( kept.given, of.settings.moments );
+				inputs_put ( one.inputs, kept );
+
+			}
 
 			if ( command.tick > one.newest )
 				one.newest = command.tick;
@@ -211,14 +217,13 @@ void net::server_side_inputs ( server_side& of ) {
 		} else {
 
 			one.missing++;
-			stock::bytes_zero ( one.last.bytes + 20, 8 );
-			one.last.fraction = 0;
+			one.last.view_tick++;
+			one.last.given.pressed = 0;
+			input::moments_plain ( one.last.given );
 
 		}
 
-		one.view_tick = one.last.view_tick;
-		one.view_fraction = inputs_fraction ( one.last.view_fraction );
-		one.viewing = one.last.used;
+		server_side_view ( of, one );
 
 		if ( of.in->types.net_input < 0 )
 			continue;
@@ -231,11 +236,28 @@ void net::server_side_inputs ( server_side& of ) {
 			uint8_t* cell = world::world_write ( *of.in, entity.local, of.in->types.net_input );
 
 			if ( cell )
-				stock::bytes_copy ( cell, one.last.bytes, INPUTS_BYTES );
+				stock::bytes_copy ( cell, &one.last.given, sizeof ( lathe::input ) );
 
 		}
 
 	}
+
+}
+
+void net::server_side_view ( const server_side& of, seat& one ) {
+
+	int64_t newest = of.tick - 1;
+
+	one.viewing = one.last.used;
+	one.view_tick = one.last.view_tick;
+	one.view_fraction = inputs_fraction ( one.last.view_fraction );
+
+	if ( one.view_tick < newest || ( one.view_tick == newest && one.view_fraction == 0.0 ) )
+		return;
+
+	one.view_tick = newest;
+	one.view_fraction = 0.0;
+	one.early_views++;
 
 }
 
@@ -296,6 +318,9 @@ void net::server_side_welcome ( server_side& of, int32_t slot ) {
 	message.varint ( static_cast < uint64_t > ( of.tick ) );
 	message.varint ( static_cast < uint64_t > ( slot ) );
 	message.varint ( static_cast < uint64_t > ( of.settings.snapshot_every > 0 ? of.settings.snapshot_every : 1 ) );
+	message.flag ( of.settings.moments.on );
+	message.varint ( static_cast < uint64_t > ( of.settings.moments.most ) );
+	message.finish ( );
 	endpoint_send ( of.link, slot, channel::RELIABLE, message.bytes.data ( ), message.bytes.count ( ) );
 
 }
@@ -324,10 +349,9 @@ bool net::server_side_ray ( server_side& of, world::entity seer, const float* fr
 		return play::bodies_ray ( *of.in, false, from, direction, distance, layers, skip, out );
 
 	const seat& one = of.seats [ owner ];
-	double when = one.view_fraction + stock::clamp ( static_cast < double > ( moment ), 0.0, 1.0 );
-	int64_t whole = static_cast < int64_t > ( when );
+	double when = static_cast < double > ( one.view_tick ) + one.view_fraction + stock::clamp ( static_cast < double > ( moment ), 0.0, 1.0 );
 
-	return rewind_cast ( of.history, *of.in, one.view_tick + whole, when - static_cast < double > ( whole ), skip, from, direction, distance, layers, out );
+	return rewind_cast ( of.history, *of.in, when, skip, from, direction, distance, layers, out );
 
 }
 

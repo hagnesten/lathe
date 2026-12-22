@@ -10,15 +10,6 @@
 
 namespace tests {
 
-	struct prediction_input {
-
-		float move [ 2 ] = { };
-		float look [ 2 ] = { };
-		uint32_t buttons = 0;
-		uint32_t pressed = 0;
-
-	};
-
 	struct prediction_bench {
 
 		net::wire_hub hub;
@@ -48,13 +39,15 @@ namespace tests {
 
 	bool prediction_open ( prediction_bench& bench, const net::sim_settings* rough, double delay );
 
-	void prediction_step ( prediction_bench& bench, const prediction_input& given );
+	void prediction_step ( prediction_bench& bench, const lathe::input& given );
 
 	world::entity prediction_target ( prediction_bench& bench, double x, double z, float speed, float span );
 
 	bool prediction_place ( const world::world& in, world::entity which, double* out );
 
 	void prediction_tally ( const prediction_bench& bench, int32_t& shots, int32_t& hits, int32_t& plain );
+
+	lathe::input prediction_shot ( prediction_bench& bench, const net::pose_sample& seen );
 
 	void inputs_carry_repeats_and_views ( check& report );
 
@@ -65,6 +58,10 @@ namespace tests {
 	void lag_compensation_lands_the_hit_the_client_saw ( check& report );
 
 	void lag_compensation_refuses_views_older_than_the_history ( check& report );
+
+	void corrections_fade_without_a_jump ( check& report );
+
+	void server_holds_a_view_from_the_future_to_its_present ( check& report );
 
 	void client_refuses_a_server_with_other_game_code ( check& report );
 

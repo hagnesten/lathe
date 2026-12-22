@@ -26,7 +26,7 @@ namespace net {
 
 	bool listen_open ( listen_session& of, world::world& served, world::schedule& served_plan, world::world& played, world::schedule& played_plan, const server_settings& serving, const client_settings& joining, const os::net_address& at, int64_t now, stock::text& why );
 
-	int32_t listen_update ( listen_session& of, int64_t now, const uint8_t* local );
+	int32_t listen_update ( listen_session& of, int64_t now, const input_source& local );
 
 	void listen_close ( listen_session& of, int64_t now );
 

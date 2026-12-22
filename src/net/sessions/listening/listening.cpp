@@ -27,7 +27,7 @@ bool net::listen_open ( listen_session& of, world::world& served, world::schedul
 
 }
 
-int32_t net::listen_update ( listen_session& of, int64_t now, const uint8_t* local ) {
+int32_t net::listen_update ( listen_session& of, int64_t now, const input_source& local ) {
 
 	if ( !of.open )
 		return 0;

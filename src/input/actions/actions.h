@@ -38,7 +38,8 @@ namespace input {
 		KEY_PAIR,
 		KEY_SQUARE,
 		PAD_STICK,
-		PAD_SQUARE
+		PAD_SQUARE,
+		MOTION
 
 	};
 
@@ -67,6 +68,7 @@ namespace input {
 		int32_t context = 0;
 		int32_t hold = 0;
 		int32_t tap = 0;
+		bool whole = false;
 		stock::list < binding > bindings;
 
 	};
@@ -86,6 +88,7 @@ namespace input {
 		bool pressed = false;
 		bool released = false;
 		bool raw = false;
+		bool forced = false;
 		int32_t down = 0;
 
 	};
@@ -94,6 +97,7 @@ namespace input {
 
 		stock::list < action_value > values;
 		stock::list < bool > contexts_on;
+		lathe::vector2 aim;
 
 	};
 
@@ -105,29 +109,35 @@ namespace input {
 
 	bool actions_context ( const action_map& map, action_player& player, const char* name, bool on );
 
-	void actions_sample ( const action_map& map, action_player& player, const device_frame& now );
+	void actions_sample ( const action_map& map, action_player& player, const device_state& now );
 
 	void actions_fill ( const action_map& map, const action_player& player, lathe::input& out );
 
 	const action_value* actions_value ( const action_map& map, const action_player& player, const char* name );
 
-	bool actions_down ( const binding& bound, const device_frame& now );
+	uint32_t actions_whole ( const action_map& map );
 
-	float actions_axis ( const binding& bound, const device_frame& now );
+	bool actions_live ( const action& one, const action_player& player );
 
-	void actions_stick ( const binding& bound, const device_frame& now, float& x, float& y );
+	bool actions_read ( const action& one, const device_state& now, float& x, float& y );
 
-	float actions_pad_axis ( const device_frame& now, int32_t pad, int32_t axis );
+	bool actions_down ( const binding& bound, const device_state& now );
 
-	bool actions_pad_button ( const device_frame& now, int32_t pad, int32_t button );
+	float actions_axis ( const binding& bound, const device_state& now );
 
-	bool actions_key ( const device_frame& now, int32_t key );
+	void actions_stick ( const binding& bound, const device_state& now, float& x, float& y );
 
-	bool actions_chord_held ( const binding& bound, const device_frame& now );
+	float actions_pad_axis ( const device_state& now, int32_t pad, int32_t axis );
+
+	bool actions_pad_button ( const device_state& now, int32_t pad, int32_t button );
+
+	bool actions_key ( const device_state& now, int32_t key );
+
+	bool actions_chord_held ( const binding& bound, const device_state& now );
 
 	float actions_shape ( float value, float dead, float curve );
 
-	bool actions_capture ( const device_frame& before, const device_frame& now, binding& out );
+	bool actions_capture ( const device_state& before, const device_state& now, binding& out );
 
 	bool actions_rebind ( action_map& map, const char* name, int32_t index, const binding& made );
 

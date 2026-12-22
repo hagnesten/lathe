@@ -5,6 +5,7 @@
 #include "stock/formats/lines/lines.h"
 #include "stock/containers/list/list.h"
 #include "world/schedule/schedule.h"
+#include "input/moments/moments.h"
 
 #define TIMING_RATE 60
 #define TIMING_RATE_LEAST 1
@@ -33,6 +34,7 @@ namespace play {
 		int32_t catch_up = TIMING_CATCH_UP;
 		double speed = 1.0;
 		bool smooth = true;
+		input::moment_rules moments;
 		stock::list < system_rule > rules;
 
 	};

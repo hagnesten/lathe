@@ -1743,7 +1743,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			os::pads_poll ( pads, now );
 
 		if ( made.captured )
-			input::devices_sample ( shown, pads_on ? &pads : nullptr, made.held );
+			input::devices_sample ( shown, pads_on ? &pads : nullptr, now, made.held );
 
 		if ( watching )
 			editing_swap ( state, made, watch );
@@ -1785,7 +1785,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		}
 
 		if ( made.network.running )
-			workshop::networking_frame ( made.network, os::clock_now ( ), nullptr );
+			workshop::networking_frame ( made.network, os::clock_now ( ) );
 
 		previous = now;
 

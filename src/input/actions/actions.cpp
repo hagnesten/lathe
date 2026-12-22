@@ -8,6 +8,7 @@ void input::actions_start ( const action_map& map, action_player& player ) {
 	player.contexts_on.clear ( );
 	player.values.fill ( map.actions.count ( ), action_value ( ) );
 	player.contexts_on.fill ( stock::max ( 1, map.contexts.count ( ) ), true );
+	player.aim = lathe::vector2 ( );
 
 }
 
@@ -44,7 +45,7 @@ bool input::actions_context ( const action_map& map, action_player& player, cons
 
 }
 
-void input::actions_sample ( const action_map& map, action_player& player, const device_frame& now ) {
+void input::actions_sample ( const action_map& map, action_player& player, const device_state& now ) {
 
 	if ( player.values.count ( ) != map.actions.count ( ) )
 		actions_start ( map, player );
@@ -53,58 +54,10 @@ void input::actions_sample ( const action_map& map, action_player& player, const
 
 		const action& one = map.actions [ a ];
 		action_value& value = player.values [ a ];
-		bool live = one.context >= 0 && one.context < player.contexts_on.count ( ) && player.contexts_on [ one.context ];
 		bool was_held = value.held;
-		bool raw = false;
 		float x = 0.0f;
 		float y = 0.0f;
-		float best = 0.0f;
-
-		for ( const binding& bound : one.bindings ) {
-
-			if ( !live || !actions_chord_held ( bound, now ) )
-				continue;
-
-			if ( one.kind == action_kind::BUTTON ) {
-
-				raw = raw || actions_down ( bound, now );
-
-			} else if ( one.kind == action_kind::AXIS ) {
-
-				x += actions_axis ( bound, now );
-
-			} else {
-
-				float sx = 0.0f;
-				float sy = 0.0f;
-
-				actions_stick ( bound, now, sx, sy );
-
-				float size = stock::abs ( sx ) + stock::abs ( sy );
-
-				if ( size > best ) {
-
-					best = size;
-					x = sx;
-					y = sy;
-
-				}
-
-			}
-
-		}
-
-		if ( one.kind == action_kind::AXIS ) {
-
-			x = stock::clamp ( x, -1.0f, 1.0f );
-			raw = stock::abs ( x ) >= 0.5f;
-
-		} else if ( one.kind == action_kind::STICK ) {
-
-			raw = best > 0.0f;
-
-		}
-
+		bool raw = actions_live ( one, player ) && actions_read ( one, now, x, y );
 		bool tapped = false;
 
 		if ( raw ) {
@@ -131,8 +84,81 @@ void input::actions_sample ( const action_map& map, action_player& player, const
 		value.held = held;
 		value.pressed = held && !was_held;
 		value.released = !held && was_held;
+		value.forced = false;
 
 	}
+
+}
+
+uint32_t input::actions_whole ( const action_map& map ) {
+
+	uint32_t bits = 0;
+
+	for ( const action& one : map.actions )
+		if ( one.whole && one.target == action_target::BUTTON )
+			bits |= 1u << one.bit;
+
+	return bits;
+
+}
+
+bool input::actions_live ( const action& one, const action_player& player ) {
+
+	return one.context >= 0 && one.context < player.contexts_on.count ( ) && player.contexts_on [ one.context ];
+
+}
+
+bool input::actions_read ( const action& one, const device_state& now, float& x, float& y ) {
+
+	bool raw = false;
+	float best = 0.0f;
+
+	x = 0.0f;
+	y = 0.0f;
+
+	for ( const binding& bound : one.bindings ) {
+
+		if ( !actions_chord_held ( bound, now ) )
+			continue;
+
+		if ( one.kind == action_kind::BUTTON ) {
+
+			raw = raw || actions_down ( bound, now );
+
+		} else if ( one.kind == action_kind::AXIS ) {
+
+			x += actions_axis ( bound, now );
+
+		} else {
+
+			float sx = 0.0f;
+			float sy = 0.0f;
+
+			actions_stick ( bound, now, sx, sy );
+
+			float size = stock::abs ( sx ) + stock::abs ( sy );
+
+			if ( size > best ) {
+
+				best = size;
+				x = sx;
+				y = sy;
+
+			}
+
+		}
+
+	}
+
+	if ( one.kind == action_kind::BUTTON )
+		return raw;
+
+	if ( one.kind == action_kind::STICK )
+		return best > 0.0f;
+
+	x = stock::clamp ( x, -1.0f, 1.0f );
+
+	return stock::abs ( x ) >= 0.5f;
 
 }
 
@@ -177,7 +203,7 @@ const input::action_value* input::actions_value ( const action_map& map, const a
 
 }
 
-bool input::actions_down ( const binding& bound, const device_frame& now ) {
+bool input::actions_down ( const binding& bound, const device_state& now ) {
 
 	switch ( bound.source ) {
 
@@ -200,7 +226,7 @@ bool input::actions_down ( const binding& bound, const device_frame& now ) {
 
 }
 
-float input::actions_axis ( const binding& bound, const device_frame& now ) {
+float input::actions_axis ( const binding& bound, const device_state& now ) {
 
 	switch ( bound.source ) {
 
@@ -209,6 +235,9 @@ float input::actions_axis ( const binding& bound, const device_frame& now ) {
 
 		case bind_source::KEY_PAIR:
 			return ( ( actions_key ( now, bound.codes [ 1 ] ) ? 1.0f : 0.0f ) - ( actions_key ( now, bound.codes [ 0 ] ) ? 1.0f : 0.0f ) ) * bound.scale;
+
+		case bind_source::MOTION:
+			return 0.0f;
 
 		case bind_source::KEY_SQUARE:
 		case bind_source::PAD_SQUARE:
@@ -230,7 +259,7 @@ float input::actions_axis ( const binding& bound, const device_frame& now ) {
 
 }
 
-void input::actions_stick ( const binding& bound, const device_frame& now, float& x, float& y ) {
+void input::actions_stick ( const binding& bound, const device_state& now, float& x, float& y ) {
 
 	x = 0.0f;
 	y = 0.0f;
@@ -289,7 +318,7 @@ void input::actions_stick ( const binding& bound, const device_frame& now, float
 
 }
 
-float input::actions_pad_axis ( const device_frame& now, int32_t pad, int32_t axis ) {
+float input::actions_pad_axis ( const device_state& now, int32_t pad, int32_t axis ) {
 
 	if ( axis < 0 || axis >= static_cast < int32_t > ( os::pad_axis::COUNT ) )
 		return 0.0f;
@@ -312,7 +341,7 @@ float input::actions_pad_axis ( const device_frame& now, int32_t pad, int32_t ax
 
 }
 
-bool input::actions_pad_button ( const device_frame& now, int32_t pad, int32_t button ) {
+bool input::actions_pad_button ( const device_state& now, int32_t pad, int32_t button ) {
 
 	for ( int32_t i = 0; i < DEVICES_PADS; i++ )
 		if ( now.connected [ i ] && ( pad == ACTIONS_ANY_PAD || pad == i ) && os::pad_held ( now.pads [ i ], static_cast < os::pad_button > ( button ) ) )
@@ -322,13 +351,13 @@ bool input::actions_pad_button ( const device_frame& now, int32_t pad, int32_t b
 
 }
 
-bool input::actions_key ( const device_frame& now, int32_t key ) {
+bool input::actions_key ( const device_state& now, int32_t key ) {
 
 	return key > 0 && key < DEVICES_KEYS && now.keys [ key ];
 
 }
 
-bool input::actions_chord_held ( const binding& bound, const device_frame& now ) {
+bool input::actions_chord_held ( const binding& bound, const device_state& now ) {
 
 	if ( !bound.chorded )
 		return true;
@@ -359,7 +388,7 @@ float input::actions_shape ( float value, float dead, float curve ) {
 
 }
 
-bool input::actions_capture ( const device_frame& before, const device_frame& now, binding& out ) {
+bool input::actions_capture ( const device_state& before, const device_state& now, binding& out ) {
 
 	for ( int32_t i = 1; i < DEVICES_KEYS; i++ ) {
 

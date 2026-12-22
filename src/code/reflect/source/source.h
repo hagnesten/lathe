@@ -7,7 +7,7 @@
 #include "code/reflect/tokens/tokens.h"
 #include "code/reflect/constants/constants.h"
 
-#define SOURCE_KNOWN_MACRO_COUNT 9
+#define SOURCE_KNOWN_MACRO_COUNT 10
 
 namespace code {
 

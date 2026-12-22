@@ -14,11 +14,13 @@ The tick rate is how many ticks run each second, from 1 to 1000; 60 by default. 
 | `catch_up` | 5 | The most ticks one frame runs when frames come late, from 1 to 120. Past that the game slows down instead of freezing to catch up |
 | `speed` | 1 | How fast play runs against the clock, from 0.01 to 100. 0.5 is half speed. The step stays the same, so slow motion plays the same game, tick for tick |
 | `smooth` | on | Draw between the last two ticks ([below](#drawing-between-ticks)) |
+| `sub_tick` | on | Keep the moment inside the tick at which input changed ([below](#sub-tick-input)) |
+| `changes` | 16 | The most input changes one tick keeps, from 1 to 32 |
 
 Change them on the Project page of the Settings view (`settings_show page=project`; the picture above is `lathe --editor --project <file> --act "settings_show page=project" --shot docs/media/settings-project.png --size 1920x1080`), or with `project_set field=tick_rate value=128` from the console, `lathe do` or MCP. They are kept in the project file as one line, written only when something differs from the defaults:
 
 ```
-simulation rate 128 catch_up 5 speed 1.0 smooth 1
+simulation rate 128 catch_up 5 speed 1.0 smooth 1 sub_tick 1 changes 16
 ```
 
 The editor uses them from the next Play, and `lathe ship` copies them into the shipped game's `.game` file, so a shipped game runs at the rate it was made at.
@@ -53,23 +55,53 @@ The tests `smoothing_mixes_place_turn_and_size`, `smoothing_draws_between_the_la
 
 ## Sub-tick input
 
-A tick sees more than the state of the buttons at its start. The editor's window and the shipped runner stamp every key, mouse button and mouse movement with the time the system reported it, and each tick takes the changes inside its own stretch of wall-clock time, from its start to the start of the next one. Ticks that run several to a frame to catch up still get the changes that belong to each; a change that arrives after its tick already ran goes to the next tick at its start.
+Input keeps the moment it happened, not just the tick. The window stamps every key, mouse button, mouse movement and pad change with the time the system reported it, and each tick gets the changes inside its own stretch of time as events, each at its fraction of the tick. Ticks that run several to a frame still get the changes that belong to each. A change that arrives after its tick ran goes to the start of the next one.
 
-Each change of a key or mouse button bound to a button action becomes an event in the tick's `input`:
+A tick's `input` holds the state at the tick's start, every change in order, and the state at its end:
 
 | Field | Meaning |
 | --- | --- |
-| `event_count` | how many of the eight `events` are used, in the order they happened |
-| `events [ i ].action` | the action's bit, as in `buttons` |
-| `events [ i ].down` | 1 for a press, 0 for a release |
-| `events [ i ].fraction` | how far through the tick it happened, from 0 to 1 |
-| `events [ i ].look` | the raw mouse movement from the tick's start to that moment |
+| `start_move`, `start_aim`, `start_buttons` | what was held, and where the player looked, when the tick began |
+| `events`, `event_count` | the changes, in the order they happened |
+| `move`, `aim`, `buttons` | the same at the tick's end |
+| `pressed` | every button that went down during the tick |
+| `lost` | how many changes did not fit |
 
-`buttons` and `pressed` still say what is held and what went down during the tick, so code that does not care about the moment works as before. A shooter fires at the moment the button went down rather than at the tick: `rays.cast_3d_seen_by ( shooter, eye, aim, range, found, layers, ignore, events [ i ].fraction )` on a server rewinds the other players to where the shooter saw them at that fraction of the tick, blending the two kept ticks around it (see [networking.md](networking.md#lag-compensation)).
+| Field of an event | Meaning |
+| --- | --- |
+| `action` | the button's bit, or `LATHE_INPUT_NO_ACTION` when only the movement or the aim changed |
+| `down` | 1 for a press, 0 for a release |
+| `fraction` | how far through the tick it happened, from 0 up to 1 |
+| `move`, `aim` | where the movement stick was, and the exact view angles, at that moment |
 
-The events are part of the input, so rewinding in the editor and replay files keep them, and a replay plays them back at the same fractions. Clients send them with their commands; fractions travel to a 65536th of a tick.
+`aim` is kept by the engine: `x` turns right, from -pi to pi, and `y` tilts up, to 89 degrees either way, in radians. A mouse feeds it through a `motion` binding and a stick through a `stick` binding on the action marked look ([input.md](input.md)).
 
-The tests `subtick_events_land_in_their_ticks`, `play_ticks_fill_sub_tick_events`, `replays_keep_sub_tick_events`, `input_commands_carry_sub_tick_events` and `lag_compensation_rewinds_to_the_fraction` cover them.
+Code that does not care about the moment reads `move`, `aim`, `buttons` and `pressed` and works as it would without events. Code that does walks the tick in stretches, in each of which nothing is pressed or released and the movement stays the same:
+
+```cpp
+for ( lathe::stretch part : lathe::stretches ( given, now.step ) ) {
+
+	at.value.x += static_cast < double > ( part.move.x * speed * part.seconds );
+
+	if ( ( part.pressed & FIRE ) != 0 )
+		fire ( at.value, part.aim, part.from );
+
+}
+```
+
+`from` and `to` are the stretch's fractions of the tick and `seconds` its length. `move`, `aim` and `buttons` are what held when it began, `aim_to` is where the aim ends, and `pressed` and `released` are the buttons that changed at its start. While the player turns, a stretch is at most 4 ms long. A player who walks for 47.6 ms covers the same ground at 32, 64, 128 or 300 ticks a second.
+
+On a server, `rays.cast_3d_seen_by ( shooter, eye, aim, range, found, layers, ignore, part.from )` rewinds the other players to where the shooter saw them at that moment ([networking.md](networking.md#lag-compensation)).
+
+A tick keeps up to `changes` changes. When more arrive, it drops the shortest-lived ones, a press with its release so no button sticks, and counts them in `lost`.
+
+`sub_tick off` gives every change the whole tick it falls in. One action can opt out with `whole` in the action file.
+
+Events are part of the input, so rewinding, replay files and the commands clients send all keep them.
+
+### What a higher tick rate still improves
+
+Sub-tick input makes movement, aim and shots land at the moment of the press at any rate. A higher rate still shortens the wait until other players hear about it, and runs collisions, physics and everything the game does once a tick more often.
 
 ## Systems at their own rate
 

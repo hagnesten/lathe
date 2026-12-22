@@ -50,6 +50,7 @@ namespace play {
 		bool playing = false;
 		bool paused = false;
 		int64_t ticks = 0;
+		int64_t lost_changes = 0;
 		stock::text problem;
 		input::action_map controls;
 		input::action_player player;
@@ -91,6 +92,8 @@ namespace play {
 	void play_apply_holds ( play_state& state );
 
 	void play_apply_presses ( play_state& state );
+
+	void play_controls_read ( play_state& state, const input::device_frame* now, lathe::input& given );
 
 	bool play_run_tick ( play_state& state, const lathe::input* given );
 

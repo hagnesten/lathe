@@ -79,12 +79,15 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 	code::live_entries ( *state.live, LIVE_NONE, nullptr, modules );
 	state.at.play = play;
 	state.at.modules = &modules;
+	doing_controls ( state, *play );
 
 	workshop::action_result started = workshop::actions_command ( state.registry, state.at, "play_start paused=true" );
 
 	net::server_settings settings;
 
 	settings.link.links_most = stock::clamp ( option_number ( arguments, "--clients", DEDICATED_CLIENTS ), 1, 1024 );
+	settings.moments = play->time.moments;
+	settings.moments.whole = input::actions_whole ( play->controls );
 
 	if ( !started.fine || !play->in ) {
 

@@ -13,6 +13,7 @@
 #include "net/prediction/inputs/inputs.h"
 #include "net/prediction/interpolator/interpolator.h"
 #include "net/prediction/rewinding/rewinding.h"
+#include "input/moments/moments.h"
 
 #define CLIENT_SIDE_PREDICTED 128
 #define CLIENT_SIDE_RESYNC 16
@@ -29,8 +30,21 @@ namespace net {
 		int32_t repeat = 4;
 		int32_t lead = 2;
 		float snap = 1.0f;
-		float settle = 0.8f;
+		double settle = 0.05;
 		double close = 0.002;
+
+	};
+
+	struct input_source {
+
+		void* given = nullptr;
+		void ( *sample ) ( void* given, int64_t start, int64_t length, lathe::input& out ) = nullptr;
+
+	};
+
+	struct steady_input {
+
+		lathe::input given;
 
 	};
 
@@ -59,6 +73,7 @@ namespace net {
 		int32_t slot = -1;
 		double step = 0.0;
 		int32_t snapshot_every = 1;
+		input::moment_rules moments;
 		int64_t tick = 0;
 		int64_t next_at = 0;
 		double view_time = 0.0;
@@ -88,7 +103,11 @@ namespace net {
 
 	bool client_side_open ( client_side& of, world::world& in, world::schedule& plan, const client_settings& settings, const os::net_address& server, wire_hub* hub, int64_t now, stock::text& why );
 
-	int32_t client_side_update ( client_side& of, int64_t now, const uint8_t* local );
+	int32_t client_side_update ( client_side& of, int64_t now, const input_source& from );
+
+	int32_t client_side_update ( client_side& of, int64_t now, const lathe::input* local );
+
+	void client_side_steady ( void* given, int64_t start, int64_t length, lathe::input& out );
 
 	void client_side_listen ( client_side& of, int64_t now );
 
@@ -96,13 +115,17 @@ namespace net {
 
 	void client_side_snapshot ( client_side& of );
 
-	bool client_side_tick ( client_side& of, const uint8_t* local, uint16_t fraction );
+	bool client_side_tick ( client_side& of, const lathe::input& local );
+
+	void client_side_give ( client_side& of, world::entity who, const lathe::input& given );
 
 	void client_side_reconcile ( client_side& of, int64_t tick, const entity_state& truth );
 
 	bool client_side_close_enough ( const client_side& of, const entity_state& a, const entity_state& b );
 
 	world::entity client_side_owned ( client_side& of );
+
+	double client_side_settled ( const client_side& of, double ticks );
 
 	void client_side_view_begin ( client_side& of, double part );
 
