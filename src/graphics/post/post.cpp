@@ -1,5 +1,6 @@
 #include "graphics/post/post.h"
 #include "graphics/exposure/exposure.h"
+#include "graphics/lens/lens.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
 #include "tools/profiler/marks/marks.h"
@@ -20,6 +21,10 @@ constinit const char* const graphics::post_shader_head =
 	"\tfloat4 b;\n"
 	"\tfloat4 c;\n"
 	"\tfloat4 d;\n"
+	"\tfloat4 e;\n"
+	"\tfloat4 f;\n"
+	"\tfloat4 g;\n"
+	"\tfloat4 h;\n"
 	"}\n"
 	"\n"
 	"[material] texture2d post_source;\n"
@@ -28,6 +33,7 @@ constinit const char* const graphics::post_shader_head =
 	"[material] texture2d post_around;\n"
 	"[material] texture2d post_grading;\n"
 	"[material] texture2d post_table;\n"
+	"[material] texture2d post_dirt;\n"
 	"[material] sampler post_filter;\n"
 	"\n"
 	"vertex post_to_pixel post_vertex ( uint corner : vertex_index ) {\n"
@@ -119,23 +125,24 @@ constinit const char* const graphics::post_shader_source =
 	"}\n"
 	"\n"
 	"pixel float4 post_finish ( post_to_pixel from ) {\n"
-	"\tfloat4 seen = sample ( post_source, post_filter, from.uv );\n"
+	"\tfloat2 place = post_knobs.f.w > 0.5 ? lens_place ( from.uv ) : from.uv;\n"
+	"\tfloat4 seen = sample ( post_source, post_filter, place );\n"
 	"\tfloat3 raw = seen.rgb;\n"
 	"\tif ( post_knobs.d.z > 0.0 ) {\n"
 	"\t\tfloat2 t = post_knobs.d.xy;\n"
 	"\t\tfloat m = post_luma ( raw );\n"
-	"\t\tfloat up = post_luma ( sample ( post_source, post_filter, from.uv + float2 ( 0.0, -t.y ) ).rgb );\n"
-	"\t\tfloat down = post_luma ( sample ( post_source, post_filter, from.uv + float2 ( 0.0, t.y ) ).rgb );\n"
-	"\t\tfloat left = post_luma ( sample ( post_source, post_filter, from.uv + float2 ( -t.x, 0.0 ) ).rgb );\n"
-	"\t\tfloat right = post_luma ( sample ( post_source, post_filter, from.uv + float2 ( t.x, 0.0 ) ).rgb );\n"
+	"\t\tfloat up = post_luma ( sample ( post_source, post_filter, place + float2 ( 0.0, -t.y ) ).rgb );\n"
+	"\t\tfloat down = post_luma ( sample ( post_source, post_filter, place + float2 ( 0.0, t.y ) ).rgb );\n"
+	"\t\tfloat left = post_luma ( sample ( post_source, post_filter, place + float2 ( -t.x, 0.0 ) ).rgb );\n"
+	"\t\tfloat right = post_luma ( sample ( post_source, post_filter, place + float2 ( t.x, 0.0 ) ).rgb );\n"
 	"\t\tfloat high = max ( max ( max ( up, down ), max ( left, right ) ), m );\n"
 	"\t\tfloat low = min ( min ( min ( up, down ), min ( left, right ) ), m );\n"
 	"\t\tfloat range = high - low;\n"
 	"\t\tif ( range > max ( 0.05, high * 0.12 ) ) {\n"
-	"\t\t\tfloat up_left = post_luma ( sample ( post_source, post_filter, from.uv + float2 ( -t.x, -t.y ) ).rgb );\n"
-	"\t\t\tfloat up_right = post_luma ( sample ( post_source, post_filter, from.uv + float2 ( t.x, -t.y ) ).rgb );\n"
-	"\t\t\tfloat down_left = post_luma ( sample ( post_source, post_filter, from.uv + float2 ( -t.x, t.y ) ).rgb );\n"
-	"\t\t\tfloat down_right = post_luma ( sample ( post_source, post_filter, from.uv + float2 ( t.x, t.y ) ).rgb );\n"
+	"\t\t\tfloat up_left = post_luma ( sample ( post_source, post_filter, place + float2 ( -t.x, -t.y ) ).rgb );\n"
+	"\t\t\tfloat up_right = post_luma ( sample ( post_source, post_filter, place + float2 ( t.x, -t.y ) ).rgb );\n"
+	"\t\t\tfloat down_left = post_luma ( sample ( post_source, post_filter, place + float2 ( -t.x, t.y ) ).rgb );\n"
+	"\t\t\tfloat down_right = post_luma ( sample ( post_source, post_filter, place + float2 ( t.x, t.y ) ).rgb );\n"
 	"\t\t\tfloat rows = abs ( up + down - 2.0 * m ) * 2.0 + abs ( up_left + down_left - 2.0 * left ) + abs ( up_right + down_right - 2.0 * right );\n"
 	"\t\t\tfloat columns = abs ( left + right - 2.0 * m ) * 2.0 + abs ( up_left + up_right - 2.0 * up ) + abs ( down_left + down_right - 2.0 * down );\n"
 	"\t\t\tfloat2 across = float2 ( t.x, 0.0 );\n"
@@ -155,7 +162,7 @@ constinit const char* const graphics::post_shader_source =
 	"\t\t\t}\n"
 	"\t\t\tfloat edge = ( m + other ) * 0.5;\n"
 	"\t\t\tfloat enough = abs ( other - m ) * 0.25;\n"
-	"\t\t\tfloat2 start = from.uv + across * 0.5;\n"
+	"\t\t\tfloat2 start = place + across * 0.5;\n"
 	"\t\t\tfloat2 back = start - along;\n"
 	"\t\t\tfloat2 ahead = start + along;\n"
 	"\t\t\tfloat end_back = post_luma ( sample ( post_source, post_filter, back ).rgb ) - edge;\n"
@@ -176,8 +183,8 @@ constinit const char* const graphics::post_shader_source =
 	"\t\t\t\t}\n"
 	"\t\t\t}\n"
 	"\t\t\tfloat reach = dot ( along, along );\n"
-	"\t\t\tfloat to_back = dot ( from.uv - back, along ) / reach;\n"
-	"\t\t\tfloat to_ahead = dot ( ahead - from.uv, along ) / reach;\n"
+	"\t\t\tfloat to_back = dot ( place - back, along ) / reach;\n"
+	"\t\t\tfloat to_ahead = dot ( ahead - place, along ) / reach;\n"
 	"\t\t\tfloat end_near = to_back < to_ahead ? end_back : end_ahead;\n"
 	"\t\t\tfloat blend = 0.0;\n"
 	"\t\t\tif ( end_near * ( m - edge ) < 0.0 )\n"
@@ -185,16 +192,18 @@ constinit const char* const graphics::post_shader_source =
 	"\t\t\tfloat average = ( 2.0 * ( up + down + left + right ) + up_left + up_right + down_left + down_right ) / 12.0;\n"
 	"\t\t\tfloat part = smoothstep ( 0.0, 1.0, clamp ( abs ( average - m ) / range, 0.0, 1.0 ) );\n"
 	"\t\t\tblend = max ( blend, part * part * 0.75 ) * post_knobs.d.z;\n"
-	"\t\t\traw = sample ( post_source, post_filter, from.uv + across * blend ).rgb;\n"
+	"\t\t\traw = sample ( post_source, post_filter, place + across * blend ).rgb;\n"
 	"\t\t}\n"
 	"\t}\n"
+	"\tif ( post_knobs.f.z > 0.0 )\n"
+	"\t\traw += lens_fringe ( place, seen.rgb );\n"
 	"\tfloat gain = post_knobs.a.x;\n"
 	"\tif ( post_knobs.d.w > 0.5 )\n"
 	"\t\tgain = gain * exp2 ( load ( post_eye, int2 ( 0, 0 ), 0 ).r );\n"
 	"\tif ( post_knobs.c.z + post_knobs.c.w > 0.0 ) {\n"
 	"\t\tfloat own = log2 ( max ( dot ( raw, float3 ( 0.2126, 0.7152, 0.0722 ) ), 0.0009765625 ) );\n"
 	"\t\tint2 wide = int2 ( size ( post_around ) );\n"
-	"\t\tfloat2 at = from.uv * float2 ( wide ) - float2 ( 0.5 );\n"
+	"\t\tfloat2 at = place * float2 ( wide ) - float2 ( 0.5 );\n"
 	"\t\tfloat2 first = floor ( at );\n"
 	"\t\tfloat2 part = at - first;\n"
 	"\t\tfloat around = own * 0.001;\n"
@@ -211,7 +220,7 @@ constinit const char* const graphics::post_shader_source =
 	"\t}\n"
 	"\tfloat3 c = raw * gain;\n"
 	"\tif ( post_knobs.a.y > 0 )\n"
-	"\t\tc += sample ( post_glow, post_filter, from.uv ).rgb * post_knobs.a.y;\n"
+	"\t\tc += sample ( post_glow, post_filter, place ).rgb * post_knobs.a.y * ( post_knobs.e.rgb + sample ( post_dirt, post_filter, from.uv ).rgb * post_knobs.e.w );\n"
 	"\tif ( post_knobs.b.w > 0.5 )\n"
 	"\t\tc = max ( float3 ( dot ( post_grading_row ( 0 ).rgb, c ), dot ( post_grading_row ( 1 ).rgb, c ), dot ( post_grading_row ( 2 ).rgb, c ) ), float3 ( 0.0 ) );\n"
 	"\tif ( post_knobs.a.z > 1.5 ) {\n"
@@ -266,7 +275,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	shade::result meter_code;
 	shade::result settle_code;
 	shade::result spread_code;
-	stock::text source = stock::text ( stock::writer ( ).add ( post_shader_head ).add ( post_shader_source ).add ( exposure_shader_source ).get ( ) );
+	stock::text source = stock::text ( stock::writer ( ).add ( post_shader_head ).add ( lens_shader_source ).add ( post_shader_source ).add ( exposure_shader_source ).get ( ) );
 	const char* names [ 8 ] = { "post_vertex", "post_down", "post_up", "post_finish", "post_over", "exposure_meter", "exposure_settle", "exposure_spread" };
 	shade::result* codes [ 8 ] = { &vertex_code, &down_code, &up_code, &finish_code, &over_code, &meter_code, &settle_code, &spread_code };
 
@@ -291,6 +300,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	drawer.bindings [ 3 ] = shaders_binding ( finish_code.reflect, "post_around" );
 	drawer.bindings [ 4 ] = shaders_binding ( finish_code.reflect, "post_grading" );
 	drawer.bindings [ 5 ] = shaders_binding ( finish_code.reflect, "post_table" );
+	drawer.bindings [ 6 ] = shaders_binding ( finish_code.reflect, "post_dirt" );
 	drawer.filter_binding = shaders_binding ( finish_code.reflect, "post_filter" );
 	filter.larger = gpu::filter::LINEAR;
 	filter.smaller = gpu::filter::LINEAR;
@@ -339,7 +349,7 @@ gpu::pipeline graphics::post_pipeline ( post_drawer& drawer, gpu::shader pixel, 
 	for ( int32_t i = 0; i < 3; i++ )
 		desc.layouts [ i ] = drawer.layouts [ i ];
 
-	desc.draw_data_size = POST_KNOB_BYTES;
+	desc.draw_data_size = POST_KNOBS * 4;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = into;
@@ -497,7 +507,7 @@ bool graphics::post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipelin
 	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( width ), static_cast < float > ( height ) );
 	gpu::scissor_set ( list, 0, 0, width, height );
 
-	bool fine = gpu::pipeline_set ( list, pipeline ) && gpu::draw_data ( list, knobs, POST_KNOB_BYTES ) && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 3 );
+	bool fine = gpu::pipeline_set ( list, pipeline ) && gpu::draw_data ( list, knobs, POST_KNOBS * 4 ) && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 3 );
 
 	gpu::pass_end ( list );
 	drawer.passes++;
@@ -513,7 +523,7 @@ bool graphics::post_bloom ( post_drawer& drawer, gpu::commands list, gpu::textur
 	if ( !post_chain_make ( drawer, chain, width, height ) )
 		return false;
 
-	float knobs [ 16 ] = { };
+	float knobs [ POST_KNOBS ] = { };
 
 	knobs [ 0 ] = 1.0f / static_cast < float > ( stock::max ( width, 1 ) );
 	knobs [ 1 ] = 1.0f / static_cast < float > ( stock::max ( height, 1 ) );
@@ -543,7 +553,7 @@ bool graphics::post_bloom ( post_drawer& drawer, gpu::commands list, gpu::textur
 
 		knobs [ 0 ] = 1.0f / static_cast < float > ( chain.widths [ i ] );
 		knobs [ 1 ] = 1.0f / static_cast < float > ( chain.heights [ i ] );
-		knobs [ 2 ] = 1.0f;
+		knobs [ 2 ] = post_bloom_step ( settings );
 
 		const gpu::texture coarser [ POST_PICTURES ] = { chain.levels [ i ] };
 
@@ -555,13 +565,32 @@ bool graphics::post_bloom ( post_drawer& drawer, gpu::commands list, gpu::textur
 
 }
 
+float graphics::post_bloom_step ( const post_settings& settings ) {
+
+	float spread = stock::clamp ( settings.bloom_spread, 0.05f, 0.95f );
+
+	return spread / ( 1.0f - spread );
+
+}
+
 void graphics::post_finish_knobs ( const post_settings& settings, float* out ) {
 
-	for ( int32_t i = 0; i < 16; i++ )
+	float step = post_bloom_step ( settings );
+	float level = 1.0f;
+	float glow = 0.0f;
+
+	for ( int32_t i = 0; i < POST_KNOBS; i++ )
 		out [ i ] = 0.0f;
 
+	for ( int32_t i = 0; i < POST_BLOOM_LEVELS; i++ ) {
+
+		glow += level;
+		level *= step;
+
+	}
+
 	out [ 0 ] = stock::exp2 ( settings.exposure );
-	out [ 1 ] = stock::max ( settings.bloom, 0.0f ) / static_cast < float > ( POST_BLOOM_LEVELS );
+	out [ 1 ] = stock::max ( settings.bloom, 0.0f ) / glow;
 	out [ 2 ] = static_cast < float > ( settings.tone );
 	out [ 3 ] = stock::clamp ( settings.vignette, 0.0f, 1.0f );
 	out [ 4 ] = stock::max ( settings.saturation, 0.0f );
@@ -573,21 +602,26 @@ void graphics::post_finish_knobs ( const post_settings& settings, float* out ) {
 	out [ 10 ] = stock::clamp ( settings.eye.shadows, 0.0f, 1.0f );
 	out [ 11 ] = stock::clamp ( settings.eye.highlights, 0.0f, 1.0f );
 	out [ 14 ] = stock::clamp ( settings.smoothing, 0.0f, 1.0f );
+	out [ 16 ] = settings.bloom_tint [ 0 ];
+	out [ 17 ] = settings.bloom_tint [ 1 ];
+	out [ 18 ] = settings.bloom_tint [ 2 ];
 
 }
 
 bool graphics::post_finish ( post_drawer& drawer, gpu::commands list, const post_light& from, gpu::texture picture, int32_t width, int32_t height, const post_settings& settings ) {
 
 	tools::mark_scope marked ( "post finish", tools::mark_group::PASS );
-	float knobs [ 16 ] = { };
+	float knobs [ POST_KNOBS ] = { };
 
 	post_finish_knobs ( settings, knobs );
 	knobs [ 12 ] = 1.0f / static_cast < float > ( stock::max ( width, 1 ) );
 	knobs [ 13 ] = 1.0f / static_cast < float > ( stock::max ( height, 1 ) );
 
 	knobs [ 15 ] = from.eye.value ? 1.0f : 0.0f;
+	knobs [ 19 ] = from.dirt.value ? stock::max ( settings.dirt_strength, 0.0f ) : 0.0f;
+	lens_knobs ( settings.lens, static_cast < float > ( width ) / static_cast < float > ( stock::max ( height, 1 ) ), knobs + 20 );
 
-	const gpu::texture pictures [ POST_PICTURES ] = { from.light, from.glow, from.eye, from.around, from.grading, from.table };
+	const gpu::texture pictures [ POST_PICTURES ] = { from.light, from.glow, from.eye, from.around, from.grading, from.table, from.dirt };
 
 	return post_pass ( drawer, list, drawer.finish_pipeline, picture, width, height, false, pictures, knobs, "post finish" );
 
@@ -596,7 +630,7 @@ bool graphics::post_finish ( post_drawer& drawer, gpu::commands list, const post
 bool graphics::post_over ( post_drawer& drawer, gpu::commands list, gpu::texture handles, gpu::texture picture, int32_t width, int32_t height ) {
 
 	const gpu::texture pictures [ POST_PICTURES ] = { handles };
-	float knobs [ 16 ] = { };
+	float knobs [ POST_KNOBS ] = { };
 
 	return post_pass ( drawer, list, drawer.over_pipeline, picture, width, height, true, pictures, knobs, "post over" );
 
@@ -650,6 +684,6 @@ void graphics::post_tone ( int32_t tone, const float* in, float* out ) {
 
 bool graphics::post_plain ( const post_settings& settings ) {
 
-	return settings.exposure == 0.0f && settings.tone == POST_TONE_NONE && !( settings.bloom > 0.0f ) && settings.vignette == 0.0f && settings.saturation == 1.0f && settings.contrast == 1.0f && !settings.eye.automatic && settings.eye.shadows == 0.0f && settings.eye.highlights == 0.0f && !settings.grading.on;
+	return settings.exposure == 0.0f && settings.tone == POST_TONE_NONE && !( settings.bloom > 0.0f ) && settings.vignette == 0.0f && settings.saturation == 1.0f && settings.contrast == 1.0f && !settings.eye.automatic && settings.eye.shadows == 0.0f && settings.eye.highlights == 0.0f && !settings.grading.on && lens_plain ( settings.lens );
 
 }

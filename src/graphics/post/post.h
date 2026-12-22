@@ -9,12 +9,12 @@
 #include "gpu/device/device.h"
 
 #define POST_BLOOM_LEVELS 6
-#define POST_KNOB_BYTES 64
+#define POST_KNOBS 32
 #define POST_TONE_NONE 0
 #define POST_TONE_NEUTRAL 1
 #define POST_TONE_FILMIC 2
 #define POST_SETS_MOST 64
-#define POST_PICTURES 6
+#define POST_PICTURES 7
 #define POST_GLOW_MOST 64.0f
 #define POST_NEUTRAL_START 0.76f
 #define POST_NEUTRAL_FADE 0.15f
@@ -56,6 +56,15 @@ namespace graphics {
 
 	};
 
+	struct lens_settings {
+
+		float bend = 0.0f;
+		float wide = 0.0f;
+		float fringe = 0.0f;
+		float half_high = 0.0f;
+
+	};
+
 	struct post_settings {
 
 		float exposure = 0.0f;
@@ -68,6 +77,11 @@ namespace graphics {
 		float smoothing = 0.0f;
 		exposure_settings eye;
 		grading_settings grading;
+		lens_settings lens;
+		float bloom_spread = 0.5f;
+		float bloom_tint [ 3 ] = { 1.0f, 1.0f, 1.0f };
+		float dirt_strength = 0.0f;
+		stock::name dirt;
 
 	};
 
@@ -95,6 +109,7 @@ namespace graphics {
 		gpu::texture around;
 		gpu::texture grading;
 		gpu::texture table;
+		gpu::texture dirt;
 
 	};
 
@@ -146,6 +161,8 @@ namespace graphics {
 	bool post_finish ( post_drawer& drawer, gpu::commands list, const post_light& from, gpu::texture picture, int32_t width, int32_t height, const post_settings& settings );
 
 	bool post_over ( post_drawer& drawer, gpu::commands list, gpu::texture handles, gpu::texture picture, int32_t width, int32_t height );
+
+	float post_bloom_step ( const post_settings& settings );
 
 	void post_finish_knobs ( const post_settings& settings, float* out );
 

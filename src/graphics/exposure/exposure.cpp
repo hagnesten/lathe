@@ -122,8 +122,8 @@ bool graphics::exposure_measure ( post_drawer& drawer, gpu::commands list, gpu::
 	int32_t next = 1 - eye.now;
 	const gpu::texture seen [ POST_PICTURES ] = { light };
 	const gpu::texture metered [ POST_PICTURES ] = { eye.meter, eye.values [ eye.now ] };
-	float meter_knobs [ 16 ] = { 0.25f / EXPOSURE_METER_SIDE, 0.25f / EXPOSURE_METER_SIDE };
-	float settle_knobs [ 16 ] = { };
+	float meter_knobs [ POST_KNOBS ] = { 0.25f / EXPOSURE_METER_SIDE, 0.25f / EXPOSURE_METER_SIDE };
+	float settle_knobs [ POST_KNOBS ] = { };
 
 	exposure_settle_knobs ( settings, jump ? 0.0f : static_cast < float > ( time - eye.time ), jump, settle_knobs );
 
@@ -169,9 +169,9 @@ bool graphics::exposure_spread ( post_drawer& drawer, gpu::commands list, gpu::t
 	const gpu::texture second [ POST_PICTURES ] = { around.pictures [ 1 ] };
 	float across = 1.0f / static_cast < float > ( wide );
 	float down = 1.0f / static_cast < float > ( high );
-	const float meter_knobs [ 16 ] = { across * 0.25f, down * 0.25f };
-	const float first_knobs [ 16 ] = { across, down };
-	const float second_knobs [ 16 ] = { across, down, 1.2f };
+	const float meter_knobs [ POST_KNOBS ] = { across * 0.25f, down * 0.25f };
+	const float first_knobs [ POST_KNOBS ] = { across, down };
+	const float second_knobs [ POST_KNOBS ] = { across, down, 1.2f };
 
 	return post_pass ( drawer, list, drawer.meter_pipeline, around.pictures [ 0 ], wide, high, false, seen, meter_knobs, "local exposure light" ) && post_pass ( drawer, list, drawer.spread_pipeline, around.pictures [ 1 ], wide, high, false, first, first_knobs, "local exposure spread" ) && post_pass ( drawer, list, drawer.spread_pipeline, around.pictures [ 0 ], wide, high, false, second, second_knobs, "local exposure spread" );
 

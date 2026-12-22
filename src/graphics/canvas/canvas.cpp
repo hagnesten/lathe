@@ -809,6 +809,8 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		}
 
+		meshes_picture_file ( paint.meshes, paint.scenes [ s ].view.post.dirt );
+
 	}
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ )
@@ -916,6 +918,7 @@ bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const sc
 			return false;
 
 		from.glow = target.chain.levels [ 0 ];
+		from.dirt = meshes_picture_found ( paint.meshes, view.post.dirt );
 
 	} else if ( target.chain.count > 0 ) {
 

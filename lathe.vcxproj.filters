@@ -820,6 +820,9 @@
     <Filter Include="src\graphics\instances">
       <UniqueIdentifier>{2D1C0F92-DB4D-0A3D-0704-FBC56C976875}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\lens">
+      <UniqueIdentifier>{5BF4F33D-C628-7F15-ED40-A85456134232}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\lighting">
       <UniqueIdentifier>{C21C11DB-6450-93F1-017D-0C5D97720F65}</UniqueIdentifier>
     </Filter>
@@ -2779,6 +2782,9 @@
     <Filter Include="src\tests\ledge_tests">
       <UniqueIdentifier>{E449EA1B-0F43-118A-44DF-AC01B37EF88F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\lens_tests">
+      <UniqueIdentifier>{6BEE4500-5A42-8EB7-25DE-AF8A0BF044B0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\level_tests">
       <UniqueIdentifier>{AE618AC6-869B-1575-5242-0EAD44437725}</UniqueIdentifier>
     </Filter>
@@ -4548,6 +4554,9 @@
     <ClCompile Include="src\graphics\instances\instances.cpp">
       <Filter>src\graphics\instances</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\lens\lens.cpp">
+      <Filter>src\graphics\lens</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\lighting\lighting.cpp">
       <Filter>src\graphics\lighting</Filter>
     </ClCompile>
@@ -6179,6 +6188,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp">
       <Filter>src\tests\ledge_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\lens_tests\lens_tests.cpp">
+      <Filter>src\tests\lens_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\level_tests\level_tests.cpp">
       <Filter>src\tests\level_tests</Filter>
@@ -7897,6 +7909,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\instances\instances.h">
       <Filter>src\graphics\instances</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\lens\lens.h">
+      <Filter>src\graphics\lens</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\lighting\lighting.h">
       <Filter>src\graphics\lighting</Filter>
@@ -9628,6 +9643,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h">
       <Filter>src\tests\ledge_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\lens_tests\lens_tests.h">
+      <Filter>src\tests\lens_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\level_tests\level_tests.h">
       <Filter>src\tests\level_tests</Filter>

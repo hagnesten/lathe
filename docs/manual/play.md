@@ -232,6 +232,9 @@ Every 3D view is lit into a half-float picture first, so light brighter than whi
 | `saturation` | 1 | 0 is gray, above 1 more colorful |
 | `contrast` | 1 | spread around middle gray |
 | `smoothing` | 1 | how much stair-stepped edges are smoothed, 0 to 1; a camera without `post_3d` smooths fully |
+| `bloom_spread` | 0.5 | where the glow goes: near 0 it stays tight around the light, near 1 it reaches far; the amount of glow stays the same |
+| `bloom_color` | white | tints the glow |
+| `dirt`, `dirt_strength` | empty, 1 | a picture of smudges and dust on the glass, stretched over the view, which lights up where glow falls on it, and how strongly |
 
 Bloom halves the picture six times, adding the light of each level together on the way back up with a tent filter, so a small bright spot spreads into a wide, soft glow; the first step takes only what is above the threshold and clamps very bright single pixels so they do not flicker. The curves are computed the same way on the graphics card and on the processor (`graphics::post_tone`). Editor handles are drawn after the finishing pass, so the gizmos keep their colors whatever the camera does. The scene view in the editor shows the scene without the camera's effects; the Game view shows them.
 
@@ -272,6 +275,18 @@ Add a `grading_3d` to the camera's entity to shape the colors of its picture. A 
 | `table_share` | 1 | how much of the table's look is used |
 
 White balance and the mixer work on the light, before the `tone` curve of `post_3d`; everything else works on the picture as it is shown. The table comes last, after `saturation` and `contrast`, so it sees the colors a grading program would, and only `vignette` follows it. A table that cannot be read changes nothing.
+
+### Lens
+
+Add a `lens_3d` to the camera's entity to give its picture the faults and the reach of a real lens:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `bend` | 0 | bulges the picture out like a fisheye above 0 and pinches it in below, -1 to 1 |
+| `wide` | 0 | keeps things near the sides of a wide view from stretching, 0 to 1, by drawing it as on the inside of a cylinder (a Panini projection); upright lines stay straight. Useful from a `field_y` of about 70 up |
+| `fringe` | 0 | parts red and blue toward the edges, in hundredths of the way from the middle to the edge at the sides; 1 is a hint |
+
+The view always stays filled: corners stay corners with `wide`, and `bend` brings the middle nearer instead of leaving a dark edge. The lens works on the finished 3D picture, so the interface, 2D drawing and the editor's handles are not bent, and a ray sent through a pixel follows the straight view. An orthographic view has no `wide`.
 
 Point and spot lights add to the sun. Each fades smoothly with distance, as 1 / (1 + 8 d²) for d the share of its range, times a window that reaches exactly zero at the range, so a light never pops at its edge; a spot light also fades from `inner` to `cone`. Up to 64 lights shine at once: the ones whose ranges come nearest the camera, the stable id breaking ties. The lights go to the pixel shader in a storage buffer of 64 bytes each, beside the camera's push constants. The Entity menu's 3D object makes a point light (warm, 8 m, over the middle) and a spot light (white, 12 m, a 50 degree cone aimed down at the middle), and the scene view marks them, showing a point light's range as three rings and a spot light's cone when it is selected.
 

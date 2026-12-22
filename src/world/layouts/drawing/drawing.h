@@ -88,7 +88,11 @@ namespace world {
 		ROWS_FIELD ( lathe::post_3d, vignette, .least = 0.0, .most = 1.0, .tip = "How much the corners darken" ),
 		ROWS_FIELD ( lathe::post_3d, saturation, .least = 0.0, .most = 4.0, .tip = "0 is gray, above 1 more colorful" ),
 		ROWS_FIELD ( lathe::post_3d, contrast, .least = 0.0, .most = 4.0, .tip = "How far light and dark spread around middle gray" ),
-		ROWS_FIELD ( lathe::post_3d, smoothing, .least = 0.0, .most = 1.0, .tip = "How much stair-stepped edges are smoothed" )
+		ROWS_FIELD ( lathe::post_3d, smoothing, .least = 0.0, .most = 1.0, .tip = "How much stair-stepped edges are smoothed" ),
+		ROWS_FIELD ( lathe::post_3d, bloom_spread, .least = 0.0, .most = 1.0, .tip = "Where the glow goes: near 0 tight around the light, near 1 far" ),
+		ROWS_FIELD ( lathe::post_3d, bloom_color, .color = true, .tip = "Tints the glow" ),
+		ROWS_FIELD ( lathe::post_3d, dirt_strength, .tip = "How strongly the dirt lights up" ),
+		ROWS_FIELD ( lathe::post_3d, dirt, .asset = TYPES_ASSET_PICTURE, .tip = "A picture of smudges on the glass, lit where glow falls on it" )
 
 	};
 
@@ -124,6 +128,15 @@ namespace world {
 		ROWS_FIELD ( lathe::grading_3d, balance, .least = -1.0, .most = 1.0, .tip = "Above 0 more of the picture counts as bright, below 0 less" ),
 		ROWS_FIELD ( lathe::grading_3d, table_share, .least = 0.0, .most = 1.0, .tip = "How much of the table's look is used" ),
 		ROWS_FIELD ( lathe::grading_3d, table, .asset = TYPES_ASSET_TABLE, .tip = "A color table, an Adobe .cube file" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::lens_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::lens_3d, bend, .least = -1.0, .most = 1.0, .tip = "Above 0 bulges the picture out, below pinches it in" ),
+		ROWS_FIELD ( lathe::lens_3d, wide, .least = 0.0, .most = 1.0, .tip = "Keeps things near the sides of a wide view from stretching" ),
+		ROWS_FIELD ( lathe::lens_3d, fringe, .least = 0.0, .most = 10.0, .tip = "Parts red and blue toward the edges" )
 
 	};
 

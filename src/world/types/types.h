@@ -211,6 +211,7 @@ namespace world {
 		int32_t post_3d = TYPES_NONE;
 		int32_t exposure_3d = TYPES_NONE;
 		int32_t grading_3d = TYPES_NONE;
+		int32_t lens_3d = TYPES_NONE;
 		int32_t sky_3d = TYPES_NONE;
 		int32_t sprite_3d = TYPES_NONE;
 		int32_t sound_3d = TYPES_NONE;

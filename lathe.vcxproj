@@ -259,6 +259,7 @@
     <ClCompile Include="src\graphics\grading\grading.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
     <ClCompile Include="src\graphics\instances\instances.cpp" />
+    <ClCompile Include="src\graphics\lens\lens.cpp" />
     <ClCompile Include="src\graphics\lighting\lighting.cpp" />
     <ClCompile Include="src\graphics\meshes\meshes.cpp" />
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
@@ -803,6 +804,7 @@
     <ClCompile Include="src\tests\ldtk_tests\ldtk_tests.cpp" />
     <ClCompile Include="src\tests\leaning_tests\leaning_tests.cpp" />
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp" />
+    <ClCompile Include="src\tests\lens_tests\lens_tests.cpp" />
     <ClCompile Include="src\tests\level_tests\level_tests.cpp" />
     <ClCompile Include="src\tests\library_form_tests\library_form_tests.cpp" />
     <ClCompile Include="src\tests\lighting_tests\lighting_tests.cpp" />
@@ -1377,6 +1379,7 @@
     <ClInclude Include="src\graphics\grading\grading.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
     <ClInclude Include="src\graphics\instances\instances.h" />
+    <ClInclude Include="src\graphics\lens\lens.h" />
     <ClInclude Include="src\graphics\lighting\lighting.h" />
     <ClInclude Include="src\graphics\meshes\meshes.h" />
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
@@ -1954,6 +1957,7 @@
     <ClInclude Include="src\tests\ldtk_tests\ldtk_tests.h" />
     <ClInclude Include="src\tests\leaning_tests\leaning_tests.h" />
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h" />
+    <ClInclude Include="src\tests\lens_tests\lens_tests.h" />
     <ClInclude Include="src\tests\level_tests\level_tests.h" />
     <ClInclude Include="src\tests\library_form_tests\library_form_tests.h" />
     <ClInclude Include="src\tests\lighting_tests\lighting_tests.h" />

@@ -138,9 +138,11 @@ namespace play {
 
 	void drawing_points ( const drawing_frame& frame, const stock::list < double >& world_points, stock::list < float >& out );
 
-	void drawing_post_read ( const lathe::post_3d& from, graphics::post_settings& out );
+	void drawing_post_read ( const world::world& in, const lathe::post_3d& from, graphics::post_settings& out );
 
 	void drawing_exposure_read ( const lathe::exposure_3d& from, graphics::exposure_settings& out );
+
+	void drawing_lens_read ( const lathe::lens_3d& from, float field_y, graphics::lens_settings& out );
 
 	void drawing_grading_read ( const world::world& in, const lathe::grading_3d& from, graphics::grading_settings& out );
 

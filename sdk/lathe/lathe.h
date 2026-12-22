@@ -298,19 +298,6 @@ namespace lathe {
 
 	};
 
-	struct post_3d {
-
-		float exposure = 0.0f;
-		uint32_t tone = POST_3D_NEUTRAL;
-		float bloom = 0.3f;
-		float bloom_threshold = 1.0f;
-		float vignette = 0.0f;
-		float saturation = 1.0f;
-		float contrast = 1.0f;
-		float smoothing = 1.0f;
-
-	};
-
 	struct exposure_3d {
 
 		bool automatic = true;
@@ -390,6 +377,31 @@ namespace lathe {
 
 		uint32_t slot = 0;
 		uint32_t generation = 0;
+
+	};
+
+	struct post_3d {
+
+		float exposure = 0.0f;
+		uint32_t tone = POST_3D_NEUTRAL;
+		float bloom = 0.3f;
+		float bloom_threshold = 1.0f;
+		float vignette = 0.0f;
+		float saturation = 1.0f;
+		float contrast = 1.0f;
+		float smoothing = 1.0f;
+		float bloom_spread = 0.5f;
+		vector4 bloom_color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float dirt_strength = 1.0f;
+		text dirt;
+
+	};
+
+	struct lens_3d {
+
+		float bend = 0.0f;
+		float wide = 0.0f;
+		float fringe = 0.0f;
 
 	};
 

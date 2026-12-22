@@ -265,6 +265,7 @@ SOURCES = \
 	src/graphics/grading/grading.cpp \
 	src/graphics/graph/graph.cpp \
 	src/graphics/instances/instances.cpp \
+	src/graphics/lens/lens.cpp \
 	src/graphics/lighting/lighting.cpp \
 	src/graphics/meshes/meshes.cpp \
 	src/graphics/offscreen/offscreen.cpp \
@@ -835,6 +836,7 @@ SOURCES = \
 	src/tests/ldtk_tests/ldtk_tests.cpp \
 	src/tests/leaning_tests/leaning_tests.cpp \
 	src/tests/ledge_tests/ledge_tests.cpp \
+	src/tests/lens_tests/lens_tests.cpp \
 	src/tests/level_tests/level_tests.cpp \
 	src/tests/library_form_tests/library_form_tests.cpp \
 	src/tests/lighting_tests/lighting_tests.cpp \
@@ -1409,6 +1411,7 @@ HEADERS = \
 	src/graphics/grading/grading.h \
 	src/graphics/graph/graph.h \
 	src/graphics/instances/instances.h \
+	src/graphics/lens/lens.h \
 	src/graphics/lighting/lighting.h \
 	src/graphics/meshes/meshes.h \
 	src/graphics/offscreen/offscreen.h \
@@ -2000,6 +2003,7 @@ HEADERS = \
 	src/tests/ldtk_tests/ldtk_tests.h \
 	src/tests/leaning_tests/leaning_tests.h \
 	src/tests/ledge_tests/ledge_tests.h \
+	src/tests/lens_tests/lens_tests.h \
 	src/tests/level_tests/level_tests.h \
 	src/tests/library_form_tests/library_form_tests.h \
 	src/tests/lighting_tests/lighting_tests.h \

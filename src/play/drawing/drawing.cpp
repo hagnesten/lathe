@@ -611,6 +611,7 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 			lathe::post_3d post;
 			lathe::exposure_3d exposure;
 			lathe::grading_3d grading;
+			lathe::lens_3d glass;
 
 			world::cells_read ( in, one, in.types.camera_3d, lens );
 			out.place = placed.position;
@@ -623,7 +624,7 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 			out.post.smoothing = 1.0f;
 
 			if ( world::cells_read ( in, one, in.types.post_3d, post ) )
-				drawing_post_read ( post, out.post );
+				drawing_post_read ( in, post, out.post );
 
 			if ( world::cells_read ( in, one, in.types.exposure_3d, exposure ) )
 				drawing_exposure_read ( exposure, out.post.eye );
@@ -631,8 +632,15 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 			if ( world::cells_read ( in, one, in.types.grading_3d, grading ) )
 				drawing_grading_read ( in, grading, out.post.grading );
 
+			if ( world::cells_read ( in, one, in.types.lens_3d, glass ) )
+				drawing_lens_read ( glass, out.field_y, out.post.lens );
+
 			out.flat = 0.0f;
 			flatten_lens ( in, one, out.flat );
+
+			if ( out.flat > 0.0f )
+				out.post.lens.half_high = 0.0f;
+
 			out.camera = key + 1;
 			best = key;
 			any = true;
@@ -645,7 +653,7 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 
 }
 
-void play::drawing_post_read ( const lathe::post_3d& from, graphics::post_settings& out ) {
+void play::drawing_post_read ( const world::world& in, const lathe::post_3d& from, graphics::post_settings& out ) {
 
 	out.exposure = stock::clamp ( from.exposure, -16.0f, 16.0f );
 	out.tone = from.tone <= lathe::POST_3D_FILMIC ? static_cast < int32_t > ( from.tone ) : POST_TONE_NONE;
@@ -655,6 +663,12 @@ void play::drawing_post_read ( const lathe::post_3d& from, graphics::post_settin
 	out.saturation = stock::clamp ( from.saturation, 0.0f, 4.0f );
 	out.contrast = stock::clamp ( from.contrast, 0.0f, 4.0f );
 	out.smoothing = stock::clamp ( from.smoothing, 0.0f, 1.0f );
+	out.bloom_spread = stock::clamp ( from.bloom_spread, 0.0f, 1.0f );
+	out.bloom_tint [ 0 ] = gpu::format_srgb_decode ( from.bloom_color.x );
+	out.bloom_tint [ 1 ] = gpu::format_srgb_decode ( from.bloom_color.y );
+	out.bloom_tint [ 2 ] = gpu::format_srgb_decode ( from.bloom_color.z );
+	out.dirt_strength = stock::max ( from.dirt_strength, 0.0f );
+	out.dirt = stock::name ( world::cells_text ( in, from.dirt ) );
 
 }
 
@@ -669,6 +683,15 @@ void play::drawing_exposure_read ( const lathe::exposure_3d& from, graphics::exp
 	out.darken = stock::max ( from.darken, 0.0f );
 	out.shadows = stock::clamp ( from.shadows, 0.0f, 1.0f );
 	out.highlights = stock::clamp ( from.highlights, 0.0f, 1.0f );
+
+}
+
+void play::drawing_lens_read ( const lathe::lens_3d& from, float field_y, graphics::lens_settings& out ) {
+
+	out.bend = stock::clamp ( from.bend, -1.0f, 1.0f );
+	out.wide = stock::clamp ( from.wide, 0.0f, 1.0f );
+	out.fringe = stock::clamp ( from.fringe, 0.0f, 10.0f );
+	out.half_high = stock::tan ( field_y * stock::pi_float / 360.0f );
 
 }
 
