@@ -371,7 +371,7 @@ void animation::shelf_forget ( const char* path ) {
 bool animation::shelf_refresh ( const char* path ) {
 
 	stock::list < uint8_t > bytes;
-	stock::text full = shelf_full ( path );
+	stock::text full;
 	uint64_t stamp = 0;
 
 	{
@@ -379,9 +379,14 @@ bool animation::shelf_refresh ( const char* path ) {
 		stock::spin_hold held ( shelf_now.guard );
 		const shelf_machine* kept = nullptr;
 
-		for ( int32_t i = 0; shelf_now.open && i < shelf_now.open->machines.count ( ); i++ )
-			if ( shelf_now.open->machines [ i ]->full == full )
-				kept = shelf_now.open->machines [ i ];
+		if ( !shelf_now.open )
+			return false;
+
+		full = shelf_full ( path );
+
+		for ( const shelf_machine* one : shelf_now.open->machines )
+			if ( one->full == full )
+				kept = one;
 
 		if ( !kept )
 			return false;
