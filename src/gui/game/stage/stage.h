@@ -120,7 +120,13 @@ namespace gui {
 
 	bool stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& out );
 
+	bool stage_close ( stage& on );
+
+	int32_t stage_make ( stage& on, const lathe::ui_item& item, const char* key, bool& clicked, lathe::ui_result& out );
+
 	const char* stage_kind_class ( lathe::ui_kind kind );
+
+	void stage_dress_item ( stage& on, lathe::ui_kind kind, int32_t at );
 
 	void stage_note ( stage& on, const lathe::ui_item& item, const char* key, int32_t at );
 

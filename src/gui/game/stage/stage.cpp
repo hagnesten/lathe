@@ -142,10 +142,7 @@ void gui::stage_paint ( const stage& on, graphics::canvas& paint ) {
 bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& out ) {
 
 	context& ui = on.ui;
-	const theme& look = on.scaled;
-	const char* words = item.words ? item.words : "";
-	const char* key = item.key ? item.key : words;
-	int32_t at = NODES_NONE;
+	const char* key = item.key ? item.key : item.words ? item.words : "";
 	bool clicked = false;
 	bool inside = ui.pointer.inside;
 
@@ -155,35 +152,89 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 	if ( !on.building )
 		return false;
 
-	if ( item.kind == lathe::ui_kind::END ) {
-
-		if ( ui.open.count ( ) <= STAGE_OPEN_LEAST )
-			return false;
-
-		on.last = ui.open.back ( );
-		nodes_pop ( ui );
-
-		if ( on.traced && !on.trace_open.empty ( ) )
-			on.trace_open.pop ( );
-
-		return true;
-
-	}
+	if ( item.kind == lathe::ui_kind::END )
+		return stage_close ( on );
 
 	bool live = stage_live ( on );
 
 	if ( on.disabled || !live )
 		ui.pointer.inside = false;
 
-	if ( item.kind == lathe::ui_kind::SCREEN ) {
+	int32_t at = stage_make ( on, item, key, clicked, out );
 
-		if ( !stage_screen_open ( on, key ) ) {
+	ui.pointer.inside = inside;
 
-			ui.pointer.inside = inside;
+	if ( at == NODES_NONE )
+		return false;
 
-			return false;
+	stage_dress_item ( on, item.kind, at );
+
+	if ( on.disabled ) {
+
+		clicked = false;
+		out.changed = false;
+		out.value = item.value;
+		ui.nodes [ at ].disabled = true;
+
+		if ( ui.focus == ui.nodes [ at ].id )
+			ui.focus = 0;
+
+	}
+
+	if ( live && !on.disabled && stage_steers ( item.kind ) ) {
+
+		ui.nodes [ at ].steerable = true;
+
+		if ( on.steering && ui.nodes [ at ].id == on.steered ) {
+
+			ui.nodes [ at ].navigated = true;
+			stage_steered ( on, item, at, clicked, out );
 
 		}
+
+	}
+
+	const node& one = ui.nodes [ at ];
+
+	out.clicked = clicked;
+	out.hovered = one.hovered;
+	out.pressed = one.pressed;
+	out.focused = one.focused;
+	on.last = at;
+
+	if ( on.traced )
+		stage_note ( on, item, key, at );
+
+	return true;
+
+}
+
+bool gui::stage_close ( stage& on ) {
+
+	if ( on.ui.open.count ( ) <= STAGE_OPEN_LEAST )
+		return false;
+
+	on.last = on.ui.open.back ( );
+	nodes_pop ( on.ui );
+
+	if ( on.traced && !on.trace_open.empty ( ) )
+		on.trace_open.pop ( );
+
+	return true;
+
+}
+
+int32_t gui::stage_make ( stage& on, const lathe::ui_item& item, const char* key, bool& clicked, lathe::ui_result& out ) {
+
+	context& ui = on.ui;
+	const theme& look = on.scaled;
+	const char* words = item.words ? item.words : "";
+	int32_t at = NODES_NONE;
+
+	if ( item.kind == lathe::ui_kind::SCREEN ) {
+
+		if ( !stage_screen_open ( on, key ) )
+			return NODES_NONE;
 
 		at = column ( ui, key, look.space, 0.0f, item.index );
 		ui.nodes [ at ].anchored = true;
@@ -265,68 +316,32 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 
 	}
 
-	ui.pointer.inside = inside;
+	return at;
 
-	if ( at == NODES_NONE )
-		return false;
+}
 
-	if ( item.kind == lathe::ui_kind::CHECK ) {
+void gui::stage_dress_item ( stage& on, lathe::ui_kind kind, int32_t at ) {
 
-		int32_t box = ui.nodes [ at ].first;
-		int32_t said = box != NODES_NONE ? ui.nodes [ box ].next : NODES_NONE;
+	if ( kind != lathe::ui_kind::CHECK ) {
 
-		stage_dress ( on, box, skin_find ( on.styled.skins, "check" ) );
-		stage_dress ( on, said, skin_find ( on.styled.skins, "label" ) );
+		stage_dress ( on, at, skin_find ( on.styled.skins, stage_kind_class ( kind ) ) );
 
-		if ( on.disabled && box != NODES_NONE )
-			ui.nodes [ box ].disabled = true;
-
-		if ( on.disabled && said != NODES_NONE )
-			ui.nodes [ said ].disabled = true;
-
-	} else {
-
-		stage_dress ( on, at, skin_find ( on.styled.skins, stage_kind_class ( item.kind ) ) );
+		return;
 
 	}
 
-	if ( on.disabled ) {
+	stock::list < node >& nodes = on.ui.nodes;
+	int32_t box = nodes [ at ].first;
+	int32_t said = box != NODES_NONE ? nodes [ box ].next : NODES_NONE;
 
-		clicked = false;
-		out.changed = false;
-		out.value = item.value;
-		ui.nodes [ at ].disabled = true;
+	stage_dress ( on, box, skin_find ( on.styled.skins, "check" ) );
+	stage_dress ( on, said, skin_find ( on.styled.skins, "label" ) );
 
-		if ( ui.focus == ui.nodes [ at ].id )
-			ui.focus = 0;
+	if ( on.disabled && box != NODES_NONE )
+		nodes [ box ].disabled = true;
 
-	}
-
-	if ( live && !on.disabled && stage_steers ( item.kind ) ) {
-
-		ui.nodes [ at ].steerable = true;
-
-		if ( on.steering && ui.nodes [ at ].id == on.steered ) {
-
-			ui.nodes [ at ].navigated = true;
-			stage_steered ( on, item, at, clicked, out );
-
-		}
-
-	}
-
-	const node& one = ui.nodes [ at ];
-
-	out.clicked = clicked;
-	out.hovered = one.hovered;
-	out.pressed = one.pressed;
-	out.focused = one.focused;
-	on.last = at;
-
-	if ( on.traced )
-		stage_note ( on, item, key, at );
-
-	return true;
+	if ( on.disabled && said != NODES_NONE )
+		nodes [ said ].disabled = true;
 
 }
 
