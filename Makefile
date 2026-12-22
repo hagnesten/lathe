@@ -456,6 +456,7 @@ SOURCES = \
 	src/graphics/fogs/fogs.cpp \
 	src/graphics/glyphs/glyphs.cpp \
 	src/graphics/grading/grading.cpp \
+	src/graphics/graining/graining.cpp \
 	src/graphics/graph/graph.cpp \
 	src/graphics/instances/instances.cpp \
 	src/graphics/lamps/lamps.cpp \
@@ -1446,6 +1447,7 @@ SOURCES = \
 	src/tests/gpu_tests/gpu_tests.cpp \
 	src/tests/gradient_tests/gradient_tests.cpp \
 	src/tests/grading_tests/grading_tests.cpp \
+	src/tests/graining_tests/graining_tests.cpp \
 	src/tests/graph_tests/graph_tests.cpp \
 	src/tests/graphing_tests/graphing_tests.cpp \
 	src/tests/grids_tests/grids_tests.cpp \
@@ -2534,6 +2536,7 @@ HEADERS = \
 	src/graphics/fogs/fogs.h \
 	src/graphics/glyphs/glyphs.h \
 	src/graphics/grading/grading.h \
+	src/graphics/graining/graining.h \
 	src/graphics/graph/graph.h \
 	src/graphics/instances/instances.h \
 	src/graphics/lamps/lamps.h \
@@ -3547,6 +3550,7 @@ HEADERS = \
 	src/tests/gpu_tests/gpu_tests.h \
 	src/tests/gradient_tests/gradient_tests.h \
 	src/tests/grading_tests/grading_tests.h \
+	src/tests/graining_tests/graining_tests.h \
 	src/tests/graph_tests/graph_tests.h \
 	src/tests/graphing_tests/graphing_tests.h \
 	src/tests/grids_tests/grids_tests.h \

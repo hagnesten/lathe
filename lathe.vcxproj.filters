@@ -1465,6 +1465,9 @@
     <Filter Include="src\graphics\grading">
       <UniqueIdentifier>{E6198041-B88A-6F6D-F0CF-7480F064B0DD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\graining">
+      <UniqueIdentifier>{16F869F2-30CF-4A99-AC2D-8D07D5C42518}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\graph">
       <UniqueIdentifier>{DC5F9D49-85B8-53BD-5205-4DAC6FCB6182}</UniqueIdentifier>
     </Filter>
@@ -4774,6 +4777,9 @@
     <Filter Include="src\tests\grading_tests">
       <UniqueIdentifier>{EA2C4C9C-1902-93F9-8396-C67A9AE0B6E8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\graining_tests">
+      <UniqueIdentifier>{B487AC17-AECD-0473-284E-743E65FF151A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\graph_tests">
       <UniqueIdentifier>{18E1EC5D-3C17-8CDA-177D-9F66CB19645F}</UniqueIdentifier>
     </Filter>
@@ -8076,6 +8082,9 @@
     <ClCompile Include="src\graphics\grading\grading.cpp">
       <Filter>src\graphics\grading</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\graining\graining.cpp">
+      <Filter>src\graphics\graining</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\graph\graph.cpp">
       <Filter>src\graphics\graph</Filter>
     </ClCompile>
@@ -10961,6 +10970,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\grading_tests\grading_tests.cpp">
       <Filter>src\tests\grading_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\graining_tests\graining_tests.cpp">
+      <Filter>src\tests\graining_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp">
       <Filter>src\tests\graph_tests</Filter>
@@ -14222,6 +14234,9 @@
     <ClInclude Include="src\graphics\grading\grading.h">
       <Filter>src\graphics\grading</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\graining\graining.h">
+      <Filter>src\graphics\graining</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\graph\graph.h">
       <Filter>src\graphics\graph</Filter>
     </ClInclude>
@@ -17215,6 +17230,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\grading_tests\grading_tests.h">
       <Filter>src\tests\grading_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\graining_tests\graining_tests.h">
+      <Filter>src\tests\graining_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\graph_tests\graph_tests.h">
       <Filter>src\tests\graph_tests</Filter>

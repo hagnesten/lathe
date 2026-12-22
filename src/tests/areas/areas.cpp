@@ -147,6 +147,7 @@
 #include "tests/gpu_resources_tests/gpu_resources_tests.h"
 #include "tests/gradient_tests/gradient_tests.h"
 #include "tests/grading_tests/grading_tests.h"
+#include "tests/graining_tests/graining_tests.h"
 #include "tests/graph_tests/graph_tests.h"
 #include "tests/graphing_tests/graphing_tests.h"
 #include "tests/grids_tests/grids_tests.h"
@@ -648,6 +649,7 @@ void tests::areas_add ( suite& into ) {
 	gpu_resources_tests ( into );
 	gradient_tests ( into );
 	grading_tests ( into );
+	graining_tests ( into );
 	graph_tests ( into );
 	graphing_tests ( into );
 	grids_tests ( into );

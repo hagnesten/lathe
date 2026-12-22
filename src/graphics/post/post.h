@@ -102,6 +102,8 @@ namespace graphics {
 		int32_t anti_aliasing = POST_SAMPLES_4;
 		float smoothing = 0.0f;
 		float sharpness = 0.0f;
+		float grain = 0.0f;
+		float grain_size = 1.0f;
 		exposure_settings eye;
 		grading_settings grading;
 		lens_settings lens;
@@ -192,7 +194,7 @@ namespace graphics {
 
 	bool post_bloom ( post_drawer& drawer, gpu::commands list, gpu::texture light, gpu::texture eye, int32_t width, int32_t height, post_chain& chain, const post_settings& settings );
 
-	bool post_finish ( post_drawer& drawer, gpu::commands list, const post_light& from, gpu::texture picture, int32_t width, int32_t height, const post_settings& settings );
+	bool post_finish ( post_drawer& drawer, gpu::commands list, const post_light& from, gpu::texture picture, int32_t width, int32_t height, double time, const post_settings& settings );
 
 	bool post_over ( post_drawer& drawer, gpu::commands list, gpu::texture handles, gpu::texture picture, int32_t width, int32_t height );
 

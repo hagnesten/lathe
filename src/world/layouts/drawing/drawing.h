@@ -110,7 +110,9 @@ namespace world {
 		ROWS_FIELD ( lathe::post_3d, bloom_spread, .least = 0.0, .most = 1.0, .tip = "Where the glow goes: near 0 tight around the light, near 1 far" ),
 		ROWS_FIELD ( lathe::post_3d, bloom_color, .color = true, .tip = "Tints the glow" ),
 		ROWS_FIELD ( lathe::post_3d, dirt_strength, .tip = "How strongly the dirt lights up" ),
-		ROWS_FIELD ( lathe::post_3d, dirt, .asset = TYPES_ASSET_PICTURE, .tip = "A picture of smudges on the glass, lit where glow falls on it" )
+		ROWS_FIELD ( lathe::post_3d, dirt, .asset = TYPES_ASSET_PICTURE, .tip = "A picture of smudges on the glass, lit where glow falls on it" ),
+		ROWS_FIELD ( lathe::post_3d, grain, .least = 0.0, .most = 1.0, .tip = "How strongly film grain lies over the picture; 0 is off" ),
+		ROWS_FIELD ( lathe::post_3d, grain_size, .least = 0.1, .most = 100.0, .tip = "How wide its specks are, in pixels of a picture 1080 high" )
 
 	};
 

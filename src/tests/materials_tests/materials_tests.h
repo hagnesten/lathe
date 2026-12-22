@@ -27,6 +27,8 @@ namespace tests {
 		graphics::mirror_settings mirror;
 		graphics::focus_settings focus;
 		int32_t size = MATERIALS_TEST_SIZE;
+		float grain = 0.0f;
+		float grain_size = 1.0f;
 
 	};
 

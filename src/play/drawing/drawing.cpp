@@ -778,6 +778,8 @@ void play::drawing_post_read ( const world::world& in, const lathe::post_3d& fro
 	out.anti_aliasing = static_cast < int32_t > ( stock::min < uint32_t > ( from.anti_aliasing, POST_TEMPORAL ) );
 	out.smoothing = stock::clamp ( from.smoothing, 0.0f, 1.0f );
 	out.sharpness = stock::clamp ( from.sharpness, 0.0f, 1.0f );
+	out.grain = stock::clamp ( from.grain, 0.0f, 1.0f );
+	out.grain_size = stock::clamp ( from.grain_size, 0.1f, 100.0f );
 	out.bloom_spread = stock::clamp ( from.bloom_spread, 0.0f, 1.0f );
 	out.bloom_tint [ 0 ] = gpu::format_srgb_decode ( from.bloom_color.x );
 	out.bloom_tint [ 1 ] = gpu::format_srgb_decode ( from.bloom_color.y );

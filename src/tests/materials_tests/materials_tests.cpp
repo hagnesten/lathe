@@ -111,6 +111,8 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	view.post.crease = one.crease;
 	view.post.mirror = one.mirror;
 	view.post.focus = one.focus;
+	view.post.grain = one.grain;
+	view.post.grain_size = one.grain_size;
 	view.standing = one.kept.used > 0 ? &one.kept : nullptr;
 
 	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( one.size ), static_cast < float > ( one.size ) );

@@ -488,6 +488,8 @@ namespace lathe {
 		vector4 bloom_color = { 1.0f, 1.0f, 1.0f, 1.0f };
 		float dirt_strength = 1.0f;
 		text dirt;
+		float grain = 0.0f;
+		float grain_size = 1.0f;
 
 	};
 

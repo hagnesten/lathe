@@ -1,6 +1,7 @@
 #include "graphics/post/post.h"
 #include "graphics/exposure/exposure.h"
 #include "graphics/focusing/focusing.h"
+#include "graphics/graining/graining.h"
 #include "graphics/lens/lens.h"
 #include "graphics/steadying/steadying.h"
 #include "graphics/shaders/shaders.h"
@@ -285,6 +286,8 @@ constinit const char* const graphics::post_shader_source =
 	"\t\tfloat2 off = from.uv - float2 ( 0.5 );\n"
 	"\t\tc = c * ( 1.0 - post_knobs.a.w * smoothstep ( 0.1, 0.5, dot ( off, off ) ) );\n"
 	"\t}\n"
+	"\tif ( post_knobs.h.y > 0.0 )\n"
+	"\t\tc = graining_laid ( c, from.position.xy );\n"
 	"\treturn float4 ( clamp ( c, float3 ( 0.0 ), float3 ( 1.0 ) ), clamp ( seen.a, 0.0, 1.0 ) );\n"
 	"}\n"
 	"\n"
@@ -308,7 +311,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	shade::result settle_code;
 	shade::result spread_code;
 	shade::result steady_code;
-	stock::text source = stock::text ( stock::writer ( ).add ( post_shader_head ).add ( lens_shader_source ).add ( post_shader_source ).add ( exposure_shader_source ).add ( steadying_shader_source ).add ( focusing_shader_source ).get ( ) );
+	stock::text source = stock::text ( stock::writer ( ).add ( post_shader_head ).add ( lens_shader_source ).add ( graining_shader_source ).add ( post_shader_source ).add ( exposure_shader_source ).add ( steadying_shader_source ).add ( focusing_shader_source ).get ( ) );
 	const char* names [ 9 ] = { "post_vertex", "post_down", "post_up", "post_finish", "post_over", "exposure_meter", "exposure_settle", "exposure_spread", "steadying_mix" };
 	shade::result* codes [ 9 ] = { &vertex_code, &down_code, &up_code, &finish_code, &over_code, &meter_code, &settle_code, &spread_code, &steady_code };
 
@@ -647,12 +650,13 @@ void graphics::post_finish_knobs ( const post_settings& settings, float* out ) {
 
 }
 
-bool graphics::post_finish ( post_drawer& drawer, gpu::commands list, const post_light& from, gpu::texture picture, int32_t width, int32_t height, const post_settings& settings ) {
+bool graphics::post_finish ( post_drawer& drawer, gpu::commands list, const post_light& from, gpu::texture picture, int32_t width, int32_t height, double time, const post_settings& settings ) {
 
 	tools::mark_scope marked ( "post finish", tools::mark_group::PASS );
 	float knobs [ POST_KNOBS ] = { };
 
 	post_finish_knobs ( settings, knobs );
+	graining_knobs ( settings, height, time, knobs + 29 );
 	knobs [ 12 ] = 1.0f / static_cast < float > ( stock::max ( width, 1 ) );
 	knobs [ 13 ] = 1.0f / static_cast < float > ( stock::max ( height, 1 ) );
 
@@ -762,6 +766,6 @@ void graphics::post_tone ( int32_t tone, const float* in, float* out ) {
 
 bool graphics::post_plain ( const post_settings& settings ) {
 
-	return settings.exposure == 0.0f && settings.tone == POST_TONE_NONE && !( settings.bloom > 0.0f ) && settings.vignette == 0.0f && settings.saturation == 1.0f && settings.contrast == 1.0f && !settings.eye.automatic && settings.eye.shadows == 0.0f && settings.eye.highlights == 0.0f && !settings.grading.on && settings.sharpness == 0.0f && lens_plain ( settings.lens );
+	return settings.exposure == 0.0f && settings.tone == POST_TONE_NONE && !( settings.bloom > 0.0f ) && settings.vignette == 0.0f && settings.saturation == 1.0f && settings.contrast == 1.0f && !settings.eye.automatic && settings.eye.shadows == 0.0f && settings.eye.highlights == 0.0f && !settings.grading.on && settings.sharpness == 0.0f && settings.grain == 0.0f && lens_plain ( settings.lens );
 
 }

@@ -450,6 +450,7 @@
     <ClCompile Include="src\graphics\fogs\fogs.cpp" />
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
     <ClCompile Include="src\graphics\grading\grading.cpp" />
+    <ClCompile Include="src\graphics\graining\graining.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
     <ClCompile Include="src\graphics\instances\instances.cpp" />
     <ClCompile Include="src\graphics\lamps\lamps.cpp" />
@@ -1412,6 +1413,7 @@
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp" />
     <ClCompile Include="src\tests\gradient_tests\gradient_tests.cpp" />
     <ClCompile Include="src\tests\grading_tests\grading_tests.cpp" />
+    <ClCompile Include="src\tests\graining_tests\graining_tests.cpp" />
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\graphing_tests\graphing_tests.cpp" />
     <ClCompile Include="src\tests\grids_tests\grids_tests.cpp" />
@@ -2500,6 +2502,7 @@
     <ClInclude Include="src\graphics\fogs\fogs.h" />
     <ClInclude Include="src\graphics\glyphs\glyphs.h" />
     <ClInclude Include="src\graphics\grading\grading.h" />
+    <ClInclude Include="src\graphics\graining\graining.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
     <ClInclude Include="src\graphics\instances\instances.h" />
     <ClInclude Include="src\graphics\lamps\lamps.h" />
@@ -3498,6 +3501,7 @@
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h" />
     <ClInclude Include="src\tests\gradient_tests\gradient_tests.h" />
     <ClInclude Include="src\tests\grading_tests\grading_tests.h" />
+    <ClInclude Include="src\tests\graining_tests\graining_tests.h" />
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\graphing_tests\graphing_tests.h" />
     <ClInclude Include="src\tests\grids_tests\grids_tests.h" />

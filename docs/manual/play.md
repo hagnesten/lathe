@@ -384,6 +384,7 @@ Every 3D view is lit into a half-float picture first, so light brighter than whi
 | `bloom_spread` | 0.5 | where the glow goes: near 0 it stays tight around the light, near 1 it reaches far; the amount of glow stays the same |
 | `bloom_color` | white | tints the glow |
 | `dirt`, `dirt_strength` | empty, 1 | a picture of smudges and dust on the glass, stretched over the view, which lights up where glow falls on it, and how strongly |
+| `grain`, `grain_size` | 0, 1 | film grain over the finished picture, 0 to 1, and how wide its specks are, in pixels of a picture 1080 high; it is strongest in middle tones, leaves black and white clean and changes 24 times a second |
 
 Bloom halves the picture six times, adding the light of each level together on the way back up with a tent filter, so a small bright spot spreads into a wide, soft glow; the first step takes only what is above the threshold and clamps very bright single pixels so they do not flicker. The curves are computed the same way on the graphics card and on the processor (`graphics::post_tone`). Editor handles are drawn after the finishing pass, so the gizmos keep their colors whatever the camera does. The scene view in the editor shows the scene without the camera's effects; the Game view shows them.
 
@@ -522,7 +523,7 @@ A light's `intensity` is a share of full white unless its `unit` says otherwise.
 
 `kelvin` gives the light the white of that temperature, multiplied by `color`, without changing how bright it is; 0 leaves the color alone. `range` still ends the light, so give a strong lamp a long one.
 
-A `photo_3d` beside the camera holds its settings: `aperture` (the f-number, 4), `shutter` (60 is 1/60 of a second) and `iso` (100). White on the screen is 1.2 * aperture * aperture * shutter * 100 / iso nits, 1152 for the settings above, which a camera without a `photo_3d` uses too. They only set how bright real units look; `aperture` also sets how much a `focus_3d` blurs, and nothing here adds grain. `exposure_3d` and `exposure` in `post_3d` work on top. Plain lights, glowing materials and skies do not depend on the camera's settings, except a sky with `nits` on, whose `intensity` is its brightness in nits.
+A `photo_3d` beside the camera holds its settings: `aperture` (the f-number, 4), `shutter` (60 is 1/60 of a second) and `iso` (100). White on the screen is 1.2 * aperture * aperture * shutter * 100 / iso nits, 1152 for the settings above, which a camera without a `photo_3d` uses too. They only set how bright real units look; `aperture` also sets how much a `focus_3d` blurs, and `grain` in `post_3d` adds grain. `exposure_3d` and `exposure` in `post_3d` work on top. Plain lights, glowing materials and skies do not depend on the camera's settings, except a sky with `nits` on, whose `intensity` is its brightness in nits.
 
 ![One room lit by bulbs of 800 and 250 lumens and the dusk outside, through three cameras alike but for their iso: 200, 800 and 3200](../media/light-units.png)
 

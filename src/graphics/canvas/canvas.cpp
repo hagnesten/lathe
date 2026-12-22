@@ -1191,7 +1191,7 @@ bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const sc
 
 	}
 
-	return post_finish ( paint.post, list, from, target.color, target.width, target.height, view.post );
+	return post_finish ( paint.post, list, from, target.color, target.width, target.height, view.time, view.post );
 
 }
 
