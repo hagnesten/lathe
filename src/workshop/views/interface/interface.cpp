@@ -1,5 +1,6 @@
 #include "workshop/views/interface/interface.h"
 #include "workshop/views/game/game.h"
+#include "workshop/calling/calling.h"
 #include "workshop/naming/naming.h"
 #include "workshop/picking/picking.h"
 #include "gui/widgets/viewport/viewport.h"
@@ -91,7 +92,7 @@ void workshop::views_interface_bar ( shell& made, bool narrow ) {
 	int32_t size = ui.nodes.count ( );
 
 	if ( gui::choice ( ui, "screen", previewing_sizes [ kept.size ].title, sizes, sized ) )
-		shell_act ( made, stock::text ( stock::writer ( ).add ( "interface_screen size=" ).add ( previewing_sizes [ sized ].name ).get ( ) ).get ( ) );
+		shell_act ( made, action_line ( "interface_screen" ).text ( "size", previewing_sizes [ sized ].name ) );
 
 	gui::tip ( ui, size, shell_tip ( made, "interface_screen" ).get ( ) );
 
@@ -106,7 +107,7 @@ void workshop::views_interface_bar ( shell& made, bool narrow ) {
 		int32_t language = ui.nodes.count ( );
 
 		if ( gui::choice ( ui, "language", names [ languages.current ].get ( ), names, spoken ) )
-			shell_act ( made, stock::text ( stock::writer ( ).add ( "game_language language=" ).add ( languages.tables [ spoken ].code ).get ( ) ).get ( ) );
+			shell_act ( made, action_line ( "game_language" ).text ( "language", languages.tables [ spoken ].code ) );
 
 		gui::tip ( ui, language, shell_tip ( made, "game_language" ).get ( ) );
 
@@ -144,7 +145,7 @@ int32_t workshop::views_interface_mark ( shell& made, const char* words, const c
 	int32_t at = ui.nodes.count ( );
 
 	if ( gui::selectable ( ui, words, shown ) )
-		shell_act ( made, stock::text ( stock::writer ( ).add ( "interface_show what=" ).add ( what ).add ( shown ? " shown=off" : " shown=on" ).get ( ) ).get ( ) );
+		shell_act ( made, action_line ( "interface_show" ).text ( "what", what ).text ( "shown", shown ? "off" : "on" ) );
 
 	gui::with_icon ( ui, at, shape );
 	gui::tip ( ui, at, note );

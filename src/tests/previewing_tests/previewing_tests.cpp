@@ -134,7 +134,7 @@ void tests::previewing_uses_widgets_when_not_picking ( check& report ) {
 		return;
 
 	shell_click ( bench.made, gui::node_kind::SELECTABLE, "Pick" );
-	report.expect ( !bench.made.previewing.picking && bench.made.log.back ( ).starts ( "interface_show what=pick shown=off" ), "the Pick switch runs interface_show" );
+	report.expect ( !bench.made.previewing.picking && bench.made.log.back ( ).starts ( "interface_show what=\"pick\" shown=\"off\"" ), "the Pick switch runs interface_show" );
 
 	previewing_center ( bench, "menu/Resume", at );
 	previewing_click ( bench, at [ 0 ], at [ 1 ] );

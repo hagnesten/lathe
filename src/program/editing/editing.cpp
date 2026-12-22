@@ -30,6 +30,7 @@
 #include "workshop/hub/hub.h"
 #include "workshop/starter/starter.h"
 #include "workshop/arranging/arranging.h"
+#include "workshop/calling/calling.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/keying/keying.h"
 #include "workshop/naming/naming.h"
@@ -1695,7 +1696,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			if ( shown && feed.empty ( ) && os::dialog_pick ( shown, "Run script", made.content_folder, "Scripts of editor actions", "*.steps", true, picked ) )
 				for ( const stock::text& one : picked )
-					workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "script_run path=" ).add ( workshop::actions_quoted ( one ) ).get ( ) ).get ( ) );
+					workshop::shell_act ( made, workshop::action_line ( "script_run" ).text ( "path", one ) );
 
 		}
 
