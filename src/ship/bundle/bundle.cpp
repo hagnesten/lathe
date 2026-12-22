@@ -752,7 +752,6 @@ bool ship::ship_shown ( const stock::text& path ) {
 void ship::ship_sound_files ( const ship_request& asked, stock::list < stock::text >& out ) {
 
 	stock::list < os::folder_entry > found;
-	stock::text shipped = stock::writer ( ).add ( stock::path_normalize ( asked.out ) ).letter ( '/' ).take ( );
 
 	if ( asked.content.empty ( ) )
 		return;
@@ -766,7 +765,9 @@ void ship::ship_sound_files ( const ship_request& asked, stock::list < stock::te
 		if ( one.folder || !sound || one.name.starts ( "." ) || one.name.find ( "/." ) >= 0 )
 			continue;
 
-		if ( !stock::path_normalize ( stock::path_join ( asked.content, one.name ) ).starts ( shipped.get ( ) ) && out.find ( one.name ) < 0 )
+		bool shipped = !asked.out.empty ( ) && stock::path_holds ( asked.out, stock::path_join ( asked.content, one.name ) );
+
+		if ( !shipped && out.find ( one.name ) < 0 )
 			out.push ( one.name );
 
 	}
