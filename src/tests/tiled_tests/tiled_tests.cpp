@@ -1,6 +1,7 @@
 #include "tests/tiled_tests/tiled_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/tiling_tests/tiling_tests.h"
+#include "tests/zstd_tests/zstd_tests.h"
 #include "maps/tiled/tmx/tmx.h"
 #include "maps/tiled/tmj/tmj.h"
 #include "maps/loading/loading.h"
@@ -223,6 +224,8 @@ stock::text tests::tiled_cells_text ( const stock::list < uint32_t >& cells, int
 		stock::deflate_zlib ( bytes.data ( ), bytes.count ( ), packed );
 	else if ( squeeze == "gzip" )
 		stock::deflate_gzip ( bytes.data ( ), bytes.count ( ), packed );
+	else if ( squeeze == "zstd" )
+		zstd_put_frame ( packed, 0, bytes, bytes.count ( ) );
 	else
 		packed = bytes;
 
@@ -902,12 +905,12 @@ bool tests::tiled_same ( const maps::map_document& a, const maps::map_document& 
 void tests::tiled_reads_tmx_in_every_encoding ( check& report ) {
 
 	maps::map_document sample;
-	const char* encodings [ 5 ] = { "csv", "base64", "base64", "base64", "xml" };
-	const char* compressions [ 5 ] = { "", "", "zlib", "gzip", "" };
+	const char* encodings [ ] = { "csv", "base64", "base64", "base64", "base64", "xml" };
+	const char* compressions [ ] = { "", "", "zlib", "gzip", "zstd", "" };
 
 	tiled_sample ( sample, false );
 
-	for ( int32_t i = 0; i < 5; i++ ) {
+	for ( int32_t i = 0; i < 6; i++ ) {
 
 		stock::text text = tiled_tmx ( sample, encodings [ i ], compressions [ i ], false );
 		maps::map_document read;
@@ -929,12 +932,12 @@ void tests::tiled_reads_tmx_in_every_encoding ( check& report ) {
 void tests::tiled_reads_tmj_in_every_encoding ( check& report ) {
 
 	maps::map_document sample;
-	const char* encodings [ 4 ] = { "list", "base64", "base64", "base64" };
-	const char* compressions [ 4 ] = { "", "", "zlib", "gzip" };
+	const char* encodings [ ] = { "list", "base64", "base64", "base64", "base64" };
+	const char* compressions [ ] = { "", "", "zlib", "gzip", "zstd" };
 
 	tiled_sample ( sample, false );
 
-	for ( int32_t i = 0; i < 4; i++ ) {
+	for ( int32_t i = 0; i < 5; i++ ) {
 
 		stock::text text = tiled_tmj ( sample, encodings [ i ], compressions [ i ], false );
 		maps::map_document read;
@@ -1080,11 +1083,12 @@ void tests::tiled_refuses_damaged_maps_with_reasons ( check& report ) {
 	report.expect ( refused ( swapped ( good, "1,2,3,4,", "1,2," ), false, "holds 10 tiles for 12 cells" ), why.get ( ) );
 	report.expect ( refused ( swapped ( good, "1,2,3,4,", "1,x,3,4," ), false, "not a tile number" ), why.get ( ) );
 	report.expect ( refused ( swapped ( good, "width=\"4\" height=\"3\">", "width=\"5000\" height=\"3\">" ), false, "4096 cells a side" ), why.get ( ) );
+	report.expect ( refused ( swapped ( good, "width=\"4\" height=\"3\" tilewidth", "width=\"1000000000\" height=\"3\" tilewidth" ), false, "larger than a billion pixels" ), why.get ( ) );
 	report.expect ( refused ( swapped ( good, "firstgid=\"1\"", "firstgid=\"0\"" ), false, "first gid" ), why.get ( ) );
 
 	stock::text packed = tiled_tmx ( sample, "base64", "zlib", false );
 
-	report.expect ( refused ( swapped ( packed, "zlib", "zstd" ), false, "zstd" ), why.get ( ) );
+	report.expect ( refused ( swapped ( packed, "zlib", "zstd" ), false, "zstd data is damaged" ), why.get ( ) );
 	report.expect ( refused ( swapped ( packed, "zlib", "gzip" ), false, "does not inflate" ), why.get ( ) );
 	report.expect ( refused ( swapped ( packed, "encoding=\"base64\" compression=\"zlib\">\n", "encoding=\"base64\" compression=\"zlib\">\n!!" ), false, "does not decode" ), why.get ( ) );
 

@@ -1,5 +1,6 @@
 #include "maps/tiled/tmx/tmx.h"
 #include "maps/tiled/data/data.h"
+#include "maps/tiled/shared/shared.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/strings/writer/writer.h"
@@ -170,17 +171,7 @@ bool maps::tmx_tileset ( const stock::xml_document& xml, int32_t node, map_tiles
 
 	}
 
-	if ( !out.collection && ( out.tile_width <= 0 || out.tile_height <= 0 ) ) {
-
-		why = stock::text ( stock::writer ( ).add ( "tileset " ).add ( out.name ).add ( " has no tile size" ).get ( ) );
-
-		return false;
-
-	}
-
-	map_tileset_grid ( out );
-
-	return true;
+	return tiled_tileset_fine ( out, why );
 
 }
 
@@ -260,60 +251,30 @@ bool maps::tmx_tile_layer ( const stock::xml_document& xml, int32_t node, map_la
 
 	}
 
-	int64_t left = 0;
-	int64_t top = 0;
-	int64_t right = 0;
-	int64_t bottom = 0;
-	bool any = false;
+	stock::list < tiled_chunk > chunks;
+	stock::list < uint32_t > cells;
+	int32_t next = 0;
 
-	for ( int32_t chunk = first; chunk >= 0; chunk = stock::xml_next_named ( xml, chunk ) ) {
+	for ( int32_t chunk = first; chunk >= 0; chunk = stock::xml_next_named ( xml, chunk ) )
+		chunks.push ( tiled_chunk { tmx_whole ( xml, chunk, "x", 0 ), tmx_whole ( xml, chunk, "y", 0 ), tmx_whole ( xml, chunk, "width", 0 ), tmx_whole ( xml, chunk, "height", 0 ) } );
 
-		int64_t x = tmx_whole ( xml, chunk, "x", 0 );
-		int64_t y = tmx_whole ( xml, chunk, "y", 0 );
-		int64_t wide = tmx_whole ( xml, chunk, "width", 0 );
-		int64_t high = tmx_whole ( xml, chunk, "height", 0 );
-
-		if ( !map_cells_fit ( wide, high, why ) || x < -( 1ll << 30 ) || y < -( 1ll << 30 ) || x > ( 1ll << 30 ) || y > ( 1ll << 30 ) )
-			return map_fail ( "a chunk of an infinite layer is out of range", why );
-
-		left = any ? stock::min ( left, x ) : x;
-		top = any ? stock::min ( top, y ) : y;
-		right = any ? stock::max ( right, x + wide ) : x + wide;
-		bottom = any ? stock::max ( bottom, y + high ) : y + high;
-		any = true;
-
-	}
-
-	if ( !map_cells_fit ( right - left, bottom - top, why ) )
+	if ( !tiled_chunks_fit ( chunks, made, why ) )
 		return false;
 
-	made.x = static_cast < int32_t > ( left );
-	made.y = static_cast < int32_t > ( top );
-	made.width = static_cast < int32_t > ( right - left );
-	made.height = static_cast < int32_t > ( bottom - top );
-	made.cells.fill ( made.width * made.height, 0 );
-
 	for ( int32_t chunk = first; chunk >= 0; chunk = stock::xml_next_named ( xml, chunk ) ) {
 
-		int64_t x = tmx_whole ( xml, chunk, "x", 0 ) - left;
-		int64_t y = tmx_whole ( xml, chunk, "y", 0 ) - top;
-		int64_t wide = tmx_whole ( xml, chunk, "width", 0 );
-		int64_t high = tmx_whole ( xml, chunk, "height", 0 );
-		stock::list < uint32_t > cells;
+		const tiled_chunk& one = chunks [ next++ ];
 
-		if ( !tmx_cells ( xml, chunk, wide * high, cells, why ) )
+		if ( !tmx_cells ( xml, chunk, one.width * one.height, cells, why ) )
 			return false;
 
-		for ( int64_t row = 0; row < high; row++ )
-			for ( int64_t column = 0; column < wide; column++ )
-				made.cells [ static_cast < int32_t > ( ( y + row ) * made.width + x + column ) ] = cells [ static_cast < int32_t > ( row * wide + column ) ];
+		tiled_chunk_put ( one, cells, made );
 
 	}
 
 	return true;
 
 }
-
 bool maps::tmx_object ( const stock::xml_document& xml, int32_t node, map_object& out, stock::text& why ) {
 
 	const char* name = tmx_text ( xml, node, "name" );
@@ -370,15 +331,7 @@ bool maps::tmx_object ( const stock::xml_document& xml, int32_t node, map_object
 
 	}
 
-	if ( !( out.x == out.x ) || !( out.y == out.y ) || !( out.width >= 0.0 ) || !( out.height >= 0.0 ) ) {
-
-		why = stock::text ( stock::writer ( ).add ( "object " ).number ( out.id ).add ( " has a place or size that is not a number" ).get ( ) );
-
-		return false;
-
-	}
-
-	return true;
+	return tiled_object_fine ( out, why );
 
 }
 
@@ -400,7 +353,7 @@ void maps::tmx_layer_common ( const stock::xml_document& xml, int32_t node, map_
 bool maps::tmx_layers ( const stock::xml_document& xml, int32_t node, int32_t parent, int32_t depth, map_document& out, stock::text& why ) {
 
 	if ( depth > MAP_DEPTH_MOST )
-		return map_fail ( "the map's groups nest deeper than 64", why );
+		return map_most ( "the map nests", MAP_DEPTH_MOST, "groups", why );
 
 	for ( int32_t child = xml.nodes [ node ].first; child != XML_NO_NODE; child = xml.nodes [ child ].next ) {
 
@@ -414,7 +367,7 @@ bool maps::tmx_layers ( const stock::xml_document& xml, int32_t node, int32_t pa
 			continue;
 
 		if ( out.layers.count ( ) >= MAP_LAYERS_MOST )
-			return map_fail ( "the map has more than 4096 layers", why );
+			return map_most ( "the map has", MAP_LAYERS_MOST, "layers", why );
 
 		tmx_layer_common ( xml, child, made );
 		made.parent = parent;
@@ -437,7 +390,7 @@ bool maps::tmx_layers ( const stock::xml_document& xml, int32_t node, int32_t pa
 				map_object object;
 
 				if ( made.objects.count ( ) >= MAP_OBJECTS_MOST )
-					return map_fail ( "an object layer has more than 262144 objects", why );
+					return map_most ( "an object layer has", MAP_OBJECTS_MOST, "objects", why );
 
 				if ( !tmx_object ( xml, one, object, why ) )
 					return false;
@@ -498,23 +451,14 @@ bool maps::tmx_read ( const char* letters, int32_t size, map_document& out, stoc
 	const char* infinite = tmx_text ( xml, 0, "infinite" );
 
 	out.orientation = stock::text ( orientation ? orientation : "orthogonal" );
-
-	if ( !( out.orientation == "orthogonal" ) ) {
-
-		why = stock::text ( stock::writer ( ).add ( "the map is " ).add ( out.orientation ).add ( "; Lathe's tile maps are orthogonal" ).get ( ) );
-
-		return false;
-
-	}
-
 	out.width = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, 0, "width", 0 ), 0, 1 << 30 ) );
 	out.height = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, 0, "height", 0 ), 0, 1 << 30 ) );
 	out.tile_width = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, 0, "tilewidth", 0 ), 0, 1 << 20 ) );
 	out.tile_height = static_cast < int32_t > ( stock::clamp < int64_t > ( tmx_whole ( xml, 0, "tileheight", 0 ), 0, 1 << 20 ) );
 	out.infinite = infinite && stock::equal ( infinite, "1" );
 
-	if ( out.tile_width <= 0 || out.tile_height <= 0 )
-		return map_fail ( "the map has no tile size", why );
+	if ( !tiled_document_fine ( out, why ) )
+		return false;
 
 	tmx_properties ( xml, 0, nullptr, 0, out.properties );
 
@@ -523,13 +467,10 @@ bool maps::tmx_read ( const char* letters, int32_t size, map_document& out, stoc
 		map_tileset made;
 		const char* source = tmx_text ( xml, node, "source" );
 
-		if ( out.tilesets.count ( ) >= MAP_TILESETS_MOST )
-			return map_fail ( "the map has more than 1024 tilesets", why );
-
 		made.first = tmx_whole ( xml, node, "firstgid", 0 );
 
-		if ( made.first < 1 || made.first > MAP_GID_MASK )
-			return map_fail ( "a tileset's first gid is not a number from 1", why );
+		if ( !tiled_tileset_room ( out, made.first, why ) )
+			return false;
 
 		if ( source && source [ 0 ] )
 			made.source = stock::text ( source );
@@ -539,12 +480,6 @@ bool maps::tmx_read ( const char* letters, int32_t size, map_document& out, stoc
 		out.tilesets.push ( stock::move ( made ) );
 
 	}
-
-	map_level level;
-
-	level.width = out.width * out.tile_width;
-	level.height = out.height * out.tile_height;
-	out.levels.push ( level );
 
 	return tmx_layers ( xml, 0, -1, 0, out, why );
 

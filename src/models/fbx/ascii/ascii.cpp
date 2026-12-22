@@ -183,7 +183,7 @@ bool models::fbx_ascii_element ( fbx_ascii_run& run, int32_t parent, int32_t dep
 		run.at++;
 
 		if ( depth + 1 > FBX_DEPTH_MOST )
-			return fbx_ascii_fail ( run, "elements nest deeper than 64", why );
+			return fbx_ascii_fail ( run, "elements nest too deep", why );
 
 		if ( marked >= 0 )
 			return fbx_ascii_array ( run, element, marked, why );

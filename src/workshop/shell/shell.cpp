@@ -342,6 +342,15 @@ bool workshop::shell_leave_project ( shell& made ) {
 	made.content_tree_root = stock::text ( );
 	made.content_tree_at = -1000000;
 	made.content_search = stock::text ( );
+	made.content_everything.clear ( );
+	made.content_everything_root = stock::text ( );
+	made.content_everything_at = -1000000;
+	made.content_labels.clear ( );
+	made.content_saved.clear ( );
+	made.content_labels_at = -1000000;
+	made.content_log_last = stock::text ( );
+	made.content_unused.clear ( );
+	made.defaults_changed.clear ( );
 	made.hierarchy_search = stock::text ( );
 	made.folded.clear ( );
 	made.problems = code::problems ( );

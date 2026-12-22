@@ -9,6 +9,14 @@ bool maps::map_fail ( const char* what, stock::text& why ) {
 
 }
 
+bool maps::map_most ( const char* what, int64_t most, const char* things, stock::text& why ) {
+
+	why = stock::writer ( ).add ( what ).add ( " more than " ).number ( most ).letter ( ' ' ).add ( things ).take ( );
+
+	return false;
+
+}
+
 int32_t maps::map_tileset_of ( const map_document& document, uint32_t gid ) {
 
 	int64_t id = gid & MAP_GID_MASK;
@@ -29,7 +37,7 @@ bool maps::map_cells_fit ( int64_t width, int64_t height, stock::text& why ) {
 
 	if ( width < 0 || height < 0 || width > MAP_SIDE_MOST || height > MAP_SIDE_MOST || width * height > MAP_CELLS_MOST ) {
 
-		why = stock::text ( stock::writer ( ).add ( "a layer is " ).number ( width ).letter ( 'x' ).number ( height ).add ( " cells; Lathe takes layers up to 4096 cells a side" ).get ( ) );
+		why = stock::text ( stock::writer ( ).add ( "a layer is " ).number ( width ).letter ( 'x' ).number ( height ).add ( " cells; Lathe takes layers up to " ).number ( MAP_SIDE_MOST ).add ( " cells a side" ).get ( ) );
 
 		return false;
 

@@ -1162,6 +1162,9 @@
     <Filter Include="src\maps\tiled\data">
       <UniqueIdentifier>{9CED0370-3482-CDAE-CDB1-01E254CDC5A2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\maps\tiled\shared">
+      <UniqueIdentifier>{F3931A4A-DA76-9F6D-5CB1-AD954F531B56}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\maps\tiled\tmj">
       <UniqueIdentifier>{7003CDE3-6580-81E8-BAB6-9167551699B1}</UniqueIdentifier>
     </Filter>
@@ -4734,6 +4737,9 @@
     <ClCompile Include="src\maps\tiled\data\data.cpp">
       <Filter>src\maps\tiled\data</Filter>
     </ClCompile>
+    <ClCompile Include="src\maps\tiled\shared\shared.cpp">
+      <Filter>src\maps\tiled\shared</Filter>
+    </ClCompile>
     <ClCompile Include="src\maps\tiled\tmj\tmj.cpp">
       <Filter>src\maps\tiled\tmj</Filter>
     </ClCompile>
@@ -7984,6 +7990,9 @@
     </ClInclude>
     <ClInclude Include="src\maps\tiled\data\data.h">
       <Filter>src\maps\tiled\data</Filter>
+    </ClInclude>
+    <ClInclude Include="src\maps\tiled\shared\shared.h">
+      <Filter>src\maps\tiled\shared</Filter>
     </ClInclude>
     <ClInclude Include="src\maps\tiled\tmj\tmj.h">
       <Filter>src\maps\tiled\tmj</Filter>

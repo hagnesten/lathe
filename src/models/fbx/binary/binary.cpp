@@ -97,7 +97,7 @@ bool models::fbx_binary_list ( fbx_binary_run& run, int64_t at, int64_t end, int
 		if ( cursor < static_cast < int64_t > ( finish ) ) {
 
 			if ( depth + 1 > FBX_DEPTH_MOST )
-				return fbx_binary_fail ( at, "records nest deeper than 64", why );
+				return fbx_binary_fail ( at, "records nest too deep", why );
 
 			if ( !fbx_binary_list ( run, cursor, static_cast < int64_t > ( finish ), element, depth + 1, false, why ) )
 				return false;

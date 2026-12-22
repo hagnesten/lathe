@@ -2,6 +2,7 @@
 #include "maps/map/map.h"
 #include "stock/codecs/base64/base64.h"
 #include "stock/codecs/inflate/inflate.h"
+#include "stock/codecs/zstd/unpacking/unpacking.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/strings/writer/writer.h"
 
@@ -76,7 +77,7 @@ bool maps::data_base64 ( const char* letters, int32_t size, const char* compress
 		return data_bytes ( bytes, count, out, why );
 
 	if ( squeeze == "zstd" )
-		return map_fail ( "a tile layer is compressed with zstd, which Lathe does not read; save the map with zlib or gzip", why );
+		return stock::zstd_unpack ( bytes.data ( ), bytes.count ( ), count * 4, opened ) ? data_bytes ( opened, count, out, why ) : map_fail ( "a tile layer's zstd data is damaged or larger than the layer", why );
 
 	if ( !( squeeze == "zlib" ) && !( squeeze == "gzip" ) ) {
 

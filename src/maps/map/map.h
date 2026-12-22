@@ -150,6 +150,8 @@ namespace maps {
 
 	bool map_fail ( const char* what, stock::text& why );
 
+	bool map_most ( const char* what, int64_t most, const char* things, stock::text& why );
+
 	int32_t map_tileset_of ( const map_document& document, uint32_t gid );
 
 	bool map_cells_fit ( int64_t width, int64_t height, stock::text& why );

@@ -95,7 +95,7 @@ bool maps::ldtk_tiles ( const stock::json_document& json, int32_t list, const ma
 	for ( map_layer& one : stacked ) {
 
 		if ( out.layers.count ( ) >= MAP_LAYERS_MOST )
-			return map_fail ( "the map has more than 4096 layers", why );
+			return map_most ( "the map has", MAP_LAYERS_MOST, "layers", why );
 
 		out.layers.push ( stock::move ( one ) );
 
@@ -208,7 +208,7 @@ bool maps::ldtk_layer ( const stock::json_document& json, int32_t node, int32_t 
 		return false;
 
 	if ( out.layers.count ( ) >= MAP_LAYERS_MOST )
-		return map_fail ( "the map has more than 4096 layers", why );
+		return map_most ( "the map has", MAP_LAYERS_MOST, "layers", why );
 
 	int32_t tileset = ldtk_tileset_uid ( out, tmj_whole ( json, node, "__tilesetDefUid", -1, -1, 1ll << 40 ) );
 
@@ -223,7 +223,7 @@ bool maps::ldtk_layer ( const stock::json_document& json, int32_t node, int32_t 
 			map_object made;
 
 			if ( base.objects.count ( ) >= MAP_OBJECTS_MOST )
-				return map_fail ( "an entity layer has more than 262144 entities", why );
+				return map_most ( "an entity layer has", MAP_OBJECTS_MOST, "entities", why );
 
 			if ( !ldtk_entity ( json, one, out, made, why ) )
 				return false;
@@ -390,7 +390,7 @@ bool maps::ldtk_read ( const char* letters, int32_t size, map_document& out, sto
 		const char* image = tmj_text ( json, node, "relPath" );
 
 		if ( out.tilesets.count ( ) >= MAP_TILESETS_MOST )
-			return map_fail ( "the project has more than 1024 tilesets", why );
+			return map_most ( "the project has", MAP_TILESETS_MOST, "tilesets", why );
 
 		made.first = next;
 		made.uid = static_cast < int32_t > ( tmj_whole ( json, node, "uid", -1, -1, 0x7FFFFFFF ) );

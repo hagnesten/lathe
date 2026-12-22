@@ -205,7 +205,7 @@ Double click a `.tmx`, `.tmj` or `.ldtk` file in the Content view to run it.
 | --- | --- |
 | Map | Orthogonal maps, finite and infinite; isometric, staggered and hexagonal maps are refused, as Lathe's tile maps are square grids |
 | Tilesets | Embedded and external (`.tsx`, `.tsj`), with their pictures, tile size, columns, count, margin and spacing; first gids as the map gives them |
-| Tile layers | CSV, base64, base64 compressed with zlib or gzip, and the old one-element-per-tile XML; the chunks of infinite maps, laid together from the leftmost and topmost chunk; the horizontal, vertical and diagonal flip flags of each tile. zstd is refused with a reason |
+| Tile layers | CSV, base64, base64 compressed with zlib, gzip or Zstandard, and the old one-element-per-tile XML; the chunks of infinite maps, laid together from the leftmost and topmost chunk; the horizontal, vertical and diagonal flip flags of each tile |
 | Object layers | Rectangles, ellipses, points, polygons, polylines, text and tile objects, with name, class (or the older type), place, size, rotation and visibility |
 | Image layers | The picture, placed at the layer's offset |
 | Groups | Groups at any depth, their offsets carried by their entity |

@@ -363,6 +363,7 @@ SOURCES = \
 	src/maps/loading/loading.cpp \
 	src/maps/map/map.cpp \
 	src/maps/tiled/data/data.cpp \
+	src/maps/tiled/shared/shared.cpp \
 	src/maps/tiled/tmj/tmj.cpp \
 	src/maps/tiled/tmx/tmx.cpp \
 	src/match/feeding/feeding.cpp \
@@ -1474,6 +1475,7 @@ HEADERS = \
 	src/maps/loading/loading.h \
 	src/maps/map/map.h \
 	src/maps/tiled/data/data.h \
+	src/maps/tiled/shared/shared.h \
 	src/maps/tiled/tmj/tmj.h \
 	src/maps/tiled/tmx/tmx.h \
 	src/match/feeding/feeding.h \

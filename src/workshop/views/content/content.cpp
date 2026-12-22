@@ -475,10 +475,12 @@ void workshop::views_content_details ( shell& made, bool searching, int32_t foun
 
 	if ( !narrow ) {
 
-		int32_t path = gui::label ( ui, picked->path.get ( ), gui::tone::TEXT_DIM );
+		stock::text whole = made.at && made.at->game ? querying_relative ( browsing_root ( *made.at->game ), picked->path ) : picked->path;
+		int32_t path = gui::label ( ui, whole.get ( ), gui::tone::TEXT_DIM );
 
 		gui::grow ( ui, path, 1.0f );
 		gui::keep_end ( ui, path );
+		ui.nodes [ path ].tip = picked->path;
 
 	}
 

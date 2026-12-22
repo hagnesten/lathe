@@ -1,5 +1,6 @@
 #include "maps/tiled/tmj/tmj.h"
 #include "maps/tiled/data/data.h"
+#include "maps/tiled/shared/shared.h"
 #include "maps/tiled/tmx/tmx.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/strings/writer/writer.h"
@@ -123,17 +124,7 @@ bool maps::tmj_tileset ( const stock::json_document& json, int32_t node, map_til
 	out.collection = out.image.empty ( );
 	tmj_properties ( json, node, out.properties );
 
-	if ( !out.collection && ( out.tile_width <= 0 || out.tile_height <= 0 ) ) {
-
-		why = stock::text ( stock::writer ( ).add ( "tileset " ).add ( out.name ).add ( " has no tile size" ).get ( ) );
-
-		return false;
-
-	}
-
-	map_tileset_grid ( out );
-
-	return true;
+	return tiled_tileset_fine ( out, why );
 
 }
 
@@ -200,60 +191,30 @@ bool maps::tmj_tile_layer ( const stock::json_document& json, int32_t node, map_
 
 	}
 
-	int64_t left = 0;
-	int64_t top = 0;
-	int64_t right = 0;
-	int64_t bottom = 0;
-	bool any = false;
+	stock::list < tiled_chunk > placed;
+	stock::list < uint32_t > cells;
+	int32_t next = 0;
 
-	for ( int32_t chunk = json.nodes [ chunks ].first; chunk != JSON_NO_NODE; chunk = json.nodes [ chunk ].next ) {
+	for ( int32_t chunk = json.nodes [ chunks ].first; chunk != JSON_NO_NODE; chunk = json.nodes [ chunk ].next )
+		placed.push ( tiled_chunk { tmj_whole ( json, chunk, "x", 0, -TILED_REACH, TILED_REACH ), tmj_whole ( json, chunk, "y", 0, -TILED_REACH, TILED_REACH ), tmj_whole ( json, chunk, "width", 0, -1, TILED_REACH ), tmj_whole ( json, chunk, "height", 0, -1, TILED_REACH ) } );
 
-		int64_t x = tmj_whole ( json, chunk, "x", 0, -( 1ll << 30 ), 1ll << 30 );
-		int64_t y = tmj_whole ( json, chunk, "y", 0, -( 1ll << 30 ), 1ll << 30 );
-		int64_t wide = tmj_whole ( json, chunk, "width", 0, -1, 1ll << 40 );
-		int64_t high = tmj_whole ( json, chunk, "height", 0, -1, 1ll << 40 );
-
-		if ( !map_cells_fit ( wide, high, why ) )
-			return false;
-
-		left = any ? stock::min ( left, x ) : x;
-		top = any ? stock::min ( top, y ) : y;
-		right = any ? stock::max ( right, x + wide ) : x + wide;
-		bottom = any ? stock::max ( bottom, y + high ) : y + high;
-		any = true;
-
-	}
-
-	if ( !map_cells_fit ( right - left, bottom - top, why ) )
+	if ( !tiled_chunks_fit ( placed, made, why ) )
 		return false;
 
-	made.x = static_cast < int32_t > ( left );
-	made.y = static_cast < int32_t > ( top );
-	made.width = static_cast < int32_t > ( right - left );
-	made.height = static_cast < int32_t > ( bottom - top );
-	made.cells.fill ( made.width * made.height, 0 );
-
 	for ( int32_t chunk = json.nodes [ chunks ].first; chunk != JSON_NO_NODE; chunk = json.nodes [ chunk ].next ) {
 
-		int64_t x = tmj_whole ( json, chunk, "x", 0, -( 1ll << 30 ), 1ll << 30 ) - left;
-		int64_t y = tmj_whole ( json, chunk, "y", 0, -( 1ll << 30 ), 1ll << 30 ) - top;
-		int64_t wide = tmj_whole ( json, chunk, "width", 0, 0, MAP_SIDE_MOST );
-		int64_t high = tmj_whole ( json, chunk, "height", 0, 0, MAP_SIDE_MOST );
-		stock::list < uint32_t > cells;
+		const tiled_chunk& one = placed [ next++ ];
 
-		if ( !tmj_cells ( json, node, stock::json_member ( json, chunk, "data" ), wide * high, cells, why ) )
+		if ( !tmj_cells ( json, node, stock::json_member ( json, chunk, "data" ), one.width * one.height, cells, why ) )
 			return false;
 
-		for ( int64_t row = 0; row < high; row++ )
-			for ( int64_t column = 0; column < wide; column++ )
-				made.cells [ static_cast < int32_t > ( ( y + row ) * made.width + x + column ) ] = cells [ static_cast < int32_t > ( row * wide + column ) ];
+		tiled_chunk_put ( one, cells, made );
 
 	}
 
 	return true;
 
 }
-
 bool maps::tmj_points ( const stock::json_document& json, int32_t node, stock::list < map_point >& out ) {
 
 	out.clear ( );
@@ -330,22 +291,14 @@ bool maps::tmj_object ( const stock::json_document& json, int32_t node, map_obje
 
 	}
 
-	if ( !( out.x == out.x ) || !( out.y == out.y ) || !( out.width >= 0.0 ) || !( out.height >= 0.0 ) ) {
-
-		why = stock::text ( stock::writer ( ).add ( "object " ).number ( out.id ).add ( " has a place or size that is not a number" ).get ( ) );
-
-		return false;
-
-	}
-
-	return true;
+	return tiled_object_fine ( out, why );
 
 }
 
 bool maps::tmj_layers ( const stock::json_document& json, int32_t list, int32_t parent, int32_t depth, map_document& out, stock::text& why ) {
 
 	if ( depth > MAP_DEPTH_MOST )
-		return map_fail ( "the map's groups nest deeper than 64", why );
+		return map_most ( "the map nests", MAP_DEPTH_MOST, "groups", why );
 
 	if ( stock::json_kind_of ( json, list ) != stock::json_kind::LIST )
 		return true;
@@ -360,7 +313,7 @@ bool maps::tmj_layers ( const stock::json_document& json, int32_t list, int32_t 
 			continue;
 
 		if ( out.layers.count ( ) >= MAP_LAYERS_MOST )
-			return map_fail ( "the map has more than 4096 layers", why );
+			return map_most ( "the map has", MAP_LAYERS_MOST, "layers", why );
 
 		made.name = stock::text ( name ? name : "" );
 		made.parent = parent;
@@ -391,7 +344,7 @@ bool maps::tmj_layers ( const stock::json_document& json, int32_t list, int32_t 
 				map_object object;
 
 				if ( made.objects.count ( ) >= MAP_OBJECTS_MOST )
-					return map_fail ( "an object layer has more than 262144 objects", why );
+					return map_most ( "an object layer has", MAP_OBJECTS_MOST, "objects", why );
 
 				if ( !tmj_object ( json, one, object, why ) )
 					return false;
@@ -455,23 +408,14 @@ bool maps::tmj_read ( const char* letters, int32_t size, map_document& out, stoc
 	}
 
 	out.orientation = stock::text ( orientation ? orientation : "orthogonal" );
-
-	if ( !( out.orientation == "orthogonal" ) ) {
-
-		why = stock::text ( stock::writer ( ).add ( "the map is " ).add ( out.orientation ).add ( "; Lathe's tile maps are orthogonal" ).get ( ) );
-
-		return false;
-
-	}
-
 	out.width = static_cast < int32_t > ( tmj_whole ( json, 0, "width", 0, 0, 1 << 30 ) );
 	out.height = static_cast < int32_t > ( tmj_whole ( json, 0, "height", 0, 0, 1 << 30 ) );
 	out.tile_width = static_cast < int32_t > ( tmj_whole ( json, 0, "tilewidth", 0, 0, 1 << 20 ) );
 	out.tile_height = static_cast < int32_t > ( tmj_whole ( json, 0, "tileheight", 0, 0, 1 << 20 ) );
 	out.infinite = tmj_truth ( json, 0, "infinite", false );
 
-	if ( out.tile_width <= 0 || out.tile_height <= 0 )
-		return map_fail ( "the map has no tile size", why );
+	if ( !tiled_document_fine ( out, why ) )
+		return false;
 
 	tmj_properties ( json, 0, out.properties );
 
@@ -482,13 +426,10 @@ bool maps::tmj_read ( const char* letters, int32_t size, map_document& out, stoc
 		map_tileset made;
 		const char* source = tmj_text ( json, node, "source" );
 
-		if ( out.tilesets.count ( ) >= MAP_TILESETS_MOST )
-			return map_fail ( "the map has more than 1024 tilesets", why );
-
 		made.first = tmj_whole ( json, node, "firstgid", 0, 0, 1ll << 40 );
 
-		if ( made.first < 1 || made.first > MAP_GID_MASK )
-			return map_fail ( "a tileset's first gid is not a number from 1", why );
+		if ( !tiled_tileset_room ( out, made.first, why ) )
+			return false;
 
 		if ( source && source [ 0 ] )
 			made.source = stock::text ( source );
@@ -498,12 +439,6 @@ bool maps::tmj_read ( const char* letters, int32_t size, map_document& out, stoc
 		out.tilesets.push ( stock::move ( made ) );
 
 	}
-
-	map_level level;
-
-	level.width = out.width * out.tile_width;
-	level.height = out.height * out.tile_height;
-	out.levels.push ( level );
 
 	return tmj_layers ( json, stock::json_member ( json, 0, "layers" ), -1, 0, out, why );
 

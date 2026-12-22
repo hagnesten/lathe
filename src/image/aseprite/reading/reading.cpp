@@ -328,7 +328,7 @@ bool image::aseprite_layer_chunk ( aseprite_run& run, aseprite_reader& in, stock
 
 	if ( out.layers.count ( ) >= ASEPRITE_LAYERS_MOST ) {
 
-		why = stock::text ( "the file has more than 4096 layers" );
+		why = stock::writer ( ).add ( "the file has more than " ).number ( ASEPRITE_LAYERS_MOST ).add ( " layers" ).take ( );
 
 		return false;
 

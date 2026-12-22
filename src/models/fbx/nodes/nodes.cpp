@@ -69,7 +69,7 @@ bool models::fbx_worlds ( fbx_file& file, model& out, stock::text& why ) {
 
 			if ( ++depth > MODEL_DEPTH_MOST ) {
 
-				why = stock::text ( "the nodes nest deeper than 64 or loop" );
+				why = stock::text ( "the nodes nest too deep or loop" );
 
 				return false;
 

@@ -235,6 +235,7 @@ void tests::needs_show_in_the_inspector_and_the_search ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "old.wav" ) && shell_node ( made, gui::node_kind::TEXT, "level.tmx" ) && !shell_node ( made, gui::node_kind::TEXT, "coin.wav" ), "the search finds what nothing uses" );
+	report.expect ( workshop::shell_leave_project ( made ) && made.content_unused.count ( ) == 0 && made.content_everything.empty ( ) && made.content_labels.empty ( ), "another project starts without this one's files and labels" );
 
 }
 

@@ -357,6 +357,7 @@
     <ClCompile Include="src\maps\loading\loading.cpp" />
     <ClCompile Include="src\maps\map\map.cpp" />
     <ClCompile Include="src\maps\tiled\data\data.cpp" />
+    <ClCompile Include="src\maps\tiled\shared\shared.cpp" />
     <ClCompile Include="src\maps\tiled\tmj\tmj.cpp" />
     <ClCompile Include="src\maps\tiled\tmx\tmx.cpp" />
     <ClCompile Include="src\match\feeding\feeding.cpp" />
@@ -1442,6 +1443,7 @@
     <ClInclude Include="src\maps\loading\loading.h" />
     <ClInclude Include="src\maps\map\map.h" />
     <ClInclude Include="src\maps\tiled\data\data.h" />
+    <ClInclude Include="src\maps\tiled\shared\shared.h" />
     <ClInclude Include="src\maps\tiled\tmj\tmj.h" />
     <ClInclude Include="src\maps\tiled\tmx\tmx.h" />
     <ClInclude Include="src\match\feeding\feeding.h" />
