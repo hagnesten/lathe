@@ -282,6 +282,37 @@ namespace workshop {
 
 	};
 
+	struct hierarchy_view {
+
+		stock::text search;
+		stock::list < uint64_t > folded;
+		uint64_t renaming = 0;
+		bool rename_focus = false;
+		row_drag dragging;
+
+	};
+
+	struct finder_view {
+
+		bool open = false;
+		bool shown = false;
+		find_target target;
+		stock::text typed;
+		stock::list < stock::text > files;
+		stock::text root;
+		stock::text start;
+
+	};
+
+	struct new_scene_view {
+
+		bool asked = false;
+		bool shown = false;
+		int32_t chosen = 0;
+		stock::text name;
+
+	};
+
 	struct shell_project {
 
 		document* doc = nullptr;
@@ -341,24 +372,11 @@ namespace workshop {
 		color_picking picking;
 		ramp_editing ramping;
 		stock::list < stock::text > folded_sections;
-		stock::text hierarchy_search;
-		stock::list < uint64_t > folded;
-		uint64_t renaming = 0;
-		bool rename_focus = false;
-		row_drag row_dragging;
+		hierarchy_view hierarchy;
 		context_menu context;
 		file_carry carrying;
-		bool finding = false;
-		find_target reference;
-		bool finder_shown = false;
-		stock::text finder_typed;
-		stock::list < stock::text > finder_files;
-		stock::text finder_root;
-		stock::text finder_start;
-		bool scene_asked = false;
-		bool scene_shown = false;
-		int32_t scene_template = 0;
-		stock::text scene_name;
+		finder_view finder;
+		new_scene_view new_scene;
 		stock::text settings_browse;
 		int32_t history_seen = -1;
 		code::problems problems;

@@ -105,7 +105,7 @@ void tests::shell_hierarchy_reorders_children_at_row_edges ( check& report ) {
 	shell_frame_point ( made, from.x + 30.0f, from.y + from.height * 0.5f, true );
 	shell_frame_point ( made, onto.x + 30.0f, onto.y + 2.0f, true );
 	shell_frame_point ( made, onto.x + 32.0f, onto.y + 2.0f, true );
-	report.expect ( made.row_dragging.moving && workshop::views_hierarchy_edge ( made, made.rows [ 0 ], made.rows [ 0 ].box.y ) == 0, "a row is being dragged, and a top-level row has no edges to drop between" );
+	report.expect ( made.hierarchy.dragging.moving && workshop::views_hierarchy_edge ( made, made.rows [ 0 ], made.rows [ 0 ].box.y ) == 0, "a row is being dragged, and a top-level row has no edges to drop between" );
 	shell_frame_point ( made, onto.x + 32.0f, onto.y + 2.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
@@ -165,15 +165,15 @@ void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( shell_rows_shown ( made ) == 3 && shell_hinted ( made, "Search" ), "the hierarchy lists the entities below a search field" );
 
-	made.hierarchy_search = stock::text ( "COIN" );
+	made.hierarchy.search = stock::text ( "COIN" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( shell_rows_shown ( made ) == 1 && shell_node ( made, gui::node_kind::SELECTABLE, "Coin 1" ), "searching keeps the entities whose names hold the words, whatever their case" );
 
-	made.hierarchy_search = stock::text ( "tree" );
+	made.hierarchy.search = stock::text ( "tree" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( shell_rows_shown ( made ) == 0 && shell_node ( made, gui::node_kind::TEXT, "Nothing matches" ), "and says so when none do" );
 
-	made.hierarchy_search = stock::text ( );
+	made.hierarchy.search = stock::text ( );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
@@ -189,7 +189,7 @@ void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 	workshop::shell_frame ( made, 1280.0f, 720.0f, twice );
 	shell_frame_point ( made, twice.x, twice.y, false );
 	shell_frame_point ( made, twice.x, twice.y, false );
-	report.expect ( made.renaming == wall && made.ui.focus != 0 && made.ui.editing == "Wall", "a double click on a row edits its name in place" );
+	report.expect ( made.hierarchy.renaming == wall && made.ui.focus != 0 && made.ui.editing == "Wall", "a double click on a row edits its name in place" );
 
 	for ( int32_t i = 0; i < 4; i++ ) {
 
@@ -205,7 +205,7 @@ void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 	made.ui.keys.enter = true;
 	shell_frame_point ( made, twice.x, twice.y, false );
 	shell_frame_point ( made, twice.x, twice.y, false );
-	report.expect ( made.renaming == 0 && journal_text ( bench ).find ( "name.value \"Tower\"" ) >= 0 && bench.doc.steps.count ( ) == steps + 1 && made.log.back ( ).starts ( "entity_rename id=@" ) && shell_node ( made, gui::node_kind::SELECTABLE, "Tower" ), "Enter renames it through entity_rename, one step" );
+	report.expect ( made.hierarchy.renaming == 0 && journal_text ( bench ).find ( "name.value \"Tower\"" ) >= 0 && bench.doc.steps.count ( ) == steps + 1 && made.log.back ( ).starts ( "entity_rename id=@" ) && shell_node ( made, gui::node_kind::SELECTABLE, "Tower" ), "Enter renames it through entity_rename, one step" );
 
 	gui::node from = *shell_node ( made, gui::node_kind::SELECTABLE, "Coin 1" );
 	gui::node onto = *shell_node ( made, gui::node_kind::SELECTABLE, "Tower" );

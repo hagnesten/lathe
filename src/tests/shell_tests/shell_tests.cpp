@@ -1150,11 +1150,11 @@ void tests::shell_audits_clean ( check& report ) {
 		made.menu = 7;
 		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
 		made.menu = SHELL_MENU_NONE;
-		made.finding = true;
-		made.finder_start = stock::text ( "e" );
+		made.finder.open = true;
+		made.finder.start = stock::text ( "e" );
 		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
-		made.finding = false;
-		made.finder_shown = false;
+		made.finder.open = false;
+		made.finder.shown = false;
 		made.ui.focus = 0;
 		report.expect ( notes == 0, notes == 0 ? ( s == 0 ? "at 1920 by 1080 the editor has no cut text, overlaps, spills or parts off screen" : "nor at 1100 by 700" ) : said.get ( ) );
 

@@ -39,13 +39,13 @@ void workshop::views_hierarchy ( shell& made ) {
 	int32_t field = ui.nodes.count ( );
 	stock::text typed;
 
-	if ( gui::field_kept ( gui::text_field ( ui, "hierarchy search", made.hierarchy_search.get ( ), typed ) ) )
-		made.hierarchy_search = typed;
+	if ( gui::field_kept ( gui::text_field ( ui, "hierarchy search", made.hierarchy.search.get ( ), typed ) ) )
+		made.hierarchy.search = typed;
 
 	gui::field_hint ( ui, field, "Search" );
 	gui::with_icon ( ui, field, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
 
-	stock::text filter = ui.nodes [ field ].focused ? ui.editing : made.hierarchy_search;
+	stock::text filter = ui.nodes [ field ].focused ? ui.editing : made.hierarchy.search;
 
 	gui::scroller ( ui, "rows" );
 
@@ -120,7 +120,7 @@ gui::glyph workshop::views_hierarchy_glyph ( const world::world& in, world::enti
 void workshop::views_hierarchy_drag ( shell& made ) {
 
 	gui::context& ui = made.ui;
-	row_drag& drag = made.row_dragging;
+	row_drag& drag = made.hierarchy.dragging;
 
 	if ( drag.id == 0 )
 		return;
@@ -140,7 +140,7 @@ void workshop::views_hierarchy_drag ( shell& made ) {
 	uint64_t moved = drag.id;
 	bool moving = drag.moving;
 
-	made.row_dragging = row_drag ( );
+	made.hierarchy.dragging = row_drag ( );
 
 	if ( !moving || made.play.playing || !made.doc )
 		return;
@@ -246,7 +246,7 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 	row_place place;
 	const world::entity* children = nullptr;
 	int32_t count = world::hierarchy_children ( in, one, children );
-	bool open = made.folded.find ( id ) < 0;
+	bool open = made.hierarchy.folded.find ( id ) < 0;
 	int32_t fold = !tree || count == 0 ? TREE_LEAF : open ? TREE_OPEN : TREE_CLOSED;
 
 	place.id = id;
@@ -255,7 +255,7 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 
 	int32_t before = ui.nodes.count ( );
 
-	if ( made.renaming == id && !made.play.playing ) {
+	if ( made.hierarchy.renaming == id && !made.play.playing ) {
 
 		stock::text typed;
 		bool committed = gui::field_kept ( gui::text_field ( ui, "rename", name.get ( ), typed ) );
@@ -264,22 +264,22 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 		ui.nodes [ before ].inset = gui::tree_lead ( depth ) + ICON_SIZE + ICON_GAP - ui.nodes [ before ].padding + ui.look->space_small;
 		ui.nodes [ before ].want_height = TREE_ROW;
 
-		if ( made.rename_focus ) {
+		if ( made.hierarchy.rename_focus ) {
 
 			ui.focus = ui.nodes [ before ].id;
 			ui.editing = name;
 			ui.caret = name.size ( );
-			made.rename_focus = false;
+			made.hierarchy.rename_focus = false;
 
 		} else if ( ui.focus != ui.nodes [ before ].id ) {
 
-			made.renaming = 0;
+			made.hierarchy.renaming = 0;
 
 		}
 
 		if ( committed ) {
 
-			made.renaming = 0;
+			made.hierarchy.renaming = 0;
 
 			if ( !typed.empty ( ) && !( typed == name ) )
 				shell_act ( made, action_line ( "entity_rename" ).entity ( "id", id ).text ( "name", typed ) );
@@ -301,12 +301,12 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 
 		if ( clicked == TREE_FOLDED ) {
 
-			int32_t at = made.folded.find ( id );
+			int32_t at = made.hierarchy.folded.find ( id );
 
 			if ( at >= 0 )
-				made.folded.remove ( at );
+				made.hierarchy.folded.remove ( at );
 			else
-				made.folded.push ( id );
+				made.hierarchy.folded.push ( id );
 
 		}
 
@@ -318,16 +318,16 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 
 		if ( started && hovered && !made.play.playing ) {
 
-			made.row_dragging = row_drag ( );
-			made.row_dragging.id = id;
-			made.row_dragging.from_x = ui.pointer.x;
-			made.row_dragging.from_y = ui.pointer.y;
+			made.hierarchy.dragging = row_drag ( );
+			made.hierarchy.dragging.id = id;
+			made.hierarchy.dragging.from_x = ui.pointer.x;
+			made.hierarchy.dragging.from_y = ui.pointer.y;
 
 			if ( ui.pointer.twice ) {
 
-				made.renaming = id;
-				made.rename_focus = true;
-				made.row_dragging = row_drag ( );
+				made.hierarchy.renaming = id;
+				made.hierarchy.rename_focus = true;
+				made.hierarchy.dragging = row_drag ( );
 
 			}
 

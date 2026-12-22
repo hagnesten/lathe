@@ -276,10 +276,10 @@ void tests::content_finder_finds_actions_entities_and_files ( check& report ) {
 
 	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( workshop::shell_shortcut ( made, "Ctrl+K" ) && made.finding, "Ctrl+K opens the finder, through finder_open" );
+	report.expect ( workshop::shell_shortcut ( made, "Ctrl+K" ) && made.finder.open, "Ctrl+K opens the finder, through finder_open" );
 
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( made.finder_shown && shell_hinted ( made, "Find actions" ) && made.ui.focus == shell_hinted ( made, "Find actions" )->id && shell_node ( made, gui::node_kind::TEXT, "Type to find" ), "over the editor, its field ready to type in" );
+	report.expect ( made.finder.shown && shell_hinted ( made, "Find actions" ) && made.ui.focus == shell_hinted ( made, "Find actions" )->id && shell_node ( made, gui::node_kind::TEXT, "Type to find" ), "over the editor, its field ready to type in" );
 
 	made.ui.keys.typed = stock::text ( "Rock" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -288,7 +288,7 @@ void tests::content_finder_finds_actions_entities_and_files ( check& report ) {
 
 	made.ui.keys.enter = true;
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( !made.finding && made.selected == rocket && made.status == "Selected Rocket", "Enter picks the first: an entity is selected" );
+	report.expect ( !made.finder.open && made.selected == rocket && made.status == "Selected Rocket", "Enter picks the first: an entity is selected" );
 
 	workshop::shell_shortcut ( made, "Ctrl+K" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -301,13 +301,13 @@ void tests::content_finder_finds_actions_entities_and_files ( check& report ) {
 
 	shell_click ( made, gui::node_kind::MENU_ITEM, "hero.png" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( !made.finding && made.content.picked == stock::path_join ( game, "art/hero.png" ) && made.content.folder == stock::path_join ( game, "art" ) && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONTENT ) ), "a file is shown in the Content view, picked, even when the finder opens again right after a pick" );
+	report.expect ( !made.finder.open && made.content.picked == stock::path_join ( game, "art/hero.png" ) && made.content.folder == stock::path_join ( game, "art" ) && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONTENT ) ), "a file is shown in the Content view, picked, even when the finder opens again right after a pick" );
 
 	workshop::shell_shortcut ( made, "Ctrl+K" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	made.ui.keys.escape = true;
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( !made.finding, "and Escape closes it" );
+	report.expect ( !made.finder.open, "and Escape closes it" );
 	os::folder_remove_tree ( root );
 
 }

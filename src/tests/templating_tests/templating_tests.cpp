@@ -146,14 +146,14 @@ void tests::templating_new_scene_panel_picks_and_names ( check& report ) {
 	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
-	report.expect ( workshop::actions_find ( registry, "scene_new_pick" )->shortcut == "Ctrl+N" && workshop::shell_shortcut ( made, "Ctrl+N" ) && made.scene_asked, "Ctrl+N asks for a new scene" );
+	report.expect ( workshop::actions_find ( registry, "scene_new_pick" )->shortcut == "Ctrl+N" && workshop::shell_shortcut ( made, "Ctrl+N" ) && made.new_scene.asked, "Ctrl+N asks for a new scene" );
 
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "New scene" ) && shell_menu_item ( made, "Empty" ) && shell_menu_item ( made, "3D" ) && made.ui.editing == "New scene" && made.scene_template == 1, "a panel over the editor lists the templates, 2D picked in the 2D view, with a name ready to type over" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "New scene" ) && shell_menu_item ( made, "Empty" ) && shell_menu_item ( made, "3D" ) && made.ui.editing == "New scene" && made.new_scene.chosen == 1, "a panel over the editor lists the templates, 2D picked in the 2D view, with a name ready to type over" );
 
 	made.ui.keys.escape = true;
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( !made.scene_asked && asked.empty ( ), "Escape closes it without making anything" );
+	report.expect ( !made.new_scene.asked && asked.empty ( ), "Escape closes it without making anything" );
 
 	workshop::shell_shortcut ( made, "Ctrl+N" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -181,14 +181,14 @@ void tests::templating_new_scene_panel_picks_and_names ( check& report ) {
 
 	}
 
-	report.expect ( made.scene_template == 2, "clicking a template picks it" );
+	report.expect ( made.new_scene.chosen == 2, "clicking a template picks it" );
 
 	shell_click ( made, gui::node_kind::BUTTON, "Create scene" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
 	stock::text cave = stock::path_join ( opened.folder, "Cave.scene" );
 
-	report.expect ( !made.scene_asked && os::file_exists ( cave ) && asked == cave && made.log.back ( ).starts ( "scene_new path=" ), made.log.back ( ).get ( ) );
+	report.expect ( !made.new_scene.asked && os::file_exists ( cave ) && asked == cave && made.log.back ( ).starts ( "scene_new path=" ), made.log.back ( ).get ( ) );
 	os::folder_remove_tree ( root );
 
 }

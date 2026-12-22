@@ -199,8 +199,8 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		if ( find ) {
 
-			made->finding = true;
-			made->finder_start = stock::text ( find );
+			made->finder.open = true;
+			made->finder.start = stock::text ( find );
 
 		}
 

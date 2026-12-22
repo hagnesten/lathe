@@ -36,29 +36,29 @@ stock::text workshop::views_new_scene_name ( const shell& made ) {
 
 void workshop::views_new_scene ( shell& made ) {
 
-	if ( !made.scene_asked ) {
+	if ( !made.new_scene.asked ) {
 
-		made.scene_shown = false;
+		made.new_scene.shown = false;
 
 		return;
 
 	}
 
 	gui::context& ui = made.ui;
-	bool opening = !made.scene_shown;
+	bool opening = !made.new_scene.shown;
 	stock::list < scene_template > all;
 
-	made.scene_shown = true;
+	made.new_scene.shown = true;
 	templating_list ( made.at && made.at->game ? made.at->game->folder : stock::text ( ), all );
 
 	if ( opening ) {
 
-		made.scene_template = made.scene_3d ? 2 : 1;
-		made.scene_name = views_new_scene_name ( made );
+		made.new_scene.chosen = made.scene_3d ? 2 : 1;
+		made.new_scene.name = views_new_scene_name ( made );
 
 	}
 
-	made.scene_template = stock::clamp ( made.scene_template, 0, all.count ( ) - 1 );
+	made.new_scene.chosen = stock::clamp ( made.new_scene.chosen, 0, all.count ( ) - 1 );
 
 	int32_t shade = gui::overlay ( ui, "new scene shade", 0.0f, 0.0f, ui.width, ui.height, gui::tone::NONE );
 
@@ -82,10 +82,10 @@ void workshop::views_new_scene ( shell& made ) {
 		int32_t at = ui.nodes.count ( );
 
 		if ( gui::menu_item ( ui, all [ i ].name.get ( ), all [ i ].name.get ( ), all [ i ].about.get ( ), true, i ) )
-			made.scene_template = i;
+			made.new_scene.chosen = i;
 
-		ui.nodes [ at ].selected = i == made.scene_template;
-		gui::with_icon ( ui, at, i == made.scene_template ? gui::glyph::CHECK : gui::glyph::BLANK, gui::tone::ACCENT );
+		ui.nodes [ at ].selected = i == made.new_scene.chosen;
+		gui::with_icon ( ui, at, i == made.new_scene.chosen ? gui::glyph::CHECK : gui::glyph::BLANK, gui::tone::ACCENT );
 
 	}
 
@@ -99,8 +99,8 @@ void workshop::views_new_scene ( shell& made ) {
 	int32_t field = ui.nodes.count ( );
 	stock::text typed;
 
-	if ( gui::field_kept ( gui::text_field ( ui, "scene name", made.scene_name.get ( ), typed ) ) )
-		made.scene_name = typed;
+	if ( gui::field_kept ( gui::text_field ( ui, "scene name", made.new_scene.name.get ( ), typed ) ) )
+		made.new_scene.name = typed;
 
 	gui::grow ( ui, field, 1.0f );
 	gui::field_hint ( ui, field, NEW_SCENE_NAME );
@@ -108,7 +108,7 @@ void workshop::views_new_scene ( shell& made ) {
 	if ( opening ) {
 
 		ui.focus = ui.nodes [ field ].id;
-		ui.editing = made.scene_name;
+		ui.editing = made.new_scene.name;
 		ui.caret = ui.editing.size ( );
 		ui.anchor = 0;
 
@@ -124,12 +124,12 @@ void workshop::views_new_scene ( shell& made ) {
 	gui::end ( ui );
 	gui::end ( ui );
 
-	stock::text name = ui.focus == ui.nodes [ field ].id ? ui.editing : made.scene_name;
+	stock::text name = ui.focus == ui.nodes [ field ].id ? ui.editing : made.new_scene.name;
 
 	if ( cancel || ui.keys.escape ) {
 
-		made.scene_asked = false;
-		made.scene_shown = false;
+		made.new_scene.asked = false;
+		made.new_scene.shown = false;
 		ui.focus = 0;
 
 		return;
@@ -139,9 +139,9 @@ void workshop::views_new_scene ( shell& made ) {
 	if ( !create && !ui.keys.enter )
 		return;
 
-	made.scene_asked = false;
-	made.scene_shown = false;
+	made.new_scene.asked = false;
+	made.new_scene.shown = false;
 	ui.focus = 0;
-	shell_act ( made, action_line ( "scene_new" ).text ( "path", name ).text ( "template", all [ made.scene_template ].name ) );
+	shell_act ( made, action_line ( "scene_new" ).text ( "path", name ).text ( "template", all [ made.new_scene.chosen ].name ) );
 
 }

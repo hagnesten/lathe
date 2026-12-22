@@ -136,11 +136,11 @@ void tests::targeting_picks_links_and_files_in_the_inspector ( check& report ) {
 
 	shell_click ( made, gui::node_kind::BUTTON, "Pick" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( made.finding && made.reference.active && made.reference.entity == rocket, "a pick button opens the finder for its field" );
+	report.expect ( made.finder.open && made.finder.target.active && made.finder.target.entity == rocket, "a pick button opens the finder for its field" );
 
 	made.ui.keys.escape = true;
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( !made.finding && !made.reference.active, "Escape closes it without picking" );
+	report.expect ( !made.finder.open && !made.finder.target.active, "Escape closes it without picking" );
 
 	int32_t steps = bench.doc.steps.count ( );
 
@@ -161,7 +161,7 @@ void tests::targeting_picks_links_and_files_in_the_inspector ( check& report ) {
 
 	stock::text linked ( stock::writer ( ).add ( "nav_agent_3d.mesh @" ).natural ( ground ).get ( ) );
 
-	report.expect ( !made.finding && !made.reference.active && journal_text ( bench ).find ( linked.get ( ) ) >= 0 && bench.doc.steps.count ( ) == steps + 1 && shell_field ( made, "Ground" ), "picking one links it, one undoable step, and the field shows its name" );
+	report.expect ( !made.finder.open && !made.finder.target.active && journal_text ( bench ).find ( linked.get ( ) ) >= 0 && bench.doc.steps.count ( ) == steps + 1 && shell_field ( made, "Ground" ), "picking one links it, one undoable step, and the field shows its name" );
 
 	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "field_pick id=@" ).natural ( rocket ).add ( " field=sprite_2d.picture" ).get ( ) ).get ( ) );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -181,7 +181,7 @@ void tests::targeting_picks_links_and_files_in_the_inspector ( check& report ) {
 
 	workshop::shell_shortcut ( made, "Ctrl+K" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( made.finding && !made.reference.active && shell_hinted ( made, "Find actions" ), "the finder opened by Ctrl+K finds as before" );
+	report.expect ( made.finder.open && !made.finder.target.active && shell_hinted ( made, "Find actions" ), "the finder opened by Ctrl+K finds as before" );
 	os::folder_remove_tree ( root );
 
 }
