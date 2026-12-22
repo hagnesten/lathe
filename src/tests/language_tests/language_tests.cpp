@@ -726,6 +726,58 @@ void tests::final_and_override_are_checked ( check& report ) {
 	conform_refused ( "struct a {\n\tvoid f ( ) final;\n};\n", "f is marked final, but it is not virtual", 2, 7, report );
 
 }
+void tests::literal_operators_are_called ( check& report ) {
+
+	language_runs ( R"x(
+		typedef unsigned long long size_type;
+		constexpr size_type operator"" _k ( size_type v ) { return v * 1024; }
+		constexpr long double operator""_half ( long double v ) { return v / 2; }
+		constexpr int operator""_size ( const char*, size_type n ) { return int ( n ); }
+		constexpr int operator""_size ( const wchar_t*, size_type n ) { return 100 + int ( n ); }
+		constexpr int operator""_size ( const char16_t*, size_type n ) { return 200 + int ( n ); }
+		constexpr int operator""_code ( char c ) { return c; }
+		constexpr int operator""_code ( wchar_t c ) { return 1000 + c; }
+		constexpr int operator""_raw ( const char* s ) { int n = 0; while ( s [ n ] ) n++; return n * 10 + ( s [ 0 ] - '0' ); }
+		template < char... c > constexpr int operator""_digits ( ) { return ( ( c - '0' ) + ... + 0 ) * 100 + sizeof... ( c ); }
+		struct span { const char* at; size_type size; };
+		namespace lib { inline namespace literals {
+			constexpr span operator""sv ( const char* a, size_type n ) noexcept { return { a, n }; }
+			constexpr int operator""ms ( size_type n ) { return int ( n ); }
+			constexpr int operator""s ( size_type n ) { return int ( n ) * 1000; }
+			constexpr double operator""i ( long double n ) { return double ( n ) + 0.5; }
+		} }
+		template < class t > constexpr int in_template ( t a ) { using namespace lib; return int ( a + "xyz"sv.size + 5_k ); }
+		namespace part { using lib::literals::operator""sv; constexpr int two = int ( "ab"sv.size ); }
+		static_assert ( 4_k == 4096 && 0x10_k == 16384 && 1'000_k == 1024000 && 3.0_half == 1.5L && operator""_k ( 2 ) == 2048 );
+		static_assert ( "abc" "de"_size == 5 && L"ab"_size == 102 && u"a"_size == 201 && 'a'_code == 97 && L'a'_code == 1097 );
+		static_assert ( 123_raw == 31 && 1.5e3_raw == 51 && 0x1F_raw == 40 && 99999999999999999999_raw == 209 && 123_digits == 603 );
+		static_assert ( in_template ( 1 ) == 5124 && part::two == 2 && sizeof ( L"a" "bc" ) == 8 && sizeof ( "ab"L"c" ) == 8 );
+		int failed ( ) {
+			using namespace lib::literals;
+			static_assert ( 5ms + 2s == 2005 && 2.0i == 2.5 );
+			return "he\0lo"sv.size == 5 && R"(q")"sv.at [ 1 ] == '"' ? 0 : 1;
+		}
+	)x", "[lex.ext] a suffix calls its literal operator with the value, the letters or a pack of characters", report );
+
+	conform_refused ( "int x = 5_none;\n", "operator\"\"_none is not declared", 1, 9, report );
+	conform_refused ( "int operator\"\"_k ( unsigned long long );\nint x = 99999999999999999999_k;\n", "this number is too large for any integer type", 2, 9, report );
+	conform_refused ( "int operator\"\"_k ( unsigned long long );\nint x = \"a\"_k;\n", "no operator\"\"_k takes these arguments: (const char[2], unsigned long long)", 2, 9, report );
+	conform_refused ( "int operator\"\"_a ( const char*, unsigned long long );\nint x = \"a\"_a \"b\"_b;\n", "strings with different suffixes cannot be joined", 2, 15, report );
+	conform_refused ( "int operator\"x\"_k ( unsigned long long );\n", "a literal operator is named by \"\" and a suffix", 1, 13, report );
+
+}
+void tests::characters_have_the_type_of_their_spelling ( check& report ) {
+
+	language_runs ( R"x(
+		template < class a, class b > constexpr bool same = false;
+		template < class a > constexpr bool same < a, a > = true;
+		static_assert ( same < decltype ( 'a' ), char > && same < decltype ( '\x41' ), char > && same < decltype ( '\'' ), char > && same < decltype ( '\\' ), char > );
+		static_assert ( same < decltype ( 'ab' ), int > && same < decltype ( '\n1' ), int > && same < decltype ( 'abcd' ), int > && same < decltype ( L'a' ), wchar_t > );
+		static_assert ( 'ab' == 0x6162 && '\n1' == 0x0A31 && 'abcd' == 0x61626364 );
+		int failed ( ) { return 0; }
+	)x", "[lex.ccon] one character is a char and several are an int", report );
+
+}
 void tests::spellings_of_other_compilers_mean_the_same ( check& report ) {
 
 	language_runs ( R"(
@@ -764,6 +816,8 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "braces_refuse_lost_values", braces_refuse_lost_values );
 	into.add ( "linkage_blocks_and_attributes_reach_only_their_names", linkage_blocks_and_attributes_reach_only_their_names );
 	into.add ( "final_and_override_are_checked", final_and_override_are_checked );
+	into.add ( "literal_operators_are_called", literal_operators_are_called );
+	into.add ( "characters_have_the_type_of_their_spelling", characters_have_the_type_of_their_spelling );
 	into.add ( "spellings_of_other_compilers_mean_the_same", spellings_of_other_compilers_mean_the_same );
 
 }

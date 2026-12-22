@@ -3,6 +3,7 @@
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "stock/codecs/hex/hex.h"
+#include "code/compile/front/suffixes/suffixes.h"
 
 void code::mangle_number ( int64_t value, stock::writer& out ) {
 
@@ -57,9 +58,9 @@ void code::mangle_piece ( mangle_state& state, const char* letters, int32_t size
 
 }
 
-bool code::mangle_operator ( const translation& t, int32_t name, stock::writer& out ) {
+bool code::mangle_operator ( const translation& t, mangle_state& state, int32_t name, stock::writer& out ) {
 
-	const mangle_operator_code codes [ 46 ] = {
+	const mangle_operator_code codes [ 45 ] = {
 		{ "operator new", "?2" }, { "operator delete", "?3" }, { "operator=", "?4" }, { "operator>>", "?5" }, { "operator<<", "?6" }, { "operator!", "?7" },
 		{ "operator==", "?8" }, { "operator!=", "?9" }, { "operator[]", "?A" }, { "operator->", "?C" }, { "operator*", "?D" }, { "operator++", "?E" },
 		{ "operator--", "?F" }, { "operator-", "?G" }, { "operator+", "?H" }, { "operator&", "?I" }, { "operator->*", "?J" }, { "operator/", "?K" },
@@ -67,7 +68,7 @@ bool code::mangle_operator ( const translation& t, int32_t name, stock::writer& 
 		{ "operator()", "?R" }, { "operator~", "?S" }, { "operator^", "?T" }, { "operator|", "?U" }, { "operator&&", "?V" }, { "operator||", "?W" },
 		{ "operator*=", "?X" }, { "operator+=", "?Y" }, { "operator-=", "?Z" }, { "operator/=", "?_0" }, { "operator%=", "?_1" }, { "operator>>=", "?_2" },
 		{ "operator<<=", "?_3" }, { "operator&=", "?_4" }, { "operator|=", "?_5" }, { "operator^=", "?_6" }, { "operator new[]", "?_U" }, { "operator delete[]", "?_V" },
-		{ "operator<=>", "?__M" }, { "operator co_await", "?__L" }, { "operator\"\"", "?__K" }, { "operator ", "?B" }
+		{ "operator<=>", "?__M" }, { "operator co_await", "?__L" }, { "operator ", "?B" }
 	};
 
 	if ( name < 0 )
@@ -88,6 +89,15 @@ bool code::mangle_operator ( const translation& t, int32_t name, stock::writer& 
 			return true;
 
 		}
+
+	}
+
+	if ( spelled.starts ( SUFFIXES_OPERATOR ) ) {
+
+		out.add ( "?__K" );
+		mangle_piece ( state, letters + stock::length ( SUFFIXES_OPERATOR ), spelled.size ( ) - stock::length ( SUFFIXES_OPERATOR ), out );
+
+		return true;
 
 	}
 
@@ -207,7 +217,7 @@ void code::mangle_template_id ( translation& t, int32_t name, const template_arg
 
 	if ( stock::equal ( names_letters ( t.names, name ), DECLARATIONS_CONSTRUCTOR ) )
 		out.add ( "?0" );
-	else if ( !mangle_operator ( t, name, out ) )
+	else if ( !mangle_operator ( t, fresh, name, out ) )
 		mangle_piece ( fresh, names_letters ( t.names, name ), names_size ( t.names, name ), out );
 
 
@@ -630,7 +640,7 @@ void code::mangle_function_name ( translation& t, mangle_state& state, int32_t f
 		mangle_template_id ( t, one.name, t.types.arguments.data ( ) + one.arguments_first, one.arguments_count, out );
 		out.letter ( '@' );
 
-	} else if ( !mangle_operator ( t, one.name, out ) ) {
+	} else if ( !mangle_operator ( t, state, one.name, out ) ) {
 
 		if ( one.name >= 0 )
 			mangle_piece ( state, names_letters ( t.names, one.name ), names_size ( t.names, one.name ), out );

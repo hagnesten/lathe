@@ -426,7 +426,13 @@ code::constant code::constant_primary ( constant_reader& reader ) {
 
 			number_form form;
 
-			if ( number_read ( reader.letters + one.at, one.size, form ) ) {
+			bool fine = number_read ( reader.letters + one.at, one.size, form );
+
+			if ( form.named ) {
+
+				constant_fail ( reader, constant_state::NOT_CONSTANT, "a number with a suffix of its own calls a function" );
+
+			} else if ( fine ) {
 
 				value.value = static_cast < int64_t > ( form.value );
 				value.is_unsigned = form.is_unsigned;

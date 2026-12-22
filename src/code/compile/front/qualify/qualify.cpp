@@ -1,6 +1,7 @@
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/suffixes/suffixes.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/dynamic/dynamic.h"
@@ -436,6 +437,9 @@ int32_t code::qualify_operator_name ( translation& t ) {
 	stock::writer spelled;
 
 	t.at++;
+	if ( read_peek ( t ).kind == token_kind::STRING )
+		return suffixes_operator_name ( t );
+
 	spelled.add ( "operator" );
 
 	if ( read_mark ( t, "(" ) && read_mark ( t, ")", 1 ) ) {

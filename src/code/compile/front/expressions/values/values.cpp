@@ -4,14 +4,56 @@
 #include "code/compile/front/literals/literals.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/reader/reader.h"
+#include "code/compile/front/suffixes/suffixes.h"
 #include "code/compile/front/types/types.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
 
+code::operand code::expressions_real ( translation& t, const piece& literal, const number_form& form, type_kind kind, int32_t place ) {
+
+	bool single = kind == type_kind::FLOAT;
+	float narrow = 0.0f;
+	double wide = 0.0;
+
+	if ( form.base == 16 ) {
+
+		literal_result read = single ? literals_hex_float ( literal.letters, form.suffix_at, narrow ) : literals_hex_double ( literal.letters, form.suffix_at, wide );
+
+		if ( read != literal_result::FINE ) {
+
+			read_problem ( t, place, read == literal_result::TOO_LARGE ? "this hexadecimal floating number is too large for its type" : "this hexadecimal floating number cannot be read" );
+
+			return expressions_bad ( );
+
+		}
+
+		return convert_real ( types_builtin ( kind ), single ? static_cast < double > ( narrow ) : wide );
+
+	}
+
+	stock::list < char > digits;
+
+	for ( int32_t i = 0; i < form.suffix_at; i++ )
+		if ( literal.letters [ i ] != '\'' )
+			digits.push ( literal.letters [ i ] );
+
+	stock::scanned read = single ? stock::scan_real ( digits.data ( ), digits.count ( ), narrow ) : stock::scan_real ( digits.data ( ), digits.count ( ), wide );
+
+	if ( !read.fine || read.used != digits.count ( ) ) {
+
+		read_problem ( t, place, "this floating number cannot be read" );
+
+		return expressions_bad ( );
+
+	}
+
+	return convert_real ( types_builtin ( kind ), single ? static_cast < double > ( narrow ) : wide );
+
+}
 code::operand code::expressions_number ( translation& t ) {
 
 	int32_t place = t.at;
-	const piece& one = read_peek ( t );
+	const piece one = read_peek ( t );
 	number_form form;
 
 	t.at++;
@@ -30,62 +72,14 @@ code::operand code::expressions_number ( translation& t ) {
 	const char* suffix = one.letters + form.suffix_at;
 	int32_t suffix_size = one.size - form.suffix_at;
 
-	if ( suffix_size > 0 && suffix [ 0 ] == '_' ) {
-
-		read_problem ( t, place, "user-defined literals are not supported" );
-
-		return expressions_bad ( );
-
-	}
+	if ( form.named )
+		return suffixes_number ( t, one, form, place );
 
 	if ( form.floating ) {
 
-		bool single = suffix_size == 1 && ( suffix [ 0 ] == 'f' || suffix [ 0 ] == 'F' );
+		char letter = suffix_size == 1 ? stock::lower ( suffix [ 0 ] ) : 0;
 
-		if ( form.base == 16 ) {
-
-			float narrow = 0.0f;
-			double wide = 0.0;
-			literal_result read = single ? literals_hex_float ( one.letters, form.suffix_at, narrow ) : literals_hex_double ( one.letters, form.suffix_at, wide );
-
-			if ( read != literal_result::FINE ) {
-
-				read_problem ( t, place, read == literal_result::TOO_LARGE ? "this hexadecimal floating number is too large for its type" : "this hexadecimal floating number cannot be read" );
-
-				return expressions_bad ( );
-
-			}
-
-			if ( single )
-				return convert_real ( types_builtin ( type_kind::FLOAT ), static_cast < double > ( narrow ) );
-
-			return convert_real ( types_builtin ( suffix_size > 0 ? type_kind::LDOUBLE : type_kind::DOUBLE ), wide );
-
-		}
-		stock::list < char > digits;
-
-		for ( int32_t i = 0; i < form.suffix_at; i++ )
-			if ( one.letters [ i ] != '\'' )
-				digits.push ( one.letters [ i ] );
-
-		if ( single ) {
-
-			float value = 0.0f;
-			stock::scanned read = stock::scan_real ( digits.data ( ), digits.count ( ), value );
-
-			if ( !read.fine || read.used != digits.count ( ) ) {
-
-				read_problem ( t, place, "this floating number cannot be read" );
-
-				return expressions_bad ( );
-
-			}
-
-			return convert_real ( types_builtin ( type_kind::FLOAT ), static_cast < double > ( value ) );
-
-		}
-
-		if ( suffix_size > 0 && !( suffix_size == 1 && ( suffix [ 0 ] == 'l' || suffix [ 0 ] == 'L' ) ) ) {
+		if ( suffix_size > 0 && letter != 'f' && letter != 'l' ) {
 
 			read_problem ( t, place, "this floating suffix is not supported" );
 
@@ -93,18 +87,7 @@ code::operand code::expressions_number ( translation& t ) {
 
 		}
 
-		double value = 0.0;
-		stock::scanned read = stock::scan_real ( digits.data ( ), digits.count ( ), value );
-
-		if ( !read.fine || read.used != digits.count ( ) ) {
-
-			read_problem ( t, place, "this floating number cannot be read" );
-
-			return expressions_bad ( );
-
-		}
-
-		return convert_real ( types_builtin ( suffix_size > 0 ? type_kind::LDOUBLE : type_kind::DOUBLE ), value );
+		return expressions_real ( t, one, form, letter == 'f' ? type_kind::FLOAT : letter == 'l' ? type_kind::LDOUBLE : type_kind::DOUBLE, place );
 
 	}
 
@@ -204,19 +187,39 @@ code::operand code::expressions_character ( translation& t ) {
 	else if ( one.letters [ 0 ] == 'u' )
 		kind = one.letters [ 1 ] == '8' ? type_kind::CHAR8 : type_kind::CHAR16;
 
-	int32_t length = 0;
+	if ( kind == type_kind::CHAR ) {
 
-	for ( int32_t i = 0; i < one.size; i++ )
-		if ( one.letters [ i ] == '\'' )
-			length++;
+		uint32_t first = 0;
+		int32_t after = 2;
 
-	if ( kind == type_kind::CHAR && length == 2 && one.size > 4 && one.letters [ 1 ] != '\\' )
-		kind = type_kind::INT;
+		if ( one.letters [ 1 ] == '\\' )
+			escape_read ( one.letters, one.size, after, first );
+
+		if ( one.letters [ after ] != '\'' )
+			kind = type_kind::INT;
+
+	}
 
 	return convert_constant ( types_builtin ( kind ), convert_wrap ( t, value, types_builtin ( kind ) ) );
 
 }
 
+code::operand code::expressions_text ( translation& t, const char* bytes, int32_t size, type_kind kind, int32_t place ) {
+
+	int32_t unit = types_builtin_size ( kind );
+	int32_t symbol = expressions_string_symbol ( t, bytes, size, unit );
+	operand made;
+
+	made.kind = operand_kind::ADDRESS;
+	made.lvalue = true;
+	made.type = types_array ( t.types, types_qualified ( t.types, types_builtin ( kind ), TYPES_CONST ), size / unit );
+	made.global = symbol;
+	made.value = lower_symbol ( t, symbol );
+	made.place = place;
+
+	return made;
+
+}
 int32_t code::expressions_string_symbol ( translation& t, const char* bytes, int32_t size, int32_t align ) {
 
 	uint64_t key = ir_name_key ( bytes, size ) ^ static_cast < uint64_t > ( align );
@@ -296,17 +299,7 @@ code::operand code::expressions_string ( translation& t ) {
 
 	bytes.push ( 0 );
 
-	int32_t symbol = expressions_string_symbol ( t, bytes.data ( ), bytes.count ( ), 1 );
-	operand made;
-
-	made.kind = operand_kind::ADDRESS;
-	made.lvalue = true;
-	made.type = types_array ( t.types, types_qualified ( t.types, types_builtin ( encoding == literal_encoding::UTF8 ? type_kind::CHAR8 : type_kind::CHAR ), TYPES_CONST ), bytes.count ( ) );
-	made.global = symbol;
-	made.value = lower_symbol ( t, symbol );
-	made.place = place;
-
-	return made;
+	return expressions_text ( t, bytes.data ( ), bytes.count ( ), encoding == literal_encoding::UTF8 ? type_kind::CHAR8 : type_kind::CHAR, place );
 
 }
 
@@ -343,18 +336,7 @@ code::operand code::expressions_wide_string ( translation& t, literal_encoding e
 
 	}
 
-	int32_t unit = literals_unit_size ( encoding );
 	type_kind kind = encoding == literal_encoding::WIDE ? type_kind::WCHAR : encoding == literal_encoding::UTF16 ? type_kind::CHAR16 : type_kind::CHAR32;
-	int32_t symbol = expressions_string_symbol ( t, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), unit );
-	operand made;
-
-	made.kind = operand_kind::ADDRESS;
-	made.lvalue = true;
-	made.type = types_array ( t.types, types_qualified ( t.types, types_builtin ( kind ), TYPES_CONST ), bytes.count ( ) / unit );
-	made.global = symbol;
-	made.value = lower_symbol ( t, symbol );
-	made.place = place;
-
-	return made;
+	return expressions_text ( t, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), kind, place );
 
 }

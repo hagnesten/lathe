@@ -34,7 +34,7 @@ namespace code {
 
 	void mangle_piece ( mangle_state& state, const char* letters, int32_t size, stock::writer& out );
 
-	bool mangle_operator ( const translation& t, int32_t name, stock::writer& out );
+	bool mangle_operator ( const translation& t, mangle_state& state, int32_t name, stock::writer& out );
 
 	void mangle_unit ( const translation& t, mangle_state& state, stock::writer& out );
 

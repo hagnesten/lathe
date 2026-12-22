@@ -140,6 +140,7 @@ SOURCES = \
 	src/code/compile/front/statements/locals/locals.cpp \
 	src/code/compile/front/statements/loops/loops.cpp \
 	src/code/compile/front/statics/statics.cpp \
+	src/code/compile/front/suffixes/suffixes.cpp \
 	src/code/compile/front/supplied/supplied.cpp \
 	src/code/compile/front/templates/templates.cpp \
 	src/code/compile/front/throws/throws.cpp \
@@ -1085,6 +1086,7 @@ HEADERS = \
 	src/code/compile/front/statements/locals/locals.h \
 	src/code/compile/front/statements/loops/loops.h \
 	src/code/compile/front/statics/statics.h \
+	src/code/compile/front/suffixes/suffixes.h \
 	src/code/compile/front/supplied/supplied.h \
 	src/code/compile/front/templates/templates.h \
 	src/code/compile/front/throws/throws.h \

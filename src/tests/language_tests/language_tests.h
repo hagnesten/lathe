@@ -54,6 +54,10 @@ namespace tests {
 
 	void final_and_override_are_checked ( check& report );
 
+	void literal_operators_are_called ( check& report );
+
+	void characters_have_the_type_of_their_spelling ( check& report );
+
 	void spellings_of_other_compilers_mean_the_same ( check& report );
 
 	void language_tests ( suite& into );

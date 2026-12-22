@@ -483,7 +483,12 @@ bool code::lex_raw ( lexer& state, token& out ) {
 
 void code::lex_suffix ( lexer& state ) {
 
-	if ( state.at < state.size && name_first ( state.letters [ state.at ] ) )
+	int32_t end = state.at;
+
+	while ( end < state.size && name_letter ( state.letters [ end ] ) )
+		end++;
+
+	if ( suffix_is_named ( state.letters + state.at, end - state.at ) )
 		lex_name ( state );
 
 }
@@ -854,8 +859,9 @@ bool code::number_read ( const char* letters, int32_t size, number_form& form ) 
 	}
 
 	form.suffix_at = at;
+	form.named = suffix_is_named ( letters + at, size - at );
 
-	if ( !number_suffix_valid ( letters + at, size - at, form.floating ) ) {
+	if ( !form.named && !number_suffix_valid ( letters + at, size - at, form.floating ) ) {
 
 		form.why = form.floating ? "unknown suffix on a floating number" : "unknown suffix on an integer";
 
@@ -877,6 +883,10 @@ bool code::number_read ( const char* letters, int32_t size, number_form& form ) 
 			if ( __builtin_mul_overflow ( value, static_cast < uint64_t > ( form.base ), &times ) || __builtin_add_overflow ( times, static_cast < uint64_t > ( digit_value ( letters [ i ] ) ), &value ) ) {
 
 				form.overflow = true;
+
+				if ( form.named )
+					break;
+
 				form.why = "too large for any integer type";
 
 				return false;
@@ -888,7 +898,7 @@ bool code::number_read ( const char* letters, int32_t size, number_form& form ) 
 		form.value = value;
 		form.is_unsigned = value > static_cast < uint64_t > ( LATHE_INT64_MOST );
 
-		for ( int32_t i = at; i < size && letters [ at ] != '_'; i++ )
+		for ( int32_t i = at; i < size && !form.named; i++ )
 			if ( letters [ i ] == 'u' || letters [ i ] == 'U' )
 				form.is_unsigned = true;
 
@@ -916,20 +926,25 @@ int32_t code::number_suffix_width ( const char* digits, int32_t size ) {
 
 }
 
+bool code::suffix_is_named ( const char* suffix, int32_t size ) {
+
+	const char* known [ ] = { "h", "min", "s", "ms", "us", "ns", "d", "y", "i", "il", "if", "sv" };
+
+	if ( size > 0 && suffix [ 0 ] == '_' )
+		return true;
+
+	for ( const char* one : known )
+		if ( stock::length ( one ) == size && stock::bytes_equal ( one, suffix, size ) )
+			return true;
+
+	return false;
+
+}
+
 bool code::number_suffix_valid ( const char* suffix, int32_t size, bool floating ) {
 
 	if ( size == 0 )
 		return true;
-
-	if ( suffix [ 0 ] == '_' ) {
-
-		for ( int32_t i = 1; i < size; i++ )
-			if ( !name_letter ( suffix [ i ] ) )
-				return false;
-
-		return true;
-
-	}
 
 	if ( floating ) {
 

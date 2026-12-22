@@ -364,6 +364,9 @@
     <Filter Include="src\code\compile\front\statics">
       <UniqueIdentifier>{E16D4B36-F316-233D-91E1-854D6DDE2CFC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\suffixes">
+      <UniqueIdentifier>{8F514218-D2C7-120F-E836-9841CD090E66}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\supplied">
       <UniqueIdentifier>{EA3F0913-33AF-C6B8-20FA-B9B828F7CA00}</UniqueIdentifier>
     </Filter>
@@ -3555,6 +3558,9 @@
     <ClCompile Include="src\code\compile\front\statics\statics.cpp">
       <Filter>src\code\compile\front\statics</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\suffixes\suffixes.cpp">
+      <Filter>src\code\compile\front\suffixes</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\supplied\supplied.cpp">
       <Filter>src\code\compile\front\supplied</Filter>
     </ClCompile>
@@ -6307,6 +6313,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\statics\statics.h">
       <Filter>src\code\compile\front\statics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\suffixes\suffixes.h">
+      <Filter>src\code\compile\front\suffixes</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\supplied\supplied.h">
       <Filter>src\code\compile\front\supplied</Filter>

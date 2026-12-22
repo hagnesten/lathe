@@ -18,6 +18,7 @@
 #include "code/compile/front/rtti/rtti.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/statics/statics.h"
+#include "code/compile/front/suffixes/suffixes.h"
 #include "code/compile/front/supplied/supplied.h"
 #include "code/compile/front/types/types.h"
 
@@ -133,8 +134,8 @@ code::operand code::expressions_primary ( translation& t ) {
 	switch ( one.kind ) {
 
 		case token_kind::NUMBER: return expressions_number ( t );
-		case token_kind::CHARACTER: return expressions_character ( t );
-		case token_kind::STRING: return expressions_string ( t );
+		case token_kind::CHARACTER: return suffixes_character ( t );
+		case token_kind::STRING: return suffixes_string ( t );
 		default: break;
 
 	}

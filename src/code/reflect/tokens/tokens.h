@@ -44,6 +44,7 @@ namespace code {
 		bool valid = false;
 		bool overflow = false;
 		bool is_unsigned = false;
+		bool named = false;
 		int32_t base = 10;
 		int32_t suffix_at = 0;
 		uint64_t value = 0;
@@ -116,6 +117,8 @@ namespace code {
 	bool number_read ( const char* letters, int32_t size, number_form& form );
 
 	int32_t number_suffix_width ( const char* digits, int32_t size );
+
+	bool suffix_is_named ( const char* suffix, int32_t size );
 
 	bool number_suffix_valid ( const char* suffix, int32_t size, bool floating );
 
