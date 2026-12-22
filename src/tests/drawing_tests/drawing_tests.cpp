@@ -11,6 +11,7 @@
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 #include "world/store/store.h"
+#include "world/cells/cells.h"
 #include "image/png/png.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -367,13 +368,17 @@ void tests::drawing_sprites_stay_crisp_or_smooth ( check& report ) {
 
 }
 
-void tests::drawing_scene_record ( void* given, const graphics::scene_view& view, float width, float height ) {
+void tests::drawing_scene_record ( void* given, const graphics::scene_view& view, float x, float y, float width, float height ) {
 
 	drawing_seen& seen = *static_cast < drawing_seen* > ( given );
 
 	seen.scenes++;
 	seen.items = view.items.count ( ) + graphics::batches_count ( *view.standing );
 	seen.width = width;
+	seen.parts.push ( x );
+	seen.parts.push ( y );
+	seen.parts.push ( width );
+	seen.parts.push ( height );
 	stock::bytes_copy ( seen.view_projection, view.view_projection, 64 );
 	stock::bytes_copy ( seen.clear, view.clear, 16 );
 
@@ -433,6 +438,82 @@ void tests::drawing_places_meshes_for_a_camera ( check& report ) {
 
 }
 
+void tests::drawing_cameras_draw_without_perspective ( check& report ) {
+
+	const float points [ 3 ] [ 3 ] = { { 3.0f, 2.0f, -5.0f }, { 3.0f, 2.0f, -50.0f }, { 0.0f, 0.0f, -10.0f } };
+	world::world game;
+	play::drawing_eye eye;
+	lathe::camera_3d lens;
+	stock::matrix4 both;
+
+	world::world_start ( game );
+
+	world::entity one = drawing_entity ( game, 0.0, 0.0, 0.0 );
+
+	lens.height = 8.0f;
+	world::cells_put ( game, one, game.types.camera_3d, lens );
+
+	if ( !report.expect ( play::drawing_find_eye ( game, eye ) && eye.flat == 8.0f, "a camera with a height has no perspective" ) )
+		return;
+
+	play::drawing_eye_matrix ( eye, 2.0f, &both.columns [ 0 ].x );
+
+	stock::vector4 near = both * stock::vector4 { points [ 0 ] [ 0 ], points [ 0 ] [ 1 ], points [ 0 ] [ 2 ], 1.0f };
+	stock::vector4 far = both * stock::vector4 { points [ 1 ] [ 0 ], points [ 1 ] [ 1 ], points [ 1 ] [ 2 ], 1.0f };
+
+	report.expect ( near.w == 1.0f && drawing_near ( near.x, 3.0f / 8.0f ) && drawing_near ( near.y, 0.5f ) && drawing_near ( far.x, near.x ) && drawing_near ( far.y, near.y ), "in a view 16 by 8 meters, a point 3 across and 2 up is at 3 eighths and a half, near or far" );
+	report.expect ( near.z > far.z && far.z > 0.0f, "and nearer points still hide farther ones" );
+	lens.height = 0.0f;
+	lens.field_y = 90.0f;
+	lens.shift = { 0.5f, -0.25f };
+	world::cells_write ( game, one, game.types.camera_3d, lens );
+	play::drawing_find_eye ( game, eye );
+	play::drawing_eye_matrix ( eye, 1.0f, &both.columns [ 0 ].x );
+
+	stock::vector4 ahead = both * stock::vector4 { points [ 2 ] [ 0 ], points [ 2 ] [ 1 ], points [ 2 ] [ 2 ], 1.0f };
+	stock::vector4 beside = both * stock::vector4 { 10.0f, -5.0f, -10.0f, 1.0f };
+
+	report.expect ( drawing_near ( ahead.x / ahead.w, -1.0f ) && drawing_near ( ahead.y / ahead.w, 0.5f ), "shifted half a view right and a quarter down, what is straight ahead moves to the left edge and half way up" );
+	report.expect ( drawing_near ( beside.x / beside.w, 0.0f ) && drawing_near ( beside.y / beside.w, 0.0f ), "and the middle shows what is 45 degrees to the right" );
+
+}
+
+void tests::drawing_cameras_share_the_window ( check& report ) {
+
+	const float wanted [ 12 ] = { 0.0f, 0.0f, 201.0f, 100.0f, 0.0f, 0.0f, 101.0f, 100.0f, 101.0f, 0.0f, 100.0f, 100.0f };
+	world::world game;
+	world::schedule plan;
+	code::module_output output;
+	drawing_seen seen;
+	lathe::view facts;
+	lathe::camera_3d lens;
+	graphics::scene_keep kept;
+
+	world::world_start ( game );
+	output.given = &seen;
+	output.shape = drawing_record;
+	output.scene = drawing_scene_record;
+	output.kept = &kept;
+	play::drawing_add ( plan, &output );
+	world::schedule_build ( plan );
+	facts.width = 201;
+	facts.height = 100;
+	stock::bytes_copy ( world::resource_add ( game, game.types.view ), &facts, sizeof ( lathe::view ) );
+	lens.view = { 0.0f, 0.0f, 0.5f, 1.0f };
+	world::cells_put ( game, drawing_entity ( game, 0.0, 0.0, 0.0 ), game.types.camera_3d, lens );
+	lens.view = { 0.5f, 0.0f, 0.5f, 1.0f };
+	world::cells_put ( game, drawing_entity ( game, 1.0, 0.0, 0.0 ), game.types.camera_3d, lens );
+	world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
+	report.expect ( seen.scenes == 2 && stock::bytes_equal ( seen.parts.data ( ), wanted + 4, 32 ), "two cameras with half a window each draw side by side, with no gap in an odd width" );
+	lens.view = { 0.0f, 0.0f, 1.0f, 1.0f };
+	world::cells_put ( game, drawing_entity ( game, 2.0, 0.0, 0.0 ), game.types.camera_3d, lens );
+	world::cells_put ( game, drawing_entity ( game, 3.0, 0.0, 0.0 ), game.types.camera_3d, lens );
+	seen.scenes = 0;
+	seen.parts.clear ( );
+	world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
+	report.expect ( seen.scenes == 3 && stock::bytes_equal ( seen.parts.data ( ), wanted, 48 ), "a camera for the whole window is drawn behind them, and only the first such one" );
+
+}
 void tests::drawing_types_match_the_sdk ( check& report ) {
 
 	world::world game;
@@ -516,6 +597,8 @@ void tests::drawing_tests ( suite& into ) {
 	into.add ( "drawing_sprites_stay_crisp_or_smooth", drawing_sprites_stay_crisp_or_smooth );
 	into.add ( "drawing_flipbooks_step_sprite_frames", drawing_flipbooks_step_sprite_frames );
 	into.add ( "drawing_places_meshes_for_a_camera", drawing_places_meshes_for_a_camera );
+	into.add ( "drawing_cameras_draw_without_perspective", drawing_cameras_draw_without_perspective );
+	into.add ( "drawing_cameras_share_the_window", drawing_cameras_share_the_window );
 	into.add ( "drawing_types_match_the_sdk", drawing_types_match_the_sdk );
 	into.add ( "drawing_sun_rings_stay_in_bounds", drawing_sun_rings_stay_in_bounds );
 

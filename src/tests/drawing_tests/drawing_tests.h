@@ -12,6 +12,7 @@ namespace tests {
 		int32_t items = 0;
 		float width = 0.0f;
 		float view_projection [ 16 ] = { };
+		stock::list < float > parts;
 		float first_place [ 3 ] = { };
 		float clear [ 4 ] = { };
 		stock::list < code::module_picture > pictures;
@@ -22,7 +23,7 @@ namespace tests {
 
 	void drawing_record ( void* given, const lathe::shape& one );
 
-	void drawing_scene_record ( void* given, const graphics::scene_view& view, float width, float height );
+	void drawing_scene_record ( void* given, const graphics::scene_view& view, float x, float y, float width, float height );
 
 	void drawing_places_meshes_for_a_camera ( check& report );
 
@@ -35,6 +36,10 @@ namespace tests {
 	void drawing_camera_background_fills_the_view ( check& report );
 
 	void drawing_pixel_cameras_land_on_whole_pixels ( check& report );
+
+	void drawing_cameras_draw_without_perspective ( check& report );
+
+	void drawing_cameras_share_the_window ( check& report );
 
 	void drawing_types_match_the_sdk ( check& report );
 

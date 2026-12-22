@@ -267,6 +267,9 @@ namespace lathe {
 		float near = 0.1f;
 		float far = 1000.0f;
 		vector4 background = { 0.09f, 0.1f, 0.12f, 1.0f };
+		float height = 0.0f;
+		vector2 shift = { 0.0f, 0.0f };
+		vector4 view = { 0.0f, 0.0f, 1.0f, 1.0f };
 
 	};
 

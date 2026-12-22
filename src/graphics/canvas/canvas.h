@@ -51,6 +51,7 @@ namespace graphics {
 
 		solid_batch standing;
 		scene_view view;
+		stock::list < scene_view > others;
 
 	};
 

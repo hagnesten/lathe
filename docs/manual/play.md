@@ -81,12 +81,26 @@ A low `height` lights mostly the faces turned toward the light across the screen
 | Component | Fields |
 | --- | --- |
 | `mesh_3d` | `shape`: 0 a cube, 1 a sphere, 2 a plane facing up, 3 a cylinder, 4 a cone, 5 a capsule (one unit tall and half as wide), 6 a torus lying flat (one unit across and a quarter thick), 7 a card standing upright and facing +Z, for grass, leaves and signs, the others each one unit across, all about the middle; `color`; `metal`, 0 for paint, wood or stone up to 1 for bare metal; `rough`, 0 for a mirror finish up to 1 for chalk, 0.5 by default. The default is a white cube |
-| `camera_3d` | `field_y`: the lens's height in degrees, 60 by default; `near` and `far`: the nearest and farthest distances drawn, 0.1 and 1,000; `background`: the color behind everything |
+| `camera_3d` | `field_y`: the lens's height in degrees, 60 by default; `near` and `far`: the nearest and farthest distances drawn, 0.1 and 1,000; `background`: the color behind everything; `height`, `shift` and `view` ([below](#lenses-and-views)) |
 | `light_3d` | `kind`: 0 the sun, 1 a point light, 2 a spot light, 3 an area light; `color` and `intensity`; `range`, how far a point, spot or area light reaches in meters (10); `cone`, a spot light's full angle in degrees (45), and `inner`, the angle inside it at full strength (30); `size`, an area light's width and height in meters (1 by 1); `shadows`, whether it casts them (on); and for the sun, `shadow_reach`, `rings`, `ring_step`, `ring_blend` and `ring_size` ([below](#shadows)). A sun, a spot light and an area light shine down their entity's -Z; a point light shines all around its entity |
 
 The engine system `lathe_draw_meshes` runs in the draw phase before `lathe_draw_shapes`, so 2D shapes and game code draw over the 3D scene. When the scene has a `camera_3d`, the one with the smallest stable id looks down its entity's -Z with +Y up; every entity with a `mesh_3d` is drawn by its world transform (`position`, `rotation` and `scale` with its parents'), lit by the sun with the smallest stable id (a warm sun from above when there is none) and a soft sky light, with depth so nearer solids hide farther ones. Shading is physically based: each light's reflection follows the GGX microfacet model with Smith visibility and Schlick's Fresnel, so smooth surfaces show small bright highlights and rough ones broad dim ones, and metals take their color in their reflection and have no diffuse light of their own. Every surface also reflects a sky made from the ambient light, bright above and dark toward the ground, more sharply the smoother it is and more strongly at grazing angles, so metals and polished surfaces read as such without an environment picture. Models take `metal` and `rough` from their glTF materials' metallic and roughness factors. Positions are taken relative to the camera before they become 32-bit, so a world far from its origin keeps its precision. Without a 3D camera, nothing 3D is drawn.
 
 A `material_3d` on the same entity gives a mesh or model pictures, bumps, glow and transparency from a file; see [materials.md](materials.md).
+
+### Lenses and views
+
+![One yard through four cameras at once: with perspective, and from above, the front and the side without it](../media/views.png)
+
+| Field of `camera_3d` | Default | Meaning |
+| --- | --- | --- |
+| `height` | 0 | above 0 the camera has no perspective: the view is this many meters tall and things keep their size however far they are, as in a strategy game or a plan. `field_y` is then unused. A `flatten_3d` for this camera sets it instead |
+| `shift` | 0 0 | slides the view sideways and up without turning the camera; 1 is a whole view. Upright lines stay upright, so shift up instead of looking up at a tall house. Also for a wall of screens, one camera each |
+| `view` | 0 0 1 1 | the part of the window the camera fills: left, top, width and height, each from 0 to 1. `0 0 0.5 1` is the left half |
+
+The camera for the whole window with the smallest stable id is drawn first. Cameras that fill only a part are drawn over it by stable id, up to 15 of them, for split screens, maps in a corner and views from behind. Each has its own `post_3d`, exposure and grading, and each draws the scene and the sun's shadow rings around it again.
+
+Without perspective, shadow rings are still measured from the camera, so keep it near what it shows. `wide` of `lens_3d` does nothing with `height` or `shift`.
 
 ### Shadows
 

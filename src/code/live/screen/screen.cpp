@@ -63,12 +63,12 @@ void code::screen_sheaf ( void* given, const graphics::sprite_sheaf& from, const
 
 }
 
-void code::screen_scene ( void* given, const graphics::scene_view& view, float width, float height ) {
+void code::screen_scene ( void* given, const graphics::scene_view& view, float x, float y, float width, float height ) {
 
 	live_screen& screen = *static_cast < live_screen* > ( given );
 
 	if ( screen.paint )
-		graphics::canvas_scene ( *screen.paint, view, 0.0f, 0.0f, width, height );
+		graphics::canvas_scene ( *screen.paint, view, x, y, width, height );
 
 }
 

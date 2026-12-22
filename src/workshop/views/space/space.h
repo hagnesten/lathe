@@ -19,6 +19,7 @@
 #define SPACE_GRID_LIFT 0.0008
 #define SPACE_GIZMO 0.3f
 #define SPACE_FRUSTUM 1.0f
+#define SPACE_FRUSTUM_WIDE ( 16.0f / 9.0f )
 #define SPACE_SUN_ARROW 1.5f
 #define SPACE_DRAG_START 3.0f
 #define SPACE_HIT_FAR 1.0e30f
@@ -70,6 +71,8 @@ namespace workshop {
 	void views_space_rings ( const stock::vector3d& center, float radius, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
 
 	void views_space_cone ( const world::placed_transform& placed, float range, float cone, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
+
+	void views_space_camera ( const world::placed_transform& placed, const lathe::camera_3d& lens, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
 
 	void views_space_gizmos ( const world::world& in, uint32_t scene, world::entity chosen, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
 

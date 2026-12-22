@@ -349,6 +349,42 @@ void workshop::views_space_box ( const world::placed_transform& placed, float si
 
 }
 
+void workshop::views_space_camera ( const world::placed_transform& placed, const lathe::camera_3d& lens, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
+
+	const float signs [ 4 ] [ 2 ] = { { -1.0f, -1.0f }, { 1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f } };
+	bool flat = lens.height > 0.0f;
+	float half = flat ? lens.height * 0.5f : SPACE_FRUSTUM * stock::tan ( stock::clamp ( lens.field_y, 1.0f, 170.0f ) * stock::pi_float / 360.0f );
+	float wide = lens.view.z > 0.0f && lens.view.w > 0.0f ? SPACE_FRUSTUM_WIDE * lens.view.z / lens.view.w : SPACE_FRUSTUM_WIDE;
+	double starts [ 4 ] [ 3 ];
+	double ends [ 4 ] [ 3 ];
+
+	for ( int32_t c = 0; c < 4; c++ ) {
+
+		float across = ( signs [ c ] [ 0 ] + lens.shift.x * 2.0f ) * half * wide;
+		float up = ( signs [ c ] [ 1 ] + lens.shift.y * 2.0f ) * half;
+		stock::vector3 near = stock::rotate ( placed.rotation, { flat ? across : 0.0f, flat ? up : 0.0f, 0.0f } );
+		stock::vector3 far = stock::rotate ( placed.rotation, { across, up, -SPACE_FRUSTUM } );
+
+		starts [ c ] [ 0 ] = placed.position.x + near.x;
+		starts [ c ] [ 1 ] = placed.position.y + near.y;
+		starts [ c ] [ 2 ] = placed.position.z + near.z;
+		ends [ c ] [ 0 ] = placed.position.x + far.x;
+		ends [ c ] [ 1 ] = placed.position.y + far.y;
+		ends [ c ] [ 2 ] = placed.position.z + far.z;
+
+	}
+
+	for ( int32_t c = 0; c < 4; c++ ) {
+
+		views_space_line ( out, eye, starts [ c ], ends [ c ], color );
+		views_space_line ( out, eye, ends [ c ], ends [ ( c + 1 ) % 4 ], color );
+
+		if ( flat )
+			views_space_line ( out, eye, starts [ c ], starts [ ( c + 1 ) % 4 ], color );
+
+	}
+
+}
 void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, world::entity chosen, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
 
 	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
@@ -359,28 +395,10 @@ void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, worl
 			continue;
 
 		world::placed_transform placed = play::drawing_place ( in, one );
-		double at [ 3 ] = { placed.position.x, placed.position.y, placed.position.z };
+		lathe::camera_3d lens;
 
-		if ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) {
-
-			const float signs [ 4 ] [ 2 ] = { { -1.0f, -1.0f }, { 1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f } };
-			double ends [ 4 ] [ 3 ] = { };
-
-			for ( int32_t c = 0; c < 4; c++ ) {
-
-				stock::vector3 corner = stock::rotate ( placed.rotation, { signs [ c ] [ 0 ] * SPACE_FRUSTUM * 0.8f, signs [ c ] [ 1 ] * SPACE_FRUSTUM * 0.45f, -SPACE_FRUSTUM } );
-
-				ends [ c ] [ 0 ] = at [ 0 ] + corner.x;
-				ends [ c ] [ 1 ] = at [ 1 ] + corner.y;
-				ends [ c ] [ 2 ] = at [ 2 ] + corner.z;
-				views_space_line ( out, eye, at, ends [ c ], color );
-
-			}
-
-			for ( int32_t c = 0; c < 4; c++ )
-				views_space_line ( out, eye, ends [ c ], ends [ ( c + 1 ) % 4 ], color );
-
-		}
+		if ( world::cells_read ( in, one, in.types.camera_3d, lens ) )
+			views_space_camera ( placed, lens, eye, color, out );
 
 		lathe::light_3d lamp;
 

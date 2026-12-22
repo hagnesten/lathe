@@ -210,11 +210,11 @@ void tests::picking_marks_every_color_field ( check& report ) {
 
 	shell_bench_start ( bench );
 
-	const char* colored [ 11 ] = { "shape_2d", "sprite_2d", "tile_map_2d", "light_2d", "camera_2d", "mesh_3d", "light_3d", "camera_3d", "sky_3d", "sprite_3d", "particles_3d" };
+	const char* colored [ 13 ] = { "shape_2d", "sprite_2d", "tile_map_2d", "light_2d", "camera_2d", "mesh_3d", "light_3d", "camera_3d", "sky_3d", "sprite_3d", "particles_3d", "liquid_3d", "post_3d" };
 	int32_t colors = 0;
 	int32_t others = 0;
 
-	for ( int32_t t = 0; t < 11; t++ ) {
+	for ( int32_t t = 0; t < 13; t++ ) {
 
 		const world::type_record* type = world::types_at ( bench.game.types, world::types_find ( bench.game.types, colored [ t ] ) );
 
@@ -222,14 +222,16 @@ void tests::picking_marks_every_color_field ( check& report ) {
 
 			bool four = type->fields [ f ].kind == world::field_kind::RECORD && type->fields [ f ].record == bench.game.types.vector4;
 
+			bool window = type->fields [ f ].name == "view";
+
 			colors += four && type->fields [ f ].color ? 1 : 0;
-			others += four != type->fields [ f ].color ? 1 : 0;
+			others += ( four && !window ) != type->fields [ f ].color ? 1 : 0;
 
 		}
 
 	}
 
-	report.expect ( colors == 14 && others == 0, stock::text ( stock::writer ( ).add ( "every built-in color, and nothing else, is marked a color: " ).number ( colors ).add ( " marked, " ).number ( others ).add ( " wrong" ).get ( ) ).get ( ) );
+	report.expect ( colors == 16 && others == 0, stock::text ( stock::writer ( ).add ( "every built-in color, and nothing else such as the part of the window a camera fills, is marked a color: " ).number ( colors ).add ( " marked, " ).number ( others ).add ( " wrong" ).get ( ) ).get ( ) );
 	report.expect ( world::field_names_color ( "color" ) && world::field_names_color ( "glow_color" ) && !world::field_names_color ( "colors" ) && !world::field_names_color ( "start" ) && !world::field_names_color ( nullptr ), "a game's vector4 is a color when it is named color or ends in _color" );
 
 	uint64_t one = workshop::journal_create ( bench.doc );

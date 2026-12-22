@@ -38,7 +38,10 @@ namespace world {
 		ROWS_FIELD ( lathe::camera_3d, field_y, .tip = "The lens's height, in degrees" ),
 		ROWS_FIELD ( lathe::camera_3d, near, .tip = "The nearest distance drawn, in meters" ),
 		ROWS_FIELD ( lathe::camera_3d, far, .tip = "The farthest distance drawn, in meters" ),
-		ROWS_FIELD ( lathe::camera_3d, background, .color = true, .tip = "The color behind everything" )
+		ROWS_FIELD ( lathe::camera_3d, background, .color = true, .tip = "The color behind everything" ),
+		ROWS_FIELD ( lathe::camera_3d, height, .least = 0.0, .most = 100000.0, .tip = "How many meters the view is tall when it has no perspective; 0 uses the lens" ),
+		ROWS_FIELD ( lathe::camera_3d, shift, .tip = "Slides the view sideways and up without turning it; 1 is a whole view" ),
+		ROWS_FIELD ( lathe::camera_3d, view, .tip = "The part of the window it fills: left, top, width and height, each from 0 to 1" )
 
 	};
 

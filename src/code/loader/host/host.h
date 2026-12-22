@@ -75,7 +75,7 @@ namespace code {
 		float ( *text ) ( void* given, const char* words, float size, float x, float y, lathe::align how, const float* color ) = nullptr;
 		void ( *push ) ( void* given, const float* affine ) = nullptr;
 		void ( *pop ) ( void* given ) = nullptr;
-		void ( *scene ) ( void* given, const graphics::scene_view& view, float width, float height ) = nullptr;
+		void ( *scene ) ( void* given, const graphics::scene_view& view, float x, float y, float width, float height ) = nullptr;
 		graphics::scene_keep* kept = nullptr;
 		void ( *picture ) ( void* given, const module_picture& one ) = nullptr;
 		void* lineup = nullptr;

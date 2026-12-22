@@ -144,6 +144,10 @@ void graphics::skies_data ( const mesh_light& light, const float* view_projectio
 
 	}
 
+	if ( both.columns [ 0 ].w == 0.0f && both.columns [ 1 ].w == 0.0f && both.columns [ 2 ].w == 0.0f )
+		for ( int32_t i = 0; i < 3; i++ )
+			out [ i ] = out [ 4 + i ] = 0.0f;
+
 	stock::vector3 toward = stock::normalize ( stock::vector3 { -light.sun [ 0 ], -light.sun [ 1 ], -light.sun [ 2 ] } );
 
 	out [ 12 ] = toward.x;

@@ -12,6 +12,7 @@
 #define DRAWING_SYSTEM "lathe_draw_shapes"
 #define DRAWING_MESHES_SYSTEM "lathe_draw_meshes"
 #define DRAWING_HEIGHT 10.0f
+#define DRAWING_EYES_MOST 16
 
 namespace play {
 
@@ -27,7 +28,16 @@ namespace play {
 		float background [ 4 ] = { 0.09f, 0.1f, 0.12f, 1.0f };
 		graphics::post_settings post;
 		float flat = 0.0f;
+		float shift [ 2 ] = { };
+		float part [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
 		uint64_t camera = 0;
+
+	};
+
+	struct drawing_seat {
+
+		world::entity one;
+		uint64_t key = 0;
 
 	};
 
@@ -108,7 +118,15 @@ namespace play {
 
 	bool drawing_find_eye ( world::world& in, drawing_eye& out );
 
+	int32_t drawing_seats ( world::world& in, drawing_seat* out );
+
+	bool drawing_whole ( const lathe::camera_3d& lens );
+
+	void drawing_eye_read ( world::world& in, const drawing_seat& from, drawing_eye& out );
+
 	void drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_keep& kept );
+
+	void drawing_view_fill ( world::world& in, const drawing_eye& eye, float aspect, const graphics::solid_batch& standing, graphics::scene_view& out );
 
 	void drawing_item_place ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& item );
 

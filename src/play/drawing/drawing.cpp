@@ -575,19 +575,106 @@ void play::drawing_meshes ( world::system_context& context ) {
 		return;
 
 	lathe::view facts;
-	drawing_eye eye;
+	drawing_seat seats [ DRAWING_EYES_MOST ];
 
 	stock::bytes_copy ( &facts, seen, sizeof ( lathe::view ) );
 
-	if ( facts.width <= 0 || facts.height <= 0 || !drawing_find_eye ( in, eye ) )
+	if ( facts.width <= 0 || facts.height <= 0 )
 		return;
 
 	graphics::scene_keep passing;
 	graphics::scene_keep& kept = output->kept ? *output->kept : passing;
+	float width = static_cast < float > ( facts.width );
+	float height = static_cast < float > ( facts.height );
+	int32_t count = drawing_seats ( in, seats );
+	bool gathered = false;
 
-	drawing_scene_view ( in, eye, static_cast < float > ( facts.width ) / static_cast < float > ( facts.height ), kept );
-	kept.view.time = facts.time;
-	output->scene ( output->given, kept.view, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
+	while ( kept.others.count ( ) < count - 1 )
+		kept.others.push ( graphics::scene_view ( ) );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		drawing_eye eye;
+
+		drawing_eye_read ( in, seats [ i ], eye );
+
+		float left = stock::round ( stock::saturate ( eye.part [ 0 ] ) * width );
+		float top = stock::round ( stock::saturate ( eye.part [ 1 ] ) * height );
+		float wide = stock::round ( stock::saturate ( eye.part [ 0 ] + eye.part [ 2 ] ) * width ) - left;
+		float high = stock::round ( stock::saturate ( eye.part [ 1 ] + eye.part [ 3 ] ) * height ) - top;
+
+		if ( wide < 1.0f || high < 1.0f )
+			continue;
+
+		graphics::scene_view& view = i == 0 ? kept.view : kept.others [ i - 1 ];
+
+		if ( !gathered )
+			solids_gather ( in, kept.standing );
+
+		gathered = true;
+		drawing_view_fill ( in, eye, wide / high, kept.standing, view );
+		view.time = facts.time;
+		output->scene ( output->given, view, left, top, wide, high );
+
+	}
+
+}
+
+bool play::drawing_whole ( const lathe::camera_3d& lens ) {
+
+	return lens.view.x <= 0.0f && lens.view.y <= 0.0f && lens.view.x + lens.view.z >= 1.0f && lens.view.y + lens.view.w >= 1.0f;
+
+}
+
+int32_t play::drawing_seats ( world::world& in, drawing_seat* out ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+	drawing_seat behind;
+	int32_t count = 1;
+	bool any = false;
+
+	while ( world::query_each ( in, in.types.camera_3d, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			drawing_seat one { chunk.ids [ r ], world::scene_key ( in, chunk.ids [ r ] ) };
+			lathe::camera_3d lens;
+
+			world::cells_read ( in, one.one, in.types.camera_3d, lens );
+
+			if ( drawing_whole ( lens ) ) {
+
+				if ( !any || one.key < behind.key )
+					behind = one;
+
+				any = true;
+
+				continue;
+
+			}
+
+			if ( count == DRAWING_EYES_MOST && one.key > out [ count - 1 ].key )
+				continue;
+
+			int32_t at = count == DRAWING_EYES_MOST ? count - 1 : count++;
+
+			for ( ; at > 1 && out [ at - 1 ].key > one.key; at-- )
+				out [ at ] = out [ at - 1 ];
+
+			out [ at ] = one;
+
+		}
+
+	}
+
+	if ( any )
+		out [ 0 ] = behind;
+
+	for ( int32_t i = 1; !any && i < count; i++ )
+		out [ i - 1 ] = out [ i ];
+
+	return any ? count : count - 1;
 
 }
 
@@ -595,70 +682,79 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 
 	world::query_walk walk;
 	world::query_chunk chunk;
-	uint64_t best = 0;
+	drawing_seat first;
 	bool any = false;
 
 	while ( world::query_each ( in, in.types.camera_3d, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
-			world::entity one = chunk.ids [ r ];
-			uint64_t key = world::scene_key ( in, one );
+			drawing_seat one { chunk.ids [ r ], world::scene_key ( in, chunk.ids [ r ] ) };
 
-			if ( any && key >= best )
-				continue;
+			if ( !any || one.key < first.key )
+				first = one;
 
-			world::placed_transform placed = drawing_place ( in, one );
-			lathe::camera_3d lens;
-			lathe::post_3d post;
-			lathe::exposure_3d exposure;
-			lathe::grading_3d grading;
-			lathe::lens_3d glass;
-
-			world::cells_read ( in, one, in.types.camera_3d, lens );
-			out.place = placed.position;
-			out.turn = placed.rotation;
-			out.field_y = lens.field_y > 1.0f && lens.field_y < 179.0f ? lens.field_y : 60.0f;
-			out.near = lens.near > 0.0f ? lens.near : 0.1f;
-			out.far = lens.far > out.near ? lens.far : out.near * 10000.0f;
-			stock::bytes_copy ( out.background, &lens.background, 16 );
-			out.post = graphics::post_settings ( );
-			out.post.smoothing = 1.0f;
-
-			if ( world::cells_read ( in, one, in.types.post_3d, post ) )
-				drawing_post_read ( in, post, out.post );
-
-			if ( world::cells_read ( in, one, in.types.exposure_3d, exposure ) )
-				drawing_exposure_read ( exposure, out.post.eye );
-
-			if ( world::cells_read ( in, one, in.types.grading_3d, grading ) )
-				drawing_grading_read ( in, grading, out.post.grading );
-
-			if ( world::cells_read ( in, one, in.types.lens_3d, glass ) )
-				drawing_lens_read ( glass, out.field_y, out.post.lens );
-
-			out.flat = 0.0f;
-			flatten_lens ( in, one, out.flat );
-
-			if ( out.flat > 0.0f )
-				out.post.lens.half_high = 0.0f;
-
-			out.camera = key + 1;
-			best = key;
 			any = true;
 
 		}
 
 	}
 
+	if ( any )
+		drawing_eye_read ( in, first, out );
+
 	return any;
+
+}
+
+void play::drawing_eye_read ( world::world& in, const drawing_seat& from, drawing_eye& out ) {
+
+	world::placed_transform placed = drawing_place ( in, from.one );
+	lathe::camera_3d lens;
+	lathe::post_3d post;
+	lathe::exposure_3d exposure;
+	lathe::grading_3d grading;
+	lathe::lens_3d glass;
+
+	world::cells_read ( in, from.one, in.types.camera_3d, lens );
+	out.place = placed.position;
+	out.turn = placed.rotation;
+	out.field_y = lens.field_y > 1.0f && lens.field_y < 179.0f ? lens.field_y : 60.0f;
+	out.near = lens.near > 0.0f ? lens.near : 0.1f;
+	out.far = lens.far > out.near ? lens.far : out.near * 10000.0f;
+	stock::bytes_copy ( out.background, &lens.background, 16 );
+	out.post = graphics::post_settings ( );
+	out.post.smoothing = 1.0f;
+
+	if ( world::cells_read ( in, from.one, in.types.post_3d, post ) )
+		drawing_post_read ( in, post, out.post );
+
+	if ( world::cells_read ( in, from.one, in.types.exposure_3d, exposure ) )
+		drawing_exposure_read ( exposure, out.post.eye );
+
+	if ( world::cells_read ( in, from.one, in.types.grading_3d, grading ) )
+		drawing_grading_read ( in, grading, out.post.grading );
+
+	if ( world::cells_read ( in, from.one, in.types.lens_3d, glass ) )
+		drawing_lens_read ( glass, out.field_y, out.post.lens );
+
+	out.flat = stock::max ( lens.height, 0.0f );
+	out.shift [ 0 ] = lens.shift.x;
+	out.shift [ 1 ] = lens.shift.y;
+	stock::bytes_copy ( out.part, &lens.view, 16 );
+	flatten_lens ( in, from.one, out.flat );
+
+	if ( out.flat > 0.0f || lens.shift.x != 0.0f || lens.shift.y != 0.0f )
+		out.post.lens.half_high = 0.0f;
+
+	out.camera = from.key + 1;
 
 }
 
 void play::drawing_post_read ( const world::world& in, const lathe::post_3d& from, graphics::post_settings& out ) {
 
 	out.exposure = stock::clamp ( from.exposure, -16.0f, 16.0f );
-	out.tone = from.tone <= lathe::POST_3D_FILMIC ? static_cast < int32_t > ( from.tone ) : POST_TONE_NONE;
+	out.tone = from.tone <= lathe::POST_3D_TRUE_HUE ? static_cast < int32_t > ( from.tone ) : POST_TONE_NONE;
 	out.bloom = stock::clamp ( from.bloom, 0.0f, 16.0f );
 	out.bloom_threshold = stock::max ( from.bloom_threshold, 0.0f );
 	out.vignette = stock::clamp ( from.vignette, 0.0f, 1.0f );
@@ -726,6 +822,13 @@ void play::drawing_eye_matrix ( const drawing_eye& eye, float aspect, float* vie
 	float wide = aspect > 0.0f ? aspect : 1.0f;
 	float half = eye.flat * 0.5f;
 	stock::matrix4 lens = eye.flat > 0.0f ? stock::orthographic ( -half * wide, half * wide, -half, half, eye.near, eye.far ) : stock::perspective ( eye.field_y * stock::pi_float / 180.0f, wide, eye.near, eye.far );
+	for ( stock::vector4& column : lens.columns ) {
+
+		column.x -= 2.0f * eye.shift [ 0 ] * column.w;
+		column.y -= 2.0f * eye.shift [ 1 ] * column.w;
+
+	}
+
 	stock::matrix4 both = lens * look;
 
 	stock::bytes_copy ( view_projection, &both, 64 );
@@ -734,7 +837,12 @@ void play::drawing_eye_matrix ( const drawing_eye& eye, float aspect, float* vie
 
 void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_keep& kept ) {
 
-	graphics::scene_view& out = kept.view;
+	solids_gather ( in, kept.standing );
+	drawing_view_fill ( in, eye, aspect, kept.standing, kept.view );
+
+}
+
+void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float aspect, const graphics::solid_batch& standing, graphics::scene_view& out ) {
 
 	graphics::canvas_scene_clear ( out );
 	drawing_eye_matrix ( eye, aspect, out.view_projection );
@@ -750,8 +858,7 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 	drawing_shared_gather ( in, out.shared );
 	drawing_wind_read ( in, out.wind );
 	out.light.time = static_cast < float > ( drawing_seconds ( in, 0.0 ) );
-	solids_gather ( in, kept.standing );
-	out.standing = &kept.standing;
+	out.standing = &standing;
 	drawing_files_gather ( in, eye.place, out.items );
 	sloshing_gather ( in, eye.place, out.items );
 	finishing_gather ( in, eye.place, out.items );
