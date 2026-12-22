@@ -854,6 +854,27 @@ The same definition is every door:
 
 The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `entity_rename`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`, the play tools below, `game_ship`, the content actions and `scene_open` ([above](#the-content-view)), `finder_open` ([above](#the-finder)), `entity_create_3d`, `tool_move`, `tool_turn`, `tool_size` and `view_frame` ([above](#in-3d)), `navigation_create` and `navigation_bake` ([navigation.md](navigation.md#in-the-editor)), the bone and skin actions ([animation.md](animation.md#in-the-editor)), `code_open` ([above](#code-in-visual-studio)), the shortcut actions ([above](#shortcuts)), the zoom actions, and the view and workspace actions ([above](#views-and-workspaces)). `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
 
+### Scripts of actions
+
+A script is a text file, named with the ending `.steps`, with one action on each line. `script_run path=tools/crates.steps` runs it, from the console, `lathe do`, MCP, a shortcut or another script; Game, Run script picks the file. A path is taken from the project's folder when a project is open.
+
+```
+# two crates, one on the other
+crate = entity_create
+entity_rename id=$crate name="Crate"
+field_set id=$crate field=position.value values="0 1 0"
+lid = entity_create parent=$crate
+entity_rename id=$lid name="Lid"
+```
+
+- `name = action ...` keeps the action's answer, such as the id of a new entity, and `$name` in a later argument stands for it. `$$` is a dollar sign.
+- Empty lines and lines starting with `#` are skipped.
+- Every line is read, and every action looked up, before the first one runs, so a misspelled action changes nothing.
+- The script stops at the first action that is refused and names its line. Scene edits next to each other are one undo step, and the ones since the last finished step are taken back when a line is refused. An action that is not a scene edit, such as `scene_open` or `game_ship`, finishes the step before it; what it did stays.
+- A script can run another, up to eight deep.
+
+`lathe do level.scene script_run path=crates.steps` runs one without a window, saves the scene if every line succeeded, and returns 1 if not, so it can be a step of an outside build.
+
 ## Play tools
 
 The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/workshop/playing`), so an MCP client can do everything the buttons do and more. None of them is a step of the scene. They need a place to play, which the editor and `lathe --mcp` have and `lathe do` does not.

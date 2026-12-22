@@ -29,6 +29,7 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 		workshop::actions_builtin ( state.registry );
 
 	state.at.actor = stock::text ( actor ? actor : "" );
+	state.at.registry = &state.registry;
 
 	code::live_start ( *state.live, *state.game, state.plan );
 	play::drawing_add ( state.plan, &state.live->host.output );

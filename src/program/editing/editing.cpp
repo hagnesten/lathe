@@ -1633,6 +1633,18 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		}
 
+		if ( made.script_asked ) {
+
+			stock::list < stock::text > picked;
+
+			made.script_asked = false;
+
+			if ( shown && feed.empty ( ) && os::dialog_open_files ( shown, "Run script", made.content_folder, picked ) )
+				for ( const stock::text& one : picked )
+					workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "script_run path=" ).add ( workshop::actions_quoted ( one ) ).get ( ) ).get ( ) );
+
+		}
+
 		if ( !made.settings_browse.empty ( ) && feed.empty ( ) )
 			editing_settings_browse ( state, made, shown );
 

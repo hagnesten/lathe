@@ -689,6 +689,7 @@ SOURCES = \
 	src/tests/scene_tests/scene_tests.cpp \
 	src/tests/scenes_tests/scenes_tests.cpp \
 	src/tests/schedule_tests/schedule_tests.cpp \
+	src/tests/scripting_tests/scripting_tests.cpp \
 	src/tests/second_program/second_program.cpp \
 	src/tests/sessions_tests/sessions_tests.cpp \
 	src/tests/shade_checker_tests/shade_checker_tests.cpp \
@@ -801,6 +802,7 @@ SOURCES = \
 	src/workshop/recovering/recovering.cpp \
 	src/workshop/referencing/referencing.cpp \
 	src/workshop/rigging/rigging.cpp \
+	src/workshop/scripting/scripting.cpp \
 	src/workshop/selecting/selecting.cpp \
 	src/workshop/sheets/sheets.cpp \
 	src/workshop/shell/shell.cpp \
@@ -1559,6 +1561,7 @@ HEADERS = \
 	src/tests/scene_tests/scene_tests.h \
 	src/tests/scenes_tests/scenes_tests.h \
 	src/tests/schedule_tests/schedule_tests.h \
+	src/tests/scripting_tests/scripting_tests.h \
 	src/tests/second_program/second_program.h \
 	src/tests/sessions_tests/sessions_tests.h \
 	src/tests/shade_checker_tests/shade_checker_tests.h \
@@ -1672,6 +1675,7 @@ HEADERS = \
 	src/workshop/recovering/recovering.h \
 	src/workshop/referencing/referencing.h \
 	src/workshop/rigging/rigging.h \
+	src/workshop/scripting/scripting.h \
 	src/workshop/selecting/selecting.h \
 	src/workshop/sheets/sheets.h \
 	src/workshop/shell/shell.h \

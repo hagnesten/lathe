@@ -132,6 +132,8 @@ namespace workshop {
 		find_target* reference = nullptr;
 		stock::list < play_kept >* kept = nullptr;
 		bool* import_asked = nullptr;
+		bool* script_asked = nullptr;
+		int32_t scripts = 0;
 		bool* scene_asked = nullptr;
 		bool* project_asked = nullptr;
 		stock::text* project_wanted = nullptr;

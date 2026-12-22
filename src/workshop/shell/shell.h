@@ -425,6 +425,7 @@ namespace workshop {
 		profiling_state profiling;
 		machine_sheet machine;
 		bool import_asked = false;
+		bool script_asked = false;
 		content::asset_database assets;
 		stock::text assets_seen;
 

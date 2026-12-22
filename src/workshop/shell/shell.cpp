@@ -94,6 +94,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.kept = &made.kept;
 	at.scene_asked = &made.scene_asked;
 	at.import_asked = &made.import_asked;
+	at.script_asked = &made.script_asked;
 	at.project_asked = &made.project_asked;
 	at.project_wanted = &made.hub_choice;
 	at.start_wanted = &made.start_wanted;

@@ -2305,6 +2305,9 @@
     <Filter Include="src\tests\schedule_tests">
       <UniqueIdentifier>{2E97B2F8-66C6-6FA8-120C-3A96A1169363}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\scripting_tests">
+      <UniqueIdentifier>{91394645-ED09-EA87-E4A7-0DD8C66664C2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\second_program">
       <UniqueIdentifier>{DA06BC19-8A22-C6D0-209D-9E9DC60A0EDB}</UniqueIdentifier>
     </Filter>
@@ -2652,6 +2655,9 @@
     </Filter>
     <Filter Include="src\workshop\rigging">
       <UniqueIdentifier>{A14651AC-442C-FEAC-7364-67850E6E52D5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\scripting">
+      <UniqueIdentifier>{379A4889-428C-42C9-6A94-64724D524548}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\selecting">
       <UniqueIdentifier>{2B6DCD0D-17C9-2D82-03AF-8D9C3D3D08EE}</UniqueIdentifier>
@@ -4767,6 +4773,9 @@
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp">
       <Filter>src\tests\schedule_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\scripting_tests\scripting_tests.cpp">
+      <Filter>src\tests\scripting_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\second_program\second_program.cpp">
       <Filter>src\tests\second_program</Filter>
     </ClCompile>
@@ -5102,6 +5111,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\rigging\rigging.cpp">
       <Filter>src\workshop\rigging</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\scripting\scripting.cpp">
+      <Filter>src\workshop\scripting</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\selecting\selecting.cpp">
       <Filter>src\workshop\selecting</Filter>
@@ -7331,6 +7343,9 @@
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h">
       <Filter>src\tests\schedule_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\scripting_tests\scripting_tests.h">
+      <Filter>src\tests\scripting_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\second_program\second_program.h">
       <Filter>src\tests\second_program</Filter>
     </ClInclude>
@@ -7669,6 +7684,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\rigging\rigging.h">
       <Filter>src\workshop\rigging</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\scripting\scripting.h">
+      <Filter>src\workshop\scripting</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\selecting\selecting.h">
       <Filter>src\workshop\selecting</Filter>

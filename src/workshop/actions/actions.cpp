@@ -42,6 +42,7 @@
 #include "workshop/profiling/profiling.h"
 #include "workshop/figures/figures.h"
 #include "workshop/machining/machining.h"
+#include "workshop/scripting/scripting.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -796,6 +797,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	profiling_register ( registry );
 	figures_register ( registry );
 	machining_register ( registry );
+	scripting_register ( registry );
 
 }
 
