@@ -437,6 +437,18 @@ void code::declarations_after_parameters ( translation& t, declarator& out ) {
 
 			out.virtual_flags |= FUNCTION_FINAL;
 
+		} else if ( out.closure && read_take ( t, KEYWORD_MUTABLE ) ) {
+
+			out.changes = true;
+
+		} else if ( out.closure && read_take ( t, KEYWORD_STATIC ) ) {
+
+			out.is_static = true;
+
+		} else if ( out.closure && ( read_is ( t, KEYWORD_CONSTEXPR ) || read_is ( t, KEYWORD_CONSTEVAL ) ) ) {
+
+			t.at++;
+
 		} else {
 
 			return;
@@ -512,7 +524,7 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 		if ( read_mark ( t, "(" ) && !function && count == 0 && depth == 0 && out.name >= 0 && declarations_are_values ( t, out.scope >= 0 ) )
 			break;
 
-		if ( read_mark ( t, "(" ) && !function && count == 0 ) {
+		if ( ( read_mark ( t, "(" ) || out.closure ) && !function && count == 0 ) {
 
 			bool record = depth == 0 && out.parameters_first < 0;
 
@@ -522,7 +534,9 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 			declarator names;
 			declarator& holder = record ? out : names;
 
-			declarations_parameters ( t, holder, parameters, variadic );
+			if ( read_mark ( t, "(" ) )
+				declarations_parameters ( t, holder, parameters, variadic );
+
 			declarations_after_parameters ( t, holder );
 			qualifiers = record ? 0 : declarations_function_qualifiers ( t, holder );
 			function = true;

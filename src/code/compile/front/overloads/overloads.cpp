@@ -1,4 +1,5 @@
 #include "code/compile/front/overloads/overloads.h"
+#include "code/compile/front/captures/captures.h"
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/constraints/constraints.h"
 #include "code/compile/front/instances/instances.h"
@@ -664,17 +665,14 @@ int32_t code::overloads_best ( translation& t, const overload_set& from ) {
 
 bool code::overloads_implicit_object ( const translation& t, operand& object ) {
 
-	int32_t walk = t.emit;
+	int32_t type = captures_this_type ( t, t.emit );
 
-	while ( walk >= 0 && t.emissions [ walk ].closure_record >= 0 )
-		walk = t.emissions [ walk ].outer;
-
-	if ( walk < 0 || t.emissions [ walk ].this_type == 0 )
+	if ( type == 0 )
 		return false;
 
 	object.kind = operand_kind::ADDRESS;
 	object.lvalue = true;
-	object.type = types_at ( t.types, t.emissions [ walk ].this_type ).base;
+	object.type = types_at ( t.types, type ).base;
 
 	return true;
 

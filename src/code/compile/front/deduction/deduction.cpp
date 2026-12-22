@@ -2,6 +2,7 @@
 #include "code/compile/front/constraints/constraints.h"
 #include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/expressions/access/access.h"
+#include "code/compile/front/expressions/lambdas/lambdas.h"
 #include "code/compile/front/lists/lists.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/instances/instances.h"
@@ -693,7 +694,7 @@ bool code::deduction_function_pattern ( translation& t, int32_t template_index, 
 	t.pattern = true;
 	t.discard = true;
 
-	bool fine = declarations_signature ( t, given, named );
+	bool fine = t.templates [ template_index ].is_lambda ? lambdas_signature ( t, given, named ) : declarations_signature ( t, given, named );
 
 	type = named.type;
 	pack_position = named.deduced_pack;

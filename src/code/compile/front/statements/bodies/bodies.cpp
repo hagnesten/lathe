@@ -1,4 +1,5 @@
 #include "code/compile/front/statements/bodies/bodies.h"
+#include "code/compile/front/captures/captures.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/lambdas/lambdas.h"
 #include "code/compile/front/expressions/parse/parse.h"
@@ -253,7 +254,15 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 	t.discard = false;
 	t.pattern = false;
 	t.functions [ function_index ].emitted = true;
-	statements_begin ( t, function_index, -1 );
+	int32_t index = statements_begin ( t, function_index, -1 );
+	int32_t holder = t.functions [ function_index ].record;
+
+	if ( holder >= 0 && t.records [ holder ].is_lambda ) {
+
+		t.emissions [ index ].closure_record = holder;
+		captures_show ( t, index );
+
+	}
 
 	if ( t.functions [ function_index ].flags & FUNCTION_CONSTRUCTOR )
 		statements_construct ( t, function_index );
@@ -284,50 +293,38 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 
 }
 
-void code::statements_lambda ( translation& t, int32_t function_index, int32_t record_index, stock::list < int32_t >& captures, int32_t capture_default ) {
+void code::statements_lambda ( translation& t, int32_t function_index, int32_t capture_default ) {
 
 	int32_t previous = t.emit;
-	int32_t current = t.current;
-	bool discard = t.discard;
+	bool trial = previous < 0 || t.emissions [ previous ].trial;
+	replay_state before;
+	quiet_state heard;
+
+	templates_save ( t, before );
+
+	if ( !trial )
+		read_aloud ( t, heard );
 
 	t.discard = false;
+	t.functions [ function_index ].emitted = true;
 	t.functions [ function_index ].asked_by = previous >= 0 ? t.emissions [ previous ].function : -1;
 	t.functions [ function_index ].asked_at = t.functions [ function_index ].place;
 
 	int32_t index = statements_begin ( t, function_index, previous );
 
-	t.emissions [ index ].closure_record = record_index;
+	t.emissions [ index ].closure_record = t.functions [ function_index ].record;
 	t.emissions [ index ].capture_default = capture_default;
-
-	for ( int32_t i = 0; i < captures.count ( ); i += 3 ) {
-
-		if ( captures [ i ] < 0 ) {
-
-			const field slot = t.fields [ captures [ i + 1 ] ];
-
-			t.emissions [ index ].this_field = slot.offset;
-			t.emissions [ index ].copies_this = captures [ i + 2 ] == 2;
-			t.emissions [ index ].outer_this_type = captures [ i + 2 ] == 2 ? types_pointer ( t.types, slot.type ) : slot.type;
-
-			continue;
-
-		}
-
-		expressions_capture ( t, index, captures [ i ], captures [ i + 1 ], captures [ i + 2 ] != 0, t.variables [ captures [ i ] ].place );
-
-	}
-
+	t.emissions [ index ].trial = trial;
+	captures_show ( t, index );
 	t.at = t.functions [ function_index ].body_first;
 	statements_block ( t );
 	statements_end ( t );
-	t.functions [ function_index ].body_end = t.at;
-	t.functions [ function_index ].emitted = true;
-
-	for ( int32_t value : t.emissions [ index ].captured )
-		captures.push ( value );
-
+	t.functions [ function_index ].finished = true;
 	t.emit = previous;
-	t.current = current;
-	t.discard = discard;
+
+	if ( !trial )
+		read_quiet_again ( t, heard );
+
+	templates_restore ( t, before );
 
 }

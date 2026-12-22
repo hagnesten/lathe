@@ -181,6 +181,9 @@
     <Filter Include="src\code\compile\front\calls">
       <UniqueIdentifier>{DA32DF68-5200-0F7A-B4EE-FB809AA5622D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\captures">
+      <UniqueIdentifier>{FE6C5D54-C8F0-D86B-3EE9-2FF687C5FCA2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\cleanup">
       <UniqueIdentifier>{9B1AB59C-5F5D-E087-7829-274A8D0C28B8}</UniqueIdentifier>
     </Filter>
@@ -2215,6 +2218,9 @@
     <Filter Include="src\tests\clips_tests">
       <UniqueIdentifier>{84CC3202-DC6B-159B-D218-CE210C4773E0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\closure_tests">
+      <UniqueIdentifier>{DE44A877-671A-A300-E1F9-7E417D0268B4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
     </Filter>
@@ -3536,6 +3542,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\calls\calls.cpp">
       <Filter>src\code\compile\front\calls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\captures\captures.cpp">
+      <Filter>src\code\compile\front\captures</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\cleanup\cleanup.cpp">
       <Filter>src\code\compile\front\cleanup</Filter>
@@ -5187,6 +5196,9 @@
     <ClCompile Include="src\tests\clips_tests\clips_tests.cpp">
       <Filter>src\tests\clips_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\closure_tests\closure_tests.cpp">
+      <Filter>src\tests\closure_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
     </ClCompile>
@@ -6436,6 +6448,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\calls\calls.h">
       <Filter>src\code\compile\front\calls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\captures\captures.h">
+      <Filter>src\code\compile\front\captures</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\cleanup\cleanup.h">
       <Filter>src\code\compile\front\cleanup</Filter>
@@ -8203,6 +8218,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\clips_tests\clips_tests.h">
       <Filter>src\tests\clips_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\closure_tests\closure_tests.h">
+      <Filter>src\tests\closure_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>

@@ -83,6 +83,7 @@ SOURCES = \
 	src/code/compile/front/bitfields/bitfields.cpp \
 	src/code/compile/front/builtin_types/builtin_types.cpp \
 	src/code/compile/front/calls/calls.cpp \
+	src/code/compile/front/captures/captures.cpp \
 	src/code/compile/front/cleanup/cleanup.cpp \
 	src/code/compile/front/closures/closures.cpp \
 	src/code/compile/front/comparisons/comparisons.cpp \
@@ -659,6 +660,7 @@ SOURCES = \
 	src/tests/ciphers_tests/ciphers_tests.cpp \
 	src/tests/clipboard_tests/clipboard_tests.cpp \
 	src/tests/clips_tests/clips_tests.cpp \
+	src/tests/closure_tests/closure_tests.cpp \
 	src/tests/codec_tests/codec_tests.cpp \
 	src/tests/compile_back_tests/compile_back_tests.cpp \
 	src/tests/compile_command_tests/compile_command_tests.cpp \
@@ -1077,6 +1079,7 @@ HEADERS = \
 	src/code/compile/front/bitfields/bitfields.h \
 	src/code/compile/front/builtin_types/builtin_types.h \
 	src/code/compile/front/calls/calls.h \
+	src/code/compile/front/captures/captures.h \
 	src/code/compile/front/cleanup/cleanup.h \
 	src/code/compile/front/closures/closures.h \
 	src/code/compile/front/comparisons/comparisons.h \
@@ -1680,6 +1683,7 @@ HEADERS = \
 	src/tests/ciphers_tests/ciphers_tests.h \
 	src/tests/clipboard_tests/clipboard_tests.h \
 	src/tests/clips_tests/clips_tests.h \
+	src/tests/closure_tests/closure_tests.h \
 	src/tests/codec_tests/codec_tests.h \
 	src/tests/compile_back_tests/compile_back_tests.h \
 	src/tests/compile_command_tests/compile_command_tests.h \

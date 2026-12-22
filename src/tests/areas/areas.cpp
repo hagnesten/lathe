@@ -22,6 +22,7 @@
 #include "tests/ciphers_tests/ciphers_tests.h"
 #include "tests/clipboard_tests/clipboard_tests.h"
 #include "tests/clips_tests/clips_tests.h"
+#include "tests/closure_tests/closure_tests.h"
 #include "tests/codec_tests/codec_tests.h"
 #include "tests/compile_back_tests/compile_back_tests.h"
 #include "tests/compile_command_tests/compile_command_tests.h"
@@ -255,6 +256,7 @@ void tests::areas_add ( suite& into ) {
 	ciphers_tests ( into );
 	clipboard_tests ( into );
 	clips_tests ( into );
+	closure_tests ( into );
 	codec_tests ( into );
 	compile_back_tests ( into );
 	compile_command_tests ( into );

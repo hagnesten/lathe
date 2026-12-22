@@ -32,8 +32,10 @@ void code::templates_save ( translation& t, replay_state& out ) {
 	out.pattern = t.pattern;
 	out.in_angle = t.in_angle;
 	out.discard = t.discard;
+	out.previewing = t.previewing;
 	t.packs.clear ( );
 	t.in_angle = false;
+	t.previewing = false;
 	t.split_at = -1;
 	t.extern_c = 0;
 
@@ -49,6 +51,7 @@ void code::templates_restore ( translation& t, replay_state& from ) {
 	t.pattern = from.pattern;
 	t.in_angle = from.in_angle;
 	t.discard = from.discard;
+	t.previewing = from.previewing;
 
 }
 bool code::templates_close ( translation& t ) {

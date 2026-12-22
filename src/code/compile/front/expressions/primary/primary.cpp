@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/primary/primary.h"
+#include "code/compile/front/captures/captures.h"
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 #include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/expressions/builtins/builtins.h"
@@ -500,81 +501,34 @@ code::operand code::expressions_variable_place ( translation& t, int32_t index, 
 
 	}
 
-	if ( one.storage == storage_kind::CAPTURE ) {
+	if ( one.emission != t.emit ) {
 
-		if ( t.emit < 0 || one.emission != t.emit || t.emissions [ t.emit ].this_value < 0 ) {
+		if ( t.discard && ( t.emit < 0 || t.emissions [ t.emit ].capture_default != 0 ) ) {
 
-			read_problem ( t, place, "this captured value is used outside its lambda" );
+			made.kind = operand_kind::ADDRESS;
+			made.lvalue = true;
+			made.type = types_referred ( t.types, one.type );
 
-			return expressions_bad ( );
+			return made;
 
 		}
+
+		int32_t local = captures_reach ( t, t.emit, index, place );
+
+		return local < 0 ? expressions_bad ( ) : expressions_variable_place ( t, local, place );
+
+	}
+
+	if ( one.storage == storage_kind::CAPTURE ) {
 
 		int32_t address = lower_offset ( t, t.emissions [ t.emit ].this_value, one.number );
 
 		made.kind = operand_kind::ADDRESS;
 		made.lvalue = true;
-
-		if ( one.reference ) {
-
-			made.type = types_referred ( t.types, one.type );
-			made.value = lower_load ( t, ir_type::I64, address );
-
-		} else {
-
-			made.type = one.type;
-			made.value = address;
-
-		}
+		made.type = types_referred ( t.types, one.type );
+		made.value = one.reference ? lower_load ( t, ir_type::I64, address ) : address;
 
 		return made;
-
-	}
-
-	if ( one.emission != t.emit ) {
-
-		if ( t.emit < 0 ) {
-
-			read_problem ( t, place, "a local variable is used outside its function" );
-
-			return expressions_bad ( );
-
-		}
-
-		emission& here = t.emissions [ t.emit ];
-
-		if ( here.closure_record < 0 || here.capture_default == 0 ) {
-
-			stock::writer message;
-
-			if ( here.closure_record < 0 )
-				message.add ( names_letters ( t.names, one.name ) ).add ( " is not a constant" );
-			else
-				message.add ( "the lambda does not capture " ).add ( names_letters ( t.names, one.name ) ).add ( "; name it in [ ] or use [ & ]" );
-
-			read_problem ( t, place, message );
-
-			return expressions_bad ( );
-
-		}
-
-		if ( one.emission != here.outer ) {
-
-			read_problem ( t, place, "a lambda inside a lambda cannot reach this far yet" );
-
-			return expressions_bad ( );
-
-		}
-
-		bool by_reference = expressions_captures_address ( t, one, here.capture_default == 1, place );
-		int32_t referred = types_referred ( t.types, one.type );
-		int32_t field_type = by_reference ? types_pointer ( t.types, referred ) : types_unqualified ( t.types, referred );
-		int32_t field_index = expressions_closure_field ( t, here.closure_record, one.name, field_type, place );
-		t.emissions [ t.emit ].captured.push ( index );
-		t.emissions [ t.emit ].captured.push ( field_index );
-		t.emissions [ t.emit ].captured.push ( by_reference ? 1 : 0 );
-
-		return expressions_variable ( t, expressions_capture ( t, t.emit, index, field_index, by_reference, place ), place );
 
 	}
 
@@ -606,38 +560,27 @@ bool code::expressions_current_this ( translation& t, int32_t place, int32_t& va
 	if ( t.emit < 0 )
 		return false;
 
-	if ( t.emissions [ t.emit ].closure_record < 0 ) {
+	if ( t.discard && t.emissions [ t.emit ].closure_record >= 0 && t.emissions [ t.emit ].this_field < 0 ) {
 
-		value = t.emissions [ t.emit ].this_value;
-		type = t.emissions [ t.emit ].this_type;
+		type = captures_this_type ( t, t.emit );
 
-		return value >= 0;
-
-	}
-
-	if ( t.emissions [ t.emit ].this_field < 0 ) {
-
-		const emission& here = t.emissions [ t.emit ];
-
-		if ( here.outer < 0 || here.capture_default == 0 || t.emissions [ here.outer ].this_value < 0 || t.emissions [ here.outer ].closure_record >= 0 )
-			return false;
-
-		int32_t outer_type = t.emissions [ here.outer ].this_type;
-		int32_t field_index = expressions_closure_field ( t, here.closure_record, names_intern ( t.names, "(this)" ), outer_type, place );
-
-		t.emissions [ t.emit ].this_field = t.fields [ field_index ].offset;
-		t.emissions [ t.emit ].outer_this_type = outer_type;
-		t.emissions [ t.emit ].captured.push ( -1 );
-		t.emissions [ t.emit ].captured.push ( field_index );
-		t.emissions [ t.emit ].captured.push ( 0 );
+		return type != 0;
 
 	}
+
+	if ( !captures_this ( t, t.emit, place ) )
+		return false;
 
 	const emission& now = t.emissions [ t.emit ];
-	int32_t address = lower_offset ( t, now.this_value, now.this_field );
 
-	value = now.copies_this ? address : lower_load ( t, ir_type::I64, address );
-	type = now.outer_this_type;
+	type = captures_this_type ( t, t.emit );
+	value = now.this_value;
+
+	if ( now.closure_record < 0 )
+		return true;
+
+	value = lower_offset ( t, value, now.this_field );
+	value = now.copies_this ? value : lower_load ( t, ir_type::I64, value );
 
 	return true;
 

@@ -15,7 +15,6 @@
 #define FUNCTION_DELETED 0x0080u
 #define FUNCTION_DEFAULTED 0x0100u
 #define FUNCTION_NO_BUILTIN 0x0200u
-#define FUNCTION_LAMBDA 0x0400u
 #define FUNCTION_INTERNAL 0x0800u
 #define FUNCTION_OPERATOR 0x1000u
 #define FUNCTION_CONSTRUCTOR 0x2000u
@@ -169,6 +168,21 @@ namespace code {
 
 	};
 
+	struct capture {
+
+		int32_t name = -1;
+		int32_t named = -1;
+		int32_t variable = -1;
+		int32_t field = -1;
+		int32_t place = 0;
+		int32_t starts_at = -1;
+		int32_t element = -1;
+		int32_t length = 0;
+		bool reference = false;
+		bool object = false;
+
+	};
+
 	struct record {
 
 		int32_t name = -1;
@@ -234,7 +248,8 @@ namespace code {
 		int32_t arguments_count = 0;
 		bool pending = false;
 		int32_t call_operator = -1;
-		int32_t generic = -1;
+		int32_t call_template = -1;
+		stock::list < capture > captures;
 		int32_t place = 0;
 		int32_t ordinal = 0;
 
@@ -341,6 +356,7 @@ namespace code {
 		bool is_alias = false;
 		bool is_variable = false;
 		bool is_concept = false;
+		bool is_lambda = false;
 		bool is_class = false;
 		bool is_union = false;
 		bool is_final = false;

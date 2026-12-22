@@ -77,6 +77,7 @@
     <ClCompile Include="src\code\compile\front\bitfields\bitfields.cpp" />
     <ClCompile Include="src\code\compile\front\builtin_types\builtin_types.cpp" />
     <ClCompile Include="src\code\compile\front\calls\calls.cpp" />
+    <ClCompile Include="src\code\compile\front\captures\captures.cpp" />
     <ClCompile Include="src\code\compile\front\cleanup\cleanup.cpp" />
     <ClCompile Include="src\code\compile\front\closures\closures.cpp" />
     <ClCompile Include="src\code\compile\front\comparisons\comparisons.cpp" />
@@ -627,6 +628,7 @@
     <ClCompile Include="src\tests\ciphers_tests\ciphers_tests.cpp" />
     <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp" />
     <ClCompile Include="src\tests\clips_tests\clips_tests.cpp" />
+    <ClCompile Include="src\tests\closure_tests\closure_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\compile_back_tests\compile_back_tests.cpp" />
     <ClCompile Include="src\tests\compile_command_tests\compile_command_tests.cpp" />
@@ -1045,6 +1047,7 @@
     <ClInclude Include="src\code\compile\front\bitfields\bitfields.h" />
     <ClInclude Include="src\code\compile\front\builtin_types\builtin_types.h" />
     <ClInclude Include="src\code\compile\front\calls\calls.h" />
+    <ClInclude Include="src\code\compile\front\captures\captures.h" />
     <ClInclude Include="src\code\compile\front\cleanup\cleanup.h" />
     <ClInclude Include="src\code\compile\front\closures\closures.h" />
     <ClInclude Include="src\code\compile\front\comparisons\comparisons.h" />
@@ -1634,6 +1637,7 @@
     <ClInclude Include="src\tests\ciphers_tests\ciphers_tests.h" />
     <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h" />
     <ClInclude Include="src\tests\clips_tests\clips_tests.h" />
+    <ClInclude Include="src\tests\closure_tests\closure_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\compile_back_tests\compile_back_tests.h" />
     <ClInclude Include="src\tests\compile_command_tests\compile_command_tests.h" />

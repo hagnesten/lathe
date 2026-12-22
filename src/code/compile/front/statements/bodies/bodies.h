@@ -11,6 +11,6 @@ namespace code {
 
 	void statements_end ( translation& t );
 
-	void statements_lambda ( translation& t, int32_t function_index, int32_t record_index, stock::list < int32_t >& captures, int32_t capture_default );
+	void statements_lambda ( translation& t, int32_t function_index, int32_t capture_default );
 
 }

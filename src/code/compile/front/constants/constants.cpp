@@ -156,6 +156,8 @@ void code::constants_open ( translation& t, int32_t place, constant_trial& out )
 	made.emitted = true;
 	t.discard = false;
 	statements_begin ( t, out.function, -1 );
+	t.emissions [ t.emit ].trial = true;
+
 	out.address = ir_parameter ( t.module.functions [ t.emissions [ t.emit ].ir ], 0 );
 
 }

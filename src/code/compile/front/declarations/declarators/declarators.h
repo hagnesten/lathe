@@ -25,6 +25,9 @@ namespace code {
 		int32_t inits_end = -1;
 		bool deleted = false;
 		bool defaulted = false;
+		bool closure = false;
+		bool changes = false;
+		bool is_static = false;
 		bool has_body = false;
 		bool pack_parameter = false;
 		stock::list < parameter_pack > packs;

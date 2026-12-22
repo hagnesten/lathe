@@ -73,6 +73,7 @@ namespace code {
 		bool pattern = false;
 		bool in_angle = false;
 		bool discard = false;
+		bool previewing = false;
 
 	};
 
@@ -122,6 +123,13 @@ namespace code {
 
 	};
 
+	struct captured_variable {
+
+		int32_t outer = -1;
+		int32_t local = -1;
+
+	};
+
 	struct emission {
 
 		int32_t function = -1;
@@ -145,7 +153,8 @@ namespace code {
 		int32_t uncertain = 0;
 		int32_t unchosen = 0;
 		stock::list < return_site > sites;
-		stock::list < int32_t > captured;
+		stock::list < captured_variable > captured;
+		bool trial = false;
 		stock::list < label_entry > labels;
 		stock::list < pending_goto > gotos;
 		stock::list < cleanup_entry > cleanups;
@@ -154,21 +163,6 @@ namespace code {
 		stock::list < int32_t > continue_depths;
 		int32_t statics = 0;
 		bool has_arrays = false;
-
-	};
-
-	struct generic_lambda {
-
-		int32_t record = -1;
-		int32_t parameters = -1;
-		int32_t body = -1;
-		int32_t context = -1;
-		int32_t result = 0;
-		int32_t place = 0;
-		bool changes = false;
-		stock::list < int32_t > captures;
-		stock::list < int32_t > keys;
-		stock::list < int32_t > instances;
 
 	};
 
@@ -187,9 +181,9 @@ namespace code {
 
 		int32_t place = 0;
 		int32_t end = 0;
+		int32_t scope = -1;
 		int32_t emission = -1;
 		int32_t record = -1;
-		stock::list < int32_t > captures;
 
 	};
 
@@ -247,7 +241,6 @@ namespace code {
 		stock::list < pack_index > packs;
 		stock::list < int32_t > pack_variables;
 		stock::list < uint8_t > template_names;
-		stock::list < generic_lambda > generics;
 		stock::list < previewed_lambda > previewed;
 		stock::list < int32_t > symbol_functions;
 		stock::text evaluated_why;

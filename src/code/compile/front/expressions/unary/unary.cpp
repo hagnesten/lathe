@@ -249,7 +249,7 @@ code::operand code::expressions_converted ( translation& t, const operand& value
 	int32_t record_index = one.entity;
 	int32_t called = t.records [ record_index ].call_operator;
 
-	if ( called >= 0 && t.records [ record_index ].is_lambda && t.records [ record_index ].fields.empty ( ) )
+	if ( called >= 0 && t.records [ record_index ].is_lambda && t.records [ record_index ].captures.empty ( ) )
 		return convert_to ( t, value, types_pointer ( t.types, t.functions [ called ].type ), place, false );
 
 	int32_t chosen = convert_find_conversion ( t, record_index, types_builtin ( type_kind::INT ), false );

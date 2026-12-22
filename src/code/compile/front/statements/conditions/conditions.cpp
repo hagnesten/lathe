@@ -135,14 +135,9 @@ bool code::statements_fixed_condition ( translation& t, int32_t& known ) {
 
 bool code::statements_templated ( const translation& t ) {
 
-	for ( int32_t walk = t.current; walk >= 0; walk = t.scopes [ walk ].parent ) {
-
-		const code::scope& one = t.scopes [ walk ];
-
-		if ( one.kind == scope_kind::BINDINGS || ( one.kind == scope_kind::PARAMETERS && t.functions [ one.entity ].record >= 0 && t.records [ t.functions [ one.entity ].record ].generic >= 0 ) )
+	for ( int32_t walk = t.current; walk >= 0; walk = t.scopes [ walk ].parent )
+		if ( t.scopes [ walk ].kind == scope_kind::BINDINGS )
 			return true;
-
-	}
 
 	return false;
 

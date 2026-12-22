@@ -1488,6 +1488,7 @@ bool code::initialize_global ( translation& t, int32_t symbol, int32_t type, int
 
 	init_place at;
 	bool discard = t.discard;
+	bool previewing = t.previewing;
 	int32_t emit = t.emit;
 	int32_t start = t.at;
 	int32_t failures = t.quiet_failures;
@@ -1495,6 +1496,7 @@ bool code::initialize_global ( translation& t, int32_t symbol, int32_t type, int
 	at.symbol = symbol;
 	member_pointers_store_nulls ( t, at, type, size );
 	t.discard = true;
+	t.previewing = true;
 	t.emit = -1;
 	t.quiet++;
 
@@ -1530,7 +1532,10 @@ bool code::initialize_global ( translation& t, int32_t symbol, int32_t type, int
 
 	t.quiet_failures = failures;
 
-	if ( !written && !constants_global ( t, symbol, type, start, place ) ) {
+	written = written || constants_global ( t, symbol, type, start, place );
+	t.previewing = previewing;
+
+	if ( !written ) {
 
 		stock::writer message;
 

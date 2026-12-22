@@ -1,6 +1,7 @@
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/declarations/members/members.h"
+#include "code/compile/front/expressions/lambdas/lambdas.h"
 #include "code/compile/front/linkage/linkage.h"
 #include "code/compile/front/outside/outside.h"
 #include "code/compile/front/templates/templates.h"
@@ -395,7 +396,11 @@ int32_t code::instances_replay ( translation& t, int32_t from, int32_t template_
 	trail_enter ( t, -1, template_index, before.at );
 	t.emit = -1;
 
-	if ( read_enter ( t ) )
+	bool entered = read_enter ( t );
+
+	if ( entered && t.templates [ template_index ].is_lambda )
+		lambdas_instance ( t );
+	else if ( entered )
 		declarations_one ( t, t.templates [ template_index ].record >= 0 );
 
 	read_leave ( t );

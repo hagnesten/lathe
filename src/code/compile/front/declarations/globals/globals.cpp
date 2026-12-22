@@ -41,14 +41,17 @@ int32_t code::declarations_deduce ( translation& t, int32_t declared, bool const
 
 	int32_t start = t.at;
 	bool discard = t.discard;
+	bool previewing = t.previewing;
 
 	t.discard = true;
+	t.previewing = true;
 	t.at++;
 
 	operand sample = expressions_settled ( t, expressions_assignment ( t ) );
 	int32_t exact = closures_is_exact ( t, declared ) ? expressions_type_of ( t, sample, start + 1, t.at ) : 0;
 	bool alone = close [ 0 ] == ';' || read_mark ( t, close );
 	t.discard = discard;
+	t.previewing = previewing;
 	t.at = start;
 
 	if ( exact != 0 )

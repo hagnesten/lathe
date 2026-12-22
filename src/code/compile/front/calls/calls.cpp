@@ -789,9 +789,6 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 
 		int32_t record_index = types_at ( t.types, types_unqualified ( t.types, callee.type ) ).entity;
 
-		if ( t.records [ record_index ].generic >= 0 )
-			return closures_call ( t, callee, arguments, place );
-
 		int32_t found = scopes_find_here ( t, t.records [ record_index ].members, names_intern ( t.names, "operator()" ) );
 
 		if ( found < 0 ) {
@@ -1023,7 +1020,7 @@ void code::calls_request ( translation& t, int32_t function_index, int32_t place
 
 	function& one = t.functions [ function_index ];
 
-	if ( one.requested || ( one.flags & FUNCTION_LAMBDA ) )
+	if ( one.requested )
 		return;
 
 	if ( one.asked_at == 0 ) {
