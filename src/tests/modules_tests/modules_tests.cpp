@@ -261,9 +261,111 @@ void tests::modules_run_systems_through_the_sdk ( check& report ) {
 
 }
 
+void tests::modules_hold_entities_beside_small_fields ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::module_host host;
+	lathe::registry into;
+	lathe::type_info info;
+	lathe::field_info fields [ 2 ];
+	module_bump fresh;
+
+	world::world_start ( game );
+	code::module_host_start ( host, game, plan );
+	into.calls = &host.calls;
+	into.self = &host;
+	fields [ 0 ].name = "who";
+	fields [ 0 ].kind = lathe::field_kind::ENTITY;
+	fields [ 0 ].offset = __builtin_offsetof ( module_bump, who );
+	fields [ 1 ].name = "by";
+	fields [ 1 ].kind = lathe::field_kind::INT32;
+	fields [ 1 ].offset = __builtin_offsetof ( module_bump, by );
+	info.name = "module_bump";
+	info.size = sizeof ( module_bump );
+	info.align = alignof ( module_bump );
+	info.fields = fields;
+	info.field_count = 2;
+	info.defaults = &fresh;
+
+	int32_t bump = host.calls.type_add ( &into, &info );
+
+	if ( !report.expect ( bump >= 0, host.problem.empty ( ) ? "a component of an entity and a number registers" : host.problem.get ( ) ) )
+		return;
+
+	world::entity made [ 3 ] = { };
+	bool kept = true;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		made [ i ] = world::world_create_with ( game, &bump, 1 );
+		module_bump one;
+
+		one.who.index = made [ i ].index;
+		one.who.generation = made [ i ].generation;
+		one.by = i + 5;
+		stock::bytes_copy ( world::world_write ( game, made [ i ], bump ), &one, sizeof ( one ) );
+
+	}
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		module_bump one;
+
+		stock::bytes_copy ( &one, world::world_read ( game, made [ i ], bump ), sizeof ( one ) );
+		kept = kept && one.who.index == made [ i ].index && one.who.generation == made [ i ].generation && one.by == i + 5;
+
+	}
+
+	report.expect ( kept, "and every row keeps its own entity and number" );
+
+}
+
+void tests::modules_step_over_sprites_and_particles ( check& report ) {
+
+	world::world game;
+
+	world::world_start ( game );
+
+	const int32_t both [ 2 ] = { game.types.sprite_3d, game.types.particles_3d };
+	bool stepped = true;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		world::entity made = world::world_create_with ( game, both, 2 );
+		lathe::sprite_3d card;
+		lathe::particles_3d sparks;
+
+		card.cutout = 0.1f * static_cast < float > ( i );
+		sparks.most = static_cast < uint32_t > ( i ) + 7;
+		stock::bytes_copy ( world::world_write ( game, made, game.types.sprite_3d ), &card, sizeof ( card ) );
+		stock::bytes_copy ( world::world_write ( game, made, game.types.particles_3d ), &sparks, sizeof ( sparks ) );
+
+	}
+
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	world::query_add ( all, game.types.sprite_3d, world::query_access::READ );
+	world::query_add ( all, game.types.particles_3d, world::query_access::READ );
+	stepped = world::query_next ( game, all, walk, chunk ) && chunk.count == 3;
+
+	const lathe::sprite_3d* cards = reinterpret_cast < const lathe::sprite_3d* > ( stepped ? chunk.arrays [ 0 ] : nullptr );
+	const lathe::particles_3d* sparks = reinterpret_cast < const lathe::particles_3d* > ( stepped ? chunk.arrays [ 1 ] : nullptr );
+
+	for ( int32_t i = 0; stepped && i < 3; i++ )
+		stepped = cards [ i ].cutout == 0.1f * static_cast < float > ( i ) && sparks [ i ].most == static_cast < uint32_t > ( i ) + 7;
+
+	report.expect ( stepped, "a game's query steps from one sprite_3d and particles_3d to the next as the engine stores them" );
+
+}
+
 void tests::modules_tests ( suite& into ) {
 
 	into.add ( "modules_register_types_and_systems", modules_register_types_and_systems );
 	into.add ( "modules_run_systems_through_the_sdk", modules_run_systems_through_the_sdk );
+	into.add ( "modules_hold_entities_beside_small_fields", modules_hold_entities_beside_small_fields );
+	into.add ( "modules_step_over_sprites_and_particles", modules_step_over_sprites_and_particles );
 
 }

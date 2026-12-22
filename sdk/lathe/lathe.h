@@ -391,6 +391,7 @@ namespace lathe {
 		float cutout = 0.5f;
 		bool shadows = true;
 		bool smooth = true;
+		bool spare [ 6 ] = { };
 
 	};
 
@@ -470,6 +471,7 @@ namespace lathe {
 		uint32_t most = 500;
 		bool playing = true;
 		gradient color_over_life;
+		uint32_t spare = 0;
 
 	};
 

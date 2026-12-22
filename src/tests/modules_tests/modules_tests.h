@@ -25,6 +25,13 @@ namespace tests {
 
 	};
 
+	struct module_bump {
+
+		lathe::entity who;
+		int32_t by = 1;
+
+	};
+
 	struct module_ids {
 
 		int32_t mover = -1;
@@ -50,6 +57,10 @@ namespace tests {
 	void modules_register_types_and_systems ( check& report );
 
 	void modules_run_systems_through_the_sdk ( check& report );
+
+	void modules_hold_entities_beside_small_fields ( check& report );
+
+	void modules_step_over_sprites_and_particles ( check& report );
 
 	void modules_tests ( suite& into );
 

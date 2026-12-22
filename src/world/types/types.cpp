@@ -45,6 +45,9 @@ int32_t world::field_size ( field_kind kind ) {
 
 int32_t world::field_align ( const type_registry& registry, const field_record& field ) {
 
+	if ( field.kind == field_kind::ENTITY || field.kind == field_kind::TEXT || field.kind == field_kind::BUFFER )
+		return 4;
+
 	if ( field.kind != field_kind::RECORD )
 		return field_size ( field.kind );
 
