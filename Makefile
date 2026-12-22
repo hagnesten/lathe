@@ -1174,6 +1174,7 @@ SOURCES = \
 	src/workshop/views/changes/changes.cpp \
 	src/workshop/views/choices/choices.cpp \
 	src/workshop/views/code/code.cpp \
+	src/workshop/views/connections/connections.cpp \
 	src/workshop/views/console/console.cpp \
 	src/workshop/views/content/content.cpp \
 	src/workshop/views/cues/cues.cpp \
@@ -2420,6 +2421,7 @@ HEADERS = \
 	src/workshop/views/changes/changes.h \
 	src/workshop/views/choices/choices.h \
 	src/workshop/views/code/code.h \
+	src/workshop/views/connections/connections.h \
 	src/workshop/views/console/console.h \
 	src/workshop/views/content/content.h \
 	src/workshop/views/cues/cues.h \

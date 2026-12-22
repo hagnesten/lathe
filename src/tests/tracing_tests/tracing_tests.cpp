@@ -7,6 +7,7 @@
 #include "fonts/builtin/pixel/pixel.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/codecs/hex/hex.h"
 #include "stock/strings/writer/writer.h"
 
 void tests::a_wrong_guess_names_the_field_the_server_had_otherwise ( check& report ) {
@@ -153,6 +154,19 @@ void tests::the_network_view_lists_and_picks_guesses ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "No field differs" ), "with no field to show" );
 	report.expect ( !workshop::actions_command ( registry, at, "network_guess tick=29 player=2" ).fine && !workshop::actions_command ( registry, at, "network_guess tick=31 player=9" ).fine, "one that is not kept cannot be" );
+	page = shell_node ( made, gui::node_kind::TAB, "Connections" );
+
+	if ( !report.expect ( page != nullptr, "another page is for the connections" ) )
+		return;
+
+	place = *page;
+	shell_frame_at ( made, &place, true );
+	shell_frame_at ( made, &place, false );
+	shell_frame_at ( made, nullptr, false );
+
+	stock::text sealed = stock::writer ( ).add ( "ChaCha20-Poly1305, server key " ).add ( stock::hex_write ( made.network.served->server.link.open_key, 8 ) ).take ( );
+
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Round trip" ) && shell_node ( made, gui::node_kind::TEXT, "0.0%" ) && shell_node ( made, gui::node_kind::TEXT, sealed.get ( ) ), "with each player's numbers and the key its server proved" );
 
 }
 

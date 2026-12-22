@@ -1,5 +1,6 @@
 #include "workshop/views/network/network.h"
 #include "workshop/shooting/shooting.h"
+#include "workshop/views/connections/connections.h"
 #include "workshop/views/guesses/guesses.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -40,13 +41,16 @@ void workshop::views_network ( shell& made ) {
 
 	gui::align ( ui, pages, gui::node_align::CENTER );
 
-	if ( gui::tab ( ui, "shots page", "Shots", !network.guesses_shown, false ) )
-		network.guesses_shown = false;
+	if ( gui::tab ( ui, "shots page", "Shots", network.page == network_page::SHOTS, false ) )
+		network.page = network_page::SHOTS;
 
-	if ( gui::tab ( ui, "guesses page", "Guesses", network.guesses_shown, false ) )
-		network.guesses_shown = true;
+	if ( gui::tab ( ui, "guesses page", "Guesses", network.page == network_page::GUESSES, false ) )
+		network.page = network_page::GUESSES;
 
-	if ( network.guesses_shown ) {
+	if ( gui::tab ( ui, "connections page", "Connections", network.page == network_page::CONNECTIONS, false ) )
+		network.page = network_page::CONNECTIONS;
+
+	if ( network.page == network_page::GUESSES ) {
 
 		gui::space ( ui, "guesses space", 1.0f );
 		gui::label ( ui, "Right ones too", gui::tone::TEXT_DIM );
@@ -58,8 +62,10 @@ void workshop::views_network ( shell& made ) {
 
 	gui::end ( ui );
 
-	if ( network.guesses_shown )
+	if ( network.page == network_page::GUESSES )
 		views_guesses ( made, narrow );
+	else if ( network.page == network_page::CONNECTIONS )
+		views_connections ( made );
 	else
 		views_network_shots ( made, narrow );
 

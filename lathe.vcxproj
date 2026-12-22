@@ -1142,6 +1142,7 @@
     <ClCompile Include="src\workshop\views\changes\changes.cpp" />
     <ClCompile Include="src\workshop\views\choices\choices.cpp" />
     <ClCompile Include="src\workshop\views\code\code.cpp" />
+    <ClCompile Include="src\workshop\views\connections\connections.cpp" />
     <ClCompile Include="src\workshop\views\console\console.cpp" />
     <ClCompile Include="src\workshop\views\content\content.cpp" />
     <ClCompile Include="src\workshop\views\cues\cues.cpp" />
@@ -2375,6 +2376,7 @@
     <ClInclude Include="src\workshop\views\changes\changes.h" />
     <ClInclude Include="src\workshop\views\choices\choices.h" />
     <ClInclude Include="src\workshop\views\code\code.h" />
+    <ClInclude Include="src\workshop\views\connections\connections.h" />
     <ClInclude Include="src\workshop\views\console\console.h" />
     <ClInclude Include="src\workshop\views\content\content.h" />
     <ClInclude Include="src\workshop\views\cues\cues.h" />

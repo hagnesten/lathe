@@ -96,7 +96,7 @@ bool workshop::guessing_pick ( action_context& at, const action_values& given, a
 	row.player = static_cast < int32_t > ( player );
 	guessing_describe ( *at.network, row, said );
 	out.message = said.take ( );
-	at.network->guesses_shown = true;
+	at.network->page = network_page::GUESSES;
 	at.network->guesses_all = at.network->guesses_all || row.told->ruling == net::trace_ruling::RIGHT;
 	at.network->guess_tick = tick;
 	at.network->guess_player = row.player;

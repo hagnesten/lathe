@@ -22,6 +22,14 @@ namespace workshop {
 
 	};
 
+	enum class network_page : uint8_t {
+
+		SHOTS,
+		GUESSES,
+		CONNECTIONS
+
+	};
+
 	struct network_play {
 
 		bool running = false;
@@ -35,7 +43,7 @@ namespace workshop {
 		int64_t counted_sent = 0;
 		int64_t counted_received = 0;
 		net::shot picked;
-		bool guesses_shown = false;
+		network_page page = network_page::SHOTS;
 		bool guesses_all = false;
 		int64_t guess_tick = -1;
 		int32_t guess_player = 0;

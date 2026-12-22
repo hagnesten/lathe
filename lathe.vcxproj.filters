@@ -3832,6 +3832,9 @@
     <Filter Include="src\workshop\views\code">
       <UniqueIdentifier>{3F9BA59D-AD20-1564-6884-4DCEE574E1CD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\connections">
+      <UniqueIdentifier>{3DFCA264-8A15-1411-75AA-849BF6ECB767}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\console">
       <UniqueIdentifier>{B742E8E0-67BD-1EEA-D194-F069B82131B7}</UniqueIdentifier>
     </Filter>
@@ -7451,6 +7454,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\code\code.cpp">
       <Filter>src\workshop\views\code</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\connections\connections.cpp">
+      <Filter>src\workshop\views\connections</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\console\console.cpp">
       <Filter>src\workshop\views\console</Filter>
@@ -11146,6 +11152,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\code\code.h">
       <Filter>src\workshop\views\code</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\connections\connections.h">
+      <Filter>src\workshop\views\connections</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\console\console.h">
       <Filter>src\workshop\views\console</Filter>
