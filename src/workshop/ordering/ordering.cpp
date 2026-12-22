@@ -6,20 +6,19 @@
 
 void workshop::ordering_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
-
-	made.journaled = true;
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity to move", true, "" ) );
-	made.arguments.push ( actions_argument ( "beside", argument_kind::ENTITY, "The sibling it goes next to; it takes that sibling's parent", true, "" ) );
-	made.arguments.push ( actions_argument ( "after", argument_kind::TRUTH, "true puts it after the sibling, false before", false, "false" ) );
-	made.name = stock::text ( "entity_reorder" );
-	made.title = stock::text ( "Reorder entity" );
-	made.description = stock::text ( "Puts an entity right before or after another under the same parent, numbering every child of that parent again in their new order, as one step." );
-	made.keywords = stock::text ( "reorder order sibling before after move up down arrange" );
-	made.run = ordering_reorder;
-	actions_register ( registry, made, why );
+	actions_row ( registry, {
+		.name = "entity_reorder",
+		.title = "Reorder entity",
+		.description = "Puts an entity right before or after another under the same parent, numbering every child of that parent again in their new order, as one step.",
+		.keywords = "reorder order sibling before after move up down arrange",
+		.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+		.run = ordering_reorder,
+		.arguments = {
+			{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to move", .required = true },
+			{ .name = "beside", .kind = argument_kind::ENTITY, .tip = "The sibling it goes next to; it takes that sibling's parent", .required = true },
+			{ .name = "after", .kind = argument_kind::TRUTH, .tip = "true puts it after the sibling, false before", .fallback = "false" }
+		}
+	} );
 
 }
 

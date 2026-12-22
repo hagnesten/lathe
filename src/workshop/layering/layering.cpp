@@ -89,49 +89,41 @@ bool workshop::layering_toggle ( stock::list < stock::text >& names, const stock
 
 void workshop::layering_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
-	action_argument layer = actions_argument ( "layer", argument_kind::TEXT, "The layer: a tag in the game's code, such as scenery", true, "" );
-	action_argument hidden = actions_argument ( "hidden", argument_kind::CHOICE, "toggle hides the layer unless it is hidden already", false, "toggle" );
-	action_argument locked = actions_argument ( "locked", argument_kind::CHOICE, "toggle locks the layer unless it is locked already", false, "toggle" );
-	const char* choices [ 3 ] = { "toggle", "true", "false" };
+	const argument_row layer = { .name = "layer", .tip = "The layer: a tag in the game's code, such as scenery", .required = true };
+	const action_row rows [ ] = {
+		{
+			.name = "layer_hide",
+			.title = "Hide layer",
+			.description = "Hides every entity with a tag, and their children, in the scene views; the game still draws them. Kept with the project.",
+			.keywords = "layer layers tag hide show visibility eye",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = layering_hide,
+			.arguments = { layer, { .name = "hidden", .kind = argument_kind::CHOICE, .tip = "toggle hides the layer unless it is hidden already", .fallback = "toggle", .choices = "toggle true false" } }
+		},
+		{
+			.name = "layer_lock",
+			.title = "Lock layer",
+			.description = "Locks every entity with a tag, and their children, so clicks and boxes in the scene views pass through them. Kept with the project.",
+			.keywords = "layer layers tag lock unlock pick",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = layering_lock,
+			.arguments = { layer, { .name = "locked", .kind = argument_kind::CHOICE, .tip = "toggle locks the layer unless it is locked already", .fallback = "toggle", .choices = "toggle true false" } }
+		},
+		{
+			.name = "layer_select",
+			.title = "Select layer",
+			.description = "Selects every entity of the open scene that has a tag.",
+			.keywords = "layer layers tag select all members",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.journaled = false,
+			.run = layering_select,
+			.arguments = { layer }
+		}
+	};
 
-	for ( const char* one : choices ) {
-
-		hidden.choices.push ( stock::text ( one ) );
-		locked.choices.push ( stock::text ( one ) );
-
-	}
-
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_DOCUMENT;
-	made.arguments.push ( layer );
-	made.arguments.push ( hidden );
-	made.name = stock::text ( "layer_hide" );
-	made.title = stock::text ( "Hide layer" );
-	made.description = stock::text ( "Hides every entity with a tag, and their children, in the scene views; the game still draws them. Kept with the project." );
-	made.keywords = stock::text ( "layer layers tag hide show visibility eye" );
-	made.run = layering_hide;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( layer );
-	made.arguments.push ( locked );
-	made.name = stock::text ( "layer_lock" );
-	made.title = stock::text ( "Lock layer" );
-	made.description = stock::text ( "Locks every entity with a tag, and their children, so clicks and boxes in the scene views pass through them. Kept with the project." );
-	made.keywords = stock::text ( "layer layers tag lock unlock pick" );
-	made.run = layering_lock;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( layer );
-	made.name = stock::text ( "layer_select" );
-	made.title = stock::text ( "Select layer" );
-	made.description = stock::text ( "Selects every entity of the open scene that has a tag." );
-	made.keywords = stock::text ( "layer layers tag select all members" );
-	made.run = layering_select;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

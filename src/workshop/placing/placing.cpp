@@ -7,26 +7,22 @@
 
 void workshop::placing_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
-	action_argument space = actions_argument ( "space", argument_kind::CHOICE, "2d makes a picture a sprite flat in the scene; 3d makes it an upright card", false, "2d" );
-
-	space.choices.push ( stock::text ( "2d" ) );
-	space.choices.push ( stock::text ( "3d" ) );
-	made.journaled = true;
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT;
-	made.name = stock::text ( "entity_place" );
-	made.title = stock::text ( "Place file in the scene" );
-	made.description = stock::text ( "Makes an entity from a file of the game where asked, named after the file: a picture becomes a sprite, flat in 2D or an upright card in 3D, a model a model entity and a sound a sound in the world. It is selected and is one step." );
-	made.keywords = stock::text ( "place drop drag add picture sprite model sound file asset instantiate" );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A picture, model or sound in the game's folder, relative to it or whole", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where across, in units", false, "0" ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where up, in units", false, "0" ) );
-	made.arguments.push ( actions_argument ( "z", argument_kind::NUMBER, "Where toward the eye, in units", false, "0" ) );
-	made.arguments.push ( space );
-	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
-	made.run = placing_place;
-	actions_register ( registry, made, why );
+	actions_row ( registry, {
+		.name = "entity_place",
+		.title = "Place file in the scene",
+		.description = "Makes an entity from a file of the game where asked, named after the file: a picture becomes a sprite, flat in 2D or an upright card in 3D, a model a model entity and a sound a sound in the world. It is selected and is one step.",
+		.keywords = "place drop drag add picture sprite model sound file asset instantiate",
+		.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+		.run = placing_place,
+		.arguments = {
+			{ .name = "path", .tip = "A picture, model or sound in the game's folder, relative to it or whole", .required = true },
+			{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in units", .fallback = "0" },
+			{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in units", .fallback = "0" },
+			{ .name = "z", .kind = argument_kind::NUMBER, .tip = "Where toward the eye, in units", .fallback = "0" },
+			{ .name = "space", .kind = argument_kind::CHOICE, .tip = "2d makes a picture a sprite flat in the scene; 3d makes it an upright card", .fallback = "2d", .choices = "2d 3d" },
+			{ .name = "parent", .kind = argument_kind::ENTITY, .tip = "The entity to make it under, as @id; none for the top", .fallback = "none" }
+		}
+	} );
 
 }
 

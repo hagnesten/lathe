@@ -11,29 +11,30 @@
 
 void workshop::wayfinding_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
+	const action_row rows [ ] = {
+		{
+			.name = "navigation_create",
+			.title = "Create navigation mesh",
+			.description = "Makes an entity named Navigation mesh with a nav_mesh_3d for agents 0.4 meters wide and two meters tall, and bakes it from the scene's static colliders and solids so the walkable ground shows in the scene view at once. It is selected and is one step.",
+			.menu = "Entity/Navigation mesh",
+			.keywords = "navigation navmesh nav mesh path pathfinding agent walkable ground ai bake add new",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = wayfinding_create,
+			.arguments = { { .name = "parent", .kind = argument_kind::ENTITY, .tip = "The entity to make it under, as @id; none for the top", .fallback = "none" } }
+		},
+		{
+			.name = "navigation_bake",
+			.title = "Bake navigation mesh",
+			.description = "Builds a nav_mesh_3d again from the scene as it stands, or every one in the scene, so the mesh in the scene view and the one the game starts with fit the scene. It is one step.",
+			.menu = "Entity/Bake navigation",
+			.keywords = "navigation navmesh nav mesh bake build rebuild update walkable",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = wayfinding_bake,
+			.arguments = { { .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the nav_mesh_3d, as @id; none bakes every one in the scene", .fallback = "none" } }
+		}
+	};
 
-	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
-	made.name = stock::text ( "navigation_create" );
-	made.title = stock::text ( "Create navigation mesh" );
-	made.description = stock::text ( "Makes an entity named Navigation mesh with a nav_mesh_3d for agents 0.4 meters wide and two meters tall, and bakes it from the scene's static colliders and solids so the walkable ground shows in the scene view at once. It is selected and is one step." );
-	made.menu = stock::text ( "Entity/Navigation mesh" );
-	made.keywords = stock::text ( "navigation navmesh nav mesh path pathfinding agent walkable ground ai bake add new" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.journaled = true;
-	made.run = wayfinding_create;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with the nav_mesh_3d, as @id; none bakes every one in the scene", false, "none" ) );
-	made.name = stock::text ( "navigation_bake" );
-	made.title = stock::text ( "Bake navigation mesh" );
-	made.description = stock::text ( "Builds a nav_mesh_3d again from the scene as it stands, or every one in the scene, so the mesh in the scene view and the one the game starts with fit the scene. It is one step." );
-	made.menu = stock::text ( "Entity/Bake navigation" );
-	made.keywords = stock::text ( "navigation navmesh nav mesh bake build rebuild update walkable" );
-	made.run = wayfinding_bake;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

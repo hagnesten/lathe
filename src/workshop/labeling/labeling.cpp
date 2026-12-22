@@ -10,67 +10,79 @@
 
 void workshop::labeling_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
+	const action_row rows [ ] = {
+		{
+			.name = "content_label",
+			.title = "Label file",
+			.description = "Gives a file of the game labels to find it by, as label: in the Content view's search; no labels takes them all away. Labels are kept in the project's labels.lines.",
+			.keywords = "label tag mark category asset",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = labeling_label,
+			.arguments = {
+				{ .name = "path", .tip = "A file in the game's folder, relative to it or whole", .required = true },
+				{ .name = "labels", .tip = "The labels, split by spaces or commas" }
+			}
+		},
+		{
+			.name = "content_labels",
+			.title = "List labels",
+			.description = "Lists a file's labels, or every label in the game with how many files have it, one a line.",
+			.keywords = "labels tags list",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = labeling_list,
+			.arguments = { { .name = "path", .tip = "A file whose labels to list; left out, every label" } }
+		},
+		{
+			.name = "content_search_save",
+			.title = "Save search",
+			.description = "Keeps a Content view search under a name, listed under Saved searches beside the folders. Kept in the project's searches.lines.",
+			.keywords = "save search query filter favorite collection",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = searching_save,
+			.arguments = {
+				{ .name = "name", .tip = "The search's name", .required = true },
+				{ .name = "query", .tip = "What to search for, as typed in the Content view", .required = true },
+				{ .name = "replace", .kind = argument_kind::TRUTH, .tip = "true writes over a search of that name", .fallback = "false" }
+			}
+		},
+		{
+			.name = "content_search_forget",
+			.title = "Forget saved search",
+			.description = "Takes a saved search off the list.",
+			.keywords = "remove delete search query",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = searching_forget,
+			.arguments = { { .name = "name", .tip = "The saved search's name", .required = true } }
+		},
+		{
+			.name = "content_searches",
+			.title = "List saved searches",
+			.description = "Lists the saved searches, one a line as name, a tab and the query.",
+			.keywords = "saved searches queries list",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = searching_list
+		},
+		{
+			.name = "content_search",
+			.title = "Search content",
+			.description = "Searches the Content view for a query, or for a saved search by name.",
+			.keywords = "find search query filter assets files",
+			.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = searching_use,
+			.arguments = {
+				{ .name = "query", .tip = "What to search for, as typed in the Content view" },
+				{ .name = "name", .tip = "A saved search to use instead" }
+			}
+		}
+	};
 
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_PROJECT;
-	made.name = stock::text ( "content_label" );
-	made.title = stock::text ( "Label file" );
-	made.description = stock::text ( "Gives a file of the game labels to find it by, as label: in the Content view's search; no labels takes them all away. Labels are kept in the project's labels.lines." );
-	made.keywords = stock::text ( "label tag mark category asset" );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A file in the game's folder, relative to it or whole", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "labels", argument_kind::TEXT, "The labels, split by spaces or commas", false, "" ) );
-	made.run = labeling_label;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "content_labels" );
-	made.title = stock::text ( "List labels" );
-	made.description = stock::text ( "Lists a file's labels, or every label in the game with how many files have it, one a line." );
-	made.keywords = stock::text ( "labels tags list" );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A file whose labels to list; left out, every label", false, "" ) );
-	made.run = labeling_list;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "content_search_save" );
-	made.title = stock::text ( "Save search" );
-	made.description = stock::text ( "Keeps a Content view search under a name, listed under Saved searches beside the folders. Kept in the project's searches.lines." );
-	made.keywords = stock::text ( "save search query filter favorite collection" );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The search's name", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "query", argument_kind::TEXT, "What to search for, as typed in the Content view", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "replace", argument_kind::TRUTH, "true writes over a search of that name", false, "false" ) );
-	made.run = searching_save;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "content_search_forget" );
-	made.title = stock::text ( "Forget saved search" );
-	made.description = stock::text ( "Takes a saved search off the list." );
-	made.keywords = stock::text ( "remove delete search query" );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "The saved search's name", true, nullptr ) );
-	made.run = searching_forget;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "content_searches" );
-	made.title = stock::text ( "List saved searches" );
-	made.description = stock::text ( "Lists the saved searches, one a line as name, a tab and the query." );
-	made.keywords = stock::text ( "saved searches queries list" );
-	made.run = searching_list;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "content_search" );
-	made.title = stock::text ( "Search content" );
-	made.description = stock::text ( "Searches the Content view for a query, or for a saved search by name." );
-	made.keywords = stock::text ( "find search query filter assets files" );
-	made.needs = ACTION_NEEDS_PROJECT | ACTION_NEEDS_WINDOW;
-	made.arguments.push ( actions_argument ( "query", argument_kind::TEXT, "What to search for, as typed in the Content view", false, "" ) );
-	made.arguments.push ( actions_argument ( "name", argument_kind::TEXT, "A saved search to use instead", false, "" ) );
-	made.run = searching_use;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 
