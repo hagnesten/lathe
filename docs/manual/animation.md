@@ -850,6 +850,10 @@ On each tick rigs run after the clips and gestures and before the feet, goals, t
 
 The Rig view (`view_show view=rig`, or `rig_edit path=`) shows the selected character's rig, or the one last opened. The controls are on the left and each node is a box with its inputs down its left side. Dragging from the dot on the right of a box or control to a dot on the left of another connects them; dropping it on an input of an earlier node moves the one it reads ahead, with all that one needs itself, and a loop is refused. Dragging a box moves it on a 10 pixel grid and dragging the empty graph moves it all. The bar adds nodes and controls. The side lists what is selected: a control's name, value and range, or a node's name, joint and what each input takes, where a number, a name or `none` can be typed.
 
+![The Rig view with a crouch: two controls on the left wired through the nodes that lower the hips, bend the spine and keep both feet planted, and the picked node's inputs and the rig's grips at the side](../media/rig.png)
+
+The picture is `lathe --editor --project Walker.project --scene crouch.scene --view rig --select Sneaking --act "rig_edit path=project/art/crouch.rig node=\"plant left\" grip=hips" --shot rig.png --size 1920x1080`.
+
 While the game is stopped a character with a rig is drawn as the rig poses it, over the clip the Animation view shows when it is showing that character's, and at rest otherwise. In the inspector its Rig 3D lists the controls by name: drag or type a value, and the arrow at the end hands it back to the rig. When the Animation view is recording, a control changed there is keyed, as `rig_3d.crouch`.
 
 ### Dragging controls in the scene view
@@ -863,6 +867,10 @@ A grip is a small square on one of the character's joints that sets controls whe
 `x`, `y` and `z` name the control that dragging along each of the character's axes sets, and `travel` is how many meters take it from its least to its most, below 0 the other way. Here pulling the hips 0.42 m down takes `crouch` from 0 to 1, and the grip stays under the pointer because the rig lowers the hips by as much. A grip with one axis moves along it and one with two in their plane. `offset` moves the square off the joint, in meters along the character's axes.
 
 A drag is one undo step. While the Animation view is recording it keys the controls it moved instead, so a character is posed and keyed by its hips, hands and head without touching a number. The Rig view lists the grips at the side, where each one's joint, controls, travel and offset can be changed. A rig can have 64.
+
+![Three characters with the same rig: standing, half crouched, and crouched and leaning with both feet planted, with the grips on that one's hips and chest](../media/grips.png)
+
+The picture is `lathe --editor --project Walker.project --scene crouch.scene --select Ground --act "rig_set id=@5 name=crouch value=0.6" --act "rig_set id=@6 name=crouch value=1" --act "rig_set id=@6 name=lean value=35" --act view_frame --act "selection_set ids=@6" --shot grips.png --size 1920x1080`.
 
 ### Rig actions
 
