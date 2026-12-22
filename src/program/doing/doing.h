@@ -40,6 +40,8 @@ namespace program {
 
 	void doing_controls ( const doing_state& state, play::play_state& play );
 
+	void doing_follow ( doing_state& state );
+
 	bool doing_save ( doing_state& state, stock::text& why );
 
 	bool doing_switch ( doing_state& state, const char* file, stock::text& why );

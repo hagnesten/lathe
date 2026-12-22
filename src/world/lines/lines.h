@@ -60,6 +60,8 @@ namespace world {
 
 	void scene_index ( const world& in, stock::table < uint64_t, entity >& out );
 
+	void scene_write_assets ( const world& in, const stock::list < scene_place >& placed, stock::lines_writer& out );
+
 	bool scene_read_scene ( world& into, const char* letters, int32_t size, uint32_t scene, stock::text& why );
 
 	void scene_write_component ( const world& in, entity one, int32_t type, stock::lines_writer& out );

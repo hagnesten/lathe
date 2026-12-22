@@ -1,6 +1,7 @@
 #include "world/lines/lines.h"
 #include "world/cells/cells.h"
 #include "world/layouts/own/own.h"
+#include "world/assets/assets.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "stock/codecs/hex/hex.h"
 #include "stock/containers/sorting/sorting.h"
@@ -91,6 +92,9 @@ void world::scene_write_where ( const world& in, bool every, uint32_t scene, sto
 		return a.key < b.key;
 
 	} );
+
+	if ( !every )
+		scene_write_assets ( in, placed, out );
 
 	for ( const scene_place& place : placed ) {
 
@@ -267,6 +271,47 @@ void world::scene_write_field ( const world& in, const field_record& field, cons
 				break;
 
 		}
+
+	}
+
+}
+
+void world::scene_write_assets ( const world& in, const stock::list < scene_place >& placed, stock::lines_writer& out ) {
+
+	stock::list < asset_place > places;
+	stock::group < stock::text > used;
+
+	assets_places ( in.types, places );
+
+	for ( const scene_place& one : placed ) {
+
+		for ( const asset_place& place : places ) {
+
+			stock::text value = assets_value ( in, one.one, place );
+
+			if ( in.asset_ids.has ( value ) )
+				used.add ( value );
+
+		}
+
+	}
+
+	stock::list < stock::text > sorted = used.members ( );
+
+	stock::sort_stable ( sorted, [ ] ( const stock::text& a, const stock::text& b ) {
+
+		return a < b;
+
+	} );
+
+	for ( const stock::text& value : sorted ) {
+
+		const stock::text& id = *in.asset_ids.find ( value );
+
+		stock::lines_word ( out, "asset" );
+		stock::lines_text ( out, value.get ( ), value.size ( ) );
+		stock::lines_text ( out, id.get ( ), id.size ( ) );
+		stock::lines_end ( out );
 
 	}
 
@@ -479,6 +524,19 @@ bool world::scene_read_lines ( scene_reader& reader ) {
 
 		const stock::lines_token* id = stock::lines_token_at ( document, reader.line, 0 );
 		const stock::lines_token* name = stock::lines_token_at ( document, reader.line, 1 );
+
+		if ( stock::lines_word_is ( document, reader.line, 0, "asset" ) ) {
+
+			const stock::lines_token* key = stock::lines_token_at ( document, reader.line, 2 );
+
+			if ( !name || name->kind != stock::lines_kind::TEXT || !key || key->kind != stock::lines_kind::TEXT || stock::lines_tokens ( document, reader.line ) != 3 )
+				return scene_fail ( reader, "an asset line holds a file and its id" );
+
+			into.asset_ids.set ( stock::text ( stock::lines_letters ( document, name ) ), stock::text ( stock::lines_letters ( document, key ) ) );
+
+			continue;
+
+		}
 
 		if ( !id || id->kind != stock::lines_kind::REFERENCE || !name || name->kind != stock::lines_kind::WORD )
 			return scene_fail ( reader, "a line starts with an entity and a name" );

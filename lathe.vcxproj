@@ -194,6 +194,7 @@
     <ClCompile Include="src\content\importing\importing.cpp" />
     <ClCompile Include="src\content\intake\intake.cpp" />
     <ClCompile Include="src\content\kinds\kinds.cpp" />
+    <ClCompile Include="src\content\naming\naming.cpp" />
     <ClCompile Include="src\content\sidecars\sidecars.cpp" />
     <ClCompile Include="src\content\turned\turned.cpp" />
     <ClCompile Include="src\fonts\builtin\icons\icons.cpp" />
@@ -1052,6 +1053,7 @@
     <ClCompile Include="src\workshop\weighting\weighting.cpp" />
     <ClCompile Include="src\workshop\writing\writing.cpp" />
     <ClCompile Include="src\world\ahead\ahead.cpp" />
+    <ClCompile Include="src\world\assets\assets.cpp" />
     <ClCompile Include="src\world\binary\binary.cpp" />
     <ClCompile Include="src\world\commands\commands.cpp" />
     <ClCompile Include="src\world\entities\entities.cpp" />
@@ -1247,6 +1249,7 @@
     <ClInclude Include="src\content\importing\importing.h" />
     <ClInclude Include="src\content\intake\intake.h" />
     <ClInclude Include="src\content\kinds\kinds.h" />
+    <ClInclude Include="src\content\naming\naming.h" />
     <ClInclude Include="src\content\sidecars\sidecars.h" />
     <ClInclude Include="src\content\turned\turned.h" />
     <ClInclude Include="src\fonts\builtin\icons\icons.h" />
@@ -2144,6 +2147,7 @@
     <ClInclude Include="src\workshop\weighting\weighting.h" />
     <ClInclude Include="src\workshop\writing\writing.h" />
     <ClInclude Include="src\world\ahead\ahead.h" />
+    <ClInclude Include="src\world\assets\assets.h" />
     <ClInclude Include="src\world\binary\binary.h" />
     <ClInclude Include="src\world\cells\cells.h" />
     <ClInclude Include="src\world\commands\commands.h" />

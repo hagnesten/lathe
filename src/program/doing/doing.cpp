@@ -1,5 +1,7 @@
 #include "program/doing/doing.h"
 #include "program/commands/commands.h"
+#include "content/naming/naming.h"
+#include "world/assets/assets.h"
 #include "world/lines/lines.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
@@ -213,6 +215,7 @@ bool program::doing_switch ( doing_state& state, const char* file, stock::text& 
 	world::scenes_unload ( *state.game, state.set, state.scene );
 	state.scene = scene;
 	state.file = path;
+	doing_follow ( state );
 	workshop::journal_open ( state.doc, path.get ( ), *state.game, state.set, state.scene );
 	state.at.doc = &state.doc;
 
@@ -226,6 +229,13 @@ bool program::doing_opener ( void* given, const char* path, stock::text& why ) {
 
 }
 
+void program::doing_follow ( doing_state& state ) {
+
+	if ( state.at.intake && !state.at.intake->busy )
+		world::assets_follow ( *state.game, content::naming_look, &state.at.intake->base );
+
+}
+
 bool program::doing_save ( doing_state& state, stock::text& why ) {
 
 	if ( !state.at.doc || state.file.empty ( ) || !workshop::journal_dirty ( state.doc ) )
@@ -233,6 +243,7 @@ bool program::doing_save ( doing_state& state, stock::text& why ) {
 
 	stock::lines_writer saved;
 
+	doing_follow ( state );
 	world::scenes_save ( *state.game, state.scene, saved );
 
 	if ( os::file_replace ( state.file, saved.out.get ( ), saved.out.size ( ) ) != os::file_error::NONE ) {

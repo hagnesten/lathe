@@ -3,6 +3,10 @@
 #include "tests/content_tests/content_tests.h"
 #include "content/ids/ids.h"
 #include "content/kinds/kinds.h"
+#include "content/naming/naming.h"
+#include "world/assets/assets.h"
+#include "world/lines/lines.h"
+#include "stock/memory/bytes/bytes.h"
 #include "content/sidecars/sidecars.h"
 #include "content/database/database.h"
 #include "content/importing/importing.h"
@@ -683,6 +687,85 @@ void tests::dialog_splits_picked_files ( check& report ) {
 
 }
 
+world::entity tests::assets_sprite ( world::world& in, world::scene_set& set, uint32_t scene, const char* picture ) {
+
+	world::entity made = world::scenes_create ( in, set, scene );
+	world::store_handle held;
+
+	world::store_text_set ( in.data, held, picture );
+	stock::bytes_copy ( world::world_add ( in, made, in.types.sprite_2d ), &held, sizeof ( held ) );
+
+	return made;
+
+}
+
+void tests::scenes_find_files_that_moved ( check& report ) {
+
+	stock::text root;
+	stock::text game;
+	stock::text why;
+	content::asset_database base;
+	content::asset_scan scan;
+
+	if ( !report.expect ( assets_bench ( root, game ) && content::database_scan ( base, game, scan, why ), "a game folder is made and scanned" ) )
+		return;
+
+	world::world before;
+	world::scene_set set;
+	stock::lines_writer saved;
+
+	world::world_start ( before );
+	world::scenes_start ( set, 3 );
+
+	uint32_t scene = world::scenes_open ( set, "level" );
+
+	assets_sprite ( before, set, scene, "art/hero.png" );
+	assets_sprite ( before, set, scene, "art/hero.png#grid=16x16" );
+	assets_sprite ( before, set, scene, "art/tiles.PNG" );
+	assets_sprite ( before, set, scene, "art/gone.png" );
+	report.same ( world::assets_follow ( before, content::naming_look, &base ), 0, "nothing has moved yet" );
+	world::scenes_save ( before, scene, saved );
+
+	stock::text id = content::ids_text ( content::database_at ( base, stock::path_join ( game, "art/hero.png" ) )->id );
+	stock::text line ( stock::writer ( ).add ( "asset \"art/hero.png\" \"" ).add ( id ).add ( "\"\n" ).get ( ) );
+	stock::text text ( saved.out.get ( ), saved.out.size ( ) );
+
+	report.expect ( text.find ( line.get ( ) ) >= 0 && text.find ( "asset \"art/gone.png\"" ) < 0, "the scene writes the id of every file it uses" );
+	os::folder_create ( stock::path_join ( game, "art/heroes" ) );
+	os::file_rename ( stock::path_join ( game, "art/hero.png" ), stock::path_join ( game, "art/heroes/hero.png" ) );
+	report.expect ( content::database_scan ( base, game, scan, why ) && scan.adopted == 1, "the picture moves outside the editor" );
+
+	world::world after;
+	world::scene_set later;
+	world::asset_place picture { 0, 0 };
+	int32_t whole = 0;
+	int32_t parts = 0;
+
+	world::world_start ( after );
+	world::scenes_start ( later, 4 );
+	report.expect ( world::scenes_load ( after, later, "level", text.get ( ), text.size ( ), why ) != SCENE_NONE, why.get ( ) );
+	report.same ( world::assets_follow ( after, content::naming_look, &base ), 2, "both sprites that used it follow" );
+	picture.type = after.types.sprite_2d;
+
+	for ( int32_t index = 0; index < after.entities.slots.count ( ); index++ ) {
+
+		stock::text value = world::assets_value ( after, world::entities_at ( after.entities, static_cast < uint32_t > ( index ) ), picture );
+
+		whole += value == "art/heroes/hero.png";
+		parts += value == "art/heroes/hero.png#grid=16x16";
+
+	}
+
+	report.expect ( whole == 1 && parts == 1, "to its new place, the part of the picture kept" );
+	report.same ( world::assets_follow ( after, content::naming_look, &base ), 0, "and stay there" );
+
+	const char* bad = "lathe scene 1\nasset \"art/hero.png\"\n";
+
+	report.expect ( world::scenes_load ( after, later, "bad", bad, stock::length ( bad ), why ) == SCENE_NONE && why.find ( "line 2" ) >= 0, "an asset line with no id is refused by its line" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::assets_tests ( suite& into ) {
 
 	into.add ( "asset_ids_are_random_and_read_back", asset_ids_are_random_and_read_back );
@@ -691,6 +774,7 @@ void tests::assets_tests ( suite& into ) {
 	into.add ( "content_scan_keeps_asset_ids", content_scan_keeps_asset_ids );
 	into.add ( "content_import_copies_files_with_their_asset_files", content_import_copies_files_with_their_asset_files );
 	into.add ( "content_import_action_brings_files_into_the_game", content_import_action_brings_files_into_the_game );
+	into.add ( "scenes_find_files_that_moved", scenes_find_files_that_moved );
 	into.add ( "dialog_splits_picked_files", dialog_splits_picked_files );
 	into.add ( "assets_reload_in_place", assets_reload_in_place );
 	into.add ( "assets_thumbnails_come_a_few_a_frame", assets_thumbnails_come_a_few_a_frame );

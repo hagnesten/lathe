@@ -200,6 +200,7 @@ SOURCES = \
 	src/content/importing/importing.cpp \
 	src/content/intake/intake.cpp \
 	src/content/kinds/kinds.cpp \
+	src/content/naming/naming.cpp \
 	src/content/sidecars/sidecars.cpp \
 	src/content/turned/turned.cpp \
 	src/fonts/builtin/icons/icons.cpp \
@@ -1084,6 +1085,7 @@ SOURCES = \
 	src/workshop/weighting/weighting.cpp \
 	src/workshop/writing/writing.cpp \
 	src/world/ahead/ahead.cpp \
+	src/world/assets/assets.cpp \
 	src/world/binary/binary.cpp \
 	src/world/commands/commands.cpp \
 	src/world/entities/entities.cpp \
@@ -1279,6 +1281,7 @@ HEADERS = \
 	src/content/importing/importing.h \
 	src/content/intake/intake.h \
 	src/content/kinds/kinds.h \
+	src/content/naming/naming.h \
 	src/content/sidecars/sidecars.h \
 	src/content/turned/turned.h \
 	src/fonts/builtin/icons/icons.h \
@@ -2190,6 +2193,7 @@ HEADERS = \
 	src/workshop/weighting/weighting.h \
 	src/workshop/writing/writing.h \
 	src/world/ahead/ahead.h \
+	src/world/assets/assets.h \
 	src/world/binary/binary.h \
 	src/world/cells/cells.h \
 	src/world/commands/commands.h \

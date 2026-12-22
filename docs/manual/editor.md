@@ -198,6 +198,8 @@ While the editor runs, it watches the game's folder. A picture or model changed 
 | An asset file it cannot read | Says so in the console and writes a new one |
 | An asset file whose file is gone | Removes it |
 
+A scene file starts with a line for each file it uses, holding the id beside the path: `asset "art/hero.png" "da338c6702f824be7394661de440497e"`. When a picture, model or sound has moved with its asset file, or was given the one it left behind, the scene's fields change to its new path as soon as the scan ends, and the console says how many. Without that line, or in a scene written by hand, the path alone is used.
+
 | Action | Does |
 | --- | --- |
 | `content_import files=paths [folder=path]` | Copies files and folders into a folder of the game, the one the Content view shows when left out, else the game's folder, and writes their asset files. The value has a line for each file brought in: its new path, its kind and its id, separated by tabs. A file that is missing or cannot be copied is named in the message. Needs an open project |

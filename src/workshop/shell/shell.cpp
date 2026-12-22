@@ -10,6 +10,8 @@
 #include "workshop/views/space/space.h"
 #include "content/kinds/kinds.h"
 #include "animation/skeletal/shelf/shelf.h"
+#include "content/naming/naming.h"
+#include "world/assets/assets.h"
 #include "workshop/views/console/console.h"
 #include "workshop/views/code/code.h"
 #include "workshop/views/start/start.h"
@@ -2152,6 +2154,11 @@ void workshop::shell_brought ( shell& made ) {
 
 	for ( const stock::text& one : run.scan.problems )
 		made.log.push ( one );
+
+	int32_t followed = made.doc ? world::assets_follow ( *made.doc->in, content::naming_look, &run.base ) : 0;
+
+	if ( followed > 0 )
+		made.log.push ( stock::text ( stock::writer ( ).add ( "content: " ).number ( followed ).add ( followed == 1 ? " field of the scene follows its moved file" : " fields of the scene follow their moved files" ).get ( ) ) );
 
 	if ( run.scan.made + run.scan.adopted + run.scan.renewed + run.scan.dropped == 0 )
 		return;

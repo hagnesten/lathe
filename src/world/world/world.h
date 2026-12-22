@@ -52,6 +52,7 @@ namespace world {
 		const smoothing* smooth = nullptr;
 		entity_shown shown = nullptr;
 		const void* shown_given = nullptr;
+		stock::table < stock::text, stock::text > asset_ids;
 
 		world ( ) = default;
 

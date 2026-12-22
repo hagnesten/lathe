@@ -565,6 +565,9 @@
     <Filter Include="src\content\kinds">
       <UniqueIdentifier>{D69A07A8-C424-5813-5FD6-58CCA8277DF5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\naming">
+      <UniqueIdentifier>{C4635D69-D4AF-6546-87CC-81E2EA68E138}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\sidecars">
       <UniqueIdentifier>{83BFA34A-B90D-5AF1-6680-FC131EA3F0A9}</UniqueIdentifier>
     </Filter>
@@ -3535,6 +3538,9 @@
     <Filter Include="src\world\ahead">
       <UniqueIdentifier>{0B140C1A-91ED-16FE-C35C-96100FB2E94A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\assets">
+      <UniqueIdentifier>{400A14DE-57FF-EF57-26E4-EB6C05180D48}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\binary">
       <UniqueIdentifier>{2F358FDC-19E6-E931-B26C-0BF974E898D7}</UniqueIdentifier>
     </Filter>
@@ -4157,6 +4163,9 @@
     </ClCompile>
     <ClCompile Include="src\content\kinds\kinds.cpp">
       <Filter>src\content\kinds</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\naming\naming.cpp">
+      <Filter>src\content\naming</Filter>
     </ClCompile>
     <ClCompile Include="src\content\sidecars\sidecars.cpp">
       <Filter>src\content\sidecars</Filter>
@@ -6732,6 +6741,9 @@
     <ClCompile Include="src\world\ahead\ahead.cpp">
       <Filter>src\world\ahead</Filter>
     </ClCompile>
+    <ClCompile Include="src\world\assets\assets.cpp">
+      <Filter>src\world\assets</Filter>
+    </ClCompile>
     <ClCompile Include="src\world\binary\binary.cpp">
       <Filter>src\world\binary</Filter>
     </ClCompile>
@@ -7312,6 +7324,9 @@
     </ClInclude>
     <ClInclude Include="src\content\kinds\kinds.h">
       <Filter>src\content\kinds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\naming\naming.h">
+      <Filter>src\content\naming</Filter>
     </ClInclude>
     <ClInclude Include="src\content\sidecars\sidecars.h">
       <Filter>src\content\sidecars</Filter>
@@ -10003,6 +10018,9 @@
     </ClInclude>
     <ClInclude Include="src\world\ahead\ahead.h">
       <Filter>src\world\ahead</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\assets\assets.h">
+      <Filter>src\world\assets</Filter>
     </ClInclude>
     <ClInclude Include="src\world\binary\binary.h">
       <Filter>src\world\binary</Filter>

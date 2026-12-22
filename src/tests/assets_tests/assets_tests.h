@@ -3,6 +3,7 @@
 #include "tests/suite/suite.h"
 #include "graphics/pictures/pictures.h"
 #include "stock/strings/text/text.h"
+#include "world/scenes/scenes.h"
 
 namespace workshop {
 
@@ -44,6 +45,10 @@ namespace tests {
 	void assets_settle ( workshop::shell& made );
 
 	void assets_changes_rescan_and_reload ( check& report );
+
+	world::entity assets_sprite ( world::world& in, world::scene_set& set, uint32_t scene, const char* picture );
+
+	void scenes_find_files_that_moved ( check& report );
 
 	void assets_tests ( suite& into );
 
