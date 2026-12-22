@@ -43,6 +43,7 @@ namespace play {
 
 		bool watched = false;
 		bool above = false;
+		uint64_t signature = 0;
 		stock::list < int32_t > columns;
 		stock::list < shared_chunk > chunks;
 
@@ -93,6 +94,7 @@ namespace play {
 		bool built = false;
 		bool whole = false;
 		uint64_t seen = 0;
+		uint64_t edition = 0;
 		uint64_t tick = 0;
 		const world::smoothing* smooth = nullptr;
 		float blend = 1.0f;
@@ -180,6 +182,8 @@ namespace play {
 	void sharing_hold ( shared_space& of, uint32_t index, world::entity holder );
 
 	void sharing_put ( world::world& in, shared_space& of, world::entity one, int32_t at );
+
+	bool sharing_same_tables ( const world::world& in, const shared_space& of );
 
 	void sharing_scan_models ( const world::world& in, shared_space& of );
 

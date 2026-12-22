@@ -37,6 +37,8 @@ namespace tests {
 
 	void sharing_keeps_up_with_any_edit ( check& report );
 
+	void sharing_follows_a_world_put_back ( check& report );
+
 	void sharing_follows_parents_and_tiles ( check& report );
 
 	void sharing_sees_each_write_of_one_system ( check& report );

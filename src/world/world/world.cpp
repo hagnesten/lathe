@@ -13,6 +13,7 @@ world::world::~world ( ) {
 void world::world_replaced ( world& into ) {
 
 	into.edition = world_editions.add ( 1 );
+	stamps_touch_all ( into.stamps );
 
 }
 

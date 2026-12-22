@@ -193,6 +193,11 @@ bool play::sharing_scan ( world::world& in, shared_space& of ) {
 
 	sharing_types ( in, of.flat, types );
 
+	if ( of.edition != in.edition && !sharing_same_tables ( in, of ) )
+		return false;
+
+	of.edition = in.edition;
+
 	while ( of.tables.count ( ) < in.tables.count ( ) ) {
 
 		const world::table& rows = in.tables [ of.tables.count ( ) ];
@@ -204,6 +209,7 @@ bool play::sharing_scan ( world::world& in, shared_space& of ) {
 
 		};
 
+		known.signature = world::table_signature ( rows.types.data ( ), rows.types.count ( ) );
 		known.above = has ( in.types.children );
 		known.watched = known.above || has ( types [ 8 ] ) || has ( types [ 9 ] ) || ( of.flat && has ( types [ 10 ] ) );
 
@@ -244,6 +250,19 @@ bool play::sharing_scan ( world::world& in, shared_space& of ) {
 		sharing_scan_models ( in, of );
 
 	return kept;
+
+}
+
+bool play::sharing_same_tables ( const world::world& in, const shared_space& of ) {
+
+	if ( of.tables.count ( ) > in.tables.count ( ) )
+		return false;
+
+	for ( int32_t t = 0; t < of.tables.count ( ); t++ )
+		if ( of.tables [ t ].signature != world::table_signature ( in.tables [ t ].types.data ( ), in.tables [ t ].types.count ( ) ) )
+			return false;
+
+	return true;
 
 }
 
@@ -495,15 +514,8 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 		attaching_shapes ( in, parts, of.flat, of.space, made );
 		sharing_reuse_all ( of, made );
 
-		if ( at != SPACE_NONE ) {
-
+		if ( at != SPACE_NONE )
 			sharing_free ( of, at );
-
-			for ( const physics::contact& touch : of.contacts )
-				if ( touch.touching && ( touch.a == at || touch.b == at ) )
-					physics::space_wake ( of.space, touch.a == at ? touch.b : touch.a );
-
-		}
 
 	}
 

@@ -4,6 +4,7 @@
 #include "play/tiling/tiling.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/queries/queries.h"
+#include "world/snapshots/snapshots.h"
 #include "sdk/lathe/lathe.h"
 #include "os/time/clock/clock.h"
 #include "os/process/console/console.h"
@@ -260,6 +261,38 @@ void tests::sharing_keeps_up_with_any_edit ( check& report ) {
 
 }
 
+void tests::sharing_follows_a_world_put_back ( check& report ) {
+
+	bodies_bench bench;
+	world::world& game = bench.game;
+	world::snapshot before;
+	stock::text why;
+
+	bodies_bench_start ( bench );
+
+	world::entity wall = bodies_solid ( game, 5.0, 0.0, 0.0, TYPES_COLLIDER_BOX, false );
+	world::entity spare = world::world_create ( game );
+
+	world::world_add ( game, spare, game.types.scale );
+	world::snapshot_take ( game, before );
+
+	const float from [ 3 ] = { 0.0f, 0.0f, 0.0f };
+	const float toward [ 3 ] = { 1.0f, 0.0f, 0.0f };
+	const float wide [ 3 ] = { 3.0f, 1.0f, 1.0f };
+	lathe::hit hit;
+
+	stock::bytes_copy ( world::world_add ( game, wall, game.types.scale ), wide, 12 );
+	report.expect ( play::bodies_ray ( game, false, from, toward, 100.0f, 0xFFFFFFFFu, world::entity ( ), hit ), "a ray meets the wall" );
+	report.close ( hit.distance, 3.5, 1.0e-4, "made three meters wide, in a table of its own" );
+	report.expect ( world::snapshot_restore ( game, before ), "the world goes back to before that table was" );
+	report.expect ( play::bodies_ray ( game, false, from, toward, 100.0f, 0xFFFFFFFFu, world::entity ( ), hit ), "the ray meets the wall again" );
+	report.close ( hit.distance, 4.5, 1.0e-4, "a meter wide as it was" );
+	world::world_add ( game, spare, game.types.position );
+	world::world_add ( game, spare, game.types.collider_3d );
+	report.expect ( sharing_same ( game, false, why ), "and a table that takes the place of the one cut off is read as what it is now" );
+
+}
+
 void tests::sharing_follows_parents_and_tiles ( check& report ) {
 
 	bodies_bench bench;
@@ -462,6 +495,7 @@ void tests::sharing_casts_ten_thousand_rays_a_tick ( check& report ) {
 void tests::shared_space_tests ( suite& into ) {
 
 	into.add ( "sharing_keeps_up_with_any_edit", sharing_keeps_up_with_any_edit );
+	into.add ( "sharing_follows_a_world_put_back", sharing_follows_a_world_put_back );
 	into.add ( "sharing_follows_parents_and_tiles", sharing_follows_parents_and_tiles );
 	into.add ( "sharing_sees_each_write_of_one_system", sharing_sees_each_write_of_one_system );
 	into.add ( "sharing_casts_ten_thousand_rays_a_tick", sharing_casts_ten_thousand_rays_a_tick );
