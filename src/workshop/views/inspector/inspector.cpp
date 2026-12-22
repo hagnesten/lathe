@@ -289,7 +289,7 @@ void workshop::views_inspector_field ( shell& made, const world::world& in, worl
 	if ( field.kind == world::field_kind::BUFFER )
 		gui::grow ( ui, gui::label ( ui, views_field_buffer ( in, field, cell + field.offset ).get ( ), gui::tone::TEXT_DIM ), 1.0f );
 	else if ( made.play.playing )
-		views_inspector_played ( made, field, cell, value );
+		views_inspector_played ( made, in, field, cell, value );
 	else
 		views_inspector_edit ( made, in, field, cell, value, pending );
 
@@ -324,7 +324,7 @@ void workshop::views_inspector_read ( const shell& made, const world::world& in,
 
 }
 
-void workshop::views_inspector_played ( shell& made, const world::field_record& field, const uint8_t* cell, const inspector_value& value ) {
+void workshop::views_inspector_played ( shell& made, const world::world& in, const world::field_record& field, const uint8_t* cell, const inspector_value& value ) {
 
 	gui::context& ui = made.ui;
 	stock::text shown = value.shown;
@@ -378,6 +378,8 @@ void workshop::views_inspector_played ( shell& made, const world::field_record& 
 		gui::swatch ( ui, "swatch", shade, CHECK_SIZE + 4.0f );
 
 	}
+
+	shown = views_field_plain ( in, field, shown );
 
 	stock::text brief = value.style == INSPECTOR_NUMBERS && !value.whole ? views_inspector_brief ( value.parts ) : shown;
 	int32_t words = gui::label ( ui, brief.get ( ) );
@@ -479,21 +481,17 @@ void workshop::views_inspector_words ( shell& made, const world::world& in, cons
 	gui::context& ui = made.ui;
 	stock::text edited;
 	int32_t place = ui.nodes.count ( );
-	bool kept = gui::field_kept ( gui::text_field ( ui, value.key.get ( ), value.shown.get ( ), edited ) );
 	bool entity = field.kind == world::field_kind::ENTITY && field.count == 1;
+	stock::text plain = entity ? value.shown : views_field_plain ( in, field, value.shown );
+	bool kept = gui::field_kept ( gui::text_field ( ui, value.key.get ( ), plain.get ( ), edited ) );
 
 	gui::grow ( ui, place, 1.0f );
 
-	if ( kept && !( edited == value.shown ) )
+	if ( kept && !( edited == plain ) )
 		value.typed = views_field_line ( made, value.key.get ( ), views_field_typed ( field, edited ) );
 
-	if ( entity && !ui.nodes [ place ].focused ) {
-
-		world::entity linked = value.shown.starts ( "@" ) ? world::scenes_find ( in, actions_id ( value.shown.get ( ) ) ) : world::entity ( );
-
-		ui.nodes [ place ].words = linked.valid ( ) ? naming_title ( in, linked ) : stock::text ( "None" );
-
-	}
+	if ( entity && !ui.nodes [ place ].focused )
+		ui.nodes [ place ].words = views_field_plain ( in, field, value.shown );
 
 	if ( !entity && ( field.count != 1 || ( field.kind != world::field_kind::ASSET && ( field.kind != world::field_kind::TEXT || field.asset == TYPES_ASSET_NONE ) ) ) )
 		return;
@@ -745,6 +743,9 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, const wor
 		if ( parts.count ( ) == 1 )
 			ui.nodes [ place ].padding = made.look.space;
 
+		if ( !whole && !ui.nodes [ place ].focused && !( mixed && mixed [ i ] ) && parts [ i ].size ( ) > INSPECTOR_LONG )
+			gui::tip ( ui, place, parts [ i ].get ( ) );
+
 		if ( ui.nodes [ place ].hovered && !ui.nodes [ place ].focused )
 			made.cursor = SHELL_CURSOR_ACROSS;
 
@@ -911,6 +912,33 @@ void workshop::views_inspector_toggle_picker ( shell& made, const stock::text& p
 	made.picking.key = picking;
 	made.picking.active = PICKING_NONE;
 	made.picking.kept [ 0 ] = -1.0;
+
+}
+
+stock::text workshop::views_field_plain ( const world::world& in, const world::field_record& field, const stock::text& shown ) {
+
+	if ( field.count != 1 )
+		return shown;
+
+	if ( field.kind == world::field_kind::ENTITY ) {
+
+		if ( shown == INSPECTOR_MIXED )
+			return shown;
+
+		world::entity linked = shown.starts ( "@" ) ? world::scenes_find ( in, actions_id ( shown.get ( ) ) ) : world::entity ( );
+
+		return linked.valid ( ) ? naming_title ( in, linked ) : stock::text ( "None" );
+
+	}
+
+	stock::lines_document read;
+
+	if ( ( field.kind != world::field_kind::TEXT && field.kind != world::field_kind::ASSET ) || !shown.starts ( "\"" ) || !stock::lines_read ( shown.get ( ), shown.size ( ), read ) || read.tokens.count ( ) != 1 )
+		return shown;
+
+	stock::text plain ( stock::lines_letters ( read, &read.tokens [ 0 ] ), read.tokens [ 0 ].text_size );
+
+	return plain.starts ( "\"" ) || plain.find ( "\n" ) >= 0 ? shown : plain;
 
 }
 

@@ -1,4 +1,5 @@
 #include "gui/paint/paint.h"
+#include "gui/widgets/number/number.h"
 #include "fonts/text/layout/layout.h"
 #include "gui/layout/layout.h"
 #include "gui/widgets/slider/slider.h"
@@ -322,7 +323,8 @@ void gui::paint_words_in ( const context& ui, const node& one, const stock::text
 
 	fonts::text_layout made;
 	fonts::text_style style;
-	stock::text shown = bare ? stock::text ( ) : one.focused && one.kind == node_kind::FIELD ? words : paint_fit ( ui, words, one.text_size, one.width - one.padding * 2.0f - one.inset * ( one.left_inset ? 1.0f : 2.0f ) - lead, one.cut_start, one.cut_middle, one.font );
+	float room = one.width - one.padding * 2.0f - one.inset * ( one.left_inset ? 1.0f : 2.0f ) - lead;
+	stock::text shown = bare ? stock::text ( ) : one.focused && one.kind == node_kind::FIELD ? words : one.numeric ? paint_fit_number ( ui, words, one.text_size, room, one.font ) : paint_fit ( ui, words, one.text_size, room, one.cut_start, one.cut_middle, one.font );
 
 	style.size = one.text_size;
 
@@ -693,6 +695,37 @@ void gui::paint_drawn ( glyph shape, float x, float y, float size, const float* 
 	}
 
 	strokes_draw ( shape, x, y, size, ink, paint );
+
+}
+
+stock::text gui::paint_fit_number ( const context& ui, const stock::text& words, float size, float room, const fonts::face* font ) {
+
+	float width = 0.0f;
+	float tall = 0.0f;
+	double value = 0.0;
+
+	layout_text ( ui, words.get ( ), size, width, tall, font );
+
+	if ( width <= room + 0.5f )
+		return words;
+
+	if ( number_read ( words, value ) ) {
+
+		for ( int32_t decimals = PAINT_DECIMALS_MOST; decimals >= 0; decimals-- ) {
+
+			stock::text tried = stock::writer ( ).fixed ( value, decimals ).take ( );
+			double kept = 0.0;
+
+			layout_text ( ui, tried.get ( ), size, width, tall, font );
+
+			if ( width <= room + 0.5f && number_read ( tried, kept ) && ( kept != 0.0 || value == 0.0 ) )
+				return tried;
+
+		}
+
+	}
+
+	return paint_fit ( ui, words, size, room, false, false, font );
 
 }
 

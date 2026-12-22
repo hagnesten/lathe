@@ -1018,6 +1018,17 @@ void tests::gui_long_words_end_in_dots ( check& report ) {
 
 	gui::layout_text ( ui, both.get ( ), look.text, both_width, tall );
 	report.expect ( dots > 0 && dots < both.size ( ) - 3 && name.starts ( both.part ( 0, dots ).get ( ) ) && name.ends ( both.part ( dots + 3, both.size ( ) - dots - 3 ).get ( ) ) && both_width <= name_width - 19.5f, both.get ( ) );
+
+	stock::text number ( "-1.1804185886867344" );
+	stock::text tiny ( "0.0000000000123456" );
+	float number_width = 0.0f;
+	float brief_width = 0.0f;
+
+	gui::layout_text ( ui, number.get ( ), look.text, number_width, tall );
+	gui::layout_text ( ui, "-1.180", look.text, brief_width, tall );
+	report.expect ( gui::paint_fit_number ( ui, number, look.text, number_width ) == number, "a number that fits keeps every digit" );
+	report.same ( gui::paint_fit_number ( ui, number, look.text, brief_width ), "-1.180", "one that does not is drawn with the decimals that fit" );
+	report.expect ( gui::paint_fit_number ( ui, tiny, look.text, brief_width ).find ( PAINT_DOTS ) >= 0, "and one that would read as nothing ends in dots instead" );
 	gui::nodes_end ( ui );
 
 }

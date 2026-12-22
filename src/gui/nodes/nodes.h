@@ -190,6 +190,7 @@ namespace gui {
 		float shrink = 0.0f;
 		bool cut_start = false;
 		bool cut_middle = false;
+		bool numeric = false;
 		bool cut_end = false;
 		bool wraps = false;
 		float cell_width = 0.0f;

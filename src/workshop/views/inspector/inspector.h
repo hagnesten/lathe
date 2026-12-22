@@ -19,6 +19,7 @@
 #define INSPECTOR_KEYED_MOST 16
 #define INSPECTOR_STEP 0.01
 #define INSPECTOR_BRIEF 1000.0
+#define INSPECTOR_LONG 6
 
 namespace workshop {
 
@@ -56,7 +57,7 @@ namespace workshop {
 
 	void views_inspector_read ( const shell& made, const world::world& in, int32_t type, const world::field_record& field, const uint8_t* cell, inspector_value& out );
 
-	void views_inspector_played ( shell& made, const world::field_record& field, const uint8_t* cell, const inspector_value& value );
+	void views_inspector_played ( shell& made, const world::world& in, const world::field_record& field, const uint8_t* cell, const inspector_value& value );
 
 	void views_inspector_edit ( shell& made, const world::world& in, const world::field_record& field, const uint8_t* cell, inspector_value& value, stock::text& pending );
 
@@ -99,6 +100,8 @@ namespace workshop {
 	void views_inspector_toggle_picker ( shell& made, const stock::text& picking );
 
 	stock::text views_inspector_type ( const world::world& in, const stock::text& wanted );
+
+	stock::text views_field_plain ( const world::world& in, const world::field_record& field, const stock::text& shown );
 
 	stock::text views_field_typed ( const world::field_record& field, const stock::text& typed );
 

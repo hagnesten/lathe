@@ -434,9 +434,9 @@ void tests::shell_inspector_takes_text_without_quotes ( check& report ) {
 
 	};
 
-	report.expect ( retype ( "\"Player\"", 8, "Hero" ) && journal_text ( bench ).find ( "name.value \"Hero\"" ) >= 0, "a text field takes a name typed without quotes" );
-	report.expect ( retype ( "\"Hero\"", 6, "\"Two words\"" ) && journal_text ( bench ).find ( "name.value \"Two words\"" ) >= 0, "and still one typed with them" );
-	report.expect ( retype ( "\"Two words\"", 11, "say \"hi\"" ) && journal_text ( bench ).find ( "name.value \"say \\\"hi\\\"\"" ) >= 0, journal_text ( bench ).get ( ) );
+	report.expect ( retype ( "Player", 6, "Hero" ) && journal_text ( bench ).find ( "name.value \"Hero\"" ) >= 0, "a text field takes a name typed without quotes" );
+	report.expect ( retype ( "Hero", 4, "\"Two words\"" ) && journal_text ( bench ).find ( "name.value \"Two words\"" ) >= 0, "and still one typed with them" );
+	report.expect ( retype ( "Two words", 9, "say \"hi\"" ) && journal_text ( bench ).find ( "name.value \"say \\\"hi\\\"\"" ) >= 0, journal_text ( bench ).get ( ) );
 
 }
 

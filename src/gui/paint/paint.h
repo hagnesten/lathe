@@ -6,6 +6,7 @@
 #include "fonts/text/layout/layout.h"
 
 #define PAINT_DOTS "..."
+#define PAINT_DECIMALS_MOST 6
 #define PAINT_MARK 2.0f
 #define PAINT_ARROW 10.0f
 #define PAINT_RING 2.0f
@@ -29,6 +30,8 @@ namespace gui {
 	void paint_box ( const node& one, float radius, const skin_mix& mixed, graphics::canvas& paint );
 
 	stock::text paint_fit ( const context& ui, const stock::text& words, float size, float room, bool from_end = false, bool both_ends = false, const fonts::face* font = nullptr );
+
+	stock::text paint_fit_number ( const context& ui, const stock::text& words, float size, float room, const fonts::face* font = nullptr );
 
 	stock::text paint_fit_middle ( const context& ui, const stock::text& words, float size, float room, const fonts::face* font = nullptr );
 

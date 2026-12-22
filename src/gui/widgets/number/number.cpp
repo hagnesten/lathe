@@ -12,6 +12,7 @@ int32_t gui::number ( context& ui, const char* key, const char* shown, double va
 	bool ended = !ui.pointer.down && ui.was_down;
 	int32_t result = NUMBER_NONE;
 
+	one.numeric = true;
 	one.padding = ui.look ? ui.look->space_small : 4.0f;
 	one.want_height = ui.look ? ui.look->control_height : 28.0f;
 
