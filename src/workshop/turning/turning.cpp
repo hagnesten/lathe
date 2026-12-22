@@ -420,6 +420,7 @@ void workshop::turning_register ( action_registry& registry ) {
 		{
 			.name = "turned_make",
 			.title = "Turn a model into sprites",
+			.shape = gui::glyph::PICTURE,
 			.description = "Draws a model and its clips into a sprite sheet from the chosen angles, one row per clip and angle and one frame a cell, at a pixel size, frame rate and palette, and writes its color, normals and depth as pictures beside a .turned file that keeps the settings and stays linked to the model.",
 			.menu = "Game/Turn a model into sprites",
 			.keywords = "turned sprites sheet render model 3d to 2d pixel art bake animation clips normals depth palette",
@@ -443,6 +444,7 @@ void workshop::turning_register ( action_registry& registry ) {
 		{
 			.name = "turned_update",
 			.title = "Turn sprites again",
+			.shape = gui::glyph::REPLAY,
 			.description = "Turns a sheet again from its model and settings, so a changed model or clip shows in its pictures; with no path, turns every sheet in the game whose model, palette or settings changed since it was turned.",
 			.menu = "Game/Turn sprites again",
 			.keywords = "turned sprites update refresh rerender stale model changed",
@@ -457,6 +459,7 @@ void workshop::turning_register ( action_registry& registry ) {
 		{
 			.name = "turned_check",
 			.title = "Check turned sprites",
+			.shape = gui::glyph::CHECK,
 			.description = "Says whether a turned sheet matches its model, or what changed since it was turned: the model, a clip, the palette, its settings or a missing picture.",
 			.menu = "Game/Check turned sprites",
 			.keywords = "turned sprites stale fresh check model changed",
@@ -468,6 +471,7 @@ void workshop::turning_register ( action_registry& registry ) {
 		{
 			.name = "turned_use",
 			.title = "Use turned sprites",
+			.shape = gui::glyph::SCENE,
 			.description = "Shows a turned sheet on an entity: its sprite_2d takes the color picture, the normals, the cells, a size in meters as the model was and the pivot on the model's origin, and a flipbook plays the row's frames at the sheet's rate; with a flat_3d it also takes the depth picture as a depth_3d. It is one step.",
 			.menu = "Entity/Use turned sprites",
 			.keywords = "turned sprites sheet flipbook sprite apply use animation",
@@ -482,6 +486,7 @@ void workshop::turning_register ( action_registry& registry ) {
 		{
 			.name = "turned_open",
 			.title = "Open turned sprites",
+			.shape = gui::glyph::FILE,
 			.description = "Shows a turned sheet in the Turned Sprites view, its settings in the fields and its pictures below, ready to change and turn again.",
 			.menu = "Game/Open turned sprites",
 			.keywords = "turned sprites open sheet view show",

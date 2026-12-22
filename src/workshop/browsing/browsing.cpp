@@ -10,6 +10,7 @@ void workshop::browsing_register ( action_registry& registry ) {
 		{
 			.name = "content_list",
 			.title = "List content",
+			.shape = gui::glyph::LIST,
 			.description = "Lists a folder of the game's content, folders first: each entry's kind, size in bytes and name, one to a line.",
 			.menu = "Game/List content",
 			.keywords = "files folder assets browse project",
@@ -21,6 +22,7 @@ void workshop::browsing_register ( action_registry& registry ) {
 		{
 			.name = "content_show",
 			.title = "Show content",
+			.shape = gui::glyph::CONTENT,
 			.description = "Shows a folder of the game's content in the Content view.",
 			.menu = "Game/Show content",
 			.keywords = "files folder assets browse open go",

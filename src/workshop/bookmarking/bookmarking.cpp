@@ -129,6 +129,7 @@ void workshop::bookmarking_register ( action_registry& registry ) {
 		{
 			.name = "view_bookmark_set",
 			.title = "Set view bookmark",
+			.shape = gui::glyph::PIN,
 			.description = "Keeps where the 2D and 3D scene views look under a number, for this scene; Ctrl and a digit in the editor do the same. Kept with the project.",
 			.keywords = "bookmark camera view remember save position",
 			.needs = ACTION_NEEDS_DOCUMENT,
@@ -139,6 +140,7 @@ void workshop::bookmarking_register ( action_registry& registry ) {
 		{
 			.name = "view_bookmark_go",
 			.title = "Go to view bookmark",
+			.shape = gui::glyph::CAMERA,
 			.description = "Moves the 2D and 3D scene views back to where a bookmark kept them; a digit in the editor does the same.",
 			.keywords = "bookmark camera view jump recall go",
 			.needs = ACTION_NEEDS_DOCUMENT,
@@ -149,6 +151,7 @@ void workshop::bookmarking_register ( action_registry& registry ) {
 		{
 			.name = "view_bookmarks",
 			.title = "List view bookmarks",
+			.shape = gui::glyph::LIST,
 			.description = "Lists the scene's view bookmarks, one per line with where the 2D view and the 3D view look.",
 			.keywords = "bookmark camera view list",
 			.needs = ACTION_NEEDS_DOCUMENT,

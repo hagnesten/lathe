@@ -21,6 +21,7 @@ void workshop::previewing_register ( action_registry& registry ) {
 		{
 			.name = "interface_screen",
 			.title = "Interface screen size",
+			.shape = gui::glyph::SIZE,
 			.description = "Sets the screen size the Interface view lays the game's interface out for; the picture is scaled to fit the view.",
 			.keywords = "interface screen size resolution aspect phone tablet layout",
 			.needs = ACTION_NEEDS_WINDOW,
@@ -31,6 +32,7 @@ void workshop::previewing_register ( action_registry& registry ) {
 		{
 			.name = "interface_show",
 			.title = "Interface view marks",
+			.shape = gui::glyph::EYE,
 			.description = "Shows or hides the safe area and the widgets' boxes in the Interface view, and says whether a click there picks a widget or uses it.",
 			.keywords = "interface safe area boxes outlines pick use widgets layout",
 			.needs = ACTION_NEEDS_WINDOW,
@@ -44,6 +46,7 @@ void workshop::previewing_register ( action_registry& registry ) {
 		{
 			.name = "interface_pick",
 			.title = "Pick a widget",
+			.shape = gui::glyph::SEARCH,
 			.description = "Picks a widget of the game's interface by its path, outlines it in the Interface view, and returns its box, spacing, text size and state.",
 			.keywords = "interface widget box size spacing color state",
 			.needs = ACTION_NEEDS_PROJECT,
@@ -54,6 +57,7 @@ void workshop::previewing_register ( action_registry& registry ) {
 		{
 			.name = "interface_tree",
 			.title = "List the interface",
+			.shape = gui::glyph::LIST,
 			.description = "Lists the widgets of the game's interface as last drawn, each with its path, place, size and state.",
 			.keywords = "interface widgets tree layout places sizes list",
 			.needs = ACTION_NEEDS_PROJECT,
@@ -63,6 +67,7 @@ void workshop::previewing_register ( action_registry& registry ) {
 		{
 			.name = "interface_audit",
 			.title = "Check the interface",
+			.shape = gui::glyph::CHECK,
 			.description = "Checks the game's interface as last drawn for text cut short, widgets that overlap or spill out of their container, and parts off the screen.",
 			.keywords = "interface check audit cut clipped text overlap spill off screen",
 			.needs = ACTION_NEEDS_PROJECT,

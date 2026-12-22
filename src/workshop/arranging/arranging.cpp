@@ -56,6 +56,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "workspace_use",
 			.title = "Use workspace",
+			.shape = gui::glyph::LIST,
 			.description = workspace_told.get ( ),
 			.menu = "Window/Use workspace",
 			.keywords = "layout arrange switch preset",
@@ -67,6 +68,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "workspace_save",
 			.title = "Save workspace",
+			.shape = gui::glyph::SAVE,
 			.description = "Saves how the views are arranged now as a workspace of that name, for workspace_use.",
 			.menu = "Window/Save workspace",
 			.keywords = "layout keep store preset",
@@ -78,6 +80,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "zoom_in",
 			.title = "Zoom in",
+			.shape = gui::glyph::ZOOM,
 			.description = "Makes the whole interface larger, a step at a time up to twice its size. Ctrl and the wheel do the same.",
 			.menu = "Window/Zoom in",
 			.shortcut = "Ctrl+=",
@@ -89,6 +92,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "zoom_out",
 			.title = "Zoom out",
+			.shape = gui::glyph::ZOOM_OUT,
 			.description = "Makes the whole interface smaller, a step at a time down to half its size. Ctrl and the wheel do the same.",
 			.menu = "Window/Zoom out",
 			.shortcut = "Ctrl+-",
@@ -100,6 +104,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "zoom_reset",
 			.title = "Actual size",
+			.shape = gui::glyph::SEARCH,
 			.description = "Puts the interface back at its own size.",
 			.menu = "Window/Actual size",
 			.shortcut = "Ctrl+0",
@@ -111,6 +116,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "tool_move",
 			.title = "Move tool",
+			.shape = gui::glyph::MOVE,
 			.description = "Shows the move handles on the selected entity in the 3D scene view: an arrow moves it along its axis, a square across two axes, the middle across the view.",
 			.menu = "Edit/Move tool",
 			.shortcut = "W",
@@ -122,6 +128,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "tool_turn",
 			.title = "Turn tool",
+			.shape = gui::glyph::TURN,
 			.description = "Shows the turn handles on the selected entity in the 3D scene view: dragging an axis's ring turns it about that axis.",
 			.menu = "Edit/Turn tool",
 			.shortcut = "E",
@@ -133,6 +140,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "tool_size",
 			.title = "Size tool",
+			.shape = gui::glyph::SIZE,
 			.description = "Shows the size handles on the selected entity in the 3D scene view: a knob sizes it along its own axis, the middle sizes it evenly.",
 			.menu = "Edit/Size tool",
 			.shortcut = "R",
@@ -144,6 +152,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "view_frame",
 			.title = "Frame selected",
+			.shape = gui::glyph::ZOOM,
 			.description = "Moves the scene view to look at the selected entity, or at the whole scene when nothing is selected.",
 			.menu = "Edit/Frame selected",
 			.shortcut = "F",
@@ -155,6 +164,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "window_minimize",
 			.title = "Minimize",
+			.shape = gui::glyph::MINIMIZE,
 			.description = "Minimizes the editor's window to the taskbar.",
 			.menu = "Window/Minimize",
 			.keywords = "hide taskbar window",
@@ -165,6 +175,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "window_maximize",
 			.title = "Maximize",
+			.shape = gui::glyph::MAXIMIZE,
 			.description = "Fills the screen with the editor's window, or gives it back its size when it already fills it.",
 			.menu = "Window/Maximize",
 			.keywords = "restore full screen window size",
@@ -175,6 +186,7 @@ void workshop::arranging_register ( action_registry& registry ) {
 		{
 			.name = "window_close",
 			.title = "Exit",
+			.shape = gui::glyph::CLOSE_WINDOW,
 			.description = "Closes the editor, saving the scene and the arrangement of the views as closing the window does.",
 			.menu = "Window/Exit",
 			.keywords = "quit close leave window",

@@ -6,6 +6,7 @@ void workshop::building_register ( action_registry& registry ) {
 		{
 			.name = "game_build",
 			.title = "Build",
+			.shape = gui::glyph::CODE,
 			.description = "Builds the game's code now, compiling only the files that changed; the new code swaps in as soon as it is built, also while the game plays. Saving a file of the code builds it too.",
 			.menu = "Game/Build",
 			.shortcut = "Ctrl+Shift+B",
@@ -17,6 +18,7 @@ void workshop::building_register ( action_registry& registry ) {
 		{
 			.name = "game_rebuild",
 			.title = "Rebuild all",
+			.shape = gui::glyph::CODE,
 			.description = "Compiles every file of the game's code again, ignoring what earlier builds kept, then swaps the new code in.",
 			.menu = "Game/Rebuild all",
 			.keywords = "rebuild clean compile all fresh code module",

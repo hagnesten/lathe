@@ -105,7 +105,8 @@ void tests::feeding_menus_and_files_carry_icons ( check& report ) {
 
 	report.expect ( created && cube && camera, "menu entries carry an icon for their action or choice" );
 	report.expect ( point, "a choice's underscores read as spaces, so Point light is offered with the light icon" );
-	report.expect ( workshop::shell_action_glyph ( stock::text ( "view_show" ), stock::text ( "console" ) ) == gui::glyph::CONSOLE && workshop::shell_action_glyph ( stock::text ( "field_set" ), stock::text ( ) ) == gui::glyph::BLANK, "a view's entry shows the view's icon and an action without one keeps the room blank" );
+	report.expect ( workshop::shell_action_glyph ( *workshop::actions_find ( bench.registry, "view_show" ), stock::text ( "console" ) ) == gui::glyph::CONSOLE, "a view's entry shows the view's icon" );
+	report.expect ( workshop::shell_action_glyph ( *workshop::actions_find ( bench.registry, "field_set" ), stock::text ( ) ) == gui::glyph::BLANK, "and an action without one keeps the room blank" );
 
 	gui::glyph shape = gui::glyph::FILE;
 	float source [ 4 ] = { };

@@ -293,6 +293,7 @@ void workshop::presetting_register ( action_registry& registry ) {
 		{
 			.name = "preset_save",
 			.title = "Save preset",
+			.shape = gui::glyph::SAVE,
 			.description = "Keeps a component's values as a named preset in the project's presets folder, to apply to other entities later; a preset of the same name is replaced.",
 			.keywords = "preset save keep component values template",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
@@ -303,6 +304,7 @@ void workshop::presetting_register ( action_registry& registry ) {
 		{
 			.name = "preset_apply",
 			.title = "Apply preset",
+			.shape = gui::glyph::CHECK,
 			.description = "Sets a component on entities to a preset's values, adding the component where it is missing, as one step.",
 			.keywords = "preset apply use component values",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT | ACTION_NEEDS_STOPPED,
@@ -312,6 +314,7 @@ void workshop::presetting_register ( action_registry& registry ) {
 		{
 			.name = "preset_default",
 			.title = "Default preset",
+			.shape = gui::glyph::PIN,
 			.description = "Makes a preset the one a component starts from when it is added to an entity in this project.",
 			.keywords = "preset default start new component",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
@@ -322,6 +325,7 @@ void workshop::presetting_register ( action_registry& registry ) {
 		{
 			.name = "preset_delete",
 			.title = "Delete preset",
+			.shape = gui::glyph::REMOVE,
 			.description = "Deletes a preset.",
 			.keywords = "preset delete remove",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
@@ -332,6 +336,7 @@ void workshop::presetting_register ( action_registry& registry ) {
 		{
 			.name = "preset_list",
 			.title = "List presets",
+			.shape = gui::glyph::LIST,
 			.description = "Lists the project's presets, one per line as component and name, the default marked with *.",
 			.keywords = "preset list",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,

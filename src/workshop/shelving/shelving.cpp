@@ -160,6 +160,7 @@ void workshop::shelving_register ( action_registry& registry ) {
 		{
 			.name = "state_save",
 			.title = "Save state of the scene",
+			.shape = gui::glyph::SAVE,
 			.description = "Keeps the open scene as it is now under a name, to compare with or go back to later; a state of the same name is replaced.",
 			.menu = "Edit/Save state",
 			.keywords = "state snapshot save keep scene version checkpoint",
@@ -171,6 +172,7 @@ void workshop::shelving_register ( action_registry& registry ) {
 		{
 			.name = "state_delete",
 			.title = "Delete state",
+			.shape = gui::glyph::REMOVE,
 			.description = "Deletes a saved state of the open scene.",
 			.keywords = "state snapshot delete remove forget",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
@@ -181,6 +183,7 @@ void workshop::shelving_register ( action_registry& registry ) {
 		{
 			.name = "state_compare",
 			.title = "Compare with state",
+			.shape = gui::glyph::SEARCH,
 			.description = "Lists what differs between a saved state and the scene now: entities added and removed, and each component changed with its lines then and now. The list follows every change until stopped.",
 			.keywords = "state snapshot compare diff difference changes",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
@@ -191,6 +194,7 @@ void workshop::shelving_register ( action_registry& registry ) {
 		{
 			.name = "state_list",
 			.title = "List states",
+			.shape = gui::glyph::LIST,
 			.description = "Lists the saved states of the open scene, newest first.",
 			.keywords = "state snapshot list saved",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT,
@@ -200,6 +204,7 @@ void workshop::shelving_register ( action_registry& registry ) {
 		{
 			.name = "state_restore",
 			.title = "Restore state",
+			.shape = gui::glyph::UNDO,
 			.description = "Puts the open scene back as a saved state was, as one step that undoes: entities made, changed and destroyed, or only the named components.",
 			.keywords = "state snapshot restore revert go back load",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_PROJECT | ACTION_NEEDS_STOPPED,

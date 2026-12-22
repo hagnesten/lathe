@@ -19,6 +19,7 @@ void workshop::profiling_register ( action_registry& registry ) {
 		{
 			.name = "profiler_record",
 			.title = "Record profile",
+			.shape = gui::glyph::RECORD,
 			.description = "Records the processor, graphics card, memory and loading of each frame into a ring of recent frames, or resumes a paused recording.",
 			.menu = "Profile/Record",
 			.keywords = "profiler profile record capture performance timing frame cpu gpu",
@@ -30,6 +31,7 @@ void workshop::profiling_register ( action_registry& registry ) {
 		{
 			.name = "profiler_pause",
 			.title = "Pause profile",
+			.shape = gui::glyph::PAUSE,
 			.description = "Stops recording and keeps the frames, so one can be picked and looked at.",
 			.menu = "Profile/Pause",
 			.keywords = "profiler profile pause stop freeze capture",
@@ -40,6 +42,7 @@ void workshop::profiling_register ( action_registry& registry ) {
 		{
 			.name = "profiler_clear",
 			.title = "Clear profile",
+			.shape = gui::glyph::REMOVE,
 			.description = "Drops every recorded frame; recording goes on if it was on.",
 			.menu = "Profile/Clear",
 			.keywords = "profiler profile clear empty reset frames",
@@ -50,6 +53,7 @@ void workshop::profiling_register ( action_registry& registry ) {
 		{
 			.name = "profiler_save",
 			.title = "Save profile",
+			.shape = gui::glyph::SAVE,
 			.description = "Writes the recorded frames to a capture file in Lathe's own profile format.",
 			.menu = "Profile/Save capture",
 			.keywords = "profiler profile save write capture file export",
@@ -61,6 +65,7 @@ void workshop::profiling_register ( action_registry& registry ) {
 		{
 			.name = "profiler_open",
 			.title = "Open profile",
+			.shape = gui::glyph::FOLDER,
 			.description = "Reads a capture file into the Profiler, stopping any recording; a damaged file is refused with the reason.",
 			.menu = "Profile/Open capture",
 			.keywords = "profiler profile open load read capture file import",
@@ -72,6 +77,7 @@ void workshop::profiling_register ( action_registry& registry ) {
 		{
 			.name = "profiler_pick",
 			.title = "Pick profiled frame",
+			.shape = gui::glyph::CHART,
 			.description = "Picks the frame the timeline and the marker table show: by number, the newest, the oldest or the slowest.",
 			.menu = "Profile/Pick frame",
 			.keywords = "profiler profile pick frame select slowest newest spike",
@@ -83,6 +89,7 @@ void workshop::profiling_register ( action_registry& registry ) {
 		{
 			.name = "profiler_view",
 			.title = "Zoom profile timeline",
+			.shape = gui::glyph::ZOOM,
 			.description = "Sets the part of the picked frame the timeline shows, in milliseconds; a span of 0 fits the whole frame.",
 			.menu = "Profile/Zoom timeline",
 			.keywords = "profiler profile zoom pan timeline fit milliseconds",
@@ -111,6 +118,7 @@ void workshop::profiling_register ( action_registry& registry ) {
 		{
 			.name = "profiler_report",
 			.title = "Report profiled frame",
+			.shape = gui::glyph::TEXT_FILE,
 			.description = "Reports a frame's time, its graphics card passes, memory and costliest markers as text, for agents and logs.",
 			.menu = "Profile/Report frame",
 			.keywords = "profiler profile report frame times summary text mcp",
@@ -122,6 +130,7 @@ void workshop::profiling_register ( action_registry& registry ) {
 		{
 			.name = "scene_stats",
 			.title = "Show scene stats",
+			.shape = gui::glyph::LIST,
 			.description = "Shows the profiler's frame time, tick time, draw calls, triangles and costliest systems over the Scene view.",
 			.menu = "Profile/Scene view stats",
 			.keywords = "stats statistics overlay scene view frame time draw calls triangles systems",

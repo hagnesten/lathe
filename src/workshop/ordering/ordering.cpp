@@ -9,6 +9,7 @@ void workshop::ordering_register ( action_registry& registry ) {
 	actions_row ( registry, {
 		.name = "entity_reorder",
 		.title = "Reorder entity",
+		.shape = gui::glyph::HIERARCHY,
 		.description = "Puts an entity right before or after another under the same parent, numbering every child of that parent again in their new order, as one step.",
 		.keywords = "reorder order sibling before after move up down arrange",
 		.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,

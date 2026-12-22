@@ -586,7 +586,7 @@ namespace workshop {
 
 	void shell_menu_entries ( const shell& made, const stock::text& top, stock::list < menu_entry >& out );
 
-	gui::glyph shell_action_glyph ( const stock::text& name, const stock::text& choice );
+	gui::glyph shell_action_glyph ( const action_definition& one, const stock::text& choice );
 
 	void shell_menu_titles ( shell& made );
 

@@ -191,6 +191,7 @@ void workshop::hiding_register ( action_registry& registry ) {
 		{
 			.name = "entity_hide",
 			.title = "Hide in the scene views",
+			.shape = gui::glyph::HIDDEN,
 			.description = "Hides entities and their children in the scene views, so they are neither drawn nor picked there; the game still draws them. Kept with the project.",
 			.menu = "Edit/Hide",
 			.shortcut = "H",
@@ -203,6 +204,7 @@ void workshop::hiding_register ( action_registry& registry ) {
 		{
 			.name = "entity_lock",
 			.title = "Lock in the scene views",
+			.shape = gui::glyph::LOCK,
 			.description = "Locks entities and their children, so clicks and boxes in the scene views pass through them; they can still be picked in the hierarchy. Kept with the project.",
 			.menu = "Edit/Lock",
 			.shortcut = "L",
@@ -215,6 +217,7 @@ void workshop::hiding_register ( action_registry& registry ) {
 		{
 			.name = "view_show_all",
 			.title = "Show all",
+			.shape = gui::glyph::EYE,
 			.description = "Shows every hidden entity and layer in the scene views again; locks stay.",
 			.menu = "Edit/Show all",
 			.shortcut = "Shift+H",

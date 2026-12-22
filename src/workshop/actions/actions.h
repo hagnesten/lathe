@@ -18,6 +18,7 @@
 #include "workshop/takes/takes.h"
 #include "world/links/transforms/transforms.h"
 #include "content/intake/intake.h"
+#include "gui/nodes/nodes.h"
 
 #define ACTION_NEEDS_DOCUMENT 0x01u
 #define ACTION_NEEDS_SELECTION 0x02u
@@ -188,6 +189,7 @@ namespace workshop {
 
 		stock::text name;
 		stock::text title;
+		gui::glyph shape = gui::glyph::BLANK;
 		stock::text description;
 		stock::text menu;
 		stock::text shortcut;
@@ -225,6 +227,7 @@ namespace workshop {
 
 		const char* name = nullptr;
 		const char* title = nullptr;
+		gui::glyph shape = gui::glyph::BLANK;
 		const char* description = "";
 		const char* menu = "";
 		const char* shortcut = "";

@@ -10,6 +10,7 @@ void workshop::pacing_register ( action_registry& registry ) {
 		{
 			.name = "game_stats",
 			.title = "Show stats",
+			.shape = gui::glyph::LIST,
 			.description = "Shows the profiler's frames a second, frame and tick times, draw calls, triangles, entities and costliest systems over the Game view.",
 			.menu = "Play/Show stats",
 			.keywords = "fps frames per second frame time performance counter stats overlay",
@@ -21,6 +22,7 @@ void workshop::pacing_register ( action_registry& registry ) {
 		{
 			.name = "game_frame_rate",
 			.title = "Frame rate",
+			.shape = gui::glyph::SETTINGS,
 			.description = "Caps how many frames a second the editor draws, which also spares the processor and the graphics card; the game's own ticks stay at the project's tick rate.",
 			.menu = "Play/Frame rate",
 			.keywords = "fps cap limit frame rate vsync smooth power",
@@ -32,6 +34,7 @@ void workshop::pacing_register ( action_registry& registry ) {
 		{
 			.name = "game_aspect",
 			.title = "Game view aspect",
+			.shape = gui::glyph::GAME,
 			.description = "Shapes the Game view like a screen the game may run on: the project's window, the whole view, or a common aspect such as 16:9, 4:3, 21:9 or a 9:16 phone held upright.",
 			.menu = "Play/Aspect",
 			.keywords = "aspect ratio resolution screen size phone portrait widescreen preview",

@@ -14,6 +14,7 @@ void workshop::finding_register ( action_registry& registry ) {
 		{
 			.name = "finder_open",
 			.title = "Find",
+			.shape = gui::glyph::SEARCH,
 			.description = "Opens the finder over the editor: typing finds actions to run, entities to select and the game's files.",
 			.menu = "Edit/Find",
 			.shortcut = "Ctrl+K",

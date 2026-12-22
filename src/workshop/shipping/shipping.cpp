@@ -14,6 +14,7 @@ void workshop::shipping_register ( action_registry& registry ) {
 	actions_row ( registry, {
 		.name = "game_ship",
 		.title = "Ship game",
+		.shape = gui::glyph::SHIP,
 		.description = "Builds the open project's game code optimized and writes a folder that runs the game on its own, with the scene as it is now.",
 		.menu = "Game/Ship",
 		.keywords = "build export package release bundle",

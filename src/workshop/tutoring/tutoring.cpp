@@ -168,6 +168,7 @@ void workshop::tutoring_register ( action_registry& registry ) {
 		{
 			.name = "tutorial_start",
 			.title = "Start tutorial",
+			.shape = gui::glyph::INFO,
 			.description = "Starts a guided walkthrough: each step points at a view and waits for an action to run.",
 			.menu = "Window/Start tutorial",
 			.keywords = "tutorial guide walkthrough learn help start lesson",
@@ -178,6 +179,7 @@ void workshop::tutoring_register ( action_registry& registry ) {
 		{
 			.name = "tutorial_skip",
 			.title = "Skip tutorial step",
+			.shape = gui::glyph::STEP,
 			.description = "Goes on to the tutorial's next step without waiting.",
 			.keywords = "tutorial skip next step",
 			.journaled = false,
@@ -186,6 +188,7 @@ void workshop::tutoring_register ( action_registry& registry ) {
 		{
 			.name = "tutorial_stop",
 			.title = "Stop tutorial",
+			.shape = gui::glyph::STOP,
 			.description = "Ends the tutorial.",
 			.keywords = "tutorial stop end quit",
 			.journaled = false,
@@ -194,6 +197,7 @@ void workshop::tutoring_register ( action_registry& registry ) {
 		{
 			.name = "tutorial_list",
 			.title = "List tutorials",
+			.shape = gui::glyph::LIST,
 			.description = "Lists the tutorials: the built-in one and the project's own, one per line with its title.",
 			.keywords = "tutorial list",
 			.journaled = false,

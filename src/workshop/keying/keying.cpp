@@ -11,6 +11,7 @@ void workshop::keying_register ( action_registry& registry ) {
 		{
 			.name = "shortcut_set",
 			.title = "Set shortcut",
+			.shape = gui::glyph::KEYS,
 			.description = "Gives an action the keys that run it, or takes them away; keys another action has are refused. The editor keeps them for next time.",
 			.menu = "Edit/Set shortcut",
 			.keywords = "keys keyboard bind chord hotkey",
@@ -24,6 +25,7 @@ void workshop::keying_register ( action_registry& registry ) {
 		{
 			.name = "shortcut_reset",
 			.title = "Reset shortcuts",
+			.shape = gui::glyph::KEYS,
 			.description = "Gives an action its own shortcut back, or every action when none is named. The editor keeps them for next time.",
 			.menu = "Edit/Reset shortcuts",
 			.keywords = "keys keyboard default restore",

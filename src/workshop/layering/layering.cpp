@@ -94,6 +94,7 @@ void workshop::layering_register ( action_registry& registry ) {
 		{
 			.name = "layer_hide",
 			.title = "Hide layer",
+			.shape = gui::glyph::HIDDEN,
 			.description = "Hides every entity with a tag, and their children, in the scene views; the game still draws them. Kept with the project.",
 			.keywords = "layer layers tag hide show visibility eye",
 			.needs = ACTION_NEEDS_DOCUMENT,
@@ -104,6 +105,7 @@ void workshop::layering_register ( action_registry& registry ) {
 		{
 			.name = "layer_lock",
 			.title = "Lock layer",
+			.shape = gui::glyph::LOCK,
 			.description = "Locks every entity with a tag, and their children, so clicks and boxes in the scene views pass through them. Kept with the project.",
 			.keywords = "layer layers tag lock unlock pick",
 			.needs = ACTION_NEEDS_DOCUMENT,
@@ -114,6 +116,7 @@ void workshop::layering_register ( action_registry& registry ) {
 		{
 			.name = "layer_select",
 			.title = "Select layer",
+			.shape = gui::glyph::LAYERS,
 			.description = "Selects every entity of the open scene that has a tag.",
 			.keywords = "layer layers tag select all members",
 			.needs = ACTION_NEEDS_DOCUMENT,

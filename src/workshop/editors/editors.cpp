@@ -13,6 +13,7 @@ void workshop::editors_register ( action_registry& registry ) {
 		{
 			.name = "code_open",
 			.title = "Open in Visual Studio",
+			.shape = gui::glyph::CODE,
 			.description = "Opens the game's code in Visual Studio: its solution, which builds with Lathe and starts the editor under the debugger, or one file at a line.",
 			.menu = "Game/Open in Visual Studio",
 			.keywords = "visual studio ide code script edit solution sln debug",
@@ -23,6 +24,7 @@ void workshop::editors_register ( action_registry& registry ) {
 		{
 			.name = "code_edit",
 			.title = "Edit code",
+			.shape = gui::glyph::SOURCE,
 			.description = "Opens a file of the game's code in the Code view's editor, at a line when one is given.",
 			.menu = "Game/Edit code",
 			.keywords = "code script edit source file open ide",
@@ -45,6 +47,7 @@ void workshop::editors_register ( action_registry& registry ) {
 		{
 			.name = "code_save",
 			.title = "Save code",
+			.shape = gui::glyph::SAVE,
 			.description = "Saves the file shown in the Code view's editor; the game's code builds again and swaps in while it runs.",
 			.menu = "Game/Save code",
 			.shortcut = "Ctrl+S",

@@ -122,6 +122,7 @@ void workshop::actions_row ( action_registry& registry, const action_row& row ) 
 
 	made.name = stock::text ( row.name );
 	made.title = stock::text ( row.title );
+	made.shape = row.shape;
 	made.description = stock::text ( row.description );
 	made.menu = stock::text ( row.menu );
 	made.shortcut = stock::text ( row.shortcut );
@@ -722,6 +723,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 		{
 			.name = "entity_create",
 			.title = "Create entity",
+			.shape = gui::glyph::ADD,
 			.description = "Creates an entity in the open scene, optionally under a parent, and returns its id.",
 			.menu = "Entity/Create",
 			.shortcut = "Ctrl+Shift+N",
@@ -733,6 +735,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 		{
 			.name = "entity_destroy",
 			.title = "Destroy entity",
+			.shape = gui::glyph::REMOVE,
 			.description = "Destroys an entity that has no children.",
 			.menu = "Entity/Destroy",
 			.shortcut = "Delete",
@@ -745,6 +748,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 		{
 			.name = "entity_move",
 			.title = "Move entity",
+			.shape = gui::glyph::HIERARCHY,
 			.description = "Moves an entity under another, or to the top of the scene.",
 			.menu = "Entity/Move",
 			.keywords = "parent reparent hierarchy",
@@ -760,6 +764,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 		{
 			.name = "entity_rename",
 			.title = "Rename entity",
+			.shape = gui::glyph::RENAME,
 			.description = "Names an entity, adding its name component if it has none.",
 			.menu = "Entity/Rename",
 			.keywords = "name title label call",
@@ -770,6 +775,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 		{
 			.name = "component_add",
 			.title = "Add component",
+			.shape = gui::glyph::ADD,
 			.description = "Adds a component with its default values.",
 			.menu = "Component/Add",
 			.keywords = "attach",
@@ -780,6 +786,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 		{
 			.name = "component_remove",
 			.title = "Remove component",
+			.shape = gui::glyph::REMOVE,
 			.description = "Removes a component from an entity.",
 			.menu = "Component/Remove",
 			.keywords = "detach delete",
@@ -825,6 +832,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 		{
 			.name = "edit_undo",
 			.title = "Undo",
+			.shape = gui::glyph::UNDO,
 			.description = "Undoes the last step.",
 			.menu = "Edit/Undo",
 			.shortcut = "Ctrl+Z",
@@ -836,6 +844,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 		{
 			.name = "edit_redo",
 			.title = "Redo",
+			.shape = gui::glyph::REDO,
 			.description = "Redoes the last undone step.",
 			.menu = "Edit/Redo",
 			.shortcut = "Ctrl+Y",

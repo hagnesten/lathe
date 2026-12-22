@@ -10,6 +10,7 @@ void workshop::opening_register ( action_registry& registry ) {
 		{
 			.name = "scene_open",
 			.title = "Open scene",
+			.shape = gui::glyph::SCENE,
 			.description = "Saves the open scene and opens another in its place, with an empty undo history.",
 			.menu = "Game/Open scene",
 			.keywords = "load level switch file",

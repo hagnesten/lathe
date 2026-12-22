@@ -1137,32 +1137,14 @@ void workshop::shell_menu_names ( const shell& made, stock::list < stock::text >
 
 }
 
-gui::glyph workshop::shell_action_glyph ( const stock::text& name, const stock::text& choice ) {
+gui::glyph workshop::shell_action_glyph ( const action_definition& one, const stock::text& choice ) {
 
-	const action_mark actions [ ] = {
-		{ "entity_create", gui::glyph::ADD }, { "entity_destroy", gui::glyph::REMOVE }, { "entity_move", gui::glyph::HIERARCHY }, { "entity_rename", gui::glyph::RENAME },
-		{ "component_add", gui::glyph::ADD }, { "component_remove", gui::glyph::REMOVE }, { "edit_undo", gui::glyph::UNDO }, { "edit_redo", gui::glyph::REDO },
-		{ "finder_open", gui::glyph::SEARCH }, { "shortcut_set", gui::glyph::KEYS }, { "shortcut_reset", gui::glyph::KEYS }, { "tool_move", gui::glyph::MOVE },
-		{ "tool_turn", gui::glyph::TURN }, { "tool_size", gui::glyph::SIZE }, { "view_frame", gui::glyph::ZOOM }, { "play_start", gui::glyph::PLAY },
-		{ "play_stop", gui::glyph::STOP }, { "play_pause", gui::glyph::PAUSE }, { "play_step", gui::glyph::STEP }, { "play_record", gui::glyph::RECORD },
-		{ "play_record_save", gui::glyph::SAVE }, { "play_replay", gui::glyph::REPLAY }, { "play_rewind", gui::glyph::REPLAY }, { "play_watch", gui::glyph::PLAY }, { "play_watch_side", gui::glyph::EYE }, { "play_picture", gui::glyph::PICTURE },
-		{ "game_ship", gui::glyph::SHIP }, { "game_build", gui::glyph::CODE }, { "game_rebuild", gui::glyph::CODE }, { "entity_hide", gui::glyph::HIDDEN }, { "entity_lock", gui::glyph::LOCK }, { "view_show_all", gui::glyph::EYE }, { "layer_hide", gui::glyph::HIDDEN }, { "layer_lock", gui::glyph::LOCK }, { "layer_select", gui::glyph::LAYERS }, { "state_save", gui::glyph::SAVE }, { "state_restore", gui::glyph::UNDO }, { "state_compare", gui::glyph::SEARCH }, { "state_delete", gui::glyph::REMOVE }, { "state_list", gui::glyph::LIST }, { "game_aspect", gui::glyph::GAME }, { "view_bookmark_set", gui::glyph::PIN }, { "view_bookmark_go", gui::glyph::CAMERA }, { "view_bookmarks", gui::glyph::LIST }, { "preset_save", gui::glyph::SAVE }, { "preset_apply", gui::glyph::CHECK }, { "preset_default", gui::glyph::PIN }, { "preset_delete", gui::glyph::REMOVE }, { "preset_list", gui::glyph::LIST }, { "tutorial_start", gui::glyph::INFO }, { "tutorial_skip", gui::glyph::STEP }, { "tutorial_stop", gui::glyph::STOP }, { "tutorial_list", gui::glyph::LIST }, { "entity_reorder", gui::glyph::HIERARCHY }, { "turned_make", gui::glyph::PICTURE }, { "turned_update", gui::glyph::REPLAY }, { "turned_check", gui::glyph::CHECK }, { "turned_use", gui::glyph::SCENE }, { "turned_open", gui::glyph::FILE }, { "code_open", gui::glyph::CODE }, { "code_edit", gui::glyph::SOURCE }, { "code_save", gui::glyph::SAVE },
-		{ "game_stats", gui::glyph::LIST }, { "game_frame_rate", gui::glyph::SETTINGS }, { "scene_stats", gui::glyph::LIST },
-		{ "profiler_record", gui::glyph::RECORD }, { "profiler_pause", gui::glyph::PAUSE }, { "profiler_clear", gui::glyph::REMOVE }, { "profiler_save", gui::glyph::SAVE },
-		{ "profiler_open", gui::glyph::FOLDER }, { "profiler_pick", gui::glyph::CHART }, { "profiler_view", gui::glyph::ZOOM }, { "profiler_report", gui::glyph::TEXT_FILE },
-		{ "content_list", gui::glyph::LIST }, { "content_show", gui::glyph::CONTENT },
-		{ "interface_screen", gui::glyph::SIZE }, { "interface_show", gui::glyph::EYE }, { "interface_pick", gui::glyph::SEARCH }, { "interface_tree", gui::glyph::LIST },
-		{ "interface_audit", gui::glyph::CHECK },
-		{ "scene_open", gui::glyph::SCENE }, { "workspace_use", gui::glyph::LIST }, { "workspace_save", gui::glyph::SAVE }, { "zoom_in", gui::glyph::ZOOM },
-		{ "zoom_out", gui::glyph::ZOOM_OUT }, { "zoom_reset", gui::glyph::SEARCH }, { "window_minimize", gui::glyph::MINIMIZE }, { "window_maximize", gui::glyph::MAXIMIZE },
-		{ "window_close", gui::glyph::CLOSE_WINDOW }
-	};
 	const action_mark choices [ ] = {
 		{ "cube", gui::glyph::BOX }, { "sphere", gui::glyph::SPHERE }, { "plane", gui::glyph::PLANE }, { "cylinder", gui::glyph::CYLINDER }, { "cone", gui::glyph::CONE },
 		{ "camera", gui::glyph::CAMERA }, { "light", gui::glyph::LIGHT }, { "point_light", gui::glyph::LIGHT }, { "spot_light", gui::glyph::LIGHT }, { "area_light", gui::glyph::LIGHT }, { "system", gui::glyph::SETTINGS }, { "dark", gui::glyph::MOON }, { "light", gui::glyph::LIGHT }
 	};
 
-	if ( name == "view_show" || name == "view_close" || name == "view_move" ) {
+	if ( one.name == "view_show" || one.name == "view_close" || one.name == "view_move" ) {
 
 		int32_t view = dock_view_find ( choice.get ( ) );
 
@@ -1171,15 +1153,11 @@ gui::glyph workshop::shell_action_glyph ( const stock::text& name, const stock::
 	}
 
 	if ( !choice.empty ( ) )
-		for ( const action_mark& one : choices )
-			if ( choice == one.name )
-				return one.shape;
+		for ( const action_mark& mark : choices )
+			if ( choice == mark.name )
+				return mark.shape;
 
-	for ( const action_mark& one : actions )
-		if ( name == one.name )
-			return one.shape;
-
-	return gui::glyph::BLANK;
+	return one.shape;
 
 }
 
@@ -1247,7 +1225,7 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 				entry.line = action_line ( line ).text ( choice->name.get ( ), value ).take ( );
 				entry.tip = one.description;
 				entry.ready = ready;
-				entry.shape = shell_action_glyph ( one.name, value );
+				entry.shape = shell_action_glyph ( one, value );
 				out.push ( entry );
 
 			}
@@ -1264,7 +1242,7 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 		entry.asks = open > 0;
 		entry.ready = ready;
 		entry.tip = one.description;
-		entry.shape = shell_action_glyph ( one.name, stock::text ( ) );
+		entry.shape = shell_action_glyph ( one, stock::text ( ) );
 		out.push ( entry );
 
 	}

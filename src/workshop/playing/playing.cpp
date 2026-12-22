@@ -22,6 +22,7 @@ void workshop::playing_register ( action_registry& registry ) {
 		{
 			.name = "play_start",
 			.title = "Play",
+			.shape = gui::glyph::PLAY,
 			.description = "Copies the scene into a play world with the game's code and starts it; with more than one player in the project's settings, a server and that many players start, each with a world of its own. The editor's window runs it at the project's tick rate unless it is paused; without a window, ticks run only when stepped.",
 			.menu = "Play/Play",
 			.shortcut = "Ctrl+P",
@@ -34,6 +35,7 @@ void workshop::playing_register ( action_registry& registry ) {
 		{
 			.name = "play_stop",
 			.title = "Stop",
+			.shape = gui::glyph::STOP,
 			.description = "Throws the play world away; the scene is as it was before Play.",
 			.menu = "Play/Stop",
 			.keywords = "end quit halt",
@@ -44,6 +46,7 @@ void workshop::playing_register ( action_registry& registry ) {
 		{
 			.name = "play_pause",
 			.title = "Pause",
+			.shape = gui::glyph::PAUSE,
 			.description = "Pauses the game, or lets it go on with paused=false.",
 			.menu = "Play/Pause",
 			.keywords = "resume hold freeze",
@@ -55,6 +58,7 @@ void workshop::playing_register ( action_registry& registry ) {
 		{
 			.name = "play_step",
 			.title = "Step",
+			.shape = gui::glyph::STEP,
 			.description = "Runs the game for some ticks, with any held actions, and returns the world's hash.",
 			.menu = "Play/Step",
 			.keywords = "tick advance frame",
@@ -82,6 +86,7 @@ void workshop::playing_register ( action_registry& registry ) {
 		{
 			.name = "play_rewind",
 			.title = "Rewind",
+			.shape = gui::glyph::REPLAY,
 			.description = "Takes the game back to an earlier tick, or forward again to a later one it has played, and pauses there. Playing on from an earlier tick replaces what came after it.",
 			.menu = "Play/Rewind",
 			.keywords = "back undo time travel scrub timeline",
@@ -93,6 +98,7 @@ void workshop::playing_register ( action_registry& registry ) {
 		{
 			.name = "play_picture",
 			.title = "Take a picture",
+			.shape = gui::glyph::PICTURE,
 			.description = "Draws the game as it is now, the engine's shapes and the game's own drawing, into a PNG file, without a window.",
 			.menu = "Play/Take a picture",
 			.keywords = "screenshot image capture png look see",
@@ -129,6 +135,7 @@ void workshop::playing_register ( action_registry& registry ) {
 		{
 			.name = "play_record",
 			.title = "Record",
+			.shape = gui::glyph::RECORD,
 			.description = "Starts recording the game from this tick: every tick's world, input and hash. A networked game keeps the server's world and each player's own, with what that player guessed. Rewinding cuts the recording back; changing the code ends it.",
 			.menu = "Play/Record",
 			.keywords = "replay tape capture",
@@ -139,6 +146,7 @@ void workshop::playing_register ( action_registry& registry ) {
 		{
 			.name = "play_record_save",
 			.title = "Save recording",
+			.shape = gui::glyph::SAVE,
 			.description = "Stops recording and writes the replay file, for play_watch and play_replay.",
 			.menu = "Play/Save recording",
 			.keywords = "replay tape write keep",
@@ -150,6 +158,7 @@ void workshop::playing_register ( action_registry& registry ) {
 		{
 			.name = "play_replay",
 			.title = "Check replay",
+			.shape = gui::glyph::REPLAY,
 			.description = "Plays a replay with the game's code as it is now, apart from the game being played, and says whether every tick makes the same world as when it was recorded, or the first tick that does not.",
 			.menu = "Play/Check replay",
 			.keywords = "determinism verify test tape",
@@ -161,6 +170,7 @@ void workshop::playing_register ( action_registry& registry ) {
 		{
 			.name = "play_watch",
 			.title = "Watch recording",
+			.shape = gui::glyph::PLAY,
 			.description = "Plays a recording back in the Game view from the worlds it holds, so it also works after the game's code has changed. Pause, step, rewind and the timeline work as in the game; nothing is simulated.",
 			.menu = "Play/Watch recording",
 			.keywords = "replay demo tape spectate view",
@@ -172,6 +182,7 @@ void workshop::playing_register ( action_registry& registry ) {
 		{
 			.name = "play_watch_side",
 			.title = "Watch another side",
+			.shape = gui::glyph::EYE,
 			.description = "Shows the same tick of the recording being watched as the server or another player had it, so what a player saw can be compared with what was so.",
 			.menu = "Play/Watch another side",
 			.keywords = "replay player server view switch",
