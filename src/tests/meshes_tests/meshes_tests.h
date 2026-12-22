@@ -28,6 +28,7 @@ namespace tests {
 
 		graphics::mesh_light light;
 		float shift = 0.0f;
+		bool roof = false;
 
 	};
 
@@ -53,7 +54,9 @@ namespace tests {
 
 	bool meshes_shadow_case_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
-	void meshes_cascades_reach_far ( check& report );
+	void meshes_rings_reach_far ( check& report );
+
+	void meshes_shadow_rings_blend_and_fade ( check& report );
 
 	void meshes_far_shadows_stay ( check& report );
 

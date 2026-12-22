@@ -350,6 +350,7 @@ void world::types_add_row ( type_registry& registry, const type_row& row ) {
 		made.least = field.options.least;
 		made.most = field.options.most;
 		made.tip = field.options.tip;
+		made.shown_for = field.options.shown_for;
 
 		for ( int32_t n = 0; n < field.options.names.count; n++ )
 			made.names.push ( stock::text ( field.options.names.words [ n ] ) );

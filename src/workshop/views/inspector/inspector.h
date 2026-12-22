@@ -22,6 +22,8 @@ namespace workshop {
 
 	void views_inspector ( shell& made );
 
+	bool views_field_wanted ( const world::type_record& record, const world::field_record& field, const uint8_t* cell );
+
 	int32_t views_field_style ( const world::world& in, const world::field_record& field, const stock::text& shown, stock::list < stock::text >& parts, bool& whole );
 
 	void views_inspector_numbers ( shell& made, const char* key, const world::field_record& field, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending );

@@ -686,6 +686,7 @@ SOURCES = \
 	src/tests/docking_tests/docking_tests.cpp \
 	src/tests/dopesheet_tests/dopesheet_tests.cpp \
 	src/tests/drawing_tests/drawing_tests.cpp \
+	src/tests/dressing_tests/dressing_tests.cpp \
 	src/tests/driver_tests/driver_tests.cpp \
 	src/tests/drop_tests/drop_tests.cpp \
 	src/tests/editing_tests/editing_tests.cpp \
@@ -1714,6 +1715,7 @@ HEADERS = \
 	src/tests/docking_tests/docking_tests.h \
 	src/tests/dopesheet_tests/dopesheet_tests.h \
 	src/tests/drawing_tests/drawing_tests.h \
+	src/tests/dressing_tests/dressing_tests.h \
 	src/tests/driver_tests/driver_tests.h \
 	src/tests/drop_tests/drop_tests.h \
 	src/tests/editing_tests/editing_tests.h \

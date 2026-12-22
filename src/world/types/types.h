@@ -14,7 +14,6 @@
 #define TYPES_ASSET_MAP 5
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
-#define TYPES_LIGHT_3D_SIZE 40
 #define TYPES_LIGHT_SUN 0u
 #define TYPES_LIGHT_POINT 1u
 #define TYPES_LIGHT_SPOT 2u
@@ -144,6 +143,7 @@ namespace world {
 		double least = 0.0;
 		double most = 0.0;
 		const char* tip = "";
+		uint32_t shown_for = 0;
 
 	};
 

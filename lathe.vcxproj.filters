@@ -2296,6 +2296,9 @@
     <Filter Include="src\tests\drawing_tests">
       <UniqueIdentifier>{A1C1EF8D-FCAC-0AB9-084B-E7D8A4BF4F9E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\dressing_tests">
+      <UniqueIdentifier>{9257424A-B815-602D-C6E4-E11740077A96}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\driver_tests">
       <UniqueIdentifier>{0B445768-31AE-54A3-5BC5-ABB220C22E8B}</UniqueIdentifier>
     </Filter>
@@ -5288,6 +5291,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp">
       <Filter>src\tests\drawing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\dressing_tests\dressing_tests.cpp">
+      <Filter>src\tests\dressing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\driver_tests\driver_tests.cpp">
       <Filter>src\tests\driver_tests</Filter>
@@ -8326,6 +8332,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\drawing_tests\drawing_tests.h">
       <Filter>src\tests\drawing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\dressing_tests\dressing_tests.h">
+      <Filter>src\tests\dressing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\driver_tests\driver_tests.h">
       <Filter>src\tests\driver_tests</Filter>

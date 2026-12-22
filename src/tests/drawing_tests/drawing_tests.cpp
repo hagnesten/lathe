@@ -471,6 +471,41 @@ void tests::drawing_types_match_the_sdk ( check& report ) {
 
 }
 
+void tests::drawing_sun_rings_stay_in_bounds ( check& report ) {
+
+	world::world game;
+	graphics::mesh_light light;
+	lathe::light_3d sun;
+
+	world::world_start ( game );
+
+	world::entity one = world::world_create ( game );
+	void* cell = world::world_add ( game, one, game.types.light_3d );
+
+	sun.shadow_reach = 40.0f;
+	sun.rings = 2;
+	sun.ring_step = 5.0f;
+	sun.ring_blend = 0.4f;
+	stock::bytes_copy ( cell, &sun, sizeof ( sun ) );
+	play::drawing_light ( game, { }, light );
+	report.expect ( light.shadow_reach == 40.0f && light.rings == 2 && light.ring_step == 5.0f && light.ring_blend == 0.4f, "the sun's shadow settings reach the renderer as the scene gives them" );
+
+	sun.shadow_reach = -5.0f;
+	sun.rings = 0;
+	sun.ring_step = 0.0f;
+	sun.ring_blend = -1.0f;
+	stock::bytes_copy ( cell, &sun, sizeof ( sun ) );
+	play::drawing_light ( game, { }, light );
+	report.expect ( light.shadow_reach == 1.0f && light.rings == 1 && light.ring_step == 1.1f && light.ring_blend == 0.0f, "values too low become 1 meter, one ring, a step of 1.1 and no blend" );
+
+	sun.rings = 4000000000u;
+	sun.ring_blend = 7.0f;
+	stock::bytes_copy ( cell, &sun, sizeof ( sun ) );
+	play::drawing_light ( game, { }, light );
+	report.expect ( light.rings == 4 && light.ring_blend == 1.0f, "and values too high become four rings and a full blend" );
+
+}
+
 void tests::drawing_tests ( suite& into ) {
 
 	into.add ( "drawing_places_shapes_in_the_view", drawing_places_shapes_in_the_view );
@@ -481,5 +516,6 @@ void tests::drawing_tests ( suite& into ) {
 	into.add ( "drawing_flipbooks_step_sprite_frames", drawing_flipbooks_step_sprite_frames );
 	into.add ( "drawing_places_meshes_for_a_camera", drawing_places_meshes_for_a_camera );
 	into.add ( "drawing_types_match_the_sdk", drawing_types_match_the_sdk );
+	into.add ( "drawing_sun_rings_stay_in_bounds", drawing_sun_rings_stay_in_bounds );
 
 }

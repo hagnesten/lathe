@@ -104,7 +104,6 @@ constinit const world::type_row world::listing_rows [ ] = {
 
 constinit const int32_t world::listing_count = static_cast < int32_t > ( sizeof ( listing_rows ) / sizeof ( type_row ) );
 
-static_assert ( TYPES_LIGHT_3D_SIZE == sizeof ( lathe::light_3d ), "the size of light_3d" );
 static_assert ( TYPES_COLLIDER_3D_SIZE == sizeof ( lathe::collider_3d ), "the size of collider_3d" );
 static_assert ( TYPES_COLLIDER_2D_SIZE == sizeof ( lathe::collider_2d ), "the size of collider_2d" );
 static_assert ( TYPES_COLLISION_3D_SIZE == sizeof ( lathe::collision_3d ), "the size of collision_3d" );

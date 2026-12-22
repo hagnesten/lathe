@@ -1,4 +1,5 @@
 #include "play/drawing/drawing.h"
+#include "world/cells/cells.h"
 #include "play/animating/animating.h"
 #include "play/characters/characters.h"
 #include "play/morphs/morphs.h"
@@ -1075,44 +1076,31 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 
 			world::entity one = chunk.ids [ r ];
 			uint64_t key = world::scene_key ( in, one );
-			const uint8_t* cell = world::world_read ( in, one, in.types.light_3d );
-			uint32_t kind = TYPES_LIGHT_SUN;
-			float color [ 4 ] = { };
-			float intensity = 1.0f;
+			lathe::light_3d light;
 
-			stock::bytes_copy ( &kind, cell, 4 );
-			stock::bytes_copy ( color, cell + 4, 16 );
-			stock::bytes_copy ( &intensity, cell + 20, 4 );
+			world::cells_read ( in, one, in.types.light_3d, light );
 
+			const float color [ 3 ] = { light.color.x * light.intensity, light.color.y * light.intensity, light.color.z * light.intensity };
 			world::placed_transform placed = drawing_place ( in, one );
 			stock::vector3 toward = stock::rotate ( placed.rotation, { 0.0f, 0.0f, -1.0f } );
 
-			if ( kind == TYPES_LIGHT_POINT || kind == TYPES_LIGHT_SPOT ) {
+			if ( light.kind == lathe::LIGHT_3D_POINT || light.kind == lathe::LIGHT_3D_SPOT ) {
 
 				drawing_lamp_found found;
-				float range = 10.0f;
-				float cone = 45.0f;
-				float inner = 30.0f;
 
-				stock::bytes_copy ( &range, cell + 24, 4 );
-				stock::bytes_copy ( &cone, cell + 28, 4 );
-				stock::bytes_copy ( &inner, cell + 32, 4 );
 				found.key = key;
 				found.lamp.position [ 0 ] = static_cast < float > ( placed.position.x - origin.x );
 				found.lamp.position [ 1 ] = static_cast < float > ( placed.position.y - origin.y );
 				found.lamp.position [ 2 ] = static_cast < float > ( placed.position.z - origin.z );
-				found.lamp.range = stock::max ( range, 0.0f );
-				found.lamp.spot = kind == TYPES_LIGHT_SPOT;
+				found.lamp.range = stock::max ( light.range, 0.0f );
+				found.lamp.spot = light.kind == lathe::LIGHT_3D_SPOT;
 				found.lamp.toward [ 0 ] = toward.x;
 				found.lamp.toward [ 1 ] = toward.y;
 				found.lamp.toward [ 2 ] = toward.z;
-				found.lamp.outer = stock::cos ( stock::clamp ( cone, 1.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
-				found.lamp.inner = stock::cos ( stock::clamp ( stock::min ( inner, cone ), 0.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
-				found.lamp.shadows = cell [ 36 ] != 0 && intensity > 0.0f;
-
-				for ( int32_t i = 0; i < 3; i++ )
-					found.lamp.color [ i ] = color [ i ] * intensity;
-
+				found.lamp.outer = stock::cos ( stock::clamp ( light.cone, 1.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
+				found.lamp.inner = stock::cos ( stock::clamp ( stock::min ( light.inner, light.cone ), 0.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
+				found.lamp.shadows = light.shadows && light.intensity > 0.0f;
+				stock::bytes_copy ( found.lamp.color, color, 12 );
 				lamps.push ( found );
 
 				continue;
@@ -1125,11 +1113,12 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 			out.sun [ 0 ] = toward.x;
 			out.sun [ 1 ] = toward.y;
 			out.sun [ 2 ] = toward.z;
-			out.sun_shadows = cell [ 36 ] != 0 && intensity > 0.0f;
-
-			for ( int32_t i = 0; i < 3; i++ )
-				out.sun_color [ i ] = color [ i ] * intensity;
-
+			out.sun_shadows = light.shadows && light.intensity > 0.0f;
+			out.shadow_reach = stock::clamp ( light.shadow_reach, 1.0f, 10000.0f );
+			out.rings = static_cast < int32_t > ( stock::clamp ( light.rings, 1u, static_cast < uint32_t > ( MESH_RINGS ) ) );
+			out.ring_step = stock::clamp ( light.ring_step, 1.1f, 16.0f );
+			out.ring_blend = stock::clamp ( light.ring_blend, 0.0f, 1.0f );
+			stock::bytes_copy ( out.sun_color, color, 12 );
 			best = key;
 			any = true;
 

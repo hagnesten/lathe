@@ -162,7 +162,7 @@ bool tests::meshes_shadow_case_fill ( graphics::canvas& paint, gpu::commands lis
 	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
 	stock::matrix4 both = lens * look;
 	stock::matrix4 wide = stock::translation ( { 0.0f, 0.0f, one.shift } ) * stock::scaling ( { 20.0f, 1.0f, 20.0f } );
-	stock::matrix4 raised = stock::translation ( { 0.0f, 1.0f, one.shift } );
+	stock::matrix4 raised = one.roof ? stock::translation ( { 0.0f, 6.0f, one.shift } ) * stock::scaling ( { 20.0f, 1.0f, 20.0f } ) : stock::translation ( { 0.0f, 1.0f, one.shift } );
 
 	stock::bytes_copy ( view.view_projection, &both, 64 );
 	stock::bytes_copy ( ground.model, &wide, 64 );
@@ -180,7 +180,7 @@ bool tests::meshes_shadow_case_fill ( graphics::canvas& paint, gpu::commands lis
 
 }
 
-void tests::meshes_cascades_reach_far ( check& report ) {
+void tests::meshes_rings_reach_far ( check& report ) {
 
 	graphics::mesh_light light;
 	const float distances [ 4 ] = { 6.0f, 25.0f, 80.0f, 240.0f };
@@ -192,7 +192,7 @@ void tests::meshes_cascades_reach_far ( check& report ) {
 
 	for ( int32_t d = 0; d < 4; d++ ) {
 
-		for ( int32_t c = 0; c < MESH_CASCADES; c++ ) {
+		for ( int32_t c = 0; c < MESH_RINGS; c++ ) {
 
 			float matrix [ 16 ] = { };
 			stock::matrix4 both;
@@ -209,8 +209,77 @@ void tests::meshes_cascades_reach_far ( check& report ) {
 
 	}
 
-	report.expect ( chosen, "a point 6, 25, 80 and 240 meters from the camera first lands in the first, second, third and fourth cascade" );
-	report.expect ( graphics::meshes_cascade_reach ( 0 ) == MESH_SHADOW_REACH && graphics::meshes_cascade_reach ( 3 ) == 270.0f, "the cascades reach 10, 30, 90 and 270 meters, each three times the last" );
+	report.expect ( chosen, "a point 6, 25, 80 and 240 meters from the camera first lands in the first, second, third and fourth ring" );
+	report.expect ( stock::abs ( graphics::meshes_ring_reach ( light, 0 ) - 10.0f ) < 0.001f && graphics::meshes_ring_reach ( light, 3 ) == 270.0f, "the rings reach 10, 30, 90 and 270 meters, each three times the last" );
+
+}
+
+void tests::meshes_shadow_rings_blend_and_fade ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	meshes_shadow_case one;
+	graphics::mesh_light& light = one.light;
+	stock::list < uint8_t > hard;
+	stock::list < uint8_t > soft;
+	stock::list < uint8_t > two;
+	stock::text why;
+
+	one.roof = true;
+	light.sun [ 0 ] = 0.0f;
+	light.sun [ 1 ] = -1.0f;
+	light.sun [ 2 ] = 0.0f;
+	light.sun_shadows = true;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		light.sun_color [ i ] = 0.8f;
+		light.ambient [ i ] = 0.0f;
+
+	}
+
+	light.rings = 1;
+	light.shadow_reach = 1.8f;
+	light.ring_blend = 0.0f;
+
+	bool drawn = graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_shadow_case_fill, &one, hard, why );
+
+	light.ring_blend = 0.5f;
+	drawn = drawn && graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_shadow_case_fill, &one, soft, why );
+	light.rings = 2;
+	light.shadow_reach = 7.2f;
+	light.ring_step = 4.0f;
+	drawn = drawn && graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_shadow_case_fill, &one, two, why );
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn && hard.count ( ) == MESHES_TEST_SIZE * MESHES_TEST_SIZE * 4 && soft.count ( ) == hard.count ( ) && two.count ( ) == hard.count ( ), why.empty ( ) ? "the ground is drawn under a roof with three ring settings" : why.get ( ) ) )
+		return;
+
+	int32_t row = MESHES_TEST_SIZE / 2 * MESHES_TEST_SIZE;
+	int32_t near = ( row + meshes_ground_x ( 0.5f ) ) * 4;
+	int32_t inside = ( row + meshes_ground_x ( 1.35f ) ) * 4;
+	int32_t outside = ( row + meshes_ground_x ( 2.1f ) ) * 4;
+	int32_t open = hard [ outside ];
+	stock::writer said;
+
+	said.add ( "one ring reaching 1.8 m with no blend ends hard: " ).number ( hard [ near ] ).letter ( ' ' ).number ( hard [ inside ] ).letter ( ' ' ).number ( open ).add ( " at 0.5, 1.35 and 2.1 m" );
+	report.expect ( hard [ near ] < 4 && hard [ inside ] < 4 && open > 100, said.get ( ) );
+	said = stock::writer ( );
+	said.add ( "a blend of a half fades it over its outer half: " ).number ( soft [ near ] ).letter ( ' ' ).number ( soft [ inside ] ).letter ( ' ' ).number ( soft [ outside ] );
+	report.expect ( soft [ near ] < 4 && soft [ inside ] > open / 3 && soft [ inside ] < open * 2 / 3 && soft [ outside ] == open, said.get ( ) );
+
+	int32_t brightest = 0;
+
+	for ( int32_t x = meshes_ground_x ( 0.0f ); x <= meshes_ground_x ( 2.1f ); x++ )
+		brightest = stock::max < int32_t > ( brightest, two [ ( row + x ) * 4 ] );
+
+	said = stock::writer ( );
+	said.add ( "and where a wider ring follows, the two blend with no light seam between them: " ).number ( brightest ).add ( " at the brightest" );
+	report.expect ( brightest < 4, said.get ( ) );
+	report.expect ( stock::abs ( graphics::meshes_ring_reach ( light, 0 ) - 1.8f ) < 0.001f && graphics::meshes_ring_reach ( light, 1 ) == 7.2f, "each ring reaches its step times as far as the one inside it" );
 
 }
 
@@ -871,7 +940,7 @@ void tests::meshes_far_shadows_stay ( check& report ) {
 	int32_t lit = ( meshes_ground_x ( -0.65f ) * MESHES_TEST_SIZE + meshes_ground_x ( 1.05f ) ) * 4;
 	stock::writer said;
 
-	said.add ( "seventy meters out, past where one shadow map reached, a cascade still gives the cube its shadow: " ).number ( pixels [ shadow ] ).add ( " against " ).number ( pixels [ lit ] );
+	said.add ( "seventy meters out, past where one shadow map reached, a ring still gives the cube its shadow: " ).number ( pixels [ shadow ] ).add ( " against " ).number ( pixels [ lit ] );
 	report.expect ( pixels [ shadow ] + 40 < pixels [ lit ], said.get ( ) );
 
 }
@@ -932,7 +1001,7 @@ float tests::meshes_shadow_texel ( const graphics::mesh_light& light, const doub
 	stock::bytes_copy ( &both, matrix, 64 );
 
 	stock::vector4 seen = both * stock::vector4 { static_cast < float > ( point [ 0 ] - light.origin [ 0 ] ), static_cast < float > ( point [ 1 ] - light.origin [ 1 ] ), static_cast < float > ( point [ 2 ] - light.origin [ 2 ] ), 1.0f };
-	float place = ( ( axis == 0 ? seen.x : seen.y ) / seen.w * 0.5f + 0.5f ) * static_cast < float > ( MESH_CASCADE_SIZE );
+	float place = ( ( axis == 0 ? seen.x : seen.y ) / seen.w * 0.5f + 0.5f ) * static_cast < float > ( MESH_RING_SIZE );
 
 	return place - stock::floor ( place );
 
@@ -1171,7 +1240,8 @@ void tests::meshes_tests ( suite& into ) {
 	into.add ( "meshes_lamps_light_what_they_reach", meshes_lamps_light_what_they_reach );
 	into.add ( "meshes_sun_casts_shadows", meshes_sun_casts_shadows );
 	into.add ( "meshes_shadows_stay_on_the_world_grid", meshes_shadows_stay_on_the_world_grid );
-	into.add ( "meshes_cascades_reach_far", meshes_cascades_reach_far );
+	into.add ( "meshes_rings_reach_far", meshes_rings_reach_far );
+	into.add ( "meshes_shadow_rings_blend_and_fade", meshes_shadow_rings_blend_and_fade );
 	into.add ( "meshes_far_shadows_stay", meshes_far_shadows_stay );
 	into.add ( "meshes_lamps_share_the_shadow_tiles", meshes_lamps_share_the_shadow_tiles );
 	into.add ( "meshes_lamps_cast_shadows", meshes_lamps_cast_shadows );

@@ -180,6 +180,9 @@ void workshop::views_inspector ( shell& made ) {
 			if ( type == in.types.gesture_3d && views_gestures_key ( made, in, one, field, pending ) )
 				continue;
 
+			if ( !views_field_wanted ( record, field, cell ) )
+				continue;
+
 			int32_t row = gui::row ( ui, field.name.get ( ), made.look.space );
 
 			gui::align ( ui, row, gui::node_align::CENTER );
@@ -381,6 +384,19 @@ void workshop::views_inspector ( shell& made ) {
 
 }
 
+bool workshop::views_field_wanted ( const world::type_record& record, const world::field_record& field, const uint8_t* cell ) {
+
+	uint32_t kind = 0;
+
+	if ( field.shown_for == 0 )
+		return true;
+
+	stock::bytes_copy ( &kind, cell + record.fields [ 0 ].offset, 4 );
+
+	return kind >= 32 || ( field.shown_for & 1u << kind ) != 0;
+
+}
+
 int32_t workshop::views_field_style ( const world::world& in, const world::field_record& field, const stock::text& shown, stock::list < stock::text >& parts, bool& whole ) {
 
 	parts.clear ( );
@@ -484,6 +500,9 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, const wor
 
 		gui::grow ( ui, place, 1.0f );
 		gui::end ( ui );
+
+		if ( parts.count ( ) == 1 )
+			ui.nodes [ place ].padding = made.look.space;
 
 		if ( ui.nodes [ place ].hovered && !ui.nodes [ place ].focused )
 			made.cursor = SHELL_CURSOR_ACROSS;

@@ -38,6 +38,8 @@ namespace tests {
 
 	void drawing_types_match_the_sdk ( check& report );
 
+	void drawing_sun_rings_stay_in_bounds ( check& report );
+
 	void drawing_picture_record ( void* given, const code::module_picture& one );
 
 	void drawing_places_sprites_with_shapes ( check& report );

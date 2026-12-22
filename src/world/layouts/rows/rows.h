@@ -36,6 +36,7 @@ namespace world {
 		double least = 0.0;
 		double most = 0.0;
 		const char* tip = "";
+		uint32_t shown_for = 0;
 		bool spare = false;
 
 	};

@@ -1,0 +1,144 @@
+#include "tests/dressing_tests/dressing_tests.h"
+#include "gui/audit/audit.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
+
+void tests::dressing_open ( dressing_bench& bench ) {
+
+	journal_bench_start ( bench.scene );
+	workshop::actions_builtin ( bench.registry );
+	bench.at.doc = &bench.scene.doc;
+	fonts::pixel_font_open ( bench.bytes, bench.font );
+	bench.entity = workshop::journal_create ( bench.scene.doc );
+	workshop::shell_start ( bench.made, &bench.scene.doc, bench.registry, bench.at, &bench.font, true );
+	bench.made.selected = bench.entity;
+
+}
+
+void tests::dressing_frame ( dressing_bench& bench, float width, float height ) {
+
+	gui::pointer_state pointer;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		workshop::shell_frame ( bench.made, width, height, pointer );
+
+}
+
+int32_t tests::dressing_row ( const dressing_bench& bench, const char* label ) {
+
+	const stock::list < gui::node >& nodes = bench.made.ui.nodes;
+
+	for ( int32_t i = 0; i < nodes.count ( ); i++ )
+		if ( nodes [ i ].kind == gui::node_kind::TEXT && nodes [ i ].words == label && nodes [ i ].want_width > 0.0f )
+			return nodes [ i ].parent;
+
+	return NODES_NONE;
+
+}
+
+bool tests::dressing_rows_are_even ( check& report, dressing_bench& bench, const char* label, int32_t rows ) {
+
+	const stock::list < gui::node >& nodes = bench.made.ui.nodes;
+	const char* names [ DRESSING_MEASURES ] = { "height", "name column", "value column", "right edge", "line center", "side insets", "gap", "text start" };
+	float first [ DRESSING_MEASURES ] = { };
+	float worst [ DRESSING_MEASURES ] = { };
+	bool seen [ DRESSING_MEASURES ] = { };
+	int32_t at = dressing_row ( bench, label );
+
+	if ( !report.expect ( at != NODES_NONE, "the inspector shows the row that is measured" ) )
+		return false;
+
+	const gui::node& body = nodes [ nodes [ at ].parent ];
+	int32_t counted = 0;
+	float below = 0.0f;
+
+	for ( at = body.first; at != NODES_NONE; at = nodes [ at ].next ) {
+
+		const gui::node& row = nodes [ at ];
+		const gui::node& name = nodes [ row.first ];
+		const gui::node& value = nodes [ name.next ];
+		const gui::node& last = nodes [ row.last ];
+		const gui::node& box = value.first != NODES_NONE && value.first == value.last ? nodes [ value.first ] : value;
+		bool worded = &value == &last && ( box.kind == gui::node_kind::FIELD || box.kind == gui::node_kind::CHOICE );
+		float found [ DRESSING_MEASURES ] = { row.height, name.x, value.x, last.x + last.width, name.y + name.height * 0.5f - value.y - value.height * 0.5f, row.x * 2.0f + row.width - body.x * 2.0f - body.width, row.y - below, box.x + box.padding + box.inset };
+
+		for ( int32_t m = 0; m < DRESSING_MEASURES; m++ ) {
+
+			if ( ( m == 6 && counted == 0 ) || ( m == 7 && !worded ) )
+				continue;
+
+			if ( !seen [ m ] )
+				first [ m ] = m == 4 || m == 5 ? 0.0f : found [ m ];
+
+			seen [ m ] = true;
+			worst [ m ] = stock::max ( worst [ m ], stock::abs ( found [ m ] - first [ m ] ) );
+
+		}
+
+		below = row.y + row.height;
+		counted++;
+
+	}
+
+	bool even = report.same ( counted, rows, "the light has the rows its kind uses" );
+
+	for ( int32_t m = 0; m < DRESSING_MEASURES; m++ ) {
+
+		stock::writer said;
+
+		said.add ( "every row's " ).add ( names [ m ] ).add ( " agrees within half a pixel; the worst is off by " ).fixed ( static_cast < double > ( worst [ m ] ), 2 );
+		even = report.expect ( seen [ m ] && worst [ m ] <= 0.5f, said.get ( ) ) && even;
+
+	}
+	stock::list < gui::audit_note > notes;
+
+	gui::audit_run ( bench.made.ui, notes );
+
+	stock::writer noted;
+
+	noted.add ( "nothing is cut, overlapping or squashed" );
+
+	if ( !notes.empty ( ) ) {
+
+		noted.add ( ": " );
+		gui::audit_write ( bench.made.ui, notes [ 0 ], noted );
+
+	}
+
+	return report.expect ( notes.empty ( ), noted.get ( ) ) && even;
+
+}
+
+void tests::dressing_lights_show_only_their_fields ( check& report ) {
+
+	dressing_bench bench;
+	const char* kinds [ 3 ] = { "0", "1", "2" };
+	const int32_t rows [ 3 ] = { 8, 5, 7 };
+
+	dressing_open ( bench );
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		workshop::journal_set ( bench.scene.doc, bench.entity, "light_3d.kind", kinds [ k ] );
+
+		for ( int32_t w = 0; w < 2; w++ ) {
+
+			dressing_frame ( bench, w == 0 ? 1920.0f : 1100.0f, w == 0 ? 1080.0f : 700.0f );
+
+			if ( !dressing_rows_are_even ( report, bench, "Intensity", rows [ k ] ) )
+				return;
+
+		}
+
+		report.expect ( ( dressing_row ( bench, "Shadow Reach" ) != NODES_NONE ) == ( k == 0 ), "the shadow rings show for a sun and not for the lamps" );
+		report.expect ( ( dressing_row ( bench, "Cone" ) != NODES_NONE ) == ( k == 2 ), "a cone shows for a spot light alone" );
+
+	}
+
+}
+
+void tests::dressing_tests ( suite& into ) {
+
+	into.add ( "dressing_lights_show_only_their_fields", dressing_lights_show_only_their_fields );
+
+}

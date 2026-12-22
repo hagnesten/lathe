@@ -654,6 +654,7 @@
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp" />
     <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp" />
     <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp" />
+    <ClCompile Include="src\tests\dressing_tests\dressing_tests.cpp" />
     <ClCompile Include="src\tests\driver_tests\driver_tests.cpp" />
     <ClCompile Include="src\tests\drop_tests\drop_tests.cpp" />
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp" />
@@ -1668,6 +1669,7 @@
     <ClInclude Include="src\tests\docking_tests\docking_tests.h" />
     <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h" />
     <ClInclude Include="src\tests\drawing_tests\drawing_tests.h" />
+    <ClInclude Include="src\tests\dressing_tests\dressing_tests.h" />
     <ClInclude Include="src\tests\driver_tests\driver_tests.h" />
     <ClInclude Include="src\tests\drop_tests\drop_tests.h" />
     <ClInclude Include="src\tests\editing_tests\editing_tests.h" />
