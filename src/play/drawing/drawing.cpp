@@ -2,6 +2,7 @@
 #include "play/animating/animating.h"
 #include "play/characters/characters.h"
 #include "play/morphs/morphs.h"
+#include "play/stepping/stepping.h"
 #include "play/lineup/lineup.h"
 #include "play/tiling/tiling.h"
 #include "play/shadowing/shadowing.h"
@@ -1012,6 +1013,7 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 			item.file = stock::text ( path );
 			drawing_clip_read ( in, one, item );
 			characters_drawn ( in, one, item );
+			stepping_drawn ( in, one, item );
 			morphs_drawn ( in, one, item );
 			out.push ( item );
 

@@ -486,6 +486,7 @@ SOURCES = \
 	src/play/recording/recording.cpp \
 	src/play/session/session.cpp \
 	src/play/shadowing/shadowing.cpp \
+	src/play/stepping/stepping.cpp \
 	src/play/swaying/swaying.cpp \
 	src/play/tiling/tiling.cpp \
 	src/play/timing/timing.cpp \
@@ -814,6 +815,7 @@ SOURCES = \
 	src/tests/spawn_tests/spawn_tests.cpp \
 	src/tests/specializing_tests/specializing_tests.cpp \
 	src/tests/sprites_tests/sprites_tests.cpp \
+	src/tests/stepping_tests/stepping_tests.cpp \
 	src/tests/stock_tests/stock_tests.cpp \
 	src/tests/store_tests/store_tests.cpp \
 	src/tests/stream_tests/stream_tests.cpp \
@@ -1459,6 +1461,7 @@ HEADERS = \
 	src/play/recording/recording.h \
 	src/play/session/session.h \
 	src/play/shadowing/shadowing.h \
+	src/play/stepping/stepping.h \
 	src/play/swaying/swaying.h \
 	src/play/tiling/tiling.h \
 	src/play/timing/timing.h \
@@ -1801,6 +1804,7 @@ HEADERS = \
 	src/tests/spawn_tests/spawn_tests.h \
 	src/tests/specializing_tests/specializing_tests.h \
 	src/tests/sprites_tests/sprites_tests.h \
+	src/tests/stepping_tests/stepping_tests.h \
 	src/tests/stock_tests/stock_tests.h \
 	src/tests/store_tests/store_tests.h \
 	src/tests/stream_tests/stream_tests.h \

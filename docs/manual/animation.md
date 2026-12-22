@@ -549,6 +549,18 @@ On each tick, after the goals and the feet, every swaying joint's end is drawn b
 
 `sway_create id=@N joint=` adds one under a character, also as Component, Swaying joint.
 
+## Stepped animation
+
+A `stepped_3d` beside a `model_3d` draws it in poses that are held and then jump, as hand-drawn film does, instead of moving on every frame:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `rate` | 12 | new poses a second: 12 is on twos of a 24 frame film, 8 on threes; 0 moves smoothly |
+| `start` | 0 | seconds that set this one's steps apart from the others', so a crowd does not jump together |
+| `held` | empty | the pose drawn now, kept with the scene |
+
+Only the drawing steps. The character's own pose goes on moving on every tick under it, with its goals, its feet and its swaying joints, so shots, hit boxes and events are as exact as before, and nothing is blended between two poses. A model without a skeleton, playing an `animation_3d`, draws its clip at whole steps of the rate.
+
 ## Hit boxes
 
 Every joint a skinned mesh leans on has a hit capsule, made when the model is loaded: from the joint to its first child when that bone is at least 8 cm long, otherwise around the joint's points, wide enough to hold every point that leans on the joint by half or more. Capsules follow the pose kept in the scene, so they are where the character was at the tick of the world they are read from; a world restored from a snapshot of an earlier tick gives that tick's capsules, which is how a server rewinds a shot.

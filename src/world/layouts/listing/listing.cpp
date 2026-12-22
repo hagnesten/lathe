@@ -81,6 +81,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::net_wall, net_wall ),
 	ROWS_TYPE ( lathe::skeleton_3d, skeleton_3d ),
 	ROWS_TYPE ( lathe::animator_3d, animator_3d ),
+	ROWS_TYPE ( lathe::stepped_3d, stepped_3d ),
 	ROWS_TYPE ( lathe::morph_3d, morph_3d ),
 	ROWS_TYPE ( lathe::animation_event_3d, animation_event_3d, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::ik_3d, ik_3d ),

@@ -991,6 +991,14 @@ namespace lathe {
 
 	};
 
+	struct stepped_3d {
+
+		float rate = 12.0f;
+		float start = 0.0f;
+		buffer < uint8_t > held;
+
+	};
+
 	struct morph_3d {
 
 		float amount = 1.0f;

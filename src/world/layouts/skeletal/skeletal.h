@@ -41,6 +41,15 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::stepped_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::stepped_3d, rate, .least = 0.0, .most = 240.0, .tip = "New poses a second: 12 is on twos and 8 on threes of a 24 frame film; 0 moves smoothly" ),
+		ROWS_FIELD ( lathe::stepped_3d, start, .tip = "Seconds that set this one's steps apart from the others'" ),
+		ROWS_FIELD ( lathe::stepped_3d, held )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::morph_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::morph_3d, amount, .least = 0.0, .most = 1.0, .tip = "How much of the weights set here is used over the clips' own" ),

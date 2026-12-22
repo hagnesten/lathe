@@ -1582,6 +1582,9 @@
     <Filter Include="src\play\shadowing">
       <UniqueIdentifier>{6D567412-D504-4F75-D9E5-8087ED00E017}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\stepping">
+      <UniqueIdentifier>{0251765D-348B-AE0D-835E-7DAFB922C0F0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\swaying">
       <UniqueIdentifier>{F84C9756-34CB-2D15-F010-176A3485C005}</UniqueIdentifier>
     </Filter>
@@ -2682,6 +2685,9 @@
     </Filter>
     <Filter Include="src\tests\sprites_tests">
       <UniqueIdentifier>{2471F326-A05D-ADE1-14A9-1C912C75986E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\stepping_tests">
+      <UniqueIdentifier>{5A61654B-20B5-298B-6B49-E1450185DD62}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\stock_tests">
       <UniqueIdentifier>{461DAFD1-C85D-1C2F-DC69-FAD39A5042E9}</UniqueIdentifier>
@@ -4560,6 +4566,9 @@
     <ClCompile Include="src\play\shadowing\shadowing.cpp">
       <Filter>src\play\shadowing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\stepping\stepping.cpp">
+      <Filter>src\play\stepping</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\swaying\swaying.cpp">
       <Filter>src\play\swaying</Filter>
     </ClCompile>
@@ -5543,6 +5552,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp">
       <Filter>src\tests\sprites_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp">
+      <Filter>src\tests\stepping_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp">
       <Filter>src\tests\stock_tests</Filter>
@@ -7433,6 +7445,9 @@
     <ClInclude Include="src\play\shadowing\shadowing.h">
       <Filter>src\play\shadowing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\stepping\stepping.h">
+      <Filter>src\play\stepping</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\swaying\swaying.h">
       <Filter>src\play\swaying</Filter>
     </ClInclude>
@@ -8458,6 +8473,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h">
       <Filter>src\tests\sprites_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\stepping_tests\stepping_tests.h">
+      <Filter>src\tests\stepping_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\stock_tests\stock_tests.h">
       <Filter>src\tests\stock_tests</Filter>
