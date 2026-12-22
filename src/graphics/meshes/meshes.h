@@ -26,7 +26,7 @@
 #include "models/flesh/flesh.h"
 #include "image/picture/picture.h"
 
-#define MESH_INSTANCE_BYTES 160
+#define MESH_INSTANCE_BYTES 176
 #define MESH_DRAW_DATA 128
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 4096
@@ -37,6 +37,7 @@
 #define MESH_LIGHT_SH 24
 #define MESH_LIGHT_TIME 27
 #define MESH_LIGHT_BEHIND 28
+#define MESH_LIGHT_LAYERS 29
 #define MESH_LIGHT_PANORAMA 33
 #define MESH_LIGHT_OUTPUT 34
 #define MESH_LIGHT_GRID 36
@@ -67,6 +68,7 @@
 #define MESH_LAMP_TILES_ACROSS 4
 #define MESH_LAMP_MATRICES_AT 38
 #define MESH_LAMPS_AT 102
+#define MESH_LAYERS_ALL 0xffffu
 #define MESH_LAMP_POINT 0
 #define MESH_LAMP_SPOT 1
 #define MESH_LAMP_PANEL 2
@@ -131,6 +133,7 @@ namespace graphics {
 		stock::list < float > weights;
 		stock::list < stock::name > materials;
 		bool others = false;
+		uint32_t layers = 1;
 		bool liquid = false;
 		float fill = 0.0f;
 		float lean [ 2 ] = { };
@@ -147,10 +150,11 @@ namespace graphics {
 		float own [ 4 ] = { };
 		float fill [ 4 ] = { };
 		float top [ 4 ] = { };
+		float lit [ 4 ] = { };
 
 	};
 
-	static_assert ( sizeof ( mesh_instance ) == MESH_INSTANCE_BYTES, "the shaders read ten float4 of an instance" );
+	static_assert ( sizeof ( mesh_instance ) == MESH_INSTANCE_BYTES, "the shaders read eleven float4 of an instance" );
 
 	struct mesh_model_slot {
 
@@ -217,6 +221,7 @@ namespace graphics {
 		int32_t shadow_tiles = 0;
 		uint64_t key = 0;
 		float weight = 0.0f;
+		uint32_t layers = MESH_LAYERS_ALL;
 
 	};
 
@@ -226,6 +231,7 @@ namespace graphics {
 		float sun_color [ 3 ] = { 1.0f, 0.97f, 0.92f };
 		float ambient [ 3 ] = { 0.22f, 0.24f, 0.28f };
 		bool sun_shadows = false;
+		uint32_t sun_layers = MESH_LAYERS_ALL;
 		int32_t rings = MESH_RINGS;
 		float shadow_reach = MESH_SHADOW_REACH;
 		float ring_step = MESH_RING_STEP;
@@ -494,6 +500,8 @@ namespace graphics {
 	void meshes_packs_take ( mesh_drawer& drawer, gpu::commands list );
 
 	gpu::texture meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain );
+
+	float meshes_layers ( uint32_t mask );
 
 	void meshes_lamp_write ( const mesh_lamp& lamp, float* out );
 

@@ -43,6 +43,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 own;\n"
 	"\tfloat4 fill;\n"
 	"\tfloat4 top;\n"
+	"\tfloat4 lit;\n"
 	"}\n"
 	"\n"
 	"[draw] uniform mesh_camera {\n"
@@ -56,6 +57,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] buffer < float4 > mesh_lamps;\n"
 	"const float MESH_SHADOW_NUDGE = 1.5;\n"
 	"const float MESH_SHADOW_BIAS = 2;\n"
+	"const float MESH_LAMP_TEXEL = 0.001953125;\n"
 	"[pass] texture2d mesh_shadow;\n"
 	"[pass] sampler mesh_shadow_filter;\n"
 	"[pass] texture2d mesh_lamp_shadow;\n"
@@ -83,6 +85,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 own;\n"
 	"\tfloat4 fill;\n"
 	"\tfloat4 top;\n"
+	"\tfloat lit;\n"
 	"}\n"
 	"\n"
 	"float3 mesh_ray ( float3 world, out float reach ) {\n"
@@ -198,6 +201,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tout.own = from.own;\n"
 	"\tout.fill = from.fill;\n"
 	"\tout.top = from.top;\n"
+	"\tout.lit = from.lit.x;\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
@@ -313,6 +317,9 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t}\n"
 	"\t\tunshaded += left;\n"
 	"\t}\n"
+	"\tuint lit = uint ( from.lit + 0.5 );\n"
+	"\tif ( ( lit & uint ( mesh_lamps [ 29u ].w ) ) == 0u )\n"
+	"\t\tunshaded = 0;\n"
 	"\tfloat metal = clamp ( made.metal, 0.0, 1.0 );\n"
 	"\tfloat rough = clamp ( made.rough, 0.04, 1.0 );\n"
 	"\tif ( turning > 0.0 )\n"
@@ -339,7 +346,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tfloat4 edge = mesh_lamps [ k + 3u ];\n"
 	"\t\tfloat3 to_lamp = place.xyz - from.world;\n"
 	"\t\tfloat gap = length ( to_lamp );\n"
-	"\t\tif ( gap >= place.w )\n"
+	"\t\tif ( gap >= place.w || ( lit & uint ( edge.w ) ) == 0u )\n"
 	"\t\t\tcontinue;\n"
 	"\t\tfloat3 l = to_lamp / max ( gap, 0.0001 );\n"
 	"\t\tfloat reach = gap / place.w;\n"
@@ -364,12 +371,12 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\tfloat2 tile_uv = float2 ( by_lamp.x / by_lamp.w * 0.5 + 0.5, 0.5 - by_lamp.y / by_lamp.w * 0.5 );\n"
 	"\t\t\tfloat2 corner = float2 ( float ( tile & 3u ), float ( tile >> 2u ) ) * 0.25;\n"
 	"\t\t\tfloat here = length ( away ) / place.w;\n"
-	"\t\t\tfloat2 texel = tile_uv / edge.w - float2 ( 0.5 );\n"
+	"\t\t\tfloat2 texel = tile_uv / MESH_LAMP_TEXEL - float2 ( 0.5 );\n"
 	"\t\t\tfloat2 part = texel - floor ( texel );\n"
 	"\t\t\tfloat open = 0;\n"
 	"\t\t\tfor ( int dy = -1; dy <= 2; dy++ ) {\n"
 	"\t\t\t\tfor ( int dx = -1; dx <= 2; dx++ ) {\n"
-	"\t\t\t\t\tfloat2 at = clamp ( ( floor ( texel ) + float2 ( float ( dx ), float ( dy ) ) + float2 ( 0.5 ) ) * edge.w, float2 ( edge.w ), float2 ( 1.0 - edge.w ) );\n"
+	"\t\t\t\t\tfloat2 at = clamp ( ( floor ( texel ) + float2 ( float ( dx ), float ( dy ) ) + float2 ( 0.5 ) ) * MESH_LAMP_TEXEL, float2 ( MESH_LAMP_TEXEL ), float2 ( 1.0 - MESH_LAMP_TEXEL ) );\n"
 	"\t\t\t\t\tfloat nearest = sample_level ( mesh_lamp_shadow, mesh_shadow_filter, corner + at * 0.25, 0 ).r;\n"
 	"\t\t\t\t\topen += lobes_open ( made, ( here - 0.004 - nearest ) * place.w, gap * 0.004, dot ( n, l ) ) * mesh_filter_share ( dx, part.x ) * mesh_filter_share ( dy, part.y );\n"
 	"\t\t\t\t}\n"
@@ -433,6 +440,7 @@ void graphics::meshes_light_head ( const mesh_light& light, float* out ) {
 	out [ MESH_LIGHT_OUTPUT * 4 ] = static_cast < float > ( light.output );
 	out [ MESH_LIGHT_OUTPUT * 4 + 1 ] = light.output_scale;
 	out [ MESH_LIGHT_TIME * 4 + 3 ] = light.time;
+	out [ MESH_LIGHT_LAYERS * 4 + 3 ] = meshes_layers ( light.sun_layers );
 
 	for ( int32_t i = 0; i < 3; i++ )
 		out [ ( MESH_LIGHT_SH + i ) * 4 + 3 ] = static_cast < float > ( light.origin [ i ] );
@@ -656,6 +664,7 @@ graphics::mesh_instance graphics::meshes_instance ( const mesh_item& from ) {
 	made.surface [ 1 ] = from.rough;
 	made.surface [ 2 ] = 1.0f;
 	made.surface [ 3 ] = from.cutout;
+	made.lit [ 0 ] = meshes_layers ( from.layers );
 	liquids_fill ( from, low, high, made );
 
 	return made;
@@ -1349,7 +1358,7 @@ bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, co
 			mesh_instance placed = meshes_instance ( items [ i ] );
 
 			wind_place ( drawer, items [ i ], file.low [ 1 ], file.high [ 1 ], placed );
-			skinning_instance ( placed.model, look.color, look.surface, look.glow, items [ i ].own, first, into + static_cast < int64_t > ( written ) * SKINNING_INSTANCE_BYTES );
+			skinning_instance ( placed.model, look.color, look.surface, look.glow, items [ i ].own, meshes_layers ( items [ i ].layers ), first, into + static_cast < int64_t > ( written ) * SKINNING_INSTANCE_BYTES );
 			fine = fine && gpu::bind_set_use ( list, 2, look.set ) && gpu::draw_indexed ( list, part.index_count, 1, part.first_index, 0, written );
 			written++;
 			drawer.draws++;
@@ -1625,6 +1634,12 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, g
 
 }
 
+float graphics::meshes_layers ( uint32_t mask ) {
+
+	return static_cast < float > ( mask & MESH_LAYERS_ALL );
+
+}
+
 void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 
 	for ( int32_t i = 0; i < 3; i++ ) {
@@ -1642,7 +1657,7 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 	out [ 12 ] = lamp.kind == MESH_LAMP_PANEL ? lamp.half_high : stock::max ( lamp.inner, lamp.outer + 0.0001f );
 	out [ 13 ] = static_cast < float > ( lamp.shadow_first );
 	out [ 14 ] = lamp.shadow_first >= 0 ? static_cast < float > ( lamp.shadow_tiles ) : 0.0f;
-	out [ 15 ] = 1.0f / static_cast < float > ( MESH_LAMP_TILE_SIZE );
+	out [ 15 ] = meshes_layers ( lamp.layers );
 	out [ 19 ] = lamp.half_wide;
 
 }
@@ -1713,10 +1728,10 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	desc.attributes [ 2 ] = gpu::vertex_attribute { 2, 0, gpu::vertex_format::FLOAT2, 24 };
 	desc.attributes [ 3 ] = gpu::vertex_attribute { 3, 0, gpu::vertex_format::FLOAT4, 32 };
 
-	for ( int32_t i = 0; i < 10; i++ )
+	for ( int32_t i = 0; i < 11; i++ )
 		desc.attributes [ 4 + i ] = gpu::vertex_attribute { 4 + i, 1, gpu::vertex_format::FLOAT4, i * 16 };
 
-	desc.attribute_count = 14;
+	desc.attribute_count = 15;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = color;
@@ -2142,6 +2157,7 @@ void graphics::meshes_blended_kept ( mesh_drawer& drawer, const double* origin, 
 
 					stock::bytes_copy ( made.color, kept.color, 16 );
 					stock::bytes_copy ( made.own, kept.own, 16 );
+					made.layers = kept.layers;
 					made.shape = spot.shape;
 					made.metal = kept.metal;
 					made.rough = kept.rough;

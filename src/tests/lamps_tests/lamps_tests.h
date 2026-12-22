@@ -8,6 +8,7 @@
 #define LAMPS_TEST_SIZE 256
 #define LAMPS_TEST_ACROSS 32
 #define LAMPS_TEST_HEIGHT 8.0f
+#define LAMPS_TEST_WAYS 8
 
 namespace tests {
 
@@ -28,6 +29,10 @@ namespace tests {
 	void lamps_come_nearest_first ( check& report );
 
 	void lamps_by_the_thousand_light_the_ground ( check& report );
+
+	void lamps_light_only_their_layers ( check& report );
+
+	void lamps_take_layers_from_components ( check& report );
 
 	void lamps_match_on_the_graphics_card ( check& report );
 

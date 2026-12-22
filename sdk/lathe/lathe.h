@@ -298,6 +298,7 @@ namespace lathe {
 		float ring_blend = 0.15f;
 		uint32_t ring_size = 1024;
 		vector2 size = { 1.0f, 1.0f };
+		uint32_t layers = 65535;
 
 	};
 
@@ -1673,6 +1674,12 @@ namespace lathe {
 		float damping = 0.15f;
 		vector4 top = { 1.0f, 1.0f, 1.0f, 0.25f };
 		buffer < uint8_t > state;
+
+	};
+
+	struct lit_3d {
+
+		uint32_t layers = 1;
 
 	};
 

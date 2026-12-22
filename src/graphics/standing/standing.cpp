@@ -1,4 +1,5 @@
 #include "graphics/standing/standing.h"
+#include "graphics/meshes/meshes.h"
 #include "graphics/shaders/shaders.h"
 #include "graphics/wind/wind.h"
 #include "stock/strings/writer/writer.h"
@@ -42,6 +43,7 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tfloat4 own;\n"
 	"\tfloat4 fill;\n"
 	"\tfloat4 top;\n"
+	"\tfloat lit;\n"
 	"}\n"
 	"\n"
 	"vertex mesh_to_pixel standing_vertex ( standing_point point, standing_pick pick ) {\n"
@@ -56,7 +58,7 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tfloat3 side = cross ( up.xyz, forward.xyz );\n"
 	"\tfloat3 turned = side * point.normal.x + cross ( forward.xyz, across.xyz ) * point.normal.y + cross ( across.xyz, up.xyz ) * point.normal.z;\n"
 	"\tout.normal = dot ( side, across.xyz ) < 0 ? -turned : turned;\n"
-	"\tout.world = wind_moved ( world, point.position, out.normal, up.xyz, float2 ( standing_rows [ at + 3u ].w, standing_rows [ at + 4u ].w ), standing_rows [ at + 3u ].xz + standing_rows [ at + 4u ].xz );\n"
+	"\tout.world = wind_moved ( world, point.position, out.normal, up.xyz, float2 ( -0.5, standing_rows [ at + 4u ].w ), standing_rows [ at + 3u ].xz + standing_rows [ at + 4u ].xz );\n"
 	"\tout.position = mesh_camera.view_projection * float4 ( out.world, 1 );\n"
 	"\tout.color = standing_rows [ at + 5u ];\n"
 	"\tout.uv = point.uv;\n"
@@ -66,6 +68,7 @@ constinit const char* const graphics::standing_mesh_source =
 	"\tout.own = standing_rows [ at + 6u ];\n"
 	"\tout.fill = float4 ( 0, 0, 0, 0 );\n"
 	"\tout.top = float4 ( 0, 0, 0, 0 );\n"
+	"\tout.lit = standing_rows [ at + 3u ].w;\n"
 	"\treturn out;\n"
 	"}";
 
@@ -108,7 +111,7 @@ constinit const char* const graphics::standing_shadow_source =
 	"\tfloat3 forward = standing_rows [ at + 2u ].xyz;\n"
 	"\tfloat3 still = across * point.position.x + up * point.position.y + forward * point.position.z + place;\n"
 	"\tfloat3 facing = across * point.normal.x + up * point.normal.y + forward * point.normal.z;\n"
-	"\tfloat3 world = wind_moved ( still, point.position, facing, up, float2 ( standing_rows [ at + 3u ].w, standing_rows [ at + 4u ].w ), standing_rows [ at + 3u ].xz + standing_rows [ at + 4u ].xz );\n"
+	"\tfloat3 world = wind_moved ( still, point.position, facing, up, float2 ( -0.5, standing_rows [ at + 4u ].w ), standing_rows [ at + 3u ].xz + standing_rows [ at + 4u ].xz );\n"
 	"\tout.position = shadow_camera.view_projection * float4 ( world, 1 );\n"
 	"\tout.depth = out.position.z / out.position.w;\n"
 	"\tout.world = world;\n"
@@ -298,7 +301,7 @@ void graphics::standing_row_write ( const solid_spot& spot, const solid_look& lo
 	out.metal = look.metal;
 	out.rough = look.rough;
 	out.bumps = spot.material > 0 ? 1.0f : 0.0f;
-	out.place [ 3 ] = -0.5f;
+	out.place [ 3 ] = meshes_layers ( look.layers );
 	out.rest [ 3 ] = spot.shape == solid::PLANE ? 0.0f : 1.0f;
 
 	for ( int32_t i = 0; i < 3; i++ ) {

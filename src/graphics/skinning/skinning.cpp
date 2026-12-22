@@ -53,6 +53,7 @@ constinit const char* const graphics::skinning_mesh_source =
 	"\tfloat4 own;\n"
 	"\tfloat4 fill;\n"
 	"\tfloat4 top;\n"
+	"\tfloat lit;\n"
 	"}\n"
 	"\n"
 	"vertex mesh_to_pixel skinned_vertex ( skinned_point point, skinned_bones bones, skinned_instance from ) {\n"
@@ -88,6 +89,7 @@ constinit const char* const graphics::skinning_mesh_source =
 	"\tout.own = from.own;\n"
 	"\tout.fill = float4 ( 0, 0, 0, 0 );\n"
 	"\tout.top = float4 ( 0, 0, 0, 0 );\n"
+	"\tout.lit = from.skin.y;\n"
 	"\treturn out;\n"
 	"}";
 
@@ -709,9 +711,9 @@ void graphics::skinning_normals ( const stock::list < models::model_morph >& mor
 
 }
 
-void graphics::skinning_instance ( const float* model, const float* color, const float* surface, const float* glow, const float* own, int32_t first, uint8_t* out ) {
+void graphics::skinning_instance ( const float* model, const float* color, const float* surface, const float* glow, const float* own, float layers, int32_t first, uint8_t* out ) {
 
-	float skin [ 4 ] = { static_cast < float > ( first ), 0.0f, 0.0f, 0.0f };
+	float skin [ 4 ] = { static_cast < float > ( first ), layers, 0.0f, 0.0f };
 
 	stock::bytes_copy ( out, model, 64 );
 	stock::bytes_copy ( out + 64, color, 16 );

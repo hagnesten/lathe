@@ -49,6 +49,7 @@ namespace play {
 		float numbers [ 7 ] = { 0.3f, 0.1f, 20.0f, 2.0f, 2.0f, 25.0f, 1.0f };
 		uint32_t blend = 1;
 		uint32_t most = 500;
+		uint32_t layers = 1;
 		uint64_t key = 0;
 		world::placed_transform placed;
 		world::ramp over_life;
@@ -173,6 +174,8 @@ namespace play {
 	void drawing_sky_color ( const lathe::vector4& shown, float bright, float* out );
 
 	bool drawing_lamp_before ( const graphics::mesh_lamp& one, const graphics::mesh_lamp& other );
+
+	uint32_t drawing_layers ( const world::world& in, world::entity one );
 
 	void drawing_lamps_order ( stock::list < graphics::mesh_lamp >& lamps );
 

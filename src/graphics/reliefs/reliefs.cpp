@@ -24,6 +24,7 @@ constinit const char* const graphics::relief_card_source =
 	"\tfloat4 finish;\n"
 	"\tfloat4 glow;\n"
 	"\tfloat4 deep;\n"
+	"\tfloat lit;\n"
 	"}\n"
 	"\n"
 	"struct relief_to_screen {\n"
@@ -61,6 +62,7 @@ constinit const char* const graphics::relief_card_source =
 	"\tseen.own = float4 ( 0, 0, 0, 0 );\n"
 	"\tseen.fill = float4 ( 0, 0, 0, 0 );\n"
 	"\tseen.top = float4 ( 0, 0, 0, 0 );\n"
+	"\tseen.lit = from.lit;\n"
 	"\treturn mesh_surface ( seen );\n"
 	"}\n"
 	"\n"
@@ -76,6 +78,7 @@ constinit const char* const graphics::relief_card_source =
 	"\tout.finish = from.surface;\n"
 	"\tout.glow = from.glow;\n"
 	"\tout.deep = float4 ( from.across.w, from.up.w, from.forward.w, from.place.w );\n"
+	"\tout.lit = from.lit.x;\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
@@ -310,7 +313,7 @@ bool graphics::reliefs_cards_begin ( mesh_drawer& drawer ) {
 		desc.layouts [ i ] = drawer.layouts [ i ];
 
 	desc.draw_data_size = MESH_DRAW_DATA;
-	desc.attribute_count = 14;
+	desc.attribute_count = 15;
 	reliefs_streams ( desc );
 	desc.colors [ 0 ] = kept.color;
 	desc.blends [ 0 ] = gpu::blend_alpha ( );

@@ -34,11 +34,15 @@ int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
 		bool child = world::table_column_of ( rows, in.types.parent ) != TABLE_NO_COLUMN;
 		bool flat = world::table_column_of ( rows, in.types.position_2d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.rotation_2d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.scale_2d ) != TABLE_NO_COLUMN;
 		int32_t material = world::table_column_of ( rows, in.types.material_3d );
+		int32_t lit = world::table_column_of ( rows, in.types.lit_3d );
 		uint32_t stamp = place.edits [ world::table_column_of ( rows, in.types.mesh_3d ) ];
 		bool recent = false;
 
 		if ( material != TABLE_NO_COLUMN )
 			stamp += place.edits [ material ];
+
+		if ( lit != TABLE_NO_COLUMN )
+			stamp += place.edits [ lit ];
 
 		if ( child ) {
 
@@ -151,6 +155,7 @@ void play::solids_fill ( const world::world& in, const world::query_chunk& chunk
 	const world::table& rows = in.tables [ chunk.table_index ];
 	const lathe::mesh_3d* meshes = reinterpret_cast < const lathe::mesh_3d* > ( world::table_cell ( rows, chunk.chunk, 0, world::table_column_of ( rows, in.types.mesh_3d ) ) );
 	int32_t material = world::table_column_of ( rows, in.types.material_3d );
+	int32_t lit = world::table_column_of ( rows, in.types.lit_3d );
 	float shown [ 4 ] = { };
 	float light [ 4 ] = { };
 
@@ -194,6 +199,9 @@ void play::solids_fill ( const world::world& in, const world::query_chunk& chunk
 		stock::bytes_copy ( look.color, light, 16 );
 		look.metal = meshes [ r ].metal;
 		look.rough = meshes [ r ].rough;
+
+		if ( lit != TABLE_NO_COLUMN )
+			look.layers = reinterpret_cast < const lathe::lit_3d* > ( world::table_cell ( rows, chunk.chunk, r, lit ) )->layers;
 
 		if ( material != TABLE_NO_COLUMN )
 			solids_material ( in, *reinterpret_cast < const lathe::material_3d* > ( world::table_cell ( rows, chunk.chunk, r, material ) ), kept, spot, look );

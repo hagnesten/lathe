@@ -61,7 +61,8 @@ namespace world {
 		ROWS_FIELD ( lathe::light_3d, ring_step, .least = 1.1, .most = 16.0, .tip = "How many times farther each ring reaches than the one inside it", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
 		ROWS_FIELD ( lathe::light_3d, ring_blend, .least = 0.0, .most = 1.0, .tip = "The share of a ring over which it fades into the next", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
 		ROWS_FIELD ( lathe::light_3d, ring_size, .least = 256.0, .most = 4096.0, .tip = "How many texels each shadow picture is across; twice as many are twice as sharp and take four times the memory", .shown_for = 1u << lathe::LIGHT_3D_SUN ),
-		ROWS_FIELD ( lathe::light_3d, size, .tip = "An area light's width and height, in meters, times the entity's scale", .shown_for = 1u << lathe::LIGHT_3D_AREA )
+		ROWS_FIELD ( lathe::light_3d, size, .tip = "An area light's width and height, in meters, times the entity's scale", .shown_for = 1u << lathe::LIGHT_3D_AREA ),
+		ROWS_FIELD ( lathe::light_3d, layers, .least = 0.0, .most = 65535.0, .tip = "The light layers it lights, as a mask: 1, 2, 4 and so on, added up; 65535 is all sixteen" )
 
 	};
 
@@ -157,6 +158,13 @@ namespace world {
 		ROWS_FIELD ( lathe::liquid_3d, damping, .least = 0.0, .most = 1.0, .tip = "How fast it calms down; honey is near 1" ),
 		ROWS_FIELD ( lathe::liquid_3d, top, .color = true, .tip = "The color of its surface seen from above; the opacity says how much of it shows" ),
 		ROWS_FIELD ( lathe::liquid_3d, state )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::lit_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::lit_3d, layers, .least = 0.0, .most = 65535.0, .tip = "The light layers this mesh, model, sprite or particle effect is on, as a mask: 1, 2, 4 and so on, added up; only lights with one of them light it" )
 
 	};
 

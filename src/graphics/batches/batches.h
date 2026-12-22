@@ -30,6 +30,7 @@ namespace graphics {
 		float own [ 4 ] = { };
 		float metal = 0.0f;
 		float rough = 0.5f;
+		uint32_t layers = 1;
 
 	};
 

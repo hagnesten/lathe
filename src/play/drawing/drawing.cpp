@@ -879,6 +879,7 @@ void play::drawing_item_place ( world::world& in, world::entity one, const stock
 	stock::matrix4 model = stock::transform_matrix ( shaped );
 
 	stock::bytes_copy ( item.model, &model, 64 );
+	item.layers = drawing_layers ( in, one );
 
 }
 
@@ -901,37 +902,23 @@ void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& ori
 			if ( !world::world_shown ( in, one ) )
 				continue;
 
-			const uint8_t* cell = world::world_read ( in, one, in.types.sprite_3d );
-			world::store_handle handle;
+			lathe::sprite_3d sprite;
 			graphics::mesh_item item;
-			float size [ 2 ] = { 1.0f, 1.0f };
-			float pivot [ 2 ] = { 0.5f, 0.0f };
-			uint32_t facing = TYPES_SPRITE_FLAT;
 
-			if ( !cell )
-				continue;
-
-			stock::bytes_copy ( &handle, cell, 8 );
-			stock::bytes_copy ( item.color, cell + 8, 16 );
-			stock::bytes_copy ( size, cell + 24, 8 );
-			stock::bytes_copy ( pivot, cell + 32, 8 );
-			stock::bytes_copy ( &facing, cell + 40, 4 );
-			stock::bytes_copy ( &item.cutout, cell + 44, 4 );
-			item.casts = cell [ 48 ] != 0;
-			item.crisp = cell [ 49 ] == 0;
+			world::cells_read ( in, one, in.types.sprite_3d, sprite );
+			gpu::format_srgb_light ( &sprite.color.x, item.color );
 			item.shape = graphics::solid::CARD;
 			item.rough = 0.8f;
-
-			const char* picture = world::store_text ( in.data, handle );
-
-			gpu::format_srgb_light ( item.color, item.color );
-			item.picture = stock::name ( picture );
-			item.cutout = stock::clamp ( item.cutout, 0.0f, 1.0f );
+			item.casts = sprite.shadows;
+			item.crisp = !sprite.smooth;
+			item.picture = stock::name ( world::cells_text ( in, sprite.picture ) );
+			item.cutout = stock::clamp ( sprite.cutout, 0.0f, 1.0f );
+			item.layers = drawing_layers ( in, one );
 
 			world::placed_transform placed = drawing_place ( in, one );
 
 			flats_depth ( in, one, placed, item );
-			drawing_sprite_place ( placed, origin, forward, facing, size, pivot, item );
+			drawing_sprite_place ( placed, origin, forward, sprite.facing, &sprite.size.x, &sprite.pivot.x, item );
 			out.push ( item );
 
 		}
@@ -971,25 +958,22 @@ void play::drawing_particles_gather ( world::world& in, const stock::vector3d& o
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
 			world::entity one = chunk.ids [ r ];
-			const uint8_t* cell = world::world_read ( in, one, in.types.particles_3d );
+			lathe::particles_3d particles;
 			drawing_emitter made;
 
-			if ( !cell || cell [ 76 ] == 0 || !world::world_shown ( in, one ) )
+			world::cells_read ( in, one, in.types.particles_3d, particles );
+
+			if ( !particles.playing || !world::world_shown ( in, one ) )
 				continue;
 
-			world::store_handle handle;
-
-			stock::bytes_copy ( &handle, cell, 8 );
-			stock::bytes_copy ( made.start, cell + 8, 16 );
-			stock::bytes_copy ( made.end, cell + 24, 16 );
-			stock::bytes_copy ( made.numbers, cell + 40, 28 );
-			stock::bytes_copy ( &made.blend, cell + 68, 4 );
-			stock::bytes_copy ( &made.most, cell + 72, 4 );
-			world::ramp_read ( cell + TYPES_PARTICLES_OVER_LIFE, made.over_life );
-
-			const char* picture = world::store_text ( in.data, handle );
-
-			made.picture = stock::name ( picture );
+			stock::bytes_copy ( made.start, &particles.start, 16 );
+			stock::bytes_copy ( made.end, &particles.end, 16 );
+			stock::bytes_copy ( made.numbers, &particles.size_start, 28 );
+			made.blend = particles.blend;
+			made.most = particles.most;
+			made.layers = drawing_layers ( in, one );
+			world::ramp_read ( reinterpret_cast < const uint8_t* > ( &particles.color_over_life ), made.over_life );
+			made.picture = stock::name ( world::cells_text ( in, particles.picture ) );
 			made.key = world::scene_key ( in, one );
 			made.placed = drawing_place ( in, one );
 			drawing_emitter_spawn ( made, origin, forward, now, out );
@@ -1067,6 +1051,7 @@ void play::drawing_emitter_spawn ( const drawing_emitter& made, const stock::vec
 		item.blend = made.blend == TYPES_PARTICLES_ADD ? MESH_BLEND_ADD : MESH_BLEND_ALPHA;
 		item.casts = false;
 		item.rough = 0.9f;
+		item.layers = made.layers;
 		drawing_sprite_place ( spot, origin, forward, TYPES_SPRITE_CAMERA, sizes, pivot, item );
 		out.push ( item );
 
@@ -1074,7 +1059,7 @@ void play::drawing_emitter_spawn ( const drawing_emitter& made, const stock::vec
 
 }
 
-void play::drawing_sprite_place (const world::placed_transform& placed, const stock::vector3d& origin, const stock::vector3& forward, uint32_t facing, const float* size, const float* pivot, graphics::mesh_item& item ) {
+void play::drawing_sprite_place ( const world::placed_transform& placed, const stock::vector3d& origin, const stock::vector3& forward, uint32_t facing, const float* size, const float* pivot, graphics::mesh_item& item ) {
 
 	stock::vector3 across = stock::rotate ( placed.rotation, { 1.0f, 0.0f, 0.0f } );
 	stock::vector3 upward = stock::rotate ( placed.rotation, { 0.0f, 1.0f, 0.0f } );
@@ -1265,6 +1250,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 				found.position [ 1 ] = static_cast < float > ( placed.position.y - origin.y );
 				found.position [ 2 ] = static_cast < float > ( placed.position.z - origin.z );
 				found.range = stock::max ( light.range, 0.0f );
+				found.layers = light.layers;
 				found.kind = light.kind == lathe::LIGHT_3D_AREA ? MESH_LAMP_PANEL : light.kind == lathe::LIGHT_3D_SPOT ? MESH_LAMP_SPOT : MESH_LAMP_POINT;
 				stock::bytes_copy ( found.across, &across, 12 );
 				found.half_wide = stock::abs ( light.size.x * placed.scale.x ) * 0.5f;
@@ -1289,6 +1275,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 			out.sun [ 0 ] = toward.x;
 			out.sun [ 1 ] = toward.y;
 			out.sun [ 2 ] = toward.z;
+			out.sun_layers = light.layers;
 			out.sun_shadows = light.shadows && light.intensity > 0.0f;
 			out.shadow_reach = stock::clamp ( light.shadow_reach, 1.0f, 10000.0f );
 			out.rings = static_cast < int32_t > ( stock::clamp ( light.rings, 1u, static_cast < uint32_t > ( MESH_RINGS ) ) );
@@ -1425,6 +1412,16 @@ void play::drawing_sky_color ( const lathe::vector4& shown, float bright, float*
 bool play::drawing_lamp_before ( const graphics::mesh_lamp& one, const graphics::mesh_lamp& other ) {
 
 	return one.weight < other.weight || ( one.weight == other.weight && one.key < other.key );
+
+}
+
+uint32_t play::drawing_layers ( const world::world& in, world::entity one ) {
+
+	lathe::lit_3d lit;
+
+	world::cells_read ( in, one, in.types.lit_3d, lit );
+
+	return lit.layers;
 
 }
 
