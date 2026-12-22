@@ -56,6 +56,7 @@ SOURCES = \
 	src/animation/skeletal/poses/poses.cpp \
 	src/animation/skeletal/ragdolls/ragdolls.cpp \
 	src/animation/skeletal/retargeting/retargeting.cpp \
+	src/animation/skeletal/roving/roving.cpp \
 	src/animation/skeletal/sampling/sampling.cpp \
 	src/animation/skeletal/sending/sending.cpp \
 	src/animation/skeletal/shelf/shelf.cpp \
@@ -632,6 +633,7 @@ SOURCES = \
 	src/play/posture/posture.cpp \
 	src/play/ragdolling/ragdolling.cpp \
 	src/play/recording/recording.cpp \
+	src/play/roving/roving.cpp \
 	src/play/session/session.cpp \
 	src/play/shadowing/shadowing.cpp \
 	src/play/shelf/shelf.cpp \
@@ -1089,6 +1091,7 @@ SOURCES = \
 	src/tests/replication_tests/replication_tests.cpp \
 	src/tests/retarget_tests/retarget_tests.cpp \
 	src/tests/rigs_tests/rigs_tests.cpp \
+	src/tests/roving_tests/roving_tests.cpp \
 	src/tests/runner/runner.cpp \
 	src/tests/scene_tests/scene_tests.cpp \
 	src/tests/scenes_tests/scenes_tests.cpp \
@@ -1414,6 +1417,7 @@ HEADERS = \
 	src/animation/skeletal/poses/poses.h \
 	src/animation/skeletal/ragdolls/ragdolls.h \
 	src/animation/skeletal/retargeting/retargeting.h \
+	src/animation/skeletal/roving/roving.h \
 	src/animation/skeletal/sampling/sampling.h \
 	src/animation/skeletal/sending/sending.h \
 	src/animation/skeletal/shelf/shelf.h \
@@ -2004,6 +2008,7 @@ HEADERS = \
 	src/play/posture/posture.h \
 	src/play/ragdolling/ragdolling.h \
 	src/play/recording/recording.h \
+	src/play/roving/roving.h \
 	src/play/session/session.h \
 	src/play/shadowing/shadowing.h \
 	src/play/shelf/shelf.h \
@@ -2475,6 +2480,7 @@ HEADERS = \
 	src/tests/replication_tests/replication_tests.h \
 	src/tests/retarget_tests/retarget_tests.h \
 	src/tests/rigs_tests/rigs_tests.h \
+	src/tests/roving_tests/roving_tests.h \
 	src/tests/runner/runner.h \
 	src/tests/scene_tests/scene_tests.h \
 	src/tests/scenes_tests/scenes_tests.h \

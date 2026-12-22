@@ -178,6 +178,17 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::rove_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::rove_3d, rove, .tip = "The rove file in the game's folder, such as hero.rove" ),
+		ROWS_FIELD ( lathe::rove_3d, wanted, .tip = "Which way and how fast the character should go, in meters a second in the world" ),
+		ROWS_FIELD ( lathe::rove_3d, waited, .tip = "The seconds since the last search" ),
+		ROWS_FIELD ( lathe::rove_3d, cost, .tip = "How far the pose it last chose was from what was asked for" ),
+		ROWS_FIELD ( lathe::rove_3d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::sway_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::sway_3d, joint, .tip = "The topmost joint that sways, with everything below it" ),

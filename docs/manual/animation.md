@@ -890,6 +890,64 @@ Every change is one undo step, and undoing writes the file back byte for byte:
 | `rig_grip_remove path= grip=` | Removes a grip; the controls it set stay |
 | `rig_set id=@N name= value=` | Sets a control of one character, or hands it back to the rig without `value` |
 
+## Roving
+
+`rove_3d` plays a character's walks, runs, starts and turns by looking for the place in a list of clips that best fits how the character stands now and where it is asked to go. There are no states or transitions to draw: the game says how fast to go and which way, and more clips give it more to choose from.
+
+| Field of `rove_3d` | Default | Meaning |
+| --- | --- | --- |
+| `rove` | none | the rove file that lists the clips |
+| `wanted` | 0 0 0 | where to go, in meters a second in the world; `y` is not used |
+| `waited` | 0 | the seconds since the last search |
+| `cost` | 0 | how far the place it plays was from what was asked for, at the last search |
+
+```
+void game::steer ( lathe::query < lathe::rove_3d&, const intent& > walkers ) {
+
+	for ( auto [ rove, one ] : walkers )
+		rove.wanted = one.direction * one.speed;
+
+}
+```
+
+The character needs a `skeleton_3d` and an `animator_3d` without a machine. Roving sets that animator's `clip`, `next` and times, so fades, events, root motion and rewinding work as they do for a clip played by hand. With `root_motion` on, the clips move the character. The game turns it: `rotation` decides what is forward, and a clip's own turning is not used.
+
+The list is a `.rove` file:
+
+```
+{
+	"every": 0.1,
+	"fade": 0.25,
+	"response": 0.1,
+	"keep": 0.15,
+	"path": 1,
+	"pose": 0.35,
+	"joints": [ "Foot L", "Foot R" ],
+	"clips": [
+		{ "clip": "Idle" },
+		{ "clip": "Walk" },
+		{ "clip": "Stop", "loop": false, "bias": 0.05 },
+		{ "clip": "Jog in place", "going": [ 0, 2.6 ] }
+	]
+}
+```
+
+| Setting | Meaning |
+| --- | --- |
+| `every` | Seconds between searches |
+| `fade` | Seconds it takes to go over to a new place |
+| `response` | How soon the character is expected to go as asked: with 0.1 it is 63% of the way there after a tenth of a second. Longer suits a list with clips that start and stop |
+| `keep` | How much closer another place has to be before it is taken, as a share: 0.15 is 15% |
+| `path`, `pose` | How much going where it is asked counts, and how much looking like it does now |
+| `joints` | Up to 8 joints whose places and speeds are compared; both feet when left out |
+| `loop` | Off for a clip that plays once. It is left before its end, and not entered where less than a fade would be left to play |
+| `bias` | Added to the cost of a clip, so that it is taken only when it fits better by that much |
+| `going` | Meters a second sideways and forward, for a clip that stays on the spot |
+
+When the file is first used every clip is measured 30 times a second: where the hips will have gone after 0.2, 0.4 and 0.7 seconds, how fast they go, and where each joint is and how fast it moves. Each measure is divided by how much it varies over all the clips, so meters and meters a second weigh the same. A search compares those with the place playing now and the path that is asked for. Measures are kept in blocks of 16 with their least and most, and a block that cannot hold anything closer is passed over whole. The search always finds what comparing every one would.
+
+A rove file can list 256 clips. It is read again when it is saved, and when the model or its clips change.
+
 ## Tying joints
 
 A `tie_3d` on an entity under a character ties one of its joints to another joint or to an entity, on each tick, after the goals and the feet and before anything sways. A character can have any number, and a later tie sees what the earlier ones did.

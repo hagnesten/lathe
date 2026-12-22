@@ -50,6 +50,7 @@
     <ClCompile Include="src\animation\skeletal\poses\poses.cpp" />
     <ClCompile Include="src\animation\skeletal\ragdolls\ragdolls.cpp" />
     <ClCompile Include="src\animation\skeletal\retargeting\retargeting.cpp" />
+    <ClCompile Include="src\animation\skeletal\roving\roving.cpp" />
     <ClCompile Include="src\animation\skeletal\sampling\sampling.cpp" />
     <ClCompile Include="src\animation\skeletal\sending\sending.cpp" />
     <ClCompile Include="src\animation\skeletal\shelf\shelf.cpp" />
@@ -600,6 +601,7 @@
     <ClCompile Include="src\play\posture\posture.cpp" />
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp" />
     <ClCompile Include="src\play\recording\recording.cpp" />
+    <ClCompile Include="src\play\roving\roving.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
     <ClCompile Include="src\play\shadowing\shadowing.cpp" />
     <ClCompile Include="src\play\shelf\shelf.cpp" />
@@ -1057,6 +1059,7 @@
     <ClCompile Include="src\tests\replication_tests\replication_tests.cpp" />
     <ClCompile Include="src\tests\retarget_tests\retarget_tests.cpp" />
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp" />
+    <ClCompile Include="src\tests\roving_tests\roving_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
     <ClCompile Include="src\tests\scenes_tests\scenes_tests.cpp" />
@@ -1382,6 +1385,7 @@
     <ClInclude Include="src\animation\skeletal\poses\poses.h" />
     <ClInclude Include="src\animation\skeletal\ragdolls\ragdolls.h" />
     <ClInclude Include="src\animation\skeletal\retargeting\retargeting.h" />
+    <ClInclude Include="src\animation\skeletal\roving\roving.h" />
     <ClInclude Include="src\animation\skeletal\sampling\sampling.h" />
     <ClInclude Include="src\animation\skeletal\sending\sending.h" />
     <ClInclude Include="src\animation\skeletal\shelf\shelf.h" />
@@ -1959,6 +1963,7 @@
     <ClInclude Include="src\play\posture\posture.h" />
     <ClInclude Include="src\play\ragdolling\ragdolling.h" />
     <ClInclude Include="src\play\recording\recording.h" />
+    <ClInclude Include="src\play\roving\roving.h" />
     <ClInclude Include="src\play\session\session.h" />
     <ClInclude Include="src\play\shadowing\shadowing.h" />
     <ClInclude Include="src\play\shelf\shelf.h" />
@@ -2430,6 +2435,7 @@
     <ClInclude Include="src\tests\replication_tests\replication_tests.h" />
     <ClInclude Include="src\tests\retarget_tests\retarget_tests.h" />
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h" />
+    <ClInclude Include="src\tests\roving_tests\roving_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />
     <ClInclude Include="src\tests\scenes_tests\scenes_tests.h" />

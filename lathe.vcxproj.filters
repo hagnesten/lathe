@@ -85,6 +85,9 @@
     <Filter Include="src\animation\skeletal\retargeting">
       <UniqueIdentifier>{AFA633E0-5DBB-1660-94F5-37D1FDEC82AF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\roving">
+      <UniqueIdentifier>{C69CDAB9-39C0-B326-9CD2-2F3C91F82030}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\sampling">
       <UniqueIdentifier>{82D69290-588C-2C93-D1B3-5D8F9C686A82}</UniqueIdentifier>
     </Filter>
@@ -2068,6 +2071,9 @@
     <Filter Include="src\play\recording">
       <UniqueIdentifier>{325BD0FB-1687-96AC-D352-2DC74409BB90}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\roving">
+      <UniqueIdentifier>{F2541589-96D9-8BF5-594E-5864C611ECA1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\session">
       <UniqueIdentifier>{875A6F5F-CCF4-C78C-DFAF-37BF4B45071F}</UniqueIdentifier>
     </Filter>
@@ -3595,6 +3601,9 @@
     <Filter Include="src\tests\rigs_tests">
       <UniqueIdentifier>{08068BD5-7F83-7F30-4953-24FDF6969094}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\roving_tests">
+      <UniqueIdentifier>{C6E1B15D-0224-D588-75DE-F0298B486AF1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\runner">
       <UniqueIdentifier>{A7371B77-0970-58E8-BBFF-23BE3D0CF767}</UniqueIdentifier>
     </Filter>
@@ -4634,6 +4643,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\retargeting\retargeting.cpp">
       <Filter>src\animation\skeletal\retargeting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\roving\roving.cpp">
+      <Filter>src\animation\skeletal\roving</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\sampling\sampling.cpp">
       <Filter>src\animation\skeletal\sampling</Filter>
@@ -6285,6 +6297,9 @@
     <ClCompile Include="src\play\recording\recording.cpp">
       <Filter>src\play\recording</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\roving\roving.cpp">
+      <Filter>src\play\roving</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\session\session.cpp">
       <Filter>src\play\session</Filter>
     </ClCompile>
@@ -7656,6 +7671,9 @@
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp">
       <Filter>src\tests\rigs_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\roving_tests\roving_tests.cpp">
+      <Filter>src\tests\roving_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\runner\runner.cpp">
       <Filter>src\tests\runner</Filter>
     </ClCompile>
@@ -8626,6 +8644,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\retargeting\retargeting.h">
       <Filter>src\animation\skeletal\retargeting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\roving\roving.h">
+      <Filter>src\animation\skeletal\roving</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\sampling\sampling.h">
       <Filter>src\animation\skeletal\sampling</Filter>
@@ -10358,6 +10379,9 @@
     <ClInclude Include="src\play\recording\recording.h">
       <Filter>src\play\recording</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\roving\roving.h">
+      <Filter>src\play\roving</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\session\session.h">
       <Filter>src\play\session</Filter>
     </ClInclude>
@@ -11770,6 +11794,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h">
       <Filter>src\tests\rigs_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\roving_tests\roving_tests.h">
+      <Filter>src\tests\roving_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\runner\runner.h">
       <Filter>src\tests\runner</Filter>

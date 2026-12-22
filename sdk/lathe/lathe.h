@@ -1514,6 +1514,16 @@ namespace lathe {
 
 	};
 
+	struct rove_3d {
+
+		text rove;
+		vector3 wanted;
+		float waited = 0.0f;
+		float cost = 0.0f;
+		uint32_t spare = 0;
+
+	};
+
 	struct sway_3d {
 
 		text joint;
