@@ -10,7 +10,7 @@
 #define SHARED_POSE_AWAY_TO 110
 #define SHARED_POSE_STATE_MOST 32
 #define SHARED_POSE_SWING_TICKS 150
-#define SHARED_POSE_HASH 0xa3a9f3cbb78a74e2ull
+#define SHARED_POSE_HASH 0xe0f836b4544b78bcull
 
 namespace tests {
 
