@@ -1,0 +1,138 @@
+#pragma once
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/containers/table/table.h"
+#include "stock/formats/lines/lines.h"
+#include "stock/math/transforms/transforms.h"
+#include "stock/strings/text/text.h"
+#include "stock/strings/writer/writer.h"
+#include "content/guests/casting/casting.h"
+
+#define TURNING_DEEPEST 256
+#define TURNING_ORDER_LATE 1000000ll
+#define TURNING_FLAT 0.02
+#define TURNING_WHOLE_MOST 16000000.0f
+#define TURNING_QUARTER 0.70710678118654752
+#define TURNING_CUBE 10202
+#define TURNING_CYLINDER 10206
+#define TURNING_BALL 10207
+#define TURNING_CAPSULE 10208
+#define TURNING_PLANE 10209
+#define TURNING_CARD 10210
+#define TURNING_BUILT_IN 0xE000000000000000ull
+
+namespace content {
+
+	struct guest_material {
+
+		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float metal = 0.0f;
+		float rough = 0.5f;
+		bool pictured = false;
+
+	};
+
+	struct guest_script {
+
+		int32_t file = CENSUS_NONE;
+		int32_t uses = 0;
+		stock::list < stock::text > values;
+		stock::list < stock::text > places;
+
+	};
+
+	struct guest_tally {
+
+		stock::table < stock::text, int32_t > left;
+		stock::table < int32_t, int32_t > script_at;
+		stock::list < guest_script > scripts;
+		int32_t entities = 0;
+
+	};
+
+	struct guest_stand {
+
+		int32_t object = CENSUS_NONE;
+		int32_t place = CENSUS_NONE;
+		int64_t order = 0;
+		stock::list < int32_t > others;
+		stock::list < int32_t > kids;
+
+	};
+
+	struct guest_turn {
+
+		guest_company& company;
+		const guest_cast& cast;
+		stock::text prefix;
+		stock::text source;
+		guest_tally& tally;
+		stock::lines_writer& out;
+		uint64_t salt = 0;
+		int32_t depth = 0;
+		stock::list < guest_stand > stands;
+		stock::table < int64_t, int32_t > stand_at;
+
+	};
+
+	bool turning_scene ( guest_company& company, int32_t file, const stock::text& prefix, guest_tally& tally, stock::lines_writer& out, stock::text& why );
+
+	void turning_gather ( guest_turn& turn, stock::list < int32_t >& roots );
+
+	void turning_sort ( guest_turn& turn, stock::list < int32_t >& list );
+
+	int64_t turning_order ( const guest_turn& turn, const guest_part& place );
+
+	void turning_stand ( guest_turn& turn, int32_t stand, uint64_t above, int32_t order, bool moved );
+
+	bool turning_body ( guest_turn& turn, const guest_stand& stand, uint64_t key );
+
+	void turning_shown ( guest_turn& turn, const guest_stand& stand, uint64_t key, const stock::text& name );
+
+	void turning_solid ( guest_turn& turn, uint64_t key, const stock::text& name, int64_t mesh, const guest_material& look );
+
+	void turning_mesh ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file );
+
+	void turning_model ( guest_turn& turn, uint64_t key, const stock::text& name, int32_t file, const stock::transform& taken );
+
+	void turning_solids ( guest_turn& turn, const guest_stand& stand, uint64_t key, bool body, bool moved );
+
+	bool turning_collider ( guest_turn& turn, const guest_stand& stand, const guest_part& part, uint64_t key, bool& turned );
+
+	void turning_light ( guest_turn& turn, const guest_part& part, uint64_t key );
+
+	void turning_camera ( guest_turn& turn, const guest_part& part, uint64_t key );
+
+	void turning_sound ( guest_turn& turn, const guest_part& part, uint64_t key );
+
+	void turning_card ( guest_turn& turn, const guest_part& part, uint64_t key );
+
+	void turning_script ( guest_turn& turn, const guest_part& part, const stock::text& name );
+
+	guest_material turning_material ( guest_turn& turn, const guest_link& link );
+
+	guest_link turning_material_link ( const guest_turn& turn, const guest_part& part );
+
+	stock::transform turning_place ( const guest_turn& turn, const guest_part& place );
+
+	void turning_entity ( guest_turn& turn, uint64_t key, const stock::text& name, uint64_t above, int32_t order );
+
+	void turning_transform ( guest_turn& turn, uint64_t key, const stock::transform& at );
+
+	void turning_field ( guest_turn& turn, uint64_t key, const char* field );
+
+	void turning_numbers ( guest_turn& turn, uint64_t key, const char* field, const double* values, int32_t count );
+
+	void turning_value ( stock::writer& to, double value );
+
+	void turning_number ( guest_turn& turn, uint64_t key, const char* field, double value );
+
+	void turning_truth ( guest_turn& turn, uint64_t key, const char* field, bool value );
+
+	void turning_words ( guest_turn& turn, uint64_t key, const char* field, const stock::text& value );
+
+	void turning_left ( guest_tally& tally, const stock::text& what );
+
+	uint64_t turning_key ( const guest_turn& turn, int64_t id, int32_t salt );
+
+}

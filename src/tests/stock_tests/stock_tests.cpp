@@ -467,6 +467,7 @@ void tests::utf8_reads_and_writes_every_length ( check& report ) {
 	report.same ( stock::utf8_write ( 0xD800, bytes ), 3, "a surrogate is written as the replacement" );
 	report.expect ( static_cast < uint8_t > ( bytes [ 0 ] ) == 0xEF && static_cast < uint8_t > ( bytes [ 1 ] ) == 0xBF && static_cast < uint8_t > ( bytes [ 2 ] ) == 0xBD, "the replacement bytes" );
 	report.expect ( stock::utf8_valid ( bytes, 3 ), "a real replacement character is valid" );
+	report.same ( stock::utf8_mended ( "a\xFFz\xC3\xA9\xC3", 6 ), "a\xEF\xBF\xBDz\xC3\xA9\xEF\xBF\xBD", "bad bytes are replaced and the rest stays" );
 
 }
 

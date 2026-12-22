@@ -802,6 +802,24 @@
     <Filter Include="src\content\following">
       <UniqueIdentifier>{9EF0A194-BC9B-8AF9-5CA2-E7A138409B61}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\guests">
+      <UniqueIdentifier>{9B0F0BC7-096F-52DA-4CF0-E475894DC6CF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\guests\bringing">
+      <UniqueIdentifier>{7163B327-F906-345B-1421-95F5FCDFDCB0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\guests\casting">
+      <UniqueIdentifier>{E3E86252-B25D-F839-BE93-9EFC2128D649}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\guests\census">
+      <UniqueIdentifier>{FE7F16EE-A5A1-D6C9-7263-0563CCB97A5C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\guests\sheets">
+      <UniqueIdentifier>{B74A5FF9-CC52-2688-4159-5997C054E895}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\guests\turning">
+      <UniqueIdentifier>{237C523C-7E15-C39A-C3C3-C0C2ECE53C29}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\ids">
       <UniqueIdentifier>{2803A3F3-068D-70BC-B697-15C30D804686}</UniqueIdentifier>
     </Filter>
@@ -4066,6 +4084,9 @@
     <Filter Include="src\tests\guessing_tests">
       <UniqueIdentifier>{7666EBFE-55C7-6C65-5B95-B234F1A479E1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\guests_tests">
+      <UniqueIdentifier>{00402762-B998-B691-890C-F899C1983F35}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\gui_tests">
       <UniqueIdentifier>{BCCBF095-190C-8F2E-642D-A5F6BE187C89}</UniqueIdentifier>
     </Filter>
@@ -6479,6 +6500,21 @@
     </ClCompile>
     <ClCompile Include="src\content\following\following.cpp">
       <Filter>src\content\following</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\guests\bringing\bringing.cpp">
+      <Filter>src\content\guests\bringing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\guests\casting\casting.cpp">
+      <Filter>src\content\guests\casting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\guests\census\census.cpp">
+      <Filter>src\content\guests\census</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\guests\sheets\sheets.cpp">
+      <Filter>src\content\guests\sheets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\guests\turning\turning.cpp">
+      <Filter>src\content\guests\turning</Filter>
     </ClCompile>
     <ClCompile Include="src\content\ids\ids.cpp">
       <Filter>src\content\ids</Filter>
@@ -9282,6 +9318,9 @@
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp">
       <Filter>src\tests\guessing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\guests_tests\guests_tests.cpp">
+      <Filter>src\tests\guests_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp">
       <Filter>src\tests\gui_tests</Filter>
     </ClCompile>
@@ -11620,6 +11659,21 @@
     </ClInclude>
     <ClInclude Include="src\content\following\following.h">
       <Filter>src\content\following</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\guests\bringing\bringing.h">
+      <Filter>src\content\guests\bringing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\guests\casting\casting.h">
+      <Filter>src\content\guests\casting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\guests\census\census.h">
+      <Filter>src\content\guests\census</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\guests\sheets\sheets.h">
+      <Filter>src\content\guests\sheets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\guests\turning\turning.h">
+      <Filter>src\content\guests\turning</Filter>
     </ClInclude>
     <ClInclude Include="src\content\ids\ids.h">
       <Filter>src\content\ids</Filter>
@@ -14545,6 +14599,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\guessing_tests\guessing_tests.h">
       <Filter>src\tests\guessing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\guests_tests\guests_tests.h">
+      <Filter>src\tests\guests_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\gui_tests\gui_tests.h">
       <Filter>src\tests\gui_tests</Filter>

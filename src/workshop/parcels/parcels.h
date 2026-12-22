@@ -11,6 +11,7 @@ namespace workshop {
 	struct parcel_clash {
 
 		stock::text path;
+		stock::text folder;
 		stock::text first;
 		int32_t count = 0;
 		int32_t code = 0;

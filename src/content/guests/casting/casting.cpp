@@ -1,0 +1,497 @@
+#include "content/guests/casting/casting.h"
+#include "models/loading/loading.h"
+#include "os/files/files/files.h"
+#include "stock/memory/allocator/allocator.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/numbers/parsing/parsing.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+content::guest_company::~guest_company ( ) {
+
+	for ( guest_cast* one : casts )
+		stock::destroy ( one );
+
+	for ( sheet* one : sheets )
+		stock::destroy ( one );
+
+}
+
+const content::guest_cast& content::casting_of ( guest_company& company, int32_t file, int32_t depth ) {
+
+	const int32_t* found = company.cast_at.find ( file );
+
+	if ( found )
+		return *company.casts [ *found ];
+
+	guest_cast& made = *stock::create < guest_cast > ( stock::memory_tag::ASSETS );
+	const guest_file& from = company.census.files [ file ];
+	sheet* read = nullptr;
+
+	company.cast_at.set ( file, company.casts.count ( ) );
+	company.casts.push ( &made );
+	made.busy = true;
+
+	if ( from.asset == asset_kind::MODEL ) {
+
+		casting_model ( company, file, made );
+
+	} else if ( casting_sheet ( company, from, read, made.wrong ) ) {
+
+		casting_fill ( company, *read, made, depth );
+		made.ready = made.wrong.empty ( );
+
+	}
+
+	made.busy = false;
+
+	return made;
+
+}
+
+bool content::casting_sheet ( guest_company& company, const guest_file& file, sheet*& out, stock::text& why ) {
+
+	const int32_t* found = company.sheet_at.find ( file.relative );
+	stock::list < uint8_t > held;
+
+	if ( found ) {
+
+		out = company.sheets [ *found ];
+		return true;
+
+	}
+
+	if ( os::file_load ( file.path, held ) != os::file_error::NONE ) {
+
+		why = stock::text ( "it cannot be read" );
+		return false;
+
+	}
+
+	if ( held.count ( ) < 5 || !stock::bytes_equal ( held.data ( ), "%YAML", 5 ) ) {
+
+		why = stock::text ( "it is not kept as text; in Unity set Edit, Project Settings, Editor, Asset Serialization to Force Text, and save the project" );
+		return false;
+
+	}
+
+	out = stock::create < sheet > ( stock::memory_tag::ASSETS );
+	company.sheets.push ( out );
+
+	if ( !sheets_read ( reinterpret_cast < const char* > ( held.data ( ) ), held.count ( ), *out, why ) )
+		return false;
+
+	company.sheet_at.set ( file.relative, company.sheets.count ( ) - 1 );
+
+	return true;
+
+}
+
+void content::casting_fill ( guest_company& company, const sheet& from, guest_cast& out, int32_t depth ) {
+
+	for ( const sheet_page& page : from.pages ) {
+
+		int32_t body = from.nodes [ page.root ].first;
+		guest_link source = casting_link ( from, sheets_child ( from, body, "m_CorrespondingSourceObject" ) );
+
+		if ( body < 0 )
+			continue;
+
+		if ( page.stripped ) {
+
+			guest_link instance = casting_link ( from, sheets_child ( from, body, "m_PrefabInstance" ) );
+
+			if ( source.file != 0 && instance.file != 0 && page.id != casting_masked ( source.file, instance.file ) )
+				out.same.set ( page.id, casting_masked ( source.file, instance.file ) );
+
+			continue;
+
+		}
+
+		if ( page.type == CASTING_INSTANCE )
+			continue;
+
+		guest_part& made = out.parts.emplace ( );
+
+		made.id = page.id;
+		made.type = page.type;
+		made.from = &from;
+		made.node = body;
+		made.owner = casting_link ( from, sheets_child ( from, body, "m_GameObject" ) ).file;
+		made.father = casting_link ( from, sheets_child ( from, body, "m_Father" ) ).file;
+
+		if ( !out.known.has ( page.id ) )
+			out.known.set ( page.id, out.parts.count ( ) - 1 );
+
+	}
+
+	for ( const sheet_page& page : from.pages )
+		if ( page.type == CASTING_INSTANCE && !page.stripped && out.wrong.empty ( ) )
+			casting_instance ( company, from, page, out, depth );
+
+	for ( guest_part& one : out.parts ) {
+
+		one.owner = casting_same ( out, one.owner );
+		one.father = casting_same ( out, one.father );
+
+	}
+
+	casting_drop_under ( out );
+
+	for ( const guest_part& one : out.parts )
+		if ( out.root == 0 && !one.gone && one.father == 0 && ( one.type == CASTING_PLACE || one.type == CASTING_RECTANGLE ) )
+			out.root = one.id;
+
+}
+
+void content::casting_model ( guest_company& company, int32_t file, guest_cast& out ) {
+
+	const guest_model& look = casting_model_look ( company, file );
+	guest_part object;
+	guest_part place;
+
+	object.id = 1;
+	object.type = CASTING_OBJECT;
+	object.model = file;
+	place.id = 2;
+	place.type = CASTING_PLACE;
+	place.model = file;
+	place.owner = 1;
+	out.parts.push ( object );
+	out.parts.push ( place );
+	out.known.set ( 1, 0 );
+	out.known.set ( 2, 1 );
+	out.root = 2;
+	out.ready = look.fine;
+
+	if ( !look.fine )
+		out.wrong = stock::text ( "Lathe cannot read the model" );
+
+}
+
+const content::guest_model& content::casting_model_look ( guest_company& company, int32_t file ) {
+
+	const guest_model* found = company.models.find ( file );
+
+	if ( found )
+		return *found;
+
+	models::model held;
+	guest_model made;
+	stock::text why;
+	int32_t roots = 0;
+	int32_t last = -1;
+
+	made.fine = models::model_load ( company.census.files [ file ].path, held, why );
+
+	for ( int32_t i = 0; i < held.nodes.count ( ); i++ ) {
+
+		bool shown = false;
+
+		if ( held.nodes [ i ].parent < 0 ) {
+
+			roots++;
+			made.root = held.nodes [ i ].rest;
+
+		}
+
+		for ( const models::model_part& part : held.parts )
+			shown = shown || part.node == i;
+
+		made.meshes += shown ? 1 : 0;
+		last = shown ? i : last;
+
+	}
+
+	made.single = roots == 1;
+
+	if ( last >= 0 )
+		made.mesh = models::model_split ( held.nodes [ last ].rest_world );
+
+	if ( held.nodes.empty ( ) )
+		made.meshes = 1;
+
+	company.models.set ( file, made );
+
+	return *company.models.find ( file );
+
+}
+
+void content::casting_instance ( guest_company& company, const sheet& from, const sheet_page& page, guest_cast& out, int32_t depth ) {
+
+	int32_t body = from.nodes [ page.root ].first;
+	int32_t changes = sheets_child ( from, body, "m_Modification" );
+	guest_link source = casting_link ( from, sheets_child ( from, body, "m_SourcePrefab" ) );
+	guest_link parent = casting_link ( from, sheets_child ( from, changes, "m_TransformParent" ) );
+	const int32_t* found = company.census.known.find ( source.id );
+
+	if ( !found || depth >= CASTING_DEEPEST ) {
+
+		guest_part& lost = out.parts.emplace ( );
+
+		lost.id = page.id;
+		lost.type = CASTING_INSTANCE;
+		lost.from = &from;
+		lost.node = body;
+		return;
+
+	}
+
+	const guest_cast& inner = casting_of ( company, *found, depth + 1 );
+
+	if ( inner.busy || inner.parts.count ( ) + out.parts.count ( ) > CASTING_PARTS_MOST ) {
+
+		out.wrong = inner.busy ? stock::writer ( ).add ( company.census.files [ *found ].relative ).add ( " holds itself" ).take ( ) : stock::text ( "it has more parts than Lathe takes" );
+		return;
+
+	}
+
+	for ( const guest_part& one : inner.parts ) {
+
+		guest_part& made = out.parts.push ( one );
+
+		made.id = casting_masked ( one.id, page.id );
+		made.mask = one.mask ^ page.id;
+		made.owner = one.owner == 0 ? 0 : casting_masked ( one.owner, page.id );
+		made.father = one.father == 0 ? 0 : casting_masked ( one.father, page.id );
+
+		if ( one.id == inner.root )
+			made.father = parent.file;
+
+		out.known.set ( made.id, out.parts.count ( ) - 1 );
+
+	}
+
+	for ( int32_t i = 0; i < inner.same.count ( ); i++ )
+		out.same.set ( casting_masked ( inner.same.keys [ i ], page.id ), casting_masked ( inner.same.values [ i ], page.id ) );
+
+	bool model = company.census.files [ *found ].asset == asset_kind::MODEL;
+
+	if ( model ) {
+
+		for ( const sheet_page& other : from.pages ) {
+
+			int32_t inside = from.nodes [ other.root ].first;
+
+			if ( !other.stripped || casting_link ( from, sheets_child ( from, inside, "m_PrefabInstance" ) ).file != page.id )
+				continue;
+
+			out.same.set ( other.id, casting_masked ( other.type == CASTING_OBJECT ? 1 : 2, page.id ) );
+
+		}
+
+	}
+
+	casting_changes ( from, sheets_child ( from, changes, "m_Modifications" ), page.id, model, out );
+	casting_drop ( from, sheets_child ( from, changes, "m_RemovedComponents" ), page.id, out );
+	casting_drop ( from, sheets_child ( from, changes, "m_RemovedGameObjects" ), page.id, out );
+
+}
+
+void content::casting_changes ( const sheet& from, int32_t list, int64_t instance, bool model, guest_cast& out ) {
+
+	int64_t root = 0;
+
+	for ( int32_t at = list < 0 ? SHEETS_NONE : from.nodes [ list ].first; model && root == 0 && at >= 0; at = from.nodes [ at ].next )
+		if ( sheets_text ( from, sheets_child ( from, at, "propertyPath" ) ).starts ( "m_LocalPosition" ) )
+			root = casting_link ( from, sheets_child ( from, at, "target" ) ).file;
+
+	for ( int32_t at = list < 0 ? SHEETS_NONE : from.nodes [ list ].first; at >= 0; at = from.nodes [ at ].next ) {
+
+		int64_t target = casting_link ( from, sheets_child ( from, at, "target" ) ).file;
+		guest_change made;
+
+		made.path = sheets_text ( from, sheets_child ( from, at, "propertyPath" ) );
+		made.value = sheets_text ( from, sheets_child ( from, at, "value" ) );
+		made.link = casting_link ( from, sheets_child ( from, at, "objectReference" ) );
+
+		if ( model ) {
+
+			bool object = made.path == "m_Name" || made.path == "m_IsActive";
+
+			if ( object || target == root )
+				out.same.set ( casting_masked ( target, instance ), casting_masked ( object ? 1 : 2, instance ) );
+
+		}
+
+		guest_part* part = target == 0 ? nullptr : casting_part ( out, casting_same ( out, casting_masked ( target, instance ) ) );
+
+		if ( part )
+			part->changes.push ( stock::move ( made ) );
+
+	}
+
+}
+
+void content::casting_drop ( const sheet& from, int32_t list, int64_t instance, guest_cast& out ) {
+
+	for ( int32_t at = list < 0 ? SHEETS_NONE : from.nodes [ list ].first; at >= 0; at = from.nodes [ at ].next ) {
+
+		guest_part* part = casting_part ( out, casting_same ( out, casting_masked ( casting_link ( from, at ).file, instance ) ) );
+
+		if ( part )
+			part->gone = true;
+
+	}
+
+}
+
+void content::casting_drop_under ( guest_cast& out ) {
+
+	for ( bool more = true; more; ) {
+
+		more = false;
+
+		for ( guest_part& one : out.parts ) {
+
+			const guest_part* owner = one.owner == 0 ? nullptr : casting_part ( out, one.owner );
+			const guest_part* father = one.father == 0 ? nullptr : casting_part ( out, one.father );
+			bool place = one.type == CASTING_PLACE || one.type == CASTING_RECTANGLE;
+
+			if ( one.gone || !( ( owner && owner->gone ) || ( father && father->gone ) ) )
+				continue;
+
+			one.gone = true;
+			more = true;
+
+			guest_part* object = place ? casting_part ( out, one.owner ) : nullptr;
+
+			if ( object )
+				object->gone = true;
+
+		}
+
+	}
+
+}
+
+content::guest_link content::casting_link ( const sheet& from, int32_t node ) {
+
+	guest_link made;
+	int32_t id = sheets_child ( from, node, "guid" );
+
+	made.file = sheets_whole ( from, sheets_child ( from, node, "fileID" ), 0 );
+
+	if ( id >= 0 )
+		census_id ( from.letters.data ( ) + from.nodes [ id ].text, from.nodes [ id ].text_size, made.id );
+
+	return made;
+
+}
+
+int64_t content::casting_masked ( int64_t id, int64_t mask ) {
+
+	return mask == 0 ? id : ( id ^ mask ) & CASTING_MASK;
+
+}
+
+int64_t content::casting_same ( const guest_cast& in, int64_t id ) {
+
+	for ( int32_t i = 0; i < CASTING_DEEPEST; i++ ) {
+
+		const int64_t* found = in.same.find ( id );
+
+		if ( !found )
+			break;
+
+		id = *found;
+
+	}
+
+	return id;
+
+}
+
+content::guest_part* content::casting_part ( guest_cast& in, int64_t id ) {
+
+	const int32_t* found = in.known.find ( id );
+
+	return found ? &in.parts [ *found ] : nullptr;
+
+}
+
+const content::guest_part* content::casting_part ( const guest_cast& in, int64_t id ) {
+
+	const int32_t* found = in.known.find ( id );
+
+	return found ? &in.parts [ *found ] : nullptr;
+
+}
+
+const content::guest_change* content::casting_change ( const guest_part& part, const char* first, const char* second ) {
+
+	int32_t head = stock::length ( first );
+
+	for ( int32_t i = part.changes.count ( ) - 1; i >= 0; i-- ) {
+
+		const guest_change& one = part.changes [ i ];
+
+		if ( second ? one.path.size ( ) == head + 1 + stock::length ( second ) && one.path.starts ( first ) && one.path [ head ] == '.' && one.path.ends ( second ) : one.path == first )
+			return &one;
+
+	}
+
+	return nullptr;
+
+}
+
+double content::casting_real ( const guest_part& part, const char* first, const char* second, double otherwise ) {
+
+	const guest_change* change = casting_change ( part, first, second );
+	double value = 0.0;
+
+	if ( change && stock::scan_real ( change->value.get ( ), change->value.size ( ), value ).fine )
+		return value;
+
+	if ( !part.from )
+		return otherwise;
+
+	int32_t node = sheets_child ( *part.from, part.node, first );
+
+	return sheets_real ( *part.from, second ? sheets_child ( *part.from, node, second ) : node, otherwise );
+
+}
+
+int64_t content::casting_whole ( const guest_part& part, const char* first, const char* second, int64_t otherwise ) {
+
+	const guest_change* change = casting_change ( part, first, second );
+	int64_t value = 0;
+
+	if ( change && stock::scan_number ( change->value.get ( ), change->value.size ( ), value ).fine )
+		return value;
+
+	if ( !part.from )
+		return otherwise;
+
+	int32_t node = sheets_child ( *part.from, part.node, first );
+
+	return sheets_whole ( *part.from, second ? sheets_child ( *part.from, node, second ) : node, otherwise );
+
+}
+
+stock::text content::casting_text ( const guest_part& part, const char* first ) {
+
+	const guest_change* change = casting_change ( part, first, nullptr );
+
+	if ( change || !part.from )
+		return change ? change->value : stock::text ( );
+
+	return sheets_text ( *part.from, sheets_child ( *part.from, part.node, first ) );
+
+}
+
+content::guest_link content::casting_points ( const guest_cast& in, const guest_part& part, const char* first ) {
+
+	const guest_change* change = casting_change ( part, first, nullptr );
+
+	if ( change || !part.from )
+		return change ? change->link : guest_link ( );
+
+	guest_link made = casting_link ( *part.from, sheets_child ( *part.from, part.node, first ) );
+
+	if ( made.file != 0 && made.id == guest_id ( ) )
+		made.file = casting_same ( in, casting_masked ( made.file, part.mask ) );
+
+	return made;
+
+}

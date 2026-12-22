@@ -1,4 +1,5 @@
 #include "content/importing/importing.h"
+#include "content/guests/bringing/bringing.h"
 #include "content/parcels/parcels.h"
 #include "content/sidecars/sidecars.h"
 #include "jobs/loops/loops.h"
@@ -13,6 +14,7 @@ int32_t content::importing_files ( const stock::list < stock::text >& files, con
 	stock::text into = stock::path_normalize ( folder );
 	import_plan plan = { out };
 	stock::list < stock::text > parcels;
+	stock::list < stock::text > guests;
 	jobs::pool on;
 	int32_t fine = 0;
 
@@ -25,6 +27,8 @@ int32_t content::importing_files ( const stock::list < stock::text >& files, con
 
 		if ( site && parcels_is ( one ) && !os::file_is_folder ( one ) && os::file_exists ( one ) )
 			parcels.push ( stock::path_normalize ( one ) );
+		else if ( site && census_is ( one ) )
+			guests.push ( stock::path_normalize ( one ) );
 		else
 			importing_one ( plan, stock::path_normalize ( one ), into, 0 );
 
@@ -54,6 +58,9 @@ int32_t content::importing_files ( const stock::list < stock::text >& files, con
 
 	for ( const stock::text& one : parcels )
 		parcels_bring ( one, *site, out, seen );
+
+	for ( const stock::text& one : guests )
+		bringing_project ( one, into, *site, out, seen );
 
 	for ( const import_result& one : out )
 		if ( one.fine && !one.folder )

@@ -3,6 +3,7 @@
 #include "workshop/labeling/labeling.h"
 #include "workshop/listing/listing.h"
 #include "workshop/parcels/parcels.h"
+#include "content/guests/bringing/bringing.h"
 #include "content/importing/importing.h"
 #include "content/database/database.h"
 #include "content/naming/naming.h"
@@ -16,7 +17,7 @@ void workshop::imports_register ( action_registry& registry ) {
 		{
 			.name = "content_import",
 			.title = "Import files",
-			.description = "Copies files and folders into the game's content and gives every picture, model, sound and font a .asset file beside it with its permanent id and import settings. A name already taken gets a number. A .parcel another project exported brings its files to the places they had there.",
+			.description = "Copies files and folders into the game's content and gives every picture, model, sound and font a .asset file beside it with its permanent id and import settings. A name already taken gets a number. A .parcel another project exported brings its files to the places they had there. A Unity project's folder brings its scenes, prefabs and assets, and a list of the scripts to write again.",
 			.menu = "Game/Import files",
 			.keywords = "import add bring copy assets files drag drop",
 			.needs = ACTION_NEEDS_PROJECT,
@@ -25,7 +26,7 @@ void workshop::imports_register ( action_registry& registry ) {
 			.arguments = {
 				{ .name = "files", .tip = "The files or folders to bring in, in full, split by |", .required = true },
 				{ .name = "folder", .tip = "A folder inside the game's folder, named from it (art/heroes) or in full; the folder the Content view shows when left out, else the game's folder" },
-				{ .name = "clash", .kind = argument_kind::CHOICE, .tip = "What to do when a .parcel holds a file that differs from the game's own at the same place: stop and bring nothing, keep the game's, or take the parcel's and put the game's in .lathe/replaced", .fallback = "stop", .choices = "stop keep take" },
+				{ .name = "clash", .kind = argument_kind::CHOICE, .tip = "What to do when a .parcel or a Unity project holds a file that differs from the game's own at the same place: stop and bring nothing, keep the game's, or take the other and put the game's in .lathe/replaced", .fallback = "stop", .choices = "stop keep take" },
 				{ .name = "code", .kind = argument_kind::TRUTH, .tip = "Brings the code and programs a .parcel holds too; the editor builds and runs the game's code, so say yes only to a parcel you trust", .fallback = "false" }
 			}
 		},
@@ -121,8 +122,12 @@ bool workshop::imports_files ( action_context& at, const action_values& given, a
 	site.code = stock::equal ( given.get ( "code" ), "true" );
 	content::importing_files ( files, folder, done, nullptr, &site );
 
-	if ( at.parcel )
+	if ( at.parcel ) {
+
 		parcels_clash_of ( done, *at.parcel );
+		at.parcel->folder = folder;
+
+	}
 
 	if ( !labeling_brought ( at.game->folder, site.root, done, out.message ) )
 		return false;
@@ -159,6 +164,7 @@ bool workshop::imports_report ( const stock::list < content::import_result >& do
 	int32_t kept = 0;
 	int32_t ruled = 0;
 	int32_t packed = 0;
+	stock::text project;
 	parcel_clash clash;
 	stock::text first_why;
 	stock::writer lines;
@@ -169,6 +175,10 @@ bool workshop::imports_report ( const stock::list < content::import_result >& do
 			continue;
 
 		packed += one.packed ? 1 : 0;
+
+		if ( one.packed && project.empty ( ) && !content::parcels_is ( one.from ) )
+			project = stock::path_join ( folder, stock::path_name ( one.from ) );
+
 		same += one.left == content::import_left::SAME ? 1 : 0;
 		kept += one.left == content::import_left::KEPT ? 1 : 0;
 		ruled += one.left == content::import_left::RULED ? 1 : 0;
@@ -214,7 +224,10 @@ bool workshop::imports_report ( const stock::list < content::import_result >& do
 	if ( fine != tried )
 		said.add ( " of " ).number ( tried );
 
-	said.add ( tried == 1 ? " file into " : " files into " ).add ( packed == done.count ( ) && packed > 0 ? stock::text ( "the places they had" ) : folder );
+	said.add ( tried == 1 ? " file into " : " files into " ).add ( !project.empty ( ) ? project : packed == done.count ( ) && packed > 0 ? stock::text ( "the places they had" ) : folder );
+
+	if ( !project.empty ( ) )
+		said.add ( "; " BRINGING_LIST " there lists what is left to do" );
 
 	if ( same > 0 )
 		said.add ( "; " ).number ( same ).add ( " already here" );

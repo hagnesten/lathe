@@ -356,3 +356,25 @@ Tiles from a collection-of-images tileset, tiles whose tileset picture lies outs
 ### Files beside a map
 
 Importing a map file on its own brings the files it names with it when they lie in its folder or below: external tilesets, tileset pictures, image layer pictures and LDtk level files, each with its asset file. When a map names a file that is not where it says, Lathe looks for a file of that name beside the map, so files dragged in together are found. Shipping copies the tileset pictures the tile maps show; a map file that a component of the game names, for game code that reads maps itself, ships with the files beside it.
+
+## Unity projects
+
+A Unity project comes over whole: drop its folder on the editor, or run `content_import files="C:/work/Harbor"`. Lathe knows it by its `Assets` folder and `ProjectSettings/ProjectVersion.txt`, and only reads it. Everything lands in a folder with the project's name, laid out as `Assets` was.
+
+| In Unity | In Lathe |
+| --- | --- |
+| Scenes, `.unity` | `.scene` files with the same names, parents and order |
+| Prefabs, `.prefab` | A scene each. A copy placed in a scene is written out in full, with the changes made to it, also inside other prefabs |
+| Models, pictures, sounds and fonts of the kinds Lathe reads | Copied as they are |
+| Cube, sphere, plane, quad and cylinder | `mesh_3d`, with the color, metal and roughness of their material. A capsule shows as a cylinder |
+| A model, or a mesh that is alone in its model | `model_3d`, on an entity under the object that turns it from Unity's axes to Lathe's |
+| Lights, cameras, sound sources, sprites | `light_3d`, `camera_3d`, `sound_3d`, `sprite_3d` |
+| Rigid bodies; box, sphere and capsule colliders | `rigid_body_3d`, `collider_3d` |
+
+Unity's z points into the screen and Lathe's points out of it, so z changes its sign on the way. What stood on the left still stands on the left.
+
+The project has to keep its files as text. If Unity saved them in its binary form, the import says so for each scene; set Edit, Project Settings, Editor, Asset Serialization to Force Text in Unity and save the project.
+
+`porting.txt` in the new folder lists what a person has to do: every script with the names of its values and the objects it sits on, and how many things of each kind were left out of the scenes. Left out are objects that are switched off, Unity's interface, particles, terrain, animators, colliders in the shape of a mesh, single meshes of a model that has several, and cameras without perspective.
+
+Bringing the project in again changes nothing that is still the same: entities get the same ids each time. Where a file was changed since on either side, the import stops and names it; `clash=keep` keeps yours and `clash=take` takes the new one and puts yours in `.lathe/replaced`.

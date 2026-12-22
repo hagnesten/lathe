@@ -13,6 +13,7 @@
 #include "workshop/views/code/code.h"
 #include "workshop/views/start/start.h"
 #include "workshop/views/leaving/leaving.h"
+#include "workshop/views/output/output.h"
 #include "workshop/views/new_scene/new_scene.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/views/joints/joints.h"
@@ -2188,6 +2189,7 @@ void workshop::shell_brought ( shell& made ) {
 		}
 
 		parcels_clash_of ( run.brought, made.parcel );
+		made.parcel.folder = run.order.folder;
 		made.content.labels_at = SHELL_NEVER;
 		made.content.read_at = SHELL_NEVER;
 		made.content.tree_at = SHELL_NEVER;

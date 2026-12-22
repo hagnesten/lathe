@@ -16,6 +16,8 @@ namespace stock {
 
 	bool utf8_valid ( const char* letters, int32_t amount );
 
+	text utf8_mended ( const char* letters, int32_t amount );
+
 	void widen ( const char* letters, int32_t amount, list < wchar_t >& out );
 
 	text narrow ( const wchar_t* letters, int32_t amount );

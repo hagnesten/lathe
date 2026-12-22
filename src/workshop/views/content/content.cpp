@@ -527,7 +527,7 @@ void workshop::views_content_parcel ( shell& made, const stock::text& root ) {
 	gui::end ( ui );
 
 	if ( keep || take )
-		content::intake_ask ( made.intake, root, files, made.content.folder, take && held.count > 0 ? content::import_clash::TAKE : content::import_clash::KEEP, take && held.count == 0 );
+		content::intake_ask ( made.intake, root, files, held.folder.empty ( ) ? made.content.folder : held.folder, take && held.count > 0 ? content::import_clash::TAKE : content::import_clash::KEEP, take && held.count == 0 );
 
 	if ( keep || take || close )
 		made.parcel = parcel_clash ( );

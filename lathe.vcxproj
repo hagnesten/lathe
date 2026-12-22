@@ -263,6 +263,11 @@
     <ClCompile Include="src\content\depot\keeper\keeper.cpp" />
     <ClCompile Include="src\content\depot\speaking\speaking.cpp" />
     <ClCompile Include="src\content\following\following.cpp" />
+    <ClCompile Include="src\content\guests\bringing\bringing.cpp" />
+    <ClCompile Include="src\content\guests\casting\casting.cpp" />
+    <ClCompile Include="src\content\guests\census\census.cpp" />
+    <ClCompile Include="src\content\guests\sheets\sheets.cpp" />
+    <ClCompile Include="src\content\guests\turning\turning.cpp" />
     <ClCompile Include="src\content\ids\ids.cpp" />
     <ClCompile Include="src\content\importing\importing.cpp" />
     <ClCompile Include="src\content\intake\intake.cpp" />
@@ -1197,6 +1202,7 @@
     <ClCompile Include="src\tests\graphing_tests\graphing_tests.cpp" />
     <ClCompile Include="src\tests\grips_tests\grips_tests.cpp" />
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp" />
+    <ClCompile Include="src\tests\guests_tests\guests_tests.cpp" />
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
     <ClCompile Include="src\tests\guide_tests\guide_tests.cpp" />
     <ClCompile Include="src\tests\handles_tests\handles_tests.cpp" />
@@ -1978,6 +1984,11 @@
     <ClInclude Include="src\content\depot\keeper\keeper.h" />
     <ClInclude Include="src\content\depot\speaking\speaking.h" />
     <ClInclude Include="src\content\following\following.h" />
+    <ClInclude Include="src\content\guests\bringing\bringing.h" />
+    <ClInclude Include="src\content\guests\casting\casting.h" />
+    <ClInclude Include="src\content\guests\census\census.h" />
+    <ClInclude Include="src\content\guests\sheets\sheets.h" />
+    <ClInclude Include="src\content\guests\turning\turning.h" />
     <ClInclude Include="src\content\ids\ids.h" />
     <ClInclude Include="src\content\importing\importing.h" />
     <ClInclude Include="src\content\intake\intake.h" />
@@ -2953,6 +2964,7 @@
     <ClInclude Include="src\tests\graphing_tests\graphing_tests.h" />
     <ClInclude Include="src\tests\grips_tests\grips_tests.h" />
     <ClInclude Include="src\tests\guessing_tests\guessing_tests.h" />
+    <ClInclude Include="src\tests\guests_tests\guests_tests.h" />
     <ClInclude Include="src\tests\gui_tests\gui_tests.h" />
     <ClInclude Include="src\tests\guide_tests\guide_tests.h" />
     <ClInclude Include="src\tests\handles_tests\handles_tests.h" />

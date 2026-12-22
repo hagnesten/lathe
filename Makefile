@@ -269,6 +269,11 @@ SOURCES = \
 	src/content/depot/keeper/keeper.cpp \
 	src/content/depot/speaking/speaking.cpp \
 	src/content/following/following.cpp \
+	src/content/guests/bringing/bringing.cpp \
+	src/content/guests/casting/casting.cpp \
+	src/content/guests/census/census.cpp \
+	src/content/guests/sheets/sheets.cpp \
+	src/content/guests/turning/turning.cpp \
 	src/content/ids/ids.cpp \
 	src/content/importing/importing.cpp \
 	src/content/intake/intake.cpp \
@@ -1229,6 +1234,7 @@ SOURCES = \
 	src/tests/graphing_tests/graphing_tests.cpp \
 	src/tests/grips_tests/grips_tests.cpp \
 	src/tests/guessing_tests/guessing_tests.cpp \
+	src/tests/guests_tests/guests_tests.cpp \
 	src/tests/gui_tests/gui_tests.cpp \
 	src/tests/guide_tests/guide_tests.cpp \
 	src/tests/handles_tests/handles_tests.cpp \
@@ -2010,6 +2016,11 @@ HEADERS = \
 	src/content/depot/keeper/keeper.h \
 	src/content/depot/speaking/speaking.h \
 	src/content/following/following.h \
+	src/content/guests/bringing/bringing.h \
+	src/content/guests/casting/casting.h \
+	src/content/guests/census/census.h \
+	src/content/guests/sheets/sheets.h \
+	src/content/guests/turning/turning.h \
 	src/content/ids/ids.h \
 	src/content/importing/importing.h \
 	src/content/intake/intake.h \
@@ -2998,6 +3009,7 @@ HEADERS = \
 	src/tests/graphing_tests/graphing_tests.h \
 	src/tests/grips_tests/grips_tests.h \
 	src/tests/guessing_tests/guessing_tests.h \
+	src/tests/guests_tests/guests_tests.h \
 	src/tests/gui_tests/gui_tests.h \
 	src/tests/guide_tests/guide_tests.h \
 	src/tests/handles_tests/handles_tests.h \

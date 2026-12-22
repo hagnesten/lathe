@@ -119,6 +119,26 @@ bool stock::utf8_valid ( const char* letters, int32_t amount ) {
 
 }
 
+stock::text stock::utf8_mended ( const char* letters, int32_t amount ) {
+
+	list < char > made;
+
+	made.reserve ( amount );
+
+	for ( int32_t at = 0; at < amount; ) {
+
+		uint32_t code = 0;
+		char bytes [ 4 ];
+
+		at += utf8_read ( letters + at, amount - at, code );
+		made.add ( bytes, utf8_write ( code, bytes ) );
+
+	}
+
+	return text ( made.data ( ), made.count ( ) );
+
+}
+
 void stock::widen ( const char* letters, int32_t amount, list < wchar_t >& out ) {
 
 	out.clear ( );
