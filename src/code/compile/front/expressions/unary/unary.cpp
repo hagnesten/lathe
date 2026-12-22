@@ -244,7 +244,14 @@ code::operand code::expressions_increment ( translation& t, const operand& targe
 
 	bitfields_store ( t, target, convert_materialize ( t, converted ) );
 
-	return post ? old : target;
+	if ( post )
+		return old;
+
+	operand changed = target;
+
+	changed.acted = true;
+
+	return changed;
 
 }
 

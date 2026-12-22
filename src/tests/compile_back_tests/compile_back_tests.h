@@ -7,6 +7,14 @@
 
 namespace tests {
 
+	struct back_access_case {
+
+		const char* letters = nullptr;
+		int32_t loads = 0;
+		int32_t stores = 0;
+
+	};
+
 	struct back_case {
 
 		code::machine_instruction one;
@@ -75,6 +83,8 @@ namespace tests {
 	void assemble_maps_calls_to_landing_pads ( check& report );
 
 	void only_reached_functions_are_generated ( check& report );
+
+	void volatile_objects_are_read_every_time ( check& report );
 
 	void generated_code_fails_fast ( check& report );
 

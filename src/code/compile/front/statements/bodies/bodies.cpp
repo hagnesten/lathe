@@ -126,7 +126,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	for ( int32_t i = 0; i < type.count; i++ ) {
 
 		int32_t name = i < one.parameter_names.count ( ) ? one.parameter_names [ i ] : -1;
-		int32_t parameter_type = t.types.lists [ type.first + i ];
+		int32_t parameter_type = one.parameter_types.empty ( ) ? t.types.lists [ type.first + i ] : one.parameter_types [ i ];
 		int32_t value = ir_parameter ( t.module.functions [ ir ], next + i );
 		bool in_pack = declarations_in_pack ( one.packs, i );
 
@@ -177,6 +177,9 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 			int64_t size = scopes_size ( t, parameter_type );
 			int32_t slot = lower_slot ( t, size > 0 ? size : 8, scopes_align ( t, parameter_type ) );
+
+			if ( types_qualifiers ( t.types, parameter_type ) & TYPES_VOLATILE )
+				lower_volatile ( t, slot );
 
 			lower_store ( t, slot, value );
 			t.variables [ variable_index ].address = slot;

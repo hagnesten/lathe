@@ -30,6 +30,8 @@ namespace code {
 
 	int32_t lower_load ( translation& t, ir_type type, int32_t address );
 
+	void lower_volatile ( translation& t, int32_t value );
+
 	void lower_store ( translation& t, int32_t address, int32_t value );
 
 	void lower_copy ( translation& t, int32_t to, int32_t from, int64_t size );

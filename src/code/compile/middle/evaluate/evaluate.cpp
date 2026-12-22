@@ -12,6 +12,12 @@ bool code::evaluate_fail ( evaluate_state& s, const char* message ) {
 
 }
 
+bool code::evaluate_step ( evaluate_state& s ) {
+
+	return ++s.steps <= EVALUATE_MOST_STEPS || evaluate_fail ( s, "takes more than 50 million steps" );
+
+}
+
 int32_t code::evaluate_region_add ( evaluate_state& s, int64_t size, bool writable ) {
 
 	if ( size < 0 || s.bytes + size > EVALUATE_MOST_BYTES )
@@ -689,11 +695,11 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 			ir_type operand = one.a >= 0 ? s.module->functions [ function_index ].values [ one.a ].type : ir_type::NONE;
 			bool fine = true;
 
-			if ( ++s.steps > EVALUATE_MOST_STEPS ) {
+			if ( !evaluate_step ( s ) ) {
 
 				s.depth--;
 
-				return evaluate_fail ( s, "takes more than 50 million steps" );
+				return false;
 
 			}
 
@@ -725,7 +731,7 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 
 				case ir_op::LOAD:
 
-					fine = evaluate_load ( s, values [ one.a ], one.type, values [ v ] );
+					fine = one.flags & IR_VOLATILE ? evaluate_fail ( s, "reads a volatile object" ) : evaluate_load ( s, values [ one.a ], one.type, values [ v ] );
 
 					break;
 

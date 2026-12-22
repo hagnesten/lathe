@@ -13,6 +13,8 @@ namespace code {
 		int32_t place = 0;
 		int32_t parameters_first = -1;
 		stock::list < int32_t > parameter_names;
+		stock::list < int32_t > parameter_types;
+		stock::list < int32_t > spelled_types;
 		stock::list < int32_t > defaults_first;
 		stock::list < int32_t > defaults_end;
 		uint32_t object_flags = 0;
@@ -32,7 +34,6 @@ namespace code {
 		bool pack_parameter = false;
 		stock::list < parameter_pack > packs;
 		int32_t deduced_pack = -1;
-		uint64_t arrays = 0;
 		token_span needs;
 		int32_t template_index = -1;
 		bool has_arguments = false;
@@ -51,6 +52,8 @@ namespace code {
 
 	int32_t declarations_parameter_type ( translation& t, int32_t type );
 
+	int32_t declarations_take_parameter ( translation& t, int32_t type, declarator& out );
+
 	int32_t declarations_pack_dots ( const translation& t, int32_t from, int32_t end );
 
 	bool declarations_pack_parameter ( translation& t, declarator& out, stock::list < int32_t >& types );
@@ -59,7 +62,7 @@ namespace code {
 
 	int32_t declarations_parameter_scope ( translation& t, int32_t parameters_first );
 
-	int32_t declarations_show_parameters ( translation& t, const declarator& named, const stock::list < int32_t >& types );
+	int32_t declarations_show_parameters ( translation& t, const declarator& named );
 
 	bool declarations_in_pack ( const stock::list < parameter_pack >& packs, int32_t parameter );
 

@@ -254,10 +254,11 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.flags = flags;
 		made.place = named.place;
 		made.parameters_first = named.parameters_first;
-		made.arrays = named.arrays;
 		made.noexcept_first = named.noexcept_first;
 		made.needs = instantiating || specializing ? token_span ( ) : named.needs;
 		made.parameter_names = named.parameter_names;
+		made.parameter_types = named.parameter_types;
+		made.spelled_types = named.spelled_types;
 		made.defaults_first = named.defaults_first;
 		made.defaults_end = named.defaults_end;
 		made.packs = named.packs;
@@ -365,6 +366,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.flags |= FUNCTION_INLINE;
 
 	made.parameter_names = named.parameter_names;
+	made.parameter_types = named.parameter_types;
 	made.packs = named.packs;
 	made.place = named.place;
 

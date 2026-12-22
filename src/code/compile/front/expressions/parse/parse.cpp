@@ -49,12 +49,20 @@ code::operand code::expressions_parse ( translation& t ) {
 
 	while ( read_mark ( t, "," ) && !t.in_angle ) {
 
+		expressions_unused ( t, left );
 		t.at++;
 		left = expressions_assignment ( t );
 
 	}
 
 	return left;
+
+}
+
+void code::expressions_unused ( translation& t, const operand& value ) {
+
+	if ( value.kind == operand_kind::ADDRESS && value.lvalue && !value.acted && ( types_qualifiers ( t.types, value.type ) & TYPES_VOLATILE ) )
+		convert_value ( t, value );
 
 }
 
@@ -171,6 +179,8 @@ code::operand code::expressions_assignment ( translation& t ) {
 				sequence_swap ( *lower_function ( t ), order );
 
 			operand made = expressions_assign ( t, one.mark, left, right, place );
+
+			made.acted = true;
 
 			read_leave ( t );
 

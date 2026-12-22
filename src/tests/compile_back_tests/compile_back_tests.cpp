@@ -1,4 +1,6 @@
 #include "tests/compile_back_tests/compile_back_tests.h"
+#include "tests/compile_front_tests/compile_front_tests.h"
+#include "tests/conformance_tests/conformance_tests.h"
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/back/generate/generate.h"
 #include "os/process/machine/machine.h"
@@ -782,6 +784,54 @@ void tests::only_reached_functions_are_generated ( check& report ) {
 
 }
 
+void tests::volatile_objects_are_read_every_time ( check& report ) {
+
+	const back_access_case cases [ 11 ] = {
+		{ "int f ( ) { int x = 1; x = 2; return x + x; }", 0, 0 },
+		{ "int f ( ) { volatile int x = 1; x = 2; return x + x; }", 2, 2 },
+		{ "int f ( volatile int x ) { return x; }", 1, 1 },
+		{ "void f ( volatile int* p ) { *p; ( void ) *p; *p, *p; }", 4, 0 },
+		{ "void f ( int* p ) { *p; ( void ) *p; *p, *p; }", 0, 0 },
+		{ "void f ( volatile int* p ) { for ( *p; *p; *p ) { } }", 3, 0 },
+		{ "struct s { volatile int a; int b; }; void f ( s* p ) { p->a; p->b; }", 1, 0 },
+		{ "struct s { volatile unsigned a : 3; }; void f ( s* p ) { p->a; }", 1, 0 },
+		{ "int f ( ) { const volatile int x = 4; return x; }", 1, 1 },
+		{ "void f ( volatile int* p ) { *p = 1; ++*p; ( *p )++; }", 2, 3 },
+		{ "volatile int& g ( ); void f ( ) { g ( ); }", 0, 0 }
+	};
+
+	for ( const back_access_case& one : cases ) {
+
+		code::translation* unit = stock::create < code::translation > ( stock::memory_tag::CODE );
+		code::problems problems;
+		code::generated_function out;
+		stock::writer why;
+		int32_t loads = 0;
+		int32_t stores = 0;
+
+		if ( report.expect ( front_translate ( one.letters, *unit, problems ), front_first_problem ( problems ).get ( ) ) && report.expect ( code::generate_function ( unit->module, 0, -1, out, why ), one.letters ) ) {
+
+			const code::ir_function& made = unit->module.functions [ 0 ];
+
+			for ( const code::ir_block& block : made.blocks )
+				for ( int32_t at : block.code ) {
+
+					loads += made.values [ at ].op == code::ir_op::LOAD ? 1 : 0;
+					stores += made.values [ at ].op == code::ir_op::STORE ? 1 : 0;
+
+				}
+
+			report.expect ( loads == one.loads && stores == one.stores, one.letters );
+
+		}
+
+		stock::destroy ( unit );
+
+	}
+	conform_refused ( "constexpr int f ( ) { volatile int x = 1; return x; }\nstatic_assert ( f ( ) == 1 );\n", "expected an integer constant; evaluating the call reads a volatile object", 2, 17, report );
+
+}
+
 void tests::generated_code_fails_fast ( check& report ) {
 
 	const char* letters =
@@ -821,6 +871,7 @@ void tests::compile_back_tests ( suite& into ) {
 	into.add ( "generated_code_guards_stack_arrays", generated_code_guards_stack_arrays );
 	into.add ( "assemble_maps_calls_to_landing_pads", assemble_maps_calls_to_landing_pads );
 	into.add ( "only_reached_functions_are_generated", only_reached_functions_are_generated );
+	into.add ( "volatile_objects_are_read_every_time", volatile_objects_are_read_every_time );
 	into.add ( "generated_code_fails_fast", generated_code_fails_fast );
 
 }

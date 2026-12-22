@@ -238,7 +238,14 @@ code::operand code::convert_value ( translation& t, const operand& from ) {
 	made.kind = operand_kind::VALUE;
 	made.type = types_unqualified ( t.types, from.type );
 	made.global = -1;
-	made.value = from.bits.count > 0 ? bitfields_read ( t, from.value, made.type, from.bits ) : lower_load ( t, lower_type ( t, from.type ), from.value );
+	made.value = lower_load ( t, lower_type ( t, from.type ), from.value );
+
+	if ( types_qualifiers ( t.types, from.type ) & TYPES_VOLATILE )
+		lower_volatile ( t, made.value );
+
+	if ( from.bits.count > 0 )
+		made.value = bitfields_read ( t, made.value, made.type, from.bits );
+
 	made.bits = { };
 
 	return made;

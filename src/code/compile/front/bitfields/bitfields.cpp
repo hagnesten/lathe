@@ -37,12 +37,11 @@ bool code::bitfields_width ( translation& t, int32_t type, bool named, int32_t p
 
 }
 
-int32_t code::bitfields_read ( translation& t, int32_t address, int32_t type, const bit_span& bits ) {
+int32_t code::bitfields_read ( translation& t, int32_t value, int32_t type, const bit_span& bits ) {
 
 	ir_type unit = lower_type ( t, type );
 	ir_type wide = unit == ir_type::I64 ? ir_type::I64 : ir_type::I32;
 	int32_t width = wide == ir_type::I64 ? 64 : 32;
-	int32_t value = lower_load ( t, unit, address );
 	int32_t whole = types_at ( t.types, type ).kind == type_kind::ENUM ? t.enums [ types_at ( t.types, type ).entity ].underlying : type;
 
 	if ( unit != wide )

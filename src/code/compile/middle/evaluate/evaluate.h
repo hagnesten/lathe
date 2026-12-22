@@ -68,4 +68,6 @@ namespace code {
 
 	bool evaluate_fail ( evaluate_state& s, const char* message );
 
+	bool evaluate_step ( evaluate_state& s );
+
 }

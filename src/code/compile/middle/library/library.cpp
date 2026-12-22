@@ -58,10 +58,7 @@ bool code::library_letter ( evaluate_state& s, const evaluate_value& from, int64
 
 	at.bits += index * width;
 
-	if ( ++s.steps > EVALUATE_MOST_STEPS )
-		return evaluate_fail ( s, "takes more than 50 million steps" );
-
-	if ( !evaluate_load ( s, at, type, found ) )
+	if ( !evaluate_step ( s ) || !evaluate_load ( s, at, type, found ) )
 		return false;
 
 	letter = static_cast < uint64_t > ( found.bits ) & ( width == 1 ? 0xFFu : 0xFFFFu );
@@ -136,10 +133,7 @@ bool code::library_memory ( evaluate_state& s, const library_function& called, c
 
 			for ( ; count > 0; count--, at.bits++ ) {
 
-				if ( ++s.steps > EVALUATE_MOST_STEPS )
-					return evaluate_fail ( s, "takes more than 50 million steps" );
-
-				if ( !evaluate_store ( s, at, ir_type::I8, given [ 1 ] ) )
+				if ( !evaluate_step ( s ) || !evaluate_store ( s, at, ir_type::I8, given [ 1 ] ) )
 					return false;
 
 			}

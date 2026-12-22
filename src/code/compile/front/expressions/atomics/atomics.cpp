@@ -8,8 +8,7 @@ int32_t code::expressions_atomic_load ( translation& t, ir_type width, int32_t a
 
 	int32_t made = lower_load ( t, width, address );
 
-	if ( made >= 0 )
-		lower_function ( t )->values [ made ].flags |= IR_VOLATILE;
+	lower_volatile ( t, made );
 
 	return made;
 

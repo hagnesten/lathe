@@ -252,7 +252,7 @@ void code::mangle_argument ( translation& t, mangle_state& state, const template
 		if ( one.kind == type_kind::FUNCTION ) {
 
 			out.add ( "$$A6" );
-			mangle_function_type ( t, state, argument.type, false, 0, out );
+			mangle_function_type ( t, state, argument.type, false, { }, out );
 
 			return;
 
@@ -385,7 +385,7 @@ void code::mangle_pointee ( translation& t, mangle_state& state, int32_t type, s
 	if ( one.kind == type_kind::FUNCTION ) {
 
 		out.letter ( '6' );
-		mangle_function_type ( t, state, type, false, 0, out );
+		mangle_function_type ( t, state, type, false, { }, out );
 
 		return;
 
@@ -455,7 +455,7 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 				out.letter ( '8' );
 				mangle_scope ( t, state, members, out );
 				mangle_object ( pointee.qualifiers, out );
-				mangle_function_type ( t, state, one.base, false, 0, out );
+				mangle_function_type ( t, state, one.base, false, { }, out );
 
 				return;
 
@@ -515,13 +515,13 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 		case type_kind::FUNCTION:
 
 			out.letter ( '6' );
-			mangle_function_type ( t, state, type, false, 0, out );
+			mangle_function_type ( t, state, type, false, { }, out );
 
 			return;
 
 		case type_kind::ARRAY:
 
-			out.letter ( 'P' );
+			out.letter ( 'Q' );
 			mangle_pointee ( t, state, one.base, out );
 
 			return;
@@ -536,12 +536,14 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 
 }
 
-void code::mangle_function_type ( translation& t, mangle_state& state, int32_t function_type, bool structor, uint64_t arrays, stock::writer& out ) {
+void code::mangle_function_type ( translation& t, mangle_state& state, int32_t function_type, bool structor, const stock::list < int32_t >& spelled, stock::writer& out ) {
 
 	const type_entry type = types_at ( t.types, function_type );
-	stock::list < int32_t > parameters;
+	stock::list < int32_t > parameters = spelled;
 
-	parameters.add ( t.types.lists.data ( ) + type.first, type.count );
+	if ( parameters.empty ( ) )
+		parameters.add ( t.types.lists.data ( ) + type.first, type.count );
+
 	out.letter ( ( type.qualifiers & TYPES_VECTOR_CALL ) ? 'Q' : 'A' );
 
 	if ( structor )
@@ -555,8 +557,8 @@ void code::mangle_function_type ( translation& t, mangle_state& state, int32_t f
 
 	} else {
 
-		for ( int32_t i = 0; i < parameters.count ( ); i++ )
-			mangle_parameter ( t, state, parameters [ i ], i < ENTITIES_MOST_ARRAYS && ( arrays >> i & 1 ) != 0, out );
+		for ( int32_t parameter : parameters )
+			mangle_parameter ( t, state, parameter, out );
 
 		out.letter ( type.variadic ? 'Z' : '@' );
 
@@ -566,14 +568,11 @@ void code::mangle_function_type ( translation& t, mangle_state& state, int32_t f
 
 }
 
-void code::mangle_parameter ( translation& t, mangle_state& state, int32_t type, bool array, stock::writer& out ) {
-
-	int32_t written = types_qualified ( t.types, type, array ? TYPES_CONST : 0 );
-	int32_t key = array ? written : types_unqualified ( t.types, type );
+void code::mangle_parameter ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
 
 	for ( int32_t i = 0; i < state.types.count ( ); i++ ) {
 
-		if ( state.types [ i ] == key ) {
+		if ( state.types [ i ] == type ) {
 
 			out.letter ( static_cast < char > ( '0' + i ) );
 
@@ -585,10 +584,10 @@ void code::mangle_parameter ( translation& t, mangle_state& state, int32_t type,
 
 	stock::writer encoded;
 
-	mangle_type ( t, state, written, encoded );
+	mangle_type ( t, state, type, encoded );
 
 	if ( encoded.size ( ) > 1 && state.types.count ( ) < MANGLE_MOST_BACK )
-		state.types.push ( key );
+		state.types.push ( type );
 
 	out.add ( encoded.get ( ), encoded.size ( ) );
 
@@ -706,7 +705,7 @@ void code::mangle_function ( translation& t, int32_t function_index, stock::writ
 
 	}
 
-	mangle_function_type ( t, state, one.type, structor, one.arrays, out );
+	mangle_function_type ( t, state, one.type, structor, one.spelled_types, out );
 
 }
 
@@ -732,7 +731,7 @@ void code::mangle_thunk ( translation& t, int32_t function_index, int64_t adjust
 	out.letter ( one.access == ENTITIES_PRIVATE ? 'G' : one.access == ENTITIES_PROTECTED ? 'O' : 'W' );
 	mangle_number ( adjust, out );
 	mangle_object ( scopes_object_qualifiers ( one.flags ), out );
-	mangle_function_type ( t, state, one.type, structor, one.arrays, out );
+	mangle_function_type ( t, state, one.type, structor, one.spelled_types, out );
 
 }
 

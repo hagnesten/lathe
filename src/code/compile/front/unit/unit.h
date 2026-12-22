@@ -38,6 +38,7 @@ namespace code {
 		bool lvalue = false;
 		bool condition = false;
 		bool fresh = false;
+		bool acted = false;
 		bool through = false;
 		int32_t named = -1;
 		int32_t type = 0;

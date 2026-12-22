@@ -465,6 +465,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 
 		made.kind = operand_kind::ADDRESS;
 		made.lvalue = types_kind ( t.types, result ) == type_kind::REFERENCE;
+		made.acted = true;
 		made.value = call;
 
 		return made;

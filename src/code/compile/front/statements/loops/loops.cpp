@@ -211,7 +211,7 @@ void code::statements_for ( translation& t ) {
 			statements_declaration ( t );
 		else {
 
-			expressions_parse ( t );
+			expressions_unused ( t, expressions_parse ( t ) );
 			read_expect ( t, ";" );
 
 		}
@@ -262,7 +262,7 @@ void code::statements_for ( translation& t ) {
 	t.at = step_first;
 
 	if ( t.at < close )
-		expressions_parse ( t );
+		expressions_unused ( t, expressions_parse ( t ) );
 
 	if ( t.at != close )
 		read_problem ( t, t.at, "expected ) after the step of for" );

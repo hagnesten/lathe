@@ -467,7 +467,7 @@ code::operand code::concepts_requires ( translation& t ) {
 
 		declarations_parameters ( t, named, types, variadic );
 
-		t.current = declarations_show_parameters ( t, named, types );
+		t.current = declarations_show_parameters ( t, named );
 
 	}
 

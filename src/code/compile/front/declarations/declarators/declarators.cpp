@@ -327,16 +327,16 @@ int32_t code::declarations_parameter_scope ( translation& t, int32_t parameters_
 	t.at = parameters_first;
 	declarations_parameters ( t, named, types, variadic );
 
-	return declarations_show_parameters ( t, named, types );
+	return declarations_show_parameters ( t, named );
 
 }
 
-int32_t code::declarations_show_parameters ( translation& t, const declarator& named, const stock::list < int32_t >& types ) {
+int32_t code::declarations_show_parameters ( translation& t, const declarator& named ) {
 
 	int32_t scope = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
 	int32_t first = t.pack_variables.count ( );
 
-	for ( int32_t i = 0; i < types.count ( ); i++ ) {
+	for ( int32_t i = 0; i < named.parameter_types.count ( ); i++ ) {
 
 		bool in_pack = declarations_in_pack ( named.packs, i );
 
@@ -347,7 +347,7 @@ int32_t code::declarations_show_parameters ( translation& t, const declarator& n
 		variable& made = t.variables.emplace ( );
 
 		made.name = named.parameter_names [ i ];
-		made.type = types [ i ];
+		made.type = named.parameter_types [ i ];
 		made.storage = storage_kind::GLOBAL;
 
 		if ( in_pack ) {
@@ -361,7 +361,7 @@ int32_t code::declarations_show_parameters ( translation& t, const declarator& n
 		int32_t declared = scopes_declare ( t, scope, named.parameter_names [ i ], symbol_kind::VARIABLE );
 
 		t.symbols [ declared ].entity = index;
-		t.symbols [ declared ].type = types [ i ];
+		t.symbols [ declared ].type = named.parameter_types [ i ];
 
 	}
 
@@ -558,7 +558,7 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 				int32_t around = t.current;
 
-				t.current = declarations_show_parameters ( t, holder, parameters );
+				t.current = declarations_show_parameters ( t, holder );
 
 				int32_t trailing = declarations_type_id ( t );
 
@@ -653,6 +653,19 @@ int32_t code::declarations_pack_dots ( const translation& t, int32_t from, int32
 
 }
 
+int32_t code::declarations_take_parameter ( translation& t, int32_t type, declarator& out ) {
+
+	const type_entry one = types_at ( t.types, type );
+	int32_t taken = declarations_parameter_type ( t, type );
+	int32_t held = types_qualified ( t.types, taken, one.kind == type_kind::ARRAY || one.kind == type_kind::FUNCTION ? 0 : one.qualifiers );
+
+	out.parameter_types.push ( held );
+	out.spelled_types.push ( one.kind == type_kind::ARRAY ? types_array ( t.types, one.base, TYPES_LENGTH_OPEN ) : held );
+
+	return taken;
+
+}
+
 bool code::declarations_pack_parameter ( translation& t, declarator& out, stock::list < int32_t >& types ) {
 
 	int32_t place = t.at;
@@ -690,7 +703,7 @@ bool code::declarations_pack_parameter ( translation& t, declarator& out, stock:
 
 		}
 
-		types.push ( declarations_parameter_type ( t, element.type ) );
+		types.push ( declarations_take_parameter ( t, element.type, out ) );
 		out.parameter_names.push ( -1 );
 		out.defaults_first.push ( -1 );
 		out.defaults_end.push ( -1 );
@@ -766,13 +779,10 @@ void code::declarations_parameters ( translation& t, declarator& out, stock::lis
 		if ( named.pack_parameter )
 			out.deduced_pack = types.count ( );
 
-		int32_t type = declarations_parameter_type ( t, named.type );
+		int32_t type = declarations_take_parameter ( t, named.type, out );
 
 		if ( types_kind ( t.types, type ) == type_kind::VOID )
 			read_problem ( t, place, "a parameter cannot be void" );
-
-		if ( types_kind ( t.types, named.type ) == type_kind::ARRAY && types.count ( ) < ENTITIES_MOST_ARRAYS )
-			out.arrays |= 1ull << types.count ( );
 
 		types.push ( type );
 		out.parameter_names.push ( named.name );

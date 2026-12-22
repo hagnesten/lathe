@@ -1,4 +1,5 @@
 #include "tests/conformance_tests/conformance_tests.h"
+#include "tests/language_tests/language_tests.h"
 #include "code/compile/front/translate/translate.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/writer/writer.h"
@@ -1703,6 +1704,26 @@ void tests::names_of_auto_values_carry_their_type ( check& report ) {
 
 }
 
+void tests::conform_names ( const char* letters, const char* const* names, int32_t count, const char* what, check& report ) {
+
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		stock::writer missing;
+
+		for ( int32_t i = 0; i < count; i++ )
+			if ( code::ir_symbol_find ( program.unit->module, names [ i ], stock::length ( names [ i ] ) ) < 0 )
+				missing.add ( names [ i ] ).letter ( ' ' );
+
+		report.expect ( missing.empty ( ), missing.empty ( ) ? what : missing.get ( ) );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::names_of_arrays_match_msvc ( check& report ) {
 
 	const char* letters =
@@ -1715,24 +1736,49 @@ void tests::names_of_arrays_match_msvc ( check& report ) {
 		"?whole@@3AEAY03$$CBHEB", "?at@@3PEAY03$$CBHEB", "?v@?$made@$$BY02$$CBH@@2HA", "?v@?$made@$$BY02QEAH@@2HA",
 		"?rows@@YAXQEAY01$$CBH@Z", "?ends_of@@YAXAEAY01QEAH@Z", "?mixed@@YAXQEAHPEAH0@Z", "?use@@YAHXZ"
 	};
-	back_program program;
-
-	if ( back_build ( letters, program, report ) ) {
-
-		stock::writer missing;
-
-		for ( const char* name : names )
-			if ( code::ir_symbol_find ( program.unit->module, name, stock::length ( name ) ) < 0 )
-				missing.add ( name ).letter ( ' ' );
-
-		report.expect ( missing.empty ( ), missing.empty ( ) ? "arrays, references and pointers to them and parameters written as arrays get the names MSVC gives them" : missing.get ( ) );
-
-	}
-
-	back_release ( program );
+	conform_names ( letters, names, 16, "arrays, references and pointers to them and parameters written as arrays get the names MSVC gives them", report );
 
 }
 
+void tests::names_of_const_parameters_match_msvc ( check& report ) {
+
+	const char* letters =
+		"struct q { int a; void m ( int* const ); };\n"
+		"void a ( int* ); void a ( int* const p ) { } void b ( int* const ); void b ( int* p ) { p = 0; } void c ( void ( * const f ) ( int ) ) { } void d ( int q::* const m ) { }\n"
+		"void e ( int* const* const x, int* const y, int* const z ) { } void f ( int* const volatile x, int* volatile y ) { } void g ( const q a, q b, const q c ) { } void h ( int x [ ], int* const y, int z [ 3 ] ) { }\n"
+		"void q::m ( int* p ) { p = 0; } void i ( const int x, const long long y ) { }\n"
+		"template < class t > void one ( t* const p ) { } template < class t > void two ( const t p ) { } template < class... t > void more ( const t... p ) { }\n"
+		"void use ( ) { int v; one ( &v ); two ( &v ); more ( &v, 1, &v ); }\n";
+	const char* names [ 13 ] = {
+		"?a@@YAXPEAH@Z", "?b@@YAXQEAH@Z", "?c@@YAXQ6AXH@Z@Z", "?d@@YAXQEQq@@H@Z", "?e@@YAXQEBQEAHQEAH1@Z", "?f@@YAXSEAHREAH@Z", "?g@@YAXUq@@U1@0@Z", "?h@@YAXQEAHQEAH0@Z",
+		"?m@q@@QEAAXQEAH@Z", "?i@@YAXH_J@Z", "??$one@H@@YAXQEAH@Z", "??$two@PEAH@@YAXQEAH@Z", "??$more@PEAHHPEAH@@YAXQEAHH0@Z"
+	};
+
+	conform_names ( letters, names, 13, "const and volatile of a parameter stay in the name the first declaration gives", report );
+
+}
+
+void tests::dcl_const_parameters_cannot_change ( check& report ) {
+
+	conform_refused ( "void f ( const int x ) {\n\tx = 1;\n}\n", "cannot assign to a const value", 2, 4, report );
+	conform_refused ( "void f ( int* const x ) {\n\tx++;\n}\n", "++ and -- need a value that can change", 2, 3, report );
+	conform_refused ( "template < class t > void f ( const t x ) {\n\tx = 1;\n}\nvoid g ( ) { f ( 2 ); }\n", "cannot assign to a const value", 2, 4, report );
+	conform_refused ( "auto f = [ ] ( const int x ) {\n\tx = 1;\n};\n", "cannot assign to a const value", 2, 4, report );
+	language_runs ( R"(
+		template < class a, class b > constexpr bool same = false;
+		template < class a > constexpr bool same < a, a > = true;
+		int g ( const int ); int g ( int x ) { x += 1; return x; }
+		auto h ( const int x ) -> decltype ( &x );
+		int failed ( ) {
+			static_assert ( same < decltype ( &g ), int ( * ) ( int ) > );
+			static_assert ( same < decltype ( h ( 1 ) ), const int* > );
+			auto f = [ ] ( const int x, int y [ 2 ] ) { static_assert ( same < decltype ( x ), const int > && same < decltype ( y ), int* > ); y++; return x + *y; };
+			int two [ 2 ] = { 3, 4 };
+			return f ( 5, two ) == 9 && g ( 1 ) == 2 ? 0 : 1;
+		}
+	)", "[dcl.fct]/5 const of a parameter belongs to the definition, not to the function's type", report );
+
+}
 void tests::expr_typeid_and_dynamic_cast_read_msvc_tables ( check& report ) {
 
 	const char* letters =
@@ -1822,6 +1868,8 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "basic_link_names_match_msvc", basic_link_names_match_msvc );
 	into.add ( "names_of_auto_values_carry_their_type", names_of_auto_values_carry_their_type );
 	into.add ( "names_of_arrays_match_msvc", names_of_arrays_match_msvc );
+	into.add ( "names_of_const_parameters_match_msvc", names_of_const_parameters_match_msvc );
+	into.add ( "dcl_const_parameters_cannot_change", dcl_const_parameters_cannot_change );
 	into.add ( "expr_typeid_and_dynamic_cast_read_msvc_tables", expr_typeid_and_dynamic_cast_read_msvc_tables );
 
 }

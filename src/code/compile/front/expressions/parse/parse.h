@@ -6,6 +6,8 @@ namespace code {
 
 	operand expressions_parse ( translation& t );
 
+	void expressions_unused ( translation& t, const operand& value );
+
 	operand expressions_assignment ( translation& t );
 
 	bool expressions_constant ( translation& t, operand& out );

@@ -184,6 +184,13 @@ int32_t code::lower_load ( translation& t, ir_type type, int32_t address ) {
 
 }
 
+void code::lower_volatile ( translation& t, int32_t value ) {
+
+	if ( value >= 0 )
+		lower_function ( t )->values [ value ].flags |= IR_VOLATILE;
+
+}
+
 void code::lower_store ( translation& t, int32_t address, int32_t value ) {
 
 	ir_function* into = lower_function ( t );

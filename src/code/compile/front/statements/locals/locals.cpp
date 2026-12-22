@@ -41,6 +41,9 @@ int32_t code::statements_local ( translation& t, int32_t name, int32_t type, int
 	made.place = place;
 	made.address = lower_slot ( t, size, scopes_align ( t, type ) );
 
+	if ( types_qualifiers ( t.types, type ) & TYPES_VOLATILE )
+		lower_volatile ( t, made.address );
+
 	if ( types_kind ( t.types, type ) == type_kind::ARRAY && t.emit >= 0 )
 		t.emissions [ t.emit ].has_arrays = true;
 

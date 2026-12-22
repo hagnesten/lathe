@@ -101,7 +101,13 @@ namespace tests {
 
 	void names_of_auto_values_carry_their_type ( check& report );
 
+	void conform_names ( const char* letters, const char* const* names, int32_t count, const char* what, check& report );
+
 	void names_of_arrays_match_msvc ( check& report );
+
+	void names_of_const_parameters_match_msvc ( check& report );
+
+	void dcl_const_parameters_cannot_change ( check& report );
 
 	void expr_typeid_and_dynamic_cast_read_msvc_tables ( check& report );
 

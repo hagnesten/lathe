@@ -5,7 +5,7 @@ namespace code {
 
 	bool bitfields_width ( translation& t, int32_t type, bool named, int32_t place, int32_t& width );
 
-	int32_t bitfields_read ( translation& t, int32_t address, int32_t type, const bit_span& bits );
+	int32_t bitfields_read ( translation& t, int32_t value, int32_t type, const bit_span& bits );
 
 	void bitfields_store ( translation& t, const operand& target, int32_t value );
 

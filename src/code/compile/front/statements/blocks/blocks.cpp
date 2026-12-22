@@ -200,6 +200,8 @@ void code::statements_one ( translation& t ) {
 		int32_t mark = cleanup_mark ( t );
 		operand value = expressions_parse ( t );
 
+		expressions_unused ( t, value );
+
 		if ( expressions_is_bad ( value ) || !read_expect ( t, ";" ) )
 			read_skip_statement ( t );
 
