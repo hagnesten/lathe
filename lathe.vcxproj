@@ -386,6 +386,7 @@
     <ClCompile Include="src\match\levels\levels.cpp" />
     <ClCompile Include="src\match\metering\metering.cpp" />
     <ClCompile Include="src\match\online\online.cpp" />
+    <ClCompile Include="src\match\repeating\repeating.cpp" />
     <ClCompile Include="src\match\voices\voices.cpp" />
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp" />
     <ClCompile Include="src\models\fbx\binary\binary.cpp" />
@@ -438,6 +439,7 @@
     <ClCompile Include="src\net\replication\sight\sight.cpp" />
     <ClCompile Include="src\net\replication\spawns\spawns.cpp" />
     <ClCompile Include="src\net\replication\states\states.cpp" />
+    <ClCompile Include="src\net\sessions\causes\causes.cpp" />
     <ClCompile Include="src\net\sessions\client_side\client_side.cpp" />
     <ClCompile Include="src\net\sessions\delaying\delaying.cpp" />
     <ClCompile Include="src\net\sessions\fetching\fetching.cpp" />
@@ -928,6 +930,7 @@
     <ClCompile Include="src\tests\reflections_tests\reflections_tests.cpp" />
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
     <ClCompile Include="src\tests\relay_tests\relay_tests.cpp" />
+    <ClCompile Include="src\tests\repeating_tests\repeating_tests.cpp" />
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
     <ClCompile Include="src\tests\replication_tests\replication_tests.cpp" />
     <ClCompile Include="src\tests\retarget_tests\retarget_tests.cpp" />
@@ -1565,6 +1568,7 @@
     <ClInclude Include="src\match\levels\levels.h" />
     <ClInclude Include="src\match\metering\metering.h" />
     <ClInclude Include="src\match\online\online.h" />
+    <ClInclude Include="src\match\repeating\repeating.h" />
     <ClInclude Include="src\match\voices\voices.h" />
     <ClInclude Include="src\models\fbx\ascii\ascii.h" />
     <ClInclude Include="src\models\fbx\binary\binary.h" />
@@ -1618,6 +1622,7 @@
     <ClInclude Include="src\net\replication\sight\sight.h" />
     <ClInclude Include="src\net\replication\spawns\spawns.h" />
     <ClInclude Include="src\net\replication\states\states.h" />
+    <ClInclude Include="src\net\sessions\causes\causes.h" />
     <ClInclude Include="src\net\sessions\client_side\client_side.h" />
     <ClInclude Include="src\net\sessions\delaying\delaying.h" />
     <ClInclude Include="src\net\sessions\fetching\fetching.h" />
@@ -2138,6 +2143,7 @@
     <ClInclude Include="src\tests\reflections_tests\reflections_tests.h" />
     <ClInclude Include="src\tests\registry_tests\registry_tests.h" />
     <ClInclude Include="src\tests\relay_tests\relay_tests.h" />
+    <ClInclude Include="src\tests\repeating_tests\repeating_tests.h" />
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
     <ClInclude Include="src\tests\replication_tests\replication_tests.h" />
     <ClInclude Include="src\tests\retarget_tests\retarget_tests.h" />

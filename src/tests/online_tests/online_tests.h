@@ -7,13 +7,15 @@
 
 namespace tests {
 
+	int32_t online_entry ( lathe::registry* into );
+
 	struct online_bench {
 
 		play::play_state alone;
 		match::online game;
 		input::device_frame held;
 
-		bool open ( check& report );
+		bool open ( check& report, code::module_entry entry = online_entry );
 
 		const uint8_t* network ( );
 
@@ -26,8 +28,6 @@ namespace tests {
 		stock::text door ( ) const;
 
 	};
-
-	int32_t online_entry ( lathe::registry* into );
 
 	void online_hears ( world::system_context& context );
 

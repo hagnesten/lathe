@@ -263,6 +263,13 @@ void tests::ship_makes_a_server_without_pictures_or_sounds ( check& report ) {
 		said = child.error_text ( );
 		report.expect ( ran && child.exit_code ( ) == 1 && said.find ( "never replaces another" ) >= 0, said.get ( ) );
 		child.close ( );
+		settings.arguments.clear ( );
+		settings.arguments.push ( stock::text ( "--repeat" ) );
+		settings.arguments.push ( stock::path_join ( root, "match.replay" ) );
+		ran = child.start ( settings ) && child.wait ( BUILD_WAIT );
+		said = child.output_text ( );
+		report.expect ( ran && child.exit_code ( ) == 0 && said.find ( "came out the same again, all 32 ticks" ) >= 0, said.empty ( ) ? "and --repeat runs that match again" : said.get ( ) );
+		child.close ( );
 
 	}
 

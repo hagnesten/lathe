@@ -15,6 +15,8 @@
 #define REPLAYS_PIECE_REEL 1u
 #define REPLAYS_PIECE_STRETCH 2u
 #define REPLAYS_PIECE_MARK 3u
+#define REPLAYS_PIECE_START 4u
+#define REPLAYS_PIECE_CAUSES 5u
 
 namespace world {
 
@@ -36,6 +38,7 @@ namespace world {
 		stock::list < uint64_t > hashes;
 		stock::list < reel > reels;
 		stock::list < replay_mark > marks;
+		stock::list < stock::list < uint8_t > > causes;
 
 	};
 

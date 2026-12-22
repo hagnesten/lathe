@@ -47,6 +47,8 @@ namespace net {
 
 	bool worlds_place ( const peer_table& from, int32_t index, world::world& into );
 
+	stock::text worlds_name ( const world::world& a, const world::world& b );
+
 	stock::text worlds_differ ( const world::world& in, const peer_world& mine, const peer_world& theirs );
 
 }

@@ -185,6 +185,9 @@ void world::replay_pieces_begin ( const world_replay& tape, stock::list < uint8_
 	binary_put_u32 ( out, REPLAYS_PIECES );
 	replay_piece ( REPLAYS_PIECE_REEL, body, out );
 
+	if ( !tape.start.empty ( ) )
+		replay_piece ( REPLAYS_PIECE_START, tape.start, out );
+
 }
 
 void world::replay_pieces_put ( world_replay& tape, bool all, stock::list < uint8_t >& out ) {
@@ -210,6 +213,11 @@ void world::replay_pieces_put ( world_replay& tape, bool all, stock::list < uint
 	}
 
 	tape.marks.clear ( );
+
+	for ( const stock::list < uint8_t >& one : tape.causes )
+		replay_piece ( REPLAYS_PIECE_CAUSES, one, out );
+
+	tape.causes.clear ( );
 
 }
 
@@ -245,6 +253,19 @@ bool world::replay_pieces_read ( binary_reader& reader, world_replay& out ) {
 
 			fine = replay_mark_take ( body, mark );
 			out.marks.push ( stock::move ( mark ) );
+
+		} else if ( kind == REPLAYS_PIECE_START && out.start.empty ( ) ) {
+
+			out.start.add ( body.bytes, static_cast < int32_t > ( body.size ) );
+			body.at = body.size;
+			fine = true;
+
+		} else if ( kind == REPLAYS_PIECE_CAUSES ) {
+
+			out.causes.push ( stock::list < uint8_t > ( ) );
+			out.causes.back ( ).add ( body.bytes, static_cast < int32_t > ( body.size ) );
+			body.at = body.size;
+			fine = true;
 
 		}
 

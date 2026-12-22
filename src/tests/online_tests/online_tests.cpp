@@ -91,7 +91,7 @@ void tests::online_seats ( world::system_context& context ) {
 
 }
 
-bool tests::online_bench::open ( check& report ) {
+bool tests::online_bench::open ( check& report, code::module_entry entry ) {
 
 	const char* actions = "lathe actions 1\naction move stick move\nbind move keys \"A\" \"D\" \"W\" \"S\"\n";
 	world::world authored;
@@ -100,7 +100,7 @@ bool tests::online_bench::open ( check& report ) {
 	world::world_start ( authored );
 	game.alone = &alone;
 	game.game.time.rate = PREDICTION_RATE;
-	game.game.modules.push ( online_entry );
+	game.game.modules.push ( entry );
 	world::binary_write ( authored, game.game.world );
 	alone.remembering = false;
 	alone.time = game.game.time;

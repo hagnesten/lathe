@@ -11,6 +11,7 @@
 #include "net/sessions/habits/habits.h"
 #include "net/sessions/rights/rights.h"
 #include "net/sessions/speaking/speaking.h"
+#include "net/sessions/causes/causes.h"
 #include "net/sessions/delaying/delaying.h"
 #include "net/sessions/heirs/heirs.h"
 #include "net/sessions/levels/levels.h"
@@ -102,6 +103,7 @@ namespace net {
 		shot_log shots;
 		stock::list < seat > seats;
 		stock::list < odd_timing > odd;
+		cause_log causes;
 		uint8_t host_ticket [ SEATING_TICKET_BYTES ] = { };
 		bool host_expected = false;
 		int64_t level_sent = 0;
@@ -166,6 +168,14 @@ namespace net {
 	bool server_side_watching ( const server_side& of, int32_t slot );
 
 	void server_side_message ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes, int64_t now );
+
+	void server_side_lose ( server_side& of, int32_t slot, int64_t now );
+
+	void server_side_repeat ( server_side& of, const cause& one, int64_t now );
+
+	void server_side_given ( server_side& of, int32_t slot, const input_command& command );
+
+	void server_side_request ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes );
 
 	void server_side_spoken ( server_side& of, int32_t slot, stock::pack_reader& in, int64_t now );
 

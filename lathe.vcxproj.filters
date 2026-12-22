@@ -1255,6 +1255,9 @@
     <Filter Include="src\match\online">
       <UniqueIdentifier>{1659C169-8E4B-5956-AE7B-1EDEC02D4E03}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\match\repeating">
+      <UniqueIdentifier>{8A5F60CD-FB6F-95DC-E157-563F2276A2B2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\match\voices">
       <UniqueIdentifier>{EA2281B2-A181-3691-BDB3-924E38A1F61A}</UniqueIdentifier>
     </Filter>
@@ -1449,6 +1452,9 @@
     </Filter>
     <Filter Include="src\net\sessions">
       <UniqueIdentifier>{34622532-3BCB-9F28-9803-F9C823071E23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\sessions\causes">
+      <UniqueIdentifier>{00BD2068-BC23-0F45-F3BF-060B83371EB3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\net\sessions\client_side">
       <UniqueIdentifier>{7AEFEE61-3C66-75DD-25FA-26FB2B4188C4}</UniqueIdentifier>
@@ -3165,6 +3171,9 @@
     </Filter>
     <Filter Include="src\tests\relay_tests">
       <UniqueIdentifier>{32C1D4ED-2FE7-1118-19C8-C5803696787C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\repeating_tests">
+      <UniqueIdentifier>{394FE106-F168-E250-45FB-60D9C79E6BCB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\replays_tests">
       <UniqueIdentifier>{608CF00F-6337-8CC2-7F52-F0FF3EC58341}</UniqueIdentifier>
@@ -5115,6 +5124,9 @@
     <ClCompile Include="src\match\online\online.cpp">
       <Filter>src\match\online</Filter>
     </ClCompile>
+    <ClCompile Include="src\match\repeating\repeating.cpp">
+      <Filter>src\match\repeating</Filter>
+    </ClCompile>
     <ClCompile Include="src\match\voices\voices.cpp">
       <Filter>src\match\voices</Filter>
     </ClCompile>
@@ -5270,6 +5282,9 @@
     </ClCompile>
     <ClCompile Include="src\net\replication\states\states.cpp">
       <Filter>src\net\replication\states</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\sessions\causes\causes.cpp">
+      <Filter>src\net\sessions\causes</Filter>
     </ClCompile>
     <ClCompile Include="src\net\sessions\client_side\client_side.cpp">
       <Filter>src\net\sessions\client_side</Filter>
@@ -6740,6 +6755,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\relay_tests\relay_tests.cpp">
       <Filter>src\tests\relay_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\repeating_tests\repeating_tests.cpp">
+      <Filter>src\tests\repeating_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp">
       <Filter>src\tests\replays_tests</Filter>
@@ -8648,6 +8666,9 @@
     <ClInclude Include="src\match\online\online.h">
       <Filter>src\match\online</Filter>
     </ClInclude>
+    <ClInclude Include="src\match\repeating\repeating.h">
+      <Filter>src\match\repeating</Filter>
+    </ClInclude>
     <ClInclude Include="src\match\voices\voices.h">
       <Filter>src\match\voices</Filter>
     </ClInclude>
@@ -8806,6 +8827,9 @@
     </ClInclude>
     <ClInclude Include="src\net\replication\states\states.h">
       <Filter>src\net\replication\states</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\sessions\causes\causes.h">
+      <Filter>src\net\sessions\causes</Filter>
     </ClInclude>
     <ClInclude Include="src\net\sessions\client_side\client_side.h">
       <Filter>src\net\sessions\client_side</Filter>
@@ -10366,6 +10390,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\relay_tests\relay_tests.h">
       <Filter>src\tests\relay_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\repeating_tests\repeating_tests.h">
+      <Filter>src\tests\repeating_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\replays_tests\replays_tests.h">
       <Filter>src\tests\replays_tests</Filter>

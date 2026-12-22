@@ -8,7 +8,8 @@ bool play::taping_open ( game_tape& of, const stock::text& path, play_state& fro
 
 	of.path = path;
 	of.written = 0;
-	of.kept = world::world_replay ( );
+	of.kept.reels.clear ( );
+	of.kept.marks.clear ( );
 	of.kept.reels.push ( world::reel ( ) );
 	world::reel_start ( of.kept.reels [ 0 ], name, *from.in );
 	world::replay_pieces_begin ( of.kept, bytes );

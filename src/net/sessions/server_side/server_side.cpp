@@ -96,6 +96,7 @@ bool net::server_side_tick ( server_side& of, int64_t now ) {
 
 	server_side_listen ( of, now );
 	of.tick++;
+	causes_end ( of.causes, of.tick );
 
 	if ( of.settings.together )
 		return ordering_tick ( of, now );
@@ -153,11 +154,7 @@ void net::server_side_listen ( server_side& of, int64_t now ) {
 
 			if ( happened.why == link_end::TIMED_OUT && left.ticketed && of.settings.held > 0 ) {
 
-				left.state = seat_state::AWAY;
-				left.until = now + of.settings.held;
-				left.last = input_command ( );
-				publisher_leave ( server_side_replicas ( of, one.seat ), one.seat );
-				server_side_tell ( of, one.seat, seat_news::LOST );
+				server_side_lose ( of, one.seat, now );
 
 			} else {
 
@@ -371,10 +368,15 @@ void net::server_side_sit ( server_side& of, int32_t slot, int32_t at, bool host
 
 	if ( before == seat_state::TAKEN ) {
 
-		of.doors [ one.link ] = door ( );
+		if ( one.link != ENDPOINT_NONE )
+			of.doors [ one.link ] = door ( );
+
 		endpoint_disconnect ( of.link, one.link, now );
 
 	}
+
+	if ( cause* made = causes_add ( of.causes, cause_kind::SAT, slot ) )
+		made->host = host;
 
 	one = seat ( );
 	one.state = seat_state::TAKEN;
@@ -383,7 +385,10 @@ void net::server_side_sit ( server_side& of, int32_t slot, int32_t at, bool host
 	one.ticketed = endpoint_draw ( of.link, one.ticket, SEATING_TICKET_BYTES );
 	inputs_start ( one.inputs );
 	of.order.places [ slot ] = peer_place ( );
-	of.doors [ at ] = { door_state::SEATED, slot };
+
+	if ( at != ENDPOINT_NONE )
+		of.doors [ at ] = { door_state::SEATED, slot };
+
 	publisher_join ( server_side_replicas ( of, slot ), slot );
 
 	if ( !server_side_late ( of, slot ) )
@@ -579,6 +584,7 @@ void net::server_side_remove ( server_side& of, int32_t slot, int64_t now ) {
 
 void net::server_side_empty ( server_side& of, int32_t slot ) {
 
+	causes_add ( of.causes, cause_kind::LEFT, slot );
 	of.seats [ slot ] = seat ( );
 	publisher_leave ( server_side_replicas ( of, slot ), slot );
 
@@ -629,14 +635,8 @@ void net::server_side_message ( server_side& of, int32_t slot, const stock::list
 			if ( command.tick <= of.tick || command.tick > of.tick + INPUTS_RING / 2 )
 				continue;
 
-			if ( !inputs_at ( one.inputs, command.tick ) ) {
-
-				input_command kept = command;
-
-				input::moments_fit ( kept.given, of.settings.moments );
-				inputs_put ( one.inputs, kept );
-
-			}
+			if ( !inputs_at ( one.inputs, command.tick ) )
+				server_side_given ( of, slot, command );
 
 			if ( command.tick > one.newest )
 				one.newest = command.tick;
@@ -675,7 +675,70 @@ void net::server_side_message ( server_side& of, int32_t slot, const stock::list
 	if ( bytes [ 0 ] == MESSAGES_HEIR_DOOR && slot == of.heir.slot )
 		server_side_heir_door ( of, reader );
 	else if ( bytes [ 0 ] == MESSAGES_EVENT )
-		remote_read ( reader, *of.in, of.events, slot, &one.rights );
+		server_side_request ( of, slot, bytes );
+
+}
+
+void net::server_side_lose ( server_side& of, int32_t slot, int64_t now ) {
+
+	seat& left = of.seats [ slot ];
+
+	causes_add ( of.causes, cause_kind::LOST, slot );
+	left.state = seat_state::AWAY;
+	left.until = now + of.settings.held;
+	left.last = input_command ( );
+	publisher_leave ( server_side_replicas ( of, slot ), slot );
+	server_side_tell ( of, slot, seat_news::LOST );
+
+}
+
+void net::server_side_repeat ( server_side& of, const cause& one, int64_t now ) {
+
+	if ( one.slot >= of.seats.count ( ) )
+		return;
+
+	switch ( one.kind ) {
+
+		case cause_kind::SAT:
+			return server_side_sit ( of, one.slot, ENDPOINT_NONE, one.host, now );
+
+		case cause_kind::LEFT:
+			return server_side_empty ( of, one.slot );
+
+		case cause_kind::LOST:
+			return server_side_lose ( of, one.slot, now );
+
+		case cause_kind::INPUT:
+			return server_side_given ( of, one.slot, one.command );
+
+		case cause_kind::REQUEST:
+			server_side_request ( of, one.slot, one.bytes );
+
+	}
+
+}
+
+void net::server_side_given ( server_side& of, int32_t slot, const input_command& command ) {
+
+	input_command kept = command;
+
+	if ( cause* made = causes_add ( of.causes, cause_kind::INPUT, slot ) )
+		made->command = command;
+
+	input::moments_fit ( kept.given, of.settings.moments );
+	inputs_put ( of.seats [ slot ].inputs, kept );
+
+}
+
+void net::server_side_request ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes ) {
+
+	stock::pack_reader reader ( bytes.data ( ), bytes.count ( ) );
+
+	if ( !remote_read ( reader, *of.in, of.events, slot, &of.seats [ slot ].rights ) )
+		return;
+
+	if ( cause* made = causes_add ( of.causes, cause_kind::REQUEST, slot ) )
+		made->bytes = bytes;
 
 }
 

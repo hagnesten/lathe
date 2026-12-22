@@ -392,6 +392,7 @@ SOURCES = \
 	src/match/levels/levels.cpp \
 	src/match/metering/metering.cpp \
 	src/match/online/online.cpp \
+	src/match/repeating/repeating.cpp \
 	src/match/voices/voices.cpp \
 	src/models/fbx/ascii/ascii.cpp \
 	src/models/fbx/binary/binary.cpp \
@@ -444,6 +445,7 @@ SOURCES = \
 	src/net/replication/sight/sight.cpp \
 	src/net/replication/spawns/spawns.cpp \
 	src/net/replication/states/states.cpp \
+	src/net/sessions/causes/causes.cpp \
 	src/net/sessions/client_side/client_side.cpp \
 	src/net/sessions/delaying/delaying.cpp \
 	src/net/sessions/fetching/fetching.cpp \
@@ -960,6 +962,7 @@ SOURCES = \
 	src/tests/reflections_tests/reflections_tests.cpp \
 	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/relay_tests/relay_tests.cpp \
+	src/tests/repeating_tests/repeating_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
 	src/tests/replication_tests/replication_tests.cpp \
 	src/tests/retarget_tests/retarget_tests.cpp \
@@ -1597,6 +1600,7 @@ HEADERS = \
 	src/match/levels/levels.h \
 	src/match/metering/metering.h \
 	src/match/online/online.h \
+	src/match/repeating/repeating.h \
 	src/match/voices/voices.h \
 	src/models/fbx/ascii/ascii.h \
 	src/models/fbx/binary/binary.h \
@@ -1650,6 +1654,7 @@ HEADERS = \
 	src/net/replication/sight/sight.h \
 	src/net/replication/spawns/spawns.h \
 	src/net/replication/states/states.h \
+	src/net/sessions/causes/causes.h \
 	src/net/sessions/client_side/client_side.h \
 	src/net/sessions/delaying/delaying.h \
 	src/net/sessions/fetching/fetching.h \
@@ -2184,6 +2189,7 @@ HEADERS = \
 	src/tests/reflections_tests/reflections_tests.h \
 	src/tests/registry_tests/registry_tests.h \
 	src/tests/relay_tests/relay_tests.h \
+	src/tests/repeating_tests/repeating_tests.h \
 	src/tests/replays_tests/replays_tests.h \
 	src/tests/replication_tests/replication_tests.h \
 	src/tests/retarget_tests/retarget_tests.h \

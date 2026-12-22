@@ -7,6 +7,7 @@
 #include "play/interface/interface.h"
 #include "play/picture/picture.h"
 #include "play/recording/recording.h"
+#include "match/repeating/repeating.h"
 #include "play/watching/watching.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -354,7 +355,15 @@ bool workshop::playing_replay ( action_context& at, const action_values& given, 
 	if ( !play::recording_load ( playing_tape_path ( at, given.get ( "path" ) ), tape, out.message ) )
 		return false;
 
-	world::replay_check checked = play::recording_check ( tape, at.doc ? at.doc->in : nullptr, at.game ? at.game->time : play::timing ( ), *at.modules );
+	match::match_game game;
+
+	game.authored = at.doc ? at.doc->in : nullptr;
+	game.modules = *at.modules;
+	game.time = at.game ? at.game->time : play::timing ( );
+	game.rules = at.game ? at.game->online : net::session_rules ( );
+	game.presses = input::actions_rules ( at.play->controls );
+
+	world::replay_check checked = match::repeating_run ( tape, game );
 
 	if ( !checked.fine ) {
 

@@ -295,8 +295,6 @@ stock::text net::worlds_differ ( const world::world& in, const peer_world& mine,
 	world::world a;
 	world::world b;
 	stock::text why;
-	stock::writer said;
-	int32_t named = 0;
 
 	a.types = in.types;
 	b.types = in.types;
@@ -304,15 +302,24 @@ stock::text net::worlds_differ ( const world::world& in, const peer_world& mine,
 	if ( !worlds_load ( mine, a, why ) || !worlds_load ( theirs, b, why ) )
 		return why;
 
+	return worlds_name ( a, b );
+
+}
+
+stock::text net::worlds_name ( const world::world& a, const world::world& b ) {
+
+	stock::writer said;
+	int32_t named = 0;
+
 	if ( a.entities.alive != b.entities.alive )
-		said.number ( a.entities.alive ).add ( " entities here and " ).number ( b.entities.alive ).add ( " at the server" );
+		said.number ( a.entities.alive ).add ( " entities instead of " ).number ( b.entities.alive );
 
-	for ( int32_t type = 0; type < in.types.types.count ( ); type++ ) {
+	for ( int32_t type = 0; type < a.types.types.count ( ); type++ ) {
 
-		const world::type_record& record = in.types.types [ type ];
+		const world::type_record& record = a.types.types [ type ];
 		int32_t cells = 0;
 
-		if ( record.clock != world::type_clock::TICK || type == in.types.network )
+		if ( record.clock != world::type_clock::TICK || type == a.types.network )
 			continue;
 
 		if ( record.role == world::type_role::RESOURCE ) {

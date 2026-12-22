@@ -8,6 +8,7 @@
 #include "world/binary/binary.h"
 #include "workshop/hub/hub.h"
 #include "match/levels/levels.h"
+#include "match/repeating/repeating.h"
 #include "code/build/driver/driver.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/memory/allocator/allocator.h"
@@ -43,7 +44,7 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 
 	if ( !option_value ( arguments, "--project" ) ) {
 
-		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--record file] [--share] [--list name] [--details text] [--matches kind] [--relay address] [--ticks n]" ) );
+		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--record file] [--repeat file] [--share] [--list name] [--details text] [--matches kind] [--relay address] [--ticks n]" ) );
 
 		return 1;
 
@@ -115,6 +116,9 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 
 	game.password = stock::text ( option_value ( arguments, "--password" ) );
 	game.host_password = stock::text ( option_value ( arguments, "--host-password" ) );
+	if ( const char* recorded = option_value ( arguments, "--repeat" ) )
+		return dedicated_repeat ( game, stock::text ( recorded ) );
+
 	dedicated_relay ( arguments, game.rules );
 
 	if ( !dedicated_address ( arguments, at, why ) ) {
@@ -153,7 +157,7 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 		if ( !shared )
 			dedicated_fail ( "the game was not shared", why );
 
-		if ( shared && dedicated_tape ( tape, *made, option_value ( arguments, "--record" ) ) ) {
+		if ( shared && dedicated_tape ( tape, *made, game, option_value ( arguments, "--record" ) ) ) {
 
 			stock::writer said;
 
@@ -167,6 +171,8 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 			code = dedicated_loop ( *made, feed, tape, option_number ( arguments, "--ticks", 0 ) );
 
 		}
+
+		match::repeating_keep ( tape.kept, *made, 1 );
 
 		if ( !play::taping_close ( tape, why ) )
 			dedicated_fail ( "the end of the recording was not written", why );
@@ -215,9 +221,41 @@ void program::dedicated_code ( const net::route& through, net::route_state& know
 
 }
 
-bool program::dedicated_tape ( play::game_tape& into, match::hosted& of, const char* path ) {
+int32_t program::dedicated_repeat ( const match::match_game& game, const stock::text& path ) {
+
+	world::world_replay tape;
+	stock::text why;
+	stock::writer said;
+
+	if ( !play::recording_load ( path, tape, why ) ) {
+
+		dedicated_fail ( "the recording cannot be run again", why );
+		return 1;
+
+	}
+
+	world::replay_check done = match::repeating_run ( tape, game );
+
+	if ( !done.fine ) {
+
+		dedicated_fail ( "the recording did not come out the same", done.problem );
+		return 1;
+
+	}
+
+	said.add ( "lathe: " ).add ( path ).add ( " came out the same again, all " ).number ( done.ticks ).add ( " ticks\n" );
+	os::console_write ( said.get ( ), said.size ( ) );
+
+	return 0;
+
+}
+
+bool program::dedicated_tape ( play::game_tape& into, match::hosted& of, const match::match_game& game, const char* path ) {
 
 	stock::text why;
+
+	if ( path )
+		match::repeating_begin ( into.kept, of, game );
 
 	if ( !path || play::taping_open ( into, stock::text ( path ), of.play, RECORDING_SERVER, why ) )
 		return true;
@@ -232,12 +270,16 @@ void program::dedicated_note ( play::game_tape& into, match::hosted& of ) {
 
 	stock::text why;
 
+	if ( into.out.is_open ( ) )
+		match::repeating_keep ( into.kept, of, REPEATING_TICKS );
+
 	if ( !into.out.is_open ( ) || of.server.tick % of.server.settings.snapshot_every != 0 || play::taping_tick ( into, of.play, of.server.tick, why ) )
 		return;
 
 	dedicated_fail ( "the recording ended", why );
 	into.out.close ( );
 	of.play.hearing.noting = false;
+	of.server.causes.on = false;
 
 }
 

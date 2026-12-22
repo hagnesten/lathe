@@ -23,7 +23,9 @@ namespace program {
 
 	void dedicated_code ( const net::route& through, net::route_state& known );
 
-	bool dedicated_tape ( play::game_tape& into, match::hosted& of, const char* path );
+	int32_t dedicated_repeat ( const match::match_game& game, const stock::text& path );
+
+	bool dedicated_tape ( play::game_tape& into, match::hosted& of, const match::match_game& game, const char* path );
 
 	void dedicated_note ( play::game_tape& into, match::hosted& of );
 
