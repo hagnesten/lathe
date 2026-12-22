@@ -68,6 +68,7 @@ namespace animation {
 		float y = 0.0f;
 		float speed = 1.0f;
 		bool mirror = false;
+		stock::list < machine_condition > conditions;
 
 	};
 
@@ -79,6 +80,7 @@ namespace animation {
 		int32_t y = MACHINES_NONE;
 		float speed = 1.0f;
 		int32_t speed_parameter = MACHINES_NONE;
+		bool picks = false;
 		bool loop = true;
 		float place [ 2 ] = { 0.0f, 0.0f };
 
@@ -187,6 +189,8 @@ namespace animation {
 
 	bool machines_read_transition ( const stock::json_document& json, int32_t node, const machine& into, const machine_layer& layer, machine_transition& out, stock::text& why );
 
+	bool machines_read_conditions ( const stock::json_document& json, int32_t when, const machine& into, const stock::text& holder, stock::list < machine_condition >& out, stock::text& why );
+
 	bool machines_read_events ( const stock::json_document& json, const char* list, const char* kind, stock::list < machine_event >& out, stock::text& why );
 
 	void machines_event_name ( machine_event& into, const char* name );
@@ -208,6 +212,8 @@ namespace animation {
 	void machines_write_state ( stock::json_writer& to, const machine& from, const machine_state& state );
 
 	void machines_write_mirror ( stock::json_writer& to, const machine_point& point );
+
+	void machines_write_conditions ( stock::json_writer& to, const machine& from, const stock::list < machine_condition >& conditions );
 
 	void machines_write_transition ( stock::json_writer& to, const machine& from, const machine_layer& layer, const machine_transition& one );
 

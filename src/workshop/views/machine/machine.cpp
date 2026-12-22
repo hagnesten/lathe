@@ -3,6 +3,7 @@
 #include "workshop/views/space/space.h"
 #include "workshop/views/motion/motion.h"
 #include "workshop/views/spread/spread.h"
+#include "workshop/views/choices/choices.h"
 #include "workshop/views/gestures/gestures.h"
 #include "workshop/machining/machining.h"
 #include "animation/skeletal/shelf/shelf.h"
@@ -409,7 +410,7 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 		if ( views_machine_typed ( made, "machine state name", state.name.get ( ), held, 0, typed ) && !typed.empty ( ) )
 			wanted = stock::writer ( ).add ( views_machine_state_line ( made, shown, "machine_state_set", state.name ) ).add ( " name=" ).add ( actions_quoted ( typed ) ).take ( );
 
-		for ( int32_t i = 0; i < state.points.count ( ); i++ ) {
+		for ( int32_t i = 0; i < state.points.count ( ) && !state.picks; i++ ) {
 
 			if ( i > 0 )
 				clips.add ( ", " );
@@ -425,14 +426,27 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 			clips.add ( " by " ).add ( shown.parameters [ state.x ].name );
 
 		timing.add ( "speed " ).real ( state.speed ).add ( state.loop ? ", loops" : ", plays once" );
-		gui::label ( ui, clips.get ( ), gui::tone::TEXT_DIM );
+
+		if ( !state.picks )
+			gui::label ( ui, clips.get ( ), gui::tone::TEXT_DIM );
+
 		gui::label ( ui, timing.get ( ), gui::tone::TEXT_DIM, 1 );
 
 		uint64_t character = views_machine_character ( made );
+		int32_t playing = live && running.run.layers [ sheet.layer ].state == sheet.state ? running.run.layers [ sheet.layer ].choice : MACHINES_NONE;
 
-		if ( gui::button ( ui, "Spread clips" ) )
+		if ( state.picks )
+			views_choices ( made, shown, state, playing, held, wanted );
+
+		gui::row ( ui, "machine clip buttons", made.look.space_small );
+
+		if ( !state.picks && gui::button ( ui, "Spread clips" ) )
 			wanted = stock::writer ( ).add ( views_machine_state_line ( made, shown, "machine_edit", state.name ) ).add ( " spread=true" ).take ( );
 
+		if ( !held && ( state.picks || ( state.points.count ( ) == 1 && state.x < 0 ) ) && gui::button ( ui, "Add choice" ) )
+			wanted = stock::writer ( ).add ( views_machine_state_line ( made, shown, "machine_choice_add", state.name ) ).add ( " place=0 clip=" ).add ( actions_quoted ( state.points [ 0 ].clip ) ).take ( );
+
+		gui::end ( ui );
 		gui::row ( ui, "machine state buttons", made.look.space_small );
 
 		if ( !held && sheet.state != layer.start && gui::button ( ui, "Start here" ) )
@@ -682,7 +696,7 @@ void workshop::views_machine_draw ( void* given, graphics::canvas& paint, float 
 			clips.add ( state.points [ 0 ].clip );
 
 			if ( state.points.count ( ) > 1 )
-				clips.add ( " and " ).number ( state.points.count ( ) - 1 ).add ( " more" );
+				clips.add ( state.picks ? " or " : " and " ).number ( state.points.count ( ) - 1 ).add ( " more" );
 
 			bool plain = state.points.count ( ) == 1 && state.points [ 0 ].clip == state.name;
 
@@ -829,6 +843,9 @@ void workshop::views_machine_input ( shell& made, float x, float y, float width,
 	sheet.drag_x = px;
 	sheet.drag_y = py;
 	sheet.drag_state = hit;
+
+	if ( hit != sheet.state )
+		sheet.point = -1;
 
 	if ( !views_machine_lender ( made, *shown ).empty ( ) && hit != MACHINES_NONE ) {
 

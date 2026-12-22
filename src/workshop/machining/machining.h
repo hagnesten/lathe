@@ -80,6 +80,8 @@ namespace workshop {
 
 	void machining_shift ( int32_t& reference, int32_t removed );
 
+	bool machining_reads ( const stock::list < animation::machine_condition >& conditions, int32_t parameter );
+
 	bool machining_state_add ( action_context& at, const action_values& given, action_result& out );
 
 	bool machining_state_set ( action_context& at, const action_values& given, action_result& out );
@@ -87,6 +89,8 @@ namespace workshop {
 	bool machining_state_remove ( action_context& at, const action_values& given, action_result& out );
 
 	bool machining_start ( action_context& at, const action_values& given, action_result& out );
+
+	bool machining_blends ( const animation::machine_state& state, action_result& out );
 
 	bool machining_point_add ( action_context& at, const action_values& given, action_result& out );
 

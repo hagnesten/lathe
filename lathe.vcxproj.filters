@@ -2272,6 +2272,9 @@
     <Filter Include="src\tests\capture_tests">
       <UniqueIdentifier>{B27C5A1C-243B-0009-964B-980A8BCD1F80}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\choices_tests">
+      <UniqueIdentifier>{0245CF92-9956-99BA-A235-009C654AEA44}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\choosing_tests">
       <UniqueIdentifier>{B5E0F5A6-16E6-2DEB-F52B-B298D7AFB610}</UniqueIdentifier>
     </Filter>
@@ -3019,6 +3022,9 @@
     <Filter Include="src\workshop\building">
       <UniqueIdentifier>{5AD9D315-2DD6-79E2-0103-DA751F4E5987}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\choices">
+      <UniqueIdentifier>{FC857791-5749-601F-475A-5E45FEE7B5C2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\choosing">
       <UniqueIdentifier>{2CBAFD3A-17B4-6B35-82FE-7798C9B84D15}</UniqueIdentifier>
     </Filter>
@@ -3231,6 +3237,9 @@
     </Filter>
     <Filter Include="src\workshop\views\changes">
       <UniqueIdentifier>{ED783859-C79B-FE85-8820-C048F660B6A6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\choices">
+      <UniqueIdentifier>{DA0A4CDE-E4B7-FA39-3E83-7DE9A7878361}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\code">
       <UniqueIdentifier>{3F9BA59D-AD20-1564-6884-4DCEE574E1CD}</UniqueIdentifier>
@@ -5343,6 +5352,9 @@
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp">
       <Filter>src\tests\capture_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\choices_tests\choices_tests.cpp">
+      <Filter>src\tests\choices_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp">
       <Filter>src\tests\choosing_tests</Filter>
     </ClCompile>
@@ -6072,6 +6084,9 @@
     <ClCompile Include="src\workshop\building\building.cpp">
       <Filter>src\workshop\building</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\choices\choices.cpp">
+      <Filter>src\workshop\choices</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\choosing\choosing.cpp">
       <Filter>src\workshop\choosing</Filter>
     </ClCompile>
@@ -6281,6 +6296,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\changes\changes.cpp">
       <Filter>src\workshop\views\changes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\choices\choices.cpp">
+      <Filter>src\workshop\views\choices</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\code\code.cpp">
       <Filter>src\workshop\views\code</Filter>
@@ -8459,6 +8477,9 @@
     <ClInclude Include="src\tests\capture_tests\capture_tests.h">
       <Filter>src\tests\capture_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\choices_tests\choices_tests.h">
+      <Filter>src\tests\choices_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\choosing_tests\choosing_tests.h">
       <Filter>src\tests\choosing_tests</Filter>
     </ClInclude>
@@ -9194,6 +9215,9 @@
     <ClInclude Include="src\workshop\building\building.h">
       <Filter>src\workshop\building</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\choices\choices.h">
+      <Filter>src\workshop\choices</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\choosing\choosing.h">
       <Filter>src\workshop\choosing</Filter>
     </ClInclude>
@@ -9403,6 +9427,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\changes\changes.h">
       <Filter>src\workshop\views\changes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\choices\choices.h">
+      <Filter>src\workshop\views\choices</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\code\code.h">
       <Filter>src\workshop\views\code</Filter>

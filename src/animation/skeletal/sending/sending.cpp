@@ -17,9 +17,13 @@ void animation::sending_machine_write ( const machine& made, const animator_inpu
 
 	}
 
-	for ( const animator_layer& layer : run.layers ) {
+	for ( int32_t l = 0; l < run.layers.count ( ); l++ ) {
+
+		const animator_layer& layer = run.layers [ l ];
+		const stock::list < machine_state >& states = made.layers [ l ].states;
 
 		out.bits ( static_cast < uint32_t > ( layer.state ), SENDING_STATE_BITS );
+		sending_choice_write ( states [ layer.state ], made, input, layer.choice, out );
 		out.f32 ( layer.phase );
 		out.flag ( layer.previous >= 0 );
 
@@ -27,6 +31,7 @@ void animation::sending_machine_write ( const machine& made, const animator_inpu
 			continue;
 
 		out.bits ( static_cast < uint32_t > ( layer.previous ), SENDING_STATE_BITS );
+		sending_choice_write ( states [ layer.previous ], made, input, layer.previous_choice, out );
 		out.f32 ( layer.previous_phase );
 		out.f32 ( layer.faded );
 		out.f32 ( layer.blend );
@@ -60,12 +65,14 @@ bool animation::sending_machine_read ( const machine& made, stock::pack_reader& 
 		animator_layer& layer = taken.layers [ l ];
 
 		layer.state = sending_state_read ( from, made.layers [ l ] );
+		layer.choice = sending_choice_read ( from, made.layers [ l ].states [ layer.state ] );
 		layer.phase = sending_number_read ( from, 0.0f, 1.0f );
 
 		if ( !from.flag ( ) )
 			continue;
 
 		layer.previous = sending_state_read ( from, made.layers [ l ] );
+		layer.previous_choice = sending_choice_read ( from, made.layers [ l ].states [ layer.previous ] );
 		layer.previous_phase = sending_number_read ( from, 0.0f, 1.0f );
 		layer.faded = sending_number_read ( from, 0.0f, stock::float_most );
 		layer.blend = sending_number_read ( from, 0.0f, stock::float_most );
@@ -173,6 +180,29 @@ int32_t animation::sending_state_read ( stock::pack_reader& from, const machine_
 
 	if ( state < layer.states.count ( ) )
 		return state;
+
+	from.failed = true;
+
+	return 0;
+
+}
+
+void animation::sending_choice_write ( const machine_state& state, const machine& made, const animator_input& input, int32_t choice, stock::pack_writer& out ) {
+
+	if ( state.picks )
+		out.bits ( static_cast < uint32_t > ( choice >= 0 ? choice : animators_pick ( state, made, input ) ), SENDING_CHOICE_BITS );
+
+}
+
+int32_t animation::sending_choice_read ( stock::pack_reader& from, const machine_state& state ) {
+
+	if ( !state.picks )
+		return MACHINES_NONE;
+
+	int32_t choice = static_cast < int32_t > ( from.bits ( SENDING_CHOICE_BITS ) );
+
+	if ( choice < state.points.count ( ) )
+		return choice;
 
 	from.failed = true;
 

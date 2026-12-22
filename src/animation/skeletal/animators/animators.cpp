@@ -35,6 +35,8 @@ bool animation::animators_run_read ( const uint8_t* bytes, int32_t size, animato
 		stock::bytes_copy ( &one.previous_phase, at + 12, 4 );
 		stock::bytes_copy ( &one.faded, at + 16, 4 );
 		stock::bytes_copy ( &one.blend, at + 20, 4 );
+		animators_place_unpack ( one.state, one.state, one.choice );
+		animators_place_unpack ( one.previous, one.previous, one.previous_choice );
 
 	}
 
@@ -57,15 +59,30 @@ void animation::animators_run_write ( const animator_run& from, stock::list < ui
 
 		uint8_t* at = out.data ( ) + ANIMATORS_HEAD_BYTES + l * ANIMATORS_LAYER_BYTES;
 		const animator_layer& one = from.layers [ l ];
+		int32_t state = animators_place_pack ( one.state, one.choice );
+		int32_t previous = animators_place_pack ( one.previous, one.previous_choice );
 
-		stock::bytes_copy ( at, &one.state, 4 );
+		stock::bytes_copy ( at, &state, 4 );
 		stock::bytes_copy ( at + 4, &one.phase, 4 );
-		stock::bytes_copy ( at + 8, &one.previous, 4 );
+		stock::bytes_copy ( at + 8, &previous, 4 );
 		stock::bytes_copy ( at + 12, &one.previous_phase, 4 );
 		stock::bytes_copy ( at + 16, &one.faded, 4 );
 		stock::bytes_copy ( at + 20, &one.blend, 4 );
 
 	}
+
+}
+
+int32_t animation::animators_place_pack ( int32_t state, int32_t choice ) {
+
+	return state < 0 ? state : state | ( choice + 1 ) << ANIMATORS_CHOICE_SHIFT;
+
+}
+
+void animation::animators_place_unpack ( int32_t packed, int32_t& state, int32_t& choice ) {
+
+	state = packed < 0 ? packed : packed & ANIMATORS_STATE_BITS;
+	choice = packed < 0 ? MACHINES_NONE : ( packed >> ANIMATORS_CHOICE_SHIFT ) - 1;
 
 }
 
@@ -164,6 +181,9 @@ bool animation::animators_fits ( const machine& made, const animator_run& run ) 
 		if ( one.state < 0 || one.state >= states || one.previous < MACHINES_NONE || one.previous >= states )
 			return false;
 
+		if ( one.choice >= made.layers [ l ].states [ one.state ].points.count ( ) || ( one.previous >= 0 && one.previous_choice >= made.layers [ l ].states [ one.previous ].points.count ( ) ) )
+			return false;
+
 	}
 
 	return true;
@@ -176,7 +196,39 @@ int32_t animation::animators_clip ( const shelf_model& model, const char* name )
 
 }
 
-void animation::animators_weights ( const machine_state& state, const machine& made, const animator_input& input, float* out ) {
+int32_t animation::animators_pick ( const machine_state& state, const machine& made, const animator_input& input ) {
+
+	if ( !state.picks )
+		return MACHINES_NONE;
+
+	for ( int32_t i = 0; i < state.points.count ( ); i++ ) {
+
+		bool holds = true;
+
+		for ( const machine_condition& condition : state.points [ i ].conditions )
+			holds = holds && machines_holds ( condition, animators_value ( input, made, condition.parameter ) );
+
+		if ( holds )
+			return i;
+
+	}
+
+	return state.points.count ( ) - 1;
+
+}
+
+void animation::animators_weights ( const machine_state& state, const machine& made, const animator_input& input, int32_t choice, float* out ) {
+
+	if ( state.picks ) {
+
+		int32_t picked = choice >= 0 ? choice : animators_pick ( state, made, input );
+
+		for ( int32_t i = 0; i < state.points.count ( ); i++ )
+			out [ i ] = i == picked ? 1.0f : 0.0f;
+
+		return;
+
+	}
 
 	float x = state.x >= 0 ? animators_value ( input, made, state.x ) : 0.0f;
 	float y = state.y >= 0 ? animators_value ( input, made, state.y ) : 0.0f;
@@ -255,11 +307,11 @@ void animation::animators_sample ( const shelf_model& model, int32_t clip, float
 
 }
 
-void animation::animators_state_pose ( const shelf_model& model, const machine& made, const machine_layer& layer, int32_t state, const animator_input& input, float phase, animator_scratch& scratch, pose& out ) {
+void animation::animators_state_pose ( const shelf_model& model, const machine& made, const machine_layer& layer, int32_t state, int32_t choice, const animator_input& input, float phase, animator_scratch& scratch, pose& out ) {
 
 	float weights [ MACHINES_POINTS_MOST ] = { };
 
-	animators_weights ( layer.states [ state ], made, input, weights );
+	animators_weights ( layer.states [ state ], made, input, choice, weights );
 	animators_spread_pose ( model, made, layer.states [ state ], weights, phase, layer.additive, scratch, out );
 
 }
@@ -345,6 +397,9 @@ bool animation::animators_transition ( const shelf_model& model, const machine& 
 		if ( !holds )
 			continue;
 
+		run.previous_choice = one.blend > 0.0f ? run.choice : MACHINES_NONE;
+		run.choice = animators_pick ( layer.states [ one.to ], made, input );
+
 		for ( const machine_condition& condition : one.conditions )
 			if ( made.parameters [ condition.parameter ].kind == machine_value::TRIGGER )
 				animators_value_set ( input, made.parameters [ condition.parameter ].key, 0.0f );
@@ -364,13 +419,13 @@ bool animation::animators_transition ( const shelf_model& model, const machine& 
 
 }
 
-void animation::animators_advance ( const shelf_model& model, const machine& made, const machine_layer& layer, int32_t state, const animator_input& input, float step, float& phase, bool& wrapped, float& length ) {
+void animation::animators_advance ( const shelf_model& model, const machine& made, const machine_layer& layer, int32_t state, int32_t choice, const animator_input& input, float step, float& phase, bool& wrapped, float& length ) {
 
 	const machine_state& one = layer.states [ state ];
 	float weights [ MACHINES_POINTS_MOST ] = { };
 	float rate = input.playing ? one.speed * input.speed * ( one.speed_parameter >= 0 ? animators_value ( input, made, one.speed_parameter ) : 1.0f ) : 0.0f;
 
-	animators_weights ( one, made, input, weights );
+	animators_weights ( one, made, input, choice, weights );
 	length = animators_length ( model, made, one, weights );
 	wrapped = false;
 
@@ -550,19 +605,22 @@ void animation::animators_step_machine ( const shelf_model& model, const machine
 		mark_span spans [ MACHINES_POINTS_MOST ];
 		mark_span fading_spans [ MACHINES_POINTS_MOST ];
 
+		if ( now.choice < 0 )
+			now.choice = animators_pick ( layer.states [ now.state ], made, input );
+
 		animators_transition ( model, made, layer, input, now );
 
 		float phase_before = now.phase;
 		float fading_before = now.previous_phase;
 
-		animators_advance ( model, made, layer, now.state, input, step, now.phase, wrapped, length );
-		animators_weights ( layer.states [ now.state ], made, input, weights );
+		animators_advance ( model, made, layer, now.state, now.choice, input, step, now.phase, wrapped, length );
+		animators_weights ( layer.states [ now.state ], made, input, now.choice, weights );
 		marks_spans ( model, made, layer.states [ now.state ], { phase_before, now.phase, wrapped }, spans );
 
 		if ( now.previous >= 0 ) {
 
-			animators_advance ( model, made, layer, now.previous, input, step, now.previous_phase, fading_wrapped, fading_length );
-			animators_weights ( layer.states [ now.previous ], made, input, fading_weights );
+			animators_advance ( model, made, layer, now.previous, now.previous_choice, input, step, now.previous_phase, fading_wrapped, fading_length );
+			animators_weights ( layer.states [ now.previous ], made, input, now.previous_choice, fading_weights );
 			marks_spans ( model, made, layer.states [ now.previous ], { fading_before, now.previous_phase, fading_wrapped }, fading_spans );
 			now.faded += input.playing ? step : 0.0f;
 
@@ -647,11 +705,11 @@ void animation::animators_pose_machine ( const shelf_model& model, const machine
 		if ( l > 0 && weight <= 0.0f )
 			continue;
 
-		animators_state_pose ( model, made, layer, now.state, input, now.phase, scratch, into );
+		animators_state_pose ( model, made, layer, now.state, now.choice, input, now.phase, scratch, into );
 
 		if ( now.previous >= 0 ) {
 
-			animators_state_pose ( model, made, layer, now.previous, input, now.previous_phase, scratch, scratch.fading );
+			animators_state_pose ( model, made, layer, now.previous, now.previous_choice, input, now.previous_phase, scratch, scratch.fading );
 			poses_blend ( into, scratch.fading, 1.0f - animators_share ( now ), nullptr );
 
 		}

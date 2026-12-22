@@ -12,6 +12,8 @@
 #define ANIMATORS_KEYS 16
 #define ANIMATORS_HEAD_BYTES 16
 #define ANIMATORS_LAYER_BYTES 24
+#define ANIMATORS_CHOICE_SHIFT 16
+#define ANIMATORS_STATE_BITS 0xffff
 #define ANIMATORS_HEARD_MOST 64
 #define ANIMATORS_SHORTEST 0.0001f
 
@@ -25,6 +27,8 @@ namespace animation {
 		float previous_phase = 0.0f;
 		float faded = 0.0f;
 		float blend = 0.0f;
+		int32_t choice = MACHINES_NONE;
+		int32_t previous_choice = MACHINES_NONE;
 
 	};
 
@@ -103,7 +107,13 @@ namespace animation {
 
 	int32_t animators_clip ( const shelf_model& model, const char* name );
 
-	void animators_weights ( const machine_state& state, const machine& made, const animator_input& input, float* out );
+	int32_t animators_place_pack ( int32_t state, int32_t choice );
+
+	void animators_place_unpack ( int32_t packed, int32_t& state, int32_t& choice );
+
+	int32_t animators_pick ( const machine_state& state, const machine& made, const animator_input& input );
+
+	void animators_weights ( const machine_state& state, const machine& made, const animator_input& input, int32_t choice, float* out );
 
 	float animators_length ( const shelf_model& model, const machine& made, const machine_state& state, const float* weights );
 
@@ -113,7 +123,7 @@ namespace animation {
 
 	void animators_sample ( const shelf_model& model, int32_t clip, float time, pose& out );
 
-	void animators_state_pose ( const shelf_model& model, const machine& made, const machine_layer& layer, int32_t state, const animator_input& input, float phase, animator_scratch& scratch, pose& out );
+	void animators_state_pose ( const shelf_model& model, const machine& made, const machine_layer& layer, int32_t state, int32_t choice, const animator_input& input, float phase, animator_scratch& scratch, pose& out );
 
 	void animators_spread_pose ( const shelf_model& model, const machine& made, const machine_state& state, const float* weights, float phase, bool additive, animator_scratch& scratch, pose& out );
 
@@ -121,7 +131,7 @@ namespace animation {
 
 	bool animators_transition ( const shelf_model& model, const machine& made, const machine_layer& layer, animator_input& input, animator_layer& run );
 
-	void animators_advance ( const shelf_model& model, const machine& made, const machine_layer& layer, int32_t state, const animator_input& input, float step, float& phase, bool& wrapped, float& length );
+	void animators_advance ( const shelf_model& model, const machine& made, const machine_layer& layer, int32_t state, int32_t choice, const animator_input& input, float step, float& phase, bool& wrapped, float& length );
 
 	int32_t animators_root ( const shelf_model& model, const machine* made );
 

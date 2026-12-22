@@ -28,7 +28,7 @@ const animation::machine_state* workshop::views_spread_state ( const shell& made
 
 	const animation::machine_layer& layer = shown.layers [ sheet.layer ];
 
-	return sheet.state >= 0 && sheet.state < layer.states.count ( ) ? &layer.states [ sheet.state ] : nullptr;
+	return sheet.state >= 0 && sheet.state < layer.states.count ( ) && !layer.states [ sheet.state ].picks ? &layer.states [ sheet.state ] : nullptr;
 
 }
 

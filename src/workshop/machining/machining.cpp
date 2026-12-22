@@ -327,6 +327,7 @@ void workshop::machining_register ( action_registry& registry ) {
 				path,
 				layer,
 				{ .name = "state", .tip = "A state to select; the selection is kept when left out" },
+				{ .name = "choice", .kind = argument_kind::WHOLE, .tip = "One of the state's clip choices to select, counted from 0", .least = 0.0 },
 				{ .name = "spread", .kind = argument_kind::TRUTH, .tip = "true shows the state's spread, false the graph; kept when left out" },
 				{ .name = "gestures", .kind = argument_kind::TRUTH, .tip = "true shows the machine's gestures, false its states; kept when left out" },
 				{ .name = "gesture", .tip = "A gesture to show and select" },
@@ -563,7 +564,7 @@ bool workshop::machining_conditions ( const animation::machine& made, const char
 			if ( made_one.parameter < 0 )
 				said.add ( "names " ).add ( words [ 0 ] ).add ( ", which is not a parameter" );
 			else if ( out.count ( ) >= MACHINES_CONDITIONS_MOST )
-				said.add ( "is past the " ).number ( MACHINES_CONDITIONS_MOST ).add ( " a transition takes" );
+				said.add ( "is past the " ).number ( MACHINES_CONDITIONS_MOST ).add ( " that one place takes" );
 			else
 				said.add ( "is not parameter test value, with a test of above, below, at_least, at_most, equal, not_equal, set or unset" );
 
@@ -617,16 +618,32 @@ bool workshop::machining_uses ( const animation::machine& made, int32_t paramete
 		if ( layer.weight_parameter == parameter )
 			return true;
 
-		for ( const animation::machine_state& state : layer.states )
+		for ( const animation::machine_state& state : layer.states ) {
+
 			if ( state.x == parameter || state.y == parameter || state.speed_parameter == parameter )
 				return true;
 
-		for ( const animation::machine_transition& one : layer.transitions )
-			for ( const animation::machine_condition& condition : one.conditions )
-				if ( condition.parameter == parameter )
+			for ( const animation::machine_point& point : state.points )
+				if ( machining_reads ( point.conditions, parameter ) )
 					return true;
 
+		}
+
+		for ( const animation::machine_transition& one : layer.transitions )
+			if ( machining_reads ( one.conditions, parameter ) )
+				return true;
+
 	}
+
+	return false;
+
+}
+
+bool workshop::machining_reads ( const stock::list < animation::machine_condition >& conditions, int32_t parameter ) {
+
+	for ( const animation::machine_condition& condition : conditions )
+		if ( condition.parameter == parameter )
+			return true;
 
 	return false;
 
@@ -709,6 +726,7 @@ bool workshop::machining_state_set ( action_context& at, const action_values& gi
 		animation::machine_point point;
 
 		point.clip = stock::text ( given.get ( "clip" ) );
+		state.picks = false;
 		state.points.clear ( );
 		state.points.push ( point );
 
@@ -800,6 +818,15 @@ bool workshop::machining_start ( action_context& at, const action_values& given,
 
 }
 
+bool workshop::machining_blends ( const animation::machine_state& state, action_result& out ) {
+
+	if ( state.picks )
+		out.message = stock::writer ( ).add ( state.name ).add ( " chooses one clip and blends none; change its choices with machine_choice_set" ).take ( );
+
+	return !state.picks;
+
+}
+
 bool workshop::machining_point_add ( action_context& at, const action_values& given, action_result& out ) {
 
 	machine_edit edit;
@@ -814,6 +841,9 @@ bool workshop::machining_point_add ( action_context& at, const action_values& gi
 
 	animation::machine_state& state = edit.made.layers [ edit.layer ].states [ found ];
 	animation::machine_point point;
+
+	if ( !machining_blends ( state, out ) )
+		return false;
 
 	if ( state.points.count ( ) >= MACHINES_POINTS_MOST ) {
 
@@ -849,6 +879,9 @@ bool workshop::machining_point_set ( action_context& at, const action_values& gi
 
 	animation::machine_state& state = edit.made.layers [ edit.layer ].states [ found ];
 	int32_t index = static_cast < int32_t > ( rigging_number ( given, "index", -1.0 ) );
+
+	if ( !machining_blends ( state, out ) )
+		return false;
 
 	if ( index < 0 || index >= state.points.count ( ) ) {
 
@@ -904,6 +937,9 @@ bool workshop::machining_point_remove ( action_context& at, const action_values&
 
 	animation::machine_state& state = edit.made.layers [ edit.layer ].states [ found ];
 	int32_t index = static_cast < int32_t > ( rigging_number ( given, "index", -1.0 ) );
+
+	if ( !machining_blends ( state, out ) )
+		return false;
 
 	if ( index < 0 || index >= state.points.count ( ) || state.points.count ( ) <= 1 ) {
 
@@ -1126,6 +1162,10 @@ bool workshop::machining_parameter_remove ( action_context& at, const action_val
 			machining_shift ( state.x, found );
 			machining_shift ( state.y, found );
 			machining_shift ( state.speed_parameter, found );
+
+			for ( animation::machine_point& point : state.points )
+				for ( animation::machine_condition& condition : point.conditions )
+					machining_shift ( condition.parameter, found );
 
 		}
 
@@ -1589,6 +1629,9 @@ bool workshop::machining_edit ( action_context& at, const action_values& given, 
 		at.machine->transition = -1;
 
 	}
+
+	if ( machining_given ( given, "choice" ) )
+		at.machine->point = static_cast < int32_t > ( rigging_number ( given, "choice", -1.0 ) );
 
 	if ( machining_given ( given, "spread" ) )
 		at.machine->spread = stock::equal ( given.get ( "spread" ), "true" );

@@ -678,6 +678,7 @@ SOURCES = \
 	src/tests/building_tests/building_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
+	src/tests/choices_tests/choices_tests.cpp \
 	src/tests/choosing_tests/choosing_tests.cpp \
 	src/tests/ciphers_tests/ciphers_tests.cpp \
 	src/tests/clipboard_tests/clipboard_tests.cpp \
@@ -921,6 +922,7 @@ SOURCES = \
 	src/workshop/bookmarking/bookmarking.cpp \
 	src/workshop/browsing/browsing.cpp \
 	src/workshop/building/building.cpp \
+	src/workshop/choices/choices.cpp \
 	src/workshop/choosing/choosing.cpp \
 	src/workshop/coloring/coloring.cpp \
 	src/workshop/committing/committing.cpp \
@@ -991,6 +993,7 @@ SOURCES = \
 	src/workshop/views/body/body.cpp \
 	src/workshop/views/bones/bones.cpp \
 	src/workshop/views/changes/changes.cpp \
+	src/workshop/views/choices/choices.cpp \
 	src/workshop/views/code/code.cpp \
 	src/workshop/views/console/console.cpp \
 	src/workshop/views/content/content.cpp \
@@ -1732,6 +1735,7 @@ HEADERS = \
 	src/tests/building_tests/building_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
+	src/tests/choices_tests/choices_tests.h \
 	src/tests/choosing_tests/choosing_tests.h \
 	src/tests/ciphers_tests/ciphers_tests.h \
 	src/tests/clipboard_tests/clipboard_tests.h \
@@ -1977,6 +1981,7 @@ HEADERS = \
 	src/workshop/browsing/browsing.h \
 	src/workshop/brushes/brushes.h \
 	src/workshop/building/building.h \
+	src/workshop/choices/choices.h \
 	src/workshop/choosing/choosing.h \
 	src/workshop/coloring/coloring.h \
 	src/workshop/committing/committing.h \
@@ -2047,6 +2052,7 @@ HEADERS = \
 	src/workshop/views/body/body.h \
 	src/workshop/views/bones/bones.h \
 	src/workshop/views/changes/changes.h \
+	src/workshop/views/choices/choices.h \
 	src/workshop/views/code/code.h \
 	src/workshop/views/console/console.h \
 	src/workshop/views/content/content.h \

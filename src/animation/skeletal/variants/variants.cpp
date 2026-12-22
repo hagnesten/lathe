@@ -95,6 +95,10 @@ bool animation::variants_link ( machine& into, int32_t layer, const machine& fro
 		state.y = variants_place ( places, state.y );
 		state.speed_parameter = variants_place ( places, state.speed_parameter );
 
+		for ( machine_point& point : state.points )
+			for ( machine_condition& condition : point.conditions )
+				condition.parameter = variants_place ( places, condition.parameter );
+
 	}
 
 	for ( machine_transition& one : linked.transitions )

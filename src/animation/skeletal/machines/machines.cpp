@@ -299,7 +299,8 @@ bool animation::machines_read_state ( const stock::json_document& json, int32_t 
 	const char* across = stock::json_text_of ( json, stock::json_member ( json, node, "x" ) );
 	const char* ahead = stock::json_text_of ( json, stock::json_member ( json, node, "y" ) );
 	const char* rate = stock::json_text_of ( json, stock::json_member ( json, node, "speed_parameter" ) );
-	int32_t points = stock::json_member ( json, node, "points" );
+	int32_t choices = stock::json_member ( json, node, "choices" );
+	int32_t points = choices >= 0 ? choices : stock::json_member ( json, node, "points" );
 	int32_t place = stock::json_member ( json, node, "place" );
 
 	out.name = stock::text ( name ? name : "" );
@@ -327,6 +328,16 @@ bool animation::machines_read_state ( const stock::json_document& json, int32_t 
 
 	}
 
+	out.picks = choices >= 0;
+
+	if ( out.picks && ( clip || across || ahead || stock::json_member ( json, node, "points" ) >= 0 ) ) {
+
+		why = stock::writer ( ).add ( "state " ).add ( out.name ).add ( " has choices, so it takes no clip, points, x or y of its own" ).take ( );
+
+		return false;
+
+	}
+
 	if ( clip ) {
 
 		machine_point made;
@@ -345,11 +356,14 @@ bool animation::machines_read_state ( const stock::json_document& json, int32_t 
 
 		if ( !named || out.points.count ( ) >= MACHINES_POINTS_MOST ) {
 
-			why = stock::text ( stock::writer ( ).add ( "state " ).add ( out.name ).add ( !named ? " has a point without a clip" : " has more than 16 points" ).get ( ) );
+			why = stock::text ( stock::writer ( ).add ( "state " ).add ( out.name ).add ( !named ? " has a point or a choice without a clip" : " has more than 16 clips" ).get ( ) );
 
 			return false;
 
 		}
+
+		if ( out.picks && !machines_read_conditions ( json, stock::json_member ( json, at, "when" ), into, stock::writer ( ).add ( "state " ).add ( out.name ).take ( ), made.conditions, why ) )
+			return false;
 
 		made.clip = stock::text ( named );
 		made.x = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, at, "x" ), 0.0 ) );
@@ -368,7 +382,7 @@ bool animation::machines_read_state ( const stock::json_document& json, int32_t 
 
 	}
 
-	if ( out.y < 0 )
+	if ( out.y < 0 && !out.picks )
 		stock::sort_stable ( out.points, [ ] ( const machine_point& a, const machine_point& b ) {
 
 			return a.x < b.x;
@@ -383,7 +397,6 @@ bool animation::machines_read_transition ( const stock::json_document& json, int
 
 	const char* from = stock::json_text_of ( json, stock::json_member ( json, node, "from" ) );
 	const char* to = stock::json_text_of ( json, stock::json_member ( json, node, "to" ) );
-	int32_t when = stock::json_member ( json, node, "when" );
 
 	out.from = !from || stock::text ( from ) == "any" ? MACHINES_ANY : machines_state_find ( layer, from );
 	out.to = to ? machines_state_find ( layer, to ) : MACHINES_NONE;
@@ -399,6 +412,12 @@ bool animation::machines_read_transition ( const stock::json_document& json, int
 
 	}
 
+	return machines_read_conditions ( json, stock::json_member ( json, node, "when" ), into, stock::writer ( ).add ( "layer " ).add ( layer.name ).take ( ), out.conditions, why );
+
+}
+
+bool animation::machines_read_conditions ( const stock::json_document& json, int32_t when, const machine& into, const stock::text& holder, stock::list < machine_condition >& out, stock::text& why ) {
+
 	for ( int32_t c = 0; stock::json_item ( json, when, c ) >= 0; c++ ) {
 
 		int32_t at = stock::json_item ( json, when, c );
@@ -409,15 +428,15 @@ bool animation::machines_read_transition ( const stock::json_document& json, int
 		made.parameter = parameter ? machines_parameter_find ( into, parameter ) : MACHINES_NONE;
 		made.value = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, at, "value" ), 0.0 ) );
 
-		if ( made.parameter < 0 || !machines_test_find ( test ? test : "set", made.test ) || out.conditions.count ( ) >= MACHINES_CONDITIONS_MOST ) {
+		if ( made.parameter < 0 || !machines_test_find ( test ? test : "set", made.test ) || out.count ( ) >= MACHINES_CONDITIONS_MOST ) {
 
-			why = stock::text ( stock::writer ( ).add ( "a condition in layer " ).add ( layer.name ).add ( made.parameter < 0 ? " names no parameter of the machine" : out.conditions.count ( ) >= MACHINES_CONDITIONS_MOST ? " is past the 8 a transition takes" : " has a test that is not above, below, at_least, at_most, equal, not_equal, set or unset" ).get ( ) );
+			why = stock::text ( stock::writer ( ).add ( "a condition in " ).add ( holder ).add ( made.parameter < 0 ? " names no parameter of the machine" : out.count ( ) >= MACHINES_CONDITIONS_MOST ? " is past the 8 one place takes" : " has a test that is not above, below, at_least, at_most, equal, not_equal, set or unset" ).get ( ) );
 
 			return false;
 
 		}
 
-		out.conditions.push ( made );
+		out.push ( made );
 
 	}
 
@@ -480,14 +499,28 @@ bool animation::machines_check ( const machine& made, stock::text& why ) {
 
 			}
 
+			if ( state.picks && ( state.x >= 0 || state.y >= 0 ) ) {
+
+				why = stock::writer ( ).add ( "state " ).add ( state.name ).add ( " chooses its clip, so it cannot blend them by a parameter" ).take ( );
+
+				return false;
+
+			}
+
 			bool finite = stock::is_finite ( state.speed );
 
-			for ( const machine_point& point : state.points )
+			for ( const machine_point& point : state.points ) {
+
 				finite = finite && stock::is_finite ( point.x ) && stock::is_finite ( point.y ) && stock::is_finite ( point.speed );
+
+				for ( const machine_condition& condition : point.conditions )
+					finite = finite && stock::is_finite ( condition.value );
+
+			}
 
 			if ( !finite ) {
 
-				why = stock::text ( stock::writer ( ).add ( "state " ).add ( state.name ).add ( " has a speed or a point that is not a number" ).get ( ) );
+				why = stock::text ( stock::writer ( ).add ( "state " ).add ( state.name ).add ( " has a speed, a point or a condition that is not a number" ).get ( ) );
 
 				return false;
 
@@ -791,7 +824,7 @@ void animation::machines_write_state ( stock::json_writer& to, const machine& fr
 	stock::json_key ( to, "name" );
 	stock::json_write_text ( to, state.name.get ( ) );
 
-	if ( state.points.count ( ) == 1 && state.x < 0 && state.y < 0 && state.points [ 0 ].speed == 1.0f ) {
+	if ( !state.picks && state.points.count ( ) == 1 && state.x < 0 && state.y < 0 && state.points [ 0 ].speed == 1.0f ) {
 
 		stock::json_key ( to, "clip" );
 		stock::json_write_text ( to, state.points [ 0 ].clip.get ( ) );
@@ -813,7 +846,7 @@ void animation::machines_write_state ( stock::json_writer& to, const machine& fr
 
 		}
 
-		stock::json_key ( to, "points" );
+		stock::json_key ( to, state.picks ? "choices" : "points" );
 		stock::json_begin_list ( to );
 
 		for ( const machine_point& point : state.points ) {
@@ -821,8 +854,17 @@ void animation::machines_write_state ( stock::json_writer& to, const machine& fr
 			stock::json_begin_object ( to );
 			stock::json_key ( to, "clip" );
 			stock::json_write_text ( to, point.clip.get ( ) );
-			stock::json_key ( to, "x" );
-			stock::json_write_number ( to, point.x );
+
+			if ( state.picks ) {
+
+				machines_write_conditions ( to, from, point.conditions );
+
+			} else {
+
+				stock::json_key ( to, "x" );
+				stock::json_write_number ( to, point.x );
+
+			}
 
 			if ( state.y >= 0 ) {
 
@@ -887,6 +929,37 @@ void animation::machines_write_mirror ( stock::json_writer& to, const machine_po
 
 }
 
+void animation::machines_write_conditions ( stock::json_writer& to, const machine& from, const stock::list < machine_condition >& conditions ) {
+
+	if ( conditions.empty ( ) )
+		return;
+
+	stock::json_key ( to, "when" );
+	stock::json_begin_list ( to );
+
+	for ( const machine_condition& condition : conditions ) {
+
+		stock::json_begin_object ( to );
+		stock::json_key ( to, "parameter" );
+		stock::json_write_text ( to, from.parameters [ condition.parameter ].name.get ( ) );
+		stock::json_key ( to, "test" );
+		stock::json_write_text ( to, machines_test_name ( condition.test ) );
+
+		if ( condition.test != machine_test::SET && condition.test != machine_test::UNSET ) {
+
+			stock::json_key ( to, "value" );
+			stock::json_write_number ( to, condition.value );
+
+		}
+
+		stock::json_end ( to );
+
+	}
+
+	stock::json_end ( to );
+
+}
+
 void animation::machines_write_transition ( stock::json_writer& to, const machine& from, const machine_layer& layer, const machine_transition& one ) {
 
 	stock::json_begin_object ( to );
@@ -894,34 +967,7 @@ void animation::machines_write_transition ( stock::json_writer& to, const machin
 	stock::json_write_text ( to, one.from == MACHINES_ANY ? "any" : layer.states [ one.from ].name.get ( ) );
 	stock::json_key ( to, "to" );
 	stock::json_write_text ( to, layer.states [ one.to ].name.get ( ) );
-
-	if ( !one.conditions.empty ( ) ) {
-
-		stock::json_key ( to, "when" );
-		stock::json_begin_list ( to );
-
-		for ( const machine_condition& condition : one.conditions ) {
-
-			stock::json_begin_object ( to );
-			stock::json_key ( to, "parameter" );
-			stock::json_write_text ( to, from.parameters [ condition.parameter ].name.get ( ) );
-			stock::json_key ( to, "test" );
-			stock::json_write_text ( to, machines_test_name ( condition.test ) );
-
-			if ( condition.test != machine_test::SET && condition.test != machine_test::UNSET ) {
-
-				stock::json_key ( to, "value" );
-				stock::json_write_number ( to, condition.value );
-
-			}
-
-			stock::json_end ( to );
-
-		}
-
-		stock::json_end ( to );
-
-	}
+	machines_write_conditions ( to, from, one.conditions );
 
 	if ( one.exit >= 0.0f ) {
 

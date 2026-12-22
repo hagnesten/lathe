@@ -559,6 +559,24 @@ Joints are paired by the model's body (above) and otherwise by names that differ
 
 All the clips of a state share one phase, and the state's length is the mean of their lengths, by weight, each over its point's `speed`. So clips that start on the same foot stay in step whatever the blend: a walk of one second and a run of 0.6 seconds blended half and half both take 0.8 seconds a cycle, and both feet pass under the hips together half way through it.
 
+## Choosing a clip
+
+A state can hold several clips and play only one of them: a hard landing after a long fall, another when hurt, a light one otherwise. `choices` lists them in order, each with the conditions it waits for, written as on a transition:
+
+```json
+{ "name": "Land", "loop": false, "choices": [
+	{ "clip": "Land Hurt", "when": [ { "parameter": "fall", "test": "above", "value": 6 }, { "parameter": "hurt", "test": "set" } ] },
+	{ "clip": "Land Hard", "when": [ { "parameter": "fall", "test": "above", "value": 6 } ] },
+	{ "clip": "Land Soft" }
+] }
+```
+
+On entering the state the first choice whose conditions all hold is picked, and the last when none does. A trigger that led into the state still counts as set. The pick stays until the state is left, so parameters that change meanwhile never swap the clip half way through. A choice takes `speed` and `mirror` as a point does; its events, marks and root motion are those of its clip, and the state is as long as that clip. A state takes up to 16 choices and has no `clip`, `points`, `x` or `y` of its own beside them. The pick is part of the character's state: it rewinds with the world and is sent with it.
+
+![Three characters with one state machine landing on the same tick: from low, from high, and from high while hurt](../media/choices.png)
+
+The picture is `lathe --editor --project Walker.project --scene land.scene --select "High fall" --act "machine_edit path=art/land.machine state=Land choice=1" --play-ticks 14 --shot choices.png --size 1920x1080`.
+
 ## Marks
 
 Clips made at different times rarely put their feet down at the same share of their length. Marks name those moments, such as `left` and `right` for the footfalls, and the clips of a state then meet at them: whatever the blend, every clip is at its own `left` at the same time, and between two marks each moves evenly from one to the next.
@@ -714,7 +732,7 @@ A pose never depends on the poses before it. A tick first moves an animator's st
 
 | Function | Does |
 | --- | --- |
-| `characters_state_write ( world, entity, writer )` (`src/play/characters`) | Packs an animator's state: for a machine, each layer's state and place in it, any fade under way, and the parameters that are not at the value the file gives them; for a plain animator its clips by number, times and fade |
+| `characters_state_write ( world, entity, writer )` (`src/play/characters`) | Packs an animator's state: for a machine, each layer's state, the clip it chose and its place in it, any fade under way, and the parameters that are not at the value the file gives them; for a plain animator its clips by number, times and fade |
 | `characters_state_read ( world, entity, reader )` | Puts a packed state on the same character in another world. One cut short, naming a state or clip that is not there, or holding a number out of range is refused, and the character is left as it was |
 | `animating_repose ( world )` (`src/play/animating`) | Works out every 3D character's pose from the state in the world without moving time on |
 
@@ -763,6 +781,8 @@ The picture is `lathe --editor --project Walker.project --select Walker --act "m
 
 While the game plays, the view follows the selected character. A bar along the bottom of its state's box shows how far through its cycle it is; during a fade the state it leaves has one too, growing fainter, and the transition it took is lit. The side shows the parameters as they are at that moment: typing a value, or Set on a trigger, runs `machine_value id= name= value=`, which changes the playing character and not the file. A spread shows the shares the character plays with. The picture is `lathe --editor --project Walker.project --select Walker --act "machine_edit path=art/walker.machine" --view machine --play-ticks 8 --shot machine-live.png --size 1920x1080`.
 
+Add choice on a state that plays one clip lets it [choose between several](#choosing-a-clip). The side then lists its choices in order with what each waits for, and `(playing)` behind the one picked while the game plays. The selected one (`machine_edit path= state= choice=`) can be given another clip, conditions, speed or side, moved up and down, or removed.
+
 A `.machine` file changed outside the editor is read again when it is saved, and the status line says so. A file that no longer reads shows its problem in the view.
 
 Every change runs an action that rewrites the machine file and is one undo step. Undo and redo write the file back byte for byte, and characters using it read the new file on their next tick:
@@ -776,6 +796,9 @@ Every change runs an action that rewrites the machine file and is one undo step.
 | `machine_point_add path= layer= state= clip= x= y= speed= mirror=` | Adds a clip at a point of the state's spread |
 | `machine_point_set path= layer= state= index= clip= x= y= speed= mirror=` | Moves a point, or changes its clip or speed or whether it is mirrored; what is left out stays. Returns the point's index, which changes when it passes another on a line |
 | `machine_point_remove path= layer= state= index=` | Removes a point; a state keeps one |
+| `machine_choice_add path= layer= state= clip= when= speed= mirror= place=` | Gives a state another clip to choose from: before the first that always plays, last when it has no conditions, or at a place in the list. Returns its index |
+| `machine_choice_set path= layer= state= index= clip= when= speed= mirror= place=` | Changes a choice or moves it in the list; `when=none` makes it always hold, what is left out stays |
+| `machine_choice_remove path= layer= state= index=` | Removes a choice; a state left with one clip just plays it |
 | `machine_transition_add path= layer= from= to= when= blend= exit= sync=` | Adds a transition, from a state or `any` |
 | `machine_transition_set path= layer= index= when= blend= exit= sync=` | Changes a transition; `when=none` makes it always go |
 | `machine_transition_remove path= layer= index=` | Removes a transition |

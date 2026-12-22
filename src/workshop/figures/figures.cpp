@@ -772,10 +772,10 @@ void workshop::figures_weights ( const animation::machine& in, const animation::
 
 	animation::animator_input input;
 
-	if ( shown.probed )
+	if ( shown.probed && !state.picks )
 		animation::spaces_weights ( state, shown.probe [ 0 ], shown.probe [ 1 ], out );
 	else
-		animation::animators_weights ( state, in, input, out );
+		animation::animators_weights ( state, in, input, MACHINES_NONE, out );
 
 }
 
@@ -842,7 +842,7 @@ bool workshop::figures_preview_pose ( const animation::shelf_model& model, const
 
 	animation::animator_input input;
 
-	animation::animators_state_pose ( model, kept->made, base, base.start, input, 0.0f, scratch, out );
+	animation::animators_state_pose ( model, kept->made, base, base.start, MACHINES_NONE, input, 0.0f, scratch, out );
 	animation::animators_lay ( model, layer, 1.0f, scratch, out );
 
 	return true;
