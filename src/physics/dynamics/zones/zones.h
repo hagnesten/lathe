@@ -1,0 +1,54 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/math/vectors/vectors.h"
+#include "physics/geometry/frames/frames.h"
+#include "physics/geometry/sinking/sinking.h"
+#include "physics/dynamics/space/space.h"
+
+namespace physics {
+
+	enum class zone_kind : uint8_t {
+
+		PUSH,
+		DRAW,
+		WATER
+
+	};
+
+	struct zone {
+
+		zone_kind kind = zone_kind::PUSH;
+		int32_t body = SPACE_NONE;
+		pose place;
+		uint32_t layers = 0xFFFFFFFFu;
+		stock::vector3 push;
+		float pull = 0.0f;
+		float near = 1.0f;
+		int32_t fade = 0;
+		bool by_mass = false;
+		float density = 0.0f;
+		stock::vector3 flow;
+		float drag = 0.0f;
+		float turn_drag = 0.0f;
+
+	};
+
+	bounds zones_box ( const space& in, const zone& of );
+
+	water_line zones_surface ( const space& in, const zone& of );
+
+	void zones_inside ( const space& in, const zone& of, stock::list < int32_t >& out );
+
+	void zones_wake ( space& in, const zone& of );
+
+	void zones_wake_box ( space& in, const bounds& box );
+
+	void zones_run ( space& in, const zone& of, float step );
+
+	void zones_push ( const space& in, body& one, const zone& of, const water_line& line, float step );
+
+	sunk zones_sunk ( const space& in, const body& one, const water_line& line );
+
+}

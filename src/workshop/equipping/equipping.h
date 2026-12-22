@@ -8,6 +8,7 @@
 #define EQUIPPING_BODY_PART 3
 #define EQUIPPING_THIN_BOX "thin box collider"
 #define EQUIPPING_JOINT_KINDS 11
+#define EQUIPPING_ZONE_KINDS 3
 
 namespace workshop {
 
@@ -22,6 +23,8 @@ namespace workshop {
 	bool equipping_walker ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_thrown ( action_context& at, const action_values& given, action_result& out );
+
+	bool equipping_zone ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_joint ( action_context& at, const action_values& given, action_result& out );
 

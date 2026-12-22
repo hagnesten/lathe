@@ -360,6 +360,7 @@
 #include "tests/writing_tests/writing_tests.h"
 #include "tests/xim_tests/xim_tests.h"
 #include "tests/xml_tests/xml_tests.h"
+#include "tests/zones_tests/zones_tests.h"
 #include "tests/zstd_tests/zstd_tests.h"
 
 void tests::areas_add ( suite& into ) {
@@ -725,6 +726,7 @@ void tests::areas_add ( suite& into ) {
 	writing_tests ( into );
 	xim_tests ( into );
 	xml_tests ( into );
+	zones_tests ( into );
 	zstd_tests ( into );
 
 }

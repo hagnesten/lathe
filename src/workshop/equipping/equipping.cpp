@@ -74,6 +74,24 @@ void workshop::equipping_register ( action_registry& registry ) {
 	made.run = equipping_thrown;
 	actions_register ( registry, made, why );
 
+	const char* zones [ EQUIPPING_ZONE_KINDS ] = { "push", "draw", "water" };
+	action_argument kind_of_zone = actions_argument ( "kind", argument_kind::CHOICE, "What it does to the bodies inside: push blows them one way, draw pulls them to its middle, water floats the light ones", false, "push" );
+
+	for ( const char* one : zones )
+		kind_of_zone.choices.push ( stock::text ( one ) );
+
+	made.arguments.clear ( );
+	made.arguments.push ( kind_of_zone );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity whose space becomes the zone, as @id; none to make one", false, "none" ) );
+	made.arguments.push ( actions_argument ( "flat", argument_kind::TRUTH, "With no entity, make it for the 2D world", false, "false" ) );
+	made.name = stock::text ( "zone_add" );
+	made.title = stock::text ( "Add force zone" );
+	made.description = stock::text ( "Makes the space of an entity push, draw or float the bodies inside, with a sensor collider that fits what it shows. With no entity it makes one: a wind or a pull 4 meters wide, or water 10 meters wide and 2 deep. It is one step." );
+	made.menu = stock::text ( "Entity/Force zone" );
+	made.keywords = stock::text ( "physics force zone field area wind fan gravity magnet explosion water buoyancy float swim river current drag" );
+	made.run = equipping_zone;
+	actions_register ( registry, made, why );
+
 }
 
 const char* workshop::equipping_model_of ( const world::world& in, world::entity one ) {
@@ -311,6 +329,75 @@ bool workshop::equipping_thrown ( action_context& at, const action_values& given
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 	out.message = stock::text ( stock::writer ( ).add ( "it is thrown as a ball of radius " ).add ( radius.get ( ) ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::equipping_zone ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	const char* words [ EQUIPPING_ZONE_KINDS ] = { "0", "1", "2" };
+	const char* names [ EQUIPPING_ZONE_KINDS ] = { "\"Wind\"", "\"Pull\"", "\"Water\"" };
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	bool flat = id ? world::world_has ( in, one, in.types.position_2d ) : stock::equal ( given.get ( "flat" ), "true" );
+	int32_t kind = 0;
+
+	auto refuse = [ & ] ( const char* why ) {
+
+		out.message = stock::text ( why );
+
+		return false;
+
+	};
+
+	auto set = [ & ] ( const char* solid, const char* plain, const char* value ) {
+
+		return journal_set ( *at.doc, id, flat ? plain : solid, value );
+
+	};
+
+	if ( id && !one.valid ( ) )
+		return refuse ( "there is no entity with that id in the document" );
+
+	if ( id && world::world_has ( in, one, flat ? in.types.force_zone_2d : in.types.force_zone_3d ) )
+		return refuse ( "the entity is already a force zone" );
+
+	if ( id && world::world_has ( in, one, flat ? in.types.rigid_body_2d : in.types.rigid_body_3d ) )
+		return refuse ( "the entity has a physics body; put the zone on an entity under it" );
+
+	for ( int32_t i = 0; i < EQUIPPING_ZONE_KINDS; i++ )
+		if ( stock::equal ( given.get ( "kind" ), world::types_at ( in.types, in.types.force_zone_3d )->fields [ 0 ].names [ i ].get ( ) ) )
+			kind = i;
+
+	bool water = kind == lathe::ZONE_WATER;
+	bool fine = true;
+
+	if ( !id ) {
+
+		id = journal_create ( *at.doc );
+		fine = journal_set ( *at.doc, id, "name.value", names [ kind ] ) && set ( "position.value", "position_2d.value", flat ? ( water ? "0 -1" : "0 2" ) : ( water ? "0 -1 0" : "0 2 0" ) );
+		fine = fine && set ( "collider_3d.size", "collider_2d.size", flat ? ( water ? "10 2" : "4 4" ) : ( water ? "10 2 10" : "4 4 4" ) );
+
+	} else if ( !world::world_has ( in, one, flat ? in.types.collider_2d : in.types.collider_3d ) ) {
+
+		const char* named = "";
+
+		fine = equipping_collider ( at, id, flat, false, named, out );
+
+	}
+
+	fine = fine && set ( "collider_3d.sensor", "collider_2d.sensor", "true" ) && set ( "force_zone_3d.kind", "force_zone_2d.kind", words [ kind ] );
+
+	if ( water )
+		fine = fine && set ( "force_zone_3d.drag", "force_zone_2d.drag", "2" ) && set ( "force_zone_3d.turn_drag", "force_zone_2d.turn_drag", "2" );
+
+	if ( !fine )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( water ? "bodies lighter than its density float in it" : kind == lathe::ZONE_DRAW ? "bodies inside are pulled to its middle" : "bodies inside are pushed along its arrow" );
 
 	return true;
 

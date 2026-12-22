@@ -20,6 +20,8 @@
 #define BODIES_CONTACTS_2D 1
 #define BODIES_JOINTS_3D 2
 #define BODIES_JOINTS_2D 3
+#define BODIES_ZONES_3D 4
+#define BODIES_ZONES_2D 5
 #define BODIES_TILE_KEY 0x8000000000000000ull
 
 namespace play {

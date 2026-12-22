@@ -6,6 +6,7 @@
 #include "play/forming/forming.h"
 #include "play/settling/settling.h"
 #include "play/jointing/jointing.h"
+#include "play/zoning/zoning.h"
 #include "play/tiling/tiling.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
@@ -38,7 +39,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 14 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d };
+		const int32_t reads [ 16 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d };
 		const int32_t writes [ 12 ] = { types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d, types->joint_3d, types->joint_2d, types->joint_break };
 
 		for ( int32_t type : reads )
@@ -411,6 +412,7 @@ void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* wo
 
 	physics::space_load_contacts ( space, saved, size );
 	jointing_enter ( in, shared );
+	zoning_run ( in, shared, step );
 
 	if ( physics::space_count ( space ) > 0 )
 		physics::space_step ( space, step, workers );

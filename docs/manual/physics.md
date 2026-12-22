@@ -115,6 +115,35 @@ void game::snap ( lathe::events < lathe::joint_break > breaks, lathe::sounds out
 
 `joint_2d` works the same way on 2D bodies: `fixed`, `pin` (a hinge), `slider`, `distance`, `spring`, `gear` and `wheel`, with `axis` the direction a slider moves or a wheel's spring works.
 
+## Force zones
+
+![The scene view paused at tick 240: a raft carrying a crate, a ball and a barrel float in a block of water and drift with its flow, and a stone lies on the bottom](../media/force-zones.png)
+
+A `force_zone_3d` acts on every dynamic body inside the collider of its own entity. Make the collider a `sensor` so bodies can enter; any shape works but `model`. With no collider on its entity, a zone reaches everywhere: a wind over the whole level, or a sea whose surface is at the entity's height.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `kind` | push | push, draw or water, below |
+| `push` | 0 10 0 | for push, the force, turned with the entity |
+| `pull` | 10 | for draw, the force toward the entity; below 0 drives away |
+| `near` | 1 | for draw, the distance at which the pull is full; closer in, it eases to nothing at the middle |
+| `fade` | none | for draw, how the pull falls off farther out than `near`: not at all, with the distance, or with its square |
+| `density` | 1000 | for water, kilograms a cubic meter |
+| `flow` | 0 0 0 | how fast the air or water itself moves, turned with the entity |
+| `drag`, `turn_drag` | 0, 0 | how fast a body takes on the flow's speed and stops turning, per second |
+| `layers` | all | the physics layers it acts on, a bit each |
+| `by_mass` | on | push and pull give every body the same acceleration, in meters a second squared; off gives every body the same force, in newtons |
+
+`push` blows bodies one way, as a fan or a lift does. `draw` pulls them to its middle, as a planet or a magnet does.
+
+`water` lifts a body by the weight of the water it displaces, at the middle of the part that is under, so light things float at their true depth, tall ones tip over and a raft leans under a load. The surface is flat, at the top of the collider along the entity's own up. Its drag counts by the water displaced: a body as heavy as the water it displaces takes on the flow at the rate `drag` says, a heavier one more slowly. Without drag a floating body bobs for a long time.
+
+A resting body sleeps in a zone as it does elsewhere, and wakes when the zone changes, moves or goes away. Zones add up where they overlap.
+
+`force_zone_2d` does the same for 2D bodies, with a `density` of 2 kilograms a square unit.
+
+Entity, Force zone (`zone_add kind=water`) makes a zone, or turns the space of an entity into one with `id=@...`. A selected zone draws the arrow of its push or flow, the ring where its pull is full, or its water level.
+
 ## Walkers
 
 ![The scene view paused at tick 70: a blue walker climbs steps, a crouched one rides a lift, and the selected ball's path is drawn ahead of it in green, down to the ground and up again](../media/movement.png)

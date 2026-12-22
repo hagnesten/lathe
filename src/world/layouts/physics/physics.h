@@ -27,6 +27,12 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::walker_moment > [ ] = { "left", "jumped", "landed", "bumped" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::zone_kind > [ ] = { "push", "draw", "water" };
+
+	template < >
+	inline constexpr const char* rows_words < lathe::zone_fade > [ ] = { "none", "distance", "square" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::axis_hold > [ ] = { "loose", "ranged", "held" };
 
 	template < >
@@ -231,6 +237,42 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::force_zone_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::force_zone_3d, kind, .names = rows_names < lathe::zone_kind > ( ), .tip = "What it does to the bodies inside" ),
+		ROWS_FIELD ( lathe::force_zone_3d, push, .tip = "For push, the force, turned with the entity" ),
+		ROWS_FIELD ( lathe::force_zone_3d, pull, .tip = "For draw, the force toward the entity; below 0 drives away" ),
+		ROWS_FIELD ( lathe::force_zone_3d, near, .tip = "For draw, the distance at which the pull is full, in meters; it eases to nothing at the middle" ),
+		ROWS_FIELD ( lathe::force_zone_3d, fade, .names = rows_names < lathe::zone_fade > ( ), .tip = "For draw, how the pull falls off farther out than near" ),
+		ROWS_FIELD ( lathe::force_zone_3d, density, .tip = "For water, kilograms a cubic meter; lighter bodies float" ),
+		ROWS_FIELD ( lathe::force_zone_3d, flow, .tip = "How fast the air or water itself moves, turned with the entity; drag carries bodies along" ),
+		ROWS_FIELD ( lathe::force_zone_3d, drag, .tip = "How fast bodies take on the flow's speed, per second" ),
+		ROWS_FIELD ( lathe::force_zone_3d, turn_drag, .tip = "How fast turning dies away, per second" ),
+		ROWS_FIELD ( lathe::force_zone_3d, layers, .tip = "The physics layers it acts on, a bit each" ),
+		ROWS_FIELD ( lathe::force_zone_3d, by_mass, .tip = "Push and pull give every body the same acceleration; off gives the same force" ),
+		ROWS_FIELD ( lathe::force_zone_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::force_zone_2d > [ ] = {
+
+		ROWS_FIELD ( lathe::force_zone_2d, kind, .names = rows_names < lathe::zone_kind > ( ), .tip = "What it does to the bodies inside" ),
+		ROWS_FIELD ( lathe::force_zone_2d, push, .tip = "For push, the force, turned with the entity" ),
+		ROWS_FIELD ( lathe::force_zone_2d, pull, .tip = "For draw, the force toward the entity; below 0 drives away" ),
+		ROWS_FIELD ( lathe::force_zone_2d, near, .tip = "For draw, the distance at which the pull is full, in units; it eases to nothing at the middle" ),
+		ROWS_FIELD ( lathe::force_zone_2d, fade, .names = rows_names < lathe::zone_fade > ( ), .tip = "For draw, how the pull falls off farther out than near" ),
+		ROWS_FIELD ( lathe::force_zone_2d, density, .tip = "For water, kilograms a square unit; lighter bodies float" ),
+		ROWS_FIELD ( lathe::force_zone_2d, flow, .tip = "How fast the air or water itself moves, turned with the entity; drag carries bodies along" ),
+		ROWS_FIELD ( lathe::force_zone_2d, drag, .tip = "How fast bodies take on the flow's speed, per second" ),
+		ROWS_FIELD ( lathe::force_zone_2d, turn_drag, .tip = "How fast turning dies away, per second" ),
+		ROWS_FIELD ( lathe::force_zone_2d, layers, .tip = "The physics layers it acts on, a bit each" ),
+		ROWS_FIELD ( lathe::force_zone_2d, by_mass, .tip = "Push and pull give every body the same acceleration; off gives the same force" ),
+		ROWS_FIELD ( lathe::force_zone_2d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::walker_order > [ ] = {
 
 		ROWS_FIELD ( lathe::walker_order, wish ),
@@ -340,7 +382,9 @@ namespace world {
 		ROWS_FIELD ( own_physics_state, contacts_3d ),
 		ROWS_FIELD ( own_physics_state, contacts_2d ),
 		ROWS_FIELD ( own_physics_state, joints_3d ),
-		ROWS_FIELD ( own_physics_state, joints_2d )
+		ROWS_FIELD ( own_physics_state, joints_2d ),
+		ROWS_FIELD ( own_physics_state, zones_3d ),
+		ROWS_FIELD ( own_physics_state, zones_2d )
 
 	};
 

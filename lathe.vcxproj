@@ -648,11 +648,13 @@
     <ClCompile Include="src\physics\dynamics\stopping\stopping.cpp" />
     <ClCompile Include="src\physics\dynamics\touching\touching.cpp" />
     <ClCompile Include="src\physics\dynamics\waking\waking.cpp" />
+    <ClCompile Include="src\physics\dynamics\zones\zones.cpp" />
     <ClCompile Include="src\physics\geometry\distance\distance.cpp" />
     <ClCompile Include="src\physics\geometry\frames\frames.cpp" />
     <ClCompile Include="src\physics\geometry\hulls\hulls.cpp" />
     <ClCompile Include="src\physics\geometry\meshes\meshes.cpp" />
     <ClCompile Include="src\physics\geometry\shapes\shapes.cpp" />
+    <ClCompile Include="src\physics\geometry\sinking\sinking.cpp" />
     <ClCompile Include="src\physics\moving\arcs\arcs.cpp" />
     <ClCompile Include="src\physics\moving\flying\flying.cpp" />
     <ClCompile Include="src\physics\moving\walking\walking.cpp" />
@@ -731,6 +733,8 @@
     <ClCompile Include="src\play\tying\tying.cpp" />
     <ClCompile Include="src\play\watching\watching.cpp" />
     <ClCompile Include="src\play\wiring\wiring.cpp" />
+    <ClCompile Include="src\play\zone_lines\zone_lines.cpp" />
+    <ClCompile Include="src\play\zoning\zoning.cpp" />
     <ClCompile Include="src\program\building\building.cpp" />
     <ClCompile Include="src\program\capture\capture.cpp" />
     <ClCompile Include="src\program\commands\commands.cpp" />
@@ -1319,6 +1323,7 @@
     <ClCompile Include="src\tests\writing_tests\writing_tests.cpp" />
     <ClCompile Include="src\tests\xim_tests\xim_tests.cpp" />
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp" />
+    <ClCompile Include="src\tests\zones_tests\zones_tests.cpp" />
     <ClCompile Include="src\tests\zstd_tests\zstd_tests.cpp" />
     <ClCompile Include="src\tools\profiler\frames\frames.cpp" />
     <ClCompile Include="src\tools\profiler\marks\marks.cpp" />
@@ -2194,11 +2199,13 @@
     <ClInclude Include="src\physics\dynamics\stopping\stopping.h" />
     <ClInclude Include="src\physics\dynamics\touching\touching.h" />
     <ClInclude Include="src\physics\dynamics\waking\waking.h" />
+    <ClInclude Include="src\physics\dynamics\zones\zones.h" />
     <ClInclude Include="src\physics\geometry\distance\distance.h" />
     <ClInclude Include="src\physics\geometry\frames\frames.h" />
     <ClInclude Include="src\physics\geometry\hulls\hulls.h" />
     <ClInclude Include="src\physics\geometry\meshes\meshes.h" />
     <ClInclude Include="src\physics\geometry\shapes\shapes.h" />
+    <ClInclude Include="src\physics\geometry\sinking\sinking.h" />
     <ClInclude Include="src\physics\moving\arcs\arcs.h" />
     <ClInclude Include="src\physics\moving\flying\flying.h" />
     <ClInclude Include="src\physics\moving\walking\walking.h" />
@@ -2277,6 +2284,8 @@
     <ClInclude Include="src\play\tying\tying.h" />
     <ClInclude Include="src\play\watching\watching.h" />
     <ClInclude Include="src\play\wiring\wiring.h" />
+    <ClInclude Include="src\play\zone_lines\zone_lines.h" />
+    <ClInclude Include="src\play\zoning\zoning.h" />
     <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\capture\capture.h" />
     <ClInclude Include="src\program\commands\commands.h" />
@@ -2881,6 +2890,7 @@
     <ClInclude Include="src\tests\writing_tests\writing_tests.h" />
     <ClInclude Include="src\tests\xim_tests\xim_tests.h" />
     <ClInclude Include="src\tests\xml_tests\xml_tests.h" />
+    <ClInclude Include="src\tests\zones_tests\zones_tests.h" />
     <ClInclude Include="src\tests\zstd_tests\zstd_tests.h" />
     <ClInclude Include="src\tools\profiler\frames\frames.h" />
     <ClInclude Include="src\tools\profiler\marks\marks.h" />

@@ -1,0 +1,179 @@
+#include "physics/dynamics/zones/zones.h"
+#include "physics/dynamics/pieces/pieces.h"
+#include "physics/dynamics/queries/queries.h"
+#include "stock/math/scalar/scalar.h"
+
+physics::bounds physics::zones_box ( const space& in, const zone& of ) {
+
+	if ( of.body != SPACE_NONE )
+		return in.bodies [ of.body ].box;
+
+	bounds all;
+
+	stock::swap ( all.least, all.most );
+
+	return all;
+
+}
+
+physics::water_line physics::zones_surface ( const space& in, const zone& of ) {
+
+	water_line line;
+	stock::vector3 top;
+
+	if ( of.body != SPACE_NONE ) {
+
+		body level = in.bodies [ of.body ];
+
+		level.place = pose ( );
+		top.y = pieces_bounds ( in, level ).most.y;
+
+	}
+
+	line.up = pose_vector ( of.place, { 0.0f, 1.0f, 0.0f } );
+	line.height = stock::dot ( line.up, pose_point ( of.place, top ) );
+
+	return line;
+
+}
+
+void physics::zones_inside ( const space& in, const zone& of, stock::list < int32_t >& out ) {
+
+	query_filter filter;
+	stock::list < int32_t > found;
+
+	out.clear ( );
+	filter.layers = of.layers;
+	filter.skip = of.body;
+
+	if ( of.body == SPACE_NONE ) {
+
+		for ( int32_t i = 0; i < in.bodies.count ( ); i++ )
+			if ( queries_accepts ( in, i, filter ) )
+				out.push ( i );
+
+		return;
+
+	}
+
+	const body& held = in.bodies [ of.body ];
+
+	for ( int32_t p = 0; p < pieces_count ( in, held ); p++ ) {
+
+		const shape& form = pieces_at ( in, held, p );
+
+		if ( form.kind == shape_kind::MESH )
+			continue;
+
+		queries_overlap ( in, form, space_hull_of ( in, form ), held.place, filter, found );
+
+		for ( int32_t i : found )
+			if ( !out.has ( i ) )
+				out.push ( i );
+
+	}
+
+}
+
+void physics::zones_wake ( space& in, const zone& of ) {
+
+	stock::list < int32_t > inside;
+
+	zones_inside ( in, of, inside );
+
+	for ( int32_t i : inside )
+		space_wake ( in, i );
+
+}
+
+void physics::zones_wake_box ( space& in, const bounds& box ) {
+
+	stock::list < int32_t > found;
+
+	tree_query ( in.broad, box, found );
+
+	for ( int32_t i : found )
+		if ( bounds_overlap ( in.bodies [ i ].box, box ) )
+			space_wake ( in, i );
+
+}
+
+void physics::zones_run ( space& in, const zone& of, float step ) {
+
+	stock::list < int32_t > inside;
+	water_line line = zones_surface ( in, of );
+
+	zones_inside ( in, of, inside );
+
+	for ( int32_t i : inside )
+		if ( in.bodies [ i ].kind == body_kind::DYNAMIC && !in.bodies [ i ].sleeping )
+			zones_push ( in, in.bodies [ i ], of, line, step );
+
+}
+
+void physics::zones_push ( const space& in, body& one, const zone& of, const water_line& line, float step ) {
+
+	float grip = 1.0f;
+	stock::vector3 force;
+
+	if ( of.kind == zone_kind::WATER ) {
+
+		sunk under = zones_sunk ( in, one, line );
+
+		if ( !( under.volume > 0.0f ) )
+			return;
+
+		grip = of.density * under.volume / one.mass;
+		force = in.settings.gravity * ( -of.density * under.volume );
+		one.torque = one.torque + stock::cross ( under.center - one.center, force );
+
+	} else if ( of.kind == zone_kind::DRAW ) {
+
+		stock::vector3 way = of.place.position - one.center;
+		float distance = stock::length ( way );
+		float eased = stock::min ( distance, of.near );
+		float strength = of.pull;
+
+		for ( int32_t i = 0; i < of.fade && distance > of.near; i++ )
+			strength *= of.near / distance;
+
+		if ( eased > 0.0f )
+			force = way * ( strength * eased / ( of.near * distance ) );
+
+	} else {
+
+		force = pose_vector ( of.place, of.push );
+
+	}
+
+	if ( of.by_mass && of.kind != zone_kind::WATER )
+		force = force * one.mass;
+
+	float held = grip * of.drag / ( 1.0f + grip * of.drag * step );
+	float turned = grip * of.turn_drag * step;
+
+	one.force = one.force + force + ( pose_vector ( of.place, of.flow ) - one.velocity ) * ( held * one.mass );
+	one.angular_velocity = one.angular_velocity / ( 1.0f + turned );
+
+}
+
+physics::sunk physics::zones_sunk ( const space& in, const body& one, const water_line& line ) {
+
+	sunk all;
+
+	for ( int32_t p = 0; p < pieces_count ( in, one ); p++ ) {
+
+		const shape& form = pieces_at ( in, one, p );
+		sunk under = sinking_shape ( form, space_hull_of ( in, form ), one.place, line );
+
+		all.center = all.center + under.center * under.volume;
+		all.volume += under.volume;
+
+	}
+
+	if ( all.volume > 0.0f )
+		all.center = all.center / all.volume;
+
+	return all;
+
+}

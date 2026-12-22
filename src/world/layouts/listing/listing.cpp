@@ -65,6 +65,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::joint_axes_3d, joint_axes_3d ),
 	ROWS_TYPE ( lathe::joint_pose_3d, joint_pose_3d ),
 	ROWS_TYPE ( lathe::joint_break, joint_break, .role = type_role::EVENT ),
+	ROWS_TYPE ( lathe::force_zone_3d, force_zone_3d ),
+	ROWS_TYPE ( lathe::force_zone_2d, force_zone_2d ),
 	ROWS_TYPE ( lathe::walker_order, walker_order, .role = type_role::VALUE ),
 	ROWS_TYPE ( lathe::walker, walker ),
 	ROWS_TYPE ( lathe::walker_event, walker_event, .role = type_role::EVENT ),

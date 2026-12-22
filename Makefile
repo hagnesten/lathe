@@ -680,11 +680,13 @@ SOURCES = \
 	src/physics/dynamics/stopping/stopping.cpp \
 	src/physics/dynamics/touching/touching.cpp \
 	src/physics/dynamics/waking/waking.cpp \
+	src/physics/dynamics/zones/zones.cpp \
 	src/physics/geometry/distance/distance.cpp \
 	src/physics/geometry/frames/frames.cpp \
 	src/physics/geometry/hulls/hulls.cpp \
 	src/physics/geometry/meshes/meshes.cpp \
 	src/physics/geometry/shapes/shapes.cpp \
+	src/physics/geometry/sinking/sinking.cpp \
 	src/physics/moving/arcs/arcs.cpp \
 	src/physics/moving/flying/flying.cpp \
 	src/physics/moving/walking/walking.cpp \
@@ -763,6 +765,8 @@ SOURCES = \
 	src/play/tying/tying.cpp \
 	src/play/watching/watching.cpp \
 	src/play/wiring/wiring.cpp \
+	src/play/zone_lines/zone_lines.cpp \
+	src/play/zoning/zoning.cpp \
 	src/program/building/building.cpp \
 	src/program/capture/capture.cpp \
 	src/program/commands/commands.cpp \
@@ -1351,6 +1355,7 @@ SOURCES = \
 	src/tests/writing_tests/writing_tests.cpp \
 	src/tests/xim_tests/xim_tests.cpp \
 	src/tests/xml_tests/xml_tests.cpp \
+	src/tests/zones_tests/zones_tests.cpp \
 	src/tests/zstd_tests/zstd_tests.cpp \
 	src/tools/profiler/frames/frames.cpp \
 	src/tools/profiler/marks/marks.cpp \
@@ -2239,11 +2244,13 @@ HEADERS = \
 	src/physics/dynamics/stopping/stopping.h \
 	src/physics/dynamics/touching/touching.h \
 	src/physics/dynamics/waking/waking.h \
+	src/physics/dynamics/zones/zones.h \
 	src/physics/geometry/distance/distance.h \
 	src/physics/geometry/frames/frames.h \
 	src/physics/geometry/hulls/hulls.h \
 	src/physics/geometry/meshes/meshes.h \
 	src/physics/geometry/shapes/shapes.h \
+	src/physics/geometry/sinking/sinking.h \
 	src/physics/moving/arcs/arcs.h \
 	src/physics/moving/flying/flying.h \
 	src/physics/moving/walking/walking.h \
@@ -2322,6 +2329,8 @@ HEADERS = \
 	src/play/tying/tying.h \
 	src/play/watching/watching.h \
 	src/play/wiring/wiring.h \
+	src/play/zone_lines/zone_lines.h \
+	src/play/zoning/zoning.h \
 	src/program/building/building.h \
 	src/program/capture/capture.h \
 	src/program/commands/commands.h \
@@ -2926,6 +2935,7 @@ HEADERS = \
 	src/tests/writing_tests/writing_tests.h \
 	src/tests/xim_tests/xim_tests.h \
 	src/tests/xml_tests/xml_tests.h \
+	src/tests/zones_tests/zones_tests.h \
 	src/tests/zstd_tests/zstd_tests.h \
 	src/tools/profiler/frames/frames.h \
 	src/tools/profiler/marks/marks.h \

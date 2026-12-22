@@ -987,6 +987,56 @@ namespace lathe {
 
 	};
 
+	enum zone_kind : uint32_t {
+
+		ZONE_PUSH = 0,
+		ZONE_DRAW = 1,
+		ZONE_WATER = 2
+
+	};
+
+	enum zone_fade : uint32_t {
+
+		ZONE_FADE_NONE = 0,
+		ZONE_FADE_DISTANCE = 1,
+		ZONE_FADE_SQUARE = 2
+
+	};
+
+	struct force_zone_3d {
+
+		uint32_t kind = ZONE_PUSH;
+		vector3 push = { 0.0f, 10.0f, 0.0f };
+		float pull = 10.0f;
+		float near = 1.0f;
+		uint32_t fade = ZONE_FADE_NONE;
+		float density = 1000.0f;
+		vector3 flow;
+		float drag = 0.0f;
+		float turn_drag = 0.0f;
+		uint32_t layers = 0xFFFFFFFFu;
+		bool by_mass = true;
+		bool spare [ 3 ] = { };
+
+	};
+
+	struct force_zone_2d {
+
+		uint32_t kind = ZONE_PUSH;
+		vector2 push = { 0.0f, 10.0f };
+		float pull = 10.0f;
+		float near = 1.0f;
+		uint32_t fade = ZONE_FADE_NONE;
+		float density = 2.0f;
+		vector2 flow;
+		float drag = 0.0f;
+		float turn_drag = 0.0f;
+		uint32_t layers = 0xFFFFFFFFu;
+		bool by_mass = true;
+		bool spare [ 3 ] = { };
+
+	};
+
 	struct joint_2d {
 
 		entity body;
