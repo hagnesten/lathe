@@ -1,4 +1,5 @@
 #include "workshop/handling/handling.h"
+#include "gpu/formats/formats.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
@@ -384,7 +385,7 @@ void workshop::handling_rod ( const double* eye, const double* from, const doubl
 	stock::matrix4 model = stock::transform_matrix ( shaped );
 
 	stock::bytes_copy ( made.model, &model, 64 );
-	stock::bytes_copy ( made.color, color, 16 );
+	gpu::format_srgb_light ( color, made.color );
 	made.shape = shape;
 	out.push ( made );
 
@@ -402,7 +403,7 @@ void workshop::handling_block ( const double* eye, const double* at, const stock
 	stock::matrix4 model = stock::transform_matrix ( shaped );
 
 	stock::bytes_copy ( made.model, &model, 64 );
-	stock::bytes_copy ( made.color, color, 16 );
+	gpu::format_srgb_light ( color, made.color );
 	made.shape = shape;
 	out.push ( made );
 

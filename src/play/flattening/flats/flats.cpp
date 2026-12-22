@@ -2,6 +2,7 @@
 #include "play/drawing/drawing.h"
 #include "play/tiling/tiling.h"
 #include "graphics/slices/slices.h"
+#include "gpu/formats/formats.h"
 #include "world/queries/queries.h"
 #include "world/store/store.h"
 #include "stock/memory/bytes/bytes.h"
@@ -128,6 +129,7 @@ void play::flats_sprite ( const world::world& in, world::entity one, const world
 	base.casts = flat.shadows;
 	base.bumps = stock::name ( world::store_text ( in.data, normals ) );
 	flats_depth ( in, one, placed, base );
+	gpu::format_srgb_light ( base.color, base.color );
 	flats_layers ( placed, origin, card, flat, picture ? picture : "", relief, base, out );
 
 }
@@ -145,9 +147,7 @@ void play::flats_tiles ( const world::world& in, world::entity one, const world:
 	uint32_t kinds = stock::max ( map.columns, 1u ) * stock::max ( map.rows, 1u );
 	int32_t made = 0;
 
-	for ( int32_t c = 0; c < 4; c++ )
-		base.color [ c ] = map.color [ c ];
-
+	gpu::format_srgb_light ( map.color, base.color );
 	base.shape = graphics::solid::CARD;
 	base.rough = 0.8f;
 	base.cutout = stock::clamp ( flat.cutout, 0.0f, 1.0f );
@@ -184,7 +184,7 @@ void play::flats_tiles ( const world::world& in, world::entity one, const world:
 				side.picture = flats_cut ( card, stock::name ( picture ) );
 
 				for ( int32_t c = 0; c < 3; c++ )
-					side.color [ c ] *= FLATS_INNER_SHADE;
+					side.color [ c ] *= gpu::format_srgb_decode ( FLATS_INNER_SHADE );
 
 				flats_edges ( placed, origin, card, flat.thickness, side, out );
 
@@ -283,7 +283,7 @@ void play::flats_layers ( const world::placed_transform& placed, const stock::ve
 			shade = FLATS_INNER_SHADE;
 
 		for ( int32_t c = 0; c < 3; c++ )
-			item.color [ c ] *= shade;
+			item.color [ c ] *= gpu::format_srgb_decode ( shade );
 
 		flats_card ( placed, origin, card, count > 1 ? flat.thickness * ( along - 0.5f ) : 0.0f, item );
 		out.push ( item );

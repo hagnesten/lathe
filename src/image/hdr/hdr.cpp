@@ -291,6 +291,7 @@ image::status image::hdr_read ( const uint8_t* data, int64_t size, picture& into
 	if ( !work.create ( header.width, header.height, layout::RGB32F ) )
 		return status::NO_MEMORY;
 
+	work.srgb = false;
 	line.resize ( header.width * 4 );
 
 	int64_t at = header.pixels_at;

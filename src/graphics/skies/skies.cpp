@@ -290,7 +290,7 @@ bool graphics::skies_load ( mesh_drawer& drawer, gpu::commands list, stock::name
 	bool decoded = image::hdr_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::png_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::jpeg_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::tga_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::bmp_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK;
 	stock::list < image::picture > levels;
 
-	if ( !decoded || !image::convert ( read, image::layout::RGBA32F, plain ) || !image::mip_chain ( plain, image::filter::BOX, levels ) || levels.empty ( ) ) {
+	if ( !decoded || !image::convert ( read, image::layout::RGBA32F, plain ) || !image::recode ( plain, false ) || !image::mip_chain ( plain, image::filter::BOX, levels ) || levels.empty ( ) ) {
 
 		drawer.sky_problem = stock::text ( stock::writer ( ).add ( "the sky picture " ).add ( path.get ( ) ).add ( " is not a picture Lathe reads" ).get ( ) );
 

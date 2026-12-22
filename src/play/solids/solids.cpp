@@ -1,6 +1,7 @@
 #include "play/solids/solids.h"
 #include "world/links/smoothing/smoothing.h"
 #include "sdk/lathe/lathe.h"
+#include "gpu/formats/formats.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/vectors/vectors.h"
@@ -122,6 +123,8 @@ void play::solids_fill ( const world::world& in, const world::query_chunk& chunk
 
 	const world::table& rows = in.tables [ chunk.table_index ];
 	const lathe::mesh_3d* meshes = reinterpret_cast < const lathe::mesh_3d* > ( world::table_cell ( rows, chunk.chunk, 0, world::table_column_of ( rows, in.types.mesh_3d ) ) );
+	float shown [ 4 ] = { };
+	float light [ 4 ] = { };
 
 	out.spots.clear ( );
 	out.looks.clear ( );
@@ -153,7 +156,14 @@ void play::solids_fill ( const world::world& in, const world::query_chunk& chunk
 
 		}
 
-		stock::bytes_copy ( look.color, &meshes [ r ].color, 16 );
+		if ( !stock::bytes_equal ( shown, &meshes [ r ].color, 16 ) ) {
+
+			stock::bytes_copy ( shown, &meshes [ r ].color, 16 );
+			gpu::format_srgb_light ( shown, light );
+
+		}
+
+		stock::bytes_copy ( look.color, light, 16 );
 		look.metal = meshes [ r ].metal;
 		look.rough = meshes [ r ].rough;
 		out.spots.push ( spot );

@@ -193,6 +193,12 @@ A picture is an equirectangular panorama, twice as wide as it is high, its middl
 
 The sky is drawn first in each 3D view, from each pixel's direction: from the horizon up toward `top` and down toward `ground` by the square root of how far it points up or down, so the horizon band stays narrow. The same sky then lights everything: surfaces take its color from the directions they face, from `top` for a floor to `horizon` for a wall, times `light`, and reflections show it sharply on smooth surfaces and as its average on rough ones, so polished metal mirrors the sky. Without a `sky_3d` a soft gray sky lights the scene as before. Both the scene view and the Game view show the sky.
 
+### Colors and light
+
+A color in a component, a picture or the color picker is an sRGB color, the way screens and paint programs store it. Before anything is lit in 3D it is turned into linear light, where two lamps add up to the light of both and half the light is half the number, and the finishing pass turns the result back into sRGB for the screen. So a surface in full white light shows the color you picked, and one that gets half the light shows as about 73% of full brightness, not 50%, as in a photograph. `intensity` is an amount of light and is used as it is.
+
+Pictures that hold colors are read the same way: sprites, a model's color and glow, and a PNG, JPEG, TGA or BMP sky. Normal maps, metal and roughness, and occlusion are plain numbers, and an `.hdr` sky is already linear light. The colors a model file gives its parts are taken as linear light, as glTF defines them. 2D drawing and 2D lights work on the stored colors, so pixel art keeps its exact values.
+
 ### Post effects
 
 ![The room sample through a camera with post_3d: a filmic curve, bloom around the brightest surfaces and a soft vignette, with the camera's Post 3D fields in the Inspector](../media/post-3d.png)

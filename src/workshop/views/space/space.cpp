@@ -1,5 +1,6 @@
 #include "workshop/views/space/space.h"
 #include "world/cells/cells.h"
+#include "gpu/formats/formats.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/palette/palette.h"
@@ -472,8 +473,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 	views_space_matrix ( made.orbit, width / height, view.view_projection );
 	view.post.smoothing = 1.0f;
 
-	for ( int32_t i = 0; i < 4; i++ )
-		view.clear [ i ] = made.dark ? dark_sky [ i ] : light_sky [ i ];
+	gpu::format_srgb_light ( made.dark ? dark_sky : light_sky, view.clear );
 
 	if ( in && made.doc ) {
 

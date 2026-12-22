@@ -30,6 +30,8 @@ namespace tests {
 
 	void post_exposure_scales_light ( check& report );
 
+	void post_shows_light_as_a_screen_does ( check& report );
+
 	void post_bloom_spreads_bright_light ( check& report );
 
 	void post_handles_skip_the_effects ( check& report );

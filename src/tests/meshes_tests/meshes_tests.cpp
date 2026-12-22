@@ -3,6 +3,7 @@
 #include "graphics/shadows/shadows.h"
 #include "graphics/skies/skies.h"
 #include "graphics/offscreen/offscreen.h"
+#include "gpu/formats/formats.h"
 #include "play/drawing/drawing.h"
 #include "image/hdr/hdr.h"
 #include "image/png/png.h"
@@ -1236,11 +1237,69 @@ void tests::meshes_lamps_light_what_they_reach ( check& report ) {
 
 }
 
+void tests::meshes_lamps_add_up_as_light ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	graphics::mesh_light lit [ 3 ];
+	stock::list < uint8_t > pixels [ 3 ];
+	stock::text why;
+	bool drawn = true;
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			lit [ k ].sun_color [ i ] = 0.0f;
+			lit [ k ].ambient [ i ] = 0.0f;
+
+		}
+
+		for ( int32_t side = 0; side < 2; side++ ) {
+
+			if ( k != 2 && k != side )
+				continue;
+
+			graphics::mesh_lamp& lamp = lit [ k ].lamps [ lit [ k ].lamp_count++ ];
+
+			lamp.position [ 0 ] = side == 0 ? -1.0f : 1.0f;
+			lamp.position [ 1 ] = 1.0f;
+
+			for ( int32_t i = 0; i < 3; i++ )
+				lamp.color [ i ] = side == 0 ? 0.4f : 0.2f;
+
+		}
+
+		drawn = drawn && meshes_ground_draw ( on, lit [ k ], pixels [ k ], why );
+
+	}
+
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn, why.empty ( ) ? "the ground is drawn under one lamp, the other and both" : why.get ( ) ) )
+		return;
+
+	int32_t middle = ( MESHES_TEST_SIZE / 2 * MESHES_TEST_SIZE + MESHES_TEST_SIZE / 2 ) * 4;
+	float light [ 3 ] = { };
+	stock::writer said;
+
+	for ( int32_t k = 0; k < 3; k++ )
+		light [ k ] = gpu::format_srgb_decode ( static_cast < float > ( pixels [ k ] [ middle ] ) / 255.0f );
+
+	said.add ( "two lamps give the light of one and the light of the other: " ).real ( light [ 0 ] ).add ( " and " ).real ( light [ 1 ] ).add ( " alone, " ).real ( light [ 2 ] ).add ( " together" );
+	report.expect ( light [ 1 ] > 0.02f && stock::abs ( light [ 0 ] / light [ 1 ] - 2.0f ) < 0.05f && stock::abs ( light [ 2 ] / ( light [ 0 ] + light [ 1 ] ) - 1.0f ) < 0.02f, said.get ( ) );
+
+}
+
 void tests::meshes_tests ( suite& into ) {
 
 	into.add ( "meshes_solids_are_closed_and_unit_sized", meshes_solids_are_closed_and_unit_sized );
 	into.add ( "meshes_draw_lit_solids_with_depth", meshes_draw_lit_solids_with_depth );
 	into.add ( "meshes_lamps_light_what_they_reach", meshes_lamps_light_what_they_reach );
+	into.add ( "meshes_lamps_add_up_as_light", meshes_lamps_add_up_as_light );
 	into.add ( "meshes_sun_casts_shadows", meshes_sun_casts_shadows );
 	into.add ( "meshes_shadows_stay_on_the_world_grid", meshes_shadows_stay_on_the_world_grid );
 	into.add ( "meshes_rings_reach_far", meshes_rings_reach_far );

@@ -1,5 +1,6 @@
 #include "play/drawing/drawing.h"
 #include "world/cells/cells.h"
+#include "gpu/formats/formats.h"
 #include "play/solids/solids.h"
 #include "play/animating/animating.h"
 #include "play/characters/characters.h"
@@ -682,8 +683,7 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 	for ( int32_t i = 0; i < 3; i++ )
 		out.eye [ i ] = 0.0f;
 
-	for ( int32_t i = 0; i < 4; i++ )
-		out.clear [ i ] = eye.background [ i ];
+	gpu::format_srgb_light ( eye.background, out.clear );
 
 	out.post = eye.post;
 	drawing_light ( in, eye.place, out.light );
@@ -752,6 +752,7 @@ void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& ori
 
 			const char* picture = world::store_text ( in.data, handle );
 
+			gpu::format_srgb_light ( item.color, item.color );
 			item.picture = stock::name ( picture );
 			item.cutout = stock::clamp ( item.cutout, 0.0f, 1.0f );
 
@@ -873,6 +874,8 @@ void play::drawing_emitter_spawn ( const drawing_emitter& made, const stock::vec
 		for ( int32_t c = 0; c < 4; c++ )
 			item.color [ c ] = ( made.start [ c ] + ( made.end [ c ] - made.start [ c ] ) * share ) * tint [ c ];
 
+		gpu::format_srgb_light ( item.color, item.color );
+
 		if ( made.blend == TYPES_PARTICLES_ADD ) {
 
 			for ( int32_t c = 0; c < 3; c++ ) {
@@ -966,6 +969,8 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 			if ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) )
 				stock::bytes_copy ( item.color, world::world_read ( in, one, in.types.mesh_3d ) + 4, 16 );
 
+			gpu::format_srgb_light ( item.color, item.color );
+
 			drawing_item_place ( in, one, origin, item );
 			item.file = stock::name ( path );
 			drawing_clip_read ( in, one, item );
@@ -1032,6 +1037,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 			lathe::light_3d light;
 
 			world::cells_read ( in, one, in.types.light_3d, light );
+			gpu::format_srgb_light ( &light.color.x, &light.color.x );
 
 			const float color [ 3 ] = { light.color.x * light.intensity, light.color.y * light.intensity, light.color.z * light.intensity };
 			world::placed_transform placed = drawing_place ( in, one );
@@ -1112,9 +1118,9 @@ void play::drawing_sky_read ( world::world& in, graphics::mesh_light& out ) {
 
 			for ( int32_t i = 0; i < 3; i++ ) {
 
-				out.sky_top [ i ] = stock::max ( values [ i ], 0.0f ) * bright;
-				out.sky_horizon [ i ] = stock::max ( values [ 4 + i ], 0.0f ) * bright;
-				out.sky_ground [ i ] = stock::max ( values [ 8 + i ], 0.0f ) * bright;
+				out.sky_top [ i ] = gpu::format_srgb_decode ( stock::max ( values [ i ], 0.0f ) ) * bright;
+				out.sky_horizon [ i ] = gpu::format_srgb_decode ( stock::max ( values [ 4 + i ], 0.0f ) ) * bright;
+				out.sky_ground [ i ] = gpu::format_srgb_decode ( stock::max ( values [ 8 + i ], 0.0f ) ) * bright;
 
 			}
 

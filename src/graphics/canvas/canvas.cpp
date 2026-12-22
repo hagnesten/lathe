@@ -788,11 +788,9 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 			if ( !item.file.empty ( ) )
 				meshes_file ( paint.meshes, item.file );
 
-			const stock::name pictures [ 3 ] = { item.picture, item.bumps, item.depths };
-
-			for ( stock::name picture : pictures )
-				if ( !picture.empty ( ) )
-					meshes_picture_file ( paint.meshes, picture );
+			meshes_picture_file ( paint.meshes, item.picture );
+			meshes_picture_file ( paint.meshes, item.bumps, false );
+			meshes_picture_file ( paint.meshes, item.depths, false );
 
 		}
 

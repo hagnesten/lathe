@@ -331,6 +331,15 @@ float gpu::format_srgb_decode ( float stored ) {
 
 }
 
+void gpu::format_srgb_light ( const float* shown, float* out ) {
+
+	for ( int32_t c = 0; c < 3; c++ )
+		out [ c ] = format_srgb_decode ( shown [ c ] );
+
+	out [ 3 ] = shown [ 3 ];
+
+}
+
 bool gpu::format_decode ( format which, const uint8_t* in, clear_value& out ) {
 
 	const format_facts& facts = format_about ( which );

@@ -161,6 +161,8 @@ namespace gpu {
 
 	float format_srgb_decode ( float stored );
 
+	void format_srgb_light ( const float* shown, float* out );
+
 	bool format_decode ( format which, const uint8_t* in, clear_value& out );
 
 }

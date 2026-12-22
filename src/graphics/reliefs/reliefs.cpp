@@ -262,7 +262,7 @@ bool graphics::reliefs_item ( const mesh_item& item ) {
 
 bool graphics::reliefs_deep ( const mesh_drawer& drawer, const mesh_item& item ) {
 
-	return !item.depths.empty ( ) && reliefs_item ( item ) && meshes_picture_found ( drawer, item.depths ).value != 0;
+	return !item.depths.empty ( ) && reliefs_item ( item ) && meshes_picture_found ( drawer, item.depths, false ).value != 0;
 
 }
 
@@ -504,8 +504,8 @@ bool graphics::reliefs_draw ( mesh_drawer& drawer, gpu::commands list, const flo
 
 		const mesh_item& one = items [ kept.picked [ k ] ];
 		bool deep = reliefs_deep ( drawer, one );
-		gpu::texture bumps = meshes_picture_found ( drawer, one.bumps );
-		const gpu::texture pictures [ RELIEFS_PICTURES ] = { meshes_picture_found ( drawer, one.picture ), bumps.value ? bumps : drawer.flat, drawer.white, drawer.white, deep ? meshes_picture_found ( drawer, one.depths ) : drawer.white };
+		gpu::texture bumps = meshes_picture_found ( drawer, one.bumps, false );
+		const gpu::texture pictures [ RELIEFS_PICTURES ] = { meshes_picture_found ( drawer, one.picture ), bumps.value ? bumps : drawer.flat, drawer.white, drawer.white, deep ? meshes_picture_found ( drawer, one.depths, false ) : drawer.white };
 		gpu::bind_set look = reliefs_set ( drawer, drawer.layouts [ 2 ], drawer.material_bindings, pictures, RELIEFS_PICTURES, drawer.picture_filter_binding, one.crisp ? kept.crisp : kept.smooth );
 
 		if ( k == 0 || deep != was_deep )
@@ -554,7 +554,7 @@ bool graphics::reliefs_shadow ( mesh_drawer& drawer, gpu::commands list, const f
 	for ( int32_t k = 0; fine && k < kept.picked.count ( ); k++ ) {
 
 		const mesh_item& one = items [ kept.picked [ k ] ];
-		const gpu::texture pictures [ RELIEFS_SHADOW_PICTURES ] = { meshes_picture_found ( drawer, one.picture ), meshes_picture_found ( drawer, one.depths ) };
+		const gpu::texture pictures [ RELIEFS_SHADOW_PICTURES ] = { meshes_picture_found ( drawer, one.picture ), meshes_picture_found ( drawer, one.depths, false ) };
 		gpu::bind_set look = reliefs_set ( drawer, kept.shadow_layouts [ 2 ], kept.shadow_bindings, pictures, RELIEFS_SHADOW_PICTURES, kept.shadow_filter_binding, one.crisp ? kept.crisp : kept.smooth );
 		float surface [ 4 ] = { one.deep_near, one.deep_far, stock::max ( one.deep_thick, RELIEFS_THICK_LEAST ), stock::max ( one.cutout, RELIEFS_CUT_LEAST ) };
 		uint8_t* at = into + static_cast < int64_t > ( k ) * MESH_INSTANCE_BYTES;

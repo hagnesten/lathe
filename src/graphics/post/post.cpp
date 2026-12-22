@@ -64,6 +64,12 @@ constinit const char* const graphics::post_shader_source =
 	"\treturn float4 ( sum * ( post_knobs.a.z / 16.0 ), 0 );\n"
 	"}\n"
 	"\n"
+	"float3 post_shown ( float3 light ) {\n"
+	"\tfloat3 c = clamp ( light, float3 ( 0.0 ), float3 ( 1.0 ) );\n"
+	"\tfloat3 high = pow ( c, float3 ( 1.0 / 2.4 ) ) * 1.055 - float3 ( 0.055 );\n"
+	"\treturn lerp ( high, c * 12.92, step ( c, float3 ( 0.0031308 ) ) );\n"
+	"}\n"
+	"\n"
 	"float post_luma ( float3 c ) {\n"
 	"\tfloat l = dot ( max ( c, float3 ( 0.0 ) ), float3 ( 0.2126, 0.7152, 0.0722 ) );\n"
 	"\treturn sqrt ( l / ( 1.0 + l ) );\n"
@@ -158,6 +164,7 @@ constinit const char* const graphics::post_shader_source =
 	"\t\t\tc = lerp ( c, float3 ( fresh ), g );\n"
 	"\t\t}\n"
 	"\t}\n"
+	"\tc = post_shown ( c );\n"
 	"\tif ( post_knobs.b.z > 0.5 ) {\n"
 	"\t\tfloat luma = dot ( c, float3 ( 0.2126, 0.7152, 0.0722 ) );\n"
 	"\t\tc = lerp ( float3 ( luma ), c, post_knobs.b.x );\n"
@@ -169,7 +176,8 @@ constinit const char* const graphics::post_shader_source =
 	"}\n"
 	"\n"
 	"pixel float4 post_over ( post_to_pixel from ) {\n"
-	"\treturn clamp ( sample ( post_source, post_filter, from.uv ), float4 ( 0.0 ), float4 ( 1.0 ) );\n"
+	"\tfloat4 seen = sample ( post_source, post_filter, from.uv );\n"
+	"\treturn float4 ( post_shown ( seen.rgb ), clamp ( seen.a, 0.0, 1.0 ) );\n"
 	"}";
 
 bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format light, gpu::format picture ) {

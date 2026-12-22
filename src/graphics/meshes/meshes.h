@@ -139,6 +139,7 @@ namespace graphics {
 	struct mesh_picture_slot {
 
 		stock::name path;
+		bool shown = true;
 		gpu::texture texture;
 		bool failed = false;
 		bool uploaded = false;
@@ -343,9 +344,9 @@ namespace graphics {
 
 	void meshes_point_write ( const models::model_vertex& vertex, float* out );
 
-	int32_t meshes_picture_file ( mesh_drawer& drawer, stock::name path );
+	int32_t meshes_picture_file ( mesh_drawer& drawer, stock::name path, bool shown = true );
 
-	gpu::texture meshes_picture_found ( const mesh_drawer& drawer, stock::name path );
+	gpu::texture meshes_picture_found ( const mesh_drawer& drawer, stock::name path, bool shown = true );
 
 	stock::text meshes_path ( const mesh_drawer& drawer, const stock::text& path );
 
@@ -357,7 +358,9 @@ namespace graphics {
 
 	void meshes_blended_order ( mesh_drawer& drawer, const float* eye, const mesh_item* items, int32_t count );
 
-	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image );
+	bool meshes_file_shows ( const mesh_model_slot& file, int32_t image );
+
+	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image, bool shown );
 
 	gpu::texture meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain );
 

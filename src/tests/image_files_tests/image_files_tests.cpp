@@ -700,7 +700,7 @@ void tests::hdr_reads_old_runs_and_bottom_up ( check& report ) {
 	file.add ( bottom, 8 );
 	file.add ( top, 12 );
 
-	bool fine = image::hdr_read ( file.data ( ), file.count ( ), read ) == image::status::OK && read.width == 3 && read.height == 2;
+	bool fine = image::hdr_read ( file.data ( ), file.count ( ), read ) == image::status::OK && !read.srgb && read.width == 3 && read.height == 2;
 	float corner [ 3 ] = { };
 	float above [ 3 ] = { 1.0f, 1.0f, 1.0f };
 

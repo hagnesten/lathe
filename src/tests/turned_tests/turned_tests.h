@@ -6,7 +6,7 @@
 #include "image/picture/picture.h"
 #include "content/turned/turned.h"
 
-#define TURNED_TEST_COLOR 0xa8a466295c3e6a66ull
+#define TURNED_TEST_COLOR 0x8b31c8e2062451f8ull
 #define TURNED_TEST_NORMALS 0xdf132829427c8585ull
 #define TURNED_TEST_DEPTH 0xefaae13ea7ca0ac2ull
 #define TURNED_TEST_MATERIAL "{ \"pbrMetallicRoughness\": { \"baseColorFactor\": [ 0.8, 0.35, 0.2, 1 ], \"metallicFactor\": 0, \"roughnessFactor\": 1 } }"

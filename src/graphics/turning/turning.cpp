@@ -1,4 +1,5 @@
 #include "graphics/turning/turning.h"
+#include "gpu/formats/formats.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
 #include "models/loading/loading.h"
@@ -452,7 +453,7 @@ bool graphics::turning_draw ( gpu::device on, const turning_request& asked, cons
 			n = size > 0.0f ? n / size : stock::vector3 { 0.0f, 0.0f, 0.0f };
 
 			for ( int32_t c = 0; c < 3; c++ )
-				out.color [ at + c ] = covered ? shown [ at + c ] : 0.0f;
+				out.color [ at + c ] = covered ? gpu::format_srgb_encode ( shown [ at + c ] ) : 0.0f;
 
 			out.color [ at + 3 ] = covered ? 1.0f : 0.0f;
 			out.normal [ at ] = covered ? stock::dot ( n, basis.right ) : 0.0f;

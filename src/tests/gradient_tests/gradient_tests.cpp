@@ -97,8 +97,8 @@ void tests::gradient_tints_particles_over_their_life ( check& report ) {
 	if ( !report.expect ( items.count ( ) == 6, "six particles are alive" ) )
 		return;
 
-	report.expect ( gradient_near ( items [ 0 ].color [ 0 ], 0.45f ) && gradient_near ( items [ 0 ].color [ 2 ], 0.55f ) && gradient_near ( items [ 0 ].color [ 3 ], 0.725f ), "the oldest, past half its life, is tinted most of the way from red to see-through blue" );
-	report.expect ( gradient_near ( items [ 5 ].color [ 0 ], 0.95f ) && gradient_near ( items [ 5 ].color [ 2 ], 0.05f ), "the newest is still nearly red" );
+	report.expect ( gradient_near ( items [ 0 ].color [ 0 ], 0.1706f ) && gradient_near ( items [ 0 ].color [ 2 ], 0.2633f ) && gradient_near ( items [ 0 ].color [ 3 ], 0.725f ), "the oldest, past half its life, is 0.45 red and 0.55 blue as light, and partly see-through" );
+	report.expect ( gradient_near ( items [ 5 ].color [ 0 ], 0.89f ) && gradient_near ( items [ 5 ].color [ 2 ], 0.0039f ), "the newest is still nearly red" );
 
 }
 

@@ -1,6 +1,7 @@
 #include "tests/post_tests/post_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "graphics/offscreen/offscreen.h"
+#include "gpu/formats/formats.h"
 #include "play/drawing/drawing.h"
 #include "world/resources/resources.h"
 #include "stock/math/matrices/matrices.h"
@@ -152,7 +153,7 @@ void tests::post_tones_match_on_the_graphics_card ( check& report ) {
 		stock::writer said;
 
 		for ( int32_t c = 0; c < 3; c++ )
-			near = near && stock::abs ( post_at ( pixels, 3, 3, c ) - static_cast < int32_t > ( wanted [ c ] * 255.0f + 0.5f ) ) <= 2;
+			near = near && stock::abs ( post_at ( pixels, 3, 3, c ) - static_cast < int32_t > ( gpu::format_srgb_encode ( wanted [ c ] ) * 255.0f + 0.5f ) ) <= 2;
 
 		said.add ( "the " ).add ( names [ t ] ).add ( " curve on the graphics card gives what the processor's copy of it gives: " ).number ( post_at ( pixels, 3, 3, 0 ) ).letter ( ' ' ).number ( post_at ( pixels, 3, 3, 1 ) ).letter ( ' ' ).number ( post_at ( pixels, 3, 3, 2 ) );
 		report.expect ( near, said.get ( ) );
@@ -186,8 +187,42 @@ void tests::post_exposure_scales_light ( check& report ) {
 	if ( !fine )
 		return;
 
-	report.expect ( stock::abs ( post_at ( darker, 5, 5, 0 ) - 64 ) <= 1, "one stop down halves the light" );
+	report.expect ( stock::abs ( post_at ( darker, 5, 5, 0 ) - 137 ) <= 1, "one stop down halves the light, from half to a quarter, which a screen shows as 137" );
 	report.expect ( post_at ( lighter, 5, 5, 0 ) == 255, "one stop up doubles it, to white here" );
+
+}
+
+void tests::post_shows_light_as_a_screen_does ( check& report ) {
+
+	const float light [ 3 ] = { 0.2140f, 0.0030f, 0.7304f };
+	const int32_t shown [ 3 ] = { 128, 10, 222 };
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	post_case one;
+	stock::list < uint8_t > pixels;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		one.clear [ c ] = light [ c ];
+
+	bool fine = post_draw ( report, on, one, pixels );
+
+	gpu::device_close ( on );
+
+	if ( !fine )
+		return;
+
+	bool near = true;
+	stock::writer said;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		near = near && stock::abs ( post_at ( pixels, 5, 5, c ) - shown [ c ] ) <= 1;
+
+	said.add ( "light of 21.4%, 0.3% and 73% is stored as 128, 10 and 222, as sRGB screens expect: " ).number ( post_at ( pixels, 5, 5, 0 ) ).letter ( ' ' ).number ( post_at ( pixels, 5, 5, 1 ) ).letter ( ' ' ).number ( post_at ( pixels, 5, 5, 2 ) );
+	report.expect ( near, said.get ( ) );
 
 }
 
@@ -345,6 +380,7 @@ void tests::post_tests ( suite& into ) {
 	into.add ( "post_tone_curves_bend_bright_light", post_tone_curves_bend_bright_light );
 	into.add ( "post_tones_match_on_the_graphics_card", post_tones_match_on_the_graphics_card );
 	into.add ( "post_exposure_scales_light", post_exposure_scales_light );
+	into.add ( "post_shows_light_as_a_screen_does", post_shows_light_as_a_screen_does );
 	into.add ( "post_bloom_spreads_bright_light", post_bloom_spreads_bright_light );
 	into.add ( "post_handles_skip_the_effects", post_handles_skip_the_effects );
 	into.add ( "post_settings_come_from_the_camera", post_settings_come_from_the_camera );

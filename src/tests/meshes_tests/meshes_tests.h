@@ -44,6 +44,8 @@ namespace tests {
 
 	void meshes_lamps_light_what_they_reach ( check& report );
 
+	void meshes_lamps_add_up_as_light ( check& report );
+
 	void meshes_sun_casts_shadows ( check& report );
 
 	void meshes_shadows_stay_on_the_world_grid ( check& report );
