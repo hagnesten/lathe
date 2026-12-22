@@ -8,12 +8,22 @@ namespace workshop {
 
 	struct shell;
 
+	enum class view_home : int32_t {
+
+		MIDDLE,
+		BELOW,
+		LEFT,
+		RIGHT
+
+	};
+
 	struct view_row {
 
 		dock_view view = dock_view::HIERARCHY;
 		const char* key = "";
 		const char* title = "";
 		gui::glyph shape = gui::glyph::BLANK;
+		view_home home = view_home::MIDDLE;
 		void ( *draw ) ( shell& made ) = nullptr;
 
 	};

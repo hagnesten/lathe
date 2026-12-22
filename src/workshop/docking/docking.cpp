@@ -288,12 +288,15 @@ void workshop::dock_show ( dock_layout& layout, int32_t view ) {
 
 	}
 
-	bool below = view == static_cast < int32_t > ( dock_view::ERRORS ) || view == static_cast < int32_t > ( dock_view::OUTPUT ) || view == static_cast < int32_t > ( dock_view::REFERENCES ) || view == static_cast < int32_t > ( dock_view::HISTORY ) || view == static_cast < int32_t > ( dock_view::ANIMATION ) || view == static_cast < int32_t > ( dock_view::TABLE ) || view == static_cast < int32_t > ( dock_view::PROFILER ) || view == static_cast < int32_t > ( dock_view::STATES ) || view == static_cast < int32_t > ( dock_view::TUTORIAL ) || view == static_cast < int32_t > ( dock_view::NETWORK );
-	bool tree = view == static_cast < int32_t > ( dock_view::LAYERS ) && dock_where ( layout, static_cast < int32_t > ( dock_view::HIERARCHY ), group, index );
+	view_home home = viewing_rows [ view ].home;
+	bool beside = false;
 
-	tree = tree || ( view == static_cast < int32_t > ( dock_view::PRESETS ) && dock_where ( layout, static_cast < int32_t > ( dock_view::INSPECTOR ), group, index ) );
-	bool beside = tree || ( below && ( dock_where ( layout, static_cast < int32_t > ( dock_view::ERRORS ), group, index ) || dock_where ( layout, static_cast < int32_t > ( dock_view::CONSOLE ), group, index ) || dock_where ( layout, static_cast < int32_t > ( dock_view::CONTENT ), group, index ) ) );
-
+	if ( home == view_home::BELOW )
+		beside = dock_where ( layout, static_cast < int32_t > ( dock_view::ERRORS ), group, index ) || dock_where ( layout, static_cast < int32_t > ( dock_view::CONSOLE ), group, index ) || dock_where ( layout, static_cast < int32_t > ( dock_view::CONTENT ), group, index );
+	else if ( home == view_home::LEFT )
+		beside = dock_where ( layout, static_cast < int32_t > ( dock_view::HIERARCHY ), group, index );
+	else if ( home == view_home::RIGHT )
+		beside = dock_where ( layout, static_cast < int32_t > ( dock_view::INSPECTOR ), group, index );
 	if ( !beside && !dock_where ( layout, static_cast < int32_t > ( dock_view::SCENE ), group, index ) ) {
 
 		group = DOCK_NONE;
