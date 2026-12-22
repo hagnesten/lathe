@@ -1,6 +1,7 @@
 #include "play/moving/moving.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/zoning/zoning.h"
 #include "world/events/events.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/resources/resources.h"
@@ -25,7 +26,7 @@ void play::moving_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 16 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->rotation_2d, types->plane_3d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d };
+		const int32_t reads [ 18 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->rotation_2d, types->plane_3d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d, types->force_zone_3d, types->force_zone_2d };
 		const int32_t writes [ 9 ] = { types->position, types->position_2d, types->rotation, types->rigid_body_3d, types->rigid_body_2d, types->walker, types->walker_event, types->thrown, types->thrown_event };
 
 		for ( int32_t type : reads )
@@ -97,6 +98,7 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 	physics::walk_state state;
 	physics::walk_order orders [ LATHE_WALKER_ORDERS ];
 	stock::list < physics::walk_event > events;
+	stock::list < physics::walk_water > waters;
 
 	stock::bytes_copy ( &who, world::world_read ( in, one, in.types.walker ), sizeof ( who ) );
 
@@ -104,7 +106,7 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 
 	auto wish_of = [ & ] ( lathe::vector3 wish ) {
 
-		return stock::vector3d { static_cast < double > ( wish.x ), 0.0, at.flat ? 0.0 : static_cast < double > ( wish.z ) };
+		return stock::vector3d { static_cast < double > ( wish.x ), static_cast < double > ( wish.y ), at.flat ? 0.0 : static_cast < double > ( wish.z ) };
 
 	};
 
@@ -127,12 +129,16 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 	state.grounded = who.grounded;
 	state.crouched = who.crouched;
 	state.jumped = who.jumped;
+	state.swimming = who.swimming;
 	moving_settings ( who, moving_gravity ( in, at.flat ) * static_cast < double > ( who.gravity_scale ), how );
 
 	{
 
 		shared_reading shared ( in, at.flat );
 
+		moving_waters ( in, shared.of, waters );
+		how.waters = waters.data ( );
+		how.water_count = waters.count ( );
 		how.filter.skip = sharing_find ( shared.of, one );
 		physics::walking_step ( shared.of.space, how, orders, count, step, state, events );
 
@@ -169,9 +175,32 @@ void play::moving_walk ( world::world& in, world::entity one, double step ) {
 	who.grounded = state.grounded;
 	who.crouched = state.crouched;
 	who.jumped = state.jumped;
+	who.swimming = state.swimming;
 	who.jump = false;
 	who.order_count = 0;
 	stock::bytes_copy ( world::world_write ( in, one, in.types.walker ), &who, sizeof ( who ) );
+
+}
+
+void play::moving_waters ( const world::world& in, const shared_space& of, stock::list < physics::walk_water >& out ) {
+
+	stock::list < world::entity > found;
+
+	moving_gather ( in, of.flat ? in.types.force_zone_2d : in.types.force_zone_3d, found );
+
+	for ( world::entity one : found ) {
+
+		physics::zone made;
+
+		if ( !zoning_read ( in, of, one, made ) || made.kind != physics::zone_kind::WATER )
+			continue;
+
+		physics::water_line line = physics::zones_surface ( of.space, made );
+
+		if ( line.up.y > MOVING_LEVEL )
+			out.push ( { made.body, static_cast < double > ( line.height ), stock::precise ( physics::pose_vector ( made.place, made.flow ) ) } );
+
+	}
 
 }
 
@@ -339,6 +368,12 @@ void play::moving_settings ( const lathe::walker& from, double gravity, physics:
 	out.jump_height = static_cast < double > ( from.jump_height );
 	out.late_jump = static_cast < double > ( from.late_jump );
 	out.early_jump = static_cast < double > ( from.early_jump );
+	out.swim_speed = static_cast < double > ( from.swim_speed );
+	out.swim_quicken = static_cast < double > ( from.swim_acceleration );
+	out.swim_slow = static_cast < double > ( from.swim_braking );
+	out.swim_rise = static_cast < double > ( from.swim_rise );
+	out.swim_depth = static_cast < double > ( from.swim_depth );
+	out.swim_jump_height = static_cast < double > ( from.swim_jump_height );
 	out.filter.layers = from.layers;
 	out.filter.one_way = physics::one_way_rule::OBEY;
 

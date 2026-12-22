@@ -12,6 +12,7 @@
 #include "sdk/lathe/lathe.h"
 
 #define MOVING_SYSTEM "lathe_movement"
+#define MOVING_LEVEL 0.999f
 
 namespace play {
 
@@ -30,6 +31,8 @@ namespace play {
 	void moving_gather ( const world::world& in, int32_t type, stock::list < world::entity >& out );
 
 	void moving_walk ( world::world& in, world::entity one, double step );
+
+	void moving_waters ( const world::world& in, const shared_space& of, stock::list < physics::walk_water >& out );
 
 	void moving_fly ( world::world& in, world::entity one, double step );
 

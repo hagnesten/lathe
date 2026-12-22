@@ -24,6 +24,8 @@
 #define WALKING_SLIDE 0.02
 #define WALKING_ROUND 0.004
 #define WALKING_SAME 0.000001
+#define WALKING_AFLOAT 0.02
+#define WALKING_DIP 0.01
 
 namespace physics {
 
@@ -32,7 +34,17 @@ namespace physics {
 		LEFT,
 		JUMPED,
 		LANDED,
-		BUMPED
+		BUMPED,
+		SWIM_BEGAN,
+		SWIM_ENDED
+
+	};
+
+	struct walk_water {
+
+		int32_t body = SPACE_NONE;
+		double level = 0.0;
+		stock::vector3d flow;
 
 	};
 
@@ -52,6 +64,14 @@ namespace physics {
 		double jump_height = 1.0;
 		double late_jump = 0.1;
 		double early_jump = 0.1;
+		double swim_speed = 2.0;
+		double swim_quicken = 8.0;
+		double swim_slow = 10.0;
+		double swim_rise = 0.6;
+		double swim_depth = 0.75;
+		double swim_jump_height = 1.6;
+		const walk_water* waters = nullptr;
+		int32_t water_count = 0;
 		query_filter filter;
 
 	};
@@ -78,6 +98,7 @@ namespace physics {
 		bool grounded = false;
 		bool crouched = false;
 		bool jumped = false;
+		bool swimming = false;
 
 	};
 
@@ -111,7 +132,7 @@ namespace physics {
 		stock::list < walk_event >& events;
 		walk_order order;
 		double time = 0.0;
-		stock::vector3d planes [ WALKING_PLANES ];
+		stock::vector3d planes [ WALKING_PLANES + 1 ];
 		int32_t plane_count = 0;
 		double slid = 0.0;
 		double hold = WALKING_ROUND;
@@ -134,6 +155,16 @@ namespace physics {
 	void walking_air ( walk_run& run, double left );
 
 	bool walking_land ( walk_run& run, const arc& path, double left, double& time );
+
+	const walk_water* walking_water ( const walk_run& run, stock::vector3d place, double slack );
+
+	double walking_shore ( const walk_run& run, const arc& path, double low, double high, bool wet, double slack );
+
+	void walking_swim ( walk_run& run, double left );
+
+	void walking_swim_begin ( walk_run& run );
+
+	void walking_swim_end ( walk_run& run );
 
 	void walking_leave ( walk_run& run );
 

@@ -405,6 +405,137 @@ void tests::walking_rides_what_it_stands_on ( check& report ) {
 
 }
 
+int32_t tests::walking_pool ( physics::space& into, stock::vector3 at, stock::vector3 half ) {
+
+	physics::body_definition made;
+
+	made.kind = physics::body_kind::STATIC;
+	made.position = at;
+	made.collider.half = half;
+	made.collider.sensor = true;
+
+	return physics::space_add_body ( into, made );
+
+}
+
+void tests::walking_swims_as_the_sums_say ( check& report ) {
+
+	physics::space ground;
+	physics::walk_settings how;
+	stock::list < physics::walk_order > keys;
+	walked one;
+
+	physics::space_start ( ground, { } );
+	walking_box ( ground, { 0.0f, -10.5f, 0.0f }, { 50.0f, 0.5f, 50.0f } );
+
+	physics::walk_water pool = { walking_pool ( ground, { 0.0f, -5.0f, 0.0f }, { 20.0f, 5.0f, 20.0f } ), 0.0, { 0.0, 0.0, 0.5 } };
+
+	how.waters = &pool;
+	how.water_count = 1;
+	one.state.place.y = 2.0;
+	keys.push ( { 0.0, { 0.0, 0.0, 0.0 } } );
+	walking_go ( ground, how, keys, 1.0, 64, one );
+
+	const physics::walk_event* began = walking_event ( one, physics::walk_happening::SWIM_BEGAN, 0 );
+
+	report.expect ( began && one.state.swimming && !one.state.grounded, "a fall into water becomes a swim" );
+	report.close ( began ? began->time : 0.0, stock::sqrt ( 2.0 * 3.35 / 9.81 ), 1.0e-6, "once 1.35 of its 1.8 meters are under, 3.35 meters down" );
+	keys.clear ( );
+	walking_go ( ground, how, keys, 9.0, 64, one );
+	report.close ( one.state.place.y, -1.35, 1.0e-6, "it rises again and floats with three quarters under water" );
+	report.close ( one.state.velocity.z, 0.5, 1.0e-6, "and drifts with the current" );
+	one.state.place.z = 0.0;
+	keys.push ( { 0.0, { 1.0, 0.0, 0.0 } } );
+	walking_go ( ground, how, keys, 1.0, 64, one );
+	report.close ( one.state.velocity.x, 2.0, 1.0e-6, "it swims at two meters a second" );
+
+	double from = one.state.place.y;
+	double highest = from;
+
+	keys.clear ( );
+	keys.push ( { 0.0, { }, true } );
+	one.events.clear ( );
+
+	for ( int32_t i = 0; i < 100; i++ ) {
+
+		walking_go ( ground, how, keys, 0.01, 1000, one );
+		keys.clear ( );
+		highest = stock::max ( highest, one.state.place.y );
+
+	}
+
+	report.close ( highest - from, 1.6, 0.0005, "a jump at the surface lifts it 1.6 meters out" );
+	report.expect ( walking_count ( one, physics::walk_happening::SWIM_ENDED ) == 1 && walking_count ( one, physics::walk_happening::JUMPED ) == 1, "which ends the swim" );
+	keys.push ( { 0.0, { 0.0, -1.0, 0.0 } } );
+	walking_go ( ground, how, keys, 6.0, 64, one );
+	report.close ( one.state.place.y, -10.0, 0.01, "asked to go down it reaches the bottom" );
+	report.expect ( one.state.swimming && !one.state.grounded, "and still swims there" );
+	keys.clear ( );
+	keys.push ( { 0.0, { 1.0, 0.0, 0.0 } } );
+	one.state.place = { 18.0, -5.0, 0.0 };
+	one.state.velocity = { };
+	walking_go ( ground, how, keys, 1.5, 64, one );
+	report.expect ( !one.state.swimming && one.state.place.x > 20.0 && one.state.velocity.y < 0.0, "past the side of the water it falls" );
+
+}
+
+void tests::walking_swims_alike_at_every_tick_rate ( check& report ) {
+
+	const int32_t rates [ WALKING_RATES ] = { 30, 60, 64, 128, 1000 };
+	walked runs [ WALKING_RATES ];
+
+	for ( int32_t r = 0; r < WALKING_RATES; r++ ) {
+
+		physics::space ground;
+		physics::walk_settings how;
+		stock::list < physics::walk_order > keys;
+
+		physics::space_start ( ground, { } );
+		walking_box ( ground, { -5.0f, -2.5f, 0.0f }, { 5.0f, 2.5f, 5.0f } );
+		walking_box ( ground, { 6.0f, -5.5f, 0.0f }, { 12.0f, 0.5f, 5.0f } );
+		walking_box ( ground, { 7.373f, -2.989f, 0.0f }, { 6.0f, 0.5f, 5.0f }, stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, stock::radians ( 25.0f ) ) );
+		walking_box ( ground, { 17.6f, -2.5f, 0.0f }, { 5.0f, 2.5f, 5.0f } );
+
+		physics::walk_water pool = { walking_pool ( ground, { 6.3f, -2.6f, 0.0f }, { 6.3f, 2.4f, 5.0f } ), -0.2, { } };
+
+		how.waters = &pool;
+		how.water_count = 1;
+		runs [ r ].state.place.x = -2.0;
+		runs [ r ].state.grounded = true;
+		keys.push ( { 0.0137, { 1.0, 0.0, 0.0 } } );
+		keys.push ( { 1.8071, { 0.6, -0.8, 0.0 } } );
+		keys.push ( { 2.5333, { 1.0, 1.0, 0.0 } } );
+		keys.push ( { 5.7119, { 1.0, 0.0, 0.3 } } );
+		walking_go ( ground, how, keys, 7.0, rates [ r ], runs [ r ] );
+
+	}
+
+	const walked& best = runs [ WALKING_RATES - 1 ];
+
+	report.expect ( best.state.grounded && stock::abs ( best.state.place.y ) < 0.001 && best.state.place.x > 13.0, "off a deck, under water, up again and over a ramp it walks ashore" );
+	report.expect ( walking_count ( best, physics::walk_happening::SWIM_BEGAN ) == 1 && walking_count ( best, physics::walk_happening::SWIM_ENDED ) == 1, "in one swim" );
+
+	for ( int32_t r = 0; r + 1 < WALKING_RATES; r++ ) {
+
+		double apart = stock::length ( runs [ r ].state.place - best.state.place );
+		double late = 0.0;
+
+		for ( int32_t k = 0; k < 2; k++ ) {
+
+			const physics::walk_event* mine = walking_event ( runs [ r ], k == 0 ? physics::walk_happening::SWIM_BEGAN : physics::walk_happening::SWIM_ENDED, 0 );
+			const physics::walk_event* wanted = walking_event ( best, k == 0 ? physics::walk_happening::SWIM_BEGAN : physics::walk_happening::SWIM_ENDED, 0 );
+
+			late = stock::max ( late, mine && wanted ? stock::abs ( mine->time - wanted->time ) : 1.0 );
+
+		}
+
+		report.expect ( apart < 0.005, stock::writer ( ).add ( "it ends within 5 mm at " ).number ( rates [ r ] ).add ( " and 1000 ticks a second, off by " ).fixed ( apart * 1000.0, 4 ).add ( " mm" ).get ( ) );
+		report.expect ( late < 0.002, stock::writer ( ).add ( "with the swim's ends within 2 ms, off by " ).fixed ( late * 1000.0, 4 ).add ( " ms" ).get ( ) );
+
+	}
+
+}
+
 void tests::walking_tests ( suite& into ) {
 
 	into.add ( "walking_reaches_speed_and_stops_where_the_sums_say", walking_reaches_speed_and_stops_where_the_sums_say );
@@ -412,6 +543,8 @@ void tests::walking_tests ( suite& into ) {
 	into.add ( "walking_is_the_same_at_every_tick_rate", walking_is_the_same_at_every_tick_rate );
 	into.add ( "walking_rounds_corners_alike_at_every_tick_rate", walking_rounds_corners_alike_at_every_tick_rate );
 	into.add ( "walking_climbs_steps_and_slopes_and_stops_at_walls", walking_climbs_steps_and_slopes_and_stops_at_walls );
+	into.add ( "walking_swims_as_the_sums_say", walking_swims_as_the_sums_say );
+	into.add ( "walking_swims_alike_at_every_tick_rate", walking_swims_alike_at_every_tick_rate );
 	into.add ( "walking_leaves_edges_and_forgives_late_and_early_jumps", walking_leaves_edges_and_forgives_late_and_early_jumps );
 	into.add ( "walking_crouches_under_and_stands_when_it_fits", walking_crouches_under_and_stands_when_it_fits );
 	into.add ( "walking_rides_what_it_stands_on", walking_rides_what_it_stands_on );

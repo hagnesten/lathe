@@ -1,4 +1,5 @@
 #include "tests/moving_tests/moving_tests.h"
+#include "tests/zones_tests/zones_tests.h"
 #include "play/moving/moving.h"
 #include "play/moving_lines/moving_lines.h"
 #include "workshop/actions/actions.h"
@@ -301,6 +302,55 @@ void tests::moving_throws_land_in_one_spot ( check& report ) {
 
 }
 
+void tests::moving_swims_in_zones_of_water ( check& report ) {
+
+	for ( int32_t flat = 0; flat < 2; flat++ ) {
+
+		bodies_bench bench;
+		world::entity one;
+
+		moving_start ( bench, 1.0 / 60.0 );
+
+		if ( flat ) {
+
+			lathe::force_zone_2d river;
+			lathe::walker made;
+			const double place [ 2 ] = { 0.0, 4.0 };
+
+			river.kind = lathe::ZONE_WATER;
+			river.flow = { 0.5f, 0.0f };
+			zones_make_flat ( bench.game, river, 0.0, 0.0, 20.0f, 8.0f );
+			one = world::world_create ( bench.game );
+			stock::bytes_copy ( world::world_add ( bench.game, one, bench.game.types.position_2d ), place, 16 );
+			stock::bytes_copy ( world::world_add ( bench.game, one, bench.game.types.walker ), &made, sizeof ( made ) );
+
+		} else {
+
+			lathe::force_zone_3d river;
+
+			river.kind = lathe::ZONE_WATER;
+			river.flow = { 0.5f, 0.0f, 0.0f };
+			zones_make ( bench.game, river, 0.0, 4.0, 0.0, 20.0f, 8.0f, 20.0f );
+			one = moving_walker ( bench.game, 0.0, 8.0, 0.0 );
+
+		}
+
+		bodies_run ( bench, 480 );
+
+		lathe::walker who = moving_read ( bench.game, one );
+		double height = flat ? 0.0 : bodies_where ( bench.game, one ).y;
+
+		if ( flat )
+			stock::bytes_copy ( &height, world::world_read ( bench.game, one, bench.game.types.position_2d ) + 8, 8 );
+
+		report.expect ( who.swimming && !who.grounded, flat ? "in 2D as well a walker swims" : "in a zone of water a walker swims" );
+		report.close ( height, flat ? 4.0 - 1.35 : 8.0 - 1.35, 0.0001, "floats at its top" );
+		report.close ( who.velocity.x, 0.5, 0.0001, "and is carried by its flow" );
+
+	}
+
+}
+
 uint64_t tests::moving_hash ( const world::world& game ) {
 
 	uint64_t hash = bodies_hash ( game );
@@ -426,6 +476,7 @@ void tests::moving_tests ( suite& into ) {
 	into.add ( "moving_pushes_what_it_walks_into", moving_pushes_what_it_walks_into );
 	into.add ( "moving_walks_on_a_flat_plane", moving_walks_on_a_flat_plane );
 	into.add ( "moving_throws_land_in_one_spot", moving_throws_land_in_one_spot );
+	into.add ( "moving_swims_in_zones_of_water", moving_swims_in_zones_of_water );
 	into.add ( "moving_gives_the_same_bits_again_and_on_every_worker", moving_gives_the_same_bits_again_and_on_every_worker );
 	into.add ( "moving_editor_adds_walkers_and_throws", moving_editor_adds_walkers_and_throws );
 

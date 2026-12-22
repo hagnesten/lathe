@@ -1200,7 +1200,9 @@ namespace lathe {
 		WALKER_LEFT = 0,
 		WALKER_JUMPED = 1,
 		WALKER_LANDED = 2,
-		WALKER_BUMPED = 3
+		WALKER_BUMPED = 3,
+		WALKER_SWIM_BEGAN = 4,
+		WALKER_SWIM_ENDED = 5
 
 	};
 
@@ -1229,6 +1231,12 @@ namespace lathe {
 		float early_jump = 0.1f;
 		float gravity_scale = 1.0f;
 		float mass = 80.0f;
+		float swim_speed = 2.0f;
+		float swim_acceleration = 8.0f;
+		float swim_braking = 10.0f;
+		float swim_rise = 0.6f;
+		float swim_depth = 0.75f;
+		float swim_jump_height = 1.6f;
 		uint32_t layers = 0xFFFFFFFFu;
 		vector3 wish;
 		bool jump = false;
@@ -1239,7 +1247,8 @@ namespace lathe {
 		walker_order orders [ LATHE_WALKER_ORDERS ];
 		bool jumped = false;
 		bool drop = false;
-		bool spare [ 2 ] = { };
+		bool swimming = false;
+		bool spare = false;
 		vector3d velocity;
 		double in_air = 0.0;
 		double jump_asked = 1000.0;
@@ -3377,7 +3386,7 @@ namespace lathe {
 			float c = cos ( yaw );
 			walker_order& made = who.orders [ who.order_count++ ];
 
-			made.wish = { part.move.x * c - part.move.y * s, 0.0f, part.move.x * s + part.move.y * c };
+			made.wish = { part.move.x * c - part.move.y * s, ( part.buttons & jump ? 1.0f : 0.0f ) - ( part.buttons & crouch ? 1.0f : 0.0f ), part.move.x * s + part.move.y * c };
 			made.at = part.from;
 			made.keys = ( part.pressed & jump ? WALKER_JUMP : 0u ) | ( part.buttons & crouch ? WALKER_CROUCH : 0u ) | ( part.buttons & drop ? WALKER_DROP : 0u );
 			before = part.move;

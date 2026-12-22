@@ -24,7 +24,7 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::joint_2d_kind > [ ] = { "fixed", "pin", "slider", "distance", "spring", "gear", "wheel" };
 
 	template < >
-	inline constexpr const char* rows_words < lathe::walker_moment > [ ] = { "left", "jumped", "landed", "bumped" };
+	inline constexpr const char* rows_words < lathe::walker_moment > [ ] = { "left", "jumped", "landed", "bumped", "swim_began", "swim_ended" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::zone_kind > [ ] = { "push", "draw", "water" };
@@ -391,8 +391,14 @@ namespace world {
 		ROWS_FIELD ( lathe::walker, early_jump, .tip = "Seconds before landing in which a jump is remembered" ),
 		ROWS_FIELD ( lathe::walker, gravity_scale, .tip = "0 floats, 2 falls twice as hard" ),
 		ROWS_FIELD ( lathe::walker, mass, .tip = "How hard it pushes the bodies it walks into, in kilograms" ),
+		ROWS_FIELD ( lathe::walker, swim_speed, .tip = "Meters a second in water" ),
+		ROWS_FIELD ( lathe::walker, swim_acceleration, .tip = "How fast it reaches the wished speed in water" ),
+		ROWS_FIELD ( lathe::walker, swim_braking, .tip = "How fast water stops it" ),
+		ROWS_FIELD ( lathe::walker, swim_rise, .tip = "Meters a second it drifts up with no wish up or down" ),
+		ROWS_FIELD ( lathe::walker, swim_depth, .least = 0.05f, .most = 1.0f, .tip = "The share of its height under water when it floats; deeper water makes it swim" ),
+		ROWS_FIELD ( lathe::walker, swim_jump_height, .tip = "How high its feet rise in a jump out of the water, in meters" ),
 		ROWS_FIELD ( lathe::walker, layers, .layers = field_layers::MANY, .tip = "The physics layers it collides with" ),
-		ROWS_FIELD ( lathe::walker, wish, .tip = "Where it should go, 1 long for full speed" ),
+		ROWS_FIELD ( lathe::walker, wish, .tip = "Where it should go, 1 long for full speed; up and down count in water" ),
 		ROWS_FIELD ( lathe::walker, jump, .tip = "Jumps at the start of the next tick" ),
 		ROWS_FIELD ( lathe::walker, crouch, .tip = "Crouches while on" ),
 		ROWS_FIELD ( lathe::walker, grounded ),
@@ -401,6 +407,7 @@ namespace world {
 		ROWS_FIELD ( lathe::walker, orders ),
 		ROWS_FIELD ( lathe::walker, jumped ),
 		ROWS_FIELD ( lathe::walker, drop, .tip = "Falls through one-way ground while on" ),
+		ROWS_FIELD ( lathe::walker, swimming ),
 		ROWS_FIELD ( lathe::walker, spare, .spare = true ),
 		ROWS_FIELD ( lathe::walker, velocity, .tip = "Meters a second; written every tick" ),
 		ROWS_FIELD ( lathe::walker, in_air ),

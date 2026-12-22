@@ -214,7 +214,7 @@ Entity, Conveyor (`surface_add kind=conveyor` or `kind=one_way`) makes a slab of
 
 ![The scene view paused at tick 70: a blue walker climbs steps, a crouched one rides a lift, and the selected ball's path is drawn ahead of it in green, down to the ground and up again](../media/movement.png)
 
-A `walker` is a person or creature that walks, jumps, crouches, climbs steps, slides along walls and is carried by what it stands on. It is an upright capsule whose feet are at the entity's origin. It needs no rigid body or collider; add a `collider_3d` if rays and other bodies should meet it.
+A `walker` is a person or creature that walks, jumps, crouches, climbs steps, swims, slides along walls and is carried by what it stands on. It is an upright capsule whose feet are at the entity's origin. It needs no rigid body or collider; add a `collider_3d` if rays and other bodies should meet it.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -226,12 +226,16 @@ A `walker` is a person or creature that walks, jumps, crouches, climbs steps, sl
 | `jump_height` | 1 | how high its feet rise, in meters |
 | `late_jump`, `early_jump` | 0.1, 0.1 | seconds after walking off an edge in which a jump still counts, and before landing in which one is remembered |
 | `gravity_scale`, `mass` | 1, 80 | how hard it falls, and how hard it pushes the bodies it walks into |
+| `swim_speed`, `swim_acceleration`, `swim_braking` | 2, 8, 10 | meters a second in water, and how fast it reaches that and stops |
+| `swim_rise` | 0.6 | how fast it drifts up while it is not asked to go up or down |
+| `swim_depth` | 0.75 | the share of its height under water when it floats |
+| `swim_jump_height` | 1.6 | how high its feet rise in a jump out of the water |
 | `layers` | all | the layers it collides with |
-| `wish` | 0 0 0 | where it should go, level, 1 long for full speed |
+| `wish` | 0 0 0 | where it should go, 1 long for full speed; `y` counts only in water |
 | `jump`, `crouch` | off | jump at the start of the next tick; crouch while on, and stand up when there is room |
 | `drop` | off | fall through one-way ground while on |
 | `order_count`, `orders` | 0 | what is asked inside the next tick, each with its moment; at most 16, used instead of `wish`, `jump`, `crouch` and `drop` when there are any |
-| `grounded`, `crouched`, `velocity`, `ground`, `stands_on` | | written every tick: how it stands, moves and on what |
+| `grounded`, `crouched`, `swimming`, `velocity`, `ground`, `stands_on` | | written every tick: how it stands, moves and on what |
 
 The remaining fields hold what it remembers from one tick to the next. To launch a walker, set `velocity` and turn `grounded` off.
 
@@ -249,11 +253,13 @@ void game::steer ( lathe::query < lathe::walker& > heroes, const lathe::input& g
 }
 ```
 
-It walks where `move` points as seen along `aim`, -z when the aim is 0, and follows both as they change inside the tick. `JUMP`, `CROUCH` and `DROP` are action bits, as in `buttons`.
+It walks where `move` points as seen along `aim`, -z when the aim is 0, and follows both as they change inside the tick. `JUMP`, `CROUCH` and `DROP` are action bits, as in `buttons`. In water a held `JUMP` swims up and a held `CROUCH` down.
 
 The system `lathe_movement` moves walkers before the physics step. It works each stretch between two orders out as an exact arc, and solves for the moments it meets, leaves or lands on something, so the same timed input takes a walker to the same place at any tick rate. At 30, 60, 64 and 128 ticks a second, a six second run over steps, along walls, up a slope and through four jumps ends within a millimeter of where 1000 ticks a second takes it, with every landing within 0.2 ms. Sliding around a rounded corner, or turning while walking, can differ by up to a centimeter and a half.
 
-Each jump, landing, step off an edge and bump sends a `walker_event`, read in the after-tick phase, with `walker`, `other`, `point`, `normal`, `speed` and `kind` (`WALKER_LEFT`, `WALKER_JUMPED`, `WALKER_LANDED`, `WALKER_BUMPED`). `fraction` says how far through the tick it happened, from 0 to 1.
+Each jump, landing, step off an edge and bump sends a `walker_event`, read in the after-tick phase, with `walker`, `other`, `point`, `normal`, `speed` and `kind` (`WALKER_LEFT`, `WALKER_JUMPED`, `WALKER_LANDED`, `WALKER_BUMPED`, `WALKER_SWIM_BEGAN`, `WALKER_SWIM_ENDED`). `fraction` says how far through the tick it happened, from 0 to 1.
+
+A walker swims in every [force zone](#force-zones) of kind `water` that lies level, once more than `swim_depth` of its height is under. It wades through less. The current carries it, it floats at the surface, a jump there takes it out, and it stands up where the ground comes within its depth. The zone's collider must be on one of the walker's `layers`. A swim from a dive to a walk ashore ends within 5 mm of the same place at 30 to 1000 ticks a second.
 
 On an entity with a `position_2d` a walker moves in the 2D world, along x.
 

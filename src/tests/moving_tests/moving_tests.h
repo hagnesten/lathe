@@ -7,7 +7,7 @@
 
 #define MOVING_RATES 4
 #define MOVING_STEPS 7
-#define MOVING_SCENE_HASH 0x81A099EE917C3EC7ull
+#define MOVING_SCENE_HASH 0x5A02FE41FFF64263ull
 
 namespace tests {
 
@@ -38,6 +38,8 @@ namespace tests {
 	void moving_walks_on_a_flat_plane ( check& report );
 
 	void moving_throws_land_in_one_spot ( check& report );
+
+	void moving_swims_in_zones_of_water ( check& report );
 
 	uint64_t moving_hash ( const world::world& game );
 

@@ -40,6 +40,12 @@ namespace tests {
 
 	void walking_rides_what_it_stands_on ( check& report );
 
+	int32_t walking_pool ( physics::space& into, stock::vector3 at, stock::vector3 half );
+
+	void walking_swims_as_the_sums_say ( check& report );
+
+	void walking_swims_alike_at_every_tick_rate ( check& report );
+
 	void walking_tests ( suite& into );
 
 }
