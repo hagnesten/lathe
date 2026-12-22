@@ -670,6 +670,7 @@ SOURCES = \
 	src/physics/dynamics/bodies/bodies.cpp \
 	src/physics/dynamics/colors/colors.cpp \
 	src/physics/dynamics/contacts/contacts.cpp \
+	src/physics/dynamics/exact/exact.cpp \
 	src/physics/dynamics/gears/gears.cpp \
 	src/physics/dynamics/joints/joints.cpp \
 	src/physics/dynamics/lanes/lanes.cpp \
@@ -2237,6 +2238,7 @@ HEADERS = \
 	src/physics/dynamics/bodies/bodies.h \
 	src/physics/dynamics/colors/colors.h \
 	src/physics/dynamics/contacts/contacts.h \
+	src/physics/dynamics/exact/exact.h \
 	src/physics/dynamics/gears/gears.h \
 	src/physics/dynamics/joints/joints.h \
 	src/physics/dynamics/lanes/lanes.h \

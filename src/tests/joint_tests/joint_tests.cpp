@@ -527,7 +527,206 @@ void tests::joint_memory_saves_and_resumes_the_same_step ( check& report ) {
 
 }
 
+int32_t tests::joint_arm ( joint_bench& bench, physics::joint_kind kind, bool exact, float load ) {
+
+	int32_t before = bench.post;
+
+	for ( int32_t i = 0; i < 12; i++ ) {
+
+		int32_t part = solver_add ( bench.world, physics_box ( 0.25f, 0.05f, 0.05f ), physics_at ( 0.25f + static_cast < float > ( i ) * 0.5f, 0.0f, 0.0f ), physics::body_kind::DYNAMIC );
+		physics::joint_definition made = joint_between ( kind, before, part, { static_cast < float > ( i ) * 0.5f, 0.0f, 0.0f } );
+
+		made.exact = exact;
+		physics::space_add_joint ( bench.world, made );
+		before = part;
+
+	}
+
+	int32_t weight = joint_ball ( bench, 6.0f, 0.0f, 0.0f );
+	physics::joint_definition held = joint_between ( kind, before, weight, { 6.0f, 0.0f, 0.0f } );
+
+	bench.world.bodies [ weight ].mass = load;
+	bench.world.bodies [ weight ].inverse_mass = 1.0f / load;
+	held.exact = exact;
+	physics::space_add_joint ( bench.world, held );
+
+	return weight;
+
+}
+
+void tests::joint_exact_arms_do_not_sag ( check& report ) {
+
+	float low [ 2 ] = { };
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		joint_bench bench;
+
+		joint_start ( bench, { 0.0f, -9.81f, 0.0f } );
+
+		int32_t weight = joint_arm ( bench, physics::joint_kind::FIXED, i == 1, 2000.0f );
+
+		solver_run ( bench.world, 120 );
+		low [ i ] = bench.world.bodies [ weight ].center.y;
+
+	}
+
+	stock::writer line;
+
+	line.add ( "an arm of twelve light parts solved one joint at a time sags under two tonnes, got " ).real ( low [ 0 ] );
+	report.expect ( low [ 0 ] < -0.5f, line.get ( ) );
+	report.close ( static_cast < double > ( low [ 1 ] ), 0.0, 0.002, "solved together it holds them level" );
+
+	joint_bench swing;
+
+	joint_start ( swing, { 0.0f, -9.81f, 0.0f } );
+
+	int32_t weight = joint_arm ( swing, physics::joint_kind::HINGE, true, 2000.0f );
+	float lowest = 0.0f;
+	float farthest = 0.0f;
+	float highest = -10.0f;
+
+	for ( int32_t i = 0; i < 300; i++ ) {
+
+		solver_run ( swing.world, 1 );
+
+		stock::vector3 at = swing.world.bodies [ weight ].center;
+
+		lowest = stock::min ( lowest, at.y );
+		farthest = stock::max ( farthest, stock::length ( at ) );
+
+		if ( i > 150 && at.x < 0.0f )
+			highest = stock::max ( highest, at.y );
+
+	}
+
+	report.close ( static_cast < double > ( farthest ), 6.0, 0.02, "a chain of hinges swings at its length" );
+	report.close ( static_cast < double > ( lowest ), -6.0, 0.05, "down through the bottom" );
+	report.expect ( highest > -0.6f, "and nearly as high on the other side" );
+
+}
+
+void tests::joint_exact_rings_and_branches_hold ( check& report ) {
+
+	joint_bench bench;
+
+	joint_start ( bench, { 0.0f, -9.81f, 0.0f } );
+
+	int32_t hub = joint_ball ( bench, 0.0f, 0.0f, 0.0f );
+	physics::joint_definition top = joint_between ( physics::joint_kind::BALL, bench.post, hub, { 0.0f, 2.0f, 0.0f } );
+	int32_t ends [ 3 ] = { };
+
+	top.exact = true;
+	physics::space_add_joint ( bench.world, top );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		float x = static_cast < float > ( i ) * 2.0f - 2.0f;
+
+		ends [ i ] = joint_ball ( bench, x, -2.0f, 0.0f );
+		bench.world.bodies [ ends [ i ] ].inverse_mass *= 0.02f;
+		bench.world.bodies [ ends [ i ] ].mass *= 50.0f;
+
+		physics::joint_definition link = joint_between ( physics::joint_kind::FIXED, hub, ends [ i ], { x, -1.0f, 0.0f } );
+
+		link.exact = true;
+		physics::space_add_joint ( bench.world, link );
+
+	}
+
+	physics::joint_definition across = joint_between ( physics::joint_kind::FIXED, ends [ 0 ], ends [ 2 ], { 0.0f, -2.0f, 0.0f } );
+
+	across.exact = true;
+	physics::space_add_joint ( bench.world, across );
+	solver_run ( bench.world, 240 );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		stock::vector3 off = bench.world.bodies [ ends [ i ] ].center - stock::vector3 { static_cast < float > ( i ) * 2.0f - 2.0f, -2.0f, 0.0f };
+
+		report.close ( static_cast < double > ( stock::length ( off ) ), 0.0, 0.005, "three heavy weights hang still from one light hub, two of them also joined to each other" );
+
+	}
+
+	int32_t together = 0;
+
+	for ( const physics::joint& one : bench.world.joints )
+		together += one.direct ? 1 : 0;
+
+	report.same ( together, 4, "four joints are solved together and the one that closes the ring by itself" );
+
+}
+
+void tests::joint_exact_rods_bend_as_a_beam_does ( check& report ) {
+
+	joint_bench bench;
+	const int32_t count = 20;
+	const float piece = 0.05f;
+	const double stiff = 80.0;
+	double wanted = 0.0;
+	int32_t before = bench.post;
+
+	joint_start ( bench, { 0.0f, -9.81f, 0.0f } );
+	before = bench.post;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		int32_t part = solver_add ( bench.world, physics_box ( piece * 0.5f, 0.01f, 0.01f ), physics_at ( piece * ( static_cast < float > ( i ) + 0.5f ), 0.0f, 0.0f ), physics::body_kind::DYNAMIC );
+		physics::joint_definition made = joint_between ( physics::joint_kind::BALL, before, part, { piece * static_cast < float > ( i ), 0.0f, 0.0f } );
+		double out = static_cast < double > ( count - i );
+
+		made.exact = true;
+		made.bend = static_cast < float > ( stiff );
+		made.bend_damping = 4.0f;
+		physics::space_add_joint ( bench.world, made );
+		before = part;
+		wanted += static_cast < double > ( bench.world.bodies [ part ].mass ) * 9.81 * 0.05 * out * out * 0.5 / stiff * 0.05 * out;
+
+	}
+
+	solver_run ( bench.world, 600 );
+
+	double tip = -static_cast < double > ( physics::pose_point ( bench.world.bodies [ before ].place, { piece * 0.5f, 0.0f, 0.0f } ).y );
+
+	report.close ( tip, wanted, wanted * 0.03, "a rod held at one end sags by the sum of what its weight bends each joint" );
+
+}
+
+void tests::joint_exact_scene_ends_in_fixed_bits ( check& report ) {
+
+	uint64_t hashes [ 2 ] = { };
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		joint_bench bench;
+		jobs::pool workers;
+
+		joint_start ( bench, { 0.0f, -9.81f, 0.0f } );
+		joint_arm ( bench, physics::joint_kind::HINGE, true, 500.0f );
+		joint_arm ( bench, physics::joint_kind::BALL, true, 20.0f );
+		joint_arm ( bench, physics::joint_kind::FIXED, true, 90.0f );
+
+		workers.start ( i == 0 ? 1 : 6 );
+
+		for ( int32_t tick = 0; tick < 200; tick++ )
+			physics::space_step ( bench.world, 1.0f / 60.0f, &workers );
+
+		workers.stop ( );
+		hashes [ i ] = physics::space_hash ( bench.world );
+
+	}
+
+	report.expect ( hashes [ 0 ] == hashes [ 1 ], "one worker and six give the same state" );
+	report.expect ( hashes [ 0 ] == JOINT_EXACT_HASH, stock::writer ( ).add ( "and so does every system and build, " ).hex ( hashes [ 0 ], 16 ).get ( ) );
+
+}
+
 void tests::joint_tests ( suite& into ) {
+
+	into.add ( "joint_exact_arms_do_not_sag", joint_exact_arms_do_not_sag );
+	into.add ( "joint_exact_rings_and_branches_hold", joint_exact_rings_and_branches_hold );
+	into.add ( "joint_exact_rods_bend_as_a_beam_does", joint_exact_rods_bend_as_a_beam_does );
+	into.add ( "joint_exact_scene_ends_in_fixed_bits", joint_exact_scene_ends_in_fixed_bits );
 
 	into.add ( "joint_cones_stop_a_swing_at_each_width", joint_cones_stop_a_swing_at_each_width );
 	into.add ( "joint_cones_stop_a_twist_at_its_limit", joint_cones_stop_a_twist_at_its_limit );

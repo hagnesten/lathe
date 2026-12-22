@@ -146,6 +146,7 @@ void physics::solving_joints ( space& in ) {
 		colors_add ( room.joint_colors, in.bodies [ in.joints [ j ].a ].motion, in.bodies [ in.joints [ j ].b ].motion );
 
 	colors_finish ( room.joint_colors );
+	exact_plan ( in );
 
 }
 
@@ -156,6 +157,7 @@ void physics::solving_stages ( space& in ) {
 	int32_t groups = room.groups.count ( );
 	int32_t joints = room.active_joints.count ( );
 	int32_t gears = room.active_gears.count ( );
+	int32_t exact = room.exact.groups.count ( );
 
 	room.stages.clear ( );
 	jobs::gang_clear ( room.gang );
@@ -170,9 +172,11 @@ void physics::solving_stages ( space& in ) {
 		solving_add_joints ( in, solve_work::JOINTS_WARM, solve_work::GEARS_WARM );
 		solving_add_contacts ( in, solve_work::CONTACTS_WARM );
 		solving_add_joints ( in, solve_work::JOINTS_SOLVE, solve_work::GEARS_SOLVE, true );
+		solving_add ( in, solve_work::EXACT_SOLVE, 0, exact, 1, true );
 		solving_add_contacts ( in, solve_work::CONTACTS_SOLVE, true );
 		solving_add ( in, solve_work::MOVE, 1, motions, SOLVING_BODIES );
 		solving_add_joints ( in, solve_work::JOINTS_SOLVE, solve_work::GEARS_SOLVE, false );
+		solving_add ( in, solve_work::EXACT_SOLVE, 0, exact, 1, false );
 		solving_add_contacts ( in, solve_work::CONTACTS_SOLVE, false );
 
 	}
@@ -312,6 +316,12 @@ void physics::solving_do ( space& in, const solve_step& step, const solve_stage&
 			case solve_work::GEARS_SOLVE:
 
 				gears_solve ( gear ( i ), in.joints, room.motions, stage.use_bias );
+
+				break;
+
+			case solve_work::EXACT_SOLVE:
+
+				exact_solve ( in, room.exact.groups [ i ], step.small, stage.use_bias );
 
 				break;
 

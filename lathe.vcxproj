@@ -638,6 +638,7 @@
     <ClCompile Include="src\physics\dynamics\bodies\bodies.cpp" />
     <ClCompile Include="src\physics\dynamics\colors\colors.cpp" />
     <ClCompile Include="src\physics\dynamics\contacts\contacts.cpp" />
+    <ClCompile Include="src\physics\dynamics\exact\exact.cpp" />
     <ClCompile Include="src\physics\dynamics\gears\gears.cpp" />
     <ClCompile Include="src\physics\dynamics\joints\joints.cpp" />
     <ClCompile Include="src\physics\dynamics\lanes\lanes.cpp" />
@@ -2192,6 +2193,7 @@
     <ClInclude Include="src\physics\dynamics\bodies\bodies.h" />
     <ClInclude Include="src\physics\dynamics\colors\colors.h" />
     <ClInclude Include="src\physics\dynamics\contacts\contacts.h" />
+    <ClInclude Include="src\physics\dynamics\exact\exact.h" />
     <ClInclude Include="src\physics\dynamics\gears\gears.h" />
     <ClInclude Include="src\physics\dynamics\joints\joints.h" />
     <ClInclude Include="src\physics\dynamics\lanes\lanes.h" />

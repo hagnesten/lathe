@@ -174,6 +174,7 @@ void play::jointing_read_3d ( const world::world& in, world::entity one, const u
 	made.collide = read.collide;
 	made.limit = read.limited;
 	made.motor = read.motor;
+	made.exact = read.exact;
 	made.motor_most = read.motor_strength;
 	made.length = read.length;
 	made.hertz = read.hertz;
@@ -255,6 +256,7 @@ void play::jointing_read_2d ( const uint8_t* cell, shared_joint& out ) {
 	made.collide = read.collide;
 	made.limit = read.limited;
 	made.motor = read.motor;
+	made.exact = read.exact;
 	made.motor_most = read.motor_strength;
 	made.length = read.length;
 	made.hertz = read.hertz;

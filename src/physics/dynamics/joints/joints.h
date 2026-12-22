@@ -98,6 +98,9 @@ namespace physics {
 		float hertz = 0.0f;
 		float damping = 0.0f;
 		bool collide = false;
+		bool exact = false;
+		float bend = 0.0f;
+		float bend_damping = 0.0f;
 		uint64_t key = 0;
 		float strength = 0.0f;
 		float turn_strength = 0.0f;
@@ -129,6 +132,7 @@ namespace physics {
 	struct joint : joint_traits, joint_memory, joint_hold {
 
 		bool alive = false;
+		bool direct = false;
 		float force = 0.0f;
 		float torque = 0.0f;
 		int32_t motion_a = BODIES_FIXED;
@@ -175,6 +179,10 @@ namespace physics {
 	joint_push joints_push ( const joint& one, const joint_frame& now );
 
 	void joints_measure ( joint& one, const stock::list < motion >& motions, float inverse_step );
+
+	stock::vector3 joints_lean ( const joint_frame& now );
+
+	stock::vector3 joints_turned ( const joint_frame& now );
 
 	void joints_align ( joint& one, motion& a, motion& b, const joint_frame& now, bool use_bias );
 

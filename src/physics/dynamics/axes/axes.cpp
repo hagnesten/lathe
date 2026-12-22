@@ -175,6 +175,9 @@ void physics::axes_solve ( joint& one, motion& a, motion& b, const joint_frame& 
 	else
 		axes_turn ( one, a, b, now, step, inverse_step, use_bias );
 
+	if ( one.direct )
+		return;
+
 	if ( axes_pinned ( one ) )
 		joints_point ( one, a, b, now, use_bias );
 	else

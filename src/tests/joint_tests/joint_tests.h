@@ -4,6 +4,7 @@
 #include "physics/dynamics/space/space.h"
 
 #define JOINT_FIRM_MOTOR 1.0e6f
+#define JOINT_EXACT_HASH 0x000776593AC11007ull
 #define JOINT_SCENE_HASH 0xA8F19D3662E72945ull
 
 namespace tests {
@@ -50,6 +51,16 @@ namespace tests {
 	void joint_breaks_past_its_strength ( check& report );
 
 	void joint_memory_saves_and_resumes_the_same_step ( check& report );
+
+	int32_t joint_arm ( joint_bench& bench, physics::joint_kind kind, bool exact, float load );
+
+	void joint_exact_arms_do_not_sag ( check& report );
+
+	void joint_exact_rings_and_branches_hold ( check& report );
+
+	void joint_exact_rods_bend_as_a_beam_does ( check& report );
+
+	void joint_exact_scene_ends_in_fixed_bits ( check& report );
 
 	void joint_tests ( suite& into );
 

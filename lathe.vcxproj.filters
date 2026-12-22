@@ -2188,6 +2188,9 @@
     <Filter Include="src\physics\dynamics\contacts">
       <UniqueIdentifier>{8DB78DBB-0AD1-590C-3CC6-1D848EF2A31F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\dynamics\exact">
+      <UniqueIdentifier>{D5AA6A51-8EE8-A35B-6186-91AB6E077BC1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\dynamics\gears">
       <UniqueIdentifier>{6BCFDB17-82C4-D628-94BD-3A25D808B8E4}</UniqueIdentifier>
     </Filter>
@@ -7017,6 +7020,9 @@
     <ClCompile Include="src\physics\dynamics\contacts\contacts.cpp">
       <Filter>src\physics\dynamics\contacts</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\dynamics\exact\exact.cpp">
+      <Filter>src\physics\dynamics\exact</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\dynamics\gears\gears.cpp">
       <Filter>src\physics\dynamics\gears</Filter>
     </ClCompile>
@@ -11674,6 +11680,9 @@
     </ClInclude>
     <ClInclude Include="src\physics\dynamics\contacts\contacts.h">
       <Filter>src\physics\dynamics\contacts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\dynamics\exact\exact.h">
+      <Filter>src\physics\dynamics\exact</Filter>
     </ClInclude>
     <ClInclude Include="src\physics\dynamics\gears\gears.h">
       <Filter>src\physics\dynamics\gears</Filter>

@@ -970,6 +970,8 @@ namespace lathe {
 		bool limited = false;
 		bool motor = false;
 		bool broken = false;
+		bool exact = false;
+		bool spare [ 7 ] = { };
 		float lower = 0.0f;
 		float upper = 0.0f;
 		vector2 swing;
@@ -1077,6 +1079,8 @@ namespace lathe {
 		bool limited = false;
 		bool motor = false;
 		bool broken = false;
+		bool exact = false;
+		bool spare [ 7 ] = { };
 		float lower = 0.0f;
 		float upper = 0.0f;
 		float motor_speed = 0.0f;

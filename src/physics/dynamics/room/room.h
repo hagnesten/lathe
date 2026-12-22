@@ -7,6 +7,7 @@
 #include "physics/dynamics/bodies/bodies.h"
 #include "physics/dynamics/contacts/contacts.h"
 #include "physics/dynamics/colors/colors.h"
+#include "physics/dynamics/exact/exact.h"
 #include "physics/dynamics/lanes/lanes.h"
 
 namespace physics {
@@ -23,6 +24,7 @@ namespace physics {
 		CONTACTS_WARM,
 		JOINTS_SOLVE,
 		GEARS_SOLVE,
+		EXACT_SOLVE,
 		CONTACTS_SOLVE,
 		MOVE,
 		JOINTS_DONE,
@@ -101,6 +103,7 @@ namespace physics {
 		stock::list < int32_t > active_joints;
 		stock::list < int32_t > active_gears;
 		coloring joint_colors;
+		exact_room exact;
 		stock::list < solve_stage > stages;
 		stock::list < int32_t > islands;
 		stock::list < uint8_t > island_awake;

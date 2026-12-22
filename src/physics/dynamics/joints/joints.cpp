@@ -141,9 +141,6 @@ physics::joint_push physics::joints_push ( const joint& one, const joint_frame& 
 	switch ( one.kind ) {
 
 		case joint_kind::BALL:
-			made.linear = one.linear_impulse;
-			break;
-
 		case joint_kind::FIXED:
 			made.linear = one.linear_impulse;
 			made.angular = one.angular_impulse;
@@ -201,16 +198,28 @@ void physics::joints_solve ( joint& one, stock::list < motion >& motions, float 
 	switch ( one.kind ) {
 
 		case joint_kind::BALL:
-			joints_point ( one, a, b, now, use_bias );
+
+			if ( !one.direct )
+				joints_point ( one, a, b, now, use_bias );
+
 			break;
 
 		case joint_kind::FIXED:
+
+			if ( one.direct )
+				break;
+
 			joints_weld ( one, a, b, now, use_bias );
 			joints_point ( one, a, b, now, use_bias );
 			break;
 
 		case joint_kind::HINGE:
 			joints_hinge ( one, a, b, now, step, inverse_step, use_bias );
+
+			if ( one.direct )
+				break;
+
+			joints_align ( one, a, b, now, use_bias );
 			joints_point ( one, a, b, now, use_bias );
 			break;
 
@@ -391,21 +400,33 @@ void physics::joints_point ( joint& one, motion& a, motion& b, const joint_frame
 
 }
 
-void physics::joints_weld ( joint& one, motion& a, motion& b, const joint_frame& now, bool use_bias ) {
+stock::vector3 physics::joints_lean ( const joint_frame& now ) {
+
+	return stock::cross ( now.axis, stock::rotate ( now.frame_b, { 0.0f, 0.0f, 1.0f } ) );
+
+}
+
+stock::vector3 physics::joints_turned ( const joint_frame& now ) {
 
 	stock::quaternion relative = stock::conjugate ( now.frame_a ) * now.frame_b;
 
 	if ( relative.w < 0.0f )
 		relative = { -relative.x, -relative.y, -relative.z, -relative.w };
 
-	stock::vector3 error = stock::rotate ( now.frame_a, { 2.0f * relative.x, 2.0f * relative.y, 2.0f * relative.z } );
+	return stock::rotate ( now.frame_a, { 2.0f * relative.x, 2.0f * relative.y, 2.0f * relative.z } );
+
+}
+
+void physics::joints_weld ( joint& one, motion& a, motion& b, const joint_frame& now, bool use_bias ) {
+
 	stock::vector3 bias;
+
 	float mass_scale = 1.0f;
 	float impulse_scale = 0.0f;
 
 	if ( use_bias ) {
 
-		bias = error * one.soft.bias_rate;
+		bias = joints_turned ( now ) * one.soft.bias_rate;
 		mass_scale = one.soft.mass_scale;
 		impulse_scale = one.soft.impulse_scale;
 
@@ -452,15 +473,12 @@ void physics::joints_hinge ( joint& one, motion& a, motion& b, const joint_frame
 
 	}
 
-	joints_align ( one, a, b, now, use_bias );
-
 }
 
 void physics::joints_align ( joint& one, motion& a, motion& b, const joint_frame& now, bool use_bias ) {
 
 	stock::matrix3 sum = a.inverse_inertia + b.inverse_inertia;
-	stock::vector3 other = stock::rotate ( now.frame_b, { 0.0f, 0.0f, 1.0f } );
-	stock::vector3 error = stock::cross ( now.axis, other );
+	stock::vector3 error = joints_lean ( now );
 	stock::vector3 relative = b.angular_velocity - a.angular_velocity;
 	float r0 = stock::dot ( now.side [ 0 ], relative );
 	float r1 = stock::dot ( now.side [ 1 ], relative );
@@ -594,7 +612,7 @@ void physics::joints_distance ( joint& one, motion& a, motion& b, const joint_fr
 
 	}
 
-	if ( one.kind == joint_kind::DISTANCE && !one.limit ) {
+	if ( one.kind == joint_kind::DISTANCE && !one.limit && !one.direct ) {
 
 		float bias = 0.0f;
 		float mass_scale = 1.0f;

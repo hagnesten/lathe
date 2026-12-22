@@ -152,6 +152,8 @@ namespace world {
 		ROWS_FIELD ( lathe::joint_3d, limited, .tip = "Keeps the free motion between lower and upper" ),
 		ROWS_FIELD ( lathe::joint_3d, motor, .tip = "Drives the free motion" ),
 		ROWS_FIELD ( lathe::joint_3d, broken, .tip = "Set when it breaks; turn it off to join the bodies again where they are" ),
+		ROWS_FIELD ( lathe::joint_3d, exact, .tip = "Solves it together with the exact joints it is linked to, so long chains and heavy loads neither stretch nor sag" ),
+		ROWS_FIELD ( lathe::joint_3d, spare, .spare = true ),
 		ROWS_FIELD ( lathe::joint_3d, lower, .tip = "The least it may go: degrees for turning, meters for moving" ),
 		ROWS_FIELD ( lathe::joint_3d, upper, .tip = "The most it may go: degrees for turning, meters for moving" ),
 		ROWS_FIELD ( lathe::joint_3d, swing, .tip = "How far a cone tips about side and across it, in degrees" ),
@@ -182,6 +184,8 @@ namespace world {
 		ROWS_FIELD ( lathe::joint_2d, limited, .tip = "Keeps the free motion between lower and upper" ),
 		ROWS_FIELD ( lathe::joint_2d, motor, .tip = "Drives the free motion" ),
 		ROWS_FIELD ( lathe::joint_2d, broken, .tip = "Set when it breaks; turn it off to join the bodies again where they are" ),
+		ROWS_FIELD ( lathe::joint_2d, exact, .tip = "Solves it together with the exact joints it is linked to, so long chains and heavy loads neither stretch nor sag" ),
+		ROWS_FIELD ( lathe::joint_2d, spare, .spare = true ),
 		ROWS_FIELD ( lathe::joint_2d, lower, .tip = "The least it may go: degrees for turning, units for moving" ),
 		ROWS_FIELD ( lathe::joint_2d, upper, .tip = "The most it may go: degrees for turning, units for moving" ),
 		ROWS_FIELD ( lathe::joint_2d, motor_speed, .tip = "Degrees or units a second" ),
@@ -417,7 +421,9 @@ namespace world {
 		ROWS_FIELD ( own_physics_state, joints_3d ),
 		ROWS_FIELD ( own_physics_state, joints_2d ),
 		ROWS_FIELD ( own_physics_state, zones_3d ),
-		ROWS_FIELD ( own_physics_state, zones_2d )
+		ROWS_FIELD ( own_physics_state, zones_2d ),
+		ROWS_FIELD ( own_physics_state, ropes_3d ),
+		ROWS_FIELD ( own_physics_state, ropes_2d )
 
 	};
 

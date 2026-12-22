@@ -82,6 +82,7 @@ A `joint_3d` joins a body to another body or to the world. It sits on the body i
 | `teeth` | 1 1 | the teeth of a gear's two wheels |
 | `strength`, `turn_strength` | 0, 0 | the force in newtons and the torque in newton meters that break it; 0 never breaks |
 | `broken` | off | set when it breaks; turn it off to join the bodies again where they are |
+| `exact` | off | solves it together with the exact joints it is linked to, below |
 | `force`, `torque`, `moved` | 0 | written every tick: what the joint carries, and how far it has turned (degrees), slid or stretched (meters) |
 
 | Kind | Leaves free |
@@ -101,6 +102,8 @@ A `joint_3d` joins a body to another body or to the world. It sits on the body i
 `joint_pose_3d` beside a cone or per axis joint is a motor that turns the body to `target`, a rotation from where the joint was made, with at most `strength` newton meters (0 for no limit). `spin`, in radians a second, is how fast the target itself turns.
 
 Where the bodies are when a joint first appears is its rest place; angles and travel count from there. Changing `anchor`, `axis`, `side`, `far_end`, `kind`, `length` or the bodies makes it anew from where they are then. Any other change, a motor turned on for one, applies at once and wakes the bodies.
+
+A long chain or a crane with a heavy load stretches and sags a little, because each joint is solved by itself and passes only part of the pull on. Turn `exact` on for its joints and they are solved together, so the parts stay where they meet however heavy the load is. It works for `fixed`, `hinge`, `ball`, `cone`, a `per_axis` whose moves are all held, and a `distance` without limits; limits and motors on them work as before. Where the joints form a ring, one of them is solved by itself.
 
 A joint that breaks sends a `joint_break` event with the `joint`, `force` and `torque`, read in the after-tick phase like a collision:
 
