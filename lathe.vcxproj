@@ -622,6 +622,8 @@
     <ClCompile Include="src\stock\codecs\inflate\inflate.cpp" />
     <ClCompile Include="src\stock\codecs\match\match.cpp" />
     <ClCompile Include="src\stock\codecs\packing\packing.cpp" />
+    <ClCompile Include="src\stock\codecs\pressing\pressing.cpp" />
+    <ClCompile Include="src\stock\codecs\rans\rans.cpp" />
     <ClCompile Include="src\stock\codecs\sha\sha.cpp" />
     <ClCompile Include="src\stock\codecs\xxhash\xxhash.cpp" />
     <ClCompile Include="src\stock\codecs\zstd\entropy\entropy.cpp" />
@@ -887,6 +889,7 @@
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp" />
     <ClCompile Include="src\tests\specializing_tests\specializing_tests.cpp" />
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp" />
+    <ClCompile Include="src\tests\squeezing_tests\squeezing_tests.cpp" />
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
     <ClCompile Include="src\tests\store_tests\store_tests.cpp" />
@@ -1703,7 +1706,10 @@
     <ClInclude Include="src\stock\codecs\inflate\inflate.h" />
     <ClInclude Include="src\stock\codecs\match\match.h" />
     <ClInclude Include="src\stock\codecs\packing\packing.h" />
+    <ClInclude Include="src\stock\codecs\pressing\pressing.h" />
+    <ClInclude Include="src\stock\codecs\rans\rans.h" />
     <ClInclude Include="src\stock\codecs\sha\sha.h" />
+    <ClInclude Include="src\stock\codecs\varint\varint.h" />
     <ClInclude Include="src\stock\codecs\xxhash\xxhash.h" />
     <ClInclude Include="src\stock\codecs\zstd\entropy\entropy.h" />
     <ClInclude Include="src\stock\codecs\zstd\unpacking\unpacking.h" />
@@ -1980,6 +1986,7 @@
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h" />
     <ClInclude Include="src\tests\specializing_tests\specializing_tests.h" />
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h" />
+    <ClInclude Include="src\tests\squeezing_tests\squeezing_tests.h" />
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
     <ClInclude Include="src\tests\store_tests\store_tests.h" />

@@ -210,6 +210,7 @@
 #include "tests/spawn_tests/spawn_tests.h"
 #include "tests/specializing_tests/specializing_tests.h"
 #include "tests/sprites_tests/sprites_tests.h"
+#include "tests/squeezing_tests/squeezing_tests.h"
 #include "tests/stepping_tests/stepping_tests.h"
 #include "tests/stock_tests/stock_tests.h"
 #include "tests/store_tests/store_tests.h"
@@ -464,6 +465,7 @@ void tests::areas_add ( suite& into ) {
 	spawn_tests ( into );
 	specializing_tests ( into );
 	sprites_tests ( into );
+	squeezing_tests ( into );
 	stepping_tests ( into );
 	stock_tests ( into );
 	store_tests ( into );

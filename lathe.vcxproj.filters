@@ -2158,8 +2158,17 @@
     <Filter Include="src\stock\codecs\packing">
       <UniqueIdentifier>{1A57A023-76B0-F0BD-0D44-8B67D608619A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\codecs\pressing">
+      <UniqueIdentifier>{02084885-C50E-89CE-A54C-C02420B3844F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\rans">
+      <UniqueIdentifier>{BB95D25F-1506-BBFD-43CB-388DFDA0F09A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\codecs\sha">
       <UniqueIdentifier>{0904619B-A7D6-49B0-6BE7-7F8C0C55ED0D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\varint">
+      <UniqueIdentifier>{E775DFC1-6B93-115A-A33D-6E338D18BFF1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\codecs\xxhash">
       <UniqueIdentifier>{E76ECB00-695F-CE44-4626-B67E011C3CE0}</UniqueIdentifier>
@@ -3021,6 +3030,9 @@
     </Filter>
     <Filter Include="src\tests\sprites_tests">
       <UniqueIdentifier>{2471F326-A05D-ADE1-14A9-1C912C75986E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\squeezing_tests">
+      <UniqueIdentifier>{505EFF13-A4C8-43B9-003F-839B56FB3721}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\stepping_tests">
       <UniqueIdentifier>{5A61654B-20B5-298B-6B49-E1450185DD62}</UniqueIdentifier>
@@ -5448,6 +5460,12 @@
     <ClCompile Include="src\stock\codecs\packing\packing.cpp">
       <Filter>src\stock\codecs\packing</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\codecs\pressing\pressing.cpp">
+      <Filter>src\stock\codecs\pressing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\rans\rans.cpp">
+      <Filter>src\stock\codecs\rans</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\codecs\sha\sha.cpp">
       <Filter>src\stock\codecs\sha</Filter>
     </ClCompile>
@@ -6242,6 +6260,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp">
       <Filter>src\tests\sprites_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\squeezing_tests\squeezing_tests.cpp">
+      <Filter>src\tests\squeezing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp">
       <Filter>src\tests\stepping_tests</Filter>
@@ -8687,8 +8708,17 @@
     <ClInclude Include="src\stock\codecs\packing\packing.h">
       <Filter>src\stock\codecs\packing</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\codecs\pressing\pressing.h">
+      <Filter>src\stock\codecs\pressing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\rans\rans.h">
+      <Filter>src\stock\codecs\rans</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\codecs\sha\sha.h">
       <Filter>src\stock\codecs\sha</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\varint\varint.h">
+      <Filter>src\stock\codecs\varint</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\codecs\xxhash\xxhash.h">
       <Filter>src\stock\codecs\xxhash</Filter>
@@ -9517,6 +9547,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h">
       <Filter>src\tests\sprites_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\squeezing_tests\squeezing_tests.h">
+      <Filter>src\tests\squeezing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h">
       <Filter>src\tests\stepping_tests</Filter>

@@ -654,6 +654,8 @@ SOURCES = \
 	src/stock/codecs/inflate/inflate.cpp \
 	src/stock/codecs/match/match.cpp \
 	src/stock/codecs/packing/packing.cpp \
+	src/stock/codecs/pressing/pressing.cpp \
+	src/stock/codecs/rans/rans.cpp \
 	src/stock/codecs/sha/sha.cpp \
 	src/stock/codecs/xxhash/xxhash.cpp \
 	src/stock/codecs/zstd/entropy/entropy.cpp \
@@ -919,6 +921,7 @@ SOURCES = \
 	src/tests/spawn_tests/spawn_tests.cpp \
 	src/tests/specializing_tests/specializing_tests.cpp \
 	src/tests/sprites_tests/sprites_tests.cpp \
+	src/tests/squeezing_tests/squeezing_tests.cpp \
 	src/tests/stepping_tests/stepping_tests.cpp \
 	src/tests/stock_tests/stock_tests.cpp \
 	src/tests/store_tests/store_tests.cpp \
@@ -1749,7 +1752,10 @@ HEADERS = \
 	src/stock/codecs/inflate/inflate.h \
 	src/stock/codecs/match/match.h \
 	src/stock/codecs/packing/packing.h \
+	src/stock/codecs/pressing/pressing.h \
+	src/stock/codecs/rans/rans.h \
 	src/stock/codecs/sha/sha.h \
+	src/stock/codecs/varint/varint.h \
 	src/stock/codecs/xxhash/xxhash.h \
 	src/stock/codecs/zstd/entropy/entropy.h \
 	src/stock/codecs/zstd/unpacking/unpacking.h \
@@ -2026,6 +2032,7 @@ HEADERS = \
 	src/tests/spawn_tests/spawn_tests.h \
 	src/tests/specializing_tests/specializing_tests.h \
 	src/tests/sprites_tests/sprites_tests.h \
+	src/tests/squeezing_tests/squeezing_tests.h \
 	src/tests/stepping_tests/stepping_tests.h \
 	src/tests/stock_tests/stock_tests.h \
 	src/tests/store_tests/store_tests.h \
