@@ -13,7 +13,7 @@
 #define MATERIAL_MASK 5
 #define MATERIAL_LAYERS 3
 #define MATERIAL_CHOICES 3
-#define MATERIAL_FIELDS 31
+#define MATERIAL_FIELDS 34
 #define MATERIAL_KNOBS_MOST 64
 
 namespace models {
@@ -87,6 +87,9 @@ namespace models {
 		float soft_depth = 0.01f;
 		float stretch = 0.0f;
 		float stretch_turn = 0.0f;
+		float glass = 0.0f;
+		float bend = 1.5f;
+		float thick = 0.1f;
 		material_blend blend = material_blend::SOLID;
 		material_sides sides = material_sides::FRONT;
 		stock::text pictures [ MATERIAL_PICTURES ];
@@ -119,6 +122,10 @@ namespace models {
 	bool material_is ( const stock::text& path );
 
 	bool material_special ( const material& of );
+
+	bool material_glass ( const material& of );
+
+	bool material_solid ( const material& of );
 
 	bool material_layered ( const material& of );
 

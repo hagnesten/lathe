@@ -12,7 +12,7 @@ constinit const char* const graphics::layering_picture_names [ MESH_MATERIAL_PIC
 
 void graphics::layering_source ( stock::writer& out ) {
 
-	out.add ( "[material] uniform mesh_over {\n\tfloat4 layer [ 24 ];\n\tfloat4 edge;\n}\n[material] texture2d mesh_over_mask;\n" );
+	out.add ( "[material] uniform mesh_over {\n\tfloat4 layer [ 27 ];\n\tfloat4 edge;\n}\n[material] texture2d mesh_over_mask;\n" );
 
 	for ( int32_t l = 0; l < MATERIAL_LAYERS; l++ )
 		for ( const char* name : layering_picture_names )
@@ -37,6 +37,9 @@ void graphics::layering_source ( stock::writer& out ) {
 		"\tmade.soft_depth = lerp ( below.soft_depth, above.soft_depth, amount );\n"
 		"\tmade.stretch = lerp ( below.stretch, above.stretch, amount );\n"
 		"\tmade.stretch_turn = lerp ( below.stretch_turn, above.stretch_turn, amount );\n"
+		"\tmade.glass = lerp ( below.glass, above.glass, amount );\n"
+		"\tmade.bend = lerp ( below.bend, above.bend, amount );\n"
+		"\tmade.thick = lerp ( below.thick, above.thick, amount );\n"
 		"\treturn made;\n"
 		"}\n"
 		"\n"
@@ -49,7 +52,7 @@ void graphics::layering_source ( stock::writer& out ) {
 
 	for ( int32_t l = 0; l < MATERIAL_LAYERS; l++ ) {
 
-		int32_t first = l * 8;
+		int32_t first = l * 9;
 
 		out.add ( "\tat = uv * mesh_over.layer [ " ).number ( first + 3 ).add ( " ].xy + mesh_over.layer [ " ).number ( first + 3 ).add ( " ].zw;\n" );
 		out.add ( "\tworn = sample ( mesh_over" ).number ( l + 1 ).add ( "_finish, mesh_picture_filter, at );\n" );
@@ -63,6 +66,7 @@ void graphics::layering_source ( stock::writer& out ) {
 		out.add ( "\tabove.cloth = mesh_over.layer [ " ).number ( first + 5 ).add ( " ].rgb;\n\tabove.cloth_rough = mesh_over.layer [ " ).number ( first + 5 ).add ( " ].w;\n" );
 		out.add ( "\tabove.through = mesh_over.layer [ " ).number ( first + 6 ).add ( " ].rgb;\n" );
 		out.add ( "\tabove.soft = mesh_over.layer [ " ).number ( first + 7 ).add ( " ].rgb;\n\tabove.soft_depth = mesh_over.layer [ " ).number ( first + 7 ).add ( " ].w;\n" );
+		out.add ( "\tabove.glass = mesh_over.layer [ " ).number ( first + 8 ).add ( " ].x;\n\tabove.bend = mesh_over.layer [ " ).number ( first + 8 ).add ( " ].y;\n\tabove.thick = mesh_over.layer [ " ).number ( first + 8 ).add ( " ].z;\n" );
 		out.add ( "\tmade = layers_blend ( made, above, shown." ).add ( l == 0 ? "r" : l == 1 ? "g" : "b" ).add ( " * mesh_over.edge." ).add ( l == 0 ? "y" : l == 1 ? "z" : "w" ).add ( " );\n" );
 
 	}

@@ -88,6 +88,36 @@ void gpu::vulkan_texture_use ( vulkan_device_state& state, vulkan_command_buffer
 
 }
 
+bool gpu::vulkan_level_alone ( const vulkan_texture_object& texture, const view_desc& view ) {
+
+	return texture.sampled && texture.mips > 1 && view.mips == 1;
+
+}
+
+void gpu::vulkan_level_turn ( vulkan_device_state& state, vulkan_command_buffer list, const vulkan_texture_object& texture, const view_desc& view, bool drawing ) {
+
+	const uint64_t readers = VULKAN_STAGE_ALL_GRAPHICS | VULKAN_STAGE_COMPUTE_SHADER;
+	const uint64_t writes = VULKAN_ACCESS_COLOR_READ | VULKAN_ACCESS_COLOR_WRITE;
+	vulkan_image_barrier barrier;
+	vulkan_dependency_info info;
+
+	barrier.stages_before = drawing ? readers : VULKAN_STAGE_COLOR_OUTPUT;
+	barrier.access_before = drawing ? VULKAN_ACCESS_NONE : writes;
+	barrier.stages_after = drawing ? VULKAN_STAGE_COLOR_OUTPUT : readers;
+	barrier.access_after = drawing ? writes : VULKAN_ACCESS_SHADER_READ;
+	barrier.layout_before = drawing ? VULKAN_LAYOUT_SHADER_READ : VULKAN_LAYOUT_COLOR_TARGET;
+	barrier.layout_after = drawing ? VULKAN_LAYOUT_COLOR_TARGET : VULKAN_LAYOUT_SHADER_READ;
+	barrier.image = texture.image;
+	barrier.range.aspects = texture.aspects;
+	barrier.range.first_mip = static_cast < uint32_t > ( view.first_mip );
+	barrier.range.mips = 1;
+	barrier.range.layers = static_cast < uint32_t > ( texture.layers );
+	info.image_count = 1;
+	info.images = &barrier;
+	state.opened->calls.command_barrier ( list, &info );
+
+}
+
 void gpu::vulkan_texture_settle ( vulkan_device_state& state, vulkan_command_buffer list, vulkan_texture_object& texture ) {
 
 	if ( texture.sampled )

@@ -34,6 +34,14 @@ constinit const char* const graphics::lobes_plain_source =
 	"float3 lobes_panel ( surface made, float3 usual, float3 n, float3 smooth, float3 v, float3 base, float3 middle, float3 across, float3 up ) {\n"
 	"\treturn usual;\n"
 	"}\n"
+	"\n"
+	"float lobes_passes ( surface made ) {\n"
+	"\treturn 0.0;\n"
+	"}\n"
+	"\n"
+	"float3 lobes_behind ( surface made, float3 world, float3 n, float3 v, float rough ) {\n"
+	"\treturn float3 ( 0.0 );\n"
+	"}\n"
 	"\n";
 
 constinit const char* const graphics::lobes_full_source =
@@ -159,6 +167,20 @@ constinit const char* const graphics::lobes_full_source =
 	"\t\tcolor = color * ( 1.0 - share ) + float3 ( share * panel_light ( smooth, v, lobe, middle, across, up ).y );\n"
 	"\t}\n"
 	"\treturn color;\n"
+	"}\n"
+	"\n"
+	"float lobes_passes ( surface made ) {\n"
+	"\treturn clamp ( made.glass, 0.0, 1.0 ) * ( 1.0 - clamp ( made.metal, 0.0, 1.0 ) );\n"
+	"}\n"
+	"\n"
+	"float3 lobes_behind ( surface made, float3 world, float3 n, float3 v, float rough ) {\n"
+	"\tfloat3 inside = refract ( -v, n, 1.0 / max ( made.bend, 1.0 ) );\n"
+	"\tfloat high = mesh_lamps [ 28u ].w;\n"
+	"\tif ( high <= 0.0 )\n"
+	"\t\treturn mesh_sky_seen ( inside, rough );\n"
+	"\tfloat4 out = mesh_camera.view_projection * float4 ( world + inside * made.thick, 1 );\n"
+	"\tfloat2 at = clamp ( out.xy / out.w * float2 ( 0.5, -0.5 ) + 0.5, 0.001, 0.999 );\n"
+	"\treturn sample_level ( mesh_behind, mesh_sky_filter, at, max ( log2 ( rough * rough * high * 0.5 ), 0.0 ) ).rgb;\n"
 	"}\n"
 	"\n";
 

@@ -37,7 +37,10 @@ constinit const models::material_field models::material_fields [ MATERIAL_FIELDS
 	{ "layer2", material_kind::LAYER, 1, 1, 0.0f, 0.0f, "A material that shows where the layers' picture is green" },
 	{ "layer3", material_kind::LAYER, 2, 1, 0.0f, 0.0f, "A material that shows where the layers' picture is blue" },
 	{ "layers", material_kind::PICTURE, MATERIAL_MASK, 1, 0.0f, 0.0f, "Where each layer covers the ones below, over the whole surface" },
-	{ "layer_edge", material_kind::NUMBER, __builtin_offsetof ( material, layer_edge ), 1, 0.0f, 1.0f, "0 fades between layers as the picture does, 1 cuts sharply" }
+	{ "layer_edge", material_kind::NUMBER, __builtin_offsetof ( material, layer_edge ), 1, 0.0f, 1.0f, "0 fades between layers as the picture does, 1 cuts sharply" },
+	{ "glass", material_kind::NUMBER, __builtin_offsetof ( material, glass ), 1, 0.0f, 1.0f, "How much light passes, bent, through glass, water or ice, tinted by the color" },
+	{ "bend", material_kind::NUMBER, __builtin_offsetof ( material, bend ), 1, 1.0f, 3.0f, "How strongly it bends light: 1.33 for water, 1.5 for glass, 2.4 for diamond" },
+	{ "thick", material_kind::NUMBER, __builtin_offsetof ( material, thick ), 1, 0.0f, 100.0f, "How many meters light travels inside; more moves what is behind further" }
 
 };
 
@@ -49,13 +52,29 @@ bool models::material_is ( const stock::text& path ) {
 
 bool models::material_special ( const material& of ) {
 
-	const char* parts [ 5 ] = { "coat", "cloth", "through", "soft", "stretch" };
+	const char* parts [ 6 ] = { "coat", "cloth", "through", "soft", "stretch", "glass" };
 
 	for ( const char* part : parts )
 		if ( material_link_find ( of, stock::text ( part ) ) )
 			return true;
 
-	return of.coat > 0.0f || of.stretch != 0.0f || of.cloth [ 0 ] + of.cloth [ 1 ] + of.cloth [ 2 ] + of.through [ 0 ] + of.through [ 1 ] + of.through [ 2 ] + of.soft [ 0 ] + of.soft [ 1 ] + of.soft [ 2 ] > 0.0f;
+	return of.coat > 0.0f || of.glass > 0.0f || of.stretch != 0.0f || of.cloth [ 0 ] + of.cloth [ 1 ] + of.cloth [ 2 ] + of.through [ 0 ] + of.through [ 1 ] + of.through [ 2 ] + of.soft [ 0 ] + of.soft [ 1 ] + of.soft [ 2 ] > 0.0f;
+
+}
+
+bool models::material_glass ( const material& of ) {
+
+	for ( const material& layer : of.over )
+		if ( material_glass ( layer ) )
+			return true;
+
+	return of.glass > 0.0f || material_link_find ( of, stock::text ( "glass" ) );
+
+}
+
+bool models::material_solid ( const material& of ) {
+
+	return of.blend == material_blend::SOLID && !material_glass ( of );
 
 }
 

@@ -24,6 +24,9 @@ void graphics::materials_values ( const models::material& look, material_values&
 	out.coat [ 3 ] = look.stretch_turn;
 	out.cloth [ 3 ] = look.cloth_rough;
 	out.soft [ 3 ] = look.soft_depth;
+	out.glass [ 0 ] = look.glass;
+	out.glass [ 1 ] = look.bend;
+	out.glass [ 2 ] = look.thick;
 	out.surface [ 0 ] = look.metal;
 	out.surface [ 1 ] = look.rough;
 	out.surface [ 2 ] = look.pictures [ 1 ].empty ( ) ? 0.0f : look.bump_scale;
@@ -297,9 +300,20 @@ void graphics::materials_end ( mesh_drawer& drawer ) {
 
 }
 
+bool graphics::materials_glass ( const mesh_drawer& drawer, stock::name path ) {
+
+	const material_slot* look = materials_find ( drawer, path );
+
+	return look && models::material_glass ( look->look );
+
+}
+
 int32_t graphics::materials_blend ( const mesh_drawer& drawer, const mesh_item& item ) {
 
 	const material_slot* look = materials_find ( drawer, item.material );
+
+	if ( look && look->look.blend == models::material_blend::SOLID && !models::material_solid ( look->look ) )
+		return MESH_BLEND_ALPHA;
 
 	return look ? static_cast < int32_t > ( look->look.blend ) : item.blend;
 
@@ -352,7 +366,7 @@ bool graphics::materials_sets ( mesh_drawer& drawer, const solid_batch& of, bool
 
 		const material_slot* look = m > 0 ? materials_find ( drawer, of.materials [ m ] ) : nullptr;
 
-		if ( look && look->look.blend != models::material_blend::SOLID ) {
+		if ( look && !models::material_solid ( look->look ) ) {
 
 			out.push ( gpu::bind_set ( ) );
 			drawer.kept_pipelines.push ( gpu::pipeline ( ) );

@@ -9,6 +9,10 @@ namespace gpu {
 
 	void vulkan_submit_close ( vulkan_device_state& state );
 
+	bool vulkan_level_alone ( const vulkan_texture_object& texture, const view_desc& view );
+
+	void vulkan_level_turn ( vulkan_device_state& state, vulkan_command_buffer list, const vulkan_texture_object& texture, const view_desc& view, bool drawing );
+
 	void vulkan_texture_use ( vulkan_device_state& state, vulkan_command_buffer list, vulkan_texture_object& texture, uint32_t layout, uint64_t stages, uint64_t access );
 
 	void vulkan_texture_settle ( vulkan_device_state& state, vulkan_command_buffer list, vulkan_texture_object& texture );

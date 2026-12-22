@@ -89,6 +89,7 @@
 #include "tests/generator_tests/generator_tests.h"
 #include "tests/gestures_tests/gestures_tests.h"
 #include "tests/gif_tests/gif_tests.h"
+#include "tests/glass_tests/glass_tests.h"
 #include "tests/glean_tests/glean_tests.h"
 #include "tests/global_tests/global_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
@@ -421,6 +422,7 @@ void tests::areas_add ( suite& into ) {
 	generator_tests ( into );
 	gestures_tests ( into );
 	gif_tests ( into );
+	glass_tests ( into );
 	glean_tests ( into );
 	global_tests ( into );
 	gpu_tests ( into );

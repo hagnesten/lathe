@@ -68,6 +68,9 @@ void graphics::canvas_stop ( canvas& paint ) {
 	if ( gpu::device_valid ( paint.resolving.on ) )
 		resolving_end ( paint.resolving );
 
+	if ( gpu::device_valid ( paint.behind.on ) )
+		behind_end ( paint.behind );
+
 	if ( gpu::device_valid ( paint.post.on ) )
 		post_end ( paint.post );
 
@@ -720,12 +723,14 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 			paint.problem = paint.meshes.problem;
 		else if ( !resolving_begin ( paint.resolving, paint.on, gpu::format::RGBA16_FLOAT ) )
 			paint.problem = paint.resolving.problem;
+		else if ( !behind_begin ( paint.behind, paint.on, gpu::format::RGBA16_FLOAT ) )
+			paint.problem = paint.behind.problem;
 		else if ( !post_begin ( paint.post, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::RGBA8_UNORM ) )
 			paint.problem = paint.post.problem;
 
 	}
 
-	if ( paint.meshes.samples == 0 || !paint.resolving.pipeline.value || !paint.post.finish_pipeline.value )
+	if ( paint.meshes.samples == 0 || !paint.resolving.pipeline.value || !paint.behind.pipeline.value || !paint.post.finish_pipeline.value )
 		return false;
 
 	int32_t target = canvas_target ( paint, pixels_wide, pixels_high, samples );
@@ -905,7 +910,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 }
 
-bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, const scene_target& target, const float* view_projection, const mesh_light& light, bool over ) {
+bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection, const mesh_light& light, bool over ) {
 
 	const stock::list < mesh_item >& items = over ? view.over_items : view.items;
 	const stock::list < mesh_line >& lines = over ? view.over_lines : view.lines;
@@ -929,8 +934,21 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) );
 	gpu::scissor_set ( list, 0, 0, target.width, target.height );
 
+	behind_scene behind;
+
+	behind.by = &paint.behind;
+	behind.into = &target.behind;
+	behind.resolving = &paint.resolving;
+	behind.samples_set = target.drawn_set;
+	behind.light = target.light;
+	behind.samples = target.samples;
+	behind.gain = stock::exp2 ( view.post.exposure );
+	behind.pass = pass;
+	paint.meshes.behind = over ? nullptr : &behind;
+
 	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.height ), light, over ? nullptr : view.standing, items.data ( ), items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, view_projection, lines.data ( ), lines.count ( ) );
 
+	paint.meshes.behind = nullptr;
 	gpu::pass_end ( list );
 
 	if ( !fine || target.samples == 1 )
@@ -1365,6 +1383,7 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 
 		canvas_target_drop ( paint, one );
 		post_chain_drop ( paint.post, one.chain );
+		behind_drop ( paint.behind, one.behind );
 		exposure_around_drop ( paint.post, one.around );
 		grading_rows_drop ( paint.post, one.grading );
 		paint.targets.remove ( i );

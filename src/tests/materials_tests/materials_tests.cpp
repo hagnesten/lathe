@@ -150,7 +150,7 @@ void tests::materials_say_a_pixel ( const stock::list < uint8_t >& pixels, int32
 
 void tests::materials_files_read_and_write_the_same ( check& report ) {
 
-	const char* words = "lathe material 1\nfrom \"stone.material\"\ncolor 0.5 0.25 1.0 0.75\npicture \"wall.png\"\nmetal 0.25\nrough 0.75\nfinish \"wear.png\"\nbumps \"dents.png\"\nbump_scale -2.0\nglow 1.0 0.5 0.0 1.0\nglow_strength 12.0\nglow_picture \"lamps.png\"\nshade \"corners.png\"\nshade_strength 0.5\ntiling 4.0 2.0\noffset 0.25 -0.5\ncutout 0.125\nblend see_through\nsides both\ncoat 0.5\ncoat_rough 0.25\ncloth 0.5 0.5 1.0 1.0\ncloth_rough 0.75\nthrough 0.25 0.5 0.0 1.0\nsoft 1.0 0.5 0.25 1.0\nsoft_depth 0.0625\nstretch -0.5\nstretch_turn 0.125\nlayer1 \"moss.material\"\nlayer2 \"snow.material\"\nlayer3 \"rust.material\"\nlayers \"where.png\"\nlayer_edge 0.5\n";
+	const char* words = "lathe material 1\nfrom \"stone.material\"\ncolor 0.5 0.25 1.0 0.75\npicture \"wall.png\"\nmetal 0.25\nrough 0.75\nfinish \"wear.png\"\nbumps \"dents.png\"\nbump_scale -2.0\nglow 1.0 0.5 0.0 1.0\nglow_strength 12.0\nglow_picture \"lamps.png\"\nshade \"corners.png\"\nshade_strength 0.5\ntiling 4.0 2.0\noffset 0.25 -0.5\ncutout 0.125\nblend see_through\nsides both\ncoat 0.5\ncoat_rough 0.25\ncloth 0.5 0.5 1.0 1.0\ncloth_rough 0.75\nthrough 0.25 0.5 0.0 1.0\nsoft 1.0 0.5 0.25 1.0\nsoft_depth 0.0625\nstretch -0.5\nstretch_turn 0.125\nlayer1 \"moss.material\"\nlayer2 \"snow.material\"\nlayer3 \"rust.material\"\nlayers \"where.png\"\nlayer_edge 0.5\nglass 0.75\nbend 1.33\nthick 0.2\n";
 	models::material made;
 	stock::text why;
 

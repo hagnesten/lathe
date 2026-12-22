@@ -51,7 +51,18 @@ void gpu::vulkan_pass_begin ( void* native, void* list, const pass_native& pass 
 
 	for ( int32_t i = 0; i < pass.color_count; i++ ) {
 
-		vulkan_texture_use ( state, commands, *static_cast < vulkan_texture_object* > ( pass.colors [ i ].texture_object ), VULKAN_LAYOUT_COLOR_TARGET, VULKAN_STAGE_COLOR_OUTPUT, VULKAN_ACCESS_COLOR_READ | VULKAN_ACCESS_COLOR_WRITE );
+		vulkan_texture_object& texture = *static_cast < vulkan_texture_object* > ( pass.colors [ i ].texture_object );
+
+		if ( vulkan_level_alone ( texture, *pass.colors [ i ].view ) ) {
+
+			vulkan_texture_settle ( state, commands, texture );
+			vulkan_level_turn ( state, commands, texture, *pass.colors [ i ].view, true );
+
+		} else {
+
+			vulkan_texture_use ( state, commands, texture, VULKAN_LAYOUT_COLOR_TARGET, VULKAN_STAGE_COLOR_OUTPUT, VULKAN_ACCESS_COLOR_READ | VULKAN_ACCESS_COLOR_WRITE );
+
+		}
 
 		if ( pass.colors [ i ].resolve_texture )
 			vulkan_texture_use ( state, commands, *static_cast < vulkan_texture_object* > ( pass.colors [ i ].resolve_texture ), VULKAN_LAYOUT_COLOR_TARGET, VULKAN_STAGE_COLOR_OUTPUT, VULKAN_ACCESS_COLOR_READ | VULKAN_ACCESS_COLOR_WRITE );
@@ -91,7 +102,12 @@ void gpu::vulkan_pass_end ( void* native, void* list ) {
 
 	for ( int32_t i = 0; i < state.pass.color_count; i++ ) {
 
-		vulkan_texture_settle ( state, commands, *static_cast < vulkan_texture_object* > ( state.pass.colors [ i ].texture_object ) );
+		vulkan_texture_object& texture = *static_cast < vulkan_texture_object* > ( state.pass.colors [ i ].texture_object );
+
+		if ( vulkan_level_alone ( texture, *state.pass.colors [ i ].view ) )
+			vulkan_level_turn ( state, commands, texture, *state.pass.colors [ i ].view, false );
+		else
+			vulkan_texture_settle ( state, commands, texture );
 
 		if ( state.pass.colors [ i ].resolve_texture )
 			vulkan_texture_settle ( state, commands, *static_cast < vulkan_texture_object* > ( state.pass.colors [ i ].resolve_texture ) );

@@ -12,6 +12,7 @@
 #include "graphics/pictures/pictures.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/post/post.h"
+#include "graphics/behind/behind.h"
 #include "graphics/resolving/resolving.h"
 #include "graphics/exposure/exposure.h"
 #include "graphics/steadying/steadying.h"
@@ -58,6 +59,7 @@ namespace graphics {
 		gpu::texture light;
 		gpu::texture depth;
 		gpu::texture drawn;
+		behind_picture behind;
 		gpu::bind_set drawn_set;
 		int32_t samples = 1;
 		post_chain chain;
@@ -129,6 +131,7 @@ namespace graphics {
 		mesh_drawer meshes;
 		bool meshes_tried = false;
 		resolving_drawer resolving;
+		behind_drawer behind;
 		post_drawer post;
 		gpu::format format = gpu::format::RGBA8_UNORM;
 		sprite_drawer glow;
@@ -237,7 +240,7 @@ namespace graphics {
 
 	void canvas_target_drop ( canvas& paint, const scene_target& target );
 
-	bool canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, const scene_target& target, const float* view_projection, const mesh_light& light, bool over );
+	bool canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection, const mesh_light& light, bool over );
 
 	bool canvas_scenes_render ( canvas& paint, gpu::commands list );
 

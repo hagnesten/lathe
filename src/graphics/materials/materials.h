@@ -12,7 +12,7 @@
 
 #define MESH_MATERIAL_PICTURES 5
 #define MATERIALS_MOST 1024
-#define MATERIALS_VALUE_BYTES 128
+#define MATERIALS_VALUE_BYTES 144
 
 namespace graphics {
 
@@ -32,10 +32,11 @@ namespace graphics {
 		float cloth [ 4 ] = { };
 		float through [ 4 ] = { };
 		float soft [ 4 ] = { };
+		float glass [ 4 ] = { };
 
 	};
 
-	static_assert ( sizeof ( material_values ) == MATERIALS_VALUE_BYTES, "the values are read as eight float4 by the shaders" );
+	static_assert ( sizeof ( material_values ) == MATERIALS_VALUE_BYTES, "the values are read as nine float4 by the shaders" );
 
 	struct material_slot {
 
@@ -86,6 +87,8 @@ namespace graphics {
 	int32_t materials_reload ( mesh_drawer& drawer, const stock::text& path );
 
 	void materials_end ( mesh_drawer& drawer );
+
+	bool materials_glass ( const mesh_drawer& drawer, stock::name path );
 
 	int32_t materials_blend ( const mesh_drawer& drawer, const mesh_item& item );
 

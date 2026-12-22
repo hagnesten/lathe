@@ -30,6 +30,7 @@ constinit const workshop::material_group workshop::material_groups [ MATERIAL_VI
 	{ "Cloth", { 19, 20 }, 2 },
 	{ "Light inside", { 21, 22, 23 }, 3 },
 	{ "Stretched highlights", { 24, 25 }, 2 },
+	{ "Glass", { 31, 32, 33 }, 3 },
 	{ "Layers", { 26, 27, 28, 29, 30 }, 5 }
 };
 

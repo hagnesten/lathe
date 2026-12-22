@@ -910,6 +910,9 @@
     <Filter Include="src\graphics\batches">
       <UniqueIdentifier>{A813B45A-E37B-7449-3171-42363109B84B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\behind">
+      <UniqueIdentifier>{3FFCF635-261F-1F05-DD07-39CA31169A26}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\canvas">
       <UniqueIdentifier>{FE159A6C-7DA2-06E3-1C56-A574AE51095C}</UniqueIdentifier>
     </Filter>
@@ -3274,6 +3277,9 @@
     <Filter Include="src\tests\gif_tests">
       <UniqueIdentifier>{1CDEC3FD-F77D-776F-72F2-CF7328B56446}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\glass_tests">
+      <UniqueIdentifier>{59342C2F-7E58-A428-E8EC-4BD42AB528B6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\glean_tests">
       <UniqueIdentifier>{5B284F1B-EAAB-D312-F2EC-B5CB94E000C1}</UniqueIdentifier>
     </Filter>
@@ -5544,6 +5550,9 @@
     <ClCompile Include="src\graphics\batches\batches.cpp">
       <Filter>src\graphics\batches</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\behind\behind.cpp">
+      <Filter>src\graphics\behind</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\canvas\canvas.cpp">
       <Filter>src\graphics\canvas</Filter>
     </ClCompile>
@@ -7541,6 +7550,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\gif_tests\gif_tests.cpp">
       <Filter>src\tests\gif_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\glass_tests\glass_tests.cpp">
+      <Filter>src\tests\glass_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\glean_tests\glean_tests.cpp">
       <Filter>src\tests\glean_tests</Filter>
@@ -9752,6 +9764,9 @@
     <ClInclude Include="src\graphics\batches\batches.h">
       <Filter>src\graphics\batches</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\behind\behind.h">
+      <Filter>src\graphics\behind</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\canvas\canvas.h">
       <Filter>src\graphics\canvas</Filter>
     </ClInclude>
@@ -11848,6 +11863,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\gif_tests\gif_tests.h">
       <Filter>src\tests\gif_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\glass_tests\glass_tests.h">
+      <Filter>src\tests\glass_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\glean_tests\glean_tests.h">
       <Filter>src\tests\glean_tests</Filter>

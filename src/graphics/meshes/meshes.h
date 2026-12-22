@@ -7,6 +7,7 @@
 #include "gpu/resources/resources.h"
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
+#include "graphics/behind/behind.h"
 #include "graphics/instances/instances.h"
 #include "graphics/sampling/sampling.h"
 #include "graphics/solids/solids.h"
@@ -29,6 +30,7 @@
 #define MESH_LIGHT_RING_KNOBS 17
 #define MESH_LIGHT_SH 24
 #define MESH_LIGHT_TIME 27
+#define MESH_LIGHT_BEHIND 28
 #define MESH_LIGHT_PANORAMA 33
 #define MESH_LIGHT_OUTPUT 34
 #define MESH_LIGHT_LAMPS_AT 36
@@ -224,6 +226,7 @@ namespace graphics {
 		uint32_t buffer = 0;
 		int64_t offset = 0;
 		uint32_t sky = 0;
+		uint32_t behind = 0;
 		gpu::bind_set set;
 
 	};
@@ -255,6 +258,8 @@ namespace graphics {
 		sampled_pipeline opaque;
 		sampled_pipeline glass [ 2 ];
 		sampled_pipeline shine [ 2 ];
+		behind_scene* behind = nullptr;
+		int32_t behind_binding = 0;
 		stock::list < const mesh_item* > blended;
 		stock::list < mesh_item > blended_kept;
 		stock::list < float > blended_far;
@@ -376,7 +381,7 @@ namespace graphics {
 
 	bool meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only, int32_t blend );
 
-	gpu::bind_set meshes_lamp_set ( mesh_drawer& drawer, int64_t offset );
+	gpu::bind_set meshes_lamp_set ( mesh_drawer& drawer, int64_t offset, gpu::texture behind );
 
 	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, const gpu::texture* pictures, gpu::buffer values );
 
@@ -414,7 +419,9 @@ namespace graphics {
 
 	gpu::bind_set meshes_item_set ( mesh_drawer& drawer, const mesh_item& item, bool casters_only );
 
-	bool meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, const float* constants, gpu::bind_set lamps, const float* eye, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count );
+	bool meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, const float* constants, int64_t lamp_offset, const float* eye, const double* origin, const solid_batch* standing, const mesh_item* items, int32_t count );
+
+	bool meshes_behind_take ( mesh_drawer& drawer, gpu::commands list, int32_t left );
 
 	bool meshes_draw_alike ( const mesh_item& a, const mesh_item& b );
 

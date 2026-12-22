@@ -285,6 +285,7 @@
     <ClCompile Include="src\gpu\vulkan\table\table.cpp" />
     <ClCompile Include="src\gpu\vulkan\timing\timing.cpp" />
     <ClCompile Include="src\graphics\batches\batches.cpp" />
+    <ClCompile Include="src\graphics\behind\behind.cpp" />
     <ClCompile Include="src\graphics\canvas\canvas.cpp" />
     <ClCompile Include="src\graphics\encoding\encoding.cpp" />
     <ClCompile Include="src\graphics\exposure\exposure.cpp" />
@@ -951,6 +952,7 @@
     <ClCompile Include="src\tests\generator_tests\generator_tests.cpp" />
     <ClCompile Include="src\tests\gestures_tests\gestures_tests.cpp" />
     <ClCompile Include="src\tests\gif_tests\gif_tests.cpp" />
+    <ClCompile Include="src\tests\glass_tests\glass_tests.cpp" />
     <ClCompile Include="src\tests\glean_tests\glean_tests.cpp" />
     <ClCompile Include="src\tests\global_tests\global_tests.cpp" />
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp" />
@@ -1689,6 +1691,7 @@
     <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h" />
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h" />
     <ClInclude Include="src\graphics\batches\batches.h" />
+    <ClInclude Include="src\graphics\behind\behind.h" />
     <ClInclude Include="src\graphics\canvas\canvas.h" />
     <ClInclude Include="src\graphics\encoding\encoding.h" />
     <ClInclude Include="src\graphics\exposure\exposure.h" />
@@ -2388,6 +2391,7 @@
     <ClInclude Include="src\tests\generator_tests\generator_tests.h" />
     <ClInclude Include="src\tests\gestures_tests\gestures_tests.h" />
     <ClInclude Include="src\tests\gif_tests\gif_tests.h" />
+    <ClInclude Include="src\tests\glass_tests\glass_tests.h" />
     <ClInclude Include="src\tests\glean_tests\glean_tests.h" />
     <ClInclude Include="src\tests\global_tests\global_tests.h" />
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h" />

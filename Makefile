@@ -291,6 +291,7 @@ SOURCES = \
 	src/gpu/vulkan/table/table.cpp \
 	src/gpu/vulkan/timing/timing.cpp \
 	src/graphics/batches/batches.cpp \
+	src/graphics/behind/behind.cpp \
 	src/graphics/canvas/canvas.cpp \
 	src/graphics/encoding/encoding.cpp \
 	src/graphics/exposure/exposure.cpp \
@@ -983,6 +984,7 @@ SOURCES = \
 	src/tests/generator_tests/generator_tests.cpp \
 	src/tests/gestures_tests/gestures_tests.cpp \
 	src/tests/gif_tests/gif_tests.cpp \
+	src/tests/glass_tests/glass_tests.cpp \
 	src/tests/glean_tests/glean_tests.cpp \
 	src/tests/global_tests/global_tests.cpp \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.cpp \
@@ -1721,6 +1723,7 @@ HEADERS = \
 	src/gpu/vulkan/vulkan_device/vulkan_device.h \
 	src/gpu/vulkan_api/vulkan_api.h \
 	src/graphics/batches/batches.h \
+	src/graphics/behind/behind.h \
 	src/graphics/canvas/canvas.h \
 	src/graphics/encoding/encoding.h \
 	src/graphics/exposure/exposure.h \
@@ -2433,6 +2436,7 @@ HEADERS = \
 	src/tests/generator_tests/generator_tests.h \
 	src/tests/gestures_tests/gestures_tests.h \
 	src/tests/gif_tests/gif_tests.h \
+	src/tests/glass_tests/glass_tests.h \
 	src/tests/glean_tests/glean_tests.h \
 	src/tests/global_tests/global_tests.h \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.h \

@@ -47,6 +47,9 @@ The first line is always the same. Each line after it sets one field, and a fiel
 | `soft_depth` | 0.01 | how many meters of the body light passes before about a third is left |
 | `stretch` | 0 | draws highlights out along the surface, below 0 across it, -1 to 1 |
 | `stretch_turn` | 0 | turns that direction; 1 is a full turn |
+| `glass` | 0 | how much light passes, bent, through glass, water or ice; `color` and `picture` tint it |
+| `bend` | 1.5 | how strongly it bends light: 1.33 for water, 1.5 for glass, 2.4 for diamond, 1 not at all |
+| `thick` | 0.1 | how many meters light travels inside; more moves what is behind further |
 | `layer1`, `layer2`, `layer3` | none | other materials laid over this one, each over the one before |
 | `layers` | none | a picture whose red, green and blue say where each layer lies |
 | `layer_edge` | 0 | 0 follows the picture's soft edges, toward 1 cuts them sharp at half |
@@ -70,6 +73,14 @@ A few fields change how light meets the surface. Each works with the sun, every 
 | eyes | `coat 1` over a picture of the iris |
 
 With `soft`, a sun or lamp that casts shadows also reaches into the body: what is left at a point falls with the thickness between it and the light, as the shadow map saw it.
+
+## Glass
+
+![Balls of clear, green and amber glass, a block of ice and a frosted pane in front of a brick wall](../media/glass.png)
+
+`glass 1` with `rough 0` makes a window, a bottle, ice or still water, and a higher `rough` frosts it. The color tints the light that passes, and `metal` stops it. Glass is drawn after the solid surfaces, farthest first, and casts no shadow.
+
+Behind the glass shows the picture drawn so far, so it cannot show what lies outside the view or is hidden by something nearer. The three nearest pieces show the glass behind them too; those farther away show only what was drawn before the first piece.
 
 ## Layers
 
