@@ -621,6 +621,7 @@
     <ClCompile Include="src\play\tones\tones.cpp" />
     <ClCompile Include="src\play\tying\tying.cpp" />
     <ClCompile Include="src\play\watching\watching.cpp" />
+    <ClCompile Include="src\play\wiring\wiring.cpp" />
     <ClCompile Include="src\program\building\building.cpp" />
     <ClCompile Include="src\program\capture\capture.cpp" />
     <ClCompile Include="src\program\commands\commands.cpp" />
@@ -1269,6 +1270,7 @@
     <ClCompile Include="src\workshop\views\connections\connections.cpp" />
     <ClCompile Include="src\workshop\views\console\console.cpp" />
     <ClCompile Include="src\workshop\views\content\content.cpp" />
+    <ClCompile Include="src\workshop\views\controls\controls.cpp" />
     <ClCompile Include="src\workshop\views\cues\cues.cpp" />
     <ClCompile Include="src\workshop\views\curve\curve.cpp" />
     <ClCompile Include="src\workshop\views\curving\curving.cpp" />
@@ -1318,8 +1320,10 @@
     <ClCompile Include="src\workshop\views\tutorial\tutorial.cpp" />
     <ClCompile Include="src\workshop\views\wave\wave.cpp" />
     <ClCompile Include="src\workshop\views\weights\weights.cpp" />
+    <ClCompile Include="src\workshop\views\wiring\wiring.cpp" />
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp" />
     <ClCompile Include="src\workshop\weighting\weighting.cpp" />
+    <ClCompile Include="src\workshop\wiring\wiring.cpp" />
     <ClCompile Include="src\workshop\writing\writing.cpp" />
     <ClCompile Include="src\world\ahead\ahead.cpp" />
     <ClCompile Include="src\world\assets\assets.cpp" />
@@ -1972,6 +1976,7 @@
     <ClInclude Include="src\play\tones\tones.h" />
     <ClInclude Include="src\play\tying\tying.h" />
     <ClInclude Include="src\play\watching\watching.h" />
+    <ClInclude Include="src\play\wiring\wiring.h" />
     <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\capture\capture.h" />
     <ClInclude Include="src\program\commands\commands.h" />
@@ -2635,6 +2640,7 @@
     <ClInclude Include="src\workshop\views\connections\connections.h" />
     <ClInclude Include="src\workshop\views\console\console.h" />
     <ClInclude Include="src\workshop\views\content\content.h" />
+    <ClInclude Include="src\workshop\views\controls\controls.h" />
     <ClInclude Include="src\workshop\views\cues\cues.h" />
     <ClInclude Include="src\workshop\views\curve\curve.h" />
     <ClInclude Include="src\workshop\views\curving\curving.h" />
@@ -2684,8 +2690,10 @@
     <ClInclude Include="src\workshop\views\tutorial\tutorial.h" />
     <ClInclude Include="src\workshop\views\wave\wave.h" />
     <ClInclude Include="src\workshop\views\weights\weights.h" />
+    <ClInclude Include="src\workshop\views\wiring\wiring.h" />
     <ClInclude Include="src\workshop\wayfinding\wayfinding.h" />
     <ClInclude Include="src\workshop\weighting\weighting.h" />
+    <ClInclude Include="src\workshop\wiring\wiring.h" />
     <ClInclude Include="src\workshop\writing\writing.h" />
     <ClInclude Include="src\world\ahead\ahead.h" />
     <ClInclude Include="src\world\assets\assets.h" />

@@ -2,6 +2,7 @@
 #include "play/characters/characters.h"
 #include "play/gesturing/gesturing.h"
 #include "play/posture/posture.h"
+#include "play/wiring/wiring.h"
 #include "play/tying/tying.h"
 #include "play/swaying/swaying.h"
 #include "play/ragdolling/ragdolling.h"
@@ -106,6 +107,7 @@ void play::animating_tick ( world::system_context& context ) {
 	animation::reaching_solve_all ( in );
 	characters_tick ( in, static_cast < float > ( step ) );
 	gesturing_tick ( in, static_cast < float > ( step ) );
+	wiring_tick ( in );
 	posture_tick ( in );
 	tying_tick ( in );
 	swaying_tick ( in, static_cast < float > ( step ) );
@@ -118,6 +120,7 @@ void play::animating_repose ( world::world& in ) {
 
 	characters_repose ( in );
 	gesturing_repose ( in );
+	wiring_tick ( in );
 	posture_tick ( in );
 	tying_tick ( in );
 	swaying_tick ( in, 0.0f );

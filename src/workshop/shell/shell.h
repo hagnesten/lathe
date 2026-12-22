@@ -33,6 +33,7 @@
 #include "workshop/profiling/profiling.h"
 #include "play/delays/delays.h"
 #include "workshop/machining/machining.h"
+#include "workshop/wiring/wiring.h"
 #include "workshop/mixing/mixing.h"
 #include "workshop/toning/toning.h"
 #include "workshop/cutting/cutting.h"
@@ -396,6 +397,8 @@ namespace workshop {
 		scene_view scene;
 		animation_state animation;
 		machine_sheet machine;
+		wiring_sheet wiring;
+		stock::list < uint64_t > rigged;
 		mixing_sheet mixing;
 		turning_state turning;
 		previewing_state previewing;

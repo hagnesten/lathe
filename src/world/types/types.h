@@ -271,6 +271,7 @@ namespace world {
 		int32_t animation_event_3d = TYPES_NONE;
 		int32_t ik_3d = TYPES_NONE;
 		int32_t feet_3d = TYPES_NONE;
+		int32_t rig_3d = TYPES_NONE;
 		int32_t tie_3d = TYPES_NONE;
 		int32_t sway_3d = TYPES_NONE;
 		int32_t ragdoll_3d = TYPES_NONE;

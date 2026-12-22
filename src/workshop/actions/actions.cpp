@@ -56,6 +56,7 @@
 #include "world/records/records.h"
 #include "workshop/machining/machining.h"
 #include "workshop/choices/choices.h"
+#include "workshop/wiring/wiring.h"
 #include "workshop/gestures/gestures.h"
 #include "workshop/scripting/scripting.h"
 #include "workshop/driving/driving.h"
@@ -934,6 +935,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	motioning_register ( registry );
 	machining_register ( registry );
 	choices_register ( registry );
+	wiring_register ( registry );
 	gestures_register ( registry );
 	scripting_register ( registry );
 	mixing_register ( registry );

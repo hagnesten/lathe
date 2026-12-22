@@ -12,7 +12,8 @@
 #define FIELDS_YAW 1u
 #define FIELDS_PITCH 2u
 #define FIELDS_ROLL 3u
-#define FIELDS_MORPH 4u
+#define FIELDS_NAMED 4u
+#define FIELDS_NAMES 64
 
 namespace animation {
 
@@ -51,6 +52,8 @@ namespace animation {
 	double fields_number ( const uint8_t* bytes, world::field_kind kind );
 
 	void fields_store ( uint8_t* bytes, world::field_kind kind, double value );
+
+	int32_t fields_named ( const field_place& place, const uint8_t* cell, uint32_t key );
 
 	bool fields_get ( const world::world& in, world::entity one, const field_place& place, float& out );
 

@@ -653,6 +653,7 @@ SOURCES = \
 	src/play/tones/tones.cpp \
 	src/play/tying/tying.cpp \
 	src/play/watching/watching.cpp \
+	src/play/wiring/wiring.cpp \
 	src/program/building/building.cpp \
 	src/program/capture/capture.cpp \
 	src/program/commands/commands.cpp \
@@ -1301,6 +1302,7 @@ SOURCES = \
 	src/workshop/views/connections/connections.cpp \
 	src/workshop/views/console/console.cpp \
 	src/workshop/views/content/content.cpp \
+	src/workshop/views/controls/controls.cpp \
 	src/workshop/views/cues/cues.cpp \
 	src/workshop/views/curve/curve.cpp \
 	src/workshop/views/curving/curving.cpp \
@@ -1350,8 +1352,10 @@ SOURCES = \
 	src/workshop/views/tutorial/tutorial.cpp \
 	src/workshop/views/wave/wave.cpp \
 	src/workshop/views/weights/weights.cpp \
+	src/workshop/views/wiring/wiring.cpp \
 	src/workshop/wayfinding/wayfinding.cpp \
 	src/workshop/weighting/weighting.cpp \
+	src/workshop/wiring/wiring.cpp \
 	src/workshop/writing/writing.cpp \
 	src/world/ahead/ahead.cpp \
 	src/world/assets/assets.cpp \
@@ -2017,6 +2021,7 @@ HEADERS = \
 	src/play/tones/tones.h \
 	src/play/tying/tying.h \
 	src/play/watching/watching.h \
+	src/play/wiring/wiring.h \
 	src/program/building/building.h \
 	src/program/capture/capture.h \
 	src/program/commands/commands.h \
@@ -2680,6 +2685,7 @@ HEADERS = \
 	src/workshop/views/connections/connections.h \
 	src/workshop/views/console/console.h \
 	src/workshop/views/content/content.h \
+	src/workshop/views/controls/controls.h \
 	src/workshop/views/cues/cues.h \
 	src/workshop/views/curve/curve.h \
 	src/workshop/views/curving/curving.h \
@@ -2729,8 +2735,10 @@ HEADERS = \
 	src/workshop/views/tutorial/tutorial.h \
 	src/workshop/views/wave/wave.h \
 	src/workshop/views/weights/weights.h \
+	src/workshop/views/wiring/wiring.h \
 	src/workshop/wayfinding/wayfinding.h \
 	src/workshop/weighting/weighting.h \
+	src/workshop/wiring/wiring.h \
 	src/workshop/writing/writing.h \
 	src/world/ahead/ahead.h \
 	src/world/assets/assets.h \

@@ -17,6 +17,7 @@
 #define SHELF_MODELS_MOST 256
 #define SHELF_MACHINES_MOST 256
 #define SHELF_RAGDOLLS_MOST 256
+#define SHELF_WIRINGS_MOST 256
 #define SHELF_LEAN 0.5f
 #define SHELF_ROOT_MOST 2048
 
@@ -81,6 +82,8 @@ namespace animation {
 
 	struct shelf_ragdoll;
 
+	struct shelf_wiring;
+
 	struct shelf {
 
 		stock::text root;
@@ -88,6 +91,7 @@ namespace animation {
 		stock::list < shelf_model* > models;
 		stock::list < shelf_machine* > machines;
 		stock::list < shelf_ragdoll* > ragdolls;
+		stock::list < shelf_wiring* > wirings;
 
 	};
 

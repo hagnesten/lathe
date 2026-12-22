@@ -76,6 +76,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.animation = &made.animation;
 	at.profiling = &made.profiling;
 	at.machine = &made.machine;
+	at.wiring = &made.wiring;
 	at.mixing = &made.mixing;
 	at.toning = &made.toning;
 	at.cutting = &made.cutting;
@@ -203,8 +204,12 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	mixing_listen ( made.mixing, made.play );
 	trying_follow ( made.trying, made.play.playing );
 
-	if ( made.doc && made.doc->in && !made.play.playing )
+	if ( made.doc && made.doc->in && !made.play.playing ) {
+
 		animation::reaching_solve_all ( *made.doc->in );
+		wiring_still ( *made.doc->in, made.animation.figure, made.rigged );
+
+	}
 
 	if ( made.code.save_wanted ) {
 

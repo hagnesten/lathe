@@ -2134,6 +2134,9 @@
     <Filter Include="src\play\watching">
       <UniqueIdentifier>{D6C06E55-141B-33FE-1B44-B4AB9384E3F8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\wiring">
+      <UniqueIdentifier>{76F087C3-0B6A-90C7-213A-A6497F834D31}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program">
       <UniqueIdentifier>{B704932F-6154-421B-8CAE-7F719B4EC424}</UniqueIdentifier>
     </Filter>
@@ -4249,6 +4252,9 @@
     <Filter Include="src\workshop\views\content">
       <UniqueIdentifier>{DFB287A3-9C52-0F1E-F8C3-7A9545226019}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\controls">
+      <UniqueIdentifier>{B282824D-4EE4-1033-05E5-7D9AD7CE47DB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\cues">
       <UniqueIdentifier>{7E1BAF7C-B88F-D92C-1528-9A5A9C9F8657}</UniqueIdentifier>
     </Filter>
@@ -4396,11 +4402,17 @@
     <Filter Include="src\workshop\views\weights">
       <UniqueIdentifier>{66B1255E-A471-0244-405F-4AA1118E2416}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\wiring">
+      <UniqueIdentifier>{BE35A3C2-9631-B637-A9E0-4ECF89D93E52}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\wayfinding">
       <UniqueIdentifier>{312B65F7-4B49-510E-123D-B00599AD315E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\weighting">
       <UniqueIdentifier>{752C5DAF-8E6C-28A7-0792-222F613E6444}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\wiring">
+      <UniqueIdentifier>{20D95B6A-E2BA-A5B7-7BA2-767E8DBFF1A6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\writing">
       <UniqueIdentifier>{C289D449-B6F6-F40C-9BC8-240ED464CB18}</UniqueIdentifier>
@@ -6323,6 +6335,9 @@
     </ClCompile>
     <ClCompile Include="src\play\watching\watching.cpp">
       <Filter>src\play\watching</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\wiring\wiring.cpp">
+      <Filter>src\play\wiring</Filter>
     </ClCompile>
     <ClCompile Include="src\program\building\building.cpp">
       <Filter>src\program\building</Filter>
@@ -8268,6 +8283,9 @@
     <ClCompile Include="src\workshop\views\content\content.cpp">
       <Filter>src\workshop\views\content</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\controls\controls.cpp">
+      <Filter>src\workshop\views\controls</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\cues\cues.cpp">
       <Filter>src\workshop\views\cues</Filter>
     </ClCompile>
@@ -8415,11 +8433,17 @@
     <ClCompile Include="src\workshop\views\weights\weights.cpp">
       <Filter>src\workshop\views\weights</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\wiring\wiring.cpp">
+      <Filter>src\workshop\views\wiring</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp">
       <Filter>src\workshop\wayfinding</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\weighting\weighting.cpp">
       <Filter>src\workshop\weighting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\wiring\wiring.cpp">
+      <Filter>src\workshop\wiring</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\writing\writing.cpp">
       <Filter>src\workshop\writing</Filter>
@@ -10372,6 +10396,9 @@
     </ClInclude>
     <ClInclude Include="src\play\watching\watching.h">
       <Filter>src\play\watching</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\wiring\wiring.h">
+      <Filter>src\play\wiring</Filter>
     </ClInclude>
     <ClInclude Include="src\program\building\building.h">
       <Filter>src\program\building</Filter>
@@ -12362,6 +12389,9 @@
     <ClInclude Include="src\workshop\views\content\content.h">
       <Filter>src\workshop\views\content</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\views\controls\controls.h">
+      <Filter>src\workshop\views\controls</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\cues\cues.h">
       <Filter>src\workshop\views\cues</Filter>
     </ClInclude>
@@ -12509,11 +12539,17 @@
     <ClInclude Include="src\workshop\views\weights\weights.h">
       <Filter>src\workshop\views\weights</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\views\wiring\wiring.h">
+      <Filter>src\workshop\views\wiring</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\wayfinding\wayfinding.h">
       <Filter>src\workshop\wayfinding</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\weighting\weighting.h">
       <Filter>src\workshop\weighting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\wiring\wiring.h">
+      <Filter>src\workshop\wiring</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\writing\writing.h">
       <Filter>src\workshop\writing</Filter>

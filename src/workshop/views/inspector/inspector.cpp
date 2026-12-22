@@ -4,6 +4,7 @@
 #include "workshop/views/picker/picker.h"
 #include "workshop/views/gradient/gradient.h"
 #include "workshop/views/morphs/morphs.h"
+#include "workshop/views/controls/controls.h"
 #include "workshop/views/gestures/gestures.h"
 #include "workshop/views/animation/animation.h"
 #include "workshop/resting/resting.h"
@@ -195,10 +196,12 @@ void workshop::views_inspector ( shell& made ) {
 
 			const world::field_record& field = record.fields [ f ];
 
-			if ( ( type == in.types.animator_3d || type == in.types.morph_3d ) && ( field.name == "keys" || field.name == "values" ) ) {
+			if ( ( type == in.types.animator_3d || type == in.types.morph_3d || type == in.types.rig_3d ) && ( field.name == "keys" || field.name == "values" ) ) {
 
 				if ( field.name == "keys" && type == in.types.morph_3d )
 					views_morphs ( made, in, one, keying, pending );
+				else if ( field.name == "keys" && type == in.types.rig_3d )
+					views_controls ( made, in, one, keying, pending );
 				else if ( field.name == "keys" )
 					views_parameters ( made, in, one, pending );
 

@@ -783,6 +783,88 @@ A `feet_3d` on a character stands its feet on the ground under them each tick, a
 
 Each foot casts a ray straight down in the character's space through the 3D physics world, past the character's own body. Where it hits, the ankle is to stand `height` above the hit; when either foot must go down, and `hips` is on, the root joint is lowered by the larger drop, and each leg is then bent by the two-bone solver so its ankle lands there, the foot keeping its angle. A foot whose ray hits nothing keeps its pose. On a step 0.1 up under the left foot and a hole 0.15 down under the right, the hips of a character standing at 0.95 go down to 0.8 and both ankles stand 0.06 over their ground.
 
+## Rig graphs
+
+A rig graph works out joints from a few named controls: a crouch that keeps both feet planted, a lean that keeps the eyes level, a tail that waves by itself. It is a `.rig` file any number of characters share, and each character's `rig_3d` keeps its own values for the controls. The controls are numbers, so the inspector sets them, clips key them and game code drives them.
+
+| Field of `rig_3d` | Default | Meaning |
+| --- | --- | --- |
+| `rig` | none | the rig file |
+| `weight` | 1 | how much of the rig is used: 0 leaves the pose as it was |
+| `keys`, `values` | none | up to 64 controls and their values; one not listed stays at what the rig starts it with |
+
+```
+void game::crouch ( lathe::query < lathe::rig_3d&, const mood& > crowd ) {
+
+	for ( auto [ rig, one ] : crowd )
+		rig.set ( "crouch", one.fear );
+
+}
+```
+
+`set` says false when 64 other controls are set already, `get` reads one back and `clear` hands it back to the rig. A value outside a control's range is used as the nearest end of it.
+
+A rig is a list of nodes that run from first to last. Each has a name, a kind and inputs, and an input takes a number, three or four numbers, a control, or a node before it. `foot.y` takes one number of a node, and `foot.turn` how a joint is turned:
+
+```
+{
+	"controls": [ { "name": "crouch", "value": 0, "least": 0, "most": 1 } ],
+	"nodes": [
+		{ "name": "left", "kind": "joint", "joint": "Foot L" },
+		{ "name": "depth", "kind": "multiply", "a": "crouch", "b": -0.42 },
+		{ "name": "down", "kind": "combine", "y": "depth" },
+		{ "name": "hips", "kind": "move", "joint": "Hips", "by": "down" },
+		{ "name": "plant left", "kind": "reach", "joint": "Foot L", "at": "left", "pole": [ 0.1, 0.5, 2 ] },
+		{ "name": "flat left", "kind": "face", "joint": "Foot L", "turn": "left.turn" }
+	]
+}
+```
+
+The first node reads where the clip put the foot, before the hips go down and take it along; the last two put it back there. That is why the order matters. Places are in meters and turns in the character's space.
+
+| Kind | What it does | Inputs |
+| --- | --- | --- |
+| `joint` | Reads where a joint is and how it is turned | |
+| `time` | The seconds the game has played | |
+| `add`, `subtract`, `multiply` | One value and another | `a`, `b` |
+| `mix` | Goes from one value to another by an amount | `a`, `b`, `amount` |
+| `limit` | Keeps a value between two others | `value`, `least`, `most` |
+| `remap` | Moves a value from one range to another, kept inside it | `value`, `from`, `to`, `into`, `onto` |
+| `sine` | A wave between -1 and 1 that repeats each time its value grows by 1 | `value` |
+| `length` | How long a vector is | `value` |
+| `combine` | A vector from three numbers | `x`, `y`, `z` |
+| `angle` | A turn about an axis | `axis`, `degrees` |
+| `turn_by` | One turn after another | `a`, `b` |
+| `turned` | A vector turned by a turn | `value`, `by` |
+| `move` | Moves a joint | `by`, `weight` |
+| `turn` | Turns a joint further, about its own axes | `by`, `weight` |
+| `place` | Puts a joint somewhere | `at`, `weight` |
+| `face` | Gives a joint a turn | `turn`, `weight` |
+| `reach` | Bends the two joints above a joint so that it gets to a place | `at`, `pole`, `weight` |
+| `point` | Turns a joint so that an axis of it points at a place | `at`, `axis`, `up`, `weight` |
+| `follow` | Takes a joint along with its `source`, as they are in the rest pose | `offset`, `weight` |
+
+On each tick rigs run after the clips and gestures and before the feet, goals, ties and sway, which therefore see what the rig did. A character without an `animator_3d` is posed from its rest pose. A rig can have 64 controls and 256 nodes. A node whose joint the model does not have does nothing, and the rest of the rig goes on working. A `.rig` file changed outside the editor is read again when it is saved.
+
+### The Rig view
+
+The Rig view (`view_show view=rig`, or `rig_edit path=`) shows the selected character's rig, or the one last opened. The controls are on the left and each node is a box with its inputs down its left side. Dragging from the dot on the right of a box or control to a dot on the left of another connects them; dropping it on an input of an earlier node moves the one it reads ahead, with all that one needs itself, and a loop is refused. Dragging a box moves it on a 10 pixel grid and dragging the empty graph moves it all. The bar adds nodes and controls. The side lists what is selected: a control's name, value and range, or a node's name, joint and what each input takes, where a number, a name or `none` can be typed.
+
+While the game is stopped a character with a rig is drawn as the rig poses it, over the clip the Animation view shows when it is showing that character's, and at rest otherwise. In the inspector its Rig 3D lists the controls by name: drag or type a value, and the arrow at the end hands it back to the rig. When the Animation view is recording, a control changed there is keyed, as `rig_3d.crouch`.
+
+Every change is one undo step, and undoing writes the file back byte for byte:
+
+| Action | What it does |
+| --- | --- |
+| `rig_create_3d path= id=@N` | Writes an empty rig file and gives a character a `rig_3d` that uses it. Giving it is one step; the file stays |
+| `rig_control_add path= name= value= least= most=` | Adds a control |
+| `rig_control_set path= control= name= value= least= most=` | Renames a control or changes its start and range; what is left out stays |
+| `rig_control_remove path= control=` | Removes a control; inputs that read it go back to what they start with |
+| `rig_node_add path= kind= name= joint= source= x= y=` | Adds a node at the end |
+| `rig_node_set path= node= name= joint= source= input= value= x= y=` | Renames or moves a node, gives it another joint, or sets one of its inputs; what is left out stays |
+| `rig_node_remove path= node=` | Removes a node; inputs that read it go back to what they start with |
+| `rig_set id=@N name= value=` | Sets a control of one character, or hands it back to the rig without `value` |
+
 ## Tying joints
 
 A `tie_3d` on an entity under a character ties one of its joints to another joint or to an entity, on each tick, after the goals and the feet and before anything sways. A character can have any number, and a later tie sees what the earlier ones did.

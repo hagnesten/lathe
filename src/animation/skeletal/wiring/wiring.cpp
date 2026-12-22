@@ -2,6 +2,8 @@
 #include "animation/skeletal/limbs/limbs.h"
 #include "animation/skeletal/machines/machines.h"
 #include "animation/skeletal/ties/ties.h"
+#include "os/files/files/files.h"
+#include "stock/memory/allocator/allocator.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/strings/writer/writer.h"
@@ -146,17 +148,114 @@ void animation::wiring_node_start ( wiring_node& into, wiring_kind kind, int32_t
 	into.place [ 0 ] = static_cast < float > ( index % WIRING_ROW ) * WIRING_ACROSS;
 	into.place [ 1 ] = static_cast < float > ( index / WIRING_ROW ) * WIRING_DOWN;
 
-	for ( int32_t s = 0; s < WIRING_SLOTS; s++ ) {
+	for ( int32_t s = 0; s < WIRING_SLOTS; s++ )
+		into.inputs [ s ] = wiring_input_start ( kind, s );
 
-		const wiring_slot& slot = wiring_shape_of ( kind ).slots [ s ];
+}
 
-		into.inputs [ s ] = wiring_input ( );
-		into.inputs [ s ].spread = slot.spread;
+animation::wiring_input animation::wiring_input_start ( wiring_kind kind, int32_t slot ) {
 
-		for ( int32_t v = 0; v < 4; v++ )
-			into.inputs [ s ].value [ v ] = slot.value [ v ];
+	const wiring_slot& from = wiring_shape_of ( kind ).slots [ slot ];
+	wiring_input made;
+
+	made.spread = from.spread;
+
+	for ( int32_t v = 0; v < 4; v++ )
+		made.value [ v ] = from.value [ v ];
+
+	return made;
+
+}
+
+int32_t animation::wiring_slot_find ( wiring_kind kind, const char* name ) {
+
+	for ( int32_t s = 0; name && s < wiring_slots ( kind ); s++ )
+		if ( stock::equal ( wiring_shape_of ( kind ).slots [ s ].name, name ) )
+			return s;
+
+	return -1;
+
+}
+
+void animation::wiring_drop ( wiring& from, wiring_from kind, int32_t index ) {
+
+	for ( wiring_node& one : from.nodes ) {
+
+		for ( int32_t s = 0; s < WIRING_SLOTS; s++ ) {
+
+			wiring_input& input = one.inputs [ s ];
+
+			if ( input.from != kind || input.index < index )
+				continue;
+
+			if ( input.index == index )
+				input = wiring_input_start ( one.kind, s );
+			else
+				input.index--;
+
+		}
 
 	}
+
+	if ( kind == wiring_from::CONTROL )
+		from.controls.remove ( index );
+	else if ( kind == wiring_from::NODE )
+		from.nodes.remove ( index );
+
+}
+
+bool animation::wiring_put_ahead ( wiring& in, int32_t& needed, int32_t& reader ) {
+
+	stock::list < uint8_t > wanted;
+	stock::list < int32_t > order;
+	stock::list < int32_t > moved;
+	stock::list < wiring_node > sorted;
+
+	wanted.fill ( in.nodes.count ( ), 0 );
+	wanted [ needed ] = 1;
+
+	for ( int32_t n = needed; n >= 0; n-- )
+		for ( int32_t s = 0; wanted [ n ] && s < WIRING_SLOTS; s++ )
+			if ( in.nodes [ n ].inputs [ s ].from == wiring_from::NODE )
+				wanted [ in.nodes [ n ].inputs [ s ].index ] = 1;
+
+	if ( wanted [ reader ] )
+		return false;
+
+	if ( needed < reader )
+		return true;
+
+	for ( int32_t n = 0; n < reader; n++ )
+		order.push ( n );
+
+	for ( int32_t n = reader + 1; n <= needed; n++ )
+		if ( wanted [ n ] )
+			order.push ( n );
+
+	for ( int32_t n = reader; n < in.nodes.count ( ); n++ )
+		if ( !wanted [ n ] )
+			order.push ( n );
+
+	moved.fill ( order.count ( ), 0 );
+
+	for ( int32_t n = 0; n < order.count ( ); n++ )
+		moved [ order [ n ] ] = n;
+
+	for ( int32_t n : order ) {
+
+		wiring_node& one = sorted.push ( stock::move ( in.nodes [ n ] ) );
+
+		for ( wiring_input& input : one.inputs )
+			if ( input.from == wiring_from::NODE )
+				input.index = moved [ input.index ];
+
+	}
+
+	in.nodes = stock::move ( sorted );
+	needed = moved [ needed ];
+	reader = moved [ reader ];
+
+	return true;
 
 }
 
@@ -422,26 +521,73 @@ int32_t animation::wiring_node_find ( const wiring& in, const char* name ) {
 
 }
 
-bool animation::wiring_missing ( const wiring& in, const skeleton& bones, stock::text& why ) {
+bool animation::wiring_bind ( wiring& in, const skeleton& bones, stock::text& why ) {
 
-	for ( const wiring_node& one : in.nodes ) {
+	bool whole = true;
+
+	for ( wiring_node& one : in.nodes ) {
 
 		const wiring_shape& shape = wiring_shape_of ( one.kind );
-		bool joint = !shape.joint || skeletons_find ( bones, one.joint.get ( ) ) >= 0;
-		bool source = !shape.source || skeletons_find ( bones, one.source.get ( ) ) >= 0;
 
-		if ( joint && source )
+		one.joint_at = shape.joint ? skeletons_find ( bones, one.joint.get ( ) ) : -1;
+		one.source_at = shape.source ? skeletons_find ( bones, one.source.get ( ) ) : -1;
+
+		bool joint = !shape.joint || one.joint_at >= 0;
+		bool source = !shape.source || one.source_at >= 0;
+
+		if ( !whole || ( joint && source ) )
 			continue;
 
 		const stock::text& lost = joint ? one.source : one.joint;
 
 		why = stock::writer ( ).add ( "node " ).add ( one.name ).add ( lost.empty ( ) ? " names no joint" : " names a joint the model does not have: " ).add ( lost ).take ( );
-
-		return true;
+		whole = false;
 
 	}
 
-	return false;
+	return whole;
+
+}
+
+const animation::shelf_wiring* animation::shelf_wiring_find ( const shelf_model* model, const char* path ) {
+
+	stock::spin_hold held ( shelf_now.guard );
+	shelf& kept = shelf_get ( );
+
+	for ( const shelf_wiring* one : kept.wirings )
+		if ( one->model == model && one->path == path )
+			return one;
+
+	if ( kept.wirings.count ( ) >= SHELF_WIRINGS_MOST )
+		return nullptr;
+
+	shelf_wiring* made = stock::construct < shelf_wiring > ( stock::allocate ( sizeof ( shelf_wiring ), stock::memory_tag::ASSETS ) );
+	stock::list < uint8_t > bytes;
+
+	made->path = stock::text ( path );
+	made->full = shelf_full ( path );
+	made->model = model;
+
+	if ( os::file_load ( made->full, bytes ) != os::file_error::NONE ) {
+
+		made->failed = true;
+		made->problem = stock::writer ( ).add ( "cannot read " ).add ( made->full ).take ( );
+
+	} else {
+
+		const char* letters = reinterpret_cast < const char* > ( bytes.data ( ) );
+
+		made->stamp = machines_stamp ( letters, bytes.count ( ) );
+		made->failed = !wiring_read ( letters, bytes.count ( ), made->made, made->problem );
+
+		if ( !made->failed && model )
+			wiring_bind ( made->made, model->bones, made->problem );
+
+	}
+
+	kept.wirings.push ( made );
+
+	return made;
 
 }
 
@@ -521,17 +667,12 @@ void animation::wiring_node_run ( const wiring_node& one, const skeleton& bones,
 
 	if ( one.kind == wiring_kind::JOINT ) {
 
-		stock::list < stock::transform > places;
-		int32_t joint = skeletons_find ( bones, one.joint.get ( ) );
+		stock::transform place = wiring_place ( bones, posed, one.joint_at );
 
-		if ( joint < 0 )
-			return;
-
-		skeletons_places ( bones, posed, places );
-		out.whole [ 0 ] = places [ joint ].position.x;
-		out.whole [ 1 ] = places [ joint ].position.y;
-		out.whole [ 2 ] = places [ joint ].position.z;
-		out.turn = places [ joint ].rotation;
+		out.whole [ 0 ] = place.position.x;
+		out.whole [ 1 ] = place.position.y;
+		out.whole [ 2 ] = place.position.z;
+		out.turn = place.rotation;
 
 		return;
 
@@ -588,8 +729,7 @@ void animation::wiring_node_run ( const wiring_node& one, const skeleton& bones,
 
 void animation::wiring_joint_run ( const wiring_node& one, const skeleton& bones, const wiring_value* inputs, float weight, pose& posed ) {
 
-	int32_t joint = skeletons_find ( bones, one.joint.get ( ) );
-	stock::list < stock::transform > places;
+	int32_t joint = one.joint_at;
 	stock::vector3 given = wiring_vector ( inputs [ 0 ] );
 	float amount = stock::clamp ( inputs [ wiring_slots ( one.kind ) - 1 ].whole [ 0 ], 0.0f, 1.0f ) * weight;
 
@@ -620,7 +760,7 @@ void animation::wiring_joint_run ( const wiring_node& one, const skeleton& bones
 
 		} else {
 
-			rule.source = skeletons_find ( bones, one.source.get ( ) );
+			rule.source = one.source_at;
 			rule.offset = given;
 
 			if ( rule.source < 0 )
@@ -642,9 +782,8 @@ void animation::wiring_joint_run ( const wiring_node& one, const skeleton& bones
 
 	}
 
-	skeletons_places ( bones, posed, places );
-
-	stock::transform here = places [ joint ];
+	stock::transform above = wiring_place ( bones, posed, bones.joints [ joint ].parent );
+	stock::transform here = stock::transform_combine ( above, posed.locals [ joint ] );
 
 	if ( one.kind == wiring_kind::MOVE )
 		here.position = here.position + given * amount;
@@ -653,16 +792,18 @@ void animation::wiring_joint_run ( const wiring_node& one, const skeleton& bones
 	else
 		here.rotation = stock::slerp ( here.rotation, inputs [ 0 ].turn, amount );
 
-	wiring_joint_write ( bones, places, joint, here.position, here.rotation, posed );
+	posed.locals [ joint ].position = stock::transform_point ( stock::transform_inverse ( above ), here.position );
+	posed.locals [ joint ].rotation = stock::normalize ( stock::conjugate ( above.rotation ) * here.rotation );
 
 }
 
-void animation::wiring_joint_write ( const skeleton& bones, const stock::list < stock::transform >& places, int32_t joint, stock::vector3 position, stock::quaternion rotation, pose& posed ) {
+stock::transform animation::wiring_place ( const skeleton& bones, const pose& posed, int32_t joint ) {
 
-	int32_t parent = bones.joints [ joint ].parent;
-	stock::transform above = parent >= 0 ? places [ parent ] : stock::transform ( );
+	stock::transform made;
 
-	posed.locals [ joint ].position = stock::transform_point ( stock::transform_inverse ( above ), position );
-	posed.locals [ joint ].rotation = stock::normalize ( stock::conjugate ( above.rotation ) * rotation );
+	for ( int32_t at = joint; at >= 0; at = bones.joints [ at ].parent )
+		made = at == joint ? posed.locals [ at ] : stock::transform_combine ( posed.locals [ at ], made );
+
+	return made;
 
 }

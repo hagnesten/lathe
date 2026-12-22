@@ -42,6 +42,8 @@ namespace workshop {
 
 	struct machine_sheet;
 
+	struct wiring_sheet;
+
 	struct mixing_sheet;
 
 	struct toning_sheet;
@@ -130,6 +132,7 @@ namespace workshop {
 		animation_state* animation = nullptr;
 		profiling_state* profiling = nullptr;
 		machine_sheet* machine = nullptr;
+		wiring_sheet* wiring = nullptr;
 		mixing_sheet* mixing = nullptr;
 		toning_sheet* toning = nullptr;
 		cutting_sheet* cutting = nullptr;

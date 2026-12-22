@@ -72,14 +72,20 @@ bool animation::fields_find ( const world::type_registry& types, const char* pat
 	if ( fields_inside ( types, out.type, path, at, out ) )
 		return true;
 
-	if ( out.type != types.morph_3d || !path [ at ] )
+	if ( ( out.type != types.morph_3d && out.type != types.rig_3d ) || !path [ at ] )
 		return false;
 
-	for ( const world::field_record& field : record->fields )
+	for ( const world::field_record& field : record->fields ) {
+
 		if ( stock::starts ( path + at, field.name.get ( ) ) && ( path [ at + field.name.size ( ) ] == 0 || path [ at + field.name.size ( ) ] == '.' ) )
 			return false;
 
-	out.meaning = FIELDS_MORPH;
+		if ( field.name == "keys" )
+			out.offset = field.offset;
+
+	}
+
+	out.meaning = FIELDS_NAMED;
 	out.kind = world::field_kind::FLOAT32;
 	out.key = lathe::event_key ( path + at );
 
@@ -407,10 +413,27 @@ void animation::fields_store ( uint8_t* bytes, world::field_kind kind, double va
 
 int32_t animation::fields_bytes ( const field_place& place ) {
 
-	if ( place.meaning == FIELDS_MORPH )
+	if ( place.meaning == FIELDS_NAMED )
 		return 8;
 
 	return place.meaning == FIELDS_PLAIN ? world::field_size ( place.kind ) : FIELDS_BYTES;
+
+}
+
+int32_t animation::fields_named ( const field_place& place, const uint8_t* cell, uint32_t key ) {
+
+	for ( int32_t i = 0; i < FIELDS_NAMES; i++ ) {
+
+		uint32_t kept = 0;
+
+		stock::bytes_copy ( &kept, cell + place.offset + i * 4, 4 );
+
+		if ( kept == key )
+			return place.offset + i * 4;
+
+	}
+
+	return -1;
 
 }
 
@@ -423,7 +446,7 @@ bool animation::fields_keep ( const world::world& in, world::entity one, const f
 	if ( !cell )
 		return false;
 
-	if ( place.meaning != FIELDS_MORPH ) {
+	if ( place.meaning != FIELDS_NAMED ) {
 
 		stock::bytes_copy ( out.bytes, cell + place.offset, fields_bytes ( place ) );
 
@@ -431,16 +454,12 @@ bool animation::fields_keep ( const world::world& in, world::entity one, const f
 
 	}
 
-	lathe::morph_3d held;
-
-	stock::bytes_copy ( &held, cell, sizeof ( held ) );
-
-	int32_t at = held.find ( place.key );
+	int32_t at = fields_named ( place, cell, place.key );
 
 	if ( at >= 0 ) {
 
 		stock::bytes_copy ( out.bytes, &place.key, 4 );
-		stock::bytes_copy ( out.bytes + 4, held.values + at, 4 );
+		stock::bytes_copy ( out.bytes + 4, cell + at + FIELDS_NAMES * 4, 4 );
 
 	}
 
@@ -455,7 +474,7 @@ bool animation::fields_return ( world::world& in, world::entity one, const field
 	if ( !cell )
 		return false;
 
-	if ( place.meaning != FIELDS_MORPH ) {
+	if ( place.meaning != FIELDS_NAMED ) {
 
 		stock::bytes_copy ( cell + place.offset, from.bytes, fields_bytes ( place ) );
 
@@ -463,14 +482,13 @@ bool animation::fields_return ( world::world& in, world::entity one, const field
 
 	}
 
-	lathe::morph_3d* held = reinterpret_cast < lathe::morph_3d* > ( cell );
-	int32_t at = held->find ( place.key );
+	int32_t at = fields_named ( place, cell, place.key );
 
 	if ( at < 0 )
 		return false;
 
-	stock::bytes_copy ( held->keys + at, from.bytes, 4 );
-	stock::bytes_copy ( held->values + at, from.bytes + 4, 4 );
+	stock::bytes_copy ( cell + at, from.bytes, 4 );
+	stock::bytes_copy ( cell + at + FIELDS_NAMES * 4, from.bytes + 4, 4 );
 
 	return true;
 
@@ -483,15 +501,14 @@ bool animation::fields_get ( const world::world& in, world::entity one, const fi
 	if ( !cell )
 		return false;
 
-	if ( place.meaning == FIELDS_MORPH ) {
+	if ( place.meaning == FIELDS_NAMED ) {
 
-		lathe::morph_3d held;
+		int32_t at = fields_named ( place, cell, place.key );
 
-		stock::bytes_copy ( &held, cell, sizeof ( held ) );
+		out = 0.0f;
 
-		int32_t at = held.find ( place.key );
-
-		out = at >= 0 ? held.values [ at ] : 0.0f;
+		if ( at >= 0 )
+			stock::bytes_copy ( &out, cell + at + FIELDS_NAMES * 4, 4 );
 
 		return true;
 
@@ -526,20 +543,18 @@ bool animation::fields_set ( world::world& in, world::entity one, const field_pl
 	if ( !cell )
 		return false;
 
-	if ( place.meaning == FIELDS_MORPH ) {
+	if ( place.meaning == FIELDS_NAMED ) {
 
-		lathe::morph_3d* held = reinterpret_cast < lathe::morph_3d* > ( cell );
-		int32_t at = held->find ( place.key );
+		int32_t at = fields_named ( place, cell, place.key );
 
-		for ( int32_t i = 0; at < 0 && i < 64; i++ )
-			if ( held->keys [ i ] == 0 )
-				at = i;
+		if ( at < 0 )
+			at = fields_named ( place, cell, 0 );
 
 		if ( at < 0 )
 			return false;
 
-		held->keys [ at ] = place.key;
-		held->values [ at ] = value;
+		stock::bytes_copy ( cell + at, &place.key, 4 );
+		stock::bytes_copy ( cell + at + FIELDS_NAMES * 4, &value, 4 );
 
 		return true;
 

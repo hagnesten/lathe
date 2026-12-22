@@ -2,6 +2,7 @@
 #include "animation/skeletal/ragdolls/ragdolls.h"
 #include "animation/skeletal/retargeting/retargeting.h"
 #include "animation/skeletal/variants/variants.h"
+#include "animation/skeletal/wiring/wiring.h"
 #include "models/loading/loading.h"
 #include "content/packs/mounting/mounting.h"
 #include "stock/memory/allocator/allocator.h"
@@ -66,6 +67,7 @@ void animation::shelf_drop ( ) {
 	auto every = [ ] ( const auto& ) { return true; };
 
 	shelf_remove ( shelf_now.open->ragdolls, every );
+	shelf_remove ( shelf_now.open->wirings, every );
 	shelf_remove ( shelf_now.open->models, every );
 	shelf_remove ( shelf_now.open->machines, every );
 	stock::destruct ( shelf_now.open );
@@ -544,6 +546,7 @@ void animation::shelf_forget ( const char* path ) {
 	};
 
 	shelf_remove ( kept.ragdolls, [ & ] ( const shelf_ragdoll& one ) { return named ( one ) || rests_on ( *one.model ); } );
+	shelf_remove ( kept.wirings, [ & ] ( const shelf_wiring& one ) { return named ( one ) || ( one.model && rests_on ( *one.model ) ); } );
 	shelf_remove ( kept.models, rests_on );
 	shelf_remove ( kept.machines, [ & ] ( const shelf_machine& one ) {
 
@@ -611,6 +614,17 @@ bool animation::shelf_refresh ( const char* path ) {
 		}
 
 		for ( const shelf_ragdoll* one : shelf_now.open->ragdolls ) {
+
+			if ( one->full == full ) {
+
+				stamp = one->stamp;
+				kept = true;
+
+			}
+
+		}
+
+		for ( const shelf_wiring* one : shelf_now.open->wirings ) {
 
 			if ( one->full == full ) {
 

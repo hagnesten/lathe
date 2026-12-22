@@ -167,6 +167,17 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::rig_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::rig_3d, rig, .tip = "The rig file in the game's folder, such as hero.rig" ),
+		ROWS_FIELD ( lathe::rig_3d, weight, .least = 0.0, .most = 1.0, .tip = "How much of the rig is used" ),
+		ROWS_FIELD ( lathe::rig_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::rig_3d, keys ),
+		ROWS_FIELD ( lathe::rig_3d, values )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::sway_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::sway_3d, joint, .tip = "The topmost joint that sways, with everything below it" ),

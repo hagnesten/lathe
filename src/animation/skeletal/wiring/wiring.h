@@ -7,6 +7,7 @@
 #include "stock/math/vectors/vectors.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "animation/skeletal/skeletons/skeletons.h"
+#include "animation/skeletal/shelf/shelf.h"
 
 #define WIRING_NODES_MOST 256
 #define WIRING_CONTROLS_MOST 64
@@ -109,6 +110,8 @@ namespace animation {
 		stock::text source;
 		wiring_input inputs [ WIRING_SLOTS ];
 		float place [ 2 ] = { 0.0f, 0.0f };
+		int32_t joint_at = -1;
+		int32_t source_at = -1;
 
 	};
 
@@ -123,6 +126,18 @@ namespace animation {
 
 		float whole [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		stock::quaternion turn;
+
+	};
+
+	struct shelf_wiring {
+
+		stock::text path;
+		stock::text full;
+		const shelf_model* model = nullptr;
+		uint64_t stamp = 0;
+		bool failed = false;
+		stock::text problem;
+		wiring made;
 
 	};
 
@@ -158,7 +173,17 @@ namespace animation {
 
 	int32_t wiring_node_find ( const wiring& in, const char* name );
 
-	bool wiring_missing ( const wiring& in, const skeleton& bones, stock::text& why );
+	int32_t wiring_slot_find ( wiring_kind kind, const char* name );
+
+	wiring_input wiring_input_start ( wiring_kind kind, int32_t slot );
+
+	void wiring_drop ( wiring& from, wiring_from kind, int32_t index );
+
+	bool wiring_put_ahead ( wiring& in, int32_t& needed, int32_t& reader );
+
+	bool wiring_bind ( wiring& in, const skeleton& bones, stock::text& why );
+
+	const shelf_wiring* shelf_wiring_find ( const shelf_model* model, const char* path );
 
 	void wiring_run ( const wiring& in, const skeleton& bones, const float* controls, float time, float weight, pose& posed, stock::list < wiring_value >& values );
 
@@ -166,7 +191,7 @@ namespace animation {
 
 	void wiring_joint_run ( const wiring_node& one, const skeleton& bones, const wiring_value* inputs, float weight, pose& posed );
 
-	void wiring_joint_write ( const skeleton& bones, const stock::list < stock::transform >& places, int32_t joint, stock::vector3 position, stock::quaternion rotation, pose& posed );
+	stock::transform wiring_place ( const skeleton& bones, const pose& posed, int32_t joint );
 
 	wiring_value wiring_input_value ( const wiring_input& input, const float* controls, const stock::list < wiring_value >& values );
 
