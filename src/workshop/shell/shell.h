@@ -334,6 +334,7 @@ namespace workshop {
 		bool finding = false;
 		find_target reference;
 		stock::list < play_kept > kept;
+		stock::list < play_take > takes;
 		file_carry carrying;
 		drop_area scene_drop;
 		drop_area tree_drop;

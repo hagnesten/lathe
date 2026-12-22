@@ -780,6 +780,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	networking_register ( registry );
 	shooting_register ( registry );
 	keeping_register ( registry );
+	takes_register ( registry );
 	templating_register ( registry );
 	placing_register ( registry );
 	labeling_register ( registry );

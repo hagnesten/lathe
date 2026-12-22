@@ -1,5 +1,6 @@
 #include "workshop/playing/playing.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/keyframes/keyframes.h"
 #include "workshop/networking/networking.h"
 #include "workshop/project/project.h"
 #include "world/lines/lines.h"
@@ -408,6 +409,9 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 	if ( at.kept )
 		at.kept->clear ( );
 
+	if ( at.takes )
+		at.takes->clear ( );
+
 	at.playing = true;
 
 	stock::writer said;
@@ -429,19 +433,45 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 bool workshop::playing_stop ( action_context& at, const action_values& given, action_result& out ) {
 
 	int32_t kept = 0;
+	int32_t takes = 0;
+	uint64_t clip = 0;
 
 	if ( at.kept && at.doc && at.play->in )
 		kept = keeping_apply ( *at.doc, *at.play->in, *at.kept, at.actor.get ( ) );
 
+	if ( at.takes && at.doc && at.play->in ) {
+
+		takes_tick ( *at.takes, *at.play->in, at.play->ticks );
+		takes = takes_apply ( *at.doc, *at.takes, at.actor.get ( ), clip );
+
+	}
+
 	if ( at.kept )
 		at.kept->clear ( );
+
+	if ( at.takes )
+		at.takes->clear ( );
 
 	if ( at.network )
 		networking_end ( *at.network );
 
 	play::play_stop ( *at.play );
 	at.playing = false;
-	out.message = kept > 0 ? stock::text ( stock::writer ( ).add ( "stopped; kept " ).number ( kept ).add ( kept == 1 ? " component from play, one undoable step" : " components from play, one undoable step" ).get ( ) ) : stock::text ( "stopped; the scene is as it was" );
+
+	stock::writer said;
+
+	said.add ( kept > 0 || takes > 0 ? "stopped" : "stopped; the scene is as it was" );
+
+	if ( kept > 0 )
+		said.add ( "; kept " ).number ( kept ).add ( kept == 1 ? " component from play, one undoable step" : " components from play, one undoable step" );
+
+	if ( takes > 0 )
+		said.add ( "; recorded " ).number ( takes ).add ( takes == 1 ? " clip, one undoable step" : " clips, one undoable step" );
+
+	if ( clip )
+		keyframes_open ( at, clip );
+
+	out.message = said.take ( );
 
 	return true;
 
@@ -473,6 +503,9 @@ bool workshop::playing_step ( action_context& at, const action_values& given, ac
 			return false;
 
 		}
+
+		if ( at.takes && !at.takes->empty ( ) )
+			takes_tick ( *at.takes, *at.play->in, at.play->ticks );
 
 	}
 

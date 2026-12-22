@@ -146,12 +146,23 @@ void workshop::views_inspector ( shell& made ) {
 			pending = stock::text ( stock::writer ( ).add ( "component_remove id=@" ).natural ( made.selected ).add ( " type=" ).add ( record.name ).get ( ) );
 
 		bool kept = made.play.playing && keeping_find ( made.kept, made.selected, record.name.get ( ) ) >= 0;
+		bool going = made.play.playing && takes_going ( made.takes, made.selected, record.name.get ( ) );
+		int32_t taking = ui.nodes.count ( );
+		stock::list < stock::text > numbers;
+
+		if ( made.play.playing && !made.network.running )
+			animation::fields_list ( in.types, record.name.get ( ), numbers );
+
+		if ( !numbers.empty ( ) && shell_icon_tool ( made, going ? "Stop recording" : "Record into a clip", "play_take", gui::glyph::RECORD, going ? gui::tone::ACCENT : gui::tone::NONE ) )
+			pending = stock::text ( stock::writer ( ).add ( "play_take id=@" ).natural ( made.selected ).add ( " fields=" ).add ( record.name ).get ( ) );
+
+		bool on_taking = !numbers.empty ( ) && ui.nodes [ taking ].hovered;
 		int32_t pin = ui.nodes.count ( );
 
 		if ( made.play.playing && shell_icon_tool ( made, kept ? "Kept after play" : "Keep after play", "play_keep", gui::glyph::PIN, kept ? gui::tone::ACCENT : gui::tone::NONE ) )
 			pending = stock::text ( stock::writer ( ).add ( "play_keep id=@" ).natural ( made.selected ).add ( " type=" ).add ( record.name ).get ( ) );
 
-		bool on_remove = ( remove < ui.nodes.count ( ) && ui.nodes [ remove ].hovered ) || ( pin < ui.nodes.count ( ) && ui.nodes [ pin ].hovered );
+		bool on_remove = on_taking || ( remove < ui.nodes.count ( ) && ui.nodes [ remove ].hovered ) || ( pin < ui.nodes.count ( ) && ui.nodes [ pin ].hovered );
 
 		gui::end ( ui );
 
@@ -597,6 +608,7 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, const wor
 
 		int32_t pair = gui::row ( ui, part_key.get ( ), made.look.space_small );
 
+		gui::size ( ui, pair, 1.0f, 0.0f );
 		gui::grow ( ui, pair, 1.0f );
 		gui::align ( ui, pair, gui::node_align::CENTER );
 

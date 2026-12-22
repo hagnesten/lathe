@@ -186,7 +186,11 @@ namespace workshop {
 
 	void keyframes_pose ( action_context& at );
 
+	uint64_t keyframes_clip_make ( document& doc, uint64_t root, const char* name, double length, double rate, bool loop );
+
 	bool keyframes_clip_create ( action_context& at, const action_values& given, action_result& out );
+
+	void keyframes_open ( action_context& at, uint64_t clip );
 
 	bool keyframes_edit ( action_context& at, const action_values& given, action_result& out );
 

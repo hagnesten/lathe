@@ -15,6 +15,7 @@
 #include "workshop/referencing/referencing.h"
 #include "workshop/targeting/targeting.h"
 #include "workshop/keeping/keeping.h"
+#include "workshop/takes/takes.h"
 #include "world/links/transforms/transforms.h"
 #include "content/intake/intake.h"
 
@@ -139,6 +140,7 @@ namespace workshop {
 		bool* finding = nullptr;
 		find_target* reference = nullptr;
 		stock::list < play_kept >* kept = nullptr;
+		stock::list < play_take >* takes = nullptr;
 		bool* import_asked = nullptr;
 		bool* script_asked = nullptr;
 		int32_t scripts = 0;

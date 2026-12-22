@@ -725,6 +725,28 @@ bool workshop::keyframes_put ( const animation::clip_data& from, const animation
 
 }
 
+uint64_t workshop::keyframes_clip_make ( document& doc, uint64_t root, const char* name, double length, double rate, bool loop ) {
+
+	world::entity above = journal_entity ( doc, root );
+	const world::entity* children = nullptr;
+	int32_t order = world::hierarchy_children ( *doc.in, above, children );
+	bool fresh = !world::world_has ( *doc.in, above, doc.in->types.animator_2d );
+	uint64_t clip = journal_create ( doc );
+	stock::writer seconds;
+	stock::writer frames;
+
+	seconds.real ( length );
+	frames.real ( rate );
+
+	bool fine = journal_set ( doc, clip, "name.value", actions_quoted ( stock::text ( name && name [ 0 ] ? name : KEYFRAMES_NAME ) ).get ( ) ) && journal_move ( doc, clip, root, order ) && journal_set ( doc, clip, "clip_2d.length", seconds.get ( ) ) && journal_set ( doc, clip, "clip_2d.rate", frames.get ( ) ) && journal_set ( doc, clip, "clip_2d.loop", loop ? "true" : "false" );
+
+	if ( fine && fresh )
+		fine = journal_add ( doc, root, "animator_2d" );
+
+	return fine ? clip : 0;
+
+}
+
 bool workshop::keyframes_clip_create ( action_context& at, const action_values& given, action_result& out ) {
 
 	uint64_t id = 0;
@@ -736,22 +758,11 @@ bool workshop::keyframes_clip_create ( action_context& at, const action_values& 
 		return false;
 
 	world::world& in = *at.doc->in;
-	bool fresh = !world::world_has ( in, root, in.types.animator_2d );
-	const world::entity* children = nullptr;
-	int32_t order = world::hierarchy_children ( in, root, children );
-	uint64_t clip = journal_create ( *at.doc );
-	stock::writer length;
-	stock::writer rate;
+	uint64_t clip = keyframes_clip_make ( *at.doc, id, name, rigging_number ( given, "length", 1.0 ), rigging_number ( given, "rate", 30.0 ), !loop || !stock::equal ( loop, "false" ) );
+	bool fine = clip != 0;
 	stock::writer link;
 
-	length.real ( rigging_number ( given, "length", 1.0 ) );
-	rate.real ( rigging_number ( given, "rate", 30.0 ) );
 	link.letter ( '@' ).natural ( clip );
-
-	bool fine = journal_set ( *at.doc, clip, "name.value", actions_quoted ( stock::text ( name && name [ 0 ] ? name : KEYFRAMES_NAME ) ).get ( ) ) && journal_move ( *at.doc, clip, id, order ) && journal_set ( *at.doc, clip, "clip_2d.length", length.get ( ) ) && journal_set ( *at.doc, clip, "clip_2d.rate", rate.get ( ) ) && journal_set ( *at.doc, clip, "clip_2d.loop", loop && stock::equal ( loop, "false" ) ? "false" : "true" );
-
-	if ( fine && fresh )
-		fine = journal_add ( *at.doc, id, "animator_2d" );
 
 	animation::animator_state state;
 
@@ -784,6 +795,25 @@ bool workshop::keyframes_clip_create ( action_context& at, const action_values& 
 
 }
 
+void workshop::keyframes_open ( action_context& at, uint64_t clip ) {
+
+	if ( !at.animation )
+		return;
+
+	at.animation->clip = clip;
+	at.animation->near = sheet_zoom ( );
+	at.animation->time = 0.0f;
+	at.animation->playing = false;
+	at.animation->picked.clear ( );
+	at.animation->curve_track = -1;
+
+	if ( at.layout )
+		dock_show ( *at.layout, static_cast < int32_t > ( dock_view::ANIMATION ) );
+
+	keyframes_pose ( at );
+
+}
+
 bool workshop::keyframes_edit ( action_context& at, const action_values& given, action_result& out ) {
 
 	uint64_t id = 0;
@@ -801,17 +831,7 @@ bool workshop::keyframes_edit ( action_context& at, const action_values& given, 
 	if ( !keyframes_clip ( at, given, id, animator, data, out ).valid ( ) )
 		return false;
 
-	at.animation->clip = id;
-	at.animation->near = sheet_zoom ( );
-	at.animation->time = 0.0f;
-	at.animation->playing = false;
-	at.animation->picked.clear ( );
-	at.animation->curve_track = -1;
-
-	if ( at.layout )
-		dock_show ( *at.layout, static_cast < int32_t > ( dock_view::ANIMATION ) );
-
-	keyframes_pose ( at );
+	keyframes_open ( at, id );
 	out.message = stock::text ( stock::writer ( ).add ( "editing " ).add ( naming_title ( *at.doc->in, journal_entity ( *at.doc, id ) ) ).get ( ) );
 
 	return true;

@@ -111,6 +111,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.finding = &made.finding;
 	at.reference = &made.reference;
 	at.kept = &made.kept;
+	at.takes = &made.takes;
 	at.scene_asked = &made.scene_asked;
 	at.import_asked = &made.import_asked;
 	at.script_asked = &made.script_asked;
@@ -2345,6 +2346,9 @@ void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 			return;
 
 		}
+
+		if ( !made.takes.empty ( ) && made.play.in )
+			takes_tick ( made.takes, *made.play.in, made.play.ticks );
 
 	}
 

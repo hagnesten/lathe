@@ -131,6 +131,26 @@ The three angles of a turn are put together after all of them are sampled, so a 
 
 `animation_key` takes a whole field too: `channels=light_3d.color` keys its four parts. On an entity drawn in 3D its `place`, `turn` and `size` are `position`, `rotation` and `scale` with all their axes.
 
+### Recording play into a clip
+
+![A ball knocking over a stack of crates, recorded while the game played: every crate's keys in the Animation view, and the scene posed 0.9 seconds in](../media/takes.png)
+
+What a game does can become a clip: a stack that falls, a door that a script opens, a light that flickers. While it plays, the round button beside the pin in a component's header records that component, and a second click stops. Everything recorded on one entity goes into one clip. When play stops, the scene gets it under that entity, all recorded clips as one step that undo takes back, and the Animation view opens the last one. Nothing is written to the scene before that.
+
+The action is `play_take id=@N fields="position rotation"`, where `fields` takes components, single fields such as `light_3d.intensity`, or several with spaces between them:
+
+| Argument | Default | Meaning |
+| --- | --- | --- |
+| `fields` | `position rotation` | what to record |
+| `below` | false | records them on everything under the entity too, each found by its name |
+| `record` | switches | `true` records, `false` stops |
+| `name` | Take | the clip's name |
+| `rate` | 30 | frames a second, no more than the game's own ticks |
+
+Keys are thinned when play stops: a number that moves steadily keeps its ends and corners only, to within 0.2% of how far it moved, places and sizes to within 0.002 at the least, turns to within a quarter of a degree, and switches and choices keep the moments they changed. What never changed from its value in the scene is left out. Turns are recorded as yaw, pitch and roll on whichever reading is nearest the frame before, so something that tumbles does not flip on the way. Going back with the timeline takes the recorded frames after that tick with it.
+
+A recorded clip does not start by itself. To play it, set it as the `clip` of the entity's `animator_2d`, and take away what moved the entity before, such as its `rigid_body_3d`, or both will move it. Entities the game made while playing are not recorded, because the scene has none to put the clip under, and neither are networked games.
+
 ## Animators
 
 An `animator_2d` on a character's top entity plays its clips.
