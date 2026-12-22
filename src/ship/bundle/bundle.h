@@ -50,6 +50,7 @@ namespace ship {
 		net::session_rules rules;
 		content::check_levels checks;
 		stock::list < content::game_part > parts;
+		stock::text host;
 		bool server = false;
 		play::meeting_rules layers;
 		code::build_compiler compiler = code::build_compiler::CLANG;
@@ -118,6 +119,8 @@ namespace ship {
 	void ship_pack_file ( const ship_request& asked, const stock::text& relative, ship_result& result, const stock::text& made = stock::text ( ) );
 
 	bool ship_pack ( const ship_request& asked, ship_result& result );
+
+	bool ship_pack_sums ( const ship_request& asked, game_manifest& game, ship_result& result );
 
 	bool ship_pack_part ( const ship_request& asked, const stock::text& part, stock::list < content::billet_source >& files, const content::billet*& below, stock::list < content::billet* >& opened, ship_result& result );
 

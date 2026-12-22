@@ -4,6 +4,7 @@
 #include "workshop/views/settings/settings.h"
 #include "content/cooking/serving/serving.h"
 #include "content/depot/speaking/speaking.h"
+#include "content/fetching/web/web.h"
 #include "play/session/session.h"
 #include "os/files/files/files.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -67,7 +68,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 			.run = configuring_project,
 			.arguments = {
 				{ .name = "field", .kind = argument_kind::CHOICE, .tip = "The project setting to change", .required = true, .choices = fields.get ( ) },
-				{ .name = "value", .tip = "Its new value: a name, a path from the project's folder (for cache a folder anywhere, such as a shared one, or lathe:// and the address of a cache server), a whole number of pixels, 1 to 4 for players, clang or lathe, plain, quick, good or best for pictures, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, on or off for smooth, sub_tick and by_sound, a whole number or new for seed, the most joints posed a tick or 0 for posed_joints, seconds for keep, component names with commas between them for feed, an address for relay, or a number for the network settings", .required = true }
+				{ .name = "value", .tip = "Its new value: a name, a path from the project's folder (for cache a folder anywhere, such as a shared one, or lathe:// and the address of a cache server, for host the web address of the folder players get parts from), a whole number of pixels, 1 to 4 for players, clang or lathe, plain, quick, good or best for pictures, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, on or off for smooth, sub_tick and by_sound, a whole number or new for seed, the most joints posed a tick or 0 for posed_joints, seconds for keep, component names with commas between them for feed, an address for relay, or a number for the network settings", .required = true }
 			}
 		},
 		{
@@ -372,6 +373,11 @@ bool workshop::configuring_change ( project& changed, const stock::text& field, 
 
 	os::net_address place;
 	stock::text named;
+
+	content::web_place web;
+
+	if ( !changed.host.empty ( ) && !content::web_read ( changed.host, web, why ) )
+		return false;
 
 	return !content::speaking_is ( changed.cache ) || content::speaking_address ( changed.cache, place, named, why );
 

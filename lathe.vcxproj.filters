@@ -838,6 +838,15 @@
     <Filter Include="src\content\depot\speaking">
       <UniqueIdentifier>{E2637880-8AB3-03C7-3189-6AD45D3445A8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\fetching">
+      <UniqueIdentifier>{5CB8437C-7ED4-28EE-543E-8D2233F8CB48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\fetching\downloads">
+      <UniqueIdentifier>{BE6D84D7-C4EB-D85C-495B-FE77124B5B23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\fetching\web">
+      <UniqueIdentifier>{27EA1A13-F4A0-9283-6E0B-0F8E6D01B29E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\following">
       <UniqueIdentifier>{9EF0A194-BC9B-8AF9-5CA2-E7A138409B61}</UniqueIdentifier>
     </Filter>
@@ -3142,6 +3151,9 @@
     <Filter Include="src\ship\bundle">
       <UniqueIdentifier>{419E8D89-C284-9BC3-17BE-00DD82BD6AC5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\ship\fetching">
+      <UniqueIdentifier>{BEE56CD4-A649-405E-68BA-37E84CECB11B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\ship\history">
       <UniqueIdentifier>{FF96CEA9-9814-2706-3A8D-2AA07EF5DCF9}</UniqueIdentifier>
     </Filter>
@@ -4059,6 +4071,9 @@
     </Filter>
     <Filter Include="src\tests\feeding_tests">
       <UniqueIdentifier>{ACAAB120-B479-231F-89B6-65F36A585BE8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\fetching_tests">
+      <UniqueIdentifier>{04292961-C9DC-60CC-6640-087AF364D698}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\fields_tests">
       <UniqueIdentifier>{21866A11-7AC0-736F-2D6F-873861B09594}</UniqueIdentifier>
@@ -6678,6 +6693,12 @@
     <ClCompile Include="src\content\depot\speaking\speaking.cpp">
       <Filter>src\content\depot\speaking</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\fetching\downloads\downloads.cpp">
+      <Filter>src\content\fetching\downloads</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\fetching\web\web.cpp">
+      <Filter>src\content\fetching\web</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\following\following.cpp">
       <Filter>src\content\following</Filter>
     </ClCompile>
@@ -8643,6 +8664,9 @@
     <ClCompile Include="src\ship\bundle\bundle.cpp">
       <Filter>src\ship\bundle</Filter>
     </ClCompile>
+    <ClCompile Include="src\ship\fetching\fetching.cpp">
+      <Filter>src\ship\fetching</Filter>
+    </ClCompile>
     <ClCompile Include="src\ship\history\history.cpp">
       <Filter>src\ship\history</Filter>
     </ClCompile>
@@ -9428,6 +9452,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp">
       <Filter>src\tests\feeding_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\fetching_tests\fetching_tests.cpp">
+      <Filter>src\tests\fetching_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\fields_tests\fields_tests.cpp">
       <Filter>src\tests\fields_tests</Filter>
@@ -11972,6 +11999,12 @@
     <ClInclude Include="src\content\depot\speaking\speaking.h">
       <Filter>src\content\depot\speaking</Filter>
     </ClInclude>
+    <ClInclude Include="src\content\fetching\downloads\downloads.h">
+      <Filter>src\content\fetching\downloads</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\fetching\web\web.h">
+      <Filter>src\content\fetching\web</Filter>
+    </ClInclude>
     <ClInclude Include="src\content\following\following.h">
       <Filter>src\content\following</Filter>
     </ClInclude>
@@ -14021,6 +14054,9 @@
     <ClInclude Include="src\ship\bundle\bundle.h">
       <Filter>src\ship\bundle</Filter>
     </ClInclude>
+    <ClInclude Include="src\ship\fetching\fetching.h">
+      <Filter>src\ship\fetching</Filter>
+    </ClInclude>
     <ClInclude Include="src\ship\history\history.h">
       <Filter>src\ship\history</Filter>
     </ClInclude>
@@ -14845,6 +14881,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h">
       <Filter>src\tests\feeding_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\fetching_tests\fetching_tests.h">
+      <Filter>src\tests\fetching_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\fields_tests\fields_tests.h">
       <Filter>src\tests\fields_tests</Filter>

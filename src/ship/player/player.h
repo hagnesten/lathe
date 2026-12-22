@@ -15,6 +15,7 @@
 #include "match/online/online.h"
 #include "match/feeding/feeding.h"
 #include "play/delays/delays.h"
+#include "content/fetching/downloads/downloads.h"
 #include "content/packs/listing/listing.h"
 #include "ship/manifest/manifest.h"
 
@@ -26,7 +27,11 @@ namespace ship {
 	struct player_part {
 
 		int32_t packs = 0;
+		int32_t asked = 0;
 		bool told = false;
+		bool wanted = false;
+		bool failed = false;
+		content::download* coming = nullptr;
 
 	};
 
@@ -46,7 +51,9 @@ namespace ship {
 		match::online online;
 		stock::text trouble;
 		stock::list < player_part > parts;
+		stock::text parts_own;
 		int64_t parts_looked = 0;
+		bool fetches = true;
 		play::delay_watch presses;
 		match::match_feed feed;
 		play::log_file log;
@@ -64,6 +71,8 @@ namespace ship {
 	bool player_open ( player_state& state, const stock::text& path, stock::text& why );
 
 	stock::text player_pack ( const stock::text& folder, const stock::text& name, int32_t number );
+
+	stock::text player_part_file ( const player_state& state, const stock::text& part, int32_t number );
 
 	bool player_mount ( const stock::text& root, const stock::text& name, stock::text& why, const stock::text& part = stock::text ( ) );
 

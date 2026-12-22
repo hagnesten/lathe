@@ -594,7 +594,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					given.kind = parameter_kind::REPORT;
 
-				} else if ( kind.name == "lathe::assets" ) {
+				} else if ( kind.name == "lathe::assets" || kind.name == "lathe::parts" ) {
 
 					given.kind = parameter_kind::ASSETS;
 

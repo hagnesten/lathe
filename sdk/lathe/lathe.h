@@ -1724,6 +1724,25 @@ namespace lathe {
 
 	};
 
+	enum class part_state : uint32_t {
+
+		ABSENT,
+		COMING,
+		READY,
+		FAILED
+
+	};
+
+	enum class part_verb : uint32_t {
+
+		STATE,
+		FETCH,
+		STOP,
+		SIZE,
+		GOT
+
+	};
+
 	enum class asset_verb : uint32_t {
 
 		STATE,
@@ -3913,6 +3932,8 @@ namespace lathe {
 		const char* ( *rows_key ) ( context* at, int32_t type, int32_t index ) = nullptr;
 		int32_t ( *importer_add ) ( registry* into, const importer_info* info ) = nullptr;
 
+		int64_t ( *part_ask ) ( context* at, const char* name, part_verb verb ) = nullptr;
+
 	};
 
 	extern const engine* engine_calls;
@@ -4624,6 +4645,56 @@ namespace lathe {
 		int32_t left ( ) const {
 
 			return static_cast < int32_t > ( at->calls->asset_ask ( at, 0, asset_verb::LEFT ) );
+
+		}
+
+	};
+
+	struct parts {
+
+		context* at = nullptr;
+
+		part_state fetch ( const char* name ) const {
+
+			return static_cast < part_state > ( at->calls->part_ask ( at, name, part_verb::FETCH ) );
+
+		}
+
+		part_state state ( const char* name ) const {
+
+			return static_cast < part_state > ( at->calls->part_ask ( at, name, part_verb::STATE ) );
+
+		}
+
+		bool ready ( const char* name ) const {
+
+			return state ( name ) == part_state::READY;
+
+		}
+
+		void stop ( const char* name ) const {
+
+			at->calls->part_ask ( at, name, part_verb::STOP );
+
+		}
+
+		int64_t size ( const char* name ) const {
+
+			return at->calls->part_ask ( at, name, part_verb::SIZE );
+
+		}
+
+		int64_t got ( const char* name ) const {
+
+			return at->calls->part_ask ( at, name, part_verb::GOT );
+
+		}
+
+		float share ( const char* name ) const {
+
+			int64_t whole = size ( name );
+
+			return whole > 0 ? static_cast < float > ( static_cast < double > ( got ( name ) ) / static_cast < double > ( whole ) ) : ready ( name ) ? 1.0f : 0.0f;
 
 		}
 

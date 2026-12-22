@@ -93,6 +93,7 @@
 #include "tests/fbx_older_tests/fbx_older_tests.h"
 #include "tests/fbx_writing_tests/fbx_writing_tests.h"
 #include "tests/feeding_tests/feeding_tests.h"
+#include "tests/fetching_tests/fetching_tests.h"
 #include "tests/fields_tests/fields_tests.h"
 #include "tests/figures_tests/figures_tests.h"
 #include "tests/files_tests/files_tests.h"
@@ -525,6 +526,7 @@ void tests::areas_add ( suite& into ) {
 	fbx_older_tests ( into );
 	fbx_writing_tests ( into );
 	feeding_tests ( into );
+	fetching_tests ( into );
 	fields_tests ( into );
 	figures_tests ( into );
 	files_tests ( into );

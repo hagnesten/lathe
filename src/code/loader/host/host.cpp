@@ -78,6 +78,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.block_add = module_block_add;
 	host.calls.osc_ask = module_osc_ask;
 	host.calls.asset_ask = module_asset_ask;
+	host.calls.part_ask = module_part_ask;
 	host.calls.asset_read = module_asset_read;
 	host.calls.rows_look = module_rows_look;
 	host.calls.rows_find = module_rows_find;
@@ -867,6 +868,17 @@ const char* code::module_rows_key ( lathe::context* at, int32_t type, int32_t in
 	const world::roster* found = bridge && bridge->system && bridge->system->in ? world::rosters_at ( *bridge->system->in, type ) : nullptr;
 
 	return found && index >= 0 && index < found->keys.count ( ) ? found->keys [ index ].get ( ) : "";
+
+}
+
+int64_t code::module_part_ask ( lathe::context* at, const char* name, lathe::part_verb verb ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->part_ask && out->packer )
+		return out->part_ask ( out->packer, name ? name : "", verb );
+
+	return verb == lathe::part_verb::STATE || verb == lathe::part_verb::FETCH ? static_cast < int64_t > ( lathe::part_state::READY ) : 0;
 
 }
 

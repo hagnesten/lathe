@@ -14,7 +14,7 @@
 #define PROJECT_VERSION 1
 #define PROJECT_EXTENSION ".project"
 #define PROJECT_PLAYERS_MOST 4
-#define PROJECT_TEXTS 9
+#define PROJECT_TEXTS 10
 
 namespace workshop {
 
@@ -31,6 +31,7 @@ namespace workshop {
 		stock::text language;
 		stock::text mixer;
 		stock::text cache;
+		stock::text host;
 		int32_t width = 1280;
 		int32_t height = 720;
 		int32_t players = 1;

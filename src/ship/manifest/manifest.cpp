@@ -1,4 +1,5 @@
 #include "ship/manifest/manifest.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 
 void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out ) {
@@ -62,6 +63,30 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 	stock::lines_integer ( out, game.height );
 	stock::lines_end ( out );
 	content::parts_write ( game.parts, out );
+
+	if ( !game.host.empty ( ) ) {
+
+		stock::lines_word ( out, "host" );
+		stock::lines_text ( out, game.host.get ( ), game.host.size ( ) );
+		stock::lines_end ( out );
+
+	}
+
+	for ( const manifest_pack& one : game.packs ) {
+
+		stock::writer sum;
+
+		for ( uint8_t part : one.sum )
+			sum.hex ( part, 2 );
+
+		stock::lines_word ( out, "pack" );
+		stock::lines_text ( out, one.part.get ( ), one.part.size ( ) );
+		stock::lines_integer ( out, one.number );
+		stock::lines_integer ( out, one.size );
+		stock::lines_text ( out, sum.get ( ), sum.size ( ) );
+		stock::lines_end ( out );
+
+	}
 	play::timing_write ( game.time, out );
 	play::meeting_write ( game.layers, out );
 	net::rules_write ( game.rules, out );
@@ -141,6 +166,14 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 			fine = manifest_text ( document, line, out.mixer ) && manifest_file_name ( out.mixer );
 
+		} else if ( stock::lines_word_is ( document, line, 0, "host" ) ) {
+
+			fine = manifest_text ( document, line, out.host );
+
+		} else if ( stock::lines_word_is ( document, line, 0, "pack" ) ) {
+
+			fine = manifest_pack_read ( document, line, out );
+
 		} else if ( stock::lines_word_is ( document, line, 0, "window" ) ) {
 
 			const stock::lines_token* wide = stock::lines_token_at ( document, line, 1 );
@@ -192,7 +225,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 		if ( !fine ) {
 
-			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module, actions, style, strings or mixer with a file name beside the game, language with a code, window with a width and height, a part with a name and a folder, a physics layer, simulation or network settings, or server alone" );
+			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module, actions, style, strings or mixer with a file name beside the game, language with a code, window with a width and height, a part with a name and a folder, host with a web address, a pack with its part, number, size and sum, a physics layer, simulation or network settings, or server alone" );
 			why = stock::text ( said.get ( ), said.size ( ) );
 
 			return false;
@@ -208,6 +241,43 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 		return false;
 
 	}
+
+	return true;
+
+}
+
+bool ship::manifest_pack_read ( const stock::lines_document& document, int32_t line, game_manifest& out ) {
+
+	const stock::lines_token* name = stock::lines_token_at ( document, line, 1 );
+	const stock::lines_token* number = stock::lines_token_at ( document, line, 2 );
+	const stock::lines_token* size = stock::lines_token_at ( document, line, 3 );
+	const stock::lines_token* sum = stock::lines_token_at ( document, line, 4 );
+	manifest_pack made;
+
+	if ( !name || !number || !size || !sum || name->kind != stock::lines_kind::TEXT || sum->kind != stock::lines_kind::TEXT || !number->whole || !size->whole || sum->text_size != MANIFEST_SUM * 2 )
+		return false;
+
+	made.part = stock::text ( stock::lines_letters ( document, name ), name->text_size );
+	made.size = size->integer;
+
+	if ( content::parts_find ( out.parts, made.part ) < 0 || number->integer < 0 || number->integer >= MANIFEST_PACKS_MOST || made.size <= 0 )
+		return false;
+
+	made.number = static_cast < int32_t > ( number->integer );
+
+	for ( int32_t i = 0; i < MANIFEST_SUM; i++ ) {
+
+		int32_t high = stock::scan_hex_digit ( stock::lines_letters ( document, sum ) [ i * 2 ] );
+		int32_t low = stock::scan_hex_digit ( stock::lines_letters ( document, sum ) [ i * 2 + 1 ] );
+
+		if ( high < 0 || low < 0 )
+			return false;
+
+		made.sum [ i ] = static_cast < uint8_t > ( high * 16 + low );
+
+	}
+
+	out.packs.push ( made );
 
 	return true;
 

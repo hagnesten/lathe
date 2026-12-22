@@ -108,8 +108,33 @@ void workshop::views_ship_parts ( shell& made ) {
 
 	views_ship_part ( made, content::game_part ( ), parts.count ( ), wanted );
 
+	if ( !parts.empty ( ) )
+		views_ship_host ( made, wanted );
+
 	if ( !wanted.empty ( ) )
 		shell_act ( made, wanted.get ( ) );
+
+}
+
+void workshop::views_ship_host ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	stock::text typed;
+	const stock::text& host = made.at->game->host;
+	int32_t row = gui::row ( ui, "parts host", made.look.space );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::size ( ui, gui::label ( ui, "Parts from", gui::tone::TEXT_DIM ), SHIP_NAME_WIDTH, 0.0f );
+
+	int32_t field = ui.nodes.count ( );
+
+	if ( gui::field_kept ( gui::text_field ( ui, "host", host.get ( ), typed ) ) && !( typed == host ) )
+		wanted = action_line ( "project_set" ).text ( "field", "host" ).text ( "value", typed ).take ( );
+
+	gui::field_hint ( ui, field, "Nowhere: parts come with the game or are copied beside it" );
+	gui::tip ( ui, field, "The web address of the folder you put the packs of parts in; a game fetches a part from there when its code asks for it" );
+	gui::grow ( ui, field, 1.0f );
+	gui::end ( ui );
 
 }
 

@@ -274,6 +274,8 @@
     <ClCompile Include="src\content\depot\courier\courier.cpp" />
     <ClCompile Include="src\content\depot\keeper\keeper.cpp" />
     <ClCompile Include="src\content\depot\speaking\speaking.cpp" />
+    <ClCompile Include="src\content\fetching\downloads\downloads.cpp" />
+    <ClCompile Include="src\content\fetching\web\web.cpp" />
     <ClCompile Include="src\content\following\following.cpp" />
     <ClCompile Include="src\content\grids\grids.cpp" />
     <ClCompile Include="src\content\guests\bringing\bringing.cpp" />
@@ -929,6 +931,7 @@
     <ClCompile Include="src\shade\syntax\syntax.cpp" />
     <ClCompile Include="src\shade\types\types.cpp" />
     <ClCompile Include="src\ship\bundle\bundle.cpp" />
+    <ClCompile Include="src\ship\fetching\fetching.cpp" />
     <ClCompile Include="src\ship\history\history.cpp" />
     <ClCompile Include="src\ship\manifest\manifest.cpp" />
     <ClCompile Include="src\ship\meter\meter.cpp" />
@@ -1191,6 +1194,7 @@
     <ClCompile Include="src\tests\fbx_tools\fbx_tools.cpp" />
     <ClCompile Include="src\tests\fbx_writing_tests\fbx_writing_tests.cpp" />
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp" />
+    <ClCompile Include="src\tests\fetching_tests\fetching_tests.cpp" />
     <ClCompile Include="src\tests\fields_tests\fields_tests.cpp" />
     <ClCompile Include="src\tests\figure_tools\figure_tools.cpp" />
     <ClCompile Include="src\tests\figures_tests\figures_tests.cpp" />
@@ -2040,6 +2044,8 @@
     <ClInclude Include="src\content\depot\courier\courier.h" />
     <ClInclude Include="src\content\depot\keeper\keeper.h" />
     <ClInclude Include="src\content\depot\speaking\speaking.h" />
+    <ClInclude Include="src\content\fetching\downloads\downloads.h" />
+    <ClInclude Include="src\content\fetching\web\web.h" />
     <ClInclude Include="src\content\following\following.h" />
     <ClInclude Include="src\content\grids\grids.h" />
     <ClInclude Include="src\content\guests\bringing\bringing.h" />
@@ -2723,6 +2729,7 @@
     <ClInclude Include="src\shade\syntax\syntax.h" />
     <ClInclude Include="src\shade\types\types.h" />
     <ClInclude Include="src\ship\bundle\bundle.h" />
+    <ClInclude Include="src\ship\fetching\fetching.h" />
     <ClInclude Include="src\ship\history\history.h" />
     <ClInclude Include="src\ship\manifest\manifest.h" />
     <ClInclude Include="src\ship\meter\meter.h" />
@@ -2998,6 +3005,7 @@
     <ClInclude Include="src\tests\fbx_tools\fbx_tools.h" />
     <ClInclude Include="src\tests\fbx_writing_tests\fbx_writing_tests.h" />
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h" />
+    <ClInclude Include="src\tests\fetching_tests\fetching_tests.h" />
     <ClInclude Include="src\tests\fields_tests\fields_tests.h" />
     <ClInclude Include="src\tests\figure_tools\figure_tools.h" />
     <ClInclude Include="src\tests\figures_tests\figures_tests.h" />

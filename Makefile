@@ -280,6 +280,8 @@ SOURCES = \
 	src/content/depot/courier/courier.cpp \
 	src/content/depot/keeper/keeper.cpp \
 	src/content/depot/speaking/speaking.cpp \
+	src/content/fetching/downloads/downloads.cpp \
+	src/content/fetching/web/web.cpp \
 	src/content/following/following.cpp \
 	src/content/grids/grids.cpp \
 	src/content/guests/bringing/bringing.cpp \
@@ -961,6 +963,7 @@ SOURCES = \
 	src/shade/syntax/syntax.cpp \
 	src/shade/types/types.cpp \
 	src/ship/bundle/bundle.cpp \
+	src/ship/fetching/fetching.cpp \
 	src/ship/history/history.cpp \
 	src/ship/manifest/manifest.cpp \
 	src/ship/meter/meter.cpp \
@@ -1223,6 +1226,7 @@ SOURCES = \
 	src/tests/fbx_tools/fbx_tools.cpp \
 	src/tests/fbx_writing_tests/fbx_writing_tests.cpp \
 	src/tests/feeding_tests/feeding_tests.cpp \
+	src/tests/fetching_tests/fetching_tests.cpp \
 	src/tests/fields_tests/fields_tests.cpp \
 	src/tests/figure_tools/figure_tools.cpp \
 	src/tests/figures_tests/figures_tests.cpp \
@@ -2072,6 +2076,8 @@ HEADERS = \
 	src/content/depot/courier/courier.h \
 	src/content/depot/keeper/keeper.h \
 	src/content/depot/speaking/speaking.h \
+	src/content/fetching/downloads/downloads.h \
+	src/content/fetching/web/web.h \
 	src/content/following/following.h \
 	src/content/grids/grids.h \
 	src/content/guests/bringing/bringing.h \
@@ -2768,6 +2774,7 @@ HEADERS = \
 	src/shade/syntax/syntax.h \
 	src/shade/types/types.h \
 	src/ship/bundle/bundle.h \
+	src/ship/fetching/fetching.h \
 	src/ship/history/history.h \
 	src/ship/manifest/manifest.h \
 	src/ship/meter/meter.h \
@@ -3043,6 +3050,7 @@ HEADERS = \
 	src/tests/fbx_tools/fbx_tools.h \
 	src/tests/fbx_writing_tests/fbx_writing_tests.h \
 	src/tests/feeding_tests/feeding_tests.h \
+	src/tests/fetching_tests/fetching_tests.h \
 	src/tests/fields_tests/fields_tests.h \
 	src/tests/figure_tools/figure_tools.h \
 	src/tests/figures_tests/figures_tests.h \

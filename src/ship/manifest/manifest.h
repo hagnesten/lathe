@@ -12,8 +12,19 @@
 #define MANIFEST_EXTENSION ".game"
 #define MANIFEST_SMALLEST 64
 #define MANIFEST_LARGEST 16384
+#define MANIFEST_SUM 32
+#define MANIFEST_PACKS_MOST 1000
 
 namespace ship {
+
+	struct manifest_pack {
+
+		stock::text part;
+		int32_t number = 0;
+		int64_t size = 0;
+		uint8_t sum [ MANIFEST_SUM ] = { };
+
+	};
 
 	struct game_manifest {
 
@@ -32,12 +43,16 @@ namespace ship {
 		bool server = false;
 		play::meeting_rules layers;
 		stock::list < content::game_part > parts;
+		stock::text host;
+		stock::list < manifest_pack > packs;
 
 	};
 
 	void manifest_write ( const game_manifest& game, stock::lines_writer& out );
 
 	bool manifest_read ( const char* letters, int32_t size, game_manifest& out, stock::text& why );
+
+	bool manifest_pack_read ( const stock::lines_document& document, int32_t line, game_manifest& out );
 
 	bool manifest_text ( const stock::lines_document& document, int32_t line, stock::text& out );
 

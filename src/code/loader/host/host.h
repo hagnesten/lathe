@@ -100,6 +100,8 @@ namespace code {
 		void* keeper = nullptr;
 		uint32_t ( *asset_ask ) ( void* keeper, world::world& in, uint64_t key, lathe::asset_verb verb ) = nullptr;
 		const uint8_t* ( *asset_read ) ( void* keeper, world::world& in, uint64_t key, int64_t& size ) = nullptr;
+		void* packer = nullptr;
+		int64_t ( *part_ask ) ( void* packer, const char* name, lathe::part_verb verb ) = nullptr;
 		void* rewinder = nullptr;
 		bool ( *parts ) ( world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
 		bool ( *parts_seen ) ( void* rewinder, world::world& in, const lathe::part_ray& ray, lathe::part_hit& out ) = nullptr;
@@ -247,6 +249,8 @@ namespace code {
 	void module_sound_look ( lathe::context* at, lathe::sound_facts* facts );
 
 	void module_bus_look ( lathe::context* at, const char* bus, lathe::bus_facts* facts );
+
+	int64_t module_part_ask ( lathe::context* at, const char* name, lathe::part_verb verb );
 
 	uint32_t module_asset_ask ( lathe::context* at, uint64_t key, lathe::asset_verb verb );
 

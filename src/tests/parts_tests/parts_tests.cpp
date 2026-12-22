@@ -51,8 +51,9 @@ void tests::parts_are_read_and_checked ( check& report ) {
 	game.scene = stock::text ( "parts.scene" );
 	game.module = stock::text ( "../module" );
 	game.parts = all;
+	game.host = stock::text ( "http://files.example.com/parts" );
 	workshop::project_write ( game, written );
-	report.expect ( workshop::project_read ( written.out.get ( ), written.out.size ( ), again, why ) && again.parts.count ( ) == 2 && again.parts [ 1 ].name == "sea" && again.parts [ 1 ].folder == "art/sea", "a project keeps its parts" );
+	report.expect ( workshop::project_read ( written.out.get ( ), written.out.size ( ), again, why ) && again.parts.count ( ) == 2 && again.parts [ 1 ].name == "sea" && again.parts [ 1 ].folder == "art/sea" && again.host == game.host, "a project keeps its parts and where they come from" );
 
 	const char* bad = "lathe project 1\nname \"P\"\nscene \"p.scene\"\nmodule \"m\"\npart \"forest\"\n";
 
@@ -92,11 +93,23 @@ void tests::parts_ship_in_packs_of_their_own ( check& report ) {
 	asked.out = stock::path_join ( root, "out" );
 	content::parts_add ( asked.parts, stock::text ( "wood" ), stock::text ( "forest" ), why );
 
+	asked.host = stock::text ( "http://files.example.com/walk" );
+
 	stock::text wood = stock::path_join ( asked.out, "parts/wood.billet" );
 	stock::text tree = stock::path_join ( asked.out, "forest/tree.png" );
 	stock::text hero = stock::path_join ( asked.out, "hero.png" );
 
 	report.expect ( parts_ship ( asked, scene, made ) && made.files.count ( ) == 2 && os::file_exists ( wood ), made.problem.empty ( ) ? "the game and its part are two packs" : made.problem.get ( ) );
+	ship::game_manifest game_file;
+	ship::game_manifest again;
+	stock::lines_writer written;
+
+	game_file.scene = stock::text ( "walk.scene" );
+	game_file.module = stock::text ( "game.dll" );
+	game_file.parts = asked.parts;
+	report.expect ( ship::ship_pack_sums ( asked, game_file, made ) && game_file.packs.count ( ) == 1, "the game lists the packs of its parts" );
+	ship::manifest_write ( game_file, written );
+	report.expect ( ship::manifest_read ( written.out.get ( ), written.out.size ( ), again, why ) && again.host == asked.host && again.packs.count ( ) == 1 && again.packs [ 0 ].size == game_file.packs [ 0 ].size && stock::bytes_equal ( again.packs [ 0 ].sum, game_file.packs [ 0 ].sum, MANIFEST_SUM ), why.empty ( ) ? "with where they come from, their sizes and their sums" : why.get ( ) );
 	report.expect ( ship::player_mount ( asked.out, asked.name, why ) && content::mounting_exists ( hero ) && !content::mounting_exists ( tree ) && !content::mounting_exists ( stock::path_join ( asked.out, "spare.png" ) ), "the game's own pack plays without the part and lacks what nothing uses" );
 	report.expect ( ship::player_mount ( asked.out, stock::text ( "wood" ), why, stock::text ( "wood" ) ) && content::mounting_load ( tree, read ) == os::file_error::NONE && read.count ( ) == 6 && content::mounting_exists ( hero ), why.empty ( ) ? "the part brings its files, used or not" : why.get ( ) );
 	report.expect ( !content::mounting_exists ( stock::path_join ( asked.out, "forest/notes.cpp" ) ), "and no code" );

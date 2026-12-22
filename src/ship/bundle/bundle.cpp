@@ -165,7 +165,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	ship_step ( result, "Find the files" );
 
-	if ( !ship_pack ( asked, result ) )
+	if ( !ship_pack ( asked, result ) || !ship_pack_sums ( asked, game, result ) )
 		return false;
 
 	ship_step ( result, "Write the pack" );
@@ -184,6 +184,8 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	player_state trial;
 	stock::text why;
+
+	trial.fetches = false;
 
 	if ( !player_open ( trial, result.game, why ) || !player_ticks ( trial, BUNDLE_CHECK_TICKS, nullptr ) )
 		return ship_fail ( result, "the shipped game does not run: ", why.empty ( ) ? trial.play.problem : why );
@@ -505,6 +507,44 @@ bool ship::ship_pack ( const ship_request& asked, ship_result& result ) {
 		stock::destroy ( one );
 
 	return fine;
+
+}
+
+bool ship::ship_pack_sums ( const ship_request& asked, game_manifest& game, ship_result& result ) {
+
+	net::place place;
+
+	if ( asked.host.empty ( ) || asked.server || asked.parts.empty ( ) )
+		return true;
+
+	if ( !content::web_read ( asked.host, place, result.problem ) )
+		return false;
+
+	game.host = asked.host;
+
+	for ( const content::game_part& part : asked.parts ) {
+
+		for ( int32_t number = 0; ; number++ ) {
+
+			manifest_pack one;
+			stock::text file = player_pack ( stock::path_join ( asked.out, PARTS_FOLDER ), part.name, number );
+
+			if ( !os::file_exists ( file ) )
+				break;
+
+			one.part = part.name;
+			one.number = number;
+
+			if ( !content::download_sum ( file, one.sum, one.size ) )
+				return ship_fail ( result, "cannot read ", file );
+
+			game.packs.push ( one );
+
+		}
+
+	}
+
+	return true;
 
 }
 
