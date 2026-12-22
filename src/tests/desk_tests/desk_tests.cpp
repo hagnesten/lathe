@@ -57,7 +57,7 @@ void tests::desk_reads_buses_sends_and_settings ( check& report ) {
 
 void tests::desk_writes_what_it_reads ( check& report ) {
 
-	const char* file = "lathe mixer 1\nvoices 512 mixed 48\nbus master mute\nbus music gain -4.5\nbus ui\nbus steps parent ui solo\nsend steps music level -9\nsend ui music\n";
+	const char* file = "lathe mixer 1\nvoices 512 mixed 48\nbus master mute\nbus music gain -4.5\nbus ui\nbus steps parent ui solo heard 6\nsend steps music level -9\nsend ui music\n";
 	sound::desk made;
 	sound::desk back;
 	stock::text why;
@@ -106,12 +106,12 @@ void tests::desk_reports_problems_at_their_line ( check& report ) {
 		"line 3: a bus cannot send to itself",
 		"line 3: there is no bus named b",
 		"line 4: a send from a to b would feed a back into itself",
-		"line 2: a bus takes parent, gain, mute or solo",
+		"line 2: a bus takes parent, gain, mute, solo or heard",
 		"line 2: a line starts with bus, send, effect, mood, voices or limiter",
 		"line 2: the mixed voices are a whole number from 1 to the voices",
 		"line 2: the master bus has no parent",
 		"line 4: a send from a to b would feed a back into itself",
-		"line 2: a bus takes parent, gain, mute or solo",
+		"line 2: a bus takes parent, gain, mute, solo or heard",
 		"line 2: the master bus has no sends",
 		"line 2: a bus's name is letters, digits and _, starting with a letter"
 	};

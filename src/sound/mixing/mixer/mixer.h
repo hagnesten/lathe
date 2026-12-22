@@ -18,6 +18,7 @@
 #define MIXER_TAIL_SECONDS 3
 #define MIXER_TAIL_SILENT 0.000001f
 #define MIXER_MASTER 0
+#define MIXER_BORN_MASK 0x1FFFFFFu
 #define MIXER_NO_SLOT 0xFFFFFFFFu
 
 namespace sound {
@@ -80,6 +81,7 @@ namespace sound {
 		bool solo = false;
 		bool heard = true;
 		int32_t quiet = 0;
+		int32_t most = 0;
 		int32_t parent = -1;
 		float gain = 1.0f;
 		ramp level;
@@ -119,6 +121,7 @@ namespace sound {
 		command_queue commands;
 		stretch_pool stretches;
 		bool solo_any = false;
+		uint32_t births = 0;
 		bool order_stale = true;
 		int64_t clock = 0;
 		stock::atomic < uint32_t > cursor;
@@ -201,6 +204,8 @@ namespace sound {
 
 		bool set_bus_solo ( int32_t which, bool solo );
 
+		bool set_bus_most ( int32_t which, int32_t voices );
+
 		bool set_bus_send ( int32_t from, int32_t place, int32_t to, float level, int32_t fade_frames = 0 );
 
 		bool set_bus_insert ( int32_t which, int32_t place, effect_unit* unit, int32_t key = -1 );
@@ -266,6 +271,10 @@ namespace sound {
 		void mark_solo ( );
 
 		void refresh_levels ( int32_t frames );
+
+		int32_t hold_buses ( int32_t count );
+
+		bool feeds ( int32_t from, int32_t above ) const;
 
 		void select_top ( int32_t count, int32_t wanted );
 

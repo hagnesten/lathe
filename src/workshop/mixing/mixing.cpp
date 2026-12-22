@@ -62,7 +62,7 @@ void workshop::mixing_register ( action_registry& registry ) {
 		{
 			.name = "mixer_bus_set",
 			.title = "Change bus",
-			.description = "Renames, reroutes, mutes or solos a bus, or sets its level in the mixer or in one mood. It is one step.",
+			.description = "Renames, reroutes, mutes or solos a bus, limits how many voices it plays at once, or sets its level in the mixer or in one mood. It is one step.",
 			.keywords = "sound mixer bus gain volume level mute solo parent rename",
 			.needs = edits,
 			.run = mixing_bus_set,
@@ -73,6 +73,7 @@ void workshop::mixing_register ( action_registry& registry ) {
 				{ .name = "gain", .kind = argument_kind::NUMBER, .tip = "The level in decibels, from -96, which is silent, to 24; kept when left out" },
 				{ .name = "mute", .kind = argument_kind::TRUTH, .tip = "Whether it is silenced; kept when left out" },
 				{ .name = "solo", .kind = argument_kind::TRUTH, .tip = "Whether only it and other soloed buses are heard; kept when left out" },
+				{ .name = "heard", .kind = argument_kind::NUMBER, .tip = "How many voices it plays at once with the buses under it, at most 4096; 0 is no limit; kept when left out" },
 				mood
 			}
 		},
@@ -429,6 +430,9 @@ bool workshop::mixing_bus_set ( action_context& at, const action_values& given, 
 
 	if ( machining_given ( given, "solo" ) )
 		each.solo = stock::equal ( given.get ( "solo" ), "true" );
+
+	if ( machining_given ( given, "heard" ) )
+		each.heard = static_cast < int32_t > ( stock::clamp ( rigging_number ( given, "heard", 0.0 ), 0.0, static_cast < double > ( DESK_HEARD_MOST ) ) );
 
 	if ( machining_given ( given, "gain" ) ) {
 

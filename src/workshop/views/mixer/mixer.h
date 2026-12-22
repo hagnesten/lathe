@@ -21,6 +21,7 @@
 #define MIXER_STOPS 6
 #define MIXER_NEW_MOOD "New mood"
 #define MIXER_NO_MOOD "None"
+#define MIXER_NO_LIMIT "All"
 
 namespace workshop {
 
@@ -30,6 +31,7 @@ namespace workshop {
 		float most = 0.0f;
 		float width = 0.0f;
 		bool whole = false;
+		const char* none = nullptr;
 		stock::text line;
 
 	};
@@ -51,6 +53,8 @@ namespace workshop {
 	void views_mixer_effect_row ( shell& made, int32_t bus, int32_t effect, stock::text& wanted );
 
 	void views_mixer_send_row ( shell& made, int32_t bus, int32_t send, stock::text& wanted );
+
+	void views_mixer_heard_row ( shell& made, int32_t bus, stock::text& wanted );
 
 	void views_mixer_level_row ( shell& made, int32_t bus, stock::text& wanted );
 

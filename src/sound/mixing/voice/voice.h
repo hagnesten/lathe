@@ -79,6 +79,7 @@ namespace sound {
 		bool custom_matrix = false;
 		bool mixed = false;
 		int32_t priority = 0;
+		uint32_t born = 0;
 		int32_t bus = 0;
 		int32_t in_channels = 0;
 		resample_quality quality = resample_quality::SINC;

@@ -111,6 +111,7 @@ bool sound::rig_apply ( desk_rig& rig, mixer& into, const desk& wanted, int32_t 
 		next.decibels = one.decibels;
 		next.mute = one.mute;
 		next.solo = one.solo;
+		next.heard = one.heard;
 
 		if ( old >= 0 ) {
 
@@ -271,6 +272,13 @@ void sound::rig_values ( desk_rig& rig, rig_bus& now, const rig_bus& wanted, con
 
 		into.set_bus_solo ( now.id, wanted.solo );
 		now.solo = wanted.solo;
+
+	}
+
+	if ( now.heard != wanted.heard ) {
+
+		into.set_bus_most ( now.id, wanted.heard );
+		now.heard = wanted.heard;
 
 	}
 

@@ -27,6 +27,7 @@ namespace sound {
 		BUS_GAIN,
 		BUS_MUTE,
 		BUS_SOLO,
+		BUS_MOST,
 		BUS_SEND,
 		BUS_INSERT,
 		BUS_CLOSE,

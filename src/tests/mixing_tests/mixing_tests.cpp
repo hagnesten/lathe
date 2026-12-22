@@ -348,6 +348,12 @@ void tests::mixer_view_fades_types_and_undoes ( check& report ) {
 	mixing_click ( made, mixing_within ( made, &held, gui::node_kind::FIELD, "0.0" ) );
 	mixing_type ( made, "-7.25" );
 	report.expect ( made.made.mixing.file.buses [ 1 ].decibels == -7.25f, made.made.status.get ( ) );
+	mixing_click ( made, mixing_within ( made, &held, gui::node_kind::FIELD, MIXER_NO_LIMIT ) );
+	mixing_type ( made, "4" );
+	report.expect ( mixing_file ( made ).find ( "bus world gain -7.25 heard 4\n" ) >= 0 && mixing_within ( made, mixing_strip ( made, "world" ), gui::node_kind::FIELD, "4" ), "a bus is held to four voices at once" );
+	mixing_click ( made, mixing_within ( made, &held, gui::node_kind::FIELD, "4" ) );
+	mixing_type ( made, "0" );
+	report.expect ( made.made.mixing.file.buses [ 1 ].heard == 0 && mixing_within ( made, mixing_strip ( made, "world" ), gui::node_kind::FIELD, MIXER_NO_LIMIT ), "and 0 lifts the limit" );
 	mixing_click ( made, mixing_within ( made, &held, gui::node_kind::FIELD, "world" ) );
 	mixing_type ( made, "ground" );
 	report.expect ( mixing_file ( made ) == "lathe mixer 1\nbus ground gain -7.25\nbus steps parent ground\n", mixing_file ( made ).get ( ) );

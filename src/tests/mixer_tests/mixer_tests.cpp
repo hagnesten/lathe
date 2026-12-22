@@ -291,6 +291,70 @@ void tests::mixer_silent_voice_returns_at_the_right_position ( check& report ) {
 
 }
 
+void tests::mixer_bus_plays_only_so_many_at_once ( check& report ) {
+
+	sound::clip level;
+	sound::mixer mix;
+	sound::voice_settings how;
+	sound_take out ( 1, 1000 );
+
+	sound_fill_level ( level, 48000, 48000, 0.25f );
+	mix.start ( sound_plain_settings ( 1, 48000 ) );
+
+	int32_t world = mix.open_bus ( MIXER_MASTER );
+	int32_t steps = mix.open_bus ( world );
+
+	mix.set_bus_most ( world, 3 );
+	mix.set_bus_most ( steps, 2 );
+	how.bus = steps;
+
+	sound::voice_id oldest = mix.play ( level, how );
+	sound::voice_id newer = mix.play ( level, how );
+
+	mix.mix_planes ( out.planes, 100 );
+	report.expect ( mix.is_mixed ( oldest ) && mix.is_mixed ( newer ), "two footsteps fit a bus that plays two at once" );
+
+	sound::voice_id newest = mix.play ( level, how );
+
+	mix.mix_planes ( out.planes, 1000 );
+	report.expect ( !mix.is_mixed ( oldest ) && mix.is_mixed ( newer ) && mix.is_mixed ( newest ), "a third as loud as they are takes the place of the oldest" );
+	report.close ( out.planes [ 0 ] [ 999 ], 0.5, 1e-6, "so two are heard" );
+	how.volume = 0.5f;
+
+	sound::voice_id soft = mix.play ( level, how );
+
+	how.volume = 0.25f;
+	how.priority = 1;
+
+	sound::voice_id urgent = mix.play ( level, how );
+
+	mix.mix_planes ( out.planes, 1000 );
+	report.expect ( mix.is_mixed ( urgent ) && !mix.is_mixed ( soft ) && mix.is_mixed ( newest ) && !mix.is_mixed ( newer ), "priority comes before loudness, and loudness before age" );
+	how = sound::voice_settings ( );
+	how.bus = world;
+	how.volume = 0.1f;
+
+	sound::voice_id wind = mix.play ( level, how );
+	sound::voice_id leaves = mix.play ( level, how );
+
+	how.bus = MIXER_MASTER;
+
+	sound::voice_id talk = mix.play ( level, how );
+
+	mix.mix_planes ( out.planes, 1000 );
+	report.expect ( mix.is_mixed ( leaves ) && !mix.is_mixed ( wind ) && mix.is_mixed ( urgent ) && mix.is_mixed ( newest ), "the bus above counts what is under it: two steps and one of its own make three" );
+	report.expect ( mix.is_mixed ( talk ), "and another bus is not held" );
+	mix.stop ( urgent );
+	mix.mix_planes ( out.planes, 1000 );
+	report.expect ( mix.is_mixed ( newer ) && mix.position ( newer ) == 4100, "when one ends, the next in line comes back where it would have been" );
+	mix.set_bus_most ( steps, 0 );
+	mix.set_bus_most ( world, 0 );
+	mix.mix_planes ( out.planes, 1000 );
+	report.expect ( mix.is_mixed ( oldest ) && mix.is_mixed ( soft ) && mix.is_mixed ( wind ), "without a limit all are heard" );
+	mix.finish ( );
+
+}
+
 void tests::mixer_limiter_holds_the_peak ( check& report ) {
 
 	sound::clip level;
@@ -728,6 +792,7 @@ void tests::mixer_tests ( suite& into ) {
 	into.add ( "mixer_pause_holds_the_position_and_resume_continues", mixer_pause_holds_the_position_and_resume_continues );
 	into.add ( "mixer_seek_moves_to_the_frame", mixer_seek_moves_to_the_frame );
 	into.add ( "mixer_silent_voice_returns_at_the_right_position", mixer_silent_voice_returns_at_the_right_position );
+	into.add ( "mixer_bus_plays_only_so_many_at_once", mixer_bus_plays_only_so_many_at_once );
 	into.add ( "mixer_limiter_holds_the_peak", mixer_limiter_holds_the_peak );
 	into.add ( "mixer_buses_apply_gain_mute_solo_and_sends", mixer_buses_apply_gain_mute_solo_and_sends );
 	into.add ( "mixer_refuses_send_cycles_and_bad_voices", mixer_refuses_send_cycles_and_bad_voices );

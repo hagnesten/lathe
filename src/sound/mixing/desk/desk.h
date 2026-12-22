@@ -18,6 +18,7 @@
 #define DESK_VOICES 256
 #define DESK_MIXED_VOICES 64
 #define DESK_VOICES_MOST 131071
+#define DESK_HEARD_MOST 4096
 #define DESK_CEILING 0.0f
 #define DESK_RELEASE 0.08f
 #define DESK_MOODS_MOST 64
@@ -52,6 +53,7 @@ namespace sound {
 		float decibels = 0.0f;
 		bool mute = false;
 		bool solo = false;
+		int32_t heard = 0;
 		stock::list < desk_send > sends;
 		stock::list < desk_effect > effects;
 		int32_t line = 0;

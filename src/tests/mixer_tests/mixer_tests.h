@@ -32,6 +32,8 @@ namespace tests {
 
 	void mixer_silent_voice_returns_at_the_right_position ( check& report );
 
+	void mixer_bus_plays_only_so_many_at_once ( check& report );
+
 	void mixer_limiter_holds_the_peak ( check& report );
 
 	void mixer_buses_apply_gain_mute_solo_and_sends ( check& report );

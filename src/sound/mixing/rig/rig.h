@@ -37,6 +37,7 @@ namespace sound {
 		float decibels = 0.0f;
 		bool mute = false;
 		bool solo = false;
+		int32_t heard = 0;
 		int32_t sends [ DESK_SENDS_MOST ] = { RIG_NONE, RIG_NONE, RIG_NONE, RIG_NONE };
 		float levels [ DESK_SENDS_MOST ] = { };
 		stock::list < rig_effect > effects;

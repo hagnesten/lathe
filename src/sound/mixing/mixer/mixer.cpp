@@ -569,6 +569,21 @@ bool sound::mixer::set_bus_solo ( int32_t which, bool solo ) {
 
 }
 
+bool sound::mixer::set_bus_most ( int32_t which, int32_t most ) {
+
+	if ( !bus_claimed ( which ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::BUS_MOST;
+	command.slot = which;
+	command.number = most;
+
+	return send ( command );
+
+}
+
 bool sound::mixer::set_bus_send ( int32_t from, int32_t place, int32_t to, float level, int32_t fade_frames ) {
 
 	if ( !bus_claimed ( from ) || place < 0 || place >= MIXER_SENDS_MOST || ( to >= 0 && !bus_claimed ( to ) ) || to == from || !( level >= 0.0f ) )
@@ -996,6 +1011,7 @@ void sound::mixer::begin_voice ( const mixer_command& command ) {
 	each.active = true;
 	each.looping = how.looping;
 	each.priority = how.priority;
+	each.born = births++;
 	each.bus = how.bus >= 0 && how.bus < settings.buses && buses [ how.bus ].open ? how.bus : MIXER_MASTER;
 	each.in_channels = each.stream ? each.stream->channels : source->channels;
 	each.quality = how.quality;
@@ -1076,9 +1092,12 @@ void sound::mixer::pick_mixed ( int32_t frames ) {
 
 	}
 
-	int32_t wanted = stock::min ( count, settings.mixed_voices );
+	bool held = false;
 
-	if ( count > wanted ) {
+	for ( int32_t b = 0; b < settings.buses; b++ )
+		held = held || ( buses [ b ].open && buses [ b ].most > 0 );
+
+	if ( held || count > settings.mixed_voices ) {
 
 		for ( int32_t i = 0; i < count; i++ ) {
 
@@ -1087,13 +1106,17 @@ void sound::mixer::pick_mixed ( int32_t frames ) {
 			int64_t rank = stock::clamp ( static_cast < int64_t > ( each.priority ), -32768ll, 32767ll ) + 32768;
 			uint64_t loud = stock::float_bits ( stock::max ( each.loudness ( ), 0.0f ) ) & SCALAR_FLOAT_REST;
 
-			keys [ slot ] = ( static_cast < uint64_t > ( rank ) << 48 ) | ( loud << 17 ) | ( 0x1FFFFull - static_cast < uint64_t > ( slot ) );
+			keys [ slot ] = ( static_cast < uint64_t > ( rank ) << 48 ) | ( loud >> 8 << 25 ) | ( each.born & MIXER_BORN_MASK );
 
 		}
 
-		select_top ( count, wanted );
-
 	}
+
+	int32_t left = held ? hold_buses ( count ) : count;
+	int32_t wanted = stock::min ( left, settings.mixed_voices );
+
+	if ( left > wanted )
+		select_top ( left, wanted );
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
@@ -1110,6 +1133,49 @@ void sound::mixer::pick_mixed ( int32_t frames ) {
 		each.mixed = mixed;
 
 	}
+
+}
+
+int32_t sound::mixer::hold_buses ( int32_t count ) {
+
+	int32_t left = count;
+
+	for ( int32_t o = 0; o < order_count; o++ ) {
+
+		int32_t id = order [ o ];
+		int32_t most = buses [ id ].most;
+		int32_t under = 0;
+
+		if ( most <= 0 )
+			continue;
+
+		for ( int32_t i = 0; i < left; i++ )
+			if ( feeds ( voices [ lineup [ i ] ].bus, id ) )
+				stock::swap ( lineup [ i ], lineup [ under++ ] );
+
+		if ( under <= most )
+			continue;
+
+		select_top ( under, most );
+
+		for ( int32_t i = most; i < under; i++ )
+			stock::swap ( lineup [ i ], lineup [ left - 1 - ( i - most ) ] );
+
+		left -= under - most;
+
+	}
+
+	return left;
+
+}
+
+bool sound::mixer::feeds ( int32_t from, int32_t above ) const {
+
+	for ( int32_t at = from; at >= 0; at = buses [ at ].parent )
+		if ( at == above )
+			return true;
+
+	return false;
 
 }
 
@@ -1661,6 +1727,12 @@ void sound::mixer::obey_bus ( const mixer_command& command ) {
 			each.solo = command.number != 0;
 			mark_solo ( );
 			refresh_levels ( MIXER_SWAP_FRAMES );
+
+			break;
+
+		case mixer_order::BUS_MOST:
+
+			each.most = command.number;
 
 			break;
 

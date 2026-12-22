@@ -489,9 +489,16 @@ bool sound::desk_read_bus ( desk_reader& reader ) {
 
 			each.solo = true;
 
+		} else if ( desk_is ( reader, "heard" ) ) {
+
+			reader.token++;
+
+			if ( !desk_whole ( reader, 1, DESK_HEARD_MOST, "heard is how many voices a bus plays at once, a whole number from 1 to 4096", each.heard ) )
+				return false;
+
 		} else {
 
-			return desk_fail ( reader, "a bus takes parent, gain, mute or solo" );
+			return desk_fail ( reader, "a bus takes parent, gain, mute, solo or heard" );
 
 		}
 
@@ -700,7 +707,7 @@ void sound::desk_write ( const desk& made, stock::lines_writer& out ) {
 
 		const desk_bus& each = made.buses [ b ];
 
-		if ( b > 0 || each.decibels != 0.0f || each.mute ) {
+		if ( b > 0 || each.decibels != 0.0f || each.mute || each.heard > 0 ) {
 
 			stock::lines_word ( out, "bus" );
 			stock::lines_word ( out, each.name.get ( ) );
@@ -724,6 +731,13 @@ void sound::desk_write ( const desk& made, stock::lines_writer& out ) {
 
 			if ( each.solo )
 				stock::lines_word ( out, "solo" );
+
+			if ( each.heard > 0 ) {
+
+				stock::lines_word ( out, "heard" );
+				stock::lines_integer ( out, each.heard );
+
+			}
 
 			stock::lines_end ( out );
 

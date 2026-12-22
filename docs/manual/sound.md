@@ -33,7 +33,7 @@ The first line is `lathe mixer 1`. A `#` starts a comment that runs to the end o
 
 | Line | Meaning |
 | --- | --- |
-| `bus <name> [parent <bus>] [gain <dB>] [mute] [solo]` | A bus. Its parent must be on a line above it; without one it goes to the master. `gain` is in decibels, from -96 (silent) to 24, 0 by default. `mute` silences it; `solo` silences every bus that is not soloed, not above a soloed bus and not below one. `bus master gain -3` sets the master's own gain |
+| `bus <name> [parent <bus>] [gain <dB>] [mute] [solo] [heard <count>]` | A bus. Its parent must be on a line above it; without one it goes to the master. `gain` is in decibels, from -96 (silent) to 24, 0 by default. `mute` silences it; `solo` silences every bus that is not soloed, not above a soloed bus and not below one. `heard` is how many voices the bus plays at once, counting those of the buses under it: past that, the highest priority is heard, then the loudest, then the newest, and the rest go on silently until there is room, so `bus steps heard 4` keeps a crowd from drowning everything in footsteps. `bus master gain -3` sets the master's own gain |
 | `send <from> <to> [level <dB>]` | Sends a share of a bus, after its gain, to another bus as well as to its parent, at a level in decibels (0 by default). A bus has at most four sends. A send that would feed a bus back into itself, through parents or other sends, is refused |
 | `voices <count> [mixed <count>]` | How many sounds may play at once (256) and how many of them are mixed (64); the rest are tracked silently and come back where they would be when they are among the loudest again |
 | `limiter [ceiling <dB>] [release <seconds>]` | The master limiter: the level it never lets the output pass (0 dB) and how fast it lets go (0.08 s) |
@@ -109,6 +109,7 @@ Window, Mixer (`view_show view=mixer`) edits the mixer file, with the game playi
 | Effects | The box turns an effect on or off, a click on its name shows its settings on the right, and Add effect puts one at the end |
 | Sends | Each with its level in decibels. Add send lists only the buses it can go to without feeding back |
 | Fader and meter | Drag the fader; a double click puts it at 0 dB. The meter shows the loudest sample since the last frame, falling at 24 dB a second while the game runs and holding while it is paused, and is red above 0 dB |
+| At once | How many voices the bus plays at once; 0 or All is no limit |
 | Level, M and S | The fader's level as a number, typed or dragged; mute; solo |
 
 The strips stay side by side and narrow a little to fit. When there are more than fit, the wheel moves them sideways; in a view too short for a whole strip the wheel goes up and down instead, and Shift with the wheel goes sideways.
@@ -123,7 +124,7 @@ The view writes the file whole, so it does not keep `#` comments.
 | --- | --- |
 | `mixer_create [path=main.mixer]` | Makes a mixer file with only the master bus and names it in the project |
 | `mixer_bus_add name=... [parent=...]`, `mixer_bus_remove bus=...` | Adds or removes a bus |
-| `mixer_bus_set bus=... [name=...] [parent=...] [gain=...] [mute=...] [solo=...] [mood=...]` | Changes what it is given; with `mood`, the gain is set in that mood |
+| `mixer_bus_set bus=... [name=...] [parent=...] [gain=...] [mute=...] [solo=...] [heard=...] [mood=...]` | Changes what it is given; with `mood`, the gain is set in that mood |
 | `mixer_send_set bus=... to=... [level=0]`, `mixer_send_remove bus=... to=...` | Adds a send, sets its level, or removes it |
 | `mixer_effect_add bus=... kind=... [name=...]`, `mixer_effect_remove bus=... effect=...`, `mixer_effect_move bus=... effect=... place=0` | Adds, removes or reorders effects |
 | `mixer_effect_set bus=... effect=... [setting=... value=...] [on=...] [name=...] [key=...] [mood=...]` | Changes one setting of an effect, or turns it on or off, in the mixer or in a mood |

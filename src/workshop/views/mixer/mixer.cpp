@@ -293,6 +293,7 @@ void workshop::views_mixer_strip ( shell& made, int32_t bus, float width, int32_
 
 	}
 
+	views_mixer_heard_row ( made, bus, wanted );
 	sheet.faders [ bus ].made = &made;
 	sheet.faders [ bus ].bus = bus;
 
@@ -376,6 +377,32 @@ void workshop::views_mixer_send_row ( shell& made, int32_t bus, int32_t send, st
 	if ( views_space_tool_button ( made, "Remove send", "mixer_send_remove", gui::glyph::REMOVE, false ) )
 		wanted = stock::writer ( ).add ( views_mixer_target ( made, "mixer_send_remove", bus ) ).add ( " to=" ).add ( one.to ).take ( );
 
+	gui::end ( ui );
+
+}
+
+void workshop::views_mixer_heard_row ( shell& made, int32_t bus, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	mixer_dial how;
+	float heard = static_cast < float > ( made.mixing.laid.buses [ bus ].heard );
+	int32_t row = gui::row ( ui, "strip heard row", made.look.space_small );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::size ( ui, row, 0.0f, made.look.control_height );
+
+	int32_t name = gui::label ( ui, "At once", gui::tone::TEXT_DIM );
+
+	views_mixer_fill ( ui, name );
+	ui.nodes [ name ].inset = made.look.space;
+	ui.nodes [ name ].cut_end = true;
+	gui::tip ( ui, name, "How many voices this bus plays at once, with the buses under it. Past that the highest priority is heard, then the loudest, then the newest." );
+	how.most = static_cast < float > ( DESK_HEARD_MOST );
+	how.width = MIXER_LEVEL_WIDTH;
+	how.whole = true;
+	how.none = MIXER_NO_LIMIT;
+	how.line = stock::writer ( ).add ( views_mixer_target ( made, "mixer_bus_set", bus ) ).add ( " heard=" ).take ( );
+	views_mixer_dial ( made, "strip heard", heard, how, wanted );
 	gui::end ( ui );
 
 }
@@ -621,7 +648,8 @@ void workshop::views_mixer_dial ( shell& made, const char* key, float& value, co
 	double step = how.whole ? 1.0 : span > 200.0f ? stock::max ( 1.0, stock::floor ( stock::abs ( from ) / 100.0 ) ) : span >= 24.0f ? 0.1 : 0.01;
 	double out = 0.0;
 	int32_t at = ui.nodes.count ( );
-	int32_t result = gui::number ( ui, key, stock::writer ( ).fixed ( static_cast < double > ( value ), decimals ).take ( ).get ( ), static_cast < double > ( value ), step, out );
+	stock::text shown = how.none && value == 0.0f ? stock::text ( how.none ) : stock::writer ( ).fixed ( static_cast < double > ( value ), decimals ).take ( );
+	int32_t result = gui::number ( ui, key, shown.get ( ), static_cast < double > ( value ), step, out );
 
 	ui.nodes [ at ].padding = made.look.space;
 	ui.nodes [ at ].want_width = how.width > 0.0f ? how.width : 1.0f;
