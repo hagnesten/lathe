@@ -58,7 +58,6 @@ void workshop::views_sharing_start ( shell& made, stock::text& wanted ) {
 	gui::end ( ui );
 
 	stock::text called = ui.nodes [ name ].focused ? ui.editing : made.sharing_name;
-	stock::text named = called.empty ( ) ? stock::text ( ) : stock::writer ( ).add ( " name=" ).add ( actions_quoted ( called ) ).take ( );
 	int32_t share_row = gui::row ( ui, "sharing start row", made.look.space );
 
 	gui::align ( ui, share_row, gui::node_align::CENTER );
@@ -68,8 +67,16 @@ void workshop::views_sharing_start ( shell& made, stock::text& wanted ) {
 
 		int32_t at = ui.nodes.count ( );
 
-		if ( gui::button ( ui, names [ i ] ) )
-			wanted = stock::writer ( ).add ( "share_start reach=" ).add ( reaches [ i ] ).add ( named ).take ( );
+		if ( gui::button ( ui, names [ i ] ) ) {
+
+			action_line start = action_line ( "share_start" ).text ( "reach", reaches [ i ] );
+
+			if ( !called.empty ( ) )
+				start.text ( "name", called );
+
+			wanted = start.take ( );
+
+		}
 
 		gui::tip ( ui, at, tips [ i ] );
 
@@ -94,8 +101,13 @@ void workshop::views_sharing_start ( shell& made, stock::text& wanted ) {
 
 	if ( gui::button ( ui, "Join" ) && !invitation.empty ( ) ) {
 
+		action_line join = action_line ( "share_join" ).text ( "invitation", invitation );
+
+		if ( !called.empty ( ) )
+			join.text ( "name", called );
+
 		made.sharing_typed = invitation;
-		wanted = stock::writer ( ).add ( "share_join invitation=" ).add ( actions_quoted ( invitation ) ).add ( named ).take ( );
+		wanted = join.take ( );
 
 	}
 
@@ -174,14 +186,14 @@ void workshop::views_sharing_person ( shell& made, const share_person& one, stoc
 		int32_t look = ui.nodes.count ( );
 
 		if ( gui::button ( ui, "Look", index ) )
-			wanted = stock::writer ( ).add ( "share_look person=" ).natural ( one.id ).take ( );
+			wanted = action_line ( "share_look" ).natural ( "person", one.id ).take ( );
 
 		gui::tip ( ui, look, shell_tip ( made, "share_look" ).get ( ) );
 
 		int32_t follow = ui.nodes.count ( );
 
 		if ( gui::button ( ui, followed ? "Stop Following" : "Follow", index ) )
-			wanted = followed ? stock::text ( "share_follow" ) : stock::writer ( ).add ( "share_follow person=" ).natural ( one.id ).take ( );
+			wanted = followed ? stock::text ( "share_follow" ) : action_line ( "share_follow" ).natural ( "person", one.id ).take ( );
 
 		gui::tip ( ui, follow, shell_tip ( made, "share_follow" ).get ( ) );
 
@@ -190,13 +202,13 @@ void workshop::views_sharing_person ( shell& made, const share_person& one, stoc
 	if ( of.hosting && one.state != share_state::KNOCKING ) {
 
 		if ( ( waiting || !one.editing ) && gui::button ( ui, "Let Edit", index ) )
-			wanted = stock::writer ( ).add ( "share_allow edit=true person=" ).natural ( one.id ).take ( );
+			wanted = action_line ( "share_allow" ).natural ( "person", one.id ).truth ( "edit", true ).take ( );
 
 		if ( ( waiting || one.editing ) && gui::button ( ui, "Let Watch", index ) )
-			wanted = stock::writer ( ).add ( "share_allow edit=false person=" ).natural ( one.id ).take ( );
+			wanted = action_line ( "share_allow" ).natural ( "person", one.id ).truth ( "edit", false ).take ( );
 
 		if ( gui::button ( ui, waiting ? "Refuse" : "Remove", index ) )
-			wanted = stock::writer ( ).add ( "share_remove person=" ).natural ( one.id ).take ( );
+			wanted = action_line ( "share_remove" ).natural ( "person", one.id ).take ( );
 
 	}
 

@@ -151,7 +151,7 @@ void workshop::views_network_shots ( shell& made, bool narrow ) {
 		gui::end ( ui );
 
 		if ( started && hovered && !gui::nodes_over_block ( ui ) )
-			picking = stock::writer ( ).add ( "network_shot tick=" ).number ( one.tick ).add ( " player=" ).number ( networking_player ( network, one.slot ) + 1 ).add ( " order=" ).number ( one.order + 1 ).take ( );
+			picking = action_line ( "network_shot" ).number ( "tick", one.tick ).number ( "player", networking_player ( network, one.slot ) + 1 ).number ( "order", one.order + 1 ).take ( );
 
 	}
 

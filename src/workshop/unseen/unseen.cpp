@@ -4,18 +4,20 @@
 
 void workshop::unseen_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
+	const action_row rows [ ] = {
+		{
+			.name = "network_hidden",
+			.title = "List who is hidden",
+			.description = "Lists, for each player of the networked game being played, who the server leaves out of what it sends that player and the wall in between.",
+			.menu = "Play/List who is hidden",
+			.keywords = "network sight wall cheat hidden visibility relevance",
+			.needs = ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = unseen_list
+		}
+	};
 
-	made.journaled = false;
-	made.name = stock::text ( "network_hidden" );
-	made.title = stock::text ( "List who is hidden" );
-	made.description = stock::text ( "Lists, for each player of the networked game being played, who the server leaves out of what it sends that player and the wall in between." );
-	made.menu = stock::text ( "Play/List who is hidden" );
-	made.keywords = stock::text ( "network sight wall cheat hidden visibility relevance" );
-	made.needs = ACTION_NEEDS_PLAY_WORLD;
-	made.run = unseen_list;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

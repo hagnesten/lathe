@@ -62,7 +62,7 @@ void workshop::views_guesses ( shell& made, bool narrow ) {
 		gui::end ( ui );
 
 		if ( started && hovered && !gui::nodes_over_block ( ui ) )
-			picking = stock::writer ( ).add ( "network_guess tick=" ).number ( one.tick ).add ( " player=" ).number ( rows [ i ].player + 1 ).take ( );
+			picking = action_line ( "network_guess" ).number ( "tick", one.tick ).number ( "player", rows [ i ].player + 1 ).take ( );
 
 	}
 

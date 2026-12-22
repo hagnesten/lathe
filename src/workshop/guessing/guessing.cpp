@@ -4,32 +4,38 @@
 
 void workshop::guessing_register ( action_registry& registry ) {
 
-	stock::text why;
-	action_definition made;
+	const action_row rows [ ] = {
+		{
+			.name = "network_guesses",
+			.title = "List guesses",
+			.description = "Lists the newest ticks for which the server answered what a player's game had guessed of its own entity: which field was wrong, what was guessed, what the server had, and how far the correction moved the player.",
+			.menu = "Play/List guesses",
+			.keywords = "network prediction misprediction correction reconcile rollback server client",
+			.needs = ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = guessing_list,
+			.arguments = {
+				{ .name = "count", .kind = argument_kind::WHOLE, .tip = "How many to list", .fallback = GUESSING_LISTED, .least = 1.0, .most = TRACING_KEPT },
+				{ .name = "all", .kind = argument_kind::TRUTH, .tip = "true lists the ticks that were guessed right too", .fallback = "false" }
+			}
+		},
+		{
+			.name = "network_guess",
+			.title = "Show a guess",
+			.description = "Picks one tick of a player in the Network view, which lists every field that differed from the server.",
+			.menu = "Play/Show a guess",
+			.keywords = "network prediction misprediction correction reconcile rollback server client",
+			.needs = ACTION_NEEDS_PLAY_WORLD,
+			.journaled = false,
+			.run = guessing_pick,
+			.arguments = {
+				{ .name = "tick", .kind = argument_kind::WHOLE, .tip = "The tick", .required = true },
+				{ .name = "player", .kind = argument_kind::WHOLE, .tip = "The player whose game guessed", .required = true }
+			}
+		}
+	};
 
-	made.journaled = false;
-	made.name = stock::text ( "network_guesses" );
-	made.title = stock::text ( "List guesses" );
-	made.description = stock::text ( "Lists the newest ticks for which the server answered what a player's game had guessed of its own entity: which field was wrong, what was guessed, what the server had, and how far the correction moved the player." );
-	made.menu = stock::text ( "Play/List guesses" );
-	made.keywords = stock::text ( "network prediction misprediction correction reconcile rollback server client" );
-	made.needs = ACTION_NEEDS_PLAY_WORLD;
-	made.arguments.push ( actions_argument ( "count", argument_kind::WHOLE, "How many to list", false, GUESSING_LISTED ) );
-	made.arguments [ 0 ].least = 1.0;
-	made.arguments [ 0 ].most = TRACING_KEPT;
-	made.arguments.push ( actions_argument ( "all", argument_kind::TRUTH, "true lists the ticks that were guessed right too", false, "false" ) );
-	made.run = guessing_list;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "network_guess" );
-	made.title = stock::text ( "Show a guess" );
-	made.description = stock::text ( "Picks one tick of a player in the Network view, which lists every field that differed from the server." );
-	made.menu = stock::text ( "Play/Show a guess" );
-	made.arguments.push ( actions_argument ( "tick", argument_kind::WHOLE, "The tick", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "player", argument_kind::WHOLE, "The player whose game guessed", true, nullptr ) );
-	made.run = guessing_pick;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 

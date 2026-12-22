@@ -33,7 +33,7 @@ void workshop::views_assistant ( shell& made ) {
 	int32_t field = ui.nodes.count ( );
 
 	if ( gui::field_kept ( gui::text_field ( ui, "assistant command", made.assistant.command.get ( ), typed ) ) && !( typed == made.assistant.command ) )
-		wanted = stock::writer ( ).add ( "assistant_command command=" ).add ( actions_quoted ( typed ) ).take ( );
+		wanted = action_line ( "assistant_command" ).text ( "command", typed ).take ( );
 
 	gui::grow ( ui, field, 1.0f );
 	gui::field_hint ( ui, field, "A program that reads a request, with {tools} where it takes its tools file" );
@@ -120,7 +120,7 @@ void workshop::views_assistant_request ( shell& made, stock::text& wanted ) {
 	} else if ( ( gui::button ( ui, "Ask" ) || how == gui::field_end::ENTERED ) && !request.empty ( ) ) {
 
 		made.assistant_typed = request;
-		wanted = stock::writer ( ).add ( "assistant_ask request=" ).add ( actions_quoted ( request ) ).take ( );
+		wanted = action_line ( "assistant_ask" ).text ( "request", request ).take ( );
 
 	}
 

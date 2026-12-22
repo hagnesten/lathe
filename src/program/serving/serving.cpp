@@ -2,6 +2,7 @@
 #include "program/commands/commands.h"
 #include "program/doing/doing.h"
 #include "workshop/mcp/mcp.h"
+#include "workshop/calling/calling.h"
 #include "workshop/networking/networking.h"
 #include "workshop/sharing/orders/orders.h"
 #include "os/process/console/console.h"
@@ -171,7 +172,7 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 
 bool program::serving_join ( doing_state& state, const char* invite ) {
 
-	workshop::action_result done = workshop::actions_command ( state.registry, state.at, stock::writer ( ).add ( "share_join name=Agent invitation=" ).add ( workshop::actions_quoted ( stock::text ( invite ) ) ).take ( ).get ( ) );
+	workshop::action_result done = workshop::actions_command ( state.registry, state.at, workshop::action_line ( "share_join" ).text ( "name", "Agent" ).text ( "invitation", invite ).take ( ).get ( ) );
 	stock::text said = stock::writer ( ).add ( "lathe: " ).add ( done.message ).letter ( '\n' ).take ( );
 
 	os::console_error ( said.get ( ), said.size ( ) );
