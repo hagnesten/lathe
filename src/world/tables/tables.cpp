@@ -158,12 +158,13 @@ bool world::table_push ( const type_registry& registry, table& into, entity whic
 
 	place.rows++;
 	into.rows++;
+	into.moved = tick;
 
 	return true;
 
 }
 
-world::entity world::table_remove ( table& from, int32_t chunk, int32_t row ) {
+world::entity world::table_remove ( table& from, uint64_t tick, int32_t chunk, int32_t row ) {
 
 	table_chunk& place = from.chunks [ chunk ];
 	int32_t last = place.rows - 1;
@@ -184,6 +185,7 @@ world::entity world::table_remove ( table& from, int32_t chunk, int32_t row ) {
 
 	place.rows--;
 	from.rows--;
+	from.moved = tick;
 
 	while ( !from.chunks.empty ( ) && from.chunks.back ( ).rows == 0 ) {
 

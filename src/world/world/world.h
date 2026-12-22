@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/containers/table/table.h"
+#include "stock/threading/atomic/atomic.h"
 #include "world/types/types.h"
 #include "world/entities/entities.h"
 #include "world/tables/tables.h"
@@ -47,6 +48,7 @@ namespace world {
 		stock::table < int32_t, int32_t > event_index;
 		store data;
 		uint64_t tick = 1;
+		uint64_t edition = 0;
 		const smoothing* smooth = nullptr;
 		entity_shown shown = nullptr;
 		const void* shown_given = nullptr;
@@ -61,7 +63,11 @@ namespace world {
 
 	};
 
+	extern stock::atomic < uint64_t > world_editions;
+
 	void world_start ( world& into );
+
+	void world_replaced ( world& into );
 
 	void world_release ( world& of );
 

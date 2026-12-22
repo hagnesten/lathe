@@ -2,9 +2,17 @@
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
 
+constinit stock::atomic < uint64_t > world::world_editions;
+
 world::world::~world ( ) {
 
 	world_release ( *this );
+
+}
+
+void world::world_replaced ( world& into ) {
+
+	into.edition = world_editions.add ( 1 );
 
 }
 
@@ -14,6 +22,7 @@ void world::world_start ( world& into ) {
 	into.types = type_registry ( );
 	into.entities = entity_table ( );
 	into.tick = 1;
+	world_replaced ( into );
 	types_builtin ( into.types );
 	world_table_for ( into, nullptr, 0 );
 
@@ -142,7 +151,7 @@ bool world::world_destroy ( world& from, entity which ) {
 		if ( rows.columns [ c ].size > 0 )
 			world_release_handles ( from, rows.columns [ c ].type, table_cell ( rows, slot->chunk, slot->row, c ) );
 
-	entity moved = table_remove ( rows, slot->chunk, slot->row );
+	entity moved = table_remove ( rows, from.tick, slot->chunk, slot->row );
 
 	if ( moved.valid ( ) ) {
 
@@ -183,7 +192,7 @@ bool world::world_move ( world& in, entity which, int32_t table_index ) {
 
 	}
 
-	entity moved = table_remove ( before, slot->chunk, slot->row );
+	entity moved = table_remove ( before, in.tick, slot->chunk, slot->row );
 
 	if ( moved.valid ( ) )
 		entities_slot ( in.entities, moved )->row = slot->row;

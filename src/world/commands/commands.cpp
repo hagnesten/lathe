@@ -96,6 +96,14 @@ bool world::commands_fresh ( entity which ) {
 
 void world::commands_apply ( world& in, command_list* const* lists, int32_t count ) {
 
+	int32_t waiting = 0;
+
+	for ( int32_t l = 0; l < count; l++ )
+		waiting += lists [ l ]->commands.count ( );
+
+	if ( waiting == 0 )
+		return;
+
 	stock::list < command_order > order;
 	stock::list < stock::list < entity > > created;
 

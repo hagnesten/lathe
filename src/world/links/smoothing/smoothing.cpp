@@ -7,37 +7,45 @@
 
 void world::smoothing_capture ( smoothing& into, world& in ) {
 
-	int32_t slots = in.entities.slots.count ( );
+	uint64_t since = into.edition == in.edition ? into.tick : 0;
+	bool turned = transforms_any_touched ( in, since );
+	const int32_t kinds [ 2 ] = { in.types.position, in.types.position_2d };
 
-	if ( into.before.count ( ) < slots )
-		into.before.fill ( slots, smoothing_entry ( ) );
+	if ( into.edition != in.edition )
+		into.before.clear ( );
 
-	for ( smoothing_entry& one : into.before )
-		one.kept = false;
+	into.edition = in.edition;
+	into.tick = in.tick;
 
-	if ( in.types.position < 0 )
+	if ( into.before.count ( ) < in.entities.slots.count ( ) )
+		into.before.resize ( in.entities.slots.count ( ) );
+
+	if ( !turned )
 		return;
 
-	query all;
-	query_walk walk;
-	query_chunk chunk;
+	for ( int32_t kind : kinds ) {
 
-	query_add ( all, in.types.position, query_access::READ );
+		query_walk walk;
+		query_chunk chunk;
 
-	while ( query_next ( in, all, walk, chunk ) ) {
+		while ( query_each ( in, kind, walk, chunk ) ) {
 
-		for ( int32_t r = 0; r < chunk.count; r++ ) {
+			const table& rows = in.tables [ chunk.table_index ];
+			bool held = table_column_of ( rows, in.types.parent ) != TABLE_NO_COLUMN;
 
-			entity one = chunk.ids [ r ];
-
-			if ( static_cast < int32_t > ( one.index ) >= into.before.count ( ) )
+			if ( !held && !transforms_touched ( in, rows, rows.chunks [ chunk.chunk ], since ) )
 				continue;
 
-			smoothing_entry& kept = into.before [ static_cast < int32_t > ( one.index ) ];
+			for ( int32_t r = 0; r < chunk.count; r++ ) {
 
-			kept.generation = one.generation;
-			kept.placed = transforms_world ( in, one );
-			kept.kept = true;
+				entity one = chunk.ids [ r ];
+				smoothing_entry& kept = into.before [ static_cast < int32_t > ( one.index ) ];
+
+				kept.generation = one.generation;
+				kept.placed = transforms_world ( in, one );
+				into.captured++;
+
+			}
 
 		}
 
@@ -68,7 +76,7 @@ world::placed_transform world::smoothing_place ( const world& in, entity one ) {
 
 	const smoothing_entry& kept = smooth->before [ static_cast < int32_t > ( one.index ) ];
 
-	if ( !kept.kept || kept.generation != one.generation )
+	if ( kept.generation != one.generation )
 		return now;
 
 	return smoothing_mix ( kept.placed, now, smooth->blend );

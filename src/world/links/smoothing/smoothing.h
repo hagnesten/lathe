@@ -10,7 +10,6 @@ namespace world {
 	struct smoothing_entry {
 
 		uint32_t generation = 0;
-		bool kept = false;
 		placed_transform placed;
 
 	};
@@ -19,6 +18,9 @@ namespace world {
 
 		stock::list < smoothing_entry > before;
 		float blend = 1.0f;
+		uint64_t edition = 0;
+		uint64_t tick = 0;
+		int64_t captured = 0;
 
 	};
 

@@ -20,6 +20,10 @@ namespace world {
 
 	bool transforms_placed ( const world& in, entity which );
 
+	bool transforms_touched ( const world& in, const table& rows, const table_chunk& chunk, uint64_t since );
+
+	bool transforms_any_touched ( const world& in, uint64_t since );
+
 	placed_transform transforms_local ( const world& in, entity which );
 
 	placed_transform transforms_combine ( const placed_transform& parent, const placed_transform& local );

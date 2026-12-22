@@ -10,24 +10,72 @@ bool world::transforms_placed ( const world& in, entity which ) {
 
 }
 
+bool world::transforms_touched ( const world& in, const table& rows, const table_chunk& chunk, uint64_t since ) {
+
+	const int32_t types [ 7 ] = { in.types.position, in.types.rotation, in.types.scale, in.types.position_2d, in.types.rotation_2d, in.types.scale_2d, in.types.parent };
+
+	for ( int32_t type : types ) {
+
+		int32_t column = table_column_of ( rows, type );
+
+		if ( column != TABLE_NO_COLUMN && chunk.written [ column ] >= since )
+			return true;
+
+	}
+
+	return false;
+
+}
+
+bool world::transforms_any_touched ( const world& in, uint64_t since ) {
+
+	for ( const table& rows : in.tables ) {
+
+		if ( rows.moved >= since )
+			return true;
+
+		for ( const table_chunk& chunk : rows.chunks )
+			if ( transforms_touched ( in, rows, chunk, since ) )
+				return true;
+
+	}
+
+	return false;
+
+}
+
 world::placed_transform world::transforms_local ( const world& in, entity which ) {
 
 	placed_transform made;
+	const entity_slot* slot = entities_slot ( in.entities, which );
 	const uint8_t* cell = nullptr;
 
-	if ( ( cell = world_read ( in, which, in.types.position ) ) )
+	if ( !slot )
+		return made;
+
+	const table& rows = in.tables [ slot->table ];
+
+	auto read = [ & ] ( int32_t type ) -> const uint8_t* {
+
+		int32_t column = table_column_of ( rows, type );
+
+		return column != TABLE_NO_COLUMN ? table_cell ( rows, slot->chunk, slot->row, column ) : nullptr;
+
+	};
+
+	if ( ( cell = read ( in.types.position ) ) )
 		stock::bytes_copy ( &made.position, cell, 24 );
 
-	if ( ( cell = world_read ( in, which, in.types.rotation ) ) )
+	if ( ( cell = read ( in.types.rotation ) ) )
 		stock::bytes_copy ( &made.rotation, cell, 16 );
 
-	if ( ( cell = world_read ( in, which, in.types.scale ) ) )
+	if ( ( cell = read ( in.types.scale ) ) )
 		stock::bytes_copy ( &made.scale, cell, 12 );
 
-	if ( ( cell = world_read ( in, which, in.types.position_2d ) ) )
+	if ( ( cell = read ( in.types.position_2d ) ) )
 		stock::bytes_copy ( &made.position, cell, 16 );
 
-	if ( ( cell = world_read ( in, which, in.types.rotation_2d ) ) ) {
+	if ( ( cell = read ( in.types.rotation_2d ) ) ) {
 
 		float angle = 0.0f;
 
@@ -36,7 +84,7 @@ world::placed_transform world::transforms_local ( const world& in, entity which 
 
 	}
 
-	if ( ( cell = world_read ( in, which, in.types.scale_2d ) ) )
+	if ( ( cell = read ( in.types.scale_2d ) ) )
 		stock::bytes_copy ( &made.scale, cell, 8 );
 
 	return made;

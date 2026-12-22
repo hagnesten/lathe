@@ -112,6 +112,38 @@ bool world::query_next ( world& in, query& of, query_walk& walk, query_chunk& ou
 
 }
 
+bool world::query_each ( world& in, int32_t type, query_walk& walk, query_chunk& out ) {
+
+	for ( ; walk.table_at < in.tables.count ( ); walk.table_at++, walk.chunk_at = 0 ) {
+
+		table& rows = in.tables [ walk.table_at ];
+
+		if ( rows.rows == 0 || table_column_of ( rows, type ) == TABLE_NO_COLUMN )
+			continue;
+
+		while ( walk.chunk_at < rows.chunks.count ( ) ) {
+
+			int32_t chunk = walk.chunk_at++;
+
+			if ( rows.chunks [ chunk ].rows == 0 )
+				continue;
+
+			out = query_chunk ( );
+			out.table_index = walk.table_at;
+			out.chunk = chunk;
+			out.count = rows.chunks [ chunk ].rows;
+			out.ids = table_entities ( rows, chunk );
+
+			return true;
+
+		}
+
+	}
+
+	return false;
+
+}
+
 void world::query_finish ( const world& in, query& of ) {
 
 	of.last_run = in.tick;

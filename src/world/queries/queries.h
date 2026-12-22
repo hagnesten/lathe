@@ -59,6 +59,8 @@ namespace world {
 
 	bool query_next ( world& in, query& of, query_walk& walk, query_chunk& out );
 
+	bool query_each ( world& in, int32_t type, query_walk& walk, query_chunk& out );
+
 	void query_finish ( const world& in, query& of );
 
 	int32_t query_count ( world& in, query& of );

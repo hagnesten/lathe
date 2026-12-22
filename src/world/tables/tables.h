@@ -36,6 +36,7 @@ namespace world {
 		int32_t chunk_bytes = 0;
 		stock::list < table_chunk > chunks;
 		int32_t rows = 0;
+		uint64_t moved = 0;
 
 	};
 
@@ -51,7 +52,7 @@ namespace world {
 
 	bool table_push ( const type_registry& registry, table& into, entity which, uint64_t tick, int32_t& chunk, int32_t& row );
 
-	entity table_remove ( table& from, int32_t chunk, int32_t row );
+	entity table_remove ( table& from, uint64_t tick, int32_t chunk, int32_t row );
 
 	uint8_t* table_cell ( table& of, int32_t chunk, int32_t row, int32_t column );
 

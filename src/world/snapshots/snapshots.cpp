@@ -55,6 +55,8 @@ bool world::snapshot_restore ( world& into, const snapshot& from ) {
 			if ( chunk.bytes.count ( ) != into.tables [ where [ i ] ].chunk_bytes )
 				return false;
 
+	world_replaced ( into );
+
 	for ( table& rows : into.tables )
 		table_release ( rows );
 
