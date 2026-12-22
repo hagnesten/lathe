@@ -114,6 +114,10 @@ void workshop::views_cues_draw ( const shell& made, const cue_sheet& sheet, cons
 					room = stock::min ( room, views_motion_x ( box, other.time ) - x );
 
 			empty = false;
+
+			if ( !views_motion_inside ( box, x ) )
+				continue;
+
 			views_animation_key ( paint, x, middle, r == CUES_MARKS ? CLIPS_LINEAR : CLIPS_STEP, gui::style_color ( made.look, mine ? gui::tone::ACCENT : gui::tone::TEXT ) );
 
 			if ( views_spread_width ( made, one.name.get ( ) ) + ANIMATION_KEY * 2.0f <= room )
@@ -146,7 +150,7 @@ bool workshop::views_cues_input ( shell& made, const cue_sheet& sheet, const mot
 		if ( pointer.down ) {
 
 			if ( stock::abs ( pointer.x - pick.from ) > 2.0f || pick.time != picked->time )
-				pick.time = views_cues_snap ( sheet, ( pointer.x - box.time_left ) / box.scale );
+				pick.time = views_cues_snap ( sheet, views_motion_time ( box, pointer.x ) );
 
 			return true;
 
@@ -199,7 +203,7 @@ bool workshop::views_cues_input ( shell& made, const cue_sheet& sheet, const mot
 		return true;
 
 	pick.index = row == CUES_MARKS ? sheet.made->own_marks : sheet.made->own_events;
-	shell_act ( made, stock::writer ( ).add ( views_cues_line ( sheet, "machine_event_add", row ) ).add ( " clip=" ).add ( actions_quoted ( sheet.clip ) ).add ( " time=" ).real ( views_cues_snap ( sheet, ( pointer.x - box.time_left ) / box.scale ) ).add ( " name=" ).add ( views_cues_name ( sheet, row ) ).get ( ) );
+	shell_act ( made, stock::writer ( ).add ( views_cues_line ( sheet, "machine_event_add", row ) ).add ( " clip=" ).add ( actions_quoted ( sheet.clip ) ).add ( " time=" ).real ( views_cues_snap ( sheet, views_motion_time ( box, pointer.x ) ) ).add ( " name=" ).add ( views_cues_name ( sheet, row ) ).get ( ) );
 
 	return true;
 

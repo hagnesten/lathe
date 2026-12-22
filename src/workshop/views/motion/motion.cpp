@@ -2,6 +2,7 @@
 #include "workshop/views/animation/animation.h"
 #include "workshop/views/body/body.h"
 #include "workshop/views/cues/cues.h"
+#include "workshop/views/joints/joints.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
 #include "workshop/figures/figures.h"
@@ -84,15 +85,17 @@ float workshop::views_motion_length ( const shell& made, world::entity one, cons
 
 }
 
-void workshop::views_motion_rows ( const shell& made, world::entity one, const animation::shelf_model& model, stock::list < motion_row >& out ) {
+void workshop::views_motion_rows ( shell& made, world::entity one, const animation::shelf_model& model, stock::list < motion_row >& out ) {
 
-	const animation_state& state = made.animation;
+	animation_state& state = made.animation;
 	uint64_t key = world::scene_key ( *made.doc->in, one );
 	int32_t found = views_motion_clip ( made, one, model );
 
 	out.clear ( );
 
 	if ( found >= 0 ) {
+
+		stock::list < float > times;
 
 		for ( const models::model_channel& channel : model.clips [ found ].channels ) {
 
@@ -113,7 +116,9 @@ void workshop::views_motion_rows ( const shell& made, world::entity one, const a
 
 			}
 
-			for ( float time : channel.times )
+			views_joints_times ( model, found, channel, times );
+
+			for ( float time : times )
 				out [ row ].times.push ( time );
 
 		}
@@ -177,11 +182,14 @@ void workshop::views_motion_rows ( const shell& made, world::entity one, const a
 
 	if ( found >= 0 ) {
 
+		views_joints_rest ( state.joints, model, out );
 		stock::sort_stable ( out, [ ] ( const motion_row& a, const motion_row& b ) {
 
 			return a.joint < b.joint;
 
 		} );
+
+		views_joints_open ( state.joints, model, found, out );
 
 	}
 
@@ -200,7 +208,8 @@ workshop::motion_box workshop::views_motion_box ( const shell& made, float x, fl
 	box.cues_top = y + MOTION_RULER;
 	box.rows_top = box.cues_top + static_cast < float > ( cues ) * MOTION_ROW;
 	box.rows_bottom = y + height;
-	box.scale = ( box.time_right - box.time_left ) / stock::max ( length, 0.001f );
+	box.scale = ( box.time_right - box.time_left ) / stock::max ( length, 0.001f ) * made.animation.joints.zoom;
+	box.offset = made.animation.joints.offset;
 
 	return box;
 
@@ -208,7 +217,32 @@ workshop::motion_box workshop::views_motion_box ( const shell& made, float x, fl
 
 float workshop::views_motion_x ( const motion_box& box, float time ) {
 
-	return box.time_left + time * box.scale;
+	return box.time_left + ( time - box.offset ) * box.scale;
+
+}
+
+float workshop::views_motion_time ( const motion_box& box, float x ) {
+
+	return ( x - box.time_left ) / box.scale + box.offset;
+
+}
+
+bool workshop::views_motion_inside ( const motion_box& box, float x ) {
+
+	return x >= box.time_left - 0.5f && x <= box.x + box.width;
+
+}
+
+stock::text workshop::views_motion_fresh ( const animation::shelf_model& model ) {
+
+	for ( int32_t i = 1; ; i++ ) {
+
+		stock::text name = stock::writer ( ).add ( "Clip " ).number ( i ).take ( );
+
+		if ( animation::shelf_clip_find ( model, name.get ( ) ) < 0 )
+			return name;
+
+	}
 
 }
 
@@ -239,8 +273,15 @@ void workshop::views_motion ( shell& made ) {
 
 	bool shown = model && !model->failed;
 
-	if ( shown )
+	if ( shown ) {
+
+		views_joints_settle ( made, one, *model );
 		views_motion_bar ( made, one, *model, wanted );
+
+	}
+
+	if ( shown && !made.animation.figure_body )
+		views_joints_bar ( made, one, *model, wanted );
 
 	if ( shown && made.animation.figure_body ) {
 
@@ -263,12 +304,14 @@ void workshop::views_motion ( shell& made ) {
 	if ( !wanted.empty ( ) )
 		shell_act ( made, wanted.get ( ) );
 
+	views_joints_asked ( made );
+
 }
 
 void workshop::views_motion_bar ( shell& made, world::entity one, const animation::shelf_model& model, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
-	const animation_state& state = made.animation;
+	animation_state& state = made.animation;
 	uint64_t key = world::scene_key ( *made.doc->in, one );
 	bool mine = state.figure.id == key;
 	int32_t bar = gui::row ( ui, "motion bar", made.look.space_small );
@@ -302,8 +345,18 @@ void workshop::views_motion_bar ( shell& made, world::entity one, const animatio
 
 	}
 
-	if ( !names.empty ( ) && gui::choice ( ui, "motion clip", names [ chosen ].get ( ), names, chosen ) && chosen >= 0 && chosen < lines.count ( ) )
-		wanted = stock::text ( stock::writer ( ).add ( "animation_edit_3d id=@" ).natural ( key ).add ( lines [ chosen ] ).add ( " time=0" ).get ( ) );
+	stock::text shown = names.empty ( ) ? stock::text ( "No clips" ) : names [ chosen ];
+
+	names.push ( stock::text ( "New clip" ) );
+
+	if ( gui::choice ( ui, "motion clip", shown.get ( ), names, chosen ) && chosen >= 0 ) {
+
+		if ( chosen < lines.count ( ) )
+			wanted = stock::text ( stock::writer ( ).add ( "animation_edit_3d id=@" ).natural ( key ).add ( lines [ chosen ] ).add ( " time=0" ).get ( ) );
+		else
+			state.joints.making = true;
+
+	}
 
 	bool playing = mine && state.figure.playing;
 
@@ -393,12 +446,12 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 	cue_sheet cues = views_cues_sheet ( made, one, *model );
 	motion_box box = views_motion_box ( made, x, y, width, height, length, views_cues_rows ( cues ) );
 	stock::list < motion_row > rows;
-	const float steps [ 9 ] = { 0.05f, 0.1f, 0.25f, 0.5f, 1.0f, 2.0f, 5.0f, 10.0f, 30.0f };
-	float label = steps [ 8 ];
+	const float steps [ 11 ] = { 0.01f, 0.02f, 0.05f, 0.1f, 0.25f, 0.5f, 1.0f, 2.0f, 5.0f, 10.0f, 30.0f };
+	float label = steps [ 10 ];
 
 	views_motion_rows ( made, one, *model, rows );
 
-	for ( int32_t i = 8; i >= 0; i-- )
+	for ( int32_t i = 10; i >= 0; i-- )
 		if ( steps [ i ] * box.scale >= MOTION_LABEL_GAP )
 			label = steps [ i ];
 
@@ -413,6 +466,9 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 		float at = stock::round ( views_motion_x ( box, static_cast < float > ( i ) * label ) );
 		stock::writer words;
 
+		if ( !views_motion_inside ( box, at + 0.5f ) )
+			continue;
+
 		words.fixed ( static_cast < double > ( i ) * static_cast < double > ( label ), decimals );
 		graphics::canvas_rectangle ( paint, at, y + MOTION_RULER - 8.0f, 1.0f, 7.0f, dim );
 		graphics::canvas_rectangle ( paint, at, box.cues_top, 1.0f, box.rows_bottom - box.cues_top, line );
@@ -423,6 +479,8 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 	views_cues_draw ( made, cues, box, paint );
 
 	graphics::canvas_clip_push ( paint, x, box.rows_top, width, box.rows_bottom - box.rows_top );
+
+	bool clipped = views_motion_clip ( made, one, *model ) >= 0;
 
 	for ( int32_t r = 0; r < rows.count ( ); r++ ) {
 
@@ -438,13 +496,23 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 		if ( r % 2 == 1 )
 			graphics::canvas_rectangle ( paint, x, top, width, MOTION_ROW, gui::style_color ( made.look, gui::tone::RAISED ) );
 
+		if ( clipped ) {
+
+			views_joints_draw ( made, *model, box, rows [ r ], middle, paint );
+
+			continue;
+
+		}
+
 		views_motion_words ( made, paint, rows [ r ].label.get ( ), x + made.look.space, middle, text );
 
 		for ( float time : rows [ r ].times )
-			views_animation_key ( paint, views_motion_x ( box, time ), middle, CLIPS_LINEAR, dim );
+			if ( views_motion_inside ( box, views_motion_x ( box, time ) ) )
+				views_animation_key ( paint, views_motion_x ( box, time ), middle, CLIPS_LINEAR, dim );
 
 	}
 
+	views_joints_box ( made, box, paint );
 	graphics::canvas_clip_pop ( paint );
 
 	if ( rows.empty ( ) )
@@ -453,8 +521,13 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 	float head = stock::round ( views_motion_x ( box, mine ? state.figure.time : 0.0f ) );
 	const float* mark = gui::style_color ( made.look, gui::tone::ACCENT );
 
-	graphics::canvas_rectangle ( paint, head - 0.5f, y, 2.0f, height, mark );
-	graphics::canvas_rectangle ( paint, head - 5.0f, y + 2.0f, 11.0f, MOTION_RULER - 8.0f, mark );
+	if ( views_motion_inside ( box, head + 0.5f ) ) {
+
+		graphics::canvas_rectangle ( paint, head - 0.5f, y, 2.0f, height, mark );
+		graphics::canvas_rectangle ( paint, head - 5.0f, y + 2.0f, 11.0f, MOTION_RULER - 8.0f, mark );
+
+	}
+
 	graphics::canvas_clip_pop ( paint );
 
 }
@@ -483,6 +556,9 @@ void workshop::views_motion_input ( shell& made, float x, float y, float width, 
 	stock::list < motion_row > rows;
 
 	views_motion_rows ( made, one, *model, rows );
+	views_joints_reveal ( made, box, rows );
+	views_joints_zoom ( made, box, length, over );
+	box = views_motion_box ( made, x, y, width, height, length, views_cues_rows ( cues ) );
 
 	if ( over && ui.pointer.wheel != 0.0f && !ui.wheel_used ) {
 
@@ -505,6 +581,9 @@ void workshop::views_motion_input ( shell& made, float x, float y, float width, 
 	if ( !state.figure_scrubbing && views_cues_input ( made, cues, box, over ) )
 		return;
 
+	if ( !state.figure_scrubbing && views_joints_input ( made, one, *model, box, rows, length, over ) )
+		return;
+
 	if ( !state.figure_scrubbing && !( over && started && ui.pointer.x >= box.time_left - MOTION_KEY ) )
 		return;
 
@@ -513,7 +592,7 @@ void workshop::views_motion_input ( shell& made, float x, float y, float width, 
 
 	state.figure_scrubbing = true;
 	state.figure.playing = false;
-	state.figure.time = stock::clamp ( ( ui.pointer.x - box.time_left ) / box.scale, 0.0f, length );
+	state.figure.time = stock::clamp ( views_motion_time ( box, ui.pointer.x ), 0.0f, length );
 	views_motion_pose ( made, one, *model );
 
 }

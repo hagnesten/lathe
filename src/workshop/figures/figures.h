@@ -37,6 +37,8 @@ namespace workshop {
 
 	bool figures_edit ( action_context& at, const action_values& given, action_result& out );
 
+	void figures_joint ( joint_sheet& sheet, uint64_t id, const stock::text& clip, int32_t joint, int32_t channel );
+
 	const char* figures_machine ( const world::world& in, world::entity one );
 
 	shown_figure figures_first ( uint64_t id, const animation::shelf_model& model );

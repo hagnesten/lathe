@@ -136,12 +136,30 @@ void workshop::figures_register ( action_registry& registry ) {
 				{ .name = "clip", .tip = "A clip of its model to show; kept when left out" },
 				{ .name = "state", .tip = "Or a state of its machine's first layer; kept when left out" },
 				{ .name = "time", .kind = argument_kind::NUMBER, .tip = "Where the playhead goes, in seconds; kept when left out" },
-				{ .name = "playing", .kind = argument_kind::TRUTH, .tip = "true plays it in place, false pauses it; kept when left out" }
+				{ .name = "playing", .kind = argument_kind::TRUTH, .tip = "true plays it in place, false pauses it; kept when left out" },
+				{ .name = "joint", .tip = "A joint to pick in the clip, its channels open" },
+				{ .name = "channel", .kind = argument_kind::CHOICE, .tip = "And one of its channels", .choices = "move turn size" }
 			}
 		}
 	};
 
 	actions_rows ( registry, rows );
+
+}
+
+void workshop::figures_joint ( joint_sheet& sheet, uint64_t id, const stock::text& clip, int32_t joint, int32_t channel ) {
+
+	if ( sheet.id != id || !( sheet.clip == clip ) )
+		sheet = joint_sheet ( );
+
+	sheet.id = id;
+	sheet.clip = clip;
+	sheet.joint = joint;
+	sheet.channel = channel;
+	sheet.revealing = true;
+
+	if ( !sheet.open.has ( joint ) )
+		sheet.open.push ( joint );
 
 }
 
@@ -219,8 +237,23 @@ bool workshop::figures_edit ( action_context& at, const action_values& given, ac
 	if ( !figures_preview_pose ( *model, figures_machine ( in, one ), shown, posed, out.message ) )
 		return false;
 
+	const char* joint = given.get ( "joint" );
+	const char* channel = given.get ( "channel" );
+	int32_t picked = joint && joint [ 0 ] ? animation::skeletons_find ( model->bones, joint ) : -1;
+
+	if ( joint && joint [ 0 ] && picked < 0 ) {
+
+		out.message = stock::writer ( ).add ( "the model has no joint named " ).add ( joint ).take ( );
+
+		return false;
+
+	}
+
 	play::characters_pose_write ( in, one, posed );
 	at.animation->figure = shown;
+
+	if ( picked >= 0 && !shown.clip.empty ( ) )
+		figures_joint ( at.animation->joints, id, shown.clip, picked, animation::motions_channel_find ( channel ? channel : "" ) );
 
 	if ( at.layout )
 		dock_show ( *at.layout, static_cast < int32_t > ( dock_view::ANIMATION ) );

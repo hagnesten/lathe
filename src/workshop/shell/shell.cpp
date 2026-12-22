@@ -23,6 +23,7 @@
 #include "workshop/views/tutorial/tutorial.h"
 #include "workshop/views/turned/turned.h"
 #include "workshop/views/interface/interface.h"
+#include "workshop/views/joints/joints.h"
 #include "workshop/views/machine/machine.h"
 #include "workshop/views/mixer/mixer.h"
 #include "workshop/views/errors/errors.h"
@@ -2138,6 +2139,9 @@ bool workshop::shell_shortcut ( shell& made, const char* chord ) {
 
 	if ( !made.registry || !chord || !chord [ 0 ] || made.flying )
 		return false;
+
+	if ( views_joints_shortcut ( made, chord ) )
+		return true;
 
 	for ( const action_definition& one : made.registry->actions ) {
 

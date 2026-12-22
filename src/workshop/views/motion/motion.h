@@ -20,6 +20,7 @@ namespace workshop {
 	struct motion_row {
 
 		int32_t joint = -1;
+		int32_t channel = -1;
 		stock::text label;
 		stock::list < float > times;
 
@@ -37,6 +38,7 @@ namespace workshop {
 		float rows_top = 0.0f;
 		float rows_bottom = 0.0f;
 		float scale = 1.0f;
+		float offset = 0.0f;
 
 	};
 
@@ -48,11 +50,17 @@ namespace workshop {
 
 	float views_motion_length ( const shell& made, world::entity one, const animation::shelf_model& model );
 
-	void views_motion_rows ( const shell& made, world::entity one, const animation::shelf_model& model, stock::list < motion_row >& out );
+	void views_motion_rows ( shell& made, world::entity one, const animation::shelf_model& model, stock::list < motion_row >& out );
 
 	motion_box views_motion_box ( const shell& made, float x, float y, float width, float height, float length, int32_t cues );
 
 	float views_motion_x ( const motion_box& box, float time );
+
+	float views_motion_time ( const motion_box& box, float x );
+
+	bool views_motion_inside ( const motion_box& box, float x );
+
+	stock::text views_motion_fresh ( const animation::shelf_model& model );
 
 	void views_motion_words ( const shell& made, graphics::canvas& paint, const char* words, float x, float middle, const float* color );
 

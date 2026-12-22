@@ -12,6 +12,8 @@
 #define KEYFRAMES_DRAG_KEYS 2
 #define KEYFRAMES_DRAG_VALUE 3
 #define KEYFRAMES_DRAG_HANDLE 4
+#define KEYFRAMES_DRAG_BOX 5
+#define KEYFRAMES_DRAG_PAN 6
 #define KEYFRAMES_SCALE 240.0f
 
 namespace workshop {
@@ -46,6 +48,45 @@ namespace workshop {
 
 	};
 
+	struct joint_pick {
+
+		int32_t joint = -1;
+		int32_t channel = -1;
+		float time = 0.0f;
+
+	};
+
+	struct joint_sheet {
+
+		uint64_t id = 0;
+		stock::text clip;
+		bool active = false;
+		bool every = false;
+		stock::list < int32_t > open;
+		stock::list < joint_pick > picked;
+		stock::list < joint_pick > copied;
+		stock::text copied_clip;
+		int32_t joint = -1;
+		int32_t channel = -1;
+		int32_t drag = KEYFRAMES_DRAG_NONE;
+		bool adding = false;
+		float from_x = 0.0f;
+		float from_y = 0.0f;
+		float to_x = 0.0f;
+		float to_y = 0.0f;
+		float at = 0.0f;
+		float by = 0.0f;
+		float zoom = 1.0f;
+		float offset = 0.0f;
+		bool trying = false;
+		float tried [ 3 ] = { };
+		bool revealing = false;
+		bool making = false;
+		bool removing = false;
+		int32_t bending = -1;
+
+	};
+
 	struct animation_state {
 
 		uint64_t clip = 0;
@@ -74,6 +115,7 @@ namespace workshop {
 		float figure_scroll = 0.0f;
 		double figure_clock = 0.0;
 		cue_pick figure_cue;
+		joint_sheet joints;
 		bool figure_body = false;
 		int32_t body_part = 0;
 		bool body_browse = false;

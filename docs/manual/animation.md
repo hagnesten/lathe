@@ -342,6 +342,29 @@ Eased and smooth stretches are sampled 60 times a second when the file is read a
 
 Each is one step to undo. `clip` left out is the clip the Animation view shows; `joint` takes several names separated by commas, and it and `channel` left out mean every joint and all three channels that have keys. The first change to a joint copies the model's keys for that channel into the file, as they are; cubic spline keys come as linear ones close enough to follow the curve within 0.0005. Morph weights are not keyed here.
 
+### In the Animation view
+
+![A wave keyed over a standing clip: the right forearm's Turn row open in the Animation view, its values in the bar and the pose in the scene](../media/joint-keys.png)
+
+With a clip of the character shown, each row is a joint and each mark a key; the arrow in front of a joint opens its Move, Turn and Size. Rows keyed in the `.motions` file have bright marks, rows as the model has them dim ones, and a mark's shape tells its curve as in 2D. New clip, at the end of the clip choice, makes an empty clip. All joints lists the joints the clip does not move too, as an empty clip does from the start. Clicking a row's name chooses it and clicking it again lets it go; with no row chosen the bar has the clip's length and what is done to all of it.
+
+| To | Do this |
+| --- | --- |
+| Key a joint | Double-click its row at the time, or press Key for the time under the playhead |
+| Set a value | Pick the row by its name, then drag or type x, y and z in the bar. The scene follows the drag, and letting go keys it |
+| Pick keys | Click one, or drag a box from an empty place; Shift adds to what is picked, Ctrl+A picks the chosen row's |
+| Move keys | Drag any picked one; they land on hundredths of a second |
+| Copy keys | Ctrl+C, then Ctrl+V at the playhead. Keys from one joint go to the joint chosen when pasting |
+| Shape them | Choose Linear, Step, Bezier or Smooth in the bar |
+| Thin a clip with a key at every frame | Thin in the bar, for the chosen row or, with none chosen, the whole clip |
+| Delete keys | Delete, or Delete keys in the bar |
+| Go back to the model's keys | Reset keys for the chosen row, Drop changes for the whole clip |
+| Look closer | Turn the wheel over the ruler to zoom where the pointer is; drag with the middle button to move along |
+
+Everything goes through the actions above, a drag of many keys as one step. The four shortcuts are the keys' own after a click in the view, and the scene's again after a click elsewhere. `animation_edit_3d id=@N clip= joint= channel=` opens a joint from the console.
+
+The wave is a copy of the standing clip, thinned, with the arm keyed up and the forearm's five swings set to `smooth`. The picture is that clip with `lathe --editor --project Walker.project --scene press.scene --select Walker --act view_frame --act "animation_edit_3d id=@4 clip=Wave time=1 joint=\"Forearm R\" channel=turn" --shot joint-keys.png --size 1920x1080`.
+
 ## Packing clips
 
 Clips are packed for playing. Each channel is packed on its own, within a stated error:
@@ -806,7 +829,7 @@ The inspector lists the parameters of the character's machine under its `animato
 
 Selecting a character in the scene view draws its skeleton over the model: a line from each skinned joint to its parent, in the accent color, posed as the character is. The box around the skeleton, 10 cm wider on each side, is what a click picks and what Frame shows.
 
-When the selection is an animated character and no 2D clip is open, the Animation view shows its 3D clips: a ruler in seconds, a row for each joint the clip moves with a mark at each of its keys, and the playhead. For a state, each of its clips is a row, named with the share its spread gives it at the parameters' starting values, and its keys sit where they play in the state. The bar picks a clip or a state, plays it in place and puts the character back at rest. Clicking or dragging along the rows moves the playhead and poses the character in the scene view as it goes; letting go runs `animation_edit_3d` with the time.
+When the selection is an animated character and no 2D clip is open, the Animation view shows its 3D clips: a ruler in seconds, a row for each joint the clip moves with a mark at each of its keys, and the playhead. For a state, each of its clips is a row, named with the share its spread gives it at the parameters' starting values, and its keys sit where they play in the state. The bar picks a clip or a state, plays it in place and puts the character back at rest. Clicking a row moves the playhead, and dragging along the ruler, or along a state's rows, poses the character in the scene view as it goes; letting go runs `animation_edit_3d` with the time. A clip's keys are [edited in place](#in-the-animation-view).
 
 A clip of a character with a state machine has two rows more at the top, Events and Marks, which stay in place while the joints scroll. Double-clicking a row adds one there, on hundredths of a second; clicking one picks it and dragging moves it. The bar then shows its name and its time to type, and Remove. Events and marks belong to the machine, so every character that uses it shares them, and each change is one undo step.
 
