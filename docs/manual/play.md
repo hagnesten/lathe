@@ -344,6 +344,8 @@ Smoothing is the finishing pass's own edge filter, read from the lit picture bef
 
 ### Exposure
 
+![A dim room with a bright garden through its doorway, both showing their detail, with the camera's Exposure 3D fields in the Inspector](../media/exposure.png)
+
 An eye or a camera opens up in the dark and closes in bright light. Add an `exposure_3d` to the camera's entity and the 3D view does the same:
 
 | Field | Default | Meaning |
@@ -360,6 +362,8 @@ An eye or a camera opens up in the dark and closes in bright light. Add an `expo
 `shadows` and `highlights` work without `automatic` too. They look at the light around each pixel rather than the pixel itself, so a window and the dark room around it both show their detail without going flat, and they follow edges, so no glow appears around the window. Each moves an area by at most four stops.
 
 ### Color grading
+
+![The same room graded warmer, its walls gray instead of blue and the garden golden](../media/grading.png)
 
 Add a `grading_3d` to the camera's entity to shape the colors of its picture. A new one changes nothing until a field moves:
 
@@ -389,6 +393,10 @@ Add a `lens_3d` to the camera's entity to give its picture the faults and the re
 | `fringe` | 0 | parts red and blue toward the edges, in hundredths of the way from the middle to the edge at the sides; 1 is a hint |
 
 The view always stays filled: corners stay corners with `wide`, and `bend` brings the middle nearer instead of leaving a dark edge. The lens works on the finished 3D picture, so the interface, 2D drawing and the editor's handles are not bent, and a ray sent through a pixel follows the straight view. An orthographic view has no `wide`.
+
+### Lamps
+
+![A ring, a capsule and a ball on plinths between a blue and an orange area light, whose shapes shine in the floor and the ball](../media/area-lights.png)
 
 Point and spot lights add to the sun. Each fades smoothly with distance, as 1 / (1 + 8 d²) for d the share of its range, times a window that reaches exactly zero at the range, so a light never pops at its edge; a spot light also fades from `inner` to `cone`. Up to 64 lights shine at once: the ones whose ranges come nearest the camera, the stable id breaking ties. The Entity menu's 3D object makes a point light (warm, 8 m, over the middle), a spot light (white, 12 m, a 50 degree cone aimed down at the middle) and an area light (white, 2 by 1 m, facing down over the middle), and the scene view marks them, showing a point light's range as three rings, a spot light's cone when it is selected and an area light's rectangle.
 
