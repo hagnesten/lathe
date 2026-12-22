@@ -112,8 +112,6 @@ namespace models {
 
 	int32_t glb_material_of ( glb_file& file, int32_t part );
 
-	bool glb_material_same ( const model_part& a, const model_part& b );
-
 	bool glb_image_add ( glb_file& file, int32_t image );
 
 	void glb_fixtures ( glb_file& file );

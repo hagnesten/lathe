@@ -11,6 +11,8 @@ namespace workshop {
 
 	void views_importing_head ( shell& made );
 
+	void views_importing_export ( shell& made );
+
 	void views_importing_rows ( shell& made, stock::text& wanted );
 
 	void views_importing_presets ( shell& made, stock::text& wanted );

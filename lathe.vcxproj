@@ -476,6 +476,7 @@
     <ClCompile Include="src\match\online\online.cpp" />
     <ClCompile Include="src\match\repeating\repeating.cpp" />
     <ClCompile Include="src\match\voices\voices.cpp" />
+    <ClCompile Include="src\models\embedding\embedding.cpp" />
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp" />
     <ClCompile Include="src\models\fbx\attributes\attributes.cpp" />
     <ClCompile Include="src\models\fbx\binary\binary.cpp" />
@@ -489,7 +490,9 @@
     <ClCompile Include="src\models\fbx\nodes\nodes.cpp" />
     <ClCompile Include="src\models\fbx\objects\objects.cpp" />
     <ClCompile Include="src\models\fbx\reading\reading.cpp" />
+    <ClCompile Include="src\models\fbx\records\records.cpp" />
     <ClCompile Include="src\models\fbx\skins\skins.cpp" />
+    <ClCompile Include="src\models\fbx\writing\writing.cpp" />
     <ClCompile Include="src\models\finishing\finishing.cpp" />
     <ClCompile Include="src\models\fitting\fitting.cpp" />
     <ClCompile Include="src\models\fixtures\fixtures.cpp" />
@@ -1090,6 +1093,7 @@
     <ClCompile Include="src\tests\faces_tests\faces_tests.cpp" />
     <ClCompile Include="src\tests\fbx_tests\fbx_tests.cpp" />
     <ClCompile Include="src\tests\fbx_tools\fbx_tools.cpp" />
+    <ClCompile Include="src\tests\fbx_writing_tests\fbx_writing_tests.cpp" />
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp" />
     <ClCompile Include="src\tests\fields_tests\fields_tests.cpp" />
     <ClCompile Include="src\tests\figure_tools\figure_tools.cpp" />
@@ -2106,6 +2110,7 @@
     <ClInclude Include="src\match\online\online.h" />
     <ClInclude Include="src\match\repeating\repeating.h" />
     <ClInclude Include="src\match\voices\voices.h" />
+    <ClInclude Include="src\models\embedding\embedding.h" />
     <ClInclude Include="src\models\fbx\ascii\ascii.h" />
     <ClInclude Include="src\models\fbx\attributes\attributes.h" />
     <ClInclude Include="src\models\fbx\binary\binary.h" />
@@ -2119,7 +2124,9 @@
     <ClInclude Include="src\models\fbx\nodes\nodes.h" />
     <ClInclude Include="src\models\fbx\objects\objects.h" />
     <ClInclude Include="src\models\fbx\reading\reading.h" />
+    <ClInclude Include="src\models\fbx\records\records.h" />
     <ClInclude Include="src\models\fbx\skins\skins.h" />
+    <ClInclude Include="src\models\fbx\writing\writing.h" />
     <ClInclude Include="src\models\finishing\finishing.h" />
     <ClInclude Include="src\models\fitting\fitting.h" />
     <ClInclude Include="src\models\fixtures\fixtures.h" />
@@ -2754,6 +2761,7 @@
     <ClInclude Include="src\tests\faces_tests\faces_tests.h" />
     <ClInclude Include="src\tests\fbx_tests\fbx_tests.h" />
     <ClInclude Include="src\tests\fbx_tools\fbx_tools.h" />
+    <ClInclude Include="src\tests\fbx_writing_tests\fbx_writing_tests.h" />
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h" />
     <ClInclude Include="src\tests\fields_tests\fields_tests.h" />
     <ClInclude Include="src\tests\figure_tools\figure_tools.h" />

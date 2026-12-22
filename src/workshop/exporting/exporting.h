@@ -12,6 +12,6 @@ namespace workshop {
 
 	bool exporting_model ( action_context& at, const action_values& given, action_result& out );
 
-	stock::text exporting_free ( const stock::text& root, const stock::text& from );
+	stock::text exporting_free ( const stock::text& root, const stock::text& from, const stock::text& kind );
 
 }

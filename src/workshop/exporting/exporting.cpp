@@ -1,6 +1,7 @@
 #include "workshop/exporting/exporting.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/making/making.h"
+#include "models/fbx/writing/writing.h"
 #include "models/glb/glb.h"
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
@@ -13,15 +14,16 @@ void workshop::exporting_register ( action_registry& registry ) {
 
 		{
 			.name = "model_export",
-			.title = "Export as glTF",
-			.description = "Writes a model of the game as a glTF 2.0 file any other tool can read, the way its import settings make it: its parts, materials and pictures, nodes, skins, morph targets, clips, cameras and lights.",
-			.keywords = "gltf glb convert save write model mesh share",
+			.title = "Export a model",
+			.description = "Writes a model of the game as a glTF 2.0 or FBX file any other tool can read, the way its import settings make it: its parts, materials and pictures, nodes, skins, morph targets, clips, cameras and lights.",
+			.keywords = "gltf glb fbx convert save write model mesh share",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = exporting_model,
 			.arguments = {
 				{ .name = "path", .tip = "A model in the game's folder, relative to it", .required = true },
-				{ .name = "to", .tip = "The .glb or .gltf file to write, relative to the game's folder; none for a new .glb beside the model", .fallback = "" },
+				{ .name = "to", .tip = "The .glb, .gltf or .fbx file to write, relative to the game's folder; none for a new file beside the model", .fallback = "" },
+				{ .name = "as", .tip = "The kind of new file to write beside the model: glb, gltf or fbx", .fallback = "glb" },
 				{ .name = "replace", .kind = argument_kind::TRUTH, .tip = "Whether to write over a file that is there", .fallback = "false" }
 			}
 		}
@@ -32,7 +34,7 @@ void workshop::exporting_register ( action_registry& registry ) {
 
 }
 
-stock::text workshop::exporting_free ( const stock::text& root, const stock::text& from ) {
+stock::text workshop::exporting_free ( const stock::text& root, const stock::text& from, const stock::text& kind ) {
 
 	stock::text start = stock::path_join ( stock::path_parent ( from ), stock::path_stem ( from ) );
 
@@ -45,7 +47,7 @@ stock::text workshop::exporting_free ( const stock::text& root, const stock::tex
 		if ( i > 1 )
 			name.letter ( ' ' ).number ( i );
 
-		name.add ( ".glb" );
+		name.letter ( '.' ).add ( kind );
 
 		if ( !os::file_exists ( stock::path_join ( root, name.get ( ) ) ) )
 			return name.take ( );
@@ -60,6 +62,7 @@ bool workshop::exporting_model ( action_context& at, const action_values& given,
 
 	stock::text root = browsing_root ( *at.game );
 	stock::text named ( given.get ( "to" ) );
+	stock::text kind ( given.get ( "as" ) );
 	stock::text from;
 	stock::text to;
 	models::model shape;
@@ -73,8 +76,16 @@ bool workshop::exporting_model ( action_context& at, const action_values& given,
 
 	}
 
+	if ( !( kind == "glb" || kind == "gltf" || kind == "fbx" ) ) {
+
+		out.message = stock::text ( "a model is written as glb, gltf or fbx" );
+
+		return false;
+
+	}
+
 	if ( named.empty ( ) )
-		to = exporting_free ( root, from );
+		to = exporting_free ( root, from, kind );
 	else if ( !making_relative ( root, named, to ) ) {
 
 		out.message = stock::writer ( ).add ( "the file to write must be inside the game's folder, " ).add ( root ).take ( );
@@ -99,7 +110,10 @@ bool workshop::exporting_model ( action_context& at, const action_values& given,
 
 	}
 
-	if ( !models::glb_save ( shape, stock::path_join ( root, to ), out.message ) )
+	bool fbx = stock::equal_folded ( stock::path_extension ( to ).get ( ), "fbx" );
+	bool written = fbx ? models::fbx_save ( shape, stock::path_join ( root, to ), out.message ) : models::glb_save ( shape, stock::path_join ( root, to ), out.message );
+
+	if ( !written )
 		return false;
 
 	out.value = to;

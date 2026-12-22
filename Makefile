@@ -482,6 +482,7 @@ SOURCES = \
 	src/match/online/online.cpp \
 	src/match/repeating/repeating.cpp \
 	src/match/voices/voices.cpp \
+	src/models/embedding/embedding.cpp \
 	src/models/fbx/ascii/ascii.cpp \
 	src/models/fbx/attributes/attributes.cpp \
 	src/models/fbx/binary/binary.cpp \
@@ -495,7 +496,9 @@ SOURCES = \
 	src/models/fbx/nodes/nodes.cpp \
 	src/models/fbx/objects/objects.cpp \
 	src/models/fbx/reading/reading.cpp \
+	src/models/fbx/records/records.cpp \
 	src/models/fbx/skins/skins.cpp \
+	src/models/fbx/writing/writing.cpp \
 	src/models/finishing/finishing.cpp \
 	src/models/fitting/fitting.cpp \
 	src/models/fixtures/fixtures.cpp \
@@ -1122,6 +1125,7 @@ SOURCES = \
 	src/tests/faces_tests/faces_tests.cpp \
 	src/tests/fbx_tests/fbx_tests.cpp \
 	src/tests/fbx_tools/fbx_tools.cpp \
+	src/tests/fbx_writing_tests/fbx_writing_tests.cpp \
 	src/tests/feeding_tests/feeding_tests.cpp \
 	src/tests/fields_tests/fields_tests.cpp \
 	src/tests/figure_tools/figure_tools.cpp \
@@ -2138,6 +2142,7 @@ HEADERS = \
 	src/match/online/online.h \
 	src/match/repeating/repeating.h \
 	src/match/voices/voices.h \
+	src/models/embedding/embedding.h \
 	src/models/fbx/ascii/ascii.h \
 	src/models/fbx/attributes/attributes.h \
 	src/models/fbx/binary/binary.h \
@@ -2151,7 +2156,9 @@ HEADERS = \
 	src/models/fbx/nodes/nodes.h \
 	src/models/fbx/objects/objects.h \
 	src/models/fbx/reading/reading.h \
+	src/models/fbx/records/records.h \
 	src/models/fbx/skins/skins.h \
+	src/models/fbx/writing/writing.h \
 	src/models/finishing/finishing.h \
 	src/models/fitting/fitting.h \
 	src/models/fixtures/fixtures.h \
@@ -2799,6 +2806,7 @@ HEADERS = \
 	src/tests/faces_tests/faces_tests.h \
 	src/tests/fbx_tests/fbx_tests.h \
 	src/tests/fbx_tools/fbx_tools.h \
+	src/tests/fbx_writing_tests/fbx_writing_tests.h \
 	src/tests/feeding_tests/feeding_tests.h \
 	src/tests/fields_tests/fields_tests.h \
 	src/tests/figure_tools/figure_tools.h \

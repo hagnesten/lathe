@@ -1549,6 +1549,9 @@
     <Filter Include="src\models">
       <UniqueIdentifier>{499922C2-4078-42CE-3BC3-672DFE0C8A7E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\embedding">
+      <UniqueIdentifier>{1C70EA21-A1D4-99C6-4E2D-01EED5FA456E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\fbx">
       <UniqueIdentifier>{F34B2249-C9D7-B257-C020-5B3702F05DE5}</UniqueIdentifier>
     </Filter>
@@ -1591,8 +1594,14 @@
     <Filter Include="src\models\fbx\reading">
       <UniqueIdentifier>{4ABB7597-241D-2347-0F94-714D5B224AC9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\fbx\records">
+      <UniqueIdentifier>{2C2EE33C-C9B1-89BB-8AAE-2FB1CB214349}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\fbx\skins">
       <UniqueIdentifier>{0A844195-F0FA-1F67-5F73-11A2B4D76DD4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\writing">
+      <UniqueIdentifier>{3B0E576B-1EC8-28F6-4C2F-478D2CCFFDE1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\finishing">
       <UniqueIdentifier>{FC2D4E50-7C4F-96ED-4A56-DC67B5FF1657}</UniqueIdentifier>
@@ -3726,6 +3735,9 @@
     </Filter>
     <Filter Include="src\tests\fbx_tools">
       <UniqueIdentifier>{07E730F0-9510-4C8C-B2BC-9323CD87943D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\fbx_writing_tests">
+      <UniqueIdentifier>{99107801-4B24-7034-1629-3FE1259C225D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\feeding_tests">
       <UniqueIdentifier>{ACAAB120-B479-231F-89B6-65F36A585BE8}</UniqueIdentifier>
@@ -6825,6 +6837,9 @@
     <ClCompile Include="src\match\voices\voices.cpp">
       <Filter>src\match\voices</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\embedding\embedding.cpp">
+      <Filter>src\models\embedding</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp">
       <Filter>src\models\fbx\ascii</Filter>
     </ClCompile>
@@ -6864,8 +6879,14 @@
     <ClCompile Include="src\models\fbx\reading\reading.cpp">
       <Filter>src\models\fbx\reading</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\fbx\records\records.cpp">
+      <Filter>src\models\fbx\records</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\skins\skins.cpp">
       <Filter>src\models\fbx\skins</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\writing\writing.cpp">
+      <Filter>src\models\fbx\writing</Filter>
     </ClCompile>
     <ClCompile Include="src\models\finishing\finishing.cpp">
       <Filter>src\models\finishing</Filter>
@@ -8666,6 +8687,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\fbx_tools\fbx_tools.cpp">
       <Filter>src\tests\fbx_tools</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\fbx_writing_tests\fbx_writing_tests.cpp">
+      <Filter>src\tests\fbx_writing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp">
       <Filter>src\tests\feeding_tests</Filter>
@@ -11711,6 +11735,9 @@
     <ClInclude Include="src\match\voices\voices.h">
       <Filter>src\match\voices</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\embedding\embedding.h">
+      <Filter>src\models\embedding</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\fbx\ascii\ascii.h">
       <Filter>src\models\fbx\ascii</Filter>
     </ClInclude>
@@ -11750,8 +11777,14 @@
     <ClInclude Include="src\models\fbx\reading\reading.h">
       <Filter>src\models\fbx\reading</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\fbx\records\records.h">
+      <Filter>src\models\fbx\records</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\fbx\skins\skins.h">
       <Filter>src\models\fbx\skins</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\writing\writing.h">
+      <Filter>src\models\fbx\writing</Filter>
     </ClInclude>
     <ClInclude Include="src\models\finishing\finishing.h">
       <Filter>src\models\finishing</Filter>
@@ -13654,6 +13687,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\fbx_tools\fbx_tools.h">
       <Filter>src\tests\fbx_tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\fbx_writing_tests\fbx_writing_tests.h">
+      <Filter>src\tests\fbx_writing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h">
       <Filter>src\tests\feeding_tests</Filter>

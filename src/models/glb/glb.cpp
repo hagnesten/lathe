@@ -1,8 +1,7 @@
 #include "models/glb/glb.h"
+#include "models/embedding/embedding.h"
 #include "models/fixtures/fixtures.h"
 #include "models/gltf/gltf.h"
-#include "image/decoding/decoding.h"
-#include "image/png/png.h"
 #include "os/files/files/files.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/math/scalar/scalar.h"
@@ -444,7 +443,7 @@ int32_t models::glb_material_of ( glb_file& file, int32_t part ) {
 	const int32_t images [ 5 ] = { one.image, one.bumps, one.finish, one.glow_image, one.shade_image };
 
 	for ( int32_t m = 0; m < file.materials.count ( ); m++ )
-		if ( glb_material_same ( from.parts [ file.materials [ m ] ], one ) )
+		if ( embedding_same_look ( from.parts [ file.materials [ m ] ], one ) )
 			return m;
 
 	for ( int32_t image : images )
@@ -457,40 +456,16 @@ int32_t models::glb_material_of ( glb_file& file, int32_t part ) {
 
 }
 
-bool models::glb_material_same ( const model_part& a, const model_part& b ) {
-
-	bool same = a.material == b.material && a.metal == b.metal && a.rough == b.rough && a.image == b.image && a.bumps == b.bumps && a.finish == b.finish && a.bump_scale == b.bump_scale && a.glow_image == b.glow_image && a.shade_image == b.shade_image && a.shade_strength == b.shade_strength && a.cutout == b.cutout;
-
-	return same && stock::bytes_equal ( a.color, b.color, sizeof ( a.color ) ) && stock::bytes_equal ( a.glow, b.glow, sizeof ( a.glow ) );
-
-}
-
 bool models::glb_image_add ( glb_file& file, int32_t image ) {
 
-	const model_image& one = file.from->images [ image ];
-	const uint8_t* bytes = one.bytes.data ( );
-	int32_t count = one.bytes.count ( );
-	const uint8_t png [ 4 ] = { 0x89, 'P', 'N', 'G' };
-	stock::list < uint8_t > written;
+	stock::list < uint8_t > bytes;
 	glb_picture made;
 
-	made.jpeg = count > 3 && bytes [ 0 ] == 0xFF && bytes [ 1 ] == 0xD8 && bytes [ 2 ] == 0xFF;
-	made.name = stock::path_stem ( one.name );
+	if ( !embedding_picture ( file.from->images [ image ], bytes, made.jpeg ) )
+		return false;
 
-	if ( !made.jpeg && ( count < 4 || !stock::bytes_equal ( bytes, png, 4 ) ) ) {
-
-		image::picture read;
-		stock::text why;
-
-		if ( count == 0 || !image::decoding_read ( bytes, count, "", read, why ) || !image::png_write ( read, written ) )
-			return false;
-
-		bytes = written.data ( );
-		count = written.count ( );
-
-	}
-
-	made.span = glb_span_add ( file, bytes, count, 0 );
+	made.name = stock::path_stem ( file.from->images [ image ].name );
+	made.span = glb_span_add ( file, bytes.data ( ), bytes.count ( ), 0 );
 
 	if ( made.span < 0 )
 		return false;

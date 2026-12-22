@@ -84,6 +84,7 @@
 #include "tests/exr_tests/exr_tests.h"
 #include "tests/faces_tests/faces_tests.h"
 #include "tests/fbx_tests/fbx_tests.h"
+#include "tests/fbx_writing_tests/fbx_writing_tests.h"
 #include "tests/feeding_tests/feeding_tests.h"
 #include "tests/fields_tests/fields_tests.h"
 #include "tests/figures_tests/figures_tests.h"
@@ -479,6 +480,7 @@ void tests::areas_add ( suite& into ) {
 	exr_tests ( into );
 	faces_tests ( into );
 	fbx_tests ( into );
+	fbx_writing_tests ( into );
 	feeding_tests ( into );
 	fields_tests ( into );
 	figures_tests ( into );

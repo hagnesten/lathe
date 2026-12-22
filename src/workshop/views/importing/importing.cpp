@@ -6,6 +6,7 @@
 #include "workshop/views/inspector/inspector.h"
 #include "gui/paint/paint.h"
 #include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/button/button.h"
 #include "gui/widgets/check/check.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
@@ -97,13 +98,13 @@ void workshop::views_importing_head ( shell& made ) {
 	gui::keep_start ( ui, named );
 	ui.nodes [ named ].want_height = made.look.control_height;
 
-	if ( content::kinds_of ( tuning.path ) == content::asset_kind::MODEL && shell_icon_tool ( made, "Export as glTF, beside this file", "model_export", gui::glyph::SAVE, gui::tone::NONE ) )
-		shell_act ( made, stock::writer ( ).add ( "model_export path=" ).add ( actions_quoted ( querying_relative ( browsing_root ( *made.at->game ), tuning.path ) ) ).take ( ).get ( ) );
-
 	if ( shell_icon_tool ( made, "Back to the selection", "", gui::glyph::CLOSE, gui::tone::NONE ) )
 		tuning.path = stock::text ( );
 
 	gui::end ( ui );
+
+	if ( content::kinds_of ( tuning.path ) == content::asset_kind::MODEL )
+		views_importing_export ( made );
 
 	if ( tuning_whole ( tuning.path ) ) {
 
@@ -305,5 +306,31 @@ void workshop::views_importing_links ( shell& made, const char* words, const sto
 
 	if ( files.count ( ) > IMPORTING_LINKS_MOST )
 		gui::label ( ui, stock::writer ( ).add ( "and " ).number ( files.count ( ) - IMPORTING_LINKS_MOST ).add ( " more" ).take ( ).get ( ), gui::tone::TEXT_DIM );
+
+}
+
+void workshop::views_importing_export ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	const char* const kinds [ 2 ] = { "glb", "fbx" };
+	const char* const titles [ 2 ] = { "glTF", "FBX" };
+	const char* const tips [ 2 ] = { "Export as glTF, beside this file", "Export as FBX, beside this file" };
+	int32_t line = gui::row ( ui, "file export", made.look.space_small );
+
+	gui::align ( ui, line, gui::node_align::CENTER );
+	gui::grow ( ui, gui::label ( ui, "Export beside this file", gui::tone::TEXT_DIM ), 1.0f );
+
+	for ( int32_t k = 0; k < 2; k++ ) {
+
+		int32_t button = ui.nodes.count ( );
+
+		if ( gui::button ( ui, titles [ k ] ) )
+			shell_act ( made, stock::writer ( ).add ( "model_export path=" ).add ( actions_quoted ( querying_relative ( browsing_root ( *made.at->game ), made.tuning.path ) ) ).add ( " as=" ).add ( kinds [ k ] ).take ( ).get ( ) );
+
+		gui::tip ( ui, button, tips [ k ] );
+
+	}
+
+	gui::end ( ui );
 
 }
