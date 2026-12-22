@@ -10,7 +10,7 @@
 #include "physics/dynamics/zones/zones.h"
 #include "play/strands/strands.h"
 
-#define SHARING_TYPES 16
+#define SHARING_TYPES 17
 
 namespace play {
 
@@ -79,6 +79,13 @@ namespace play {
 
 	};
 
+	struct shared_motion {
+
+		stock::vector3 velocity;
+		stock::vector3 angular_velocity;
+
+	};
+
 	struct shared_space {
 
 		os::shared_lock guard;
@@ -112,6 +119,7 @@ namespace play {
 		stock::list < shared_map > maps;
 		stock::list < world::entity > changed;
 		stock::list < uint8_t > asked;
+		stock::list < shared_motion > before;
 		int64_t builds = 0;
 		int64_t reads = 0;
 

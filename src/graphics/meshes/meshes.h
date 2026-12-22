@@ -145,6 +145,9 @@ namespace graphics {
 		float lean [ 2 ] = { };
 		float top [ 4 ] = { };
 		stock::shared < mesh_sheet > sheet;
+		int32_t sheet_first = 0;
+		int32_t sheet_count = 0;
+		int32_t part = 0;
 
 	};
 

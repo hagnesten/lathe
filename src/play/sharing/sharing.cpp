@@ -79,7 +79,8 @@ void play::sharing_types ( const world::world& in, bool flat, int32_t* out ) {
 		flat ? TYPES_NONE : types.model_3d,
 		flat ? types.conveyor_2d : types.conveyor_3d,
 		flat ? types.one_way_2d : types.one_way_3d,
-		flat ? types.outline_2d : TYPES_NONE
+		flat ? types.outline_2d : TYPES_NONE,
+		flat ? TYPES_NONE : types.broken_3d
 
 	};
 
@@ -494,8 +495,15 @@ void play::sharing_put ( world::world& in, shared_space& of, world::entity one, 
 		attaching_shapes ( in, parts, of.flat, of.space, made );
 		sharing_reuse_all ( of, made );
 
-		if ( at != SPACE_NONE )
+		if ( at != SPACE_NONE ) {
+
 			sharing_free ( of, at );
+
+			for ( const physics::contact& touch : of.contacts )
+				if ( touch.touching && ( touch.a == at || touch.b == at ) )
+					physics::space_wake ( of.space, touch.a == at ? touch.b : touch.a );
+
+		}
 
 	}
 

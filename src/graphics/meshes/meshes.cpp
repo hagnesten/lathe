@@ -961,7 +961,7 @@ bool graphics::meshes_file_here ( const mesh_drawer& drawer, const mesh_item& it
 
 	slot = -1;
 
-	if ( !item.file.empty ( ) && ( !casters_only || item.casts ) && materials_blend ( drawer, item ) == blend )
+	if ( !item.file.empty ( ) && !item.sheet.get ( ) && ( !casters_only || item.casts ) && materials_blend ( drawer, item ) == blend )
 		slot = meshes_file_find ( drawer, item.file );
 
 	return slot >= 0;

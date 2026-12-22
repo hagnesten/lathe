@@ -2,6 +2,7 @@
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
 #include "play/joint_lines/joint_lines.h"
+#include "play/break_looks/break_looks.h"
 #include "play/drape_looks/drape_looks.h"
 #include "play/draping/draping.h"
 #include "play/rope_looks/rope_looks.h"
@@ -101,6 +102,7 @@ void workshop::views_space_collider ( world::world& in, world::entity one, const
 	draw ( play::surface_lines ( in, one, false, outline ), acting );
 	draw ( play::rope_looks_lines ( in, one, false, outline ), solid );
 	draw ( play::drape_looks_lines ( in, one, outline ), solid );
+	draw ( play::break_looks_lines ( in, one, outline ), acting );
 	draw ( play::vehicle_lines ( in, one, outline ), acting );
 	draw ( play::moving_lines ( in, one, outline ), solid );
 
@@ -575,6 +577,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::finishing_gather ( open, origin, view.items );
 		play::rope_looks_gather ( open, origin, view.items );
 		play::drape_looks_gather ( open, origin, view.items );
+		play::break_looks_gather ( open, origin, view.items );
 		play::drawing_sprites_gather ( open, origin, ahead, view.items );
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, view.items );
 		open.shown = nullptr;

@@ -132,7 +132,7 @@ int32_t physics::outlines_ear ( const stock::list < stock::vector2 >& points, co
 
 			stock::vector2 p = points [ left [ ( i + j ) % count ] ];
 
-			clear = !( outlines_corner ( a, b, p ) >= 0.0f && outlines_corner ( b, c, p ) >= 0.0f && outlines_corner ( c, a, p ) >= 0.0f );
+			clear = p == a || p == b || p == c || !( outlines_corner ( a, b, p ) >= 0.0f && outlines_corner ( b, c, p ) >= 0.0f && outlines_corner ( c, a, p ) >= 0.0f );
 
 		}
 

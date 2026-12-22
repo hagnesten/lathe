@@ -226,6 +226,7 @@ void tests::physics_hulls_hold_corners_nearly_level_with_a_face ( check& report 
 	report.same ( held, 2000, "and every corner lies inside its hull" );
 
 }
+
 void tests::physics_hulls_refuse_degenerate_points ( check& report ) {
 
 	physics::hull made;

@@ -31,6 +31,7 @@ namespace physics {
 		float density = 0.0f;
 		stock::vector3 flow;
 		float gust = 0.0f;
+		float smash = 0.0f;
 		float drag = 0.0f;
 		float turn_drag = 0.0f;
 

@@ -1281,8 +1281,9 @@ namespace lathe {
 		float drag = 0.0f;
 		float turn_drag = 0.0f;
 		uint32_t layers = 0xFFFFFFFFu;
+		float smash = 0.0f;
 		bool by_mass = true;
-		bool spare [ 3 ] = { };
+		bool spare [ 7 ] = { };
 
 	};
 
@@ -1365,6 +1366,67 @@ namespace lathe {
 		entity joint;
 		float force = 0.0f;
 		float torque = 0.0f;
+
+	};
+
+	enum break_hold : uint32_t {
+
+		BREAK_LOOSE = 0,
+		BREAK_BOTTOM = 1,
+		BREAK_TOP = 2,
+		BREAK_SIDES = 3,
+		BREAK_ROUND = 4
+
+	};
+
+	struct breakable_3d {
+
+		int32_t pieces = 24;
+		uint32_t seed = 1;
+		float crowd = 0.0f;
+		float strength = 50.0f;
+		float reach = 0.5f;
+		uint32_t hold = BREAK_BOTTOM;
+		float density = 2000.0f;
+		float keep = 0.0f;
+		vector4 inside_color = { 0.6f, 0.6f, 0.6f, 1.0f };
+		text inside;
+
+	};
+
+	enum broken_shape : uint32_t {
+
+		BROKEN_CUBE = 0,
+		BROKEN_SPHERE = 1,
+		BROKEN_CYLINDER = 2,
+		BROKEN_CONE = 3,
+		BROKEN_MODEL = 4
+
+	};
+
+	struct broken_3d {
+
+		int64_t since = 0;
+		text model;
+		uint32_t shape = BROKEN_CUBE;
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float metal = 0.0f;
+		float rough = 0.5f;
+		vector3 hit;
+		vector3 middle;
+		uint32_t held [ 8 ] = { };
+		uint32_t spare = 0;
+
+	};
+
+	struct break_3d {
+
+		entity whole;
+		entity by;
+		vector3 point;
+		float impulse = 0.0f;
+		int32_t loose = 0;
+		uint32_t spare = 0;
 
 	};
 
@@ -1489,6 +1551,8 @@ namespace lathe {
 		vector3 gravity = { 0.0f, -9.81f, 0.0f };
 		vector2 gravity_2d = { 0.0f, -9.81f };
 		int32_t substeps = 4;
+		int32_t debris = 1000;
+		uint32_t spare = 0;
 		uint32_t layers [ 32 ] = {
 
 			0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu,

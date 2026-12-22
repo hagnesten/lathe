@@ -34,7 +34,7 @@
 #define TYPES_COLLIDER_2D_SIZE 56
 #define TYPES_COLLISION_3D_SIZE 56
 #define TYPES_COLLISION_2D_SIZE 48
-#define TYPES_PHYSICS_SETTINGS_SIZE 152
+#define TYPES_PHYSICS_SETTINGS_SIZE 160
 #define TYPES_PHYSICS_LAYERS 32
 #define TYPES_BODY_DYNAMIC 0u
 #define TYPES_BODY_KINEMATIC 1u
@@ -269,6 +269,9 @@ namespace world {
 		int32_t joint_axes_3d = TYPES_NONE;
 		int32_t joint_pose_3d = TYPES_NONE;
 		int32_t joint_break = TYPES_NONE;
+		int32_t breakable_3d = TYPES_NONE;
+		int32_t broken_3d = TYPES_NONE;
+		int32_t break_3d = TYPES_NONE;
 		int32_t rope_3d = TYPES_NONE;
 		int32_t rope_2d = TYPES_NONE;
 		int32_t outline_2d = TYPES_NONE;

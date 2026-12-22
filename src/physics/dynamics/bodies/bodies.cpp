@@ -47,6 +47,7 @@ void physics::bodies_weigh ( body& one, mass_facts facts, float given_mass ) {
 		one.inverse_inertia = inverse;
 
 }
+
 void physics::bodies_place ( body& one, const pose& place ) {
 
 	one.place = place;

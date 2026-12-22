@@ -221,6 +221,7 @@ void play::draping_body ( const world::world& in, const lathe::soft_body_3d& fro
 	out.mark = stock::hash_bytes ( &from, sizeof ( from ) );
 
 }
+
 physics::pose play::draping_place ( const world::world& in, world::entity one ) {
 
 	world::placed_transform placed = drawing_place ( in, one );
@@ -242,6 +243,7 @@ uint64_t play::draping_set ( const drape_soft& what, const shared_space& of, con
 	return hash;
 
 }
+
 void play::draping_pins ( const world::world& in, stock::list < drape_pin >& out ) {
 
 	stock::list < world::entity > found;
@@ -293,6 +295,7 @@ bool play::draping_edge ( const drape_soft& what, int32_t point ) {
 	return what.hold == lathe::CLOTH_ROUND && ( side || row == 0 || row == what.want.rows );
 
 }
+
 void play::draping_hold ( const forming_cloth& cloth, const drape_soft& what, const physics::pose& at, world::entity one, const stock::list < drape_pin >& pins, drape& of, stock::list < physics::soft_pin >& out ) {
 
 	const stock::list < stock::vector3 >& rest = cloth.form.get ( )->rest;

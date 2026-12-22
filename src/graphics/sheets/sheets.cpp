@@ -89,19 +89,35 @@ bool graphics::sheets_draw ( mesh_drawer& drawer, gpu::commands list, const mesh
 		if ( !drawn ( one ) )
 			continue;
 
-		gpu::bind_set look = meshes_item_set ( drawer, one, casters_only );
+		int32_t slot = one.file.empty ( ) ? -1 : meshes_file_find ( drawer, one.file );
+		const models::model_part* part = slot >= 0 && one.part < drawer.files [ slot ].parts.count ( ) ? &drawer.files [ slot ].parts [ one.part ] : nullptr;
+		mesh_instance made = meshes_instance ( one );
+		mesh_part_look look;
 
-		if ( !look.value )
+		if ( part && meshes_part_look ( drawer, drawer.files [ slot ], *part, one, casters_only, look ) ) {
+
+			stock::bytes_copy ( made.color, look.color, 16 );
+			stock::bytes_copy ( made.surface, look.surface, 16 );
+			stock::bytes_copy ( made.glow, look.glow, 16 );
+
+		} else if ( !part ) {
+
+			look.set = meshes_item_set ( drawer, one, casters_only );
+
+		}
+
+		if ( !look.set.value )
 			continue;
 
 		const sheet_place* place = sheets_put ( drawer, *one.sheet.get ( ) );
-		mesh_instance made = meshes_instance ( one );
 
 		if ( !place )
 			return false;
 
+		int32_t corners = one.sheet_count > 0 ? one.sheet_count : one.sheet.get ( )->corners.count ( );
+
 		stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
-		fine = ( casters_only || meshes_paint ( drawer, list, one ) ) && gpu::bind_set_use ( list, 2, look ) && gpu::vertices_set ( list, 0, place->buffer, place->points ) && gpu::indices_set ( list, place->buffer, place->corners, true ) && gpu::draw_indexed ( list, one.sheet.get ( )->corners.count ( ), 1, 0, 0, written );
+		fine = ( casters_only || meshes_paint ( drawer, list, one ) ) && gpu::bind_set_use ( list, 2, look.set ) && gpu::vertices_set ( list, 0, place->buffer, place->points ) && gpu::indices_set ( list, place->buffer, place->corners, true ) && gpu::draw_indexed ( list, corners, 1, one.sheet_first, 0, written );
 		written++;
 		drawer.draws++;
 

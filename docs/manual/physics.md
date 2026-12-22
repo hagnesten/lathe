@@ -217,6 +217,44 @@ A `soft_body_3d` turns its entity into something that gives way: jelly, foam, ru
 [Pins](#cloth) hold a soft body as they hold cloth, [force zones](#force-zones) pull it, and in water it floats as deep as it weighs. Moving its entity, from a script or the editor, moves it whole and keeps its shape and speed. It sleeps when it rests.
 
 Soft bodies and cloths pass through each other, and rays and sweeps do not meet them. Each meets rigid bodies at the points of its surface.
+
+## Breaking things
+
+![The scene view paused at tick 45: a ball has gone through a brick wall and a pebble through a pane of glass, a vase lies in shards and a post falls over its broken foot](../media/breaking.png)
+
+A `breakable_3d` breaks its entity into pieces when something hits it hard enough. It works on what the entity shows: a cube, ball, cylinder, cone or a closed model. **Entity > Breakable** (`breakable_add id=@...`) adds one, with a collider when there is none, or makes a wall when nothing is chosen. The edges of the pieces are drawn while it is selected.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `pieces` | 24 | how many it can break into, at most 256 |
+| `seed` | 1 | another number breaks it another way |
+| `crowd` | 0 | how much the pieces crowd around the first hit, as in glass: 0 cuts it beforehand, anything more when it is hit |
+| `strength` | 50 | the hit it withstands, in newton seconds: 10 kg at 5 m/s hit with 50 |
+| `reach` | 0.5 | how far from a hit, in meters, half of it arrives, so harder hits break more off |
+| `hold` | bottom | where a thing that does not move is fixed: loose, bottom, top, sides or round |
+| `density` | 2000 | what its pieces weigh, in kilograms a cubic meter; a dynamic body shares out its own mass instead |
+| `keep` | 0 | seconds until loose pieces shrink away; 0 keeps them |
+| `inside_color`, `inside` | gray, none | the color and the picture of the broken sides |
+
+A hit is the speed at which two bodies meet, times the mass behind it; a heavy thing that only rests on it does not break it. The pieces near the hit come loose one by one. What is left stays in one part while its pieces touch each other, and parts that no longer reach the place where `hold` fixes them fall. A part breaks again when it is hit again. What hit it loses only the push that `strength` took, so a cannonball goes on through a wall.
+
+The pieces fill the shape exactly, but each collides as the convex shape around it, so the pieces of a pipe or a bowl start out a little into each other and move apart.
+
+The entity keeps the part that is still held, or else the largest. Each other part becomes an entity of its own with a `rigid_body_3d`, a `collider_3d`, a `breakable_3d` and a `broken_3d`, which says what it came from. `debris` in the [physics settings](#settings-and-layers) is the most loose parts there are at once; the oldest go first.
+
+A [force zone](#force-zones) with `smash` breaks things without touching them: every piece in it comes loose from things whose `strength` is no more than `smash`. An explosion is a `draw` zone with a `pull` below 0 and `smash`, there for a few ticks.
+
+Each break sends a `break_3d` event with the entity that broke (`whole`), what hit it (`by`), the `point`, the `impulse` and how many pieces came `loose`, read in the after-tick phase:
+
+```
+void game::shatter ( lathe::events < lathe::break_3d > breaks, lathe::sounds out ) {
+
+	for ( const lathe::break_3d& one : breaks )
+		out.play ( "crack", one.impulse / 1000.0f );
+
+}
+```
+
 ## Force zones
 
 ![The scene view paused at tick 240: a raft carrying a crate, a ball and a barrel float in a block of water and drift with its flow, and a stone lies on the bottom](../media/force-zones.png)
@@ -233,6 +271,7 @@ A `force_zone_3d` acts on every dynamic body inside the collider of its own enti
 | `density` | 1000 | for water, kilograms a cubic meter |
 | `flow` | 0 0 0 | how fast the air or water itself moves, turned with the entity; it blows on [cloth](#cloth) |
 | `gust` | 0 | how much the air swells and turns as it passes cloth: 0 is steady, 1 is stormy |
+| `smash` | 0 | breaks [breakable things](#breaking-things) inside whose `strength` is no more than this |
 | `drag`, `turn_drag` | 0, 0 | how fast a body takes on the flow's speed and stops turning, per second |
 | `layers` | all | the physics layers it acts on, a bit each |
 | `by_mass` | on | push and pull give every body the same acceleration, in meters a second squared; off gives every body the same force, in newtons |
@@ -520,7 +559,7 @@ With a `seer`, a server answers for the world as that player saw it, like `cast_
 
 ## Settings and layers
 
-The `physics_settings` resource holds `gravity` (0, -9.81, 0), `gravity_2d` (0, -9.81), `substeps` (4, at most 16) and `layers`, 32 masks: two colliders touch only when bit `b` of `layers [ a ]` and bit `a` of `layers [ b ]` are both set, for `a` and `b` their layers. All bits are set at first, so everything touches everything.
+The `physics_settings` resource holds `gravity` (0, -9.81, 0), `gravity_2d` (0, -9.81), `substeps` (4, at most 16), `debris` (1000, the most loose pieces of [broken things](#breaking-things) at once; 0 for no limit) and `layers`, 32 masks: two colliders touch only when bit `b` of `layers [ a ]` and bit `a` of `layers [ b ]` are both set, for `a` and `b` their layers. All bits are set at first, so everything touches everything.
 
 A project keeps its layers in its `.project` file, and a game starts with them. The **Physics** page of Settings names layers and has a box for every two of them, checked where they touch. A change is used at once while playing, and a body that slept on what it now passes through falls. The inspector shows a collider's `layer` and the `layers` of walkers, throws and zones by those names.
 

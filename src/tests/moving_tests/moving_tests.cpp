@@ -154,6 +154,7 @@ void tests::moving_takes_the_same_keys_to_the_same_place_at_every_tick_rate ( ch
 	lathe::engine_calls = nullptr;
 
 }
+
 void tests::moving_tells_of_landings_with_their_moment ( check& report ) {
 
 	bodies_bench bench;

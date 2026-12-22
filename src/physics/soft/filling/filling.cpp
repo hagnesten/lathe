@@ -434,6 +434,7 @@ void physics::filling_touch ( const fill_surface& from, const fill_grid& grid, c
 	}
 
 }
+
 void physics::filling_skin ( const fill_surface& from, const fill_grid& grid, soft_form& out ) {
 
 	stock::list < int32_t > order;

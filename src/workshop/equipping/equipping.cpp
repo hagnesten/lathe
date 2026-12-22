@@ -1,4 +1,5 @@
 #include "workshop/equipping/equipping.h"
+#include "play/breaking/breaking.h"
 #include "play/drawing/drawing.h"
 #include "play/forming/forming.h"
 #include "play/bodies/bodies.h"
@@ -155,6 +156,22 @@ void workshop::equipping_register ( action_registry& registry ) {
 	made.menu = stock::text ( "Entity/Soft body" );
 	made.keywords = stock::text ( "physics soft body jelly rubber foam squishy deform bounce flesh balloon tire" );
 	made.run = equipping_soft;
+	actions_register ( registry, made, why );
+
+	action_argument fixed = actions_argument ( "hold", argument_kind::CHOICE, "Where a thing that does not move is fixed: nowhere, at its bottom, top, two sides or all round", false, "bottom" );
+
+	for ( const char* one : equipping_break_holds )
+		fixed.choices.push ( stock::text ( one ) );
+
+	made.arguments.clear ( );
+	made.arguments.push ( fixed );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity to make breakable, as @id; none to make a wall", false, "none" ) );
+	made.name = stock::text ( "breakable_add" );
+	made.title = stock::text ( "Add breakable" );
+	made.description = stock::text ( "Makes an entity break into pieces when it is hit hard: the cube, ball, cylinder, cone or model it shows, with a collider that fits it when it has none. With no entity it makes a wall 4 meters wide. It is one step." );
+	made.menu = stock::text ( "Entity/Breakable" );
+	made.keywords = stock::text ( "physics break destroy destruction shatter fracture smash glass wall debris rubble crumble explode" );
+	made.run = equipping_breakable;
 	actions_register ( registry, made, why );
 
 	const char* cars [ EQUIPPING_VEHICLE_KINDS ] = { "wheels", "tracks", "hover" };
@@ -665,6 +682,59 @@ bool workshop::equipping_cloth ( action_context& at, const action_values& given,
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 	out.message = stock::text ( "hold it at more places with entities that carry a soft_pin_3d" );
+
+	return true;
+
+}
+
+bool workshop::equipping_breakable ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	lathe::broken_3d shown;
+	uint32_t hold = lathe::BREAK_BOTTOM;
+	const char* named = "";
+
+	auto refuse = [ & ] ( const char* why ) {
+
+		out.message = stock::text ( why );
+
+		return false;
+
+	};
+
+	for ( uint32_t i = 0; i < EQUIPPING_BREAK_HOLDS; i++ )
+		if ( stock::equal ( given.get ( "hold" ), equipping_break_holds [ i ] ) )
+			hold = i;
+
+	if ( id && !one.valid ( ) )
+		return refuse ( "there is no entity with that id in the document" );
+
+	if ( id && world::world_has ( in, one, in.types.breakable_3d ) )
+		return refuse ( "the entity is already breakable" );
+
+	if ( id && !play::breaking_state ( in, one, shown ) )
+		return refuse ( "the entity shows no cube, ball, cylinder, cone or model to break" );
+
+	if ( !id ) {
+
+		id = journal_create ( *at.doc );
+
+		if ( !journal_set ( *at.doc, id, "name.value", "\"Wall\"" ) || !journal_set ( *at.doc, id, "position.value", "0 1.25 0" ) || !journal_set ( *at.doc, id, "scale.value", "4 2.5 0.25" ) || !journal_set ( *at.doc, id, "mesh_3d.shape", "0" ) || !journal_set ( *at.doc, id, "collider_3d.shape", "0" ) )
+			return false;
+
+	} else if ( !world::world_has ( in, one, in.types.collider_3d ) && !equipping_collider ( at, id, false, false, false, named, out ) ) {
+
+		return false;
+
+	}
+
+	if ( !journal_set ( *at.doc, id, "breakable_3d.hold", stock::writer ( ).natural ( hold ).get ( ) ) )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( "its strength says how hard a hit it withstands" );
 
 	return true;
 

@@ -112,6 +112,7 @@ void physics::squeezing_turn ( const stock::wide_vector3* from, stock::wide_vect
 	}
 
 }
+
 physics::pose physics::squeezing_fit ( const soft_form& form, const soft_state& of, stock::quaternion near ) {
 
 	pose made;

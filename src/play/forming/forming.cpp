@@ -1,7 +1,9 @@
 #include "play/forming/forming.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "models/loading/loading.h"
+#include "sdk/lathe/lathe.h"
 #include "stock/codecs/hashing/hashing.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/memory/allocator/allocator.h"
 
 constinit play::forming_hold play::forming_now;
@@ -61,17 +63,11 @@ void play::forming_take ( const forming_model& from, stock::vector3 scale, const
 	else
 		forming_make ( from, out );
 
-	if ( forms.count ( ) == FORMING_FORMS_MOST ) {
+	forming_trim ( forms, [ ] ( const forming_form& one ) {
 
-		int32_t kept = 0;
+		return one.ground.holders ( ) > 1;
 
-		for ( forming_form& one : forms )
-			if ( one.ground.holders ( ) > 1 )
-				forms [ kept++ ] = one;
-
-		forms.cut ( kept );
-
-	}
+	} );
 
 	forms.push ( out );
 
@@ -109,6 +105,145 @@ bool play::forming_find_cloth ( const char* path, const forming_weave& want, for
 	}
 
 	return out.problem.empty ( );
+
+}
+
+bool play::forming_find_shards ( const char* path, const forming_crack& want, forming_shards& out ) {
+
+	stock::spin_hold held ( forming_now.guard );
+	const forming_model* from = path [ 0 ] ? &forming_model_of ( path ) : nullptr;
+
+	out = forming_shards ( );
+	out.model = from ? from->hash : 0;
+	out.want = want;
+
+	if ( from && from->failed ) {
+
+		out.problem = from->problem;
+
+		return false;
+
+	}
+
+	if ( !forming_now.open )
+		forming_now.open = stock::create < forming_shelf > ( stock::memory_tag::ASSETS );
+
+	stock::list < forming_shards >& all = forming_now.open->shards;
+
+	for ( const forming_shards& one : all ) {
+
+		if ( one.model != out.model || !( one.want == want ) )
+			continue;
+
+		out = one;
+
+		return out.problem.empty ( );
+
+	}
+
+	physics::fill_surface surface;
+	physics::shard_set set;
+
+	forming_crack_surface ( from, want, surface );
+	physics::shards_build ( surface, want.rule, set, out.problem );
+	out.set = stock::shared < physics::shard_set > ( stock::move ( set ), stock::memory_tag::ASSETS );
+	forming_shard_sheet ( out );
+	forming_trim ( all, [ ] ( const forming_shards& one ) {
+
+		return one.set.holders ( ) > 1;
+
+	} );
+	all.push ( out );
+
+	return out.problem.empty ( );
+
+}
+
+void play::forming_shard_sheet ( forming_shards& made ) {
+
+	const stock::list < physics::shard_piece >& pieces = made.set.get ( )->pieces;
+	graphics::mesh_sheet sheet;
+
+	for ( const physics::shard_piece& piece : pieces )
+		for ( const physics::shard_face& face : piece.faces )
+			made.looks = stock::max ( made.looks, face.look + 1 );
+
+	for ( int32_t look = 0; look <= made.looks; look++ ) {
+
+		for ( const physics::shard_piece& piece : pieces ) {
+
+			made.firsts.push ( sheet.corners.count ( ) );
+
+			for ( const physics::shard_face& face : piece.faces ) {
+
+				bool inside = face.side != SHARDS_OUTSIDE;
+
+				if ( inside ? look != made.looks : look != face.look )
+					continue;
+
+				for ( const physics::shard_corner& corner : face.corners ) {
+
+					sheet.corners.push ( static_cast < uint32_t > ( sheet.corners.count ( ) ) );
+					graphics::sheets_point ( sheet, &corner.at.x, &corner.normal.x, &corner.picture.x );
+
+				}
+
+			}
+
+		}
+
+	}
+
+	made.firsts.push ( sheet.corners.count ( ) );
+	graphics::sheets_seal ( sheet );
+	made.sheet = stock::shared < graphics::mesh_sheet > ( stock::move ( sheet ), stock::memory_tag::RENDER );
+
+}
+
+void play::forming_crack_surface ( const forming_model* from, const forming_crack& want, physics::fill_surface& out ) {
+
+	physics::hull round;
+
+	if ( from ) {
+
+		for ( stock::vector3 point : from->points )
+			out.points.push ( point * want.scale );
+
+		out.pictures = from->pictures;
+		out.corners = from->corners;
+		out.looks = from->looks;
+
+		return;
+
+	}
+
+	if ( want.shape == lathe::BROKEN_CUBE )
+		return physics::filling_box ( want.scale, 1, out );
+
+	if ( want.shape == lathe::BROKEN_SPHERE )
+		return physics::filling_ball ( want.scale, FORMING_ROUND_SIDES / 4, out );
+
+	if ( want.shape == lathe::BROKEN_CONE )
+		physics::hulls_pyramid ( 0.5f, 1.0f, FORMING_ROUND_SIDES, round );
+	else
+		physics::hulls_prism ( 0.5f, 1.0f, FORMING_ROUND_SIDES, round );
+
+	for ( stock::vector3 point : round.points )
+		out.points.push ( point * want.scale );
+
+	for ( const physics::hull_face& face : round.faces ) {
+
+		int32_t first = round.edges [ face.edge ].origin;
+
+		for ( int32_t edge = round.edges [ face.edge ].next; round.edges [ round.edges [ edge ].next ].origin != first; edge = round.edges [ edge ].next ) {
+
+			out.corners.push ( first );
+			out.corners.push ( round.edges [ edge ].origin );
+			out.corners.push ( round.edges [ round.edges [ edge ].next ].origin );
+
+		}
+
+	}
 
 }
 
@@ -301,6 +436,12 @@ void play::forming_read ( forming_model& made ) {
 
 	for ( uint32_t one : data.indices )
 		made.corners.push ( static_cast < int32_t > ( one ) );
+
+	made.looks.resize ( data.indices.count ( ) / 3 );
+
+	for ( int32_t i = 0; i < data.parts.count ( ); i++ )
+		for ( int32_t c = 0; c < data.parts [ i ].index_count; c += 3 )
+			made.looks [ ( data.parts [ i ].first_index + c ) / 3 ] = i;
 
 	made.hash = stock::hash_bytes ( made.points.data ( ), static_cast < int64_t > ( made.points.count ( ) ) * sizeof ( stock::vector3 ) );
 	made.hash = stock::hash_bytes ( made.corners.data ( ), static_cast < int64_t > ( made.corners.count ( ) ) * 4, made.hash );

@@ -286,7 +286,7 @@ uint64_t graphics::shadows_key ( const mesh_drawer& drawer, const mesh_light& li
 		if ( !item.casts || materials_blend ( drawer, item ) != MESH_BLEND_OPAQUE )
 			continue;
 
-		const uint64_t looks [ 12 ] = { reinterpret_cast < uint64_t > ( item.material.at ), reinterpret_cast < uint64_t > ( item.file.at ), reinterpret_cast < uint64_t > ( item.picture.at ), meshes_pose_key ( item ), stock::float_bits ( item.cutout ), stock::float_bits ( item.color [ 3 ] ), stock::float_bits ( item.fill ), stock::float_bits ( item.lean [ 0 ] ), stock::float_bits ( item.lean [ 1 ] ), item.others ? 1ull : 0ull, stock::hash_bytes ( item.materials.data ( ), static_cast < int64_t > ( item.materials.count ( ) ) * static_cast < int64_t > ( sizeof ( stock::name ) ), 0 ), item.sheet.get ( ) ? item.sheet.get ( )->key : 0 };
+		const uint64_t looks [ 13 ] = { reinterpret_cast < uint64_t > ( item.material.at ), reinterpret_cast < uint64_t > ( item.file.at ), reinterpret_cast < uint64_t > ( item.picture.at ), meshes_pose_key ( item ), stock::float_bits ( item.cutout ), stock::float_bits ( item.color [ 3 ] ), stock::float_bits ( item.fill ), stock::float_bits ( item.lean [ 0 ] ), stock::float_bits ( item.lean [ 1 ] ), item.others ? 1ull : 0ull, stock::hash_bytes ( item.materials.data ( ), static_cast < int64_t > ( item.materials.count ( ) ) * static_cast < int64_t > ( sizeof ( stock::name ) ), 0 ), item.sheet.get ( ) ? item.sheet.get ( )->key : 0, static_cast < uint64_t > ( item.sheet_first ) << 32 | static_cast < uint32_t > ( item.sheet_count ) };
 
 		key = stock::hash_bytes ( item.model, 64, stock::hash_bytes ( looks, sizeof ( looks ), key + static_cast < uint64_t > ( item.shape ) ) );
 		any = true;

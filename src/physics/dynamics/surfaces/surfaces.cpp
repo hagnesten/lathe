@@ -22,6 +22,7 @@ stock::vector3 physics::surfaces_rate ( const body& one, const shape& form, stoc
 	return rate + stock::cross ( turn, rate ) * ( step * 0.5f );
 
 }
+
 void physics::surfaces_under ( const pose& place, shape& one ) {
 
 	one.skin.turn = pose_vector ( place, one.skin.turn );
@@ -89,6 +90,7 @@ void physics::surfaces_lanes ( const space& in, contact_lanes& one ) {
 	}
 
 }
+
 bool physics::surfaces_pass ( const space& in, const contact& touch, bool held ) {
 
 	piece_part part = pieces_unpack ( touch.part );

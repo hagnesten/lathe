@@ -638,6 +638,7 @@ SOURCES = \
 	src/os/window/window_null/window_null.cpp \
 	src/os/window/window_peer/window_peer.cpp \
 	src/os/window/window_xim_peer/window_xim_peer.cpp \
+	src/physics/breaking/shards/shards.cpp \
 	src/physics/collision/boxes/boxes.cpp \
 	src/physics/collision/casting/casting.cpp \
 	src/physics/collision/manifolds/manifolds.cpp \
@@ -692,6 +693,8 @@ SOURCES = \
 	src/play/attaching/attaching.cpp \
 	src/play/blocks/blocks.cpp \
 	src/play/bodies/bodies.cpp \
+	src/play/break_looks/break_looks.cpp \
+	src/play/breaking/breaking.cpp \
 	src/play/characters/characters.cpp \
 	src/play/conductor/conductor.cpp \
 	src/play/control/control.cpp \
@@ -1002,6 +1005,7 @@ SOURCES = \
 	src/tests/bookmarking_tests/bookmarking_tests.cpp \
 	src/tests/borrowing_tests/borrowing_tests.cpp \
 	src/tests/breach_tests/breach_tests.cpp \
+	src/tests/breaking_tests/breaking_tests.cpp \
 	src/tests/budget_tests/budget_tests.cpp \
 	src/tests/build_tests/build_tests.cpp \
 	src/tests/building_tests/building_tests.cpp \
@@ -1261,6 +1265,7 @@ SOURCES = \
 	src/tests/shade_spirv_tests/shade_spirv_tests.cpp \
 	src/tests/shadow_edges_tests/shadow_edges_tests.cpp \
 	src/tests/shapes_tests/shapes_tests.cpp \
+	src/tests/shards_tests/shards_tests.cpp \
 	src/tests/shared_pose_tests/shared_pose_tests.cpp \
 	src/tests/shared_space_tests/shared_space_tests.cpp \
 	src/tests/sharing_tests/sharing_tests.cpp \
@@ -2214,6 +2219,7 @@ HEADERS = \
 	src/os/window/window_null/window_null.h \
 	src/os/window/window_peer/window_peer.h \
 	src/os/window/window_xim_peer/window_xim_peer.h \
+	src/physics/breaking/shards/shards.h \
 	src/physics/collision/boxes/boxes.h \
 	src/physics/collision/casting/casting.h \
 	src/physics/collision/manifolds/manifolds.h \
@@ -2269,6 +2275,8 @@ HEADERS = \
 	src/play/attaching/attaching.h \
 	src/play/blocks/blocks.h \
 	src/play/bodies/bodies.h \
+	src/play/break_looks/break_looks.h \
+	src/play/breaking/breaking.h \
 	src/play/characters/characters.h \
 	src/play/conductor/conductor.h \
 	src/play/control/control.h \
@@ -2594,6 +2602,7 @@ HEADERS = \
 	src/tests/bookmarking_tests/bookmarking_tests.h \
 	src/tests/borrowing_tests/borrowing_tests.h \
 	src/tests/breach_tests/breach_tests.h \
+	src/tests/breaking_tests/breaking_tests.h \
 	src/tests/budget_tests/budget_tests.h \
 	src/tests/build_tests/build_tests.h \
 	src/tests/building_tests/building_tests.h \
@@ -2854,6 +2863,7 @@ HEADERS = \
 	src/tests/shade_spirv_tests/shade_spirv_tests.h \
 	src/tests/shadow_edges_tests/shadow_edges_tests.h \
 	src/tests/shapes_tests/shapes_tests.h \
+	src/tests/shards_tests/shards_tests.h \
 	src/tests/shared_pose_tests/shared_pose_tests.h \
 	src/tests/shared_space_tests/shared_space_tests.h \
 	src/tests/sharing_tests/sharing_tests.h \

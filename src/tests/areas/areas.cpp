@@ -20,6 +20,7 @@
 #include "tests/bookmarking_tests/bookmarking_tests.h"
 #include "tests/borrowing_tests/borrowing_tests.h"
 #include "tests/breach_tests/breach_tests.h"
+#include "tests/breaking_tests/breaking_tests.h"
 #include "tests/budget_tests/budget_tests.h"
 #include "tests/build_tests/build_tests.h"
 #include "tests/building_tests/building_tests.h"
@@ -266,6 +267,7 @@
 #include "tests/shade_spirv_tests/shade_spirv_tests.h"
 #include "tests/shadow_edges_tests/shadow_edges_tests.h"
 #include "tests/shapes_tests/shapes_tests.h"
+#include "tests/shards_tests/shards_tests.h"
 #include "tests/shared_pose_tests/shared_pose_tests.h"
 #include "tests/shared_space_tests/shared_space_tests.h"
 #include "tests/sharing_tests/sharing_tests.h"
@@ -391,6 +393,7 @@ void tests::areas_add ( suite& into ) {
 	bookmarking_tests ( into );
 	borrowing_tests ( into );
 	breach_tests ( into );
+	breaking_tests ( into );
 	budget_tests ( into );
 	build_tests ( into );
 	building_tests ( into );
@@ -637,6 +640,7 @@ void tests::areas_add ( suite& into ) {
 	shade_spirv_tests ( into );
 	shadow_edges_tests ( into );
 	shapes_tests ( into );
+	shards_tests ( into );
 	shared_pose_tests ( into );
 	shared_space_tests ( into );
 	sharing_tests ( into );

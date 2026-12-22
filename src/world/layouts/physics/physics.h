@@ -36,6 +36,12 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::cloth_hold > [ ] = { "loose", "top", "corners", "side", "round" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::break_hold > [ ] = { "loose", "bottom", "top", "sides", "round" };
+
+	template < >
+	inline constexpr const char* rows_words < lathe::broken_shape > [ ] = { "cube", "sphere", "cylinder", "cone", "model" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::soft_shape > [ ] = { "ball", "box", "model" };
 
 	template < >
@@ -256,6 +262,50 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::breakable_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::breakable_3d, pieces, .least = 2.0, .most = 256.0, .tip = "The pieces it can break into" ),
+		ROWS_FIELD ( lathe::breakable_3d, seed, .tip = "Another number breaks it another way" ),
+		ROWS_FIELD ( lathe::breakable_3d, crowd, .least = 0.0, .most = 1.0, .tip = "How much the pieces crowd around the first hit, as in glass: 0 cuts it beforehand, anything more when it is hit" ),
+		ROWS_FIELD ( lathe::breakable_3d, strength, .least = 0.0, .tip = "The hit it withstands, in newton seconds: 10 kg at 5 m/s hit with 50" ),
+		ROWS_FIELD ( lathe::breakable_3d, reach, .least = 0.001, .tip = "How far from a hit, in meters, half of it arrives; harder hits break more off" ),
+		ROWS_FIELD ( lathe::breakable_3d, hold, .names = rows_names < lathe::break_hold > ( ), .tip = "Where a static thing is fixed; pieces no longer joined to it there fall" ),
+		ROWS_FIELD ( lathe::breakable_3d, density, .least = 0.001, .tip = "What the pieces of a static thing weigh, in kilograms a cubic meter; a moving one shares out its mass" ),
+		ROWS_FIELD ( lathe::breakable_3d, keep, .least = 0.0, .tip = "Seconds until loose pieces shrink away; 0 keeps them" ),
+		ROWS_FIELD ( lathe::breakable_3d, inside_color, .tip = "The color of the broken sides" ),
+		ROWS_FIELD ( lathe::breakable_3d, inside, .asset = TYPES_ASSET_PICTURE, .tip = "The picture on the broken sides, a meter wide" )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::broken_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::broken_3d, since, .tip = "The tick it came loose at; 0 while it is held" ),
+		ROWS_FIELD ( lathe::broken_3d, model, .asset = TYPES_ASSET_MODEL ),
+		ROWS_FIELD ( lathe::broken_3d, shape, .names = rows_names < lathe::broken_shape > ( ), .tip = "What it was before it broke" ),
+		ROWS_FIELD ( lathe::broken_3d, color ),
+		ROWS_FIELD ( lathe::broken_3d, metal ),
+		ROWS_FIELD ( lathe::broken_3d, rough ),
+		ROWS_FIELD ( lathe::broken_3d, hit, .tip = "Where it was first hit, from the middle of what broke" ),
+		ROWS_FIELD ( lathe::broken_3d, middle, .tip = "Where this part sits in what broke" ),
+		ROWS_FIELD ( lathe::broken_3d, held, .tip = "Its pieces, a bit each" ),
+		ROWS_FIELD ( lathe::broken_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::break_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::break_3d, whole ),
+		ROWS_FIELD ( lathe::break_3d, by ),
+		ROWS_FIELD ( lathe::break_3d, point ),
+		ROWS_FIELD ( lathe::break_3d, impulse ),
+		ROWS_FIELD ( lathe::break_3d, loose ),
+		ROWS_FIELD ( lathe::break_3d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::joint_break > [ ] = {
 
 		ROWS_FIELD ( lathe::joint_break, joint ),
@@ -442,6 +492,7 @@ namespace world {
 		ROWS_FIELD ( lathe::force_zone_3d, drag, .tip = "How fast bodies take on the flow's speed, per second" ),
 		ROWS_FIELD ( lathe::force_zone_3d, turn_drag, .tip = "How fast turning dies away, per second" ),
 		ROWS_FIELD ( lathe::force_zone_3d, layers, .layers = field_layers::MANY, .tip = "The physics layers it acts on" ),
+		ROWS_FIELD ( lathe::force_zone_3d, smash, .least = 0.0, .tip = "Breaks breakable things inside whose strength is no more than this, in newton seconds" ),
 		ROWS_FIELD ( lathe::force_zone_3d, by_mass, .tip = "Push and pull give every body the same acceleration; off gives the same force" ),
 		ROWS_FIELD ( lathe::force_zone_3d, spare, .spare = true )
 
@@ -635,6 +686,8 @@ namespace world {
 		ROWS_FIELD ( lathe::physics_settings, gravity ),
 		ROWS_FIELD ( lathe::physics_settings, gravity_2d ),
 		ROWS_FIELD ( lathe::physics_settings, substeps ),
+		ROWS_FIELD ( lathe::physics_settings, debris, .least = 0.0, .tip = "The most loose pieces of broken things at once; the oldest go first. 0 for no limit" ),
+		ROWS_FIELD ( lathe::physics_settings, spare, .spare = true ),
 		ROWS_FIELD ( lathe::physics_settings, layers )
 
 	};

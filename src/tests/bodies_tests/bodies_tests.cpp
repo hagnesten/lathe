@@ -240,7 +240,7 @@ void tests::bodies_types_match_the_sdk ( check& report ) {
 
 	report.expect ( sized, "the bodies, colliders, collision events and physics settings have the SDK's layout" );
 	report.expect ( defaulted, "and the SDK's defaults: a one kilogram dynamic body, a one meter box collider with friction 0.6, and gravity of 9.81 down" );
-	report.expect ( __builtin_offsetof ( lathe::rigid_body_3d, velocity ) == 20 && __builtin_offsetof ( lathe::collider_3d, center ) == 24 && __builtin_offsetof ( lathe::collision_3d, normal ) == 28 && __builtin_offsetof ( lathe::physics_settings, layers ) == 24, "with every field where the engine reads it" );
+	report.expect ( __builtin_offsetof ( lathe::rigid_body_3d, velocity ) == 20 && __builtin_offsetof ( lathe::collider_3d, center ) == 24 && __builtin_offsetof ( lathe::collision_3d, normal ) == 28 && __builtin_offsetof ( lathe::physics_settings, layers ) == 32, "with every field where the engine reads it" );
 
 	const world::type_record* state = world::types_at ( game.types, game.types.physics_state );
 

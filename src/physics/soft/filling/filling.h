@@ -30,6 +30,7 @@ namespace physics {
 		stock::list < stock::vector3 > points;
 		stock::list < stock::vector2 > pictures;
 		stock::list < int32_t > corners;
+		stock::list < int32_t > looks;
 
 	};
 

@@ -86,6 +86,7 @@ void play::zoning_settings ( const world::world& in, world::entity one, bool fla
 	out.density = stock::max ( what.density, 0.0f );
 	out.flow = { what.flow.x, what.flow.y, what.flow.z };
 	out.gust = stock::max ( what.gust, 0.0f );
+	out.smash = what.smash;
 	out.drag = stock::max ( what.drag, 0.0f );
 	out.turn_drag = stock::max ( what.turn_drag, 0.0f );
 	out.layers = what.layers;

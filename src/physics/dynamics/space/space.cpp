@@ -888,7 +888,7 @@ bool physics::space_holds_contacts ( const space& in, const uint8_t* bytes, int3
 
 		int32_t taken = space_record_size ( bytes, size );
 
-		if ( taken == 0 || in.bodies [ touch.a ].key != touch.key_a || in.bodies [ touch.b ].key != touch.key_b )
+		if ( taken == 0 || in.bodies [ touch.a ].key != touch.key_a || in.bodies [ touch.b ].key != touch.key_b || !pieces_hold ( in, touch ) )
 			return false;
 
 		if ( !stock::bytes_equal ( &touch.key_a, bytes, 8 ) || !stock::bytes_equal ( &touch.key_b, bytes + 8, 8 ) || !stock::bytes_equal ( &touch.found, bytes + 16, 160 ) )

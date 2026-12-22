@@ -165,6 +165,7 @@ bool physics::tracing_touches ( const shape& solid, const hull* form, const pose
 	return overlap;
 
 }
+
 bool physics::tracing_closest ( const mesh& ground, const pose& at, stock::vector3 point, float reach, closest_found& out ) {
 
 	stock::list < int32_t > parts;

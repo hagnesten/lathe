@@ -2077,6 +2077,12 @@
     <Filter Include="src\physics">
       <UniqueIdentifier>{E749EB9A-0E33-D619-CCDC-F0AF18B58739}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\breaking">
+      <UniqueIdentifier>{B2E63F0A-1BC7-8E5C-CFFD-4D61FA3B79C9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\breaking\shards">
+      <UniqueIdentifier>{0275540E-1194-D29E-71E0-FEE1700F23C5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\collision">
       <UniqueIdentifier>{E4436037-5152-88DD-3256-24AE4C3B8D74}</UniqueIdentifier>
     </Filter>
@@ -2262,6 +2268,12 @@
     </Filter>
     <Filter Include="src\play\bodies">
       <UniqueIdentifier>{4669E987-1394-7D5D-0E2B-3A779BEA507A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\break_looks">
+      <UniqueIdentifier>{C43AE46F-9A85-7651-7037-308B80E7F276}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\breaking">
+      <UniqueIdentifier>{97E484D5-49BD-9D77-E9A1-9420D217965A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\characters">
       <UniqueIdentifier>{A44A5C61-BC78-D60C-2B81-A6501BA229C3}</UniqueIdentifier>
@@ -3352,6 +3364,9 @@
     <Filter Include="src\tests\breach_tests">
       <UniqueIdentifier>{42C69B43-073B-852C-F867-8B7761D6588D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\breaking_tests">
+      <UniqueIdentifier>{6F498F39-7153-0058-821B-6BCEE47966FB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\budget_tests">
       <UniqueIdentifier>{98BE7122-36B8-3B45-67B9-BBA73C967CCB}</UniqueIdentifier>
     </Filter>
@@ -4134,6 +4149,9 @@
     </Filter>
     <Filter Include="src\tests\shapes_tests">
       <UniqueIdentifier>{8F66695A-824D-91D8-FE27-38829E26D12C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\shards_tests">
+      <UniqueIdentifier>{978DF3E9-5CDF-67ED-494D-ADA1E8849BAB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\shared_pose_tests">
       <UniqueIdentifier>{BB21CD6B-F987-08E3-863A-02DB6EAC8813}</UniqueIdentifier>
@@ -6945,6 +6963,9 @@
     <ClCompile Include="src\os\windows\files\files.cpp">
       <Filter>src\os\windows\files</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\breaking\shards\shards.cpp">
+      <Filter>src\physics\breaking\shards</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\collision\boxes\boxes.cpp">
       <Filter>src\physics\collision\boxes</Filter>
     </ClCompile>
@@ -7106,6 +7127,12 @@
     </ClCompile>
     <ClCompile Include="src\play\bodies\bodies.cpp">
       <Filter>src\play\bodies</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\break_looks\break_looks.cpp">
+      <Filter>src\play\break_looks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\breaking\breaking.cpp">
+      <Filter>src\play\breaking</Filter>
     </ClCompile>
     <ClCompile Include="src\play\characters\characters.cpp">
       <Filter>src\play\characters</Filter>
@@ -8037,6 +8064,9 @@
     <ClCompile Include="src\tests\breach_tests\breach_tests.cpp">
       <Filter>src\tests\breach_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\breaking_tests\breaking_tests.cpp">
+      <Filter>src\tests\breaking_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\budget_tests\budget_tests.cpp">
       <Filter>src\tests\budget_tests</Filter>
     </ClCompile>
@@ -8813,6 +8843,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp">
       <Filter>src\tests\shapes_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shards_tests\shards_tests.cpp">
+      <Filter>src\tests\shards_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\shared_pose_tests\shared_pose_tests.cpp">
       <Filter>src\tests\shared_pose_tests</Filter>
@@ -11630,6 +11663,9 @@
     <ClInclude Include="src\os\windows\window\window.h">
       <Filter>src\os\windows\window</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\breaking\shards\shards.h">
+      <Filter>src\physics\breaking\shards</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\collision\boxes\boxes.h">
       <Filter>src\physics\collision\boxes</Filter>
     </ClInclude>
@@ -11794,6 +11830,12 @@
     </ClInclude>
     <ClInclude Include="src\play\bodies\bodies.h">
       <Filter>src\play\bodies</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\break_looks\break_looks.h">
+      <Filter>src\play\break_looks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\breaking\breaking.h">
+      <Filter>src\play\breaking</Filter>
     </ClInclude>
     <ClInclude Include="src\play\characters\characters.h">
       <Filter>src\play\characters</Filter>
@@ -12770,6 +12812,9 @@
     <ClInclude Include="src\tests\breach_tests\breach_tests.h">
       <Filter>src\tests\breach_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\breaking_tests\breaking_tests.h">
+      <Filter>src\tests\breaking_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\budget_tests\budget_tests.h">
       <Filter>src\tests\budget_tests</Filter>
     </ClInclude>
@@ -13549,6 +13594,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h">
       <Filter>src\tests\shapes_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shards_tests\shards_tests.h">
+      <Filter>src\tests\shards_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\shared_pose_tests\shared_pose_tests.h">
       <Filter>src\tests\shared_pose_tests</Filter>

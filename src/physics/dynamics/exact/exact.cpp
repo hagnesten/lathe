@@ -407,6 +407,7 @@ void physics::exact_rows ( const joint& one, const joint_frame& now, const motio
 	}
 
 }
+
 void physics::exact_fold ( exact_link& link, exact_body& near, const exact_body* far ) {
 
 	const double ( &ours ) [ EXACT_ROWS ] [ 6 ] = link.sides [ link.flipped ? 0 : 1 ];

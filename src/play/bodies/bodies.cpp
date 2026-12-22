@@ -1,5 +1,6 @@
 #include "play/outlining/outlining.h"
 #include "play/bodies/bodies.h"
+#include "play/breaking/breaking.h"
 #include "play/attaching/attaching.h"
 #include "play/drawing/drawing.h"
 #include "play/probing/probing.h"
@@ -44,7 +45,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 24 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d, types->cloth_3d, types->soft_body_3d, types->soft_pin_3d };
+		const int32_t reads [ 26 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d, types->cloth_3d, types->soft_body_3d, types->soft_pin_3d, types->breakable_3d, types->broken_3d };
 		const int32_t writes [ 16 ] = { types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d, types->joint_3d, types->joint_2d, types->joint_break, types->vehicle, types->vehicle_wheel, types->rope_3d, types->rope_2d };
 
 		for ( int32_t type : reads )
@@ -58,6 +59,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 	}
 
 	world::schedule_add ( plan, made );
+	breaking_add ( plan, types );
 	plan.built = false;
 
 }
@@ -92,17 +94,12 @@ void play::bodies_settings ( const world::world& in, bool flat, physics::space_s
 	if ( !cell )
 		return;
 
-	stock::vector3 gravity;
-	stock::vector2 flat_gravity;
-	int32_t substeps = 4;
+	lathe::physics_settings given;
 
-	stock::bytes_copy ( &gravity, cell, 12 );
-	stock::bytes_copy ( &flat_gravity, cell + 12, 8 );
-	stock::bytes_copy ( &substeps, cell + 20, 4 );
-	stock::bytes_copy ( out.layers, cell + 24, TYPES_PHYSICS_LAYERS * 4 );
-	out.gravity = flat ? stock::vector3 { flat_gravity.x, flat_gravity.y, 0.0f } : gravity;
-	out.substeps = stock::clamp ( substeps, 1, 16 );
-
+	stock::bytes_copy ( &given, cell, sizeof ( given ) );
+	stock::bytes_copy ( out.layers, given.layers, sizeof ( out.layers ) );
+	out.gravity = flat ? stock::vector3 { given.gravity_2d.x, given.gravity_2d.y, 0.0f } : stock::vector3 { given.gravity.x, given.gravity.y, given.gravity.z };
+	out.substeps = stock::clamp ( given.substeps, 1, 16 );
 }
 
 uint64_t play::bodies_key ( world::entity one ) {
@@ -151,6 +148,9 @@ void play::bodies_gather ( world::world& in, int32_t body_type, int32_t collider
 }
 
 bool play::bodies_solids ( const world::world& in, world::entity one, stock::vector3 scale, physics::space& into, stock::list < physics::shape >& out ) {
+
+	if ( world::world_has ( in, one, in.types.broken_3d ) )
+		return breaking_shapes ( in, one, scale, into, out );
 
 	const uint8_t* cell = world::world_read ( in, one, in.types.collider_3d );
 	lathe::collider_3d collider;
@@ -221,6 +221,7 @@ bool play::bodies_shapes ( const world::world& in, world::entity one, stock::vec
 	return true;
 
 }
+
 void play::bodies_fit ( const world::world& in, world::entity one, stock::vector3 scale, bool flat, physics::space& into, physics::body_definition& out ) {
 
 	int32_t type = flat ? in.types.collider_2d : in.types.collider_3d;
@@ -305,6 +306,9 @@ play::forming_want play::bodies_wanted ( const world::world& in, world::entity o
 
 uint64_t play::bodies_model_hash ( const world::world& in, world::entity one ) {
 
+	if ( world::world_has ( in, one, in.types.broken_3d ) )
+		return breaking_hash ( in, one );
+
 	const uint8_t* cell = in.types.collider_3d >= 0 ? world::world_read ( in, one, in.types.collider_3d ) : nullptr;
 	lathe::collider_3d collider;
 
@@ -327,6 +331,7 @@ uint64_t play::bodies_model_hash ( const world::world& in, world::entity one ) {
 	return hash;
 
 }
+
 bool play::bodies_shape_3d ( const uint8_t* collider, stock::vector3 scale, physics::space& into, physics::shape& out ) {
 
 	uint32_t shape = 0;
@@ -523,6 +528,9 @@ void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* wo
 	if ( !flat )
 		draping_run ( in, shared, step, workers );
 
+	if ( !flat )
+		breaking_watch ( in, shared );
+
 	if ( physics::space_count ( space ) > 0 )
 		physics::space_step ( space, step, workers );
 
@@ -544,6 +552,7 @@ void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* wo
 	physics::space_save_contacts ( space, shared.saved );
 	bodies_save ( in, slot, shared.saved );
 	bodies_post ( in, space, shared.owners, flat );
+
 	stock::swap ( space.contacts, shared.contacts );
 	space.events.clear ( );
 
@@ -564,6 +573,7 @@ bool play::bodies_ray ( world::world& in, bool flat, const float* from, const fl
 	return probing_run ( in, what, &out, nullptr, 1 ) > 0;
 
 }
+
 void play::bodies_tiles ( world::world& in, physics::space& space, stock::list < world::entity >& owners ) {
 
 	if ( in.types.tile_map_2d < 0 )

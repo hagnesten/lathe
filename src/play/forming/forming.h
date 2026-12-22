@@ -9,10 +9,13 @@
 #include "physics/geometry/hulls/hulls.h"
 #include "physics/geometry/meshes/meshes.h"
 #include "physics/geometry/splits/splits.h"
+#include "physics/breaking/shards/shards.h"
 #include "physics/soft/filling/filling.h"
+#include "graphics/sheets/sheets.h"
 #include "physics/soft/weaving/weaving.h"
 
 #define FORMING_FORMS_MOST 256
+#define FORMING_ROUND_SIDES 24
 
 namespace play {
 
@@ -42,6 +45,7 @@ namespace play {
 		stock::list < stock::vector3 > points;
 		stock::list < stock::vector2 > pictures;
 		stock::list < int32_t > corners;
+		stock::list < int32_t > looks;
 
 	};
 
@@ -90,11 +94,34 @@ namespace play {
 
 	};
 
+	struct forming_crack {
+
+		uint32_t shape = 0;
+		stock::vector3 scale;
+		physics::shard_rule rule;
+
+		bool operator== ( const forming_crack& other ) const = default;
+
+	};
+
+	struct forming_shards {
+
+		uint64_t model = 0;
+		forming_crack want;
+		stock::text problem;
+		stock::shared < physics::shard_set > set;
+		stock::shared < graphics::mesh_sheet > sheet;
+		int32_t looks = 0;
+		stock::list < int32_t > firsts;
+
+	};
+
 	struct forming_shelf {
 
 		stock::list < forming_model > models;
 		stock::list < forming_form > forms;
 		stock::list < forming_cloth > cloths;
+		stock::list < forming_shards > shards;
 
 	};
 
@@ -117,6 +144,27 @@ namespace play {
 	void forming_take ( const forming_model& from, stock::vector3 scale, const forming_want& want, forming_form& out );
 
 	bool forming_find_cloth ( const char* path, const forming_weave& want, forming_cloth& out );
+
+	bool forming_find_shards ( const char* path, const forming_crack& want, forming_shards& out );
+
+	void forming_crack_surface ( const forming_model* from, const forming_crack& want, physics::fill_surface& out );
+
+	void forming_shard_sheet ( forming_shards& made );
+
+	void forming_trim ( auto& all, auto&& used ) {
+
+		if ( all.count ( ) < FORMING_FORMS_MOST )
+			return;
+
+		int32_t kept = 0;
+
+		for ( auto& one : all )
+			if ( used ( one ) )
+				all [ kept++ ] = one;
+
+		all.cut ( kept );
+
+	}
 
 	bool forming_tear_cloth ( const physics::soft_rips& rips, forming_cloth& cloth );
 
