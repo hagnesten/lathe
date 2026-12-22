@@ -16,6 +16,7 @@ namespace tests {
 		bool handle = false;
 		bool tilted = false;
 		bool dim = false;
+		float aside = 0.0f;
 
 	};
 

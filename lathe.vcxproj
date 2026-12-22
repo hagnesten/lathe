@@ -280,6 +280,7 @@
     <ClCompile Include="src\graphics\solids\solids.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
     <ClCompile Include="src\graphics\standing\standing.cpp" />
+    <ClCompile Include="src\graphics\steadying\steadying.cpp" />
     <ClCompile Include="src\graphics\turning\turning.cpp" />
     <ClCompile Include="src\gui\audit\audit.cpp" />
     <ClCompile Include="src\gui\game\focus\focus.cpp" />
@@ -935,6 +936,7 @@
     <ClCompile Include="src\tests\specializing_tests\specializing_tests.cpp" />
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp" />
     <ClCompile Include="src\tests\squeezing_tests\squeezing_tests.cpp" />
+    <ClCompile Include="src\tests\steadying_tests\steadying_tests.cpp" />
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
     <ClCompile Include="src\tests\store_tests\store_tests.cpp" />
@@ -1404,6 +1406,7 @@
     <ClInclude Include="src\graphics\solids\solids.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
     <ClInclude Include="src\graphics\standing\standing.h" />
+    <ClInclude Include="src\graphics\steadying\steadying.h" />
     <ClInclude Include="src\graphics\turning\turning.h" />
     <ClInclude Include="src\gui\audit\audit.h" />
     <ClInclude Include="src\gui\game\focus\focus.h" />
@@ -2093,6 +2096,7 @@
     <ClInclude Include="src\tests\specializing_tests\specializing_tests.h" />
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h" />
     <ClInclude Include="src\tests\squeezing_tests\squeezing_tests.h" />
+    <ClInclude Include="src\tests\steadying_tests\steadying_tests.h" />
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
     <ClInclude Include="src\tests\store_tests\store_tests.h" />

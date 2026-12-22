@@ -883,6 +883,9 @@
     <Filter Include="src\graphics\standing">
       <UniqueIdentifier>{C4E1DDD7-5FEF-D5BD-454C-A8B837EF65FB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\steadying">
+      <UniqueIdentifier>{CD9E9CB6-111C-0AC0-B3B6-601D19FABC5B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\turning">
       <UniqueIdentifier>{F551E51C-12A3-9DDA-B915-E6D18DB34C92}</UniqueIdentifier>
     </Filter>
@@ -3181,6 +3184,9 @@
     <Filter Include="src\tests\squeezing_tests">
       <UniqueIdentifier>{505EFF13-A4C8-43B9-003F-839B56FB3721}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\steadying_tests">
+      <UniqueIdentifier>{89A2141A-0612-442A-AC81-A970B8A3A53F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\stepping_tests">
       <UniqueIdentifier>{5A61654B-20B5-298B-6B49-E1450185DD62}</UniqueIdentifier>
     </Filter>
@@ -4628,6 +4634,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\standing\standing.cpp">
       <Filter>src\graphics\standing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\steadying\steadying.cpp">
+      <Filter>src\graphics\steadying</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\turning\turning.cpp">
       <Filter>src\graphics\turning</Filter>
@@ -6594,6 +6603,9 @@
     <ClCompile Include="src\tests\squeezing_tests\squeezing_tests.cpp">
       <Filter>src\tests\squeezing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\steadying_tests\steadying_tests.cpp">
+      <Filter>src\tests\steadying_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp">
       <Filter>src\tests\stepping_tests</Filter>
     </ClCompile>
@@ -7996,6 +8008,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\standing\standing.h">
       <Filter>src\graphics\standing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\steadying\steadying.h">
+      <Filter>src\graphics\steadying</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\turning\turning.h">
       <Filter>src\graphics\turning</Filter>
@@ -10063,6 +10078,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\squeezing_tests\squeezing_tests.h">
       <Filter>src\tests\squeezing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\steadying_tests\steadying_tests.h">
+      <Filter>src\tests\steadying_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h">
       <Filter>src\tests\stepping_tests</Filter>

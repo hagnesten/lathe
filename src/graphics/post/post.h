@@ -18,6 +18,7 @@
 #define POST_SAMPLES_4 2
 #define POST_SAMPLES_8 3
 #define POST_SUPERSAMPLE 4
+#define POST_TEMPORAL 5
 #define POST_SETS_MOST 64
 #define POST_PICTURES 7
 #define POST_GLOW_MOST 64.0f
@@ -131,6 +132,7 @@ namespace graphics {
 		gpu::shader meter;
 		gpu::shader settle;
 		gpu::shader spread;
+		gpu::shader steady;
 		gpu::bind_layout layouts [ 4 ];
 		gpu::pipeline down_pipeline;
 		gpu::pipeline up_pipeline;
@@ -139,6 +141,7 @@ namespace graphics {
 		gpu::pipeline meter_pipeline;
 		gpu::pipeline settle_pipeline;
 		gpu::pipeline spread_pipeline;
+		gpu::pipeline steady_pipeline;
 		gpu::sampler filter;
 		gpu::format light = gpu::format::RGBA16_FLOAT;
 		int32_t bindings [ POST_PICTURES ] = { };

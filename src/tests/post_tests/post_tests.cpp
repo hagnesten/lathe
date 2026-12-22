@@ -16,11 +16,12 @@ bool tests::post_fill ( graphics::canvas& paint, gpu::commands list, void* given
 
 	const post_case& one = *static_cast < const post_case* > ( given );
 	graphics::scene_view view;
-	stock::matrix4 look = stock::look_at ( { 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 look = stock::look_at ( { one.aside, 0.0f, 3.0f }, { one.aside, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
 	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
 	stock::matrix4 both = lens * look;
 
 	stock::bytes_copy ( view.view_projection, &both, 64 );
+	view.eye [ 0 ] = one.aside;
 	view.eye [ 2 ] = 3.0f;
 	view.post = one.post;
 

@@ -98,6 +98,8 @@ void tests::shade_checker_reports_each_rule_with_its_message ( check& report ) {
 		{ "void f ( ) { break; }", "break outside a loop" },
 		{ "struct o { float4 p : position; }\nvertex o v ( ) { o r; discard; return r; }", "only pixel entry points may" },
 		{ "texture2d t;\nsampler s;\nvertex float4 v ( ) { return sample ( t, s, float2 ( 0 ) ); }", "only pixel entry points may" },
+		{ "texture2d_samples t;\nsampler s;\nfloat4 f ( ) { return sample ( t, s, float2 ( 0 ) ); }", "load" },
+		{ "texture2d_samples t;\nint f ( ) { return levels ( t ); }", "has one level" },
 		{ "float f ( float a ) { return f ( a ); }", "calls itself" },
 		{ "float f ( ) { return; }", "must return float" },
 		{ "uniform u { bool b; }", "bool has no layout" },

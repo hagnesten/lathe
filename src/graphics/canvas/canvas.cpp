@@ -769,7 +769,7 @@ int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height, 
 	depth.height = height;
 	depth.pixels = gpu::format::D32_FLOAT;
 	depth.samples = samples;
-	depth.uses = GPU_TEXTURE_DEPTH_TARGET;
+	depth.uses = GPU_TEXTURE_DEPTH_TARGET | GPU_TEXTURE_SAMPLED;
 	depth.name = "scene depth";
 	made.color = gpu::texture_make ( paint.on, color );
 	made.light = gpu::texture_make ( paint.on, light );
@@ -858,10 +858,21 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		if ( !fine )
 			break;
 
-		fine = meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, light, false ) && canvas_scene_finish ( paint, list, request.view, target );
+		steady_eye* steady = request.view.post.anti_aliasing == POST_TEMPORAL ? canvas_steady ( paint, request.view.camera, target.width, target.height ) : nullptr;
+		float shifted [ 16 ];
+
+		if ( steady )
+			steadying_shift ( *steady, request.view.view_projection, shifted );
+
+		fine = meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, steady ? shifted : request.view.view_projection, light, false );
+
+		if ( fine && steady )
+			fine = steadying_mix ( paint.post, list, target.light, target.depth, request.view.view_projection, request.view.time, stock::exp2 ( request.view.post.exposure ), *steady );
+
+		fine = fine && canvas_scene_finish ( paint, list, request.view, steady ? steady->pictures [ steady->now ] : target.light, target );
 
 		if ( fine && ( !request.view.over_items.empty ( ) || !request.view.over_lines.empty ( ) ) )
-			fine = canvas_scene_draw ( paint, list, request.view, target, request.view.over_light, true ) && post_over ( paint.post, list, target.light, target.color, target.width, target.height );
+			fine = canvas_scene_draw ( paint, list, request.view, target, request.view.view_projection, request.view.over_light, true ) && post_over ( paint.post, list, target.light, target.color, target.width, target.height );
 
 	}
 
@@ -869,7 +880,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 }
 
-bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, const scene_target& target, const mesh_light& light, bool over ) {
+bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, const scene_target& target, const float* view_projection, const mesh_light& light, bool over ) {
 
 	const stock::list < mesh_item >& items = over ? view.over_items : view.items;
 	const stock::list < mesh_line >& lines = over ? view.over_lines : view.lines;
@@ -893,7 +904,7 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) );
 	gpu::scissor_set ( list, 0, 0, target.width, target.height );
 
-	bool fine = meshes_draw ( paint.meshes, list, view.view_projection, view.eye, static_cast < float > ( target.height ), light, over ? nullptr : view.standing, items.data ( ), items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, view.view_projection, lines.data ( ), lines.count ( ) );
+	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.height ), light, over ? nullptr : view.standing, items.data ( ), items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, view_projection, lines.data ( ), lines.count ( ) );
 
 	gpu::pass_end ( list );
 
@@ -904,17 +915,17 @@ bool graphics::canvas_scene_draw ( canvas& paint, gpu::commands list, const scen
 
 }
 
-bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target ) {
+bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const scene_view& view, gpu::texture light, scene_target& target ) {
 
 	post_light from;
 
-	from.light = target.light;
+	from.light = light;
 
 	if ( view.post.eye.automatic ) {
 
 		exposure_eye* eye = canvas_eye ( paint, view.camera );
 
-		if ( !eye || !exposure_measure ( paint.post, list, target.light, *eye, view.time, view.post.eye ) )
+		if ( !eye || !exposure_measure ( paint.post, list, light, *eye, view.time, view.post.eye ) )
 			return false;
 
 		from.eye = eye->values [ eye->now ];
@@ -923,7 +934,7 @@ bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const sc
 
 	if ( view.post.eye.shadows > 0.0f || view.post.eye.highlights > 0.0f ) {
 
-		if ( !exposure_spread ( paint.post, list, target.light, target.width, target.height, target.around ) )
+		if ( !exposure_spread ( paint.post, list, light, target.width, target.height, target.around ) )
 			return false;
 
 		from.around = target.around.pictures [ 0 ];
@@ -936,7 +947,7 @@ bool graphics::canvas_scene_finish ( canvas& paint, gpu::commands list, const sc
 
 	if ( view.post.bloom > 0.0f ) {
 
-		if ( !post_bloom ( paint.post, list, target.light, from.eye, target.width, target.height, target.chain, view.post ) )
+		if ( !post_bloom ( paint.post, list, light, from.eye, target.width, target.height, target.chain, view.post ) )
 			return false;
 
 		from.glow = target.chain.levels [ 0 ];
@@ -988,6 +999,30 @@ graphics::exposure_eye* graphics::canvas_eye ( canvas& paint, uint64_t camera ) 
 	paint.eyes.push ( made );
 
 	return &paint.eyes.back ( );
+
+}
+
+graphics::steady_eye* graphics::canvas_steady ( canvas& paint, uint64_t camera, int32_t width, int32_t height ) {
+
+	int32_t at = 0;
+
+	while ( at < paint.steadied.count ( ) && paint.steadied [ at ].camera != camera )
+		at++;
+
+	if ( at == paint.steadied.count ( ) ) {
+
+		steady_eye made;
+
+		made.camera = camera;
+		paint.steadied.push ( made );
+
+	}
+
+	steady_eye& eye = paint.steadied [ at ];
+
+	eye.used = paint.frame;
+
+	return steadying_eye_ready ( paint.post, eye, width, height ) ? &eye : nullptr;
 
 }
 
@@ -1308,6 +1343,16 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 		exposure_around_drop ( paint.post, one.around );
 		grading_rows_drop ( paint.post, one.grading );
 		paint.targets.remove ( i );
+
+	}
+
+	for ( int32_t i = paint.steadied.count ( ) - 1; i >= 0; i-- ) {
+
+		if ( !everything && paint.frame - paint.steadied [ i ].used < CANVAS_TARGET_IDLE )
+			continue;
+
+		steadying_eye_drop ( paint.post, paint.steadied [ i ] );
+		paint.steadied.remove ( i );
 
 	}
 

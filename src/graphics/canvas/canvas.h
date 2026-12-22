@@ -14,6 +14,7 @@
 #include "graphics/post/post.h"
 #include "graphics/resolving/resolving.h"
 #include "graphics/exposure/exposure.h"
+#include "graphics/steadying/steadying.h"
 #include "graphics/grading/grading.h"
 #include "graphics/lighting/lighting.h"
 #include "graphics/fans/fans.h"
@@ -151,6 +152,7 @@ namespace graphics {
 		stock::list < light_layer > layers;
 		stock::list < scene_target > targets;
 		stock::list < exposure_eye > eyes;
+		stock::list < steady_eye > steadied;
 		stock::list < grading_table > tables;
 		stock::list < scene_request > scenes;
 		int32_t scene_count = 0;
@@ -170,7 +172,9 @@ namespace graphics {
 
 	void canvas_scene_clear ( scene_view& view );
 
-	bool canvas_scene_finish ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target );
+	bool canvas_scene_finish ( canvas& paint, gpu::commands list, const scene_view& view, gpu::texture light, scene_target& target );
+
+	steady_eye* canvas_steady ( canvas& paint, uint64_t camera, int32_t width, int32_t height );
 
 	exposure_eye* canvas_eye ( canvas& paint, uint64_t camera );
 
@@ -230,7 +234,7 @@ namespace graphics {
 
 	void canvas_target_drop ( canvas& paint, const scene_target& target );
 
-	bool canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, const scene_target& target, const mesh_light& light, bool over );
+	bool canvas_scene_draw ( canvas& paint, gpu::commands list, const scene_view& view, const scene_target& target, const float* view_projection, const mesh_light& light, bool over );
 
 	bool canvas_scenes_render ( canvas& paint, gpu::commands list );
 

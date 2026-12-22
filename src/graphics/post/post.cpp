@@ -1,6 +1,7 @@
 #include "graphics/post/post.h"
 #include "graphics/exposure/exposure.h"
 #include "graphics/lens/lens.h"
+#include "graphics/steadying/steadying.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
 #include "tools/profiler/marks/marks.h"
@@ -128,6 +129,9 @@ constinit const char* const graphics::post_shader_source =
 	"\tfloat2 place = post_knobs.f.w > 0.5 ? lens_place ( from.uv ) : from.uv;\n"
 	"\tfloat4 seen = sample ( post_source, post_filter, place );\n"
 	"\tfloat3 raw = seen.rgb;\n"
+	"\tfloat gain = post_knobs.a.x;\n"
+	"\tif ( post_knobs.d.w > 0.5 )\n"
+	"\t\tgain = gain * exp2 ( load ( post_eye, int2 ( 0, 0 ), 0 ).r );\n"
 	"\tif ( post_knobs.d.z > 0.0 ) {\n"
 	"\t\tfloat2 t = post_knobs.d.xy;\n"
 	"\t\tfloat m = post_luma ( raw );\n"
@@ -192,7 +196,10 @@ constinit const char* const graphics::post_shader_source =
 	"\t\t\tfloat average = ( 2.0 * ( up + down + left + right ) + up_left + up_right + down_left + down_right ) / 12.0;\n"
 	"\t\t\tfloat part = smoothstep ( 0.0, 1.0, clamp ( abs ( average - m ) / range, 0.0, 1.0 ) );\n"
 	"\t\t\tblend = max ( blend, part * part * 0.75 ) * post_knobs.d.z;\n"
-	"\t\t\traw = sample ( post_source, post_filter, place + across * blend ).rgb;\n"
+	"\t\t\tfloat3 next = sample ( post_source, post_filter, place + across ).rgb;\n"
+	"\t\t\tfloat own_share = ( 1.0 - blend ) / ( 1.0 + max ( max ( raw.r, raw.g ), raw.b ) * gain );\n"
+	"\t\t\tfloat next_share = blend / ( 1.0 + max ( max ( next.r, next.g ), next.b ) * gain );\n"
+	"\t\t\traw = ( raw * own_share + next * next_share ) / ( own_share + next_share );\n"
 	"\t\t}\n"
 	"\t}\n"
 	"\tif ( post_knobs.h.x > 0.0 ) {\n"
@@ -206,9 +213,6 @@ constinit const char* const graphics::post_shader_source =
 	"\t}\n"
 	"\tif ( post_knobs.f.z > 0.0 )\n"
 	"\t\traw += lens_fringe ( place, seen.rgb );\n"
-	"\tfloat gain = post_knobs.a.x;\n"
-	"\tif ( post_knobs.d.w > 0.5 )\n"
-	"\t\tgain = gain * exp2 ( load ( post_eye, int2 ( 0, 0 ), 0 ).r );\n"
 	"\tif ( post_knobs.c.z + post_knobs.c.w > 0.0 ) {\n"
 	"\t\tfloat own = log2 ( max ( dot ( raw, float3 ( 0.2126, 0.7152, 0.0722 ) ), 0.0009765625 ) );\n"
 	"\t\tint2 wide = int2 ( size ( post_around ) );\n"
@@ -284,11 +288,12 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	shade::result meter_code;
 	shade::result settle_code;
 	shade::result spread_code;
-	stock::text source = stock::text ( stock::writer ( ).add ( post_shader_head ).add ( lens_shader_source ).add ( post_shader_source ).add ( exposure_shader_source ).get ( ) );
-	const char* names [ 8 ] = { "post_vertex", "post_down", "post_up", "post_finish", "post_over", "exposure_meter", "exposure_settle", "exposure_spread" };
-	shade::result* codes [ 8 ] = { &vertex_code, &down_code, &up_code, &finish_code, &over_code, &meter_code, &settle_code, &spread_code };
+	shade::result steady_code;
+	stock::text source = stock::text ( stock::writer ( ).add ( post_shader_head ).add ( lens_shader_source ).add ( post_shader_source ).add ( exposure_shader_source ).add ( steadying_shader_source ).get ( ) );
+	const char* names [ 9 ] = { "post_vertex", "post_down", "post_up", "post_finish", "post_over", "exposure_meter", "exposure_settle", "exposure_spread", "steadying_mix" };
+	shade::result* codes [ 9 ] = { &vertex_code, &down_code, &up_code, &finish_code, &over_code, &meter_code, &settle_code, &spread_code, &steady_code };
 
-	for ( int32_t i = 0; i < 8; i++ )
+	for ( int32_t i = 0; i < 9; i++ )
 		if ( !shaders_compile ( source.get ( ), names [ i ], *codes [ i ], drawer.problem ) )
 			return false;
 
@@ -303,6 +308,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	drawer.meter = shaders_make ( on, meter_code );
 	drawer.settle = shaders_make ( on, settle_code );
 	drawer.spread = shaders_make ( on, spread_code );
+	drawer.steady = shaders_make ( on, steady_code );
 	drawer.bindings [ 0 ] = shaders_binding ( finish_code.reflect, "post_source" );
 	drawer.bindings [ 1 ] = shaders_binding ( finish_code.reflect, "post_glow" );
 	drawer.bindings [ 2 ] = shaders_binding ( finish_code.reflect, "post_eye" );
@@ -319,7 +325,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	filter.name = "post";
 	drawer.filter = gpu::sampler_make ( on, filter );
 
-	if ( !shaders_layouts ( on, stages, 2, drawer.layouts ) || !drawer.vertex.value || !drawer.down.value || !drawer.up.value || !drawer.finish.value || !drawer.over.value || !drawer.meter.value || !drawer.settle.value || !drawer.spread.value || !drawer.filter.value ) {
+	if ( !shaders_layouts ( on, stages, 2, drawer.layouts ) || !drawer.vertex.value || !drawer.down.value || !drawer.up.value || !drawer.finish.value || !drawer.over.value || !drawer.meter.value || !drawer.settle.value || !drawer.spread.value || !drawer.steady.value || !drawer.filter.value ) {
 
 		drawer.problem = stock::text ( "the post shaders, layouts or sampler could not be made" );
 
@@ -334,8 +340,9 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 	drawer.meter_pipeline = post_pipeline ( drawer, drawer.meter, gpu::format::R32_FLOAT, gpu::blend_desc ( ), "exposure meter" );
 	drawer.settle_pipeline = post_pipeline ( drawer, drawer.settle, gpu::format::R32_FLOAT, gpu::blend_desc ( ), "exposure settle" );
 	drawer.spread_pipeline = post_pipeline ( drawer, drawer.spread, gpu::format::R32_FLOAT, gpu::blend_desc ( ), "exposure spread" );
+	drawer.steady_pipeline = post_pipeline ( drawer, drawer.steady, light, gpu::blend_desc ( ), "steady" );
 
-	if ( !drawer.down_pipeline.value || !drawer.up_pipeline.value || !drawer.finish_pipeline.value || !drawer.over_pipeline.value || !drawer.meter_pipeline.value || !drawer.settle_pipeline.value || !drawer.spread_pipeline.value ) {
+	if ( !drawer.down_pipeline.value || !drawer.up_pipeline.value || !drawer.finish_pipeline.value || !drawer.over_pipeline.value || !drawer.meter_pipeline.value || !drawer.settle_pipeline.value || !drawer.spread_pipeline.value || !drawer.steady_pipeline.value ) {
 
 		drawer.problem = stock::text ( "the post pipelines could not be made" );
 
@@ -382,6 +389,7 @@ void graphics::post_end ( post_drawer& drawer ) {
 	gpu::pipeline_destroy ( drawer.on, drawer.meter_pipeline );
 	gpu::pipeline_destroy ( drawer.on, drawer.settle_pipeline );
 	gpu::pipeline_destroy ( drawer.on, drawer.spread_pipeline );
+	gpu::pipeline_destroy ( drawer.on, drawer.steady_pipeline );
 	gpu::shader_destroy ( drawer.on, drawer.vertex );
 	gpu::shader_destroy ( drawer.on, drawer.down );
 	gpu::shader_destroy ( drawer.on, drawer.up );
@@ -390,6 +398,7 @@ void graphics::post_end ( post_drawer& drawer ) {
 	gpu::shader_destroy ( drawer.on, drawer.meter );
 	gpu::shader_destroy ( drawer.on, drawer.settle );
 	gpu::shader_destroy ( drawer.on, drawer.spread );
+	gpu::shader_destroy ( drawer.on, drawer.steady );
 
 	for ( int32_t i = 0; i < 4; i++ )
 		gpu::bind_layout_destroy ( drawer.on, drawer.layouts [ i ] );

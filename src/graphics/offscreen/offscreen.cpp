@@ -2,7 +2,7 @@
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
 
-bool graphics::offscreen_draw ( gpu::device on, int32_t width, int32_t height, const float* clear, offscreen_fill fill, void* given, stock::list < uint8_t >& pixels, stock::text& why ) {
+bool graphics::offscreen_draw ( gpu::device on, int32_t width, int32_t height, const float* clear, offscreen_fill fill, void* given, stock::list < uint8_t >& pixels, stock::text& why, int32_t frames ) {
 
 	canvas paint;
 
@@ -37,7 +37,7 @@ bool graphics::offscreen_draw ( gpu::device on, int32_t width, int32_t height, c
 	gpu::buffer back = gpu::buffer_make ( on, back_desc );
 	bool fine = target.value && back.value;
 
-	if ( fine ) {
+	for ( int32_t f = 0; fine && f < frames; f++ ) {
 
 		canvas_begin ( paint, width, height );
 		gpu::frame_begin ( on );
@@ -65,6 +65,10 @@ bool graphics::offscreen_draw ( gpu::device on, int32_t width, int32_t height, c
 		uint64_t ticket = gpu::commands_submit ( on, list );
 
 		gpu::frame_end ( on );
+
+		if ( f < frames - 1 )
+			continue;
+
 		pixels.resize ( width * height * 4 );
 		fine = fine && gpu::read ( on, back, ticket, 0, pixels.data ( ), back_desc.size, true );
 

@@ -1,0 +1,40 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "graphics/post/post.h"
+
+#define STEADYING_STEPS 8
+#define STEADYING_LONGEST 32
+
+namespace graphics {
+
+	extern const char* const steadying_shader_source;
+
+	struct steady_eye {
+
+		uint64_t camera = 0;
+		int64_t used = 0;
+		gpu::texture pictures [ 2 ];
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t now = 0;
+		int32_t gathered = 0;
+		int32_t step = 0;
+		double time = 0.0;
+		float view_projection [ 16 ] = { };
+
+	};
+
+	bool steadying_eye_ready ( post_drawer& drawer, steady_eye& eye, int32_t width, int32_t height );
+
+	void steadying_eye_drop ( post_drawer& drawer, steady_eye& eye );
+
+	void steadying_place ( int32_t step, float& x, float& y );
+
+	void steadying_shift ( const steady_eye& eye, const float* view_projection, float* out );
+
+	void steadying_back ( const float* now, const float* before, float* out );
+
+	bool steadying_mix ( post_drawer& drawer, gpu::commands list, gpu::texture light, gpu::texture depth, const float* view_projection, double time, float gain, steady_eye& eye );
+
+}

@@ -286,6 +286,7 @@ SOURCES = \
 	src/graphics/solids/solids.cpp \
 	src/graphics/sprites/sprites.cpp \
 	src/graphics/standing/standing.cpp \
+	src/graphics/steadying/steadying.cpp \
 	src/graphics/turning/turning.cpp \
 	src/gui/audit/audit.cpp \
 	src/gui/game/focus/focus.cpp \
@@ -967,6 +968,7 @@ SOURCES = \
 	src/tests/specializing_tests/specializing_tests.cpp \
 	src/tests/sprites_tests/sprites_tests.cpp \
 	src/tests/squeezing_tests/squeezing_tests.cpp \
+	src/tests/steadying_tests/steadying_tests.cpp \
 	src/tests/stepping_tests/stepping_tests.cpp \
 	src/tests/stock_tests/stock_tests.cpp \
 	src/tests/store_tests/store_tests.cpp \
@@ -1436,6 +1438,7 @@ HEADERS = \
 	src/graphics/solids/solids.h \
 	src/graphics/sprites/sprites.h \
 	src/graphics/standing/standing.h \
+	src/graphics/steadying/steadying.h \
 	src/graphics/turning/turning.h \
 	src/gui/audit/audit.h \
 	src/gui/game/focus/focus.h \
@@ -2139,6 +2142,7 @@ HEADERS = \
 	src/tests/specializing_tests/specializing_tests.h \
 	src/tests/sprites_tests/sprites_tests.h \
 	src/tests/squeezing_tests/squeezing_tests.h \
+	src/tests/steadying_tests/steadying_tests.h \
 	src/tests/stepping_tests/stepping_tests.h \
 	src/tests/stock_tests/stock_tests.h \
 	src/tests/store_tests/store_tests.h \
