@@ -13,6 +13,8 @@ void workshop::views_network ( shell& made ) {
 
 	gui::context& ui = made.ui;
 	const network_play& network = made.network;
+	const gui::node* last = gui::nodes_before ( ui, ui.nodes [ ui.open.back ( ) ].id );
+	bool narrow = last && last->width < NETWORK_NARROW;
 	int32_t box = gui::panel ( ui, "network", gui::tone::PANEL, made.look.space_small, made.look.space );
 	stock::list < shot_row > rows;
 	stock::text picking;
@@ -38,18 +40,25 @@ void workshop::views_network ( shell& made ) {
 	int32_t picked = shooting_picked ( network, rows );
 	bool started = ui.pointer.down && !ui.was_down;
 
-	gui::grow ( ui, gui::row ( ui, "network parts", made.look.space ), 1.0f );
-	gui::grow ( ui, gui::column ( ui, "network shots" ), NETWORK_LIST_SHARE );
+	int32_t parts = gui::row ( ui, "network parts", made.look.space );
+
+	gui::grow ( ui, parts, 1.0f );
+	ui.nodes [ parts ].axis = narrow ? gui::node_axis::COLUMN : gui::node_axis::ROW;
+
+	int32_t list = gui::column ( ui, "network shots" );
+
+	gui::size ( ui, list, narrow ? 0.0f : 1.0f, narrow ? 1.0f : 0.0f );
+	gui::grow ( ui, list, NETWORK_LIST_SHARE );
 
 	int32_t head = gui::row ( ui, "network head", made.look.space, made.look.space_small );
 
 	gui::align ( ui, head, gui::node_align::CENTER );
-	views_network_cell ( made, "Tick", NETWORK_TICK_WIDTH, gui::tone::TEXT_DIM );
-	views_network_cell ( made, "Player", NETWORK_PLAYER_WIDTH, gui::tone::TEXT_DIM );
-	views_network_cell ( made, "Saw", NETWORK_HIT_WIDTH, gui::tone::TEXT_DIM );
-	views_network_cell ( made, "Server hit", NETWORK_HIT_WIDTH, gui::tone::TEXT_DIM );
-	views_network_cell ( made, "Rewound", NETWORK_REWOUND_WIDTH, gui::tone::TEXT_DIM );
-	views_network_cell ( made, "Result", 0.0f, gui::tone::TEXT_DIM );
+	views_network_cell ( made, "Tick", NETWORK_TICK_WIDTH, 0.0f, gui::tone::TEXT_DIM );
+	views_network_cell ( made, "Player", NETWORK_PLAYER_WIDTH, 0.0f, gui::tone::TEXT_DIM );
+	views_network_cell ( made, "Saw", NETWORK_HIT_WIDTH, 1.0f, gui::tone::TEXT_DIM );
+	views_network_cell ( made, "Server hit", NETWORK_HIT_WIDTH, 1.0f, gui::tone::TEXT_DIM );
+	views_network_cell ( made, "Rewound", NETWORK_REWOUND_WIDTH, 0.0f, gui::tone::TEXT_DIM );
+	views_network_cell ( made, "Result", NETWORK_RESULT_WIDTH, 2.0f, gui::tone::TEXT_DIM );
 	gui::end ( ui );
 	gui::grow ( ui, gui::scroller ( ui, "network rows" ), 1.0f );
 
@@ -74,12 +83,12 @@ void workshop::views_network ( shell& made ) {
 		shooting_hit ( network, rows [ i ].ruled, cells [ 3 ] );
 		shooting_rewound ( network, rows [ i ], cells [ 4 ] );
 		shooting_result ( network, rows [ i ], cells [ 5 ] );
-		views_network_cell ( made, cells [ 0 ].get ( ), NETWORK_TICK_WIDTH, gui::tone::TEXT );
-		views_network_cell ( made, cells [ 1 ].get ( ), NETWORK_PLAYER_WIDTH, gui::tone::TEXT );
-		views_network_cell ( made, cells [ 2 ].get ( ), NETWORK_HIT_WIDTH, gui::tone::TEXT );
-		views_network_cell ( made, cells [ 3 ].get ( ), NETWORK_HIT_WIDTH, gui::tone::TEXT );
-		views_network_cell ( made, cells [ 4 ].get ( ), NETWORK_REWOUND_WIDTH, gui::tone::TEXT_DIM );
-		views_network_cell ( made, cells [ 5 ].get ( ), 0.0f, rows [ i ].verdict.ruling == net::shot_ruling::AGREED || rows [ i ].verdict.ruling == net::shot_ruling::WAITING ? gui::tone::TEXT_DIM : gui::tone::WARNING );
+		views_network_cell ( made, cells [ 0 ].get ( ), NETWORK_TICK_WIDTH, 0.0f, gui::tone::TEXT );
+		views_network_cell ( made, cells [ 1 ].get ( ), NETWORK_PLAYER_WIDTH, 0.0f, gui::tone::TEXT );
+		views_network_cell ( made, cells [ 2 ].get ( ), NETWORK_HIT_WIDTH, 1.0f, gui::tone::TEXT );
+		views_network_cell ( made, cells [ 3 ].get ( ), NETWORK_HIT_WIDTH, 1.0f, gui::tone::TEXT );
+		views_network_cell ( made, cells [ 4 ].get ( ), NETWORK_REWOUND_WIDTH, 0.0f, gui::tone::TEXT_DIM );
+		views_network_cell ( made, cells [ 5 ].get ( ), NETWORK_RESULT_WIDTH, 2.0f, rows [ i ].verdict.ruling == net::shot_ruling::AGREED || rows [ i ].verdict.ruling == net::shot_ruling::WAITING ? gui::tone::TEXT_DIM : gui::tone::WARNING );
 		gui::end ( ui );
 
 		if ( started && hovered && !gui::nodes_over_block ( ui ) )
@@ -92,7 +101,11 @@ void workshop::views_network ( shell& made ) {
 
 	gui::end ( ui );
 	gui::end ( ui );
-	gui::grow ( ui, gui::column ( ui, "network picked", made.look.space_small ), NETWORK_PICTURE_SHARE );
+
+	int32_t shown = gui::column ( ui, "network picked", made.look.space_small );
+
+	gui::size ( ui, shown, narrow ? 0.0f : 1.0f, narrow ? 1.0f : 0.0f );
+	gui::grow ( ui, shown, NETWORK_PICTURE_SHARE );
 	gui::grow ( ui, gui::viewport ( ui, "network picture", views_network_picture, &made ), 1.0f );
 
 	int32_t legend = gui::row ( ui, "network legend", made.look.space );
@@ -112,16 +125,13 @@ void workshop::views_network ( shell& made ) {
 
 }
 
-void workshop::views_network_cell ( shell& made, const char* words, float width, gui::tone ink ) {
+void workshop::views_network_cell ( shell& made, const char* words, float width, float share, gui::tone ink ) {
 
 	gui::context& ui = made.ui;
 	int32_t at = gui::label ( ui, words, ink );
 
-	if ( width > 0.0f )
-		gui::size ( ui, at, width, 0.0f );
-	else
-		gui::grow ( ui, at, 1.0f );
-
+	gui::size ( ui, at, width, 0.0f );
+	gui::grow ( ui, at, share );
 	gui::keep_start ( ui, at );
 	gui::tip ( ui, at, words );
 

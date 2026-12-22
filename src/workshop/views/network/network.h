@@ -4,10 +4,12 @@
 #include "graphics/canvas/canvas.h"
 #include "workshop/shell/shell.h"
 
-#define NETWORK_TICK_WIDTH 72.0f
-#define NETWORK_PLAYER_WIDTH 56.0f
-#define NETWORK_HIT_WIDTH 80.0f
-#define NETWORK_REWOUND_WIDTH 64.0f
+#define NETWORK_NARROW 640.0f
+#define NETWORK_TICK_WIDTH 60.0f
+#define NETWORK_PLAYER_WIDTH 40.0f
+#define NETWORK_HIT_WIDTH 40.0f
+#define NETWORK_REWOUND_WIDTH 56.0f
+#define NETWORK_RESULT_WIDTH 40.0f
 #define NETWORK_LIST_SHARE 3.0f
 #define NETWORK_PICTURE_SHARE 2.0f
 #define NETWORK_REACH 1.0
@@ -18,7 +20,7 @@ namespace workshop {
 
 	void views_network ( shell& made );
 
-	void views_network_cell ( shell& made, const char* words, float width, gui::tone ink );
+	void views_network_cell ( shell& made, const char* words, float width, float share, gui::tone ink );
 
 	void views_network_picture ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 
