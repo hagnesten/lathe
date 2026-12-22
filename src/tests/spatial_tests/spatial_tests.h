@@ -35,6 +35,10 @@ namespace tests {
 
 	void spatial_echo_points_bake_in_the_editor ( check& report );
 
+	void spatial_ambience_shares_by_priority ( check& report );
+
+	void spatial_ambience_fades_from_place_to_place ( check& report );
+
 	void spatial_tests ( suite& into );
 
 }

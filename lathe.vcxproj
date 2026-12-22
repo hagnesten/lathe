@@ -533,6 +533,7 @@
     <ClCompile Include="src\play\shadowing\shadowing.cpp" />
     <ClCompile Include="src\play\solids\solids.cpp" />
     <ClCompile Include="src\play\spatial\air\air.cpp" />
+    <ClCompile Include="src\play\spatial\ambience\ambience.cpp" />
     <ClCompile Include="src\play\spatial\echoes\echoes.cpp" />
     <ClCompile Include="src\play\spatial\falloff\falloff.cpp" />
     <ClCompile Include="src\play\spatial\listeners\listeners.cpp" />
@@ -1671,6 +1672,7 @@
     <ClInclude Include="src\play\shadowing\shadowing.h" />
     <ClInclude Include="src\play\solids\solids.h" />
     <ClInclude Include="src\play\spatial\air\air.h" />
+    <ClInclude Include="src\play\spatial\ambience\ambience.h" />
     <ClInclude Include="src\play\spatial\echoes\echoes.h" />
     <ClInclude Include="src\play\spatial\falloff\falloff.h" />
     <ClInclude Include="src\play\spatial\listeners\listeners.h" />

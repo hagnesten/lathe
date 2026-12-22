@@ -7,6 +7,7 @@
 #include "play/spatial/listeners/listeners.h"
 #include "play/spatial/motion/motion.h"
 #include "play/spatial/air/air.h"
+#include "play/spatial/ambience/ambience.h"
 #include "play/spatial/echoes/echoes.h"
 #include "play/spatial/routes/routes.h"
 #include "play/spatial/walls/walls.h"
@@ -102,6 +103,7 @@ namespace play {
 		walls between;
 		routes ways;
 		echoes room;
+		ambience_state places;
 		sound::effect_unit* room_unit = nullptr;
 		int32_t room_bus = RIG_NONE;
 		int32_t room_parent = MIXER_MASTER;
@@ -209,6 +211,12 @@ namespace play {
 	void hearing_join ( hearing_way& way, float gain, float pan, const sound::band_levels& tone );
 
 	void hearing_room ( hearing_state& state, world::world& in, double seconds );
+
+	void hearing_ambience ( hearing_state& state, world::world& in, double seconds );
+
+	void hearing_bed ( hearing_state& state, ambience_bed& bed );
+
+	void hearing_shot ( hearing_state& state, const ambience_shot& shot );
 
 	float hearing_echo ( const hearing_state& state, const lathe::sound_3d& one, const stock::vector3d& place );
 

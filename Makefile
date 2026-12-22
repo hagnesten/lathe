@@ -565,6 +565,7 @@ SOURCES = \
 	src/play/shadowing/shadowing.cpp \
 	src/play/solids/solids.cpp \
 	src/play/spatial/air/air.cpp \
+	src/play/spatial/ambience/ambience.cpp \
 	src/play/spatial/echoes/echoes.cpp \
 	src/play/spatial/falloff/falloff.cpp \
 	src/play/spatial/listeners/listeners.cpp \
@@ -1717,6 +1718,7 @@ HEADERS = \
 	src/play/shadowing/shadowing.h \
 	src/play/solids/solids.h \
 	src/play/spatial/air/air.h \
+	src/play/spatial/ambience/ambience.h \
 	src/play/spatial/echoes/echoes.h \
 	src/play/spatial/falloff/falloff.h \
 	src/play/spatial/listeners/listeners.h \

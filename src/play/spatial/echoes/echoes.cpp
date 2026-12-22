@@ -2,7 +2,6 @@
 #include "physics/dynamics/queries/queries.h"
 #include "physics/dynamics/space/space.h"
 #include "play/drawing/drawing.h"
-#include "stock/containers/lookup/lookup.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
@@ -27,25 +26,17 @@ float play::echoes_soaks ( uint32_t kind, int32_t band ) {
 
 }
 
-float play::echoes_chance ( uint64_t& turn ) {
+stock::vector3 play::echoes_aim ( stock::random_state& turn ) {
 
-	turn++;
-
-	return static_cast < float > ( stock::lookup_mix ( turn ) >> 40 ) * ( 1.0f / 16777216.0f );
-
-}
-
-stock::vector3 play::echoes_aim ( uint64_t& turn ) {
-
-	float up = echoes_chance ( turn ) * 2.0f - 1.0f;
-	float angle = echoes_chance ( turn ) * 2.0f * stock::pi_float;
+	float up = stock::random_unit ( turn ) * 2.0f - 1.0f;
+	float angle = stock::random_unit ( turn ) * 2.0f * stock::pi_float;
 	float wide = stock::sqrt ( stock::max ( 1.0f - up * up, 0.0f ) );
 
 	return { wide * stock::cos ( angle ), up, wide * stock::sin ( angle ) };
 
 }
 
-void play::echoes_trace ( const walls& between, stock::vector3 from, int32_t rays, uint64_t& turn, echo_tally& into ) {
+void play::echoes_trace ( const walls& between, stock::vector3 from, int32_t rays, stock::random_state& turn, echo_tally& into ) {
 
 	physics::query_filter filter;
 
@@ -201,7 +192,7 @@ play::echo_facts play::echoes_live ( echoes& state, const walls& between, const 
 lathe::echo_point_3d play::echoes_bake ( const walls& between, const stock::vector3d& place, const air& around ) {
 
 	echo_tally tally;
-	uint64_t turn = 0;
+	stock::random_state turn;
 	lathe::echo_point_3d made;
 
 	echoes_trace ( between, stock::relative ( place, stock::vector3d ( ) ), ECHOES_RAYS_BAKED, turn, tally );

@@ -13,6 +13,7 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
+#include "world/links/hierarchy/hierarchy.h"
 #include "world/store/store.h"
 
 double tests::spatial_tone_gain ( const sound::band_levels& levels, double frequency ) {
@@ -332,7 +333,7 @@ void tests::spatial_echoes_match_a_known_room ( check& report ) {
 	world::world open;
 	play::walls between;
 	play::echo_tally tally;
-	uint64_t turn = 0;
+	stock::random_state turn;
 
 	world::world_start ( shut );
 	spatial_box ( shut, lathe::SURFACE_STONE, true );
@@ -497,6 +498,115 @@ void tests::spatial_echo_points_bake_in_the_editor ( check& report ) {
 
 }
 
+void tests::spatial_ambience_shares_by_priority ( check& report ) {
+
+	lathe::ambience_3d one;
+	stock::list < play::ambience_place > places;
+
+	report.close ( play::ambience_inside ( one, { 4.9f, 0.0f, 0.0f } ), 1.0, 0.0, "inside its box a place is heard in full" );
+	report.close ( play::ambience_inside ( one, { 6.5f, 0.0f, 0.0f } ), 0.5, 1e-6, "halfway over its edge of 3 meters, at a half" );
+	report.close ( play::ambience_inside ( one, { 6.2f, 3.6f, 0.0f } ), 1.0 / 3.0, 1e-5, "past a corner the distance is to the corner: 1.2 and 1.6 make 2" );
+	one.shape = lathe::AMBIENCE_BALL;
+	report.close ( play::ambience_inside ( one, { 0.0f, 0.0f, 8.0f } ), 0.0, 1e-6, "a ball 10 meters wide ends 3 meters past its 5" );
+	places.resize ( 4 );
+	places [ 0 ].settings.priority = 2;
+	places [ 0 ].inside = 0.25f;
+	places [ 1 ].settings.priority = 1;
+	places [ 1 ].inside = 1.0f;
+	places [ 2 ].settings.priority = 1;
+	places [ 2 ].inside = 0.5f;
+	places [ 3 ].inside = 1.0f;
+	play::ambience_share ( places );
+	report.close ( places [ 0 ].share, 0.25, 1e-6, "the highest priority takes what it covers" );
+	report.close ( places [ 1 ].share, 0.5, 1e-6, "two equal ones split the rest by how far in the listener is" );
+	report.close ( places [ 2 ].share, 0.25, 1e-6, "two to one" );
+	report.close ( places [ 3 ].share, 0.0, 1e-6, "and nothing is left for the lowest" );
+
+}
+
+void tests::spatial_ambience_fades_from_place_to_place ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-ambience", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	hearing_tone_file ( stock::path_join ( root, "wind.wav" ) );
+	hearing_tone_file ( stock::path_join ( root, "bird.wav" ) );
+
+	world::world game;
+	play::hearing_state state;
+	lathe::ambience_3d place;
+	lathe::ambience_layer_3d bed;
+	lathe::ambience_layer_3d shot;
+	lathe::listener_3d ears;
+	world::store_handle wind;
+	world::store_handle bird;
+	stock::vector3d here;
+	const stock::vector3d away = { 50.0, 0.0, 0.0 };
+
+	world::world_start ( game );
+	state.root = root;
+	play::hearing_start ( state, false );
+	world::store_text_set ( game.data, wind, "wind.wav" );
+	world::store_text_set ( game.data, bird, "bird.wav" );
+	stock::bytes_copy ( &bed.clip, &wind, 8 );
+	stock::bytes_copy ( &shot.clip, &bird, 8 );
+	shot.kind = lathe::AMBIENCE_SHOT;
+	shot.every_least = 1.0f;
+	shot.every_most = 3.0f;
+
+	world::entity ear = world::world_create ( game );
+	world::entity garden = world::world_create ( game );
+	world::entity birds = world::world_create ( game );
+
+	stock::bytes_copy ( world::world_add ( game, ear, game.types.position ), &here, 24 );
+	stock::bytes_copy ( world::world_add ( game, ear, game.types.listener_3d ), &ears, sizeof ( ears ) );
+	stock::bytes_copy ( world::world_add ( game, garden, game.types.position ), &here, 24 );
+	stock::bytes_copy ( world::world_add ( game, garden, game.types.ambience_3d ), &place, sizeof ( place ) );
+	stock::bytes_copy ( world::world_add ( game, garden, game.types.ambience_layer_3d ), &bed, sizeof ( bed ) );
+	stock::bytes_copy ( world::world_add ( game, birds, game.types.ambience_layer_3d ), &shot, sizeof ( shot ) );
+	world::hierarchy_set_parent ( game, birds, garden, 0 );
+
+	auto run = [ & ] ( double seconds ) {
+
+		for ( int32_t i = 0; i < static_cast < int32_t > ( seconds * 50.0 + 0.5 ); i++ )
+			play::hearing_tick ( state, game, 0.02 );
+
+	};
+
+	run ( 1.0 );
+	report.expect ( state.places.beds.count ( ) == 1, "standing in it, a place plays its bed" );
+	report.close ( state.places.beds [ 0 ].level, 0.5, 0.01, "halfway up after one of its two seconds" );
+	run ( 59.0 );
+	report.close ( state.places.beds [ 0 ].level, 1.0, 1e-5, "then all the way" );
+	report.expect ( state.played >= 19 && state.played <= 61, "and in a minute its bird sings every one to three seconds" );
+
+	sound::voice_id voice = state.places.beds [ 0 ].track->voice;
+	int32_t sung = state.played;
+
+	world::hierarchy_destroy_tree ( game, garden );
+	run ( 0.5 );
+	garden = world::world_create ( game );
+	wind = world::store_handle ( );
+	world::store_text_set ( game.data, wind, "wind.wav" );
+	stock::bytes_copy ( &bed.clip, &wind, 8 );
+	stock::bytes_copy ( world::world_add ( game, garden, game.types.position ), &here, 24 );
+	stock::bytes_copy ( world::world_add ( game, garden, game.types.ambience_3d ), &place, sizeof ( place ) );
+	stock::bytes_copy ( world::world_add ( game, garden, game.types.ambience_layer_3d ), &bed, sizeof ( bed ) );
+	run ( 2.0 );
+	report.expect ( state.places.beds.count ( ) == 1 && state.places.beds [ 0 ].track->voice.slot == voice.slot && state.places.beds [ 0 ].track->voice.generation == voice.generation, "a scene that loads with the same bed goes on with it, not from its start" );
+	report.expect ( state.played == sung, "and what is gone is silent" );
+	stock::bytes_copy ( world::world_write ( game, ear, game.types.position ), &away, 24 );
+	run ( 1.0 );
+	report.close ( state.places.beds [ 0 ].level, 0.5, 0.01, "walking out, it fades as it came" );
+	run ( 1.2 );
+	report.expect ( state.places.beds.empty ( ), "and stops when it cannot be heard" );
+	play::hearing_stop ( state );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::spatial_tests ( suite& into ) {
 
 	into.add ( "spatial_bands_sum_to_the_whole", spatial_bands_sum_to_the_whole );
@@ -507,6 +617,8 @@ void tests::spatial_tests ( suite& into ) {
 	into.add ( "spatial_paths_follow_a_door", spatial_paths_follow_a_door );
 	into.add ( "spatial_echoes_match_a_known_room", spatial_echoes_match_a_known_room );
 	into.add ( "spatial_echoes_turn_on_a_room", spatial_echoes_turn_on_a_room );
+	into.add ( "spatial_ambience_shares_by_priority", spatial_ambience_shares_by_priority );
+	into.add ( "spatial_ambience_fades_from_place_to_place", spatial_ambience_fades_from_place_to_place );
 	into.add ( "spatial_echo_points_bake_in_the_editor", spatial_echo_points_bake_in_the_editor );
 
 }

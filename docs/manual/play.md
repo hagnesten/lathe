@@ -226,6 +226,33 @@ In the editor, Entity and Echo point (`echo_point_create`) makes an entity with 
 
 Every sound in the world gives to the echo by its `echoes` field (1), dulled by the walls in between. With several listeners, the first one's place echoes. The same echo is an effect for any bus, `room`: see [sound.md](sound.md).
 
+### Ambience
+
+An `ambience_3d` gives a place its background: wind over a field, the hum of an engine room, now and then a bird. It is heard in full inside its shape and fades as the first listener walks away from it.
+
+| Field | Starts as | Meaning |
+| --- | --- | --- |
+| `shape` | box | `box` turned as its entity is, `ball`, or `everywhere` for the whole scene |
+| `size` | 10, 4, 10 | the box in meters; a ball is as wide as the first |
+| `edge` | 3 | how many meters outside the shape it takes to fade out |
+| `fade` | 2 | the most a level moves is all the way in this many seconds, so stepping through a door does not cut |
+| `volume` | 1 | the level of all its layers |
+| `priority` | 0 | where places overlap, a higher one is heard over a lower one: a cave of 1 inside a forest of 0 hushes the forest. Equal ones share |
+| `active` | on | whether it is heard |
+
+What is heard are its layers: an `ambience_layer_3d` on the same entity and on any of its children.
+
+| Field | Starts as | Meaning |
+| --- | --- | --- |
+| `clip`, `bus` | none | the file, and the bus of the mixer file it plays on |
+| `kind` | bed | `bed` loops all the time, read from the file as it plays, as music is; `shot` plays now and then |
+| `volume` | 1 | its level |
+| `every_least`, `every_most` | 5, 20 | a shot waits for a random time between these seconds |
+| `near`, `far` | 5, 20 | a shot comes from a random side and from this many meters away, softer the farther |
+| `pitch_swing` | 0.1 | how far a shot's pitch may stray, a tenth up or down |
+
+A bed goes on from where it is when another place, or the next scene, has the same file on the same bus, so walking from one forest scene to the next does not start the wind over.
+
 ### Sound files
 
 | Ending | Read |

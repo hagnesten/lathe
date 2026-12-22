@@ -1849,6 +1849,9 @@
     <Filter Include="src\play\spatial\air">
       <UniqueIdentifier>{3CF3D6BB-0A67-9052-83F3-B34869FEBDE8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\spatial\ambience">
+      <UniqueIdentifier>{A616BE59-8B61-00D5-CDF9-E7EF150B8806}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\spatial\echoes">
       <UniqueIdentifier>{64BF8DC3-5EA0-9377-833C-4D76655D449D}</UniqueIdentifier>
     </Filter>
@@ -5379,6 +5382,9 @@
     <ClCompile Include="src\play\spatial\air\air.cpp">
       <Filter>src\play\spatial\air</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\spatial\ambience\ambience.cpp">
+      <Filter>src\play\spatial\ambience</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\spatial\echoes\echoes.cpp">
       <Filter>src\play\spatial\echoes</Filter>
     </ClCompile>
@@ -8788,6 +8794,9 @@
     </ClInclude>
     <ClInclude Include="src\play\spatial\air\air.h">
       <Filter>src\play\spatial\air</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\spatial\ambience\ambience.h">
+      <Filter>src\play\spatial\ambience</Filter>
     </ClInclude>
     <ClInclude Include="src\play\spatial\echoes\echoes.h">
       <Filter>src\play\spatial\echoes</Filter>

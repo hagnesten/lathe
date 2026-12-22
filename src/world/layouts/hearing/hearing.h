@@ -89,4 +89,40 @@ namespace world {
 
 	};
 
+	template < >
+	inline constexpr const char* rows_words < lathe::ambience_shape > [ ] = { "box", "ball", "everywhere" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::ambience_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::ambience_3d, shape, .names = rows_names < lathe::ambience_shape > ( ) ),
+		ROWS_FIELD ( lathe::ambience_3d, size, .tip = "The box in meters; a ball is as wide as the first" ),
+		ROWS_FIELD ( lathe::ambience_3d, edge, .tip = "Meters outside the shape it takes to fade out" ),
+		ROWS_FIELD ( lathe::ambience_3d, fade, .tip = "Seconds a full change of level takes at least" ),
+		ROWS_FIELD ( lathe::ambience_3d, volume ),
+		ROWS_FIELD ( lathe::ambience_3d, priority, .tip = "Where places overlap, the higher is heard over the lower" ),
+		ROWS_FIELD ( lathe::ambience_3d, active ),
+		ROWS_FIELD ( lathe::ambience_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr const char* rows_words < lathe::ambience_kind > [ ] = { "bed", "shot" };
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::ambience_layer_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::ambience_layer_3d, clip, .asset = TYPES_ASSET_SOUND, .tip = "A WAV or Ogg Vorbis file" ),
+		ROWS_FIELD ( lathe::ambience_layer_3d, bus, .tip = "The mixer bus it plays through; empty is the master" ),
+		ROWS_FIELD ( lathe::ambience_layer_3d, kind, .names = rows_names < lathe::ambience_kind > ( ), .tip = "A bed loops all the time; a shot plays now and then" ),
+		ROWS_FIELD ( lathe::ambience_layer_3d, volume ),
+		ROWS_FIELD ( lathe::ambience_layer_3d, every_least, .tip = "Seconds between shots at least" ),
+		ROWS_FIELD ( lathe::ambience_layer_3d, every_most, .tip = "Seconds between shots at most" ),
+		ROWS_FIELD ( lathe::ambience_layer_3d, near, .tip = "Meters away the nearest shot sounds" ),
+		ROWS_FIELD ( lathe::ambience_layer_3d, far, .tip = "Meters away the farthest shot sounds" ),
+		ROWS_FIELD ( lathe::ambience_layer_3d, pitch_swing, .tip = "How far a shot may stray from its pitch; 0.1 is a tenth" ),
+		ROWS_FIELD ( lathe::ambience_layer_3d, spare, .spare = true )
+
+	};
+
 }

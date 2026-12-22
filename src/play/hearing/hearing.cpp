@@ -101,6 +101,7 @@ bool play::hearing_aloud ( hearing_state& state ) {
 		state.mixer.finish ( );
 		music_stop ( state.music );
 		speakers_stop ( state.speakers );
+		ambience_stop ( state.places );
 		sound::rig_forget ( state.rig );
 		hearing_room_forget ( state );
 
@@ -153,6 +154,7 @@ void play::hearing_stop ( hearing_state& state ) {
 
 	music_stop ( state.music );
 	speakers_stop ( state.speakers );
+	ambience_stop ( state.places );
 
 	for ( hearing_clip& one : state.clips )
 		stock::destroy ( one.clip );
@@ -828,6 +830,82 @@ void play::hearing_room ( hearing_state& state, world::world& in, double seconds
 
 }
 
+void play::hearing_ambience ( hearing_state& state, world::world& in, double seconds ) {
+
+	music_reclaim ( state.places.streams );
+
+	if ( state.listeners.empty ( ) )
+		return;
+
+	ambience_follow ( state.places, in, state.listeners [ 0 ], seconds );
+
+	for ( int32_t i = state.places.beds.count ( ) - 1; i >= 0; i-- ) {
+
+		ambience_bed& bed = state.places.beds [ i ];
+
+		hearing_bed ( state, bed );
+
+		if ( ambience_over ( bed ) )
+			state.places.beds.remove ( i );
+
+	}
+
+	for ( const ambience_shot& one : state.places.due )
+		hearing_shot ( state, one );
+
+}
+
+void play::hearing_bed ( hearing_state& state, ambience_bed& bed ) {
+
+	if ( bed.failed )
+		return;
+
+	if ( bed.track ) {
+
+		if ( ambience_over ( bed ) )
+			music_leave ( *bed.track, state.mixer, HEARING_GLIDE );
+		else
+			state.mixer.set_volume ( bed.track->voice, bed.level, HEARING_GLIDE );
+
+		return;
+
+	}
+
+	if ( ambience_over ( bed ) )
+		return;
+
+	sound::voice_settings how;
+	stock::text why;
+
+	how.volume = bed.level;
+	how.priority = AMBIENCE_PRIORITY;
+	how.bus = hearing_bus ( state, bed.bus.get ( ) );
+	bed.track = music_begin ( state.places.streams, state.mixer, hearing_path ( state, bed.path ), how, why );
+	bed.failed = !bed.track;
+
+	if ( bed.failed )
+		state.problem = stock::writer ( ).add ( "the ambience " ).add ( bed.path ).add ( " cannot play: " ).add ( why ).take ( );
+
+}
+
+void play::hearing_shot ( hearing_state& state, const ambience_shot& shot ) {
+
+	const sound::clip* source = hearing_clip_of ( state, shot.path );
+	sound::voice_settings how;
+
+	if ( !source )
+		return;
+
+	how.volume = shot.volume;
+	how.pan = shot.pan;
+	how.pitch = shot.pitch;
+	how.bus = hearing_bus ( state, shot.bus.get ( ) );
+
+	if ( state.mixer.play ( *source, how ).valid ( ) )
+		state.played++;
+
+}
+
 float play::hearing_echo ( const hearing_state& state, const lathe::sound_3d& one, const stock::vector3d& place ) {
 
 	if ( !state.room.now.any )
@@ -968,6 +1046,7 @@ void play::hearing_update ( hearing_state& state, world::world& in, double secon
 	listeners_follow ( in, state.listeners, seconds, state.around.speed );
 
 	hearing_room ( state, in, seconds );
+	hearing_ambience ( state, in, seconds );
 
 	for ( hearing_voice& one : state.voices )
 		one.seen = false;

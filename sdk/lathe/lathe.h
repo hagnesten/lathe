@@ -638,6 +638,49 @@ namespace lathe {
 
 	};
 
+	enum ambience_shape : uint32_t {
+
+		AMBIENCE_BOX = 0,
+		AMBIENCE_BALL = 1,
+		AMBIENCE_EVERYWHERE = 2
+
+	};
+
+	struct ambience_3d {
+
+		uint32_t shape = AMBIENCE_BOX;
+		vector3 size = { 10.0f, 4.0f, 10.0f };
+		float edge = 3.0f;
+		float fade = 2.0f;
+		float volume = 1.0f;
+		int32_t priority = 0;
+		bool active = true;
+		bool spare [ 3 ] = { };
+
+	};
+
+	enum ambience_kind : uint32_t {
+
+		AMBIENCE_BED = 0,
+		AMBIENCE_SHOT = 1
+
+	};
+
+	struct ambience_layer_3d {
+
+		text clip;
+		text bus;
+		uint32_t kind = AMBIENCE_BED;
+		float volume = 1.0f;
+		float every_least = 5.0f;
+		float every_most = 20.0f;
+		float near = 5.0f;
+		float far = 20.0f;
+		float pitch_swing = 0.1f;
+		bool spare [ 4 ] = { };
+
+	};
+
 	enum echoes_mode : uint32_t {
 
 		ECHOES_BAKED = 0,

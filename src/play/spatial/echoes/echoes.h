@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/math/positions/positions.h"
 #include "stock/math/vectors/vectors.h"
+#include "stock/numbers/random/random.h"
 #include "play/spatial/air/air.h"
 #include "play/spatial/walls/walls.h"
 #include "sound/effects/bands/bands.h"
@@ -48,18 +49,16 @@ namespace play {
 	struct echoes {
 
 		echo_tally heard;
-		uint64_t turn = 0;
+		stock::random_state turn;
 		echo_facts now;
 
 	};
 
 	float echoes_soaks ( uint32_t kind, int32_t band );
 
-	float echoes_chance ( uint64_t& turn );
+	stock::vector3 echoes_aim ( stock::random_state& turn );
 
-	stock::vector3 echoes_aim ( uint64_t& turn );
-
-	void echoes_trace ( const walls& between, stock::vector3 from, int32_t rays, uint64_t& turn, echo_tally& into );
+	void echoes_trace ( const walls& between, stock::vector3 from, int32_t rays, stock::random_state& turn, echo_tally& into );
 
 	void echoes_fade ( echo_tally& tally, double kept );
 

@@ -223,6 +223,8 @@ namespace world {
 		int32_t listener_3d = TYPES_NONE;
 		int32_t surface_3d = TYPES_NONE;
 		int32_t air_3d = TYPES_NONE;
+		int32_t ambience_3d = TYPES_NONE;
+		int32_t ambience_layer_3d = TYPES_NONE;
 		int32_t echoes_3d = TYPES_NONE;
 		int32_t echo_point_3d = TYPES_NONE;
 		int32_t curve = TYPES_NONE;

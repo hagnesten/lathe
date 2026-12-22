@@ -38,6 +38,10 @@ namespace play {
 
 	bool music_play ( music_state& state, sound::mixer& mixer, const stock::text& path, const sound::voice_settings& how, stock::text& why );
 
+	music_track* music_begin ( music_state& state, sound::mixer& mixer, const stock::text& path, const sound::voice_settings& how, stock::text& why );
+
+	void music_leave ( music_track& track, sound::mixer& mixer, int32_t fade_frames );
+
 	void music_end ( music_state& state, sound::mixer& mixer, int32_t fade_frames );
 
 	void music_reclaim ( music_state& state );

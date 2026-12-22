@@ -57,6 +57,8 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `listener_3d` | Hears the world's sounds from its entity in place of the 3D camera: `volume`, `active`; several split the screen; see [play.md](play.md#sound-in-3d) |
 | `surface_3d` | What a collider is made of: `kind` (`SURFACE_STONE`, `SURFACE_BRICK`, `SURFACE_WOOD`, `SURFACE_PLASTER`, `SURFACE_GLASS`, `SURFACE_METAL`, `SURFACE_EARTH`, `SURFACE_WATER`, `SURFACE_CLOTH`), `density`; it sets how much a wall muffles, see [play.md](play.md#air-and-walls) |
 | `air_3d` | The scene's air: `temperature`, `humidity`, `pressure`, `loss`; see [play.md](play.md#air-and-walls) |
+| `ambience_3d` | The background of a place: `shape` (`AMBIENCE_BOX`, `AMBIENCE_BALL`, `AMBIENCE_EVERYWHERE`), `size`, `edge`, `fade`, `volume`, `priority`, `active`; see [play.md](play.md#ambience) |
+| `ambience_layer_3d` | One sound of it, on the same entity or a child: `clip`, `bus`, `kind` (`AMBIENCE_BED`, `AMBIENCE_SHOT`), `volume`, `every_least`, `every_most`, `near`, `far`, `pitch_swing` |
 | `echoes_3d` | Turns the scene's echoes on: `mode` (`ECHOES_BAKED`, `ECHOES_LIVE`), `level`, `bus`; see [play.md](play.md#rooms-that-echo) |
 | `echo_point_3d` | How one place echoes, filled by baking: `low`, `middle`, `high`, `span`, `level`, `baked` |
 | `sounds.play_on ( bus, name, volume, pitch, speed )` | Plays a sound like `play`, on a bus of the game's mixer file, faster or slower at the same pitch by `speed`; an unknown bus plays on the master; see [sound.md](sound.md#game-code) |

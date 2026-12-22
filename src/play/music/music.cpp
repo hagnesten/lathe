@@ -10,7 +10,7 @@ play::music_track* play::music_now ( const music_state& state ) {
 
 bool play::music_play ( music_state& state, sound::mixer& mixer, const stock::text& path, const sound::voice_settings& how, stock::text& why ) {
 
-	const music_track* now = music_now ( state );
+	music_track* now = music_now ( state );
 
 	if ( now && now->path == path && mixer.playing ( now->voice ) ) {
 
@@ -21,13 +21,25 @@ bool play::music_play ( music_state& state, sound::mixer& mixer, const stock::te
 
 	}
 
+	if ( !music_begin ( state, mixer, path, how, why ) )
+		return false;
+
+	if ( now )
+		music_leave ( *now, mixer, how.fade_in );
+
+	return true;
+
+}
+
+play::music_track* play::music_begin ( music_state& state, sound::mixer& mixer, const stock::text& path, const sound::voice_settings& how, stock::text& why ) {
+
 	music_track* made = stock::create < music_track > ( stock::memory_tag::SOUND );
 
 	if ( !sound::stream_open ( made->source, path, true, 0, why ) ) {
 
 		stock::destroy ( made );
 
-		return false;
+		return nullptr;
 
 	}
 
@@ -40,7 +52,7 @@ bool play::music_play ( music_state& state, sound::mixer& mixer, const stock::te
 		why = stock::text ( "no thread could be started to read it" );
 		stock::destroy ( made );
 
-		return false;
+		return nullptr;
 
 	}
 
@@ -53,11 +65,9 @@ bool play::music_play ( music_state& state, sound::mixer& mixer, const stock::te
 		why = stock::text ( "no voice is free" );
 		stock::destroy ( made );
 
-		return false;
+		return nullptr;
 
 	}
-
-	music_end ( state, mixer, how.fade_in );
 
 	{
 
@@ -70,10 +80,16 @@ bool play::music_play ( music_state& state, sound::mixer& mixer, const stock::te
 	state.wakes.add ( 1 );
 	os::address_wake_all ( state.wakes );
 
-	return true;
+	return made;
 
 }
 
+void play::music_leave ( music_track& track, sound::mixer& mixer, int32_t fade_frames ) {
+
+	mixer.stop ( track.voice, fade_frames, true );
+	track.leaving = true;
+
+}
 void play::music_end ( music_state& state, sound::mixer& mixer, int32_t fade_frames ) {
 
 	music_track* now = music_now ( state );
@@ -81,8 +97,7 @@ void play::music_end ( music_state& state, sound::mixer& mixer, int32_t fade_fra
 	if ( !now )
 		return;
 
-	mixer.stop ( now->voice, fade_frames, true );
-	now->leaving = true;
+	music_leave ( *now, mixer, fade_frames );
 
 }
 
