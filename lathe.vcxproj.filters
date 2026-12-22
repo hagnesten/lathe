@@ -112,6 +112,9 @@
     <Filter Include="src\animation\skeletal\stances">
       <UniqueIdentifier>{143AB5B9-9DF9-CA37-8C94-C0BD8E21FD1B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\striding">
+      <UniqueIdentifier>{9D5DE9B8-8973-608F-267B-F7DE0439BE20}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\swaying">
       <UniqueIdentifier>{C4BB8E0C-F558-80D3-10EF-5E56475C67D5}</UniqueIdentifier>
     </Filter>
@@ -2140,6 +2143,9 @@
     <Filter Include="src\play\stepping">
       <UniqueIdentifier>{0251765D-348B-AE0D-835E-7DAFB922C0F0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\striding">
+      <UniqueIdentifier>{8F44144D-FB41-EAFA-319A-971EFF026D05}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\swaying">
       <UniqueIdentifier>{F84C9756-34CB-2D15-F010-176A3485C005}</UniqueIdentifier>
     </Filter>
@@ -3799,6 +3805,9 @@
     <Filter Include="src\tests\streams_tests">
       <UniqueIdentifier>{DC2AD97B-9B46-6D19-610E-947526F8190F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\strides_tests">
+      <UniqueIdentifier>{7A7FAFE6-D44D-D489-0F4F-513D6404707C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\subtick_tests">
       <UniqueIdentifier>{57F2BB08-EF58-DEEF-AC61-E779B208DC13}</UniqueIdentifier>
     </Filter>
@@ -4721,6 +4730,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\stances\stances.cpp">
       <Filter>src\animation\skeletal\stances</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\striding\striding.cpp">
+      <Filter>src\animation\skeletal\striding</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\swaying\swaying.cpp">
       <Filter>src\animation\skeletal\swaying</Filter>
@@ -6414,6 +6426,9 @@
     <ClCompile Include="src\play\stepping\stepping.cpp">
       <Filter>src\play\stepping</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\striding\striding.cpp">
+      <Filter>src\play\striding</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\swaying\swaying.cpp">
       <Filter>src\play\swaying</Filter>
     </ClCompile>
@@ -7920,6 +7935,9 @@
     <ClCompile Include="src\tests\streams_tests\streams_tests.cpp">
       <Filter>src\tests\streams_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\strides_tests\strides_tests.cpp">
+      <Filter>src\tests\strides_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp">
       <Filter>src\tests\subtick_tests</Filter>
     </ClCompile>
@@ -8773,6 +8791,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\stances\stances.h">
       <Filter>src\animation\skeletal\stances</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\striding\striding.h">
+      <Filter>src\animation\skeletal\striding</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\swaying\swaying.h">
       <Filter>src\animation\skeletal\swaying</Filter>
@@ -10547,6 +10568,9 @@
     <ClInclude Include="src\play\stepping\stepping.h">
       <Filter>src\play\stepping</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\striding\striding.h">
+      <Filter>src\play\striding</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\swaying\swaying.h">
       <Filter>src\play\swaying</Filter>
     </ClInclude>
@@ -12094,6 +12118,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\streams_tests\streams_tests.h">
       <Filter>src\tests\streams_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\strides_tests\strides_tests.h">
+      <Filter>src\tests\strides_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\subtick_tests\subtick_tests.h">
       <Filter>src\tests\subtick_tests</Filter>

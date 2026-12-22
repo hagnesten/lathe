@@ -25,10 +25,48 @@ bool animation::limbs_two_bone ( const skeleton& bones, pose& posed, int32_t end
 
 	skeletons_places ( bones, posed, places );
 
+	stock::quaternion top_before = posed.locals [ top ].rotation;
+	stock::quaternion middle_before = posed.locals [ middle ].rotation;
+	stock::quaternion end_before = posed.locals [ end ].rotation;
+
+	if ( !limbs_bend ( bones, posed, { .top = top, .middle = middle, .end = end }, target, pole, places [ end ].rotation ) )
+		return false;
+
+	if ( weight < 1.0f ) {
+
+		posed.locals [ top ].rotation = stock::nlerp ( top_before, posed.locals [ top ].rotation, weight );
+		posed.locals [ middle ].rotation = stock::nlerp ( middle_before, posed.locals [ middle ].rotation, weight );
+		posed.locals [ end ].rotation = stock::nlerp ( end_before, posed.locals [ end ].rotation, weight );
+
+	}
+
+	return true;
+
+}
+
+bool animation::limbs_bend ( const skeleton& bones, pose& posed, const limb_links& links, stock::vector3 target, stock::vector3 pole, stock::quaternion held ) {
+
+	stock::list < stock::transform > places;
+	int32_t top = links.top;
+	int32_t middle = links.middle;
+	int32_t end = links.end;
+
+	skeletons_places ( bones, posed, places );
+
 	stock::vector3 a = places [ top ].position;
+
+	if ( middle < 0 ) {
+
+		limbs_turn ( bones, posed, places, top, limbs_between ( places [ end ].position - a, target - a ) );
+		skeletons_places ( bones, posed, places );
+		posed.locals [ end ].rotation = stock::normalize ( stock::conjugate ( places [ bones.joints [ end ].parent ].rotation ) * held );
+
+		return true;
+
+	}
+
 	stock::vector3 b = places [ middle ].position;
 	stock::vector3 c = places [ end ].position;
-	stock::quaternion held = places [ end ].rotation;
 	float upper = stock::length ( b - a );
 	float lower = stock::length ( c - b );
 	stock::vector3 toward = target - a;
@@ -50,25 +88,13 @@ bool animation::limbs_two_bone ( const skeleton& bones, pose& posed, int32_t end
 	side = stock::normalize ( side );
 
 	stock::vector3 knee = a + along * ( upper * cosine ) + side * ( upper * sine );
-	stock::quaternion top_before = posed.locals [ top ].rotation;
-	stock::quaternion middle_before = posed.locals [ middle ].rotation;
-	stock::quaternion end_before = posed.locals [ end ].rotation;
-
 	stock::vector3 reached = a + along * spread;
 
 	limbs_turn ( bones, posed, places, top, limbs_between ( b - a, knee - a ) );
 	skeletons_places ( bones, posed, places );
 	limbs_turn ( bones, posed, places, middle, limbs_between ( places [ end ].position - places [ middle ].position, reached - places [ middle ].position ) );
 	skeletons_places ( bones, posed, places );
-	posed.locals [ end ].rotation = stock::normalize ( stock::conjugate ( places [ middle ].rotation ) * held );
-
-	if ( weight < 1.0f ) {
-
-		posed.locals [ top ].rotation = stock::nlerp ( top_before, posed.locals [ top ].rotation, weight );
-		posed.locals [ middle ].rotation = stock::nlerp ( middle_before, posed.locals [ middle ].rotation, weight );
-		posed.locals [ end ].rotation = stock::nlerp ( end_before, posed.locals [ end ].rotation, weight );
-
-	}
+	posed.locals [ end ].rotation = stock::normalize ( stock::conjugate ( places [ bones.joints [ end ].parent ].rotation ) * held );
 
 	return true;
 

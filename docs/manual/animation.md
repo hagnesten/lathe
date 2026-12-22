@@ -817,6 +817,30 @@ A `feet_3d` on a character stands its feet on the ground under them each tick, a
 
 Each foot casts a ray straight down in the character's space through the 3D physics world, past the character's own body. Where it hits, the ankle is to stand `height` above the hit; when either foot must go down, and `hips` is on, the root joint is lowered by the larger drop, and each leg is then bent by the two-bone solver so its ankle lands there, the foot keeping its angle. A foot whose ray hits nothing keeps its pose. On a step 0.1 up under the left foot and a hole 0.15 down under the right, the hips of a character standing at 0.95 go down to 0.8 and both ankles stand 0.06 over their ground.
 
+## Walking without clips
+
+A `legs_3d` on a character makes its legs walk by themselves, however the character is moved: by game code, a path, physics or a clip on its entity. It suits spiders, insects, robots and anything with an odd number of legs, and works on two legs as well. **Component › Walking legs**, or `legs_create id=@N`, adds it and finds the feet.
+
+Each foot stays exactly where it stands while the body goes on. When it is left behind it steps to where it will be needed, ahead of its place under the body by half of what the body covers while it stands, turning included. The body goes up and down and tilts with the ground its feet are on, and goes down when a leg could not reach otherwise. When the character stops, the feet come back under it.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `feet` | empty | the names of the foot joints with commas between; empty takes the feet of the model's [body](#bodies-and-borrowed-clips), or without them the ends of the skeleton that rest on the ground |
+| `groups` | 2 | how many groups of legs take turns. 2 is a trot, with each leg against its neighbors; as many as there are legs steps with one at a time |
+| `stride` | 0 | how far a foot may be left behind before it steps, in meters; 0 takes 0.3 of the length of the legs |
+| `lift` | 0 | how high a step goes, in meters; 0 takes 0.15 of the length of the legs |
+| `time` | 0.25 | seconds a step takes; when the character is too fast for that, steps are shorter in time |
+| `above`, `reach` | 0 | how far above and below a foot's place its ground is looked for, in meters; 0 takes 0.75 of the length of the legs |
+| `layers` | all | the physics layers the feet stand on |
+| `ride`, `tilt` | 1 | how much the body goes up and down, and tilts, with the ground. Two feet tilt nothing |
+| `settle` | 0.15 | seconds the body takes to follow the feet |
+| `weight` | 1 | how much of the walk is used over the clips |
+| `pole` | 0, 0, 0 | the way the knees bend, in the character's space; 0 bends each as it is modeled |
+
+A leg goes from its foot up to the joint below the one all legs share, with any number of joints between. It bends at the joint that stands out most from the line between its ends, and the rest keep their angles. Clips play on above the legs, and [goals](#reaching-aiming-and-looking-in-3d), ties and swaying joints come after them.
+
+Each foot that lands sends an `animation_event_3d` with `lathe::event_key ( "step" )` as its `key` and the key of the foot joint's name as its `clip`, for sounds and dust. Where the feet stand is kept in `state`, so a walk rewinds with the tick.
+
 ## Stances
 
 A stance is a pose with a name: a smile, a fist, a lean, a hurt shoulder. A character shows any part of it, from none to all, and several at once, so a few stances make many faces or hands. They are in a `.stances` file any number of characters share, and each character's `stances_3d` keeps how much of each it shows. The amounts are numbers, so the inspector sets them, clips key them and game code drives them.
@@ -1234,6 +1258,7 @@ These actions set a 3D character up; each runs from the Component menu, the cons
 | `character_value_set id=@N name= value=` | Starts a parameter of the character's machine at a value of its own, or at the machine's again without `value`. One step |
 | `ragdoll_create id=@N path= mass=` | Plans a ragdoll from the skeleton as above and writes it as a ragdoll file, beside the model as `hero.ragdoll` unless a path is given, then names it in the character's `ragdoll_3d.description`. Naming it is one step; the file stays |
 | `morph_set id=@N name= value=` | Sets a morph target's weight over the clips, or hands it back to them without `value`. One step |
+| `legs_create id=@N feet=` | Gives the character a `legs_3d`, so its legs walk without clips, on the named feet or the ones it finds. One step |
 | `tie_create id=@N joint= source= target=@M kind=` | Adds an entity under the character with a `tie_3d` for the joint, `follow`, `point` or `twist`. One step |
 | `sway_create id=@N joint=` | Adds an entity under the character with a `sway_3d` for the joint. One step |
 | `machine_create path= id=@N from=` | Writes a state machine with one layer and a state for each of the character's clips, in rows of four, or one made from another machine with `from`, and points its `animator_3d` at it. Pointing at it is one step; the file stays |

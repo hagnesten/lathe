@@ -362,6 +362,16 @@ void tests::swaying_joints_are_added_under_a_character ( check& report ) {
 		report.expect ( tie.kind == lathe::TIE_3D_POINT && stock::text ( world::cells_text ( game, tie.joint ) ) == "Head" && world::hierarchy_parent ( game, holder ) == world::scenes_find ( game, made.hero ), "tie_create adds a tie_3d that points the head" );
 
 	report.expect ( figures_act ( made, "edit_undo" ).fine && journal_text ( made.bench ) == before, "in one step" );
+	lost = figures_act ( made, stock::writer ( ).add ( "legs_create" ).add ( who ).add ( " feet=\"Foot L, Tail\"" ).get ( ) );
+	report.expect ( !lost.fine && lost.message == "the model does not have all of these joints: Foot L, Tail" && journal_text ( made.bench ) == before, "legs with a foot the model does not have are refused and nothing is added" );
+	added = figures_act ( made, stock::writer ( ).add ( "legs_create" ).add ( who ).get ( ) );
+
+	lathe::legs_3d legs;
+
+	if ( report.expect ( added.fine && world::cells_read ( game, world::scenes_find ( game, made.hero ), game.types.legs_3d, legs ), added.message.get ( ) ) )
+		report.expect ( stock::text ( world::cells_text ( game, legs.feet ) ) == "Foot L, Foot R", "legs_create finds the feet of the body and gives the character a legs_3d naming them" );
+
+	report.expect ( figures_act ( made, "edit_undo" ).fine && journal_text ( made.bench ) == before, "and one undo takes the walk away" );
 	figures_bench_close ( made );
 
 }

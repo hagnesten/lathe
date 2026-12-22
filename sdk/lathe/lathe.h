@@ -1447,6 +1447,25 @@ namespace lathe {
 
 	};
 
+	struct legs_3d {
+
+		text feet;
+		int32_t groups = 2;
+		float stride = 0.0f;
+		float lift = 0.0f;
+		float time = 0.25f;
+		float above = 0.0f;
+		float reach = 0.0f;
+		uint32_t layers = 0xFFFFFFFFu;
+		float ride = 1.0f;
+		float tilt = 1.0f;
+		float settle = 0.15f;
+		float weight = 1.0f;
+		vector3 pole;
+		buffer < uint8_t > state;
+
+	};
+
 	enum tie_3d_kind : uint32_t {
 
 		TIE_3D_FOLLOW = 0,

@@ -168,6 +168,26 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::legs_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::legs_3d, feet, .tip = "The foot joints' names with commas between; empty finds the ends of the legs that rest on the ground" ),
+		ROWS_FIELD ( lathe::legs_3d, groups, .least = 1.0, .most = 16.0, .tip = "How many groups of legs take turns: 2 trots, as many as there are legs steps with one at a time" ),
+		ROWS_FIELD ( lathe::legs_3d, stride, .tip = "How far a foot may be left behind before it steps, in meters; 0 takes it from the length of the legs" ),
+		ROWS_FIELD ( lathe::legs_3d, lift, .tip = "How high a foot is lifted in a step, in meters; 0 takes it from the length of the legs" ),
+		ROWS_FIELD ( lathe::legs_3d, time, .tip = "Seconds a step takes; a fast mover takes shorter ones" ),
+		ROWS_FIELD ( lathe::legs_3d, above, .tip = "How far above a foot the ray to the ground starts, in meters; 0 takes it from the length of the legs" ),
+		ROWS_FIELD ( lathe::legs_3d, reach, .tip = "How far below a foot the ray to the ground ends, in meters; 0 takes it from the length of the legs" ),
+		ROWS_FIELD ( lathe::legs_3d, layers, .tip = "A mask of the physics layers the feet stand on" ),
+		ROWS_FIELD ( lathe::legs_3d, ride, .least = 0.0, .most = 1.0, .tip = "How much the body goes up and down with the ground under the feet" ),
+		ROWS_FIELD ( lathe::legs_3d, tilt, .least = 0.0, .most = 1.0, .tip = "How much the body tilts with the ground under the feet" ),
+		ROWS_FIELD ( lathe::legs_3d, settle, .tip = "Seconds the body takes to follow the feet" ),
+		ROWS_FIELD ( lathe::legs_3d, weight, .least = 0.0, .most = 1.0, .tip = "How much of the walk is used over the clips" ),
+		ROWS_FIELD ( lathe::legs_3d, pole, .tip = "The way the knees bend, in the character's space; 0 0 0 bends each as it is modeled" ),
+		ROWS_FIELD ( lathe::legs_3d, state )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::tie_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::tie_3d, kind, .names = rows_names < lathe::tie_3d_kind > ( ), .tip = "Follow carries the joint along with its source, point turns it toward its source, twist passes on a share of its source's twist" ),

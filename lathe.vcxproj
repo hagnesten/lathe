@@ -59,6 +59,7 @@
     <ClCompile Include="src\animation\skeletal\skeletons\skeletons.cpp" />
     <ClCompile Include="src\animation\skeletal\spaces\spaces.cpp" />
     <ClCompile Include="src\animation\skeletal\stances\stances.cpp" />
+    <ClCompile Include="src\animation\skeletal\striding\striding.cpp" />
     <ClCompile Include="src\animation\skeletal\swaying\swaying.cpp" />
     <ClCompile Include="src\animation\skeletal\ties\ties.cpp" />
     <ClCompile Include="src\animation\skeletal\variants\variants.cpp" />
@@ -623,6 +624,7 @@
     <ClCompile Include="src\play\speakers\speakers.cpp" />
     <ClCompile Include="src\play\stances\stances.cpp" />
     <ClCompile Include="src\play\stepping\stepping.cpp" />
+    <ClCompile Include="src\play\striding\striding.cpp" />
     <ClCompile Include="src\play\swaying\swaying.cpp" />
     <ClCompile Include="src\play\taping\taping.cpp" />
     <ClCompile Include="src\play\tiling\tiling.cpp" />
@@ -1125,6 +1127,7 @@
     <ClCompile Include="src\tests\store_tests\store_tests.cpp" />
     <ClCompile Include="src\tests\stream_tests\stream_tests.cpp" />
     <ClCompile Include="src\tests\streams_tests\streams_tests.cpp" />
+    <ClCompile Include="src\tests\strides_tests\strides_tests.cpp" />
     <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
     <ClCompile Include="src\tests\supplied_tests\supplied_tests.cpp" />
@@ -1411,6 +1414,7 @@
     <ClInclude Include="src\animation\skeletal\skeletons\skeletons.h" />
     <ClInclude Include="src\animation\skeletal\spaces\spaces.h" />
     <ClInclude Include="src\animation\skeletal\stances\stances.h" />
+    <ClInclude Include="src\animation\skeletal\striding\striding.h" />
     <ClInclude Include="src\animation\skeletal\swaying\swaying.h" />
     <ClInclude Include="src\animation\skeletal\ties\ties.h" />
     <ClInclude Include="src\animation\skeletal\variants\variants.h" />
@@ -2002,6 +2006,7 @@
     <ClInclude Include="src\play\speakers\speakers.h" />
     <ClInclude Include="src\play\stances\stances.h" />
     <ClInclude Include="src\play\stepping\stepping.h" />
+    <ClInclude Include="src\play\striding\striding.h" />
     <ClInclude Include="src\play\swaying\swaying.h" />
     <ClInclude Include="src\play\taping\taping.h" />
     <ClInclude Include="src\play\tiling\tiling.h" />
@@ -2518,6 +2523,7 @@
     <ClInclude Include="src\tests\store_tests\store_tests.h" />
     <ClInclude Include="src\tests\stream_tests\stream_tests.h" />
     <ClInclude Include="src\tests\streams_tests\streams_tests.h" />
+    <ClInclude Include="src\tests\strides_tests\strides_tests.h" />
     <ClInclude Include="src\tests\subtick_tests\subtick_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
     <ClInclude Include="src\tests\supplied_tests\supplied_tests.h" />

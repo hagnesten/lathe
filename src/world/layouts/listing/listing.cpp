@@ -92,6 +92,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::animation_event_3d, animation_event_3d, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::ik_3d, ik_3d ),
 	ROWS_TYPE ( lathe::feet_3d, feet_3d ),
+	ROWS_TYPE ( lathe::legs_3d, legs_3d ),
 	ROWS_TYPE ( lathe::pace_3d, pace_3d ),
 	ROWS_TYPE ( lathe::pace_budget, pace_budget, .role = type_role::RESOURCE ),
 	ROWS_TYPE ( lathe::rig_3d, rig_3d ),
@@ -157,6 +158,7 @@ static_assert ( TYPES_SKELETON_3D_JOINTS == __builtin_offsetof ( lathe::skeleton
 static_assert ( TYPES_SKELETON_3D_MOVED == __builtin_offsetof ( lathe::skeleton_3d, moved ), "the place of skeleton_3d.moved" );
 static_assert ( TYPES_ANIMATOR_3D_STATE == __builtin_offsetof ( lathe::animator_3d, state ), "the place of animator_3d.state" );
 static_assert ( TYPES_IK_3D_ORDER == __builtin_offsetof ( lathe::ik_3d, order ), "the place of ik_3d.order" );
+static_assert ( TYPES_LEGS_3D_STATE == __builtin_offsetof ( lathe::legs_3d, state ), "the place of legs_3d.state" );
 static_assert ( TYPES_TIE_3D_ORDER == __builtin_offsetof ( lathe::tie_3d, order ), "the place of tie_3d.order" );
 static_assert ( TYPES_SWAY_3D_ORDER == __builtin_offsetof ( lathe::sway_3d, order ), "the place of sway_3d.order" );
 static_assert ( TYPES_SWAY_3D_STATE == __builtin_offsetof ( lathe::sway_3d, state ), "the place of sway_3d.state" );

@@ -68,6 +68,7 @@
 #define TYPES_ANIMATOR_3D_STATE 176
 #define TYPES_ANIMATION_EVENT_3D_SIZE 24
 #define TYPES_IK_3D_ORDER 104
+#define TYPES_LEGS_3D_STATE 64
 #define TYPES_TIE_3D_ORDER 4
 #define TYPES_SWAY_3D_ORDER 32
 #define TYPES_SWAY_3D_STATE 40
@@ -277,6 +278,7 @@ namespace world {
 		int32_t animation_event_3d = TYPES_NONE;
 		int32_t ik_3d = TYPES_NONE;
 		int32_t feet_3d = TYPES_NONE;
+		int32_t legs_3d = TYPES_NONE;
 		int32_t pace_3d = TYPES_NONE;
 		int32_t pace_budget = TYPES_NONE;
 		int32_t rig_3d = TYPES_NONE;

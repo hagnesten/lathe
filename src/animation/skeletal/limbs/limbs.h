@@ -32,7 +32,17 @@ namespace animation {
 
 	};
 
+	struct limb_links {
+
+		int32_t top = -1;
+		int32_t middle = -1;
+		int32_t end = -1;
+
+	};
+
 	bool limbs_solve ( const skeleton& bones, pose& posed, const limb_goal& goal );
+
+	bool limbs_bend ( const skeleton& bones, pose& posed, const limb_links& links, stock::vector3 target, stock::vector3 pole, stock::quaternion held );
 
 	bool limbs_two_bone ( const skeleton& bones, pose& posed, int32_t end, stock::vector3 target, stock::vector3 pole, float weight );
 

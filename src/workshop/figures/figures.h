@@ -33,6 +33,8 @@ namespace workshop {
 
 	bool figures_sway_create ( action_context& at, const action_values& given, action_result& out );
 
+	bool figures_legs_create ( action_context& at, const action_values& given, action_result& out );
+
 	bool figures_ragdoll_create ( action_context& at, const action_values& given, action_result& out );
 
 	bool figures_machine_create ( action_context& at, const action_values& given, action_result& out );

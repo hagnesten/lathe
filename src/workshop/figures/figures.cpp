@@ -3,6 +3,7 @@
 #include "workshop/rigging/rigging.h"
 #include "workshop/resting/resting.h"
 #include "play/characters/characters.h"
+#include "play/striding/striding.h"
 #include "animation/skeletal/animators/animators.h"
 #include "animation/skeletal/spaces/spaces.h"
 #include "animation/skeletal/poses/poses.h"
@@ -90,6 +91,19 @@ void workshop::figures_register ( action_registry& registry ) {
 			.arguments = {
 				character,
 				{ .name = "joint", .tip = "The topmost joint that sways; empty leaves it to pick in the inspector" }
+			}
+		},
+		{
+			.name = "legs_create",
+			.title = "Walk by itself",
+			.description = "Gives a character a legs_3d, so its legs walk without clips however it is moved: each foot stays where it stands until the body has gone on, then steps to the ground ahead, and the body rides on the feet. It is one step.",
+			.menu = "Component/Walking legs",
+			.keywords = "legs walk procedural spider insect creature many legged feet step gait ground",
+			.needs = editing,
+			.run = figures_legs_create,
+			.arguments = {
+				character,
+				{ .name = "feet", .tip = "The foot joints' names with commas between; empty finds them" }
 			}
 		},
 		{
@@ -564,6 +578,64 @@ uint64_t workshop::figures_hold ( action_context& at, const action_values& given
 bool workshop::figures_sway_create ( action_context& at, const action_values& given, action_result& out ) {
 
 	return figures_hold ( at, given, "sway_3d", "Sway", out ) != 0;
+
+}
+
+bool workshop::figures_legs_create ( action_context& at, const action_values& given, action_result& out ) {
+
+	world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	const char* typed = given.get ( "feet" );
+	stock::list < int32_t > feet;
+	animation::stride_plan plan;
+	stock::writer names;
+
+	if ( !one.valid ( ) || !world::world_has ( in, one, in.types.skeleton_3d ) ) {
+
+		out.message = stock::text ( "no animated character has that id; character_create makes one" );
+
+		return false;
+
+	}
+
+	const animation::shelf_model* model = figures_model ( in, one, out );
+
+	if ( !model )
+		return false;
+
+	play::striding_named ( typed, *model, feet );
+
+	if ( feet.find ( -1 ) >= 0 ) {
+
+		out.message = stock::writer ( ).add ( "the model does not have all of these joints: " ).add ( typed ).take ( );
+
+		return false;
+
+	}
+
+	if ( !animation::striding_plan ( model->bones, feet, 2, plan ) ) {
+
+		out.message = stock::text ( typed && typed [ 0 ] ? "each foot needs a leg of its own under a joint they share" : "found no legs that rest on the ground; name the foot joints in feet" );
+
+		return false;
+
+	}
+
+	for ( int32_t foot : feet )
+		names.add ( names.size ( ) > 0 ? ", " : "" ).add ( model->bones.joints [ foot ].name );
+
+	if ( ( !world::world_has ( in, one, in.types.legs_3d ) && !journal_add ( *at.doc, id, "legs_3d" ) ) || !journal_set ( *at.doc, id, "legs_3d.feet", actions_quoted ( names.get ( ) ).get ( ) ) ) {
+
+		out.message = at.doc->problem;
+
+		return false;
+
+	}
+
+	out.message = stock::writer ( ).add ( "walks on " ).natural ( feet.count ( ) ).add ( " feet: " ).add ( names.get ( ) ).take ( );
+
+	return true;
 
 }
 

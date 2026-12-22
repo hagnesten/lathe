@@ -65,6 +65,7 @@ SOURCES = \
 	src/animation/skeletal/skeletons/skeletons.cpp \
 	src/animation/skeletal/spaces/spaces.cpp \
 	src/animation/skeletal/stances/stances.cpp \
+	src/animation/skeletal/striding/striding.cpp \
 	src/animation/skeletal/swaying/swaying.cpp \
 	src/animation/skeletal/ties/ties.cpp \
 	src/animation/skeletal/variants/variants.cpp \
@@ -655,6 +656,7 @@ SOURCES = \
 	src/play/speakers/speakers.cpp \
 	src/play/stances/stances.cpp \
 	src/play/stepping/stepping.cpp \
+	src/play/striding/striding.cpp \
 	src/play/swaying/swaying.cpp \
 	src/play/taping/taping.cpp \
 	src/play/tiling/tiling.cpp \
@@ -1157,6 +1159,7 @@ SOURCES = \
 	src/tests/store_tests/store_tests.cpp \
 	src/tests/stream_tests/stream_tests.cpp \
 	src/tests/streams_tests/streams_tests.cpp \
+	src/tests/strides_tests/strides_tests.cpp \
 	src/tests/subtick_tests/subtick_tests.cpp \
 	src/tests/suite/suite.cpp \
 	src/tests/supplied_tests/supplied_tests.cpp \
@@ -1443,6 +1446,7 @@ HEADERS = \
 	src/animation/skeletal/skeletons/skeletons.h \
 	src/animation/skeletal/spaces/spaces.h \
 	src/animation/skeletal/stances/stances.h \
+	src/animation/skeletal/striding/striding.h \
 	src/animation/skeletal/swaying/swaying.h \
 	src/animation/skeletal/ties/ties.h \
 	src/animation/skeletal/variants/variants.h \
@@ -2047,6 +2051,7 @@ HEADERS = \
 	src/play/speakers/speakers.h \
 	src/play/stances/stances.h \
 	src/play/stepping/stepping.h \
+	src/play/striding/striding.h \
 	src/play/swaying/swaying.h \
 	src/play/taping/taping.h \
 	src/play/tiling/tiling.h \
@@ -2563,6 +2568,7 @@ HEADERS = \
 	src/tests/store_tests/store_tests.h \
 	src/tests/stream_tests/stream_tests.h \
 	src/tests/streams_tests/streams_tests.h \
+	src/tests/strides_tests/strides_tests.h \
 	src/tests/subtick_tests/subtick_tests.h \
 	src/tests/suite/suite.h \
 	src/tests/supplied_tests/supplied_tests.h \
