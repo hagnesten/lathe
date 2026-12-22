@@ -47,6 +47,8 @@ namespace workshop {
 
 	void playing_sounds ( action_context& at );
 
+	bool playing_watch_marks ( action_context& at, const action_values& given, action_result& out );
+
 	bool playing_replay ( action_context& at, const action_values& given, action_result& out );
 
 	int64_t playing_whole ( const char* given );

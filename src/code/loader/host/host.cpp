@@ -55,6 +55,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.random_start = module_random_start;
 	host.calls.online_ask = module_online_ask;
 	host.calls.seat_ask = module_seat_ask;
+	host.calls.replay_mark = module_replay_mark;
 
 }
 
@@ -559,6 +560,15 @@ bool code::module_seat_ask ( lathe::context* at, const lathe::seat_request* requ
 	module_output* out = module_output_of ( at );
 
 	return !out || !out->seat_ask || !request || !request->right || out->seat_ask ( out->rewinder, *request );
+
+}
+
+void code::module_replay_mark ( lathe::context* at, const char* name, float before, float after ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->mark && name )
+		out->mark ( out->recorder, name, before, after );
 
 }
 

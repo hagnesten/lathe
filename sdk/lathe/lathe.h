@@ -1672,6 +1672,7 @@ namespace lathe {
 		void ( *random_start ) ( context* at, const entity* one, random_stream* out ) = nullptr;
 		void ( *online_ask ) ( context* at, const online_request* request ) = nullptr;
 		bool ( *seat_ask ) ( context* at, const seat_request* request ) = nullptr;
+		void ( *replay_mark ) ( context* at, const char* name, float before, float after ) = nullptr;
 
 	};
 
@@ -2414,6 +2415,19 @@ namespace lathe {
 
 			if ( at->calls->online_ask )
 				at->calls->online_ask ( at, &request );
+
+		}
+
+	};
+
+	struct replay {
+
+		context* at = nullptr;
+
+		void mark ( const char* name, float before = 5.0f, float after = 3.0f ) const {
+
+			if ( at->calls->replay_mark )
+				at->calls->replay_mark ( at, name, before, after );
 
 		}
 

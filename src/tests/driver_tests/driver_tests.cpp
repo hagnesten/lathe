@@ -488,6 +488,12 @@ void tests::driver_record_online ( void* given, const lathe::online_request& one
 
 }
 
+void tests::driver_record_mark ( void* given, const char* name, float before, float after ) {
+
+	static_cast < driver_record* > ( given )->marked = stock::writer ( ).add ( name ).add ( " " ).fixed ( before, 1 ).add ( " " ).fixed ( after, 1 ).take ( );
+
+}
+
 bool tests::driver_record_seat ( void* given, const lathe::seat_request& one ) {
 
 	driver_record& into = *static_cast < driver_record* > ( given );
@@ -527,7 +533,7 @@ void tests::driver_draws_and_plays_through_the_sdk ( check& report ) {
 		"#include \"game.h\"\n"
 		"namespace game {\n"
 		"[[lathe::system ( tick )]]\n"
-		"void bump ( lathe::emit < bumped > tell, lathe::seats who ) {\n\tbumped one;\n\tone.by = who.allowed ( 3, \"kick\" ) ? 2 : 1;\n\ttell ( one );\n}\n"
+		"void bump ( lathe::emit < bumped > tell, lathe::seats who, lathe::replay tape ) {\n\tbumped one;\n\ttape.mark ( \"bump\", 1.5f );\n\tone.by = who.allowed ( 3, \"kick\" ) ? 2 : 1;\n\ttell ( one );\n}\n"
 		"[[lathe::system ( after_tick )]]\n"
 		"void ring ( lathe::events < bumped > heard, lathe::sounds noise ) {\n\tfor ( const bumped& one : heard )\n\t\tnoise.play ( \"bump\", 0.5f, static_cast < float > ( one.by ) );\n}\n"
 		"[[lathe::system ( frame )]]\n"
@@ -588,6 +594,8 @@ void tests::driver_draws_and_plays_through_the_sdk ( check& report ) {
 		host.output.online_ask = driver_record_online;
 		host.output.rewinder = &seen;
 		host.output.seat_ask = driver_record_seat;
+		host.output.recorder = &seen;
+		host.output.mark = driver_record_mark;
 
 		bool registered = code::module_register ( host, loaded.entry, why ) && world::schedule_build ( plan );
 
@@ -608,6 +616,7 @@ void tests::driver_draws_and_plays_through_the_sdk ( check& report ) {
 			world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
 
 			report.expect ( seen.asked.act == lathe::online_act::HOST && seen.asked.port == 28000 && !seen.asked.only_here, "a frame system asks to host a game" );
+			report.expect ( seen.marked == "bump 1.5 3.0", "and marks a moment for the recording" );
 			report.expect ( seen.right == "kick", "a tick system asks what a player may do" );
 			report.expect ( seen.sounds == 1 && seen.played == "bump" && seen.pitch == 2.0f, "an event sent on the tick plays a sound after it" );
 			report.expect ( seen.shapes == 4 && seen.lines == 1 && seen.texts == 1 && seen.words == "SCORE" && seen.pushes == 1 && seen.pops == 1, "the draw system paints shapes, a line and text inside a transform" );

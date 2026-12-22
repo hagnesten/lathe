@@ -50,6 +50,7 @@ namespace play {
 		world::reel_view view;
 		int32_t side = 0;
 		int32_t index = 0;
+		bool marked = false;
 
 	};
 
@@ -73,6 +74,7 @@ namespace play {
 		world::world_replay tape;
 		bool recording = false;
 		int64_t recorded_from = 0;
+		stock::list < world::replay_mark > marks;
 		play_watch watch;
 		hearing_state hearing;
 		bool aloud = false;

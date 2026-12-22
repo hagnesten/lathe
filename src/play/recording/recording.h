@@ -6,6 +6,8 @@
 
 #define RECORDING_GAME "game"
 #define RECORDING_SERVER "server"
+#define RECORDING_MARK_LONGEST 600.0f
+#define RECORDING_MARKS_A_TICK 64
 
 namespace play {
 
@@ -18,6 +20,10 @@ namespace play {
 	int32_t recording_ticks ( const play_state& state );
 
 	bool recording_state ( world::reel& into, play_state& state, int64_t tick );
+
+	void recording_mark ( void* recorder, const char* name, float before, float after );
+
+	void recording_marks ( world::world_replay& into, play_state& state );
 
 	void recording_end ( play_state& state );
 

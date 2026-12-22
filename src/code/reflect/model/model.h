@@ -65,6 +65,7 @@ namespace code {
 		SOUNDS,
 		ONLINE,
 		SEATS,
+		REPLAY,
 		RAYS,
 		RANDOM,
 		UI

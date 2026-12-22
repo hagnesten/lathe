@@ -138,6 +138,17 @@ void world::replay_save ( const world_replay& tape, stock::list < uint8_t >& out
 	for ( const reel& one : tape.reels )
 		reel_put ( one, out );
 
+	binary_put_u32 ( out, static_cast < uint32_t > ( tape.marks.count ( ) ) );
+
+	for ( const replay_mark& one : tape.marks ) {
+
+		binary_put_u64 ( out, static_cast < uint64_t > ( one.tick ) );
+		binary_put_u64 ( out, static_cast < uint64_t > ( one.from ) );
+		binary_put_u64 ( out, static_cast < uint64_t > ( one.to ) );
+		binary_put_text ( out, one.name );
+
+	}
+
 }
 
 bool world::replay_load ( const uint8_t* bytes, int64_t size, world_replay& out ) {
@@ -201,6 +212,27 @@ bool world::replay_read ( binary_reader& reader, world_replay& out ) {
 			return false;
 
 		out.reels.push ( stock::move ( made ) );
+
+	}
+
+	uint32_t marks = version > 1 ? binary_take_u32 ( reader ) : 0;
+
+	if ( marks > REPLAYS_MARKS_MOST )
+		return false;
+
+	for ( uint32_t i = 0; i < marks && reader.fine; i++ ) {
+
+		replay_mark made;
+
+		made.tick = static_cast < int64_t > ( binary_take_u64 ( reader ) );
+		made.from = static_cast < int64_t > ( binary_take_u64 ( reader ) );
+		made.to = static_cast < int64_t > ( binary_take_u64 ( reader ) );
+		made.name = binary_take_text ( reader );
+
+		if ( made.from > made.tick || made.to < made.tick )
+			return false;
+
+		out.marks.push ( stock::move ( made ) );
 
 	}
 

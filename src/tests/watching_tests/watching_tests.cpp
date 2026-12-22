@@ -7,6 +7,7 @@
 #include "workshop/actions/actions.h"
 #include "workshop/networking/networking.h"
 #include "world/scenes/scenes.h"
+#include "world/resources/resources.h"
 #include "os/files/folders/folders.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -174,6 +175,72 @@ void tests::a_networked_recording_shows_what_each_side_had ( check& report ) {
 
 }
 
+void tests::only_the_marked_parts_are_played ( check& report ) {
+
+	world::world authored;
+	play::play_state game;
+	stock::list < code::module_entry > modules;
+	stock::list < int64_t > shown;
+	stock::list < uint8_t > bytes;
+	world::world_replay kept;
+	stock::text why;
+
+	world::world_start ( authored );
+	game.time.rate = 20;
+
+	if ( !report.expect ( play::play_start ( game, authored, modules ) && play::recording_start ( game, why ), why.get ( ) ) )
+		return;
+
+	for ( int32_t t = 1; t <= 200; t++ ) {
+
+		if ( t == 60 || t == 70 || t == 150 ) {
+
+			game.hearing.moment = play::hearing_moment::TICK;
+			stock::bytes_copy ( world::resource_add ( *game.in, game.in->types.tick ) + 8, &game.ticks, 8 );
+			play::recording_mark ( &game, t == 150 ? "round won" : "kill", 0.5f, t == 60 ? 0.25f : 1.0f );
+			game.hearing.moment = play::hearing_moment::AHEAD;
+			play::recording_mark ( &game, "guessed", 0.5f, 0.5f );
+
+		}
+
+		play::play_tick ( game, nullptr );
+
+	}
+
+	world::replay_save ( game.tape, bytes );
+
+	if ( !report.expect ( world::replay_load ( bytes.data ( ), bytes.count ( ), kept ) && kept.marks.count ( ) == 3, "the three marks of the ticks are in the file, and none of a guess" ) )
+		return;
+
+	const world::replay_mark& first = kept.marks [ 0 ];
+
+	report.expect ( first.name == "kill" && first.tick == 59 && first.from == 49 && first.to == 64, "half a second before is 10 ticks at 20 a second, a quarter after is 5" );
+
+	play::play_state again;
+
+	if ( !report.expect ( play::watching_open ( again, stock::move ( kept ), modules, why ), why.get ( ) ) )
+		return;
+
+	again.watch.marked = true;
+
+	for ( int32_t t = 0; t < 300 && !again.paused; t++ ) {
+
+		play::watching_next ( again );
+
+		if ( !again.paused )
+			shown.push ( again.ticks );
+
+	}
+
+	report.expect ( shown.count ( ) == 41 + 31 && shown [ 0 ] == 49 && shown [ 40 ] == 89 && shown [ 41 ] == 139 && shown.back ( ) == 169, "ticks 49 to 89 and 139 to 169 are shown, the two parts that meet as one, and then it pauses" );
+	play::recording_cut ( game, 100 );
+	report.expect ( game.tape.marks.count ( ) == 2, "rewinding drops the marks after the tick gone to" );
+
+	for ( int32_t cut = bytes.count ( ) - 90; cut < bytes.count ( ); cut++ )
+		report.expect ( !world::replay_load ( bytes.data ( ), cut, kept ), "a file cut inside its marks is refused" );
+
+}
+
 void tests::a_recording_plays_the_sounds_of_its_ticks ( check& report ) {
 
 	play::play_state recorded;
@@ -219,6 +286,7 @@ void tests::watching_tests ( suite& into ) {
 
 	into.add ( "a_recording_is_watched_after_its_code_is_gone", a_recording_is_watched_after_its_code_is_gone );
 	into.add ( "a_networked_recording_shows_what_each_side_had", a_networked_recording_shows_what_each_side_had );
+	into.add ( "only_the_marked_parts_are_played", only_the_marked_parts_are_played );
 	into.add ( "a_recording_plays_the_sounds_of_its_ticks", a_recording_plays_the_sounds_of_its_ticks );
 
 }

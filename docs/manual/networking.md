@@ -183,6 +183,22 @@ Whoever hosts the game from their own has every right, as does the first player 
 
 A removed player can join again; a game that wants to keep them out has to remember them.
 
+### Marking moments in a recording
+
+A system on the tick can mark what just happened, so a recording can be watched for its kills or its won rounds alone:
+
+```cpp
+[[lathe::system ( tick )]]
+void kills ( lathe::events < death > deaths, lathe::replay tape ) {
+
+	for ( const death& one : deaths )
+		tape.mark ( "kill", 4.0f, 2.0f );
+
+}
+```
+
+The two numbers are the seconds to show before and after the moment, 5 and 3 if left out. When a networked game is recorded, only the server's marks are kept, never one a player's computer guessed. Without a recording nothing is kept, so a game can always mark. While watching, turn on Marked parts in the Game view's bar to go from one part to the next.
+
 ### Hits shown at once
 
 A hit marker that waits for the server comes a round trip late. Mark the event `guessed`, and run the same system on both sides:

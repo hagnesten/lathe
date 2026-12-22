@@ -10,8 +10,18 @@
 #define REPLAYS_MAGIC 0x504C5257u
 #define REPLAYS_VERSION 2u
 #define REPLAYS_REELS_MOST 256
+#define REPLAYS_MARKS_MOST 65536
 
 namespace world {
+
+	struct replay_mark {
+
+		int64_t tick = 0;
+		int64_t from = 0;
+		int64_t to = 0;
+		stock::text name;
+
+	};
 
 	struct world_replay {
 
@@ -21,6 +31,7 @@ namespace world {
 		stock::list < uint8_t > inputs;
 		stock::list < uint64_t > hashes;
 		stock::list < reel > reels;
+		stock::list < replay_mark > marks;
 
 	};
 

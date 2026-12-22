@@ -51,6 +51,7 @@
 #define SHELL_STATUS_RULE 14.0f
 #define SHELL_LOGO 18.0f
 #define SHELL_TIMELINE_WIDTH 320.0f
+#define SHELL_MARK_LEAST 2.0f
 #define SHELL_LOG_MOST 500
 #define SHELL_DRAG_START 6.0f
 #define SHELL_GHOST_OFFSET 14.0f
@@ -554,6 +555,8 @@ namespace workshop {
 	void shell_players ( shell& made, const project& game );
 
 	void shell_play_ticks ( shell& made, int32_t ticks );
+
+	void shell_marks_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 
 	void shell_presses ( shell& made, int64_t until, int64_t began );
 

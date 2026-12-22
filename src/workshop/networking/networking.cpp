@@ -202,6 +202,8 @@ void workshop::networking_record_tick ( network_play& of ) {
 
 	bool kept = play::recording_state ( of.tape.reels [ 0 ], of.served->play, of.served->server.tick );
 
+	play::recording_marks ( of.tape, of.served->play );
+
 	for ( int32_t i = 0; i < of.guests.count ( ); i++ ) {
 
 		match::joined& guest = *of.guests [ i ];

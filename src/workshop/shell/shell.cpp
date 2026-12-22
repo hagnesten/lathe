@@ -985,6 +985,8 @@ void workshop::shell_bar ( shell& made ) {
 			}
 
 			gui::size ( ui, place, SHELL_TIMELINE_WIDTH, 0.0f );
+			ui.nodes [ place ].draw = shell_marks_draw;
+			ui.nodes [ place ].given = &made;
 
 		}
 
@@ -2220,6 +2222,26 @@ void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 			return;
 
 		}
+
+	}
+
+}
+
+void workshop::shell_marks_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	const shell& made = *static_cast < const shell* > ( given );
+	const play::play_past& past = made.play.past;
+	double long_for = static_cast < double > ( past.last - past.first );
+
+	for ( const world::replay_mark& one : made.play.watch.tape.marks ) {
+
+		if ( one.from > past.last || one.to < past.first )
+			continue;
+
+		float from = static_cast < float > ( stock::max ( one.from - past.first, 0ll ) / long_for ) * width;
+		float to = static_cast < float > ( stock::min ( one.to - past.first, past.last - past.first ) / long_for ) * width;
+
+		graphics::canvas_rectangle ( paint, x + stock::min ( from, width - SHELL_MARK_LEAST ), y, stock::max ( to - from, SHELL_MARK_LEAST ), height, gui::style_color ( made.look, gui::tone::WARNING ) );
 
 	}
 

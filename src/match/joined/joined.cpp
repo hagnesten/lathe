@@ -43,6 +43,7 @@ bool match::joined_open ( joined& of, const match_game& game, const net::sim_set
 	of.play->host.output.rewinder = &of.session;
 	of.play->host.output.ray_seen = net::client_side_ray_given;
 	of.play->host.output.seat_ask = net::client_side_seat_ask;
+	of.play->host.output.mark = nullptr;
 
 	return true;
 

@@ -92,6 +92,8 @@ namespace code {
 		void* party = nullptr;
 		void ( *online_ask ) ( void* party, const lathe::online_request& one ) = nullptr;
 		bool ( *seat_ask ) ( void* rewinder, const lathe::seat_request& one ) = nullptr;
+		void* recorder = nullptr;
+		void ( *mark ) ( void* recorder, const char* name, float before, float after ) = nullptr;
 
 	};
 
@@ -176,6 +178,8 @@ namespace code {
 	void module_online_ask ( lathe::context* at, const lathe::online_request* request );
 
 	bool module_seat_ask ( lathe::context* at, const lathe::seat_request* request );
+
+	void module_replay_mark ( lathe::context* at, const char* name, float before, float after );
 
 	bool module_ui_add ( lathe::context* at, const lathe::ui_item* item, lathe::ui_result* out );
 

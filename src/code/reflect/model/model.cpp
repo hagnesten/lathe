@@ -507,6 +507,13 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					if ( made.when == model_phase::DRAW )
 						fail ( one.file, one.line, one.column, made.name.get ( ), " draws and cannot change what a player may do", nullptr );
 
+				} else if ( kind.name == "lathe::replay" ) {
+
+					given.kind = parameter_kind::REPLAY;
+
+					if ( !model_tick_phase ( made.when ) )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " does not run on the tick, where a recording is marked", nullptr );
+
 				} else if ( kind.name == "lathe::rays" ) {
 
 					const char* touched [ 18 ] = { "lathe::position", "lathe::rotation", "lathe::scale", "lathe::position_2d", "lathe::rotation_2d", "lathe::scale_2d", "lathe::rigid_body_3d", "lathe::collider_3d", "lathe::rigid_body_2d", "lathe::collider_2d", "lathe::tile_map_2d", "lathe::parent", "lathe::children", "lathe::physics_settings", "lathe::flatten_3d", "lathe::mesh_3d", "lathe::plane_3d", "lathe::handover_2d" };

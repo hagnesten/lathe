@@ -152,6 +152,17 @@ void workshop::views_game_bar ( shell& made ) {
 
 	}
 
+	if ( watch.on && !watch.tape.marks.empty ( ) ) {
+
+		int32_t marked = ui.nodes.count ( );
+
+		if ( gui::selectable ( ui, "Marked parts", watch.marked ) )
+			shell_act ( made, watch.marked ? "play_watch_marks on=false" : "play_watch_marks" );
+
+		gui::tip ( ui, marked, shell_tip ( made, "play_watch_marks" ).get ( ) );
+
+	}
+
 	gui::space ( ui, "middle", 1.0f );
 
 	int32_t ticked = ui.nodes.count ( );

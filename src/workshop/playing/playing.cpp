@@ -207,6 +207,18 @@ void workshop::playing_register ( action_registry& registry ) {
 	made.run = playing_watch_side;
 	actions_register ( registry, made, why );
 
+	stock::list < action_argument > marked;
+
+	marked.push ( actions_argument ( "on", argument_kind::TRUTH, "Whether only the marked parts are shown", false, "true" ) );
+
+	made.name = stock::text ( "play_watch_marks" );
+	made.title = stock::text ( "Watch only marked parts" );
+	made.description = stock::text ( "Plays only the parts of the recording that the game marked, one after another, and lists the marks. The timeline still goes anywhere." );
+	made.menu = stock::text ( "Play/Watch only marked parts" );
+	made.keywords = stock::text ( "replay highlights moments skip jump" );
+	made.arguments = marked;
+	made.run = playing_watch_marks;
+	actions_register ( registry, made, why );
 }
 
 bool workshop::playing_record ( action_context& at, const action_values& given, action_result& out ) {
@@ -307,6 +319,27 @@ bool workshop::playing_watch_side ( action_context& at, const action_values& giv
 		return false;
 
 	out.message = stock::text ( stock::writer ( ).add ( "tick " ).number ( at.play->ticks ).add ( " as " ).add ( side ).add ( " had it" ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::playing_watch_marks ( action_context& at, const action_values& given, action_result& out ) {
+
+	play::play_watch& watch = at.play->watch;
+
+	if ( !watch.on || watch.tape.marks.empty ( ) ) {
+
+		out.message = stock::text ( watch.on ? "the game marked nothing in this recording" : "no recording is being watched" );
+
+		return false;
+
+	}
+
+	const char* on = given.get ( "on" );
+
+	watch.marked = !on || stock::text ( on ) == "true";
+	out.message = play::watching_marks ( *at.play );
 
 	return true;
 

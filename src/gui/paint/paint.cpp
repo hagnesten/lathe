@@ -137,6 +137,10 @@ void gui::paint_self ( const context& ui, const node& one, graphics::canvas& pai
 
 		graphics::canvas_rounded ( paint, one.x, middle, one.width, SLIDER_TRACK, SLIDER_TRACK * 0.5f, style_color ( look, tone::CONTROL ) );
 		graphics::canvas_rounded ( paint, one.x, middle, thumb - one.x + SLIDER_THUMB * 0.5f, SLIDER_TRACK, SLIDER_TRACK * 0.5f, style_color ( look, tone::ACCENT ) );
+
+		if ( one.draw )
+			one.draw ( one.given, paint, one.x + SLIDER_THUMB * 0.5f, middle, one.width - SLIDER_THUMB, SLIDER_TRACK );
+
 		graphics::canvas_rounded ( paint, thumb, one.y + inset, SLIDER_THUMB, one.height - inset * 2.0f, look.radius, style_color ( look, one.pressed ? tone::ACCENT : one.hovered ? tone::TEXT : tone::TEXT_DIM ) );
 
 	} else if ( one.kind == node_kind::SELECTABLE ) {

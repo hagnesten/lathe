@@ -1,6 +1,8 @@
 #include "play/recording/recording.h"
 #include "os/files/files/files.h"
 #include "world/snapshots/snapshots.h"
+#include "world/resources/resources.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -46,6 +48,7 @@ void play::recording_note ( play_state& state, const lathe::input& used ) {
 
 	state.tape.inputs.add ( reinterpret_cast < const uint8_t* > ( &used ), state.tape.input_size );
 	state.tape.hashes.push ( world::snapshot_hash ( *state.in ) );
+	recording_marks ( state.tape, state );
 
 	if ( recording_state ( state.tape.reels [ 0 ], state, state.ticks ) )
 		return;
@@ -65,11 +68,46 @@ bool play::recording_state ( world::reel& into, play_state& state, int64_t tick 
 
 }
 
+void play::recording_mark ( void* recorder, const char* name, float before, float after ) {
+
+	play_state& state = *static_cast < play_state* > ( recorder );
+	const uint8_t* place = world::resource_read ( *state.in, state.in->types.tick );
+	lathe::tick now;
+
+	if ( !place || !state.hearing.noting || state.hearing.moment != hearing_moment::TICK || state.marks.count ( ) == RECORDING_MARKS_A_TICK )
+		return;
+
+	stock::bytes_copy ( &now, place, sizeof ( now ) );
+
+	if ( !( now.step > 0.0 ) )
+		return;
+
+	world::replay_mark made;
+
+	made.tick = now.number;
+	made.from = now.number - stock::round_to_int64 ( static_cast < double > ( stock::clamp ( before, 0.0f, RECORDING_MARK_LONGEST ) ) / now.step );
+	made.to = now.number + stock::round_to_int64 ( static_cast < double > ( stock::clamp ( after, 0.0f, RECORDING_MARK_LONGEST ) ) / now.step );
+	made.name = stock::text ( name );
+	state.marks.push ( stock::move ( made ) );
+
+}
+
+void play::recording_marks ( world::world_replay& into, play_state& state ) {
+
+	for ( world::replay_mark& one : state.marks )
+		if ( into.marks.count ( ) < REPLAYS_MARKS_MOST )
+			into.marks.push ( stock::move ( one ) );
+
+	state.marks.clear ( );
+
+}
+
 void play::recording_end ( play_state& state ) {
 
 	state.recording = false;
 	state.hearing.noting = false;
 	state.hearing.noted.clear ( );
+	state.marks.clear ( );
 
 }
 
@@ -94,6 +132,9 @@ void play::recording_cut ( play_state& state, int64_t tick ) {
 
 	while ( state.tape.inputs.count ( ) > kept * state.tape.input_size )
 		state.tape.inputs.pop ( );
+
+	while ( !state.tape.marks.empty ( ) && state.tape.marks.back ( ).tick > tick )
+		state.tape.marks.pop ( );
 
 	world::reel_cut ( state.tape.reels [ 0 ], tick + 1 );
 

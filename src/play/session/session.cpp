@@ -71,6 +71,8 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	flatten_add ( state.plan, &state.in->types );
 	navigating_add ( state.plan, &state.in->types );
 	state.host.output.ray = bodies_ray;
+	state.host.output.recorder = &state;
+	state.host.output.mark = recording_mark;
 	timing_apply ( state.time, state.plan );
 
 	if ( !world::binary_read ( *state.in, bytes, size, why ) || !world::schedule_build ( state.plan ) ) {
