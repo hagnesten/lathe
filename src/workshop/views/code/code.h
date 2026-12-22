@@ -42,6 +42,16 @@ namespace workshop {
 
 	};
 
+	struct code_hands {
+
+		float y = 0.0f;
+		float left = 0.0f;
+		float advance = 0.0f;
+		float line = 0.0f;
+		bool over = false;
+
+	};
+
 	struct suggestion_mark {
 
 		code_tone tone = code_tone::PLAIN;
@@ -53,11 +63,21 @@ namespace workshop {
 
 	void views_code_tabs ( shell& made );
 
+	bool views_code_tab ( shell& made, int32_t index );
+
 	void views_code_problems ( shell& made, bool compact );
 
 	void views_code_find ( shell& made );
 
 	void views_code_editor ( shell& made, float x, float y, float width, float height, uint64_t id );
+
+	bool views_code_press_popup ( shell& made, text_document& doc );
+
+	void views_code_press ( shell& made, text_document& doc, const code_hands& at, bool started, uint64_t id );
+
+	void views_code_share_selection ( shell& made, const text_document& doc );
+
+	int32_t views_code_problem_under ( const shell& made, const text_document& doc, const code_hands& at );
 
 	void views_code_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 
@@ -76,6 +96,8 @@ namespace workshop {
 	void views_code_keys ( shell& made, text_document& doc, float height );
 
 	bool views_code_command ( shell& made, text_document& doc, const stock::text& chord, float height );
+
+	bool views_code_control ( shell& made, text_document& doc, const stock::text& key, bool shift );
 
 	bool views_code_travel ( shell& made, text_document& doc, const stock::text& key, bool control, bool shift, int32_t page );
 

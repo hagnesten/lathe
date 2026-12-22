@@ -83,82 +83,9 @@ void workshop::views_code_tabs ( shell& made ) {
 	gui::size ( ui, row, 0.0f, CODE_TABS );
 	gui::align ( ui, row, gui::node_align::CENTER );
 
-	for ( int32_t i = 0; i < made.code.docs.count ( ); i++ ) {
-
-		const text_document& doc = made.code.docs [ i ];
-		stock::writer key;
-		stock::writer name;
-
-		key.add ( "code tab " ).number ( i );
-		name.add ( doc.name );
-
-		if ( writing_dirty ( doc ) )
-			name.add ( " \xE2\x80\xA2" );
-
-		int32_t tab = gui::row ( ui, key.get ( ), 0.0f );
-		bool active = i == made.code.active;
-		const gui::node* was = gui::nodes_before ( ui, ui.nodes [ tab ].id );
-		bool hovered = was && ui.pointer.inside && ui.pointer.x >= was->x && ui.pointer.x < was->x + was->width && ui.pointer.y >= was->y && ui.pointer.y < was->y + was->height;
-		float side = made.look.control_height - 6.0f;
-
-		gui::align ( ui, tab, gui::node_align::CENTER );
-		ui.nodes [ tab ].want_height = CODE_TABS;
-		ui.nodes [ tab ].padding = made.look.space_small;
-		ui.nodes [ tab ].radius = made.look.radius;
-		ui.nodes [ tab ].top_rounded = true;
-		ui.nodes [ tab ].fill = active ? gui::tone::BACKGROUND : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
-
-		int32_t at = ui.nodes.count ( );
-		gui::glyph shape = gui::glyph::FILE;
-		float color [ 4 ] = { };
-		bool tinted = views_content_mark ( doc.path, listing_kind::CODE, shape, color );
-
-		if ( gui::selectable ( ui, name.get ( ), false, i ) ) {
-
-			made.code.active = i;
-			made.code.suggesting = false;
-
-		}
-
-		gui::with_icon ( ui, at, shape );
-		ui.nodes [ at ].tinted = tinted;
-		ui.nodes [ at ].ink = active ? gui::tone::TEXT : gui::tone::TEXT_DIM;
-		ui.nodes [ at ].hover_fill = gui::tone::NONE;
-		ui.nodes [ at ].padding = made.look.space_small;
-		ui.nodes [ at ].want_height = CODE_TABS;
-		ui.nodes [ at ].glow = 0.0f;
-		ui.nodes [ at ].press_glow = 0.0f;
-		ui.nodes [ at ].flat = true;
-
-		for ( int32_t c = 0; c < 4; c++ )
-			ui.nodes [ at ].color [ c ] = color [ c ];
-
-		if ( active || hovered ) {
-
-			int32_t shut = ui.nodes.count ( );
-
-			if ( gui::button ( ui, "Close file", i ) )
-				closing = i;
-
-			gui::with_icon ( ui, shut, gui::glyph::CLOSE_WINDOW );
-			gui::icon_only ( ui, shut );
-			gui::flat ( ui, shut );
-			ui.nodes [ shut ].want_width = side;
-			ui.nodes [ shut ].want_height = side;
-			ui.nodes [ shut ].icon_size = 8.0f;
-
-		} else {
-
-			int32_t room = gui::row ( ui, "close room", 0.0f );
-
-			gui::size ( ui, room, side, side );
-			gui::end ( ui );
-
-		}
-
-		gui::end ( ui );
-
-	}
+	for ( int32_t i = 0; i < made.code.docs.count ( ); i++ )
+		if ( views_code_tab ( made, i ) )
+			closing = i;
 
 	if ( made.code.docs.empty ( ) ) {
 
@@ -182,6 +109,85 @@ void workshop::views_code_tabs ( shell& made ) {
 
 	if ( closing >= 0 )
 		views_code_close ( made, closing );
+
+}
+
+bool workshop::views_code_tab ( shell& made, int32_t index ) {
+
+	gui::context& ui = made.ui;
+	const text_document& doc = made.code.docs [ index ];
+	stock::writer key;
+	stock::writer name;
+
+	key.add ( "code tab " ).number ( index );
+	name.add ( doc.name );
+
+	if ( writing_dirty ( doc ) )
+		name.add ( " \xE2\x80\xA2" );
+
+	int32_t tab = gui::row ( ui, key.get ( ), 0.0f );
+	bool active = index == made.code.active;
+	const gui::node* was = gui::nodes_before ( ui, ui.nodes [ tab ].id );
+	bool hovered = was && ui.pointer.inside && ui.pointer.x >= was->x && ui.pointer.x < was->x + was->width && ui.pointer.y >= was->y && ui.pointer.y < was->y + was->height;
+	float side = made.look.control_height - 6.0f;
+	bool closing = false;
+
+	gui::align ( ui, tab, gui::node_align::CENTER );
+	ui.nodes [ tab ].want_height = CODE_TABS;
+	ui.nodes [ tab ].padding = made.look.space_small;
+	ui.nodes [ tab ].radius = made.look.radius;
+	ui.nodes [ tab ].top_rounded = true;
+	ui.nodes [ tab ].fill = active ? gui::tone::BACKGROUND : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
+
+	int32_t at = ui.nodes.count ( );
+	gui::glyph shape = gui::glyph::FILE;
+	float color [ 4 ] = { };
+	bool tinted = views_content_mark ( doc.path, listing_kind::CODE, shape, color );
+
+	if ( gui::selectable ( ui, name.get ( ), false, index ) ) {
+
+		made.code.active = index;
+		made.code.suggesting = false;
+
+	}
+
+	gui::with_icon ( ui, at, shape );
+	ui.nodes [ at ].tinted = tinted;
+	ui.nodes [ at ].ink = active ? gui::tone::TEXT : gui::tone::TEXT_DIM;
+	ui.nodes [ at ].hover_fill = gui::tone::NONE;
+	ui.nodes [ at ].padding = made.look.space_small;
+	ui.nodes [ at ].want_height = CODE_TABS;
+	ui.nodes [ at ].glow = 0.0f;
+	ui.nodes [ at ].press_glow = 0.0f;
+	ui.nodes [ at ].flat = true;
+
+	for ( int32_t c = 0; c < 4; c++ )
+		ui.nodes [ at ].color [ c ] = color [ c ];
+
+	if ( active || hovered ) {
+
+		int32_t shut = ui.nodes.count ( );
+
+		closing = gui::button ( ui, "Close file", index );
+		gui::with_icon ( ui, shut, gui::glyph::CLOSE_WINDOW );
+		gui::icon_only ( ui, shut );
+		gui::flat ( ui, shut );
+		ui.nodes [ shut ].want_width = side;
+		ui.nodes [ shut ].want_height = side;
+		ui.nodes [ shut ].icon_size = 8.0f;
+
+	} else {
+
+		int32_t room = gui::row ( ui, "close room", 0.0f );
+
+		gui::size ( ui, room, side, side );
+		gui::end ( ui );
+
+	}
+
+	gui::end ( ui );
+
+	return closing;
 
 }
 
@@ -294,55 +300,85 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 
 	gui::context& ui = made.ui;
 	text_document& doc = made.code.docs [ made.code.active ];
-	bool over = gui::input_hits ( ui.pointer, x, y, width, height ) && !gui::nodes_over_block ( ui );
 	bool started = ui.pointer.down && !ui.was_down;
-	float advance = 0.0f;
-	float line = 0.0f;
-	float gutter = views_code_gutter ( made, doc );
-	float left = x + gutter;
+	code_hands at;
 
-	views_code_metrics ( made, advance, line );
+	at.y = y;
+	at.left = x + views_code_gutter ( made, doc );
+	at.over = gui::input_hits ( ui.pointer, x, y, width, height ) && !gui::nodes_over_block ( ui );
+	views_code_metrics ( made, at.advance, at.line );
 	made.code.box [ 0 ] = x;
 	made.code.box [ 1 ] = y;
 	made.code.box [ 2 ] = width;
 	made.code.box [ 3 ] = height;
 
-	if ( over && ui.pointer.x >= left && made.cursor == SHELL_CURSOR_ARROW )
+	if ( at.over && ui.pointer.x >= at.left && made.cursor == SHELL_CURSOR_ARROW )
 		made.cursor = SHELL_CURSOR_TEXT;
 
-	if ( over && ui.pointer.wheel != 0.0f && !ui.wheel_used ) {
+	if ( at.over && ui.pointer.wheel != 0.0f && !ui.wheel_used ) {
 
-		doc.scroll_y -= ui.pointer.wheel * line * CODE_WHEEL_LINES;
+		doc.scroll_y -= ui.pointer.wheel * at.line * CODE_WHEEL_LINES;
 		ui.wheel_used = true;
 
 	}
 
-	if ( started && made.code.suggesting ) {
+	if ( started && made.code.suggesting && views_code_press_popup ( made, doc ) )
+		started = false;
 
-		float popup [ 4 ] = { };
+	views_code_press ( made, doc, at, started, id );
 
-		views_code_popup_box ( made, doc, popup );
+	if ( ui.focus == id )
+		views_code_keys ( made, doc, height );
 
-		if ( gui::input_hits ( ui.pointer, popup [ 0 ], popup [ 1 ], popup [ 2 ], popup [ 3 ] ) ) {
+	if ( ui.focus == id )
+		views_code_share_selection ( made, doc );
 
-			int32_t row = static_cast < int32_t > ( stock::floor ( ( ui.pointer.y - popup [ 1 ] - made.look.space_small ) / CODE_POPUP_ROW ) );
+	if ( made.code.reveal ) {
 
-			if ( row >= 0 && row < views_code_popup_rows ( made ) && made.code.popup_first + row < made.code.suggested.count ( ) ) {
-
-				made.code.pick = made.code.popup_first + row;
-				views_code_accept ( made, doc );
-
-			}
-
-			started = false;
-
-		}
+		made.code.reveal = false;
+		views_code_reveal ( made, doc, width, height );
 
 	}
 
-	if ( started && over ) {
+	views_code_popup_follow ( made );
 
-		text_spot spot = views_code_spot ( made, doc, left, y, ui.pointer.x, ui.pointer.y );
+	float most = stock::max ( 0.0f, static_cast < float > ( doc.lines.count ( ) ) * at.line - height + at.line * 3.0f );
+
+	doc.scroll_y = stock::clamp ( doc.scroll_y, 0.0f, most );
+	doc.scroll_x = stock::max ( 0.0f, doc.scroll_x );
+	made.code.hovered_problem = at.over ? views_code_problem_under ( made, doc, at ) : -1;
+
+}
+
+bool workshop::views_code_press_popup ( shell& made, text_document& doc ) {
+
+	const gui::context& ui = made.ui;
+	float popup [ 4 ] = { };
+
+	views_code_popup_box ( made, doc, popup );
+
+	if ( !gui::input_hits ( ui.pointer, popup [ 0 ], popup [ 1 ], popup [ 2 ], popup [ 3 ] ) )
+		return false;
+
+	int32_t row = static_cast < int32_t > ( stock::floor ( ( ui.pointer.y - popup [ 1 ] - made.look.space_small ) / CODE_POPUP_ROW ) );
+
+	if ( row >= 0 && row < views_code_popup_rows ( made ) && made.code.popup_first + row < made.code.suggested.count ( ) ) {
+
+		made.code.pick = made.code.popup_first + row;
+		views_code_accept ( made, doc );
+
+	}
+
+	return true;
+
+}
+
+void workshop::views_code_press ( shell& made, text_document& doc, const code_hands& at, bool started, uint64_t id ) {
+
+	gui::context& ui = made.ui;
+	text_spot spot = views_code_spot ( made, doc, at.left, at.y, ui.pointer.x, ui.pointer.y );
+
+	if ( started && at.over ) {
 
 		ui.focus = id;
 		made.code.suggesting = false;
@@ -373,53 +409,46 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 	}
 
 	if ( made.code.selecting && ui.pointer.down && !started )
-		writing_move ( doc, views_code_spot ( made, doc, left, y, ui.pointer.x, ui.pointer.y ), true );
+		writing_move ( doc, spot, true );
 
 	if ( !ui.pointer.down )
 		made.code.selecting = false;
 
-	if ( ui.pointer.middle && over && ui.pointer.x >= left ) {
+	if ( ui.pointer.middle && at.over && ui.pointer.x >= at.left ) {
 
 		ui.focus = id;
 		made.code.suggesting = false;
-		writing_move ( doc, views_code_spot ( made, doc, left, y, ui.pointer.x, ui.pointer.y ), false );
+		writing_move ( doc, spot, false );
 		views_code_middle ( made, doc );
 		doc.want_visual = -1;
 
 	}
 
-	if ( ui.focus == id )
-		views_code_keys ( made, doc, height );
+}
 
-	if ( ui.focus == id && writing_selected ( doc ) && ui.clipboard.select ) {
+void workshop::views_code_share_selection ( shell& made, const text_document& doc ) {
 
-		stock::text picked = writing_selection ( doc );
+	gui::context& ui = made.ui;
 
-		if ( picked != ui.clipboard.shared ) {
+	if ( !writing_selected ( doc ) || !ui.clipboard.select )
+		return;
 
-			ui.clipboard.shared = picked;
-			ui.clipboard.select ( ui.clipboard.given, picked );
+	stock::text picked = writing_selection ( doc );
 
-		}
+	if ( picked == ui.clipboard.shared )
+		return;
 
-	}
+	ui.clipboard.shared = picked;
+	ui.clipboard.select ( ui.clipboard.given, picked );
 
-	if ( made.code.reveal ) {
+}
 
-		made.code.reveal = false;
-		views_code_reveal ( made, doc, width, height );
+int32_t workshop::views_code_problem_under ( const shell& made, const text_document& doc, const code_hands& at ) {
 
-	}
+	const gui::pointer_state& pointer = made.ui.pointer;
+	int32_t found = -1;
 
-	views_code_popup_follow ( made );
-
-	float most = stock::max ( 0.0f, static_cast < float > ( doc.lines.count ( ) ) * line - height + line * 3.0f );
-
-	doc.scroll_y = stock::clamp ( doc.scroll_y, 0.0f, most );
-	doc.scroll_x = stock::max ( 0.0f, doc.scroll_x );
-	made.code.hovered_problem = -1;
-
-	for ( int32_t i = 0; over && i < made.errors.problems.items.count ( ); i++ ) {
+	for ( int32_t i = 0; i < made.errors.problems.items.count ( ); i++ ) {
 
 		const code::problem& one = made.errors.problems.items [ i ];
 		int32_t row = one.line - 1;
@@ -436,14 +465,16 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 
 		to = to == from ? stock::min ( from + 1, here.size ( ) ) : to;
 
-		float x0 = left + CODE_MARGIN + static_cast < float > ( writing_visual ( here, from ) ) * advance - doc.scroll_x;
-		float x1 = left + CODE_MARGIN + static_cast < float > ( writing_visual ( here, to ) ) * advance - doc.scroll_x;
-		float top = y + static_cast < float > ( row ) * line - doc.scroll_y;
+		float x0 = at.left + CODE_MARGIN + static_cast < float > ( writing_visual ( here, from ) ) * at.advance - doc.scroll_x;
+		float x1 = at.left + CODE_MARGIN + static_cast < float > ( writing_visual ( here, to ) ) * at.advance - doc.scroll_x;
+		float top = at.y + static_cast < float > ( row ) * at.line - doc.scroll_y;
 
-		if ( ui.pointer.x >= x0 && ui.pointer.x <= stock::max ( x1, x0 + advance ) && ui.pointer.y >= top && ui.pointer.y < top + line )
-			made.code.hovered_problem = i;
+		if ( pointer.x >= x0 && pointer.x <= stock::max ( x1, x0 + at.advance ) && pointer.y >= top && pointer.y < top + at.line )
+			found = i;
 
 	}
+
+	return found;
 
 }
 
@@ -571,8 +602,11 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 
 	}
 
-	if ( !control )
-		return false;
+	return control && views_code_control ( made, doc, key, shift );
+
+}
+
+bool workshop::views_code_control ( shell& made, text_document& doc, const stock::text& key, bool shift ) {
 
 	made.code.suggesting = key == "Space";
 
