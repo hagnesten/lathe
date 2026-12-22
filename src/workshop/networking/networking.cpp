@@ -126,6 +126,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 		}
 
 		guest->session.shots.on = true;
+		guest->session.traced.on = true;
 
 	}
 

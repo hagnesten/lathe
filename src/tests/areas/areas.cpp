@@ -254,6 +254,7 @@
 #include "tests/tiled_tests/tiled_tests.h"
 #include "tests/tiling_tests/tiling_tests.h"
 #include "tests/timing_tests/timing_tests.h"
+#include "tests/tracing_tests/tracing_tests.h"
 #include "tests/trait_tests/trait_tests.h"
 #include "tests/transport_tests/transport_tests.h"
 #include "tests/trial_tests/trial_tests.h"
@@ -534,6 +535,7 @@ void tests::areas_add ( suite& into ) {
 	tiled_tests ( into );
 	tiling_tests ( into );
 	timing_tests ( into );
+	tracing_tests ( into );
 	trait_tests ( into );
 	transport_tests ( into );
 	trial_tests ( into );

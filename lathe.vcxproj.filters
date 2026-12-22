@@ -1387,6 +1387,9 @@
     <Filter Include="src\net\prediction\shots">
       <UniqueIdentifier>{C28E4C70-B184-1E6A-F92B-DE06BA0A55A7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\prediction\tracing">
+      <UniqueIdentifier>{DE9915E6-7327-9A48-9CC9-FC46E1B8ECC7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\relay">
       <UniqueIdentifier>{AC3DD650-7EF1-C5D4-EB51-96BE5AD12FA4}</UniqueIdentifier>
     </Filter>
@@ -3343,6 +3346,9 @@
     <Filter Include="src\tests\timing_tests">
       <UniqueIdentifier>{45E01A3E-AD2F-8EDA-0FD2-30FD1E85D4C1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\tracing_tests">
+      <UniqueIdentifier>{2288C778-E879-E1BD-B289-B27A01179E09}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\trait_tests">
       <UniqueIdentifier>{39126717-8460-1C30-F718-F79ABA91ADDB}</UniqueIdentifier>
     </Filter>
@@ -3504,6 +3510,9 @@
     </Filter>
     <Filter Include="src\workshop\gestures">
       <UniqueIdentifier>{F10BD48F-93DA-B0DD-F967-41D8FBB706AF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\guessing">
+      <UniqueIdentifier>{EAF8CC87-B192-A916-BD35-D1D9382FDE6D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\handling">
       <UniqueIdentifier>{1BEE0929-57EC-260E-AA8C-B67FA77A5510}</UniqueIdentifier>
@@ -3741,6 +3750,9 @@
     </Filter>
     <Filter Include="src\workshop\views\gradient">
       <UniqueIdentifier>{A47FD37A-7B97-9831-D74A-1C147EF57F2E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\guesses">
+      <UniqueIdentifier>{D8E59BC2-4861-E5DC-DD50-C921D9CC0644}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\hierarchy">
       <UniqueIdentifier>{12CE156A-6FD6-7578-92C9-5A8266D1EA7A}</UniqueIdentifier>
@@ -5171,6 +5183,9 @@
     </ClCompile>
     <ClCompile Include="src\net\prediction\shots\shots.cpp">
       <Filter>src\net\prediction\shots</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\prediction\tracing\tracing.cpp">
+      <Filter>src\net\prediction\tracing</Filter>
     </ClCompile>
     <ClCompile Include="src\net\relay\listing\listing.cpp">
       <Filter>src\net\relay\listing</Filter>
@@ -6873,6 +6888,9 @@
     <ClCompile Include="src\tests\timing_tests\timing_tests.cpp">
       <Filter>src\tests\timing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\tracing_tests\tracing_tests.cpp">
+      <Filter>src\tests\tracing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\trait_tests\trait_tests.cpp">
       <Filter>src\tests\trait_tests</Filter>
     </ClCompile>
@@ -7022,6 +7040,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\gestures\gestures.cpp">
       <Filter>src\workshop\gestures</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\guessing\guessing.cpp">
+      <Filter>src\workshop\guessing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\handling\handling.cpp">
       <Filter>src\workshop\handling</Filter>
@@ -7253,6 +7274,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\gradient\gradient.cpp">
       <Filter>src\workshop\views\gradient</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\guesses\guesses.cpp">
+      <Filter>src\workshop\views\guesses</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp">
       <Filter>src\workshop\views\hierarchy</Filter>
@@ -8659,6 +8683,9 @@
     </ClInclude>
     <ClInclude Include="src\net\prediction\shots\shots.h">
       <Filter>src\net\prediction\shots</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\prediction\tracing\tracing.h">
+      <Filter>src\net\prediction\tracing</Filter>
     </ClInclude>
     <ClInclude Include="src\net\relay\listing\listing.h">
       <Filter>src\net\relay\listing</Filter>
@@ -10454,6 +10481,9 @@
     <ClInclude Include="src\tests\timing_tests\timing_tests.h">
       <Filter>src\tests\timing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\tracing_tests\tracing_tests.h">
+      <Filter>src\tests\tracing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\trait_tests\trait_tests.h">
       <Filter>src\tests\trait_tests</Filter>
     </ClInclude>
@@ -10606,6 +10636,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\gestures\gestures.h">
       <Filter>src\workshop\gestures</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\guessing\guessing.h">
+      <Filter>src\workshop\guessing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\handling\handling.h">
       <Filter>src\workshop\handling</Filter>
@@ -10837,6 +10870,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\gradient\gradient.h">
       <Filter>src\workshop\views\gradient</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\guesses\guesses.h">
+      <Filter>src\workshop\views\guesses</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h">
       <Filter>src\workshop\views\hierarchy</Filter>

@@ -18,6 +18,7 @@
 #include "net/prediction/arrivals/arrivals.h"
 #include "net/prediction/interpolator/interpolator.h"
 #include "net/prediction/rewinding/rewinding.h"
+#include "net/prediction/tracing/tracing.h"
 #include "net/peers/following/following.h"
 #include "input/moments/moments.h"
 
@@ -112,6 +113,7 @@ namespace net {
 		double offset [ 3 ] = { };
 		stock::list < rewind_saved > drawn;
 		shot_log shots;
+		guess_trace traced;
 		peer_follow peers;
 		int64_t corrections = 0;
 		int64_t snaps = 0;
@@ -157,8 +159,6 @@ namespace net {
 	void client_side_give ( client_side& of, world::entity who, const lathe::input& given );
 
 	void client_side_reconcile ( client_side& of, int64_t tick, const entity_state& truth );
-
-	bool client_side_close_enough ( const client_side& of, const entity_state& a, const entity_state& b );
 
 	world::entity client_side_owned ( client_side& of );
 

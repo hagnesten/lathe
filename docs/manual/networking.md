@@ -582,6 +582,22 @@ Click a shot to draw it from above, fired from left to right and centered on its
 | `network_shots count=20` | Lists the newest shots, one a line |
 | `network_shot tick=812 player=2 order=1` | Picks a shot in the Network view; `order` tells apart the shots of one player in one tick |
 
+### Reading a guess
+
+The Network view's Guesses page compares, tick by tick, what each player's game [predicted](#prediction) of its own entity with what the server answered. It keeps the newest 256 answers of each player and lists the ticks that were guessed wrong; "Right ones too" lists the rest:
+
+| Column | Meaning |
+| --- | --- |
+| Furthest off | the field furthest from the server's, among those that were further off than prediction lets pass |
+| Result | how far the correction moved the player and how many ticks were run again, or why there was nothing to compare: the entity had other components on the server, its animator was elsewhere, or the server was ahead of the player's game |
+
+Click a tick to see every field of it that differed, with what was guessed, what the server had and how far apart they are. Fields close enough to be let pass are dimmed. A field that is wrong again and again is one that a system changes on the server only: let that system run for predicted entities too, or do not predict what depends on it.
+
+| Action | What it does |
+| --- | --- |
+| `network_guesses count=20 all=false` | Lists the newest ticks guessed wrong, or all of them, one a line |
+| `network_guess tick=812 player=2` | Picks a tick in the Network view |
+
 ### Recording what each side had
 
 Play > Record keeps the server's world of each tick and each player's own, as it was drawn at the start of that tick: the others where the network had them, and the player's own entity, its shots and hits as guessed. Watch the file and switch between the sides in the Game view's bar, and the tick stays the same: what the server had at tick 900 beside what player 2 saw while pressing the buttons of tick 900. A hit that was guessed wrong shows on the player's side only.

@@ -3,6 +3,7 @@
 #include "workshop/playing/playing.h"
 #include "workshop/networking/networking.h"
 #include "workshop/sharing/orders/orders.h"
+#include "workshop/guessing/guessing.h"
 #include "workshop/shooting/shooting.h"
 #include "workshop/templating/templating.h"
 #include "workshop/placing/placing.h"
@@ -870,6 +871,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	networking_register ( registry );
 	orders_register ( registry );
 	shooting_register ( registry );
+	guessing_register ( registry );
 	keeping_register ( registry );
 	takes_register ( registry );
 	templating_register ( registry );

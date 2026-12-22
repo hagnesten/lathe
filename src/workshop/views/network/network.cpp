@@ -1,10 +1,12 @@
 #include "workshop/views/network/network.h"
 #include "workshop/shooting/shooting.h"
+#include "workshop/views/guesses/guesses.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/check/check.h"
 #include "gui/widgets/floating/floating.h"
 #include "gui/widgets/scroller/scroller.h"
+#include "gui/widgets/tab/tab.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -12,18 +14,16 @@
 void workshop::views_network ( shell& made ) {
 
 	gui::context& ui = made.ui;
-	const network_play& network = made.network;
+	network_play& network = made.network;
 	const gui::node* last = gui::nodes_before ( ui, ui.nodes [ ui.open.back ( ) ].id );
 	bool narrow = last && last->width < NETWORK_NARROW;
 	int32_t box = gui::panel ( ui, "network", gui::tone::PANEL, made.look.space_small, made.look.space );
-	stock::list < shot_row > rows;
-	stock::text picking;
 
 	gui::grow ( ui, box, 1.0f );
 
 	if ( !network.running ) {
 
-		gui::keep_start ( ui, gui::label ( ui, "Pick two or more players beside Play, then play, to see the shots the server judges", gui::tone::TEXT_DIM ) );
+		gui::keep_start ( ui, gui::label ( ui, "Pick two or more players beside Play, then play, to see the shots the server judges and what each player guessed wrong", gui::tone::TEXT_DIM ) );
 		gui::end ( ui );
 
 		return;
@@ -35,6 +35,45 @@ void workshop::views_network ( shell& made ) {
 
 	gui::keep_start ( ui, told );
 	gui::tip ( ui, told, report.get ( ) );
+
+	int32_t pages = gui::row ( ui, "network pages", 2.0f );
+
+	gui::align ( ui, pages, gui::node_align::CENTER );
+
+	if ( gui::tab ( ui, "shots page", "Shots", !network.guesses_shown, false ) )
+		network.guesses_shown = false;
+
+	if ( gui::tab ( ui, "guesses page", "Guesses", network.guesses_shown, false ) )
+		network.guesses_shown = true;
+
+	if ( network.guesses_shown ) {
+
+		gui::space ( ui, "guesses space", 1.0f );
+		gui::label ( ui, "Right ones too", gui::tone::TEXT_DIM );
+
+		if ( gui::check ( ui, "guesses all", network.guesses_all ) )
+			network.guesses_all = !network.guesses_all;
+
+	}
+
+	gui::end ( ui );
+
+	if ( network.guesses_shown )
+		views_guesses ( made, narrow );
+	else
+		views_network_shots ( made, narrow );
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_network_shots ( shell& made, bool narrow ) {
+
+	gui::context& ui = made.ui;
+	const network_play& network = made.network;
+	stock::list < shot_row > rows;
+	stock::text picking;
+
 	shooting_rows ( network, rows );
 
 	int32_t picked = shooting_picked ( network, rows );
@@ -115,7 +154,6 @@ void workshop::views_network ( shell& made ) {
 	gui::label ( ui, "Player saw", gui::tone::TEXT_DIM );
 	gui::swatch ( ui, "ruled", gui::style_color ( made.look, gui::tone::WARNING ), NETWORK_MARK * 2.0f );
 	gui::label ( ui, "Server", gui::tone::TEXT_DIM );
-	gui::end ( ui );
 	gui::end ( ui );
 	gui::end ( ui );
 	gui::end ( ui );

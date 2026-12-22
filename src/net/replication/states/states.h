@@ -42,6 +42,16 @@ namespace net {
 
 	bool state_same ( const entity_state& a, const entity_state& b );
 
+	bool state_same_parts ( const entity_state& a, const entity_state& b );
+
+	bool state_close ( const net_catalog& catalog, const entity_state& a, const entity_state& b, double close );
+
+	bool state_value_close ( const net_field& field, int64_t a, int64_t b, double close );
+
+	double state_value_real ( const net_field& field, int64_t value );
+
+	double state_rotation_alike ( int64_t a, int64_t b );
+
 	int32_t state_values_of ( const net_catalog& catalog, const entity_state& state, int32_t type_at );
 
 	void state_write ( world::world& in, const net_catalog& catalog, world::entity which, const entity_state& state, const id_map& ids );

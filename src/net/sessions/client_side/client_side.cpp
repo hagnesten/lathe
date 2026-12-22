@@ -591,7 +591,11 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 	play::character_work acting;
 	bool acts = known && truth.acting.tick >= 0 && truth.acting.tick <= tick && figures_at ( *of.in, owned, truth.acting, static_cast < double > ( tick ), of.step, known->acting, acting );
 
-	if ( kept.tick == tick && client_side_close_enough ( of, kept.state, truth ) && ( !acts || figures_close ( acting, kept.acting ) ) )
+	bool alike = !acts || figures_close ( acting, kept.acting );
+
+	tracing_add ( of.traced, of.replicas.catalog, tick, kept.tick == tick ? &kept.state : nullptr, truth, alike, of.settings.close );
+
+	if ( kept.tick == tick && alike && state_close ( of.replicas.catalog, kept.state, truth, of.settings.close ) )
 		return;
 
 	if ( tick >= of.tick ) {
@@ -684,6 +688,13 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 	of.correction_last = size;
 	of.corrections++;
 
+	if ( of.traced.on ) {
+
+		of.traced.kept.back ( ).moved = size;
+		of.traced.kept.back ( ).again = static_cast < int32_t > ( of.tick - tick );
+
+	}
+
 	if ( size > of.correction_most )
 		of.correction_most = size;
 
@@ -695,101 +706,6 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 		of.snaps++;
 
 	}
-
-}
-
-bool net::client_side_close_enough ( const client_side& of, const entity_state& a, const entity_state& b ) {
-
-	if ( a.types.count ( ) != b.types.count ( ) || a.values.count ( ) != b.values.count ( ) )
-		return false;
-
-	for ( int32_t i = 0; i < a.types.count ( ); i++ )
-		if ( a.types [ i ] != b.types [ i ] )
-			return false;
-
-	int32_t value = 0;
-
-	for ( uint16_t at : a.types ) {
-
-		for ( const net_field& field : of.replicas.catalog.types [ at ].fields ) {
-
-			int64_t x = a.values [ value ];
-			int64_t y = b.values [ value ];
-
-			value++;
-
-			if ( x == y )
-				continue;
-
-			if ( field.codec == net_codec::QUANTIZED ) {
-
-				double quanta = field.step > 0.0 ? of.settings.close / field.step : 0.0;
-
-				if ( stock::abs ( static_cast < double > ( x - y ) ) > ( quanta > 2.0 ? quanta : 2.0 ) )
-					return false;
-
-				continue;
-
-			}
-
-			if ( field.codec == net_codec::RAW32 ) {
-
-				float p = 0.0f;
-				float q = 0.0f;
-				uint32_t bits_p = static_cast < uint32_t > ( x );
-				uint32_t bits_q = static_cast < uint32_t > ( y );
-
-				stock::bytes_copy ( &p, &bits_p, 4 );
-				stock::bytes_copy ( &q, &bits_q, 4 );
-
-				if ( !( stock::abs ( p - q ) <= static_cast < float > ( of.settings.close ) * stock::max ( 1.0f, stock::abs ( p ) ) ) )
-					return false;
-
-				continue;
-
-			}
-
-			if ( field.codec == net_codec::RAW64 ) {
-
-				double p = 0.0;
-				double q = 0.0;
-
-				stock::bytes_copy ( &p, &x, 8 );
-				stock::bytes_copy ( &q, &y, 8 );
-
-				if ( !( stock::abs ( p - q ) <= of.settings.close * stock::max ( 1.0, stock::abs ( p ) ) ) )
-					return false;
-
-				continue;
-
-			}
-
-			if ( field.codec == net_codec::ROTATION ) {
-
-				float p [ 4 ] = { };
-				float q [ 4 ] = { };
-				double dot = 0.0;
-
-				state_rotation_unpack ( x, p );
-				state_rotation_unpack ( y, q );
-
-				for ( int32_t k = 0; k < 4; k++ )
-					dot += static_cast < double > ( p [ k ] ) * static_cast < double > ( q [ k ] );
-
-				if ( stock::abs ( dot ) < 1.0 - of.settings.close * of.settings.close )
-					return false;
-
-				continue;
-
-			}
-
-			return false;
-
-		}
-
-	}
-
-	return true;
 
 }
 

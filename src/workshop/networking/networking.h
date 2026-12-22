@@ -35,6 +35,10 @@ namespace workshop {
 		int64_t counted_sent = 0;
 		int64_t counted_received = 0;
 		net::shot picked;
+		bool guesses_shown = false;
+		bool guesses_all = false;
+		int64_t guess_tick = -1;
+		int32_t guess_player = 0;
 		world::world_replay tape;
 		bool recording = false;
 

@@ -91,6 +91,105 @@ bool net::state_same ( const entity_state& a, const entity_state& b ) {
 
 }
 
+bool net::state_same_parts ( const entity_state& a, const entity_state& b ) {
+
+	if ( a.types.count ( ) != b.types.count ( ) || a.values.count ( ) != b.values.count ( ) )
+		return false;
+
+	for ( int32_t i = 0; i < a.types.count ( ); i++ )
+		if ( a.types [ i ] != b.types [ i ] )
+			return false;
+
+	return true;
+
+}
+
+bool net::state_close ( const net_catalog& catalog, const entity_state& a, const entity_state& b, double close ) {
+
+	int32_t value = 0;
+
+	if ( !state_same_parts ( a, b ) )
+		return false;
+
+	for ( uint16_t at : a.types ) {
+
+		for ( const net_field& field : catalog.types [ at ].fields ) {
+
+			if ( !state_value_close ( field, a.values [ value ], b.values [ value ], close ) )
+				return false;
+
+			value++;
+
+		}
+
+	}
+
+	return true;
+
+}
+
+bool net::state_value_close ( const net_field& field, int64_t a, int64_t b, double close ) {
+
+	if ( a == b )
+		return true;
+
+	if ( field.codec == net_codec::QUANTIZED ) {
+
+		double quanta = field.step > 0.0 ? close / field.step : 0.0;
+
+		return stock::abs ( static_cast < double > ( a - b ) ) <= stock::max ( quanta, 2.0 );
+
+	}
+
+	if ( field.codec == net_codec::RAW32 || field.codec == net_codec::RAW64 ) {
+
+		double p = state_value_real ( field, a );
+
+		return stock::abs ( p - state_value_real ( field, b ) ) <= close * stock::max ( 1.0, stock::abs ( p ) );
+
+	}
+
+	return field.codec == net_codec::ROTATION && state_rotation_alike ( a, b ) >= 1.0 - close * close;
+
+}
+
+double net::state_value_real ( const net_field& field, int64_t value ) {
+
+	double real = static_cast < double > ( value ) * field.step;
+
+	if ( field.codec == net_codec::RAW64 )
+		stock::bytes_copy ( &real, &value, 8 );
+
+	if ( field.codec == net_codec::RAW32 ) {
+
+		float single = 0.0f;
+		uint32_t bits = static_cast < uint32_t > ( value );
+
+		stock::bytes_copy ( &single, &bits, 4 );
+		real = static_cast < double > ( single );
+
+	}
+
+	return real;
+
+}
+
+double net::state_rotation_alike ( int64_t a, int64_t b ) {
+
+	float p [ 4 ] = { };
+	float q [ 4 ] = { };
+	double dot = 0.0;
+
+	state_rotation_unpack ( a, p );
+	state_rotation_unpack ( b, q );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		dot += static_cast < double > ( p [ i ] ) * static_cast < double > ( q [ i ] );
+
+	return stock::abs ( dot );
+
+}
+
 int32_t net::state_values_of ( const net_catalog& catalog, const entity_state& state, int32_t type_at ) {
 
 	int32_t from = 0;

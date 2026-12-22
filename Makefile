@@ -427,6 +427,7 @@ SOURCES = \
 	src/net/prediction/interpolator/interpolator.cpp \
 	src/net/prediction/rewinding/rewinding.cpp \
 	src/net/prediction/shots/shots.cpp \
+	src/net/prediction/tracing/tracing.cpp \
 	src/net/relay/listing/listing.cpp \
 	src/net/relay/lobby/lobby.cpp \
 	src/net/relay/matching/matching.cpp \
@@ -1020,6 +1021,7 @@ SOURCES = \
 	src/tests/tiled_tests/tiled_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/timing_tests/timing_tests.cpp \
+	src/tests/tracing_tests/tracing_tests.cpp \
 	src/tests/trait_tests/trait_tests.cpp \
 	src/tests/transport_tests/transport_tests.cpp \
 	src/tests/trial_tests/trial_tests.cpp \
@@ -1070,6 +1072,7 @@ SOURCES = \
 	src/workshop/finding/finding.cpp \
 	src/workshop/flattening/flattening.cpp \
 	src/workshop/gestures/gestures.cpp \
+	src/workshop/guessing/guessing.cpp \
 	src/workshop/handling/handling.cpp \
 	src/workshop/hiding/hiding.cpp \
 	src/workshop/history/history.cpp \
@@ -1147,6 +1150,7 @@ SOURCES = \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/gestures/gestures.cpp \
 	src/workshop/views/gradient/gradient.cpp \
+	src/workshop/views/guesses/guesses.cpp \
 	src/workshop/views/hierarchy/hierarchy.cpp \
 	src/workshop/views/history/history.cpp \
 	src/workshop/views/importing/importing.cpp \
@@ -1617,6 +1621,7 @@ HEADERS = \
 	src/net/prediction/interpolator/interpolator.h \
 	src/net/prediction/rewinding/rewinding.h \
 	src/net/prediction/shots/shots.h \
+	src/net/prediction/tracing/tracing.h \
 	src/net/relay/listing/listing.h \
 	src/net/relay/lobby/lobby.h \
 	src/net/relay/matching/matching.h \
@@ -2229,6 +2234,7 @@ HEADERS = \
 	src/tests/tiled_tests/tiled_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/timing_tests/timing_tests.h \
+	src/tests/tracing_tests/tracing_tests.h \
 	src/tests/trait_tests/trait_tests.h \
 	src/tests/transport_tests/transport_tests.h \
 	src/tests/trial_tests/trial_tests.h \
@@ -2280,6 +2286,7 @@ HEADERS = \
 	src/workshop/finding/finding.h \
 	src/workshop/flattening/flattening.h \
 	src/workshop/gestures/gestures.h \
+	src/workshop/guessing/guessing.h \
 	src/workshop/handling/handling.h \
 	src/workshop/hiding/hiding.h \
 	src/workshop/history/history.h \
@@ -2357,6 +2364,7 @@ HEADERS = \
 	src/workshop/views/game/game.h \
 	src/workshop/views/gestures/gestures.h \
 	src/workshop/views/gradient/gradient.h \
+	src/workshop/views/guesses/guesses.h \
 	src/workshop/views/hierarchy/hierarchy.h \
 	src/workshop/views/history/history.h \
 	src/workshop/views/importing/importing.h \
