@@ -3,9 +3,10 @@
 #include "code/compile/command/command.h"
 #include "code/compile/link/elf_image/elf_image.h"
 #include "os/files/files/files.h"
+#include "os/process/library/library.h"
 #include "os/process/spawn/spawn.h"
 
-bool tests::linux_program_make ( const char* letters, const stock::text& path, check& report ) {
+bool tests::linux_program_make ( const char* letters, const stock::text& path, code::link_kind kind, check& report ) {
 
 	code::command_options options;
 	stock::writer printed;
@@ -14,11 +15,12 @@ bool tests::linux_program_make ( const char* letters, const stock::text& path, c
 	options.system = os::system_kind::LINUX;
 	options.sources.push ( source );
 	options.output = path;
+	options.dll = kind == code::link_kind::DLL;
 
 	if ( !report.expect ( os::file_save ( source, letters, stock::length ( letters ) ) == os::file_error::NONE, "the source is written" ) )
 		return false;
 
-	return report.expect ( code::command_run ( options, printed ) == 0, printed.empty ( ) ? "the program is made" : printed.get ( ) );
+	return report.expect ( code::command_run ( options, printed ) == 0, printed.empty ( ) ? "the file is made" : printed.get ( ) );
 
 }
 
@@ -39,7 +41,7 @@ void tests::linux_programs_have_sound_headers ( check& report ) {
 		"alignas ( 64 ) thread_local int own = 5;\n"
 		"int main ( ) { return *table [ 1 ] + changed + zeroed [ 9 ] + own; }\n";
 
-	if ( linux_program_make ( letters, path, report ) && report.expect ( os::file_load ( path, bytes ) == os::file_error::NONE && bytes.count ( ) > ELF_IMAGE_HEADER, "the program is there" ) ) {
+	if ( linux_program_make ( letters, path, code::link_kind::EXECUTABLE, report ) && report.expect ( os::file_load ( path, bytes ) == os::file_error::NONE && bytes.count ( ) > ELF_IMAGE_HEADER, "the program is there" ) ) {
 
 		const uint8_t* at = bytes.data ( );
 		int32_t count = code::coff_get16 ( at + 56 );
@@ -147,7 +149,7 @@ void tests::linux_programs_start_run_and_end ( check& report ) {
 		}
 	)";
 
-	if ( linux_program_make ( letters, path, report ) ) {
+	if ( linux_program_make ( letters, path, code::link_kind::EXECUTABLE, report ) ) {
 
 		os::process child;
 		os::spawn_settings settings;
@@ -169,9 +171,76 @@ void tests::linux_programs_start_run_and_end ( check& report ) {
 
 }
 
+void tests::linux_libraries_start_and_are_searched ( check& report ) {
+
+	if ( os::system_now ( ) != os::system_kind::LINUX ) {
+
+		report.skip ( "this system does not load libraries for Linux" );
+
+		return;
+
+	}
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text path = files_in ( folder, "counting.so" );
+	const char* letters =
+		"struct shape { virtual int sides ( ) { return 3; } };\n"
+		"struct square : shape { int sides ( ) override { return 4; } };\n"
+		"int* told;\n"
+		"struct life { int started; life ( ) { started = 7; } ~life ( ) { if ( told ) *told = 9; } };\n"
+		"life one;\n"
+		"square two;\n"
+		"shape* const kept [ 1 ] = { &two };\n"
+		"extern \"C\" {\n"
+		"__declspec ( dllexport ) int shown = 5;\n"
+		"__declspec ( dllexport ) void tell ( int* given ) { told = given; }\n"
+		"__declspec ( dllexport ) int started ( ) { return one.started; }\n"
+		"__declspec ( dllexport ) int sides ( ) { return kept [ 0 ]->sides ( ); }\n"
+		"int hidden ( ) { return 1; }\n"
+		"}\n";
+
+	if ( linux_program_make ( letters, path, code::link_kind::DLL, report ) ) {
+
+		void* library = os::library_open ( path.get ( ) );
+		int32_t ended = 0;
+
+		if ( report.expect ( library != nullptr, "the library loads" ) ) {
+
+			int32_t* shown = static_cast < int32_t* > ( os::library_find ( library, "shown" ) );
+			auto tell = reinterpret_cast < void ( * ) ( int32_t* ) > ( os::library_find ( library, "tell" ) );
+			auto started = reinterpret_cast < int32_t ( * ) ( ) > ( os::library_find ( library, "started" ) );
+			auto sides = reinterpret_cast < int32_t ( * ) ( ) > ( os::library_find ( library, "sides" ) );
+
+			report.expect ( !os::library_find ( library, "hidden" ) && !os::library_find ( library, "tel" ), "only the exported names are found" );
+
+			if ( report.expect ( shown && tell && started && sides, "and all of them" ) ) {
+
+				report.same ( *shown, 5, "exported data" );
+				report.same ( started ( ), 7, "globals started when it was loaded" );
+				report.same ( sides ( ), 4, "addresses in its tables were moved to where it was loaded" );
+				tell ( &ended );
+
+			}
+
+			os::library_close ( library );
+			report.same ( ended, 9, "and globals ended when it was let go" );
+
+		}
+
+	}
+
+	files_clean ( report, folder );
+
+}
+
 void tests::linux_program_tests ( suite& into ) {
 
 	into.add ( "linux_programs_have_sound_headers", linux_programs_have_sound_headers );
 	into.add ( "linux_programs_start_run_and_end", linux_programs_start_run_and_end );
+	into.add ( "linux_libraries_start_and_are_searched", linux_libraries_start_and_are_searched );
 
 }

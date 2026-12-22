@@ -19,20 +19,109 @@ int64_t code::elf_image_thread_offset ( const link_state& s, int64_t rva ) {
 	return rva - threads.rva - layout_align ( threads.virtual_size, elf_image_thread_align ( s ) );
 
 }
-void code::elf_image_dynamic ( link_state& s ) {
+uint32_t code::elf_image_hash ( const stock::text& name ) {
+
+	uint32_t hash = 0;
+
+	for ( int32_t i = 0; i < name.size ( ); i++ ) {
+
+		hash = ( hash << 4 ) + static_cast < uint8_t > ( name [ i ] );
+
+		uint32_t high = hash & 0xF0000000u;
+
+		hash = ( hash ^ high >> 24 ) & ~high;
+
+	}
+
+	return hash;
+
+}
+
+int64_t code::elf_image_symbols ( link_state& s, stock::list < uint8_t >& names ) {
+
+	stock::list < uint8_t >& out = s.outputs [ LINK_OUT_RELOCATIONS ].bytes;
+	int64_t start = s.outputs [ LINK_OUT_RELOCATIONS ].rva + out.count ( );
+
+	names.push ( 0 );
+	coff_push_zeros ( out, ELF_IMAGE_SYMBOL );
+
+	for ( const link_export& one : s.exports ) {
+
+		int64_t rva = 0;
+		bool absolute = false;
+
+		layout_global_address ( s, one.global, rva, absolute, 0 );
+		coff_push32 ( out, static_cast < uint32_t > ( names.count ( ) ) );
+		coff_push32 ( out, one.data ? ELF_IMAGE_EXPORTED_DATA : ELF_IMAGE_EXPORTED_CODE );
+		coff_push64 ( out, static_cast < uint64_t > ( rva ) );
+		coff_push64 ( out, 0 );
+		names.add ( reinterpret_cast < const uint8_t* > ( one.name.get ( ) ), one.name.size ( ) + 1 );
+
+	}
+
+	return start;
+
+}
+
+int64_t code::elf_image_hashes ( link_state& s ) {
+
+	stock::list < uint8_t >& out = s.outputs [ LINK_OUT_RELOCATIONS ].bytes;
+	int64_t start = s.outputs [ LINK_OUT_RELOCATIONS ].rva + out.count ( );
+	uint32_t buckets = static_cast < uint32_t > ( s.exports.count ( ) ) | 1u;
+	stock::list < uint32_t > firsts;
+	stock::list < uint32_t > following;
+
+	firsts.fill ( static_cast < int32_t > ( buckets ), 0 );
+	following.push ( 0 );
+
+	for ( int32_t i = 0; i < s.exports.count ( ); i++ ) {
+
+		uint32_t& first = firsts [ static_cast < int32_t > ( elf_image_hash ( s.exports [ i ].name ) % buckets ) ];
+
+		following.push ( first );
+		first = static_cast < uint32_t > ( i + 1 );
+
+	}
+
+	coff_push32 ( out, buckets );
+	coff_push32 ( out, static_cast < uint32_t > ( following.count ( ) ) );
+
+	for ( uint32_t one : firsts )
+		coff_push32 ( out, one );
+
+	for ( uint32_t one : following )
+		coff_push32 ( out, one );
+
+	return start;
+
+}
+
+void code::elf_image_tag ( stock::list < uint8_t >& out, int64_t tag, int64_t value ) {
+
+	coff_push64 ( out, static_cast < uint64_t > ( tag ) );
+	coff_push64 ( out, static_cast < uint64_t > ( value ) );
+
+}
+
+int64_t code::elf_image_dynamic ( link_state& s ) {
 
 	link_output& out = s.outputs [ LINK_OUT_RELOCATIONS ];
+	bool library = s.options.kind == link_kind::DLL;
+	stock::list < uint8_t > names;
 
 	out.flags |= COFF_WRITE;
-	out.bytes.add ( reinterpret_cast < const uint8_t* > ( ELF_IMAGE_LOADER ), sizeof ( ELF_IMAGE_LOADER ) );
+
+	if ( !library )
+		out.bytes.add ( reinterpret_cast < const uint8_t* > ( ELF_IMAGE_LOADER ), sizeof ( ELF_IMAGE_LOADER ) );
+
 	coff_push_zeros ( out.bytes, layout_align ( out.bytes.count ( ), 8 ) - out.bytes.count ( ) );
 
-	int64_t symbols = out.rva + out.bytes.count ( );
+	int64_t symbols = elf_image_symbols ( s, names );
+	int64_t hashes = elf_image_hashes ( s );
+	int64_t names_at = out.rva + out.bytes.count ( );
 
-	coff_push_zeros ( out.bytes, ELF_IMAGE_SYMBOL + ELF_IMAGE_NAMES );
-	coff_push32 ( out.bytes, 1 );
-	coff_push32 ( out.bytes, 1 );
-	coff_push_zeros ( out.bytes, 8 );
+	out.bytes.add ( names.data ( ), names.count ( ) );
+	coff_push_zeros ( out.bytes, layout_align ( out.bytes.count ( ), 8 ) - out.bytes.count ( ) );
 
 	int64_t relocations = out.rva + out.bytes.count ( );
 
@@ -44,38 +133,39 @@ void code::elf_image_dynamic ( link_state& s ) {
 
 	}
 
-	int64_t size = out.rva + out.bytes.count ( ) - relocations;
-	const int64_t tags [ ELF_IMAGE_TAGS ] [ 2 ] = {
-		{ ELF_IMAGE_TAG_HASHES, symbols + ELF_IMAGE_SYMBOL + ELF_IMAGE_NAMES },
-		{ ELF_IMAGE_TAG_NAMES, symbols + ELF_IMAGE_SYMBOL },
-		{ ELF_IMAGE_TAG_NAMES_SIZE, 1 },
-		{ ELF_IMAGE_TAG_SYMBOLS, symbols },
-		{ ELF_IMAGE_TAG_SYMBOL_SIZE, ELF_IMAGE_SYMBOL },
-		{ ELF_IMAGE_TAG_RELOCATIONS, relocations },
-		{ ELF_IMAGE_TAG_RELOCATIONS_SIZE, size },
-		{ ELF_IMAGE_TAG_RELOCATION_SIZE, ELF_IMAGE_RELOCATION },
-		{ ELF_IMAGE_TAG_RELATIVES, s.fixups.count ( ) },
-		{ ELF_IMAGE_TAG_DEBUGGER, 0 },
-		{ ELF_IMAGE_TAG_FLAGS, ELF_IMAGE_PROGRAM_NOW },
-		{ 0, 0 }
-	};
+	int64_t start = out.bytes.count ( );
 
-	for ( const int64_t ( &tag ) [ 2 ] : tags ) {
+	elf_image_tag ( out.bytes, ELF_IMAGE_TAG_HASHES, hashes );
+	elf_image_tag ( out.bytes, ELF_IMAGE_TAG_NAMES, names_at );
+	elf_image_tag ( out.bytes, ELF_IMAGE_TAG_NAMES_SIZE, names.count ( ) );
+	elf_image_tag ( out.bytes, ELF_IMAGE_TAG_SYMBOLS, symbols );
+	elf_image_tag ( out.bytes, ELF_IMAGE_TAG_SYMBOL_SIZE, ELF_IMAGE_SYMBOL );
+	elf_image_tag ( out.bytes, ELF_IMAGE_TAG_RELOCATIONS, relocations );
+	elf_image_tag ( out.bytes, ELF_IMAGE_TAG_RELOCATIONS_SIZE, out.rva + start - relocations );
+	elf_image_tag ( out.bytes, ELF_IMAGE_TAG_RELOCATION_SIZE, ELF_IMAGE_RELOCATION );
+	elf_image_tag ( out.bytes, ELF_IMAGE_TAG_RELATIVES, s.fixups.count ( ) );
 
-		coff_push64 ( out.bytes, static_cast < uint64_t > ( tag [ 0 ] ) );
-		coff_push64 ( out.bytes, static_cast < uint64_t > ( tag [ 1 ] ) );
+	if ( library && s.entry != 0 )
+		elf_image_tag ( out.bytes, ELF_IMAGE_TAG_BEGIN, s.entry );
 
-	}
+	if ( library && s.end != 0 )
+		elf_image_tag ( out.bytes, ELF_IMAGE_TAG_END, s.end );
 
+	if ( !library )
+		elf_image_tag ( out.bytes, ELF_IMAGE_TAG_DEBUGGER, 0 );
+
+	elf_image_tag ( out.bytes, ELF_IMAGE_TAG_FLAGS, library ? ELF_IMAGE_LIBRARY_NOW : ELF_IMAGE_PROGRAM_NOW );
+	elf_image_tag ( out.bytes, 0, 0 );
 	out.virtual_size = out.bytes.count ( );
 	s.image_size = layout_align ( out.rva + out.virtual_size, LINK_SECTION_ALIGN );
 
-}
+	return start;
 
+}
 void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 
-	elf_image_dynamic ( s );
-
+	int64_t dynamic_start = elf_image_dynamic ( s );
+	bool library = s.options.kind == link_kind::DLL;
 	stock::list < elf_segment > segments;
 	stock::list < const link_output* > present;
 	const link_output& threads = s.outputs [ LINK_OUT_TLS ];
@@ -121,7 +211,7 @@ void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 
 		}
 
-		if ( &one == &dynamic ) {
+		if ( &one == &dynamic && !library ) {
 
 			elf_segment loader = made;
 
@@ -131,11 +221,16 @@ void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 			loader.size = loader.filled;
 			loader.align = 1;
 			segments.insert ( 0, loader );
+
+		}
+
+		if ( &one == &dynamic ) {
+
 			made.kind = ELF_IMAGE_DYNAMIC;
-			made.filled = ELF_IMAGE_TAGS * ELF_IMAGE_TAG;
+			made.filled = one.bytes.count ( ) - dynamic_start;
 			made.size = made.filled;
-			made.file_at += one.bytes.count ( ) - made.filled;
-			made.rva += one.bytes.count ( ) - made.filled;
+			made.file_at += dynamic_start;
+			made.rva += dynamic_start;
 			made.align = 8;
 			segments.push ( made );
 
@@ -167,7 +262,7 @@ void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 	coff_push16 ( out, ELF_IMAGE_MOVABLE );
 	coff_push16 ( out, ELF_IMAGE_AMD64 );
 	coff_push32 ( out, 1 );
-	coff_push64 ( out, static_cast < uint64_t > ( s.entry ) );
+	coff_push64 ( out, static_cast < uint64_t > ( library ? 0 : s.entry ) );
 	coff_push64 ( out, ELF_IMAGE_HEADER );
 	coff_push64 ( out, 0 );
 	coff_push32 ( out, 0 );

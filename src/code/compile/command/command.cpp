@@ -16,8 +16,8 @@ const char* code::command_usage ( ) {
 		"                [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]\n"
 		"                [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23] [@file]\n"
 		"  .cpp and .c files are compiled; .obj, .o and .lib files are linked with them.\n"
-		"  Without -c the result is linked into an executable, or a DLL with --dll.\n"
-		"  For Linux only source files are taken, and an executable is made.\n";
+		"  Without -c the result is linked into an executable, or a shared library with --dll.\n"
+		"  For Linux only source files are taken.\n";
 
 }
 
@@ -333,9 +333,9 @@ bool code::command_parse ( const stock::list < stock::text >& given, int32_t fir
 
 	}
 
-	if ( out.system == os::system_kind::LINUX && ( out.compile_only || out.dll || !out.objects.empty ( ) || !out.libraries.empty ( ) ) ) {
+	if ( out.system == os::system_kind::LINUX && ( out.compile_only || !out.objects.empty ( ) || !out.libraries.empty ( ) ) ) {
 
-		why.add ( "-c, --dll, -l and object files are only for Windows yet; a program for Linux is made from its sources in one command" );
+		why.add ( "-c, -l and object files are only for Windows yet; a program or library for Linux is made from its sources in one command" );
 
 		return false;
 
@@ -369,7 +369,7 @@ stock::text code::command_output_name ( const command_options& options ) {
 
 	const stock::text& first = options.sources.empty ( ) ? options.objects [ 0 ] : options.sources [ 0 ];
 
-	return stock::writer ( ).add ( stock::path_stem ( first ) ).add ( options.system == os::system_kind::LINUX ? "" : options.dll ? ".dll" : ".exe" ).take ( );
+	return stock::writer ( ).add ( stock::path_stem ( first ) ).add ( options.system == os::system_kind::LINUX ? ( options.dll ? ".so" : "" ) : options.dll ? ".dll" : ".exe" ).take ( );
 
 }
 

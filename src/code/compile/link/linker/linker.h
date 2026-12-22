@@ -81,6 +81,7 @@ namespace code {
 		stock::text output;
 		uint64_t base = 0;
 		stock::text entry;
+		stock::text end;
 		uint16_t subsystem = LINK_SUBSYSTEM_CONSOLE;
 		bool collect = true;
 		bool default_libraries = true;
@@ -94,6 +95,7 @@ namespace code {
 		stock::list < link_known_import > known;
 		stock::writer* map = nullptr;
 		stock::text start_name;
+		stock::text end_name;
 		const coff_object* start = nullptr;
 
 	};
@@ -231,6 +233,7 @@ namespace code {
 		int64_t headers = 0;
 		int64_t image_size = 0;
 		int64_t entry = 0;
+		int64_t end = 0;
 		uint64_t base = 0;
 
 	};

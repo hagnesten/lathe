@@ -752,6 +752,7 @@ void code::link_choose_start ( link_state& s ) {
 	coff_object own = *s.options.start;
 
 	s.options.entry = s.options.start_name;
+	s.options.end = s.options.end_name;
 	link_add_object ( s, stock::move ( own ), s.options.start->path );
 
 }
@@ -944,6 +945,9 @@ bool code::link_run ( link_state& s, stock::list < uint8_t >& out ) {
 	if ( !s.options.entry.empty ( ) )
 		s.globals [ link_global_of ( s, s.options.entry ) ].wanted = true;
 
+	if ( !s.options.end.empty ( ) )
+		s.globals [ link_global_of ( s, s.options.end ) ].wanted = true;
+
 	for ( link_export& one : s.exports )
 		s.globals [ link_global_of ( s, one.target ) ].wanted = true;
 
@@ -953,11 +957,11 @@ bool code::link_run ( link_state& s, stock::list < uint8_t >& out ) {
 	if ( s.errors > 0 || !layout_run ( s ) )
 		return false;
 
-	if ( s.options.kind == link_kind::DLL && s.directories [ LINK_DIRECTORY_TLS * 2 ] != 0 ) {
+	if ( s.options.kind == link_kind::DLL && s.outputs [ LINK_OUT_TLS ].virtual_size != 0 ) {
 
 		stock::writer said;
 
-		said.add ( "thread_local variables are not supported in a DLL yet: the system does not start them with their values in a DLL loaded at run time; keep them in the program" );
+		said.add ( "thread_local variables are not supported in a library yet: the system does not start them with their values in one loaded at run time; keep them in the program" );
 		link_problem ( s, said );
 
 		return false;

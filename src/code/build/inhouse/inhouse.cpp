@@ -13,6 +13,7 @@ void code::inhouse_settings ( const build_request& asked, unit_settings& out ) {
 		out.folders.push ( folder );
 
 	out.defines.push ( stock::text ( "LATHE_MODULE=1" ) );
+	out.system = os::system_now ( );
 	out.optimize = asked.optimize;
 
 }
@@ -110,6 +111,7 @@ bool code::inhouse_link ( const build_result& made, problems& report ) {
 	problems said;
 
 	options.kind = link_kind::DLL;
+	options.system = os::system_now ( );
 	options.output = made.library;
 	options.default_libraries = false;
 

@@ -1549,7 +1549,7 @@ void tests::basic_thread_local_has_one_copy_per_thread ( check& report ) {
 	options.output = stock::text ( "conform.dll" );
 
 		if ( link_compile ( "thread_local int counter = 5;\nextern \"C\" __declspec ( dllexport ) int bump ( int k ) { return counter += k; }\n", "unit.cpp", objects.emplace ( ), report ) )
-			report.expect ( !code::link_image ( objects, options, image, problems ) && link_problems_text ( problems ).find ( "thread_local variables are not supported in a DLL yet" ) >= 0, "a DLL with thread_local variables is refused, since the system does not start them in a DLL loaded at run time" );
+			report.expect ( !code::link_image ( objects, options, image, problems ) && link_problems_text ( problems ).find ( "thread_local variables are not supported in a library yet" ) >= 0, "a DLL with thread_local variables is refused, since the system does not start them in a DLL loaded at run time" );
 
 	}
 

@@ -6,7 +6,6 @@
 #include "workshop/browsing/browsing.h"
 #include "code/build/driver/driver.h"
 #include "os/files/folders/folders.h"
-#include "os/process/machine/machine.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -136,14 +135,6 @@ void tests::samples_compare ( const char* sample, check& report ) {
 	stock::writer test;
 
 	test.add ( "lathe_built_" ).add ( sample ).add ( "_ticks_like_clang" );
-
-	if ( os::system_now ( ) != os::system_kind::WINDOWS ) {
-
-		report.skip ( "Lathe's compiler writes Windows modules only" );
-
-		return;
-
-	}
 
 	if ( !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
 

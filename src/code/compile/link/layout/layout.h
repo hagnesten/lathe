@@ -5,6 +5,7 @@
 namespace code {
 
 	bool layout_run ( link_state& s );
+	bool layout_find_start ( link_state& s, const stock::text& name, int64_t& rva );
 
 	void layout_live ( link_state& s );
 

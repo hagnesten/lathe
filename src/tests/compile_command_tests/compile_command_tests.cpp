@@ -158,7 +158,7 @@ void tests::compile_command_refuses_wrong_options ( check& report ) {
 		{ "a.cpp", "-o", "-o needs a value after it" },
 		{ "a.cpp", "--fast", "unknown option --fast" },
 		{ "a.cpp", "--target=mips", "the target mips is not one Lathe's compiler writes yet; it writes x86_64-pc-windows-msvc and x86_64-linux-gnu" },
-		{ "a.obj", "--target=x86_64-linux", "-c, --dll, -l and object files are only for Windows yet; a program for Linux is made from its sources in one command" },
+		{ "a.obj", "--target=x86_64-linux", "-c, -l and object files are only for Windows yet; a program or library for Linux is made from its sources in one command" },
 		{ "a.cpp", "-std=c++17", "-std= takes c++20, c++23 or c++26, not c++17" },
 		{ "a.cpp", "@no such file", "cannot read the options in no such file" },
 		{ "--jobs", "0", "--jobs needs a number from 1 to 64, not 0" },

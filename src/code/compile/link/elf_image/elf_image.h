@@ -7,8 +7,6 @@
 #define ELF_IMAGE_SEGMENT 56
 #define ELF_IMAGE_RELOCATION 24
 #define ELF_IMAGE_SYMBOL 24
-#define ELF_IMAGE_NAMES 8
-#define ELF_IMAGE_TAGS 12
 #define ELF_IMAGE_TAG 16
 #define ELF_IMAGE_MOVABLE 3
 #define ELF_IMAGE_AMD64 62
@@ -23,6 +21,8 @@
 #define ELF_IMAGE_WRITE 2u
 #define ELF_IMAGE_READ 4u
 #define ELF_IMAGE_RELATIVE 8
+#define ELF_IMAGE_EXPORTED_DATA 0x10011u
+#define ELF_IMAGE_EXPORTED_CODE 0x10012u
 #define ELF_IMAGE_TAG_HASHES 4
 #define ELF_IMAGE_TAG_NAMES 5
 #define ELF_IMAGE_TAG_SYMBOLS 6
@@ -31,9 +31,12 @@
 #define ELF_IMAGE_TAG_RELOCATION_SIZE 9
 #define ELF_IMAGE_TAG_NAMES_SIZE 10
 #define ELF_IMAGE_TAG_SYMBOL_SIZE 11
+#define ELF_IMAGE_TAG_BEGIN 12
+#define ELF_IMAGE_TAG_END 13
 #define ELF_IMAGE_TAG_DEBUGGER 21
 #define ELF_IMAGE_TAG_RELATIVES 0x6FFFFFF9
 #define ELF_IMAGE_TAG_FLAGS 0x6FFFFFFB
+#define ELF_IMAGE_LIBRARY_NOW 1
 #define ELF_IMAGE_PROGRAM_NOW 0x08000001
 
 namespace code {
@@ -54,7 +57,11 @@ namespace code {
 
 	int64_t elf_image_thread_offset ( const link_state& s, int64_t rva );
 
-	void elf_image_dynamic ( link_state& s );
+	uint32_t elf_image_hash ( const stock::text& name );
+	int64_t elf_image_symbols ( link_state& s, stock::list < uint8_t >& names );
+	int64_t elf_image_hashes ( link_state& s );
+	void elf_image_tag ( stock::list < uint8_t >& out, int64_t tag, int64_t value );
+	int64_t elf_image_dynamic ( link_state& s );
 
 	void elf_image_write ( link_state& s, stock::list < uint8_t >& out );
 

@@ -69,7 +69,7 @@ lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target x86_64-pc-wi
          [--stack bytes] [--map file] [-L folder] [-l library] [--jobs count] [--ir] [-std=c++23] [@file]
 ```
 
-Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is linked: COFF objects from Lathe or from clang and MSVC, and archives (`.lib`). Without `-c` the result is linked into an executable, or into a DLL with `--dll`.
+Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is linked: COFF objects from Lathe or from clang and MSVC, and archives (`.lib`). Without `-c` the result is linked into an executable, or into a shared library with `--dll`.
 
 | Option | Meaning |
 | --- | --- |
@@ -80,7 +80,7 @@ Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is 
 | `-g` | Accepted; no debug information is written yet |
 | `--target` | `x86_64-pc-windows-msvc` (also spelled `x86_64-windows`, `x86_64-windows-msvc`, `x86_64-pc-windows`) or `x86_64-linux-gnu` (`x86_64-linux`, `x86_64-pc-linux-gnu`, `x86_64-unknown-linux-gnu`); without it, the system Lathe runs on. Any other target is refused by name |
 | `-I`, `-D` | Include folders, in order, and macros (`NAME` is 1, `NAME=value`), as one argument or two. The headers of the newest Visual Studio tools (or of `VCToolsInstallDir`) and Windows SDK come after them |
-| `--dll` | Link a DLL; `__declspec ( dllexport )` functions and data are its exports |
+| `--dll` | Link a DLL, or a `.so` for Linux; `__declspec ( dllexport )` functions and data are its exports |
 | `--export name` | Export one more symbol, in the linker's `/EXPORT` form (`name`, `name=target`, `,DATA`, `,PRIVATE`, `,NONAME`, `,@ordinal`) |
 | `--entry name` | The entry point. Without one, the image starts in the C runtime when a library it links has it (`#pragma comment ( lib, "libcmt" )`), otherwise in code Lathe adds: it runs the initializers of globals, calls `main` with no arguments, runs what `atexit` registered in reverse and passes the result to `ExitProcess`. A DLL gets one only when it has globals to start or a `DllMain` |
 | `--windows` | An executable for the Windows subsystem instead of the console |
@@ -157,8 +157,9 @@ The same sections become an ELF file that the system's loader (`/lib64/ld-linux-
 | Absolute addresses | One relative relocation each, applied by the loader, which then makes the read-only data read-only |
 | Thread variables | A thread segment with the largest alignment asked for; code reaches them from the thread pointer |
 | Start | The program's own `_start`, or code Lathe adds: it runs the initializers of globals, calls `main` with the arguments and the environment, runs what `atexit` registered in reverse and ends the process |
+| Libraries | `--dll` makes a shared library: `__declspec ( dllexport )` functions and data are listed with a hash table to find them by. Globals start when it is loaded and end when it is let go. C++ names are the ones Lathe uses on Windows, so export `extern "C"` functions to be found from code built by another compiler |
 
-There are no section headers, symbols or unwind tables yet. The system decides the size of the stack, so `--stack` and `--windows` change nothing there.
+There are no section headers, symbols or unwind tables yet. The system decides the size of the stack, so `--stack` and `--windows` change nothing there. `thread_local` variables in a library are refused, as on Windows.
 
 What is refused, with an error naming the file: objects for another machine, objects built for link-time code generation (`/GL`), damaged section, symbol and relocation tables, symbols defined twice outside COMDATs, undefined symbols (with the object that used them), exports of undefined symbols, relocations that do not reach their target, relocation kinds not in the table, and images over 2 GB. The first 50 errors are reported.
 
@@ -171,7 +172,7 @@ lathe build <module> <files...> --compiler lathe [--release]
 lathe ship --project game.project --compiler lathe
 ```
 
-A project records the choice on its own line, `compiler lathe`; `lathe ship --project`, the editor's Ship and the editor's live module all build with it. Each unit is compiled in the Lathe process with the SDK folder and the module's folders as include folders and `LATHE_MODULE=1` defined; the object (`.o`, COFF), its dependency list (`.o.d`) and its stamp (`.o.stamp`) sit where clang's would, so up-to-date checks work the same and switching compilers builds everything again. The module is linked as a DLL with no entry and no default libraries. clang and lld are not needed for this path; no PDB is written yet.
+A project records the choice on its own line, `compiler lathe`; `lathe ship --project`, the editor's Ship and the editor's live module all build with it. Each unit is compiled in the Lathe process with the SDK folder and the module's folders as include folders and `LATHE_MODULE=1` defined; the object (`.o`, COFF), its dependency list (`.o.d`) and its stamp (`.o.stamp`) sit where clang's would, so up-to-date checks work the same and switching compilers builds everything again. The module is linked as a DLL, or a shared library on Linux, with no entry and no default libraries. The objects are COFF on Linux too: they are only for the next build. clang and lld are not needed for this path; no PDB is written yet.
 
 ## Names
 
@@ -215,6 +216,8 @@ Every limit stops with an error at a file, line and column instead of running on
 | Macro parameters | 256 |
 | File size | 256 MB |
 | Errors | 100 per unit; the rest are left out and reading stops |
+| One object | 1 GB; a larger array or class is an error where it is declared |
+| The locals of one function | 2 GB together; the error names the function and its line. The stack a program asks for (`--stack`, 1 MB without it) runs out long before |
 
 ## The front end
 

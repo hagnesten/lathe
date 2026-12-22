@@ -120,9 +120,15 @@ extern "C" int lathe_start ( void* library, unsigned int reason, void* reserved 
 }
 )";
 
+constinit const char* const code::start_linux_library = R"(
+extern "C" void lathe_start ( ) { start_globals ( ); }
+extern "C" void lathe_end ( ) { end_globals ( ); }
+)";
+
 bool code::start_make ( link_options& options, coff_object& out, problems& report ) {
 
 	bool linux = options.system == os::system_kind::LINUX;
+	bool library = options.kind == link_kind::DLL;
 	unit_settings settings;
 	stock::writer letters;
 
@@ -138,7 +144,14 @@ bool code::start_make ( link_options& options, coff_object& out, problems& repor
 	options.start_name = stock::text ( START_SYMBOL );
 	options.start = &out;
 	letters.add ( linux ? start_linux : start_windows ).add ( start_shared );
-	letters.add ( linux ? start_linux_program : options.kind == link_kind::DLL ? start_library : start_program );
+
+	if ( linux )
+		letters.add ( library ? start_linux_library : start_linux_program );
+	else
+		letters.add ( library ? start_library : start_program );
+
+	if ( linux && library )
+		options.end_name = stock::text ( START_END_SYMBOL );
 
 	return units_compile_text ( "<start>", letters.get ( ), letters.size ( ), settings, out, report );
 

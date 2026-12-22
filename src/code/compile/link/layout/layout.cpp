@@ -363,7 +363,7 @@ void code::layout_export_sizes ( link_state& s ) {
 
 	}
 
-	if ( highest == 0 )
+	if ( highest == 0 || s.options.system == os::system_kind::LINUX )
 		return;
 
 	size += ( highest - lowest + 1 ) * 4 + names * 6;
@@ -1070,6 +1070,23 @@ void code::layout_base_relocations ( link_state& s ) {
 
 }
 
+bool code::layout_find_start ( link_state& s, const stock::text& name, int64_t& rva ) {
+
+	if ( name.empty ( ) )
+		return true;
+
+	const int32_t* found = s.named.find ( name );
+	bool absolute = false;
+
+	if ( found && layout_global_address ( s, *found, rva, absolute, 0 ) && !absolute )
+		return true;
+
+	link_problem ( s, stock::writer ( ).add ( "the entry point " ).add ( name ).add ( " is not defined" ) );
+
+	return false;
+
+}
+
 bool code::layout_run ( link_state& s ) {
 
 	layout_live ( s );
@@ -1092,24 +1109,10 @@ bool code::layout_run ( link_state& s ) {
 	layout_write_exports ( s );
 	layout_write_config ( s );
 	layout_sort_exceptions ( s );
+
 	if ( s.options.system == os::system_kind::WINDOWS )
 		layout_base_relocations ( s );
 
-	if ( !s.options.entry.empty ( ) ) {
-
-		const int32_t* entry = s.named.find ( s.options.entry );
-		bool absolute = false;
-
-		if ( !entry || !layout_global_address ( s, *entry, s.entry, absolute, 0 ) || absolute ) {
-
-			link_problem ( s, stock::writer ( ).add ( "the entry point " ).add ( s.options.entry ).add ( " is not defined" ) );
-
-			return false;
-
-		}
-
-	}
-
-	return s.errors == 0;
+	return layout_find_start ( s, s.options.entry, s.entry ) && layout_find_start ( s, s.options.end, s.end ) && s.errors == 0;
 
 }
