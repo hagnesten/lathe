@@ -153,6 +153,8 @@ void os::window_system_end ( ) {
 	if ( !system )
 		return;
 
+	listening_stop ( system->heard );
+
 	if ( system->pump_fiber )
 		DeleteFiber ( system->pump_fiber );
 
@@ -219,6 +221,7 @@ void os::window_pump ( ) {
 		window_input_frame ( each );
 
 	void* caller = system->pump_fiber ? window_current_fiber ( ) : nullptr;
+	int64_t began = clock_now ( );
 
 	if ( !caller ) {
 
@@ -231,6 +234,8 @@ void os::window_pump ( ) {
 
 		}
 
+		window_take_heard ( *system, began );
+
 		return;
 
 	}
@@ -239,6 +244,31 @@ void os::window_pump ( ) {
 	system->on_pump = true;
 	SwitchToFiber ( system->pump_fiber );
 	system->on_pump = false;
+	window_take_heard ( *system, began );
+
+}
+
+void os::window_take_heard ( window_system& system, int64_t began ) {
+
+	stock::list < heard > travel;
+
+	listening_forget ( system.heard, began - LISTENING_STALE );
+	listening_take_motion ( system.heard, travel );
+
+	for ( window* each : system.open ) {
+
+		if ( !each->focused || !each->input.raw_registered )
+			continue;
+
+		for ( const heard& one : travel ) {
+
+			event_moment heard ( one.time );
+
+			window_note_travel ( each, one.x, one.y, one.absolute, one.whole );
+
+		}
+
+	}
 
 }
 
@@ -1084,6 +1114,7 @@ intptr_t __stdcall os::window_procedure ( void* handle, uint32_t message, uintpt
 
 		case WIN32_WM_SETFOCUS:
 
+			listening_start ( windows_now.system->heard );
 			window_note_focus ( on, true );
 
 			return 0;
@@ -2356,6 +2387,7 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 
 	int32_t x = static_cast < int16_t > ( x11_read16 ( event + 24 ) );
 	int32_t y = static_cast < int16_t > ( x11_read16 ( event + 26 ) );
+	event_moment heard ( code >= X11_KEY_PRESS && code <= X11_MOTION_NOTIFY ? event_time ( events_now.clock, x11_read32 ( event + 4 ), clock_now ( ) ) : 0 );
 
 	if ( code == X11_KEY_PRESS || code == X11_KEY_RELEASE ) {
 

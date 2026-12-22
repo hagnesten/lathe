@@ -37,6 +37,10 @@ namespace tests {
 
 	void windows_input_method_composes_and_commits_through_imm ( check& report );
 
+	void presses_keep_the_moment_they_were_heard ( check& report );
+
+	void system_times_become_clock_times ( check& report );
+
 	void window_input_tests ( suite& into );
 
 }

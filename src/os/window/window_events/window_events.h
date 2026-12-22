@@ -11,6 +11,7 @@
 #define WINDOW_MODIFIER_META 0x08u
 #define WINDOW_MODIFIER_CAPS_LOCK 0x10u
 #define WINDOW_MODIFIER_NUM_LOCK 0x20u
+#define EVENT_CLOCK_SLACK 1000000000ll
 
 namespace os {
 
@@ -95,13 +96,36 @@ namespace os {
 
 	};
 
+	struct event_clock {
+
+		int64_t least = 0;
+		bool known = false;
+
+	};
+
 	struct event_state {
 
 		event_queue* queue = nullptr;
+		event_clock clock;
+		int64_t heard = 0;
 
 	};
 
 	extern event_state events_now;
+
+	struct event_moment {
+
+		explicit event_moment ( int64_t time );
+
+		~event_moment ( );
+
+		event_moment ( const event_moment& ) = delete;
+
+		event_moment& operator = ( const event_moment& ) = delete;
+
+	};
+
+	int64_t event_time ( event_clock& of, uint32_t milliseconds, int64_t now );
 
 	void events_begin ( );
 

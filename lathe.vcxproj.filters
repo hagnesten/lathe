@@ -1408,6 +1408,9 @@
     <Filter Include="src\os\window\keysyms">
       <UniqueIdentifier>{28B6EA8D-A149-FC97-3881-23AD73D2E4C8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\listening">
+      <UniqueIdentifier>{E9F25506-2642-59C2-D454-5A1DEBF07EB3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\window\monitor_hdr">
       <UniqueIdentifier>{5DE623A7-8DA3-5AFE-9721-733BFB872253}</UniqueIdentifier>
     </Filter>
@@ -4536,6 +4539,9 @@
     <ClCompile Include="src\os\window\keysyms\keysyms.cpp">
       <Filter>src\os\window\keysyms</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\listening\listening.cpp">
+      <Filter>src\os\window\listening</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\window\monitor_hdr\monitor_hdr.cpp">
       <Filter>src\os\window\monitor_hdr</Filter>
     </ClCompile>
@@ -7441,6 +7447,9 @@
     </ClInclude>
     <ClInclude Include="src\os\window\keysyms\keysyms.h">
       <Filter>src\os\window\keysyms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\window\listening\listening.h">
+      <Filter>src\os\window\listening</Filter>
     </ClInclude>
     <ClInclude Include="src\os\window\monitor_hdr\monitor_hdr.h">
       <Filter>src\os\window\monitor_hdr</Filter>

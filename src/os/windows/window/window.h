@@ -132,6 +132,15 @@
 #define WIN32_RIDEV_REMOVE 1u
 #define WIN32_RID_INPUT 0x10000003u
 #define WIN32_RIM_MOUSE 0u
+#define WIN32_RIM_KEYBOARD 1u
+#define WIN32_RAW_KEY_UP 1u
+#define WIN32_RAW_KEY_E0 2u
+#define WIN32_RAW_LEFT 0x0001u
+#define WIN32_RAW_RIGHT 0x0004u
+#define WIN32_RAW_MIDDLE 0x0010u
+#define WIN32_RAW_BACK 0x0040u
+#define WIN32_RAW_FORWARD 0x0100u
+#define WIN32_SM_SWAPBUTTON 23
 #define WIN32_MOUSE_MOVE_ABSOLUTE 1u
 #define WIN32_MOUSE_VIRTUAL_DESKTOP 2u
 #define WIN32_WHEEL_DELTA 120
@@ -372,10 +381,28 @@ namespace os {
 
 	};
 
+	struct win32_raw_keyboard {
+
+		uint16_t code;
+		uint16_t flags;
+		uint16_t reserved;
+		uint16_t key;
+		uint32_t message;
+		uint32_t extra;
+
+	};
+
 	struct win32_raw_input {
 
 		win32_raw_header header;
-		win32_raw_mouse mouse;
+
+		union {
+
+			win32_raw_mouse mouse;
+			win32_raw_keyboard keyboard;
+
+		};
+
 		uint8_t rest [ 16 ];
 
 	};
@@ -522,6 +549,8 @@ extern "C" {
 	__declspec ( dllimport ) int32_t __stdcall GetWindowTextW ( void* window, wchar_t* title, int32_t room );
 
 	__declspec ( dllimport ) int32_t __stdcall GetWindowTextLengthW ( void* window );
+
+	__declspec ( dllimport ) int32_t __stdcall GetMessageW ( os::win32_message* got, void* window, uint32_t first, uint32_t last );
 
 	__declspec ( dllimport ) int32_t __stdcall PeekMessageW ( os::win32_message* got, void* window, uint32_t first, uint32_t last, uint32_t remove );
 

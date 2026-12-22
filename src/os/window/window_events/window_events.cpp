@@ -5,6 +5,32 @@
 
 constinit os::event_state os::events_now;
 
+os::event_moment::event_moment ( int64_t time ) {
+
+	events_now.heard = time;
+
+}
+
+os::event_moment::~event_moment ( ) {
+
+	events_now.heard = 0;
+
+}
+
+int64_t os::event_time ( event_clock& of, uint32_t milliseconds, int64_t now ) {
+
+	int64_t told = static_cast < int64_t > ( milliseconds ) * 1000000ll;
+	int64_t apart = now - told;
+
+	if ( !of.known || apart < of.least || apart > of.least + EVENT_CLOCK_SLACK )
+		of.least = apart;
+
+	of.known = true;
+
+	return told + of.least;
+
+}
+
 void os::events_begin ( ) {
 
 	if ( events_now.queue )
@@ -69,7 +95,7 @@ os::event os::event_make ( window* from, event_kind kind ) {
 
 	made.kind = kind;
 	made.from = from;
-	made.time = clock_now ( );
+	made.time = events_now.heard > 0 ? events_now.heard : clock_now ( );
 
 	return made;
 

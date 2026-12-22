@@ -55,7 +55,7 @@ The tests `smoothing_mixes_place_turn_and_size`, `smoothing_draws_between_the_la
 
 ## Sub-tick input
 
-Input keeps the moment it happened, not just the tick. The window stamps every key, mouse button, mouse movement and pad change with the time the system reported it, and each tick gets the changes inside its own stretch of time as events, each at its fraction of the tick. Ticks that run several to a frame still get the changes that belong to each. A change that arrives after its tick ran goes to the start of the next one.
+Input keeps the moment it happened, not just the tick. Every key, mouse button and mouse movement is stamped with the time it happened, not the time the frame read it: on Windows a thread of its own listens to the keyboard and mouse and stamps each change as it comes in, and on Linux the stamp is the display server's, to the millisecond. So a press is as exact at 60 frames a second as at 500. Pads are read once a frame and stamped then. Each tick gets the changes inside its own stretch of time as events, each at its fraction of the tick. Ticks that run several to a frame still get the changes that belong to each. A change that arrives after its tick ran goes to the start of the next one.
 
 A tick's `input` holds the state at the tick's start, every change in order, and the state at its end:
 

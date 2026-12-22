@@ -451,6 +451,7 @@ SOURCES = \
 	src/os/window/keymaps/keymaps.cpp \
 	src/os/window/keys/keys.cpp \
 	src/os/window/keysyms/keysyms.cpp \
+	src/os/window/listening/listening.cpp \
 	src/os/window/monitor_hdr/monitor_hdr.cpp \
 	src/os/window/monitors/monitors.cpp \
 	src/os/window/private_desk/private_desk.cpp \
@@ -1451,6 +1452,7 @@ HEADERS = \
 	src/os/window/keymaps/keymaps.h \
 	src/os/window/keys/keys.h \
 	src/os/window/keysyms/keysyms.h \
+	src/os/window/listening/listening.h \
 	src/os/window/monitor_hdr/monitor_hdr.h \
 	src/os/window/monitors/monitors.h \
 	src/os/window/private_desk/private_desk.h \

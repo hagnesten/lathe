@@ -86,6 +86,10 @@ namespace os {
 
 	void window_note_raw ( window* on, intptr_t raw );
 
+	void window_note_travel ( window* on, int32_t x, int32_t y, bool absolute, bool whole );
+
+	void window_heard_button ( window* on, mouse_button which, bool down, int32_t x, int32_t y );
+
 	void window_note_files ( window* on, void* drop );
 
 	void window_note_paths ( window* on, int32_t x, int32_t y, const stock::list < stock::text >& paths );

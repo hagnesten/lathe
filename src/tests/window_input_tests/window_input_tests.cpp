@@ -2,6 +2,7 @@
 #include "tests/window_tests/window_tests.h"
 #include "os/window/window_feed/window_feed.h"
 #include "os/window/keys/keys.h"
+#include "os/process/machine/machine.h"
 #include "os/window/clipboard/clipboard.h"
 
 int32_t tests::window_input_collect ( const os::window* from, stock::list < os::event >& out ) {
@@ -437,8 +438,72 @@ void tests::windows_input_method_composes_and_commits_through_imm ( check& repor
 
 }
 
+void tests::presses_keep_the_moment_they_were_heard ( check& report ) {
+
+	os::listener heard;
+	const int64_t ms = 1000000ll;
+	const os::heard keys [ 4 ] = { { 100 * ms, os::heard_kind::KEY, 17, true }, { 104 * ms, os::heard_kind::KEY, 17, false }, { 105 * ms, os::heard_kind::BUTTON, 17, true }, { 120 * ms, os::heard_kind::KEY, 17, true } };
+
+	for ( const os::heard& one : keys )
+		os::listening_add ( heard, one );
+
+	report.expect ( os::listening_time ( heard, os::heard_kind::KEY, 17, true, 130 * ms ) == 100 * ms && os::listening_time ( heard, os::heard_kind::KEY, 17, false, 130 * ms ) == 104 * ms && os::listening_time ( heard, os::heard_kind::KEY, 17, true, 130 * ms ) == 120 * ms, "three changes of a key read at 130 ms are given the times they were heard at: 100, 104 and 120 ms" );
+	report.expect ( os::listening_time ( heard, os::heard_kind::KEY, 17, true, 140 * ms ) == 140 * ms, "a press the window reads before it is heard counts as now" );
+	os::listening_add ( heard, { 141 * ms, os::heard_kind::KEY, 17, true } );
+	os::listening_add ( heard, { 180 * ms, os::heard_kind::KEY, 17, true } );
+	report.expect ( os::listening_time ( heard, os::heard_kind::KEY, 17, true, 190 * ms ) == 180 * ms, "and hearing it a moment later is not mistaken for the next press" );
+	os::listening_add ( heard, { 200 * ms, os::heard_kind::KEY, 18, true } );
+	os::listening_forget ( heard, 201 * ms );
+	report.expect ( heard.waiting.empty ( ) && os::listening_time ( heard, os::heard_kind::KEY, 18, true, 300 * ms ) == 300 * ms, "what no window read is forgotten" );
+
+	for ( int32_t i = 0; i < LISTENING_MOST + 10; i++ )
+		os::listening_add ( heard, { 300 * ms + i, os::heard_kind::MOTION, 0, false, 1, -2 } );
+
+	stock::list < os::heard > travel;
+	int32_t x = 0;
+	int32_t y = 0;
+
+	os::listening_take_motion ( heard, travel );
+
+	for ( const os::heard& one : travel ) {
+
+		x += one.x;
+		y += one.y;
+
+	}
+
+	report.expect ( travel.count ( ) == LISTENING_MOST && x == LISTENING_MOST + 10 && y == -2 * x && heard.waiting.empty ( ), "a mouse that moves more often than there is room for loses no distance" );
+
+	if ( os::system_now ( ) != os::system_kind::WINDOWS )
+		return;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		bool started = os::listening_start ( heard );
+
+		os::listening_stop ( heard );
+		report.expect ( started && !heard.window && !heard.runner.started ( ), "the listening thread starts and ends, and starts again" );
+
+	}
+
+}
+
+void tests::system_times_become_clock_times ( check& report ) {
+
+	os::event_clock clock;
+	const int64_t ms = 1000000ll;
+
+	report.expect ( os::event_time ( clock, 1000, 5000 * ms ) == 5000 * ms, "the first event read is taken to have just happened" );
+	report.expect ( os::event_time ( clock, 1010, 5030 * ms ) == 5010 * ms, "one stamped 10 ms later but read 30 ms later happened 10 ms later" );
+	report.expect ( os::event_time ( clock, 1050, 5045 * ms ) == 5045 * ms && os::event_time ( clock, 1060, 5080 * ms ) == 5055 * ms, "one read sooner than any before sets the two clocks closer" );
+	report.expect ( os::event_time ( clock, 7, 9000 * ms ) == 9000 * ms, "and a system clock that starts over is followed" );
+
+}
+
 void tests::window_input_tests ( suite& into ) {
 
+	into.add ( "presses_keep_the_moment_they_were_heard", presses_keep_the_moment_they_were_heard );
+	into.add ( "system_times_become_clock_times", system_times_become_clock_times );
 	into.add ( "windows_input_method_composes_and_commits_through_imm", windows_input_method_composes_and_commits_through_imm );
 
 	into.add ( "keys_map_scan_codes_both_ways", keys_map_scan_codes_both_ways );

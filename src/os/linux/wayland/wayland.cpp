@@ -901,7 +901,8 @@ void os::wayland_pointer_event ( wayland_link& link, uint32_t opcode, const uint
 
 	if ( opcode == 2 ) {
 
-		wayland_get ( body, size, at );
+		event_moment heard ( event_time ( events_now.clock, wayland_get ( body, size, at ), clock_now ( ) ) );
+
 		link.pointer_x = wayland_point ( wayland_get ( body, size, at ), on->scale );
 		link.pointer_y = wayland_point ( wayland_get ( body, size, at ), on->scale );
 		window_note_mouse_move ( on, link.pointer_x, link.pointer_y );
@@ -910,8 +911,8 @@ void os::wayland_pointer_event ( wayland_link& link, uint32_t opcode, const uint
 
 		link.pointer_serial = wayland_get ( body, size, at );
 		link.input_serial = link.pointer_serial;
-		wayland_get ( body, size, at );
 
+		event_moment heard ( event_time ( events_now.clock, wayland_get ( body, size, at ), clock_now ( ) ) );
 		uint32_t button = wayland_get ( body, size, at );
 		bool down = wayland_get ( body, size, at ) == 1;
 		mouse_button which = button == WAYLAND_BUTTON_RIGHT ? mouse_button::RIGHT : button == WAYLAND_BUTTON_MIDDLE ? mouse_button::MIDDLE : button == WAYLAND_BUTTON_SIDE ? mouse_button::BACK : button == WAYLAND_BUTTON_EXTRA ? mouse_button::FORWARD : mouse_button::LEFT;
@@ -1029,8 +1030,8 @@ void os::wayland_keyboard_event ( wayland_link& link, uint32_t opcode, const uin
 	if ( opcode == 3 ) {
 
 		link.input_serial = wayland_get ( body, size, at );
-		wayland_get ( body, size, at );
 
+		event_moment heard ( event_time ( events_now.clock, wayland_get ( body, size, at ), clock_now ( ) ) );
 		uint32_t code = wayland_get ( body, size, at );
 		uint32_t state = wayland_get ( body, size, at );
 

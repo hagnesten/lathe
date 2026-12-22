@@ -418,6 +418,7 @@
     <ClCompile Include="src\os\window\keymaps\keymaps.cpp" />
     <ClCompile Include="src\os\window\keys\keys.cpp" />
     <ClCompile Include="src\os\window\keysyms\keysyms.cpp" />
+    <ClCompile Include="src\os\window\listening\listening.cpp" />
     <ClCompile Include="src\os\window\monitor_hdr\monitor_hdr.cpp" />
     <ClCompile Include="src\os\window\monitors\monitors.cpp" />
     <ClCompile Include="src\os\window\private_desk\private_desk.cpp" />
@@ -1388,6 +1389,7 @@
     <ClInclude Include="src\os\window\keymaps\keymaps.h" />
     <ClInclude Include="src\os\window\keys\keys.h" />
     <ClInclude Include="src\os\window\keysyms\keysyms.h" />
+    <ClInclude Include="src\os\window\listening\listening.h" />
     <ClInclude Include="src\os\window\monitor_hdr\monitor_hdr.h" />
     <ClInclude Include="src\os\window\monitors\monitors.h" />
     <ClInclude Include="src\os\window\private_desk\private_desk.h" />

@@ -6,6 +6,7 @@
 #include "os/window/window_events/window_events.h"
 #include "os/window/monitors/monitors.h"
 #include "os/window/window_input/window_input.h"
+#include "os/window/listening/listening.h"
 
 #define WINDOW_CENTERED ( -2147483647 - 1 )
 #define WINDOW_MODAL_TIMER 0x4C41u
@@ -109,6 +110,7 @@ namespace os {
 		bool on_pump = false;
 		bool yielded_inside = false;
 		stock::list < window* > open;
+		listener heard;
 
 	};
 
@@ -129,6 +131,8 @@ namespace os {
 	int32_t window_count ( );
 
 	void window_pump ( );
+
+	void window_take_heard ( window_system& system, int64_t began );
 
 	void window_place ( window* shown, bool activate, bool behind );
 

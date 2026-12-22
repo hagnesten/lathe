@@ -6,6 +6,7 @@
 #include "os/linux/x11_xim/x11_xim.h"
 #include "os/window/keysyms/keysyms.h"
 #include "os/window/compose_file/compose_file.h"
+#include "os/time/clock/clock.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/containers/list/list.h"
 
@@ -359,8 +360,13 @@ bool os::window_input_message ( window* on, uint32_t message, uintptr_t wparam, 
 
 			key which = key_from_code ( code );
 
-			if ( which != key::NONE )
+			if ( which != key::NONE ) {
+
+				event_moment heard ( listening_time ( windows_now.system->heard, heard_kind::KEY, code, down, clock_now ( ) ) );
+
 				window_note_key ( on, which, down, code );
+
+			}
 
 			return !system;
 
@@ -442,28 +448,28 @@ bool os::window_input_message ( window* on, uint32_t message, uintptr_t wparam, 
 		case WIN32_WM_LBUTTONDOWN:
 		case WIN32_WM_LBUTTONUP:
 
-			window_note_button ( on, mouse_button::LEFT, message == WIN32_WM_LBUTTONDOWN, low, high );
+			window_heard_button ( on, mouse_button::LEFT, message == WIN32_WM_LBUTTONDOWN, low, high );
 
 			return true;
 
 		case WIN32_WM_RBUTTONDOWN:
 		case WIN32_WM_RBUTTONUP:
 
-			window_note_button ( on, mouse_button::RIGHT, message == WIN32_WM_RBUTTONDOWN, low, high );
+			window_heard_button ( on, mouse_button::RIGHT, message == WIN32_WM_RBUTTONDOWN, low, high );
 
 			return true;
 
 		case WIN32_WM_MBUTTONDOWN:
 		case WIN32_WM_MBUTTONUP:
 
-			window_note_button ( on, mouse_button::MIDDLE, message == WIN32_WM_MBUTTONDOWN, low, high );
+			window_heard_button ( on, mouse_button::MIDDLE, message == WIN32_WM_MBUTTONDOWN, low, high );
 
 			return true;
 
 		case WIN32_WM_XBUTTONDOWN:
 		case WIN32_WM_XBUTTONUP:
 
-			window_note_button ( on, ( ( wparam >> 16 ) & 0xFFFFu ) == 2 ? mouse_button::FORWARD : mouse_button::BACK, message == WIN32_WM_XBUTTONDOWN, low, high );
+			window_heard_button ( on, ( ( wparam >> 16 ) & 0xFFFFu ) == 2 ? mouse_button::FORWARD : mouse_button::BACK, message == WIN32_WM_XBUTTONDOWN, low, high );
 			result = 1;
 
 			return true;
@@ -487,7 +493,8 @@ bool os::window_input_message ( window* on, uint32_t message, uintptr_t wparam, 
 
 		case WIN32_WM_INPUT:
 
-			window_note_raw ( on, lparam );
+			if ( !windows_now.system->heard.window )
+				window_note_raw ( on, lparam );
 
 			return false;
 
@@ -668,6 +675,14 @@ void os::window_note_button ( window* on, mouse_button which, bool down, int32_t
 
 }
 
+void os::window_heard_button ( window* on, mouse_button which, bool down, int32_t x, int32_t y ) {
+
+	event_moment heard ( listening_time ( windows_now.system->heard, heard_kind::BUTTON, static_cast < uint32_t > ( which ), down, clock_now ( ) ) );
+
+	window_note_button ( on, which, down, x, y );
+
+}
+
 void os::window_note_raw ( window* on, intptr_t raw ) {
 
 	win32_raw_input got = { };
@@ -676,22 +691,26 @@ void os::window_note_raw ( window* on, intptr_t raw ) {
 	if ( !on->focused || GetRawInputData ( reinterpret_cast < void* > ( raw ), WIN32_RID_INPUT, &got, &size, sizeof ( win32_raw_header ) ) == 0xFFFFFFFFu )
 		return;
 
-	if ( got.header.type != WIN32_RIM_MOUSE )
-		return;
+	if ( got.header.type == WIN32_RIM_MOUSE )
+		window_note_travel ( on, got.mouse.last_x, got.mouse.last_y, ( got.mouse.flags & WIN32_MOUSE_MOVE_ABSOLUTE ) != 0, ( got.mouse.flags & WIN32_MOUSE_VIRTUAL_DESKTOP ) != 0 );
 
-	if ( !( got.mouse.flags & WIN32_MOUSE_MOVE_ABSOLUTE ) ) {
+}
 
-		window_note_motion ( on, got.mouse.last_x, got.mouse.last_y );
+void os::window_note_travel ( window* on, int32_t x, int32_t y, bool absolute, bool whole ) {
+
+	if ( !absolute ) {
+
+		window_note_motion ( on, x, y );
 
 		return;
 
 	}
 
-	bool whole = ( got.mouse.flags & WIN32_MOUSE_VIRTUAL_DESKTOP ) != 0;
 	int32_t width = GetSystemMetrics ( whole ? WIN32_SM_CXVIRTUALSCREEN : WIN32_SM_CXSCREEN );
 	int32_t height = GetSystemMetrics ( whole ? WIN32_SM_CYVIRTUALSCREEN : WIN32_SM_CYSCREEN );
-	int32_t x = static_cast < int32_t > ( static_cast < int64_t > ( got.mouse.last_x ) * width / 65535 );
-	int32_t y = static_cast < int32_t > ( static_cast < int64_t > ( got.mouse.last_y ) * height / 65535 );
+
+	x = static_cast < int32_t > ( static_cast < int64_t > ( x ) * width / 65535 );
+	y = static_cast < int32_t > ( static_cast < int64_t > ( y ) * height / 65535 );
 
 	if ( on->input.raw_absolute )
 		window_note_motion ( on, x - on->input.raw_x, y - on->input.raw_y );
@@ -776,7 +795,10 @@ void os::window_register_raw ( window* on, bool wanted ) {
 	device.usage = 0x02;
 	device.flags = wanted ? 0u : WIN32_RIDEV_REMOVE;
 	device.target = wanted ? on->handle : nullptr;
-	RegisterRawInputDevices ( &device, 1, sizeof ( win32_raw_device ) );
+
+	if ( !windows_now.system->heard.window )
+		RegisterRawInputDevices ( &device, 1, sizeof ( win32_raw_device ) );
+
 	on->input.raw_registered = wanted;
 	on->input.raw_absolute = false;
 
@@ -939,6 +961,14 @@ void os::window_note_button ( window* on, mouse_button which, bool down, int32_t
 }
 
 void os::window_note_raw ( window* on, intptr_t raw ) {
+
+}
+
+void os::window_note_travel ( window* on, int32_t x, int32_t y, bool absolute, bool whole ) {
+
+}
+
+void os::window_heard_button ( window* on, mouse_button which, bool down, int32_t x, int32_t y ) {
 
 }
 
