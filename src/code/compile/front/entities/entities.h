@@ -161,6 +161,7 @@ namespace code {
 		bool imported = false;
 		int32_t starter = -1;
 		int32_t scope = ENTITIES_GLOBAL_SCOPE;
+		int32_t instance = 0;
 		uint8_t access = ENTITIES_PUBLIC;
 		int64_t number = 0;
 		double real = 0.0;

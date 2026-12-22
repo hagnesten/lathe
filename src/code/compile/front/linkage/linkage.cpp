@@ -26,7 +26,9 @@ bool code::linkage_internal_record ( const translation& t, int32_t record_index 
 
 	const record& one = t.records [ record_index ];
 
-	if ( one.name < 0 && t.scopes [ one.scope ].kind == scope_kind::NAMESPACE )
+	bool unnamed = one.name < 0 || ( one.is_lambda && t.module.system == os::system_kind::LINUX );
+
+	if ( unnamed && t.scopes [ one.scope ].kind == scope_kind::NAMESPACE )
 		return true;
 
 	return one.internal || linkage_internal_scope ( t, one.scope );

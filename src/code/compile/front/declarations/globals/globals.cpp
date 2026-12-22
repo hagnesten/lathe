@@ -15,6 +15,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/statics/statics.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/front/system_names/linked/linked.h"
 
 int32_t code::declarations_constant_type ( translation& t, int32_t type ) {
 
@@ -257,6 +258,8 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 			if ( internal )
 				spelled.add ( shown.get ( ), shown.size ( ) );
+			else if ( t.module.system == os::system_kind::LINUX )
+				linked_variable ( t, index, "_Z", spelled );
 			else
 				mangle_variable ( t, named.name, scope, type, given.is_member, t.variables [ index ].access, spelled );
 

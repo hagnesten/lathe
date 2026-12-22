@@ -21,6 +21,7 @@ The code lives in `src/code/compile`:
 | `front/exceptions` | `support`: the runtime a unit carries, as source text; `pads`: landing pads and the cleanups they run; `tries`: `try`, `catch` and `throw`; `thrown`: the tables that say what a thrown object can be caught as |
 | `front/coroutines` | `finding`: whether a body suspends; `starting`: the frame, the promise and the function that runs the body; `waiting`: `co_await` and `co_yield`; `running`: resuming and destroying |
 | `front/immediate` | Calls to `consteval` functions, replaced by the bytes of their result |
+| `front/system_names` | The names C++ things have in object files for Linux: `tree` (the parts of a name, and short forms for repeated ones), `ranks` (numbers of lambdas and local names), `shapes` (types and template arguments), `entities` (scopes, classes, functions, variables) and `linked` (what the rest of the front end asks for) |
 | `front/signatures` | The text of `__func__`, `__PRETTY_FUNCTION__` and the names like them |
 | `front/instances`, `front/outside` | Instances of templates; members of class templates defined outside the class, and specializations of variable templates |
 | `front/expressions` | `parse` (operators by precedence, argument lists), `unary`, `primary`, `access` (members, indexes, addresses, operator functions), `arithmetic`, `casts`, `values` (literals), `conditional` (`?:`), `type_of` (`decltype`), `builtins`, `atomics`, `checked` (arithmetic that reports overflow), `rest` (variadic arguments), `lambdas` and `packs` (folds and expansions) |
@@ -130,7 +131,7 @@ Errors come back as `file:line:column: error: message`, the exit code is 0 when 
 | `__int128` | By address, returned in `xmm0` | In two registers, returned in `rax:rdx` |
 | Arguments after `...` | In order in memory, `va_list` a pointer | Registers saved on entry, `va_list` a record of 24 bytes |
 
-Calls into and out of code built by clang agree on both systems. C++ names, class layouts and virtual tables are the ones of Windows on both systems, so on Linux code from another compiler is reached through `extern "C"` functions and data. The headers of a C library are not used there.
+Calls into and out of code built by clang agree on both systems. C++ functions and variables have the names each system's compilers give them, so C++ functions of clang or GCC can be called on Linux too. Class layouts, virtual tables, `typeid` and guards of local statics are still the ones of Windows on both systems: on Linux only plain structs and functions may be shared with another compiler. Two parts of a Linux name are Lathe's own, because they matter only inside one program: a `requires` clause, and the result of a function template whose type depends on an expression. The headers of a C library are not used there.
 
 ## The linker
 

@@ -188,6 +188,11 @@ SOURCES = \
 	src/code/compile/front/statics/statics.cpp \
 	src/code/compile/front/suffixes/suffixes.cpp \
 	src/code/compile/front/supplied/supplied.cpp \
+	src/code/compile/front/system_names/entities/entities.cpp \
+	src/code/compile/front/system_names/linked/linked.cpp \
+	src/code/compile/front/system_names/ranks/ranks.cpp \
+	src/code/compile/front/system_names/shapes/shapes.cpp \
+	src/code/compile/front/system_names/tree/tree.cpp \
 	src/code/compile/front/templates/templates.cpp \
 	src/code/compile/front/throws/throws.cpp \
 	src/code/compile/front/trail/trail.cpp \
@@ -1239,6 +1244,7 @@ SOURCES = \
 	src/tests/surfacing_tests/surfacing_tests.cpp \
 	src/tests/surround_tests/surround_tests.cpp \
 	src/tests/swaying_tests/swaying_tests.cpp \
+	src/tests/system_names_tests/system_names_tests.cpp \
 	src/tests/tabbing_tests/tabbing_tests.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
 	src/tests/takes_tests/takes_tests.cpp \
@@ -1668,6 +1674,11 @@ HEADERS = \
 	src/code/compile/front/statics/statics.h \
 	src/code/compile/front/suffixes/suffixes.h \
 	src/code/compile/front/supplied/supplied.h \
+	src/code/compile/front/system_names/entities/entities.h \
+	src/code/compile/front/system_names/linked/linked.h \
+	src/code/compile/front/system_names/ranks/ranks.h \
+	src/code/compile/front/system_names/shapes/shapes.h \
+	src/code/compile/front/system_names/tree/tree.h \
 	src/code/compile/front/templates/templates.h \
 	src/code/compile/front/throws/throws.h \
 	src/code/compile/front/trail/trail.h \
@@ -2746,6 +2757,7 @@ HEADERS = \
 	src/tests/surfacing_tests/surfacing_tests.h \
 	src/tests/surround_tests/surround_tests.h \
 	src/tests/swaying_tests/swaying_tests.h \
+	src/tests/system_names_tests/system_names_tests.h \
 	src/tests/tabbing_tests/tabbing_tests.h \
 	src/tests/tables_text_tests/tables_text_tests.h \
 	src/tests/takes_tests/takes_tests.h \

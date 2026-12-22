@@ -62,6 +62,8 @@ namespace code {
 
 	void calls_mangle ( translation& t, int32_t function_index, stock::writer& out );
 
+	bool calls_twice_named ( const translation& t, int32_t function_index );
+
 	void calls_link_name ( translation& t, int32_t function_index, stock::writer& out );
 
 	int32_t calls_named ( translation& t, const operand& overloads, int32_t symbol, int32_t function_type );

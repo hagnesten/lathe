@@ -12,6 +12,7 @@
 #include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/system_names/linked/linked.h"
 
 void code::statics_local ( translation& t, const specifiers& given ) {
 
@@ -123,20 +124,27 @@ int32_t code::statics_declare ( translation& t, const declarator& named, int32_t
 
 	int32_t owner = t.module.functions [ t.emissions [ t.emit ].ir ].symbol;
 	int32_t number = t.emissions [ t.emit ].statics++;
-	stock::writer spelled;
-	stock::writer shown;
-	spelled.add ( t.module.symbols [ owner ].name ).add ( "::" ).add ( names_letters ( t.names, named.name ) ).letter ( '#' ).number ( number );
-	shown.add ( t.module.symbols [ owner ].shown ).add ( "::" ).add ( names_letters ( t.names, named.name ) ).letter ( '#' ).number ( number );
-	int32_t symbol = statics_data ( t, spelled, scopes_size ( t, type ), scopes_align ( t, type ), owner );
-	t.module.symbols [ symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
-
 	int32_t index = t.variables.count ( );
 	variable& made = t.variables.emplace ( );
+	stock::writer spelled;
+	stock::writer shown;
+
 	made.name = named.name;
 	made.type = type;
 	made.storage = storage_kind::GLOBAL;
 	made.place = named.place;
-	made.symbol = symbol;
+	made.scope = t.current;
+
+	if ( t.module.system == os::system_kind::LINUX && !t.module.symbols [ owner ].local )
+		linked_variable ( t, index, "_Z", spelled );
+	else
+		spelled.add ( t.module.symbols [ owner ].name ).add ( "::" ).add ( names_letters ( t.names, named.name ) ).letter ( '#' ).number ( number );
+
+	shown.add ( t.module.symbols [ owner ].shown ).add ( "::" ).add ( names_letters ( t.names, named.name ) ).letter ( '#' ).number ( number );
+	int32_t symbol = statics_data ( t, spelled, scopes_size ( t, type ), scopes_align ( t, type ), owner );
+	t.module.symbols [ symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
+	t.variables [ index ].symbol = symbol;
+
 	int32_t declared = scopes_declare ( t, t.current, named.name, symbol_kind::VARIABLE );
 	t.symbols [ declared ].entity = index;
 	t.symbols [ declared ].type = type;

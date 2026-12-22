@@ -21,6 +21,7 @@
 #include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/trail/trail.h"
+#include "code/compile/front/system_names/linked/linked.h"
 #include "stock/memory/bytes/bytes.h"
 
 bool code::instances_open_argument ( const translation& t, const template_argument& one ) {
@@ -294,9 +295,19 @@ int32_t code::instances_variable ( translation& t, int32_t template_index, const
 
 		bool internal = given.is_static || linkage_internal_scope ( t, scope ) || linkage_internal_type ( t, type ) || linkage_internal_arguments ( t, arguments, count );
 		stock::writer linked;
+		int32_t index = t.variables.count ( );
+		variable& one = t.variables.emplace ( );
+
+		one.name = named.name;
+		one.type = type;
+		one.storage = storage_kind::GLOBAL;
+		one.place = named.place;
+		one.instance = key;
 
 		if ( internal )
 			linked.add ( spelled.get ( ), spelled.size ( ) ).letter ( '@' ).number ( t.strings++ );
+		else if ( t.module.system == os::system_kind::LINUX )
+			linked_variable ( t, index, "_Z", linked );
 		else
 			mangle_variable_template ( t, template_index, arguments, count, type, linked );
 
@@ -314,14 +325,7 @@ int32_t code::instances_variable ( translation& t, int32_t template_index, const
 		t.module.symbols [ symbol ].file = t.tokens [ named.place ].file;
 		t.module.symbols [ symbol ].line = t.tokens [ named.place ].line;
 
-		int32_t index = t.variables.count ( );
-		variable& one = t.variables.emplace ( );
-
-		one.name = named.name;
-		one.type = type;
-		one.storage = storage_kind::GLOBAL;
-		one.place = named.place;
-		one.symbol = symbol;
+		t.variables [ index ].symbol = symbol;
 		made = scopes_declare ( t, scopes_add ( t, scope_kind::BINDINGS, bindings, -1, template_index ), named.name, symbol_kind::VARIABLE );
 		t.symbols [ made ].entity = index;
 		t.symbols [ made ].type = type;

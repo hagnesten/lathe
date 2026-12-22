@@ -182,6 +182,11 @@
     <ClCompile Include="src\code\compile\front\statics\statics.cpp" />
     <ClCompile Include="src\code\compile\front\suffixes\suffixes.cpp" />
     <ClCompile Include="src\code\compile\front\supplied\supplied.cpp" />
+    <ClCompile Include="src\code\compile\front\system_names\entities\entities.cpp" />
+    <ClCompile Include="src\code\compile\front\system_names\linked\linked.cpp" />
+    <ClCompile Include="src\code\compile\front\system_names\ranks\ranks.cpp" />
+    <ClCompile Include="src\code\compile\front\system_names\shapes\shapes.cpp" />
+    <ClCompile Include="src\code\compile\front\system_names\tree\tree.cpp" />
     <ClCompile Include="src\code\compile\front\templates\templates.cpp" />
     <ClCompile Include="src\code\compile\front\throws\throws.cpp" />
     <ClCompile Include="src\code\compile\front\trail\trail.cpp" />
@@ -1207,6 +1212,7 @@
     <ClCompile Include="src\tests\surfacing_tests\surfacing_tests.cpp" />
     <ClCompile Include="src\tests\surround_tests\surround_tests.cpp" />
     <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp" />
+    <ClCompile Include="src\tests\system_names_tests\system_names_tests.cpp" />
     <ClCompile Include="src\tests\tabbing_tests\tabbing_tests.cpp" />
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
     <ClCompile Include="src\tests\takes_tests\takes_tests.cpp" />
@@ -1636,6 +1642,11 @@
     <ClInclude Include="src\code\compile\front\statics\statics.h" />
     <ClInclude Include="src\code\compile\front\suffixes\suffixes.h" />
     <ClInclude Include="src\code\compile\front\supplied\supplied.h" />
+    <ClInclude Include="src\code\compile\front\system_names\entities\entities.h" />
+    <ClInclude Include="src\code\compile\front\system_names\linked\linked.h" />
+    <ClInclude Include="src\code\compile\front\system_names\ranks\ranks.h" />
+    <ClInclude Include="src\code\compile\front\system_names\shapes\shapes.h" />
+    <ClInclude Include="src\code\compile\front\system_names\tree\tree.h" />
     <ClInclude Include="src\code\compile\front\templates\templates.h" />
     <ClInclude Include="src\code\compile\front\throws\throws.h" />
     <ClInclude Include="src\code\compile\front\trail\trail.h" />
@@ -2701,6 +2712,7 @@
     <ClInclude Include="src\tests\surfacing_tests\surfacing_tests.h" />
     <ClInclude Include="src\tests\surround_tests\surround_tests.h" />
     <ClInclude Include="src\tests\swaying_tests\swaying_tests.h" />
+    <ClInclude Include="src\tests\system_names_tests\system_names_tests.h" />
     <ClInclude Include="src\tests\tabbing_tests\tabbing_tests.h" />
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
     <ClInclude Include="src\tests\takes_tests\takes_tests.h" />

@@ -1,0 +1,17 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+
+namespace tests {
+
+	void system_names_compare ( const char* letters, const char* names, check& report );
+
+	void system_names_of_types_and_members ( check& report );
+
+	void system_names_of_templates_and_literals ( check& report );
+
+	void system_names_keep_constraints_apart ( check& report );
+
+	void system_names_tests ( suite& into );
+
+}

@@ -30,6 +30,7 @@
 #include "code/compile/front/rtti/rtti.h"
 #include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/throws/throws.h"
+#include "code/compile/front/system_names/linked/linked.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
@@ -970,6 +971,14 @@ void code::calls_mangle ( translation& t, int32_t function_index, stock::writer&
 
 }
 
+bool code::calls_twice_named ( const translation& t, int32_t function_index ) {
+
+	const function& one = t.functions [ function_index ];
+
+	return t.module.system == os::system_kind::LINUX && one.made == function_made::WRITTEN && ( one.flags & ( FUNCTION_CONSTRUCTOR | FUNCTION_DESTRUCTOR ) ) && ( one.flags & FUNCTION_INTERNAL ) == 0 && t.records [ one.record ].vbases.empty ( );
+
+}
+
 void code::calls_link_name ( translation& t, int32_t function_index, stock::writer& out ) {
 
 	const function& one = t.functions [ function_index ];
@@ -988,6 +997,14 @@ void code::calls_link_name ( translation& t, int32_t function_index, stock::writ
 	if ( ( one.flags & FUNCTION_INTERNAL ) || one.made == function_made::STATIC_DESTROY || one.made == function_made::GLOBAL_START ) {
 
 		calls_mangle ( t, function_index, out );
+
+		return;
+
+	}
+
+	if ( t.module.system == os::system_kind::LINUX && one.made != function_made::THUNK ) {
+
+		linked_function ( t, function_index, one.made == function_made::DELETING ? structor_form::DELETING : structor_form::WHOLE, out.add ( "_Z" ) );
 
 		return;
 
@@ -1103,6 +1120,15 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index, int32_t pla
 	made.file = t.tokens [ one.place ].file;
 	made.line = t.tokens [ one.place ].line;
 	t.functions [ function_index ].symbol = symbol;
+
+	if ( calls_twice_named ( t, function_index ) ) {
+
+		stock::writer part;
+
+		linked_function ( t, function_index, structor_form::PART, part.add ( "_Z" ) );
+		t.module.symbols [ symbol ].second_name = part.take ( );
+
+	}
 
 	calls_need ( t, function_index, place >= 0 ? place : t.at );
 

@@ -15,6 +15,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
+#include "code/compile/front/system_names/linked/linked.h"
 #include "stock/memory/bytes/bytes.h"
 
 bool code::fixed_values_scalar ( const translation& t, int32_t type ) {
@@ -97,7 +98,10 @@ int32_t code::fixed_values_symbol ( translation& t, int32_t index ) {
 	stock::writer name;
 	bool local = fixed_values_internal ( t, index );
 
-	fixed_names_object ( t, index, name );
+	if ( t.module.system == os::system_kind::LINUX )
+		linked_object ( t, index, name );
+	else
+		fixed_names_object ( t, index, name );
 
 	if ( local )
 		name.add ( "@" ).number ( t.strings++ );

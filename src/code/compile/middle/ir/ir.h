@@ -254,6 +254,7 @@ namespace code {
 	struct ir_symbol {
 
 		stock::text name;
+		stock::text second_name;
 		stock::text shown;
 		stock::text section;
 		ir_symbol_kind kind = ir_symbol_kind::FUNCTION;

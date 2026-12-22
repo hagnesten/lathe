@@ -186,6 +186,9 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 		out.symbols [ mine [ s ] ].type = function ? COFF_TYPE_FUNCTION : 0;
 		section_of [ s ] = section;
 
+		if ( !one.second_name.empty ( ) )
+			out.symbols [ coff_add_symbol ( out, one.second_name, section, 0, COFF_STORAGE_EXTERNAL ) ].type = COFF_TYPE_FUNCTION;
+
 	}
 
 	auto replaceable = [ & ] ( int32_t s ) {
