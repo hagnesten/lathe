@@ -563,6 +563,7 @@ SOURCES = \
 	src/stock/memory/allocator/allocator.cpp \
 	src/stock/memory/arena/arena.cpp \
 	src/stock/memory/bytes/bytes.cpp \
+	src/stock/memory/remains/remains.cpp \
 	src/stock/numbers/big/big.cpp \
 	src/stock/numbers/parsing/parsing.cpp \
 	src/stock/numbers/printing/printing.cpp \
@@ -1473,6 +1474,7 @@ HEADERS = \
 	src/stock/memory/allocator/allocator.h \
 	src/stock/memory/arena/arena.h \
 	src/stock/memory/bytes/bytes.h \
+	src/stock/memory/remains/remains.h \
 	src/stock/numbers/big/big.h \
 	src/stock/numbers/parsing/parsing.h \
 	src/stock/numbers/printing/printing.h \

@@ -35,6 +35,8 @@ namespace tests {
 
 	void threads_churning_blocks_never_share_one ( check& report );
 
+	void remains_name_each_kind_left_behind ( check& report );
+
 	void memory_tests ( suite& into );
 
 }

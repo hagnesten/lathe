@@ -58,6 +58,18 @@ Every pass is timed on the graphics card under its name: each `pass_begin` to `p
 
 Every memory tag is read at the end of each frame, its bytes and its blocks, the profiler's own lanes under `profiler`. The timeline shows the picked frame's tags as a strip, the largest first, and the frame chart draws the total of each frame as a line. The loading lane shows the `load` markers of every thread. The network lane shows the traffic of a server or client that is running, and says so when there is none.
 
+### Memory left behind
+
+`--leaks` after any command, or after a shipped game's program, reports the memory still held when it ends, by tag, on the error stream:
+
+```
+3 memory blocks were left behind, 99 KB
+  sound: 2, 1 KB
+  world: 1, 98 KB
+```
+
+A command that succeeded but left memory behind then returns 1, so a build script can check for it. The self-tests check the same after every test.
+
 ## Captures
 
 `profiler_save` writes the kept frames to a `.profile` file and `profiler_open` reads one back, stopping any recording. A capture is little-endian:

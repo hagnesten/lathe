@@ -10,6 +10,8 @@ extern "C" {
 
 namespace program {
 
-	int32_t begin ( );
+	int32_t begin ( bool& leaks );
+
+	int32_t leave ( int32_t code );
 
 }

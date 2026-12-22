@@ -531,6 +531,7 @@
     <ClCompile Include="src\stock\memory\allocator\allocator.cpp" />
     <ClCompile Include="src\stock\memory\arena\arena.cpp" />
     <ClCompile Include="src\stock\memory\bytes\bytes.cpp" />
+    <ClCompile Include="src\stock\memory\remains\remains.cpp" />
     <ClCompile Include="src\stock\numbers\big\big.cpp" />
     <ClCompile Include="src\stock\numbers\parsing\parsing.cpp" />
     <ClCompile Include="src\stock\numbers\printing\printing.cpp" />
@@ -1427,6 +1428,7 @@
     <ClInclude Include="src\stock\memory\allocator\allocator.h" />
     <ClInclude Include="src\stock\memory\arena\arena.h" />
     <ClInclude Include="src\stock\memory\bytes\bytes.h" />
+    <ClInclude Include="src\stock\memory\remains\remains.h" />
     <ClInclude Include="src\stock\numbers\big\big.h" />
     <ClInclude Include="src\stock\numbers\parsing\parsing.h" />
     <ClInclude Include="src\stock\numbers\printing\printing.h" />

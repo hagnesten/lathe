@@ -1909,6 +1909,9 @@
     <Filter Include="src\stock\memory\bytes">
       <UniqueIdentifier>{5AE87C63-45C3-8049-BAF3-291679508F0C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\memory\remains">
+      <UniqueIdentifier>{9CE8195F-CF26-78A1-1EFF-BE7737A55FED}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\numbers">
       <UniqueIdentifier>{C0E56C56-F4D3-EC14-7790-B0BDBE72C0E9}</UniqueIdentifier>
     </Filter>
@@ -4517,6 +4520,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\memory\bytes\bytes.cpp">
       <Filter>src\stock\memory\bytes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\memory\remains\remains.cpp">
+      <Filter>src\stock\memory\remains</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\big\big.cpp">
       <Filter>src\stock\numbers\big</Filter>
@@ -7201,6 +7207,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\memory\bytes\bytes.h">
       <Filter>src\stock\memory\bytes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\memory\remains\remains.h">
+      <Filter>src\stock\memory\remains</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\numbers\big\big.h">
       <Filter>src\stock\numbers\big</Filter>

@@ -1,5 +1,6 @@
 #include "tests/memory_tests/memory_tests.h"
 #include "stock/memory/allocator/allocator.h"
+#include "stock/memory/remains/remains.h"
 #include "os/threading/threads/threads.h"
 
 void tests::memory_hold_run ( void* given ) {
@@ -190,6 +191,44 @@ void tests::threads_churning_blocks_never_share_one ( check& report ) {
 
 }
 
+void tests::remains_name_each_kind_left_behind ( check& report ) {
+
+	stock::memory_remains before;
+	stock::memory_remains after;
+
+	stock::remains_read ( before );
+
+	void* first = stock::allocate ( 1000, stock::memory_tag::SOUND );
+	void* second = stock::allocate ( 24, stock::memory_tag::SOUND );
+	void* third = stock::allocate ( 100000, stock::memory_tag::WORLD );
+
+	stock::remains_read ( after );
+	stock::release ( first );
+	stock::release ( second );
+	stock::release ( third );
+
+	for ( int32_t i = 0; i < static_cast < int32_t > ( stock::memory_tag::COUNT ); i++ ) {
+
+		after.held [ i ].blocks -= before.held [ i ].blocks;
+		after.held [ i ].bytes -= before.held [ i ].bytes;
+
+	}
+
+	stock::writer said;
+
+	stock::remains_write ( after, said );
+	report.same ( stock::remains_blocks ( after ), 3, "three blocks are held" );
+	report.same ( after.held [ static_cast < int32_t > ( stock::memory_tag::SOUND ) ].bytes, 1024, "the sound blocks hold 1024 bytes" );
+	report.same ( said.take ( ), "3 memory blocks were left behind, 99 KB\n  sound: 2, 1.0 KB\n  world: 1, 98 KB\n", "each kind is named with its blocks and bytes" );
+
+	stock::memory_remains none;
+	stock::writer quiet;
+
+	stock::remains_write ( none, quiet );
+	report.same ( quiet.take ( ), "no memory was left behind\n", "nothing left is said plainly" );
+
+}
+
 void tests::memory_tests ( suite& into ) {
 
 	into.add ( "blocks_freed_on_another_thread_come_back", blocks_freed_on_another_thread_come_back );
@@ -197,5 +236,6 @@ void tests::memory_tests ( suite& into ) {
 	into.add ( "thread_caches_return_their_blocks_when_threads_end", thread_caches_return_their_blocks_when_threads_end );
 	into.add ( "thread_caches_stay_within_their_limit", thread_caches_stay_within_their_limit );
 	into.add ( "threads_churning_blocks_never_share_one", threads_churning_blocks_never_share_one );
+	into.add ( "remains_name_each_kind_left_behind", remains_name_each_kind_left_behind );
 
 }
