@@ -475,6 +475,10 @@ In the Animation view, **Body** shows the parts with their joints on the left, t
 
 A hand on the hip, on the chest or on a knee rests on the skin of the first body, and the second may be thicker or thinner there. The engine measures the hips, the trunk, the head and the thighs of both bodies from their skins, sees where on them a hand is, and moves the hand to the same place on the other body, with the elbow following. Nearer than about a seventh of a leg's length it begins to count, and on the skin it counts in full, so a hand that comes near and leaves again moves smoothly. Two hands held together, clapping or around a handle, stay as close as they were by the size of the body. Arms resting on arms, and hands on shins and feet, are not looked at.
 
+![The first body with a hand on its hip and one on its chest, and a thicker body borrowing the clip twice: with touch at 0 the hand sinks into the hip, with touch at 1 it rests on it](../media/touch.png)
+
+The picture is `lathe --editor --project Walker.project --scene hands.scene --view game --play-ticks 2 --shot touch.png --size 1920x1080`.
+
 ### Adjusting the fit
 
 Where a fitted clip still needs a change, `fits` in the `.body` file makes it for all the clips of one model at once:
@@ -500,6 +504,8 @@ Where a fitted clip still needs a change, `fits` in the `.body` file makes it fo
 | `parts` | | for a part, `weight`, how much of the movement it takes from 0 to 1, and `turn`, degrees about the model's x, y and z it and everything below it are turned |
 
 In the Body page, **Fit** beside a borrowed model shows these for the whole body and for the part picked on the left. `body_fit_set`, `body_fit_part_set` and `body_fit_reset` do the same as commands, each one step to undo, and `body_read` lists what is changed.
+
+![The Fit page of a borrowed model: travel, hips, feet and touch for the whole body, and the picked part's own values](../media/fit.png)
 
 ### Borrowed faces
 
@@ -533,7 +539,13 @@ Where the names do not tell, a table in the `.body` file does. It takes the plac
 
 A row's sources are added up. A row's own `channel` says the same of the control it sets.
 
+![One performance on two faces: morph targets on the left, a jaw joint and brow joints on the right](../media/faces.png)
+
+The picture is `lathe --editor --project Walker.project --scene perform.scene --view game --play-ticks 70 --shot faces.png --size 1920x1080`.
+
 In the Body page, **Face** beside a borrowed model shows its table in place of the parts: every control of this face with what drives it on the left, and the ranges of the picked one in the middle. **Add a source** lists the controls that move in the other model's clips. The first change writes down the pairs found by name and goes on from there; **Pair by names** drops the table again. `face_map_set`, `face_map_remove` and `face_map_reset` do the same as commands, each one step to undo, and `face_map_read` gives the table as JSON with the range every control moves over.
+
+![The Face page: the puppet's jaw and brows with the targets that drive them](../media/face-table.png)
 
 ## 3D animators
 
@@ -850,6 +862,10 @@ Each foot casts a ray straight down in the character's space through the 3D phys
 ## Walking without clips
 
 A `legs_3d` on a character makes its legs walk by themselves, however the character is moved: by game code, a path, physics or a clip on its entity. It suits spiders, insects, robots and anything with an odd number of legs, and works on two legs as well. **Component › Walking legs**, or `legs_create id=@N`, adds it and finds the feet.
+
+![A spider with no clips walking over uneven stones, each foot on the stone under it](../media/legs.png)
+
+The picture is `lathe --editor --project Walker.project --scene spider.scene --view game --play-ticks 140 --select Spider --shot legs.png --size 1920x1080`.
 
 Each foot stays exactly where it stands while the body goes on. When it is left behind it steps to where it will be needed, ahead of its place under the body by half of what the body covers while it stands, turning included. The body goes up and down and tilts with the ground its feet are on, and goes down when a leg could not reach otherwise. When the character stops, the feet come back under it.
 
