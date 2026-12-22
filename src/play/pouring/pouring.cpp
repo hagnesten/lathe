@@ -4,6 +4,7 @@
 #include "play/drawing/drawing.h"
 #include "play/enclosing/enclosing.h"
 #include "play/moving/moving.h"
+#include "play/taking/taking.h"
 #include "world/cells/cells.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/schedule/schedule.h"
@@ -43,6 +44,18 @@ void play::pouring_run ( world::world& in, shared_space& of, float step, jobs::p
 			made = stock::move ( before [ next++ ] );
 		else
 			pouring_fill ( what, made );
+
+		physics::soft_rips whole;
+
+		if ( taking_soft ( in, one, -1, step, made.state, whole ) ) {
+
+			made.ages.fill ( made.state.points.count ( ), 0.0f );
+			made.head.key = key;
+			made.head.box = what.box;
+
+			continue;
+
+		}
 
 		int32_t count = made.state.points.count ( );
 

@@ -3,8 +3,8 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 
-#define KINDS_COUNT 14
-#define KINDS_ENDINGS 52
+#define KINDS_COUNT 15
+#define KINDS_ENDINGS 53
 
 namespace content {
 
@@ -23,7 +23,8 @@ namespace content {
 		ROVE,
 		STANCES,
 		MATERIAL,
-		PROFILE
+		PROFILE,
+		TAKE
 
 	};
 

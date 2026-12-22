@@ -118,7 +118,19 @@ namespace play {
 
 	void breaking_keep ( world::world& in, world::entity one, const break_thing& what, const break_part& part, float density );
 
-	void breaking_spawn ( world::world& in, world::entity from, const break_thing& what, const break_part& part, float density );
+	world::entity breaking_spawn ( world::world& in, world::entity from, const break_thing& what, const break_part& part, float density );
+
+	void breaking_show ( world::world& in, world::entity one, const break_mask& held, stock::vector3 hit, bool loose );
+
+	void breaking_mend ( world::world& in, world::entity one );
+
+	world::entity breaking_piece ( world::world& in, world::entity whole, const break_mask& held, stock::vector3d position, stock::quaternion rotation );
+
+	bool breaking_held ( const break_thing& what, const break_mask& held, break_part& out );
+
+	float breaking_volume ( const break_thing& what );
+
+	void breaking_weigh ( world::world& in, world::entity one, float before, float after );
 
 	void breaking_move ( const lathe::rigid_body_3d& whole, const break_thing& what, const break_part& part, lathe::rigid_body_3d& out );
 

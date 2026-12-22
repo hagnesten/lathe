@@ -333,6 +333,42 @@ void game::shatter ( lathe::events < lathe::break_3d > breaks, lathe::sounds out
 }
 ```
 
+## Takes
+
+![The game view paused with a take run backwards: a wall, a pane and a tower on the way back into one piece, the ball flying out of the hole](../media/physics-takes.png)
+
+A take is a recording of physics that a game plays back: a building that falls the same way every time, a wave of cloth, a wall that puts itself together again. It holds the moving bodies, the broken pieces, the cloth, the soft bodies and the liquids of an entity and all below it.
+
+Put what belongs together under one entity, choose that and use **Entity > Record take** (`sim_take id=@... seconds=5`). The scene runs from its start in a copy, the entity gets a `take_3d`, and the recording is written as a `.take` file. Record again after a change to the scene. While the entity is selected, the way of every body is drawn.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `take` | | the file |
+| `start`, `end` | 0, 0 | the seconds of the recording to play; an `end` of 0 is its last |
+| `speed` | 1 | how fast it plays; below 0 it runs backwards |
+| `after` | stay | at the end: stay as it lies, play again, return the way it came, or let go |
+| `at` | 0 | the second it is at |
+| `playing` | on | off holds it still |
+
+What a take moves pushes other bodies aside and is not moved by them. A wall in a take breaks when the recording says so, whatever hits it. With `let go` at the end everything goes on as ordinary physics, at the speed it had.
+
+The recording plays where its entity stands when it begins, turned the way that is turned, so it can be played in another place than it was recorded. It finds the entities below by their names, so a name changed after the recording takes that entity out. Something the game destroyed during the recording, other than a loose piece, stays where it was last.
+
+With `playing` off in the scene everything waits as the recording begins, until game code turns it on. Turning `begun` off plays it from the beginning again. A `take_event` with the entity (`one`) and the second (`at`) comes each time it reaches its end:
+
+```
+void game::fallen ( lathe::events < lathe::take_event > ends, lathe::sounds out ) {
+
+	for ( const lathe::take_event& one : ends )
+		out.play ( "dust", one.at > 0.0f ? 1.0f : 0.5f );
+
+}
+```
+
+| Action | What it does |
+| --- | --- |
+| `sim_take id= seconds= file= every=` | Records an entity and all below it; without `file` as `takes/` and its name. `every` keeps the shape of soft things every so many ticks, 2 when left out |
+| `sim_take_read id=` | Gives the length of its take, the bodies with when each appears and goes, and the soft things, as JSON |
 ## Force zones
 
 ![The scene view paused at tick 240: a raft carrying a crate, a ball and a barrel float in a block of water and drift with its flow, and a stone lies on the bottom](../media/force-zones.png)

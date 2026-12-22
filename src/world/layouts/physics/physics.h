@@ -42,6 +42,12 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::broken_shape > [ ] = { "cube", "sphere", "cylinder", "cone", "model" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::take_after > [ ] = { "stay", "again", "return", "let_go" };
+
+	template < >
+	inline constexpr const char* rows_words < lathe::taken_kind > [ ] = { "body", "piece", "soft" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::soft_shape > [ ] = { "ball", "box", "model" };
 
 	template < >
@@ -320,7 +326,8 @@ namespace world {
 		ROWS_FIELD ( lathe::broken_3d, hit, .tip = "Where it was first hit, from the middle of what broke" ),
 		ROWS_FIELD ( lathe::broken_3d, middle, .tip = "Where this part sits in what broke" ),
 		ROWS_FIELD ( lathe::broken_3d, held, .tip = "Its pieces, a bit each" ),
-		ROWS_FIELD ( lathe::broken_3d, spare, .spare = true )
+		ROWS_FIELD ( lathe::broken_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::broken_3d, from, .tip = "What it came off, when it is a part of its own" )
 
 	};
 
@@ -333,6 +340,42 @@ namespace world {
 		ROWS_FIELD ( lathe::break_3d, impulse ),
 		ROWS_FIELD ( lathe::break_3d, loose ),
 		ROWS_FIELD ( lathe::break_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::take_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::take_3d, take, .asset = TYPES_ASSET_TAKE, .tip = "A recording of this entity and what is below it" ),
+		ROWS_FIELD ( lathe::take_3d, start, .least = 0.0, .tip = "Where in the take it begins, in seconds" ),
+		ROWS_FIELD ( lathe::take_3d, end, .least = 0.0, .tip = "Where it ends, in seconds; 0 plays to the end of the take" ),
+		ROWS_FIELD ( lathe::take_3d, speed, .tip = "1 is as it was recorded, 0.5 half as fast, -1 backwards" ),
+		ROWS_FIELD ( lathe::take_3d, after, .names = rows_names < lathe::take_after > ( ), .tip = "At its end: stays as it is, plays again, returns the way it came, or is let go to the physics" ),
+		ROWS_FIELD ( lathe::take_3d, at, .tip = "Where in the take it is, in seconds" ),
+		ROWS_FIELD ( lathe::take_3d, playing ),
+		ROWS_FIELD ( lathe::take_3d, begun, .tip = "Set once it plays; clear it to play from the beginning" ),
+		ROWS_FIELD ( lathe::take_3d, back, .tip = "On its way back" ),
+		ROWS_FIELD ( lathe::take_3d, jumped, .tip = "It began again in this tick" ),
+		ROWS_FIELD ( lathe::take_3d, place, .tip = "Where it stood when it began" ),
+		ROWS_FIELD ( lathe::take_3d, turn )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::taken_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::taken_3d, by, .tip = "The take that moves it" ),
+		ROWS_FIELD ( lathe::taken_3d, track ),
+		ROWS_FIELD ( lathe::taken_3d, kind, .names = rows_names < lathe::taken_kind > ( ) )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::take_event > [ ] = {
+
+		ROWS_FIELD ( lathe::take_event, one, .tip = "The take that came to its end" ),
+		ROWS_FIELD ( lathe::take_event, at ),
+		ROWS_FIELD ( lathe::take_event, spare, .spare = true )
 
 	};
 

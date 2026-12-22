@@ -3,6 +3,7 @@
 #include "play/drawing/drawing.h"
 #include "play/enclosing/enclosing.h"
 #include "play/moving/moving.h"
+#include "play/taking/taking.h"
 #include "physics/soft/squeezing/squeezing.h"
 #include "world/cells/cells.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -55,15 +56,28 @@ void play::draping_run ( world::world& in, shared_space& of, float step, jobs::p
 		else
 			physics::softness_start ( *cloth.form.get ( ), at, made.state );
 
+		job.form = cloth.form;
+		job.one = one;
+		job.taken = taking_soft ( in, one, cloth.form.get ( )->rest.count ( ), step, made.state, made.rips );
+
+		if ( job.taken ) {
+
+			made.head.key = key;
+			made.head.shape = cloth.shape;
+			made.head.position = at.position;
+			made.head.rotation = at.rotation;
+
+			continue;
+
+		}
+
 		if ( made.head.key && draping_moved ( { made.head.position, made.head.rotation }, at, body, step ) )
 			draping_carry ( at, made );
 
-		job.form = cloth.form;
 		job.strength = what.strength;
 		job.rule = what.rule;
 		job.rule.frame = enclosing_find ( of, within );
 		job.rule.time = static_cast < double > ( world::schedule_tick_number ( in ) ) * static_cast < double > ( step );
-		job.one = one;
 		draping_hold ( cloth, what, at, one, pins, made, job.pins );
 
 		if ( !made.head.key && !body )
@@ -85,9 +99,10 @@ void play::draping_run ( world::world& in, shared_space& of, float step, jobs::p
 	jobs::gang_add ( gang, work.count ( ), 1 );
 	jobs::gang_run ( gang, workers, [ & ] ( int32_t, int32_t i, int32_t ) {
 
-		physics::softness_solve ( of.space, *work [ i ].form.get ( ), work [ i ].rule, of.zones, work [ i ].pins, now [ i ].state, step, work [ i ].run );
+		if ( !work [ i ].taken )
+			physics::softness_solve ( of.space, *work [ i ].form.get ( ), work [ i ].rule, of.zones, work [ i ].pins, now [ i ].state, step, work [ i ].run );
 
-		if ( work [ i ].strength > 0.0f && physics::tearing_run ( *work [ i ].form.get ( ), work [ i ].strength, now [ i ].state, now [ i ].rips ) )
+		if ( !work [ i ].taken && work [ i ].strength > 0.0f && physics::tearing_run ( *work [ i ].form.get ( ), work [ i ].strength, now [ i ].state, now [ i ].rips ) )
 			now [ i ].state.quiet = 0.0f;
 
 		if ( !work [ i ].form.get ( )->cells.empty ( ) )
@@ -97,9 +112,10 @@ void play::draping_run ( world::world& in, shared_space& of, float step, jobs::p
 
 	for ( int32_t i = 0; i < work.count ( ); i++ ) {
 
-		physics::softness_finish ( of.space, work [ i ].run, step );
+		if ( !work [ i ].taken )
+			physics::softness_finish ( of.space, work [ i ].run, step );
 
-		if ( work [ i ].form.get ( )->cells.empty ( ) || work [ i ].run.points.empty ( ) )
+		if ( work [ i ].form.get ( )->cells.empty ( ) || ( !work [ i ].taken && work [ i ].run.points.empty ( ) ) )
 			continue;
 
 		now [ i ].head.position = work [ i ].fit.position;

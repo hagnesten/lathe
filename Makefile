@@ -686,6 +686,7 @@ SOURCES = \
 	src/physics/soft/squeezing/squeezing.cpp \
 	src/physics/soft/tearing/tearing.cpp \
 	src/physics/soft/weaving/weaving.cpp \
+	src/physics/takes/takes.cpp \
 	src/physics/vehicles/driving/driving.cpp \
 	src/physics/vehicles/engines/engines.cpp \
 	src/physics/vehicles/tires/tires.cpp \
@@ -710,6 +711,7 @@ SOURCES = \
 	src/play/driving/driving.cpp \
 	src/play/enclosing/enclosing.cpp \
 	src/play/enclosure_lines/enclosure_lines.cpp \
+	src/play/filming/filming.cpp \
 	src/play/finishing/finishing.cpp \
 	src/play/flattening/flats/flats.cpp \
 	src/play/flattening/flatten/flatten.cpp \
@@ -775,6 +777,8 @@ SOURCES = \
 	src/play/surface_lines/surface_lines.cpp \
 	src/play/surfacing/surfacing.cpp \
 	src/play/swaying/swaying.cpp \
+	src/play/take_lines/take_lines.cpp \
+	src/play/taking/taking.cpp \
 	src/play/taping/taping.cpp \
 	src/play/telling/telling.cpp \
 	src/play/tiling/tiling.cpp \
@@ -1338,6 +1342,7 @@ SOURCES = \
 	src/tests/tabbing_tests/tabbing_tests.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
 	src/tests/takes_tests/takes_tests.cpp \
+	src/tests/taking_tests/taking_tests.cpp \
 	src/tests/talking_tests/talking_tests.cpp \
 	src/tests/targeting_tests/targeting_tests.cpp \
 	src/tests/tcp_tests/tcp_tests.cpp \
@@ -1479,6 +1484,7 @@ SOURCES = \
 	src/workshop/querying/querying.cpp \
 	src/workshop/ramping/ramping.cpp \
 	src/workshop/recovering/recovering.cpp \
+	src/workshop/reels/reels.cpp \
 	src/workshop/referencing/referencing.cpp \
 	src/workshop/rehearsing/rehearsing.cpp \
 	src/workshop/resting/resting.cpp \
@@ -2289,6 +2295,7 @@ HEADERS = \
 	src/physics/soft/squeezing/squeezing.h \
 	src/physics/soft/tearing/tearing.h \
 	src/physics/soft/weaving/weaving.h \
+	src/physics/takes/takes.h \
 	src/physics/vehicles/driving/driving.h \
 	src/physics/vehicles/engines/engines.h \
 	src/physics/vehicles/tires/tires.h \
@@ -2313,6 +2320,7 @@ HEADERS = \
 	src/play/driving/driving.h \
 	src/play/enclosing/enclosing.h \
 	src/play/enclosure_lines/enclosure_lines.h \
+	src/play/filming/filming.h \
 	src/play/finishing/finishing.h \
 	src/play/flattening/flats/flats.h \
 	src/play/flattening/flatten/flatten.h \
@@ -2378,6 +2386,8 @@ HEADERS = \
 	src/play/surface_lines/surface_lines.h \
 	src/play/surfacing/surfacing.h \
 	src/play/swaying/swaying.h \
+	src/play/take_lines/take_lines.h \
+	src/play/taking/taking.h \
 	src/play/taping/taping.h \
 	src/play/telling/telling.h \
 	src/play/tiling/tiling.h \
@@ -2957,6 +2967,7 @@ HEADERS = \
 	src/tests/tabbing_tests/tabbing_tests.h \
 	src/tests/tables_text_tests/tables_text_tests.h \
 	src/tests/takes_tests/takes_tests.h \
+	src/tests/taking_tests/taking_tests.h \
 	src/tests/talking_tests/talking_tests.h \
 	src/tests/targeting_tests/targeting_tests.h \
 	src/tests/tcp_tests/tcp_tests.h \
@@ -3100,6 +3111,7 @@ HEADERS = \
 	src/workshop/querying/querying.h \
 	src/workshop/ramping/ramping.h \
 	src/workshop/recovering/recovering.h \
+	src/workshop/reels/reels.h \
 	src/workshop/referencing/referencing.h \
 	src/workshop/rehearsing/rehearsing.h \
 	src/workshop/resting/resting.h \

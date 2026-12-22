@@ -32,6 +32,7 @@
 #include "play/interface/interface.h"
 #include "world/lines/lines.h"
 #include "play/forming/forming.h"
+#include "play/taking/taking.h"
 #include "code/live/session/session.h"
 #include "workshop/hub/hub.h"
 #include "workshop/starter/starter.h"
@@ -1024,6 +1025,7 @@ void program::editing_assets ( workshop::shell& made, graphics::canvas& paint, o
 
 		animation::shelf_forget ( one.get ( ) );
 		play::forming_forget ( one.get ( ) );
+		play::taking_forget ( one.get ( ) );
 
 		bool heard = play::hearing_reload ( made.play.playing ? made.play.hearing : made.trying.hearing, one );
 

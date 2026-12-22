@@ -1511,6 +1511,7 @@ namespace lathe {
 		vector3 middle;
 		uint32_t held [ 8 ] = { };
 		uint32_t spare = 0;
+		entity from;
 
 	};
 
@@ -1521,6 +1522,56 @@ namespace lathe {
 		vector3 point;
 		float impulse = 0.0f;
 		int32_t loose = 0;
+		uint32_t spare = 0;
+
+	};
+
+	enum take_after : uint32_t {
+
+		TAKE_STAY = 0,
+		TAKE_AGAIN = 1,
+		TAKE_RETURN = 2,
+		TAKE_LET_GO = 3
+
+	};
+
+	struct take_3d {
+
+		text take;
+		float start = 0.0f;
+		float end = 0.0f;
+		float speed = 1.0f;
+		uint32_t after = TAKE_STAY;
+		float at = 0.0f;
+		bool playing = true;
+		bool begun = false;
+		bool back = false;
+		bool jumped = false;
+		vector3d place;
+		quaternion turn;
+
+	};
+
+	enum taken_kind : uint32_t {
+
+		TAKEN_BODY = 0,
+		TAKEN_PIECE = 1,
+		TAKEN_SOFT = 2
+
+	};
+
+	struct taken_3d {
+
+		entity by;
+		int32_t track = 0;
+		uint32_t kind = TAKEN_BODY;
+
+	};
+
+	struct take_event {
+
+		entity one;
+		float at = 0.0f;
 		uint32_t spare = 0;
 
 	};

@@ -13,6 +13,7 @@
 #include "play/vehicle_lines/vehicle_lines.h"
 #include "play/surface_lines/surface_lines.h"
 #include "play/moving_lines/moving_lines.h"
+#include "play/take_lines/take_lines.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/grips/grips.h"
@@ -119,6 +120,7 @@ void workshop::views_space_collider ( world::world& in, world::entity one, const
 	draw ( play::break_looks_lines ( in, one, outline ), acting );
 	draw ( play::vehicle_lines ( in, one, outline ), acting );
 	draw ( play::moving_lines ( in, one, outline ), solid );
+	draw ( play::take_lines ( in, one, outline ), acting );
 
 }
 

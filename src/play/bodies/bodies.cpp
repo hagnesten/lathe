@@ -10,6 +10,7 @@
 #include "play/sharing/sharing.h"
 #include "play/forming/forming.h"
 #include "play/settling/settling.h"
+#include "play/taking/taking.h"
 #include "play/jointing/jointing.h"
 #include "play/serving/serving.h"
 #include "play/zoning/zoning.h"
@@ -49,7 +50,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 10 ] = { types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->cloth_3d, types->soft_body_3d, types->soft_pin_3d, types->liquid_3d, types->liquid_spout_3d, types->breakable_3d };
+		const int32_t reads [ 12 ] = { types->take_3d, types->taken_3d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->cloth_3d, types->soft_body_3d, types->soft_pin_3d, types->liquid_3d, types->liquid_spout_3d, types->breakable_3d };
 		const int32_t writes [ 19 ] = { types->servo, types->servo_reach, types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d, types->joint_3d, types->joint_2d, types->joint_break, types->vehicle, types->vehicle_wheel, types->rope_3d, types->rope_2d, types->liquid_meter_3d };
 
 		sharing_reads ( *types, made.reads );
@@ -67,6 +68,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 	world::schedule_add ( plan, made );
 	crossing_add ( plan, types );
 	breaking_add ( plan, types );
+	taking_add ( plan, types );
 	plan.built = false;
 
 }

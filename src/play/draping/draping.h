@@ -92,6 +92,7 @@ namespace play {
 		physics::soft_rule rule;
 		stock::list < physics::soft_pin > pins;
 		physics::soft_run run;
+		bool taken = false;
 		float strength = 0.0f;
 		physics::pose fit;
 

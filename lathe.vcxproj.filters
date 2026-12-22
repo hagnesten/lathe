@@ -2245,6 +2245,9 @@
     <Filter Include="src\physics\soft\weaving">
       <UniqueIdentifier>{46AEDE00-B252-A309-02C3-CF21B421F474}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\takes">
+      <UniqueIdentifier>{7F1A7F2A-2677-E690-027C-330EA9203455}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\vehicles">
       <UniqueIdentifier>{91779298-41DA-9BA3-E8BE-E480D3603F38}</UniqueIdentifier>
     </Filter>
@@ -2322,6 +2325,9 @@
     </Filter>
     <Filter Include="src\play\enclosure_lines">
       <UniqueIdentifier>{FCAF9F67-4D44-8BB7-0D2B-AB7E62A50361}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\filming">
+      <UniqueIdentifier>{B5C3F03E-DCCB-C5D9-5F36-37B0DC8C9E1B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\finishing">
       <UniqueIdentifier>{B76DD2C7-4FC8-2950-D335-FB66DD0AA893}</UniqueIdentifier>
@@ -2523,6 +2529,12 @@
     </Filter>
     <Filter Include="src\play\swaying">
       <UniqueIdentifier>{F84C9756-34CB-2D15-F010-176A3485C005}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\take_lines">
+      <UniqueIdentifier>{E76A0221-FB6E-39EC-4037-B6F54074A745}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\taking">
+      <UniqueIdentifier>{D80C3E40-DC1F-CBE4-F3CE-18BF13BE1CAA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\taping">
       <UniqueIdentifier>{DA5F01A5-5CC3-D2D5-31A8-273C864E0EF2}</UniqueIdentifier>
@@ -4372,6 +4384,9 @@
     <Filter Include="src\tests\takes_tests">
       <UniqueIdentifier>{B300B798-8967-93C6-3C2D-18081C0742C4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\taking_tests">
+      <UniqueIdentifier>{FB65EFAB-F545-1FAC-220F-C023F6DF7890}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\talking_tests">
       <UniqueIdentifier>{BEE04830-F2D4-0CBF-71FE-5AEBBC7DE09C}</UniqueIdentifier>
     </Filter>
@@ -4812,6 +4827,9 @@
     </Filter>
     <Filter Include="src\workshop\recovering">
       <UniqueIdentifier>{2B073FB1-AC65-E622-B823-A18417C6DE5D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\reels">
+      <UniqueIdentifier>{E7F92608-18D1-5A15-00F2-0585FEF37244}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\referencing">
       <UniqueIdentifier>{C5D731C2-83DF-2AC0-E3C9-9FA67A7FF0DE}</UniqueIdentifier>
@@ -7173,6 +7191,9 @@
     <ClCompile Include="src\physics\soft\weaving\weaving.cpp">
       <Filter>src\physics\soft\weaving</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\takes\takes.cpp">
+      <Filter>src\physics\takes</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\vehicles\driving\driving.cpp">
       <Filter>src\physics\vehicles\driving</Filter>
     </ClCompile>
@@ -7244,6 +7265,9 @@
     </ClCompile>
     <ClCompile Include="src\play\enclosure_lines\enclosure_lines.cpp">
       <Filter>src\play\enclosure_lines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\filming\filming.cpp">
+      <Filter>src\play\filming</Filter>
     </ClCompile>
     <ClCompile Include="src\play\finishing\finishing.cpp">
       <Filter>src\play\finishing</Filter>
@@ -7439,6 +7463,12 @@
     </ClCompile>
     <ClCompile Include="src\play\swaying\swaying.cpp">
       <Filter>src\play\swaying</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\take_lines\take_lines.cpp">
+      <Filter>src\play\take_lines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\taking\taking.cpp">
+      <Filter>src\play\taking</Filter>
     </ClCompile>
     <ClCompile Include="src\play\taping\taping.cpp">
       <Filter>src\play\taping</Filter>
@@ -9129,6 +9159,9 @@
     <ClCompile Include="src\tests\takes_tests\takes_tests.cpp">
       <Filter>src\tests\takes_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\taking_tests\taking_tests.cpp">
+      <Filter>src\tests\taking_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\talking_tests\talking_tests.cpp">
       <Filter>src\tests\talking_tests</Filter>
     </ClCompile>
@@ -9551,6 +9584,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\recovering\recovering.cpp">
       <Filter>src\workshop\recovering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\reels\reels.cpp">
+      <Filter>src\workshop\reels</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\referencing\referencing.cpp">
       <Filter>src\workshop\referencing</Filter>
@@ -11939,6 +11975,9 @@
     <ClInclude Include="src\physics\soft\weaving\weaving.h">
       <Filter>src\physics\soft\weaving</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\takes\takes.h">
+      <Filter>src\physics\takes</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\vehicles\driving\driving.h">
       <Filter>src\physics\vehicles\driving</Filter>
     </ClInclude>
@@ -12010,6 +12049,9 @@
     </ClInclude>
     <ClInclude Include="src\play\enclosure_lines\enclosure_lines.h">
       <Filter>src\play\enclosure_lines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\filming\filming.h">
+      <Filter>src\play\filming</Filter>
     </ClInclude>
     <ClInclude Include="src\play\finishing\finishing.h">
       <Filter>src\play\finishing</Filter>
@@ -12205,6 +12247,12 @@
     </ClInclude>
     <ClInclude Include="src\play\swaying\swaying.h">
       <Filter>src\play\swaying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\take_lines\take_lines.h">
+      <Filter>src\play\take_lines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\taking\taking.h">
+      <Filter>src\play\taking</Filter>
     </ClInclude>
     <ClInclude Include="src\play\taping\taping.h">
       <Filter>src\play\taping</Filter>
@@ -13943,6 +13991,9 @@
     <ClInclude Include="src\tests\takes_tests\takes_tests.h">
       <Filter>src\tests\takes_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\taking_tests\taking_tests.h">
+      <Filter>src\tests\taking_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\talking_tests\talking_tests.h">
       <Filter>src\tests\talking_tests</Filter>
     </ClInclude>
@@ -14371,6 +14422,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\recovering\recovering.h">
       <Filter>src\workshop\recovering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\reels\reels.h">
+      <Filter>src\workshop\reels</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\referencing\referencing.h">
       <Filter>src\workshop\referencing</Filter>

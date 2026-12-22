@@ -20,8 +20,9 @@
 #define TYPES_ASSET_STANCES 11
 #define TYPES_ASSET_MATERIAL 12
 #define TYPES_ASSET_PROFILE 13
-#define TYPES_ASSET_KINDS 14
-#define TYPES_ASSET_SHADE 14
+#define TYPES_ASSET_TAKE 14
+#define TYPES_ASSET_KINDS 15
+#define TYPES_ASSET_SHADE 15
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
 #define TYPES_LIGHT_SUN 0u
@@ -274,6 +275,9 @@ namespace world {
 		int32_t breakable_3d = TYPES_NONE;
 		int32_t broken_3d = TYPES_NONE;
 		int32_t break_3d = TYPES_NONE;
+		int32_t take_3d = TYPES_NONE;
+		int32_t taken_3d = TYPES_NONE;
+		int32_t take_event = TYPES_NONE;
 		int32_t rope_3d = TYPES_NONE;
 		int32_t rope_2d = TYPES_NONE;
 		int32_t outline_2d = TYPES_NONE;

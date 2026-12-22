@@ -654,6 +654,7 @@
     <ClCompile Include="src\physics\soft\squeezing\squeezing.cpp" />
     <ClCompile Include="src\physics\soft\tearing\tearing.cpp" />
     <ClCompile Include="src\physics\soft\weaving\weaving.cpp" />
+    <ClCompile Include="src\physics\takes\takes.cpp" />
     <ClCompile Include="src\physics\vehicles\driving\driving.cpp" />
     <ClCompile Include="src\physics\vehicles\engines\engines.cpp" />
     <ClCompile Include="src\physics\vehicles\tires\tires.cpp" />
@@ -678,6 +679,7 @@
     <ClCompile Include="src\play\driving\driving.cpp" />
     <ClCompile Include="src\play\enclosing\enclosing.cpp" />
     <ClCompile Include="src\play\enclosure_lines\enclosure_lines.cpp" />
+    <ClCompile Include="src\play\filming\filming.cpp" />
     <ClCompile Include="src\play\finishing\finishing.cpp" />
     <ClCompile Include="src\play\flattening\flats\flats.cpp" />
     <ClCompile Include="src\play\flattening\flatten\flatten.cpp" />
@@ -743,6 +745,8 @@
     <ClCompile Include="src\play\surface_lines\surface_lines.cpp" />
     <ClCompile Include="src\play\surfacing\surfacing.cpp" />
     <ClCompile Include="src\play\swaying\swaying.cpp" />
+    <ClCompile Include="src\play\take_lines\take_lines.cpp" />
+    <ClCompile Include="src\play\taking\taking.cpp" />
     <ClCompile Include="src\play\taping\taping.cpp" />
     <ClCompile Include="src\play\telling\telling.cpp" />
     <ClCompile Include="src\play\tiling\tiling.cpp" />
@@ -1306,6 +1310,7 @@
     <ClCompile Include="src\tests\tabbing_tests\tabbing_tests.cpp" />
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
     <ClCompile Include="src\tests\takes_tests\takes_tests.cpp" />
+    <ClCompile Include="src\tests\taking_tests\taking_tests.cpp" />
     <ClCompile Include="src\tests\talking_tests\talking_tests.cpp" />
     <ClCompile Include="src\tests\targeting_tests\targeting_tests.cpp" />
     <ClCompile Include="src\tests\tcp_tests\tcp_tests.cpp" />
@@ -1447,6 +1452,7 @@
     <ClCompile Include="src\workshop\querying\querying.cpp" />
     <ClCompile Include="src\workshop\ramping\ramping.cpp" />
     <ClCompile Include="src\workshop\recovering\recovering.cpp" />
+    <ClCompile Include="src\workshop\reels\reels.cpp" />
     <ClCompile Include="src\workshop\referencing\referencing.cpp" />
     <ClCompile Include="src\workshop\rehearsing\rehearsing.cpp" />
     <ClCompile Include="src\workshop\resting\resting.cpp" />
@@ -2244,6 +2250,7 @@
     <ClInclude Include="src\physics\soft\squeezing\squeezing.h" />
     <ClInclude Include="src\physics\soft\tearing\tearing.h" />
     <ClInclude Include="src\physics\soft\weaving\weaving.h" />
+    <ClInclude Include="src\physics\takes\takes.h" />
     <ClInclude Include="src\physics\vehicles\driving\driving.h" />
     <ClInclude Include="src\physics\vehicles\engines\engines.h" />
     <ClInclude Include="src\physics\vehicles\tires\tires.h" />
@@ -2268,6 +2275,7 @@
     <ClInclude Include="src\play\driving\driving.h" />
     <ClInclude Include="src\play\enclosing\enclosing.h" />
     <ClInclude Include="src\play\enclosure_lines\enclosure_lines.h" />
+    <ClInclude Include="src\play\filming\filming.h" />
     <ClInclude Include="src\play\finishing\finishing.h" />
     <ClInclude Include="src\play\flattening\flats\flats.h" />
     <ClInclude Include="src\play\flattening\flatten\flatten.h" />
@@ -2333,6 +2341,8 @@
     <ClInclude Include="src\play\surface_lines\surface_lines.h" />
     <ClInclude Include="src\play\surfacing\surfacing.h" />
     <ClInclude Include="src\play\swaying\swaying.h" />
+    <ClInclude Include="src\play\take_lines\take_lines.h" />
+    <ClInclude Include="src\play\taking\taking.h" />
     <ClInclude Include="src\play\taping\taping.h" />
     <ClInclude Include="src\play\telling\telling.h" />
     <ClInclude Include="src\play\tiling\tiling.h" />
@@ -2912,6 +2922,7 @@
     <ClInclude Include="src\tests\tabbing_tests\tabbing_tests.h" />
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
     <ClInclude Include="src\tests\takes_tests\takes_tests.h" />
+    <ClInclude Include="src\tests\taking_tests\taking_tests.h" />
     <ClInclude Include="src\tests\talking_tests\talking_tests.h" />
     <ClInclude Include="src\tests\targeting_tests\targeting_tests.h" />
     <ClInclude Include="src\tests\tcp_tests\tcp_tests.h" />
@@ -3055,6 +3066,7 @@
     <ClInclude Include="src\workshop\querying\querying.h" />
     <ClInclude Include="src\workshop\ramping\ramping.h" />
     <ClInclude Include="src\workshop\recovering\recovering.h" />
+    <ClInclude Include="src\workshop\reels\reels.h" />
     <ClInclude Include="src\workshop\referencing\referencing.h" />
     <ClInclude Include="src\workshop\rehearsing\rehearsing.h" />
     <ClInclude Include="src\workshop\resting\resting.h" />

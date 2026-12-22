@@ -290,7 +290,7 @@ void play::breaking_hits ( const world::world& in, const shared_space& of, stock
 			hit.by = of.owners [ hit.other ];
 			hit.light = of.space.bodies [ hit.other ].inverse_mass;
 
-			if ( world::cells_read ( in, hit.whole, in.types.breakable_3d, rule ) && hit.impulse > rule.strength )
+			if ( world::cells_read ( in, hit.whole, in.types.breakable_3d, rule ) && hit.impulse > rule.strength && !world::world_has ( in, hit.whole, in.types.taken_3d ) )
 				out.push ( hit );
 
 		}
@@ -341,7 +341,7 @@ void play::breaking_zone_hits ( const world::world& in, const shared_space& of, 
 			lathe::breakable_3d rule;
 			break_hit hit;
 
-			if ( !world::cells_read ( in, of.owners [ body ], in.types.breakable_3d, rule ) || rule.strength > zone.smash )
+			if ( !world::cells_read ( in, of.owners [ body ], in.types.breakable_3d, rule ) || rule.strength > zone.smash || world::world_has ( in, of.owners [ body ], in.types.taken_3d ) )
 				continue;
 
 			hit.whole = of.owners [ body ];
@@ -674,7 +674,7 @@ void play::breaking_keep ( world::world& in, world::entity one, const break_thin
 
 }
 
-void play::breaking_spawn ( world::world& in, world::entity from, const break_thing& what, const break_part& part, float density ) {
+world::entity play::breaking_spawn ( world::world& in, world::entity from, const break_thing& what, const break_part& part, float density ) {
 
 	const int32_t types [ 7 ] = { in.types.position, in.types.rotation, in.types.scale, in.types.rigid_body_3d, in.types.collider_3d, in.types.breakable_3d, in.types.broken_3d };
 	lathe::broken_3d state = what.state;
@@ -691,6 +691,7 @@ void play::breaking_spawn ( world::world& in, world::entity from, const break_th
 	rigid.mass = stock::max ( part.volume * density, BREAKING_LIGHTEST );
 	stock::bytes_copy ( state.held, &part.held, sizeof ( state.held ) );
 	state.since = breaking_now ( in );
+	state.from = world::cells_entity ( from );
 	state.middle = { part.center.x, part.center.y, part.center.z };
 	state.model = breaking_text ( in, state.model );
 	rule.inside = breaking_text ( in, rule.inside );
@@ -705,6 +706,146 @@ void play::breaking_spawn ( world::world& in, world::entity from, const break_th
 	world::cells_put ( in, made, in.types.collider_3d, collider );
 	world::cells_put ( in, made, in.types.breakable_3d, rule );
 	world::cells_put ( in, made, in.types.broken_3d, state );
+
+	return made;
+
+}
+
+void play::breaking_show ( world::world& in, world::entity one, const break_mask& held, stock::vector3 hit, bool loose ) {
+
+	break_thing what;
+	break_part before;
+	break_part after;
+
+	if ( !breaking_look_up ( in, one, world::transforms_world ( in, one ).scale, what ) || ( what.broken && stock::bytes_equal ( what.state.held, &held, sizeof ( held ) ) ) )
+		return;
+
+	if ( !what.broken ) {
+
+		what.state.hit = { hit.x, hit.y, hit.z };
+		what.state.model = breaking_text ( in, what.state.model );
+		what.state.since = loose ? breaking_now ( in ) : 0;
+		world::world_remove ( in, one, in.types.mesh_3d );
+		world::world_remove ( in, one, in.types.model_3d );
+
+	}
+
+	if ( loose && breaking_cut ( what ) ) {
+
+		break_mask known;
+
+		stock::bytes_copy ( &known, what.state.held, sizeof ( known ) );
+
+		if ( breaking_held ( what, held, after ) )
+			breaking_weigh ( in, one, what.broken && breaking_held ( what, known, before ) ? before.volume : breaking_volume ( what ), after.volume );
+
+	}
+
+	stock::bytes_copy ( what.state.held, &held, sizeof ( held ) );
+	world::cells_put ( in, one, in.types.broken_3d, what.state );
+
+}
+
+void play::breaking_mend ( world::world& in, world::entity one ) {
+
+	break_thing what;
+	break_mask known;
+	break_part before;
+
+	if ( !world::world_has ( in, one, in.types.broken_3d ) || !breaking_look_up ( in, one, world::transforms_world ( in, one ).scale, what ) )
+		return;
+
+	stock::bytes_copy ( &known, what.state.held, sizeof ( known ) );
+
+	if ( what.state.since > 0 && breaking_cut ( what ) && breaking_held ( what, known, before ) )
+		breaking_weigh ( in, one, before.volume, breaking_volume ( what ) );
+
+	if ( what.state.shape == lathe::BROKEN_MODEL ) {
+
+		lathe::model_3d model;
+
+		model.path = breaking_text ( in, what.state.model );
+		world::cells_put ( in, one, in.types.model_3d, model );
+
+	} else {
+
+		const uint32_t shapes [ 4 ] = { lathe::MESH_3D_CUBE, lathe::MESH_3D_SPHERE, lathe::MESH_3D_CYLINDER, lathe::MESH_3D_CONE };
+		lathe::mesh_3d mesh;
+
+		mesh.shape = shapes [ what.state.shape & 3u ];
+		mesh.color = what.state.color;
+		mesh.metal = what.state.metal;
+		mesh.rough = what.state.rough;
+		world::cells_put ( in, one, in.types.mesh_3d, mesh );
+
+	}
+
+	world::world_remove ( in, one, in.types.broken_3d );
+
+}
+
+world::entity play::breaking_piece ( world::world& in, world::entity whole, const break_mask& held, stock::vector3d position, stock::quaternion rotation ) {
+
+	break_thing what;
+	break_mask known;
+	break_part part;
+	break_part stays;
+	lathe::rigid_body_3d rigid;
+
+	if ( !breaking_look_up ( in, whole, world::transforms_world ( in, whole ).scale, what ) || !what.broken || !breaking_cut ( what ) || !breaking_held ( what, held, part ) )
+		return world::entity ( );
+
+	stock::bytes_copy ( &known, what.state.held, sizeof ( known ) );
+
+	bool moves = what.state.since > 0 && world::cells_read ( in, whole, in.types.rigid_body_3d, rigid ) && breaking_held ( what, known, stays );
+	world::entity made = breaking_spawn ( in, whole, what, part, moves ? rigid.mass / stays.volume : what.rule.density );
+
+	world::cells_read ( in, made, in.types.rigid_body_3d, rigid );
+	rigid.kind = lathe::BODY_KINEMATIC;
+	world::cells_write ( in, made, in.types.rigid_body_3d, rigid );
+	enclosing_put ( in, made, enclosing_of ( in, whole ), position, rotation, what.placed.scale );
+
+	return made;
+
+}
+
+bool play::breaking_held ( const break_thing& what, const break_mask& held, break_part& out ) {
+
+	stock::list < int32_t > pieces;
+
+	for ( int32_t i = 0; i < what.cut.set.get ( )->pieces.count ( ); i++ )
+		if ( held.has ( i ) )
+			pieces.push ( i );
+
+	if ( pieces.empty ( ) )
+		return false;
+
+	breaking_part_of ( what, pieces, out );
+
+	return true;
+
+}
+
+float play::breaking_volume ( const break_thing& what ) {
+
+	float volume = 0.0f;
+
+	for ( const physics::shard_piece& piece : what.cut.set.get ( )->pieces )
+		volume += piece.volume;
+
+	return volume;
+
+}
+
+void play::breaking_weigh ( world::world& in, world::entity one, float before, float after ) {
+
+	lathe::rigid_body_3d rigid;
+
+	if ( !world::cells_read ( in, one, in.types.rigid_body_3d, rigid ) )
+		return;
+
+	rigid.mass = stock::max ( rigid.mass * after / before, BREAKING_LIGHTEST );
+	world::cells_write ( in, one, in.types.rigid_body_3d, rigid );
 
 }
 
@@ -722,17 +863,11 @@ stock::vector3d play::breaking_out ( const break_thing& what, stock::vector3 poi
 
 stock::vector3 play::breaking_middle ( const break_thing& what ) {
 
-	stock::list < int32_t > all;
 	break_mask held;
 	break_part whole;
 
 	stock::bytes_copy ( &held, what.state.held, sizeof ( held ) );
-
-	for ( int32_t i = 0; i < what.cut.set.get ( )->pieces.count ( ); i++ )
-		if ( held.has ( i ) )
-			all.push ( i );
-
-	breaking_part_of ( what, all, whole );
+	breaking_held ( what, held, whole );
 
 	return whole.center;
 
@@ -798,7 +933,7 @@ void play::breaking_clear ( world::world& in, const stock::list < world::entity 
 		lathe::broken_3d state;
 		lathe::breakable_3d rule;
 
-		if ( !world::cells_read ( in, one, in.types.broken_3d, state ) || state.since == 0 )
+		if ( !world::cells_read ( in, one, in.types.broken_3d, state ) || state.since == 0 || world::world_has ( in, one, in.types.taken_3d ) )
 			continue;
 
 		world::cells_read ( in, one, in.types.breakable_3d, rule );
