@@ -15,6 +15,10 @@
 
 namespace workshop {
 
+	bool views_picker_hex ( shell& made, double* rgba );
+
+	void views_picker_drag ( color_picking& state, const gui::node& held, float x, float y );
+
 	int32_t views_picker ( shell& made, double* rgba );
 
 	void views_picker_band ( graphics::canvas& paint, float x, float y, float width, float height, const float* from, const float* to, bool down );

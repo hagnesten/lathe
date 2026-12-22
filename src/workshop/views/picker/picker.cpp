@@ -127,6 +127,71 @@ bool workshop::views_picker_inside ( const gui::context& ui, int32_t at ) {
 
 }
 
+bool workshop::views_picker_hex ( shell& made, double* rgba ) {
+
+	gui::context& ui = made.ui;
+	color_picking& state = made.picking;
+	double scale = stock::exp2 ( static_cast < double > ( state.intensity ) );
+	double base [ 4 ] = { rgba [ 0 ] / scale, rgba [ 1 ] / scale, rgba [ 2 ] / scale, rgba [ 3 ] };
+	stock::text hex = picking_hex ( base );
+	stock::text typed;
+	bool changed = false;
+
+	gui::label ( ui, "Hex", gui::tone::TEXT_DIM );
+
+	int32_t field = ui.nodes.count ( );
+
+	if ( gui::field_kept ( gui::text_field ( ui, "picker hex", hex.get ( ), typed ) ) && !( typed == hex ) ) {
+
+		double read [ 4 ] = { };
+
+		if ( !picking_read_hex ( typed, read ) ) {
+
+			shell_say ( made, "a color is written #RRGGBB or #RRGGBBAA" );
+			made.status_wrong = true;
+
+		} else if ( !( picking_hex ( read ) == hex ) ) {
+
+			float rgb [ 3 ] = { static_cast < float > ( read [ 0 ] ), static_cast < float > ( read [ 1 ] ), static_cast < float > ( read [ 2 ] ) };
+
+			picking_from_rgb ( rgb, state );
+			state.alpha = static_cast < float > ( read [ 3 ] );
+			picking_to_rgba ( state, rgba );
+			picking_keep ( state, rgba );
+			changed = true;
+
+		}
+
+	}
+
+	gui::field_hint ( ui, field, "#RRGGBBAA" );
+
+	return changed;
+
+}
+
+void workshop::views_picker_drag ( color_picking& state, const gui::node& held, float x, float y ) {
+
+	float across = stock::clamp ( ( x - held.x ) / stock::max ( held.width, 1.0f ), 0.0f, 1.0f );
+	float down = stock::clamp ( ( y - held.y ) / stock::max ( held.height, 1.0f ), 0.0f, 1.0f );
+
+	if ( state.active == PICKING_SQUARE ) {
+
+		state.saturation = across;
+		state.value = 1.0f - down;
+
+	} else if ( state.active == PICKING_HUE ) {
+
+		state.hue = down;
+
+	} else {
+
+		state.alpha = 1.0f - down;
+
+	}
+
+}
+
 int32_t workshop::views_picker ( shell& made, double* rgba ) {
 
 	gui::context& ui = made.ui;
@@ -147,8 +212,6 @@ int32_t workshop::views_picker ( shell& made, double* rgba ) {
 	for ( int32_t i = 0; i < 4; i++ )
 		state.edge [ i ] = edge [ i ];
 
-	double scale = stock::exp2 ( static_cast < double > ( state.intensity ) );
-	double base [ 4 ] = { rgba [ 0 ] / scale, rgba [ 1 ] / scale, rgba [ 2 ] / scale, rgba [ 3 ] };
 	int32_t above = gui::space ( ui, "picker above", 0.0f );
 
 	ui.nodes [ above ].want_height = made.look.space_small;
@@ -164,38 +227,12 @@ int32_t workshop::views_picker ( shell& made, double* rgba ) {
 	nodes [ 2 ] = views_picker_place ( made, gui::viewport ( ui, "picker alpha", views_picker_alpha, &state ), PICKER_STRIP, PICKER_SQUARE );
 
 	int32_t side = gui::column ( ui, "picker side", made.look.space_small );
-	stock::text typed;
 
 	gui::grow ( ui, side, 1.0f );
-	gui::label ( ui, "Hex", gui::tone::TEXT_DIM );
 
-	int32_t field = ui.nodes.count ( );
-	stock::text hex = picking_hex ( base );
+	if ( views_picker_hex ( made, rgba ) )
+		result = PICKER_DONE;
 
-	if ( gui::field_kept ( gui::text_field ( ui, "picker hex", hex.get ( ), typed ) ) && !( typed == hex ) ) {
-
-		double read [ 4 ] = { };
-
-		if ( !picking_read_hex ( typed, read ) ) {
-
-			shell_say ( made, "a color is written #RRGGBB or #RRGGBBAA" );
-			made.status_wrong = true;
-
-		} else if ( !( picking_hex ( read ) == hex ) ) {
-
-			float rgb [ 3 ] = { static_cast < float > ( read [ 0 ] ), static_cast < float > ( read [ 1 ] ), static_cast < float > ( read [ 2 ] ) };
-
-			picking_from_rgb ( rgb, state );
-			state.alpha = static_cast < float > ( read [ 3 ] );
-			picking_to_rgba ( state, rgba );
-			picking_keep ( state, rgba );
-			result = PICKER_DONE;
-
-		}
-
-	}
-
-	gui::field_hint ( ui, field, "#RRGGBBAA" );
 	gui::label ( ui, "Intensity", gui::tone::TEXT_DIM );
 
 	int32_t number = ui.nodes.count ( );
@@ -248,24 +285,7 @@ int32_t workshop::views_picker ( shell& made, double* rgba ) {
 
 	}
 
-	float across = stock::clamp ( ( ui.pointer.x - held->x ) / stock::max ( held->width, 1.0f ), 0.0f, 1.0f );
-	float down = stock::clamp ( ( ui.pointer.y - held->y ) / stock::max ( held->height, 1.0f ), 0.0f, 1.0f );
-
-	if ( state.active == PICKING_SQUARE ) {
-
-		state.saturation = across;
-		state.value = 1.0f - down;
-
-	} else if ( state.active == PICKING_HUE ) {
-
-		state.hue = down;
-
-	} else {
-
-		state.alpha = 1.0f - down;
-
-	}
-
+	views_picker_drag ( state, *held, ui.pointer.x, ui.pointer.y );
 	picking_to_rgba ( state, rgba );
 	picking_keep ( state, rgba );
 	result = ended ? PICKER_DONE : PICKER_DRAGGING;

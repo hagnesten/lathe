@@ -20,6 +20,10 @@ namespace workshop {
 
 	int32_t views_hierarchy_edge ( const shell& made, const row_place& place, float y );
 
+	void views_hierarchy_rename ( shell& made, uint64_t id, const stock::text& name, int32_t depth );
+
+	void views_hierarchy_pick ( shell& made, world::entity one, const stock::text& name, int32_t row, int32_t depth, int32_t fold );
+
 	void views_hierarchy_row ( shell& made, world::entity one, int32_t depth, bool tree );
 
 	void views_hierarchy_marks ( shell& made, int32_t row, uint64_t id );

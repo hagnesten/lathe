@@ -62,6 +62,38 @@ void workshop::views_table_rows ( const shell& made, const world::world& in, int
 
 }
 
+void workshop::views_table_cell ( shell& made, const world::type_record& record, const world::field_record& field, int32_t index, uint64_t id, const uint8_t* data, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+	stock::text value = views_field_text ( *shell_world ( made ), field, data + field.offset );
+	stock::text typed;
+	stock::writer place;
+
+	place.add ( record.name ).letter ( '.' ).add ( field.name );
+
+	if ( made.play.playing || field.kind == world::field_kind::BUFFER ) {
+
+		int32_t shown = gui::label ( ui, value.get ( ), gui::tone::TEXT, index );
+
+		ui.nodes [ shown ].cut_end = true;
+
+	} else if ( field.kind == world::field_kind::BOOLEAN && field.count == 1 ) {
+
+		gui::row ( ui, place.get ( ), 0.0f );
+
+		if ( gui::check ( ui, place.get ( ), value == "true", index ) )
+			pending = action_line ( "field_set" ).entity ( "id", id ).text ( "field", place.get ( ) ).text ( "values", value == "true" ? "false" : "true" ).take ( );
+
+		gui::end ( ui );
+
+	} else if ( gui::field_kept ( gui::text_field ( ui, place.get ( ), value.get ( ), typed, index ) ) && !( typed == value ) ) {
+
+		pending = action_line ( "field_set" ).entity ( "id", id ).text ( "field", place.get ( ) ).text ( "values", views_field_typed ( field, typed ) ).take ( );
+
+	}
+
+}
+
 void workshop::views_table ( shell& made ) {
 
 	gui::context& ui = made.ui;
@@ -168,35 +200,9 @@ void workshop::views_table ( shell& made ) {
 
 		for ( int32_t f = 0; f < record.fields.count ( ); f++ ) {
 
-			const world::field_record& field = record.fields [ f ];
-			stock::text value = views_field_text ( in, field, data + field.offset );
-			stock::text typed;
-			stock::writer place;
 			int32_t at = ui.nodes.count ( );
 
-			place.add ( record.name ).letter ( '.' ).add ( field.name );
-
-			if ( made.play.playing || field.kind == world::field_kind::BUFFER ) {
-
-				gui::label ( ui, value.get ( ), gui::tone::TEXT, f );
-				ui.nodes [ at ].cut_end = true;
-
-			} else if ( field.kind == world::field_kind::BOOLEAN && field.count == 1 ) {
-
-				int32_t holder = gui::row ( ui, place.get ( ), 0.0f );
-
-				if ( gui::check ( ui, place.get ( ), value == "true", f ) )
-					pending = action_line ( "field_set" ).entity ( "id", rows [ r ] ).text ( "field", place.get ( ) ).text ( "values", value == "true" ? "false" : "true" ).take ( );
-
-				gui::end ( ui );
-				at = holder;
-
-			} else if ( gui::field_kept ( gui::text_field ( ui, place.get ( ), value.get ( ), typed, f ) ) && !( typed == value ) ) {
-
-				pending = action_line ( "field_set" ).entity ( "id", rows [ r ] ).text ( "field", place.get ( ) ).text ( "values", views_field_typed ( field, typed ) ).take ( );
-
-			}
-
+			views_table_cell ( made, record, record.fields [ f ], f, rows [ r ], data, pending );
 			ui.nodes [ at ].want_width = cell;
 			ui.nodes [ at ].grow = 0.0f;
 

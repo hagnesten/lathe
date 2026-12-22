@@ -11,6 +11,8 @@
 
 namespace workshop {
 
+	void views_table_cell ( shell& made, const world::type_record& record, const world::field_record& field, int32_t index, uint64_t id, const uint8_t* data, stock::text& pending );
+
 	void views_table ( shell& made );
 
 	void views_table_rows ( const shell& made, const world::world& in, int32_t type, stock::list < uint64_t >& out );

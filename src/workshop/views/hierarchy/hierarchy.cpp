@@ -230,6 +230,110 @@ void workshop::views_hierarchy_mark ( shell& made, const char* key, bool shown, 
 
 }
 
+void workshop::views_hierarchy_rename ( shell& made, uint64_t id, const stock::text& name, int32_t depth ) {
+
+	gui::context& ui = made.ui;
+	int32_t before = ui.nodes.count ( );
+	stock::text typed;
+	bool committed = gui::field_kept ( gui::text_field ( ui, "rename", name.get ( ), typed ) );
+
+	gui::grow ( ui, before, 1.0f );
+	ui.nodes [ before ].inset = gui::tree_lead ( depth ) + ICON_SIZE + ICON_GAP - ui.nodes [ before ].padding + ui.look->space_small;
+	ui.nodes [ before ].want_height = TREE_ROW;
+
+	if ( made.hierarchy.rename_focus ) {
+
+		ui.focus = ui.nodes [ before ].id;
+		ui.editing = name;
+		ui.caret = name.size ( );
+		made.hierarchy.rename_focus = false;
+
+	} else if ( ui.focus != ui.nodes [ before ].id ) {
+
+		made.hierarchy.renaming = 0;
+
+	}
+
+	if ( committed ) {
+
+		made.hierarchy.renaming = 0;
+
+		if ( !typed.empty ( ) && !( typed == name ) )
+			shell_act ( made, action_line ( "entity_rename" ).entity ( "id", id ).text ( "name", typed ) );
+
+	}
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_hierarchy_pick ( shell& made, world::entity one, const stock::text& name, int32_t row, int32_t depth, int32_t fold ) {
+
+	gui::context& ui = made.ui;
+	const world::world& in = *shell_world ( made );
+	uint64_t id = world::scene_key ( in, one );
+	bool started = ui.pointer.down && !ui.was_down;
+	bool right = ui.pointer.right && !ui.was_right;
+	int32_t before = ui.nodes.count ( );
+	int32_t clicked = gui::tree_row ( ui, name.get ( ), views_hierarchy_glyph ( in, one ), depth, fold, choosing_has ( made, id ) );
+
+	if ( clicked == TREE_PICKED ) {
+
+		choosing_click ( made, id, ui.pointer.control, ui.pointer.shift );
+		made.status = made.chosen.count ( ) > 1 ? stock::writer ( ).number ( made.chosen.count ( ) ).add ( " entities selected" ).take ( ) : stock::writer ( ).add ( "Selected " ).add ( name ).take ( );
+
+	}
+
+	if ( clicked == TREE_FOLDED ) {
+
+		int32_t at = made.hierarchy.folded.find ( id );
+
+		if ( at >= 0 )
+			made.hierarchy.folded.remove ( at );
+		else
+			made.hierarchy.folded.push ( id );
+
+	}
+
+	bool hovered = ui.nodes [ before ].hovered && clicked != TREE_FOLDED;
+
+	gui::grow ( ui, before, 1.0f );
+	views_hierarchy_marks ( made, row, id );
+	gui::end ( ui );
+
+	if ( started && hovered && !made.play.playing ) {
+
+		made.hierarchy.dragging = row_drag ( );
+		made.hierarchy.dragging.id = id;
+		made.hierarchy.dragging.from_x = ui.pointer.x;
+		made.hierarchy.dragging.from_y = ui.pointer.y;
+
+		if ( ui.pointer.twice ) {
+
+			made.hierarchy.renaming = id;
+			made.hierarchy.rename_focus = true;
+			made.hierarchy.dragging = row_drag ( );
+
+		}
+
+	}
+
+	if ( right && hovered && !made.play.playing ) {
+
+		if ( !choosing_has ( made, id ) )
+			choosing_only ( made, id );
+		else
+			made.selected = id;
+
+		made.context.open = true;
+		made.context.x = ui.pointer.x;
+		made.context.y = ui.pointer.y;
+		made.context.id = id;
+
+	}
+
+}
+
 void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t depth, bool tree ) {
 
 	gui::context& ui = made.ui;
@@ -237,8 +341,6 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 	uint64_t id = world::scene_key ( in, one );
 	stock::text name = naming_title ( in, one );
 	stock::writer key;
-	bool started = ui.pointer.down && !ui.was_down;
-	bool right = ui.pointer.right && !ui.was_right;
 
 	key.add ( "row " ).natural ( id );
 
@@ -253,101 +355,10 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 	place.node = row;
 	made.rows_building.push ( place );
 
-	int32_t before = ui.nodes.count ( );
-
-	if ( made.hierarchy.renaming == id && !made.play.playing ) {
-
-		stock::text typed;
-		bool committed = gui::field_kept ( gui::text_field ( ui, "rename", name.get ( ), typed ) );
-
-		gui::grow ( ui, before, 1.0f );
-		ui.nodes [ before ].inset = gui::tree_lead ( depth ) + ICON_SIZE + ICON_GAP - ui.nodes [ before ].padding + ui.look->space_small;
-		ui.nodes [ before ].want_height = TREE_ROW;
-
-		if ( made.hierarchy.rename_focus ) {
-
-			ui.focus = ui.nodes [ before ].id;
-			ui.editing = name;
-			ui.caret = name.size ( );
-			made.hierarchy.rename_focus = false;
-
-		} else if ( ui.focus != ui.nodes [ before ].id ) {
-
-			made.hierarchy.renaming = 0;
-
-		}
-
-		if ( committed ) {
-
-			made.hierarchy.renaming = 0;
-
-			if ( !typed.empty ( ) && !( typed == name ) )
-				shell_act ( made, action_line ( "entity_rename" ).entity ( "id", id ).text ( "name", typed ) );
-
-		}
-
-		gui::end ( ui );
-
-	} else {
-
-		int32_t clicked = gui::tree_row ( ui, name.get ( ), views_hierarchy_glyph ( in, one ), depth, fold, choosing_has ( made, id ) );
-
-		if ( clicked == TREE_PICKED ) {
-
-			choosing_click ( made, id, ui.pointer.control, ui.pointer.shift );
-			made.status = made.chosen.count ( ) > 1 ? stock::writer ( ).number ( made.chosen.count ( ) ).add ( " entities selected" ).take ( ) : stock::writer ( ).add ( "Selected " ).add ( name ).take ( );
-
-		}
-
-		if ( clicked == TREE_FOLDED ) {
-
-			int32_t at = made.hierarchy.folded.find ( id );
-
-			if ( at >= 0 )
-				made.hierarchy.folded.remove ( at );
-			else
-				made.hierarchy.folded.push ( id );
-
-		}
-
-		bool hovered = ui.nodes [ before ].hovered && clicked != TREE_FOLDED;
-
-		gui::grow ( ui, before, 1.0f );
-		views_hierarchy_marks ( made, row, id );
-		gui::end ( ui );
-
-		if ( started && hovered && !made.play.playing ) {
-
-			made.hierarchy.dragging = row_drag ( );
-			made.hierarchy.dragging.id = id;
-			made.hierarchy.dragging.from_x = ui.pointer.x;
-			made.hierarchy.dragging.from_y = ui.pointer.y;
-
-			if ( ui.pointer.twice ) {
-
-				made.hierarchy.renaming = id;
-				made.hierarchy.rename_focus = true;
-				made.hierarchy.dragging = row_drag ( );
-
-			}
-
-		}
-
-		if ( right && hovered && !made.play.playing ) {
-
-			if ( !choosing_has ( made, id ) )
-				choosing_only ( made, id );
-			else
-				made.selected = id;
-
-			made.context.open = true;
-			made.context.x = ui.pointer.x;
-			made.context.y = ui.pointer.y;
-			made.context.id = id;
-
-		}
-
-	}
+	if ( made.hierarchy.renaming == id && !made.play.playing )
+		views_hierarchy_rename ( made, id, name, depth );
+	else
+		views_hierarchy_pick ( made, one, name, row, depth, fold );
 
 	if ( !tree || !open )
 		return;
