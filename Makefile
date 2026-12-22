@@ -532,6 +532,7 @@ SOURCES = \
 	src/sound/formats/vorbis/setup/setup.cpp \
 	src/sound/formats/vorbis/transform/transform.cpp \
 	src/sound/formats/wav/wav.cpp \
+	src/sound/mixing/altering/altering.cpp \
 	src/sound/mixing/command_queue/command_queue.cpp \
 	src/sound/mixing/desk/desk.cpp \
 	src/sound/mixing/levels/levels.cpp \
@@ -705,6 +706,7 @@ SOURCES = \
 	src/tests/meshes_tests/meshes_tests.cpp \
 	src/tests/mirror_tests/mirror_tests.cpp \
 	src/tests/mixer_tests/mixer_tests.cpp \
+	src/tests/mixing_tests/mixing_tests.cpp \
 	src/tests/models_tests/models_tests.cpp \
 	src/tests/modules_tests/modules_tests.cpp \
 	src/tests/monitors_tests/monitors_tests.cpp \
@@ -856,6 +858,7 @@ SOURCES = \
 	src/workshop/machining/machining.cpp \
 	src/workshop/making/making.cpp \
 	src/workshop/mcp/mcp.cpp \
+	src/workshop/mixing/mixing.cpp \
 	src/workshop/naming/naming.cpp \
 	src/workshop/networking/networking.cpp \
 	src/workshop/opening/opening.cpp \
@@ -906,6 +909,7 @@ SOURCES = \
 	src/workshop/views/layers/layers.cpp \
 	src/workshop/views/leaving/leaving.cpp \
 	src/workshop/views/machine/machine.cpp \
+	src/workshop/views/mixer/mixer.cpp \
 	src/workshop/views/motion/motion.cpp \
 	src/workshop/views/new_scene/new_scene.cpp \
 	src/workshop/views/output/output.cpp \
@@ -1469,6 +1473,7 @@ HEADERS = \
 	src/sound/formats/vorbis/setup/setup.h \
 	src/sound/formats/vorbis/transform/transform.h \
 	src/sound/formats/wav/wav.h \
+	src/sound/mixing/altering/altering.h \
 	src/sound/mixing/command_queue/command_queue.h \
 	src/sound/mixing/desk/desk.h \
 	src/sound/mixing/levels/levels.h \
@@ -1654,6 +1659,7 @@ HEADERS = \
 	src/tests/meshes_tests/meshes_tests.h \
 	src/tests/mirror_tests/mirror_tests.h \
 	src/tests/mixer_tests/mixer_tests.h \
+	src/tests/mixing_tests/mixing_tests.h \
 	src/tests/models_tests/models_tests.h \
 	src/tests/modules_tests/modules_tests.h \
 	src/tests/monitors_tests/monitors_tests.h \
@@ -1806,6 +1812,7 @@ HEADERS = \
 	src/workshop/machining/machining.h \
 	src/workshop/making/making.h \
 	src/workshop/mcp/mcp.h \
+	src/workshop/mixing/mixing.h \
 	src/workshop/naming/naming.h \
 	src/workshop/networking/networking.h \
 	src/workshop/opening/opening.h \
@@ -1856,6 +1863,7 @@ HEADERS = \
 	src/workshop/views/layers/layers.h \
 	src/workshop/views/leaving/leaving.h \
 	src/workshop/views/machine/machine.h \
+	src/workshop/views/mixer/mixer.h \
 	src/workshop/views/motion/motion.h \
 	src/workshop/views/new_scene/new_scene.h \
 	src/workshop/views/output/output.h \

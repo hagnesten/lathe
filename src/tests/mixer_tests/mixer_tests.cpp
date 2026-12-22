@@ -345,6 +345,9 @@ void tests::mixer_buses_apply_gain_mute_solo_and_sends ( check& report ) {
 	mix.set_bus_send ( music, 0, echo, 0.5f );
 	mix.mix_planes ( out.planes, 256 );
 	report.close ( out.planes [ 0 ] [ 200 ], 0.375, 1e-7, "a send adds a share of the bus to another" );
+	report.close ( mix.take_peak ( echo ), 0.125, 1e-7, "each bus keeps the peak it reached" );
+	report.close ( mix.take_peak ( MIXER_MASTER ), 0.375, 1e-7, "the master what is heard of them all" );
+	report.close ( mix.take_peak ( echo ), 0.0, 0.0, "until it is read" );
 	mix.finish ( );
 
 }

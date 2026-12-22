@@ -25,6 +25,10 @@
 #define PROFILER_LANE_LOADING 2
 #define PROFILER_LANE_MEMORY 3
 #define PROFILER_LANE_NETWORK 4
+#define PROFILER_LANE_SOUND 5
+#define PROFILER_LANE_SHARED 5
+#define PROFILER_SOUND_FLOOR -60.0f
+#define PROFILER_SOUND_WORDS 180.0f
 #define PROFILER_RINGS 5
 
 namespace workshop {
@@ -90,6 +94,8 @@ namespace workshop {
 	void views_profiler_lane ( const shell& made, const tools::profile_frame& frame, const profiler_box& box, const profiler_lane_box& lane, graphics::canvas& paint );
 
 	void views_profiler_memory ( const shell& made, const tools::profile_frame& frame, const profiler_box& box, const profiler_lane_box& lane, graphics::canvas& paint );
+
+	void views_profiler_sound ( const shell& made, const tools::profile_frame& frame, const profiler_box& box, const profiler_lane_box& lane, graphics::canvas& paint );
 
 	stock::text views_profiler_network ( const tools::profile_counts& counts );
 

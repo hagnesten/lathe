@@ -569,15 +569,16 @@ void workshop::views_profiler_layout ( const shell& made, const tools::profile_f
 	for ( const tools::profile_pass& pass : frame.passes )
 		gpu_rows = stock::max ( gpu_rows, pass.depth + 1 );
 
-	const int32_t kinds [ 4 ] = { PROFILER_LANE_GPU, PROFILER_LANE_LOADING, PROFILER_LANE_MEMORY, PROFILER_LANE_NETWORK };
+	const int32_t kinds [ PROFILER_LANE_SHARED ] = { PROFILER_LANE_GPU, PROFILER_LANE_LOADING, PROFILER_LANE_MEMORY, PROFILER_LANE_SOUND, PROFILER_LANE_NETWORK };
+	const int32_t rows [ PROFILER_LANE_SHARED ] = { stock::min ( gpu_rows, PROFILER_ROWS_MOST ), 1, 1, frame.counts.levels.count ( ) + 1, 1 };
 
-	for ( int32_t k = 0; k < 4; k++ ) {
+	for ( int32_t k = 0; k < PROFILER_LANE_SHARED; k++ ) {
 
 		profiler_lane_box lane;
 
 		lane.kind = kinds [ k ];
 		lane.lane = -1;
-		lane.rows = kinds [ k ] == PROFILER_LANE_GPU ? stock::min ( gpu_rows, PROFILER_ROWS_MOST ) : 1;
+		lane.rows = rows [ k ];
 		lane.top = top;
 		lane.height = static_cast < float > ( lane.rows ) * PROFILER_ROW + PROFILER_LANE_PAD * 2.0f;
 		out.lanes.push ( lane );
@@ -669,7 +670,7 @@ void workshop::views_profiler_timeline_draw ( void* given, graphics::canvas& pai
 
 	if ( !frame ) {
 
-		views_profiler_words ( made, paint, "Pick a frame in the chart above to see its timeline: threads, graphics card, loading, memory and network", x + made.look.space, y + made.look.space, dim, width - made.look.space * 2.0f );
+		views_profiler_words ( made, paint, "Pick a frame in the chart above to see its timeline: threads, graphics card, loading, memory, sound and network", x + made.look.space, y + made.look.space, dim, width - made.look.space * 2.0f );
 
 		return;
 
@@ -697,6 +698,8 @@ void workshop::views_profiler_timeline_draw ( void* given, graphics::canvas& pai
 			named.add ( "loading" );
 		else if ( lane.kind == PROFILER_LANE_MEMORY )
 			named.add ( "memory" );
+		else if ( lane.kind == PROFILER_LANE_SOUND )
+			named.add ( "sound" );
 		else
 			named.add ( "network" );
 
@@ -780,6 +783,14 @@ void workshop::views_profiler_lane ( const shell& made, const tools::profile_fra
 
 	}
 
+	if ( lane.kind == PROFILER_LANE_SOUND ) {
+
+		views_profiler_sound ( made, frame, box, lane, paint );
+
+		return;
+
+	}
+
 	if ( frame.counts.links <= 0 ) {
 
 		views_profiler_words ( made, paint, capture.network_note.get ( ), box.left + made.look.space, words_y, dim, box.right - box.left - made.look.space );
@@ -789,6 +800,49 @@ void workshop::views_profiler_lane ( const shell& made, const tools::profile_fra
 	}
 
 	views_profiler_words ( made, paint, views_profiler_network ( frame.counts ).get ( ), box.left + made.look.space, words_y, dim, box.right - box.left - made.look.space );
+
+}
+
+void workshop::views_profiler_sound ( const shell& made, const tools::profile_frame& frame, const profiler_box& box, const profiler_lane_box& lane, graphics::canvas& paint ) {
+
+	const tools::profile_capture& capture = made.profiling.capture;
+	const tools::profile_counts& counts = frame.counts;
+	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
+	float left = box.left + made.look.space;
+	float room = box.right - left;
+	float text_y = lane.top + PROFILER_LANE_PAD + stock::round ( ( PROFILER_ROW - made.look.text ) * 0.5f ) - 2.0f;
+	stock::writer said;
+
+	if ( counts.levels.empty ( ) ) {
+
+		views_profiler_words ( made, paint, "No game was playing in this frame", left, text_y, dim, room );
+
+		return;
+
+	}
+
+	said.number ( counts.voices ).add ( counts.voices == 1 ? " voice heard, " : " voices heard, " ).number ( counts.silent_voices ).add ( " silent" );
+	views_profiler_words ( made, paint, said.get ( ), left, text_y, dim, room );
+
+	for ( int32_t l = 0; l < counts.levels.count ( ); l++ ) {
+
+		const tools::profile_level& level = counts.levels [ l ];
+		float down = static_cast < float > ( l + 1 ) * PROFILER_ROW;
+		float share = stock::clamp ( 1.0f - level.decibels / PROFILER_SOUND_FLOOR, 0.0f, 1.0f );
+		float wide = stock::round ( share * stock::max ( 0.0f, room - PROFILER_SOUND_WORDS ) );
+
+		said.clear ( );
+		said.add ( tools::capture_name_text ( capture, level.name ) ).letter ( ' ' );
+
+		if ( level.decibels <= PROFILER_SOUND_FLOOR )
+			said.add ( "quiet" );
+		else
+			said.fixed ( static_cast < double > ( level.decibels ), 1 ).add ( " dB" );
+
+		views_profiler_words ( made, paint, said.get ( ), left, text_y + down, dim, PROFILER_SOUND_WORDS - made.look.space );
+		graphics::canvas_rectangle ( paint, left + PROFILER_SOUND_WORDS, lane.top + PROFILER_LANE_PAD + down + 1.0f, wide, PROFILER_ROW - 3.0f, gui::style_color ( made.look, level.decibels > 0.0f ? gui::tone::DANGER : gui::tone::ACCENT ) );
+
+	}
 
 }
 

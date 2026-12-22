@@ -24,6 +24,7 @@
 #include "workshop/views/turned/turned.h"
 #include "workshop/views/interface/interface.h"
 #include "workshop/views/machine/machine.h"
+#include "workshop/views/mixer/mixer.h"
 #include "workshop/views/errors/errors.h"
 #include "workshop/views/output/output.h"
 #include "workshop/views/references/references.h"
@@ -79,6 +80,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.animation = &made.animation;
 	at.profiling = &made.profiling;
 	at.machine = &made.machine;
+	at.mixing = &made.mixing;
 	at.window_wanted = &made.window_wanted;
 	at.theme = &made.theme_mode;
 	at.code_file = &made.code_wanted;
@@ -146,6 +148,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 		versioning_poll ( made.changes );
 
 	views_code_check ( made );
+	mixing_listen ( made.mixing, made.play );
 
 	if ( made.doc && made.doc->in && !made.play.playing )
 		animation::reaching_solve_all ( *made.doc->in );
@@ -706,6 +709,8 @@ void workshop::shell_view ( shell& made, int32_t view ) {
 		views_interface ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::MACHINE ) )
 		views_machine ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::MIXER ) )
+		views_mixer ( made );
 
 }
 
@@ -1086,7 +1091,7 @@ float workshop::shell_list_height ( const shell& made, float top, int32_t rows, 
 
 gui::glyph workshop::shell_view_glyph ( int32_t view ) {
 
-	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::CHART, gui::glyph::LAYERS, gui::glyph::SAVE, gui::glyph::BRANCH, gui::glyph::PIN, gui::glyph::INFO, gui::glyph::PICTURE, gui::glyph::BOX };
+	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::CHART, gui::glyph::LAYERS, gui::glyph::SAVE, gui::glyph::BRANCH, gui::glyph::PIN, gui::glyph::INFO, gui::glyph::PICTURE, gui::glyph::BOX, gui::glyph::SOUND };
 
 	return view >= 0 && view < DOCK_VIEWS ? shapes [ view ] : gui::glyph::FILE;
 
@@ -2204,6 +2209,7 @@ bool workshop::shell_profile_frame ( shell& made, int64_t draws, int64_t triangl
 	counts.gpu_frame = gpu_frame;
 	counts.entities = in ? world::world_count ( *in ) : 0;
 	networking_counts ( made.network, counts );
+	mixing_counts ( made.mixing, made.profiling.capture, counts );
 
 	return profiling_frame ( made.profiling, counts );
 

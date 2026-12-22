@@ -45,6 +45,7 @@
 #include "workshop/figures/figures.h"
 #include "workshop/machining/machining.h"
 #include "workshop/scripting/scripting.h"
+#include "workshop/mixing/mixing.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -749,8 +750,8 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	add ( "component_add", "Add component", "Adds a component with its default values.", "Component/Add", "", "attach", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_component_add, component );
 	add ( "component_remove", "Remove component", "Removes a component from an entity.", "Component/Remove", "", "detach delete", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_component_remove, stock::move ( component ) );
 	add ( "field_set", "Set field", "Sets one field of a component, adding the component if needed.", "Component/Set field", "", "value property change", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_field_set, stock::move ( field ) );
-	add ( "edit_undo", "Undo", "Undoes the last step.", "Edit/Undo", "Ctrl+Z", "back revert", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, false, actions_edit_undo, stock::list < action_argument > ( ) );
-	add ( "edit_redo", "Redo", "Redoes the last undone step.", "Edit/Redo", "Ctrl+Y", "again forward", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, false, actions_edit_redo, stock::list < action_argument > ( ) );
+	add ( "edit_undo", "Undo", "Undoes the last step.", "Edit/Undo", "Ctrl+Z", "back revert", ACTION_NEEDS_DOCUMENT, false, actions_edit_undo, stock::list < action_argument > ( ) );
+	add ( "edit_redo", "Redo", "Redoes the last undone step.", "Edit/Redo", "Ctrl+Y", "again forward", ACTION_NEEDS_DOCUMENT, false, actions_edit_redo, stock::list < action_argument > ( ) );
 
 	stock::list < action_argument > ship;
 
@@ -802,6 +803,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	bodies_register ( registry );
 	machining_register ( registry );
 	scripting_register ( registry );
+	mixing_register ( registry );
 
 }
 
@@ -983,6 +985,14 @@ bool workshop::actions_field_set ( action_context& at, const action_values& give
 
 bool workshop::actions_edit_undo ( action_context& at, const action_values& given, action_result& out ) {
 
+	if ( at.playing && at.doc->at > 0 && !mixing_step ( at.doc->steps [ at.doc->at - 1 ] ) ) {
+
+		out.message = stock::text ( "the last step changed the scene, which stays as it is while the game plays" );
+
+		return false;
+
+	}
+
 	if ( !journal_undo ( *at.doc ) ) {
 
 		out.message = stock::text ( "there is nothing to undo" );
@@ -998,6 +1008,14 @@ bool workshop::actions_edit_undo ( action_context& at, const action_values& give
 }
 
 bool workshop::actions_edit_redo ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( at.playing && at.doc->at < at.doc->steps.count ( ) && !mixing_step ( at.doc->steps [ at.doc->at ] ) ) {
+
+		out.message = stock::text ( "the next step changes the scene, which stays as it is while the game plays" );
+
+		return false;
+
+	}
 
 	if ( !journal_redo ( *at.doc ) ) {
 

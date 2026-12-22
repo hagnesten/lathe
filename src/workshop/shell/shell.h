@@ -29,6 +29,7 @@
 #include "workshop/pacing/pacing.h"
 #include "workshop/profiling/profiling.h"
 #include "workshop/machining/machining.h"
+#include "workshop/mixing/mixing.h"
 #include "workshop/referencing/referencing.h"
 #include "workshop/versioning/versioning.h"
 #include "workshop/recovering/recovering.h"
@@ -427,6 +428,7 @@ namespace workshop {
 		os::monitor_hdr hdr_facts;
 		profiling_state profiling;
 		machine_sheet machine;
+		mixing_sheet mixing;
 		bool import_asked = false;
 		bool script_asked = false;
 		content::asset_database assets;

@@ -32,6 +32,14 @@ bool tests::profiler_sample ( tools::profile_capture& capture ) {
 		counts.triangles = 1000 + f;
 		counts.entities = 5;
 		counts.gpu_frame = static_cast < uint64_t > ( 100 + f );
+		counts.voices = 3 + f;
+		counts.silent_voices = f;
+
+		tools::profile_level level;
+
+		level.name = tools::capture_name ( capture, "music" );
+		level.decibels = -6.5f - static_cast < float > ( f );
+		counts.levels.push ( level );
 		tools::capture_frame ( capture, counts );
 
 	}
@@ -88,11 +96,15 @@ bool tests::profiler_same ( const tools::profile_capture& a, const tools::profil
 		const tools::profile_frame& x = *tools::capture_at ( a, i );
 		const tools::profile_frame& y = *tools::capture_at ( b, i );
 
-		if ( x.number != y.number || x.start != y.start || x.length != y.length || x.counts.draws != y.counts.draws || x.counts.triangles != y.counts.triangles || x.counts.entities != y.counts.entities || x.counts.ticks != y.counts.ticks || x.counts.gpu_frame != y.counts.gpu_frame || x.gpu_done != y.gpu_done || x.gpu_length != y.gpu_length )
+		if ( x.number != y.number || x.start != y.start || x.length != y.length || x.counts.draws != y.counts.draws || x.counts.triangles != y.counts.triangles || x.counts.entities != y.counts.entities || x.counts.ticks != y.counts.ticks || x.counts.gpu_frame != y.counts.gpu_frame || x.counts.voices != y.counts.voices || x.counts.silent_voices != y.counts.silent_voices || x.gpu_done != y.gpu_done || x.gpu_length != y.gpu_length )
 			return false;
 
-		if ( x.marks.count ( ) != y.marks.count ( ) || x.passes.count ( ) != y.passes.count ( ) )
+		if ( x.marks.count ( ) != y.marks.count ( ) || x.passes.count ( ) != y.passes.count ( ) || x.counts.levels.count ( ) != y.counts.levels.count ( ) )
 			return false;
+
+		for ( int32_t l = 0; l < x.counts.levels.count ( ); l++ )
+			if ( x.counts.levels [ l ].decibels != y.counts.levels [ l ].decibels || !stock::equal ( tools::capture_name_text ( a, x.counts.levels [ l ].name ), tools::capture_name_text ( b, y.counts.levels [ l ].name ) ) )
+				return false;
 
 		for ( int32_t t = 0; t < a.tags; t++ )
 			if ( x.memory [ t ] != y.memory [ t ] || x.blocks [ t ] != y.blocks [ t ] )
@@ -193,6 +205,11 @@ void tests::profiler_refuses_damaged_captures_with_reasons ( check& report ) {
 
 	bytes = good;
 	bytes.cut ( bytes.count ( ) - 8 );
+	tools::saving_seal ( bytes );
+	report.expect ( profiler_refused ( bytes, "claims 1 bus levels, more than the file has left", why ), why.get ( ) );
+
+	bytes = good;
+	bytes.cut ( bytes.count ( ) - 14 );
 	tools::saving_seal ( bytes );
 	report.expect ( profiler_refused ( bytes, "cut short", why ), why.get ( ) );
 

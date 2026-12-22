@@ -39,6 +39,13 @@ namespace tools {
 
 	};
 
+	struct profile_level {
+
+		int32_t name = 0;
+		float decibels = 0.0f;
+
+	};
+
 	struct profile_counts {
 
 		int64_t draws = 0;
@@ -53,6 +60,9 @@ namespace tools {
 		int32_t loss = 0;
 		int32_t snapshot = 0;
 		int32_t corrections = 0;
+		int32_t voices = 0;
+		int32_t silent_voices = 0;
+		stock::list < profile_level > levels;
 
 	};
 

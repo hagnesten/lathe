@@ -500,6 +500,7 @@
     <ClCompile Include="src\sound\formats\vorbis\setup\setup.cpp" />
     <ClCompile Include="src\sound\formats\vorbis\transform\transform.cpp" />
     <ClCompile Include="src\sound\formats\wav\wav.cpp" />
+    <ClCompile Include="src\sound\mixing\altering\altering.cpp" />
     <ClCompile Include="src\sound\mixing\command_queue\command_queue.cpp" />
     <ClCompile Include="src\sound\mixing\desk\desk.cpp" />
     <ClCompile Include="src\sound\mixing\levels\levels.cpp" />
@@ -673,6 +674,7 @@
     <ClCompile Include="src\tests\meshes_tests\meshes_tests.cpp" />
     <ClCompile Include="src\tests\mirror_tests\mirror_tests.cpp" />
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp" />
+    <ClCompile Include="src\tests\mixing_tests\mixing_tests.cpp" />
     <ClCompile Include="src\tests\models_tests\models_tests.cpp" />
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp" />
     <ClCompile Include="src\tests\monitors_tests\monitors_tests.cpp" />
@@ -824,6 +826,7 @@
     <ClCompile Include="src\workshop\machining\machining.cpp" />
     <ClCompile Include="src\workshop\making\making.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
+    <ClCompile Include="src\workshop\mixing\mixing.cpp" />
     <ClCompile Include="src\workshop\naming\naming.cpp" />
     <ClCompile Include="src\workshop\networking\networking.cpp" />
     <ClCompile Include="src\workshop\opening\opening.cpp" />
@@ -874,6 +877,7 @@
     <ClCompile Include="src\workshop\views\layers\layers.cpp" />
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp" />
     <ClCompile Include="src\workshop\views\machine\machine.cpp" />
+    <ClCompile Include="src\workshop\views\mixer\mixer.cpp" />
     <ClCompile Include="src\workshop\views\motion\motion.cpp" />
     <ClCompile Include="src\workshop\views\new_scene\new_scene.cpp" />
     <ClCompile Include="src\workshop\views\output\output.cpp" />
@@ -1423,6 +1427,7 @@
     <ClInclude Include="src\sound\formats\vorbis\setup\setup.h" />
     <ClInclude Include="src\sound\formats\vorbis\transform\transform.h" />
     <ClInclude Include="src\sound\formats\wav\wav.h" />
+    <ClInclude Include="src\sound\mixing\altering\altering.h" />
     <ClInclude Include="src\sound\mixing\command_queue\command_queue.h" />
     <ClInclude Include="src\sound\mixing\desk\desk.h" />
     <ClInclude Include="src\sound\mixing\levels\levels.h" />
@@ -1608,6 +1613,7 @@
     <ClInclude Include="src\tests\meshes_tests\meshes_tests.h" />
     <ClInclude Include="src\tests\mirror_tests\mirror_tests.h" />
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h" />
+    <ClInclude Include="src\tests\mixing_tests\mixing_tests.h" />
     <ClInclude Include="src\tests\models_tests\models_tests.h" />
     <ClInclude Include="src\tests\modules_tests\modules_tests.h" />
     <ClInclude Include="src\tests\monitors_tests\monitors_tests.h" />
@@ -1760,6 +1766,7 @@
     <ClInclude Include="src\workshop\machining\machining.h" />
     <ClInclude Include="src\workshop\making\making.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
+    <ClInclude Include="src\workshop\mixing\mixing.h" />
     <ClInclude Include="src\workshop\naming\naming.h" />
     <ClInclude Include="src\workshop\networking\networking.h" />
     <ClInclude Include="src\workshop\opening\opening.h" />
@@ -1810,6 +1817,7 @@
     <ClInclude Include="src\workshop\views\layers\layers.h" />
     <ClInclude Include="src\workshop\views\leaving\leaving.h" />
     <ClInclude Include="src\workshop\views\machine\machine.h" />
+    <ClInclude Include="src\workshop\views\mixer\mixer.h" />
     <ClInclude Include="src\workshop\views\motion\motion.h" />
     <ClInclude Include="src\workshop\views\new_scene\new_scene.h" />
     <ClInclude Include="src\workshop\views\output\output.h" />

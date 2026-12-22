@@ -93,6 +93,41 @@ mood underwater effect world low_pass on frequency 500
 
 While the game plays, Lathe looks at the mixer file twice a second. When it changes, the new buses, gains, mutes, solos, sends and effect settings glide in over a few milliseconds and every playing sound carries on: a bus keeps its place by name, a new bus opens, and a removed bus closes and its sounds move to the master. An effect of the same kind and name keeps running with its new settings, wherever it moved on its bus, so a reverb's tail is not cut; a new one fades in. A broken file is not taken; the mixer keeps the last good one and says what is wrong. `voices` and `limiter` take effect the next time the game starts.
 
+## The Mixer view
+
+![The Mixer view of a paused game: a strip for each bus with its effects, sends, fader and level meter, and the voices and limiter of the whole mixer on the right](../media/mixer.png)
+
+Window, Mixer (`view_show view=mixer`) edits the mixer file, with the game playing or not. A project without a mixer gets a Create mixer button. Each bus is a strip, the master first:
+
+| Part of a strip | Does |
+| --- | --- |
+| Name, and the bus it plays into | Type a new name, which is changed wherever the file uses it, or pick another parent. The bin removes the bus; the buses that played into it play into its parent |
+| Effects | The box turns an effect on or off, a click on its name shows its settings on the right, and Add effect puts one at the end |
+| Sends | Each with its level in decibels. Add send lists only the buses it can go to without feeding back |
+| Fader and meter | Drag the fader; a double click puts it at 0 dB. The meter shows the loudest sample since the last frame, falling at 24 dB a second while the game runs and holding while it is paused, and is red above 0 dB |
+| Level, M and S | The fader's level as a number, typed or dragged; mute; solo |
+
+The strips stay side by side and narrow a little to fit. When there are more than fit, the wheel moves them sideways; in a view too short for a whole strip the wheel goes up and down instead, and Shift with the wheel goes sideways.
+
+The pane on the right holds the picked effect's settings, or the voices and limiter of the whole mixer when no effect is picked. A fader or a number is heard while it is dragged, and letting go writes the file as one undo step. Undo and redo of mixer steps work while the game plays.
+
+Mood picks one of the file's [moods](#moods). While one is picked, its name and time are in the pane, levels, effect settings and effect switches are set in that mood alone, the arrow beside a level takes that level out of the mood again, and a playing game glides into it. While the game plays, the bar counts the voices heard and silent and says how far the limiter turns the sound down; the [profiler](profiler.md#the-profiler-view) keeps the voices and levels of every frame.
+
+The view writes the file whole, so it does not keep `#` comments.
+
+| Action | Does |
+| --- | --- |
+| `mixer_create [path=main.mixer]` | Makes a mixer file with only the master bus and names it in the project |
+| `mixer_bus_add name=... [parent=...]`, `mixer_bus_remove bus=...` | Adds or removes a bus |
+| `mixer_bus_set bus=... [name=...] [parent=...] [gain=...] [mute=...] [solo=...] [mood=...]` | Changes what it is given; with `mood`, the gain is set in that mood |
+| `mixer_send_set bus=... to=... [level=0]`, `mixer_send_remove bus=... to=...` | Adds a send, sets its level, or removes it |
+| `mixer_effect_add bus=... kind=... [name=...]`, `mixer_effect_remove bus=... effect=...`, `mixer_effect_move bus=... effect=... place=0` | Adds, removes or reorders effects |
+| `mixer_effect_set bus=... effect=... [setting=... value=...] [on=...] [name=...] [key=...] [mood=...]` | Changes one setting of an effect, or turns it on or off, in the mixer or in a mood |
+| `mixer_mood_add name=... [seconds=0.5]`, `mixer_mood_set name=... [seconds=...] [rename=...]`, `mixer_mood_remove name=...` | Adds, changes or removes a mood |
+| `mixer_mood_clear name=... bus=... [effect=...]` | Takes a bus's gain, or one of its effects, out of a mood |
+| `mixer_mood_play [name=...] [seconds=...]` | Glides the playing game into a mood, or back out with no name |
+| `mixer_limits [voices=...] [mixed=...] [ceiling=...] [release=...]` | Changes the voice counts and the limiter |
+
 ## Playing on a bus
 
 A `sound_3d` names its bus in its `bus` field. Empty, or a name the mixer file does not have, is the master bus; changing it moves the playing sound to the new bus without starting it over.

@@ -49,11 +49,13 @@ bool sound::mixer::start ( const mixer_settings& wanted ) {
 	lineup = static_cast < int32_t* > ( stock::allocate ( static_cast < int64_t > ( settings.voices ) * sizeof ( int32_t ), stock::memory_tag::SOUND ) );
 	memory = static_cast < float* > ( stock::allocate_zeroed ( floats * static_cast < int64_t > ( sizeof ( float ) ), stock::memory_tag::SOUND ) );
 	claimed = static_cast < stock::atomic < int32_t >* > ( stock::allocate ( static_cast < int64_t > ( settings.buses ) * sizeof ( stock::atomic < int32_t > ), stock::memory_tag::SOUND ) );
+	peaks = static_cast < stock::atomic < uint32_t >* > ( stock::allocate ( static_cast < int64_t > ( settings.buses ) * sizeof ( stock::atomic < uint32_t > ), stock::memory_tag::SOUND ) );
 
 	for ( int32_t i = 0; i < settings.buses; i++ ) {
 
 		stock::construct < stock::atomic < int32_t > > ( claimed + i );
 		claimed [ i ].store ( i == MIXER_MASTER ? 1 : 0 );
+		stock::construct < stock::atomic < uint32_t > > ( peaks + i );
 
 	}
 
@@ -142,7 +144,9 @@ void sound::mixer::finish ( ) {
 	stock::release ( lineup );
 	stock::release ( memory );
 	stock::release ( claimed );
+	stock::release ( peaks );
 	claimed = nullptr;
+	peaks = nullptr;
 	voices = nullptr;
 	reports = nullptr;
 	buses = nullptr;
@@ -696,6 +700,7 @@ void sound::mixer::mix_block ( int32_t frames ) {
 	mix_buses ( frames );
 	master.lowest = 1.0f;
 	master.process ( buses [ MIXER_MASTER ].planes, frames );
+	note_peak ( MIXER_MASTER, frames );
 	clock += frames;
 	clock_shown.store ( clock );
 	playing_shown.store ( playing_now );
@@ -1312,6 +1317,8 @@ void sound::mixer::mix_buses ( int32_t frames ) {
 		if ( id == MIXER_MASTER )
 			continue;
 
+		note_peak ( id, frames );
+
 		bus& parent = buses [ each.parent ];
 
 		for ( int32_t c = 0; c < channels; c++ )
@@ -1355,6 +1362,31 @@ void sound::mixer::mix_buses ( int32_t frames ) {
 		}
 
 	}
+
+}
+
+void sound::mixer::note_peak ( int32_t id, int32_t frames ) {
+
+	float most = 0.0f;
+
+	for ( int32_t c = 0; c < settings.channels; c++ )
+		for ( int32_t i = 0; i < frames; i++ )
+			most = stock::max ( most, stock::abs ( buses [ id ].planes [ c ] [ i ] ) );
+
+	uint32_t noted = stock::float_bits ( most );
+	uint32_t known = peaks [ id ].load ( );
+
+	while ( noted > known && !peaks [ id ].swap_if ( known, noted ) )
+		stock::cpu_rest ( );
+
+}
+
+float sound::mixer::take_peak ( int32_t which ) {
+
+	if ( !started ( ) || which < 0 || which >= settings.buses )
+		return 0.0f;
+
+	return stock::float_from_bits ( peaks [ which ].exchange ( 0 ) );
 
 }
 

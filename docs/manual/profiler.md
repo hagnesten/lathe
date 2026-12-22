@@ -12,7 +12,7 @@ The Profiler is a tab view like the others. `workspace_use name=Profile` arrange
 | --- | --- |
 | Bar | Record, which becomes Pause while recording; Clear; Open capture, which picks a `.profile` file with the system's file dialog, or writes `profiler_open file=` into the console's command line where there is none; Save capture, which writes `profiler_save file=` into the console's command line; how many frames the ring keeps, 120 to 4000, where picking a size starts a fresh recording; Slowest frame; and the picked frame's time, graphics card time, ticks and draw calls, or the picked marker's times |
 | Frame chart | One bar for each kept frame, the newest on the right, its height the frame's time, stacked by the kinds of the main thread's outermost markers and topped in gray by time no marker covers. Lines mark 60 and 30 frames a second, the gold line is the total memory of each frame, and the picked frame is outlined. A click, or a drag along the chart, picks a frame with `profiler_pick` |
-| Timeline | The picked frame. A ruler in milliseconds or microseconds over a lane for each thread that marked anything, the main thread first, its markers nested in rows; then the graphics card's passes on its own clock, the files loaded by any thread, the memory of each tag as a strip sized by bytes, and the network. The wheel zooms around the pointer and a drag pans, both through `profiler_view`; a double click fits the whole frame; Shift and the wheel, or the wheel over the lane names, scrolls the lanes. A click on a marker or pass picks it: its name, length, self time, start and thread show in the bar, and every marker of the same name is outlined |
+| Timeline | The picked frame. A ruler in milliseconds or microseconds over a lane for each thread that marked anything, the main thread first, its markers nested in rows; then the graphics card's passes on its own clock, the files loaded by any thread, the memory of each tag as a strip sized by bytes, the sound, with the voices heard and silent and a level bar for each bus of the mixer, and the network. The wheel zooms around the pointer and a drag pans, both through `profiler_view`; a double click fits the whole frame; Shift and the wheel, or the wheel over the lane names, scrolls the lanes. A click on a marker or pass picks it: its name, length, self time, start and thread show in the bar, and every marker of the same name is outlined |
 | Marker table | Each marker name in the picked frame with its kind, calls, self time and total time, the kind's color beside it. A click on Marker, Calls, Self or Total sorts by it with `profiler_sort`, and a second click turns the order around; a click on a row outlines that marker in the timeline |
 
 The picture above is `lathe new games Sandbox`, then `lathe --editor --project games/Sandbox/project/Sandbox.project --play-ticks 60 --workspace Profile --profile 120 --shot docs/media/profiler.png --size 1920x1080 --reference`. `--profile N` plays the game for N frames before the shot with the profiler keeping all of them, each frame built, painted and drawn as in the editor's window on the graphics card, or on the reference renderer when there is no Vulkan device, and then picks a recent frame; the shot itself is drawn by the reference renderer.
@@ -21,7 +21,7 @@ The picture above is `lathe new games Sandbox`, then `lathe --editor --project g
 
 Recording keeps a ring of the newest frames, 300 unless `frames` says otherwise. A frame is one pass of the editor's loop: the window's events, the game's ticks, building the interface, painting, drawing, presenting and waiting for the frame rate cap, each marked, so the frame's time is the time from one frame to the next. Pausing keeps the frames to look at; recording again goes on from where it stopped, with the frame numbers following on. The ring starts empty again when its size changes, after a capture was opened, or with Clear.
 
-Each frame also keeps the draw calls and triangles the graphics device counted, the entities in the world, the ticks run, and the bytes and blocks of every memory tag ([memory](#memory-loading-and-network)).
+Each frame also keeps the draw calls and triangles the graphics device counted, the entities in the world, the ticks run, the voices heard and silent, every bus's peak level since the frame before ([sound.md](sound.md#the-mixer-view)), and the bytes and blocks of every memory tag ([memory](#memory-loading-and-network)).
 
 ### What is marked
 
@@ -76,11 +76,11 @@ A command that succeeded but left memory behind then returns 1, so a build scrip
 
 | Part | Holds |
 | --- | --- |
-| Header | `LPROFILE`, version 1, the counts of frames, names, lanes and memory tags, and flags, which are 0 |
+| Header | `LPROFILE`, version 3, the counts of frames, names, lanes and memory tags, and flags, which are 0 |
 | Names | Each marker and pass name as a 16-bit length and UTF-8, at most 1,024 bytes |
 | Lanes | Each thread's name and id |
 | Memory tags | Each tag's name, then the graphics card note and the network note |
-| Frames | Each frame's number, start, length, draw calls, triangles, entities, ticks, bytes sent and received, graphics card frame and time, the bytes and blocks of every tag, then its markers (start, length, self time, name, lane, depth, kind, value and flags, 40 bytes each) and its passes (start, length, name and depth, 24 bytes each) |
+| Frames | Each frame's number, start, length, draw calls, triangles, entities, ticks, bytes sent and received, voices heard and silent, graphics card frame and time, the bytes and blocks of every tag, then its markers (start, length, self time, name, lane, depth, kind, value and flags, 40 bytes each), its passes (start, length, name and depth, 24 bytes each) and its bus levels (name and decibels, 8 bytes each) |
 | Checksum | CRC-32 of everything before it |
 
 A file that is too short, has another magic number or version, fails its checksum, claims more frames, markers or passes than it holds, names a name or lane that is not there, has frames out of order or a marker that does not fit inside its frame, or has bytes left over is refused, and the reason is shown. Comparing two captures and profiling a game on another machine are not built yet.

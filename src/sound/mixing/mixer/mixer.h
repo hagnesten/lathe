@@ -118,6 +118,7 @@ namespace sound {
 		int64_t clock = 0;
 		stock::atomic < uint32_t > cursor;
 		stock::atomic < int32_t >* claimed = nullptr;
+		stock::atomic < uint32_t >* peaks = nullptr;
 		stock::atomic < int64_t > clock_shown;
 		stock::atomic < int64_t > blocks_shown;
 		stock::atomic < int32_t > playing_shown;
@@ -201,6 +202,8 @@ namespace sound {
 
 		mixer_counts counts ( ) const;
 
+		float take_peak ( int32_t which );
+
 		int32_t latency ( ) const;
 
 		bool send ( const mixer_command& command );
@@ -232,6 +235,8 @@ namespace sound {
 		void render_voice ( voice& each, int32_t offset, int32_t frames );
 
 		void mix_buses ( int32_t frames );
+
+		void note_peak ( int32_t id, int32_t frames );
 
 		void run_inserts ( bus& each, int32_t frames );
 

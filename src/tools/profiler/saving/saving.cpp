@@ -2,6 +2,7 @@
 #include "stock/codecs/crc/crc.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/strings/writer/writer.h"
 #include "os/files/files/files.h"
@@ -232,6 +233,8 @@ void tools::saving_write ( const profile_capture& from, stock::list < uint8_t >&
 		saving_u32 ( out, static_cast < uint32_t > ( one.counts.loss ) );
 		saving_u32 ( out, static_cast < uint32_t > ( one.counts.snapshot ) );
 		saving_u32 ( out, static_cast < uint32_t > ( one.counts.corrections ) );
+		saving_u32 ( out, static_cast < uint32_t > ( one.counts.voices ) );
+		saving_u32 ( out, static_cast < uint32_t > ( one.counts.silent_voices ) );
 		saving_u32 ( out, one.gpu_done ? 1u : 0u );
 		saving_u32 ( out, 0 );
 		saving_u64 ( out, static_cast < uint64_t > ( one.gpu_length ) );
@@ -270,6 +273,15 @@ void tools::saving_write ( const profile_capture& from, stock::list < uint8_t >&
 			saving_u64 ( out, static_cast < uint64_t > ( pass.length ) );
 			saving_u32 ( out, static_cast < uint32_t > ( pass.name ) );
 			saving_u32 ( out, static_cast < uint32_t > ( pass.depth ) );
+
+		}
+
+		saving_u32 ( out, static_cast < uint32_t > ( one.counts.levels.count ( ) ) );
+
+		for ( const profile_level& level : one.counts.levels ) {
+
+			saving_u32 ( out, static_cast < uint32_t > ( level.name ) );
+			saving_u32 ( out, stock::float_bits ( level.decibels ) );
 
 		}
 
@@ -457,6 +469,8 @@ bool tools::saving_read_frame ( saving_reader& in, profile_capture& into, int32_
 	frame.counts.loss = static_cast < int32_t > ( in.u32 ( ) );
 	frame.counts.snapshot = static_cast < int32_t > ( in.u32 ( ) );
 	frame.counts.corrections = static_cast < int32_t > ( in.u32 ( ) );
+	frame.counts.voices = static_cast < int32_t > ( in.u32 ( ) );
+	frame.counts.silent_voices = static_cast < int32_t > ( in.u32 ( ) );
 
 	uint32_t flags = in.u32 ( );
 	uint32_t spare = in.u32 ( );
@@ -472,7 +486,7 @@ bool tools::saving_read_frame ( saving_reader& in, profile_capture& into, int32_
 
 	}
 
-	if ( frame.length < 0 || frame.counts.draws < 0 || frame.counts.triangles < 0 || frame.counts.entities < 0 || frame.counts.ticks < 0 || frame.counts.sent < 0 || frame.counts.received < 0 || frame.gpu_length < 0 || frame.counts.links < 0 || frame.counts.rtt < 0 || frame.counts.loss < 0 || frame.counts.snapshot < 0 || frame.counts.corrections < 0 ) {
+	if ( frame.length < 0 || frame.counts.draws < 0 || frame.counts.triangles < 0 || frame.counts.entities < 0 || frame.counts.ticks < 0 || frame.counts.sent < 0 || frame.counts.received < 0 || frame.gpu_length < 0 || frame.counts.links < 0 || frame.counts.rtt < 0 || frame.counts.loss < 0 || frame.counts.snapshot < 0 || frame.counts.corrections < 0 || frame.counts.voices < 0 || frame.counts.silent_voices < 0 ) {
 
 		why = stock::text ( stock::writer ( ).add ( "frame " ).number ( index ).add ( " has a negative time or count" ).get ( ) );
 
@@ -594,6 +608,36 @@ bool tools::saving_read_frame ( saving_reader& in, profile_capture& into, int32_
 		made.name = static_cast < int32_t > ( name );
 		made.depth = static_cast < int32_t > ( depth );
 		frame.passes.push ( made );
+
+	}
+
+	uint32_t levels = in.u32 ( );
+
+	if ( levels > SAVING_LEVELS_MOST || static_cast < int64_t > ( levels ) * SAVING_LEVEL_BYTES > in.left ) {
+
+		why = stock::text ( stock::writer ( ).add ( "frame " ).number ( index ).add ( " claims " ).natural ( levels ).add ( " bus levels, more than the file has left" ).get ( ) );
+
+		return false;
+
+	}
+
+	for ( uint32_t l = 0; l < levels; l++ ) {
+
+		profile_level made;
+		uint32_t name = in.u32 ( );
+
+		made.decibels = stock::float_from_bits ( in.u32 ( ) );
+
+		if ( name >= static_cast < uint32_t > ( names ) || !stock::is_finite ( made.decibels ) ) {
+
+			why = stock::text ( stock::writer ( ).add ( "bus level " ).natural ( l ).add ( " of frame " ).number ( index ).add ( " names a missing entry or is not a number" ).get ( ) );
+
+			return false;
+
+		}
+
+		made.name = static_cast < int32_t > ( name );
+		frame.counts.levels.push ( made );
 
 	}
 

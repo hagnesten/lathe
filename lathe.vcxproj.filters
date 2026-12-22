@@ -1756,6 +1756,9 @@
     <Filter Include="src\sound\mixing">
       <UniqueIdentifier>{0A65D10A-EC20-603C-9FB6-27CA3A83B017}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\mixing\altering">
+      <UniqueIdentifier>{B63BFF20-D98F-F140-CD02-BC6A0894900A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\mixing\command_queue">
       <UniqueIdentifier>{AA12B559-3108-425C-392B-E67660982229}</UniqueIdentifier>
     </Filter>
@@ -2356,6 +2359,9 @@
     <Filter Include="src\tests\mixer_tests">
       <UniqueIdentifier>{18998480-5599-F0A2-AE73-8A5FCA60B0D8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\mixing_tests">
+      <UniqueIdentifier>{5E9AAAAE-B9E6-0E58-9B2A-4C91B8549CFD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\models_tests">
       <UniqueIdentifier>{86E7C80B-E11F-B4D3-C8F6-1098793D4DA8}</UniqueIdentifier>
     </Filter>
@@ -2821,6 +2827,9 @@
     <Filter Include="src\workshop\mcp">
       <UniqueIdentifier>{00B71280-93F0-B4F1-4ECF-CCA1B8BFE14A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\mixing">
+      <UniqueIdentifier>{528F007F-2412-8929-6FEC-0BE0CBE835D0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\naming">
       <UniqueIdentifier>{B260EB76-B11D-10DA-C954-8F3A88259107}</UniqueIdentifier>
     </Filter>
@@ -2973,6 +2982,9 @@
     </Filter>
     <Filter Include="src\workshop\views\machine">
       <UniqueIdentifier>{97F8D30F-3BA5-9866-9255-7EF4AC314555}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\mixer">
+      <UniqueIdentifier>{A5782B3C-F9CC-EF03-497C-DA4156722F51}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\motion">
       <UniqueIdentifier>{998D947A-15A6-2FC0-3ECF-BB82C685222C}</UniqueIdentifier>
@@ -4584,6 +4596,9 @@
     <ClCompile Include="src\sound\formats\wav\wav.cpp">
       <Filter>src\sound\formats\wav</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\mixing\altering\altering.cpp">
+      <Filter>src\sound\mixing\altering</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\mixing\command_queue\command_queue.cpp">
       <Filter>src\sound\mixing\command_queue</Filter>
     </ClCompile>
@@ -5103,6 +5118,9 @@
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp">
       <Filter>src\tests\mixer_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\mixing_tests\mixing_tests.cpp">
+      <Filter>src\tests\mixing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\models_tests\models_tests.cpp">
       <Filter>src\tests\models_tests</Filter>
     </ClCompile>
@@ -5556,6 +5574,9 @@
     <ClCompile Include="src\workshop\mcp\mcp.cpp">
       <Filter>src\workshop\mcp</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\mixing\mixing.cpp">
+      <Filter>src\workshop\mixing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\naming\naming.cpp">
       <Filter>src\workshop\naming</Filter>
     </ClCompile>
@@ -5705,6 +5726,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\machine\machine.cpp">
       <Filter>src\workshop\views\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\mixer\mixer.cpp">
+      <Filter>src\workshop\views\mixer</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\motion\motion.cpp">
       <Filter>src\workshop\views\motion</Filter>
@@ -7349,6 +7373,9 @@
     <ClInclude Include="src\sound\formats\wav\wav.h">
       <Filter>src\sound\formats\wav</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\mixing\altering\altering.h">
+      <Filter>src\sound\mixing\altering</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\mixing\command_queue\command_queue.h">
       <Filter>src\sound\mixing\command_queue</Filter>
     </ClInclude>
@@ -7904,6 +7931,9 @@
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h">
       <Filter>src\tests\mixer_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\mixing_tests\mixing_tests.h">
+      <Filter>src\tests\mixing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\models_tests\models_tests.h">
       <Filter>src\tests\models_tests</Filter>
     </ClInclude>
@@ -8360,6 +8390,9 @@
     <ClInclude Include="src\workshop\mcp\mcp.h">
       <Filter>src\workshop\mcp</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\mixing\mixing.h">
+      <Filter>src\workshop\mixing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\naming\naming.h">
       <Filter>src\workshop\naming</Filter>
     </ClInclude>
@@ -8509,6 +8542,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\machine\machine.h">
       <Filter>src\workshop\views\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\mixer\mixer.h">
+      <Filter>src\workshop\views\mixer</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\motion\motion.h">
       <Filter>src\workshop\views\motion</Filter>
