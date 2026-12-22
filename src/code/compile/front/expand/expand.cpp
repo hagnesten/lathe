@@ -26,6 +26,7 @@ const char* code::expand_predefined ( ) {
 		"#define __SIZEOF_INT__ 4\n"
 		"#define __SIZEOF_LONG__ 4\n"
 		"#define __SIZEOF_LONG_LONG__ 8\n"
+		"#define __SIZEOF_INT128__ 16\n"
 		"#define __SIZEOF_POINTER__ 8\n"
 		"#define __SIZEOF_SIZE_T__ 8\n"
 		"#define __SIZEOF_FLOAT__ 4\n"
@@ -58,7 +59,12 @@ const char* code::expand_predefined ( ) {
 		"#define __ATOMIC_RELEASE 3\n"
 		"#define __ATOMIC_ACQ_REL 4\n"
 		"#define __ATOMIC_SEQ_CST 5\n"
-		"#define __FLT_EVAL_METHOD__ 0\n";
+		"#define __FLT_EVAL_METHOD__ 0\n"
+		"#define __asm__ asm\n"
+		"#define __asm asm\n"
+		"#define __volatile__ volatile\n"
+		"#define __inline__ inline\n"
+		"#define __inline inline\n";
 
 }
 

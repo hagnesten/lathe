@@ -69,6 +69,7 @@ SOURCES = \
 	src/code/compile/back/assemble/assemble.cpp \
 	src/code/compile/back/encode/encode.cpp \
 	src/code/compile/back/generate/generate.cpp \
+	src/code/compile/back/listing/listing.cpp \
 	src/code/compile/back/machine/machine.cpp \
 	src/code/compile/back/select/select.cpp \
 	src/code/compile/command/command.cpp \
@@ -117,6 +118,7 @@ SOURCES = \
 	src/code/compile/front/reader/reader.cpp \
 	src/code/compile/front/rtti/rtti.cpp \
 	src/code/compile/front/scopes/scopes.cpp \
+	src/code/compile/front/statements/assembly/assembly.cpp \
 	src/code/compile/front/statements/bindings/bindings.cpp \
 	src/code/compile/front/statements/blocks/blocks.cpp \
 	src/code/compile/front/statements/bodies/bodies.cpp \
@@ -142,6 +144,7 @@ SOURCES = \
 	src/code/compile/middle/ir/ir.cpp \
 	src/code/compile/middle/optimize/optimize.cpp \
 	src/code/compile/middle/ssa/ssa.cpp \
+	src/code/compile/middle/wide/wide.cpp \
 	src/code/compile/units/units.cpp \
 	src/code/live/checks/checks.cpp \
 	src/code/live/screen/screen.cpp \
@@ -588,6 +591,7 @@ SOURCES = \
 	src/tests/areas/areas.cpp \
 	src/tests/arranging_tests/arranging_tests.cpp \
 	src/tests/aseprite_tests/aseprite_tests.cpp \
+	src/tests/assembly_tests/assembly_tests.cpp \
 	src/tests/assets_tests/assets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
 	src/tests/bodies_tests/bodies_tests.cpp \
@@ -784,6 +788,7 @@ SOURCES = \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
+	src/tests/wide_tests/wide_tests.cpp \
 	src/tests/window_icon_tests/window_icon_tests.cpp \
 	src/tests/window_input_tests/window_input_tests.cpp \
 	src/tests/window_scale_tests/window_scale_tests.cpp \
@@ -966,6 +971,7 @@ HEADERS = \
 	src/code/compile/back/assemble/assemble.h \
 	src/code/compile/back/encode/encode.h \
 	src/code/compile/back/generate/generate.h \
+	src/code/compile/back/listing/listing.h \
 	src/code/compile/back/machine/machine.h \
 	src/code/compile/back/select/select.h \
 	src/code/compile/command/command.h \
@@ -1015,6 +1021,7 @@ HEADERS = \
 	src/code/compile/front/reader/reader.h \
 	src/code/compile/front/rtti/rtti.h \
 	src/code/compile/front/scopes/scopes.h \
+	src/code/compile/front/statements/assembly/assembly.h \
 	src/code/compile/front/statements/bindings/bindings.h \
 	src/code/compile/front/statements/blocks/blocks.h \
 	src/code/compile/front/statements/bodies/bodies.h \
@@ -1041,6 +1048,7 @@ HEADERS = \
 	src/code/compile/middle/ir/ir.h \
 	src/code/compile/middle/optimize/optimize.h \
 	src/code/compile/middle/ssa/ssa.h \
+	src/code/compile/middle/wide/wide.h \
 	src/code/compile/units/units.h \
 	src/code/live/checks/checks.h \
 	src/code/live/screen/screen.h \
@@ -1512,6 +1520,7 @@ HEADERS = \
 	src/tests/areas/areas.h \
 	src/tests/arranging_tests/arranging_tests.h \
 	src/tests/aseprite_tests/aseprite_tests.h \
+	src/tests/assembly_tests/assembly_tests.h \
 	src/tests/assets_tests/assets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
 	src/tests/bodies_tests/bodies_tests.h \
@@ -1709,6 +1718,7 @@ HEADERS = \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \
 	src/tests/wav_tests/wav_tests.h \
+	src/tests/wide_tests/wide_tests.h \
 	src/tests/window_icon_tests/window_icon_tests.h \
 	src/tests/window_input_tests/window_input_tests.h \
 	src/tests/window_scale_tests/window_scale_tests.h \

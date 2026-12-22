@@ -359,7 +359,7 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 int32_t code::declarations_parameter_type ( translation& t, int32_t type ) {
 
-	const type_entry& one = types_at ( t.types, type );
+	const type_entry one = types_at ( t.types, type );
 
 	if ( one.kind == type_kind::ARRAY )
 		return types_pointer ( t.types, one.base );
@@ -519,7 +519,7 @@ void code::declarations_parameters ( translation& t, declarator& out, stock::lis
 		}
 
 		int32_t type = named.type;
-		const type_entry& one = types_at ( t.types, type );
+		const type_entry one = types_at ( t.types, type );
 
 		if ( one.kind == type_kind::ARRAY )
 			type = types_pointer ( t.types, one.base );

@@ -345,6 +345,14 @@ bool code::assemble_body ( machine_function& from, const assemble_frame& frame, 
 			if ( given.op == machine_op::JMP && given.target == next [ b ] && &given == &from.blocks [ b ].code.back ( ) )
 				continue;
 
+			if ( given.op == machine_op::RAW ) {
+
+				assemble_listing ( out, from.listings [ given.target ] );
+
+				continue;
+
+			}
+
 			machine_instruction one = given;
 			bool jump = one.op == machine_op::JCC || one.op == machine_op::JMP;
 			bool short_jump = jump && ordinal < short_jumps.count ( ) && short_jumps [ ordinal ] != 0;
@@ -416,6 +424,35 @@ bool code::assemble_body ( machine_function& from, const assemble_frame& frame, 
 
 }
 
+void code::assemble_listing ( encode_output& out, const ir_listing& listing ) {
+
+	for ( const ir_relocation& one : listing.relocations ) {
+
+		encode_fixup& made = out.fixups.emplace ( );
+
+		made.offset = out.bytes.count ( ) + static_cast < int32_t > ( one.offset );
+		made.symbol = one.symbol;
+		made.addend = one.addend;
+
+	}
+
+	out.bytes.add ( listing.bytes.data ( ), listing.bytes.count ( ) );
+
+}
+
+void code::assemble_naked ( const machine_function& from, assembled_function& out ) {
+
+	encode_output encoded;
+
+	for ( const machine_block& block : from.blocks )
+		for ( const machine_instruction& one : block.code )
+			if ( one.op == machine_op::RAW )
+				assemble_listing ( encoded, from.listings [ one.target ] );
+
+	assemble_relocate ( encoded, out );
+
+}
+
 void code::assemble_unwind ( const stock::list < uint8_t >& codes, int32_t prologue, stock::list < uint8_t >& out ) {
 
 	stock::list < int32_t > starts;
@@ -480,6 +517,29 @@ void code::assemble_handler ( assembled_function& out, int32_t handler ) {
 
 	for ( int32_t one : out.landing )
 		assemble_push32 ( out.unwind, static_cast < uint32_t > ( one ) );
+
+}
+
+void code::assemble_relocate ( const encode_output& encoded, assembled_function& out ) {
+
+	out.bytes = encoded.bytes;
+	out.relocations.clear ( );
+
+	for ( const encode_fixup& fixup : encoded.fixups ) {
+
+		if ( fixup.symbol < 0 )
+			continue;
+
+		for ( int32_t k = 0; k < 4; k++ )
+			out.bytes [ fixup.offset + k ] = static_cast < uint8_t > ( ( static_cast < uint64_t > ( fixup.addend ) >> ( k * 8 ) ) & 0xFF );
+
+		assembled_relocation& made = out.relocations.emplace ( );
+
+		made.offset = fixup.offset;
+		made.symbol = fixup.symbol;
+		made.kind = fixup.kind;
+
+	}
 
 }
 
@@ -549,25 +609,7 @@ bool code::assemble_function ( machine_function& from, int32_t cookie_symbol, as
 
 	}
 
-	out.relocations.clear ( );
-
-	for ( const encode_fixup& fixup : encoded.fixups ) {
-
-		if ( fixup.symbol < 0 )
-			continue;
-
-		for ( int32_t k = 0; k < 4; k++ )
-			encoded.bytes [ fixup.offset + k ] = static_cast < uint8_t > ( ( static_cast < uint64_t > ( fixup.addend ) >> ( k * 8 ) ) & 0xFF );
-
-		assembled_relocation& made = out.relocations.emplace ( );
-
-		made.offset = fixup.offset;
-		made.symbol = fixup.symbol;
-		made.kind = fixup.kind;
-
-	}
-
-	out.bytes = stock::move ( encoded.bytes );
+	assemble_relocate ( encoded, out );
 	out.prologue = prologue;
 	out.frame = frame.size;
 	out.landing.clear ( );

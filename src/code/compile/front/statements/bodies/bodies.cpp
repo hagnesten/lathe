@@ -39,6 +39,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	t.module.symbols [ symbol ].defined = true;
 	t.module.symbols [ symbol ].kind = ir_symbol_kind::FUNCTION;
 	made.symbol = symbol;
+	made.naked = ( one.flags & FUNCTION_NAKED ) != 0;
 	made.line = t.tokens [ one.body_first >= 0 ? one.body_first : one.place ].line;
 
 	bool hidden = calls_has_vbases ( t, function_index );
@@ -158,6 +159,10 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 			}
 
 			cleanup_push ( t, t.variables [ variable_index ].address, parameter_type );
+
+		} else if ( calls_by_address ( t, parameter_type ) ) {
+
+			t.variables [ variable_index ].address = value;
 
 		} else {
 

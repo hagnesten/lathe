@@ -32,7 +32,7 @@ bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 bool code::calls_by_address ( translation& t, int32_t type ) {
 
 	if ( !types_is_record ( t.types, type ) )
-		return false;
+		return lower_type ( t, type ) == ir_type::I128;
 
 	int64_t size = scopes_size ( t, type );
 
@@ -136,7 +136,7 @@ bool code::calls_memory_result ( translation& t, int32_t result_type, bool membe
 
 code::ir_type code::calls_abi_type ( translation& t, int32_t type ) {
 
-	if ( types_is_reference ( t.types, type ) )
+	if ( types_is_reference ( t.types, type ) || lower_type ( t, type ) == ir_type::I128 )
 		return ir_type::I64;
 
 	if ( types_is_record ( t.types, type ) ) {
@@ -167,7 +167,7 @@ code::ir_type code::calls_result_type ( translation& t, int32_t result_type, boo
 	if ( calls_memory_result ( t, result_type, member ) )
 		return ir_type::I64;
 
-	return calls_abi_type ( t, result_type );
+	return types_is_record ( t.types, result_type ) ? calls_abi_type ( t, result_type ) : lower_type ( t, result_type );
 
 }
 
@@ -219,7 +219,7 @@ int32_t code::calls_pass_rest ( translation& t, const operand& given, int32_t pl
 	if ( types_is_arithmetic ( t.types, value.type ) || types_kind ( t.types, value.type ) == type_kind::ENUM )
 		value = convert_arithmetic ( t, value, convert_promote ( t, value.type ) );
 
-	return convert_materialize ( t, value );
+	return calls_by_address ( t, value.type ) ? convert_address ( t, value ).value : convert_materialize ( t, value );
 
 }
 
@@ -326,7 +326,7 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 
 	operand converted = convert_to ( t, value, type, place, false );
 
-	return convert_materialize ( t, converted );
+	return calls_by_address ( t, type ) ? convert_address ( t, converted ).value : convert_materialize ( t, converted );
 
 }
 
@@ -473,7 +473,7 @@ int32_t code::calls_vtable ( translation& t, int32_t record_index ) {
 
 void code::calls_store_vfptr ( translation& t, int32_t address, int32_t type ) {
 
-	const type_entry& one = types_at ( t.types, type );
+	const type_entry one = types_at ( t.types, type );
 
 	if ( one.kind != type_kind::RECORD || one.entity < 0 || address < 0 || !lower_live ( t ) )
 		return;
@@ -588,7 +588,7 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	int32_t symbol = calls_symbol ( t, function_index );
 	int32_t owner = t.functions [ function_index ].record;
-	const type_entry& holder = types_at ( t.types, object_type );
+	const type_entry holder = types_at ( t.types, object_type );
 
 	if ( member && owner >= 0 && holder.kind == type_kind::RECORD && holder.entity >= 0 && holder.entity != owner && scopes_is_base ( t, holder.entity, owner ) && lower_live ( t ) )
 		object = bases_address ( t, object, holder.entity, owner );

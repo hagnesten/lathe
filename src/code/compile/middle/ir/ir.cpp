@@ -10,7 +10,7 @@ bool code::ir_is_float ( ir_type type ) {
 
 bool code::ir_is_integer ( ir_type type ) {
 
-	return type == ir_type::I8 || type == ir_type::I16 || type == ir_type::I32 || type == ir_type::I64 || type == ir_type::B;
+	return type == ir_type::I8 || type == ir_type::I16 || type == ir_type::I32 || type == ir_type::I64 || type == ir_type::I128 || type == ir_type::B;
 
 }
 
@@ -23,6 +23,7 @@ int32_t code::ir_size ( ir_type type ) {
 		case ir_type::I16: return 2;
 		case ir_type::I32: return 4;
 		case ir_type::I64: return 8;
+		case ir_type::I128: return 16;
 		case ir_type::F32: return 4;
 		case ir_type::F64: return 8;
 		default: return 0;
@@ -33,15 +34,15 @@ int32_t code::ir_size ( ir_type type ) {
 
 const char* code::ir_type_name ( ir_type type ) {
 
-	const char* names [ 8 ] = { "none", "b", "i8", "i16", "i32", "i64", "f32", "f64" };
+	const char* names [ 9 ] = { "none", "b", "i8", "i16", "i32", "i64", "f32", "f64", "i128" };
 
-	return names [ static_cast < int32_t > ( type ) & 7 ];
+	return names [ static_cast < int32_t > ( type ) ];
 
 }
 
 const char* code::ir_op_name ( ir_op op ) {
 
-	const char* names [ static_cast < int32_t > ( ir_op::COUNT ) ] = { "nop", "constant", "symbol", "parameter", "slot", "load", "store", "copy_memory", "zero_memory", "add", "sub", "mul", "div_s", "div_u", "rem_s", "rem_u", "and", "or", "xor", "shl", "shr_u", "shr_s", "neg", "not", "fadd", "fsub", "fmul", "fdiv", "fneg", "fsqrt", "eq", "ne", "lt_s", "le_s", "gt_s", "ge_s", "lt_u", "le_u", "gt_u", "ge_u", "feq", "fne", "flt", "fle", "fgt", "fge", "extend_s", "extend_u", "truncate", "int_to_float_s", "int_to_float_u", "float_to_int_s", "float_to_int_u", "float_widen", "float_narrow", "bits", "select", "call", "phi", "copy", "jump", "branch", "return", "trap", "atomic_cas", "atomic_swap", "atomic_add", "pause", "fence", "segment_load", "thread_address", "mul_high_s", "mul_high_u", "count_leading", "count_trailing", "count_ones", "reverse_bytes", "reverse_bits", "rest_address" };
+	const char* names [ static_cast < int32_t > ( ir_op::COUNT ) ] = { "nop", "constant", "symbol", "parameter", "slot", "load", "store", "copy_memory", "zero_memory", "add", "sub", "mul", "div_s", "div_u", "rem_s", "rem_u", "and", "or", "xor", "shl", "shr_u", "shr_s", "neg", "not", "fadd", "fsub", "fmul", "fdiv", "fneg", "fsqrt", "eq", "ne", "lt_s", "le_s", "gt_s", "ge_s", "lt_u", "le_u", "gt_u", "ge_u", "feq", "fne", "flt", "fle", "fgt", "fge", "extend_s", "extend_u", "truncate", "int_to_float_s", "int_to_float_u", "float_to_int_s", "float_to_int_u", "float_widen", "float_narrow", "bits", "select", "call", "phi", "copy", "jump", "branch", "return", "trap", "atomic_cas", "atomic_swap", "atomic_add", "pause", "fence", "segment_load", "thread_address", "mul_high_s", "mul_high_u", "count_leading", "count_trailing", "count_ones", "reverse_bytes", "reverse_bits", "rest_address", "listing" };
 	int32_t index = static_cast < int32_t > ( op );
 
 	return index >= 0 && index < static_cast < int32_t > ( ir_op::COUNT ) ? names [ index ] : "?";
@@ -62,7 +63,13 @@ bool code::ir_is_compare ( ir_op op ) {
 
 bool code::ir_has_effect ( ir_op op ) {
 
-	return op == ir_op::STORE || op == ir_op::COPY_MEMORY || op == ir_op::ZERO_MEMORY || op == ir_op::CALL || ( op >= ir_op::ATOMIC_CAS && op <= ir_op::SEGMENT_LOAD ) || ir_is_terminator ( op );
+	return op == ir_op::STORE || op == ir_op::COPY_MEMORY || op == ir_op::ZERO_MEMORY || op == ir_op::CALL || op == ir_op::LISTING || ( op >= ir_op::ATOMIC_CAS && op <= ir_op::SEGMENT_LOAD ) || ir_is_terminator ( op );
+
+}
+
+bool code::ir_takes_list ( ir_op op ) {
+
+	return op == ir_op::CALL || op == ir_op::LISTING;
 
 }
 
@@ -155,6 +162,7 @@ int32_t code::ir_add ( ir_function& into, ir_op op, ir_type type, int32_t a, int
 	made.a = a;
 	made.b = b;
 	made.c = c;
+	into.wide = into.wide || type == ir_type::I128;
 
 	if ( op == ir_op::CONSTANT || op == ir_op::SYMBOL || op == ir_op::PARAMETER || op == ir_op::SLOT ) {
 
@@ -385,6 +393,21 @@ int32_t code::ir_call ( ir_function& into, ir_type result, int32_t callee, int32
 		into.values [ made ].flags |= IR_DIRECT;
 
 	return made;
+
+}
+
+void code::ir_list ( ir_function& into, ir_listing&& listing, const stock::list < int32_t >& values ) {
+
+	int32_t first = into.operands.count ( );
+
+	into.operands.add ( values.data ( ), values.count ( ) );
+
+	int32_t made = ir_add ( into, ir_op::LISTING, ir_type::NONE );
+
+	into.values [ made ].first = first;
+	into.values [ made ].count = values.count ( );
+	into.values [ made ].number = into.listings.count ( );
+	into.listings.push ( stock::move ( listing ) );
 
 }
 
@@ -633,13 +656,13 @@ void code::ir_write_function ( const ir_module& module, const ir_function& from,
 
 				}
 
-			} else if ( one.op == ir_op::CALL ) {
+			} else if ( ir_takes_list ( one.op ) ) {
 
 				out.letter ( ' ' );
 
 				if ( one.flags & IR_DIRECT )
 					out.add ( module.symbols [ static_cast < int32_t > ( one.number ) ].name );
-				else
+				else if ( one.op == ir_op::CALL )
 					ir_write_value ( from, one.a, out );
 
 				out.add ( " (" );

@@ -406,6 +406,9 @@ void code::select_call ( select_state& s, int32_t value ) {
 	if ( outgoing > s.into->outgoing )
 		s.into->outgoing = outgoing;
 
+	if ( one.flags & IR_WIDE )
+		select_emit ( s, machine_op::MOVAPS, 16, select_memory ( s, one.c, 16 ), machine_register ( MACHINE_XMM0, 16 ) );
+
 	if ( one.type == ir_type::NONE )
 		return;
 
@@ -417,6 +420,43 @@ void code::select_call ( select_state& s, int32_t value ) {
 		select_emit ( s, machine_op::MOVZX, 4, machine_register ( result, 4 ), machine_register ( MACHINE_RAX, select_size ( one.type ) ) );
 	else
 		select_emit ( s, machine_op::COPY, 8, machine_register ( result, 8 ), machine_register ( MACHINE_RAX, 8 ) );
+
+}
+
+void code::select_listing ( select_state& s, const ir_instruction& one ) {
+
+	const ir_listing& listing = s.from->listings [ static_cast < int32_t > ( one.number ) ];
+	int32_t inputs = listing.inputs.count ( );
+	stock::list < int32_t > given;
+	stock::list < machine_operand > targets;
+	uint32_t reads = 0;
+	uint32_t writes = 0;
+
+	for ( int32_t i = 0; i < inputs; i++ )
+		given.push ( select_register ( s, s.from->operands [ one.first + i ] ) );
+
+	for ( int32_t i = 0; i < listing.outputs.count ( ); i++ ) {
+
+		targets.push ( select_memory ( s, s.from->operands [ one.first + inputs + i ], select_size ( listing.stored [ i ] ) ) );
+		writes |= 1u << listing.outputs [ i ];
+
+	}
+
+	for ( int32_t i = 0; i < inputs; i++ ) {
+
+		select_emit ( s, machine_op::COPY, 8, machine_register ( listing.inputs [ i ], 8 ), machine_register ( given [ i ], 8 ) );
+		reads |= 1u << listing.inputs [ i ];
+
+	}
+
+	machine_instruction& made = select_emit ( s, machine_op::RAW, 8, machine_operand ( ), machine_operand ( ) );
+
+	made.target = static_cast < int32_t > ( one.number );
+	made.reads = reads;
+	made.clobbers = listing.clobbers | writes;
+
+	for ( int32_t i = 0; i < targets.count ( ); i++ )
+		select_emit ( s, machine_op::MOV, targets [ i ].size, targets [ i ], machine_register ( listing.outputs [ i ], targets [ i ].size ) );
 
 }
 
@@ -1091,7 +1131,12 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 
 			uint32_t reads = 0;
 
-			if ( one.a >= 0 ) {
+			if ( one.flags & IR_WIDE ) {
+
+				select_emit ( s, machine_op::MOVAPS, 16, machine_register ( MACHINE_XMM0, 16 ), select_memory ( s, one.a, 16 ) );
+				reads = 1u << MACHINE_XMM0;
+
+			} else if ( one.a >= 0 ) {
 
 				ir_type type = s.from->values [ one.a ].type;
 				int32_t source = select_register ( s, one.a );
@@ -1214,6 +1259,12 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 		case ir_op::REST_ADDRESS:
 
 			select_emit ( s, machine_op::LEA, 8, machine_register ( select_vreg ( s, value ), 8 ), select_incoming ( s.from->parameters.count ( ), 8 ) );
+
+			return;
+
+		case ir_op::LISTING:
+
+			select_listing ( s, one );
 
 			return;
 
@@ -1422,6 +1473,7 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 	s.terminator.fill ( from.blocks.count ( ), -1 );
 	ssa_uses ( from, s.uses );
 	out.parameters = from.parameters.count ( );
+	out.listings = from.listings.data ( );
 
 	for ( int32_t v = 0; v < from.values.count ( ); v++ ) {
 

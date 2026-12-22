@@ -45,11 +45,13 @@ code::operand code::expressions_checked ( translation& t, const supplied_functio
 
 	int32_t result = types_is_pointer ( t.types, given [ 2 ].type ) ? types_at ( t.types, given [ 2 ].type ).base : 0;
 
-	if ( !types_is_integer ( t.types, given [ 0 ].type ) || !types_is_integer ( t.types, given [ 1 ].type ) || !types_is_integer ( t.types, result ) || types_is_const ( t.types, result ) ) {
+	bool whole = types_is_integer ( t.types, given [ 0 ].type ) && types_is_integer ( t.types, given [ 1 ].type ) && types_is_integer ( t.types, result ) && !types_is_const ( t.types, result );
+
+	if ( !whole || lower_type ( t, convert_common ( t, convert_common ( t, given [ 0 ].type, given [ 1 ].type ), result ) ) == ir_type::I128 ) {
 
 		stock::writer message;
 
-		message.add ( called.name ).add ( " needs two integers and a pointer to an integer" );
+		message.add ( called.name ).add ( " needs two integers and a pointer to an integer, of 64 bits at most" );
 		read_problem ( t, place, message );
 
 		return expressions_bad ( );

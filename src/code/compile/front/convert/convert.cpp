@@ -84,7 +84,7 @@ bool code::convert_counts ( const translation& t, int32_t type ) {
 int32_t code::convert_promote ( translation& t, int32_t type ) {
 
 	int32_t plain = types_unqualified ( t.types, type );
-	const type_entry& one = types_at ( t.types, plain );
+	const type_entry one = types_at ( t.types, plain );
 
 	switch ( one.kind ) {
 
@@ -179,7 +179,7 @@ code::operand code::convert_value ( translation& t, const operand& from ) {
 	if ( from.kind != operand_kind::ADDRESS )
 		return from;
 
-	const type_entry& one = types_at ( t.types, from.type );
+	const type_entry one = types_at ( t.types, from.type );
 	operand made = from;
 
 	made.lvalue = false;
@@ -350,7 +350,7 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 
 	if ( types_kind ( t.types, from.type ) == type_kind::ENUM ) {
 
-		const type_entry& one = types_at ( t.types, from.type );
+		const type_entry one = types_at ( t.types, from.type );
 		int32_t under = one.entity >= 0 ? t.enums [ one.entity ].underlying : types_builtin ( type_kind::INT );
 
 		from_signed = types_is_signed ( t.types, under );
@@ -360,7 +360,7 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 
 	if ( to_kind == type_kind::ENUM ) {
 
-		const type_entry& one = types_at ( t.types, target );
+		const type_entry one = types_at ( t.types, target );
 		int32_t under = one.entity >= 0 ? t.enums [ one.entity ].underlying : types_builtin ( type_kind::INT );
 
 		to_signed = types_is_signed ( t.types, under );
@@ -368,7 +368,10 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 
 	}
 
-	if ( from.kind == operand_kind::CONSTANT ) {
+	bool unsigned_top = !from_signed && from.number < 0;
+	bool fits = to_size == 16 ? from_float ? from.real > -9223372036854775808.0 && from.real < 9223372036854775808.0 : !( unsigned_top && from_size == 8 ) : !( to_float && unsigned_top && from_size == 16 );
+
+	if ( from.kind == operand_kind::CONSTANT && fits ) {
 
 		if ( to_float ) {
 
@@ -434,9 +437,9 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 
 	if ( from_float && !to_float ) {
 
-		if ( to_size == 8 ) {
+		if ( to_size >= 8 ) {
 
-			made.value = lower_add ( t, to_signed ? ir_op::FLOAT_TO_INT_S : ir_op::FLOAT_TO_INT_U, ir_type::I64, value );
+			made.value = lower_add ( t, to_signed ? ir_op::FLOAT_TO_INT_S : ir_op::FLOAT_TO_INT_U, to_ir, value );
 
 			return made;
 
@@ -581,7 +584,7 @@ bool code::convert_same_unqualified ( translation& t, int32_t a, int32_t b ) {
 code::operand code::convert_to ( translation& t, const operand& given, int32_t to, int32_t place, bool cast ) {
 
 	int32_t target = types_unqualified ( t.types, types_referred ( t.types, to ) );
-	const type_entry& target_entry = types_at ( t.types, target );
+	const type_entry target_entry = types_at ( t.types, target );
 
 	if ( given.kind == operand_kind::OVERLOADS ) {
 
@@ -901,8 +904,8 @@ code::operand code::convert_call_conversion ( translation& t, const operand& giv
 
 bool code::convert_base_offset ( translation& t, int32_t from, int32_t to, bool both_ways, int64_t& offset ) {
 
-	const type_entry& source = types_at ( t.types, from );
-	const type_entry& target = types_at ( t.types, to );
+	const type_entry source = types_at ( t.types, from );
+	const type_entry target = types_at ( t.types, to );
 
 	offset = 0;
 
@@ -928,8 +931,8 @@ bool code::convert_base_offset ( translation& t, int32_t from, int32_t to, bool 
 
 bool code::convert_virtual_path ( translation& t, int32_t from, int32_t to ) {
 
-	const type_entry& source = types_at ( t.types, from );
-	const type_entry& target = types_at ( t.types, to );
+	const type_entry source = types_at ( t.types, from );
+	const type_entry target = types_at ( t.types, to );
 	int32_t vbase = -1;
 	int64_t offset = 0;
 
@@ -970,8 +973,8 @@ int32_t code::convert_null_safe ( translation& t, int32_t pointer, int32_t from,
 
 int32_t code::convert_base_address ( translation& t, int32_t address, int32_t from, int32_t to ) {
 
-	const type_entry& source = types_at ( t.types, from );
-	const type_entry& target = types_at ( t.types, to );
+	const type_entry source = types_at ( t.types, from );
+	const type_entry target = types_at ( t.types, to );
 	int64_t offset = 0;
 
 	if ( source.kind != type_kind::RECORD || target.kind != type_kind::RECORD || source.entity < 0 || target.entity < 0 || source.entity == target.entity )
@@ -1016,7 +1019,7 @@ bool code::convert_only_qualifies ( translation& t, int32_t from, int32_t to ) {
 int32_t code::convert_standard_rank ( translation& t, const operand& given, int32_t to ) {
 
 	int32_t target = types_unqualified ( t.types, types_referred ( t.types, to ) );
-	const type_entry& target_entry = types_at ( t.types, target );
+	const type_entry target_entry = types_at ( t.types, target );
 
 	if ( given.kind == operand_kind::OVERLOADS ) {
 
@@ -1028,7 +1031,7 @@ int32_t code::convert_standard_rank ( translation& t, const operand& given, int3
 	}
 
 	int32_t source = types_unqualified ( t.types, given.type );
-	const type_entry& source_entry = types_at ( t.types, source );
+	const type_entry source_entry = types_at ( t.types, source );
 
 	if ( source_entry.kind == type_kind::ARRAY )
 		source = types_pointer ( t.types, source_entry.base );

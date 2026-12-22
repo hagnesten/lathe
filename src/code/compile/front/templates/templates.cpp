@@ -1487,7 +1487,7 @@ int32_t code::templates_pack_of ( translation& t, int32_t type ) {
 
 	for ( int32_t step = 0; step < 64 && type > 0; step++ ) {
 
-		const type_entry& one = types_at ( t.types, type );
+		const type_entry one = types_at ( t.types, type );
 
 		if ( one.kind == type_kind::PARAM )
 			return one.variadic ? one.entity : -1;
@@ -1534,7 +1534,7 @@ bool code::templates_deduce_argument ( translation& t, int32_t pattern, const op
 
 	} else {
 
-		const type_entry& given = types_at ( t.types, actual );
+		const type_entry given = types_at ( t.types, actual );
 
 		if ( given.kind == type_kind::ARRAY )
 			actual = types_pointer ( t.types, given.base );

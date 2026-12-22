@@ -2,6 +2,7 @@
 #include "code/compile/front/declarations/spaces/spaces.h"
 #include "code/compile/front/declarations/units/units.h"
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/statements/assembly/assembly.h"
 #include "code/compile/front/statements/conditions/conditions.h"
 #include "code/compile/front/statements/jumps/jumps.h"
 #include "code/compile/front/statements/locals/locals.h"
@@ -53,7 +54,12 @@ void code::statements_one ( translation& t ) {
 	int32_t place = t.at;
 	const piece& one = read_peek ( t );
 
-	if ( piece_mark ( one, "{" ) ) {
+	if ( assembly_naked ( t ) && !piece_mark ( one, ";" ) && one.name != KEYWORD_ASM ) {
+
+		read_problem ( t, place, "a naked function holds only asm statements" );
+		read_skip_statement ( t );
+
+	} else if ( piece_mark ( one, "{" ) ) {
 
 		statements_block ( t );
 
@@ -131,9 +137,13 @@ void code::statements_one ( translation& t ) {
 
 		}
 
-	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_TRY || one.name == KEYWORD_ASM || one.name == KEYWORD_CO_RETURN || one.name == KEYWORD_CO_YIELD ) ) {
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_ASM ) {
 
-		read_problem ( t, place, one.name == KEYWORD_TRY ? "exceptions are not supported: errors are return values" : one.name == KEYWORD_ASM ? "use __asm { } for inline assembly" : "coroutines are not supported yet" );
+		assembly_statement ( t );
+
+	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_TRY || one.name == KEYWORD_CO_RETURN || one.name == KEYWORD_CO_YIELD ) ) {
+
+		read_problem ( t, place, one.name == KEYWORD_TRY ? "exceptions are not supported: errors are return values" : "coroutines are not supported yet" );
 		read_skip_statement ( t );
 
 	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_STATIC_ASSERT ) {

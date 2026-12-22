@@ -17,7 +17,7 @@ code::operand code::expressions_cast ( translation& t, int32_t type, const opera
 	if ( expressions_is_bad ( value ) )
 		return value;
 
-	const type_entry& target = types_at ( t.types, type );
+	const type_entry target = types_at ( t.types, type );
 
 	if ( target.kind == type_kind::REFERENCE || target.kind == type_kind::RVALUE ) {
 

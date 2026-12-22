@@ -323,7 +323,7 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 	if ( shift && b.kind != operand_kind::CONSTANT && lower_type ( t, b.type ) != lower_type ( t, common ) )
 		b = convert_arithmetic ( t, b, common );
 
-	if ( a.kind == operand_kind::CONSTANT && b.kind == operand_kind::CONSTANT ) {
+	if ( a.kind == operand_kind::CONSTANT && b.kind == operand_kind::CONSTANT && lower_type ( t, common ) != ir_type::I128 ) {
 
 		if ( floating )
 			return convert_real ( common, expressions_fold_real ( op, a.real, b.real, types_kind ( t.types, common ) == type_kind::FLOAT ) );
@@ -389,7 +389,7 @@ code::operand code::expressions_compare ( translation& t, uint32_t mark, const o
 
 		if ( types_kind ( t.types, left.type ) == type_kind::ENUM && types_kind ( t.types, right.type ) == type_kind::ENUM && convert_same_unqualified ( t, left.type, right.type ) ) {
 
-			const type_entry& one = types_at ( t.types, left.type );
+			const type_entry one = types_at ( t.types, left.type );
 
 			common = convert_promote ( t, t.enums [ one.entity ].underlying );
 

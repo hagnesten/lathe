@@ -46,7 +46,7 @@ void code::initialize_zero ( translation& t, const init_place& at, int64_t size 
 
 bool code::initialize_is_text ( translation& t, int32_t array, int32_t given ) {
 
-	const type_entry& one = types_at ( t.types, array );
+	const type_entry one = types_at ( t.types, array );
 
 	if ( one.kind != type_kind::ARRAY )
 		return false;
@@ -60,7 +60,7 @@ bool code::initialize_is_text ( translation& t, int32_t array, int32_t given ) {
 	if ( given == 0 )
 		return true;
 
-	const type_entry& source = types_at ( t.types, types_unqualified ( t.types, given ) );
+	const type_entry source = types_at ( t.types, types_unqualified ( t.types, given ) );
 
 	return source.kind == type_kind::ARRAY && types_builtin_size ( types_kind ( t.types, types_unqualified ( t.types, source.base ) ) ) == types_builtin_size ( element );
 
@@ -68,7 +68,7 @@ bool code::initialize_is_text ( translation& t, int32_t array, int32_t given ) {
 
 void code::initialize_vfptr ( translation& t, const init_place& at, int32_t type, bool complete ) {
 
-	const type_entry& one = types_at ( t.types, type );
+	const type_entry one = types_at ( t.types, type );
 
 	if ( one.kind != type_kind::RECORD || one.entity < 0 || ( t.records [ one.entity ].vfptr == ENTITIES_NO_VFPTR && t.records [ one.entity ].table_offsets.empty ( ) ) )
 		return;
@@ -170,7 +170,7 @@ void code::initialize_relocate ( translation& t, int32_t symbol, int64_t offset,
 
 int32_t code::initialize_constructors ( translation& t, int32_t type ) {
 
-	const type_entry& one = types_at ( t.types, types_unqualified ( t.types, type ) );
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
 
 	if ( one.kind != type_kind::RECORD || one.entity < 0 || !t.records [ one.entity ].user_constructor )
 		return -1;
@@ -240,7 +240,7 @@ bool code::initialize_braced_arguments ( translation& t, stock::list < operand >
 
 bool code::initialize_copy_nontrivial ( translation& t, int32_t type ) {
 
-	const type_entry& one = types_at ( t.types, types_unqualified ( t.types, type ) );
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
 
 	if ( one.kind == type_kind::ARRAY )
 		return initialize_copy_nontrivial ( t, one.base );
@@ -480,7 +480,7 @@ void code::initialize_copy_fields ( translation& t, int32_t to, const operand& s
 
 bool code::initialize_assign_nontrivial ( translation& t, int32_t type ) {
 
-	const type_entry& one = types_at ( t.types, types_unqualified ( t.types, type ) );
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
 
 	if ( one.kind == type_kind::ARRAY )
 		return initialize_assign_nontrivial ( t, one.base );
@@ -727,7 +727,7 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 
 bool code::initialize_needs_code ( translation& t, int32_t type ) {
 
-	const type_entry& one = types_at ( t.types, type );
+	const type_entry one = types_at ( t.types, type );
 
 	if ( types_is_reference ( t.types, type ) )
 		return true;
@@ -1033,9 +1033,9 @@ bool code::initialize_constant ( translation& t, const init_place& at, int32_t t
 
 	}
 
-	int64_t number = value.number;
+	int64_t numbers [ 2 ] = { value.number, value.number < 0 ? -1 : 0 };
 
-	stock::bytes_copy ( bytes, &number, size );
+	stock::bytes_copy ( bytes, numbers, size );
 
 	return true;
 

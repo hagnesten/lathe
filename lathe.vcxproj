@@ -63,6 +63,7 @@
     <ClCompile Include="src\code\compile\back\assemble\assemble.cpp" />
     <ClCompile Include="src\code\compile\back\encode\encode.cpp" />
     <ClCompile Include="src\code\compile\back\generate\generate.cpp" />
+    <ClCompile Include="src\code\compile\back\listing\listing.cpp" />
     <ClCompile Include="src\code\compile\back\machine\machine.cpp" />
     <ClCompile Include="src\code\compile\back\select\select.cpp" />
     <ClCompile Include="src\code\compile\command\command.cpp" />
@@ -111,6 +112,7 @@
     <ClCompile Include="src\code\compile\front\reader\reader.cpp" />
     <ClCompile Include="src\code\compile\front\rtti\rtti.cpp" />
     <ClCompile Include="src\code\compile\front\scopes\scopes.cpp" />
+    <ClCompile Include="src\code\compile\front\statements\assembly\assembly.cpp" />
     <ClCompile Include="src\code\compile\front\statements\bindings\bindings.cpp" />
     <ClCompile Include="src\code\compile\front\statements\blocks\blocks.cpp" />
     <ClCompile Include="src\code\compile\front\statements\bodies\bodies.cpp" />
@@ -136,6 +138,7 @@
     <ClCompile Include="src\code\compile\middle\ir\ir.cpp" />
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp" />
     <ClCompile Include="src\code\compile\middle\ssa\ssa.cpp" />
+    <ClCompile Include="src\code\compile\middle\wide\wide.cpp" />
     <ClCompile Include="src\code\compile\units\units.cpp" />
     <ClCompile Include="src\code\live\checks\checks.cpp" />
     <ClCompile Include="src\code\live\screen\screen.cpp" />
@@ -556,6 +559,7 @@
     <ClCompile Include="src\tests\areas\areas.cpp" />
     <ClCompile Include="src\tests\arranging_tests\arranging_tests.cpp" />
     <ClCompile Include="src\tests\aseprite_tests\aseprite_tests.cpp" />
+    <ClCompile Include="src\tests\assembly_tests\assembly_tests.cpp" />
     <ClCompile Include="src\tests\assets_tests\assets_tests.cpp" />
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
     <ClCompile Include="src\tests\bodies_tests\bodies_tests.cpp" />
@@ -752,6 +756,7 @@
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp" />
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp" />
+    <ClCompile Include="src\tests\wide_tests\wide_tests.cpp" />
     <ClCompile Include="src\tests\window_icon_tests\window_icon_tests.cpp" />
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
     <ClCompile Include="src\tests\window_scale_tests\window_scale_tests.cpp" />
@@ -934,6 +939,7 @@
     <ClInclude Include="src\code\compile\back\assemble\assemble.h" />
     <ClInclude Include="src\code\compile\back\encode\encode.h" />
     <ClInclude Include="src\code\compile\back\generate\generate.h" />
+    <ClInclude Include="src\code\compile\back\listing\listing.h" />
     <ClInclude Include="src\code\compile\back\machine\machine.h" />
     <ClInclude Include="src\code\compile\back\select\select.h" />
     <ClInclude Include="src\code\compile\command\command.h" />
@@ -983,6 +989,7 @@
     <ClInclude Include="src\code\compile\front\reader\reader.h" />
     <ClInclude Include="src\code\compile\front\rtti\rtti.h" />
     <ClInclude Include="src\code\compile\front\scopes\scopes.h" />
+    <ClInclude Include="src\code\compile\front\statements\assembly\assembly.h" />
     <ClInclude Include="src\code\compile\front\statements\bindings\bindings.h" />
     <ClInclude Include="src\code\compile\front\statements\blocks\blocks.h" />
     <ClInclude Include="src\code\compile\front\statements\bodies\bodies.h" />
@@ -1009,6 +1016,7 @@
     <ClInclude Include="src\code\compile\middle\ir\ir.h" />
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h" />
     <ClInclude Include="src\code\compile\middle\ssa\ssa.h" />
+    <ClInclude Include="src\code\compile\middle\wide\wide.h" />
     <ClInclude Include="src\code\compile\units\units.h" />
     <ClInclude Include="src\code\live\checks\checks.h" />
     <ClInclude Include="src\code\live\screen\screen.h" />
@@ -1466,6 +1474,7 @@
     <ClInclude Include="src\tests\areas\areas.h" />
     <ClInclude Include="src\tests\arranging_tests\arranging_tests.h" />
     <ClInclude Include="src\tests\aseprite_tests\aseprite_tests.h" />
+    <ClInclude Include="src\tests\assembly_tests\assembly_tests.h" />
     <ClInclude Include="src\tests\assets_tests\assets_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
     <ClInclude Include="src\tests\bodies_tests\bodies_tests.h" />
@@ -1663,6 +1672,7 @@
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h" />
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />
     <ClInclude Include="src\tests\wav_tests\wav_tests.h" />
+    <ClInclude Include="src\tests\wide_tests\wide_tests.h" />
     <ClInclude Include="src\tests\window_icon_tests\window_icon_tests.h" />
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />
     <ClInclude Include="src\tests\window_scale_tests\window_scale_tests.h" />

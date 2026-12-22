@@ -6,7 +6,7 @@
 
 bool code::cleanup_needed ( translation& t, int32_t type ) {
 
-	const type_entry& one = types_at ( t.types, types_unqualified ( t.types, type ) );
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
 
 	if ( one.kind == type_kind::ARRAY )
 		return cleanup_needed ( t, one.base );

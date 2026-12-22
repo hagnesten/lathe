@@ -30,7 +30,7 @@ int32_t code::declarations_find_function ( translation& t, int32_t scope, int32_
 
 bool code::declarations_copies_own ( translation& t, int32_t record, const declarator& named ) {
 
-	const type_entry& shape = types_at ( t.types, named.type );
+	const type_entry shape = types_at ( t.types, named.type );
 
 	return named.name == names_intern ( t.names, "operator=" ) && shape.count == 1 && convert_same_unqualified ( t, types_referred ( t.types, t.types.lists [ shape.first ] ), t.records [ record ].type );
 
@@ -74,6 +74,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	if ( given.attributes & READ_IMPORT )
 		flags |= FUNCTION_IMPORT;
+
+	if ( given.attributes & READ_NAKED )
+		flags |= FUNCTION_NAKED;
 
 	if ( given.attributes & READ_NO_BUILTIN )
 		flags |= FUNCTION_NO_BUILTIN;

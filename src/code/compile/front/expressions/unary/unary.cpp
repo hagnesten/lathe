@@ -233,7 +233,7 @@ code::operand code::expressions_increment ( translation& t, const operand& targe
 
 code::operand code::expressions_converted ( translation& t, const operand& value, int32_t place ) {
 
-	const type_entry& one = types_at ( t.types, types_unqualified ( t.types, value.type ) );
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, value.type ) );
 
 	if ( one.kind != type_kind::RECORD || one.entity < 0 || t.user_conversions > 0 || expressions_is_bad ( value ) )
 		return value;
@@ -340,7 +340,9 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 
 	}
 
-	if ( promoted.kind == operand_kind::CONSTANT ) {
+	bool outgrows = types_builtin_size ( types_kind ( t.types, type ) ) == 16 && promoted.number == LATHE_INT64_LEAST;
+
+	if ( promoted.kind == operand_kind::CONSTANT && !outgrows ) {
 
 		if ( floating )
 			return convert_real ( type, -promoted.real );
@@ -356,7 +358,7 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 
 	made.kind = operand_kind::VALUE;
 	made.type = type;
-	made.value = lower_add ( t, floating ? ir_op::FNEG : mark == mark_of ( "-" ) ? ir_op::NEG : ir_op::NOT, lower_type ( t, type ), promoted.value );
+	made.value = lower_add ( t, floating ? ir_op::FNEG : mark == mark_of ( "-" ) ? ir_op::NEG : ir_op::NOT, lower_type ( t, type ), convert_materialize ( t, promoted ) );
 
 	return made;
 

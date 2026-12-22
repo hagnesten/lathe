@@ -7,6 +7,7 @@
 #define READ_NO_INLINE 0x04
 #define READ_FORCE_INLINE 0x08
 #define READ_IMPORT 0x10
+#define READ_NAKED 0x20
 
 namespace code {
 

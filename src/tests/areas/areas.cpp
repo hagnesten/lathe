@@ -4,6 +4,7 @@
 #include "tests/apng_tests/apng_tests.h"
 #include "tests/arranging_tests/arranging_tests.h"
 #include "tests/aseprite_tests/aseprite_tests.h"
+#include "tests/assembly_tests/assembly_tests.h"
 #include "tests/assets_tests/assets_tests.h"
 #include "tests/binary_tests/binary_tests.h"
 #include "tests/bodies_tests/bodies_tests.h"
@@ -188,6 +189,7 @@
 #include "tests/typing_tests/typing_tests.h"
 #include "tests/vorbis_tests/vorbis_tests.h"
 #include "tests/wav_tests/wav_tests.h"
+#include "tests/wide_tests/wide_tests.h"
 #include "tests/window_tests/window_tests.h"
 #include "tests/window_icon_tests/window_icon_tests.h"
 #include "tests/window_input_tests/window_input_tests.h"
@@ -204,6 +206,7 @@ void tests::areas_add ( suite& into ) {
 	apng_tests ( into );
 	arranging_tests ( into );
 	aseprite_tests ( into );
+	assembly_tests ( into );
 	assets_tests ( into );
 	binary_tests ( into );
 	bodies_tests ( into );
@@ -388,6 +391,7 @@ void tests::areas_add ( suite& into ) {
 	typing_tests ( into );
 	vorbis_tests ( into );
 	wav_tests ( into );
+	wide_tests ( into );
 	window_tests ( into );
 	window_icon_tests ( into );
 	window_input_tests ( into );

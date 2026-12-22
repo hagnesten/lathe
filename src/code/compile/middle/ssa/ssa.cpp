@@ -257,7 +257,7 @@ void code::ssa_operands ( ir_function& into, int32_t value, int32_t*& slots, int
 	if ( one.c >= 0 )
 		out.push ( &one.c );
 
-	if ( one.op == ir_op::CALL ) {
+	if ( ir_takes_list ( one.op ) ) {
 
 		for ( int32_t i = 0; i < one.count; i++ )
 			out.push ( &into.operands [ one.first + i ] );
@@ -296,7 +296,7 @@ void code::ssa_uses ( const ir_function& from, stock::list < int32_t >& counts )
 			if ( one.c >= 0 )
 				counts [ one.c ]++;
 
-			if ( one.op == ir_op::CALL )
+			if ( ir_takes_list ( one.op ) )
 				for ( int32_t i = 0; i < one.count; i++ )
 					counts [ from.operands [ one.first + i ] ]++;
 			else if ( one.op == ir_op::PHI )
@@ -390,7 +390,7 @@ void code::ssa_escapes ( const ir_function& from, stock::list < uint8_t >& escap
 				mark ( one.b );
 				mark ( one.c );
 
-				if ( one.op == ir_op::CALL )
+				if ( ir_takes_list ( one.op ) )
 					for ( int32_t i = 0; i < one.count; i++ )
 						mark ( from.operands [ one.first + i ] );
 				else if ( one.op == ir_op::PHI )

@@ -52,6 +52,8 @@ namespace code {
 
 	void select_bits ( select_state& s, int32_t value );
 
+	void select_listing ( select_state& s, const ir_instruction& one );
+
 	int32_t select_masked ( select_state& s, int32_t from, int32_t mask, int32_t shift, uint8_t width );
 
 	void select_copy_memory ( select_state& s, const ir_instruction& one );

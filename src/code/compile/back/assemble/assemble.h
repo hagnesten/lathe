@@ -59,6 +59,12 @@ namespace code {
 
 	bool assemble_body ( machine_function& from, const assemble_frame& frame, const stock::list < uint8_t >& short_jumps, encode_output& out, stock::list < int32_t >& block_offsets, stock::list < int32_t >& jump_fixups, stock::list < int32_t >& landing, int32_t& prologue, stock::list < uint8_t >& codes, stock::writer& why );
 
+	void assemble_listing ( encode_output& out, const ir_listing& listing );
+
+	void assemble_relocate ( const encode_output& encoded, assembled_function& out );
+
+	void assemble_naked ( const machine_function& from, assembled_function& out );
+
 	void assemble_unwind ( const stock::list < uint8_t >& codes, int32_t prologue, stock::list < uint8_t >& out );
 
 	void assemble_push32 ( stock::list < uint8_t >& out, uint32_t value );

@@ -319,6 +319,8 @@ uint8_t code::read_attributes ( translation& t ) {
 					flags |= READ_NO_INLINE;
 				else if ( piece_is ( one, "always_inline" ) )
 					flags |= READ_FORCE_INLINE;
+				else if ( piece_is ( one, "naked" ) )
+					flags |= READ_NAKED;
 
 			}
 

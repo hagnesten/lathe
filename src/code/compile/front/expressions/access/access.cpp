@@ -206,7 +206,7 @@ code::operand code::expressions_field ( translation& t, const operand& object, i
 	const field one = t.fields [ field_index ];
 	operand made;
 	uint8_t qualifiers = types_at ( t.types, object.type ).qualifiers;
-	const type_entry& holder = types_at ( t.types, object.type );
+	const type_entry holder = types_at ( t.types, object.type );
 	int64_t offset = one.offset;
 	int64_t extra = 0;
 	int32_t vbase = -1;

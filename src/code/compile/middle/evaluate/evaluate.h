@@ -13,6 +13,7 @@ namespace code {
 	struct evaluate_value {
 
 		int64_t bits = 0;
+		int64_t high = 0;
 		int32_t region = -1;
 		int32_t function = -1;
 

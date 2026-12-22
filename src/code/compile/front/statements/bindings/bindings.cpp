@@ -83,7 +83,7 @@ void code::statements_bind_tuple ( translation& t, const stock::list < int32_t >
 		if ( templates_normalize ( t, size_template, raw, arguments, place ) ) {
 
 			int32_t size_type = templates_instantiate ( t, size_template, arguments.data ( ), arguments.count ( ), place );
-			const type_entry& size_shape = types_at ( t.types, size_type );
+			const type_entry size_shape = types_at ( t.types, size_type );
 
 			if ( size_shape.kind == type_kind::RECORD && t.records [ size_shape.entity ].complete ) {
 
@@ -169,7 +169,7 @@ void code::statements_bind_tuple ( translation& t, const stock::list < int32_t >
 			return;
 
 		int32_t element_record = templates_instantiate ( t, element_template, arguments.data ( ), arguments.count ( ), place );
-		const type_entry& element_shape = types_at ( t.types, element_record );
+		const type_entry element_shape = types_at ( t.types, element_record );
 
 		if ( element_shape.kind != type_kind::RECORD ) {
 

@@ -53,6 +53,11 @@ code::ir_type code::lower_type ( const translation& t, int32_t type ) {
 
 			return ir_type::I64;
 
+		case type_kind::INT128:
+		case type_kind::UINT128:
+
+			return ir_type::I128;
+
 		case type_kind::FLOAT:
 
 			return ir_type::F32;

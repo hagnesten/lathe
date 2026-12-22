@@ -87,7 +87,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 		if ( word == KEYWORD_UNSIGNED ) { is_unsigned = true; t.at++; continue; }
 		if ( word == KEYWORD_INT ) { saw_int = true; t.at++; continue; }
 
-		if ( word == KEYWORD_VOID || word == KEYWORD_BOOL || word == KEYWORD_CHAR || word == KEYWORD_WCHAR_T || word == KEYWORD_CHAR8_T || word == KEYWORD_CHAR16_T || word == KEYWORD_CHAR32_T || word == KEYWORD_FLOAT || word == KEYWORD_DOUBLE || word == KEYWORD_AUTO ) {
+		if ( word == KEYWORD_VOID || word == KEYWORD_BOOL || word == KEYWORD_CHAR || word == KEYWORD_WCHAR_T || word == KEYWORD_CHAR8_T || word == KEYWORD_CHAR16_T || word == KEYWORD_CHAR32_T || word == KEYWORD_FLOAT || word == KEYWORD_DOUBLE || word == KEYWORD_INT128 || word == KEYWORD_AUTO ) {
 
 			if ( base != KEYWORD_COUNT || named ) {
 
@@ -254,6 +254,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 			case KEYWORD_CHAR32_T: kind = type_kind::CHAR32; break;
 			case KEYWORD_FLOAT: kind = type_kind::FLOAT; break;
 			case KEYWORD_DOUBLE: kind = longs > 0 ? type_kind::LDOUBLE : type_kind::DOUBLE; break;
+			case KEYWORD_INT128: kind = is_unsigned ? type_kind::UINT128 : type_kind::INT128; break;
 			case KEYWORD_AUTO: kind = type_kind::AUTO; break;
 
 			default:

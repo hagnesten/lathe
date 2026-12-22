@@ -14,7 +14,7 @@ bool code::closures_has_auto ( translation& t, int32_t type ) {
 
 	for ( int32_t step = 0; step < 64 && type > 0; step++ ) {
 
-		const type_entry& one = types_at ( t.types, type );
+		const type_entry one = types_at ( t.types, type );
 
 		if ( one.kind == type_kind::AUTO )
 			return true;

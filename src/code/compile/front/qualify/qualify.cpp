@@ -67,7 +67,7 @@ bool code::qualify_symbol_value ( translation& t, int32_t index, resolved& out )
 
 int32_t code::qualify_scope_of_type ( translation& t, int32_t type ) {
 
-	const type_entry& one = types_at ( t.types, type );
+	const type_entry one = types_at ( t.types, type );
 
 	if ( one.kind == type_kind::RECORD && one.entity >= 0 )
 		return t.records [ one.entity ].members;
@@ -373,7 +373,7 @@ bool code::qualify_starts_type ( translation& t ) {
 
 			case KEYWORD_VOID: case KEYWORD_BOOL: case KEYWORD_CHAR: case KEYWORD_CHAR8_T: case KEYWORD_CHAR16_T: case KEYWORD_CHAR32_T: case KEYWORD_WCHAR_T:
 			case KEYWORD_SHORT: case KEYWORD_INT: case KEYWORD_LONG: case KEYWORD_SIGNED: case KEYWORD_UNSIGNED: case KEYWORD_FLOAT: case KEYWORD_DOUBLE:
-			case KEYWORD_INT64: case KEYWORD_AUTO: case KEYWORD_CONST: case KEYWORD_VOLATILE: case KEYWORD_STRUCT: case KEYWORD_CLASS: case KEYWORD_UNION:
+			case KEYWORD_INT64: case KEYWORD_INT128: case KEYWORD_AUTO: case KEYWORD_CONST: case KEYWORD_VOLATILE: case KEYWORD_STRUCT: case KEYWORD_CLASS: case KEYWORD_UNION:
 			case KEYWORD_ENUM: case KEYWORD_TYPENAME: case KEYWORD_DECLTYPE: case KEYWORD_CONSTEXPR: case KEYWORD_STATIC: case KEYWORD_INLINE:
 			case KEYWORD_TYPEDEF: case KEYWORD_EXTERN: case KEYWORD_CONSTINIT: case KEYWORD_CONSTEVAL: case KEYWORD_REGISTER: case KEYWORD_MUTABLE:
 			case KEYWORD_THREAD_LOCAL: case KEYWORD_VIRTUAL: case KEYWORD_EXPLICIT: case KEYWORD_FRIEND:

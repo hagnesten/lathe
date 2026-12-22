@@ -1,7 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
-#include "stock/containers/list/list.h"
+#include "code/compile/middle/ir/ir.h"
 
 #define MACHINE_RAX 0
 #define MACHINE_RCX 1
@@ -196,6 +196,7 @@ namespace code {
 		bool guarded = false;
 		int32_t cookie_slot = -1;
 		int32_t exception_slot = -1;
+		const ir_listing* listings = nullptr;
 
 	};
 

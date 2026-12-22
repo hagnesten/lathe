@@ -14,8 +14,8 @@ bool code::constants_prepare ( void* context, int32_t symbol ) {
 
 	translation& t = *static_cast < translation* > ( context );
 
-	if ( symbol < 0 || symbol >= t.symbol_functions.count ( ) || t.symbol_functions [ symbol ] < 0 )
-		return false;
+	if ( symbol >= t.symbol_functions.count ( ) || t.symbol_functions [ symbol ] < 0 )
+		return t.module.symbols [ symbol ].function >= 0;
 
 	int32_t function_index = t.symbol_functions [ symbol ];
 
@@ -39,7 +39,7 @@ bool code::constants_scalar ( translation& t, int32_t type ) {
 
 	int32_t plain = types_unqualified ( t.types, type );
 
-	return types_is_arithmetic ( t.types, plain ) || types_kind ( t.types, plain ) == type_kind::ENUM;
+	return ( types_is_arithmetic ( t.types, plain ) || types_kind ( t.types, plain ) == type_kind::ENUM ) && lower_type ( t, plain ) != ir_type::I128;
 
 }
 
@@ -241,10 +241,19 @@ bool code::constants_value ( translation& t, int32_t start, operand& out ) {
 	if ( !constants_close ( t, trial, -1, made ) )
 		return false;
 
-	int64_t bits = 0;
+	int64_t bits [ 2 ] = { 0, 0 };
 
-	stock::bytes_copy ( &bits, made.bytes.data ( ), made.size );
-	out = convert_constant ( value.type, convert_wrap ( t, bits, value.type ) );
+	stock::bytes_copy ( bits, made.bytes.data ( ), made.size );
+
+	if ( made.size == 16 && bits [ 1 ] != ( bits [ 0 ] < 0 ? -1 : 0 ) ) {
+
+		t.evaluated_why = stock::text ( "needs more than 64 bits" );
+
+		return false;
+
+	}
+
+	out = convert_constant ( value.type, convert_wrap ( t, bits [ 0 ], value.type ) );
 	out.place = start;
 
 	return true;

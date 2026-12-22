@@ -9,9 +9,16 @@ void code::scopes_start ( translation& t ) {
 	stock::lookup_clear ( t.symbol_index );
 	scopes_add ( t, scope_kind::NAMESPACE, -1, -1, -1 );
 
-	int32_t list = scopes_declare ( t, ENTITIES_GLOBAL_SCOPE, names_intern ( t.names, "__builtin_va_list" ), symbol_kind::TYPE );
+	const char* names [ 3 ] = { "__builtin_va_list", "__int128_t", "__uint128_t" };
+	int32_t types [ 3 ] = { types_pointer ( t.types, types_builtin ( type_kind::CHAR ) ), types_builtin ( type_kind::INT128 ), types_builtin ( type_kind::UINT128 ) };
 
-	t.symbols [ list ].type = types_pointer ( t.types, types_builtin ( type_kind::CHAR ) );
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		int32_t made = scopes_declare ( t, ENTITIES_GLOBAL_SCOPE, names_intern ( t.names, names [ i ] ), symbol_kind::TYPE );
+
+		t.symbols [ made ].type = types [ i ];
+
+	}
 
 }
 
@@ -260,7 +267,7 @@ void code::scopes_write_arguments ( const translation& t, const template_argumen
 void code::scopes_write_type ( const translation& t, int32_t type, stock::writer& out ) {
 
 	const type_entry& one = types_at ( t.types, type );
-	const char* names [ 22 ] = { "?", "void", "bool", "char", "signed char", "unsigned char", "wchar_t", "char8_t", "char16_t", "char32_t", "short", "unsigned short", "int", "unsigned int", "long", "unsigned long", "long long", "unsigned long long", "float", "double", "long double", "decltype(nullptr)" };
+	const char* names [ 24 ] = { "?", "void", "bool", "char", "signed char", "unsigned char", "wchar_t", "char8_t", "char16_t", "char32_t", "short", "unsigned short", "int", "unsigned int", "long", "unsigned long", "long long", "unsigned long long", "__int128", "unsigned __int128", "float", "double", "long double", "decltype(nullptr)" };
 	bool prefix_const = ( one.qualifiers & TYPES_CONST ) && one.kind != type_kind::POINTER;
 
 	if ( prefix_const )
@@ -394,7 +401,7 @@ stock::text code::scopes_type_text ( const translation& t, int32_t type ) {
 
 int64_t code::scopes_size ( translation& t, int32_t type ) {
 
-	const type_entry& one = types_at ( t.types, type );
+	const type_entry one = types_at ( t.types, type );
 
 	switch ( one.kind ) {
 
@@ -432,7 +439,7 @@ int64_t code::scopes_size ( translation& t, int32_t type ) {
 
 int32_t code::scopes_align ( translation& t, int32_t type ) {
 
-	const type_entry& one = types_at ( t.types, type );
+	const type_entry one = types_at ( t.types, type );
 
 	switch ( one.kind ) {
 
@@ -462,7 +469,7 @@ int32_t code::scopes_align ( translation& t, int32_t type ) {
 
 bool code::scopes_complete ( translation& t, int32_t type, int32_t place ) {
 
-	const type_entry& one = types_at ( t.types, type );
+	const type_entry one = types_at ( t.types, type );
 
 	if ( one.kind == type_kind::ARRAY )
 		return scopes_complete ( t, one.base, place );

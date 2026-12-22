@@ -30,6 +30,8 @@ namespace code {
 		ULONG,
 		LLONG,
 		ULLONG,
+		INT128,
+		UINT128,
 		FLOAT,
 		DOUBLE,
 		LDOUBLE,

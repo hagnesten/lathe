@@ -10,6 +10,7 @@
 #define IR_VOLATILE 0x02
 #define IR_TAIL 0x04
 #define IR_INVOKE 0x08
+#define IR_WIDE 0x10
 #define IR_MOST_VALUES 16777216
 #define IR_RELOCATION_ADDRESS 0
 #define IR_RELOCATION_IMAGE 1
@@ -25,7 +26,8 @@ namespace code {
 		I32,
 		I64,
 		F32,
-		F64
+		F64,
+		I128
 
 	};
 
@@ -110,6 +112,7 @@ namespace code {
 		REVERSE_BYTES,
 		REVERSE_BITS,
 		REST_ADDRESS,
+		LISTING,
 		COUNT
 
 	};
@@ -147,12 +150,33 @@ namespace code {
 
 	};
 
+	struct ir_relocation {
+
+		int64_t offset = 0;
+		int32_t symbol = -1;
+		int64_t addend = 0;
+		uint8_t kind = IR_RELOCATION_ADDRESS;
+
+	};
+
+	struct ir_listing {
+
+		stock::list < uint8_t > bytes;
+		stock::list < ir_relocation > relocations;
+		stock::list < int32_t > inputs;
+		stock::list < int32_t > outputs;
+		stock::list < ir_type > stored;
+		uint32_t clobbers = 0;
+
+	};
+
 	struct ir_function {
 
 		stock::list < ir_instruction > values;
 		stock::list < ir_block > blocks;
 		stock::list < int32_t > operands;
 		stock::list < ir_type > parameters;
+		stock::list < ir_listing > listings;
 		ir_type result = ir_type::NONE;
 		int32_t symbol = -1;
 		int32_t current = -1;
@@ -161,15 +185,8 @@ namespace code {
 		int32_t exception_slot = -1;
 		int32_t handler = -1;
 		bool guarded = false;
-
-	};
-
-	struct ir_relocation {
-
-		int64_t offset = 0;
-		int32_t symbol = -1;
-		int64_t addend = 0;
-		uint8_t kind = IR_RELOCATION_ADDRESS;
+		bool wide = false;
+		bool naked = false;
 
 	};
 
@@ -220,6 +237,8 @@ namespace code {
 
 	bool ir_has_effect ( ir_op op );
 
+	bool ir_takes_list ( ir_op op );
+
 	int32_t ir_symbol_find ( const ir_module& module, const char* name, int32_t size );
 
 	int32_t ir_symbol_find_shown ( const ir_module& module, const char* name, int32_t size );
@@ -265,6 +284,8 @@ namespace code {
 	int32_t ir_offset ( ir_function& into, int32_t address, int64_t offset );
 
 	int32_t ir_call ( ir_function& into, ir_type result, int32_t callee, int32_t symbol, const int32_t* arguments, int32_t count );
+
+	void ir_list ( ir_function& into, ir_listing&& listing, const stock::list < int32_t >& values );
 
 	int32_t ir_phi ( ir_function& into, ir_type type );
 

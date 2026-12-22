@@ -180,7 +180,7 @@ void code::mangle_argument ( translation& t, mangle_state& state, const template
 
 	if ( argument.kind == argument_kind::TYPE ) {
 
-		const type_entry& one = types_at ( t.types, argument.type );
+		const type_entry one = types_at ( t.types, argument.type );
 
 		if ( one.qualifiers != 0 && one.kind != type_kind::POINTER ) {
 
@@ -320,6 +320,8 @@ void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stoc
 		case type_kind::ULONG: out.letter ( 'K' ); return;
 		case type_kind::LLONG: out.add ( "_J" ); return;
 		case type_kind::ULLONG: out.add ( "_K" ); return;
+		case type_kind::INT128: out.add ( "_L" ); return;
+		case type_kind::UINT128: out.add ( "_M" ); return;
 		case type_kind::FLOAT: out.letter ( 'M' ); return;
 		case type_kind::DOUBLE: out.letter ( 'N' ); return;
 		case type_kind::LDOUBLE: out.letter ( 'O' ); return;
@@ -473,7 +475,7 @@ void code::mangle_parameter ( translation& t, mangle_state& state, int32_t type,
 
 void code::mangle_result ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
 
-	const type_entry& one = types_at ( t.types, type );
+	const type_entry one = types_at ( t.types, type );
 
 	if ( one.kind == type_kind::RECORD || one.kind == type_kind::ENUM || ( one.qualifiers != 0 && one.kind != type_kind::POINTER ) ) {
 

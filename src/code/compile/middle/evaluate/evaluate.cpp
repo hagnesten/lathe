@@ -1,5 +1,6 @@
 #include "code/compile/middle/evaluate/evaluate.h"
 #include "code/compile/middle/optimize/optimize.h"
+#include "code/compile/middle/wide/wide.h"
 
 bool code::evaluate_fail ( evaluate_state& s, const char* message ) {
 
@@ -618,6 +619,7 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 		return evaluate_fail ( s, "calls deeper than 400 levels" );
 
 	s.depth++;
+	wide_split ( *s.module, function_index );
 
 	stock::list < evaluate_value > values;
 	int32_t value_count = s.module->functions [ function_index ].values.count ( );
@@ -793,6 +795,17 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 					fine = callee >= 0 ? evaluate_call ( s, callee, passed.data ( ), passed.count ( ), made ) : evaluate_fail ( s, "calls through a pointer that is not a function" );
 					values [ v ] = made;
 
+					if ( fine && ( one.flags & IR_WIDE ) ) {
+
+						evaluate_value upper = values [ one.c ];
+						evaluate_value high;
+
+						upper.bits += 8;
+						high.bits = made.high;
+						fine = evaluate_store ( s, values [ one.c ], ir_type::I64, made ) && evaluate_store ( s, upper, ir_type::I64, high );
+
+					}
+
 					break;
 
 				}
@@ -800,6 +813,19 @@ bool code::evaluate_function ( evaluate_state& s, int32_t function_index, const 
 				case ir_op::RETURN:
 
 					result = one.a >= 0 ? values [ one.a ] : evaluate_value ( );
+
+					if ( one.flags & IR_WIDE ) {
+
+						evaluate_value upper = values [ one.a ];
+						evaluate_value high;
+
+						upper.bits += 8;
+						evaluate_load ( s, values [ one.a ], ir_type::I64, result );
+						evaluate_load ( s, upper, ir_type::I64, high );
+						result.high = high.bits;
+
+					}
+
 					evaluate_release ( s, s.module->functions [ function_index ], values );
 					s.depth--;
 

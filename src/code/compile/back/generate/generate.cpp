@@ -1,5 +1,6 @@
 #include "code/compile/back/generate/generate.h"
 #include "code/compile/middle/ssa/ssa.h"
+#include "code/compile/middle/wide/wide.h"
 #include "code/compile/middle/optimize/optimize.h"
 #include "code/compile/back/select/select.h"
 #include "code/compile/back/allocate/allocate.h"
@@ -22,6 +23,8 @@ int32_t code::generate_cookie ( ir_module& module ) {
 
 bool code::generate_function ( ir_module& module, int32_t function_index, int32_t cookie_symbol, generated_function& out, stock::writer& why ) {
 
+	wide_split ( module, function_index );
+
 	ir_function& from = module.functions [ function_index ];
 	machine_function machine;
 
@@ -40,6 +43,14 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 		return false;
 
 	out.symbol = from.symbol;
+
+	if ( from.naked ) {
+
+		assemble_naked ( machine, out.code );
+
+		return true;
+
+	}
 
 	if ( !assemble_function ( machine, cookie_symbol, out.code, why ) )
 		return false;
