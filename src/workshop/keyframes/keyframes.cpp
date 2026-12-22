@@ -1,9 +1,11 @@
 #include "workshop/keyframes/keyframes.h"
+#include "workshop/resting/resting.h"
 #include "workshop/rigging/rigging.h"
 #include "workshop/journal/journal.h"
 #include "workshop/naming/naming.h"
 #include "workshop/docking/docking.h"
 #include "animation/channels/channels.h"
+#include "animation/fields/fields.h"
 #include "animation/posing/posing.h"
 #include "animation/reaching/reaching.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -14,13 +16,12 @@
 
 void workshop::keyframes_register ( action_registry& registry ) {
 
-	const char* channels = "x y angle scale_x scale_y picture alpha frame event";
 	const char* curves = "linear step bezier";
 	const uint32_t editing = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
 	const argument_row clip = { .name = "id", .kind = argument_kind::ENTITY, .tip = "The clip: an entity with a clip_2d, as @id", .required = true };
 	const argument_row target = { .name = "target", .kind = argument_kind::ENTITY, .tip = "The entity the keys move, as @id: a bone or sprite under the clip's animated entity, or that entity itself", .required = true };
 	const argument_row any_target = { .name = "target", .kind = argument_kind::ENTITY, .tip = "Only keys moving this entity, as @id; none for every entity", .fallback = "none" };
-	const argument_row any_channel = { .name = "channel", .kind = argument_kind::CHOICE, .tip = "Only keys of this channel; every channel when left out", .choices = channels };
+	const argument_row any_channel = { .name = "channel", .tip = "Only keys of this channel, such as angle or light_3d.intensity; every channel when left out" };
 	const argument_row time = { .name = "time", .kind = argument_kind::NUMBER, .tip = "Seconds into the clip", .required = true, .least = 0.0 };
 	const argument_row times = { .name = "times", .tip = "The times of the keys in seconds, separated by spaces", .required = true };
 	const action_row rows [ ] = {
@@ -74,7 +75,7 @@ void workshop::keyframes_register ( action_registry& registry ) {
 		{
 			.name = "animation_record",
 			.title = "Record keys",
-			.description = "While recording, moving, turning or sizing an entity in the scene view writes keys for it at the playhead.",
+			.description = "While recording, moving, turning or sizing an entity in the scene view, or changing its fields, writes keys for it at the playhead.",
 			.menu = "Edit/Record keys",
 			.keywords = "animation record keys auto key",
 			.needs = ACTION_NEEDS_WINDOW,
@@ -106,7 +107,7 @@ void workshop::keyframes_register ( action_registry& registry ) {
 			.arguments = {
 				{ .name = "shown", .kind = argument_kind::TRUTH, .tip = "true shows the curve view, false hides it; left out it switches" },
 				{ .name = "target", .kind = argument_kind::ENTITY, .tip = "The entity whose channel the curve view shows, as @id", .fallback = "none" },
-				{ .name = "channel", .kind = argument_kind::CHOICE, .tip = "The channel the curve view shows", .choices = channels }
+				{ .name = "channel", .tip = "The channel the curve view shows, such as angle or light_3d.intensity" }
 			}
 		},
 		{
@@ -121,7 +122,7 @@ void workshop::keyframes_register ( action_registry& registry ) {
 			.arguments = {
 				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to key, as @id: a bone or sprite under the clip's animated entity, or that entity itself", .required = true },
 				{ .name = "clip", .kind = argument_kind::ENTITY, .tip = "The clip, as @id; the one the Animation view shows when none", .fallback = "none" },
-				{ .name = "channels", .tip = "all, place, turn or size, or channel names separated by spaces", .fallback = "all" },
+				{ .name = "channels", .tip = "all, place, turn or size, or names separated by spaces: a channel such as alpha, a number of a component such as light_3d.intensity, or a field with all its parts such as mesh_3d.color", .fallback = "all" },
 				{ .name = "time", .kind = argument_kind::NUMBER, .tip = "Seconds into the clip; the Animation view's playhead when left out" }
 			}
 		},
@@ -135,7 +136,7 @@ void workshop::keyframes_register ( action_registry& registry ) {
 			.arguments = {
 				clip,
 				target,
-				{ .name = "channel", .kind = argument_kind::CHOICE, .tip = "What the key sets: x, y, angle, scale_x, scale_y, picture, alpha, frame or event", .required = true, .choices = channels },
+				{ .name = "channel", .tip = "What the key sets: x, y, angle, scale_x, scale_y, picture, alpha, frame or event, or a number of a component, such as light_3d.intensity or position.value.z", .required = true },
 				time,
 				{ .name = "value", .tip = "The value: a number, or for picture the picture's path and for event its name", .required = true },
 				{ .name = "curve", .kind = argument_kind::CHOICE, .tip = "How the value goes on to the next key: linear, step or bezier; a key already there keeps its own when left out, a new one is linear", .choices = curves }
@@ -288,9 +289,97 @@ bool workshop::keyframes_store ( action_context& at, uint64_t id, const animatio
 
 }
 
-bool workshop::keyframes_channels ( const char* names, stock::list < uint32_t >& out ) {
+bool workshop::keyframes_channel ( action_context& at, animation::clip_data& data, const char* name, bool add, uint32_t& channel, action_result& out ) {
 
+	animation::field_place place;
+
+	if ( animation::channels_find ( name, channel ) )
+		return true;
+
+	if ( !animation::fields_find ( at.doc->in->types, name, place ) ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( name ? name : "" ).add ( " is no channel; it is x, y, angle, scale_x, scale_y, picture, alpha, frame or event, or a number of a component, such as light_3d.intensity" ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( animation::clips_channel_find ( data, name, add, channel ) )
+		return true;
+
+	out.message = stock::text ( add ? "the clip holds as many names as it can" : "the clip has no keys for that channel" );
+
+	return false;
+
+}
+
+float workshop::keyframes_near ( const world::type_registry& types, const animation::clip_data& data, uint32_t target, uint32_t channel, float time, float value ) {
+
+	animation::field_place place;
+	const char* field = animation::clips_field ( data, channel );
+	int32_t track = animation::clips_track_find ( data, target, channel );
+
+	if ( !field || track < 0 || data.tracks [ track ].keys.empty ( ) || !animation::fields_find ( types, field, place ) )
+		return value;
+
+	if ( place.meaning != FIELDS_YAW && place.meaning != FIELDS_PITCH && place.meaning != FIELDS_ROLL )
+		return value;
+
+	float whole = stock::pi_float * 2.0f;
+
+	return value + stock::round ( ( animation::clips_sample ( data.tracks [ track ], time ) - value ) / whole ) * whole;
+
+}
+
+void workshop::keyframes_key_put ( animation::clip_data& data, uint32_t target, uint32_t channel, const animation::clip_key& key ) {
+
+	int32_t track = animation::clips_track_find ( data, target, channel );
+
+	if ( track < 0 ) {
+
+		animation::clip_track made;
+
+		made.target = target;
+		made.channel = channel;
+		data.tracks.push ( made );
+		track = data.tracks.count ( ) - 1;
+
+	}
+
+	animation::clips_key_set ( data.tracks [ track ], key );
+
+}
+
+bool workshop::keyframes_channels ( const world::world& in, world::entity one, uint32_t target, const char* names, animation::clip_data& data, stock::list < uint32_t >& out ) {
+
+	const world::type_registry& types = in.types;
 	stock::text all ( names && names [ 0 ] ? names : "all" );
+	animation::field_place whole;
+	uint32_t only = 0;
+	bool solid = resting_solid ( in, one );
+
+	if ( animation::fields_find ( types, all.get ( ), whole ) ) {
+
+		out.clear ( );
+
+		if ( !resting_channel ( in, one, target, all.get ( ), data, only ) )
+			return false;
+
+		out.push ( only );
+
+		return true;
+
+	}
+
+	if ( solid && all == "all" )
+		all = stock::text ( "position rotation scale" );
+	else if ( solid && all == "place" )
+		all = stock::text ( "position" );
+	else if ( solid && all == "turn" )
+		all = stock::text ( "rotation" );
+	else if ( solid && all == "size" )
+		all = stock::text ( "scale" );
+
 	int32_t start = 0;
 
 	out.clear ( );
@@ -328,14 +417,52 @@ bool workshop::keyframes_channels ( const char* names, stock::list < uint32_t >&
 		if ( word == "all" || word == "place" || word == "turn" || word == "size" )
 			continue;
 
-		if ( !animation::channels_find ( word.get ( ), channel ) || channel == CHANNELS_EVENT )
+		if ( animation::channels_find ( word.get ( ), channel ) ) {
+
+			if ( channel == CHANNELS_EVENT )
+				return false;
+
+			out.push ( channel );
+
+			continue;
+
+		}
+
+		animation::field_place place;
+		stock::list < stock::text > parts;
+
+		if ( animation::fields_find ( types, word.get ( ), place ) )
+			parts.push ( word );
+		else
+			animation::fields_list ( types, word.get ( ), parts );
+
+		if ( parts.empty ( ) )
 			return false;
 
-		out.push ( channel );
+		for ( const stock::text& part : parts ) {
+
+			if ( !resting_channel ( in, one, target, part.get ( ), data, channel ) )
+				return false;
+
+			out.push ( channel );
+
+		}
 
 	}
 
 	return !out.empty ( );
+
+}
+
+bool workshop::keyframes_stepped ( const world::type_registry& types, const animation::clip_data& data, uint32_t channel ) {
+
+	animation::field_place place;
+	const char* field = animation::clips_field ( data, channel );
+
+	if ( !field )
+		return animation::channels_stepped ( channel );
+
+	return animation::fields_find ( types, field, place ) && animation::fields_whole ( place );
 
 }
 
@@ -420,8 +547,11 @@ void workshop::keyframes_pose ( action_context& at ) {
 	if ( !animator.valid ( ) || !animation::clips_read ( in, clip, data, why ) )
 		return;
 
+	resting_settle ( at );
+	resting_take ( at, animator, data );
 	animation::posing_apply ( in, animator, data, animation::clips_wrap ( at.animation->time, data.length, false ), nullptr, 0.0f, 0.0f );
 	animation::reaching_solve_all ( in );
+	resting_posed ( at );
 	at.animation->posed = true;
 
 }
@@ -538,8 +668,14 @@ bool workshop::keyframes_only ( action_context& at, const action_values& given, 
 	uint32_t found = 0;
 	uint32_t index = CLIPS_SELF;
 
-	if ( named && named [ 0 ] && animation::channels_find ( named, found ) )
+	if ( named && named [ 0 ] ) {
+
+		if ( !keyframes_channel ( at, data, named, false, found, out ) )
+			return false;
+
 		channel = static_cast < int32_t > ( found );
+
+	}
 
 	if ( !actions_id ( given.get ( "target" ) ) )
 		return true;
@@ -560,18 +696,21 @@ bool workshop::keyframes_put ( const animation::clip_data& from, const animation
 	bool named = track.channel == CHANNELS_PICTURE || track.channel == CHANNELS_EVENT;
 	int32_t value = named && key.value >= 0.0f && key.value < static_cast < float > ( from.names.count ( ) ) ? animation::clips_name_find ( into, from.names [ static_cast < int32_t > ( key.value ) ].get ( ), true ) : 0;
 
-	if ( target < 0 || value < 0 )
+	uint32_t channel = track.channel;
+	const char* field = animation::clips_field ( from, track.channel );
+
+	if ( target < 0 || value < 0 || ( field && !animation::clips_channel_find ( into, field, true, channel ) ) )
 		return false;
 
 	uint32_t moves = track.target == CLIPS_SELF ? CLIPS_SELF : static_cast < uint32_t > ( target );
-	int32_t at = animation::clips_track_find ( into, moves, track.channel );
+	int32_t at = animation::clips_track_find ( into, moves, channel );
 
 	if ( at < 0 ) {
 
 		animation::clip_track made;
 
 		made.target = moves;
-		made.channel = track.channel;
+		made.channel = channel;
 		at = into.tracks.count ( );
 		into.tracks.push ( made );
 
@@ -805,7 +944,8 @@ bool workshop::keyframes_curves ( action_context& at, const action_values& given
 		if ( !keyframes_clip ( at, named_clip, id, animator, data, out ).valid ( ) || !keyframes_target ( at, given, animator, data, target, out ) )
 			return false;
 
-		animation::channels_find ( named, channel );
+		if ( !keyframes_channel ( at, data, named, false, channel, out ) )
+			return false;
 
 		int32_t track = animation::clips_track_find ( data, target, channel );
 
@@ -858,16 +998,18 @@ bool workshop::keyframes_key ( action_context& at, const action_values& given, a
 	if ( !keyframes_clip ( at, named_clip, id, animator, data, out ).valid ( ) || !keyframes_target ( at, named_target, animator, data, target, out ) )
 		return false;
 
-	if ( !keyframes_channels ( given.get ( "channels" ), channels ) ) {
+	uint64_t keyed_id = actions_id ( given.get ( "id" ) );
+	world::world& in = *at.doc->in;
+	world::entity one = journal_entity ( *at.doc, keyed_id );
 
-		out.message = stock::text ( "channels are all, place, turn, size, or x, y, angle, scale_x, scale_y, picture, alpha and frame" );
+	if ( !keyframes_channels ( in, one, target, given.get ( "channels" ), data, channels ) ) {
+
+		out.message = stock::text ( "channels are all, place, turn, size, or x, y, angle, scale_x, scale_y, picture, alpha and frame, or numbers of components, such as light_3d.intensity" );
 
 		return false;
 
 	}
 
-	world::world& in = *at.doc->in;
-	world::entity one = journal_entity ( *at.doc, actions_id ( given.get ( "id" ) ) );
 	float time = when && when [ 0 ] ? static_cast < float > ( rigging_number ( given, "time", 0.0 ) ) : at.animation ? at.animation->time : 0.0f;
 	int32_t keyed = 0;
 
@@ -887,29 +1029,22 @@ bool workshop::keyframes_key ( action_context& at, const action_values& given, a
 
 			value = static_cast < float > ( animation::clips_name_find ( data, picture, true ) );
 
-		} else if ( !animation::channels_get ( in, one, channel, value ) ) {
+		} else if ( !animation::posing_get ( in, one, data, channel, value ) ) {
 
 			continue;
 
 		}
 
-		int32_t track = animation::clips_track_find ( data, target, channel );
+		animation::field_place place;
+		const char* field = animation::clips_field ( data, channel );
 
-		if ( track < 0 ) {
-
-			animation::clip_track made;
-
-			made.target = target;
-			made.channel = channel;
-			data.tracks.push ( made );
-			track = data.tracks.count ( ) - 1;
-
-		}
+		if ( field && animation::fields_find ( in.types, field, place ) )
+			resting_shown ( at, keyed_id, place, value );
 
 		key.time = time;
-		key.value = value;
-		key.curve = animation::channels_stepped ( channel ) ? CLIPS_STEP : CLIPS_LINEAR;
-		animation::clips_key_set ( data.tracks [ track ], key );
+		key.value = keyframes_near ( in.types, data, target, channel, time, value );
+		key.curve = keyframes_stepped ( in.types, data, channel ) ? CLIPS_STEP : CLIPS_LINEAR;
+		keyframes_key_put ( data, target, channel, key );
 		keyed++;
 
 	}
@@ -950,7 +1085,8 @@ bool workshop::keyframes_key_set ( action_context& at, const action_values& give
 	if ( !keyframes_clip ( at, given, id, animator, data, out ).valid ( ) || !keyframes_target ( at, given, animator, data, target, out ) )
 		return false;
 
-	animation::channels_find ( given.get ( "channel" ), channel );
+	if ( !keyframes_channel ( at, data, given.get ( "channel" ), true, channel, out ) )
+		return false;
 
 	bool curved = keyframes_curve ( given.get ( "curve" ), curve );
 
@@ -967,7 +1103,7 @@ bool workshop::keyframes_key_set ( action_context& at, const action_values& give
 	}
 
 	key.time = animation::clips_snap ( stock::clamp ( static_cast < float > ( rigging_number ( given, "time", 0.0 ) ), 0.0f, data.length ), data.rate );
-	key.curve = animation::channels_stepped ( channel ) ? CLIPS_STEP : curve;
+	key.curve = keyframes_stepped ( at.doc->in->types, data, channel ) ? CLIPS_STEP : curve;
 
 	int32_t track = animation::clips_track_find ( data, target, channel );
 
@@ -1004,7 +1140,7 @@ bool workshop::keyframes_key_set ( action_context& at, const action_values& give
 
 	}
 
-	out.message = stock::text ( stock::writer ( ).add ( "set " ).add ( animation::channels_name ( channel ) ).add ( " at " ).fixed ( key.time, 2 ).add ( " s" ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( "set " ).add ( animation::clips_channel_name ( data, channel ) ).add ( " at " ).fixed ( key.time, 2 ).add ( " s" ).get ( ) );
 
 	return true;
 
@@ -1142,7 +1278,7 @@ bool workshop::keyframes_keys_move ( action_context& at, const action_values& gi
 				if ( stock::abs ( still.time - key.time ) >= 1.0e-5f )
 					continue;
 
-				out.message = stock::text ( stock::writer ( ).add ( "a key is already at " ).fixed ( key.time, 2 ).add ( " s on " ).add ( animation::channels_name ( track.channel ) ).get ( ) );
+				out.message = stock::text ( stock::writer ( ).add ( "a key is already at " ).fixed ( key.time, 2 ).add ( " s on " ).add ( animation::clips_channel_name ( data, track.channel ) ).get ( ) );
 
 				return false;
 

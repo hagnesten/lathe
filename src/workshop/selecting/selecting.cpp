@@ -1,5 +1,6 @@
 #include "workshop/selecting/selecting.h"
 #include "workshop/naming/naming.h"
+#include "workshop/resting/resting.h"
 #include "play/drawing/drawing.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
@@ -119,6 +120,7 @@ bool workshop::selecting_field ( action_context& at, const action_values& given,
 	int32_t type = dot > 0 ? journal_type ( *at.doc, whole.part ( 0, dot ).get ( ) ) : TYPES_NONE;
 	const world::type_record* record = world::types_at ( in.types, type );
 	const world::field_record* found = nullptr;
+	stock::text said;
 	int32_t set = 0;
 
 	stock::scan_number ( given.get ( "part" ), stock::length ( given.get ( "part" ) ), part );
@@ -167,7 +169,7 @@ bool workshop::selecting_field ( action_context& at, const action_values& given,
 
 		}
 
-		if ( !journal_set ( *at.doc, id, whole.get ( ), line.get ( ) ) )
+		if ( !resting_set ( at, id, whole.get ( ), line.get ( ), said ) )
 			return false;
 
 		set++;

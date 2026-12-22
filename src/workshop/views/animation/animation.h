@@ -60,6 +60,8 @@ namespace workshop {
 
 	stock::text views_animation_label ( const animation::clip_data& data, uint32_t target );
 
+	stock::text views_animation_channel ( const animation::clip_data& data, uint32_t channel );
+
 	sheet_box views_animation_box ( const shell& made, float x, float y, float width, float height, const animation::clip_data& data );
 
 	float views_animation_x ( const sheet_box& box, float time );

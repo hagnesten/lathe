@@ -37,6 +37,7 @@ SOURCES = \
 	src/animation/bones/bones.cpp \
 	src/animation/channels/channels.cpp \
 	src/animation/clips/clips.cpp \
+	src/animation/fields/fields.cpp \
 	src/animation/posing/posing.cpp \
 	src/animation/reaching/reaching.cpp \
 	src/animation/rigs/rigs.cpp \
@@ -896,6 +897,7 @@ SOURCES = \
 	src/tests/profiler_tests/profiler_tests.cpp \
 	src/tests/profiler_view_tests/profiler_view_tests.cpp \
 	src/tests/project_tests/project_tests.cpp \
+	src/tests/property_tests/property_tests.cpp \
 	src/tests/psd_tests/psd_tests.cpp \
 	src/tests/querying_tests/querying_tests.cpp \
 	src/tests/ragdoll_tests/ragdoll_tests.cpp \
@@ -1056,6 +1058,7 @@ SOURCES = \
 	src/workshop/ramping/ramping.cpp \
 	src/workshop/recovering/recovering.cpp \
 	src/workshop/referencing/referencing.cpp \
+	src/workshop/resting/resting.cpp \
 	src/workshop/rigging/rigging.cpp \
 	src/workshop/scripting/scripting.cpp \
 	src/workshop/selecting/selecting.cpp \
@@ -1158,6 +1161,7 @@ HEADERS = \
 	src/animation/bones/bones.h \
 	src/animation/channels/channels.h \
 	src/animation/clips/clips.h \
+	src/animation/fields/fields.h \
 	src/animation/posing/posing.h \
 	src/animation/reaching/reaching.h \
 	src/animation/rigs/rigs.h \
@@ -2046,6 +2050,7 @@ HEADERS = \
 	src/tests/profiler_tests/profiler_tests.h \
 	src/tests/profiler_view_tests/profiler_view_tests.h \
 	src/tests/project_tests/project_tests.h \
+	src/tests/property_tests/property_tests.h \
 	src/tests/psd_tests/psd_tests.h \
 	src/tests/querying_tests/querying_tests.h \
 	src/tests/ragdoll_tests/ragdoll_tests.h \
@@ -2207,6 +2212,7 @@ HEADERS = \
 	src/workshop/ramping/ramping.h \
 	src/workshop/recovering/recovering.h \
 	src/workshop/referencing/referencing.h \
+	src/workshop/resting/resting.h \
 	src/workshop/rigging/rigging.h \
 	src/workshop/scripting/scripting.h \
 	src/workshop/selecting/selecting.h \

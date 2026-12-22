@@ -13,6 +13,7 @@
 #define CHANNELS_FRAME 7u
 #define CHANNELS_EVENT 8u
 #define CHANNELS_COUNT 9u
+#define CHANNELS_FIELD 0x10000u
 
 namespace animation {
 

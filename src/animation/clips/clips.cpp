@@ -66,7 +66,15 @@ bool animation::clips_decode ( const uint8_t* bytes, int32_t size, int32_t names
 
 		}
 
-		if ( track.channel >= CHANNELS_COUNT ) {
+		if ( track.channel >= CHANNELS_FIELD && track.channel - CHANNELS_FIELD >= static_cast < uint32_t > ( names ) ) {
+
+			why = stock::text ( stock::writer ( ).add ( "track " ).natural ( t ).add ( " moves the field on line " ).natural ( track.channel - CHANNELS_FIELD ).add ( " of the clip's names, which has " ).number ( names ).get ( ) );
+
+			return false;
+
+		}
+
+		if ( track.channel >= CHANNELS_COUNT && track.channel < CHANNELS_FIELD ) {
 
 			why = stock::text ( stock::writer ( ).add ( "track " ).natural ( t ).add ( " moves channel " ).natural ( track.channel ).add ( ", which is not one" ).get ( ) );
 
@@ -444,6 +452,41 @@ int32_t animation::clips_name_find ( clip_data& data, const char* name, bool add
 	data.names.push ( stock::text ( name ? name : "" ) );
 
 	return data.names.count ( ) - 1;
+
+}
+
+const char* animation::clips_field ( const clip_data& data, uint32_t channel ) {
+
+	uint32_t at = channel - CHANNELS_FIELD;
+
+	return channel >= CHANNELS_FIELD && at < static_cast < uint32_t > ( data.names.count ( ) ) ? data.names [ static_cast < int32_t > ( at ) ].get ( ) : nullptr;
+
+}
+
+const char* animation::clips_channel_name ( const clip_data& data, uint32_t channel ) {
+
+	const char* field = clips_field ( data, channel );
+
+	return field ? field : channels_name ( channel );
+
+}
+
+bool animation::clips_channel_find ( clip_data& data, const char* name, bool add, uint32_t& out ) {
+
+	if ( channels_find ( name, out ) )
+		return true;
+
+	if ( !name || stock::text ( name ).find ( "." ) <= 0 )
+		return false;
+
+	int32_t at = clips_name_find ( data, name, add );
+
+	if ( at < 0 )
+		return false;
+
+	out = CHANNELS_FIELD + static_cast < uint32_t > ( at );
+
+	return true;
 
 }
 

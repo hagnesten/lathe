@@ -26,6 +26,16 @@ namespace animation {
 
 	};
 
+	struct posing_turn {
+
+		world::entity target;
+		int32_t type = -1;
+		int32_t offset = 0;
+		float angles [ 3 ] = { };
+		bool given [ 3 ] = { };
+
+	};
+
 	uint32_t posing_key ( const char* name );
 
 	bool posing_read ( const world::world& in, world::entity one, animator_state& out );
@@ -35,6 +45,14 @@ namespace animation {
 	world::entity posing_find ( const world::world& in, world::entity root, const char* path );
 
 	bool posing_path ( const world::world& in, world::entity root, world::entity one, stock::text& out, stock::text& why );
+
+	bool posing_get ( const world::world& in, world::entity target, const clip_data& clip, uint32_t channel, float& out );
+
+	bool posing_mix ( world::world& in, world::entity target, const clip_data& clip, uint32_t channel, float here, float there, float weight, stock::list < posing_turn >& turns );
+
+	void posing_turn_all ( world::world& in, const stock::list < posing_turn >& turns );
+
+	bool posing_same ( const clip_data& a, uint32_t first, const clip_data& b, uint32_t second );
 
 	bool posing_rest ( const world::world& in, world::entity target, uint32_t channel, float& out );
 

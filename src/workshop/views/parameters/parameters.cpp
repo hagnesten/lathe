@@ -107,8 +107,11 @@ void workshop::views_parameters_row ( shell& made, const value_row& shown, stock
 
 	}
 
-	if ( shown.own && !made.play.playing && shell_icon_tool ( made, shown.reset, shown.action,gui::glyph::REPLAY, gui::tone::TEXT_DIM ) )
+	if ( shown.own && !made.play.playing && shell_icon_tool ( made, shown.reset, shown.action, gui::glyph::REPLAY, gui::tone::TEXT_DIM ) )
 		pending = clear;
+
+	if ( !shown.field.empty ( ) )
+		views_inspector_key_tool ( made, shown.field.get ( ), shown.keyed, pending );
 
 	gui::end ( ui );
 

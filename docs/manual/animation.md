@@ -104,12 +104,32 @@ A track moves one channel of one entity. Its target is a line of `names`: a path
 | `alpha` | the `sprite_2d`'s color alpha | blend |
 | `frame` | the `sprite_2d`'s sheet cell | always step |
 | `event` | nothing: it sends an event (below); the value is the event name's line | always step |
+| a number of a component, such as `light_3d.intensity` | that number, in 2D and 3D ([below](#keying-any-number)) | blend; on and off, and named choices, always step |
 
-`tracks` is one buffer, little-endian: a 32-bit count of tracks, then for each track its target (the line, or 4294967295 for the animated entity), its channel (0 x, 1 y, 2 angle, 3 scale_x, 4 scale_y, 5 picture, 6 alpha, 7 frame, 8 event) and its count of keys, then that many keys of 28 bytes: the time in seconds and the value as 32-bit floats, the curve (0 linear, 1 step, 2 bezier) and four floats for the bezier handles.
+`tracks` is one buffer, little-endian: a 32-bit count of tracks, then for each track its target (the line, or 4294967295 for the animated entity), its channel (0 x, 1 y, 2 angle, 3 scale_x, 4 scale_y, 5 picture, 6 alpha, 7 frame, 8 event, or 65536 plus the line of `names` that holds a number's name) and its count of keys, then that many keys of 28 bytes: the time in seconds and the value as 32-bit floats, the curve (0 linear, 1 step, 2 bezier) and four floats for the bezier handles.
 
 A key's curve says how the value goes on to the next key. Linear goes in a straight line; step holds until the next key; bezier follows a cubic curve from the key to the next one with two handles, each written as how far along the way to the next key (0 to 1) and how far along the change of value, as CSS's cubic-bezier is. The curve is solved by halving the span 24 times, so every system gets the same bits. Before its first key a track holds the first value, after its last the last.
 
 A clip is checked whenever it is read. A count past 1,024 tracks or 65,536 keys, a track or key cut off, a target or name past the end of `names`, an unknown channel or curve, a key not later than the one before it, a value or handle that is not a number, a bezier handle outside its span, bytes after the last key, or a length or rate out of range make it refuse with the reason, such as `track 0 claims 40 keys but the bytes end after 2 of them`, and an animator playing it does nothing.
+
+### Keying any number
+
+![A gate in the Scene view with its Open clip in the Animation view: rows for the door's turn and for the lamp's color and intensity, the intensity's curve below them, and key buttons beside the light's fields in the inspector](../media/properties.png)
+
+A clip can move any number of any component on the entities under its animator (`src/animation/fields`), a game's own components included: a door's turn, a lamp's brightness and color, a camera's angle, a sound's volume. The channel is the component and the field, then the part when the field has several:
+
+| Channel | Moves |
+| --- | --- |
+| `light_3d.intensity` | one number |
+| `light_3d.color.x` | one part of a color or vector: `x`, `y`, `z` or `w` |
+| `ik_3d.weights.2` | one number of a list, counted from 0 |
+| `rotation.value.yaw` | a turn in radians about one axis: `yaw`, `pitch` or `roll` |
+| `light_3d.shadows`, `light_3d.kind` | an on and off or a named choice, which change at a key and not between two |
+| `morph_3d.Smile` | a [morph target](#morph-targets) of the model, by its name |
+
+The three angles of a turn are put together after all of them are sampled, so a wheel keyed from 0 to 12.6 radians of `pitch` rolls twice. A value past what the field takes stops at its limit. Texts, entities and pictures cannot be keyed this way, and a track whose entity lacks the component does nothing. In a fade, a number only one of the two clips moves blends toward the value the entity has.
+
+`animation_key` takes a whole field too: `channels=light_3d.color` keys its four parts. On an entity drawn in 3D its `place`, `turn` and `size` are `position`, `rotation` and `scale` with all their axes.
 
 ## Animators
 
@@ -200,6 +220,10 @@ Moving the playhead, editing keys and playing the clip pose the scene as the cli
 
 While Record is on, moving, turning or sizing an entity in the scene view also writes keys at the playhead for the channels the drag changed: `x` and `y`, `angle`, or `scale_x` and `scale_y`. The keys are in the same step as the drag, so one undo takes both back. An entity that is not under the animated entity, or that a path cannot find because it or one of its parents has no name or shares its name with a sibling, still moves, and the status bar says why no key was written.
 
+Record also listens to the inspector and to the 3D handles. A field changed there, or by `field_set` or `morph_set`, writes keys for the parts that changed and leaves the entity's own value as it was, so recording never alters how the scene looks without the clip. While the Animation view is shown, each field that can be keyed has a round button at its right that keys it as it is; it takes the accent tone where the playhead is on a key.
+
+What a clip does to these numbers is only shown, never kept: before every action, and so before saving and playing, they go back to the entity's own values, and the clip poses them again after. Changing one while Record is off changes the entity's own value, and the status bar says that the clip plays over it.
+
 | Action | Does |
 | --- | --- |
 | `animation_clip_create id=@entity [name=Clip] [length=1] [rate=30] [loop=true]` | Makes a clip under the entity and gives the entity an `animator_2d` that plays it when it has none. Entity and Animation clip in the menu. One step |
@@ -209,7 +233,7 @@ While Record is on, moving, turning or sizing an entity in the scene view also w
 | `animation_record [recording]` | Starts or stops recording. Edit and Record keys in the menu. Needs the editor's window |
 | `animation_zoom [from=0] [to]` | Shows that stretch of the clip, in seconds, across the view; without times all of it. It works on a 3D clip's keys too. Needs the editor's window; not a step |
 | `animation_curves [shown] [target=@entity] [channel]` | Shows or hides the curve view, of one entity's channel when given; for a 3D character it shows the joint chosen with `animation_edit_3d`. Needs the editor's window |
-| `animation_key id=@entity [clip=@clip] [channels=all] [time]` | Keys the entity's channels as they are now: `all` is its place, turn and size; `place`, `turn` and `size` are each of those, or name channels such as `angle alpha picture`. The clip and time are the Animation view's when left out. Shortcut K, Edit and Key in the menu. One step |
+| `animation_key id=@entity [clip=@clip] [channels=all] [time]` | Keys the entity's channels as they are now: `all` is its place, turn and size; `place`, `turn` and `size` are each of those, or name channels such as `angle alpha picture` or `light_3d.intensity`. The clip and time are the Animation view's when left out. Shortcut K, Edit and Key in the menu. One step |
 | `animation_key_set id=@clip target=@entity channel= time= value= [curve]` | Writes one key with a value: a number, or a picture's path or an event's name. A key already at that frame keeps its curve unless one is given. One step |
 | `animation_key_delete id=@clip times="..." [target=@entity] [channel]` | Deletes the keys at those times, of one entity or channel when given. A track left with no keys goes. One step |
 | `animation_keys_move id=@clip times="..." by= [target=@entity] [channel]` | Moves those keys later or earlier, snapped to frames. A key that would land on another, or past either end of the clip, is refused. One step |

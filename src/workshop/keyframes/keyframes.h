@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "workshop/actions/actions.h"
 #include "animation/clips/clips.h"
+#include "animation/fields/fields.h"
 
 #define KEYFRAMES_NAME "Clip"
 #define KEYFRAMES_DRAG_NONE 0
@@ -20,6 +21,16 @@ namespace workshop {
 
 		int32_t track = -1;
 		float time = 0.0f;
+
+	};
+
+	struct kept_value {
+
+		uint64_t id = 0;
+		animation::field_place place;
+		animation::field_bits own;
+		animation::field_bits posed;
+		float shown = 0.0f;
 
 	};
 
@@ -133,6 +144,8 @@ namespace workshop {
 		int32_t drag_handle = -1;
 		stock::text drag_before;
 		bool posed = false;
+		stock::list < kept_value > kept;
+		bool settled = false;
 		double clock = 0.0;
 		float rows_scroll = 0.0f;
 		shown_figure figure;
@@ -155,7 +168,15 @@ namespace workshop {
 
 	bool keyframes_store ( action_context& at, uint64_t id, const animation::clip_data& data, const char* title );
 
-	bool keyframes_channels ( const char* names, stock::list < uint32_t >& out );
+	bool keyframes_channel ( action_context& at, animation::clip_data& data, const char* name, bool add, uint32_t& channel, action_result& out );
+
+	float keyframes_near ( const world::type_registry& types, const animation::clip_data& data, uint32_t target, uint32_t channel, float time, float value );
+
+	void keyframes_key_put ( animation::clip_data& data, uint32_t target, uint32_t channel, const animation::clip_key& key );
+
+	bool keyframes_channels ( const world::world& in, world::entity one, uint32_t target, const char* names, animation::clip_data& data, stock::list < uint32_t >& out );
+
+	bool keyframes_stepped ( const world::type_registry& types, const animation::clip_data& data, uint32_t channel );
 
 	bool keyframes_curve ( const char* name, uint32_t& out );
 

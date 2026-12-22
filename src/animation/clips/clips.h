@@ -73,6 +73,12 @@ namespace animation {
 
 	int32_t clips_name_find ( clip_data& data, const char* name, bool add );
 
+	const char* clips_field ( const clip_data& data, uint32_t channel );
+
+	const char* clips_channel_name ( const clip_data& data, uint32_t channel );
+
+	bool clips_channel_find ( clip_data& data, const char* name, bool add, uint32_t& out );
+
 	int32_t clips_key_set ( clip_track& track, const clip_key& key );
 
 	bool clips_key_remove ( clip_track& track, float time );

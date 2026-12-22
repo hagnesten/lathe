@@ -10,6 +10,7 @@
 #include "workshop/views/bones/bones.h"
 #include "workshop/views/weights/weights.h"
 #include "workshop/keyframes/keyframes.h"
+#include "workshop/resting/resting.h"
 #include "workshop/overlaying/overlaying.h"
 #include "animation/bones/bones.h"
 #include "animation/channels/channels.h"
@@ -317,6 +318,9 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 			if ( !made.drag.moved ) {
 
+				if ( made.at )
+					resting_settle ( *made.at );
+
 				journal_begin ( *made.doc, made.drag.others.empty ( ) ? "Move entity" : "Move entities", made.at ? made.at->actor.get ( ) : "" );
 				made.drag.moved = true;
 
@@ -375,6 +379,9 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 		}
 
 		bool ended = made.drag.moved && journal_end ( *made.doc );
+
+		if ( made.drag.moved && made.at )
+			resting_resume ( *made.at );
 
 		if ( ended && moved.valid ( ) && !unkeyed.empty ( ) ) {
 
@@ -1041,6 +1048,9 @@ void workshop::views_scene_drag ( shell& made, const world::world& in, world::en
 	}
 
 	if ( !made.drag.moved ) {
+
+		if ( made.at )
+			resting_settle ( *made.at );
 
 		journal_begin ( *made.doc, made.drag.mode == SCENE_TURN ? "Turn entity" : "Size entity", made.at ? made.at->actor.get ( ) : "" );
 		made.drag.moved = true;

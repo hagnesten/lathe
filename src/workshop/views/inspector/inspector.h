@@ -15,14 +15,31 @@
 #define INSPECTOR_GRADIENT 4
 #define INSPECTOR_MIXED "\xe2\x80\x94"
 #define INSPECTOR_PARTS_MOST 16
+#define INSPECTOR_KEYED_MOST 16
 #define INSPECTOR_STEP 0.01
 #define INSPECTOR_BRIEF 1000.0
 
 namespace workshop {
 
+	struct inspector_keying {
+
+		bool shown = false;
+		uint32_t target = CLIPS_SELF;
+		animation::clip_data data;
+
+	};
+
 	void views_inspector ( shell& made );
 
 	bool views_field_wanted ( const world::type_record& record, const world::field_record& field, const uint8_t* cell );
+
+	void views_inspector_keying ( const shell& made, const world::world& in, world::entity one, inspector_keying& out );
+
+	bool views_inspector_keyed ( const shell& made, const world::world& in, world::entity one, inspector_keying& keying, const stock::list < stock::text >& parts );
+
+	void views_inspector_key_tool ( shell& made, const char* field, bool keyed, stock::text& pending );
+
+	void views_inspector_key ( shell& made, const world::world& in, world::entity one, inspector_keying& keying, const char* field, bool keyable, stock::text& pending );
 
 	int32_t views_field_style ( const world::world& in, const world::field_record& field, const stock::text& shown, stock::list < stock::text >& parts, bool& whole );
 

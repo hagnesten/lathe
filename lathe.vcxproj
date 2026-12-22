@@ -31,6 +31,7 @@
     <ClCompile Include="src\animation\bones\bones.cpp" />
     <ClCompile Include="src\animation\channels\channels.cpp" />
     <ClCompile Include="src\animation\clips\clips.cpp" />
+    <ClCompile Include="src\animation\fields\fields.cpp" />
     <ClCompile Include="src\animation\posing\posing.cpp" />
     <ClCompile Include="src\animation\reaching\reaching.cpp" />
     <ClCompile Include="src\animation\rigs\rigs.cpp" />
@@ -864,6 +865,7 @@
     <ClCompile Include="src\tests\profiler_tests\profiler_tests.cpp" />
     <ClCompile Include="src\tests\profiler_view_tests\profiler_view_tests.cpp" />
     <ClCompile Include="src\tests\project_tests\project_tests.cpp" />
+    <ClCompile Include="src\tests\property_tests\property_tests.cpp" />
     <ClCompile Include="src\tests\psd_tests\psd_tests.cpp" />
     <ClCompile Include="src\tests\querying_tests\querying_tests.cpp" />
     <ClCompile Include="src\tests\ragdoll_tests\ragdoll_tests.cpp" />
@@ -1024,6 +1026,7 @@
     <ClCompile Include="src\workshop\ramping\ramping.cpp" />
     <ClCompile Include="src\workshop\recovering\recovering.cpp" />
     <ClCompile Include="src\workshop\referencing\referencing.cpp" />
+    <ClCompile Include="src\workshop\resting\resting.cpp" />
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
     <ClCompile Include="src\workshop\scripting\scripting.cpp" />
     <ClCompile Include="src\workshop\selecting\selecting.cpp" />
@@ -1126,6 +1129,7 @@
     <ClInclude Include="src\animation\bones\bones.h" />
     <ClInclude Include="src\animation\channels\channels.h" />
     <ClInclude Include="src\animation\clips\clips.h" />
+    <ClInclude Include="src\animation\fields\fields.h" />
     <ClInclude Include="src\animation\posing\posing.h" />
     <ClInclude Include="src\animation\reaching\reaching.h" />
     <ClInclude Include="src\animation\rigs\rigs.h" />
@@ -2000,6 +2004,7 @@
     <ClInclude Include="src\tests\profiler_tests\profiler_tests.h" />
     <ClInclude Include="src\tests\profiler_view_tests\profiler_view_tests.h" />
     <ClInclude Include="src\tests\project_tests\project_tests.h" />
+    <ClInclude Include="src\tests\property_tests\property_tests.h" />
     <ClInclude Include="src\tests\psd_tests\psd_tests.h" />
     <ClInclude Include="src\tests\querying_tests\querying_tests.h" />
     <ClInclude Include="src\tests\ragdoll_tests\ragdoll_tests.h" />
@@ -2161,6 +2166,7 @@
     <ClInclude Include="src\workshop\ramping\ramping.h" />
     <ClInclude Include="src\workshop\recovering\recovering.h" />
     <ClInclude Include="src\workshop\referencing\referencing.h" />
+    <ClInclude Include="src\workshop\resting\resting.h" />
     <ClInclude Include="src\workshop\rigging\rigging.h" />
     <ClInclude Include="src\workshop\scripting\scripting.h" />
     <ClInclude Include="src\workshop\selecting\selecting.h" />

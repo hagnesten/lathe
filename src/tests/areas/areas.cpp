@@ -166,6 +166,7 @@
 #include "tests/profiler_overlay_tests/profiler_overlay_tests.h"
 #include "tests/profiler_view_tests/profiler_view_tests.h"
 #include "tests/project_tests/project_tests.h"
+#include "tests/property_tests/property_tests.h"
 #include "tests/psd_tests/psd_tests.h"
 #include "tests/querying_tests/querying_tests.h"
 #include "tests/ragdoll_tests/ragdoll_tests.h"
@@ -428,6 +429,7 @@ void tests::areas_add ( suite& into ) {
 	profiler_overlay_tests ( into );
 	profiler_view_tests ( into );
 	project_tests ( into );
+	property_tests ( into );
 	psd_tests ( into );
 	querying_tests ( into );
 	ragdoll_tests ( into );

@@ -4,7 +4,7 @@
 #include "world/cells/cells.h"
 #include "stock/strings/writer/writer.h"
 
-void workshop::views_morphs ( shell& made, const world::world& in, world::entity one, stock::text& pending ) {
+void workshop::views_morphs ( shell& made, const world::world& in, world::entity one, inspector_keying& keying, stock::text& pending ) {
 
 	const animation::shelf_model* model = play::characters_model ( in, one );
 	bool many = made.chosen.count ( ) > 1;
@@ -35,6 +35,17 @@ void workshop::views_morphs ( shell& made, const world::world& in, world::entity
 		row.index = m;
 		row.action = "morph_set";
 		row.reset = "Leave it to the clips";
+
+		if ( keying.shown ) {
+
+			stock::list < stock::text > parts;
+
+			row.field = stock::writer ( ).add ( "morph_3d." ).add ( row.name ).take ( );
+			parts.push ( row.field );
+			row.keyed = views_inspector_keyed ( made, in, one, keying, parts );
+
+		}
+
 		views_parameters_row ( made, row, pending );
 
 	}

@@ -5,6 +5,9 @@
 #include "workshop/views/gradient/gradient.h"
 #include "workshop/views/morphs/morphs.h"
 #include "workshop/views/gestures/gestures.h"
+#include "workshop/views/animation/animation.h"
+#include "workshop/resting/resting.h"
+#include "animation/posing/posing.h"
 #include "workshop/views/parameters/parameters.h"
 #include "workshop/ramping/ramping.h"
 #include "world/lines/lines.h"
@@ -104,6 +107,10 @@ void workshop::views_inspector ( shell& made ) {
 	gui::end ( ui );
 	gui::scroller ( ui, "fields", INSPECTOR_SECTION_GAP );
 
+	inspector_keying keying;
+
+	views_inspector_keying ( made, in, one, keying );
+
 	for ( int32_t type = 0; type < in.types.types.count ( ); type++ ) {
 
 		if ( !world::scene_saved ( in, type ) || !world::world_has ( in, one, type ) || ( many && !views_inspector_shared ( made, in, type ) ) )
@@ -178,7 +185,7 @@ void workshop::views_inspector ( shell& made ) {
 			if ( ( type == in.types.animator_3d || type == in.types.morph_3d ) && ( field.name == "keys" || field.name == "values" ) ) {
 
 				if ( field.name == "keys" && type == in.types.morph_3d )
-					views_morphs ( made, in, one, pending );
+					views_morphs ( made, in, one, keying, pending );
 				else if ( field.name == "keys" )
 					views_parameters ( made, in, one, pending );
 
@@ -338,6 +345,7 @@ void workshop::views_inspector ( shell& made ) {
 
 			}
 
+			views_inspector_key ( made, in, one, keying, key.get ( ), type != in.types.parent && style != INSPECTOR_GRADIENT, pending );
 			gui::end ( ui );
 
 			if ( style == INSPECTOR_NUMBERS && field.color && parts.count ( ) == 4 && !made.play.playing && made.picking.open && made.picking.key == views_inspector_picking ( made, key.get ( ) ) )
@@ -403,6 +411,97 @@ bool workshop::views_field_wanted ( const world::type_record& record, const worl
 	stock::bytes_copy ( &kind, cell + record.fields [ 0 ].offset, 4 );
 
 	return kind >= 32 || ( field.shown_for & 1u << kind ) != 0;
+
+}
+
+void workshop::views_inspector_keying ( const shell& made, const world::world& in, world::entity one, inspector_keying& out ) {
+
+	stock::text path;
+	stock::text why;
+	world::entity clip;
+	world::entity animator;
+
+	out.shown = false;
+
+	if ( made.play.playing || made.chosen.count ( ) > 1 || !dock_is_shown ( made.layout, static_cast < int32_t > ( dock_view::ANIMATION ) ) || !views_animation_load ( made, clip, animator, out.data ) || one == clip )
+		return;
+
+	if ( one != animator ) {
+
+		if ( !animation::posing_path ( in, animator, one, path, why ) )
+			return;
+
+		int32_t found = animation::clips_name_find ( out.data, path.get ( ), true );
+
+		if ( found < 0 )
+			return;
+
+		out.target = static_cast < uint32_t > ( found );
+
+	}
+
+	out.shown = true;
+
+}
+
+bool workshop::views_inspector_keyed ( const shell& made, const world::world& in, world::entity one, inspector_keying& keying, const stock::list < stock::text >& parts ) {
+
+	for ( const stock::text& part : parts ) {
+
+		uint32_t channel = 0;
+
+		if ( !resting_channel ( in, one, keying.target, part.get ( ), keying.data, channel ) )
+			return false;
+
+		int32_t track = animation::clips_track_find ( keying.data, keying.target, channel );
+
+		if ( track < 0 )
+			continue;
+
+		for ( const animation::clip_key& key : keying.data.tracks [ track ].keys )
+			if ( stock::abs ( key.time - made.animation.time ) < 1.0e-4f )
+				return true;
+
+	}
+
+	return false;
+
+}
+
+void workshop::views_inspector_key_tool ( shell& made, const char* field, bool keyed, stock::text& pending ) {
+
+	int32_t place = made.ui.nodes.count ( );
+
+	if ( shell_icon_tool ( made, keyed ? "Key again" : "Key", "animation_key", gui::glyph::RECORD, keyed ? gui::tone::ACCENT : gui::tone::TEXT_DIM ) )
+		pending = stock::writer ( ).add ( "animation_key id=@" ).natural ( made.selected ).add ( " channels=" ).add ( actions_quoted ( stock::text ( field ) ) ).take ( );
+
+	made.ui.nodes [ place ].want_width = made.look.control_height;
+	made.ui.nodes [ place ].want_height = made.look.control_height;
+
+}
+
+void workshop::views_inspector_key ( shell& made, const world::world& in, world::entity one, inspector_keying& keying, const char* field, bool keyable, stock::text& pending ) {
+
+	stock::list < stock::text > parts;
+
+	if ( !keying.shown )
+		return;
+
+	if ( keyable )
+		animation::fields_list ( in.types, field, parts );
+
+	if ( !parts.empty ( ) && parts.count ( ) <= INSPECTOR_KEYED_MOST ) {
+
+		views_inspector_key_tool ( made, field, views_inspector_keyed ( made, in, one, keying, parts ), pending );
+
+		return;
+
+	}
+
+	int32_t blank = gui::column ( made.ui, "no key" );
+
+	gui::size ( made.ui, blank, made.look.control_height, 0.0f );
+	gui::end ( made.ui );
 
 }
 

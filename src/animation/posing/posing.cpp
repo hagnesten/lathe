@@ -1,6 +1,7 @@
 #include "animation/posing/posing.h"
 #include "animation/bones/bones.h"
 #include "animation/channels/channels.h"
+#include "animation/fields/fields.h"
 #include "world/cells/cells.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
@@ -8,6 +9,7 @@
 #include "world/events/events.h"
 #include "world/store/store.h"
 #include "stock/containers/sorting/sorting.h"
+#include "stock/math/quaternions/quaternions.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -200,6 +202,93 @@ bool animation::posing_path ( const world::world& in, world::entity root, world:
 
 }
 
+bool animation::posing_get ( const world::world& in, world::entity target, const clip_data& clip, uint32_t channel, float& out ) {
+
+	field_place place;
+	const char* field = clips_field ( clip, channel );
+
+	if ( !field )
+		return channels_get ( in, target, channel, out );
+
+	return fields_find ( in.types, field, place ) && fields_get ( in, target, place, out );
+
+}
+
+bool animation::posing_mix ( world::world& in, world::entity target, const clip_data& clip, uint32_t channel, float here, float there, float weight, stock::list < posing_turn >& turns ) {
+
+	field_place place;
+	const char* field = clips_field ( clip, channel );
+	float mixed = weight > 0.0f ? here + ( there - here ) * weight : here;
+	float nearest = weight >= 0.5f ? there : here;
+
+	if ( !field )
+		return channels_set ( in, target, channel, channels_stepped ( channel ) ? nearest : mixed );
+
+	if ( !fields_find ( in.types, field, place ) )
+		return false;
+
+	if ( place.meaning != FIELDS_YAW && place.meaning != FIELDS_PITCH && place.meaning != FIELDS_ROLL )
+		return fields_set ( in, target, place, fields_whole ( place ) ? nearest : mixed );
+
+	posing_turn* found = nullptr;
+
+	for ( posing_turn& turn : turns )
+		if ( turn.target == target && turn.type == place.type && turn.offset == place.offset )
+			found = &turn;
+
+	if ( !found ) {
+
+		posing_turn made;
+
+		made.target = target;
+		made.type = place.type;
+		made.offset = place.offset;
+		turns.push ( made );
+		found = &turns.back ( );
+
+	}
+
+	found->angles [ place.meaning - FIELDS_YAW ] = mixed;
+	found->given [ place.meaning - FIELDS_YAW ] = true;
+
+	return true;
+
+}
+
+void animation::posing_turn_all ( world::world& in, const stock::list < posing_turn >& turns ) {
+
+	for ( const posing_turn& turn : turns ) {
+
+		uint8_t* cell = world::world_has ( in, turn.target, turn.type ) ? world::world_write ( in, turn.target, turn.type ) : nullptr;
+		stock::quaternion facing;
+		float angles [ 3 ] = { };
+
+		if ( !cell )
+			continue;
+
+		stock::bytes_copy ( &facing, cell + turn.offset, sizeof ( facing ) );
+		stock::to_euler ( facing, angles [ 0 ], angles [ 1 ], angles [ 2 ] );
+
+		for ( int32_t i = 0; i < 3; i++ )
+			if ( turn.given [ i ] )
+				angles [ i ] = turn.angles [ i ];
+
+		facing = stock::from_euler ( angles [ 0 ], angles [ 1 ], angles [ 2 ] );
+		stock::bytes_copy ( cell + turn.offset, &facing, sizeof ( facing ) );
+
+	}
+
+}
+
+bool animation::posing_same ( const clip_data& a, uint32_t first, const clip_data& b, uint32_t second ) {
+
+	const char* one = clips_field ( a, first );
+	const char* other = clips_field ( b, second );
+
+	return one && other ? stock::equal ( one, other ) : !one && !other && first == second;
+
+}
+
 bool animation::posing_rest ( const world::world& in, world::entity target, uint32_t channel, float& out ) {
 
 	bone_shape shape;
@@ -229,6 +318,7 @@ const char* animation::posing_picture ( const clip_data& clip, float index ) {
 void animation::posing_apply ( world::world& in, world::entity root, const clip_data& clip, float time, const clip_data* other, float other_time, float blend ) {
 
 	float share = other ? stock::clamp ( blend, 0.0f, 1.0f ) : 0.0f;
+	stock::list < posing_turn > turns;
 
 	for ( int32_t side = 0; side < ( other ? 2 : 1 ); side++ ) {
 
@@ -251,7 +341,7 @@ void animation::posing_apply ( world::world& in, world::entity root, const clip_
 				const char* other_path = other_track.target == CLIPS_SELF ? nullptr : theirs->names [ other_track.target ].get ( );
 				bool same_target = path && other_path ? stock::equal ( path, other_path ) : path == other_path;
 
-				if ( other_track.channel == track.channel && same_target && !other_track.keys.empty ( ) )
+				if ( same_target && posing_same ( *theirs, other_track.channel, mine, track.channel ) && !other_track.keys.empty ( ) )
 					match = &other_track;
 
 			}
@@ -283,7 +373,7 @@ void animation::posing_apply ( world::world& in, world::entity root, const clip_
 
 			if ( !theirs || !( weight > 0.0f ) ) {
 
-				channels_set ( in, target, track.channel, here );
+				posing_mix ( in, target, mine, track.channel, here, here, 0.0f, turns );
 
 				continue;
 
@@ -291,17 +381,16 @@ void animation::posing_apply ( world::world& in, world::entity root, const clip_
 
 			if ( match )
 				there = clips_sample ( *match, their_time );
-			else if ( !posing_rest ( in, target, track.channel, there ) )
+			else if ( clips_field ( mine, track.channel ) ? !posing_get ( in, target, mine, track.channel, there ) : !posing_rest ( in, target, track.channel, there ) )
 				there = here;
 
-			if ( channels_stepped ( track.channel ) )
-				channels_set ( in, target, track.channel, weight >= 0.5f ? there : here );
-			else
-				channels_set ( in, target, track.channel, here + ( there - here ) * weight );
+			posing_mix ( in, target, mine, track.channel, here, there, weight, turns );
 
 		}
 
 	}
+
+	posing_turn_all ( in, turns );
 
 }
 

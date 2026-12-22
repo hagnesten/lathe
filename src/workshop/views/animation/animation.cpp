@@ -82,6 +82,25 @@ stock::text workshop::views_animation_label ( const animation::clip_data& data, 
 
 }
 
+stock::text workshop::views_animation_channel ( const animation::clip_data& data, uint32_t channel ) {
+
+	const char* field = animation::clips_field ( data, channel );
+
+	if ( !field )
+		return stock::text ( animation::clips_channel_name ( data, channel ) );
+
+	stock::text path ( field );
+	int32_t dot = path.find ( "." );
+	stock::text owner = path.part ( 0, dot );
+	stock::text rest = path.part ( dot + 1, path.size ( ) - dot - 1 );
+
+	if ( rest.starts ( "value." ) )
+		rest = rest.part ( 6, rest.size ( ) - 6 );
+
+	return stock::text ( stock::writer ( ).add ( naming_label ( owner.get ( ) ) ).letter ( ' ' ).add ( rest ).get ( ) );
+
+}
+
 void workshop::views_animation_rows ( const animation::clip_data& data, stock::list < sheet_row >& out ) {
 
 	stock::list < uint32_t > targets;
@@ -123,7 +142,7 @@ void workshop::views_animation_rows ( const animation::clip_data& data, stock::l
 			row.kind = ANIMATION_ROW_TRACK;
 			row.target = target;
 			row.track = t;
-			row.label = stock::text ( animation::channels_name ( data.tracks [ t ].channel ) );
+			row.label = views_animation_channel ( data, data.tracks [ t ].channel );
 			out.push ( row );
 
 		}
@@ -346,7 +365,7 @@ void workshop::views_animation_curve ( const shell& made, const animation::clip_
 
 	stock::writer title;
 
-	title.add ( views_animation_label ( data, track.target ) ).letter ( ' ' ).add ( animation::channels_name ( track.channel ) );
+	title.add ( views_animation_label ( data, track.target ) ).letter ( ' ' ).add ( views_animation_channel ( data, track.channel ) );
 	views_scene_words ( made, paint, title.get ( ), box.x + made.look.space, box.curve_top, text );
 
 	if ( !views_animation_range ( track, low, high ) )
@@ -580,7 +599,7 @@ stock::text workshop::views_animation_filter ( const shell& made, world::entity 
 		filter.add ( " target=@" ).natural ( world::scene_key ( in, target ) );
 
 	if ( row.kind == ANIMATION_ROW_TRACK && row.track >= 0 )
-		filter.add ( " channel=" ).add ( animation::channels_name ( data.tracks [ row.track ].channel ) );
+		filter.add ( " channel=" ).add ( animation::clips_channel_name ( data, data.tracks [ row.track ].channel ) );
 
 	return stock::text ( filter.get ( ) );
 
@@ -624,7 +643,7 @@ void workshop::views_animation_curves_set ( shell& made, world::entity clip, wor
 			if ( pick.track == t )
 				times.real ( pick.time ).letter ( ' ' );
 
-		if ( times.empty ( ) || animation::channels_stepped ( data.tracks [ t ].channel ) )
+		if ( times.empty ( ) || keyframes_stepped ( made.doc->in->types, data, data.tracks [ t ].channel ) )
 			continue;
 
 		row.kind = ANIMATION_ROW_TRACK;
@@ -1121,7 +1140,7 @@ void workshop::views_animation_input ( shell& made, float x, float y, float widt
 			bool mine = rows [ row ].kind == ANIMATION_ROW_TARGET ? data.tracks [ t ].target == rows [ row ].target && data.tracks [ t ].channel != CHANNELS_EVENT : t == rows [ row ].track;
 			sheet_row one;
 
-			if ( !mine || animation::channels_stepped ( data.tracks [ t ].channel ) )
+			if ( !mine || keyframes_stepped ( made.doc->in->types, data, data.tracks [ t ].channel ) )
 				continue;
 
 			one.kind = ANIMATION_ROW_TRACK;

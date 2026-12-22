@@ -87,6 +87,8 @@ namespace workshop {
 
 	void views_space_steer ( shell& made, const handle_view& view, float px, float py, bool snap );
 
+	void views_space_finish ( shell& made, const world::world& in, uint64_t id, const char* field, const char* word );
+
 	bool views_space_tool_button ( shell& made, const char* words, const char* action, gui::glyph shape, bool picked );
 
 }

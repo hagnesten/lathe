@@ -16,6 +16,8 @@ namespace workshop {
 		int32_t index = 0;
 		const char* action = "";
 		const char* reset = "";
+		stock::text field;
+		bool keyed = false;
 
 	};
 

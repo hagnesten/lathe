@@ -6,6 +6,7 @@
 #include "workshop/views/palette/palette.h"
 #include "workshop/views/weights/weights.h"
 #include "workshop/naming/naming.h"
+#include "workshop/resting/resting.h"
 #include "workshop/wayfinding/wayfinding.h"
 #include "workshop/overlaying/overlaying.h"
 #include "workshop/figures/figures.h"
@@ -892,12 +893,43 @@ void workshop::views_space_steer ( shell& made, const handle_view& view, float p
 
 	if ( !drag.moved ) {
 
+		if ( made.at )
+			resting_settle ( *made.at );
+
 		journal_begin ( *made.doc, title, made.at ? made.at->actor.get ( ) : "" );
 		drag.moved = true;
 
 	}
 
 	journal_set ( *made.doc, drag.id, field, value.get ( ) );
+
+}
+
+void workshop::views_space_finish ( shell& made, const world::world& in, uint64_t id, const char* field, const char* word ) {
+
+	stock::text said;
+	bool keyed = made.at && resting_drag ( *made.at, id, field, said );
+	bool hidden = made.at && !keyed && said.empty ( ) && resting_played ( *made.at, id, field );
+	bool ended = journal_end ( *made.doc );
+	world::entity one = world::scenes_find ( in, id );
+
+	if ( made.at )
+		resting_resume ( *made.at );
+
+	if ( !ended || !one.valid ( ) )
+		return;
+
+	stock::writer line;
+
+	line.add ( keyed ? "keyed " : word ).add ( naming_title ( in, one ) );
+
+	if ( hidden )
+		line.add ( ", but " ).add ( RESTING_PLAYED );
+	else if ( !said.empty ( ) )
+		line.add ( ", but no key was written: " ).add ( said );
+
+	shell_say ( made, line.get ( ) );
+	made.status_wrong = !keyed && !said.empty ( );
 
 }
 
@@ -923,11 +955,12 @@ void workshop::views_space_move ( shell& made, const world::world& in, float x, 
 
 	if ( made.handling.id && !ui.pointer.down ) {
 
-		world::entity changed = world::scenes_find ( in, made.handling.id );
 		const char* words [ 3 ] = { "moved ", "turned ", "sized " };
+		const char* fields [ 3 ] = { "position.value", "rotation.value", "scale.value" };
+		int32_t tool = static_cast < int32_t > ( made.handling.tool );
 
-		if ( made.handling.moved && journal_end ( *made.doc ) && changed.valid ( ) )
-			shell_say ( made, stock::text ( stock::writer ( ).add ( words [ static_cast < int32_t > ( made.handling.tool ) ] ).add ( naming_title ( in, changed ) ).get ( ) ).get ( ) );
+		if ( made.handling.moved )
+			views_space_finish ( made, in, made.handling.id, fields [ tool ], words [ tool ] );
 
 		made.handling = handle_drag ( );
 
@@ -997,6 +1030,9 @@ void workshop::views_space_move ( shell& made, const world::world& in, float x, 
 
 			if ( !made.lifting.moved ) {
 
+				if ( made.at )
+					resting_settle ( *made.at );
+
 				journal_begin ( *made.doc, "Move entity", made.at ? made.at->actor.get ( ) : "" );
 				made.lifting.moved = true;
 
@@ -1013,10 +1049,8 @@ void workshop::views_space_move ( shell& made, const world::world& in, float x, 
 
 	if ( made.lifting.id && !ui.pointer.down ) {
 
-		world::entity moved = world::scenes_find ( in, made.lifting.id );
-
-		if ( made.lifting.moved && journal_end ( *made.doc ) && moved.valid ( ) )
-			shell_say ( made, stock::text ( stock::writer ( ).add ( "moved " ).add ( naming_title ( in, moved ) ).get ( ) ).get ( ) );
+		if ( made.lifting.moved )
+			views_space_finish ( made, in, made.lifting.id, "position.value", "moved " );
 
 		made.lifting = space_drag ( );
 

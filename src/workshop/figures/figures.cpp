@@ -1,6 +1,7 @@
 #include "workshop/figures/figures.h"
 #include "workshop/journal/journal.h"
 #include "workshop/rigging/rigging.h"
+#include "workshop/resting/resting.h"
 #include "play/characters/characters.h"
 #include "animation/skeletal/animators/animators.h"
 #include "animation/skeletal/spaces/spaces.h"
@@ -443,6 +444,32 @@ bool workshop::figures_morph_set ( action_context& at, const action_values& give
 		out.message = stock::text ( "the entity already sets 64 morph targets, the most it can" );
 
 		return false;
+
+	}
+
+	if ( own && resting_recording ( at, id ) ) {
+
+		stock::list < part_value > parts;
+		part_value part;
+
+		part.field = stock::writer ( ).add ( "morph_3d." ).add ( name ).take ( );
+		part.value = kept.get ( name );
+		parts.push ( part );
+
+		if ( !had && !journal_add ( *at.doc, id, "morph_3d" ) ) {
+
+			out.message = at.doc->problem;
+
+			return false;
+
+		}
+
+		if ( !resting_key ( at, id, parts, out.message ) )
+			return false;
+
+		out.message = stock::writer ( ).add ( "keyed " ).add ( name ).take ( );
+
+		return true;
 
 	}
 

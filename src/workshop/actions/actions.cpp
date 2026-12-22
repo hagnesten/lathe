@@ -43,6 +43,7 @@
 #include "workshop/weighting/weighting.h"
 #include "workshop/skeletons/skeletons.h"
 #include "workshop/keyframes/keyframes.h"
+#include "workshop/resting/resting.h"
 #include "workshop/profiling/profiling.h"
 #include "workshop/bodies/bodies.h"
 #include "workshop/figures/figures.h"
@@ -478,11 +479,15 @@ workshop::action_result workshop::actions_run ( const action_registry& registry,
 	}
 
 	bool journal = one->journaled && at.doc && !at.doc->open;
+	bool settled = resting_settle ( at );
 
 	if ( journal )
 		journal_begin ( *at.doc, one->title.get ( ), at.actor.get ( ) );
 
 	result.fine = one->run ( at, checked, result );
+
+	if ( settled )
+		keyframes_pose ( at );
 
 	if ( result.fine && at.tutoring )
 		tutoring_heard ( *at.tutoring, one->name );
@@ -1025,10 +1030,15 @@ bool workshop::actions_component_fill ( action_context& at, const action_values&
 
 bool workshop::actions_field_set ( action_context& at, const action_values& given, action_result& out ) {
 
-	if ( !journal_set ( *at.doc, actions_id ( given.get ( "id" ) ), given.get ( "field" ), given.get ( "values" ) ) )
+	out.message = stock::text ( "set" );
+
+	if ( !resting_set ( at, actions_id ( given.get ( "id" ) ), given.get ( "field" ), given.get ( "values" ), out.message ) ) {
+
+		out.message = stock::text ( );
+
 		return false;
 
-	out.message = stock::text ( "set" );
+	}
 
 	return true;
 
