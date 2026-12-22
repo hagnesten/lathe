@@ -2,6 +2,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/listing/listing.h"
 #include "workshop/views/content/content.h"
+#include "workshop/views/ship/ship.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
@@ -46,7 +47,6 @@ void workshop::views_weighing_bar ( shell& made ) {
 	stock::list < stock::text > others;
 	int32_t picked = -1;
 	int32_t against = -1;
-	int32_t bar = gui::row ( ui, "weights bar", made.look.space );
 
 	others.push ( stock::text ( "nothing" ) );
 
@@ -57,19 +57,17 @@ void workshop::views_weighing_bar ( shell& made ) {
 
 	}
 
-	gui::align ( ui, bar, gui::node_align::CENTER );
-	gui::label ( ui, "Sizes of", gui::tone::TEXT_DIM );
+	views_weighing_choice ( made, "Sizes of" );
 
-	int32_t first = ui.nodes.count ( );
 	bool turned = gui::choice ( ui, "ship", ships [ state.picked ].get ( ), ships, picked ) && picked >= 0;
 
-	gui::size ( ui, first, WEIGHING_CHOICE_WIDTH, 0.0f );
-	gui::label ( ui, "against", gui::tone::TEXT_DIM );
+	views_weighing_filled ( made );
+	views_weighing_choice ( made, "Against" );
 
-	int32_t second = ui.nodes.count ( );
 	bool compared = gui::choice ( ui, "against", others [ state.against + 1 ].get ( ), others, against ) && against >= 0;
 
-	gui::size ( ui, second, WEIGHING_CHOICE_WIDTH, 0.0f );
+	views_weighing_filled ( made );
+	views_weighing_choice ( made, "Find" );
 
 	int32_t find = ui.nodes.count ( );
 	stock::text typed;
@@ -80,11 +78,27 @@ void workshop::views_weighing_bar ( shell& made ) {
 	state.sought = ui.nodes [ find ].focused ? ui.editing : state.find;
 	gui::field_hint ( ui, find, "Search" );
 	gui::with_icon ( ui, find, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
-	gui::grow ( ui, find, 1.0f );
-	gui::end ( ui );
-
+	views_weighing_filled ( made );
 	if ( turned || compared )
 		weighing_pick ( state, turned ? picked : state.picked, compared ? against - 1 : state.against );
+
+}
+
+void workshop::views_weighing_choice ( shell& made, const char* name ) {
+
+	gui::context& ui = made.ui;
+
+	gui::row ( ui, name, made.look.space );
+	gui::size ( ui, gui::label ( ui, name, gui::tone::TEXT_DIM ), SHIP_NAME_WIDTH, 0.0f );
+
+}
+
+void workshop::views_weighing_filled ( shell& made ) {
+
+	gui::context& ui = made.ui;
+
+	gui::grow ( ui, ui.nodes.count ( ) - 1, 1.0f );
+	gui::end ( ui );
 
 }
 
@@ -169,7 +183,7 @@ void workshop::views_weighing_files ( shell& made ) {
 	int64_t change = state.now.total - state.before.total;
 	stock::text turned = stock::writer ( ).letter ( change < 0 ? '-' : '+' ).bytes ( stock::max ( change, -change ) ).take ( );
 
-	views_weighing_row ( made, "all of it", stock::text ( "The whole folder" ), stock::writer ( ).bytes ( state.now.total ).take ( ), compared ? turned : stock::text ( ), gui::tone::TEXT, 0 );
+	views_weighing_row ( made, "all of it", stock::text ( "The whole folder" ), stock::writer ( ).bytes ( state.now.total ).take ( ), compared && change != 0 ? turned : stock::text ( ), gui::tone::TEXT, 0 );
 
 	if ( opened.empty ( ) )
 		return;

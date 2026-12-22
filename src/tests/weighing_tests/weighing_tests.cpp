@@ -178,7 +178,10 @@ void tests::weighing_show_what_grew ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( made.weighed.against == 1 && shell_node ( made, gui::node_kind::TEXT, "What changed" ) && shell_node ( made, gui::node_kind::TEXT, "art/hero.png" ) && shell_node ( made, gui::node_kind::TEXT, "+49 KB" ) && !shell_node ( made, gui::node_kind::TEXT, "sounds/hum.wav" ), "the Ship view compares the newest ship with the one before it" );
-	report.same ( shell_audit_notes ( made, 1920.0f, 1080.0f, said ) + shell_audit_notes ( made, 1100.0f, 700.0f, said ), 0, said.get ( ) );
+
+	int32_t uneven = shell_audit_notes ( made, 1920.0f, 1080.0f, said ) + shell_audit_notes ( made, 1100.0f, 700.0f, said );
+
+	report.same ( uneven, 0, said.get ( ) );
 	workshop::weighing_pick ( made.weighed, 0, -1 );
 	made.weighed.find = stock::text ( "HUM" );
 	shell_frame_at ( made, nullptr, false );

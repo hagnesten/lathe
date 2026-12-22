@@ -674,10 +674,6 @@ void tests::cooking_inspector_changes_a_picked_file ( check& report ) {
 
 	int32_t notes = shell_audit_notes ( made, 1920.0f, 1080.0f, said ) + shell_audit_notes ( made, 1100.0f, 700.0f, said );
 
-	for ( const gui::node& one : made.ui.nodes )
-		if ( one.words == "Show output from:" )
-			said.add ( " label " ).fixed ( one.x, 1 ).letter ( ' ' ).fixed ( one.width, 1 ).add ( " bar " ).fixed ( made.ui.nodes [ one.parent ].x, 1 ).letter ( ' ' ).fixed ( made.ui.nodes [ one.parent ].width, 1 );
-
 	report.same ( notes, 0, said.get ( ) );
 	shell_click ( made, gui::node_kind::BUTTON, "Back to the selection" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
