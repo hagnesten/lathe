@@ -17,6 +17,8 @@ namespace tests {
 
 	void motion_tracks_copy_the_models_keys ( check& report );
 
+	void motion_tracks_thin_within_an_error ( check& report );
+
 	void motions_tests ( suite& into );
 
 }

@@ -2,6 +2,7 @@
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/trigonometry/trigonometry.h"
 #include "stock/strings/writer/writer.h"
 
 void tests::motions_turn ( float degrees, float time, uint32_t curve, animation::motion_key& out ) {
@@ -230,8 +231,58 @@ void tests::motion_tracks_copy_the_models_keys ( check& report ) {
 
 }
 
+void tests::motion_tracks_thin_within_an_error ( check& report ) {
+
+	animation::motion_track track;
+	animation::motion_key key;
+
+	track.channel = MODEL_TURN;
+
+	for ( int32_t k = 0; k <= 120; k++ ) {
+
+		float time = static_cast < float > ( k ) / 60.0f;
+
+		motions_turn ( 40.0f * stock::sin ( time * stock::pi_float ), time, CLIPS_LINEAR, key );
+		track.keys.push ( key );
+
+	}
+
+	animation::motion_track thin = track;
+	int32_t dropped = animation::motions_thin ( thin, stock::radians ( 0.5f ) );
+	float worst = 0.0f;
+
+	for ( int32_t i = 0; i <= 500; i++ ) {
+
+		float before [ 4 ] = { };
+		float after [ 4 ] = { };
+		float time = static_cast < float > ( i ) / 250.0f;
+
+		animation::motions_sample ( track, time, before );
+		animation::motions_sample ( thin, time, after );
+		worst = stock::max ( worst, animation::packing_gap ( MODEL_TURN, before, after, 4 ) );
+
+	}
+
+	report.expect ( thin.keys.count ( ) < 24 && dropped == 121 - thin.keys.count ( ), "121 baked keys of a swing come down to a few" );
+	report.expect ( worst <= stock::radians ( 0.51f ), "and the swing stays within half a degree" );
+	report.expect ( thin.keys [ 0 ].time == 0.0f && thin.keys.back ( ).time == 2.0f && animation::motions_thin ( thin, stock::radians ( 0.01f ) ) == 0, "its ends are kept, and nothing more goes within a smaller error" );
+	thin = track;
+	thin.keys [ 30 ].curve = MOTIONS_SMOOTH;
+	thin.keys [ 31 ].curve = CLIPS_STEP;
+	animation::motions_thin ( thin, stock::radians ( 0.5f ) );
+	report.expect ( animation::motions_key_find ( thin, 0.5f ) >= 0 && animation::motions_key_find ( thin, 31.0f / 60.0f ) >= 0 && animation::motions_key_find ( thin, 32.0f / 60.0f ) >= 0, "keys that ease or hold stay, with the ones they lead to" );
+	thin = track;
+
+	for ( animation::motion_key& one : thin.keys )
+		motions_turn ( 10.0f, one.time, CLIPS_LINEAR, one );
+
+	report.expect ( animation::motions_thin ( thin, stock::radians ( 0.5f ) ) == 120 && thin.keys.count ( ) == 1, "a joint that never moves keeps one key" );
+
+}
+
 void tests::motions_tests ( suite& into ) {
 
+	into.add ( "motion_tracks_thin_within_an_error", motion_tracks_thin_within_an_error );
 	into.add ( "motion_files_read_write_and_refuse", motion_files_read_write_and_refuse );
 	into.add ( "motion_curves_step_ease_and_run_smoothly", motion_curves_step_ease_and_run_smoothly );
 	into.add ( "motion_tracks_lay_over_the_models_clip", motion_tracks_lay_over_the_models_clip );

@@ -53,7 +53,7 @@ void tests::joint_keys_are_set_moved_and_undone ( check& report ) {
 
 	}
 
-	int32_t keys = motioning_keys ( "Walk", "Spine", MODEL_TURN );
+	int32_t keys = motioning_keys ( "Walk", "Thigh L", MODEL_TURN );
 
 	figures_pose ( made, before );
 
@@ -75,7 +75,7 @@ void tests::joint_keys_are_set_moved_and_undone ( check& report ) {
 
 	}
 
-	report.expect ( motioning_file_there ( made ) && motioning_keys ( "Walk", "Spine", MODEL_TURN ) == keys, "the key is in the file beside the model and the other joints keep their keys" );
+	report.expect ( motioning_file_there ( made ) && keys > 2 && motioning_keys ( "Walk", "Thigh L", MODEL_TURN ) == keys, "the key is in the file beside the model and the other joints keep their keys" );
 	report.expect ( figures_act ( made, borrowing_line ( made, "motion_key_set", "joint=Head channel=turn time=0.25" ).get ( ) ).fine && motioning_keys ( "Walk", "Head", MODEL_TURN ) >= 2, "a key without a value takes the pose the clip has then" );
 	report.expect ( figures_act ( made, borrowing_line ( made, "motion_keys_move", "joint=Head channel=turn times=0.25 by=0.1" ).get ( ) ).fine, "it moves" );
 
@@ -149,9 +149,15 @@ void tests::joint_clips_are_made_and_dropped ( check& report ) {
 
 	}
 
-	int32_t keys = motioning_keys ( "Walk", "Spine", MODEL_TURN );
+	int32_t keys = motioning_keys ( "Walk", "Thigh L", MODEL_TURN );
 
-	report.expect ( figures_act ( made, borrowing_line ( made, "motion_clip_create", "name=\"Walk Tired\" from=Walk" ).get ( ) ).fine && motioning_keys ( "Walk Tired", "Spine", MODEL_TURN ) == keys, "a copy of the walk has its keys" );
+	report.expect ( figures_act ( made, borrowing_line ( made, "motion_clip_create", "name=\"Walk Tired\" from=Walk" ).get ( ) ).fine && keys > 2 && motioning_keys ( "Walk Tired", "Thigh L", MODEL_TURN ) == keys, "a copy of the walk has its keys" );
+
+	workshop::action_result thinned = figures_act ( made, borrowing_line ( made, "motion_keys_thin", "clip=\"Walk Tired\" joint=\"Thigh L\" channel=turn within=5" ).get ( ) );
+
+	report.expect ( thinned.fine, thinned.message.get ( ) );
+	report.expect ( motioning_keys ( "Walk Tired", "Thigh L", MODEL_TURN ) < keys && motioning_keys ( "Walk", "Thigh L", MODEL_TURN ) == keys, "thinned within a wide error it has fewer, and the walk as many as before" );
+	report.expect ( !figures_act ( made, borrowing_line ( made, "motion_keys_thin", "clip=\"Walk Tired\" joint=\"Thigh L\" channel=turn within=5" ).get ( ) ).fine && figures_act ( made, "edit_undo" ).fine && motioning_keys ( "Walk Tired", "Thigh L", MODEL_TURN ) == keys, "again there is nothing to drop, and undo brings them back" );
 	report.expect ( !figures_act ( made, borrowing_line ( made, "motion_clip_create", "name=Walk" ).get ( ) ).fine && !figures_act ( made, borrowing_line ( made, "motion_clip_create", "name=New from=Nothing" ).get ( ) ).fine, "a name taken and a clip that is not there are refused" );
 	report.expect ( figures_act ( made, borrowing_line ( made, "animation_preview_3d", "clip=\"Walk Tired\" time=0.2" ).get ( ) ).fine && view.figure.clip == "Walk Tired", "the copy is shown" );
 	report.expect ( figures_act ( made, borrowing_line ( made, "motion_clip_delete", "" ).get ( ) ).fine && view.figure.clip != "Walk Tired", "deleted, the view shows another" );

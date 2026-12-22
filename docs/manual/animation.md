@@ -334,6 +334,7 @@ Eased and smooth stretches are sampled 60 times a second when the file is read a
 | `motion_keys_move id=@N clip= joint= channel= times= by=` | Moves keys in time |
 | `motion_keys_copy id=@N clip= joint= channel= times= to= into_joint= into_clip=` | Copies keys so that the first lands at `to`, on another joint or in another clip when named |
 | `motion_curve_set id=@N clip= joint= channel= times= curve= handles=` | Sets how those keys go on to the next |
+| `motion_keys_thin id=@N clip= joint= channel= within=` | Drops the keys a straight line between the others gives back, within half a degree or 0.002 units unless `within` says otherwise. Eased and held keys stay |
 | `motion_track_reset id=@N clip= joint= channel=` | Gives a joint the model's own keys back |
 | `motion_clip_create id=@N name= length= from=` | Makes a clip, empty or a copy of another |
 | `motion_clip_length id=@N clip= length=` | Makes a clip longer or shorter |

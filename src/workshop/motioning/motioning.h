@@ -7,6 +7,9 @@
 #include "animation/skeletal/motions/motions.h"
 #include "animation/skeletal/shelf/shelf.h"
 
+#define MOTIONING_THIN_TURN 0.5
+#define MOTIONING_THIN_PLACE 0.002
+
 namespace workshop {
 
 	struct motion_edit {
@@ -69,6 +72,8 @@ namespace workshop {
 	bool motioning_keys_copy ( action_context& at, const action_values& given, action_result& out );
 
 	bool motioning_curve_set ( action_context& at, const action_values& given, action_result& out );
+
+	bool motioning_keys_thin ( action_context& at, const action_values& given, action_result& out );
 
 	bool motioning_track_reset ( action_context& at, const action_values& given, action_result& out );
 

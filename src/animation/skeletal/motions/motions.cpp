@@ -693,3 +693,61 @@ void animation::motions_track_copy ( const models::model_clip& from, int32_t joi
 	out.keys.push ( made );
 
 }
+
+int32_t animation::motions_thin ( motion_track& on, float tolerance ) {
+
+	stock::list < motion_key > kept;
+	int32_t count = on.keys.count ( );
+
+	for ( int32_t first = 0; first < count; ) {
+
+		int32_t last = first;
+
+		while ( last + 1 < count && on.keys [ last ].curve == CLIPS_LINEAR )
+			last++;
+
+		motions_thin_stretch ( on, first, last, tolerance, kept );
+		first = stock::max ( last, first + 1 );
+
+		if ( last == count - 1 )
+			break;
+
+	}
+
+	int32_t dropped = count - kept.count ( );
+
+	on.keys = stock::move ( kept );
+
+	return dropped;
+
+}
+
+void animation::motions_thin_stretch ( const motion_track& on, int32_t first, int32_t last, float tolerance, stock::list < motion_key >& kept ) {
+
+	int32_t parts = motions_parts ( on.channel );
+	bool ends = last == on.keys.count ( ) - 1;
+	models::model_channel line;
+	stock::list < int32_t > places;
+
+	line.path = on.channel;
+	line.parts = parts;
+
+	for ( int32_t k = first; k <= last; k++ ) {
+
+		line.times.push ( on.keys [ k ].time );
+
+		for ( int32_t p = 0; p < parts; p++ )
+			line.values.push ( on.keys [ k ].value [ p ] );
+
+	}
+
+	packing_reduce ( line, MODEL_LINEAR, tolerance, line.times, line.values, places );
+
+	if ( last > first && places.count ( ) == 1 && !( first == 0 && ends ) )
+		places.push ( last - first );
+
+	for ( int32_t place : places )
+		if ( ends || first + place < last || last == first )
+			kept.push ( on.keys [ first + place ] );
+
+}

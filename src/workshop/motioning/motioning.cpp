@@ -90,6 +90,21 @@ void workshop::motioning_register ( action_registry& registry ) {
 			}
 		},
 		{
+			.name = "motion_keys_thin",
+			.title = "Thin joint keys",
+			.description = "Drops the keys a straight line between the others gives back, so a clip recorded at every frame can be keyed by hand. Eased and held keys stay. It is one step.",
+			.keywords = "animation keyframe joint bone clip 3d reduce simplify baked decimate",
+			.needs = editing,
+			.run = motioning_keys_thin,
+			.arguments = {
+				id,
+				clip,
+				any_joint,
+				any_channel,
+				{ .name = "within", .kind = argument_kind::NUMBER, .tip = "How far a joint may stray: degrees for turn, units for move and size; 0.5 degrees and 0.002 when left out", .least = 0.0 }
+			}
+		},
+		{
 			.name = "motion_track_reset",
 			.title = "Reset joint keys",
 			.description = "Drops what was keyed for a joint, so it plays the model's own keys again. It is one step.",
@@ -768,6 +783,37 @@ bool workshop::motioning_curve_set ( action_context& at, const action_values& gi
 		return false;
 
 	motioning_count ( changed, "changed", out );
+
+	return true;
+
+}
+
+bool workshop::motioning_keys_thin ( action_context& at, const action_values& given, action_result& out ) {
+
+	motion_edit edit;
+	stock::list < motion_pick > picks;
+	int32_t dropped = 0;
+	float turn = stock::radians ( static_cast < float > ( rigging_number ( given, "within", MOTIONING_THIN_TURN ) ) );
+	float place = static_cast < float > ( rigging_number ( given, "within", MOTIONING_THIN_PLACE ) );
+
+	if ( !motioning_clip ( at, given, edit, out ) || !motioning_picks ( edit, given, picks, out ) )
+		return false;
+
+	for ( const motion_pick& on : picks )
+		dropped += animation::motions_thin ( motioning_track ( edit, on ), on.channel == MODEL_TURN ? turn : place );
+
+	if ( dropped == 0 ) {
+
+		out.message = stock::text ( "no key can go without the joint straying further than that" );
+
+		return false;
+
+	}
+
+	if ( !motioning_store ( at, edit, "Thin joint keys", out ) )
+		return false;
+
+	motioning_count ( dropped, "dropped", out );
 
 	return true;
 

@@ -111,4 +111,8 @@ namespace animation {
 
 	void motions_track_copy ( const models::model_clip& from, int32_t joint, int32_t channel, const skeleton& bones, float tolerance, motion_track& out );
 
+	int32_t motions_thin ( motion_track& on, float tolerance );
+
+	void motions_thin_stretch ( const motion_track& on, int32_t first, int32_t last, float tolerance, stock::list < motion_key >& kept );
+
 }
