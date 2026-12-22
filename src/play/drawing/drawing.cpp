@@ -1303,6 +1303,9 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 
 	}
 
+	for ( int32_t i = 0; i < 3 && !any && !out.lamps.empty ( ); i++ )
+		out.sun_color [ i ] = 0.0f;
+
 	drawing_lamps_order ( out.lamps );
 
 }

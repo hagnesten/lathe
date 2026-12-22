@@ -588,6 +588,38 @@ void tests::drawing_sun_rings_stay_in_bounds ( check& report ) {
 
 }
 
+void tests::drawing_a_night_scene_has_no_sun ( check& report ) {
+
+	world::world game;
+	lathe::light_3d lamp;
+	float sun [ 3 ] = { };
+
+	world::world_start ( game );
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		graphics::mesh_light light;
+
+		if ( k > 0 ) {
+
+			world::entity one = world::world_create ( game );
+
+			lamp.kind = k == 1 ? lathe::LIGHT_3D_POINT : lathe::LIGHT_3D_SUN;
+			stock::bytes_copy ( world::world_add ( game, one, game.types.light_3d ), &lamp, sizeof ( lamp ) );
+
+		}
+
+		play::drawing_light ( game, { }, light );
+		sun [ k ] = light.sun_color [ 1 ];
+
+	}
+
+	report.expect ( sun [ 0 ] > 0.5f, "a scene without lights is lit by a sun, so its first mesh can be seen" );
+	report.expect ( sun [ 1 ] == 0.0f, "one with a lamp and no sun is lit by the lamp alone" );
+	report.expect ( sun [ 2 ] > 0.5f, "and a sun of its own shines beside the lamp" );
+
+}
+
 void tests::drawing_tests ( suite& into ) {
 
 	into.add ( "drawing_places_shapes_in_the_view", drawing_places_shapes_in_the_view );
@@ -601,5 +633,6 @@ void tests::drawing_tests ( suite& into ) {
 	into.add ( "drawing_cameras_share_the_window", drawing_cameras_share_the_window );
 	into.add ( "drawing_types_match_the_sdk", drawing_types_match_the_sdk );
 	into.add ( "drawing_sun_rings_stay_in_bounds", drawing_sun_rings_stay_in_bounds );
+	into.add ( "drawing_a_night_scene_has_no_sun", drawing_a_night_scene_has_no_sun );
 
 }

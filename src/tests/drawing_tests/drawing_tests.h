@@ -45,6 +45,8 @@ namespace tests {
 
 	void drawing_sun_rings_stay_in_bounds ( check& report );
 
+	void drawing_a_night_scene_has_no_sun ( check& report );
+
 	void drawing_picture_record ( void* given, const code::module_picture& one );
 
 	void drawing_places_sprites_with_shapes ( check& report );
