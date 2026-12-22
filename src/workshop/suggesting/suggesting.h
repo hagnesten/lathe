@@ -75,6 +75,4 @@ namespace workshop {
 
 	bool suggesting_has ( const stock::list < suggestion >& list, const stock::text& name );
 
-	const char* suggesting_kind_name ( suggestion_kind kind );
-
 }

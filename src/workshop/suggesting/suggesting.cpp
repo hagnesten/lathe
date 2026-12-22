@@ -424,12 +424,3 @@ bool workshop::suggesting_has ( const stock::list < suggestion >& list, const st
 	return false;
 
 }
-
-const char* workshop::suggesting_kind_name ( suggestion_kind kind ) {
-
-	const char* names [ 7 ] = { "keyword", "type", "field", "function", "value", "namespace", "word" };
-	int32_t at = static_cast < int32_t > ( kind );
-
-	return at >= 0 && at < 7 ? names [ at ] : "word";
-
-}
