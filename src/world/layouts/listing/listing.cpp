@@ -122,7 +122,8 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::material_3d, material_3d ),
 	ROWS_TYPE ( lathe::shared_value, shared_value ),
 	ROWS_TYPE ( lathe::liquid_3d, liquid_3d ),
-	ROWS_TYPE ( lathe::wind_3d, wind_3d )
+	ROWS_TYPE ( lathe::wind_3d, wind_3d ),
+	ROWS_TYPE ( lathe::finish_3d, finish_3d )
 
 };
 

@@ -1,6 +1,7 @@
 #include "play/drawing/drawing.h"
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
+#include "play/finishing/finishing.h"
 #include "play/sloshing/sloshing.h"
 #include "play/solids/solids.h"
 #include "play/animating/animating.h"
@@ -753,6 +754,7 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 	out.standing = &kept.standing;
 	drawing_files_gather ( in, eye.place, out.items );
 	sloshing_gather ( in, eye.place, out.items );
+	finishing_gather ( in, eye.place, out.items );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, out.items );
 
@@ -1063,13 +1065,41 @@ bool play::drawing_material ( const world::world& in, world::entity one, graphic
 
 	lathe::material_3d material;
 
-	if ( !world::cells_read ( in, one, in.types.material_3d, material ) )
-		return false;
+	if ( world::cells_read ( in, one, in.types.material_3d, material ) ) {
 
-	item.material = stock::name ( world::cells_text ( in, material.file ) );
-	stock::bytes_copy ( item.own, &material.own, 16 );
+		item.material = stock::name ( world::cells_text ( in, material.file ) );
+		stock::bytes_copy ( item.own, &material.own, 16 );
+
+	}
+
+	finishing_drawn ( in, one, item );
 
 	return !item.material.empty ( );
+
+}
+
+bool play::drawing_solid_read ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& out ) {
+
+	lathe::mesh_3d mesh;
+
+	if ( world::world_has ( in, one, in.types.model_3d ) || !world::cells_read ( in, one, in.types.mesh_3d, mesh ) || !world::world_shown ( in, one ) )
+		return false;
+
+	out.shape = drawing_shape ( mesh.shape );
+	out.metal = mesh.metal;
+	out.rough = mesh.rough;
+	gpu::format_srgb_light ( &mesh.color.x, out.color );
+
+	if ( drawing_material ( in, one, out ) ) {
+
+		out.metal = 1.0f;
+		out.rough = 1.0f;
+
+	}
+
+	drawing_item_place ( in, one, origin, out );
+
+	return true;
 
 }
 

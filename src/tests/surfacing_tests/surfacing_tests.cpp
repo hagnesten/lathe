@@ -2,9 +2,11 @@
 #include "tests/build_tests/build_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/shell_tests/shell_tests.h"
+#include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "ship/bundle/bundle.h"
+#include "ship/player/player.h"
 #include "workshop/views/material/material.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
@@ -247,7 +249,7 @@ void tests::surfacing_code_shows_its_values ( check& report ) {
 	workshop::shell_act ( made.made, "material_knob path=wet.material name=moss_color value=\"0.2 0.4 0.1\"" );
 	workshop::shell_act ( made.made, "material_knob path=wet.material name=speckle_data value=\"art/specks 2.png\"" );
 	report.expect ( surfacing_file ( made, "wet.material" ) == "lathe material 1\nfrom \"stone.material\"\nrough 0.125\ncode \"moss.shade\"\nset moss_color 0.2 0.4 0.1\nset speckle_data \"art/specks 2.png\"\n", surfacing_file ( made, "wet.material" ).get ( ) );
-	made.high = 2400.0f;
+	made.high = 2700.0f;
 	surfacing_show ( made, 1920.0f, made.high );
 
 	const gui::node* height = surfacing_row ( made, "Height" );
@@ -263,7 +265,7 @@ void tests::surfacing_code_shows_its_values ( check& report ) {
 	mixing_type ( made, "wetness" );
 	report.expect ( surfacing_file ( made, "wet.material" ).find ( "rough 0.125 shared wetness\n" ) >= 0 && surfacing_row ( made, "Shared value" ), surfacing_file ( made, "wet.material" ).get ( ) );
 
-	const float sizes [ 2 ] [ 2 ] = { { 1920.0f, 2400.0f }, { 1100.0f, 2400.0f } };
+	const float sizes [ 2 ] [ 2 ] = { { 1920.0f, 2700.0f }, { 1100.0f, 2700.0f } };
 
 	for ( const auto& size : sizes ) {
 
@@ -281,7 +283,7 @@ void tests::surfacing_code_shows_its_values ( check& report ) {
 	workshop::shell_act ( made.made, "material_code path=wet.material value=gone.shade" );
 	report.expect ( made.made.status_wrong && made.made.status == "there is no code at gone.shade", made.made.status.get ( ) );
 	build_write ( made.root, "moss.shade", "surface paint ( surface made, surface_place at ) {\n\treturn mad;\n}\n" );
-	surfacing_show ( made, 1920.0f, 2400.0f );
+	surfacing_show ( made, 1920.0f, 2700.0f );
 	report.expect ( made.made.surfacing.paint.problem.starts ( "moss.shade, line 2: " ) && surfacing_row ( made, "Rough" ), made.made.surfacing.paint.problem.get ( ) );
 	mixing_bench_close ( made );
 
@@ -292,6 +294,8 @@ void tests::surfacing_ships_what_a_material_names ( check& report ) {
 	mixing_bench made;
 	ship::ship_request asked;
 	ship::ship_result result;
+	const char* wanted [ 9 ] = { "wet.material", "stone.material", "grain.png", "grain.shade", "parts.shade", "worn.png", "camo.material", "mask.png", "star.png" };
+	stock::text why;
 
 	if ( !surfacing_bench ( report, made, "" ) )
 		return;
@@ -301,14 +305,21 @@ void tests::surfacing_ships_what_a_material_names ( check& report ) {
 	build_write ( made.root, "parts.shade", "float half_of ( float given ) { return given * 0.5; }\n" );
 	build_write ( made.root, "worn.png", "a picture" );
 	build_write ( made.root, "grain.png", "a picture" );
+	build_write ( made.root, "camo.material", "lathe material 1\ncover \"mask.png\"\n" );
+	build_write ( made.root, "mask.png", "a picture" );
+	build_write ( made.root, "star.png", "a picture" );
 	asked.content = made.root;
 	asked.out = stock::path_join ( made.folder, "out" );
-	os::folder_create ( asked.out );
+	asked.name = stock::text ( "Wet" );
 
-	bool shipped = ship::ship_files ( asked, stock::text ( "lathe scene 1\n@1 entity\n@1 material_3d.file \"wet.material\"\n" ), result );
+	bool shipped = os::folder_ready ( asked.out ) && ship::ship_files ( asked, stock::text ( "lathe scene 1\n@1 entity\n@1 material_3d.file \"wet.material\"\n@1 finish_3d.paint \"camo.material\"\n@1 finish_3d.sticker_2 \"star.png\"\n" ), result ) && ship::ship_pack ( asked, result ) && ship::player_mount ( asked.out, asked.name, why );
 
-	report.expect ( shipped && os::file_exists ( stock::path_join ( asked.out, "wet.material" ) ) && os::file_exists ( stock::path_join ( asked.out, "stone.material" ) ) && os::file_exists ( stock::path_join ( asked.out, "grain.png" ) ), "a shipped game takes the material a scene names, the one that is made from and its picture" );
-	report.expect ( os::file_exists ( stock::path_join ( asked.out, "grain.shade" ) ) && os::file_exists ( stock::path_join ( asked.out, "parts.shade" ) ) && os::file_exists ( stock::path_join ( asked.out, "worn.png" ) ), "and its code, what the code imports and the picture the code reads" );
+	report.expect ( shipped, result.problem.empty ( ) ? why.get ( ) : result.problem.get ( ) );
+
+	for ( const char* file : wanted )
+		report.expect ( content::mounting_exists ( stock::path_join ( asked.out, file ) ), file );
+
+	content::mounting_drop ( asked.out );
 	mixing_bench_close ( made );
 
 }

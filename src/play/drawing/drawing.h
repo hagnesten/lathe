@@ -128,6 +128,8 @@ namespace play {
 
 	bool drawing_material ( const world::world& in, world::entity one, graphics::mesh_item& item );
 
+	bool drawing_solid_read ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& out );
+
 	void drawing_clip_read ( world::world& in, world::entity one, graphics::mesh_item& item );
 
 	drawing_frame drawing_frame_of ( const drawing_camera& camera, float width, float height );

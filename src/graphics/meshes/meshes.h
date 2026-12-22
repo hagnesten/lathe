@@ -19,6 +19,7 @@
 #include "graphics/liquids/liquids.h"
 #include "graphics/overlaps/overlaps.h"
 #include "graphics/wind/wind.h"
+#include "stock/containers/lookup/lookup.h"
 #include "models/model/model.h"
 #include "models/flesh/flesh.h"
 #include "image/picture/picture.h"
@@ -356,6 +357,8 @@ namespace graphics {
 		bool white_filled = false;
 		stock::list < mesh_material_set > materials;
 		stock::list < material_slot > looks;
+		stock::lookup look_places;
+		finish_drawer finishing;
 		stock::list < gpu::bind_set > kept_looks;
 		stock::list < gpu::pipeline > kept_pipelines;
 		stock::list < models::material_shared > shared;

@@ -12,6 +12,7 @@
 #include "workshop/overlaying/overlaying.h"
 #include "workshop/figures/figures.h"
 #include "play/drawing/drawing.h"
+#include "play/finishing/finishing.h"
 #include "play/sloshing/sloshing.h"
 #include "play/solids/solids.h"
 #include "play/bodies/bodies.h"
@@ -534,6 +535,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		view.standing = &made.space_kept.standing;
 		play::drawing_files_gather ( open, origin, view.items );
 		play::sloshing_gather ( open, origin, view.items );
+		play::finishing_gather ( open, origin, view.items );
 		play::drawing_sprites_gather ( open, origin, ahead, view.items );
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, view.items );
 		open.shown = nullptr;

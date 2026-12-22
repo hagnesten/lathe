@@ -1680,6 +1680,25 @@ namespace lathe {
 
 	};
 
+	struct finish_3d {
+
+		text paint;
+		float wear = 0.0f;
+		int32_t seed = 0;
+		uint32_t detail = 1024;
+		float sticker_rough = 0.35f;
+		text sticker_1;
+		vector4 place_1 = { 0.5f, 0.5f, 0.25f, 0.0f };
+		text sticker_2;
+		vector4 place_2 = { 0.5f, 0.5f, 0.25f, 0.0f };
+		text sticker_3;
+		vector4 place_3 = { 0.5f, 0.5f, 0.25f, 0.0f };
+		text sticker_4;
+		vector4 place_4 = { 0.5f, 0.5f, 0.25f, 0.0f };
+		vector4 scrape;
+
+	};
+
 	struct ragdoll_3d {
 
 		bool active = false;

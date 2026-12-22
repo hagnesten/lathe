@@ -38,17 +38,12 @@ SOURCES = \
 	src/animation/channels/channels.cpp \
 	src/animation/clips/clips.cpp \
 	src/animation/fields/fields.cpp \
-	src/animation/flesh/growing/growing.cpp \
-	src/animation/flesh/learning/learning.cpp \
-	src/animation/flesh/settling/settling.cpp \
-	src/animation/flesh/shapes/shapes.cpp \
 	src/animation/posing/posing.cpp \
 	src/animation/reaching/reaching.cpp \
 	src/animation/rigs/rigs.cpp \
 	src/animation/skeletal/anatomy/anatomy.cpp \
 	src/animation/skeletal/animators/animators.cpp \
 	src/animation/skeletal/carrying/carrying.cpp \
-	src/animation/skeletal/composing/composing.cpp \
 	src/animation/skeletal/faces/faces.cpp \
 	src/animation/skeletal/fits/fits.cpp \
 	src/animation/skeletal/gestures/gestures.cpp \
@@ -296,6 +291,7 @@ SOURCES = \
 	src/graphics/encoding/encoding.cpp \
 	src/graphics/exposure/exposure.cpp \
 	src/graphics/fans/fans.cpp \
+	src/graphics/finishes/finishes.cpp \
 	src/graphics/glyphs/glyphs.cpp \
 	src/graphics/grading/grading.cpp \
 	src/graphics/graph/graph.cpp \
@@ -445,7 +441,7 @@ SOURCES = \
 	src/models/fbx/objects/objects.cpp \
 	src/models/fbx/reading/reading.cpp \
 	src/models/fbx/skins/skins.cpp \
-	src/models/flesh/flesh.cpp \
+	src/models/finishing/finishing.cpp \
 	src/models/gltf/gltf.cpp \
 	src/models/loading/loading.cpp \
 	src/models/materials/materials.cpp \
@@ -637,6 +633,7 @@ SOURCES = \
 	src/play/delays/delays.cpp \
 	src/play/drawing/drawing.cpp \
 	src/play/driving/driving.cpp \
+	src/play/finishing/finishing.cpp \
 	src/play/flattening/flats/flats.cpp \
 	src/play/flattening/flatten/flatten.cpp \
 	src/play/flattening/handover/handover.cpp \
@@ -653,7 +650,6 @@ SOURCES = \
 	src/play/navigating/navigating.cpp \
 	src/play/overhearing/overhearing.cpp \
 	src/play/pacing/pacing.cpp \
-	src/play/passing/passing.cpp \
 	src/play/picture/picture.cpp \
 	src/play/posture/posture.cpp \
 	src/play/ragdolling/ragdolling.cpp \
@@ -935,7 +931,6 @@ SOURCES = \
 	src/tests/compile_link_tests/compile_link_tests.cpp \
 	src/tests/compile_samples_tests/compile_samples_tests.cpp \
 	src/tests/compose_files_tests/compose_files_tests.cpp \
-	src/tests/composing_tests/composing_tests.cpp \
 	src/tests/configuring_tests/configuring_tests.cpp \
 	src/tests/conformance_tests/conformance_tests.cpp \
 	src/tests/constraint_tests/constraint_tests.cpp \
@@ -962,7 +957,6 @@ SOURCES = \
 	src/tests/effects_tests/effects_tests.cpp \
 	src/tests/encoding_tests/encoding_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
-	src/tests/evenness_tests/evenness_tests.cpp \
 	src/tests/exception_tests/exception_tests.cpp \
 	src/tests/exposure_tests/exposure_tests.cpp \
 	src/tests/exr_tests/exr_tests.cpp \
@@ -976,11 +970,11 @@ SOURCES = \
 	src/tests/figures_tests/figures_tests.cpp \
 	src/tests/files_tests/files_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
+	src/tests/finishes_tests/finishes_tests.cpp \
 	src/tests/fits_tests/fits_tests.cpp \
 	src/tests/flac_tools/flac_tools.cpp \
 	src/tests/flats_tests/flats_tests.cpp \
 	src/tests/flatten_tests/flatten_tests.cpp \
-	src/tests/flesh_tests/flesh_tests.cpp \
 	src/tests/flow_tests/flow_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
 	src/tests/font_finding_tests/font_finding_tests.cpp \
@@ -1224,8 +1218,6 @@ SOURCES = \
 	src/tests/variants_tests/variants_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
-	src/tests/vp8_tests/vp8_tests.cpp \
-	src/tests/vp8_tools/vp8_tools.cpp \
 	src/tests/watching_tests/watching_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
 	src/tests/weave_tests/weave_tests.cpp \
@@ -1249,12 +1241,6 @@ SOURCES = \
 	src/tools/profiler/marks/marks.cpp \
 	src/tools/profiler/saving/saving.cpp \
 	src/tools/profiler/summary/summary.cpp \
-	src/video/coins/coins.cpp \
-	src/video/motion/motion.cpp \
-	src/video/planes/planes.cpp \
-	src/video/tokens/tokens.cpp \
-	src/video/vp8_writing/vp8_writing.cpp \
-	src/video/waves/waves.cpp \
 	src/workshop/actions/actions.cpp \
 	src/workshop/arranging/arranging.cpp \
 	src/workshop/assisting/assisting.cpp \
@@ -1269,7 +1255,6 @@ SOURCES = \
 	src/workshop/coloring/coloring.cpp \
 	src/workshop/committing/committing.cpp \
 	src/workshop/comparing/comparing.cpp \
-	src/workshop/composing/composing.cpp \
 	src/workshop/configuring/configuring.cpp \
 	src/workshop/cutting/cutting.cpp \
 	src/workshop/display/display.cpp \
@@ -1285,7 +1270,6 @@ SOURCES = \
 	src/workshop/finding/finding.cpp \
 	src/workshop/fits/fits.cpp \
 	src/workshop/flattening/flattening.cpp \
-	src/workshop/fleshing/fleshing.cpp \
 	src/workshop/gathering/gathering.cpp \
 	src/workshop/gestures/gestures.cpp \
 	src/workshop/grips/grips.cpp \
@@ -1368,7 +1352,6 @@ SOURCES = \
 	src/workshop/views/changes/changes.cpp \
 	src/workshop/views/choices/choices.cpp \
 	src/workshop/views/code/code.cpp \
-	src/workshop/views/composing/composing.cpp \
 	src/workshop/views/connections/connections.cpp \
 	src/workshop/views/console/console.cpp \
 	src/workshop/views/content/content.cpp \
@@ -1469,17 +1452,12 @@ HEADERS = \
 	src/animation/channels/channels.h \
 	src/animation/clips/clips.h \
 	src/animation/fields/fields.h \
-	src/animation/flesh/growing/growing.h \
-	src/animation/flesh/learning/learning.h \
-	src/animation/flesh/settling/settling.h \
-	src/animation/flesh/shapes/shapes.h \
 	src/animation/posing/posing.h \
 	src/animation/reaching/reaching.h \
 	src/animation/rigs/rigs.h \
 	src/animation/skeletal/anatomy/anatomy.h \
 	src/animation/skeletal/animators/animators.h \
 	src/animation/skeletal/carrying/carrying.h \
-	src/animation/skeletal/composing/composing.h \
 	src/animation/skeletal/faces/faces.h \
 	src/animation/skeletal/fits/fits.h \
 	src/animation/skeletal/gestures/gestures.h \
@@ -1734,6 +1712,7 @@ HEADERS = \
 	src/graphics/encoding/encoding.h \
 	src/graphics/exposure/exposure.h \
 	src/graphics/fans/fans.h \
+	src/graphics/finishes/finishes.h \
 	src/graphics/glyphs/glyphs.h \
 	src/graphics/grading/grading.h \
 	src/graphics/graph/graph.h \
@@ -1885,7 +1864,7 @@ HEADERS = \
 	src/models/fbx/objects/objects.h \
 	src/models/fbx/reading/reading.h \
 	src/models/fbx/skins/skins.h \
-	src/models/flesh/flesh.h \
+	src/models/finishing/finishing.h \
 	src/models/gltf/gltf.h \
 	src/models/loading/loading.h \
 	src/models/materials/materials.h \
@@ -2082,6 +2061,7 @@ HEADERS = \
 	src/play/delays/delays.h \
 	src/play/drawing/drawing.h \
 	src/play/driving/driving.h \
+	src/play/finishing/finishing.h \
 	src/play/flattening/flats/flats.h \
 	src/play/flattening/flatten/flatten.h \
 	src/play/flattening/handover/handover.h \
@@ -2098,7 +2078,6 @@ HEADERS = \
 	src/play/navigating/navigating.h \
 	src/play/overhearing/overhearing.h \
 	src/play/pacing/pacing.h \
-	src/play/passing/passing.h \
 	src/play/picture/picture.h \
 	src/play/posture/posture.h \
 	src/play/ragdolling/ragdolling.h \
@@ -2393,7 +2372,6 @@ HEADERS = \
 	src/tests/compile_link_tests/compile_link_tests.h \
 	src/tests/compile_samples_tests/compile_samples_tests.h \
 	src/tests/compose_files_tests/compose_files_tests.h \
-	src/tests/composing_tests/composing_tests.h \
 	src/tests/configuring_tests/configuring_tests.h \
 	src/tests/conformance_tests/conformance_tests.h \
 	src/tests/constraint_tests/constraint_tests.h \
@@ -2420,7 +2398,6 @@ HEADERS = \
 	src/tests/effects_tests/effects_tests.h \
 	src/tests/encoding_tests/encoding_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
-	src/tests/evenness_tests/evenness_tests.h \
 	src/tests/exception_tests/exception_tests.h \
 	src/tests/exposure_tests/exposure_tests.h \
 	src/tests/exr_tests/exr_tests.h \
@@ -2434,11 +2411,11 @@ HEADERS = \
 	src/tests/figures_tests/figures_tests.h \
 	src/tests/files_tests/files_tests.h \
 	src/tests/finding_tests/finding_tests.h \
+	src/tests/finishes_tests/finishes_tests.h \
 	src/tests/fits_tests/fits_tests.h \
 	src/tests/flac_tools/flac_tools.h \
 	src/tests/flats_tests/flats_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
-	src/tests/flesh_tests/flesh_tests.h \
 	src/tests/flow_tests/flow_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/font_finding_tests/font_finding_tests.h \
@@ -2683,8 +2660,6 @@ HEADERS = \
 	src/tests/variants_tests/variants_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \
-	src/tests/vp8_tests/vp8_tests.h \
-	src/tests/vp8_tools/vp8_tools.h \
 	src/tests/watching_tests/watching_tests.h \
 	src/tests/wav_tests/wav_tests.h \
 	src/tests/weave_tests/weave_tests.h \
@@ -2708,12 +2683,6 @@ HEADERS = \
 	src/tools/profiler/marks/marks.h \
 	src/tools/profiler/saving/saving.h \
 	src/tools/profiler/summary/summary.h \
-	src/video/coins/coins.h \
-	src/video/motion/motion.h \
-	src/video/planes/planes.h \
-	src/video/tokens/tokens.h \
-	src/video/vp8_writing/vp8_writing.h \
-	src/video/waves/waves.h \
 	src/workshop/actions/actions.h \
 	src/workshop/arranging/arranging.h \
 	src/workshop/assisting/assisting.h \
@@ -2729,7 +2698,6 @@ HEADERS = \
 	src/workshop/coloring/coloring.h \
 	src/workshop/committing/committing.h \
 	src/workshop/comparing/comparing.h \
-	src/workshop/composing/composing.h \
 	src/workshop/configuring/configuring.h \
 	src/workshop/cutting/cutting.h \
 	src/workshop/display/display.h \
@@ -2745,7 +2713,6 @@ HEADERS = \
 	src/workshop/finding/finding.h \
 	src/workshop/fits/fits.h \
 	src/workshop/flattening/flattening.h \
-	src/workshop/fleshing/fleshing.h \
 	src/workshop/gathering/gathering.h \
 	src/workshop/gestures/gestures.h \
 	src/workshop/grips/grips.h \
@@ -2829,7 +2796,6 @@ HEADERS = \
 	src/workshop/views/changes/changes.h \
 	src/workshop/views/choices/choices.h \
 	src/workshop/views/code/code.h \
-	src/workshop/views/composing/composing.h \
 	src/workshop/views/connections/connections.h \
 	src/workshop/views/console/console.h \
 	src/workshop/views/content/content.h \

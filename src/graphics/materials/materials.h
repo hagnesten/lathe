@@ -7,12 +7,13 @@
 #include "gpu/resources/resources.h"
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
+#include "graphics/finishes/finishes.h"
 #include "graphics/paints/paints.h"
 #include "graphics/wind/wind.h"
 #include "models/materials/materials.h"
 
 #define MESH_MATERIAL_PICTURES 5
-#define MATERIALS_MOST 1024
+#define MATERIALS_MOST 4096
 #define MATERIALS_VALUE_BYTES 144
 #define MATERIALS_BUFFER_BYTES ( MATERIALS_VALUE_BYTES + WIND_VALUE_BYTES )
 
@@ -68,6 +69,9 @@ namespace graphics {
 		uint64_t wind_key = 0;
 		float sway = 0.0f;
 		float flutter = 0.0f;
+		finish_look finish;
+		bool finished = false;
+		bool gathered = false;
 		bool linked = false;
 		bool sent = false;
 		bool failed = false;
@@ -81,9 +85,15 @@ namespace graphics {
 
 	void materials_fill ( mesh_drawer& drawer, material_slot& made );
 
+	void materials_drop ( mesh_drawer& drawer, const material_slot& one );
+
+	void materials_remove ( mesh_drawer& drawer, int32_t at );
+
 	bool materials_same ( const mesh_drawer& drawer, const material_slot& one, const models::material& look );
 
 	void materials_show ( mesh_drawer& drawer, stock::name path, const models::material& look );
+
+	int32_t materials_slot ( const mesh_drawer& drawer, stock::name path );
 
 	int32_t materials_at ( const mesh_drawer& drawer, stock::name path );
 

@@ -43,7 +43,13 @@ constinit const models::material_field models::material_fields [ MATERIAL_FIELDS
 	{ "thick", material_kind::NUMBER, __builtin_offsetof ( material, thick ), 1, 0.0f, 100.0f, "How many meters light travels inside; more moves what is behind further" },
 	{ "sway", material_kind::NUMBER, __builtin_offsetof ( material, sway ), 1, 0.0f, 100.0f, "How many meters the top leans in a wind of strength 1" },
 	{ "flutter", material_kind::NUMBER, __builtin_offsetof ( material, flutter ), 1, 0.0f, 10.0f, "How many meters leaves shake in the same wind" },
-	{ "edges", material_kind::CHOICE, __builtin_offsetof ( material, edges ), 1, 0.0f, 0.0f, "What shows past the edge of a picture: it again, or its last pixels, as cut-out grass and leaves want", { "repeat", "clamp" } }
+	{ "edges", material_kind::CHOICE, __builtin_offsetof ( material, edges ), 1, 0.0f, 0.0f, "What shows past the edge of a picture: it again, or its last pixels, as cut-out grass and leaves want", { "repeat", "clamp" } },
+	{ "cover", material_kind::PICTURE, MATERIAL_COVER, 1, 0.0f, 0.0f, "Where it may be painted on an item, in its red" },
+	{ "worn", material_kind::PICTURE, MATERIAL_WORN, 1, 0.0f, 0.0f, "Where the paint wears off first, white before black; without one it wears in specks" },
+	{ "worn_edge", material_kind::NUMBER, __builtin_offsetof ( material, worn_edge ), 1, 0.0f, 1.0f, "0 chips off with a sharp edge, 1 fades away" },
+	{ "vary_size", material_kind::NUMBER, __builtin_offsetof ( material, vary_size ), 1, 0.0f, 0.9f, "How much the seed may grow or shrink the picture; 0.5 is by half" },
+	{ "vary_turn", material_kind::NUMBER, __builtin_offsetof ( material, vary_turn ), 1, 0.0f, 180.0f, "How many degrees the seed may turn the picture either way" },
+	{ "vary_place", material_kind::NUMBER, __builtin_offsetof ( material, vary_place ), 1, 0.0f, 1.0f, "How far the seed may slide the picture; 1 is anywhere" }
 
 };
 

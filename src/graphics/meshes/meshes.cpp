@@ -819,6 +819,10 @@ int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path )
 
 	}
 
+	for ( material_slot& one : drawer.looks )
+		if ( done > 0 && one.finished )
+			materials_fill ( drawer, one );
+
 	if ( done > 0 )
 		drawer.loads++;
 
@@ -1691,7 +1695,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 	}
 
-	return shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth ) && skies_begin ( drawer, on, color, depth ) && meshes_samples ( drawer, samples );
+	return finishes_begin ( drawer, gpu::format::RGBA8_SRGB ) && shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth ) && skies_begin ( drawer, on, color, depth ) && meshes_samples ( drawer, samples );
 
 }
 

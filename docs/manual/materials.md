@@ -155,6 +155,36 @@ layer_edge 0.6
 
 The red of `layers` says where the first layer lies, green the second and blue the third; without a picture they lie everywhere. That picture is stretched once over the whole shape, whatever the `tiling`, while each layer keeps its own pictures, tiling and shine. The code, the `blend` and the layers of a layer are not used. Code of the material itself runs after its layers, on top of them.
 
+## Finishes
+
+![Ten steel tubes in the same three paints, each worn, placed and stickered its own way](../media/finishes.png)
+
+A `finish_3d` paints one item its own way: a paint over the material it has, worn by use, placed by a seed, with up to four stickers. The paint is an ordinary material file, so any material can be one. Everything is painted once into two pictures on the graphics card and kept, and items that look the same share them.
+
+| Field of `finish_3d` | Default | Meaning |
+| --- | --- | --- |
+| `paint` | none | the material painted over the one in `material_3d` |
+| `wear` | 0 | how much of the paint is gone, 0 to 1 |
+| `seed` | 0 | any number; another one places the paint and its specks another way |
+| `detail` | 1024 | how many texels the pictures are across, 64 to 4096, rounded down to a power of two |
+| `sticker_rough` | 0.35 | 0 for glossy stickers, 1 for paper ones |
+| `sticker_1` to `sticker_4` | none | pictures stuck over the paint, each over the one before |
+| `place_1` to `place_4` | 0.5 0.5 0.25 0 | the sticker's middle across and down the item's picture, its size, and its turn in degrees |
+| `scrape` | 0 0 0 0 | how much of each sticker is scraped off, 0 to 1 |
+
+These parts of a material say how it is painted on items, and do nothing elsewhere:
+
+| Part | Default | Meaning |
+| --- | --- | --- |
+| `cover` | none | where on the item paint may go, in the picture's red; keep a grip or a lens bare with it |
+| `worn` | none | where paint wears off first, white first; without it the paint wears in specks |
+| `worn_edge` | 0.1 | how soft the edge of the worn places is |
+| `vary_size` | 0 | how much larger or smaller a seed may make the pattern; 0.2 is a fifth |
+| `vary_turn` | 0 | how many degrees a seed may turn it to either side |
+| `vary_place` | 0 | how far a seed may slide it; 1 is anywhere |
+
+`cover`, `worn` and the stickers follow the item's own picture coordinates, and so does the paint, repeated by its `tiling`. The paint gives color, metal and roughness; bumps, glow and the rest stay the item's. Up to 256 MB of finishes are kept, and the ones unseen for longest make room. A finish of 1024 texels takes 11 MB, so use 256 for things that stay small on screen. Every new value paints a new finish, so change `wear` in steps, not each frame.
+
 ## Painted by code
 
 ![A wall and bricks grown over with moss, snow on a ball, lava and a glowing rim, each painted by a few lines of code](../media/painted.png)

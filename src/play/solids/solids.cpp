@@ -27,7 +27,7 @@ int32_t play::solids_gather ( world::world& in, graphics::solid_batch& kept ) {
 
 		const world::table& rows = in.tables [ chunk.table_index ];
 
-		if ( world::table_column_of ( rows, in.types.model_3d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.liquid_3d ) != TABLE_NO_COLUMN )
+		if ( world::table_column_of ( rows, in.types.model_3d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.liquid_3d ) != TABLE_NO_COLUMN || world::table_column_of ( rows, in.types.finish_3d ) != TABLE_NO_COLUMN )
 			continue;
 
 		const world::table_chunk& place = rows.chunks [ chunk.chunk ];

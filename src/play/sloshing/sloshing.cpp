@@ -140,27 +140,12 @@ void play::sloshing_gather ( world::world& in, const stock::vector3d& origin, st
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
-			world::entity one = chunk.ids [ r ];
-			lathe::mesh_3d mesh;
 			graphics::mesh_item item;
 
-			if ( world::world_has ( in, one, in.types.model_3d ) || !world::cells_read ( in, one, in.types.mesh_3d, mesh ) || !world::world_shown ( in, one ) )
+			if ( !drawing_solid_read ( in, chunk.ids [ r ], origin, item ) )
 				continue;
 
-			item.shape = drawing_shape ( mesh.shape );
-			item.metal = mesh.metal;
-			item.rough = mesh.rough;
-			gpu::format_srgb_light ( &mesh.color.x, item.color );
-
-			if ( drawing_material ( in, one, item ) ) {
-
-				item.metal = 1.0f;
-				item.rough = 1.0f;
-
-			}
-
-			drawing_item_place ( in, one, origin, item );
-			sloshing_drawn ( in, one, item );
+			sloshing_drawn ( in, chunk.ids [ r ], item );
 			out.push ( item );
 
 		}

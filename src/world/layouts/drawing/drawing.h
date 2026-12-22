@@ -167,6 +167,26 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::finish_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::finish_3d, paint, .asset = TYPES_ASSET_MATERIAL, .tip = "The material painted over the one the mesh or model has" ),
+		ROWS_FIELD ( lathe::finish_3d, wear, .least = 0.0, .most = 1.0, .tip = "How much of the paint is gone, from 0 new to 1 bare" ),
+		ROWS_FIELD ( lathe::finish_3d, seed, .tip = "Any number; another one places the paint and its specks another way" ),
+		ROWS_FIELD ( lathe::finish_3d, detail, .least = 64.0, .most = 4096.0, .tip = "How many texels the finished pictures are across; twice as many take four times the memory" ),
+		ROWS_FIELD ( lathe::finish_3d, sticker_rough, .least = 0.0, .most = 1.0, .tip = "0 for glossy stickers, 1 for paper ones" ),
+		ROWS_FIELD ( lathe::finish_3d, sticker_1, .asset = TYPES_ASSET_PICTURE, .tip = "A picture stuck over the paint" ),
+		ROWS_FIELD ( lathe::finish_3d, place_1, .tip = "Its middle across and down the item's picture, its size and its turn in degrees" ),
+		ROWS_FIELD ( lathe::finish_3d, sticker_2, .asset = TYPES_ASSET_PICTURE, .tip = "A picture stuck over the paint" ),
+		ROWS_FIELD ( lathe::finish_3d, place_2, .tip = "Its middle across and down the item's picture, its size and its turn in degrees" ),
+		ROWS_FIELD ( lathe::finish_3d, sticker_3, .asset = TYPES_ASSET_PICTURE, .tip = "A picture stuck over the paint" ),
+		ROWS_FIELD ( lathe::finish_3d, place_3, .tip = "Its middle across and down the item's picture, its size and its turn in degrees" ),
+		ROWS_FIELD ( lathe::finish_3d, sticker_4, .asset = TYPES_ASSET_PICTURE, .tip = "A picture stuck over the paint" ),
+		ROWS_FIELD ( lathe::finish_3d, place_4, .tip = "Its middle across and down the item's picture, its size and its turn in degrees" ),
+		ROWS_FIELD ( lathe::finish_3d, scrape, .tip = "How much of each of the four stickers is scraped off, from 0 to 1" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::shared_value > [ ] = {
 
 		ROWS_FIELD ( lathe::shared_value, name, .tip = "The one word materials ask for it by" ),

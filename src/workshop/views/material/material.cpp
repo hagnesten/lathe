@@ -32,7 +32,8 @@ constinit const workshop::material_group workshop::material_groups [ MATERIAL_VI
 	{ "Stretched highlights", { 24, 25 }, 2 },
 	{ "Glass", { 31, 32, 33 }, 3 },
 	{ "Wind", { 34, 35 }, 2 },
-	{ "Layers", { 26, 27, 28, 29, 30 }, 5 }
+	{ "Layers", { 26, 27, 28, 29, 30 }, 5 },
+	{ "Painted on items", { 37, 38, 39, 40, 41, 42 }, 6 }
 };
 
 void workshop::views_material ( shell& made ) {

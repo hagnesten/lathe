@@ -9,11 +9,13 @@
 #define MATERIAL_ENDING ".material"
 #define MATERIAL_BYTES_MOST 65536
 #define MATERIAL_PARENTS_MOST 16
-#define MATERIAL_PICTURES 6
+#define MATERIAL_PICTURES 8
 #define MATERIAL_MASK 5
+#define MATERIAL_COVER 6
+#define MATERIAL_WORN 7
 #define MATERIAL_LAYERS 3
 #define MATERIAL_CHOICES 3
-#define MATERIAL_FIELDS 37
+#define MATERIAL_FIELDS 43
 #define MATERIAL_KNOBS_MOST 64
 
 namespace models {
@@ -105,6 +107,10 @@ namespace models {
 		stock::text pictures [ MATERIAL_PICTURES ];
 		stock::text layers [ MATERIAL_LAYERS ];
 		float layer_edge = 0.0f;
+		float worn_edge = 0.1f;
+		float vary_size = 0.0f;
+		float vary_turn = 0.0f;
+		float vary_place = 0.0f;
 		stock::text from;
 		stock::text code;
 		stock::list < material_knob > knobs;

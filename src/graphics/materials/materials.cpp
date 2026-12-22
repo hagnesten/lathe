@@ -52,21 +52,57 @@ int32_t graphics::materials_file ( mesh_drawer& drawer, stock::name path ) {
 	if ( path.empty ( ) )
 		return -1;
 
+	int32_t at = materials_slot ( drawer, path );
+
+	if ( at < 0 && drawer.looks.count ( ) >= MATERIALS_MOST ) {
+
+		int32_t oldest = finishes_oldest ( drawer );
+
+		if ( oldest < 0 )
+			return -1;
+
+		materials_remove ( drawer, oldest );
+
+	}
+
+	if ( at < 0 ) {
+
+		material_slot made;
+
+		at = drawer.looks.count ( );
+		made.path = path;
+		made.finished = models::finishing_is ( path );
+		materials_fill ( drawer, made );
+		drawer.looks.push ( stock::move ( made ) );
+		stock::lookup_set ( drawer.look_places, reinterpret_cast < uint64_t > ( path.at ), at );
+		drawer.loads++;
+
+	}
+
+	drawer.looks [ at ].finish.used = gpu::frame_number ( drawer.on );
+
+	return at;
+
+}
+
+void graphics::materials_drop ( mesh_drawer& drawer, const material_slot& one ) {
+
+	gpu::buffer_destroy ( drawer.on, one.values );
+	gpu::buffer_destroy ( drawer.on, one.paint_values );
+	gpu::buffer_destroy ( drawer.on, one.over_values );
+	gpu::bind_set_destroy ( drawer.on, one.painted );
+
+}
+
+void graphics::materials_remove ( mesh_drawer& drawer, int32_t at ) {
+
+	finishes_drop ( drawer, drawer.looks [ at ].finish );
+	materials_drop ( drawer, drawer.looks [ at ] );
+	drawer.looks.remove_fast ( at );
+	stock::lookup_clear ( drawer.look_places );
+
 	for ( int32_t i = 0; i < drawer.looks.count ( ); i++ )
-		if ( drawer.looks [ i ].path == path )
-			return i;
-
-	if ( drawer.looks.count ( ) >= MATERIALS_MOST )
-		return -1;
-
-	material_slot made;
-
-	made.path = path;
-	materials_fill ( drawer, made );
-	drawer.looks.push ( stock::move ( made ) );
-	drawer.loads++;
-
-	return drawer.looks.count ( ) - 1;
+		stock::lookup_set ( drawer.look_places, reinterpret_cast < uint64_t > ( drawer.looks [ i ].path.at ), i );
 
 }
 
@@ -74,8 +110,14 @@ void graphics::materials_fill ( mesh_drawer& drawer, material_slot& made ) {
 
 	made.files.clear ( );
 	made.problem = stock::text ( );
-	made.failed = !models::material_load ( drawer.content_root, stock::text ( made.path.get ( ) ), made.look, made.files, made.problem );
 	made.sent = false;
+	made.gathered = false;
+
+	if ( made.finished )
+		finishes_fill ( drawer, made );
+	else
+		made.failed = !models::material_load ( drawer.content_root, stock::text ( made.path.get ( ) ), made.look, made.files, made.problem );
+
 	made.linked = models::material_linked ( made.look );
 
 	for ( int32_t p = 0; p < MATERIAL_PICTURES; p++ )
@@ -126,6 +168,7 @@ void graphics::materials_show ( mesh_drawer& drawer, stock::name path, const mod
 	one.sent = one.sent && materials_same ( drawer, one, look );
 	one.linked = models::material_linked ( look );
 	one.look = look;
+	one.gathered = false;
 	one.paint = paints_file ( drawer, look );
 
 	for ( int32_t p = 0; p < MATERIAL_PICTURES; p++ )
@@ -133,16 +176,17 @@ void graphics::materials_show ( mesh_drawer& drawer, stock::name path, const mod
 
 }
 
+int32_t graphics::materials_slot ( const mesh_drawer& drawer, stock::name path ) {
+
+	return path.empty ( ) ? -1 : stock::lookup_find ( drawer.look_places, reinterpret_cast < uint64_t > ( path.at ) );
+
+}
+
 int32_t graphics::materials_at ( const mesh_drawer& drawer, stock::name path ) {
 
-	if ( path.empty ( ) )
-		return -1;
+	int32_t at = materials_slot ( drawer, path );
 
-	for ( int32_t i = 0; i < drawer.looks.count ( ); i++ )
-		if ( drawer.looks [ i ].path == path )
-			return drawer.looks [ i ].failed || !drawer.looks [ i ].sent ? -1 : i;
-
-	return -1;
+	return at < 0 || drawer.looks [ at ].failed || !drawer.looks [ at ].sent ? -1 : at;
 
 }
 
@@ -170,11 +214,18 @@ bool graphics::materials_shows ( int32_t picture ) {
 
 void graphics::materials_gather ( mesh_drawer& drawer ) {
 
-	for ( const material_slot& one : drawer.looks )
-		for ( int32_t p = 0; p < MATERIAL_PICTURES; p++ )
+	for ( material_slot& one : drawer.looks ) {
+
+		if ( one.gathered )
+			continue;
+
+		one.gathered = true;
+
+		for ( int32_t p = 0; p < MATERIAL_COVER; p++ )
 			meshes_picture_file ( drawer, one.pictures [ p ], materials_shows ( p ) );
 
-	for ( const material_slot& one : drawer.looks ) {
+		if ( one.finish.wanted )
+			finishes_gather ( drawer, one );
 
 		if ( one.paint < 0 )
 			continue;
@@ -307,14 +358,10 @@ int32_t graphics::materials_reload ( mesh_drawer& drawer, const stock::text& pat
 
 void graphics::materials_end ( mesh_drawer& drawer ) {
 
-	for ( const material_slot& one : drawer.looks ) {
+	finishes_end ( drawer );
 
-		gpu::buffer_destroy ( drawer.on, one.values );
-		gpu::buffer_destroy ( drawer.on, one.paint_values );
-		gpu::buffer_destroy ( drawer.on, one.over_values );
-		gpu::bind_set_destroy ( drawer.on, one.painted );
-
-	}
+	for ( const material_slot& one : drawer.looks )
+		materials_drop ( drawer, one );
 
 	gpu::buffer_destroy ( drawer.on, drawer.plain_values );
 
@@ -371,6 +418,13 @@ gpu::bind_set graphics::materials_set ( mesh_drawer& drawer, stock::name path, b
 
 		if ( !pictures [ p ].value )
 			pictures [ p ] = plain [ p ];
+
+	}
+
+	if ( from.finish.color.value && !from.finish.wanted ) {
+
+		pictures [ 0 ] = from.finish.color;
+		pictures [ 2 ] = from.finish.surface;
 
 	}
 
