@@ -11,7 +11,7 @@
 #define METER_SCREEN_HEIGHT 1080.0f
 #define METER_TEXT 16.0f
 #define METER_LINE 22.0f
-#define METER_WIDTH 300.0f
+#define METER_WIDTH 340.0f
 #define METER_PADDING 12.0f
 
 namespace ship {

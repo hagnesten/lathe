@@ -102,9 +102,9 @@ int32_t program::paging_loop ( paging& of, ship::player_state& state, gpu::devic
 
 	while ( !os::stopping_asked ( ) ) {
 
-		int64_t now = os::clock_now ( );
+		paging_visits ( of, turn, os::clock_now ( ) );
 
-		paging_visits ( of, turn, now );
+		int64_t now = os::clock_now ( );
 
 		if ( !running_step ( turn, now ) ) {
 
@@ -118,6 +118,8 @@ int32_t program::paging_loop ( paging& of, ship::player_state& state, gpu::devic
 
 		if ( paging_waits ( of ) ) {
 
+			int64_t drawing_from = os::clock_now ( );
+
 			if ( !graphics::offscreen_draw ( on, state.game.width, state.game.height, clear, paging_fill, &turn, pixels, why ) ) {
 
 				dedicated_fail ( "the picture was not drawn", why );
@@ -129,6 +131,7 @@ int32_t program::paging_loop ( paging& of, ship::player_state& state, gpu::devic
 
 			image::jpeg_write ( pixels.data ( ), state.game.width, state.game.height, of.quality, of.workers, picture );
 			paging_picture ( of, picture );
+			play::delays_picture ( state.presses, drawing_from, os::clock_now ( ) );
 
 		}
 
