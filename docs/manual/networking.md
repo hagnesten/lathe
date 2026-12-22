@@ -188,6 +188,36 @@ Whoever hosts the game from their own has every right, as does the first player 
 
 A removed player can join again; a game that wants to keep them out has to remember them.
 
+### Lending an entity to a player
+
+A crate a player carries or a cart a player pushes feels late when only the server moves it. Give such an entity `net_lent` beside `net_entity`, and let a system on the server set who has it:
+
+```cpp
+[[lathe::system ( tick )]]
+void grab ( lathe::events < pick_up > asks, lathe::query < lathe::net_lent& > crates ) {
+
+	for ( const pick_up& one : asks )
+		if ( lathe::net_lent* crate = crates.find < lathe::net_lent > ( one.what ) )
+			if ( crate->slot < 0 )
+				crate->slot = one.sender;
+
+}
+```
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `slot` | -1 | the player whose computer moves the entity; -1 is the server |
+| `speed` | 20 | the fastest that player may move it, in units a second; 0 allows any speed |
+
+That player's game then moves the entity with its own systems and physics, and sends the server its place, its rotation and its body's velocities every tick. The server puts them on its own copy before it runs the tick, and everyone else gets the entity from the server as before. Everything else on it stays the server's: a lent crate cannot be healed or renamed by the player who carries it.
+
+- Set `slot` back to -1 to end the loan. The server goes on from the last place and velocity it was sent.
+- A loan ends by itself when the player leaves or loses the connection, and when the entity is moved faster than `speed` allows. The player's computer then puts the entity back where the server has it.
+- The server checks speed, not walls: a changed game could push a lent entity through one. Lend what may be carried, not what decides a match.
+- When a loan begins, the entity steps from where the player saw it to where the server has it, which only shows if it was moving.
+
+The tests `a_lent_crate_goes_where_its_player_moves_it`, `a_loan_ends_when_its_player_goes_too_fast`, `nobody_moves_what_is_not_lent_to_them` and `a_loan_ends_with_its_players_connection` cover it at 40 ms each way with 2% loss.
+
 ### Marking moments in a recording
 
 A system on the tick can mark what just happened, so a recording can be watched for its kills or its won rounds alone:
@@ -682,7 +712,7 @@ Click a tick to see every field of it that differed, with what was guessed, what
 
 ### The connections
 
-The Network view's Connections page has a line for each player: round trip, loss, bytes a second each way, how far behind it [draws the others](#interpolation), corrections, and how the connection is encrypted with the first 16 digits of the key the server proved.
+The Network view's Connections page has a line for each player: round trip, loss, bytes a second each way, how far behind it [draws the others](#interpolation), corrections, how many entities are [lent](#lending-an-entity-to-a-player) to it, and how the connection is encrypted with the first 16 digits of the key the server proved.
 
 ### Recording what each side had
 

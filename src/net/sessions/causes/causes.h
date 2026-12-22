@@ -19,7 +19,8 @@ namespace net {
 		LEFT,
 		LOST,
 		INPUT,
-		REQUEST
+		REQUEST,
+		LENT
 
 	};
 

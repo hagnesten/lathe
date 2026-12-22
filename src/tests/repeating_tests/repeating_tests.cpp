@@ -199,7 +199,7 @@ void tests::damaged_causes_are_refused ( check& report ) {
 		input.command.tick = 41 + t + t % 4;
 		input.command.view_tick = 30 + t;
 		input.command.view_fraction = static_cast < uint16_t > ( t * 1000 );
-		request.kind = net::cause_kind::REQUEST;
+		request.kind = t % 2 == 0 ? net::cause_kind::REQUEST : net::cause_kind::LENT;
 		request.slot = 2;
 		request.bytes.push ( static_cast < uint8_t > ( t ) );
 		ticks.push ( { 41 + t, { } } );
@@ -213,7 +213,7 @@ void tests::damaged_causes_are_refused ( check& report ) {
 
 	const net::cause& last = read [ 39 ].causes [ 0 ];
 
-	report.expect ( read [ 39 ].tick == 80 && last.slot == 0 && last.command.tick == 83 && last.command.view_tick == 69 && last.command.view_fraction == 39000 && read [ 39 ].causes [ 1 ].bytes [ 0 ] == 39, "with its ticks, its views and its bytes" );
+	report.expect ( read [ 39 ].tick == 80 && last.slot == 0 && last.command.tick == 83 && last.command.view_tick == 69 && last.command.view_fraction == 39000 && read [ 39 ].causes [ 1 ].kind == net::cause_kind::LENT && read [ 39 ].causes [ 1 ].bytes [ 0 ] == 39, "with its ticks, its views and its bytes" );
 
 	bool refused = true;
 

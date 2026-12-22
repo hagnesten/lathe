@@ -15,6 +15,7 @@
 #include "net/sessions/delaying/delaying.h"
 #include "net/sessions/heirs/heirs.h"
 #include "net/sessions/levels/levels.h"
+#include "net/replication/lending/lending.h"
 #include "net/replication/publisher/publisher.h"
 #include "net/replication/remote/remote.h"
 #include "net/prediction/inputs/inputs.h"
@@ -100,6 +101,7 @@ namespace net {
 		delayed_game delayed;
 		remote_box events;
 		rewind_history history;
+		stock::list < lent_entity > lent;
 		shot_log shots;
 		stock::list < seat > seats;
 		stock::list < odd_timing > odd;
@@ -176,6 +178,10 @@ namespace net {
 	void server_side_given ( server_side& of, int32_t slot, const input_command& command );
 
 	void server_side_request ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes );
+
+	void server_side_lent ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes );
+
+	void server_side_lend ( server_side& of );
 
 	void server_side_spoken ( server_side& of, int32_t slot, stock::pack_reader& in, int64_t now );
 

@@ -433,6 +433,7 @@
     <ClCompile Include="src\net\replication\catalog\catalog.cpp" />
     <ClCompile Include="src\net\replication\figures\figures.cpp" />
     <ClCompile Include="src\net\replication\guessing\guessing.cpp" />
+    <ClCompile Include="src\net\replication\lending\lending.cpp" />
     <ClCompile Include="src\net\replication\mirror\mirror.cpp" />
     <ClCompile Include="src\net\replication\publisher\publisher.cpp" />
     <ClCompile Include="src\net\replication\remote\remote.cpp" />
@@ -858,6 +859,7 @@
     <ClCompile Include="src\tests\ldtk_tests\ldtk_tests.cpp" />
     <ClCompile Include="src\tests\leaning_tests\leaning_tests.cpp" />
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp" />
+    <ClCompile Include="src\tests\lending_tests\lending_tests.cpp" />
     <ClCompile Include="src\tests\lens_tests\lens_tests.cpp" />
     <ClCompile Include="src\tests\level_tests\level_tests.cpp" />
     <ClCompile Include="src\tests\library_form_tests\library_form_tests.cpp" />
@@ -1638,6 +1640,7 @@
     <ClInclude Include="src\net\replication\catalog\catalog.h" />
     <ClInclude Include="src\net\replication\figures\figures.h" />
     <ClInclude Include="src\net\replication\guessing\guessing.h" />
+    <ClInclude Include="src\net\replication\lending\lending.h" />
     <ClInclude Include="src\net\replication\messages\messages.h" />
     <ClInclude Include="src\net\replication\mirror\mirror.h" />
     <ClInclude Include="src\net\replication\publisher\publisher.h" />
@@ -2094,6 +2097,7 @@
     <ClInclude Include="src\tests\ldtk_tests\ldtk_tests.h" />
     <ClInclude Include="src\tests\leaning_tests\leaning_tests.h" />
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h" />
+    <ClInclude Include="src\tests\lending_tests\lending_tests.h" />
     <ClInclude Include="src\tests\lens_tests\lens_tests.h" />
     <ClInclude Include="src\tests\level_tests\level_tests.h" />
     <ClInclude Include="src\tests\library_form_tests\library_form_tests.h" />

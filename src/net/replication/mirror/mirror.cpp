@@ -1,4 +1,5 @@
 #include "net/replication/mirror/mirror.h"
+#include "net/replication/lending/lending.h"
 #include "net/replication/spawns/spawns.h"
 #include "net/replication/messages/messages.h"
 #include "world/queries/queries.h"
@@ -144,8 +145,15 @@ bool net::mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, 
 
 		if ( known->spawned && of.apply && number > known->applied && ( of.slot < 0 || known->owner != of.slot ) ) {
 
+			lent_state held;
+			bool lent = of.slot >= 0 && lending_slot ( in, known->local ) == of.slot;
+
+			lending_get ( in, known->local, held );
 			state_write ( in, of.catalog, known->local, one.state, of.ids );
 			known->applied = number;
+
+			if ( lent && lending_slot ( in, known->local ) == of.slot )
+				lending_put ( in, known->local, held );
 
 		}
 

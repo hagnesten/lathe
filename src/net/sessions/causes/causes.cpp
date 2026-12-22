@@ -70,7 +70,7 @@ void net::causes_write ( const stock::list < cause_tick >& of, stock::list < uin
 				made.varint ( static_cast < uint64_t > ( one.command.tick - one.command.view_tick ) );
 				made.u16 ( one.command.view_fraction );
 
-			} else if ( one.kind == cause_kind::REQUEST ) {
+			} else if ( one.kind == cause_kind::REQUEST || one.kind == cause_kind::LENT ) {
 
 				made.varint ( static_cast < uint64_t > ( one.bytes.count ( ) ) );
 				made.raw ( one.bytes.data ( ), one.bytes.count ( ) );
@@ -126,7 +126,7 @@ bool net::causes_take ( stock::pack_reader& in, stock::list < cause_tick >& out 
 	uint64_t slot = in.varint ( );
 	cause one;
 
-	if ( in.failed || kind > static_cast < uint32_t > ( cause_kind::REQUEST ) || slot > CAUSES_SLOT_MOST )
+	if ( in.failed || kind > static_cast < uint32_t > ( cause_kind::LENT ) || slot > CAUSES_SLOT_MOST )
 		return false;
 
 	one.kind = static_cast < cause_kind > ( kind );
@@ -153,7 +153,7 @@ bool net::causes_take ( stock::pack_reader& in, stock::list < cause_tick >& out 
 		one.command.view_fraction = in.u16 ( );
 		one.command.used = true;
 
-	} else if ( one.kind == cause_kind::REQUEST ) {
+	} else if ( one.kind == cause_kind::REQUEST || one.kind == cause_kind::LENT ) {
 
 		uint64_t size = in.varint ( );
 

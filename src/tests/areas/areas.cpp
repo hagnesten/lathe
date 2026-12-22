@@ -107,6 +107,7 @@
 #include "tests/ldtk_tests/ldtk_tests.h"
 #include "tests/leaning_tests/leaning_tests.h"
 #include "tests/ledge_tests/ledge_tests.h"
+#include "tests/lending_tests/lending_tests.h"
 #include "tests/lens_tests/lens_tests.h"
 #include "tests/level_tests/level_tests.h"
 #include "tests/library_form_tests/library_form_tests.h"
@@ -393,6 +394,7 @@ void tests::areas_add ( suite& into ) {
 	ldtk_tests ( into );
 	leaning_tests ( into );
 	ledge_tests ( into );
+	lending_tests ( into );
 	lens_tests ( into );
 	level_tests ( into );
 	library_form_tests ( into );

@@ -120,6 +120,7 @@ bool net::server_side_tick ( server_side& of, int64_t now ) {
 	}
 
 	rewind_record ( of.history, *of.in, of.tick );
+	server_side_lend ( of );
 	server_side_replicate ( of, now );
 	server_side_heir ( of, now );
 	endpoint_update ( of.link, now );
@@ -676,6 +677,8 @@ void net::server_side_message ( server_side& of, int32_t slot, const stock::list
 		server_side_heir_door ( of, reader );
 	else if ( bytes [ 0 ] == MESSAGES_EVENT )
 		server_side_request ( of, slot, bytes );
+	else if ( bytes [ 0 ] == MESSAGES_LENT )
+		server_side_lent ( of, slot, bytes );
 
 }
 
@@ -712,7 +715,10 @@ void net::server_side_repeat ( server_side& of, const cause& one, int64_t now ) 
 			return server_side_given ( of, one.slot, one.command );
 
 		case cause_kind::REQUEST:
-			server_side_request ( of, one.slot, one.bytes );
+			return server_side_request ( of, one.slot, one.bytes );
+
+		case cause_kind::LENT:
+			server_side_lent ( of, one.slot, one.bytes );
 
 	}
 
@@ -727,6 +733,43 @@ void net::server_side_given ( server_side& of, int32_t slot, const input_command
 
 	input::moments_fit ( kept.given, of.settings.moments );
 	inputs_put ( of.seats [ slot ].inputs, kept );
+
+}
+
+void net::server_side_lent ( server_side& of, int32_t slot, const stock::list < uint8_t >& bytes ) {
+
+	stock::pack_reader reader ( bytes.data ( ), bytes.count ( ) );
+	lent_state given;
+
+	if ( !lending_read ( reader, given ) || given.tick > of.tick + INPUTS_RING / 2 )
+		return;
+
+	world::entity who = ids_local ( of.replicas.ids, given.net );
+
+	for ( lent_entity& one : of.lent ) {
+
+		if ( !( one.who == who ) || one.slot != slot || lending_slot ( *of.in, who ) != slot || given.tick <= one.tick )
+			continue;
+
+		if ( cause* made = causes_add ( of.causes, cause_kind::LENT, slot ) )
+			made->bytes = bytes;
+
+		if ( !lending_near ( *of.in, who, given, static_cast < double > ( given.tick - one.tick ) * of.step ) || !lending_put ( *of.in, who, given ) )
+			lending_end ( *of.in, who );
+
+		one.tick = given.tick;
+
+	}
+
+}
+
+void net::server_side_lend ( server_side& of ) {
+
+	lending_look ( of.lent, *of.in, of.tick );
+
+	for ( const lent_entity& one : of.lent )
+		if ( one.slot >= of.seats.count ( ) || of.seats [ one.slot ].state != seat_state::TAKEN )
+			lending_end ( *of.in, one.who );
 
 }
 

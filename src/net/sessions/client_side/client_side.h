@@ -169,6 +169,8 @@ namespace net {
 
 	double client_side_settled ( const client_side& of, double ticks );
 
+	void client_side_lent ( client_side& of );
+
 	void client_side_others ( client_side& of, double time );
 
 	void client_side_figures ( client_side& of );

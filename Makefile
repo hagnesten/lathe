@@ -439,6 +439,7 @@ SOURCES = \
 	src/net/replication/catalog/catalog.cpp \
 	src/net/replication/figures/figures.cpp \
 	src/net/replication/guessing/guessing.cpp \
+	src/net/replication/lending/lending.cpp \
 	src/net/replication/mirror/mirror.cpp \
 	src/net/replication/publisher/publisher.cpp \
 	src/net/replication/remote/remote.cpp \
@@ -890,6 +891,7 @@ SOURCES = \
 	src/tests/ldtk_tests/ldtk_tests.cpp \
 	src/tests/leaning_tests/leaning_tests.cpp \
 	src/tests/ledge_tests/ledge_tests.cpp \
+	src/tests/lending_tests/lending_tests.cpp \
 	src/tests/lens_tests/lens_tests.cpp \
 	src/tests/level_tests/level_tests.cpp \
 	src/tests/library_form_tests/library_form_tests.cpp \
@@ -1670,6 +1672,7 @@ HEADERS = \
 	src/net/replication/catalog/catalog.h \
 	src/net/replication/figures/figures.h \
 	src/net/replication/guessing/guessing.h \
+	src/net/replication/lending/lending.h \
 	src/net/replication/messages/messages.h \
 	src/net/replication/mirror/mirror.h \
 	src/net/replication/publisher/publisher.h \
@@ -2139,6 +2142,7 @@ HEADERS = \
 	src/tests/ldtk_tests/ldtk_tests.h \
 	src/tests/leaning_tests/leaning_tests.h \
 	src/tests/ledge_tests/ledge_tests.h \
+	src/tests/lending_tests/lending_tests.h \
 	src/tests/lens_tests/lens_tests.h \
 	src/tests/level_tests/level_tests.h \
 	src/tests/library_form_tests/library_form_tests.h \

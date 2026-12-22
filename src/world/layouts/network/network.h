@@ -91,6 +91,14 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::net_lent > [ ] = {
+
+		ROWS_FIELD ( lathe::net_lent, slot, .tip = "The player whose computer moves it; -1 is the server" ),
+		ROWS_FIELD ( lathe::net_lent, speed, .replicate = TYPES_REPLICATE_OFF, .most = 100000.0, .tip = "The fastest that player may move it, in units a second; faster ends the loan, 0 allows any speed" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::net_away > [ ] = {
 
 		ROWS_FIELD ( lathe::net_away, slot ),

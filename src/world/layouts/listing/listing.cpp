@@ -79,6 +79,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::guess_answer, guess_answer, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::net_sight, net_sight ),
 	ROWS_TYPE ( lathe::net_wall, net_wall ),
+	ROWS_TYPE ( lathe::net_lent, net_lent, .replicated = true ),
 	ROWS_TYPE ( lathe::net_away, net_away, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::net_odd, net_odd, .role = type_role::EVENT ),
 	ROWS_TYPE ( lathe::skeleton_3d, skeleton_3d ),
@@ -126,6 +127,7 @@ static_assert ( TYPES_NET_PEER_SIZE == sizeof ( lathe::net_peer ), "the size of 
 static_assert ( TYPES_GUESS_ANSWER_SIZE == sizeof ( lathe::guess_answer ), "the size of guess_answer" );
 static_assert ( TYPES_NET_SIGHT_SIZE == sizeof ( lathe::net_sight ), "the size of net_sight" );
 static_assert ( TYPES_NET_WALL_SIZE == sizeof ( lathe::net_wall ), "the size of net_wall" );
+static_assert ( TYPES_NET_LENT_SIZE == sizeof ( lathe::net_lent ), "the size of net_lent" );
 static_assert ( TYPES_NET_AWAY_SIZE == sizeof ( lathe::net_away ), "the size of net_away" );
 static_assert ( TYPES_NET_ODD_SIZE == sizeof ( lathe::net_odd ), "the size of net_odd" );
 static_assert ( TYPES_FLATTEN_3D_SIZE == sizeof ( lathe::flatten_3d ), "the size of flatten_3d" );

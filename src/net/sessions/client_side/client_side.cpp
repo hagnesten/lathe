@@ -1,5 +1,6 @@
 #include "net/sessions/client_side/client_side.h"
 #include "net/sessions/ticking/ticking.h"
+#include "net/replication/lending/lending.h"
 #include "net/replication/messages/messages.h"
 #include "play/animating/animating.h"
 #include "play/bodies/bodies.h"
@@ -121,6 +122,7 @@ int32_t net::client_side_update ( client_side& of, int64_t now, const input_sour
 		of.scratch.clear ( );
 		inputs_write ( of.scratch, of.peers.on ? static_cast < uint32_t > ( of.peers.known ) : of.replicas.newest, of.replicas.bits, of.commands, of.tick, of.settings.repeat );
 		endpoint_send ( of.link, 0, channel::UNRELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
+		client_side_lent ( of );
 
 	}
 
@@ -765,6 +767,29 @@ double net::client_side_settled ( const client_side& of, double ticks ) {
 
 }
 
+void net::client_side_lent ( client_side& of ) {
+
+	if ( of.peers.on || of.watching )
+		return;
+
+	for ( const mirrored& one : of.replicas.entities ) {
+
+		if ( one.net == 0 || !one.spawned || lending_slot ( *of.in, one.local ) != of.slot )
+			continue;
+
+		lent_state now;
+
+		now.net = one.net;
+		now.tick = of.tick;
+		lending_get ( *of.in, one.local, now );
+		of.scratch.clear ( );
+		lending_write ( of.scratch, now );
+		endpoint_send ( of.link, 0, channel::UNRELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
+
+	}
+
+}
+
 void net::client_side_others ( client_side& of, double time ) {
 
 	of.drawn.clear ( );
@@ -777,7 +802,7 @@ void net::client_side_others ( client_side& of, double time ) {
 
 		pose_sample pose;
 
-		if ( one.net == 0 || !one.spawned || one.owner == of.slot || !world::entities_alive ( of.in->entities, one.local ) || !interpolator_sample ( of.poses, one.net, time, pose ) )
+		if ( one.net == 0 || !one.spawned || one.owner == of.slot || lending_slot ( *of.in, one.local ) == of.slot || !world::entities_alive ( of.in->entities, one.local ) || !interpolator_sample ( of.poses, one.net, time, pose ) )
 			continue;
 
 		uint8_t* cell = world::world_has ( *of.in, one.local, of.in->types.position ) ? world::world_write ( *of.in, one.local, of.in->types.position ) : nullptr;

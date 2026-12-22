@@ -1429,6 +1429,9 @@
     <Filter Include="src\net\replication\guessing">
       <UniqueIdentifier>{A6FF9F3C-CA81-3011-795A-3F7D2E8FCEF2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\replication\lending">
+      <UniqueIdentifier>{869D0629-A4C3-020B-2374-6B90DF757AD7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\replication\messages">
       <UniqueIdentifier>{C034EC95-DFD6-F04D-5002-92ACD18BD504}</UniqueIdentifier>
     </Filter>
@@ -2955,6 +2958,9 @@
     </Filter>
     <Filter Include="src\tests\ledge_tests">
       <UniqueIdentifier>{E449EA1B-0F43-118A-44DF-AC01B37EF88F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\lending_tests">
+      <UniqueIdentifier>{0825779F-3EFB-CFA8-3682-4BE002802144}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\lens_tests">
       <UniqueIdentifier>{6BEE4500-5A42-8EB7-25DE-AF8A0BF044B0}</UniqueIdentifier>
@@ -5340,6 +5346,9 @@
     <ClCompile Include="src\net\replication\guessing\guessing.cpp">
       <Filter>src\net\replication\guessing</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\replication\lending\lending.cpp">
+      <Filter>src\net\replication\lending</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\replication\mirror\mirror.cpp">
       <Filter>src\net\replication\mirror</Filter>
     </ClCompile>
@@ -6614,6 +6623,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp">
       <Filter>src\tests\ledge_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\lending_tests\lending_tests.cpp">
+      <Filter>src\tests\lending_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\lens_tests\lens_tests.cpp">
       <Filter>src\tests\lens_tests</Filter>
@@ -8951,6 +8963,9 @@
     <ClInclude Include="src\net\replication\guessing\guessing.h">
       <Filter>src\net\replication\guessing</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\replication\lending\lending.h">
+      <Filter>src\net\replication\lending</Filter>
+    </ClInclude>
     <ClInclude Include="src\net\replication\messages\messages.h">
       <Filter>src\net\replication\messages</Filter>
     </ClInclude>
@@ -10318,6 +10333,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h">
       <Filter>src\tests\ledge_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\lending_tests\lending_tests.h">
+      <Filter>src\tests\lending_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\lens_tests\lens_tests.h">
       <Filter>src\tests\lens_tests</Filter>
