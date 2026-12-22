@@ -37,7 +37,7 @@ void workshop::making_register ( action_registry& registry ) {
 			.keywords = "model mesh gltf glb obj fbx import place add",
 			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
 			.run = making_model,
-			.arguments = { { .name = "path", .tip = "A .gltf, .glb, .fbx, .obj, .dae, .3ds or .dxf file in the game's folder, relative to it", .required = true }, parent }
+			.arguments = { { .name = "path", .tip = "A .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .stl or .ply file in the game's folder, relative to it", .required = true }, parent }
 		},
 		{
 			.name = "entity_create_sprite",

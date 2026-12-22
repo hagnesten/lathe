@@ -534,7 +534,11 @@ SOURCES = \
 	src/models/materials/materials.cpp \
 	src/models/model/model.cpp \
 	src/models/obj/obj.cpp \
+	src/models/painting/painting.cpp \
+	src/models/ply/layout/layout.cpp \
+	src/models/ply/reading/reading.cpp \
 	src/models/polygons/polygons.cpp \
+	src/models/stl/stl.cpp \
 	src/models/stored/stored.cpp \
 	src/models/tds/tds.cpp \
 	src/models/unpacking/unpacking.cpp \
@@ -1309,6 +1313,7 @@ SOURCES = \
 	src/tests/placing_tests/placing_tests.cpp \
 	src/tests/plane_tests/plane_tests.cpp \
 	src/tests/playing_tests/playing_tests.cpp \
+	src/tests/ply_tests/ply_tests.cpp \
 	src/tests/png_tests/png_tests.cpp \
 	src/tests/post_tests/post_tests.cpp \
 	src/tests/pouring_tests/pouring_tests.cpp \
@@ -1410,6 +1415,7 @@ SOURCES = \
 	src/tests/stances_tests/stances_tests.cpp \
 	src/tests/steadying_tests/steadying_tests.cpp \
 	src/tests/stepping_tests/stepping_tests.cpp \
+	src/tests/stl_tests/stl_tests.cpp \
 	src/tests/stock_tests/stock_tests.cpp \
 	src/tests/stopping_tests/stopping_tests.cpp \
 	src/tests/store_tests/store_tests.cpp \
@@ -2234,7 +2240,11 @@ HEADERS = \
 	src/models/materials/materials.h \
 	src/models/model/model.h \
 	src/models/obj/obj.h \
+	src/models/painting/painting.h \
+	src/models/ply/layout/layout.h \
+	src/models/ply/reading/reading.h \
 	src/models/polygons/polygons.h \
+	src/models/stl/stl.h \
 	src/models/stored/stored.h \
 	src/models/tds/tds.h \
 	src/models/unpacking/unpacking.h \
@@ -3031,6 +3041,7 @@ HEADERS = \
 	src/tests/placing_tests/placing_tests.h \
 	src/tests/plane_tests/plane_tests.h \
 	src/tests/playing_tests/playing_tests.h \
+	src/tests/ply_tests/ply_tests.h \
 	src/tests/png_tests/png_tests.h \
 	src/tests/post_tests/post_tests.h \
 	src/tests/pouring_tests/pouring_tests.h \
@@ -3132,6 +3143,7 @@ HEADERS = \
 	src/tests/stances_tests/stances_tests.h \
 	src/tests/steadying_tests/steadying_tests.h \
 	src/tests/stepping_tests/stepping_tests.h \
+	src/tests/stl_tests/stl_tests.h \
 	src/tests/stock_tests/stock_tests.h \
 	src/tests/stopping_tests/stopping_tests.h \
 	src/tests/store_tests/store_tests.h \

@@ -231,6 +231,7 @@
 #include "tests/placing_tests/placing_tests.h"
 #include "tests/plane_tests/plane_tests.h"
 #include "tests/playing_tests/playing_tests.h"
+#include "tests/ply_tests/ply_tests.h"
 #include "tests/png_tests/png_tests.h"
 #include "tests/post_tests/post_tests.h"
 #include "tests/pouring_tests/pouring_tests.h"
@@ -328,6 +329,7 @@
 #include "tests/stances_tests/stances_tests.h"
 #include "tests/steadying_tests/steadying_tests.h"
 #include "tests/stepping_tests/stepping_tests.h"
+#include "tests/stl_tests/stl_tests.h"
 #include "tests/stock_tests/stock_tests.h"
 #include "tests/stopping_tests/stopping_tests.h"
 #include "tests/store_tests/store_tests.h"
@@ -636,6 +638,7 @@ void tests::areas_add ( suite& into ) {
 	placing_tests ( into );
 	plane_tests ( into );
 	playing_tests ( into );
+	ply_tests ( into );
 	png_tests ( into );
 	post_tests ( into );
 	pouring_tests ( into );
@@ -733,6 +736,7 @@ void tests::areas_add ( suite& into ) {
 	stances_tests ( into );
 	steadying_tests ( into );
 	stepping_tests ( into );
+	stl_tests ( into );
 	stock_tests ( into );
 	stopping_tests ( into );
 	store_tests ( into );

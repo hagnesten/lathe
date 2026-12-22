@@ -5,6 +5,8 @@
 #include "models/fitting/fitting.h"
 #include "models/gltf/gltf.h"
 #include "models/obj/obj.h"
+#include "models/ply/reading/reading.h"
+#include "models/stl/stl.h"
 #include "models/stored/stored.h"
 #include "content/cooking/noting/noting.h"
 #include "models/tds/tds.h"
@@ -20,7 +22,7 @@ bool models::loading_known ( const stock::text& path ) {
 
 	stock::text ending = stock::path_extension ( path );
 
-	return stock::equal_folded ( ending.get ( ), "gltf" ) || stock::equal_folded ( ending.get ( ), "glb" ) || stock::equal_folded ( ending.get ( ), "obj" ) || stock::equal_folded ( ending.get ( ), "fbx" ) || stock::equal_folded ( ending.get ( ), "dae" ) || stock::equal_folded ( ending.get ( ), "3ds" ) || stock::equal_folded ( ending.get ( ), "dxf" );
+	return stock::equal_folded ( ending.get ( ), "gltf" ) || stock::equal_folded ( ending.get ( ), "glb" ) || stock::equal_folded ( ending.get ( ), "obj" ) || stock::equal_folded ( ending.get ( ), "fbx" ) || stock::equal_folded ( ending.get ( ), "dae" ) || stock::equal_folded ( ending.get ( ), "3ds" ) || stock::equal_folded ( ending.get ( ), "dxf" ) || stock::equal_folded ( ending.get ( ), "stl" ) || stock::equal_folded ( ending.get ( ), "ply" );
 
 }
 
@@ -78,11 +80,17 @@ bool models::loading_parse ( const stock::text& path, model& out, stock::text& w
 	if ( stock::equal_folded ( ending.get ( ), "dxf" ) )
 		return dxf_load ( path, out, why );
 
+	if ( stock::equal_folded ( ending.get ( ), "stl" ) )
+		return stl_load ( path, out, why );
+
+	if ( stock::equal_folded ( ending.get ( ), "ply" ) )
+		return ply_load ( path, out, why );
+
 	if ( stock::equal_folded ( ending.get ( ), "gltf" ) || stock::equal_folded ( ending.get ( ), "glb" ) )
 		return gltf_load ( path, out, why );
 
 	out = model ( );
-	why = stock::writer ( ).add ( "Lathe reads models from .gltf, .glb, .fbx, .obj, .dae, .3ds and .dxf files, not " ).add ( stock::path_name ( path ) ).take ( );
+	why = stock::writer ( ).add ( "Lathe reads models from .gltf, .glb, .fbx, .obj, .dae, .3ds, .dxf, .stl and .ply files, not " ).add ( stock::path_name ( path ) ).take ( );
 
 	return false;
 
@@ -103,5 +111,8 @@ void models::loading_side_files ( const stock::text& path, stock::list < stock::
 
 	if ( stock::equal_folded ( stock::path_extension ( path ).get ( ), "3ds" ) )
 		tds_side_files ( path, out );
+
+	if ( stock::equal_folded ( stock::path_extension ( path ).get ( ), "ply" ) )
+		ply_side_files ( path, out );
 
 }

@@ -1717,8 +1717,23 @@
     <Filter Include="src\models\obj">
       <UniqueIdentifier>{E751D699-BE05-3942-1A18-8678C7A80A12}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\painting">
+      <UniqueIdentifier>{7A6CC3B6-C78A-336B-9953-E4BB20E6996D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\ply">
+      <UniqueIdentifier>{028801A7-12C5-49EA-8898-3EEF7D01D1F7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\ply\layout">
+      <UniqueIdentifier>{B36A0BB7-79BD-C627-159F-45528137B988}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\ply\reading">
+      <UniqueIdentifier>{1597D029-3C8E-707D-C0AB-4639AE9B3D3B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\polygons">
       <UniqueIdentifier>{5884A88A-3663-6B80-6C56-0AACB88D5641}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\stl">
+      <UniqueIdentifier>{8C7C6452-C5D8-4FA7-187B-EE75582F2AFE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\models\stored">
       <UniqueIdentifier>{22E2631D-1DD2-6676-32DE-BB54E2545C01}</UniqueIdentifier>
@@ -4303,6 +4318,9 @@
     <Filter Include="src\tests\playing_tests">
       <UniqueIdentifier>{C8EC059A-CB71-E237-654B-5695F6FCC0F2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\ply_tests">
+      <UniqueIdentifier>{B56ACD1E-0EA0-2680-602F-50550E830DE4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\png_tests">
       <UniqueIdentifier>{71AB0460-C4AE-38E3-1563-F57CE9533EDD}</UniqueIdentifier>
     </Filter>
@@ -4605,6 +4623,9 @@
     </Filter>
     <Filter Include="src\tests\stepping_tests">
       <UniqueIdentifier>{5A61654B-20B5-298B-6B49-E1450185DD62}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\stl_tests">
+      <UniqueIdentifier>{1C402D5A-118C-8E6C-62EA-E8B65BEA2976}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\stock_tests">
       <UniqueIdentifier>{461DAFD1-C85D-1C2F-DC69-FAD39A5042E9}</UniqueIdentifier>
@@ -7122,8 +7143,20 @@
     <ClCompile Include="src\models\obj\obj.cpp">
       <Filter>src\models\obj</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\painting\painting.cpp">
+      <Filter>src\models\painting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\ply\layout\layout.cpp">
+      <Filter>src\models\ply\layout</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\ply\reading\reading.cpp">
+      <Filter>src\models\ply\reading</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\polygons\polygons.cpp">
       <Filter>src\models\polygons</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\stl\stl.cpp">
+      <Filter>src\models\stl</Filter>
     </ClCompile>
     <ClCompile Include="src\models\stored\stored.cpp">
       <Filter>src\models\stored</Filter>
@@ -9369,6 +9402,9 @@
     <ClCompile Include="src\tests\playing_tests\playing_tests.cpp">
       <Filter>src\tests\playing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\ply_tests\ply_tests.cpp">
+      <Filter>src\tests\ply_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\png_tests\png_tests.cpp">
       <Filter>src\tests\png_tests</Filter>
     </ClCompile>
@@ -9671,6 +9707,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\stepping_tests\stepping_tests.cpp">
       <Filter>src\tests\stepping_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\stl_tests\stl_tests.cpp">
+      <Filter>src\tests\stl_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp">
       <Filter>src\tests\stock_tests</Filter>
@@ -12140,8 +12179,20 @@
     <ClInclude Include="src\models\obj\obj.h">
       <Filter>src\models\obj</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\painting\painting.h">
+      <Filter>src\models\painting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\ply\layout\layout.h">
+      <Filter>src\models\ply\layout</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\ply\reading\reading.h">
+      <Filter>src\models\ply\reading</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\polygons\polygons.h">
       <Filter>src\models\polygons</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\stl\stl.h">
+      <Filter>src\models\stl</Filter>
     </ClInclude>
     <ClInclude Include="src\models\stored\stored.h">
       <Filter>src\models\stored</Filter>
@@ -14492,6 +14543,9 @@
     <ClInclude Include="src\tests\playing_tests\playing_tests.h">
       <Filter>src\tests\playing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\ply_tests\ply_tests.h">
+      <Filter>src\tests\ply_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\png_tests\png_tests.h">
       <Filter>src\tests\png_tests</Filter>
     </ClInclude>
@@ -14794,6 +14848,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\stepping_tests\stepping_tests.h">
       <Filter>src\tests\stepping_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\stl_tests\stl_tests.h">
+      <Filter>src\tests\stl_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\stock_tests\stock_tests.h">
       <Filter>src\tests\stock_tests</Filter>
