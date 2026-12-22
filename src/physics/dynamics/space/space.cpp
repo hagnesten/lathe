@@ -461,7 +461,7 @@ void physics::space_step ( space& in, float step, jobs::pool* workers ) {
 	space_prepare ( in );
 	touching_find_pairs ( in, workers );
 	touching_collide ( in, workers );
-	space_islands ( in );
+	space_islands ( in, step );
 	solving_run ( in, step, workers );
 	space_sleep ( in );
 	in.steps++;
@@ -506,7 +506,24 @@ void physics::space_island_join ( space& in, int32_t a, int32_t b ) {
 
 }
 
-void physics::space_islands ( space& in ) {
+bool physics::space_strikes ( const body& a, const body& b, const contact& touch, float step ) {
+
+	for ( int32_t k = 0; k < touch.found.count; k++ ) {
+
+		const manifold_point& at = touch.found.points [ k ];
+		stock::vector3 speed_a = a.velocity + stock::cross ( a.angular_velocity, at.point - a.center );
+		stock::vector3 speed_b = b.velocity + stock::cross ( b.angular_velocity, at.point - b.center );
+
+		if ( at.separation + stock::dot ( speed_b - speed_a, touch.found.normal ) * step < 0.0f )
+			return true;
+
+	}
+
+	return false;
+
+}
+
+void physics::space_islands ( space& in, float step ) {
 
 	int32_t count = in.bodies.count ( );
 
@@ -537,11 +554,14 @@ void physics::space_islands ( space& in ) {
 
 	for ( const contact& touch : in.contacts ) {
 
-		if ( !touch.touching || touch.sensor )
-			continue;
-
 		const body& a = in.bodies [ touch.a ];
 		const body& b = in.bodies [ touch.b ];
+
+		if ( touch.sensor || ( !touch.touching && ( a.sleeping == b.sleeping || !space_strikes ( a, b, touch, step ) ) ) )
+			continue;
+
+		if ( !touch.touching && a.kind == body_kind::DYNAMIC && b.kind == body_kind::DYNAMIC )
+			in.room.island_awake [ space_island_root ( in, a.sleeping ? touch.a : touch.b ) ] = 1;
 
 		if ( moving ( a ) && b.kind == body_kind::DYNAMIC )
 			in.room.island_awake [ space_island_root ( in, touch.b ) ] = 1;

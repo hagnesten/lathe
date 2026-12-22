@@ -40,6 +40,8 @@ namespace tests {
 
 	void solver_islands_wake_when_touched ( check& report );
 
+	void solver_sleepers_give_way_the_tick_they_are_struck ( check& report );
+
 	void solver_events_report_begin_and_end ( check& report );
 
 	void solver_layers_filter_collisions ( check& report );

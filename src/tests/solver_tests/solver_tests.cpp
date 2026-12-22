@@ -584,6 +584,38 @@ void tests::solver_islands_wake_when_touched ( check& report ) {
 
 }
 
+void tests::solver_sleepers_give_way_the_tick_they_are_struck ( check& report ) {
+
+	for ( int32_t i = 0; i < 8; i++ ) {
+
+		physics::space world;
+		physics::space_settings settings;
+
+		settings.gravity = { 0.0f, 0.0f, 0.0f };
+		physics::space_start ( world, settings );
+
+		float gap = 0.4f + static_cast < float > ( i ) * 0.01f;
+		int32_t rests = solver_add ( world, physics_sphere ( 0.5f ), physics_at ( 1.0f, 0.0f, 0.0f ), physics::body_kind::DYNAMIC );
+
+		solver_run ( world, 60 );
+
+		bool slept = world.bodies [ rests ].sleeping;
+		int32_t comes = solver_add ( world, physics_sphere ( 0.5f ), physics_at ( -gap, 0.0f, 0.0f ), physics::body_kind::DYNAMIC );
+		float mass = world.bodies [ comes ].mass;
+
+		world.bodies [ comes ].velocity = { 5.0f, 0.0f, 0.0f };
+		solver_run ( world, 20 );
+
+		float carried = mass * ( world.bodies [ comes ].velocity.x + world.bodies [ rests ].velocity.x );
+		stock::writer line;
+
+		line.add ( "a ball that meets a sleeping one from " ).real ( gap ).add ( " away passes its motion on and loses none, got " ).real ( carried / mass ).add ( " of 5" );
+		report.expect ( slept && carried > mass * 4.7f && world.bodies [ rests ].velocity.x > 2.3f, line.get ( ) );
+
+	}
+
+}
+
 void tests::solver_events_report_begin_and_end ( check& report ) {
 
 	physics::space world;
@@ -1014,7 +1046,7 @@ void tests::solver_thousand_boxes_fall_within_budget ( check& report ) {
 
 		int64_t collided = os::clock_now ( );
 
-		physics::space_islands ( world );
+		physics::space_islands ( world, 1.0f / 60.0f );
 		physics::solving_run ( world, SOLVER_STEP, nullptr );
 
 		int64_t solved = os::clock_now ( );
@@ -1092,6 +1124,7 @@ void tests::solver_tests ( suite& into ) {
 	into.add ( "solver_sliders_and_fixed_joints_hold", solver_sliders_and_fixed_joints_hold );
 	into.add ( "solver_springs_swing_at_their_frequency", solver_springs_swing_at_their_frequency );
 	into.add ( "solver_islands_wake_when_touched", solver_islands_wake_when_touched );
+	into.add ( "solver_sleepers_give_way_the_tick_they_are_struck", solver_sleepers_give_way_the_tick_they_are_struck );
 	into.add ( "solver_events_report_begin_and_end", solver_events_report_begin_and_end );
 	into.add ( "solver_layers_filter_collisions", solver_layers_filter_collisions );
 	into.add ( "solver_planar_bodies_stay_in_their_plane", solver_planar_bodies_stay_in_their_plane );

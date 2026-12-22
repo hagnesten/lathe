@@ -163,7 +163,9 @@ namespace physics {
 
 	void space_step ( space& in, float step, jobs::pool* workers = nullptr );
 
-	void space_islands ( space& in );
+	bool space_strikes ( const body& a, const body& b, const contact& touch, float step );
+
+	void space_islands ( space& in, float step );
 
 	void space_prepare ( space& in );
 
