@@ -8,7 +8,6 @@ namespace code {
 
 		type_entry shape;
 		int32_t pack = -1;
-		bool constrained = false;
 
 	};
 

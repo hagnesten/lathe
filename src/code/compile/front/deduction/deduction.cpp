@@ -1,4 +1,5 @@
 #include "code/compile/front/deduction/deduction.h"
+#include "code/compile/front/constraints/constraints.h"
 #include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/expressions/access/access.h"
 #include "code/compile/front/templates/templates.h"
@@ -361,7 +362,10 @@ bool code::deduction_more_special ( translation& t, int32_t a, int32_t b ) {
 
 	bool a_takes_b = deduction_arguments ( t, pattern_a.data ( ), pattern_a.count ( ), pattern_b.data ( ), pattern_b.count ( ), bound, known );
 
-	return b_takes_a && !a_takes_b;
+	if ( b_takes_a != a_takes_b )
+		return b_takes_a;
+
+	return b_takes_a && constraints_order_templates ( t, a, b ) > 0;
 
 }
 
@@ -398,6 +402,9 @@ int32_t code::deduction_choose_partial ( translation& t, int32_t primary, const 
 			continue;
 
 		if ( t.templates [ partial ].checks && !deduction_fits ( t, partial, found, arguments, count ) )
+			continue;
+
+		if ( !concepts_template_holds ( t, partial, found.data ( ), found.count ( ), t.templates [ partial ].place ) )
 			continue;
 
 		if ( best >= 0 && !deduction_more_special ( t, partial, best ) )

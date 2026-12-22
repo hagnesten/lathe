@@ -1,4 +1,5 @@
 #include "code/compile/front/ordering/ordering.h"
+#include "code/compile/front/constraints/constraints.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/deduction/deduction.h"
 #include "code/compile/front/types/types.h"
@@ -11,10 +12,6 @@ bool code::ordering_pattern ( translation& t, int32_t template_index, function_p
 		return false;
 
 	out.shape = types_at ( t.types, type );
-	out.constrained = t.templates [ template_index ].requires_first >= 0;
-
-	for ( const template_parameter& one : t.templates [ template_index ].parameters )
-		out.constrained = out.constrained || one.constraint >= 0;
 
 	return true;
 
@@ -93,6 +90,6 @@ int32_t code::ordering_functions ( translation& t, int32_t a, int32_t b, int32_t
 	if ( ( first.pack >= 0 ) != ( second.pack >= 0 ) )
 		return second.pack >= 0 ? 1 : -1;
 
-	return first.constrained == second.constrained ? 0 : first.constrained ? 1 : -1;
+	return constraints_order_templates ( t, a, b );
 
 }

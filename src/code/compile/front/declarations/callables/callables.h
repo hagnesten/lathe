@@ -12,6 +12,6 @@ namespace code {
 
 	int32_t declarations_borrowed ( translation& t, int32_t scope, int32_t name, int32_t type, uint32_t object_flags );
 
-	int32_t declarations_find_function ( translation& t, int32_t scope, int32_t name, int32_t type, uint32_t object_flags );
+	int32_t declarations_find_function ( translation& t, int32_t scope, int32_t name, int32_t type, uint32_t object_flags, const token_span& needs );
 
 }

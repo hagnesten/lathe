@@ -41,7 +41,7 @@ void code::dynamic_declare ( translation& t, const char* name, int32_t result, c
 	int32_t named = names_intern ( t.names, name );
 	int32_t type = types_function ( t.types, result, parameters, count, false );
 
-	if ( declarations_find_function ( t, ENTITIES_GLOBAL_SCOPE, named, type, 0 ) >= 0 )
+	if ( declarations_find_function ( t, ENTITIES_GLOBAL_SCOPE, named, type, 0, { } ) >= 0 )
 		return;
 
 	int32_t index = t.functions.count ( );

@@ -266,7 +266,7 @@ void code::declarations_inherit ( translation& t, int32_t record_index, int32_t 
 
 			const type_entry shape = types_at ( t.types, t.functions [ one.entity ].type );
 
-			if ( declarations_find_function ( t, t.records [ record_index ].members, name, t.functions [ one.entity ].type, 0 ) >= 0 )
+			if ( declarations_find_function ( t, t.records [ record_index ].members, name, t.functions [ one.entity ].type, 0, t.functions [ one.entity ].needs ) >= 0 )
 				continue;
 
 			if ( shape.count == 0 || ( shape.count == 1 && convert_same_unqualified ( t, types_referred ( t.types, t.types.lists [ shape.first ] ), type ) ) )
@@ -352,7 +352,7 @@ bool code::declarations_using_one ( translation& t, int32_t holder ) {
 
 		symbol copied = t.symbols [ walk ];
 
-		if ( copied.name != named.name || ( holder >= 0 && copied.kind == symbol_kind::FUNCTION && declarations_find_function ( t, t.current, copied.name, copied.type, t.functions [ copied.entity ].flags & FUNCTION_OBJECT ) >= 0 ) )
+		if ( copied.name != named.name || ( holder >= 0 && copied.kind == symbol_kind::FUNCTION && declarations_find_function ( t, t.current, copied.name, copied.type, t.functions [ copied.entity ].flags & FUNCTION_OBJECT, t.functions [ copied.entity ].needs ) >= 0 ) )
 			continue;
 
 		int32_t made = scopes_declare ( t, t.current, copied.name, copied.kind );

@@ -58,6 +58,7 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 	read_skip_attributes ( t );
 
+	bool is_final = read_take ( t, KEYWORD_FINAL );
 	bool defining = read_mark ( t, "{" ) || read_mark ( t, ":" );
 
 	if ( !defining ) {
@@ -138,6 +139,8 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 		}
 
 	}
+
+	t.records [ index ].is_final = is_final || t.records [ index ].is_final;
 
 	return defining ? declarations_record_whole ( t, given, index, marks_first ) : t.records [ index ].type;
 

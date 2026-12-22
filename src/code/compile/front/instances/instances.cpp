@@ -27,31 +27,49 @@ bool code::instances_open_argument ( const translation& t, const template_argume
 
 }
 
+bool code::instances_open ( const translation& t, const template_argument* arguments, int32_t count ) {
+
+	for ( int32_t i = 0; i < count; i++ )
+		if ( arguments [ i ].kind == argument_kind::PACK ? instances_open ( t, t.types.arguments.data ( ) + arguments [ i ].first, arguments [ i ].count ) : instances_open_argument ( t, arguments [ i ] ) )
+			return true;
+
+	return false;
+
+}
+
+bool code::instances_allowed ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
+
+	const template_entry& one = t.templates [ template_index ];
+	bool limited = one.needs.first >= 0;
+
+	for ( const template_parameter& parameter : one.parameters )
+		limited = limited || parameter.constraint >= 0;
+
+	if ( !limited || instances_open ( t, arguments, count ) || concepts_template_holds ( t, template_index, arguments, count, place ) )
+		return true;
+
+	stock::writer message;
+
+	message.add ( "the arguments of " ).add ( names_letters ( t.names, t.templates [ template_index ].name ) ).add ( " do not meet its constraints" );
+	read_problem ( t, place, message );
+
+	return false;
+
+}
+
 int32_t code::instances_class ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
 
-	for ( int32_t i = 0; i < count; i++ ) {
-
-		const template_argument& one = arguments [ i ];
-		bool dependent = instances_open_argument ( t, one );
-
-		for ( int32_t k = 0; one.kind == argument_kind::PACK && k < one.count; k++ ) {
-
-			const template_argument& inner = t.types.arguments [ one.first + k ];
-
-			dependent = dependent || instances_open_argument ( t, inner );
-
-		}
-
-		if ( dependent )
-			return types_template_id ( t.types, template_index, arguments, count );
-
-	}
+	if ( instances_open ( t, arguments, count ) )
+		return types_template_id ( t.types, template_index, arguments, count );
 
 	int32_t key = types_template_id ( t.types, template_index, arguments, count );
 	int32_t found = stock::lookup_find ( t.instances, static_cast < uint64_t > ( key ) );
 
 	if ( found >= 0 )
 		return t.records [ found ].type;
+
+	if ( !instances_allowed ( t, template_index, arguments, count, place ) )
+		return 0;
 
 	if ( t.records.count ( ) > UNIT_MOST_INSTANCES ) {
 
@@ -127,6 +145,7 @@ void code::instances_complete ( translation& t, int32_t record_index ) {
 	t.records [ record_index ].pending = false;
 	t.records [ record_index ].is_class = t.templates [ source ].is_class;
 	t.records [ record_index ].is_union = t.templates [ source ].is_union;
+	t.records [ record_index ].is_final = t.templates [ source ].is_final;
 	t.records [ record_index ].marks_first = t.templates [ source ].marks_first;
 	t.pattern = false;
 	t.discard = false;
@@ -160,6 +179,9 @@ int32_t code::instances_alias ( translation& t, int32_t template_index, const te
 
 	if ( t.templates [ template_index ].parameter >= 0 )
 		return types_template_id ( t.types, template_index, arguments, count );
+
+	if ( !instances_allowed ( t, template_index, arguments, count, place ) )
+		return 0;
 
 	if ( !read_enter ( t ) ) {
 
@@ -200,6 +222,9 @@ int32_t code::instances_variable ( translation& t, int32_t template_index, const
 
 	if ( found >= 0 )
 		return found;
+
+	if ( !instances_allowed ( t, template_index, arguments, count, place ) )
+		return -1;
 
 	replay_state before;
 	specifiers given;

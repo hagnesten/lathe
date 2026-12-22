@@ -337,7 +337,19 @@ void code::declarations_after_parameters ( translation& t, declarator& out ) {
 			out.no_throw = read_mark ( t, ")", 1 );
 			read_skip_balanced ( t );
 
-		} else if ( !read_take ( t, KEYWORD_VOLATILE ) && !read_take ( t, KEYWORD_OVERRIDE ) && !read_take ( t, KEYWORD_FINAL ) ) {
+		} else if ( read_take ( t, KEYWORD_VOLATILE ) ) {
+
+			out.object_flags |= FUNCTION_VOLATILE;
+
+		} else if ( read_take ( t, KEYWORD_OVERRIDE ) ) {
+
+			out.virtual_flags |= FUNCTION_OVERRIDE;
+
+		} else if ( read_take ( t, KEYWORD_FINAL ) ) {
+
+			out.virtual_flags |= FUNCTION_FINAL;
+
+		} else {
 
 			return;
 
@@ -452,8 +464,8 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 				if ( record ) {
 
-					out.requires_first = first;
-					out.requires_end = t.at;
+					out.needs.first = first;
+					out.needs.end = t.at;
 
 				}
 

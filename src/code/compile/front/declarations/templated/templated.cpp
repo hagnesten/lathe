@@ -55,30 +55,32 @@ void code::templated_declaration ( translation& t ) {
 
 	}
 
-	if ( outside_member ( t, parameters ) || ( !read_is ( t, KEYWORD_USING ) && !read_is ( t, KEYWORD_REQUIRES ) && outside_specialization ( t, parameters ) ) )
+	if ( outside_member ( t, parameters ) )
 		return;
 
-	int32_t requires_first = -1;
-	int32_t requires_end = -1;
+	token_span needs;
 
 	if ( read_take ( t, KEYWORD_REQUIRES ) ) {
 
-		requires_first = t.at;
-		requires_end = concepts_skip_constraint ( t, t.at );
-		t.at = requires_end;
+		needs.first = t.at;
+		needs.end = concepts_skip_constraint ( t, t.at );
+		t.at = needs.end;
 
 	}
+
+	if ( !read_is ( t, KEYWORD_USING ) && outside_specialization ( t, parameters, needs ) )
+		return;
 
 	if ( read_is ( t, KEYWORD_FRIEND ) && templated_class_ahead ( t, 1 ) )
 		read_skip_statement ( t );
 	else if ( templated_class_ahead ( t ) )
-		templated_class ( t, parameters );
+		templated_class ( t, parameters, needs );
 	else if ( read_is ( t, KEYWORD_USING ) )
-		templated_alias ( t, parameters );
+		templated_alias ( t, parameters, needs );
 	else if ( guides_named ( t ) >= 0 )
-		guides_add ( t, parameters );
+		guides_add ( t, parameters, needs );
 	else
-		templated_function ( t, parameters, requires_first, requires_end );
+		templated_function ( t, parameters, needs );
 
 }
 
@@ -166,6 +168,8 @@ void code::templated_specialized_body ( translation& t, const class_head& head, 
 
 	t.records [ made ].is_class = head.is_class;
 	t.records [ made ].is_union = head.is_union;
+	read_skip_attributes ( t );
+	t.records [ made ].is_final = read_take ( t, KEYWORD_FINAL );
 
 	if ( read_take_mark ( t, ";" ) )
 		return;
@@ -184,7 +188,7 @@ void code::templated_specialization ( translation& t ) {
 	stock::list < template_parameter > none;
 	bool replaces = t.replaces_member;
 
-	if ( outside_specialization ( t, none ) )
+	if ( outside_specialization ( t, none, { } ) )
 		return;
 
 	t.replaces_member = true;
@@ -219,10 +223,13 @@ void code::templated_partial ( translation& t, const class_head& head, const sto
 	made.pattern_first = t.at + 1;
 	made.pattern_end = close;
 	made.checks = outside_checks ( t, t.at + 1, close );
+	made.needs = head.needs;
 	made.place = head.place;
 	made.marks_first = head.marks_first;
 	made.record = scopes_record_of ( t, t.current );
 	t.at = close + 1;
+	read_skip_attributes ( t );
+	made.is_final = read_take ( t, KEYWORD_FINAL );
 	made.bases_first = templates_skip_bases ( t );
 
 	if ( !read_mark ( t, "{" ) ) {
@@ -243,9 +250,11 @@ void code::templated_partial ( translation& t, const class_head& head, const sto
 
 }
 
-void code::templated_class ( translation& t, stock::list < template_parameter >& parameters ) {
+void code::templated_class ( translation& t, stock::list < template_parameter >& parameters, const token_span& needs ) {
 
 	class_head head;
+
+	head.needs = needs;
 
 	if ( !templated_class_head ( t, head ) ) {
 
@@ -292,7 +301,12 @@ void code::templated_primary ( translation& t, const class_head& head, stock::li
 
 	}
 
+	read_skip_attributes ( t );
+
+	bool is_final = read_take ( t, KEYWORD_FINAL );
+
 	templates_keep_defaults ( t, primary, parameters );
+	t.templates [ primary ].needs = head.needs;
 	t.templates [ primary ].parameters = parameters;
 
 	if ( read_take_mark ( t, ";" ) )
@@ -315,6 +329,7 @@ void code::templated_primary ( translation& t, const class_head& head, stock::li
 		read_problem ( t, head.place, "this class template is defined twice" );
 
 	made.first = t.at;
+	made.is_final = is_final;
 	made.bases_first = bases_first;
 	made.marks_first = head.marks_first;
 	read_skip_balanced ( t );
@@ -324,7 +339,7 @@ void code::templated_primary ( translation& t, const class_head& head, stock::li
 
 }
 
-void code::templated_alias ( translation& t, const stock::list < template_parameter >& parameters ) {
+void code::templated_alias ( translation& t, const stock::list < template_parameter >& parameters, const token_span& needs ) {
 
 	t.at++;
 
@@ -350,6 +365,7 @@ void code::templated_alias ( translation& t, const stock::list < template_parame
 	made.parameters = parameters;
 	made.first = t.at;
 	made.end = templates_statement_end ( t, t.at );
+	made.needs = needs;
 	made.place = place;
 	made.has_body = true;
 	made.record = scopes_record_of ( t, t.current );
@@ -381,7 +397,7 @@ void code::templated_variable ( translation& t, int32_t index, const declarator&
 
 }
 
-void code::templated_function ( translation& t, const stock::list < template_parameter >& parameters, int32_t requires_first, int32_t requires_end ) {
+void code::templated_function ( translation& t, const stock::list < template_parameter >& parameters, const token_span& needs ) {
 
 	int32_t index = t.templates.count ( );
 	template_entry& made = t.templates.emplace ( );
@@ -392,6 +408,7 @@ void code::templated_function ( translation& t, const stock::list < template_par
 	made.is_function = true;
 	made.scope = t.current;
 	made.parameters = parameters;
+	made.needs = needs;
 	made.first = t.at;
 	made.place = t.at;
 	made.record = scopes_record_of ( t, t.current );
@@ -439,8 +456,7 @@ void code::templated_function ( translation& t, const stock::list < template_par
 
 	template_entry& entry = t.templates [ index ];
 
-	entry.requires_first = requires_first >= 0 ? requires_first : named.requires_first;
-	entry.requires_end = requires_first >= 0 ? requires_end : named.requires_end;
+	entry.needs_after = named.needs;
 	entry.name = named.name;
 	entry.end = t.at;
 	entry.has_body = body;
@@ -605,7 +621,7 @@ void code::templated_instantiation ( translation& t ) {
 
 	}
 
-	int32_t made = named.scope >= 0 && !named.has_arguments ? declarations_find_function ( t, named.scope, named.name, named.type, named.object_flags ) : -1;
+	int32_t made = named.scope >= 0 && !named.has_arguments ? declarations_find_function ( t, named.scope, named.name, named.type, named.object_flags, named.needs ) : -1;
 
 	if ( made < 0 )
 		made = templated_matching ( t, named );

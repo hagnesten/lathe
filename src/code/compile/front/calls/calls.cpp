@@ -811,6 +811,9 @@ void code::calls_mangle ( translation& t, int32_t function_index, stock::writer&
 	if ( one.flags & FUNCTION_CONST )
 		out.add ( " const" );
 
+	if ( one.flags & FUNCTION_VOLATILE )
+		out.add ( " volatile" );
+
 	if ( one.flags & ( FUNCTION_ON_LVALUE | FUNCTION_ON_TEMPORARY ) )
 		out.add ( ( one.flags & FUNCTION_ON_LVALUE ) ? " &" : " &&" );
 

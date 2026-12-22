@@ -324,6 +324,14 @@ bool code::declarations_base ( translation& t, int32_t record_index ) {
 
 	}
 
+	if ( t.records [ base ].is_final ) {
+
+		read_problem ( t, named, "this class is final, so nothing can derive from it" );
+
+		return false;
+
+	}
+
 	t.records [ record_index ].bases.push ( base );
 	t.records [ record_index ].base_offsets.push ( 0 );
 	t.records [ record_index ].base_virtual.push ( is_virtual ? 1 : 0 );

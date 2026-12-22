@@ -7,18 +7,45 @@
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/throws/throws.h"
+#include "stock/memory/bytes/bytes.h"
 
-int32_t code::concepts_find ( translation& t, int32_t at ) {
+int32_t code::concepts_find ( const translation& t, int32_t at, int32_t& after ) {
 
-	if ( at < 0 || at >= t.token_count || t.tokens [ at ].kind != token_kind::NAME || t.tokens [ at ].name < KEYWORD_FINAL )
-		return -1;
+	int32_t scope = t.current;
 
-	int32_t found = scopes_find ( t, t.current, t.tokens [ at ].name );
+	if ( piece_mark ( t.tokens [ at ], "::" ) ) {
 
-	if ( found < 0 || t.symbols [ found ].kind != symbol_kind::TEMPLATE || !t.templates [ t.symbols [ found ].entity ].is_concept )
-		return -1;
+		scope = ENTITIES_GLOBAL_SCOPE;
+		at++;
 
-	return t.symbols [ found ].entity;
+	}
+
+	while ( t.tokens [ at ].kind == token_kind::NAME && t.tokens [ at ].name >= KEYWORD_FINAL ) {
+
+		int32_t found = scopes_find ( t, scope, t.tokens [ at ].name );
+
+		if ( found < 0 )
+			return -1;
+
+		const symbol& named = t.symbols [ found ];
+
+		if ( named.kind == symbol_kind::TEMPLATE && t.templates [ named.entity ].is_concept ) {
+
+			after = at + 1;
+
+			return named.entity;
+
+		}
+
+		if ( named.kind != symbol_kind::NAMESPACE || !piece_mark ( t.tokens [ at + 1 ], "::" ) )
+			return -1;
+
+		scope = named.entity;
+		at += 2;
+
+	}
+
+	return -1;
 
 }
 
@@ -178,8 +205,7 @@ bool code::concepts_satisfied ( translation& t, int32_t concept_index, const tem
 bool code::concepts_template_holds ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
 
 	const stock::list < template_parameter > parameters = t.templates [ template_index ].parameters;
-	int32_t requires_first = t.templates [ template_index ].requires_first;
-	int32_t requires_end = t.templates [ template_index ].requires_end;
+	const token_span needs [ 2 ] = { t.templates [ template_index ].needs, t.templates [ template_index ].needs_after };
 
 	for ( int32_t i = 0; i < parameters.count ( ) && i < count; i++ ) {
 
@@ -220,17 +246,47 @@ bool code::concepts_template_holds ( translation& t, int32_t template_index, con
 
 			}
 
-			if ( !concepts_satisfied ( t, parameters [ i ].constraint, checked.data ( ), checked.count ( ), place ) )
+			stock::list < template_argument > whole;
+
+			if ( !templates_normalize ( t, parameters [ i ].constraint, checked, whole, place ) || !concepts_satisfied ( t, parameters [ i ].constraint, whole.data ( ), whole.count ( ), place ) )
 				return false;
 
 		}
 
 	}
 
-	if ( requires_first < 0 )
-		return true;
+	for ( const token_span& one : needs )
+		if ( one.first >= 0 && !concepts_check ( t, one.first, one.end, templates_bind ( t, template_index, arguments, count ) ) )
+			return false;
 
-	return concepts_check ( t, requires_first, requires_end, templates_bind ( t, template_index, arguments, count ) );
+	return true;
+
+}
+
+bool code::concepts_same ( const translation& t, const token_span& a, const token_span& b ) {
+
+	if ( a.end - a.first != b.end - b.first )
+		return false;
+
+	for ( int32_t i = 0; i < a.end - a.first; i++ ) {
+
+		const piece& one = t.tokens [ a.first + i ];
+		const piece& other = t.tokens [ b.first + i ];
+
+		if ( one.kind != other.kind || one.size != other.size || !stock::bytes_equal ( one.letters, other.letters, one.size ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+bool code::concepts_function_holds ( translation& t, int32_t function_index ) {
+
+	const token_span needs = t.functions [ function_index ].needs;
+
+	return needs.first < 0 || concepts_check ( t, needs.first, needs.end, t.functions [ function_index ].context );
 
 }
 
@@ -275,7 +331,7 @@ bool code::concepts_requirement ( translation& t, int32_t end ) {
 
 		if ( holds && read_take_mark ( t, "->" ) ) {
 
-			int32_t concept_index = concepts_find ( t, t.at );
+			int32_t concept_index = concepts_find ( t, t.at, t.at );
 
 			if ( concept_index < 0 ) {
 
@@ -289,7 +345,6 @@ bool code::concepts_requirement ( translation& t, int32_t end ) {
 				first.kind = argument_kind::TYPE;
 				first.type = value.lvalue ? types_reference ( t.types, value.type ) : types_unqualified ( t.types, value.type );
 				checked.push ( first );
-				t.at++;
 
 				if ( read_mark ( t, "<" ) ) {
 
@@ -302,7 +357,9 @@ bool code::concepts_requirement ( translation& t, int32_t end ) {
 
 				}
 
-				holds = holds && t.at == end && concepts_satisfied ( t, concept_index, checked.data ( ), checked.count ( ), t.at );
+				stock::list < template_argument > whole;
+
+				holds = holds && t.at == end && templates_normalize ( t, concept_index, checked, whole, t.at ) && concepts_satisfied ( t, concept_index, whole.data ( ), whole.count ( ), t.at );
 
 			}
 

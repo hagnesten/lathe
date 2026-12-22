@@ -16,6 +16,7 @@ namespace code {
 		stock::list < int32_t > defaults_first;
 		stock::list < int32_t > defaults_end;
 		uint32_t object_flags = 0;
+		uint32_t virtual_flags = 0;
 		bool no_throw = false;
 		int32_t noexcept_first = -1;
 		uint32_t special = 0;
@@ -28,8 +29,7 @@ namespace code {
 		int32_t pack_first = -1;
 		int32_t pack_count = 0;
 		int32_t pack_name = -1;
-		int32_t requires_first = -1;
-		int32_t requires_end = -1;
+		token_span needs;
 		int32_t template_index = -1;
 		bool has_arguments = false;
 		stock::list < template_argument > arguments;

@@ -60,7 +60,9 @@ namespace code {
 
 	bool scopes_same_slot ( const translation& t, int32_t a, int32_t b );
 
-	bool scopes_overrides_other_base ( const translation& t, int32_t record_index, int32_t function_index );
+	void scopes_check_override ( translation& t, int32_t function_index, int32_t overridden );
+
+	int32_t scopes_overridden_elsewhere ( const translation& t, int32_t record_index, int32_t function_index );
 
 	int32_t scopes_table_end ( const record& holder, int32_t k );
 

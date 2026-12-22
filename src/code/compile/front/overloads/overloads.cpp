@@ -1,4 +1,6 @@
 #include "code/compile/front/overloads/overloads.h"
+#include "code/compile/front/concepts/concepts.h"
+#include "code/compile/front/constraints/constraints.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/convert/convert.h"
@@ -289,17 +291,17 @@ code::argument_fit code::overloads_fit ( translation& t, const operand& given, i
 code::argument_fit code::overloads_object_fit ( translation& t, const operand& object, int32_t function_index ) {
 
 	const function& one = t.functions [ function_index ];
-	bool is_const = ( one.flags & FUNCTION_CONST ) != 0;
+	uint8_t taken = scopes_object_qualifiers ( one.flags ) & ( TYPES_CONST | TYPES_VOLATILE );
 	argument_fit made;
 
-	made.reached = types_qualified ( t.types, t.records [ one.record ].type, is_const ? TYPES_CONST : 0 );
+	made.reached = types_qualified ( t.types, t.records [ one.record ].type, taken );
 	made.reference = ( one.flags & FUNCTION_ON_TEMPORARY ) ? type_kind::RVALUE : type_kind::REFERENCE;
 	made.temporary = !object.lvalue;
 
-	if ( types_is_const ( t.types, object.type ) && !is_const )
+	if ( types_qualifiers ( t.types, object.type ) & ~taken )
 		return made;
 
-	if ( object.lvalue ? ( one.flags & FUNCTION_ON_TEMPORARY ) != 0 : ( one.flags & FUNCTION_ON_LVALUE ) != 0 && !is_const )
+	if ( object.lvalue ? ( one.flags & FUNCTION_ON_TEMPORARY ) != 0 : ( one.flags & FUNCTION_ON_LVALUE ) != 0 && taken != TYPES_CONST )
 		return made;
 
 	made.rank = convert_same_unqualified ( t, object.type, made.reached ) ? CONVERT_EXACT : CONVERT_STANDARD;
@@ -402,7 +404,7 @@ int32_t code::overloads_compare ( translation& t, const overload_candidate& a, c
 	if ( ( a.template_index < 0 ) != ( b.template_index < 0 ) )
 		return a.template_index < 0 ? 1 : -1;
 
-	int32_t order = a.template_index < 0 ? 0 : ordering_functions ( t, a.template_index, b.template_index, a.fits.count ( ) );
+	int32_t order = a.template_index < 0 ? constraints_order_functions ( t, a.function, b.function ) : ordering_functions ( t, a.template_index, b.template_index, a.fits.count ( ) );
 
 	if ( order != 0 )
 		return order;
@@ -439,6 +441,9 @@ bool code::overloads_viable ( translation& t, int32_t function_index, const oper
 	const type_entry type = types_at ( t.types, one.type );
 
 	if ( ( t.converting && ( one.flags & FUNCTION_EXPLICIT ) ) || ( count > type.count && !type.variadic ) )
+		return false;
+
+	if ( !concepts_function_holds ( t, function_index ) )
 		return false;
 
 	for ( int32_t i = count; i < type.count; i++ )

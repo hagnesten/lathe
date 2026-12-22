@@ -31,7 +31,10 @@
 #define FUNCTION_ON_TEMPORARY 0x800000u
 #define FUNCTION_IMPORT 0x1000000u
 #define FUNCTION_NAKED 0x2000000u
-#define FUNCTION_OBJECT ( FUNCTION_CONST | FUNCTION_ON_LVALUE | FUNCTION_ON_TEMPORARY )
+#define FUNCTION_VOLATILE 0x4000000u
+#define FUNCTION_OVERRIDE 0x8000000u
+#define FUNCTION_FINAL 0x10000000u
+#define FUNCTION_OBJECT ( FUNCTION_CONST | FUNCTION_VOLATILE | FUNCTION_ON_LVALUE | FUNCTION_ON_TEMPORARY )
 #define ENTITIES_NO_VFPTR -1
 #define ENTITIES_GLOBAL_SCOPE 0
 #define ENTITIES_PUBLIC 0
@@ -172,6 +175,7 @@ namespace code {
 		int32_t members = -1;
 		int32_t type = 0;
 		bool is_union = false;
+		bool is_final = false;
 		bool is_class = false;
 		uint8_t access = ENTITIES_PUBLIC;
 		bool complete = false;
@@ -249,6 +253,13 @@ namespace code {
 
 	};
 
+	struct token_span {
+
+		int32_t first = -1;
+		int32_t end = -1;
+
+	};
+
 	struct function {
 
 		int32_t name = -1;
@@ -262,6 +273,7 @@ namespace code {
 		int32_t body_end = -1;
 		int32_t parameters_first = -1;
 		int32_t noexcept_first = -1;
+		token_span needs;
 		stock::list < int32_t > parameter_names;
 		stock::list < int32_t > defaults_first;
 		stock::list < int32_t > defaults_end;
@@ -321,11 +333,12 @@ namespace code {
 		bool is_concept = false;
 		bool is_class = false;
 		bool is_union = false;
+		bool is_final = false;
 		uint8_t access = ENTITIES_PUBLIC;
 		int32_t bases_first = -1;
 		int32_t marks_first = -1;
-		int32_t requires_first = -1;
-		int32_t requires_end = -1;
+		token_span needs;
+		token_span needs_after;
 		int32_t name = -1;
 		int32_t scope = -1;
 		stock::list < template_parameter > parameters;

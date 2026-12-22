@@ -323,7 +323,7 @@ void code::outside_apply ( translation& t, int32_t outside_index, int32_t record
 
 }
 
-bool code::outside_specialization ( translation& t, const stock::list < template_parameter >& parameters ) {
+bool code::outside_specialization ( translation& t, const stock::list < template_parameter >& parameters, const token_span& needs ) {
 
 	int32_t name_at = outside_name ( t, t.at );
 	int32_t name = name_at >= 0 && t.tokens [ name_at ].kind == token_kind::NAME && piece_mark ( t.tokens [ name_at + 1 ], "<" ) ? t.tokens [ name_at ].name : -1;
@@ -347,6 +347,7 @@ bool code::outside_specialization ( translation& t, const stock::list < template
 	made.place = name_at;
 	made.has_body = true;
 	made.checks = outside_checks ( t, name_at + 2, close );
+	made.needs = needs;
 	t.at = templates_statement_end ( t, close );
 	t.templates [ index ].end = t.at;
 	t.templates [ primary ].partials.push ( index );

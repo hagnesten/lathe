@@ -245,7 +245,8 @@ bool code::templates_parameter_list ( translation& t, int32_t scope, stock::list
 		if ( !read_step ( t ) )
 			return false;
 
-		int32_t constrained = read_is ( t, KEYWORD_TEMPLATE ) ? -1 : concepts_find ( t, t.at );
+		int32_t after = t.at;
+		int32_t constrained = concepts_find ( t, t.at, after );
 
 		if ( read_is ( t, KEYWORD_TEMPLATE ) ) {
 
@@ -265,11 +266,11 @@ bool code::templates_parameter_list ( translation& t, int32_t scope, stock::list
 			made.is_type = false;
 			made.is_template = true;
 
-		} else if ( constrained >= 0 && !read_mark ( t, "::", 1 ) ) {
+		} else if ( constrained >= 0 ) {
 
 			made.is_type = true;
 			made.constraint = constrained;
-			t.at++;
+			t.at = after;
 
 			if ( read_mark ( t, "<" ) ) {
 
@@ -1090,7 +1091,7 @@ bool code::templates_same_constraints ( const translation& t, int32_t a, int32_t
 	const template_entry& left = t.templates [ a ];
 	const template_entry& right = t.templates [ b ];
 
-	if ( !templates_same_tokens ( t, a, b, left.requires_first, left.requires_end, right.requires_first, right.requires_end ) )
+	if ( !templates_same_tokens ( t, a, b, left.needs.first, left.needs.end, right.needs.first, right.needs.end ) || !templates_same_tokens ( t, a, b, left.needs_after.first, left.needs_after.end, right.needs_after.first, right.needs_after.end ) )
 		return false;
 
 	for ( int32_t i = 0; i < left.parameters.count ( ); i++ ) {

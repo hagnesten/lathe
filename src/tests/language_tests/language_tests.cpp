@@ -704,6 +704,28 @@ void tests::linkage_blocks_and_attributes_reach_only_their_names ( check& report
 	conform_refused ( "static_assert ( 1 == 2, \"one \"\n\t\"two\" );\n", "static_assert failed: one two", 1, 1, report );
 
 }
+void tests::final_and_override_are_checked ( check& report ) {
+
+	language_runs ( R"(
+		struct shape { virtual int sides ( ) const { return 0; } virtual int area ( ) { return 1; } };
+		struct square final : shape { int sides ( ) const override { return 4; } int area ( ) final { return 9; } };
+		template < class t > struct box final { t value; };
+		template < class t > struct box < t* > final { t* value; };
+		int failed ( ) {
+			square made;
+			shape& seen = made;
+			int final = 2;
+			int override = 3;
+			return seen.sides ( ) == 4 && seen.area ( ) == 9 && final * override == 6 && box < int > { 7 }.value == 7 && *box < int* > { &final }.value == 2 ? 0 : 1;
+		}
+	)", "[class.virtual] final and override end a class head or a declarator and are names elsewhere", report );
+
+	conform_refused ( "struct a final { };\nstruct b : a { };\n", "this class is final, so nothing can derive from it", 2, 12, report );
+	conform_refused ( "struct a { virtual void f ( ) final; };\nstruct b : a {\n\tvoid f ( );\n};\n", "f is final in a base, so it cannot be overridden", 3, 7, report );
+	conform_refused ( "struct a { virtual void f ( ) const; };\nstruct b : a {\n\tvoid f ( ) override;\n};\n", "f is marked override, but no base has a virtual function with this name and type", 3, 7, report );
+	conform_refused ( "struct a {\n\tvoid f ( ) final;\n};\n", "f is marked final, but it is not virtual", 2, 7, report );
+
+}
 void tests::spellings_of_other_compilers_mean_the_same ( check& report ) {
 
 	language_runs ( R"(
@@ -741,6 +763,7 @@ void tests::language_tests ( suite& into ) {
 	into.add ( "braces_keep_every_value", braces_keep_every_value );
 	into.add ( "braces_refuse_lost_values", braces_refuse_lost_values );
 	into.add ( "linkage_blocks_and_attributes_reach_only_their_names", linkage_blocks_and_attributes_reach_only_their_names );
+	into.add ( "final_and_override_are_checked", final_and_override_are_checked );
 	into.add ( "spellings_of_other_compilers_mean_the_same", spellings_of_other_compilers_mean_the_same );
 
 }

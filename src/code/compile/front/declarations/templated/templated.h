@@ -14,6 +14,7 @@ namespace code {
 		int32_t scope = -1;
 		int32_t place = -1;
 		int32_t name = -1;
+		token_span needs;
 
 	};
 
@@ -33,15 +34,15 @@ namespace code {
 
 	void templated_partial ( translation& t, const class_head& head, const stock::list < template_parameter >& parameters );
 
-	void templated_class ( translation& t, stock::list < template_parameter >& parameters );
+	void templated_class ( translation& t, stock::list < template_parameter >& parameters, const token_span& needs );
 
 	void templated_primary ( translation& t, const class_head& head, stock::list < template_parameter >& parameters );
 
-	void templated_alias ( translation& t, const stock::list < template_parameter >& parameters );
+	void templated_alias ( translation& t, const stock::list < template_parameter >& parameters, const token_span& needs );
 
 	void templated_variable ( translation& t, int32_t index, const declarator& named, int32_t after );
 
-	void templated_function ( translation& t, const stock::list < template_parameter >& parameters, int32_t requires_first, int32_t requires_end );
+	void templated_function ( translation& t, const stock::list < template_parameter >& parameters, const token_span& needs );
 
 	void templated_declare ( translation& t, int32_t index, const specifiers& given, const declarator& named );
 

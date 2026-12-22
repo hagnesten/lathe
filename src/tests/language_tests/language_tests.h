@@ -52,6 +52,8 @@ namespace tests {
 
 	void linkage_blocks_and_attributes_reach_only_their_names ( check& report );
 
+	void final_and_override_are_checked ( check& report );
+
 	void spellings_of_other_compilers_mean_the_same ( check& report );
 
 	void language_tests ( suite& into );

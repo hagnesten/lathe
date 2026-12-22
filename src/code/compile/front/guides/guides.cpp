@@ -74,7 +74,7 @@ void code::guides_declaration ( translation& t ) {
 
 	if ( t.instantiating < 0 ) {
 
-		guides_add ( t, { } );
+		guides_add ( t, { }, { } );
 
 		return;
 
@@ -90,7 +90,7 @@ void code::guides_declaration ( translation& t ) {
 
 }
 
-int32_t code::guides_add ( translation& t, const stock::list < template_parameter >& parameters ) {
+int32_t code::guides_add ( translation& t, const stock::list < template_parameter >& parameters, const token_span& needs ) {
 
 	int32_t class_template = guides_named ( t );
 	int32_t index = t.templates.count ( );
@@ -100,6 +100,7 @@ int32_t code::guides_add ( translation& t, const stock::list < template_paramete
 	made.name = t.templates [ class_template ].name;
 	made.scope = t.current;
 	made.parameters = parameters;
+	made.needs = needs;
 	made.first = t.at;
 	made.place = t.at;
 	made.has_body = true;
@@ -190,7 +191,7 @@ void code::guides_scan ( translation& t, int32_t class_template ) {
 
 				t.current = holder.scope;
 				t.at = at;
-				t.templates [ class_template ].built.push ( guides_add ( t, parameters ) );
+				t.templates [ class_template ].built.push ( guides_add ( t, parameters, holder.needs ) );
 				t.templates [ class_template ].guides.pop ( );
 
 			}

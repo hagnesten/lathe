@@ -11,7 +11,7 @@ namespace code {
 
 	void guides_declaration ( translation& t );
 
-	int32_t guides_add ( translation& t, const stock::list < template_parameter >& parameters );
+	int32_t guides_add ( translation& t, const stock::list < template_parameter >& parameters, const token_span& needs );
 
 	int32_t guides_class ( translation& t, int32_t type );
 

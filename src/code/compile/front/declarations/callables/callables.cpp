@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/callables/callables.h"
+#include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/convert/convert.h"
@@ -30,7 +31,7 @@ int32_t code::declarations_borrowed ( translation& t, int32_t scope, int32_t nam
 
 }
 
-int32_t code::declarations_find_function ( translation& t, int32_t scope, int32_t name, int32_t type, uint32_t object_flags ) {
+int32_t code::declarations_find_function ( translation& t, int32_t scope, int32_t name, int32_t type, uint32_t object_flags, const token_span& needs ) {
 
 	for ( int32_t walk = scopes_head ( t, scope, name ); walk >= 0; walk = t.symbols [ walk ].next ) {
 
@@ -44,7 +45,7 @@ int32_t code::declarations_find_function ( translation& t, int32_t scope, int32_
 		if ( t.scopes [ scope ].kind == scope_kind::RECORD && made.record != t.scopes [ scope ].entity )
 			continue;
 
-		if ( made.type == type && ( made.flags & FUNCTION_OBJECT ) == object_flags )
+		if ( made.type == type && ( made.flags & FUNCTION_OBJECT ) == object_flags && concepts_same ( t, made.needs, needs ) )
 			return one.entity;
 
 	}
@@ -71,7 +72,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	if ( qualifiers != 0 ) {
 
-		named.object_flags |= ( qualifiers & TYPES_CONST ? FUNCTION_CONST : 0 ) | ( qualifiers & TYPES_ON_LVALUE ? FUNCTION_ON_LVALUE : 0 ) | ( qualifiers & TYPES_ON_TEMPORARY ? FUNCTION_ON_TEMPORARY : 0 );
+		named.object_flags |= ( qualifiers & TYPES_CONST ? FUNCTION_CONST : 0 ) | ( qualifiers & TYPES_VOLATILE ? FUNCTION_VOLATILE : 0 ) | ( qualifiers & TYPES_ON_LVALUE ? FUNCTION_ON_LVALUE : 0 ) | ( qualifiers & TYPES_ON_TEMPORARY ? FUNCTION_ON_TEMPORARY : 0 );
 		named.no_throw = named.no_throw || ( qualifiers & TYPES_NOEXCEPT );
 		named.type = types_function_as ( t.types, named.type, 0 );
 
@@ -151,13 +152,13 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.is_virtual && record < 0 )
 		read_problem ( t, named.place, "only member functions can be virtual" );
 
-	flags |= named.object_flags;
+	flags |= named.object_flags | named.virtual_flags;
 
 	if ( names_letters ( t.names, named.name ) [ 0 ] == 'o' && stock::starts ( names_letters ( t.names, named.name ), "operator" ) && names_size ( t.names, named.name ) > 8 && !( names_letters ( t.names, named.name ) [ 8 ] == '_' || ( names_letters ( t.names, named.name ) [ 8 ] >= 'a' && names_letters ( t.names, named.name ) [ 8 ] <= 'z' ) ) )
 		flags |= FUNCTION_OPERATOR;
 
 	if ( named.object_flags != 0 && record < 0 )
-		read_problem ( t, named.place, "only member functions can be followed by const, & or &&" );
+		read_problem ( t, named.place, "only member functions can be followed by const, volatile, & or &&" );
 
 	if ( instantiating || specializing )
 		flags |= FUNCTION_INLINE;
@@ -214,7 +215,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	} else {
 
-		existing = declarations_find_function ( t, scope, named.name, named.type, named.object_flags );
+		existing = declarations_find_function ( t, scope, named.name, named.type, named.object_flags, named.needs );
 
 		if ( existing < 0 && named.scope >= 0 ) {
 
@@ -257,6 +258,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.place = named.place;
 		made.parameters_first = named.parameters_first;
 		made.noexcept_first = named.noexcept_first;
+		made.needs = instantiating || specializing ? token_span ( ) : named.needs;
 		made.parameter_names = named.parameter_names;
 		made.defaults_first = named.defaults_first;
 		made.defaults_end = named.defaults_end;

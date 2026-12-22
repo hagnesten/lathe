@@ -94,7 +94,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 		int32_t record_type = t.records [ one.record ].type;
 
 		t.emissions [ index ].this_value = ir_parameter ( t.module.functions [ ir ], 0 );
-		t.emissions [ index ].this_type = types_pointer ( t.types, types_qualified ( t.types, record_type, ( one.flags & FUNCTION_CONST ) ? TYPES_CONST : 0 ) );
+		t.emissions [ index ].this_type = types_pointer ( t.types, types_qualified ( t.types, record_type, scopes_object_qualifiers ( one.flags ) & ( TYPES_CONST | TYPES_VOLATILE ) ) );
 		next = 1;
 
 	}

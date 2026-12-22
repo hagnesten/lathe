@@ -30,6 +30,7 @@
 #include "tests/compose_files_tests/compose_files_tests.h"
 #include "tests/configuring_tests/configuring_tests.h"
 #include "tests/conformance_tests/conformance_tests.h"
+#include "tests/constraint_tests/constraint_tests.h"
 #include "tests/containers_tests/containers_tests.h"
 #include "tests/content_tests/content_tests.h"
 #include "tests/crowd_tests/crowd_tests.h"
@@ -245,6 +246,7 @@ void tests::areas_add ( suite& into ) {
 	compose_files_tests ( into );
 	configuring_tests ( into );
 	conformance_tests ( into );
+	constraint_tests ( into );
 	containers_tests ( into );
 	content_tests ( into );
 	crowd_tests ( into );

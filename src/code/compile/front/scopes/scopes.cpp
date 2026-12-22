@@ -282,6 +282,9 @@ uint8_t code::scopes_object_qualifiers ( uint32_t flags ) {
 	if ( flags & FUNCTION_CONST )
 		qualifiers |= TYPES_CONST;
 
+	if ( flags & FUNCTION_VOLATILE )
+		qualifiers |= TYPES_VOLATILE;
+
 	if ( flags & FUNCTION_ON_LVALUE )
 		qualifiers |= TYPES_ON_LVALUE;
 
@@ -709,7 +712,7 @@ bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 		if ( t.functions [ f ].record != record_index || ( t.functions [ f ].flags & FUNCTION_STATIC ) || ( t.functions [ f ].flags & FUNCTION_CONSTRUCTOR ) || t.functions [ f ].made != function_made::WRITTEN )
 			continue;
 
-		bool overrides = false;
+		int32_t overridden = -1;
 
 		for ( int32_t s = 0; s < slots.count ( ); s++ ) {
 
@@ -718,17 +721,20 @@ bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 			if ( old.name != t.functions [ f ].name || old.type != t.functions [ f ].type || ( old.flags & FUNCTION_OBJECT ) != ( t.functions [ f ].flags & FUNCTION_OBJECT ) )
 				continue;
 
+			overridden = slots [ s ];
 			slots [ s ] = f;
-			overrides = true;
 
 		}
 
-		if ( overrides )
-			t.functions [ f ].flags |= FUNCTION_VIRTUAL;
-		else if ( scopes_overrides_other_base ( t, record_index, f ) )
+		if ( overridden < 0 )
+			overridden = scopes_overridden_elsewhere ( t, record_index, f );
+
+		if ( overridden >= 0 )
 			t.functions [ f ].flags |= FUNCTION_VIRTUAL;
 		else if ( t.functions [ f ].flags & FUNCTION_VIRTUAL )
 			slots.push ( f );
+
+		scopes_check_override ( t, f, overridden );
 
 	}
 
@@ -992,7 +998,29 @@ bool code::scopes_same_slot ( const translation& t, int32_t a, int32_t b ) {
 
 }
 
-bool code::scopes_overrides_other_base ( const translation& t, int32_t record_index, int32_t function_index ) {
+void code::scopes_check_override ( translation& t, int32_t function_index, int32_t overridden ) {
+
+	const function& one = t.functions [ function_index ];
+	const char* fault = nullptr;
+
+	if ( overridden >= 0 && ( t.functions [ overridden ].flags & FUNCTION_FINAL ) )
+		fault = " is final in a base, so it cannot be overridden";
+	else if ( overridden < 0 && ( one.flags & FUNCTION_OVERRIDE ) )
+		fault = " is marked override, but no base has a virtual function with this name and type";
+	else if ( ( one.flags & FUNCTION_FINAL ) && ( one.flags & FUNCTION_VIRTUAL ) == 0 )
+		fault = " is marked final, but it is not virtual";
+
+	if ( !fault )
+		return;
+
+	stock::writer message;
+
+	message.add ( names_letters ( t.names, one.name ) ).add ( fault );
+	read_problem ( t, one.place, message );
+
+}
+
+int32_t code::scopes_overridden_elsewhere ( const translation& t, int32_t record_index, int32_t function_index ) {
 
 	const record& holder = t.records [ record_index ];
 
@@ -1003,15 +1031,15 @@ bool code::scopes_overrides_other_base ( const translation& t, int32_t record_in
 		if ( b != holder.primary )
 			for ( int32_t one : base.slots )
 				if ( scopes_same_slot ( t, one, function_index ) )
-					return true;
+					return one;
 
 		for ( int32_t one : base.table_slots )
 			if ( scopes_same_slot ( t, one, function_index ) )
-				return true;
+				return one;
 
 	}
 
-	return false;
+	return -1;
 
 }
 
