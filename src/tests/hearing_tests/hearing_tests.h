@@ -37,6 +37,8 @@ namespace tests {
 
 	void hearing_music_loops_and_crossfades ( check& report );
 
+	void hearing_music_plays_out_of_a_pack ( check& report );
+
 	void hearing_blends_into_a_mood_and_back ( check& report );
 
 	void hearing_sound_3d_has_the_sdk_layout ( check& report );

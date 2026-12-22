@@ -5,6 +5,8 @@
 #include "sound/formats/wav/wav.h"
 #include "world/store/store.h"
 #include "world/types/types.h"
+#include "content/packs/mounting/mounting.h"
+#include "content/packs/writing/writing.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/threading/threads/threads.h"
@@ -550,6 +552,53 @@ void tests::hearing_music_loops_and_crossfades ( check& report ) {
 
 }
 
+void tests::hearing_music_plays_out_of_a_pack ( check& report ) {
+
+	stock::text root;
+	stock::text why;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-packed-music", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::text tone = stock::path_join ( root, "calm.wav" );
+	stock::text pack = stock::path_join ( root, "game.billet" );
+	stock::list < content::billet_source > files;
+	content::billet_source one;
+	content::billet_report made;
+	play::hearing_state state;
+	lathe::sound_request ask;
+	float left = 0.0f;
+	float right = 0.0f;
+	bool even = true;
+
+	hearing_tone_file ( tone );
+	one.path = stock::text ( "calm.wav" );
+	one.file = tone;
+	files.push ( one );
+	report.expect ( content::billet_write ( pack, files, nullptr, made, why ) && content::mounting_add ( root, pack, why ), why.empty ( ) ? "the music goes into a pack" : why.get ( ) );
+	os::file_remove ( tone );
+	state.root = root;
+	play::hearing_start ( state, false );
+	ask.act = lathe::sound_act::MUSIC;
+	ask.name = "calm.wav";
+	report.expect ( play::hearing_ask ( state, ask ), state.problem.empty ( ) ? "music with no file on disk starts from the pack" : state.problem.get ( ) );
+	hearing_energy ( state, left, right );
+
+	for ( int32_t block = 0; block < 30; block++ ) {
+
+		hearing_wait_for_music ( state, HEARING_TESTS_FRAMES );
+		hearing_energy ( state, left, right );
+		even = even && stock::abs ( left - 300.0f ) < 3.0f;
+
+	}
+
+	report.expect ( even, "and loops for three seconds without a gap" );
+	play::hearing_stop ( state );
+	content::mounting_drop ( root );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::hearing_blends_into_a_mood_and_back ( check& report ) {
 
 	stock::text root;
@@ -725,6 +774,7 @@ void tests::hearing_tests ( suite& into ) {
 	into.add ( "hearing_reads_the_mixer_file_and_reloads_it", hearing_reads_the_mixer_file_and_reloads_it );
 	into.add ( "hearing_routes_emitters_by_their_bus", hearing_routes_emitters_by_their_bus );
 	into.add ( "hearing_music_loops_and_crossfades", hearing_music_loops_and_crossfades );
+	into.add ( "hearing_music_plays_out_of_a_pack", hearing_music_plays_out_of_a_pack );
 	into.add ( "hearing_blends_into_a_mood_and_back", hearing_blends_into_a_mood_and_back );
 	into.add ( "hearing_sound_3d_has_the_sdk_layout", hearing_sound_3d_has_the_sdk_layout );
 

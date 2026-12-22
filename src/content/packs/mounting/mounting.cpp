@@ -165,3 +165,12 @@ bool content::mounting_exists ( const stock::text& path ) {
 	return mounting_size ( path, size ) == os::file_error::NONE || os::file_is_folder ( path );
 
 }
+
+bool content::mounting_holds ( const stock::text& path ) {
+
+	os::read_hold hold ( mounting_now.lock );
+	const billet* from = nullptr;
+
+	return mounting_find ( path, from ) != nullptr;
+
+}

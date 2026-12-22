@@ -39,4 +39,6 @@ namespace content {
 
 	bool mounting_exists ( const stock::text& path );
 
+	bool mounting_holds ( const stock::text& path );
+
 }

@@ -4,9 +4,7 @@
 #include "code/build/driver/driver.h"
 #include "models/loading/loading.h"
 #include "animation/skeletal/carrying/carrying.h"
-#include "graphics/paints/paints.h"
 #include "graphics/packing/packing.h"
-#include "models/materials/materials.h"
 #include "maps/loading/loading.h"
 #include "content/cooking/serving/serving.h"
 #include "content/kinds/kinds.h"
@@ -146,7 +144,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	}
 
-	if ( !ship_files ( asked, scene_text, result ) || !ship_levels ( asked, result ) || !ship_pack ( asked, result ) )
+	if ( !ship_files ( asked, scene_text, result ) || !ship_code_files ( asked, result ) || !ship_packs ( asked, result ) || !ship_levels ( asked, result ) || !ship_pack ( asked, result ) )
 		return false;
 
 	stock::lines_writer written;
@@ -206,7 +204,7 @@ void ship::ship_scene_files ( const stock::text& scene, stock::list < stock::tex
 
 		image::decoding_split ( named, path, part );
 
-		if ( !model && content::kinds_of ( path ) == content::asset_kind::NONE )
+		if ( !model && stock::path_extension ( path ).empty ( ) )
 			continue;
 
 		if ( out.find ( path ) < 0 )
@@ -295,9 +293,8 @@ void ship::ship_pack_file ( const ship_request& asked, const stock::text& relati
 	source.path = stock::path_normalize ( relative );
 	source.file = stock::path_join ( asked.content, relative );
 
-	for ( const content::billet_source& one : result.packed )
-		if ( content::billet_key ( one.path ) == content::billet_key ( source.path ) )
-			return;
+	if ( !result.packed_keys.add ( content::billet_key ( source.path ) ) )
+		return;
 
 	if ( content::sidecars_load ( source.file, side, why ) )
 		source.id = side.id;
@@ -383,45 +380,6 @@ bool ship::ship_strings ( const ship_request& asked, game_manifest& game, ship_r
 
 }
 
-void ship::ship_material ( const stock::text& content, const stock::text& file, stock::list < stock::text >& named ) {
-
-	stock::list < uint8_t > bytes;
-	models::material made;
-	stock::text why;
-
-	if ( os::file_load ( file, bytes ) != os::file_error::NONE || !models::material_parse ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), made, why ) )
-		return;
-
-	if ( !made.from.empty ( ) && named.find ( made.from ) < 0 )
-		named.push ( made.from );
-
-	for ( const stock::text& picture : made.pictures )
-		if ( !picture.empty ( ) && named.find ( picture ) < 0 )
-			named.push ( picture );
-
-	for ( const stock::text& layer : made.layers )
-		if ( !layer.empty ( ) && named.find ( layer ) < 0 )
-			named.push ( layer );
-
-	graphics::paint_program paint;
-
-	if ( !made.code.empty ( ) )
-		graphics::paints_compile ( content, made.code, false, false, paint );
-
-	for ( const stock::text& code : paint.names )
-		if ( named.find ( code ) < 0 )
-			named.push ( code );
-
-	for ( const models::wire_usual& one : paint.usual )
-		if ( !one.picture.empty ( ) && named.find ( one.picture ) < 0 )
-			named.push ( one.picture );
-
-	for ( const models::material_knob& one : made.knobs )
-		if ( !one.picture.empty ( ) && named.find ( one.picture ) < 0 )
-			named.push ( one.picture );
-
-}
-
 bool ship::ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result ) {
 
 	stock::list < stock::text > named;
@@ -434,102 +392,174 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 	for ( int32_t n = 0; n < named.count ( ); n++ ) {
 
 		stock::text relative = named [ n ];
-		bool model = content::kinds_of ( relative ) == content::asset_kind::MODEL;
+		stock::text from = stock::path_join ( asked.content, relative );
+		bool asset = content::kinds_of ( relative ) != content::asset_kind::NONE;
 
-		if ( asked.server && ship_shown ( relative ) )
+		if ( !asset && ( !ship_inside ( relative ) || content::links_role ( relative ) == content::link_role::CODE || asked.content.empty ( ) || !os::file_exists ( from ) ) )
 			continue;
 
-		if ( relative.find ( ".." ) >= 0 || relative.find ( ":" ) >= 0 || relative.starts ( "/" ) || asked.content.empty ( ) )
-			return ship_fail ( result, model ? "a model must be a file inside the game's folder: " : "a file the scene names must be inside the game's folder: ", relative );
-
-		stock::text from = stock::path_join ( asked.content, relative );
-
-		if ( !os::file_exists ( from ) ) {
-
-			if ( !model )
-				continue;
-
-			return ship_fail ( result, "the scene needs a model that is not there: ", from );
-
-		}
-
-		ship_pack_file ( asked, relative, result );
-		animation::carrying_files ( asked.content, relative, named );
-
-		if ( sound::sets_known ( relative ) && !ship_set_files ( from, named, result ) )
+		if ( !ship_named_file ( asked, relative, content::kinds_of ( relative ) == content::asset_kind::MODEL, result ) )
 			return false;
 
-		if ( content::kinds_of ( relative ) == content::asset_kind::MATERIAL )
-			ship_material ( asked.content, from, named );
+		animation::carrying_files ( asked.content, relative, named );
 
-		stock::list < stock::text > beside;
+		if ( !asked.server && sound::sets_known ( relative ) && os::file_exists ( from ) && !ship_set_files ( from, named, result ) )
+			return false;
 
-		if ( content::kinds_of ( relative ) == content::asset_kind::MAP )
-			maps::loading_side_files ( from, beside );
-		else
-			models::loading_side_files ( from, beside );
+	}
 
-		for ( const stock::text& one : beside ) {
+	return true;
 
-			stock::text near = stock::path_join ( stock::path_parent ( relative ), one );
+}
 
-			if ( ( asked.server && ship_shown ( one ) ) || one.find ( ".." ) >= 0 || one.find ( ":" ) >= 0 || one.starts ( "/" ) || !os::file_exists ( stock::path_join ( asked.content, near ) ) )
+bool ship::ship_inside ( const stock::text& relative ) {
+
+	return relative.find ( ".." ) < 0 && relative.find ( ":" ) < 0 && !relative.starts ( "/" );
+
+}
+
+bool ship::ship_used ( const content::link_file& one ) {
+
+	return one.role == content::link_role::ASSET || one.role == content::link_role::PART;
+
+}
+
+bool ship::ship_code_files ( const ship_request& asked, ship_result& result ) {
+
+	content::asset_links links;
+	stock::list < int32_t > waiting;
+	stock::list < uint8_t > seen;
+	stock::text module = stock::path_normalize ( asked.module );
+
+	if ( asked.content.empty ( ) || !content::links_scan ( links, asked.content ) )
+		return true;
+
+	seen.fill ( links.files.count ( ), 0 );
+
+	for ( int32_t i = 0; i < links.files.count ( ); i++ ) {
+
+		const content::link_file& one = links.files [ i ];
+		stock::text relative;
+		bool packed = stock::path_relative_to ( one.path, links.root, relative ) && result.packed_keys.has ( content::billet_key ( relative ) );
+		bool code = one.role == content::link_role::CODE && !module.empty ( ) && stock::path_holds ( module, one.path );
+
+		if ( !packed && !code )
+			continue;
+
+		seen [ i ] = 1;
+		waiting.push ( i );
+
+	}
+
+	for ( int32_t next = 0; next < waiting.count ( ); next++ ) {
+
+		const content::link_file& one = links.files [ waiting [ next ] ];
+
+		for ( int32_t at : one.uses ) {
+
+			stock::text relative;
+
+			if ( at < 0 || seen [ at ] || !ship_used ( links.files [ at ] ) || !stock::path_relative_to ( links.files [ at ].path, links.root, relative ) )
 				continue;
 
-			ship_pack_file ( asked, near, result );
+			seen [ at ] = 1;
+			waiting.push ( at );
 
-		}
-
-		if ( relative.ends ( ".gltf" ) ) {
-
-			stock::list < uint8_t > bytes;
-			stock::json_document json;
-
-			if ( os::file_load ( from, bytes ) != os::file_error::NONE || !stock::json_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), json ) )
-				return ship_fail ( result, "cannot read the model ", from );
-
-			int32_t buffers = stock::json_member ( json, 0, "buffers" );
-
-			for ( int32_t b = 0; stock::json_item ( json, buffers, b ) >= 0; b++ ) {
-
-				const char* uri = stock::json_text_of ( json, stock::json_member ( json, stock::json_item ( json, buffers, b ), "uri" ) );
-
-				if ( !uri || stock::text ( uri ).starts ( "data:" ) )
-					continue;
-
-				stock::text beside = stock::path_join ( stock::path_parent ( relative ), stock::text ( uri ) );
-
-				if ( stock::text ( uri ).find ( ".." ) >= 0 || !os::file_exists ( stock::path_join ( asked.content, beside ) ) )
-					return ship_fail ( result, "cannot ship the model's buffer ", beside );
-
-				ship_pack_file ( asked, beside, result );
-
-			}
+			if ( !ship_named_file ( asked, relative, false, result ) )
+				return false;
 
 		}
 
 	}
 
-	return asked.server || asked.pictures == graphics::pack_care::PLAIN || ship_packs ( asked, named, result );
+	return true;
 
 }
 
-bool ship::ship_packs ( const ship_request& asked, const stock::list < stock::text >& named, ship_result& result ) {
+bool ship::ship_named_file ( const ship_request& asked, const stock::text& relative, bool required, ship_result& result ) {
+
+	if ( asked.server && ship_shown ( relative ) )
+		return true;
+
+	if ( !ship_inside ( relative ) || asked.content.empty ( ) )
+		return ship_fail ( result, required ? "a model must be a file inside the game's folder: " : "a file the scene names must be inside the game's folder: ", relative );
+
+	stock::text from = stock::path_join ( asked.content, relative );
+
+	if ( !os::file_exists ( from ) )
+		return !required || ship_fail ( result, "the scene needs a model that is not there: ", from );
+
+	ship_pack_file ( asked, relative, result );
+
+	stock::list < stock::text > beside;
+
+	if ( content::kinds_of ( relative ) == content::asset_kind::MAP )
+		maps::loading_side_files ( from, beside );
+	else
+		models::loading_side_files ( from, beside );
+
+	for ( const stock::text& one : beside ) {
+
+		stock::text near = stock::path_join ( stock::path_parent ( relative ), one );
+
+		if ( ( asked.server && ship_shown ( one ) ) || !ship_inside ( one ) || !os::file_exists ( stock::path_join ( asked.content, near ) ) )
+			continue;
+
+		ship_pack_file ( asked, near, result );
+
+	}
+
+	if ( relative.ends ( ".gltf" ) ) {
+
+		stock::list < uint8_t > bytes;
+		stock::json_document json;
+
+		if ( os::file_load ( from, bytes ) != os::file_error::NONE || !stock::json_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), json ) )
+			return ship_fail ( result, "cannot read the model ", from );
+
+		int32_t buffers = stock::json_member ( json, 0, "buffers" );
+
+		for ( int32_t i = 0; stock::json_item ( json, buffers, i ) >= 0; i++ ) {
+
+			const char* uri = stock::json_text_of ( json, stock::json_member ( json, stock::json_item ( json, buffers, i ), "uri" ) );
+
+			if ( !uri || stock::text ( uri ).starts ( "data:" ) )
+				continue;
+
+			stock::text beside = stock::path_join ( stock::path_parent ( relative ), content::links_unescape ( stock::text ( uri ) ) );
+
+			if ( !ship_inside ( beside ) || !os::file_exists ( stock::path_join ( asked.content, beside ) ) )
+				return ship_fail ( result, "cannot ship the model's buffer ", beside );
+
+			ship_pack_file ( asked, beside, result );
+
+		}
+
+	}
+
+	return true;
+
+}
+
+bool ship::ship_packs ( const ship_request& asked, ship_result& result ) {
 
 	graphics::pack_crew crew;
 	stock::list < stock::text > keys;
 
+	if ( asked.server || asked.content.empty ( ) || asked.pictures == graphics::pack_care::PLAIN )
+		return true;
+
 	if ( !graphics::packs_start ( crew, stock::path_join ( asked.content, PACKS_FOLDER ), asked.pictures, os::processor_count ( ) ) )
 		return ship_fail ( result, "cannot start packing the pictures of ", asked.content );
 
-	for ( const stock::text& one : named ) {
+	for ( const content::billet_source& one : result.packed ) {
 
-		content::asset_kind kind = content::kinds_of ( one );
+		content::asset_kind kind = content::kinds_of ( one.path );
 
 		if ( kind == content::asset_kind::MATERIAL )
-			graphics::packing_material ( crew, asked.content, one, keys );
+			graphics::packing_material ( crew, asked.content, one.path, keys );
 		else if ( kind == content::asset_kind::MODEL )
-			graphics::packing_model ( crew, asked.content, one, keys );
+			graphics::packing_model ( crew, asked.content, one.path, keys );
 
 	}
 

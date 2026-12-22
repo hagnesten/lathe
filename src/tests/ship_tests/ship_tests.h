@@ -17,6 +17,8 @@ namespace tests {
 
 	void ship_refuses_what_it_cannot_ship ( check& report );
 
+	void ship_takes_what_the_game_uses ( check& report );
+
 	void ship_packs_and_patches ( check& report );
 
 	void ship_stamps_an_icon_into_a_program ( check& report );

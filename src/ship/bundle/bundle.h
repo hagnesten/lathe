@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "code/build/tools/tools.h"
 #include "code/reflect/problems/problems.h"
+#include "content/links/links.h"
 #include "content/packs/writing/writing.h"
 #include "graphics/packs/packs.h"
 #include "ship/manifest/manifest.h"
@@ -53,6 +54,7 @@ namespace ship {
 		code::problems report;
 		stock::list < stock::text > files;
 		stock::list < content::billet_source > packed;
+		stock::group < stock::text > packed_keys;
 		content::billet_report pack;
 		stock::text game;
 		uint64_t hash = 0;
@@ -69,13 +71,19 @@ namespace ship {
 
 	void ship_scene_files ( const stock::text& scene, stock::list < stock::text >& out );
 
-	void ship_material ( const stock::text& content, const stock::text& file, stock::list < stock::text >& named );
-
-	bool ship_packs ( const ship_request& asked, const stock::list < stock::text >& named, ship_result& result );
+	bool ship_packs ( const ship_request& asked, ship_result& result );
 
 	bool ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result );
 
 	bool ship_levels ( const ship_request& asked, ship_result& result );
+
+	bool ship_inside ( const stock::text& relative );
+
+	bool ship_used ( const content::link_file& one );
+
+	bool ship_code_files ( const ship_request& asked, ship_result& result );
+
+	bool ship_named_file ( const ship_request& asked, const stock::text& relative, bool required, ship_result& result );
 
 	void ship_pack_file ( const ship_request& asked, const stock::text& relative, ship_result& result );
 

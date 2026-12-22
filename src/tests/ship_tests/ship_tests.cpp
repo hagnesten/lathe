@@ -312,6 +312,47 @@ void tests::ship_refuses_what_it_cannot_ship ( check& report ) {
 
 }
 
+void tests::ship_takes_what_the_game_uses ( check& report ) {
+
+	stock::text root;
+	ship::ship_request asked;
+	ship::ship_result made;
+	const char* folders [ ] = { "module", "tools", "art", "models", "sounds", "music", "machines" };
+	const char* plain [ ] = { "art/hero.png", "art/spark.png", "art/old.png", "models/box one.bin", "models/walks.glb", "sounds/coin.wav", "sounds/old.wav", "music/theme.ogg" };
+	const char* wanted [ ] = { "art/hero.png", "art/spark.png", "models/box.gltf", "models/box one.bin", "models/box.body", "models/walks.glb", "sounds/coin.wav", "sounds/old.wav", "music/theme.ogg", "machines/hero.machine", "models/fall.ragdoll" };
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-ship-uses", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	for ( const char* folder : folders )
+		os::folder_create ( stock::path_join ( root, folder ) );
+
+	for ( const char* one : plain )
+		build_write ( root, one, "bytes" );
+
+	build_write ( root, "module/rules.cpp", "void pick ( ) { play ( \"coin\" ); music ( \"music/theme.ogg\" ); show ( \"art/spark.png\" ); show ( \"art/gone.png\" ); }\n" );
+	build_write ( root, "tools/other.cpp", "void other ( ) { play ( \"old\" ); show ( \"art/old.png\" ); }\n" );
+	build_write ( root, "models/box.gltf", "{\"buffers\":[{\"uri\":\"box%20one.bin\"}]}" );
+	build_write ( root, "models/box.body", "{\"borrow\":[\"models/walks.glb\"]}" );
+	build_write ( root, "models/fall.ragdoll", "{}" );
+	build_write ( root, "machines/hero.machine", "{}" );
+	asked.name = stock::text ( "Uses" );
+	asked.content = root;
+	asked.module = stock::path_join ( root, "module" );
+
+	stock::text scene ( "lathe scene 1\n@1 entity\n@1 name.value \"Ready... go\"\n@1 sprite_2d.picture \"art/hero.png\"\n@2 entity\n@2 model_3d.path \"models/box.gltf\"\n@2 animator_3d.machine \"machines/hero.machine\"\n@2 ragdoll_3d.description \"models/fall.ragdoll\"\n" );
+	bool fine = ship::ship_files ( asked, scene, made ) && ship::ship_code_files ( asked, made );
+
+	report.expect ( fine, made.problem.empty ( ) ? "everything the scene and the code name is found" : made.problem.get ( ) );
+
+	for ( const char* one : wanted )
+		report.expect ( made.packed_keys.has ( content::billet_key ( stock::text ( one ) ) ), one );
+
+	report.expect ( made.packed.count ( ) == static_cast < int32_t > ( sizeof ( wanted ) / sizeof ( wanted [ 0 ] ) ), "each once with every sound, and no picture that only code outside the module names" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::ship_packs_and_patches ( check& report ) {
 
 	stock::text root;
@@ -453,6 +494,7 @@ void tests::ship_tests ( suite& into ) {
 	into.add ( "ship_manifests_refuse_mistakes", ship_manifests_refuse_mistakes );
 	into.add ( "ship_bundles_run_on_their_own", ship_bundles_run_on_their_own );
 	into.add ( "ship_makes_a_server_without_pictures_or_sounds", ship_makes_a_server_without_pictures_or_sounds );
+	into.add ( "ship_takes_what_the_game_uses", ship_takes_what_the_game_uses );
 	into.add ( "ship_packs_and_patches", ship_packs_and_patches );
 	into.add ( "ship_refuses_what_it_cannot_ship", ship_refuses_what_it_cannot_ship );
 
