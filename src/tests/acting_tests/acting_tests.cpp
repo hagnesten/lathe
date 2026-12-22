@@ -302,6 +302,9 @@ void tests::a_shot_hits_an_arm_where_what_it_is_tied_to_was_seen ( check& report
 
 	world::entity twin = animator_hero ( in, apart, true, nullptr );
 	world::entity post = prediction_target ( bench.duel, 0.0, ACTING_FAR, 2.0f, 2.0f );
+
+	world::world_remove ( in, post, in.types.collider_3d );
+
 	const animation::shelf_model* model = play::characters_model ( in, bench.hero );
 	stock::text arm = model->bones.joints [ FIGURE_FOREARM_L ].name;
 
@@ -394,7 +397,7 @@ void tests::a_shot_hits_an_arm_where_what_it_is_tied_to_was_seen ( check& report
 
 	}
 
-	report.same ( hits [ 0 ], 10, "an arm tied to something moving is hit where the shooter saw it" );
+	report.same ( hits [ 0 ], 10, "an arm tied to something moving, with no collider, is hit where the shooter saw it" );
 	report.same ( untied, 10, "ten more shots go where the arm of a character without the tie is hit" );
 	report.same ( hits [ 1 ], 0, "and all of them miss" );
 	report.same ( agreed, 20, "the server finds the same part at the same distance as the shooter" );

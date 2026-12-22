@@ -76,6 +76,10 @@ namespace net {
 
 	void rewind_record ( rewind_history& of, world::world& in, int64_t tick );
 
+	void rewind_record_ties ( rewind_frame& into, world::world& in );
+
+	void rewind_keep ( rewind_frame& into, const world::world& in, world::entity who );
+
 	const rewind_frame* rewind_frame_at ( const rewind_history& of, int64_t tick );
 
 	int64_t rewind_oldest ( const rewind_history& of );

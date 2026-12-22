@@ -2,6 +2,8 @@
 #include "play/animating/animating.h"
 #include "play/bodies/bodies.h"
 #include "play/characters/characters.h"
+#include "world/cells/cells.h"
+#include "world/links/hierarchy/hierarchy.h"
 #include "world/queries/queries.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
@@ -16,45 +18,100 @@ void net::rewind_start ( rewind_history& of, int32_t ticks, int32_t every ) {
 
 void net::rewind_record ( rewind_history& of, world::world& in, int64_t tick ) {
 
-	if ( of.frames.empty ( ) || in.types.collider_3d < 0 || in.types.net_entity < 0 || in.types.position < 0 )
+	if ( of.frames.empty ( ) || in.types.net_entity < 0 || in.types.position < 0 )
 		return;
 
 	rewind_frame& frame = of.frames [ static_cast < int32_t > ( tick % of.frames.count ( ) ) ];
+	const int32_t shot_at [ 2 ] = { in.types.collider_3d, in.types.skeleton_3d };
+
+	frame.tick = tick;
+	frame.poses.clear ( );
+
+	for ( int32_t type : shot_at ) {
+
+		world::query all;
+		world::query_walk walk;
+		world::query_chunk chunk;
+
+		if ( type < 0 )
+			continue;
+
+		world::query_add ( all, type, world::query_access::READ );
+		world::query_add ( all, in.types.net_entity, world::query_access::READ );
+		world::query_add ( all, in.types.position, world::query_access::READ );
+
+		while ( world::query_next ( in, all, walk, chunk ) )
+			for ( int32_t r = 0; r < chunk.count; r++ )
+				if ( type == shot_at [ 0 ] || shot_at [ 0 ] < 0 || !world::world_has ( in, chunk.ids [ r ], shot_at [ 0 ] ) )
+					rewind_keep ( frame, in, chunk.ids [ r ] );
+
+	}
+
+	rewind_record_ties ( frame, in );
+
+	if ( tick > of.newest )
+		of.newest = tick;
+
+}
+
+void net::rewind_record_ties ( rewind_frame& into, world::world& in ) {
+
 	world::query all;
 	world::query_walk walk;
 	world::query_chunk chunk;
 
-	frame.tick = tick;
-	frame.poses.clear ( );
-	world::query_add ( all, in.types.collider_3d, world::query_access::READ );
-	world::query_add ( all, in.types.net_entity, world::query_access::READ );
-	world::query_add ( all, in.types.position, world::query_access::READ );
+	if ( in.types.tie_3d < 0 )
+		return;
+
+	world::query_add ( all, in.types.tie_3d, world::query_access::READ );
 
 	while ( world::query_next ( in, all, walk, chunk ) ) {
 
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
-			rewind_pose pose;
-			const uint8_t* turn = in.types.rotation >= 0 ? world::world_read ( in, chunk.ids [ r ], in.types.rotation ) : nullptr;
+			lathe::tie_3d tie;
+			world::entity target;
 
-			pose.who = chunk.ids [ r ];
-			stock::bytes_copy ( pose.place, static_cast < const uint8_t* > ( chunk.arrays [ 2 ] ) + static_cast < int64_t > ( r ) * 24, 24 );
+			if ( !world::cells_read ( in, chunk.ids [ r ], in.types.tie_3d, tie ) )
+				continue;
 
-			if ( turn ) {
+			stock::bytes_copy ( &target, &tie.target, sizeof ( target ) );
+			target = world::world_link ( in, target );
 
-				stock::bytes_copy ( pose.turn, turn, 16 );
-				pose.has_turn = true;
+			for ( ; target.valid ( ) && world::entities_alive ( in.entities, target ); target = world::hierarchy_parent ( in, target ) ) {
+
+				bool kept = !world::world_has ( in, target, in.types.net_entity ) || !world::world_has ( in, target, in.types.position );
+
+				for ( int32_t i = 0; i < into.poses.count ( ) && !kept; i++ )
+					kept = into.poses [ i ].who == target;
+
+				if ( !kept )
+					rewind_keep ( into, in, target );
 
 			}
-
-			frame.poses.push ( pose );
 
 		}
 
 	}
 
-	if ( tick > of.newest )
-		of.newest = tick;
+}
+
+void net::rewind_keep ( rewind_frame& into, const world::world& in, world::entity who ) {
+
+	rewind_pose pose;
+	const uint8_t* turn = in.types.rotation >= 0 ? world::world_read ( in, who, in.types.rotation ) : nullptr;
+
+	pose.who = who;
+	stock::bytes_copy ( pose.place, world::world_read ( in, who, in.types.position ), 24 );
+
+	if ( turn ) {
+
+		stock::bytes_copy ( pose.turn, turn, 16 );
+		pose.has_turn = true;
+
+	}
+
+	into.poses.push ( pose );
 
 }
 

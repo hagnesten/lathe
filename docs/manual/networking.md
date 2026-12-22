@@ -304,7 +304,7 @@ The two snapshots are the project's `drawn_behind`. A client whose snapshots arr
 
 ### Lag compensation
 
-The server keeps the poses, for 300 ms unless the project says otherwise ([below](#network-settings)), of every replicated entity that has a `collider_3d`. A ray cast in game code on behalf of a player,
+The server keeps the poses, for 300 ms unless the project says otherwise ([below](#network-settings)), of every replicated entity that has a `collider_3d` or a skeleton, and of what a `tie_3d` ties a character to. A ray cast in game code on behalf of a player,
 
 ```cpp
 rays.cast_3d_seen_by ( shooter, eye, aim, 100.0f, found );
