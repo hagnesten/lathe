@@ -27,6 +27,10 @@ namespace os {
 		BAD_ADDRESS,
 		NO_ROOM,
 		CLOSED,
+		REFUSED,
+		RESET,
+		ENDED,
+		TIMED_OUT,
 		FAILED
 
 	};
@@ -35,6 +39,16 @@ namespace os {
 
 		uint64_t handle = 0;
 		address_family family = address_family::NONE;
+
+	};
+
+	struct socket_watch {
+
+		uint64_t handle = 0;
+		bool read = false;
+		bool write = false;
+		bool can_read = false;
+		bool can_write = false;
 
 	};
 
@@ -48,11 +62,15 @@ namespace os {
 
 	bool sockets_start ( );
 
+	int32_t sockets_wait ( socket_watch* list, int32_t count, int64_t nanoseconds );
+
 	socket_error udp_open ( udp_socket& out, const net_address& at );
 
 	socket_error udp_send ( udp_socket& on, const net_address& to, const void* bytes, int32_t size );
 
 	socket_error udp_receive ( udp_socket& on, void* into, int32_t room, int32_t& got, net_address& from );
+
+	socket_watch udp_watch ( const udp_socket& of );
 
 	int32_t udp_wait ( udp_socket* const* sockets, int32_t count, int64_t nanoseconds, bool* ready );
 

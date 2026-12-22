@@ -83,6 +83,10 @@ const char* os::socket_error_name ( socket_error error ) {
 		case socket_error::BAD_ADDRESS: return "bad address";
 		case socket_error::NO_ROOM: return "no buffer room";
 		case socket_error::CLOSED: return "socket closed";
+			case socket_error::REFUSED: return "connection refused";
+			case socket_error::RESET: return "connection broken";
+			case socket_error::ENDED: return "ended by the other side";
+			case socket_error::TIMED_OUT: return "timed out";
 		case socket_error::FAILED: return "failed";
 
 	}
@@ -107,6 +111,13 @@ os::socket_error os::socket_error_from ( int32_t code, bool windows ) {
 			case 10051: return socket_error::UNREACHABLE;
 			case 10065: return socket_error::UNREACHABLE;
 			case 10055: return socket_error::NO_ROOM;
+			case 10024: return socket_error::NO_ROOM;
+			case 10052: return socket_error::RESET;
+			case 10053: return socket_error::RESET;
+			case 10054: return socket_error::RESET;
+			case 10058: return socket_error::CLOSED;
+			case 10060: return socket_error::TIMED_OUT;
+			case 10061: return socket_error::REFUSED;
 			default: return socket_error::FAILED;
 
 		}
@@ -127,9 +138,46 @@ os::socket_error os::socket_error_from ( int32_t code, bool windows ) {
 		case 113: return socket_error::UNREACHABLE;
 		case 12: return socket_error::NO_ROOM;
 		case 105: return socket_error::NO_ROOM;
+		case 23: return socket_error::NO_ROOM;
+		case 24: return socket_error::NO_ROOM;
+		case 32: return socket_error::RESET;
+		case 103: return socket_error::RESET;
+		case 104: return socket_error::RESET;
+		case 110: return socket_error::TIMED_OUT;
+		case 111: return socket_error::REFUSED;
 		default: return socket_error::FAILED;
 
 	}
+
+}
+
+os::socket_watch os::udp_watch ( const udp_socket& of ) {
+
+	socket_watch made;
+
+	made.handle = of.handle;
+	made.read = true;
+
+	return made;
+
+}
+
+int32_t os::udp_wait ( udp_socket* const* sockets, int32_t count, int64_t nanoseconds, bool* ready ) {
+
+	if ( count < 0 || count > SOCKETS_WAIT_MOST )
+		return -1;
+
+	socket_watch list [ SOCKETS_WAIT_MOST ];
+
+	for ( int32_t i = 0; i < count; i++ )
+		list [ i ] = sockets [ i ] ? udp_watch ( *sockets [ i ] ) : socket_watch ( );
+
+	int32_t found = sockets_wait ( list, count, nanoseconds );
+
+	for ( int32_t i = 0; i < count; i++ )
+		ready [ i ] = list [ i ].can_read;
+
+	return found;
 
 }
 
@@ -268,7 +316,7 @@ os::socket_error os::udp_receive ( udp_socket& on, void* into, int32_t room, int
 
 }
 
-int32_t os::udp_wait ( udp_socket* const* sockets, int32_t count, int64_t nanoseconds, bool* ready ) {
+int32_t os::sockets_wait ( socket_watch* list, int32_t count, int64_t nanoseconds ) {
 
 	if ( count < 0 || count > SOCKETS_WAIT_MOST )
 		return -1;
@@ -278,10 +326,13 @@ int32_t os::udp_wait ( udp_socket* const* sockets, int32_t count, int64_t nanose
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
-		ready [ i ] = false;
-		polls [ i ].socket = sockets [ i ] && udp_is_open ( *sockets [ i ] ) ? sockets [ i ]->handle : WIN32_SOCKET_INVALID;
-		polls [ i ].wanted = WIN32_POLLRDNORM;
-		open += polls [ i ].socket != WIN32_SOCKET_INVALID ? 1 : 0;
+		bool watched = list [ i ].handle != 0 && ( list [ i ].read || list [ i ].write );
+
+		list [ i ].can_read = false;
+		list [ i ].can_write = false;
+		polls [ i ].socket = watched ? list [ i ].handle : WIN32_SOCKET_INVALID;
+		polls [ i ].wanted = static_cast < int16_t > ( ( list [ i ].read ? WIN32_POLLRDNORM : 0 ) | ( list [ i ].write ? WIN32_POLLWRNORM : 0 ) );
+		open += watched ? 1 : 0;
 
 	}
 
@@ -299,17 +350,21 @@ int32_t os::udp_wait ( udp_socket* const* sockets, int32_t count, int64_t nanose
 	if ( milliseconds > 0x7FFFFFFF )
 		milliseconds = 0x7FFFFFFF;
 
-	int32_t result = WSAPoll ( polls, static_cast < uint32_t > ( count ), static_cast < int32_t > ( milliseconds ) );
-
-	if ( result < 0 )
+	if ( WSAPoll ( polls, static_cast < uint32_t > ( count ), static_cast < int32_t > ( milliseconds ) ) < 0 )
 		return -1;
 
 	int32_t found = 0;
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
-		ready [ i ] = polls [ i ].socket != WIN32_SOCKET_INVALID && ( polls [ i ].happened & ( WIN32_POLLRDNORM | WIN32_POLLERR | WIN32_POLLHUP ) ) != 0;
-		found += ready [ i ] ? 1 : 0;
+		if ( polls [ i ].socket == WIN32_SOCKET_INVALID )
+			continue;
+
+		bool over = ( polls [ i ].happened & ( WIN32_POLLERR | WIN32_POLLHUP ) ) != 0;
+
+		list [ i ].can_read = list [ i ].read && ( over || ( polls [ i ].happened & WIN32_POLLRDNORM ) != 0 );
+		list [ i ].can_write = list [ i ].write && ( over || ( polls [ i ].happened & WIN32_POLLWRNORM ) != 0 );
+		found += list [ i ].can_read || list [ i ].can_write ? 1 : 0;
 
 	}
 
@@ -465,7 +520,7 @@ os::socket_error os::udp_receive ( udp_socket& on, void* into, int32_t room, int
 
 }
 
-int32_t os::udp_wait ( udp_socket* const* sockets, int32_t count, int64_t nanoseconds, bool* ready ) {
+int32_t os::sockets_wait ( socket_watch* list, int32_t count, int64_t nanoseconds ) {
 
 	if ( count < 0 || count > SOCKETS_WAIT_MOST )
 		return -1;
@@ -475,9 +530,12 @@ int32_t os::udp_wait ( udp_socket* const* sockets, int32_t count, int64_t nanose
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
-		ready [ i ] = false;
-		polls [ i ].file = sockets [ i ] && udp_is_open ( *sockets [ i ] ) ? static_cast < int32_t > ( sockets [ i ]->handle - 1 ) : -1;
-		polls [ i ].wanted = LINUX_POLL_IN;
+		bool watched = list [ i ].handle != 0 && ( list [ i ].read || list [ i ].write );
+
+		list [ i ].can_read = false;
+		list [ i ].can_write = false;
+		polls [ i ].file = watched ? static_cast < int32_t > ( list [ i ].handle - 1 ) : -1;
+		polls [ i ].wanted = static_cast < int16_t > ( ( list [ i ].read ? LINUX_POLL_IN : 0 ) | ( list [ i ].write ? LINUX_POLL_OUT : 0 ) );
 		polls [ i ].happened = 0;
 
 	}
@@ -510,8 +568,14 @@ int32_t os::udp_wait ( udp_socket* const* sockets, int32_t count, int64_t nanose
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
-		ready [ i ] = polls [ i ].file >= 0 && ( polls [ i ].happened & ( LINUX_POLL_IN | LINUX_POLL_ERROR | LINUX_POLL_HANG_UP ) ) != 0;
-		found += ready [ i ] ? 1 : 0;
+		if ( polls [ i ].file < 0 )
+			continue;
+
+		bool over = ( polls [ i ].happened & ( LINUX_POLL_ERROR | LINUX_POLL_HANG_UP ) ) != 0;
+
+		list [ i ].can_read = list [ i ].read && ( over || ( polls [ i ].happened & LINUX_POLL_IN ) != 0 );
+		list [ i ].can_write = list [ i ].write && ( over || ( polls [ i ].happened & LINUX_POLL_OUT ) != 0 );
+		found += list [ i ].can_read || list [ i ].can_write ? 1 : 0;
 
 	}
 

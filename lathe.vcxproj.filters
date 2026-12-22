@@ -1297,6 +1297,9 @@
     <Filter Include="src\os\network\sockets">
       <UniqueIdentifier>{1EB5C909-7DB1-C242-7548-BF50061BC0C6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\network\tcp">
+      <UniqueIdentifier>{62D5BF93-13AC-1136-E6E7-FEA653AFF38C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\process">
       <UniqueIdentifier>{7E8788BD-E2AA-4CB6-743F-6D803F75F641}</UniqueIdentifier>
     </Filter>
@@ -2769,6 +2772,9 @@
     </Filter>
     <Filter Include="src\tests\targeting_tests">
       <UniqueIdentifier>{9C805D6D-6ED8-A3E8-249F-D9AF2354FCF2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\tcp_tests">
+      <UniqueIdentifier>{9E258E19-2819-B2C9-716E-1A32319F3680}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\templating_tests">
       <UniqueIdentifier>{1CB8FD99-1852-D432-8F89-4EFB5770E6C1}</UniqueIdentifier>
@@ -4437,6 +4443,9 @@
     <ClCompile Include="src\os\network\sockets\sockets.cpp">
       <Filter>src\os\network\sockets</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\network\tcp\tcp.cpp">
+      <Filter>src\os\network\tcp</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\process\arguments\arguments.cpp">
       <Filter>src\os\process\arguments</Filter>
     </ClCompile>
@@ -5705,6 +5714,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\targeting_tests\targeting_tests.cpp">
       <Filter>src\tests\targeting_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\tcp_tests\tcp_tests.cpp">
+      <Filter>src\tests\tcp_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\templating_tests\templating_tests.cpp">
       <Filter>src\tests\templating_tests</Filter>
@@ -7337,6 +7349,9 @@
     <ClInclude Include="src\os\network\sockets\sockets.h">
       <Filter>src\os\network\sockets</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\network\tcp\tcp.h">
+      <Filter>src\os\network\tcp</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\process\arguments\arguments.h">
       <Filter>src\os\process\arguments</Filter>
     </ClInclude>
@@ -8695,6 +8710,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\targeting_tests\targeting_tests.h">
       <Filter>src\tests\targeting_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tcp_tests\tcp_tests.h">
+      <Filter>src\tests\tcp_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\templating_tests\templating_tests.h">
       <Filter>src\tests\templating_tests</Filter>

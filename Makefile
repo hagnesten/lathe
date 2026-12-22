@@ -420,6 +420,7 @@ SOURCES = \
 	src/os/memory/runnable/runnable.cpp \
 	src/os/network/addresses/addresses.cpp \
 	src/os/network/sockets/sockets.cpp \
+	src/os/network/tcp/tcp.cpp \
 	src/os/process/arguments/arguments.cpp \
 	src/os/process/console/console.cpp \
 	src/os/process/control/control.cpp \
@@ -842,6 +843,7 @@ SOURCES = \
 	src/tests/tabbing_tests/tabbing_tests.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
 	src/tests/targeting_tests/targeting_tests.cpp \
+	src/tests/tcp_tests/tcp_tests.cpp \
 	src/tests/templating_tests/templating_tests.cpp \
 	src/tests/text_tests/text_tests.cpp \
 	src/tests/threads_tests/threads_tests.cpp \
@@ -1418,6 +1420,7 @@ HEADERS = \
 	src/os/memory/runnable/runnable.h \
 	src/os/network/addresses/addresses.h \
 	src/os/network/sockets/sockets.h \
+	src/os/network/tcp/tcp.h \
 	src/os/process/arguments/arguments.h \
 	src/os/process/console/console.h \
 	src/os/process/control/control.h \
@@ -1854,6 +1857,7 @@ HEADERS = \
 	src/tests/tabbing_tests/tabbing_tests.h \
 	src/tests/tables_text_tests/tables_text_tests.h \
 	src/tests/targeting_tests/targeting_tests.h \
+	src/tests/tcp_tests/tcp_tests.h \
 	src/tests/templating_tests/templating_tests.h \
 	src/tests/text_tests/text_tests.h \
 	src/tests/threads_tests/threads_tests.h \

@@ -161,6 +161,8 @@ extern "C" {
 
 	__declspec ( dllimport ) int32_t __stdcall CloseHandle ( void* handle );
 
+	__declspec ( dllimport ) int32_t __stdcall SetHandleInformation ( void* handle, uint32_t mask, uint32_t flags );
+
 	__declspec ( dllimport ) int32_t __stdcall GetFileSizeEx ( void* file, int64_t* size );
 
 	__declspec ( dllimport ) int32_t __stdcall SetFilePointerEx ( void* file, int64_t distance, int64_t* now, uint32_t from );

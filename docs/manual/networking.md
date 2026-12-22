@@ -20,6 +20,27 @@ Port 0 asks the system for a free port. Everything Lathe opens on its own binds 
 
 Datagrams are at most 65507 bytes. Lathe keeps its own packets near 1200 bytes so they pass every path without being split by the network.
 
+## Streams over TCP
+
+Games play over UDP, described from the next part on. For talking to other programs, `src/os/network/tcp` opens TCP connections over IPv4 and IPv6. No call waits: each returns at once and says how it went.
+
+| Call | Does |
+| --- | --- |
+| `tcp_listen` | listens on an address; port 0 picks a free one, which `tcp_local` tells |
+| `tcp_accept` | takes the next waiting connection, or says `EMPTY` |
+| `tcp_connect` | starts connecting |
+| `tcp_connected` | says `EMPTY` while still connecting, `NONE` once open, or why it failed |
+| `tcp_send` | sends what fits and says how much that was; `NO_ROOM` when the system's buffer is full |
+| `tcp_receive` | reads what is there; `EMPTY` when nothing is, `ENDED` once the other side is done sending |
+| `tcp_finish` | ends this side's sending; reading goes on |
+| `tcp_close` | closes the socket |
+
+A connection that nobody answers is `REFUSED`, and one that breaks is `RESET`. Closing a socket with bytes still unread breaks the connection for the other side, so read until `ENDED` before closing. Small sends go out at once instead of being gathered.
+
+`sockets_wait` waits for up to 64 sockets, UDP and TCP together. Make each entry with `udp_watch` or `tcp_watch`, say whether to wait for reading, writing or both, and give a limit in nanoseconds, or a negative one for none. A connecting socket is ready for writing when it has opened or failed.
+
+These connections are not encrypted, and there is no limit on how long the other side may stay silent; whatever is built on them brings both.
+
 ## Connections
 
 Lathe's transport runs over UDP. A client connects in four packets:

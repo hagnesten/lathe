@@ -387,6 +387,7 @@
     <ClCompile Include="src\os\memory\runnable\runnable.cpp" />
     <ClCompile Include="src\os\network\addresses\addresses.cpp" />
     <ClCompile Include="src\os\network\sockets\sockets.cpp" />
+    <ClCompile Include="src\os\network\tcp\tcp.cpp" />
     <ClCompile Include="src\os\process\arguments\arguments.cpp" />
     <ClCompile Include="src\os\process\console\console.cpp" />
     <ClCompile Include="src\os\process\control\control.cpp" />
@@ -810,6 +811,7 @@
     <ClCompile Include="src\tests\tabbing_tests\tabbing_tests.cpp" />
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
     <ClCompile Include="src\tests\targeting_tests\targeting_tests.cpp" />
+    <ClCompile Include="src\tests\tcp_tests\tcp_tests.cpp" />
     <ClCompile Include="src\tests\templating_tests\templating_tests.cpp" />
     <ClCompile Include="src\tests\text_tests\text_tests.cpp" />
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
@@ -1355,6 +1357,7 @@
     <ClInclude Include="src\os\memory\runnable\runnable.h" />
     <ClInclude Include="src\os\network\addresses\addresses.h" />
     <ClInclude Include="src\os\network\sockets\sockets.h" />
+    <ClInclude Include="src\os\network\tcp\tcp.h" />
     <ClInclude Include="src\os\process\arguments\arguments.h" />
     <ClInclude Include="src\os\process\console\console.h" />
     <ClInclude Include="src\os\process\control\control.h" />
@@ -1808,6 +1811,7 @@
     <ClInclude Include="src\tests\tabbing_tests\tabbing_tests.h" />
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
     <ClInclude Include="src\tests\targeting_tests\targeting_tests.h" />
+    <ClInclude Include="src\tests\tcp_tests\tcp_tests.h" />
     <ClInclude Include="src\tests\templating_tests\templating_tests.h" />
     <ClInclude Include="src\tests\text_tests\text_tests.h" />
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />

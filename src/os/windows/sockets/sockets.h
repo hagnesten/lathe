@@ -9,18 +9,26 @@
 #define WIN32_SOCKET_FAILED -1
 #define WIN32_AF_INET 2
 #define WIN32_AF_INET6 23
+#define WIN32_SOCK_STREAM 1
 #define WIN32_SOCK_DGRAM 2
+#define WIN32_IPPROTO_TCP 6
+#define WIN32_TCP_NODELAY 1
+#define WIN32_SHUT_SEND 1
 #define WIN32_IPPROTO_UDP 17
 #define WIN32_IPPROTO_IPV6 41
 #define WIN32_IPV6_V6ONLY 27
 #define WIN32_SOL_SOCKET 0xFFFF
+#define WIN32_SO_EXCLUSIVEADDRUSE -5
 #define WIN32_SO_SNDBUF 0x1001
 #define WIN32_SO_RCVBUF 0x1002
+#define WIN32_SO_ERROR 0x1007
 #define WIN32_FIONBIO 0x8004667Eu
 #define WIN32_SIO_UDP_CONNRESET 0x9800000Cu
 #define WIN32_SIO_UDP_NETRESET 0x9800000Fu
 #define WIN32_WSA_FLAG_NO_HANDLE_INHERIT 0x80u
+#define WIN32_HANDLE_FLAG_INHERIT 0x1u
 #define WIN32_POLLRDNORM 0x0100
+#define WIN32_POLLWRNORM 0x0010
 #define WIN32_POLLERR 0x0001
 #define WIN32_POLLHUP 0x0002
 #define WIN32_POLLNVAL 0x0004
@@ -34,6 +42,7 @@
 #define WIN32_WSAEADDRNOTAVAIL 10049
 #define WIN32_WSAENETUNREACH 10051
 #define WIN32_WSAENETRESET 10052
+#define WIN32_WSAECONNABORTED 10053
 #define WIN32_WSAECONNRESET 10054
 #define WIN32_WSAENOBUFS 10055
 #define WIN32_WSAEHOSTUNREACH 10065
@@ -75,11 +84,27 @@ extern "C" {
 
 	__declspec ( dllimport ) int32_t __stdcall bind ( uint64_t socket, const void* name, int32_t size );
 
+	__declspec ( dllimport ) int32_t __stdcall listen ( uint64_t socket, int32_t waiting );
+
+	__declspec ( dllimport ) uint64_t __stdcall accept ( uint64_t socket, void* name, int32_t* size );
+
+	__declspec ( dllimport ) int32_t __stdcall connect ( uint64_t socket, const void* name, int32_t size );
+
+	__declspec ( dllimport ) int32_t __stdcall shutdown ( uint64_t socket, int32_t how );
+
+	__declspec ( dllimport ) int32_t __stdcall send ( uint64_t socket, const char* bytes, int32_t size, int32_t flags );
+
+	__declspec ( dllimport ) int32_t __stdcall recv ( uint64_t socket, char* bytes, int32_t size, int32_t flags );
+
 	__declspec ( dllimport ) int32_t __stdcall sendto ( uint64_t socket, const char* bytes, int32_t size, int32_t flags, const void* to, int32_t to_size );
 
 	__declspec ( dllimport ) int32_t __stdcall recvfrom ( uint64_t socket, char* bytes, int32_t size, int32_t flags, void* from, int32_t* from_size );
 
 	__declspec ( dllimport ) int32_t __stdcall getsockname ( uint64_t socket, void* name, int32_t* size );
+
+	__declspec ( dllimport ) int32_t __stdcall getpeername ( uint64_t socket, void* name, int32_t* size );
+
+	__declspec ( dllimport ) int32_t __stdcall getsockopt ( uint64_t socket, int32_t level, int32_t name, char* value, int32_t* size );
 
 	__declspec ( dllimport ) int32_t __stdcall setsockopt ( uint64_t socket, int32_t level, int32_t name, const char* value, int32_t size );
 
