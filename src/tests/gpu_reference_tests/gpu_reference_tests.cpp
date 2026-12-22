@@ -640,6 +640,42 @@ void tests::reference_matches_vulkan_on_scenes ( check& report ) {
 
 }
 
+void tests::uploads_start_small_and_grow ( check& report ) {
+
+	const int64_t sizes [ 6 ] = { 65536, 1000000, 1000000, 4000000, 8000000, 40000000 };
+	const int64_t totals [ 6 ] = { GPU_UPLOAD_LEAST, GPU_UPLOAD_LEAST * 3ll, GPU_UPLOAD_LEAST * 3ll, GPU_UPLOAD_LEAST * 7ll, GPU_UPLOAD_LEAST * 15ll, GPU_UPLOAD_LEAST * 15ll + 40042496 };
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	for ( int32_t frame = 0; frame < GPU_FRAMES_IN_FLIGHT * 2; frame++ ) {
+
+		gpu::frame_begin ( on );
+
+		for ( int32_t i = 0; i < 6; i++ ) {
+
+			int64_t before = gpu::memory_used ( on ).bytes [ static_cast < int32_t > ( gpu::memory_kind::UPLOAD ) ];
+			gpu::upload_slice room = gpu::upload ( on, sizes [ i ] );
+			int64_t now = gpu::memory_used ( on ).bytes [ static_cast < int32_t > ( gpu::memory_kind::UPLOAD ) ];
+
+			report.expect ( room.write != nullptr, "there is room for each upload" );
+
+			if ( frame == 0 )
+				report.same ( now, totals [ i ], "a frame that sends little makes little, and more is made in growing steps" );
+			else if ( frame >= GPU_FRAMES_IN_FLIGHT )
+				report.same ( now, before, "and later frames use it again" );
+
+		}
+
+		gpu::frame_end ( on );
+
+	}
+
+	gpu::device_close ( on );
+
+}
+
 void tests::gpu_reference_tests ( suite& into ) {
 
 	into.add ( "reference_device_opens_without_hardware", reference_device_opens_without_hardware );
@@ -647,5 +683,6 @@ void tests::gpu_reference_tests ( suite& into ) {
 	into.add ( "reference_draws_the_triangle_test", reference_draws_the_triangle_test );
 	into.add ( "reference_passes_over_an_area_leave_the_rest", reference_passes_over_an_area_leave_the_rest );
 	into.add ( "reference_matches_vulkan_on_scenes", reference_matches_vulkan_on_scenes );
+	into.add ( "uploads_start_small_and_grow", uploads_start_small_and_grow );
 
 }

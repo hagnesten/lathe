@@ -27,6 +27,8 @@ namespace tests {
 
 	void reference_matches_vulkan_on_scenes ( check& report );
 
+	void uploads_start_small_and_grow ( check& report );
+
 	void gpu_reference_tests ( suite& into );
 
 }
