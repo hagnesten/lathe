@@ -13,6 +13,10 @@ namespace tests {
 
 	void a_wall_hides_only_what_nobody_can_see_soon ( check& report );
 
+	void a_wall_on_a_floor_hides_who_stands_there ( check& report );
+
+	void still_ground_closes_the_gap_under_a_wall ( check& report );
+
 	void a_hidden_player_could_not_have_been_seen ( check& report );
 
 	void a_player_behind_a_wall_is_not_sent_until_just_before_it_shows ( check& report );

@@ -11,6 +11,7 @@ void net::sight_walls ( sight_book& of, world::world& in ) {
 	world::query_chunk chunk;
 
 	of.walls.clear ( );
+	of.floors.clear ( );
 
 	if ( in.types.net_wall < 0 )
 		return;
@@ -23,8 +24,6 @@ void net::sight_walls ( sight_book& of, world::world& in ) {
 
 			const uint8_t* cell = static_cast < const uint8_t* > ( chunk.arrays [ 0 ] ) + static_cast < int64_t > ( r ) * TYPES_NET_WALL_SIZE;
 			const uint8_t* collider = in.types.collider_3d >= 0 ? world::world_read ( in, chunk.ids [ r ], in.types.collider_3d ) : nullptr;
-			world::placed_transform placed = world::transforms_world ( in, chunk.ids [ r ] );
-			sight_wall made;
 			float values [ 6 ] = { };
 			uint32_t shape = TYPES_COLLIDER_BOX;
 
@@ -43,17 +42,48 @@ void net::sight_walls ( sight_book& of, world::world& in ) {
 			if ( ( !own && !collider ) || shape != TYPES_COLLIDER_BOX )
 				continue;
 
-			stock::vector3 scale = placed.scale;
-			stock::vector3 center = stock::rotate ( placed.rotation, stock::vector3 { values [ 3 ], values [ 4 ], values [ 5 ] } * scale );
+			of.walls.push ( sight_box ( in, chunk.ids [ r ], values ) );
+			sight_floor ( of, of.walls.back ( ) );
 
-			made.turn = stock::normalize ( placed.rotation );
-			made.half [ 0 ] = stock::abs ( values [ 0 ] * scale.x ) * 0.5f;
-			made.half [ 1 ] = stock::abs ( values [ 1 ] * scale.y ) * 0.5f;
-			made.half [ 2 ] = stock::abs ( values [ 2 ] * scale.z ) * 0.5f;
-			made.center [ 0 ] = placed.position.x + static_cast < double > ( center.x );
-			made.center [ 1 ] = placed.position.y + static_cast < double > ( center.y );
-			made.center [ 2 ] = placed.position.z + static_cast < double > ( center.z );
-			of.walls.push ( made );
+		}
+
+	}
+
+	if ( !of.walls.empty ( ) && in.types.collider_3d >= 0 )
+		sight_ground ( of, in );
+
+}
+
+void net::sight_ground ( sight_book& of, world::world& in ) {
+
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	world::query_add ( all, in.types.collider_3d, world::query_access::READ );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			const uint8_t* cell = static_cast < const uint8_t* > ( chunk.arrays [ 0 ] ) + static_cast < int64_t > ( r ) * TYPES_COLLIDER_3D_SIZE;
+			const uint8_t* body = in.types.rigid_body_3d >= 0 ? world::world_read ( in, chunk.ids [ r ], in.types.rigid_body_3d ) : nullptr;
+			uint32_t kind = TYPES_BODY_STATIC;
+			uint32_t shape = 0;
+			float values [ 6 ] = { };
+
+			stock::bytes_copy ( &shape, cell, 4 );
+			stock::bytes_copy ( values, cell + 4, 12 );
+			stock::bytes_copy ( values + 3, cell + 24, 12 );
+
+			if ( body )
+				stock::bytes_copy ( &kind, body, 4 );
+
+			bool solid = shape == TYPES_COLLIDER_BOX && cell [ 48 ] == 0;
+			bool moves = kind != TYPES_BODY_STATIC || ( in.types.net_sight >= 0 && world::world_has ( in, chunk.ids [ r ], in.types.net_sight ) );
+
+			if ( solid && !moves )
+				sight_floor ( of, sight_box ( in, chunk.ids [ r ], values ) );
 
 		}
 
@@ -61,6 +91,30 @@ void net::sight_walls ( sight_book& of, world::world& in ) {
 
 }
 
+net::sight_wall net::sight_box ( const world::world& in, world::entity one, const float* values ) {
+
+	world::placed_transform placed = world::transforms_world ( in, one );
+	stock::vector3 center = stock::rotate ( placed.rotation, stock::vector3 { values [ 3 ], values [ 4 ], values [ 5 ] } * placed.scale );
+	sight_wall made;
+
+	made.turn = stock::normalize ( placed.rotation );
+	made.half [ 0 ] = stock::abs ( values [ 0 ] * placed.scale.x ) * 0.5f;
+	made.half [ 1 ] = stock::abs ( values [ 1 ] * placed.scale.y ) * 0.5f;
+	made.half [ 2 ] = stock::abs ( values [ 2 ] * placed.scale.z ) * 0.5f;
+	made.center [ 0 ] = placed.position.x + static_cast < double > ( center.x );
+	made.center [ 1 ] = placed.position.y + static_cast < double > ( center.y );
+	made.center [ 2 ] = placed.position.z + static_cast < double > ( center.z );
+
+	return made;
+
+}
+
+void net::sight_floor ( sight_book& of, const sight_wall& box ) {
+
+	if ( box.half [ 0 ] > SIGHT_ROOM && box.half [ 2 ] > SIGHT_ROOM && stock::rotate ( box.turn, stock::vector3 { 0.0f, 1.0f, 0.0f } ).y >= SIGHT_LEVEL )
+		of.floors.push ( box );
+
+}
 void net::sight_body_read ( sight_body& of, const world::world& in, world::entity who ) {
 
 	const uint8_t* cell = in.types.net_sight >= 0 ? world::world_read ( in, who, in.types.net_sight ) : nullptr;
@@ -123,6 +177,53 @@ void net::sight_extent ( const uint8_t* collider, stock::vector3 scale, float* o
 	out [ 0 ] = round;
 	out [ 1 ] = shape == TYPES_COLLIDER_SPHERE ? round : stock::max ( round, size [ 4 ] * sizes.y * 0.5f );
 	out [ 2 ] = round;
+
+}
+
+void net::sight_stand ( const sight_book& of, sight_body& body ) {
+
+	double raised = 0.0;
+
+	body.drop = SIGHT_FAR;
+
+	if ( stock::rotate ( body.turn, stock::vector3 { 0.0f, 1.0f, 0.0f } ).y < SIGHT_LEVEL )
+		return;
+
+	for ( const sight_wall& floor : of.floors ) {
+
+		double above = body.center [ 1 ] - static_cast < double > ( body.half [ 1 ] ) - floor.center [ 1 ] - static_cast < double > ( floor.half [ 1 ] );
+		sight_body tried = body;
+		sight_span span;
+
+		if ( above < -static_cast < double > ( SIGHT_ROOM + SIGHT_SINK ) )
+			continue;
+
+		sight_place ( floor, body, 0.0f, span );
+		tried.edge = stock::min ( stock::min ( floor.half [ 0 ] + span.body [ 0 ] [ 0 ], floor.half [ 0 ] - span.body [ 1 ] [ 0 ] ), stock::min ( floor.half [ 2 ] + span.body [ 0 ] [ 2 ], floor.half [ 2 ] - span.body [ 1 ] [ 2 ] ) );
+		tried.drop = stock::max ( 0.0f, static_cast < float > ( above ) - SIGHT_GAP );
+
+		float fall = sight_fall ( tried, SIGHT_LEAD_MOST );
+		float before = sight_fall ( body, SIGHT_LEAD_MOST );
+
+		if ( tried.edge <= 0.0f || fall > before || ( fall == before && tried.drop >= body.drop ) )
+			continue;
+
+		body.drop = tried.drop;
+		body.edge = tried.edge;
+		raised = stock::max ( 0.0, static_cast < double > ( SIGHT_GAP ) - above );
+
+	}
+
+	body.center [ 1 ] += raised * 0.5;
+	body.half [ 1 ] -= static_cast < float > ( raised * 0.5 );
+
+}
+
+float net::sight_fall ( const sight_body& of, float lead ) {
+
+	float late = of.speed > 0.0f ? stock::max ( 0.0f, lead - of.edge / of.speed ) : 0.0f;
+
+	return stock::min ( of.climb * lead, of.drop + of.climb * late );
 
 }
 
@@ -220,21 +321,27 @@ void net::sight_place ( const sight_wall& wall, const sight_body& one, float lea
 	stock::vector3 middle = stock::rotate ( back, offset );
 	const float centers [ 3 ] = { middle.x, middle.y, middle.z };
 	const float moves [ 3 ] = { one.speed * lead, one.climb * lead, one.speed * lead };
+	const float returns [ 3 ] = { moves [ 0 ], sight_fall ( one, lead ), moves [ 2 ] };
 	float halves [ 3 ] = { };
-	float reaches [ 3 ] = { };
+	float reaches [ 2 ] [ 3 ] = { };
 
 	for ( int32_t axis = 0; axis < 3; axis++ ) {
 
 		stock::vector3 unit = { axis == 0 ? 1.0f : 0.0f, axis == 1 ? 1.0f : 0.0f, axis == 2 ? 1.0f : 0.0f };
 		stock::vector3 side = stock::abs ( stock::rotate ( back, stock::rotate ( one.turn, unit ) ) ) * one.half [ axis ];
-		stock::vector3 move = stock::abs ( stock::rotate ( back, unit ) ) * moves [ axis ];
+		stock::vector3 way = stock::rotate ( back, unit );
+		const float parts [ 3 ] = { way.x, way.y, way.z };
 
 		halves [ 0 ] += side.x;
 		halves [ 1 ] += side.y;
 		halves [ 2 ] += side.z;
-		reaches [ 0 ] += move.x;
-		reaches [ 1 ] += move.y;
-		reaches [ 2 ] += move.z;
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			reaches [ 0 ] [ i ] += stock::max ( parts [ i ] * returns [ axis ], -parts [ i ] * moves [ axis ] );
+			reaches [ 1 ] [ i ] += stock::max ( parts [ i ] * moves [ axis ], -parts [ i ] * returns [ axis ] );
+
+		}
 
 	}
 
@@ -242,8 +349,8 @@ void net::sight_place ( const sight_wall& wall, const sight_body& one, float lea
 
 		out.body [ 0 ] [ i ] = centers [ i ] - halves [ i ];
 		out.body [ 1 ] [ i ] = centers [ i ] + halves [ i ];
-		out.reach [ 0 ] [ i ] = out.body [ 0 ] [ i ] - reaches [ i ];
-		out.reach [ 1 ] [ i ] = out.body [ 1 ] [ i ] + reaches [ i ];
+		out.reach [ 0 ] [ i ] = out.body [ 0 ] [ i ] - reaches [ 0 ] [ i ];
+		out.reach [ 1 ] [ i ] = out.body [ 1 ] [ i ] + reaches [ 1 ] [ i ];
 
 	}
 

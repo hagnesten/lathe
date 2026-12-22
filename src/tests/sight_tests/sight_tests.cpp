@@ -101,18 +101,125 @@ void tests::a_wall_hides_only_what_nobody_can_see_soon ( check& report ) {
 
 }
 
+void tests::a_wall_on_a_floor_hides_who_stands_there ( check& report ) {
+
+	net::sight_book book;
+	net::sight_wall floor;
+	net::sight_wall wall;
+	bool hidden [ 5 ] = { };
+
+	floor.half [ 0 ] = 20.0f;
+	floor.half [ 1 ] = 0.5f;
+	floor.half [ 2 ] = 20.0f;
+	floor.center [ 1 ] = -0.5;
+	wall.half [ 0 ] = 10.0f;
+	wall.half [ 1 ] = 3.0f;
+	wall.half [ 2 ] = 0.2f;
+	wall.center [ 1 ] = 3.0;
+	book.walls.push ( wall );
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		net::sight_body near = sight_standing ( 0.0, 0.9, -5.0, 1 );
+		net::sight_body far = sight_standing ( 0.0, 0.9, 5.0, 2 );
+
+		near.half [ 1 ] = far.half [ 1 ] = 0.9f + SIGHT_ROOM;
+		far.lead = 0.25f;
+		book.walls [ 0 ].center [ 1 ] = i == 2 ? 3.1 : 3.0;
+
+		if ( i == 1 )
+			net::sight_floor ( book, floor );
+
+		if ( i == 3 )
+			book.floors [ 0 ].half [ 2 ] = 6.5f;
+
+		if ( i == 4 )
+			book.floors [ 0 ].half [ 2 ] = 7.6f;
+
+		net::sight_stand ( book, near );
+		net::sight_stand ( book, far );
+		hidden [ i ] = net::sight_between ( book.walls [ 0 ], near, far );
+
+	}
+
+	report.expect ( !hidden [ 0 ], "a wall that ends at the ground leaves a view under it for players taken half a meter larger than they are" );
+	report.expect ( hidden [ 1 ], "unless a floor is there, below which nobody can see or be seen" );
+	report.expect ( !hidden [ 2 ], "a wall 10 cm above the floor is seen under" );
+	report.expect ( !hidden [ 3 ], "and so is one whose floor ends 1 m behind a player who may run 2 m and fall off it" );
+	report.expect ( hidden [ 4 ], "but not when the floor reaches 2.1 m further" );
+
+}
+
+void tests::still_ground_closes_the_gap_under_a_wall ( check& report ) {
+
+	world::world in;
+
+	world::world_start ( in );
+	world::world_create ( in );
+
+	const world::type_registry& types = in.types;
+	const int32_t parts [ 3 ] = { types.position, types.collider_3d, types.rigid_body_3d };
+	const double places [ 4 ] [ 3 ] = { { 0.0, -0.5, 0.0 }, { 0.0, 3.0, 0.0 }, { 0.0, 0.9, -5.0 }, { 0.0, 0.9, 5.0 } };
+	const float sizes [ 4 ] [ 3 ] = { { 40.0f, 1.0f, 40.0f }, { 20.0f, 6.0f, 0.4f }, { 0.6f, 1.8f, 0.6f }, { 0.6f, 1.8f, 0.6f } };
+	const uint32_t kinds [ 3 ] = { TYPES_BODY_STATIC, TYPES_BODY_KINEMATIC, TYPES_BODY_STATIC };
+	world::entity made [ 4 ];
+	bool hidden [ 3 ] = { };
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		made [ i ] = world::world_create_with ( in, parts, i == 0 ? 3 : 2 );
+		stock::bytes_copy ( world::world_write ( in, made [ i ], types.position ), places [ i ], 24 );
+		stock::bytes_copy ( world::world_write ( in, made [ i ], types.collider_3d ) + 4, sizes [ i ], 12 );
+
+	}
+
+	world::world_add ( in, made [ 1 ], types.net_wall );
+	world::world_add ( in, made [ 2 ], types.net_sight );
+	world::world_add ( in, made [ 3 ], types.net_sight );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		net::sight_book book;
+		net::sight_body ends [ 2 ];
+
+		stock::bytes_copy ( world::world_write ( in, made [ 0 ], types.rigid_body_3d ), &kinds [ i ], 4 );
+		world::world_write ( in, made [ 0 ], types.collider_3d ) [ 48 ] = i == 2 ? 1 : 0;
+		net::sight_walls ( book, in );
+
+		for ( int32_t e = 0; e < 2; e++ ) {
+
+			net::sight_body_read ( ends [ e ], in, made [ 2 + e ] );
+			ends [ e ].lead = 0.25f;
+			net::sight_stand ( book, ends [ e ] );
+
+		}
+
+		hidden [ i ] = book.walls.count ( ) == 1 && net::sight_between ( book.walls [ 0 ], ends [ 0 ], ends [ 1 ] );
+
+	}
+
+	report.expect ( hidden [ 0 ], "a wall standing on a still floor hides, though only the wall is marked" );
+	report.expect ( !hidden [ 1 ], "a floor that moves does not count" );
+	report.expect ( !hidden [ 2 ], "nor does a sensor, which a player falls through" );
+
+}
+
 void tests::a_hidden_player_could_not_have_been_seen ( check& report ) {
 
 	stock::random_state dice = stock::random_seeded ( 4711 );
 	int32_t hidden = 0;
+	int32_t standing = 0;
 	int32_t open = 0;
 	int32_t lines = 0;
 	int32_t seen = 0;
 
 	for ( int32_t round = 0; round < 4000; round++ ) {
 
+		net::sight_book book;
 		net::sight_wall wall;
+		net::sight_wall floor;
 		net::sight_body ends [ 2 ];
+		bool floored = round % 2 == 1;
 
 		wall.turn = stock::normalize ( stock::quaternion { stock::random_between ( dice, -0.2f, 0.2f ), stock::random_between ( dice, -1.0f, 1.0f ), stock::random_between ( dice, -0.2f, 0.2f ), stock::random_between ( dice, -1.0f, 1.0f ) } );
 		wall.half [ 0 ] = stock::random_between ( dice, 2.0f, 12.0f );
@@ -124,6 +231,20 @@ void tests::a_hidden_player_could_not_have_been_seen ( check& report ) {
 			ends [ e ] = sight_standing ( stock::random_between ( dice, -12.0f, 12.0f ), stock::random_between ( dice, -2.0f, 2.0f ), stock::random_between ( dice, -12.0f, 12.0f ), 1 + e );
 			ends [ e ].turn = stock::normalize ( stock::quaternion { 0.0f, stock::random_between ( dice, -1.0f, 1.0f ), 0.0f, 1.0f } );
 			ends [ e ].lead = stock::random_between ( dice, 0.0f, 0.3f );
+
+		}
+
+		floor.half [ 0 ] = floor.half [ 2 ] = 40.0f;
+		floor.half [ 1 ] = 1.0f;
+		floor.center [ 1 ] = -3.0;
+
+		if ( floored ) {
+
+			net::sight_floor ( book, floor );
+			wall.turn = stock::normalize ( stock::quaternion { 0.0f, wall.turn.y, 0.0f, wall.turn.w } );
+			wall.center [ 1 ] = -2.0 + static_cast < double > ( wall.half [ 1 ] );
+			net::sight_stand ( book, ends [ 0 ] );
+			net::sight_stand ( book, ends [ 1 ] );
 
 		}
 
@@ -139,6 +260,7 @@ void tests::a_hidden_player_could_not_have_been_seen ( check& report ) {
 		}
 
 		hidden++;
+		standing += floored ? 1 : 0;
 
 		for ( int32_t line = 0; line < 20; line++ ) {
 
@@ -154,7 +276,7 @@ void tests::a_hidden_player_could_not_have_been_seen ( check& report ) {
 				places [ e ] [ 0 ] = one.center [ 0 ] + part.x + stock::random_between ( dice, -0.7f, 0.7f ) * one.speed * lead;
 				places [ e ] [ 1 ] = one.center [ 1 ] + part.y + stock::random_between ( dice, -1.0f, 1.0f ) * one.climb * lead;
 				places [ e ] [ 2 ] = one.center [ 2 ] + part.z + stock::random_between ( dice, -0.7f, 0.7f ) * one.speed * lead;
-				reached = reached && !sight_line_blocked ( wall, one.center, places [ e ] );
+				reached = reached && !sight_line_blocked ( wall, one.center, places [ e ] ) && ( !floored || places [ e ] [ 1 ] > -2.0 );
 
 			}
 
@@ -165,7 +287,7 @@ void tests::a_hidden_player_could_not_have_been_seen ( check& report ) {
 
 	}
 
-	report.expect ( hidden > 200 && open > 200 && lines > 1000, stock::text ( stock::writer ( ).number ( hidden ).add ( " pairs hidden and " ).number ( open ).add ( " not, among walls and players at random" ).get ( ) ).get ( ) );
+	report.expect ( hidden > 200 && standing > 100 && open > 200 && lines > 1000, stock::text ( stock::writer ( ).number ( hidden ).add ( " pairs hidden, " ).number ( standing ).add ( " of them on a floor, and " ).number ( open ).add ( " not, among walls and players at random" ).get ( ) ).get ( ) );
 	report.same ( seen, 0, stock::text ( stock::writer ( ).add ( "none of " ).number ( lines ).add ( " lines between points the hidden players could reach is open" ).get ( ) ).get ( ) );
 
 }
@@ -302,6 +424,8 @@ void tests::the_wall_that_hid_a_pair_is_tried_first ( check& report ) {
 void tests::sight_tests ( suite& into ) {
 
 	into.add ( "a_wall_hides_only_what_nobody_can_see_soon", a_wall_hides_only_what_nobody_can_see_soon );
+	into.add ( "a_wall_on_a_floor_hides_who_stands_there", a_wall_on_a_floor_hides_who_stands_there );
+	into.add ( "still_ground_closes_the_gap_under_a_wall", still_ground_closes_the_gap_under_a_wall );
 	into.add ( "a_hidden_player_could_not_have_been_seen", a_hidden_player_could_not_have_been_seen );
 	into.add ( "a_player_behind_a_wall_is_not_sent_until_just_before_it_shows", a_player_behind_a_wall_is_not_sent_until_just_before_it_shows );
 	into.add ( "teammates_are_always_sent", teammates_are_always_sent );

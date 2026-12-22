@@ -263,6 +263,7 @@ void net::publisher_look ( publisher& of, world::world& in ) {
 		sight_body_read ( body, in, one.local );
 		body.net = one.net;
 		body.lead = one.owner >= 0 && one.owner < of.viewers.count ( ) ? of.viewers [ one.owner ].lead : 0.0f;
+		sight_stand ( of.sight, body );
 
 	}
 

@@ -133,6 +133,8 @@ A cheat can draw every player the server has told its client about, so do not te
 
 An entity with `net_sight` is left out for a player whose own entity also has it while one wall stands between the two, whichever way either of them moves in the time it takes to tell the client: twice the round trip, one snapshot and 100 ms, at most half a second in all. It is sent before it can come into view, and stays for a quarter of a second after it was last in reach of it. Both are taken half a meter larger than their colliders on every side.
 
+A wall that stands on the ground hides whoever stands behind it, because nobody can fall lower than the ground. The ground is any level box `collider_3d` that does not move and is not a sensor; it needs no mark. On ground of another shape, such as a mesh or a slope, give an entity `net_wall` with a flat `size` just below the feet, or the filter reckons that a player may fall and be seen under the wall. The same holds near an edge that a player could run off in that time. A player who can jump may also be seen over a low wall: at the default `climb` of 5 a wall has to stand about 5 m high to hide someone 1.8 m tall for sure.
+
 Only a single box is counted as cover, so two walls that meet leave a line between them; give a long wall made of pieces one `net_wall` that spans them. Leave glass and fences without one. A player whose entity is gone, such as a dead one, is sent everyone. A hidden entity does not exist on the client, so send the sounds it should still make as events with a place.
 
 ## Network events
