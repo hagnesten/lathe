@@ -86,9 +86,9 @@ bool workshop::sheets_pixels ( const action_values& given, double fallback, doub
 	stock::text letters ( value );
 	stock::scanned got = stock::scan_real ( letters.get ( ), letters.size ( ), out );
 
-	if ( !got.fine || got.used != letters.size ( ) || !( out >= 0.01 ) || !( out <= 100000.0 ) ) {
+	if ( !got.fine || got.used != letters.size ( ) || !( out >= SHEETS_PIXELS_LEAST ) || !( out <= SHEETS_PIXELS_MOST ) ) {
 
-		why = stock::text ( "pixels is how many of the file's pixels make one unit, from 0.01 up" );
+		why = stock::writer ( ).add ( "pixels is how many of the file's pixels make one unit, from " ).real ( SHEETS_PIXELS_LEAST ).add ( " to " ).number ( SHEETS_PIXELS_MOST ).take ( );
 
 		return false;
 

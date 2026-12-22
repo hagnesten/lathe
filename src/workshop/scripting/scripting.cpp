@@ -31,6 +31,7 @@ void workshop::scripting_register ( action_registry& registry ) {
 	actions_rows ( registry, rows );
 
 }
+
 bool workshop::scripting_split ( const stock::text& line, stock::text& keeps, stock::text& command ) {
 
 	int32_t size = line.size ( );

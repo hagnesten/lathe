@@ -50,7 +50,7 @@ bool program::feeding_read ( const stock::text& path, stock::list < feed_step >&
 
 		if ( out.count ( ) >= FEEDING_STEPS_MOST ) {
 
-			why = stock::text ( "a feed holds at most 100000 steps" );
+			why = stock::writer ( ).add ( "a feed holds at most " ).number ( FEEDING_STEPS_MOST ).add ( " steps" ).take ( );
 
 			return false;
 

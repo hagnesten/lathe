@@ -2085,6 +2085,7 @@ void workshop::shell_brought ( shell& made ) {
 	made.log.push ( stock::text ( stock::writer ( ).add ( "content: " ).number ( run.scan.found ).add ( " assets, " ).number ( run.scan.made ).add ( " new, " ).number ( run.scan.adopted ).add ( " moved, " ).number ( run.scan.renewed ).add ( " given new ids, " ).number ( run.scan.dropped ).add ( " left behind removed" ).get ( ) ) );
 
 }
+
 void workshop::shell_say ( shell& made, const char* words ) {
 
 	made.status = stock::text ( words ? words : "" );

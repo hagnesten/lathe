@@ -214,7 +214,7 @@ int32_t workshop::views_picker ( shell& made, double* rgba ) {
 
 	if ( moved == NUMBER_WRONG ) {
 
-		shell_say ( made, "intensity is a number of stops from 0 to 10" );
+		shell_say ( made, stock::writer ( ).add ( "intensity is a number of stops from 0 to " ).number ( static_cast < int32_t > ( PICKING_STOPS_MOST ) ).get ( ) );
 		made.status_wrong = true;
 
 	} else if ( moved != NUMBER_NONE ) {

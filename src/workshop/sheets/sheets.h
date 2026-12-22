@@ -7,6 +7,8 @@
 #include "workshop/actions/actions.h"
 
 #define SHEETS_PIXELS 16
+#define SHEETS_PIXELS_LEAST 0.01
+#define SHEETS_PIXELS_MOST 100000
 #define SHEETS_FILE_MOST 268435456ll
 
 namespace workshop {

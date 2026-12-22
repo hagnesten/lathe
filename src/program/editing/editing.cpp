@@ -1099,6 +1099,7 @@ void program::editing_settle_frames ( workshop::shell& made, int32_t width, int3
 		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
 
 }
+
 void program::editing_carry ( doing_state& state, workshop::shell& made, float width, float height, const char* carry ) {
 
 	if ( !carry || !state.at.game || !made.scene_drop.seen || !made.tree_drop.seen )

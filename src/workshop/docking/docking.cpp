@@ -211,6 +211,7 @@ stock::text workshop::dock_workspace_names ( const char* last ) {
 	return out.take ( );
 
 }
+
 bool workshop::dock_where ( const dock_layout& layout, int32_t view, int32_t& group, int32_t& index ) {
 
 	for ( int32_t at = 0; at < layout.parts.count ( ); at++ ) {
