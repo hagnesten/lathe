@@ -37,7 +37,12 @@ void tests::project_reads_and_resolves_paths ( check& report ) {
 
 	bool read = workshop::project_read ( out.out.get ( ), out.out.size ( ), back, why );
 
-	report.expect ( read && back.name == "Ember" && back.scene == "levels/first.scene" && back.module == "../module" && back.actions == "keys.actions" && back.width == 1920 && back.height == 1080, why.empty ( ) ? "a project reads back as it was written" : why.get ( ) );
+	report.expect ( read, why.get ( ) );
+	report.same ( back.name, made.name.get ( ), "a project reads back its name" );
+	report.same ( back.scene, made.scene.get ( ), "its first scene" );
+	report.same ( back.module, made.module.get ( ), "its game code" );
+	report.same ( back.actions, made.actions.get ( ), "its controls" );
+	report.expect ( back.width == 1920 && back.height == 1080, "and its window" );
 
 	back.folder = stock::text ( "C:/games/ember/project" );
 	report.expect ( workshop::project_path ( back, back.scene ) == "C:/games/ember/project/levels/first.scene", "paths are taken from the project's own folder" );

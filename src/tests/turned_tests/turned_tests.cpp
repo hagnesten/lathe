@@ -157,8 +157,16 @@ void tests::turned_sheets_read_back_what_they_write ( check& report ) {
 	stock::text written = content::turned_text ( sheet );
 	bool read = content::turned_parse ( written.get ( ), written.size ( ), back, why );
 
-	report.expect ( read && back.model == "art/hero.glb" && back.clips.count ( ) == 2 && back.clips [ 1 ] == "Run Fast" && back.yaws.count ( ) == 2 && back.yaws [ 1 ] == 90.0f && back.pitch == 30.0f && back.rate == 8.0f && back.cell == 48 && !back.lit && back.palette == sheet.palette && back.outline == sheet.outline, read ? written.get ( ) : why.get ( ) );
-	report.expect ( read && back.source == sheet.source && back.settings == settings && back.columns == 8 && back.rows == 4 && back.pixels == 20.5f && back.pivot [ 1 ] == 0.125f && back.near == -0.75f && back.far == 0.5f && back.made.count ( ) == 1 && back.made [ 0 ].clip == "Run Fast" && back.made [ 0 ].frames == 5, "what a turn found is kept: the hashes, the cells, the scale, the pivot, the depth range and the rows" );
+	if ( !report.expect ( read, why.get ( ) ) )
+		return;
+
+	report.expect ( back.model == "art/hero.glb" && back.clips.count ( ) == 2 && back.clips [ 1 ] == "Run Fast", "a sheet reads back its model and clips" );
+	report.expect ( back.yaws.count ( ) == 2 && back.yaws [ 1 ] == 90.0f && back.pitch == 30.0f && back.rate == 8.0f && back.cell == 48, "its angles, rate and cell" );
+	report.expect ( !back.lit && back.palette == sheet.palette && back.outline == sheet.outline, "and its colors" );
+	report.expect ( back.source == sheet.source && back.settings == settings, "what a turn found is kept: the hashes" );
+	report.expect ( back.columns == 8 && back.rows == 4 && back.pixels == 20.5f && back.pivot [ 1 ] == 0.125f, "the cells, the scale and the pivot" );
+	report.expect ( back.near == -0.75f && back.far == 0.5f, "the depth range" );
+	report.expect ( back.made.count ( ) == 1 && back.made [ 0 ].clip == "Run Fast" && back.made [ 0 ].frames == 5, "and the rows" );
 	report.expect ( content::turned_settings_hash ( back ) == settings, "the settings read back hash the same" );
 
 	back.rate = 12.0f;

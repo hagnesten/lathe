@@ -184,6 +184,15 @@ workshop::code_tone tests::writing_tone_at ( const workshop::code_line& line, in
 
 }
 
+void tests::coloring_expects ( check& report, const stock::list < workshop::code_line >& out, const coloring_row* rows, int32_t count ) {
+
+	for ( int32_t i = 0; i < count; i++ )
+		for ( const coloring_mark& mark : rows [ i ].marks )
+			if ( mark.line >= 0 )
+				report.expect ( mark.line < out.count ( ) && writing_tone_at ( out [ mark.line ], mark.column ) == mark.tone, stock::writer ( ).add ( rows [ i ].what ).add ( ": line " ).number ( mark.line ).add ( ", column " ).number ( mark.column ).get ( ) );
+
+}
+
 void tests::coloring_marks_code ( check& report ) {
 
 	stock::list < stock::text > lines;
@@ -201,10 +210,14 @@ void tests::coloring_marks_code ( check& report ) {
 	if ( !report.expect ( out.count ( ) == 4, "every line gets its runs" ) )
 		return;
 
-	report.expect ( writing_tone_at ( out [ 0 ], 0 ) == workshop::code_tone::DIRECTIVE && writing_tone_at ( out [ 0 ], 9 ) == workshop::code_tone::QUOTE && writing_tone_at ( out [ 0 ], 10 ) == workshop::code_tone::STRING, "a directive is gray and its file a string" );
-	report.expect ( writing_tone_at ( out [ 1 ], 0 ) == workshop::code_tone::TYPE && writing_tone_at ( out [ 1 ], 8 ) == workshop::code_tone::GLOBAL && writing_tone_at ( out [ 1 ], 16 ) == workshop::code_tone::NUMBER && writing_tone_at ( out [ 1 ], 22 ) == workshop::code_tone::COMMENT, "a typedef'd integer is a type, a file-level name a global, then a number and a block comment" );
-	report.expect ( writing_tone_at ( out [ 2 ], 0 ) == workshop::code_tone::COMMENT && writing_tone_at ( out [ 2 ], 19 ) == workshop::code_tone::TYPE, "the comment carries on to the next line, and a game type is known" );
-	report.expect ( writing_tone_at ( out [ 3 ], 0 ) == workshop::code_tone::NAMESPACE && writing_tone_at ( out [ 3 ], 5 ) == workshop::code_tone::OPERATOR && writing_tone_at ( out [ 3 ], 7 ) == workshop::code_tone::FUNCTION && writing_tone_at ( out [ 3 ], 13 ) == workshop::code_tone::QUOTE && writing_tone_at ( out [ 3 ], 14 ) == workshop::code_tone::STRING && writing_tone_at ( out [ 3 ], 16 ) == workshop::code_tone::ESCAPE && writing_tone_at ( out [ 3 ], 26 ) == workshop::code_tone::COMMENT, "a namespace, an operator, a call, a string with its quotes and escape, and a line comment" );
+	const coloring_row marks [ 4 ] = {
+		{ .what = "a directive is gray and its file a string", .marks = { { 0, 0, workshop::code_tone::DIRECTIVE }, { 0, 9, workshop::code_tone::QUOTE }, { 0, 10, workshop::code_tone::STRING } } },
+		{ .what = "a typedef'd integer is a type, a file-level name a global, then a number and a block comment", .marks = { { 1, 0, workshop::code_tone::TYPE }, { 1, 8, workshop::code_tone::GLOBAL }, { 1, 16, workshop::code_tone::NUMBER }, { 1, 22, workshop::code_tone::COMMENT } } },
+		{ .what = "the comment carries on to the next line, and a game type is known", .marks = { { 2, 0, workshop::code_tone::COMMENT }, { 2, 19, workshop::code_tone::TYPE } } },
+		{ .what = "a namespace, an operator, a call, a string with its quotes and escape, and a line comment", .marks = { { 3, 0, workshop::code_tone::NAMESPACE }, { 3, 5, workshop::code_tone::OPERATOR }, { 3, 7, workshop::code_tone::FUNCTION }, { 3, 13, workshop::code_tone::QUOTE }, { 3, 14, workshop::code_tone::STRING }, { 3, 16, workshop::code_tone::ESCAPE }, { 3, 26, workshop::code_tone::COMMENT } } }
+	};
+
+	coloring_expects ( report, out, marks, 4 );
 
 	const char* bound [ 3 ] = { "void walk ( ) {", "\tauto& [ at, body ] = pair;", "\tat = body; }" };
 
@@ -214,7 +227,12 @@ void tests::coloring_marks_code ( check& report ) {
 		lines.push ( stock::text ( one ) );
 
 	workshop::coloring_lines ( lines, &names, out );
-	report.expect ( out.count ( ) == 3 && writing_tone_at ( out [ 1 ], 9 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 1 ], 13 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 2 ], 1 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 2 ], 6 ) == workshop::code_tone::LOCAL, "names bound by auto [ ] are locals" );
+
+	const coloring_row bindings [ 1 ] = {
+		{ .what = "names bound by auto [ ] are locals", .marks = { { 1, 9, workshop::code_tone::LOCAL }, { 1, 13, workshop::code_tone::LOCAL }, { 2, 1, workshop::code_tone::LOCAL }, { 2, 6, workshop::code_tone::LOCAL } } }
+	};
+
+	coloring_expects ( report, out, bindings, 1 );
 
 	const char* code [ 24 ] = {
 		"#pragma once",
@@ -253,19 +271,23 @@ void tests::coloring_marks_code ( check& report ) {
 	if ( !report.expect ( out.count ( ) == 24, "a whole file is colored" ) )
 		return;
 
-	report.expect ( writing_tone_at ( out [ 0 ], 0 ) == workshop::code_tone::DIRECTIVE && writing_tone_at ( out [ 0 ], 8 ) == workshop::code_tone::DIRECTIVE, "#pragma once is gray throughout" );
-	report.expect ( writing_tone_at ( out [ 1 ], 8 ) == workshop::code_tone::MACRO && writing_tone_at ( out [ 1 ], 19 ) == workshop::code_tone::NUMBER && writing_tone_at ( out [ 10 ], 16 ) == workshop::code_tone::MACRO, "a macro is purple where it is defined and where it is used" );
-	report.expect ( writing_tone_at ( out [ 2 ], 4 ) == workshop::code_tone::DIRECTIVE && writing_tone_at ( out [ 3 ], 0 ) == workshop::code_tone::EXCLUDED && writing_tone_at ( out [ 3 ], 4 ) == workshop::code_tone::EXCLUDED && writing_tone_at ( out [ 5 ], 0 ) == workshop::code_tone::KEYWORD, "code for another system is grayed out and the branch taken is colored" );
-	report.expect ( writing_tone_at ( out [ 7 ], 0 ) == workshop::code_tone::KEYWORD && writing_tone_at ( out [ 7 ], 10 ) == workshop::code_tone::NAMESPACE, "a namespace is named in its own color" );
-	report.expect ( writing_tone_at ( out [ 8 ], 12 ) == workshop::code_tone::ENUM && writing_tone_at ( out [ 8 ], 19 ) == workshop::code_tone::TYPE && writing_tone_at ( out [ 8 ], 29 ) == workshop::code_tone::ENUM && writing_tone_at ( out [ 8 ], 35 ) == workshop::code_tone::ENUM, "an enum and its values share the enum color" );
-	report.expect ( writing_tone_at ( out [ 9 ], 8 ) == workshop::code_tone::TYPE && writing_tone_at ( out [ 10 ], 2 ) == workshop::code_tone::KEYWORD && writing_tone_at ( out [ 10 ], 8 ) == workshop::code_tone::FIELD && writing_tone_at ( out [ 11 ], 2 ) == workshop::code_tone::ENUM && writing_tone_at ( out [ 11 ], 7 ) == workshop::code_tone::FIELD && writing_tone_at ( out [ 11 ], 18 ) == workshop::code_tone::ENUM && writing_tone_at ( out [ 11 ], 24 ) == workshop::code_tone::ENUM, "a struct is a type, float a keyword, its members fields and a qualified value an enum" );
-	report.expect ( writing_tone_at ( out [ 14 ], 5 ) == workshop::code_tone::FUNCTION && writing_tone_at ( out [ 14 ], 17 ) == workshop::code_tone::NAMESPACE && writing_tone_at ( out [ 14 ], 23 ) == workshop::code_tone::TYPE && writing_tone_at ( out [ 14 ], 29 ) == workshop::code_tone::PARAMETER && writing_tone_at ( out [ 14 ], 42 ) == workshop::code_tone::PARAMETER, "a function, its parameters and their types" );
-	report.expect ( writing_tone_at ( out [ 15 ], 7 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 15 ], 23 ) == workshop::code_tone::LOCAL, "locals declared together are all locals" );
-	report.expect ( writing_tone_at ( out [ 16 ], 1 ) == workshop::code_tone::CONTROL && writing_tone_at ( out [ 16 ], 15 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 16 ], 22 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 16 ], 26 ) == workshop::code_tone::PARAMETER, "for is a control keyword; the counter is a local and the bound a parameter" );
-	report.expect ( writing_tone_at ( out [ 17 ], 2 ) == workshop::code_tone::CONTROL && writing_tone_at ( out [ 17 ], 7 ) == workshop::code_tone::PARAMETER && writing_tone_at ( out [ 17 ], 11 ) == workshop::code_tone::FIELD && writing_tone_at ( out [ 17 ], 36 ) == workshop::code_tone::ENUM && writing_tone_at ( out [ 18 ], 3 ) == workshop::code_tone::CONTROL, "if and break are control keywords, a member is a field" );
-	report.expect ( writing_tone_at ( out [ 19 ], 2 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 19 ], 8 ) == workshop::code_tone::OPERATOR && writing_tone_at ( out [ 19 ], 27 ) == workshop::code_tone::LOCAL, "a local keeps its color where it is used" );
-	report.expect ( writing_tone_at ( out [ 21 ], 1 ) == workshop::code_tone::CONTROL && writing_tone_at ( out [ 21 ], 8 ) == workshop::code_tone::KEYWORD && writing_tone_at ( out [ 21 ], 17 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 21 ], 32 ) == workshop::code_tone::QUOTE && writing_tone_at ( out [ 21 ], 33 ) == workshop::code_tone::STRING && writing_tone_at ( out [ 21 ], 40 ) == workshop::code_tone::ESCAPE, "return is control, sizeof a keyword, and character literals are strings" );
-	report.expect ( writing_tone_at ( out [ 23 ], 4 ) == workshop::code_tone::GLOBAL && writing_tone_at ( out [ 23 ], 12 ) == workshop::code_tone::FUNCTION, "a function named without a call keeps the function color, after its scope ends" );
+	const coloring_row whole [ 13 ] = {
+		{ .what = "#pragma once is gray throughout", .marks = { { 0, 0, workshop::code_tone::DIRECTIVE }, { 0, 8, workshop::code_tone::DIRECTIVE } } },
+		{ .what = "a macro is purple where it is defined and where it is used", .marks = { { 1, 8, workshop::code_tone::MACRO }, { 1, 19, workshop::code_tone::NUMBER }, { 10, 16, workshop::code_tone::MACRO } } },
+		{ .what = "code for another system is grayed out and the branch taken is colored", .marks = { { 2, 4, workshop::code_tone::DIRECTIVE }, { 3, 0, workshop::code_tone::EXCLUDED }, { 3, 4, workshop::code_tone::EXCLUDED }, { 5, 0, workshop::code_tone::KEYWORD } } },
+		{ .what = "a namespace is named in its own color", .marks = { { 7, 0, workshop::code_tone::KEYWORD }, { 7, 10, workshop::code_tone::NAMESPACE } } },
+		{ .what = "an enum and its values share the enum color", .marks = { { 8, 12, workshop::code_tone::ENUM }, { 8, 19, workshop::code_tone::TYPE }, { 8, 29, workshop::code_tone::ENUM }, { 8, 35, workshop::code_tone::ENUM } } },
+		{ .what = "a struct is a type, float a keyword, its members fields and a qualified value an enum", .marks = { { 9, 8, workshop::code_tone::TYPE }, { 10, 2, workshop::code_tone::KEYWORD }, { 10, 8, workshop::code_tone::FIELD }, { 11, 2, workshop::code_tone::ENUM }, { 11, 7, workshop::code_tone::FIELD }, { 11, 18, workshop::code_tone::ENUM }, { 11, 24, workshop::code_tone::ENUM } } },
+		{ .what = "a function, its parameters and their types", .marks = { { 14, 5, workshop::code_tone::FUNCTION }, { 14, 17, workshop::code_tone::NAMESPACE }, { 14, 23, workshop::code_tone::TYPE }, { 14, 29, workshop::code_tone::PARAMETER }, { 14, 42, workshop::code_tone::PARAMETER } } },
+		{ .what = "locals declared together are all locals", .marks = { { 15, 7, workshop::code_tone::LOCAL }, { 15, 23, workshop::code_tone::LOCAL } } },
+		{ .what = "for is a control keyword; the counter is a local and the bound a parameter", .marks = { { 16, 1, workshop::code_tone::CONTROL }, { 16, 15, workshop::code_tone::LOCAL }, { 16, 22, workshop::code_tone::LOCAL }, { 16, 26, workshop::code_tone::PARAMETER } } },
+		{ .what = "if and break are control keywords, a member is a field", .marks = { { 17, 2, workshop::code_tone::CONTROL }, { 17, 7, workshop::code_tone::PARAMETER }, { 17, 11, workshop::code_tone::FIELD }, { 17, 36, workshop::code_tone::ENUM }, { 18, 3, workshop::code_tone::CONTROL } } },
+		{ .what = "a local keeps its color where it is used", .marks = { { 19, 2, workshop::code_tone::LOCAL }, { 19, 8, workshop::code_tone::OPERATOR }, { 19, 27, workshop::code_tone::LOCAL } } },
+		{ .what = "return is control, sizeof a keyword, and character literals are strings", .marks = { { 21, 1, workshop::code_tone::CONTROL }, { 21, 8, workshop::code_tone::KEYWORD }, { 21, 17, workshop::code_tone::LOCAL }, { 21, 32, workshop::code_tone::QUOTE }, { 21, 33, workshop::code_tone::STRING }, { 21, 40, workshop::code_tone::ESCAPE } } },
+		{ .what = "a function named without a call keeps the function color, after its scope ends", .marks = { { 23, 4, workshop::code_tone::GLOBAL }, { 23, 12, workshop::code_tone::FUNCTION } } }
+	};
+
+	coloring_expects ( report, out, whole, 13 );
 
 	float color [ 4 ] = { };
 	const workshop::code_tone tones [ 8 ] = { workshop::code_tone::KEYWORD, workshop::code_tone::CONTROL, workshop::code_tone::TYPE, workshop::code_tone::MACRO, workshop::code_tone::LOCAL, workshop::code_tone::STRING, workshop::code_tone::COMMENT, workshop::code_tone::PLAIN };
