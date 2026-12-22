@@ -46,6 +46,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 	bool memory = !deduce && passing_in_memory ( t, result, member );
 	ir_type returned = deduce ? ir_type::NONE : passing_result ( t, result, member );
+	bool contains = t.exceptions && one.made != function_made::THUNK && !throws_function ( t, function_index );
 	uint16_t returning = deduce ? 0 : passing_result_flags ( t, result );
 	ir_function& made = t.module.functions [ ir ];
 
@@ -74,7 +75,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	here.memory_result = memory;
 	here.deduce_result = deduce;
 	here.passed.system = t.module.system;
-	here.contains = t.exceptions && one.made != function_made::THUNK && !throws_function ( t, function_index );
+	here.contains = contains;
 	t.emit = index;
 
 	bool linux = t.module.system == os::system_kind::LINUX;
@@ -124,7 +125,8 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 		int32_t name = i < one.parameter_names.count ( ) ? one.parameter_names [ i ] : -1;
 		int32_t parameter_type = one.parameter_types.empty ( ) ? t.types.lists [ type.first + i ] : one.parameter_types [ i ];
 		bool in_pack = declarations_in_pack ( one.packs, i );
-		bool named = name >= 0 || in_pack || closure_self || comparisons_mark ( t, function_index ) != 0;
+		bool destroyed = !linux && one.made == function_made::WRITTEN && cleanup_needed ( t, parameter_type );
+		bool named = name >= 0 || destroyed || in_pack || closure_self || comparisons_mark ( t, function_index ) != 0;
 		int32_t value = passing_take ( t, passing_shape ( t, t.types.lists [ type.first + i ] ), named || one.made != function_made::WRITTEN );
 
 		t.emissions [ index ].arrived.push ( value );

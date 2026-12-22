@@ -869,6 +869,7 @@ void tests::class_static_members_live_once ( check& report ) {
 	const char* letters =
 		"struct counter { static int made; static const int limit = 5; static constexpr int table [ 3 ] = { 2, 4, 6 }; inline static int seen = 7; int id; counter ( ) : id ( made ) { made++; } static int total ( ) { return made + seen; } };\n"
 		"int counter::made = 10;\n"
+		"struct late { static const int value; }; inline const int late::value = 3;\n"
 		"const int counter::limit;\n"
 		"namespace outer { struct holder { static constexpr auto scale = 2.5; static constexpr const char* name = \"holder\"; }; }\n"
 		"constexpr auto doubled = counter::limit * 2;\n"
@@ -892,8 +893,10 @@ void tests::class_static_members_live_once ( check& report ) {
 
 		int32_t seen = code::ir_symbol_find_shown ( program.unit->module, "counter::seen", 13 );
 		int32_t made = code::ir_symbol_find_shown ( program.unit->module, "counter::made", 13 );
+		int32_t late = code::ir_symbol_find_shown ( program.unit->module, "late::value", 11 );
 
 		report.expect ( seen >= 0 && program.unit->module.symbols [ seen ].shared && made >= 0 && !program.unit->module.symbols [ made ].shared && !program.unit->module.symbols [ made ].local, "an inline static member is shared across units, and a static member defined outside its class has one external definition" );
+		report.expect ( late >= 0 && program.unit->module.symbols [ late ].shared, "[dcl.inline] a static member defined inline outside its class is shared too" );
 
 	}
 

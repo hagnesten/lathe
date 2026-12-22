@@ -307,6 +307,7 @@ void tests::counted_classes_are_destroyed_once ( check& report ) {
 		"	~counted ( ) { ( *alive )--; }\n"
 		"};\n"
 		"int count ( counted one, int times ) { return one.value * times + *one.alive; }\n"
+		"int unnamed ( counted, int times ) { return times; }\n"
 		"counted made ( int* alive, int value ) { return counted ( alive, value ); }\n"
 		"int through ( int ( *other ) ( counted, int ), int* alive ) { counted one ( alive, 5 ); int got = other ( one, 3 ); return got * 10 + *alive; }\n";
 	back_program program;
@@ -328,6 +329,7 @@ void tests::counted_classes_are_destroyed_once ( check& report ) {
 
 		}
 
+		report.same ( reinterpret_cast < int32_t ( * ) ( counting, int32_t* ) > ( calling_find ( program, "through" ) ) ( reinterpret_cast < counting > ( calling_find ( program, "unnamed" ) ), &alive ), 31, "[expr.call] a parameter without a name is destroyed too" );
 		report.same ( reinterpret_cast < int32_t ( * ) ( counting, int32_t* ) > ( calling_find ( program, "through" ) ) ( calling_count, &alive ), 171, "the same when the engine's compiler made the function called" );
 		report.same ( alive, 0, "every object is destroyed" );
 

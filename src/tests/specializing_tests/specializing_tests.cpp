@@ -13,7 +13,7 @@ void tests::members_of_class_templates_are_defined_outside ( check& report ) {
 			static int living;
 			type sum;
 		};
-		template < class type > struct shelf < type >::entry { type value; int weight; };
+		template < class item > struct shelf < item >::entry { item value; int weight; };
 		template < class type > shelf < type >::shelf ( type first ) : sum ( first ) { living++; }
 		template < class type > shelf < type >::~shelf ( ) { living--; }
 		template < class item > void shelf < item >::push ( item given ) { entry kept { given, 2 }; sum += kept.value * kept.weight; }

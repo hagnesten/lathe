@@ -172,8 +172,8 @@ int32_t code::declarations_record_outside ( translation& t, specifiers& given, i
 
 	int32_t members = t.records [ record_index ].members;
 	int32_t outside = t.current;
-	t.current = members;
 	t.scopes [ members ].parent = declarations_inside ( t, t.records [ record_index ].scope );
+	t.current = members;
 	int32_t made = declarations_record_whole ( t, given, record_index, marks_first );
 	t.current = outside;
 
