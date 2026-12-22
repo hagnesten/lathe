@@ -670,6 +670,9 @@
     <Filter Include="src\gui\skins">
       <UniqueIdentifier>{5939FE82-08B6-00C9-F80C-790FC0ECF795}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\strokes">
+      <UniqueIdentifier>{C8A75CBF-BB5E-AA3F-587A-ED001E219487}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\style">
       <UniqueIdentifier>{977005B9-E7DE-EEA3-B34B-D9C84EA1349B}</UniqueIdentifier>
     </Filter>
@@ -3444,6 +3447,9 @@
     <ClCompile Include="src\gui\widgets\button\button.cpp">
       <Filter>src\gui\widgets\button</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\strokes\strokes.cpp">
+      <Filter>src\gui\strokes</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\widgets\check\check.cpp">
       <Filter>src\gui\widgets\check</Filter>
     </ClCompile>
@@ -5926,6 +5932,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\widgets\floating\floating.h">
       <Filter>src\gui\widgets\floating</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\strokes\strokes.h">
+      <Filter>src\gui\strokes</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\widgets\grip\grip.h">
       <Filter>src\gui\widgets\grip</Filter>

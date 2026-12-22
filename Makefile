@@ -216,6 +216,7 @@ SOURCES = \
 	src/gui/nodes/nodes.cpp \
 	src/gui/paint/paint.cpp \
 	src/gui/skins/skins.cpp \
+	src/gui/strokes/strokes.cpp \
 	src/gui/style/style.cpp \
 	src/gui/widgets/boxes/boxes.cpp \
 	src/gui/widgets/button/button.cpp \
@@ -1071,6 +1072,7 @@ HEADERS = \
 	src/gui/style/style.h \
 	src/gui/widgets/boxes/boxes.h \
 	src/gui/widgets/button/button.h \
+	src/gui/strokes/strokes.h \
 	src/gui/widgets/check/check.h \
 	src/gui/widgets/field/field.h \
 	src/gui/widgets/floating/floating.h \

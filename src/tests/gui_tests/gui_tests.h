@@ -28,6 +28,8 @@ namespace tests {
 
 	void gui_paints_on_the_reference ( check& report );
 
+	void gui_drawn_icons_sit_in_the_middle ( check& report );
+
 	gui::field_end gui_field_frame ( gui::context& ui, const gui::theme& look, const fonts::face* font, bool over, bool down, const gui::keyboard_state& keys, const char* shown, stock::text& out );
 
 	void gui_fields_edit_and_commit ( check& report );

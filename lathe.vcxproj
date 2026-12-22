@@ -210,6 +210,7 @@
     <ClCompile Include="src\gui\nodes\nodes.cpp" />
     <ClCompile Include="src\gui\paint\paint.cpp" />
     <ClCompile Include="src\gui\skins\skins.cpp" />
+    <ClCompile Include="src\gui\strokes\strokes.cpp" />
     <ClCompile Include="src\gui\style\style.cpp" />
     <ClCompile Include="src\gui\widgets\boxes\boxes.cpp" />
     <ClCompile Include="src\gui\widgets\button\button.cpp" />
@@ -1039,6 +1040,7 @@
     <ClInclude Include="src\gui\style\style.h" />
     <ClInclude Include="src\gui\widgets\boxes\boxes.h" />
     <ClInclude Include="src\gui\widgets\button\button.h" />
+    <ClInclude Include="src\gui\strokes\strokes.h" />
     <ClInclude Include="src\gui\widgets\check\check.h" />
     <ClInclude Include="src\gui\widgets\field\field.h" />
     <ClInclude Include="src\gui\widgets\floating\floating.h" />

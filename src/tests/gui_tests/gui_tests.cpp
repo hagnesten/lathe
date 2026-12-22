@@ -18,6 +18,9 @@
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
 #include "gui/paint/paint.h"
+#include "gui/strokes/strokes.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
 #include "gui/layout/layout.h"
 #include "graphics/offscreen/offscreen.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -262,6 +265,49 @@ void tests::gui_paints_on_the_reference ( check& report ) {
 	report.expect ( near ( 196, 40, gui::tone::PANEL ), "the panel takes its own" );
 	report.expect ( play && near ( static_cast < int32_t > ( play->x ) + 2, static_cast < int32_t > ( play->y + play->height * 0.5f ), gui::tone::CONTROL ), "the button is drawn as a control" );
 	report.expect ( lit > 20, "the label's text is drawn in light pixels" );
+
+}
+
+void tests::gui_drawn_icons_sit_in_the_middle ( check& report ) {
+
+	for ( int32_t first = 0; first < STROKES_COUNT; first++ ) {
+
+		gui::glyph shape = gui::strokes_table [ first ].shape;
+		float least [ 2 ] = { 16.0f, 16.0f };
+		float most [ 2 ] = { 0.0f, 0.0f };
+
+		if ( first > 0 && gui::strokes_table [ first - 1 ].shape == shape )
+			continue;
+
+		for ( int32_t i = first; i < STROKES_COUNT && gui::strokes_table [ i ].shape == shape; i++ ) {
+
+			const gui::stroke& one = gui::strokes_table [ i ];
+
+			for ( int32_t axis = 0; axis < 2; axis++ ) {
+
+				float round = one.kind == gui::stroke_kind::DOT ? one.at [ 2 ] : 0.0f;
+				float past = one.kind == gui::stroke_kind::PATH ? 0.0f : one.kind == gui::stroke_kind::DOT ? round : one.at [ 2 + axis ];
+
+				least [ axis ] = stock::min ( least [ axis ], one.at [ axis ] - round );
+				most [ axis ] = stock::max ( most [ axis ], one.at [ axis ] + past );
+
+				for ( int32_t point = 1; point < one.points; point++ ) {
+
+					least [ axis ] = stock::min ( least [ axis ], one.at [ point * 2 + axis ] );
+					most [ axis ] = stock::max ( most [ axis ], one.at [ point * 2 + axis ] );
+
+				}
+
+			}
+
+		}
+
+		stock::writer named;
+
+		named.add ( "icon " ).number ( static_cast < int32_t > ( shape ) ).add ( " is centered within half a pixel at 16 pixels" );
+		report.expect ( stock::abs ( least [ 0 ] + most [ 0 ] - 16.0f ) <= 1.01f && stock::abs ( least [ 1 ] + most [ 1 ] - 16.0f ) <= 1.01f && least [ 0 ] >= 0.5f && least [ 1 ] >= 0.5f && most [ 0 ] <= 15.5f && most [ 1 ] <= 15.5f, named.get ( ) );
+
+	}
 
 }
 
@@ -1459,6 +1505,7 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_buttons_click_once", gui_buttons_click_once );
 	into.add ( "gui_ids_follow_keys", gui_ids_follow_keys );
 	into.add ( "gui_paints_on_the_reference", gui_paints_on_the_reference );
+	into.add ( "gui_drawn_icons_sit_in_the_middle", gui_drawn_icons_sit_in_the_middle );
 	into.add ( "gui_fields_edit_and_commit", gui_fields_edit_and_commit );
 	into.add ( "gui_fields_select_copy_cut_and_paste", gui_fields_select_copy_cut_and_paste );
 	into.add ( "gui_fields_share_their_selection_and_paste_it_on_a_middle_click", gui_fields_share_their_selection_and_paste_it_on_a_middle_click );
