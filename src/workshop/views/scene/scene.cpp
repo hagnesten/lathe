@@ -701,11 +701,11 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 	if ( look && !over ) {
 
 		graphics::shape filled;
-		uint32_t kind = 0;
+		lathe::shape_2d drawn;
 
-		stock::bytes_copy ( &kind, look, 4 );
-		stock::bytes_copy ( filled.color, look + 4, 16 );
-		filled.kind = kind == lathe::SHAPE_2D_CIRCLE ? graphics::shape_kind::ELLIPSE : graphics::shape_kind::BOX;
+		stock::bytes_copy ( &drawn, look, sizeof ( drawn ) );
+		stock::bytes_copy ( filled.color, &drawn.color, sizeof ( drawn.color ) );
+		filled.kind = drawn.kind == lathe::SHAPE_2D_CIRCLE ? graphics::shape_kind::ELLIPSE : graphics::shape_kind::BOX;
 		filled.center [ 0 ] = sx;
 		filled.center [ 1 ] = sy;
 		filled.size [ 0 ] = across * 2.0f;

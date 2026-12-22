@@ -1769,6 +1769,7 @@
     <ClInclude Include="src\workshop\weighting\weighting.h" />
     <ClInclude Include="src\workshop\writing\writing.h" />
     <ClInclude Include="src\world\binary\binary.h" />
+    <ClInclude Include="src\world\cells\cells.h" />
     <ClInclude Include="src\world\commands\commands.h" />
     <ClInclude Include="src\world\entities\entities.h" />
     <ClInclude Include="src\world\events\events.h" />

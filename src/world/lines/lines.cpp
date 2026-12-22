@@ -1,4 +1,6 @@
 #include "world/lines/lines.h"
+#include "world/cells/cells.h"
+#include "world/layouts/own/own.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "stock/codecs/hex/hex.h"
 #include "stock/containers/sorting/sorting.h"
@@ -26,25 +28,17 @@ void world::scene_write_scene ( const world& in, uint32_t scene, stock::lines_wr
 
 uint64_t world::scene_key ( const world& in, entity one ) {
 
-	const uint8_t* entry = world_has ( in, one, in.types.scene_entry ) ? world_read ( in, one, in.types.scene_entry ) : nullptr;
-	uint64_t key = one.index;
+	own_scene_entry entry;
 
-	if ( entry )
-		stock::bytes_copy ( &key, entry, 8 );
-
-	return key;
+	return cells_read ( in, one, in.types.scene_entry, entry ) ? entry.id : one.index;
 
 }
 
 uint32_t world::scene_of ( const world& in, entity one ) {
 
-	const uint8_t* entry = world_has ( in, one, in.types.scene_entry ) ? world_read ( in, one, in.types.scene_entry ) : nullptr;
-	uint32_t scene = SCENE_NONE;
+	own_scene_entry entry;
 
-	if ( entry )
-		stock::bytes_copy ( &scene, entry + 8, 4 );
-
-	return scene;
+	return cells_read ( in, one, in.types.scene_entry, entry ) ? entry.scene : SCENE_NONE;
 
 }
 
@@ -595,18 +589,8 @@ world::entity world::scene_entity ( scene_reader& reader, uint64_t id ) {
 	if ( reader.existing )
 		reader.touched.push ( made );
 
-	if ( reader.scene != SCENE_NONE ) {
-
-		uint8_t* entry = world_add ( *reader.into, made, reader.into->types.scene_entry );
-
-		if ( entry ) {
-
-			stock::bytes_copy ( entry, &id, 8 );
-			stock::bytes_copy ( entry + 8, &reader.scene, 4 );
-
-		}
-
-	}
+	if ( reader.scene != SCENE_NONE )
+		cells_put ( *reader.into, made, reader.into->types.scene_entry, own_scene_entry { id, reader.scene } );
 
 	return made;
 

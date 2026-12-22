@@ -1,4 +1,6 @@
 #include "world/patterns/patterns.h"
+#include "world/cells/cells.h"
+#include "world/layouts/own/own.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -202,18 +204,15 @@ world::entity world::patterns_place ( world& into, scene_set& set, uint32_t scen
 
 bool world::patterns_tag ( const world& in, entity one, pattern_tag& out ) {
 
-	const uint8_t* cell = world_has ( in, one, in.types.pattern_member ) ? world_read ( in, one, in.types.pattern_member ) : nullptr;
+	own_pattern_member member;
 
-	if ( !cell )
+	if ( !cells_read ( in, one, in.types.pattern_member, member ) )
 		return false;
 
-	store_handle handle;
-
-	stock::bytes_copy ( &out.pattern, cell, 8 );
-	stock::bytes_copy ( &out.source, cell + 8, 8 );
-	stock::bytes_copy ( &out.instance, cell + 16, 8 );
-	stock::bytes_copy ( &handle, cell + 24, 8 );
-	out.overrides = stock::text ( store_text ( in.data, handle ) );
+	out.pattern = member.pattern;
+	out.source = member.source;
+	out.instance = member.instance;
+	out.overrides = stock::text ( cells_text ( in, member.overrides ) );
 
 	return true;
 
@@ -221,20 +220,22 @@ bool world::patterns_tag ( const world& in, entity one, pattern_tag& out ) {
 
 void world::patterns_tag_set ( world& in, entity one, const pattern_tag& tag ) {
 
-	uint8_t* cell = world_has ( in, one, in.types.pattern_member ) ? world_write ( in, one, in.types.pattern_member ) : world_add ( in, one, in.types.pattern_member );
+	own_pattern_member member;
 
-	if ( !cell )
+	if ( !world_has ( in, one, in.types.pattern_member ) )
+		world_add ( in, one, in.types.pattern_member );
+
+	if ( !cells_read ( in, one, in.types.pattern_member, member ) )
 		return;
 
-	store_handle handle;
+	store_handle handle = cells_handle ( member.overrides );
 
-	stock::bytes_copy ( &handle, cell + 24, 8 );
 	store_text_set ( in.data, handle, tag.overrides.get ( ) );
-	cell = world_write ( in, one, in.types.pattern_member );
-	stock::bytes_copy ( cell, &tag.pattern, 8 );
-	stock::bytes_copy ( cell + 8, &tag.source, 8 );
-	stock::bytes_copy ( cell + 16, &tag.instance, 8 );
-	stock::bytes_copy ( cell + 24, &handle, 8 );
+	member.pattern = tag.pattern;
+	member.source = tag.source;
+	member.instance = tag.instance;
+	cells_hold ( member.overrides, handle );
+	cells_write ( in, one, in.types.pattern_member, member );
 
 }
 

@@ -1,4 +1,6 @@
 #include "world/scenes/scenes.h"
+#include "world/cells/cells.h"
+#include "world/layouts/own/own.h"
 #include "world/lines/lines.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -94,15 +96,8 @@ bool world::scenes_adopt ( world& in, scene_set& set, entity one, uint32_t scene
 		return false;
 
 	uint64_t id = world_has ( in, one, in.types.scene_entry ) ? scene_key ( in, one ) : scenes_new_id ( in, set );
-	uint8_t* entry = world_has ( in, one, in.types.scene_entry ) ? world_write ( in, one, in.types.scene_entry ) : world_add ( in, one, in.types.scene_entry );
 
-	if ( !entry )
-		return false;
-
-	stock::bytes_copy ( entry, &id, 8 );
-	stock::bytes_copy ( entry + 8, &scene, 4 );
-
-	return true;
+	return cells_put ( in, one, in.types.scene_entry, own_scene_entry { id, scene } );
 
 }
 

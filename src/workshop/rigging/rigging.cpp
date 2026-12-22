@@ -1,4 +1,5 @@
 #include "workshop/rigging/rigging.h"
+#include "world/cells/cells.h"
 #include "workshop/journal/journal.h"
 #include "workshop/naming/naming.h"
 #include "animation/bones/bones.h"
@@ -341,12 +342,11 @@ bool workshop::rigging_weights_auto ( action_context& at, const action_values& g
 
 	uint32_t columns = static_cast < uint32_t > ( rigging_number ( given, "columns", 0.0 ) );
 	uint32_t rows = static_cast < uint32_t > ( rigging_number ( given, "rows", 0.0 ) );
-	const uint8_t* cell = world::world_read ( in, one, in.types.skin_2d );
-	uint32_t had [ 2 ] = { 1, 1 };
+	lathe::skin_2d had;
 
-	stock::bytes_copy ( had, cell + 80, 8 );
-	columns = columns ? columns : stock::clamp < uint32_t > ( had [ 0 ], 1u, SKINS_GRID_MOST );
-	rows = rows ? rows : stock::clamp < uint32_t > ( had [ 1 ], 1u, SKINS_GRID_MOST );
+	world::cells_read ( in, one, in.types.skin_2d, had );
+	columns = columns ? columns : stock::clamp < uint32_t > ( had.columns, 1u, SKINS_GRID_MOST );
+	rows = rows ? rows : stock::clamp < uint32_t > ( had.rows, 1u, SKINS_GRID_MOST );
 
 	stock::text before = journal_capture ( in, one, in.types.skin_2d );
 
@@ -484,23 +484,14 @@ bool workshop::rigging_rest ( action_context& at, const action_values& given, ac
 
 		animation::bone_shape shape;
 		uint64_t key = world::scene_key ( in, bone );
-		float depth = 0.0f;
+		lathe::position at_rest;
 		stock::writer place;
 		stock::writer turn;
 		stock::writer size;
 
 		animation::bones_read ( in, bone, shape );
-
-		if ( world::world_has ( in, bone, in.types.position ) ) {
-
-			double value [ 3 ] = { };
-
-			stock::bytes_copy ( value, world::world_read ( in, bone, in.types.position ), 24 );
-			depth = static_cast < float > ( value [ 2 ] );
-
-		}
-
-		place.real ( shape.rest_position [ 0 ] ).letter ( ' ' ).real ( shape.rest_position [ 1 ] ).letter ( ' ' ).real ( depth );
+		world::cells_read ( in, bone, in.types.position, at_rest );
+		place.real ( shape.rest_position [ 0 ] ).letter ( ' ' ).real ( shape.rest_position [ 1 ] ).letter ( ' ' ).real ( static_cast < float > ( at_rest.value.z ) );
 		turn.real ( shape.rest_angle );
 		size.real ( shape.rest_scale [ 0 ] ).letter ( ' ' ).real ( shape.rest_scale [ 1 ] ).add ( " 1" );
 

@@ -1,6 +1,7 @@
 #include "animation/posing/posing.h"
 #include "animation/bones/bones.h"
 #include "animation/channels/channels.h"
+#include "world/cells/cells.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
 #include "world/queries/queries.h"
@@ -28,25 +29,21 @@ uint32_t animation::posing_key ( const char* name ) {
 
 bool animation::posing_read ( const world::world& in, world::entity one, animator_state& out ) {
 
-	const uint8_t* cell = in.types.animator_2d >= 0 ? world::world_read ( in, one, in.types.animator_2d ) : nullptr;
-	world::entity clip;
-	world::entity next;
+	lathe::animator_2d held;
 
 	out = animator_state ( );
 
-	if ( !cell )
+	if ( !world::cells_read ( in, one, in.types.animator_2d, held ) )
 		return false;
 
-	stock::bytes_copy ( &clip, cell, 8 );
-	stock::bytes_copy ( &next, cell + 8, 8 );
-	stock::bytes_copy ( &out.time, cell + 16, 4 );
-	stock::bytes_copy ( &out.speed, cell + 20, 4 );
-	stock::bytes_copy ( &out.next_time, cell + 24, 4 );
-	stock::bytes_copy ( &out.fade, cell + 28, 4 );
-	stock::bytes_copy ( &out.faded, cell + 32, 4 );
-	out.playing = cell [ 36 ] != 0;
-	out.clip = world::world_link ( in, clip );
-	out.next = world::world_link ( in, next );
+	out.time = held.time;
+	out.speed = held.speed;
+	out.next_time = held.next_time;
+	out.fade = held.fade;
+	out.faded = held.faded;
+	out.playing = held.playing;
+	out.clip = world::cells_link ( in, held.clip );
+	out.next = world::cells_link ( in, held.next );
 
 	return true;
 
@@ -54,19 +51,19 @@ bool animation::posing_read ( const world::world& in, world::entity one, animato
 
 void animation::posing_write ( world::world& in, world::entity one, const animator_state& state ) {
 
-	uint8_t* cell = in.types.animator_2d >= 0 ? world::world_write ( in, one, in.types.animator_2d ) : nullptr;
+	lathe::animator_2d* held = world::cells_edit < lathe::animator_2d > ( in, one, in.types.animator_2d );
 
-	if ( !cell )
+	if ( !held )
 		return;
 
-	stock::bytes_copy ( cell, &state.clip, 8 );
-	stock::bytes_copy ( cell + 8, &state.next, 8 );
-	stock::bytes_copy ( cell + 16, &state.time, 4 );
-	stock::bytes_copy ( cell + 20, &state.speed, 4 );
-	stock::bytes_copy ( cell + 24, &state.next_time, 4 );
-	stock::bytes_copy ( cell + 28, &state.fade, 4 );
-	stock::bytes_copy ( cell + 32, &state.faded, 4 );
-	cell [ 36 ] = state.playing ? 1 : 0;
+	held->clip = world::cells_entity ( state.clip );
+	held->next = world::cells_entity ( state.next );
+	held->time = state.time;
+	held->speed = state.speed;
+	held->next_time = state.next_time;
+	held->fade = state.fade;
+	held->faded = state.faded;
+	held->playing = state.playing;
 
 }
 
@@ -325,14 +322,13 @@ void animation::posing_fire ( world::world& in, world::entity animator, world::e
 			if ( !inside )
 				continue;
 
-			uint8_t record [ TYPES_ANIMATION_EVENT_2D_SIZE ] = { };
-			uint32_t named = posing_key ( posing_picture ( clip, key.value ) );
+			lathe::animation_event_2d told;
 
-			stock::bytes_copy ( record, &animator, 8 );
-			stock::bytes_copy ( record + 8, &holder, 8 );
-			stock::bytes_copy ( record + 16, &named, 4 );
-			stock::bytes_copy ( record + 20, &key.time, 4 );
-			world::events_post ( in, in.types.animation_event_2d, record, TYPES_ANIMATION_EVENT_2D_SIZE );
+			told.who = world::cells_entity ( animator );
+			told.clip = world::cells_entity ( holder );
+			told.key = posing_key ( posing_picture ( clip, key.value ) );
+			told.time = key.time;
+			world::events_post ( in, in.types.animation_event_2d, &told, sizeof ( told ) );
 
 		}
 

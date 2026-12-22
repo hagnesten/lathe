@@ -1815,6 +1815,7 @@ HEADERS = \
 	src/workshop/weighting/weighting.h \
 	src/workshop/writing/writing.h \
 	src/world/binary/binary.h \
+	src/world/cells/cells.h \
 	src/world/commands/commands.h \
 	src/world/entities/entities.h \
 	src/world/events/events.h \

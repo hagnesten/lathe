@@ -1,4 +1,5 @@
 #include "world/schedule/schedule.h"
+#include "world/cells/cells.h"
 #include "world/events/events.h"
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
@@ -268,13 +269,11 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 
 int64_t world::schedule_tick_number ( const world& in ) {
 
-	const uint8_t* told = in.types.tick >= 0 ? resource_read ( in, in.types.tick ) : nullptr;
-	int64_t number = 0;
+	lathe::tick told;
 
-	if ( told )
-		stock::bytes_copy ( &number, told + 8, 8 );
+	cells_resource ( in, in.types.tick, told );
 
-	return number;
+	return told.number;
 
 }
 

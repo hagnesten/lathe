@@ -1,5 +1,6 @@
 #include "animation/skins/skins.h"
 #include "animation/bones/bones.h"
+#include "world/cells/cells.h"
 #include "world/links/transforms/transforms.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/store/store.h"
@@ -21,13 +22,11 @@ int32_t animation::skins_vertex_count ( uint32_t columns, uint32_t rows ) {
 
 bool animation::skins_read ( const world::world& in, world::entity one, skin_data& out, stock::text& why ) {
 
-	const uint8_t* cell = in.types.skin_2d >= 0 ? world::world_read ( in, one, in.types.skin_2d ) : nullptr;
-	world::store_handle weights;
-	world::store_handle binds;
+	lathe::skin_2d held;
 
 	out = skin_data ( );
 
-	if ( !cell ) {
+	if ( !world::cells_read ( in, one, in.types.skin_2d, held ) ) {
 
 		why = stock::text ( "the entity has no skin_2d" );
 
@@ -35,19 +34,14 @@ bool animation::skins_read ( const world::world& in, world::entity one, skin_dat
 
 	}
 
-	for ( int32_t s = 0; s < SKINS_BONES; s++ ) {
+	for ( int32_t s = 0; s < SKINS_BONES; s++ )
+		out.bones [ s ] = world::cells_link ( in, held.bones [ s ] );
 
-		world::entity stored;
+	world::store_handle weights = world::cells_handle ( held.weights );
+	world::store_handle binds = world::cells_handle ( held.binds );
 
-		stock::bytes_copy ( &stored, cell + s * 8, 8 );
-		out.bones [ s ] = world::world_link ( in, stored );
-
-	}
-
-	stock::bytes_copy ( &weights, cell + 64, 8 );
-	stock::bytes_copy ( &binds, cell + 72, 8 );
-	stock::bytes_copy ( &out.columns, cell + 80, 4 );
-	stock::bytes_copy ( &out.rows, cell + 84, 4 );
+	out.columns = held.columns;
+	out.rows = held.rows;
 
 	if ( out.columns < 1 || out.rows < 1 || out.columns > SKINS_GRID_MOST || out.rows > SKINS_GRID_MOST ) {
 
@@ -200,18 +194,13 @@ void animation::skins_local ( const float* size, const float* pivot, uint32_t co
 
 void animation::skins_sprite ( const world::world& in, world::entity one, float* size, float* pivot ) {
 
-	const uint8_t* cell = in.types.sprite_2d >= 0 ? world::world_read ( in, one, in.types.sprite_2d ) : nullptr;
+	lathe::sprite_2d held;
 
-	size [ 0 ] = 1.0f;
-	size [ 1 ] = 1.0f;
-	pivot [ 0 ] = 0.5f;
-	pivot [ 1 ] = 0.5f;
-
-	if ( !cell )
-		return;
-
-	stock::bytes_copy ( size, cell + 24, 8 );
-	stock::bytes_copy ( pivot, cell + 32, 8 );
+	world::cells_read ( in, one, in.types.sprite_2d, held );
+	size [ 0 ] = held.size.x;
+	size [ 1 ] = held.size.y;
+	pivot [ 0 ] = held.pivot.x;
+	pivot [ 1 ] = held.pivot.y;
 
 }
 
@@ -391,10 +380,12 @@ bool animation::skins_bind ( world::world& in, world::entity one, const world::e
 
 	}
 
-	uint8_t* cell = skins_is ( in, one ) ? world::world_write ( in, one, in.types.skin_2d ) : world::world_add ( in, one, in.types.skin_2d );
-	world::store_handle handle;
+	lathe::skin_2d held;
 
-	if ( !cell ) {
+	if ( !skins_is ( in, one ) )
+		world::world_add ( in, one, in.types.skin_2d );
+
+	if ( !world::cells_read ( in, one, in.types.skin_2d, held ) ) {
 
 		why = stock::text ( "the skin_2d could not be added" );
 
@@ -402,15 +393,12 @@ bool animation::skins_bind ( world::world& in, world::entity one, const world::e
 
 	}
 
-	for ( int32_t s = 0; s < SKINS_BONES; s++ ) {
+	for ( int32_t s = 0; s < SKINS_BONES; s++ )
+		held.bones [ s ] = world::cells_entity ( s < count ? bones [ s ] : world::entity ( ) );
 
-		world::entity link = s < count ? bones [ s ] : world::entity ( );
+	world::cells_write ( in, one, in.types.skin_2d, held );
 
-		stock::bytes_copy ( cell + s * 8, &link, 8 );
-
-	}
-
-	stock::bytes_copy ( &handle, cell + 72, 8 );
+	world::store_handle handle = world::cells_handle ( held.binds );
 
 	if ( !world::store_put ( in.data, handle, values, static_cast < int32_t > ( sizeof ( values ) ) ) ) {
 
@@ -420,33 +408,32 @@ bool animation::skins_bind ( world::world& in, world::entity one, const world::e
 
 	}
 
-	stock::bytes_copy ( world::world_write ( in, one, in.types.skin_2d ) + 72, &handle, 8 );
+	world::cells_hold ( held.binds, handle );
 
-	return true;
+	return world::cells_write ( in, one, in.types.skin_2d, held );
 
 }
 
 bool animation::skins_weights_write ( world::world& in, world::entity one, uint32_t columns, uint32_t rows, const stock::list < skin_vertex >& vertices ) {
 
-	uint8_t* cell = skins_is ( in, one ) ? world::world_write ( in, one, in.types.skin_2d ) : nullptr;
 	stock::list < uint8_t > bytes;
-	world::store_handle handle;
+	lathe::skin_2d held;
 
-	if ( !cell || columns < 1 || rows < 1 || columns > SKINS_GRID_MOST || rows > SKINS_GRID_MOST || vertices.count ( ) != skins_vertex_count ( columns, rows ) )
+	if ( !world::cells_read ( in, one, in.types.skin_2d, held ) || columns < 1 || rows < 1 || columns > SKINS_GRID_MOST || rows > SKINS_GRID_MOST || vertices.count ( ) != skins_vertex_count ( columns, rows ) )
 		return false;
 
+	world::store_handle handle = world::cells_handle ( held.weights );
+
 	skins_weights_encode ( vertices, bytes );
-	stock::bytes_copy ( &handle, cell + 64, 8 );
 
 	if ( !world::store_put ( in.data, handle, bytes.data ( ), bytes.count ( ) ) )
 		return false;
 
-	cell = world::world_write ( in, one, in.types.skin_2d );
-	stock::bytes_copy ( cell + 64, &handle, 8 );
-	stock::bytes_copy ( cell + 80, &columns, 4 );
-	stock::bytes_copy ( cell + 84, &rows, 4 );
+	world::cells_hold ( held.weights, handle );
+	held.columns = columns;
+	held.rows = rows;
 
-	return true;
+	return world::cells_write ( in, one, in.types.skin_2d, held );
 
 }
 

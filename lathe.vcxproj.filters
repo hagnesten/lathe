@@ -2953,6 +2953,9 @@
     <Filter Include="src\world\binary">
       <UniqueIdentifier>{2F358FDC-19E6-E931-B26C-0BF974E898D7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\cells">
+      <UniqueIdentifier>{C2D1DFBB-E6C2-0F66-4137-7E5A260D8D3B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\commands">
       <UniqueIdentifier>{811C18AC-8ACE-BAF4-71D9-5F8C2864CCA7}</UniqueIdentifier>
     </Filter>
@@ -8284,6 +8287,9 @@
     </ClInclude>
     <ClInclude Include="src\world\binary\binary.h">
       <Filter>src\world\binary</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\cells\cells.h">
+      <Filter>src\world\cells</Filter>
     </ClInclude>
     <ClInclude Include="src\world\commands\commands.h">
       <Filter>src\world\commands</Filter>

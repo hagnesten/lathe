@@ -1,7 +1,7 @@
 #include "animation/channels/channels.h"
 #include "animation/affine/affine.h"
+#include "world/cells/cells.h"
 #include "world/store/store.h"
-#include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/text/text.h"
 
@@ -38,19 +38,18 @@ bool animation::channels_stepped ( uint32_t channel ) {
 
 bool animation::channels_get ( const world::world& in, world::entity one, uint32_t channel, float& out ) {
 
-	const uint8_t* cell = nullptr;
-
 	switch ( channel ) {
 
 		case CHANNELS_X:
 		case CHANNELS_Y: {
 
-			double value [ 2 ] = { 0.0, 0.0 };
+			lathe::position place;
+			lathe::position_2d flat;
 
-			if ( ( cell = world::world_read ( in, one, in.types.position ) ) || ( cell = world::world_read ( in, one, in.types.position_2d ) ) )
-				stock::bytes_copy ( value, cell, 16 );
+			if ( !world::cells_read ( in, one, in.types.position, place ) && world::cells_read ( in, one, in.types.position_2d, flat ) )
+				place.value = { flat.value.x, flat.value.y, 0.0 };
 
-			out = static_cast < float > ( value [ channel == CHANNELS_X ? 0 : 1 ] );
+			out = static_cast < float > ( channel == CHANNELS_X ? place.value.x : place.value.y );
 
 			return true;
 
@@ -58,20 +57,13 @@ bool animation::channels_get ( const world::world& in, world::entity one, uint32
 
 		case CHANNELS_ANGLE: {
 
-			out = 0.0f;
+			lathe::rotation_2d flat;
+			stock::quaternion turn;
 
-			if ( ( cell = world::world_read ( in, one, in.types.rotation_2d ) ) ) {
+			if ( !world::cells_read ( in, one, in.types.rotation_2d, flat ) && world::cells_read ( in, one, in.types.rotation, turn ) )
+				flat.angle = affine_turn ( turn );
 
-				stock::bytes_copy ( &out, cell, 4 );
-
-			} else if ( ( cell = world::world_read ( in, one, in.types.rotation ) ) ) {
-
-				stock::quaternion turn;
-
-				stock::bytes_copy ( &turn, cell, 16 );
-				out = affine_turn ( turn );
-
-			}
+			out = flat.angle;
 
 			return true;
 
@@ -80,35 +72,27 @@ bool animation::channels_get ( const world::world& in, world::entity one, uint32
 		case CHANNELS_SCALE_X:
 		case CHANNELS_SCALE_Y: {
 
-			float value [ 2 ] = { 1.0f, 1.0f };
+			lathe::scale size;
+			lathe::scale_2d flat;
 
-			if ( ( cell = world::world_read ( in, one, in.types.scale ) ) || ( cell = world::world_read ( in, one, in.types.scale_2d ) ) )
-				stock::bytes_copy ( value, cell, 8 );
+			if ( !world::cells_read ( in, one, in.types.scale, size ) && world::cells_read ( in, one, in.types.scale_2d, flat ) )
+				size.value = { flat.value.x, flat.value.y, 1.0f };
 
-			out = value [ channel == CHANNELS_SCALE_X ? 0 : 1 ];
+			out = channel == CHANNELS_SCALE_X ? size.value.x : size.value.y;
 
 			return true;
 
 		}
 
 		case CHANNELS_ALPHA:
-
-			if ( !( cell = world::world_read ( in, one, in.types.sprite_2d ) ) )
-				return false;
-
-			stock::bytes_copy ( &out, cell + 20, 4 );
-
-			return true;
-
 		case CHANNELS_FRAME: {
 
-			uint32_t frame = 0;
+			lathe::sprite_2d shown;
 
-			if ( !( cell = world::world_read ( in, one, in.types.sprite_2d ) ) )
+			if ( !world::cells_read ( in, one, in.types.sprite_2d, shown ) )
 				return false;
 
-			stock::bytes_copy ( &frame, cell + 40, 4 );
-			out = static_cast < float > ( frame );
+			out = channel == CHANNELS_ALPHA ? shown.color.w : static_cast < float > ( shown.frame );
 
 			return true;
 
@@ -124,8 +108,6 @@ bool animation::channels_get ( const world::world& in, world::entity one, uint32
 
 bool animation::channels_set ( world::world& in, world::entity one, uint32_t channel, float value ) {
 
-	uint8_t* cell = nullptr;
-
 	if ( !stock::is_finite ( value ) )
 		return false;
 
@@ -134,62 +116,74 @@ bool animation::channels_set ( world::world& in, world::entity one, uint32_t cha
 		case CHANNELS_X:
 		case CHANNELS_Y: {
 
-			if ( !( cell = world::world_write ( in, one, in.types.position ) ) && !( cell = world::world_write ( in, one, in.types.position_2d ) ) )
-				cell = world::world_add ( in, one, in.types.position );
-
-			if ( !cell )
-				return false;
-
+			lathe::position fresh;
 			double wide = static_cast < double > ( value );
 
-			stock::bytes_copy ( cell + ( channel == CHANNELS_X ? 0 : 8 ), &wide, 8 );
+			if ( lathe::position* place = world::cells_edit < lathe::position > ( in, one, in.types.position ) ) {
 
-			return true;
+				( channel == CHANNELS_X ? place->value.x : place->value.y ) = wide;
+
+				return true;
+
+			}
+
+			if ( lathe::position_2d* flat = world::cells_edit < lathe::position_2d > ( in, one, in.types.position_2d ) ) {
+
+				( channel == CHANNELS_X ? flat->value.x : flat->value.y ) = wide;
+
+				return true;
+
+			}
+
+			( channel == CHANNELS_X ? fresh.value.x : fresh.value.y ) = wide;
+
+			return world::cells_put ( in, one, in.types.position, fresh );
 
 		}
 
 		case CHANNELS_ANGLE:
 
-			if ( !( cell = world::world_write ( in, one, in.types.rotation_2d ) ) )
-				cell = world::world_add ( in, one, in.types.rotation_2d );
-
-			if ( !cell )
-				return false;
-
-			stock::bytes_copy ( cell, &value, 4 );
-
-			return true;
+			return world::cells_put ( in, one, in.types.rotation_2d, lathe::rotation_2d { value } );
 
 		case CHANNELS_SCALE_X:
-		case CHANNELS_SCALE_Y:
+		case CHANNELS_SCALE_Y: {
 
-			if ( !( cell = world::world_write ( in, one, in.types.scale ) ) && !( cell = world::world_write ( in, one, in.types.scale_2d ) ) )
-				cell = world::world_add ( in, one, in.types.scale );
+			lathe::scale fresh;
 
-			if ( !cell )
-				return false;
+			if ( lathe::scale* size = world::cells_edit < lathe::scale > ( in, one, in.types.scale ) ) {
 
-			stock::bytes_copy ( cell + ( channel == CHANNELS_SCALE_X ? 0 : 4 ), &value, 4 );
+				( channel == CHANNELS_SCALE_X ? size->value.x : size->value.y ) = value;
 
-			return true;
+				return true;
+
+			}
+
+			if ( lathe::scale_2d* flat = world::cells_edit < lathe::scale_2d > ( in, one, in.types.scale_2d ) ) {
+
+				( channel == CHANNELS_SCALE_X ? flat->value.x : flat->value.y ) = value;
+
+				return true;
+
+			}
+
+			( channel == CHANNELS_SCALE_X ? fresh.value.x : fresh.value.y ) = value;
+
+			return world::cells_put ( in, one, in.types.scale, fresh );
+
+		}
 
 		case CHANNELS_ALPHA:
-
-			if ( !( cell = world::world_write ( in, one, in.types.sprite_2d ) ) )
-				return false;
-
-			stock::bytes_copy ( cell + 20, &value, 4 );
-
-			return true;
-
 		case CHANNELS_FRAME: {
 
-			if ( !( cell = world::world_write ( in, one, in.types.sprite_2d ) ) )
+			lathe::sprite_2d* shown = world::cells_edit < lathe::sprite_2d > ( in, one, in.types.sprite_2d );
+
+			if ( !shown )
 				return false;
 
-			uint32_t frame = stock::to_uint32 ( stock::round ( value ) );
-
-			stock::bytes_copy ( cell + 40, &frame, 4 );
+			if ( channel == CHANNELS_ALPHA )
+				shown->color.w = value;
+			else
+				shown->frame = stock::to_uint32 ( stock::round ( value ) );
 
 			return true;
 
@@ -205,40 +199,29 @@ bool animation::channels_set ( world::world& in, world::entity one, uint32_t cha
 
 const char* animation::channels_picture ( const world::world& in, world::entity one ) {
 
-	const uint8_t* cell = world::world_read ( in, one, in.types.sprite_2d );
-	world::store_handle handle;
+	lathe::sprite_2d shown;
 
-	if ( !cell )
-		return nullptr;
-
-	stock::bytes_copy ( &handle, cell, 8 );
-
-	const char* letters = world::store_text ( in.data, handle );
-
-	return letters ? letters : "";
+	return world::cells_read ( in, one, in.types.sprite_2d, shown ) ? world::cells_text ( in, shown.picture ) : nullptr;
 
 }
 
 bool animation::channels_picture_set ( world::world& in, world::entity one, const char* letters ) {
 
-	uint8_t* cell = world::world_write ( in, one, in.types.sprite_2d );
-	world::store_handle handle;
+	lathe::sprite_2d shown;
 
-	if ( !cell )
+	if ( !world::cells_read ( in, one, in.types.sprite_2d, shown ) )
 		return false;
 
-	stock::bytes_copy ( &handle, cell, 8 );
-
-	const char* now = world::store_text ( in.data, handle );
-
-	if ( stock::equal ( now ? now : "", letters ? letters : "" ) )
+	if ( stock::equal ( world::cells_text ( in, shown.picture ), letters ? letters : "" ) )
 		return true;
+
+	world::store_handle handle = world::cells_handle ( shown.picture );
 
 	if ( !world::store_text_set ( in.data, handle, letters ? letters : "" ) )
 		return false;
 
-	stock::bytes_copy ( world::world_write ( in, one, in.types.sprite_2d ), &handle, 8 );
+	world::cells_hold ( shown.picture, handle );
 
-	return true;
+	return world::cells_write ( in, one, in.types.sprite_2d, shown );
 
 }

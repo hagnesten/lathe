@@ -1,5 +1,6 @@
 #include "animation/clips/clips.h"
 #include "animation/channels/channels.h"
+#include "world/cells/cells.h"
 #include "world/store/store.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
@@ -247,13 +248,11 @@ stock::text animation::clips_names_join ( const stock::list < stock::text >& nam
 
 bool animation::clips_read ( const world::world& in, world::entity one, clip_data& out, stock::text& why ) {
 
-	const uint8_t* cell = clips_is ( in, one ) ? world::world_read ( in, one, in.types.clip_2d ) : nullptr;
-	world::store_handle tracks;
-	world::store_handle names;
+	lathe::clip_2d held;
 
 	out = clip_data ( );
 
-	if ( !cell ) {
+	if ( !world::cells_read ( in, one, in.types.clip_2d, held ) ) {
 
 		why = stock::text ( "the entity has no clip_2d" );
 
@@ -261,12 +260,10 @@ bool animation::clips_read ( const world::world& in, world::entity one, clip_dat
 
 	}
 
-	stock::bytes_copy ( &tracks, cell, 8 );
-	stock::bytes_copy ( &names, cell + 8, 8 );
-	stock::bytes_copy ( &out.length, cell + 16, 4 );
-	stock::bytes_copy ( &out.rate, cell + 20, 4 );
-	out.loop = cell [ 24 ] != 0;
-	clips_names_split ( world::store_text ( in.data, names ), out.names );
+	out.length = held.length;
+	out.rate = held.rate;
+	out.loop = held.loop;
+	clips_names_split ( world::store_text ( in.data, world::cells_handle ( held.names ) ), out.names );
 
 	if ( !stock::is_finite ( out.length ) || !( out.length > 0.0f ) || out.length > CLIPS_LENGTH_MOST ) {
 
@@ -292,36 +289,39 @@ bool animation::clips_read ( const world::world& in, world::entity one, clip_dat
 
 	}
 
+	world::store_handle tracks = world::cells_handle ( held.tracks );
+
 	return clips_decode ( world::store_bytes ( in.data, tracks ), world::store_size ( in.data, tracks ), out.names.count ( ), out.tracks, why );
 
 }
 
 bool animation::clips_write ( world::world& in, world::entity one, const clip_data& data ) {
 
-	uint8_t* cell = clips_is ( in, one ) ? world::world_write ( in, one, in.types.clip_2d ) : world::world_add ( in, one, in.types.clip_2d );
 	stock::list < uint8_t > bytes;
-	world::store_handle tracks;
-	world::store_handle names;
 	stock::text joined = clips_names_join ( data.names );
+	lathe::clip_2d held;
 
-	if ( !cell )
+	if ( !clips_is ( in, one ) && !world::world_add ( in, one, in.types.clip_2d ) )
 		return false;
 
-	stock::bytes_copy ( &tracks, cell, 8 );
-	stock::bytes_copy ( &names, cell + 8, 8 );
+	if ( !world::cells_read ( in, one, in.types.clip_2d, held ) )
+		return false;
+
+	world::store_handle tracks = world::cells_handle ( held.tracks );
+	world::store_handle names = world::cells_handle ( held.names );
+
 	clips_encode ( data.tracks, bytes );
 
 	if ( !world::store_put ( in.data, tracks, bytes.data ( ), bytes.count ( ) ) || !world::store_text_set ( in.data, names, joined.get ( ) ) )
 		return false;
 
-	cell = world::world_write ( in, one, in.types.clip_2d );
-	stock::bytes_copy ( cell, &tracks, 8 );
-	stock::bytes_copy ( cell + 8, &names, 8 );
-	stock::bytes_copy ( cell + 16, &data.length, 4 );
-	stock::bytes_copy ( cell + 20, &data.rate, 4 );
-	cell [ 24 ] = data.loop ? 1 : 0;
+	world::cells_hold ( held.tracks, tracks );
+	world::cells_hold ( held.names, names );
+	held.length = data.length;
+	held.rate = data.rate;
+	held.loop = data.loop;
 
-	return true;
+	return world::cells_write ( in, one, in.types.clip_2d, held );
 
 }
 

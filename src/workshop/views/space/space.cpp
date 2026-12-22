@@ -1,4 +1,5 @@
 #include "workshop/views/space/space.h"
+#include "world/cells/cells.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/palette/palette.h"
@@ -355,27 +356,21 @@ void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, worl
 
 		}
 
-		if ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) {
+		lathe::light_3d lamp;
 
-			const uint8_t* cell = world::world_read ( in, one, in.types.light_3d );
-			uint32_t kind = TYPES_LIGHT_SUN;
-			float range = 10.0f;
-			float cone = 45.0f;
+		if ( world::cells_read ( in, one, in.types.light_3d, lamp ) ) {
 
-			stock::bytes_copy ( &kind, cell, 4 );
-			stock::bytes_copy ( &range, cell + 24, 4 );
-			stock::bytes_copy ( &cone, cell + 28, 4 );
 			views_space_box ( placed, SPACE_GIZMO, eye, color, out );
 
 			bool picked = chosen.valid ( ) && chosen == one;
 
-			if ( kind == TYPES_LIGHT_POINT ) {
+			if ( lamp.kind == lathe::LIGHT_3D_POINT ) {
 
-				views_space_rings ( placed.position, picked ? stock::max ( range, 0.0f ) : SPACE_LAMP_MARK, eye, color, out );
+				views_space_rings ( placed.position, picked ? stock::max ( lamp.range, 0.0f ) : SPACE_LAMP_MARK, eye, color, out );
 
-			} else if ( kind == TYPES_LIGHT_SPOT ) {
+			} else if ( lamp.kind == lathe::LIGHT_3D_SPOT ) {
 
-				views_space_cone ( placed, picked ? stock::max ( range, 0.0f ) : SPACE_SUN_ARROW, stock::clamp ( cone, 1.0f, 179.0f ), eye, color, out );
+				views_space_cone ( placed, picked ? stock::max ( lamp.range, 0.0f ) : SPACE_SUN_ARROW, stock::clamp ( lamp.cone, 1.0f, 179.0f ), eye, color, out );
 
 			} else {
 

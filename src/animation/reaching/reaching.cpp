@@ -2,6 +2,7 @@
 #include "animation/affine/affine.h"
 #include "animation/bones/bones.h"
 #include "animation/channels/channels.h"
+#include "world/cells/cells.h"
 #include "world/links/transforms/transforms.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
@@ -14,25 +15,22 @@
 
 bool animation::reaching_read ( const world::world& in, world::entity one, reach_goal& out ) {
 
-	const uint8_t* cell = in.types.ik_2d >= 0 ? world::world_read ( in, one, in.types.ik_2d ) : nullptr;
-	world::entity target;
+	lathe::ik_2d held;
 
 	out = reach_goal ( );
 
-	if ( !cell || !bones_is ( in, one ) )
+	if ( !world::cells_read ( in, one, in.types.ik_2d, held ) || !bones_is ( in, one ) )
 		return false;
 
-	stock::bytes_copy ( &target, cell, 8 );
-	stock::bytes_copy ( &out.kind, cell + 8, 4 );
-	stock::bytes_copy ( &out.chain, cell + 12, 4 );
-	stock::bytes_copy ( &out.iterations, cell + 16, 4 );
-	stock::bytes_copy ( &out.weight, cell + 20, 4 );
-	stock::bytes_copy ( &out.order, cell + 24, 4 );
-	out.flip = cell [ 28 ] != 0;
+	out.kind = held.kind;
+	out.chain = held.chain;
+	out.iterations = held.iterations;
+	out.order = held.order;
+	out.flip = held.flip;
 	out.effector = one;
-	out.target = world::world_link ( in, target );
+	out.target = world::cells_link ( in, held.target );
 	out.key = world::scene_key ( in, one );
-	out.weight = stock::is_finite ( out.weight ) ? stock::clamp ( out.weight, 0.0f, 1.0f ) : 0.0f;
+	out.weight = stock::is_finite ( held.weight ) ? stock::clamp ( held.weight, 0.0f, 1.0f ) : 0.0f;
 
 	return out.target.valid ( ) && out.target != one;
 

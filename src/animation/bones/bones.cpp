@@ -1,10 +1,10 @@
 #include "animation/bones/bones.h"
 #include "animation/channels/channels.h"
+#include "world/cells/cells.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/links/transforms/transforms.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/scalar/scalar.h"
-#include "stock/memory/bytes/bytes.h"
 
 bool animation::bones_is ( const world::world& in, world::entity one ) {
 
@@ -14,17 +14,19 @@ bool animation::bones_is ( const world::world& in, world::entity one ) {
 
 bool animation::bones_read ( const world::world& in, world::entity one, bone_shape& out ) {
 
-	const uint8_t* cell = in.types.bone_2d >= 0 ? world::world_read ( in, one, in.types.bone_2d ) : nullptr;
+	lathe::bone_2d held;
 
 	out = bone_shape ( );
 
-	if ( !cell )
+	if ( !world::cells_read ( in, one, in.types.bone_2d, held ) )
 		return false;
 
-	stock::bytes_copy ( &out.length, cell, 4 );
-	stock::bytes_copy ( out.rest_position, cell + 4, 8 );
-	stock::bytes_copy ( &out.rest_angle, cell + 12, 4 );
-	stock::bytes_copy ( out.rest_scale, cell + 16, 8 );
+	out.length = held.length;
+	out.rest_position [ 0 ] = held.rest_position.x;
+	out.rest_position [ 1 ] = held.rest_position.y;
+	out.rest_angle = held.rest_angle;
+	out.rest_scale [ 0 ] = held.rest_scale.x;
+	out.rest_scale [ 1 ] = held.rest_scale.y;
 
 	return true;
 
@@ -119,19 +121,18 @@ bool animation::bones_rest ( world::world& in, world::entity one ) {
 
 bool animation::bones_rest_take ( world::world& in, world::entity one ) {
 
-	uint8_t* cell = in.types.bone_2d >= 0 ? world::world_write ( in, one, in.types.bone_2d ) : nullptr;
-	float values [ 5 ] = { };
+	lathe::bone_2d held;
 
-	if ( !cell )
+	if ( !world::cells_read ( in, one, in.types.bone_2d, held ) )
 		return false;
 
-	for ( uint32_t c = 0; c < 5; c++ )
-		channels_get ( in, one, CHANNELS_X + c, values [ c ] );
+	channels_get ( in, one, CHANNELS_X, held.rest_position.x );
+	channels_get ( in, one, CHANNELS_Y, held.rest_position.y );
+	channels_get ( in, one, CHANNELS_ANGLE, held.rest_angle );
+	channels_get ( in, one, CHANNELS_SCALE_X, held.rest_scale.x );
+	channels_get ( in, one, CHANNELS_SCALE_Y, held.rest_scale.y );
 
-	stock::bytes_copy ( cell + 4, values, 12 );
-	stock::bytes_copy ( cell + 16, values + 3, 8 );
-
-	return true;
+	return world::cells_write ( in, one, in.types.bone_2d, held );
 
 }
 

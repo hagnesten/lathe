@@ -1,20 +1,19 @@
 #include "world/ramps/ramps.h"
+#include "sdk/lathe/lathe.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 
+static_assert ( sizeof ( world::ramp ) == sizeof ( lathe::gradient ) && __builtin_offsetof ( world::ramp, at ) == __builtin_offsetof ( lathe::gradient, at ) && __builtin_offsetof ( world::ramp, colors ) == __builtin_offsetof ( lathe::gradient, colors ), "a ramp is laid out like the SDK's gradient" );
+
 void world::ramp_read ( const uint8_t* bytes, ramp& out ) {
 
-	stock::bytes_copy ( &out.keys, bytes, 4 );
-	stock::bytes_copy ( out.at, bytes + 4, TYPES_GRADIENT_KEYS * 4 );
-	stock::bytes_copy ( out.colors, bytes + TYPES_GRADIENT_COLORS, TYPES_GRADIENT_KEYS * 16 );
+	stock::bytes_copy ( &out, bytes, sizeof ( ramp ) );
 
 }
 
 void world::ramp_write ( const ramp& from, uint8_t* bytes ) {
 
-	stock::bytes_copy ( bytes, &from.keys, 4 );
-	stock::bytes_copy ( bytes + 4, from.at, TYPES_GRADIENT_KEYS * 4 );
-	stock::bytes_copy ( bytes + TYPES_GRADIENT_COLORS, from.colors, TYPES_GRADIENT_KEYS * 16 );
+	stock::bytes_copy ( bytes, &from, sizeof ( ramp ) );
 
 }
 

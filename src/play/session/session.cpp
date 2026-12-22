@@ -190,7 +190,7 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 
 		int64_t number = state.ticks + 1;
 
-		stock::bytes_copy ( step + 8, &number, 8 );
+		stock::bytes_copy ( step + __builtin_offsetof ( lathe::tick, number ), &number, sizeof ( number ) );
 
 	}
 
