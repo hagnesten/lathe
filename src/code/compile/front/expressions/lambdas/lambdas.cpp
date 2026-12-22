@@ -128,10 +128,19 @@ code::operand code::expressions_lambda ( translation& t ) {
 		declarations_parameters ( t, named, parameters, variadic );
 
 	int32_t result = 0;
+	bool changes = false;
 
 	for ( ;; ) {
 
-		if ( read_take ( t, KEYWORD_MUTABLE ) || read_take ( t, KEYWORD_CONSTEXPR ) )
+		if ( read_take ( t, KEYWORD_MUTABLE ) ) {
+
+			changes = true;
+
+			continue;
+
+		}
+
+		if ( read_take ( t, KEYWORD_CONSTEXPR ) )
 			continue;
 
 		if ( read_take ( t, KEYWORD_NOEXCEPT ) ) {
@@ -190,7 +199,11 @@ code::operand code::expressions_lambda ( translation& t ) {
 
 		t.at = body_end + 1;
 
-		return expressions_closure ( t, record_index, -1, explicit_captures, this_capture, this_place, capture_default, place, parameters_at, body, result );
+		operand closure = expressions_closure ( t, record_index, -1, explicit_captures, this_capture, this_place, capture_default, place, parameters_at, body, result );
+
+		t.generics [ t.records [ record_index ].generic ].changes = changes;
+
+		return closure;
 
 	}
 
@@ -202,7 +215,7 @@ code::operand code::expressions_lambda ( translation& t ) {
 	made.context = t.current;
 	made.record = record_index;
 	made.type = types_function ( t.types, result != 0 ? result : types_auto ( t.types ), parameters.data ( ), parameters.count ( ), false );
-	made.flags = FUNCTION_LAMBDA | FUNCTION_CONST | FUNCTION_INLINE | FUNCTION_DEFINED | ( linkage_internal_record ( t, record_index ) ? FUNCTION_INTERNAL : 0u );
+	made.flags = FUNCTION_LAMBDA | FUNCTION_INLINE | FUNCTION_DEFINED | ( changes ? 0u : FUNCTION_CONST ) | ( linkage_internal_record ( t, record_index ) ? FUNCTION_INTERNAL : 0u );
 	made.body_first = t.at;
 	made.parameter_names = named.parameter_names;
 	made.defaults_first = named.defaults_first;
@@ -247,7 +260,7 @@ code::operand code::expressions_closure ( translation& t, int32_t record_index, 
 	for ( int32_t i = 0; i < explicit_captures.count ( ); i += 3 ) {
 
 		const variable& outer = t.variables [ explicit_captures [ i ] ];
-		bool by_reference = explicit_captures [ i + 1 ] != 0 || outer.reference;
+		bool by_reference = expressions_captures_address ( t, outer, explicit_captures [ i + 1 ] != 0, explicit_captures [ i + 2 ] );
 		int32_t referred = types_referred ( t.types, outer.type );
 		int32_t field_type = by_reference ? types_pointer ( t.types, referred ) : types_unqualified ( t.types, referred );
 		int32_t field_index = expressions_closure_field ( t, record_index, outer.name, field_type, explicit_captures [ i + 2 ] );
@@ -323,6 +336,41 @@ code::operand code::expressions_previewed ( translation& t, int32_t index ) {
 
 }
 
+int32_t code::expressions_capture ( translation& t, int32_t emission_index, int32_t outer_index, int32_t field_index, bool by_reference, int32_t place ) {
+
+	const variable outer = t.variables [ outer_index ];
+	int32_t referred = types_referred ( t.types, outer.type );
+	bool fixed = ( t.functions [ t.emissions [ emission_index ].function ].flags & FUNCTION_CONST ) != 0;
+	int32_t index = t.variables.count ( );
+	variable& made = t.variables.emplace ( );
+
+	made.name = outer.name;
+	made.type = by_reference ? types_reference ( t.types, referred ) : types_qualified ( t.types, referred, fixed ? TYPES_CONST : 0 );
+	made.declared = outer.declared != 0 ? outer.declared : outer.type;
+	made.storage = storage_kind::CAPTURE;
+	made.emission = emission_index;
+	made.reference = by_reference;
+	made.number = t.fields [ field_index ].offset;
+	made.place = place;
+
+	int32_t declared = scopes_declare ( t, t.emissions [ emission_index ].closure_scope, outer.name, symbol_kind::VARIABLE );
+
+	t.symbols [ declared ].entity = index;
+	t.symbols [ declared ].type = t.variables [ index ].type;
+
+	return index;
+
+}
+
+bool code::expressions_captures_address ( translation& t, const variable& outer, bool asked, int32_t place ) {
+
+	if ( asked && outer.bits.count > 0 )
+		read_problem ( t, place, "a bit-field cannot be captured by reference" );
+
+	return asked || types_kind ( t.types, types_referred ( t.types, outer.type ) ) == type_kind::FUNCTION;
+
+}
+
 code::operand code::expressions_captured ( translation& t, int32_t record_index, const stock::list < int32_t >& captures, int32_t place ) {
 
 	operand closure = expressions_temporary ( t, t.records [ record_index ].type, place );
@@ -368,6 +416,8 @@ code::operand code::expressions_captured ( translation& t, int32_t record_index,
 
 		if ( captures [ i + 2 ] )
 			lower_store ( t, address, outer.value );
+		else if ( types_is_record ( t.types, slot.type ) || types_kind ( t.types, slot.type ) == type_kind::ARRAY )
+			initialize_copy ( t, address, outer, slot.type, place );
 		else
 			expressions_store ( t, address, slot.type, { }, outer, place );
 

@@ -301,6 +301,9 @@ bool code::assembly_constraint ( const stock::text& letters, bool constant, asse
 
 bool code::assembly_check ( translation& t, const assembly_parts& parts, assembly_operand& one ) {
 
+	if ( one.value.named >= 0 && ( one.stores || one.kind == assembly_kind::MEMORY ) )
+		one.value = convert_address ( t, one.value );
+
 	bool place = one.value.kind == operand_kind::ADDRESS && one.value.lvalue;
 
 	if ( ( one.stores || one.kind == assembly_kind::MEMORY ) && !place ) {

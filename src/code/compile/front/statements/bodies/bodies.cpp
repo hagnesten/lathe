@@ -1,5 +1,7 @@
 #include "code/compile/front/statements/bodies/bodies.h"
+#include "code/compile/front/expressions/lambdas/lambdas.h"
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/statements/blocks/blocks.h"
 #include "code/compile/front/statements/construction/construction.h"
 #include "code/compile/front/statements/jumps/jumps.h"
@@ -236,6 +238,8 @@ void code::statements_end ( translation& t ) {
 
 	if ( types_kind ( t.types, here.result_type ) == type_kind::VOID )
 		ir_return ( made, -1 );
+	else if ( mangle_starts_program ( t, here.function ) )
+		ir_return ( made, ir_constant ( made, lower_type ( t, here.result_type ), 0 ) );
 	else
 		ir_add ( made, ir_op::TRAP, ir_type::NONE );
 
@@ -307,24 +311,7 @@ void code::statements_lambda ( translation& t, int32_t function_index, int32_t r
 
 		}
 
-		const variable outer = t.variables [ captures [ i ] ];
-		bool by_reference = captures [ i + 2 ] != 0;
-		int32_t referred = types_referred ( t.types, outer.type );
-		int32_t made_index = t.variables.count ( );
-		variable& made = t.variables.emplace ( );
-
-		made.name = outer.name;
-		made.type = by_reference ? types_reference ( t.types, referred ) : types_qualified ( t.types, referred, TYPES_CONST );
-		made.storage = storage_kind::CAPTURE;
-		made.emission = index;
-		made.reference = by_reference;
-		made.number = t.fields [ captures [ i + 1 ] ].offset;
-		made.place = outer.place;
-
-		int32_t declared = scopes_declare ( t, t.emissions [ index ].closure_scope, outer.name, symbol_kind::VARIABLE );
-
-		t.symbols [ declared ].entity = made_index;
-		t.symbols [ declared ].type = t.variables [ made_index ].type;
+		expressions_capture ( t, index, captures [ i ], captures [ i + 1 ], captures [ i + 2 ] != 0, t.variables [ captures [ i ] ].place );
 
 	}
 
